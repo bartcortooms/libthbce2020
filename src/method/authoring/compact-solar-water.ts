@@ -81,10 +81,7 @@ function validateController(controller: CompactSolarHotWater['controller'], need
     `${PATH}.controller.hysteresis`, 'Declare SOURCE_DEFAULT_2K, or DECLARED with 0 to 20 kelvin.');
 }
 
-/** Heating beside which the solar water heater is offered. */
-export function validateSolarHotWater(water: CompactSolarHotWater, installationKind: string, need: Need): void {
-  need(installationKind === 'DIRECT_JOULE', `${PATH}.kind`,
-    'A solar water heater is offered beside electric heaters only (installation.kind DIRECT_JOULE).');
+export function validateSolarHotWater(water: CompactSolarHotWater, need: Need): void {
   rejectUnknownFields(water, PATH, ['kind', 'kit', 'collectors', 'tank', 'generator', 'controller', 'secondary'], need);
   validateKit(water.kit, need);
   validateCollectors(water.collectors, need);

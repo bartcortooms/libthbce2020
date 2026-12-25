@@ -1,7 +1,7 @@
 // Compile as a client against the built package's public declarations only.
 import {
   withBbioProfile, bbioProfileOf, type BbioProfile, withComfortProfile, comfortProfileOf, type ComfortProfile, type DhCalculationBasis,
-  type Shell, type ShellDrawing, type BbioFiling, exampleShell, exampleFloorCet, exampleVariableFlow, exampleLogs, exampleCombi, exampleGasWater, compileShell, authorBioclimatic,
+  type Shell, type ShellDrawing, type BbioFiling, exampleShell, exampleFloorCet, exampleVariableFlow, exampleLogs, exampleCombi, exampleGasWater, exampleSolarWater, type SolarWaterHeaterPeriod, compileShell, authorBioclimatic,
   exampleHouse, exampleFloorCooling, exampleFloorPv, exampleDrawing, exampleAttic, examplePitched,
   exampleCollective, exampleBbioParts, simulateBbioParts, teachingClimate, siteOf, compile, tryCompile, exampleShading,
   prepareAirWaterHeating, type AirWaterHeatingProduct, type AirWaterHeatingResult, type HeatingPoint,
@@ -58,7 +58,7 @@ export async function inspect() {
   const site: Climate = teachingClimate(siteOf(example))
   const designs: Array<House | Drawing> = [example, exampleHouse('air-air'), exampleHouse('pellet'),
     exampleHouse('gas'), exampleHouse('electric-pv'), exampleHouse('double-flow'), exampleHouse('air-water'),
-    exampleDrawing(), examplePitched(), exampleAttic(), exampleFloorCooling(), exampleFloorPv(), exampleFloorCet(), exampleLogs(), exampleCombi(), exampleGasWater(), exampleVariableFlow()]
+    exampleDrawing(), examplePitched(), exampleAttic(), exampleFloorCooling(), exampleFloorPv(), exampleFloorCet(), exampleLogs(), exampleCombi(), exampleGasWater(), exampleSolarWater(), exampleVariableFlow()]
   const studies: Study[] = designs.map(d => compile(d, site))
   const first = studies[0]!
   const full: StudyDeclaration = declaration(first)
@@ -70,6 +70,7 @@ export async function inspect() {
   const airWater: AirWaterHeatingHour | undefined = report.hours.energy[0]?.airWater
   const gasC: GasWaterHeaterHour | undefined = report.hours.energy[0]?.gasWaterHeater
   const gasD: GasWaterHeaterHour | undefined = report.hours.comfort[0]?.gasWaterHeater
+  const sun: SolarWaterHeaterPeriod | undefined = report.finalEnergy.status === 'computed' ? report.finalEnergy.detail.annual.solarWaterHeater : undefined
   const storage: StorageHour | undefined = report.hours.energy[0]?.storage
   const comfortLine: ComfortLedgerEntry | undefined = report.hours.comfortLedger?.[0]
   const next = await simulate(compileBioclimatic(shell, site))
@@ -97,7 +98,7 @@ export async function inspect() {
   const building = exampleBbioParts()
   const annual = await simulate(compileBioclimatic(collective, teachingClimate(siteOf(collective))))
   const parts = await simulateBbioParts(building, teachingClimate(siteOf(building.parts[0]!.declaration)))
-  return { delta, distance, annual, parts, bay, comfortBay, comfortLine, budget, storage, airWater, gasC, gasD, peak }
+  return { delta, distance, annual, parts, bay, comfortBay, comfortLine, budget, storage, airWater, gasC, gasD, peak, sun }
 }
 
 export function openStudy(xml: string): { study: RseeImport, file?: RseeFileResults, lines: RseeNote[] } | string {

@@ -11,7 +11,7 @@ const climateOf = house => teachingClimate(siteOf(house))
 const examples = Object.fromEntries([
   ...['electric', 'air-air', 'air-water', 'gas', 'pellet', 'double-flow'].map(system => [system, () => exampleHouse(system)]),
   ...['exampleAttic', 'exampleCombi', 'exampleDrawing', 'exampleFloorCet', 'exampleFloorCooling', 'exampleFloorPv', 'exampleGasWater',
-    'exampleLogs', 'examplePitched', 'exampleShading', 'exampleVariableFlow'].map(name => [name, library[name]])
+    'exampleLogs', 'examplePitched', 'exampleShading', 'exampleSolarWater', 'exampleVariableFlow'].map(name => [name, library[name]])
 ])
 
 /** The path of every object, except the catalogues, in which any name is a construction. */

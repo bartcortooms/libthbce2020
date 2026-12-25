@@ -12,7 +12,7 @@ const houses = {
   pitched: library.examplePitched(), attic: library.exampleAttic(), drawing: library.exampleDrawing(),
   shutters: library.exampleShading(), 'floor-cooling': library.exampleFloorCooling(), 'floor-cet': library.exampleFloorCet(),
   'floor-pv': library.exampleFloorPv(), 'variable-flow': library.exampleVariableFlow(), logs: library.exampleLogs(),
-  combi: library.exampleCombi(), 'gas-water': library.exampleGasWater()
+  combi: library.exampleCombi(), 'gas-water': library.exampleGasWater(), 'solar-water': library.exampleSolarWater()
 }
 // Five decimals: finer than any use of a result, coarser than the last bits of another JavaScript engine.
 const rounded = value => {

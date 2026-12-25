@@ -1485,7 +1485,7 @@ function validateSeparateHotWaterAndControls(input: CompactDirectJouleInput | Co
   need(isRecord(i?.ecsEmitter),
     'installation.ecsEmitter', 'Declare the full-share single-house ECS emitter.');
   const hotWater = i?.domesticHotWater;
-  if (hotWater?.kind === 'SOLAR_STORAGE') { validateSolarHotWater(hotWater, i.kind, need); return; }
+  if (hotWater?.kind === 'SOLAR_STORAGE') { validateSolarHotWater(hotWater, need); return; }
   need(hotWater?.kind === 'INSTANTANEOUS' || hotWater?.kind === 'STORAGE' || hotWater?.kind === 'HEAT_PUMP_STORAGE',
     'installation.domesticHotWater.kind',
     'Explicitly select instantaneous or separate stored Joule hot water, or the separate exterior-air thermodynamic water heater (HEAT_PUMP_STORAGE).');
