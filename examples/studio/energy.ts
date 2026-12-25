@@ -1,5 +1,5 @@
 // Where the energy of a house comes from and where it goes, for a year or for one hour, whatever its equipment.
-// Everything is in Wh. What is taken from the air and what is lost are differences between calculated quantities.
+// Everything is in Wh. What is taken from the air or the ground and what is lost are differences between calculated quantities.
 import { L } from './i18n.ts'
 import { uses } from './curves.ts'
 import { rowsIn, sum, sumOfMonths } from './tools.ts'
@@ -35,6 +35,8 @@ export interface Flows {
   hourly: boolean
   sources: Record<Carrier, number>
   air: number
+  /** The same from the ground. A house has one or the other. */
+  ground: number
   /** What the collectors of a solar water heater bring into its tank. */
   sunHeat: number
   spent: number
@@ -43,7 +45,7 @@ export interface Flows {
   tank: number
   pv?: Panels
 }
-function assemble(read: Read, hourly: boolean): Flows {
+function assemble(read: Read, hourly: boolean, onGround: boolean): Flows {
   const from = {} as Flows['from'],
     used = Object.fromEntries(uses.map(use => [use, 0])) as Flows['used']
   for (const carrier of carriers) {
@@ -60,6 +62,8 @@ function assemble(read: Read, hourly: boolean): Flows {
     useful = read('useful'),
     drawn = read('drawn'),
     sunHeat = read('sunHeat')
+  // Heat pumps give more heat than the energy they use: the rest comes from outside. Boilers and stoves give less.
+  const free = Math.max(0, given - used.heating) + Math.max(0, water - sunHeat - used.water)
   const out = {
     from,
     used,
@@ -70,8 +74,8 @@ function assemble(read: Read, hourly: boolean): Flows {
     sunHeat,
     hourly,
     sources: Object.fromEntries(carriers.map(carrier => [carrier, total(carrier)])) as Flows['sources'],
-    // Heat pumps give more heat than the energy they use: the rest comes from the air. Boilers and stoves give less.
-    air: Math.max(0, given - used.heating) + Math.max(0, water - sunHeat - used.water),
+    air: onGround ? 0 : free,
+    ground: onGround ? free : 0,
     spent: Math.max(0, used.heating - given) + Math.max(0, used.water + sunHeat - water)
   } as Flows
   out.bought = out.sources.grid + out.sources.gas + out.sources.wood
@@ -86,7 +90,7 @@ const kept = new WeakMap<Run, Flows>()
 export function annual(run: EnergyRun): Flows {
   if (!kept.has(run)) {
     const s = run.curves.energy,
-      out = assemble(name => sum(s[name]), false),
+      out = assemble(name => sum(s[name]), false, Boolean(s.ground)),
       { photovoltaic: pv } = run.report.finalEnergy.detail.annual
     if (pv)
       out.pv = {
@@ -118,7 +122,7 @@ export function flowsOf(run: EnergyRun, part: Part): Flows {
 }
 function partial(run: EnergyRun, within: (series: Series | undefined) => number) {
   const s = run.curves.energy,
-    out = assemble(name => within(s[name]), false)
+    out = assemble(name => within(s[name]), false, Boolean(s.ground))
   if (s.produced) {
     const produced = within(s.produced),
       exported = within(s.exported)
@@ -133,7 +137,7 @@ function partial(run: EnergyRun, within: (series: Series | undefined) => number)
 }
 export function hourly(run: EnergyRun, hour: number) {
   const s = run.curves.energy,
-    out = assemble(name => s[name]?.[hour] ?? 0, true)
+    out = assemble(name => s[name]?.[hour] ?? 0, true, Boolean(s.ground))
   if (s.produced) out.pv = { produced: s.produced[hour], exported: s.exported![hour] }
   return Object.assign(out, {
     owed: s.owed[hour],

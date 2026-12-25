@@ -137,6 +137,8 @@ for (const house of [without, exampleGroundCooling()]) {
 
 The house uses 22 kWh **more** electricity, and yet its Cep is lower. That is a rule, not a saving. The method adds a sum to the Cep of a house without air conditioning that gets warm, 9.9 here. With a DH below 350 °C·h the sum is gone. From electricity alone, Cep rises from 64.7 to 65.4.
 
+**The ground decides how much it cools.** The same house with `minimumGroundC: 5` and `maximumGroundC: 17`, as near the surface, has a DH of 1,194 °C·h and a Cep of 75.9: the water of the ground is then often too warm for the floor.
+
 Hot water takes less because the heat of the house warms the ground a little, and because it no longer pays for the pump of the ground alone. These are round teaching values. A larger floor or a colder probe gives other figures.
 
 ### What to declare

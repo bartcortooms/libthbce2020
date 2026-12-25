@@ -304,9 +304,9 @@ export interface Choice {
   follows?: string | undefined
 }
 /** Every choice of a setting for this house. A value set by hand joins the list, so what is in use is always shown. */
-export function choices(key: Offered, inputs: Inputs): Choice[] {
+export function choices(key: Offered, inputs: Inputs, seen: Inputs = inputs): Choice[] {
   const all: Offer[] = equipmentKeys.includes(key as EquipmentKey)
-    ? offers(key as EquipmentKey, inputs)
+    ? offers(key as EquipmentKey, inputs, seen)
     : key === 'size'
       ? sizes.map(size => sizeOffer(size, inputs))
       : key === 'example'

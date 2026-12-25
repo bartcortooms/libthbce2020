@@ -231,11 +231,11 @@ const entries = {
   cop: {
     fr: [
       'COP',
-      'Le coefficient de performance d’une pompe à chaleur : la chaleur fournie divisée par l’électricité consommée. Il baisse quand l’air extérieur est froid et quand l’eau de chauffage est chaude. La méthode le recalcule chaque heure.'
+      'Le coefficient de performance d’une pompe à chaleur : la chaleur fournie divisée par l’électricité consommée. Il baisse quand l’air extérieur, ou le sol, est froid et quand l’eau de chauffage est chaude. La méthode le recalcule chaque heure.'
     ],
     en: [
       'COP',
-      'A heat pump’s coefficient of performance: heat delivered divided by electricity consumed. It drops when outdoor air is cold and when the heating water is hot. The method recomputes it every hour.'
+      'A heat pump’s coefficient of performance: heat delivered divided by electricity consumed. It drops when the outdoor air, or the ground, is cold and when the heating water is hot. The method recomputes it every hour.'
     ]
   },
   zone: {

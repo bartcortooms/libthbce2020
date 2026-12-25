@@ -8,6 +8,8 @@ import {
   exampleFloorCooling,
   exampleFloorPv,
   exampleGasWater,
+  exampleGroundCooling,
+  exampleGroundSource,
   exampleHouse,
   exampleLogs,
   exampleSolarWater,
@@ -15,8 +17,10 @@ import {
 } from '../../dist/index.js'
 import { furnish } from './air-living.ts'
 import { machineOf } from './garage-water.ts'
+import { coolSlab } from './ground.ts'
 import { reach } from './rooms.ts'
 import { hygro, rated } from './typical.ts'
+import type { Ground } from './ground.ts'
 import type { Drawing, House } from '../../dist/index.js'
 import type { Equipment, Heat, Water } from './types.ts'
 
@@ -125,6 +129,14 @@ function defaultSlab(water: Water) {
   names(house, { cooling: 'NONE' })
   return house
 }
+/** The heat pump on the ground, with radiators or with the slab, which the ground also cools in summer or not. */
+function onGround(heat: Ground, water: Water) {
+  const slab = exampleGroundCooling()
+  if (heat !== 'ground-cooled') delete slab.installation.hp.groundCooling
+  const house = parts(heat === 'ground' ? exampleGroundSource() : slab)
+  // The library has no such machine beside another water heater, and refuses it.
+  return water === 'same' ? house : withTank(house, water as Tank)
+}
 /** The rooms and the hot water. Which pairs the library calculates is said in equipment.ts. */
 function heated(heat: Heat, water: Water): Machine {
   switch (heat) {
@@ -137,6 +149,10 @@ function heated(heat: Heat, water: Water): Machine {
       return heatedSlab(water)
     case 'floor-default':
       return defaultSlab(water)
+    case 'ground':
+    case 'ground-floor':
+    case 'ground-cooled':
+      return onGround(heat, water)
     case 'air': {
       const house = parts(exampleHouse('air-air'))
       delete house.installation.heatPump!.cooling
@@ -251,6 +267,7 @@ function onTwoFloors(installation: Fitted, floors: Floor[]) {
   const { floorEmitter, emitter, pelletHeatingInstallation: pellet, manualLogHeatingInstallation: logs } = installation
   // The library has no heated floor upstairs: the slab gives all the heat.
   if (floorEmitter) floorEmitter.storeyPlacement = 'GROUND_SLAB_ONLY'
+  coolSlab(installation, floors[0].shabM2)
   if (emitter?.servedAreasM2) {
     const names = ['GROUND', 'UPPER']
     emitter.servedAreasM2 = floors.map(floor => floor.shabM2)
@@ -320,6 +337,7 @@ export function sized(house: House, size: number, scale: number) {
   const { emitter, cooling, pelletHeatingInstallation, manualLogHeatingInstallation } =
     house.installation as unknown as Fitted
   for (const part of [emitter, cooling?.emitter]) if (part?.servedAreasM2) part.servedAreasM2 = [size]
+  coolSlab(house.installation, size)
   scaleRooms(pelletHeatingInstallation ?? manualLogHeatingInstallation, scale, size)
   // The living room, three bedrooms, the WC and the bathroom of the example, in its proportions. A unit helps to heat
   // 100 m² at most, so the last bedrooms of a larger house have their electric heaters alone.

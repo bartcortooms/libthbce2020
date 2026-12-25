@@ -78,6 +78,9 @@ function validateFloor(floor: GroundCoolingDeclaration['floor']): void {
   need(finite(floor.shareFromBelow, 0, 1) && floor.shareFromBelow < 1, 'floor.shareFromBelow', 'declare a share from 0 to below 1.');
 }
 
+/** AMB-140. Said by every kind of declaration of a house. */
+export const NO_FANS_WITH_GROUND_COOLING = 'The method does not say whether ceiling fans change the set temperature of cooling with the ground (Annexe III §8.31 and §8.32, AMB-140). Leave out one of the two.';
+
 /** Refuse a declaration that cannot be calculated. `ground` and `pipes` are those of the house around it. */
 export function validateGroundCooling(declaration: GroundCoolingDeclaration, ground: GroundSourceDeclaration['kind'] | undefined, pipes?: ColdPipes): void {
   closed(declaration, '', ['kind', 'supplyWaterC', 'warmestGroundWaterC', 'floor', 'exchanger', 'pump', 'source']);

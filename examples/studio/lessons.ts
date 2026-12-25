@@ -397,14 +397,14 @@ export const lessons = (): Lesson[] => [
     fig: 'cep',
     holds: (a, b) =>
       same(a, b, 'bbio') &&
-      annual(a).air > 0 &&
-      annual(b).air < 1 &&
+      annual(a).air + annual(a).ground > 0 &&
+      annual(b).air + annual(b).ground < 1 &&
       !annual(b).sunHeat &&
       value(b, 'finalEnergy') > value(a, 'finalEnergy'),
     why: (a, b) =>
       L(
-        `Le bâti n’a pas changé : le Bbio reste à ${n(value(b, 'bbio'), 1)}. Mais plus rien n’est pris à l’air : chaque kWh de chaleur doit être acheté. Les achats passent ${from(value(a, 'finalEnergy'), value(b, 'finalEnergy'))} kWh par an.`,
-        `The fabric has not changed: Bbio stays at ${n(value(b, 'bbio'), 1)}. But nothing is taken from the air any more: every kWh of heat has to be bought. Purchases go ${from(value(a, 'finalEnergy'), value(b, 'finalEnergy'))} kWh a year.`
+        `Le bâti n’a pas changé : le Bbio reste à ${n(value(b, 'bbio'), 1)}. Mais plus rien n’est pris ${annual(a).ground ? 'au sol' : 'à l’air'} : chaque kWh de chaleur doit être acheté. Les achats passent ${from(value(a, 'finalEnergy'), value(b, 'finalEnergy'))} kWh par an.`,
+        `The fabric has not changed: Bbio stays at ${n(value(b, 'bbio'), 1)}. But nothing is taken from the ${annual(a).ground ? 'ground' : 'air'} any more: every kWh of heat has to be bought. Purchases go ${from(value(a, 'finalEnergy'), value(b, 'finalEnergy'))} kWh a year.`
       ),
     look: [L('Comparer trois jours d’hiver', 'Compare three winter days'), { near: 1, jump: 'first' }]
   },

@@ -3,6 +3,7 @@
 // it is a usual product, and not the visitor's own. Where the values come from and why they count as certified:
 // docs/studio.md, "The hot water of a described house". No study of a real house was used.
 import { waterWord } from './equipment.ts'
+import { isGround } from './ground.ts'
 import { describedBy, read, write } from './own.ts'
 import type { Recharge } from './own.ts'
 import type { House } from '../../dist/index.js'
@@ -128,6 +129,9 @@ export function waterFor(installation: House['installation'], inputs: Inputs) {
     Object.assign(hp.ecs, { performance: performance(machine) })
     Object.assign(tank, losses(machine), { source: tank.source + ' · ' + pumpSource })
   }
+  // The same tank beside a machine on the ground, whose own values stay those of the example.
+  if (tank && isGround(inputs.heat))
+    Object.assign(tank, losses(usualPumps.heating.machine), { source: tank.source + ' · ' + pumpSource })
   const { controller, tank: ownTank } = (own ?? {}) as Partial<Stored>
   if (!own || !controller || !ownTank) return
   Object.assign(controller, { programming })
