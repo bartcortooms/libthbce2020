@@ -1,4 +1,7 @@
-/** REQ-054: explicit Table58 election for the existing one-mouth fixed SF route. */
+/**
+ * REQ-054: explicit Table57 election for the existing one-mouth fixed SF route. The duration is in the second Table 57 (p. 336).
+ * The 58 in the kind is the number of an older edition. The kind keeps its name.
+ */
 export type FixedSfPeakDuration = number | {
   readonly kind: 'SOURCE_TABLE58_FIXED_SF_PEAK_DURATION';
   /** HUMIDITY_SWITCH: a fan that a humidity sensor sets to its high speed, without an assessment and without a timer (AMB-157). */
@@ -23,14 +26,14 @@ export interface FixedSfPeakDurationProvenance {
   readonly declaration: Exclude<FixedSfPeakDuration, number>;
   readonly groupId: string; readonly systemId: string; readonly mouthId: string;
   readonly hoursPerWeek: 14 | 7;
-  readonly rule: 'Corrected 6 April 2022 §6.2.3.2.2 Table58; AnnexeIII §6.5.3.2.2 Eqs640–641';
+  readonly rule: 'Annexe III §6.2.3.2.2 Table57, p. 336; §6.5.3.2.2 Eqs640–641';
 }
 export class FixedSfPeakDurationInputError extends Error {
   constructor(readonly operand: string, message: string, readonly ownerOperand?: string) { super(message); }
 }
 
 /**
- * @source ✅ Corrected 6 April 2022 §6.2.3.2.2 Table58 pp11–12: manual14h,
+ * @source ✅ Annexe III §6.2.3.2.2, second Table57 (p. 336): manual14h,
  * timed7h. Note3 linked operation is outside this explicit independent arm.
  * AnnexeIII §6.5.3.2.2 Eq640: max mouth duration; one actual mouth owns it.
  * No multi-mouth physical equivalence or assessed-duration substitution.
@@ -45,22 +48,22 @@ export function resolveFixedSfPeakDuration(value: unknown, owner: FixedSfDuratio
     return { hoursPerWeek: value };
   }
   if (value === null || typeof value !== 'object' || Array.isArray(value))
-    return fail('', 'Declare a numeric duration or an explicit Table58 fixed-SF duration election.');
+    return fail('', 'Declare a numeric duration or an explicit Table57 fixed-SF duration election.');
   if (Object.getPrototypeOf(value) !== Object.prototype && Object.getPrototypeOf(value) !== null)
-    return fail('', 'Table58 duration requires a plain own-field declaration without inherited fields.');
+    return fail('', 'Table57 duration requires a plain own-field declaration without inherited fields.');
   const allowed = ['kind', 'control', 'operation', 'scope', 'source'] as const;
   for (const key of Reflect.ownKeys(value)) {
-    if (typeof key !== 'string') fail('', 'Table58 duration election refuses symbol fields.');
-    if (!allowed.some(allowedKey => allowedKey === key)) fail(`.${key}`, `Unexpected Table58 duration field ${key}.`);
+    if (typeof key !== 'string') fail('', 'Table57 duration election refuses symbol fields.');
+    if (!allowed.some(allowedKey => allowedKey === key)) fail(`.${key}`, `Unexpected Table57 duration field ${key}.`);
   }
   const choice: Partial<Record<typeof allowed[number], unknown>> = {};
   for (const key of allowed) {
     const descriptor = Object.getOwnPropertyDescriptor(value, key);
-    if (!descriptor?.enumerable) fail(`.${key}`, `Table58 duration requires its own enumerable ${key}.`);
-    if (!descriptor || !('value' in descriptor)) fail(`.${key}`, `Table58 duration requires a stable data field for ${key}, not an accessor.`);
+    if (!descriptor?.enumerable) fail(`.${key}`, `Table57 duration requires its own enumerable ${key}.`);
+    if (!descriptor || !('value' in descriptor)) fail(`.${key}`, `Table57 duration requires a stable data field for ${key}, not an accessor.`);
     choice[key] = descriptor.value;
   }
-  if (choice.kind !== 'SOURCE_TABLE58_FIXED_SF_PEAK_DURATION') fail('.kind', 'Select the explicit Table58 fixed-SF duration election.');
+  if (choice.kind !== 'SOURCE_TABLE58_FIXED_SF_PEAK_DURATION') fail('.kind', 'Select the explicit Table57 fixed-SF duration election.');
   if (choice.control !== 'MANUAL' && choice.control !== 'TIMED' && choice.control !== 'HUMIDITY_SWITCH') fail('.control', 'Declare the actual MANUAL, TIMED or HUMIDITY_SWITCH control.');
   if (choice.operation !== 'INDEPENDENT') fail('.operation', 'This carrier admits independent control only; linked or mixed operation requires a separately supported representation.');
   if (choice.scope !== 'SINGLE_ACTUAL_EXTRACTION_MOUTH') fail('.scope', 'This carrier requires one actual extraction mouth, without multi-mouth aggregate equivalence.');
@@ -72,13 +75,13 @@ export function resolveFixedSfPeakDuration(value: unknown, owner: FixedSfDuratio
       throw new FixedSfPeakDurationInputError(operand, `Actual duration ownership requires its own enumerable stable data field ${key}.`, ownerOperand);
     return descriptor.value;
   };
-  if (!owner || typeof owner !== 'object') fail('.scope', 'Table58 election requires an actual duration owner.');
+  if (!owner || typeof owner !== 'object') fail('.scope', 'Table57 election requires an actual duration owner.');
   const kind = data(owner, 'kind', '.scope', '.kind'), usage = data(owner, 'usage', '.scope', '.usage');
   const groupId = data(owner, 'groupId', '.scope', '.groupId'), systemId = data(owner, 'systemId', '.scope', '.systemId');
   const extract = data(owner, 'extract', '.scope', '.extract'), fans = data(owner, 'fans', '', '.fans');
   if (!extract || typeof extract !== 'object' || Array.isArray(extract) ||
       !fans || typeof fans !== 'object' || Array.isArray(fans))
-    fail('.scope', 'Table58 election requires actual extraction-mouth and fan records.');
+    fail('.scope', 'Table57 election requires actual extraction-mouth and fan records.');
   const mouthGroupId = data(extract, 'groupId', '.scope', '.extract.groupId'), mouthSystemId = data(extract, 'systemId', '.scope', '.extract.systemId');
   const mouthId = data(extract, 'mouthId', '.scope', '.extract.mouthId'), mouthUsage = data(extract, 'usage', '.scope', '.extract.usage');
   const systemKind = data(extract, 'systemKind', '.scope', '.extract.systemKind'), direction = data(extract, 'direction', '.scope', '.extract.direction');
@@ -87,7 +90,7 @@ export function resolveFixedSfPeakDuration(value: unknown, owner: FixedSfDuratio
       typeof groupId !== 'string' || !groupId.trim() || typeof systemId !== 'string' || !systemId.trim() ||
       typeof mouthId !== 'string' || !mouthId.trim() || mouthGroupId !== groupId || mouthSystemId !== systemId ||
       mouthUsage !== usage || systemKind !== 'SINGLE_FLOW' || direction !== 'EXTRACT')
-    fail('.scope', 'Table58 election requires the matching actual individual-house fixed single-flow extraction mouth and owners.');
+    fail('.scope', 'Table57 election requires the matching actual individual-house fixed single-flow extraction mouth and owners.');
   if (fanOperand !== value)
     fail('', 'Resolve the actual owning fan duration declaration, not an unrelated election.');
   // AMB-157: 7 h is for a device with a timer. Any other has the default of the table, 14 h.
@@ -98,5 +101,5 @@ export function resolveFixedSfPeakDuration(value: unknown, owner: FixedSfDuratio
   };
   return { hoursPerWeek, provenance: { declaration, groupId, systemId,
     mouthId, hoursPerWeek,
-    rule: 'Corrected 6 April 2022 §6.2.3.2.2 Table58; AnnexeIII §6.5.3.2.2 Eqs640–641' } };
+    rule: 'Annexe III §6.2.3.2.2 Table57, p. 336; §6.5.3.2.2 Eqs640–641' } };
 }

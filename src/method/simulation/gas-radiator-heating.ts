@@ -36,7 +36,7 @@ export function captureGasRadiatorHeatingInstallation(input: GasRadiatorHeatingI
   return captureOwnData(input, 'gasHeatingInstallation');
 }
 
-/** §8.7 Eq901 / §8.17 Eq984: actual constant-return mean design, not a guessed boiler rating. */
+/** §8.7 Eq900 / §8.17 Eq983: actual constant-return mean design, not a guessed boiler rating. */
 export function prepareGasRadiatorHeating(input: GasRadiatorHeatingInstallation, groupId: string) {
   const installation = captureGasRadiatorHeatingInstallation(input);
   const { generator, emitter, hydraulic, generationControl } = installation;

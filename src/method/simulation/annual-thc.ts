@@ -311,7 +311,7 @@ export interface ManualLogHeatingPeriod {
 }
 /**
  * Physical Th-C heating need, additive over the hours of one group.
- * ✅ Annexe III §8.1.3.6–.9, Eqs. 811/825 and §13.4.3.1.2 Eq. 2498.
+ * ✅ Annexe III §8.1.3.6–.9, Eqs. 810/824 and §13.4.3.1.2 Eq. 2498.
  * The §8 energy requested by the emitter (Q_sys_ch^em) is the corresponding §13
  * emitter input (Q_req,ch^em). §4.6.3.1.3 identifies Q_sys_ch at emission and
  * distinguishes generation-entry need including distribution losses (Eq. 2499).
@@ -319,7 +319,7 @@ export interface ManualLogHeatingPeriod {
 export interface HeatingNeed {
   /** Useful room heat after effective seasonal authorisation. */
   readonly usefulRoomWh: WattHours;
-  /** Integrated floor back loss (Eq. 796), zero for the other supported emitters. */
+  /** Integrated floor back loss (Eq. 795), zero for the other supported emitters. */
   readonly floorBackLossWh: WattHours;
   /** Useful room heat plus back loss. This is the O_B_Ch numerator before unit and area conversion (Eq. 2418). */
   readonly emitterRequestWh: WattHours;
@@ -893,6 +893,7 @@ function executedCooledGroup(cooling: import('./residential-thc-hour.js').ThCCoo
     distribution: 'REQ-089:FICTITIOUS_LOSSLESS_NO_AUXILIARY_ID_TYPE_0' as const,
     latentLoad: 'AMB-064:NONE_GEST_VCV_0_NO_DEHUMIDIFICATION' as const,
     temperatureConvention: 'REQ-089:EQ1405_THETA_EXT_AND_EQ1013_GROUP_MEAN_AIR' as const,
+    // Eq. 841, p. 555. The text keeps the older number.
     seasonConvention: 'REQ-089:TH_B_EQ87_90_WITH_MG_BFR_ON_Q_REQ_GEN_FR_AND_EQ842_AT_UTC_DAY_START' as const,
     carryConvention: 'REQ-088:EQ1028_REPORTED_REQUEST_CARRIED' as const };
 }
@@ -1355,7 +1356,7 @@ function simulateDirectResidentialThC(input: DirectFamilyThCAnnualInput, trace?:
         airInlets, ...(assessedVentilationYear === undefined ? {} : { assessedVentilationYear }) };
     } else if (heatingOnlyFloorInstalled(input)) {
       const thermodynamicWaterHeater = captureOwnedField<ResidentialHeatingOnlyAirWaterThCAnnualInput['thermodynamicWaterHeater']>(input, 'thermodynamicWaterHeater', 'thermodynamicWaterHeater');
-      // prepareThermodynamicWaterHeaterHour checks both assembly and tank for the selected Table 292 configuration.
+      // prepareThermodynamicWaterHeaterHour checks both assembly and tank for the selected Table 291 configuration.
       input = { ...input, ...(pv === undefined ? {} : { photovoltaic: pv }), initialCheckpoint, thermodynamicWaterHeater,
         system: captureOwnedField<typeof input.system>(input, 'system', 'system'), domesticHotWater: domesticHotWater as typeof input.domesticHotWater,
         airInlets, ...(assessedVentilationYear === undefined ? {} : { assessedVentilationYear }) };
@@ -1664,8 +1665,10 @@ function simulateDirectResidentialThC(input: DirectFamilyThCAnnualInput, trace?:
       installation: globalThis.structuredClone(input.generators.heating),
       emitter: globalThis.structuredClone(input.emitter),
       ...(isAirUnitWithHeaters(input.emitter) ? { heatingShares: resolveAirUnitWithHeaters(input.emitter).shares } : {}),
+      // Eqs. 872, 873 and 920. The text keeps the older numbers.
       distribution: 'REQ-084:FICTITIOUS_LOSSLESS_NO_AUXILIARY_EQ873_EQ874_EQ921' as const,
       upstreamAuxiliary: 'REQ-083:NONE_NON_DUCTED_EQ1442' as const,
+      // Eq. 898. The text keeps the older number.
       temperatureConvention: 'REQ-083:EQ1405_THETA_EXT_AND_EQ899_GROUP_MEAN_AIR' as const,
       idleConvention: 'REQ-083:WAUX0_WHILE_AUT_CH_AUTHORISED' as const } }),
     ...(cooled === undefined ? {} : { executedCooledGroup: executedCooledGroup(cooled.cooling, cooled.generators.cooling) }),

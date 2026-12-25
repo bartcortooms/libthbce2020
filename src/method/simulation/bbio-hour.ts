@@ -86,11 +86,11 @@ export interface BbioGroupHour {
   readonly freeOperativeC: number;
   /** Zero-power sensor temperature θsd,0. Psd and ptop both equal 0.5 in Th-B. */
   readonly freeSensedC: number;
-  /** Eq. 807 total slope a1. A 1 K change in sensor target requires this many W. */
+  /** Eq. 806 total slope a1. A 1 K change in sensor target requires this many W. */
   readonly demandSlopeWK: number;
-  /** Eqs. 808–809 heating need before seasonal authorization, used by §4.6. */
+  /** Eqs. 807–808 heating need before seasonal authorization, used by §4.6. */
   readonly heatingBeforeSeasonW: number;
-  /** Eqs. 808–809 cooling need before seasonal authorization, as a positive magnitude. */
+  /** Eqs. 807–808 cooling need before seasonal authorization, as a positive magnitude. */
   readonly coolingBeforeSeasonW: number;
   /** Authorized thermal needs and actual lighting, positive in W. A step lasts one hour. */
   readonly heatingW: number;

@@ -46,7 +46,7 @@ export type ThermodynamicWaterHeaterIntegratedBackupSystem = ThermodynamicWaterH
 };
 export type ThermodynamicWaterHeaterSystem = ThermodynamicWaterHeaterBaseOnlySystem | ThermodynamicWaterHeaterIntegratedBackupSystem;
 
-/** Table 292 production type belongs to the tank. The assembly must not override its inputs. */
+/** Table 291 production type belongs to the tank. The assembly must not override its inputs. */
 export function extraThermodynamicWaterHeaterField(system: object): string | undefined {
   const allowed: readonly (keyof ThermodynamicWaterHeaterSystem)[] = [
     'kind', 'assemblyId', 'emitter', 'secondary', 'tank', 'generator', 'location', 'backup', 'condenserCorrection'

@@ -71,7 +71,7 @@ export class BbioAnnualTotals {
     // The habitation family's conventional Bbio supply flow is a run constant
     // (REQ-017 Dugd-weighted g,s scalar), so its Eq. 382 Hvent must not move.
     // Bureaux (REQ-039) selects the §6.2.3.1.3 flow hourly by the ch. 15 Ivent
-    // (§6.2.3.2.2.1 Eqs 411–413: occupied maximum / unoccupied minimum), so
+    // (§6.2.3.2.2.1 Eqs 400–402: occupied maximum / unoccupied minimum), so
     // Hvent has at most two values. compileAnnualVentilation reports the
     // variation so an annual average cannot conceal an extra flow setting.
     const {
@@ -96,7 +96,7 @@ export class BbioAnnualTotals {
         throw new Error(
           `C_VEN_BBIO Eq. 382 Hvent took a third value during a Bureaux run: ${priorMin} and ` +
             `${priorMax} W/K observed before hour ${hour}, ${eq382WPerK} W/K at hour ${hour}. The ` +
-            'Ivent-selected §6.2.3.1.3 flow admits exactly two values (Eqs 411–413).'
+            'Ivent-selected §6.2.3.1.3 flow admits exactly two values (Eqs 400–402).'
         );
       }
     }

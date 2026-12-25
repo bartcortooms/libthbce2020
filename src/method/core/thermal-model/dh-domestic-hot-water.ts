@@ -203,8 +203,8 @@ export function getResidentialDhWaterDraw(iteration: number, coldWaterTemperatur
 }
 
 /**
- * @source ✅ Annexe III §9.7 Eqs1730–1732/Table280; §11.1.1 next-hour
- * injection; Table328 and Eqs2357/2364/2365 (60% recovered, half convective).
+ * @source ✅ Annexe III §9.7 Eqs1730–1732/Table279; §11.1.1 next-hour
+ * injection; Table324 and Eqs2357/2364/2365 (60% recovered, half convective).
  * §8.18 Eqs1065/1070 and §8.18.3.3 set direct Joule generator losses to zero;
  * no generator output or consumption calculation is needed for that result.
  * REQ-102: the selected shared-gas instantaneous limb reuses only §9.7 secondary

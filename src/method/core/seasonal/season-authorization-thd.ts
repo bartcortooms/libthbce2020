@@ -21,7 +21,7 @@ export interface DhSeasonConfiguration {
 export type DhSeasonHourInput = Omit<SeasonHourInput, 'qSysFrWh'>;
 
 /**
- * @source ✅ Annexe II §1.4.1; Annexe III §4.6 and §8.4.3.2 Eq842.
+ * @source ✅ Annexe II §1.4.1; Annexe III §4.6 and §8.4.3.2 Eq841.
  * REQ-050 extends the emission-need history to Th-D with a Boolean exception
  * for adaptive comfort. Th-D uses the AMB-036/037/044 recurrences with its own
  * hourly history, independent of Bbio.

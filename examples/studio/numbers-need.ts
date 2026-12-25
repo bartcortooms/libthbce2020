@@ -530,7 +530,7 @@ function steps(run: NeedRun, before: NeedRun | undefined, hour: number) {
     {
       cls: 'steps',
       source:
-        L('Annexe III, éq. 807–809 ; annexe II, éq. 126. ', 'Annexe III, Eqs. 807–809; Annexe II, Eq. 126. ') +
+        L('Annexe III, éq. 806–808 ; annexe II, éq. 126. ', 'Annexe III, Eqs. 806–808; Annexe II, Eq. 126. ') +
         rounded()
     }
   )

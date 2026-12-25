@@ -2,8 +2,8 @@
  * Lighting needs (Becl) calculation for the Bbio indicator.
  *
  * Bureaux (REQ-039): the same §7.1.3.6.2 procedure with the ch. 15 office
- * Iecl, the §7.1.3.1 Eq. 782 powers (2·Eréf/100 per Tableau 79 local) and
- * the Tableau 79 C1 column for Gest_ecl = 2. Explicit project lighting
+ * Iecl, the §7.1.3.1 Eq. 782 powers (2·Eréf/100 per Tableau 78 local) and
+ * the Tableau 78 C1 column for Gest_ecl = 2. Explicit project lighting
  * locals supply group-area and daylight fractions; their actual controlled
  * powers are summed before deriving the hourly power-weighted factor.
  *
@@ -15,7 +15,7 @@
  * Residential lighting uses Pecl_tot = 1 W/m² (Eq. 781, REQ-008), C1 = 0.9
  * (interrupteur seul) and Ratioecl_nat = 1, so CTRLecl_einat equals C2.
  * AMB-011: the hourly C2 comes from illuminance and declared window optics
- * via Einat and Tableau 80. Window area and orientation alone cannot supply it.
+ * via Einat and Tableau 79. Window area and orientation alone cannot supply it.
  * The standalone calculation without hourly factors grants no daylight credit
  * (Einat = 0, C2 = 1).
  */
@@ -74,7 +74,7 @@ export class LightingNeedsCalculator {
    * @param hourlyDaylightFactors REQ-028: hourly CTRLecl_einat (≡ residential
    *   C2) from the simulation's Einat chain
    *   (`SimulationResults.hourlyDaylightC2`). When absent, habitation uses
-   *   C2 = 1 (Tableau 80 Einat = 0 limit, no daylight credit). Offices
+   *   C2 = 1 (Tableau 79 Einat = 0 limit, no daylight credit). Offices
    *   require the explicit hourly series weighted by base local power.
    */
   calculateAnnualNeeds(
@@ -92,8 +92,8 @@ export class LightingNeedsCalculator {
 
     // Th-B lighting procedures implemented: the habitation family
     // (§7.1.3.6.2 conventions) and Bureaux (§7.1.3.1 Eq. 782 powers,
-    // Tableau 79 C1, ch. 15 Iecl — REQ-039). Any other usage has neither its
-    // ch. 15 Iecl scenario nor its Tableau 79 rows transcribed; returning
+    // Tableau 78 C1, ch. 15 Iecl — REQ-039). Any other usage has neither its
+    // ch. 15 Iecl scenario nor its Tableau 78 rows transcribed; returning
     // Becl = 0 for it would be a silent default, so it fails fast.
     const lightingUsage = this.resolveLightingUsage(referenceContext.usage.usage);
     if (lightingUsage === 'bureaux') {
@@ -188,7 +188,7 @@ export class LightingNeedsCalculator {
       }
 
       // REQ-028: C2 (CTRLecl_einat) from the Einat chain; without chain
-      // output, Einat = 0 → C2 = 1 (Tableau 80 point A — no daylight credit).
+      // output, Einat = 0 → C2 = 1 (Tableau 79 point A — no daylight credit).
       const c2 = hourlyDaylightFactors === undefined ? 1 : hourlyDaylightFactors[hour];
 
       // Pecl_tot · C1 per m²: habitation ✅ §7.1.3.6.2 (1 W/m² × C1 = 0,9,
@@ -264,7 +264,7 @@ export class LightingNeedsCalculator {
       default:
         throw new Error(
           `Th-B lighting needs (Becl) are not implemented for usage ${String(usage)}: its ch. 15 ` +
-            'Iecl scenario and Tableau 79 rows are not transcribed (only the habitation family ' +
+            'Iecl scenario and Tableau 78 rows are not transcribed (only the habitation family ' +
             'and Bureaux are — REQ-039). Refusing to report Becl = 0 for it (NO SILENT DEFAULTS).'
         );
     }

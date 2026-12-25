@@ -82,7 +82,7 @@ export function calculateResidentialUnderfloorHeatingDemandHour(input: Residenti
     unheatedBufferFactor: input.unheatedBufferFactor, relaunch: input.relaunch });
   const derivedDistributionMaximum = deriveUnderfloorIntergroupMaximum(hydraulic);
   if (Math.abs(input.generationControl.distributionMaximumC - derivedDistributionMaximum) > 1e-9) {
-    throw new Error('Eq901 generation distribution maximum must equal the actual group design mean water temperature.');
+    throw new Error('Eq900 generation distribution maximum must equal the actual group design mean water temperature.');
   }
   const temperature = selectHydraulicHeatingTemperature({ generationId: hydraulic.generationId,
     endHour: thermal.endHour, control: input.generationControl, relaunch: input.relaunch,

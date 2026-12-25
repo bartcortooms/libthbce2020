@@ -8,9 +8,9 @@
  * All quantities are branded `WattHours` over one hourly timestep.
  *
  * - `need-heating`: positive = heat DELIVERED by the conventional system
- *   (Eq. 808/809 φch). Sums to Bch × SREF.
+ *   (Eq. 807/808 φch). Sums to Bch × SREF.
  * - `need-cooling`: positive = heat EXTRACTED by the conventional system
- *   (Eq. 808/809 φfr magnitude). Sums to Bfr × SREF.
+ *   (Eq. 807/808 φfr magnitude). Sums to Bfr × SREF.
  * - `lighting`: positive = electrical lighting consumption C_ECL
  *   (§7.1.3.6.2). Emitted from the same calculation as the recoverable
  *   lighting gain; sums to Becl × SREF when physical group area and SREF

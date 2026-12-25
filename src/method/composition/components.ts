@@ -83,7 +83,7 @@ export interface GroupContext {
   readonly groupVolume: number;
   /** The evaluated building's site, read by site-dependent component checks (§3.1.3 base temperature). */
   readonly location: Building['location'];
-  /** Actual SHAB owner required by conventional whole-dwelling duct circuits (Eqs432–434). */
+  /** Actual SHAB owner required by conventional whole-dwelling duct circuits (Eqs421–423). */
   readonly dwellingReferenceSurface?: ResidentialDuctReferenceSurfaceOwner;
 }
 
@@ -107,7 +107,7 @@ export interface ThCSlotPlacement {
 }
 /**
  * What a cooling component places for COOLING: its generator in the cooling slot. Its start is not a service carry and
- * counter but the cooled group's own predecessor record (`state.cooling`: Eq1015 carry, Eq842, Eq848, Eq1062), placed in `state`.
+ * counter but the cooled group's own predecessor record (`state.cooling`: Eq1015 carry, Eq841, Eq847, Eq1062), placed in `state`.
  */
 export interface ThCCoolingSlotPlacement {
   readonly generator: unknown;
@@ -159,7 +159,7 @@ type ServiceLabel = Partial<Pick<ResidentialEquipment, 'heating' | 'domesticHotW
 /**
  * REQ-072/079 (Annexe IV Table 62 and its Nota): what a heating kind's emission is to the group's ground
  * floor, read by the Cep envelope route. `path` names the emitter
- * declaration in refusals. `integrated` is the emitter carrying the Eq796 back loss of the floor it is
+ * declaration in refusals. `integrated` is the emitter carrying the Eq795 back loss of the floor it is
  * integrated in; `ordinarySlab` says whether the emission integrates nothing into an ordinary slab of the
  * group, so that the ordinary-slab election (Table 62 DOWNWARD films) is admitted.
  */
@@ -322,7 +322,7 @@ const directJouleHeating = defineComponent<DirectJouleHeatingComponent>()({
     requireJouleGenerator(component.generator, 'HEATING', group, path);
     requireComposition(component.emitter?.kind === 'CONVENTIONAL_SINGLE_JOULE', 'INVALID_DECLARATION', [`${path}.emitter`],
       'Direct-Joule heating emits through its conventional Joule emitter.');
-    // REQ-048/104: the emitter's declared cells and Table 88 / certified (≥ 0.2 K) / justified status, refused here, not mid-run.
+    // REQ-048/104: the emitter's declared cells and Table 87 / certified (≥ 0.2 K) / justified status, refused here, not mid-run.
     try { resolveDhSingleJouleEmitter(component.emitter); }
     catch (error) {
       throw new InstallationCompositionError('INVALID_DECLARATION', [`${path}.emitter`], error instanceof Error ? error.message : String(error));
@@ -331,7 +331,7 @@ const directJouleHeating = defineComponent<DirectJouleHeatingComponent>()({
       '✅ §8.8.3.1: Joule devices use the id_type 0 fictitious lossless network.');
   },
   /**
-   * REQ-079: a Joule emitter of Table 86's floor/low-temperature radiant category or of §8.1.3.1.2 spatial
+   * REQ-079: a Joule emitter of Table 85's floor/low-temperature radiant category or of §8.1.3.1.2 spatial
    * class A (« plancher chauffant ») is a heated floor; any other conventional Joule emitter leaves the slab ordinary.
    */
   heatingFloor: (component, path) => ({ path: `${path}.emitter`,
@@ -366,7 +366,7 @@ const GAS_RADIATOR_PAIRS = ['NATURAL_GAS_CONDENSING_RADIATOR_HEATING|INSTANTANEO
 const COMBI_PAIR = 'NATURAL_GAS_CONDENSING_COMBI_BOILER|NATURAL_GAS_CONDENSING_COMBI_BOILER';
 const STANDALONE_GAS_PAIR = 'DIRECT_JOULE_HEATING|STANDALONE_GAS_WATER_HEATER';
 const SHARED_HP_PAIR = 'SHARED_AIR_WATER_HEAT_PUMP|SHARED_AIR_WATER_HEAT_PUMP';
-// Annexe III §8.23.3.7 and §9.14.3.1.1 Table 292. Two independent generators.
+// Annexe III §8.23.3.7 and §9.14.3.1.1 Table 291. Two independent generators.
 // The CET validates its own base-only or integrated-backup declaration in either pairing.
 const HEATING_ONLY_FLOOR_CET = 'HEATING_ONLY_AIR_WATER_HEAT_PUMP/SINGLE_HYDRONIC_UNDERFLOOR|THERMODYNAMIC_WATER_HEATER';
 const HEATING_ONLY_PAIRS = [HEATING_ONLY_FLOOR_CET, 'HEATING_ONLY_AIR_WATER_HEAT_PUMP/SINGLE_HYDRONIC_RADIATOR|DIRECT_JOULE_TANK_HOT_WATER',
@@ -476,7 +476,7 @@ function requireComponentKeys(component: InstallationComponent, keys: readonly s
 }
 
 /**
- * REQ-079/097 (Table 62 Nota): an emitter of Table 86's floor/low-temperature radiant category
+ * REQ-079/097 (Table 62 Nota): an emitter of Table 85's floor/low-temperature radiant category
  * or of §8.1.3.1.2 spatial class A is a heated floor; the paired emission leaves the slab ordinary when neither the
  * ordinary emitter nor the wall radiant towel is one.
  */
@@ -779,8 +779,8 @@ const SHARED_HP_DISTRIBUTION = { SINGLE_HYDRONIC_UNDERFLOOR: 'DECLARED_TYPE1_UND
 type SharedHpComponent = SharedAirWaterHeatPumpComponent | ReversibleSharedAirWaterHeatPumpComponent;
 
 /**
- * The site-dependent checks of one mode (Annexe III §3.1.3 base temperature, §8.7 Table96, §8.23.3.6.2
- * Table217 source typology), read with that mode's own declared site altitude.
+ * The site-dependent checks of one mode (Annexe III §3.1.3 base temperature, §8.7 Table95, §8.23.3.6.2
+ * Table216 source typology), read with that mode's own declared site altitude.
  */
 function requireSharedHpSiteDeclarations(component: SharedHpComponent, path: string, mode: ModeContext): Meters {
   const altitude = mode.house.siteAltitude;
@@ -816,12 +816,12 @@ function requireSharedHpMachine(component: SharedHpComponent, group: GroupContex
   'The heat pump emits through one floor (type-1 underfloor circuit) or one set of radiators (type-1 radiator circuit).');
   requireComposition(component.system.heatPump?.heating !== undefined && component.system.heatPump.heating !== null,
     'MISSING_DECLARATION', [`${path}.system.heatPump.heating`], 'Supply the actual installed heating product.');
-  // Emission requires a declared type-1 group circuit (REQ-066 floor feeders, REQ-096 radiator network). Its §8.8 Tableau 98
+  // Emission requires a declared type-1 group circuit (REQ-066 floor feeders, REQ-096 radiator network). Its §8.8 Tableau 97
   // operands (id_type, Lvc, Lhvc, Paux, Umoyen_vc/hvc) print no conventional value (« - », A 20240–20251). An absent circuit is
   // refused as absent, at its own path, before the group check reads its group identity.
   requireComposition(component.hydraulic !== undefined && component.hydraulic !== null, 'MISSING_DECLARATION', [`${path}.hydraulic`],
     'Declare the heat pump\'s type-1 group circuit (the floor feeders or the whole radiator network) and its temperature law; ' +
-    'Tableau 98 prints no conventional circuit.');
+    'Tableau 97 prints no conventional circuit.');
   const pair = component.emitter.kind === 'HYDRONIC_RADIATORS_AND_ELECTRIC_EMITTER' ? component.emitter : undefined;
   requireComposition(pair === undefined || pair.groupId === group.groupId, 'INVALID_DECLARATION', [`${path}.emitter.groupId`],
     'The radiators and the electric emitter beside them serve the evaluated group (AMB-089).');
@@ -1010,7 +1010,7 @@ function requireAirToAirInstallation(component: AirToAirComponent, group: GroupC
     '✅ §8.7.3.3.1: the non-ducted indoor units sit on the id_type 0 fictitious lossless network (REQ-084).');
 }
 /**
- * REQ-079 (Table 62 Nota): non-ducted indoor units of Table 83 class B2 or C blow air and
+ * REQ-079 (Table 62 Nota): non-ducted indoor units of Table 82 class B2 or C blow air and
  * integrate nothing in the floor, so they leave the slab ordinary like a wall Joule emitter.
  */
 function airToAirHeatingFloor(emitter: AirToAirComponent['emitter'], path: string): HeatingFloorEmission {
@@ -1060,7 +1060,7 @@ const airToAirHeatPump = defineComponent<AirToAirHeatPumpComponent>()({
   validateDh: () => undefined,
   validateThc(component, path) {
     const start = requireThcStart(component.start?.thc, path);
-    // REQ-090: an uncooled group carries no cooling state (Eq1015/Eq842/Eq848/Eq1062).
+    // REQ-090: an uncooled group carries no cooling state (Eq1015/Eq841/Eq847/Eq1062).
     const cooling = assessResidentialCooledCheckpoint({ cooling: (start as { cooling?: unknown }).cooling }, undefined);
     if (cooling !== undefined) throw cooledComponentRefusal(cooling, path);
     requireServiceStart(start, component.generator, path);
@@ -1166,7 +1166,7 @@ function requireIndependentCoolerPeers(peers: Peers): void {
 }
 
 /**
- * REQ-088/089 (+ REQ-050, AMB-064): the independent mono-service non-ducted air/air split (Tableau 146), named by COOLING
+ * REQ-088/089 (+ REQ-050, AMB-064): the independent mono-service non-ducted air/air split (Tableau 145), named by COOLING
  * alone; heating and hot water are separate components with distinct owners (the generic owner rule). Binding it cools the
  * group (§13.3.1), so the Cep conversion adds no forfait (§13.3.3). Th-D keeps its link and product as the actual
  * installed cooling and runs it disabled (§13.5.3.1); Th-C places its generator in the cooling slot, the cooled group and
@@ -1324,12 +1324,12 @@ const PELLET_KEYS = ['id', 'kind', 'installation', 'distribution', 'start'];
 const pelletStoveWithElectricComplement = defineComponent<PelletStoveWithElectricComplementComponent>()({
   services: ['HEATING'],
   label: { heating: 'PELLET_COMPLEMENTARY_ELECTRIC' },
-  /** ✅ Annexe III §13.2.3 / Table143: the stove's fuel is booked as wood on the heating post (REQ-100). */
+  /** ✅ Annexe III §13.2.3 / Table142: the stove's fuel is booked as wood on the heating post (REQ-100). */
   fuelPosts: { WOOD: ['heating'] },
   /**
    * ✅ §8.7.1 (A 19759): « les poêles à bois … un composant distribution du groupe de type fictif est introduit »;
    * §8.7.3.3.1 (A 19894–19902): « réseau de distribution fictif, sans pertes ni consommations d'auxiliaires. Cela concerne :
-   * L'ensemble des dispositifs de chauffage à effet joule, […] Les poêles et inserts »; §8.8.3.1 Eq874 (A 20314):
+   * L'ensemble des dispositifs de chauffage à effet joule, […] Les poêles et inserts »; §8.8.3.1 Eq873 (A 20314):
    * W_aux(h) = 0. The stove and every complementary Joule emitter are listed there, so the installation owns no pump post.
    * Scope: a type-401 stove (§8.22.3.1), non-accumulation pellet per REQ-100. A wood boiler feeding water (§8.19) has a
    * real network and would be its own kind with a hydraulic distribution.
@@ -1406,12 +1406,12 @@ const pelletStoveWithElectricComplement = defineComponent<PelletStoveWithElectri
 const manualLogStoveWithElectricPrincipal = defineComponent<ManualLogStoveWithElectricPrincipalComponent>()({
   services: ['HEATING'],
   label: { heating: 'MANUAL_LOG_PRINCIPAL_ELECTRIC' },
-  /** ✅ Annexe III §13.2.3 / Table143: the stove's fuel is booked as wood on the heating post (REQ-107). */
+  /** ✅ Annexe III §13.2.3 / Table142: the stove's fuel is booked as wood on the heating post (REQ-107). */
   fuelPosts: { WOOD: ['heating'] },
   /**
    * ✅ §8.7.1 (A 19759): « les poêles à bois … un composant distribution du groupe de type fictif est introduit »;
    * §8.7.3.3.1 (A 19894–19902): « réseau de distribution fictif, sans pertes ni consommations d'auxiliaires. Cela concerne :
-   * L'ensemble des dispositifs de chauffage à effet joule, […] Les poêles et inserts »; §8.8.3.1 Eq874 (A 20314):
+   * L'ensemble des dispositifs de chauffage à effet joule, […] Les poêles et inserts »; §8.8.3.1 Eq873 (A 20314):
    * W_aux(h) = 0. The stove and every complementary Joule emitter are listed there, so the installation owns no pump post.
    * Scope: a type-401 stove (§8.22.3.1), non-accumulation manual log per REQ-107. A wood boiler feeding water (§8.19) has a
    * real network and would be its own kind with a hydraulic distribution.
@@ -1487,7 +1487,7 @@ const manualLogStoveWithElectricPrincipal = defineComponent<ManualLogStoveWithEl
 
 /**
  * Th-D and Th-C share a single ventilation declaration. The component checks the system kind
- * and owns no generation, start or result echo. The engines check the mouths, fans, Table 58
+ * and owns no generation, start or result echo. The engines check the mouths, fans, Table 57
  * peak duration (REQ-054), exchanger with Is_antigel = 0 (REQ-051) and hygro assessment (REQ-061).
  */
 type VentilationKind = VentilationComponent['kind'];

@@ -1379,7 +1379,7 @@ function runResidentialDhUnscoped<S extends DhExtractionStartupState, V extends 
       })),
       // REQ-027 §5.13.1 excludes opening from pressure equilibrium. Eqs255–256
       // supply a separate exterior stream; actual humidity still enters both
-      // sensible capacity and Eq830, despite Eq255's dry19°C density convention.
+      // sensible capacity and Eq829, despite Eq255's dry19°C density convention.
       ...(forcing.openingExchange === undefined ? [] : [{ id: 'manual-bay-opening', path: 'window-airing' as const,
         massFlowKgPerS: forcing.openingExchange.massFlowKgPerS, air: externalAir }]),
     ];
@@ -1397,7 +1397,7 @@ function runResidentialDhUnscoped<S extends DhExtractionStartupState, V extends 
     const coldPipes = recoveredFromColdPipes(sharedPrevious?.storage);
     const recoveredRadiative = recoveredHeat.radiative + (generationRecovery === undefined ? 0 : generationRecovery.radiative) + coldPipes.radiative;
     const ordinaryAirGain = forcing.solar.direct + forcing.internal.convective + recoveredHeat.convective + (generationRecovery === undefined ? 0 : generationRecovery.convective) + coldPipes.convective + enteringAirCorrectionW;
-    // REQ-055: §11.1 Eq2355/Table328/Eqs2364–2365 recover100% to air at h+1.
+    // REQ-055: §11.1 Eq2355/Table324/Eqs2364–2365 recover100% to air at h+1.
     // NONE preserves the original expression; active OFF hours retain prior heat.
     const airGain = ceilingFanHeat === undefined ? ordinaryAirGain : ordinaryAirGain + ceilingFanHeat;
     const thermal: DhSingleEmitterHeatingStepInput['thermal'] = { mode: SimulationMode.TH_D, groupId: group.id, endHour: hour,

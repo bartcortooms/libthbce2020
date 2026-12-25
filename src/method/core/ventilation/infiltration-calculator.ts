@@ -651,7 +651,7 @@ export function calculateNominalGroupInfiltration(geometry: GroupInfiltrationGeo
  * Isolated indoor-density approximation standing in for Eq. 132.
  *
  * Eq. 132: ρ_int^g = ρ_ref·(273 + θ_ref)/(273 + θ_i,g,fin) × (1 + ω_i,g)/(1 +
- * ω_i,g·M_a/M_w). The humidity factor needs ω_i,g from §8.3.3.3 Eq. 835,
+ * ω_i,g·M_a/M_w). The humidity factor needs ω_i,g from §8.3.3.3 Eq. 834,
  * whose normative initial state remains unresolved (AMB-039). Residential
  * Th-B supplies that state separately. The dry approximation below evaluates
  * the temperature factor alone (ω_i,g = 0).

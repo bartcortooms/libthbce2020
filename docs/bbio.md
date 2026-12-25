@@ -28,7 +28,7 @@ console.table(report.hours.ledger.filter(line =>
 ## Follow the controller
 
 1. **Free evolution.** The solver applies weather, ventilation and gains with zero emission. `freeOperativeC` describes the occupants' mean operative temperature and `freeSensedC` is the sensor reading. Both weight air and reconstructed mean radiant temperature equally in Th-B. The fictive `surfaceC` node enters the radiant reconstruction (Annexe III, Eqs. 369–371).
-2. **Demand.** The [response matrix](response.md) gives `demandSlopeWK` in W/K for the whole group. Apply Eqs. 807–809 to the hourly targets. Both reported powers are nonnegative.
+2. **Demand.** The [response matrix](response.md) gives `demandSlopeWK` in W/K for the whole group. Apply Eqs. 806–808 to the hourly targets. Both reported powers are nonnegative.
 
    ```text
    heatingBeforeSeasonW = demandSlopeWK × max(0, heatingSetpointC − freeSensedC)

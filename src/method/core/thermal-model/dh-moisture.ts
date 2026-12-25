@@ -25,11 +25,11 @@ export interface DhMoistureHourInput {
   readonly volume: CubicMeters;
   readonly previousAirDensity: KilogramsPerCubicMeter;
   readonly inlets: readonly DhMoistureInlet[];
-  /** Eq.831 occupants plus admitted process sources, excluding direct kitchen/WC extraction. */
+  /** Eq.830 occupants plus admitted process sources, excluding direct kitchen/WC extraction. */
   readonly internalProductionKgPerS: number;
   /**
    * AMB-064 (R2): no cooling emitter with local fans (Gest_VCV > 0) is admitted, so Q_m_recirc_eff = 0,
-   * Eq835 holds and Q_sys_lat = 0 (Eqs837/839); a dehumidification kernel (Eqs820–824, 830–839) does not exist.
+   * Eq834 holds and Q_sys_lat = 0 (Eqs836/838); a dehumidification kernel (Eqs819–823, 829–838) does not exist.
    */
   readonly dehumidification: 'NONE';
 }
@@ -39,12 +39,12 @@ export interface DhMoistureHourResult {
   readonly meanHumidity: KilogramsPerKilogram;
   readonly incomingWaterKg: number;
   readonly internalWaterKg: number;
-  /** Eq830 equal incoming/outgoing dry-air flow convention, integrated over the hour. */
+  /** Eq829 equal incoming/outgoing dry-air flow convention, integrated over the hour. */
   readonly outgoingWaterKg: number;
   readonly storedWaterChangeKg: number;
 }
 
-/** Calculated Eq835 water, for either sign; never a caller's initial humidity. */
+/** Calculated Eq834 water, for either sign; never a caller's initial humidity. The value keeps the older number 835. */
 export const BBIO_CALCULATED_WATER_PROVENANCE = 'annex-iii-bbio-eq835-calculated-water' as const;
 export type BbioCalculatedWater = number & { readonly __brand: 'BbioCalculatedWater' };
 
@@ -74,10 +74,10 @@ function nonnegative(value: number, name: string): number {
 }
 
 /**
- * @source ✅ Annexe III §8.3.3.1–.3, Eqs830–835, no dehumidification;
+ * @source ✅ Annexe III §8.3.3.1–.3, Eqs829–834, no dehumidification;
  * §13.5.3.1 disables air conditioning in Th-D.
  * AMB-039: no initial value is invented here; startup is a separate explicit policy.
- * The zero-inlet branch is the exact Eq830 limit, not a replacement flow.
+ * The zero-inlet branch is the exact Eq829 limit, not a replacement flow.
  */
 export function calculateDhMoistureHour(input: DhMoistureHourInput): DhMoistureHourResult {
   const result = evaluateMoistureHour(input, false);
@@ -87,7 +87,7 @@ export function calculateDhMoistureHour(input: DhMoistureHourInput): DhMoistureH
 }
 
 /**
- * @source ✅ Annexe III §8.3.3.3 Eq835 and its h+1/Eq132 note.
+ * @source ✅ Annexe III §8.3.3.3 Eq834 and its h+1/Eq132 note.
  * Conventional site water can be signed. This calculated continuation does
  * not change the caller's nonnegative initial state or the generic C/D entry.
  */
@@ -135,7 +135,7 @@ function evaluateMoistureHour(input: BbioMoistureHourInput, calculatedBbio: bool
     water += massFlow * inlet.humidityKgPerKg;
   }
   const airMass = volume * density;
-  // ✅ One hour, Eq835. These are source arithmetic identities, not missing-input defaults.
+  // ✅ One hour, Eq834. These are source arithmetic identities, not missing-input defaults.
   const durationS = 3600;
   let finalHumidity: number;
   let meanHumidity: number;

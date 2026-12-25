@@ -23,7 +23,7 @@ export interface DirectJouleHourRequest extends DirectJouleOwner {
 }
 
 /**
- * @source ✅ Arrêté du 4 août 2021, Annexe III §8.18.2–3, Eqs. 1065–1071 and Table 114.
+ * @source ✅ Arrêté du 4 août 2021, Annexe III §8.18.2–3, Eqs. 1065–1071 and Table 113.
  * One complete hourly step. The caller manages carry and dispatch.
  * Nominal zero appears in the nomenclature range but makes Eq1069 undefined;
  * this bounded component requires an actual positive-capacity generator.
@@ -66,7 +66,7 @@ export function calculateDirectJouleHour(system: DirectJouleGenerator, request: 
     auxiliaryEnergy: wattHours(0), thermalLossEnergy: wattHours(0), recoveredAmbientEnergy: wattHours(0),
     // ✅ Eq1071 applies only to ECS; no heating-mode ECS ratio is invented.
     ...(system.service === 'ECS' ? { ecsOperatingRatio: loadingRatio } : {}),
-    // ✅ §8.18.3.4/Table114: one occupied final-energy matrix cell.
+    // ✅ §8.18.3.4/Table113: one occupied final-energy matrix cell.
     electricity: { endUse: system.service, sourceUse: system.service === 'HEATING' ? 1 as const : 3 as const,
       carrier: 'ELECTRICITY' as const, sourceCarrier: 50 as const, energy: suppliedEnergy },
   };

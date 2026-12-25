@@ -16,22 +16,22 @@ import { requireDhTemperature } from './dh-inertia.js';
 import { COOLED_FLOOR_CONVECTIVE_SHARE, COOLED_FLOOR_SENSOR_AIR_SHARE, type GroundCoolingHour, type GroundCoolingOffer } from '../generation/ground-cooling.js';
 import { coolRoomsWithGround } from './ground-cooling-demand.js';
 
-/** Annexe III §8.1.3.1.4, Table 86. */
+/** Annexe III §8.1.3.1.4, Table 85. */
 export type DhHeatingConvectionCategory =
   | 'AIR_HEATING' | 'WALL_RADIANT' | 'FLOOR_OR_LOW_TEMPERATURE_RADIANT'
   | 'WALL_OR_CEILING_PANELS' | 'CEILING_OR_INFRARED';
 export type DhHeatingSpatialClass = 'A' | 'B1' | 'B2' | 'B3' | 'C';
-/** Authored Table 83 column; this API does not infer a band from geometry. */
+/** Authored Table 82 column; this API does not infer a band from geometry. */
 export type DhEmitterCeilingBand = 'BELOW_4' | 'FROM_4_TO_BELOW_6' | 'FROM_6_TO_BELOW_8' | 'ABOVE_8';
 
 export interface DhSingleJouleEmitterInput {
-  /** One conventional full-share Joule emitter (Tables 83/86 cells are declared, never inferred). */
+  /** One conventional full-share Joule emitter (Tables 82/85 cells are declared, never inferred). */
   readonly kind: 'CONVENTIONAL_SINGLE_JOULE';
   readonly convectionCategory: DhHeatingConvectionCategory;
   readonly spatialClass: DhHeatingSpatialClass;
   readonly ceilingBand: DhEmitterCeilingBand;
   /**
-   * REQ-048 / REQ-104 (§8.1.3.1.6): the bare shutoff string is the original Tableau 88 default election
+   * REQ-048 / REQ-104 (§8.1.3.1.6): the bare shutoff string is the original Tableau 87 default election
    * (1.8 / 2.0 K); the status record admits the same three branches as every other heating emitter, with
    * the Joule certified floor of 0.2 K.
    */
@@ -67,7 +67,7 @@ export interface DhSingleUnderfloorEmitterInput {
 export interface DhSingleAirEmitterInput {
   readonly kind: 'SINGLE_NON_DUCTED_AIR';
   /**
-   * ✅ Table 83 row, declared by the caller: « Classe B2 : diffusion d'air … » or « Classe C : autres cas ».
+   * ✅ Table 82 row, declared by the caller: « Classe B2 : diffusion d'air … » or « Classe C : autres cas ».
    * The text admits every class (A 18036). This declaration supports B2 and C.
    */
   readonly spatialClass: 'B2' | 'C';
@@ -93,15 +93,15 @@ export interface DhSingleAirEmitterInput {
 }
 /**
  * REQ-096: one full-share set of hot-water radiators on a type-1 hydraulic group network, as the
- * sole heating emitter of the group. Table 86 fixes its convective share (« Emetteurs muraux
- * rayonnants (panneaux rayonnants, radiateur à eau chaude...) | 0.70 », A 18097); the Table 83
- * class and Table 88 temporal status are declared. Radiators have no floor back loss
- * under Eq. 796. This model excludes local fans and presence detection.
+ * sole heating emitter of the group. Table 85 fixes its convective share (« Emetteurs muraux
+ * rayonnants (panneaux rayonnants, radiateur à eau chaude...) | 0.70 », A 18097); the Table 82
+ * class and Table 87 temporal status are declared. Radiators have no floor back loss
+ * under Eq. 795. This model excludes local fans and presence detection.
  */
 export interface DhSingleHydronicRadiatorEmitterInput {
   readonly kind: 'SINGLE_HYDRONIC_RADIATOR';
   /**
-   * ✅ Table 83 row, declared. The text leans B3: Table 86 lists « radiateur à eau chaude » under
+   * ✅ Table 82 row, declared. The text leans B3: Table 85 lists « radiateur à eau chaude » under
    * « Emetteurs muraux rayonnants » (A 18097, J 22044), class B3 is « émetteurs rayonnants (autres que
    * plancher), plafond chauffant » (A 18044, J 21991), and §16.14 pairs « Typologie_Emetteur_Chau | 2 :
    * Emetteurs muraux rayonnants » with « Classe_Variation_Spatiale | 4 : Classe B3 » (A 64499–64501), though
@@ -112,7 +112,7 @@ export interface DhSingleHydronicRadiatorEmitterInput {
    */
   readonly spatialClass: 'B3' | 'C';
   readonly ceilingBand: DhEmitterCeilingBand;
-  /** Table 88 default, certified (≥ 0,4 K) or justified (+0,5 K); the status is declared. */
+  /** Table 87 default, certified (≥ 0,4 K) or justified (+0,5 K); the status is declared. */
   readonly temporalControl: DhHeatingTemporalControl;
   readonly servedAreaRatio: 1;
   readonly servedEnergyRatio: 1;
@@ -248,19 +248,19 @@ export interface DhSingleJouleEmitter {
   readonly backLossFraction: number;
 }
 
-/** @source ✅ Annexe III §8.1.3.1.4, Table 86: selected emitter categories. */
+/** @source ✅ Annexe III §8.1.3.1.4, Table 85: selected emitter categories. */
 const CONVECTIVE_FRACTIONS: Readonly<Record<DhHeatingConvectionCategory, number>> = {
   AIR_HEATING: 0.95, WALL_RADIANT: 0.70, FLOOR_OR_LOW_TEMPERATURE_RADIANT: 0.50,
   WALL_OR_CEILING_PANELS: 0.35, CEILING_OR_INFRARED: 0.20,
 };
-/** @source ✅ Annexe III §8.1.3.1.2, Table 83: columns are explicit ceiling bands. */
+/** @source ✅ Annexe III §8.1.3.1.2, Table 82: columns are explicit ceiling bands. */
 const SPATIAL_VARIATIONS: Readonly<Record<DhHeatingSpatialClass, readonly number[]>> = {
   A: [0, 0, 0, 0], B1: [0, 0, 0.5, 1], B2: [0, 0.6, 1.7, 2.8],
   B3: [0.2, 0.8, 1.2, 1.6], C: [0.4, 1.2, 2, 2.8],
 };
 /**
  * @source 🔧 Engineering zero-based column indices 0–3 for the four caller-declared ceiling bands of
- * Annexe III §8.1.3.1.2 Table83 (A18047–18055), as represented in REQ-048. These are array positions, not
+ * Annexe III §8.1.3.1.2 Table82 (A18047–18055), as represented in REQ-048. These are array positions, not
  * spatial variations in K. No numeric ceiling-to-band classifier or resolution of the printed
  * exactly-8-metre boundary is supplied.
  */
@@ -269,7 +269,7 @@ const CEILING_COLUMNS: Readonly<Record<DhEmitterCeilingBand, number>> = {
 };
 
 /**
- * @source ✅ Annexe III §8.1.3.1.2/.4/.6/.7, Tables 83/86/88; Eqs. 797–800.
+ * @source ✅ Annexe III §8.1.3.1.2/.4/.6/.7, Tables 82/85/87; Eqs. 796–799.
  * An explicit sole full-share emitter has effective share 1. No room mapping,
  * custom control, partial service, fan or back-loss model is inferred.
  */
@@ -284,11 +284,11 @@ export function resolveDhSingleJouleEmitter(input: DhSingleJouleEmitterInput): D
     throw new Error('DH single-emitter scope requires explicit NONE presence detection, local fans and back loss.');
   }
   if (typeof input.convectionCategory !== 'string' || !Object.hasOwn(CONVECTIVE_FRACTIONS, input.convectionCategory)) {
-    throw new Error('DH heating convection category must explicitly select a supported Table 86 row.');
+    throw new Error('DH heating convection category must explicitly select a supported Table 85 row.');
   }
   if (typeof input.spatialClass !== 'string' || !Object.hasOwn(SPATIAL_VARIATIONS, input.spatialClass) ||
       typeof input.ceilingBand !== 'string' || !Object.hasOwn(CEILING_COLUMNS, input.ceilingBand)) {
-    throw new Error('DH heating spatial class and ceiling band must explicitly select a Table 83 cell.');
+    throw new Error('DH heating spatial class and ceiling band must explicitly select a Table 82 cell.');
   }
   const temporalVariation = resolveDhSingleJouleTemporalVariation(input.temporalControl);
   return {
@@ -297,16 +297,17 @@ export function resolveDhSingleJouleEmitter(input: DhSingleJouleEmitterInput): D
     sensorAirFraction: 0.5,
     spatialVariation: kelvinDifference(SPATIAL_VARIATIONS[input.spatialClass][CEILING_COLUMNS[input.ceilingBand]]),
     temporalVariation: kelvinDifference(temporalVariation),
-    // Eq. 800: explicitly absent detection makes this term zero.
+    // Eq. 799: explicitly absent detection makes this term zero.
     presenceCorrection: kelvinDifference(0),
     backLossFraction: 0,
   };
 }
 
-/** Tableau 88 heating rows: whether the regulator/emitter pair allows a total shutoff of the emission. */
+/** Tableau 87 heating rows: whether the regulator/emitter pair allows a total shutoff of the emission.
+ * The 88 in the name is the number of an older edition. */
 export type DhTable88Shutoff = 'TOTAL_SHUTOFF' | 'NO_TOTAL_SHUTOFF';
 /**
- * The authored §8.1.3.1.6 status of a heating emitter's temporal variation δθvt_ch: Table 88 default,
+ * The authored §8.1.3.1.6 status of a heating emitter's temporal variation δθvt_ch: Table 87 default,
  * certified value or justified measurement. One contract for every heating emitter (REQ-066/084/096/097/104);
  * only the certified floor depends on the emitter type.
  */
@@ -316,7 +317,7 @@ export type DhHeatingTemporalControl =
   | { readonly status: 'JUSTIFIED'; readonly measuredVariationK: KelvinDifference };
 
 /**
- * @source ✅ Annexe III §8.1.3.1.6, Tableau 88 (A 18147–18152): « A défaut de valeur certifiée » —
+ * @source ✅ Annexe III §8.1.3.1.6, Tableau 87 (A 18147–18152): « A défaut de valeur certifiée » —
  * « ne permettant pas un arrêt total de l'émission | 2.0 », « permettant un arrêt total de l'émission | 1.8 ».
  */
 const TABLE88_HEATING_DEFAULT_K: Readonly<Record<DhTable88Shutoff, number>> = { TOTAL_SHUTOFF: 1.8, NO_TOTAL_SHUTOFF: 2 };
@@ -330,7 +331,7 @@ const CERTIFIED_HEATING_FLOOR_K: Readonly<Record<'JOULE' | 'NON_JOULE', number>>
 const JUSTIFIED_HEATING_INCREMENT_K = .5;
 
 /**
- * @source ✅ Annexe III §8.1.3.1.6, Table 88: default 1.8 K (total shutoff) or 2.0 K; a certified value
+ * @source ✅ Annexe III §8.1.3.1.6, Table 87: default 1.8 K (total shutoff) or 2.0 K; a certified value
  * at or above the emitter type's floor (0,2 K Joule, 0,4 K other heating emitters); a justified value
  * « augmentée de +0.5K en mode chaud ». Shared by the underfloor (REQ-066), air (REQ-084), radiator
  * (REQ-096), paired Joule/towel (REQ-097) and single Joule (REQ-104) emitters; `label` only names the
@@ -365,7 +366,7 @@ function resolveHeatingTemporalVariation(label: string, control: DhHeatingTempor
   throw new Error(`${label} temporal status must be explicit.`);
 }
 
-/** @source ✅ Annexe III §8.1.3.1.2/.4/.5/.6/.7, Tables 83/86/88 and Eq796. */
+/** @source ✅ Annexe III §8.1.3.1.2/.4/.5/.6/.7, Tables 82/85/87 and Eq795. */
 export function resolveDhSingleUnderfloorEmitter(input: DhSingleUnderfloorEmitterInput): DhSingleJouleEmitter {
   if (input?.kind !== 'SINGLE_HYDRONIC_UNDERFLOOR' ||
       !['BUILDING_INTEGRATED_STRONG', 'LOW_INERTIA'].includes(input.floorInertia) ||
@@ -380,7 +381,7 @@ export function resolveDhSingleUnderfloorEmitter(input: DhSingleUnderfloorEmitte
     backLossFraction = resistance * u;
     if (!Number.isFinite(resistance) || resistance < 0 || !Number.isFinite(u) || u < 0 ||
         !Number.isFinite(backLossFraction) || backLossFraction >= 1) {
-      throw new Error('Underfloor Eq796 requires actual Ri/Ue with 0 ≤ Ri·Ue < 1.');
+      throw new Error('Underfloor Eq795 requires actual Ri/Ue with 0 ≤ Ri·Ue < 1.');
     }
   } else if (input.backLoss?.boundary === 'HEATED_ADJACENT') backLossFraction = 0;
   else throw new Error('Underfloor back-loss boundary must be explicit.');
@@ -396,10 +397,10 @@ export function resolveDhSingleUnderfloorEmitter(input: DhSingleUnderfloorEmitte
 export const DH_SINGLE_AIR_EMITTER_KEYS: readonly (keyof DhSingleAirEmitterInput)[] = Object.freeze(['kind', 'spatialClass',
   'ceilingBand', 'temporalControl', 'servedAreaRatio', 'servedEnergyRatio', 'complementaryEmitters', 'presenceDetection',
   'localFans', 'backLoss', 'servedAreasM2']);
-/** The closed key set of each temporal-control status (Table 88 default, certified or justified). */
+/** The closed key set of each temporal-control status (Table 87 default, certified or justified). */
 /**
  * @source 🔧 Engineering branch-specific key contract for SOURCE_DEFAULT, CERTIFIED and JUSTIFIED
- * (REQ-066/084/096/097/104), representing Annexe III §8.1.3.1.6/Table88 alternatives (A18138–18157). Each branch
+ * (REQ-066/084/096/097/104), representing Annexe III §8.1.3.1.6/Table87 alternatives (A18138–18157). Each branch
  * admits status and only its own shutoff/value key. The map supplies no conventional fallback,
  * certificate or measured value.
  */
@@ -409,13 +410,13 @@ export const DH_HEATING_TEMPORAL_CONTROL_KEYS: Readonly<Record<DhHeatingTemporal
 
 /**
  * REQ-104 / §8.1.3.1.6: δθvt_ch of the conventional single Joule emitter, K. The shutoff string is the
- * original Table 88 election (byte-identical 1.8 / 2.0 K); a status record is closed per branch and resolved
+ * original Table 87 election (byte-identical 1.8 / 2.0 K); a status record is closed per branch and resolved
  * by the one shared heating contract with the Joule certified floor. Every refusal names the declaration.
  */
 export function resolveDhSingleJouleTemporalVariation(control: unknown): number {
   if (typeof control === 'string' || control === undefined || control === null) {
     if (control !== 'TOTAL_SHUTOFF' && control !== 'NO_TOTAL_SHUTOFF') {
-      throw new Error('DH temporal control must explicitly select a Table 88 heating row or a SOURCE_DEFAULT, CERTIFIED or JUSTIFIED status.');
+      throw new Error('DH temporal control must explicitly select a Table 87 heating row or a SOURCE_DEFAULT, CERTIFIED or JUSTIFIED status.');
     }
     return TABLE88_HEATING_DEFAULT_K[control];
   }
@@ -426,7 +427,7 @@ export function resolveDhSingleJouleTemporalVariation(control: unknown): number 
 /** REQ-104: a single-Joule status record is closed per branch; an unknown status is left to the resolver's refusal. */
 function requireClosedHeatingTemporalControl(label: string, control: unknown): void {
   if (control === null || typeof control !== 'object' || Array.isArray(control)) {
-    throw new Error(`${label} temporal control must be a Table 88 shutoff election or a status record.`);
+    throw new Error(`${label} temporal control must be a Table 87 shutoff election or a status record.`);
   }
   const status = (control as Record<string, unknown>).status;
   if (typeof status !== 'string' || !Object.hasOwn(DH_HEATING_TEMPORAL_CONTROL_KEYS, status)) return;
@@ -459,9 +460,9 @@ export function dhSingleAirEmitterStrayKeys(input: unknown): string[] {
 }
 
 /**
- * REQ-084. @source ✅ Annexe III §8.1.3.1.2/.4/.6/.7, Tables 83/86/88: Table 86 « Soufflage d'air
- * chaud (convecteurs, ventilo-convecteurs, aérothermes...) | 0.95 »; caller Table 83 class;
- * Table 88 defaults 2.0/1.8 K; a certified value « ne peut être inférieure … à 0,4 K pour les
+ * REQ-084. @source ✅ Annexe III §8.1.3.1.2/.4/.6/.7, Tables 82/85/87: Table 85 « Soufflage d'air
+ * chaud (convecteurs, ventilo-convecteurs, aérothermes...) | 0.95 »; caller Table 82 class;
+ * Table 87 defaults 2.0/1.8 K; a certified value « ne peut être inférieure … à 0,4 K pour les
  * autres types d'émetteur de chauffage »; a justified value « augmentée de +0.5K »; Psd 0.5.
  */
 export function resolveDhSingleAirEmitter(input: DhSingleAirEmitterInput): DhSingleJouleEmitter {
@@ -479,7 +480,7 @@ export function resolveDhSingleAirEmitter(input: DhSingleAirEmitterInput): DhSin
   }
   if ((input.spatialClass !== 'B2' && input.spatialClass !== 'C') ||
       typeof input.ceilingBand !== 'string' || !Object.hasOwn(CEILING_COLUMNS, input.ceilingBand)) {
-    throw new Error('Air emission requires an explicit Table 83 class (B2 or C) and ceiling band.');
+    throw new Error('Air emission requires an explicit Table 82 class (B2 or C) and ceiling band.');
   }
   const [areaIssue] = assessNonDuctedAirServedAreaEntries(input.servedAreasM2, 'HEATING');
   if (areaIssue !== undefined) throw new Error(`Air emission servedAreasM2${areaIssue.inputPath}: ${areaIssue.message}`);
@@ -492,7 +493,7 @@ export function resolveDhSingleAirEmitter(input: DhSingleAirEmitterInput): DhSin
 /** REQ-096: the closed key set of the radiator emitter; nothing else is read or ignored. */
 /**
  * @source 🔧 REQ-096. The radiator emitter is separate from the network declaration.
- * Class, ceiling band and temporal control select the values from Tables 83 and 88.
+ * Class, ceiling band and temporal control select the values from Tables 82 and 87.
  */
 export const DH_SINGLE_HYDRONIC_RADIATOR_EMITTER_KEYS: readonly (keyof DhSingleHydronicRadiatorEmitterInput)[] = Object.freeze([
   'kind', 'spatialClass', 'ceilingBand', 'temporalControl', 'servedAreaRatio', 'servedEnergyRatio',
@@ -519,14 +520,14 @@ export function dhSingleHydronicRadiatorEmitterStrayKeys(input: unknown): string
 const RADIATOR_SENSOR_AIR_FRACTION = 0.5;
 /**
  * ✅ §8.1.3.1.5 back loss applies only « Pour les émetteurs intégrés aux parois donnant sur l'extérieur ou
- * un espace non-chauffé » (A 18116, Eq796 A 18114–18125); a wall-hung radiator is not integrated.
+ * un espace non-chauffé » (A 18116, Eq795 A 18114–18125); a wall-hung radiator is not integrated.
  */
 const RADIATOR_BACK_LOSS_FRACTION = 0;
 
 /**
- * REQ-096. @source ✅ Annexe III §8.1.3.1.2/.4/.6/.7, Tables 83/86/88: Table 86 « Emetteurs muraux
+ * REQ-096. @source ✅ Annexe III §8.1.3.1.2/.4/.6/.7, Tables 82/85/87: Table 85 « Emetteurs muraux
  * rayonnants (panneaux rayonnants, radiateur à eau chaude...) | 0.70 » (A 18097, J 22044); the
- * declared Table 83 class B3 or C and ceiling band (A 18040–18053); Table 88 defaults 2.0/1.8 K, a
+ * declared Table 82 class B3 or C and ceiling band (A 18040–18053); Table 87 defaults 2.0/1.8 K, a
  * certified value « ne peut être inférieure à 0,2 K [effet joule], et à 0,4 K pour les autres types
  * d'émetteur de chauffage », a justified value « augmentée de +0.5K » (A 18141–18157, J 22088); Psd 0.5.
  */
@@ -544,7 +545,7 @@ export function resolveDhSingleHydronicRadiatorEmitter(input: DhSingleHydronicRa
   }
   if ((input.spatialClass !== 'B3' && input.spatialClass !== 'C') ||
       typeof input.ceilingBand !== 'string' || !Object.hasOwn(CEILING_COLUMNS, input.ceilingBand)) {
-    throw new Error('Radiator emission requires an explicit Table 83 class (B3 or C) and ceiling band.');
+    throw new Error('Radiator emission requires an explicit Table 82 class (B3 or C) and ceiling band.');
   }
   const temporal = resolveHeatingTemporalVariation('Radiator emission', input.temporalControl, 'NON_JOULE');
   return { convectiveFraction: CONVECTIVE_FRACTIONS.WALL_RADIANT, sensorAirFraction: RADIATOR_SENSOR_AIR_FRACTION,
@@ -655,7 +656,7 @@ export interface DhSingleEmitterHeatingStepResult {
   readonly correctedHeatingSetpoint: Kelvin;
   readonly heatingEngaged: boolean;
   readonly heatingPower: Watts;
-  /** Eq. 811, one hour and explicitly absent back loss; not generator consumption. */
+  /** Eq. 810, one hour and explicitly absent back loss; not generator consumption. */
   readonly emitterEnergyRequest: WattHours;
   /** REQ-050/Table8: same-hour emitter demand before seasonal authorization. */
   readonly ungatedEmitterEnergyRequest: WattHours;
@@ -681,7 +682,7 @@ function coolWithGround({ groundCooling, thermal }: DhSingleEmitterHeatingStepIn
 }
 
 /**
- * @source ✅ Annexe III §8.1.3.3–.7, Eqs. 801–811; §8.1.3.9 Eqs. 826–828;
+ * @source ✅ Annexe III §8.1.3.3–.7, Eqs. 800–810; §8.1.3.9 Eqs. 825–827;
  *   §13.5.3.1/.6: AC disabled, operative output consumes the emission model.
  * REQ-048: genuine hourly demand is consumed; annual producer inputs stay explicit.
  * REQ-014 / REQ-015: current free-evolution means and identical response/forcing.
@@ -734,12 +735,12 @@ export function calculateDhSingleEmitterHeatingStep(
   const ground = coolWithGround(input, free, heatingPower > 0);
   const thermal = ground?.thermal ?? (heatingPower === 0 ? free
     : calculateDhGroupThermalStep({ ...preparedInput, heatingEmission: watts(heatingPower) }));
-  // Eq. 810 id_bch is zero at zero useful power. Eqs. 826/827 subtract only
+  // Eq. 809 id_bch is zero at zero useful power. Eqs. 825/826 subtract only
   // spatial/temporal drift from operative outputs; raw node states stay intact.
   const operativeDrift = kelvinDifference(heatingPower > 0 ? emitter.spatialVariation + emitter.temporalVariation : 0);
   return {
     emitter, correctedHeatingSetpoint, heatingEngaged, heatingPower: watts(heatingPower),
-    // REQ-066 / Eq811: ideal room power remains useful; water request includes back loss.
+    // REQ-066 / Eq810: ideal room power remains useful; water request includes back loss.
     emitterEnergyRequest: wattHours(heatingPower / (1 - emitter.backLossFraction)),
     ungatedEmitterEnergyRequest: wattHours(ungatedHeatingPower / (1 - emitter.backLossFraction)),
     thermal, operativeDrift, ...(ground === undefined ? {} : { groundCooling: ground.hour }),
@@ -817,9 +818,9 @@ function temporal(control: DhHeatingTemporalControl, label: string): number {
   return resolveHeatingTemporalVariation(label, control, 'JOULE');
 }
 /**
- * ✅ Annexe III §8.1.3.1.8 Eqs797–799: Rat_s=actual served room area/Agr; Rat_t=1 on disjoint rooms.
- * Both emitters use the same Table 83, 86 and 88 values and §8.1.3.1.7 rules as single emitters.
- * Eq811/825 allocation follows after the one group ideal-emission step, never from nominal capacity.
+ * ✅ Annexe III §8.1.3.1.8 Eqs796–798: Rat_s=actual served room area/Agr; Rat_t=1 on disjoint rooms.
+ * Both emitters use the same Table 82, 85 and 87 values and §8.1.3.1.7 rules as single emitters.
+ * Eq810/824 allocation follows after the one group ideal-emission step, never from nominal capacity.
  */
 export function resolvePairedJouleTowelEmission(input: PairedJouleTowelEmitterInput): {
   readonly equivalent: DhSingleJouleEmitter; readonly shares: { readonly ordinary: number; readonly towel: number };
@@ -922,7 +923,7 @@ export interface PelletComplementaryEmitterInput {
   readonly electricBath: PairedJouleEmitter;
   readonly source: string;
 }
-/** ✅ §8.2.4.1 table / Eqs797–799: source-defined room weights, never capacity shares. */
+/** ✅ §8.2.4.1 table / Eqs796–798: source-defined room weights, never capacity shares. */
 export function resolvePelletComplementaryEmission(declaration: PelletComplementaryEmitterInput): {
   readonly equivalent: DhSingleJouleEmitter;
   readonly shares: { readonly stove: number; readonly electricB: number; readonly electricBath: number; readonly electricO?: number };
@@ -1055,11 +1056,11 @@ export function resolvePelletComplementaryEmission(declaration: PelletComplement
   const shares = { stove: ratios.stove / ratioSum, electricB: ratios.electricB / ratioSum, electricBath: ratios.electricBath / ratioSum,
     ...(outside === undefined ? {} : { electricO: outsideRatio / ratioSum }) };
   const servedLevels = new Set([...rooms.values()].filter(room => room.part === 'A' || room.part === 'B').map(room => room.levelId));
-  // ✅ Table84: the appliance SERVES one (.9K) or two (1.4K) levels, independently of house count.
+  // ✅ Table83: the appliance SERVES one (.9K) or two (1.4K) levels, independently of house count.
   const stoveSpatial = servedLevels.size === 1 ? .9 : 1.4;
   const outsideShare = outsideRatio / ratioSum;
   const outsideContribution = outside === undefined ? { convection: 0, spatial: 0, temporal: 0 } : outside;
-  // ✅ Tables84/89/86 actual served levels/thermostat/nonaccumulation stove: .9 or1.4K/2K/.5; §8.1 Psd=.5.
+  // ✅ Tables83/88/85 actual served levels/thermostat/nonaccumulation stove: .9 or1.4K/2K/.5; §8.1 Psd=.5.
   return { areas, shares, equivalent: { convectiveFraction: shares.stove * .5 + shares.electricB * b.convection + shares.electricBath * bath.convection + outsideShare * outsideContribution.convection,
     sensorAirFraction: .5, spatialVariation: kelvinDifference(shares.stove * stoveSpatial + shares.electricB * b.spatial + shares.electricBath * bath.spatial + outsideShare * outsideContribution.spatial),
     temporalVariation: kelvinDifference(shares.stove * 2 + shares.electricB * b.temporal + shares.electricBath * bath.temporal + outsideShare * outsideContribution.temporal),

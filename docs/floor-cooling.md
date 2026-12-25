@@ -48,9 +48,9 @@ The source is the arrêté du 4 août 2021, Annexe III, except where indicated.
 | Question | Source and implementation |
 | --- | --- |
 | Why separate circuits? | §8.7.1 associates each single-function emitter with its own distribution. The floor keeps its hydraulic heating circuit. The split uses a fictitious lossless cooling network under §8.7.3.3.1. |
-| How is the slab treated? | Annexe IV, Table 62, note on integrated heating floors, specifies the upward surface resistance. Annexe III §8.1.3.1.5 Eq. 796 and §8.1.3.7 Eq. 811 account for back losses. |
+| How is the slab treated? | Annexe IV, Table 62, note on integrated heating floors, specifies the upward surface resistance. Annexe III §8.1.3.1.5 Eq. 795 and §8.1.3.7 Eq. 810 account for back losses. |
 | Can both emitters run? | §8.1.3.3.2 selects a single equivalent emitter at each step, with heating priority when both criteria hold. The multi-mode priority rules in §8.23.3.7 apply within one generator. The independent split uses none of the heat pump's cylinder charging time. |
-| Does the tank enter cooling mode? | §8.4.3 Eqs. 840–842 assign cooling to the split. The heat pump's generation has no cooling authorisation. Under §8.17.3.5.8 the example's indoor tank ambient is 20 °C during heat-pump heating authorisation and 23 °C otherwise. |
+| Does the tank enter cooling mode? | §8.4.3 Eqs. 839–841 assign cooling to the split. The heat pump's generation has no cooling authorisation. Under §8.17.3.5.8 the example's indoor tank ambient is 20 °C during heat-pump heating authorisation and 23 °C otherwise. |
 | How is split power calculated? | §8.17.3.7.2 Eqs. 1017–1018 specify the nominal allocation input. §§8.23.3.5.2 and 8.23.3.3.1.2 give the air/air pivot and conventional correction. §8.23.3.7.2 Eq. 1290 gives the full-load cooling power. |
 | Why do DH and Cep differ? | §13.5.3.1 disables the cooler in Th-D. §13.3.3 excludes the allowance when the group is already cooled. |
 

@@ -74,7 +74,7 @@ export interface DirectJouleHeatingComponent {
   readonly kind: 'DIRECT_JOULE_HEATING';
   readonly generator: DirectJouleGenerator;
   readonly emitter: DhSingleJouleEmitterInput;
-  /** ✅ §8.8.3.1 id_type = 0 « réseau fictif », « sans pertes » (Eqs873/874, Eq921). */
+  /** ✅ §8.8.3.1 id_type = 0 « réseau fictif », « sans pertes » (Eqs872/873, Eq920). */
   readonly distribution: 'FICTITIOUS_LOSSLESS_ID_TYPE_0';
   /** The Th-C start is required exactly when the house declares Th-C. */
   readonly start: { readonly thc?: ServiceStart };
@@ -207,7 +207,7 @@ export interface AirToAirHeatPumpComponent {
 }
 
 /**
- * REQ-088/089/090: one reversible non-ducted air/air split (Tableau 147 Sys_Thermo_Rev = 2), named by HEATING and
+ * REQ-088/089/090: one reversible non-ducted air/air split (Tableau 146 Sys_Thermo_Rev = 2), named by HEATING and
  * COOLING; hot water stays a separate component. It cools through the indoor units it heats through. Th-D keeps its
  * cooling as the link `coolingLink` and runs it disabled (§13.5.3.1); Th-C runs the cooled group `cooling`.
  */
@@ -224,7 +224,7 @@ export interface ReversibleAirToAirHeatPumpComponent {
   readonly coolingLink: DhInstalledReversibleAirToAirHpCooling;
   /**
    * The Th-C start, required exactly when the house declares Th-C: the heating service start and the cooled group's
-   * predecessors (Eq1015 cooling carry of this generation, Eq842 Aut_fr,eff, Eq848 relaunch target, Eq1062 counter).
+   * predecessors (Eq1015 cooling carry of this generation, Eq841 Aut_fr,eff, Eq847 relaunch target, Eq1062 counter).
    */
   readonly start: { readonly thc?: ServiceStart & { readonly cooling: ResidentialThCCoolingState } };
 }
@@ -249,7 +249,7 @@ export interface IndependentAirToAirCoolerComponent {
   readonly coolingLink: DhInstalledCoolingOnlyService;
   /**
    * The Th-C start, required exactly when the house declares Th-C: the cooled group's predecessors (Eq1015 cooling carry of
-   * this generation, Eq842 Aut_fr,eff, Eq848 relaunch target, Eq1062 counter).
+   * this generation, Eq841 Aut_fr,eff, Eq847 relaunch target, Eq1062 counter).
    */
   readonly start: { readonly thc?: { readonly cooling: ResidentialThCCoolingState } };
 }
@@ -286,7 +286,7 @@ export interface PelletStoveWithElectricComplementComponent {
   readonly id: string;
   readonly kind: 'PELLET_STOVE_WITH_ELECTRIC_COMPLEMENT';
   readonly installation: PelletComplementaryHeatingInstallation;
-  /** ✅ §8.7.3.3.1 / §8.8.3.1: stoves and Joule devices sit on the id_type 0 fictitious lossless network (Eq874). */
+  /** ✅ §8.7.3.3.1 / §8.8.3.1: stoves and Joule devices sit on the id_type 0 fictitious lossless network (Eq873). */
   readonly distribution: 'FICTITIOUS_LOSSLESS_ID_TYPE_0';
   /** Each mode's start is required exactly when the house declares that mode. */
   readonly start: {
@@ -301,7 +301,7 @@ export interface ManualLogStoveWithElectricPrincipalComponent {
   readonly id: string;
   readonly kind: 'MANUAL_LOG_STOVE_WITH_ELECTRIC_PRINCIPAL';
   readonly installation: ManualLogComplementaryHeatingInstallation;
-  /** ✅ §8.7.3.3.1 / §8.8.3.1: stoves and Joule devices sit on the id_type 0 fictitious lossless network (Eq874). */
+  /** ✅ §8.7.3.3.1 / §8.8.3.1: stoves and Joule devices sit on the id_type 0 fictitious lossless network (Eq873). */
   readonly distribution: 'FICTITIOUS_LOSSLESS_ID_TYPE_0';
   /** Each mode's start is required exactly when the house declares that mode. */
   readonly start: {
@@ -323,7 +323,7 @@ export interface PairedJouleTowelHeatingComponent {
   readonly kind: 'PAIRED_JOULE_TOWEL_HEATING';
   readonly generators: PairedJouleHeatingInstallation;
   readonly emitter: PairedJouleTowelEmitterInput;
-  /** ✅ §8.8.3.1 id_type = 0 « réseau fictif », « sans pertes » (Eqs873/874, Eq921). */
+  /** ✅ §8.8.3.1 id_type = 0 « réseau fictif », « sans pertes » (Eqs872/873, Eq920). */
   readonly distribution: 'FICTITIOUS_LOSSLESS_ID_TYPE_0';
   /** The Th-C start, required exactly when the house declares Th-C: the ordinary generation's start and the towel's own. */
   readonly start: { readonly thc?: ServiceStart & { readonly towelHeating: PairedJouleGenerationPredecessor } };
@@ -364,7 +364,7 @@ interface VentilationCommon {
   /** Actual direct-exterior inlet characteristic of the group, or their declared absence. */
   readonly airInlets: 'NONE' | ExteriorAirInletsDeclaration;
 }
-/** REQ-054/AMB-046: fixed residential single-flow extraction, its fan powers and peak duration (the Table 58 election). */
+/** REQ-054/AMB-046: fixed residential single-flow extraction, its fan powers and peak duration (the Table 57 election). */
 export interface FixedSingleFlowVentilationComponent extends VentilationCommon {
   readonly kind: 'FIXED_SINGLE_FLOW_VENTILATION';
   readonly system: DhSingleFlowExtractionSystem;

@@ -134,7 +134,7 @@ export function getThBSeasonSetpointsForUsage(usage: ConventionalScenarioUsage):
 
 /**
  * Ventilation indicator I_vent (Eq. 45) — only defined here for Bureaux,
- * whose §6.2.3.1.3 Bbio flows are selected hourly by it (Eqs 411–413).
+ * whose §6.2.3.1.3 Bbio flows are selected hourly by it (Eqs 400–402).
  * The residential Bbio flows are the Dugd-weighted g,s scalar (REQ-017)
  * and do not consume I_vent.
  */

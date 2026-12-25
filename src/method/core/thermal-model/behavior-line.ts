@@ -57,19 +57,19 @@ export interface DynamicBehaviorLineInputs {
 }
 
 export interface DynamicBehaviorLineResult {
-  /** Intercept of the group line φ = a0 + a1·θsd, total W (Eq. 807 × Agr) */
+  /** Intercept of the group line φ = a0 + a1·θsd, total W (Eq. 806 × Agr) */
   a0: Watts;
-  /** Slope of the group line, total W/K (Eq. 807 × Agr) */
+  /** Slope of the group line, total W/K (Eq. 806 × Agr) */
   a1: WattsPerKelvin;
   /** Free-evolution operative temperature θop,moy(0;0), °C, Eq. 371. */
   thetaOp0: number;
   /**
    * Free-evolution sensed temperature θsd_0(h) (moy), °C.
-   * Per Eq. 802/803 this is the temperature the engagement decision compares
+   * Per Eq. 801/802 this is the temperature the engagement decision compares
    * against the corrected setpoint — NOT the previous hour's achieved state.
    */
   thetaSd0: number;
-  /** Sensed temperature at 10 W/m² emitted (blended per Eq. 805), °C */
+  /** Sensed temperature at 10 W/m² emitted (blended per Eqs. 804–805), °C */
   thetaSd10: number;
   /** REQ-025 radiative split used for the (0;10) case — reuse for injection */
   frs: number;
@@ -86,8 +86,8 @@ export interface DynamicBehaviorLineResult {
  * (Eq. 365–368) STARTING FROM the group's current mass temperature θmq(h−1):
  * this is a one-hour evolution, not a steady-state asymptote. The per-case
  * timestep-average temperatures (θi,moy / θrm,moy — §5.21.3.14 Cas 1) are
- * blended per Eq. 805–806 into θsd_0(h) and θsd_10(h), and the group-line
- * coefficients follow from Eq. 807. Coefficients must be recomputed EVERY
+ * blended per Eq. 804–805 into θsd_0(h) and θsd_10(h), and the group-line
+ * coefficients follow from Eq. 806. Coefficients must be recomputed EVERY
  * timestep (§5.21.3.1: "La droite du groupe … calculés à chaque pas de temps").
  *
  * Because the hourly RC model is linear in injected power, the resulting
@@ -98,11 +98,11 @@ export interface DynamicBehaviorLineResult {
  * REQ-013: no artificial response floor is imposed. Finite positive
  * response/slope and finite intercept are required; the guarded RC solves
  * retain their own numerical and physical boundaries. Values are TOTALS (a0 in W,
- * a1 in W/K = density form × Agr, per Eq. 804/805).
+ * a1 in W/K = density form × Agr, per Eqs. 803 and 806).
  *
  * @source ✅ Annex III §5.21.3.1 Etape 5, §5.21.3.11 Eq. 365–366,
  *   §5.21.3.12 Eq. 367–368,
- *   §5.21.3.14 (matrix cases, Eq. 372 split), §8.1.3.4 Eq. 804–807
+ *   §5.21.3.14 (matrix cases, Eq. 372 split), §8.1.3.4 Eq. 803–806
  */
 export function computeDynamicBehaviorLine(
   inputs: DynamicBehaviorLineInputs
@@ -166,7 +166,7 @@ export function computeDynamicBehaviorLine(
     const θi = getRawValue(meanTemperatures.θi);
     const θs = getRawValue(meanTemperatures.θs);
 
-    // θrm per Eqs. 369–370 (AMB-004 fictive-node reconstruction), θsd per Eq. 806/802
+    // θrm per Eqs. 369–370 (AMB-004 fictive-node reconstruction), θsd per Eq. 805/801
     const thetaRm = rcNetwork.calculateMeanRadiantTemperature(θs, θi);
     const thetaSd = inputs.Psd * θi + (1 - inputs.Psd) * thetaRm;
     return { θi, thetaRm, thetaSd };
@@ -181,11 +181,11 @@ export function computeDynamicBehaviorLine(
   // emitter's sensor uses Psd, independently, for the demand calculation.
   const thetaOp0 = rcNetwork.calculateOperativeTemperature(case00.θi, case00.thetaRm);
   const thetaSd0 = case00.thetaSd;
-  // Eq. 805: blend the convective and radiative cases with the emitter share Pem
+  // Eq. 804: blend the convective and radiative cases with the emitter share Pem
   const thetaSd10 = inputs.Pem * case10.thetaSd + (1 - inputs.Pem) * case01.thetaSd;
 
   // Keep all three physical cases and their existing temperature guards.
-  // Linearity permits Eq805's blended response to be solved directly with
+  // Linearity permits Eq804's blended response to be solved directly with
   // their common operator, avoiding subtraction of absolute temperatures.
   const response = rcNetwork.calculateMeanTemperatureResponse(
     {
@@ -199,7 +199,7 @@ export function computeDynamicBehaviorLine(
   const responseRm = rcNetwork.calculateMeanRadiantTemperature(response.surface, response.air);
   const deltaThetaSd = inputs.Psd * response.air + (1 - inputs.Psd) * responseRm;
 
-  // AMB-010/AMB-015: Eq807 requires a finite, strictly positive response.
+  // AMB-010/AMB-015: Eq806 requires a finite, strictly positive response.
   // A small positive response alone does not establish a singularity.
   if (!Number.isFinite(deltaThetaSd) || deltaThetaSd <= 0) {
     throw new Error(
@@ -210,7 +210,7 @@ export function computeDynamicBehaviorLine(
     );
   }
 
-  // Eq. 807 (scaled by Agr to express total power in W):
+  // Eq. 806 (scaled by Agr to express total power in W):
   //   a1(h) = 10·Agr / (θsd_10 − θsd_0)   [W/K]
   //   a0(h) = −a1(h) · θsd_0              [W]
   const a1Total = testPowerTotal / deltaThetaSd;

@@ -18,7 +18,7 @@ const hour = {
   unheatedBufferFactor: 0.5, relaunch: false, emitterWaterRequest: 580.337
 }
 
-describe('minimum flow on a running heating circuit · Table 96 and Eqs 855–863', () => {
+describe('minimum flow on a running heating circuit · Table 95 and Eqs 854–862', () => {
   it('lets demand determine the actual flow when the declared minimum is zero', () => {
     // 580.337 Wh / (998 kg/m³ × 1.163 Wh/(kg K) × 4 K × 1 h) = 0.125 m³/h
     const row = radiatorHour(radiators(0), hour)
@@ -63,7 +63,7 @@ describe('minimum flow on a running heating circuit · Table 96 and Eqs 855–86
 
   it('fails before a positive request can divide by an underflowed flow', () => {
     expect(() => radiatorHour(radiators(0), { ...hour, emitterWaterRequest: Number.MIN_VALUE }))
-      .toThrow(/Eq856 required flow.*underflow/)
+      .toThrow(/Eq855 required flow.*underflow/)
   })
 
   it.each([undefined, null, -0.01, 1.01, NaN, Infinity])('rejects invalid residual flow %s at the hourly boundary', value => {

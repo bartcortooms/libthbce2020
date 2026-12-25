@@ -15,7 +15,8 @@ interface DirectJouleStorageCommon extends StorageOwner {
   readonly volume: HotWaterLitres;
   readonly maximumTemperature: Kelvin;
 }
-/** Explicit actual Joule tank nature; source status is an English API election. */
+/** Explicit actual Joule tank nature; source status is an English API election. The default is in Table 282 (p. 1091).
+ * The status says 283, the number of an older edition, and keeps its name. */
 export type DhDirectJouleStorageSystem = DirectJouleStorageCommon & (
   { readonly lossStatus: 'CERTIFIED' | 'JUSTIFIED'; readonly lossCoefficient: WattsPerKelvin; readonly orientation?: never }
   | { readonly lossStatus: 'SOURCE_DEFAULT_TABLE_283_JOULE'; readonly orientation: 'HORIZONTAL' | 'VERTICAL'; readonly lossCoefficient?: never });
@@ -25,6 +26,7 @@ export interface JouleTankStandingLossProvenance {
   readonly volume: HotWaterLitres;
   readonly dailyStandingLossKwh: number;
   readonly effectiveLossCoefficient: WattsPerKelvin;
+  /** Table 282 (p. 1091). The value keeps the older number. */
   readonly source: 'ANNEXE_III_9.9.3.1_TABLE_283_EQ_1768';
 }
 /** Boundary failure identifies the actual declaration field, not unrelated kernel execution. */
@@ -34,7 +36,7 @@ export class JouleTankLossInputError extends Error {
     super(message); this.name = 'JouleTankLossInputError';
   }
 }
-/** ✅ REQ-058: Table283 (A40357), Eq1768 (A40366); Qpr kWh/day → W/K once. */
+/** ✅ REQ-058: Table282 (A40357), Eq1768 (A40366); Qpr kWh/day → W/K once. */
 export function resolveJouleTankStandingLoss(system: { readonly volume: unknown; readonly lossStatus: unknown; readonly lossCoefficient?: unknown; readonly orientation?: unknown }) {
   function fail(operand: JouleTankLossInputError['operand'], value: unknown, message: string): never {
     throw new JouleTankLossInputError(value === undefined || value === null ? 'MISSING_INPUT' : 'INVALID_DECLARATION', operand, message);
@@ -42,13 +44,13 @@ export function resolveJouleTankStandingLoss(system: { readonly volume: unknown;
   if (typeof system.volume !== 'number' || !Number.isFinite(system.volume) || system.volume <= 0) fail('volume', system.volume, 'Joule tank requires actual positive total litres.');
   if (system.lossStatus === 'SOURCE_DEFAULT_TABLE_283_JOULE') {
     if (system.lossCoefficient !== undefined || Object.prototype.hasOwnProperty.call(system, 'lossCoefficient'))
-      throw new JouleTankLossInputError('INVALID_DECLARATION', 'lossCoefficient', 'Source Table283 tank cannot also enter a loss coefficient.');
+      throw new JouleTankLossInputError('INVALID_DECLARATION', 'lossCoefficient', 'Source Table282 tank cannot also enter a loss coefficient.');
     if (system.orientation !== 'HORIZONTAL' && system.orientation !== 'VERTICAL')
-      fail('orientation', system.orientation, 'Source Table283 tank requires actual HORIZONTAL or VERTICAL orientation.');
+      fail('orientation', system.orientation, 'Source Table282 tank requires actual HORIZONTAL or VERTICAL orientation.');
     const dailyStandingLossKwh = system.orientation === 'HORIZONTAL' ? .939 + .0104 * system.volume
       : system.volume >= 75 ? .224 + .0663 * system.volume ** (2 / 3) : .1474 + .0719 * system.volume ** (2 / 3);
     const sourceUa = dailyStandingLossKwh * 1000 / (45 * 24);
-    if (!Number.isFinite(sourceUa)) fail('volume', system.volume, 'Actual litres produce an unrepresentable Table283 loss coefficient.');
+    if (!Number.isFinite(sourceUa)) fail('volume', system.volume, 'Actual litres produce an unrepresentable Table282 loss coefficient.');
     const effectiveLossCoefficient = wattsPerKelvin(sourceUa);
     const provenance: JouleTankStandingLossProvenance = Object.freeze({ lossStatus: system.lossStatus,
       orientation: system.orientation, volume: hotWaterLitres(system.volume), dailyStandingLossKwh, effectiveLossCoefficient,
@@ -56,7 +58,7 @@ export function resolveJouleTankStandingLoss(system: { readonly volume: unknown;
     return { effectiveLossCoefficient, provenance };
   }
   if (system.lossStatus !== 'CERTIFIED' && system.lossStatus !== 'JUSTIFIED')
-    fail('lossStatus', system.lossStatus, 'Joule tank requires an explicit measured or source Table283 loss status.');
+    fail('lossStatus', system.lossStatus, 'Joule tank requires an explicit measured or source Table282 loss status.');
   if (system.orientation !== undefined) fail('orientation', system.orientation, 'Measured Joule tank cannot also elect a source orientation.');
   if (typeof system.lossCoefficient !== 'number' || !Number.isFinite(system.lossCoefficient) || system.lossCoefficient < 0)
     fail('lossCoefficient', system.lossCoefficient, 'Measured Joule tank requires a finite nonnegative entered W/K coefficient.');
@@ -119,9 +121,9 @@ export interface DhDirectJouleStorageHourResult {
   readonly conservationResidual: WattHours;
 }
 
-/** @source ✅ §9.9.3.1/Table282: four zones and water1kg/L ×1.163Wh/(kg.K). */
+/** @source ✅ §9.9.3.1/Table281: four zones and water1kg/L ×1.163Wh/(kg.K). */
 const ZONES = 4;
-/** @source ✅ Table282 water volumetric heat capacity, Wh/(L.K). */
+/** @source ✅ Table281 water volumetric heat capacity, Wh/(L.K). */
 const WATER_HEAT_CAPACITY = 1.163;
 /** @source ✅ Source hourly timestep; Eq1770W → Eq1786Wh. */
 const TIMESTEP_HOURS = 1;
@@ -195,7 +197,7 @@ export function prepareDhDirectJouleStorage(system: DhDirectJouleStorageSystem) 
   const zoneVolume = positive(volume / ZONES, 'zone volume');
   const zoneCapacity = positive(finite(zoneVolume * WATER_HEAT_CAPACITY, 'zone heat capacity'), 'zone heat capacity');
   const maximum = temperature(system.maximumTemperature, 'maximum temperature');
-  // ✅ Table282 product parameter theta_max has exact0..100°C bounds.
+  // ✅ Table281 product parameter theta_max has exact0..100°C bounds.
   const maximumCelsius = kelvinToCelsius(maximum);
   if (maximumCelsius < 0 || maximumCelsius > 100) throw new Error('DH storage product maximum must be within0..100°C.');
   const effectiveLoss = lossResolution.effectiveLossCoefficient;

@@ -101,7 +101,7 @@ describe('outdoor-air/water space heating before backup', () => {
     expect(rows.some(({ airWater: hp }) => hp.waterTemperatureSource === 'NETWORK_MEAN' && hp.suppliedWh > 0)).toBe(true)
     let maxError = 0
     for (const { airWater: hp, heatingNeed } of rows) {
-      // §8.7 Table 96 and Eq. 856. Each declared emitter drop is 5 K, water density is 998 kg/m³.
+      // §8.7 Table 95 and Eq. 855. Each declared emitter drop is 5 K, water density is 998 kg/m³.
       const required = heatingNeed.emitterRequestWh / (998 * 1.163 * 5)
       const effective = required > 0 ? Math.max(required, 0.1) : 0
       maxError = Math.max(maxError,

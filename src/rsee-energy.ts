@@ -50,7 +50,7 @@ const wording = {
   CAR_PARK: 'The car parks of the project: their light, and their fans when they have any. The house carries its part by floor area (Annexe III §§10.3 and 10.4, AMB-091 and AMB-092).',
   // Carried with a stated reading or convention.
   CHARGE_EXCHANGER: 'The file does not describe the exchanger between the heat pump and the tank. It is 6 W/K per litre of tank (AMB-060).',
-  WATER_LAW: 'The lowest departure temperature and the outdoor limit of the water law are not in the file. They are 20 °C and 15 °C, the defaults of Annexe III Tableau 96.',
+  WATER_LAW: 'The lowest departure temperature and the outdoor limit of the water law are not in the file. They are 20 °C and 15 °C, the defaults of Annexe III Tableau 95.',
   AUXILIARY_STATUS: 'Status 0 of the auxiliary power of the heat pump is read as a certified value (Annexe III §8.23.3.6.1), although one nomenclature table gives 0 for the default (AMB-090).',
   SHARED_ELECTRIC_GENERATOR: 'The electric emitter has a generation which the file attaches to another building. An electric generator consumes what it supplies (Annexe III Eqs. 1065 to 1070), so the house gets one of its own, with the whole power of the shared one.',
   CAR_PARK_VENTILATION: 'A ventilated car park. Its fans follow Annexe III §10.3 as printed, but no real study with one has been set beside the result.',
@@ -103,7 +103,7 @@ function heatersOf(records: Records, generation: XmlNode | undefined): XmlNode[]
 
 const pipesOf = (records: Records, emitter: XmlNode | undefined) => records.child(emitter, 'Distribution_Groupe_Chaud')
 
-/** The generation behind an emitter, when no pipes run between groups on the way (Annexe III Tableau 101). */
+/** The generation behind an emitter, when no pipes run between groups on the way (Annexe III Tableau 100). */
 function generationOf(records: Records, emitter: XmlNode | undefined, generations: readonly XmlNode[]) {
   const link = records.number(pipesOf(records, emitter), 'Id_Dist_1re')
   const branch = records.list(records.input, 'Distribution_Intergroupe_Chaud_Collection', 'Distribution_Intergroupe_Chaud')
@@ -208,7 +208,7 @@ function circuitOf(reading: Reading, { circuit }: Plant, { id, groupId, generati
     network: { kind: 'WHOLE_RADIATOR_NETWORK', heatedLengthM, heatedLinearUWattsPerMK: heatedU, unheatedLengthM, unheatedLinearUWattsPerMK: unheatedU, declarationReference: file },
     intergroup: { kind: 'NO_PHYSICAL_BRANCH', heatedLengthM: 0, unheatedLengthM: 0, pumpPowerW: 0 }
   }
-  // Eq. 984: the highest mean temperature of the water at the design point.
+  // Eq. 983: the highest mean temperature of the water at the design point.
   const highest = 'designReturnC' in temperatureControl ? temperatureControl.designReturnC! + drop / 2 : departure! - drop / 2
   return { hydraulic, unheatedBufferFactor: space, generationControl: { kind: 'NETWORK_FOLLOWING', distributionMaximumC: highest, generatorMaximumC: highest } }
 }
@@ -356,7 +356,7 @@ function backupOf({ records, mapped, blockers }: Reading, { backup, machine }: P
     identicalGenerators: 1, generationManagement: 'CASCADE', heatingPriority: { heatPump, backup: own }, source: file, basis: 'ACTUAL_DECLARATION' }
 }
 
-/** Type_Pgrm_Ch of Annexe III Tableau 94, and Idraccord_Reseau_Gen of §8.4.2. */
+/** Type_Pgrm_Ch of Annexe III Tableau 92, and Idraccord_Reseau_Gen of §8.4.2. */
 function programmeOf({ records, blockers }: Reading, { generation }: Plant) {
   const kind = ['FIXED_CLOCK', 'CLOCK_WITH_ROOM_CONTROL', 'OPTIMIZER'][(records.number(records.group, 'Type_Pgrm_Ch') ?? 0) - 1]
   const connection = ['ISOLATABLE', 'PERMANENT'][records.number(generation, 'Idraccord_Reseau_Gen') ?? 0]

@@ -100,7 +100,7 @@ export function requirePelletHeatingCheckpoint(previous: PelletHeatingCheckpoint
   }
   return checkpoint;
 }
-/** ✅ Eqs811/825/1014/1059–1061: common group control, own fresh shares/stocks; no shortage cascade. */
+/** ✅ Eqs810/824/1014/1059–1061: common group control, own fresh shares/stocks; no shortage cascade. */
 export function calculatePelletComplementaryHeatingHour(prepared: PreparedPelletComplementaryHeating, declaration: {
   readonly endHour: number; readonly mode: 'TH_C' | 'TH_D'; readonly freshGroupRequest: WattHours;
   readonly heatingAuthorized: boolean; readonly groupRestartActive: boolean; readonly previous: PelletHeatingCheckpoint;

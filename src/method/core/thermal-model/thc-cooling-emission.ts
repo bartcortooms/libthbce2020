@@ -2,8 +2,8 @@
  * REQ-089: the equivalent cooling emitter of a cooled residential Th-C group, one full-share
  * non-ducted air emitter (the indoor units of an air/air split) on the fictitious id_type 0 network.
  *
- * ✅ Annexe III §8.1.3.1.3 Tableau 85 (A 18066–18086), §8.1.3.1.4 Tableau 87 (A 18104–18108),
- * §8.1.3.1.6 Tableau 88 (A 18126–18157), §8.1.3.1.7 Psd (A 18170–18174), Eqs797–799 (A 18176–18215).
+ * ✅ Annexe III §8.1.3.1.3 Tableau 84 (A 18066–18086), §8.1.3.1.4 Tableau 86 (A 18104–18108),
+ * §8.1.3.1.6 Tableau 87 (A 18126–18157), §8.1.3.1.7 Psd (A 18170–18174), Eqs796–798 (A 18176–18215).
  * AMB-064: an emitter declared with local fans (Gest_VCV > 0) is refused, never simulated without
  * its dehumidification.
  */
@@ -25,7 +25,7 @@ export type ThCCoolingTemporalControl =
 export interface ThCSingleAirCoolingEmitterInput {
   readonly kind: 'SINGLE_NON_DUCTED_AIR_COOLING';
   /**
-   * ✅ Tableau 85 class, declared: the blown-air indoor units of a split are « Classe B : diffusion
+   * ✅ Tableau 84 class, declared: the blown-air indoor units of a split are « Classe B : diffusion
    * d'air, émetteur avec brassage de l'air ambiant, poutres climatiques » (A 18078). Class A (« plancher
    * froid, système à déplacement d'air ») and class C (« plafond rafraîchissant, autres cas », A 18079,
    * a residual outside A and B) are refused.
@@ -33,7 +33,7 @@ export interface ThCSingleAirCoolingEmitterInput {
   readonly spatialClass: 'B';
   readonly ceilingBand: DhEmitterCeilingBand;
   readonly temporalControl: ThCCoolingTemporalControl;
-  /** ✅ Eq. 797. This model requires Rat_s_fr = Rat_t_fr = 1. */
+  /** ✅ Eq. 796. This model requires Rat_s_fr = Rat_t_fr = 1. */
   readonly servedAreaRatio: 1;
   readonly servedEnergyRatio: 1;
   /** §8.2.3: every room of the group is served by the split's indoor units. */
@@ -44,7 +44,7 @@ export interface ThCSingleAirCoolingEmitterInput {
    * dehumidification kernel exists. The split's fans are inside Pabs (§8.26.1, REQ-084).
    */
   readonly localFans: 'NONE';
-  /** §8.1.3.1.5 Eq796 applies to emitters integrated into walls or floors; an air unit has none. */
+  /** §8.1.3.1.5 Eq795 applies to emitters integrated into walls or floors; an air unit has none. */
   readonly backLoss: 'NONE';
   /**
    * REQ-084. Declare the area served by each indoor unit in m², partitioning A_gr.
@@ -56,22 +56,22 @@ export interface ThCSingleAirCoolingEmitterInput {
   readonly servedAreasM2: readonly number[];
 }
 
-/** The resolved equivalent cooling emitter (Eq799 with Rat_eff_fr = 1). */
+/** The resolved equivalent cooling emitter (Eq798 with Rat_eff_fr = 1). */
 export interface ThCCoolingEmitter {
-  /** ✅ Tableau 87 « Soufflage d'air froid (ventilo-convecteurs...) | 0.95 ». */
+  /** ✅ Tableau 86 « Soufflage d'air froid (ventilo-convecteurs...) | 0.95 ». */
   readonly convectiveFraction: number;
   /** ✅ §8.1.3.1.7 « La valeur conventionnellement retenue est de 0.5 ». */
   readonly sensorAirFraction: number;
-  /** ✅ Tableau 85 δθvs_fr (K), ≥ 0. */
+  /** ✅ Tableau 84 δθvs_fr (K), ≥ 0. */
   readonly spatialVariation: KelvinDifference;
-  /** ✅ §8.1.3.1.6 δθvt_fr (K): ≤ −0.4 (certified), measured − 0.5 (justified) or −1.8/−2.0 (Tableau 88). */
+  /** ✅ §8.1.3.1.6 δθvt_fr (K): ≤ −0.4 (certified), measured − 0.5 (justified) or −1.8/−2.0 (Tableau 87). */
   readonly temporalVariation: KelvinDifference;
-  /** ✅ Eqs797–798: one emitter, Rat_fr = Rat_s_fr × Rat_t_fr = 1, Rat_eff_fr = 1/1. */
+  /** ✅ Eqs796–797: one emitter, Rat_fr = Rat_s_fr × Rat_t_fr = 1, Rat_eff_fr = 1/1. */
   readonly effectiveShare: 1;
 }
 
 /**
- * @source ✅ Tableau 85 (A 18080–18086): rows A/B/C, columns « moins de 4 mètres », « 4 à moins de 6 »,
+ * @source ✅ Tableau 84 (A 18080–18086): rows A/B/C, columns « moins de 4 mètres », « 4 à moins de 6 »,
  * « 6 à moins de 8 », « plus de 8 »: A 0 | 0.4 | 0.8 | 1.2; B 0 | 0.2 | 0.4 | 0.6; C 0 | 0 | 0 | 0.
  */
 export const THC_COOLING_SPATIAL_VARIATIONS: Readonly<Record<'A' | 'B' | 'C', readonly number[]>> = Object.freeze({
@@ -79,18 +79,18 @@ export const THC_COOLING_SPATIAL_VARIATIONS: Readonly<Record<'A' | 'B' | 'C', re
 });
 /**
  * @source 🔧 Engineering zero-based column indices 0–3 for the four caller-declared ceiling bands of
- * Annexe III §8.1.3.1.3 Table85 (A18081–18086). These are array positions, not spatial variations in K.
+ * Annexe III §8.1.3.1.3 Table84 (A18081–18086). These are array positions, not spatial variations in K.
  * No numeric ceiling-to-band classifier or resolution of the printed exactly-8-metre boundary is
  * supplied.
  */
 const CEILING_COLUMNS: Readonly<Record<DhEmitterCeilingBand, number>> = {
   BELOW_4: 0, FROM_4_TO_BELOW_6: 1, FROM_6_TO_BELOW_8: 2, ABOVE_8: 3,
 };
-/** @source ✅ Tableau 87 (A 18106): « Soufflage d'air froid (ventilo-convecteurs...) | 0.95 ». */
+/** @source ✅ Tableau 86 (A 18106): « Soufflage d'air froid (ventilo-convecteurs...) | 0.95 ». */
 export const THC_BLOWN_COLD_AIR_CONVECTIVE_FRACTION = 0.95;
 /** @source ✅ §8.1.3.1.7 (A 18174): Psd 0.5 « quelques soient les configurations de régulateurs ». */
 export const THC_COOLING_SENSOR_AIR_FRACTION = 0.5;
-/** @source ✅ Tableau 88 (A 18152–18155) cooling rows: no total shutoff −2.0 K, total shutoff −1.8 K. */
+/** @source ✅ Tableau 87 (A 18152–18155) cooling rows: no total shutoff −2.0 K, total shutoff −1.8 K. */
 export const THC_COOLING_DEFAULT_TEMPORAL_VARIATIONS = Object.freeze({ NO_TOTAL_SHUTOFF: -2.0, TOTAL_SHUTOFF: -1.8 });
 /** @source ✅ §8.1.3.1.6 (A 18141): a certified cooling value « ne peut être supérieure à (−0,4 K) ». */
 export const THC_COOLING_CERTIFIED_UPPER_BOUND_K = -0.4;
@@ -108,7 +108,7 @@ export const THC_AIR_COOLING_EMITTER_KEYS: readonly (keyof ThCSingleAirCoolingEm
   'localFans', 'backLoss', 'servedAreasM2']);
 /**
  * @source 🔧 Engineering branch-specific key contract for SOURCE_DEFAULT, CERTIFIED and JUSTIFIED
- * (REQ-089), representing the alternatives in Annexe III §8.1.3.1.6/Table88 (A18138–18157). Each branch
+ * (REQ-089), representing the alternatives in Annexe III §8.1.3.1.6/Table87 (A18138–18157). Each branch
  * admits status and only its own shutoff or value key. Cooling variations use a negative sign.
  */
 export const THC_COOLING_TEMPORAL_CONTROL_KEYS: Readonly<Record<ThCCoolingTemporalControl['status'], readonly string[]>> =
@@ -169,16 +169,16 @@ export function assessThCCoolingEmitter(value: unknown): readonly ThCCoolingEmit
   }
   if (value.backLoss !== 'NONE') {
     return [refuse('.backLoss', value.backLoss === undefined ? 'MISSING_INPUT' : 'UNSUPPORTED_SCOPE',
-      'An air emitter has no back loss (Eq796 applies to integrated emitters); declare backLoss NONE.')];
+      'An air emitter has no back loss (Eq795 applies to integrated emitters); declare backLoss NONE.')];
   }
   if (value.spatialClass !== 'B') {
     return [refuse('.spatialClass', value.spatialClass === undefined ? 'MISSING_INPUT' : 'UNSUPPORTED_SCOPE',
-      'A non-ducted air cooling emitter is Tableau 85 « Classe B : diffusion d\'air, émetteur avec brassage de l\'air ambiant » ' +
+      'A non-ducted air cooling emitter is Tableau 84 « Classe B : diffusion d\'air, émetteur avec brassage de l\'air ambiant » ' +
       '(A 18078); « Classe C : plafond rafraîchissant, autres cas » (A 18079) and class A are refused.')];
   }
   if (typeof value.ceilingBand !== 'string' || !Object.hasOwn(CEILING_COLUMNS, value.ceilingBand)) {
     return [refuse('.ceilingBand', value.ceilingBand === undefined ? 'MISSING_INPUT' : 'INVALID_DECLARATION',
-      'Declare the Tableau 85 ceiling-height column explicitly.')];
+      'Declare the Tableau 84 ceiling-height column explicitly.')];
   }
   const temporal = temporalIssue(control);
   if (temporal !== undefined) return [temporal];
@@ -195,7 +195,7 @@ function temporalIssue(control: unknown): ThCCoolingEmitterDeclarationError | un
     case 'SOURCE_DEFAULT':
       return control.shutoff === 'TOTAL_SHUTOFF' || control.shutoff === 'NO_TOTAL_SHUTOFF' ? undefined
         : refuse('.temporalControl.shutoff', control.shutoff === undefined ? 'MISSING_INPUT' : 'INVALID_DECLARATION',
-          'The Tableau 88 default requires the actual total-shutoff ability of the regulator/emitter pair.');
+          'The Tableau 87 default requires the actual total-shutoff ability of the regulator/emitter pair.');
     case 'CERTIFIED':
       return typeof control.variationK === 'number' && Number.isFinite(control.variationK) &&
         control.variationK <= THC_COOLING_CERTIFIED_UPPER_BOUND_K ? undefined
@@ -213,9 +213,9 @@ function temporalIssue(control: unknown): ThCCoolingEmitterDeclarationError | un
 }
 
 /**
- * REQ-089. @source ✅ Tableaux 85/87/88, §8.1.3.1.7, Eqs797–799: the equivalent cooling emitter of
+ * REQ-089. @source ✅ Tableaux 84/86/87, §8.1.3.1.7, Eqs796–798: the equivalent cooling emitter of
  * one full-share emitter is that emitter (Rat_eff_fr = 1): Pem_eq_fr = 0.95, Psd_eq_fr = 0.5,
- * δθvs_eq_fr from Tableau 85 and δθvt_eq_fr from its §8.1.3.1.6 status. Throws the first refusal.
+ * δθvs_eq_fr from Tableau 84 and δθvt_eq_fr from its §8.1.3.1.6 status. Throws the first refusal.
  */
 export function resolveThCCoolingEmitter(input: ThCSingleAirCoolingEmitterInput): ThCCoolingEmitter {
   const refused = assessThCCoolingEmitter(input);

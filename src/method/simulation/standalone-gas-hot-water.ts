@@ -12,7 +12,7 @@ export interface StandaloneGasHotWaterInstallation {
   /** Actual generation temperature, distinct from the secondary draw/emission temperature. */
   readonly operatingWaterC: number;
   readonly operatingWaterSource: string;
-  /** §8.4 Eq840 + §8.17.3.5.8: this dedicated ECS generation has neither heating nor cooling. */
+  /** §8.4 Eq839 + §8.17.3.5.8: this dedicated ECS generation has neither heating nor cooling. */
   readonly generationAmbient: { readonly heatingServiceIndicator: 0; readonly coolingServiceIndicator: 0;
     readonly source: string;
     readonly unheatedBufferFactor: 'NOT_APPLICABLE_HEATED_VOLUME' |

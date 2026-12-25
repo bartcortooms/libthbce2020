@@ -8,8 +8,8 @@
  * kernel (REQ-083) and the air/air cooling and reversible kernel (REQ-088) delegate here.
  *
  * Mode-specific parts (REQ-088):
- * - the nominal-power class of the default ratios exists only in heating (Tables 152/155
- *   « inférieure à 100 kW »); the cooling Tables 200/201 carry no class;
+ * - the nominal-power class of the default ratios exists only in heating (Tables 151/154
+ *   « inférieure à 100 kW »); the cooling Tables 199/200 carry no class;
  * - the source-default Taux is per mode: « En mode chauffage ou ECS : Taux = 0,02 »,
  *   « En mode refroidissement : Taux = 0,01 » (A 29511–29514); a reversible machine takes one
  *   Waux,0 on the heating pivot with the heating default (A 29516–29518), so the caller elects
@@ -22,7 +22,7 @@
 import { type Celsius, type Watts, celsius, hours, watts } from '../../utils/units.js';
 
 /**
- * ✅ Annexe III §8.23.3.6.2, Table 217 (minutes), « Mode chauffage et/ou refroidissement » rows
+ * ✅ Annexe III §8.23.3.6.2, Table 216 (minutes), « Mode chauffage et/ou refroidissement » rows
  * keyed on Typo_emetteur_ch / Typo_emetteur_fr (A 27003).
  */
 export const HEATING_EMITTER_DFOU0_MIN: Readonly<Record<1 | 2 | 3 | 4, number>> = { 1: 32, 2: 19, 3: 6, 4: 2 };
@@ -157,7 +157,7 @@ export type ConventionalHeatingPerformance =
   | { readonly kind: 'DECLARED_COP'; readonly declaredCopPivot: number; readonly absorbedPowerPivotW: Watts;
       readonly nominalHeatingPowerAt7W: Watts };
 
-/** REQ-063: Table151 selected measured rectangle; rows/columns retain canonical Figure117 order. */
+/** REQ-063: Table150 selected measured rectangle; rows/columns retain canonical Figure117 order. */
 export interface SourceCompleteMeasuredHeatingPerformance {
   readonly kind: 'SOURCE_COMPLETE_MEASURED_HEATING';
   readonly downstreamSelectionCount: 1 | 2 | 3 | 4 | 5;
@@ -180,6 +180,7 @@ export interface HeatingCompletionDependency {
   readonly absorbedPowerRatio: number;
 }
 export interface HeatingPerformanceCompletion {
+  /** Tables 150 to 152 (pp. 762–765). The value keeps the older numbers. */
   readonly source: 'ANNEXE_III_TABLE151_EQ1239_EQ1240_TABLE152_TABLE153';
   readonly dependencies: readonly (readonly (HeatingCompletionDependency | null)[])[];
 }
@@ -252,7 +253,7 @@ function matrix(spec: MatrixSpecBase, name: string, values: unknown): void {
   }
 }
 
-/** REQ-063. @source ✅ AnnexeIII Table151 (A27257–27281): dimensionless priority-set indices in canonical Figure117 coordinate order. */
+/** REQ-063. @source ✅ AnnexeIII Table150 (A27257–27281): dimensionless priority-set indices in canonical Figure117 coordinate order. */
 const WATER_SELECTIONS: readonly (readonly number[])[] = [[1], [1, 2], [1, 2, 3], [0, 1, 2, 3], [0, 1, 2, 3, 4]];
 const AIR_SELECTIONS: readonly (readonly number[])[] = [[3], [1, 3], [1, 2, 3], [1, 2, 3, 4], [0, 1, 2, 3, 4]];
 
@@ -279,7 +280,7 @@ function selectedArray(value: unknown, length: number, path: string): readonly u
   return value;
 }
 
-/** REQ-063. @source ✅ AnnexeIII Eqs1238–1240 and Tables152/153 (A27286–27379): one justified COP correction, measured-preserving ordered completion with separate dimensionless COP/Pabs ratios, below100kW at7°C. */
+/** REQ-063. @source ✅ AnnexeIII Eqs1238–1240 and Tables151/152 (A27286–27379): one justified COP correction, measured-preserving ordered completion with separate dimensionless COP/Pabs ratios, below100kW at7°C. */
 function prepareSourceMeasuredAirWater(spec: HeatingMatrixSpec, product: Record<string, unknown>): PreparedAirWaterHeatingMatrix {
   if (spec.mode !== 'HEATING' || spec.figure !== 'Figure 117' || product.kind !== 'AIR_OUTDOOR_WATER_HEATING' ||
       product.service !== 'HEATING') throw new Error('SOURCE_COMPLETE_MEASURED_HEATING requires actual air/water HEATING Figure117.');
@@ -292,11 +293,11 @@ function prepareSourceMeasuredAirWater(spec: HeatingMatrixSpec, product: Record<
     'meanWaterTemperaturesC', 'airTemperaturesC', 'cop', 'absorbedPowerW', 'performanceStatus', 'nominalHeatingPowerAt7W', 'measurementProvenance']);
   const count = (name: string): 1 | 2 | 3 | 4 | 5 => {
     const value = raw[name];
-    if (value !== 1 && value !== 2 && value !== 3 && value !== 4 && value !== 5) throw new Error(`Air/water heat pump performance.${name} requires Table151 count1..5.`);
+    if (value !== 1 && value !== 2 && value !== 3 && value !== 4 && value !== 5) throw new Error(`Air/water heat pump performance.${name} requires Table150 count1..5.`);
     return value;
   };
   const downstreamCount = count('downstreamSelectionCount'), upstreamCount = count('upstreamSelectionCount');
-  if (downstreamCount === 5 && upstreamCount === 5) throw new Error('Air/water heat pump performance requires a partial Table 151 rectangle. Declare a complete 5×5 grid as full measured performance.');
+  if (downstreamCount === 5 && upstreamCount === 5) throw new Error('Air/water heat pump performance requires a partial Table 150 rectangle. Declare a complete 5×5 grid as full measured performance.');
   const rating = raw.nominalHeatingPowerAt7W;
   if (typeof rating !== 'number' || !Number.isFinite(rating) || rating <= 0 || rating >= 100_000) {
     throw new Error('Air/water heat pump performance.nominalHeatingPowerAt7W requires actual positive power strictly below100000W; exactly100kW is source-unassigned and above100kW completion is unsupported.');
@@ -311,8 +312,8 @@ function prepareSourceMeasuredAirWater(spec: HeatingMatrixSpec, product: Record<
   const waterIndices = WATER_SELECTIONS[downstreamCount - 1], airIndices = AIR_SELECTIONS[upstreamCount - 1];
   const water = selectedArray(raw.meanWaterTemperaturesC, downstreamCount, 'performance.meanWaterTemperaturesC');
   const air = selectedArray(raw.airTemperaturesC, upstreamCount, 'performance.airTemperaturesC');
-  water.forEach((value, i) => { if (value !== spec.downstreamC[waterIndices[i]]) throw new Error(`Air/water heat pump performance.meanWaterTemperaturesC[${i}] must match Table151 priority coordinates.`); });
-  air.forEach((value, j) => { if (value !== spec.upstreamC[airIndices[j]]) throw new Error(`Air/water heat pump performance.airTemperaturesC[${j}] must match Table151 priority coordinates.`); });
+  water.forEach((value, i) => { if (value !== spec.downstreamC[waterIndices[i]]) throw new Error(`Air/water heat pump performance.meanWaterTemperaturesC[${i}] must match Table150 priority coordinates.`); });
+  air.forEach((value, j) => { if (value !== spec.upstreamC[airIndices[j]]) throw new Error(`Air/water heat pump performance.airTemperaturesC[${j}] must match Table150 priority coordinates.`); });
   const rawCop: number[][] = [], rawPower: Watts[][] = [], rawStatus: MeasuredPerformanceStatus[][] = [];
   const effective: (number | undefined)[][] = Array.from({ length: 5 }, () => Array<number | undefined>(5).fill(undefined));
   const power: (Watts | undefined)[][] = Array.from({ length: 5 }, () => Array<Watts | undefined>(5).fill(undefined));
@@ -343,7 +344,7 @@ function prepareSourceMeasuredAirWater(spec: HeatingMatrixSpec, product: Record<
     effective[row][column] = anchor * copRatio; power[row][column] = watts(anchorPower * powerRatio);
     dependencies[row][column] = Object.freeze({ row: parentRow, column: parentColumn, copRatio, absorbedPowerRatio: powerRatio });
   };
-  // ✅ Eqs1239–1240/Table152/153: water pivot column first, then each air row; retain measured intermediate anchors.
+  // ✅ Eqs1239–1240/Table151/152: water pivot column first, then each air row; retain measured intermediate anchors.
   fill(0, 3, 1, 3, 1.10, 1.09); fill(2, 3, 1, 3, 0.8, 0.90);
   fill(3, 3, 2, 3, 0.8, 0.915); fill(4, 3, 3, 3, 0.8, 0.91);
   for (let row = 0; row < 5; row++) {
@@ -373,7 +374,7 @@ function prepareSourceMeasuredAirWater(spec: HeatingMatrixSpec, product: Record<
       dependencies: Object.freeze(dependencies.map(row => Object.freeze(row))) }) };
 }
 
-/** Partial measured grids require the air/water preparation defined for Table 151. */
+/** Partial measured grids require the air/water preparation defined for Table 150. */
 export function prepareAirWaterHeatingMatrix(spec: HeatingMatrixSpec,
   product: object & { readonly kind: 'AIR_OUTDOOR_WATER_HEATING' }): PreparedAirWaterHeatingMatrix {
   const record = product as Record<string, unknown>;
@@ -388,7 +389,7 @@ export function prepareAirWaterHeatingMatrix(spec: HeatingMatrixSpec,
  * ✅ Annexe III §8.23.3.1 and the technology's status/default chapter (Eq1238):
  * complete measured matrix (Statut_données_PC = 1, all cells certified/justified) or
  * no-measured conventional pivot (Statut_données_PC = 2). The owning air/water wrapper
- * additionally admits prescribed partial Table151 measured rectangles.
+ * additionally admits prescribed partial Table150 measured rectangles.
  */
 export function prepareHeatingMatrix(spec: HeatingMatrixSpec, product: object): PreparedHeatingMatrix {
   const label = spec.label;

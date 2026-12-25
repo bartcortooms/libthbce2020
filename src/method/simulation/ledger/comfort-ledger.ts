@@ -159,7 +159,7 @@ export function comfortLedgerHour(input: ComfortLedgerHour): ComfortLedgerEntry[
   line('loss', 'recovery-radiative-bay-loss', recoveredRadiantW * recoveryRouting.bayLossRadiativePower,
     'Annexe III §5.21.3.11 Eq. 361 (AMB-040), all recovered radiant heat');
   line('gain', 'ceiling-fan', sources.fanW ?? 0, 'Annexe III §11.1 Eqs. 2355 and 2364–2365, from the preceding hour');
-  line('gain', 'heating-system', heatingPower, 'Annexe III §8.1.3.4–5 Eqs. 807–809');
+  line('gain', 'heating-system', heatingPower, 'Annexe III §8.1.3.4–5 Eqs. 806–808');
   line('loss', 'system-radiative-bay-loss',
     (heatingPower * (1 - heating.emitter.convectiveFraction) - removedW * (1 - COOLED_FLOOR_CONVECTIVE_SHARE)) * thermal.behaviorLine.bayLossShare, 'Annexe III Eq. 372 (AMB-040)');
 

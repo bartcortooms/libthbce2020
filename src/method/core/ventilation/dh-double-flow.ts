@@ -36,9 +36,9 @@ export interface DhDoubleFlowSystem {
     readonly efficiencyStatus: 'CERTIFIED' | 'JUSTIFIED' | 'DECLARED';
     readonly efficiency: number;
     readonly electricalPowerW: number;
-    /** Is_antigel = 0 (Table62). §6.3.3.4.6.4, headed « (Is_antigel = 1) », is then not executed (REQ-051). */
+    /** Is_antigel = 0 (Table61). §6.3.3.4.6.4, headed « (Is_antigel = 1) », is then not executed (REQ-051). */
     readonly frostProtection: 'NONE';
-    /** Table62 θs,ech,rep,LIM as declared; Eq506 consumes it only under Is_antigel = 1, which is unsupported. */
+    /** Table61 θs,ech,rep,LIM as declared; Eq506 consumes it only under Is_antigel = 1, which is unsupported. */
     readonly exhaustFrostLimit: Celsius;
     readonly bypass: { readonly kind: 'NONE' } | {
       readonly kind: 'TEMPERATURE_CONTROLLED';
@@ -71,15 +71,15 @@ export interface DhDoubleFlowHourInput {
   readonly heatingAuthorized: boolean;
 }
 
-/** @source ✅ Annexe III §6.3 Table62, Cpa in J/(kg.K). */
+/** @source ✅ Annexe III §6.3 Table61, Cpa in J/(kg.K). */
 const AIR_HEAT_CAPACITY = 1006;
-/** @source ✅ Annexe III §6.3 Table62, eta_el,vent. */
+/** @source ✅ Annexe III §6.3 Table61, eta_el,vent. */
 const FAN_HEAT_FRACTION = .8;
 /** @source ✅ Annexe III §6.3 Eq395, superficial duct thermal resistance. */
 const DUCT_SURFACE_RESISTANCE = .02;
-/** @source ✅ Annexe III §6.3, Table 62, minimum θs,ech,rep,LIM (°C). */
+/** @source ✅ Annexe III §6.3, Table 61, minimum θs,ech,rep,LIM (°C). */
 export const EXHAUST_FROST_LIMIT_MIN_C = -10;
-/** @source ✅ Annexe III §6.3, Table 62, maximum θs,ech,rep,LIM (°C). */
+/** @source ✅ Annexe III §6.3, Table 61, maximum θs,ech,rep,LIM (°C). */
 export const EXHAUST_FROST_LIMIT_MAX_C = 10;
 
 function finiteNonnegative(value: number, label: string): number {
@@ -157,11 +157,11 @@ export function calculateDhDoubleFlowHour(system: DhDoubleFlowSystem, input: DhD
     case 'DECLARED': efficiency = Math.min(.8 * declaredEfficiency, .5); break; // Eq398
     default: throw new Error('DH double-flow requires explicit exchanger efficiency status.');
   }
-  // Table 62 bounds θs,ech,rep,LIM to [−10, 10] °C even though only the unsupported
+  // Table 61 bounds θs,ech,rep,LIM to [−10, 10] °C even though only the unsupported
   // Is_antigel = 1 branch uses the value in §6.3.3.4.6.4 (REQ-051).
   const frostLimit = temperature(exchanger.exhaustFrostLimit, 'declared exhaust frost limit');
   if (frostLimit < EXHAUST_FROST_LIMIT_MIN_C || frostLimit > EXHAUST_FROST_LIMIT_MAX_C) {
-    throw new Error(`DH double-flow exhaust frost limit ${frostLimit} °C lies outside Table62's ` +
+    throw new Error(`DH double-flow exhaust frost limit ${frostLimit} °C lies outside Table61's ` +
       `[${EXHAUST_FROST_LIMIT_MIN_C}, ${EXHAUST_FROST_LIMIT_MAX_C}] °C range.`);
   }
   const outdoor = input.externalAir.temperature;
