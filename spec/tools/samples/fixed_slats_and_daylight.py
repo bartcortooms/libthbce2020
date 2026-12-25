@@ -14,8 +14,8 @@ def sky(rng, count):
 def draw(rng):
     falling = sorted((pick(rng, 0, 0.9, 2) for _ in HEIGHTS), key=float, reverse=True)
     thick = rng.choice(['0.002', '0.01'])
-    return {'slats': rng.choice(['own', 'own', 'typical']), 'L': pick(rng, 0.4, 4), 'H': pick(rng, 0.4, 2.6),
-            'e': rng.choice(['0.04', pick(rng, 0.05, 1, 2), pick(rng, 0.05, 1, 2)]), 'theta': rng.choice(['0', '90', '180', '270', pick(rng, 0, 359, 0), pick(rng, 0, 359, 0)]),
+    return {'slats': rng.choice(['own', 'own', 'typical']), 'L': rng.choice(['0.3', pick(rng, 0.4, 4), pick(rng, 0.4, 4)]), 'H': rng.choice(['0.3', pick(rng, 0.4, 2.6), pick(rng, 0.4, 2.6)]),
+            'e': rng.choice(['0.04', '0.08', pick(rng, 0.05, 1, 2), pick(rng, 0.05, 1, 2)]), 'theta': rng.choice(['0', '90', '180', '270', pick(rng, 0, 359, 0), pick(rng, 0, 359, 0)]),
             'L_lame': pick(rng, 0.12, 0.3, 2), 'e_lame': thick, **dict(zip(HEIGHTS, falling)), 'tau_ciel': pick(rng, 0.1, 0.9, 2), 'tau_sol': pick(rng, 0.1, 0.9, 2), **sky(rng, 8)}
 
 
@@ -51,6 +51,8 @@ NAMED = {
     'white-slats': {**SLATS, 'tau_0': '0.8', 'tau_15': '0.75', 'tau_30': '0.65', 'tau_45': '0.5', 'tau_60': '0.3', 'tau_75': '0.2', 'tau_ciel': '0.6', 'tau_sol': '0.85'},
     'typical-slats-to-the-south': TYPICAL,
     'typical-slats-in-a-very-thin-wall': {**TYPICAL, 'theta': '90', 'e': '0.04'},
+    'typical-slats-and-a-very-small-window-in-a-wall-of-4-cm': {**TYPICAL, 'L': '0.2', 'H': '0.2', 'e': '0.04'},
+    'typical-slats-and-a-very-small-window-in-a-wall-of-5-cm': {**TYPICAL, 'L': '0.2', 'H': '0.2', 'e': '0.05'},
     'typical-slats-to-the-north-west': {**TYPICAL, 'theta': '135', 'L': '2', 'H': '2'},
     'typical-slats-with-hours': {**SLATS, 'slats': 'typical'},
     'refused-no-sun-on-the-wall': hours(psi=['180', '170', '160', '180', '-170', '-160']),

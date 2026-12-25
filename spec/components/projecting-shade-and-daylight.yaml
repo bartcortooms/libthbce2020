@@ -1,6 +1,6 @@
 id: projecting-shade-and-daylight
 title: Daylight through a window below a projecting shade
-version: 0.1.0
+version: 0.1.1
 source:
   text: Règles Th-Bat 2020, approved by Annexe IV to the arrêté du 4 août 2021, version of 29 April 2026
   edition: d026d48c8579f2c6dd278255c5a01939ef9239984e6f85ee3ce52ef7a71af915
@@ -28,6 +28,7 @@ constants:
   K_last: { unit: '1', value: '5', table: '46', page: 222, meaning: last form in the table. Greater ones count as this }
   beta_low: { unit: '1', value: '45', table: '46', page: 222, meaning: 'smallest angle in the table, in degrees' }
   beta_high: { unit: '1', value: '90', table: '46', page: 222, meaning: 'greatest angle in the table, in degrees: a shade that stands straight out' }
+  e_thin: { unit: m, value: '0.05', section: 3.3.3.2.2, page: 220, meaning: 'thickness of the wall below which a reveal alone does not count. Only the option last-form of the reading very-thin-wall uses it' }
   tau_last: { unit: '1', value: '0.2', table: '46', page: 222, meaning: greatest transmission and greatest openness in the table }
 
 tables:
@@ -247,8 +248,8 @@ readings:
           F_90_sieve: max(F_90_open, F_90_closed)
     chosen: as-printed
     because: >
-      In 13 of the 18 places with a shade at 90° the open cloth has a lower factor than the opaque one: 0.25 against 0.35 for a south window with K = 1 and a shade as long as the window is high. That cannot be: a hole in a sheet takes no light away. The table for the sun has it the other way round in every such place (Tables 31 and 32), and
-      so has this one at 45°. So something went wrong in this column. But each value can be read and used, none is impossible in itself, and no page says what should stand there. We therefore follow the print. The error is largest, 0.10, for a long shade. At 45° one value is odd as well: 0.10 for a closed cloth between two
+      In 13 of the 18 places with a shade at 90° the open cloth has a lower factor than the opaque one: 0.25 against 0.35 for a south window with K = 1 and a shade as long as the window is high. That cannot be: a hole in a sheet takes no light away. In the tables for the sun the open cloth never has the lower factor (Tables 31 and 32), nor
+      has it in this one at 45°. So something went wrong in this column. But each value can be read and used, none is impossible in itself, and no page says what should stand there. We therefore follow the print. The error is largest, 0.10, for a long shade. At 45° one value is odd as well: 0.10 for a closed cloth between two
       of 0.15 (north, K = 2, length 1).
     status: No official answer known.
     doubt:
@@ -282,14 +283,19 @@ readings:
     question: Which light factor holds below a shade if the wall is thinner than 5 cm?
     where: p. 220, « Si e < 5 cm », against Tables 46 and 47, pp. 222 and 223
     options:
+      by-its-form:
+        says: That of its K, as for any other wall. For all but very small windows that is the last form in the tables.
       last-form:
-        says: That of the last form in the tables, as for any large K.
+        says: That of the last form in the tables, whatever its K.
+        sets:
+          K_table: K_last if e < e_thin else min(max(K, K_first), K_last)
       no-reveal:
         says: One without any effect of the wall. The tables have no such value, so this is not calculated here.
         effect: not-calculated
-    chosen: last-form
+    chosen: by-its-form
     because: >
-      Page 220 neglects the effect of so thin a wall and sets the factors to 1, for windows without a near mask. The tables for a shade end at K = 5 « ou plus » with 0.85 to the south even at length 0, and the pages on the shade do not repeat the limit.
+      Page 220 neglects the effect of so thin a wall and sets the factors to 1, for windows without a near mask. The tables for a shade end at K = 5 « ou plus » with 0.85 to the south even at length 0, and the pages on the shade do not repeat the limit. So K counts without a condition, as Ks does below a shade for sunlight.
+      A window of 30 cm by 30 cm in a wall of 4 cm has a K of 3.75. From 50 cm by 50 cm on, K is above 5 for every wall thinner than 5 cm, and the two ways agree.
     status: No official answer known. Rare, for few walls are so thin.
 
 domain:

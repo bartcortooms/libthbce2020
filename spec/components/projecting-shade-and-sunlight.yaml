@@ -1,10 +1,10 @@
 id: projecting-shade-and-sunlight
 title: Sunlight through a window below a projecting shade
-version: 0.1.1
+version: 0.1.2
 source:
   text: Règles Th-Bat 2020, approved by Annexe IV to the arrêté du 4 août 2021, version of 29 April 2026
   edition: d026d48c8579f2c6dd278255c5a01939ef9239984e6f85ee3ce52ef7a71af915
-  section: 3.3.2.3.1 and 3.3.2.3.2, with Formulas 173 to 194
+  section: 3.3.2.3.1 and 3.3.2.3.2, with Formulas 173 to 200
   sheet: Fascicule Parois vitrées
 summary: >
   A fixed shade can stand out from the wall above a window: a panel, a sheet of glass or a stretched cloth. It can let a part of the sunlight through. The Th-Bat rules lower the solar factors of the
@@ -413,7 +413,7 @@ readings:
         in: caller
     chosen: by-the-rooms
     because: >
-      Page 70 ties the two to the rooms, in so many words: C-ch « uniquement pour des locaux non climatisés », C-clim « uniquement pour des locaux climatisés ». It speaks of the energy use, and Table 35 of Annexe III (p. 221) has one set of factors C. They differ to the south only.
+      Page 70 ties the two to the rooms, in so many words: C-ch « uniquement pour des locaux non climatisés », C-clim « uniquement pour des locaux climatisés ». It speaks of the energy use, and Table 35 of Annexe III (p. 221) has one set of factors C. In these tables they differ to the south only. Behind fixed slats with their own transmissions they differ everywhere, because the period is another one (Table 35, p. 211).
     status: Page 70 settles it for the energy use. It does not name the needs.
   direct-and-diffuse-apart:
     kind: wording
