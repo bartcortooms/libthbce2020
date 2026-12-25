@@ -146,7 +146,9 @@ const futureWords = ({ zone, future, example }: Inputs): Words => {
         ? L(
             `, moyenne ${n(figures.meanC, 1)} °C, pointe ${n(figures.heatwaveMaxC, 1)} °C`,
             `, mean ${n(figures.meanC, 1)} °C, peak ${n(figures.heatwaveMaxC, 1)} °C`
-          )
+          ) +
+          // The result of the change gives the temperature that was calculated with.
+          (figures.heatwaveMaxC > 50 ? L(', calculée à 50 °C au plus', ', calculated at 50 °C at most') : '')
         : '')
   ]
 }

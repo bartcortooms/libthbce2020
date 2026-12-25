@@ -885,4 +885,26 @@ select, .rsee input { border: 1px solid var(--edge); border-radius: 5px; padding
   .layers { margin-top: 12px; }
   .layers, .context { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: -14px; padding-inline: 14px; overscroll-behavior-x: contain; } .layers > *, .context > * { flex: none; white-space: nowrap; }
   #foot { padding-inline: 14px; }
+  .tab { padding-bottom: 9px; } .tab .max { font-size: var(--t-mark); color: var(--soft); margin-top: 4px; white-space: nowrap; }
+  #image .fold + .fold { margin-top: 0; border-top: 0; }
+  /* The year waits behind one line, like all that unfolds. */
+  .yearLine { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; width: 100%; min-height: 44px; padding: 12px 0; text-align: left; font-size: var(--t-text); color: var(--accent); }
+  .yearLine::before { content: "+"; min-width: 10px; margin-right: -6px; font-weight: 600; } .yearLine[aria-expanded="true"]::before { content: "−"; } .yearLine b { font-weight: 600; } .yearLine span { color: var(--soft); font-size: var(--t-small); }
+  .yearHome { display: contents; }
+  /* The list of settings takes all the room under the figures. A setting leaves the picture in sight, with its choices in one
+     row under it, then what the choice did and why. */
+  [data-sheet="house"] #aside.whole { height: calc(100dvh - var(--tabs, 110px)); box-shadow: none; } [data-sheet="house"] #aside:not(.whole) { height: max(36dvh, 296px); } body:not([data-sheet=""])[data-sheet] { padding-bottom: max(37dvh, 304px); }
+  [data-sheet="house"] #image > .stageTop, [data-sheet="house"] #image > .changeOver:has(> .beforeAfter) { display: flex; align-items: center; min-height: 36px; margin: 0; } [data-sheet="house"] #image:has(> .changeOver > .beforeAfter) > .stageTop { display: none; } [data-sheet="house"] #stage { padding-top: 4px; }
+  [data-sheet="house"] #image .frame > svg { max-height: calc(64dvh - 170px); } [data-sheet="house"] .half > svg { max-height: calc(28dvh - 60px); }
+  #aside:not(.whole) .sideHead { padding-left: 0; min-height: 44px; } .sideHead .back { flex: none; width: 40px; min-height: 44px; margin: 0; padding: 0; font-size: var(--t-title); text-align: center; } .sideHead .back + h2 { flex: 1; }
+  .choose { padding-top: 0 !important; }
+  .choiceRow { position: relative; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin-inline: -14px; padding: 8px 14px 4px; overscroll-behavior-x: contain; }
+  .choiceRow .option { flex: 1 0 auto; display: grid; grid-template-columns: 1fr; align-content: space-between; width: auto; min-width: 78px; max-width: 160px; margin: 0; padding: 7px 10px; gap: 1px; border: 1px solid var(--rule); border-radius: 5px; text-align: left; }
+  .choiceRow .option::before { content: none; } .choiceRow .option[aria-checked="true"] { border-color: var(--accent); box-shadow: inset 0 -2px var(--accent); }
+  /* The choice in use has the ring that marks the figure before on its bar. */
+  .choiceRow .optionWords b:has(small)::after { content: ""; display: inline-block; width: 7px; height: 7px; margin-left: 6px; border: 2px solid var(--ink); border-radius: 50%; vertical-align: 1px; }
+  .choiceRow .optionWords small, .choiceRow .cell:not(.on), .choiceRow .cell.max { display: none; } .choiceRow .cell.on::before { content: attr(data-of) " "; font-weight: 400; } .choiceRow .cannot { grid-column: 1; justify-self: start; }
+  .chosen { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; font-size: var(--t-small); color: var(--soft); } .chosen .link { position: relative; z-index: 1; flex: none; min-height: 44px; margin-block: -6px -20px; padding-block: 6px 20px; } .chosen .link::before { content: "+ "; } .chosen .link[aria-expanded="true"]::before { content: "− "; }
+  .choose:has(.trial) .chosen > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #aside .choose .trial { padding: 6px 0 0; } .see { padding: 8px 0; } .see .link { min-height: 44px; margin-block: -12px; } #aside .choose .replies { margin-inline: -14px; padding-inline: 14px; } #aside .trial .fold { border: 0; }
 }

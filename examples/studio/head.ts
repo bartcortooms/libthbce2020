@@ -510,6 +510,15 @@ function standing(key: Figure, ends: Figures[], stand: Stand | undefined) {
     h('small', { class: second ? 'nrUnit' : '' }, ' ' + unit)
   )
 }
+/** The ceiling in two words, for a phone: without it a figure cannot be judged. The whole sentence is for who listens. */
+const ceiling = (key: Figure, ends: Figures[]) => {
+  const [{ key: by, limit }] = ranked(key, ends)
+  return h(
+    'span.max',
+    { 'aria-hidden': 'true' },
+    limit === undefined ? L('sans plafond', 'no ceiling') : L('plafond ', 'ceiling ') + n(limit, digits[by])
+  )
+}
 /** Why a tab has no figure. */
 const missingWords = (study: boolean, run: Run | undefined, item: Figures | undefined) =>
   study
@@ -599,7 +608,8 @@ export function renderTabs() {
             h('b#value-' + key, sum?.value ?? (ends.length > 1 ? between(ends, named) : fixed(value, digits[key])))
           ),
           gauge(key, whole, before, stand, sum?.share),
-          sum ? h('span.standing', sum.until) : standing(key, whole, stand)
+          sum ? h('span.standing', sum.until) : standing(key, whole, stand),
+          phone() ? ceiling(key, whole) : null
         )
       return part(Adding, { key, fig: key, draw: face })
     })

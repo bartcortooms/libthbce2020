@@ -92,7 +92,7 @@ function judgesHere() {
     key = state.fig === 'cep' && figures && asOne(figures) ? tightest(figures, 'cep').key : state.fig
   return h('p.judgesHere', L('Le ', ''), h('b', names()[key].short), ' ', judges()[key].join(''), '.')
 }
-/** On a phone what is said of a picture is one step away, under it: the picture and its sum come first. */
+/** On a phone what is said of a picture is one step away, under its sum: the picture and what it adds up to come first. */
 function wordsAway(root: HTMLElement) {
   const nodes = [...root.querySelectorAll<HTMLElement>('.stageHead p:not(.ours), .flowLead, .largest')]
   if (!nodes.length) return
@@ -102,7 +102,7 @@ function wordsAway(root: HTMLElement) {
     .map((node, i) => (i ? node.textContent.replace(/^.*? ?: /, '') : node.textContent))
     .join(L(' et ', ' and '))
   const place = document.createComment('')
-  nodes.at(-1)!.after(place)
+  ;(root.querySelector('.sum') ?? root.querySelector('.adds') ?? nodes.at(-1)!).after(place)
   for (const node of nodes) node.remove()
   place.replaceWith(
     ...made(

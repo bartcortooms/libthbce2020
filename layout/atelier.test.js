@@ -81,6 +81,16 @@ async function openReading(page) {
   const fold = page.locator('[data-key="reading"]')
   if ((await fold.count()) && !(await fold.evaluate(node => node.closest('details').open))) await fold.click()
 }
+/** On a phone the year waits behind one line. */
+async function openYear(page) {
+  const line = page.locator('.yearLine')
+  if ((await line.count()) && (await line.getAttribute('aria-expanded')) === 'false') await line.click()
+}
+/** Shows this length of time, from the year under the picture. */
+async function zoomTo(page, name) {
+  await openYear(page)
+  await page.getByRole('button', { name, exact: true }).click()
+}
 /** Opens the settings of a phone. With a change on trial its button leads to the answer, which leads on to them. */
 async function openSettings(page) {
   await page.locator('#foot button').first().click()
@@ -163,7 +173,7 @@ describe('The page draws everything', () => {
         for (const figure of ['bbio', 'dh', 'cep']) {
           await page.locator('#tab-' + figure).click()
           for (const zoom of zooms[language]) {
-            await page.getByRole('button', { name: zoom, exact: true }).click()
+            await zoomTo(page, zoom)
             await sound(page, [figure, zoom].join(', '))
           }
         }
@@ -214,7 +224,7 @@ describe('The page keeps still', () => {
         for (const figure of ['bbio', 'dh', 'cep', 'bbio']) {
           await page.locator('#tab-' + figure).click()
           for (const zoom of near) {
-            await page.getByRole('button', { name: zoom, exact: true }).click()
+            await zoomTo(page, zoom)
             await page.evaluate(() => scrollTo(0, 0))
             const now = await top(page, '.canvas')
             before ??= now
@@ -249,13 +259,13 @@ describe('The page keeps still', () => {
     expect(await places()).toEqual(before)
     // Another figure, an hour, another language and back: what was opened is still open.
     await page.locator('#tab-cep').click()
-    await page.getByRole('button', { name: 'Une heure', exact: true }).click()
+    await zoomTo(page, 'Une heure')
     await toEnglish(page)
     await page.locator('#tab-bbio').click()
     await page.locator('#numbers summary').first().click()
     await page.getByRole('button', { name: 'Forward one hour' }).click()
     expect((await open())[0]).toBe(true)
-    await page.getByRole('button', { name: 'The year', exact: true }).click()
+    await zoomTo(page, 'The year')
     expect(await open()).toEqual([true])
     expect(await page.locator('#numbers .monthly button[aria-expanded="true"]').count()).toBe(1)
     await close()
@@ -267,7 +277,7 @@ describe('The page keeps still', () => {
       for (const figure of ['bbio', 'dh', 'cep'])
         for (const zoom of zooms.fr) {
           await page.locator('#tab-' + figure).click()
-          await page.getByRole('button', { name: zoom, exact: true }).click()
+          await zoomTo(page, zoom)
           await page.locator('.toNumbers').click()
           expect(
             await page.locator('#numbers').evaluate(node => {
@@ -1749,7 +1759,7 @@ describe('Nothing changes or misleads unannounced', () => {
     await page.getByRole('button', { name: 'Pic de froid' }).click()
     for (const zoom of zooms.fr) {
       await page.locator('#tab-bbio').click()
-      await page.getByRole('button', { name: zoom, exact: true }).click()
+      await zoomTo(page, zoom)
       const chosen = await time()
       for (const figure of ['dh', 'cep', 'bbio']) {
         await page.locator('#tab-' + figure).click()
@@ -1765,7 +1775,7 @@ describe('Nothing changes or misleads unannounced', () => {
       async () => {
         const { page, errors, close } = await visit(size),
           time = () => page.locator('.timeHead h2').innerText(),
-          zoom = name => page.getByRole('button', { name, exact: true }).click(),
+          zoom = name => zoomTo(page, name),
           note = page.locator('.movedNote')
         for (const name of ['Une heure', 'Trois jours', 'Un mois']) {
           await page.locator('#tab-bbio').click()
@@ -1994,7 +2004,7 @@ describe('The words of the pictures', () => {
         for (const zoom of zooms[language]) {
           await page.setViewportSize({ width: 1440, height: 900 })
           await page.locator('#tab-' + figure).click()
-          await page.getByRole('button', { name: zoom, exact: true }).click()
+          await zoomTo(page, zoom)
           // The widest watts of the network of Bbio are those of the hour that needs most cooling.
           if (figure === 'bbio' && zoom === zooms[language][4]) await page.locator('.peaks .jump').nth(1).click()
           const seen = {}
@@ -2262,7 +2272,7 @@ describe('The figure as a picture or as its calculation', () => {
     const { page, close } = await visit([1440, 900])
     for (const figure of ['bbio', 'dh', 'cep']) {
       await page.locator('#tab-' + figure).click()
-      await page.getByRole('button', { name: 'Trois jours', exact: true }).click()
+      await zoomTo(page, 'Trois jours')
       const chart = page.locator('#image svg.lanes').first(),
         places = new Set(),
         words = new Set()
@@ -2287,12 +2297,12 @@ describe('The figure as a picture or as its calculation', () => {
       for (const figure of ['bbio', 'dh', 'cep']) {
         await page.locator('#tab-' + figure).click()
         for (const zoom of zooms[language].slice(0, 3)) {
-          await page.getByRole('button', { name: zoom, exact: true }).click()
+          await zoomTo(page, zoom)
           await page.evaluate(() => scrollTo(0, 0))
           const foot = await page.locator('.strip').evaluate(node => node.getBoundingClientRect().bottom)
           expect(foot, figure + ', ' + zoom).toBeLessThanOrEqual(768)
         }
-        await page.getByRole('button', { name: zooms[language][0], exact: true }).click()
+        await zoomTo(page, zooms[language][0])
       }
       // The names of a season stay apart in its narrower column.
       await page.locator('#tab-bbio').click()
@@ -2347,9 +2357,11 @@ describe('The top of a phone', () => {
         const { bottom, bar, strip } = await page.evaluate(() => ({
           bottom: document.querySelector('#image .frame > :first-child').getBoundingClientRect().bottom,
           bar: document.querySelector('#foot').getBoundingClientRect().top,
-          strip: document.querySelector('.strip').getBoundingClientRect().top
+          strip: document.querySelector('.strip')?.getBoundingClientRect().top
         }))
-        expect(bottom, figure).toBeLessThanOrEqual(Math.min(bar, strip))
+        expect(bottom, figure).toBeLessThanOrEqual(bar)
+        // The year waits behind its line until it is asked for.
+        expect(strip, figure).toBe(undefined)
       }
       // That the tool is not official is said without a scroll, and leads to its limits.
       const notice = page.locator('.unofficial'),
@@ -2685,6 +2697,59 @@ describe('A changed figure', () => {
 })
 
 describe('A phone', () => {
+  for (const height of [844, 664])
+    it(`390 × ${height}: keeps the choices, the answer and the house together`, { timeout: 90000 }, async () => {
+      const { page, errors, close } = await visit([390, height])
+      // The list has the room under the figures, which stay in sight.
+      await openSettings(page)
+      const [figures, list] = [await page.locator('#tabs').boundingBox(), await page.locator('#aside').boundingBox()]
+      expect(figures.y).toBeGreaterThanOrEqual(0)
+      expect(Math.abs(list.y - figures.y - figures.height)).toBeLessThanOrEqual(2)
+      expect(Math.abs(list.y + list.height - height)).toBeLessThanOrEqual(1)
+      await openRow(page, 'wall')
+      const inSight = () =>
+        page.evaluate(() => {
+          // What is asked is what a finger would touch there.
+          const seen = node => {
+            const { left, top, width } = node.getBoundingClientRect()
+            return node.contains(document.elementFromPoint(left + width / 2, top + 6))
+          }
+          return Object.fromEntries(
+            ['#aside [role="radio"]', '#answer', '.cause', '[data-key="keep"]', '.half.winter svg'].map(part => [
+              part,
+              [...document.querySelectorAll(part)].filter(node => node.checkVisibility()).map(seen)
+            ])
+          )
+        })
+      // One choice after the other, without a scroll in between.
+      for (const choice of [0, 3]) {
+        await page.getByRole('radio').nth(choice).click()
+        await calculated(page)
+        await page.locator('.trial.done .cause:not(.coming)').waitFor()
+        const seen = await inSight()
+        expect(seen['#aside [role="radio"]'], 'the choices').toEqual([true, true, true, true])
+        for (const [part, all] of Object.entries(seen)) expect(all[0], part).toBe(true)
+      }
+      // The three figures of every choice are one step away.
+      expect(await page.locator('.option .cell:visible').count()).toBe(4)
+      await page.locator('[data-key="all3"]').click()
+      expect(await page.locator('.option .cell:visible').count()).toBe(12)
+      await sound(page, 'all three figures')
+      expect(errors).toEqual([])
+      await close()
+    })
+  it('opens the year when a part of it is asked for, and keeps it open', { timeout: 60000 }, async () => {
+    const { page, errors, close } = await visit(widths[0]),
+      open = () => page.locator('.canvas').isVisible()
+    expect(await open()).toBe(false)
+    await zoomTo(page, 'Un mois')
+    await page.getByRole('button', { name: 'L’année', exact: true }).click()
+    expect(await open()).toBe(true)
+    await page.locator('.yearLine').click()
+    expect(await open()).toBe(false)
+    expect(errors).toEqual([])
+    await close()
+  })
   it('says all that a computer says, one step further', { timeout: 90000 }, async () => {
     const told = async (size, before) => {
       const { page, errors, close } = await visit(size)
@@ -2963,7 +3028,7 @@ describe('The year chooses the time', () => {
     await swipe(await spot(page, 219.4), to)
     await becomes(page, /janvier/)
     // An edge, from the end of July to the 10th of September.
-    await page.getByRole('button', { name: 'Un mois', exact: true }).click()
+    await zoomTo(page, 'Un mois')
     while ((await shown(page)) !== 'Juillet') await page.locator('.stepper button').last().click()
     const end = await grip(page, 'end')
     await swipe(end, end[0] + ((253 - 212) * width) / 365)
@@ -2975,7 +3040,7 @@ describe('The year chooses the time', () => {
     for (const figure of ['bbio', 'dh', 'cep']) {
       await page.locator('#tab-' + figure).click()
       for (const zoom of zooms.fr) {
-        await page.getByRole('button', { name: zoom, exact: true }).click()
+        await zoomTo(page, zoom)
         expect(await page.locator('.stageHead .seg').count(), figure + zoom).toBe(0)
         expect(await page.getByRole('button', { name: zoom, exact: true }).count()).toBe(1)
       }
@@ -3053,7 +3118,7 @@ describe('One scale, and what it says', () => {
       for (const language of ['fr', 'en']) {
         const { page, close } = await visit(size, language)
         for (const period of zooms[language].slice(0, 3)) {
-          await page.getByRole('button', { name: period, exact: true }).click()
+          await zoomTo(page, period)
           const hit = await page.evaluate(() => {
             const notes = [...document.querySelectorAll('.scale, .turnHint')].map(node => node.getBoundingClientRect())
             return [...document.querySelectorAll('#image .frame text')]
@@ -3101,7 +3166,7 @@ describe('The house under the sun of an hour', () => {
       for (const figure of ['bbio', 'dh']) {
         await page.locator('#tab-' + figure).click()
         for (const zoom of zooms.fr.slice(3)) {
-          await page.getByRole('button', { name: zoom, exact: true }).click()
+          await zoomTo(page, zoom)
           expect(await caption(), figure + zoom).toMatch(/Volets (ouverts|fermés)/)
         }
       }
@@ -3181,7 +3246,7 @@ describe('The house under the sun of an hour', () => {
   it('gives way to a drawing in lines without WebGL, and to nothing where the house has no shape', async () => {
     const { page, errors, close } = await visit(widths[2], 'fr', 'reduce', '?traits')
     expect(await page.locator('.half svg.house3d').count()).toBe(2)
-    await page.getByRole('button', { name: 'Trois jours', exact: true }).click()
+    await zoomTo(page, 'Trois jours')
     expect(await page.locator('.heliodon').count()).toBe(0)
     expect(errors).toEqual([])
     await close()
@@ -3265,7 +3330,7 @@ describe('A phone gives its height to the picture', () => {
         const { page, close } = await visit([width, 844], language)
         // The whole year, a season and a month lie in the page. Closer, the year holds to the foot of the screen.
         for (const zoom of zooms[language].slice(3)) {
-          await page.getByRole('button', { name: zoom, exact: true }).click()
+          await zoomTo(page, zoom)
           const taken = await page.evaluate(
             () => innerHeight - document.querySelector('.strip').getBoundingClientRect().top
           )

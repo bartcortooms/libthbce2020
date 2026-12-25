@@ -6,6 +6,7 @@ import { L, rich } from './i18n.ts'
 import { fromHere, giveBack, go, keep, stale, state } from './store.ts'
 import { beforeAfter } from './before-after.ts'
 import { causeOf } from './causes.ts'
+import { fold } from './controls.ts'
 import { fall } from './fall.ts'
 import { available, figuresOf, names, tightest } from './figures.ts'
 import { between, endLine, endsFor } from './ends.ts'
@@ -94,7 +95,8 @@ function lookAt([words, target]: Look, before: Run) {
       )
 }
 const heading = (...words: Child[]) => h('h2#answer', { tabindex: -1 }, words)
-const panel = (trial: Trial, ...inside: Child[]) => h('section.trial', { class: trial.stage }, changeOf(trial), inside)
+const panel = (trial: Trial, ...inside: Child[]) =>
+  h('section.trial', { class: trial.stage }, phone() ? null : changeOf(trial), inside)
 
 /** The two years of the trial, once both are there. */
 const landed = ({ stage }: Trial): [Run, Run] | undefined => {
@@ -149,6 +151,11 @@ const replies = (look: Child) =>
     h('button.second', { type: 'button', 'data-key': 'giveback', onclick: giveBack }, L('Annuler', 'Cancel')),
     look
   )
+/** The steps from one figure to the other. On a phone they wait: the figures and the picture show the change already. */
+const steps = (before: Run, after: Run, fig: Figure) =>
+  phone()
+    ? fold('steps', L('D’où vient l’écart', 'What the change is made of'), () => fall(before, after, fig))
+    : fall(before, after, fig)
 /** The trial as it stands, with the settings. Without one there is nothing. */
 export function trialPanel() {
   const { trial, fig } = state
@@ -156,35 +163,28 @@ export function trialPanel() {
   const line = answerLine(),
     years = landed(trial),
     both = years?.every(run => available(run, fig)) ? years : undefined,
-    cause = both && causeOf(trial.setting, both[0], both[1], fig)
+    cause = both && causeOf(trial.setting, both[0], both[1], fig),
+    see = cause?.look ? lookAt(cause.look, both![0]) : null
   return panel(
     trial,
     title(line, Boolean(years && !both)),
     cause ? h('p.cause', rich(cause.words)) : years ? without() : coming(Boolean(line)),
     both ? (endLine(trial.to) ?? endLine(trial.from)) : null,
-    both ? fall(both[0], both[1], fig) : null,
-    beforeAfter(),
-    replies(cause?.look ? lookAt(cause.look, both![0]) : null)
+    // The buttons of a phone keep one row.
+    phone() && see ? h('p.see', see) : null,
+    both ? steps(both[0], both[1], fig) : null,
+    phone() ? null : beforeAfter(),
+    replies(phone() ? null : see)
   )
 }
 
-let told = ''
 /**
- * After a drawing: a screen reader hears the answer from a place that stays in the page. The keyboard goes to
- * the answer on a phone, where it took the place of the button that was pressed.
+ * After a drawing: a screen reader hears the answer from a place that stays in the page. The keyboard stays on the
+ * choice, from where it goes on to the next one.
  */
 export function attend() {
-  const { trial } = state,
-    line = answerLine(),
-    now = trial ? [trial.stage, trial.setting, JSON.stringify(trial.to)].join() : ''
+  const line = answerLine()
   el('said').textContent = line
     ? [line.words + L(' : ', ': '), line.from, line.from && '→', line.to].filter(Boolean).join(' ')
     : ''
-  if (now === told) return
-  const [was] = told.split(',')
-  told = now
-  if (!trial || !phone()) return
-  if (trial.stage === 'done' && was === 'run') return
-  if (el('aside').hidden) return
-  el('answer')?.focus({ preventScroll: true })
 }

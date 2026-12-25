@@ -59,6 +59,7 @@ for (const name of (process.env.BROWSERS ?? 'chromium').split(' '))
         for (const model of await models.all()) expect((await model.evaluate(inkOf)).share).toBeGreaterThan(0.04)
         expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
 
+        await page.locator('.yearLine').click()
         await page.getByRole('button', { name: 'Une heure', exact: true }).click()
         expect(await page.locator('.heliodon').count()).toBe(drawsModels ? 1 : 0)
         const lit = new Set()
