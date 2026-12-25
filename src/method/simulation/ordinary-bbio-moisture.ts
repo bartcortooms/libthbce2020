@@ -1,4 +1,4 @@
-/** Ordinary residential Th-B: owned Table90 predecessor, Eq132, then no-coil Eq835. */
+/** Ordinary residential Th-B: owned Table89 predecessor, Eq132, then no-coil Eq834. */
 import { type Building, UsageType } from '../core/building/types.js';
 import type { ThermalGroup } from '../core/types.js';
 import { calculateBbioMoistureHour, type BbioMoisturePrevious,

@@ -158,7 +158,7 @@ export function prepareResponse(network: Network, areaM2: number) {
     const freeC = sense(s, free.mean.airC, free.mean.radiantC)
     const probeC = sense(s, p * convective.mean.airC + (1 - p) * radiative.mean.airC,
       p * convective.mean.radiantC + (1 - p) * radiative.mean.radiantC)
-    // Eqs. 805–807. The common forcing cancels before solving for the difference.
+    // Eqs. 804–806. The common forcing cancels before solving for the difference.
     // Subtracting the absolute diagnostics can erase small positive responses.
     const { airK, surfaceK } = solver.response(distribute(p, testPowerW)).mean
     const deltaK = positive('sensed response', sense(s, airK, radiant(airK, surfaceK)))
@@ -177,7 +177,7 @@ export function prepareResponse(network: Network, areaM2: number) {
     const heat = { ...readEmitter(heating), presenceK: finite('presenceK', heating.presenceK) }
     const cool = readEmitter(cooling)
     flag('cooled', cooled)
-    // Eq. 801. Corrected targets can overlap. Eq. 803 then gives heating priority.
+    // Eq. 800. Corrected targets can overlap. Eq. 802 then gives heating priority.
     const heatingC = finite('heatingC', (heat.restartC === 'inactive' ? heat.setpointC :
       Math.max(heat.setpointC, heat.restartC)) + heat.spatialK + heat.temporalK + heat.presenceK)
     const coolingC = finite('coolingC', (cool.restartC === 'inactive' ? cool.setpointC :
@@ -191,7 +191,7 @@ export function prepareResponse(network: Network, areaM2: number) {
     const emitter = selected === 'heating' ? heat : selected === 'cooling' ? cool : null
     const activeLine = emitter && groupLine(cases, emitter)
     const targetC = selected === 'heating' ? heatingC : coolingC
-    // Eqs. 808–810, total group watts. Retain the signed unconstrained requirement.
+    // Eqs. 807–809, total group watts. Retain the signed unconstrained requirement.
     const requestedW = activeLine
       ? finite('requestedW', activeLine.slopeWK * (targetC - activeLine.freeC)) : 0
     if (activeLine && requestedW === 0) throw new RangeError('Nonzero power demand underflowed')
@@ -201,7 +201,7 @@ export function prepareResponse(network: Network, areaM2: number) {
       ? authorizedW : Math.max(-emitter.capacityW, Math.min(emitter.capacityW, authorizedW))
     const injection = emitter ? distribute(emitter.convectiveShare, deliveredW)
       : { airW: 0, surfaceW: 0, massW: 0, bayLossW: 0 }
-    // Equivalent to interpolation in Eqs. 826–828 for fixed coefficients. The
+    // Equivalent to interpolation in Eqs. 825–827 for fixed coefficients. The
     // physical solve supplies a heat ledger and applies the same trial guards.
     const actual = solver.explain({ previousMassC }, inject(base, injection))
     const driftK = emitter && deliveredW !== 0 ? emitter.spatialK + emitter.temporalK : 0

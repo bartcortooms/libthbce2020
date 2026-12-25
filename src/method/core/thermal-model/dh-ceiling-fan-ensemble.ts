@@ -146,7 +146,7 @@ function requireDistinctCoverage(types: readonly DhEnsembleRoomFan[], area: numb
     }
   });
   const roomArea = (type: DhEnsembleRoomFan) => type.servedRooms.reduce((sum, room) => sum + room.area, 0);
-  // ✅ Table257 Agr and §8.32.3.2.1/.3: disjoint useful room areas are subsets of the same actual group area.
+  // ✅ Table256 Agr and §8.32.3.2.1/.3: disjoint useful room areas are subsets of the same actual group area.
   if (types.reduce((sum, type) => sum + roomArea(type), 0) > area)
     fail(`${path}.ownership`, 'Disjoint room useful areas on the group basis cannot exceed the actual group useful area.');
   // ✅ §8.32.3.2.3, p. 997: sum over the types of one activity, after the limit of 15 m² per fan as printed (AMB-106).
@@ -160,7 +160,7 @@ function requireDistinctCoverage(types: readonly DhEnsembleRoomFan[], area: numb
 }
 
 /**
- * @source ✅ §8.32.1, §8.32.3.2.3/Table258: actual rooms/types and strict activity sums.
+ * @source ✅ §8.32.1, §8.32.3.2.3/Table257: actual rooms/types and strict activity sums.
  * `typePaths` names the types as their author declared them, for the refusals.
  */
 export function captureDhCeilingFanEnsemble(value: unknown, geometry: Omit<DhCeilingFanGeometry, 'airConditioned'>,
@@ -182,8 +182,8 @@ export function captureDhCeilingFanEnsemble(value: unknown, geometry: Omit<DhCei
 }
 
 /**
- * @source ✅ §8.32 Eq1661 activity sums/Eq1662 selector, Eqs1666–1667 group sums;
- * §11.1 Table328/Eq2356: all motor heat is next-hour convective recovery.
+ * @source ✅ §8.32 Eq1660 activity sums/Eq1661 selector, Eqs1665–1666 group sums;
+ * §11.1 Table324/Eq2355: all motor heat is next-hour convective recovery.
  * AMB-048/049/050/051 retain raw endpoints, authorization, count once and own night history.
  */
 export function prepareDhCeilingFanEnsemble(system: DhCeilingFanEnsemble, geometry: DhCeilingFanGeometry) {
@@ -206,7 +206,7 @@ export function prepareDhCeilingFanEnsemble(system: DhCeilingFanEnsemble, geomet
       endHour: input.endHour, types: Object.freeze(results.map(({ state }) => state)) }), types: Object.freeze(results),
       power: watts(total(result => result.power)), electricity: wattHours(total(result => result.electricity)),
       recoveredForNextHour: watts(total(result => result.recoveredForNextHour)),
-      // Eq1661: the sum of the types of this activity. Never add the credit of the other one.
+      // Eq1660: the sum of the types of this activity. Never add the credit of the other one.
       comfortCorrection: kelvinDifference(results.reduce((sum, result, index) =>
         types[index].period === active ? sum + result.comfortCorrection : sum, 0)) });
   };

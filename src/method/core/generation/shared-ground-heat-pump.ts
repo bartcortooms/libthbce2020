@@ -17,7 +17,7 @@ import { GROUND_TABLES, prepareGroundTables, type GroundHeatPumpPerformance } fr
 import { GROUND_WATER_WARMING_K, initialGroundCooling, validateGroundCooling, type GroundCoolingDeclaration } from './ground-cooling.js';
 import { prepareGroundSource, type GroundSource, type GroundSourceDeclaration } from './ground-source.js';
 
-/** Table 217 and the rest of the compressor are those of any machine that heats water. */
+/** Table 216 and the rest of the compressor are those of any machine that heats water. */
 type Compressor = HydronicHeatingHeatPumpDeclaration['compressor'];
 
 /** `Lim_Theta` (p. 814): below this source temperature, above this water temperature, one of the two or both. */
@@ -76,7 +76,7 @@ function requireLimits(limits: GroundHeatPumpLimits, mode: string): void {
   if (!ok) throw new Error(`Ground-source heat pump ${mode}.limits: choose NONE, or EITHER or BOTH with minimumSourceC and maximumWaterC in °C.`);
 }
 
-/** The class of the emitter is that of the installed one, as for a machine on air (§8.23.3.6.2, Table 217). */
+/** The class of the emitter is that of the installed one, as for a machine on air (§8.23.3.6.2, Table 216). */
 export function resolveSharedHeatPump(input: SharedHeatPumpDeclaration, context?: HeatingEmitterTypologyContext): {
   readonly product: SharedHeatPumpDeclaration; readonly provenance?: HeatingEmitterTypologyProvenance } {
   if (input?.kind !== 'SHARED_GROUND_WATER') return resolveSharedHeatingEmitterTypology(input, context);

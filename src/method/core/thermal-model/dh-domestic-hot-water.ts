@@ -43,7 +43,7 @@ export interface DhStorageSecondaryDistributionInput {
   readonly drawSchedule: 'RESIDENTIAL_CONVENTIONAL_POSITIVE_DEMAND';
 }
 
-/** REQ-053 / AMB-068: explicit Eq1730 election; entered numbers keep their original meaning. */
+/** REQ-053 / AMB-068: explicit election of the default length (Eq1729; the name keeps an earlier number). Entered numbers keep their meaning. */
 export type HeatedEcsPipeLength = Length | { readonly kind: 'SOURCE_EQ1730' };
 export type DhDomesticHotWaterDeclaration = Omit<DhDomesticHotWaterInput, 'heatedPipeLength'> & {
   readonly heatedPipeLength: HeatedEcsPipeLength;
@@ -59,16 +59,16 @@ export interface EcsHeatedLengthContext {
 }
 export interface EcsHeatedLengthProvenance {
   readonly choice: 'SOURCE_EQ1730';
-  readonly source: 'Annexe III §9.7.3.1.3 Eq1730; §9.6.3.2.2 Eq1683';
+  readonly source: 'Annexe III §9.7.3.1.3 Eq1729; §9.6.3.2.2 Eq1682';
   readonly groupId: string;
   readonly emitterId: string;
   readonly servedAreaM2: number;
   readonly heatedPipeLengthM: number;
 }
 
-/** ✅ Eq1730: habitation Lvc = 6 A_served / 80 m; Eq1683 supplies the actual emitter-served area.
+/** ✅ Eq1729: habitation Lvc = 6 A_served / 80 m; Eq1682 supplies the actual emitter-served area.
  * AMB-068 leaves the default/count interaction unresolved: this election admits count1 only.
- * The numeric hourly Eq1733 body below remains independent of declaration resolution.
+ * The numeric hourly Eq1732 body below remains independent of declaration resolution.
  */
 export function resolveEcsHeatedPipeLength<T extends DhDomesticHotWaterDeclaration | Omit<DhStorageSecondaryDistributionDeclaration, 'outsidePipe'>>(
   declaration: T, context?: EcsHeatedLengthContext, emitter?: DhMiEcsDemandEmitter,
@@ -100,7 +100,7 @@ export function resolveEcsHeatedPipeLength<T extends DhDomesticHotWaterDeclarati
   const heatedPipeLength = meters(6 * servedAreaM2 / 80);
   if (!Number.isFinite(heatedPipeLength)) throw new Error('SOURCE_EQ1730 derived heated length must be finite.');
   return { secondary: { ...declaration, heatedPipeLength }, provenance: Object.freeze({
-    choice: 'SOURCE_EQ1730', source: 'Annexe III §9.7.3.1.3 Eq1730; §9.6.3.2.2 Eq1683',
+    choice: 'SOURCE_EQ1730', source: 'Annexe III §9.7.3.1.3 Eq1729; §9.6.3.2.2 Eq1682',
     groupId: context.group.id, emitterId: preparedEmitter.emitterId, servedAreaM2, heatedPipeLengthM: heatedPipeLength,
   }) };
 }
@@ -109,7 +109,7 @@ export interface DhDomesticHotWaterHourInput {
   readonly hour: number;
   readonly groupId: string;
   readonly meanAirTemperature: Kelvin;
-  /** Genuine Eq1694 nonzero demand; annual caller uses the scenario below. */
+  /** Genuine Eq1693 nonzero demand; annual caller uses the scenario below. */
   readonly drawOccurred: boolean;
   readonly previousDraw: { readonly endHour: number; readonly occurred: boolean };
 }
@@ -130,7 +130,7 @@ export interface DhDomesticHotWaterHourResult {
   readonly recoveredForNextHour: DhRecoveredWaterHeat;
 }
 
-/** ✅ §9.7 Eqs1731–1733 and §11.1 Eqs2358/2365–2366: same direct secondary network for both generator families. */
+/** ✅ §9.7 Eqs1730–1732 and §11.1 Eqs2357/2364–2365: same direct secondary network for both generator families. */
 function calculateDirectSecondaryDistribution(
   system: Pick<DhDomesticHotWaterInput, 'groupId' | 'heatedPipeLength' | 'pipeInternalDiameter' |
     'identicalNetworks' | 'distributionTemperature' | 'outsidePipe' | 'primaryNetwork' |
@@ -161,7 +161,7 @@ function calculateDirectSecondaryDistribution(
   if (!Number.isFinite(room)) throw new Error('DH ECS requires finite actual mean room temperature.');
   const volume = system.heatedPipeLength * Math.PI * system.pipeInternalDiameter ** 2 / 4 * 1000;
   const successive = input.drawOccurred ? (input.previousDraw.occurred ? 2 / 3 : 1) : 0;
-  // Eq1733 deliberately has no max(0,...) for the heated-volume limb.
+  // Eq1732 deliberately has no max(0,...) for the heated-volume limb.
   const loss = 1.163 * volume * (system.distributionTemperature - room) * 3 * successive * system.identicalNetworks;
   if (!Number.isFinite(loss)) throw new Error('DH ECS secondary loss must be finite.');
   return {
@@ -187,9 +187,9 @@ export function calculateDhStorageSecondaryDistributionHour(
 /**
  * @source ✅ Annexe III §4.1.3.6.8 Eq46; ch15 maison individuelle ECS rows:
  * every day has nonzero cells8,9,18..22; the annual factor is nonzero except
- * December week4. Only zero/nonzero is needed in §9.7 Eq1732: no rounded
+ * December week4. Only zero/nonzero is needed in §9.7 Eq1731: no rounded
  * weekly factor is normalized or used as a full demand calculation here.
- * §9.6 Eq1694: positive nominal/corrected volume and Teau<40 imply Qw>0.
+ * §9.6 Eq1693: positive nominal/corrected volume and Teau<40 imply Qw>0.
  * The caller must supply the hourly cold-water temperature from the weather record.
  */
 export function getResidentialDhWaterDraw(iteration: number, coldWaterTemperature: Celsius): boolean {
@@ -203,9 +203,9 @@ export function getResidentialDhWaterDraw(iteration: number, coldWaterTemperatur
 }
 
 /**
- * @source ✅ Annexe III §9.7 Eqs1731–1733/Table280; §11.1.1 next-hour
- * injection; Table328 and Eqs2358/2365/2366 (60% recovered, half convective).
- * §8.18 Eqs1066/1071 and §8.18.3.3 set direct Joule generator losses to zero;
+ * @source ✅ Annexe III §9.7 Eqs1730–1732/Table279; §11.1.1 next-hour
+ * injection; Table324 and Eqs2357/2364/2365 (60% recovered, half convective).
+ * §8.18 Eqs1065/1070 and §8.18.3.3 set direct Joule generator losses to zero;
  * no generator output or consumption calculation is needed for that result.
  * REQ-102: the selected shared-gas instantaneous limb reuses only §9.7 secondary
  * distribution; its actual boiler losses, auxiliary and recovery remain in §8.19.

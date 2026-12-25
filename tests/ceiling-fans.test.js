@@ -13,7 +13,7 @@ const source = 'invented', kelvin = celsius => celsius + 273.15
 
 describe('an hour with fans in several rooms', () => {
   // A house of 100 m² and 250 m³. Certified fans of 6,000 m³/h and 50 W, which move 3,600 m³/h with 30 W at the intermediate speed (60 %).
-  // At 28 °C and a setpoint of 26 °C somebody who is there chooses that speed (Table 260). The room has one temperature, so the exponents of Eq. 1658 are zero:
+  // At 28 °C and a setpoint of 26 °C somebody who is there chooses that speed (Table 258). The room has one temperature, so the exponents of Eq. 1659 are zero:
   // the effect of a type is 1.8322 ln(v) + 3.0498, with v = 0.0032 × fans × flow / (volume × share).
   const type = (fanTypeId, period, count, areas, maxFlow = 6000) => ({
     kind: 'RESIDENTIAL_CEILING_FAN', fanTypeId, groupId: 'group', count, mounting: 'CEILING_FIXED', usage: 'INDIVIDUAL_HOUSE', period, control: 'MANUAL',

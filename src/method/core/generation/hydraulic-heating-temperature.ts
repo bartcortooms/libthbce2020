@@ -1,4 +1,4 @@
-/** REQ-066: §8.17 generation-owned operating water scalar and Eq984 admission. */
+/** REQ-066: §8.17 generation-owned operating water scalar and Eq983 admission. */
 import { type Celsius, type WattHours, celsius } from '../../utils/units.js';
 
 export type HydraulicHeatingGenerationControl =
@@ -19,7 +19,7 @@ export interface HydraulicHeatingTemperatureInput {
     readonly operatingWaterC: Celsius };
 }
 
-/** @source ✅ Annexe III §8.17.3.1 Eq984; §8.17.3.5.10.1 Eq1011. */
+/** @source ✅ Annexe III §8.17.3.1 Eq983; §8.17.3.5.10.1 Eq1010. */
 export function selectHydraulicHeatingTemperature(input: HydraulicHeatingTemperatureInput) {
   const control = input?.control;
   if (!input?.generationId?.trim() || !Number.isSafeInteger(input.endHour) || input.endHour < 1 ||
@@ -38,12 +38,12 @@ export function selectHydraulicHeatingTemperature(input: HydraulicHeatingTempera
   if (control?.kind === 'CONSTANT') {
     if (!Number.isFinite(control.constantWaterC) || control.generatorMaximumC < control.constantWaterC ||
         control.distributionMaximumC > control.constantWaterC) {
-      throw new Error('Eq984 constant generation requires generator maximum ≥ constant ≥ distribution maximum.');
+      throw new Error('Eq983 constant generation requires generator maximum ≥ constant ≥ distribution maximum.');
     }
     selected = control.constantWaterC; source = 'CONSTANT';
   } else if (control?.kind === 'NETWORK_FOLLOWING') {
     if (control.generatorMaximumC < control.distributionMaximumC) {
-      throw new Error('Eq984 network-following generation requires generator maximum ≥ distribution maximum.');
+      throw new Error('Eq983 network-following generation requires generator maximum ≥ distribution maximum.');
     }
     if (input.relaunch) { selected = control.distributionMaximumC; source = 'RELAUNCH_MAXIMUM'; }
     else if (input.freshRequest === 0 && input.priorCarry > 0) {

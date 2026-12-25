@@ -37,7 +37,7 @@ export interface SharedHpThDUnderfloorDemandInput {
 }
 
 /**
- * §4.6.3.1.3 and §13.4.3.1.2/Eq2500: the adopted hydraulic Th-D history is
+ * §4.6.3.1.3 and §13.4.3.1.2/Eq2499: the adopted hydraulic Th-D history is
  * ungated fresh generator-entry thermal need. Trial endpoints/loss recovery,
  * pump electricity and selector state are discarded. §8.5.1 excludes relaunch.
  */
@@ -87,7 +87,7 @@ export function calculateSharedHpThDUnderfloorDemandHour(input: SharedHpThDUnder
   const network = (room: typeof physical) => calculateSharedHpGroupHydraulicHour(hydraulic, {
     groupId: thermal.groupId, emitterWaterRequest: shareGroupHeating(input.emitter, room.emitterEnergyRequest).hydronic,
     meanIndoorAirC: kelvinToCelsius(room.thermal.meanTemperatures.air),
-    indoorAirC: kelvinToCelsius(room.thermal.finalState.air), outdoorAirC: input.outdoorAirC,
+    outdoorAirC: input.outdoorAirC,
     unheatedBufferFactor: input.unheatedBufferFactor, relaunch: false,
   });
   const physicalNetwork = network(physical);
@@ -96,7 +96,7 @@ export function calculateSharedHpThDUnderfloorDemandHour(input: SharedHpThDUnder
   const electricHistoryNeed = shareGroupHeating(input.emitter, historyTrial.emitterEnergyRequest).electric;
   const maximum = deriveUnderfloorIntergroupMaximum(hydraulic);
   if (!input.generationControl || Math.abs(input.generationControl.distributionMaximumC - maximum) > 1e-9) {
-    throw new Error('Th-D shared hydronic group (floor or radiators) Eq901 maximum must equal its actual group design mean water temperature.');
+    throw new Error('Th-D shared hydronic group (floor or radiators) Eq900 maximum must equal its actual group design mean water temperature.');
   }
   const temperature = selectHydraulicHeatingTemperature({ generationId: hydraulic.generationId,
     endHour: thermal.endHour, control: input.generationControl, relaunch: false,

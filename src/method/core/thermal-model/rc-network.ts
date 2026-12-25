@@ -295,7 +295,7 @@ export class RCNetwork3Node implements RCNetworkSolver {
    * REQ-015: Cas 1 response to node-power increments with the same centered
    * operator as stepDetailed. Common state and forcing cancel before solving.
    * These are temperature differences, not absolute states or successors.
-   * @source ✅ Annexe III §5.21.3.11 Eqs365–366, §5.21.3.14, §8.1.3.4 Eqs805–807
+   * @source ✅ Annexe III §5.21.3.11 Eqs365–366, §5.21.3.14, §8.1.3.4 Eqs804–806
    */
   calculateMeanTemperatureResponse(
     powers: Pick<HeatFluxes, 'φi' | 'φs' | 'φmq'>,

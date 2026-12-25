@@ -20,9 +20,9 @@ import {
   getRawValue,
 } from '../../utils/units.js';
 
-/** @source ✅ Corrected Annexe III §6.2, Eq. 414 note: Bbio Dugd = 14 h/week. */
+/** @source ✅ Corrected Annexe III §6.2, Eq. 403 note: Bbio Dugd = 14 h/week. */
 export const BBIO_RESIDENTIAL_PEAK_HOURS_PER_WEEK = 14;
-/** @source ✅ Corrected Annexe III §6.2, Eq. 414: the conventional week is 168 h. */
+/** @source ✅ Corrected Annexe III §6.2, Eq. 403: the conventional week is 168 h. */
 const HOURS_PER_WEEK = 7 * 24;
 
 function formatValue(value: unknown): string {
@@ -60,7 +60,7 @@ function requireNonNegativeFlow(
 }
 
 /**
- * Apply corrected Eq. 414 to one side only.
+ * Apply corrected Eq. 403 to one side only.
  *
  * Keeping this function side-agnostic is deliberate: callers invoke it once
  * for supply and once for extract, so neither can become a proxy for the
@@ -83,19 +83,19 @@ export function weightResidentialBbioBasePeakFlow(
     !Number.isFinite(peakFlow) || peakFlow < 0
   ) {
     throw new Error(
-      `Residential Bbio Eq. 414 requires finite non-negative base/peak flows; ` +
+      `Residential Bbio Eq. 403 requires finite non-negative base/peak flows; ` +
         `received ${formatValue(baseFlow)} / ${formatValue(peakFlow)} m³/h.`
     );
   }
 
   // Keep the original arithmetic above whenever it is finite. Only recover
-  // intermediate overflow using Eq. 414's base + (peak - base) / (168 / 14).
+  // intermediate overflow using Eq. 403's base + (peak - base) / (168 / 14).
   // Nonnegative finite operands have a finite signed difference; dividing it
   // by the exact ratio 12 keeps the result between them, including equal MAX.
   const finiteWeighted = baseFlow + (peakFlow - baseFlow) /
     (HOURS_PER_WEEK / BBIO_RESIDENTIAL_PEAK_HOURS_PER_WEEK);
   if (!Number.isFinite(finiteWeighted)) {
-    throw new Error('Residential Bbio Eq. 414 could not produce a finite weighted flow.');
+    throw new Error('Residential Bbio Eq. 403 could not produce a finite weighted flow.');
   }
   return cubicMetersPerHour(finiteWeighted);
 }
@@ -107,7 +107,7 @@ export function weightResidentialBbioBasePeakFlow(
  * CYPE directly documents copying the group hygiene flow to all four fields.
  * Pleiades separately corroborates the scalar construction and equal
  * supply/extract values within each period, not equality between periods.
- * Supplying the already-weighted scalar as both base and peak makes Eq. 414
+ * Supplying the already-weighted scalar as both base and peak makes Eq. 403
  * an identity at the internal component boundary; it does not impose a
  * general equality rule on lower-level callers.
  */
@@ -167,7 +167,7 @@ export function expandResidentialBbioVentilationAuthoringInput(
  *
  * Exactly one g,s record is currently supported. The scalar-to-four-fields
  * bridge happens here; the lower-level resolver still owns corrected §6.2
- * topology validation and Eq. 414.
+ * topology validation and Eq. 403.
  */
 export function resolveAuthoredResidentialBbioVentilationFlows(
   groupId: string,

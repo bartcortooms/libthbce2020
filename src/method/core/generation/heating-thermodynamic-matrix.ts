@@ -4,12 +4,12 @@
  * §8.23.3.1, §8.23.3.3, §8.23.3.5, §8.23.3.6, §8.23.3.7), parameterised by technology and
  * mode. Each technology supplies only its printed axes, pivot indices, Val_Util_Max and Cnn
  * coefficients; the status corrections, defaults chaining, interpolation, limits and the
- * Eqs1296–1335 hour are shared. The air/water heating kernel (REQ-063), the air/air heating
+ * Eqs1295–1334 hour are shared. The air/water heating kernel (REQ-063), the air/air heating
  * kernel (REQ-083) and the air/air cooling and reversible kernel (REQ-088) delegate here.
  *
  * Mode-specific parts (REQ-088):
- * - the nominal-power class of the default ratios exists only in heating (Tables 152/155
- *   « inférieure à 100 kW »); the cooling Tables 200/201 carry no class;
+ * - the nominal-power class of the default ratios exists only in heating (Tables 151/154
+ *   « inférieure à 100 kW »); the cooling Tables 199/200 carry no class;
  * - the source-default Taux is per mode: « En mode chauffage ou ECS : Taux = 0,02 »,
  *   « En mode refroidissement : Taux = 0,01 » (A 29511–29514); a reversible machine takes one
  *   Waux,0 on the heating pivot with the heating default (A 29516–29518), so the caller elects
@@ -22,7 +22,7 @@
 import { type Celsius, type Watts, celsius, hours, watts } from '../../utils/units.js';
 
 /**
- * ✅ Annexe III §8.23.3.6.2, Table 217 (minutes), « Mode chauffage et/ou refroidissement » rows
+ * ✅ Annexe III §8.23.3.6.2, Table 216 (minutes), « Mode chauffage et/ou refroidissement » rows
  * keyed on Typo_emetteur_ch / Typo_emetteur_fr (A 27003).
  */
 export const HEATING_EMITTER_DFOU0_MIN: Readonly<Record<1 | 2 | 3 | 4, number>> = { 1: 32, 2: 19, 3: 6, 4: 2 };
@@ -49,15 +49,15 @@ export const HEATING_DEFAULT_IDLE_RATIO = 0.02;
  * for elected mono-service cooling defaults. Reversible/double/triple-service Waux0 uses the heating pivot/default instead.
  */
 export const COOLING_DEFAULT_IDLE_RATIO = 0.01;
-/** ✅ Annexe III §8.23.3.6.3 Eq1281: LRcontmin source default (elected by status SOURCE_DEFAULT). */
+/** ✅ Annexe III §8.23.3.6.3 Eq1280: LRcontmin source default (elected by status SOURCE_DEFAULT). */
 /**
- * @source ✅ Arrêté du 4 août 2021, Annexe III §8.23.3.6.3, Eq1281 (A29567): LRcontmin=0.4 for Statut_Fonctionnement_Continu2.
+ * @source ✅ Arrêté du 4 août 2021, Annexe III §8.23.3.6.3, Eq1280 (A29567): LRcontmin=0.4 for Statut_Fonctionnement_Continu2.
  * Dimensionless minimum continuous load ratio, elected by explicit SOURCE_DEFAULT; the shared route applies it per heating/cooling mode.
  */
 export const HEATING_DEFAULT_LRCONTMIN = 0.4;
-/** ✅ Annexe III §8.23.3.6.3 Eq1282: CcP source default (elected by status SOURCE_DEFAULT). */
+/** ✅ Annexe III §8.23.3.6.3 Eq1281: CcP source default (elected by status SOURCE_DEFAULT). */
 /**
- * @source ✅ Arrêté du 4 août 2021, Annexe III §8.23.3.6.3, Eq1282 (A29568): CcP_LRcontmin=1 for Statut_Fonctionnement_Continu2.
+ * @source ✅ Arrêté du 4 août 2021, Annexe III §8.23.3.6.3, Eq1281 (A29568): CcP_LRcontmin=1 for Statut_Fonctionnement_Continu2.
  * Dimensionless COP/EER ratio at minimum versus full load, elected by explicit SOURCE_DEFAULT; applied per mode.
  */
 export const HEATING_DEFAULT_CCP = 1;
@@ -113,14 +113,14 @@ interface MatrixSpecBase {
  * columns upstream (amont) temperatures, as in Figures 117 and 118. Default
  * coefficients are the below-100 kW class of the technology's COP table, already
  * chained to the pivot row/column; the product `pivot × downstream[i] × upstream[j]`
- * is Eqs1242–1243 (J Eqs1295–1296): the pivot column is filled from the downstream
+ * is Eqs1241–1242 (J Eqs1295–1296): the pivot column is filled from the downstream
  * ratios first, then every row from the upstream ratios.
  */
 export interface HeatingMatrixSpec extends MatrixSpecBase {
   readonly mode: 'HEATING';
   /** Printed COP default table, named in the 100 kW class refusal. */
   readonly copTable: string;
-  /** ✅ Eq1239 « 0,8 × Val_util_max », printed value. */
+  /** ✅ Eq1238 « 0,8 × Val_util_max », printed value. */
   readonly defaultPivotCop: number;
   readonly defaults: {
     readonly copDownstream: readonly number[];
@@ -157,7 +157,7 @@ export type ConventionalHeatingPerformance =
   | { readonly kind: 'DECLARED_COP'; readonly declaredCopPivot: number; readonly absorbedPowerPivotW: Watts;
       readonly nominalHeatingPowerAt7W: Watts };
 
-/** REQ-063: Table151 selected measured rectangle; rows/columns retain canonical Figure117 order. */
+/** REQ-063: Table150 selected measured rectangle; rows/columns retain canonical Figure117 order. */
 export interface SourceCompleteMeasuredHeatingPerformance {
   readonly kind: 'SOURCE_COMPLETE_MEASURED_HEATING';
   readonly downstreamSelectionCount: 1 | 2 | 3 | 4 | 5;
@@ -180,6 +180,7 @@ export interface HeatingCompletionDependency {
   readonly absorbedPowerRatio: number;
 }
 export interface HeatingPerformanceCompletion {
+  /** Tables 150 to 152 (pp. 762–765). The value keeps the older numbers. */
   readonly source: 'ANNEXE_III_TABLE151_EQ1239_EQ1240_TABLE152_TABLE153';
   readonly dependencies: readonly (readonly (HeatingCompletionDependency | null)[])[];
 }
@@ -252,7 +253,7 @@ function matrix(spec: MatrixSpecBase, name: string, values: unknown): void {
   }
 }
 
-/** REQ-063. @source ✅ AnnexeIII Table151 (A27257–27281): dimensionless priority-set indices in canonical Figure117 coordinate order. */
+/** REQ-063. @source ✅ AnnexeIII Table150 (A27257–27281): dimensionless priority-set indices in canonical Figure117 coordinate order. */
 const WATER_SELECTIONS: readonly (readonly number[])[] = [[1], [1, 2], [1, 2, 3], [0, 1, 2, 3], [0, 1, 2, 3, 4]];
 const AIR_SELECTIONS: readonly (readonly number[])[] = [[3], [1, 3], [1, 2, 3], [1, 2, 3, 4], [0, 1, 2, 3, 4]];
 
@@ -279,7 +280,7 @@ function selectedArray(value: unknown, length: number, path: string): readonly u
   return value;
 }
 
-/** REQ-063. @source ✅ AnnexeIII Eq1239/1240 and Tables152/153 (A27286–27379): one justified COP correction, measured-preserving ordered completion with separate dimensionless COP/Pabs ratios, below100kW at7°C. */
+/** REQ-063. @source ✅ AnnexeIII Eqs1238–1240 and Tables151/152 (A27286–27379): one justified COP correction, measured-preserving ordered completion with separate dimensionless COP/Pabs ratios, below100kW at7°C. */
 function prepareSourceMeasuredAirWater(spec: HeatingMatrixSpec, product: Record<string, unknown>): PreparedAirWaterHeatingMatrix {
   if (spec.mode !== 'HEATING' || spec.figure !== 'Figure 117' || product.kind !== 'AIR_OUTDOOR_WATER_HEATING' ||
       product.service !== 'HEATING') throw new Error('SOURCE_COMPLETE_MEASURED_HEATING requires actual air/water HEATING Figure117.');
@@ -292,11 +293,11 @@ function prepareSourceMeasuredAirWater(spec: HeatingMatrixSpec, product: Record<
     'meanWaterTemperaturesC', 'airTemperaturesC', 'cop', 'absorbedPowerW', 'performanceStatus', 'nominalHeatingPowerAt7W', 'measurementProvenance']);
   const count = (name: string): 1 | 2 | 3 | 4 | 5 => {
     const value = raw[name];
-    if (value !== 1 && value !== 2 && value !== 3 && value !== 4 && value !== 5) throw new Error(`Air/water heat pump performance.${name} requires Table151 count1..5.`);
+    if (value !== 1 && value !== 2 && value !== 3 && value !== 4 && value !== 5) throw new Error(`Air/water heat pump performance.${name} requires Table150 count1..5.`);
     return value;
   };
   const downstreamCount = count('downstreamSelectionCount'), upstreamCount = count('upstreamSelectionCount');
-  if (downstreamCount === 5 && upstreamCount === 5) throw new Error('Air/water heat pump performance requires a partial Table 151 rectangle. Declare a complete 5×5 grid as full measured performance.');
+  if (downstreamCount === 5 && upstreamCount === 5) throw new Error('Air/water heat pump performance requires a partial Table 150 rectangle. Declare a complete 5×5 grid as full measured performance.');
   const rating = raw.nominalHeatingPowerAt7W;
   if (typeof rating !== 'number' || !Number.isFinite(rating) || rating <= 0 || rating >= 100_000) {
     throw new Error('Air/water heat pump performance.nominalHeatingPowerAt7W requires actual positive power strictly below100000W; exactly100kW is source-unassigned and above100kW completion is unsupported.');
@@ -311,8 +312,8 @@ function prepareSourceMeasuredAirWater(spec: HeatingMatrixSpec, product: Record<
   const waterIndices = WATER_SELECTIONS[downstreamCount - 1], airIndices = AIR_SELECTIONS[upstreamCount - 1];
   const water = selectedArray(raw.meanWaterTemperaturesC, downstreamCount, 'performance.meanWaterTemperaturesC');
   const air = selectedArray(raw.airTemperaturesC, upstreamCount, 'performance.airTemperaturesC');
-  water.forEach((value, i) => { if (value !== spec.downstreamC[waterIndices[i]]) throw new Error(`Air/water heat pump performance.meanWaterTemperaturesC[${i}] must match Table151 priority coordinates.`); });
-  air.forEach((value, j) => { if (value !== spec.upstreamC[airIndices[j]]) throw new Error(`Air/water heat pump performance.airTemperaturesC[${j}] must match Table151 priority coordinates.`); });
+  water.forEach((value, i) => { if (value !== spec.downstreamC[waterIndices[i]]) throw new Error(`Air/water heat pump performance.meanWaterTemperaturesC[${i}] must match Table150 priority coordinates.`); });
+  air.forEach((value, j) => { if (value !== spec.upstreamC[airIndices[j]]) throw new Error(`Air/water heat pump performance.airTemperaturesC[${j}] must match Table150 priority coordinates.`); });
   const rawCop: number[][] = [], rawPower: Watts[][] = [], rawStatus: MeasuredPerformanceStatus[][] = [];
   const effective: (number | undefined)[][] = Array.from({ length: 5 }, () => Array<number | undefined>(5).fill(undefined));
   const power: (Watts | undefined)[][] = Array.from({ length: 5 }, () => Array<Watts | undefined>(5).fill(undefined));
@@ -343,7 +344,7 @@ function prepareSourceMeasuredAirWater(spec: HeatingMatrixSpec, product: Record<
     effective[row][column] = anchor * copRatio; power[row][column] = watts(anchorPower * powerRatio);
     dependencies[row][column] = Object.freeze({ row: parentRow, column: parentColumn, copRatio, absorbedPowerRatio: powerRatio });
   };
-  // ✅ Eq1240/Table152/153: water pivot column first, then each air row; retain measured intermediate anchors.
+  // ✅ Eqs1239–1240/Table151/152: water pivot column first, then each air row; retain measured intermediate anchors.
   fill(0, 3, 1, 3, 1.10, 1.09); fill(2, 3, 1, 3, 0.8, 0.90);
   fill(3, 3, 2, 3, 0.8, 0.915); fill(4, 3, 3, 3, 0.8, 0.91);
   for (let row = 0; row < 5; row++) {
@@ -373,7 +374,7 @@ function prepareSourceMeasuredAirWater(spec: HeatingMatrixSpec, product: Record<
       dependencies: Object.freeze(dependencies.map(row => Object.freeze(row))) }) };
 }
 
-/** Partial measured grids require the air/water preparation defined for Table 151. */
+/** Partial measured grids require the air/water preparation defined for Table 150. */
 export function prepareAirWaterHeatingMatrix(spec: HeatingMatrixSpec,
   product: object & { readonly kind: 'AIR_OUTDOOR_WATER_HEATING' }): PreparedAirWaterHeatingMatrix {
   const record = product as Record<string, unknown>;
@@ -385,10 +386,10 @@ export function prepareAirWaterHeatingMatrix(spec: HeatingMatrixSpec,
 }
 
 /**
- * ✅ Annexe III §8.23.3.1 and the technology's status/default chapter (Eq1239):
+ * ✅ Annexe III §8.23.3.1 and the technology's status/default chapter (Eq1238):
  * complete measured matrix (Statut_données_PC = 1, all cells certified/justified) or
  * no-measured conventional pivot (Statut_données_PC = 2). The owning air/water wrapper
- * additionally admits prescribed partial Table151 measured rectangles.
+ * additionally admits prescribed partial Table150 measured rectangles.
  */
 export function prepareHeatingMatrix(spec: HeatingMatrixSpec, product: object): PreparedHeatingMatrix {
   const label = spec.label;
@@ -411,7 +412,7 @@ export function prepareHeatingMatrix(spec: HeatingMatrixSpec, product: object): 
       throw new Error(`${label} selected ${spec.copTable} class requires nominal heating power at 7°C strictly below 100 kW; the printed above-100 kW default class is not implemented and exactly 100 kW is source-unassigned.`);
     }
     if (pivot.kind === 'DECLARED_COP') finite(label, 'performance.declaredCopPivot', pivot.declaredCopPivot, Number.MIN_VALUE);
-    // ✅ Eq1239: declared pivot MIN(0,8 × Val_COP_ch; Val_util_max), default 0,8 × Val_util_max;
+    // ✅ Eq1238: declared pivot MIN(0,8 × Val_COP_ch; Val_util_max), default 0,8 × Val_util_max;
     // then the downstream ratios on the pivot column and the upstream ratios on each row.
     const pivotCop = pivot.kind === 'SOURCE_DEFAULT_COP' ? spec.defaultPivotCop
       : Math.min(.8 * pivot.declaredCopPivot, spec.valUtilMax);
@@ -448,7 +449,7 @@ export function prepareHeatingMatrix(spec: HeatingMatrixSpec, product: object): 
     if (cell !== 'CERTIFIED' && cell !== 'JUSTIFIED') {
       throw new Error(`${label} performanceStatus[${i}][${j}] requires CERTIFIED or JUSTIFIED measured data; sparse/declared/default product cells are unsupported.`);
     }
-    return raw * (cell === 'JUSTIFIED' ? 0.9 : 1); // ✅ Eq1239 COR = 2: × 0,9.
+    return raw * (cell === 'JUSTIFIED' ? 0.9 : 1); // ✅ Eq1238 COR = 2: × 0,9.
   }));
   return { cop, absorbedPowerW, usefulCop, cellProvenance: status, inputPerformanceKind: 'FULL_MEASURED' };
 }
@@ -502,7 +503,7 @@ export function prepareCoolingMatrix(spec: CoolingMatrixSpec, product: object): 
     if (cell !== 'CERTIFIED' && cell !== 'JUSTIFIED') {
       throw new Error(`${label} performanceStatus[${i}][${j}] requires CERTIFIED or JUSTIFIED measured data; sparse/declared/default product cells are unsupported.`);
     }
-    return raw * (cell === 'JUSTIFIED' ? 0.9 : 1); // ✅ Eq1239 COR = 2 applied to EER_util: × 0,9.
+    return raw * (cell === 'JUSTIFIED' ? 0.9 : 1); // ✅ Eq1238 COR = 2 applied to EER_util: × 0,9.
   }));
   return { eer, absorbedPowerW, usefulEer, cellProvenance: status, inputPerformanceKind: 'FULL_MEASURED' };
 }
@@ -532,7 +533,7 @@ export function prepareIdlePower(label: string, pivotMode: ThermodynamicMode, id
 }
 
 /**
- * ✅ §8.23.3.6.3 (LRcontmin/CcP statuses « pour chaque mode », Eqs1281–1282) and §8.23.3.6.4
+ * ✅ §8.23.3.6.3 (LRcontmin/CcP statuses « pour chaque mode », Eqs1280–1281) and §8.23.3.6.4
  * coherence against the machine's corrected Taux.
  */
 export function prepareContinuousControl(label: string, compressor: CompressorControl, ratio: number): {
@@ -568,7 +569,7 @@ export function prepareContinuousControl(label: string, compressor: CompressorCo
 
 /**
  * ✅ §8.23.3.6.1 (mono-service heating Waux,0 = Taux × Pabs(ipivot, jpivot) of the mode),
- * §8.23.3.6.3 (LRcontmin/CcP statuses, Eqs1281–1282) and §8.23.3.6.4 coherence.
+ * §8.23.3.6.3 (LRcontmin/CcP statuses, Eqs1280–1281) and §8.23.3.6.4 coherence.
  */
 export function prepareHeatingControl(label: string, idleRatio: IdleRatioInput, compressor: CompressorControl,
   pivotAbsorbedPower: Watts): PreparedHeatingControl {
@@ -597,7 +598,7 @@ function bracket(label: string, value: number, points: readonly number[]): reado
   throw new Error(`${label} interpolation bracket is unreachable.`);
 }
 
-/** ✅ §8.23.3.7.1 Eqs1284–1289 (Eq1288 COP, Eq1289 EER): bilinear, held constant outside the grid. */
+/** ✅ §8.23.3.7.1 Eqs1283–1288 (Eq1287 COP, Eq1288 EER): bilinear, held constant outside the grid. */
 export function interpolateMatrix(spec: MatrixSpecBase, values: readonly (readonly number[])[],
   upstreamC: number, downstreamC: number): number {
   const [j0, j1, a] = bracket(spec.label, upstreamC, spec.upstreamC);
@@ -621,7 +622,7 @@ function heatingOutsideLimits(limits: HeatingLimitView, upstreamC: number, downs
 
 /**
  * ✅ §8.23.3.7.3 « En mode refroidissement » (A 29825, A 29838): « θamont(h) > Theta_max_am ou
- * si θaval(h) < Theta_min_av » (Lim_Theta = 1), « et si » (Lim_Theta = 2); Eq1298 then sets
+ * si θaval(h) < Theta_min_av » (Lim_Theta = 1), « et si » (Lim_Theta = 2); Eq1297 then sets
  * Pfou_pc = 0 and Qrest_act = Qreq_act. AMB-059 extended to cooling: the printed θaval(h) is
  * compared although the prose speaks of « la température départ aval » (A 29813).
  */
@@ -642,11 +643,11 @@ interface HourCoreOperands {
   readonly requestedEnergyIncludingCarry: number;
   readonly upstreamC: number;
   readonly downstreamC: number;
-  /** Eq1294 share of Pfou_pc_brut; zero when A 29750 blocks heating under a cooling request. */
+  /** Eq1293 share of Pfou_pc_brut; zero when A 29750 blocks heating under a cooling request. */
   readonly availableFraction: number;
   /** Generation-management authorisation of the mode this hour (§8.17 Aut_ch / Aut_fr). */
   readonly authorized: boolean;
-  /** Share of Waux,0 booked by this mode at zero load or outside limits (§8.23.3.7.6 Eqs1325–1326). */
+  /** Share of Waux,0 booked by this mode at zero load or outside limits (§8.23.3.7.6 Eqs1324–1325). */
   readonly idleShare: number;
 }
 
@@ -657,9 +658,9 @@ export type ThermodynamicHourCoreInput =
       readonly usefulPerformance: readonly (readonly number[])[]; readonly limits: CoolingLimitView });
 
 /**
- * REQ-063 / REQ-083 / REQ-088. ✅ Annexe III §8.23.3.7, Eqs1284–1332: one hour of one mode of a
+ * REQ-063 / REQ-083 / REQ-088. ✅ Annexe III §8.23.3.7, Eqs1283–1331: one hour of one mode of a
  * prepared matrix. In cooling « Le calcul … est identique, à ceci prêt que COP_LR est remplacé
- * par EER_LR » (A 29899, A 29966) and Eq1291 is Pabs_pc × EER_pc. The caller validated ownership
+ * par EER_LR » (A 29899, A 29966) and Eq1290 is Pabs_pc × EER_pc. The caller validated ownership
  * and finite request operands, and elects the Waux,0 share.
  */
 export function calculateThermodynamicHourCore(input: ThermodynamicHourCoreInput) {
@@ -680,17 +681,18 @@ export function calculateThermodynamicHourCore(input: ThermodynamicHourCoreInput
     : coolingOutsideLimits(input.limits, input.upstreamC, input.downstreamC);
   const modeShare = input.authorized ? input.availableFraction : 0;
   const availableFraction = outsideLimits ? 0 : modeShare;
-  // ✅ §8.23.3.7.2: Pfou_pc_brut = Pabs_pc × COP_pc (heating) or × EER_pc (Eq1291, cooling).
+  // ✅ §8.23.3.7.2: Pfou_pc_brut = Pabs_pc × COP_pc (heating) or × EER_pc (Eq1290, cooling).
   const fullLoadSuppliedPower = watts(fullLoadPerformance * fullLoadAbsorbedPower);
   finite(label, 'fullLoadSuppliedPower', fullLoadSuppliedPower, Number.MIN_VALUE);
   const availablePower = watts(fullLoadSuppliedPower * availableFraction);
   finite(label, 'availablePower', availablePower, 0);
-  const requestedPerMachine = input.requestedEnergyIncludingCarry / input.identicalMachines / hours(1); // ✅ Eq1296.
+  const requestedPerMachine = input.requestedEnergyIncludingCarry / input.identicalMachines / hours(1); // ✅ Eq1295.
   const suppliedPerMachine = Math.min(requestedPerMachine, availablePower);
   const loadingRatio = availablePower > 0 ? suppliedPerMachine / availablePower : 0;
-  // ✅ §8.23.3.7.4 Eqs1304/1311/1318 retain full Waux0 under positive load. §8.23.3.7.6
-  // Eqs1325/1326 book the idle Waux0 at zero load or outside limits, for the share the caller
+  // ✅ §8.23.3.7.4 Eqs1303/1310/1317 retain full Waux0 under positive load. §8.23.3.7.6
+  // Eqs1324/1325 book the idle Waux0 at zero load or outside limits, for the share the caller
   // elects from generation management (authorisation, season type, category, ECS time share).
+  // AMB-167: the full Waux0 also when hot water took a part of the hour.
   const auxiliaryPerMachine = suppliedPerMachine > 0 ? idle : idle * input.idleShare;
   let compressorPerMachine = 0;
   let cyclingPerMachine = 0;
@@ -700,15 +702,15 @@ export function calculateThermodynamicHourCore(input: ThermodynamicHourCoreInput
     const fullCompressor = fullLoadAbsorbedPower - idle;
     if (input.compressor.kind === 'ON_OFF') {
       compressorPerMachine = fullCompressor * loadingRatio;
-      cyclingPerMachine = fullCompressor * HEATING_DEQ_MIN * loadingRatio * (1 - loadingRatio) / dfou0; // ✅ Eqs1301–1304.
+      cyclingPerMachine = fullCompressor * HEATING_DEQ_MIN * loadingRatio * (1 - loadingRatio) / dfou0; // ✅ Eqs1300–1303.
       compressorRuntimeFraction = availableFraction * loadingRatio;
     } else {
       const minimum = input.control.continuousMinimumLoadingRatio;
       const copRatio = input.control.continuousCopRatioAtMinimum;
       if (minimum === null || copRatio === null) throw new Error(`${label} missing prepared VARIABLE control.`);
-      const netFullCop = availablePower / fullCompressor; // ✅ Eq1307 uses the already reduced Pfou_pc_brut.
-      // ✅ Annexe III, p. 817. The boundary between Eqs. 1308 and 1309
-      // determines the COP_LRcontmin_net denominator in Eq. 1313.
+      const netFullCop = availablePower / fullCompressor; // ✅ Eq1306 uses the already reduced Pfou_pc_brut.
+      // ✅ Eq. 1307 (p. 816) prints this denominator. Eq. 1308 at the lowest continuous
+      // load then gives the COP_LRcontmin_net of Eq. 1313.
       const denominator = minimum * fullLoadAbsorbedPower - copRatio * idle;
       if (denominator <= 0) throw new Error(`${label} VARIABLE minimum net-${performanceName} denominator is nonpositive.`);
       const netMinimumRatio = minimum * fullCompressor * copRatio / denominator;
@@ -720,10 +722,10 @@ export function calculateThermodynamicHourCore(input: ThermodynamicHourCoreInput
         compressorPerMachine = suppliedPerMachine / netCop;
         compressorRuntimeFraction = availableFraction;
       } else {
-        const minimumCompressor = availablePower * minimum / netMinimumCop; // ✅ Eq1313 uses reduced Pfou_pc_brut.
+        const minimumCompressor = availablePower * minimum / netMinimumCop; // ✅ Eqs1312–1313 use the reduced Pfou_pc_brut.
         const cyclingRatio = loadingRatio / minimum;
         compressorPerMachine = minimumCompressor * cyclingRatio;
-        cyclingPerMachine = minimumCompressor * HEATING_DEQ_MIN * cyclingRatio * (1 - cyclingRatio) / dfou0; // ✅ Eqs1313–1318.
+        cyclingPerMachine = minimumCompressor * HEATING_DEQ_MIN * cyclingRatio * (1 - cyclingRatio) / dfou0; // ✅ Eqs1312–1317.
         compressorRuntimeFraction = availableFraction * cyclingRatio;
       }
     }
@@ -749,9 +751,9 @@ export interface HeatingHourCoreInput {
 }
 
 /**
- * REQ-063 / REQ-083. ✅ Annexe III §8.23.3.7, Eqs1284–1337: one heating hour of a prepared
+ * REQ-063 / REQ-083. ✅ Annexe III §8.23.3.7, Eqs1283–1336: one heating hour of a prepared
  * matrix. The mono-service or shared heating caller books Waux0 for its authorised share of
- * the machine-hour (Eq1325/Eq1326), exactly as before the mode-aware generalisation.
+ * the machine-hour (Eq1324/Eq1325), exactly as before the mode-aware generalisation.
  */
 export function calculateHeatingHourCore(input: HeatingHourCoreInput) {
   const { fullLoadPerformance, ...rest } = calculateThermodynamicHourCore({ mode: 'HEATING', spec: input.spec,

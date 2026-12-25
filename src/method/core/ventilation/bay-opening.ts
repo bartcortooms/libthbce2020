@@ -30,10 +30,10 @@ export const DELTA_THETA_EXT_INT_MANUAL_C = -3;
 
 /**
  * Δθconf_adapt in Th-B (REQ-027). ✅ Defined only by the Th-D summer-comfort
- * fiche §13.5.3.4 Eq. 2547 («Si Mode=Th-D, Δθconf_adapt(h) = max(0 ;
+ * fiche §13.5.3.4 Eq. 2546 («Si Mode=Th-D, Δθconf_adapt(h) = max(0 ;
  * θop_conf_ch(h) − θiifr+) … Par construction, cet écart est nul hors
  * période de confort adaptatif»), and that fiche runs only «quand Mode=4 ou
- * 5» (§13.5.3.2, Eq. 2543; Th-B is Mode 0). The Th-B value is therefore 0 °C
+ * 5» (§13.5.3.2, Eq. 2542; Th-B is Mode 0). The Th-B value is therefore 0 °C
  * by construction — an explicit constant, not an optional parameter.
  */
 export const DELTA_CONF_ADAPT_THB_C = 0;
@@ -119,7 +119,7 @@ export function computeModExtManualThB(
   const rampTop = Math.min(thetaIifrC - 1, THETA_EI_SEUIL_HAUT_C);
   const upperEdge = Math.min(thetaIifrC - 1, thetaOpPrevC - DELTA_THETA_EXT_INT_MANUAL_C);
   if (thetaExtC <= THETA_EI_SEUIL_BAS_C) return 0;
-  if (thetaExtC >= upperEdge) return 0;
+  if (thetaExtC >= upperEdge) return 0; // AMB-162: shut at exactly the limit.
   if (thetaExtC >= rampTop) return 1;
   return (thetaExtC - THETA_EI_SEUIL_BAS_C) / (rampTop - THETA_EI_SEUIL_BAS_C);
 }
@@ -135,7 +135,7 @@ export function computeModExtManualThB(
  * and θouv2 and acts as a FLOOR; the closing (falling) branch ramps 1→0
  * between θfer1 and θfer2 and acts as a CEILING; between the branches the
  * previous value is kept (hysteresis):
- *   r(h) = MIN(ceil(θ), MAX(r(h−1), floor(θ)))
+ *   r(h) = MIN(ceil(θ), MAX(r(h−1), floor(θ)))   (AMB-166)
  *
  * AMB-042. Section 5.13.3.1.2 sets Rouv_θop_man(h) = 0 for i_occ(h) = 0
  * and refers occupied Th-B hours to the manual algorithm. The general manual rule
@@ -145,7 +145,7 @@ export function computeModExtManualThB(
  *
  * For Th-B, §13.5.3.2 sets the scope of Δθconf_adapt, which is zero here.
  * Section 5.13.3.1.2 changes only Mod_ext_man and the occupancy condition, so
- * Eqs. 242 and 243 retain the term. In Th-D, Eq. 2547 supplies its value.
+ * Eqs. 242 and 243 retain the term. In Th-D, Eq. 2546 supplies its value.
  */
 export function computeRouvThetaOpManualThB(params: {
   thetaOpPrevC: number;

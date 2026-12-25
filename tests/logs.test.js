@@ -160,7 +160,7 @@ describe('manual log stove with principal electric panels', () => {
       for (const circuit of [stove, electricAB, electricBath]) {
         expect(circuit.freshDemand + circuit.openingRemainder).toBeCloseTo(circuit.suppliedEnergy + circuit.closingRemainder, 5)
       }
-      // §8.22 and the explicit kW conversion for Eq. 1229. No second room gain.
+      // §8.22 and the explicit kW conversion for Eq. 1228. No second room gain.
       expect(stove.woodEnergy).toBeCloseTo(stove.suppliedEnergy / 0.78, 5)
       expect(stove.auxiliaryEnergy).toBeCloseTo(stove.suppliedEnergy * 18 / 4500, 6)
       expect(stove.componentAmbientEnergy).toBe(0)

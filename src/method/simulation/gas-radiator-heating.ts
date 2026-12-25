@@ -36,7 +36,7 @@ export function captureGasRadiatorHeatingInstallation(input: GasRadiatorHeatingI
   return captureOwnData(input, 'gasHeatingInstallation');
 }
 
-/** §8.7 Eq901 / §8.17 Eq984: actual constant-return mean design, not a guessed boiler rating. */
+/** §8.7 Eq900 / §8.17 Eq983: actual constant-return mean design, not a guessed boiler rating. */
 export function prepareGasRadiatorHeating(input: GasRadiatorHeatingInstallation, groupId: string) {
   const installation = captureGasRadiatorHeatingInstallation(input);
   const { generator, emitter, hydraulic, generationControl } = installation;
@@ -65,7 +65,7 @@ export function gasHeatingAmbient(installation: GasRadiatorHeatingInstallation, 
     : installation.unheatedBufferFactor * outdoorC + (1 - installation.unheatedBufferFactor) * reference);
 }
 
-/** §11.1.3.2 Eq2363 and Eqs2365–2366: count-one/full-area component output, recovered once at h+1. */
+/** §11.1.3.2 Eq2362 and Eqs2364–2365: count-one/full-area component output, recovered once at h+1. */
 export function recoverGasGeneration(componentAmbientEnergy: WattHours) {
   if (!Number.isFinite(componentAmbientEnergy)) throw new Error('Gas source-modeled component ambient energy must be finite signed Wh.');
   const convective = wattHours(componentAmbientEnergy * .6 * .5);

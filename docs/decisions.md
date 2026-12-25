@@ -9,15 +9,15 @@ The table uses **PDF page numbers** in the ministry file. Search by equation if 
 | How does a hot hour count towards season control? | [p. 77 · Eq. 61](https://rt-re-batiment.developpement-durable.gouv.fr/IMG/pdf/annexeiii_arrete_4_aout_2021_complet_compresse.pdf#page=77) | [Comfort decisions](choices-comfort.md) |
 | Which solar factor applies to an opaque wall? | [p. 291 · Eqs. 291–292](https://rt-re-batiment.developpement-durable.gouv.fr/IMG/pdf/annexeiii_arrete_4_aout_2021_complet_compresse.pdf#page=291) | [Summer comparison](comfort-comparison.md) |
 | Which temperatures enter the three-node balance? | [pp. 318–319 · Eqs. 362–370](https://rt-re-batiment.developpement-durable.gouv.fr/IMG/pdf/annexeiii_arrete_4_aout_2021_complet_compresse.pdf#page=318) | [Hand calculation](method.md) and [hour replay](replay.md) |
-| How much heat flows out the back of a heating floor? | [p. 519 · Eq. 796](https://rt-re-batiment.developpement-durable.gouv.fr/IMG/pdf/annexeiii_arrete_4_aout_2021_complet_compresse.pdf#page=519) | [Emitter and room](heating-need.md) |
+| How much heat flows out the back of a heating floor? | [p. 517 · Eq. 795](https://rt-re-batiment.developpement-durable.gouv.fr/IMG/pdf/annexeiii_arrete_4_aout_2021_complet_compresse.pdf#page=517) | [Emitter and room](heating-need.md) |
 | How do I get flow from water-side energy? | [p. 575 · Eqs. 855–856](https://rt-re-batiment.developpement-durable.gouv.fr/IMG/pdf/annexeiii_arrete_4_aout_2021_complet_compresse.pdf#page=575) | [Radiator calculation](variable-flow.md) |
-| Which temperature sets the distribution design maximum? | [p. 597 · Eq. 901](https://rt-re-batiment.developpement-durable.gouv.fr/IMG/pdf/annexeiii_arrete_4_aout_2021_complet_compresse.pdf#page=597) | [Hydraulic network](air-water-hour.md) |
-| Where does the full-load COP come from? | [p. 763 · Eq. 1239](https://rt-re-batiment.developpement-durable.gouv.fr/IMG/pdf/annexeiii_arrete_4_aout_2021_complet_compresse.pdf#page=763) | [Heat pumps](air-water-hour.md) |
+| Which temperature sets the distribution design maximum? | [p. 597 · Eq. 900](https://rt-re-batiment.developpement-durable.gouv.fr/IMG/pdf/annexeiii_arrete_4_aout_2021_complet_compresse.pdf#page=597) | [Hydraulic network](air-water-hour.md) |
+| Where does the full-load COP come from? | [p. 763 · Eq. 1238](https://rt-re-batiment.developpement-durable.gouv.fr/IMG/pdf/annexeiii_arrete_4_aout_2021_complet_compresse.pdf#page=763) | [Heat pumps](air-water-hour.md) |
 | How cold is the water that comes from probes in the ground? | [p. 920 · Eq. 1410](https://rt-re-batiment.developpement-durable.gouv.fr/IMG/pdf/annexeiii_arrete_4_aout_2021_complet_compresse.pdf#page=920) | [Ground-source heat pump](ground-heat-pump.md) |
-| How much time remains for heating after hot water? | [p. 814 · Eq. 1294](https://rt-re-batiment.developpement-durable.gouv.fr/IMG/pdf/annexeiii_arrete_4_aout_2021_complet_compresse.pdf#page=814) | [One mixed hour](air-water-hour.md) |
-| Why does a tank lose heat with closed taps? | [p. 1092 · Eq. 1771](https://rt-re-batiment.developpement-durable.gouv.fr/IMG/pdf/annexeiii_arrete_4_aout_2021_complet_compresse.pdf#page=1092) | [Cylinder heat balance](storage.md) |
+| How much time remains for heating after hot water? | [p. 813 · Eq. 1293](https://rt-re-batiment.developpement-durable.gouv.fr/IMG/pdf/annexeiii_arrete_4_aout_2021_complet_compresse.pdf#page=813) | [One mixed hour](air-water-hour.md) |
+| Why does a tank lose heat with closed taps? | [p. 1092 · Eq. 1770](https://rt-re-batiment.developpement-durable.gouv.fr/IMG/pdf/annexeiii_arrete_4_aout_2021_complet_compresse.pdf#page=1092) | [Cylinder heat balance](storage.md) |
 | When does the pump of solar collectors run? | [p. 1169 · Eqs. 1966–1970](https://rt-re-batiment.developpement-durable.gouv.fr/IMG/pdf/annexeiii_arrete_4_aout_2021_complet_compresse.pdf#page=1169) | [Solar water heater](solar-water.md) |
-| What does the thermostat remember? | [p. 1110 · Eq. 1814](https://rt-re-batiment.developpement-durable.gouv.fr/IMG/pdf/annexeiii_arrete_4_aout_2021_complet_compresse.pdf#page=1110) | [Initial state in the comparison](validation.md#additional-equipment-cases) |
+| What does the thermostat remember? | [p. 1110 · Eq. 1813](https://rt-re-batiment.developpement-durable.gouv.fr/IMG/pdf/annexeiii_arrete_4_aout_2021_complet_compresse.pdf#page=1110) | [Initial state in the comparison](validation.md#additional-equipment-cases) |
 | Why can Cep include cooling when there is no machine? | [p. 1385 · Eq. 2494](https://rt-re-batiment.developpement-durable.gouv.fr/IMG/pdf/annexeiii_arrete_4_aout_2021_complet_compresse.pdf#page=1385) | [Energy conversion](energy.md) |
 
 ## How to read the annotations
@@ -26,9 +26,9 @@ A numbered **REQ** groups the code for one calculation. **AMB** identifies a cho
 
 A check mark in a code comment marks a source rule, a clipboard a clarification, and a wrench an engineering choice. Where a note includes an A or J locator, A denotes the consolidated annex and J the Journal officiel text. The following numbers are text-extraction lines and can vary by conversion. Prefer the cited chapter, table or equation.
 
-- [Envelope, heat balance, loads and windows](choices-envelope.md) covers AMB-004 through AMB-040, AMB-083 through AMB-087, AMB-093 through AMB-095, AMB-097, AMB-101 through AMB-105, and AMB-147 through AMB-154.
-- [Controls, seasons and comfort](choices-comfort.md) covers AMB-042 through AMB-058, AMB-099, AMB-106, AMB-130 through AMB-132, AMB-141 through AMB-143, AMB-155 through AMB-159, and AMB-088: [every group has a cooling season in Th-D](choices-comfort.md#every-group-has-a-cooling-season-in-th-d-amb-088), decided on 23 December 2026.
-- [Equipment, energy accounting and reporting](choices-equipment.md) covers AMB-059 through AMB-082, AMB-089 through AMB-092, AMB-096, AMB-098, AMB-100, AMB-110 through AMB-129, and AMB-133 through AMB-140.
+- [Envelope, heat balance, loads and windows](choices-envelope.md) covers AMB-004 through AMB-040, AMB-083 through AMB-087, AMB-093 through AMB-095, AMB-097, AMB-101 through AMB-105, AMB-144 through AMB-154, and AMB-165.
+- [Controls, seasons and comfort](choices-comfort.md) covers AMB-042 through AMB-058, AMB-099, AMB-106, AMB-130 through AMB-132, AMB-141 through AMB-143, AMB-155 through AMB-160, AMB-162, AMB-166, and AMB-088: [every group has a cooling season in Th-D](choices-comfort.md#every-group-has-a-cooling-season-in-th-d-amb-088), decided on 23 December 2026.
+- [Equipment, energy accounting and reporting](choices-equipment.md) covers AMB-059 through AMB-082, AMB-089 through AMB-092, AMB-096, AMB-098, AMB-100, AMB-110 through AMB-129, AMB-133 through AMB-140, AMB-161, AMB-163, AMB-164, and AMB-167.
 
 ### Requirement index
 

@@ -1,6 +1,6 @@
 /**
  * REQ-086/087. The compact installation has one photovoltaic field and one inverter.
- * Declare N·Pc (kWp), N, S, technology (Tableau 332), β and α, far masks, installation
+ * Declare N·Pc (kWp), N, S, technology (Tableau 328), β and α, far masks, installation
  * facts (J 2014 / J 2026), source and basis. The field may be mounted at a different
  * angle from the roof, so tilt and azimuth are independent inputs.
  *
@@ -17,16 +17,16 @@ import { type ComposedRequestOutcome } from './compose-residential-request.js';
 /** The caller's single roof field and its one inverter. */
 export interface CompactPhotovoltaic {
   /**
-   * Guaranteed total N × Pc in kWp. Tableau 331 defines Pc per module as
+   * Guaranteed total N × Pc in kWp. Tableau 327 defines Pc per module as
    * « puissance crête nominale garantie d'un module en condition STC »
    * after the x % tolerance (A 49701).
    */
   peakPowerKwp: number;
-  /** N (Tableau 331, min 1). Pc per module = 1000 × peakPowerKwp / moduleCount. */
+  /** N (Tableau 327, min 1). Pc per module = 1000 × peakPowerKwp / moduleCount. */
   moduleCount: number;
-  /** S « Surface ensoleillée du module en œuvre », m² per module (Tableau 331; no conventional value). */
+  /** S « Surface ensoleillée du module en œuvre », m² per module (Tableau 327; no conventional value). */
   moduleSunlitAreaM2: number;
-  /** Tableau 332 technology (selects μ_util_min and Γ). */
+  /** Tableau 328 technology (selects μ_util_min and Γ). */
   technology: PhotovoltaicTechnology;
   /** §12.3.3.1 status of the entered Pc (A 49749–49768); every status keeps the entered value. */
   peakPowerStatus: PhotovoltaicPeakPower['status'];
@@ -34,13 +34,13 @@ export interface CompactPhotovoltaic {
   noct: PhotovoltaicNoct;
   /** C_T (A 49878–49884); `SOURCE_DEFAULT_CONFINED` elects « Valeur par défaut : δ=2 ». */
   rearConfinement: PhotovoltaicRearConfinement;
-  /** β, Tableau 330: 0° horizontal facing up … 90° vertical. Required (see the module note). */
+  /** β, Tableau 326: 0° horizontal facing up … 90° vertical. Required (see the module note). */
   tiltDeg: number;
-  /** α, Tableau 330 convention: 0° South, 90° West, 180° North, 270° East. Required (see the module note). */
+  /** α, Tableau 326 convention: 0° South, 90° West, 180° North, 270° East. Required (see the module note). */
   azimuthDeg: number;
   /** Far masks only; near masks do not apply to a PV field (§3.2.1, A 1085). NO_FAR_MASK carries its source. */
   farMasks: PhotovoltaicFarMasks;
-  /** J 2026 building-supported field (project/parcel sharing, Eq2526, is refused). */
+  /** J 2026 building-supported field (project/parcel sharing, Eq2525, is refused). */
   attribution: BuildingPhotovoltaicInstallation['attribution'];
   /** J 2014 grid-connected field (off-grid fields are not taken into account). */
   gridConnection: BuildingPhotovoltaicInstallation['gridConnection'];
@@ -89,7 +89,7 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
   value !== null && typeof value === 'object' && !Array.isArray(value);
 const named = (value: unknown) => typeof value === 'string' && value.trim().length > 0;
 
-/** Pc per module (W) from the installed peak power: Tableau 331 Pc is a module value, N·Pc the field's. */
+/** Pc per module (W) from the installed peak power: Tableau 327 Pc is a module value, N·Pc the field's. */
 export function compactPhotovoltaicModulePeakPowerW(pv: Pick<CompactPhotovoltaic, 'peakPowerKwp' | 'moduleCount'>): number {
   return 1000 * pv.peakPowerKwp / pv.moduleCount;
 }
@@ -148,7 +148,7 @@ export function validateCompactPhotovoltaic(value: unknown): Array<{ inputPath: 
   if (value.peakPowerKwp !== undefined) need(typeof value.peakPowerKwp === 'number' && Number.isFinite(value.peakPowerKwp) &&
     value.peakPowerKwp > 0, `${PV_PATH}.peakPowerKwp`, 'Declare the installed peak power N·Pc as a finite positive kWp.');
   if (value.moduleCount !== undefined) need(Number.isSafeInteger(value.moduleCount) && (value.moduleCount as number) >= 1,
-    `${PV_PATH}.moduleCount`, 'N must be a positive integer (Tableau 331 min 1).');
+    `${PV_PATH}.moduleCount`, 'N must be a positive integer (Tableau 327 min 1).');
   if (value.source !== undefined) need(named(value.source), `${PV_PATH}.source`, 'Attribute the module operands.');
   if (value.basis !== undefined) need(value.basis === 'ACTUAL_DECLARATION', `${PV_PATH}.basis`,
     'Panels are the caller\'s actual declaration (basis ACTUAL_DECLARATION); the reference-equipment labelling does not cover them.');
@@ -195,11 +195,11 @@ function authoredPhotovoltaic(buildingId: string, pv: CompactPhotovoltaic, compo
       anchors: ['Annexe III §12.4.3 (A 49945): « Si l\'utilisateur ne connait pas P_AC nom … P_AC NOM = 0.8 × N × Pc »'] },
     { inputPath: `${PV_PATH}.inverter.efficiency.kind`, outputPath: `${out}.inverter.efficiency.kind`,
       election: pv.inverter.efficiency.kind,
-      anchors: ['Annexe III §12.4.3 (A 49947–49964): cas 1 ηONDBASE 0,9 (Tableau 334), cas 2 ηEU, cas 3 courbe CEI61683'] }];
+      anchors: ['Annexe III §12.4.3 (A 49947–49964): cas 1 ηONDBASE 0,9 (Tableau 330), cas 2 ηEU, cas 3 courbe CEI61683'] }];
   return { installation, assumptions,
     sourceDerivations: [
         { inputPath: `${PV_PATH}.peakPowerKwp`, outputPath: `${out}.peakPower.valueW`,
-          rule: 'Tableau 331 Pc is per module: Pc = 1000 × peakPowerKwp / moduleCount (installed N·Pc)' },
+          rule: 'Tableau 327 Pc is per module: Pc = 1000 × peakPowerKwp / moduleCount (installed N·Pc)' },
         { inputPath: PV_PATH, outputPath: 'thc.installedUses.localElectricityProduction',
           rule: 'REQ-087: PHOTOVOLTAIC is selected exactly when thc.photovoltaic is declared' }],
     actualDeclarations: [PV_PATH],

@@ -40,20 +40,20 @@ export interface CompactAirToAirHeating {
 export interface CompactAirToAirCooling {
   /** SOURCE_DEFAULT_EER (Statut_val_pivot_fr = 2, 0,8 × 2,7 = 2,16) or DECLARED_EER, with Pabs at θamont 35 °C / θaval 27 °C. */
   performance: ConventionalCoolingPerformance;
-  /** Pngen_fr (Eqs1018–1019, A 23367–23368): « deux puissances nominales différentes sont nécessaires ». */
+  /** Pngen_fr (Eqs1017–1018, A 23367–23368): « deux puissances nominales différentes sont nécessaires ». */
   nominalCoolingPowerW: Watts;
   /** Lim_θ_fr (none, either or both); no conventional value. */
   limits: AirToAirCoolingLimits;
-  /** Typepgrm_fr (Tableau 94, A 19501–19509); no conventional value. */
+  /** Typepgrm_fr (Tableau 93, A 19501–19509); no conventional value. */
   programming: ThCCoolingProgramming;
-  /** The indoor units in cooling: which Tableau 88 cooling row applies (regulator/emitter pair with or without total shut-off). */
+  /** The indoor units in cooling: which Tableau 87 cooling row applies (regulator/emitter pair with or without total shut-off). */
   emitter: { temporalControl: { shutoff: CompactAirToAirShutoff } };
   source: string;
 }
 export interface CompactAirToAirHeatPump {
   /** Attested: Sys_Thermo_Ch/Fr/Rev = 2 « air extérieur / air recyclé »; extract-air units are outside this route. */
   technology: 'OUTDOOR_AIR_TO_RECYCLED_AIR';
-  /** Attested: non-ducted units, whose fans are inside Pabs (§8.26.1, Eq1443); ducted units (Eq1444) are refused. */
+  /** Attested: non-ducted units, whose fans are inside Pabs (§8.26.1, Eq1442); ducted units (Eq1443) are refused. */
   indoorUnits: 'NON_DUCTED'; outdoorUnit: 'NON_DUCTED';
   /** Rdim (A 27004); a multi-split is one machine with its indoor units. */
   identicalMachines: number;
@@ -65,10 +65,10 @@ export interface CompactAirToAirHeatPump {
 }
 /** The pump's own indoor units in heating: the group's sole full-share air emitter. */
 export interface CompactAirToAirEmitter {
-  /** Tableau 83. Choose « Classe B2 : diffusion d'air » or « Classe C : autres cas ». */
+  /** Tableau 82. Choose « Classe B2 : diffusion d'air » or « Classe C : autres cas ». */
   spatialClass: DhSingleAirEmitterInput['spatialClass'];
   ceilingBand: DhEmitterCeilingBand;
-  /** Which Tableau 88 heating row applies; the δθvt_ch status is the route's default election. */
+  /** Which Tableau 87 heating row applies; the δθvt_ch status is the route's default election. */
   temporalControl: { shutoff: CompactAirToAirShutoff };
   /**
    * REQ-084. Enter one served area per indoor unit, up to 100 m² each (A 18754).
@@ -93,7 +93,7 @@ export const AIR_TO_AIR_COOLING_CONVENTIONS = Object.freeze({
     anchors: ['A:29563-29568'], authority: 'REGULATORY_TEXT' } as const satisfies Convention,
   temporalStatus: { value: 'SOURCE_DEFAULT', election: 'δθvt_fr à défaut de valeur certifiée (−2,0 K / −1,8 K)',
     anchors: ['A:18153-18155'], authority: 'REGULATORY_TEXT' } as const satisfies Convention,
-  /** Family literal: the indoor units blow air, Tableau 85 « Classe B : diffusion d'air ». */
+  /** Family literal: the indoor units blow air, Tableau 84 « Classe B : diffusion d'air ». */
   spatialClass: { value: 'B', election: 'Classe B : diffusion d\'air (the split\'s indoor units)',
     anchors: ['A:18078'], authority: 'REGULATORY_TEXT' } as const satisfies Convention,
   distribution: { value: 'FICTITIOUS_LOSSLESS_ID_TYPE_0', election: 'réseau fictif id_type = 0, sans pertes ni auxiliaires',
@@ -102,7 +102,7 @@ export const AIR_TO_AIR_COOLING_CONVENTIONS = Object.freeze({
 
 /**
  * Record the basis for each value in provenance.airToAirConventions.
- * One emitter serves the whole group. Eqs. 87 and 846 prescribe the cooling start.
+ * One emitter serves the whole group. Eqs. 87 and 845 prescribe the cooling start.
  * The caller's hour-zero convention sets the initial carry and count to zero.
  */
 export const AIR_TO_AIR_ROUTE_LITERALS = Object.freeze({
@@ -113,14 +113,14 @@ export const AIR_TO_AIR_ROUTE_LITERALS = Object.freeze({
   anchors: ['A:18176-18215', 'A:33904'], authority: 'REGULATORY_TEXT' } as const satisfies Convention,
   coolingEmitterFullShare: { value: { servedAreaRatio: 1, servedEnergyRatio: 1, complementaryEmitters: 'NONE',
     localFans: 'NONE', backLoss: 'NONE' },
-  election: 'Family literal: the indoor units are the sole full-share cooling emitter (Eq797 Rat_s_fr = Rat_t_fr = 1); no ' +
+  election: 'Family literal: the indoor units are the sole full-share cooling emitter (Eq796 Rat_s_fr = Rat_t_fr = 1); no ' +
     'local fans (AMB-064, Gest_VCV = 0) and no back loss',
   anchors: ['A:18176-18215', 'A:18438', 'AMB-064'], authority: 'REGULATORY_TEXT' } as const satisfies Convention,
   coolingYearStart: { value: { effective: { utcDay: 0, authorized: false }, restartTarget: 100 },
-    election: 'Eq87 Aut_fr,pro = 0 in the first week; Eq846 θiifr_relance(h = 0) = 100 °C',
+    election: 'Eq87 Aut_fr,pro = 0 in the first week; Eq845 θiifr_relance(h = 0) = 100 °C',
     anchors: ['A:3160-3164', 'A:19534'], authority: 'REGULATORY_TEXT' } as const satisfies Convention,
   coolingZeroCarry: { value: { remainingEnergy: 0, undersizedHours: 0 },
-    election: 'Hour-zero convention (initial.hourZeroConvention): zero Eq1016 cooling carry and zero Eq1063 undersizing ' +
+    election: 'Hour-zero convention (initial.hourZeroConvention): zero Eq1015 cooling carry and zero Eq1062 undersizing ' +
       'count, as the heating and ECS carries',
     anchors: ['A:23328', 'A:24502'], authority: 'ENGINEERING_ASSUMPTION' } as const satisfies Convention,
 });
@@ -141,8 +141,8 @@ const MEASURED_GRID = 'A full measured Figure 118/133 grid (Statut_données_PC =
   'the compact route takes the pivot declaration (Statut_données_PC = 2).';
 const WIRING = 'The route names the generator, generation and group; they are not caller inputs.';
 const KIND_BY_VARIANT = 'The route derives the machine kind, service and category from the presence of installation.heatPump.cooling: ' +
-  'heating-only AIR_OUTDOOR_RECYCLED_AIR_HEATING / NON_REVERSIBLE_HEATING (Tableau 146) without it, the reversible ' +
-  'AIR_OUTDOOR_RECYCLED_AIR_REVERSIBLE / REVERSIBLE (Tableau 147, A 27176–27183) with it.';
+  'heating-only AIR_OUTDOOR_RECYCLED_AIR_HEATING / NON_REVERSIBLE_HEATING (Tableau 145) without it, the reversible ' +
+  'AIR_OUTDOOR_RECYCLED_AIR_REVERSIBLE / REVERSIBLE (Tableau 146, A 27176–27183) with it.';
 const FULL_SHARE = 'The indoor units are the group\'s sole full-share emitter (Rat_s = Rat_t = 1, no complementary emitter); ' +
   'partial service is outside this route.';
 
@@ -192,11 +192,11 @@ function validateLimits(value: unknown, path: string, mode: 'HEATING' | 'COOLING
 }
 
 function validateShutoff(value: unknown, path: string, mode: 'heating' | 'cooling', need: Need, reasons: Reasons): void {
-  need(isRecord(value), path, `Declare the ${mode} temporal control { shutoff }: which Tableau 88 row applies.`);
+  need(isRecord(value), path, `Declare the ${mode} temporal control { shutoff }: which Tableau 87 row applies.`);
   if (!isRecord(value)) return;
   closed(value, path, ['shutoff'], { status: mode === 'heating'
-    ? 'δθvt_ch is the route\'s Tableau 88 default « à défaut de valeur certifiée » (A:18147–18152); a certified or justified variation requires an expanded installation declaration.'
-    : 'δθvt_fr is the route\'s Tableau 88 default « à défaut de valeur certifiée » (A:18153–18155); a certified or justified variation requires an expanded installation declaration.',
+    ? 'δθvt_ch is the route\'s Tableau 87 default « à défaut de valeur certifiée » (A:18147–18152); a certified or justified variation requires an expanded installation declaration.'
+    : 'δθvt_fr is the route\'s Tableau 87 default « à défaut de valeur certifiée » (A:18153–18155); a certified or justified variation requires an expanded installation declaration.',
   variationK: 'A certified temporal variation requires an expanded installation declaration.',
   measuredVariationK: 'A justified temporal variation requires an expanded installation declaration.' }, reasons,
   () => 'Unknown temporal-control field.');
@@ -212,8 +212,8 @@ function validateCooling(value: unknown, need: Need, reasons: Reasons): void {
     idleRatio: TAUX, distribution: `The route writes the fictitious lossless id_type 0 cooling network (A:19894–19896).`,
     dehumidification: 'AMB-064: a dehumidifying cooling installation is refused until a dehumidification kernel exists.',
     localFans: 'AMB-064: local fans (Gest_VCV > 0, A 18438) dehumidify and are refused; the split\'s fans are inside Pabs (§8.26.1).',
-    servedAreaRatio: `Partial cooling is refused (Eq797 Rat_s_fr = 1). ${FULL_SHARE}`,
-    servedEnergyRatio: `Partial cooling is refused (Eq797 Rat_t_fr = 1). ${FULL_SHARE}`,
+    servedAreaRatio: `Partial cooling is refused (Eq796 Rat_s_fr = 1). ${FULL_SHARE}`,
+    servedEnergyRatio: `Partial cooling is refused (Eq796 Rat_t_fr = 1). ${FULL_SHARE}`,
   }, reasons, () => 'Unknown cooling field.');
   validatePivot(value.performance, `${COOLING}.performance`, 'COOLING', need, reasons);
   need(positive(value.nominalCoolingPowerW), `${COOLING}.nominalCoolingPowerW`,
@@ -221,20 +221,20 @@ function validateCooling(value: unknown, need: Need, reasons: Reasons): void {
   validateLimits(value.limits, `${COOLING}.limits`, 'COOLING', need, reasons);
   const programming = value.programming;
   need(isRecord(programming) && ['FIXED_CLOCK', 'CLOCK_WITH_ROOM_CONTROL', 'NO_CLOCK'].includes(programming.kind as string),
-    `${COOLING}.programming`, 'Declare Typepgrm_fr { kind: FIXED_CLOCK, CLOCK_WITH_ROOM_CONTROL or NO_CLOCK } (Tableau 94); it has no conventional value.');
+    `${COOLING}.programming`, 'Declare Typepgrm_fr { kind: FIXED_CLOCK, CLOCK_WITH_ROOM_CONTROL or NO_CLOCK } (Tableau 93); it has no conventional value.');
   if (isRecord(programming)) closed(programming, `${COOLING}.programming`, ['kind'], {}, reasons, () => 'Unknown programming field.');
   const emitter = value.emitter;
   need(isRecord(emitter), `${COOLING}.emitter`, 'Declare the indoor units in cooling: { temporalControl: { shutoff } }.');
   if (isRecord(emitter)) {
     closed(emitter, `${COOLING}.emitter`, ['temporalControl'], {
       localFans: 'AMB-064: an emitter with local fans (Gest_VCV > 0, A 18438) dehumidifies (A 18640) and is refused; the split\'s fans are inside Pabs (§8.26.1).',
-      servedAreaRatio: `Partial cooling is refused (Eq797 Rat_s_fr = 1). ${FULL_SHARE}`,
-      servedEnergyRatio: `Partial cooling is refused (Eq797 Rat_t_fr = 1). ${FULL_SHARE}`,
+      servedAreaRatio: `Partial cooling is refused (Eq796 Rat_s_fr = 1). ${FULL_SHARE}`,
+      servedEnergyRatio: `Partial cooling is refused (Eq796 Rat_t_fr = 1). ${FULL_SHARE}`,
       complementaryEmitters: FULL_SHARE,
-      spatialClass: 'The indoor units blow air: Tableau 85 « Classe B : diffusion d\'air » (A:18078) is the family\'s class; the route writes it.',
+      spatialClass: 'The indoor units blow air: Tableau 84 « Classe B : diffusion d\'air » (A:18078) is the family\'s class; the route writes it.',
       ceilingBand: 'The cooling emitter is the same indoor units in the same rooms: its ceiling band is installation.emitter.ceilingBand.',
       servedAreasM2: 'The cooling emitter is the same indoor units: declare their served areas once at installation.emitter.servedAreasM2; the route writes them on the cooling emitter.',
-      kind: 'The route writes the SINGLE_NON_DUCTED_AIR_COOLING emitter.', backLoss: 'An air unit has no back loss (Eq796 applies to integrated emitters).',
+      kind: 'The route writes the SINGLE_NON_DUCTED_AIR_COOLING emitter.', backLoss: 'An air unit has no back loss (Eq795 applies to integrated emitters).',
     }, reasons, () => 'Unknown cooling-emitter field.');
     validateShutoff(emitter.temporalControl, `${COOLING}.emitter.temporalControl`, 'cooling', need, reasons);
   }
@@ -266,7 +266,7 @@ export function validateCompactAirToAir(heatPump: unknown, emitter: unknown, nee
       'ventilation-coupled unit) is outside this route.');
     for (const key of ['indoorUnits', 'outdoorUnit'] as const)
       need(heatPump[key] === 'NON_DUCTED', `${HP}.${key}`,
-        'Attest non-ducted units (their fans are inside Pabs, §8.26.1, Eq1443); ducted fan power (Eq1444) is not modelled.');
+        'Attest non-ducted units (their fans are inside Pabs, §8.26.1, Eq1442); ducted fan power (Eq1443) is not modelled.');
     need(typeof heatPump.identicalMachines === 'number' && Number.isSafeInteger(heatPump.identicalMachines) &&
       heatPump.identicalMachines >= 1, `${HP}.identicalMachines`,
     'Declare Rdim, the number of identical machines, as a positive integer (A 27004); it has no conventional value.');
@@ -301,7 +301,7 @@ export function validateCompactAirToAir(heatPump: unknown, emitter: unknown, nee
     kind: 'The route writes the SINGLE_NON_DUCTED_AIR emitter.', backLoss: 'An air unit has no back loss.' }, reasons,
   () => 'Unknown air-emitter field.');
   need(emitter.spatialClass === 'B2' || emitter.spatialClass === 'C', `${EMITTER}.spatialClass`,
-    'Declare the Tableau 83 class of the indoor units: B2 (« diffusion d\'air ») or C (« autres cas »).');
+    'Declare the Tableau 82 class of the indoor units: B2 (« diffusion d\'air ») or C (« autres cas »).');
   need(CEILING_BANDS.includes(emitter.ceilingBand as string), `${EMITTER}.ceilingBand`, 'Select the emitter ceiling-height band explicitly.');
   validateShutoff(emitter.temporalControl, `${EMITTER}.temporalControl`, 'heating', need, reasons);
   // REQ-084. Enforce the 100 m² per-unit limit (A 18754). The family check verifies total SHAB.
@@ -410,7 +410,7 @@ export function authorCompactAirToAir(heatPump: CompactAirToAirHeatPump, emitter
       groupId: owner.groupId, generatorId: owner.generatorId, generationId: owner.generationId,
       dependencies: { heating: 'SAME_AIR_TO_AIR_HEAT_PUMP', ventilation: 'NONE', recirculation: 'NONE',
         dehumidification: 'NONE', recoveredHeat: 'NONE' } },
-    // ✅ Eq87 Aut_fr,pro = 0 in the first week (A 3164) and Eq846 θiifr_relance(h = 0) = 100 °C (A 19534); the zero
+    // ✅ Eq87 Aut_fr,pro = 0 in the first week (A 3164) and Eq845 θiifr_relance(h = 0) = 100 °C (A 19534); the zero
     // carry and count belong to the caller's hour-zero convention, as the heating and ECS carries do.
     checkpoint: { carry: { generatorId: owner.generatorId, generationId: owner.generationId,
       remainingEnergy: wattHours(L.coolingZeroCarry.value.remainingEnergy) },

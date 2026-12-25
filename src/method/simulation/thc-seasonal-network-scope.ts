@@ -1,11 +1,11 @@
 /**
  * REQ-060/105/106: explicit domain of the single-group Th-C seasonal propagation.
- * @source ✅ Annexe III §8.4.2 Tableau91 and §8.4.3 Eqs840–842.
+ * @source ✅ Annexe III §8.4.2 Tableau90 and §8.4.3 Eqs839–841.
  */
 export interface ResidentialThCSeasonalNetworkConnections {
   /** All generations serving this one group, including ECS-only generations, share this choice. */
   readonly kind: 'UNIFORM';
-  /** Tableau91 id_raccord_reseau: 0 with isolation, 1 permanent. No conventional value is printed. */
+  /** Tableau90 id_raccord_reseau: 0 with isolation, 1 permanent. No conventional value is printed. */
   readonly connection: 'ISOLATABLE' | 'PERMANENT';
   /** Attributable whole-installation fact/election, not inferred from equipment labels or outputs. */
   readonly source: string;
@@ -20,7 +20,7 @@ export class ThCSeasonalNetworkInputError extends Error {
 
 /**
  * Capture the original own field before a caller spread/clone can erase an unsupported declaration.
- * Uniform0 uses Eq842; uniform1 reduces Eq841 through Eq840 to the same own flags for one group.
+ * Uniform0 uses Eq841; uniform1 reduces Eq840 through Eq839 to the same own flags for one group.
  * Mixed connections do not reduce to identity and are deliberately unsupported.
  */
 export function captureThCSeasonalNetworkConnections(owner: unknown, path: string): ResidentialThCSeasonalNetworkConnections {
@@ -47,7 +47,7 @@ export function captureThCSeasonalNetworkConnections(owner: unknown, path: strin
   }
   if (fields.kind !== 'UNIFORM') return refuse(`${path}.kind`, 'Only an explicitly uniform whole-installation topology is supported.');
   if (fields.connection !== 'ISOLATABLE' && fields.connection !== 'PERMANENT')
-    return refuse(`${path}.connection`, 'Select ISOLATABLE (Tableau91 value0) or PERMANENT (value1) explicitly.');
+    return refuse(`${path}.connection`, 'Select ISOLATABLE (Tableau90 value0) or PERMANENT (value1) explicitly.');
   if (typeof fields.source !== 'string' || fields.source.trim() === '')
     return refuse(`${path}.source`, 'Attribute the connection choice for all generations serving the group, including ECS-only owners.');
   return Object.freeze({ kind: 'UNIFORM', connection: fields.connection, source: fields.source });

@@ -124,13 +124,13 @@ export class BbioLedger {
       'need-heating',
       'heating-system',
       values.heatingW,
-      'Annexe III §5.21.3.11–12 Eqs. 365–368, §5.21.3.14 group matrix (REQ-015); §8.1.3.5 Eq. 808/809; Bch: Annexe II Eq. 126'
+      'Annexe III §5.21.3.11–12 Eqs. 365–368, §5.21.3.14 group matrix (REQ-015); §8.1.3.5 Eq. 807/808; Bch: Annexe II Eq. 126'
     );
     line(
       'need-cooling',
       'cooling-system',
       values.coolingW,
-      'Annexe III §5.21.3.11–12 Eqs. 365–368, §5.21.3.14 group matrix (REQ-015); §8.1.3.5 Eq. 808/809; Bfr: Annexe II Eq. 126'
+      'Annexe III §5.21.3.11–12 Eqs. 365–368, §5.21.3.14 group matrix (REQ-015); §8.1.3.5 Eq. 807/808; Bfr: Annexe II Eq. 126'
     );
     line(
       'lighting',

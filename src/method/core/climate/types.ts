@@ -164,7 +164,7 @@ export const CLIMATE_ZONE_DATA: Record<ClimateZone, ClimateZoneData> = {
     baseTemperature: celsius(-9),
     /**
      * Annual average cold water temperature
-     * @source ✅ Annexe III, Section 5.2, Tableau 14 - "12.4°C"
+     * @source ✅ Annexe III, table of θcw by climate zone, p. 1697 - "12.4°C"
      * @units °C
      */
     coldWaterTemperature: celsius(12.4),
@@ -191,7 +191,7 @@ export const CLIMATE_ZONE_DATA: Record<ClimateZone, ClimateZoneData> = {
     baseTemperature: celsius(-9),
     /**
      * Annual average cold water temperature
-     * @source ✅ Annexe III, Section 5.2, Tableau 14 - "12.0°C"
+     * @source ✅ Annexe III, table of θcw by climate zone, p. 1697 - "12.0°C"
      * @units °C
      */
     coldWaterTemperature: celsius(12.0),
@@ -218,7 +218,7 @@ export const CLIMATE_ZONE_DATA: Record<ClimateZone, ClimateZoneData> = {
     baseTemperature: celsius(-9),
     /**
      * Annual average cold water temperature
-     * @source ✅ Annexe III, Section 5.2, Tableau 14 - "12.8°C"
+     * @source ✅ Annexe III, table of θcw by climate zone, p. 1697 - "12.8°C"
      * @units °C
      */
     coldWaterTemperature: celsius(12.8),
@@ -245,7 +245,7 @@ export const CLIMATE_ZONE_DATA: Record<ClimateZone, ClimateZoneData> = {
     baseTemperature: celsius(-6),
     /**
      * Annual average cold water temperature
-     * @source ✅ Annexe III, Section 5.2, Tableau 14 - "13.4°C"
+     * @source ✅ Annexe III, table of θcw by climate zone, p. 1697 - "13.4°C"
      * @units °C
      */
     coldWaterTemperature: celsius(13.4),
@@ -272,7 +272,7 @@ export const CLIMATE_ZONE_DATA: Record<ClimateZone, ClimateZoneData> = {
     baseTemperature: celsius(-6),
     /**
      * Annual average cold water temperature
-     * @source ✅ Annexe III, Section 5.2, Tableau 14 - "13.3°C"
+     * @source ✅ Annexe III, table of θcw by climate zone, p. 1697 - "13.3°C"
      * @units °C
      */
     coldWaterTemperature: celsius(13.3),
@@ -299,7 +299,7 @@ export const CLIMATE_ZONE_DATA: Record<ClimateZone, ClimateZoneData> = {
     baseTemperature: celsius(-6),
     /**
      * Annual average cold water temperature
-     * @source ✅ Annexe III, Section 5.2, Tableau 14 - "15.1°C"
+     * @source ✅ Annexe III, table of θcw by climate zone, p. 1697 - "15.1°C"
      * @units °C
      */
     coldWaterTemperature: celsius(15.1),
@@ -326,7 +326,7 @@ export const CLIMATE_ZONE_DATA: Record<ClimateZone, ClimateZoneData> = {
     baseTemperature: celsius(-6),
     /**
      * Annual average cold water temperature
-     * @source ✅ Annexe III, Section 5.2, Tableau 14 - "15.8°C"
+     * @source ✅ Annexe III, table of θcw by climate zone, p. 1697 - "15.8°C"
      * @units °C
      */
     coldWaterTemperature: celsius(15.8),
@@ -353,7 +353,7 @@ export const CLIMATE_ZONE_DATA: Record<ClimateZone, ClimateZoneData> = {
     baseTemperature: celsius(-3),
     /**
      * Annual average cold water temperature
-     * @source ✅ Annexe III, Section 5.2, Tableau 14 - "16.8°C"
+     * @source ✅ Annexe III, table of θcw by climate zone, p. 1697 - "16.8°C"
      * @units °C
      */
     coldWaterTemperature: celsius(16.8),

@@ -141,7 +141,7 @@ export interface InstallationGraphStage {
   readonly kinds: Readonly<Record<InstallationService, ComponentKind>> & Readonly<Partial<Record<OptionalService, ComponentKind>>>;
   /** The evaluated group the components were validated against; mode checks read it again. */
   readonly group: GroupContext;
-  /** The request path of the ventilation component, named by refusals of its system (the REQ-054 Table 58 duration election). */
+  /** The request path of the ventilation component, named by refusals of its system (the REQ-054 Table 57 duration election). */
   readonly ventilationPath: string;
   /** The Th-C state convention every bound component's engine reads (see `ComponentDefinition.thcState`). */
   readonly thcState: Exclude<ComponentDefinition<InstallationComponent>['thcState'], 'COOLING_SLOT'>;

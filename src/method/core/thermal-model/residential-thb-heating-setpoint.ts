@@ -7,7 +7,7 @@
  * selects the reduced value whenever the ch. 15 weekly scenario is 0
  * (« réduc de moins de 48 h »: weekday daytime absence, Figure 1) or the
  * annual scenario is −1 (« réduction de plus de 48 h »: days 358–364).
- * §8.1.3.3.2 Eq. 803 then sets θic to that hour's θich / θifr, so the Th-B
+ * §8.1.3.3.2 Eq. 802 then sets θic to that hour's θich / θifr, so the Th-B
  * need is evaluated against the reduced target in reduced hours.
  */
 

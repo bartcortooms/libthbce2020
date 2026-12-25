@@ -58,12 +58,12 @@ export interface DhDirectJouleTankHourInput {
   readonly climate?: WeatherData;
 }
 
-/** ✅ Eq1949 ECS-only setpoint; 🔧 AMB-062 zero-service indoor branch of §8.17.3.5.8. */
+/** ✅ Eq1948 ECS-only setpoint; 🔧 AMB-062 zero-service indoor branch of §8.17.3.5.8. */
 export const DIRECT_JOULE_ECS_SETPOINT_C = 55;
 export const DIRECT_JOULE_ECS_AMBIENT_C = 23;
 const FIRST_WATER_C = 50; // ✅ §9.9.3.2.1 first predecessor.
 const ZONES = 4;
-const WATER_CAPACITY_WH_PER_LITRE_K = 1.163; // ✅ Table282.
+const WATER_CAPACITY_WH_PER_LITRE_K = 1.163; // ✅ Table281.
 
 function finite(value: number, name: string): number {
   if (!Number.isFinite(value)) throw new Error(`Direct Joule tank ${name} must be finite.`);
@@ -74,11 +74,11 @@ function nonnegative(value: number, name: string): number {
   return value;
 }
 /**
- * ✅ Table282/Eq1815/Eq1816: ρw·cw·V_z is finite and > 0 for an admitted positive zone volume, and Eq1816's
+ * ✅ Table281/Eq1814/Eq1815: ρw·cw·V_z is finite and > 0 for an admitted positive zone volume, and Eq1815's
  * ρw·cw·V_z·Σ(θc−θbz) is nonzero whenever the deficit sum is. 🔧 AMB-062: the first sensor loss
  * and recovery are engineering predecessors derived from a finite W/K coefficient.
  * Reject overflow in all three calculations. Also reject a zero capacity or
- * an Eq1816 term rounded to zero from a nonzero deficit. The AMB-062
+ * an Eq1815 term rounded to zero from a nonzero deficit. The AMB-062
  * predecessors require only finiteness because storage loss can be zero.
  */
 function derived(value: number, name: string, operands: Readonly<Record<string, number>>,
@@ -151,10 +151,10 @@ function prepareElectricTankHour(system: ElectricTankSystem, mode: 'TH_C' | 'TH_
   const recoveredShare = place.heatsRooms ? .3 : 0; // Eq. 1961: Idpos_gen.
   const setpoint = celsiusToKelvin(celsius(DIRECT_JOULE_ECS_SETPOINT_C));
   const initialWater = celsiusToKelvin(celsius(FIRST_WATER_C));
-  // Eq1815 divides by this capacity: IEEE overflow/underflow of that quotient saturates monotonically and
+  // Eq1814 divides by this capacity: IEEE overflow/underflow of that quotient saturates monotonically and
   // cannot change the strict comparison for admitted finite temperatures, so only the divisor is guarded.
   const zoneCapacity = derived(WATER_CAPACITY_WH_PER_LITRE_K * tank.zoneVolume,
-    'Table282 zone heat capacity ρw·cw·V_z (Wh/K)',
+    'Table281 zone heat capacity ρw·cw·V_z (Wh/K)',
     { waterCapacityWhPerLitreK: WATER_CAPACITY_WH_PER_LITRE_K, zoneVolumeLitres: tank.zoneVolume }, 'POSITIVE');
   const owner = Object.freeze({ assemblyId, groupId: tank.groupId, generationId: tank.generationId });
 
@@ -215,16 +215,16 @@ function prepareElectricTankHour(system: ElectricTankSystem, mode: 'TH_C' | 'TH_
     const fp = programming === 'PERMANENT' ||
       (programming === 'NIGHT_ONLY' && (legalHour > 23 || legalHour < 5)) ||
       (programming === 'DAY_ONLY' && legalHour > 10 && legalHour < 17);
-    const eq1814 = plan.hotWaterDraw > 0 || priorSensor < setpoint - hysteresisK ||
+    const eq1813 = plan.hotWaterDraw > 0 || priorSensor < setpoint - hysteresisK ||
       (setpoint - hysteresisK <= priorSensor && priorSensor < setpoint && previous.olderSensorTemperature < priorSensor);
-    const eq1815 = priorSensor < setpoint + previous.previousSensorLoss / zoneCapacity;
-    const active = fp && eq1814 && eq1815; // AMB-062: base-only AND is adopted engineering, not printed connector.
+    const eq1814 = priorSensor < setpoint + previous.previousSensorLoss / zoneCapacity;
+    const active = fp && eq1813 && eq1814; // AMB-062: base-only AND is adopted engineering, not printed connector.
     let chargeRequest = 0;
     if (active) {
       const deficitSumK = plan.postDrawTemperatures.reduce((sum, temperature) => sum + setpoint - temperature, 0);
-      const storedDeficit = derived(zoneCapacity * deficitSumK, 'Eq1816 storage term ρw·cw·V_z·Σ(θc−θbz) (Wh)',
+      const storedDeficit = derived(zoneCapacity * deficitSumK, 'Eq1815 storage term ρw·cw·V_z·Σ(θc−θbz) (Wh)',
         { zoneCapacityWhPerK: zoneCapacity, deficitSumK }, 'NONZERO_FROM_NONZERO');
-      chargeRequest = Math.max(0, finite(storedDeficit + plan.standingLossEnergy, 'Eq1816 charge request'));
+      chargeRequest = Math.max(0, finite(storedDeficit + plan.standingLossEnergy, 'Eq1815 charge request'));
     }
     const machine = calculateDirectJouleHour(generator, { generatorId: generator.generatorId,
       generationId: tank.generationId, groupId: tank.groupId, service: 'ECS', endHour: input.endHour,
@@ -244,7 +244,7 @@ function prepareElectricTankHour(system: ElectricTankSystem, mode: 'TH_C' | 'TH_
       tankRecoveredForNextHour: Object.freeze({ convective: watts(tankRecovery), radiative: watts(tankRecovery) }),
       origin: 'CALCULATED_SUCCESSOR' });
     return Object.freeze({ ...owner, endHour: input.endHour, ambient, demand, secondary: secondaryHour,
-      plan, controller: Object.freeze({ programmingEligible: fp, eq1814, eq1815, active, hysteresisK,
+      plan, controller: Object.freeze({ programmingEligible: fp, eq1813, eq1814, active, hysteresisK,
         status: hyst.status, chargeRequest: wattHours(chargeRequest) }),
       machine, tank: tankHour, checkpoint,
       recoveredForNextHour: recovery(tankRecovery, secondaryHour.recoveredForNextHour),
@@ -261,7 +261,7 @@ function prepareElectricTankHour(system: ElectricTankSystem, mode: 'TH_C' | 'TH_
     tankId: tank.tankId, emitterId: emitter.emitterId,
     secondaryNetworkId: secondary.networkId, initialCheckpoint, evaluate,
     ambientConvention: tankAmbientConvention(system.location, mode === 'TH_C' ? 'REQ-076:TH_C_ECS_ONLY_INDOOR_23C' : 'AMB-062:TH_D_ECS_ONLY_INDOOR_23C'),
-    controllerConvention: 'AMB-062:PROGRAMMING_AND_EQ1814_AND_EQ1815' as const });
+    controllerConvention: 'AMB-062:PROGRAMMING_AND_EQ1813_AND_EQ1814' as const });
 }
 
 /** Apply the Th-D tank ambient and startup conventions. */

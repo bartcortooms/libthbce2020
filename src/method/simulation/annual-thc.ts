@@ -311,17 +311,17 @@ export interface ManualLogHeatingPeriod {
 }
 /**
  * Physical Th-C heating need, additive over the hours of one group.
- * ✅ Annexe III §8.1.3.6–.9, Eqs. 811/825 and §13.4.3.1.2 Eq. 2499.
+ * ✅ Annexe III §8.1.3.6–.9, Eqs. 810/824 and §13.4.3.1.2 Eq. 2498.
  * The §8 energy requested by the emitter (Q_sys_ch^em) is the corresponding §13
  * emitter input (Q_req,ch^em). §4.6.3.1.3 identifies Q_sys_ch at emission and
- * distinguishes generation-entry need including distribution losses (Eq. 2500).
+ * distinguishes generation-entry need including distribution losses (Eq. 2499).
  */
 export interface HeatingNeed {
   /** Useful room heat after effective seasonal authorisation. */
   readonly usefulRoomWh: WattHours;
-  /** Integrated floor back loss (Eq. 796), zero for the other supported emitters. */
+  /** Integrated floor back loss (Eq. 795), zero for the other supported emitters. */
   readonly floorBackLossWh: WattHours;
-  /** Useful room heat plus back loss. This is the O_B_Ch numerator before unit and area conversion (Eq. 2419). */
+  /** Useful room heat plus back loss. This is the O_B_Ch numerator before unit and area conversion (Eq. 2418). */
   readonly emitterRequestWh: WattHours;
 }
 
@@ -356,7 +356,7 @@ export interface ThCPeriodEnergy {
   services: Record<Service, ThCServicePeriod>;
   pairedJouleHeating?: PairedJouleHeatingPeriod;
   ecsWaterDemand: WattHours;
-  /** ✅ Eq1695, output Eqs2421/2430: uncorrected pedagogical ECS need (Wh). */
+  /** ✅ Eq1694, output Eqs2420/2429: uncorrected pedagogical ECS need (Wh). */
   ecsGrossPedagogicalNeed: WattHours;
   ecsPipeLoss: WattHours;
   recovery: { opening: RecoveryEnergy; produced: RecoveryEnergy; injected: RecoveryEnergy; closing: RecoveryEnergy };
@@ -374,7 +374,7 @@ export interface ThCPeriodEnergy {
   heatingOnlyAirWater?: { supplied: WattHours; consumed: WattHours; compressor: WattHours; cycling: WattHours;
     auxiliary: WattHours; idleAuxiliary: WattHours; pump: WattHours;
     recovery: { opening: RecoveryEnergy; produced: RecoveryEnergy; injected: RecoveryEnergy; closing: RecoveryEnergy } };
-  /** REQ-087: present only with declared PV; `electricity.imported` is then Σ hourly Eq2536 values. */
+  /** REQ-087: present only with declared PV; `electricity.imported` is then Σ hourly Eq2535 values. */
   photovoltaic?: PhotovoltaicPeriod;
   /** The house's share of the car parks, already inside the lighting and ventilation posts. */
   carParks?: CarParkHour;
@@ -391,15 +391,15 @@ export interface ThCPeriodEnergy {
   /** Only with a solar water heater. The pump and the element are inside `electricity.consumed.ecs`. */
   solarWaterHeater?: SolarWaterHeaterPeriod;
 }
-/** REQ-093: Joule backup Wh, Eqs. 1066–1071. Restart hours count as every other hour (AMB-081). */
+/** REQ-093: Joule backup Wh, Eqs. 1065–1070. Restart hours count as every other hour (AMB-081). */
 export interface SharedHeatingBackupPeriod {
   /** Σ Q_req at the backup: the heat pump's remainder in the hours it was called (in season, A:23818). */
   requested: WattHours;
   supplied: WattHours;
-  /** Q_cons = Q_fou (Eq1068). */
+  /** Q_cons = Q_fou (Eq1067). */
   consumed: WattHours;
   calledHours: number;
-  /** Called hours ending at P_ngen with a remainder left, i.e. the Eq1035 carry passes the backup. */
+  /** Called hours ending at P_ngen with a remainder left, i.e. the Eq1034 carry passes the backup. */
   saturatedHours: number;
 }
 /** REQ-093: one hour of the backup. Off-season it is not called and books nothing. */
@@ -416,11 +416,11 @@ export interface ThCCoolingPeriod {
   /** Σ fresh |Q_req_gen_fr| = |Q_sys_fr| on the lossless fictitious network (no latent load, AMB-064). */
   freshDemand: WattHours;
   supplied: WattHours;
-  /** Eq1016 carry entering and leaving the period. */
+  /** Eq1015 carry entering and leaving the period. */
   openingRemainder: WattHours;
   closingRemainder: WattHours;
   /**
-   * Diagnostics of the disabled cooling generator (A 23486), whose whole request is reported and carried (Eq1029):
+   * Diagnostics of the disabled cooling generator (A 23486), whose whole request is reported and carried (Eq1028):
    * the hours disabled with a pending carry (> 0) and the largest such carry. The carry is a stock, so it is not
    * summed over hours; the hourly `ineffectiveRequest` is that hour's pending carry.
    */
@@ -431,16 +431,16 @@ export interface ThCCoolingPeriod {
   cycling: WattHours;
   /** All Waux0 booked to the cooling post, operating or idle. */
   auxiliary: WattHours;
-  /** The Eq1325 part of `auxiliary`: hours with no supplied cooling. */
+  /** The Eq1324 part of `auxiliary`: hours with no supplied cooling. */
   idleAuxiliary: WattHours;
-  /** Eq1335 heat rejected to outdoor air (positive; diagnostic only). */
+  /** Eq1334 heat rejected to outdoor air (positive; diagnostic only). */
   sourceExchange: WattHours;
   authorizedHours: number;
   operatingHours: number;
   idleHours: number;
   /** Authorised hours with a positive request whose (θext, θi,moy) lies outside §8.23.3.7.3 limits. */
   hoursOutsideLimitsWithRequest: number;
-  /** Eq1063 longest run of consecutive undersized hours, and the hours beyond the Eq1064 6 h / 72 h thresholds. */
+  /** Eq1062 longest run of consecutive undersized hours, and the hours beyond the Eqs1063–1064 6 h / 72 h thresholds. */
   maximumConsecutiveUndersizedHours: number;
   shortUndersizingHours: number;
   longUndersizingHours: number;
@@ -481,9 +481,9 @@ export interface AirToAirHeatPumpPeriod {
   cycling: WattHours;
   /** All Waux0 booked in authorised hours, operating or idle. */
   auxiliary: WattHours;
-  /** The Eq1325 part of `auxiliary`: authorised hours with no supplied heat. */
+  /** The Eq1324 part of `auxiliary`: authorised hours with no supplied heat. */
   idleAuxiliary: WattHours;
-  /** Eq1333 signed upstream exchange (exterior air; diagnostic only). */
+  /** Eq1332 signed upstream exchange (exterior air; diagnostic only). */
   sourceExchange: WattHours;
   authorizedHours: number;
   operatingHours: number;
@@ -494,7 +494,7 @@ export interface AirToAirHeatPumpPeriod {
   effectiveCop: number | null;
   /**
    * REQ-089, reversible machine only: hours with the heating mode disabled (A 23561) and a pending carry (> 0), and the
-   * largest such carry (a stock, never summed over hours; Eq1029 carries it).
+   * largest such carry (a stock, never summed over hours; Eq1028 carries it).
    */
   hoursDisabledWithPendingCarry?: number;
   maxPendingCarryWh?: WattHours;
@@ -528,14 +528,14 @@ export interface ThermodynamicWaterHeaterPeriod {
   cycling: WattHours;
   /** All Waux0 booked in called hours, charging or idle. */
   auxiliary: WattHours;
-  /** The Eq1325 part of `auxiliary`: called hours with no supplied charge (REQ-081). */
+  /** The Eq1324 part of `auxiliary`: called hours with no supplied charge (REQ-081). */
   idleAuxiliary: WattHours;
   calledHours: number;
   chargingHours: number;
   idleHours: number;
   /** Hours with a positive controller request whose air or corrected θaval lies outside §8.23.3.7.3 limits. */
   hoursOutsideLimitsWithRequest: number;
-  /** Mean Eq1300 LR over charging hours; null without charge. */
+  /** Mean Eq1299 LR over charging hours; null without charge. */
   meanLoadingRatioWhileCharging: number | null;
   loadingRatioSum: number;
   /** Supplied / consumed over the period; null without charge. */
@@ -577,7 +577,7 @@ export interface ResidentialThCHour {
     producedEcsRecovery: RecoveryEnergy; injectedEcsRecovery: RecoveryEnergy };
   readonly endHour: number;
   readonly month: number;
-  /** Wh consumed; imported is identical without PV, else in `photovoltaic.imported` (Eq2536). */
+  /** Wh consumed; imported is identical without PV, else in `photovoltaic.imported` (Eq2535). */
   readonly electricity: ThCElectricityUses;
   /** The house's share of the car parks, already inside `electricity.lighting` and `electricity.ventilationAuxiliary`. */
   readonly carParks?: CarParkHour;
@@ -588,7 +588,7 @@ export interface ResidentialThCHour {
   readonly heatingOnlyAirWater?: { generation: ReturnType<typeof calculateAirWaterHeatPumpHour>;
     operatingWaterC: number; pump: WattHours; cetProducedRecovery: RecoveryEnergy; cetInjectedRecovery: RecoveryEnergy; producedRecovery: RecoveryEnergy; injectedRecovery: RecoveryEnergy };
   readonly ecsWaterDemand: WattHours;
-  /** ✅ Eq1695: reporting only; excludes pipe losses and never feeds generation. */
+  /** ✅ Eq1694: reporting only; excludes pipe losses and never feeds generation. */
   readonly ecsGrossPedagogicalNeed: WattHours;
   readonly ecsPipeLoss: WattHours;
   readonly producedRecovery: RecoveryEnergy;
@@ -684,7 +684,7 @@ function preparePhotovoltaic(input: DirectFamilyThCAnnualInput | ResidentialShar
     throw error;
   }
 }
-/** Σ Pond of the building fields (Eq2525) and the Eqs2528–2536 balance for one Th-C hour. */
+/** Σ Pond of the building fields (Eq2524) and the Eqs2527–2535 balance for one Th-C hour. */
 /** §§10.3 and 10.4: the house's share of the car parks of its project, or none. */
 function prepareHouseCarParks({ installedUses, building }: DirectFamilyThCAnnualInput | ResidentialSharedThCAnnualInput) {
   const { carParks, parkingLighting, parkingVentilation } = installedUses;
@@ -840,7 +840,7 @@ function accumulateAirToAirHeatPump(period: AirToAirHeatPumpPeriod, row: AirToAi
       (period.maxPendingCarryWh === undefined) !== (row.ineffectiveRequest === undefined)) {
     throw new Error('Th-C air/air heating period and hour must agree on the reversible diagnostic.');
   }
-  // A disabled mode supplies nothing, so its hourly request is the pending carry (Eq1029).
+  // A disabled mode supplies nothing, so its hourly request is the pending carry (Eq1028).
   if (!row.authorized && row.ineffectiveRequest !== undefined && row.ineffectiveRequest > 0 &&
       period.hoursDisabledWithPendingCarry !== undefined && period.maxPendingCarryWh !== undefined) {
     period.hoursDisabledWithPendingCarry++;
@@ -854,7 +854,7 @@ function beginCoolingPeriod(carry: WattHours): ThCCoolingPeriod {
     operatingHours: 0, idleHours: 0, hoursOutsideLimitsWithRequest: 0, maximumConsecutiveUndersizedHours: 0,
     shortUndersizingHours: 0, longUndersizingHours: 0, effectiveEer: null };
 }
-/** REQ-089: the cooled group's period, opened from the predecessor's Eq1016 carry; a reversible machine's heating diagnostic. */
+/** REQ-089: the cooled group's period, opened from the predecessor's Eq1015 carry; a reversible machine's heating diagnostic. */
 function withCooling<T extends ThCPeriodEnergy>(period: T, previous: Pick<ResidentialThCState, 'cooling'>, reversible: boolean): T {
   if (previous.cooling === undefined) return period;
   const heatPump = period.airToAirHeatPump;
@@ -892,9 +892,10 @@ function executedCooledGroup(cooling: import('./residential-thc-hour.js').ThCCoo
     programming: globalThis.structuredClone(cooling.programming),
     distribution: 'REQ-089:FICTITIOUS_LOSSLESS_NO_AUXILIARY_ID_TYPE_0' as const,
     latentLoad: 'AMB-064:NONE_GEST_VCV_0_NO_DEHUMIDIFICATION' as const,
-    temperatureConvention: 'REQ-089:EQ1406_THETA_EXT_AND_EQ1014_GROUP_MEAN_AIR' as const,
+    temperatureConvention: 'REQ-089:EQ1405_THETA_EXT_AND_EQ1013_GROUP_MEAN_AIR' as const,
+    // Eq. 841, p. 555. The text keeps the older number.
     seasonConvention: 'REQ-089:TH_B_EQ87_90_WITH_MG_BFR_ON_Q_REQ_GEN_FR_AND_EQ842_AT_UTC_DAY_START' as const,
-    carryConvention: 'REQ-088:EQ1029_REPORTED_REQUEST_CARRIED' as const };
+    carryConvention: 'REQ-088:EQ1028_REPORTED_REQUEST_CARRIED' as const };
 }
 function accumulateCooling(period: ThCCoolingPeriod, row: ThCCoolingHourLedger) {
   for (const key of ['freshDemand', 'supplied', 'consumed', 'compressor', 'cycling', 'auxiliary', 'sourceExchange'] as const) {
@@ -1052,7 +1053,7 @@ function accumulate(period: ThCPeriodEnergy, row: ResidentialThCHour) {
   }
   period.endHour = row.endHour; period.hours++;
   accumulateCarParks(period, row.carParks);
-  // Eqs. 2419/2428. Count the group once even with a second emitter, a backup or an unresolved generator request.
+  // Eqs. 2418/2427. Count the group once even with a second emitter, a backup or an unresolved generator request.
   period.heatingNeed = {
     usefulRoomWh: wattHours(period.heatingNeed.usefulRoomWh + row.heatingNeed.usefulRoomWh),
     floorBackLossWh: wattHours(period.heatingNeed.floorBackLossWh + row.heatingNeed.floorBackLossWh),
@@ -1067,7 +1068,7 @@ function accumulate(period: ThCPeriodEnergy, row: ResidentialThCHour) {
     if (row.photovoltaic === undefined) {
       period.electricity.imported[use] = period.electricity.consumed[use];
     } else {
-      // REQ-087 Eq2536: monthly and annual imports are sums of the hourly per-post imports (Eqs2464/2475).
+      // REQ-087 Eq2535: monthly and annual imports are sums of the hourly per-post imports (Eqs2463/2474).
       period.electricity.imported[use] = wattHours(period.electricity.imported[use] + row.photovoltaic.imported[use]);
       period.electricity.totalImported = wattHours(period.electricity.totalImported + row.photovoltaic.imported[use]);
     }
@@ -1177,7 +1178,7 @@ function accumulateElectricEmitter(period: ThCPeriodEnergy, row: ResidentialThCH
   }
 }
 
-/** REQ-086/087 provenance of the executed fields and the annual rates (Eq2486); export is reported, never credited. */
+/** REQ-086/087 provenance of the executed fields and the annual rates (Eq2485); export is reported, never credited. */
 function executedPhotovoltaic(installation: BuildingPhotovoltaicInstallation, fields: readonly PreparedPhotovoltaicField[],
   annual: ThCPeriodEnergy) {
   return {
@@ -1186,8 +1187,8 @@ function executedPhotovoltaic(installation: BuildingPhotovoltaicInstallation, fi
       stcEfficiency: field.stcEfficiency, ambientExchangeU1: field.u1, rearConfinement: field.rearConfinement,
       lowLightCorrection: field.lowLightCorrection, acNominalPowerW: field.acNominalPowerW,
       acNominalPowerBasis: field.acNominalPowerBasis })),
-    // Hourly MIN over all uses including Eq93 appliances; per-post (1 − TAP) imports (Eqs2528–2536).
-    balance: 'REQ-087:HOURLY_EQ2528_MIN_ALL_USES_WITH_EQ93_APPLIANCES_EQ2536_PER_POST' as const,
+    // Hourly MIN over all uses including Eq93 appliances; per-post (1 − TAP) imports (Eqs2527–2535).
+    balance: 'REQ-087:HOURLY_EQ2527_MIN_ALL_USES_WITH_EQ93_APPLIANCES_EQ2535_PER_POST' as const,
     exportTreatment: 'REPORTED_NOT_CREDITED_ARRETE_ART9_J159' as const,
     readings: { peakPowerForStcEfficiencyAndDefaultAcNominal: 'REQ-086:STATUS_CORRECTED_CALCULATION_VALUE' as const,
       opticalFactor: 'REQ-086:FOPT_2012_PRINTING_1_OVER_COS_MINUS_1' as const, windSpeed: 'NOT_USED_NO_EQUATION' as const },
@@ -1277,7 +1278,7 @@ function requireAnnualCooledGasGroup(input: ResidentialSharedGasRadiatorThCAnnua
   if (checkpointRefusal !== undefined) throw new ResidentialThCAnnualInputError([...checkpointRefusal.inputPaths], checkpointRefusal.message);
 }
 
-/** @source ✅ §13.4 Eqs2498–2519, §13.2 Eqs2432–2444/2464–2476; REQ-062. */
+/** @source ✅ §13.4 Eqs2497–2518, §13.2 Eqs2431–2443/2463–2475; REQ-062. */
 function simulateDirectResidentialThC(input: DirectFamilyThCAnnualInput, trace?: EnergyTrace) {
   if ('manualLogHeatingInstallation' in input) {
     captureOwnedField(input, 'manualLogHeatingInstallation', 'manualLogHeatingInstallation');
@@ -1355,7 +1356,7 @@ function simulateDirectResidentialThC(input: DirectFamilyThCAnnualInput, trace?:
         airInlets, ...(assessedVentilationYear === undefined ? {} : { assessedVentilationYear }) };
     } else if (heatingOnlyFloorInstalled(input)) {
       const thermodynamicWaterHeater = captureOwnedField<ResidentialHeatingOnlyAirWaterThCAnnualInput['thermodynamicWaterHeater']>(input, 'thermodynamicWaterHeater', 'thermodynamicWaterHeater');
-      // prepareThermodynamicWaterHeaterHour checks both assembly and tank for the selected Table 292 configuration.
+      // prepareThermodynamicWaterHeaterHour checks both assembly and tank for the selected Table 291 configuration.
       input = { ...input, ...(pv === undefined ? {} : { photovoltaic: pv }), initialCheckpoint, thermodynamicWaterHeater,
         system: captureOwnedField<typeof input.system>(input, 'system', 'system'), domesticHotWater: domesticHotWater as typeof input.domesticHotWater,
         airInlets, ...(assessedVentilationYear === undefined ? {} : { assessedVentilationYear }) };
@@ -1495,7 +1496,7 @@ function simulateDirectResidentialThC(input: DirectFamilyThCAnnualInput, trace?:
       throw new Error('Th-C air/air heat pump hour must follow the selected heating generator.');
     }
     const coolingRow = cooledGroup === undefined ? undefined : coolingHourLedger(cooledGroup);
-    // REQ-089: the cooling post is the cooling mode's Eq1328 Pabs_LR × Rdim (compressor + cycling + its Waux0);
+    // REQ-089: the cooling post is the cooling mode's Eq1327 Pabs_LR × Rdim (compressor + cycling + its Waux0);
     // a reversible machine books heating and cooling to separate posts, Waux0 once (A 30025–30028).
     const carParkHour = carParks?.hour(endHour - 1);
     const electricity: ThCElectricityUses = withCarParks({ ...result.electricity,
@@ -1647,14 +1648,14 @@ function simulateDirectResidentialThC(input: DirectFamilyThCAnnualInput, trace?:
       installation: globalThis.structuredClone(input.directJouleTank),
       ...(sequence.standingLossProvenance === undefined ? {} : { standingLossProvenance: sequence.standingLossProvenance }),
       ambientConvention: tankAmbientConvention(input.directJouleTank.location, 'REQ-076:TH_C_ECS_ONLY_INDOOR_23C'),
-      controllerConvention: 'AMB-062:PROGRAMMING_AND_EQ1814_AND_EQ1815' as const,
+      controllerConvention: 'AMB-062:PROGRAMMING_AND_EQ1813_AND_EQ1814' as const,
       reportEventCount: previous.directJouleTank!.reportEventCount,
       reportAlert: previous.directJouleTank!.reportEventCount > 24 } }),
     ...(input.thermodynamicWaterHeater === undefined ? {} : { executedThermodynamicWaterHeater: {
       installation: globalThis.structuredClone(input.thermodynamicWaterHeater),
       condenser: resolveThermodynamicWaterHeaterCondenser(input.thermodynamicWaterHeater),
       ambientConvention: tankAmbientConvention(input.thermodynamicWaterHeater.location, 'REQ-076:TH_C_ECS_ONLY_INDOOR_23C'),
-      controllerConvention: 'AMB-062:PROGRAMMING_AND_EQ1814_AND_EQ1815' as const,
+      controllerConvention: 'AMB-062:PROGRAMMING_AND_EQ1813_AND_EQ1814' as const,
       idleConvention: 'REQ-081:PROGRAMMED_HOURS_BOOK_WAUX0_TO_ECS' as const,
       storageStandingLoss: resolveIndirectHpStandingLoss(input.thermodynamicWaterHeater.tank, CET_STORAGE_LABEL),
       reportEventCount: previous.thermodynamicWaterHeater!.reportEventCount,
@@ -1664,9 +1665,11 @@ function simulateDirectResidentialThC(input: DirectFamilyThCAnnualInput, trace?:
       installation: globalThis.structuredClone(input.generators.heating),
       emitter: globalThis.structuredClone(input.emitter),
       ...(isAirUnitWithHeaters(input.emitter) ? { heatingShares: resolveAirUnitWithHeaters(input.emitter).shares } : {}),
+      // Eqs. 872, 873 and 920. The text keeps the older numbers.
       distribution: 'REQ-084:FICTITIOUS_LOSSLESS_NO_AUXILIARY_EQ873_EQ874_EQ921' as const,
-      upstreamAuxiliary: 'REQ-083:NONE_NON_DUCTED_EQ1443' as const,
-      temperatureConvention: 'REQ-083:EQ1406_THETA_EXT_AND_EQ899_GROUP_MEAN_AIR' as const,
+      upstreamAuxiliary: 'REQ-083:NONE_NON_DUCTED_EQ1442' as const,
+      // Eq. 898. The text keeps the older number.
+      temperatureConvention: 'REQ-083:EQ1405_THETA_EXT_AND_EQ899_GROUP_MEAN_AIR' as const,
       idleConvention: 'REQ-083:WAUX0_WHILE_AUT_CH_AUTHORISED' as const } }),
     ...(cooled === undefined ? {} : { executedCooledGroup: executedCooledGroup(cooled.cooling, cooled.generators.cooling) }),
     executedVentilation: {
@@ -1753,7 +1756,7 @@ function simulateSharedResidentialThC(input: ResidentialSharedThCAnnualInput, tr
     const cooledGroup = 'cooledGroup' in result ? result.cooledGroup : undefined;
     if ((cooledGroup === undefined) !== (cooled === undefined)) throw new Error('Shared Th-C cooled group hour must follow the declared cooled group.');
     const coolingRow = cooledGroup === undefined ? undefined : coolingHourLedger(cooledGroup);
-    // REQ-089: the cooling post is the cooler's Eq1328 Pabs_LR × Rdim (compressor + cycling + its Waux0).
+    // REQ-089: the cooling post is the cooler's Eq1327 Pabs_LR × Rdim (compressor + cycling + its Waux0).
     const carParkHour = carParks?.hour(endHour - 1);
     const electricity: ThCElectricityUses = withCarParks({ ...result.electricity,
       cooling: coolingRow === undefined ? wattHours(0) : coolingRow.consumed, occupantMobility: wattHours(0) }, carParkHour);

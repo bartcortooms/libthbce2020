@@ -1,3 +1,4 @@
+import { countUndersizedHours } from '../core/generation/undersized-hours.js';
 import { requireHourlyColdWaterTemperature } from '../core/climate/weather-source-boundary.js';
 import { requireResidentialDuctReferenceSurface } from '../core/ventilation/residential-duct-reference-surface.js';
 import { captureOwnData, captureOwnedField } from '../core/own-data.js';
@@ -113,7 +114,7 @@ interface ResidentialDhBaseInput {
 interface ResidentialDhCommonInput extends ResidentialDhBaseInput {
   readonly emitter: DhSingleJouleEmitterInput;
   readonly domesticHotWater: DhDomesticHotWaterDeclaration;
-  /** Required only for Eq1730: actual ECS emitter ownership, never inferred from heating emission. */
+  /** Required only for Eq1729: actual ECS emitter ownership, never inferred from heating emission. */
   readonly ecsEmitter?: import('../core/thermal-model/dh-ecs-demand.js').DhMiEcsDemandEmitter;
 }
 
@@ -1330,7 +1331,7 @@ function runResidentialDhUnscoped<S extends DhExtractionStartupState, V extends 
       ...deriveInternalGainRoutingGeometry(solar.glazingArea, resolvedInertia.Hgis, resolvedInertia.Hgmqs, context),
       eq361SurfaceLossFactor: calculateEq361SurfaceLossFactor(solar.glazingArea, Hges, context), context };
     const routed = routeInternalRadiativeGains({ ...routing, radiativeZonePower: internal.radiative });
-    // Eqs346–350 are linear. Secondary pipe recovery is signed (Eq1733),
+    // Eqs346–350 are linear. Secondary pipe recovery is signed (Eq1732),
     // whereas the ordinary internal-production helper requires nonnegative W.
     // A unit source gives the same routing coefficients without clipping or
     // widening that helper's physical input contract.
@@ -1378,7 +1379,7 @@ function runResidentialDhUnscoped<S extends DhExtractionStartupState, V extends 
       })),
       // REQ-027 §5.13.1 excludes opening from pressure equilibrium. Eqs255–256
       // supply a separate exterior stream; actual humidity still enters both
-      // sensible capacity and Eq830, despite Eq255's dry19°C density convention.
+      // sensible capacity and Eq829, despite Eq255's dry19°C density convention.
       ...(forcing.openingExchange === undefined ? [] : [{ id: 'manual-bay-opening', path: 'window-airing' as const,
         massFlowKgPerS: forcing.openingExchange.massFlowKgPerS, air: externalAir }]),
     ];
@@ -1396,7 +1397,7 @@ function runResidentialDhUnscoped<S extends DhExtractionStartupState, V extends 
     const coldPipes = recoveredFromColdPipes(sharedPrevious?.storage);
     const recoveredRadiative = recoveredHeat.radiative + (generationRecovery === undefined ? 0 : generationRecovery.radiative) + coldPipes.radiative;
     const ordinaryAirGain = forcing.solar.direct + forcing.internal.convective + recoveredHeat.convective + (generationRecovery === undefined ? 0 : generationRecovery.convective) + coldPipes.convective + enteringAirCorrectionW;
-    // REQ-055: §11.1 Eq2356/Table328/Eqs2365–2366 recover100% to air at h+1.
+    // REQ-055: §11.1 Eq2355/Table324/Eqs2364–2365 recover100% to air at h+1.
     // NONE preserves the original expression; active OFF hours retain prior heat.
     const airGain = ceilingFanHeat === undefined ? ordinaryAirGain : ordinaryAirGain + ceilingFanHeat;
     const thermal: DhSingleEmitterHeatingStepInput['thermal'] = { mode: SimulationMode.TH_D, groupId: group.id, endHour: hour,
@@ -1505,12 +1506,15 @@ function runResidentialDhUnscoped<S extends DhExtractionStartupState, V extends 
       heating: { requestedEnergyIncludingCarry: gasDemand.requestedHeatingIncludingCarry, waterTemperatureC: gasDemand.temperature.operatingWaterC },
       ecs: { requestedEnergyIncludingCarry: wattHours(sharedGasDraw!.energyDemand + domesticHotWater.pipeLoss + sharedGasPrevious!.ecsRemainingEnergy), waterTemperatureC: sharedGasPrepared.installation.ecsOperatingWaterC },
     }, sharedGasPrevious!);
+    // AMB-164: one boiler, so one count for heating and hot water.
+    const sharedGasCount = sharedGasStep === undefined ? 0 : countUndersizedHours(sharedGasPrevious!.undersizedHours,
+      [sharedGasStep.generation.heating.remainingEnergy, sharedGasStep.generation.ecs.remainingEnergy], false);
     const nextSharedGasHeatingCheckpoint: SharedGasDhHeatingCheckpoint | undefined = sharedGasStep === undefined || gasDemand === undefined ? undefined : {
       ...sharedGasStep.nextState,
       hydraulic: { ...gasDemand.nextHeatingStateBeforeGeneration, generationCarry: sharedGasStep.generation.heating.remainingEnergy },
-      undersizedHours: sharedGasStep.generation.heating.remainingEnergy > 0 ? sharedGasPrevious!.undersizedHours + 1 : 0,
+      undersizedHours: sharedGasCount,
       ecsRemainingEnergy: sharedGasStep.generation.ecs.remainingEnergy,
-      ecsUndersizedHours: sharedGasStep.generation.ecs.remainingEnergy > 0 ? sharedGasPrevious!.ecsUndersizedHours + 1 : 0,
+      ecsUndersizedHours: sharedGasCount,
       startupConvention: 'CALLER_AUTHORED_MODE_OWNED',
     };
     const standaloneGasDraw = standaloneGasEcsDemand?.evaluate({ groupId: group.id, emitterId: standaloneGasEcsDemand.emitterId,
@@ -1529,7 +1533,7 @@ function runResidentialDhUnscoped<S extends DhExtractionStartupState, V extends 
     const nextSharedCheckpoint: SharedHpDhCheckpoint | undefined = sharedHour === undefined ? undefined : {
       endHour: hour, storage: sharedHour.checkpoint,
       heating: { ...hydraulicDemand!.nextHeatingStateBeforeGeneration,
-        // REQ-093 Eq1035: the cascade's last remainder (the heat pump's without a declared backup).
+        // REQ-093 Eq1034: the cascade's last remainder (the heat pump's without a declared backup).
         generationCarry: sharedHour.service.heatingCarry },
     };
     const heatSources: ComfortHeatSources | undefined = !inLedger(forcing.iteration) ? undefined : {

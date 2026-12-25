@@ -35,7 +35,7 @@ export type BureauxLightingInput =
     };
 
 /**
- * @source ✅ Pre-2026 Annexe III §7.1.3.6.3 Table79, Bureaux local rows,
+ * @source ✅ Pre-2026 Annexe III §7.1.3.6.3 Table78, Bureaux local rows,
  * Eiref and Gest_ecl=2 C1. Same edition/values as REQ-039; this does not
  * adjudicate the later consolidated meeting-room Eiref50/500 difference.
  */
@@ -96,7 +96,7 @@ export function bureauxDaylitAreaRatio(input: BureauxLightingInput, context: str
   return input.locals.reduce((sum, local) => sum + local.areaRatio * local.daylightAccessRatio, 0);
 }
 
-/** §7.1.3.1 Eq.782 and Table79 C1, before daylight/occupation control. */
+/** §7.1.3.1 Eq.782 and Table78 C1, before daylight/occupation control. */
 export function bureauxLightingBaseWPerM2(input: BureauxLightingInput, context: string): number {
   validateBureauxLighting(input, context);
   return input.locals.reduce((sum, local) => {

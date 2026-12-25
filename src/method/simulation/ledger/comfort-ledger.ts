@@ -149,17 +149,17 @@ export function comfortLedgerHour(input: ComfortLedgerHour): ComfortLedgerEntry[
     recoveredRadiantW += heat.radiative;
     line('gain', component, heat.convective + heat.radiative, citation);
   };
-  recovery('hot-water-recovery', sources.hotWater, 'Annexe III §11.1 Eqs. 2358 and 2365–2366, §9.7 Eq. 1733, from the preceding hour');
-  recovery('generator-recovery', sources.generator, 'Annexe III §11.1.3.2 Eqs. 2363 and 2365–2366, from the preceding hour');
-  recovery('heating-network-recovery', sources.heatingNetwork, 'Annexe III §11.1.3.1 Eq. 2359 and Eqs. 2365–2366, from the preceding hour');
+  recovery('hot-water-recovery', sources.hotWater, 'Annexe III §11.1 Eqs. 2357 and 2364–2365, §9.7 Eq. 1732, from the preceding hour');
+  recovery('generator-recovery', sources.generator, 'Annexe III §11.1.3.2 Eqs. 2362 and 2364–2365, from the preceding hour');
+  recovery('heating-network-recovery', sources.heatingNetwork, 'Annexe III §11.1.3.1 Eqs. 2356, 2358 and 2364–2365, from the preceding hour');
   const cold = sources.coldPipes, removedW = heating.groundCooling?.removedWh ?? 0;
   recoveredRadiantW += cold.radiative;
-  line('loss', 'ground-cooling-pipes', -(cold.convective + cold.radiative), 'Annexe III §8.31.3.5.1 Eq. 1632 and §11.1 Eqs. 2365–2366, from the preceding hour');
+  line('loss', 'ground-cooling-pipes', -(cold.convective + cold.radiative), 'Annexe III §8.31.3.5.1 Eq. 1632 and §11.1 Eqs. 2364–2365, from the preceding hour');
   line('loss', 'ground-cooling', removedW, 'Annexe III §8.31.3.3.3 Eq. 1612');
   line('loss', 'recovery-radiative-bay-loss', recoveredRadiantW * recoveryRouting.bayLossRadiativePower,
     'Annexe III §5.21.3.11 Eq. 361 (AMB-040), all recovered radiant heat');
-  line('gain', 'ceiling-fan', sources.fanW ?? 0, 'Annexe III §11.1 Eqs. 2356 and 2365–2366, from the preceding hour');
-  line('gain', 'heating-system', heatingPower, 'Annexe III §8.1.3.4–5 Eqs. 807–809');
+  line('gain', 'ceiling-fan', sources.fanW ?? 0, 'Annexe III §11.1 Eqs. 2355 and 2364–2365, from the preceding hour');
+  line('gain', 'heating-system', heatingPower, 'Annexe III §8.1.3.4–5 Eqs. 806–808');
   line('loss', 'system-radiative-bay-loss',
     (heatingPower * (1 - heating.emitter.convectiveFraction) - removedW * (1 - COOLED_FLOOR_CONVECTIVE_SHARE)) * thermal.behaviorLine.bayLossShare, 'Annexe III Eq. 372 (AMB-040)');
 

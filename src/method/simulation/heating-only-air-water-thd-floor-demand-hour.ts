@@ -35,7 +35,7 @@ export interface HeatingOnlyAirWaterThDFloorDemandInput {
 }
 
 /**
- * §4.6.3.1.3 and §13.4.3.1.2/Eq2500: the adopted hydraulic Th-D history is
+ * §4.6.3.1.3 and §13.4.3.1.2/Eq2499: the adopted hydraulic Th-D history is
  * ungated fresh generator-entry thermal need. Trial endpoints/loss recovery,
  * pump electricity and selector state are discarded. §8.5.1 excludes relaunch.
  */
@@ -83,14 +83,14 @@ export function calculateHeatingOnlyAirWaterThDFloorDemandHour(input: HeatingOnl
   const network = (room: typeof physical) => calculateSharedHpGroupHydraulicHour(hydraulic, {
     groupId: thermal.groupId, emitterWaterRequest: room.emitterEnergyRequest,
     meanIndoorAirC: kelvinToCelsius(room.thermal.meanTemperatures.air),
-    indoorAirC: kelvinToCelsius(room.thermal.finalState.air), outdoorAirC: input.outdoorAirC,
+    outdoorAirC: input.outdoorAirC,
     unheatedBufferFactor: input.unheatedBufferFactor, relaunch: false,
   });
   const physicalNetwork = network(physical);
   const historyNetwork = network(historyTrial);
   const maximum = deriveUnderfloorIntergroupMaximum(hydraulic);
   if (!input.generationControl || Math.abs(input.generationControl.distributionMaximumC - maximum) > 1e-9) {
-    throw new Error('Heating-only Th-D hydronic Eq901 maximum must equal its actual group design mean water temperature.');
+    throw new Error('Heating-only Th-D hydronic Eq900 maximum must equal its actual group design mean water temperature.');
   }
   requireHeatingOnlyHydraulicControl(input.generationControl, maximum);
   return Object.freeze({ endHour: thermal.endHour, groupId: thermal.groupId, generationId: hydraulic.generationId,
@@ -104,7 +104,7 @@ export function calculateHeatingOnlyAirWaterThDFloorDemandHour(input: HeatingOnl
   });
 }
 
-/** REQ-098: static Eq984 declaration validation; no dummy finite-selector predecessor. */
+/** REQ-098: static Eq983 declaration validation; no dummy finite-selector predecessor. */
 export function requireHeatingOnlyHydraulicControl(control: HydraulicHeatingGenerationControl, maximum: Celsius): void {
   if (!control || (control.kind !== 'CONSTANT' && control.kind !== 'NETWORK_FOLLOWING') ||
       !Number.isFinite(control.distributionMaximumC) || !Number.isFinite(control.generatorMaximumC)) {
@@ -113,7 +113,7 @@ export function requireHeatingOnlyHydraulicControl(control: HydraulicHeatingGene
   celsius(control.distributionMaximumC); celsius(control.generatorMaximumC); celsius(maximum);
   if (Math.abs(control.distributionMaximumC - maximum) > 1e-9 ||
       control.generatorMaximumC < control.distributionMaximumC) {
-    throw new Error('Heating-only hydraulic Eq901/Eq984 limits must match actual design and generator maximum.');
+    throw new Error('Heating-only hydraulic Eq900/Eq983 limits must match actual design and generator maximum.');
   }
   if (control.kind === 'CONSTANT') {
     if (!Number.isFinite(control.constantWaterC) || control.constantWaterC < control.distributionMaximumC ||
@@ -196,7 +196,7 @@ export function prepareHeatingOnlyAirWaterInstallation(input: HeatingOnlyAirWate
   requireHeatingOnlyHydraulicControl(input.generationControl, deriveUnderfloorIntergroupMaximum(input.hydraulic));
   const generator = prepareAirWaterHeatPump(input.generator);
   if (generator.compressor.emitterTypology !== typology) {
-    throw new Error('Heating-only product Table217 typology must match the actual installed hydronic emitter.');
+    throw new Error('Heating-only product Table216 typology must match the actual installed hydronic emitter.');
   }
   return generator;
 }

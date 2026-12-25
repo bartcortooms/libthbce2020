@@ -43,8 +43,6 @@ const run = given => {
     groupId: 'g',
     emitterWaterRequest: demand(given),
     meanIndoorAirC: given.theta_i_mean,
-    // The library asks for a second air temperature, θi. The chosen reading takes the average for it too.
-    indoorAirC: given.theta_i_mean,
     outdoorAirC: given.theta_ext,
     unheatedBufferFactor: given.b_therm,
     relaunch: false

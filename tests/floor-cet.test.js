@@ -15,7 +15,7 @@ function withElement() {
 }
 
 describe('heating-only hydraulic floor and independent thermodynamic cylinder', () => {
-  it('declares a single charging generator under Table 292 type 0, distinct from the heating unit', () => {
+  it('declares a single charging generator under Table 291 type 0, distinct from the heating unit', () => {
     const model = compile(exampleFloorCet(), climate)
     const saved = declaration(model)
     const heating = owner(saved, 'HEATING')
