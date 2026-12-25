@@ -39,6 +39,7 @@ import type { ManualLogComplementaryHeatingInstallation, ManualLogHeatingCheckpo
 import type { PelletComplementaryHeatingInstallation, PelletHeatingCheckpoint } from '../simulation/pellet-complementary-heating.js';
 import type { DhAssessedHygroExtractionSystem, DhSingleFlowExtractionSystem } from '../core/ventilation/dh-single-flow.js';
 import type { DhDoubleFlowSystem } from '../core/ventilation/dh-double-flow.js';
+import type { DhSupplyFlowSystem } from '../core/ventilation/dh-supply-flow.js';
 import type { ExteriorAirInletsDeclaration } from '../core/ventilation/exterior-inlet.js';
 import type { DhStationaryStartupState } from '../core/thermal-model/dh-stationary-startup.js';
 import type { DhCeilingFanSystem } from '../core/thermal-model/dh-ceiling-fan.js';
@@ -380,8 +381,13 @@ export interface FixedDoubleFlowVentilationComponent extends VentilationCommon {
   readonly kind: 'FIXED_DOUBLE_FLOW_VENTILATION';
   readonly system: DhDoubleFlowSystem;
 }
+/** AMB-141 to AMB-143: a fixed flow blown in. `airInlets` holds the outlets where the air leaves, crossed outwards. */
+export interface FixedSupplyFlowVentilationComponent extends VentilationCommon {
+  readonly kind: 'FIXED_SUPPLY_FLOW_VENTILATION';
+  readonly system: DhSupplyFlowSystem;
+}
 export type VentilationComponent = FixedSingleFlowVentilationComponent | AssessedHygroSingleFlowVentilationComponent |
-  FixedDoubleFlowVentilationComponent;
+  FixedDoubleFlowVentilationComponent | FixedSupplyFlowVentilationComponent;
 
 /**
  * REQ-055/078. CEILING_FANS supplies Th-D comfortEnhancement, Th-C ceilingFan and the

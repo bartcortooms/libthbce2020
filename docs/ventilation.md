@@ -1,6 +1,6 @@
-# Extract ventilation
+# Ventilation
 
-This page has two subjects: [humidity-controlled extraction](#humidity-controlled-ventilation) and [a house with more than one extraction system](#two-or-more-extraction-systems).
+This page has three subjects: [humidity-controlled extraction](#humidity-controlled-ventilation), [a house with more than one extraction system](#two-or-more-extraction-systems) and [a fan that only blows air in](#air-that-is-only-blown-in).
 
 ## Humidity-controlled ventilation
 
@@ -171,8 +171,65 @@ Bbio is the same for both: it uses the conventional flow of the wet rooms. The s
 
 `compile` refuses a room that belongs to two systems or to none, two systems with the same `id`, and a humidity-controlled system in the list. A list is accepted wherever a single fixed extraction is, also by `compileShape`.
 
+## Air that is only blown in
+
+With supply ventilation (*VMI*, *ventilation par insufflation*) one fan blows outdoor air into the house. Nothing is extracted. The house gets a slight overpressure, and the air leaves through outlets in the outside walls and through leaks.
+
+```js
+import { compile, exampleHouse, simulate, siteOf, teachingClimate } from 'libthbce2020'
+
+const extracted = exampleHouse('electric')
+const blown = exampleHouse('electric')
+const { basis, wetRoomInventory } = extracted.ventilation
+const source = 'Invented for this guide'
+
+blown.ventilation = {
+  kind: 'FIXED_SUPPLY_FLOW', basis, wetRoomInventory, productReference: source,
+  supply: {
+    baseFlowM3PerHour: 90, peakFlowM3PerHour: 90, overrun: 'UNCERTIFIED', leakageClass: 'A',
+    ducts: extracted.ventilation.extract.ducts, outsideDuctResistanceM2KPerW: 0.6, reference: source
+  },
+  ductAmbientReductionFactor: 1, ductAmbientReference: source,
+  fans: { baseW: 18, peakW: 42, peakHoursPerWeek: 14, reference: source },
+  outlets: { moduleM3PerHour: 120, reference: source },
+  preheater: 'NONE'
+}
+blown.scenario.actualEquipment.ventilation = 'FIXED_SUPPLY_FLOW'
+// The calculation starts with the density of the air blown in during the hour before.
+for (const start of [blown.initial.thC, ...blown.initial.thDStartupSeeds]) start.previousSupplyDensityKgPerM3 = 1.2
+
+const climate = teachingClimate(siteOf(extracted))
+for (const house of [extracted, blown]) {
+  const report = await simulate(compile(house, climate))
+  console.log(report.bbio.value, report.dh.value, report.cep.value, report.extractions, report.supply)
+}
+```
+
+| | Bbio | DH | Cep |
+| --- | --- | --- | --- |
+| Extraction | 109.3 | 1,743 | 183.7 |
+| Only blown in | 109.3 | 1,754 | 187.8 |
+
+These figures are for this invented house and the invented climate. Bbio is the same, because it takes a conventional system for every home.
+
+- **Flows.** Give the air that all supply vents blow in together, from the study of the installation. The method has no figure for it, and the order of 24 March 1982 sets flows for extraction from wet rooms only ([AMB-141](choices-comfort.md#air-that-is-only-blown-in)). The high flow may be larger than the normal one. Every hour then has the mean of the week.
+- **Hours at the high flow.** Table 57 (p. 336) has 14 a week for a high flow switched by hand and 7 with a timer.
+- **Wet rooms** count for Bbio only.
+- **Ducts** work as with extraction. `CONVENTIONAL_SINGLE_MOUTH` takes the living area. Ducts of your own need an airtightness test at completion. `ductAmbientReductionFactor` is the coefficient b of the space around the ducts: 1 in outdoor air, less in an attic.
+- **Outlets.** Give the flow in m³/h that all of them together let through at 20 Pa. Air can also come in through them when the wind is stronger than the overpressure ([AMB-142](choices-comfort.md#air-that-is-only-blown-in)).
+- **Fan and filter.** Give the power with the filter in place, because the method has no other place for a filter. 80 % of it warms the blown-in air ([AMB-143](choices-comfort.md#air-that-is-only-blown-in)).
+
+`report.supply` gives the air through the vents, into the rooms and through the fan in m³/h, the duct area, the power, and the electricity in kWh a year. `report.extractions` is absent. `compileShape` takes this kind too.
+
+These are refused, with the reason:
+
+- a **preheater**. The method has none for this system: its coil is for double flow and air handling units (p. 380);
+- a humidity-controlled flow, or supply in a list of several extraction systems;
+- extraction or a heat exchanger beside it. Such a house has `FIXED_DOUBLE_FLOW`;
+- a ground duct. The method has one, the library does not.
+
 ## Limits
 
 - One extraction system declared alone needs equal normal and high flows ([AMB-045](choices-comfort.md#heat-storage-and-mechanical-ventilation)). In a list they may differ.
-- Two installations take fixed single-flow extraction only: a heat pump for a heated floor beside a separate water heater, and electric heating with a towel heater of its own.
-- [Comfort comparisons](comfort-comparison.md) with every hypothesis are not available with humidity-controlled extraction.
+- Two installations take fixed single-flow extraction only, not supply either: a heat pump for a heated floor beside a separate water heater, and electric heating with a towel heater of its own.
+- [Comfort comparisons](comfort-comparison.md) with every hypothesis are not available with humidity-controlled extraction or with supply alone.

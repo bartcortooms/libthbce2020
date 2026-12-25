@@ -34,9 +34,11 @@ import { BAHIA_V12_EXTENDED_ROWS } from './bahia-extended-rows.js';
 import { authorDeclaredHygro, declaredHygroAssumptions, DECLARED_HYGRO, isDeclaredHygro, refuseDeclaredHygroInlets, validateDeclaredHygro,
   type CompactDeclaredHygroVentilation } from './compact-declared-hygro.js';
 import { authorCompactDoubleFlow, validateCompactDoubleFlow, type CompactFixedDoubleFlowVentilation } from './compact-double-flow.js';
+import { authorSupplyFlow, isSupplyFlow, SUPPLY_FLOW, supplyFlowAssumptions, validateSupplyFlow, type CompactSupplyFlowVentilation } from './compact-supply-flow.js';
 import { authorSeveralExtractions, placeSeveralExtractions, severalExtractionAssumptions, severalOf, validateSeveralExtractions,
   type CompactSeveralExtractions } from './compact-several-extractions.js';
 import type { DhAssessedHygroExtractionSystem, DhSingleFlowExtractionSystem } from '../core/ventilation/dh-single-flow.js';
+import { blowsAirIn, previousSupply } from '../core/ventilation/dh-supply-flow.js';
 import { calculateFixedResidentialMouth, type FixedResidentialMouthInput } from '../core/ventilation/residential-installed-mouth.js';
 import { classifyGroupLossSurfaces, type InfiltrationScreeningDeclaration, type InfiltrationScreeningProvenance, type InfiltrationPressureHeightBand } from '../core/ventilation/infiltration-calculator.js';
 import { deriveResidentialBbioHygieneFlows, type ResidentialDwellingWetRoomInventory } from '../core/ventilation/conventional-ventilation-flows.js';
@@ -453,7 +455,7 @@ export interface CompactFixedSingleFlowVentilation {
 /** Ventilation is selected independently of the heating and hot-water systems. */
 export type CompactSingleFlowVentilation = CompactFixedSingleFlowVentilation | CompactAssessedHygroVentilation | CompactBahiaV12HygroVentilation |
   CompactDeclaredHygroVentilation;
-export type CompactVentilation = CompactSingleFlowVentilation | CompactFixedDoubleFlowVentilation | CompactSeveralExtractions;
+export type CompactVentilation = CompactSingleFlowVentilation | CompactFixedDoubleFlowVentilation | CompactSeveralExtractions | CompactSupplyFlowVentilation;
 type CompactDirectJouleGeneratorTechnical = { nominalPowerW: number; source: string };
 type CompactDirectJouleConvectionCategory = Exclude<DhSingleJouleEmitterInput['convectionCategory'],
   'FLOOR_OR_LOW_TEMPERATURE_RADIANT'>;
@@ -2108,6 +2110,7 @@ const oneSystem = <V extends CompactVentilation>(v: V) => v as Exclude<V, Compac
 function authorCompactVentilation(v: Exclude<CompactVentilation, CompactSeveralExtractions>, buildingId: string, groupId: string) {
   return v.kind === 'FIXED_SINGLE_FLOW' ? authorCompactFixedSingleFlow(v, buildingId, groupId)
     : v.kind === 'FIXED_DOUBLE_FLOW' ? authorCompactDoubleFlow(v, buildingId, groupId)
+    : isSupplyFlow(v) ? authorSupplyFlow(v, buildingId, groupId)
       : authorSelectedCompactHygro(v, buildingId, groupId);
 }
 function compactBahiaSourceDerivations(v: CompactVentilation) {
@@ -2280,8 +2283,10 @@ function authorCompactHouse(input: CompactResidentialConstructionInput,
   }
   need(knownInstallation, 'installation.kind',
     'Explicitly select the shared air/water HP underfloor or radiator family, the direct-Joule family or the air/air heat pump family.', { code: 'UNSUPPORTED_TOPOLOGY' });
-  need(ventilationKind === HP_VENTILATION || ventilationKind === BAHIA_VENTILATION || ventilationKind === DECLARED_HYGRO || ventilationKind === 'FIXED_SINGLE_FLOW' || ventilationKind === 'FIXED_DOUBLE_FLOW', 'ventilation.kind',
-    'Explicitly select assessed Hygro B F4, a closed BAHIA V12 Hygro B profile, a humidity-controlled system with your own assessed values, fixed single-flow or fixed double-flow ventilation.', { code: 'UNSUPPORTED_TOPOLOGY' });
+  // Both keep the density of the blown-in air from hour to hour.
+  const blown = ventilationKind === 'FIXED_DOUBLE_FLOW' || ventilationKind === SUPPLY_FLOW;
+  need(ventilationKind === HP_VENTILATION || ventilationKind === BAHIA_VENTILATION || ventilationKind === DECLARED_HYGRO || ventilationKind === 'FIXED_SINGLE_FLOW' || blown, 'ventilation.kind',
+    'Explicitly select assessed Hygro B F4, a closed BAHIA V12 Hygro B profile, a humidity-controlled system with your own assessed values, fixed single-flow, fixed double-flow, or supply ventilation without extraction (FIXED_SUPPLY_FLOW).', { code: 'UNSUPPORTED_TOPOLOGY' });
   const hpFamily = installationKind === HP_INSTALLATION || installationKind === RADIATOR_INSTALLATION;
   const jouleFamily = installationKind === 'DIRECT_JOULE';
   const airFamily = installationKind === AIR_TO_AIR_INSTALLATION;
@@ -2333,6 +2338,7 @@ function authorCompactHouse(input: CompactResidentialConstructionInput,
   if (ventilationKind === 'FIXED_SINGLE_FLOW' && severalSystems === undefined)
     validateFixedSingleFlowVentilation(input as CompactResidentialConstructionInput & { ventilation: CompactFixedSingleFlowVentilation }, need, reasons);
   if (ventilationKind === 'FIXED_DOUBLE_FLOW') reasons.push(...validateCompactDoubleFlow(input.ventilation as CompactFixedDoubleFlowVentilation, compactMainRooms(input.geometry), compactShab(input.geometry)));
+  if (isSupplyFlow(input.ventilation)) reasons.push(...validateSupplyFlow(input.ventilation, compactMainRooms(input.geometry), compactShab(input.geometry)));
   if (hpFamily) validateSharedHeatPumpFamily(input as CompactSharedHydronicInput, need);
   if (jouleFamily) validateDirectJouleFamily(input as CompactDirectJouleInput, need, reasons);
   if (airFamily) validateAirToAirFamily(input as CompactAirToAirInput, need, reasons);
@@ -2343,7 +2349,7 @@ function authorCompactHouse(input: CompactResidentialConstructionInput,
   }
   validateCompactStartup(input.initial, {
     separateHeating: separateHeatingFamily,
-    doubleFlow: ventilationKind === 'FIXED_DOUBLE_FLOW',
+    blown,
   }, need);
   if (reasons.length) return { status: 'invalid', reasons };
 
@@ -2390,8 +2396,8 @@ function authorCompactHouse(input: CompactResidentialConstructionInput,
         : { ...selectedEquipment, ...(cooled ? { cooling: 'INDEPENDENT_COOLING_ONLY' as const } : {}) };
   const familyEquipment: ResidentialEquipment = { ...familyInstallationEquipment,
     ...(manualLog === undefined ? {} : { heating: 'MANUAL_LOG_PRINCIPAL_ELECTRIC' as const }),
-    ventilation: selected.ventilation.kind === 'FIXED_SINGLE_FLOW' ? 'FIXED_SINGLE_FLOW'
-      : selected.ventilation.kind === 'FIXED_DOUBLE_FLOW' ? 'FIXED_DOUBLE_FLOW' : 'HYGRO_SINGLE_FLOW',
+    ventilation: selected.ventilation.kind === 'FIXED_SINGLE_FLOW' || selected.ventilation.kind === 'FIXED_DOUBLE_FLOW' ||
+      selected.ventilation.kind === SUPPLY_FLOW ? selected.ventilation.kind : 'HYGRO_SINGLE_FLOW',
     ...(fans.installed ? { ceilingFans: 'CEILING_FAN' as const } : {}) };
   const equipmentBases = selected.installation.kind !== HP_INSTALLATION && selected.installation.kind !== RADIATOR_INSTALLATION
     ? [selected.ventilation.basis, selected.installation.basis,
@@ -2464,10 +2470,11 @@ function authorCompactHouse(input: CompactResidentialConstructionInput,
   const thermal = { endHour: 0, air: celsiusToKelvin(celsius(temperature.airC)),
     resolution: celsiusToKelvin(celsius(temperature.resolutionC)),
     mass: celsiusToKelvin(celsius(temperature.massC)) };
+  const installed = authorCompactVentilation(oneSystem(selected.ventilation), buildingId, groupId);
   const numericalStartupSeeds = selected.initial.thDStartupSeeds.map(seed => ({
     air: celsiusToKelvin(celsius(seed.airC)), resolution: celsiusToKelvin(celsius(seed.resolutionC)),
     mass: celsiusToKelvin(celsius(seed.massC)), groupHumidity: kilogramsPerKilogram(seed.humidityKgPerKg),
-    ...(selected.ventilation.kind === 'FIXED_DOUBLE_FLOW' ? { previousSupplyDensity: kilogramsPerCubicMeter(seed.previousSupplyDensityKgPerM3!) } : {}) }));
+    ...(blown ? { previousSupplyDensity: kilogramsPerCubicMeter(seed.previousSupplyDensityKgPerM3!) } : {}) }));
   const configurationId = `${buildingId}-thc`;
   // The worst-level election is checked above and is not an engine input (Annexe IV Th-I §6.1.2).
   const { levelBasis: _levelBasis, ...inertiaInput } = selected.inertia;
@@ -2478,8 +2485,7 @@ function authorCompactHouse(input: CompactResidentialConstructionInput,
   const checkpointCommon = <T extends object>(connected: T) => ({ kind: 'CALLER_AUTHORED_START' as const,
     origin: { id: `${buildingId}-initial`, description: temperature.origin },
     state: { configurationId, buildingId, groupId, endHour: 0, thermal, ...connected,
-      ...(selected.ventilation.kind === 'FIXED_DOUBLE_FLOW' ? { previousSupply: { endHour: 0,
-        densityConvention: 'annex-iii-6.3-dry-20c' as const, density: kilogramsPerCubicMeter(temperature.previousSupplyDensityKgPerM3!) } } : {}),
+      ...(blowsAirIn(installed.system) ? { previousSupply: previousSupply(installed.system, 0, kilogramsPerCubicMeter(temperature.previousSupplyDensityKgPerM3!)) } : {}),
       humidity: kilogramsPerKilogram(temperature.humidityKgPerKg),
       operativeTemperature: celsiusToKelvin(celsius(temperature.operativeC)),
       openingStates: bayIds.map(bayId => ({ groupId, bayId, endHour: 0,
@@ -2506,6 +2512,7 @@ function authorCompactHouse(input: CompactResidentialConstructionInput,
     assessedVentilationYear?: Extract<VentilationComponent, { kind: 'ASSESSED_HYGRO_SINGLE_FLOW_VENTILATION' }>['assessedVentilationYear'] }): VentilationComponent => {
     const { system, airInlets, assessedVentilationYear } = declaration;
     if (system.kind === 'FIXED_RESIDENTIAL_DOUBLE_FLOW') return { id: 'ventilation', kind: 'FIXED_DOUBLE_FLOW_VENTILATION', system, airInlets };
+    if (system.kind === 'FIXED_RESIDENTIAL_SINGLE_FLOW_SUPPLY') return { id: 'ventilation', kind: 'FIXED_SUPPLY_FLOW_VENTILATION', system, airInlets };
     if (system.kind === 'ASSESSED_HYGRO_RESIDENTIAL_SINGLE_FLOW_EXTRACTION') return { id: 'ventilation', kind: 'ASSESSED_HYGRO_SINGLE_FLOW_VENTILATION', system, airInlets,
       ...(assessedVentilationYear === undefined ? {} : { assessedVentilationYear }) };
     return { id: 'ventilation', kind: 'FIXED_SINGLE_FLOW_VENTILATION', system, airInlets };
@@ -2519,10 +2526,10 @@ function authorCompactHouse(input: CompactResidentialConstructionInput,
       authorCompactFixedSingleFlow(selected.ventilation, buildingId, groupId).system).provenance : undefined;
   const durationProvenance = fixedDurationProvenance === undefined ? {} : { fixedSfPeakDuration: fixedDurationProvenance };
   // Each of several systems has its own references.
-  const ventilationClaims = several === undefined ? [] : severalExtractionAssumptions(selected.ventilation,
-    authorCompactVentilation(oneSystem(selected.ventilation), buildingId, groupId).system, graphPaths.ventilation);
+  const ventilationClaims = [...supplyFlowAssumptions(selected.ventilation, graphPaths.ventilation),
+    ...severalExtractionAssumptions(selected.ventilation, installed.system, graphPaths.ventilation)];
   const callerAssumptions = (entries: ReadonlyArray<readonly [string, string] | readonly [string, string, string]>) => {
-    for (const [path, reference, description] of [...entries.filter(([path]) => several === undefined || !path.startsWith(`${graphPaths.ventilation}.system`)), ...ventilationClaims])
+    for (const [path, reference, description] of [...entries.filter(([path]) => ventilationClaims.length === 0 || !path.startsWith(`${graphPaths.ventilation}.system`)), ...ventilationClaims])
       assumptions.push({ inputPath: path, basis: 'CALLER_ASSUMPTION', source: reference,
         description: description ?? `Explicit compact input or selected initial convention: ${path}.` });
     if (twoStorey !== undefined) assumptions.push({ inputPath: 'building.zones[0].infiltrationGeometry.pressureHeightBand',
@@ -2841,9 +2848,9 @@ function authorCompactHouse(input: CompactResidentialConstructionInput,
         hotWaterComponent = { id: 'hot-water', kind: 'DIRECT_JOULE_TANK_HOT_WATER', system: directJouleTank,
           start: { thc: { carry: { generatorId: ecsGenerator.generatorId, generationId: ecsGenerationId, remainingEnergy: wattHours(0) },
             undersizedHours: 0, directJouleTank: tankStart } } };
-        dhSeeds = system.kind === 'FIXED_RESIDENTIAL_DOUBLE_FLOW' ? selected.initial.thDStartupSeeds.map(seed => {
+        dhSeeds = blowsAirIn(system) ? selected.initial.thDStartupSeeds.map(seed => {
           if (typeof seed.previousSupplyDensityKgPerM3 !== 'number' || !positive(seed.previousSupplyDensityKgPerM3))
-            throw new Error('Declare the actual Th-D double-flow predecessor density.');
+            throw new Error('Declare the Th-D density of the blown-in air before the start.');
           return { air: celsiusToKelvin(celsius(seed.airC)), resolution: celsiusToKelvin(celsius(seed.resolutionC)),
             mass: celsiusToKelvin(celsius(seed.massC)), groupHumidity: kilogramsPerKilogram(seed.humidityKgPerKg),
             previousSupplyDensity: kilogramsPerCubicMeter(seed.previousSupplyDensityKgPerM3) };
@@ -2862,9 +2869,9 @@ function authorCompactHouse(input: CompactResidentialConstructionInput,
         hotWaterComponent = { id: 'hot-water', kind: 'THERMODYNAMIC_WATER_HEATER', system: thermodynamicWaterHeater,
           start: { thc: { carry: { generatorId: thermodynamicWaterHeater.generator.generatorId, generationId: ecsGenerationId,
             remainingEnergy: cetStart.unservedDrawCarry }, undersizedHours: 0, thermodynamicWaterHeater: cetStart } } };
-        dhSeeds = system.kind === 'FIXED_RESIDENTIAL_DOUBLE_FLOW' ? selected.initial.thDStartupSeeds.map(seed => {
+        dhSeeds = blowsAirIn(system) ? selected.initial.thDStartupSeeds.map(seed => {
           if (typeof seed.previousSupplyDensityKgPerM3 !== 'number' || !positive(seed.previousSupplyDensityKgPerM3))
-            throw new Error('Declare the actual Th-D double-flow predecessor density.');
+            throw new Error('Declare the Th-D density of the blown-in air before the start.');
           return { air: celsiusToKelvin(celsius(seed.airC)), resolution: celsiusToKelvin(celsius(seed.resolutionC)),
             mass: celsiusToKelvin(celsius(seed.massC)), groupHumidity: kilogramsPerKilogram(seed.humidityKgPerKg),
             previousSupplyDensity: kilogramsPerCubicMeter(seed.previousSupplyDensityKgPerM3) };
@@ -2885,7 +2892,7 @@ function authorCompactHouse(input: CompactResidentialConstructionInput,
       ...(i.heatingBackup === undefined ? [] : [[`${graphPaths.heating}.heatingBackup`, i.heatingBackup.source, `Explicit compact input or selected initial convention: thc.heatingBackup.`] as const, [`${graphPaths.heating}.heatingBackup`, i.heatingBackup.source, `Explicit compact input or selected initial convention: dh.heatingBackup.`] as const]),
 ['building.location', selected.site.department], ['building.envelope', g.source],
       ...declaredHygroAssumptions(v, graphPaths.ventilation),
-      [`${graphPaths.ventilation}.system`, v.kind === 'FIXED_SINGLE_FLOW' || v.kind === 'FIXED_DOUBLE_FLOW' ? v.productReference : v.certificationReference, `Explicit compact input or selected initial convention: dh.system.`],
+      [`${graphPaths.ventilation}.system`, 'productReference' in v ? v.productReference : v.certificationReference, `Explicit compact input or selected initial convention: dh.system.`],
       [`${graphPaths.heating}.installation`, i.source, `Explicit compact input or selected initial convention: thc.heatingInstallation.`], [`${graphPaths.heating}.installation`, i.source, `Explicit compact input or selected initial convention: dh.heatingInstallation.`],
       [`${graphPaths.heatingEmitter}`, i.radiatorEmitter.source, `Explicit compact input or selected initial convention: thc.emitter.`], [`${graphPaths.heatingEmitter}`, i.radiatorEmitter.source, `Explicit compact input or selected initial convention: dh.emitter.`],
       [`${graphPaths.heatingGenerator}`, productSource, `Explicit compact input or selected initial convention: thc.generators.heating.`], [`${graphPaths.heating}.installation.generator`, productSource, `Explicit compact input or selected initial convention: dh.heatingInstallation.generator.`],
@@ -3082,7 +3089,7 @@ function authorCompactHouse(input: CompactResidentialConstructionInput,
     callerAssumptions([['building.location', selected.site.department],
       ['building.envelope', g.source],
       ...compactBahiaCallerAssumptions(v, graphPaths), ...declaredHygroAssumptions(v, graphPaths.ventilation),
-      ...(isDeclaredHygro(v) ? [] : v.kind === 'FIXED_SINGLE_FLOW' ? [[`${graphPaths.ventilation}.system`, v.productReference, `Explicit compact input or selected initial convention: dh.system.`], [`${graphPaths.ventilation}.system.extract`, v.extract.flowReference, `Explicit compact input or selected initial convention: dh.system.extract.`],
+      ...(isDeclaredHygro(v) || isSupplyFlow(v) ? [] : v.kind === 'FIXED_SINGLE_FLOW' ? [[`${graphPaths.ventilation}.system`, v.productReference, `Explicit compact input or selected initial convention: dh.system.`], [`${graphPaths.ventilation}.system.extract`, v.extract.flowReference, `Explicit compact input or selected initial convention: dh.system.extract.`],
         [`${graphPaths.ventilation}.system.fans`, v.fans.reference, `Explicit compact input or selected initial convention: dh.system.fans.`], [`${graphPaths.ventilation}.airInlets`, v.inlets.reference, `Explicit compact input or selected initial convention: dh.airInlets.`]] as const : v.kind === 'FIXED_DOUBLE_FLOW'
         ? [[`${graphPaths.ventilation}.system`, v.productReference, `Explicit compact input or selected initial convention: dh.system.`], [`${graphPaths.ventilation}.system.supply`, v.supply.reference, `Explicit compact input or selected initial convention: dh.system.supply.`], [`${graphPaths.ventilation}.system.extract`, v.extract.reference, `Explicit compact input or selected initial convention: dh.system.extract.`],
           [`${graphPaths.ventilation}.system.fans`, v.fans.reference, `Explicit compact input or selected initial convention: dh.system.fans.`], [`${graphPaths.ventilation}.system.exchanger`, v.exchanger.reference, `Explicit compact input or selected initial convention: dh.system.exchanger.`],
@@ -3432,7 +3439,7 @@ function authorCompactHouse(input: CompactResidentialConstructionInput,
   // REQ-055/078: transport the actual installed fans; shared native modes retain their own source gates/history.
   const { fan: ceilingFan, refused: refusedFan } = fans.author(`${buildingId}-ceiling-fan`, { groupId, area: hpGroup.area, volume: cubicMeters(volume) });
   if (refusedFan !== undefined) return { status: 'invalid', reasons: [refusedFan] };
-  const sharedDhSeeds = system.kind === 'FIXED_RESIDENTIAL_DOUBLE_FLOW'
+  const sharedDhSeeds = blowsAirIn(system)
     ? numericalStartupSeeds.map((seed, index) => ({ ...seed,
       // REQ-051/052: each caller density was checked before assembly; retain the fifth coordinate.
       previousSupplyDensity: kilogramsPerCubicMeter(hp.initial.thDStartupSeeds[index].previousSupplyDensityKgPerM3!) }))
@@ -3447,7 +3454,7 @@ function authorCompactHouse(input: CompactResidentialConstructionInput,
   callerAssumptions([['building.location', selected.site.department],
     ['building.envelope', g.source],
     ...compactBahiaCallerAssumptions(v, graphPaths), ...declaredHygroAssumptions(v, graphPaths.ventilation),
-    ...(isDeclaredHygro(v) ? [] : isCompactAssessedHygro(v) ? [[`${graphPaths.ventilation}.system.extract.assessment.certification`, v.certificationReference, `Explicit compact input or selected initial convention: dh.system.extract.assessment.certification.`],
+    ...(isDeclaredHygro(v) || isSupplyFlow(v) ? [] : isCompactAssessedHygro(v) ? [[`${graphPaths.ventilation}.system.extract.assessment.certification`, v.certificationReference, `Explicit compact input or selected initial convention: dh.system.extract.assessment.certification.`],
       ELECTROFILTER_ABSENT] as const : v.kind === 'FIXED_DOUBLE_FLOW'
       ? [[`${graphPaths.ventilation}.system`, v.productReference, `Explicit compact input or selected initial convention: dh.system.`], [`${graphPaths.ventilation}.system.supply`, v.supply.reference, `Explicit compact input or selected initial convention: dh.system.supply.`], [`${graphPaths.ventilation}.system.extract`, v.extract.reference, `Explicit compact input or selected initial convention: dh.system.extract.`],
         [`${graphPaths.ventilation}.system.fans`, v.fans.reference, `Explicit compact input or selected initial convention: dh.system.fans.`], [`${graphPaths.ventilation}.system.exchanger`, v.exchanger.reference, `Explicit compact input or selected initial convention: dh.system.exchanger.`],

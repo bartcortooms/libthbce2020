@@ -15,6 +15,12 @@ export class ResidentialDuctReferenceSurfaceError extends Error {
   }
 }
 
+/** The duct networks of each kind of ventilation. */
+const CIRCUITS = {
+  FIXED_RESIDENTIAL_SINGLE_FLOW_EXTRACTION: ['extract'], ASSESSED_HYGRO_RESIDENTIAL_SINGLE_FLOW_EXTRACTION: ['extract'],
+  FIXED_RESIDENTIAL_DOUBLE_FLOW: ['extract', 'supply'], FIXED_RESIDENTIAL_SINGLE_FLOW_SUPPLY: ['supply'],
+} as const satisfies Record<string, readonly ('extract' | 'supply')[]>;
+
 /**
  * Bind only the conventional whole-dwelling circuits. DECLARED duct geometry and
  * AMB-053's explicit heated-volume leakage-ratio election are independent inputs.
@@ -25,8 +31,8 @@ export function requireResidentialDuctReferenceSurface(system: unknown,
   if (system === null || typeof system !== 'object') return;
   const circuits = system as { kind?: unknown; extract?: { ducts?: { kind?: unknown; dwellingShab?: unknown } };
     supply?: { ducts?: { kind?: unknown; dwellingShab?: unknown } } };
-  if (circuits.kind !== 'FIXED_RESIDENTIAL_SINGLE_FLOW_EXTRACTION' &&
-      circuits.kind !== 'ASSESSED_HYGRO_RESIDENTIAL_SINGLE_FLOW_EXTRACTION' && circuits.kind !== 'FIXED_RESIDENTIAL_DOUBLE_FLOW') return;
+  const directions = typeof circuits.kind === 'string' && Object.hasOwn(CIRCUITS, circuits.kind) ? CIRCUITS[circuits.kind as keyof typeof CIRCUITS] : undefined;
+  if (directions === undefined) return;
   const others = (system as { otherSystems?: unknown }).otherSystems;
   if (Array.isArray(others)) others.forEach((unit: unknown, index) => {
     if (unit === null || typeof unit !== 'object') return;
@@ -36,7 +42,6 @@ export function requireResidentialDuctReferenceSurface(system: unknown,
       throw new ResidentialDuctReferenceSurfaceError(`otherSystems[${index}].${error.inputPath}`, error.missing, error.message);
     }
   });
-  const directions = circuits.kind === 'FIXED_RESIDENTIAL_DOUBLE_FLOW' ? ['extract', 'supply'] as const : ['extract'] as const;
   for (const direction of directions) {
     const ducts = circuits[direction]?.ducts;
     if (ducts?.kind !== 'CONVENTIONAL_SINGLE_MOUTH') continue;

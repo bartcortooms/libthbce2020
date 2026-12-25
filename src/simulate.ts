@@ -1,7 +1,7 @@
 import { weatherFor } from './climate.js'
 import { planOf, type Study } from './study.js'
 import { indicators, measures, type Indicator, type Report, type RawIndicators } from './report.js'
-import { extractionsOf } from './extractions.js'
+import { extractionsOf, supplyOf } from './extractions.js'
 import { record, type Recording } from './recording.js'
 import { evaluateComposedResidential } from './method/authoring/residential-composed-evaluation.js'
 import { evaluateResidentialBbio } from './method/authoring/residential-evaluation-house.js'
@@ -49,10 +49,10 @@ const withTankOutside = (installation: { components?: readonly object[] } | unde
   outsideTankStatements(installation?.components ?? []).map(statement => ({ ...statement, basis: 'CALLER_ASSUMPTION' }))
 
 /** Only beside a result that uses the installed ventilation, so the declaration has passed its checks. */
-function reportedExtractions({ dh, finalEnergy }: RawIndicators, request: Parameters<typeof extractionsOf>[0]): Pick<Report, 'extractions'> {
+function reportedVentilation({ dh, finalEnergy }: RawIndicators, request: Parameters<typeof extractionsOf>[0]): Pick<Report, 'extractions' | 'supply'> {
   if (dh?.status !== 'computed' && finalEnergy?.status !== 'computed') return {}
-  const extractions = extractionsOf(request)
-  return extractions.length === 0 ? {} : { extractions }
+  const extractions = extractionsOf(request), supply = supplyOf(request)
+  return { ...(extractions.length === 0 ? {} : { extractions }), ...(supply === undefined ? {} : { supply }) }
 }
 
 /**
@@ -80,7 +80,7 @@ export async function simulate(study: Study, options: SimulationOptions = {}): P
     // Detach small public summaries. Device checkpoints and the full weather
     // years stay internal and are never cloned or serialized into the report.
     return { ...metadata, ...structuredClone({ scenario, actualEquipment, assumptions: [...withRevealsUncounted(assumptions, request.building), ...withTankOutside(request.installation)], assumptionWarnings, limits,
-      ...measures(result) }), ...reportedExtractions(result, request), ...finish(result) }
+      ...measures(result) }), ...reportedVentilation(result, request), ...finish(result) }
   }
 
   const raw: RawIndicators = {}
