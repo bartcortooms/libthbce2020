@@ -8,12 +8,13 @@ Each version says what it changes in **calculated results** and in **declaration
 
 - **The cooling season can start earlier**, because a hot hour counts its whole excess above the cooling setpoint. The text prints a factor there that halves it, which we take for a copying error: the line for cold has the indicator of cold in that factor, and the lines for heat have it too. The cooling need in spring is usually the same or higher. (AMB-036, [#68](https://github.com/bartcortooms/libthbce2020/issues/68))
 
-Of the 21 examples five change: `air-air` (Cep 136.9 to 138.4) and `floor-cooling` (Cep 143.1 to 144.6), and by less than 0.4 points of Bbio `shutters`, `collective` and `parts`.
+Of the 21 earlier examples five change: `air-air` (Cep 136.9 to 138.4) and `floor-cooling` (Cep 143.1 to 144.6), and by less than 0.4 points of Bbio `shutters`, `collective` and `parts`.
 
 ### Declarations and interface
 
 Added:
 
+- **A solar water heater for one home**, tested as one kit of collectors, pump and tank, with an electric element in the tank, beside electric heaters. `installation.domesticHotWater.kind: 'SOLAR_STORAGE'` declares it, and `exampleSolarWater()` is an example. Each month of `finalEnergy.detail` and the year have its heat from the sun, its backup, its pump, its losses and the heat above the highest temperature of the tank in `solarWaterHeater`. Hourly exports have two new columns at the end. No earlier declaration changes. (AMB-120 to AMB-129, [the guide](docs/solar-water.md), [#191](https://github.com/bartcortooms/libthbce2020/issues/191))
 - `withBbioProfile(study, profile)` calculates Bbio with one or two of our own hypotheses, to compare it with the published rules: windows that can also be opened outside the cooling season, and simplified thermal bridges in the sun of a horizontal surface. Off by default. `bbioProfileOf`, `report.bbio.detail.comparison`, `bbio.comparisonProfile` in a declaration and `--bbio-profile` go with it. ([the comparison](docs/comfort-comparison.md#the-same-for-bbio), [#66](https://github.com/bartcortooms/libthbce2020/issues/66), [#67](https://github.com/bartcortooms/libthbce2020/issues/67))
 
 Changed:

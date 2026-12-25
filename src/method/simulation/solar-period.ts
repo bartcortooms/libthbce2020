@@ -4,7 +4,7 @@ import type { SolarHour } from './solar-tank-hour.js';
 export interface SolarWaterHeaterPeriod {
   /** Sunlight on all the collectors, after shading. */
   sunlightWh: number;
-  /** Heat of the loop into the tank. Below 0 in an hour where the pump runs and the loop cools the tank. */
+  /** Heat of the loop into the tank, with the half of the pump's power that warms the liquid. */
   sunHeatWh: number;
   /** Heat of the electric element, which is also its electricity. */
   backupHeatWh: number;

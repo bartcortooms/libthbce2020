@@ -8,13 +8,13 @@ import { celsius, celsiusToKelvin, type Kelvin } from '../../utils/units.js';
 import type { DhStorageTemperatures } from './dh-joule-storage.js';
 import { programmingAllows } from './dh-indirect-hp-storage.js';
 
-/** Table 282: heat of one litre of water, in Wh/(L·K). */
+/** Table 281 (p. 1090): heat of one litre of water, in Wh/(L·K). */
 const HEAT_WH_PER_LITRE_K = 1.163;
 /** Eq. 1948 (p. 1156): set temperature of a tank for hot water only. */
 export const SOLAR_TANK_SETPOINT_C = 55;
 /** P. 1092: every zone before the first hour. */
 export const SOLAR_TANK_FIRST_WATER_C = 50;
-/** Table 282 (p. 1087) and p. 1091: f_aux is the share of the two upper zones, with the element in the third (AMB-125). */
+/** Table 281 (p. 1087) and p. 1091: f_aux is the share of the two upper zones, with the element in the third (AMB-125). */
 const ELEMENT_ZONE = 3;
 /** A limit of the arithmetic only, in Wh and in K. */
 const ROUNDING = 1e-9;

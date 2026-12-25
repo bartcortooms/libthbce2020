@@ -36,11 +36,12 @@ Expect a residual close to zero apart from rounding. A negative standing loss me
 
 | Hourly fields | Interpretation |
 | --- | --- |
-| `kind` | `DIRECT_JOULE`, `THERMODYNAMIC_WATER_HEATER` or `SHARED_HEAT_PUMP`. Instantaneous systems omit `storage`. |
+| `kind` | `DIRECT_JOULE`, `SOLAR`, `THERMODYNAMIC_WATER_HEATER` or `SHARED_HEAT_PUMP`. Instantaneous systems omit `storage`. |
 | `baseControlActive`, `backupControlActive` | Programme and thermostat decisions. An active controller can still request zero heat. |
 | `controllerRequestWh`, `unservedChargeWh` | Combined generator requests and charging shortfalls for that hour. A backup can cover a shortfall at the main source even when the sum of shortfalls is positive. Only heat actually injected enters the cylinder balance. Only unserved draws carry into the next draw request. |
 | `baseChargeWh`, `backupChargeWh`, `suppliedChargeWh` | Heat injected by each source and their total. Add the sources once. A direct electric cylinder's main element is its base. Backup fields appear only for an integrated cylinder backup, including hours when it supplies zero. |
 | `deliveredDrawWh` | The same withdrawal shown under `services.ecs.suppliedWh`. This can include a previously unmet draw. |
+| `solar` | Only with a [solar water heater](solar-water.md), whose base charge is the heat of the sun: `sunlightWh` on the collectors, `pumpWh`, and `stoppedAtMaximum` in an hour in which the full tank kept the pump off. |
 | `ambientC` | The temperature used to compute standing losses. It can differ from the room and outdoor temperatures. |
 
 Compare sums against `finalEnergy.detail.monthly[i].tankCharge` and `finalEnergy.detail.annual.tankCharge`. The period fields drop the `Wh` suffix, with `unservedChargeWh` named `unservedChargeDiagnostic`. For an installed backup compare its injected heat with `integratedTankBackup.supplied` in the same period. Temperatures and controller states describe individual hours.

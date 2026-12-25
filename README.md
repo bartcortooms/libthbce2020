@@ -51,6 +51,7 @@ Each guide works through one question with numbers you can reproduce. The guides
 | What if hot water takes priority over heating? | [Heat-pump dispatch](docs/air-water-hour.md) |
 | Why does a log stove reduce Cep but increase total imports? | [Wood and electric panels](docs/logs.md) |
 | How much gas goes to the taps? | [Combi and separate water heaters](docs/gas-water.md) |
+| How much hot water can the sun heat? | [Solar water heater](docs/solar-water.md) |
 | Why does the tank charge when the taps are closed? | [Four-layer cylinder balance](docs/storage.md) |
 | Which uses receive roof generation? | [Two heat pumps and PV](docs/floor-pv.md) |
 | What does an extra corner cost in heat loss? | [Draw a plan and inspect its surfaces](docs/drawing.md) |

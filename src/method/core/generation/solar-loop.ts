@@ -40,7 +40,7 @@ export interface SolarLoopConditions {
 export interface SolarLoopHour {
   /** Why the pump runs or stands still in this hour. */
   readonly state: 'RUNNING' | 'TOO_LITTLE_SUN' | 'TANK_AT_ITS_MAXIMUM';
-  /** Heat into the tank. Below 0 if the pump runs while the loop cools the tank, as printed (p. 1169). */
+  /** Heat into the tank. With long pipes it can be below 0 while the pump runs, as printed (p. 1169). Not for a kit. */
   readonly heatWh: number;
   readonly pumpWh: number;
   /** Mean temperature the loop has if the pump runs, θm. */

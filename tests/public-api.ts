@@ -70,7 +70,7 @@ export async function inspect() {
   const airWater: AirWaterHeatingHour | undefined = report.hours.energy[0]?.airWater
   const gasC: GasWaterHeaterHour | undefined = report.hours.energy[0]?.gasWaterHeater
   const gasD: GasWaterHeaterHour | undefined = report.hours.comfort[0]?.gasWaterHeater
-  const sun: SolarWaterHeaterPeriod | undefined = report.finalEnergy.status === 'computed' ? report.finalEnergy.detail.annual.solarWaterHeater : undefined
+  const sun: SolarWaterHeaterPeriod | undefined = report.finalEnergy?.status === 'computed' ? report.finalEnergy.detail.annual.solarWaterHeater : undefined
   const storage: StorageHour | undefined = report.hours.energy[0]?.storage
   const comfortLine: ComfortLedgerEntry | undefined = report.hours.comfortLedger?.[0]
   const next = await simulate(compileBioclimatic(shell, site))
