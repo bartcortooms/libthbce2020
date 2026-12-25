@@ -22,6 +22,7 @@ import {
   limits,
   mostGlass,
   objection,
+  onCompass,
   rounded,
   read,
   sideNames,
@@ -33,7 +34,7 @@ import {
 } from './own.ts'
 import { describedMassing } from './own-massing.ts'
 import { howFar } from './estimate.ts'
-import { setBackM } from './own-glass.ts'
+import { setBackOf } from './own-glass.ts'
 import { shifted, shiftKey, shiftQuestion, wayChoice } from './own-neighbour.ts'
 import { planOf, sideWords } from './own-plan.ts'
 import { nearest, Refused } from './plan-house.ts'
@@ -42,6 +43,7 @@ import { garageLine, guessesOf, lostWords, placesWindows, wallsLine, windowsLine
 import { rangeBox, undecided } from './own-range.ts'
 import { asksRecharge, hasTank, hoursOpen, rechargeable, rechargeHours } from './own-water.ts'
 import { mostLiving, reach } from './rooms.ts'
+import { openFiles } from './open.ts'
 import { phone } from './screen.ts'
 import type { WaterWord } from './equipment.ts'
 import type { Answer, Answers, Beside, Corner, Decision, Described, Own, SideName } from './own.ts'
@@ -221,6 +223,15 @@ function dropPlan() {
   dropped = own
   draw()
 }
+/** Chooses the file of a plan. What is wrong with it is said where every file is opened. */
+const chooseHome = () => {
+  const input: HTMLInputElement = h('input', {
+    type: 'file',
+    accept: '.sh3d',
+    onchange: () => void openFiles([...input.files!])
+  })
+  input.click()
+}
 /** The way to the plan, beside the questions it takes over. */
 const planEntry = ({ plan }: Described) => [
   h(
@@ -232,6 +243,16 @@ const planEntry = ({ plan }: Described) => [
     ),
     ' ',
     h('small', L('murs, fenêtres et porte à leur place', 'walls, windows and door in their place'))
+  ),
+  h(
+    'p.withNote.toPlan',
+    h(
+      'button.second',
+      { type: 'button', 'data-key': 'open-plan', onclick: chooseHome },
+      L('Ouvrir un plan Sweet Home 3D', 'Open a Sweet Home 3D plan')
+    ),
+    ' ',
+    h('small', L('fichier .sh3d, qui reste chez vous', '.sh3d file, which stays with you'))
   ),
   plan
     ? h(
@@ -343,7 +364,7 @@ function shapeQuestions({ own, answers, plan }: Described) {
           .map((words, i): Option<number> => [i * 45, words])
           .filter(([angle]) => !slopes || angle % 90 === 0)
           // The plan turns by smaller steps.
-          .concat(front % 45 ? [[front, `${bearings()[Math.round(front / 45) % 8]}, ${front}°`]] : [])
+          .concat(front % 45 ? [[front, `${bearings()[Math.round(front / 45) % 8]}, ${onCompass(front)}°`]] : [])
       ),
       mark(own, 'front')
     ),
@@ -678,10 +699,11 @@ function rechargeQuestion(own: Own, answers: Answers) {
 /** What the form counts and does not ask, in words. */
 const productWords = (inputs: Inputs) => {
   const { solar, light } = typicalGlazing,
-    { doorM2 } = describedBy(inputs)
+    { doorM2, shape } = describedBy(inputs),
+    back = setBackOf(shape.wallThicknessM)
   return L(
-    `Supposés aussi : un vitrage courant (Sw ${n(solar, 2)}, TLw ${n(light, 2)}), placé ${n(setBackM * 100, 0)} cm derrière la face du mur, qui lui fait de l’ombre. Une porte d’entrée de ${n(doorM2, 1)} m² (Ud ${n(typicalDoor.uValue, 1)})${inputs.shutters ? ` et un coffre de volet dans le mur au-dessus de chaque fenêtre (Uc ${n(typicalBox.uValue.inWall, 1)})` : ''}. La porte${inputs.shutters ? ' et les coffres comptent' : ' compte'} avec les murs. Les jonctions entre murs, sols, toit et fenêtres sont supposées courantes.`,
-    `Assumed as well: common glazing (Sw ${n(solar, 2)}, TLw ${n(light, 2)}), set ${n(setBackM * 100, 0)} cm behind the face of the wall, which shades it. An entrance door of ${n(doorM2, 1)} m² (Ud ${n(typicalDoor.uValue, 1)})${inputs.shutters ? ` and a shutter box in the wall above each window (Uc ${n(typicalBox.uValue.inWall, 1)})` : ''}. The door${inputs.shutters ? ' and the boxes count' : ' counts'} with the walls. The junctions between walls, floors, roof and windows are assumed to be usual ones.`
+    `Supposés aussi : un vitrage courant (Sw ${n(solar, 2)}, TLw ${n(light, 2)}), placé ${n(back * 100, 0)} cm derrière la face du mur, qui lui fait de l’ombre. Une porte d’entrée de ${n(doorM2, 1)} m² (Ud ${n(typicalDoor.uValue, 1)})${inputs.shutters ? ` et un coffre de volet dans le mur au-dessus de chaque fenêtre (Uc ${n(typicalBox.uValue.inWall, 1)})` : ''}. La porte${inputs.shutters ? ' et les coffres comptent' : ' compte'} avec les murs. Les jonctions entre murs, sols, toit et fenêtres sont supposées courantes.`,
+    `Assumed as well: common glazing (Sw ${n(solar, 2)}, TLw ${n(light, 2)}), set ${n(back * 100, 0)} cm behind the face of the wall, which shades it. An entrance door of ${n(doorM2, 1)} m² (Ud ${n(typicalDoor.uValue, 1)})${inputs.shutters ? ` and a shutter box in the wall above each window (Uc ${n(typicalBox.uValue.inWall, 1)})` : ''}. The door${inputs.shutters ? ' and the boxes count' : ' counts'} with the walls. The junctions between walls, floors, roof and windows are assumed to be usual ones.`
   )
 }
 

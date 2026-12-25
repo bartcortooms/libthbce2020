@@ -5,7 +5,9 @@ import { L, setLanguage } from './i18n.ts'
 import { state, adopt, draw, go, emit, onScreen } from './store.ts'
 import { declare, defaults, exampleStudy } from './model.ts'
 import { buildingName, contentOf, openStudy, whyNot, withResults, writeStudy } from './rsee.ts'
-import { recognise, refuseBinary } from './recognise.ts'
+import { houseOfHome } from './plan-import-brief.ts'
+import { holdsHome, homeXmlOf } from './plan-import-zip.ts'
+import { canBeHome, recognise, refuseBinary } from './recognise.ts'
 import { toHeadline } from './screen.ts'
 import { readLink } from './studies.ts'
 import { untouched } from './houses.ts'
@@ -54,6 +56,21 @@ const savedHouse = (
   from: reference ? { inputs: reference, files: files.reference ?? {} } : undefined
 })
 
+/** A house drawn in Sweet Home 3D. It becomes the visitor's described house, and opens on its plan. */
+function homeHouse(xml: string): Entered {
+  const { brief, content, inputs } = houseOfHome(xml)
+  return {
+    made: { origin: 'described', name: '', content, inputs, files: {}, brief },
+    view: { drawing: true }
+  }
+}
+/** The text of a Sweet Home 3D file, or nothing when the file is something else. */
+async function homeIn(file: File, start: string) {
+  if (!canBeHome(file.name, start)) return
+  const bytes = new Uint8Array(await file.arrayBuffer())
+  return /\.sh3d$/i.test(file.name) || holdsHome(bytes) ? homeXmlOf(bytes) : undefined
+}
+
 /** Text that was chosen, dropped or pasted, as an open house. Nothing when the visitor gives up on the way. */
 async function take(
   name: string,
@@ -63,6 +80,7 @@ async function take(
 ): Promise<Entered | 'weather' | undefined> {
   const found = recognise(name, text)
   if (found.kind === 'weather') return 'weather'
+  if (found.kind === 'home') return homeHouse(text)
   if (found.kind === 'rsee') {
     const study = await openStudy(text, buildings => askBuilding(name, buildings))
     if (!study) return
@@ -114,13 +132,15 @@ export async function openFiles(files: File[]) {
         years.push(file)
         continue
       }
-      refuseBinary(file.name, await startOf(file))
+      const start = await startOf(file)
       // A long file holds the page while it is read: the page says so first.
       if (file.size > 3e6) {
         say()
         await painted()
       }
-      const text = await file.text()
+      const drawn = await homeIn(file, start)
+      if (drawn === undefined) refuseBinary(file.name, start)
+      const text = drawn ?? (await file.text())
       if (mine !== turn) return
       quiet = () => {
         clearTimeout(slow)
@@ -146,9 +166,15 @@ export async function openFiles(files: File[]) {
   setTimeout(() => document.getElementById('open-file')?.focus())
 }
 function enter({ made, view }: Entered) {
-  go({ ...view, panel: '', sheet: '' })
+  // The editor of a plan belongs to the house: it opens once that house is on screen.
+  const { drawing, ...rest } = view
+  go({ ...rest, panel: '', sheet: '' })
   adopt(made)
-  toHeadline()
+  if (!drawing) return toHeadline()
+  go({ describing: true, drawing })
+  scrollTo(0, 0)
+  // A sheet that was open gives the keyboard back to where it was, after this.
+  setTimeout(() => document.querySelector<HTMLElement>('.planEditor h2')?.focus({ preventScroll: true }))
 }
 
 // ---- The question of a file with several buildings
@@ -297,6 +323,10 @@ export function openSheet(): Opened {
       h('h3', L('S’ouvrent aussi', 'These open too')),
       h(
         'ul.plainList',
+        h(
+          'li',
+          L('un plan de maison dessiné dans Sweet Home 3D (.sh3d)', 'a house plan drawn in Sweet Home 3D (.sh3d)')
+        ),
         h('li', L('une maison enregistrée depuis l’Atelier (.json)', 'a house saved from the Atelier (.json)')),
         h(
           'li',

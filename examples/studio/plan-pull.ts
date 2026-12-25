@@ -1,6 +1,6 @@
 // Pulling and nudging on the plan: walls, corners, openings and the north, by mouse, by finger and with the arrow keys.
 import { draw, state } from './store.ts'
-import { along, cm, cutCorner, indexOf, lengthOf, outward, pullWall, Refused, sideOf, wallM } from './plan-house.ts'
+import { along, cm, cutCorner, indexOf, lengthOf, outward, pullWall, Refused, sideOf } from './plan-house.ts'
 import { settleGarage } from './plan-garage.ts'
 import { keepOn } from './plan-openings.ts'
 import { dial, frame, takesOpenings, underRoof } from './plan-sheet.ts'
@@ -77,11 +77,11 @@ function roofPulled(id: string, from: XY, to: XY, plan: Floor) {
     same = own.wall === plan.walls[i].id,
     start = placeIn(plan, i, from),
     { v } = placeIn(plan, i, to),
-    { pitch, knee } = roomNow(),
+    { pitch, knee, thick } = roomNow(),
     steep = Math.tan((pitch * Math.PI) / 180),
     sill = same
       ? own.sill + (v - start.v) * steep
-      : knee + (v - wallM) * steep - (own.h * Math.sin((pitch * Math.PI) / 180)) / 2
+      : knee + (v - thick) * steep - (own.h * Math.sin((pitch * Math.PI) / 180)) / 2
   return tried(next => {
     const opening = next.openings.find(item => item.id === id)!
     Object.assign(opening, {
@@ -180,7 +180,7 @@ function nudge(kind: Grab, id: string, dx: number, dy: number) {
       by = dx * nx + dy * ny,
       act = (far: number) => (next: Floor) => pullWall(next, i, far),
       // Upstairs a wall stands above the wall below or steps well back: nothing between the two can be.
-      leap = Math.sign(by) * leastStep
+      leap = Math.sign(by) * leastStep(seen().plan)
     if (by) change(act(desk.upstairs && !can(() => tried(act(by))) && can(() => tried(act(leap))) ? leap : by))
   }
   const slide = (item: { wall: string; at: number; assumed?: boolean }) => {

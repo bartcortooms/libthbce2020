@@ -10,6 +10,7 @@ import { compared, write } from '../examples/studio/own.ts'
 import { snapshot } from '../examples/studio/studies.ts'
 import { rowOf } from '../examples/studio/tools.ts'
 import { syntheticRsee } from '../tests/rsee-fixture.js'
+import { box, compass, home, opening, ring, room, zip } from '../tests/sweet-home-fixture.js'
 
 const address = new URL('../dist/studio.html', import.meta.url).href
 const widths = [
@@ -3250,6 +3251,100 @@ describe('The list of settings', () => {
     await page.waitForTimeout(4000)
     expect(await held.evaluate(node => node.isConnected)).toBe(true)
     await page.mouse.up()
+    await close()
+  })
+})
+
+describe('A house drawn in Sweet Home 3D', () => {
+  const file = (name, entries) => ({ name, mimeType: 'application/octet-stream', buffer: Buffer.from(zip(entries)) }),
+    inside = [[20, 20], [980, 20], [980, 780], [20, 780]], // prettier-ignore
+    drawn = ring(box) + room('Séjour', inside) + opening('Fenêtre', 300, 790, 120, 135, 90),
+    house = more => file('maison.sh3d', [['Home.xml', home(drawn + more)]])
+  const chooseBeside = async (page, chosen) => {
+    await fromMenu(page, 'entry')
+    await calculated(page)
+    const picker = page.waitForEvent('filechooser')
+    await page.locator('[data-key="open-plan"]').focus()
+    await page.keyboard.press('Enter')
+    await (await picker).setFiles(chosen)
+  }
+  for (const size of [widths[0], widths[2]])
+    for (const language of ['fr', 'en'])
+      it(
+        `${size[0]} px, ${language}: opens on its plan and asks what it cannot know`,
+        { timeout: 120000 },
+        async () => {
+          const { page, errors, close } = await visit(size, language)
+          await chooseBeside(page, house(compass(20) + opening('Porte de garage', 700, 790, 240, 200, 0)))
+          await page.locator('.planBrief').waitFor()
+          await calculated(page)
+          await sound(page, 'the plan of a file')
+          expect(await page.evaluate(() => document.activeElement.tagName)).toBe('H2')
+          // What the file says is dark, and what it does not say is grey.
+          const grey = id => page.locator(id).evaluate(node => node.classList.contains('guess'))
+          expect([await grey('#import-front'), await grey('#plan-front'), await grey('#plan-thick')]).toEqual([true, false, false]) // prettier-ignore
+          expect(await page.locator('#plan-thick').inputValue()).toBe('20')
+          await page.locator('#import-front').selectOption('right')
+          expect(await grey('#import-front')).toBe(false)
+          await page.locator('[data-key="import-garage-yes"]').click()
+          expect(await page.locator('.planBrief').innerText()).toMatch(/garage[”» ]/)
+          await sound(page, 'the answers')
+          await page.locator('[data-key="import-close"]').click()
+          expect(await page.locator('.planBrief').count()).toBe(0)
+          expect(errors).toEqual([])
+          await close()
+        }
+      )
+  it('says why a file is refused, and leaves the house as it was', { timeout: 90000 }, async () => {
+    const { page, close } = await visit(widths[2])
+    await chooseBeside(page, file('ancien.sh3d', [['Home', 'java']]))
+    await page.locator('#sheet [role=alert]').waitFor()
+    expect(await page.locator('#sheet [role=alert]').innerText()).toMatch(/ancien\.sh3d.*ancienne version/s)
+    await page.locator('dialog .close').click()
+    expect(await page.locator('[data-key="draw-plan"]').innerText()).toBe('Dessiner le plan')
+    await close()
+  })
+  it('takes the place of a described house, which can be taken back', { timeout: 120000 }, async () => {
+    const { page, close } = await visit(widths[2])
+    await fromMenu(page, 'entry')
+    await page.locator('#own-storeys').selectOption({ index: 1 })
+    await calculated(page)
+    await toFiles(page)
+    await page.locator('#open-file').setInputFiles(house(''))
+    await page.locator('.planBrief').waitFor()
+    await page.locator('#toast button.link').click()
+    expect(await page.locator('.planBrief').count()).toBe(0)
+    await close()
+  })
+  it('reads the file again for an answer, but not over a plan that was changed', { timeout: 120000 }, async () => {
+    const { page, close } = await visit(widths[2]),
+      other = ring([[990, 10], [1290, 10], [1290, 790], [990, 790]]), // prettier-ignore
+      area = async () => (await page.locator('.planArea').textContent()).replace(/\s/g, ' ')
+    await chooseBeside(page, house(compass(25) + other))
+    // The bottom of the sheet looks to 155° on a compass.
+    expect(await page.locator('#plan-front').innerText()).toMatch('au sud-est, 155°')
+    await page.locator('[data-key="import-down-kept-no"]').click()
+    const without = await area()
+    await page.locator('[data-key="import-down-kept-yes"]').click()
+    const whole = await area()
+    expect(whole).not.toBe(without)
+    // The notes, the answer and what can still be answered are found again.
+    await page.waitForTimeout(600)
+    await page.reload()
+    await calculated(page)
+    await fromMenu(page, 'own')
+    await page.locator('[data-key="draw-plan"]').click()
+    await page.locator('.planBrief').waitFor()
+    expect(await page.locator('[data-key="import-down-kept-yes"]').getAttribute('aria-pressed')).toBe('true')
+    await page.locator('[data-key="import-down-kept-no"]').click()
+    expect(await area()).toBe(without)
+    await page.locator('[data-key="import-down-kept-yes"]').click()
+    await page.locator('#plan-thick').fill('30')
+    await page.keyboard.press('Enter')
+    const thicker = await area()
+    await page.locator('[data-key="import-down-kept-no"]').click()
+    expect(await page.locator('.planBrief .bad').innerText()).toMatch('Le plan a changé')
+    expect(await area()).toBe(thicker)
     await close()
   })
 })

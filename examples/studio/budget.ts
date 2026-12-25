@@ -1,4 +1,5 @@
 // Reading the Th-B heat budget: signed lines grouped into the paths a designer recognises.
+import { onCompass } from './own.ts'
 import { L } from './i18n.ts'
 import type { HeatBudget, HeatBudgetLine } from '../../dist/index.js'
 import { daysIn, isRange } from './tools.ts'
@@ -172,7 +173,7 @@ function partName(id: string) {
 export function lineName(line: HeatBudgetLine): string | undefined {
   const facing = () =>
     typeof line.orientation === 'number'
-      ? Math.round(line.orientation) + '°'
+      ? Math.round(onCompass(line.orientation)) + '°'
       : ({ S: L('sud', 'south'), N: L('nord', 'north'), E: L('est', 'east'), W: L('ouest', 'west') }[
           line.orientation!
         ] ?? line.orientation)

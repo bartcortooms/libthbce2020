@@ -1,4 +1,5 @@
 // The calculation behind the pictures of Bbio.
+import { onCompass } from './own.ts'
 import { replayBbio } from '../../dist/index.js'
 import { h, fill } from './dom.ts'
 import { L, n, fixed, signed, percent, p, sci, months, upper } from './i18n.ts'
@@ -399,7 +400,7 @@ function replayed(group: BbioGroupHour) {
 function windows(bays: readonly BbioBayHour[]) {
   const facing = (bay: BbioBayHour) =>
       typeof bay.orientation === 'number'
-        ? n(bay.orientation, 0) + '°'
+        ? n(onCompass(bay.orientation), 0) + '°'
         : ((
             { S: L('sud', 'south'), N: L('nord', 'north'), E: L('est', 'east'), W: L('ouest', 'west') } as Record<
               string,

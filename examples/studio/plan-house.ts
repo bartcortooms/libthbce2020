@@ -55,6 +55,8 @@ export interface Floor {
   walls: Wall[]
   openings: Opening[]
   garage?: Garage
+  /** How thick the outer walls are, for whoever said so. Both floors have the same. */
+  thick?: number
 }
 /** The ground floor, with what stands on it and against it. */
 export interface Plan extends Floor {
@@ -71,8 +73,13 @@ export const floorOf = (plan: Plan, level: Level | undefined): Floor => (level =
 /** The openings of every level, each with the floor it stands on. */
 export const openingsOf = (plan: Plan) =>
   [plan, ...(plan.upper ? [plan.upper] : [])].flatMap(floor => floor.openings.map(opening => ({ floor, opening })))
-/** Outside to inside of a wall. The example houses have the same. */
+/** Outside to inside of a wall that nobody measured. The example houses have the same. */
 export const wallM = 0.35
+export const thickOf = (floor?: Pick<Floor, 'thick'>) => floor?.thick ?? wallM
+/** The outer walls that the page takes: from a light one with its insulation to one of old stone. A choice of ours. */
+export const thickLimits = [0.15, 0.6] as const
+export const thickFits = (metresThick: number) =>
+  metresThick >= thickLimits[0] - 1e-9 && metresThick <= thickLimits[1] + 1e-9
 
 /** Says to the visitor why a change was not made. */
 export class Refused extends Error {}
@@ -106,7 +113,7 @@ export const next = (i: number, count: number) => (i + 1) % count
 export const prev = (i: number, count: number) => (i + count - 1) % count
 
 // ---- Reading a plan
-type Outline = Pick<Plan, 'pts'>
+type Outline = Pick<Plan, 'pts' | 'thick'>
 export const ends = ({ pts }: Outline, i: number): [XY, XY] => [pts[i], pts[next(i, pts.length)]]
 export function lengthOf(plan: Outline, i: number) {
   const [a, b] = ends(plan, i)
@@ -145,7 +152,7 @@ export const innerOf = (plan: Outline): XY[] =>
   plan.pts.map(([x, y], i) => {
     const a = outward(plan, prev(i, plan.pts.length)),
       b = outward(plan, i)
-    return [x - (a[0] + b[0]) * wallM, y - (a[1] + b[1]) * wallM]
+    return [x - (a[0] + b[0]) * thickOf(plan), y - (a[1] + b[1]) * thickOf(plan)]
   })
 export const boxOf = (pts: readonly XY[]) => {
   const xs = pts.map(([x]) => x),
@@ -154,7 +161,8 @@ export const boxOf = (pts: readonly XY[]) => {
 }
 /** Where an opening can begin and end: not in the thickness of the wall next to it. */
 export function reach(plan: Outline, i: number): [from: number, to: number] {
-  return [inside(plan, i) ? 0 : wallM, cm(lengthOf(plan, i) - (inside(plan, next(i, plan.pts.length)) ? 0 : wallM))]
+  const thick = thickOf(plan)
+  return [inside(plan, i) ? 0 : thick, cm(lengthOf(plan, i) - (inside(plan, next(i, plan.pts.length)) ? 0 : thick))]
 }
 /**
  * The lengths that are known: the given ones, and the last of each direction, which follows from the others because the
@@ -201,9 +209,20 @@ export function measuresOf(plan: Outline) {
 }
 
 // ---- Changing the outline
+/** Gives the outer walls a thickness. The outside measures stay, and the rooms give way. */
+export function setThick(plan: Plan, metresThick: number) {
+  if (!thickFits(metresThick))
+    refuse(
+      L(
+        `La page prend des murs extérieurs de ${thickLimits[0] * 100} à ${thickLimits[1] * 100} cm.`,
+        `The page takes outer walls of ${thickLimits[0] * 100} to ${thickLimits[1] * 100} cm.`
+      )
+    )
+  for (const floor of [plan, ...(plan.upper ? [plan.upper] : [])]) floor.thick = cm(metresThick)
+}
 const longest = 40,
-  /** The narrowest wing, outside: a room of 1.30 m. */
-  narrowest = 2
+  /** The narrowest wing: a room of 1.30 m, and never less than 2 m outside. */
+  narrowest = (plan: Outline) => Math.max(2, 1.3 + 2 * thickOf(plan))
 const onlyOne = () =>
   refuse(
     L(
@@ -230,7 +249,7 @@ export function sound(plan: Outline, leastM2 = 20) {
   if (plan.pts.length > 6) onlyOne()
   if (Math.max(width, depth) > longest)
     refuse(L(`Un mur mesure ${longest} m au plus.`, `A wall is ${longest} m long at most.`))
-  if (width - cutWidth < narrowest || depth - cutDepth < narrowest || areaOf(plan.pts) < leastM2 || crosses(plan))
+  if (Math.min(width - cutWidth, depth - cutDepth) < narrowest(plan) || areaOf(plan.pts) < leastM2 || crosses(plan))
     refuse(L('Il resterait trop peu de place à l’intérieur.', 'Too little room would be left inside.'))
 }
 /** Every wall keeps its way: a wall pulled past its neighbour would turn round. */

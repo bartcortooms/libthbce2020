@@ -54,7 +54,7 @@ export function seen() {
 }
 /** The level on screen, or nothing where the house has no upper floor yet. */
 export const levelNow = (): Level | undefined => levelsOf(seen().described.answers)[desk.upstairs ? 1 : 0]
-export const roomNow = () => roomFor(seen().described.answers)
+export const roomNow = () => roomFor(seen().described.answers, seen().plan)
 
 /**
  * The description after a change of the plan, or the reason why it cannot be. The change is made to the floor on screen.
@@ -89,7 +89,7 @@ export function tried(change: (floor: Floor, plan: Plan) => void, places = false
   for (const { floor } of openingsOf(plan))
     floor.openings = floor.openings.filter(({ level }) => plan.placed.includes(level))
   if (plan.garage?.assumed) settleGarage(plan)
-  for (const floor of [plan, ...(plan.upper ? [plan.upper] : [])]) settleOpenings(floor, roomFor(answers))
+  for (const floor of [plan, ...(plan.upper ? [plan.upper] : [])]) settleOpenings(floor, roomFor(answers, plan))
   const next = withPlan(own, plan),
     why = objection(next)
   if (why) throw new Refused(why)
