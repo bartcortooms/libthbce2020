@@ -252,7 +252,11 @@ export function flowPicture({
   }
   /** The band or the name under the pointer, where the house is not. */
   const streamAt = (event: Event) =>
-    (event.target as Element).closest?.<SVGElement>(':is(.stream, .name)[data-part]')?.dataset.part as Path | undefined
+    // A turn may begin on a band and passes over others: it points at none.
+    root.dataset.turning === undefined
+      ? ((event.target as Element).closest?.<SVGElement>(':is(.stream, .name)[data-part]')?.dataset.part as
+          Path | undefined)
+      : undefined
   function point(id: string | undefined, event: PointerEvent) {
     const stream = id ? undefined : event.type === 'pointerleave' ? undefined : streamAt(event),
       known = stream && streams.get(stream)
