@@ -19,10 +19,10 @@ function dayBefore (day, given) {
     iteration: nine(day - 1) + hour,
     // The gaps of the independent cases go on when nobody is there. The library would leave those out.
     occupied: there === 1 || given.dtheta_op_inc_cons_ch[hour] > 0 || given.dtheta_op_inc_cons_fr[hour] > 0,
-    // The library calculates the gaps from a temperature. It halves the warm one (Eq. 60, with its sheet), so twice the gap is passed.
+    // The library calculates the gaps from a temperature. It counts both gaps whole (Eq. 60, AMB-036).
     thetaOpZeroPowerC: given.dtheta_op_inc_cons_ch[hour] > 0
       ? COLD_SETPOINT - given.dtheta_op_inc_cons_ch[hour]
-      : given.dtheta_op_inc_cons_fr[hour] > 0 ? WARM_SETPOINT + 2 * given.dtheta_op_inc_cons_fr[hour] : 22,
+      : given.dtheta_op_inc_cons_fr[hour] > 0 ? WARM_SETPOINT + given.dtheta_op_inc_cons_fr[hour] : 22,
     qSysChWh: heat[hour],
     // The library wants the size of the cooling need.
     qSysFrWh: Math.abs(cold[hour])
