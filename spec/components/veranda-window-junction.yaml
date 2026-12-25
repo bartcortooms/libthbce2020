@@ -59,19 +59,19 @@ inputs:
       - corner-two-outside-sliding-three-leaves-or-hinged-and-sliding-three-leaves
     meaning: >
       row of the tables. A break is the thermal break of a profile, printed RPT. The rows that start with plate (sablière, the beam that carries the roof), post or corner are for a break of the fixed part of the window in line with that of the frame. corner is a post at an angle
-      below 120°. No effect with calculated. A rail between two windows takes the rows for a post. See the readings wide-corner, rail-between-windows, cases-without-a-row and frames-without-metal
-  phi: { unit: W/m, meaning: 'heat that passes through the drawing, per metre of profile. This and all that follows has no effect with default' }
+      below 120°. No effect with calculated, where any of these words will do. A rail between two windows takes the rows for a post. See the readings wide-corner, rail-between-windows, cases-without-a-row and frames-without-metal
+  phi: { unit: W/m, meaning: 'heat that passes through the drawing, per metre of profile. This and all that follows has no effect with default, where 0 will do, and either word for windows' }
   dT: { unit: K, meaning: difference between the air on the warm side and on the cold side }
   windows: { unit: choice, one_of: [one, two], meaning: 'how many windows touch the profile. Formula 155 has one and Formula 156 two. See the reading window-beside-another-filling' }
   l_p1: { unit: m, meaning: 'width of the panel that replaces the pane of the first window, at least 0.19 m' }
   U_p1: { unit: W/(m**2*K), meaning: 'its thermal transmittance, from the rules for opaque walls' }
   l_p2: { unit: m, meaning: 'width of the panel on the other side: in place of the pane of the second window, or of a filling without a window, as in the roof. 0 if the profile touches a masonry wall there: see the reading profile-against-a-wall' }
-  U_p2: { unit: W/(m**2*K), meaning: its thermal transmittance }
+  U_p2: { unit: W/(m**2*K), meaning: its thermal transmittance. No effect without a second panel }
   b_f1: { unit: m, meaning: 'width of the frame of the first window (NF EN ISO 10077-2)' }
   U_f1: { unit: W/(m**2*K), meaning: its thermal transmittance }
   b_f2: { unit: m, meaning: width of the frame of the second window. 0 with one window }
-  U_f2: { unit: W/(m**2*K), meaning: its thermal transmittance }
-  psi_mt: { unit: W/(m*K), from: veranda-profile-bridge, meaning: linear thermal transmittance of the profile itself }
+  U_f2: { unit: W/(m**2*K), meaning: its thermal transmittance. No effect with one window }
+  psi_mt: { unit: W/(m*K), from: veranda-profile-bridge, meaning: 'linear thermal transmittance of the profile itself. Always the whole value, also at a corner: the drawing has the whole profile, and only veranda-wall halves it' }
 
 equations:
   psi_mtf:
@@ -81,7 +81,7 @@ equations:
     is: >
       T22_23[case] if method == 'default'
       else (phi / dT - l_p1 * U_p1 - l_p2 * U_p2 - b_f1 * U_f1 - b_f2 * U_f2 - psi_mt) / (2 if windows == 'two' else 1)
-    meaning: 'extra heat of the junction of one window, printed Ψm,t,f. See the reading default-for-each-window'
+    meaning: 'extra heat of the junction of one window, printed Ψm,t,f. See the reading default-for-each-window. It can be less than 0 and is then not refused: veranda-wall takes it'
 
 outputs: [psi_mtf]
 

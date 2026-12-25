@@ -22,11 +22,11 @@ inputs:
   other_side: { unit: choice, one_of: [nothing, pane-or-panel, polycarbonate], meaning: 'what the drawing holds on the other side of the profile. For a window see the reading window-on-the-other-side' }
   b_2: { unit: m, meaning: width of what is on the other side. 0 with nothing }
   U_2: { unit: W/(m**2*K), meaning: its thermal transmittance. No effect with nothing }
-  psi_mt: { unit: W/(m*K), from: veranda-profile-bridge, meaning: linear thermal transmittance of the profile itself }
+  psi_mt: { unit: W/(m*K), from: veranda-profile-bridge, meaning: 'linear thermal transmittance of the profile itself. Always the whole value, also at a corner: the drawing has the whole profile, and only veranda-wall halves it' }
 
 equations:
   rest: { unit: W/(m*K), basis: 'What Formulas 149 to 152 have above the line, p. 179. Named here', is: phi / dT - b_1 * U_1 - b_2 * U_2 - psi_mt, meaning: extra heat of all edges in the drawing }
-  psi_edge: { unit: W/(m*K), eq: '149 to 152', page: 179, is: "rest if other_side == 'nothing' else rest / 2", meaning: 'extra heat of one edge, printed Ψg for a pane and Ψp for a panel' }
+  psi_edge: { unit: W/(m*K), eq: '149 to 152', page: 179, is: "rest if other_side == 'nothing' else rest / 2", meaning: 'extra heat of one edge, printed Ψg for a pane and Ψp for a panel. It can be less than 0 and is then not refused: veranda-wall takes it' }
 
 outputs: [psi_edge]
 
