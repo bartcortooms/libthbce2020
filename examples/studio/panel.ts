@@ -16,6 +16,8 @@ import { between, endsFor } from './ends.ts'
 import { figuresFor } from './results.ts'
 import { isSection, largestBay } from './model.ts'
 import { decide, decisions, describedBy } from './own.ts'
+import { openMine } from './own-form.ts'
+import { noteUnder } from './equipment-notes.ts'
 import type { Child } from './dom.ts'
 import type { Path } from './budget.ts'
 import type { Decision } from './own.ts'
@@ -370,9 +372,9 @@ const sharedBy = (list: Choice[]) => {
   return !phone() && list.length > 1 && said && list.every(({ words }) => words[1] === said) ? said : ''
 }
 const sharedLine = (words: string) => (words ? h('p.shared', upper(words) + '.') : null)
-/** The choices, with the reason right under the one it is about. A value set by hand is none of them. */
-const withReason = (options: VNode[], at: number, why: Child) =>
-  options.flatMap((option, i) => (why && i === at ? [option, why as VNode] : [option]))
+/** The choices, with what is said of the one in use right under it. A value set by hand is none of them. */
+const withReason = (options: VNode[], at: number, ...said: Child[]) =>
+  options.flatMap((option, i) => (i === at ? [option, ...said.filter(Boolean).map(words => words as VNode)] : [option]))
 /** What red means, where a choice exceeds a ceiling. */
 const redNote = (seen: ({ key?: unknown } | undefined)[]) =>
   seen.length
@@ -385,6 +387,11 @@ const redNote = (seen: ({ key?: unknown } | undefined)[]) =>
           : '.'
       )
     : null
+/** What holds for the choice in use. It stands in the box of the choice, as the reason of a change does; on a phone under the answer. */
+function noteOn(key: Offered, inputs: Inputs, small: boolean) {
+  const said = noteUnder(key, inputs, openMine)
+  return said && (small ? h('p.choiceNote', said) : h('div.noteHere', h('p', said)))
+}
 /** The choices of a setting. On a phone they come first, with the answer right under them: what they are about follows. */
 export function panel(key: Offered, answer: Child = null, why: Child = null) {
   const { inputs, files } = startOf(key),
@@ -491,7 +498,8 @@ export function panel(key: Offered, answer: Child = null, why: Child = null) {
     intro = about(key, inputs, key === 'future' ? coolerWhenWarmer(list, inputs, dh) : ''),
     seen = list.flatMap((_, i) => mains.map(k => near(i, k))).filter(item => item?.over)
   const words = [intro ? h('p', intro) : null, lossHere(key), knownHere(key)],
-    small = phone()
+    small = phone(),
+    note = noteOn(key, tried ?? inputs, small)
   return h(
     'section.house.choose',
     small
@@ -507,6 +515,7 @@ export function panel(key: Offered, answer: Child = null, why: Child = null) {
               withReason(
                 list.map((item, i) => option(item, i, tab)),
                 chosenAt,
+                small ? null : note,
                 why
               ),
             notes: list.map(item => item.blocked ?? item.follows),
@@ -518,7 +527,7 @@ export function panel(key: Offered, answer: Child = null, why: Child = null) {
       : null,
     answer,
     chosenAt < 0 ? why : null,
-    small ? words : null,
+    small ? [note, words] : null,
     key === 'future'
       ? h(
           'button.second.under',

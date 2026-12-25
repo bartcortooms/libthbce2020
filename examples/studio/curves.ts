@@ -129,6 +129,8 @@ export function curvesOf({ bbio, comfort, energy }: Pick<HourlyResults, 'bbio' |
     for (const [name, values] of Object.entries(flows) as [keyof EnergyCurves, Series][])
       if (/\./.test(name) && !values.some(value => Math.abs(value) > 1e-6)) delete flows[name as 'tank']
     if (first.storage) flows.tank = e(r => r.storage!.zoneTemperaturesC[3])
+    // What the collectors of a solar water heater bring into its tank.
+    if (first.storage?.kind === 'SOLAR') flows.sunHeat = e(r => r.storage!.baseChargeWh ?? 0)
     if (first.photovoltaic)
       Object.assign(flows, {
         produced: e(r => r.photovoltaic!.productionWh),

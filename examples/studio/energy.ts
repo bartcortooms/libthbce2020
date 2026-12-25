@@ -35,6 +35,8 @@ export interface Flows {
   hourly: boolean
   sources: Record<Carrier, number>
   air: number
+  /** What the collectors of a solar water heater bring into its tank. */
+  sunHeat: number
   spent: number
   bought: number
   pipes: number
@@ -56,7 +58,8 @@ function assemble(read: Read, hourly: boolean): Flows {
   const given = read('given'),
     water = read('waterGiven'),
     useful = read('useful'),
-    drawn = read('drawn')
+    drawn = read('drawn'),
+    sunHeat = read('sunHeat')
   const out = {
     from,
     used,
@@ -64,11 +67,12 @@ function assemble(read: Read, hourly: boolean): Flows {
     water,
     useful,
     drawn,
+    sunHeat,
     hourly,
     sources: Object.fromEntries(carriers.map(carrier => [carrier, total(carrier)])) as Flows['sources'],
     // Heat pumps give more heat than the energy they use: the rest comes from the air. Boilers and stoves give less.
-    air: Math.max(0, given - used.heating) + Math.max(0, water - used.water),
-    spent: Math.max(0, used.heating - given) + Math.max(0, used.water - water)
+    air: Math.max(0, given - used.heating) + Math.max(0, water - sunHeat - used.water),
+    spent: Math.max(0, used.heating - given) + Math.max(0, used.water + sunHeat - water)
   } as Flows
   out.bought = out.sources.grid + out.sources.gas + out.sources.wood
   // Over a year, the heat made and not used is lost. Within an hour the tank and the pipes may keep it for later.
@@ -146,12 +150,18 @@ export function maker(run: EnergyRun) {
     { heating, domesticHotWater: water } = kit
   const pump = /HEAT_PUMP|AIR_WATER/.test(heating!),
     waterPump = /HEAT_PUMP/.test(water!)
+  if (run.report.finalEnergy.detail.annual.electricHeaters)
+    return waterPump
+      ? L('Pompes et radiateurs', 'Heat pumps and heaters')
+      : L('Pompe, radiateurs, ballon', 'Heat pump, heaters, tank')
   if (heating === 'HEAT_PUMP_DOUBLE_SERVICE') return L('Pompe à chaleur', 'Heat pump')
   if (pump)
     return waterPump ? L('Pompes à chaleur', 'Heat pumps') : L('Pompe à chaleur et ballon', 'Heat pump and tank')
   if (/GAS/.test(heating!))
     return /BOILER/.test(water!) ? L('Chaudière gaz', 'Gas boiler') : L('Chaudière et ballon', 'Boiler and tank')
   if (/PELLET|LOG/.test(heating!)) return L('Poêle, panneaux et ballon', 'Stove, panels and tank')
+  if (heating === 'DIRECT_JOULE' && /SOLAR/.test(water!))
+    return L('Radiateurs et chauffe-eau', 'Heaters and water heater')
   if (heating === 'DIRECT_JOULE')
     return /GAS/.test(water!)
       ? L('Panneaux et chauffe-eau', 'Panels and water heater')

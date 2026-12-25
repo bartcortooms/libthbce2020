@@ -417,10 +417,15 @@ export function yearOfEnergy(run: EnergyRun, before: EnergyRun | undefined, narr
           ` S’y ajoutent ${k(f.air)} kWh de chaleur prise à l’air.`,
           ` Another ${k(f.air)} kWh of heat is taken from the air.`
         )
-      : L(
-          ' Rien n’est pris à l’air : toute la chaleur vient de l’énergie consommée.',
-          ' Nothing is taken from the air: all the heat comes from the energy used.'
-        )
+      : f.sunHeat >= 500
+        ? L(
+            ` S’y ajoutent ${k(f.sunHeat)} kWh de chaleur du soleil, pour l’eau chaude.`,
+            ` Another ${k(f.sunHeat)} kWh of heat comes from the sun, for the hot water.`
+          )
+        : L(
+            ' Rien n’est pris à l’air : toute la chaleur vient de l’énergie consommée.',
+            ' Nothing is taken from the air: all the heat comes from the energy used.'
+          )
   const third = f.pv
     ? L(
         ` Ses panneaux produisent ${k(f.pv.produced)} kWh : ${k(f.pv.counted!)} servent à ces usages, ${k(f.pv.others!)} aux autres appareils, ${k(f.pv.exported)} partent au [[pv|réseau]].`,

@@ -146,8 +146,9 @@ A study or a declaration of your own has at most its climate to set, and the pag
 | Colour of the walls, and of the roof over heated rooms | Light, medium, dark, black | Medium walls and a light roof |
 | When the tank heats | At any time, at night from 0 to 5 h, in the afternoon from 11 to 17 h | The three programmes of the method (Annexe III, Eqs. 1810 to 1812). Not asked for the heat pump water heater, nor for an electric tank above 100 m²: a few hours a day may leave them cold, and the calculation then stops ([below](#the-hot-water-of-a-described-house)) |
 | Not asked, and said in the form | | Glazing with Sw 0.54 and TLw 0.67, reduced by the wall around it ([below](#the-windows-of-a-described-house)), an entrance door of 1.94 m² with Ud 1.1, and a box of 30 cm with Uc 0.8 above each window that has a shutter. Usual junctions ([below](#the-junctions-of-a-described-house)). The door, the boxes and the window sills are averaged into the U of the walls |
-| Rooms | Two to seven main rooms, four sets of wet rooms | The air flow, the rooms around a stove |
-| Living room, only with a stove | From 10 m² to what the other rooms leave of the ground floor, 100 m² at most | The stove heats this room alone, and the others with the electric panels ([below](#the-living-room-around-a-stove)) |
+| Rooms | Two to seven main rooms, one or two bathrooms, up to two separate WCs | The air flow, the assessed ventilation, the rooms around a stove |
+| Living room, only with a stove or [one air unit](#one-unit-in-the-living-room) | From 10 m² to what the other rooms leave of the ground floor, 100 m² at most | The stove heats this room alone, and the others with the electric panels ([below](#the-living-room-around-a-stove)) |
+| Bathrooms, rooms with their heaters alone, power the living room needs in the cold: only with one air unit | In m² and in W, within what the floors hold | The rooms around the unit, and whether it helps to heat them ([below](#one-unit-in-the-living-room)) |
 
 #### The windows of a described house
 
@@ -229,7 +230,7 @@ The form asks what heats the water. The machine is a usual one, and [`own-water.
 
 **What the sources are worth.** The tests are those of the Heat Pump Keymark, in the [copy of the hplib project](https://github.com/FZJ-IEK3-VSA/hplib) of April 2023. They count products and not sales. The electric tanks come from a [study by Enertech](https://www.enertech.fr/wp-content/uploads/2024/05/180720_Enertech_CdM_ChauffeEau_Joule.pdf) of 2018 (pp. 36 and 37). No study of a real house was used to choose.
 
-The equipment of the example is fitted into the rooms. A humidity-controlled system is offered where one is assessed for these rooms. A split heats 100 m² a floor at most, and a stove 100 m² in all. In a larger house a pellet stove stays possible: whole bedrooms, from the last one, are left to their electric panels until the rest has 100 m², bathrooms not counted ([AMB-096](choices-equipment.md)). The page says how many. It refuses the stove where it would heat no more than the panels do. The library has no such part for a log stove, which is refused above 100 m². When an answer rules out the present equipment, the page takes other equipment and says why.
+The equipment of the example is fitted into the rooms. A humidity-controlled system is offered where the evaluation in the library has a [layout](ventilation.md) for these rooms, which is 50 of the 78 sets that the questions can give. The others are grey, with the reason. A split heats 100 m² a floor at most, and a stove 100 m² in all. In a larger house a pellet stove stays possible: whole bedrooms, from the last one, are left to their electric panels until the rest has 100 m², bathrooms not counted ([AMB-096](choices-equipment.md)). The page says how many. It refuses the stove where it would heat no more than the panels do. The library has no such part for a log stove, which is refused above 100 m². When an answer rules out the present equipment, the page takes other equipment and says why.
 
 The page says that the result is an estimate and not certified, and that an older house is judged by the rules for new ones, which is not its DPE. The answers are kept as data in `examples/studio/own.ts`, apart from the form. They become a `HouseShape` of the library, which an import could write as well.
 
@@ -249,7 +250,7 @@ Two differences remain. The calculation takes the height of the obstacle in step
 
 #### The living room around a stove
 
-**Quelle surface fait le séjour, cuisine ouverte comprise ? · How large is the living room, with an open kitchen?** is asked only with a stove, because the method lets it heat the room where it stands by itself (Annexe III §8.2.4). Nobody can guess it from the area of the house, so what is assumed says so.
+**Quelle surface fait le séjour, cuisine ouverte comprise ? · How large is the living room, with an open kitchen?** is asked with a stove, because the method lets it heat the room where it stands by itself (Annexe III §8.2.4). Nobody can guess it from the area of the house, so what is assumed says so.
 
 | Habitable area | Assumed living room |
 | --- | ---: |
@@ -384,24 +385,45 @@ The parts come from the example houses of the library, so every value of a produ
 | Air-to-water heat pump, radiators | The same machine, a heat pump water heater or an electric tank | Any |
 | The same pump, heated floor | The same machine, or a heat pump water heater | With the water heater, only ventilation at a fixed rate and no air conditioning |
 | Air-to-air heat pump (split) | A heat pump water heater or an electric tank | Any |
+| Air-to-air heat pump in the living room, electric heaters elsewhere | A heat pump water heater or an electric tank | Any |
 | Gas boiler | The boiler, a heat pump water heater or an electric tank | Any |
 | Pellet stove | A heat pump water heater or an electric tank | Any ventilation, no air conditioning |
 | Log stove | An electric tank | Any ventilation, no air conditioning |
-| Electric heaters | A heat pump water heater, an electric tank or a gas water heater | Any |
+| Electric heaters | A heat pump water heater, an electric tank, a solar water heater or a gas water heater | Any |
 
-Solar panels go with all of them. One stove or one split heats 100 m² at most in the method, so the example house of 120 m² is heated by neither. A split that only cools has no such limit. These are the limits of what the library calculates, not of what can be built. A choice outside them stays in the list, grey, with its reason. When a heating cannot keep the present hot water, its line says which one follows before it is chosen. The tests compile every combination in every house and compare the answer with these rules.
+Solar panels go with all of them. One stove or one split heats 100 m² at most in the method, so the example house of 120 m² is heated by neither. With electric heaters in the other rooms the split can be calculated there too. A split that only cools has no such limit. These are the limits of what the library calculates, not of what can be built. A choice outside them stays in the list, grey, with its reason. When a heating cannot keep the present hot water, its line says which one follows before it is chosen. The tests compile every combination in every house and compare the answer with these rules.
 
 **Files and links of earlier versions** named one of sixteen packages. They open with the settings that make the same declaration and give the same figures. Five of those packages used a heat pump with the default values of the method, or water that follows the outdoor temperature. These products are no longer offered. A house that has one keeps it, and it stands in the list as the choice in use.
 
-On two storeys three kinds of heating are declared again, which the page says before the choice:
+On two storeys four kinds of heating are declared again, which the page says before the choice:
 
 - the air-to-air heat pump has one indoor unit per floor, and so has the air conditioner
+- the split of the living room is downstairs
 - the stoves stand downstairs, with two bedrooms and the bathroom upstairs
 - a heating floor is the ground slab alone, because the library has no heating floor upstairs
 
 A slab with heating pipes takes another surface resistance in the method. Its rounded U-value can move by 0.01, and Bbio with it: 80.2 to 81.2 points in the L-shaped house, nothing in the rectangle.
 
 **Enveloppe seule · Shell only** uses `exampleShell()`: Th-B applies conventional controls without a ventilation product, a heating system or a permit date. See [a Bbio filing](shell.md#add-a-bbio-ceiling).
+
+**The solar water heater** is the [example of the library](solar-water.md): 4 m² of collectors facing south at 40°, a 300 L tank and an electric element of 1.8 kW. Its values are teaching values, which the page says under the choice, and nothing shades the collectors. The library calculates it with electric heaters only. In the picture of the energy its heat comes from the sun and not from the air, and the electricity of its pump has a band of its own. **Le calcul · The calculation** shows where the heat of the tank comes from and where it goes.
+
+**In the garage.** A house with a garage on its plan can have its electric tank or its heat pump water heater there ([AMB-116 to AMB-119](choices-equipment.md)). The two choices stand in the list only for such a house. The tank has the coefficient b of the garage around it, and the rooms get none of its heat. The method has no default for the pipe in the garage: the page assumes 3 m, a value of our own, and shows it. In the box of the choice of the heat pump the page says that the cold air it blows into the garage is left out. “Le calcul” adds the fan of a duct, which is not counted either. A tank in the garage heats at any time: in the coldest places a night was too short for it.
+
+#### One unit in the living room
+
+**Pompe à chaleur air/air dans le séjour · Air-to-air heat pump in the living room** is one 4.5 kW unit with the default values of the method, and electric heaters in the other rooms ([AMB-110 to AMB-115](choices-equipment.md)). It goes with every house, also above 100 m². The calculation needs four values that depend on the house. The page works them out in `examples/studio/air-living.ts`, marks them as assumed, and lets a visitor correct them in a described house, under **Surface, pièces et altitude · Area, rooms and altitude**:
+
+| Value | Assumed |
+| --- | --- |
+| Living room | The same as [around a stove](#the-living-room-around-a-stove) |
+| Bathrooms | 6 m² each |
+| Rooms with their heaters alone | None up to 100 m². Beyond that, whole rooms from the last one, until the living room and the others the unit helps have 100 m² at most |
+| Power the living room needs in the cold | Its share, by area, of what the house loses between 19 °C and the exterior base temperature of the method |
+
+The heat loss counts walls, windows, roof, floor and junctions as they are declared, the air of the ventilation, and a third of the leaks measured at 4 Pa. That third is a rough value of our own. For the example of the library this gives 1,320 W, where the library has 1,300 W. The page does not know which walls the living room has, so a living room with many windows needs more than its share.
+
+When the unit gives less than 1.3 times that need, the method counts it for the living room only. The electricity for heating then jumps. The page gives both powers in the box of the choice, with what follows for the other rooms. The factor and the need at which the result jumps stand in “Le calcul”, with the account of the heating. In the example house that happens in the cold zones H1a, H1b and H1c.
 
 ## Opening and saving
 
