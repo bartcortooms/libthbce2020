@@ -324,7 +324,7 @@ export interface Base {
   files: WeatherFiles
 }
 /** Where a house comes from. The visitor's own one is always there. */
-export type Origin = 'own' | 'good' | 'described' | 'study' | 'saved' | 'declaration' | 'link'
+export type Origin = 'own' | 'described' | 'study' | 'saved' | 'declaration' | 'link'
 /** One of the open houses, as it was when another one took the screen. */
 export interface House extends Base {
   id: number

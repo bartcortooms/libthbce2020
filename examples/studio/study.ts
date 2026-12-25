@@ -1,5 +1,6 @@
 // A study on screen: what its file says of the three figures, our calculation of the same envelope beside it, what the
 // house is made of, and what this page cannot say of it. The two sources are named wherever a figure of theirs stands.
+import { example } from './example-house.ts'
 import { bioclimaticDeclaration, siteOf, teachingClimate } from '../../dist/index.js'
 import { h } from './live.ts'
 import { fold } from './controls.ts'
@@ -8,7 +9,7 @@ import { palette } from './color.ts'
 import { prepare } from './compile.ts'
 import { allowanceFrom, computed } from './figures.ts'
 import { figuresFor } from './results.ts'
-import { declare, defaults } from './model.ts'
+import { declare } from './model.ts'
 import {
   buildingChoice,
   comparison,
@@ -24,7 +25,7 @@ import { isNarrow, phone, toHeadline } from './screen.ts'
 import { go, onScreen, show, shown, state } from './store.ts'
 import { headlineOf, meaningOf, pointsOf, printed, titleOf } from './study-figures.ts'
 import { directionOf, drawUnfolded, unfold } from './unfolded.ts'
-import type { DesignInput, RseeFileResults } from '../../dist/index.js'
+import type { RseeFileResults } from '../../dist/index.js'
 import type { Colour } from './color.ts'
 import type { Child } from './dom.ts'
 import type { Figure, OpenedStudy, Run } from './types.ts'
@@ -157,8 +158,8 @@ export const whosePicture = () =>
 // ---- DH and Cep: the study alone, because its equipment is not read
 /** DH on its scale. The first threshold of the method is the same for every house. */
 function heatScale({ dh, dhMax }: RseeFileResults) {
-  const example = figuresFor(defaults, {})?.values.dh,
-    top = 1.12 * Math.max(dh!, dhMax ?? 0, example ?? 0, 2 * allowanceFrom),
+  const its = figuresFor(example, {})?.values.dh,
+    top = 1.12 * Math.max(dh!, dhMax ?? 0, its ?? 0, 2 * allowanceFrom),
     at = (value: number) => (100 * value) / top + '%',
     end = dhMax ?? top,
     // A name near the right edge stands before its mark.
@@ -170,9 +171,7 @@ function heatScale({ dh, dhMax }: RseeFileResults) {
       'aria-label':
         L(`L’étude : ${n(dh, 0)} °C·h`, `The study: ${n(dh, 0)} °C·h`) +
         (dhMax === undefined ? '' : L(`, plafond ${n(dhMax, 0)}`, `, ceiling ${n(dhMax, 0)}`)) +
-        (example === undefined
-          ? ''
-          : L(`, la maison d’exemple ${n(example, 0)}`, `, the example house ${n(example, 0)}`))
+        (its === undefined ? '' : L(`, la maison d’exemple ${n(its, 0)}`, `, the example house ${n(its, 0)}`))
     },
     h('span.mine', { class: side(dh!), style: { left: at(dh!) } }, h('b', L('L’étude ', 'The study ') + n(dh, 0))),
     h(
@@ -192,14 +191,14 @@ function heatScale({ dh, dhMax }: RseeFileResults) {
           { class: side(dhMax), style: { left: at(dhMax) } },
           L(`plafond ${n(dhMax, 0)}`, `ceiling ${n(dhMax, 0)}`)
         ),
-    example === undefined
+    its === undefined
       ? null
       : h(
           'span.example',
-          { class: side(example), style: { left: at(example) } },
+          { class: side(its), style: { left: at(its) } },
           isNarrow()
-            ? L(`l’exemple, à Tours : ${n(example, 0)}`, `the example, in Tours: ${n(example, 0)}`)
-            : L(`la maison d’exemple, à Tours : ${n(example, 0)}`, `the example house, in Tours: ${n(example, 0)}`)
+            ? L(`l’exemple, à Tours : ${n(its, 0)}`, `the example, in Tours: ${n(its, 0)}`)
+            : L(`la maison d’exemple, à Tours : ${n(its, 0)}`, `the example house, in Tours: ${n(its, 0)}`)
         )
   )
 }
@@ -334,7 +333,7 @@ export function studyPicture(fig: Exclude<Figure, 'bbio'>) {
 let exampleSurfaces: Unfolded | undefined
 /** The surfaces of the example house, to have something to compare a U-value with. */
 function ofExample() {
-  const house = declare(defaults) as DesignInput
+  const house = declare(example)
   return (exampleSurfaces ??= unfold(bioclimaticDeclaration(prepare(house, teachingClimate(siteOf(house)))))!)
 }
 const together = (surfaces: Surface[]): Surface => {
@@ -404,7 +403,7 @@ function madeOf({ last }: OpenedStudy) {
           h('th', { scope: 'row' }, L('Fuites d’air', 'Air leaks'), h('small', 'Q4Pa-surf, m³/(h·m²)')),
           h('td'),
           h('td', h('b', fixed(zone.effectiveQ4PaSurf, 2))),
-          h('td', fixed(defaults.q4, 2))
+          h('td', fixed(example.q4, 2))
         )
       )
     ),

@@ -1,5 +1,6 @@
 // One place for the state of the page: the house, its calculated year, the house it is compared with, and what is
 // on screen. The year itself is calculated in worker.ts. Everything on screen is drawn from here after each change.
+import { example, isExample } from './example-house.ts'
 import { defaults } from './model.ts'
 import { changesBetween } from './changes.ts'
 import type { Change } from './changes.ts'
@@ -28,10 +29,10 @@ export const opening: Readonly<View> = Object.freeze({
   sheet: ''
 })
 /** The house of the first visit: an example, to change at will. */
-const firstHouse = (): House => ({ id: 0, origin: 'own', name: '', content: '', inputs: { ...defaults }, files: {} })
+const firstHouse = (): House => ({ id: 0, origin: 'own', name: '', content: '', inputs: { ...example }, files: {} })
 export const state: State = {
   ...opening,
-  inputs: { ...defaults },
+  inputs: { ...example },
   files: {},
   /** The calculated year on screen, and the one it is compared with. */
   run: undefined,
@@ -467,8 +468,8 @@ export function markSaved() {
   state.houses = state.houses.map(house => (house.id === state.house ? { ...house, saved: markOf(now) } : house))
 }
 /** Which of the two a house is: a house of the page belongs to the example, any other is the visitor's. */
-export const placeFor = ({ inputs, origin }: Pick<House, 'inputs' | 'origin'>) =>
-  origin !== 'good' && ['mine', 'custom'].includes(inputs.example) ? 1 : 0
+export const placeFor = ({ inputs }: Pick<House, 'inputs'>) =>
+  ['mine', 'custom'].includes(inputs.example) && !isExample(inputs) ? 1 : 0
 /** The note closes. A replaced house can still be taken back, from the settings. */
 export function hush() {
   state.told = state.told?.what === 'replaced' ? { ...state.told, quiet: true } : undefined
@@ -491,10 +492,9 @@ const tellReplaced = (houses: House[], quiet: boolean) => {
 /** Puts a house that comes from outside on screen. The same one, left as it was, is not opened again. */
 export function adopt(made: Omit<House, 'id'>) {
   const id = placeFor(made),
-    own = id || made.origin === 'good',
-    house: House = own ? { ...made, id } : { ...made, id, ...asExample },
+    house: House = id ? { ...made, id } : { ...made, id, ...asExample },
     known = openHouses().find(item => item.id === id)
-  if (own) house.start = markOf(house)
+  if (id) house.start = markOf(house)
   // On a first visit nothing is calculated yet: a link to the example as it is starts its year like any other house.
   // A change whose year is not there yet is in no mark, so with one on screen the house is another one.
   const settled = (state.run || base) && state.trial?.stage !== 'run'
@@ -518,7 +518,7 @@ export function onTwoPlaces(houses: House[], shownId: number) {
       was: house.id,
       house: placeFor(house)
         ? { ...house, id: 1, origin: house.origin === 'own' ? ('declaration' as const) : house.origin }
-        : { ...house, id: 0, ...(house.origin === 'good' ? {} : asExample) }
+        : { ...house, id: 0, ...asExample }
     })),
     now = placed.find(({ was }) => was === shownId) ?? placed[0],
     of = (id: number) => (now?.house.id === id ? now : placed.findLast(({ house }) => house.id === id)),

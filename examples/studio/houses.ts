@@ -1,18 +1,18 @@
 // The two houses in words: their names, what they are, the menu that leads from one to the other and to one's own, and the
 // notes in the corner when one was replaced, found again or cannot be kept.
-import { openGood, openTypical } from './good-list.ts'
+import { example, isExample } from './example-house.ts'
 import { el } from './dom.ts'
 import { h, show as put } from './live.ts'
 import { cross, menu } from './controls.ts'
 import type { Item } from './controls.ts'
 import type { Child } from './dom.ts'
 import { L, n } from './i18n.ts'
-import { state, go, draw, hush, show, putBack, onScreen, openHouses } from './store.ts'
+import { adopt, state, go, draw, hush, show, putBack, onScreen, openHouses } from './store.ts'
 import { changesBetween } from './changes.ts'
 import { declare, defaults, houses, siteOfDeclaration } from './model.ts'
 import { cityOf } from './weather.ts'
 import { describedBy } from './own.ts'
-import { assumedWords, describeNew, openMine } from './own-form.ts'
+import { assumedWords, describeNew, isEstimate, openMine } from './own-form.ts'
 import { placeOf as placeOfHouse } from './options.ts'
 import { studySize } from './rsee.ts'
 import { plot, portrait } from './portrait.ts'
@@ -21,14 +21,14 @@ import type { House, Inputs, Site } from './types.ts'
 
 /** The visitor changed nothing yet: the first house is still that of the page. */
 export const untouched = ({ inputs, before, from }: House) =>
-  !before && !from && !changesBetween(defaults, inputs).length
+  !before && !from && !changesBetween(example, inputs).length
 export const nameOf = (house: House) =>
   house.origin === 'described'
     ? L('Votre maison', 'Your house')
-    : house.origin === 'good'
-      ? L('La maison bioclimatique', 'The bioclimatic house')
-      : house.origin !== 'own'
-        ? house.name
+    : house.origin !== 'own'
+      ? house.name
+      : !isExample(house.inputs)
+        ? L('Un exemple d’avant', 'An earlier example')
         : untouched(house)
           ? L('La maison d’exemple', 'The example house')
           : L('L’exemple modifié', 'The changed example')
@@ -61,7 +61,7 @@ export function natureOf({ inputs, before, from, study }: House) {
       : inputs.example === 'custom'
         ? L('Déclaration, ', 'Declaration, ') + placeOf(inputs)
         : inputs.example === 'mine'
-          ? measureOf(inputs) + ' · ' + assumedWords(inputs)
+          ? measureOf(inputs) + (isEstimate(inputs) ? ' · ' + assumedWords(inputs) : '')
           : houses().find(([id]) => id === inputs.example)![1] + L(' à ', ' in ') + cityOf(inputs.zone)
   return (
     what +
@@ -92,7 +92,7 @@ export function fileNameOf({ inputs, study }: House) {
   if (inputs.example === 'custom') return L('atelier-declaration-', 'atelier-declaration-') + zone
   return [
     'atelier',
-    plainName(houses().find(([id]) => id === inputs.example)![1]),
+    isExample(inputs) ? L('exemple', 'example') : plainName(houses().find(([id]) => id === inputs.example)![1]),
     plainName(cityOf(inputs.zone))
   ].join('-')
 }
@@ -145,12 +145,12 @@ function tookPlace(): Item[] {
     }
   ]
 }
-const onExample = (origin: House['origin']) => openHouses().some(house => house.id === 0 && house.origin === origin)
-const opened = (open: () => void) => () => {
-  open()
+/** The example as it opens. What was changed in it can be taken back. */
+function openExample() {
+  adopt({ origin: 'own', name: '', content: '', inputs: { ...example }, files: {} })
   toHeadline()
 }
-/** What can be done with the house of the visitor, and which example stands beside it. */
+/** What can be done with the house of the visitor, and the way back to the example as it was. */
 function actions(mine: boolean): Item[] {
   const items: Item[] = [
     {
@@ -169,44 +169,41 @@ function actions(mine: boolean): Item[] {
       words: L('Le fichier RSEE, ou un plan Sweet Home 3D', 'The RSEE file, or a Sweet Home 3D plan'),
       act: () => go({ sheet: 'open' })
     },
-    onExample('good')
-      ? {
-          key: 'typical',
-          name: L('Voir l’exemple courant', 'See the typical example'),
-          words: L(
-            '76 m² à Tours, équipé comme beaucoup de maisons neuves',
-            '76 m² in Tours, equipped like many new houses'
-          ),
-          act: opened(openTypical)
-        }
-      : {
-          key: 'good',
-          name: L('Voir une maison bioclimatique', 'See a bioclimatic house'),
-          words: L(
-            'Un exemple de 105 m², à démonter pièce par pièce',
-            'An example of 105 m², to take apart piece by piece'
-          ),
-          act: opened(openGood)
-        },
+    ...(openHouses().some(house => !house.id && !untouched(house))
+      ? [
+          {
+            key: 'example',
+            name: L('Reprendre l’exemple du début', 'Take the example from the start'),
+            words: L('Une maison à étage de 105 m²', 'A two-storey house of 105 m²'),
+            act: openExample
+          }
+        ]
+      : []),
     ...tookPlace()
   ]
   if (state.inputs.example === 'mine' && !state.describing)
-    items.unshift({ key: 'own', name: L('Modifier la description', 'Edit the description'), act: openMine })
+    items.unshift({
+      key: 'own',
+      name: isExample(state.inputs)
+        ? L('Changer son plan', 'Change its plan')
+        : L('Modifier la description', 'Edit the description'),
+      act: openMine
+    })
   return items
 }
 /** The name of a house beside its drawing, where a few letters fit. */
 const shortName = (house: House) =>
   house.origin === 'own'
     ? L('L’exemple', 'The example')
-    : house.origin === 'good'
-      ? L('Bioclimatique', 'Bioclimatic')
-      : house.origin === 'link'
-        ? L('Maison du lien', 'House of the link')
-        : nameOf(house)
+    : house.origin === 'link'
+      ? L('Maison du lien', 'House of the link')
+      : nameOf(house)
 /** What tells it from the other: what was changed, or its place and size. */
 function shortNature({ inputs, before, from, study }: House) {
   if (study?.json === inputs.json) return L('étude RE2020', 'RE2020 study')
   if (inputs.example === 'custom') return L('déclaration', 'declaration')
+  if (isExample(inputs))
+    return changesBetween(example, inputs).length ? L('modifié', 'changed') : L('à ', 'in ') + cityOf(inputs.zone)
   if (inputs.example === 'mine') return n(describedBy(inputs).answers.area, 0) + ' m²'
   return changesBetween(before?.inputs ?? from?.inputs ?? defaults, inputs).length
     ? L('modifié', 'changed')
