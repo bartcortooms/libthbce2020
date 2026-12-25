@@ -2,7 +2,7 @@
 // from one to the next round the house.
 import { h } from './dom.ts'
 import { L } from './i18n.ts'
-import { along, boxOf, ends, indexOf, known, lengthOf, metres, outward, setLength, wallM } from './plan-house.ts'
+import { along, boxOf, ends, indexOf, known, lengthOf, metres, outward, setLength, thickOf } from './plan-house.ts'
 import { cornersOf } from './plan-garage.ts'
 import { beside, dial, frame, heart, openingsHere, placeDepth, spotOf } from './plan-sheet.ts'
 import { attemptOwn, desk, goTo, seen, tried, triedValue } from './plan-state.ts'
@@ -50,11 +50,11 @@ function obstacles(plan: Floor): Box[] {
   return [
     ...plan.pts.map((_, i) => {
       const spot = beside(plan, i)
-      return around([spot(0, 0), spot(lengthOf(plan, i), wallM)])
+      return around([spot(0, 0), spot(lengthOf(plan, i), thickOf(plan))])
     }),
     ...here.map(({ wall, at, w, kind }) => {
       const spot = beside(plan, indexOf(plan, wall))
-      return around([spot(at, 0), spot(at + w, wallM + (kind === 'door' ? w : 0))], 3)
+      return around([spot(at, 0), spot(at + w, thickOf(plan) + (kind === 'door' ? w : 0))], 3)
     }),
     ...here
       .filter(({ id }) => id === chosen)
@@ -88,7 +88,7 @@ function placed(plan: Floor, order: number[]) {
       upright = Boolean(o[0]),
       wide = Math.max(0, lengthOf(plan, i) * frame.k - long) / 2,
       { id, joined } = plan.walls[i],
-      within = -(wallM * frame.k + 15),
+      within = -(thickOf(plan) * frame.k + 15),
       boxAt = (x: number, y: number): Box => {
         const [w, hgt] = upright ? [high, long] : [long, high]
         return { x0: x - w / 2, x1: x + w / 2, y0: y - hgt / 2, y1: y + hgt / 2 }

@@ -16,13 +16,13 @@ import {
   outward,
   sideOf,
   trace,
-  wallM
+  thickOf
 } from './plan-house.ts'
 import { cornersOf } from './plan-garage.ts'
 import { gable, inRoof } from './plan-openings.ts'
 import { kindName, spotName, wallName } from './plan-words.ts'
 import { desk, levelNow, roomNow, seen } from './plan-state.ts'
-import { joinedSpan } from './own.ts'
+import { joinedSpan, onCompass } from './own.ts'
 import type { Floor, Opening, Plan, XY } from './plan-house.ts'
 
 /** Room around the house for its lengths, in pixels. */
@@ -116,7 +116,8 @@ function lyingShape(plan: Floor, opening: Opening) {
 }
 /** The gap of an opening in its wall, with its leaves. */
 function wallShape(plan: Floor, { wall, at, w, kind }: Opening) {
-  const spot = beside(plan, indexOf(plan, wall)),
+  const thick = thickOf(plan),
+    spot = beside(plan, indexOf(plan, wall)),
     end = at + w,
     path = (from: number, to: number, v: number) => line([spot(from, v), spot(to, v)]),
     box = (u0: number, u1: number, v0: number, v1: number) =>
@@ -125,15 +126,15 @@ function wallShape(plan: Floor, { wall, at, w, kind }: Opening) {
     pane =
       kind === 'door'
         ? // The leaf stands open into the house.
-          line([spot(at, wallM), spot(at, wallM + w)]) + `A${radius} ${radius} 0 0 1 ${spot(end, wallM).join(' ')}`
+          line([spot(at, thick), spot(at, thick + w)]) + `A${radius} ${radius} 0 0 1 ${spot(end, thick).join(' ')}`
         : kind === 'bay'
-          ? path(at, at + w * 0.54, 0.13) + path(at + w * 0.46, end, 0.22)
-          : path(at, end, wallM / 2)
+          ? path(at, at + w * 0.54, thick * 0.37) + path(at + w * 0.46, end, thick * 0.63)
+          : path(at, end, thick / 2)
   return [
-    s('path.gap', { d: box(at, end, -0.02, wallM + 0.02) }),
-    s('path.jamb', { d: line([spot(at, 0), spot(at, wallM)]) + line([spot(end, 0), spot(end, wallM)]) }),
+    s('path.gap', { d: box(at, end, -0.02, thick + 0.02) }),
+    s('path.jamb', { d: line([spot(at, 0), spot(at, thick)]) + line([spot(end, 0), spot(end, thick)]) }),
     s('path.pane', { d: pane }),
-    s('path.hit', { d: box(at, end, -0.1, 0.45) })
+    s('path.hit', { d: box(at, end, -0.1, thick + 0.1) })
   ]
 }
 function openingShape(plan: Floor, opening: Opening) {
@@ -160,7 +161,7 @@ export const placeDepth = (plan: Floor, opening: Opening) => {
   if (kind === 'roof') return inRoof(opening, roomNow()).to + 15 / frame.k
   const doors = openingsHere(plan).filter(item => item.kind === 'door' && item.wall === wall)
   // Clear of the doors that stand open on this wall.
-  return wallM + Math.max(0, ...doors.map(({ w }) => w + 0.1)) + 15 / frame.k
+  return thickOf(plan) + Math.max(0, ...doors.map(({ w }) => w + 0.1)) + 15 / frame.k
 }
 /** The place of a chosen opening on its wall: what is left on each side of it. */
 function placeLines(plan: Floor, opening: Opening) {
@@ -356,10 +357,10 @@ function northDial() {
       'aria-pressed': undefined,
       'aria-valuemin': 0,
       'aria-valuemax': 355,
-      'aria-valuenow': front,
+      'aria-valuenow': onCompass(front),
       'aria-valuetext': L(
-        `Le devant regarde ${facing(front)}, ${front}°${given ? '' : ', supposé'}`,
-        `The front faces ${facing(front)}, ${front}°${given ? '' : ', assumed'}`
+        `Le devant regarde ${facing(front)}, ${onCompass(front)}°${given ? '' : ', supposé'}`,
+        `The front faces ${facing(front)}, ${onCompass(front)}°${given ? '' : ', assumed'}`
       )
     },
     s('circle.hit', { r: 24 }),
@@ -381,8 +382,9 @@ export const takesOpenings = (plan: Floor, i: number) =>
 /** The two walls under a slope over heated rooms. */
 export const underRoof = (plan: Floor, i: number) => !plan.walls[i].joined && levelNow() === 'slopes' && !gable(plan, i)
 /** The ridge, for the windows that stand in the slopes on each side of it. */
-function ridgeLine({ pts }: Floor) {
-  const { x0, x1, y0, y1 } = boxOf(pts),
+function ridgeLine(plan: Floor) {
+  const { x0, x1, y0, y1 } = boxOf(plan.pts),
+    thick = thickOf(plan),
     level = x1 - x0 >= y1 - y0,
     [from, to] = level ? [x0, x1] : [y0, y1],
     middle = (from + to) / 2,
@@ -390,7 +392,7 @@ function ridgeLine({ pts }: Floor) {
     gap = (level ? 52 : 26) / frame.k,
     at = (u: number) => spotOf(level ? [u, (y0 + y1) / 2] : [(x0 + x1) / 2, u])
   return s('path.planOther', {
-    d: line([at(from + wallM), at(middle - gap)]) + line([at(middle + gap), at(to - wallM)])
+    d: line([at(from + thick), at(middle - gap)]) + line([at(middle + gap), at(to - thick)])
   })
 }
 

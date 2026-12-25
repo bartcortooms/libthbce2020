@@ -2,7 +2,7 @@
 // usual in a new house of masonry insulated inside, with a published coefficient for each. How they were chosen, and what
 // the sources are worth: docs/studio.md, "The junctions of a described house". No study of a real house was used.
 import { describedBy } from './own.ts'
-import { inside, lengthOf, wallM, type XY } from './plan-house.ts'
+import { inside, lengthOf, type XY } from './plan-house.ts'
 import type { ShapedHouse } from '../../dist/index.js'
 import type { Inputs } from './types.ts'
 
@@ -73,6 +73,7 @@ function junction({ psi, source }: { psi: number; source: string }) {
 function gableShare(inputs: Inputs) {
   const { answers, surfaces, shape } = describedBy(inputs),
     { wallRoof, ridge } = surfaces.bridgesM,
+    wallM = shape.wallThicknessM,
     open = wallRoof - (surfaces.partyBridgesM?.wallRoof ?? 0),
     top = shape.levels.at(-1)!,
     floor = { pts: (top.outline ?? shape.outline).map(({ xM, yM }): XY => [xM, yM]) },

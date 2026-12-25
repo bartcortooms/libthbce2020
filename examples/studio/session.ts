@@ -19,6 +19,7 @@ interface Written {
   content?: string
   saved: Study
   study?: Omit<OpenedStudy, 'text' | 'json'>
+  brief?: House['brief']
   start?: string | undefined
   mark?: string | undefined
   /** The change on trial, with the house it is tried on: it comes back as a question, not as a change that was kept. */
@@ -43,6 +44,7 @@ function write({
   before,
   from,
   study,
+  brief,
   trial,
   start: first,
   saved: mark
@@ -60,7 +62,7 @@ function write({
     })
   const saved = written({ inputs }, start),
     tried = trial && { setting: trial.setting, on: written({ inputs: trial.from }) }
-  if (!study) return { id, origin, name, content, saved, start: first, mark, trial: tried }
+  if (!study) return { id, origin, name, content, saved, start: first, mark, trial: tried, brief }
   const { buildings, position, settings, last, example } = study
   // The declaration is written once: the content is made from it again.
   return {
@@ -86,7 +88,7 @@ function readTrial({ setting, on }: NonNullable<Written['trial']>, { current, re
     origin: { inputs: from, files: {}, run: undefined, before: undefined, from: earlier }
   }
 }
-function read({ id, origin, name, content = '', saved, study, start, mark, trial: tried }: Written): House {
+function read({ id, origin, name, content = '', saved, study, brief, start, mark, trial: tried }: Written): House {
   const now = readStudy(saved, false),
     { current, reference } = now,
     trial = tried && readTrial(tried, now),
@@ -97,6 +99,7 @@ function read({ id, origin, name, content = '', saved, study, start, mark, trial
     name,
     content: opened ? contentOf(opened) : content,
     study: opened,
+    brief,
     inputs: current,
     files: {},
     start,

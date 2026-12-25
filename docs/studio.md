@@ -122,7 +122,7 @@ A study or a declaration of your own has at most its climate to set, and the pag
 | --- | --- | --- |
 | Department | The 96 of mainland France | Its zone, with the weather and the site of that zone's station |
 | Altitude | Up to 400 m, 400 to 800 m, above 800 m | The three classes of the method |
-| Shape | A rectangle or an L, sides of 5 to 20 m outside | Walls of 35 cm, areas and junctions from [`measureShape`](any-shape.md) |
+| Shape | A rectangle or an L, sides of 5 to 20 m outside | Walls of 35 cm until the [plan](#draw-the-plan) says otherwise, areas and junctions from [`measureShape`](any-shape.md) |
 | Storeys | One, a full upper floor, or rooms under the slopes | Rooms under the slopes: a rectangle, a front that faces a cardinal point, a knee wall of 1 m. Roof windows are placed on the plan |
 | Roof | Flat, or pitched over an unheated attic | |
 | Windows | An area for each side, or drawn on the plan | Spread evenly over the walls and floors of that side, and never more than they take |
@@ -137,7 +137,7 @@ A study or a declaration of your own has at most its climate to set, and the pag
 
 #### The windows of a described house
 
-A catalogue gives Sw and TLw of a window by itself. The example houses declare theirs as installed, so they need no correction. The form takes catalogue values, and [`own-glass.ts`](../examples/studio/own-glass.ts) reduces them for each size and orientation of window, as Annexe IV asks: Formulas 173 to 176 with Tables 28 to 30 and 39 for the sun, Formulas 210, 211 and 216 with Tables 43 to 45 and 52 for the light. The glazing is assumed 0.20 m behind the face of the wall. In winter a window of 1.3 × 1.2 m keeps 75 % of its Sw to the south and 65 % to the north, one of 3.2 × 2.1 m keeps 89 % and 81 %. Beside an inside corner the library puts the reveal in the hourly shade ([AMB-095](choices-envelope.md)). One limit: every size has the Sw and TLw of one catalogue window, because no source gives the share of the frame by size.
+A catalogue gives Sw and TLw of a window by itself. The example houses declare theirs as installed, so they need no correction. The form takes catalogue values, and [`own-glass.ts`](../examples/studio/own-glass.ts) reduces them for each size and orientation of window, as Annexe IV asks: Formulas 173 to 176 with Tables 28 to 30 and 39 for the sun, Formulas 210, 211 and 216 with Tables 43 to 45 and 52 for the light. The glazing is assumed 0.20 m behind the face of the wall, and in proportion in a wall of less than 35 cm. In winter a window of 1.3 × 1.2 m keeps 75 % of its Sw to the south and 65 % to the north, one of 3.2 × 2.1 m keeps 89 % and 81 %. Beside an inside corner the library puts the reveal in the hourly shade ([AMB-095](choices-envelope.md)). One limit: every size has the Sw and TLw of one catalogue window, because no source gives the share of the frame by size.
 
 **Roof windows** are placed on the plan only. They take the values of one ordinary product, by the Th-Bat rules, from the [Document Technique d'Application 6/13-2118](https://cdn.chausson.fr/catalog-document/7e17994d-1d33-46c3-9304-eaec51322f20/dta-ggu-6-13-2118.pdf) of the VELUX GGU (Tables 5 to 8, glazing 76, standard installation, for 1.14 × 1.40 m).
 
@@ -270,11 +270,48 @@ The other rooms fill what is left of each floor in fixed proportions, values of 
 | Entrance door | Its area is averaged into the U of the walls, with the assumed Ud. Its place has no effect. With none on the plan the assumed door is counted |
 | Until one opening is changed | The openings are assumed again for each new outline |
 
+The outer walls have one thickness, 35 cm until it is said, from 15 to 60 cm. These limits are ours. The outside measures stay and the rooms give way. It counts in the areas, the junctions, the heat lost through the ground, the slope over a roof window and the light and sun that the reveal takes from a window. It does not change the insulation, which has its own question.
+
 What the plan does not tell is asked in one place, in grey until it is answered: the garage when it is chosen, the lower roof on the upper floor. In the picture of the house a part drawn in grey is assumed too. The line under the title of the plan says so once, and on a phone the small house, far below it, says it again.
 
 A drawn house is an estimate like one that the questions describe: the headline and the tabs conclude by the same margins, which were measured on houses described by the short questions. The plan says more, but how much closer that comes is not measured. While a year is calculated the plan stays as it is. After half a second the old figures go pale, with **Calcul en cours… · Calculating…** in the place of what was said of their ceiling.
 
 Refused, with the reason: an upper floor over the open air, a garage as high as the upper floor or against a neighbour, and a window behind the garage. Also refused is a roof window in a flat roof, over an unheated attic or in a lower roof. In `examples/studio`, `plan-house.ts` holds the outline, `plan-openings.ts`, `plan-upper.ts` and `plan-garage.ts` what stands on it, `plan-text.ts` the short text in which a plan is saved, `plan-own.ts` the way between questions and plan, and the other `plan-*.ts` what is on screen.
+
+#### A plan from Sweet Home 3D
+
+**Ouvrir un plan Sweet Home 3D · Open a Sweet Home 3D plan** stands beside **Dessiner le plan · Draw the plan**. The file can also be dropped on the page, or chosen where a [study is opened](#opening-and-saving). It serves someone who has drawn their house already, and would not draw it twice. The file is read in the browser and sent nowhere.
+
+The house takes the place of the one that was described, which can be taken back, and opens on its plan. Beside the plan, **Lu dans votre fichier · Read from your file** says in short lines what was simplified or left out, with its size. Then it asks what only the visitor knows:
+
+- which side of the drawing is the front, and where it looks. The plan turns so that the front is at the bottom. A direction in degrees is that of a compass, from the north
+- whether a closed space without a room is in the house, and whether the upper floor is under the slopes of the roof. The answer reads the plan again. It is refused once the plan was changed by hand, because the change would be lost
+- whether there is a garage within the walls, only when the file shows a garage door, or a closed space or a room without a name; and what the file does not say of a garage
+
+**Tout ce qui a changé ou manque · All that changed or is missing** has the rest. What was read is dark on the plan and what is assumed is grey, as everywhere. These notes and questions stay beside the plan of the house until they are closed, also after a reload of the page. For that the browser keeps the walls, rooms, doors and windows that were read, never the file. A saved study or a link holds the house without them.
+
+In the code, `importSweetHome3D` in `plan-import.ts` takes the bytes of an `.sh3d` file and returns a drawn plan, with lists of what was read, what was simplified, what could not be used and what is left to ask. It refuses with a reason in words. `plan-import-brief.ts` is what the page shows of it.
+
+What we know of the format, and from where:
+
+- The file is a zip. [Since version 5.3](https://sweethome3d.com/blog/2016/11/18/sweet_home_3d_5_3.html) (November 2016) its entry `Home.xml` describes the house. The older entry `Home` is a [serialised Java object](https://www.sweethome3d.com/support/forum/printpost_post,38322). It is never opened: a file with only that one is refused, with the advice to save it again.
+- The [DTD](https://www.sweethome3d.com/SweetHome3D.dtd) lists the elements. It has no roof, no insulation and no front side, so these stay assumed.
+- Units and axes are not in the DTD. They come from the [Javadoc](https://www.sweethome3d.com/javadoc/com/eteks/sweethome3d/model/LengthUnit.html) and the [published code](https://www.sweethome3d.com/jsdoc/files.html) of the program: centimetres, radians, y down the sheet, north clockwise from the top, a wall as its centre line, and a door or window as a box of which a part lies in the wall.
+
+The choices that are ours:
+
+- The outline is what the open air cannot reach, so that inner walls need no recognising. Wall ends that miss the next wall by 0.30 m or less are extended to it.
+- A garden behind a wall is closed too, and counted as house it would give a figure that looks normal. Walls of 1.80 m or lower on the ground floor are left out. A closed space goes by the name of its room. One without a room is left out when windows of the house look onto it, and asked about. Any other space without a room is counted, and asked about. `facts.doubts` has these areas.
+- The rectangle or L that differs least from the drawing is taken. The area before and after is said, and a difference of more than 10 % of the area is refused.
+- Refused too are a third storey with rooms, an upper floor over the open air, and rooms that are not 2.30 to 3.20 m high. An attic or a basement with rooms is left out, and asked about.
+- The plan takes the thickness that most of the outer walls have, by their length, and says so when they differ. One outside 15 to 60 cm is no wall of a house: 35 cm stays assumed, and the list says so. A new wall of the program is 7.5 cm. The insulation stays assumed at any thickness.
+- The area of the drawn rooms is passed on in `facts.roomsM2`, but the page takes no more than the inside of the plan, and the list says so when that is less.
+- With an upper floor under the slopes, only windows on the gables are taken, and only over a rectangle.
+- A garage is one only if a room is named so. A compass that points up is as in a new file, so it counts as not answered.
+- A door is taken for solid or glazed by its name, because the format has no field for it. This is asked, not said to be read.
+- A window higher than the ceiling is cut there, and goes on upstairs when there is a floor.
+
+It was tried on files that the program saved: the nine [demos in its source](https://sourceforge.net/p/sweethome3d/code/HEAD/tree/trunk/SweetHome3D/src/com/eteks/sweethome3d/io/resources/examples/) (CC-BY 3.0 or GPL, as the files say) and the eleven homes of its [gallery](https://www.sweethome3d.com/gallery/) (no licence stated for the files). None is kept here. Thirteen were read and seven refused with a reason. In the six demos with all their rooms on one floor, the area of the rooms was within 1 % of the total area that their authors wrote in the file.
 
 ### Try a change
 
@@ -350,6 +387,7 @@ A slab with heating pipes takes another surface resistance in the method. Its ro
 
 **Ouvrir une étude RE2020 · Open an RE2020 study**, in the menu of the houses, takes a file. It can also be dropped anywhere on the page. It is recognised by its content:
 
+- a house plan drawn in Sweet Home 3D (.sh3d), which becomes [your described house](#a-plan-from-sweet-home-3d)
 - an RE2020 study exported by a tool ([RSEE import](rsee.md#in-the-atelier)). When it describes several houses the page asks which one to open.
 - a house saved here, of this version or an earlier one, or the results of a year. A house saved before shutters were a setting keeps what it had: shutters with the certified heat pump or the former package of panels with shutters, none otherwise
 - a `House`, `Drawing`, `Shell` or `ShellDrawing` declaration as JSON. Its text can also be pasted.

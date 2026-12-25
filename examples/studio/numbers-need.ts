@@ -1,4 +1,5 @@
 // The calculation behind the pictures of Bbio.
+import { onCompass } from './own.ts'
 import { replayBbio } from '../../dist/index.js'
 import { useState } from 'preact/hooks'
 import { h, part } from './live.ts'
@@ -392,7 +393,7 @@ const Replayed = ({ group }: { group: BbioGroupHour }) => {
 function windows(bays: readonly BbioBayHour[]) {
   const facing = (bay: BbioBayHour) =>
       typeof bay.orientation === 'number'
-        ? n(bay.orientation, 0) + '°'
+        ? n(onCompass(bay.orientation), 0) + '°'
         : ((
             { S: L('sud', 'south'), N: L('nord', 'north'), E: L('est', 'east'), W: L('ouest', 'west') } as Record<
               string,

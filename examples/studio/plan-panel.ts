@@ -3,10 +3,23 @@ import { h, type Child } from './dom.ts'
 import { cross } from './controls.ts'
 import { fixed, L } from './i18n.ts'
 import { state } from './store.ts'
-import { backOf } from './own.ts'
+import { backOf, onCompass } from './own.ts'
 import { shifted, shiftKey, shiftQuestion, wayChoice } from './own-neighbour.ts'
 import { addGarage, garagePanel } from './plan-garage-panel.ts'
-import { indexOf, inner, inside, lengthOf, known, metres, refuse, Refused, sideOf } from './plan-house.ts'
+import {
+  indexOf,
+  inner,
+  inside,
+  lengthOf,
+  known,
+  metres,
+  refuse,
+  Refused,
+  setThick,
+  sideOf,
+  thickOf
+} from './plan-house.ts'
+import { importBrief } from './plan-import-brief.ts'
 import { giveLength, typed } from './plan-lengths.ts'
 import { insist, place } from './plan-openings.ts'
 import { cut, remove } from './plan-pull.ts'
@@ -313,7 +326,7 @@ function frontSelect() {
       onchange: event => answerHere({ front: Number(event.target.value) })
     },
     given ? null : h('option', { value: '', selected: true }, facing(front) + L(' ? (supposé)', '? (assumed)')),
-    front % step ? h('option', { value: front, selected: true }, `${facing(front)}, ${front}°`) : null,
+    front % step ? h('option', { value: front, selected: true }, `${facing(front)}, ${onCompass(front)}°`) : null,
     list.map(value => h('option', { value, selected: given && value === front }, facing(value)))
   )
 }
@@ -349,10 +362,10 @@ function northPanel() {
         )
       : field(
           'angle',
-          L('Angle depuis le sud, vers l’ouest', 'Angle from the south, towards the west'),
-          answers.front,
+          L('Direction du devant, depuis le nord', 'Direction of the front, from the north'),
+          onCompass(answers.front),
           '°',
-          value => answerHere({ front: (((Math.round(value / 5) * 5) % 360) + 360) % 360 }),
+          value => answerHere({ front: onCompass(Math.round(value / 5) * 5) }),
           { digits: 0, guess: own.front === undefined }
         )
   ]
@@ -396,10 +409,22 @@ const garageLine = ({ garage }: Plan) =>
         )
       : button(L('Ajouter', 'Add'), 'garage-add', () => addGarage())
   )
+/** One thickness for the whole house. It says nothing of the insulation, which has its own question. */
+const thickLine = (plan: Plan) =>
+  field(
+    'thick',
+    L('Épaisseur des murs extérieurs', 'Thickness of the outer walls'),
+    thickOf(plan) * 100,
+    'cm',
+    (value, place) => attemptOwn(() => tried((_, whole) => setThick(whole, value / 100)), place),
+    { digits: 0, guess: plan.thick === undefined }
+  )
 function wholePanel(plan: Plan) {
   const guesses = openingsHere(plan).filter(({ assumed }) => assumed).length,
     count = L(`${guesses} ouverture${guesses > 1 ? 's' : ''}`, `${guesses} opening${guesses > 1 ? 's' : ''}`)
+  const brief = importBrief(frontLine())
   return [
+    brief,
     head(
       L('Votre plan', 'Your plan'),
       L('Touchez un mur, un coin ou une fenêtre pour le changer.', 'Touch a wall, a corner or a window to change it.'),
@@ -410,8 +435,9 @@ function wholePanel(plan: Plan) {
       h('span', h('b', L('Plan papier', 'Paper plan')), L(' : vous avez les cotes', ': you have the lengths')),
       button(L('Taper le tour', 'Type the round'), 'walk', beginWalk)
     ),
-    frontLine(),
+    brief ? null : frontLine(),
     garageLine(plan),
+    thickLine(plan),
     guesses
       ? h(
           'div.planLine',

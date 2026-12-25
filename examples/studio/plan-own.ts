@@ -117,7 +117,7 @@ export const withPart = (own: Own, part: Own): Own => ({ ...without(own, drawnKe
 export function withPlan(own: Own, plan: Plan): Own {
   const rest = without(own, ['plan', ...lengthKeys, ...(plan.placed.length ? glassKeys : [])]),
     { width, depth, corner } = measuresOf(plan)
-  if (corner === 'none' && !plan.placed.length && !plan.upper && !plan.garage) {
+  if (corner === 'none' && !plan.placed.length && !plan.upper && !plan.garage && plan.thick === undefined) {
     const sure = known(plan),
       level = plan.walls.findIndex((_, i) => along(plan, i)[0] !== 0),
       // Two walls of a rectangle face each other: one known length says both.
