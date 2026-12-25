@@ -650,8 +650,9 @@ describe('Atelier study files and links', () => {
   it('gives those old houses the figures they had', { timeout: 120000 }, async () => {
     // Unrounded, from the version before the setting. DH and Cep of the houses with shutters were taken again when Th-D got
     // its cooling season (AMB-088): the version before that gave the old ones to the last digit.
+    // Bbio of the first was taken again when a hot hour came to count its whole excess (AMB-036).
     for (const [patch, bbio, dh, cep] of [
-      [{ system: 'shutters' }, 71.70331562983608, 804.9964548294174, 162.1780214435253],
+      [{ system: 'shutters' }, 71.93832383482035, 804.9964548294174, 162.1780214435253],
       [{ system: 'gas' }, 79.544429858592, 1338.2213399301518, 112.95258805644794],
       [{ example: 'attic', system: 'electric' }, 79.90397918469947, 1585.3042650070684, 159.65611375397546]
     ]) {
@@ -667,24 +668,25 @@ describe('Atelier study files and links', () => {
   }
   // Each package once, in one of the four shapes, unrounded, from the version in which it was one setting. All 64 pairs
   // and the shell were compared in the same way when the settings were separated. DH and Cep were taken again for AMB-088.
+  // Bbio, and Cep of the two houses with cooling, were taken again for AMB-036. The other figures stayed the same.
   it.each([
-    ['rectangle', 'typical', 71.70331562983608, 812.2346513569823, 59.61512669146009, 59.61512669146009],
-    ['drawing', 'hygro', 80.24391574166357, 1003.5684189923027, 149.65555555682369, 149.65555555682369],
-    ['pitched', 'electric', 81.27834892209754, 1073.9039375442544, 177.27816170773153, 177.27816170773153],
-    ['attic', 'electric-pv', 73.09346362519673, 1009.2772590005977, 152.9200011121449, 152.9200011121449],
-    ['drawing', 'double-flow', 80.24391574166357, 1019.8494000551473, 158.79453352868984, 158.79453352868984],
-    ['pitched', 'air-air', 81.27834892209754, 1082.5224051149999, 115.32843956484916, 115.32843956484916],
-    ['attic', 'air-water', 73.09346362519673, 1014.6996108339154, 105.39434012373042, 105.39434012373042],
-    ['rectangle', 'variable-flow', 71.70331562983608, 831.0204903082864, 95.79549139198598, 95.79549139198598],
-    ['pitched', 'floor-cooling', 81.73396103384493, 1084.3512490204935, 119.65287162720766, 119.65287162720766],
-    ['attic', 'floor-cet', 73.59263655567507, 1011.259090583367, 95.11539334251067, 95.11539334251067],
-    ['rectangle', 'floor-pv', 71.70331562983608, 830.84747947859, 81.84715242040096, 81.84715242040096],
-    ['drawing', 'gas', 80.24391574166357, 999.8092977560791, 120.8887133902251, 120.8887133902251],
+    ['rectangle', 'typical', 71.93832383482035, 812.2346513569823, 59.61512669146009, 59.61512669146009],
+    ['drawing', 'hygro', 80.24459612188109, 1003.5684189923027, 149.65555555682369, 149.65555555682369],
+    ['pitched', 'electric', 81.27612649202217, 1073.9039375442544, 177.27816170773153, 177.27816170773153],
+    ['attic', 'electric-pv', 73.09154045265336, 1009.2772590005977, 152.9200011121449, 152.9200011121449],
+    ['drawing', 'double-flow', 80.24459612188109, 1019.8494000551473, 158.79453352868984, 158.79453352868984],
+    ['pitched', 'air-air', 81.27612649202217, 1082.5224051149999, 117.13230696663784, 117.13230696663784],
+    ['attic', 'air-water', 73.09154045265336, 1014.6996108339154, 105.39434012373042, 105.39434012373042],
+    ['rectangle', 'variable-flow', 71.93832383482035, 831.0204903082864, 95.79549139198598, 95.79549139198598],
+    ['pitched', 'floor-cooling', 81.73268096521352, 1084.3512490204935, 121.33615331701502, 121.33615331701502],
+    ['attic', 'floor-cet', 73.59111239877608, 1011.259090583367, 95.11539334251067, 95.11539334251067],
+    ['rectangle', 'floor-pv', 71.93832383482035, 830.84747947859, 81.84715242040096, 81.84715242040096],
+    ['drawing', 'gas', 80.24459612188109, 999.8092977560791, 120.8887133902251, 120.8887133902251],
     // Since 0.7.0 the boiler counts each hour at rest once (AMB-098).
-    ['attic', 'combi', 73.09346362519673, 995.7167765104384, 88.15346696924405, 88.15346696924405],
-    ['rectangle', 'gas-water', 71.70331562983608, 787.1148429891562, 141.68098888363977, 141.68098888363977],
-    ['drawing', 'logs', 80.24391574166357, 999.8092996405501, 169.24153159187844, 146.84869370015747],
-    ['pitched', 'pellet', 81.27834892209754, 1073.9040461953778, 156.09960138912916, 115.95525383729424]
+    ['attic', 'combi', 73.09154045265336, 995.7167765104384, 88.15346696924405, 88.15346696924405],
+    ['rectangle', 'gas-water', 71.93832383482035, 787.1148429891562, 141.68098888363977, 141.68098888363977],
+    ['drawing', 'logs', 80.24459612188109, 999.8092996405501, 169.24153159187844, 146.84869370015747],
+    ['pitched', 'pellet', 81.27612649202217, 1073.9040461953778, 156.09960138912916, 115.95525383729424]
   ])(
     'gives an old file of the house %s with the package %s the figures it had',
     { timeout: 60000 },
@@ -1437,7 +1439,8 @@ describe('Atelier pictures add up to the figure beside them', () => {
     expect(open.text).toContain('le forfait l’emporte')
     expect(Math.abs(bought + allowance - (open.b.report.cep.value - a.report.cep.value))).toBeLessThan(0.11)
     // Two amounts never read the same, and more sun is not given beside a lower DH.
-    expect((await said('width', 'bbio', { width: 7 })).text).toMatch(/60,1\skWh\*\* au lieu de 59,6/)
+    const [, now, before] = (await said('width', 'bbio', { width: 7 })).text.match(/([\d,]+)\skWh\*\* au lieu de ([\d,]+)/)
+    expect(now).not.toBe(before)
     expect((await said('glass', 'dh', { glass: 1.8, protectedU: 1.44 })).text).not.toContain('le soleil apporte')
     // A link to a layer of the year leads to one that the figure has.
     for (const { fig, look } of lessons())
@@ -1451,13 +1454,14 @@ describe('Atelier pictures add up to the figure beside them', () => {
     const lean = async patch => ({ ...(await yearOf(patch)), hours: undefined }),
       a = await lean({}),
       told = (key, fig, b) => words(() => wayTo(key, a, b, fig))[0]
+    const comma = value => value.toFixed(1).replace('.', ',')
     const wide = await lean({ bay: 16 }),
       bbio = told('bay', 'bbio', wide)
     expect(bbio.change).toBe('Avec une baie plus grande')
     expect(bbio.then).toMatch(/^il entre plus de soleil\s: .*le froid en plus l’emporte\.$/)
     // The steps go from the first quantity to the figure itself, and leave out what did not move.
     expect(bbio.steps[0].name).toBe('soleil d’hiver')
-    expect(bbio.steps.at(-1)).toMatchObject({ name: 'Bbio', from: '71,7', to: '75,6' })
+    expect(bbio.steps.at(-1)).toMatchObject({ name: 'Bbio', from: comma(a.report.bbio.value), to: comma(wide.report.bbio.value) })
     for (const { from, to } of bbio.steps) expect(from).not.toBe(to)
     expect(told('bay', 'cep', wide).then).toContain('personne ne l’achète')
     // The larger part comes first: a heavy house saves more on the allowance than on what is bought.

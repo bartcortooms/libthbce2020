@@ -45,7 +45,7 @@ The study captures the declaration. Later edits to `input`, a returned report or
 
 Change geometry, equipment or climate in the **input** and recompile. For example, an indirect storage tank outside the heated volume can use the first weather hour for its start. Reusing an expanded declaration under a different weather year can retain a start or a derived coefficient from the previous study.
 
-Use `withComfortProfile(model, 'hypotheses:opaque-sun')` to prepare a separate [Th-D comparison](comfort-comparison.md) under our own hypotheses, which are not in the published method. Pass `'published'` to restore the usual method. Use `comfortProfileOf(report)` to read what was used, including for a Cep-only run. `studyDesigns` accepts a single `comfortProfile` for all installed designs. A bioclimatic model has no summer installation.
+Use `withComfortProfile(model, 'hypotheses:opaque-sun')` to prepare a separate [Th-D comparison](comfort-comparison.md) under our own hypotheses, which are not in the published method. Pass `'published'` to restore the usual method. Use `comfortProfileOf(report)` to read what was used, including for a Cep-only run. `studyDesigns` accepts a single `comfortProfile` for all installed designs. A bioclimatic model has no summer installation. `withBbioProfile(model, 'hypotheses:windows-all-year')` does [the same for one rule of Bbio](comfort-comparison.md#the-same-for-bbio), and `bbioProfileOf(report)` reads it.
 
 ## Calculate the inputs of your own building
 
@@ -141,6 +141,8 @@ A delta is the variant minus the reference. A zero reference yields a null perce
 `distancesToMaxima` returns a signed `headroom` and an `above` flag. Bbio and DH compare the shortest decimal of the observation to the exact fraction for the ceiling. Cep and Cep,nr use raw numeric subtraction. Use `above` for the decision, since a rounded display can hide an excess. No global rating is inferred. Read the [edition guide](editions.md) before interpreting thresholds. [Study a shortlist](choices.md) with `studyDesigns` and use `checkLimits` to distinguish a complete comparison from missing values.
 
 ## Handle bad or incomplete inputs
+
+A field that the declaration does not have is refused, with its path. This finds a misspelled optional field, which would otherwise change nothing without a word, and equipment that belongs to another installation. The names come from the TypeScript types. `compileDeclaration` does not check this yet.
 
 Use `tryCompile(input, climate)` for a form. Its result has either `status: 'compiled'` and `model`, or `status: 'invalid'` and an array of issues with code, path and message. `compile` throws `HouseInputError` on these input issues. Unexpected programming errors propagate. Plain-data inputs exclude accessors, cycles, sparse arrays, explicit undefined values and non-finite numbers.
 
