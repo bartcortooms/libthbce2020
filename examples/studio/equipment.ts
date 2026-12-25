@@ -23,6 +23,13 @@ const heats = (): Record<Heat, Words> => ({
     L('pompe à chaleur air/air', 'air-to-air heat pump'),
     L('split de 4 kW, valeurs par défaut de la méthode', '4 kW split, default values of the method')
   ],
+  'air-living': [
+    L('pompe à chaleur air/air dans le séjour', 'air-to-air heat pump in the living room'),
+    L(
+      '4,5 kW, valeurs par défaut de la méthode, et des radiateurs électriques dans les autres pièces',
+      '4.5 kW, default values of the method, and electric heaters in the other rooms'
+    )
+  ],
   gas: [L('chaudière gaz', 'gas boiler'), L('à condensation, 10 kW, radiateurs', 'condensing, 10 kW, radiators')],
   pellet: [
     L('poêle à granulés', 'pellet stove'),
@@ -82,7 +89,7 @@ const vents = (flow: number, fanW: number): Record<Vent, Words> => ({
 /** What a described house says of its rooms. The other houses have four main rooms, a bathroom and a WC. */
 const roomsOf = (inputs: Inputs) => {
   const { answers, floors } = describedBy(inputs)
-  return { rooms: answers.rooms, wet: answers.wet, living: answers.living, floors }
+  return { ...answers, floors }
 }
 const flowOf = (inputs: Inputs) => (inputs.example === 'mine' ? airFlow(roomsOf(inputs)) : 90)
 /** What two storeys change in the heating. It is said before the choice is made. */
@@ -96,6 +103,8 @@ function onTwoStoreys(heat: Heat, described: boolean) {
         'seule la dalle du rez-de-chaussée chauffe : le calcul ne connaît pas de plancher chauffant à l’étage',
         'only the ground-floor slab heats: the calculation knows no heated floor upstairs'
       )
+    case 'air-living':
+      return L('l’unité est au rez-de-chaussée', 'the unit is downstairs')
     case 'pellet':
     case 'logs':
       if (described) return L('dans le séjour, au rez-de-chaussée', 'in the living room, downstairs')
@@ -140,7 +149,15 @@ export function equipmentWords(key: EquipmentKey, inputs: Inputs): Words {
         ? [L('non', 'no'), L('aucun climatiseur', 'no air conditioner')]
         : inputs.heat === 'air'
           ? [L('oui', 'yes'), L('le split du chauffage, inversé l’été', 'the heating split, reversed in summer')]
-          : [L('oui', 'yes'), L('un split de 3 kW, en plus du chauffage', 'a 3 kW split, beside the heating')]
+          : inputs.heat === 'air-living'
+            ? [
+                L('oui', 'yes'),
+                L(
+                  'un split de 3 kW à part : ici, celui du séjour ne fait que chauffer',
+                  'a 3 kW split of its own: here the one in the living room only heats'
+                )
+              ]
+            : [L('oui', 'yes'), L('un split de 3 kW, en plus du chauffage', 'a 3 kW split, beside the heating')]
     case 'solar':
       return inputs.solar
         ? [
@@ -156,6 +173,7 @@ const together: Record<Heat, Water[]> = {
   pump: ['same', 'heat-pump', 'tank'],
   floor: ['same', 'heat-pump'],
   air: ['heat-pump', 'tank'],
+  'air-living': ['heat-pump', 'tank'],
   gas: ['same', 'heat-pump', 'tank'],
   pellet: ['heat-pump', 'tank'],
   logs: ['tank'],
@@ -196,8 +214,8 @@ function stoveRefusal(inputs: Inputs) {
         )
     : limit
 }
-/** Whether the area of the living room counts: it is what a stove heats alone. */
-export const asksLiving = ({ heat }: Inputs) => heat === 'pellet' || heat === 'logs'
+/** Whether the area of the living room counts: it is what a stove or an air unit heats alone. */
+export const asksLiving = ({ heat }: Inputs) => heat === 'pellet' || heat === 'logs' || heat === 'air-living'
 /** Why the calculation refuses this equipment in this house, or nothing. */
 export function refusal(inputs: Inputs): string | undefined {
   const { heat, water, vent, cooling } = inputs,
@@ -209,8 +227,8 @@ export function refusal(inputs: Inputs): string | undefined {
   if (tooLarge) return tooLarge
   if (large && heat === 'air')
     return L(
-      `Un seul split ne chauffe pas plus de ${reach} m² dans la méthode.`,
-      `A single split heats no more than ${reach} m² in the method.`
+      `Un seul split ne chauffe pas plus de ${reach} m² dans la méthode. Avec des radiateurs électriques dans les autres pièces, la maison se calcule.`,
+      `A single split heats no more than ${reach} m² in the method. With electric heaters in the other rooms the house can be calculated.`
     )
   if (vent === 'hygro' && inputs.example === 'mine' && !hasHygro(roomsOf(inputs)))
     return L(
@@ -239,7 +257,7 @@ export interface Offer {
   blocked?: string | undefined
   follows?: string | undefined
 }
-const offeredHeats: Heat[] = ['pump', 'floor', 'air', 'gas', 'pellet', 'logs', 'panels']
+const offeredHeats: Heat[] = ['pump', 'floor', 'air', 'air-living', 'gas', 'pellet', 'logs', 'panels']
 const offeredWaters: Water[] = ['same', 'heat-pump', 'tank', 'gas']
 /** The heating with the hot water that goes with it: the present one if it can stay. */
 function heatOffer(heat: Heat, inputs: Inputs): Offer {

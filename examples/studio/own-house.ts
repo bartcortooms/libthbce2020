@@ -4,6 +4,7 @@ import { inSlope, inWall, setBackOf, typicalRoofWindow } from './own-glass.ts'
 import { junctionsOf, usual } from './own-junctions.ts'
 import { waterFor } from './own-water.ts'
 import { fit } from './fitted.ts'
+import { inTheCold } from './air-living.ts'
 import type { House, ShapedHouse, ShapeOpening, ShapeRoofWindow } from '../../dist/index.js'
 import type { Described, SideName } from './own.ts'
 import type { Inputs } from './types.ts'
@@ -194,9 +195,9 @@ export function intoShape(house: House, inputs: Inputs): ShapedHouse {
     { wall, slab, roof } = envelope as Extract<House['envelope'], { roof: { uValue: number } }>,
     // The shape gives the height and the low floor itself.
     maxima = without(limits!.maxima!, 'finishedAtticFloorAreaBelow1p8', 'ceilingHeight')
-  fit(rest, { rooms: answers.rooms, wet: answers.wet, living: answers.living, floors }, answers.storeys === 'slopes')
+  fit(rest, { ...answers, floors }, answers.storeys === 'slopes')
   waterFor(rest.installation, inputs)
-  return {
+  const made = {
     ...rest,
     site: { ...rest.site, ...siteOf(inputs) },
     limits: { maxima },
@@ -215,4 +216,6 @@ export function intoShape(house: House, inputs: Inputs): ShapedHouse {
       junctions: junctionsOf(inputs)
     }
   } as unknown as ShapedHouse
+  inTheCold(made, answers.cold || undefined)
+  return made
 }

@@ -223,6 +223,39 @@ function ceilings(run: EnergyRun) {
   )
 }
 
+/** Who gives the heat where an air unit in the living room stands beside electric heaters. */
+function besideUnit(run: EnergyRun) {
+  const { airToAirHeatPump: unit, electricHeaters: heaters } = run.report.finalEnergy.detail.annual
+  if (!unit || !heaters) return null
+  const line = (words: string, heat: number, bought: number) =>
+    row([words, [n(heat / 1000, 0), '.res'], [n(bought / 1000, 0), '.res']])
+  return table(
+    L('Qui donne la chaleur', 'What gives the heat'),
+    ['', L('chaleur, kWh', 'heat, kWh'), L('électricité, kWh', 'electricity, kWh')],
+    [
+      line(L('Pompe à chaleur du séjour', 'Heat pump of the living room'), unit.supplied, unit.consumed),
+      heaters.partB &&
+        line(
+          L('Radiateurs des autres pièces', 'Heaters of the other rooms'),
+          heaters.partB.supplied,
+          heaters.partB.consumed
+        ),
+      heaters.bathrooms &&
+        line(
+          L('Radiateurs des salles de bains', 'Heaters of the bathrooms'),
+          heaters.bathrooms.supplied,
+          heaters.bathrooms.consumed
+        ),
+      heaters.outOfReach &&
+        line(
+          L('Radiateurs des pièces hors de portée', 'Heaters of the rooms out of reach'),
+          heaters.outOfReach.supplied,
+          heaters.outOfReach.consumed
+        )
+    ],
+    { cls: 'narrow' }
+  )
+}
 /** Why the heating bought is not the need of Bbio, from the rooms to the equipment. */
 function heatingPath(run: EnergyRun, f: Flows) {
   const back = run.report.finalEnergy.detail.annual.heatingNeed?.floorBackLossWh ?? 0,
@@ -250,7 +283,8 @@ function heatingPath(run: EnergyRun, f: Flows) {
             : null
       ],
       { cls: 'narrow' }
-    )
+    ),
+    besideUnit(run)
   ]
 }
 /** The share of the year’s Cep that some hours or months make. */

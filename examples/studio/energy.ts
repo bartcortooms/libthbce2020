@@ -146,6 +146,10 @@ export function maker(run: EnergyRun) {
     { heating, domesticHotWater: water } = kit
   const pump = /HEAT_PUMP|AIR_WATER/.test(heating!),
     waterPump = /HEAT_PUMP/.test(water!)
+  if (run.report.finalEnergy.detail.annual.electricHeaters)
+    return waterPump
+      ? L('Pompes et radiateurs', 'Heat pumps and heaters')
+      : L('Pompe, radiateurs, ballon', 'Heat pump, heaters, tank')
   if (heating === 'HEAT_PUMP_DOUBLE_SERVICE') return L('Pompe à chaleur', 'Heat pump')
   if (pump)
     return waterPump ? L('Pompes à chaleur', 'Heat pumps') : L('Pompe à chaleur et ballon', 'Heat pump and tank')

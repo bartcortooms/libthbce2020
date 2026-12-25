@@ -26,6 +26,7 @@ import { slabM, soilOn, soilTrouble } from './plan-soil.ts'
 import { beyond, lowerFacts, upperTrouble } from './plan-upper.ts'
 import { kindName, spotName } from './plan-words.ts'
 import { L, n } from './i18n.ts'
+import { airLimits } from './air-living.ts'
 import { mostLiving, roomsBy, usualLiving } from './rooms.ts'
 import type {
   HouseShape,
@@ -70,8 +71,13 @@ export interface Answers {
   /** Where the front looks, clockwise from the south in degrees. */
   front: number
   rooms: number
-  /** The living room, with an open kitchen, in m². Only a stove needs it. */
+  /** The living room, with an open kitchen, in m². Only a stove and an air unit in it need it. */
   living: number
+  /** For an air unit in the living room: the bathrooms, and the rooms that it does not help to heat, in m². */
+  baths: number
+  apart: number
+  /** What the living room needs in the cold, in W. 0 while nobody has said it: the page then works it out. */
+  cold: number
   wet: Wet
   recharge: Recharge
   /** The windows of a side, in m². */
@@ -136,6 +142,9 @@ export const limits: Record<NumberAnswer, readonly [min: number, max: number, st
   front: [0, 355, 5],
   rooms: [2, 7, 1],
   living: [10, 100, 1],
+  baths: [1, 40, 0.5],
+  apart: [0, 380, 0.5],
+  cold: [100, 9900, 10],
   frontGlass: [0, 60, 0.5],
   rightGlass: [0, 60, 0.5],
   backGlass: [0, 60, 0.5],
@@ -414,7 +423,9 @@ function assume(own: Own, drawn: DrawnPlan | undefined): Answers {
     away = (name: SideName) => own[`${name}Away`] ?? 10,
     shift = (name: SideName) => own[`${name}Shift`] ?? 0,
     wet = own.wet ?? usualWet(rooms),
-    largest = mostLiving({ rooms, wet, floors: inside.map(floor => (area * floor) / most) }),
+    floors = inside.map(floor => (area * floor) / most),
+    living = Math.min(own.living ?? usualLiving(area), mostLiving({ rooms, wet, floors })),
+    air = airLimits({ rooms, wet, floors, living }, own.baths),
     free = sideNames.filter(name => beside(name) !== 'joined'),
     // Between two neighbours the windows of a whole house stand in front and at the back.
     share = (name: SideName) => glazed[name] / total(free.map(side => glazed[side])),
@@ -429,7 +440,10 @@ function assume(own: Own, drawn: DrawnPlan | undefined): Answers {
       area,
       front: storeys === 'slopes' ? (Math.round(front / 90) % 4) * 90 : front,
       rooms,
-      living: Math.min(own.living ?? usualLiving(area), largest),
+      living,
+      baths: air.baths.usual,
+      apart: Math.min(air.apart.most, Math.max(air.apart.least, own.apart ?? air.apart.usual)),
+      cold: own.cold ?? 0,
       wet,
       recharge,
       frontGlass: 0,

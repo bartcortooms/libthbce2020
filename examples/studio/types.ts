@@ -31,7 +31,17 @@ export type Example = 'rectangle' | 'shell' | 'drawing' | 'pitched' | 'attic' | 
  * the default values of the method in place of a certificate, or water that follows the outdoor temperature.
  */
 export type Heat =
-  'pump' | 'floor' | 'air' | 'gas' | 'pellet' | 'logs' | 'panels' | 'pump-default' | 'pump-reset' | 'floor-default'
+  | 'pump'
+  | 'floor'
+  | 'air'
+  | 'air-living'
+  | 'gas'
+  | 'pellet'
+  | 'logs'
+  | 'panels'
+  | 'pump-default'
+  | 'pump-reset'
+  | 'floor-default'
 /** What heats the water: the machine of the rooms, or one of its own. The last one comes from an earlier version. */
 export type Water = 'same' | 'heat-pump' | 'tank' | 'gas' | 'heat-pump-only'
 export type Vent = 'hygro' | 'fixed' | 'recovery'

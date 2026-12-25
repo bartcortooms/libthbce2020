@@ -2,6 +2,7 @@
 // from an example house of the library, so the values of its products are illustrative. What depends on the floors is
 // declared again: the rooms around a stove, one indoor unit per floor, and the slab that heats.
 import {
+  exampleAirUnit,
   exampleCombi,
   exampleFloorCet,
   exampleFloorCooling,
@@ -11,6 +12,8 @@ import {
   exampleLogs,
   exampleVariableFlow
 } from '../../dist/index.js'
+import { furnish } from './air-living.ts'
+import { reach } from './rooms.ts'
 import { hygro, rated } from './typical.ts'
 import type { Drawing, House } from '../../dist/index.js'
 import type { Equipment, Heat, Water } from './types.ts'
@@ -137,6 +140,8 @@ function heated(heat: Heat, water: Water): Machine {
       names(house, { cooling: 'NONE' })
       return withTank(house, water as Tank)
     }
+    case 'air-living':
+      return withTank(parts(exampleAirUnit()), water as Tank)
     case 'gas':
       return water === 'same'
         ? parts(exampleCombi())
@@ -264,6 +269,14 @@ function onTwoFloors(installation: Fitted, floors: Floor[]) {
       source: note('one outdoor unit with two indoor units, together serving every room')
     }
   }
+  furnish(
+    installation,
+    [
+      { living: rooms.living[1], helped: rooms['bedroom-1'][1] + rooms.wc[1], baths: 0, apart: 0 },
+      { living: 0, helped: rooms['bedroom-2'][1] + rooms['bedroom-3'][1], baths: rooms.bath[1], apart: 0 }
+    ],
+    note('the unit in the living room downstairs, two bedrooms and the bathroom upstairs')
+  )
   if (pellet) survey(pellet.emitter, [pellet.emitter.electricB, pellet.emitter.electricBath], floors)
   if (logs) survey(logs.emitter, [logs.emitter.electricOwnership.electricAB, logs.emitter.electricBath], floors)
 }
@@ -305,4 +318,14 @@ export function sized(house: House, size: number, scale: number) {
     house.installation as unknown as Fitted
   for (const part of [emitter, cooling?.emitter]) if (part?.servedAreasM2) part.servedAreasM2 = [size]
   scaleRooms(pelletHeatingInstallation ?? manualLogHeatingInstallation, scale, size)
+  // The living room, three bedrooms, the WC and the bathroom of the example, in its proportions. A unit helps to heat
+  // 100 m² at most, so the last bedrooms of a larger house have their electric heaters alone.
+  const bedroom = 11 * scale,
+    without = (35 + 2) * scale,
+    helped = Math.min(3, Math.floor((reach - without) / bedroom + 1e-9))
+  furnish(
+    house.installation,
+    [{ living: 35 * scale, helped: 2 * scale + helped * bedroom, baths: 6 * scale, apart: (3 - helped) * bedroom }],
+    `Atelier — the rooms of the example at ${size} m²`
+  )
 }

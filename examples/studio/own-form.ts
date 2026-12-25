@@ -45,6 +45,8 @@ import { brought, partOf, withoutPlan, withPart } from './plan-own.ts'
 import { garageLine, guessesOf, lostWords, placesWindows, wallsLine, windowsLine } from './plan-summary.ts'
 import { rangeBox, undecided } from './own-range.ts'
 import { asksRecharge, hasTank, hoursOpen, rechargeable, rechargeHours } from './own-water.ts'
+import { airLimits } from './air-living.ts'
+import { coldOf, unitWords } from './equipment-notes.ts'
 import { mostLiving, reach } from './rooms.ts'
 import { openFiles } from './open.ts'
 import { phone } from './screen.ts'
@@ -197,12 +199,12 @@ function number(key: NumberAnswer, answers: Answers, name?: string) {
           key,
           before => {
             const next = { ...before, [key]: wanted }
-            if (key === 'living') checkLiving(next, state.inputs)
+            checks[key]?.(next, state.inputs)
             return next
           },
           () => {
             // These say how far it goes themselves.
-            if (key === 'living') return ''
+            if (checks[key]) return ''
             const near = n(
               nearest(now, wanted, to => !objection({ ...own, [key]: rounded(key, to) }), step),
               2
@@ -547,13 +549,74 @@ function checkLiving(own: Own, inputs: Inputs) {
   if (own.living! > most)
     throw new Refused(
       most === reach
-        ? L(`Au plus ${reach} m² : la méthode ne donne pas plus à un poêle.`, `At most ${reach} m²: the method gives a stove no more.`)
+        ? L(`Au plus ${reach} m² : la méthode ne donne pas plus à un seul appareil.`, `At most ${reach} m²: the method gives one appliance no more.`)
         : L(`Au plus ${most} m² ici : il faut de la place pour les autres pièces.`, `At most ${most} m² here: the other rooms need their space.`) // prettier-ignore
     )
   const why = refusal(inputs) ? undefined : refusal(next)
   if (why) throw new Refused(why)
 }
-/** What the stove heats alone. */
+/** Refuses a bathroom or rooms out of reach that this house cannot have, beside an air unit in the living room. */
+function checkAir(own: Own, inputs: Inputs) {
+  const { floors, answers } = describedBy({ ...inputs, own: write(own) }),
+    { baths, apart } = airLimits({ ...answers, floors }, own.baths)
+  if ((own.baths ?? 0) > baths.most)
+    throw new Refused(
+      L(`Au plus ${n(baths.most, 1)} m² ici, à côté du séjour.`, `At most ${n(baths.most, 1)} m² here, beside the living room.`) // prettier-ignore
+    )
+  if ((own.apart ?? 0) > apart.most)
+    throw new Refused(
+      L(`Au plus ${n(apart.most, 1)} m² : le reste est le séjour et les salles de bains.`, `At most ${n(apart.most, 1)} m²: the rest is the living room and the bathrooms.`) // prettier-ignore
+    )
+  if ((own.apart ?? Infinity) < apart.least)
+    throw new Refused(
+      L(`Au moins ${n(apart.least, 1)} m² : la zone de l’unité a ${reach} m² au plus.`, `At least ${n(apart.least, 1)} m²: the unit can serve ${reach} m² at most.`) // prettier-ignore
+    )
+}
+const checks: Partial<Record<NumberAnswer, (own: Own, inputs: Inputs) => void>> = {
+  living: checkLiving,
+  baths: checkAir,
+  apart: checkAir
+}
+/** The rooms around an air unit in the living room, and the heat that this room needs in the cold. */
+function airQuestions({ own, answers }: Described, inputs: Inputs) {
+  const cold = coldOf(inputs)
+  if (!cold) return null
+  return [
+    question(
+      L('Surface des salles de bains', 'Area of the bathrooms'),
+      'own-baths',
+      [number('baths', answers), ' m²'],
+      mark(own, 'baths'),
+      wrong('baths') ?? L('leurs radiateurs les chauffent toujours seuls', 'their heaters always heat them alone')
+    ),
+    question(
+      L('Autres pièces chauffées par leurs seuls radiateurs', 'Other rooms heated by their heaters alone'),
+      'own-apart',
+      [number('apart', answers), ' m²'],
+      mark(own, 'apart'),
+      wrong('apart') ??
+        L(
+          `par exemple des chambres loin du séjour ; l’unité sert ${reach} m² au plus`,
+          `such as bedrooms far from the living room; the unit serves ${reach} m² at most`
+        )
+    ),
+    question(
+      L('Puissance qu’il faut au séjour par grand froid', 'Power the living room needs in deep cold'),
+      'own-cold',
+      [number('cold', { ...answers, cold: cold.needW }), ' W'],
+      mark(own, 'cold'),
+      wrong('cold') ??
+        (own.cold === undefined
+          ? L(
+              `sa part, en surface, de ce que la maison perd à ${n(cold.outdoorC, 1)} °C dehors`,
+              `its share, by area, of what the house loses at ${n(cold.outdoorC, 1)} °C outside`
+            )
+          : L(`pour ${n(cold.outdoorC, 1)} °C dehors`, `for ${n(cold.outdoorC, 1)} °C outside`))
+    ),
+    h('p.withNote', h('small', unitWords(cold)))
+  ]
+}
+/** What the stove or the air unit heats alone. */
 const livingQuestion = ({ own, answers, floors }: Described) =>
   question(
     L(
@@ -596,6 +659,7 @@ function insideQuestions(described: Described, inputs: Inputs) {
       L('séjour et chambres', 'living room and bedrooms')
     ),
     asksLiving(inputs) ? livingQuestion(described) : null,
+    airQuestions(described, inputs),
     question(
       L('Pièces d’eau', 'Wet rooms'),
       'own-wet',
@@ -753,6 +817,7 @@ export function assumed(inputs: Inputs) {
     if (side && key.endsWith('Away')) return ['house', 'trees'].includes(answers[`${side}Beside`])
     if (side && key.endsWith('Shift')) return answers[`${side}Beside`] === 'joined'
     if (key === 'living') return asksLiving(inputs)
+    if (key === 'baths' || key === 'apart' || key === 'cold') return inputs.heat === 'air-living'
     if (side && key.endsWith('Glass')) return answers[`${side}Beside`] !== 'joined'
     if (key === 'cutWidth' || key === 'cutDepth') return answers.corner !== 'none'
     if (key === 'corner' || key === 'roof') return !slopes
