@@ -6,9 +6,20 @@ Each version says what it changes in **calculated results** and in **declaration
 
 ### Calculated results
 
-The calculation is unchanged. The 21 examples keep their results.
+- **Heated rooms over an unheated garage** are calculated by `compileShape`. The floor and the walls towards the garage share its coefficient b. Such a house was refused before. (AMB-101)
+- **Soil against the walls of the ground floor** is calculated by `compileShape`, with the formulas of Annexe IV for a wall in the ground and for the floor of a heated basement. There was no way to describe it in a shape before. (AMB-102)
+
+Nothing changes for a declaration that was accepted before. The 21 examples keep their results.
 
 ### Declarations and interface
+
+Added:
+
+- `HouseShape.earth` ([soil against the walls](docs/any-shape.md#soil-against-the-walls)). `measureShape` then returns `earth`.
+- An upper floor may go past the ground floor over the garage ([how to describe it](docs/any-shape.md#heated-rooms-over-the-garage)). It needs `ShapeEnvelope.garageCeiling` and the junction `garageCeilingEdge`. `measureShape` then returns `overGarage`.
+- `HouseShape.lowerRoof` can be left out when the upper floor covers the whole ground floor.
+- `exportRsee` writes a wall in the ground and a floor over an unheated space.
+- **Atelier:** a wall of the upper floor can be pulled out over the garage, and a wall of the ground floor can have soil against it. The plan and the scale model show both.
 
 Changed:
 

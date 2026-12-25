@@ -238,3 +238,22 @@ it('the year in the page comes back byte for byte', () => {
   expect(shuffle(values)).not.toEqual(values)
   expect(unshuffle(shuffle(values))).toEqual(values)
 })
+
+describe('what stands under and against a house', () => {
+  const drawn = plan => modelOf(describedMassing(describedBy({ own: write({ place: '49', storeys: 'two', plan }) })))
+  it('ends the garage at the floor of the rooms on it, without eaves', () => {
+    const { pieces } = drawn('e600k.n900k.w600k.s900k_w35_u0-0.e1100k.n900k.w1100k.s900k_c1-0-900-550.f.n_g'),
+      flat = pieces.filter(({ points }) => points.every(([, , z]) => Math.abs(z - points[0][2]) < 1e-9)),
+      lids = flat.filter(({ points }) => points.some(([x]) => Math.abs(x - 11.5) < 1e-9) && points[0][2] > 0)
+    expect(lids.map(areaOf)).toEqual([expect.closeTo(9 * 5.5, 9)])
+  })
+  it('banks the soil against the wall that has it', () => {
+    const { pieces } = drawn('e1000k.n800k.w1000k.s800k_w35_b2-200_g'),
+      soil = pieces.filter(({ stuff }) => stuff === 'soil'),
+      heights = soil.flatMap(({ points }) => points.map(([, , z]) => z))
+    // Its top, its slope and its two ends, all outside the back wall.
+    expect(soil).toHaveLength(4)
+    expect(Math.max(...heights)).toBeCloseTo(2, 9)
+    for (const [, y] of soil.flatMap(({ points }) => points)) expect(y).toBeGreaterThanOrEqual(8 - 1e-9)
+  })
+})

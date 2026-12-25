@@ -190,6 +190,7 @@ Heat escapes where walls, floors and roof meet. The form does not ask how these 
 | Drawn house: wall and lower roof | 0.04 and 0.07, or 0.18 | As for the main roof, by the eaves and the ends of the lower slopes, or a flat roof | As above |
 | Drawn house: foot of an upper wall on the ceiling below | 0.26 or 0.16 | Taken like the floor between the levels, no source found for this place | As above |
 | Drawn house: edge of the garage on the wall | 0.05 | **Our own teaching value**, no source found | |
+| Drawn house: edge of the floor over the garage | That of the wall and the ground slab | **Our own choice**, no source found for this place | |
 
 The lengths of eaves and gables come from the floor under each roof as it is drawn: an upper floor of its own shape has its own gables.
 
@@ -275,9 +276,10 @@ The other rooms fill what is left of each floor in fixed proportions, values of 
 | On the plan | What the calculation does with it |
 | --- | --- |
 | Outline | A rectangle or an L, wings of 2 m at least, walls of 40 m at most and no piece of wall under 0.10 m |
-| Upper floor | Over the whole house, until one of its walls is pulled in or gets another length. Each wall then stands above the wall below or steps back by 0.40 m at least. Walls common to both floors move together |
+| Upper floor | Over the whole house, until one of its walls is pulled in or gets another length. Each wall then stands above the wall below or 0.40 m from it at least. Walls common to both floors move together. A wall can be pulled out over the garage: the rooms there have a floor over an unheated space, assumed as well insulated as the ground slab ([AMB-101](choices-envelope.md)) |
 | Lower roof | Beside a smaller upper floor. Its ceiling area comes from the two outlines. Assumed: sloped where the main roof is and the windows above it leave room, else flat; no steeper than the main roof; insulated like it. The area of its slopes and the part of the upper walls that it hides follow from that |
-| Garage | One, unheated, outside against a wall of the ground floor. Its place and size start as a guess of 6.00 × 3.50 m. Assumed: walls of 2.50 m, not insulated, and a sloped roof beside a house of one storey with a sloped roof, else a flat one. A door between house and garage counts as wall |
+| Garage | One, unheated, outside against a wall of the ground floor. Its place and size start as a guess of 6.00 × 3.50 m. Assumed: walls of 2.50 m, not insulated, and a sloped roof beside a house of one storey with a sloped roof, else a flat one. Under rooms its walls reach their floor. A door between house and garage counts as wall |
+| Soil against a wall | On the ground floor, up to a height that is typed for that wall. It is there for a house built into a slope: the part in the ground loses its heat through the soil and gets no sun ([AMB-102](choices-envelope.md)). Assumed: 25 cm from the floor to the underside of the slab. Soil against the garage itself does not count |
 | Windows and sliding doors | Where they stand, with their width, height and sill. The two kinds are the casements and the sliding windows of the form. Each is shaded by the wall like those of the form, for its own size and orientation |
 | Roof windows | In the two slopes over heated rooms, above a wall that is no gable. Their height runs along the slope. A new one is grey until it is changed or confirmed: its size and place are assumed |
 | Entrance door | Its area is averaged into the U of the walls, with the assumed Ud. Its place has no effect. With none on the plan the assumed door is counted |
@@ -289,7 +291,7 @@ What the plan does not tell is asked in one place, in grey until it is answered:
 
 A drawn house is an estimate like one that the questions describe: the headline and the tabs conclude by the same margins, which were measured on houses described by the short questions. The plan says more, but how much closer that comes is not measured. While a year is calculated the plan stays as it is. After half a second the old figures go pale, with **Calcul en cours… · Calculating…** in the place of what was said of their ceiling.
 
-Refused, with the reason: an upper floor over the open air, a garage as high as the upper floor or against a neighbour, and a window behind the garage. Also refused is a roof window in a flat roof, over an unheated attic or in a lower roof. In `examples/studio`, `plan-house.ts` holds the outline, `plan-openings.ts`, `plan-upper.ts` and `plan-garage.ts` what stands on it, `plan-text.ts` the short text in which a plan is saved, `plan-own.ts` the way between questions and plan, and the other `plan-*.ts` what is on screen.
+Refused, with the reason: an upper floor over the open air, soil above the ceiling or a window below it, a garage as high as the upper floor or against a neighbour, and a window behind the garage. Also refused is a roof window in a flat roof, over an unheated attic or in a lower roof. In `examples/studio`, `plan-house.ts` holds the outline, `plan-openings.ts`, `plan-upper.ts`, `plan-garage.ts` and `plan-soil.ts` what stands on it or against it, `plan-text.ts` the short text in which a plan is saved, `plan-own.ts` the way between questions and plan, and the other `plan-*.ts` what is on screen.
 
 #### A plan from Sweet Home 3D
 

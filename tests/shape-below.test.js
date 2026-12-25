@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
-  compileDeclaration, compileShape, declaration, declareShape, exampleHouse, HouseInputError, measureShape, simulate, siteOf, teachingClimate
+  bioclimaticDeclaration, compileBioclimatic, compileDeclaration, compileShape, declaration, declareShape, exampleHouse, exportRsee, HouseInputError, importRsee, measureShape, simulate, siteOf, teachingClimate
 } from '../dist/index.js'
 
 const wallM = 0.35, source = 'test'
@@ -188,5 +188,18 @@ describe('soil against the walls', () => {
     const { cep } = await simulate(compileDeclaration(target, climateOf(house)))
     expect(cep.status).not.toBe('computed')
     expect(JSON.stringify(cep)).toContain('A wall in the ground must have')
+  })
+})
+
+describe('a study file', () => {
+  it.each([['rooms over a garage', over()], ['soil against walls', dug()]])('gives the same Bbio once opened again: %s', { timeout: 60000 }, async (name, shape) => {
+    const house = shaped(shape)
+    house.site.altitude = 100
+    const input = bioclimaticDeclaration(compileShape(house, climateOf(house))), { building, bbio } = input, { xml } = exportRsee(input)
+    const { declaration: read, report } = importRsee(xml, { site: building.location,
+      initial: { massC: bbio.initialization.fixed.mass, humidityKgPerKg: bbio.initialHumidity[0].humidity } })
+    expect(report.unrecognised).toEqual([])
+    const [before, after] = await Promise.all([input, read].map(item => simulate(compileBioclimatic(item, climateOf(house)), { indicators: ['bbio'] })))
+    expect(after.bbio.value).toBeCloseTo(before.bbio.value, 9)
   })
 })

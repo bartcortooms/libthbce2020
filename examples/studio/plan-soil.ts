@@ -12,8 +12,11 @@ export function soilOn(floor: Floor, joined: (i: number) => boolean) {
     if (!soil || joined(i)) return []
     const [from, to] = reach(floor, i),
       [start, end] = coveredBy(floor, i) ?? [from, from],
-      free = Math.max(0, start - from) + Math.max(0, to - Math.max(from, end))
-    return free > 0.05 ? [{ wall: i, height: soil }] : []
+      parts = [
+        [from, start],
+        [Math.max(from, end), to]
+      ].filter(([a, b]) => b - a > 0.05)
+    return parts.length ? [{ wall: i, height: soil, parts }] : []
   })
 }
 /** Why the page cannot calculate this soil, in words. */

@@ -40,18 +40,19 @@ const report = await simulate(compileShape(house, climate))
 console.log(report.bbio.value, report.dh.value, report.cep.value)
 ```
 
-`HouseShape` is plain data in metres and degrees. A form, a plan editor or an import can each write it. The Atelier writes it from its questions and from a [plan that a visitor draws](studio.md#draw-the-plan): a rectangle or an L, with every opening in its place, a smaller upper floor and a garage.
+`HouseShape` is plain data in metres and degrees. A form, a plan editor or an import can each write it. The Atelier writes it from its questions and from a [plan that a visitor draws](studio.md#draw-the-plan): a rectangle or an L, with every opening in its place, an upper floor with walls of its own, a garage and soil against the walls.
 
 ## What it can describe
 
 | Part | Choice |
 | --- | --- |
 | Outline | A rectangle or an L with right angles, turned by any angle |
-| Levels | One, or two. The upper floor has the same outline, or a smaller one of its own |
+| Levels | One, or two. The upper floor has the same outline, or one of its own: smaller, or over the garage |
 | Roof | Flat, an unheated attic under slopes of one pitch, or heated rooms under a centred gable |
-| Lower roof | Beside a smaller upper floor: flat, or an unheated attic |
+| Lower roof | Over what the upper floor leaves of the ground floor: flat, or an unheated attic |
 | Sides | Outside, or a party wall with a heated neighbour, over the whole side or a part of it |
-| Garage | One unheated garage against the ground floor, also in the hollow corner of an L |
+| Garage | One unheated garage against the ground floor, also in the hollow corner of an L. Rooms of the upper floor may stand on it |
+| Soil | Against walls of the ground floor, up to its ceiling |
 | Shade | A long wall or a row of trees in front of a side, at a distance and a height |
 | Openings | Vertical, placed on a side of a level |
 | Roof windows | In the slopes over heated rooms |
@@ -76,7 +77,7 @@ Its constructions are declared like the others: `envelope.lowerRoof` for a flat 
 
 A lower attic also needs what an outline cannot tell: `outerM2`, the area of its slopes and gables, and `wallsBehind`, the area of each upper wall that the attic hides. A roof that leans against the upper floor hides much of it. One with its ridge across hides a triangle.
 
-These are refused: an upper floor above the open air, a wall that steps back by less than its own thickness, and heated rooms under the slopes above a larger ground floor.
+These are refused: an upper floor above the open air, a wall that steps back or stands out by less than its own thickness, and heated rooms under the slopes above a larger ground floor.
 
 ### An unheated garage against the house
 
@@ -94,7 +95,25 @@ const garageReport = await simulate(compileShape(withGarage, climate))
 
 `heightM` is the height up to which the garage covers the wall of the house, from the inside of the ground floor. `outerM2` is asked because the shape does not say what roof the garage has. `envelope.garage` says whether its own walls and roof are insulated, and how much outdoor air enters. Where an end or the top of the garage meets the wall away from a corner or the ceiling, `junctions.garageEdge` is asked too.
 
-These are refused: a window or an outside door behind the garage, a garage on a party wall or in the house, and one that rises along the upper floor. A door between the house and the garage cannot be declared, so it counts as wall. A garage inside the outline of the house, under heated rooms, is not described either.
+These are refused: a window or an outside door behind the garage, a garage on a party wall or in the house, and one that rises along the upper floor. A door between the house and the garage cannot be declared, so it counts as wall.
+
+### Heated rooms over the garage
+
+The outline of the upper floor may go past the ground floor, as long as the garage is under it. The garage then reaches the ceiling of the ground floor at least. `lowerRoof` is only asked when a part of the ground floor has no rooms above it, and `outerM2` leaves out the roof of the garage where rooms stand on it.
+
+`envelope.garageCeiling` holds the U of the floor over the garage, with a surface resistance of 0.17 m²·K/W on both faces (Annexe IV §1.3.2, Table 1, note 2). `junctions.garageCeilingEdge` holds the ψ of all its edges. `measureShape` returns the area and the length of the edges as `overGarage`. Over the open air there is still no way to describe rooms ([AMB-101](choices-envelope.md)).
+
+### Soil against the walls
+
+`shape.earth` describes a house that is built into a slope. `heightM` is how far the soil outside stands above the floor inside, for each side that has some.
+
+```js
+const dug = structuredClone(house)
+dug.shape.earth = { floorThicknessM: 0.3, sides: [{ sideId: 'west', heightM: 1.2 }] }
+console.table(measureShape(dug.shape).earth)
+```
+
+The part of a wall in the ground loses heat through the soil, and gets neither sun nor sky. The floor takes the formulas of a heated basement. Both use the slab and the soil that are declared for the ground floor ([AMB-102](choices-envelope.md)). What the garage covers of a wall is no wall in the ground. These are refused: soil above the ceiling of the ground floor, soil against a party wall, and an opening below the level of the soil. A roof under soil is not described.
 
 ### Windows in the slopes
 
@@ -127,6 +146,8 @@ No equation of the method is written here. The compact route first authors and c
 | Foot of an upper wall | Its interior length is a roof step where the ground floor continues outside it, and a junction with the floor between the levels where it does not |
 | Lower attic | Its own coefficient b, from its ceiling and the upper walls behind it ([AMB-093](choices-envelope.md)) |
 | Wall behind a garage | Its interior length behind the garage, up to the lower of the ceiling and `heightM`. It has the coefficient b of the garage and gets neither sun nor sky ([AMB-094](choices-envelope.md)) |
+| Floor over a garage | Its interior area beyond the walls of the ground floor. The walls behind the garage and this floor share one coefficient b ([AMB-101](choices-envelope.md)) |
+| Wall in the ground, and the floor | Annexe IV Formulas 32 and 33, and 29 and 30, with the mean depth z of the underside of the slab ([AMB-102](choices-envelope.md)) |
 | Shade of a garage | 36 azimuthal sectors for each window, from its middle to the top of the garage (Annexe III §3.2.3.14) |
 | Low floor and mean height | From 1.80 m under the slopes, for the ceilings of the regulation |
 
