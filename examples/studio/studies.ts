@@ -1,4 +1,5 @@
 // A study records settings and what was on screen, never results or weather files.
+import { colourKeys, colours } from './colours.ts'
 import { L, language, type Language } from './i18n.ts'
 import { declare, houses, largestBay } from './model.ts'
 import { packages } from './packages.ts'
@@ -55,6 +56,8 @@ const controls: Setting[] = [
   'example',
   ...equipmentKeys,
   'shutters',
+  'wallColour',
+  'roofColour',
   'climate',
   'zone',
   'future',
@@ -80,6 +83,9 @@ const modern = (input: any) =>
         zone: 'H2b',
         future: 'now',
         side: input.open,
+        // Before the colours were settings every house had its own.
+        wallColour: 'usual',
+        roofColour: 'usual',
         ...(Object.hasOwn(input, 'shutters')
           ? {}
           : { shutters: input.example === 'rectangle' && ['typical', 'shutters'].includes(input.system) }),
@@ -138,6 +144,7 @@ function readControls(saved: unknown, fromLink: boolean): Inputs {
       climates.includes(input.future) &&
       (typeof input.shutters === 'boolean' || (mine && ['motor', 'auto'].includes(input.shutters)))
   )
+  check(colourKeys.every(key => ['usual', ...colours].includes(input[key])))
   checkNumbers(input)
   check(input.bay <= largestBay(input.example))
   check(['shell', 'custom'].includes(input.example) || !refusal(input))

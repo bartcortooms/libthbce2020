@@ -106,6 +106,8 @@ export const decisions = [
   'q4',
   'inertia',
   'shutters',
+  'wallColour',
+  'roofColour',
   'heat',
   'water',
   'vent',
@@ -114,7 +116,7 @@ export const decisions = [
 ] as const
 export type Decision = (typeof decisions)[number]
 /** Of these, what a person knows without an engineer. The form asks it, so the list beside the form does not. */
-export const askedInForm: readonly Decision[] = ['shutters', 'water']
+export const askedInForm: readonly Decision[] = ['shutters', 'wallColour', 'roofColour', 'water']
 /** What is written of a described house: the answers that were given, and the settings that are decided. */
 export interface Own extends Partial<Answers> {
   /** The drawn plan, in the text of plan-text.ts. It takes the place of the answers in `drawnKeys`. */

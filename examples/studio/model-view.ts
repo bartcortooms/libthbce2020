@@ -3,6 +3,7 @@
 // that the key beside the picture can be read on it; in the shade the same colour is cooler and darker.
 //
 // One drawing context serves every model of the page: each view is copied to a canvas of its own.
+import { cardOf } from './colours.ts'
 import {
   type BufferAttribute,
   BufferGeometry,
@@ -266,7 +267,7 @@ function build(model: Model, rotation: number) {
           ...lights(),
           ...shared,
           veil: { value: piece.veil === undefined ? none : veils[piece.veil] },
-          colour: { value: triple(palette[stuffs[piece.stuff] ?? 'card']) }
+          colour: { value: triple(palette[stuffs[piece.stuff] ?? cardOf(piece.id, model)]) }
         },
         vertexShader: vertex,
         fragmentShader: card,
