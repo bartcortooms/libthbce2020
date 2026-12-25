@@ -8,7 +8,7 @@ import { readFileSync } from 'node:fs'
 import { URL } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import {
-  compileShape, declareShape, exampleGasWater, exampleHouse, HouseInputError, measureShape, simulate, siteOf, teachingClimate
+  compileShape, declareShape, exampleAirUnit, exampleGasWater, exampleHouse, HouseInputError, measureShape, simulate, siteOf, teachingClimate
 } from '../dist/index.js'
 
 // Our own figures for this version, from the synthetic climate. They show that something changed and are no proof that the
@@ -85,7 +85,24 @@ const sunspace = ({ shape, envelope }) => {
   envelope.junctions.sunspaceEdge = { psiValue: 0.1, sfC: 0, sfE: 0, source }
 }
 
+/** The water heater in the garage, with 2 m of pipe up to the rooms. */
+const tankInGarage = target => {
+  const { domesticHotWater } = target.installation
+  domesticHotWater.location = 'GARAGE'
+  domesticHotWater.secondary.outsidePipe = { length: 2 }
+}
+/** One air-to-air heat pump in the living room and electric heaters in the other rooms. */
+const airUnit = target => {
+  const { installation: { kind, heatPump, emitter, rooms, electricHeaters }, scenario } = exampleAirUnit()
+  const { domesticHotWater } = target.installation
+  target.installation = { ...exampleAirUnit().installation, kind, heatPump, emitter, electricHeaters, domesticHotWater, rooms: { ...rooms, floors: [
+    { level: 'GROUND', partAM2: 40, partBM2: 14, bathroomsM2: 0, outOfReachM2: 0 }, { level: 'UPPER', partAM2: 0, partBM2: 46, bathroomsM2: 6, outOfReachM2: 0 }] } }
+  target.scenario.actualEquipment.heating = scenario.actualEquipment.heating
+}
+
 const variants = [
+  { name: 'the water heater in the garage', edits: [tankInGarage] },
+  { name: 'an air unit with electric heaters, and the water heater in the garage', edits: [airUnit, tankInGarage] },
   { name: 'a sunspace', edits: [sunspace] },
   { name: 'one fan in the living room, declared alone', edits: [singleFan] },
   { name: 'hot water without a tank', edits: [instantWater] },
@@ -95,8 +112,6 @@ const variants = [
 const refused = [
   { name: 'fans in bedrooms of more than 40 % of the house', edit: target => { target.ceilingFanEnsemble.night.servedRooms[0].area = 22; target.ceilingFanEnsemble.night.count = 4 },
     path: 'ceilingFanEnsemble.night', reason: 'p. 997' },
-  { name: 'the heat pump water heater outside the heated rooms', edit: target => { target.installation.domesticHotWater.location = 'OUTSIDE_HEATED_VOLUME' },
-    path: 'installation.domesticHotWater.location', reason: 'inside the heated volume' },
   { name: 'soil against the wall behind the sunspace', edit: target => { sunspace(target); target.shape.earth = { floorThicknessM: 0.4, sides: [{ sideId: 'north', heightM: 1 }] } },
     path: 'shape.sunspace.sideId', reason: 'has soil against it' },
   { name: 'a garage as high as the upper floor', edit: target => { target.shape.garage.heightM = 4 },

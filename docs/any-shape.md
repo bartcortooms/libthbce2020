@@ -210,6 +210,34 @@ The library cannot see whether the solar factors were made this way. Factors wit
 
 The method takes each shade as endless: an overhang goes on past both sides of the window, and a fin goes on above and below it. A narrow canopy therefore shades more here than outside. The wall around the window keeps its full sun ([AMB-103](choices-envelope.md)). A fin on the side of an inside corner is refused, because the other wing is already the shade of that edge. A shade that lets light through, such as a pergola or an awning, is not an overhang and cannot be declared yet ([#183](https://github.com/bartcortooms/libthbce2020/issues/183)).
 
+### The hot water tank in the garage
+
+A separate tank, electric or with its own heat pump, can stand in the garage of the shape. `GARAGE` is enough: the coefficient b of the garage follows from its walls. The pipe from the tank to the rooms runs partly through the garage, and its length there is asked because the method has no default for it.
+
+```js
+const { installation, initial, scenario } = exampleHouse('electric')
+const tankInGarage = structuredClone({ ...withGarage, installation, initial, scenario })
+Object.assign(tankInGarage.installation.domesticHotWater, { location: 'GARAGE' })
+tankInGarage.installation.domesticHotWater.secondary.outsidePipe = { length: 2 }
+const garageTankReport = await simulate(compileShape(tankInGarage, climate))
+console.log(garageTankReport.cep.value, garageTankReport.assumptions.filter(({ source }) => source.startsWith('AMB-11')))
+```
+
+The same house, with electric heaters and each tank of 200 L in the two places. The garage has b = 0.95 and holds 2 m of pipe.
+
+| | Bbio | DH | Cep | Lost by the tank | Lost by the pipes | Electricity for hot water | Electricity for heating |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Electric tank in the house | 69.1 | 2830 | 117.4 | 632 kWh | 132 kWh | 2067 kWh | 3200 kWh |
+| Electric tank in the garage | 69.1 | 2703 | 125.5 | 823 kWh | 190 kWh | 2316 kWh | 3378 kWh |
+| Heat pump tank in the house | 69.1 | 2879 | 98.7 | 862 kWh | 132 kWh | 1145 kWh | 3129 kWh |
+| Heat pump tank in the garage | 69.1 | 2703 | 107.7 | 1137 kWh | 190 kWh | 1374 kWh | 3378 kWh |
+
+The tank stands in colder air and loses more. Its heat no longer helps to heat the rooms in winter, and no longer warms them in summer. Bbio does not look at the equipment. These are teaching equipment and teaching weather.
+
+A heat pump water heater in a garage often takes outdoor air and blows its cold air into the garage. The garage then gets colder, and with it the wall of the house and the tank. **This is not calculated**, and neither is the extra electricity of the fan when that air comes through a duct. The report says both. [A tank outside the heated rooms](storage.md#a-tank-outside-the-heated-rooms) has the other places and limits.
+
+`GARAGE` without `shape.garage` is refused at `installation.domesticHotWater.location`.
+
 ### Windows in the slopes
 
 `roof.windows` of a heated gable holds the windows in its slopes. Each names the side at the eaves below it. `startM` runs along that side as for an opening. `upM` runs up the slope, from the interior face of the wall to the lower edge of the window, and `heightM` lies along the slope.
