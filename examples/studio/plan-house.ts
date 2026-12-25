@@ -221,6 +221,8 @@ export function setThick(plan: Plan, metresThick: number) {
   for (const floor of [plan, ...(plan.upper ? [plan.upper] : [])]) floor.thick = cm(metresThick)
 }
 const longest = 40,
+  /** The shortest piece of wall, beside a corner. The text of a plan holds none that is shorter. */
+  shortest = 0.1,
   /** The narrowest wing: a room of 1.30 m, and never less than 2 m outside. */
   narrowest = (plan: Outline) => Math.max(2, 1.3 + 2 * thickOf(plan))
 const onlyOne = () =>
@@ -249,6 +251,13 @@ export function sound(plan: Outline, leastM2 = 20) {
   if (plan.pts.length > 6) onlyOne()
   if (Math.max(width, depth) > longest)
     refuse(L(`Un mur mesure ${longest} m au plus.`, `A wall is ${longest} m long at most.`))
+  if (plan.pts.some((_, i) => lengthOf(plan, i) < shortest - 1e-6))
+    refuse(
+      L(
+        `Il resterait un bout de mur de moins de ${metres(shortest)} m.`,
+        `A piece of wall of less than ${metres(shortest)} m would be left.`
+      )
+    )
   if (Math.min(width - cutWidth, depth - cutDepth) < narrowest(plan) || areaOf(plan.pts) < leastM2 || crosses(plan))
     refuse(L('Il resterait trop peu de place à l’intérieur.', 'Too little room would be left inside.'))
 }
