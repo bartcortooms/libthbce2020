@@ -31,7 +31,7 @@ const gap = 28
 const caption = 30
 /** The room of one of the two seasons. On a phone both stand on the first screen, to be compared at one glance. */
 const roomOf = (W: number, H: number, narrow: boolean): [number, number] =>
-  narrow ? [W, within(196, (innerHeight - 452) / 2, 268)] : [(W - gap) / 2, H - caption]
+  narrow ? [W, within(196, (innerHeight - 440) / 2, 268)] : [(W - gap) / 2, H - caption]
 /** The thickness of the fullest season here: a season that is shown alone keeps it, in whatever room it has. */
 export const seasonThickness = (W: number, H: number, narrow: boolean) => thickness(...roomOf(W, H, narrow))
 /** Two columns across the page, two rows on a phone. What is pointed at, and how the house is turned, goes for both. */

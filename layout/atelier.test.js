@@ -43,7 +43,7 @@ async function visit([width, height], language = 'fr', reducedMotion = 'reduce',
   })
   await page.goto(address + link)
   await calculated(page)
-  if (language === 'en') await page.getByRole('button', { name: 'EN', exact: true }).click()
+  if (language === 'en') await toEnglish(page)
   return { page, errors, close: () => context.close() }
 }
 /** Waits until the picture on screen is that of the settings beside it. */
@@ -61,7 +61,26 @@ const top = (page, selector) =>
     .first()
     .evaluate(node => node.getBoundingClientRect().top + scrollY)
 /** Shows the figure as its picture, or as the calculation behind it. */
-const view = (page, which) => page.locator(`[data-key="view-${which}"]`).click()
+async function view(page, which) {
+  const key = page.locator(`[data-key="view-${which}"]`)
+  // The picture of a phone leads to its calculation by the link beside the sum.
+  await (which === 'calc' && !(await key.isVisible()) ? page.locator('.toNumbers').first() : key).click()
+}
+/** A phone names the other language in full. */
+const toEnglish = page => page.getByRole('button', { name: /^(EN|English)$/ }).click()
+/** Help and files stand at the top, behind one word on a phone. */
+async function fromTop(page, key, name) {
+  const more = page.locator('.more summary')
+  if (!(await more.isVisible())) return page.getByRole('button', { name, exact: true }).click()
+  await more.click()
+  await page.locator(`.more [data-key="${key}"]`).click()
+}
+const toSave = (page, language = 'fr') => fromTop(page, 'save', { fr: 'Enregistrer', en: 'Save' }[language])
+/** What is said of a picture is folded under it on a phone. */
+async function openReading(page) {
+  const fold = page.locator('[data-key="reading"]')
+  if ((await fold.count()) && !(await fold.evaluate(node => node.closest('details').open))) await fold.click()
+}
 /** Opens the settings of a phone. With a change on trial its button leads to the answer, which leads on to them. */
 async function openSettings(page) {
   await page.locator('#foot button').first().click()
@@ -92,6 +111,7 @@ async function openRow(page, setting) {
 }
 /** A sentence of the picture, wherever it stands: on a low screen it can give way to the accounts. It is there once. */
 async function said(page, words) {
+  await openReading(page)
   const found = page
     .locator('.stageHead p, .flowLead, .sum > p, .sumFoot > strong, .fromPicture > p')
     .filter({ hasText: words })
@@ -128,7 +148,7 @@ async function copiedLink(page) {
       value: { writeText: text => void (window.copied = text) }
     })
   )
-  await command(page, 'Enregistrer')
+  await toSave(page)
   await command(page, 'Copier le lien')
   await page.locator('.kept').waitFor()
   await page.locator('dialog .close').click()
@@ -230,7 +250,7 @@ describe('The page keeps still', () => {
     // Another figure, an hour, another language and back: what was opened is still open.
     await page.locator('#tab-cep').click()
     await page.getByRole('button', { name: 'Une heure', exact: true }).click()
-    await page.getByRole('button', { name: 'EN', exact: true }).click()
+    await toEnglish(page)
     await page.locator('#tab-bbio').click()
     await page.locator('#numbers summary').first().click()
     await page.getByRole('button', { name: 'Forward one hour' }).click()
@@ -307,7 +327,7 @@ describe('The files', () => {
   it('a link made from a copy on disk is whole and holds no local path', { timeout: 60000 }, async () => {
     const { page, close } = await visit(widths[3])
     expect(page.url()).toMatch(/^file:/)
-    await page.getByRole('button', { name: 'Enregistrer', exact: true }).click()
+    await toSave(page)
     // Without the right to copy, the link is given to be copied by hand.
     await page.evaluate(() =>
       Object.defineProperty(navigator, 'clipboard', { value: { writeText: () => Promise.reject(new Error('no')) } })
@@ -325,7 +345,7 @@ describe('The files', () => {
       async () => {
         const { page, errors, close } = await visit(size)
         const bbio = await page.locator('#value-bbio').innerText()
-        await page.getByRole('button', { name: 'Enregistrer', exact: true }).click()
+        await toSave(page)
         await page.getByText('Données et formats techniques').click()
         const [file] = await Promise.all([
           page.waitForEvent('download'),
@@ -464,7 +484,7 @@ describe('The example and the house of the visitor', () => {
         await sound(page, 'the way back to a long name ' + size)
         // On a phone the headline of each house has its own number of lines.
         if (!isPhone(size[0])) expect(await top(page, '#image'), size + language).toBe(before)
-        await command(page, { fr: 'Enregistrer', en: 'Save' }[language])
+        await toSave(page, language)
         await sound(page, 'save ' + size)
         expect(errors).toEqual([])
         await close()
@@ -525,7 +545,7 @@ describe('Opening', () => {
   })
   it('a file dropped on a sheet or on the margin opens', { timeout: 60000 }, async () => {
     const { page, errors, close } = await visit(widths[2])
-    await command(page, 'Glossaire')
+    await fromTop(page, 'glossary', 'Glossaire')
     for (const [spot, name] of [
       ['#sheet', 'une.xml'],
       ['body', 'deux.xml']
@@ -589,7 +609,7 @@ describe('The visitor’s own weather', () => {
     await page.waitForFunction(() => document.querySelector('#aside').innerText.includes('Th-BC-x.csv'))
     await calculated(page)
     const mine = await value(page)
-    await command(page, 'Enregistrer')
+    await toSave(page)
     expect(await page.locator('.way').first().innerText()).toMatch(/Pas de lien/)
     const [file] = await Promise.all([page.waitForEvent('download'), command(page, 'Enregistrer le fichier')])
     const saved = { name: 'gardee.json', mimeType: 'application/json', buffer: await readFile(await file.path()) }
@@ -2269,6 +2289,7 @@ describe('The largest loss', () => {
     it(`${size[0]} px: is named under the picture, and is the largest one in it`, { timeout: 90000 }, async () => {
       const { page, close } = await visit(size)
       const agrees = async where => {
+        await openReading(page)
         const said = await page.locator('.largest').innerText(),
           number = text => Number(text.replace(/\D/g, '')),
           losses = await page
@@ -2632,6 +2653,40 @@ describe('A changed figure', () => {
     await page.locator('[data-key="side-before"]:visible').click()
     expect(await page.locator('.former, .formerKey').count()).toBe(0)
     await close()
+  })
+})
+
+describe('A phone', () => {
+  it('says all that a computer says, one step further', { timeout: 90000 }, async () => {
+    const told = async (size, before) => {
+      const { page, errors, close } = await visit(size)
+      const said = {}
+      for (const house of ['example', 'mine']) {
+        if (house === 'mine') {
+          await fromMenu(page, 'entry')
+          await page.locator('[data-key="described"]').click()
+          await calculated(page)
+        }
+        await before(page)
+        // The words of the picture and the amounts under the ceilings, the opened ones included.
+        said[house] = await page
+          .locator('.stageHead p:not(.ours), .flowLead, .largest, .readings span, .readings p')
+          .evaluateAll(nodes => nodes.map(node => node.textContent.replace(/\s+/g, ' ').trim()).filter(Boolean))
+      }
+      expect(errors).toEqual([])
+      await close()
+      return said
+    }
+    const wide = await told(widths[3], async page => page.locator('.exactly summary').click())
+    const small = await told(widths[0], async page => {
+      await openReading(page)
+      const amounts = page.locator('[data-key="amounts"], .exactly summary').first()
+      if (!(await amounts.evaluate(node => node.closest('details').open))) await amounts.click()
+    })
+    for (const house of ['example', 'mine']) {
+      expect(wide[house].length, house).toBeGreaterThan(3)
+      for (const words of wide[house]) expect(small[house], house).toContain(words)
+    }
   })
 })
 

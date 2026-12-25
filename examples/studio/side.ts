@@ -12,7 +12,6 @@ import { contextRow, inOrder, keepOrder, leaveList, leverList } from './levers.t
 import { panel } from './panel.ts'
 import { answerLine, attend, trialPanel } from './trial.ts'
 import { studyOnScreen, studySide } from './study.ts'
-import { alone } from './houses.ts'
 import { changeBar } from './changed.ts'
 import { ownSummary } from './own-form.ts'
 import { rangeProbes } from './own-range.ts'
@@ -222,21 +221,12 @@ const answerWords = () => {
 const toTrial = () => go({ sheet: 'house', panel: state.trial!.setting })
 /** On a phone the list has no room for the answer under it: the way back to it stands on top. */
 const waiting = () => h('button.pending', { type: 'button', 'data-key': 'pending', onclick: toTrial }, answerWords())
-/** The bar at the foot of a phone: the settings and the visitor's own house, or the answer of a trial that waits for one. */
+/** The bar at the foot of a phone: the settings, or the answer of a trial that waits for one. */
 function renderFoot() {
   show(
     el('foot'),
     state.trial
       ? h('button', { type: 'button', 'data-key': 'settings', onclick: toTrial }, answerWords())
-      : [
-          toSettings(),
-          alone()
-            ? h(
-                'button',
-                { type: 'button', 'data-key': 'own-entry', onclick: () => go({ sheet: 'own' }) },
-                L('Votre maison', 'Your house')
-              )
-            : null
-        ]
+      : [toSettings()]
   )
 }

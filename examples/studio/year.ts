@@ -79,7 +79,7 @@ export function renderYear(run?: Run, before?: ShownRun) {
   const others = h(
     'div.layers',
     { role: 'group', 'aria-label': L('Autres séries sur la même année', 'Other series over the same year') },
-    h('span', L('Sur la même année : ', 'Over the same year: ')),
+    h('span', phone() ? L('Voir aussi : ', 'See also: ') : L('Sur la même année : ', 'Over the same year: ')),
     [['', names()[fig].short], ...layers].map(([key, name]) =>
       h(
         'button.chip',

@@ -3,7 +3,7 @@ import { el } from './dom.ts'
 import { h, part, show } from './live.ts'
 import { Adding } from './so-far.ts'
 import type { SoFar } from './so-far.ts'
-import { cross, popover } from './controls.ts'
+import { cross, fold, menu, popover } from './controls.ts'
 import { L, n, signed, fixed, language, setLanguage } from './i18n.ts'
 import { state, ahead, go, shown, reference, draw, emit, onScreen, stale } from './store.ts'
 import { phone } from './screen.ts'
@@ -29,6 +29,65 @@ import type { Child } from './dom.ts'
 
 const link = (text: string, act: () => void, title?: string) =>
   h('button.link', { type: 'button', onclick: act, title }, text)
+/** A phone has room for the way to the other language, and for one word that holds the rest. */
+const smallNav = () => {
+  const other = language() === 'fr' ? 'en' : 'fr'
+  return h(
+    'nav',
+    { 'aria-label': L('Aide et fichiers', 'Help and files') },
+    link(other === 'fr' ? 'Français' : 'English', () => {
+      setLanguage(other)
+      emit('language')
+    }),
+    menu('more', 'more', L('Menu', 'Menu'), [
+      {
+        key: 'glossary',
+        name: L('Glossaire', 'Glossary'),
+        words: L('Chaque mot de la méthode, expliqué', 'Every word of the method, explained'),
+        act: () => go({ sheet: 'glossary' })
+      },
+      {
+        key: 'save',
+        name: L('Enregistrer', 'Save'),
+        words: L('Un lien, ou un fichier', 'A link, or a file'),
+        act: () => go({ sheet: 'save' })
+      },
+      {
+        key: 'origin',
+        name: L('Origine et limites', 'Origin and limits'),
+        words: L('Ce que cet outil n’est pas', 'What this tool is not'),
+        act: () => go({ sheet: 'origin' })
+      }
+    ])
+  )
+}
+const wideNav = () =>
+  h(
+    'nav',
+    { 'aria-label': L('Aide et fichiers', 'Help and files') },
+    link(L('Glossaire', 'Glossary'), () => go({ sheet: 'glossary' })),
+    link(L('Enregistrer', 'Save'), () => go({ sheet: 'save' })),
+    h(
+      'div.seg',
+      { role: 'group', 'aria-label': 'Langue · Language' },
+      ['fr', 'en'].map(code =>
+        h(
+          'button',
+          {
+            type: 'button',
+            lang: code,
+            'aria-pressed': String(language() === code),
+            title: code === 'fr' ? 'Français' : 'English',
+            onclick: () => {
+              setLanguage(code)
+              emit('language')
+            }
+          },
+          code.toUpperCase()
+        )
+      )
+    )
+  )
 export function renderTop() {
   show(
     el('top'),
@@ -46,32 +105,7 @@ export function renderTop() {
         L('non officiel', 'unofficial')
       )
     ),
-    h(
-      'nav',
-      { 'aria-label': L('Aide et fichiers', 'Help and files') },
-      link(L('Glossaire', 'Glossary'), () => go({ sheet: 'glossary' })),
-      link(L('Enregistrer', 'Save'), () => go({ sheet: 'save' })),
-      h(
-        'div.seg',
-        { role: 'group', 'aria-label': 'Langue · Language' },
-        ['fr', 'en'].map(code =>
-          h(
-            'button',
-            {
-              type: 'button',
-              lang: code,
-              'aria-pressed': String(language() === code),
-              title: code === 'fr' ? 'Français' : 'English',
-              onclick: () => {
-                setLanguage(code)
-                emit('language')
-              }
-            },
-            code.toUpperCase()
-          )
-        )
-      )
-    )
+    phone() ? smallNav() : wideNav()
   )
 }
 
@@ -334,7 +368,7 @@ const marginLines = (hours: boolean) => [
   )
 ]
 /** The exact figures behind the headline: the headroom under each ceiling and, after a change, what moved. */
-function details(before: Run | undefined, run: Run | undefined) {
+function exact(before: Run | undefined, run: Run | undefined) {
   // The headroom of an estimate would say more than is known: how far it can be stands in its place.
   const guess = run?.inputs.example === 'mine',
     room = guess
@@ -345,11 +379,9 @@ function details(before: Run | undefined, run: Run | undefined) {
       : margins(run),
     moved = before && differences(before as NeedRun, run as NeedRun)
   if (!room && !moved) return
-  return popover(
-    'exactly',
-    'exactly',
-    moved ? L('Écarts et marges', 'Changes and headroom') : room!.label,
-    h(
+  return {
+    label: moved ? L('Écarts et marges', 'Changes and headroom') : room!.label,
+    inside: h(
       'div.readings',
       moved && run && drawnEnd(run.inputs) ? h('span', drawnEnd(run.inputs)) : null,
       moved,
@@ -358,7 +390,18 @@ function details(before: Run | undefined, run: Run | undefined) {
         : null,
       room?.lines
     )
-  )
+  }
+}
+const exactNow = () => exact(state.busy ? undefined : reference(), shown())
+/** They open from the headline. That of a phone has no room for them, unless it already says how much is assumed. */
+function details() {
+  const found = phone() && shown()?.inputs.example !== 'mine' ? undefined : exactNow()
+  return found ? popover('exactly', 'exactly', found.label, found.inside) : null
+}
+/** On a phone they stand under the picture, after the sum they are about. */
+export function detailsUnder() {
+  const found = shown()?.inputs.example === 'mine' ? undefined : exactNow()
+  return found ? fold('amounts', found.label, () => found.inside) : null
 }
 
 const headline = () => {
@@ -387,7 +430,7 @@ export function renderVerdict() {
       headline(),
       phone() ? houseSwitch() : null,
       words ? h('p', words) : null,
-      details(state.busy ? undefined : reference(), shown())
+      details()
     )
   )
 }
@@ -545,7 +588,13 @@ export function renderTabs() {
         was = before?.values[named],
         // A range leaves no room for the figure before: the trial has both.
         moved = ends.length < 2 && value !== undefined && was !== undefined && visible(key, value - was)
-      const label = h('span.tabName', { title: meta[named].name }, meta[key].name, ' ', h('small', short))
+      const label = h(
+        'span.tabName',
+        { title: meta[named].name },
+        phone() && key === 'cep' ? L('Énergie', 'Energy') : meta[key].name,
+        ' ',
+        h('small', short)
+      )
       const stand = item && stands?.find(found => found.key === tightest(item, key).key)?.stand
       if (value === undefined) return tab(key, label, h('span.standing', missingWords(study, run, item)))
       const face = (sum: SoFar | undefined) =>

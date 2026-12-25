@@ -22,6 +22,8 @@ import { accounts, renderNumbers } from './numbers.ts'
 import { whyNodes } from './reasons.ts'
 import { endReplay } from './replay.ts'
 import { breadth, footOfScreen, isNarrow, phone, touch, within } from './screen.ts'
+import { fold } from './controls.ts'
+import { detailsUnder } from './head.ts'
 import { studyLead, studyOnScreen, studyPicture, whosePicture } from './study.ts'
 import { adds } from './sum.ts'
 import { movedNote } from './uncounted.ts'
@@ -90,6 +92,27 @@ function judgesHere() {
     key = state.fig === 'cep' && figures && asOne(figures) ? tightest(figures, 'cep').key : state.fig
   return h('p.judgesHere', L('Le ', ''), h('b', names()[key].short), ' ', judges()[key].join(''), '.')
 }
+/** On a phone what is said of a picture is one step away, under it: the picture and its sum come first. */
+function wordsAway(root: HTMLElement) {
+  const nodes = [...root.querySelectorAll<HTMLElement>('.stageHead p:not(.ours), .flowLead, .largest')]
+  if (!nodes.length) return
+  // The day of the shadows has no room over the picture either.
+  const light = [...root.querySelectorAll<HTMLElement>('.lightWords')]
+    .filter(node => !node.hidden)
+    .map((node, i) => (i ? node.textContent.replace(/^.*? ?: /, '') : node.textContent))
+    .join(L(' et ', ' and '))
+  const place = document.createComment('')
+  nodes.at(-1)!.after(place)
+  for (const node of nodes) node.remove()
+  place.replaceWith(
+    ...made(
+      fold('reading', L('Lire cette image', 'How to read this picture'), () => [
+        ...nodes,
+        light ? h('p.flowLead', light + '.') : null
+      ])
+    )
+  )
+}
 /** The figure seen as close as was asked: the picture and what is said of it, in the order of the page. */
 function pictureOf(run: Run, other: Run | undefined, narrow: boolean, W: number, more = 0): Node[] {
   if (state.near === 2) return oneHour(run as never, other as never, narrow, W)
@@ -135,6 +158,11 @@ function showCalculation(root: HTMLElement) {
       : L('Cliquez une ligne pour voir sa part dans l’image.', 'Click a row to see its part in the picture.')
 }
 export function renderStage() {
+  drawStage()
+  const amounts = phone() && !state.describing ? detailsUnder() : null
+  if (amounts) el('image').append(...made(amounts))
+}
+function drawStage() {
   const root = el('image'),
     run = shown(),
     before = reference()
@@ -211,6 +239,7 @@ export function renderStage() {
   if (state.near || !fitFirstScreen(root)) steady(root)
   document.body.dataset.view = state.view
   if (state.view === 'calc') showCalculation(root)
+  else if (phone()) wordsAway(root)
 }
 /** All that the page says and shows of a figure, from the switch down to what stands under the picture. */
 function stand(run: Run, other: Run | undefined, study: unknown, parts: Node[]) {
