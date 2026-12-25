@@ -31,6 +31,7 @@ import { OrdinaryBbioHumidityInputError, requireOrdinaryBbioInitialHumidity } fr
 import { ResidentialThCAnnualInputError } from '../simulation/annual-thc.js';
 import { assessLaterCepEnvelope, type ResidentialHeatingFloor } from './residential-later-cep-admission.js';
 import { residentialAssumptionWarnings } from './residential-assumption-paths.js';
+import { bbioComparisonBasis, isBbioComparisonProfile, unknownBbioProfile } from '../simulation/bbio-comparison.js';
 import type { ResidentialBbioValue, ResidentialBuildingDeclaration, ResidentialCepValue, ResidentialComputedCepValue,
   ResidentialDhDeclarations, ResidentialDhValue, ResidentialEngineIdentity, ResidentialEquipment, ResidentialEquipmentService,
   ResidentialEvaluationResult, ResidentialEvaluationWeather, ResidentialHouseRequest, ResidentialOutcome,
@@ -294,7 +295,9 @@ export function prepareResidentialBbio(request: Pick<ResidentialHouseRequest, 'b
         `building.envelope.windows[${index}].nonSolarizedBuffer`, 'building.solarizedBuffers'],
       'Manual Venetian Bbio supports actual exterior-air bays; buffer-facing optics remain separate.');
     }
-    const initialization = request.bbio.initialization;
+    const { initialization, comparisonProfile } = request.bbio;
+    requireInput(comparisonProfile === undefined || isBbioComparisonProfile(comparisonProfile),
+      'INVALID_DECLARATION', ['bbio.comparisonProfile'], unknownBbioProfile(comparisonProfile));
     requireInput(initialization.mode === 'fixed' && initialization.fixed !== undefined &&
       (initialization.fixed.air === 'setpoint' || Number.isFinite(initialization.fixed.air)) &&
       Number.isFinite(initialization.fixed.mass),
@@ -339,6 +342,7 @@ export function evaluateResidentialBbio(getInputs: () => ReturnType<typeof prepa
       startHour: 0, endHour: 8759, timeStep: 3600, initialization: globalThis.structuredClone(bbio.initialization),
       sharedZoneBbio: bbio.sharedZoneBbio === undefined ? undefined : globalThis.structuredClone(bbio.sharedZoneBbio),
       initialHumidity: bbio.initialHumidity === undefined ? undefined : globalThis.structuredClone(bbio.initialHumidity),
+      comparisonProfile: bbio.comparisonProfile,
       ...observations }).run();
     const value = new BbioCalculator().calculateFromSimulation(simulation, building);
     const permeabilityAreaRecaps = simulation.envelopePermeability?.zoneAreas;
@@ -370,6 +374,7 @@ export function evaluateResidentialBbio(getInputs: () => ReturnType<typeof prepa
       ...(simulation.sharedZoneBbio === undefined ? {} : { sharedZoneBbio: simulation.sharedZoneBbio }),
       ...(simulation.ordinaryBbioMoisture === undefined ? {} : { ordinaryBbioMoisture: simulation.ordinaryBbioMoisture }),
       ...(simulation.engineeringAssumptions.length === 0 ? {} : { engineeringAssumptions: simulation.engineeringAssumptions }),
+      ...(bbio.comparisonProfile === undefined ? {} : { comparison: bbioComparisonBasis(bbio.comparisonProfile) }),
       calculationBasis: 'TH_B_CONVENTIONAL_EQUIPMENT' as const, weather: { ...year.provenance, scenario: 'Th-BC' as const } };
   });
 }
