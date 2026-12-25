@@ -18,7 +18,9 @@ import type { Meters, SquareMeterKelvinPerWatt } from './method/utils/units.js'
 import { annexAzimuthToOrientation, orientationToRepositoryAzimuth, repositoryToAnnexAzimuth } from './method/core/solar/orientation-conventions.js'
 import { cornerKind, gableArea, partySpan, shared, type PartySpan, type ShapeNeighbour } from './shape-neighbour.js'
 import { checkSunspaceEnvelope, placeSunspace, sunspaceOf, type ShapeSunspace, type ShapeSunspaceEnvelope, type SunspaceSurfaces } from './shape-sunspace.js'
+import { placeTank, type ShapedInstallation } from './shape-tank.js'
 import { contactsOf, distanceTo, garageOn, stepBetween, type GarageContact, type LevelPlan, type ShapeStep, type StepFault } from './shape-step.js'
+import { unmatchedRooms } from './method/authoring/compact-air-unit-with-heaters.js'
 
 /** A point of the plan in metres. With no rotation x runs east and y north. */
 export interface ShapePoint { xM: number, yM: number }
@@ -240,8 +242,9 @@ export interface ShapeEnvelope {
   }
 }
 
-type Shaped<T> = T extends House ? Omit<T, 'geometry' | 'envelope' | 'limits'> & {
+type Shaped<T> = T extends House ? Omit<T, 'geometry' | 'envelope' | 'limits' | 'installation'> & {
   shape: HouseShape
+  installation: ShapedInstallation<T['installation']>
   envelope: ShapeEnvelope
   /** The ceiling height and the low attic floor come from the shape. */
   limits?: { maxima: Omit<NonNullable<T['limits']>['maxima'], 'ceilingHeight' | 'finishedAtticFloorAreaBelow1p8'> }
@@ -1203,17 +1206,22 @@ function placeGround(target: StudyDeclaration, { shape, envelope }: ShapedHouse,
  * AMB-094 and AMB-101. The wall behind the garage and the floor of the rooms above it: their coefficient b comes from Annexe IV
  * §1.5.2, by the area of both and the outer area of the garage. They are insulated up to a mean U of 0.5 W/(m²·K) (§4.1.3).
  */
-function placeGarage(target: StudyDeclaration, { shape, envelope }: ShapedHouse, { surfaces, behindGarage, faces }: Dimensions, route: Route | undefined) {
-  if (!shape.garage || !surfaces.garage) return
+function garageTable({ shape, envelope }: ShapedHouse, { surfaces }: Dimensions, buildingId: string) {
   const construction = envelope.garage ?? invalid('envelope.garage', 'This shape needs garage.'), spaceId = 'unheated-garage'
   requireKeys(construction, ['aueInsulation', 'uvUe', 'source'], 'envelope.garage')
-  const { garage: { wallM2 }, overGarage } = surfaces, floorM2 = overGarage?.floorM2 ?? 0
+  const { garage, overGarage } = surfaces, wallM2 = garage!.wallM2, floorM2 = overGarage?.floorM2 ?? 0
   const ceiling = floorM2 ? envelope.garageCeiling ?? invalid('envelope.garageCeiling', 'This shape needs garageCeiling.') : undefined
   if (ceiling) checkGarageCeiling(ceiling)
   const meanU = (envelope.wall.uValue * wallM2 + (ceiling?.uValue ?? 0) * floorM2) / (wallM2 + floorM2)
-  const table = tableOf({ ...construction, aiuInsulation: meanU <= 0.5 ? 'INSULATED' : 'NON_INSULATED' }, wallM2 + floorM2, shape.garage.outerM2)
-  const b = selectAtticBFactor({ ...table, buildingId: target.building.id, atticId: spaceId }).value
-  const walls = placeBehind(target, envelope, faces, behindGarage, spaceId, b)
+  const table = tableOf({ ...construction, aiuInsulation: meanU <= 0.5 ? 'INSULATED' : 'NON_INSULATED' }, wallM2 + floorM2, shape.garage!.outerM2)
+  return { construction, spaceId, wallM2, floorM2, ceiling, table, b: selectAtticBFactor({ ...table, buildingId, atticId: spaceId }).value }
+}
+
+/** AMB-094 and AMB-101. The wall behind the garage, and the floor of the heated rooms over it. */
+function placeGarage(target: StudyDeclaration, house: ShapedHouse, dimensions: Dimensions, route: Route | undefined) {
+  if (!house.shape.garage || !dimensions.surfaces.garage) return
+  const { envelope } = house, { construction, spaceId, wallM2, floorM2, ceiling, table, b } = garageTable(house, dimensions, target.building.id)
+  const walls = placeBehind(target, envelope, dimensions.faces, dimensions.behindGarage, spaceId, b)
   const floors = ceiling ? [placeOver(target, ceiling, floorM2, spaceId, b)] : undefined
   if (!route) return
   Object.assign(route, { nonSolarizedSpaces: [{ spaceId, kind: 'GARAGE', solarized: false, dhwHeatRejection: 0, method: 'DEFAULT_TABLE', table, walls, ...(floors ? { floors } : {}) }] })
@@ -1295,7 +1303,11 @@ export function declareShape(input: ShapedHouse, climate: Climate): StudyDeclara
   if (!house.envelope?.junctions) invalid('envelope.junctions', 'Declare the thermal bridge of each junction.')
   const dimensions = measure(house.shape)
   checkSunspaceEnvelope(house, dimensions.surfaces.sunspace)
-  const target = declaration(compile(hostOf(house, dimensions), climate))
+  const rooms = unmatchedRooms(house.installation, house.shape.levels.map(level => level.habitableM2))
+  if (rooms) invalid(rooms.inputPath, rooms.message)
+  const host = hostOf(house, dimensions)
+  placeTank(host, house.shape.garage && (() => garageTable(house, dimensions, house.id)))
+  const target = declaration(compile(host, climate))
   const route = target.cep && 'thermalInputRoute' in target.cep ? target.cep.thermalInputRoute : undefined
   placeWalls(target, house, dimensions)
   placeWindows(target, house, dimensions, route)

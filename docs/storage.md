@@ -36,14 +36,40 @@ Expect a residual close to zero apart from rounding. A negative standing loss me
 
 | Hourly fields | Interpretation |
 | --- | --- |
-| `kind` | `DIRECT_JOULE`, `THERMODYNAMIC_WATER_HEATER` or `SHARED_HEAT_PUMP`. Instantaneous systems omit `storage`. |
+| `kind` | `DIRECT_JOULE`, `SOLAR`, `THERMODYNAMIC_WATER_HEATER` or `SHARED_HEAT_PUMP`. Instantaneous systems omit `storage`. |
 | `baseControlActive`, `backupControlActive` | Programme and thermostat decisions. An active controller can still request zero heat. |
 | `controllerRequestWh`, `unservedChargeWh` | Combined generator requests and charging shortfalls for that hour. A backup can cover a shortfall at the main source even when the sum of shortfalls is positive. Only heat actually injected enters the cylinder balance. Only unserved draws carry into the next draw request. |
 | `baseChargeWh`, `backupChargeWh`, `suppliedChargeWh` | Heat injected by each source and their total. Add the sources once. A direct electric cylinder's main element is its base. Backup fields appear only for an integrated cylinder backup, including hours when it supplies zero. |
 | `deliveredDrawWh` | The same withdrawal shown under `services.ecs.suppliedWh`. This can include a previously unmet draw. |
+| `solar` | Only with a [solar water heater](solar-water.md), whose base charge is the heat of the sun: `sunlightWh` on the collectors, `pumpWh`, and `stoppedAtMaximum` in an hour in which the full tank kept the pump off. |
 | `ambientC` | The temperature used to compute standing losses. It can differ from the room and outdoor temperatures. |
 
 Compare sums against `finalEnergy.detail.monthly[i].tankCharge` and `finalEnergy.detail.annual.tankCharge`. The period fields drop the `Wh` suffix, with `unservedChargeWh` named `unservedChargeDiagnostic`. For an installed backup compare its injected heat with `integratedTankBackup.supplied` in the same period. Temperatures and controller states describe individual hours.
+
+## A tank outside the heated rooms
+
+A separate electric tank and a separate heat pump water heater can stand outside the heated volume. Say where in `location`, and give the length of the hot water pipe that runs outside the rooms, in metres:
+
+```js
+import { compile, exampleHouse, simulate, siteOf, teachingClimate } from 'libthbce2020'
+
+const outside = exampleHouse('electric')
+Object.assign(outside.installation.domesticHotWater, {
+  // Or 'OUTDOORS', or 'HEATED_VOLUME' as in the examples.
+  location: { kind: 'OUTSIDE_HEATED_VOLUME', bufferThermalCoefficient: 0.9, source: 'Garage, Annexe IV §1.5.2' }
+})
+outside.installation.domesticHotWater.secondary.outsidePipe = { length: 2 }
+const outsideReport = await simulate(compile(outside, teachingClimate(siteOf(outside))), { hours: [0] })
+console.log(outsideReport.hours.energy[0].storage.ambientC, outsideReport.hours.energy[0].outdoorC)
+```
+
+`bufferThermalCoefficient` is the coefficient b of the space: 0 is as warm as indoors, 1 as cold as outdoors. A house [described by its shape](any-shape.md#the-hot-water-tank-in-the-garage) can say `GARAGE` and gets b from its garage.
+
+- **The air around the tank** is b × outdoor + (1 − b) × 23 °C, every hour. (AMB-116)
+- **The heat it loses** does not reach the rooms, in Th-C or in Th-D. It does not warm the garage either, because the method has no such term.
+- **The pipe outside** has no default length, so `NONE` is refused for a tank outside. `{ length: 0 }` says that the tank stands against the heated rooms. The heat that this pipe loses is added to what the tank must give. (AMB-117)
+- **Cold air blown into the garage** by a heat pump that takes outdoor air is not calculated: b stays the same. A heat pump that takes its air from the garage is refused. (AMB-118)
+- **Air ducts** are not calculated. A water heater in a garage often draws its outdoor air through a duct. It must be declared `NON_DUCTED`, which leaves out the extra electricity of its fan. The report says so. (AMB-119)
 
 ## Method and scope
 

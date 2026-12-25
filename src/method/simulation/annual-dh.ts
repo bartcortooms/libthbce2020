@@ -46,7 +46,7 @@ import { calculateDhDomesticHotWaterHour, getResidentialDhWaterDraw,
   calculateDhStorageSecondaryDistributionHour, resolveEcsHeatedPipeLength, type DhDomesticHotWaterDeclaration, type DhRecoveredWaterHeat } from '../core/thermal-model/dh-domestic-hot-water.js';
 import { prepareAirToAirHeatPump, type AirToAirHeatPumpGenerator } from '../core/generation/air-to-air-heat-pump.js';
 import { prepareAirToAirCooling, prepareAirToAirReversible, type AirToAirReversibleGenerator } from '../core/generation/air-to-air-cooling.js';
-import { requireNonDuctedAirServedAreas, type DhSingleAirEmitterInput } from '../core/thermal-model/dh-heating-emission.js';
+import { requireAirEmission, type DhAirGroupEmitterInput } from '../core/thermal-model/air-unit-with-heaters.js';
 import { calculateDhSingleEmitterHeatingStep, type DhSingleEmitterHeatingStepInput, type DhSingleJouleEmitterInput,
   hydronicMember, type DhSharedHpGroupEmitterInput } from '../core/thermal-model/dh-heating-emission.js';
 import { resolveSiteHeatingCircuit, type SharedHpGroupHydraulicCircuitDeclaration } from '../core/thermal-model/underfloor-hydraulic-hour.js';
@@ -341,7 +341,7 @@ export type ResidentialDhHeatingOnlyAirWaterHydronicAnnualInput = ResidentialDhH
  * cooling is named by the `REVERSIBLE_AIR_TO_AIR_HP_COOLING` link and disabled (§13.5.3.1).
  */
 export type ResidentialDhAirToAirHeating<T extends { readonly emitter: DhSingleJouleEmitterInput }> =
-  Omit<T, 'emitter'> & { readonly emitter: DhSingleAirEmitterInput;
+  Omit<T, 'emitter'> & { readonly emitter: DhAirGroupEmitterInput;
     readonly airToAirHeatPump: AirToAirHeatPumpGenerator | AirToAirReversibleGenerator };
 export type ResidentialDhAirToAirHeatingAnnualInput =
   | ResidentialDhAirToAirHeating<ResidentialDhAnnualInput>
@@ -879,7 +879,7 @@ function runResidentialDhUnscoped<S extends DhExtractionStartupState, V extends 
   const separateTank = directTank || cetTank;
   // REQ-083/084: the air/air generator and its air emitter are one installed family.
   const airToAirDeclaration = 'airToAirHeatPump' in input ? input.airToAirHeatPump : undefined;
-  const airEmitter = input.emitter.kind === 'SINGLE_NON_DUCTED_AIR';
+  const airEmitter = input.emitter.kind === 'SINGLE_NON_DUCTED_AIR' || input.emitter.kind === 'NON_DUCTED_AIR_UNIT_AND_ELECTRIC_HEATERS';
   const ensembleDeclaration = input.comfortEnhancement !== 'NONE' && isDhCeilingFanEnsemble(input.comfortEnhancement)
     ? input.comfortEnhancement : undefined;
   const singleFan = input.comfortEnhancement !== 'NONE' && !isDhCeilingFanEnsemble(input.comfortEnhancement)
@@ -984,7 +984,8 @@ function runResidentialDhUnscoped<S extends DhExtractionStartupState, V extends 
   }
 
   // REQ-084: each indoor unit serves at most 100 m² (A 18754). Together they must cover the group.
-  if (airEmitter) requireNonDuctedAirServedAreas((input.emitter as DhSingleAirEmitterInput).servedAreasM2, 'HEATING', group.area, 'Th-D air emitter');
+  if (airEmitter) requireAirEmission(input.emitter as DhAirGroupEmitterInput, airToAirDeclaration!, { id: group.id, area: group.area,
+    climateZone: actualBuilding.location.climateZone }, 'Th-D air emitter');
   const coolingContext = prepareDhCoolingContext(actualZone, group.id, input.installedCooling,
     input.comfortEnhancement !== 'NONE');
   // REQ-074: only the installed shared HP path may retain this reversible
@@ -1085,7 +1086,7 @@ function runResidentialDhUnscoped<S extends DhExtractionStartupState, V extends 
       { groupId: group.id, generationId: circuitResolution!.circuit.generationId, emitter: hydronicMember(input.emitter), hydraulic: circuitResolution!.circuit }) : undefined;
   // REQ-083/088/089: two independent machines retain their installed products; §13.5 disables only cooling.
   const independentAirCooling = airToAirDeclaration?.kind === 'AIR_OUTDOOR_RECYCLED_AIR_HEATING' &&
-    input.emitter.kind === 'SINGLE_NON_DUCTED_AIR' && coolingContext.actual.installation?.kind === 'INDEPENDENT_COOLING_ONLY';
+    airEmitter && coolingContext.actual.installation?.kind === 'INDEPENDENT_COOLING_ONLY';
   if (independentAirCooling) {
     const installed = coolingContext.actual.installation;
     if (installed?.kind !== 'INDEPENDENT_COOLING_ONLY' || !('generator' in installed) || installed.generator === undefined || installed.generator.generatorId === airToAirDeclaration.generatorId ||
@@ -1479,10 +1480,10 @@ function runResidentialDhUnscoped<S extends DhExtractionStartupState, V extends 
         directPrevious.tank.endHour !== hour - 1)) {
       throw new Error('Direct Joule Th-D requires one frozen contiguous storage/controller predecessor.');
     }
-    const directHour = directTank ? directAssembly!.evaluate({ endHour: hour, previous: directPrevious!,
+    const directHour = directTank ? directAssembly!.evaluate({ endHour: hour, climate: forcing.climate, previous: directPrevious!,
       coldWaterBasis: 'SITE_CORRECTED', coldWater: { endHour: hour,
         temperature: forcing.coldWaterTemperature },
-      meanAirTemperature: heating.thermal.meanTemperatures.air }) : undefined;
+      meanAirTemperature: heating.thermal.meanTemperatures.air, outdoorAirC: forcing.climate.temperature }) : undefined;
     const cetHour = cetTank ? cetAssembly!.evaluate({ endHour: hour, previous: cetPrevious!,
       coldWaterBasis: 'SITE_CORRECTED', coldWater: { endHour: hour, temperature: forcing.coldWaterTemperature },
       meanAirTemperature: heating.thermal.meanTemperatures.air, outdoorAirC: forcing.climate.temperature }) : undefined;
