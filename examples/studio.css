@@ -16,7 +16,7 @@
 }
 /* Seven sizes and three weights (400, 500 for titles and figures, 600 for what stands out in a text), for all but the words inside the pictures. Text is larger on a phone, which is read closer to a
    finger than to a desk. */
-:root { --t-mark: 12px; --t-small: 13px; --t-text: 14px; --t-head: 16px; --t-title: 20px; --t-large: 31px; --t-figure: 31px; }
+:root { --t-mark: 12px; --t-small: 13px; --t-text: 14px; --t-head: 16px; --t-title: 20px; --t-large: 30px; --t-figure: 31px; }
 @media (max-width: 959px) { :root { --t-text: 15px; --t-head: 17px; } }
 :root { --ui: "Figtree", "Segoe UI", system-ui, sans-serif; --text: "Bricolage Grotesque", var(--ui); --math: "Source Serif 4", Georgia, serif; }
 *, *::before, *::after { box-sizing: border-box; }
@@ -184,12 +184,12 @@ tr > :first-child { text-align: left; padding-left: 0; }
   .stageSwitches { display: flex; flex: none; gap: 10px; margin-left: auto; } .stageSwitches .seg { margin-top: -5px; font-size: var(--t-small); }
   .changedHere { display: flex; min-width: 0; white-space: nowrap; align-items: baseline; gap: 0 12px; } .changedHere > * { overflow: hidden; text-overflow: ellipsis; } .changedHere .trialOf { flex: none; } .changedHere small { font-size: var(--t-small); color: var(--faint); }
   #image > .trial { max-height: none; min-height: 72px; overflow: visible; border: 0; background: none; padding: 0; margin-bottom: 4px; }
-  .answerHead { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 20px; } #image > .trial h2 { font: 500 var(--t-large)/1.15 var(--text); letter-spacing: -.016em; } #image > .trial h2 .unit { font-size: var(--t-text); }
+  .answerHead { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 20px; } #image > .trial h2 { font: 500 26px/1.1 var(--text); letter-spacing: -.016em; } #image > .trial h2 .unit { font-size: var(--t-text); }
   #image > .trial .cause.coming { min-height: 0; } #image > .trial .cause { max-width: 112ch; margin-top: 3px; font-size: var(--t-text); line-height: 1.42; }
   .lookLow { display: none; } .steps > summary { color: var(--accent); font-size: var(--t-small); } .steps > .readings { right: auto; left: 0; width: 360px; }
   #image > .trial ~ .stageHead:not(.ofCalc) { min-height: 0; margin: 0; }
 }
-@media (min-width: 960px) and (max-width: 1180px) { #image > .trial .cause { font-size: var(--t-small); font-stretch: 88%; } }
+@media (min-width: 960px) and (max-width: 1180px) { #image > .trial .cause { font-size: 12.5px; letter-spacing: -.012em; } }
 /* Low and wide: the switches stand beside the headline, so that the picture has the height of their row. */
 @media (min-width: 1181px) and (max-height: 779px) {
   .stageTop { position: absolute; top: 18px; right: 30px; margin: 0; } .stageTop > :not(.stageSwitches) { display: none; }
@@ -278,10 +278,9 @@ tr > :first-child { text-align: left; padding-left: 0; }
   #image > .frame::before { content: ""; position: absolute; z-index: -1; inset: -900px -30px 0; background: var(--here); }
   #image > .frame:has(.halves)::before { background: linear-gradient(90deg, var(--winter) 50%, var(--summer) 50%); }
   .stageHead :is(h2, p):has(.season) { display: grid; grid-template-columns: 1fr 1fr; gap: 44px; } .stageHead:has(.season) > div { flex: 1; }
-  .stageHead h2:has(.season) + p { max-width: none; margin-top: 2px; text-wrap: pretty; }
+  .stageHead h2:has(.season) + p { max-width: none; margin-top: 2px; line-height: 1.35; text-wrap: pretty; }
   /* What the drawing says of itself on the left, what can be done with it on the right: nothing is written across the middle. */
   .halves + .legend .turnHint { position: absolute; left: calc(50% + 22px); } .halves.snug + .legend .turnHint { left: calc(50% + 14px); }
-  #image:has(.halves) > .trial .cause { max-width: calc(50% - 22px); }
   /* The words over a season name it. */
   .stageHead:has(.season) ~ .frame .half figcaption b { display: none; }
 }
@@ -313,8 +312,8 @@ tr > :first-child { text-align: left; padding-left: 0; }
 [data-describing="true"][data-pale="true"]:not([data-ahead="true"]) #headline { color: var(--faint); }
 .stageHead { display: flex; justify-content: space-between; gap: 26px; align-items: flex-start; min-height: 66px; }
 .stageHead:not(:has(> div:first-child p)) { min-height: 0; margin-bottom: 8px; }
-.stageHead h2, .absent h2 { font: 500 var(--t-large)/1.15 var(--text); letter-spacing: -.016em; text-wrap: pretty; }
-.stageHead p, .flowLead { color: var(--soft); max-width: 112ch; margin-top: 6px; line-height: 1.42; }
+.stageHead h2, .absent h2 { font: 500 var(--t-large)/1.1 var(--text); letter-spacing: -.016em; text-wrap: pretty; }
+.stageHead p, .flowLead { color: var(--soft); max-width: 112ch; margin-top: 3px; line-height: 1.35; }
 /* The page went to another time by itself: it says so where the eye starts. */
 .stageHead .movedNote { padding-left: 10px; border-left: 2px solid var(--accent); color: var(--ink); }
 .stageHead strong, .flowLead strong { color: var(--ink); }

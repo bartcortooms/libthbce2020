@@ -31,7 +31,7 @@ Open **Marge minimale · Least headroom** (**Écarts et marges · Changes and he
 
 The controls follow [Radix Themes](https://www.radix-ui.com/themes) (MIT licence, in the page with the others): its scales of space, corners and shadows, and the way it draws a control. Its React components are not used. Colours, typeface and pictures are our own. All of it is set in the first part of `studio.css`, where each kind of control has one look:
 
-- **Strong colour belongs to the pictures**, to a gain, and to what is over its ceiling. One petrol blue marks what can be pressed.
+- **Strong colour belongs to the pictures**, to a gain, and to what is over its ceiling. One blue marks what can be pressed.
 - **What is chosen from a few** lies as a light sheet in a darker groove. In a list it has a tint and a filled ring.
 - **What lies over a ceiling is hatched**, as the ground in the section of a building. A bar that enters it is too long.
 - **A picture stands in air of its own**, from edge to edge and up to the top of the screen: pale blue for the winter, pale sand for the summer, neutral for the rest. In the picture of Bbio the two meet in the middle, and what is said of a season stands over it. The chosen figure on the left has the same air. What adds up and the year lie under the picture, on the ground.
