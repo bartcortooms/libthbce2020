@@ -1,5 +1,6 @@
 import type { calculateAirWaterHeatPumpHour } from '../core/generation/air-water-heat-pump.js';
 import type { HydronicHeatingHeatPumpDeclaration } from '../core/generation/heating-emitter-typology.js';
+import type { SharedHeatPumpDeclaration } from '../core/generation/shared-ground-heat-pump.js';
 import type { HeatingFlowControl } from '../core/thermal-model/underfloor-hydraulic-hour.js';
 import type { calculateResidentialUnderfloorHeatingDemandHour } from './residential-underfloor-heating-hour.js';
 
@@ -64,7 +65,7 @@ export function projectAirWaterHeating(generation: Generation): AirWaterHeatingR
   };
 }
 
-/** Actual outdoor-air/water heating operation. Powers are per machine, energies for all identical machines. */
+/** Actual heating operation of a heat pump that heats water, on outdoor air or on the ground. Powers are per machine, energies for all identical machines. */
 export interface AirWaterHeatingHour extends AirWaterHeatingResult {
   readonly mode: 'HEATING_ONLY' | 'SHARED';
   readonly authorized: boolean;
@@ -83,6 +84,7 @@ export interface AirWaterHeatingHour extends AirWaterHeatingResult {
   readonly waterTemperatureSource: 'CONSTANT' | 'RELAUNCH_MAXIMUM' | 'CARRY_PREDECESSOR' | 'NETWORK_MEAN';
   readonly limits: { readonly selector: 'NONE' } | {
     readonly selector: 'EITHER' | 'BOTH';
+    /** The lowest temperature of the source: the outdoor air, or `θamont` of the ground for a ground-source machine. */
     readonly minimumOutdoorAirC: number;
     readonly maximumDepartureWaterC: number;
   };
@@ -92,12 +94,19 @@ export interface AirWaterHeatingHour extends AirWaterHeatingResult {
   readonly ecsRuntimeFraction?: number;
 }
 
-/** Snapshot applied equipment choices once. No performance grid or mutable control object enters the trace. */
-export function prepareAirWaterHeatingTrace(product: HydronicHeatingHeatPumpDeclaration, flowControl: HeatingFlowControl) {
-  const { identicalMachines, limits } = product;
-  const compressor = product.compressor.kind;
-  const activeLimits: AirWaterHeatingHour['limits'] = limits.selector === 'NONE' ? { selector: 'NONE' }
+function activeLimitsOf(product: HydronicHeatingHeatPumpDeclaration | SharedHeatPumpDeclaration['heating']): AirWaterHeatingHour['limits'] {
+  const { limits } = product;
+  if (limits.selector === 'NONE') return { selector: 'NONE' };
+  return 'minimumSourceC' in limits
+    ? { selector: limits.selector, minimumOutdoorAirC: limits.minimumSourceC, maximumDepartureWaterC: limits.maximumWaterC }
     : { selector: limits.selector, minimumOutdoorAirC: limits.minimumOutdoorAirC, maximumDepartureWaterC: limits.maximumDepartureWaterC };
+}
+
+/** Snapshot applied equipment choices once. No performance grid or mutable control object enters the trace. */
+export function prepareAirWaterHeatingTrace(product: HydronicHeatingHeatPumpDeclaration | SharedHeatPumpDeclaration['heating'], flowControl: HeatingFlowControl) {
+  const { identicalMachines } = product;
+  const compressor = product.compressor.kind;
+  const activeLimits = activeLimitsOf(product);
   return (hour: Execution | undefined, authorized: boolean): AirWaterHeatingHour => {
     if (hour === undefined) throw new Error('An installed air/water heating trace requires its completed generator hour.');
     const shared = 'machine' in hour;

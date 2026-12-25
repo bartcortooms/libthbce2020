@@ -68,7 +68,8 @@ export interface AirWaterHeatPumpEcsMeasuredPivotProduct extends Pick<AirWaterHe
   };
 }
 export type AirWaterHeatPumpEcsInput = AirWaterHeatPumpEcsProduct | AirWaterHeatPumpEcsConventionalProduct;
-export interface PreparedAirWaterHeatPumpEcsProduct extends Omit<AirWaterHeatPumpEcsProduct, 'performanceStatus'> {
+export interface PreparedAirWaterHeatPumpEcsProduct extends Omit<AirWaterHeatPumpEcsProduct, 'performanceStatus' | 'kind'> {
+  readonly kind: AirWaterHeatPumpEcsProduct['kind'] | 'GROUND_SOURCE_WATER_ECS';
   readonly cellProvenance: readonly (readonly PerformanceCellProvenance[])[];
   readonly inputPerformanceKind: 'FULL_MEASURED' | 'SOURCE_DEFAULT_COP' | 'DECLARED_COP' | 'MEASURED_PIVOT';
 }
@@ -202,8 +203,9 @@ function bracket(value: number, points: readonly number[]): readonly [number, nu
 }
 
 /** ✅ §8.23.3.7.1 Eqs1284–1289: bilinear interpolation, held constant outside the grid. */
-export function interpolateEcs(values: readonly (readonly number[])[], airC: number, waterC: number): number {
-  const [j0, j1, a] = bracket(airC, ECS_AIR_C);
+export function interpolateEcs(values: readonly (readonly number[])[], airC: number, waterC: number,
+  upstreamC: readonly number[] = ECS_AIR_C): number {
+  const [j0, j1, a] = bracket(airC, upstreamC);
   const [i0, i1, b] = bracket(waterC, ECS_WATER_C);
   return (1 - a) * (1 - b) * values[i0][j0] + a * (1 - b) * values[i0][j1] +
     (1 - a) * b * values[i1][j0] + a * b * values[i1][j1];

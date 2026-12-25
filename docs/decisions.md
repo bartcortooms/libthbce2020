@@ -13,6 +13,7 @@ The table uses **PDF page numbers** in the ministry file. Search by equation if 
 | How do I get flow from water-side energy? | [p. 575 · Eqs. 855–856](https://rt-re-batiment.developpement-durable.gouv.fr/IMG/pdf/annexeiii_arrete_4_aout_2021_complet_compresse.pdf#page=575) | [Radiator calculation](variable-flow.md) |
 | Which temperature sets the distribution design maximum? | [p. 597 · Eq. 901](https://rt-re-batiment.developpement-durable.gouv.fr/IMG/pdf/annexeiii_arrete_4_aout_2021_complet_compresse.pdf#page=597) | [Hydraulic network](air-water-hour.md) |
 | Where does the full-load COP come from? | [p. 763 · Eq. 1239](https://rt-re-batiment.developpement-durable.gouv.fr/IMG/pdf/annexeiii_arrete_4_aout_2021_complet_compresse.pdf#page=763) | [Heat pumps](air-water-hour.md) |
+| How cold is the water that comes from probes in the ground? | [p. 920 · Eq. 1410](https://rt-re-batiment.developpement-durable.gouv.fr/IMG/pdf/annexeiii_arrete_4_aout_2021_complet_compresse.pdf#page=920) | [Ground-source heat pump](ground-heat-pump.md) |
 | How much time remains for heating after hot water? | [p. 814 · Eq. 1294](https://rt-re-batiment.developpement-durable.gouv.fr/IMG/pdf/annexeiii_arrete_4_aout_2021_complet_compresse.pdf#page=814) | [One mixed hour](air-water-hour.md) |
 | Why does a tank lose heat with closed taps? | [p. 1092 · Eq. 1771](https://rt-re-batiment.developpement-durable.gouv.fr/IMG/pdf/annexeiii_arrete_4_aout_2021_complet_compresse.pdf#page=1092) | [Cylinder heat balance](storage.md) |
 | When does the pump of solar collectors run? | [p. 1169 · Eqs. 1966–1970](https://rt-re-batiment.developpement-durable.gouv.fr/IMG/pdf/annexeiii_arrete_4_aout_2021_complet_compresse.pdf#page=1169) | [Solar water heater](solar-water.md) |
@@ -27,7 +28,7 @@ A check mark in a code comment marks a source rule, a clipboard a clarification,
 
 - [Envelope, heat balance, loads and windows](choices-envelope.md) covers AMB-004 through AMB-040, AMB-083 through AMB-087, AMB-093 through AMB-095, AMB-097, and AMB-101 through AMB-105.
 - [Controls, seasons and comfort](choices-comfort.md) covers AMB-042 through AMB-058, AMB-099, AMB-106, AMB-130 through AMB-132, AMB-155 through AMB-157, and AMB-088: [every group has a cooling season in Th-D](choices-comfort.md#every-group-has-a-cooling-season-in-th-d-amb-088), decided on 23 December 2026.
-- [Equipment, energy accounting and reporting](choices-equipment.md) covers AMB-059 through AMB-082, AMB-089 through AMB-092, AMB-096, AMB-098, AMB-100 and AMB-110 through AMB-129.
+- [Equipment, energy accounting and reporting](choices-equipment.md) covers AMB-059 through AMB-082, AMB-089 through AMB-092, AMB-096, AMB-098, AMB-100, AMB-110 through AMB-129, and AMB-133 through AMB-137.
 
 ### Requirement index
 
@@ -53,6 +54,7 @@ Look for `REQ-xxx` in the relevant module to see the physical operands, units an
 | Boiler standby | The default standby loss of a condensing boiler uses the documented [2012 correlation](gas-water.md). The printed 2020 expression (Eq. 1074) gives implausible losses. Measured values are required outside the selected scope. |
 | Restart of a heat pump | The heat and the electricity of a restart remain in the total, also those of an electric backup (AMB-081). |
 | Boiler for heating and hot water | Each hour at rest counts once (AMB-098). The efficiency is at most 100 % of the higher heating value (AMB-100). |
+| Pump of a ground source | The share of heating in its electricity is printed as that of cooling (AMB-135). |
 | Two-week heat storage | Class light takes the 260 of the Th-Bat rules (AMB-099). |
 | Opening height | Ordinary studies use the general rule. A submitted-file diagnostic can retain the entered height even when the file's category disagrees. |
 
