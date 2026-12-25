@@ -385,6 +385,7 @@ The parts come from the example houses of the library, so every value of a produ
 | Air-to-water heat pump, radiators | The same machine, a heat pump water heater or an electric tank | Any |
 | The same pump, heated floor | The same machine, or a heat pump water heater | With the water heater, only ventilation at a fixed rate and no air conditioning |
 | Heat pump on the ground, radiators or heated floor | The same machine | Any |
+| The same, with the floor cooled by the ground in summer | The same machine | Any ventilation, no air conditioning and no ceiling fans |
 | Air-to-air heat pump (split) | A heat pump water heater or an electric tank | Any |
 | Air-to-air heat pump in the living room, electric heaters elsewhere | A heat pump water heater or an electric tank | Any |
 | Gas boiler | The boiler, a heat pump water heater or an electric tank | Any |
@@ -401,7 +402,7 @@ On two storeys four kinds of heating are declared again, which the page says bef
 - the air-to-air heat pump has one indoor unit per floor, and so has the air conditioner
 - the split of the living room is downstairs
 - the stoves stand downstairs, with two bedrooms and the bathroom upstairs
-- a heating floor is the ground slab alone, because the library has no heating floor upstairs
+- a heating floor is the ground slab alone, because the library has no heating floor upstairs. A floor cooled by the ground is that slab too
 
 A slab with heating pipes takes another surface resistance in the method. Its rounded U-value can move by 0.01, and Bbio with it: 80.2 to 81.2 points in the L-shaped house, nothing in the rectangle.
 
@@ -413,11 +414,13 @@ A slab with heating pipes takes another surface resistance in the method. Its ro
 
 #### A heat pump on the ground
 
-**Pompe à chaleur géothermique · Ground-source heat pump** is one choice in the list. In its box the page asks one question: does it heat the radiators or the floor? The [machine, the probe and the ground](ground-heat-pump.md) are those of the examples of the library: a COP of 4.5, one probe of 100 m and ground of 10 to 12 °C. The page says that they are assumed, and that the difference with a heat pump on the air depends on them. A described house has the same tank losses with both, so its DH does not move with the source of the heat.
+**Pompe à chaleur géothermique · Ground-source heat pump** is one choice in the list. In its box the page asks one question: does it heat the radiators, the floor, or the floor that the ground also cools in summer? The [machine, the probe and the ground](ground-heat-pump.md) are those of the examples of the library: a COP of 4.5, one probe of 100 m and ground of 10 to 12 °C. The page says that they are assumed, and that the difference with a heat pump on the air depends on them. A described house has the same tank losses with both, so its DH does not move with the source of the heat.
 
 In the picture of the energy the heat is **pris au sol · taken from the ground**, in a colour of its own. “Le calcul” gives the electricity of the pump of the ground, which is already in heating and hot water, and the coldest water. It also says that a buffer tank is not calculated.
 
-**A probe or a horizontal collector?** The page does not ask, because the method does not tell them apart: it takes two temperatures of the ground, a length and a resistance, and has no default for them. In the example of the library, ground of 5 to 17 °C in place of 10 to 12 °C raises Cep from 78.5 to 80.2. “Le calcul” says what the method asks.
+**A probe or a horizontal collector?** The page does not ask, because the method does not tell them apart: it takes two temperatures of the ground, a length and a resistance, and has no default for them. In the example of the library, ground of 5 to 17 °C in place of 10 to 12 °C raises Cep from 78.5 to 80.2. It matters far more for a floor that the ground cools: DH goes from 201 to 1,194 °C·h. Values for a collector would be invented too, so “Le calcul” says instead that the floor cools much less with warmer ground.
+
+**The floor cooled in summer** ([AMB-138 to AMB-140](choices-equipment.md#a-heat-pump-on-the-ground)) is no air conditioning for the method, and the page never calls it that. It says in the box of the choice that condensation is not calculated, and that a lower Cep comes from the summer allowance, not from electricity saved. In all the houses we tried, the electricity rises a little. The picture of DH says how much heat left through the floor. The pipes, the exchanger and the pump of the example are for 76 m², and follow the area of the slab.
 
 #### One unit in the living room
 

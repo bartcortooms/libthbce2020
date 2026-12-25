@@ -101,6 +101,7 @@ export function curvesOf({ bbio, comfort, energy }: Pick<HourlyResults, 'bbio' |
       drift: curve(comfort, r => r.operativeDriftK),
       shut: curve(comfort, r => shutOf(r.bays))
     }
+  if (comfort[0]?.groundCooling) out.floor = { cold: curve(comfort, r => r.groundCooling!.removedWh) }
   if (energy.length) {
     const [first] = energy as [EnergyHour],
       e = (read: (row: EnergyHour) => number) => curve(energy, read)
@@ -133,10 +134,16 @@ export function curvesOf({ bbio, comfort, energy }: Pick<HourlyResults, 'bbio' |
     if (first.storage?.kind === 'SOLAR') flows.sunHeat = e(r => r.storage!.baseChargeWh ?? 0)
     // What the compressor takes out of the ground, whatever a cooled floor gives back to it.
     if (first.groundSource) {
+      const cold = first.groundSource.cooling
       Object.assign(flows, {
         ground: e(({ groundSource: g }) => Math.max(0, (g!.cooling?.heatIntoGroundWh ?? 0) - g!.heatIntoGroundWh)),
         groundWater: e(r => r.groundSource!.fluidC),
-        groundPump: e(({ groundSource: g }) => g!.pumpHeatingWh + g!.pumpEcsWh)
+        groundPump: e(({ groundSource: g }) => g!.pumpHeatingWh + g!.pumpEcsWh),
+        // What the water of the ground takes out of the rooms through the floor in summer, and the pumps for it.
+        ...(cold && {
+          floorCold: e(r => r.groundSource!.cooling!.removedWh),
+          floorPumps: e(({ groundSource: g }) => g!.cooling!.floorPumpWh + g!.cooling!.pumpGroundWh)
+        })
       })
     }
     if (first.photovoltaic)

@@ -98,6 +98,12 @@ const groundWords = () =>
     `La machine, la sonde et le sol (${probe.minimumGroundC} °C l’hiver, ${probe.maximumGroundC} °C l’été) sont supposés. L’écart avec une pompe sur l’air dépend de ces valeurs.`,
     `The machine, the probe and the ground (${probe.minimumGroundC} °C in winter, ${probe.maximumGroundC} °C in summer) are assumed. The difference with a heat pump on the air depends on these values.`
   )
+/** What a floor cooled by the ground is not, and what a lower Cep then means. */
+const cooledFloorWords = () =>
+  L(
+    'Ce n’est pas une climatisation, et l’eau qui peut se déposer sur un sol froid n’est pas calculée. Si le Cep baisse face au même plancher non rafraîchi, c’est par le forfait d’été, pas par une économie d’électricité.',
+    'This is no air conditioning, and the water that can settle on a cold floor is not calculated. If Cep is lower than with the same floor left uncooled, that is the summer allowance, not electricity saved.'
+  )
 /** What is said of the choice in use, on the setting it belongs to. */
 export function noteUnder(key: string, inputs: Inputs, correct: () => void): Child {
   if (key === 'water' && inputs.water === 'solar')
@@ -106,7 +112,8 @@ export function noteUnder(key: string, inputs: Inputs, correct: () => void): Chi
       'Its values are illustrative: they come from no product on sale. The collectors are assumed to have no shade.'
     )
   if (key === 'water' && inGarage(inputs.water)) return garageWords(inputs.water)
-  if (key === 'heat' && isGround(inputs.heat)) return groundWords()
+  if (key === 'heat' && isGround(inputs.heat))
+    return inputs.heat === 'ground-cooled' ? cooledFloorWords() : groundWords()
   const cold = key === 'heat' ? coldOf(inputs) : undefined
   if (!cold) return null
   if (inputs.example !== 'mine') return unitWords(cold)

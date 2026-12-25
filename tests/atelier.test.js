@@ -43,7 +43,14 @@ import { wetRooms } from '../examples/studio/rooms.ts'
 import { BAHIA_V12_EXTENDED_ROWS } from '../dist/method/authoring/bahia-extended-rows.js'
 import { airLimits, airRooms, coldIn } from '../examples/studio/air-living.ts'
 import { grounds } from '../examples/studio/ground.ts'
-import { coldOf, garageDetail, garageWords, limitWords, unitWords } from '../examples/studio/equipment-notes.ts'
+import {
+  coldOf,
+  garageDetail,
+  garageWords,
+  limitWords,
+  noteUnder,
+  unitWords
+} from '../examples/studio/equipment-notes.ts'
 import { assumed } from '../examples/studio/own-form.ts'
 import { openQuestions, pickNext } from '../examples/studio/next-question.ts'
 import { rangeProbes, yearsOf as yearsOfHouse } from '../examples/studio/own-range.ts'
@@ -939,6 +946,7 @@ describe('One choice changes one thing', () => {
       'panels',
       'ground',
       'ground-floor',
+      'ground-cooled',
       'pump-default',
       'pump-reset',
       'floor-default'
@@ -971,6 +979,8 @@ describe('One choice changes one thing', () => {
         if (machine.solar && refusal(inputs)) continue
         // So are the fans.
         if (machine.fans !== 'none' && refusal({ ...inputs, fans: 'none' })) continue
+        // The library refuses this pair only when the year is calculated: see the heat pump on the ground.
+        if (machine.fans !== 'none' && machine.heat === 'ground-cooled') continue
         expect(accepted(inputs), JSON.stringify(machine)).toBe(!refusal(inputs))
       }
     }
@@ -1172,6 +1182,7 @@ describe('Atelier pictures add up to the figure beside them', () => {
     'a solar water heater': { heat: 'panels', water: 'solar' },
     'a solar water heater and solar panels at Marseille': { zone: 'H3', heat: 'panels', water: 'solar', solar: true },
     'a heat pump on the ground': { heat: 'ground' },
+    'a floor cooled by the ground, on two floors': { example: 'pitched', heat: 'ground-cooled', vent: 'fixed' },
     'an L-shaped house with a combi boiler': { example: 'drawing', ...packages.combi },
     'a gable on a heating slab': { example: 'pitched', ...packages['floor-pv'] },
     'a shell': { example: 'shell' }
@@ -2627,8 +2638,8 @@ describe('A described house', () => {
         inputs = { ...defaults, heat: 'ground' }
       expect(ids(defaults).filter(id => id.startsWith('ground'))).toEqual(['ground'])
       expect(ids({ ...defaults, heat: 'ground-floor' }).filter(id => id.startsWith('ground'))).toEqual(['ground-floor'])
-      expect(ids(defaults, { ...defaults, heat: 'ground-floor' }).filter(id => id.startsWith('ground'))).toEqual([
-        'ground-floor'
+      expect(ids(defaults, { ...defaults, heat: 'ground-cooled' }).filter(id => id.startsWith('ground'))).toEqual([
+        'ground-cooled'
       ])
       expect(ids(inputs, { ...inputs, heat: 'ground-floor' }).filter(id => id.startsWith('ground'))).toEqual([
         'ground',
@@ -2637,7 +2648,9 @@ describe('A described house', () => {
       expect(formsOf('heat', defaults, defaults)).toBeUndefined()
       const { answers } = formsOf('heat', defaults, inputs)
       expect(answers.map(({ patch }) => patch.heat)).toEqual([...grounds])
-      expect(answers.map(({ on }) => on)).toEqual([true, false])
+      expect(answers.map(({ on }) => on)).toEqual([true, false, false])
+      const cooled = { ...inputs, cooling: true }
+      expect(formsOf('heat', cooled, cooled).answers[2].blocked).toContain('sans climatisation')
       expect(offers('water', inputs).find(({ patch }) => patch.water === 'tank').blocked).toContain('géothermique')
     })
     it('takes its heat from the ground in every picture, and says so', { timeout: 60000 }, async () => {
@@ -2654,6 +2667,44 @@ describe('A described house', () => {
       const bare = await yearOf({ heat: 'panels', water: 'tank' })
       expect(causeOf('heat', ground, bare, 'cep').words).toContain('au sol')
       expect(causeOf('heat', ground, bare, 'cep').words).not.toContain('à l’air')
+    })
+    it('cools the floor without calling it air conditioning or a saving', { timeout: 60000 }, async () => {
+      const inputs = { heat: 'ground-cooled' },
+        [plain, cooled] = [await yearOf({ heat: 'ground-floor' }), await yearOf(inputs)],
+        [before, after] = [plain, cooled].map(run => figuresOf(run.report).values)
+      expect(after.bbio).toBe(before.bbio)
+      expect(after.dh).toBeLessThan(before.dh)
+      expect(cooled.curves.floor.cold.some(value => value > 0)).toBe(true)
+      expect(plain.curves.floor).toBeUndefined()
+      // Nothing under the name of air conditioning, and more electricity rather than less.
+      expect(annual(cooled).used.cooling).toBe(0)
+      expect(annual(cooled).used.fans).toBeGreaterThan(annual(plain).used.fans)
+      expect(annual(cooled).bought).toBeGreaterThan(annual(plain).bought)
+      expect(after.cep).toBeLessThan(before.cep)
+      const { words } = causeOf('heat', plain, cooled, 'cep')
+      expect(words).toContain('forfait')
+      expect(words).not.toMatch(/climatiseur|économi/)
+      const note = noteUnder('heat', { ...defaults, ...inputs }, () => {})
+      expect(note).toContain('pas une climatisation')
+      expect(note).toContain('n’est pas calculée')
+    })
+    it(
+      'takes no ceiling fans beside a cooled floor, which the library says only for the year',
+      { timeout: 60000 },
+      async () => {
+        const inputs = { ...defaults, heat: 'ground-cooled', fans: 'both' },
+          house = declare(inputs),
+          { cep } = await simulate(prepare(house, teachingClimate(siteOf(house))), { indicators: ['cep'] })
+        expect(refusal(inputs)).toBeTruthy()
+        expect(cep.status).not.toBe('computed')
+      }
+    )
+    it('cools a slab of another size with pipes in proportion', () => {
+      const water = inputs => declare({ ...defaults, heat: 'ground-cooled', ...inputs }).installation.hp.groundCooling
+      expect(water({}).floor.exchangeWPerK).toBe(300)
+      expect(water({ size: 152 }).floor.exchangeWPerK).toBe(600)
+      // Two floors: only the slab of the ground floor has pipes.
+      expect(water({ example: 'pitched' }).floor.exchangeWPerK).toBe(150)
     })
   })
   describe('one air unit in the living room', () => {

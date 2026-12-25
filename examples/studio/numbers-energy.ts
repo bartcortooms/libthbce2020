@@ -12,7 +12,7 @@ import { fold, label, loading, page, quietRow, rounded, row, swatch, table, tota
 import { listed, modulationNames } from './numbers-need.ts'
 import { coldOf, garageDetail, limitWords } from './equipment-notes.ts'
 import { inGarage } from './garage-water.ts'
-import { groundSource } from './numbers-ground.ts'
+import { cooledFloor, groundSource } from './numbers-ground.ts'
 import { fullRecord, recordOf } from './numbers-record.ts'
 import type { Computed, EnergyRun, HourRecord } from './types.ts'
 import type { Colour } from './color.ts'
@@ -419,6 +419,7 @@ export function yearOfEnergy(run: EnergyRun, before: EnergyRun | undefined) {
           )
         : null,
       groundSource(run, f),
+      cooledFloor(run),
       solarWater(run),
       garageTank(run),
       fold(

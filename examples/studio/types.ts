@@ -42,6 +42,7 @@ export type Heat =
   | 'panels'
   | 'ground'
   | 'ground-floor'
+  | 'ground-cooled'
   | 'pump-default'
   | 'pump-reset'
   | 'floor-default'
@@ -204,6 +205,8 @@ export type EnergyCurves = Record<
       | 'ground'
       | 'groundPump'
       | 'groundWater'
+      | 'floorCold'
+      | 'floorPumps'
       | 'produced'
       | 'exported'
       | 'coldOwed'
@@ -215,6 +218,8 @@ export interface Curves {
   need?: NeedCurves
   summer?: SummerCurves
   energy?: EnergyCurves
+  /** What the ground takes out of the rooms through a floor that it cools, in the year of DH. */
+  floor?: { cold: Series }
 }
 /** One house and its year. `files` are the weather files it was calculated with. */
 export interface Run {

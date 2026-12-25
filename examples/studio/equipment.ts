@@ -57,6 +57,13 @@ const heats = (): Record<Heat, Words> => ({
       `water at 35 °C in the slab, ${probe.totalLengthM} m probe, assumed COP 4.5`
     )
   ],
+  'ground-cooled': [
+    L('géothermique, plancher rafraîchi l’été', 'ground-source, floor cooled in summer'),
+    L(
+      `eau à 35 °C dans la dalle l’hiver, à 18 °C l’été, sonde de ${probe.totalLengthM} m, valeurs supposées`,
+      `water at 35 °C in the slab in winter, at 18 °C in summer, ${probe.totalLengthM} m probe, assumed values`
+    )
+  ],
   'pump-default': [
     L('pompe à chaleur air/eau sans certificat', 'air-to-water heat pump, no certificate'),
     L('radiateurs, valeurs par défaut de la méthode', 'radiators, default values of the method')
@@ -132,6 +139,7 @@ function onTwoStoreys(heat: Heat, described: boolean) {
     case 'floor':
     case 'floor-default':
     case 'ground-floor':
+    case 'ground-cooled':
       return L(
         'seule la dalle du rez-de-chaussée chauffe : le calcul ne connaît pas de plancher chauffant à l’étage',
         'only the ground-floor slab heats: the calculation knows no heated floor upstairs'
@@ -240,6 +248,7 @@ const together: Record<Heat, Water[]> = {
   panels: ['heat-pump', 'tank', 'solar', 'gas'],
   ground: ['same'],
   'ground-floor': ['same'],
+  'ground-cooled': ['same'],
   'pump-default': ['same', 'heat-pump', 'tank'],
   'pump-reset': ['same'],
   'floor-default': ['same', 'heat-pump', 'heat-pump-only']
@@ -305,6 +314,11 @@ function pairRefusal(inputs: Inputs) {
 /** Why the calculation takes no ceiling fans beside this equipment, or nothing. It is a limit of the library, not of the method. */
 function fanRefusal({ fans, heat, water, cooling }: Inputs) {
   if (fans === 'none') return undefined
+  if (heat === 'ground-cooled')
+    return L(
+      'La méthode ne dit pas comment des ventilateurs de plafond et un plancher rafraîchi par le sol vont ensemble.',
+      'The method does not say how ceiling fans and a floor cooled by the ground go together.'
+    )
   if (heat === 'pellet' || heat === 'logs')
     return L(
       'Le calcul ne connaît pas encore de ventilateurs de plafond avec un poêle.',
@@ -345,6 +359,11 @@ export function refusal(inputs: Inputs): string | undefined {
     return L(
       'Un poêle et une climatisation ne se calculent pas ensemble.',
       'A stove and air conditioning cannot be calculated together.'
+    )
+  if (heat === 'ground-cooled' && cooling)
+    return L(
+      'La méthode ne rafraîchit un plancher avec le sol que dans une maison sans climatisation.',
+      'The method cools a floor with the ground only in a house without air conditioning.'
     )
   const still = fanRefusal(inputs)
   if (still) return still
@@ -401,7 +420,8 @@ export function formsOf(key: string, inputs: Inputs, seen: Inputs): Forms | unde
   if (key !== 'heat' || !isGround(seen.heat)) return undefined
   const names = {
     ground: L('les radiateurs', 'the radiators'),
-    'ground-floor': L('le plancher', 'the floor')
+    'ground-floor': L('le plancher', 'the floor'),
+    'ground-cooled': L('le plancher, rafraîchi par le sol l’été', 'the floor, cooled by the ground in summer')
   }
   return {
     question: L('Elle chauffe', 'It heats'),

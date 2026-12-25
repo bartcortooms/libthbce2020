@@ -1,9 +1,9 @@
-// The calculation behind a heat pump on the ground: what it takes there.
+// The calculation behind a heat pump on the ground: what it takes there, and what its water takes out of the rooms in summer.
 import { L, n, p } from './i18n.ts'
 import { fold, label, row, table, unit } from './ledger.ts'
 import { sum } from './tools.ts'
 import type { Flows } from './energy.ts'
-import type { EnergyRun } from './types.ts'
+import type { EnergyRun, HeatRun } from './types.ts'
 
 const kwh = (wh: number) => [[n(wh / 1000, 0), unit('kWh')], '.res'],
   degrees = (value: number) => [[n(value, 1), unit('°C')], '.res']
@@ -69,3 +69,57 @@ export function groundSource({ curves: { energy } }: EnergyRun, f: Flows) {
     ]
   )
 }
+/** A floor that the ground cools: what it takes out of the rooms, what it costs, and what a lower Cep means. */
+export function cooledFloor({ report, curves: { energy } }: EnergyRun) {
+  const { floorCold: cold, floorPumps: pumps } = energy
+  if (!cold || !pumps) return null
+  const hours = cold.reduce((count, value) => count + (value > 0 ? 1 : 0), 0),
+    rule = report.cep.detail.coolingForfait
+  return fold(
+    'cooled-floor',
+    L('Le plancher rafraîchi par le sol', 'The floor cooled by the ground'),
+    L(`${n(hours, 0)} heures dans l’année`, `${n(hours, 0)} hours in the year`),
+    () => [
+      p(
+        'L’été, l’eau du sol passe sa fraîcheur à l’eau du plancher. Le compresseur ne tourne pas : seules les pompes consomment. Pour la méthode, ce n’est pas une climatisation.',
+        'In summer the water of the ground passes its coolness to the water of the floor. The compressor does not run: only the pumps use electricity. For the method this is no air conditioning.'
+      ),
+      table(
+        undefined,
+        undefined,
+        [
+          row([L('Chaleur retirée aux pièces', 'Heat taken out of the rooms'), kwh(sum(cold))]),
+          row([
+            label(L('Électricité des pompes pour cela', 'Electricity of the pumps for it'), {
+              note: L('comptée avec la ventilation et les pompes', 'counted with the fans and pumps')
+            }),
+            kwh(sum(pumps))
+          ])
+        ],
+        { cls: 'narrow' }
+      ),
+      'finalKwhPerM2' in rule && rule.finalKwhPerM2 > 0.005
+        ? null
+        : p(
+            'Le DH reste sous 350 : la méthode n’ajoute donc pas de forfait d’été au Cep. C’est une règle, et non de l’électricité économisée.',
+            'DH stays below 350, so the method adds no summer allowance to Cep. That is a rule, not electricity saved.'
+          ),
+      p(
+        'Deux choses dépendent de valeurs supposées : la surface de tube dans la dalle et la température du sol l’été. Avec un sol plus chaud, comme près de la surface, le plancher rafraîchit beaucoup moins.',
+        'Two things depend on assumed values: the pipes in the slab and the temperature of the ground in summer. With warmer ground, as near the surface, the floor cools much less.'
+      ),
+      p(
+        'Quand l’air est humide, de l’eau peut se déposer sur un sol froid. Ce risque n’est pas calculé.',
+        'When the air is humid, water can settle on a cold floor. That risk is not calculated.'
+      )
+    ]
+  )
+}
+/** Said with DH: the floor is part of the house that it judges. */
+export const cooledWords = ({ curves: { floor } }: HeatRun) =>
+  floor && sum(floor.cold) >= 500
+    ? L(
+        ` L’eau du sol a retiré ${n(sum(floor.cold) / 1000, 0)} kWh de chaleur par le plancher.`,
+        ` The water of the ground took ${n(sum(floor.cold) / 1000, 0)} kWh of heat out through the floor.`
+      )
+    : ''

@@ -19,6 +19,7 @@ import { massing } from './model.ts'
 import { choices } from './options.ts'
 import { lightOf, monthsBetween, seasonsPicture, seasonThickness } from './picture-seasons.ts'
 import { head, inTypical } from './picture-words.ts'
+import { cooledWords } from './numbers-ground.ts'
 import { ofWidth, phone, roomFor, within } from './screen.ts'
 import { total } from './sum.ts'
 import { during, rangeOf } from './time.ts'
@@ -339,7 +340,9 @@ export function yearOfHeat(run: HeatRun, before: HeatRun | undefined, narrow: bo
         : L(
             `Climatisation éteinte, année avec canicule. Aucune heure occupée ne dépasse la ${limit}.`,
             `Air conditioning off, a year with a heatwave. No occupied hour goes above the ${limit}.`
-          )) + between(run)
+          )) +
+      cooledWords(run) +
+      between(run)
     : L('Climatisation éteinte, année avec canicule. ', 'Air conditioning off, a year with a heatwave. ') +
       (!some
         ? L(
