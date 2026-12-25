@@ -28,7 +28,7 @@ Th-BCE 2020 is the official French method for the energy use and the summer comf
 ## What is checked, and what is not
 
 <!-- extent: written by tools/coverage.py -->
-It has 352 components. They cite 2,856 of the 3,387 numbered equations of the Annexe, and most of the others repeat one of these or need no calculation. [COVERAGE.md](COVERAGE.md) goes through the sheets, and says [what is not there yet](COVERAGE.md#what-a-project-needs-that-is-not-there-yet).
+It has 356 components. They cite 2,856 of the 3,387 numbered equations of the Annexe, and most of the others repeat one of these or need no calculation. [COVERAGE.md](COVERAGE.md) goes through the sheets, and says [what is not there yet](COVERAGE.md#what-a-project-needs-that-is-not-there-yet).
 <!-- end -->
 
 | Question | Answer |

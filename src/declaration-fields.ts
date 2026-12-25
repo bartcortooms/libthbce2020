@@ -149,7 +149,7 @@ export const declarationFields: readonly FieldNode[] = [
   {"variants":[{"kinds":["opaque"],"names":"kind","nested":{}},{"kinds":["transparent"],"names":"kind width height opaqueWallThickness framePosition integrationFamily","nested":{"diffusion":145,"fixedProjection":146}}]},
   {"variants":[{"kinds":["non-diffusing"],"names":"kind","nested":{}},{"kinds":["diffusing"],"names":"kind tlwDiffuse","nested":{}}]},
   {"variants":[{"names":"material length angleFromVertical","nested":{}}]},
-  {"variants":[{"kinds":["none"],"names":"kind","nested":{}},{"kinds":["contiguous-reveal"],"names":"kind depth width height","nested":{}},{"kinds":["equivalent-contour-inclusive"],"names":"kind physicalInstallation","nested":{"left":148,"right":149,"head":150,"reveal":151}}]},
+  {"variants":[{"kinds":["none"],"names":"kind","nested":{}},{"kinds":["contiguous-reveal"],"names":"kind depth width height","nested":{}},{"kinds":["equivalent-contour-inclusive"],"names":"kind physicalInstallation fixedShade","nested":{"left":148,"right":149,"head":150,"reveal":151}}]},
   {"variants":[{"kinds":["none"],"names":"kind","nested":{}},{"kinds":["vertical-left"],"names":"depth clearance kind width","nested":{}}]},
   {"variants":[{"kinds":["none"],"names":"kind","nested":{}},{"kinds":["vertical-right"],"names":"depth clearance kind width","nested":{}}]},
   {"variants":[{"kinds":["none"],"names":"kind","nested":{}},{"kinds":["horizontal-head"],"names":"depth clearance kind width height engineeringAssumption","nested":{}}]},

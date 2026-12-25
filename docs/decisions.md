@@ -26,7 +26,7 @@ A numbered **REQ** groups the code for one calculation. **AMB** identifies a cho
 
 A check mark in a code comment marks a source rule, a clipboard a clarification, and a wrench an engineering choice. Where a note includes an A or J locator, A denotes the consolidated annex and J the Journal officiel text. The following numbers are text-extraction lines and can vary by conversion. Prefer the cited chapter, table or equation.
 
-- [Envelope, heat balance, loads and windows](choices-envelope.md) covers AMB-004 through AMB-040, AMB-083 through AMB-087, AMB-093 through AMB-095, AMB-097, AMB-101 through AMB-105, and AMB-147 through AMB-149.
+- [Envelope, heat balance, loads and windows](choices-envelope.md) covers AMB-004 through AMB-040, AMB-083 through AMB-087, AMB-093 through AMB-095, AMB-097, AMB-101 through AMB-105, and AMB-147 through AMB-154.
 - [Controls, seasons and comfort](choices-comfort.md) covers AMB-042 through AMB-058, AMB-099, AMB-106, AMB-130 through AMB-132, AMB-155 through AMB-159, and AMB-088: [every group has a cooling season in Th-D](choices-comfort.md#every-group-has-a-cooling-season-in-th-d-amb-088), decided on 23 December 2026.
 - [Equipment, energy accounting and reporting](choices-equipment.md) covers AMB-059 through AMB-082, AMB-089 through AMB-092, AMB-096, AMB-098, AMB-100, AMB-110 through AMB-129, and AMB-133 through AMB-137.
 

@@ -30,14 +30,14 @@ function selection(study: Study, input: SimulationOptions['indicators']): readon
   return input.slice()
 }
 
-interface DeclaredWindows { envelope: { windows: readonly { revealNearMask?: { kind: string, reveal?: unknown }, baySolar?: { nearMasks?: readonly { depth: number }[] } }[] } }
+interface DeclaredWindows { envelope: { windows: readonly { revealNearMask?: { kind: string, reveal?: unknown, fixedShade?: unknown }, baySolar?: { nearMasks?: readonly { depth: number }[] } }[] } }
 /**
  * AMB-095. The near masks of a window take in its reveal (Annexe IV §3.3.2.3.2). A declaration can give them without saying how
  * deep the reveal is. They are then used as they are, and the report says so.
  */
 function withRevealsUncounted(assumptions: readonly ResidentialAssumption[], building: DeclaredWindows): ResidentialAssumption[] {
   return [...assumptions, ...building.envelope.windows.flatMap(({ revealNearMask, baySolar }, i): ResidentialAssumption[] => {
-    const field = revealNearMask?.kind === 'equivalent-contour-inclusive' ? revealNearMask.reveal === undefined && 'revealNearMask'
+    const field = revealNearMask?.kind === 'equivalent-contour-inclusive' ? revealNearMask.reveal === undefined && revealNearMask.fixedShade === undefined && 'revealNearMask'
       : baySolar?.nearMasks?.some(({ depth }) => depth > 0) && 'baySolar.nearMasks'
     return field ? [{ inputPath: 'building.envelope.windows[' + i + '].' + field, basis: 'CALLER_ASSUMPTION', source: 'AMB-095',
       description: 'No reveal is counted beside the declared near masks. They are used as if the reveal were part of them.' }] : []

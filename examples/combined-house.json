@@ -41,7 +41,7 @@
             "heightM": 2.1,
             "overhang": { "depthM": 1, "aboveM": 0.3 }
           },
-          { "id": "study", "sideId": "south", "typeId": "clear", "startM": 7, "sillM": 0.9, "widthM": 1.6, "heightM": 1.3 },
+          { "id": "study", "sideId": "south", "typeId": "under-overhang", "startM": 7, "sillM": 0.9, "widthM": 1.6, "heightM": 1.3 },
           {
             "id": "living-west",
             "sideId": "west",
@@ -78,6 +78,24 @@
     "innerWalls": [
       { "sideId": "north", "level": 0, "lengthM": 2.5 },
       { "sideId": "west", "level": 1, "lengthM": 2.5 }
+    ],
+    "pergolas": [
+      {
+        "id": "terrace",
+        "sideId": "south",
+        "level": 0,
+        "startM": 6,
+        "widthM": 3.6,
+        "depthM": 2.5,
+        "heightM": 2.4,
+        "cover": {
+          "kind": "SLATS",
+          "solarTransmission": 0.45,
+          "lightTransmission": 0.45,
+          "openness": 0.4,
+          "source": "Invented teaching value: battens with gaps between them"
+        }
+      }
     ],
     "source": "Invented teaching value: no real house was measured"
   },

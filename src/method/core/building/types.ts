@@ -525,6 +525,11 @@ export interface WindowEquivalentContourMasks {
    * Without it they are taken as declared: measured from the glazing and with the reveal in them.
    */
   reveal?: { depth: Meters; width: Meters; height: Meters };
+  /**
+   * AMB-152. The light and the solar factors of this bay have its projecting shade or its fixed slats in them, together with its
+   * reveal (Annexe IV §3.3.2.3.2 and §3.3.3.2.2). The masks above are then what stands beside that shade, from the outer face of the wall.
+   */
+  fixedShade?: 'IN_FACTORS';
 }
 
 export type WindowRevealNearMask =

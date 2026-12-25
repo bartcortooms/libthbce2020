@@ -12,6 +12,7 @@ import {
   WindowRevealNearMask,
   type Window,
 } from '../building/types.js';
+import { TABLE_43, TABLE_44, TABLE_45, TABLE_46, TABLE_47 } from '../solar/fixed-shade-tables.js';
 import { requireBbioSwComponents, requireExteriorAirBaySolarProperties } from '../solar/sw-components.js';
 import type { Degrees } from '../../utils/units.js';
 import { validateNearMaskBayGeometry, type NearMask } from '../solar/near-mask.js';
@@ -86,62 +87,14 @@ const ORIENTATION_ANCHORS = [0, 90, 180, 270, 360] as const;
 /** @source ✅ Annexe IV Tableaux 43–45: published inclination anchors. */
 const INCLINATION_ANCHORS = [0, 45, 90] as const;
 
-/** @source ✅ Annexe IV §3.3.3.2.1, Tableau 43. */
-// Indexed by inclination then the three orientation families (south,
-// east/west, north).
-const TABLE_43: Readonly<Record<0 | 45 | 90, readonly [number, number, number]>> = {
-  0: [0.5, 0.5, 0.5],
-  45: [0.6, 0.5, 0.25],
-  90: [0.5, 0.4, 0.05],
-};
-
-/** @source ✅ Annexe IV §3.3.3.2.2, Tableau 44. */
-// Each orientation row is [K=1,2,5].
-const TABLE_44: Readonly<Record<0 | 45 | 90, readonly [KRow, KRow, KRow]>> = {
-  0: [
-    [0.5, 0.7, 0.9],
-    [0.5, 0.7, 0.9],
-    [0.5, 0.7, 0.9],
-  ],
-  45: [
-    [0.65, 0.8, 0.95],
-    [0.6, 0.75, 0.9],
-    [0.15, 0.4, 0.7],
-  ],
-  90: [
-    [0.45, 0.7, 0.85],
-    [0.55, 0.75, 0.9],
-    [0.15, 0.3, 0.6],
-  ],
-};
-
-/** @source ✅ Annexe IV §3.3.3.2.2, Tableau 45. */
-// Indexed by inclination.
-const TABLE_45: Readonly<Record<0 | 45 | 90, KRow>> = {
-  0: [0.5, 0.7, 0.85],
-  45: [0.5, 0.75, 0.9],
-  90: [0.5, 0.7, 0.85],
-};
-
 /**
  * @source ✅ Annexe IV §3.3.3.2.2 Tableau46, opaque tau=0 columns.
  * Rows: r_pp=0,.5,1; beta_pp=45,90; south,east/west,north; K=1,2,5.
- * The r_pp=0 cells span both beta columns (original printed p214).
  */
-const OPAQUE_PROJECTION_DIRECT: readonly (readonly (readonly KRow[])[])[] = [
-  [ [[.45, .70, .85], [.55, .75, .90], [.15, .30, .60]],
-    [[.45, .70, .85], [.55, .75, .90], [.15, .30, .60]] ],
-  [ [[.25, .30, .40], [.35, .40, .45], [.10, .20, .35]],
-    [[.40, .50, .60], [.50, .60, .70], [.15, .30, .55]] ],
-  [ [[.05, .10, .10], [.10, .10, .15], [.05, .15, .20]],
-    [[.35, .40, .50], [.40, .50, .60], [.10, .20, .30]] ],
-];
+const OPAQUE_PROJECTION_DIRECT = TABLE_46.map(byForm => [0, 3].map(column =>
+  [0, 1, 2].map(side => byForm.map(sides => sides[side][column]) as unknown as KRow)));
 /** @source ✅ Annexe IV Tableau47, same r_pp/beta_pp/K axes. */
-const OPAQUE_PROJECTION_DIFFUSE: readonly (readonly KRow[])[] = [
-  [[.50, .70, .85], [.50, .70, .85]],
-  [[.30, .40, .50], [.45, .55, .65]],
-  [[.15, .20, .30], [.35, .50, .65]],
-];
+const OPAQUE_PROJECTION_DIFFUSE = TABLE_47.map(byForm => [0, 1].map(angle => byForm.map(angles => angles[angle]) as unknown as KRow));
 /** @source ✅ Annexe IV Tableaux46–47 r_pp anchors. */
 const PROJECTION_RATIO_ANCHORS = [0, .5, 1] as const;
 /** @source ✅ Annexe IV Tableaux46–47 beta_pp anchors, degrees from vertical. */
@@ -622,7 +575,7 @@ export function resolveWindowBareLightTransmissions(
           'Actual near-mask ownership requires an explicit revealNearMask declaration.');
         validateNearMaskBayGeometry(input.nearMasks, input.source, input.revealNearMask, 'Declared bare-baie light');
       }
-      if (input.revealNearMask?.kind === 'equivalent-contour-inclusive') {
+      if (input.revealNearMask?.kind === 'equivalent-contour-inclusive' && input.revealNearMask.fixedShade === undefined) {
         throw new BareBayLightTransmissionInputError('INVALID_INSTALLATION_CONTEXT',
           'Complete equivalent masks currently require destination-handled product-TLw input.');
       }

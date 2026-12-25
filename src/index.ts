@@ -18,6 +18,7 @@ export type { OutsideHotWaterPipe, TankInUnheatedSpace, TankPlace } from './meth
 export type { ShapeNeighbour } from './shape-neighbour.js'
 export type { ShapeInnerWall, ShapeWallPart, TypedWall } from './shape-walls.js'
 export type { ShapeSunspace, ShapeSunspaceEnvelope, ShapeSunspacePart, SunspaceSurfaces } from './shape-sunspace.js'
+export type { PergolaSurfaces, ShapeFixedSlats, ShapeOptions, ShapePergola, ShapePergolaCover, ShapeSlatTransmission, ShapeTransmission } from './shape-pergola.js'
 export { compileShape, declareShape, isShaped, measureShape, type HouseShape, type ShapeGarage, type ShapedHouse, type ShapeEnvelope, type ShapeFin, type ShapeJunction, type ShapeLevel, type ShapeLowerRoof,
   type ShapeObstacle, type ShapeOpening, type ShapePoint, type ShapeRoof, type ShapeRoofWindow, type ShapeSide, type ShapeSurfaces, type ShapeWindowType } from './any-shape.js'
 export type { BbioComparisonBasis, BbioHypothesis, BbioProfile } from './method/simulation/bbio-comparison.js'
