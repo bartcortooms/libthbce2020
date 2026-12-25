@@ -6,6 +6,7 @@ import { deflateRawSync } from 'node:zlib'
 import { describe, expect, it, vi } from 'vitest'
 import {
   compile,
+  exampleHouse,
   importRsee,
   loadClimate,
   measureShape,
@@ -43,7 +44,7 @@ import { wetRooms } from '../examples/studio/rooms.ts'
 import { BAHIA_V12_EXTENDED_ROWS } from '../dist/method/authoring/bahia-extended-rows.js'
 import { airLimits, airRooms, coldIn } from '../examples/studio/air-living.ts'
 import { grounds } from '../examples/studio/ground.ts'
-import { fansOf } from '../examples/studio/numbers-air.ts'
+import { air, fansOf } from '../examples/studio/numbers-air.ts'
 import {
   coldOf,
   garageDetail,
@@ -2752,6 +2753,30 @@ describe('A described house', () => {
       const drawn = hours.energy.reduce((sum, { electricityWh }) => sum + electricityWh.ventilationAuxiliary, 0) / 1000
       expect(fans.reduce((sum, { electricityKWh }) => sum + electricityKWh, 0)).toBeCloseTo(drawn, 6)
     })
+  })
+  it('tells a house that only blows air in from one that takes it out', { timeout: 60000 }, async () => {
+    const house = exampleHouse('electric'),
+      source = 'Invented for this test',
+      { basis, wetRoomInventory, extract } = house.ventilation,
+      titled = report => air({ house, report }).props.title,
+      extracted = await simulate(compile(house, teachingClimate(siteOf(house))))
+    expect(titled(extracted)).toBe('L’air du ventilateur')
+    house.ventilation = {
+      ...{ kind: 'FIXED_SUPPLY_FLOW', basis, wetRoomInventory, productReference: source, preheater: 'NONE' },
+      supply: {
+        ...{ baseFlowM3PerHour: 90, peakFlowM3PerHour: 90, overrun: 'UNCERTIFIED', leakageClass: 'A' },
+        ...{ ducts: extract.ducts, outsideDuctResistanceM2KPerW: 0.6, reference: source }
+      },
+      ...{ ductAmbientReductionFactor: 1, ductAmbientReference: source },
+      fans: { baseW: 18, peakW: 42, peakHoursPerWeek: 14, reference: source },
+      outlets: { moduleM3PerHour: 120, reference: source }
+    }
+    house.scenario.actualEquipment.ventilation = 'FIXED_SUPPLY_FLOW'
+    for (const start of [house.initial.thC, ...house.initial.thDStartupSeeds]) start.previousSupplyDensityKgPerM3 = 1.2
+    const blown = await simulate(compile(house, teachingClimate(siteOf(house))))
+    expect(blown.supply.electricityKWh).toBeGreaterThan(0)
+    expect(blown.extractions).toBeUndefined()
+    expect(titled(blown)).toBe('L’air insufflé')
   })
   describe('one air unit in the living room', () => {
     it('lets the rooms out of reach give way to larger bathrooms', () => {

@@ -428,6 +428,10 @@ In a renovated house a duct cannot always reach every bathroom. Under ventilatio
 
 “Le calcul” of Cep has a table for every house that takes air out: the air of each fan and its electricity. For a declaration that is opened, it names the rooms of each fan where the declaration says them.
 
+#### Air that is only blown in
+
+[Supply ventilation](ventilation.md#air-that-is-only-blown-in) is no choice on the page. The method gives no flow for it: the caller takes that from the study of the installer. A choice would need a flow of our own, and the difference with extraction would then come from that number and not from the system. The preheater that many of these machines have cannot be calculated either. A declaration with such a system opens like any other. “Le calcul” of Cep says that the air is blown in and leaves through outlets in the outside walls and through leaks, and gives the air and the electricity. No picture of the page draws air inlets, so none has to change.
+
 #### One unit in the living room
 
 **Pompe à chaleur air/air dans le séjour · Air-to-air heat pump in the living room** is one 4.5 kW unit with the default values of the method, and electric heaters in the other rooms ([AMB-110 to AMB-115](choices-equipment.md)). It goes with every house, also above 100 m². The calculation needs four values that depend on the house. The page works them out in `examples/studio/air-living.ts`, marks them as assumed, and lets a visitor correct them in a described house, under **Surface, pièces et altitude · Area, rooms and altitude**:
