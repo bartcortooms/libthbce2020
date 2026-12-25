@@ -26,6 +26,7 @@ import type { DhInstalledCoolingOnlyService, DhInstalledReversibleAirToAirHpCool
   from '../simulation/dh-cooling-context.js';
 import type { AirToAirHeatPumpGenerator } from '../core/generation/air-to-air-heat-pump.js';
 import type { AirToAirCoolingGenerator, AirToAirReversibleGenerator } from '../core/generation/air-to-air-cooling.js';
+import type { DhAirGroupEmitterInput } from '../core/thermal-model/air-unit-with-heaters.js';
 import type { DhSingleAirEmitterInput, PairedJouleTowelEmitterInput } from '../core/thermal-model/dh-heating-emission.js';
 import type { DhDirectJouleTankCheckpoint, DhDirectJouleTankSystem } from '../simulation/dh-direct-joule-tank-hour.js';
 import type { ThermodynamicWaterHeaterSystem } from '../simulation/thermodynamic-water-heater-tank-hour.js';
@@ -197,7 +198,8 @@ export interface AirToAirHeatPumpComponent {
   readonly id: string;
   readonly kind: 'AIR_TO_AIR_HEAT_PUMP';
   readonly generator: AirToAirHeatPumpGenerator;
-  readonly emitter: DhSingleAirEmitterInput;
+  /** Units that serve every room, or one unit beside electric heaters (AMB-110). */
+  readonly emitter: DhAirGroupEmitterInput;
   readonly distribution: 'FICTITIOUS_LOSSLESS_ID_TYPE_0';
   /** The Th-C start is required exactly when the house declares Th-C. */
   readonly start: { readonly thc?: ServiceStart };

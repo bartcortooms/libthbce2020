@@ -11,7 +11,7 @@ const houses = {
   ...Object.fromEntries(exampleSystems.map(system => [system, exampleHouse(system)])),
   pitched: library.examplePitched(), attic: library.exampleAttic(), drawing: library.exampleDrawing(),
   shutters: library.exampleShading(), 'floor-cooling': library.exampleFloorCooling(), 'floor-cet': library.exampleFloorCet(),
-  'floor-pv': library.exampleFloorPv(), 'variable-flow': library.exampleVariableFlow(), logs: library.exampleLogs(),
+  'floor-pv': library.exampleFloorPv(), 'variable-flow': library.exampleVariableFlow(), logs: library.exampleLogs(), 'air-unit': library.exampleAirUnit(),
   combi: library.exampleCombi(), 'gas-water': library.exampleGasWater()
 }
 // Five decimals: finer than any use of a result, coarser than the last bits of another JavaScript engine.

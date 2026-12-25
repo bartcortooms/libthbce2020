@@ -19,6 +19,7 @@ import { annexAzimuthToOrientation, orientationToRepositoryAzimuth, repositoryTo
 import { cornerKind, gableArea, partySpan, shared, type PartySpan, type ShapeNeighbour } from './shape-neighbour.js'
 import { checkSunspaceEnvelope, placeSunspace, sunspaceOf, type ShapeSunspace, type ShapeSunspaceEnvelope, type SunspaceSurfaces } from './shape-sunspace.js'
 import { contactsOf, distanceTo, garageOn, stepBetween, type GarageContact, type LevelPlan, type ShapeStep, type StepFault } from './shape-step.js'
+import { unmatchedRooms } from './method/authoring/compact-air-unit-with-heaters.js'
 
 /** A point of the plan in metres. With no rotation x runs east and y north. */
 export interface ShapePoint { xM: number, yM: number }
@@ -1295,6 +1296,8 @@ export function declareShape(input: ShapedHouse, climate: Climate): StudyDeclara
   if (!house.envelope?.junctions) invalid('envelope.junctions', 'Declare the thermal bridge of each junction.')
   const dimensions = measure(house.shape)
   checkSunspaceEnvelope(house, dimensions.surfaces.sunspace)
+  const rooms = unmatchedRooms(house.installation, house.shape.levels.map(level => level.habitableM2))
+  if (rooms) invalid(rooms.inputPath, rooms.message)
   const target = declaration(compile(hostOf(house, dimensions), climate))
   const route = target.cep && 'thermalInputRoute' in target.cep ? target.cep.thermalInputRoute : undefined
   placeWalls(target, house, dimensions)
