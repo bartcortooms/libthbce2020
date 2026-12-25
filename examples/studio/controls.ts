@@ -45,7 +45,8 @@ const Fold = ({ id, title, hint, inside, open: first = false, turned }: Fold) =>
       }
     },
     h('summary', { 'data-key': id }, h('b', title), hint ? h('span', hint) : null),
-    open ? h('div.foldIn', inside()) : null
+    // There while it is closed as well: the search of the browser finds it and opens it.
+    h('div.foldIn', inside())
   )
 }
 /** Unfolds in place, under its title. */

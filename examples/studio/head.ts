@@ -5,7 +5,7 @@ import { Adding } from './so-far.ts'
 import type { SoFar } from './so-far.ts'
 import { cross, fold, menu, popover } from './controls.ts'
 import { L, n, signed, fixed, language, setLanguage } from './i18n.ts'
-import { state, ahead, go, shown, reference, draw, emit, onScreen, stale } from './store.ts'
+import { state, ahead, go, shown, reference, draw, emit, onScreen } from './store.ts'
 import { phone } from './screen.ts'
 import { figuresOf, mains, names, digits, visible, tightest, asOne, verdict, allowanceFrom } from './figures.ts'
 import { figuresFor } from './results.ts'
@@ -17,7 +17,7 @@ import { climateShort } from './climates.ts'
 import { ofStudy } from './rsee.ts'
 import { studyTitle } from './study.ts'
 import { hasFigures, printed } from './study-figures.ts'
-import { houseSwitch, nameOf } from './houses.ts'
+import { houseSwitch } from './houses.ts'
 import { marginsOfEstimate, standsOf, type Stand } from './estimate.ts'
 import { compared } from './own.ts'
 import { assumedWords, openMargins, openMine } from './own-form.ts'
@@ -133,11 +133,11 @@ const estimated = (item: Figures) =>
     ? standsOf(item, key => yearsOf({ inputs: subject(), files: house().files }, key === 'cepNr' ? 'cep' : key))
     : undefined
 /** The headline of an estimate concludes only what no gap seen so far would turn around. */
-function estimate(stands: NonNullable<ReturnType<typeof estimated>>, who: string, under: string) {
+function estimate(stands: NonNullable<ReturnType<typeof estimated>>, under: string) {
   const { inputs, files } = house(),
     named = (stand: Stand) => stands.filter(item => item.stand === stand).map(({ key }) => names()[key].short),
     [over, open, near] = [named('over'), named('open'), named('near')]
-  if (over.length) return exceeds(who, over)
+  if (over.length) return exceeds(over)
   if (open.length) {
     if (undecided(inputs).length)
       return L('trop de valeurs supposées pour conclure', 'too many assumed values to conclude')
@@ -148,10 +148,10 @@ function estimate(stands: NonNullable<ReturnType<typeof estimated>>, who: string
       )
     // Only the shutters are left, and their other year may still be on its way.
     return endsFor(inputs, files).includes(undefined)
-      ? who + L(' se calcule à deux réglages de ses volets…', ' is being calculated at two shutter settings…')
+      ? L('calcul à deux réglages des volets…', 'calculating at two shutter settings…')
       : L(
-          `selon le réglage des volets, ${who} dépasse ou non ${listed(open.map(name => 'le plafond de ' + name))}`,
-          `depending on the shutter setting, ${who} exceeds its ${listed(open)} ceiling${open.length > 1 ? 's' : ''} or not`
+          `selon le réglage des volets, au-dessus ou non ${ceilingsOf(open)}`,
+          `depending on the shutter setting, over ${ceilingsOf(open)} or not`
         )
   }
   if (!near.length) return under
@@ -165,31 +165,21 @@ function estimate(stands: NonNullable<ReturnType<typeof estimated>>, who: string
         `too close to the ${listed(near)} ceiling${near.length > 1 ? 's' : ''} to conclude`
       )
 }
-const exceeds = (who: string, over: string[]) =>
+const ceilingsOf = (keys: string[]) =>
   L(
-    `${who} dépasse ${over.length > 1 ? 'ses plafonds' : 'son plafond'} ${listed(over.map(name => 'de ' + name))}`,
-    `${who} exceeds its ${listed(over)} ceiling${over.length > 1 ? 's' : ''}`
+    `${keys.length > 1 ? 'des plafonds' : 'du plafond'} ${listed(keys.map(name => 'de ' + name))}`,
+    `the ${listed(keys)} ceiling${keys.length > 1 ? 's' : ''}`
   )
-/** Under every ceiling. A summer above the first threshold of the method is named there: its tab is no longer green. */
-function staysUnder(item: Figures, who: string) {
+const exceeds = (over: string[]) => L('au-dessus ', 'over ') + ceilingsOf(over)
+/** Under every ceiling. A summer above the first threshold of the method is told there: its tab is no longer green. */
+function staysUnder(item: Figures) {
   const { judged } = verdict(item),
     { short } = names()[judged[0]]
-  if (judged.length === 1) return who + L(' reste sous son plafond de ', ' stays under its ceiling for ') + short
+  if (judged.length === 1) return L(`sous son plafond de ${short}`, `under its ${short} ceiling`)
   return warm('dh', tightest(item, 'dh'))
-    ? who +
-        L(
-          ' reste sous ses plafonds, mais passe le premier seuil d’inconfort d’été',
-          ' stays under its ceilings, but passes the first discomfort threshold'
-        )
-    : who + L(' reste sous ses plafonds thermiques', ' stays under its thermal ceilings')
+    ? L('sous ses plafonds, mais parfois trop chaude l’été', 'under its ceilings, but sometimes too hot in summer')
+    : L('sous ses plafonds thermiques', 'under its thermal ceilings')
 }
-/** The headline speaks of the house whose figures it reads: a changed one that has none yet is judged by nothing. */
-const named = () =>
-  stale() && !ahead()
-    ? { inputs: state.run!.inputs, before: undefined, from: undefined }
-    : state.side === 'before' && state.before
-      ? { inputs: state.before.inputs, before: undefined }
-      : { inputs: state.inputs, before: state.before }
 const sentence = (words: string) => words[0].toUpperCase() + words.slice(1)
 /** Without figures there is nothing to judge. */
 const waiting = () =>
@@ -199,21 +189,18 @@ const waiting = () =>
       ? L('Il manque un fichier météo', 'A weather file is missing')
       : L('Calcul de la première année…', 'Calculating the first year…')
 /** Three tabs stand under the headline and there can be four ceilings, so those it counts are named. */
-function judgement(item: Figures, who: string) {
+function judgement(item: Figures) {
   const { judged, over: above } = verdict(item),
     over = above.map(key => names()[key].short),
     count = L(['deux', 'trois', 'quatre'], ['two', 'three', 'four'])
-  if (!over.length) return staysUnder(item, who)
-  if (over.length < 3) return exceeds(who, over)
+  if (!over.length) return staysUnder(item)
+  if (over.length < 3) return exceeds(over)
   return (
     (over.length === judged.length
-      ? L(
-          `${who} dépasse ses ${count[over.length - 2]} plafonds`,
-          `${who} exceeds its ${count[over.length - 2]} ceilings`
-        )
+      ? L(`au-dessus de ses ${count[over.length - 2]} plafonds`, `over its ${count[over.length - 2]} ceilings`)
       : L(
-          `${who} dépasse ${count[over.length - 2]} de ses ${count[judged.length - 2]} plafonds`,
-          `${who} exceeds ${count[over.length - 2]} of its ${count[judged.length - 2]} ceilings`
+          `au-dessus de ${count[over.length - 2]} de ses ${count[judged.length - 2]} plafonds`,
+          `over ${count[over.length - 2]} of its ${count[judged.length - 2]} ceilings`
         )) +
     L(' : ', ': ') +
     listed(over)
@@ -226,19 +213,13 @@ function title(item: Figures | undefined) {
   if (!item) return waiting()
   if (!verdict(item).judged.length)
     return L('L’Atelier ne connaît pas de plafond pour cette maison', 'The Atelier knows no ceiling for this house')
-  // The house says its own name. That of a file is no subject for a sentence: it stands beside.
-  // Until its first year is there, the figures beside a described house are still those of the example.
-  const { origin } = onScreen(),
-    name = ['own', 'described'].includes(origin)
-      ? nameOf({ ...onScreen(), ...named(), origin: subject().example === 'mine' ? 'described' : 'own' })
-      : L('cette maison', 'this house'),
-    who = name[0].toLowerCase() + name.slice(1),
-    inputs = subject(),
+  // Whose verdict it is stands right over it, in the switch between the houses.
+  const inputs = subject(),
     stands = estimated(item),
     future = inputs.climate === 'csv' || inputs.future === 'now' ? '' : climateShort()[inputs.future],
     words =
       (future ? L(`avec le ${future}, `, `with the ${future}, `) : '') +
-      (stands ? estimate(stands, who, staysUnder(item, who)) : judgement(item, who))
+      (stands ? estimate(stands, staysUnder(item)) : judgement(item))
   return sentence((stands ? L('estimation : ', 'estimate: ') : '') + words)
 }
 function about() {
@@ -425,10 +406,9 @@ export function renderVerdict() {
     // One height, before and after a change, with room for two lines: whatever it says, the picture under it does not move.
     h(
       'div.verdictLine',
-      // A phone begins with what the page has to say.
-      phone() ? null : houseSwitch(),
+      // Which house, then what is said of it.
+      houseSwitch(),
       headline(),
-      phone() ? houseSwitch() : null,
       words ? h('p', words) : null,
       details()
     )

@@ -90,7 +90,7 @@ async function openSettings(page) {
 async function toFiles(page) {
   await fromMenu(page, 'own-file')
 }
-/** The houses stand over the headline of a computer and under that of a phone, where a sheet can cover them. */
+/** The houses stand over the headline, where a sheet of a phone can cover them. */
 async function toHouses(page) {
   if (await page.locator('#aside .close:visible').count()) await page.locator('#aside .close').click()
 }
@@ -721,7 +721,7 @@ describe('A study that the visitor received', () => {
       expect(await page.locator('.heatScale').count()).toBe(0)
       await page.locator('[data-key="to-example"]').click()
       await calculated(page)
-      expect(await headline(page)).toMatch(/^La maison d’exemple/)
+      expect(await headline(page)).toMatch(/^Sous ses plafonds/)
       expect(await page.locator('#tab-dh').getAttribute('aria-selected')).toBe('true')
       expect(errors).toEqual([])
       await close()
@@ -2631,7 +2631,7 @@ describe('A changed figure', () => {
         after = await values()
       await page.locator('[data-key="side-before"]:visible').click()
       expect(await values()).not.toEqual(after)
-      expect(await headline(page)).toMatch(/^La maison d’exemple /)
+      expect(await headline(page)).toMatch(/^Sous ses plafonds/)
       expect(await page.locator('.movedNote').innerText()).toMatch(/avant votre changement/)
       await page.locator('[data-key="side-after"]:visible').click()
       expect(await values()).toEqual(after)
