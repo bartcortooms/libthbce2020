@@ -1979,7 +1979,8 @@ describe('On a low screen', () => {
           document.querySelector('.sideScroll').getBoundingClientRect().top,
           document.querySelector('.whyHere').getBoundingClientRect().top -
             document.querySelector('.option[aria-checked="true"]').getBoundingClientRect().bottom,
-          document.querySelector('.whyHere').getBoundingClientRect().bottom,
+          // The sentence. The quantities under it may take a scroll here.
+        document.querySelector('.whyHere p').getBoundingClientRect().bottom,
           document.querySelector('.trial').getBoundingClientRect().bottom,
           document.querySelector('#image .frame').getBoundingClientRect().top,
           document.querySelector('.strip').getBoundingClientRect().bottom
