@@ -266,9 +266,9 @@ tr > :first-child { text-align: left; padding-left: 0; }
 .absent.first { min-height: 480px; align-content: center; }
 
 svg text { font: 13px var(--ui); fill: var(--ink); }
-.flow .word { font-size: var(--t-text); font-weight: 400; } .flow .word .val { font-size: inherit; font-weight: 400; } .flow .word .change { font-size: var(--t-small); }
-.val { font-size: var(--t-small); fill: var(--soft); }
-.flow.small .word { font-size: var(--t-small); }
+.flow .word { font-size: 14px; font-weight: 400; } .flow .word .val { font-size: inherit; font-weight: 400; } .flow .word .change { font-size: 13px; }
+.val { font-size: 13px; fill: var(--soft); }
+.flow.small .word { font-size: 13px; }
 /* Winter beside summer: two columns across the page, two rows on a phone, one scale. */
 .halves { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
 .half { margin: 0; position: relative; min-width: 0; container-type: inline-size; }
@@ -281,7 +281,7 @@ svg text { font: 13px var(--ui); fill: var(--ink); }
 .lightWords { margin-left: auto; font-size: var(--t-small); color: var(--faint); white-space: nowrap; }
 .legend:is(.halves + *) { position: static; margin-top: 6px; } @media (min-width: 960px) and (max-height: 830px) { .legend:is(.halves + *) { margin-top: 3px; } }
 .stageHead h2 b { font-weight: inherit; white-space: nowrap; } .stageHead h2 .hot { color: var(--heating); } .stageHead h2 .cold { color: var(--cooling); }
-.flow .faint .word { font-weight: 400; fill: var(--soft); font-size: var(--t-small); }
+.flow .faint .word { font-weight: 400; fill: var(--soft); font-size: 13px; }
 .flow .name.strong .word { font-weight: 600; }
 .flow .name.strong .val { fill: var(--ink); font-weight: 600; }
 svg .change { fill: var(--accent); font-weight: 600; } .flow .word .onNeed { fill: var(--paper); stroke: none; }
@@ -332,7 +332,7 @@ p.greyWords { color: var(--soft); font-size: var(--t-small); margin: 0; }
 .grid { stroke: var(--hair); }
 .lanes .base, .base { stroke: var(--edge); }
 .day { stroke: var(--rule); stroke-dasharray: 1 3; }
-.axis { font-size: var(--t-mark); fill: var(--faint); }
+.axis { font-size: 11.5px; fill: var(--faint); }
 .dayName { fill: var(--soft); font-weight: 400; }
 .line { fill: none; stroke-linejoin: round; }
 .line.before, line.before { stroke: var(--mark); stroke-width: 2; fill: none; }
@@ -346,16 +346,16 @@ p.greyWords { color: var(--soft); font-size: var(--t-small); margin: 0; }
 svg .note { font-size: 12.5px; font-weight: 600; }
 .unread { fill: var(--paper); opacity: .86; pointer-events: none; }
 .shell { fill: var(--shell); stroke: var(--shell-edge); stroke-width: 1.6; }
-.network .word, .thermo .word { font-weight: 600; font-size: var(--t-text); }
-.network .val, .thermo .val { font-size: var(--t-small); }
-.network .big { font-size: var(--t-title); font-weight: 600; }
+.network .word, .thermo .word { font-weight: 600; font-size: 14px; }
+.network .val, .thermo .val { font-size: 12.5px; }
+.network .big { font-size: 20px; font-weight: 600; }
 .node, .outside { stroke: var(--ink); stroke-width: 1.3; }
 .thermo .word, .thermo .val, .network .word, .network .val { paint-order: stroke; stroke: var(--scene); stroke-width: 4px; stroke-linejoin: round; } .thermo .bare { stroke: none; }
-.thermo .strong { font-size: var(--t-title); font-weight: 600; }
-.thermo .feltText { fill: var(--felt-dark); font-size: var(--t-head); }
+.thermo .strong { font-size: 19px; font-weight: 600; }
+.thermo .feltText { fill: var(--felt-dark); font-size: 16px; }
 /* A picture drawn upright, for a phone. */
-[data-narrow="true"] :is(.flow, .network, .thermo) .word { font-size: var(--t-mark); } [data-narrow="true"] :is(.flow, .network, .thermo) :is(.val, .change) { font-size: var(--t-mark); }
-[data-narrow="true"] .network .big { font-size: var(--t-head); } [data-narrow="true"] .thermo .feltText { font-size: var(--t-text); }
+[data-narrow="true"] :is(.flow, .network, .thermo) .word { font-size: 12px; } [data-narrow="true"] :is(.flow, .network, .thermo) :is(.val, .change) { font-size: 11.5px; }
+[data-narrow="true"] .network .big { font-size: 17px; } [data-narrow="true"] .thermo .feltText { font-size: 14px; }
 .thermo .gauge { stroke: var(--felt-dark); stroke-width: 2; }
 
 /* The house under the sun of one hour. */
@@ -758,7 +758,7 @@ select, .rsee input { border: 1px solid var(--edge); border-radius: 5px; padding
 .heatScale > .before { padding: 0 6px 0 0; border-left: 0; border-right: 1px solid var(--mark); transform: translateX(-100%); }
 .heatScale > .mine { top: 6px; height: 48px; border-color: var(--ink); border-width: 2px; color: var(--ink); font-size: var(--t-text); line-height: 20px; }
 .heatScale > .threshold { top: 34px; padding-top: 18px; } .heatScale > .threshold.top { border-color: var(--ink); color: var(--ink); } .heatScale > .example { top: 34px; padding-top: 44px; border-style: dashed; border-width: 0 0 0 1px; } .heatScale > .example.before { border-width: 0 1px 0 0; }
-.unfolded { display: block; } .unfolded .face { fill: var(--element-colour); stroke: rgb(23 32 43 / .6); } .unfolded text { font-size: var(--t-mark); fill: var(--ink); pointer-events: none; }
+.unfolded { display: block; } .unfolded .face { fill: var(--element-colour); stroke: rgb(23 32 43 / .6); } .unfolded text { font-size: 12px; fill: var(--ink); pointer-events: none; }
 .net { margin: 6px 0 0; } .net svg { width: 100%; height: auto; } .net figcaption { font-size: var(--t-small); color: var(--faint); margin-top: 4px; }
 .made { width: 100%; margin-top: 8px; border-collapse: collapse; font-size: var(--t-small); } .made :is(th, td) { padding: 5px 0 5px 8px; text-align: right; vertical-align: baseline; border-bottom: 1px solid var(--hair); font-weight: 400; } .made th:first-child { padding-left: 0; text-align: left; } .made thead th { color: var(--faint); font-size: var(--t-mark); } .made td:last-child { color: var(--faint); } .made small { display: block; color: var(--faint); font-size: var(--t-mark); } .made td b { font-weight: 600; }
 .reasons { margin: 4px 0 8px; padding: 0; list-style: none; } .reasons li { padding: 5px 0; font-size: var(--t-small); color: var(--soft); } .reasons li b { color: var(--ink); font-weight: 600; }

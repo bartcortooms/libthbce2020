@@ -2020,10 +2020,10 @@ describe('The words of the pictures', () => {
 })
 
 describe('The house of the visitor', () => {
-  it('has its entry in the bar of a phone, in 44 px', { timeout: 60000 }, async () => {
+  it('has its entry at the top of a phone, in 44 px', { timeout: 60000 }, async () => {
     for (const language of ['fr', 'en']) {
       const { page, errors, close } = await visit(widths[0], language),
-        entry = page.locator('#foot [data-key="own-entry"]')
+        entry = page.locator('.houses [data-key="describe"]')
       expect((await entry.boundingBox()).height).toBeGreaterThanOrEqual(44)
       await entry.click()
       expect(await page.locator('#sheet [data-key="own-file"]').isVisible()).toBe(true)
@@ -3321,11 +3321,11 @@ describe('A phone gives its height to the picture', () => {
               return document.activeElement === button
             }).length
         )
-    expect(await reached()).toBe(2)
+    expect(await reached()).toBe(1)
     await openSettings(page)
     expect(await reached()).toBe(0)
     await page.locator('#aside .close').click()
-    expect(await reached()).toBe(2)
+    expect(await reached()).toBe(1)
     await close()
   })
   it('and every button of the settings as well', { timeout: 60000 }, async () => {

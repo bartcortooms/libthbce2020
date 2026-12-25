@@ -69,7 +69,7 @@ for (const name of (process.env.BROWSERS ?? 'chromium').split(' '))
           lit.add((await page.locator('.heliodon canvas').evaluate(inkOf)).sum)
         }
         if (drawsModels) expect(lit.size).toBeGreaterThan(3)
-        await page.getByRole('button', { name: 'EN', exact: true }).click()
+        await page.getByRole('button', { name: /^(EN|English)$/ }).click()
         if (drawsModels) expect(await page.locator('.heliodon figcaption').innerText()).toMatch(/Follow the sun/)
         // Without WebGL the drawing library says so, and nothing else goes wrong.
         expect(errors.filter(text => drawsModels || !text.startsWith('THREE.WebGLRenderer: '))).toEqual([])
