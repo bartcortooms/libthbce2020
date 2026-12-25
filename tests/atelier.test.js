@@ -2200,7 +2200,11 @@ describe('A described house', () => {
   it('gives every question an answer from the start, and keeps only what was said', () => {
     const { own, answers } = describedBy(describedInputs({}))
     expect(own).toEqual({})
-    for (const [key, value] of Object.entries(answers)) expect(fits(key, value), key).toBe(true)
+    // The need of the living room in the cold follows from the built house: 0 says that nobody gave it, and is no entry.
+    const { cold, ...first } = answers
+    expect(cold).toBe(0)
+    expect(fits('cold', 0)).toBe(false)
+    for (const [key, value] of Object.entries(first)) expect(fits(key, value), key).toBe(true)
     // 12 × 9 m outside with walls of 35 cm: 11.3 × 8.3 m inside, of which 95 % is useful.
     expect(answers.area).toBe(89)
     expect(area({}).footprintM2).toBeCloseTo(11.3 * 8.3, 9)
