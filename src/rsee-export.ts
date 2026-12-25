@@ -221,6 +221,7 @@ export function exportRsee(declaration: BioclimaticDeclaration): RseeExport {
   let coloured = 0, grounded = 0, buffered = 0
   /** What a surface outdoors takes of the sun. */
   function exposed(item: Reader, u: number) {
+    if (item.optional('opaqueSolar') === undefined) throw item.fault('opaqueSolar', 'the solar exposure of the surface is expected.')
     let sfC, sfE
     const exposure = item.child('opaqueSolar')
     exposure.one('exposure', 'EXTERIOR')
@@ -247,7 +248,8 @@ export function exportRsee(declaration: BioclimaticDeclaration): RseeExport {
     if (kind === 1 ? !(beta > 0 && beta <= 90) : kind === 2 && !(beta >= 0 && beta < 90)) throw item.fault('inclination', beta + '° cannot be written for this kind of surface.')
     let sfC = 0, sfE = 0, buffer = 0, masks = collection('Masque_Collection', [])
     const type = kind === 3 ? item.one('type', 'GROUND_CONTACT', 'EXTERIOR', 'UNHEATED_SPACE') : undefined
-    const declared = item.optional('declaredEffectiveBoundary'), solar = item.optional('opaqueSolar')
+    const declared = item.optional('declaredEffectiveBoundary')
+    item.optional('opaqueSolar')
     if (declared !== undefined) {
       const boundary = item.child('declaredEffectiveBoundary')
       boundary.one('kind', 'DECLARED_EFFECTIVE')
@@ -269,7 +271,6 @@ export function exportRsee(declaration: BioclimaticDeclaration): RseeExport {
       item.one('bFactor', 1, undefined)
     } else if (type === 'UNHEATED_SPACE') throw item.fault('type', 'the factors of the unheated space are expected.')
     else {
-      if (solar === undefined) throw item.fault('opaqueSolar', 'the solar exposure of the surface is expected.')
       const sun = exposed(item, u)
       sfC = sun.sfC
       sfE = sun.sfE

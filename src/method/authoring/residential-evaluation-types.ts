@@ -1,3 +1,4 @@
+import type { BbioComparisonBasis, BbioComparisonProfile } from '../simulation/bbio-comparison.js';
 import type { ResidentialDhManualLogComplementaryAnnualInput } from '../simulation/annual-dh.js';
 import type { ResidentialManualLogComplementaryThCAnnualInput } from '../simulation/annual-thc.js';
 import type { ManualLogComplementaryHeatingInstallation, ManualLogHeatingCheckpoint } from '../simulation/manual-log-complementary-heating.js';
@@ -171,7 +172,9 @@ export interface ResidentialHouseRequest {
   bbio?: { initialization: { mode: 'fixed'; fixed: { air: 'setpoint' | number; mass: number } };
     /** Runtime-required for ordinary Bbio; absence preserves an incomplete request for other indicators, never supplies water. */
     initialHumidity?: BbioInitialHumidity;
-    sharedZoneBbio?: SharedZoneBbioInput };
+    sharedZoneBbio?: SharedZoneBbioInput;
+    /** Our own hypothesis in place of a published rule. Omit it for the published method. */
+    comparisonProfile?: BbioComparisonProfile };
   /** Caller-established residential Cep scope for the filing date. */
   cep?: { edition: ResidentialMiMaximaInput['edition']; partId: string;
     applicability: 'ORDINARY_NEW_METROPOLITAN_RESIDENTIAL_FULL_R172_4';
@@ -270,6 +273,8 @@ export interface ResidentialBbioValue {
   thermalBridgeRatio: BbioSimulationResult['thermalBridgeRatio'];
   /** Actual engine-owned disclosures; omitted when empty, separate from caller assumptionsUsed. */
   engineeringAssumptions?: readonly EngineeringAssumptionReport[];
+  /** Only when the calculation used our own hypothesis in place of a published rule. */
+  comparison?: BbioComparisonBasis;
   calculationBasis: 'TH_B_CONVENTIONAL_EQUIPMENT';
   weather: NonNullable<ResidentialEvaluationWeather['bbio']>['provenance'] & { scenario: 'Th-BC' };
 }

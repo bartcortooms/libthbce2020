@@ -1,6 +1,6 @@
 // Compile as a client against the built package's public declarations only.
 import {
-  withComfortProfile, comfortProfileOf, type ComfortProfile, type DhCalculationBasis,
+  withBbioProfile, bbioProfileOf, type BbioProfile, withComfortProfile, comfortProfileOf, type ComfortProfile, type DhCalculationBasis,
   type Shell, type ShellDrawing, type BbioFiling, exampleShell, exampleFloorCet, exampleVariableFlow, exampleLogs, exampleCombi, exampleGasWater, compileShell, authorBioclimatic,
   exampleHouse, exampleFloorCooling, exampleFloorPv, exampleDrawing, exampleAttic, examplePitched,
   exampleCollective, exampleBbioParts, simulateBbioParts, teachingClimate, siteOf, compile, tryCompile, exampleShading,
@@ -14,6 +14,12 @@ import {
   type HouseCeilings, type Ceiling, type SlabOnGround, type GroundTransmittance, type BuriedWall, type WallDeclaration,
   type WetRoomInventory, type HygieneFlows
 } from 'libthbce2020'
+
+export async function inspectBbio(study: Study, profile: BbioProfile) {
+  const report = await simulate(withBbioProfile(study, profile), { indicators: ['bbio'] })
+  const selected: BbioProfile | undefined = bbioProfileOf(report)
+  if (report.bbio?.status === 'computed') return { selected, rules: report.bbio.detail.comparison?.rules.map(rule => rule.changes) }
+}
 
 export async function inspectComfort(study: Study, profile: ComfortProfile) {
   const report = await simulate(withComfortProfile(study, profile), { indicators: ['dh'], hours: [4000] })
