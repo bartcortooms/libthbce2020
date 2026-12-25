@@ -43,6 +43,10 @@ jobs:
   # The oldest version that package.json promises, for the library and its public interface.
   oldest:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1/2, 2/2]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -53,3 +57,5 @@ jobs:
       - run: npm ci
       - run: npm run build
       - run: npx vitest run --dir tests --maxWorkers=3 --testTimeout=60000 --exclude '**/atelier*'
+        env:
+          TEST_PART: ${{ matrix.part }}
