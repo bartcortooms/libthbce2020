@@ -2,7 +2,7 @@ import { type Celsius, type Watts, type WattHours, hours, wattHours, watts } fro
 import {
   type HeatingMatrixSpec, type IdleRatioInput, type CompressorControl, type MeasuredPerformanceStatus,
   type PerformanceCellProvenance, type SourceCompleteMeasuredHeatingPerformance, type HeatingPerformanceCompletion, prepareAirWaterHeatingMatrix, prepareHeatingControl, validateOperatingLimits,
-  calculateHeatingHourCore, pivotCell,
+  calculateHeatingHourCore, pivotCell, type PreparedAirWaterHeatingMatrix,
 } from './heating-thermodynamic-matrix.js';
 
 export type { MeasuredPerformanceStatus, PerformanceCellProvenance, IdleRatioInput, CompressorControl }
@@ -95,8 +95,11 @@ export interface AirWaterHeatPumpSparseMeasuredProduct extends Pick<AirWaterHeat
 export type AirWaterHeatPumpInput = AirWaterHeatPumpProduct | AirWaterHeatPumpConventionalProduct | AirWaterHeatPumpSparseMeasuredProduct;
 export type { SourceCompleteMeasuredHeatingPerformance, HeatingPerformanceCompletion } from './heating-thermodynamic-matrix.js';
 
-export interface PreparedAirWaterHeatPump extends Omit<AirWaterHeatPumpProduct, 'performanceStatus'> {
+export interface PreparedAirWaterHeatPump extends Omit<AirWaterHeatPumpProduct, 'performanceStatus' | 'kind'> {
   readonly [preparedBrand]: true;
+  readonly kind: AirWaterHeatPumpProduct['kind'] | 'GROUND_SOURCE_WATER_HEATING';
+  /** The printed table that this machine is read from. Its columns are air, or the ground for a ground-source machine. */
+  readonly matrixSpec: HeatingMatrixSpec;
   readonly usefulCop: readonly (readonly number[])[];
   readonly cellProvenance: readonly (readonly PerformanceCellProvenance[])[];
   /** Full-grid cop remains raw; source-completed cop/usefulCop are both effective, corrected matrices. */
@@ -140,6 +143,18 @@ export function prepareAirWaterHeatPump(product: AirWaterHeatPumpInput): Prepare
   if (!product || product.kind !== 'AIR_OUTDOOR_WATER_HEATING' || product.service !== 'HEATING') {
     throw new Error('Air/water heat pump requires an actual air-outdoor/water HEATING product.');
   }
+  return assembleHydronicHeatPump(product, AIR_WATER_HEATING_MATRIX, () => prepareAirWaterHeatingMatrix(AIR_WATER_HEATING_MATRIX, product));
+}
+
+/** Everything of a machine that heats water except its tables and its source: §8.23.3.6 is the same for air and for the ground. */
+export interface HydronicHeatPumpParts extends Pick<AirWaterHeatPumpProduct, 'generatorId' | 'generationId' | 'groupId' | 'service' |
+  'identicalMachines' | 'idleRatio' | 'compressor' | 'limits'> {
+  readonly kind: PreparedAirWaterHeatPump['kind'];
+}
+
+/** Check and freeze one machine with the completed tables of `spec`. The lower limit in `limits` is that of its own source. */
+export function assembleHydronicHeatPump(product: HydronicHeatPumpParts, spec: HeatingMatrixSpec,
+  tables: () => PreparedAirWaterHeatingMatrix): PreparedAirWaterHeatPump {
   for (const key of ['generatorId', 'generationId', 'groupId'] as const) {
     if (typeof product[key] !== 'string' || !product[key].trim()) {
       throw new Error(`Air/water heat pump requires nonempty ${key}.`);
@@ -149,18 +164,18 @@ export function prepareAirWaterHeatPump(product: AirWaterHeatPumpInput): Prepare
     throw new Error('Air/water heat pump identicalMachines (Rdim) must be a positive safe integer.');
   }
   const { cop, absorbedPowerW, usefulCop, cellProvenance, inputPerformanceKind, sourceMeasuredPerformance, heatingPerformanceCompletion } =
-    prepareAirWaterHeatingMatrix(AIR_WATER_HEATING_MATRIX, product);
+    tables();
   const { idlePowerPerMachine, continuousMinimumLoadingRatio, continuousCopRatioAtMinimum } = prepareHeatingControl(
-    AIR_WATER_HEATING_MATRIX.label, product.idleRatio, product.compressor,
-    pivotCell(AIR_WATER_HEATING_MATRIX, absorbedPowerW)); // pivot 7/32.5°C
-  validateOperatingLimits(AIR_WATER_HEATING_MATRIX.label, product.limits, product.limits?.selector === 'NONE' ? [] : [
+    spec.label, product.idleRatio, product.compressor,
+    pivotCell(spec, absorbedPowerW)); // pivot 7/32.5°C for air, -1.5/32.5°C for a water circuit in the ground
+  validateOperatingLimits(spec.label, product.limits, product.limits?.selector === 'NONE' ? [] : [
     ['limits.minimumOutdoorAirC', product.limits?.minimumOutdoorAirC],
     ['limits.maximumDepartureWaterC', product.limits?.maximumDepartureWaterC]]);
   return Object.freeze({
-    ...product, [preparedBrand]: true as const,
+    ...product, [preparedBrand]: true as const, matrixSpec: spec,
     ...(sourceMeasuredPerformance === undefined ? {} : { performance: sourceMeasuredPerformance, heatingPerformanceCompletion }),
-    airTemperaturesC: Object.freeze([...AIR_C.map(value => value as Celsius)]),
-    meanWaterTemperaturesC: Object.freeze([...WATER_C.map(value => value as Celsius)]),
+    airTemperaturesC: Object.freeze([...spec.upstreamC.map(value => value as Celsius)]),
+    meanWaterTemperaturesC: Object.freeze([...spec.downstreamC.map(value => value as Celsius)]),
     cop: Object.freeze(cop.map(row => Object.freeze([...row]))),
     absorbedPowerW: Object.freeze(absorbedPowerW.map(row => Object.freeze([...row]))),
     cellProvenance: Object.freeze(cellProvenance.map(row => Object.freeze([...row]))),
@@ -177,7 +192,7 @@ export function prepareAirWaterHeatPump(product: AirWaterHeatPumpInput): Prepare
 
 /** REQ-063. ✅ Annexe III §8.23.3.7, Eqs1284–1337: one owned heating hour. */
 export function calculateAirWaterHeatPumpHour(product: PreparedAirWaterHeatPump, request: AirWaterHeatPumpHourRequest) {
-  if (!product || !request || product.kind !== 'AIR_OUTDOOR_WATER_HEATING' || product[preparedBrand] !== true) {
+  if (!product || !request || product[preparedBrand] !== true) {
     throw new Error('Air/water heat pump hour requires a prepared product and request.');
   }
   for (const key of ['generatorId', 'generationId', 'groupId'] as const) {
@@ -191,7 +206,7 @@ export function calculateAirWaterHeatPumpHour(product: PreparedAirWaterHeatPump,
   finite('availableFraction', request.availableFraction, 0, 1);
   if (typeof request.authorized !== 'boolean') throw new Error('Air/water heat pump authorized must be explicit boolean.');
 
-  const core = calculateHeatingHourCore({ spec: AIR_WATER_HEATING_MATRIX, usefulCop: product.usefulCop,
+  const core = calculateHeatingHourCore({ spec: product.matrixSpec, usefulCop: product.usefulCop,
     absorbedPowerW: product.absorbedPowerW, control: product, compressor: product.compressor,
     limits: { selector: product.limits.selector, minimumUpstreamC: product.limits.minimumOutdoorAirC,
       maximumDownstreamC: product.limits.maximumDepartureWaterC },

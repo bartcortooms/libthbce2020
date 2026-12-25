@@ -1,4 +1,8 @@
-# Humidity-controlled ventilation
+# Extract ventilation
+
+This page has two subjects: [humidity-controlled extraction](#humidity-controlled-ventilation) and [a house with more than one extraction system](#two-or-more-extraction-systems).
+
+## Humidity-controlled ventilation
 
 A humidity-controlled extract system (*VMC hygroréglable*) moves less air when the rooms are dry. The method does not calculate that. It takes the flows from a third-party evaluation of the system, such as an Avis Technique (Annexe III §6.2.3.1.1.2, p. 332). There are two ways to declare one:
 
@@ -7,7 +11,7 @@ A humidity-controlled extract system (*VMC hygroréglable*) moves less air when 
 
 Bbio does not change with either: it uses the conventional flow of the wet rooms. DH and Cep do.
 
-## Values of your own
+### Values of your own
 
 This house has the values of four main rooms, one bathroom and one WC, copied from the evaluation. Compare it with fixed extraction.
 
@@ -53,7 +57,7 @@ The second house prints the document, version, table and page of its values. The
 
 For this example the peak is 135 (kitchen) + 30 (WC) + 30 (bathroom) = 195 m³/h.
 
-### What is checked
+#### What is checked
 
 `compile` refuses a declaration with the path of the field and a reason:
 
@@ -66,11 +70,11 @@ For this example the peak is 135 (kitchen) + 30 (WC) + 30 (bathroom) = 195 m³/h
 
 The library cannot see whether the values were copied correctly, whether the layout is really the one of the table, or whether the system may be used in the house. [AMB-130 and AMB-131](choices-comfort.md#heat-storage-and-mechanical-ventilation) give the reasons.
 
-### Hygro A
+#### Hygro A
 
 Use `type: 'HYGRO_A'` when the air inlets are fixed, with their total module. The calculation is the same. Self-regulating inlets are not covered: the method gives them another curve (p. 148), which this declaration does not have.
 
-## Layouts in the list
+### Layouts in the list
 
 `ASSESSED_HYGRO_B_BAHIA_V12` holds values of one system: BAHIA solution individuelle, hygro B, with the fan unit EasyHOME HYGRO COMPACT Premium MW. They come from Avis Technique 14.5/17-2266_V12, Tables 31a and 31b (pp. 54 and 55), with Cdep2 (Table 17, p. 29) and the mouths of Table 21 (p. 45).
 
@@ -94,7 +98,7 @@ Use `type: 'HYGRO_A'` when the air inlets are fixed, with their total module. Th
 
 The profile is `BAHIA_V12_HYGRO_B_F5_2BATH_1WC_PREMIUM_MW` for five main rooms with two bathrooms and one WC. There is one more row, `F6_1BATH_1WC_1SDE`, with another wet room that is not a shower room.
 
-### Two common houses of five main rooms
+#### Two common houses of five main rooms
 
 | | Two bathrooms, one WC | A bathroom with WC, a bathroom, a WC |
 | --- | --- | --- |
@@ -105,7 +109,7 @@ The profile is `BAHIA_V12_HYGRO_B_F5_2BATH_1WC_PREMIUM_MW` for five main rooms w
 
 The second house could seem to start from the row with one bathroom with WC: 62.9 + 5.4 + 5.4 = 73.7 m³/h, Cdep 1.04, module 125.0. Table 31b does not allow it, because that row takes more bathrooms or more WCs, not both ([AMB-132](choices-comfort.md#heat-storage-and-mechanical-ventilation)).
 
-### A layout that is not in the list
+#### A layout that is not in the list
 
 Declare the values of its evaluation with `ASSESSED_HYGRO`. Do not estimate between two rows. For the system above, the Avis Technique also gives:
 
@@ -116,7 +120,59 @@ Declare the values of its evaluation with `ASSESSED_HYGRO`. Do not estimate betw
 
 This is a reading of one version of one document. Check the version that applies to the project. The Avis Technique also limits the use of the system: with hygro B it excludes cooling by a split in the room unless another evaluation allows it (p. 6). The library does not check that.
 
+## Two or more extraction systems
+
+A renovated house can have ducts to the kitchen, the WC and a shower room, and a separate fan in the wall of another bathroom. List each system with its own rooms, flows, ducts and fan. The method calculates each by itself and adds up the air and the electricity.
+
+```js
+import { compile, exampleHouse, simulate, siteOf, teachingClimate } from 'libthbce2020'
+
+const one = exampleHouse('electric')
+const two = exampleHouse('electric')
+const { basis, wetRoomInventory, inlets } = one.ventilation
+const source = 'Invented for this guide'
+const ducts = { kind: 'CONVENTIONAL_SINGLE_MOUTH', dwellingShab: 76, heatedVolumeLeakageRatio: { source: 'TABLE61_DEFAULT' } }
+
+two.ventilation = {
+  kind: 'SEVERAL_SINGLE_FLOW', basis, wetRoomInventory, inlets,
+  systems: [{
+    id: 'ground-floor', kind: 'FIXED_SINGLE_FLOW', serves: ['KITCHEN', 'SEPARATE_WC'], productReference: source,
+    extract: { baseFlowM3PerHour: 75, peakFlowM3PerHour: 120, overrun: 'UNCERTIFIED', leakageClass: 'DEFAULT', ducts, flowReference: source },
+    fans: { baseW: 12, peakW: 36, peakHoursPerWeek: 14, reference: source }
+  }, {
+    id: 'bathroom', kind: 'FIXED_SINGLE_FLOW', serves: ['BATHROOM_WITHOUT_WC'], productReference: source,
+    extract: { baseFlowM3PerHour: 15, peakFlowM3PerHour: 30, overrun: 'UNCERTIFIED', leakageClass: 'DEFAULT', ducts, flowReference: source },
+    fans: { baseW: 2, peakW: 5, reference: source, peakHoursPerWeek: {
+      kind: 'SOURCE_TABLE58_FIXED_SF_PEAK_DURATION', control: 'HUMIDITY_SWITCH', operation: 'INDEPENDENT',
+      scope: 'SINGLE_ACTUAL_EXTRACTION_MOUTH', source } }
+  }]
+}
+
+const climate = teachingClimate(siteOf(one))
+for (const house of [one, two]) {
+  const report = await simulate(compile(house, climate))
+  console.log(report.bbio.value, report.dh.value, report.cep.value)
+  console.table(report.extractions)
+}
+```
+
+Bbio is the same for both: it uses the conventional flow of the wet rooms. The second house has two rows in `report.extractions`. They give the air through the outlets, out of the rooms and through the fan, in m³/h, and the electricity in kWh a year:
+
+| `systemId` ends in | Outlets | Rooms | Fan | Power | Electricity |
+| --- | --- | --- | --- | --- | --- |
+| `ground-floor` | 102.4 | 106.0 | 116.7 | 14.0 W | 122.6 |
+| `bathroom` | 21.1 | 21.8 | 24.0 | 2.25 W | 19.7 |
+
+- **Rooms.** `serves` has one entry for each wet room: `KITCHEN`, `BATHROOM_WITH_WC`, `BATHROOM_WITHOUT_WC`, `SEPARATE_WC` or `OTHER_WET_ROOM`. Two WCs are two entries. Together the lists must have exactly the rooms of `wetRoomInventory` and one kitchen.
+- **Air inlets** are those of the whole dwelling.
+- **Flows.** Give the flows of the rooms of the system together. The normal flow must be above 0. The high flow may be larger, and each hour then has the mean of the week ([AMB-156](choices-comfort.md#several-extraction-systems)).
+- **Hours at the high flow.** 14 with a manual switch, 7 with a timer. A fan with a humidity switch and no evaluation has 14 (`HUMIDITY_SWITCH`). The method does not name this case, so that is our reading of its default ([AMB-157](choices-comfort.md#several-extraction-systems)).
+- **Ducts.** With `CONVENTIONAL_SINGLE_MOUTH` give the living area of the whole dwelling for every system. They share its default ducts by their normal flows. A fan in the wall takes this too, even if it has no duct. Only an airtightness test at completion lets a house use its real ducts, and then the area can be 0 ([AMB-155](choices-comfort.md#several-extraction-systems)).
+
+`compile` refuses a room that belongs to two systems or to none, two systems with the same `id`, and a humidity-controlled system in the list. A list is accepted wherever a single fixed extraction is, also by `compileShape`.
+
 ## Limits
 
+- One extraction system declared alone needs equal normal and high flows ([AMB-045](choices-comfort.md#heat-storage-and-mechanical-ventilation)). In a list they may differ.
 - Two installations take fixed single-flow extraction only: a heat pump for a heated floor beside a separate water heater, and electric heating with a towel heater of its own.
 - [Comfort comparisons](comfort-comparison.md) with every hypothesis are not available with humidity-controlled extraction.

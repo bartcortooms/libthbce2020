@@ -1888,6 +1888,83 @@ describe('A year that cannot be calculated', () => {
   })
 })
 
+describe('Another house', () => {
+  const figures = page => page.locator('#tabs').innerText()
+  /** Holds back every calculation, or lets it fail, from the moment it is asked for. */
+  const hold = page =>
+    page.addInitScript(() => {
+      const send = Worker.prototype.postMessage
+      window.mode = ''
+      window.held = []
+      Worker.prototype.postMessage = function (...message) {
+        if (window.mode === 'hold') window.held.push(() => send.apply(this, message))
+        else if (window.mode === 'fail') setTimeout(() => this.onerror?.({ message: 'No memory left' }))
+        else send.apply(this, message)
+      }
+      window.release = () => {
+        window.mode = ''
+        for (const go of window.held.splice(0)) go()
+      }
+    })
+  for (const size of [widths[0], widths[2]])
+    it(`${size[0]} px: shows nothing of the house before until its own year is there`, { timeout: 90000 }, async () => {
+      const context = await browser.newContext({ viewport: { width: size[0], height: size[1] } }),
+        page = await context.newPage()
+      page.setDefaultTimeout(10000)
+      await hold(page)
+      await page.goto(address)
+      await calculated(page)
+      const before = await figures(page)
+      // A change to the same house keeps its figures.
+      await page.evaluate(() => (window.mode = 'hold'))
+      if (isPhone(size[0])) await openSettings(page)
+      await openRow(page, 'inertia')
+      await page.getByRole('radio').first().click()
+      expect(await page.locator('body').getAttribute('data-stale')).toBe('true')
+      expect(await page.locator('h1').innerText()).not.toMatch(/^Calcul/)
+      expect(await page.locator('.absent.first').count()).toBe(0)
+      await toFiles(page)
+      await page.locator('#open-file').setInputFiles(study('autre.xml'))
+      expect(await page.locator('.absent.first').innerText()).toMatch(/L’année se calcule/)
+      for (const words of before.match(/\d[\d\u202f ]*,\d/g) ?? []) expect(await figures(page)).not.toContain(words)
+      await page.evaluate(() => window.release())
+      await calculated(page)
+      expect(await page.locator('.absent').count()).toBe(0)
+      await context.close()
+    })
+  it(
+    'that cannot be calculated leads back to the one before, also from its description',
+    { timeout: 90000 },
+    async () => {
+      const context = await browser.newContext({ viewport: { width: 1280, height: 800 } }),
+        page = await context.newPage()
+      page.setDefaultTimeout(10000)
+      await hold(page)
+      await page.goto(address)
+      await calculated(page)
+      const line = await page.locator('h1').innerText()
+      await page.evaluate(() => (window.mode = 'fail'))
+      await fromMenu(page, 'entry')
+      await expect.poll(() => page.locator('#busy').innerText()).toContain('No memory left')
+      expect(await page.locator('#busy').innerText()).not.toContain('maison d’avant')
+      await page.evaluate(() => (window.mode = ''))
+      await page.locator('#busy button').last().click()
+      await calculated(page)
+      expect(await page.locator('h1').innerText()).toBe(line)
+      // A file has no figures of its own: the place of the picture says it, and leads back as well.
+      await page.evaluate(() => (window.mode = 'fail'))
+      await toFiles(page)
+      await page.locator('#open-file').setInputFiles(study('autre.xml'))
+      await expect.poll(() => page.locator('.absent.first').innerText()).toContain('No memory left')
+      await page.evaluate(() => (window.mode = ''))
+      await page.locator('.absent.first .second').click()
+      await calculated(page)
+      expect(await page.locator('h1').innerText()).toBe(line)
+      await context.close()
+    }
+  )
+})
+
 describe('While a year is calculated', () => {
   const places = page =>
       page.evaluate(() =>

@@ -290,7 +290,7 @@ Every name has a unit, and the units of every formula are checked, including the
 
 ## Rounding
 
-Page 16 of the Annexe says: « Les résultats de calculs, intermédiaires ou finaux, doivent être fournis arrondis avec un chiffre après la virgule ». We take *fournis* to mean the results that a program shows or hands over. **Nothing is rounded inside a calculation.** The other reading, rounding every step to one decimal, cannot work: an hourly share of 0.028 would become 0, and so would the water it stands for. The text does not say how to round a half. No test case is rounded.
+Page 16 of the Annexe says: « Les résultats de calculs, intermédiaires ou finaux, doivent être fournis arrondis avec un chiffre après la virgule ». We take *fournis* to mean the results that a program shows or hands over. **Nothing is rounded inside a calculation.** The other reading, rounding every step to one decimal, cannot work: an hourly share of 0.028 would become 0, and so would the water it stands for. The text does not say how to round a half. No test case is rounded. One exception: the Th-Bat rules say (pp. 209 and 223) that the factors for fixed slats must be rounded to 0.05, so there it is a step of the method.
 
 ## Properties
 

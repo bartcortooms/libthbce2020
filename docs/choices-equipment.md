@@ -36,6 +36,16 @@ Th-B calculates [bioclimatic needs](bbio.md), Th-C follows the energy consumed b
   - **Closed car parks.** A light that stays on while the car park is closed runs at full power, also in daylight (Eq. 2353 as printed). The fans of a shop follow the movements on Sunday too, because §10.3 looks at the calendar of open days only, and that has no closed day.
   - **Fans above the high speed.** The power is not capped (Eq. 2342 as printed).
 
+## A heat pump on the ground
+
+The [guide](ground-heat-pump.md) shows how to declare one.
+
+- **AMB-133 · Probes, collectors and refrigerant** (§8.26, Table 243, and §8.27, Table 244). The text has one calculation for water with antifreeze in the ground and one for refrigerant in the soil. It has none for a horizontal collector with water. We calculate that as the first, with the temperatures, resistance and length of the collector. The text gives no default for those, so they are entered.
+- **AMB-134 · The first hour after a rest** (Eqs. 1427 and 1440, pp. 923 and 926). The temperature of the source is half the cooling of the water away from the water that comes out of the ground. The sign follows the heat of the hour before. After an hour without heat there is no sign, and we apply no difference. The other reading takes the difference of heating there too, and then the source is 2.5 °C colder in the first hour after each rest.
+- **AMB-135 · The pump of the ground** (pp. 926–927 and Eq. 1055, p. 687). A pump with permanent control runs in every hour of the year, also when the machine rests. The pages speak of the heating or cooling season, and a note says that the source is not called outside it. They have no words for hot water, for which the machine may run all year, so we take the time in which the machine may run. In the season only, a pump of 100 W would use up to 100 Wh less in each hour outside it. **This is the choice we are least sure of.** Its electricity goes to hot water by the share of the load, and the rest to heating. Equation 1055 prints the cell of cooling for that rest, which we take for a slip.
+- **AMB-136 · Refrigerant in the soil** (pp. 778–779, 790–791 and 930–934). The reference point is a source of 4 °C, with water of 32.5 °C for heating and 45 °C for hot water, and the second column is at 1.5 °C. The figures and tables say so, although some sentences and indices differ. The power does not change with the temperature of the source, as the tables print. Below −5 °C and above 10 °C in the soil, Table 245 keeps its last value. This machine has no pump in the ground (Eq. 1465), although p. 913 can be read otherwise. The resistance is that of one metre of pipe, as Eq. 1463 needs it.
+- **AMB-137 · Buffer tank for heating** (§9.14, pp. 1155–1156, and p. 673). The method calculates a buffer tank as a storage of the generation, with four layers, losses and a thermostat. It also changes the temperature with which the machine works and the order in which its services are met. The library does not calculate it, and the report on a ground-source heat pump says so.
+
 ## Domestic hot water and storage
 
 The [hourly tank balance](storage.md) separates heat entering the tank, water drawn and standing losses. Exchanger conductance (UA, in W/K) describes transfer into the tank and is distinct from the tank's standing-loss coefficient.

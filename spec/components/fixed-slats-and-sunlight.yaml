@@ -1,0 +1,428 @@
+id: fixed-slats-and-sunlight
+title: Sunlight through a window behind fixed slats
+version: 0.1.2
+source:
+  text: Règles Th-Bat 2020, approved by Annexe IV to the arrêté du 4 août 2021, version of 29 April 2026
+  edition: d026d48c8579f2c6dd278255c5a01939ef9239984e6f85ee3ce52ef7a71af915
+  section: 3.3.2.3.1 and 3.3.2.3.2, with Formulas 173 to 200
+  sheet: Fascicule Parois vitrées
+summary: >
+  Horizontal slats that do not move can hang in front of a window, parallel to it. How much sunlight they let through depends on the height of the sun. The Th-Bat rules follow the sun over a year of weather, find the mean share that passes, multiply it by the effect of the reveal, and
+  round. The solar factors of the window are lowered by the result, once for the whole year. For one common kind of slats the rules also print the result.
+how_often: { is: once, because: Ours. Nothing in it changes during the year. It reads a whole year of weather itself }
+how_to_use: >
+  Run it before the calculation of the year, for each window behind such slats: once with the conditions C that fit the rooms (C-clim or C-ch), for the needs and the energy use, and once with E, for the summer comfort.
+  For a window without a movable protection, and with a shutter or a roller blind in place, multiply each of the three parts of the solar factor of the product by F_fs_b (Formulas 173 to 180). For a venetian blind,
+  multiply the parts for direct sunlight by Ffs_bati_dir and those for diffuse and reflected sunlight by Ffs_bati_dif (Formulas 181 to 200). What comes out is what window-factors calls the factors of the window. A person does this, so there is no link.
+  The correction for the angle at which the sun strikes the glass is 1 behind such slats (Table 39, p. 213). The reveal is in the result: do not add the correction for a reveal alone that window-factors describes. fixed-slats-and-daylight does the same for the light.
+  The method is for a vertical window and for slats that are flat boards, thinner than a tenth of their width (p. 209). How much sunlight such slats let through at each height of the sun follows from Annex A of the standard XP P50-777, which the rules name and do not print. Those numbers are inputs here. For the slats of
+  Figure 115 (p. 212: 15 cm wide, 1 cm thick, 30 cm apart, at 45°, reflecting 0.4) the rules print them, and with slats = typical the printed results are used, without weather.
+  This method is not for slats that move: they are a movable protection with factors of their own (pp. 67 and 200). The rules do not cover movable protections more than 30° off the vertical, such as roll-out awnings and shutters that are pushed outwards, at all (p. 66). Slats overhead, such as those of a pergola, are not parallel to the window, so this method is not for them (p. 65).
+  projecting-shade-and-sunlight says what the text allows there.
+  The rules do not say what holds for slats together with a projecting shade, or for slats that cover only a part of the window. The formulas for the angle of the sun are those of an exactly vertical wall, so there is no slope among the inputs.
+  These readings of projecting-shade-and-sunlight hold here too: near-masks-too, fins-and-other-masks, which-conditions-c and direct-and-diffuse-apart. Pages, tables and formulas here are those of the Th-Bat rules. Annexe III is named where it is meant.
+  The position of the sun is that which comes with the weather: see the reading moment-of-the-sun-position in sun-and-sky-on-a-surface.
+
+indexes:
+  hour: { meaning: 'an hour of the year with its sun, at Tours. All 8760, or at least all in which the sun shines', window: year }
+
+constants:
+  marge: { unit: '1', value: '1e-9', basis: 'Ours. The page says nothing of it', meaning: 'part of a step below the middle that still counts as the middle. Between two printed results the exact middle is common, and floating-point numbers can fall just below it' }
+  pas: { unit: '1', value: '0.05', section: 3.3.2.3.2, page: 209, meaning: step to which the results are rounded }
+  d_min: { unit: m, value: '0.05', section: 3.3.2.3.2, page: 205, meaning: depth of the glass below which the reveal does not count }
+  Ks_open: { unit: '1', value: '25', table: '29', page: 205, meaning: form from which the reveal does not count }
+  e_max: { unit: '1', value: '0.1', section: 3.3.2.3.2, page: 209, meaning: greatest thickness of a slat compared with its width }
+  heating_end: { unit: '1', value: '2880', table: '35', page: 211, meaning: 'last hour of April' }
+  heating_start: { unit: '1', value: '7297', table: '35', page: 211, meaning: 'first hour of November' }
+  summer_start: { unit: '1', value: '3625', table: '35', page: 211, meaning: 'first hour of June' }
+  summer_end: { unit: '1', value: '5832', table: '35', page: 211, meaning: 'last hour of August' }
+  step: { unit: '1', value: '15', table: '34', page: 209, meaning: 'distance in degrees between two heights of the sun in Table 34' }
+
+tables:
+  Ks_colonne: { unit: '1', by: [colonne], table: '29', page: 205, meaning: heads of the columns of Tables 29 and 30, values: { '1': '1.5', '2': '4', '3': '7', '4': '10', '5': '25' } }
+  T29:
+    unit: '1'
+    by: [ligne, colonne]
+    table: '29'
+    page: 205
+    meaning: 'effect of the reveal on direct sunlight. ligne: 1 south C-clim, 2 south C-ch, 3 south E, 4 east and west, 5 north'
+    values:
+      '1': { '1': '0.50', '2': '0.80', '3': '0.90', '4': '0.95', '5': '1.0' }
+      '2': { '1': '0.65', '2': '0.90', '3': '0.95', '4': '0.95', '5': '1.0' }
+      '3': { '1': '0.25', '2': '0.70', '3': '0.85', '4': '0.90', '5': '1.0' }
+      '4': { '1': '0.50', '2': '0.75', '3': '0.90', '4': '0.90', '5': '1.0' }
+      '5': { '1': '0.05', '2': '0.20', '3': '0.35', '4': '0.45', '5': '1.0' }
+  T30: { unit: '1', by: [colonne], table: '30', page: 206, meaning: effect of the reveal on diffuse sunlight, values: { '1': '0.55', '2': '0.80', '3': '0.90', '4': '0.90', '5': '1.0' } }
+  T28:
+    unit: '1'
+    by: [cote, jeu]
+    table: '28'
+    page: 203
+    meaning: 'share of the direct sunlight in all sunlight on a vertical window. cote: 1 south, 2 east and west, 3 north. jeu: 1 for C, 2 for E'
+    values: { '1': { '1': '0.55', '2': '0.40' }, '2': { '1': '0.45', '2': '0.45' }, '3': { '1': '0.05', '2': '0.05' } }
+  T36_dif:
+    unit: '1'
+    by: [quart, jeu]
+    table: '36'
+    page: 211
+    meaning: 'share of the diffuse sunlight from the sky. quart: 1 south, 2 west, 3 north, 4 east'
+    values: { '1': { '1': '0.30', '2': '0.40' }, '2': { '1': '0.40', '2': '0.35' }, '3': { '1': '0.65', '2': '0.60' }, '4': { '1': '0.40', '2': '0.40' } }
+  T36_ref:
+    unit: '1'
+    by: [quart, jeu]
+    table: '36'
+    page: 211
+    meaning: share of the sunlight reflected by the ground
+    values: { '1': { '1': '0.15', '2': '0.20' }, '2': { '1': '0.15', '2': '0.20' }, '3': { '1': '0.30', '2': '0.30' }, '4': { '1': '0.20', '2': '0.20' } }
+  T38:
+    unit: '1'
+    by: [ligne, forme]
+    table: '38'
+    page: 212
+    meaning: 'printed result for direct sunlight behind the slats of Figure 115, reveal included. forme: Ks 1.5, 7 and 25. ligne as in T29'
+    values:
+      '1': { '1': '0.15', '2': '0.25', '3': '0.25' }
+      '2': { '1': '0.20', '2': '0.35', '3': '0.35' }
+      '3': { '1': '0.05', '2': '0.05', '3': '0.10' }
+      '4': { '1': '0.20', '2': '0.30', '3': '0.35' }
+      '5': { '1': '0.05', '2': '0.15', '3': '0.20' }
+  T38_dif: { unit: '1', by: [forme], table: '38', page: 212, meaning: 'the same for diffuse and reflected sunlight, one row for all orientations and conditions', values: { '1': '0.30', '2': '0.45', '3': '0.50' } }
+
+functions:
+  between: { of: { a: '1', b: '1', part: '1' }, unit: '1', basis: 'A straight line between two values of a table, p. 203', is: a + part * (b - a), meaning: 'the value at this part of the way from a to b' }
+  near: { of: { x: '1', head: '1' }, unit: '1', basis: 'The straight line of p. 209', is: 'max(0, 1 - abs(x - head) / step)', meaning: how much the value at this height of Table 34 counts }
+
+inputs:
+  conditions: { unit: choice, one_of: [C-clim, C-ch, E], meaning: 'the conditions for which the factor is asked (p. 70). C-ch: energy, rooms without cooling, heating season only. C-clim: energy, cooled rooms, whole year. E: summer comfort' }
+  slats: { unit: choice, one_of: [own, typical], meaning: 'typical for the slats of Figure 115 (p. 212), whose results are printed. own for all others. With typical the transmissions and the hours have no effect, but what is given must still be valid. See the readings typical-slats and which-slats-are-typical' }
+  L: { unit: m, meaning: width of the window }
+  H: { unit: m, meaning: height of the window }
+  d_pext: { unit: m, meaning: 'how far the outer face of the glass lies behind the outer face of the wall, insulation included (p. 204). 0 if it is flush' }
+  theta: { unit: '1', meaning: 'direction that the window faces, in degrees: 0 south, 90 west, 180 north, 270 east (p. 66)' }
+  L_lame: { unit: m, meaning: 'width of a slat, printed L in Figure 114 (p. 209)' }
+  e_lame: { unit: m, meaning: 'thickness of a slat, printed e there' }
+  tau_0: { unit: '1', meaning: 'share of the direct sunlight that the slats let through when the sun stands at 0° in the plane across the slats, by the standard XP P50-777, Annex A (Table 34). See the reading angle-of-the-slats. This and the seven below have no effect for typical slats' }
+  tau_15: { unit: '1', meaning: 'the same at 15°' }
+  tau_30: { unit: '1', meaning: 'the same at 30°' }
+  tau_45: { unit: '1', meaning: 'the same at 45°' }
+  tau_60: { unit: '1', meaning: 'the same at 60°' }
+  tau_75: { unit: '1', meaning: 'the same at 75°. From there a straight line goes to 0 at 90°, by convention (p. 209)' }
+  tau_ciel: { unit: '1', meaning: 'share of the diffuse sunlight from the sky that they let through, printed τe,dif-ciel-h' }
+  tau_sol: { unit: '1', meaning: 'share of the sunlight reflected by the ground that they let through, printed τe,ref-sol-h' }
+  t: { unit: '1', per: hour, meaning: 'number of the hour in the year, 1 to 8760. The page does not say by which clock. It makes no difference: the periods of Table 35 begin and end at midnight, without sun. The list can be empty for typical slats' }
+  psi: { unit: '1', per: hour, meaning: 'direction of the sun, in degrees from south and positive to the west, as theta (p. 210)' }
+  gamma: { unit: '1', per: hour, meaning: 'height of the sun above the horizon, in degrees' }
+  I_Dn: { unit: W/m**2, per: hour, meaning: 'direct sunlight on a surface that faces the sun, in the weather of zone H2b (Tours), wherever the building stands (p. 210). See the reading weather-of-the-summer' }
+
+equations:
+  omega: { unit: '1', per: hour, eq: '203', page: 210, is: 'min(90, acos(cos(gamma * pi() / 180) * cos((psi - theta) * pi() / 180)) * 180 / pi())', meaning: 'angle between the sunlight and the line straight out of the wall, in degrees. 90 if the sun is behind the wall. A sun exactly beside the wall counts as behind it. Floating-point numbers can give a cosine of about 1e-16 there: treat it as 0' }
+  D_rp: { unit: W/m**2, per: hour, eq: '204', page: 210, is: I_Dn * (cos(omega * pi() / 180) if omega < 90 else 0), meaning: 'direct sunlight on the slats. The cosine of 90° is written as 0, so that no rounding is left' }
+  eta: { unit: '1', per: hour, eq: '205', page: 210, is: atan(tan(gamma * pi() / 180) / cos((psi - theta) * pi() / 180)) * 180 / pi() if omega < 90 else 90, meaning: 'height of the sun in the plane across the slats (profile angle), in degrees. See the reading sun-behind-the-wall' }
+  tau_dir:
+    unit: '1'
+    per: hour
+    basis: 'Table 34, p. 209, with its straight lines and the 0 at 90°'
+    is: >
+      tau_0 * near(max(eta, 0), 0) + tau_15 * near(eta, 15) + tau_30 * near(eta, 30) + tau_45 * near(eta, 45) + tau_60 * near(eta, 60) + tau_75 * near(eta, 75)
+    meaning: 'share of the direct sunlight that the slats let through in this hour. Below the horizon the value at 0° is kept, the end of the table (p. 203)'
+  D_rp_etoile: { unit: W/m**2, per: hour, eq: '206', page: 210, is: tau_dir * D_rp, meaning: direct sunlight behind the slats. Printed Drp* }
+  counts:
+    unit: '1'
+    per: hour
+    basis: 'Table 35, p. 211, with the note below it: for C-ch the two parts of the year together'
+    is: "(1 if t <= heating_end or t >= heating_start else 0) if conditions == 'C-ch' else ((1 if summer_start <= t and t <= summer_end else 0) if conditions == 'E' else 1)"
+    meaning: 1 if the hour belongs to the period
+  sum_etoile: { unit: W/m**2, eq: '207', page: 210, is: 'sum_over(hour, counts * D_rp_etoile)', meaning: upper sum of Formula 207 }
+  sum_rp: { unit: W/m**2, eq: '207', page: 210, is: 'sum_over(hour, counts * D_rp)', meaning: lower sum of Formula 207 }
+  F_BS_dir: { unit: '1', eq: '207', page: 210, is: "sum_etoile / sum_rp if slats == 'own' else 0", meaning: 'factor of the slats alone for direct sunlight. 0 for typical slats, where nothing uses it' }
+  jeu: { unit: '1', basis: 'The two sets of conditions of Tables 28 and 36, numbered here', is: "2 if conditions == 'E' else 1", meaning: set of conditions }
+  quart: { unit: '1', basis: 'The orientations of Table 36, numbered here', is: floor(theta / 90) + 1, meaning: 'the orientation at or before that of the window: 1 south, 2 west, 3 north, 4 east' }
+  quart_suivant: { unit: '1', basis: 'The same. South follows east', is: 1 if quart == 4 else quart + 1, meaning: the next orientation }
+  part_quart: { unit: '1', basis: 'A straight line, which p. 203 allows for orientations too', is: theta / 90 - (quart - 1), meaning: how far the window is turned towards it }
+  R_dif: { unit: '1', basis: 'Table 36, p. 211', is: 'between(T36_dif[quart, jeu], T36_dif[quart_suivant, jeu], part_quart)', meaning: share of the diffuse sunlight from the sky }
+  R_ref: { unit: '1', basis: 'Table 36, p. 211', is: 'between(T36_ref[quart, jeu], T36_ref[quart_suivant, jeu], part_quart)', meaning: share of the sunlight reflected by the ground }
+  F_BS_dif: { unit: '1', eq: '208', page: 211, is: (R_dif * tau_ciel + R_ref * tau_sol) / (R_dif + R_ref), meaning: factor of the slats alone for diffuse and reflected sunlight }
+  Ks: { unit: '1', eq: '201', page: 204, is: L * H / (d_pext * (L + H)) if d_pext >= d_min else Ks_open, meaning: 'form of the window: small for glass deep in the wall. Below 5 cm the reveal does not count (p. 205), and the last column says that' }
+  Ks_table: { unit: '1', basis: 'The first and last columns of Table 29, "1,5 ou moins" and "25 ou plus", p. 205', is: 'min(max(Ks, Ks_colonne[1]), Ks_colonne[5])', meaning: form at which the tables are read }
+  colonne: { unit: '1', basis: 'The columns of Tables 29 and 30, numbered here', is: '1 if Ks_table < Ks_colonne[2] else (2 if Ks_table < Ks_colonne[3] else (3 if Ks_table < Ks_colonne[4] else 4))', meaning: number of the column at or below Ks_table }
+  part_colonne: { unit: '1', basis: 'The straight line of p. 206', is: '(Ks_table - Ks_colonne[colonne]) / (Ks_colonne[colonne + 1] - Ks_colonne[colonne])', meaning: how far Ks_table lies towards the next column }
+  ecart: { unit: '1', basis: 'East and west share one line in Tables 28, 29 and 38', is: 'min(theta, 360 - theta)', meaning: 'how far the window is turned away from south, in degrees' }
+  cote: { unit: '1', basis: 'The orientations of these tables, numbered here', is: 1 if ecart < 90 else 2, meaning: '1 between south and east or west, 2 between those and north' }
+  part_ligne: { unit: '1', basis: 'A straight line, p. 203', is: ecart / 90 - (cote - 1), meaning: how far the window is turned towards the next orientation }
+  ligne: { unit: '1', basis: 'The lines of Tables 29 and 38, numbered here', is: "4 if cote == 2 else (1 if conditions == 'C-clim' else (2 if conditions == 'C-ch' else 3))", meaning: 'line for the orientation at or before that of the window' }
+  ligne_suivante: { unit: '1', basis: 'The same', is: 4 if cote == 1 else 5, meaning: line for the next orientation }
+  F_enc_dir:
+    unit: '1'
+    basis: 'Table 29, p. 205. See the reading which-reveal-tables'
+    is: between(between(T29[ligne, colonne], T29[ligne, colonne + 1], part_colonne), between(T29[ligne_suivante, colonne], T29[ligne_suivante, colonne + 1], part_colonne), part_ligne)
+    meaning: 'factor of the reveal alone for direct sunlight. Printed Fbati_dir(encadrement)'
+  F_enc_dif: { unit: '1', basis: 'Table 30, p. 206. See the reading which-reveal-tables', is: 'between(T30[colonne], T30[colonne + 1], part_colonne)', meaning: factor of the reveal alone for diffuse sunlight }
+  F_dir_brut: { unit: '1', eq: '209', page: 211, is: F_enc_dir * F_BS_dir, meaning: 'reveal and slats together, before rounding' }
+  F_dif_brut: { unit: '1', eq: '209', page: 211, is: F_enc_dif * F_BS_dif, meaning: 'the same for diffuse and reflected sunlight' }
+  forme: { unit: '1', basis: 'The columns of Table 38, numbered here', is: 'floor(colonne / 3) + 1', meaning: 'number of the column of Table 38 at or below Ks_table. Its heads 1.5, 7 and 25 are the columns 1, 3 and 5 of Table 29' }
+  part_forme: { unit: '1', basis: 'A straight line, p. 203', is: '(Ks_table - Ks_colonne[2 * forme - 1]) / (Ks_colonne[2 * forme + 1] - Ks_colonne[2 * forme - 1])', meaning: how far Ks_table lies towards the next }
+  F_dir_typical:
+    unit: '1'
+    basis: 'Table 38, p. 212, with the interpolation of p. 203'
+    is: between(between(T38[ligne, forme], T38[ligne, forme + 1], part_forme), between(T38[ligne_suivante, forme], T38[ligne_suivante, forme + 1], part_forme), part_ligne)
+    meaning: printed result for the slats of Figure 115
+  F_dif_typical: { unit: '1', basis: 'The same', is: 'between(T38_dif[forme], T38_dif[forme + 1], part_forme)', meaning: the same for diffuse and reflected sunlight }
+  F_dir_exact: { unit: '1', basis: 'Formula 209, p. 211, or Table 38', is: "F_dir_brut if slats == 'own' else F_dir_typical", meaning: factor for direct sunlight before rounding }
+  F_dif_exact: { unit: '1', basis: 'The same', is: "F_dif_brut if slats == 'own' else F_dif_typical", meaning: factor for diffuse and reflected sunlight before rounding }
+  F_dir_rond: { unit: '1', basis: 'The sentence on rounding, p. 209. See the readings what-is-rounded and half-way', is: floor(F_dir_exact / pas + 1 / 2 + marge) * pas, meaning: the first one rounded to 0.05 }
+  F_dif_rond: { unit: '1', basis: 'The same', is: floor(F_dif_exact / pas + 1 / 2 + marge) * pas, meaning: the second one rounded to 0.05 }
+  Ffs_bati_dir: { unit: '1', basis: 'The sentence on rounding, p. 209. See the reading between-the-printed-results', is: F_dir_rond, meaning: 'factor for the direct sunlight. Printed Ffs,Cclim, Ffs,Cch or Ffs,E bati_dir' }
+  Ffs_bati_dif: { unit: '1', basis: 'The same', is: F_dif_rond, meaning: factor for the diffuse sunlight and that reflected by the ground }
+  Rfs_dir: { unit: '1', basis: 'Table 28, p. 203, with its interpolation', is: 'between(T28[cote, jeu], T28[cote + 1, jeu], part_ligne)', meaning: 'share of the direct sunlight in all sunlight on the window, without the slats' }
+  F_fs_b: { unit: '1', eq: '173, 175, 177, 179', page: '198, 199', is: Rfs_dir * Ffs_bati_dir + (1 - Rfs_dir) * Ffs_bati_dif, meaning: 'factor for all sunlight together, not rounded. The formulas also multiply each term by the correction for the angle of the sun, which is 1 behind fixed slats (Table 39, p. 213). The name is ours' }
+
+outputs: [Ffs_bati_dir, Ffs_bati_dif, F_fs_b]
+
+readings:
+  typical-slats:
+    kind: contradiction
+    question: Which factors do the slats of Figure 115 have, those of the formulas or those that the rules print for them?
+    where: Table 38, p. 212, against Formulas 208 and 209, p. 211
+    options:
+      printed-results:
+        says: Those of Table 38.
+      by-the-formulas:
+        says: Those of the formulas, with the transmissions of Table 37. The caller gives own for slats, and the weather.
+        effect: elsewhere
+        in: caller
+    chosen: printed-results
+    because: >
+      Page 212 calls the values of Table 38 « résultats finaux » for these slats. They are about this very case, and they need no weather. But they do not all follow from the formulas. Formula 208 with Tables 36 and 37 gives 0.52 to 0.55 for the slats alone. With Table 30 and rounding that gives the printed 0.30, 0.45 and 0.50
+      for a west window under conditions C only, and 0.50 and 0.55 in the last two columns for all others. For direct sunlight to the north, and to the south under conditions E, no single factor of the slats gives the three printed values, whatever the weather: to the north the first column asks for at least 0.50 and the last for less than 0.225.
+      So one of the two is not what the other says. We keep each where it speaks.
+    status: No official answer known. The two differ by one step of 0.05 for diffuse sunlight.
+    doubt:
+      level: high
+      sign: conflict
+      would_choose: by-the-formulas
+      against: 'Formulas 207 to 209 (pp. 210 and 211) hold for all thin flat slats, these too, and p. 212 says that Table 38 follows from them. It does not: for diffuse sunlight they give 0.50 and 0.55 for most windows where 0.45 and 0.50 are printed.'
+  between-the-printed-results:
+    kind: wording
+    question: Is a value between two printed results of Table 38 rounded to 0.05 too?
+    where: p. 209, the sentence on rounding, with Table 38, p. 212
+    options:
+      rounded:
+        says: Yes, like every factor for slats.
+      not-rounded:
+        says: No. It stays as the straight line gives it.
+        sets:
+          Ffs_bati_dir: "F_dir_rond if slats == 'own' else F_dir_exact"
+          Ffs_bati_dif: "F_dif_rond if slats == 'own' else F_dif_exact"
+    chosen: rounded
+    because: >
+      Page 209 says that the factors of this method must be rounded, before it describes the steps, and the typical slats are one of its applications. It makes no exception for them. The page that allows straight lines (p. 203) says nothing of rounding.
+      A blind reader understood it so too, and we had first left these values unrounded.
+    status: No official answer known. The two differ by 0.025 at most.
+  which-slats-are-typical:
+    kind: wording
+    question: Do the printed results also hold for slats of another size with the same proportions?
+    where: Figure 115, p. 212, with p. 209
+    options:
+      same-proportions:
+        says: Yes, if the distance is twice the width, the tilt is 45°, the slats reflect 0.4 and the thickness is one fifteenth of the width.
+      same-size:
+        says: No. Only for slats 15 cm wide, 1 cm thick and 30 cm apart.
+        effect: elsewhere
+        in: caller
+    chosen: same-proportions
+    because: Page 209 calculates the slats from their tilt, their reflection and the ratio of distance to width. No length comes in by itself. The size of the slats changes nothing here, and the caller says which slats they are.
+    status: Page 209 settles it.
+  diffuse-factor-and-the-conditions:
+    kind: wording
+    question: Does the factor for diffuse sunlight behind the slats depend on the conditions?
+    where: Formulas 208 and 209, p. 211, against Table 36 on the same page
+    options:
+      by-the-conditions:
+        says: Yes. Conditions E have their own shares of sky and ground.
+      one-for-all:
+        says: No. The shares for conditions C hold for E too.
+        sets:
+          R_dif: between(T36_dif[quart, 1], T36_dif[quart_suivant, 1], part_quart)
+          R_ref: between(T36_ref[quart, 1], T36_ref[quart_suivant, 1], part_quart)
+    chosen: by-the-conditions
+    because: >
+      Formula 209 prints one factor for diffuse sunlight and three for direct sunlight, and Formula 208 has shares without C or E. But the sentence above Table 36 says that the shares depend on the conditions, and the table has a pair for each. They weigh sky and ground differently to the west and a little to the north.
+      Table 38 has one row of diffuse factors for C and E together. That is a result for one kind of slats, after rounding.
+    status: Page 211 settles it.
+  shares-that-do-not-add-up:
+    kind: contradiction
+    question: The shares of direct, sky and ground sunlight should make up the whole. For some windows they do not. Are they corrected?
+    where: Table 36, p. 211, with Table 28, p. 203
+    options:
+      as-printed:
+        says: No. Each is used as printed.
+      made-to-fit:
+        says: Yes. The rules do not say which of them is wrong, so this is not calculated here.
+        effect: not-calculated
+    chosen: as-printed
+    because: >
+      Together they give 1.05 to the east under both sets of conditions and 0.95 to the north under E. Everywhere else they give 1. Formula 208 divides by the sum of its two shares, so the result is a proper mean all the same.
+    status: No official answer known. The effect is small.
+  which-reveal-tables:
+    kind: contradiction
+    question: From which tables does the effect of the reveal come?
+    where: The last sentence of p. 211, « à partir du Tableau 44 et du Tableau 45 », against Tables 29 and 30, pp. 205 and 206
+    options:
+      tables-29-and-30:
+        says: From Tables 29 and 30, those for sunlight.
+      tables-44-and-45:
+        says: From Tables 44 and 45, as printed. They are for light and need the thickness of the wall. Not calculated here.
+        effect: not-calculated
+    chosen: tables-29-and-30
+    because: >
+      Formula 209 asks for a factor for sunlight, one for each of the conditions C-clim, C-ch and E, and the sentence itself calls them so. Tables 44 and 45 (p. 220) are factors for light and have no conditions. Tables 29 and 30 hold what is asked, and Table 38 has the heads of Ks and not those of K. The same sentence stands on p. 225 in the part on light, where it is right.
+    status: Table 38 and Formula 209 settle it.
+  what-is-rounded:
+    kind: wording
+    question: Which numbers are rounded to 0.05?
+    where: p. 209, the sentence on rounding
+    options:
+      the-results:
+        says: The two factors of reveal and slats together, at the end.
+      each-factor:
+        says: The factors of the slats alone too, before they are multiplied by those of the reveal. This first rounding sends a half up and has no `marge`, also with the option down of half-way.
+        sets:
+          F_dir_brut: F_enc_dir * floor(F_BS_dir / pas + 1 / 2) * pas
+          F_dif_brut: F_enc_dif * floor(F_BS_dif / pas + 1 / 2) * pas
+    chosen: the-results
+    because: >
+      The sentence speaks of the correction factors calculated by this method, and p. 209 uses that word for the factor that includes the effect of the wall. The page also calls that of the slats alone a correction factor (p. 210), so the other way is possible. To round once keeps closer to the calculation, and one row of Table 38 fits only that: no multiple of 0.05 for the slats, times 0.65, 0.95 and 1 for the reveal, gives the printed 0.20, 0.35 and 0.35 (south, C-ch). A factor of 0.345 does. That is weak evidence, for
+      other rows of the table fit neither way.
+      Page 209 asks for this rounding in so many words, so it is part of the method here, unlike elsewhere in this specification.
+    status: No official answer known.
+  half-way:
+    kind: gap
+    question: Is a number exactly between two steps, such as 0.225, rounded up or down?
+    where: p. 209, the examples of rounding
+    options:
+      up:
+        says: Up.
+      down:
+        says: Down.
+        sets:
+          F_dir_rond: -floor(1 / 2 - F_dir_exact / pas + marge) * pas
+          F_dif_rond: -floor(1 / 2 - F_dif_exact / pas + marge) * pas
+    chosen: up
+    because: The three examples (0.21, 0.23 and 0.27) go to the nearest step, and none lies in the middle. Up is the common way. It matters almost never.
+    status: No official answer known.
+  weather-of-the-summer:
+    kind: wording
+    question: Do conditions E use the same year of weather as conditions C?
+    where: p. 210, with Table 35, p. 211
+    options:
+      same-year:
+        says: Yes, the hours of June to August of the ordinary year of zone H2b.
+      summer-comfort-weather:
+        says: No. They use the weather of the summer comfort calculation, with its hot spell. The caller gives it.
+        effect: elsewhere
+        in: caller
+    chosen: same-year
+    because: >
+      Page 210 names one set of weather data for the whole method, that of zone H2b, and lets only the period change with the conditions. Table 35 then cuts the period out of one year of 8760 hours. Annexe II describes one typical year for each zone (page numbered 18). It mentions extreme conditions for the summer comfort without describing other data.
+    status: Page 210 says it, without speaking of a second set of data.
+  sun-behind-the-wall:
+    kind: wording
+    question: Which height has the sun in the plane across the slats when it stands behind the wall or exactly beside it?
+    where: Formula 205, p. 210
+    options:
+      ninety-degrees:
+        says: 90°, where the slats let nothing through.
+      as-the-formula-gives:
+        says: That of the formula, below 0 behind the wall and without a value beside it.
+        effect: none
+    chosen: ninety-degrees
+    because: No direct sunlight then falls on the slats (Formulas 203 and 204 give 0), so the hour adds nothing to either sum. Formula 205 divides by zero where the sun stands exactly beside the wall.
+    status: Formula 204 settles it.
+  angle-of-the-slats:
+    kind: contradiction
+    question: Is the tilt α of the slats measured from the window or from the horizontal?
+    where: The definition on p. 65 against Figure 114, p. 209
+    options:
+      from-the-horizontal:
+        says: From the horizontal, as the figure draws it. Slats that lie flat have 0°.
+      from-the-window:
+        says: From the plane of the glass, as the definition says. Slats that lie flat have 90°.
+        effect: elsewhere
+        in: caller
+    chosen: from-the-horizontal
+    because: >
+      Page 209 names α in the text beside the figure in which it is drawn, and Annexe III measures the slats of a blind in the same way (p. 234). The definition on p. 65 gives a range of 0° to 90° from the glass and no symbol. α is used only for the transmissions by the standard XP P50-777, which we have not read: its own rule goes first. At 45°, as in Figure 115, both are the same. The figure does not say which side is outside. Its slats fall outwards, or the direct sunlight of Table 37 could not become less with the height of the sun.
+    status: No official answer known. No formula here uses the angle.
+  other-slats:
+    kind: gap
+    question: What holds for slats that stand upright, that let light through or have holes, or that are thick?
+    where: p. 209, with Figure 114
+    options:
+      not-covered:
+        says: The method is not for them. The rules have no value.
+      same-method:
+        says: The same method, with transmissions for these slats. The caller supplies them.
+        effect: elsewhere
+        in: caller
+    chosen: not-covered
+    because: >
+      Page 209 limits the method to thin flat boards on vertical walls, and Table 34 has one height of the sun, which describes slats that lie across. The report of expert group GE7 of 2019 (p. 14) says so of the older edition: the rules are for horizontal opaque slats, and there is none for upright, translucent or perforated ones. It proposed to add them. This edition did not.
+      The component refuses thick slats. It cannot see the others.
+    status: Page 209 for thick slats. For the others, no official answer known.
+
+domain:
+  - { require: L > 0 and H > 0, because: a window has a width and a height }
+  - { require: d_pext >= 0, because: 'glass in front of the wall has no reveal, and the page names no such case' }
+  - { require: 0 <= theta and theta < 360, because: 'the range of p. 66' }
+  - { require: L_lame > 0 and e_lame >= 0 and e_lame < e_max * L_lame, because: 'the method is only for slats thinner than a tenth of their width (p. 209)' }
+  - { require: '0 <= min(tau_0, tau_15, tau_30, tau_45, tau_60, tau_75, tau_ciel, tau_sol) and max(tau_0, tau_15, tau_30, tau_45, tau_60, tau_75, tau_ciel, tau_sol) <= 1', because: 'they are shares of the light' }
+  - { per: hour, require: 1 <= t and t <= 8760 and t == floor(t), because: 'it is the number of an hour (p. 211)' }
+  - { require: distinct(t), because: 'each hour counts once' }
+  - { per: hour, require: -90 <= gamma and gamma <= 90, because: 'it is an angle above or below the horizon' }
+  - { per: hour, require: -360 <= psi and psi <= 360, because: 'it is a direction in degrees' }
+  - { per: hour, require: I_Dn >= 0, because: 'it is sunlight' }
+  - { require: "slats == 'typical' or sum_rp > 0", because: 'Formula 207 divides by it. A whole year always has sun on the wall' }
+
+properties:
+  - name: every factor lies between 0 and 1
+    true: 0 <= Ffs_bati_dir and Ffs_bati_dir <= 1 and 0 <= Ffs_bati_dif and Ffs_bati_dif <= 1
+  - name: the factor for all sunlight lies between the two others
+    true: (F_fs_b - Ffs_bati_dir) * (F_fs_b - Ffs_bati_dif) <= 0
+  - name: rounding moves a result by half a step at most
+    when: "slats == 'own'"
+    true: abs(Ffs_bati_dir - F_enc_dir * F_BS_dir) <= 1 / 40 + 1e-9 and abs(Ffs_bati_dif - F_enc_dif * F_BS_dif) <= 1 / 40 + 1e-9
+  - name: every result is a whole number of twentieths
+    true: 20 * Ffs_bati_dir == floor(20 * Ffs_bati_dir) and 20 * Ffs_bati_dif == floor(20 * Ffs_bati_dif)
+  - name: slats alone never let more through than at the best height of the sun
+    when: "slats == 'own'"
+    true: F_BS_dir <= max(tau_0, tau_15, tau_30, tau_45, tau_60, tau_75) + 1 / 10 ** 30
+  - name: diffuse light passes between the shares for sky and ground
+    true: min(tau_ciel, tau_sol) <= F_BS_dif and F_BS_dif <= max(tau_ciel, tau_sol)
+  - name: the sunlight across the slats and along them make up the whole
+    per: hour
+    when: omega < 90
+    zero: D_rp * tan(eta * pi() / 180) - I_Dn * sin(gamma * pi() / 180)
+  - name: a wall gets no sun from behind
+    per: hour
+    when: cos((psi - theta) * pi() / 180) < 0
+    zero: D_rp
+  - name: a sun twice as strong all year changes nothing
+    scale: { by: '2', of: [I_Dn] }
+  - name: a window and reveal twice as large have the same factors
+    when: d_pext >= d_min
+    scale: { by: '2', of: [L, H, d_pext] }
+  - name: slats that let more through never lower a factor
+    when: 'max(tau_0, tau_15, tau_30, tau_45, tau_60, tau_75, tau_ciel, tau_sol) <= 0.9'
+    rises: { by: '0.1', of: [tau_0, tau_15, tau_30, tau_45, tau_60, tau_75, tau_ciel, tau_sol] }
+  - name: glass closer to the outer face never lets in less
+    when: d_pext >= d_min
+    rises: { by: '-0.02', of: [d_pext] }
+  - name: the typical slats need no weather and no transmissions
+    when: "slats == 'typical'"
+    scale: { by: '1/2', of: [tau_0, tau_15, tau_30, tau_45, tau_60, tau_75, tau_ciel, tau_sol, I_Dn] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: >
+    Sums and one rounding to 0.05, which the rules ask for. A number in the middle of two steps goes up, and `marge` keeps floating-point arithmetic from sending it down. Only a number that lies a billionth of a step below the middle can go either way.

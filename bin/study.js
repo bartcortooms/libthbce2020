@@ -5,7 +5,7 @@ import { readFile } from 'node:fs/promises'
 import {
   exampleHouse, exampleSystems, exampleDrawing, exampleShell, siteOf, teachingClimate, loadClimate, compile,
   compileDeclaration, compileBioclimatic, declaration, bioclimaticDeclaration, simulate, indicators,
-  examplePitched, exampleVariableFlow, exampleShading, exampleLogs, exampleAirUnit, exampleCombi, exampleGasWater, exampleSolarWater, exampleAttic, exampleCollective, exampleFloorCet, exampleFloorPv, exampleFloorCooling, exampleBbioParts,
+  examplePitched, exampleVariableFlow, exampleShading, exampleLogs, exampleAirUnit, exampleCombi, exampleGasWater, exampleSolarWater, exampleAttic, exampleCollective, exampleFloorCet, exampleFloorPv, exampleFloorCooling, exampleGroundSource, exampleBbioParts,
   simulateBbioParts, studyDesigns, distancesToMaxima, withComfortProfile, withBbioProfile, comfortProfileOf, version
 } from 'libthbce2020'
 
@@ -23,6 +23,7 @@ const examples = {
   attic: exampleAttic,
   collective: exampleCollective,
   'floor-cooling': exampleFloorCooling,
+  'ground-source': exampleGroundSource,
   'floor-pv': exampleFloorPv,
   'floor-cet': exampleFloorCet,
   parts: exampleBbioParts

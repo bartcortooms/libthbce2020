@@ -1,0 +1,10007 @@
+{
+ "component": "fixed-slats-and-sunlight",
+ "version": "0.1.2",
+ "absolute": 1e-09,
+ "relative": true,
+ "cases": [
+  {
+   "id": "reader-slats-sun-1",
+   "why": "tau_dir-h(eta) on entry",
+   "origin": "independent-reading",
+   "note": "The sun straight in front of the window, so that its height is the angle.",
+   "given": {
+    "conditions": "C-clim",
+    "slats": "own",
+    "L": 10,
+    "H": 10,
+    "d_pext": 0,
+    "theta": 0,
+    "L_lame": 0.15,
+    "e_lame": 0.01,
+    "tau_0": 0.67,
+    "tau_15": 0.58,
+    "tau_30": 0.47,
+    "tau_45": 0.33,
+    "tau_60": 0.09,
+    "tau_75": 0.05,
+    "tau_ciel": 0.42,
+    "tau_sol": 0.79,
+    "t": [
+     12
+    ],
+    "psi": [
+     0
+    ],
+    "gamma": [
+     30
+    ],
+    "I_Dn": [
+     500
+    ]
+   },
+   "expect": {},
+   "intermediate": {
+    "tau_dir": [
+     0.47
+    ]
+   }
+  },
+  {
+   "id": "reader-slats-sun-2",
+   "why": "tau_dir-h(eta) between entries",
+   "origin": "independent-reading",
+   "note": "The sun straight in front of the window, so that its height is the angle.",
+   "given": {
+    "conditions": "C-clim",
+    "slats": "own",
+    "L": 10,
+    "H": 10,
+    "d_pext": 0,
+    "theta": 0,
+    "L_lame": 0.15,
+    "e_lame": 0.01,
+    "tau_0": 0.67,
+    "tau_15": 0.58,
+    "tau_30": 0.47,
+    "tau_45": 0.33,
+    "tau_60": 0.09,
+    "tau_75": 0.05,
+    "tau_ciel": 0.42,
+    "tau_sol": 0.79,
+    "t": [
+     12
+    ],
+    "psi": [
+     0
+    ],
+    "gamma": [
+     52.5
+    ],
+    "I_Dn": [
+     500
+    ]
+   },
+   "expect": {},
+   "intermediate": {
+    "tau_dir": [
+     0.21
+    ]
+   }
+  },
+  {
+   "id": "reader-slats-sun-3",
+   "why": "tau_dir-h(eta) between 75 and 90",
+   "origin": "independent-reading",
+   "note": "The sun straight in front of the window, so that its height is the angle.",
+   "given": {
+    "conditions": "C-clim",
+    "slats": "own",
+    "L": 10,
+    "H": 10,
+    "d_pext": 0,
+    "theta": 0,
+    "L_lame": 0.15,
+    "e_lame": 0.01,
+    "tau_0": 0.67,
+    "tau_15": 0.58,
+    "tau_30": 0.47,
+    "tau_45": 0.33,
+    "tau_60": 0.09,
+    "tau_75": 0.05,
+    "tau_ciel": 0.42,
+    "tau_sol": 0.79,
+    "t": [
+     12
+    ],
+    "psi": [
+     0
+    ],
+    "gamma": [
+     80
+    ],
+    "I_Dn": [
+     500
+    ]
+   },
+   "expect": {},
+   "intermediate": {
+    "tau_dir": [
+     0.03333333333333333
+    ]
+   }
+  },
+  {
+   "id": "reader-slats-sun-4",
+   "why": "tau_dir-h(eta) at 90",
+   "origin": "independent-reading",
+   "note": "The sun straight in front of the window, so that its height is the angle. A second hour at 30° keeps the sum above 0.",
+   "given": {
+    "conditions": "C-clim",
+    "slats": "own",
+    "L": 10,
+    "H": 10,
+    "d_pext": 0,
+    "theta": 0,
+    "L_lame": 0.15,
+    "e_lame": 0.01,
+    "tau_0": 0.67,
+    "tau_15": 0.58,
+    "tau_30": 0.47,
+    "tau_45": 0.33,
+    "tau_60": 0.09,
+    "tau_75": 0.05,
+    "tau_ciel": 0.42,
+    "tau_sol": 0.79,
+    "t": [
+     12,
+     13
+    ],
+    "psi": [
+     0,
+     0
+    ],
+    "gamma": [
+     90,
+     30
+    ],
+    "I_Dn": [
+     500,
+     500
+    ]
+   },
+   "expect": {},
+   "intermediate": {
+    "tau_dir": [
+     0.0,
+     0.47
+    ]
+   }
+  },
+  {
+   "id": "reader-slats-sun-5",
+   "why": "direct, slats alone, 5 synthetic hour(s)",
+   "origin": "independent-reading",
+   "note": "The hours are invented by the reader. They are not the weather of Tours.",
+   "given": {
+    "conditions": "C-clim",
+    "slats": "own",
+    "L": 10,
+    "H": 10,
+    "d_pext": 0,
+    "theta": 0,
+    "L_lame": 0.15,
+    "e_lame": 0.01,
+    "tau_0": 0.67,
+    "tau_15": 0.58,
+    "tau_30": 0.47,
+    "tau_45": 0.33,
+    "tau_60": 0.09,
+    "tau_75": 0.05,
+    "tau_ciel": 0.42,
+    "tau_sol": 0.79,
+    "t": [
+     8,
+     9,
+     10,
+     11,
+     12
+    ],
+    "psi": [
+     0,
+     30,
+     -45,
+     60,
+     100
+    ],
+    "gamma": [
+     20,
+     35,
+     10,
+     62,
+     15
+    ],
+    "I_Dn": [
+     800,
+     600,
+     300,
+     500,
+     400
+    ]
+   },
+   "expect": {},
+   "intermediate": {
+    "F_BS_dir": 0.466302222
+   }
+  },
+  {
+   "id": "reader-slats-sun-6",
+   "why": "direct, slats alone, 5 synthetic hour(s)",
+   "origin": "independent-reading",
+   "note": "The hours are invented by the reader. They are not the weather of Tours.",
+   "given": {
+    "conditions": "C-clim",
+    "slats": "own",
+    "L": 10,
+    "H": 10,
+    "d_pext": 0,
+    "theta": 90,
+    "L_lame": 0.15,
+    "e_lame": 0.01,
+    "tau_0": 0.67,
+    "tau_15": 0.58,
+    "tau_30": 0.47,
+    "tau_45": 0.33,
+    "tau_60": 0.09,
+    "tau_75": 0.05,
+    "tau_ciel": 0.42,
+    "tau_sol": 0.79,
+    "t": [
+     8,
+     9,
+     10,
+     11,
+     12
+    ],
+    "psi": [
+     0,
+     30,
+     -45,
+     60,
+     100
+    ],
+    "gamma": [
+     20,
+     35,
+     10,
+     62,
+     15
+    ],
+    "I_Dn": [
+     800,
+     600,
+     300,
+     500,
+     400
+    ]
+   },
+   "expect": {},
+   "intermediate": {
+    "F_BS_dir": 0.336779516
+   }
+  },
+  {
+   "id": "reader-slats-sun-7",
+   "why": "direct, slats alone, 1 synthetic hour(s)",
+   "origin": "independent-reading",
+   "note": "The hours are invented by the reader. They are not the weather of Tours.",
+   "given": {
+    "conditions": "C-clim",
+    "slats": "own",
+    "L": 10,
+    "H": 10,
+    "d_pext": 0,
+    "theta": 0,
+    "L_lame": 0.15,
+    "e_lame": 0.01,
+    "tau_0": 0.67,
+    "tau_15": 0.58,
+    "tau_30": 0.47,
+    "tau_45": 0.33,
+    "tau_60": 0.09,
+    "tau_75": 0.05,
+    "tau_ciel": 0.42,
+    "tau_sol": 0.79,
+    "t": [
+     8
+    ],
+    "psi": [
+     0
+    ],
+    "gamma": [
+     20
+    ],
+    "I_Dn": [
+     800
+    ]
+   },
+   "expect": {},
+   "intermediate": {
+    "F_BS_dir": 0.543333333
+   }
+  },
+  {
+   "id": "reader-slats-sun-8",
+   "why": "direct, no incident sun in the period",
+   "origin": "independent-reading",
+   "note": "The hours are invented by the reader. They are not the weather of Tours. The reader found 0/0.",
+   "given": {
+    "conditions": "C-clim",
+    "slats": "own",
+    "L": 10,
+    "H": 10,
+    "d_pext": 0,
+    "theta": 180,
+    "L_lame": 0.15,
+    "e_lame": 0.01,
+    "tau_0": 0.67,
+    "tau_15": 0.58,
+    "tau_30": 0.47,
+    "tau_45": 0.33,
+    "tau_60": 0.09,
+    "tau_75": 0.05,
+    "tau_ciel": 0.42,
+    "tau_sol": 0.79,
+    "t": [
+     8
+    ],
+    "psi": [
+     0
+    ],
+    "gamma": [
+     20
+    ],
+    "I_Dn": [
+     800
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "reader-slats-sun-9",
+   "why": "diffuse, slats alone",
+   "origin": "independent-reading",
+   "note": "With flush glass or a thin wall the reveal has no effect, and the hour is filled in.",
+   "given": {
+    "conditions": "C-clim",
+    "slats": "own",
+    "L": 10,
+    "H": 10,
+    "d_pext": 0,
+    "theta": 0,
+    "L_lame": 0.15,
+    "e_lame": 0.01,
+    "tau_0": 0.67,
+    "tau_15": 0.58,
+    "tau_30": 0.47,
+    "tau_45": 0.33,
+    "tau_60": 0.09,
+    "tau_75": 0.05,
+    "tau_ciel": 0.42,
+    "tau_sol": 0.79,
+    "t": [
+     12
+    ],
+    "psi": [
+     0
+    ],
+    "gamma": [
+     30
+    ],
+    "I_Dn": [
+     500
+    ]
+   },
+   "expect": {
+    "Ffs_bati_dif": 0.55
+   },
+   "intermediate": {
+    "F_BS_dif": 0.5433333333333333
+   }
+  },
+  {
+   "id": "reader-slats-sun-10",
+   "why": "diffuse, slats alone",
+   "origin": "independent-reading",
+   "note": "With flush glass or a thin wall the reveal has no effect, and the hour is filled in.",
+   "given": {
+    "conditions": "E",
+    "slats": "own",
+    "L": 10,
+    "H": 10,
+    "d_pext": 0,
+    "theta": 0,
+    "L_lame": 0.15,
+    "e_lame": 0.01,
+    "tau_0": 0.67,
+    "tau_15": 0.58,
+    "tau_30": 0.47,
+    "tau_45": 0.33,
+    "tau_60": 0.09,
+    "tau_75": 0.05,
+    "tau_ciel": 0.42,
+    "tau_sol": 0.79,
+    "t": [
+     4000
+    ],
+    "psi": [
+     0
+    ],
+    "gamma": [
+     30
+    ],
+    "I_Dn": [
+     500
+    ]
+   },
+   "expect": {
+    "Ffs_bati_dif": 0.55
+   },
+   "intermediate": {
+    "F_BS_dif": 0.5433333333333333
+   }
+  },
+  {
+   "id": "reader-slats-sun-11",
+   "why": "diffuse, slats alone",
+   "origin": "independent-reading",
+   "note": "With flush glass or a thin wall the reveal has no effect, and the hour is filled in.",
+   "given": {
+    "conditions": "C-clim",
+    "slats": "own",
+    "L": 10,
+    "H": 10,
+    "d_pext": 0,
+    "theta": 90,
+    "L_lame": 0.15,
+    "e_lame": 0.01,
+    "tau_0": 0.67,
+    "tau_15": 0.58,
+    "tau_30": 0.47,
+    "tau_45": 0.33,
+    "tau_60": 0.09,
+    "tau_75": 0.05,
+    "tau_ciel": 0.42,
+    "tau_sol": 0.79,
+    "t": [
+     12
+    ],
+    "psi": [
+     90
+    ],
+    "gamma": [
+     30
+    ],
+    "I_Dn": [
+     500
+    ]
+   },
+   "expect": {
+    "Ffs_bati_dif": 0.5
+   },
+   "intermediate": {
+    "F_BS_dif": 0.5209090909090909
+   }
+  },
+  {
+   "id": "reader-slats-sun-12",
+   "why": "diffuse, slats alone",
+   "origin": "independent-reading",
+   "note": "With flush glass or a thin wall the reveal has no effect, and the hour is filled in.",
+   "given": {
+    "conditions": "E",
+    "slats": "own",
+    "L": 10,
+    "H": 10,
+    "d_pext": 0,
+    "theta": 90,
+    "L_lame": 0.15,
+    "e_lame": 0.01,
+    "tau_0": 0.67,
+    "tau_15": 0.58,
+    "tau_30": 0.47,
+    "tau_45": 0.33,
+    "tau_60": 0.09,
+    "tau_75": 0.05,
+    "tau_ciel": 0.42,
+    "tau_sol": 0.79,
+    "t": [
+     4000
+    ],
+    "psi": [
+     90
+    ],
+    "gamma": [
+     30
+    ],
+    "I_Dn": [
+     500
+    ]
+   },
+   "expect": {
+    "Ffs_bati_dif": 0.55
+   },
+   "intermediate": {
+    "F_BS_dif": 0.5545454545454546
+   }
+  },
+  {
+   "id": "reader-slats-sun-13",
+   "why": "diffuse, slats alone",
+   "origin": "independent-reading",
+   "note": "With flush glass or a thin wall the reveal has no effect, and the hour is filled in.",
+   "given": {
+    "conditions": "C-clim",
+    "slats": "own",
+    "L": 10,
+    "H": 10,
+    "d_pext": 0,
+    "theta": 180,
+    "L_lame": 0.15,
+    "e_lame": 0.01,
+    "tau_0": 0.67,
+    "tau_15": 0.58,
+    "tau_30": 0.47,
+    "tau_45": 0.33,
+    "tau_60": 0.09,
+    "tau_75": 0.05,
+    "tau_ciel": 0.42,
+    "tau_sol": 0.79,
+    "t": [
+     12
+    ],
+    "psi": [
+     180
+    ],
+    "gamma": [
+     30
+    ],
+    "I_Dn": [
+     500
+    ]
+   },
+   "expect": {
+    "Ffs_bati_dif": 0.55
+   },
+   "intermediate": {
+    "F_BS_dif": 0.5368421052631579
+   }
+  },
+  {
+   "id": "reader-slats-sun-14",
+   "why": "diffuse, slats alone",
+   "origin": "independent-reading",
+   "note": "With flush glass or a thin wall the reveal has no effect, and the hour is filled in.",
+   "given": {
+    "conditions": "E",
+    "slats": "own",
+    "L": 10,
+    "H": 10,
+    "d_pext": 0,
+    "theta": 180,
+    "L_lame": 0.15,
+    "e_lame": 0.01,
+    "tau_0": 0.67,
+    "tau_15": 0.58,
+    "tau_30": 0.47,
+    "tau_45": 0.33,
+    "tau_60": 0.09,
+    "tau_75": 0.05,
+    "tau_ciel": 0.42,
+    "tau_sol": 0.79,
+    "t": [
+     4000
+    ],
+    "psi": [
+     180
+    ],
+    "gamma": [
+     30
+    ],
+    "I_Dn": [
+     500
+    ]
+   },
+   "expect": {
+    "Ffs_bati_dif": 0.55
+   },
+   "intermediate": {
+    "F_BS_dif": 0.5433333333333333
+   }
+  },
+  {
+   "id": "reader-slats-sun-15",
+   "why": "diffuse, slats alone",
+   "origin": "independent-reading",
+   "note": "With flush glass or a thin wall the reveal has no effect, and the hour is filled in.",
+   "given": {
+    "conditions": "C-clim",
+    "slats": "own",
+    "L": 10,
+    "H": 10,
+    "d_pext": 0,
+    "theta": 270,
+    "L_lame": 0.15,
+    "e_lame": 0.01,
+    "tau_0": 0.67,
+    "tau_15": 0.58,
+    "tau_30": 0.47,
+    "tau_45": 0.33,
+    "tau_60": 0.09,
+    "tau_75": 0.05,
+    "tau_ciel": 0.42,
+    "tau_sol": 0.79,
+    "t": [
+     12
+    ],
+    "psi": [
+     -90
+    ],
+    "gamma": [
+     30
+    ],
+    "I_Dn": [
+     500
+    ]
+   },
+   "expect": {
+    "Ffs_bati_dif": 0.55
+   },
+   "intermediate": {
+    "F_BS_dif": 0.5433333333333333
+   }
+  },
+  {
+   "id": "reader-slats-sun-16",
+   "why": "diffuse, slats alone",
+   "origin": "independent-reading",
+   "note": "With flush glass or a thin wall the reveal has no effect, and the hour is filled in.",
+   "given": {
+    "conditions": "E",
+    "slats": "own",
+    "L": 10,
+    "H": 10,
+    "d_pext": 0,
+    "theta": 270,
+    "L_lame": 0.15,
+    "e_lame": 0.01,
+    "tau_0": 0.67,
+    "tau_15": 0.58,
+    "tau_30": 0.47,
+    "tau_45": 0.33,
+    "tau_60": 0.09,
+    "tau_75": 0.05,
+    "tau_ciel": 0.42,
+    "tau_sol": 0.79,
+    "t": [
+     4000
+    ],
+    "psi": [
+     -90
+    ],
+    "gamma": [
+     30
+    ],
+    "I_Dn": [
+     500
+    ]
+   },
+   "expect": {
+    "Ffs_bati_dif": 0.55
+   },
+   "intermediate": {
+    "F_BS_dif": 0.5433333333333333
+   }
+  },
+  {
+   "id": "reader-slats-sun-17",
+   "why": "diffuse, slats alone",
+   "origin": "independent-reading",
+   "note": "With flush glass or a thin wall the reveal has no effect, and the hour is filled in.",
+   "given": {
+    "conditions": "C-clim",
+    "slats": "own",
+    "L": 10,
+    "H": 10,
+    "d_pext": 0,
+    "theta": 45,
+    "L_lame": 0.15,
+    "e_lame": 0.01,
+    "tau_0": 0.67,
+    "tau_15": 0.58,
+    "tau_30": 0.47,
+    "tau_45": 0.33,
+    "tau_60": 0.09,
+    "tau_75": 0.05,
+    "tau_ciel": 0.42,
+    "tau_sol": 0.79,
+    "t": [
+     12
+    ],
+    "psi": [
+     45
+    ],
+    "gamma": [
+     30
+    ],
+    "I_Dn": [
+     500
+    ]
+   },
+   "expect": {
+    "Ffs_bati_dif": 0.55
+   },
+   "intermediate": {
+    "F_BS_dif": 0.531
+   }
+  },
+  {
+   "id": "reader-slats-sun-18",
+   "why": "diffuse, slats alone",
+   "origin": "independent-reading",
+   "note": "With flush glass or a thin wall the reveal has no effect, and the hour is filled in.",
+   "given": {
+    "conditions": "E",
+    "slats": "own",
+    "L": 10,
+    "H": 10,
+    "d_pext": 0,
+    "theta": 45,
+    "L_lame": 0.15,
+    "e_lame": 0.01,
+    "tau_0": 0.67,
+    "tau_15": 0.58,
+    "tau_30": 0.47,
+    "tau_45": 0.33,
+    "tau_60": 0.09,
+    "tau_75": 0.05,
+    "tau_ciel": 0.42,
+    "tau_sol": 0.79,
+    "t": [
+     4000
+    ],
+    "psi": [
+     45
+    ],
+    "gamma": [
+     30
+    ],
+    "I_Dn": [
+     500
+    ]
+   },
+   "expect": {
+    "Ffs_bati_dif": 0.55
+   },
+   "intermediate": {
+    "F_BS_dif": 0.548695652173913
+   }
+  },
+  {
+   "id": "reader-slats-sun-19",
+   "why": "slats and reveal",
+   "origin": "independent-reading",
+   "note": "The reader gave the factor of the slats alone for direct light. Here the slats let this share through at every height of the sun.",
+   "given": {
+    "conditions": "C-clim",
+    "slats": "own",
+    "L": 14,
+    "H": 14,
+    "d_pext": 1,
+    "theta": 0,
+    "L_lame": 0.15,
+    "e_lame": 0.01,
+    "tau_0": 0.27,
+    "tau_15": 0.27,
+    "tau_30": 0.27,
+    "tau_45": 0.27,
+    "tau_60": 0.27,
+    "tau_75": 0.27,
+    "tau_ciel": 0.42,
+    "tau_sol": 0.79,
+    "t": [
+     12
+    ],
+    "psi": [
+     0
+    ],
+    "gamma": [
+     30
+    ],
+    "I_Dn": [
+     500
+    ]
+   },
+   "expect": {
+    "Ffs_bati_dir": 0.25,
+    "Ffs_bati_dif": 0.5
+   },
+   "intermediate": {
+    "F_enc_dir": 0.9,
+    "F_enc_dif": 0.9,
+    "F_dir_brut": 0.243,
+    "F_dif_brut": 0.489
+   }
+  },
+  {
+   "id": "reader-slats-sun-20",
+   "why": "slats and reveal",
+   "origin": "independent-reading",
+   "note": "The reader gave the factor of the slats alone for direct light. Here the slats let this share through at every height of the sun.",
+   "given": {
+    "conditions": "C-clim",
+    "slats": "own",
+    "L": 3,
+    "H": 3,
+    "d_pext": 1,
+    "theta": 0,
+    "L_lame": 0.15,
+    "e_lame": 0.01,
+    "tau_0": 0.27,
+    "tau_15": 0.27,
+    "tau_30": 0.27,
+    "tau_45": 0.27,
+    "tau_60": 0.27,
+    "tau_75": 0.27,
+    "tau_ciel": 0.42,
+    "tau_sol": 0.79,
+    "t": [
+     12
+    ],
+    "psi": [
+     0
+    ],
+    "gamma": [
+     30
+    ],
+    "I_Dn": [
+     500
+    ]
+   },
+   "expect": {
+    "Ffs_bati_dir": 0.15,
+    "Ffs_bati_dif": 0.3
+   },
+   "intermediate": {
+    "F_enc_dir": 0.5,
+    "F_enc_dif": 0.55,
+    "F_dir_brut": 0.135,
+    "F_dif_brut": 0.29883333333333334
+   }
+  },
+  {
+   "id": "reader-slats-sun-21",
+   "why": "slats and reveal, reveal neglected",
+   "origin": "independent-reading",
+   "note": "The reader gave the factor of the slats alone for direct light. Here the slats let this share through at every height of the sun.",
+   "given": {
+    "conditions": "C-clim",
+    "slats": "own",
+    "L": 10,
+    "H": 10,
+    "d_pext": 0,
+    "theta": 0,
+    "L_lame": 0.15,
+    "e_lame": 0.01,
+    "tau_0": 0.27,
+    "tau_15": 0.27,
+    "tau_30": 0.27,
+    "tau_45": 0.27,
+    "tau_60": 0.27,
+    "tau_75": 0.27,
+    "tau_ciel": 0.42,
+    "tau_sol": 0.79,
+    "t": [
+     12
+    ],
+    "psi": [
+     0
+    ],
+    "gamma": [
+     30
+    ],
+    "I_Dn": [
+     500
+    ]
+   },
+   "expect": {
+    "Ffs_bati_dir": 0.25,
+    "Ffs_bati_dif": 0.55
+   },
+   "intermediate": {
+    "F_enc_dir": 1.0,
+    "F_enc_dif": 1.0,
+    "F_dir_brut": 0.27,
+    "F_dif_brut": 0.5433333333333333
+   }
+  },
+  {
+   "id": "reader-slats-sun-22",
+   "why": "slats and reveal",
+   "origin": "independent-reading",
+   "note": "The reader gave the factor of the slats alone for direct light. Here the slats let this share through at every height of the sun.",
+   "given": {
+    "conditions": "C-clim",
+    "slats": "own",
+    "L": 10,
+    "H": 10,
+    "d_pext": 1,
+    "theta": 0,
+    "L_lame": 0.15,
+    "e_lame": 0.01,
+    "tau_0": 0.27,
+    "tau_15": 0.27,
+    "tau_30": 0.27,
+    "tau_45": 0.27,
+    "tau_60": 0.27,
+    "tau_75": 0.27,
+    "tau_ciel": 0.42,
+    "tau_sol": 0.79,
+    "t": [
+     12
+    ],
+    "psi": [
+     0
+    ],
+    "gamma": [
+     30
+    ],
+    "I_Dn": [
+     500
+    ]
+   },
+   "expect": {
+    "Ffs_bati_dir": 0.25,
+    "Ffs_bati_dif": 0.45
+   },
+   "intermediate": {
+    "F_enc_dir": 0.8333333333333334,
+    "F_enc_dif": 0.8333333333333334,
+    "F_dir_brut": 0.225,
+    "F_dif_brut": 0.4527777777777778
+   }
+  },
+  {
+   "id": "reader-slats-sun-23",
+   "why": "type configuration, final table",
+   "origin": "independent-reading",
+   "given": {
+    "conditions": "C-ch",
+    "slats": "typical",
+    "L": 14,
+    "H": 14,
+    "d_pext": 1,
+    "theta": 0,
+    "L_lame": 0.15,
+    "e_lame": 0.01,
+    "tau_0": 0.67,
+    "tau_15": 0.58,
+    "tau_30": 0.47,
+    "tau_45": 0.33,
+    "tau_60": 0.09,
+    "tau_75": 0.05,
+    "tau_ciel": 0.42,
+    "tau_sol": 0.79,
+    "t": [],
+    "psi": [],
+    "gamma": [],
+    "I_Dn": []
+   },
+   "expect": {
+    "Ffs_bati_dir": 0.35,
+    "Ffs_bati_dif": 0.45
+   },
+   "intermediate": {
+    "F_dir_typical": 0.35,
+    "F_dif_typical": 0.45
+   }
+  },
+  {
+   "id": "reader-slats-sun-24",
+   "why": "type configuration, final table",
+   "origin": "independent-reading",
+   "given": {
+    "conditions": "E",
+    "slats": "typical",
+    "L": 3,
+    "H": 3,
+    "d_pext": 1,
+    "theta": 180,
+    "L_lame": 0.15,
+    "e_lame": 0.01,
+    "tau_0": 0.67,
+    "tau_15": 0.58,
+    "tau_30": 0.47,
+    "tau_45": 0.33,
+    "tau_60": 0.09,
+    "tau_75": 0.05,
+    "tau_ciel": 0.42,
+    "tau_sol": 0.79,
+    "t": [],
+    "psi": [],
+    "gamma": [],
+    "I_Dn": []
+   },
+   "expect": {
+    "Ffs_bati_dir": 0.05,
+    "Ffs_bati_dif": 0.3
+   },
+   "intermediate": {
+    "F_dir_typical": 0.05,
+    "F_dif_typical": 0.3
+   }
+  },
+  {
+   "id": "reader-slats-sun-25",
+   "why": "type configuration, final table",
+   "origin": "independent-reading",
+   "given": {
+    "conditions": "C-clim",
+    "slats": "typical",
+    "L": 32,
+    "H": 32,
+    "d_pext": 1,
+    "theta": 90,
+    "L_lame": 0.15,
+    "e_lame": 0.01,
+    "tau_0": 0.67,
+    "tau_15": 0.58,
+    "tau_30": 0.47,
+    "tau_45": 0.33,
+    "tau_60": 0.09,
+    "tau_75": 0.05,
+    "tau_ciel": 0.42,
+    "tau_sol": 0.79,
+    "t": [],
+    "psi": [],
+    "gamma": [],
+    "I_Dn": []
+   },
+   "expect": {
+    "Ffs_bati_dir": 0.35,
+    "Ffs_bati_dif": 0.5
+   },
+   "intermediate": {
+    "F_dir_typical": 0.325,
+    "F_dif_typical": 0.475
+   }
+  },
+  {
+   "id": "reader-slats-sun-25-not-rounded",
+   "why": "type configuration, final table",
+   "origin": "independent-reading",
+   "note": "The reader’s values before rounding.",
+   "readings": {
+    "between-the-printed-results": "not-rounded"
+   },
+   "given": {
+    "conditions": "C-clim",
+    "slats": "typical",
+    "L": 32,
+    "H": 32,
+    "d_pext": 1,
+    "theta": 90,
+    "L_lame": 0.15,
+    "e_lame": 0.01,
+    "tau_0": 0.67,
+    "tau_15": 0.58,
+    "tau_30": 0.47,
+    "tau_45": 0.33,
+    "tau_60": 0.09,
+    "tau_75": 0.05,
+    "tau_ciel": 0.42,
+    "tau_sol": 0.79,
+    "t": [],
+    "psi": [],
+    "gamma": [],
+    "I_Dn": []
+   },
+   "expect": {
+    "Ffs_bati_dir": 0.325,
+    "Ffs_bati_dif": 0.475
+   }
+  },
+  {
+   "id": "reader-slats-sun-26",
+   "why": "type configuration, final table",
+   "origin": "independent-reading",
+   "given": {
+    "conditions": "E",
+    "slats": "typical",
+    "L": 120,
+    "H": 120,
+    "d_pext": 1,
+    "theta": 45,
+    "L_lame": 0.15,
+    "e_lame": 0.01,
+    "tau_0": 0.67,
+    "tau_15": 0.58,
+    "tau_30": 0.47,
+    "tau_45": 0.33,
+    "tau_60": 0.09,
+    "tau_75": 0.05,
+    "tau_ciel": 0.42,
+    "tau_sol": 0.79,
+    "t": [],
+    "psi": [],
+    "gamma": [],
+    "I_Dn": []
+   },
+   "expect": {
+    "Ffs_bati_dir": 0.25,
+    "Ffs_bati_dif": 0.5
+   },
+   "intermediate": {
+    "F_dir_typical": 0.225,
+    "F_dif_typical": 0.5
+   }
+  },
+  {
+   "id": "reader-slats-sun-26-not-rounded",
+   "why": "type configuration, final table",
+   "origin": "independent-reading",
+   "note": "The reader’s values before rounding.",
+   "readings": {
+    "between-the-printed-results": "not-rounded"
+   },
+   "given": {
+    "conditions": "E",
+    "slats": "typical",
+    "L": 120,
+    "H": 120,
+    "d_pext": 1,
+    "theta": 45,
+    "L_lame": 0.15,
+    "e_lame": 0.01,
+    "tau_0": 0.67,
+    "tau_15": 0.58,
+    "tau_30": 0.47,
+    "tau_45": 0.33,
+    "tau_60": 0.09,
+    "tau_75": 0.05,
+    "tau_ciel": 0.42,
+    "tau_sol": 0.79,
+    "t": [],
+    "psi": [],
+    "gamma": [],
+    "I_Dn": []
+   },
+   "expect": {
+    "Ffs_bati_dir": 0.225,
+    "Ffs_bati_dif": 0.5
+   }
+  },
+  {
+   "id": "reader-slats-sun-27",
+   "why": "type configuration, final table",
+   "origin": "independent-reading",
+   "given": {
+    "conditions": "C-ch",
+    "slats": "typical",
+    "L": 1,
+    "H": 1,
+    "d_pext": 1,
+    "theta": 270,
+    "L_lame": 0.15,
+    "e_lame": 0.01,
+    "tau_0": 0.67,
+    "tau_15": 0.58,
+    "tau_30": 0.47,
+    "tau_45": 0.33,
+    "tau_60": 0.09,
+    "tau_75": 0.05,
+    "tau_ciel": 0.42,
+    "tau_sol": 0.79,
+    "t": [],
+    "psi": [],
+    "gamma": [],
+    "I_Dn": []
+   },
+   "expect": {
+    "Ffs_bati_dir": 0.2,
+    "Ffs_bati_dif": 0.3
+   },
+   "intermediate": {
+    "F_dir_typical": 0.2,
+    "F_dif_typical": 0.3
+   }
+  },
+  {
+   "id": "reader-slats-sun-28",
+   "why": "thickness limit",
+   "origin": "independent-reading",
+   "given": {
+    "conditions": "C-clim",
+    "slats": "own",
+    "L": 10,
+    "H": 10,
+    "d_pext": 0,
+    "theta": 0,
+    "L_lame": 0.15,
+    "e_lame": 0.015,
+    "tau_0": 0.67,
+    "tau_15": 0.58,
+    "tau_30": 0.47,
+    "tau_45": 0.33,
+    "tau_60": 0.09,
+    "tau_75": 0.05,
+    "tau_ciel": 0.42,
+    "tau_sol": 0.79,
+    "t": [
+     12
+    ],
+    "psi": [
+     0
+    ],
+    "gamma": [
+     30
+    ],
+    "I_Dn": [
+     500
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "reader-slats-sun-29",
+   "why": "no slats, reveal only",
+   "origin": "independent-reading",
+   "note": "A window without slats is another case. The reader’s two values are the factors of the reveal alone.",
+   "given": {
+    "conditions": "C-clim",
+    "slats": "own",
+    "L": 14,
+    "H": 14,
+    "d_pext": 1,
+    "theta": 0,
+    "L_lame": 0.15,
+    "e_lame": 0.01,
+    "tau_0": 0.67,
+    "tau_15": 0.58,
+    "tau_30": 0.47,
+    "tau_45": 0.33,
+    "tau_60": 0.09,
+    "tau_75": 0.05,
+    "tau_ciel": 0.42,
+    "tau_sol": 0.79,
+    "t": [
+     12
+    ],
+    "psi": [
+     0
+    ],
+    "gamma": [
+     30
+    ],
+    "I_Dn": [
+     500
+    ]
+   },
+   "expect": {},
+   "intermediate": {
+    "F_enc_dir": 0.9,
+    "F_enc_dif": 0.9
+   }
+  },
+  {
+   "id": "reader-projecting-shade-sun-15",
+   "why": "no shade",
+   "origin": "independent-reading",
+   "note": "A window without shade or slats. The reader’s two values are the factors of the reveal alone, which stand in this component.",
+   "given": {
+    "conditions": "C-clim",
+    "slats": "own",
+    "L": 14,
+    "H": 14,
+    "d_pext": 1,
+    "theta": 0,
+    "L_lame": 0.15,
+    "e_lame": 0.01,
+    "tau_0": 0.67,
+    "tau_15": 0.58,
+    "tau_30": 0.47,
+    "tau_45": 0.33,
+    "tau_60": 0.09,
+    "tau_75": 0.05,
+    "tau_ciel": 0.42,
+    "tau_sol": 0.79,
+    "t": [
+     4000
+    ],
+    "psi": [
+     0
+    ],
+    "gamma": [
+     30
+    ],
+    "I_Dn": [
+     500
+    ]
+   },
+   "expect": {},
+   "intermediate": {
+    "F_enc_dir": 0.9,
+    "F_enc_dif": 0.9
+   }
+  },
+  {
+   "id": "reader-projecting-shade-sun-16",
+   "why": "no shade, K_s above 25",
+   "origin": "independent-reading",
+   "note": "A window without shade or slats. The reader’s two values are the factors of the reveal alone, which stand in this component.",
+   "given": {
+    "conditions": "E",
+    "slats": "own",
+    "L": 60,
+    "H": 60,
+    "d_pext": 1,
+    "theta": 180,
+    "L_lame": 0.15,
+    "e_lame": 0.01,
+    "tau_0": 0.67,
+    "tau_15": 0.58,
+    "tau_30": 0.47,
+    "tau_45": 0.33,
+    "tau_60": 0.09,
+    "tau_75": 0.05,
+    "tau_ciel": 0.42,
+    "tau_sol": 0.79,
+    "t": [
+     4000
+    ],
+    "psi": [
+     180
+    ],
+    "gamma": [
+     30
+    ],
+    "I_Dn": [
+     500
+    ]
+   },
+   "expect": {},
+   "intermediate": {
+    "F_enc_dir": 1.0,
+    "F_enc_dif": 1.0
+   }
+  },
+  {
+   "id": "reader-program-1",
+   "why": "Invented hours in every part of the year, and a window between the entries of the tables",
+   "origin": "independent-reading",
+   "note": "The inputs were chosen by the author of the component. The factors come from the program of the blind reader, who had not seen it. The share of the direct sunlight and the last formula were added by the author. The hours are invented.",
+   "given": {
+    "conditions": "C-clim",
+    "slats": "own",
+    "L": 1.3,
+    "H": 1.1,
+    "d_pext": 0.2,
+    "theta": 25,
+    "L_lame": 0.12,
+    "e_lame": 0.004,
+    "tau_0": 0.92,
+    "tau_15": 0.7,
+    "tau_30": 0.61,
+    "tau_45": 0.3,
+    "tau_60": 0.17,
+    "tau_75": 0.02,
+    "tau_ciel": 0.35,
+    "tau_sol": 0.66,
+    "t": [
+     700,
+     2300,
+     2880,
+     3400,
+     3700,
+     4500,
+     5832,
+     6500,
+     7296,
+     7297,
+     8100,
+     8700,
+     5000
+    ],
+    "psi": [
+     -20,
+     35,
+     5,
+     -70,
+     80,
+     -15,
+     -95,
+     50,
+     10,
+     -40,
+     130,
+     15,
+     150
+    ],
+    "gamma": [
+     12,
+     33,
+     8,
+     28,
+     41,
+     66,
+     22,
+     38,
+     3,
+     17,
+     2,
+     77,
+     9
+    ],
+    "I_Dn": [
+     410,
+     620,
+     700,
+     550,
+     780,
+     830,
+     640,
+     590,
+     350,
+     480,
+     120,
+     260,
+     330
+    ]
+   },
+   "expect": {
+    "Ffs_bati_dir": 0.35,
+    "Ffs_bati_dif": 0.3,
+    "F_fs_b": 0.32611111111111113
+   },
+   "intermediate": {
+    "F_BS_dir": 0.5326635260436652,
+    "F_BS_dif": 0.44732558139534884,
+    "F_enc_dir": 0.6692824074074074,
+    "F_enc_dif": 0.6979166666666666
+   }
+  },
+  {
+   "id": "reader-program-2",
+   "why": "Invented hours in every part of the year, and a window between the entries of the tables",
+   "origin": "independent-reading",
+   "note": "The inputs were chosen by the author of the component. The factors come from the program of the blind reader, who had not seen it. The share of the direct sunlight and the last formula were added by the author. The hours are invented.",
+   "given": {
+    "conditions": "C-ch",
+    "slats": "own",
+    "L": 2.1,
+    "H": 1.4,
+    "d_pext": 0.3,
+    "theta": 340,
+    "L_lame": 0.12,
+    "e_lame": 0.004,
+    "tau_0": 0.55,
+    "tau_15": 0.63,
+    "tau_30": 0.74,
+    "tau_45": 0.52,
+    "tau_60": 0.36,
+    "tau_75": 0.14,
+    "tau_ciel": 0.58,
+    "tau_sol": 0.41,
+    "t": [
+     700,
+     2300,
+     2880,
+     3400,
+     3700,
+     4500,
+     5832,
+     6500,
+     7296,
+     7297,
+     8100,
+     8700,
+     5000
+    ],
+    "psi": [
+     -20,
+     35,
+     5,
+     -70,
+     80,
+     -15,
+     -95,
+     50,
+     10,
+     -40,
+     130,
+     15,
+     150
+    ],
+    "gamma": [
+     12,
+     33,
+     8,
+     28,
+     41,
+     66,
+     22,
+     38,
+     3,
+     17,
+     2,
+     77,
+     9
+    ],
+    "I_Dn": [
+     410,
+     620,
+     700,
+     550,
+     780,
+     830,
+     640,
+     590,
+     350,
+     480,
+     120,
+     260,
+     330
+    ]
+   },
+   "expect": {
+    "Ffs_bati_dir": 0.45,
+    "Ffs_bati_dif": 0.35,
+    "F_fs_b": 0.4027777777777778
+   },
+   "intermediate": {
+    "F_BS_dir": 0.5818092065867155,
+    "F_BS_dif": 0.5233333333333333,
+    "F_enc_dir": 0.7466666666666667,
+    "F_enc_dif": 0.68
+   }
+  },
+  {
+   "id": "reader-program-3",
+   "why": "Invented hours in every part of the year, and a window between the entries of the tables",
+   "origin": "independent-reading",
+   "note": "The inputs were chosen by the author of the component. The factors come from the program of the blind reader, who had not seen it. The share of the direct sunlight and the last formula were added by the author. The hours are invented.",
+   "given": {
+    "conditions": "E",
+    "slats": "own",
+    "L": 0.9,
+    "H": 2.2,
+    "d_pext": 0.12,
+    "theta": 60,
+    "L_lame": 0.12,
+    "e_lame": 0.004,
+    "tau_0": 1,
+    "tau_15": 0.88,
+    "tau_30": 0.69,
+    "tau_45": 0.43,
+    "tau_60": 0.28,
+    "tau_75": 0.19,
+    "tau_ciel": 0.22,
+    "tau_sol": 0.9,
+    "t": [
+     700,
+     2300,
+     2880,
+     3400,
+     3700,
+     4500,
+     5832,
+     6500,
+     7296,
+     7297,
+     8100,
+     8700,
+     5000
+    ],
+    "psi": [
+     -20,
+     35,
+     5,
+     -70,
+     80,
+     -15,
+     -95,
+     50,
+     10,
+     -40,
+     130,
+     15,
+     150
+    ],
+    "gamma": [
+     12,
+     33,
+     8,
+     28,
+     41,
+     66,
+     22,
+     38,
+     3,
+     17,
+     2,
+     77,
+     9
+    ],
+    "I_Dn": [
+     410,
+     620,
+     700,
+     550,
+     780,
+     830,
+     640,
+     590,
+     350,
+     480,
+     120,
+     260,
+     330
+    ]
+   },
+   "expect": {
+    "Ffs_bati_dir": 0.35,
+    "Ffs_bati_dif": 0.4,
+    "F_fs_b": 0.37833333333333335
+   },
+   "intermediate": {
+    "F_BS_dir": 0.41606607133498397,
+    "F_BS_dif": 0.46,
+    "F_enc_dir": 0.7994623655913978,
+    "F_enc_dif": 0.8440860215053764
+   }
+  },
+  {
+   "id": "reader-program-4",
+   "why": "Invented hours in every part of the year, and a window between the entries of the tables",
+   "origin": "independent-reading",
+   "note": "The inputs were chosen by the author of the component. The factors come from the program of the blind reader, who had not seen it. The share of the direct sunlight and the last formula were added by the author. The hours are invented.",
+   "given": {
+    "conditions": "E",
+    "slats": "own",
+    "L": 1.7,
+    "H": 0.8,
+    "d_pext": 0.06,
+    "theta": 130,
+    "L_lame": 0.12,
+    "e_lame": 0.004,
+    "tau_0": 0.81,
+    "tau_15": 0.72,
+    "tau_30": 0.55,
+    "tau_45": 0.41,
+    "tau_60": 0.22,
+    "tau_75": 0.11,
+    "tau_ciel": 0.47,
+    "tau_sol": 0.83,
+    "t": [
+     700,
+     2300,
+     2880,
+     3400,
+     3700,
+     4500,
+     5832,
+     6500,
+     7296,
+     7297,
+     8100,
+     8700,
+     5000
+    ],
+    "psi": [
+     -20,
+     35,
+     5,
+     -70,
+     80,
+     -15,
+     -95,
+     50,
+     10,
+     -40,
+     130,
+     15,
+     150
+    ],
+    "gamma": [
+     12,
+     33,
+     8,
+     28,
+     41,
+     66,
+     22,
+     38,
+     3,
+     17,
+     2,
+     77,
+     9
+    ],
+    "I_Dn": [
+     410,
+     620,
+     700,
+     550,
+     780,
+     830,
+     640,
+     590,
+     350,
+     480,
+     120,
+     260,
+     330
+    ]
+   },
+   "expect": {
+    "Ffs_bati_dir": 0.35,
+    "Ffs_bati_dif": 0.55,
+    "F_fs_b": 0.4955555555555556
+   },
+   "intermediate": {
+    "F_BS_dir": 0.503619165694841,
+    "F_BS_dif": 0.5947244094488189,
+    "F_enc_dir": 0.6861728395061728,
+    "F_enc_dif": 0.9
+   }
+  },
+  {
+   "id": "reader-program-5",
+   "why": "Invented hours in every part of the year, and a window between the entries of the tables",
+   "origin": "independent-reading",
+   "note": "The inputs were chosen by the author of the component. The factors come from the program of the blind reader, who had not seen it. The share of the direct sunlight and the last formula were added by the author. The hours are invented.",
+   "given": {
+    "conditions": "C-ch",
+    "slats": "own",
+    "L": 0.8,
+    "H": 1.5,
+    "d_pext": 0.45,
+    "theta": 215,
+    "L_lame": 0.12,
+    "e_lame": 0.004,
+    "tau_0": 0.92,
+    "tau_15": 0.7,
+    "tau_30": 0.61,
+    "tau_45": 0.3,
+    "tau_60": 0.17,
+    "tau_75": 0.02,
+    "tau_ciel": 0.35,
+    "tau_sol": 0.66,
+    "t": [
+     700,
+     2300,
+     2880,
+     3400,
+     3700,
+     4500,
+     5832,
+     6500,
+     7296,
+     7297,
+     8100,
+     8700,
+     5000
+    ],
+    "psi": [
+     -20,
+     35,
+     5,
+     -70,
+     80,
+     -15,
+     -95,
+     50,
+     10,
+     -40,
+     130,
+     15,
+     150
+    ],
+    "gamma": [
+     12,
+     33,
+     8,
+     28,
+     41,
+     66,
+     22,
+     38,
+     3,
+     17,
+     2,
+     77,
+     9
+    ],
+    "I_Dn": [
+     410,
+     620,
+     700,
+     550,
+     780,
+     830,
+     640,
+     590,
+     350,
+     480,
+     120,
+     260,
+     330
+    ]
+   },
+   "expect": {
+    "Ffs_bati_dir": 0.15,
+    "Ffs_bati_dif": 0.25,
+    "F_fs_b": 0.22944444444444445
+   },
+   "intermediate": {
+    "F_BS_dir": 0.6589927642002615,
+    "F_BS_dif": 0.4494539249146758,
+    "F_enc_dir": 0.225,
+    "F_enc_dif": 0.55
+   }
+  },
+  {
+   "id": "reader-program-6",
+   "why": "Invented hours in every part of the year, and a window between the entries of the tables",
+   "origin": "independent-reading",
+   "note": "The inputs were chosen by the author of the component. The factors come from the program of the blind reader, who had not seen it. The share of the direct sunlight and the last formula were added by the author. The hours are invented.",
+   "given": {
+    "conditions": "C-clim",
+    "slats": "own",
+    "L": 2.4,
+    "H": 1.2,
+    "d_pext": 0.09,
+    "theta": 300,
+    "L_lame": 0.12,
+    "e_lame": 0.004,
+    "tau_0": 0.55,
+    "tau_15": 0.63,
+    "tau_30": 0.74,
+    "tau_45": 0.52,
+    "tau_60": 0.36,
+    "tau_75": 0.14,
+    "tau_ciel": 0.58,
+    "tau_sol": 0.41,
+    "t": [
+     700,
+     2300,
+     2880,
+     3400,
+     3700,
+     4500,
+     5832,
+     6500,
+     7296,
+     7297,
+     8100,
+     8700,
+     5000
+    ],
+    "psi": [
+     -20,
+     35,
+     5,
+     -70,
+     80,
+     -15,
+     -95,
+     50,
+     10,
+     -40,
+     130,
+     15,
+     150
+    ],
+    "gamma": [
+     12,
+     33,
+     8,
+     28,
+     41,
+     66,
+     22,
+     38,
+     3,
+     17,
+     2,
+     77,
+     9
+    ],
+    "I_Dn": [
+     410,
+     620,
+     700,
+     550,
+     780,
+     830,
+     640,
+     590,
+     350,
+     480,
+     120,
+     260,
+     330
+    ]
+   },
+   "expect": {
+    "Ffs_bati_dir": 0.55,
+    "Ffs_bati_dif": 0.45,
+    "F_fs_b": 0.49833333333333335
+   },
+   "intermediate": {
+    "F_BS_dir": 0.6230859494080878,
+    "F_BS_dif": 0.5233333333333333,
+    "F_enc_dir": 0.9104938271604939,
+    "F_enc_dif": 0.9
+   }
+  },
+  {
+   "id": "reader-program-7",
+   "why": "Invented hours in every part of the year, and a window between the entries of the tables",
+   "origin": "independent-reading",
+   "note": "The inputs were chosen by the author of the component. The factors come from the program of the blind reader, who had not seen it. The share of the direct sunlight and the last formula were added by the author. The hours are invented.",
+   "given": {
+    "conditions": "E",
+    "slats": "own",
+    "L": 1.1,
+    "H": 1.9,
+    "d_pext": 0.05,
+    "theta": 265,
+    "L_lame": 0.12,
+    "e_lame": 0.004,
+    "tau_0": 1,
+    "tau_15": 0.88,
+    "tau_30": 0.69,
+    "tau_45": 0.43,
+    "tau_60": 0.28,
+    "tau_75": 0.19,
+    "tau_ciel": 0.22,
+    "tau_sol": 0.9,
+    "t": [
+     700,
+     2300,
+     2880,
+     3400,
+     3700,
+     4500,
+     5832,
+     6500,
+     7296,
+     7297,
+     8100,
+     8700,
+     5000
+    ],
+    "psi": [
+     -20,
+     35,
+     5,
+     -70,
+     80,
+     -15,
+     -95,
+     50,
+     10,
+     -40,
+     130,
+     15,
+     150
+    ],
+    "gamma": [
+     12,
+     33,
+     8,
+     28,
+     41,
+     66,
+     22,
+     38,
+     3,
+     17,
+     2,
+     77,
+     9
+    ],
+    "I_Dn": [
+     410,
+     620,
+     700,
+     550,
+     780,
+     830,
+     640,
+     590,
+     350,
+     480,
+     120,
+     260,
+     330
+    ]
+   },
+   "expect": {
+    "Ffs_bati_dir": 0.65,
+    "Ffs_bati_dif": 0.4,
+    "F_fs_b": 0.5069444444444444
+   },
+   "intermediate": {
+    "F_BS_dir": 0.7252204554091195,
+    "F_BS_dif": 0.44666666666666666,
+    "F_enc_dir": 0.9077777777777778,
+    "F_enc_dif": 0.9262222222222222
+   }
+  },
+  {
+   "id": "reader-program-8",
+   "why": "Invented hours in every part of the year, and a window between the entries of the tables",
+   "origin": "independent-reading",
+   "note": "The inputs were chosen by the author of the component. The factors come from the program of the blind reader, who had not seen it. The share of the direct sunlight and the last formula were added by the author. The hours are invented.",
+   "given": {
+    "conditions": "C-ch",
+    "slats": "own",
+    "L": 1.6,
+    "H": 1.3,
+    "d_pext": 0.07,
+    "theta": 75,
+    "L_lame": 0.12,
+    "e_lame": 0.004,
+    "tau_0": 0.81,
+    "tau_15": 0.72,
+    "tau_30": 0.55,
+    "tau_45": 0.41,
+    "tau_60": 0.22,
+    "tau_75": 0.11,
+    "tau_ciel": 0.47,
+    "tau_sol": 0.83,
+    "t": [
+     700,
+     2300,
+     2880,
+     3400,
+     3700,
+     4500,
+     5832,
+     6500,
+     7296,
+     7297,
+     8100,
+     8700,
+     5000
+    ],
+    "psi": [
+     -20,
+     35,
+     5,
+     -70,
+     80,
+     -15,
+     -95,
+     50,
+     10,
+     -40,
+     130,
+     15,
+     150
+    ],
+    "gamma": [
+     12,
+     33,
+     8,
+     28,
+     41,
+     66,
+     22,
+     38,
+     3,
+     17,
+     2,
+     77,
+     9
+    ],
+    "I_Dn": [
+     410,
+     620,
+     700,
+     550,
+     780,
+     830,
+     640,
+     590,
+     350,
+     480,
+     120,
+     260,
+     330
+    ]
+   },
+   "expect": {
+    "Ffs_bati_dir": 0.5,
+    "Ffs_bati_dif": 0.5,
+    "F_fs_b": 0.5
+   },
+   "intermediate": {
+    "F_BS_dir": 0.5283329674233342,
+    "F_BS_dif": 0.57125,
+    "F_enc_dir": 0.9098385331143952,
+    "F_enc_dif": 0.9016420361247948
+   }
+  },
+  {
+   "id": "reader-program-9",
+   "why": "Invented hours in every part of the year, and a window between the entries of the tables",
+   "origin": "independent-reading",
+   "note": "The inputs were chosen by the author of the component. The factors come from the program of the blind reader, who had not seen it. The share of the direct sunlight and the last formula were added by the author. The hours are invented.",
+   "given": {
+    "conditions": "C-clim",
+    "slats": "own",
+    "L": 1.4,
+    "H": 1.5,
+    "d_pext": 0.05,
+    "theta": 170,
+    "L_lame": 0.12,
+    "e_lame": 0.004,
+    "tau_0": 0.92,
+    "tau_15": 0.7,
+    "tau_30": 0.61,
+    "tau_45": 0.3,
+    "tau_60": 0.17,
+    "tau_75": 0.02,
+    "tau_ciel": 0.35,
+    "tau_sol": 0.66,
+    "t": [
+     700,
+     2300,
+     2880,
+     3400,
+     3700,
+     4500,
+     5832,
+     6500,
+     7296,
+     7297,
+     8100,
+     8700,
+     5000
+    ],
+    "psi": [
+     -20,
+     35,
+     5,
+     -70,
+     80,
+     -15,
+     -95,
+     50,
+     10,
+     -40,
+     130,
+     15,
+     150
+    ],
+    "gamma": [
+     12,
+     33,
+     8,
+     28,
+     41,
+     66,
+     22,
+     38,
+     3,
+     17,
+     2,
+     77,
+     9
+    ],
+    "I_Dn": [
+     410,
+     620,
+     700,
+     550,
+     780,
+     830,
+     640,
+     590,
+     350,
+     480,
+     120,
+     260,
+     330
+    ]
+   },
+   "expect": {
+    "Ffs_bati_dir": 0.5,
+    "Ffs_bati_dif": 0.4,
+    "F_fs_b": 0.40944444444444444
+   },
+   "intermediate": {
+    "F_BS_dir": 0.8032249382287492,
+    "F_BS_dif": 0.44699386503067484,
+    "F_enc_dir": 0.6494252873563219,
+    "F_enc_dif": 0.9298850574712644
+   }
+  },
+  {
+   "id": "reader-program-10",
+   "why": "Invented hours in every part of the year, and a window between the entries of the tables",
+   "origin": "independent-reading",
+   "note": "The inputs were chosen by the author of the component. The factors come from the program of the blind reader, who had not seen it. The share of the direct sunlight and the last formula were added by the author. The hours are invented.",
+   "given": {
+    "conditions": "E",
+    "slats": "own",
+    "L": 2,
+    "H": 2.2,
+    "d_pext": 0.13,
+    "theta": 10,
+    "L_lame": 0.12,
+    "e_lame": 0.004,
+    "tau_0": 0.55,
+    "tau_15": 0.63,
+    "tau_30": 0.74,
+    "tau_45": 0.52,
+    "tau_60": 0.36,
+    "tau_75": 0.14,
+    "tau_ciel": 0.58,
+    "tau_sol": 0.41,
+    "t": [
+     700,
+     2300,
+     2880,
+     3400,
+     3700,
+     4500,
+     5832,
+     6500,
+     7296,
+     7297,
+     8100,
+     8700,
+     5000
+    ],
+    "psi": [
+     -20,
+     35,
+     5,
+     -70,
+     80,
+     -15,
+     -95,
+     50,
+     10,
+     -40,
+     130,
+     15,
+     150
+    ],
+    "gamma": [
+     12,
+     33,
+     8,
+     28,
+     41,
+     66,
+     22,
+     38,
+     3,
+     17,
+     2,
+     77,
+     9
+    ],
+    "I_Dn": [
+     410,
+     620,
+     700,
+     550,
+     780,
+     830,
+     640,
+     590,
+     350,
+     480,
+     120,
+     260,
+     330
+    ]
+   },
+   "expect": {
+    "Ffs_bati_dir": 0.2,
+    "Ffs_bati_dif": 0.45,
+    "F_fs_b": 0.3486111111111111
+   },
+   "intermediate": {
+    "F_BS_dir": 0.23939987192837953,
+    "F_BS_dif": 0.5228037383177571,
+    "F_enc_dir": 0.8712386379053045,
+    "F_enc_dif": 0.9
+   }
+  },
+  {
+   "id": "reader-program-11",
+   "why": "Invented hours in every part of the year, and a window between the entries of the tables",
+   "origin": "independent-reading",
+   "note": "The inputs were chosen by the author of the component. The factors come from the program of the blind reader, who had not seen it. The share of the direct sunlight and the last formula were added by the author. The hours are invented.",
+   "given": {
+    "conditions": "E",
+    "slats": "own",
+    "L": 0.7,
+    "H": 0.9,
+    "d_pext": 0.11,
+    "theta": 355,
+    "L_lame": 0.12,
+    "e_lame": 0.004,
+    "tau_0": 1,
+    "tau_15": 0.88,
+    "tau_30": 0.69,
+    "tau_45": 0.43,
+    "tau_60": 0.28,
+    "tau_75": 0.19,
+    "tau_ciel": 0.22,
+    "tau_sol": 0.9,
+    "t": [
+     700,
+     2300,
+     2880,
+     3400,
+     3700,
+     4500,
+     5832,
+     6500,
+     7296,
+     7297,
+     8100,
+     8700,
+     5000
+    ],
+    "psi": [
+     -20,
+     35,
+     5,
+     -70,
+     80,
+     -15,
+     -95,
+     50,
+     10,
+     -40,
+     130,
+     15,
+     150
+    ],
+    "gamma": [
+     12,
+     33,
+     8,
+     28,
+     41,
+     66,
+     22,
+     38,
+     3,
+     17,
+     2,
+     77,
+     9
+    ],
+    "I_Dn": [
+     410,
+     620,
+     700,
+     550,
+     780,
+     830,
+     640,
+     590,
+     350,
+     480,
+     120,
+     260,
+     330
+    ]
+   },
+   "expect": {
+    "Ffs_bati_dir": 0.15,
+    "Ffs_bati_dif": 0.35,
+    "F_fs_b": 0.26944444444444443
+   },
+   "intermediate": {
+    "F_BS_dir": 0.21938960540062474,
+    "F_BS_dif": 0.44666666666666666,
+    "F_enc_dir": 0.6289646464646464,
+    "F_enc_dif": 0.7579545454545454
+   }
+  },
+  {
+   "id": "reader-program-12",
+   "why": "The slats of the figure, for a window between the entries of the table",
+   "origin": "independent-reading",
+   "note": "The inputs were chosen by the author of the component. The factors come from the program of the blind reader, who had not seen it. The share of the direct sunlight and the last formula were added by the author.",
+   "given": {
+    "conditions": "C-clim",
+    "slats": "typical",
+    "L": 1.3,
+    "H": 1.1,
+    "d_pext": 0.14,
+    "theta": 25,
+    "L_lame": 0.15,
+    "e_lame": 0.01,
+    "tau_0": 0,
+    "tau_15": 0,
+    "tau_30": 0,
+    "tau_45": 0,
+    "tau_60": 0,
+    "tau_75": 0,
+    "tau_ciel": 0,
+    "tau_sol": 0,
+    "t": [],
+    "psi": [],
+    "gamma": [],
+    "I_Dn": []
+   },
+   "expect": {
+    "Ffs_bati_dir": 0.2,
+    "Ffs_bati_dif": 0.4,
+    "F_fs_b": 0.29555555555555557
+   },
+   "intermediate": {
+    "F_dir_typical": 0.213997113997114,
+    "F_dif_typical": 0.37516233766233764
+   }
+  },
+  {
+   "id": "reader-program-13",
+   "why": "The slats of the figure, for a window between the entries of the table",
+   "origin": "independent-reading",
+   "note": "The inputs were chosen by the author of the component. The factors come from the program of the blind reader, who had not seen it. The share of the direct sunlight and the last formula were added by the author.",
+   "given": {
+    "conditions": "C-ch",
+    "slats": "typical",
+    "L": 2.1,
+    "H": 1.4,
+    "d_pext": 0.3,
+    "theta": 340,
+    "L_lame": 0.15,
+    "e_lame": 0.01,
+    "tau_0": 0,
+    "tau_15": 0,
+    "tau_30": 0,
+    "tau_45": 0,
+    "tau_60": 0,
+    "tau_75": 0,
+    "tau_ciel": 0,
+    "tau_sol": 0,
+    "t": [],
+    "psi": [],
+    "gamma": [],
+    "I_Dn": []
+   },
+   "expect": {
+    "Ffs_bati_dir": 0.25,
+    "Ffs_bati_dif": 0.35,
+    "F_fs_b": 0.2972222222222222
+   },
+   "intermediate": {
+    "F_dir_typical": 0.23282828282828283,
+    "F_dif_typical": 0.33545454545454545
+   }
+  },
+  {
+   "id": "reader-program-14",
+   "why": "The slats of the figure, for a window between the entries of the table",
+   "origin": "independent-reading",
+   "note": "The inputs were chosen by the author of the component. The factors come from the program of the blind reader, who had not seen it. The share of the direct sunlight and the last formula were added by the author.",
+   "given": {
+    "conditions": "E",
+    "slats": "typical",
+    "L": 0.9,
+    "H": 2.2,
+    "d_pext": 0.06,
+    "theta": 60,
+    "L_lame": 0.15,
+    "e_lame": 0.01,
+    "tau_0": 0,
+    "tau_15": 0,
+    "tau_30": 0,
+    "tau_45": 0,
+    "tau_60": 0,
+    "tau_75": 0,
+    "tau_ciel": 0,
+    "tau_sol": 0,
+    "t": [],
+    "psi": [],
+    "gamma": [],
+    "I_Dn": []
+   },
+   "expect": {
+    "Ffs_bati_dir": 0.25,
+    "Ffs_bati_dif": 0.45,
+    "F_fs_b": 0.36333333333333334
+   },
+   "intermediate": {
+    "F_dir_typical": 0.2267921146953405,
+    "F_dif_typical": 0.46012544802867383
+   }
+  },
+  {
+   "id": "reader-program-15",
+   "why": "The slats of the figure, for a window between the entries of the table",
+   "origin": "independent-reading",
+   "note": "The inputs were chosen by the author of the component. The factors come from the program of the blind reader, who had not seen it. The share of the direct sunlight and the last formula were added by the author.",
+   "given": {
+    "conditions": "C-clim",
+    "slats": "typical",
+    "L": 1.5,
+    "H": 1.5,
+    "d_pext": 0.05,
+    "theta": 130,
+    "L_lame": 0.15,
+    "e_lame": 0.01,
+    "tau_0": 0,
+    "tau_15": 0,
+    "tau_30": 0,
+    "tau_45": 0,
+    "tau_60": 0,
+    "tau_75": 0,
+    "tau_ciel": 0,
+    "tau_sol": 0,
+    "t": [],
+    "psi": [],
+    "gamma": [],
+    "I_Dn": []
+   },
+   "expect": {
+    "Ffs_bati_dir": 0.25,
+    "Ffs_bati_dif": 0.45,
+    "F_fs_b": 0.39555555555555555
+   },
+   "intermediate": {
+    "F_dir_typical": 0.25555555555555554,
+    "F_dif_typical": 0.4722222222222222
+   }
+  },
+  {
+   "id": "reader-program-16",
+   "why": "The slats of the figure, for a window between the entries of the table",
+   "origin": "independent-reading",
+   "note": "The inputs were chosen by the author of the component. The factors come from the program of the blind reader, who had not seen it. The share of the direct sunlight and the last formula were added by the author.",
+   "given": {
+    "conditions": "E",
+    "slats": "typical",
+    "L": 1.2,
+    "H": 1.5,
+    "d_pext": 0.05,
+    "theta": 200,
+    "L_lame": 0.15,
+    "e_lame": 0.01,
+    "tau_0": 0,
+    "tau_15": 0,
+    "tau_30": 0,
+    "tau_45": 0,
+    "tau_60": 0,
+    "tau_75": 0,
+    "tau_ciel": 0,
+    "tau_sol": 0,
+    "t": [],
+    "psi": [],
+    "gamma": [],
+    "I_Dn": []
+   },
+   "expect": {
+    "Ffs_bati_dir": 0.2,
+    "Ffs_bati_dif": 0.45,
+    "F_fs_b": 0.4152777777777778
+   },
+   "intermediate": {
+    "F_dir_typical": 0.20092592592592592,
+    "F_dif_typical": 0.4675925925925926
+   }
+  },
+  {
+   "id": "reader-program-17",
+   "why": "The slats of the figure, for a window between the entries of the table",
+   "origin": "independent-reading",
+   "note": "The inputs were chosen by the author of the component. The factors come from the program of the blind reader, who had not seen it. The share of the direct sunlight and the last formula were added by the author.",
+   "given": {
+    "conditions": "C-ch",
+    "slats": "typical",
+    "L": 1.9,
+    "H": 0.9,
+    "d_pext": 0.1,
+    "theta": 310,
+    "L_lame": 0.15,
+    "e_lame": 0.01,
+    "tau_0": 0,
+    "tau_15": 0,
+    "tau_30": 0,
+    "tau_45": 0,
+    "tau_60": 0,
+    "tau_75": 0,
+    "tau_ciel": 0,
+    "tau_sol": 0,
+    "t": [],
+    "psi": [],
+    "gamma": [],
+    "I_Dn": []
+   },
+   "expect": {
+    "Ffs_bati_dir": 0.3,
+    "Ffs_bati_dif": 0.45,
+    "F_fs_b": 0.37583333333333335
+   },
+   "intermediate": {
+    "F_dir_typical": 0.30238095238095236,
+    "F_dif_typical": 0.42564935064935067
+   }
+  },
+  {
+   "id": "reader-program-18",
+   "why": "The slats of the figure, for a window between the entries of the table",
+   "origin": "independent-reading",
+   "note": "The inputs were chosen by the author of the component. The factors come from the program of the blind reader, who had not seen it. The share of the direct sunlight and the last formula were added by the author.",
+   "given": {
+    "conditions": "C-clim",
+    "slats": "typical",
+    "L": 0.9,
+    "H": 0.9,
+    "d_pext": 0.4,
+    "theta": 175,
+    "L_lame": 0.15,
+    "e_lame": 0.01,
+    "tau_0": 0,
+    "tau_15": 0,
+    "tau_30": 0,
+    "tau_45": 0,
+    "tau_60": 0,
+    "tau_75": 0,
+    "tau_ciel": 0,
+    "tau_sol": 0,
+    "t": [],
+    "psi": [],
+    "gamma": [],
+    "I_Dn": []
+   },
+   "expect": {
+    "Ffs_bati_dir": 0.05,
+    "Ffs_bati_dif": 0.3,
+    "F_fs_b": 0.28194444444444444
+   },
+   "intermediate": {
+    "F_dir_typical": 0.058333333333333334,
+    "F_dif_typical": 0.3
+   }
+  },
+  {
+   "id": "reader-program-19",
+   "why": "The slats of the figure, for a window between the entries of the table",
+   "origin": "independent-reading",
+   "note": "The inputs were chosen by the author of the component. The factors come from the program of the blind reader, who had not seen it. The share of the direct sunlight and the last formula were added by the author.",
+   "given": {
+    "conditions": "E",
+    "slats": "typical",
+    "L": 1.4,
+    "H": 1.4,
+    "d_pext": 0.09,
+    "theta": 5,
+    "L_lame": 0.15,
+    "e_lame": 0.01,
+    "tau_0": 0,
+    "tau_15": 0,
+    "tau_30": 0,
+    "tau_45": 0,
+    "tau_60": 0,
+    "tau_75": 0,
+    "tau_ciel": 0,
+    "tau_sol": 0,
+    "t": [],
+    "psi": [],
+    "gamma": [],
+    "I_Dn": []
+   },
+   "expect": {
+    "Ffs_bati_dir": 0.05,
+    "Ffs_bati_dif": 0.45,
+    "F_fs_b": 0.28888888888888886
+   },
+   "intermediate": {
+    "F_dir_typical": 0.06604938271604938,
+    "F_dif_typical": 0.4521604938271605
+   }
+  },
+  {
+   "id": "reader-program-20",
+   "why": "The slats of the figure, for a window between the entries of the table",
+   "origin": "independent-reading",
+   "note": "The inputs were chosen by the author of the component. The factors come from the program of the blind reader, who had not seen it. The share of the direct sunlight and the last formula were added by the author.",
+   "given": {
+    "conditions": "C-ch",
+    "slats": "typical",
+    "L": 2,
+    "H": 2,
+    "d_pext": 0.09,
+    "theta": 95,
+    "L_lame": 0.15,
+    "e_lame": 0.01,
+    "tau_0": 0,
+    "tau_15": 0,
+    "tau_30": 0,
+    "tau_45": 0,
+    "tau_60": 0,
+    "tau_75": 0,
+    "tau_ciel": 0,
+    "tau_sol": 0,
+    "t": [],
+    "psi": [],
+    "gamma": [],
+    "I_Dn": []
+   },
+   "expect": {
+    "Ffs_bati_dir": 0.3,
+    "Ffs_bati_dif": 0.45,
+    "F_fs_b": 0.3858333333333333
+   },
+   "intermediate": {
+    "F_dir_typical": 0.3030864197530864,
+    "F_dif_typical": 0.46141975308641975
+   }
+  },
+  {
+   "id": "reader-program-21",
+   "why": "The slats of the figure, for a window between the entries of the table",
+   "origin": "independent-reading",
+   "note": "The inputs were chosen by the author of the component. The factors come from the program of the blind reader, who had not seen it. The share of the direct sunlight and the last formula were added by the author.",
+   "given": {
+    "conditions": "C-ch",
+    "slats": "typical",
+    "L": 0.8,
+    "H": 1.2,
+    "d_pext": 0.2,
+    "theta": 180,
+    "L_lame": 0.15,
+    "e_lame": 0.01,
+    "tau_0": 0,
+    "tau_15": 0,
+    "tau_30": 0,
+    "tau_45": 0,
+    "tau_60": 0,
+    "tau_75": 0,
+    "tau_ciel": 0,
+    "tau_sol": 0,
+    "t": [],
+    "psi": [],
+    "gamma": [],
+    "I_Dn": []
+   },
+   "expect": {
+    "Ffs_bati_dir": 0.05,
+    "Ffs_bati_dif": 0.3,
+    "F_fs_b": 0.2875
+   },
+   "intermediate": {
+    "F_dir_typical": 0.06636363636363636,
+    "F_dif_typical": 0.3245454545454545
+   }
+  },
+  {
+   "id": "whole-year",
+   "origin": "evaluator",
+   "given": {
+    "conditions": "C-clim",
+    "slats": "own",
+    "L": 1.4,
+    "H": 1.4,
+    "d_pext": 0.1,
+    "theta": 0,
+    "L_lame": 0.15,
+    "e_lame": 0.01,
+    "tau_0": 0.67,
+    "tau_15": 0.58,
+    "tau_30": 0.47,
+    "tau_45": 0.33,
+    "tau_60": 0.09,
+    "tau_75": 0.05,
+    "tau_ciel": 0.42,
+    "tau_sol": 0.79,
+    "t": [
+     300,
+     2000,
+     3700,
+     4600,
+     6700,
+     8200
+    ],
+    "psi": [
+     0,
+     30,
+     -60,
+     45,
+     10,
+     -20
+    ],
+    "gamma": [
+     20,
+     40,
+     50,
+     55,
+     30,
+     15
+    ],
+    "I_Dn": [
+     500,
+     600,
+     700,
+     800,
+     600,
+     300
+    ]
+   },
+   "expect": {
+    "Ffs_bati_dir": 0.35,
+    "Ffs_bati_dif": 0.5,
+    "F_fs_b": 0.4175
+   },
+   "intermediate": {
+    "omega": [
+     20,
+     48.43923742984067,
+     71.2527627489625,
+     66.0725352792411,
+     31.474948889185498,
+     24.81421690459228
+    ],
+    "D_rp": [
+     469.8463103929542,
+     398.04836890136306,
+     224.97566339028876,
+     324.46383013811106,
+     511.72111917146594,
+     272.3020113571106
+    ],
+    "eta": [
+     20,
+     44.09531272666164,
+     67.23952372538336,
+     63.65899893141411,
+     30.38125514247049,
+     15.915265864261169
+    ],
+    "tau_dir": [
+     0.5433333333333333,
+     0.33844374788449133,
+     0.07069460339897768,
+     0.08024266951622903,
+     0.46644161867027545,
+     0.5732880503287514
+    ],
+    "D_rp_etoile": [
+     255.28316198017177,
+     134.71698181028592,
+     15.904565297798367,
+     26.03584389174232,
+     238.6880271341035,
+     156.10748919151547
+    ],
+    "counts": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "sum_etoile": 826.7360693056173,
+    "sum_rp": 2201.3573033512935,
+    "F_BS_dir": 0.3755574199822147,
+    "jeu": 1,
+    "quart": 1,
+    "quart_suivant": 2,
+    "part_quart": 0,
+    "R_dif": 0.3,
+    "R_ref": 0.15,
+    "F_BS_dif": 0.5433333333333333,
+    "Ks": 7,
+    "Ks_table": 7,
+    "colonne": 3,
+    "part_colonne": 0,
+    "ecart": 0,
+    "cote": 1,
+    "part_ligne": 0,
+    "ligne": 1,
+    "ligne_suivante": 4,
+    "F_enc_dir": 0.9,
+    "F_enc_dif": 0.9,
+    "F_dir_brut": 0.3380016779839932,
+    "F_dif_brut": 0.489,
+    "forme": 2,
+    "part_forme": 0,
+    "F_dir_typical": 0.25,
+    "F_dif_typical": 0.45,
+    "F_dir_exact": 0.3380016779839932,
+    "F_dif_exact": 0.489,
+    "F_dir_rond": 0.35,
+    "F_dif_rond": 0.5,
+    "Rfs_dir": 0.55
+   }
+  },
+  {
+   "id": "heating-season",
+   "origin": "evaluator",
+   "given": {
+    "conditions": "C-ch",
+    "slats": "own",
+    "L": 1.4,
+    "H": 1.4,
+    "d_pext": 0.1,
+    "theta": 0,
+    "L_lame": 0.15,
+    "e_lame": 0.01,
+    "tau_0": 0.67,
+    "tau_15": 0.58,
+    "tau_30": 0.47,
+    "tau_45": 0.33,
+    "tau_60": 0.09,
+    "tau_75": 0.05,
+    "tau_ciel": 0.42,
+    "tau_sol": 0.79,
+    "t": [
+     300,
+     2000,
+     3700,
+     4600,
+     6700,
+     8200
+    ],
+    "psi": [
+     0,
+     30,
+     -60,
+     45,
+     10,
+     -20
+    ],
+    "gamma": [
+     20,
+     40,
+     50,
+     55,
+     30,
+     15
+    ],
+    "I_Dn": [
+     500,
+     600,
+     700,
+     800,
+     600,
+     300
+    ]
+   },
+   "expect": {
+    "Ffs_bati_dir": 0.45,
+    "Ffs_bati_dif": 0.5,
+    "F_fs_b": 0.4725
+   },
+   "intermediate": {
+    "omega": [
+     20,
+     48.43923742984067,
+     71.2527627489625,
+     66.0725352792411,
+     31.474948889185498,
+     24.81421690459228
+    ],
+    "D_rp": [
+     469.8463103929542,
+     398.04836890136306,
+     224.97566339028876,
+     324.46383013811106,
+     511.72111917146594,
+     272.3020113571106
+    ],
+    "eta": [
+     20,
+     44.09531272666164,
+     67.23952372538336,
+     63.65899893141411,
+     30.38125514247049,
+     15.915265864261169
+    ],
+    "tau_dir": [
+     0.5433333333333333,
+     0.33844374788449133,
+     0.07069460339897768,
+     0.08024266951622903,
+     0.46644161867027545,
+     0.5732880503287514
+    ],
+    "D_rp_etoile": [
+     255.28316198017177,
+     134.71698181028592,
+     15.904565297798367,
+     26.03584389174232,
+     238.6880271341035,
+     156.10748919151547
+    ],
+    "counts": [
+     1,
+     1,
+     0,
+     0,
+     0,
+     1
+    ],
+    "sum_etoile": 546.1076329819732,
+    "sum_rp": 1140.1966906514278,
+    "F_BS_dir": 0.4789591457855976,
+    "jeu": 1,
+    "quart": 1,
+    "quart_suivant": 2,
+    "part_quart": 0,
+    "R_dif": 0.3,
+    "R_ref": 0.15,
+    "F_BS_dif": 0.5433333333333333,
+    "Ks": 7,
+    "Ks_table": 7,
+    "colonne": 3,
+    "part_colonne": 0,
+    "ecart": 0,
+    "cote": 1,
+    "part_ligne": 0,
+    "ligne": 2,
+    "ligne_suivante": 4,
+    "F_enc_dir": 0.95,
+    "F_enc_dif": 0.9,
+    "F_dir_brut": 0.4550111884963177,
+    "F_dif_brut": 0.489,
+    "forme": 2,
+    "part_forme": 0,
+    "F_dir_typical": 0.35,
+    "F_dif_typical": 0.45,
+    "F_dir_exact": 0.4550111884963177,
+    "F_dif_exact": 0.489,
+    "F_dir_rond": 0.45,
+    "F_dif_rond": 0.5,
+    "Rfs_dir": 0.55
+   }
+  },
+  {
+   "id": "summer",
+   "origin": "evaluator",
+   "given": {
+    "conditions": "E",
+    "slats": "own",
+    "L": 1.4,
+    "H": 1.4,
+    "d_pext": 0.1,
+    "theta": 0,
+    "L_lame": 0.15,
+    "e_lame": 0.01,
+    "tau_0": 0.67,
+    "tau_15": 0.58,
+    "tau_30": 0.47,
+    "tau_45": 0.33,
+    "tau_60": 0.09,
+    "tau_75": 0.05,
+    "tau_ciel": 0.42,
+    "tau_sol": 0.79,
+    "t": [
+     300,
+     2000,
+     3700,
+     4600,
+     6700,
+     8200
+    ],
+    "psi": [
+     0,
+     30,
+     -60,
+     45,
+     10,
+     -20
+    ],
+    "gamma": [
+     20,
+     40,
+     50,
+     55,
+     30,
+     15
+    ],
+    "I_Dn": [
+     500,
+     600,
+     700,
+     800,
+     600,
+     300
+    ]
+   },
+   "expect": {
+    "Ffs_bati_dir": 0.05,
+    "Ffs_bati_dif": 0.5,
+    "F_fs_b": 0.32
+   },
+   "intermediate": {
+    "omega": [
+     20,
+     48.43923742984067,
+     71.2527627489625,
+     66.0725352792411,
+     31.474948889185498,
+     24.81421690459228
+    ],
+    "D_rp": [
+     469.8463103929542,
+     398.04836890136306,
+     224.97566339028876,
+     324.46383013811106,
+     511.72111917146594,
+     272.3020113571106
+    ],
+    "eta": [
+     20,
+     44.09531272666164,
+     67.23952372538336,
+     63.65899893141411,
+     30.38125514247049,
+     15.915265864261169
+    ],
+    "tau_dir": [
+     0.5433333333333333,
+     0.33844374788449133,
+     0.07069460339897768,
+     0.08024266951622903,
+     0.46644161867027545,
+     0.5732880503287514
+    ],
+    "D_rp_etoile": [
+     255.28316198017177,
+     134.71698181028592,
+     15.904565297798367,
+     26.03584389174232,
+     238.6880271341035,
+     156.10748919151547
+    ],
+    "counts": [
+     0,
+     0,
+     1,
+     1,
+     0,
+     0
+    ],
+    "sum_etoile": 41.94040918954069,
+    "sum_rp": 549.4394935283998,
+    "F_BS_dir": 0.07633308068229144,
+    "jeu": 2,
+    "quart": 1,
+    "quart_suivant": 2,
+    "part_quart": 0,
+    "R_dif": 0.4,
+    "R_ref": 0.2,
+    "F_BS_dif": 0.5433333333333333,
+    "Ks": 7,
+    "Ks_table": 7,
+    "colonne": 3,
+    "part_colonne": 0,
+    "ecart": 0,
+    "cote": 1,
+    "part_ligne": 0,
+    "ligne": 3,
+    "ligne_suivante": 4,
+    "F_enc_dir": 0.85,
+    "F_enc_dif": 0.9,
+    "F_dir_brut": 0.06488311857994772,
+    "F_dif_brut": 0.489,
+    "forme": 2,
+    "part_forme": 0,
+    "F_dir_typical": 0.05,
+    "F_dif_typical": 0.45,
+    "F_dir_exact": 0.06488311857994772,
+    "F_dif_exact": 0.489,
+    "F_dir_rond": 0.05,
+    "F_dif_rond": 0.5,
+    "Rfs_dir": 0.4
+   }
+  },
+  {
+   "id": "west",
+   "origin": "evaluator",
+   "given": {
+    "conditions": "C-clim",
+    "slats": "own",
+    "L": 1.4,
+    "H": 1.4,
+    "d_pext": 0.1,
+    "theta": 90,
+    "L_lame": 0.15,
+    "e_lame": 0.01,
+    "tau_0": 0.67,
+    "tau_15": 0.58,
+    "tau_30": 0.47,
+    "tau_45": 0.33,
+    "tau_60": 0.09,
+    "tau_75": 0.05,
+    "tau_ciel": 0.42,
+    "tau_sol": 0.79,
+    "t": [
+     300,
+     2000,
+     3700,
+     4600,
+     6700,
+     8200
+    ],
+    "psi": [
+     0,
+     30,
+     -60,
+     45,
+     10,
+     -20
+    ],
+    "gamma": [
+     20,
+     40,
+     50,
+     55,
+     30,
+     15
+    ],
+    "I_Dn": [
+     500,
+     600,
+     700,
+     800,
+     600,
+     300
+    ]
+   },
+   "expect": {
+    "Ffs_bati_dir": 0.1,
+    "Ffs_bati_dif": 0.45,
+    "F_fs_b": 0.2925
+   },
+   "intermediate": {
+    "omega": [
+     90,
+     67.478987881889,
+     90,
+     66.0725352792411,
+     81.35083489471242,
+     90
+    ],
+    "D_rp": [
+     0,
+     229.8133329356934,
+     0,
+     324.46383013811106,
+     90.23023990826118,
+     0
+    ],
+    "eta": [
+     90,
+     59.210266971167854,
+     90,
+     63.65899893141411,
+     73.26042247261286,
+     90
+    ],
+    "tau_dir": [
+     0,
+     0.10263572846131437,
+     0,
+     0.08024266951622903,
+     0.054638873406365696,
+     0
+    ],
+    "D_rp_etoile": [
+     0,
+     23.587058835977462,
+     0,
+     26.03584389174232,
+     4.930078655773488,
+     0
+    ],
+    "counts": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "sum_etoile": 54.552981383493275,
+    "sum_rp": 644.5074029820656,
+    "F_BS_dir": 0.08464290888061574,
+    "jeu": 1,
+    "quart": 2,
+    "quart_suivant": 3,
+    "part_quart": 0,
+    "R_dif": 0.4,
+    "R_ref": 0.15,
+    "F_BS_dif": 0.5209090909090909,
+    "Ks": 7,
+    "Ks_table": 7,
+    "colonne": 3,
+    "part_colonne": 0,
+    "ecart": 90,
+    "cote": 2,
+    "part_ligne": 0,
+    "ligne": 4,
+    "ligne_suivante": 5,
+    "F_enc_dir": 0.9,
+    "F_enc_dif": 0.9,
+    "F_dir_brut": 0.07617861799255417,
+    "F_dif_brut": 0.4688181818181818,
+    "forme": 2,
+    "part_forme": 0,
+    "F_dir_typical": 0.3,
+    "F_dif_typical": 0.45,
+    "F_dir_exact": 0.07617861799255417,
+    "F_dif_exact": 0.4688181818181818,
+    "F_dir_rond": 0.1,
+    "F_dif_rond": 0.45,
+    "Rfs_dir": 0.45
+   }
+  },
+  {
+   "id": "south-east",
+   "origin": "evaluator",
+   "given": {
+    "conditions": "C-clim",
+    "slats": "own",
+    "L": 1.4,
+    "H": 1.4,
+    "d_pext": 0.1,
+    "theta": 315,
+    "L_lame": 0.15,
+    "e_lame": 0.01,
+    "tau_0": 0.67,
+    "tau_15": 0.58,
+    "tau_30": 0.47,
+    "tau_45": 0.33,
+    "tau_60": 0.09,
+    "tau_75": 0.05,
+    "tau_ciel": 0.42,
+    "tau_sol": 0.79,
+    "t": [
+     300,
+     2000,
+     3700,
+     4600,
+     6700,
+     8200
+    ],
+    "psi": [
+     0,
+     30,
+     -60,
+     45,
+     10,
+     -20
+    ],
+    "gamma": [
+     20,
+     40,
+     50,
+     55,
+     30,
+     15
+    ],
+    "I_Dn": [
+     500,
+     600,
+     700,
+     800,
+     600,
+     300
+    ]
+   },
+   "expect": {
+    "Ffs_bati_dir": 0.3,
+    "Ffs_bati_dif": 0.5,
+    "F_fs_b": 0.4
+   },
+   "intermediate": {
+    "omega": [
+     48.35885673209021,
+     78.56437017985101,
+     51.61919811386498,
+     90,
+     60.21599015910804,
+     28.90455563305444
+    ],
+    "D_rp": [
+     332.23151219433737,
+     118.9601347644877,
+     434.61960711039194,
+     0,
+     298.0390589352924,
+     262.62782941967794
+    ],
+    "eta": [
+     27.236313475170725,
+     72.85769858435174,
+     50.97495647538837,
+     90,
+     45.18786940844074,
+     16.470272920327904
+    ],
+    "tau_dir": [
+     0.4902670345154147,
+     0.05571280377506204,
+     0.23440069639378608,
+     0,
+     0.3269940894649482,
+     0.569217998584262
+    ],
+    "D_rp_etoile": [
+     162.8821582560896,
+     6.62760264518884,
+     101.87513857306956,
+     0,
+     97.45701070153599,
+     149.49248743479805
+    ],
+    "counts": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "sum_etoile": 518.334397610682,
+    "sum_rp": 1446.4781424241874,
+    "F_BS_dir": 0.35834236440102235,
+    "jeu": 1,
+    "quart": 4,
+    "quart_suivant": 1,
+    "part_quart": 0.5,
+    "R_dif": 0.35,
+    "R_ref": 0.175,
+    "F_BS_dif": 0.5433333333333333,
+    "Ks": 7,
+    "Ks_table": 7,
+    "colonne": 3,
+    "part_colonne": 0,
+    "ecart": 45,
+    "cote": 1,
+    "part_ligne": 0.5,
+    "ligne": 1,
+    "ligne_suivante": 4,
+    "F_enc_dir": 0.9,
+    "F_enc_dif": 0.9,
+    "F_dir_brut": 0.3225081279609201,
+    "F_dif_brut": 0.489,
+    "forme": 2,
+    "part_forme": 0,
+    "F_dir_typical": 0.275,
+    "F_dif_typical": 0.45,
+    "F_dir_exact": 0.3225081279609201,
+    "F_dif_exact": 0.489,
+    "F_dir_rond": 0.3,
+    "F_dif_rond": 0.5,
+    "Rfs_dir": 0.5
+   }
+  },
+  {
+   "id": "north-with-a-low-sun",
+   "origin": "evaluator",
+   "given": {
+    "conditions": "C-clim",
+    "slats": "own",
+    "L": 1.4,
+    "H": 1.4,
+    "d_pext": 0.1,
+    "theta": 180,
+    "L_lame": 0.15,
+    "e_lame": 0.01,
+    "tau_0": 0.67,
+    "tau_15": 0.58,
+    "tau_30": 0.47,
+    "tau_45": 0.33,
+    "tau_60": 0.09,
+    "tau_75": 0.05,
+    "tau_ciel": 0.42,
+    "tau_sol": 0.79,
+    "t": [
+     300,
+     2000,
+     3700,
+     4600,
+     6700,
+     8200
+    ],
+    "psi": [
+     110,
+     120,
+     -130,
+     125,
+     100,
+     -110
+    ],
+    "gamma": [
+     20,
+     40,
+     50,
+     55,
+     30,
+     15
+    ],
+    "I_Dn": [
+     500,
+     600,
+     700,
+     800,
+     600,
+     300
+    ]
+   },
+   "expect": {
+    "Ffs_bati_dir": 0.05,
+    "Ffs_bati_dif": 0.5,
+    "F_fs_b": 0.4775
+   },
+   "intermediate": {
+    "omega": [
+     71.2527627489625,
+     67.478987881889,
+     65.59550266211437,
+     70.79252027465584,
+     81.35083489471242,
+     70.70900286402909
+    ],
+    "D_rp": [
+     160.69690242163483,
+     229.8133329356934,
+     289.22313781657436,
+     263.1919426697325,
+     90.23023990826118,
+     99.10982686480564
+    ],
+    "eta": [
+     46.78082110628582,
+     59.210266971167854,
+     61.659225576666806,
+     68.11849318158724,
+     73.26042247261286,
+     38.07625062677872
+    ],
+    "tau_dir": [
+     0.3015068622994268,
+     0.10263572846131437,
+     0.08557539846222184,
+     0.0683506848491007,
+     0.054638873406365696,
+     0.39462166081673195
+    ],
+    "D_rp_etoile": [
+     48.451218830384285,
+     23.587058835977462,
+     24.750385263147457,
+     17.98934952824147,
+     4.930078655773488,
+     39.11088448064836
+    ],
+    "counts": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "sum_etoile": 158.8189755941725,
+    "sum_rp": 1132.265382616702,
+    "F_BS_dir": 0.1402665647404469,
+    "jeu": 1,
+    "quart": 3,
+    "quart_suivant": 4,
+    "part_quart": 0,
+    "R_dif": 0.65,
+    "R_ref": 0.3,
+    "F_BS_dif": 0.5368421052631579,
+    "Ks": 7,
+    "Ks_table": 7,
+    "colonne": 3,
+    "part_colonne": 0,
+    "ecart": 180,
+    "cote": 2,
+    "part_ligne": 1,
+    "ligne": 4,
+    "ligne_suivante": 5,
+    "F_enc_dir": 0.35,
+    "F_enc_dif": 0.9,
+    "F_dir_brut": 0.04909329765915642,
+    "F_dif_brut": 0.4831578947368421,
+    "forme": 2,
+    "part_forme": 0,
+    "F_dir_typical": 0.15,
+    "F_dif_typical": 0.45,
+    "F_dir_exact": 0.04909329765915642,
+    "F_dif_exact": 0.4831578947368421,
+    "F_dir_rond": 0.05,
+    "F_dif_rond": 0.5,
+    "Rfs_dir": 0.05
+   }
+  },
+  {
+   "id": "first-and-last-hours-of-the-seasons",
+   "origin": "evaluator",
+   "given": {
+    "conditions": "C-ch",
+    "slats": "own",
+    "L": 1.4,
+    "H": 1.4,
+    "d_pext": 0.1,
+    "theta": 0,
+    "L_lame": 0.15,
+    "e_lame": 0.01,
+    "tau_0": 0.67,
+    "tau_15": 0.58,
+    "tau_30": 0.47,
+    "tau_45": 0.33,
+    "tau_60": 0.09,
+    "tau_75": 0.05,
+    "tau_ciel": 0.42,
+    "tau_sol": 0.79,
+    "t": [
+     1,
+     2880,
+     2881,
+     7296,
+     7297,
+     8760
+    ],
+    "psi": [
+     0,
+     30,
+     -60,
+     45,
+     10,
+     -20
+    ],
+    "gamma": [
+     5,
+     20,
+     40,
+     50,
+     30,
+     70
+    ],
+    "I_Dn": [
+     500,
+     600,
+     700,
+     800,
+     600,
+     300
+    ]
+   },
+   "expect": {
+    "Ffs_bati_dir": 0.5,
+    "Ffs_bati_dif": 0.5,
+    "F_fs_b": 0.5
+   },
+   "intermediate": {
+    "omega": [
+     5,
+     35.53134776280418,
+     67.478987881889,
+     62.96597916017514,
+     31.474948889185498,
+     71.2527627489625
+    ],
+    "D_rp": [
+     498.09734904587276,
+     488.2786088096242,
+     268.1155550916423,
+     363.61558213763493,
+     511.72111917146594,
+     96.4181414529809
+    ],
+    "eta": [
+     5,
+     22.795877258858475,
+     59.210266971167854,
+     59.31794382356658,
+     30.38125514247049,
+     71.11827876909314
+    ],
+    "tau_dir": [
+     0.64,
+     0.5228302334350379,
+     0.10263572846131437,
+     0.1009128988229347,
+     0.46644161867027545,
+     0.06035125661575165
+    ],
+    "D_rp_etoile": [
+     318.78230338935856,
+     255.28681902527137,
+     27.518235308640374,
+     36.69350245069766,
+     238.6880271341035,
+     5.818955997242692
+    ],
+    "counts": [
+     1,
+     1,
+     0,
+     0,
+     1,
+     1
+    ],
+    "sum_etoile": 818.5761055459761,
+    "sum_rp": 1594.5152184799438,
+    "F_BS_dir": 0.5133698920266984,
+    "jeu": 1,
+    "quart": 1,
+    "quart_suivant": 2,
+    "part_quart": 0,
+    "R_dif": 0.3,
+    "R_ref": 0.15,
+    "F_BS_dif": 0.5433333333333333,
+    "Ks": 7,
+    "Ks_table": 7,
+    "colonne": 3,
+    "part_colonne": 0,
+    "ecart": 0,
+    "cote": 1,
+    "part_ligne": 0,
+    "ligne": 2,
+    "ligne_suivante": 4,
+    "F_enc_dir": 0.95,
+    "F_enc_dif": 0.9,
+    "F_dir_brut": 0.48770139742536345,
+    "F_dif_brut": 0.489,
+    "forme": 2,
+    "part_forme": 0,
+    "F_dir_typical": 0.35,
+    "F_dif_typical": 0.45,
+    "F_dir_exact": 0.48770139742536345,
+    "F_dif_exact": 0.489,
+    "F_dir_rond": 0.5,
+    "F_dif_rond": 0.5,
+    "Rfs_dir": 0.55
+   }
+  },
+  {
+   "id": "first-and-last-hours-of-the-summer",
+   "origin": "evaluator",
+   "given": {
+    "conditions": "E",
+    "slats": "own",
+    "L": 1.4,
+    "H": 1.4,
+    "d_pext": 0.1,
+    "theta": 0,
+    "L_lame": 0.15,
+    "e_lame": 0.01,
+    "tau_0": 0.67,
+    "tau_15": 0.58,
+    "tau_30": 0.47,
+    "tau_45": 0.33,
+    "tau_60": 0.09,
+    "tau_75": 0.05,
+    "tau_ciel": 0.42,
+    "tau_sol": 0.79,
+    "t": [
+     3624,
+     3625,
+     5832,
+     5833,
+     6000,
+     7000
+    ],
+    "psi": [
+     0,
+     30,
+     -60,
+     45,
+     10,
+     -20
+    ],
+    "gamma": [
+     5,
+     20,
+     40,
+     50,
+     30,
+     70
+    ],
+    "I_Dn": [
+     500,
+     600,
+     700,
+     800,
+     600,
+     300
+    ]
+   },
+   "expect": {
+    "Ffs_bati_dir": 0.3,
+    "Ffs_bati_dif": 0.5,
+    "F_fs_b": 0.42
+   },
+   "intermediate": {
+    "omega": [
+     5,
+     35.53134776280418,
+     67.478987881889,
+     62.96597916017514,
+     31.474948889185498,
+     71.2527627489625
+    ],
+    "D_rp": [
+     498.09734904587276,
+     488.2786088096242,
+     268.1155550916423,
+     363.61558213763493,
+     511.72111917146594,
+     96.4181414529809
+    ],
+    "eta": [
+     5,
+     22.795877258858475,
+     59.210266971167854,
+     59.31794382356658,
+     30.38125514247049,
+     71.11827876909314
+    ],
+    "tau_dir": [
+     0.64,
+     0.5228302334350379,
+     0.10263572846131437,
+     0.1009128988229347,
+     0.46644161867027545,
+     0.06035125661575165
+    ],
+    "D_rp_etoile": [
+     318.78230338935856,
+     255.28681902527137,
+     27.518235308640374,
+     36.69350245069766,
+     238.6880271341035,
+     5.818955997242692
+    ],
+    "counts": [
+     0,
+     1,
+     1,
+     0,
+     0,
+     0
+    ],
+    "sum_etoile": 282.80505433391176,
+    "sum_rp": 756.3941639012666,
+    "F_BS_dir": 0.3738858228033959,
+    "jeu": 2,
+    "quart": 1,
+    "quart_suivant": 2,
+    "part_quart": 0,
+    "R_dif": 0.4,
+    "R_ref": 0.2,
+    "F_BS_dif": 0.5433333333333333,
+    "Ks": 7,
+    "Ks_table": 7,
+    "colonne": 3,
+    "part_colonne": 0,
+    "ecart": 0,
+    "cote": 1,
+    "part_ligne": 0,
+    "ligne": 3,
+    "ligne_suivante": 4,
+    "F_enc_dir": 0.85,
+    "F_enc_dif": 0.9,
+    "F_dir_brut": 0.3178029493828865,
+    "F_dif_brut": 0.489,
+    "forme": 2,
+    "part_forme": 0,
+    "F_dir_typical": 0.05,
+    "F_dif_typical": 0.45,
+    "F_dir_exact": 0.3178029493828865,
+    "F_dif_exact": 0.489,
+    "F_dir_rond": 0.3,
+    "F_dif_rond": 0.5,
+    "Rfs_dir": 0.4
+   }
+  },
+  {
+   "id": "sun-beside-the-wall",
+   "origin": "evaluator",
+   "given": {
+    "conditions": "C-clim",
+    "slats": "own",
+    "L": 1.4,
+    "H": 1.4,
+    "d_pext": 0.1,
+    "theta": 0,
+    "L_lame": 0.15,
+    "e_lame": 0.01,
+    "tau_0": 0.67,
+    "tau_15": 0.58,
+    "tau_30": 0.47,
+    "tau_45": 0.33,
+    "tau_60": 0.09,
+    "tau_75": 0.05,
+    "tau_ciel": 0.42,
+    "tau_sol": 0.79,
+    "t": [
+     300,
+     2000,
+     3700,
+     4600,
+     6700,
+     8200
+    ],
+    "psi": [
+     90,
+     -90,
+     0,
+     0,
+     0,
+     0
+    ],
+    "gamma": [
+     20,
+     40,
+     50,
+     55,
+     30,
+     15
+    ],
+    "I_Dn": [
+     500,
+     600,
+     700,
+     800,
+     600,
+     300
+    ]
+   },
+   "expect": {
+    "Ffs_bati_dir": 0.3,
+    "Ffs_bati_dif": 0.5,
+    "F_fs_b": 0.39
+   },
+   "intermediate": {
+    "omega": [
+     90,
+     90,
+     50,
+     55,
+     30,
+     15
+    ],
+    "D_rp": [
+     0,
+     0,
+     449.9513267805775,
+     458.86114908083687,
+     519.6152422706632,
+     289.7777478867205
+    ],
+    "eta": [
+     90,
+     90,
+     50,
+     55,
+     30,
+     15
+    ],
+    "tau_dir": [
+     0,
+     0,
+     0.25,
+     0.17,
+     0.47,
+     0.58
+    ],
+    "D_rp_etoile": [
+     0,
+     0,
+     112.48783169514438,
+     78.00639534374227,
+     244.2191638672117,
+     168.07109377429788
+    ],
+    "counts": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "sum_etoile": 602.7844846803962,
+    "sum_rp": 1718.205466018798,
+    "F_BS_dir": 0.3508221202887277,
+    "jeu": 1,
+    "quart": 1,
+    "quart_suivant": 2,
+    "part_quart": 0,
+    "R_dif": 0.3,
+    "R_ref": 0.15,
+    "F_BS_dif": 0.5433333333333333,
+    "Ks": 7,
+    "Ks_table": 7,
+    "colonne": 3,
+    "part_colonne": 0,
+    "ecart": 0,
+    "cote": 1,
+    "part_ligne": 0,
+    "ligne": 1,
+    "ligne_suivante": 4,
+    "F_enc_dir": 0.9,
+    "F_enc_dif": 0.9,
+    "F_dir_brut": 0.31573990825985493,
+    "F_dif_brut": 0.489,
+    "forme": 2,
+    "part_forme": 0,
+    "F_dir_typical": 0.25,
+    "F_dif_typical": 0.45,
+    "F_dir_exact": 0.31573990825985493,
+    "F_dif_exact": 0.489,
+    "F_dir_rond": 0.3,
+    "F_dif_rond": 0.5,
+    "Rfs_dir": 0.55
+   }
+  },
+  {
+   "id": "sun-behind-the-wall",
+   "origin": "evaluator",
+   "given": {
+    "conditions": "C-clim",
+    "slats": "own",
+    "L": 1.4,
+    "H": 1.4,
+    "d_pext": 0.1,
+    "theta": 0,
+    "L_lame": 0.15,
+    "e_lame": 0.01,
+    "tau_0": 0.67,
+    "tau_15": 0.58,
+    "tau_30": 0.47,
+    "tau_45": 0.33,
+    "tau_60": 0.09,
+    "tau_75": 0.05,
+    "tau_ciel": 0.42,
+    "tau_sol": 0.79,
+    "t": [
+     300,
+     2000,
+     3700,
+     4600,
+     6700,
+     8200
+    ],
+    "psi": [
+     180,
+     -120,
+     0,
+     0,
+     0,
+     0
+    ],
+    "gamma": [
+     20,
+     40,
+     50,
+     55,
+     30,
+     15
+    ],
+    "I_Dn": [
+     500,
+     600,
+     700,
+     800,
+     600,
+     300
+    ]
+   },
+   "expect": {
+    "Ffs_bati_dir": 0.3,
+    "Ffs_bati_dif": 0.5,
+    "F_fs_b": 0.39
+   },
+   "intermediate": {
+    "omega": [
+     90,
+     90,
+     50,
+     55,
+     30,
+     15
+    ],
+    "D_rp": [
+     0,
+     0,
+     449.9513267805775,
+     458.86114908083687,
+     519.6152422706632,
+     289.7777478867205
+    ],
+    "eta": [
+     90,
+     90,
+     50,
+     55,
+     30,
+     15
+    ],
+    "tau_dir": [
+     0,
+     0,
+     0.25,
+     0.17,
+     0.47,
+     0.58
+    ],
+    "D_rp_etoile": [
+     0,
+     0,
+     112.48783169514438,
+     78.00639534374227,
+     244.2191638672117,
+     168.07109377429788
+    ],
+    "counts": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "sum_etoile": 602.7844846803962,
+    "sum_rp": 1718.205466018798,
+    "F_BS_dir": 0.3508221202887277,
+    "jeu": 1,
+    "quart": 1,
+    "quart_suivant": 2,
+    "part_quart": 0,
+    "R_dif": 0.3,
+    "R_ref": 0.15,
+    "F_BS_dif": 0.5433333333333333,
+    "Ks": 7,
+    "Ks_table": 7,
+    "colonne": 3,
+    "part_colonne": 0,
+    "ecart": 0,
+    "cote": 1,
+    "part_ligne": 0,
+    "ligne": 1,
+    "ligne_suivante": 4,
+    "F_enc_dir": 0.9,
+    "F_enc_dif": 0.9,
+    "F_dir_brut": 0.31573990825985493,
+    "F_dif_brut": 0.489,
+    "forme": 2,
+    "part_forme": 0,
+    "F_dir_typical": 0.25,
+    "F_dif_typical": 0.45,
+    "F_dir_exact": 0.31573990825985493,
+    "F_dif_exact": 0.489,
+    "F_dir_rond": 0.3,
+    "F_dif_rond": 0.5,
+    "Rfs_dir": 0.55
+   }
+  },
+  {
+   "id": "sun-below-the-horizon",
+   "origin": "evaluator",
+   "given": {
+    "conditions": "C-clim",
+    "slats": "own",
+    "L": 1.4,
+    "H": 1.4,
+    "d_pext": 0.1,
+    "theta": 0,
+    "L_lame": 0.15,
+    "e_lame": 0.01,
+    "tau_0": 0.67,
+    "tau_15": 0.58,
+    "tau_30": 0.47,
+    "tau_45": 0.33,
+    "tau_60": 0.09,
+    "tau_75": 0.05,
+    "tau_ciel": 0.42,
+    "tau_sol": 0.79,
+    "t": [
+     300,
+     2000,
+     3700,
+     4600,
+     6700,
+     8200
+    ],
+    "psi": [
+     0,
+     30,
+     -60,
+     45,
+     10,
+     -20
+    ],
+    "gamma": [
+     -2,
+     40,
+     50,
+     55,
+     30,
+     15
+    ],
+    "I_Dn": [
+     500,
+     600,
+     700,
+     800,
+     600,
+     300
+    ]
+   },
+   "expect": {
+    "Ffs_bati_dir": 0.35,
+    "Ffs_bati_dif": 0.5,
+    "F_fs_b": 0.4175
+   },
+   "intermediate": {
+    "omega": [
+     2,
+     48.43923742984067,
+     71.2527627489625,
+     66.0725352792411,
+     31.474948889185498,
+     24.81421690459228
+    ],
+    "D_rp": [
+     499.69541350954785,
+     398.04836890136306,
+     224.97566339028876,
+     324.46383013811106,
+     511.72111917146594,
+     272.3020113571106
+    ],
+    "eta": [
+     -2,
+     44.09531272666164,
+     67.23952372538336,
+     63.65899893141411,
+     30.38125514247049,
+     15.915265864261169
+    ],
+    "tau_dir": [
+     0.67,
+     0.33844374788449133,
+     0.07069460339897768,
+     0.08024266951622903,
+     0.46644161867027545,
+     0.5732880503287514
+    ],
+    "D_rp_etoile": [
+     334.7959270513971,
+     134.71698181028592,
+     15.904565297798367,
+     26.03584389174232,
+     238.6880271341035,
+     156.10748919151547
+    ],
+    "counts": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "sum_etoile": 906.2488343768426,
+    "sum_rp": 2231.206406467887,
+    "F_BS_dir": 0.40616987821018335,
+    "jeu": 1,
+    "quart": 1,
+    "quart_suivant": 2,
+    "part_quart": 0,
+    "R_dif": 0.3,
+    "R_ref": 0.15,
+    "F_BS_dif": 0.5433333333333333,
+    "Ks": 7,
+    "Ks_table": 7,
+    "colonne": 3,
+    "part_colonne": 0,
+    "ecart": 0,
+    "cote": 1,
+    "part_ligne": 0,
+    "ligne": 1,
+    "ligne_suivante": 4,
+    "F_enc_dir": 0.9,
+    "F_enc_dif": 0.9,
+    "F_dir_brut": 0.365552890389165,
+    "F_dif_brut": 0.489,
+    "forme": 2,
+    "part_forme": 0,
+    "F_dir_typical": 0.25,
+    "F_dif_typical": 0.45,
+    "F_dir_exact": 0.365552890389165,
+    "F_dif_exact": 0.489,
+    "F_dir_rond": 0.35,
+    "F_dif_rond": 0.5,
+    "Rfs_dir": 0.55
+   }
+  },
+  {
+   "id": "high-sun",
+   "origin": "evaluator",
+   "given": {
+    "conditions": "C-clim",
+    "slats": "own",
+    "L": 1.4,
+    "H": 1.4,
+    "d_pext": 0.1,
+    "theta": 0,
+    "L_lame": 0.15,
+    "e_lame": 0.01,
+    "tau_0": 0.67,
+    "tau_15": 0.58,
+    "tau_30": 0.47,
+    "tau_45": 0.33,
+    "tau_60": 0.09,
+    "tau_75": 0.05,
+    "tau_ciel": 0.42,
+    "tau_sol": 0.79,
+    "t": [
+     300,
+     2000,
+     3700,
+     4600,
+     6700,
+     8200
+    ],
+    "psi": [
+     0,
+     30,
+     -60,
+     45,
+     10,
+     -20
+    ],
+    "gamma": [
+     80,
+     85,
+     89,
+     76,
+     78,
+     90
+    ],
+    "I_Dn": [
+     500,
+     600,
+     700,
+     800,
+     600,
+     300
+    ]
+   },
+   "expect": {
+    "Ffs_bati_dir": 0.05,
+    "Ffs_bati_dif": 0.5,
+    "F_fs_b": 0.2525
+   },
+   "intermediate": {
+    "omega": [
+     80,
+     85.67124998684481,
+     89.5000190389512,
+     80.15027634097488,
+     78.18495707295168,
+     90
+    ],
+    "D_rp": [
+     86.82408883346517,
+     45.287452383104,
+     6.108342253049229,
+     136.85169031682324,
+     122.8518270355239,
+     0
+    ],
+    "eta": [
+     80,
+     85.66712604792846,
+     89.49996191992263,
+     80.0014147232256,
+     78.17713805371436,
+     90
+    ],
+    "tau_dir": [
+     0.03333333333333333,
+     0.01444291317357179,
+     0.0016667936002579273,
+     0.03332861758924804,
+     0.03940953982095212,
+     0
+    ],
+    "D_rp_etoile": [
+     2.894136294448839,
+     0.654082742621438,
+     0.010181345775567544,
+     4.5610776530115995,
+     4.841533969633201,
+     0
+    ],
+    "counts": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "sum_etoile": 12.961012005490645,
+    "sum_rp": 397.9234008219655,
+    "F_BS_dir": 0.03257162554078974,
+    "jeu": 1,
+    "quart": 1,
+    "quart_suivant": 2,
+    "part_quart": 0,
+    "R_dif": 0.3,
+    "R_ref": 0.15,
+    "F_BS_dif": 0.5433333333333333,
+    "Ks": 7,
+    "Ks_table": 7,
+    "colonne": 3,
+    "part_colonne": 0,
+    "ecart": 0,
+    "cote": 1,
+    "part_ligne": 0,
+    "ligne": 1,
+    "ligne_suivante": 4,
+    "F_enc_dir": 0.9,
+    "F_enc_dif": 0.9,
+    "F_dir_brut": 0.029314462986710765,
+    "F_dif_brut": 0.489,
+    "forme": 2,
+    "part_forme": 0,
+    "F_dir_typical": 0.25,
+    "F_dif_typical": 0.45,
+    "F_dir_exact": 0.029314462986710765,
+    "F_dif_exact": 0.489,
+    "F_dir_rond": 0.05,
+    "F_dif_rond": 0.5,
+    "Rfs_dir": 0.55
+   }
+  },
+  {
+   "id": "flush-glass",
+   "origin": "evaluator",
+   "given": {
+    "conditions": "C-clim",
+    "slats": "own",
+    "L": 1.4,
+    "H": 1.4,
+    "d_pext": 0,
+    "theta": 0,
+    "L_lame": 0.15,
+    "e_lame": 0.01,
+    "tau_0": 0.67,
+    "tau_15": 0.58,
+    "tau_30": 0.47,
+    "tau_45": 0.33,
+    "tau_60": 0.09,
+    "tau_75": 0.05,
+    "tau_ciel": 0.42,
+    "tau_sol": 0.79,
+    "t": [
+     300,
+     2000,
+     3700,
+     4600,
+     6700,
+     8200
+    ],
+    "psi": [
+     0,
+     30,
+     -60,
+     45,
+     10,
+     -20
+    ],
+    "gamma": [
+     20,
+     40,
+     50,
+     55,
+     30,
+     15
+    ],
+    "I_Dn": [
+     500,
+     600,
+     700,
+     800,
+     600,
+     300
+    ]
+   },
+   "expect": {
+    "Ffs_bati_dir": 0.4,
+    "Ffs_bati_dif": 0.55,
+    "F_fs_b": 0.4675
+   },
+   "intermediate": {
+    "omega": [
+     20,
+     48.43923742984067,
+     71.2527627489625,
+     66.0725352792411,
+     31.474948889185498,
+     24.81421690459228
+    ],
+    "D_rp": [
+     469.8463103929542,
+     398.04836890136306,
+     224.97566339028876,
+     324.46383013811106,
+     511.72111917146594,
+     272.3020113571106
+    ],
+    "eta": [
+     20,
+     44.09531272666164,
+     67.23952372538336,
+     63.65899893141411,
+     30.38125514247049,
+     15.915265864261169
+    ],
+    "tau_dir": [
+     0.5433333333333333,
+     0.33844374788449133,
+     0.07069460339897768,
+     0.08024266951622903,
+     0.46644161867027545,
+     0.5732880503287514
+    ],
+    "D_rp_etoile": [
+     255.28316198017177,
+     134.71698181028592,
+     15.904565297798367,
+     26.03584389174232,
+     238.6880271341035,
+     156.10748919151547
+    ],
+    "counts": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "sum_etoile": 826.7360693056173,
+    "sum_rp": 2201.3573033512935,
+    "F_BS_dir": 0.3755574199822147,
+    "jeu": 1,
+    "quart": 1,
+    "quart_suivant": 2,
+    "part_quart": 0,
+    "R_dif": 0.3,
+    "R_ref": 0.15,
+    "F_BS_dif": 0.5433333333333333,
+    "Ks": 25,
+    "Ks_table": 25,
+    "colonne": 4,
+    "part_colonne": 1,
+    "ecart": 0,
+    "cote": 1,
+    "part_ligne": 0,
+    "ligne": 1,
+    "ligne_suivante": 4,
+    "F_enc_dir": 1,
+    "F_enc_dif": 1,
+    "F_dir_brut": 0.3755574199822147,
+    "F_dif_brut": 0.5433333333333333,
+    "forme": 2,
+    "part_forme": 1,
+    "F_dir_typical": 0.25,
+    "F_dif_typical": 0.5,
+    "F_dir_exact": 0.3755574199822147,
+    "F_dif_exact": 0.5433333333333333,
+    "F_dir_rond": 0.4,
+    "F_dif_rond": 0.55,
+    "Rfs_dir": 0.55
+   }
+  },
+  {
+   "id": "glass-4-cm-behind-the-face",
+   "origin": "evaluator",
+   "given": {
+    "conditions": "C-clim",
+    "slats": "own",
+    "L": 0.8,
+    "H": 0.8,
+    "d_pext": 0.04,
+    "theta": 0,
+    "L_lame": 0.15,
+    "e_lame": 0.01,
+    "tau_0": 0.67,
+    "tau_15": 0.58,
+    "tau_30": 0.47,
+    "tau_45": 0.33,
+    "tau_60": 0.09,
+    "tau_75": 0.05,
+    "tau_ciel": 0.42,
+    "tau_sol": 0.79,
+    "t": [
+     300,
+     2000,
+     3700,
+     4600,
+     6700,
+     8200
+    ],
+    "psi": [
+     0,
+     30,
+     -60,
+     45,
+     10,
+     -20
+    ],
+    "gamma": [
+     20,
+     40,
+     50,
+     55,
+     30,
+     15
+    ],
+    "I_Dn": [
+     500,
+     600,
+     700,
+     800,
+     600,
+     300
+    ]
+   },
+   "expect": {
+    "Ffs_bati_dir": 0.4,
+    "Ffs_bati_dif": 0.55,
+    "F_fs_b": 0.4675
+   },
+   "intermediate": {
+    "omega": [
+     20,
+     48.43923742984067,
+     71.2527627489625,
+     66.0725352792411,
+     31.474948889185498,
+     24.81421690459228
+    ],
+    "D_rp": [
+     469.8463103929542,
+     398.04836890136306,
+     224.97566339028876,
+     324.46383013811106,
+     511.72111917146594,
+     272.3020113571106
+    ],
+    "eta": [
+     20,
+     44.09531272666164,
+     67.23952372538336,
+     63.65899893141411,
+     30.38125514247049,
+     15.915265864261169
+    ],
+    "tau_dir": [
+     0.5433333333333333,
+     0.33844374788449133,
+     0.07069460339897768,
+     0.08024266951622903,
+     0.46644161867027545,
+     0.5732880503287514
+    ],
+    "D_rp_etoile": [
+     255.28316198017177,
+     134.71698181028592,
+     15.904565297798367,
+     26.03584389174232,
+     238.6880271341035,
+     156.10748919151547
+    ],
+    "counts": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "sum_etoile": 826.7360693056173,
+    "sum_rp": 2201.3573033512935,
+    "F_BS_dir": 0.3755574199822147,
+    "jeu": 1,
+    "quart": 1,
+    "quart_suivant": 2,
+    "part_quart": 0,
+    "R_dif": 0.3,
+    "R_ref": 0.15,
+    "F_BS_dif": 0.5433333333333333,
+    "Ks": 25,
+    "Ks_table": 25,
+    "colonne": 4,
+    "part_colonne": 1,
+    "ecart": 0,
+    "cote": 1,
+    "part_ligne": 0,
+    "ligne": 1,
+    "ligne_suivante": 4,
+    "F_enc_dir": 1,
+    "F_enc_dif": 1,
+    "F_dir_brut": 0.3755574199822147,
+    "F_dif_brut": 0.5433333333333333,
+    "forme": 2,
+    "part_forme": 1,
+    "F_dir_typical": 0.25,
+    "F_dif_typical": 0.5,
+    "F_dir_exact": 0.3755574199822147,
+    "F_dif_exact": 0.5433333333333333,
+    "F_dir_rond": 0.4,
+    "F_dif_rond": 0.55,
+    "Rfs_dir": 0.55
+   }
+  },
+  {
+   "id": "glass-5-cm-behind-the-face",
+   "origin": "evaluator",
+   "given": {
+    "conditions": "C-clim",
+    "slats": "own",
+    "L": 0.8,
+    "H": 0.8,
+    "d_pext": 0.05,
+    "theta": 0,
+    "L_lame": 0.15,
+    "e_lame": 0.01,
+    "tau_0": 0.67,
+    "tau_15": 0.58,
+    "tau_30": 0.47,
+    "tau_45": 0.33,
+    "tau_60": 0.09,
+    "tau_75": 0.05,
+    "tau_ciel": 0.42,
+    "tau_sol": 0.79,
+    "t": [
+     300,
+     2000,
+     3700,
+     4600,
+     6700,
+     8200
+    ],
+    "psi": [
+     0,
+     30,
+     -60,
+     45,
+     10,
+     -20
+    ],
+    "gamma": [
+     20,
+     40,
+     50,
+     55,
+     30,
+     15
+    ],
+    "I_Dn": [
+     500,
+     600,
+     700,
+     800,
+     600,
+     300
+    ]
+   },
+   "expect": {
+    "Ffs_bati_dir": 0.35,
+    "Ffs_bati_dif": 0.5,
+    "F_fs_b": 0.4175
+   },
+   "intermediate": {
+    "omega": [
+     20,
+     48.43923742984067,
+     71.2527627489625,
+     66.0725352792411,
+     31.474948889185498,
+     24.81421690459228
+    ],
+    "D_rp": [
+     469.8463103929542,
+     398.04836890136306,
+     224.97566339028876,
+     324.46383013811106,
+     511.72111917146594,
+     272.3020113571106
+    ],
+    "eta": [
+     20,
+     44.09531272666164,
+     67.23952372538336,
+     63.65899893141411,
+     30.38125514247049,
+     15.915265864261169
+    ],
+    "tau_dir": [
+     0.5433333333333333,
+     0.33844374788449133,
+     0.07069460339897768,
+     0.08024266951622903,
+     0.46644161867027545,
+     0.5732880503287514
+    ],
+    "D_rp_etoile": [
+     255.28316198017177,
+     134.71698181028592,
+     15.904565297798367,
+     26.03584389174232,
+     238.6880271341035,
+     156.10748919151547
+    ],
+    "counts": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "sum_etoile": 826.7360693056173,
+    "sum_rp": 2201.3573033512935,
+    "F_BS_dir": 0.3755574199822147,
+    "jeu": 1,
+    "quart": 1,
+    "quart_suivant": 2,
+    "part_quart": 0,
+    "R_dif": 0.3,
+    "R_ref": 0.15,
+    "F_BS_dif": 0.5433333333333333,
+    "Ks": 8,
+    "Ks_table": 8,
+    "colonne": 3,
+    "part_colonne": 0.3333333333333333,
+    "ecart": 0,
+    "cote": 1,
+    "part_ligne": 0,
+    "ligne": 1,
+    "ligne_suivante": 4,
+    "F_enc_dir": 0.9166666666666666,
+    "F_enc_dif": 0.9,
+    "F_dir_brut": 0.3442609683170301,
+    "F_dif_brut": 0.489,
+    "forme": 2,
+    "part_forme": 0.05555555555555555,
+    "F_dir_typical": 0.25,
+    "F_dif_typical": 0.4527777777777778,
+    "F_dir_exact": 0.3442609683170301,
+    "F_dif_exact": 0.489,
+    "F_dir_rond": 0.35,
+    "F_dif_rond": 0.5,
+    "Rfs_dir": 0.55
+   }
+  },
+  {
+   "id": "glass-14-cm-behind-the-face",
+   "origin": "evaluator",
+   "given": {
+    "conditions": "C-clim",
+    "slats": "own",
+    "L": 1.4,
+    "H": 1.4,
+    "d_pext": 0.14,
+    "theta": 0,
+    "L_lame": 0.15,
+    "e_lame": 0.01,
+    "tau_0": 0.67,
+    "tau_15": 0.58,
+    "tau_30": 0.47,
+    "tau_45": 0.33,
+    "tau_60": 0.09,
+    "tau_75": 0.05,
+    "tau_ciel": 0.42,
+    "tau_sol": 0.79,
+    "t": [
+     300,
+     2000,
+     3700,
+     4600,
+     6700,
+     8200
+    ],
+    "psi": [
+     0,
+     30,
+     -60,
+     45,
+     10,
+     -20
+    ],
+    "gamma": [
+     20,
+     40,
+     50,
+     55,
+     30,
+     15
+    ],
+    "I_Dn": [
+     500,
+     600,
+     700,
+     800,
+     600,
+     300
+    ]
+   },
+   "expect": {
+    "Ffs_bati_dir": 0.3,
+    "Ffs_bati_dif": 0.45,
+    "F_fs_b": 0.3675
+   },
+   "intermediate": {
+    "omega": [
+     20,
+     48.43923742984067,
+     71.2527627489625,
+     66.0725352792411,
+     31.474948889185498,
+     24.81421690459228
+    ],
+    "D_rp": [
+     469.8463103929542,
+     398.04836890136306,
+     224.97566339028876,
+     324.46383013811106,
+     511.72111917146594,
+     272.3020113571106
+    ],
+    "eta": [
+     20,
+     44.09531272666164,
+     67.23952372538336,
+     63.65899893141411,
+     30.38125514247049,
+     15.915265864261169
+    ],
+    "tau_dir": [
+     0.5433333333333333,
+     0.33844374788449133,
+     0.07069460339897768,
+     0.08024266951622903,
+     0.46644161867027545,
+     0.5732880503287514
+    ],
+    "D_rp_etoile": [
+     255.28316198017177,
+     134.71698181028592,
+     15.904565297798367,
+     26.03584389174232,
+     238.6880271341035,
+     156.10748919151547
+    ],
+    "counts": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "sum_etoile": 826.7360693056173,
+    "sum_rp": 2201.3573033512935,
+    "F_BS_dir": 0.3755574199822147,
+    "jeu": 1,
+    "quart": 1,
+    "quart_suivant": 2,
+    "part_quart": 0,
+    "R_dif": 0.3,
+    "R_ref": 0.15,
+    "F_BS_dif": 0.5433333333333333,
+    "Ks": 5,
+    "Ks_table": 5,
+    "colonne": 2,
+    "part_colonne": 0.3333333333333333,
+    "ecart": 0,
+    "cote": 1,
+    "part_ligne": 0,
+    "ligne": 1,
+    "ligne_suivante": 4,
+    "F_enc_dir": 0.8333333333333334,
+    "F_enc_dif": 0.8333333333333334,
+    "F_dir_brut": 0.31296451665184555,
+    "F_dif_brut": 0.4527777777777778,
+    "forme": 1,
+    "part_forme": 0.6363636363636364,
+    "F_dir_typical": 0.21363636363636362,
+    "F_dif_typical": 0.39545454545454545,
+    "F_dir_exact": 0.31296451665184555,
+    "F_dif_exact": 0.4527777777777778,
+    "F_dir_rond": 0.3,
+    "F_dif_rond": 0.45,
+    "Rfs_dir": 0.55
+   }
+  },
+  {
+   "id": "form-of-exactly-4",
+   "origin": "evaluator",
+   "given": {
+    "conditions": "C-clim",
+    "slats": "own",
+    "L": 0.8,
+    "H": 0.8,
+    "d_pext": 0.1,
+    "theta": 0,
+    "L_lame": 0.15,
+    "e_lame": 0.01,
+    "tau_0": 0.67,
+    "tau_15": 0.58,
+    "tau_30": 0.47,
+    "tau_45": 0.33,
+    "tau_60": 0.09,
+    "tau_75": 0.05,
+    "tau_ciel": 0.42,
+    "tau_sol": 0.79,
+    "t": [
+     300,
+     2000,
+     3700,
+     4600,
+     6700,
+     8200
+    ],
+    "psi": [
+     0,
+     30,
+     -60,
+     45,
+     10,
+     -20
+    ],
+    "gamma": [
+     20,
+     40,
+     50,
+     55,
+     30,
+     15
+    ],
+    "I_Dn": [
+     500,
+     600,
+     700,
+     800,
+     600,
+     300
+    ]
+   },
+   "expect": {
+    "Ffs_bati_dir": 0.3,
+    "Ffs_bati_dif": 0.45,
+    "F_fs_b": 0.3675
+   },
+   "intermediate": {
+    "omega": [
+     20,
+     48.43923742984067,
+     71.2527627489625,
+     66.0725352792411,
+     31.474948889185498,
+     24.81421690459228
+    ],
+    "D_rp": [
+     469.8463103929542,
+     398.04836890136306,
+     224.97566339028876,
+     324.46383013811106,
+     511.72111917146594,
+     272.3020113571106
+    ],
+    "eta": [
+     20,
+     44.09531272666164,
+     67.23952372538336,
+     63.65899893141411,
+     30.38125514247049,
+     15.915265864261169
+    ],
+    "tau_dir": [
+     0.5433333333333333,
+     0.33844374788449133,
+     0.07069460339897768,
+     0.08024266951622903,
+     0.46644161867027545,
+     0.5732880503287514
+    ],
+    "D_rp_etoile": [
+     255.28316198017177,
+     134.71698181028592,
+     15.904565297798367,
+     26.03584389174232,
+     238.6880271341035,
+     156.10748919151547
+    ],
+    "counts": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "sum_etoile": 826.7360693056173,
+    "sum_rp": 2201.3573033512935,
+    "F_BS_dir": 0.3755574199822147,
+    "jeu": 1,
+    "quart": 1,
+    "quart_suivant": 2,
+    "part_quart": 0,
+    "R_dif": 0.3,
+    "R_ref": 0.15,
+    "F_BS_dif": 0.5433333333333333,
+    "Ks": 4,
+    "Ks_table": 4,
+    "colonne": 2,
+    "part_colonne": 0,
+    "ecart": 0,
+    "cote": 1,
+    "part_ligne": 0,
+    "ligne": 1,
+    "ligne_suivante": 4,
+    "F_enc_dir": 0.8,
+    "F_enc_dif": 0.8,
+    "F_dir_brut": 0.30044593598577174,
+    "F_dif_brut": 0.43466666666666665,
+    "forme": 1,
+    "part_forme": 0.45454545454545453,
+    "F_dir_typical": 0.19545454545454546,
+    "F_dif_typical": 0.36818181818181817,
+    "F_dir_exact": 0.30044593598577174,
+    "F_dif_exact": 0.43466666666666665,
+    "F_dir_rond": 0.3,
+    "F_dif_rond": 0.45,
+    "Rfs_dir": 0.55
+   }
+  },
+  {
+   "id": "form-of-exactly-10",
+   "origin": "evaluator",
+   "given": {
+    "conditions": "C-clim",
+    "slats": "own",
+    "L": 2,
+    "H": 2,
+    "d_pext": 0.1,
+    "theta": 0,
+    "L_lame": 0.15,
+    "e_lame": 0.01,
+    "tau_0": 0.67,
+    "tau_15": 0.58,
+    "tau_30": 0.47,
+    "tau_45": 0.33,
+    "tau_60": 0.09,
+    "tau_75": 0.05,
+    "tau_ciel": 0.42,
+    "tau_sol": 0.79,
+    "t": [
+     300,
+     2000,
+     3700,
+     4600,
+     6700,
+     8200
+    ],
+    "psi": [
+     0,
+     30,
+     -60,
+     45,
+     10,
+     -20
+    ],
+    "gamma": [
+     20,
+     40,
+     50,
+     55,
+     30,
+     15
+    ],
+    "I_Dn": [
+     500,
+     600,
+     700,
+     800,
+     600,
+     300
+    ]
+   },
+   "expect": {
+    "Ffs_bati_dir": 0.35,
+    "Ffs_bati_dif": 0.5,
+    "F_fs_b": 0.4175
+   },
+   "intermediate": {
+    "omega": [
+     20,
+     48.43923742984067,
+     71.2527627489625,
+     66.0725352792411,
+     31.474948889185498,
+     24.81421690459228
+    ],
+    "D_rp": [
+     469.8463103929542,
+     398.04836890136306,
+     224.97566339028876,
+     324.46383013811106,
+     511.72111917146594,
+     272.3020113571106
+    ],
+    "eta": [
+     20,
+     44.09531272666164,
+     67.23952372538336,
+     63.65899893141411,
+     30.38125514247049,
+     15.915265864261169
+    ],
+    "tau_dir": [
+     0.5433333333333333,
+     0.33844374788449133,
+     0.07069460339897768,
+     0.08024266951622903,
+     0.46644161867027545,
+     0.5732880503287514
+    ],
+    "D_rp_etoile": [
+     255.28316198017177,
+     134.71698181028592,
+     15.904565297798367,
+     26.03584389174232,
+     238.6880271341035,
+     156.10748919151547
+    ],
+    "counts": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "sum_etoile": 826.7360693056173,
+    "sum_rp": 2201.3573033512935,
+    "F_BS_dir": 0.3755574199822147,
+    "jeu": 1,
+    "quart": 1,
+    "quart_suivant": 2,
+    "part_quart": 0,
+    "R_dif": 0.3,
+    "R_ref": 0.15,
+    "F_BS_dif": 0.5433333333333333,
+    "Ks": 10,
+    "Ks_table": 10,
+    "colonne": 4,
+    "part_colonne": 0,
+    "ecart": 0,
+    "cote": 1,
+    "part_ligne": 0,
+    "ligne": 1,
+    "ligne_suivante": 4,
+    "F_enc_dir": 0.95,
+    "F_enc_dif": 0.9,
+    "F_dir_brut": 0.35677954898310393,
+    "F_dif_brut": 0.489,
+    "forme": 2,
+    "part_forme": 0.16666666666666666,
+    "F_dir_typical": 0.25,
+    "F_dif_typical": 0.4583333333333333,
+    "F_dir_exact": 0.35677954898310393,
+    "F_dif_exact": 0.489,
+    "F_dir_rond": 0.35,
+    "F_dif_rond": 0.5,
+    "Rfs_dir": 0.55
+   }
+  },
+  {
+   "id": "very-deep-reveal",
+   "origin": "evaluator",
+   "given": {
+    "conditions": "C-clim",
+    "slats": "own",
+    "L": 1.4,
+    "H": 1.4,
+    "d_pext": 1,
+    "theta": 0,
+    "L_lame": 0.15,
+    "e_lame": 0.01,
+    "tau_0": 0.67,
+    "tau_15": 0.58,
+    "tau_30": 0.47,
+    "tau_45": 0.33,
+    "tau_60": 0.09,
+    "tau_75": 0.05,
+    "tau_ciel": 0.42,
+    "tau_sol": 0.79,
+    "t": [
+     300,
+     2000,
+     3700,
+     4600,
+     6700,
+     8200
+    ],
+    "psi": [
+     0,
+     30,
+     -60,
+     45,
+     10,
+     -20
+    ],
+    "gamma": [
+     20,
+     40,
+     50,
+     55,
+     30,
+     15
+    ],
+    "I_Dn": [
+     500,
+     600,
+     700,
+     800,
+     600,
+     300
+    ]
+   },
+   "expect": {
+    "Ffs_bati_dir": 0.2,
+    "Ffs_bati_dif": 0.3,
+    "F_fs_b": 0.245
+   },
+   "intermediate": {
+    "omega": [
+     20,
+     48.43923742984067,
+     71.2527627489625,
+     66.0725352792411,
+     31.474948889185498,
+     24.81421690459228
+    ],
+    "D_rp": [
+     469.8463103929542,
+     398.04836890136306,
+     224.97566339028876,
+     324.46383013811106,
+     511.72111917146594,
+     272.3020113571106
+    ],
+    "eta": [
+     20,
+     44.09531272666164,
+     67.23952372538336,
+     63.65899893141411,
+     30.38125514247049,
+     15.915265864261169
+    ],
+    "tau_dir": [
+     0.5433333333333333,
+     0.33844374788449133,
+     0.07069460339897768,
+     0.08024266951622903,
+     0.46644161867027545,
+     0.5732880503287514
+    ],
+    "D_rp_etoile": [
+     255.28316198017177,
+     134.71698181028592,
+     15.904565297798367,
+     26.03584389174232,
+     238.6880271341035,
+     156.10748919151547
+    ],
+    "counts": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "sum_etoile": 826.7360693056173,
+    "sum_rp": 2201.3573033512935,
+    "F_BS_dir": 0.3755574199822147,
+    "jeu": 1,
+    "quart": 1,
+    "quart_suivant": 2,
+    "part_quart": 0,
+    "R_dif": 0.3,
+    "R_ref": 0.15,
+    "F_BS_dif": 0.5433333333333333,
+    "Ks": 0.7,
+    "Ks_table": 1.5,
+    "colonne": 1,
+    "part_colonne": 0,
+    "ecart": 0,
+    "cote": 1,
+    "part_ligne": 0,
+    "ligne": 1,
+    "ligne_suivante": 4,
+    "F_enc_dir": 0.5,
+    "F_enc_dif": 0.55,
+    "F_dir_brut": 0.18777870999110735,
+    "F_dif_brut": 0.29883333333333334,
+    "forme": 1,
+    "part_forme": 0,
+    "F_dir_typical": 0.15,
+    "F_dif_typical": 0.3,
+    "F_dir_exact": 0.18777870999110735,
+    "F_dif_exact": 0.29883333333333334,
+    "F_dir_rond": 0.2,
+    "F_dif_rond": 0.3,
+    "Rfs_dir": 0.55
+   }
+  },
+  {
+   "id": "white-slats",
+   "origin": "evaluator",
+   "given": {
+    "conditions": "C-clim",
+    "slats": "own",
+    "L": 1.4,
+    "H": 1.4,
+    "d_pext": 0.1,
+    "theta": 0,
+    "L_lame": 0.15,
+    "e_lame": 0.01,
+    "tau_0": 0.8,
+    "tau_15": 0.75,
+    "tau_30": 0.65,
+    "tau_45": 0.5,
+    "tau_60": 0.3,
+    "tau_75": 0.2,
+    "tau_ciel": 0.6,
+    "tau_sol": 0.85,
+    "t": [
+     300,
+     2000,
+     3700,
+     4600,
+     6700,
+     8200
+    ],
+    "psi": [
+     0,
+     30,
+     -60,
+     45,
+     10,
+     -20
+    ],
+    "gamma": [
+     20,
+     40,
+     50,
+     55,
+     30,
+     15
+    ],
+    "I_Dn": [
+     500,
+     600,
+     700,
+     800,
+     600,
+     300
+    ]
+   },
+   "expect": {
+    "Ffs_bati_dir": 0.5,
+    "Ffs_bati_dif": 0.6,
+    "F_fs_b": 0.545
+   },
+   "intermediate": {
+    "omega": [
+     20,
+     48.43923742984067,
+     71.2527627489625,
+     66.0725352792411,
+     31.474948889185498,
+     24.81421690459228
+    ],
+    "D_rp": [
+     469.8463103929542,
+     398.04836890136306,
+     224.97566339028876,
+     324.46383013811106,
+     511.72111917146594,
+     272.3020113571106
+    ],
+    "eta": [
+     20,
+     44.09531272666164,
+     67.23952372538336,
+     63.65899893141411,
+     30.38125514247049,
+     15.915265864261169
+    ],
+    "tau_dir": [
+     0.7166666666666667,
+     0.5090468727333836,
+     0.2517365084974442,
+     0.2756066737905726,
+     0.6461874485752951,
+     0.7438982275715922
+    ],
+    "D_rp_etoile": [
+     336.7231891149505,
+     202.6252773858631,
+     56.63458799876757,
+     89.42439698971414,
+     330.6677643795041,
+     202.56498361273415
+    ],
+    "counts": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "sum_etoile": 1218.6401994815335,
+    "sum_rp": 2201.3573033512935,
+    "F_BS_dir": 0.5535858252662141,
+    "jeu": 1,
+    "quart": 1,
+    "quart_suivant": 2,
+    "part_quart": 0,
+    "R_dif": 0.3,
+    "R_ref": 0.15,
+    "F_BS_dif": 0.6833333333333333,
+    "Ks": 7,
+    "Ks_table": 7,
+    "colonne": 3,
+    "part_colonne": 0,
+    "ecart": 0,
+    "cote": 1,
+    "part_ligne": 0,
+    "ligne": 1,
+    "ligne_suivante": 4,
+    "F_enc_dir": 0.9,
+    "F_enc_dif": 0.9,
+    "F_dir_brut": 0.49822724273959273,
+    "F_dif_brut": 0.615,
+    "forme": 2,
+    "part_forme": 0,
+    "F_dir_typical": 0.25,
+    "F_dif_typical": 0.45,
+    "F_dir_exact": 0.49822724273959273,
+    "F_dif_exact": 0.615,
+    "F_dir_rond": 0.5,
+    "F_dif_rond": 0.6,
+    "Rfs_dir": 0.55
+   }
+  },
+  {
+   "id": "typical-slats-to-the-south",
+   "origin": "evaluator",
+   "given": {
+    "conditions": "C-clim",
+    "slats": "typical",
+    "L": 1.4,
+    "H": 1.4,
+    "d_pext": 0.1,
+    "theta": 0,
+    "L_lame": 0.15,
+    "e_lame": 0.01,
+    "tau_0": 0.67,
+    "tau_15": 0.58,
+    "tau_30": 0.47,
+    "tau_45": 0.33,
+    "tau_60": 0.09,
+    "tau_75": 0.05,
+    "tau_ciel": 0.42,
+    "tau_sol": 0.79,
+    "t": [],
+    "psi": [],
+    "gamma": [],
+    "I_Dn": []
+   },
+   "expect": {
+    "Ffs_bati_dir": 0.25,
+    "Ffs_bati_dif": 0.45,
+    "F_fs_b": 0.34
+   },
+   "intermediate": {
+    "omega": [],
+    "D_rp": [],
+    "eta": [],
+    "tau_dir": [],
+    "D_rp_etoile": [],
+    "counts": [],
+    "sum_etoile": 0,
+    "sum_rp": 0,
+    "F_BS_dir": 0,
+    "jeu": 1,
+    "quart": 1,
+    "quart_suivant": 2,
+    "part_quart": 0,
+    "R_dif": 0.3,
+    "R_ref": 0.15,
+    "F_BS_dif": 0.5433333333333333,
+    "Ks": 7,
+    "Ks_table": 7,
+    "colonne": 3,
+    "part_colonne": 0,
+    "ecart": 0,
+    "cote": 1,
+    "part_ligne": 0,
+    "ligne": 1,
+    "ligne_suivante": 4,
+    "F_enc_dir": 0.9,
+    "F_enc_dif": 0.9,
+    "F_dir_brut": 0,
+    "F_dif_brut": 0.489,
+    "forme": 2,
+    "part_forme": 0,
+    "F_dir_typical": 0.25,
+    "F_dif_typical": 0.45,
+    "F_dir_exact": 0.25,
+    "F_dif_exact": 0.45,
+    "F_dir_rond": 0.25,
+    "F_dif_rond": 0.45,
+    "Rfs_dir": 0.55
+   }
+  },
+  {
+   "id": "typical-slats-in-summer",
+   "origin": "evaluator",
+   "given": {
+    "conditions": "E",
+    "slats": "typical",
+    "L": 1.4,
+    "H": 1.4,
+    "d_pext": 0,
+    "theta": 0,
+    "L_lame": 0.15,
+    "e_lame": 0.01,
+    "tau_0": 0.67,
+    "tau_15": 0.58,
+    "tau_30": 0.47,
+    "tau_45": 0.33,
+    "tau_60": 0.09,
+    "tau_75": 0.05,
+    "tau_ciel": 0.42,
+    "tau_sol": 0.79,
+    "t": [],
+    "psi": [],
+    "gamma": [],
+    "I_Dn": []
+   },
+   "expect": {
+    "Ffs_bati_dir": 0.1,
+    "Ffs_bati_dif": 0.5,
+    "F_fs_b": 0.34
+   },
+   "intermediate": {
+    "omega": [],
+    "D_rp": [],
+    "eta": [],
+    "tau_dir": [],
+    "D_rp_etoile": [],
+    "counts": [],
+    "sum_etoile": 0,
+    "sum_rp": 0,
+    "F_BS_dir": 0,
+    "jeu": 2,
+    "quart": 1,
+    "quart_suivant": 2,
+    "part_quart": 0,
+    "R_dif": 0.4,
+    "R_ref": 0.2,
+    "F_BS_dif": 0.5433333333333333,
+    "Ks": 25,
+    "Ks_table": 25,
+    "colonne": 4,
+    "part_colonne": 1,
+    "ecart": 0,
+    "cote": 1,
+    "part_ligne": 0,
+    "ligne": 3,
+    "ligne_suivante": 4,
+    "F_enc_dir": 1,
+    "F_enc_dif": 1,
+    "F_dir_brut": 0,
+    "F_dif_brut": 0.5433333333333333,
+    "forme": 2,
+    "part_forme": 1,
+    "F_dir_typical": 0.1,
+    "F_dif_typical": 0.5,
+    "F_dir_exact": 0.1,
+    "F_dif_exact": 0.5,
+    "F_dir_rond": 0.1,
+    "F_dif_rond": 0.5,
+    "Rfs_dir": 0.4
+   }
+  },
+  {
+   "id": "typical-slats-in-the-heating-season",
+   "origin": "evaluator",
+   "given": {
+    "conditions": "C-ch",
+    "slats": "typical",
+    "L": 1.4,
+    "H": 1.4,
+    "d_pext": 0.2,
+    "theta": 0,
+    "L_lame": 0.15,
+    "e_lame": 0.01,
+    "tau_0": 0.67,
+    "tau_15": 0.58,
+    "tau_30": 0.47,
+    "tau_45": 0.33,
+    "tau_60": 0.09,
+    "tau_75": 0.05,
+    "tau_ciel": 0.42,
+    "tau_sol": 0.79,
+    "t": [],
+    "psi": [],
+    "gamma": [],
+    "I_Dn": []
+   },
+   "expect": {
+    "Ffs_bati_dir": 0.25,
+    "Ffs_bati_dif": 0.35,
+    "F_fs_b": 0.295
+   },
+   "intermediate": {
+    "omega": [],
+    "D_rp": [],
+    "eta": [],
+    "tau_dir": [],
+    "D_rp_etoile": [],
+    "counts": [],
+    "sum_etoile": 0,
+    "sum_rp": 0,
+    "F_BS_dir": 0,
+    "jeu": 1,
+    "quart": 1,
+    "quart_suivant": 2,
+    "part_quart": 0,
+    "R_dif": 0.3,
+    "R_ref": 0.15,
+    "F_BS_dif": 0.5433333333333333,
+    "Ks": 3.5,
+    "Ks_table": 3.5,
+    "colonne": 1,
+    "part_colonne": 0.8,
+    "ecart": 0,
+    "cote": 1,
+    "part_ligne": 0,
+    "ligne": 2,
+    "ligne_suivante": 4,
+    "F_enc_dir": 0.85,
+    "F_enc_dif": 0.75,
+    "F_dir_brut": 0,
+    "F_dif_brut": 0.4075,
+    "forme": 1,
+    "part_forme": 0.36363636363636365,
+    "F_dir_typical": 0.2545454545454545,
+    "F_dif_typical": 0.35454545454545455,
+    "F_dir_exact": 0.2545454545454545,
+    "F_dif_exact": 0.35454545454545455,
+    "F_dir_rond": 0.25,
+    "F_dif_rond": 0.35,
+    "Rfs_dir": 0.55
+   }
+  },
+  {
+   "id": "typical-slats-to-the-north-west",
+   "origin": "evaluator",
+   "given": {
+    "conditions": "C-clim",
+    "slats": "typical",
+    "L": 2,
+    "H": 2,
+    "d_pext": 0.1,
+    "theta": 135,
+    "L_lame": 0.15,
+    "e_lame": 0.01,
+    "tau_0": 0.67,
+    "tau_15": 0.58,
+    "tau_30": 0.47,
+    "tau_45": 0.33,
+    "tau_60": 0.09,
+    "tau_75": 0.05,
+    "tau_ciel": 0.42,
+    "tau_sol": 0.79,
+    "t": [],
+    "psi": [],
+    "gamma": [],
+    "I_Dn": []
+   },
+   "expect": {
+    "Ffs_bati_dir": 0.25,
+    "Ffs_bati_dif": 0.45,
+    "F_fs_b": 0.4
+   },
+   "intermediate": {
+    "omega": [],
+    "D_rp": [],
+    "eta": [],
+    "tau_dir": [],
+    "D_rp_etoile": [],
+    "counts": [],
+    "sum_etoile": 0,
+    "sum_rp": 0,
+    "F_BS_dir": 0,
+    "jeu": 1,
+    "quart": 2,
+    "quart_suivant": 3,
+    "part_quart": 0.5,
+    "R_dif": 0.525,
+    "R_ref": 0.225,
+    "F_BS_dif": 0.531,
+    "Ks": 10,
+    "Ks_table": 10,
+    "colonne": 4,
+    "part_colonne": 0,
+    "ecart": 135,
+    "cote": 2,
+    "part_ligne": 0.5,
+    "ligne": 4,
+    "ligne_suivante": 5,
+    "F_enc_dir": 0.675,
+    "F_enc_dif": 0.9,
+    "F_dir_brut": 0,
+    "F_dif_brut": 0.4779,
+    "forme": 2,
+    "part_forme": 0.16666666666666666,
+    "F_dir_typical": 0.23333333333333334,
+    "F_dif_typical": 0.4583333333333333,
+    "F_dir_exact": 0.23333333333333334,
+    "F_dif_exact": 0.4583333333333333,
+    "F_dir_rond": 0.25,
+    "F_dif_rond": 0.45,
+    "Rfs_dir": 0.25
+   }
+  },
+  {
+   "id": "typical-slats-with-hours",
+   "origin": "evaluator",
+   "given": {
+    "conditions": "C-clim",
+    "slats": "typical",
+    "L": 1.4,
+    "H": 1.4,
+    "d_pext": 0.1,
+    "theta": 0,
+    "L_lame": 0.15,
+    "e_lame": 0.01,
+    "tau_0": 0.67,
+    "tau_15": 0.58,
+    "tau_30": 0.47,
+    "tau_45": 0.33,
+    "tau_60": 0.09,
+    "tau_75": 0.05,
+    "tau_ciel": 0.42,
+    "tau_sol": 0.79,
+    "t": [
+     300,
+     2000,
+     3700,
+     4600,
+     6700,
+     8200
+    ],
+    "psi": [
+     0,
+     30,
+     -60,
+     45,
+     10,
+     -20
+    ],
+    "gamma": [
+     20,
+     40,
+     50,
+     55,
+     30,
+     15
+    ],
+    "I_Dn": [
+     500,
+     600,
+     700,
+     800,
+     600,
+     300
+    ]
+   },
+   "expect": {
+    "Ffs_bati_dir": 0.25,
+    "Ffs_bati_dif": 0.45,
+    "F_fs_b": 0.34
+   },
+   "intermediate": {
+    "omega": [
+     20,
+     48.43923742984067,
+     71.2527627489625,
+     66.0725352792411,
+     31.474948889185498,
+     24.81421690459228
+    ],
+    "D_rp": [
+     469.8463103929542,
+     398.04836890136306,
+     224.97566339028876,
+     324.46383013811106,
+     511.72111917146594,
+     272.3020113571106
+    ],
+    "eta": [
+     20,
+     44.09531272666164,
+     67.23952372538336,
+     63.65899893141411,
+     30.38125514247049,
+     15.915265864261169
+    ],
+    "tau_dir": [
+     0.5433333333333333,
+     0.33844374788449133,
+     0.07069460339897768,
+     0.08024266951622903,
+     0.46644161867027545,
+     0.5732880503287514
+    ],
+    "D_rp_etoile": [
+     255.28316198017177,
+     134.71698181028592,
+     15.904565297798367,
+     26.03584389174232,
+     238.6880271341035,
+     156.10748919151547
+    ],
+    "counts": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "sum_etoile": 826.7360693056173,
+    "sum_rp": 2201.3573033512935,
+    "F_BS_dir": 0,
+    "jeu": 1,
+    "quart": 1,
+    "quart_suivant": 2,
+    "part_quart": 0,
+    "R_dif": 0.3,
+    "R_ref": 0.15,
+    "F_BS_dif": 0.5433333333333333,
+    "Ks": 7,
+    "Ks_table": 7,
+    "colonne": 3,
+    "part_colonne": 0,
+    "ecart": 0,
+    "cote": 1,
+    "part_ligne": 0,
+    "ligne": 1,
+    "ligne_suivante": 4,
+    "F_enc_dir": 0.9,
+    "F_enc_dif": 0.9,
+    "F_dir_brut": 0,
+    "F_dif_brut": 0.489,
+    "forme": 2,
+    "part_forme": 0,
+    "F_dir_typical": 0.25,
+    "F_dif_typical": 0.45,
+    "F_dir_exact": 0.25,
+    "F_dif_exact": 0.45,
+    "F_dir_rond": 0.25,
+    "F_dif_rond": 0.45,
+    "Rfs_dir": 0.55
+   }
+  },
+  {
+   "id": "very-thin-slats-that-let-all-or-nothing-through",
+   "origin": "evaluator",
+   "given": {
+    "conditions": "C-clim",
+    "slats": "own",
+    "L": 1.4,
+    "H": 1.4,
+    "d_pext": 0.1,
+    "theta": 0,
+    "L_lame": 0.15,
+    "e_lame": 0,
+    "tau_0": 1,
+    "tau_15": 0.58,
+    "tau_30": 0.47,
+    "tau_45": 0.33,
+    "tau_60": 0.09,
+    "tau_75": 0,
+    "tau_ciel": 0.42,
+    "tau_sol": 0.79,
+    "t": [
+     300,
+     2000,
+     3700,
+     4600,
+     6700,
+     8200
+    ],
+    "psi": [
+     0,
+     30,
+     -60,
+     45,
+     10,
+     -20
+    ],
+    "gamma": [
+     20,
+     40,
+     50,
+     55,
+     30,
+     15
+    ],
+    "I_Dn": [
+     500,
+     600,
+     700,
+     800,
+     600,
+     300
+    ]
+   },
+   "expect": {
+    "Ffs_bati_dir": 0.35,
+    "Ffs_bati_dif": 0.5,
+    "F_fs_b": 0.4175
+   },
+   "intermediate": {
+    "omega": [
+     20,
+     48.43923742984067,
+     71.2527627489625,
+     66.0725352792411,
+     31.474948889185498,
+     24.81421690459228
+    ],
+    "D_rp": [
+     469.8463103929542,
+     398.04836890136306,
+     224.97566339028876,
+     324.46383013811106,
+     511.72111917146594,
+     272.3020113571106
+    ],
+    "eta": [
+     20,
+     44.09531272666164,
+     67.23952372538336,
+     63.65899893141411,
+     30.38125514247049,
+     15.915265864261169
+    ],
+    "tau_dir": [
+     0.5433333333333333,
+     0.33844374788449133,
+     0.04656285764769978,
+     0.06804600641151533,
+     0.46644161867027545,
+     0.5732880503287514
+    ],
+    "D_rp_etoile": [
+     255.28316198017177,
+     134.71698181028592,
+     10.47550978863884,
+     22.07846786588273,
+     238.6880271341035,
+     156.10748919151547
+    ],
+    "counts": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "sum_etoile": 817.3496377705982,
+    "sum_rp": 2201.3573033512935,
+    "F_BS_dir": 0.3712934908505242,
+    "jeu": 1,
+    "quart": 1,
+    "quart_suivant": 2,
+    "part_quart": 0,
+    "R_dif": 0.3,
+    "R_ref": 0.15,
+    "F_BS_dif": 0.5433333333333333,
+    "Ks": 7,
+    "Ks_table": 7,
+    "colonne": 3,
+    "part_colonne": 0,
+    "ecart": 0,
+    "cote": 1,
+    "part_ligne": 0,
+    "ligne": 1,
+    "ligne_suivante": 4,
+    "F_enc_dir": 0.9,
+    "F_enc_dif": 0.9,
+    "F_dir_brut": 0.3341641417654718,
+    "F_dif_brut": 0.489,
+    "forme": 2,
+    "part_forme": 0,
+    "F_dir_typical": 0.25,
+    "F_dif_typical": 0.45,
+    "F_dir_exact": 0.3341641417654718,
+    "F_dif_exact": 0.489,
+    "F_dir_rond": 0.35,
+    "F_dif_rond": 0.5,
+    "Rfs_dir": 0.55
+   }
+  },
+  {
+   "id": "sun-at-the-ends-of-its-ranges",
+   "origin": "evaluator",
+   "given": {
+    "conditions": "C-clim",
+    "slats": "own",
+    "L": 1.4,
+    "H": 1.4,
+    "d_pext": 0.1,
+    "theta": 0,
+    "L_lame": 0.15,
+    "e_lame": 0.01,
+    "tau_0": 0.67,
+    "tau_15": 0.58,
+    "tau_30": 0.47,
+    "tau_45": 0.33,
+    "tau_60": 0.09,
+    "tau_75": 0.05,
+    "tau_ciel": 0.42,
+    "tau_sol": 0.79,
+    "t": [
+     1,
+     2000,
+     3700,
+     4600,
+     6700,
+     8760
+    ],
+    "psi": [
+     0,
+     360,
+     -360,
+     45,
+     10,
+     0
+    ],
+    "gamma": [
+     -90,
+     40,
+     50,
+     55,
+     30,
+     90
+    ],
+    "I_Dn": [
+     0,
+     600,
+     700,
+     800,
+     600,
+     300
+    ]
+   },
+   "expect": {
+    "Ffs_bati_dir": 0.3,
+    "Ffs_bati_dif": 0.5,
+    "F_fs_b": 0.39
+   },
+   "intermediate": {
+    "omega": [
+     90,
+     40,
+     50,
+     66.0725352792411,
+     31.474948889185498,
+     90
+    ],
+    "D_rp": [
+     0,
+     459.6266658713868,
+     449.9513267805775,
+     324.46383013811106,
+     511.72111917146594,
+     0
+    ],
+    "eta": [
+     90,
+     40,
+     50,
+     63.65899893141411,
+     30.38125514247049,
+     90
+    ],
+    "tau_dir": [
+     0,
+     0.37666666666666665,
+     0.25,
+     0.08024266951622903,
+     0.46644161867027545,
+     0
+    ],
+    "D_rp_etoile": [
+     0,
+     173.12604414488902,
+     112.48783169514438,
+     26.03584389174232,
+     238.6880271341035,
+     0
+    ],
+    "counts": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "sum_etoile": 550.3377468658792,
+    "sum_rp": 1745.7629419615414,
+    "F_BS_dir": 0.3152419687907449,
+    "jeu": 1,
+    "quart": 1,
+    "quart_suivant": 2,
+    "part_quart": 0,
+    "R_dif": 0.3,
+    "R_ref": 0.15,
+    "F_BS_dif": 0.5433333333333333,
+    "Ks": 7,
+    "Ks_table": 7,
+    "colonne": 3,
+    "part_colonne": 0,
+    "ecart": 0,
+    "cote": 1,
+    "part_ligne": 0,
+    "ligne": 1,
+    "ligne_suivante": 4,
+    "F_enc_dir": 0.9,
+    "F_enc_dif": 0.9,
+    "F_dir_brut": 0.2837177719116704,
+    "F_dif_brut": 0.489,
+    "forme": 2,
+    "part_forme": 0,
+    "F_dir_typical": 0.25,
+    "F_dif_typical": 0.45,
+    "F_dir_exact": 0.2837177719116704,
+    "F_dif_exact": 0.489,
+    "F_dir_rond": 0.3,
+    "F_dif_rond": 0.5,
+    "Rfs_dir": 0.55
+   }
+  },
+  {
+   "id": "last-hour-of-the-spring",
+   "origin": "evaluator",
+   "given": {
+    "conditions": "C-ch",
+    "slats": "own",
+    "L": 1.4,
+    "H": 1.4,
+    "d_pext": 0.1,
+    "theta": 0,
+    "L_lame": 0.15,
+    "e_lame": 0.01,
+    "tau_0": 0.67,
+    "tau_15": 0.58,
+    "tau_30": 0.47,
+    "tau_45": 0.33,
+    "tau_60": 0.09,
+    "tau_75": 0.05,
+    "tau_ciel": 0.42,
+    "tau_sol": 0.79,
+    "t": [
+     1,
+     2880,
+     2881,
+     7296,
+     7298,
+     8760
+    ],
+    "psi": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "gamma": [
+     70,
+     5,
+     40,
+     50,
+     70,
+     70
+    ],
+    "I_Dn": [
+     500,
+     600,
+     700,
+     800,
+     600,
+     300
+    ]
+   },
+   "expect": {
+    "Ffs_bati_dir": 0.35,
+    "Ffs_bati_dif": 0.5,
+    "F_fs_b": 0.4175
+   },
+   "intermediate": {
+    "omega": [
+     70,
+     5,
+     40,
+     50,
+     70,
+     70
+    ],
+    "D_rp": [
+     171.01007166283438,
+     597.7168188550473,
+     536.2311101832846,
+     514.2300877492314,
+     205.21208599540125,
+     102.60604299770063
+    ],
+    "eta": [
+     70,
+     5,
+     40,
+     50,
+     70,
+     70
+    ],
+    "tau_dir": [
+     0.06333333333333334,
+     0.64,
+     0.37666666666666665,
+     0.25,
+     0.06333333333333334,
+     0.06333333333333334
+    ],
+    "D_rp_etoile": [
+     10.83063787197951,
+     382.53876406723026,
+     201.9803848357039,
+     128.55752193730785,
+     12.996765446375411,
+     6.498382723187706
+    ],
+    "counts": [
+     1,
+     1,
+     0,
+     0,
+     1,
+     1
+    ],
+    "sum_etoile": 412.8645501087729,
+    "sum_rp": 1076.5450195109836,
+    "F_BS_dir": 0.3835088571551936,
+    "jeu": 1,
+    "quart": 1,
+    "quart_suivant": 2,
+    "part_quart": 0,
+    "R_dif": 0.3,
+    "R_ref": 0.15,
+    "F_BS_dif": 0.5433333333333333,
+    "Ks": 7,
+    "Ks_table": 7,
+    "colonne": 3,
+    "part_colonne": 0,
+    "ecart": 0,
+    "cote": 1,
+    "part_ligne": 0,
+    "ligne": 2,
+    "ligne_suivante": 4,
+    "F_enc_dir": 0.95,
+    "F_enc_dif": 0.9,
+    "F_dir_brut": 0.36433341429743393,
+    "F_dif_brut": 0.489,
+    "forme": 2,
+    "part_forme": 0,
+    "F_dir_typical": 0.35,
+    "F_dif_typical": 0.45,
+    "F_dir_exact": 0.36433341429743393,
+    "F_dif_exact": 0.489,
+    "F_dir_rond": 0.35,
+    "F_dif_rond": 0.5,
+    "Rfs_dir": 0.55
+   }
+  },
+  {
+   "id": "first-hour-of-the-autumn",
+   "origin": "evaluator",
+   "given": {
+    "conditions": "C-ch",
+    "slats": "own",
+    "L": 1.4,
+    "H": 1.4,
+    "d_pext": 0.1,
+    "theta": 0,
+    "L_lame": 0.15,
+    "e_lame": 0.01,
+    "tau_0": 0.67,
+    "tau_15": 0.58,
+    "tau_30": 0.47,
+    "tau_45": 0.33,
+    "tau_60": 0.09,
+    "tau_75": 0.05,
+    "tau_ciel": 0.42,
+    "tau_sol": 0.79,
+    "t": [
+     1,
+     2879,
+     2881,
+     7296,
+     7297,
+     8760
+    ],
+    "psi": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "gamma": [
+     70,
+     70,
+     40,
+     50,
+     5,
+     70
+    ],
+    "I_Dn": [
+     500,
+     600,
+     700,
+     800,
+     600,
+     300
+    ]
+   },
+   "expect": {
+    "Ffs_bati_dir": 0.35,
+    "Ffs_bati_dif": 0.5,
+    "F_fs_b": 0.4175
+   },
+   "intermediate": {
+    "omega": [
+     70,
+     70,
+     40,
+     50,
+     5,
+     70
+    ],
+    "D_rp": [
+     171.01007166283438,
+     205.21208599540125,
+     536.2311101832846,
+     514.2300877492314,
+     597.7168188550473,
+     102.60604299770063
+    ],
+    "eta": [
+     70,
+     70,
+     40,
+     50,
+     5,
+     70
+    ],
+    "tau_dir": [
+     0.06333333333333334,
+     0.06333333333333334,
+     0.37666666666666665,
+     0.25,
+     0.64,
+     0.06333333333333334
+    ],
+    "D_rp_etoile": [
+     10.83063787197951,
+     12.996765446375411,
+     201.9803848357039,
+     128.55752193730785,
+     382.53876406723026,
+     6.498382723187706
+    ],
+    "counts": [
+     1,
+     1,
+     0,
+     0,
+     1,
+     1
+    ],
+    "sum_etoile": 412.8645501087729,
+    "sum_rp": 1076.5450195109836,
+    "F_BS_dir": 0.3835088571551936,
+    "jeu": 1,
+    "quart": 1,
+    "quart_suivant": 2,
+    "part_quart": 0,
+    "R_dif": 0.3,
+    "R_ref": 0.15,
+    "F_BS_dif": 0.5433333333333333,
+    "Ks": 7,
+    "Ks_table": 7,
+    "colonne": 3,
+    "part_colonne": 0,
+    "ecart": 0,
+    "cote": 1,
+    "part_ligne": 0,
+    "ligne": 2,
+    "ligne_suivante": 4,
+    "F_enc_dir": 0.95,
+    "F_enc_dif": 0.9,
+    "F_dir_brut": 0.36433341429743393,
+    "F_dif_brut": 0.489,
+    "forme": 2,
+    "part_forme": 0,
+    "F_dir_typical": 0.35,
+    "F_dif_typical": 0.45,
+    "F_dir_exact": 0.36433341429743393,
+    "F_dif_exact": 0.489,
+    "F_dir_rond": 0.35,
+    "F_dif_rond": 0.5,
+    "Rfs_dir": 0.55
+   }
+  },
+  {
+   "id": "refused-no-sun-on-the-wall",
+   "origin": "evaluator",
+   "given": {
+    "conditions": "C-clim",
+    "slats": "own",
+    "L": 1.4,
+    "H": 1.4,
+    "d_pext": 0.1,
+    "theta": 0,
+    "L_lame": 0.15,
+    "e_lame": 0.01,
+    "tau_0": 0.67,
+    "tau_15": 0.58,
+    "tau_30": 0.47,
+    "tau_45": 0.33,
+    "tau_60": 0.09,
+    "tau_75": 0.05,
+    "tau_ciel": 0.42,
+    "tau_sol": 0.79,
+    "t": [
+     300,
+     2000,
+     3700,
+     4600,
+     6700,
+     8200
+    ],
+    "psi": [
+     180,
+     170,
+     160,
+     180,
+     -170,
+     -160
+    ],
+    "gamma": [
+     20,
+     40,
+     50,
+     55,
+     30,
+     15
+    ],
+    "I_Dn": [
+     500,
+     600,
+     700,
+     800,
+     600,
+     300
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-no-sun-in-the-season",
+   "origin": "evaluator",
+   "given": {
+    "conditions": "E",
+    "slats": "own",
+    "L": 1.4,
+    "H": 1.4,
+    "d_pext": 0.1,
+    "theta": 0,
+    "L_lame": 0.15,
+    "e_lame": 0.01,
+    "tau_0": 0.67,
+    "tau_15": 0.58,
+    "tau_30": 0.47,
+    "tau_45": 0.33,
+    "tau_60": 0.09,
+    "tau_75": 0.05,
+    "tau_ciel": 0.42,
+    "tau_sol": 0.79,
+    "t": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "psi": [
+     0,
+     30,
+     -60,
+     45,
+     10,
+     -20
+    ],
+    "gamma": [
+     20,
+     40,
+     50,
+     55,
+     30,
+     15
+    ],
+    "I_Dn": [
+     500,
+     600,
+     700,
+     800,
+     600,
+     300
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-no-hours",
+   "origin": "evaluator",
+   "given": {
+    "conditions": "C-clim",
+    "slats": "own",
+    "L": 1.4,
+    "H": 1.4,
+    "d_pext": 0.1,
+    "theta": 0,
+    "L_lame": 0.15,
+    "e_lame": 0.01,
+    "tau_0": 0.67,
+    "tau_15": 0.58,
+    "tau_30": 0.47,
+    "tau_45": 0.33,
+    "tau_60": 0.09,
+    "tau_75": 0.05,
+    "tau_ciel": 0.42,
+    "tau_sol": 0.79,
+    "t": [],
+    "psi": [],
+    "gamma": [],
+    "I_Dn": []
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-thick-slats",
+   "origin": "evaluator",
+   "given": {
+    "conditions": "C-clim",
+    "slats": "own",
+    "L": 1.4,
+    "H": 1.4,
+    "d_pext": 0.1,
+    "theta": 0,
+    "L_lame": 0.15,
+    "e_lame": 0.015,
+    "tau_0": 0.67,
+    "tau_15": 0.58,
+    "tau_30": 0.47,
+    "tau_45": 0.33,
+    "tau_60": 0.09,
+    "tau_75": 0.05,
+    "tau_ciel": 0.42,
+    "tau_sol": 0.79,
+    "t": [
+     300,
+     2000,
+     3700,
+     4600,
+     6700,
+     8200
+    ],
+    "psi": [
+     0,
+     30,
+     -60,
+     45,
+     10,
+     -20
+    ],
+    "gamma": [
+     20,
+     40,
+     50,
+     55,
+     30,
+     15
+    ],
+    "I_Dn": [
+     500,
+     600,
+     700,
+     800,
+     600,
+     300
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-thickness",
+   "origin": "evaluator",
+   "given": {
+    "conditions": "C-clim",
+    "slats": "own",
+    "L": 1.4,
+    "H": 1.4,
+    "d_pext": 0.1,
+    "theta": 0,
+    "L_lame": 0.15,
+    "e_lame": -0.001,
+    "tau_0": 0.67,
+    "tau_15": 0.58,
+    "tau_30": 0.47,
+    "tau_45": 0.33,
+    "tau_60": 0.09,
+    "tau_75": 0.05,
+    "tau_ciel": 0.42,
+    "tau_sol": 0.79,
+    "t": [
+     300,
+     2000,
+     3700,
+     4600,
+     6700,
+     8200
+    ],
+    "psi": [
+     0,
+     30,
+     -60,
+     45,
+     10,
+     -20
+    ],
+    "gamma": [
+     20,
+     40,
+     50,
+     55,
+     30,
+     15
+    ],
+    "I_Dn": [
+     500,
+     600,
+     700,
+     800,
+     600,
+     300
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-slats-without-width",
+   "origin": "evaluator",
+   "given": {
+    "conditions": "C-clim",
+    "slats": "own",
+    "L": 1.4,
+    "H": 1.4,
+    "d_pext": 0.1,
+    "theta": 0,
+    "L_lame": 0,
+    "e_lame": 0,
+    "tau_0": 0.67,
+    "tau_15": 0.58,
+    "tau_30": 0.47,
+    "tau_45": 0.33,
+    "tau_60": 0.09,
+    "tau_75": 0.05,
+    "tau_ciel": 0.42,
+    "tau_sol": 0.79,
+    "t": [
+     300,
+     2000,
+     3700,
+     4600,
+     6700,
+     8200
+    ],
+    "psi": [
+     0,
+     30,
+     -60,
+     45,
+     10,
+     -20
+    ],
+    "gamma": [
+     20,
+     40,
+     50,
+     55,
+     30,
+     15
+    ],
+    "I_Dn": [
+     500,
+     600,
+     700,
+     800,
+     600,
+     300
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-transmission-above-1",
+   "origin": "evaluator",
+   "given": {
+    "conditions": "C-clim",
+    "slats": "own",
+    "L": 1.4,
+    "H": 1.4,
+    "d_pext": 0.1,
+    "theta": 0,
+    "L_lame": 0.15,
+    "e_lame": 0.01,
+    "tau_0": 1.1,
+    "tau_15": 0.58,
+    "tau_30": 0.47,
+    "tau_45": 0.33,
+    "tau_60": 0.09,
+    "tau_75": 0.05,
+    "tau_ciel": 0.42,
+    "tau_sol": 0.79,
+    "t": [
+     300,
+     2000,
+     3700,
+     4600,
+     6700,
+     8200
+    ],
+    "psi": [
+     0,
+     30,
+     -60,
+     45,
+     10,
+     -20
+    ],
+    "gamma": [
+     20,
+     40,
+     50,
+     55,
+     30,
+     15
+    ],
+    "I_Dn": [
+     500,
+     600,
+     700,
+     800,
+     600,
+     300
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-transmission",
+   "origin": "evaluator",
+   "given": {
+    "conditions": "C-clim",
+    "slats": "own",
+    "L": 1.4,
+    "H": 1.4,
+    "d_pext": 0.1,
+    "theta": 0,
+    "L_lame": 0.15,
+    "e_lame": 0.01,
+    "tau_0": 0.67,
+    "tau_15": 0.58,
+    "tau_30": 0.47,
+    "tau_45": 0.33,
+    "tau_60": 0.09,
+    "tau_75": -0.1,
+    "tau_ciel": 0.42,
+    "tau_sol": 0.79,
+    "t": [
+     300,
+     2000,
+     3700,
+     4600,
+     6700,
+     8200
+    ],
+    "psi": [
+     0,
+     30,
+     -60,
+     45,
+     10,
+     -20
+    ],
+    "gamma": [
+     20,
+     40,
+     50,
+     55,
+     30,
+     15
+    ],
+    "I_Dn": [
+     500,
+     600,
+     700,
+     800,
+     600,
+     300
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-the-same-hour-twice",
+   "origin": "evaluator",
+   "given": {
+    "conditions": "C-clim",
+    "slats": "own",
+    "L": 1.4,
+    "H": 1.4,
+    "d_pext": 0.1,
+    "theta": 0,
+    "L_lame": 0.15,
+    "e_lame": 0.01,
+    "tau_0": 0.67,
+    "tau_15": 0.58,
+    "tau_30": 0.47,
+    "tau_45": 0.33,
+    "tau_60": 0.09,
+    "tau_75": 0.05,
+    "tau_ciel": 0.42,
+    "tau_sol": 0.79,
+    "t": [
+     300,
+     300,
+     3700,
+     4600,
+     6700,
+     8200
+    ],
+    "psi": [
+     0,
+     30,
+     -60,
+     45,
+     10,
+     -20
+    ],
+    "gamma": [
+     20,
+     40,
+     50,
+     55,
+     30,
+     15
+    ],
+    "I_Dn": [
+     500,
+     600,
+     700,
+     800,
+     600,
+     300
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-hour-0",
+   "origin": "evaluator",
+   "given": {
+    "conditions": "C-clim",
+    "slats": "own",
+    "L": 1.4,
+    "H": 1.4,
+    "d_pext": 0.1,
+    "theta": 0,
+    "L_lame": 0.15,
+    "e_lame": 0.01,
+    "tau_0": 0.67,
+    "tau_15": 0.58,
+    "tau_30": 0.47,
+    "tau_45": 0.33,
+    "tau_60": 0.09,
+    "tau_75": 0.05,
+    "tau_ciel": 0.42,
+    "tau_sol": 0.79,
+    "t": [
+     0,
+     2000,
+     3700,
+     4600,
+     6700,
+     8200
+    ],
+    "psi": [
+     0,
+     30,
+     -60,
+     45,
+     10,
+     -20
+    ],
+    "gamma": [
+     20,
+     40,
+     50,
+     55,
+     30,
+     15
+    ],
+    "I_Dn": [
+     500,
+     600,
+     700,
+     800,
+     600,
+     300
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-hour-8761",
+   "origin": "evaluator",
+   "given": {
+    "conditions": "C-clim",
+    "slats": "own",
+    "L": 1.4,
+    "H": 1.4,
+    "d_pext": 0.1,
+    "theta": 0,
+    "L_lame": 0.15,
+    "e_lame": 0.01,
+    "tau_0": 0.67,
+    "tau_15": 0.58,
+    "tau_30": 0.47,
+    "tau_45": 0.33,
+    "tau_60": 0.09,
+    "tau_75": 0.05,
+    "tau_ciel": 0.42,
+    "tau_sol": 0.79,
+    "t": [
+     300,
+     2000,
+     3700,
+     4600,
+     6700,
+     8761
+    ],
+    "psi": [
+     0,
+     30,
+     -60,
+     45,
+     10,
+     -20
+    ],
+    "gamma": [
+     20,
+     40,
+     50,
+     55,
+     30,
+     15
+    ],
+    "I_Dn": [
+     500,
+     600,
+     700,
+     800,
+     600,
+     300
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-half-an-hour",
+   "origin": "evaluator",
+   "given": {
+    "conditions": "C-clim",
+    "slats": "own",
+    "L": 1.4,
+    "H": 1.4,
+    "d_pext": 0.1,
+    "theta": 0,
+    "L_lame": 0.15,
+    "e_lame": 0.01,
+    "tau_0": 0.67,
+    "tau_15": 0.58,
+    "tau_30": 0.47,
+    "tau_45": 0.33,
+    "tau_60": 0.09,
+    "tau_75": 0.05,
+    "tau_ciel": 0.42,
+    "tau_sol": 0.79,
+    "t": [
+     300.5,
+     2000,
+     3700,
+     4600,
+     6700,
+     8200
+    ],
+    "psi": [
+     0,
+     30,
+     -60,
+     45,
+     10,
+     -20
+    ],
+    "gamma": [
+     20,
+     40,
+     50,
+     55,
+     30,
+     15
+    ],
+    "I_Dn": [
+     500,
+     600,
+     700,
+     800,
+     600,
+     300
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-sun-above-90",
+   "origin": "evaluator",
+   "given": {
+    "conditions": "C-clim",
+    "slats": "own",
+    "L": 1.4,
+    "H": 1.4,
+    "d_pext": 0.1,
+    "theta": 0,
+    "L_lame": 0.15,
+    "e_lame": 0.01,
+    "tau_0": 0.67,
+    "tau_15": 0.58,
+    "tau_30": 0.47,
+    "tau_45": 0.33,
+    "tau_60": 0.09,
+    "tau_75": 0.05,
+    "tau_ciel": 0.42,
+    "tau_sol": 0.79,
+    "t": [
+     300,
+     2000,
+     3700,
+     4600,
+     6700,
+     8200
+    ],
+    "psi": [
+     0,
+     30,
+     -60,
+     45,
+     10,
+     -20
+    ],
+    "gamma": [
+     91,
+     40,
+     50,
+     55,
+     30,
+     15
+    ],
+    "I_Dn": [
+     500,
+     600,
+     700,
+     800,
+     600,
+     300
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-sun-below-minus-90",
+   "origin": "evaluator",
+   "given": {
+    "conditions": "C-clim",
+    "slats": "own",
+    "L": 1.4,
+    "H": 1.4,
+    "d_pext": 0.1,
+    "theta": 0,
+    "L_lame": 0.15,
+    "e_lame": 0.01,
+    "tau_0": 0.67,
+    "tau_15": 0.58,
+    "tau_30": 0.47,
+    "tau_45": 0.33,
+    "tau_60": 0.09,
+    "tau_75": 0.05,
+    "tau_ciel": 0.42,
+    "tau_sol": 0.79,
+    "t": [
+     300,
+     2000,
+     3700,
+     4600,
+     6700,
+     8200
+    ],
+    "psi": [
+     0,
+     30,
+     -60,
+     45,
+     10,
+     -20
+    ],
+    "gamma": [
+     -91,
+     40,
+     50,
+     55,
+     30,
+     15
+    ],
+    "I_Dn": [
+     500,
+     600,
+     700,
+     800,
+     600,
+     300
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-direction-of-the-sun",
+   "origin": "evaluator",
+   "given": {
+    "conditions": "C-clim",
+    "slats": "own",
+    "L": 1.4,
+    "H": 1.4,
+    "d_pext": 0.1,
+    "theta": 0,
+    "L_lame": 0.15,
+    "e_lame": 0.01,
+    "tau_0": 0.67,
+    "tau_15": 0.58,
+    "tau_30": 0.47,
+    "tau_45": 0.33,
+    "tau_60": 0.09,
+    "tau_75": 0.05,
+    "tau_ciel": 0.42,
+    "tau_sol": 0.79,
+    "t": [
+     300,
+     2000,
+     3700,
+     4600,
+     6700,
+     8200
+    ],
+    "psi": [
+     361,
+     30,
+     -60,
+     45,
+     10,
+     -20
+    ],
+    "gamma": [
+     20,
+     40,
+     50,
+     55,
+     30,
+     15
+    ],
+    "I_Dn": [
+     500,
+     600,
+     700,
+     800,
+     600,
+     300
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-direction-of-the-sun",
+   "origin": "evaluator",
+   "given": {
+    "conditions": "C-clim",
+    "slats": "own",
+    "L": 1.4,
+    "H": 1.4,
+    "d_pext": 0.1,
+    "theta": 0,
+    "L_lame": 0.15,
+    "e_lame": 0.01,
+    "tau_0": 0.67,
+    "tau_15": 0.58,
+    "tau_30": 0.47,
+    "tau_45": 0.33,
+    "tau_60": 0.09,
+    "tau_75": 0.05,
+    "tau_ciel": 0.42,
+    "tau_sol": 0.79,
+    "t": [
+     300,
+     2000,
+     3700,
+     4600,
+     6700,
+     8200
+    ],
+    "psi": [
+     -361,
+     30,
+     -60,
+     45,
+     10,
+     -20
+    ],
+    "gamma": [
+     20,
+     40,
+     50,
+     55,
+     30,
+     15
+    ],
+    "I_Dn": [
+     500,
+     600,
+     700,
+     800,
+     600,
+     300
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-sunlight",
+   "origin": "evaluator",
+   "given": {
+    "conditions": "C-clim",
+    "slats": "own",
+    "L": 1.4,
+    "H": 1.4,
+    "d_pext": 0.1,
+    "theta": 0,
+    "L_lame": 0.15,
+    "e_lame": 0.01,
+    "tau_0": 0.67,
+    "tau_15": 0.58,
+    "tau_30": 0.47,
+    "tau_45": 0.33,
+    "tau_60": 0.09,
+    "tau_75": 0.05,
+    "tau_ciel": 0.42,
+    "tau_sol": 0.79,
+    "t": [
+     300,
+     2000,
+     3700,
+     4600,
+     6700,
+     8200
+    ],
+    "psi": [
+     0,
+     30,
+     -60,
+     45,
+     10,
+     -20
+    ],
+    "gamma": [
+     20,
+     40,
+     50,
+     55,
+     30,
+     15
+    ],
+    "I_Dn": [
+     -1,
+     600,
+     700,
+     800,
+     600,
+     300
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-glass-in-front-of-the-wall",
+   "origin": "evaluator",
+   "given": {
+    "conditions": "C-clim",
+    "slats": "own",
+    "L": 1.4,
+    "H": 1.4,
+    "d_pext": -0.05,
+    "theta": 0,
+    "L_lame": 0.15,
+    "e_lame": 0.01,
+    "tau_0": 0.67,
+    "tau_15": 0.58,
+    "tau_30": 0.47,
+    "tau_45": 0.33,
+    "tau_60": 0.09,
+    "tau_75": 0.05,
+    "tau_ciel": 0.42,
+    "tau_sol": 0.79,
+    "t": [
+     300,
+     2000,
+     3700,
+     4600,
+     6700,
+     8200
+    ],
+    "psi": [
+     0,
+     30,
+     -60,
+     45,
+     10,
+     -20
+    ],
+    "gamma": [
+     20,
+     40,
+     50,
+     55,
+     30,
+     15
+    ],
+    "I_Dn": [
+     500,
+     600,
+     700,
+     800,
+     600,
+     300
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-window-without-width",
+   "origin": "evaluator",
+   "given": {
+    "conditions": "C-clim",
+    "slats": "own",
+    "L": 0,
+    "H": 1.4,
+    "d_pext": 0.1,
+    "theta": 0,
+    "L_lame": 0.15,
+    "e_lame": 0.01,
+    "tau_0": 0.67,
+    "tau_15": 0.58,
+    "tau_30": 0.47,
+    "tau_45": 0.33,
+    "tau_60": 0.09,
+    "tau_75": 0.05,
+    "tau_ciel": 0.42,
+    "tau_sol": 0.79,
+    "t": [
+     300,
+     2000,
+     3700,
+     4600,
+     6700,
+     8200
+    ],
+    "psi": [
+     0,
+     30,
+     -60,
+     45,
+     10,
+     -20
+    ],
+    "gamma": [
+     20,
+     40,
+     50,
+     55,
+     30,
+     15
+    ],
+    "I_Dn": [
+     500,
+     600,
+     700,
+     800,
+     600,
+     300
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-window-without-height",
+   "origin": "evaluator",
+   "given": {
+    "conditions": "C-clim",
+    "slats": "own",
+    "L": 1.4,
+    "H": 0,
+    "d_pext": 0.1,
+    "theta": 0,
+    "L_lame": 0.15,
+    "e_lame": 0.01,
+    "tau_0": 0.67,
+    "tau_15": 0.58,
+    "tau_30": 0.47,
+    "tau_45": 0.33,
+    "tau_60": 0.09,
+    "tau_75": 0.05,
+    "tau_ciel": 0.42,
+    "tau_sol": 0.79,
+    "t": [
+     300,
+     2000,
+     3700,
+     4600,
+     6700,
+     8200
+    ],
+    "psi": [
+     0,
+     30,
+     -60,
+     45,
+     10,
+     -20
+    ],
+    "gamma": [
+     20,
+     40,
+     50,
+     55,
+     30,
+     15
+    ],
+    "I_Dn": [
+     500,
+     600,
+     700,
+     800,
+     600,
+     300
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-direction-of-360",
+   "origin": "evaluator",
+   "given": {
+    "conditions": "C-clim",
+    "slats": "own",
+    "L": 1.4,
+    "H": 1.4,
+    "d_pext": 0.1,
+    "theta": 360,
+    "L_lame": 0.15,
+    "e_lame": 0.01,
+    "tau_0": 0.67,
+    "tau_15": 0.58,
+    "tau_30": 0.47,
+    "tau_45": 0.33,
+    "tau_60": 0.09,
+    "tau_75": 0.05,
+    "tau_ciel": 0.42,
+    "tau_sol": 0.79,
+    "t": [
+     300,
+     2000,
+     3700,
+     4600,
+     6700,
+     8200
+    ],
+    "psi": [
+     0,
+     30,
+     -60,
+     45,
+     10,
+     -20
+    ],
+    "gamma": [
+     20,
+     40,
+     50,
+     55,
+     30,
+     15
+    ],
+    "I_Dn": [
+     500,
+     600,
+     700,
+     800,
+     600,
+     300
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-direction",
+   "origin": "evaluator",
+   "given": {
+    "conditions": "C-clim",
+    "slats": "own",
+    "L": 1.4,
+    "H": 1.4,
+    "d_pext": 0.1,
+    "theta": -1,
+    "L_lame": 0.15,
+    "e_lame": 0.01,
+    "tau_0": 0.67,
+    "tau_15": 0.58,
+    "tau_30": 0.47,
+    "tau_45": 0.33,
+    "tau_60": 0.09,
+    "tau_75": 0.05,
+    "tau_ciel": 0.42,
+    "tau_sol": 0.79,
+    "t": [
+     300,
+     2000,
+     3700,
+     4600,
+     6700,
+     8200
+    ],
+    "psi": [
+     0,
+     30,
+     -60,
+     45,
+     10,
+     -20
+    ],
+    "gamma": [
+     20,
+     40,
+     50,
+     55,
+     30,
+     15
+    ],
+    "I_Dn": [
+     500,
+     600,
+     700,
+     800,
+     600,
+     300
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "random-52",
+   "origin": "evaluator",
+   "given": {
+    "conditions": "C-clim",
+    "slats": "typical",
+    "L": 0.7,
+    "H": 1.3,
+    "d_pext": 0,
+    "theta": 295,
+    "L_lame": 0.19,
+    "e_lame": 0.002,
+    "tau_0": 0.68,
+    "tau_15": 0.51,
+    "tau_30": 0.51,
+    "tau_45": 0.41,
+    "tau_60": 0.33,
+    "tau_75": 0.19,
+    "tau_ciel": 0.32,
+    "tau_sol": 0.64,
+    "t": [
+     983,
+     3302,
+     4620,
+     4739,
+     4894,
+     5620,
+     6190,
+     6752,
+     8749
+    ],
+    "psi": [
+     9,
+     38,
+     94,
+     -88,
+     -106,
+     -99,
+     38,
+     86,
+     -23
+    ],
+    "gamma": [
+     57,
+     44,
+     53,
+     3,
+     34,
+     7,
+     3,
+     32,
+     9
+    ],
+    "I_Dn": [
+     38,
+     83,
+     604,
+     229,
+     492,
+     49,
+     574,
+     807,
+     97
+    ]
+   },
+   "expect": {
+    "Ffs_bati_dir": 0.3,
+    "Ffs_bati_dif": 0.5,
+    "F_fs_b": 0.40444444444444444
+   },
+   "intermediate": {
+    "omega": [
+     81.36595325794332,
+     90,
+     90,
+     23.184288046279658,
+     51.26769408577295,
+     34.62807231922085,
+     90,
+     90,
+     42.7775965455324
+    ],
+    "D_rp": [
+     5.704668812478036,
+     0,
+     0,
+     210.50672338124113,
+     307.83583839898535,
+     40.32004455807293,
+     0,
+     0,
+     71.19756151127018
+    ],
+    "eta": [
+     79.8514785304039,
+     90,
+     90,
+     3.258544955074901,
+     41.788196118647235,
+     8.424546595034261,
+     90,
+     90,
+     12.0312829671631
+    ],
+    "tau_dir": [
+     0.12854793861488398,
+     0,
+     0,
+     0.6430698238424845,
+     0.4314120258756851,
+     0.5845218052562784,
+     0,
+     0,
+     0.5436454597054848
+    ],
+    "D_rp_etoile": [
+     0.7333234163246697,
+     0,
+     0,
+     135.37052152243334,
+     132.80408268084628,
+     23.56794523309837,
+     0,
+     0,
+     38.70623105770402
+    ],
+    "counts": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "sum_etoile": 331.1821039104067,
+    "sum_rp": 635.5648366620476,
+    "F_BS_dir": 0,
+    "jeu": 1,
+    "quart": 4,
+    "quart_suivant": 1,
+    "part_quart": 0.2777777777777778,
+    "R_dif": 0.37222222222222223,
+    "R_ref": 0.18611111111111112,
+    "F_BS_dif": 0.4266666666666667,
+    "Ks": 25,
+    "Ks_table": 25,
+    "colonne": 4,
+    "part_colonne": 1,
+    "ecart": 65,
+    "cote": 1,
+    "part_ligne": 0.7222222222222222,
+    "ligne": 1,
+    "ligne_suivante": 4,
+    "F_enc_dir": 1,
+    "F_enc_dif": 1,
+    "F_dir_brut": 0,
+    "F_dif_brut": 0.4266666666666667,
+    "forme": 2,
+    "part_forme": 1,
+    "F_dir_typical": 0.32222222222222224,
+    "F_dif_typical": 0.5,
+    "F_dir_exact": 0.32222222222222224,
+    "F_dif_exact": 0.5,
+    "F_dir_rond": 0.3,
+    "F_dif_rond": 0.5,
+    "Rfs_dir": 0.4777777777777778
+   }
+  },
+  {
+   "id": "random-53",
+   "origin": "evaluator",
+   "given": {
+    "conditions": "C-clim",
+    "slats": "own",
+    "L": 3,
+    "H": 0.4,
+    "d_pext": 0,
+    "theta": 0,
+    "L_lame": 0.18,
+    "e_lame": 0.002,
+    "tau_0": 0.59,
+    "tau_15": 0.51,
+    "tau_30": 0.39,
+    "tau_45": 0.26,
+    "tau_60": 0.09,
+    "tau_75": 0.02,
+    "tau_ciel": 0.15,
+    "tau_sol": 0.35,
+    "t": [
+     2301,
+     2376,
+     2889,
+     3115,
+     3450,
+     3581,
+     4110,
+     4620,
+     5529
+    ],
+    "psi": [
+     48,
+     -96,
+     86,
+     76,
+     4,
+     -63,
+     -7,
+     68,
+     -45
+    ],
+    "gamma": [
+     6,
+     44,
+     41,
+     21,
+     4,
+     13,
+     54,
+     43,
+     17
+    ],
+    "I_Dn": [
+     335,
+     552,
+     873,
+     30,
+     628,
+     730,
+     457,
+     117,
+     362
+    ]
+   },
+   "expect": {
+    "Ffs_bati_dir": 0.45,
+    "Ffs_bati_dif": 0.2,
+    "F_fs_b": 0.3375
+   },
+   "intermediate": {
+    "omega": [
+     48.281988197452826,
+     90,
+     86.98221821904919,
+     76.946925168223,
+     5.654554720574213,
+     63.74577959429265,
+     54.30968092349739,
+     74.09936254286183,
+     47.45184855059514
+    ],
+    "D_rp": [
+     222.93078802645277,
+     0,
+     45.95985238205892,
+     6.775606394188479,
+     624.944173584853,
+     322.91896942946556,
+     266.6156235005689,
+     32.05448049324396,
+     244.787867171712
+    ],
+    "eta": [
+     8.926841393253158,
+     90,
+     85.41209417518895,
+     57.77971802868929,
+     4.009735770097599,
+     26.954742399423797,
+     54.20360926819111,
+     68.11386325159688,
+     23.382133848230772
+    ],
+    "tau_dir": [
+     0.5423901792359832,
+     0,
+     0.006117207766414734,
+     0.11516319567485474,
+     0.5686147425594795,
+     0.41436206080460963,
+     0.15569242829383412,
+     0.052135304825881246,
+     0.44294292921415385
+    ],
+    "D_rp_etoile": [
+     120.9154700748867,
+     0,
+     0.28114596593480556,
+     0.7803004849897248,
+     355.35247037699787,
+     133.8053696456941,
+     41.510033843878205,
+     1.6711701115505377,
+     108.42705492112333
+    ],
+    "counts": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "sum_etoile": 762.7430154250552,
+    "sum_rp": 1766.9873609825438,
+    "F_BS_dir": 0.4316629718284615,
+    "jeu": 1,
+    "quart": 1,
+    "quart_suivant": 2,
+    "part_quart": 0,
+    "R_dif": 0.3,
+    "R_ref": 0.15,
+    "F_BS_dif": 0.21666666666666667,
+    "Ks": 25,
+    "Ks_table": 25,
+    "colonne": 4,
+    "part_colonne": 1,
+    "ecart": 0,
+    "cote": 1,
+    "part_ligne": 0,
+    "ligne": 1,
+    "ligne_suivante": 4,
+    "F_enc_dir": 1,
+    "F_enc_dif": 1,
+    "F_dir_brut": 0.4316629718284615,
+    "F_dif_brut": 0.21666666666666667,
+    "forme": 2,
+    "part_forme": 1,
+    "F_dir_typical": 0.25,
+    "F_dif_typical": 0.5,
+    "F_dir_exact": 0.4316629718284615,
+    "F_dif_exact": 0.21666666666666667,
+    "F_dir_rond": 0.45,
+    "F_dif_rond": 0.2,
+    "Rfs_dir": 0.55
+   }
+  },
+  {
+   "id": "random-54",
+   "origin": "evaluator",
+   "given": {
+    "conditions": "C-ch",
+    "slats": "own",
+    "L": 0.7,
+    "H": 0.7,
+    "d_pext": 0.33,
+    "theta": 0,
+    "L_lame": 0.14,
+    "e_lame": 0.002,
+    "tau_0": 0.8,
+    "tau_15": 0.55,
+    "tau_30": 0.33,
+    "tau_45": 0.27,
+    "tau_60": 0.2,
+    "tau_75": 0.15,
+    "tau_ciel": 0.13,
+    "tau_sol": 0.81,
+    "t": [
+     1687,
+     2614,
+     2625,
+     2669,
+     2709,
+     2922,
+     4620,
+     8042,
+     8477
+    ],
+    "psi": [
+     -11,
+     22,
+     119,
+     -67,
+     -30,
+     -82,
+     104,
+     -94,
+     14
+    ],
+    "gamma": [
+     11,
+     41,
+     28,
+     9,
+     32,
+     58,
+     36,
+     58,
+     59
+    ],
+    "I_Dn": [
+     772,
+     554,
+     169,
+     721,
+     830,
+     4,
+     420,
+     761,
+     714
+    ]
+   },
+   "expect": {
+    "Ffs_bati_dir": 0.25,
+    "Ffs_bati_dif": 0.2,
+    "F_fs_b": 0.2275
+   },
+   "intermediate": {
+    "omega": [
+     15.508257794109268,
+     45.59268616013211,
+     90,
+     67.29909711541724,
+     42.74082535189789,
+     85.77056719408145,
+     90,
+     90,
+     60.01725004828855
+    ],
+    "D_rp": [
+     743.89296786278,
+     387.6640138688652,
+     0,
+     278.2487381197506,
+     609.5778917690694,
+     0.2950020290472457,
+     0,
+     0,
+     356.8138194696145
+    ],
+    "eta": [
+     11.200724135010814,
+     43.154095779520055,
+     90,
+     22.065371770018967,
+     35.81184176922373,
+     85.02977684213766,
+     90,
+     90,
+     59.757280510812656
+    ],
+    "tau_dir": [
+     0.6133212644164864,
+     0.27738361688191976,
+     0,
+     0.44637454737305515,
+     0.30675263292310506,
+     0.049702231578623315,
+     0,
+     0,
+     0.20113269094954095
+    ],
+    "D_rp_etoile": [
+     456.24537564013286,
+     107.53164630190855,
+     0,
+     124.20315453532743,
+     186.9896232718776,
+     0.014662259163869968,
+     0,
+     0,
+     71.76692367790727
+    ],
+    "counts": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     0,
+     0,
+     1,
+     1
+    ],
+    "sum_etoile": 946.7367234271537,
+    "sum_rp": 2376.1974310900796,
+    "F_BS_dir": 0.39842511023708943,
+    "jeu": 1,
+    "quart": 1,
+    "quart_suivant": 2,
+    "part_quart": 0,
+    "R_dif": 0.3,
+    "R_ref": 0.15,
+    "F_BS_dif": 0.3566666666666667,
+    "Ks": 1.0606060606060606,
+    "Ks_table": 1.5,
+    "colonne": 1,
+    "part_colonne": 0,
+    "ecart": 0,
+    "cote": 1,
+    "part_ligne": 0,
+    "ligne": 2,
+    "ligne_suivante": 4,
+    "F_enc_dir": 0.65,
+    "F_enc_dif": 0.55,
+    "F_dir_brut": 0.25897632165410817,
+    "F_dif_brut": 0.19616666666666666,
+    "forme": 1,
+    "part_forme": 0,
+    "F_dir_typical": 0.2,
+    "F_dif_typical": 0.3,
+    "F_dir_exact": 0.25897632165410817,
+    "F_dif_exact": 0.19616666666666666,
+    "F_dir_rond": 0.25,
+    "F_dif_rond": 0.2,
+    "Rfs_dir": 0.55
+   }
+  },
+  {
+   "id": "random-55",
+   "origin": "evaluator",
+   "given": {
+    "conditions": "C-clim",
+    "slats": "typical",
+    "L": 2.4,
+    "H": 1.5,
+    "d_pext": 0.04,
+    "theta": 270,
+    "L_lame": 0.23,
+    "e_lame": 0.002,
+    "tau_0": 0.88,
+    "tau_15": 0.66,
+    "tau_30": 0.36,
+    "tau_45": 0.32,
+    "tau_60": 0.32,
+    "tau_75": 0.24,
+    "tau_ciel": 0.12,
+    "tau_sol": 0.7,
+    "t": [
+     891,
+     1291,
+     1363,
+     1992,
+     4620,
+     4707,
+     6916,
+     7971,
+     8033
+    ],
+    "psi": [
+     50,
+     -78,
+     -55,
+     -88,
+     -6,
+     -7,
+     -111,
+     -20,
+     116
+    ],
+    "gamma": [
+     57,
+     28,
+     36,
+     21,
+     2,
+     13,
+     6,
+     62,
+     6
+    ],
+    "I_Dn": [
+     260,
+     466,
+     578,
+     712,
+     536,
+     463,
+     600,
+     153,
+     690
+    ]
+   },
+   "expect": {
+    "Ffs_bati_dir": 0.35,
+    "Ffs_bati_dif": 0.5,
+    "F_fs_b": 0.4325
+   },
+   "intermediate": {
+    "omega": [
+     90,
+     30.270742538409184,
+     48.49327701356095,
+     21.09073839104561,
+     84.00366844507084,
+     83.18027302140685,
+     21.803031715668194,
+     80.76009105576988,
+     90
+    ],
+    "D_rp": [
+     0,
+     402.4623304003502,
+     383.0451805383153,
+     664.3043407424256,
+     55.99312602072312,
+     54.979323933430535,
+     557.0797051432309,
+     24.567015872277477,
+     0
+    ],
+    "eta": [
+     90,
+     28.527978326363606,
+     41.57125092240082,
+     21.01168354950969,
+     18.47339388647722,
+     62.171586357747245,
+     6.423419173912336,
+     79.69309288643306,
+     90
+    ],
+    "tau_dir": [
+     0,
+     0.38944043347272794,
+     0.3291433308735978,
+     0.5397663290098061,
+     0.5905321222704557,
+     0.3084182060920147,
+     0.7857898521159524,
+     0.164910513817071,
+     0
+    ],
+    "D_rp_etoile": [
+     0,
+     156.7351044075566,
+     126.07676659745974,
+     358.56911534781847,
+     33.0657395415747,
+     16.956624459700414,
+     437.74757912129775,
+     4.051359210449417,
+     0
+    ],
+    "counts": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "sum_etoile": 1133.2022886858572,
+    "sum_rp": 2142.431022650753,
+    "F_BS_dir": 0,
+    "jeu": 1,
+    "quart": 4,
+    "quart_suivant": 1,
+    "part_quart": 0,
+    "R_dif": 0.4,
+    "R_ref": 0.2,
+    "F_BS_dif": 0.31333333333333335,
+    "Ks": 25,
+    "Ks_table": 25,
+    "colonne": 4,
+    "part_colonne": 1,
+    "ecart": 90,
+    "cote": 2,
+    "part_ligne": 0,
+    "ligne": 4,
+    "ligne_suivante": 5,
+    "F_enc_dir": 1,
+    "F_enc_dif": 1,
+    "F_dir_brut": 0,
+    "F_dif_brut": 0.31333333333333335,
+    "forme": 2,
+    "part_forme": 1,
+    "F_dir_typical": 0.35,
+    "F_dif_typical": 0.5,
+    "F_dir_exact": 0.35,
+    "F_dif_exact": 0.5,
+    "F_dir_rond": 0.35,
+    "F_dif_rond": 0.5,
+    "Rfs_dir": 0.45
+   }
+  },
+  {
+   "id": "random-56",
+   "origin": "evaluator",
+   "given": {
+    "conditions": "C-clim",
+    "slats": "own",
+    "L": 3.3,
+    "H": 2,
+    "d_pext": 0.13,
+    "theta": 90,
+    "L_lame": 0.25,
+    "e_lame": 0.002,
+    "tau_0": 0.75,
+    "tau_15": 0.75,
+    "tau_30": 0.71,
+    "tau_45": 0.41,
+    "tau_60": 0.34,
+    "tau_75": 0.24,
+    "tau_ciel": 0.56,
+    "tau_sol": 0.5,
+    "t": [
+     302,
+     415,
+     722,
+     2515,
+     4620,
+     6548,
+     6736,
+     7509,
+     8451
+    ],
+    "psi": [
+     31,
+     -94,
+     19,
+     25,
+     -82,
+     -43,
+     19,
+     113,
+     26
+    ],
+    "gamma": [
+     25,
+     56,
+     7,
+     8,
+     32,
+     55,
+     29,
+     4,
+     43
+    ],
+    "I_Dn": [
+     541,
+     36,
+     422,
+     672,
+     864,
+     798,
+     186,
+     584,
+     361
+    ]
+   },
+   "expect": {
+    "Ffs_bati_dir": 0.6,
+    "Ffs_bati_dif": 0.5,
+    "F_fs_b": 0.545
+   },
+   "intermediate": {
+    "omega": [
+     62.174322931729115,
+     90,
+     71.14698862909587,
+     65.25973884920575,
+     90,
+     90,
+     73.45619471181637,
+     23.326614104863687,
+     71.30052200081496
+    ],
+    "D_rp": [
+     252.52961269003904,
+     0,
+     136.36567873504256,
+     281.2356085518886,
+     0,
+     0,
+     52.96318824637314,
+     536.265329138004,
+     115.73817428029093
+    ],
+    "eta": [
+     42.1572141790775,
+     90,
+     20.663433020172963,
+     18.39443982139895,
+     90,
+     90,
+     59.572558560986,
+     4.34417140516344,
+     64.82199385191568
+    ],
+    "tau_dir": [
+     0.46685571641845,
+     0,
+     0.7348975119462055,
+     0.7409481604762694,
+     0,
+     0,
+     0.34199472671539866,
+     0.75,
+     0.30785337432056215
+    ],
+    "D_rp_etoile": [
+     117.89489324928188,
+     0,
+     100.21479801723835,
+     208.3810068169461,
+     0,
+     0,
+     18.113131090294598,
+     402.19899685350293,
+     35.63038748988887
+    ],
+    "counts": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "sum_etoile": 882.4332135171527,
+    "sum_rp": 1375.0975916416382,
+    "F_BS_dir": 0.6417240629908121,
+    "jeu": 1,
+    "quart": 2,
+    "quart_suivant": 3,
+    "part_quart": 0,
+    "R_dif": 0.4,
+    "R_ref": 0.15,
+    "F_BS_dif": 0.5436363636363636,
+    "Ks": 9.57910014513788,
+    "Ks_table": 9.57910014513788,
+    "colonne": 3,
+    "part_colonne": 0.8597000483792937,
+    "ecart": 90,
+    "cote": 2,
+    "part_ligne": 0,
+    "ligne": 4,
+    "ligne_suivante": 5,
+    "F_enc_dir": 0.9,
+    "F_enc_dif": 0.9,
+    "F_dir_brut": 0.5775516566917309,
+    "F_dif_brut": 0.48927272727272725,
+    "forme": 2,
+    "part_forme": 0.14328334139654894,
+    "F_dir_typical": 0.30716416706982747,
+    "F_dif_typical": 0.45716416706982743,
+    "F_dir_exact": 0.5775516566917309,
+    "F_dif_exact": 0.48927272727272725,
+    "F_dir_rond": 0.6,
+    "F_dif_rond": 0.5,
+    "Rfs_dir": 0.45
+   }
+  },
+  {
+   "id": "random-57",
+   "origin": "evaluator",
+   "given": {
+    "conditions": "C-ch",
+    "slats": "own",
+    "L": 1.6,
+    "H": 2.5,
+    "d_pext": 0,
+    "theta": 246,
+    "L_lame": 0.15,
+    "e_lame": 0.002,
+    "tau_0": 0.88,
+    "tau_15": 0.62,
+    "tau_30": 0.38,
+    "tau_45": 0.28,
+    "tau_60": 0.27,
+    "tau_75": 0.04,
+    "tau_ciel": 0.87,
+    "tau_sol": 0.24,
+    "t": [
+     289,
+     486,
+     2280,
+     3372,
+     3424,
+     4620,
+     5089,
+     6713,
+     7356
+    ],
+    "psi": [
+     -91,
+     101,
+     55,
+     -89,
+     51,
+     66,
+     -36,
+     -21,
+     29
+    ],
+    "gamma": [
+     11,
+     39,
+     51,
+     40,
+     8,
+     3,
+     60,
+     3,
+     10
+    ],
+    "I_Dn": [
+     841,
+     218,
+     641,
+     384,
+     420,
+     114,
+     20,
+     539,
+     644
+    ]
+   },
+   "expect": {
+    "Ffs_bati_dir": 0.65,
+    "Ffs_bati_dif": 0.65,
+    "F_fs_b": 0.65
+   },
+   "intermediate": {
+    "omega": [
+     25.36560978405636,
+     90,
+     90,
+     46.03076312319393,
+     90,
+     90,
+     84.03298830913977,
+     90,
+     90
+    ],
+    "D_rp": [
+     759.9213653679603,
+     0,
+     0,
+     266.6004649017154,
+     0,
+     0,
+     2.0791169081775935,
+     0,
+     0
+    ],
+    "eta": [
+     11.92380769648808,
+     90,
+     90,
+     42.794874607599866,
+     90,
+     90,
+     83.15508756988253,
+     90,
+     90
+    ],
+    "tau_dir": [
+     0.6733206665942066,
+     0,
+     0,
+     0.29470083594933427,
+     0,
+     0,
+     0.01825309981364659,
+     0,
+     0
+    ],
+    "D_rp_etoile": [
+     511.6707602887347,
+     0,
+     0,
+     78.56737987101667,
+     0,
+     0,
+     0.0379503284492059,
+     0,
+     0
+    ],
+    "counts": [
+     1,
+     1,
+     1,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1
+    ],
+    "sum_etoile": 511.6707602887347,
+    "sum_rp": 759.9213653679603,
+    "F_BS_dir": 0.6733206665942066,
+    "jeu": 1,
+    "quart": 3,
+    "quart_suivant": 4,
+    "part_quart": 0.7333333333333333,
+    "R_dif": 0.4666666666666667,
+    "R_ref": 0.22666666666666666,
+    "F_BS_dif": 0.6640384615384616,
+    "Ks": 25,
+    "Ks_table": 25,
+    "colonne": 4,
+    "part_colonne": 1,
+    "ecart": 114,
+    "cote": 2,
+    "part_ligne": 0.26666666666666666,
+    "ligne": 4,
+    "ligne_suivante": 5,
+    "F_enc_dir": 1,
+    "F_enc_dif": 1,
+    "F_dir_brut": 0.6733206665942066,
+    "F_dif_brut": 0.6640384615384616,
+    "forme": 2,
+    "part_forme": 1,
+    "F_dir_typical": 0.31,
+    "F_dif_typical": 0.5,
+    "F_dir_exact": 0.6733206665942066,
+    "F_dif_exact": 0.6640384615384616,
+    "F_dir_rond": 0.65,
+    "F_dif_rond": 0.65,
+    "Rfs_dir": 0.3433333333333333
+   }
+  },
+  {
+   "id": "random-58",
+   "origin": "evaluator",
+   "given": {
+    "conditions": "E",
+    "slats": "typical",
+    "L": 2.5,
+    "H": 1,
+    "d_pext": 0.5,
+    "theta": 270,
+    "L_lame": 0.21,
+    "e_lame": 0.002,
+    "tau_0": 0.83,
+    "tau_15": 0.65,
+    "tau_30": 0.64,
+    "tau_45": 0.42,
+    "tau_60": 0.3,
+    "tau_75": 0.13,
+    "tau_ciel": 0.16,
+    "tau_sol": 0.31,
+    "t": [
+     318,
+     887,
+     3332,
+     3530,
+     4620,
+     4875,
+     5192,
+     6355,
+     6579
+    ],
+    "psi": [
+     78,
+     -77,
+     11,
+     33,
+     32,
+     -62,
+     -83,
+     78,
+     -99
+    ],
+    "gamma": [
+     27,
+     21,
+     39,
+     47,
+     57,
+     19,
+     16,
+     60,
+     45
+    ],
+    "I_Dn": [
+     359,
+     170,
+     346,
+     527,
+     107,
+     790,
+     347,
+     431,
+     540
+    ]
+   },
+   "expect": {
+    "Ffs_bati_dir": 0.2,
+    "Ffs_bati_dif": 0.3,
+    "F_fs_b": 0.255
+   },
+   "intermediate": {
+    "omega": [
+     90,
+     24.542582075992236,
+     90,
+     90,
+     90,
+     33.40046971761025,
+     17.427517659154272,
+     90,
+     45.70113375549539
+    ],
+    "D_rp": [
+     0,
+     154.64097951021202,
+     0,
+     0,
+     0,
+     659.5262467597663,
+     331.0715191672548,
+     0,
+     377.13660660020355
+    ],
+    "eta": [
+     90,
+     21.502517652289175,
+     90,
+     90,
+     90,
+     21.304547400984152,
+     16.11394201418137,
+     90,
+     45.354883151198564
+    ],
+    "tau_dir": [
+     0,
+     0.6456649882318072,
+     0,
+     0,
+     0,
+     0.6457969683993439,
+     0.6492573719905458,
+     0,
+     0.4171609347904115
+    ],
+    "D_rp_etoile": [
+     0,
+     99.84626621561618,
+     0,
+     0,
+     0,
+     425.9200507372547,
+     214.95062447544944,
+     0,
+     157.32665935302458
+    ],
+    "counts": [
+     0,
+     0,
+     0,
+     0,
+     1,
+     1,
+     1,
+     0,
+     0
+    ],
+    "sum_etoile": 640.8706752127041,
+    "sum_rp": 990.5977659270211,
+    "F_BS_dir": 0,
+    "jeu": 2,
+    "quart": 4,
+    "quart_suivant": 1,
+    "part_quart": 0,
+    "R_dif": 0.4,
+    "R_ref": 0.2,
+    "F_BS_dif": 0.21,
+    "Ks": 1.4285714285714286,
+    "Ks_table": 1.5,
+    "colonne": 1,
+    "part_colonne": 0,
+    "ecart": 90,
+    "cote": 2,
+    "part_ligne": 0,
+    "ligne": 4,
+    "ligne_suivante": 5,
+    "F_enc_dir": 0.5,
+    "F_enc_dif": 0.55,
+    "F_dir_brut": 0,
+    "F_dif_brut": 0.1155,
+    "forme": 1,
+    "part_forme": 0,
+    "F_dir_typical": 0.2,
+    "F_dif_typical": 0.3,
+    "F_dir_exact": 0.2,
+    "F_dif_exact": 0.3,
+    "F_dir_rond": 0.2,
+    "F_dif_rond": 0.3,
+    "Rfs_dir": 0.45
+   }
+  },
+  {
+   "id": "random-59",
+   "origin": "evaluator",
+   "given": {
+    "conditions": "C-clim",
+    "slats": "own",
+    "L": 1.6,
+    "H": 2.3,
+    "d_pext": 0.44,
+    "theta": 25,
+    "L_lame": 0.15,
+    "e_lame": 0.002,
+    "tau_0": 0.87,
+    "tau_15": 0.6,
+    "tau_30": 0.24,
+    "tau_45": 0.2,
+    "tau_60": 0.17,
+    "tau_75": 0.05,
+    "tau_ciel": 0.75,
+    "tau_sol": 0.85,
+    "t": [
+     3933,
+     4620,
+     4808,
+     5421,
+     6360,
+     6836,
+     6870,
+     7397,
+     8176
+    ],
+    "psi": [
+     -91,
+     23,
+     58,
+     7,
+     62,
+     92,
+     -112,
+     48,
+     -104
+    ],
+    "gamma": [
+     8,
+     39,
+     61,
+     16,
+     18,
+     26,
+     44,
+     25,
+     23
+    ],
+    "I_Dn": [
+     872,
+     306,
+     175,
+     695,
+     762,
+     707,
+     744,
+     440,
+     379
+    ]
+   },
+   "expect": {
+    "Ffs_bati_dir": 0.2,
+    "Ffs_bati_dif": 0.5,
+    "F_fs_b": 0.3433333333333333
+   },
+   "intermediate": {
+    "omega": [
+     90,
+     39.043081668369226,
+     66.00884817743943,
+     23.905621657401248,
+     40.57567676090735,
+     69.44007697470514,
+     90,
+     33.46106273978377,
+     90
+    ],
+    "D_rp": [
+     0,
+     237.66179881131993,
+     71.15422292254515,
+     635.3788688520127,
+     578.7751995530882,
+     248.28907607686926,
+     0,
+     367.0747153431499,
+     0
+    ],
+    "eta": [
+     90,
+     39.01707644495864,
+     65.0670991519167,
+     16.778160998388074,
+     22.138632056030684,
+     51.301170360426624,
+     90,
+     26.865777920785185,
+     90
+    ],
+    "tau_dir": [
+     0,
+     0.21595446281344363,
+     0.12946320678466647,
+     0.5573241360386862,
+     0.42867283065526357,
+     0.18739765927914676,
+     0,
+     0.3152213299011556,
+     0
+    ],
+    "D_rp_etoile": [
+     0,
+     51.32412609357531,
+     9.211853875823717,
+     354.1119791401857,
+     248.1052031054874,
+     46.52879168138729,
+     0,
+     115.70977994355583,
+     0
+    ],
+    "counts": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "sum_etoile": 824.9917338400153,
+    "sum_rp": 2138.333881558985,
+    "F_BS_dir": 0.3858105326557059,
+    "jeu": 1,
+    "quart": 1,
+    "quart_suivant": 2,
+    "part_quart": 0.2777777777777778,
+    "R_dif": 0.3277777777777778,
+    "R_ref": 0.15,
+    "F_BS_dif": 0.7813953488372093,
+    "Ks": 2.1445221445221447,
+    "Ks_table": 2.1445221445221447,
+    "colonne": 1,
+    "part_colonne": 0.2578088578088578,
+    "ecart": 25,
+    "cote": 1,
+    "part_ligne": 0.2777777777777778,
+    "ligne": 1,
+    "ligne_suivante": 4,
+    "F_enc_dir": 0.5737619787619788,
+    "F_enc_dif": 0.6144522144522144,
+    "F_dir_brut": 0.22136341464375084,
+    "F_dif_brut": 0.4801301024556838,
+    "forme": 1,
+    "part_forme": 0.11718584445857173,
+    "F_dir_typical": 0.17560747333474605,
+    "F_dif_typical": 0.3175778766687858,
+    "F_dir_exact": 0.22136341464375084,
+    "F_dif_exact": 0.4801301024556838,
+    "F_dir_rond": 0.2,
+    "F_dif_rond": 0.5,
+    "Rfs_dir": 0.5222222222222223
+   }
+  },
+  {
+   "id": "random-60",
+   "origin": "evaluator",
+   "given": {
+    "conditions": "C-ch",
+    "slats": "own",
+    "L": 2.8,
+    "H": 1,
+    "d_pext": 0,
+    "theta": 0,
+    "L_lame": 0.24,
+    "e_lame": 0.01,
+    "tau_0": 0.68,
+    "tau_15": 0.64,
+    "tau_30": 0.43,
+    "tau_45": 0.3,
+    "tau_60": 0.28,
+    "tau_75": 0.09,
+    "tau_ciel": 0.28,
+    "tau_sol": 0.43,
+    "t": [
+     652,
+     1349,
+     2956,
+     4146,
+     4365,
+     4620,
+     5701,
+     7695,
+     8048
+    ],
+    "psi": [
+     -46,
+     26,
+     -51,
+     -14,
+     -38,
+     -37,
+     -15,
+     62,
+     -41
+    ],
+    "gamma": [
+     28,
+     39,
+     55,
+     39,
+     32,
+     22,
+     1,
+     36,
+     20
+    ],
+    "I_Dn": [
+     304,
+     194,
+     679,
+     806,
+     818,
+     587,
+     309,
+     430,
+     796
+    ]
+   },
+   "expect": {
+    "Ffs_bati_dir": 0.4,
+    "Ffs_bati_dif": 0.35,
+    "F_fs_b": 0.3775
+   },
+   "intermediate": {
+    "omega": [
+     52.168096322677656,
+     45.69368498557722,
+     68.84062973925161,
+     41.05657513007339,
+     48.06623890373244,
+     42.227513438503166,
+     15.032532992109285,
+     67.67805660474251,
+     44.83054209288116
+    ],
+    "D_rp": [
+     186.45746856104722,
+     135.50786767301565,
+     245.0941127633391,
+     607.7734925060454,
+     546.6456938258223,
+     434.6629050019425,
+     298.4256217321117,
+     163.31850324790685,
+     564.5192386039284
+    ],
+    "eta": [
+     37.431375034122816,
+     42.01781735594409,
+     66.21907713810779,
+     39.84751286890693,
+     38.41338212695691,
+     26.83464982366097,
+     1.035268633616872,
+     57.13058037688003,
+     25.746399832561192
+    ],
+    "tau_dir": [
+     0.3655947497042689,
+     0.32584558291515126,
+     0.20122502291730127,
+     0.3446548884694733,
+     0.3570840215663734,
+     0.4743149024687464,
+     0.6772392836436884,
+     0.2838258928308266,
+     0.4895504023441433
+    ],
+    "D_rp_etoile": [
+     68.16787154906766,
+     44.154640131502966,
+     49.319068457698535,
+     209.47210527437332,
+     195.1984427232651,
+     206.16709339277833,
+     202.10555428277766,
+     46.35402000013141,
+     276.3606203895626
+    ],
+    "counts": [
+     1,
+     1,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     1
+    ],
+    "sum_etoile": 435.03715207026465,
+    "sum_rp": 1049.803078085898,
+    "F_BS_dir": 0.41439881550306196,
+    "jeu": 1,
+    "quart": 1,
+    "quart_suivant": 2,
+    "part_quart": 0,
+    "R_dif": 0.3,
+    "R_ref": 0.15,
+    "F_BS_dif": 0.33,
+    "Ks": 25,
+    "Ks_table": 25,
+    "colonne": 4,
+    "part_colonne": 1,
+    "ecart": 0,
+    "cote": 1,
+    "part_ligne": 0,
+    "ligne": 2,
+    "ligne_suivante": 4,
+    "F_enc_dir": 1,
+    "F_enc_dif": 1,
+    "F_dir_brut": 0.41439881550306196,
+    "F_dif_brut": 0.33,
+    "forme": 2,
+    "part_forme": 1,
+    "F_dir_typical": 0.35,
+    "F_dif_typical": 0.5,
+    "F_dir_exact": 0.41439881550306196,
+    "F_dif_exact": 0.33,
+    "F_dir_rond": 0.4,
+    "F_dif_rond": 0.35,
+    "Rfs_dir": 0.55
+   }
+  },
+  {
+   "id": "random-61",
+   "origin": "evaluator",
+   "given": {
+    "conditions": "C-clim",
+    "slats": "typical",
+    "L": 0.9,
+    "H": 2.4,
+    "d_pext": 0.04,
+    "theta": 0,
+    "L_lame": 0.25,
+    "e_lame": 0.002,
+    "tau_0": 0.88,
+    "tau_15": 0.85,
+    "tau_30": 0.65,
+    "tau_45": 0.46,
+    "tau_60": 0.4,
+    "tau_75": 0.11,
+    "tau_ciel": 0.39,
+    "tau_sol": 0.83,
+    "t": [
+     399,
+     643,
+     813,
+     1041,
+     1120,
+     1987,
+     4620,
+     5601,
+     8691
+    ],
+    "psi": [
+     -52,
+     -29,
+     106,
+     -50,
+     -9,
+     116,
+     72,
+     -101,
+     -65
+    ],
+    "gamma": [
+     45,
+     46,
+     42,
+     31,
+     7,
+     9,
+     1,
+     21,
+     22
+    ],
+    "I_Dn": [
+     727,
+     817,
+     850,
+     298,
+     870,
+     771,
+     696,
+     581,
+     49
+    ]
+   },
+   "expect": {
+    "Ffs_bati_dir": 0.25,
+    "Ffs_bati_dif": 0.5,
+    "F_fs_b": 0.3625
+   },
+   "intermediate": {
+    "omega": [
+     64.19317098966519,
+     52.586579484331494,
+     90,
+     56.56596783473609,
+     11.384020685826005,
+     90,
+     72.0028353644812,
+     90,
+     66.93066115397926
+    ],
+    "D_rp": [
+     316.49101979384943,
+     496.3780727352797,
+     0,
+     164.1910030552926,
+     852.8838474864754,
+     0,
+     215.0430709946029,
+     0,
+     19.200396617621802
+    ],
+    "eta": [
+     58.38099346253544,
+     49.81521487594413,
+     90,
+     43.06912430634357,
+     7.08637414369002,
+     90,
+     3.2329611175357345,
+     90,
+     43.71157959124226
+    ],
+    "tau_dir": [
+     0.4064760261498582,
+     0.4407391404962235,
+     0,
+     0.48445775878631486,
+     0.86582725171262,
+     0,
+     0.8735340777649285,
+     0,
+     0.47631999184426466
+    ],
+    "D_rp_etoile": [
+     128.64601203792003,
+     218.7732451385191,
+     0,
+     79.54360535304403,
+     738.4500776993002,
+     0,
+     187.8474507010085,
+     0,
+     9.145532760312262
+    ],
+    "counts": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "sum_etoile": 1362.4059236901041,
+    "sum_rp": 2064.187410683122,
+    "F_BS_dir": 0,
+    "jeu": 1,
+    "quart": 1,
+    "quart_suivant": 2,
+    "part_quart": 0,
+    "R_dif": 0.3,
+    "R_ref": 0.15,
+    "F_BS_dif": 0.5366666666666666,
+    "Ks": 25,
+    "Ks_table": 25,
+    "colonne": 4,
+    "part_colonne": 1,
+    "ecart": 0,
+    "cote": 1,
+    "part_ligne": 0,
+    "ligne": 1,
+    "ligne_suivante": 4,
+    "F_enc_dir": 1,
+    "F_enc_dif": 1,
+    "F_dir_brut": 0,
+    "F_dif_brut": 0.5366666666666666,
+    "forme": 2,
+    "part_forme": 1,
+    "F_dir_typical": 0.25,
+    "F_dif_typical": 0.5,
+    "F_dir_exact": 0.25,
+    "F_dif_exact": 0.5,
+    "F_dir_rond": 0.25,
+    "F_dif_rond": 0.5,
+    "Rfs_dir": 0.55
+   }
+  },
+  {
+   "id": "random-62",
+   "origin": "evaluator",
+   "given": {
+    "conditions": "C-ch",
+    "slats": "own",
+    "L": 4,
+    "H": 0.8,
+    "d_pext": 0.12,
+    "theta": 180,
+    "L_lame": 0.21,
+    "e_lame": 0.002,
+    "tau_0": 0.84,
+    "tau_15": 0.65,
+    "tau_30": 0.25,
+    "tau_45": 0.14,
+    "tau_60": 0.13,
+    "tau_75": 0.07,
+    "tau_ciel": 0.47,
+    "tau_sol": 0.21,
+    "t": [
+     223,
+     344,
+     696,
+     917,
+     4620,
+     4801,
+     5324,
+     6072,
+     6316
+    ],
+    "psi": [
+     -19,
+     83,
+     91,
+     -52,
+     -79,
+     20,
+     105,
+     -81,
+     -72
+    ],
+    "gamma": [
+     60,
+     50,
+     40,
+     9,
+     28,
+     63,
+     29,
+     27,
+     52
+    ],
+    "I_Dn": [
+     364,
+     417,
+     62,
+     522,
+     874,
+     682,
+     11,
+     508,
+     252
+    ]
+   },
+   "expect": {
+    "Ffs_bati_dir": 0,
+    "Ffs_bati_dif": 0.35,
+    "F_fs_b": 0.3325
+   },
+   "intermediate": {
+    "omega": [
+     90,
+     90,
+     89.23397162706192,
+     90,
+     90,
+     90,
+     76.91665150791457,
+     90,
+     90
+    ],
+    "D_rp": [
+     0,
+     0,
+     0.8288977761607648,
+     0,
+     0,
+     0,
+     2.490050611726313,
+     0,
+     0
+    ],
+    "eta": [
+     90,
+     90,
+     88.80847870769331,
+     90,
+     90,
+     90,
+     64.97109829191436,
+     90,
+     90
+    ],
+    "tau_dir": [
+     0,
+     0,
+     0.0055604326974312045,
+     0,
+     0,
+     0,
+     0.11011560683234257,
+     0,
+     0
+    ],
+    "D_rp_etoile": [
+     0,
+     0,
+     0.004609030297392328,
+     0,
+     0,
+     0,
+     0.27419343415348874,
+     0,
+     0
+    ],
+    "counts": [
+     1,
+     1,
+     1,
+     1,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "sum_etoile": 0.004609030297392328,
+    "sum_rp": 0.8288977761607648,
+    "F_BS_dir": 0.0055604326974312045,
+    "jeu": 1,
+    "quart": 3,
+    "quart_suivant": 4,
+    "part_quart": 0,
+    "R_dif": 0.65,
+    "R_ref": 0.3,
+    "F_BS_dif": 0.38789473684210524,
+    "Ks": 5.555555555555555,
+    "Ks_table": 5.555555555555555,
+    "colonne": 2,
+    "part_colonne": 0.5185185185185185,
+    "ecart": 180,
+    "cote": 2,
+    "part_ligne": 1,
+    "ligne": 4,
+    "ligne_suivante": 5,
+    "F_enc_dir": 0.2777777777777778,
+    "F_enc_dif": 0.8518518518518519,
+    "F_dir_brut": 0.0015445646381753344,
+    "F_dif_brut": 0.3304288499025341,
+    "forme": 1,
+    "part_forme": 0.7373737373737373,
+    "F_dir_typical": 0.12373737373737374,
+    "F_dif_typical": 0.4106060606060606,
+    "F_dir_exact": 0.0015445646381753344,
+    "F_dif_exact": 0.3304288499025341,
+    "F_dir_rond": 0,
+    "F_dif_rond": 0.35,
+    "Rfs_dir": 0.05
+   }
+  },
+  {
+   "id": "random-63",
+   "origin": "evaluator",
+   "given": {
+    "conditions": "E",
+    "slats": "typical",
+    "L": 2.7,
+    "H": 2.4,
+    "d_pext": 0.04,
+    "theta": 0,
+    "L_lame": 0.27,
+    "e_lame": 0.01,
+    "tau_0": 0.9,
+    "tau_15": 0.85,
+    "tau_30": 0.8,
+    "tau_45": 0.59,
+    "tau_60": 0.5,
+    "tau_75": 0,
+    "tau_ciel": 0.56,
+    "tau_sol": 0.15,
+    "t": [
+     276,
+     3411,
+     4521,
+     4620,
+     6860,
+     7213,
+     7354,
+     7389,
+     7922
+    ],
+    "psi": [
+     7,
+     -55,
+     -56,
+     101,
+     -21,
+     33,
+     -7,
+     -108,
+     88
+    ],
+    "gamma": [
+     29,
+     8,
+     19,
+     9,
+     42,
+     29,
+     49,
+     19,
+     21
+    ],
+    "I_Dn": [
+     819,
+     733,
+     34,
+     516,
+     837,
+     104,
+     443,
+     686,
+     227
+    ]
+   },
+   "expect": {
+    "Ffs_bati_dir": 0.1,
+    "Ffs_bati_dif": 0.5,
+    "F_fs_b": 0.34
+   },
+   "intermediate": {
+    "omega": [
+     29.761358661550524,
+     55.3895106674654,
+     58.08049762968522,
+     90,
+     46.06948683874759,
+     42.81787936725285,
+     49.37021267735948,
+     90,
+     88.13288786446756
+    ],
+    "D_rp": [
+     710.9742476416404,
+     416.3399171174496,
+     17.97672743754683,
+     0,
+     580.6984326300793,
+     76.28585187837719,
+     288.46780696201324,
+     0,
+     7.395997552645289
+    ],
+    "eta": [
+     29.1821275301725,
+     13.76767725252713,
+     31.623024864555063,
+     90,
+     43.963644783368665,
+     33.462221925602705,
+     49.212138522681265,
+     90,
+     84.8051615855138
+    ],
+    "tau_dir": [
+     0.8027262415660916,
+     0.8541077424915763,
+     0.7772776518962291,
+     0,
+     0.6045089730328387,
+     0.7515288930415621,
+     0.5647271688639124,
+     0,
+     0
+    ],
+    "D_rp_etoile": [
+     570.7176856596537,
+     355.59914671831484,
+     13.972908491434916,
+     0,
+     351.0374131509883,
+     57.331021816889375,
+     162.90560793403935,
+     0,
+     0
+    ],
+    "counts": [
+     0,
+     0,
+     1,
+     1,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "sum_etoile": 13.972908491434916,
+    "sum_rp": 17.97672743754683,
+    "F_BS_dir": 0,
+    "jeu": 2,
+    "quart": 1,
+    "quart_suivant": 2,
+    "part_quart": 0,
+    "R_dif": 0.4,
+    "R_ref": 0.2,
+    "F_BS_dif": 0.42333333333333334,
+    "Ks": 25,
+    "Ks_table": 25,
+    "colonne": 4,
+    "part_colonne": 1,
+    "ecart": 0,
+    "cote": 1,
+    "part_ligne": 0,
+    "ligne": 3,
+    "ligne_suivante": 4,
+    "F_enc_dir": 1,
+    "F_enc_dif": 1,
+    "F_dir_brut": 0,
+    "F_dif_brut": 0.42333333333333334,
+    "forme": 2,
+    "part_forme": 1,
+    "F_dir_typical": 0.1,
+    "F_dif_typical": 0.5,
+    "F_dir_exact": 0.1,
+    "F_dif_exact": 0.5,
+    "F_dir_rond": 0.1,
+    "F_dif_rond": 0.5,
+    "Rfs_dir": 0.4
+   }
+  },
+  {
+   "id": "random-64",
+   "origin": "evaluator",
+   "given": {
+    "conditions": "C-ch",
+    "slats": "typical",
+    "L": 2.9,
+    "H": 1.5,
+    "d_pext": 0,
+    "theta": 40,
+    "L_lame": 0.24,
+    "e_lame": 0.01,
+    "tau_0": 0.72,
+    "tau_15": 0.4,
+    "tau_30": 0.28,
+    "tau_45": 0.22,
+    "tau_60": 0.06,
+    "tau_75": 0.06,
+    "tau_ciel": 0.19,
+    "tau_sol": 0.58,
+    "t": [
+     978,
+     1585,
+     1761,
+     1994,
+     3250,
+     3858,
+     4382,
+     4620,
+     8342
+    ],
+    "psi": [
+     22,
+     1,
+     106,
+     93,
+     -6,
+     86,
+     86,
+     30,
+     1
+    ],
+    "gamma": [
+     10,
+     46,
+     4,
+     31,
+     52,
+     38,
+     53,
+     26,
+     19
+    ],
+    "I_Dn": [
+     875,
+     64,
+     245,
+     554,
+     207,
+     325,
+     51,
+     66,
+     86
+    ]
+   },
+   "expect": {
+    "Ffs_bati_dir": 0.35,
+    "Ffs_bati_dif": 0.5,
+    "F_fs_b": 0.4241666666666667
+   },
+   "intermediate": {
+    "omega": [
+     20.510526796073375,
+     57.326507246842155,
+     66.06212542336698,
+     58.9453009749504,
+     64.67993816697576,
+     56.81129440897286,
+     65.28809453471955,
+     27.731325960659834,
+     42.70917895546834
+    ],
+    "D_rp": [
+     819.5318519502175,
+     34.55046062044737,
+     99.40773399866605,
+     285.7843120401401,
+     88.52860022124952,
+     177.90443645149887,
+     21.320848008327825,
+     58.419196780337785,
+     63.19331105582187
+    ],
+    "eta": [
+     10.503440664448403,
+     53.1124636783915,
+     9.755017950149183,
+     44.954531949524636,
+     61.510138773939474,
+     48.35899503915967,
+     62.36962322310233,
+     26.347219771818448,
+     23.896544388926614
+    ],
+    "tau_dir": [
+     0.49592659915843407,
+     0.13346705409715734,
+     0.5118929503968175,
+     0.22018187220190144,
+     0.06,
+     0.1841707195822968,
+     0.06,
+     0.3092222418254524,
+     0.32882764488858707
+    ],
+    "D_rp_etoile": [
+     406.42764423968464,
+     4.611348196710953,
+     50.886118248839175,
+     62.924524870930455,
+     5.311716013274971,
+     32.76478807815554,
+     1.2792508804996694,
+     18.064514994058303,
+     20.77970764719782
+    ],
+    "counts": [
+     1,
+     1,
+     1,
+     1,
+     0,
+     0,
+     0,
+     0,
+     1
+    ],
+    "sum_etoile": 545.6293432033631,
+    "sum_rp": 1302.467669665293,
+    "F_BS_dir": 0,
+    "jeu": 1,
+    "quart": 1,
+    "quart_suivant": 2,
+    "part_quart": 0.4444444444444444,
+    "R_dif": 0.34444444444444444,
+    "R_ref": 0.15,
+    "F_BS_dif": 0.308314606741573,
+    "Ks": 25,
+    "Ks_table": 25,
+    "colonne": 4,
+    "part_colonne": 1,
+    "ecart": 40,
+    "cote": 1,
+    "part_ligne": 0.4444444444444444,
+    "ligne": 2,
+    "ligne_suivante": 4,
+    "F_enc_dir": 1,
+    "F_enc_dif": 1,
+    "F_dir_brut": 0,
+    "F_dif_brut": 0.308314606741573,
+    "forme": 2,
+    "part_forme": 1,
+    "F_dir_typical": 0.35,
+    "F_dif_typical": 0.5,
+    "F_dir_exact": 0.35,
+    "F_dif_exact": 0.5,
+    "F_dir_rond": 0.35,
+    "F_dif_rond": 0.5,
+    "Rfs_dir": 0.5055555555555555
+   }
+  }
+ ]
+}

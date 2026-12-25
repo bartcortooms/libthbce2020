@@ -47,6 +47,7 @@ Each guide works through one question with numbers you can reproduce. The guides
 | Where did the heat go in January? | [Monthly heat budget](docs/budget.md) |
 | Can heating pipes and cooling equipment coexist? | [A heating floor and a separate split](docs/floor-cooling.md) |
 | What changes if the water heater has no backup element? | [Independent thermodynamic cylinder](docs/floor-cet.md) |
+| What changes when the heat comes from the ground? | [The same house on air and on ground](docs/ground-heat-pump.md) |
 | How does outdoor reset affect radiator demand? | [Variable flow and operating temperature](docs/variable-flow.md) |
 | What if hot water takes priority over heating? | [Heat-pump dispatch](docs/air-water-hour.md) |
 | Why does a log stove reduce Cep but increase total imports? | [Wood and electric panels](docs/logs.md) |
@@ -55,6 +56,7 @@ Each guide works through one question with numbers you can reproduce. The guides
 | Why does the tank charge when the taps are closed? | [Four-layer cylinder balance](docs/storage.md) |
 | Which uses receive roof generation? | [Two heat pumps and PV](docs/floor-pv.md) |
 | Can I declare humidity-controlled ventilation? | [Extraction with assessed values](docs/ventilation.md) |
+| My house has two extraction fans. How do I declare them? | [Two or more extraction systems](docs/ventilation.md#two-or-more-extraction-systems) |
 | What does an extra corner cost in heat loss? | [Draw a plan and inspect its surfaces](docs/drawing.md) |
 | Can I describe my own house, with its neighbours and trees? | [A house described by its shape](docs/any-shape.md) |
 | What changes if the heated space ends at the ceiling? | [Two storeys under a pitched roof](docs/pitched.md) |
@@ -147,6 +149,7 @@ node bin/study.js --input plan.json --teaching --format monthly > monthly.csv
 node bin/study.js --example air-air --hours 0,7,4320 --format hourly
 node bin/study.js --example pellet --only cep,cepNr --format json > primary.json
 node bin/study.js --example floor-cooling
+node bin/study.js --example ground-source
 node bin/study.js --example floor-pv
 node bin/study.js --example floor-cet
 node bin/study.js --example logs

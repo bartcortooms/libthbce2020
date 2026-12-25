@@ -7,7 +7,7 @@ import {
 import {
   ECS_AIR_C, ECS_WATER_C, prepareAirWaterEcsMatrix, interpolateEcs, ecsOutsideLimits,
   type AirWaterHeatPumpEcsProduct, type AirWaterHeatPumpEcsInput, type AirWaterHeatPumpEcsMeasuredPivotProduct,
-  type PreparedAirWaterHeatPumpEcsProduct,
+  type PreparedAirWaterHeatPumpEcsProduct, type PreparedEcsMatrix,
 } from './air-water-ecs-matrix.js';
 
 export type { AirWaterHeatPumpEcsProduct, EcsOperatingLimits, AirWaterHeatPumpEcsConventionalProduct,
@@ -40,8 +40,9 @@ export function resolveSharedHeatingEmitterTypology(input: SharedAirWaterHeatPum
   return { product, ...(resolved.provenance === undefined ? {} : { provenance: resolved.provenance }) };
 }
 
-export interface PreparedSharedAirWaterHeatPump extends Omit<SharedAirWaterHeatPumpProduct, 'heating' | 'ecs'> {
+export interface PreparedSharedAirWaterHeatPump extends Omit<SharedAirWaterHeatPumpProduct, 'kind' | 'heating' | 'ecs'> {
   readonly [preparedBrand]: true;
+  readonly kind: SharedAirWaterHeatPumpProduct['kind'] | 'SHARED_GROUND_WATER';
   readonly heating: PreparedAirWaterHeatPump;
   readonly ecs: PreparedAirWaterHeatPumpEcsProduct;
   readonly usefulEcsCop: readonly (readonly number[])[];
@@ -95,12 +96,19 @@ export function prepareSharedAirWaterHeatPump(product: SharedAirWaterHeatPumpInp
   for (const key of ['generatorId', 'generationId', 'groupId'] as const) {
     if (product[key] !== heating[key]) throw new Error(`Shared air/water heat pump ${key} must match heating mode.`);
   }
-  const { cop, absorbedPowerW, usefulEcsCop, cellProvenance, inputPerformanceKind, limits } =
-    prepareAirWaterEcsMatrix(product.ecs, 'Shared air/water heat pump', { admitMeasuredPivot: true });
+  return assembleSharedHeatPump(product, heating, ECS_AIR_C,
+    prepareAirWaterEcsMatrix(product.ecs, 'Shared air/water heat pump', { admitMeasuredPivot: true }));
+}
+
+/** One machine from its two completed modes. `upstreamC` are the columns of its hot-water table: air, or the ground. */
+export function assembleSharedHeatPump(product: Pick<PreparedSharedAirWaterHeatPump, 'kind' | 'generatorId' | 'generationId' | 'groupId'> &
+  { readonly ecs: Pick<PreparedAirWaterHeatPumpEcsProduct, 'kind' | 'service'> },
+  heating: PreparedAirWaterHeatPump, upstreamC: readonly number[], tables: PreparedEcsMatrix): PreparedSharedAirWaterHeatPump {
+  const { cop, absorbedPowerW, usefulEcsCop, cellProvenance, inputPerformanceKind, limits } = tables;
   return Object.freeze({
     ...product, [preparedBrand]: true as const, heating,
     ecs: Object.freeze({ ...product.ecs,
-      airTemperaturesC: Object.freeze(ECS_AIR_C.map(value => value as Celsius)),
+      airTemperaturesC: Object.freeze(upstreamC.map(value => value as Celsius)),
       downstreamWaterTemperaturesC: Object.freeze(ECS_WATER_C.map(value => value as Celsius)),
       cop: Object.freeze(cop.map(row => Object.freeze([...row]))),
       absorbedPowerW: Object.freeze(absorbedPowerW.map(row => Object.freeze([...row]))),
@@ -121,8 +129,8 @@ export function sampleSharedEcsFullLoadPoint(product: PreparedSharedAirWaterHeat
   if (!product || product[preparedBrand] !== true) throw new Error('Shared ECS point requires its actual prepared product.');
   finite('outdoorAirC', outdoorAirC, -50, 100);
   finite('ecs.downstreamWaterC', downstreamWaterC, -50, 100);
-  const cop = interpolateEcs(product.usefulEcsCop, outdoorAirC, downstreamWaterC);
-  const absorbedPower = interpolateEcs(product.ecs.absorbedPowerW, outdoorAirC, downstreamWaterC);
+  const cop = interpolateEcs(product.usefulEcsCop, outdoorAirC, downstreamWaterC, product.ecs.airTemperaturesC);
+  const absorbedPower = interpolateEcs(product.ecs.absorbedPowerW, outdoorAirC, downstreamWaterC, product.ecs.airTemperaturesC);
   finite('interpolated ECS COP', cop, Number.MIN_VALUE);
   finite('interpolated ECS Pabs', absorbedPower, Number.MIN_VALUE);
   const fullLoadSuppliedPower = watts(cop * absorbedPower);

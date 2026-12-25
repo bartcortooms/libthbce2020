@@ -23,7 +23,7 @@
       { "id": "south", "beyond": "OUTSIDE", "obstacle": { "distanceM": 20, "heightM": 8 } },
       { "id": "east", "beyond": "OUTSIDE" },
       { "id": "north", "beyond": "OUTSIDE" },
-      { "id": "west", "beyond": "OUTSIDE" }
+      { "id": "west", "beyond": "OUTSIDE", "wallTypeId": "renovated" }
     ],
     "levels": [
       {
@@ -41,7 +41,7 @@
             "heightM": 2.1,
             "overhang": { "depthM": 1, "aboveM": 0.3 }
           },
-          { "id": "study", "sideId": "south", "typeId": "clear", "startM": 7, "sillM": 0.9, "widthM": 1.6, "heightM": 1.3 },
+          { "id": "study", "sideId": "south", "typeId": "under-overhang", "startM": 7, "sillM": 0.9, "widthM": 1.6, "heightM": 1.3 },
           {
             "id": "living-west",
             "sideId": "west",
@@ -70,10 +70,41 @@
     "intermediateFloorM": 0.3,
     "roof": { "kind": "UNHEATED_ATTIC", "pitchDegrees": 35 },
     "garage": { "sideId": "east", "startM": 0.35, "widthM": 6, "depthM": 3.5, "heightM": 2.4, "outerM2": 52.2 },
+    "wallParts": [
+      { "sideId": "east", "wallTypeId": "extension", "startM": 3.7, "widthM": 3, "level": 0 },
+      { "sideId": "north", "wallTypeId": "extension", "startM": 0, "widthM": 6, "level": 0 },
+      { "sideId": "north", "wallTypeId": "renovated", "startM": 3, "widthM": 1.5, "level": 1 }
+    ],
+    "innerWalls": [
+      { "sideId": "north", "level": 0, "lengthM": 2.5 },
+      { "sideId": "west", "level": 1, "lengthM": 2.5 }
+    ],
+    "pergolas": [
+      {
+        "id": "terrace",
+        "sideId": "south",
+        "level": 0,
+        "startM": 6,
+        "widthM": 3.6,
+        "depthM": 2.5,
+        "heightM": 2.4,
+        "cover": {
+          "kind": "SLATS",
+          "solarTransmission": 0.45,
+          "lightTransmission": 0.45,
+          "openness": 0.4,
+          "source": "Invented teaching value: battens with gaps between them"
+        }
+      }
+    ],
     "source": "Invented teaching value: no real house was measured"
   },
   "envelope": {
     "wall": { "uValue": 0.2, "colorClass": "MOYEN", "source": "Invented teaching value: insulated masonry" },
+    "wallTypes": {
+      "extension": { "uValue": 0.14, "colorClass": "CLAIR", "source": "Invented teaching value: timber frame of an extension" },
+      "renovated": { "uValue": 0.35, "colorClass": "MOYEN", "source": "Invented teaching value: older masonry with another insulation inside" }
+    },
     "ceiling": { "uValue": 0.12, "source": "Invented teaching value: insulation on the ceiling" },
     "attic": {
       "aiuInsulation": "INSULATED",
@@ -140,7 +171,8 @@
         "sfE": 0.003,
         "source": "Invented teaching value: edge of the floor between the levels"
       },
-      "garageEdge": { "psiValue": 0.05, "sfC": 0.002, "sfE": 0.002, "source": "Invented teaching value: garage on the wall" }
+      "garageEdge": { "psiValue": 0.05, "sfC": 0.002, "sfE": 0.002, "source": "Invented teaching value: garage on the wall" },
+      "innerWall": { "psiValue": 0.41, "sfC": 0.012, "sfE": 0.012, "source": "Invented teaching value: inner wall through the insulation" }
     }
   },
   "inertia": {

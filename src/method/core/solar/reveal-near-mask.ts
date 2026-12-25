@@ -92,15 +92,22 @@ function requirePositiveFiniteLength(value: unknown, field: string, context: str
   return value;
 }
 
+/** AMB-152. Factors with a fixed shade in them have the reveal in them too. */
+function checkFixedShade({ fixedShade, reveal }: WindowEquivalentContourMasks, context: string): void {
+  if (fixedShade === undefined || (fixedShade === 'IN_FACTORS' && reveal === undefined)) return;
+  throw new Error(`${context}: factors with a fixed shade in them have the reveal in them too: declare fixedShade='IN_FACTORS' without a reveal.`);
+}
+
 /** REQ-028/041: complete authored equivalent geometry, never inferred from a reveal. */
 export function equivalentContourMasks(input: WindowEquivalentContourMasks, context: string): readonly NearMask[] {
-  const allowed = ['kind', 'physicalInstallation', 'left', 'right', 'head', 'reveal'];
+  const allowed = ['kind', 'physicalInstallation', 'left', 'right', 'head', 'reveal', 'fixedShade'];
   if (Object.keys(input).some(key => !allowed.includes(key))) {
     throw new Error(`${context}: complete equivalent masks must not carry separate reveal or extra mask geometry.`);
   }
   if (!['lateral-only', 'overhang', 'lateral-and-overhang'].includes(input.physicalInstallation)) {
     throw new Error(`${context}: complete equivalent masks require an explicit physical installation classification.`);
   }
+  checkFixedShade(input, context);
   const masks: NearMask[] = [];
   for (const [slot, kind] of [['left', 'vertical-left'], ['right', 'vertical-right'], ['head', 'horizontal-head']] as const) {
     const mask = input[slot];
@@ -224,6 +231,11 @@ export function validateWindowRevealAndBareBayGeometry(
   bareLight: WindowBareLightSource,
   context: string
 ): void {
+  if (nearMask.kind === 'equivalent-contour-inclusive' && nearMask.fixedShade !== undefined) {
+    equivalentContourMasks(nearMask, context);
+    if (bareLight.kind !== 'declared-integrated') throw new Error(`${context}: a fixed shade in the factors requires declared-integrated light.`);
+    return;
+  }
   if (nearMask.kind === 'equivalent-contour-inclusive') {
     if (bareLight.kind !== 'product-tlw' || bareLight.integration.kind !== 'transparent' ||
       bareLight.integration.integrationFamily !== 'destination-handled-lateral-or-overhang') {
