@@ -132,6 +132,7 @@ const labels = (): Record<Setting, string> => ({
   water: L('Eau chaude', 'Hot water'),
   vent: L('Ventilation', 'Ventilation'),
   cooling: L('Climatisation', 'Air conditioning'),
+  fans: L('Ventilateurs de plafond', 'Ceiling fans'),
   solar: L('Panneaux solaires', 'Solar panels'),
   zone: L('Lieu', 'Place'),
   future: L('Climat', 'Climate'),

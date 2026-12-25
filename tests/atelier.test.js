@@ -923,6 +923,7 @@ describe('One choice changes one thing', () => {
     water: ['same', 'heat-pump', 'tank', 'gas', 'heat-pump-only'],
     vent: ['hygro', 'fixed', 'recovery'],
     cooling: [false, true],
+    fans: ['none', 'both'],
     solar: [false, true]
   }
   const machines = Object.entries(values).reduce(
@@ -945,6 +946,8 @@ describe('One choice changes one thing', () => {
         const inputs = { ...defaults, example, size, ...machine }
         // Panels on the roof are tried with what is calculated without them.
         if (machine.solar && refusal(inputs)) continue
+        // So are the fans.
+        if (machine.fans !== 'none' && refusal({ ...inputs, fans: 'none' })) continue
         expect(accepted(inputs), JSON.stringify(machine)).toBe(!refusal(inputs))
       }
     }

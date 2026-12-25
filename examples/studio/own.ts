@@ -112,6 +112,7 @@ export const decisions = [
   'water',
   'vent',
   'cooling',
+  'fans',
   'solar'
 ] as const
 export type Decision = (typeof decisions)[number]

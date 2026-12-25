@@ -7,7 +7,7 @@ const equipped = (
   water: Equipment['water'],
   vent: Equipment['vent'] = 'fixed',
   more: Partial<Equipment> = {}
-): Equipment => ({ heat, water, vent, cooling: false, solar: false, ...more })
+): Equipment => ({ heat, water, vent, cooling: false, fans: 'none', solar: false, ...more })
 export const packages: Readonly<Record<string, Equipment>> = {
   typical: equipped('pump', 'same', 'hygro'),
   hygro: equipped('panels', 'tank', 'hygro'),

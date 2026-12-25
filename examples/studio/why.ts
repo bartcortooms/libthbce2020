@@ -119,6 +119,10 @@ const bySetting: Partial<Record<Setting, Said>> = {
     b.cooling
       ? L('Avec un climatiseur', 'With an air conditioner')
       : L('Sans climatiseur', 'Without an air conditioner'),
+  fans: (_, b) =>
+    b.fans === 'none'
+      ? L('Sans ventilateurs de plafond', 'Without ceiling fans')
+      : L('Avec ces ventilateurs de plafond', 'With these ceiling fans'),
   solar: (_, b) =>
     b.solar
       ? L('Avec des panneaux solaires', 'With solar panels')
