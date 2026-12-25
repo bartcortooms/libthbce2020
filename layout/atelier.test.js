@@ -1443,6 +1443,35 @@ describe('A useful area of one’s own', () => {
     expect(await page.locator('.exact .bad').innerText()).toMatch(/40 à 200/)
     await close()
   })
+  it(
+    'keeps what is typed in the form, and a button under the finger, while results come in',
+    { timeout: 90000 },
+    async () => {
+      const { page, errors, close } = await visit([1440, 900])
+      await page.locator('.houses summary').click()
+      await page.locator('[data-key="entry"]:visible').first().click()
+      const field = page.locator('#own-width'),
+        reach = () => page.locator('.reach').innerHTML(),
+        // Another place: the years of the range come one by one.
+        elsewhere = i => page.locator('#own-place').selectOption({ index: i })
+      await elsewhere(3)
+      await field.fill('1')
+      const before = await reach()
+      await expect.poll(reach, { timeout: 40000 }).not.toBe(before)
+      expect(await field.inputValue()).toBe('1')
+      await field.fill('12')
+      await field.press('Enter')
+      await elsewhere(5)
+      await page.locator('[data-key="draw-plan"]').hover()
+      await page.mouse.down()
+      const pressed = await reach()
+      await expect.poll(reach, { timeout: 40000 }).not.toBe(pressed)
+      await page.mouse.up()
+      await page.locator('.planEditor').waitFor()
+      expect(errors).toEqual([])
+      await close()
+    }
+  )
 })
 
 describe('A reload', () => {

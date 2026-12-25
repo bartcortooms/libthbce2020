@@ -77,17 +77,8 @@ on('day', () => {
   })
   safely('sheet', renderSheet)
 })
-// New figures come several times a second. They are drawn together. The left column keeps what is under a finger. The
-// questions beside a plan are made anew, so they wait until nothing is held down: a button that is drawn again between
-// the press and the release would not answer.
-let pressed = false,
-  late = false,
-  drawing: ReturnType<typeof setTimeout> | undefined
-function questions() {
-  late = state.describing && pressed
-  // The range of what is still to be decided stands with them.
-  if (state.describing && !late) safely('image', renderStage)
-}
+// New figures come several times a second. They are drawn together. What is under a finger stays the same element.
+let drawing: ReturnType<typeof setTimeout> | undefined
 function figuresSoon() {
   drawing ??= setTimeout(() => {
     drawing = undefined
@@ -95,20 +86,11 @@ function figuresSoon() {
     safely('verdict', renderVerdict)
     safely('tabs', renderTabs)
     safely('aside', renderSide)
-    questions()
+    // The range of what is still to be decided stands with the questions.
+    if (state.describing) safely('image', renderStage)
   }, 200)
 }
 on('figures', figuresSoon)
-addEventListener('pointerdown', () => (pressed = true), true)
-for (const end of ['pointerup', 'pointercancel'])
-  addEventListener(
-    end,
-    () => {
-      pressed = false
-      if (late) questions()
-    },
-    true
-  )
 
 // The pictures are drawn at the room they have: another width or height is another drawing.
 let width = el('image').clientWidth,
