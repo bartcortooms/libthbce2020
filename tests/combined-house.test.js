@@ -8,7 +8,7 @@ import { readFileSync } from 'node:fs'
 import { URL } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import {
-  compileShape, declareShape, exampleAirUnit, exampleGasWater, exampleHouse, HouseInputError, exampleSolarWater, measureShape, simulate, siteOf, teachingClimate
+  compileShape, declareShape, exampleAirUnit, exampleGasWater, exampleHouse, exampleShading, exampleSolarWater, HouseInputError, measureShape, simulate, siteOf, teachingClimate
 } from '../dist/index.js'
 
 // Our own figures for this version, from the synthetic climate. They show that something changed and are no proof that the
@@ -102,6 +102,15 @@ const sunspace = ({ shape, envelope }) => {
   envelope.junctions.sunspaceEdge = { psiValue: 0.1, sfC: 0, sfE: 0, source }
 }
 
+/** A shutter with an automatic control on every window. The settings are invented: the method has none (Table 33). */
+const automaticShutters = ({ envelope }) => {
+  const { pmType, pmAirPassageClass, uValueWithPM, protectedAssembledSolarFactors, protectedLightTransmission } = exampleShading().envelope.windowTypes.clear
+  for (const type of Object.values(envelope.windowTypes)) {
+    Object.assign(type, { pmType, pmAirPassageClass, uValueWithPM, protectedAssembledSolarFactors, protectedLightTransmission,
+      gpmControl: 'auto', gpmClockType: 1, pmDetecPres: false, gpmAutoController: { eclimAutoLux: 32000, tophLimHighC: 25, tophLimLowC: 24 } })
+  }
+}
+
 /** The water heater in the garage, with 2 m of pipe up to the rooms. */
 const tankInGarage = target => {
   const { domesticHotWater } = target.installation
@@ -121,6 +130,10 @@ const airUnit = target => {
 const solarWater = target => { hotWater(target, exampleSolarWater().scenario.actualEquipment.domesticHotWater, exampleSolarWater().installation.domesticHotWater) }
 
 const variants = [
+  { name: 'automatic shutters on every window', edits: [automaticShutters] },
+  { name: 'automatic shutters, also behind a sunspace', edits: [sunspace, automaticShutters] },
+  { name: 'automatic shutters with an air unit and electric heaters', edits: [airUnit, automaticShutters] },
+  { name: 'automatic shutters with a solar water heater', edits: [solarWater, automaticShutters] },
   { name: 'a solar water heater', edits: [solarWater] },
   { name: 'the water heater in the garage', edits: [tankInGarage] },
   { name: 'an air unit with electric heaters, and the water heater in the garage', edits: [airUnit, tankInGarage] },
@@ -132,6 +145,9 @@ const variants = [
 ]
 
 const refused = [
+  { name: 'automatic shutters without the light limit of their control',
+    edit: target => { automaticShutters(target); target.envelope.windowTypes.clear.gpmAutoController = { tophLimHighC: 25, tophLimLowC: 24 } },
+    path: 'envelope.windowTypes.clear.gpmAutoController.eclimAutoLux', reason: 'no conventional value (Table 33)' },
   { name: 'fans in bedrooms of more than 40 % of the house', edit: target => { target.ceilingFanEnsemble.night.servedRooms[0].area = 22; target.ceilingFanEnsemble.night.count = 4 },
     path: 'ceilingFanEnsemble.night', reason: 'p. 997' },
   { name: 'a humidity-controlled system beside another extraction system',
