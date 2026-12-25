@@ -55,6 +55,7 @@ import { captureDhCeilingFanEnsemble, DhCeilingFanEnsembleInputError, isDhCeilin
 import { validateCeilingFanInstallation, type DhCeilingFanSystem } from '../core/thermal-model/dh-ceiling-fan.js';
 import { cubicMeters, squareMeters } from '../utils/units.js';
 import { assessBuildingPhotovoltaicInstallation } from '../core/generation/photovoltaic-field.js';
+import { calculateExtractionUnits, type DhResidentialExtractionSystem } from '../core/ventilation/dh-single-flow.js';
 import { requireResidentialDuctReferenceSurface, ResidentialDuctReferenceSurfaceError,
   type ResidentialDuctReferenceSurfaceOwner } from '../core/ventilation/residential-duct-reference-surface.js';
 
@@ -1507,6 +1508,10 @@ function defineVentilation<K extends VentilationKind>(kind: K) {
       `A ${kind} component declares a ${VENTILATION_SYSTEM[kind].system} system.`);
       requireComposition(component.airInlets !== undefined, 'MISSING_DECLARATION', [`${path}.airInlets`],
         'Declare the group\'s direct-exterior air inlets, or NONE.');
+      if ('otherSystems' in component.system) {
+        try { calculateExtractionUnits(component.system as DhResidentialExtractionSystem); }
+        catch (error) { requireComposition(false, 'INVALID_DECLARATION', [`${path}.system.otherSystems`], error instanceof Error ? error.message : String(error)); }
+      }
       try { requireResidentialDuctReferenceSurface(component.system, group.dwellingReferenceSurface); }
       catch (error) {
         if (!(error instanceof ResidentialDuctReferenceSurfaceError)) throw error;
