@@ -1797,7 +1797,7 @@ describe('Nothing changes or misleads unannounced', () => {
           await page.locator('#tab-dh').click()
           expect(await time(), name).toMatch(/juin|juillet|août|septembre/i)
           expect(await note.innerText()).toMatch(/Le DH ne compte rien .*\s: voici le pic d’inconfort/)
-          expect(await page.locator('.stageHead h2').innerText()).not.toMatch(/ne compte rien/)
+          expect(await page.locator('.stageHead h2').innerText()).not.toMatch(/Hors de la période comptée/)
           await page.locator('#tab-cep').click()
           expect(await time(), name).toBe(chosen)
           expect(await note.count()).toBe(0)

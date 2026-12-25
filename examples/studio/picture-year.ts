@@ -208,7 +208,7 @@ export function yearOfNeed(run: NeedRun, before: NeedRun | undefined, narrow: bo
     wider = 'wider' in drawing ? drawing.wider() : 1
   return [
     head(
-      whole ? seasonsTitle(run) : L('D’où vient la chaleur, par où elle part', 'Where heat comes from, where it goes'),
+      whole ? seasonsTitle(run) : L('Apports et pertes de chaleur', 'Heat gains and losses'),
       whole ? seasonsLead(run) : lead()
     ),
     h(
@@ -333,8 +333,8 @@ export function yearOfHeat(run: HeatRun, before: HeatRun | undefined, narrow: bo
   const lead = whole
     ? (hours
         ? L(
-            `Climatisation éteinte, année avec canicule. Chaque heure occupée au-dessus de la ${limit} ajoute ses degrés de trop : **${n(hours, 0)} heure${hours > 1 ? 's' : ''}**, jusqu’à **${n(hottest, 1)} °C** ressentis, **${year} °C·h**.`,
-            `Air conditioning off, a year with a heatwave. Each occupied hour above the ${limit} adds its excess degrees: **${n(hours, 0)} hour${hours > 1 ? 's' : ''}**, felt temperatures up to **${n(hottest, 1)} °C**, **${year} °C·h**.`
+            `Climatisation éteinte, année avec canicule. Chaque heure occupée au-dessus de la ${limit} ajoute ses degrés de trop : **${year} °C·h** en tout, jusqu’à **${n(hottest, 1)} °C** ressentis.`,
+            `Air conditioning off, a year with a heatwave. Each occupied hour above the ${limit} adds its excess degrees: **${year} °C·h** in all, with felt temperatures up to **${n(hottest, 1)} °C**.`
           )
         : L(
             `Climatisation éteinte, année avec canicule. Aucune heure occupée ne dépasse la ${limit}.`,
@@ -348,8 +348,8 @@ export function yearOfHeat(run: HeatRun, before: HeatRun | undefined, narrow: bo
           )
         : hours
           ? L(
-              `${upper(span)}, **${n(hours, 0)} heure${hours > 1 ? 's' : ''}** au-dessus de la ${limit}, jusqu’à **${n(hottest, 1)} °C** ressentis : **${n(added, 0)} °C·h** sur les ${year} de l’année.`,
-              `${upper(span)}, **${n(hours, 0)} hour${hours > 1 ? 's' : ''}** above the ${limit}, felt temperatures up to **${n(hottest, 1)} °C**: **${n(added, 0)} °C·h** of the year’s ${year}.`
+              `${upper(span)}, les heures au-dessus de la ${limit} ajoutent **${n(added, 0)} °C·h** sur les ${year} de l’année, jusqu’à **${n(hottest, 1)} °C** ressentis.`,
+              `${upper(span)}, the hours above the ${limit} add **${n(added, 0)} °C·h** of the year’s ${year}, with felt temperatures up to **${n(hottest, 1)} °C**.`
             )
           : L(
               `${upper(span)}, aucune heure occupée ne dépasse la ${limit}.`,
@@ -358,8 +358,13 @@ export function yearOfHeat(run: HeatRun, before: HeatRun | undefined, narrow: bo
   return [
     head(
       some || whole
-        ? L('Quand la maison devient trop chaude', 'When the house gets too hot')
-        : L('Ici, le DH ne compte rien', 'Here DH counts nothing'),
+        ? hours
+          ? L(
+              `${n(hours, 0)} heure${hours > 1 ? 's' : ''} au-dessus de la limite de confort`,
+              `${n(hours, 0)} hour${hours > 1 ? 's' : ''} above the comfort limit`
+            )
+          : L('Aucune heure au-dessus de la limite de confort', 'No hour above the comfort limit')
+        : L('Hors de la période comptée par le DH', 'Outside the period that DH counts'),
       lead
     ),
     h('div.frame', chart.svg),
@@ -445,11 +450,11 @@ export function yearOfEnergy(run: EnergyRun, before: EnergyRun | undefined, narr
     ].filter(note => note !== null)
   return [
     head(
-      L('Ce qui est acheté, ce qui devient chaleur', 'What is bought, what becomes heat'),
+      L('Énergie achetée, par usage', 'Energy bought, by use'),
       inTypical(run, whole ? '' : upper(during(period))) +
         L(
-          `, la maison achète **${fuelWords(f) || L('presque rien', 'almost nothing')}**.`,
-          `, the house buys **${fuelWords(f) || L('presque rien', 'almost nothing')}**.`
+          `, on achète **${fuelWords(f) || L('presque rien', 'almost nothing')}**.`,
+          `, **${fuelWords(f) || L('presque rien', 'almost nothing')}** is bought.`
         ) +
         second +
         third
