@@ -811,3 +811,46 @@ describe('The colours of walls and roof', () => {
     expect(dark.dh.value).toBeGreaterThan(light.dh.value)
   })
 })
+
+describe('Ceiling fans', () => {
+  const mine = (answers, fans = 'both') => ({ ...describedInputs(answers), fans }),
+    fansOf = inputs => declare(inputs).ceilingFanEnsemble
+  it('are in no house until somebody hangs them', () => {
+    expect(defaults.fans).toBe('none')
+    expect(declare(defaults)).not.toHaveProperty('ceilingFanEnsemble')
+    // A file of before the setting.
+    const saved = JSON.parse(JSON.stringify(snapshot(true, { ...state, inputs: defaults, before: undefined })))
+    delete saved.current.fans
+    expect(readStudy(saved, true).current.fans).toBe('none')
+  })
+  it('hang by day in the living room and at night in the bedrooms', () => {
+    const { day, night } = fansOf(mine({ rooms: 4, area: 120 }))
+    expect(day.servedRoom.kind).toBe('ENCLOSED_LIVING_ROOM')
+    expect(night.servedRooms.map(({ kind }) => kind)).toEqual(Array(night.count).fill('ENCLOSED_BEDROOM'))
+    expect(fansOf(mine({}, 'living'))).not.toHaveProperty('night')
+    expect(fansOf(mine({}, 'bedrooms'))).not.toHaveProperty('day')
+  })
+  it('stay below 60 % of the area by day and 40 % at night, at 15 m² each', () => {
+    for (const rooms of [2, 3, 4, 5, 6, 7])
+      for (const storeys of ['one', 'two']) {
+        const inputs = mine({ rooms, storeys }),
+          area = describedBy(inputs).floors.reduce((sum, value) => sum + value, 0),
+          { day, night } = fansOf(inputs)
+        expect(Math.min(15 * day.count, day.servedRoom.area) / area).toBeLessThan(0.6)
+        const bedrooms = night.servedRooms.reduce((sum, room) => sum + room.area, 0)
+        expect(Math.min(15 * night.count, bedrooms) / area).toBeLessThan(0.4)
+        const house = declare(inputs)
+        expect(() => compileShape(house, teachingClimate(siteOf(house)))).not.toThrow()
+      }
+  })
+  it('make a hot summer feel less hot', { timeout: 60000 }, async () => {
+    const [still, moving] = await Promise.all(
+      ['none', 'both'].map(fans => {
+        const house = declare({ ...defaults, fans })
+        return simulate(compile(house, teachingClimate(siteOf(house))))
+      })
+    )
+    expect(moving.dh.value).toBeLessThan(still.dh.value)
+    expect(moving.bbio.value).toBe(still.bbio.value)
+  })
+})

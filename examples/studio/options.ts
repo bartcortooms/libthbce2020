@@ -25,6 +25,7 @@ export const titles = (inputs?: Inputs): Record<Offered, string> => ({
   water: L('Eau chaude', 'Hot water'),
   vent: L('Ventilation', 'Ventilation'),
   cooling: L('Climatisation', 'Air conditioning'),
+  fans: L('Ventilateurs de plafond', 'Ceiling fans'),
   solar: L('Panneaux solaires', 'Solar panels'),
   wall: L('Isolation des murs', 'Wall insulation'),
   roof:

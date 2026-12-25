@@ -86,6 +86,7 @@ const modern = (input: any) =>
         // Before the colours were settings every house had its own.
         wallColour: 'usual',
         roofColour: 'usual',
+        fans: 'none',
         ...(Object.hasOwn(input, 'shutters')
           ? {}
           : { shutters: input.example === 'rectangle' && ['typical', 'shutters'].includes(input.system) }),
