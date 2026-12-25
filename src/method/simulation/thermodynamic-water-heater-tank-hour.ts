@@ -1,7 +1,7 @@
 /**
  * REQ-080 / REQ-081 / REQ-082 / AMB-063 / AMB-062: one owned, exterior-air
  * thermodynamic water heater (CET), explicit type0 or type1 tank, in Th-C or Th-D,
- * in the heated volume or outside it (AMB-115).
+ * in the heated volume or outside it (AMB-116).
  * Same draw → secondary → thermostat → generator → finish sequence as the REQ-073
  * direct-Joule tank, with the §8.23 ECS-only generator in place of the Joule element.
  */

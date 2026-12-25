@@ -1,4 +1,4 @@
-/** REQ-073 / AMB-062: one owned, ECS-only direct-Joule tank assembly, in the heated volume or outside it (AMB-115). */
+/** REQ-073 / AMB-062: one owned, ECS-only direct-Joule tank assembly, in the heated volume or outside it (AMB-116). */
 import { scenarioTime } from '../core/calendar/conventional-calendar.js';
 import { calculateDirectJouleHour, type DirectJouleGenerator } from '../core/generation/direct-joule.js';
 import { prepareDhMiEcsDemand, type DhMiEcsDemandEmitter, type DhEcsColdWaterHour } from '../core/thermal-model/dh-ecs-demand.js';

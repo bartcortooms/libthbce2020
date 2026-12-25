@@ -43,7 +43,7 @@ function withRevealsUncounted(assumptions: readonly ResidentialAssumption[], bui
   })]
 }
 
-/** AMB-115 and AMB-117. What is not counted for a hot water tank outside the heated rooms. */
+/** AMB-116, AMB-118 and AMB-119. What is not counted for a hot water tank outside the heated rooms. */
 const withTankOutside = (installation: { components?: readonly object[] } | undefined): ResidentialAssumption[] =>
   outsideTankStatements(installation?.components ?? []).map(statement => ({ ...statement, basis: 'CALLER_ASSUMPTION' }))
 

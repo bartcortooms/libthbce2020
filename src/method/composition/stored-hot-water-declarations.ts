@@ -10,7 +10,7 @@ import { extraThermodynamicWaterHeaterField } from '../simulation/thermodynamic-
 import { ConsumerInputError, sameDeclaration } from './consumer-input.js';
 import type { ResidentialUnsupportedReason } from '../authoring/residential-evaluation-types.js';
 
-/** AMB-115 and AMB-116: a separate tank, and the pipe outside the heated volume that goes with it. */
+/** AMB-116 and AMB-117: a separate tank, and the pipe outside the heated volume that goes with it. */
 function tankPlaceReason(assembly: object, path: string): ResidentialUnsupportedReason | undefined {
   const { location, secondary } = assembly as { location?: unknown; secondary?: { outsidePipe?: unknown } | null };
   const issue = tankPlaceIssue(location, secondary?.outsidePipe);

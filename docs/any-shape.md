@@ -165,7 +165,7 @@ The same house, with electric heaters and each tank of 200 L in the two places. 
 
 The tank stands in colder air and loses more. Its heat no longer helps to heat the rooms in winter, and no longer warms them in summer. Bbio does not look at the equipment. These are teaching equipment and teaching weather.
 
-A heat pump water heater in a garage often takes outdoor air and blows its cold air into the garage. The garage then gets colder, and with it the wall of the house and the tank. **This is not calculated**, and the report says so. [A tank outside the heated rooms](storage.md#a-tank-outside-the-heated-rooms) has the other places and limits.
+A heat pump water heater in a garage often takes outdoor air and blows its cold air into the garage. The garage then gets colder, and with it the wall of the house and the tank. **This is not calculated**, and neither is the extra electricity of the fan when that air comes through a duct. The report says both. [A tank outside the heated rooms](storage.md#a-tank-outside-the-heated-rooms) has the other places and limits.
 
 `GARAGE` without `shape.garage` is refused at `installation.domesticHotWater.location`.
 

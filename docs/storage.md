@@ -64,11 +64,11 @@ console.log(outsideReport.hours.energy[0].storage.ambientC, outsideReport.hours.
 
 `bufferThermalCoefficient` is the coefficient b of the space: 0 is as warm as indoors, 1 as cold as outdoors. A house [described by its shape](any-shape.md#the-hot-water-tank-in-the-garage) can say `GARAGE` and gets b from its garage.
 
-- **The air around the tank** is b × outdoor + (1 − b) × 23 °C, every hour. (AMB-115)
+- **The air around the tank** is b × outdoor + (1 − b) × 23 °C, every hour. (AMB-116)
 - **The heat it loses** does not reach the rooms, in Th-C or in Th-D. It does not warm the garage either, because the method has no such term.
-- **The pipe outside** has no default length, so `NONE` is refused for a tank outside. `{ length: 0 }` says that the tank stands against the heated rooms. The heat that this pipe loses is added to what the tank must give. (AMB-116)
-- **Cold air blown into the garage** by a heat pump that takes outdoor air is not calculated: b stays the same. A heat pump that takes its air from the garage is refused. (AMB-117)
-- **Air ducts** are not calculated. The heat pump must be declared `NON_DUCTED`, which leaves out the electricity of a fan that pulls air through a duct.
+- **The pipe outside** has no default length, so `NONE` is refused for a tank outside. `{ length: 0 }` says that the tank stands against the heated rooms. The heat that this pipe loses is added to what the tank must give. (AMB-117)
+- **Cold air blown into the garage** by a heat pump that takes outdoor air is not calculated: b stays the same. A heat pump that takes its air from the garage is refused. (AMB-118)
+- **Air ducts** are not calculated. A water heater in a garage often draws its outdoor air through a duct. It must be declared `NON_DUCTED`, which leaves out the extra electricity of its fan. The report says so. (AMB-119)
 
 ## Method and scope
 

@@ -1,4 +1,4 @@
-// AMB-115. A separate hot water tank in the garage of a described house. The shape gives the coefficient b of the garage.
+// AMB-116. A separate hot water tank in the garage of a described house. The shape gives the coefficient b of the garage.
 import { invalid } from './input.js'
 import type { TankPlace } from './method/core/thermal-model/tank-place.js'
 

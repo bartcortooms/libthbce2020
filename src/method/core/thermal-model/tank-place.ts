@@ -1,5 +1,5 @@
 /**
- * AMB-115 and AMB-116. Where a separate hot water tank stands, the temperature of the air around it, and the pipe between it
+ * AMB-116 and AMB-117. Where a separate hot water tank stands, the temperature of the air around it, and the pipe between it
  * and the heated rooms. Used by the electric tank and by the heat pump water heater, in Th-C and in Th-D.
  */
 import { celsius, celsiusToKelvin, kelvin, kelvinToCelsius, wattHours, type Celsius, type Kelvin, type Length, type WattHours } from '../../utils/units.js';
@@ -23,7 +23,7 @@ export type TankSecondaryDeclaration = Omit<DhStorageSecondaryDistributionDeclar
 /** The hour of those pipes. `pipeLoss` holds both parts, and only the part in the heated rooms warms them. */
 export type TankSecondaryHour = DhDomesticHotWaterHourResult & { readonly outsidePipeLoss?: WattHours };
 
-/** AMB-117. Why the air of an unheated space is refused as the source of a water heater. */
+/** AMB-118. Why the air of an unheated space is refused as the source of a water heater. */
 export const AIR_OF_UNHEATED_SPACE = 'Air from a garage or another unheated space also makes that space colder, and its factor b then changes ' +
   'every hour (Annexe III Eqs. 109 to 111, p. 124). That is not calculated.';
 
@@ -76,7 +76,7 @@ export function isAtPlace(position: unknown, location: TankPlace): boolean {
 }
 
 export const tankAmbientConvention = <T extends string>(location: TankPlace, indoors: T) =>
-  location === 'HEATED_VOLUME' ? indoors : 'AMB-115:OUTSIDE_HEATED_VOLUME_MIX' as const;
+  location === 'HEATED_VOLUME' ? indoors : 'AMB-116:OUTSIDE_HEATED_VOLUME_MIX' as const;
 
 /** Annexe III Table 279 (p. 1072): cold plugs in an hour with a draw, in a house. */
 const COLD_PLUGS = 3;
@@ -125,10 +125,12 @@ export function outsideTankStatements(components: readonly object[]): { inputPat
     const inputPath = `installation.components[${i}].system.location`, isHeatPump = system?.kind !== 'SINGLE_HOUSE_ECS_ONLY_DIRECT_JOULE_TANK';
     const where = place === 'OUTDOORS' ? 'outdoors, b = 1' : `in an unheated space, b = ${place.bufferThermalCoefficient} (${place.source})`;
     return [
-      { inputPath, source: 'AMB-115', description: `The hot water tank stands ${where}. Neither the tank nor its pipe outside the heated rooms warms them. ` +
+      { inputPath, source: 'AMB-116', description: `The hot water tank stands ${where}. Neither the tank nor its pipe outside the heated rooms warms them. ` +
         'Their heat does not make the space around them warmer either.' },
-      ...(isHeatPump && place !== 'OUTDOORS' ? [{ inputPath, source: 'AMB-117', description: 'The water heater takes outdoor air. If it blows its cold air ' +
-        'into the space where it stands, that space gets colder. This is not calculated: b stays the same.' }] : [])
+      ...(isHeatPump && place !== 'OUTDOORS' ? [{ inputPath, source: 'AMB-118', description: 'The water heater takes outdoor air. If it blows its cold air ' +
+        'into the space where it stands, that space gets colder. This is not calculated: b stays the same.' },
+      { inputPath: `installation.components[${i}].system.generator.ducting`, source: 'AMB-119', description: 'The water heater is calculated without air ducts (NON_DUCTED). ' +
+        'If it draws its outdoor air through a duct, the extra electricity of its fan (Annexe III Eqs. 1442 and 1443, p. 926) is not counted.' }] : [])
     ];
   });
 }

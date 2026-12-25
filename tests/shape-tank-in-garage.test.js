@@ -1,4 +1,4 @@
-// AMB-115. "In the garage" is enough for a separate hot water tank of a described house.
+// AMB-116. "In the garage" is enough for a separate hot water tank of a described house.
 import { describe, expect, it } from 'vitest'
 import { compileDeclaration, compileShape, declaration, declareShape, exampleHouse, HouseInputError, simulate, siteOf, teachingClimate, tryCompile } from '../dist/index.js'
 
@@ -88,7 +88,7 @@ describe.each(['electric', 'heat pump'])('the %s tank in the garage of a shape',
     }
     expect(around).toBeLessThan(1e-9)
     expect(residual).toBeLessThan(1e-6)
-    expect(report.assumptions.filter(({ source: from }) => from === 'AMB-117')).toHaveLength(kind === 'heat pump' ? 1 : 0)
+    for (const left of ['AMB-118', 'AMB-119']) expect(report.assumptions.filter(({ source: from }) => from === left)).toHaveLength(kind === 'heat pump' ? 1 : 0)
   }, 180_000)
 
   it('is refused without a garage, and in a house without a shape', () => {

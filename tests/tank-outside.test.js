@@ -1,4 +1,4 @@
-// AMB-115 to AMB-117. A separate hot water tank outside the heated rooms.
+// AMB-116 to AMB-119. A separate hot water tank outside the heated rooms.
 import { readFileSync } from 'node:fs'
 import { URL } from 'node:url'
 import { describe, expect, it } from 'vitest'
@@ -94,7 +94,7 @@ describe.each(kinds)('a year with the %s tank in an unheated space', kind => {
     expect(outside.bbio.value).toBe(inside.bbio.value)
     expect(total(outside, row => row.usefulHeatingWh)).toBeGreaterThan(total(inside, row => row.usefulHeatingWh))
     expect(inside.hours.comfort.some(row => row.hotWaterRecovery.convectiveW > 0)).toBe(true)
-    expect(inside.assumptions.some(({ source }) => source === 'AMB-115')).toBe(false)
+    expect(inside.assumptions.some(({ source }) => source === 'AMB-116')).toBe(false)
   }, 180_000)
 })
 
@@ -127,13 +127,15 @@ describe('a tank outside, by hand', () => {
 
 describe('what a report says', () => {
   it('names what is not counted', async () => {
-    const said = async (kind, location) => (await run(house(kind, location, { outside: 2 }), { indicators: ['dh'] })).assumptions.filter(({ source }) => /AMB-11[567]/.test(source))
+    const said = async (kind, location) => (await run(house(kind, location, { outside: 2 }), { indicators: ['dh'] })).assumptions.filter(({ source }) => /AMB-11[6-9]/.test(source))
     const [electric, pump, outdoors] = [await said('electric', space(0.9)), await said('heat pump', space(0.9)), await said('heat pump', 'OUTDOORS')]
-    expect(electric.map(({ source }) => source)).toEqual(['AMB-115'])
+    expect(electric.map(({ source }) => source)).toEqual(['AMB-116'])
     expect(electric[0].description).toContain('b = 0.9 (test)')
-    expect(pump.map(({ source }) => source)).toEqual(['AMB-115', 'AMB-117'])
+    expect(pump.map(({ source }) => source)).toEqual(['AMB-116', 'AMB-118', 'AMB-119'])
+    expect(pump[2].inputPath).toMatch(/\.system\.generator\.ducting$/)
+    expect(pump[2].description).toContain('extra electricity of its fan')
     expect(pump[1].description).toContain('cold air')
-    expect(outdoors.map(({ source }) => source)).toEqual(['AMB-115'])
+    expect(outdoors.map(({ source }) => source)).toEqual(['AMB-116'])
   }, 60_000)
 
   it('keeps the place in the expanded declaration', async () => {

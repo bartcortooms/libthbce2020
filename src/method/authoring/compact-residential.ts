@@ -1531,7 +1531,7 @@ function validateSeparateHotWaterAndControls(input: CompactDirectJouleInput | Co
 }
 
 const CET_PATH = 'installation.domesticHotWater';
-/** AMB-115 and AMB-116: the place of the tank, and the pipe outside the heated volume that goes with it. */
+/** AMB-116 and AMB-117: the place of the tank, and the pipe outside the heated volume that goes with it. */
 function needTankPlace({ location, secondary }: { location: unknown; secondary: unknown }, need: NeedWithExpertReason): void {
   const issue = tankPlaceIssue(location, isRecord(secondary) ? secondary.outsidePipe : undefined);
   if (issue !== undefined && (isRecord(secondary) || issue.field.startsWith('location'))) need(false, `${CET_PATH}.${issue.field}`, issue.message);
