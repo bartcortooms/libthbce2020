@@ -3006,6 +3006,7 @@ describe('The year chooses the time', () => {
       page = await context.newPage()
     await page.goto(address)
     await calculated(page)
+    await openYear(page)
     await page.touchscreen.tap(...(await spot(page, 219.5)))
     await becomes(page, /^Du \d+ .*août/)
     // The page goes to the picture of these days by itself, just after it is drawn.
