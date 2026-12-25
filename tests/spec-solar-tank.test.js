@@ -3,6 +3,8 @@ import { readFileSync } from 'node:fs'
 import { URL } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { prepareSolarTank } from '../dist/method/core/thermal-model/solar-tank.js'
+import { prepareCollectorPlane } from '../dist/method/core/generation/collector-plane.js'
+import { scenarioTime } from '../dist/method/core/calendar/conventional-calendar.js'
 import { solarLoopHour } from '../dist/method/core/generation/solar-loop.js'
 
 const read = path => JSON.parse(readFileSync(new URL(`../spec/${path}.json`, import.meta.url), 'utf8'))
@@ -115,5 +117,53 @@ describe('the hours of the building in spec/year', () => {
     near(next.owedWh, step('tank-draw@tank/draw-4').results.Q_w_sto_unit_report, limit, 'owed')
     agree(next.temperatures, zones(step('tank-zones@tank/heating').results, 'theta_b#'), limit)
     expect(Math.abs(residualWh)).toBeLessThan(1e-9)
+  })
+})
+
+/** The invented weather of the specification, from the formulas of spec/year/weather.json. */
+function weather(h, cloud) {
+  const day = Math.floor((h - 1) / 24), clock = h - 1 - 24 * day + 0.5, c = cloud[day % 11], turn = 2 * Math.PI
+  const round = (value, parts) => Math.floor(parts * value + 0.5) / parts
+  const latitude = 47 * Math.PI / 180, declination = 23.45 * Math.PI / 180 * Math.sin(turn * (285 + day) / 365), angle = Math.PI / 12 * (clock + 2 / 15 - 12)
+  const height = Math.asin(Math.sin(latitude) * Math.sin(declination) + Math.cos(latitude) * Math.cos(declination) * Math.cos(angle))
+  const south = Math.cos(angle) * Math.sin(latitude) - Math.tan(declination) * Math.cos(latitude)
+  const up = Math.max(Math.sin(height), 0), season = -Math.cos(turn * (day - 20) / 365)
+  const mean = 11.5 + 8 * season + 3 * Math.sin(turn * day / 9.3) + 2 * Math.sin(turn * day / 23), swing = 2 + 1.5 * season + 3 * (1 - c)
+  return {
+    // The house stands at 100 m, which takes 0.5 K off (p. 31).
+    outdoorC: round(mean + swing * Math.cos(turn * (clock - 14.5) / 24), 100) - 0.5, coldC: round(12 + 4 * season, 100) - 0.5,
+    sun: { directNormalRadiation: up > 0.02 ? round(1000 * Math.exp(-0.14 / up) * (1 - c), 10) : 0, diffuseHorizontalRadiation: round(up * (90 + 260 * c * (1 - 0.35 * c)), 10),
+      solarElevation: Math.max(0, round(height, 1e5)), solarAzimuth: round(2 * Math.atan2(Math.sin(angle), Math.hypot(Math.sin(angle), south) + south), 1e5) }
+  }
+}
+
+describe('the year of the building in spec/year', () => {
+  it('has the heat, the electricity and the hours that the specification has', () => {
+    const { checks, hours } = read('year/buildings/solar-tank-with-a-backup-inside')
+    const cloud = Object.values(read('year/weather').tables.cloud.values), { week, year } = read('year/scenarios').tables.p_ECS
+    const { pipeLossWh } = JSON.parse(readFileSync(new URL('spec-solar-tank-pipes.json', import.meta.url), 'utf8'))
+    const weeks = year.flat(), tank = prepareSolarTank(building.tank)
+    const plane = prepareCollectorPlane({ tiltDeg: 40, azimuthDeg: 0, farMasks: { kind: 'NO_FAR_MASK', source: 'test' } })
+    const found = { asked: 0, given: 0, missing: 0, losses: 0, sunny: 0, sun: 0, working: 0, element: 0, pump: 0 }
+    let state = tank.start, draws = 0
+    for (let h = 1; h <= 8760; h++) {
+      const { outdoorC, coldC, sun } = weather(h, cloud), legal = scenarioTime(h - 1)
+      const start = h + (h > 1896 && h <= 7032 ? 1 : 0) // legal time (p. 56)
+      const day = Math.floor(start / 24)
+      const share = (weeks[Math.floor(day / 7)] ?? weeks[0]) * week[day % 7][legal.hourOfDay]
+      // 774.2 L at 40 °C in a week, and what the pipes to the taps lose. That depends on the room, so the file has it for every draw.
+      const askedWh = share === 0 ? 0 : 1.163 * 774.2 * share * (40 - coldC) + pipeLossWh[draws++]
+      const irradiance = plane(h - 1, sun), seen = []
+      if (h === hours.summer.h) near(irradiance, hours.summer.expected.find(one => one.step === 'solar-loop@loop').inputs.I_sr, 1e-9, 'sunlight')
+      const hour = tank.hour(state, { endHour: h, ambient: kelvin(23), coldWater: kelvin(coldC), departure: kelvin(53), askedWh, sun: sunOn(irradiance, outdoorC, seen) })
+      found.asked += askedWh; found.given += hour.deliveredWh; found.missing += hour.next.owedWh > 0 ? 1 : 0; found.losses += hour.standingLossWh
+      found.sunny += seen[0].heatWh > 0 ? 1 : 0; found.sun += seen[0].heatWh; found.working += hour.element.suppliedWh > 0 ? 1 : 0
+      found.element += hour.element.suppliedWh; found.pump += seen[0].pumpWh
+      state = hour.next
+    }
+    expect(draws).toBe(pipeLossWh.length)
+    for (const [key, name] of Object.entries({ asked: 'hot water asked of the tank', given: 'hot water given by the tank', losses: 'losses of the tank',
+      sun: 'heat from the sun', element: 'heat of the element', pump: 'electricity of the pump of the collectors' })) near(found[key] / 1000, checks[`${name}, kWh`], 1e-8, name)
+    expect([found.missing, found.sunny, found.working]).toEqual([checks['hours with hot water missing'], checks['hours with heat from the sun'], checks['hours in which the element works']])
   })
 })
