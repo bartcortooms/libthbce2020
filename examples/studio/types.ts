@@ -43,7 +43,8 @@ export type Heat =
   | 'pump-reset'
   | 'floor-default'
 /** What heats the water: the machine of the rooms, or one of its own. The last one comes from an earlier version. */
-export type Water = 'same' | 'heat-pump' | 'tank' | 'gas' | 'solar' | 'heat-pump-only'
+export type Water =
+  'same' | 'heat-pump' | 'heat-pump-garage' | 'tank' | 'tank-garage' | 'gas' | 'solar' | 'heat-pump-only'
 export type Vent = 'hygro' | 'fixed' | 'recovery'
 export interface Equipment {
   heat: Heat

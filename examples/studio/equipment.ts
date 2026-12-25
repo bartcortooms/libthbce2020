@@ -3,6 +3,7 @@
 import { L, n } from './i18n.ts'
 import { describedBy } from './own.ts'
 import { airFlow, beyondStove, hasHygro, hygroW } from './fitted.ts'
+import { garaged, garagePipeM, inGarage, machineOf } from './garage-water.ts'
 import { reach } from './rooms.ts'
 import type { Equipment, Heat, Inputs, Patch, Vent, Water } from './types.ts'
 
@@ -66,6 +67,14 @@ const waters = (): Record<Water, Words> => ({
     L('sa propre petite pompe à chaleur, 200 L', 'a small heat pump of its own, 200 L')
   ],
   tank: [L('ballon électrique', 'electric tank'), L('200 L, une résistance', '200 L, an immersion element')],
+  'heat-pump-garage': [
+    L('chauffe-eau thermodynamique dans le garage', 'heat pump water heater in the garage'),
+    L(`200 L, avec ${garagePipeM} m de tuyau dans le garage`, `200 L, with ${garagePipeM} m of pipe in the garage`)
+  ],
+  'tank-garage': [
+    L('ballon électrique dans le garage', 'electric tank in the garage'),
+    L(`200 L, avec ${garagePipeM} m de tuyau dans le garage`, `200 L, with ${garagePipeM} m of pipe in the garage`)
+  ],
   gas: [L('chauffe-eau gaz', 'gas water heater'), L('instantané, 21 kW, sans ballon', 'instantaneous, 21 kW, no tank')],
   solar: [
     L('chauffe-eau solaire', 'solar water heater'),
@@ -189,10 +198,12 @@ const together: Record<Heat, Water[]> = {
   'pump-reset': ['same'],
   'floor-default': ['same', 'heat-pump', 'heat-pump-only']
 }
+/** Whether a tank can stand in a garage here: the visitor's house has one on its plan. */
+export const hasGarage = (inputs: Inputs) => inputs.example === 'mine' && Boolean(describedBy(inputs).shape.garage)
 /** Whether every part of the equipment is one that this page knows, whatever goes together. */
 export const isEquipment = (value: Equipment) =>
   Object.hasOwn(together, value.heat) &&
-  Object.values(together).flat().includes(value.water) &&
+  Object.values(together).flat().includes(machineOf(value.water)) &&
   (['hygro', 'fixed', 'recovery'] as unknown[]).includes(value.vent) &&
   typeof value.cooling === 'boolean' &&
   typeof value.solar === 'boolean'
@@ -223,6 +234,22 @@ function stoveRefusal(inputs: Inputs) {
 }
 /** Whether the area of the living room counts: it is what a stove or an air unit heats alone. */
 export const asksLiving = ({ heat }: Inputs) => heat === 'pellet' || heat === 'logs' || heat === 'air-living'
+/** Why this heating and this hot water do not go together here, or nothing. */
+function pairRefusal(inputs: Inputs) {
+  const { heat, water } = inputs
+  if (inGarage(water) && !hasGarage(inputs))
+    return L('Cette maison n’a pas de garage pour le ballon.', 'This house has no garage for the tank.')
+  if (!together[heat].includes(machineOf(water)))
+    return water === 'same'
+      ? L('Ce chauffage ne chauffe pas l’eau.', 'This heating heats no water.')
+      : water === 'solar'
+        ? L(
+            'Un chauffe-eau solaire ne se calcule ici qu’avec des radiateurs électriques.',
+            'A solar water heater can only be calculated here with electric heaters.'
+          )
+        : L('Le calcul ne connaît pas cette paire.', 'The calculation does not know this pair.')
+  return undefined
+}
 /** Why the calculation refuses this equipment in this house, or nothing. */
 export function refusal(inputs: Inputs): string | undefined {
   const { heat, water, vent, cooling } = inputs,
@@ -247,15 +274,8 @@ export function refusal(inputs: Inputs): string | undefined {
       'Un poêle et une climatisation ne se calculent pas ensemble.',
       'A stove and air conditioning cannot be calculated together.'
     )
-  if (!together[heat].includes(water))
-    return water === 'same'
-      ? L('Ce chauffage ne chauffe pas l’eau.', 'This heating heats no water.')
-      : water === 'solar'
-        ? L(
-            'Un chauffe-eau solaire ne se calcule ici qu’avec des radiateurs électriques.',
-            'A solar water heater can only be calculated here with electric heaters.'
-          )
-        : L('Le calcul ne connaît pas cette paire.', 'The calculation does not know this pair.')
+  const unpaired = pairRefusal(inputs)
+  if (unpaired) return unpaired
   if (slab && water !== 'same' && (vent !== 'fixed' || cooling))
     return L(
       'Avec un plancher chauffant, seulement en ventilation à débit fixe et sans climatisation.',
@@ -270,11 +290,13 @@ export interface Offer {
   follows?: string | undefined
 }
 const offeredHeats: Heat[] = ['pump', 'floor', 'air', 'air-living', 'gas', 'pellet', 'logs', 'panels']
-const offeredWaters: Water[] = ['same', 'heat-pump', 'tank', 'solar', 'gas']
+const offeredWaters: Water[] = ['same', 'heat-pump', 'heat-pump-garage', 'tank', 'tank-garage', 'solar', 'gas']
 /** The heating with the hot water that goes with it: the present one if it can stay. */
 function heatOffer(heat: Heat, inputs: Inputs): Offer {
   if (heat === inputs.heat) return { patch: { heat } }
-  const water = [inputs.water, ...together[heat]].find(
+  // A tank in the garage stays there when the machine has to change.
+  const there = inGarage(inputs.water) ? together[heat].flatMap(water => garaged(water) ?? []) : []
+  const water = [inputs.water, ...there, ...together[heat]].find(
       water => !refusal({ ...inputs, heat, water }) && (water === inputs.water || offeredWaters.includes(water))
     ),
     patch: Patch = water === undefined || water === inputs.water ? { heat } : { heat, water }
@@ -293,7 +315,7 @@ function heatOffer(heat: Heat, inputs: Inputs): Offer {
 export function offers(key: EquipmentKey, inputs: Inputs): Offer[] {
   if (key === 'heat') return offeredHeats.map(heat => heatOffer(heat, inputs))
   const values = {
-    water: offeredWaters,
+    water: offeredWaters.filter(water => !inGarage(water) || hasGarage(inputs)),
     vent: ['hygro', 'fixed', 'recovery'],
     cooling: [false, true],
     solar: [false, true]
@@ -307,6 +329,7 @@ export function offers(key: EquipmentKey, inputs: Inputs): Offer[] {
 /** The same house, with other equipment where the calculation refuses the present one beside the rest. */
 export function allowed(inputs: Inputs): Inputs {
   const patches: Partial<Equipment>[] = [
+    { water: machineOf(inputs.water) },
     { vent: 'fixed' },
     { heat: 'pump', water: 'same' },
     { vent: 'fixed', heat: 'pump', water: 'same' }
@@ -314,7 +337,7 @@ export function allowed(inputs: Inputs): Inputs {
   return [{}, ...patches].map(patch => ({ ...inputs, ...patch })).find(house => !refusal(house)) ?? inputs
 }
 /** What can heat the water, as somebody says it who does not know the machine. */
-export type WaterWord = 'same' | 'heat-pump' | 'tank' | 'solar' | 'gas'
+export type WaterWord = Exclude<Water, 'heat-pump-only'>
 export const waterWord = ({ heat, water }: Inputs): WaterWord =>
   heat === 'gas' && water === 'same' ? 'gas' : water === 'heat-pump-only' ? 'heat-pump' : water
 /**

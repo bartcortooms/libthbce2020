@@ -63,6 +63,7 @@ export const rechargeHours = { night: [0, 5], day: [11, 17] } as const
  * Whether the hours can be chosen. The calculation stops when a tank stays too cold for a week. The heat pump water heater
  * needs seven hours from cold, more than the night has. The element of the electric tank, 2.2 kW, falls short in the
  * larger houses. Every year from 50 to 110 m² passed in the four coldest zones, low and high. From 120 m² some did not.
+ * In a garage the night was already too short at 88 m² in the coldest place, so a tank there heats at any time.
  */
 export function rechargeable(inputs: Inputs) {
   const { water } = inputs

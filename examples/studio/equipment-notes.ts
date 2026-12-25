@@ -3,6 +3,8 @@
 import { h } from './live.ts'
 import { L, n } from './i18n.ts'
 import { coldIn, margin } from './air-living.ts'
+import { inGarage } from './garage-water.ts'
+import type { InGarage } from './garage-water.ts'
 import { reach } from './rooms.ts'
 import { declare } from './model.ts'
 import type { Child } from './dom.ts'
@@ -41,6 +43,18 @@ export function unitWords({ outdoorC, unitW, needW, helps, helpedM2, apartM2 }: 
         )) + alone
   )
 }
+/** What a tank in the garage changes, and what the calculation leaves out (AMB-118 and AMB-119). */
+export const garageWords = (water: InGarage) =>
+  L(
+    'Le garage est plus froid que la maison l’hiver : le ballon y perd plus de chaleur, et les pièces n’en profitent pas.',
+    'The garage is colder than the house in winter: the tank loses more heat there, and the rooms get none of it.'
+  ) +
+  (water === 'heat-pump-garage'
+    ? L(
+        ' Le calcul ne compte ni l’air froid que la machine souffle dans le garage, ni un ventilateur de gaine : la vraie consommation serait plus haute.',
+        ' The calculation counts neither the cold air that the machine blows into the garage nor a duct fan: the real consumption would be higher.'
+      )
+    : '')
 /** Under the choice in use, on the setting it belongs to. */
 export function noteUnder(key: string, inputs: Inputs, correct: () => void): Child {
   if (key === 'water' && inputs.water === 'solar')
@@ -51,6 +65,7 @@ export function noteUnder(key: string, inputs: Inputs, correct: () => void): Chi
         'Its values are illustrative: they come from no product on sale. The collectors are assumed to have no shade.'
       )
     )
+  if (key === 'water' && inGarage(inputs.water)) return h('p.choiceNote', garageWords(inputs.water))
   const cold = key === 'heat' ? coldOf(inputs) : undefined
   if (!cold) return null
   return h(

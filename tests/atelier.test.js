@@ -39,7 +39,7 @@ import { prepare } from '../examples/studio/compile.ts'
 import { departments } from '../examples/studio/departments.ts'
 import { airFlow, beyondStove, hasHygro } from '../examples/studio/fitted.ts'
 import { airLimits, airRooms, coldIn } from '../examples/studio/air-living.ts'
-import { coldOf, unitWords } from '../examples/studio/equipment-notes.ts'
+import { coldOf, garageWords, unitWords } from '../examples/studio/equipment-notes.ts'
 import { assumed } from '../examples/studio/own-form.ts'
 import { rangeProbes, yearsOf as yearsOfHouse } from '../examples/studio/own-range.ts'
 import { atAllHours, usualPumps } from '../examples/studio/own-water.ts'
@@ -2254,7 +2254,8 @@ describe('A described house', () => {
     expect(airFlow({ rooms: 5, wet: 'two-two', floors: [90] })).toBe(135)
     expect(hasHygro({ rooms: 6, wet: 'shared', floors: [90] })).toBe(false)
   })
-  it('refuses the equipment that the calculation refuses, and no other', { timeout: 60000 }, () => {
+  const withGarage = 'e1200.n900.w1200.s900_c1-200-600-350'
+  it('refuses the equipment that the calculation refuses, and no other', { timeout: 240000 }, () => {
     const houses = [
       {},
       { storeys: 'two' },
@@ -2262,12 +2263,20 @@ describe('A described house', () => {
       { corner: 'back-right', rooms: 5, wet: 'two-two', width: 11 },
       { width: 15, depth: 9, rooms: 6, wet: 'shared' },
       { storeys: 'two', width: 10, depth: 8 },
-      { width: 18, depth: 12 }
+      { width: 18, depth: 12 },
+      { plan: withGarage, storeys: 'two', rooms: 5, area: 118 }
     ]
     let refused = 0
     for (const own of houses)
       for (const heat of ['pump', 'floor', 'air', 'air-living', 'gas', 'pellet', 'logs', 'panels'])
-        for (const water of ['same', 'heat-pump', 'tank', 'solar', 'gas'])
+        for (const water of [
+          'same',
+          'heat-pump',
+          'tank',
+          'solar',
+          'gas',
+          ...(own.plan ? ['heat-pump-garage', 'tank-garage'] : [])
+        ])
           for (const vent of ['hygro', 'fixed', 'recovery']) {
             const inputs = { ...describedInputs(own), heat, water, vent, cooling: water === 'same' },
               zone = siteOf(declare(describedInputs(own)))
@@ -2516,6 +2525,40 @@ describe('A described house', () => {
     expect(causeOf('heat', pump, run, 'cep').words).not.toContain('toute la chaleur est achetée')
     expect(lessonFor('heat', 'cep', pump, run)?.id).not.toBe('pump')
   })
+  it('puts the tank in the garage of a plan, only where there is one', async () => {
+    const mine = { ...describedInputs({ plan: withGarage, storeys: 'two', area: 98 }), heat: 'panels', water: 'tank' },
+      without = { ...describedInputs({ storeys: 'two' }), heat: 'panels', water: 'tank' },
+      ids = inputs => offers('water', inputs).map(({ patch }) => patch.water),
+      tankOf = inputs => declare(inputs).installation.domesticHotWater
+    expect(ids(mine)).toEqual(['same', 'heat-pump', 'heat-pump-garage', 'tank', 'tank-garage', 'solar', 'gas'])
+    expect(ids(without)).toEqual(['same', 'heat-pump', 'tank', 'solar', 'gas'])
+    expect(refusal({ ...without, water: 'tank-garage' })).toContain('garage')
+    expect(refusal({ ...defaults, heat: 'panels', water: 'tank-garage' })).toContain('garage')
+    // The same tank in both places. The method has no default for the pipe in the garage: 3 m is a value of the page.
+    const { location, secondary, ...inGarage } = tankOf({ ...mine, water: 'tank-garage' }),
+      inside = tankOf(mine)
+    expect(location).toBe('GARAGE')
+    expect(secondary).toEqual({ ...inside.secondary, outsidePipe: { length: 3 } })
+    expect({ ...inGarage, location: inside.location, secondary: inside.secondary }).toEqual(inside)
+    // A garage taken off the plan takes its tank into the house, and another heating keeps the tank where it stands.
+    expect(allowed({ ...without, water: 'tank-garage' })).toMatchObject({ heat: 'panels', water: 'tank' })
+    const to = offers('heat', { ...mine, water: 'heat-pump-garage' }).find(({ patch }) => patch.heat === 'logs')
+    expect(to.patch.water).toBe('tank-garage')
+    // The page offers no hours there: a night can be too short for a tank in the cold.
+    expect(
+      tankOf({ ...mine, own: write({ ...describedBy(mine).own, recharge: 'night' }), water: 'tank-garage' }).controller
+        .programming
+    ).toBe('PERMANENT')
+    expect(garageWords('heat-pump-garage')).toMatch(/air froid.*ventilateur/)
+    expect(garageWords('tank-garage')).not.toContain('ventilateur')
+    const [here, there] = await Promise.all(
+      ['tank', 'tank-garage'].map(water => {
+        const house = declare({ ...mine, water })
+        return simulate(prepare(house, teachingClimate(siteOf(house))), {})
+      })
+    )
+    expect(there.cep.value).toBeGreaterThan(here.cep.value)
+  }, 60000)
   it('keeps the kit of the solar water heater in a described house, and lets the heating follow while it is free', () => {
     const mine = describedInputs({ storeys: 'two' }),
       sun = { heat: 'panels', water: 'solar' }

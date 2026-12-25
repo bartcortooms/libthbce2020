@@ -14,6 +14,7 @@ import {
   exampleVariableFlow
 } from '../../dist/index.js'
 import { furnish } from './air-living.ts'
+import { machineOf } from './garage-water.ts'
 import { reach } from './rooms.ts'
 import { hygro, rated } from './typical.ts'
 import type { Drawing, House } from '../../dist/index.js'
@@ -162,7 +163,7 @@ function heated(heat: Heat, water: Water): Machine {
 }
 /** The rectangular example with this equipment. */
 export function equipment({ heat, water, vent, cooling, solar }: Equipment): House {
-  let house = heated(heat, water)
+  let house = heated(heat, machineOf(water))
   if (vent === 'hygro') house = hygro(house as unknown as House) as unknown as Machine
   if (vent === 'recovery') {
     const source = parts(exampleHouse('double-flow')),

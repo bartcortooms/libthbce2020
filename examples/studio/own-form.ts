@@ -8,7 +8,16 @@ import { adopt, describe, draw, fromHere, go, state } from './store.ts'
 import { palette } from './color.ts'
 import { standHouse } from './standing.ts'
 import { departments } from './departments.ts'
-import { allowed, asksLiving, equipmentKeys, equipmentWords, refusal, waterBy, waterWord } from './equipment.ts'
+import {
+  allowed,
+  asksLiving,
+  equipmentKeys,
+  equipmentWords,
+  hasGarage,
+  refusal,
+  waterBy,
+  waterWord
+} from './equipment.ts'
 import { defaults, describedInputs } from './model.ts'
 import { titles } from './options.ts'
 import {
@@ -46,7 +55,8 @@ import { garageLine, guessesOf, lostWords, placesWindows, wallsLine, windowsLine
 import { rangeBox, undecided } from './own-range.ts'
 import { asksRecharge, hasTank, hoursOpen, rechargeable, rechargeHours } from './own-water.ts'
 import { airLimits } from './air-living.ts'
-import { coldOf, unitWords } from './equipment-notes.ts'
+import { coldOf, garageWords, unitWords } from './equipment-notes.ts'
+import { inGarage } from './garage-water.ts'
 import { mostLiving, reach } from './rooms.ts'
 import { openFiles } from './open.ts'
 import { phone } from './screen.ts'
@@ -745,10 +755,13 @@ function shutterQuestion(own: Own, inputs: Inputs) {
 function waterQuestion(own: Own, inputs: Inputs) {
   const free = !own.decided?.includes('heat'),
     now = waterWord(inputs),
+    garage = hasGarage(inputs),
     all: Option<WaterWord>[] = [
       ['same', L('la pompe du chauffage', 'the heating heat pump')],
       ['heat-pump', L('ballon thermodynamique', 'heat pump water heater')],
+      ...(garage ? [['heat-pump-garage', L('au garage, thermodynamique', 'in the garage, heat pump')] as const] : []),
       ['tank', L('ballon électrique', 'electric tank')],
+      ...(garage ? [['tank-garage', L('au garage, électrique', 'in the garage, electric')] as const] : []),
       ['solar', L('chauffe-eau solaire', 'solar water heater')],
       ['gas', L('gaz', 'gas')]
     ],
@@ -775,7 +788,8 @@ function waterQuestion(own: Own, inputs: Inputs) {
             ', heated at any time: a few hours a day may not be enough for this machine'
           )
         : null,
-      options.length < all.length ? L(' ; selon le chauffage décidé', '; as the decided heating allows') : null
+      options.length < all.length ? L(' ; selon le chauffage décidé', '; as the decided heating allows') : null,
+      inGarage(now) ? ['. ', garageWords(now)] : null
     ]
   )
 }
