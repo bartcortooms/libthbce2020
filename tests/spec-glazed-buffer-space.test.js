@@ -90,4 +90,22 @@ describe('the hourly balance of a glazed space', () => {
     const { given } = cases('glazed-buffer-space').cases.find(item => item.id === 'as-warm-outdoors')
     expect(() => played({ ...given, theta_et_previous: 29 })).toThrow(/Eq126 undefined/)
   })
+  it('goes on above 100 °C, for which the method has no limit', () => {
+    const start = { origin: 'test', previousGroupOperativeC: { g: 25 }, previousReferenceC: 10, previousProtectionRatio: 0, previousRequestedOpeningRatio: 0 }
+    const prepared = prepareSolarizedBuffer({ id: 's', floorAreaM2: 10, floorUValueWPerM2K: 0, linkedGroupIds: ['g'], interfaceIds: ['i'], stackHeightM: 0, nightEligibleOpeningFraction: 1,
+      planes: [{ id: 'p', areaM2: 20, uValueWPerM2K: 1, inclinationDegrees: 90, azimuthDegrees: 180, solarUnprotected: 0.5, solarProtected: 0.5, lightUnprotected: 0.5, lightProtected: 0.5,
+        maximumOpeningRatio: 0, environment: {} }],
+      protection: { location: 'NONE', windLimitMetersPerSecond: 0 }, baseAirflow: { kind: 'DECLARED', cubicMetersPerHour: 0 }, startupByMode: { TH_B: start, TH_C: start, TH_D: start } },
+    [{ groupId: 'g', wattsPerKelvin: 5 }])
+    const { next, thermalFactor } = calculateSolarizedBufferHour(prepared, { endHour: 2, legalHour: 13, exteriorTemperatureC: 30, localWindMetersPerSecond: 0,
+      groups: [{ groupId: 'g', previousEndHour: 1, previousAirTemperatureC: 25, previousOperativeTemperatureC: 25, occupied: true, residentialOrAccommodation: true, heatingAuthorized: false, coolingAuthorized: true }],
+      planes: [{ planeId: 'p', directWattsPerM2: 400, diffuseWattsPerM2: 0, reflectedWattsPerM2: 0, illuminanceLux: 1 }],
+      previous: { bufferId: 's', mode: 'TH_B', endHour: 1, airTemperatureC: 99, referenceTemperatureC: 99, protectionRatio: 0, requestedOpeningRatio: 0, origin: 'test' } })
+    // Eqs. 119 and 122–126: 0.8 × 0.5 × 20 m² × 400 W/m² of sun, 20 W/K outdoors, 5 W/K to the rooms, 200 kJ/(m²·K) of floor.
+    const balance = (3200 + 20 * 30 + 5 * 25) / 25, after = balance - (balance - 99) * Math.exp(-25 * 3600 / 2e6)
+    expect(after).toBeGreaterThan(100)
+    expect(next.airTemperatureC).toBeCloseTo(after, 9)
+    // (25 − θ) / (25 − 30), within −15 and 1.
+    expect(thermalFactor).toBe(1)
+  })
 })

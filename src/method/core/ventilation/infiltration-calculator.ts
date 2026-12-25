@@ -325,7 +325,7 @@ export function classifyLossSurface(
  * @source 📋 FAQ RE2020 141/153 (27 June 2024), Annexe III §5.7.2 Table31
  * https://rt-re-batiment.developpement-durable.gouv.fr/faq-re2020-153-pourquoi-les-surfaces-de-plancher-a823.html
  */
-export function classifyGroupLossSurfaces(building: Building, groupId: string): GroupLossSurfaces {
+export function classifyGroupLossSurfaces(building: Pick<Building, 'envelope'>, groupId: string): GroupLossSurfaces {
   let facadeAreaM2 = 0;
   let roofAreaM2 = 0;
   const add = (cls: 'facade' | 'roof', area: number) => {

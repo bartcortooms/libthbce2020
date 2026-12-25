@@ -11,7 +11,6 @@ import { captureThCSeasonalNetworkConnections, ThCSeasonalNetworkInputError, typ
 import { isDhCeilingFanEnsemble } from '../core/thermal-model/dh-ceiling-fan-ensemble.js';
 import type { ManualLogStoveWithElectricPrincipalComponent, AirToAirHeatPumpComponent, IndependentAirToAirCoolerComponent, InstallationComponent, ReversibleAirToAirHeatPumpComponent, SharedAirWaterHeatPumpComponent, HeatingOnlyAirWaterHeatPumpComponent, ThermodynamicWaterHeaterComponent, VentilationComponent, InstalledCeilingFanComponent, ResidentialHouseDeclarations, ResidentialHouseThCDeclarations } from '../composition/installation-graph.js';
 import { captureOwnedField, OwnDataInputError } from '../core/own-data.js';
-import { type GasDayCeilingFan } from '../simulation/gas-radiator-heating.js';
 import { type PreparedHouseAssembly } from './residential-house.js';
 import { authorCompactStandaloneGasHotWater, type CompactStandaloneGasHotWaterInput } from './compact-standalone-gas-hot-water.js';
 import { authorCompactSharedGasRadiator, type CompactSharedGasRadiatorInput } from './compact-shared-gas-radiator.js';
@@ -29,16 +28,19 @@ import { type AtticBFactorSelectorInput } from '../core/building/attic-b-factor.
 import type { UnheatedBufferLossInput } from '../core/building/unheated-buffer-reduction.js';
 import { type SlabOnGroundDeclaration, type SlabSoilConductivityProvenance } from '../core/building/slab-soil-conductivity.js';
 import { type OpaqueSurfaceColorClass } from '../core/solar/opaque-surface-solar.js';
+import { BAHIA_V12_EXTENDED_ROWS } from './bahia-extended-rows.js';
+import { authorDeclaredHygro, declaredHygroAssumptions, DECLARED_HYGRO, isDeclaredHygro, refuseDeclaredHygroInlets, validateDeclaredHygro,
+  type CompactDeclaredHygroVentilation } from './compact-declared-hygro.js';
 import { authorCompactDoubleFlow, validateCompactDoubleFlow, type CompactFixedDoubleFlowVentilation } from './compact-double-flow.js';
 import type { DhAssessedHygroExtractionSystem, DhSingleFlowExtractionSystem } from '../core/ventilation/dh-single-flow.js';
 import { calculateFixedResidentialMouth, type FixedResidentialMouthInput } from '../core/ventilation/residential-installed-mouth.js';
-import { type InfiltrationScreeningDeclaration, type InfiltrationScreeningProvenance, type InfiltrationPressureHeightBand } from '../core/ventilation/infiltration-calculator.js';
+import { classifyGroupLossSurfaces, type InfiltrationScreeningDeclaration, type InfiltrationScreeningProvenance, type InfiltrationPressureHeightBand } from '../core/ventilation/infiltration-calculator.js';
 import { deriveResidentialBbioHygieneFlows, type ResidentialDwellingWetRoomInventory } from '../core/ventilation/conventional-ventilation-flows.js';
 import { assessNonDuctedAirServedAreaEntries, nonDuctedAirServedAreaSumIssue, type DhSingleAirEmitterInput, type DhSingleJouleEmitterInput, resolveDhSingleHydronicRadiatorEmitter, DH_HEATING_TEMPORAL_CONTROL_KEYS, resolveDhSingleJouleTemporalVariation, type DhTable88Shutoff, type DhSingleUnderfloorEmitterInput, type DhSingleHydronicRadiatorEmitterInput, type DhSharedHpHydronicEmitterInput } from '../core/thermal-model/dh-heating-emission.js';
 import { validResidualFlow, resolveSiteHeatingCircuit, resolveHeatingOutdoorLawSettings, assertHeatingTable96Applicability, HeatingOutdoorLawInputError, type HeatingOutdoorLawConventionalProvenance, hydronicRadiatorCircuitStrayKeys, type UnderfloorHydraulicCircuitDeclaration, type HydronicRadiatorHydraulicCircuitDeclaration, type SharedHpGroupHydraulicCircuitDeclaration } from '../core/thermal-model/underfloor-hydraulic-hour.js';
 import type { HydraulicHeatingGenerationControl } from '../core/generation/hydraulic-heating-temperature.js';
 import type { SharedAirWaterHeatPumpDeclaration } from '../core/generation/shared-air-water-heat-pump.js';
-import { authorCompactCeilingFan, validateCompactCeilingFan, captureCompactCeilingFanEnsemble, authorCompactCeilingFanEnsemble, type CompactCeilingFan, type CompactCeilingFanEnsemble } from './compact-ceiling-fan.js';
+import { compactInstalledFans, validateCompactCeilingFan, captureCompactCeilingFanEnsemble, type CapturedCeilingFanEnsemble, type CompactCeilingFan, type CompactCeilingFanEnsemble } from './compact-ceiling-fan.js';
 import { DhCeilingFanEnsembleInputError, type DhCeilingFanInstallation } from '../core/thermal-model/dh-ceiling-fan-ensemble.js';
 import { validateCompactAirToAirPlacement, type CompactAirToAirTwoStoreyPlacement } from './compact-air-to-air-placement.js';
 import { prepareIntegratedTankJouleBackup, type IntegratedTankJouleBackup } from '../core/thermal-model/indirect-tank-joule-backup.js';
@@ -267,7 +269,7 @@ interface CompactResidentialCommonInput<G extends CompactGeometry = CompactGeome
   seasonalNetworkConnections: ResidentialThCSeasonalNetworkConnections;
   /** One actual manual DAY fan on an admitted family; mode eligibility is separate and omission preserves absence. */
   ceilingFan?: CompactCeilingFan;
-  /** Two actual disjoint DAY/NIGHT rooms/types on the uncooled ordinary-Joule/instantaneous-ECS family. */
+  /** Fans in several rooms, by day, by night or both, wherever `ceilingFan` is admitted (AMB-106). Never beside `ceilingFan`. */
   ceilingFanEnsemble?: CompactCeilingFanEnsemble;
   id: string;
   permitDepositDate: string;
@@ -316,7 +318,7 @@ export interface CompactAssessedHygroVentilation {
  * Table21 p45 fixes actual mouths; raw peak is §6.2.3.1.1 Qtemp plus actual hygiene,
  * not a Table31a cell. Smea/r=1 uses the delivered CCFAT GS14V rev03 §4.22 equivalent.
  * Wet counts: combined baths, separate baths, other wet rooms, separate WCs.
- * The three Table31b extensions are closed rows: F5 +B21/+W13 gives Q+10.8/Smea−6.2;
+ * Three Table31b extensions stand here, the others in bahia-extended-rows.ts (AMB-132): F5 +B21/+W13 gives Q+10.8/Smea−6.2;
  * F6/F7 +W13 gives Q+5.4/Smea−3.3, Cdep unchanged. No arbitrary extra-room generator.
  */
 const BAHIA_V12_HYGRO_ROWS = {
@@ -356,6 +358,7 @@ const BAHIA_V12_HYGRO_ROWS = {
     mouths: ['C21', 'B21', 'B23', 'W13', 'W13'], equivalentFlow: 104.7, cdep2: 1.07, smea: 149.3, peak: 255 },
   BAHIA_V12_HYGRO_B_F7_2BATH_2WC_PREMIUM_MW: { mainRooms: 7, wetCounts: [0, 2, 0, 2],
     mouths: ['C21', 'B21', 'B23', 'W13', 'W13'], equivalentFlow: 107.3, cdep2: 1.07, smea: 179.7, peak: 255 },
+  ...BAHIA_V12_EXTENDED_ROWS,
 } as const;
 export type CompactBahiaV12HygroProfile = keyof typeof BAHIA_V12_HYGRO_ROWS;
 type BahiaV12HygroRow = (typeof BAHIA_V12_HYGRO_ROWS)[CompactBahiaV12HygroProfile];
@@ -440,7 +443,8 @@ export interface CompactFixedSingleFlowVentilation {
   inlets: { kind: 'FIXED_EXTERIOR'; moduleM3PerHour: number; reverseFlowFactor: number; reference: string };
 }
 /** Ventilation is selected independently of the heating and hot-water systems. */
-export type CompactSingleFlowVentilation = CompactFixedSingleFlowVentilation | CompactAssessedHygroVentilation | CompactBahiaV12HygroVentilation;
+export type CompactSingleFlowVentilation = CompactFixedSingleFlowVentilation | CompactAssessedHygroVentilation | CompactBahiaV12HygroVentilation |
+  CompactDeclaredHygroVentilation;
 export type CompactVentilation = CompactSingleFlowVentilation | CompactFixedDoubleFlowVentilation;
 type CompactDirectJouleGeneratorTechnical = { nominalPowerW: number; source: string };
 type CompactDirectJouleConvectionCategory = Exclude<DhSingleJouleEmitterInput['convectionCategory'],
@@ -803,7 +807,7 @@ function validateCompactBahiaHygro(input: CompactResidentialConstructionInput,
     'fanBaseW', 'fanPeakW', 'fanPowerReference', 'leakageClass', 'ducts',
     'control', 'composition', 'sde'], 'ventilation');
   const row = compactBahiaRow(v.profile);
-  need(row !== undefined, 'ventilation.profile', 'Select one of the18 sourced BAHIA V12 Hygro B Premium MW configurations; arbitrary extra-room/F2 doubled-EH variants are unsupported.');
+  need(row !== undefined, 'ventilation.profile', 'Select one of the sourced BAHIA V12 Hygro B Premium MW configurations (docs/ventilation.md). For another layout, declare the values of its evaluation with the kind ASSESSED_HYGRO.');
   if (row !== undefined) {
     need(compactMainRooms(input?.geometry) === row.mainRooms, 'geometry.mainRooms', 'Actual main-room count must match the selected assessment profile.');
     const inventory = v.wetRoomInventory;
@@ -949,7 +953,7 @@ function validateHeatingOnlyAirWaterFamily(input: CompactHeatingOnlyAirWaterInpu
   const radiator = isCompactHeatingOnlyRadiator(input);
   closed(input, 'input', ['id', 'permitDepositDate', 'scenario', 'seasonalNetworkConnections', 'geometry', 'site', 'noiseZone', 'windExposure',
     'openingStackHeight', 'q4PaSurf', 'inertia', 'envelope', 'ventilation', 'installation', 'initial'],
-  ['photovoltaic', 'limits', 'physicalHouse', 'assumptions', ...(radiator ? ['ceilingFan'] : [])]);
+  ['photovoltaic', 'limits', 'physicalHouse', 'assumptions', ...(radiator ? ['ceilingFan', 'ceilingFanEnsemble'] : [])]);
   if (!radiator) need(input.ventilation?.kind === 'FIXED_SINGLE_FLOW', 'ventilation.kind',
     'The existing separate floor/CET arm requires fixed single-flow extraction.');
   const i = closed(input.installation, 'installation', ['kind', 'heatingGenerator', radiator ? 'radiatorEmitter' : 'floorEmitter', 'hydraulic',
@@ -1909,7 +1913,7 @@ function authorCompactResidentialFamily(input: CompactResidentialInput,
           descriptors.installation = { ...descriptor, value: Object.create(Object.getPrototypeOf(record), installed) };
         } catch (error) { return { status: 'invalid', reasons: [{ inputPath: error instanceof OwnDataInputError ? error.inputPath : 'installation.hp', message: String(error) }] }; }
       }
-      if (key === 'ventilation' && (kind?.value === HP_VENTILATION || kind?.value === BAHIA_VENTILATION)) {
+      if (key === 'ventilation' && (kind?.value === HP_VENTILATION || kind?.value === BAHIA_VENTILATION || kind?.value === DECLARED_HYGRO)) {
         try { descriptors.ventilation = { ...descriptor, value: captureOwnedField(input, key, key) }; }
         catch (error) { return { status: 'invalid', reasons: [{ inputPath: error instanceof OwnDataInputError ? error.inputPath : 'ventilation', message: String(error) }] }; }
       }
@@ -2055,8 +2059,9 @@ function authorCompactBahiaHygro(v: CompactBahiaV12HygroVentilation, buildingId:
       inletCharacteristicReference: inletReference, inletTopology: 'fixed-exterior' as const },
     assessed: { assessedFlowM3PerHour: assessedFlow, assessedPeakM3PerHour: assessedPeak, assessedBaseM3PerHour: assessedBase } };
 }
-function authorSelectedCompactHygro(v: CompactAssessedHygroVentilation | CompactBahiaV12HygroVentilation,
+function authorSelectedCompactHygro(v: CompactAssessedHygroVentilation | CompactBahiaV12HygroVentilation | CompactDeclaredHygroVentilation,
   buildingId: string, groupId: string) {
+  if (isDeclaredHygro(v)) return authorDeclaredHygro(v, buildingId, groupId);
   return v.kind === BAHIA_VENTILATION ? authorCompactBahiaHygro(v, buildingId, groupId)
     : authorCompactAssessedHygro(v, buildingId, groupId);
 }
@@ -2156,7 +2161,7 @@ function authorCompactHouse(input: CompactResidentialConstructionInput,
         `installation.floorEmitter.${key}`, 'Unknown compact floor-emitter field.', { code: 'INVALID_DECLARATION' });
   }
   if (reasons.length > 0) return { status: 'invalid', reasons };
-  let ensembleInput: CompactCeilingFanEnsemble | undefined;
+  let ensembleInput: CapturedCeilingFanEnsemble | undefined;
   const ensembleDescriptor = input === undefined || input === null ? undefined : Object.getOwnPropertyDescriptor(input, 'ceilingFanEnsemble');
   if (ensembleDescriptor !== undefined || (input !== undefined && input !== null && 'ceilingFanEnsemble' in input)) {
     if (!ensembleDescriptor || !ensembleDescriptor.enumerable || !('value' in ensembleDescriptor))
@@ -2230,8 +2235,8 @@ function authorCompactHouse(input: CompactResidentialConstructionInput,
   }
   need(knownInstallation, 'installation.kind',
     'Explicitly select the shared air/water HP underfloor or radiator family, the direct-Joule family or the air/air heat pump family.', { code: 'UNSUPPORTED_TOPOLOGY' });
-  need(ventilationKind === HP_VENTILATION || ventilationKind === BAHIA_VENTILATION || ventilationKind === 'FIXED_SINGLE_FLOW' || ventilationKind === 'FIXED_DOUBLE_FLOW', 'ventilation.kind',
-    'Explicitly select assessed Hygro B F4, a closed BAHIA V12 Hygro B profile, fixed single-flow or fixed double-flow ventilation.', { code: 'UNSUPPORTED_TOPOLOGY' });
+  need(ventilationKind === HP_VENTILATION || ventilationKind === BAHIA_VENTILATION || ventilationKind === DECLARED_HYGRO || ventilationKind === 'FIXED_SINGLE_FLOW' || ventilationKind === 'FIXED_DOUBLE_FLOW', 'ventilation.kind',
+    'Explicitly select assessed Hygro B F4, a closed BAHIA V12 Hygro B profile, a humidity-controlled system with your own assessed values, fixed single-flow or fixed double-flow ventilation.', { code: 'UNSUPPORTED_TOPOLOGY' });
   const hpFamily = installationKind === HP_INSTALLATION || installationKind === RADIATOR_INSTALLATION;
   const jouleFamily = installationKind === 'DIRECT_JOULE';
   const airFamily = installationKind === AIR_TO_AIR_INSTALLATION;
@@ -2245,9 +2250,11 @@ function authorCompactHouse(input: CompactResidentialConstructionInput,
       (input.installation as { cooling?: unknown }).cooling !== undefined);
   if (ensembleInput !== undefined) {
     need(input.ceilingFan === undefined, 'ceilingFan', 'Select singular fan or separate room/type ensemble, never both.', { code: 'CONFLICTING_DECLARATION' });
-    need(jouleFamily && !cooledDeclared && (input.installation as CompactDirectJouleInstallation).domesticHotWater?.kind === 'INSTANTANEOUS' &&
-      (input.installation as CompactDirectJouleInstallation).pairedHeating === undefined,
-    'ceilingFanEnsemble', 'Separate DAY/NIGHT ensemble requires ordinary direct-Joule heating, independent instantaneous ECS and no cooling.', { code: 'UNSUPPORTED_TOPOLOGY' });
+    // The houses without any fan: a limit of these calculations, not a rule of §8.32 (AMB-106).
+    need(!(hpFamily && cooledDeclared), 'ceilingFanEnsemble', 'The cooled shared heat-pump house admits no ceiling fan yet.', { code: 'UNSUPPORTED_TOPOLOGY' });
+    need(!isCompactHeatingOnlyAirWater(input), 'ceilingFanEnsemble', 'The heating-only heat pump on a heated floor admits no ceiling fan yet.', { code: 'UNSUPPORTED_TOPOLOGY' });
+    need(!jouleFamily || (input.installation as CompactDirectJouleInstallation).pairedHeating === undefined,
+      'ceilingFanEnsemble', 'Paired Joule/towel authoring has no ceiling fan.', { code: 'UNSUPPORTED_TOPOLOGY' });
   }
   const declaredFan: unknown = input?.ceilingFan;
   if (declaredFan !== undefined) {
@@ -2261,6 +2268,7 @@ function authorCompactHouse(input: CompactResidentialConstructionInput,
   if (ventilationKind === HP_VENTILATION)
     validateAssessedHygroVentilation(input as CompactResidentialConstructionInput & { ventilation: CompactAssessedHygroVentilation }, need);
   if (ventilationKind === BAHIA_VENTILATION) validateCompactBahiaHygro(input, need);
+  if (isDeclaredHygro(input.ventilation)) reasons.push(...validateDeclaredHygro(input.ventilation, compactMainRooms(input.geometry), compactShab(input.geometry)));
   // ✅ Corrected §6.2 Eq432: conventional duct SHAB belongs to this actual dwelling.
   if (input.ventilation !== undefined && input.ventilation !== null && isCompactAssessedHygro(input.ventilation) && input.ventilation.ducts?.kind === 'CONVENTIONAL_SINGLE_MOUTH') {
     need(input.ventilation.ducts.dwellingShab === compactShab(input.geometry), 'ventilation.ducts.dwellingShab',
@@ -2288,6 +2296,7 @@ function authorCompactHouse(input: CompactResidentialConstructionInput,
   if (reasons.length) return { status: 'invalid', reasons };
 
   const selected = input;
+  const fans = compactInstalledFans(selected.ceilingFan, ensembleInput);
   // Native component positions owned by this authorer: one shared machine or two independent service owners,
   // followed by an optional independent cooler, ventilation and the optional fan.
   const monoServiceHeating = isCompactHeatingOnlyAirWater(selected) || isCompactHeatingOnlyRadiator(selected);
@@ -2331,13 +2340,12 @@ function authorCompactHouse(input: CompactResidentialConstructionInput,
     ...(manualLog === undefined ? {} : { heating: 'MANUAL_LOG_PRINCIPAL_ELECTRIC' as const }),
     ventilation: selected.ventilation.kind === 'FIXED_SINGLE_FLOW' ? 'FIXED_SINGLE_FLOW'
       : selected.ventilation.kind === 'FIXED_DOUBLE_FLOW' ? 'FIXED_DOUBLE_FLOW' : 'HYGRO_SINGLE_FLOW',
-    ...(selected.ceilingFan === undefined && ensembleInput === undefined ? {} : { ceilingFans: 'CEILING_FAN' as const }) };
+    ...(fans.installed ? { ceilingFans: 'CEILING_FAN' as const } : {}) };
   const equipmentBases = selected.installation.kind !== HP_INSTALLATION && selected.installation.kind !== RADIATOR_INSTALLATION
     ? [selected.ventilation.basis, selected.installation.basis,
       ...(selected.installation.kind === 'DIRECT_JOULE' && selected.installation.cooling !== undefined ? [selected.installation.cooling.basis] : []),
       ...(isCompactHeatingOnlyRadiator(selected) && selected.installation.cooling !== undefined ? [selected.installation.cooling.basis] : []),
-      ...(selected.ceilingFan === undefined ? [] : [selected.ceilingFan.basis]),
-      ...(ensembleInput === undefined ? [] : [ensembleInput.day.basis, ensembleInput.night.basis]),
+      ...fans.bases,
       ...(selected.installation.kind === AIR_TO_AIR_INSTALLATION ? [selected.installation.heatPump.basis] : []),
       ...(isCompactHeatingOnlyRadiator(selected) && selected.installation.heatingBackup !== undefined ? [selected.installation.heatingBackup.basis] : []),
       ...(isCompactHeatingOnlyAirWater(selected) || isCompactHeatingOnlyRadiator(selected) ? [selected.installation.heatingGenerator.basis,
@@ -2348,7 +2356,7 @@ function authorCompactHouse(input: CompactResidentialConstructionInput,
           ? [selected.installation.domesticHotWater.generator.basis, selected.installation.domesticHotWater.tank.basis,
             ...(selected.installation.domesticHotWater.backup === 'NONE' ? [] : [selected.installation.domesticHotWater.backup.basis])] : [])]
     : [selected.ventilation.basis, selected.installation.hp.basis, selected.installation.tank.basis,
-      ...(selected.ceilingFan === undefined ? [] : [selected.ceilingFan.basis]),
+      ...fans.bases,
       ...(selected.installation.kind === RADIATOR_INSTALLATION ? [selected.installation.radiatorEmitter.basis] : []),
       ...(selected.installation.cooling !== undefined ? [selected.installation.cooling.basis] : []),
       ...(selected.installation.heatingBackup === undefined ? [] : [selected.installation.heatingBackup.basis]),
@@ -2382,6 +2390,8 @@ function authorCompactHouse(input: CompactResidentialConstructionInput,
     buildingId, groupId, zoneId, floorId, roofId, occupiedRoofComponentId, atticB, floor, soilResolution, rawSlab,
     windows, planarBridgeJunctions, bbioHygiene, zonePressure, group, building, equivalentMaskBays, shadingDerivations,
     shadingProvenance, includeEnvelopeRoute, source, sourceEnvelope } = assembly;
+  const inletRefusal = refuseDeclaredHygroInlets(selected.ventilation, selected.q4PaSurf, () => classifyGroupLossSurfaces(building(group('check'), false), groupId));
+  if (inletRefusal.length > 0) return { status: 'invalid', reasons: inletRefusal };
   const bayIds = windows.filter(bay => bay.aouvMaxFraction !== undefined && bay.aouvMaxFraction > 0).map(bay => bay.id);
   const protectedBays = windows.filter(bay => bayIds.includes(bay.id) && bay.pmType !== undefined);
   if (protectedBays.length !== 0 && protectedBays.length !== bayIds.length)
@@ -2740,11 +2750,8 @@ function authorCompactHouse(input: CompactResidentialConstructionInput,
         recoveredHydraulicHeat: recovery(start.thC.recoveredHydraulicHeatWh) },
       effectiveHeating: { utcDay: 0, authorized: true }, restartHeatingTarget: celsius(0),
       undersizedHours: { heating: start.thC.undersizedHours, ecs: 0 } };
-    let ceilingFan: GasDayCeilingFan | undefined;
-    if (selected.ceilingFan !== undefined) try {
-      ceilingFan = authorCompactCeilingFan(selected.ceilingFan, `${buildingId}-ceiling-fan`,
-        { groupId, area: groupArea, volume: cubicMeters(volume) }) as GasDayCeilingFan;
-    } catch (error) { return { status: 'invalid', reasons: [{ inputPath: 'ceilingFan', message: String(error) }] }; }
+    const { fan: ceilingFan, refused: refusedFan } = fans.author(`${buildingId}-ceiling-fan`, { groupId, area: groupArea, volume: cubicMeters(volume) });
+    if (refusedFan !== undefined) return { status: 'invalid', reasons: [refusedFan] };
     const cHeatingCarry = { generatorId, generationId, remainingEnergy: wattHours(start.thC.remainingEnergyWh) };
     let houseCheckpoint: ResidentialHouseThCDeclarations['initialCheckpoint'];
     let hotWaterComponent: InstallationComponent;
@@ -2820,6 +2827,7 @@ function authorCompactHouse(input: CompactResidentialConstructionInput,
         [`${graphPaths.cooling}.start.thc.cooling`, selected.initial.hourZeroConvention.source, `Explicit compact input or selected initial convention: thc.initialCheckpoint.state.cooling.`] as const]),
       ...(i.heatingBackup === undefined ? [] : [[`${graphPaths.heating}.heatingBackup`, i.heatingBackup.source, `Explicit compact input or selected initial convention: thc.heatingBackup.`] as const, [`${graphPaths.heating}.heatingBackup`, i.heatingBackup.source, `Explicit compact input or selected initial convention: dh.heatingBackup.`] as const]),
 ['building.location', selected.site.department], ['building.envelope', g.source],
+      ...declaredHygroAssumptions(v, graphPaths.ventilation),
       [`${graphPaths.ventilation}.system`, v.kind === 'FIXED_SINGLE_FLOW' || v.kind === 'FIXED_DOUBLE_FLOW' ? v.productReference : v.certificationReference, `Explicit compact input or selected initial convention: dh.system.`],
       [`${graphPaths.heating}.installation`, i.source, `Explicit compact input or selected initial convention: thc.heatingInstallation.`], [`${graphPaths.heating}.installation`, i.source, `Explicit compact input or selected initial convention: dh.heatingInstallation.`],
       [`${graphPaths.heatingEmitter}`, i.radiatorEmitter.source, `Explicit compact input or selected initial convention: thc.emitter.`], [`${graphPaths.heatingEmitter}`, i.radiatorEmitter.source, `Explicit compact input or selected initial convention: dh.emitter.`],
@@ -2836,10 +2844,7 @@ function authorCompactHouse(input: CompactResidentialConstructionInput,
       [`installation.house.thc.initialCheckpoint`, temperature.origin, `Explicit compact input or selected initial convention: thc.initialCheckpoint.`], [`installation.house.thc.initialCheckpoint.state`, selected.initial.hourZeroConvention.source, `Explicit compact input or selected initial convention: thc.initialCheckpoint.state.`],
       [`${graphPaths.heating}.start.thc.heatingHydraulic`, start.thC.source, `Explicit compact input or selected initial convention: thc.initialCheckpoint.state.heatingHydraulic.`], [`${graphPaths.heatingCarry}`, start.thC.source, `Explicit compact input or selected initial convention: thc.initialCheckpoint.state.carry.heating.`],
       [`${graphPaths.heating}.start.dh`, start.thD.source, `Explicit compact input or selected initial convention: dh.initialHeatingCheckpoint.`], [`installation.house.dh.numericalStartupSeeds`, temperature.origin, `Explicit compact input or selected initial convention: dh.numericalStartupSeeds.`], ...bayStartupAssumptions,
-      ...(selected.ceilingFan === undefined ? [] : [
-        [`${graphPaths.fan}.fan`, selected.ceilingFan.source, `Explicit compact input or selected initial convention: thc.ceilingFan.`] as const, [`${graphPaths.fan}.fan`, selected.ceilingFan.source, `Explicit compact input or selected initial convention: dh.comfortEnhancement.`] as const,
-        [`${graphPaths.fan}.fan.servedRoom`, selected.ceilingFan.servedRoom.source, `Explicit compact input or selected initial convention: thc.ceilingFan.servedRoom.`] as const,
-        [`${graphPaths.fan}.fan.servedRoom`, selected.ceilingFan.servedRoom.source, `Explicit compact input or selected initial convention: dh.comfortEnhancement.servedRoom.`] as const])]);
+      ...fans.claims(graphPaths.fan)]);
     const request = assemble({ building: building(group(systemId), cooled),
       routeSource: 'Independent heating-only air/water radiators and separately owned stored ECS; ordinary non-integrated slab',
       groundFloorUe: [{ floorId, inputPath: 'building.envelope.floors[0].uValue', meaning: 'DERIVED_NON_INTEGRATED_EQUIVALENT_UE',
@@ -2852,7 +2857,7 @@ function authorCompactHouse(input: CompactResidentialConstructionInput,
       ...(hotWater.kind === 'HEAT_PUMP_STORAGE' ? [hotWater.generator.basis === basis ? `${CET_PATH}.generator` : '',
         hotWater.backup !== 'NONE' && hotWater.backup.basis === basis ? `${CET_PATH}.backup` : '',
         isGenericCompactCet(hotWater) && hotWater.controller.basis === basis ? `${CET_PATH}.controller` : ''] : []),
-      ...(selected.ceilingFan?.basis === basis ? ['ceilingFan'] : []), ...windowBases(basis)].filter(Boolean);
+      ...fans.declared(basis), ...windowBases(basis)].filter(Boolean);
     // Bind radiator heating, stored hot water and any independent split separately.
     const heatingComponent: HeatingOnlyAirWaterHeatPumpComponent = { id: 'heating', kind: 'HEATING_ONLY_AIR_WATER_HEAT_PUMP',
       installation: globalThis.structuredClone(heatingInstallation), ...(heatingBackup === undefined ? {} : { heatingBackup }),
@@ -3006,14 +3011,8 @@ function authorCompactHouse(input: CompactResidentialConstructionInput,
       ...(paired === undefined || pairedStart === undefined ? {} : { towelHeating: { generatorId: paired.towel.generatorId, generationId: paired.towel.generationId,
         remainingEnergy: wattHours(pairedStart.towel.remainingEnergyWh), undersizedHours: pairedStart.towel.undersizedHours } }),
       undersizedHours: { heating: pairedStart === undefined ? 0 : pairedStart.ordinary.undersizedHours, ecs: 0 } }, seasonHistory: [] };
-    let ceilingFan: DhCeilingFanInstallation | undefined;
-    if (selected.ceilingFan !== undefined) try {
-      ceilingFan = authorCompactCeilingFan(selected.ceilingFan, `${buildingId}-ceiling-fan`,
-        { groupId, area: groupArea, volume: cubicMeters(volume) });
-    } catch (error) { return { status: 'invalid', reasons: [{ inputPath: 'ceilingFan', message: String(error) }] }; }
-    if (ensembleInput !== undefined) try {
-      ceilingFan = authorCompactCeilingFanEnsemble(ensembleInput, { groupId, area: groupArea, volume: cubicMeters(volume) });
-    } catch (error) { return { status: 'invalid', reasons: [{ inputPath: error instanceof DhCeilingFanEnsembleInputError ? error.inputPath : 'ceilingFanEnsemble', message: String(error) }] }; }
+    const { fan: ceilingFan, refused: refusedFan } = fans.author(`${buildingId}-ceiling-fan`, { groupId, area: groupArea, volume: cubicMeters(volume) });
+    if (refusedFan !== undefined) return { status: 'invalid', reasons: [refusedFan] };
     const evaluatedBuilding = building(group(systemId), cooled);
     sourceEnvelope(() => {
       // REQ-079: the election and every slab operand carry exactly one exact-path source claim.
@@ -3025,8 +3024,8 @@ function authorCompactHouse(input: CompactResidentialConstructionInput,
     });
     callerAssumptions([['building.location', selected.site.department],
       ['building.envelope', g.source],
-      ...compactBahiaCallerAssumptions(v, graphPaths),
-      ...(v.kind === 'FIXED_SINGLE_FLOW' ? [[`${graphPaths.ventilation}.system`, v.productReference, `Explicit compact input or selected initial convention: dh.system.`], [`${graphPaths.ventilation}.system.extract`, v.extract.flowReference, `Explicit compact input or selected initial convention: dh.system.extract.`],
+      ...compactBahiaCallerAssumptions(v, graphPaths), ...declaredHygroAssumptions(v, graphPaths.ventilation),
+      ...(isDeclaredHygro(v) ? [] : v.kind === 'FIXED_SINGLE_FLOW' ? [[`${graphPaths.ventilation}.system`, v.productReference, `Explicit compact input or selected initial convention: dh.system.`], [`${graphPaths.ventilation}.system.extract`, v.extract.flowReference, `Explicit compact input or selected initial convention: dh.system.extract.`],
         [`${graphPaths.ventilation}.system.fans`, v.fans.reference, `Explicit compact input or selected initial convention: dh.system.fans.`], [`${graphPaths.ventilation}.airInlets`, v.inlets.reference, `Explicit compact input or selected initial convention: dh.airInlets.`]] as const : v.kind === 'FIXED_DOUBLE_FLOW'
         ? [[`${graphPaths.ventilation}.system`, v.productReference, `Explicit compact input or selected initial convention: dh.system.`], [`${graphPaths.ventilation}.system.supply`, v.supply.reference, `Explicit compact input or selected initial convention: dh.system.supply.`], [`${graphPaths.ventilation}.system.extract`, v.extract.reference, `Explicit compact input or selected initial convention: dh.system.extract.`],
           [`${graphPaths.ventilation}.system.fans`, v.fans.reference, `Explicit compact input or selected initial convention: dh.system.fans.`], [`${graphPaths.ventilation}.system.exchanger`, v.exchanger.reference, `Explicit compact input or selected initial convention: dh.system.exchanger.`],
@@ -3071,18 +3070,7 @@ function authorCompactHouse(input: CompactResidentialConstructionInput,
             [`${graphPaths.hotWater}.system.tank.backup`, hotWater.backup.source, `Explicit compact input or selected initial convention: dh.thermodynamicWaterHeater.tank.backup.`] as const])]
         : [[`${graphPaths.hotWaterGenerator}`, hotWater.generator.source, `Explicit compact input or selected initial convention: thc.generators.ecs.`] as const]),
       ...(hotWater.kind === 'STORAGE' ? [[`${graphPaths.hotWater}.system`, hotWater.tank.source, `Explicit compact input or selected initial convention: thc.directJouleTank.`] as const] : []),
-      ...(selected.ceilingFan === undefined ? [] : [
-        [`${graphPaths.fan}.fan`, selected.ceilingFan.source, `Explicit compact input or selected initial convention: thc.ceilingFan.`] as const, [`${graphPaths.fan}.fan`, selected.ceilingFan.source, `Explicit compact input or selected initial convention: dh.comfortEnhancement.`] as const,
-        [`${graphPaths.fan}.fan.servedRoom`, selected.ceilingFan.servedRoom.source, `Explicit compact input or selected initial convention: thc.ceilingFan.servedRoom.`] as const,
-        [`${graphPaths.fan}.fan.servedRoom`, selected.ceilingFan.servedRoom.source, `Explicit compact input or selected initial convention: dh.comfortEnhancement.servedRoom.`] as const]),
-      ...(ensembleInput === undefined ? [] : [
-        [`${graphPaths.fan}.fan.ownership`, ensembleInput.ownership.source, `Explicit compact input or selected initial convention: thc.ceilingFan.ownership.`] as const,
-        [`${graphPaths.fan}.fan.ownership`, ensembleInput.ownership.source, `Explicit compact input or selected initial convention: dh.comfortEnhancement.ownership.`] as const,
-        ...(['day', 'night'] as const).flatMap(period => [
-          [`${graphPaths.fan}.fan.${period}`, ensembleInput[period].source, `Explicit compact input or selected initial convention: thc.ceilingFan.${period}.`] as const,
-          [`${graphPaths.fan}.fan.${period}`, ensembleInput[period].source, `Explicit compact input or selected initial convention: dh.comfortEnhancement.${period}.`] as const,
-          [`${graphPaths.fan}.fan.${period}.servedRoom`, ensembleInput[period].servedRoom.source, `Explicit compact input or selected initial convention: thc.ceilingFan.${period}.servedRoom.`] as const,
-          [`${graphPaths.fan}.fan.${period}.servedRoom`, ensembleInput[period].servedRoom.source, `Explicit compact input or selected initial convention: dh.comfortEnhancement.${period}.servedRoom.`] as const])]),
+      ...fans.claims(graphPaths.fan),
       [`installation.house.thc.initialCheckpoint`, temperature.origin, `Explicit compact input or selected initial convention: thc.initialCheckpoint.`],
       [`installation.house.thc.initialCheckpoint.state`, selected.initial.hourZeroConvention.source, `Explicit compact input or selected initial convention: thc.initialCheckpoint.state.`],
       [`installation.house.dh.numericalStartupSeeds`, temperature.origin, `Explicit compact input or selected initial convention: dh.numericalStartupSeeds.`], ...bayStartupAssumptions]);
@@ -3182,7 +3170,7 @@ function authorCompactHouse(input: CompactResidentialConstructionInput,
         ...atticDerivation, ...planarBridgeDerivations,
         { inputPath: 'envelope.slab', outputPath: 'building.envelope.floors[0].uValue',
           rule: 'REQ-079 elected ordinary non-integrated slab: Th-Bat §4.3.1.2.2.2.1 continuous Ue, Table 62 downward' },
-        ...('assessed' in authoredVentilation && v.kind !== BAHIA_VENTILATION ? [{ inputPath: 'ventilation.profile', outputPath: 'dh.system.extract.assessment',
+        ...(v.kind === HP_VENTILATION ? [{ inputPath: 'ventilation.profile', outputPath: 'dh.system.extract.assessment',
           rule: 'BAHIA V12 Table31a/17; CCFAT §4.22 assessed inlet equivalent; §6.2 Dugd7' }] : []),
         ...compactBahiaSourceDerivations(v),
         { inputPath: 'ventilation.wetRoomInventory',
@@ -3213,14 +3201,12 @@ function authorCompactHouse(input: CompactResidentialConstructionInput,
           rule: 'The cooling emitter is the same indoor units in the same rooms (REQ-089/090)' },
         { inputPath: 'installation.heatPump.compressor.kind', outputPath: 'thc.generators.cooling.cooling.compressor.kind',
           rule: 'Fonc_compr is one per machine, the same in both modes (REQ-088)' }] : []),
-        ...(ensembleInput === undefined ? [] : [{ inputPath: 'ceilingFanEnsemble', outputPath: 'thc.ceilingFan / dh.comfortEnhancement',
-          rule: 'REQ-055/078 §8.32.1 actual disjoint rooms/distinct type controls; Eq1661 activity sums and Eqs1666–1667 group sums, AMB048–051 unchanged' }]),
+        ...fans.derivations,
         ...shadingDerivations],
       actualDeclarations: [g.basis === 'ACTUAL_DECLARATION' ? 'geometry' : '',
         v.basis === 'ACTUAL_DECLARATION' ? 'ventilation' : '',
         i.basis === 'ACTUAL_DECLARATION' ? 'installation' : '',
-        ...(selected.ceilingFan?.basis === 'ACTUAL_DECLARATION' ? ['ceilingFan'] : []),
-        ...(ensembleInput === undefined ? [] : (['day', 'night'] as const).filter(period => ensembleInput[period].basis === 'ACTUAL_DECLARATION').map(period => `ceilingFanEnsemble.${period}`)),
+        ...fans.declared('ACTUAL_DECLARATION'),
         air?.heatPump.basis === 'ACTUAL_DECLARATION' ? 'installation.heatPump' : '',
         hotWater.kind === 'HEAT_PUMP_STORAGE' && hotWater.generator.basis === 'ACTUAL_DECLARATION'
           ? 'installation.domesticHotWater.generator' : '',
@@ -3232,8 +3218,7 @@ function authorCompactHouse(input: CompactResidentialConstructionInput,
         ...windowBases('ACTUAL_DECLARATION')].filter(Boolean),
       referenceHouse,
       referenceEquipment: [i.basis === 'REFERENCE_EQUIPMENT' ? 'installation' : '',
-        ...(selected.ceilingFan?.basis === 'REFERENCE_EQUIPMENT' ? ['ceilingFan'] : []),
-        ...(ensembleInput === undefined ? [] : (['day', 'night'] as const).filter(period => ensembleInput[period].basis === 'REFERENCE_EQUIPMENT').map(period => `ceilingFanEnsemble.${period}`)),
+        ...fans.declared('REFERENCE_EQUIPMENT'),
         air?.heatPump.basis === 'REFERENCE_EQUIPMENT' ? 'installation.heatPump' : '',
         hotWater.kind === 'HEAT_PUMP_STORAGE' && hotWater.generator.basis === 'REFERENCE_EQUIPMENT'
           ? 'installation.domesticHotWater.generator' : '',
@@ -3387,12 +3372,9 @@ function authorCompactHouse(input: CompactResidentialConstructionInput,
     effectiveHeating: { utcDay: 0, authorized: true }, restartHeatingTarget: celsius(0),
     undersizedHours: { heating: 0, ecs: 0 },
     ...(independentCooling === undefined ? {} : { cooling: independentCooling.checkpoint }) }, seasonHistory: [] };
-  // REQ-055/078: transport one actual installed fan; shared native modes retain their own source gates/history.
-  let ceilingFan: ReturnType<typeof authorCompactCeilingFan> | undefined;
-  if (selected.ceilingFan !== undefined) try {
-    ceilingFan = authorCompactCeilingFan(selected.ceilingFan, `${buildingId}-ceiling-fan`,
-      { groupId, area: hpGroup.area, volume: cubicMeters(volume) });
-  } catch (error) { return { status: 'invalid', reasons: [{ inputPath: 'ceilingFan', message: String(error) }] }; }
+  // REQ-055/078: transport the actual installed fans; shared native modes retain their own source gates/history.
+  const { fan: ceilingFan, refused: refusedFan } = fans.author(`${buildingId}-ceiling-fan`, { groupId, area: hpGroup.area, volume: cubicMeters(volume) });
+  if (refusedFan !== undefined) return { status: 'invalid', reasons: [refusedFan] };
   const sharedDhSeeds = system.kind === 'FIXED_RESIDENTIAL_DOUBLE_FLOW'
     ? numericalStartupSeeds.map((seed, index) => ({ ...seed,
       // REQ-051/052: each caller density was checked before assembly; retain the fifth coordinate.
@@ -3407,8 +3389,8 @@ function authorCompactHouse(input: CompactResidentialConstructionInput,
   });
   callerAssumptions([['building.location', selected.site.department],
     ['building.envelope', g.source],
-    ...compactBahiaCallerAssumptions(v, graphPaths),
-    ...(isCompactAssessedHygro(v) ? [[`${graphPaths.ventilation}.system.extract.assessment.certification`, v.certificationReference, `Explicit compact input or selected initial convention: dh.system.extract.assessment.certification.`],
+    ...compactBahiaCallerAssumptions(v, graphPaths), ...declaredHygroAssumptions(v, graphPaths.ventilation),
+    ...(isDeclaredHygro(v) ? [] : isCompactAssessedHygro(v) ? [[`${graphPaths.ventilation}.system.extract.assessment.certification`, v.certificationReference, `Explicit compact input or selected initial convention: dh.system.extract.assessment.certification.`],
       ELECTROFILTER_ABSENT] as const : v.kind === 'FIXED_DOUBLE_FLOW'
       ? [[`${graphPaths.ventilation}.system`, v.productReference, `Explicit compact input or selected initial convention: dh.system.`], [`${graphPaths.ventilation}.system.supply`, v.supply.reference, `Explicit compact input or selected initial convention: dh.system.supply.`], [`${graphPaths.ventilation}.system.extract`, v.extract.reference, `Explicit compact input or selected initial convention: dh.system.extract.`],
         [`${graphPaths.ventilation}.system.fans`, v.fans.reference, `Explicit compact input or selected initial convention: dh.system.fans.`], [`${graphPaths.ventilation}.system.exchanger`, v.exchanger.reference, `Explicit compact input or selected initial convention: dh.system.exchanger.`],
@@ -3423,10 +3405,7 @@ function authorCompactHouse(input: CompactResidentialConstructionInput,
     [`${graphPaths.heating}.system.heatPump`, i.hp.source, `Explicit compact input or selected initial convention: thc.sharedSystem.heatPump.`], [`${graphPaths.heating}.system.storage`, i.tank.source, `Explicit compact input or selected initial convention: thc.sharedSystem.storage.`],
     [`${graphPaths.heating}.system.storage.chargeExchanger`, chargeExchanger.source, `Explicit compact input or selected initial convention: thc.sharedSystem.storage.chargeExchanger.`],
     [`${graphPaths.heating}.system.storage.chargeExchanger`, chargeExchanger.source, `Explicit compact input or selected initial convention: dh.sharedHp.storage.chargeExchanger.`],
-    ...(selected.ceilingFan === undefined ? [] : [
-      [`${graphPaths.fan}.fan`, selected.ceilingFan.source, `Explicit compact input or selected initial convention: thc.ceilingFan.`] as const, [`${graphPaths.fan}.fan`, selected.ceilingFan.source, `Explicit compact input or selected initial convention: dh.comfortEnhancement.`] as const,
-      [`${graphPaths.fan}.fan.servedRoom`, selected.ceilingFan.servedRoom.source, `Explicit compact input or selected initial convention: thc.ceilingFan.servedRoom.`] as const,
-      [`${graphPaths.fan}.fan.servedRoom`, selected.ceilingFan.servedRoom.source, `Explicit compact input or selected initial convention: dh.comfortEnhancement.servedRoom.`] as const]),
+    ...fans.claims(graphPaths.fan),
     ...(i.tank.productionType === 1 ? [[`${graphPaths.heating}.system.storage.backup`, i.tank.backup.source, `Explicit compact input or selected initial convention: thc.sharedSystem.storage.backup.`],
       [`${graphPaths.heating}.system.storage.backup`, i.tank.backup.source, `Explicit compact input or selected initial convention: dh.sharedHp.storage.backup.`]] as const : []),
     ...(i.kind === RADIATOR_INSTALLATION ? [[`${graphPaths.heatingEmitter}`, i.radiatorEmitter.source, `Explicit compact input or selected initial convention: thc.emitter.`], [`${graphPaths.heatingEmitter}`, i.radiatorEmitter.source, `Explicit compact input or selected initial convention: dh.emitter.`]] as const : []),
@@ -3477,7 +3456,7 @@ function authorCompactHouse(input: CompactResidentialConstructionInput,
         v.basis === 'ACTUAL_DECLARATION' ? 'ventilation' : '',
         i.hp.basis === 'ACTUAL_DECLARATION' ? 'installation.hp' : '',
         i.tank.basis === 'ACTUAL_DECLARATION' ? 'installation.tank' : '',
-        ...(selected.ceilingFan?.basis === 'ACTUAL_DECLARATION' ? ['ceilingFan'] : []),
+        ...fans.declared('ACTUAL_DECLARATION'),
         ...(i.tank.productionType === 1 && i.tank.backup.basis === 'ACTUAL_DECLARATION' ? ['installation.tank.backup'] : []),
         ...(i.kind === RADIATOR_INSTALLATION && i.radiatorEmitter.basis === 'ACTUAL_DECLARATION' ? ['installation.radiatorEmitter'] : []),
         ...(i.kind === RADIATOR_INSTALLATION && i.electricEmitter?.basis === 'ACTUAL_DECLARATION' ? ['installation.electricEmitter'] : []),
@@ -3487,7 +3466,7 @@ function authorCompactHouse(input: CompactResidentialConstructionInput,
       referenceHouse,
       referenceEquipment: [i.hp.basis === 'REFERENCE_EQUIPMENT' ? 'installation.hp' : '',
         i.tank.basis === 'REFERENCE_EQUIPMENT' ? 'installation.tank' : '',
-        ...(selected.ceilingFan?.basis === 'REFERENCE_EQUIPMENT' ? ['ceilingFan'] : []),
+        ...fans.declared('REFERENCE_EQUIPMENT'),
         ...(i.tank.productionType === 1 && i.tank.backup.basis === 'REFERENCE_EQUIPMENT' ? ['installation.tank.backup'] : []),
         ...(i.kind === RADIATOR_INSTALLATION && i.radiatorEmitter.basis === 'REFERENCE_EQUIPMENT' ? ['installation.radiatorEmitter'] : []),
         ...(i.kind === RADIATOR_INSTALLATION && i.electricEmitter?.basis === 'REFERENCE_EQUIPMENT' ? ['installation.electricEmitter'] : []),

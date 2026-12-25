@@ -17,6 +17,7 @@ import { nonExposedOpaqueSolarProperties } from './method/core/solar/opaque-surf
 import type { Meters, SquareMeterKelvinPerWatt } from './method/utils/units.js'
 import { annexAzimuthToOrientation, orientationToRepositoryAzimuth, repositoryToAnnexAzimuth } from './method/core/solar/orientation-conventions.js'
 import { cornerKind, gableArea, partySpan, shared, type PartySpan, type ShapeNeighbour } from './shape-neighbour.js'
+import { checkSunspaceEnvelope, placeSunspace, sunspaceOf, type ShapeSunspace, type ShapeSunspaceEnvelope, type SunspaceSurfaces } from './shape-sunspace.js'
 import { contactsOf, distanceTo, garageOn, stepBetween, type GarageContact, type LevelPlan, type ShapeStep, type StepFault } from './shape-step.js'
 
 /** A point of the plan in metres. With no rotation x runs east and y north. */
@@ -158,6 +159,7 @@ export interface HouseShape {
   lowerRoof?: ShapeLowerRoof
   garage?: ShapeGarage
   earth?: ShapeEarth
+  sunspace?: ShapeSunspace
   source: string
 }
 
@@ -201,6 +203,8 @@ export interface ShapeEnvelope {
   garage?: { aueInsulation: 'INSULATED' | 'NON_INSULATED', uvUe: number, source: string }
   /** AMB-101. Between heated rooms and the garage below them: U with 0.17 m²·K/W on both faces (Annexe IV §1.3.2, Table 1, note 2). */
   garageCeiling?: { uValue: number, source: string }
+  /** The glass, blinds and openings of the sunspace, and its floor. */
+  sunspace?: ShapeSunspaceEnvelope
   slab: Envelope['slab']
   windowTypes: Record<string, ShapeWindowType>
   junctions: {
@@ -218,6 +222,8 @@ export interface ShapeEnvelope {
     garageEdge?: ShapeJunction
     /** Along the floor of heated rooms over the garage: below their outer walls, and where that floor meets the wall of the ground floor. */
     garageCeilingEdge?: ShapeJunction
+    /** The ends and the roof of the sunspace where they meet the wall of the house. */
+    sunspaceEdge?: ShapeJunction
     /**
      * AMB-084. The same places along a party wall: the part of this house, half of a wall that two houses share alike.
      * Without them those lengths keep the junction of an outdoor wall.
@@ -293,6 +299,8 @@ export interface ShapeSurfaces {
   overGarage?: { floorM2: number, edgeM: number }
   /** Only with soil against the walls: the area in the ground, and the mean depth of the underside of the floor. */
   earth?: { wallM2: number, meanDepthM: number }
+  /** Only with a sunspace. */
+  sunspace?: SunspaceSurfaces
 }
 
 export const isShaped = (input: unknown): input is ShapedHouse =>
@@ -457,7 +465,7 @@ function checkRoof(shape: HouseShape) {
 }
 
 function checkShape(shape: HouseShape) {
-  requireKeys(shape, ['outline', 'rotationClockwiseDegrees', 'wallThicknessM', 'sides', 'levels', 'intermediateFloorM', 'roof', 'lowerRoof', 'garage', 'earth', 'source'], 'shape')
+  requireKeys(shape, ['outline', 'rotationClockwiseDegrees', 'wallThicknessM', 'sides', 'levels', 'intermediateFloorM', 'roof', 'lowerRoof', 'garage', 'earth', 'sunspace', 'source'], 'shape')
   if (typeof shape.source !== 'string' || !shape.source.trim()) invalid('shape.source', 'Say where the dimensions come from.')
   checkSides(shape, 'shape')
   if (!Array.isArray(shape.levels) || ![1, 2].includes(shape.levels.length)) refuse('shape.levels', 'One or two heated levels are calculated.')
@@ -828,7 +836,7 @@ function measure(shape: HouseShape): Dimensions {
   if (step) Object.assign(surfaces, stepped(shape, surfaces, step, ground, topPlan))
   const { behind: behindGarage, measured } = garageOf(shape, ground)
   const { inEarth, measured: soil } = earthOf(shape, ground, behindGarage)
-  Object.assign(surfaces, measured, soil)
+  Object.assign(surfaces, measured, soil, sunspaceOf(shape, levelPlan(shape, 0, ground), besideHouse(shape)))
   checkHabitable(shape, footprintM2, topM2 - surfaces.lowFloorM2)
   // The rectangle of the larger floor holds the habitable area of both. `placeGround` then gives the slab its own measures.
   const { widthM, depthM } = topM2 > footprintM2 ? hostSides(planOf(shape, 1).outline, topPlan) : hostSides(outline, ground)
@@ -918,6 +926,29 @@ function insideCornersOf(shape: HouseShape): { plan: Plan, level: number, at: nu
   })
 }
 
+const need = <T>(value: T | undefined, name: string): T => value ?? invalid('envelope.' + name, 'This shape needs ' + name + '.')
+
+/** Every junction with a length, with the ψ that is declared for it. */
+function bridgesOf(shape: HouseShape, junctions: ShapeEnvelope['junctions'], surfaces: ShapeSurfaces, edges: ReturnType<typeof splitEdges>) {
+  const bridge = (junction: () => ShapeJunction, lengthM: number) => lengthM ? [{ ...junction(), lengthM }] : []
+  return [
+    ...bridge(() => junctions.wallRoof, edges.wallRoof), ...bridge(() => junctions.wallFloor, edges.wallFloor),
+    ...bridge(() => junctions.outsideCorner, edges.outsideCorners),
+    ...insideCornersOf(shape).flatMap(({ lengthM }) => bridge(() => need(junctions.insideCorner, 'junctions.insideCorner'), lengthM)),
+    ...bridge(() => need(junctions.ridge, 'junctions.ridge'), surfaces.bridgesM.ridge),
+    ...bridge(() => need(junctions.lowerWallRoof, 'junctions.lowerWallRoof'), edges.lowerWallRoof),
+    ...bridge(() => need(junctions.roofStep, 'junctions.roofStep'), surfaces.step?.roofStepM ?? 0),
+    ...bridge(() => need(junctions.garageEdge, 'junctions.garageEdge'), surfaces.garage?.edgeM ?? 0),
+    ...bridge(() => need(junctions.garageCeilingEdge, 'junctions.garageCeilingEdge'), surfaces.overGarage?.edgeM ?? 0),
+    ...bridge(() => need(junctions.sunspaceEdge, 'junctions.sunspaceEdge'), surfaces.sunspace?.edgeM ?? 0),
+    ...bridge(() => junctions.partyWallFloor!, edges.party.wallFloor),
+    ...bridge(() => junctions.partyWallRoof!, edges.party.wallRoof + edges.party.lowerWallRoof),
+    ...bridge(() => junctions.partyWallCorner!, edges.party.corners),
+    ...bridge(() => junctions.partyWallRecess!, edges.party.recesses),
+    ...bridge(() => need(junctions.partyWallStep, 'junctions.partyWallStep'), edges.party.steps)
+  ]
+}
+
 /** The rectangle that the compact route authors: every quantity that does not depend on the corners is already the real one. */
 function hostOf(house: ShapedHouse, { surfaces, widthM, depthM, bays, hosted }: Dimensions): House {
   const { shape, envelope, limits, ...rest } = house
@@ -933,9 +964,6 @@ function hostOf(house: ShapedHouse, { surfaces, widthM, depthM, bays, hosted }: 
       ground: { interiorHeightM: ground.heightM, shabM2: ground.habitableM2, mainRooms: ground.mainRooms, source },
       upper: { eavesHeightM: hosted.eavesM, ridgeHeightM: hosted.ridgeM, shabM2: upper.habitableM2, mainRooms: upper.mainRooms, source } }
       : { ...common, ...total, storeys: 2, levels: levels.map(level => ({ interiorHeightM: level.heightM })), intermediateFloor: { thicknessM: shape.intermediateFloorM! } }
-  const need = <T>(value: T | undefined, name: string): T => value ?? invalid('envelope.' + name, 'This shape needs ' + name + '.')
-  const lengths = surfaces.bridgesM, { step } = surfaces, edges = splitEdges(surfaces, junctions)
-  const bridge = (junction: () => ShapeJunction, lengthM: number) => lengthM ? [{ ...junction(), lengthM }] : []
   const covering = shape.roof.kind === 'FLAT' ? { roofBoundary: { kind: 'EXTERIOR_FLAT_ROOF' }, roof: need(roof, 'roof') }
     : shape.roof.kind === 'HEATED_GABLE' ? { roofBoundary: { kind: 'OCCUPIED_GABLE' }, roof: { slopes: [need(roof, 'roof'), need(roof, 'roof')] } }
       : { roofBoundary: { kind: 'LOST_ATTIC' }, ceiling: need(ceiling, 'ceiling'), attic: atticOf(need(attic, 'attic'), widthM * depthM, surfaces.atticOuterM2!) }
@@ -950,23 +978,9 @@ function hostOf(house: ShapedHouse, { surfaces, widthM, depthM, bays, hosted }: 
       windowTypes: Object.fromEntries(Object.entries(windowTypes).map(([id, type]) => [id, without(type, 'besideCorner', 'underOverhang', 'inSlope')])),
       // Only their products and their order count here. Their areas and orientations follow with the walls.
       windows: bays.map(({ opening }, i) => ({ facade: facades[i % 4], typeId: opening.typeId, areaM2: 0.001 })),
-      bridges: [
-        ...bridge(() => junctions.wallRoof, edges.wallRoof), ...bridge(() => junctions.wallFloor, edges.wallFloor),
-        ...bridge(() => junctions.outsideCorner, edges.outsideCorners),
-        ...insideCornersOf(shape).flatMap(({ lengthM }) => bridge(() => need(junctions.insideCorner, 'junctions.insideCorner'), lengthM)),
-        ...bridge(() => need(junctions.ridge, 'junctions.ridge'), lengths.ridge),
-        ...bridge(() => need(junctions.lowerWallRoof, 'junctions.lowerWallRoof'), edges.lowerWallRoof),
-        ...bridge(() => need(junctions.roofStep, 'junctions.roofStep'), step?.roofStepM ?? 0),
-        ...bridge(() => need(junctions.garageEdge, 'junctions.garageEdge'), surfaces.garage?.edgeM ?? 0),
-        ...bridge(() => need(junctions.garageCeilingEdge, 'junctions.garageCeilingEdge'), surfaces.overGarage?.edgeM ?? 0),
-        ...bridge(() => junctions.partyWallFloor!, edges.party.wallFloor),
-        ...bridge(() => junctions.partyWallRoof!, edges.party.wallRoof + edges.party.lowerWallRoof),
-        ...bridge(() => junctions.partyWallCorner!, edges.party.corners),
-        ...bridge(() => junctions.partyWallRecess!, edges.party.recesses),
-        ...bridge(() => need(junctions.partyWallStep, 'junctions.partyWallStep'), edges.party.steps)
-      ],
+      bridges: bridgesOf(shape, junctions, surfaces, splitEdges(surfaces, junctions)),
       // An upper floor that stands on no outer wall of the ground floor has none. `placeStep` then takes this one out again.
-      ...(upper ? { intermediateFloorJunction: lengths.intermediateFloor ? need(junctions.intermediateFloor, 'junctions.intermediateFloor') : junctions.roofStep ?? junctions.wallFloor } : {})
+      ...(upper ? { intermediateFloorJunction: surfaces.bridgesM.intermediateFloor ? need(junctions.intermediateFloor, 'junctions.intermediateFloor') : junctions.roofStep ?? junctions.wallFloor } : {})
     }
   } as unknown as House
 }
@@ -1216,7 +1230,6 @@ function placeStep(target: StudyDeclaration, house: ShapedHouse, { surfaces, beh
   if (!step) return
   const { building } = target, { envelope } = building, model = envelope.walls[0]!, groupId = model.groupId, prefix = building.id + '-'
   const roofs: Roof[] = [], attics: object[] = [], claims: Claim[] = []
-  const need = <T>(value: T | undefined, name: string): T => value ?? invalid('envelope.' + name, 'This shape needs ' + name + '.')
   const addFlat = (id: string, areaM2: number, { uValue, colorClass, source }: NonNullable<ShapeEnvelope['roof']>) => {
     const path = 'building.envelope.roofs[' + roofs.length + '].'
     roofs.push({ id, name: id, groupId, area: areaM2, inclination: 0, orientation: 'H', uValue,
@@ -1281,6 +1294,7 @@ export function declareShape(input: ShapedHouse, climate: Climate): StudyDeclara
   if ('geometry' in house || 'house' in house) invalid('shape', 'Choose one description of the house: a shape, a geometry or a drawing.')
   if (!house.envelope?.junctions) invalid('envelope.junctions', 'Declare the thermal bridge of each junction.')
   const dimensions = measure(house.shape)
+  checkSunspaceEnvelope(house, dimensions.surfaces.sunspace)
   const target = declaration(compile(hostOf(house, dimensions), climate))
   const route = target.cep && 'thermalInputRoute' in target.cep ? target.cep.thermalInputRoute : undefined
   placeWalls(target, house, dimensions)
@@ -1291,6 +1305,7 @@ export function declareShape(input: ShapedHouse, climate: Climate): StudyDeclara
   placeGarage(target, house, dimensions, route)
   placeGround(target, house, dimensions, route)
   if (house.shape.roof.kind === 'HEATED_GABLE') placeSlopes(target, house.shape, dimensions)
+  placeSunspace(target, house, dimensions.surfaces.sunspace, besideHouse(house.shape))
   return target
 }
 

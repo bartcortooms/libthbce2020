@@ -414,6 +414,24 @@ export function calculateOpaqueSurfaceFactor(
     OPAQUE_COOLING_EXTERNAL_SURFACE_RESISTANCE) as OpaqueSurfaceFactor;
 }
 
+/**
+ * ✅ Annexe IV Formula259/Table67/Formula260: Up-E=Up-C/(1+.03 Up-C).
+ * This is only the solar intermediate; it never replaces thermal U_k,beta.
+ */
+function calculateSummerOpaqueSurfaceFactor(colorClass: OpaqueSurfaceColorClass, uKBeta: number, context: string): OpaqueSurfaceFactor {
+  if (!Number.isFinite(uKBeta) || uKBeta < 0) {
+    throw new Error(`${context} declared Up-C must be non-negative and finite.`);
+  }
+  return opaqueSurfaceFactor(opaqueSolarAbsorptance(colorClass) *
+    (uKBeta / (1 + 0.03 * uKBeta)) * 0.07, `${context} Formula259 S_f-e`);
+}
+
+/** Both factors of a color class as declared values, for a wall that needs the Table 48 carrier. */
+export function opaqueSurfaceFactorsOf(colorClass: OpaqueSurfaceColorClass, uValue: number, context: string): { sfC: number; sfE: number } {
+  return { sfC: calculateOpaqueSurfaceFactor(colorClass, wattsPerSquareMeterKelvin(uValue), context),
+    sfE: calculateSummerOpaqueSurfaceFactor(colorClass, uValue, context) };
+}
+
 /** REQ-032: Eqs.290–293 select the explicit ordinary/vegetated condition. */
 function resolveOpaqueSurfaceFactor(
   solar: ExteriorOpaqueSolarProperties | DeclaredEffectiveOpaqueBoundary,
@@ -429,13 +447,7 @@ function resolveOpaqueSurfaceFactor(
         throw new Error(`${context} COLOR_CLASS exterior factor source cannot also declare S_f values.`);
       }
       if (condition === 'c') return calculateOpaqueSurfaceFactor(solar.colorClass, uKBeta, context);
-      // ✅ Annexe IV Formula259/Table67/Formula260: Up-E=Up-C/(1+.03 Up-C).
-      // This is only the solar intermediate; it never replaces thermal U_k,beta.
-      if (!Number.isFinite(uKBeta) || uKBeta < 0) {
-        throw new Error(`${context} declared Up-C must be non-negative and finite.`);
-      }
-      return opaqueSurfaceFactor(opaqueSolarAbsorptance(solar.colorClass) *
-        (uKBeta / (1 + 0.03 * uKBeta)) * 0.07, `${context} Formula259 S_f-e`);
+      return calculateSummerOpaqueSurfaceFactor(solar.colorClass, uKBeta, context);
     case 'DECLARED': {
       rejectInactiveVegetationAuthoring(solar, context);
       const declared = solar as unknown as {

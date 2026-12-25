@@ -53,6 +53,7 @@ Each guide works through one question with numbers you can reproduce. The guides
 | How much gas goes to the taps? | [Combi and separate water heaters](docs/gas-water.md) |
 | Why does the tank charge when the taps are closed? | [Four-layer cylinder balance](docs/storage.md) |
 | Which uses receive roof generation? | [Two heat pumps and PV](docs/floor-pv.md) |
+| Can I declare humidity-controlled ventilation? | [Extraction with assessed values](docs/ventilation.md) |
 | What does an extra corner cost in heat loss? | [Draw a plan and inspect its surfaces](docs/drawing.md) |
 | Can I describe my own house, with its neighbours and trees? | [A house described by its shape](docs/any-shape.md) |
 | What changes if the heated space ends at the ceiling? | [Two storeys under a pitched roof](docs/pitched.md) |

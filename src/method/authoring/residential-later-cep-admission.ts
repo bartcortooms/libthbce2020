@@ -405,6 +405,22 @@ function assessGarage(space: LaterSpace, route: ResidentialCepAssembledEnvelope2
   }
 }
 
+/**
+ * AMB-104, Annexe III §5.4.1 and Table 48. A wall that gives on a solarised space takes the hourly b of that space for its loss and its
+ * sun, and no sky. What stays its own are its U and the two solar factors, which the engine reads from a declared boundary.
+ */
+function assessWallBehindSunspace(wall: LaterWall, path: string, sourceFor: (path: string, componentId: string) => Reason | undefined): Reason | undefined {
+  const declared = wall.declaredEffectiveBoundary;
+  if (wall.inclination !== 90 || wall.isInterior === true || wall.bufferSpaceId !== undefined || wall.mixedGroundVoid !== undefined ||
+      wall.bFactor !== undefined || wall.opaqueSolar !== undefined || declared?.kind !== 'DECLARED_EFFECTIVE' ||
+      declared.factorSource !== 'DECLARED' || declared.sfE === undefined)
+    return boundary([path], 'A wall behind a solarized space is vertical, has complete declared solar factors c and e, and has no competing selector.');
+  for (const field of ['uValue', 'declaredEffectiveBoundary.sfC', 'declaredEffectiveBoundary.sfE']) {
+    const missing = sourceFor(`${path}.${field}`, wall.id);
+    if (missing !== undefined) return missing;
+  }
+  return undefined;
+}
 
 /** AMB-101, Annexe IV §§1.3.3 and 1.5.2. The floor of heated rooms over a garage takes the reduction b of that garage. */
 function assessFloorOverSpace(floor: LaterFloor, path: string, route: ResidentialCepAssembledEnvelope2026, request: ResidentialHouseRequest): Reason | undefined {
@@ -499,9 +515,16 @@ export function assessLaterCepEnvelope(request: ResidentialHouseRequest, heating
   if (envelope.vrBoxes?.some(box => active(box))) {
     return boundary(['building.envelope.vrBoxes'], 'Selected roller-shutter-box product transmittance is outside this audited assembled route.');
   }
+  // REQ-101 / AnnexeIII §5.4.1: only a fully validated actual interface owner admits the buffer receiver.
+  const solarized = physicalBuilding === undefined ? undefined : new SolarizedBufferRuntime(physicalBuilding, 'TH_C');
   for (const wall of walls) {
     const index = envelope.walls.indexOf(wall);
     const path = `building.envelope.walls[${index}]`;
+    if (physicalBuilding?.id === request.building.id && solarized?.ownsInterface(wall.id) === true) {
+      const refused = assessWallBehindSunspace(wall, path, sourceFor);
+      if (refused !== undefined) return refused;
+      continue;
+    }
     if (wall.bufferSpaceId !== undefined || isBuried(wall)) {
       const refused = wall.bufferSpaceId === undefined ? assessBuriedWall(wall, path, route, request) : assessWallBehindSpace(wall, path, route, request);
       const missing = refused ?? sourceFor(`${path}.uValue`, wall.id);
@@ -770,8 +793,6 @@ export function assessLaterCepEnvelope(request: ResidentialHouseRequest, heating
     return mismatch(['cep.thermalInputRoute.groundFloorUe'],
       'Typed ground-Ue declarations must match exactly the selected ground-floor IDs and paths.');
   }
-  // REQ-101 / AnnexeIII §5.4.1: only a fully validated actual interface owner admits the buffer receiver.
-  const solarized = physicalBuilding === undefined ? undefined : new SolarizedBufferRuntime(physicalBuilding, 'TH_C');
   for (const window of windows) {
     const index = envelope.windows.indexOf(window);
     const path = `building.envelope.windows[${index}]`;
