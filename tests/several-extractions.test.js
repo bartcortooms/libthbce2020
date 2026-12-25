@@ -24,7 +24,7 @@ function withSystems(house, systems) {
   const { basis, wetRoomInventory, inlets } = house.ventilation
   return { ...house, ventilation: { kind: 'SEVERAL_SINGLE_FLOW', basis, wetRoomInventory, inlets, systems } }
 }
-const electric = (systems = twoFans()) => withSystems(exampleHouse('electric'), structuredClone(systems))
+const electric = (systems = twoFans()) => withSystems(exampleHouse('electric'), JSON.parse(JSON.stringify(systems)))
 const climate = teachingClimate(siteOf(exampleHouse('electric')))
 const issues = house => {
   try { compile(house, climate) } catch (error) {
