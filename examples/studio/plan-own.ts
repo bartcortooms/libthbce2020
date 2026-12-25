@@ -117,7 +117,7 @@ export const withPart = (own: Own, part: Own): Own => ({ ...without(own, drawnKe
 
 /** What the short questions cannot say. */
 const beyondQuestions = ({ placed, upper, garage, open, thick, walls }: Plan) =>
-  Boolean(placed.length || upper || garage || open || thick !== undefined || walls.some(({ soil }) => soil))
+  Boolean(placed.length || upper || garage || open || thick !== undefined || walls.some(({ soil, u }) => soil || u))
 /** The description after a change of its plan. A rectangle without placed openings stays with the short questions. */
 export function withPlan(own: Own, plan: Plan): Own {
   const rest = without(own, ['plan', ...lengthKeys, ...(plan.placed.length ? glassKeys : [])]),

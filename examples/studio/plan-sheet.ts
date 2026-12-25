@@ -431,6 +431,22 @@ function ridgeLine(plan: Floor) {
   })
 }
 
+/** Inside each wall that has an insulation of its own: its U. */
+const insulationWords = (floor: Floor) =>
+  floor.walls.map(({ u, joined }, i) => {
+    if (!u || joined) return null
+    const inside = innerOf(floor),
+      [a, b] = [inside[i], inside[(i + 1) % inside.length]],
+      out = outward(floor, i),
+      [x, y] = spotOf([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]),
+      // Beside the middle of an upright wall, and over or under that of a level one. The sheet counts down.
+      anchor = out[0] ? (out[0] > 0 ? 'end' : 'start') : 'middle'
+    return s(
+      'text.planU',
+      { x: x - out[0] * 7, y: y + (out[1] ? (out[1] < 0 ? -8 : 16) : 4), 'text-anchor': anchor },
+      'U ' + n(u, 2)
+    )
+  })
 /** The rooms without a ceiling, tinted between the walls, with their words clear of those of the area. */
 function openShape(plan: Plan, floor: Floor) {
   const { storeys, roof } = seen().described.answers,
@@ -472,6 +488,7 @@ export function drawSheet(svg: SVGElement) {
       levelNow() === 'slopes' ? ridgeLine(floor) : null,
       openShape(plan, floor),
       areaWords(floor),
+      insulationWords(floor),
       cornerShapes(floor),
       here.map(opening => openingShape(floor, opening)),
       held ? placeLines(floor, held) : null,

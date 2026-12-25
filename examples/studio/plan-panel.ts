@@ -3,7 +3,8 @@ import type { Child } from './dom.ts'
 import { field as typeIn } from './field.ts'
 import { h } from './live.ts'
 import { cross } from './controls.ts'
-import { fixed, L } from './i18n.ts'
+import { steps } from './changes.ts'
+import { fixed, L, n } from './i18n.ts'
 import { state } from './store.ts'
 import { backOf, onCompass } from './own.ts'
 import { shifted, shiftKey, shiftQuestion, wayChoice } from './own-neighbour.ts'
@@ -45,7 +46,7 @@ import { upperPanel } from './plan-upper-panel.ts'
 import { beginWalk, walkPanel } from './plan-walk.ts'
 import { kindName, wallName } from './plan-words.ts'
 import { shadeFits, shadeSides, typicalShade, type Shade, type ShadeSide } from './shades.ts'
-import type { Floor, Opening, OpeningKind, Plan } from './plan-house.ts'
+import type { Floor, Opening, OpeningKind, Plan, Wall } from './plan-house.ts'
 import type { Own } from './own.ts'
 
 /** Says beside a field why what was typed in it is not taken. */
@@ -386,6 +387,32 @@ function besideHere(id: string, soil: boolean) {
       : button(L('Pergola contre ce mur', 'Pergola against this wall'), 'pergola-here', () => addPergola(id), 'link')
   ]
 }
+/** The steps of an insulation, after what holds when nothing is said. A value that a link brought stands with them. */
+export const insulations = (names: ReturnType<typeof steps>['wall'], said: number | undefined, unsaid: string) => [
+  ['', unsaid] as const,
+  ...names.map(([value, name]) => [String(value), `${name}, U ${n(value, 2)}`] as const),
+  ...(said && !names.some(([value]) => Math.abs(value - said) < 1e-9)
+    ? [[String(said), 'U ' + n(said, 3)] as const]
+    : [])
+]
+/** One wall can be insulated otherwise: that of an extension, or one that is renovated. */
+const insulationOf = ({ id, u }: Wall) =>
+  choice(
+    'wall-u',
+    L('Isolation de ce mur', 'Insulation of this wall'),
+    insulations(steps().wall, u, `${L('comme les autres', 'as the others')}, U ${n(state.inputs.wall, 2)}`),
+    u ? String(u) : '',
+    (value, place) =>
+      attemptOwn(
+        () =>
+          tried(floor => {
+            const wall = floor.walls.find(item => item.id === id)!
+            if (value) wall.u = Number(value)
+            else delete wall.u
+          }),
+        place
+      )
+  )
 function wallPanel(plan: Floor, i: number) {
   const { answers, own } = seen().described,
     { id, joined, soil } = plan.walls[i],
@@ -407,7 +434,7 @@ function wallPanel(plan: Floor, i: number) {
     ),
     openingList(plan, i),
     openFields(plan, i),
-    joined ? shiftOf(plan, i) : null,
+    joined ? shiftOf(plan, i) : insulationOf(plan.walls[i]),
     soil && !desk.upstairs && !joined
       ? field('soil', L('Terre contre ce mur, sur', 'Soil against this wall, up to'), soil, 'm', (value, place) =>
           attemptOwn(() => triedValue(soil, value, next => setSoil(id, next)), place)

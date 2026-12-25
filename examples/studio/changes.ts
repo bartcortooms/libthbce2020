@@ -6,7 +6,7 @@ import { L, n } from './i18n.ts'
 import { defaults, houses, isDrawn, isSection, largestBay } from './model.ts'
 import { equipmentKeys, equipmentWords, refusal, sizeOffer } from './equipment.ts'
 import { cityOf } from './weather.ts'
-import { facts, placeName, read } from './own.ts'
+import { facts, ownWallsOnly, placeName, read } from './own.ts'
 import { climateNames } from './climates.ts'
 import { compare, type Report } from '../../dist/index.js'
 import type { Future, Inputs, Patch, Run, Setting } from './types.ts'
@@ -168,6 +168,7 @@ export function relevant(key: Setting, inputs: Inputs) {
   if (key === 'width' || key === 'size') return type === 'rectangle' || type === 'shell'
   if (key === 'protectedU') return inputs.shutters
   if (key === 'roofColour') return hasColour(key, inputs)
+  if (key === 'wall' && type === 'mine') return !ownWallsOnly(inputs)
   if (key === 'turn') return !isSection(type) && type !== 'mine'
   if (key === 'bay') return type !== 'mine'
   if (key === 'filing') return type === 'shell'

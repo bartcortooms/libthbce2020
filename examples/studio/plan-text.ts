@@ -10,6 +10,7 @@
 //   u0-300.e700.n600.w700.s600   an upper floor with walls of its own, from its first corner. The openings of `t` are then on its walls
 //   ra.h110.u110                 the roof beside it: f(lat) or a(ttic), its rise, and its U in thousandths
 //   h1-450~                      rooms open up to the slopes: the gable of the top floor, and how far from it
+//   i1-150.3-360                 the U of a wall that has its own, in thousandths. `j` is the same for walls of the upper floor
 //   b2-240.3-120                 soil against walls of the ground floor: the wall and the height
 //   c1-50-600-350.h250.f.n~      the garage: its wall, place, width, depth, height, f(lat) or s(loped), i(nsulated) or n(ot)
 //   v0-150-400-300.h250.b~       the sunspace: its wall, place, width, depth, height, with outside b(linds) or n(one)
@@ -61,6 +62,18 @@ function round(floor: Floor) {
       .join('.')
   }
 }
+/** What some walls of a floor have, by their place in the round. */
+const byWall = (
+  floor: Floor,
+  spots: Map<string, number>,
+  valueOf: (wall: Floor['walls'][number]) => number | undefined
+) =>
+  floor.walls
+    .flatMap(wall => (valueOf(wall) ? [[spots.get(wall.id)!, valueOf(wall)!] as const] : []))
+    .sort((a, b) => a[0] - b[0])
+    .map(item => item.join('-'))
+    .join('.')
+const thousandths = ({ u }: Floor['walls'][number]) => u && Math.round(u * 1000)
 const lowerText = ({ kind, rise, u }: LowerRoof) =>
   ['r' + (kind?.[0] ?? ''), ...(rise ? ['h' + whole(rise)] : []), ...(u ? ['u' + Math.round(u * 1000)] : [])].join('.')
 const garageText = ({ at, w, d, height, roof, insulated, assumed }: Garage, spot: number) =>
@@ -89,10 +102,9 @@ export function planText(plan: Plan): string {
     ground = round(plan),
     above = upper && round(upper),
     all = openingsOf(plan),
-    soil = plan.walls
-      .flatMap(({ id, soil }) => (soil ? [[ground.spots.get(id)!, whole(soil)] as const] : []))
-      .sort((a, b) => a[0] - b[0])
-      .map(item => item.join('-')),
+    soil = byWall(plan, ground.spots, ({ soil }) => soil && whole(soil)),
+    own = byWall(plan, ground.spots, thousandths),
+    ownAbove = above ? byWall(upper!, above.spots, thousandths) : '',
     shaded = (shades: Shades = {}) =>
       shadeSides
         .flatMap(side => (shades[side] ? [side[0] + whole(shades[side].out) + '-' + whole(shades[side].gap)] : []))
@@ -111,7 +123,9 @@ export function planText(plan: Plan): string {
     ...(above ? [`u${whole(above.first[0] - x0)}-${whole(above.first[1] - y0)}.${above.text}`] : []),
     ...(above && lower && (lower.kind ?? lower.rise ?? lower.u) ? [lowerText(lower)] : []),
     ...(open ? [`h${(above ?? ground).spots.get(open.wall)!}-${whole(open.far)}${open.assumed ? '~' : ''}`] : []),
-    ...(soil.length ? ['b' + soil.join('.')] : []),
+    ...(own ? ['i' + own] : []),
+    ...(ownAbove ? ['j' + ownAbove] : []),
+    ...(soil ? ['b' + soil] : []),
     ...(garage ? [garageText(garage, ground.spots.get(garage.wall)!)] : []),
     ...(sunspace ? [sunspaceText(sunspace, ground.spots.get(sunspace.wall)!)] : []),
     ...(pergola ? [pergolaText(pergola, ground.spots.get(pergola.wall)!)] : []),
@@ -195,6 +209,16 @@ function readSoil(text: string, walls: Plan['walls']) {
     here.soil = metric(height)
   }
 }
+const wallLimits = [0.05, 3] as const
+function readInsulation(text: string, walls: Plan['walls']) {
+  for (const item of text.slice(1).split('.')) {
+    const [, wall, digits] = /^(\d)-(\d{2,4})$/.exec(item) ?? [],
+      here = walls[Number(wall)],
+      u = Number(digits) / 1000
+    check(wall && here && !here.u && u >= wallLimits[0] && u <= wallLimits[1])
+    here.u = u
+  }
+}
 function readGarage(text: string, walls: number): Garage {
   const [, wall, at, w, d, height, roof, insulated, assumed] =
     /^c(\d)-(-?\d{1,4})-(\d{3,4})-(\d{3,4})(?:\.h(\d{3}))?(?:\.([fs]))?(?:\.([in]))?(~?)$/.exec(text) ?? []
@@ -261,6 +285,8 @@ function readPart(plan: Plan, section: string) {
   else if (section[0] === 'r' && plan.upper && !plan.lower) plan.lower = readLower(section)
   else if (section[0] === 'h' && !plan.open) plan.open = readOpen(section, (plan.upper ?? plan).walls.length)
   else if (section[0] === 'b' && plan.walls.every(({ soil }) => !soil)) readSoil(section, plan.walls)
+  else if (section[0] === 'i' && plan.walls.every(({ u }) => !u)) readInsulation(section, plan.walls)
+  else if (section[0] === 'j' && plan.upper?.walls.every(({ u }) => !u)) readInsulation(section, plan.upper.walls)
   else readBeside(plan, section)
 }
 /** Reads such a text. Throws when it is not the plan of a house that the page can calculate. */

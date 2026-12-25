@@ -125,7 +125,7 @@ export function raise(plan: Plan) {
   const isUp = ({ level }: { level: string }) => level === 'two'
   plan.upper = {
     pts: [...plan.pts],
-    walls: plan.walls.map(({ id, given }) => ({ id, ...(given ? { given } : {}) })),
+    walls: plan.walls.map(({ id, given, u }) => ({ id, ...(given ? { given } : {}), ...(u ? { u } : {}) })),
     openings: plan.openings.filter(isUp),
     ...(plan.thick === undefined ? {} : { thick: plan.thick })
   }

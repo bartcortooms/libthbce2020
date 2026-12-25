@@ -150,6 +150,25 @@ function withDoorBoxesAndSills(wall: House['envelope']['wall'], inputs: Inputs) 
       )
   }
 }
+/** The walls that have another insulation than the rest: the same wall apart from that. */
+function wallTypesOf({ shape }: Described, wall: House['envelope']['wall'], inputs: Inputs) {
+  const names = [...shape.sides, ...shape.levels.flatMap(({ sides = [] }) => sides)].flatMap(
+    ({ wallTypeId }) => wallTypeId ?? []
+  )
+  if (!names.length) return {}
+  return {
+    wallTypes: Object.fromEntries(
+      [...new Set(names)].map(name => {
+        const own = {
+          ...wall,
+          uValue: Number(name.slice(1)) / 1000,
+          source: note('insulation of this wall, chosen by the visitor')
+        }
+        return [name, withDoorBoxesAndSills(own as typeof wall, inputs)]
+      })
+    )
+  }
+}
 type Roof = Extract<House['envelope'], { roof: { uValue: number } }>['roof']
 /** The roof beside a smaller upper floor and the garage: what the plan says of them, and what is assumed. */
 function besideHouse({ plan, shape, answers, surfaces }: Described, roof: Roof) {
@@ -217,6 +236,7 @@ export function intoShape(house: House, inputs: Inputs): ShapedHouse {
     shape,
     envelope: {
       wall: withDoorBoxesAndSills(wall, inputs),
+      ...wallTypesOf(described, wall, inputs),
       slab: { ...slab, effectiveFloorResistance: slabR, wallThickness: shape.wallThicknessM },
       ...(shape.roof.kind === 'UNHEATED_ATTIC'
         ? {
