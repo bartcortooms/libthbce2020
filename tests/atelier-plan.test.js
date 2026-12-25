@@ -1,4 +1,6 @@
 // The drawn plan of a described house: its geometry, and the one description that it shares with the short questions.
+import { refusal } from '../examples/studio/equipment.ts'
+import { features, goodInputs } from '../examples/studio/good-house.ts'
 import { describe, expect, it } from 'vitest'
 import { compile, compileShape, declareShape, measureShape, simulate, siteOf, teachingClimate } from '../dist/index.js'
 import { declare, defaults, describedInputs } from '../examples/studio/model.ts'
@@ -852,5 +854,37 @@ describe('Ceiling fans', () => {
     )
     expect(moving.dh.value).toBeLessThan(still.dh.value)
     expect(moving.bbio.value).toBe(still.bbio.value)
+  })
+})
+
+describe('The good example house', () => {
+  const figuresOf = async inputs => {
+    const house = declare(inputs)
+    return simulate(compileShape(house, teachingClimate(siteOf(house))))
+  }
+  it('has an answer to every question, so that nothing in it is assumed', () => {
+    const inputs = goodInputs(),
+      { answers, own } = describedBy(inputs)
+    expect(own.decided).toHaveLength(14)
+    expect(answers).toMatchObject({ area: 105, storeys: 'two', rooms: 5 })
+    expect(refusal(inputs)).toBeUndefined()
+    expect(features().every(({ has }) => has(inputs))).toBe(true)
+  })
+  it('stays clearly under all its ceilings', { timeout: 60000 }, async () => {
+    const { bbio, cep, cepNr, dh, limits } = await figuresOf(goodInputs()),
+      { bbio: a, cep: b, cepNr: c } = limits.maxima.value
+    expect(bbio.value).toBeLessThan(0.8 * a.raw)
+    expect(cep.value).toBeLessThan(0.8 * b.raw)
+    expect(cepNr.value).toBeLessThan(0.8 * c.raw)
+    expect(dh.value).toBeLessThan(0.5 * 1250)
+  })
+  it('gives up each feature and takes it back exactly as it was', () => {
+    const good = goodInputs()
+    for (const { key, has, add, remove } of features()) {
+      const without = { ...good, ...remove(good) }
+      expect(has(without), key).toBe(false)
+      expect(JSON.stringify(declare(without)), key).not.toBe(JSON.stringify(declare(good)))
+      expect({ ...without, ...add(without) }, key).toEqual(good)
+    }
   })
 })

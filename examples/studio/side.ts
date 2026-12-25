@@ -1,5 +1,6 @@
 // Beside the picture: the settings of the house, one of them with its choices, and the change on trial. On a phone they
 // open as a sheet from the bottom bar, under the picture.
+import { goodList, isGood } from './good-list.ts'
 import { el } from './dom.ts'
 import { h, show } from './live.ts'
 import { cross } from './controls.ts'
@@ -62,9 +63,11 @@ function house(root: HTMLElement) {
             'The same settings as beside the pictures. What you choose here is decided, the rest stays assumed.'
           )
         )
-      : inputs.example === 'mine'
-        ? ownSummary()
-        : null,
+      : isGood()
+        ? goodList()
+        : inputs.example === 'mine'
+          ? ownSummary()
+          : null,
     exampleChange(),
     // The place and the size of the visitor's house are asked beside its plan, and nowhere else.
     contextRow(inputs, inputs.example === 'mine' ? ['zone', 'size'] : custom ? ['example'] : []),

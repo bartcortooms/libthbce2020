@@ -150,9 +150,11 @@ const currentEnds = (item: Figures) => endsFor(subject(), house().files, undefin
 const listed = (words: string[]) =>
   words.length < 2 ? words.join('') : words.slice(0, -1).join(', ') + L(' et ', ' and ') + words.at(-1)
 
+/** Whether the figures are an estimate: those of a described house, but for the example whose values are all given. */
+const isEstimate = (inputs = subject()) => inputs.example === 'mine' && onScreen().origin !== 'good'
 /** What can be said of each ceiling of a described house, whose figures are an estimate. Nothing for any other house. */
 const estimated = (item: Figures) =>
-  subject().example === 'mine'
+  isEstimate()
     ? standsOf(item, key => yearsOf({ inputs: subject(), files: house().files }, key === 'cepNr' ? 'cep' : key))
     : undefined
 /** The headline of an estimate concludes only what no gap seen so far would turn around. */
@@ -265,7 +267,7 @@ function about() {
     open = answerable(current())
   if (open.length) return toNext(open)
   // What is assumed leads to where it is answered.
-  if (inputs.example === 'mine')
+  if (isEstimate(inputs))
     return state.describing
       ? assumedWords(inputs)
       : h('button.link', { type: 'button', 'data-key': 'assumed', onclick: openMine }, assumedWords(inputs))
@@ -391,7 +393,7 @@ const marginLines = (hours: boolean) => [
 /** The exact figures behind the headline: the headroom under each ceiling and, after a change, what moved. */
 function exact(before: Run | undefined, run: Run | undefined) {
   // The headroom of an estimate would say more than is known: how far it can be stands in its place.
-  const guess = run?.inputs.example === 'mine',
+  const guess = run && isEstimate(run.inputs),
     room = guess
       ? {
           label: L('Fiabilité', 'How reliable'),
@@ -416,12 +418,12 @@ function exact(before: Run | undefined, run: Run | undefined) {
 const exactNow = () => exact(state.busy ? undefined : reference(), shown())
 /** They open from the headline. That of a phone has no room for them, unless it already says how much is assumed. */
 function details() {
-  const found = phone() && shown()?.inputs.example !== 'mine' ? undefined : exactNow()
+  const found = phone() && !isEstimate(shown()?.inputs) ? undefined : exactNow()
   return found ? popover('exactly', 'exactly', found.label, found.inside) : null
 }
 /** On a phone they stand under the picture, after the sum they are about. */
 export function detailsUnder() {
-  const found = shown()?.inputs.example === 'mine' ? undefined : exactNow()
+  const found = isEstimate(shown()?.inputs) ? undefined : exactNow()
   return found ? fold('amounts', found.label, () => found.inside) : null
 }
 

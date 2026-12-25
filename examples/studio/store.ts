@@ -465,7 +465,8 @@ export function markSaved() {
   state.houses = state.houses.map(house => (house.id === state.house ? { ...house, saved: markOf(now) } : house))
 }
 /** Which of the two a house is: a house of the page belongs to the example, any other is the visitor's. */
-export const placeFor = ({ inputs }: Pick<House, 'inputs'>) => (['mine', 'custom'].includes(inputs.example) ? 1 : 0)
+export const placeFor = ({ inputs, origin }: Pick<House, 'inputs' | 'origin'>) =>
+  origin !== 'good' && ['mine', 'custom'].includes(inputs.example) ? 1 : 0
 /** The note closes. A replaced house can still be taken back, from the settings. */
 export function hush() {
   state.told = state.told?.what === 'replaced' ? { ...state.told, quiet: true } : undefined
@@ -488,9 +489,10 @@ const tellReplaced = (houses: House[], quiet: boolean) => {
 /** Puts a house that comes from outside on screen. The same one, left as it was, is not opened again. */
 export function adopt(made: Omit<House, 'id'>) {
   const id = placeFor(made),
-    house: House = id ? { ...made, id } : { ...made, id, ...asExample },
+    own = id || made.origin === 'good',
+    house: House = own ? { ...made, id } : { ...made, id, ...asExample },
     known = openHouses().find(item => item.id === id)
-  if (id) house.start = markOf(house)
+  if (own) house.start = markOf(house)
   // On a first visit nothing is calculated yet: a link to the example as it is starts its year like any other house.
   if (state.run && known && markOf(known) === markOf(house) && known.content === house.content) return show(id)
   const kept = replacedHouses(),
@@ -512,7 +514,7 @@ export function onTwoPlaces(houses: House[], shownId: number) {
       was: house.id,
       house: placeFor(house)
         ? { ...house, id: 1, origin: house.origin === 'own' ? ('declaration' as const) : house.origin }
-        : { ...house, id: 0, ...asExample }
+        : { ...house, id: 0, ...(house.origin === 'good' ? {} : asExample) }
     })),
     now = placed.find(({ was }) => was === shownId) ?? placed[0],
     of = (id: number) => (now?.house.id === id ? now : placed.findLast(({ house }) => house.id === id)),

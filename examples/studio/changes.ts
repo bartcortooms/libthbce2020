@@ -6,7 +6,7 @@ import { L, n } from './i18n.ts'
 import { defaults, houses, isDrawn, isSection, largestBay } from './model.ts'
 import { equipmentKeys, equipmentWords, refusal, sizeOffer } from './equipment.ts'
 import { cityOf } from './weather.ts'
-import { facts, placeName } from './own.ts'
+import { facts, placeName, read } from './own.ts'
 import { climateNames } from './climates.ts'
 import { compare, type Report } from '../../dist/index.js'
 import type { Future, Inputs, Patch, Run, Setting } from './types.ts'
@@ -259,6 +259,25 @@ function backTo(key: Setting, before: Inputs, after: Inputs, { follows, shortene
   if (key === 'heat' && heated) return picked(before, 'heat', 'water')
   return picked(before, key)
 }
+/** Which answers of a description differ, in words. */
+function ownWords(before: Inputs, after: Inputs) {
+  const [a, b] = [before, after].map(({ own }) => ({ ...read(own), decided: undefined })),
+    differing = (Object.keys({ ...a, ...b }) as (keyof typeof a)[]).filter(key => a[key] !== b[key]),
+    // An overhang or a fin ends the text of its window: o120-20, l30-10, r30-10.
+    bare = ({ plan = '' }) => plan.replace(/[olr]\d+-\d+/g, ''),
+    words = differing.map(key =>
+      key === 'plan'
+        ? bare(a) === bare(b)
+          ? L('avancées et joues des fenêtres', 'overhangs and fins of the windows')
+          : L('plan', 'plan')
+        : key === 'front'
+          ? L('orientation', 'orientation')
+          : /(Beside|Away|Shift)$/.test(key)
+            ? L('ce qui est à côté', 'what stands beside it')
+            : L('réponses', 'answers')
+    )
+  return [...new Set(words)].join(', ')
+}
 /**
  * What differs between the starting house and the current one, one entry per setting:
  * { key, label, text, detail, back }. `text` is in plain words where the setting has named steps, `detail` is then
@@ -285,7 +304,14 @@ export function changesBetween(before: Inputs, after: Inputs): Change[] {
         label: names[key],
         // What was changed after it may not go with it: then the equipment goes back together.
         back: refusal({ ...after, ...back }) ? { ...back, ...picked(before, ...equipmentKeys) } : back,
-        text: key === 'json' ? to.number : words ? from.name + ' → ' + to.name : figures,
+        text:
+          key === 'json'
+            ? to.number
+            : key === 'own'
+              ? ownWords(before, after)
+              : words
+                ? from.name + ' → ' + to.name
+                : figures,
         detail: [words && figures, along(key, before, after, bundles)].filter(Boolean).join(', ') || undefined
       }
     })

@@ -992,3 +992,12 @@ p.account { font-size: var(--t-small); color: var(--soft); margin-bottom: 10px; 
   .choiceNote { font-size: var(--t-small); color: var(--ink) !important; margin: 4px 0 0 !important; }
   #aside .choose .trial { padding: 6px 0 0; } .see { padding: 8px 0; } .see .link { min-height: 44px; margin-block: -12px; } #aside .choose .replies { margin-inline: -14px; padding-inline: 14px; } #aside .trial .fold { border: 0; }
 }
+/* The features of the good example house: a filled mark for what it has, an open one for what was taken away. */
+.good ul { list-style: none; margin: 8px 0 14px; padding: 0; }
+.good li button { display: flex; align-items: flex-start; gap: 10px; width: 100%; padding: 5px 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.good li button:hover { color: var(--accent); }
+.good li i { flex: none; width: 14px; height: 14px; margin-top: 3px; border: 1.5px solid var(--accent); border-radius: 50%; }
+.good li button[aria-checked="true"] i { background: var(--accent); }
+.good li small { display: block; }
+.good .second { margin-bottom: 16px; }
+@media (pointer: coarse) { .good li button { min-height: 44px; align-items: center; } .good li i { margin-top: 0; } }

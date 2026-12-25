@@ -1,5 +1,6 @@
 // The two houses in words: their names, what they are, the menu that leads from one to the other and to one's own, and the
 // notes in the corner when one was replaced, found again or cannot be kept.
+import { openGood, openTypical } from './good-list.ts'
 import { el } from './dom.ts'
 import { h, show as put } from './live.ts'
 import { cross, menu } from './controls.ts'
@@ -24,11 +25,13 @@ export const untouched = ({ inputs, before, from }: House) =>
 export const nameOf = (house: House) =>
   house.origin === 'described'
     ? L('Votre maison', 'Your house')
-    : house.origin !== 'own'
-      ? house.name
-      : untouched(house)
-        ? L('La maison d’exemple', 'The example house')
-        : L('L’exemple modifié', 'The changed example')
+    : house.origin === 'good'
+      ? L('La maison bioclimatique', 'The bioclimatic house')
+      : house.origin !== 'own'
+        ? house.name
+        : untouched(house)
+          ? L('La maison d’exemple', 'The example house')
+          : L('L’exemple modifié', 'The changed example')
 /** The way back to a house, named after it. */
 export const backTo = (house: House) =>
   house.origin === 'described'
@@ -142,7 +145,12 @@ function tookPlace(): Item[] {
     }
   ]
 }
-/** What can be done with the house of the visitor. */
+const onExample = (origin: House['origin']) => openHouses().some(house => house.id === 0 && house.origin === origin)
+const opened = (open: () => void) => () => {
+  open()
+  toHeadline()
+}
+/** What can be done with the house of the visitor, and which example stands beside it. */
 function actions(mine: boolean): Item[] {
   const items: Item[] = [
     {
@@ -161,6 +169,25 @@ function actions(mine: boolean): Item[] {
       words: L('Le fichier RSEE, ou un plan Sweet Home 3D', 'The RSEE file, or a Sweet Home 3D plan'),
       act: () => go({ sheet: 'open' })
     },
+    onExample('good')
+      ? {
+          key: 'typical',
+          name: L('Voir l’exemple courant', 'See the typical example'),
+          words: L(
+            '76 m² à Tours, équipé comme beaucoup de maisons neuves',
+            '76 m² in Tours, equipped like many new houses'
+          ),
+          act: opened(openTypical)
+        }
+      : {
+          key: 'good',
+          name: L('Voir une maison bioclimatique', 'See a bioclimatic house'),
+          words: L(
+            'Un exemple de 105 m², à démonter pièce par pièce',
+            'An example of 105 m², to take apart piece by piece'
+          ),
+          act: opened(openGood)
+        },
     ...tookPlace()
   ]
   if (state.inputs.example === 'mine' && !state.describing)
@@ -171,9 +198,11 @@ function actions(mine: boolean): Item[] {
 const shortName = (house: House) =>
   house.origin === 'own'
     ? L('L’exemple', 'The example')
-    : house.origin === 'link'
-      ? L('Maison du lien', 'House of the link')
-      : nameOf(house)
+    : house.origin === 'good'
+      ? L('Bioclimatique', 'Bioclimatic')
+      : house.origin === 'link'
+        ? L('Maison du lien', 'House of the link')
+        : nameOf(house)
 /** What tells it from the other: what was changed, or its place and size. */
 function shortNature({ inputs, before, from, study }: House) {
   if (study?.json === inputs.json) return L('étude RE2020', 'RE2020 study')
