@@ -475,7 +475,7 @@ export function modelView(massing: Massing) {
     let drawing = false
     for (let i = 0; i < count; i++) {
       // An edge lies in the faces it belongs to: only what stands clearly before it hides it.
-      const seen = !hidden(from.clone().lerp(to, (i + 0.5) / count), 0.45)
+      const seen = !hidden(from.clone().lerp(to, (i + 0.5) / count), 0.9)
       if (seen && !drawing) paper.moveTo(...at(i / count))
       if (seen) paper.lineTo(...at((i + 1) / count))
       drawing = seen
