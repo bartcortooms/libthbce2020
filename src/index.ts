@@ -14,6 +14,7 @@ export { authorBioclimatic, type Shell, type ShellDrawing } from './shell.js'
 export { exampleHouse, exampleShell, exampleSystems, type ExampleSystem } from './houses.js'
 export { climateZoneFor, departmentClimateZones, siteOf, type Declaration, type StudyDeclaration, type BioclimaticDeclaration } from './house.js'
 export { exampleDrawing, dimensionPlan, inspectDrawing, type Drawing, type DrawingInspection, type DrawingSurfaces, type PlanDimensions } from './drawing.js'
+export type { OutsideHotWaterPipe, TankInUnheatedSpace, TankPlace } from './method/core/thermal-model/tank-place.js'
 export type { ShapeNeighbour } from './shape-neighbour.js'
 export type { ShapeSunspace, ShapeSunspaceEnvelope, ShapeSunspacePart, SunspaceSurfaces } from './shape-sunspace.js'
 export { compileShape, declareShape, isShaped, measureShape, type HouseShape, type ShapeGarage, type ShapedHouse, type ShapeEnvelope, type ShapeFin, type ShapeJunction, type ShapeLevel, type ShapeLowerRoof,
@@ -47,7 +48,10 @@ export { prepareAirWaterHeating, type AirWaterHeatingProduct, type HeatingPoint,
 export type { AirWaterHeatingResult } from './method/simulation/air-water-heating-hour.js'
 export { exampleVariableFlow } from './variable-flow.js'
 export { exampleLogs } from './logs.js'
+export { exampleAirUnit } from './air-unit.js'
 export { exampleCombi, exampleGasWater } from './gas-water.js'
+export { exampleSolarWater } from './solar-water.js'
+export type { SolarWaterHeaterPeriod } from './method/simulation/solar-period.js'
 export { exampleShading } from './shading.js'
 export { exportRsee, RseeExportError, type RseeExport, type RseeExportNote } from './rsee-export.js'
 export { importRsee, inspectRsee, rseeResults, RseeImportError, type RseeImport, type RseeImportOptions, type RseeAutomaticProtection, type RseeImportReport,
