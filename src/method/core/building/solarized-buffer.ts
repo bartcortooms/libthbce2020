@@ -149,6 +149,8 @@ function fail(condition: boolean, message: string): asserts condition { if (!con
 function nonnegative(value: number, name: string): void { fail(Number.isFinite(value) && value >= 0, `${name} requires a finite nonnegative value.`); }
 function fraction(value: number, name: string): void { fail(Number.isFinite(value) && value >= 0 && value <= 1, `${name} requires a ratio in [0,1].`); }
 function temperature(value: number, name: string): void { fail(Number.isFinite(value) && value >= -50 && value <= 100, `${name} requires a temperature in [-50,100]°C.`); }
+/** Annexe III Eqs. 122–125 set no upper limit to the temperature of the space, and shut glass in full sun can pass 100 °C. */
+function spaceTemperature(value: number, name: string): void { fail(Number.isFinite(value) && value >= -50, `${name} requires a finite temperature of at least -50°C.`); }
 function identity(value: string, name: string): void { fail(typeof value === 'string' && value.trim().length > 0, `${name} requires explicit identity.`); }
 function sameIds(actual: readonly string[], expected: readonly string[], name: string): void {
   fail(actual.length === expected.length && new Set(actual).size === actual.length && actual.every(id => expected.includes(id)), `${name} requires every actual owner exactly once.`);
@@ -224,7 +226,7 @@ export function calculateSolarizedBufferHour(prepared: PreparedSolarizedBuffer, 
   fail(Number.isSafeInteger(input.endHour) && input.endHour >= 1 && input.endHour <= 8760 && previous.endHour === input.endHour - 1 && previous.bufferId === d.id,
     'Buffer hour must immediately follow its own predecessor.');
   fail(['TH_B', 'TH_C', 'TH_D'].includes(previous.mode), 'Buffer mode must be explicit.'); identity(previous.origin, 'buffer.state.origin');
-  temperature(previous.airTemperatureC, 'previous.bufferAir'); temperature(previous.referenceTemperatureC, 'previous.reference');
+  spaceTemperature(previous.airTemperatureC, 'previous.bufferAir'); spaceTemperature(previous.referenceTemperatureC, 'previous.reference');
   fraction(previous.protectionRatio, 'previous.protection'); fraction(previous.requestedOpeningRatio, 'previous.requested');
   if (previous.endHour === 0) {
     const start = d.startupByMode[previous.mode];
@@ -286,7 +288,7 @@ export function calculateSolarizedBufferHour(prepared: PreparedSolarizedBuffer, 
   const thermalFactor = Math.max(-15, Math.min(1, (equivalent - nextAir) / (equivalent - input.exteriorTemperatureC)));
   const solarFactor = SOURCE_BUFFER.solarFilter * solarArea / prepared.exteriorAreaM2; const lightFactor = SOURCE_BUFFER.lightFilter * lightArea / prepared.exteriorAreaM2;
   for (const value of [reference, equivalent, solar, openingFlow, flow, conductance, equilibrium, nextAir, thermalFactor, solarFactor, lightFactor]) fail(Number.isFinite(value), 'Buffer source calculation overflowed a finite operand.');
-  temperature(nextAir, 'calculated bufferAir'); temperature(reference, 'calculated reference');
+  spaceTemperature(nextAir, 'calculated bufferAir'); spaceTemperature(reference, 'calculated reference');
   const next = Object.freeze({ ...previous, endHour: input.endHour, airTemperatureC: nextAir, referenceTemperatureC: reference,
     protectionRatio: protection, requestedOpeningRatio: requested });
   return Object.freeze({ bufferId: d.id, endHour: input.endHour, season, equivalentGroupAirC: equivalent, referenceTemperatureC: reference,

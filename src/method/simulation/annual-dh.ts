@@ -14,7 +14,7 @@ import type { DirectJouleGenerator } from '../core/generation/direct-joule.js';
 import { prepareDhMiEcsDemand } from '../core/thermal-model/dh-ecs-demand.js';
 import { prepareSharedGasRadiatorHeating, sharedGasGenerationAmbient, advanceSharedGasRadiatorGeneration, requireSharedGasHeatingCheckpoint, type SharedGasRadiatorHeatingInstallation, type SharedGasDhHeatingCheckpoint } from './shared-gas-radiator-heating.js';
 import { preparePelletComplementaryHeating, requirePelletHeatingCheckpoint, calculatePelletComplementaryHeatingHour, type PelletComplementaryHeatingInstallation, type PelletHeatingCheckpoint } from './pellet-complementary-heating.js';
-import { prepareGasRadiatorHeating, gasHeatingAmbient, advanceGasRadiatorGeneration, captureGasDayCeilingFan, type GasDayCeilingFan, requireGasHeatingCheckpoint, type GasRadiatorHeatingInstallation, type GasDhHeatingCheckpoint } from './gas-radiator-heating.js';
+import { prepareGasRadiatorHeating, gasHeatingAmbient, advanceGasRadiatorGeneration, captureHouseCeilingFans, type HouseCeilingFans, requireGasHeatingCheckpoint, type GasRadiatorHeatingInstallation, type GasDhHeatingCheckpoint } from './gas-radiator-heating.js';
 import { resolveHeatingOnlyAirWaterInstallation, prepareHeatingOnlyAirWaterInstallation, sameHeatingOnlyEmitterDeclaration, calculateHeatingOnlyAirWaterThDFloorDemandHour, type HeatingOnlyAirWaterInstallation, type HeatingOnlyAirWaterInstallationDeclaration, type HeatingOnlyAirWaterRadiatorInstallation, type HeatingOnlyAirWaterRadiatorInstallationDeclaration, type HeatingOnlyAirWaterHydronicInstallation, type HeatingOnlyAirWaterHydronicInstallationDeclaration, type HeatingOnlyAirWaterThDFloorPredecessor } from './heating-only-air-water-thd-floor-demand-hour.js';
 import { requirePairedJouleHeatingInstallation, type PairedJouleHeatingInstallation } from './paired-joule-towel-generation-hour.js';
 import { type PairedJouleTowelEmitterInput } from '../core/thermal-model/dh-heating-emission.js';
@@ -39,7 +39,7 @@ import { validateExteriorAirInlets, type ExteriorAirInletsDeclaration } from '..
 import { prepareDhBayOpenings, type DhBayOpeningsDeclaration, type DhBayOpeningExchange } from '../core/ventilation/dh-bay-opening.js';
 import { DH_BAY_ABSENCE_MEMORY_CONVENTION } from '../core/ventilation/dh-bay-opening-control.js';
 import { VENTILATION_CONSTANTS } from '../core/ventilation/types.js';
-import { prepareDhCeilingFan, validateCeilingFanInstallation } from '../core/thermal-model/dh-ceiling-fan.js';
+import { prepareDhCeilingFan } from '../core/thermal-model/dh-ceiling-fan.js';
 import { isDhCeilingFanEnsemble, prepareDhCeilingFanEnsemble, type DhCeilingFanInstallation } from '../core/thermal-model/dh-ceiling-fan-ensemble.js';
 import { calculateDhMoistureHour } from '../core/thermal-model/dh-moisture.js';
 import { calculateDhDomesticHotWaterHour, getResidentialDhWaterDraw,
@@ -164,7 +164,7 @@ interface ResidentialDhGasRadiatorCommonInput extends Omit<ResidentialDhCommonIn
   readonly gasHeatingInstallation: GasRadiatorHeatingInstallation;
   readonly ecsEmitter: import('../core/thermal-model/dh-ecs-demand.js').DhMiEcsDemandEmitter;
   readonly initialGasHeatingCheckpoint: GasDhHeatingCheckpoint;
-  readonly comfortEnhancement: 'NONE' | GasDayCeilingFan;
+  readonly comfortEnhancement: 'NONE' | HouseCeilingFans;
   readonly assessedVentilationYear?: DhAssessedVentilationYear;
 }
 /** REQ-073/076/099: an independently owned tank, never an instantaneous substitute. */
@@ -230,7 +230,7 @@ interface ResidentialDhStandaloneGasHotWaterCommonInput extends ResidentialDhCom
   readonly directJouleHeatingInstallation: DhDirectJouleHeatingDeclaration;
   readonly ecsEmitter: import('../core/thermal-model/dh-ecs-demand.js').DhMiEcsDemandEmitter;
   readonly initialStandaloneGasHotWaterCheckpoint: StandaloneGasDhHotWaterCheckpoint;
-  readonly comfortEnhancement: 'NONE' | GasDayCeilingFan;
+  readonly comfortEnhancement: 'NONE' | HouseCeilingFans;
   readonly assessedVentilationYear?: DhAssessedVentilationYear;
 }
 export interface ResidentialDhStandaloneGasHotWaterExtractionAnnualInput extends ResidentialDhStandaloneGasHotWaterCommonInput {
@@ -303,7 +303,7 @@ interface ResidentialDhHeatingOnlyAirWaterRadiatorCommonInput extends Residentia
   readonly emitter: HeatingOnlyAirWaterRadiatorInstallation['emitter'];
   readonly heatingInstallation: HeatingOnlyAirWaterRadiatorInstallationDeclaration;
   readonly initialHeatingCheckpoint: HeatingOnlyAirWaterThDFloorPredecessor;
-  readonly comfortEnhancement: 'NONE' | GasDayCeilingFan;
+  readonly comfortEnhancement: 'NONE' | HouseCeilingFans;
   readonly assessedVentilationYear?: DhAssessedVentilationYear;
 }
 interface ResidentialDhHeatingOnlyAirWaterRadiatorStorageCommonInput extends ResidentialDhHeatingOnlyAirWaterRadiatorCommonInput {
@@ -568,12 +568,7 @@ function captureResidentialDhInstallation(input: ResidentialDhInstallationInput)
     input = captureRadiatorIndependentMode(input, 'installedCooling');
     const installation = captureOwnedField<GasRadiatorHeatingInstallation>(input, 'gasHeatingInstallation', 'gasHeatingInstallation');
     const checkpoint = captureOwnedField<GasDhHeatingCheckpoint>(input, 'initialGasHeatingCheckpoint', 'initialGasHeatingCheckpoint');
-    const fan = captureGasDayCeilingFan(input, 'comfortEnhancement', 'comfortEnhancement');
-    if (fan !== undefined) {
-      const group = input.building.zones[0].groups[0];
-      validateCeilingFanInstallation(fan, { groupId: group.id, area: group.area, volume: group.volume });
-    }
-    const comfortEnhancement = fan === undefined ? 'NONE' as const : fan;
+    const comfortEnhancement = captureHouseCeilingFans(input, 'comfortEnhancement') ?? 'NONE';
     captureOwnedField(input, 'emitter', 'emitter');
     captureOwnedField(input, 'ecsEmitter', 'ecsEmitter');
     const directJouleTank = Object.getOwnPropertyDescriptor(input, 'directJouleTank')?.value !== undefined
@@ -612,12 +607,7 @@ function captureResidentialDhInstallation(input: ResidentialDhInstallationInput)
     input = captureRadiatorIndependentMode(input, 'installedCooling');
     const installation = captureOwnedField<StandaloneGasHotWaterInstallation>(input, 'standaloneGasHotWaterInstallation', 'standaloneGasHotWaterInstallation');
     const checkpoint = captureOwnedField<StandaloneGasDhHotWaterCheckpoint>(input, 'initialStandaloneGasHotWaterCheckpoint', 'initialStandaloneGasHotWaterCheckpoint');
-    const fan = captureGasDayCeilingFan(input, 'comfortEnhancement', 'comfortEnhancement');
-    if (fan !== undefined) {
-      const group = input.building.zones[0].groups[0];
-      validateCeilingFanInstallation(fan, { groupId: group.id, area: group.area, volume: group.volume });
-    }
-    const comfortEnhancement = fan === undefined ? 'NONE' as const : fan;
+    const comfortEnhancement = captureHouseCeilingFans(input, 'comfortEnhancement') ?? 'NONE';
     const directJouleHeatingInstallation = captureOwnedField<ResidentialDhStandaloneGasHotWaterAnnualInput['directJouleHeatingInstallation']>(input, 'directJouleHeatingInstallation', 'directJouleHeatingInstallation');
     const emitter = captureOwnedField<ResidentialDhStandaloneGasHotWaterAnnualInput['emitter']>(input, 'emitter', 'emitter');
     const ecsEmitter = captureOwnedField<ResidentialDhStandaloneGasHotWaterAnnualInput['ecsEmitter']>(input, 'ecsEmitter', 'ecsEmitter');
@@ -631,12 +621,7 @@ function captureResidentialDhInstallation(input: ResidentialDhInstallationInput)
     input = captureRadiatorIndependentMode(input, 'installedCooling');
     const installation = captureOwnedField<SharedGasRadiatorHeatingInstallation>(input, 'sharedGasHeatingInstallation', 'sharedGasHeatingInstallation');
     const checkpoint = captureOwnedField<SharedGasDhHeatingCheckpoint>(input, 'initialSharedGasHeatingCheckpoint', 'initialSharedGasHeatingCheckpoint');
-    const fan = captureGasDayCeilingFan(input, 'comfortEnhancement', 'comfortEnhancement');
-    if (fan !== undefined) {
-      const group = input.building.zones[0].groups[0];
-      validateCeilingFanInstallation(fan, { groupId: group.id, area: group.area, volume: group.volume });
-    }
-    const comfortEnhancement = fan === undefined ? 'NONE' as const : fan;
+    const comfortEnhancement = captureHouseCeilingFans(input, 'comfortEnhancement') ?? 'NONE';
     const emitter = captureOwnedField<ResidentialDhSharedGasRadiatorAnnualInput['emitter']>(input, 'emitter', 'emitter');
     const ecsEmitter = captureOwnedField<ResidentialDhSharedGasRadiatorAnnualInput['ecsEmitter']>(input, 'ecsEmitter', 'ecsEmitter');
     const domesticHotWater = captureOwnedField<ResidentialDhSharedGasRadiatorAnnualInput['domesticHotWater']>(input, 'domesticHotWater', 'domesticHotWater');
@@ -657,12 +642,7 @@ function captureResidentialDhInstallation(input: ResidentialDhInstallationInput)
     const radiator = emitter.kind !== 'SINGLE_HYDRONIC_UNDERFLOOR';
     const installedCooling = captureRadiatorCoolingField<DhInstalledCoolingService>(input, 'installedCooling', radiator, 'installedCooling');
     const heatingBackup = captureHeatingOnlyRadiatorBackup(input, radiator, 'heatingBackup');
-    const selectedFan = radiator ? captureGasDayCeilingFan(input, 'comfortEnhancement', 'comfortEnhancement') : undefined;
-    if (selectedFan !== undefined) {
-      const group = input.building.zones[0].groups[0];
-      validateCeilingFanInstallation(selectedFan, { groupId: group.id, area: group.area, volume: group.volume });
-    }
-    const comfortEnhancement = radiator ? selectedFan === undefined ? 'NONE' as const : selectedFan
+    const comfortEnhancement = radiator ? captureHouseCeilingFans(input, 'comfortEnhancement') ?? 'NONE'
       : captureOwnedField<'NONE'>(input, 'comfortEnhancement', 'comfortEnhancement');
     const storageSelected = Object.getOwnPropertyDescriptor(input, 'directJouleTank')?.value !== undefined;
     const directJouleTank = storageSelected ? captureOwnedField<DhDirectJouleTankSystem>(input, 'directJouleTank', 'directJouleTank') : undefined;
@@ -927,12 +907,9 @@ function runResidentialDhUnscoped<S extends DhExtractionStartupState, V extends 
       throw new Error('The comfortProfile with every hypothesis requires fixed single-flow extraction or double flow. Assessed hygro is unsupported.');
     }
   }
-  // REQ-055/078: separate DAY/NIGHT rooms require an uncooled house with Joule heating and instantaneous Joule ECS.
-  if (ensembleDeclaration !== undefined && (actualZone.usage !== UsageType.SINGLE_FAMILY_HOUSE || actualZone.isCooled ||
-      shared || separateTank || airToAirDeclaration !== undefined || heatingOnly !== undefined || gasInput !== undefined || sharedGasInput !== undefined || standaloneGasInput !== undefined || manualLogInput !== undefined || pelletInput !== undefined || input.installedCooling !== undefined ||
-      input.emitter.kind !== 'CONVENTIONAL_SINGLE_JOULE' || !('domesticHotWater' in input) ||
-      input.domesticHotWater.kind !== 'SINGLE_DWELLING_INSTANTANEOUS_JOULE'))
-    throw new Error('Separate DAY/NIGHT ensemble requires uncooled MI ordinary Joule heating and independent instantaneous Joule ECS.');
+  // AMB-106: fans in several rooms are admitted wherever a single fan is.
+  if (ensembleDeclaration !== undefined && (actualZone.usage !== UsageType.SINGLE_FAMILY_HOUSE || manualLogInput !== undefined || pelletInput !== undefined))
+    throw new Error('Fans in several rooms require an individual house without a log or pellet stove.');
   const circuitResolution = shared ? resolveSiteHeatingCircuit(input.hydraulic, actualBuilding.location, input.siteAltitude) : undefined;
   const installationResolution = heatingOnly === undefined ? undefined
     : resolveHeatingOnlyAirWaterInstallation(heatingOnly.heatingInstallation, actualBuilding.location, input.siteAltitude);
@@ -1249,8 +1226,8 @@ function runResidentialDhUnscoped<S extends DhExtractionStartupState, V extends 
     }
   }
   // REQ-055/078: bounded shared composition reuses the same native DAY/manual law and first-OFF heat lag.
-  if (shared && input.comfortEnhancement !== 'NONE' &&
-      (singleFan?.count !== 1 || singleFan.period !== 'DAY' || singleFan.control !== 'MANUAL')) {
+  if (shared && singleFan !== undefined &&
+      (singleFan.count !== 1 || singleFan.period !== 'DAY' || singleFan.control !== 'MANUAL')) {
     throw new Error('Shared HP ceiling-fan composition requires one complete explicitly declared manual DAY fan.');
   }
   const fan = singleFan === undefined ? undefined : (() => {
@@ -1726,7 +1703,7 @@ function runResidentialDhUnscoped<S extends DhExtractionStartupState, V extends 
   let previousOperative = initialOperative;
   let previousFanState = fan?.initialState;
   let previousEnsembleState = fanEnsemble?.initialState;
-  let previousEnsembleHeat = fanEnsemble === undefined ? undefined : { day: watts(0), night: watts(0) };
+  let previousEnsembleHeat = ensembleDeclaration?.types.map(() => watts(0));
   let previousFanHeat = firstFanHeat;
   const radiantNetwork = startupFan === undefined ? undefined : new RCNetwork3Node(inertia.area, resolvedInertia.dailyCapacityPerArea);
   const inertiaHistory = new DhAdditionalInertiaHistory({ groupId: group.id, initialDailyMass: state.mass });
@@ -1744,7 +1721,7 @@ function runResidentialDhUnscoped<S extends DhExtractionStartupState, V extends 
     readonly heatingAuthorized: boolean; readonly ceilingFan?: FanHour;
     readonly ceilingFanEnsemble?: ReturnType<NonNullable<typeof fanEnsemble>['evaluate']> & {
       readonly rawComfortTemperature: Kelvin; readonly correctedComfortTemperature: Kelvin;
-      readonly injectedTypeHeat: { readonly day: Watts; readonly night: Watts } } }> = [];
+      readonly injectedTypeHeat: readonly Watts[] } }> = [];
   const dhHours: GroupDhHour[] = [];
   // Internal reference and sensitivity runs retain the full graph when called without options.
   const retainHourly = recording === undefined || recording.retainHourly;
@@ -1807,7 +1784,7 @@ function runResidentialDhUnscoped<S extends DhExtractionStartupState, V extends 
         rawComfortLimit: forcing.control.rawComfortTemperatureKelvin, previousState: previousEnsembleState,
         previousEndpoint: { groupId: group.id, endHour: iteration, operativeTemperature: previousOperative,
           airTemperature: state.air, radiantTemperature: radiant } });
-      ceilingFanEnsemble = { ...produced, injectedTypeHeat: { ...previousEnsembleHeat },
+      ceilingFanEnsemble = { ...produced, injectedTypeHeat: previousEnsembleHeat,
         rawComfortTemperature: forcing.control.rawComfortTemperatureKelvin,
         correctedComfortTemperature: kelvin(forcing.control.rawComfortTemperatureKelvin + produced.comfortCorrection) };
     }
@@ -1820,8 +1797,7 @@ function runResidentialDhUnscoped<S extends DhExtractionStartupState, V extends 
     }
     if (ceilingFanEnsemble !== undefined) {
       previousEnsembleState = ceilingFanEnsemble.state;
-      previousEnsembleHeat = { day: ceilingFanEnsemble.types.day.recoveredForNextHour,
-        night: ceilingFanEnsemble.types.night.recoveredForNextHour };
+      previousEnsembleHeat = ceilingFanEnsemble.types.map(type => type.recoveredForNextHour);
       previousFanHeat = ceilingFanEnsemble.recoveredForNextHour;
     }
     state = result.state;

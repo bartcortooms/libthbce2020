@@ -243,10 +243,34 @@ export function declaration(model: Study): StudyDeclaration {
   return structuredClone(input) as unknown as StudyDeclaration
 }
 
+/**
+ * A declaration saved before 0.8.0 has one type of fan `day` and one type `night`, each with one `servedRoom`.
+ * They become the list `types`, and their sources follow (AMB-106).
+ */
+function listFanTypes(declaration: StudyDeclaration): StudyDeclaration {
+  const { installation, assumptions } = declaration
+  if (!Array.isArray(installation?.components) || !Array.isArray(assumptions)) return declaration
+  const at = installation.components.findIndex(component => component?.kind === 'CEILING_FAN_ENSEMBLE')
+  const fan = (installation.components[at] as { fan?: unknown } | undefined)?.fan as Record<string, unknown> | undefined
+  if (!fan || 'types' in fan || ![fan.day, fan.night].every(type => type !== null && typeof type === 'object' && 'servedRoom' in type)) return declaration
+  const { day, night, ...ensemble } = fan
+  const types = [day, night].map(type => {
+    const { servedRoom, ...product } = type as Record<string, unknown>
+    return { ...product, servedRooms: [servedRoom] }
+  })
+  const prefix = `installation.components[${at}].fan.`
+  const moved = (path: string) => !path.startsWith(prefix) ? path
+    : prefix + path.slice(prefix.length).replace(/^day\b/, 'types[0]').replace(/^night\b/, 'types[1]').replace(/\.servedRoom\b/, '.servedRooms[0]')
+  return {
+    ...declaration, assumptions: assumptions.map(item => ({ ...item, inputPath: moved(item.inputPath) })),
+    installation: { ...installation, components: installation.components.map((component, i) => i === at ? { ...component, fan: { ...ensemble, types } } : component) }
+  } as unknown as StudyDeclaration
+}
+
 /** Advanced input with explicit service bindings, per-mode starts and envelope inventories. */
 export function compileDeclaration(input: StudyDeclaration, climate: Climate): Study {
   return guarded(() => {
-    const captured = snapshot(input, 'declaration')
+    const captured = listFanTypes(snapshot(input, 'declaration'))
     requireKeys(captured, declarationKeys)
     distinguishWindows(captured)
     matchSite(captured.building?.location, 'building.location', climate)
