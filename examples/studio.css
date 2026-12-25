@@ -117,6 +117,8 @@ tr > :first-child { text-align: left; padding-left: 0; }
 .verdictLine h1 { font: 500 var(--t-title)/1.2 var(--text); letter-spacing: -.012em; text-wrap: pretty; }
 .verdictLine h1:focus, #sheet-title:focus { outline: none; }
 .verdictLine p { font-size: var(--t-small); color: var(--soft); }
+/* The next step of an estimate stands on the line of the small words, which keeps its height. */
+.verdictLine > p:has([data-key="next"]) { overflow: visible; } .verdictLine [data-key="next"] { font-size: var(--t-small); position: relative; min-height: 32px; margin-top: 4px; padding: 4px 12px; }
 .exactly { font-size: var(--t-small); color: var(--accent); }
 
 .tab { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 0 10px; text-align: left; }
@@ -149,7 +151,7 @@ tr > :first-child { text-align: left; padding-left: 0; }
   #rail { position: sticky; top: 0; align-self: start; height: 100vh; display: flex; flex-direction: column; background: var(--raised); min-width: 0; }
   #top { flex: none; height: 48px; padding: 0 14px 0 var(--side); } .brand b i { display: none; }
   /* Three lines of headline fit: whatever it says, the figures under it stay where they are. */
-  #verdict { flex: none; padding: 2px var(--side) 0; } .verdictLine { min-height: 136px; display: flex; flex-wrap: wrap; align-content: start; align-items: baseline; gap: 3px 14px; }
+  #verdict { flex: none; padding: 2px var(--side) 0; } .verdictLine { min-height: 152px; display: flex; flex-wrap: wrap; align-content: start; align-items: baseline; gap: 3px 14px; }
   .verdictLine h1 { flex: 1 1 100%; margin-top: 6px; } .verdictLine > p { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
   /* The settings under it name the place and the house. */
   #tabs { flex: none; display: grid; }
@@ -173,7 +175,7 @@ tr > :first-child { text-align: left; padding-left: 0; }
 }
 /* A low screen: what is around the picture stands closer. */
 @media (min-width: 960px) and (max-height: 830px) {
-  #top { height: 40px; } #verdict { padding-top: 0; } .verdictLine { min-height: 126px; } .houses > button, .houseActs > summary { height: 36px; } .portrait { width: 40px; height: 26px; } .verdictLine h1 { font-size: var(--t-title); line-height: 1.15; }
+  #top { height: 40px; } #verdict { padding-top: 0; } .verdictLine { min-height: 148px; } .houses > button, .houseActs > summary { height: 36px; } .portrait { width: 40px; height: 26px; } .verdictLine h1 { font-size: var(--t-title); line-height: 1.15; }
   .tab { padding-block: 6px; } .tabValue b { font-size: var(--t-large); } .gauge { margin: 4px 0 2px; } .standing { font-size: var(--t-small); }
   #stage { padding-top: 13px; } .half figcaption { height: 26px; }
   .sum { margin-top: 0; } .sumBar { height: 22px; margin-top: 19px; } .sumFoot { min-height: 16px; padding-top: 1px; }
@@ -872,7 +874,7 @@ select, .rsee input { padding: 6px 8px; }
   /* Here the exact amounts unfold in the page, as all that unfolds. */
   .pop.exactly:not([open]) > summary::before { content: "+"; } .pop.exactly[open] > summary::before { content: "−"; } .pop.exactly > summary::after { content: none; }
   .exactly { font-size: var(--t-small); } .exactly[open] { flex: 1 1 100%; } .exactly summary { padding-block: 12px; margin-block: -12px; } .exactly[open] summary { margin-bottom: 0; }
-  .verdictLine { flex-wrap: wrap; gap: 2px 12px; }
+  .verdictLine { flex-wrap: wrap; gap: 2px 12px; } .verdictLine.ofMine { min-height: 142px; align-content: start; } .verdictLine [data-key="next"]::after { content: ""; position: absolute; inset: -6px 0; }
   .pop > .readings { position: static; width: auto; max-width: none; flex-flow: row wrap; border: 0; box-shadow: none; background: none; padding: 5px 0; }
   /* While a setting is chosen the house stays whole above the choices: its title and tools step aside. */
   [data-sheet="house"] #top, [data-sheet="house"] #verdict, [data-sheet="house"] .stageHead, [data-sheet="house"] #image > .changeOver, [data-sheet="house"] .tab .standing { display: none; } [data-sheet="house"] .tab { padding-bottom: 3px; } [data-sheet="house"] .strip { position: static; }
@@ -975,7 +977,7 @@ select, .rsee input { padding: 6px 8px; }
   /* The choice in use has the ring that marks the figure before on its bar. */
   .choiceRow .optionWords b:has(small)::after { content: ""; display: inline-block; width: 7px; height: 7px; margin-left: 6px; border: 2px solid var(--ink); border-radius: 50%; vertical-align: 1px; }
   .choiceRow .optionWords small, .choiceRow .cell:not(.on), .choiceRow .cell.max { display: none; } .choiceRow .cell.on::before { content: attr(data-of) " "; font-weight: 400; } .choiceRow .cannot { grid-column: 1; justify-self: start; }
-  .chosen { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; font-size: var(--t-small); color: var(--soft); } .chosen .link { position: relative; z-index: 1; flex: none; min-height: 44px; margin-block: -6px -20px; padding-block: 6px 20px; } .chosen .link::before { content: "+ "; } .chosen .link[aria-expanded="true"]::before { content: "− "; }
+  .chosen { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; font-size: var(--t-small); color: var(--soft); } .chosen .link { position: relative; z-index: 1; flex: none; min-height: 44px; margin-block: -6px -20px; padding-block: 6px 20px; } .knownHere .link { position: relative; z-index: 2; } .chosen .link::before { content: "+ "; } .chosen .link[aria-expanded="true"]::before { content: "− "; }
   .choose:has(.trial) .chosen > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .choiceNote { font-size: var(--t-small); color: var(--ink) !important; margin: 4px 0 0 !important; }
   #aside .choose .trial { padding: 6px 0 0; } .see { padding: 8px 0; } .see .link { min-height: 44px; margin-block: -12px; } #aside .choose .replies { margin-inline: -14px; padding-inline: 14px; } #aside .trial .fold { border: 0; }
