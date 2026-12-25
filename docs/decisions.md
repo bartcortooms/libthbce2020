@@ -15,6 +15,7 @@ The table uses **PDF page numbers** in the ministry file. Search by equation if 
 | Where does the full-load COP come from? | [p. 763 · Eq. 1239](https://rt-re-batiment.developpement-durable.gouv.fr/IMG/pdf/annexeiii_arrete_4_aout_2021_complet_compresse.pdf#page=763) | [Heat pumps](air-water-hour.md) |
 | How much time remains for heating after hot water? | [p. 814 · Eq. 1294](https://rt-re-batiment.developpement-durable.gouv.fr/IMG/pdf/annexeiii_arrete_4_aout_2021_complet_compresse.pdf#page=814) | [One mixed hour](air-water-hour.md) |
 | Why does a tank lose heat with closed taps? | [p. 1092 · Eq. 1771](https://rt-re-batiment.developpement-durable.gouv.fr/IMG/pdf/annexeiii_arrete_4_aout_2021_complet_compresse.pdf#page=1092) | [Cylinder heat balance](storage.md) |
+| When does the pump of solar collectors run? | [p. 1169 · Eqs. 1966–1970](https://rt-re-batiment.developpement-durable.gouv.fr/IMG/pdf/annexeiii_arrete_4_aout_2021_complet_compresse.pdf#page=1169) | [Solar water heater](solar-water.md) |
 | What does the thermostat remember? | [p. 1110 · Eq. 1814](https://rt-re-batiment.developpement-durable.gouv.fr/IMG/pdf/annexeiii_arrete_4_aout_2021_complet_compresse.pdf#page=1110) | [Initial state in the comparison](validation.md#additional-equipment-cases) |
 | Why can Cep include cooling when there is no machine? | [p. 1385 · Eq. 2494](https://rt-re-batiment.developpement-durable.gouv.fr/IMG/pdf/annexeiii_arrete_4_aout_2021_complet_compresse.pdf#page=1385) | [Energy conversion](energy.md) |
 
@@ -26,7 +27,7 @@ A check mark in a code comment marks a source rule, a clipboard a clarification,
 
 - [Envelope, heat balance, loads and windows](choices-envelope.md) covers AMB-004 through AMB-040, AMB-083 through AMB-087, AMB-093 through AMB-095, AMB-097, and AMB-101 through AMB-105.
 - [Controls, seasons and comfort](choices-comfort.md) covers AMB-042 through AMB-058, AMB-099, AMB-106, AMB-130 through AMB-132, and AMB-088: [every group has a cooling season in Th-D](choices-comfort.md#every-group-has-a-cooling-season-in-th-d-amb-088), decided on 23 December 2026.
-- [Equipment, energy accounting and reporting](choices-equipment.md) covers AMB-059 through AMB-082, AMB-089 through AMB-092, AMB-096, AMB-098 and AMB-100.
+- [Equipment, energy accounting and reporting](choices-equipment.md) covers AMB-059 through AMB-082, AMB-089 through AMB-092, AMB-096, AMB-098, AMB-100 and AMB-110 through AMB-129.
 
 ### Requirement index
 

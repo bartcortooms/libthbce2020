@@ -105,6 +105,9 @@ describe('BAHIA rows with extra wet rooms (AMB-132)', () => {
     expect(physics(compile(electric(main, listed(main, layout, wet, row.mouths)), climate)))
       .toMatchObject({ equivalentFlow: row.equivalentFlow, overrunFactor: cdep, module: row.smea, peakFlow: row.peak, peakHoursPerWeek: 7 })
   })
+  it('gives an earlier row with two main rooms the 15 m³/h of its bathroom: 90 + 15 + 30', () => {
+    expect(physics(compile(electric(2, listed(2, '1BATH_1WC', [0, 1, 0, 1], ['C36', 'B21', 'W13'])), climate)).peakFlow).toBe(135)
+  })
 })
 
 describe('assessed values of the author (AMB-130)', () => {

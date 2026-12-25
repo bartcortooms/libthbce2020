@@ -4,17 +4,28 @@
  */
 import { resolveJouleTankStandingLoss, JouleTankLossInputError } from '../core/thermal-model/dh-joule-storage.js';
 import { CetTankFieldError, prepareThermodynamicWaterHeaterStorage, type ThermodynamicWaterHeaterStorageSystem } from '../core/thermal-model/dh-indirect-hp-storage.js';
+import { AIR_OF_UNHEATED_SPACE, isAtPlace, tankPlaceIssue, type TankPlace } from '../core/thermal-model/tank-place.js';
 import { idcetIdleRatioIssue } from '../core/generation/ecs-only-air-heat-pump.js';
 import { extraThermodynamicWaterHeaterField } from '../simulation/thermodynamic-water-heater-tank-hour.js';
 import { ConsumerInputError, sameDeclaration } from './consumer-input.js';
 import type { ResidentialUnsupportedReason } from '../authoring/residential-evaluation-types.js';
 
-/** Actual direct-Joule storage declarations are checked before annual execution. */
+/** AMB-116 and AMB-117: a separate tank, and the pipe outside the heated volume that goes with it. */
+function tankPlaceReason(assembly: object, path: string): ResidentialUnsupportedReason | undefined {
+  const { location, secondary } = assembly as { location?: unknown; secondary?: { outsidePipe?: unknown } | null };
+  const issue = tankPlaceIssue(location, secondary?.outsidePipe);
+  return issue === undefined ? undefined
+    : { code: issue.missing ? 'MISSING_INPUT' : 'INVALID_DECLARATION', inputPaths: [`${path}.${issue.field}`], message: issue.message };
+}
+
+/** The place and the standing losses of an actual direct-Joule tank are checked before annual execution. */
 export function requireJouleTankLoss(configuration: object, path: string): void {
   if (!('directJouleTank' in configuration) || configuration.directJouleTank === undefined) return;
   const assembly = configuration.directJouleTank;
   if (assembly === null || typeof assembly !== 'object' || !('tank' in assembly) ||
     assembly.tank === null || typeof assembly.tank !== 'object') return; // Existing assembly admission owns missing tanks.
+  const place = tankPlaceReason(assembly, path);
+  if (place !== undefined) throw new ConsumerInputError(place);
   const tank = assembly.tank;
   // Property-by-property boundary observation retains malformed JSON without casting it into a valid union.
   const volume = 'volume' in tank ? tank.volume : undefined;
@@ -86,17 +97,17 @@ export function assessThermodynamicWaterHeaterDeclaration(system: unknown, prefi
     ['.tank.productionType'], 'AMB-066 / REQ-095: declare type0 without an element or type1 with a complete integrated Joule element.');
   const extra = extraThermodynamicWaterHeaterField(cet);
   if (extra !== undefined) return reason('INVALID_DECLARATION', [`.${extra}`], 'REQ-082/095: the CET assembly declaration is closed.');
-  if (cet.location !== 'HEATED_VOLUME' || cet.tank?.position?.kind !== 'HEATED_VOLUME') {
-    return reason('UNSUPPORTED_RESIDENTIAL_SCOPE', ['.location', '.tank.position'],
-      'Only a thermodynamic water heater installed inside the heated volume is admitted.');
-  }
+  const place = tankPlaceReason(cet, prefix);
+  if (place !== undefined) return place;
+  if (!isAtPlace(cet.tank?.position, cet.location as TankPlace))
+    return reason('INVALID_DECLARATION', ['.location', '.tank.position'], 'The water heater and its tank must stand in the same place.');
   const generator = cet.generator;
   if (!generator || typeof generator !== 'object' || Array.isArray(generator) || generator.kind !== 'EXTERIOR_AIR_THERMODYNAMIC_WATER_HEATER') {
     return reason('MISSING_INPUT', ['.generator'], 'Supply the actual exterior-air thermodynamic generator declaration.');
   }
   if (generator.upstreamSource !== 'EXTERIOR_AIR') {
     return reason(generator.upstreamSource === undefined ? 'MISSING_INPUT' : 'UNSUPPORTED_RESIDENTIAL_SCOPE', ['.generator.upstreamSource'],
-      'Only exterior-air units (Sys_Thermo_ECS = 1, Eq1406) are admitted; ambient-air, extract-air and ground or water sources are outside this admission.');
+      'Only exterior-air units (Sys_Thermo_ECS = 1, Eq1406) are admitted; ambient-air, extract-air and ground or water sources are outside this admission. ' + AIR_OF_UNHEATED_SPACE);
   }
   if (generator.ducting !== 'NON_DUCTED') {
     return reason(generator.ducting === undefined ? 'MISSING_INPUT' : 'UNSUPPORTED_RESIDENTIAL_SCOPE', ['.generator.ducting'],
