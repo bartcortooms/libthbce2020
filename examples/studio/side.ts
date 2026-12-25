@@ -12,7 +12,7 @@ import { contextRow, inOrder, keepOrder, leaveList, leverList } from './levers.t
 import { backToList, panel } from './panel.ts'
 import { answerLine, attend, trialPanel } from './trial.ts'
 import { studyOnScreen, studySide } from './study.ts'
-import { changeBar } from './changed.ts'
+import { changeList } from './changed.ts'
 import { ownSummary } from './own-form.ts'
 import { rangeProbes } from './own-range.ts'
 import { phone } from './screen.ts'
@@ -182,8 +182,8 @@ const choice = (small: boolean, setting: Offered | '') =>
     small && setting ? [backToList('‹'), h('h2', titles(startOf(setting).inputs)[setting])] : h('h2', settingsName()),
     small ? cross(shut) : null
   )
-/** What was changed, over the list. On a phone it stands over the picture, which stays in sight. */
-const changesHere = (small: boolean, setting: string) => (small || setting ? null : changeBar())
+/** What was changed, over the settings and their choices. On a phone it stands over the picture, which stays in sight. */
+const changesHere = (small: boolean) => (small ? null : changeList())
 export function renderSide() {
   if (state.panel && !settingsOf(state.inputs).includes(state.panel as Offered)) state.panel = ''
   const small = phone(),
@@ -197,14 +197,15 @@ export function renderSide() {
     leaveList()
     keepOrder(startOf(setting))
   }
-  const answer = trialPanel(),
+  // On a computer the answer stands over the picture that shows it. While a house is described there is none.
+  const answer = small || state.describing ? trialPanel() : null,
     // On a phone the answer comes right under the choices of its setting, and over the list one line leads to it.
     here = open && state.trial?.setting === setting,
     over = open && answer && !here ? waiting() : null
   show(
     root,
     choice(small, setting),
-    changesHere(small, setting),
+    changesHere(small),
     h('div.sideScroll', over, setting ? panel(setting, here ? answer : null) : house(root)),
     open ? null : answer
   )

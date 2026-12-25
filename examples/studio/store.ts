@@ -2,6 +2,7 @@
 // on screen. The year itself is calculated in worker.ts. Everything on screen is drawn from here after each change.
 import { defaults } from './model.ts'
 import { changesBetween } from './changes.ts'
+import type { Change } from './changes.ts'
 import { withGlass } from './glazing.ts'
 import { plain } from './messages.ts'
 import { decide, decisions } from './own.ts'
@@ -74,6 +75,22 @@ export function ahead() {
   return figures?.values.bbio === undefined ? undefined : figures
 }
 export const changes = () => (state.before ? changesBetween(state.before.inputs, state.inputs) : [])
+/** The house that every change is counted from, also while the picture compares with the house just before the last one. */
+const firstInputs = () => {
+  const { trial, before } = state
+  return trial ? (trial.origin.before ?? trial.origin.from ?? { inputs: trial.from }).inputs : before?.inputs
+}
+/** Every change since the starting house, the one just made included. */
+export function allChanges() {
+  const start = firstInputs()
+  return start ? changesBetween(start, state.inputs) : []
+}
+/** Whether other changes came before the one just made. */
+export const hasEarlier = () => {
+  const { trial } = state,
+    start = trial && firstInputs()
+  return Boolean(trial && start && changesBetween(start, trial.from).length)
+}
 
 // ---- The year of the house on screen
 /**
@@ -268,6 +285,27 @@ export function keep() {
   const from = state.trial?.origin.from
   keepTrial()
   if (from) begin()
+}
+/** The change just made needs no answer: it joins the others when the visitor goes on. On a described house it is a fact. */
+export function goOn() {
+  if (!state.trial) return
+  if (state.describing) fromHere()
+  else keep()
+}
+/** Takes one change back, whether it is the last one or an earlier one. */
+export function takeBack({ key, back }: Change) {
+  const { trial } = state,
+    start = firstInputs(),
+    earlier = trial && start && changesBetween(start, trial.from).some(item => item.key === key)
+  if (trial && !earlier && changesBetween(trial.from, trial.to).some(item => item.key === key)) return giveBack()
+  change(back)
+}
+/** Back to the starting house, whatever was changed since. */
+export function restart() {
+  keepTrial()
+  if (state.before) return undoAll()
+  // After a reload the starting house can still be without its year.
+  if (base) byHand({ inputs: base.inputs, files: base.files })
 }
 /** The first year of the page. */
 export const runNow = () => replace(state.inputs)

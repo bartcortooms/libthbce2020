@@ -110,6 +110,10 @@ const weather = '<script id="open-weather" type="application/json">' + JSON.stri
 // What others wrote and the page carries comes with its licence: the typefaces, and the libraries that draw the model and
 // keep its words and controls up to date.
 licences.push('three.js\n' + (await readFile('node_modules/three/LICENSE', 'utf8')))
+licences.push(
+  'Radix Themes, whose scales and controls the page follows\n' +
+    (await readFile('examples/studio/RADIX-LICENSE.txt', 'utf8'))
+)
 licences.push('Preact\n' + (await readFile('node_modules/preact/LICENSE', 'utf8')))
 const notices = '<script type="text/plain" id="licenses">' + licences.join('\n') + '</script>'
 

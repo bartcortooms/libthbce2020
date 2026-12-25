@@ -97,7 +97,8 @@ let width = el('image').clientWidth,
   height = innerHeight
 new ResizeObserver(() => {
   const now = el('image').clientWidth
-  if (now && now !== width) draw()
+  // In the next frame: a picture that is drawn while the browser measures changes what it measures, which it reports as an error.
+  if (now && now !== width) requestAnimationFrame(() => draw())
   width = now
 }).observe(el('image'))
 addEventListener('resize', () => {
@@ -110,7 +111,7 @@ addEventListener('hashchange', restoreFromLink)
 catchDrops()
 /** What lies open over the page closes on a click elsewhere or with Escape. On a phone all but what the houses offer opens inside the page. */
 const closeDetails = (except?: EventTarget | null) =>
-  document.querySelectorAll('#verdict .pop[open]').forEach(node => {
+  document.querySelectorAll('#verdict .pop[open], #image .pop[open]').forEach(node => {
     if ((phone() && !node.matches('.houseActs')) || node.contains(except as Node)) return
     const held = node.contains(document.activeElement)
     ;(node as HTMLDetailsElement).open = false
