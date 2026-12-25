@@ -94,7 +94,7 @@ functions:
 
 inputs:
   conditions: { unit: choice, one_of: [C-clim, C-ch, E], meaning: 'the conditions for which the factor is asked (p. 70). C-ch: energy, rooms without cooling, heating season only. C-clim: energy, cooled rooms, whole year. E: summer comfort' }
-  slats: { unit: choice, one_of: [own, typical], meaning: 'typical for the slats of Figure 115 (p. 212), whose results are printed. own for all others. See the readings typical-slats and which-slats-are-typical' }
+  slats: { unit: choice, one_of: [own, typical], meaning: 'typical for the slats of Figure 115 (p. 212), whose results are printed. own for all others. With typical the transmissions and the hours have no effect, but what is given must still be valid. See the readings typical-slats and which-slats-are-typical' }
   L: { unit: m, meaning: width of the window }
   H: { unit: m, meaning: height of the window }
   d_pext: { unit: m, meaning: 'how far the outer face of the glass lies behind the outer face of the wall, insulation included (p. 204). 0 if it is flush' }
@@ -106,7 +106,7 @@ inputs:
   tau_30: { unit: '1', meaning: 'the same at 30°' }
   tau_45: { unit: '1', meaning: 'the same at 45°' }
   tau_60: { unit: '1', meaning: 'the same at 60°' }
-  tau_75: { unit: '1', meaning: 'the same at 75°. At 90° it is 0 by convention (p. 209)' }
+  tau_75: { unit: '1', meaning: 'the same at 75°. From there a straight line goes to 0 at 90°, by convention (p. 209)' }
   tau_ciel: { unit: '1', meaning: 'share of the diffuse sunlight from the sky that they let through, printed τe,dif-ciel-h' }
   tau_sol: { unit: '1', meaning: 'share of the sunlight reflected by the ground that they let through, printed τe,ref-sol-h' }
   t: { unit: '1', per: hour, meaning: 'number of the hour in the year, 1 to 8760. The page does not say by which clock. It makes no difference: the periods of Table 35 begin and end at midnight, without sun. The list can be empty for typical slats' }
@@ -115,7 +115,7 @@ inputs:
   I_Dn: { unit: W/m**2, per: hour, meaning: 'direct sunlight on a surface that faces the sun, in the weather of zone H2b (Tours), wherever the building stands (p. 210). See the reading weather-of-the-summer' }
 
 equations:
-  omega: { unit: '1', per: hour, eq: '203', page: 210, is: 'min(90, acos(cos(gamma * pi() / 180) * cos((psi - theta) * pi() / 180)) * 180 / pi())', meaning: 'angle between the sunlight and the line straight out of the wall, in degrees. 90 if the sun is behind the wall' }
+  omega: { unit: '1', per: hour, eq: '203', page: 210, is: 'min(90, acos(cos(gamma * pi() / 180) * cos((psi - theta) * pi() / 180)) * 180 / pi())', meaning: 'angle between the sunlight and the line straight out of the wall, in degrees. 90 if the sun is behind the wall. A sun exactly beside the wall counts as behind it. Floating-point numbers can give a cosine of about 1e-16 there: treat it as 0' }
   D_rp: { unit: W/m**2, per: hour, eq: '204', page: 210, is: I_Dn * (cos(omega * pi() / 180) if omega < 90 else 0), meaning: 'direct sunlight on the slats. The cosine of 90° is written as 0, so that no rounding is left' }
   eta: { unit: '1', per: hour, eq: '205', page: 210, is: atan(tan(gamma * pi() / 180) / cos((psi - theta) * pi() / 180)) * 180 / pi() if omega < 90 else 90, meaning: 'height of the sun in the plane across the slats (profile angle), in degrees. See the reading sun-behind-the-wall' }
   tau_dir:
@@ -285,7 +285,7 @@ readings:
       the-results:
         says: The two factors of reveal and slats together, at the end.
       each-factor:
-        says: The factors of the slats alone too, before they are multiplied by those of the reveal.
+        says: The factors of the slats alone too, before they are multiplied by those of the reveal. This first rounding sends a half up and has no `marge`, also with the option down of half-way.
         sets:
           F_dir_brut: F_enc_dir * floor(F_BS_dir / pas + 1 / 2) * pas
           F_dif_brut: F_enc_dif * floor(F_BS_dif / pas + 1 / 2) * pas

@@ -196,7 +196,7 @@ readings:
       straight-line:
         says: A straight line, for each of them.
       nearest-value:
-        says: The nearest printed value. Halfway, the next one.
+        says: The nearest printed value, for the length, the angle of the shade, the form and the orientation. Halfway, the next one. The slope of the window in Table 43 keeps its straight line.
         sets:
           part_forme: floor(1 / 2 + ((K_table - K_first) / (K_middle - K_first) if forme == 1 else (K_table - K_middle) / (K_last - K_middle)))
           part_rang: floor(1 / 2 + (r_table / r_half if rang == 1 else (r_table - r_half) / (r_last - r_half)))

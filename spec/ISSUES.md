@@ -25661,7 +25661,7 @@ Status: No official answer known. The two differ by 0.025 at most.
 [Daylight through a window behind fixed slats](components/fixed-slats-and-daylight.yaml), `what-is-rounded` · p. 223, the sentence on rounding
 
 - `the-results` **(chosen)**: The two factors of wall and slats together, at the end.
-- `each-factor`: The factors of the slats alone too, before they are multiplied by those of the wall.
+- `each-factor`: The factors of the slats alone too, before they are multiplied by those of the wall. This first rounding sends a half up and has no `marge`, also with the option down of half-way.
 
 Status: No official answer known.
 
@@ -25697,7 +25697,7 @@ Status: Page 211 settles it.
 [Sunlight through a window behind fixed slats](components/fixed-slats-and-sunlight.yaml), `what-is-rounded` · p. 209, the sentence on rounding
 
 - `the-results` **(chosen)**: The two factors of reveal and slats together, at the end.
-- `each-factor`: The factors of the slats alone too, before they are multiplied by those of the reveal.
+- `each-factor`: The factors of the slats alone too, before they are multiplied by those of the reveal. This first rounding sends a half up and has no `marge`, also with the option down of half-way.
 
 Status: No official answer known.
 
@@ -28050,7 +28050,7 @@ Status: The text itself settles it, though the table does not say it in so many 
 [Daylight through a window below a projecting shade](components/projecting-shade-and-daylight.yaml), `between-the-values` · §3.3.3.2, p. 219
 
 - `straight-line` **(chosen)**: A straight line, for each of them.
-- `nearest-value`: The nearest printed value. Halfway, the next one.
+- `nearest-value`: The nearest printed value, for the length, the angle of the shade, the form and the orientation. Halfway, the next one. The slope of the window in Table 43 keeps its straight line.
 
 Status: Page 219 settles it.
 
@@ -28068,7 +28068,7 @@ Status: Page 219 settles it.
 [Sunlight through a window below a projecting shade](components/projecting-shade-and-sunlight.yaml), `between-the-values` · §3.3.2.3, p. 203
 
 - `straight-line` **(chosen)**: A straight line, for each of them.
-- `nearest-value`: The nearest printed value. Halfway, the next one.
+- `nearest-value`: The nearest printed value, for the length, the angle of the shade, the form and the orientation. Halfway, the next one. The slope of the window in Table 28 keeps its straight line.
 
 Status: Page 203 settles it.
 

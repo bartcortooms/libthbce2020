@@ -59,7 +59,7 @@ functions:
   near: { of: { x: '1', head: '1' }, unit: '1', basis: 'The straight line of p. 224', is: 'max(0, 1 - abs(x - head) / step)', meaning: how much the value at this height of Table 48 counts }
 
 inputs:
-  slats: { unit: choice, one_of: [own, typical], meaning: 'typical for the slats of Figure 124 (p. 226: 15 cm wide, 1 cm thick, 30 cm apart, at 45°, reflecting 0.4), whose results are printed. own for all others. See the reading typical-slats, and which-slats-are-typical in fixed-slats-and-sunlight' }
+  slats: { unit: choice, one_of: [own, typical], meaning: 'typical for the slats of Figure 124 (p. 226: 15 cm wide, 1 cm thick, 30 cm apart, at 45°, reflecting 0.4), whose results are printed. own for all others. With typical the transmissions and the hours have no effect, but what is given must still be valid. See the reading typical-slats, and which-slats-are-typical in fixed-slats-and-sunlight' }
   L: { unit: m, meaning: width of the window }
   H: { unit: m, meaning: height of the window }
   e: { unit: m, meaning: 'thickness of the wall around the window, from its inner to its outer face, insulation included (p. 220)' }
@@ -71,7 +71,7 @@ inputs:
   tau_30: { unit: '1', meaning: 'the same at 30°' }
   tau_45: { unit: '1', meaning: 'the same at 45°' }
   tau_60: { unit: '1', meaning: 'the same at 60°' }
-  tau_75: { unit: '1', meaning: 'the same at 75°. At 90° it is 0 by convention (p. 224)' }
+  tau_75: { unit: '1', meaning: 'the same at 75°. From there a straight line goes to 0 at 90°, by convention (p. 224)' }
   tau_ciel: { unit: '1', meaning: 'share of the diffuse light from the sky that they let through, printed τv,dif-ciel-h' }
   tau_sol: { unit: '1', meaning: 'share of the light reflected by the ground that they let through, printed τv,ref-sol-h' }
   t: { unit: '1', per: hour, meaning: 'number of the hour in the year, 1 to 8760. Every hour counts (p. 225). The list can be empty for typical slats' }
@@ -80,7 +80,7 @@ inputs:
   E_Dn: { unit: lx, per: hour, meaning: 'direct light of the sun on a surface that faces it, in the weather of zone H2b (Tours), wherever the building stands (p. 224)' }
 
 equations:
-  omega: { unit: '1', per: hour, eq: '218', page: 224, is: 'min(90, acos(cos(gamma * pi() / 180) * cos((psi - theta) * pi() / 180)) * 180 / pi())', meaning: 'angle between the light and the line straight out of the wall, in degrees. 90 if the sun is behind the wall' }
+  omega: { unit: '1', per: hour, eq: '218', page: 224, is: 'min(90, acos(cos(gamma * pi() / 180) * cos((psi - theta) * pi() / 180)) * 180 / pi())', meaning: 'angle between the light and the line straight out of the wall, in degrees. 90 if the sun is behind the wall. A sun exactly beside the wall counts as behind it. Floating-point numbers can give a cosine of about 1e-16 there: treat it as 0' }
   E_rp: { unit: lx, per: hour, eq: '219', page: 224, is: E_Dn * cos(theta * pi() / 180), meaning: 'direct light on the slats. See the reading angle-in-formula-219' }
   eta: { unit: '1', per: hour, eq: '220', page: 224, is: atan(tan(gamma * pi() / 180) / cos((psi - theta) * pi() / 180)) * 180 / pi() if omega < 90 else 90, meaning: 'height of the sun in the plane across the slats (profile angle), in degrees. 90 if the sun is behind the wall, where the formula has no use' }
   tau_dir:
@@ -226,7 +226,7 @@ readings:
       the-results:
         says: The two factors of wall and slats together, at the end.
       each-factor:
-        says: The factors of the slats alone too, before they are multiplied by those of the wall.
+        says: The factors of the slats alone too, before they are multiplied by those of the wall. This first rounding sends a half up and has no `marge`, also with the option down of half-way.
         sets:
           F_dir_brut: F_enc_dir * floor(F_BS_dir / pas + 1 / 2) * pas
           F_dif_brut: F_enc_dif * floor(F_BS_dif / pas + 1 / 2) * pas
