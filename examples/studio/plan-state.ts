@@ -2,7 +2,7 @@
 // made on a copy, checked, and given to the page as an answer about the house, like those of the form.
 import { L } from './i18n.ts'
 import { draw, state } from './store.ts'
-import { describe, describedBy, levelsOf, objection, roomFor, write } from './own.ts'
+import { checkPlan, describe, describedBy, levelsOf, objection, roomFor, write } from './own.ts'
 import { give } from './own-form.ts'
 import { floorOf, metres, nearest, openingsOf, Refused, sound, tidy } from './plan-house.ts'
 import { settleGarage } from './plan-garage.ts'
@@ -56,11 +56,31 @@ export function seen() {
 export const levelNow = (): Level | undefined => levelsOf(seen().described.answers)[desk.upstairs ? 1 : 0]
 export const roomNow = () => roomFor(seen().described.answers, seen().plan)
 
+/** An error that nobody foresaw. The visitor is told so, and the plan stays as it was. */
+class Unforeseen extends Refused {}
+function inWords(error: unknown) {
+  if (error instanceof Refused) return error
+  console.error(error)
+  return new Unforeseen(
+    L(
+      'La page n’a pas su faire ce changement : l’erreur est de notre côté. Le plan reste comme il était.',
+      'The page could not make this change: the error is on our side. The plan stays as it was.'
+    ),
+    { cause: error }
+  )
+}
 /**
  * The description after a change of the plan, or the reason why it cannot be. The change is made to the floor on screen.
  * An upper floor over the whole house gets walls of its own once one of them is moved.
  */
 export function tried(change: (floor: Floor, plan: Plan) => void, places = false): Own {
+  try {
+    return changed(change, places)
+  } catch (error) {
+    throw inWords(error)
+  }
+}
+function changed(change: (floor: Floor, plan: Plan) => void, places: boolean): Own {
   const described = describedBy(state.inputs),
     { own, answers } = described,
     plan = planBehind(described),
@@ -90,6 +110,8 @@ export function tried(change: (floor: Floor, plan: Plan) => void, places = false
     floor.openings = floor.openings.filter(({ level }) => plan.placed.includes(level))
   if (plan.garage?.assumed) settleGarage(plan)
   for (const floor of [plan, ...(plan.upper ? [plan.upper] : [])]) settleOpenings(floor, roomFor(answers, plan))
+  // Before the plan is written: its text holds no place that is far from the house.
+  checkPlan(plan, answers)
   const next = withPlan(own, plan),
     why = objection(next)
   if (why) throw new Refused(why)
@@ -100,7 +122,7 @@ export function triedValue(now: number, wanted: number, act: (value: number) => 
   try {
     return act(wanted)
   } catch (error) {
-    if (!(error instanceof Refused) || Math.abs(wanted - now) < 0.005) throw error
+    if (!(error instanceof Refused) || error instanceof Unforeseen || Math.abs(wanted - now) < 0.005) throw error
     const near = nearest(now, wanted, value => {
         try {
           return Boolean(act(value))
@@ -160,8 +182,8 @@ function orSay(act: () => void, field?: string) {
     act()
     return true
   } catch (error) {
-    if (!(error instanceof Refused)) throw error
-    Object.assign(desk, { refused: error.message, field, refusals: desk.refusals + 1, pulled: undefined })
+    const { message } = inWords(error)
+    Object.assign(desk, { refused: message, field, refusals: desk.refusals + 1, pulled: undefined })
     draw()
     return false
   }

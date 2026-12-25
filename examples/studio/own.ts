@@ -6,6 +6,7 @@ import { departments, zoneOf } from './departments.ts'
 import {
   areaOf,
   boxOf,
+  cm,
   ends,
   floorOf,
   indexOf,
@@ -13,6 +14,7 @@ import {
   innerOf,
   lengthOf,
   measuresOf,
+  reach,
   Refused,
   sideOf,
   thickOf
@@ -495,11 +497,25 @@ export const standing = (plan: DrawnPlan, answers: Answers) =>
       .map(opening => ({ floor, opening }))
   })
 /** Refuses a plan that is no whole house: no figure is given for a house with a part left out. */
-function checkPlan(plan: DrawnPlan, answers: Answers) {
+export function checkPlan(plan: DrawnPlan, answers: Answers) {
   const refuse = (words: string | undefined) => {
     if (words) throw new Refused(words)
   }
+  const { cutWidth = 0, cutDepth = 0, ...lengths } = measuresOf(plan)
+  if (
+    floorsOf({ ...answers, ...lengths, cutWidth, cutDepth }, thickOf(plan), upperOf(answers, plan)).some(
+      area => area < 1
+    )
+  )
+    refuse(
+      L(
+        'Sous les pentes, il ne resterait pas de place à plus de 1,80 m de haut.',
+        'Under the slopes no room would be left higher than 1.80 m.'
+      )
+    )
   if (upperOf(answers, plan)) refuse(upperTrouble(plan))
+  // No roof beside an upper floor rises past that floor, whatever its windows leave.
+  if ((plan.lower?.rise ?? 0) > floorM + answers.ceiling + 1e-6) tooHigh()
   refuse(garageTrouble(plan, i => isJoined(answers, plan, i), answers.ceiling, answers.storeys !== 'one'))
   for (const { floor, opening } of standing(plan, answers)) {
     const why = trouble(floor, opening, roomFor(answers, plan))
@@ -509,16 +525,29 @@ function checkPlan(plan: DrawnPlan, answers: Answers) {
       )
   }
 }
-const asWindow = (floor: Floor, up: boolean, { id, wall, kind, at, w, h, sill }: Opening): ShapeOpening => {
-  const i = indexOf(floor, wall)
+/**
+ * Where a drawn opening begins and ends for the library, which compares places exactly: 1.12 + 0.30 m is more than 1.42 m to
+ * it. What touches its neighbour or the end of its wall stays a hair away from it.
+ */
+function span(floor: Floor, { id, wall, level, at, w }: Opening) {
+  const hair = 1e-9,
+    others = floor.openings.filter(other => other.id !== id && other.wall === wall && other.level === level),
+    [first, last] = reach(floor, indexOf(floor, wall)),
+    meets = (place: number, list: number[]) => list.some(other => Math.abs(other - place) < 1e-6),
+    from = meets(at, [first, ...others.map(other => other.at + other.w)]) ? hair : 0,
+    to = meets(at + w, [last, ...others.map(other => other.at)]) ? hair : 0
+  return { startM: at + from, widthM: w - from - to }
+}
+const asWindow = (floor: Floor, up: boolean, opening: Opening): ShapeOpening => {
+  const { id, wall, kind, h, sill } = opening,
+    i = indexOf(floor, wall)
   return {
     id,
     sideId: idOf(floor, i, up),
     typeId: (kind === 'bay' ? 'clear' : 'casement') + (inner(floor, i) ? '-corner' : ''),
-    startM: at,
+    ...span(floor, opening),
     sillM: sill,
-    widthM: w,
-    heightM: h
+    heightM: sill + h > cm(sill + h) ? h - 1e-9 : h
   }
 }
 /** A window in a slope of the roof, along the slope from the inside of the wall below it. */
@@ -550,6 +579,14 @@ interface Settled {
   /** The entrance doors, in m². */
   doorM2: number
 }
+const tooHigh = () => {
+  throw new Refused(
+    L(
+      'Le toit bas passerait devant une fenêtre de l’étage, ou plus haut que lui.',
+      'The lower roof would go in front of a window of the upper floor, or higher than it.'
+    )
+  )
+}
 function lowerOf(answers: Answers, plan: DrawnPlan, upper: Floor, openings: readonly ShapeOpening[]) {
   const { ceiling, roof, pitch } = answers,
     facts = lowerFacts(upper, plan, plan.lower ?? {}, {
@@ -568,17 +605,19 @@ function lowerOf(answers: Answers, plan: DrawnPlan, upper: Floor, openings: read
         return answers[`${beside}Beside`] === 'joined' && gap < 0.005 && place > from - 0.005 && place < to + 0.005
       }
     })
-  if (facts.kind === 'attic' && facts.rise > facts.most + 1e-6)
-    throw new Refused(
-      L(
-        'Le toit bas passerait devant une fenêtre de l’étage, ou plus haut que lui.',
-        'The lower roof would go in front of a window of the upper floor, or higher than it.'
-      )
-    )
+  if (facts.kind === 'attic' && facts.rise > facts.most + 1e-6) tooHigh()
   return facts
 }
-/** Two houses that share less than a metre of wall are no longer joined ones. */
-function checkShifts(answers: Answers) {
+/** Two houses that share less than a metre of wall are no longer joined ones, and one side at least is free. */
+function checkJoined(answers: Answers) {
+  // An L has the walls of its missing corner outside.
+  if (answers.corner === 'none' && sideNames.every(name => answers[`${name}Beside`] === 'joined'))
+    throw new Refused(
+      L(
+        'Une maison jointe des quatre côtés n’aurait plus de mur dehors.',
+        'A house joined on all four sides would have no wall outside.'
+      )
+    )
   for (const name of sideNames) {
     const most = Math.round(10 * (answers[alongDepth(name) ? 'depth' : 'width'] - 1)) / 10
     if (answers[`${name}Beside`] === 'joined' && Math.abs(answers[`${name}Shift`]) > most + 1e-9)
@@ -594,7 +633,7 @@ function settled(own: Own): Settled {
   const plan = own.plan ? readPlan(own.plan) : undefined,
     answers = assume(own, plan),
     upper = upperOf(answers, plan)
-  checkShifts(answers)
+  checkJoined(answers)
   if (plan) checkPlan(plan, answers)
   const openings = windowsOf(answers, storeysOf(answers, plan), plan),
     kept = plan ? standing(plan, answers) : [],

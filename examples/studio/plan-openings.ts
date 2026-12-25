@@ -11,6 +11,8 @@ export const sizes: Record<OpeningKind, { w: number; h: number; sill: number }> 
   // The first of the ordinary sizes in the catalogue that own-glass.ts names.
   roof: { w: 0.78, h: 0.98, sill: 1.3 }
 }
+/** The narrowest and the widest window or door of a plan, in metres. */
+export const openingWidths = [0.3, 8] as const
 /** What limits an opening besides its wall. */
 export interface Room {
   ceiling: number

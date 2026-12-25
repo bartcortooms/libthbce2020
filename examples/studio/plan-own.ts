@@ -15,7 +15,7 @@ import {
   sideNames
 } from './own.ts'
 import { coveredBy } from './plan-garage.ts'
-import { sizes } from './plan-openings.ts'
+import { openingWidths, sizes } from './plan-openings.ts'
 import { merge } from './plan-upper.ts'
 import { planText, readPlan } from './plan-text.ts'
 import type { Opening, Plan, XY } from './plan-house.ts'
@@ -86,11 +86,13 @@ export function planBehind(described: Described): Plan {
     const floor = floorOf(plan, level),
       { sides = shape.sides } = shape.levels[k]
     shape.levels[k].openings.forEach(({ sideId, startM, widthM, heightM, sillM, typeId }, i) => {
-      const wall = sides.findIndex(({ id }) => id === sideId)
+      const wall = sides.findIndex(({ id }) => id === sideId),
+        // The questions spread their windows by area. That can leave a slit, or one window along a whole gable.
+        w = cm(Math.max(openingWidths[0], Math.min(widthM, openingWidths[1])))
       floor.openings.push({
         ...{ id: level[0] + i, wall: floor.walls[wall].id, level },
         kind: typeId.startsWith('clear') ? 'bay' : 'window',
-        ...{ at: cm(startM), w: cm(widthM), h: cm(heightM), sill: cm(sillM), assumed: true }
+        ...{ at: cm(startM + (cm(widthM) - w) / 2), w, h: cm(heightM), sill: cm(sillM), assumed: true }
       })
     })
     const door = level === 'ground' && assumedDoor(plan)
