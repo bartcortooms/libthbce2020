@@ -12,7 +12,7 @@ summary: >
 how_often: { is: once, because: Ours. Nothing in it changes during the year }
 how_to_use: >
   Run it once for each wall or roof of the veranda with its own orientation or slope (p. 175). The five results go to glazed-buffer-space under the same names, with the same A_ue, and U_ue also to veranda-mean-transmittance. The rules for a heated veranda are others and are not
-  covered: its walls are windows of the house, and Formulas 160 to 167 and 171 split their factors. An opaque wall without such a frame, as a low wall of masonry, has no formula in this section. Shade does not belong here: describe it to
+  covered: its walls are windows of the house, and Formulas 160 to 167 and 171 split their factors. For an opaque wall without such a frame, as a low wall of masonry, see the reading wall-without-a-frame. Shade does not belong here: describe it to
   shading-by-masks. An overhang of the veranda itself, such as its gutter, may be left out if it sticks out by less than a tenth of the height of the wall (pp. 191 and 193). What the walls can be opened (Rouv_max) is not in this section either.
   Pages, tables and formulas are those of the Th-Bat rules. Annexe III is named where it is meant.
 
@@ -51,9 +51,9 @@ inputs:
   node: { unit: choice, one_of: [corner, plain], per: profile, meaning: 'corner between two walls with another orientation or slope, plain in all other places. See the readings corner-between-two-slopes and profile-against-the-house' }
   psi_mt: { unit: W/(m*K), per: profile, from: veranda-profile-bridge, meaning: linear thermal transmittance of the whole profile }
   alpha_e_mt: { unit: '1', per: profile, meaning: 'share of the sun that the outside of the profile absorbs. 0.60 if it is not known (p. 188)' }
-  l_g: { unit: m, per: pane_edge, meaning: length of the junction }
+  l_g: { unit: m, per: pane_edge, meaning: length of the junction. See the reading length-of-an-edge }
   psi_g: { unit: W/(m*K), per: pane_edge, from: veranda-fill-junction.psi_edge, meaning: extra heat at the edge of the pane }
-  l_p: { unit: m, per: panel_edge, meaning: length of the junction }
+  l_p: { unit: m, per: panel_edge, meaning: length of the junction. See the reading length-of-an-edge }
   psi_p: { unit: W/(m*K), per: panel_edge, from: veranda-fill-junction.psi_edge, meaning: extra heat at the edge of the panel }
   l_mtf: { unit: m, per: window_edge, meaning: length of the junction }
   psi_mtf: { unit: W/(m*K), per: window_edge, from: veranda-window-junction, meaning: extra heat between the profile and the frame of the window. It is not halved at a corner }
@@ -190,7 +190,7 @@ readings:
     chosen: horizontal-below-60-degrees
     because: >
       Page 178 sends to the paragraph on vertical windows and says nothing of a slope. But the value belongs to one slope (p. 175), and p. 77 asks for a horizontal value too if a pane slopes. Page 91 has one for roof windows. Page 7 defines a
-      wall below 60° as horizontal for these rules. Annexe III takes one value for each wall of a veranda and does not adjust it, so the line of the windows is not asked for here. The heat flow in a sheet of polycarbonate follows the same rule.
+      wall below 60° as horizontal for these rules. Annexe III takes one value for each wall of a veranda and does not adjust it, so the line of the windows is not asked for here. veranda-polycarbonate asks the same for a sheet.
     status: No official answer known.
     doubt:
       level: medium
@@ -212,6 +212,53 @@ readings:
     because: >
       The words "vue des deux côtés" and "la plus petite" ask to compare two sides, as for the pane and the panel in the same list. Figures 91 and 92 (p. 177) measure the window over its fixed frame, up to the profile. The word "intérieure" is then hard to place.
     status: The definitions of Ag, Ap and At in the same list settle it.
+  bridges-beside-the-walls:
+    kind: wording
+    question: Do the profiles and junctions count in U_ue, although Annexe III leaves the thermal bridges of the glazed space out?
+    where: Formula 148, p. 178, with Annexe III, p. 125
+    options:
+      profiles-count:
+        says: Yes. Only bridges that no wall has in its U_ue are left out, such as those at the ground and at the house.
+      no-bridges:
+        says: No. U_ue has only the areas of the fillings.
+        effect: elsewhere
+        in: caller
+    chosen: profiles-count
+    because: >
+      Page 125 of Annexe III says that the thermal bridges of the space towards outdoors are not counted. Its Eq. 115 on the same page has no term for them beside U_ue. But it takes U_ue as a given value, and Formula 148 defines that value with
+      the profiles and junctions. Without them the frame would lose nothing, although A_ue includes its area.
+    status: Formula 148 is the only definition of the value that Eq. 115 takes. No official answer known.
+  length-of-an-edge:
+    kind: gap
+    question: Is the edge of a pane or panel measured on the side where it is longer?
+    where: The definitions of lg and lp, p. 178, with those for windows, p. 77
+    options:
+      longer-side:
+        says: Yes. It is the larger of the visible perimeters from both sides.
+      shorter-side:
+        says: No. It is the perimeter of the area A_g or A_p, which is the smaller one.
+        effect: elsewhere
+        in: caller
+    chosen: longer-side
+    because: >
+      Page 178 says only that it is the length of the junction. Page 77 defines the same two symbols for a window, as the largest sum of the visible perimeters, beside the same smallest area of the pane.
+    status: No official answer known for verandas.
+  wall-without-a-frame:
+    kind: gap
+    question: Which values has an opaque wall of the veranda that has no frame, such as a low wall of masonry?
+    where: Formulas 148, 158 and 168, pp. 178 to 190, with §4.3.1.3.1, pp. 257 and 258
+    options:
+      as-a-panel:
+        says: Those of a wall that is one opaque panel, with A_p = A_ue and no profile. A low wall under a frame is a panel of that wall.
+      no-sun:
+        says: Its thermal transmittance, and 0 for the sun.
+        effect: elsewhere
+        in: caller
+    chosen: as-a-panel
+    because: >
+      The section speaks only of a frame and what it holds. Annexe III counts every wall towards outdoors (p. 121), and calls a space glazed if most of its outside is glass (p. 118), so a part can be opaque. For any opaque wall Formula 259 (p. 257) gives
+      the share of the sun as absorption × transmittance × outer surface resistance. That is Formula 168, with 0.04 m²K/W (p. 258) for 1/25.
+    status: No official answer known.
   whole-node-as-one-value:
     kind: gap
     question: How do the solar factors follow if a node is calculated as one value, which the note allows?
@@ -263,8 +310,7 @@ readings:
     where: The sentence on p. 76 that sends to §3.2.17, with Table 24, p. 194
     options:
       what-the-table-lists:
-        says: >
-          What the table lists is rounded when it is handed on: areas and lengths to four decimals, linear transmittances, Uw and Up to two significant digits, Ug to one decimal. The results here are not in it: they stay as they are.
+        says: 'What Table 24 lists is rounded when it is handed on: Ug to one decimal, Uw, Up, Uf and linear transmittances to two significant digits, widths in a drawing to three, areas and lengths to four decimals. The results here stay as they are.'
       never:
         says: Nothing is rounded.
         effect: elsewhere
@@ -275,7 +321,7 @@ readings:
         in: caller
     chosen: what-the-table-lists
     because: >
-      Page 76 says that these rules are to be used when something is calculated, and the table lists values that serve only on the way to others. It has Uv of the whole veranda but not Uue of a wall, and no solar factor or light transmission. The components
+      Page 76 says that these rules are to be used when something is calculated, and the table lists values that serve only on the way to others. The heat of a drawing per kelvin is one, with four decimals. For the box of a shutter p. 107 rounds such values too, to three digits. The table has Uv of the whole veranda but not Uue of a wall, and no solar factor or light transmission. The components
       for the parts of a veranda give exact numbers, and the caller rounds them. The title of the section, "Présentation des résultats", speaks for the second option.
     status: No official answer known. No formula changes.
     doubt:

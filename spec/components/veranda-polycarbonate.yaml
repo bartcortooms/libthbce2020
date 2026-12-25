@@ -10,7 +10,7 @@ summary: >
   Roofs of verandas are often made of hollow polycarbonate sheets. This component gives the heat, the sun and the light that such a sheet lets through, for veranda-wall.
 how_often: { is: once, because: Ours. Nothing in it changes during the year }
 how_to_use: >
-  Run it once for each kind of sheet, in its position in the veranda. U_t, S_t and TL_t go to veranda-wall. If the sheets are joined without a visible profile, the values hold for the whole surface, and the drawing for phi has the joint in its
+  Run it once for each kind of sheet and each slope. See the reading slope-of-the-sheet. U_t, S_t and TL_t go to veranda-wall. If the sheets are joined without a visible profile, the values hold for the whole surface, and the drawing for phi has the joint in its
   middle and the width of a sheet. A visible profile, also a translucent one, is no part of the sheet: it counts as a frame profile with a psi_mt, and lets no light through (pp. 186, 190 and 193). The properties of the
   material come from NF EN 16153. Pages and formulas are those of the Th-Bat rules.
 
@@ -71,6 +71,32 @@ readings:
       sign: second-reader
       would_choose: declared
       against: 'Page 113 of the Th-Bat rules gives a sheet with a CE mark its declared value, and keeps the drawing for sheets without one. Only a drawing of a hidden joint shows more than the declared value.'
+
+  slope-of-the-sheet:
+    kind: gap
+    question: For which slope is the thermal transmittance of a sheet in a sloping roof taken?
+    where: Formula 157, p. 186, with §3.2.8.1, p. 113, and p. 7
+    options:
+      horizontal-below-60-degrees:
+        says: The value for a horizontal position, with heat that rises, if the slope is less than 60°, otherwise the vertical one.
+      between-30-and-60-degrees:
+        says: A straight line between the two values from 30° to 60°, as Annexe III does for the windows of a house (Table 35, p. 228, and Eq. 207, p. 231).
+        effect: elsewhere
+        in: caller
+      always-vertical:
+        says: The vertical value, for every slope.
+        effect: elsewhere
+        in: caller
+    chosen: horizontal-below-60-degrees
+    because: >
+      Page 186 does not name a slope. Page 113 asks for a horizontal and a vertical value of a sheet, with rising heat in its hollows for the first and level heat for the second, and has nothing in between. Page 7 defines a wall below 60° as horizontal
+      for these rules. The choice is the same for windows and panes, see the reading slope-of-the-wall of veranda-wall.
+    status: No official answer known.
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: between-30-and-60-degrees
+      against: 'Annexe III draws a straight line between the vertical and the horizontal value from 30° to 60° for the windows of a house (Table 35, p. 228, and Eq. 207, p. 231).'
 
 domain:
   - { require: phi >= 0, because: heat passes from the warm side to the cold side }

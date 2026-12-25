@@ -17,7 +17,7 @@ how_to_use: >
 inputs:
   phi: { unit: W/m, meaning: 'heat that passes through the drawing, per metre of profile' }
   dT: { unit: K, meaning: difference between the air on the warm side and on the cold side }
-  b_1: { unit: m, meaning: 'width of the pane or panel in the drawing. The text prints lg or lp, the same letters as for the length of the edge in Formula 148' }
+  b_1: { unit: m, meaning: 'width of the pane or panel in the drawing. The text prints lg or lp, the same letters as for the length of the edge in Formula 148, and no least width. Page 182 has 0.19 m for the panels of another drawing' }
   U_1: { unit: W/(m**2*K), meaning: 'thermal transmittance in the middle of the pane (NF EN 673), or of the panel (rules for opaque walls)' }
   other_side: { unit: choice, one_of: [nothing, pane-or-panel, polycarbonate], meaning: 'what the drawing holds on the other side of the profile. For a window see the reading window-on-the-other-side' }
   b_2: { unit: m, meaning: width of what is on the other side. 0 with nothing }

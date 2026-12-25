@@ -4,7 +4,7 @@ This page says how each component was checked. **Reader, reviewer and judge mean
 
 <!-- checked: written by tools/coverage.py -->
 - **Read blind:** 351 of 352 components, all but demand-of-a-group-on-the-generators.
-- **Reviewed:** 345 of 352 components, all but reference-area, veranda-fill-junction, veranda-mean-transmittance, veranda-polycarbonate, veranda-profile-bridge, veranda-wall and veranda-window-junction.
+- **Reviewed:** 351 of 352 components, all but reference-area.
 - **Planted errors:** the tests notice every one in 255 components. In the others the column says how many they miss.
 - **Implemented blind:** 344 of 352 components, all but electricity-of-one-machine, reference-area, veranda-fill-junction, veranda-mean-transmittance, veranda-polycarbonate, veranda-profile-bridge, veranda-wall and veranda-window-junction.
 - **Compared with the library in `src/`:** 120 components, some of them in part. For the other 232 the library has nothing to compare, or nobody compared.
@@ -356,12 +356,12 @@ The same house was also calculated with a machine that cools, with a buffer tank
 | [variable-tank-losses](components/variable-tank-losses.yaml) | 1767, 3116–3124 | One reader, 14 cases | Yes, then corrected | 2 | Python, agrees | Has none |
 | [variable-tank-refill](components/variable-tank-refill.yaml) | 3099–3100, 3129–3131, 3133; repeats 3132 | One reader, 12 cases | Yes, then corrected | 0 | Python, agrees except for one refusal added later | Has none |
 | [venetian-blinds](components/venetian-blinds.yaml) | 176, 178–179, 181, 184–185, 194–197, 202, 205, Figures 34, 41–43, 46, 47, Table 34 | One reader, 141 cases | Yes, then corrected | 1 of 1,504 | Python, agrees | Agrees for homes with manual blinds. It has no automatic control for these blinds |
-| [veranda-fill-junction](components/veranda-fill-junction.yaml) | Th-Bat rules, formulas 149–152 | One reader, 4 cases | No | 0 of 24 | No | Not compared |
-| [veranda-mean-transmittance](components/veranda-mean-transmittance.yaml) | Th-Bat rules, formula 147 | One reader, 3 cases | No | 0 of 3 | No | Not compared |
-| [veranda-polycarbonate](components/veranda-polycarbonate.yaml) | Th-Bat rules, formulas 31, 32, 157, 172 | One reader, 2 cases | No | 0 of 71 | No | Not compared |
-| [veranda-profile-bridge](components/veranda-profile-bridge.yaml) | Th-Bat rules, formulas 153, 154 | One reader, 3 cases, one of them also as printed | No | 0 of 16 | No | Not compared |
-| [veranda-wall](components/veranda-wall.yaml) | Th-Bat rules, formulas 148, 158, 159, 168–170 | One reader, 11 cases | No | 0 of 500 | No | Not compared |
-| [veranda-window-junction](components/veranda-window-junction.yaml) | Th-Bat rules, formulas 155, 156, Tables 22 and 23 | One reader, 2 cases and both tables | No | 0 of 72 | No | Not compared |
+| [veranda-fill-junction](components/veranda-fill-junction.yaml) | Th-Bat rules, formulas 149–152 | One reader, 4 cases | Yes, then corrected | 0 of 24 | No | Not compared |
+| [veranda-mean-transmittance](components/veranda-mean-transmittance.yaml) | Th-Bat rules, formula 147 | One reader, 3 cases | Yes | 0 of 3 | No | Not compared |
+| [veranda-polycarbonate](components/veranda-polycarbonate.yaml) | Th-Bat rules, formulas 31, 32, 157, 172 | One reader, 2 cases | Yes, then corrected | 0 of 71 | No | Not compared |
+| [veranda-profile-bridge](components/veranda-profile-bridge.yaml) | Th-Bat rules, formulas 153, 154 | One reader, 3 cases, one of them also as printed | Yes | 0 of 16 | No | Not compared |
+| [veranda-wall](components/veranda-wall.yaml) | Th-Bat rules, formulas 148, 158, 159, 168–170 | One reader, 11 cases | Yes, then corrected | 0 of 500 | No | Not compared |
+| [veranda-window-junction](components/veranda-window-junction.yaml) | Th-Bat rules, formulas 155, 156, Tables 22 and 23 | One reader, 2 cases and both tables | Yes, then corrected | 0 of 72 | No | Not compared |
 | [ventilation-by-opening-windows](components/ventilation-by-opening-windows.yaml) | 133, 162–164, 715–718 | One reader, 3 cases | Yes, then corrected | 6 of 75, all constants of the density of air or seconds in an hour | Python, agrees | Has none |
 | [ventilation-flows-outside-homes](components/ventilation-flows-outside-homes.yaml) | 132, 154, 383–386, 400–402, 412–413, 419–420, 424–425, 428–431, 775; repeats 166 | One reader, 29 cases | Yes, then corrected | 21 of 513 | Python, agrees | Has none |
 | [warm-air-heater](components/warm-air-heater.yaml) | 1086–1088, 1092, 1094–1095, 1097–1099, 1102, 1119–1127, 1129–1131, 1136–1137, 1147–1156, 1164–1172 | One reader, 64 cases | Yes, then corrected | 4 of 2,290 | Python, agrees | Has none |

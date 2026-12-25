@@ -62,10 +62,10 @@ inputs:
       below 120°. No effect with calculated. A rail between two windows takes the rows for a post. See the readings wide-corner, rail-between-windows, cases-without-a-row and frames-without-metal
   phi: { unit: W/m, meaning: 'heat that passes through the drawing, per metre of profile. This and all that follows has no effect with default' }
   dT: { unit: K, meaning: difference between the air on the warm side and on the cold side }
-  windows: { unit: choice, one_of: [one, two], meaning: how many windows touch the profile. Formula 155 has one and Formula 156 two }
+  windows: { unit: choice, one_of: [one, two], meaning: 'how many windows touch the profile. Formula 155 has one and Formula 156 two. See the reading window-beside-another-filling' }
   l_p1: { unit: m, meaning: 'width of the panel that replaces the pane of the first window, at least 0.19 m' }
   U_p1: { unit: W/(m**2*K), meaning: 'its thermal transmittance, from the rules for opaque walls' }
-  l_p2: { unit: m, meaning: 'width of the panel on the other side: in place of the pane of the second window, or of the roof. 0 if the profile touches a masonry wall there' }
+  l_p2: { unit: m, meaning: 'width of the panel on the other side: in place of the pane of the second window, or of a filling without a window, as in the roof. 0 if the profile touches a masonry wall there: see the reading profile-against-a-wall' }
   U_p2: { unit: W/(m**2*K), meaning: its thermal transmittance }
   b_f1: { unit: m, meaning: 'width of the frame of the first window (NF EN ISO 10077-2)' }
   U_f1: { unit: W/(m**2*K), meaning: its thermal transmittance }
@@ -107,6 +107,38 @@ readings:
       sign: inferred-both-ways
       would_choose: each-profile
       against: 'Several rows of Table 23 (Th-Bat rules, p. 185) describe a pair of windows at one post. A value for a pair would be shared by the two.'
+  window-beside-another-filling:
+    kind: gap
+    question: Which formula holds for a post or rail with a window on one side and a pane, panel or sheet on the other?
+    where: Formulas 155 and 156, pp. 183 and 184, with the sentences above them
+    options:
+      formula-155:
+        says: Formula 155, with the other filling as the second panel. The window gets all of the extra heat.
+      formula-156:
+        says: Formula 156 without a second frame. The window gets half of it.
+        effect: elsewhere
+        in: caller
+    chosen: formula-155
+    because: >
+      The page names Formula 155 for the plate and for a profile against a wall, and Formula 156 for two windows. The plate in Figure 97 has a window on one side and a pane or panel on the other, which is this case. Formula 148 (p. 178) counts Ψm,t,f only where a window
+      meets the profile, so half of the heat would be lost. The edge of the other filling has its own value, from another drawing.
+    status: No official answer known.
+  profile-against-a-wall:
+    kind: gap
+    question: What does Formula 155 subtract on the side of the wall, if the profile touches a masonry wall?
+    where: Formula 155 and Figure 97, p. 183
+    options:
+      nothing:
+        says: Nothing. l_p2 is 0, and the drawing lets no heat through the masonry.
+      the-wall:
+        says: The heat through the masonry, with its width and its thermal transmittance.
+        effect: elsewhere
+        in: caller
+    chosen: nothing
+    because: >
+      The page gives the formula for a plate "ou" a profile against a wall, but the figure shows only the plate. The second panel replaces a filling, and there is none. For roof windows p. 91 puts a boundary without heat flow between the frame and the insulation of the roof.
+      If the heat of the masonry is in the drawing and is taken away again, the result differs little.
+    status: No official answer known.
   wide-corner:
     kind: gap
     question: Which default holds for a post at an angle of 120° or more?
@@ -138,7 +170,7 @@ readings:
     status: No official answer known.
   cases-without-a-row:
     kind: gap
-    question: Which default holds for a pair of windows that Table 23 does not list, such as two inside sliding windows with three leaves at a corner, or for a fixed window under the plate?
+    question: Which default holds for a pair of windows that Table 23 does not list, such as two inside sliding windows with three leaves at a corner, for one window beside a pane at a corner, or for a fixed window under the plate?
     where: Table 23, p. 185
     options:
       calculate:
