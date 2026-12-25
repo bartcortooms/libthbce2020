@@ -1,7 +1,7 @@
 // The drawn plan of a described house: its geometry, and the one description that it shares with the short questions.
 import { describe, expect, it } from 'vitest'
 import { compile, compileShape, declareShape, measureShape, simulate, siteOf, teachingClimate } from '../dist/index.js'
-import { refusal } from '../examples/studio/equipment.ts'
+import { offers, refusal } from '../examples/studio/equipment.ts'
 import { declare, defaults, describedInputs } from '../examples/studio/model.ts'
 import { choices, settingsOf } from '../examples/studio/options.ts'
 import { tonesOf } from '../examples/studio/colours.ts'
@@ -898,13 +898,20 @@ describe('A sunspace against the house', () => {
     for (const figure of ['bbio', 'dh', 'cepNr']) expect(bare[figure].value).not.toBe(none[figure].value)
     expect(blinds.dh.value).toBeLessThan(bare.dh.value)
   })
-  it('goes with every heating that the page offers', () => {
-    for (const heat of ['pump', 'floor', 'air', 'gas', 'pellet', 'logs', 'panels'])
-      for (const water of ['same', 'heat-pump', 'tank', 'gas']) {
-        const inputs = { ...describedInputs(own('_v0-200-500-300')), heat, water, vent: 'fixed' }
-        if (refusal(inputs)) continue
-        const declared = declare(inputs)
-        expect(() => compileShape(declared, teachingClimate(siteOf(declared))), heat + ' ' + water).not.toThrow()
-      }
+  it('goes with every heating and hot water that the page offers, beside a garage too', { timeout: 90000 }, () => {
+    const seen = new Set()
+    for (const garage of ['', '_c2-0-600-350']) {
+      const start = describedInputs(own(garage + '_v0-200-500-300'))
+      for (const { patch: warm } of offers('heat', start))
+        for (const { patch } of offers('water', { ...start, heat: warm.heat })) {
+          const inputs = { ...start, ...warm, ...patch },
+            { heat, water } = inputs
+          if (refusal(inputs)) continue
+          const declared = declare(inputs)
+          expect(() => compileShape(declared, teachingClimate(siteOf(declared))), heat + ' ' + water).not.toThrow()
+          seen.add(heat).add(water)
+        }
+    }
+    for (const name of ['pump', 'air-living', 'solar', 'tank-garage', 'heat-pump-garage']) expect(seen).toContain(name)
   })
 })
