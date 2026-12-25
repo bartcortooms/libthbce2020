@@ -21,7 +21,7 @@ inputs:
   U_1: { unit: W/(m**2*K), meaning: 'thermal transmittance in the middle of the pane (NF EN 673), or of the panel (rules for opaque walls)' }
   other_side: { unit: choice, one_of: [nothing, pane-or-panel, polycarbonate], meaning: 'what the drawing holds on the other side of the profile. For a window see the reading window-on-the-other-side' }
   b_2: { unit: m, meaning: width of what is on the other side. 0 with nothing }
-  U_2: { unit: W/(m**2*K), meaning: its thermal transmittance. No effect with nothing }
+  U_2: { unit: W/(m**2*K), meaning: 'its thermal transmittance, for polycarbonate that of the sheet without a joint. No effect with nothing. See the reading transmittance-of-polycarbonate' }
   psi_mt: { unit: W/(m*K), from: veranda-profile-bridge, meaning: 'linear thermal transmittance of the profile itself. Always the whole value, also at a corner: the drawing has the whole profile, and only veranda-wall halves it' }
 
 equations:
@@ -46,6 +46,23 @@ readings:
     because: >
       The formulas divide by two because two edges share the extra heat and each counts later in Formula 148. Note 1 on p. 178 neglects the edge of polycarbonate, since it has no spacer. One edge remains. The other option would lose
       half of the heat that the drawing shows.
+    status: No official answer known.
+  transmittance-of-polycarbonate:
+    kind: gap
+    question: Which thermal transmittance is subtracted for a sheet of polycarbonate, if its U_t in Formula 148 includes a hidden joint?
+    where: Formulas 149 to 152, p. 179, with pp. 113, 178 and 186
+    options:
+      without-the-joint:
+        says: That of the sheet without a joint, as the drawing shows it.
+      with-the-joint:
+        says: The U_t that veranda-wall takes, with the joint spread over the width of the sheet.
+        effect: elsewhere
+        in: caller
+    chosen: without-the-joint
+    because: >
+      The formulas do not name polycarbonate. They take from the heat of the drawing (p. 179) what its fillings lose without the profile, and for a pane that is the value of its middle (p. 178). Page 186 puts a hidden joint in U_t, with a drawing of its own
+      centred on the joint. The strip of sheet beside the pane does not have that joint, so U_t would subtract heat that is not in phi, and the edge of the pane would come out too low. Page 113 has the value for the middle of a sheet, declared or by Formula 30.
+      veranda-polycarbonate gives it too, from a drawing without a joint. For sheets without a hidden joint both options are the same.
     status: No official answer known.
   a-pane-beside-a-panel:
     kind: gap

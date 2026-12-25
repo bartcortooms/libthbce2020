@@ -1,6 +1,6 @@
 id: veranda-wall
 title: Heat, sun and light through a wall or roof of an unheated veranda
-version: 0.1.0
+version: 0.1.1
 source:
   text: Règles Th-Bat 2020, approved by Annexe IV to the arrêté du 4 août 2021, version of 29 April 2026
   edition: d026d48c8579f2c6dd278255c5a01939ef9239984e6f85ee3ce52ef7a71af915
@@ -15,6 +15,9 @@ how_to_use: >
   covered: its walls are windows of the house, and Formulas 160 to 167 and 171 split their factors. For an opaque wall without such a frame, as a low wall of masonry, see the reading wall-without-a-frame. Shade does not belong here: describe it to
   shading-by-masks. An overhang of the veranda itself, such as its gutter, may be left out if it sticks out by less than a tenth of the height of the wall (pp. 191 and 193). What the walls can be opened (Rouv_max) is not in this section either.
   Pages, tables and formulas are those of the Th-Bat rules. Annexe III is named where it is meant.
+
+constants:
+  half_step: { unit: m**2, value: '0.00005', section: 3.2.17.1, page: 194, meaning: 'the most that rounding to four decimals, as Table 24 asks, changes an area' }
 
 indexes:
   window: { meaning: 'a complete window with its own frame, fixed in the wall' }
@@ -257,7 +260,7 @@ readings:
     chosen: as-a-panel
     because: >
       The section speaks only of a frame and what it holds. Annexe III counts every wall towards outdoors (p. 121), and calls a space glazed if most of its outside is glass (p. 118), so a part can be opaque. For any opaque wall Formula 259 (p. 257) gives
-      the share of the sun as absorption × transmittance × outer surface resistance. That is Formula 168, with 0.04 m²K/W (p. 258) for 1/25.
+      the share of the sun as absorption × transmittance × outer surface resistance. That is Formula 168, with 0.04 m²K/W (p. 258, condition C) for 1/25. The 0.07 for summer on the same page has no place in it: Formula 168 has one value for both.
     status: No official answer known.
   whole-node-as-one-value:
     kind: gap
@@ -346,9 +349,10 @@ domain:
   - { per: panel_edge, require: l_p >= 0, because: it is a length }
   - { per: window_edge, require: l_mtf >= 0, because: it is a length }
   - { require: h_e > 0, because: Formulas 158 and 168 divide by it }
-  - { require: 'sum_over(window, A_w) + sum_over(pane, A_g) + sum_over(panel, A_p) + sum_over(sheet, A_t) <= A_ue', because: 'the fillings lie side by side within the wall, with the frame between them (Figures 91 and 92, p. 177)' }
+  - { require: 'sum_over(window, A_w) + sum_over(pane, A_g) + sum_over(panel, A_p) + sum_over(sheet, A_t) <= A_ue + (count(window) + count(pane) + count(panel) + count(sheet) + 1) * half_step', because: 'the fillings lie side by side within the wall, with the frame between them (Figures 91 and 92, p. 177). Where there is no frame, their rounded areas can add up to a little more than the rounded A_ue: at most half a step for each filling and for the wall. See the reading rounding' }
   - { require: U_ue >= 0, because: 'junctions can have a negative value, a wall cannot. glazed-buffer-space refuses it' }
   - { require: S_we_sp <= 1 and S_we_ap <= 1, because: 'no more sun enters than falls on the wall. Annexe III has 1 as the maximum (Table 19, p. 121)' }
+  - { require: T_le_sp <= 1 and T_le_ap <= 1, because: 'the same for light. Only a wall of nothing but openings could pass 1 through the rounding of its areas' }
 
 properties:
   - name: a wall of one window without a frame lets in sun and light as that window does

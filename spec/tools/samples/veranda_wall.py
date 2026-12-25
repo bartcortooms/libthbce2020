@@ -42,6 +42,8 @@ ROOF = {'pane': [['5', '1.6', '0.5', '0.2', '0.7', '0.1']], 'panel': [['2', '0.5
         'profile': [['3', 'plain', '0.3', '0.6'], ['3', 'plain', '0.3', '0.6'], ['4', 'corner', '0.5', '0.6'], ['4', 'plain', '0.4', '0.6']], 'pane_edge': [['9', '0.08']], 'panel_edge': [['6', '0.05']]}
 ALONE = {'window': [['4', '1.5', '0.4', '0.1', '0.5', '0.05']]}
 
+EIGHT = {'window': [['1.0001', *WINDOW[1:]]] * 2, 'pane': [['1.0001', *WINDOW[1:]]] * 2, 'panel': [['1.0001', '0.5', '0.6']] * 2, 'sheet': [['1.0001', '2.4', '0.595', '0.51']] * 2}
+
 
 def with_part(parts, kind, at, value, area='12', **more):
     """The same wall with one number of its first part of that kind changed."""
@@ -67,6 +69,13 @@ NAMED = {
     'all-sun-enters': wall('4', window=[['4', '1', '1', '1', '1', '1']]),
     'fillings-without-area': wall('2', window=[['0', '1', '0.5', '0.1', '0.5', '0.1']], pane=[['0', '1', '0.5', '0.1', '0.5', '0.1']], panel=[['0', '1', '0.6']], sheet=[['0', '1', '0.5', '0.5']]),
     'lengths-of-0': wall('12', **{**ROOF, 'profile': [['0', 'plain', '0', '0.6']], 'pane_edge': [['0', '0.08']], 'panel_edge': [['0', '0.05']], 'window_edge': [['0', '0.05']]}),
+    # Two panes of 1.00005 m² in 2.0001 m², and eight fillings that are all rounded up by half a step.
+    'panes-rounded-to-more-than-the-wall': wall('2.0001', pane=[['1.0001', *WINDOW[1:]]] * 2),
+    'eight-fillings-rounded-up': wall('8.0004', **EIGHT),
+    'refused-more-than-rounding-explains': wall('8.0003', **EIGHT),
+    'refused-one-filling-more-than-rounding-explains': wall('3.9998', **ALONE),
+    'refused-more-light-than-falls': wall('2.0001', window=[['1.0001', '1', '0.5', '0.5', '1', '0.9']] * 2),
+    'refused-more-light-than-falls-with-blinds': wall('2.0001', window=[['1.0001', '1', '0.5', '0.5', '0.9', '1']] * 2),
     'refused-without-area': wall('0'),
     'refused-fillings-larger-than-the-wall': wall('3.9', **ALONE),
     'refused-negative-transmittance-of-the-wall': wall('5', **ALONE, window_edge=[['4', '-1.6']]),
@@ -92,4 +101,6 @@ NAMED = {
 AT_THE_LIMIT = {
     'domain: h_e > 0 -> h_e >= 0': 'the formulas divide by h_e, so 0 is refused too',
     'domain: A_ue > 0 -> A_ue >= 0': 'every result divides by A_ue, so 0 is refused too',
+    'domain: sum_over(window, A_w) + sum_over(pane, A_g) + sum_over(panel, A_p) + sum_over(sheet, A_t) <= A_ue + (count(window) + count(pane) + count(panel) + count(sheet) + 1) * half_step -> sum_over(window, A_w) + sum_over(pane, A_g) + sum_over(panel, A_p) + sum_over(sheet, A_t) < A_ue + (count(window) + count(pane) + count(panel) + count(sheet) + 1) * half_step':
+        'The margin is there for rounding. A half step is no exact binary number, so ordinary numbers can fall on either side of its end.',
 }

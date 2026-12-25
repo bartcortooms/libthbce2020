@@ -12,7 +12,7 @@ This file is written by `tools/issues.py` from the `readings` of the components 
 | --- | --- | --- |
 | Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 236 |
 | Contradictions | Two places in the text disagree | 1032 |
-| Gaps | The text does not say what to do, or leaves something undefined | 847 |
+| Gaps | The text does not say what to do, or leaves something undefined | 848 |
 | Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 939 |
 
 ## Errors
@@ -20340,6 +20340,15 @@ Status: No official answer known.
 
 - `all` **(chosen)**: All of the extra heat.
 - `half`: Half of it, as between two panes. The other half is left out, because Formula 148 has no term for the edge of polycarbonate.
+
+Status: No official answer known.
+
+### Which thermal transmittance is subtracted for a sheet of polycarbonate, if its U_t in Formula 148 includes a hidden joint?
+
+[Extra heat where a pane or panel meets the frame of a veranda](components/veranda-fill-junction.yaml), `transmittance-of-polycarbonate` · Formulas 149 to 152, p. 179, with pp. 113, 178 and 186
+
+- `without-the-joint` **(chosen)**: That of the sheet without a joint, as the drawing shows it.
+- `with-the-joint`: The U_t that veranda-wall takes, with the joint spread over the width of the sheet.
 
 Status: No official answer known.
 

@@ -120,7 +120,7 @@ readings:
         in: caller
     chosen: formula-155
     because: >
-      The page names Formula 155 for the plate and for a profile against a wall, and Formula 156 for two windows. The plate in Figure 97 has a window on one side and a pane or panel on the other, which is this case. Formula 148 (p. 178) counts Ψm,t,f only where a window
+      The page names Formula 155 for the plate and for a profile against a wall, and Formula 156 for two windows. The plate in Figure 97 has a window on one side and a pane, panel or sheet on the other, which is this case. Formula 148 (p. 178) counts Ψm,t,f only where a window
       meets the profile, so half of the heat would be lost. The edge of the other filling has its own value, from another drawing.
     status: No official answer known.
   profile-against-a-wall:
