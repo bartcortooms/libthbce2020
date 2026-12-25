@@ -1,5 +1,6 @@
 // The shapes that the modules of the Atelier share: the house as its settings, a calculated year, and what is on
 // screen. What a report holds is typed by the library. Types that only one module and its callers need stand there.
+import type { ColourChoice } from './colours.ts'
 import type { Brief } from './plan-import-brief.ts'
 import type {
   BbioHour,
@@ -60,6 +61,8 @@ export interface Inputs extends Equipment {
   glass: number
   /** Roller shutters on every window. `protectedU` is the U-value of a window behind a closed one. */
   shutters: Shutters
+  wallColour: ColourChoice
+  roofColour: ColourChoice
   protectedU: number
   open: number
   side: number

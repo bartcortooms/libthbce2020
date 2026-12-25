@@ -1,4 +1,5 @@
 // One setting with its choices: what each gives, why some cannot be taken, and the exact value. A choice is tried at once.
+import { hasColour } from './colours.ts'
 import { useEffect, useRef, useState } from 'preact/hooks'
 import { h, part } from './live.ts'
 import type { VNode } from 'preact'
@@ -172,6 +173,20 @@ function about(key: Offered, inputs: Inputs, exception: string) {
       return L(
         'Des volets roulants sur toutes les fenêtres, ou sur aucune.',
         'Roller shutters on every window, or on none.'
+      )
+    case 'wallColour':
+    case 'roofColour':
+      return (
+        L(
+          'Une surface foncée prend plus de soleil : un peu de chaleur en hiver, et davantage en été. L’été, l’effet est sans doute plus fort ici que dans le calcul officiel.',
+          'A dark surface takes in more sun: a little heat in winter, and more of it in summer. In summer the effect is probably stronger here than in the official calculation.'
+        ) +
+        (key === 'wallColour' && !hasColour('roofColour', inputs)
+          ? L(
+              ' Le toit n’est pas proposé : au-dessus de combles non chauffés, sa couleur ne compte pas dans la méthode.',
+              ' The roof is not offered: over an unheated attic its colour does not count in the method.'
+            )
+          : '')
       )
     case 'vent':
       return L(

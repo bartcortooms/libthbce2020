@@ -1,4 +1,5 @@
 // What each part of the house loses: the lines of the heat budget behind every part that can be drawn, and its area.
+import { tonesOf } from './colours.ts'
 import { inspectDrawing, isShaped, measureShape } from '../../dist/index.js'
 import { monthsIn, over, tally } from './budget.ts'
 import { measure } from './house-scene.ts'
@@ -89,7 +90,10 @@ function readPlan(run: NeedRun): Plan | undefined {
     shape = own ? describedMassing(own) : massing(run.house)
   if (!shape) return readStudy(run)
   // The controls say so of every house but a declaration of the visitor.
-  if (run.inputs.example !== 'custom' && run.inputs.shutters) shape.shutters = true
+  if (run.inputs.example !== 'custom') {
+    if (run.inputs.shutters) shape.shutters = true
+    Object.assign(shape, tonesOf(run.inputs))
+  }
   const lines = (...kinds: HeatBudgetLine['component'][]) =>
       run.report.heatBudget.lines.filter(line => kinds.includes(line.component)),
     parts: Plan['parts'] = {}

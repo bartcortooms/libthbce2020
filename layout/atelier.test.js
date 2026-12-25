@@ -5,7 +5,8 @@ import { Buffer } from 'node:buffer'
 import { URL } from 'node:url'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { chromium } from 'playwright'
-import { defaults } from '../examples/studio/model.ts'
+import { defaults, describedInputs } from '../examples/studio/model.ts'
+import { undecided } from '../examples/studio/own-range.ts'
 import { compared, write } from '../examples/studio/own.ts'
 import { snapshot } from '../examples/studio/studies.ts'
 import { rowOf } from '../examples/studio/tools.ts'
@@ -1887,6 +1888,83 @@ describe('A year that cannot be calculated', () => {
   })
 })
 
+describe('Another house', () => {
+  const figures = page => page.locator('#tabs').innerText()
+  /** Holds back every calculation, or lets it fail, from the moment it is asked for. */
+  const hold = page =>
+    page.addInitScript(() => {
+      const send = Worker.prototype.postMessage
+      window.mode = ''
+      window.held = []
+      Worker.prototype.postMessage = function (...message) {
+        if (window.mode === 'hold') window.held.push(() => send.apply(this, message))
+        else if (window.mode === 'fail') setTimeout(() => this.onerror?.({ message: 'No memory left' }))
+        else send.apply(this, message)
+      }
+      window.release = () => {
+        window.mode = ''
+        for (const go of window.held.splice(0)) go()
+      }
+    })
+  for (const size of [widths[0], widths[2]])
+    it(`${size[0]} px: shows nothing of the house before until its own year is there`, { timeout: 90000 }, async () => {
+      const context = await browser.newContext({ viewport: { width: size[0], height: size[1] } }),
+        page = await context.newPage()
+      page.setDefaultTimeout(10000)
+      await hold(page)
+      await page.goto(address)
+      await calculated(page)
+      const before = await figures(page)
+      // A change to the same house keeps its figures.
+      await page.evaluate(() => (window.mode = 'hold'))
+      if (isPhone(size[0])) await openSettings(page)
+      await openRow(page, 'inertia')
+      await page.getByRole('radio').first().click()
+      expect(await page.locator('body').getAttribute('data-stale')).toBe('true')
+      expect(await page.locator('h1').innerText()).not.toMatch(/^Calcul/)
+      expect(await page.locator('.absent.first').count()).toBe(0)
+      await toFiles(page)
+      await page.locator('#open-file').setInputFiles(study('autre.xml'))
+      expect(await page.locator('.absent.first').innerText()).toMatch(/L’année se calcule/)
+      for (const words of before.match(/\d[\d\u202f ]*,\d/g) ?? []) expect(await figures(page)).not.toContain(words)
+      await page.evaluate(() => window.release())
+      await calculated(page)
+      expect(await page.locator('.absent').count()).toBe(0)
+      await context.close()
+    })
+  it(
+    'that cannot be calculated leads back to the one before, also from its description',
+    { timeout: 90000 },
+    async () => {
+      const context = await browser.newContext({ viewport: { width: 1280, height: 800 } }),
+        page = await context.newPage()
+      page.setDefaultTimeout(10000)
+      await hold(page)
+      await page.goto(address)
+      await calculated(page)
+      const line = await page.locator('h1').innerText()
+      await page.evaluate(() => (window.mode = 'fail'))
+      await fromMenu(page, 'entry')
+      await expect.poll(() => page.locator('#busy').innerText()).toContain('No memory left')
+      expect(await page.locator('#busy').innerText()).not.toContain('maison d’avant')
+      await page.evaluate(() => (window.mode = ''))
+      await page.locator('#busy button').last().click()
+      await calculated(page)
+      expect(await page.locator('h1').innerText()).toBe(line)
+      // A file has no figures of its own: the place of the picture says it, and leads back as well.
+      await page.evaluate(() => (window.mode = 'fail'))
+      await toFiles(page)
+      await page.locator('#open-file').setInputFiles(study('autre.xml'))
+      await expect.poll(() => page.locator('.absent.first').innerText()).toContain('No memory left')
+      await page.evaluate(() => (window.mode = ''))
+      await page.locator('.absent.first .second').click()
+      await calculated(page)
+      expect(await page.locator('h1').innerText()).toBe(line)
+      await context.close()
+    }
+  )
+})
+
 describe('While a year is calculated', () => {
   const places = page =>
       page.evaluate(() =>
@@ -2500,8 +2578,9 @@ describe('One choice changes one thing', () => {
         expect(await settings(setting), setting).toEqual(before)
       }
       // The effect of each type of house stands beside it before one is chosen.
-      // Only the rectangle has a useful area and a side to choose.
-      const values = async () => (await settings('example')).filter(([key]) => !/width|open|size|turn/.test(key))
+      // Only the rectangle has a useful area and a side to choose. Above an unheated attic the colour of the roof counts for nothing.
+      const values = async () =>
+        (await settings('example')).filter(([key]) => !/width|open|size|turn|roofColour/.test(key))
       const kept = await values()
       if (phone) await openSettings(page)
       await page.locator('[data-key="set-example"]').click()
@@ -2511,6 +2590,7 @@ describe('One choice changes one thing', () => {
       await page.locator('.back').click()
       if (phone) await page.locator('#aside .close').click()
       expect(await values()).toEqual(kept)
+      expect((await settings('example')).map(([key]) => key)).not.toContain('set-roofColour')
       await sound(page, 'an attic house')
       expect(errors).toEqual([])
       await close()
@@ -2875,7 +2955,8 @@ describe('An estimate', () => {
         const left = await question()
         await leave()
         const seen = []
-        for (let turn = 0; turn < 11; turn++) {
+        // Every open setting is asked once, and the one that was left comes last.
+        for (let turn = undecided(describedInputs({})).length; turn > 0; turn--) {
           const name = await question()
           expect(seen).not.toContain(name)
           seen.push(name)

@@ -104,6 +104,8 @@ const valueAt = (point: Point, fig: Figure) => {
 
 /** What is known of the settings of a house. The page remembers it for the list of the next house. */
 function known(home: Home, fig: Figure) {
+  // The bars of a change stay until the new ones are known. Those of another house do not.
+  if (!state.run) drawn.clear()
   const effects = new Map(
     levers(home.inputs)
       .map(key => effectOf(key, fig, home))
