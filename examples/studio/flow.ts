@@ -446,9 +446,14 @@ export function flowPicture({
         y: room > 17 ? item.at + 4.5 : item.at + room / 2 + 13
       },
       beside = Math.abs(y - level) < house.width * 0.36
-    if (beside && (words + ' ' + n(item.value, 0)).length * 6.7 > house.x + 6) return { amount: next }
+    const long = (words + ' ' + n(item.value, 0)).length * 6.7
+    if (beside && long > house.x + 6) return { amount: next }
+    // A band that rises to the house would run through the end of its own name.
+    if (item.inner < item.at - room && H > 250 && long > places.words * 0.86 + 20) return { amount: next }
     return room > 17 || H > 250 ? { change: next } : {}
   }
+  /** In a narrow picture the bands of the sides pass close to the upright ones: the names stand past the ends of these. */
+  const past = W < 350 && high > 18 && low < H - 18
   /** The name and the amount over the end of a band, or beside the head of an upright one. */
   function label(item: Stream, side: Side, words: string) {
     const change = changeOf(item),
@@ -457,12 +462,18 @@ export function flowPicture({
       [x, y, anchor] = {
         left: [from, item.at - room / 2 - gap, 'start'],
         right: [to, item.at - room / 2 - gap, 'end'],
-        up: [mid + room / 2 + gap + 2, high + (small ? 11 : 13), 'start'],
-        down: [mid + room / 2 + gap + 2, low - 3, 'start']
-      }[side] as [number, number, 'start' | 'end'],
+        up: past ? [mid, high - 5, 'middle'] : [mid + room / 2 + gap + 2, high + (small ? 11 : 13), 'start'],
+        down: past ? [mid, low + 14, 'middle'] : [mid + room / 2 + gap + 2, low - 3, 'start']
+      }[side] as [number, number, 'start' | 'middle' | 'end'],
       node = text(x, y, words + (small ? '' : wayOf(item.id, item.enters)) + ' ', 'word', anchor)
     const { amount, change: moved } = linesOf(item, side, words, { room, y })
-    node.append(s('tspan.val', amount ?? {}, n(item.value, 0) + (small ? '' : ' kWh')))
+    node.append(
+      s(
+        'tspan.val' + (amount && isNeed(item.id) && item.size > 17 ? '.onNeed' : ''),
+        amount ?? {},
+        n(item.value, 0) + (small ? '' : ' kWh')
+      )
+    )
     if (change) {
       // On the red of heating and the blue of cooling the words are white.
       const onNeed = moved && isNeed(item.id) && item.size > 17 ? '.onNeed' : ''

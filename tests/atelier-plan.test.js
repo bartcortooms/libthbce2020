@@ -690,7 +690,8 @@ describe('Soil against a wall', () => {
     own = { place: '49', plan }
   it('is kept in the text of the plan', () => {
     expect(planText(readPlan(plan))).toBe(plan)
-    for (const wrong of ['b4-200', 'b2-200.2-100', 'b2-5']) expect(() => readPlan(plan.replace('b2-200.3-100', wrong))).toThrow(/plan/)
+    for (const wrong of ['b4-200', 'b2-200.2-100', 'b2-5'])
+      expect(() => readPlan(plan.replace('b2-200.3-100', wrong))).toThrow(/plan/)
   })
   it('makes a part of the wall one in the ground', () => {
     const { surfaces } = describedBy({ own: write(own) })
@@ -723,7 +724,8 @@ describe('What stands out above a window and beside it', () => {
       right: { out: 0.5, gap: 0.1 }
     })
     // Twice the same, without depth, too deep, and on a door.
-    for (const shades of ['o80-30o80-30', 'o0-30', 'o501-30']) expect(() => readPlan(window(shades))).toThrow(RangeError)
+    for (const shades of ['o80-30o80-30', 'o0-30', 'o501-30'])
+      expect(() => readPlan(window(shades))).toThrow(RangeError)
     expect(() => readPlan(window('o80-30').replace('gw0', 'gd0'))).toThrow(RangeError)
   })
   it('reaches the calculation, with the values of the product that the method wants there', () => {
@@ -856,6 +858,15 @@ describe('Ceiling fans', () => {
     )
     expect(moving.dh.value).toBeLessThan(still.dh.value)
     expect(moving.bbio.value).toBe(still.bbio.value)
+  })
+})
+
+describe('Soil against a wall of a plan without other changes', () => {
+  it('stays with the plan', () => {
+    const start = describedBy(describedInputs({})),
+      plan = planBehind(start)
+    plan.walls[2].soil = 0.5
+    expect(describedBy(describedInputs(withPlan(start.own, plan))).shape.earth).toBeDefined()
   })
 })
 

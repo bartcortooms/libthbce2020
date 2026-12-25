@@ -183,7 +183,39 @@ async function copiedLink(page) {
   return (await page.evaluate(() => window.copied)).replace(/^[^#]*/, '')
 }
 
+/** The names of the picture of the heat that lie over the edge of a band. An amount that is set on its band is no fault. */
+const namesOnBands = page =>
+  page.evaluate(() =>
+    [...document.querySelectorAll('g.name text')]
+      .filter(text => {
+        const svg = text.ownerSVGElement,
+          bands = [...svg.parentElement.querySelectorAll('g.stream path')],
+          aside = [...text.querySelectorAll('tspan[x]')].reduce((sum, node) => sum + node.textContent.length, 0),
+          touched = (i, up) => {
+            const { x, width } = text.getExtentOfChar(i),
+              spot = new DOMPoint(x + width / 2, text.getStartPositionOfChar(i).y - up).matrixTransform(
+                svg.getScreenCTM()
+              )
+            return bands.some(band => band.isPointInFill(spot.matrixTransform(band.getScreenCTM().inverse())))
+          }
+        return Array.from({ length: text.getNumberOfChars() - aside }, (_, i) => i).some(
+          i => touched(i, 0) || touched(i, 7)
+        )
+      })
+      .map(text => text.textContent)
+  )
+
 describe('The page draws everything', () => {
+  for (const language of ['fr', 'en'])
+    it(`names beside the bands of the heat, ${language}`, { timeout: 120000 }, async () => {
+      for (const width of [960, 1040, 1100, 1280]) {
+        const { page, close } = await visit([width, 800], language)
+        await calculated(page)
+        expect(await page.locator('g.name text').count()).toBeGreaterThan(10)
+        expect(await namesOnBands(page), width + ' px').toEqual([])
+        await close()
+      }
+    })
   for (const size of widths)
     for (const language of ['fr', 'en'])
       it(`${size[0]} px, ${language}`, { timeout: 120000 }, async () => {
@@ -1328,6 +1360,16 @@ describe('The plan of the visitor’s house', () => {
         await close()
       }
     )
+  it('says what is in the way of soil on a plan that nobody changed yet', { timeout: 60000 }, async () => {
+    const { page, errors, close } = await visit(widths[2], 'fr')
+    await drawIt(page)
+    await page.locator('[data-key="plan-wall-m2"]').focus()
+    await page.keyboard.press('Enter')
+    await page.locator('[data-key="plan-soil-here"]').click()
+    expect(await page.locator('.planSide .bad').innerText()).toMatch(/terre/)
+    expect(errors).toEqual([])
+    await close()
+  })
   for (const [size, language] of [
     [widths[0], 'en'],
     [widths[2], 'fr']

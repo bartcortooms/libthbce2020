@@ -431,7 +431,8 @@ const setSoil = (id: string, height: number) =>
     const wall = next.walls.find(item => item.id === id)!
     if (height < 0.1) delete wall.soil
     else wall.soil = height
-  })
+    // The windows get their places with it: one below the soil is refused in words.
+  }, true)
 
 // ---- Nothing chosen
 /** Where the bottom of the plan looks, which is the front of the house. */
