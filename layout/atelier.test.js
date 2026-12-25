@@ -484,7 +484,7 @@ describe('The example and the house of the visitor', () => {
     expect(await page.locator('#toast').innerText()).toMatch(/Votre maison d’avant \([\s\S]+a été remplacée/)
     await page.getByRole('button', { name: 'Annuler', exact: true }).click()
     await calculated(page)
-    expect(await headline(page)).toMatch(/^Estimation\s: /)
+    expect(await headline(page)).toMatch(/^Trop tôt pour dire /)
     expect(errors).toEqual([])
     await close()
   })
@@ -1305,7 +1305,7 @@ describe('The plan of the visitor’s house', () => {
         await page.locator('#plan-garage-height').press('Enter')
         expect(await page.locator('.planSide .bad').innerText()).toMatch(/étage|upper floor/)
         // A plan sounds no surer than the short questions.
-        expect(await page.locator('h1').innerText()).toMatch(/^Estima/)
+        expect(await page.locator('h1').innerText()).toMatch(/^(Trop tôt pour dire|Too early to say) /)
         await part('done').click()
         await calculated(page)
         expect(await page.locator('.honest').innerText()).toMatch(/n’est pas mesuré|is not measured/)
@@ -2851,8 +2851,7 @@ describe('An estimate', () => {
           figures = () => page.locator('#tabs').evaluate(node => node.offsetTop),
           question = async () => {
             await next.click()
-            const name = await page.locator('#aside .choose, #aside .sideHead').last().locator('h2').innerText()
-            return name
+            return page.locator(isPhone(size[0]) ? '#aside .sideHead h2' : '#aside .choose h2').innerText()
           }
         await fromMenu(page, 'entry')
         await calculated(page)
@@ -2865,17 +2864,16 @@ describe('An estimate', () => {
         const left = await question()
         await leave()
         const seen = []
-        for (let turn = 0; turn < 12 && !(await page.locator('#own-recharge').isVisible()); turn++) {
+        for (let turn = 0; turn < 11; turn++) {
           const name = await question()
-          if (await page.locator('#own-recharge').isVisible()) break
           expect(seen).not.toContain(name)
           seen.push(name)
           await page.locator('#aside [data-key="known"]').click()
           await leave()
           expect(await figures()).toBe(at)
         }
-        expect(seen).toHaveLength(11)
         expect(seen.at(-1)).toBe(left)
+        await next.click()
         // The hours of the tank are asked in the description, which opens there.
         expect(await page.evaluate(() => document.activeElement.id)).toBe('own-recharge')
         await page.locator('#own-recharge').selectOption('night')
