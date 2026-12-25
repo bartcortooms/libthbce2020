@@ -2,7 +2,7 @@
  * REQ-083: one heating-only, non-ducted « PAC air extérieur / air recyclé »
  * (Sys_Thermo_Ch = 2, Id_FouGen_Mod = 1) serving one group through its indoor units.
  *
- * ✅ Annexe III §8.23.3.2 Tableau 146 « Generateur_Thermodynamique_Elec_NonReversible …
+ * ✅ Annexe III §8.23.3.2 Tableau 145 « Generateur_Thermodynamique_Elec_NonReversible …
  * Id_FouGen_Mod = 1 … 2 : PAC air extérieur / air recyclé ». A reversible machine is
  * `Sys_Thermo_Rev = 2` and requires a cooled installation. The air/air and
  * air/water models share the part-load calculation of §8.23.3.7.4. Figure 118
@@ -27,24 +27,24 @@ const preparedBrand: unique symbol = Symbol('prepared-air-to-air-heat-pump');
  * IdFluide_amont = 2: air ; Val_Util_Max = 3,5 »; Figure 118 outdoor air −15/−7/2/7/20 °C by
  * indoor air 5/10/15/20/25 °C; « La valeur 'pivot' à fournir systématiquement est la valeur
  * pour θamont = 7 ; θaval = 20 », at « (4,4) » (§8.23.3.3.2.2), zero-based (3,3). Default
- * pivot COP « 0,8 × Val_util_max » = 2,8 (Eq1239 relocated to (4,4)). Tableau 155 below
+ * pivot COP « 0,8 × Val_util_max » = 2,8 (Eq1238 relocated to (4,4)). Tableau 154 below
  * 100 kW: Cnnav_cop(5,20) = 1.3, (10,20) = 1.20, (15,20) = 1.10, (25,20) = 0.9;
  * Cnnam_cop(−7,7) = 0.50, (2,7) = 0.80, (20,7) = 1.25, (−15,−7) = 0.80 (chained from −7).
- * Tableau 156 « indépendants de la puissance thermique maximale »: Cnnav_Pabs(5,20) = 1.15,
+ * Tableau 155 « indépendants de la puissance thermique maximale »: Cnnav_Pabs(5,20) = 1.15,
  * (10,20) = 1.10, (15,20) = 1.05, (25,20) = 0.95; Cnnam_Pabs(−7,7) = 0.86, (2,7) = 0.95,
- * (20,7) = 1.13, (−15,−7) = 0.92. Eqs1242–1243 (A Eq1243 garbled; J Eqs1295–1296 clean) fill
+ * (20,7) = 1.13, (−15,−7) = 0.92. Eqs1241–1242 (A Eq1242 garbled; J Eqs1295–1296 clean) fill
  * the pivot column from Cnnav first and then every row from Cnnam: the equations govern,
  * not the swapped prose order (A 27455).
  */
 /**
- * @source ✅ Arrêté du 4 août 2021, Annexe III §8.23.3.3.2, Figure118 / Tableau154 (A27380–27426): upstream
+ * @source ✅ Arrêté du 4 août 2021, Annexe III §8.23.3.3.2, Figure118 / Tableau153 (A27380–27426): upstream
  * [-15,-7,2,7,20]°C, downstream[5,10,15,20,25]°C, pivot7/20°C at printed(4,4), zero-based(3,3).
- * Val_Util_Max=3.5; Eq1239 gives the derived source-default COP pivot0.8×3.5=2.8, dimensionless.
- * Tableau155 supplies below-100kW COP ratios; Tableau156 supplies separate dimensionless Pabs ratios.
- * Eqs1242–1243 (J1295–1296) retain the pivot-column pass then row pass, including -15°C chaining from -7°C.
+ * Val_Util_Max=3.5; Eq1238 gives the derived source-default COP pivot0.8×3.5=2.8, dimensionless.
+ * Tableau154 supplies below-100kW COP ratios; Tableau155 supplies separate dimensionless Pabs ratios.
+ * Eqs1241–1242 (J1295–1296) retain the pivot-column pass then row pass, including -15°C chaining from -7°C.
  */
 export const AIR_AIR_HEATING_MATRIX: HeatingMatrixSpec = Object.freeze({
-  mode: 'HEATING', label: LABEL, figure: 'Figure 118', copTable: 'Table 155',
+  mode: 'HEATING', label: LABEL, figure: 'Figure 118', copTable: 'Table 154',
   upstreamC: Object.freeze([-15, -7, 2, 7, 20]), downstreamC: Object.freeze([5, 10, 15, 20, 25]),
   upstreamAxisKey: 'outdoorAirTemperaturesC', downstreamAxisKey: 'indoorAirTemperaturesC',
   pivotRow: 3, pivotColumn: 3, valUtilMax: 3.5, defaultPivotCop: 2.8,
@@ -57,12 +57,12 @@ export const AIR_AIR_HEATING_MATRIX: HeatingMatrixSpec = Object.freeze({
 });
 
 /**
- * ✅ Tableau 217 « 4 : Systèmes à air | 2 » (A 29534, J 33666): Dfou0 is keyed on the
+ * ✅ Tableau 216 « 4 : Systèmes à air | 2 » (A 29534, J 33666): Dfou0 is keyed on the
  * generator input Typo_emetteur_ch « 4 : très légère: systèmes à air » (A 27003).
  */
 /**
  * @source ✅ Arrêté du 4 août 2021, Annexe III §8.23.2 (A27003): Typo_emetteur_ch/fr=4 for air systems, a dimensionless
- * integer category. §8.23.3.6.2 Tableau217 (A29534) assigns Dfou0=2 minutes to that category.
+ * integer category. §8.23.3.6.2 Tableau216 (A29534) assigns Dfou0=2 minutes to that category.
  * Declare this integer category separately from the duration.
  */
 export const AIR_AIR_EMITTER_TYPOLOGY = 4;
@@ -79,7 +79,7 @@ interface AirToAirHeatPumpBase {
   readonly groupId: string;
   readonly service: 'HEATING';
   /**
-   * ✅ Tableau 146: NON_REVERSIBLE_HEATING is Id_FouGen_Mod = 1 with Sys_Thermo_Ch = 2.
+   * ✅ Tableau 145: NON_REVERSIBLE_HEATING is Id_FouGen_Mod = 1 with Sys_Thermo_Ch = 2.
    * REVERSIBLE (Sys_Thermo_Rev = 2, A 27176) has no uncooled Th-C treatment and is refused.
    */
   readonly category: 'NON_REVERSIBLE_HEATING' | 'REVERSIBLE';
@@ -90,8 +90,8 @@ interface AirToAirHeatPumpBase {
   readonly technology: 'OUTDOOR_AIR_TO_RECYCLED_AIR' | 'EXTRACT_AIR_TO_SUPPLY_AIR';
   /**
    * ✅ §8.26.1: « Machines air / air — comprennent la puissance des ventilateurs des machines
-   * non gainées »; Eq1443 « non gainés n'ont pas de consommations d'auxiliaires amont ».
-   * Ducted units (Eq1444 P_vent_gainé) are refused.
+   * non gainées »; Eq1442 « non gainés n'ont pas de consommations d'auxiliaires amont ».
+   * Ducted units (Eq1443 P_vent_gainé) are refused.
    */
   readonly indoorUnits: 'NON_DUCTED' | 'DUCTED';
   readonly outdoorUnit: 'NON_DUCTED' | 'DUCTED';
@@ -142,11 +142,11 @@ export interface AirToAirHeatPumpHourRequest {
   readonly generationId: string;
   readonly groupId: string;
   readonly endHour: number;
-  /** Fresh fictitious-network demand plus the generator's own carry (Eq873). */
+  /** Fresh fictitious-network demand plus the generator's own carry (Eq872). */
   readonly requestedEnergyIncludingCarry: WattHours;
-  /** ✅ Eq1406 θamont(h) = θext(h). */
+  /** ✅ Eq1405 θamont(h) = θext(h). */
   readonly outdoorAirC: Celsius;
-  /** ✅ Eqs1013/899: θaval(h) = area-weighted θi,moy of the served groups (one group here). */
+  /** ✅ Eqs1012/898: θaval(h) = area-weighted θi,moy of the served groups (one group here). */
   readonly meanIndoorAirC: Celsius;
   /** ✅ §8.17 Aut_ch: the generation heating authorisation of this hour. */
   readonly heatingAuthorized: boolean;
@@ -254,7 +254,7 @@ function structuralIssues(value: unknown): readonly Refusal[] {
   for (const key of ['indoorUnits', 'outdoorUnit'] as const) {
     if (product[key] !== 'NON_DUCTED') {
       return [refuse(`.${key}`, product[key] === undefined ? 'MISSING_INPUT' : 'UNSUPPORTED_SCOPE',
-        'Only non-ducted units are admitted; ducted fan power (Eq1444) is not modelled.')];
+        'Only non-ducted units are admitted; ducted fan power (Eq1443) is not modelled.')];
     }
   }
   if (isRecord(compressor) && compressor.kind !== 'ON_OFF' && compressor.kind !== 'VARIABLE') {
@@ -263,7 +263,7 @@ function structuralIssues(value: unknown): readonly Refusal[] {
   }
   if (isRecord(compressor) && compressor.emitterTypology !== AIR_AIR_EMITTER_TYPOLOGY) {
     return [refuse('.compressor.emitterTypology', compressor.emitterTypology === undefined ? 'MISSING_INPUT' : 'INVALID_DECLARATION',
-      'Typo_emetteur_ch must be 4 « systèmes à air » for the declared air emitter (Table 217 Dfou0 = 2 min).')];
+      'Typo_emetteur_ch must be 4 « systèmes à air » for the declared air emitter (Table 216 Dfou0 = 2 min).')];
   }
   if (product.identicalMachines !== undefined &&
       (!Number.isSafeInteger(product.identicalMachines) || (product.identicalMachines as number) < 1)) {
@@ -336,15 +336,15 @@ export function prepareAirToAirHeatPump(product: AirToAirHeatPumpGenerator): Pre
 }
 
 /**
- * REQ-083. ✅ Annexe III §8.23.3.7, Eqs1284–1337, one heating hour:
- * 1. Eq1406 θamont = θext; Eqs1013/899 θaval = θi,moy of the single served group.
+ * REQ-083. ✅ Annexe III §8.23.3.7, Eqs1283–1336, one heating hour:
+ * 1. Eq1405 θamont = θext; Eqs1012/898 θaval = θi,moy of the single served group.
  * 2. Bilinear Figure 118 COP/Pabs, §8.23.3.7.3 limits at (θamont, θaval).
- * 3. Eq1296 Q/Rdim; Eqs1299–1305 (ON_OFF) or 1306–1319 (VARIABLE) with Deq = 0,5 min
+ * 3. Eq1295 Q/Rdim; Eqs1298–1304 (ON_OFF) or 1305–1318 (VARIABLE) with Deq = 0,5 min
  *    and Dfou0 = 2 min (Typo_emetteur_ch = 4).
- * 4. Eq1325 Waux0 at zero load or outside limits, booked only while §8.17 Aut_ch authorises
+ * 4. Eq1324 Waux0 at zero load or outside limits, booked only while §8.17 Aut_ch authorises
  *    the heating-only generator (A 30021 « qu'au cours de la saison de chauffage si le
  *    générateur est mono-service chauffage »).
- * 5. Eq1443: no upstream auxiliary for non-ducted air units; fans are inside Pabs (§8.26.1).
+ * 5. Eq1442: no upstream auxiliary for non-ducted air units; fans are inside Pabs (§8.26.1).
  */
 export function calculateAirToAirHeatPumpHour(product: PreparedAirToAirHeatPump, request: AirToAirHeatPumpHourRequest) {
   if (!product || product[preparedBrand] !== true || !request) throw new Error(`${LABEL} hour requires a prepared product and request.`);
@@ -367,7 +367,7 @@ export function calculateAirToAirHeatPumpHour(product: PreparedAirToAirHeatPump,
     availableFraction: 1, authorized: request.heatingAuthorized });
   const rdim = product.identicalMachines;
   const oneHour = hours(1);
-  // ✅ Eqs1296/1299/1330–1331 and generation Eq1029: a request-selected MIN
+  // ✅ Eqs1295/1298/1329–1330 and generation Eq1028: a request-selected MIN
   // fulfills the original group demand without a quotient round-trip remainder.
   const suppliedEnergy = wattHours((requested === 0 || core.availablePower > 0) && core.suppliedPerMachine === requested / rdim / oneHour
     ? requested : core.suppliedPerMachine * rdim * oneHour);
@@ -375,8 +375,8 @@ export function calculateAirToAirHeatPumpHour(product: PreparedAirToAirHeatPump,
   const cyclingEnergy = wattHours(core.cyclingPerMachine * rdim * oneHour);
   const auxiliaryEnergy = wattHours(core.auxiliaryPerMachine * rdim * oneHour);
   const consumedEnergy = wattHours((core.compressorPerMachine + core.cyclingPerMachine + core.auxiliaryPerMachine) *
-    rdim * oneHour); // ✅ Eq1328.
-  // ✅ Eq1333: signed upstream exchange, capped at zero in heating; exterior air, diagnostic only.
+    rdim * oneHour); // ✅ Eq1327.
+  // ✅ Eq1332: signed upstream exchange, capped at zero in heating; exterior air, diagnostic only.
   const sourceExchangeEnergy = wattHours(Math.min(0, core.compressorPerMachine + core.cyclingPerMachine -
     core.suppliedPerMachine) * rdim * oneHour);
   for (const value of [suppliedEnergy, consumedEnergy, auxiliaryEnergy, sourceExchangeEnergy]) {
@@ -386,7 +386,7 @@ export function calculateAirToAirHeatPumpHour(product: PreparedAirToAirHeatPump,
     generatorId: product.generatorId, generationId: product.generationId, groupId: product.groupId,
     service: 'HEATING' as const, endHour: request.endHour, heatingAuthorized: request.heatingAuthorized,
     requestedEnergy: wattHours(requested), suppliedEnergy,
-    remainingEnergy: wattHours(requested - suppliedEnergy), // ✅ Eq1331.
+    remainingEnergy: wattHours(requested - suppliedEnergy), // ✅ Eq1330.
     consumedEnergy, compressorEnergy, cyclingEnergy, auxiliaryEnergy, sourceExchangeEnergy,
     idleOnly: request.heatingAuthorized && core.suppliedPerMachine === 0,
     upstreamAirC: outdoor as Celsius, downstreamAirC: indoor as Celsius,
@@ -395,7 +395,7 @@ export function calculateAirToAirHeatPumpHour(product: PreparedAirToAirHeatPump,
     outsideLimits: core.outsideLimits, loadingRatio: core.loadingRatio,
     compressorRuntimeFraction: core.compressorRuntimeFraction,
     effectiveCop: suppliedEnergy > 0 ? suppliedEnergy / consumedEnergy : null,
-    // ✅ §8.18.3.4-style occupied cell: heating post (1) on electricity (50); no upstream auxiliary (Eq1443).
+    // ✅ §8.18.3.4-style occupied cell: heating post (1) on electricity (50); no upstream auxiliary (Eq1442).
     electricity: Object.freeze({ endUse: 'HEATING' as const, sourceUse: 1 as const,
       carrier: 'ELECTRICITY' as const, sourceCarrier: 50 as const, energy: consumedEnergy }),
   });

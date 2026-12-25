@@ -92,7 +92,7 @@ const french: Record<string, ((building: Building) => string) | undefined> = {
   AIR_INLETS: () =>
     'Entrées d’air. La méthode calcule l’air qui les traverse avec les fuites de l’enveloppe (annexe III, § 5.6) et ne dit pas si elles restent dans le calcul du Bbio, dont la ventilation est conventionnelle (§ 6.1). Elles ne sont pas reprises.',
   CEILING_FANS: () =>
-    'Brasseurs d’air, qui décalent la consigne de refroidissement (annexe III, éq. 801). Ils ne sont pas repris.',
+    'Brasseurs d’air, qui décalent la consigne de refroidissement (annexe III, éq. 800). Ils ne sont pas repris.',
   CEP_ONLY: () =>
     'Champs du calcul des consommations : facteurs d’énergie et réseaux, programmation des relances (annexe III, § 8.5.1 : consommations seulement), climatisation fictive, hauteur sous plafond des émetteurs.',
   RUN_OPTIONS: () => 'Options du calcul qui a écrit le fichier : les calculs demandés et ce qu’il a enregistré.',

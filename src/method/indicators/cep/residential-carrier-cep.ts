@@ -22,7 +22,7 @@ export const ELECTRIC_POSTS = ['heating', 'cooling', 'ecs', 'lighting', 'ventila
 export type ElectricPost = typeof ELECTRIC_POSTS[number];
 export type ElectricPostValues = Record<ElectricPost, number>;
 
-/** ✅ Annexe II §5.2.2 Table11 (A-II 3111); Annexe III §13.2.3.1 conversion table (Table337 in the consolidated master, Tableau 336 in the JOE). */
+/** ✅ Annexe II §5.2.2 Table11 (A-II 3111); Annexe III §13.2.3.1 conversion table (Table 333, p. 1371). */
 export const ELECTRIC_PRIMARY_FACTOR = 2.3;
 export const ELECTRIC_NONRENEWABLE_FACTOR = 2.3;
 /** ✅ Annexe II §5.2.2 Table11 (A-II 3108): « Gaz naturel | 1 | 1 ». */
@@ -32,7 +32,7 @@ export const NATURAL_GAS_NONRENEWABLE_FACTOR = 1;
 export const WOOD_PRIMARY_FACTOR = 1;
 export const WOOD_NONRENEWABLE_FACTOR = 0;
 
-/** ✅ Annexe III §13.3.3.1 Eq2494/Tables338–340; admitted MI category1 R172-4 III-IV. */
+/** ✅ Annexe III §13.3.3.1 Eq2493/Tables334–336; admitted MI category1 R172-4 III-IV. */
 const LOW_DH = 350;
 const HIGH_DH = 1250;
 const MI_PRIMARY_PER_DH = .011;
@@ -60,7 +60,7 @@ export interface CoolingForfait {
   readonly primaryCoefficientPerDh: 0.011;
   readonly climateAltitudeModulation: number | 'NOT_REQUIRED_AT_OR_BELOW_350';
   readonly finalKwhPerM2: number;
-  readonly source: 'ANNEXE_III_13_3_3_1_EQ2494';
+  readonly source: 'ANNEXE_III_13_3_3_1_EQ2493';
 }
 
 /**
@@ -75,7 +75,7 @@ export interface CoolingForfaitNotApplicable {
   readonly source: 'ANNEXE_III_13_3_1_AND_13_3_3_GROUPE_CLIMATISE';
 }
 
-/** Positive-forfait exact 400/800m cases have overlapping printed Table340 columns. */
+/** Positive-forfait exact 400/800m cases have overlapping printed Table336 columns. */
 export function calculateResidentialCoolingForfait(dh: number, climateZone: ClimateZone, altitude: number): CoolingForfait {
   requireForfait(Number.isFinite(dh) && dh >= 0, ['dh.degreeHours'], 'Raw Th-D group DH must be nonnegative and finite.');
   requireForfait(Number.isFinite(altitude) && altitude >= 0, ['building.location.altitude'],
@@ -86,18 +86,18 @@ export function calculateResidentialCoolingForfait(dh: number, climateZone: Clim
   if (dh <= LOW_DH) return { rawGroupDh: dh, cappedGroupDh, lowerThreshold: LOW_DH,
     upperThreshold: HIGH_DH, primaryCoefficientPerDh: MI_PRIMARY_PER_DH,
     climateAltitudeModulation: 'NOT_REQUIRED_AT_OR_BELOW_350', finalKwhPerM2: 0,
-    source: 'ANNEXE_III_13_3_3_1_EQ2494' };
-  // AMB-057: printed Table340 columns overlap exactly here; no applicable precedence is established.
+    source: 'ANNEXE_III_13_3_3_1_EQ2493' };
+  // AMB-057: printed Table336 columns overlap exactly here; no applicable precedence is established.
   if (altitude === 400 || altitude === 800) throw new ResidentialElectricCepInputError(
     'CEP_SOURCE_BOUNDARY_UNRESOLVED', ['building.location.altitude'],
-    'Annexe III §13.3 Table340 overlaps at exactly 400m and 800m; positive cooling forfait needs an applicable precedence rule.');
+    'Annexe III §13.3 Table336 overlaps at exactly 400m and 800m; positive cooling forfait needs an applicable precedence rule.');
   const band = altitude < 400 ? 0 : altitude < 800 ? 1 : 2;
   const climateAltitudeModulation = modulation[climateZone][band];
   return { rawGroupDh: dh, cappedGroupDh, lowerThreshold: LOW_DH,
     upperThreshold: HIGH_DH, primaryCoefficientPerDh: MI_PRIMARY_PER_DH,
     climateAltitudeModulation,
     finalKwhPerM2: MI_PRIMARY_PER_DH * (cappedGroupDh - LOW_DH) * climateAltitudeModulation / ELECTRIC_PRIMARY_FACTOR,
-    source: 'ANNEXE_III_13_3_3_1_EQ2494' };
+    source: 'ANNEXE_III_13_3_3_1_EQ2493' };
 }
 
 /**
@@ -113,7 +113,7 @@ export interface ElectricCepPhotovoltaic {
   readonly householdAppliancesConsumed: number;
   readonly householdAppliancesImported: number;
   readonly exportTreatment: 'NOT_CREDITED_ARRETE_ART9_J159';
-  readonly householdAppliancesInCep: 'EXCLUDED_EQ2479';
+  readonly householdAppliancesInCep: 'EXCLUDED_EQ2478';
 }
 export type ResidentialElectricCepLocalProduction =
   | { readonly kind: 'NONE' }
@@ -373,14 +373,14 @@ export function convertResidentialCarrierCep(input: ResidentialCarrierCepInput):
     for (const post of ELECTRIC_POSTS) requireInput(electric.consumed[post] === electric.imported[post],
       [`physical.annual.electricity.${post}`], 'Without local production consumed and imported electricity must agree.');
   } else {
-    // REQ-087 Eq2536: every post imports consumed × (1 − TAP(h)) summed hourly.
+    // REQ-087 Eq2535: every post imports consumed × (1 − TAP(h)) summed hourly.
     for (const post of ELECTRIC_POSTS) requireInput(electricImported[post] <= electricConsumed[post],
       [`physical.annual.electricity.${post}`], 'Photovoltaic imported electricity cannot exceed its consumed post.');
     const annual = production.annual;
     for (const key of ['production', 'selfConsumed', 'exported', 'selfConsumedByRegulatoryPosts',
       'selfConsumedByHouseholdAppliances', 'householdAppliancesConsumed', 'householdAppliancesImported', 'allUsesConsumption'] as const)
       finiteEnergy(annual?.[key], `physical.annual.photovoltaic.${key}`);
-    // REQ-087: Eqs2468/2484, 2520, 2530/2536 imply these sums, never an annual MIN or annual TAP split.
+    // REQ-087: Eqs2469/2483, 2519, 2529/2535 imply these sums, never an annual MIN or annual TAP split.
     const pvPath = 'physical.annual.photovoltaic';
     assertPhotovoltaicBalance(annual.production, annual.selfConsumed + annual.exported,
       [`${pvPath}.production`, `${pvPath}.selfConsumed`, `${pvPath}.exported`],
@@ -401,7 +401,7 @@ export function convertResidentialCarrierCep(input: ResidentialCarrierCepInput):
       selfConsumedByHouseholdAppliances: annual.selfConsumedByHouseholdAppliances / denominator,
       householdAppliancesConsumed: annual.householdAppliancesConsumed / denominator,
       householdAppliancesImported: annual.householdAppliancesImported / denominator,
-      exportTreatment: 'NOT_CREDITED_ARRETE_ART9_J159', householdAppliancesInCep: 'EXCLUDED_EQ2479' };
+      exportTreatment: 'NOT_CREDITED_ARRETE_ART9_J159', householdAppliancesInCep: 'EXCLUDED_EQ2478' };
     for (const key of ['production', 'selfConsumed', 'exported', 'selfConsumedByRegulatoryPosts',
       'selfConsumedByHouseholdAppliances', 'householdAppliancesConsumed', 'householdAppliancesImported'] as const)
       finiteEnergy(photovoltaic[key], `conversion.photovoltaic.${key}`);
@@ -414,7 +414,7 @@ export function convertResidentialCarrierCep(input: ResidentialCarrierCepInput):
   requireInput((input.groupCooled || (electricConsumed.cooling === 0 && electricImported.cooling === 0)) &&
     electricConsumed.occupantMobility === 0 && electricImported.occupantMobility === 0,
   ['physical.annual.electricity'], 'Only a cooled group books physical cooling; occupant mobility is zero.');
-  // REQ-098: a pump post exists only where a component owns a real hydraulic network (Eqs874/921 fictitious network otherwise).
+  // REQ-098: a pump post exists only where a component owns a real hydraulic network (Eqs873/920 fictitious network otherwise).
   requireInput(input.hydraulicDistribution || (electricConsumed.distributionAuxiliary === 0 && electricImported.distributionAuxiliary === 0),
     ['physical.annual.electricity.distributionAuxiliary'], 'Without a real hydraulic network the distribution auxiliary is zero.');
   assertTotal(electric.totalConsumed, ELECTRIC_POSTS.reduce((sum, post) => sum + electric.consumed[post], 0),
@@ -427,7 +427,7 @@ export function convertResidentialCarrierCep(input: ResidentialCarrierCepInput):
   };
   const electricity = carrierFinal(electricConsumed, electricImported, sumElectric(electricConsumed), sumElectric(electricImported));
   const physicalFinal = combineFinal(electricity, fuels);
-  // REQ-090 §13.3.3 (A 50971): a cooled group gets no forfait, so no Table340 band (AMB-057) is read.
+  // REQ-090 §13.3.3 (A 50971): a cooled group gets no forfait, so no Table336 band (AMB-057) is read.
   // An uncooled group's DH is checked by the forfait itself, under its own refusal.
   if (input.groupCooled) requireInput(Number.isFinite(input.rawGroupDh) && input.rawGroupDh >= 0, ['dh.degreeHours'],
     'Raw Th-D group degree-hours must be finite and nonnegative.');

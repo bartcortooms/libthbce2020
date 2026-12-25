@@ -124,9 +124,9 @@ export interface GroupControlTrace extends NaturalVentilationOpeningTrace {
   groupId: string;
   /** Current-hour zero-power sensed temperature theta_sd,0(h). */
   thetaSd0: Temperature;
-  /** Scenario-selected heating target consumed by Eq. 803/808 this hour. */
+  /** Scenario-selected heating target consumed by Eq. 802/807 this hour. */
   heatingSetpoint: Temperature;
-  /** Scenario-selected cooling target consumed by Eq. 803/808 this hour. */
+  /** Scenario-selected cooling target consumed by Eq. 802/807 this hour. */
   coolingSetpoint: Temperature;
   /** Whether the already-computed behavior-line result engaged heating. */
   heatingEngaged: boolean;
@@ -255,11 +255,11 @@ export interface SimulationResults {
   annualVentilation: AnnualVentilationSummary;
   /** §13.1.3.5 envelope and conventional winter-ventilation recap, independent of hourly retention. */
   winterEnvelopeLosses?: WinterEnvelopeLossReport;
-  /** Static Eq. 2401 effective Q4, weighted by the actual prepared permeability areas. */
+  /** Static Eqs. 2400–2401 effective Q4, weighted by the actual prepared permeability areas. */
   envelopePermeability?: EnvelopePermeabilityReport;
-  /** Static Eq.2400 owned linear lengths and their per-zone SREF ratios, independent of annual coverage. */
+  /** Static Eq.2399 owned linear lengths and their per-zone SREF ratios, independent of annual coverage. */
   linearBridgeLengthRecaps?: ZoneLinearBridgeLengthRecap[];
-  /** Static Eqs.2389–2393 owned envelope m² and expressly defined per-SREF ratios. */
+  /** Static Eqs.2388–2392 owned envelope m² and expressly defined per-SREF ratios. */
   envelopeSurfaceRecaps?: ZoneEnvelopeSurfaceRecap[];
   /** §13.1.3.7: six signed group means over occupied hours of a complete actual hourly year. */
   indicativeAirflow?: IndicativeAirflowReport;
@@ -296,7 +296,7 @@ export interface AnnualVentilationSummary {
    * For the habitation family the conventional supply flow is a run constant
    * (REQ-017 Dugd-weighted scalar), so `coefficientWPerK` IS that constant
    * and `variation` is absent. For Bureaux (REQ-039) the flow is selected
-   * hourly by the ch. 15 Ivent (§6.2.3.2.2.1 Eqs 411–413), so Eq. 382 takes
+   * hourly by the ch. 15 Ivent (§6.2.3.2.2.1 Eqs 400–402), so Eq. 382 takes
    * two values over the year: `coefficientWPerK` is then the time-weighted
    * mean and `variation` carries the observed range.
    */

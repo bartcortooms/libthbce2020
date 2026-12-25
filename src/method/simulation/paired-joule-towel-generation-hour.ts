@@ -34,8 +34,8 @@ export function requirePairedJouleHeatingInstallation(emitter: PairedJouleTowelE
   }
 }
 /**
- * ✅ Eq811/825 allocate fresh equivalent group demand by actual Rat_eff, then Eq1015 adds each own predecessor.
- * §8.4 singleton season / §8.5 one group restart are passed once by the group owner. Eq1060 uses that SAME restart.
+ * ✅ Eq810/824 allocate fresh equivalent group demand by actual Rat_eff, then Eq1014 adds each own predecessor.
+ * §8.4 singleton season / §8.5 one group restart are passed once by the group owner. Eq1059 uses that SAME restart.
  * Finite generation changes neither the ideal thermal successor nor the group season/restart history operand.
  */
 export function calculatePairedJouleTowelGenerationHour(input: {

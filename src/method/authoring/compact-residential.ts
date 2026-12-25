@@ -119,7 +119,7 @@ type FloorEmitterTechnical = Pick<DhSingleUnderfloorEmitterInput, 'floorInertia'
     /**
      * Two storeys only (refused on one, and on the direct-Joule family): the integrated ground slab is the
      * group's sole heating emitter, with no emitter on the upper storey. ✅ Annexe III §8.1.3.1.8 (A 18182)
-     * Rats = served useful area / A_gr, and Eqs 797–798 (A 18176–18199) Rat_eff = Rat_em / Σ Rat_em, so a
+     * Rats = served useful area / A_gr, and Eqs 796–797 (A 18176–18199) Rat_eff = Rat_em / Σ Rat_em, so a
      * sole emitter has Rat_eff = 1 for any Rats ≤ 1; the engine's `servedAreaRatio: 1` stands for Rat_eff,
      * not Rats. Engine limit: one underfloor emitter per group, so upper-storey heated floors are not modelled.
      */
@@ -275,7 +275,7 @@ type CompactInitialCommon = {
 };
 
 interface CompactResidentialCommonInput<G extends CompactGeometry = CompactGeometry> {
-  /** Explicit Table91 connection choice for all generations serving this one group, including ECS-only owners. */
+  /** Explicit Table90 connection choice for all generations serving this one group, including ECS-only owners. */
   seasonalNetworkConnections: ResidentialThCSeasonalNetworkConnections;
   /** One actual manual DAY fan on an admitted family; mode eligibility is separate and omission preserves absence. */
   ceilingFan?: CompactCeilingFan;
@@ -318,7 +318,7 @@ export interface CompactAssessedHygroVentilation {
   certification: 'CERTIFIED_HYGRO_COVERED_BY_ASSESSMENT'; certificationReference: string;
   installedCompositionReference: string; applicabilityReference: string;
   controlReference: string; fanBaseW: number; fanPeakW: number; fanPowerReference: string;
-  /** ✅ §6.2 Table60: actual installed network class, independent of mouth/product assessment. */
+  /** ✅ §6.2 Table59: actual installed network class, independent of mouth/product assessment. */
   leakageClass: DhAssessedHygroExtractionSystem['extract']['leakageClass'];
   ducts: DhAssessedHygroExtractionSystem['extract']['ducts'];
 }
@@ -476,7 +476,7 @@ export type CompactDirectJouleHotWater =
  * REQ-080–082. IdCET outputs for a non-ducted exterior-air water heater
  * (§9.22.3.5 « Les sorties d'IdCET et les entrées de Th-BCE », A:47409–47535).
  * Figure 126 gives the 7 °C / 45 °C COP and Pabs pivot identified with the tank UA_s.
- * Confirm the air source and ducting (Eqs. 1406, 1443). IdCET sets Fonc_compr = 2
+ * Confirm the air source and ducting (Eqs. 1405, 1442). IdCET sets Fonc_compr = 2
  * (A:47518–47519). This installation has one unit per house (Rdim = 1).
  */
 export interface CompactThermodynamicWaterHeaterGenerator {
@@ -507,7 +507,7 @@ export interface CompactThermodynamicWaterHeaterTank {
 /**
  * IdCET water heater with a separate tank assembly for hot water.
  * CET_METHOD_CONVENTIONS supplies the thermostat hysteresis (δθbase = 2 °C,
- * Eq. 2263), Fonc_compr and the AMB-063 condenser correction.
+ * Eq. 2262), Fonc_compr and the AMB-063 condenser correction.
  */
 export interface CompactMeasuredThermodynamicWaterHeater {
   kind: 'HEAT_PUMP_STORAGE';
@@ -563,7 +563,7 @@ export interface CompactDirectJouleInstallation {
   /** REQ-097: omission preserves the original single emitter; selection requires the complete ordinary/towel pair. */
   pairedHeating?: CompactPairedJouleHeating;
   /**
-   * REQ-104: single emission takes the original Table 88 shutoff string or a SOURCE_DEFAULT / CERTIFIED (≥ 0.2 K) /
+   * REQ-104: single emission takes the original Table 87 shutoff string or a SOURCE_DEFAULT / CERTIFIED (≥ 0.2 K) /
    * JUSTIFIED (+0.5 K) status; paired emission requires the status record.
    */
   emitter: Pick<DhSingleJouleEmitterInput, 'ceilingBand'> & {
@@ -626,7 +626,7 @@ export interface CompactHeatingOnlyAirWaterInstallation {
   heatingProgramming: ThCHeatingProgrammingDeclaration;
   unheatedBufferFactor: number;
   ecsEmitter: EcsEmitterTechnical;
-  /** Annexe III §9.14.3.1.1, Table 292. Explicit base alone or base with integrated Joule backup. */
+  /** Annexe III §9.14.3.1.1, Table 291. Explicit base alone or base with integrated Joule backup. */
   domesticHotWater: CompactThermodynamicWaterHeater;
   source: string;
   basis: Basis;
@@ -712,7 +712,7 @@ export interface CompactResidentialProvenance {
     authority: 'REGULATORY_TEXT' | 'ENGINEERING_ASSUMPTION' }>;
   /** Photovoltaic field and inverter IDs, selected statuses and their sources. */
   photovoltaic?: CompactPhotovoltaicProvenance;
-  /** Present only for the explicit single-mouth Table58 duration election. */
+  /** Present only for the explicit single-mouth Table57 duration election. */
   fixedSfPeakDuration?: FixedSfPeakDurationProvenance;
   /** Conventions and source references for the air/air machine and its indoor units. */
   airToAirConventions?: CompactAirToAirAuthored['conventions'];
@@ -850,13 +850,13 @@ function validateCompactBahiaHygro(input: CompactResidentialConstructionInput,
     need(positive(v[field]), `ventilation.${field}`, 'Declare a finite positive physical operand; no fan curve extrapolation or nominal-power split is supplied.');
   need(isRecord(v.ducts), 'ventilation.ducts', 'Declare the actual duct/leakage route and required native reception evidence.');
   need(['A', 'B', 'C', 'DEFAULT'].includes(v.leakageClass), 'ventilation.leakageClass',
-    'Declare the installed Table60 network class A, B, C or explicitly elect DEFAULT; BAHIA certification does not choose it.');
+    'Declare the installed Table59 network class A, B, C or explicitly elect DEFAULT; BAHIA certification does not choose it.');
   need(isBasis(v.basis), 'ventilation.basis', 'Elect actual or reference equipment explicitly; neither election automatically certifies an installation.');
   need(isRecord(v.control), 'ventilation.control', 'Declare the actual independent timed kitchen/WC control arrangement.');
   if (isRecord(v.control)) {
     closed(v.control, ['kind', 'source'], 'ventilation.control');
     need(v.control.kind === 'INDEPENDENT_TIMED_KITCHEN_AND_WC' && named(v.control.source), 'ventilation.control',
-      'This closed source scope elects independent timed controls and Table58 Dugd7; linked controls require another attributed rule.');
+      'This closed source scope elects independent timed controls and Table57 Dugd7; linked controls require another attributed rule.');
   }
   need(isRecord(v.composition), 'ventilation.composition', 'Declare the actual extractor, mouths and living-room/bedroom EH arrangement.');
   if (isRecord(v.composition)) {
@@ -914,7 +914,7 @@ function validateAssessedHygroVentilation(input: CompactResidentialConstructionI
     'fanBaseW', 'fanPeakW', 'fanPowerReference', 'leakageClass', 'ducts'].includes(key),
   `ventilation.${key}`, 'Unknown assessed ventilation field; no caller operand is ignored.');
   need(['A', 'B', 'C', 'DEFAULT'].includes(v?.leakageClass), 'ventilation.leakageClass',
-    'Declare the installed Table60 network class A, B, C or explicitly elect DEFAULT; BAHIA certification does not choose it.');
+    'Declare the installed Table59 network class A, B, C or explicitly elect DEFAULT; BAHIA certification does not choose it.');
   need(compactMainRooms(input?.geometry) === 4, 'geometry.mainRooms',
     'The selected BAHIA V12 F4/1 bathroom/1 WC assessment applies to four main rooms.');
   need(input?.ventilation?.profile === 'BAHIA_V12_HYGRO_B_F4_1BATH_1WC_PREMIUM_MW',
@@ -1247,7 +1247,7 @@ function validateSharedHeatPumpFamily(input: CompactSharedHydronicInput,
     }
     validateElectricEmitterBesideRadiators(i, need);
     need(i.hp?.heating?.compressor?.emitterTypology === 2 || isSourceHeatingEmitterTypology(i.hp?.heating?.compressor?.emitterTypology), 'installation.hp.heating.compressor.emitterTypology',
-      'Tableau217 radiator typology is 2; declare the actual heat-pump compressor operands.');
+      'Tableau216 radiator typology is 2; declare the actual heat-pump compressor operands.');
     if (isRecord(i.hydraulic)) for (const id of ['groupId', 'groupCircuitId', 'intergroupId', 'generationId'])
       need(!Object.hasOwn(i.hydraulic, id), `installation.hydraulic.${id}`, 'Hydraulic identities belong to the compact adapter.');
     for (const path of hydronicRadiatorCircuitStrayKeys(i.hydraulic))
@@ -1306,7 +1306,7 @@ function validateDirectJouleFamily(input: CompactDirectJouleInput,
   need((emitter?.convectionCategory as string | undefined) !== 'FLOOR_OR_LOW_TEMPERATURE_RADIANT', 'installation.emitter.convectionCategory',
     'A floor or low-temperature radiant Joule emitter is an integrated-heating floor; this family elects an unheated slab.');
   need(jouleConvection.includes(emitter?.convectionCategory as string), 'installation.emitter.convectionCategory',
-    'Select the conventional Joule emitter Table 86 convection category explicitly.');
+    'Select the conventional Joule emitter Table 85 convection category explicitly.');
   need((emitter?.spatialClass as string | undefined) !== 'A', 'installation.emitter.spatialClass',
     'Annexe III §8.1.3.1.2 class A is a heated floor (« plancher chauffant »), contradicting the elected unheated slab (Table 62 Nota).');
   need(['B1', 'B2', 'B3', 'C'].includes(emitter?.spatialClass as string), 'installation.emitter.spatialClass',
@@ -1353,7 +1353,7 @@ function validateCompactIndependentCooling(input: CompactDirectJouleInput | Comp
         'installation.cooling.source', 'Attribute the actual cooler and its declaration basis.');
       if (isRecord(cooling.generator)) {
         need(cooling.generator.kind === 'AIR_OUTDOOR_RECYCLED_AIR_COOLING',
-          'installation.cooling.generator.kind', 'This distinct cooler must be the mono-service cooling-only machine (Table146).');
+          'installation.cooling.generator.kind', 'This distinct cooler must be the mono-service cooling-only machine (Table145).');
         for (const key of ['generatorId', 'generationId', 'groupId'])
           need(!(key in cooling.generator), `installation.cooling.generator.${key}`, 'The adapter owns the distinct cooler identity.');
         reasons.push(...assessAirToAirCoolingDeclaration({ ...cooling.generator,
@@ -1368,7 +1368,7 @@ function validateCompactIndependentCooling(input: CompactDirectJouleInput | Comp
       }
       need(isRecord(cooling.programming) && Object.keys(cooling.programming).length === 1 &&
         ['FIXED_CLOCK', 'CLOCK_WITH_ROOM_CONTROL', 'NO_CLOCK'].includes(String(cooling.programming.kind)),
-        'installation.cooling.programming', 'Declare the cooling programming explicitly (Table94).');
+        'installation.cooling.programming', 'Declare the cooling programming explicitly (Table93).');
     }
   }
 }
@@ -1469,9 +1469,9 @@ function validateFixedSingleFlowVentilation(input: CompactResidentialConstructio
   need(extract?.baseFlowM3PerHour === extract?.peakFlowM3PerHour, 'ventilation.extract',
     'The fixed-rate installed extraction mouth requires independently declared equal base and peak flows.');
   need(extract?.overrun === 'UNCERTIFIED' || extract?.overrun === 'CERTIFIED_AUTOREGULATING',
-    'ventilation.extract.overrun', 'Select the Table 59 overrun certification branch explicitly.');
+    'ventilation.extract.overrun', 'Select the Table 58 overrun certification branch explicitly.');
   need(['A', 'B', 'C', 'DEFAULT'].includes(extract?.leakageClass as string), 'ventilation.extract.leakageClass',
-    'Select the Table 60 network leakage class explicitly.');
+    'Select the Table 59 network leakage class explicitly.');
   need(extract?.ducts !== undefined && extract?.ducts !== null, 'ventilation.extract.ducts',
     'Declare the actual duct/leakage route.');
   need(named(extract?.flowReference), 'ventilation.extract.flowReference', 'An attributable flow reference is required.');
@@ -1602,7 +1602,7 @@ const CET_METHOD_CONVENTION_PROVENANCE = ([['hysteresis', 'tank.controller.hyste
 const CET_FIXED_BY_METHOD: Readonly<Record<string, string>> = {
   [`${CET_PATH}.condenserCorrection`]: 'The route applies the accepted AMB-063 decision D condenser correction ' +
     '(UAhx = 6·Vtot W/K) for IdCET. A generic product declaration can supply an attributable condenser UA.',
-  [`${CET_PATH}.controller.hysteresis`]: 'δθbase = 2 °C is the IdCET output to Th-BCE (Sorties table A:46833; Eq. 2263, ' +
+  [`${CET_PATH}.controller.hysteresis`]: 'δθbase = 2 °C is the IdCET output to Th-BCE (Sorties table A:46833; Eq. 2262, ' +
     'A:47529–47534); the route writes it.',
   [`${CET_PATH}.generator.compressorControl`]: 'Fonc_compr = 2 (on/off cycles) is the IdCET output to Th-BCE ' +
     '(A:46826, A:47518–47519); the route writes it.',
@@ -1708,9 +1708,9 @@ function validateThermodynamicWaterHeater(hotWater: CompactThermodynamicWaterHea
   if (isRecord(generator)) {
     closed(generator, 'generator');
     need(generator.upstreamSource === 'EXTERIOR_AIR', `${CET_PATH}.generator.upstreamSource`,
-      'Attest an exterior-air unit (Sys_Thermo_ECS = 1, Eq1406); ambient-air, extract-air and ground or water sources are outside this admission. ' + AIR_OF_UNHEATED_SPACE);
+      'Attest an exterior-air unit (Sys_Thermo_ECS = 1, Eq1405); ambient-air, extract-air and ground or water sources are outside this admission. ' + AIR_OF_UNHEATED_SPACE);
     need(generator.ducting === 'NON_DUCTED', `${CET_PATH}.generator.ducting`,
-      'Attest a non-ducted unit (Eq1443); ducted upstream auxiliaries are not modelled.');
+      'Attest a non-ducted unit (Eq1442); ducted upstream auxiliaries are not modelled.');
     const performance = generator.performance;
     need(isRecord(performance), `${CET_PATH}.generator.performance`,
       'Declare the IdCET pivot { kind: MEASURED_PIVOT, status, copPivot, absorbedPowerPivotW } at Figure 126 7 °C air / 45 °C water.');
@@ -1750,8 +1750,8 @@ function validateThermodynamicWaterHeater(hotWater: CompactThermodynamicWaterHea
     const measuredIdle = isRecord(idle) && (idle.status === 'CERTIFIED' || idle.status === 'JUSTIFIED');
     need(isRecord(idle) && (measuredIdle || idle.status === 'SOURCE_DEFAULT'), `${CET_PATH}.generator.idleRatio`,
       generic ? 'Declare generic idle ratio: SOURCE_DEFAULT or CERTIFIED/JUSTIFIED with a finite ratio in [0, 1] (§8.23.3.6.1).' :
-      'Declare Taux with its status: SOURCE_DEFAULT (0,02, Eq2251) when the test reports no auxiliaries (I_aux = 0), or ' +
-      'CERTIFIED or JUSTIFIED with ratio 0 (Eq2252) when it includes them (I_aux = 1).');
+      'Declare Taux with its status: SOURCE_DEFAULT (0,02, Eq2250) when the test reports no auxiliaries (I_aux = 0), or ' +
+      'CERTIFIED or JUSTIFIED with ratio 0 (Eq2251) when it includes them (I_aux = 1).');
     if (isRecord(idle)) {
       if (generic) for (const key of measuredIdle ? ['status', 'ratio'] : ['status'])
         need(Object.hasOwn(idle, key), `${CET_PATH}.generator.idleRatio.${key}`, 'Declare this own field explicitly.');
@@ -1760,7 +1760,7 @@ function validateThermodynamicWaterHeater(hotWater: CompactThermodynamicWaterHea
         reasons.push({ inputPath: typeof key === 'string' ? `${CET_PATH}.generator.idleRatio.${key}` : `${CET_PATH}.generator.idleRatio`,
           message: measuredIdle || key !== 'ratio' ? (generic ? `Unknown idle-ratio field ${String(key)}.` : 'Unknown idle-ratio field.')
             : generic ? 'The SOURCE_DEFAULT Taux carries no ratio; §8.23.3.6.1 fixes Taux = 0,02.'
-              : `The SOURCE_DEFAULT Taux carries no ratio; Eq2251 fixes 0,02. ${IDCET_IDLE_RATIO_PAIRS}` });
+              : `The SOURCE_DEFAULT Taux carries no ratio; Eq2250 fixes 0,02. ${IDCET_IDLE_RATIO_PAIRS}` });
       // REQ-081 / §9.22.3.5.1–2: an IdCET unit's certified or justified Taux is 0 with the pivot's status.
       const pivotStatus = isRecord(performance) ? performance.status : undefined;
       const issue = !generic && measuredIdle && (pivotStatus === 'CERTIFIED' || pivotStatus === 'JUSTIFIED')
@@ -1789,9 +1789,9 @@ function validateThermodynamicWaterHeater(hotWater: CompactThermodynamicWaterHea
     }
     const electedLoss = generic && tank.standingLossStatus === 'SOURCE_DEFAULT_OTHER_TANK';
     need(electedLoss || tank.standingLossStatus === 'CERTIFIED' || tank.standingLossStatus === 'JUSTIFIED', `${CET_PATH}.tank.standingLossStatus`,
-      generic ? 'Select CERTIFIED/JUSTIFIED with entered UA_s, or coefficient-free SOURCE_DEFAULT_OTHER_TANK (Tableau 283).' :
+      generic ? 'Select CERTIFIED/JUSTIFIED with entered UA_s, or coefficient-free SOURCE_DEFAULT_OTHER_TANK (Tableau 282).' :
       'UA_s belongs to the IdCET triplet, whose status is « Statut_donnée_UA=0 » or « =1 » only (§9.22.3.5.2, A:47442–47443, ' +
-      'A:47460–47462). Declare CERTIFIED or JUSTIFIED. The Tableau 283 default requires a generic product declaration.');
+      'A:47460–47462). Declare CERTIFIED or JUSTIFIED. The Tableau 282 default requires a generic product declaration.');
     if (!electedLoss) need(nonnegative(tank.standingLossCoefficient), `${CET_PATH}.tank.standingLossCoefficient`,
       'Declare the finite nonnegative UA_s (W/K) of the IdCET triplet.');
     need(named(tank.source), `${CET_PATH}.tank.source`, 'Attribute the tank declaration.');
@@ -2039,7 +2039,7 @@ function authorCompactFixedSingleFlow(v: CompactFixedSingleFlowVentilation, buil
 }
 function authorCompactAssessedHygro(v: CompactAssessedHygroVentilation, buildingId: string, groupId: string) {
   // ✅ BAHIA V12 Table31a F4/1SdB/1WC; Table17 Premium MW=Cdep2.
-  // ✅ Annexe III §6.2/Table58/Article3: C21 135 + bathroom30 + W13 30; independent timed Dugd7.
+  // ✅ Annexe III §6.2/Table57/Article3: C21 135 + bathroom30 + W13 30; independent timed Dugd7.
   const assessedFlow = 61, assessedPeak = 195, dugd = 7;
   const assessedBase = (168 * assessedFlow - dugd * assessedPeak) / (168 - dugd);
   // F4/1SdB/1WC explicitly excludes combined bathrooms and other wet rooms.
@@ -2072,7 +2072,7 @@ function authorCompactAssessedHygro(v: CompactAssessedHygroVentilation, building
 function authorCompactBahiaHygro(v: CompactBahiaV12HygroVentilation, buildingId: string, groupId: string) {
   const row = compactBahiaRow(v.profile);
   if (row === undefined) throw new Error('Validated BAHIA profile lost its source row.');
-  // ✅ §6.2/Table58: explicitly independent timed controls elect7h; note3 linked controls are refused.
+  // ✅ §6.2/Table57: explicitly independent timed controls elect7h; note3 linked controls are refused.
   const dugd = 7, assessedFlow = row.equivalentFlow, assessedPeak = row.peak;
   const assessedBase = (168 * assessedFlow - dugd * assessedPeak) / (168 - dugd);
   const systemId = `${buildingId}-hygro`;
@@ -2117,7 +2117,7 @@ function authorCompactVentilation(v: Exclude<CompactVentilation, CompactSeveralE
 function compactBahiaSourceDerivations(v: CompactVentilation) {
   if (v.kind !== BAHIA_VENTILATION) return [];
   return [{ inputPath: 'ventilation.profile', outputPath: 'dh.system.extract.assessment',
-    rule: `${v.kind}/${v.profile}: BAHIA V12 Table31a/31b/17/21; actual component multiset; CCFAT §4.22 Smea/r equivalent; independent Table58 Dugd7` },
+    rule: `${v.kind}/${v.profile}: BAHIA V12 Table31a/31b/17/21; actual component multiset; CCFAT §4.22 Smea/r equivalent; independent Table57 Dugd7` },
   ...(v.sde === undefined ? [] : [{ inputPath: 'ventilation.sde',
     outputPath: 'building.zones[0].groups[0].residentialBbioVentilationSystems[0].hygieneFlow',
     rule: `BAHIA V12 AnnexA.1 non-shower ${v.sde.category}; actual OTHER hygiene, not bathroom/shower; ${v.sde.classificationReference}` }])];
@@ -2320,7 +2320,7 @@ function authorCompactHouse(input: CompactResidentialConstructionInput,
     validateAssessedHygroVentilation(input as CompactResidentialConstructionInput & { ventilation: CompactAssessedHygroVentilation }, need);
   if (ventilationKind === BAHIA_VENTILATION) validateCompactBahiaHygro(input, need);
   if (isDeclaredHygro(input.ventilation)) reasons.push(...validateDeclaredHygro(input.ventilation, compactMainRooms(input.geometry), compactShab(input.geometry)));
-  // ✅ Corrected §6.2 Eq432: conventional duct SHAB belongs to this actual dwelling.
+  // ✅ Corrected §6.2 Eq421: conventional duct SHAB belongs to this actual dwelling.
   if (input.ventilation !== undefined && input.ventilation !== null && isCompactAssessedHygro(input.ventilation) && input.ventilation.ducts?.kind === 'CONVENTIONAL_SINGLE_MOUTH') {
     need(input.ventilation.ducts.dwellingShab === compactShab(input.geometry), 'ventilation.ducts.dwellingShab',
       'Conventional duct dwellingShab must equal the actual geometry SHAB.');
@@ -2441,7 +2441,7 @@ function authorCompactHouse(input: CompactResidentialConstructionInput,
   }
   const assumptions: ResidentialHouseRequest['assumptions'] = [{ inputPath: 'installation.house.thc.seasonalNetworkConnections',
     basis: 'CALLER_ASSUMPTION', source: selected.seasonalNetworkConnections.source,
-    description: 'Explicit uniform Table91 connection choice for every generation serving the single group, including ECS-only owners.' }];
+    description: 'Explicit uniform Table90 connection choice for every generation serving the single group, including ECS-only owners.' }];
 
   const assembly = buildCompactEnvelope(selected, facts, {
     heatFlow: installationKind === HP_INSTALLATION || installationKind === HEATING_ONLY_INSTALLATION ? 'UPWARD' : 'DOWNWARD',
@@ -2739,12 +2739,12 @@ function authorCompactHouse(input: CompactResidentialConstructionInput,
           ...(heatingResolution.heatingEmitterTypologyProvenance === undefined ? [] : [{ inputPath: 'installation.heatingGenerator.compressor.emitterTypology',
             outputPath: 'thc.heatingEmitterTypologyProvenance', rule: heatingResolution.heatingEmitterTypologyProvenance.source }]),
           ...(exteriorBaseTemperatureProvenance === undefined ? [] : [{ inputPath: exteriorBaseTemperatureInputPath, outputPath: 'thc.exteriorBaseTemperatureProvenance', rule: exteriorBaseTemperatureProvenance.source }]),
-          ...(outdoorLawConventionalProvenance === undefined ? [] : [{ inputPath: 'installation.hydraulic.temperatureControl', outputPath: 'thc.outdoorLawConventionalProvenance', rule: 'Annexe III §8.7 Table96' }]),
+          ...(outdoorLawConventionalProvenance === undefined ? [] : [{ inputPath: 'installation.hydraulic.temperatureControl', outputPath: 'thc.outdoorLawConventionalProvenance', rule: 'Annexe III §8.7 Table95' }]),
           ...(heatedPipeLengthProvenance === undefined ? [] : [{ inputPath: `${CET_PATH}.secondary.heatedPipeLength`, outputPath: 'dh.heatedPipeLengthProvenance', rule: heatedPipeLengthProvenance.source }]),
           ...(isGenericCompactCet(hotWater) ? [
-            { inputPath: `${CET_PATH}.generator.performance`, outputPath: 'thc.thermodynamicWaterHeater.generator.ecs', rule: 'REQ-080 §8.23.3.1 Figure126/Tables179–180: existing raw-pivot preparation once' },
+            { inputPath: `${CET_PATH}.generator.performance`, outputPath: 'thc.thermodynamicWaterHeater.generator.ecs', rule: 'REQ-080 §8.23.3.1 Figure126/Tables178–179: existing raw-pivot preparation once' },
             { inputPath: `${CET_PATH}.generator.idleRatio`, outputPath: 'thc.thermodynamicWaterHeater.generator.idleRatio', rule: 'REQ-081 §8.23.3.6.1: independent idle-status preparation once' },
-            ...(hotWater.tank.standingLossStatus === 'SOURCE_DEFAULT_OTHER_TANK' ? [{ inputPath: `${CET_PATH}.tank`, outputPath: 'thc.thermodynamicWaterHeater.tank', rule: 'REQ-082 §9.9.3.1/Table283/Eq1769: OTHER loss from actual volume, no entered coefficient' }] : [])] : [])],
+            ...(hotWater.tank.standingLossStatus === 'SOURCE_DEFAULT_OTHER_TANK' ? [{ inputPath: `${CET_PATH}.tank`, outputPath: 'thc.thermodynamicWaterHeater.tank', rule: 'REQ-082 §9.9.3.1/Table282/Eq1768: OTHER loss from actual volume, no entered coefficient' }] : [])] : [])],
         actualDeclarations: [...(g.basis === 'ACTUAL_DECLARATION' ? ['geometry'] : []), ...attributed('ACTUAL_DECLARATION')], referenceHouse,
         referenceEquipment: attributed('REFERENCE_EQUIPMENT'), callerConventions: ['initial.thC', 'initial.thDStartupSeeds', 'initial.bayOpeningRatio',
           'initial.hourZeroConvention', 'initial.heatingScenarioTail', 'initial.heating.thC', 'initial.heating.thD'], ...storeyConventions, ...shadingProvenance, ...durationProvenance,
@@ -2949,7 +2949,7 @@ function authorCompactHouse(input: CompactResidentialConstructionInput,
       provenance: { kind: hotWater.kind === 'STORAGE' ? 'COMPACT_RECTANGLE_HEATING_ONLY_AIR_WATER_RADIATORS_SEPARATE_STORAGE'
           : 'COMPACT_RECTANGLE_HEATING_ONLY_AIR_WATER_RADIATORS_SEPARATE_CET',
         sourceDerivations: [...storeyDerivations, ...atticDerivation, ...planarBridgeDerivations, ...shadingDerivations,
-          { inputPath: 'envelope.slab', outputPath: 'building.envelope.floors[0].uValue', rule: 'Ordinary explicitly non-integrated slab, Table62 downward films; wall radiators have no Eq796 floor back-loss binding' },
+          { inputPath: 'envelope.slab', outputPath: 'building.envelope.floors[0].uValue', rule: 'Ordinary explicitly non-integrated slab, Table62 downward films; wall radiators have no Eq795 floor back-loss binding' },
           { inputPath: 'installation.heatingGenerator', outputPath: 'thc.heatingInstallation.generator', rule: 'REQ-098 mono-service source owns its full authorized hour independently of ECS charging' },
           ...(heatingBackup === undefined ? [] : [{ inputPath: 'installation.heatingBackup', outputPath: 'thc.heatingBackup',
             rule: 'REQ-093 same-generation Joule owns its full heating hour; only the last cascade remainder carries. D retains both machine declarations under bounded REQ-098 physical-only heating.' }]),
@@ -3226,7 +3226,7 @@ function authorCompactHouse(input: CompactResidentialConstructionInput,
         ...(standingLossProvenance === undefined ? [] : [{ inputPath: 'installation.domesticHotWater.tank', outputPath: 'thc.executedDirectJouleTank.standingLossProvenance', rule: standingLossProvenance.source }]),
         ...(screening?.provenance === undefined ? [] : [{ inputPath: 'windExposure', outputPath: 'thc.screeningProvenance', rule: screening.provenance.source }]),
         ...(outdoorLawConventionalProvenance === undefined ? [] : Object.keys(outdoorLawConventionalProvenance).map(field => ({
-          inputPath: `installation.hydraulic.temperatureControl.${field}`, outputPath: `thc.outdoorLawConventionalProvenance.${field}`, rule: 'Annexe III §8.7 Table96' }))),
+          inputPath: `installation.hydraulic.temperatureControl.${field}`, outputPath: `thc.outdoorLawConventionalProvenance.${field}`, rule: 'Annexe III §8.7 Table95' }))),
         ...(exteriorBaseTemperatureProvenance === undefined ? [] : [{ inputPath: exteriorBaseTemperatureInputPath,
           outputPath: 'thc.exteriorBaseTemperatureProvenance', rule: exteriorBaseTemperatureProvenance.source }]),
         ...(heatedPipeLengthProvenance === undefined ? [] : [{ inputPath: 'installation.domesticHotWater',
@@ -3252,19 +3252,19 @@ function authorCompactHouse(input: CompactResidentialConstructionInput,
           rule: 'REQ-082/REQ-076 and AMB-062 conventional CET tank start (Th-C ambient)' }] : []),
         ...(hotWater.kind === 'HEAT_PUMP_STORAGE' && isGenericCompactCet(hotWater) ? [{
           inputPath: 'installation.domesticHotWater.generator.performance', outputPath: 'thc.thermodynamicWaterHeater.generator.ecs',
-          rule: 'REQ-080 §8.23.3.1 Figure126/Tables179–180: existing native preparation completes the explicitly selected raw pivot once' }, {
+          rule: 'REQ-080 §8.23.3.1 Figure126/Tables178–179: existing native preparation completes the explicitly selected raw pivot once' }, {
           inputPath: 'installation.domesticHotWater.generator.idleRatio', outputPath: 'thc.thermodynamicWaterHeater.generator.idleRatio',
           rule: 'REQ-081 §8.23.3.6.1: existing native preparation applies the separately selected idle status once' },
           ...(hotWater.tank.standingLossStatus === 'SOURCE_DEFAULT_OTHER_TANK' ? [{
             inputPath: 'installation.domesticHotWater.tank', outputPath: 'thc.thermodynamicWaterHeater.tank',
-            rule: 'REQ-082 §9.9.3.1/Tableau283/Eq1769: existing native preparation derives OTHER_TANK loss from actual volume; no entered coefficient' }] : [])] : []),
+            rule: 'REQ-082 §9.9.3.1/Tableau282/Eq1768: existing native preparation derives OTHER_TANK loss from actual volume; no entered coefficient' }] : [])] : []),
         // Record how the air/air category was determined when no maxima were requested.
         ...(air === undefined || selected.limits !== undefined ? [] : [{ inputPath: 'site', outputPath: 'cep.constraint.category',
           rule: CEP_CATEGORY_DERIVATION }]),
         ...(air === undefined ? [] : [{ inputPath: 'installation.heatPump.cooling', outputPath: 'thc.generators.heating.kind',
-          rule: cooled ? 'Tableau 147 (A 27176–27183): the cooling record selects the reversible machine, declared once in ' +
+          rule: cooled ? 'Tableau 146 (A 27176–27183): the cooling record selects the reversible machine, declared once in ' +
             'the Th-C heating and cooling slots and in dh.airToAirHeatPump (REQ-090)'
-            : 'Tableau 146: without a cooling record the machine is the non-reversible heating-only pump (REQ-083)' }]),
+            : 'Tableau 145: without a cooling record the machine is the non-reversible heating-only pump (REQ-083)' }]),
         ...(cooled ? [{ inputPath: 'installation.emitter.ceilingBand', outputPath: 'thc.cooling.emitter.ceilingBand',
           rule: 'The cooling emitter is the same indoor units in the same rooms (REQ-089/090)' },
         { inputPath: 'installation.heatPump.compressor.kind', outputPath: 'thc.generators.cooling.cooling.compressor.kind',
@@ -3305,7 +3305,7 @@ function authorCompactHouse(input: CompactResidentialConstructionInput,
         ? [
           ...(hotWater.controller.hysteresis.status === 'SOURCE_DEFAULT_2K' ? [{
             outputPaths: ['thc.thermodynamicWaterHeater.tank.controller.hysteresis', 'dh.thermodynamicWaterHeater.tank.controller.hysteresis'],
-            election: 'SOURCE_DEFAULT_2K', anchors: ['Annexe III §9.10.3.2, Eq1814 and default hysteresis paragraph (A:41141–41142)'], authority: 'REGULATORY_TEXT' as const }] : []),
+            election: 'SOURCE_DEFAULT_2K', anchors: ['Annexe III §9.10.3.2, Eq1813 and default hysteresis paragraph (A:41141–41142)'], authority: 'REGULATORY_TEXT' as const }] : []),
           ...(hotWater.condenserCorrection.kind === 'AMB_063_CONVENTIONAL_UAHX' ? [{
             outputPaths: ['thc.thermodynamicWaterHeater.condenserCorrection', 'dh.thermodynamicWaterHeater.condenserCorrection'],
             election: 'AMB_063_CONVENTIONAL_UAHX', anchors: CET_METHOD_CONVENTIONS.condenserCorrection.anchors,
@@ -3499,10 +3499,10 @@ function authorCompactHouse(input: CompactResidentialConstructionInput,
       ? (e.roofBoundary.kind === 'LOST_ATTIC' ? 'COMPACT_RECTANGLE_ONE_STOREY_LOST_ATTIC' : 'COMPACT_RECTANGLE_ONE_STOREY_EXTERIOR_FLAT_ROOF')
       : (e.roofBoundary.kind === 'LOST_ATTIC' ? 'COMPACT_RECTANGLE_TWO_STOREY_LOST_ATTIC' : 'COMPACT_RECTANGLE_TWO_STOREY_EXTERIOR_FLAT_ROOF'),
       sourceDerivations: [
-        ...(heatingResolution.provenance === undefined ? [] : [{ inputPath: 'installation.hp.heating.compressor.emitterTypology', outputPath: 'thc.heatingEmitterTypologyProvenance', rule: 'Annexe III §8.23.2; §8.23.3.6.2 Table217' }]),
+        ...(heatingResolution.provenance === undefined ? [] : [{ inputPath: 'installation.hp.heating.compressor.emitterTypology', outputPath: 'thc.heatingEmitterTypologyProvenance', rule: 'Annexe III §8.23.2; §8.23.3.6.2 Table216' }]),
         ...(screening?.provenance === undefined ? [] : [{ inputPath: 'windExposure', outputPath: 'thc.screeningProvenance', rule: screening.provenance.source }]),
         ...(outdoorLawConventionalProvenance === undefined ? [] : Object.keys(outdoorLawConventionalProvenance).map(field => ({
-          inputPath: `installation.hydraulic.temperatureControl.${field}`, outputPath: `thc.outdoorLawConventionalProvenance.${field}`, rule: 'Annexe III §8.7 Table96' }))),
+          inputPath: `installation.hydraulic.temperatureControl.${field}`, outputPath: `thc.outdoorLawConventionalProvenance.${field}`, rule: 'Annexe III §8.7 Table95' }))),
         ...(exteriorBaseTemperatureProvenance === undefined ? [] : [{ inputPath: exteriorBaseTemperatureInputPath,
           outputPath: 'thc.exteriorBaseTemperatureProvenance', rule: exteriorBaseTemperatureProvenance.source }]),
         ...(heatedPipeLengthProvenance === undefined ? [] : [{ inputPath: 'installation.secondary.heatedPipeLength',

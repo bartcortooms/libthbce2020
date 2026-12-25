@@ -67,7 +67,7 @@ export interface DhGroupThermalStepResult {
   readonly sequential: DhAdditionalInertiaStepResult;
   readonly annual: DhAdditionalInertiaStepResult;
   readonly massForcing: { readonly base: Watts; readonly sequential: Watts; readonly annual: Watts };
-  /** Eqs. 804–807 use Celsius for a0 and sensed temperatures. */
+  /** Eqs. 803–806 use Celsius for a0 and sensed temperatures. */
   readonly behaviorLine: DynamicBehaviorLineResult;
 }
 

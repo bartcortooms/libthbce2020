@@ -26,14 +26,14 @@ export interface UnderfloorHydraulicCircuit {
   readonly temperatureControl: HeatingTemperatureControl;
   readonly nominalEmitterDropK: number;
   readonly nominalFlowM3PerHour: CubicMetersPerHour;
-  /** ✅ Table 96 and Eq856. The minimum may be explicitly zero. Only variable flow uses it. */
+  /** ✅ Table 95 and Eq855. The minimum may be explicitly zero. Only variable flow uses it. */
   readonly residualFlowM3PerHour?: CubicMetersPerHour;
   readonly pumpControl: HeatingPumpControl;
   readonly groupPumpPowerW: Watts;
   /** Actual non-emitting supply/return feeders, excluding active floor loops. */
   readonly feeder: { readonly heatedLengthM: Length; readonly heatedLinearUWattsPerMK: number;
     readonly unheatedLengthM: Length; readonly unheatedLinearUWattsPerMK: number };
-  /** Table101 explicit absence: no physical intergroup branch or circulator. */
+  /** Table100 explicit absence: no physical intergroup branch or circulator. */
   readonly intergroup: { readonly kind: 'NO_PHYSICAL_BRANCH'; readonly heatedLengthM: 0;
     readonly unheatedLengthM: 0; readonly pumpPowerW: 0 };
 }
@@ -41,15 +41,14 @@ export interface UnderfloorHydraulicCircuit {
 export interface UnderfloorHydraulicHourInput {
   readonly groupId: string;
   readonly emitterWaterRequest: WattHours;
+  /** AMB-161: the mean over the hour, also where Eq861 in mild weather and Eq876 print θi(h). */
   readonly meanIndoorAirC: Celsius;
-  /** Eq862 high-outdoor branch uses θi(h); this is separate from θi,moy. */
-  readonly indoorAirC: Celsius;
   readonly outdoorAirC: Celsius;
   readonly unheatedBufferFactor: number;
   readonly relaunch: boolean;
 }
 
-const WATER_HEAT_CAPACITY_WH_PER_M3_K = 998 * 1.163; // ✅ Annexe III §8.7 Table96.
+const WATER_HEAT_CAPACITY_WH_PER_M3_K = 998 * 1.163; // ✅ Annexe III §8.7 Table95.
 function finite(value: number, name: string): void {
   if (!Number.isFinite(value)) throw new Error(`Hydraulic ${name} must be explicit finite.`);
 }
@@ -57,8 +56,8 @@ function temperature(value: number, name: string): Celsius {
   finite(value, name); return celsius(value);
 }
 /**
- * ✅ Annexe III §8.7.3.3.2.3, Eqs. 856–858 divide a positive request by
- * ρeau·Cp_eau·q (and, where applicable, Δθ). Section 8.7.3.3.2.7, Eq. 863
+ * ✅ Annexe III §8.7.3.3.2.3, Eqs. 855–857 divide a positive request by
+ * ρeau·Cp_eau·q (and, where applicable, Δθ). Section 8.7.3.3.2.7, Eq. 862
  * raises q_eff/q_nom > 0 to a power. Positive finite operands give positive
  * finite capacities and quotients in exact arithmetic. Reject binary64
  * overflow or underflow to zero in these quantities.
@@ -76,7 +75,7 @@ function derived(value: number, name: string, operands: Readonly<Record<string, 
 
 /**
  * REQ-096: the whole physical network of a radiator group, supply and return, heated and unheated
- * parts. ✅ §8.8 Table 98 (A 20242–20243): « Lvc | Longueur de réseau de distribution situé en
+ * parts. ✅ §8.8 Table 97 (A 20242–20243): « Lvc | Longueur de réseau de distribution situé en
  * volume chauffé … Conv. - » and « Lhvc | … hors volume chauffé … - »; Umoyen_vc/hvc likewise
  * carry no conventional value (A 20251–20252). None is defaulted: the four operands are declared
  * and `declarationReference` names where they come from (drawing, take-off, study).
@@ -101,12 +100,13 @@ export interface HydronicRadiatorHydraulicCircuit extends Omit<UnderfloorHydraul
 /** The type-1 group circuit of the shared air/water heat pump: floor feeders or a radiator network. */
 export type SharedHpGroupHydraulicCircuit = UnderfloorHydraulicCircuit | HydronicRadiatorHydraulicCircuit;
 
-/** ✅ Annexe III §8.7 Table96 (A19809–19810/J23728–23752): independently elected heating conventions. */
+/** ✅ Annexe III §8.7 Table95 (A19809–19810/J23728–23752): independently elected heating conventions.
+ * The 96 in the two kinds is the number of an older edition. They keep their names. */
 export type HeatingMinimumDepartureDeclaration = Celsius | { readonly kind: 'SOURCE_TABLE96_HEATING_MINIMUM_DEPARTURE' };
 export type HeatingOutdoorLimitDeclaration = Celsius | { readonly kind: 'SOURCE_TABLE96_HEATING_OUTDOOR_LIMIT' };
 export interface HeatingOutdoorLawConventionalProvenance {
-  readonly minimumDepartureC?: { readonly choice: 'SOURCE_TABLE96_HEATING_MINIMUM_DEPARTURE'; readonly resolvedC: 20; readonly source: 'Annexe III §8.7 Table96' };
-  readonly limitOutdoorC?: { readonly choice: 'SOURCE_TABLE96_HEATING_OUTDOOR_LIMIT'; readonly resolvedC: 15; readonly source: 'Annexe III §8.7 Table96' };
+  readonly minimumDepartureC?: { readonly choice: 'SOURCE_TABLE96_HEATING_MINIMUM_DEPARTURE'; readonly resolvedC: 20; readonly source: 'Annexe III §8.7 Table95' };
+  readonly limitOutdoorC?: { readonly choice: 'SOURCE_TABLE96_HEATING_OUTDOOR_LIMIT'; readonly resolvedC: 15; readonly source: 'Annexe III §8.7 Table95' };
 }
 /** 🔧 Identify the declared hydraulic operand that violated a boundary condition. */
 export class HeatingOutdoorLawInputError extends Error {
@@ -115,7 +115,7 @@ export class HeatingOutdoorLawInputError extends Error {
     super(message); this.name = 'HeatingOutdoorLawInputError'; this.code = missing ? 'MISSING_INPUT' : 'INVALID_DECLARATION';
   }
 }
-/** ✅ §8.7 heating modulation only: reject named Table96 choices in other modes or slots.
+/** ✅ §8.7 heating modulation only: reject named Table95 choices (kinds SOURCE_TABLE96_…) in other modes or slots.
  * 🔧 Shallow check of the five actual temperature-law fields, not a recursive stray-key framework.
  */
 export function assertHeatingTable96Applicability(control: unknown, eligible: boolean): void {
@@ -128,7 +128,7 @@ export function assertHeatingTable96Applicability(control: unknown, eligible: bo
     const correctSlot = (operand === 'minimumDepartureC' && value.kind === 'SOURCE_TABLE96_HEATING_MINIMUM_DEPARTURE') ||
       (operand === 'limitOutdoorC' && value.kind === 'SOURCE_TABLE96_HEATING_OUTDOOR_LIMIT');
     if (!eligible || !correctSlot) throw new HeatingOutdoorLawInputError(operand, false,
-      `Table96 heating choice at ${operand} requires its corresponding OUTDOOR_MODULATED type1 heating field.`);
+      `Table95 heating choice at ${operand} requires its corresponding OUTDOOR_MODULATED type1 heating field.`);
   }
 }
 /** Resolve only these two printed choices; no missing or malformed value elects a convention. */
@@ -137,7 +137,7 @@ export function resolveHeatingOutdoorLawSettings(control: Pick<Extract<HeatingTe
 } {
   function resolve(value: HeatingMinimumDepartureDeclaration | HeatingOutdoorLimitDeclaration, operand: 'minimumDepartureC' | 'limitOutdoorC', kind: string, conventional: number): Celsius {
     if (typeof value === 'number' && Number.isFinite(value)) return value;
-    if (value === undefined || value === null) throw new HeatingOutdoorLawInputError(operand, true, `Hydraulic ${operand} requires an entered temperature or its explicit Table96 choice.`);
+    if (value === undefined || value === null) throw new HeatingOutdoorLawInputError(operand, true, `Hydraulic ${operand} requires an entered temperature or its explicit Table95 choice.`);
     if (typeof value !== 'object' || Array.isArray(value) || Reflect.ownKeys(value).length !== 1 ||
         !Object.hasOwn(value, 'kind') || value.kind !== kind) {
       throw new HeatingOutdoorLawInputError(operand, false, `Hydraulic ${operand} requires a finite entered temperature or exactly { kind: '${kind}' }.`);
@@ -149,8 +149,8 @@ export function resolveHeatingOutdoorLawSettings(control: Pick<Extract<HeatingTe
   const minimumElected = typeof control.minimumDepartureC === 'object';
   const limitElected = typeof control.limitOutdoorC === 'object';
   return { minimumDepartureC, limitOutdoorC, ...(minimumElected || limitElected ? { provenance: Object.freeze({
-    ...(minimumElected ? { minimumDepartureC: Object.freeze({ choice: 'SOURCE_TABLE96_HEATING_MINIMUM_DEPARTURE' as const, resolvedC: 20 as const, source: 'Annexe III §8.7 Table96' as const }) } : {}),
-    ...(limitElected ? { limitOutdoorC: Object.freeze({ choice: 'SOURCE_TABLE96_HEATING_OUTDOOR_LIMIT' as const, resolvedC: 15 as const, source: 'Annexe III §8.7 Table96' as const }) } : {}),
+    ...(minimumElected ? { minimumDepartureC: Object.freeze({ choice: 'SOURCE_TABLE96_HEATING_MINIMUM_DEPARTURE' as const, resolvedC: 20 as const, source: 'Annexe III §8.7 Table95' as const }) } : {}),
+    ...(limitElected ? { limitOutdoorC: Object.freeze({ choice: 'SOURCE_TABLE96_HEATING_OUTDOOR_LIMIT' as const, resolvedC: 15 as const, source: 'Annexe III §8.7 Table95' as const }) } : {}),
   }) } : {}) };
 }
 
@@ -167,7 +167,7 @@ export type UnderfloorHydraulicCircuitDeclaration = HydraulicCircuitDeclaration<
 export type HydronicRadiatorHydraulicCircuitDeclaration = HydraulicCircuitDeclaration<HydronicRadiatorHydraulicCircuit>;
 export type SharedHpGroupHydraulicCircuitDeclaration = HydraulicCircuitDeclaration<SharedHpGroupHydraulicCircuit>;
 
-/** ✅ §3.1.3 and §8.7 Table96: resolve the site's base once before numeric hydraulic validation. */
+/** ✅ §3.1.3 and §8.7 Table95: resolve the site's base once before numeric hydraulic validation. */
 export function resolveSiteHeatingCircuit(
   declaration: SharedHpGroupHydraulicCircuitDeclaration, site?: ExteriorBaseTemperatureSite, siteAltitude?: Meters,
 ): { readonly circuit: SharedHpGroupHydraulicCircuit; readonly provenance?: SiteExteriorBaseTemperatureProvenance; readonly outdoorLawConventionalProvenance?: HeatingOutdoorLawConventionalProvenance } {
@@ -198,7 +198,7 @@ export const HYDRONIC_RADIATOR_CIRCUIT_KEYS: readonly (keyof HydronicRadiatorHyd
   'flowControl', 'temperatureControl', 'nominalEmitterDropK', 'nominalFlowM3PerHour', 'residualFlowM3PerHour',
   'pumpControl', 'groupPumpPowerW', 'network', 'intergroup']);
 /**
- * @source 🔧 Engineering closed six-key whole-network declaration (REQ-096). Annexe III §8.8 Table98
+ * @source 🔧 Engineering closed six-key whole-network declaration (REQ-096). Annexe III §8.8 Table97
  * (A20242–20243, A20251–20252) names heated/unheated lengths and linear loss coefficients with no
  * conventional value. The kind and declarationReference keys identify this API variant and caller
  * evidence; neither supplies missing physical geometry.
@@ -222,7 +222,7 @@ export function hydronicRadiatorCircuitStrayKeys(input: unknown): string[] {
 
 /**
  * REQ-096: the radiator hour is the same §8.7/§8.8 group-network calculation as the floor's
- * (Eqs 852/855–863/872/875–881); the four declared whole-network operands take the place of the
+ * (Eqs 851/854–862/871/874–880); the four declared whole-network operands take the place of the
  * floor feeders in Eqs 875–876. Refuses stray keys, a missing reference and any missing operand.
  */
 export function calculateHydronicRadiatorHydraulicHour(circuit: HydronicRadiatorHydraulicCircuit,
@@ -238,7 +238,7 @@ export function calculateHydronicRadiatorHydraulicHour(circuit: HydronicRadiator
     unheatedLengthM: network.unheatedLengthM, unheatedLinearUWattsPerMK: network.unheatedLinearUWattsPerMK };
   for (const [name, value] of Object.entries(operands)) {
     if (typeof value !== 'number' || !Number.isFinite(value) || value < 0) {
-      throw new Error(`Radiator network ${name} must be declared finite and nonnegative (§8.8 Table 98 prints no default).`);
+      throw new Error(`Radiator network ${name} must be declared finite and nonnegative (§8.8 Table 97 prints no default).`);
     }
   }
   const { network: _network, ...shared } = circuit;
@@ -247,7 +247,7 @@ export function calculateHydronicRadiatorHydraulicHour(circuit: HydronicRadiator
 
 /**
  * The emitter/network pairing of the shared air/water heat pump's group and the Typo_emetteur_ch it
- * requires of the heat pump. ✅ Table 217 (A 29529–29535, J 33664): « 1 : Plancher et plafond
+ * requires of the heat pump. ✅ Table 216 (A 29529–29535, J 33664): « 1 : Plancher et plafond
  * chauffant ou rafraîchissants intégrés au bâti d'inertie forte | 32 », « 2 : Radiateurs; plafonds
  * chauffants ou rafraîchissants d'inertie moyenne | 19 », « 3 : Ventilo convecteurs; valeur par
  * défaut pour la distribution à eau; plafonds chauffants ou rafraichissant d'inertie faible | 6 ».
@@ -272,32 +272,32 @@ export function calculateSharedHpGroupHydraulicHour(circuit: SharedHpGroupHydrau
   return calculateUnderfloorHydraulicHour(circuit as UnderfloorHydraulicCircuit, hour);
 }
 
-/** ✅ §8.9.3.5.2.1 Eq901: intergroup design maximum is the group's mean design water, not departure. */
+/** ✅ §8.9.3.5.2.1 Eq900: intergroup design maximum is the group's mean design water, not departure. */
 export function deriveUnderfloorIntergroupMaximum(circuit: Pick<SharedHpGroupHydraulicCircuit,
   'groupType' | 'intergroupType' | 'nominalEmitterDropK' | 'temperatureControl'>): Celsius {
   if (!circuit || circuit.groupType !== 1 || circuit.intergroupType !== 1 ||
       !Number.isFinite(circuit.nominalEmitterDropK) || circuit.nominalEmitterDropK <= 0) {
-    throw new Error('Eq901 requires a type1 hydraulic group and positive nominal emitter drop.');
+    throw new Error('Eq900 requires a type1 hydraulic group and positive nominal emitter drop.');
   }
   const control = circuit.temperatureControl;
   if (control?.kind === 'CONSTANT_RETURN') {
-    temperature(control.designReturnC, 'Eq901 design return');
+    temperature(control.designReturnC, 'Eq900 design return');
     return celsius(control.designReturnC + circuit.nominalEmitterDropK / 2);
   }
   if (control?.kind === 'CONSTANT_DEPARTURE' || control?.kind === 'OUTDOOR_MODULATED') {
-    temperature(control.designDepartureC, 'Eq901 design departure');
+    temperature(control.designDepartureC, 'Eq900 design departure');
     return celsius(control.designDepartureC - circuit.nominalEmitterDropK / 2);
   }
-  throw new Error('Eq901 requires an explicit hydraulic temperature law.');
+  throw new Error('Eq900 requires an explicit hydraulic temperature law.');
 }
 
-/** ✅ Table 96 and Eq856 allow zero. The physical circuit must still have a positive nominal flow. */
+/** ✅ Table 95 and Eq855 allow zero. The physical circuit must still have a positive nominal flow. */
 export function validResidualFlow(minimum: unknown, nominal: unknown): boolean {
   return typeof minimum === 'number' && Number.isFinite(minimum) && minimum >= 0 &&
     typeof nominal === 'number' && Number.isFinite(nominal) && nominal > 0 && minimum <= nominal;
 }
 
-/** @source ✅ Annexe III §§8.7–8.9, Eqs852/855–863/872/875–881; Table101. */
+/** @source ✅ Annexe III §§8.7–8.9, Eqs851/854–862/871/874–880; Table100. */
 export function calculateUnderfloorHydraulicHour(circuit: UnderfloorHydraulicCircuit, hour: UnderfloorHydraulicHourInput) {
   if (!circuit?.groupId?.trim() || !circuit.groupCircuitId?.trim() || !circuit.intergroupId?.trim() ||
       !circuit.generationId?.trim() || new Set([circuit.groupCircuitId, circuit.intergroupId, circuit.generationId]).size !== 3 ||
@@ -310,7 +310,6 @@ export function calculateUnderfloorHydraulicHour(circuit: UnderfloorHydraulicCir
   finite(hour.emitterWaterRequest, 'emitter water request');
   if (hour.emitterWaterRequest < 0) throw new Error('Underfloor water request cannot be negative.');
   temperature(hour.meanIndoorAirC, 'mean indoor air');
-  temperature(hour.indoorAirC, 'indoor air');
   temperature(hour.outdoorAirC, 'outdoor air');
   finite(hour.unheatedBufferFactor, 'unheated buffer factor');
   if (hour.unheatedBufferFactor < 0 || hour.unheatedBufferFactor > 1 || typeof hour.relaunch !== 'boolean') {
@@ -342,16 +341,16 @@ export function calculateUnderfloorHydraulicHour(circuit: UnderfloorHydraulicCir
     switch (circuit.flowControl) {
       case 'VARIABLE': {
         const designCapacity = derived(WATER_HEAT_CAPACITY_WH_PER_M3_K * circuit.nominalEmitterDropK,
-          'Eq856 design capacity ρCp·Δθem_dim (Wh/m³)', { nominalEmitterDropK: circuit.nominalEmitterDropK }, 'POSITIVE');
-        // ✅ Annexe III §8.7 Table 96 and Eqs 855–856. Positive demand determines the
+          'Eq855 design capacity ρCp·Δθem_dim (Wh/m³)', { nominalEmitterDropK: circuit.nominalEmitterDropK }, 'POSITIVE');
+        // ✅ Annexe III §8.7 Table 95 and Eqs 854–855. Positive demand determines the
         // running flow even with no minimum bypass. A positive residual can still govern
         // a light load when its much smaller required flow underflows.
-        requiredFlow = derived(request / designCapacity, 'Eq856 required flow q_req (m³/h)',
+        requiredFlow = derived(request / designCapacity, 'Eq855 required flow q_req (m³/h)',
           { emitterWaterRequest: request, designCapacity }, circuit.residualFlowM3PerHour === 0 ? 'POSITIVE' : 'FINITE');
         effectiveFlow = Math.max(requiredFlow, circuit.residualFlowM3PerHour as number);
         const effectiveCapacity = derived(WATER_HEAT_CAPACITY_WH_PER_M3_K * effectiveFlow,
-          'Eq856 effective-flow capacity ρCp·q_eff (W/K)', { effectiveFlowM3PerHour: effectiveFlow }, 'POSITIVE');
-        emitterDrop = derived(request / effectiveCapacity, 'Eq856 emitter drop Δθem (K)',
+          'Eq855 effective-flow capacity ρCp·q_eff (W/K)', { effectiveFlowM3PerHour: effectiveFlow }, 'POSITIVE');
+        emitterDrop = derived(request / effectiveCapacity, 'Eq855 emitter drop Δθem (K)',
           { emitterWaterRequest: request, effectiveCapacity }, 'POSITIVE');
         lossModulation = 1;
         break;
@@ -360,19 +359,19 @@ export function calculateUnderfloorHydraulicHour(circuit: UnderfloorHydraulicCir
         requiredFlow = effectiveFlow = circuit.nominalFlowM3PerHour;
         emitterDrop = circuit.nominalEmitterDropK;
         const nominalCapacity = derived(WATER_HEAT_CAPACITY_WH_PER_M3_K * effectiveFlow * emitterDrop,
-          'Eq857 nominal network capacity ρCp·q_nom·Δθem (W)',
+          'Eq856 nominal network capacity ρCp·q_nom·Δθem (W)',
           { nominalFlowM3PerHour: effectiveFlow, nominalEmitterDropK: emitterDrop }, 'POSITIVE');
         // A quotient overflowing to Infinity is a true value above 1, which MIN(1; ·) caps exactly;
         // a quotient underflowing to 0 would report zero modulation for a positive request.
-        lossModulation = derived(Math.min(1, request / nominalCapacity), 'Eq857 loss modulation Mod_pertes',
+        lossModulation = derived(Math.min(1, request / nominalCapacity), 'Eq856 loss modulation Mod_pertes',
           { emitterWaterRequest: request, nominalCapacity }, 'POSITIVE');
         break;
       }
       case 'CONSTANT_CONTINUOUS': {
         requiredFlow = effectiveFlow = circuit.nominalFlowM3PerHour;
         const nominalCapacity = derived(WATER_HEAT_CAPACITY_WH_PER_M3_K * effectiveFlow,
-          'Eq858 nominal flow capacity ρCp·q_nom (W/K)', { nominalFlowM3PerHour: effectiveFlow }, 'POSITIVE');
-        emitterDrop = derived(request / nominalCapacity, 'Eq858 emitter drop Δθem (K)',
+          'Eq857 nominal flow capacity ρCp·q_nom (W/K)', { nominalFlowM3PerHour: effectiveFlow }, 'POSITIVE');
+        emitterDrop = derived(request / nominalCapacity, 'Eq857 emitter drop Δθem (K)',
           { emitterWaterRequest: request, nominalCapacity }, 'POSITIVE');
         lossModulation = 1;
         break;
@@ -400,7 +399,7 @@ export function calculateUnderfloorHydraulicHour(circuit: UnderfloorHydraulicCir
     }
     if (!on) departure = hour.meanIndoorAirC;
     else if (hour.outdoorAirC >= control.limitOutdoorC) {
-      departure = Math.max(hour.indoorAirC + emitterDrop, control.minimumDepartureC);
+      departure = Math.max(hour.meanIndoorAirC + emitterDrop, control.minimumDepartureC);
     } else if (hour.outdoorAirC <= control.baseOutdoorC) departure = control.designDepartureC;
     else departure = Math.max(hour.meanIndoorAirC + emitterDrop, control.designDepartureC +
       (control.minimumDepartureC - control.designDepartureC) *
@@ -420,10 +419,10 @@ export function calculateUnderfloorHydraulicHour(circuit: UnderfloorHydraulicCir
       pumpModulation = lossModulation * (circuit.pumpControl === 'VARIABLE_CONSTANT_PRESSURE'
         ? ratio ** (2 / 3) : (.5 * ratio + .5 * ratio * ratio) ** (2 / 3));
       if (on) {
-        // ✅ §8.7.3.3.2.7 Eq863 (and the reduced-pressure law): an operating hour has q_eff > 0,
+        // ✅ §8.7.3.3.2.7 Eq862 (and the reduced-pressure law): an operating hour has q_eff > 0,
         // so the ratio and Mod_circ are finite and > 0; an overflow/underflow would misstate pump energy.
         const operands = { effectiveFlowM3PerHour: effectiveFlow, nominalFlowM3PerHour: circuit.nominalFlowM3PerHour };
-        const law = circuit.pumpControl === 'VARIABLE_CONSTANT_PRESSURE' ? 'Eq863' : 'id_circ=3 reduced-pressure law';
+        const law = circuit.pumpControl === 'VARIABLE_CONSTANT_PRESSURE' ? 'Eq862' : 'id_circ=3 reduced-pressure law';
         derived(ratio, `${law} circulator flow ratio q_eff/q_nom`, operands, 'POSITIVE');
         derived(pumpModulation, `${law} circulator modulation Mod_circ`, { ...operands, lossModulation }, 'POSITIVE');
       }
@@ -433,7 +432,7 @@ export function calculateUnderfloorHydraulicHour(circuit: UnderfloorHydraulicCir
   }
   const meanWaterC = (departure + returnC) / 2;
   const bufferAirC = hour.unheatedBufferFactor * hour.outdoorAirC +
-    (1 - hour.unheatedBufferFactor) * hour.indoorAirC;
+    (1 - hour.unheatedBufferFactor) * hour.meanIndoorAirC;
   const heatedPipeLoss = lossModulation * circuit.feeder.heatedLinearUWattsPerMK *
     circuit.feeder.heatedLengthM * Math.max(0, meanWaterC - hour.meanIndoorAirC);
   const unheatedPipeLoss = lossModulation * circuit.feeder.unheatedLinearUWattsPerMK *
@@ -450,11 +449,11 @@ export function calculateUnderfloorHydraulicHour(circuit: UnderfloorHydraulicCir
     meanWaterC: celsius(meanWaterC), bufferAirC: celsius(bufferAirC),
     emitterWaterRequest: hour.emitterWaterRequest, heatedPipeLoss: wattHours(heatedPipeLoss),
     unheatedPipeLoss: wattHours(unheatedPipeLoss), groupPumpElectricity: wattHours(pumpElectricity),
-    /** ✅ Eq880: 50% of group-pump electricity is ambient heat before recovery attribution. */
+    /** ✅ Eq879: 50% of group-pump electricity is ambient heat before recovery attribution. */
     pumpAmbientHeat: wattHours(.5 * pumpElectricity),
-    /** ✅ §11.1.3.1 Eq2359: 60% of Eq880 ambient pump heat is recovered. */
+    /** ✅ §11.1.3.1 Eq2358: 60% of Eq879 ambient pump heat is recovered. */
     recoveredPumpHeat: wattHours(.6 * .5 * pumpElectricity),
-    /** ✅ Eqs2357/2359/2365–2366: routed 50/50, and injected at h+1. */
+    /** ✅ Eqs2356/2358/2364–2365: routed 50/50, and injected at h+1. */
     recoveredForNextHour: {
       convective: wattHours(.5 * (heatedPipeLoss + .6 * .5 * pumpElectricity)),
       radiative: wattHours(.5 * (heatedPipeLoss + .6 * .5 * pumpElectricity)),

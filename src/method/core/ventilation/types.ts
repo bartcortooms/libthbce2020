@@ -79,7 +79,7 @@ export interface ResidentialBbioVentilationSystemInput {
   };
 }
 
-/** Eq. 414 flows after independent base/peak weighting for one `g,s`. */
+/** Eq. 403 flows after independent base/peak weighting for one `g,s`. */
 export interface ResidentialBbioVentilationFlows {
   systemId: string;
   groupId: string;

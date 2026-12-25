@@ -10,6 +10,8 @@ import { daysDrawn, during, theseDays } from './time.ts'
 import { lengthOf, rowsIn } from './tools.ts'
 import { fold, label, loading, page, quietRow, rounded, row, swatch, table, totalRow, unit } from './ledger.ts'
 import { listed, modulationNames } from './numbers-need.ts'
+import { coldOf, garageDetail, limitWords } from './equipment-notes.ts'
+import { inGarage } from './garage-water.ts'
 import { fullRecord, recordOf } from './numbers-record.ts'
 import type { Computed, EnergyRun, HourRecord } from './types.ts'
 import type { Colour } from './color.ts'
@@ -223,6 +225,97 @@ function ceilings(run: EnergyRun) {
   )
 }
 
+/** Who gives the heat where an air unit in the living room stands beside electric heaters. */
+function besideUnit(run: EnergyRun) {
+  const { airToAirHeatPump: unit, electricHeaters: heaters } = run.report.finalEnergy.detail.annual
+  if (!unit || !heaters) return null
+  const line = (words: string, heat: number, bought: number) =>
+    row([words, [n(heat / 1000, 0), '.res'], [n(bought / 1000, 0), '.res']])
+  return table(
+    L('Qui donne la chaleur', 'What gives the heat'),
+    ['', L('chaleur, kWh', 'heat, kWh'), L('électricité, kWh', 'electricity, kWh')],
+    [
+      line(L('Pompe à chaleur du séjour', 'Heat pump of the living room'), unit.supplied, unit.consumed),
+      heaters.partB &&
+        line(
+          L('Radiateurs des autres pièces', 'Heaters of the other rooms'),
+          heaters.partB.supplied,
+          heaters.partB.consumed
+        ),
+      heaters.bathrooms &&
+        line(
+          L('Radiateurs des salles de bains', 'Heaters of the bathrooms'),
+          heaters.bathrooms.supplied,
+          heaters.bathrooms.consumed
+        ),
+      heaters.outOfReach &&
+        line(
+          L('Radiateurs des pièces hors de portée', 'Heaters of the rooms out of reach'),
+          heaters.outOfReach.supplied,
+          heaters.outOfReach.consumed
+        )
+    ],
+    { cls: 'narrow' }
+  )
+}
+/** When that unit helps the other rooms. */
+function whenItHelps(run: EnergyRun) {
+  const cold = coldOf(run.inputs),
+    words = cold && limitWords(cold)
+  return words ? h('p', words) : null
+}
+/** A tank in the garage: what its place changes, and what is left out. */
+const garageTank = ({ inputs: { water } }: EnergyRun) =>
+  inGarage(water)
+    ? fold(
+        'garage-tank',
+        L('Le ballon dans le garage', 'The tank in the garage'),
+        L('ce qui est compté, et ce qui ne l’est pas', 'what is counted, and what is not'),
+        () => h('p', garageDetail(water))
+      )
+    : null
+/** The tank of a solar water heater over the year: what comes in, and where it goes. */
+function solarWater(run: EnergyRun) {
+  const sun = run.report.finalEnergy.detail.annual.solarWaterHeater
+  if (!sun) return null
+  const kwh = (value: number) => [[n(value / 1000, 0), unit('kWh')], '.res'],
+    { sunHeatWh, backupHeatWh } = sun
+  return fold(
+    'solar-water',
+    L('Le chauffe-eau solaire', 'The solar water heater'),
+    L(
+      `${percent((100 * sunHeatWh) / (sunHeatWh + backupHeatWh), 0)} de sa chaleur vient du soleil`,
+      `${percent((100 * sunHeatWh) / (sunHeatWh + backupHeatWh), 0)} of its heat comes from the sun`
+    ),
+    () => [
+      p(
+        `Les capteurs reçoivent ${n(sun.sunlightWh / 1000, 0)} kWh de soleil. Le ballon reçoit ce qu’ils lui passent, et la résistance fait le reste.`,
+        `The collectors receive ${n(sun.sunlightWh / 1000, 0)} kWh of sun. The tank receives what they pass on, and the element does the rest.`
+      ),
+      table(
+        undefined,
+        undefined,
+        [
+          row([L('Du soleil au ballon', 'From the sun to the tank'), kwh(sunHeatWh)]),
+          row([L('De la résistance', 'From the element'), kwh(backupHeatWh)]),
+          totalRow([L('Entré dans le ballon', 'Into the tank'), kwh(sunHeatWh + backupHeatWh)]),
+          row([L('Puisé, tuyaux compris', 'Drawn, pipes included'), kwh(sun.drawnWh)]),
+          row([L('Perdu par le ballon', 'Lost by the tank'), kwh(sun.tankLossWh)]),
+          sun.aboveMaximumWh >= 500
+            ? row([L('Évacué au-delà du maximum', 'Released above the maximum'), kwh(sun.aboveMaximumWh)])
+            : null,
+          row([
+            label(L('Électricité de la pompe', 'Electricity of the pump'), {
+              note: L('achetée en plus de celle de la résistance', 'bought on top of that of the element')
+            }),
+            kwh(sun.pumpWh)
+          ])
+        ],
+        { cls: 'narrow' }
+      )
+    ]
+  )
+}
 /** Why the heating bought is not the need of Bbio, from the rooms to the equipment. */
 function heatingPath(run: EnergyRun, f: Flows) {
   const back = run.report.finalEnergy.detail.annual.heatingNeed?.floorBackLossWh ?? 0,
@@ -250,7 +343,9 @@ function heatingPath(run: EnergyRun, f: Flows) {
             : null
       ],
       { cls: 'narrow' }
-    )
+    ),
+    besideUnit(run),
+    whenItHelps(run)
   ]
 }
 /** The share of the year’s Cep that some hours or months make. */
@@ -317,6 +412,8 @@ export function yearOfEnergy(run: EnergyRun, before: EnergyRun | undefined) {
               )
           )
         : null,
+      solarWater(run),
+      garageTank(run),
       fold(
         'excluded',
         L('Et les autres appareils du logement ?', 'And the other appliances of the dwelling?'),

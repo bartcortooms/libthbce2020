@@ -64,9 +64,9 @@ Each row is a place where this library is known or suspected to compute differen
 | Shutters in summer, Th-D, §5.9.3.6, Table 34 | Applies the table as printed | DH in a hot climate: higher here | Open, [#72](https://github.com/bartcortooms/libthbce2020/issues/72) |
 | Cooling season in Th-D, §4.6.3.2, Eqs. 87–90 | Opens it for every group, cooled or not, without any cooling ([AMB-088](choices-comfort.md#every-group-has-a-cooling-season-in-th-d-amb-088)). Without it the DH of an automatic control was more than twice as high, and that of manual shutters up to 9 % higher | DH: lower than by the sentence of p. 90 on groups without cooling | Our reading: the text contradicts itself, no official answer known |
 | Automatic shutters after a hot day, Th-D, §5.9.3.6, Table 34 | Keeps Figure 44 for the automatic share ([AMB-087](choices-envelope.md)). Applying the table to it would lower the DH by 4 to 7 % on our default house | DH: higher here than with the other reading | Open: the text can be read otherwise, no official answer known |
-| Default standby loss of gas water heaters, Eq. 1123, Table 128 | Applies the default as printed. An entered value replaces it | Hot-water consumption: higher here | Likely, [#74](https://github.com/bartcortooms/libthbce2020/issues/74) |
-| Room around the tank of a heat-pump water heater, §8.17.3.5.8, Eq. 1771 | Takes 23 °C, as printed | Cep: slightly lower here | Isolated, [#75](https://github.com/bartcortooms/libthbce2020/issues/75) |
-| Photovoltaic production, Eqs. 2367–2375 | As printed | Production: slightly higher here | Open, [#76](https://github.com/bartcortooms/libthbce2020/issues/76) |
+| Default standby loss of gas water heaters, Eq. 1123, Table 127 | Applies the default as printed. An entered value replaces it | Hot-water consumption: higher here | Likely, [#74](https://github.com/bartcortooms/libthbce2020/issues/74) |
+| Room around the tank of a heat-pump water heater, §8.17.3.5.8, Eq. 1770 | Takes 23 °C, as printed | Cep: slightly lower here | Isolated, [#75](https://github.com/bartcortooms/libthbce2020/issues/75) |
+| Photovoltaic production, Eqs. 2366–2374 | As printed | Production: slightly higher here | Open, [#76](https://github.com/bartcortooms/libthbce2020/issues/76) |
 | Small shared heat pumps with backup, §8 | As printed | Cep: lower here | Open, [#77](https://github.com/bartcortooms/libthbce2020/issues/77) |
 | First day of the heating season, §8.4.3 | As printed | October heating: slightly lower here | Likely, [#78](https://github.com/bartcortooms/libthbce2020/issues/78) |
 
@@ -97,7 +97,7 @@ The light and the fans of a car park follow Annexe III §§10.3 and 10.4 as prin
 
 ## Additional equipment cases
 
-Instantaneous gas water heaters can show material differences in standby fuel. Inspect the [hourly accounts](gas-water.md) before interpreting a total. Integrated backup uses the §9.9.3.2.1 initial temperature of 50 °C at h−1. The earlier reading needed at h−2 by Eq. 1814 uses the same temperature under the library's conventional start. This assumption can affect the first thermostat decision.
+Instantaneous gas water heaters can show material differences in standby fuel. Inspect the [hourly accounts](gas-water.md) before interpreting a total. Integrated backup uses the §9.9.3.2.1 initial temperature of 50 °C at h−1. The earlier reading needed at h−2 by Eq. 1813 uses the same temperature under the library's conventional start. This assumption can affect the first thermostat decision.
 
 ## Boundaries
 

@@ -389,7 +389,7 @@ export class SharedZoneBbioRuntime {
       dwelling.numberOfDwellings, zone.groups.length);
     this.floorAboveGround = input.floorAboveGround;
     this.siteAltitude = building.location.altitude;
-    // REQ-023: Table21/Table31 and §13.1.3.3 Eq2394 identify the qualifying
+    // REQ-023: Table21/Table31 and §13.1.3.3 Eq2393 identify the qualifying
     // group's loss areas, including its actual owned buffer interfaces.
     // Read §5.6.3.1.5's shorter « opaques donnant sur l'extérieur » with that
     // area definition: retain unreduced inner areas once, never buffer outer
@@ -664,7 +664,7 @@ export class SharedZoneBbioHour {
       const infiltration = cubicMetersPerHour(entering.reduce((sum, component) => sum + component.volumeFlow, 0));
       const opening = openingsByGroup.get(flow.groupId);
       // Eqs255/256: this owner's dry-density outdoor opening stream enters
-      // its heat balance and Eq832/835 once, independently of the Hall mass.
+      // its heat balance and Eq831/834 once, independently of the Hall mass.
       const natural = opening === undefined ? undefined : VentilationCalculator.createNaturalOpeningStream(opening.flowRate, external);
       if (natural !== undefined) this.naturalOpenings.set(flow.groupId, natural);
       // Eq171 groups positive exterior inlet/leakage streams at outdoor T/w.
@@ -695,7 +695,7 @@ export class SharedZoneBbioHour {
         const passiveCapacity = passiveMass * (VENTILATION_CONSTANTS.AIR_SPECIFIC_HEAT +
           VENTILATION_CONSTANTS.WATER_VAPOR_SPECIFIC_HEAT * external.humidityRatio);
         // Eqs333–338: exterior passive air bypasses the conventional exchanger.
-        // The same actual positive masses are consumed once by Eq832/835.
+        // The same actual positive masses are consumed once by Eq831/834.
         base = { ...base,
           hourlyAirRenewalCoefficient: wattsPerKelvin(base.hourlyAirRenewalCoefficient + passiveCapacity),
           exteriorReferencedAirRenewalCoefficient: wattsPerKelvin(base.exteriorReferencedAirRenewalCoefficient + passiveCapacity),

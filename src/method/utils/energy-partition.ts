@@ -2,7 +2,7 @@
  * Representable proportional partition of one group energy to an owner share.
  *
  * Group heating callers split a fresh group request by validated owner shares: Annexe III
- * §8.1.3.1.8/§8.1.3.2 Eqs797–798 (Rat_eff), with owner weights from §8.2.4.1/.1.1 (pellet)
+ * §8.1.3.1.8/§8.1.3.2 Eqs796–797 (Rat_eff), with owner weights from §8.2.4.1/.1.1 (pellet)
  * or §8.2.4.2/.2.1 (manual log).
  * A positive request and share must produce a positive allocation. Reject
  * binary64 underflow to zero so the owner's demand cannot disappear.

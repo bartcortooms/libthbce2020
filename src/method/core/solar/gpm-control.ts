@@ -6,7 +6,7 @@
  * for the "Habitation, hôtellerie et hébergement" usage family.
  *
  * Arrêté du 4 août 2021, Annexe III.
- * - §5.9.3.2.3 Eq. (177)/(178): illuminance-proportional law
+ * - §5.9.3.2.3 Eq. (177): illuminance-proportional law
  *   (Etp** ≥ Eclman → Rprot=1; else Rprot = Rprot0 + (1−Rprot0)·Etp** / Eclman)
  * - §5.9.3.2.4 Eq. (178)/(179): part_GPM = Pocc[z] in occupation, 0 otherwise
  * - §5.9.3.2.7.1 Eq. (183): Jour from i_occ_gpm and Etp**
@@ -164,7 +164,7 @@ export function saisonGpmFromSeasonType(seasonType: 1 | 2 | 3 | 4): SaisonGpm {
   }
 }
 
-/** Eq. (177)/(178): illuminance-proportional closure for volets/stores in occupation+day. */
+/** Eq. (177): illuminance-proportional closure for volets/stores in occupation+day. */
 function proportionalLaw(etpLux: number, rprot0: number, eclmanLux: number): number {
   if (!isFinite(eclmanLux) || eclmanLux <= 0) {
     throw new Error(`GPM manual law: invalid Eclman=${eclmanLux} lux`);

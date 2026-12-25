@@ -69,7 +69,7 @@ describe('shared floor heating and hot water with an independent split', () => {
     expect(report.dh.value).toBe(uncooled.dh.value)
     // AMB-088: both have the cooling season of eqs. 87 to 90, from day 183 at the latest to day 245, and nothing is cooled in it.
     expect(report.hours.comfort.slice(183 * 24, 245 * 24).every(hour => hour.season === 'summer')).toBe(true)
-    // Eqs. 796 and 811. The same heating slab remains active after the Th-D cooling reset.
+    // Eqs. 795 and 810. The same heating slab remains active after the Th-D cooling reset.
     const winter = report.hours.comfort.find(hour => hour.usefulHeatingW > 0)
     expect(winter).toBeDefined()
     expect(winter.emitterRequestWh).toBeCloseTo(winter.usefulHeatingW / (1 - 0.25 * model.derived.slabUe), 7)
@@ -77,7 +77,7 @@ describe('shared floor heating and hot water with an independent split', () => {
     const { annual, monthly } = report.finalEnergy.detail
     const rows = report.hours.energy
     expect(rows.length).toBe(8760)
-    // Eqs. 87 and 840–842. The effective authorisation is frozen over a UTC day.
+    // Eqs. 87 and 839–841. The effective authorisation is frozen over a UTC day.
     expect(rows.slice(0, 168).every(hour => hour.coolingAuthorized === false)).toBe(true)
     expect(rows.every(hour => hour.coolingAuthorized === rows[hour.hour - hour.hour % 24].coolingAuthorized)).toBe(true)
     expect(rows.every(hour => hour.coolingAuthorized || hour.services.cooling.suppliedWh === 0)).toBe(true)
@@ -89,7 +89,7 @@ describe('shared floor heating and hot water with an independent split', () => {
     expect(annual.cooling.supplied).toBeGreaterThan(0)
     expect(annual.cooling.consumed).toBeGreaterThan(0)
     expect(rows.reduce((total, row) => total + row.importedWh.cooling, 0)).toBeCloseTo(annual.cooling.consumed, 6)
-    // Eqs. 1016 and 1029 carry the closing stock, counted once at each boundary.
+    // Eqs. 1015 and 1028 carry the closing stock, counted once at each boundary.
     for (const period of [...monthly, annual]) {
       const { freshDemand, supplied, openingRemainder, closingRemainder } = period.cooling
       expect(openingRemainder + freshDemand - supplied).toBeCloseTo(closingRemainder, 6)

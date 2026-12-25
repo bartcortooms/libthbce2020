@@ -77,8 +77,8 @@ function validateHour(hour: GroupDhHour, expectedEndHour: number): void {
  * those inputs and cannot turn a Th-B/Bbio temperature series into DH.
  *
  * REQ-045: group DH and pedagogical hours from explicit Th-D operands.
- * @source ✅ Annexe III (arrêté du 4 août 2021), §13.5.3.2 Eq.2543;
- * §13.5.3.7 Eqs.2549–2551; §13.5.3.8 Eq.2552.
+ * @source ✅ Annexe III (arrêté du 4 août 2021), §13.5.3.2 Eq.2542;
+ * §13.5.3.7 Eqs.2548–2550; §13.5.3.8 Eq.2551.
  */
 export function calculateGroupDhAnnual(input: GroupDhAnnualInput): GroupDhAnnualResult {
   const accumulator = createGroupDhAccumulator(input);
@@ -103,7 +103,7 @@ export interface GroupDhContribution {
 
 /**
  * REQ-045: the annual solver and supplied-series route share a single ordered sum.
- * @source ✅ Annexe III §13.5.3.7–.8, Eqs.2549–2552.
+ * @source ✅ Annexe III §13.5.3.7–.8, Eqs.2548–2551.
  */
 export function createGroupDhAccumulator({ mode, groupId }: Pick<GroupDhAnnualInput, 'mode' | 'groupId'>) {
   if (mode !== SimulationMode.TH_D) {

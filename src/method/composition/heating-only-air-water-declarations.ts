@@ -13,7 +13,7 @@ import type { ResidentialUnsupportedReason } from '../authoring/residential-eval
 
 /**
  * REQ-098/096: the complete installed machine, emitter, circuit and control resolve on this mode's site (§3.1.3 base
- * temperature, Table96, Table217 typology) and prepare for the evaluated group. Refused at `path`.
+ * temperature, Table95, Table216 typology) and prepare for the evaluated group. Refused at `path`.
  */
 export function requireHeatingOnlyAirWaterInstallation(installation: HeatingOnlyAirWaterHydronicInstallationDeclaration,
   site: Building['location'], siteAltitude: Meters | undefined, groupId: string, path: string): void {

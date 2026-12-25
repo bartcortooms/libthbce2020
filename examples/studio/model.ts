@@ -8,6 +8,7 @@ import { L } from './i18n.ts'
 import { siteOfZone } from './weather.ts'
 import { shuttered } from './typical.ts'
 import { equipment, equipped, sized } from './equip.ts'
+import { inTheCold } from './air-living.ts'
 import { write, zoneFor, type Own } from './own.ts'
 import { intoShape } from './own-house.ts'
 import type { Declared, Example, Inputs, Site } from './types.ts'
@@ -199,6 +200,7 @@ function built(inputs: Inputs): Declared {
     setOut(house, inputs)
     if (inputs.turn) turned(house, inputs.turn / 90)
   }
+  inTheCold(house)
   return house
 }
 const round: readonly string[] = ['SOUTH', 'WEST', 'NORTH', 'EAST']

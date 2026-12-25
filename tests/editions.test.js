@@ -94,7 +94,7 @@ describe('pre-RETEX ordinary single-house permits', () => {
     expect(physical.electricity.imported.cooling).toBe(0)
     expect(physical.heatingNeed.emitterRequestWh).toBe(physical.heatingNeed.usefulRoomWh)
     expect(physical.services.heating.freshDemand).toBeGreaterThan(physical.heatingNeed.emitterRequestWh)
-    // Annexe III §13.3.3.1 Eq.2494 and Tables 339–340. Uncooled MI in H2b below 400 m.
+    // Annexe III §13.3.3.1 Eq. 2493 and Tables 335–336. Uncooled MI in H2b below 400 m.
     const extra = 0.011 * Math.max(0, Math.min(1250, result.dh.value) - 350)
     expect(extra).toBeGreaterThan(0)
     for (const measure of [result.cep, result.cepNr]) {

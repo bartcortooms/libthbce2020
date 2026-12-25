@@ -3,6 +3,7 @@
 import { describedBy } from './own.ts'
 import { L, lower, n, signed } from './i18n.ts'
 import { annual } from './energy.ts'
+import type { Flows } from './energy.ts'
 import { digits, figuresOf, mains, names, visible } from './figures.ts'
 import { equipmentKeys } from './equipment.ts'
 import { cepParts, hoursTooHot, lessonFor, needs, peak, through } from './lessons.ts'
@@ -177,6 +178,31 @@ function twoWays(a: EnergyRun, b: EnergyRun, bought: [before: number, after: num
     `${instead(bought[1], bought[0], 'kWh')} are bought a year: ${signed(byPurchases, 1)} in Cep. The summer allowance follows DH, which goes from ${n(from, 0)} to ${n(to, 0)}: ${signed(byAllowance, 1)}. **Here ${wins ? 'the allowance wins' : 'the purchases win'}.**`
   )
 }
+/** What another heating or water heater takes from the sun and from the air, which nobody buys. */
+function unbought(key: Setting, A: Flows, B: Flows) {
+  if (key !== 'heat' && key !== 'water') return []
+  const out: string[] = [],
+    collected = B.sunHeat >= 500
+  if (collected && Math.abs(A.sunHeat - B.sunHeat) > 100_000)
+    out.push(
+      L(
+        `Les capteurs apportent **${n(B.sunHeat / 1000, 0)} kWh** de chaleur du soleil à l’eau, que le Cep ne compte pas.`,
+        `The collectors bring **${n(B.sunHeat / 1000, 0)} kWh** of heat from the sun to the water, which Cep does not count.`
+      )
+    )
+  if (Math.abs(A.air - B.air) <= 100_000 || (collected && B.air < 500)) return out
+  out.push(
+    B.air < 500
+      ? L(
+          'Plus rien n’est pris à l’air : toute la chaleur est achetée.',
+          'Nothing is taken from the air any more: all the heat is bought.'
+        )
+      : L('Elle prend ', 'It takes ') +
+          instead(B.air / 1000, A.air / 1000, 'kWh') +
+          L(' à l’air du dehors, que le Cep ne compte pas.', ' from the outside air, which Cep does not count.')
+  )
+  return out
+}
 function ofEnergy(key: Setting, a: EnergyRun, b: EnergyRun) {
   const A = annual(a),
     B = annual(b),
@@ -186,7 +212,7 @@ function ofEnergy(key: Setting, a: EnergyRun, b: EnergyRun) {
     total = (flows: typeof A) => buys(flows).reduce((sum, id) => sum + flows.sources[id], 0) / 1000
   // Another area divides the purchases by another number of m², which is said below.
   const opposed = areaOf(a) === areaOf(b) && key !== 'cooling' ? twoWays(a, b, [total(A), total(B)]) : ''
-  if (opposed) return [...out, opposed]
+  if (opposed) return [...out, opposed, ...(B.sunHeat ? unbought(key, A, B) : [])]
   const list = (flows: typeof A, strong: boolean) =>
     buys(flows)
       .map(
@@ -233,17 +259,7 @@ function ofEnergy(key: Setting, a: EnergyRun, b: EnergyRun) {
             instead(total(B) / areaOf(b), total(A) / areaOf(a), L('kWh par m²', 'kWh per m²'), 1) +
             '.')
     )
-  if (['heat', 'water'].includes(key) && Math.abs(A.air - B.air) > 100_000)
-    out.push(
-      B.air < 500
-        ? L(
-            'Plus rien n’est pris à l’air : toute la chaleur est achetée.',
-            'Nothing is taken from the air any more: all the heat is bought.'
-          )
-        : L('Elle prend ', 'It takes ') +
-            instead(B.air / 1000, A.air / 1000, 'kWh') +
-            L(' à l’air du dehors, que le Cep ne compte pas.', ' from the outside air, which Cep does not count.')
-    )
+  out.push(...unbought(key, A, B))
   const allowance = (run: EnergyRun) => run.report.cep.detail.coolingForfait?.finalKwhPerM2 ?? 0,
     [p, q] = [allowance(a), allowance(b)]
   if (key === 'cooling' && b.inputs.cooling && p > 0.05 && q < 0.05)

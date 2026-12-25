@@ -30,7 +30,7 @@ export interface PreparedInstantaneousNaturalGasWaterHeater extends Owner {
 export interface InstantaneousNaturalGasWaterHeaterState extends Owner {
   readonly endHour: number; readonly suppliedEnergy: WattHours; readonly runtimeRatio: number;
   readonly waterTemperatureC: number;
-  /** Eq1166 last-active QP0: separate from adjacent-hour activity, retained across idle/disabled hours. */
+  /** Eq1165 last-active QP0: separate from adjacent-hour activity, retained across idle/disabled hours. */
   readonly lastActiveStandbyLossEnergy: WattHours;
 }
 export interface InstantaneousNaturalGasWaterHeaterHourRequest extends Owner {
@@ -87,7 +87,7 @@ function powerElection(value: unknown, path: string): WaterHeaterPowerElection {
   return Object.freeze({ status: 'ACTUAL', powerW: nonnegative(input.powerW, `${path}.powerW`), source: named(input.source, `${path}.source`) });
 }
 const preparedObjects = new WeakSet<PreparedInstantaneousNaturalGasWaterHeater>();
-/** ✅ AnnexeIII §8.20 Tables125–129, Eqs1120/1123: kW capacity and percent efficiency normalized once. */
+/** ✅ AnnexeIII §8.20 Tables124–128, Eqs1120/1123: kW capacity and percent efficiency normalized once. */
 export function prepareInstantaneousNaturalGasWaterHeater(value: unknown): PreparedInstantaneousNaturalGasWaterHeater {
   const input = record(value, 'waterHeater');
   keys(input, ['generatorId', 'generationId', 'groupId', 'kind', 'type', 'fuel', 'service', 'pilot', 'count', 'productId', 'source', 'basis',
@@ -99,7 +99,7 @@ export function prepareInstantaneousNaturalGasWaterHeater(value: unknown): Prepa
   if (input.basis !== 'ACTUAL_DECLARATION' && input.basis !== 'REFERENCE_EQUIPMENT') fail('waterHeater.basis', 'Explicit declaration basis required.');
   if (input.connection !== 'PERMANENT' && input.connection !== 'ISOLATED') fail('waterHeater.connection', 'Explicit connection required.');
   if (input.location !== 'HEATED_VOLUME' && input.location !== 'UNHEATED') fail('waterHeater.location', 'Explicit location required.');
-  if (input.wallLossCategory !== 1 && input.wallLossCategory !== 2 && input.wallLossCategory !== 3) fail('waterHeater.wallLossCategory', 'Require Table132 category1/2/3.');
+  if (input.wallLossCategory !== 1 && input.wallLossCategory !== 2 && input.wallLossCategory !== 3) fail('waterHeater.wallLossCategory', 'Require Table131 category1/2/3.');
   const nominalPowerKW = positive(input.nominalPowerKW, 'waterHeater.nominalPowerKW');
   const maximumPower = watts(positive(1000 * nominalPowerKW, 'waterHeater.maximumPower'));
   const eta = record(input.nominalEfficiency, 'waterHeater.nominalEfficiency');
@@ -107,7 +107,7 @@ export function prepareInstantaneousNaturalGasWaterHeater(value: unknown): Prepa
   let nominalEfficiencyPercentPCI: number;
   if (eta.status === 'SOURCE_DEFAULT') {
     keys(eta, ['status', 'source'], 'waterHeater.nominalEfficiency');
-    if (nominalPowerKW === 10) fail('waterHeater.nominalEfficiency', 'Table127 has no exact10kW default; require certified efficiency.');
+    if (nominalPowerKW === 10) fail('waterHeater.nominalEfficiency', 'Table126 has no exact10kW default; require certified efficiency.');
     nominalEfficiencyPercentPCI = nominalPowerKW < 10 ? 82 : 84;
     nominalEfficiency = Object.freeze({ status: 'SOURCE_DEFAULT', source: named(eta.source, 'waterHeater.nominalEfficiency.source') });
   } else {
@@ -149,7 +149,7 @@ export function prepareInstantaneousNaturalGasWaterHeater(value: unknown): Prepa
     nominalAuxiliary: watts(nominalAuxiliary.status === 'ACTUAL' ? nominalAuxiliary.powerW : 0), standbyAuxiliary: watts(declaration.standbyAuxiliaryPowerW) });
   preparedObjects.add(result); return result;
 }
-/** ✅ §8.20.3.5–.10 Eqs1128/1139–1147/1159/1161/1164–1173; one complete hour, no generation recovery here. */
+/** ✅ §8.20.3.5–.10 Eqs1127/1138–1146/1158/1160/1163–1172; one complete hour, no generation recovery here. */
 export function calculateInstantaneousNaturalGasWaterHeaterHour(system: PreparedInstantaneousNaturalGasWaterHeater,
   value: InstantaneousNaturalGasWaterHeaterHourRequest) {
   if (!preparedObjects.has(system)) fail('waterHeater', 'Require the original prepared immutable water heater.');
@@ -177,11 +177,11 @@ export function calculateInstantaneousNaturalGasWaterHeaterHour(system: Prepared
   const requestedEnergy = wattHours(nonnegative(input.requestedEnergyIncludingCarry, 'request.requestedEnergyIncludingCarry'));
   const actualWater = temperature(input.waterTemperatureC, 'request.waterTemperatureC');
   const ambient = temperature(input.ambientTemperatureC, 'request.ambientTemperatureC');
-  const waterTemperatureC = Math.max(actualWater, system.minimumWaterTemperatureC); // Eq1120 explicit source correction.
+  const waterTemperatureC = Math.max(actualWater, system.minimumWaterTemperatureC); // Eq1119 explicit source correction.
   const availableEnergy = wattHours(input.ecsEnabled ? system.maximumPower : 0);
   const suppliedEnergy = wattHours(Math.min(requestedEnergy, availableEnergy));
   const runtimeRatio = suppliedEnergy / system.maximumPower;
-  // AnnexeIII §8.20.3.7.2 Eq1142 Qfouact=MIN(Qreqact,Pmax), unnumbered Tcharge=Qfouact/Pmax; §8.20.3.7.3 Rfonctecs=Tcharge.
+  // AnnexeIII §8.20.3.7.2 Eq1141 Qfouact=MIN(Qreqact,Pmax), Eq1142 Tcharge=Qfouact/Pmax; §8.20.3.7.3 Eq1143 Rfonctecs=Tcharge.
   // An underflow to zero would make a positive delivery inconsistent with
   // the runtime recorded for the next hour. Reject it without clamping.
   if (suppliedEnergy > 0 && runtimeRatio <= 0)

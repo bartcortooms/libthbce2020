@@ -35,7 +35,6 @@ const hour = given => {
     groupId: 'g',
     emitterWaterRequest: demand,
     meanIndoorAirC: given.theta_i_mean[0],
-    indoorAirC: given.theta_i_mean[0],
     outdoorAirC: 5,
     unheatedBufferFactor: 1,
     relaunch: false

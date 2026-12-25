@@ -141,7 +141,7 @@ export function captureNaturalGasCondensingBoilerDeclaration(value: unknown): Na
   if (input.basis !== 'ACTUAL_DECLARATION' && input.basis !== 'REFERENCE_EQUIPMENT') fail(`${path}.basis`, 'Declare the actual product basis.');
   if (input.location !== 'HEATED_VOLUME' && input.location !== 'UNHEATED') fail(`${path}.location`, 'Declare actual installation location.');
   if (input.wallLossCategory !== 1 && input.wallLossCategory !== 2 && input.wallLossCategory !== 3)
-    fail(`${path}.wallLossCategory`, 'Declare Table122 actual wall-loss property category 1, 2 or 3.');
+    fail(`${path}.wallLossCategory`, 'Declare Table121 actual wall-loss property category 1, 2 or 3.');
   const nominalPower = watts(positive(input.nominalPower, `${path}.nominalPower`));
   const intermediatePower = watts(positive(input.intermediatePower, `${path}.intermediatePower`));
   if (intermediatePower >= nominalPower) fail(`${path}.intermediatePower`, 'Intermediate useful capacity must be below nominal capacity.');
@@ -158,9 +158,9 @@ export function captureNaturalGasCondensingBoilerDeclaration(value: unknown): Na
     nominalAuxiliary: powerElection(input.nominalAuxiliary, `${path}.nominalAuxiliary`) });
 }
 const preparedObjects = new WeakSet<PreparedNaturalGasCondensingBoiler>();
-const PCSI = 1.11; // ✅ §8.19 Table117, natural gas PCS/PCI.
+const PCSI = 1.11; // ✅ §8.19 Table116, natural gas PCS/PCI.
 /**
- * @source ✅ Arrêté du 4 août 2021, Annexe III §8.19.3.1.3–4, Eqs. 1073–1075 and Tables 119–120.
+ * @source ✅ Arrêté du 4 août 2021, Annexe III §8.19.3.1.3–4, Eqs. 1072–1077 and Tables 118–119.
  * Conventional values require explicit selection. A measured zero stays zero.
  */
 export function prepareNaturalGasCondensingBoiler(value: unknown): PreparedNaturalGasCondensingBoiler {
@@ -182,7 +182,7 @@ export function prepareNaturalGasCondensingBoiler(value: unknown): PreparedNatur
    * about 25.6 kW of standby loss at 22 kW. This model therefore uses
    * Th-BCE 2012 §10.18.3 Eq. 1188 as an engineering convention.
    * Qp0 = Pn × (E + F × log10 Pn) / 100, with both powers in kW.
-   * The fan descriptions in Table 122 identify the matching 2020 categories.
+   * The fan descriptions in Table 121 identify the matching 2020 categories.
    * Category 1 without a fan uses E = 2.5 and F = −0.8. Category 2 with a fan
    * uses E = 1.75 and F = −0.55. A flue damper (category 3) needs a measured
    * value. Above 400 kW, the text leaves open whether the percentage or Qp0
@@ -207,10 +207,10 @@ export function prepareNaturalGasCondensingBoiler(value: unknown): PreparedNatur
   preparedObjects.add(result); return result;
 }
 /**
- * @source ✅ Annexe III §8.19.3.2/.4/.6, Eqs. 1079–1081, 1087–1089, 1100–1110 and 1117–1118,
- * Tables 121–123. For heating only, Rpuisdispo = 1.
- * 🔧 AMB-069/070, DEC007: unequal standby→intermediate→nominal auxiliary interpolation corrects printed1094/1097;
- * active gas=(supplied+modeledLoss)/PCSI, idle gas=modeledLoss retains printed1099/1109.
+ * @source ✅ Annexe III §8.19.3.2/.4/.6, Eqs. 1078–1080, 1086–1088, 1099–1109 and 1116–1118,
+ * Tables 120–122. For heating only, Rpuisdispo = 1.
+ * 🔧 AMB-069/070, DEC007: unequal standby→intermediate→nominal auxiliary interpolation corrects printed 1093/1096;
+ * active gas=(supplied+modeledLoss)/PCSI, idle gas=modeledLoss retains printed 1098/1108.
  * Signed thermalLossEnergy is a source-modeled term, not physical certification.
  * Component ambient output is NOT generation recovery: caller owns §11.1 allocation and h+1 injection.
  */
@@ -237,7 +237,7 @@ export function calculateNaturalGasCondensingBoilerHour(system: PreparedNaturalG
   if (previousSupplied > 0 && previousWater < 30) fail('request.previous.waterTemperatureC', 'Actual prior active boiler water must satisfy the 30–100 Celsius operating range.');
   const d = system.declaration;
   function standbyLoss(water: number): number {
-    // ✅ Eq1081 physical nonnegative temperature difference; avoids negative fractional powers/NaN.
+    // ✅ Eq1080 physical nonnegative temperature difference; avoids negative fractional powers/NaN.
     return nonnegative(system.standbyLoss * (Math.max(0, water - ambientTemperatureC) / 30) ** 1.25, 'boiler.hour.standbyLoss');
   }
   let maximumPower = watts(0), intermediatePower = watts(0), suppliedEnergy = wattHours(0);
@@ -264,7 +264,7 @@ export function calculateNaturalGasCondensingBoilerHour(system: PreparedNaturalG
         : fraction * system.nominalAuxiliary + (1 - fraction) * system.intermediateAuxiliary);
       gasEnergy = wattHours(nonnegative((suppliedEnergy + thermalLossEnergy) / PCSI, 'boiler.hour.gasEnergy'));
     } else {
-      // ✅ Eqs1106/1108: only h-1 supplied heat matters; never cache the last active event.
+      // ✅ Eqs1105/1107: only h-1 supplied heat matters; never cache the last active event.
       thermalLossEnergy = wattHours(previousSupplied > 0 ? standbyLoss(previousWater) : 0);
       gasEnergy = thermalLossEnergy; // AMB-070, DEC007 printed idle branch, intentionally NOT divided by PCSI.
     }

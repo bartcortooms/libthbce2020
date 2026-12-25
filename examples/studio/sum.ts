@@ -112,6 +112,13 @@ function sentence(run: ShownRun, fig: Figure) {
       : '')
   )
 }
+/** Two ceilings with less room between them than a name takes: each name then goes to its own side. */
+function sides(marks: readonly (readonly [number, string])[], top: number, small: boolean) {
+  const [low, high] = marks.map(([x]) => x).toSorted((a, b) => a - b),
+    // On a phone the first name stands higher.
+    close = !small && ((high - low) / top) * el('stage').clientWidth < 130
+  return (x: number) => (close ? (x === low ? 'ends' : 'starts') : '')
+}
 export function total(run: ShownRun, before: ShownRun | undefined) {
   const { fig } = state as { fig: Figure },
     item = figuresOf(run.report),
@@ -132,8 +139,10 @@ export function total(run: ShownRun, before: ShownRun | undefined) {
   const known = marks.filter(([x]) => x !== undefined) as [number, string][],
     top = Math.max(...known.map(([x]) => x), value, was ?? 0, 1) * (small ? 1.3 : 1.16),
     at = (x: number) => (100 * x) / top + '%'
-  const fits = ([size, , name, calc]: SumPart) =>
-    size / top > (name.length + calc.length + 2) * (small ? 0.0205 : el('stage').clientWidth < 760 ? 0.0095 : 0.0062)
+  const wide = el('stage').clientWidth,
+    fits = ([size, , name, calc]: SumPart) =>
+      size / top > (name.length + calc.length + 2) * (small ? 0.0205 : 7.4 / wide)
+  const sideOf = sides(known, top, small)
   // The picture can show a season or a month. The figure is always that of the year, and its bar says so.
   const whole = state.period !== 'year' ? L('Sur l’année entière', 'Over the whole year') : ''
   // The total stands clear of a mark just beside the end of the bar.
@@ -168,7 +177,7 @@ export function total(run: ShownRun, before: ShownRun | undefined) {
         h(
           'span.ceiling',
           {
-            class: (x < value ? 'inside ' : '') + (i % 2 ? 'high ' : '') + (x < 0.3 * top ? 'low' : ''),
+            class: (x < value ? 'inside ' : '') + (i % 2 ? 'high ' : '') + (x < 0.3 * top ? 'low ' : '') + sideOf(x),
             style: { left: at(x) }
           },
           h('em', label)

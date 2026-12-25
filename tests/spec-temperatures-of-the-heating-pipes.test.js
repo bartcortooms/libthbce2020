@@ -43,12 +43,10 @@ const circuit = given => ({
   intergroup: { kind: 'NO_PHYSICAL_BRANCH', heatedLengthM: 0, unheatedLengthM: 0, pumpPowerW: 0 }
 })
 
-/** The library asks for a second air temperature, θi. The chosen reading takes the average for it too. */
 const run = given => calculateUnderfloorHydraulicHour(circuit(given), {
   groupId: 'g',
   emitterWaterRequest: given.Q_sys_ch_em.reduce((sum, part) => sum + part, 0),
   meanIndoorAirC: given.theta_i_mean,
-  indoorAirC: given.theta_i_mean,
   outdoorAirC: given.theta_ext,
   unheatedBufferFactor: 1,
   relaunch: false

@@ -47,7 +47,7 @@ const hypotheses = {
   },
   TANK_ROOM_20C: {
     id: 'TANK_ROOM_20C', status: 'OWN_HYPOTHESIS',
-    changes: 'The room around the tank is at 20 °C, at startup and for the heat the tank loses (equation 1771).',
+    changes: 'The room around the tank is at 20 °C, at startup and for the heat the tank loses (equation 1770).',
     published: 'The room is at 23 °C for equipment that heats water only. The library extends this convention to Th-D (AMB-062).',
     source: 'Annexe III §8.17.3.5.8',
     appliesTo: 'A separate heat-pump water heater on outdoor air'

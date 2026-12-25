@@ -15,7 +15,7 @@ const taps = [1.715, 3.92, 0.21, 0.105, 0.21, 0.315, 0, 0.105, 0.105, 0.105, 0, 
 const profileKwh = 11.655
 /** Water at 40 °C that the tank can give, in litres, as the sheet takes it for the profile. */
 const usefulL = 333.2
-/** COP and power of the other temperatures of the water, for 1 at 45 °C (Tables 179 and 180). */
+/** COP and power of the other temperatures of the water, for 1 at 45 °C (Tables 178 and 179). */
 const copBy = [1.8, 1.6, 1.4, 1.2, 1, 0.8, 0.6]
 const powerBy = [1.4, 1.3, 1.2, 1.1, 1, 0.9, 0.8]
 function between(factors: readonly number[], waterC: number) {

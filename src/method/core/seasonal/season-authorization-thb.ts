@@ -91,7 +91,7 @@ export interface SeasonHourInput {
   /**
    * Cooling-need magnitude (Wh, whole area), before season gating. The annual
    * caller uses ThermalEngine's positive coolingPower accounting convention;
-   * this is not the signed cooling power printed in §8.1 Eq.811.
+   * this is not the signed cooling power printed in §8.1 Eq.810.
    */
   qSysFrWh: number;
 }

@@ -1,5 +1,6 @@
 // The equipment of the example house, fitted into a described one: the rooms around a stove, one indoor unit per
 // floor, the slab that heats, and an air flow that goes with the rooms. The products stay those of the examples.
+import { airRooms, furnish } from './air-living.ts'
 import { reach, roomsIn, wetRooms, type Rooms } from './rooms.ts'
 import type { Wet } from './own.ts'
 import type { House } from '../../dist/index.js'
@@ -9,6 +10,9 @@ type Part = Record<string, unknown>
 export interface Fit extends Rooms {
   /** The living room, with an open kitchen, in m². */
   living: number
+  /** The bathrooms, and the rooms that a unit in the living room does not help to heat, in m². */
+  baths: number
+  apart: number
 }
 const note = (text: string) => 'Atelier described house — illustrative value — ' + text
 
@@ -45,32 +49,39 @@ export function airFlow({ rooms, wet }: Fit) {
 const leastFlow = (rooms: number) => 15 + 15 * rooms + (rooms > 1 ? 15 : 0)
 /** The power of the fan of a humidity-controlled system: 7 W in the example, for 90 m³/h. */
 export const hygroW = ({ rooms }: Fit) => (7 * leastFlow(rooms)) / 90
-/** The outlets of each assessed humidity-controlled system, by its main rooms and wet rooms. */
-const assessed: Partial<Record<Wet, readonly [rooms: number, mouths: string[]][]>> = {
-  shared: [
-    [2, ['C36', 'BW21']],
-    [3, ['C21', 'BW21']],
-    [4, ['C21', 'BW21']],
-    [5, ['C21', 'BW21']]
-  ],
-  one: [
-    [2, ['C36', 'B21', 'W13']],
-    [3, ['C21', 'B21', 'W13']],
-    [4, ['C21', 'B21', 'W13']],
-    [5, ['C21', 'B21', 'W13']]
-  ],
-  two: [
-    [6, ['C21', 'B21', 'B23', 'W13']],
-    [7, ['C21', 'B21', 'B23', 'W13']]
-  ],
-  'two-two': [
-    [5, ['C21', 'B21', 'B21', 'W13', 'W13']],
-    [6, ['C21', 'B21', 'B23', 'W13', 'W13']],
-    [7, ['C21', 'B21', 'B23', 'W13', 'W13']]
+/** The bathrooms and WCs that are assessed, by the main rooms they go with: from the first count to the second. */
+const assessed: Partial<Record<Wet, readonly [least: number, most: number]>> = {
+  shared: [2, 5],
+  one: [2, 5],
+  '1-1-0': [2, 5],
+  '1-0-1': [2, 5],
+  '2-0-0': [2, 7],
+  '0-1-2': [3, 5],
+  two: [3, 7],
+  '1-1-1': [3, 7],
+  '2-0-1': [3, 7],
+  'two-two': [3, 7],
+  '1-1-2': [3, 7]
+}
+/** The name of these rooms in the evaluation, such as 1BATHWC_1BATH_2WC. */
+const inName = (wet: Wet) =>
+  wetRooms[wet].flatMap((count, i) => (count ? count + ['BATHWC', 'BATH', 'WC'][i] : [])).join('_')
+/**
+ * The outlets of the evaluation, docs/ventilation.md: a larger one in the kitchen of two main rooms, and larger ones in the
+ * bathrooms from six main rooms on.
+ */
+function outlets({ rooms, wet }: Fit) {
+  const [least, most] = assessed[wet] ?? [Infinity, 0]
+  if (rooms < least || rooms > most) return undefined
+  const [withWc, withoutWc, wcs] = wetRooms[wet],
+    large = rooms > 5
+  return [
+    rooms > 2 ? 'C21' : 'C36',
+    ...Array.from({ length: withWc }, () => (large ? 'BW22' : 'BW21')),
+    ...Array.from({ length: withoutWc }, (_, i) => (large && i ? 'B23' : 'B21')),
+    ...Array.from({ length: wcs }, () => 'W13')
   ]
 }
-const inName: Record<Wet, string> = { shared: '1BATHWC', one: '1BATH_1WC', two: '2BATH_1WC', 'two-two': '2BATH_2WC' }
-const outlets = ({ rooms, wet }: Fit) => assessed[wet]?.find(([count]) => count === rooms)?.[1]
 /** Whether an assessed humidity-controlled system exists for these rooms. */
 export const hasHygro = (fit: Fit) => outlets(fit) !== undefined
 
@@ -94,7 +105,7 @@ function air(ventilation: Part, fit: Fit): Part {
     return {
       ...ventilation,
       kind: 'ASSESSED_HYGRO_B_BAHIA_V12',
-      profile: `BAHIA_V12_HYGRO_B_F${fit.rooms}_${inName[fit.wet]}_PREMIUM_MW`,
+      profile: `BAHIA_V12_HYGRO_B_F${fit.rooms}_${inName(fit.wet)}_PREMIUM_MW`,
       wetRoomInventory,
       applicabilityReference: note(`${fit.rooms} main rooms and the wet rooms of the description`),
       fanBaseW: ((ventilation.fanBaseW as number) * leastFlow(fit.rooms)) / 90,
@@ -232,6 +243,7 @@ export function fit(house: Pick<House, 'installation' | 'ventilation'>, rooms: F
   if (cooling?.emitter.servedAreasM2) cooling.emitter.servedAreasM2 = [floors.reduce((sum, area) => sum + area, 0)]
   if (emitter?.servedAreasM2) emitter.servedAreasM2 = [...floors]
   for (const stove of [pellet, logs]) if (stove) survey(stove.emitter, rooms)
+  furnish(installation, airRooms(rooms), note('the unit in the living room, and the rooms of the description'))
   if (floors.length < 2) return
   // The library has no heated floor upstairs: the slab gives all the heat.
   if (floorEmitter) floorEmitter.storeyPlacement = 'GROUND_SLAB_ONLY'

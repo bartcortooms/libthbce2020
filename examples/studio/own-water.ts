@@ -63,6 +63,7 @@ export const rechargeHours = { night: [0, 5], day: [11, 17] } as const
  * Whether the hours can be chosen. The calculation stops when a tank stays too cold for a week. The heat pump water heater
  * needs seven hours from cold, more than the night has. The element of the electric tank, 2.2 kW, falls short in the
  * larger houses. Every year from 50 to 110 m² passed in the four coldest zones, low and high. From 120 m² some did not.
+ * In a garage the night was already too short at 88 m² in the coldest place, so a tank there heats at any time.
  */
 export function rechargeable(inputs: Inputs) {
   const { water } = inputs
@@ -112,7 +113,7 @@ interface Watered {
     condenserCorrection?: object
   }
 }
-/** Six metres of pipe for 80 m² (Annexe III, Eq. 1730). */
+/** Six metres of pipe for 80 m² (Annexe III, Eq. 1729). */
 const pipes = { heatedPipeLength: { kind: 'SOURCE_EQ1730' } }
 /** Changes the hot water of `installation` in place. A pump chosen without a certificate keeps the values of the method. */
 export function waterFor(installation: House['installation'], inputs: Inputs) {
@@ -141,7 +142,7 @@ export function waterFor(installation: House['installation'], inputs: Inputs) {
         `vertical ${volumeL} L tank that loses ${electricLossKwh} kWh a day, the median of ten certified tanks`
       )
     })
-  } else if (own.generator && !inputs.heat.endsWith('-default')) {
+  } else if (own.kind !== 'SOLAR_STORAGE' && own.generator && !inputs.heat.endsWith('-default')) {
     const { machine } = usualPumps.heater
     Object.assign(own.generator, { performance: performance(machine), source: pumpSource })
     Object.assign(ownTank, losses(machine))

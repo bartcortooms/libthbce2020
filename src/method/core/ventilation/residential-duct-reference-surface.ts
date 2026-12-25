@@ -1,4 +1,4 @@
-/** ✅ Corrected Annexe III §6.2.3.4 Eqs432–434: A_cond = dwelling SHAB × Ratsurfcond. */
+/** ✅ Corrected Annexe III §6.2.3.4 Eqs421–423: A_cond = dwelling SHAB × Ratsurfcond. */
 import type { RegulatoryReferenceSurface } from '../building/types.js';
 import { validateRegulatoryReferenceSurface, RegulatoryReferenceSurfaceError } from '../building/regulatory-reference-surface.js';
 
@@ -58,7 +58,7 @@ export function requireResidentialDuctReferenceSurface(system: unknown,
     }
     if (ducts.dwellingShab !== surface.value) {
       throw new ResidentialDuctReferenceSurfaceError(`${direction}.ducts.dwellingShab`, ducts.dwellingShab === undefined,
-        `Conventional ${direction} duct dwellingShab (${String(ducts.dwellingShab)}) must equal the actual dwelling SHAB (${surface.value} m²), per corrected §6.2 Eqs432–434.`);
+        `Conventional ${direction} duct dwellingShab (${String(ducts.dwellingShab)}) must equal the actual dwelling SHAB (${surface.value} m²), per corrected §6.2 Eqs421–423.`);
     }
   }
 }

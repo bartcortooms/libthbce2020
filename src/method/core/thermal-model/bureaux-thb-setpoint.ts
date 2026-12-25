@@ -10,7 +10,7 @@
  * 5). The office weekly table puts the −1 state on the weekend block
  * (Friday cell 19 → Monday cell 8) and the 0 state on weekday evenings and
  * early mornings; the annual table is 1 everywhere (no vacation week).
- * §8.1.3.3.2 Eq. 803 then sets θic to that hour's θich / θifr.
+ * §8.1.3.3.2 Eq. 802 then sets θic to that hour's θich / θifr.
  */
 
 import {

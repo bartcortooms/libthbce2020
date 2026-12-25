@@ -38,7 +38,7 @@ export interface AirWaterHeatingResult {
   readonly compressorWh: number;
   readonly cyclingWh: number;
   readonly auxiliaryWh: number;
-  /** Signed upstream heat exchange under Eq. 1333, non-positive during heating. */
+  /** Signed upstream heat exchange under Eq. 1332, non-positive during heating. */
   readonly sourceExchangeWh: number;
 }
 
@@ -71,7 +71,7 @@ export interface AirWaterHeatingHour extends AirWaterHeatingResult {
   readonly authorized: boolean;
   readonly identicalMachines: number;
   readonly compressor: 'ON_OFF' | 'VARIABLE';
-  /** Resolved Table 217 code for the installed emitter. */
+  /** Resolved Table 216 code for the installed emitter. */
   readonly emitterTypology: 1 | 2 | 3;
   readonly flowControl: HeatingFlowControl;
   readonly requiredFlowM3PerHour: number;
@@ -128,7 +128,7 @@ export function prepareAirWaterHeatingTrace(product: HydronicHeatingHeatPumpDecl
       operatingWaterC: temperature.operatingWaterC,
       waterTemperatureSource: temperature.source,
       limits: { ...activeLimits },
-      // §8.23.3.7.2 Eq. 1294 applies to a shared machine. A heating-only unit owns its full hour.
+      // §8.23.3.7.2 Eq. 1293 applies to a shared machine. A heating-only unit owns its full hour.
       assignedFraction: shared ? hour.machine.heatingAvailableFraction : 1,
       ...(shared ? { ecsRuntimeFraction: hour.machine.ecsRuntimeFraction } : {}),
       ...projectAirWaterHeating(generation),

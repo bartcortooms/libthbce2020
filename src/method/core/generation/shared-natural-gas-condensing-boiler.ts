@@ -84,7 +84,7 @@ export function captureSharedNaturalGasCondensingBoilerDeclaration(value: unknow
   return Object.freeze({ ...product, service: 'HEATING_AND_ECS' });
 }
 const preparedObjects = new WeakSet<PreparedSharedNaturalGasCondensingBoiler>();
-/** ✅ Annexe III §8.19.3.1, Tables117–120, Eqs1073–1075: unchanged common product preprocessing. */
+/** ✅ Annexe III §8.19.3.1, Tables116–119, Eqs1072–1077: unchanged common product preprocessing. */
 export function prepareSharedNaturalGasCondensingBoiler(value: unknown): PreparedSharedNaturalGasCondensingBoiler {
   const declaration = captureSharedNaturalGasCondensingBoilerDeclaration(value);
   const prepared = prepareNaturalGasCondensingBoiler({ ...declaration, service: 'HEATING_ONLY' });
@@ -111,7 +111,7 @@ function serviceState(system: PreparedSharedNaturalGasCondensingBoiler, value: u
     const difference = runtimeRatio - expectedRuntime;
     const budget = RUNTIME_ROUNDOFF * Math.max(1, runtimeRatio, expectedRuntime);
     if (difference > budget || difference < -budget || expectedRuntime > 1 + RUNTIME_ROUNDOFF)
-      fail(`${path}.runtimeRatio`, 'Prior runtime must equal actual supplied energy divided by its corrected capacity (Eq1085).');
+      fail(`${path}.runtimeRatio`, 'Prior runtime must equal actual supplied energy divided by its corrected capacity (Eq1084).');
   }
   return Object.freeze({ suppliedEnergy, waterTemperatureC, runtimeRatio });
 }
@@ -121,7 +121,7 @@ function serviceRequest(value: unknown, path: string) {
     waterTemperatureC: temperature(input.waterTemperatureC, `${path}.waterTemperatureC`) });
 }
 /**
- * ✅ Arrêté du 4 août 2021, Annexe III §§8.17.3.4 and 8.19.3.3–6, Eqs. 1082–1118.
+ * ✅ Arrêté du 4 août 2021, Annexe III §§8.17.3.4 and 8.19.3.3–6, Eqs. 1081–1118.
  * Hot water takes priority. In an hour in which the boiler may also heat, hot water accounts for its
  * running time at full load and heating for the time that is left (AMB-098). Auxiliaries follow AMB-069
  * and fuel at rest AMB-070.

@@ -46,7 +46,7 @@ export type ThermodynamicWaterHeaterIntegratedBackupSystem = ThermodynamicWaterH
 };
 export type ThermodynamicWaterHeaterSystem = ThermodynamicWaterHeaterBaseOnlySystem | ThermodynamicWaterHeaterIntegratedBackupSystem;
 
-/** Table 292 production type belongs to the tank. The assembly must not override its inputs. */
+/** Table 291 production type belongs to the tank. The assembly must not override its inputs. */
 export function extraThermodynamicWaterHeaterField(system: object): string | undefined {
   const allowed: readonly (keyof ThermodynamicWaterHeaterSystem)[] = [
     'kind', 'assemblyId', 'emitter', 'secondary', 'tank', 'generator', 'location', 'backup', 'condenserCorrection'
@@ -69,15 +69,15 @@ export interface ThermodynamicWaterHeaterHourInput {
   readonly coldWaterBasis: 'SITE_CORRECTED';
   readonly coldWater: DhEcsColdWaterHour;
   readonly meanAirTemperature: Kelvin;
-  /** ✅ Eq1406 θamont(h) = θext(h) of the running mode's weather. */
+  /** ✅ Eq1405 θamont(h) = θext(h) of the running mode's weather. */
   readonly outdoorAirC: Celsius;
 }
 
-/** ✅ Eq1949 ECS-only setpoint. */
+/** ✅ Eq1948 ECS-only setpoint. */
 export const THERMODYNAMIC_WATER_HEATER_SETPOINT_C = 55;
 /** ✅ §8.17.3.5.8 indoor zero-service temperature in Th-C (REQ-076), extended to Th-D by AMB-062. */
 export const THERMODYNAMIC_WATER_HEATER_AMBIENT_C = 23;
-/** 🔧 Our own hypothesis, for a Th-D comparison only: a 20 °C tank ambient for Eq1771.
+/** 🔧 Our own hypothesis, for a Th-D comparison only: a 20 °C tank ambient for Eq1770.
  * No rule of the method gives it. The 20 °C in §9.22.3.2.2 applies to IdCET testing only. */
 const TH_D_CET_HYPOTHESIS_AMBIENT_C = 20;
 /** 🔧 AMB-063: 2012 Eq1497 slope, 1200 W/K at 200 L through 12000 W/K at 2000 L (intercept 0). */
@@ -106,7 +106,7 @@ export function resolveThermodynamicWaterHeaterCondenser(system: Pick<Thermodyna
       throw new Error('Thermodynamic water heater declared condenser UA requires CERTIFIED/JUSTIFIED status, a named source and a positive W/K value.');
     }
     // 🔧 §§9.11–9.14 print no status rule for an exchanger/condenser UA, so a JUSTIFIED value is used as
-    // attributed, without the ×1,1 of Eq1768-style penalties; this is optimistic versus a penalised UA.
+    // attributed, without the ×1,1 of Eq1767-style penalties; this is optimistic versus a penalised UA.
     return Object.freeze({ kind: correction.kind, status: correction.status,
       transferCoefficient: wattsPerKelvin(correction.transferCoefficient), source: correction.source });
   }
@@ -204,7 +204,7 @@ export function prepareThermodynamicWaterHeaterHour(
       exchangerViewC: plan.exchangerViewC, requestedEnergy: plan.currentControllerChargeRequest, called,
       condenserTransferCoefficient: condenser.transferCoefficient });
     const tankHour = tank.finishHour(plan, machine.suppliedEnergy, machine.remainingEnergy);
-    // ✅ §9.14.3.2.4 Eq1960: « Sur les 168 dernières heures, le ballon n'a jamais atteint sa température de consigne ».
+    // ✅ §9.14.3.2.4 Eq1959: « Sur les 168 dernières heures, le ballon n'a jamais atteint sa température de consigne ».
     if (tankHour.belowSetpointHours > 168) {
       throw new Error('Thermodynamic water heater tank stayed below its 55°C setpoint for more than 168 consecutive hours.');
     }
@@ -231,7 +231,7 @@ export function prepareThermodynamicWaterHeaterHour(
     standingLoss: tank.standingLoss, condenser, initialCheckpoint, evaluate,
     ambientConvention: tankAmbientConvention(system.location, compareAmbient ? 'OWN_HYPOTHESIS:TH_D_ECS_ONLY_INDOOR_20C'
       : mode === 'TH_C' ? 'REQ-076:TH_C_ECS_ONLY_INDOOR_23C' : 'AMB-062:TH_D_ECS_ONLY_INDOOR_23C'),
-    controllerConvention: 'AMB-062:PROGRAMMING_AND_EQ1814_AND_EQ1815' as const,
+    controllerConvention: 'AMB-062:PROGRAMMING_AND_EQ1813_AND_EQ1814' as const,
     idleConvention: 'REQ-081:PROGRAMMED_HOURS_BOOK_WAUX0_TO_ECS' as const,
     condenserConvention: condenser.kind === 'AMB_063_CONVENTIONAL_UAHX'
       ? 'AMB-063:THETA_B_MOY_ECH_PLUS_CAPPED_REQUEST_OVER_6_VTOT' as const

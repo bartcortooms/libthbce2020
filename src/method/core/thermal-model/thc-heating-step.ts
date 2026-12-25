@@ -39,14 +39,14 @@ export interface ThCHeatingStepInput {
   /** The floor cooled with the ground, in a group without air conditioning (§8.31). */
   readonly groundCooling?: GroundCoolingOffer;
 }
-/** REQ-089: the cooled group's equivalent cooling emitter and its Eq801 operands for this hour. */
+/** REQ-089: the cooled group's equivalent cooling emitter and its Eq800 operands for this hour. */
 export interface ThCCoolingStepInput {
   readonly emitter: ThCSingleAirCoolingEmitterInput;
   /** θiifr(h), the Eq30 scenario cooling setpoint (AMB-008: 26 °C in occupation). */
   readonly coolingSetpoint: Kelvin;
-  /** θiifr_relance(h) of Eq848, the 100 °C sentinel outside a relaunch. */
+  /** θiifr_relance(h) of Eq847, the 100 °C sentinel outside a relaunch. */
   readonly restartCoolingSetpoint: Kelvin;
-  /** Aut_fr,eff(j) of Eq842 (§8.1.3.6: a cooling request is effective only in Saison 1 or 4). */
+  /** Aut_fr,eff(j) of Eq841 (§8.1.3.6: a cooling request is effective only in Saison 1 or 4). */
   readonly effectiveCoolingAuthorized: boolean;
 }
 
@@ -68,7 +68,7 @@ export type ThCHeatingStepResult = (ReturnType<typeof calculateCooledGroupStep> 
 
 /**
  * @source ✅ Annexe III §8.1.3.5 « les émetteurs équivalents sont aptes à fournir une puissance infinie »;
- * Eqs804–811,826–828 and §5.21 Eqs354–372. REQ-015: identical prior nodes/forcing in every trial.
+ * Eqs803–810,825–827 and §5.21 Eqs354–372. REQ-015: identical prior nodes/forcing in every trial.
  * The finite §8.18 generator is downstream: neither supplied energy nor backlog enters this function.
  */
 export function calculateThCHeatingStep(input: ThCHeatingStepInput): ThCHeatingStepResult {
@@ -138,19 +138,19 @@ export function calculateThCHeatingStep(input: ThCHeatingStepInput): ThCHeatingS
 }
 
 /**
- * REQ-089. @source ✅ Annexe III §8.1.3.3–.6 Eqs801–810, §8.1.3.7 Eq811, §8.1.3.9 Eqs826–828 for a
+ * REQ-089. @source ✅ Annexe III §8.1.3.3–.6 Eqs800–809, §8.1.3.7 Eq810, §8.1.3.9 Eqs825–827 for a
  * cooled group (i_clim = 1), with both equivalent emitters able to supply infinite power (§8.1.3.5):
- * - Eq801: θi_eq_ch = MAX(θiich; θiich_relance) + δθvs_eq_ch + δθvt_eq_ch + δθpresence_eq_ch and
+ * - Eq800: θi_eq_ch = MAX(θiich; θiich_relance) + δθvs_eq_ch + δθvt_eq_ch + δθpresence_eq_ch and
  *   θi_eq_fr = MIN(θiifr; θiifr_relance) + δθvs_eq_fr + δθvt_eq_fr (no air movers: δθconsfr_BA = 0).
  * - §8.1.3.3.2 (A 18255–18259): heating is solicited if θsd_eq_ch(h) < θi_eq_ch(h), cooling if
  *   θsd_eq_fr(h) > θi_eq_fr(h); when both hold, heating has priority; each branch uses its own
- *   Psd/Pem (Eq803) for the Eq805–807 behaviour line.
- * - Eq808 with i_clim = Vrai: φcrois = a0 + a1·θic unclamped; Eq809 φcrois_fr = MIN(0, φcrois).
- * - §8.1.3.6: effective only if Aut_fr,eff = 1 (resp. Aut_ch,eff = 1); Eq811 Q_sys_fr ≤ 0 with
+ *   Psd/Pem (Eq802) for the Eq804–806 behaviour line.
+ * - Eq807 with i_clim = Vrai: φcrois = a0 + a1·θic unclamped; Eq808 φcrois_fr = MIN(0, φcrois).
+ * - §8.1.3.6: effective only if Aut_fr,eff = 1 (resp. Aut_ch,eff = 1); Eq810 Q_sys_fr ≤ 0 with
  *   Rat_eff_fr = 1 and no back loss.
- * - Eqs826/827: the operative outputs subtract id_bfr·(δθvs_eq_fr + δθvt_eq_fr), raising θop by the
+ * - Eqs825/826: the operative outputs subtract id_bfr·(δθvs_eq_fr + δθvt_eq_fr), raising θop by the
  *   negative cooling drift; the raw node states are untouched.
- * Neither the finite generator nor the carried remainder enters this step (Eq1016 is downstream).
+ * Neither the finite generator nor the carried remainder enters this step (Eq1015 is downstream).
  */
 function calculateCooledGroupStep(input: ThCHeatingStepInput, cooling: ThCCoolingStepInput) {
   if (typeof cooling.effectiveCoolingAuthorized !== 'boolean') {
@@ -180,17 +180,17 @@ function calculateCooledGroupStep(input: ThCHeatingStepInput, cooling: ThCCoolin
     emitter.temporalVariation + emitter.presenceCorrection), 'Th-C corrected target');
   const coolingBase = requireDhTemperature(cooling.coolingSetpoint, 'Th-C cooling target');
   if (!Number.isFinite(cooling.restartCoolingSetpoint)) throw new Error('Th-C cooling relaunch target must be finite Kelvin.');
-  // Eq801: MIN with the Eq848 target; the 100 °C sentinel never wins against a real setpoint.
+  // Eq800: MIN with the Eq847 target; the 100 °C sentinel never wins against a real setpoint.
   const correctedCoolingSetpoint = requireDhTemperature(kelvin(Math.min(coolingBase, cooling.restartCoolingSetpoint) +
     coolingEmitter.spatialVariation + coolingEmitter.temporalVariation), 'Th-C corrected cooling target');
   const heatingC = kelvinToCelsius(correctedHeatingSetpoint);
   const coolingC = kelvinToCelsius(correctedCoolingSetpoint);
   // REQ-089: §8.1.3.3.2 gives heating priority when both comparisons hold (A 18255–18259, J 22205–22209).
-  // Eq801 corrects the targets independently; equality or overlap does not invalidate either target.
+  // Eq800 corrects the targets independently; equality or overlap does not invalidate either target.
   const heatingSolicited = heatingLine.thetaSd0 < heatingC;
   const coolingLine = heatingSolicited ? undefined : line(coolingEmitter.convectiveFraction, coolingEmitter.sensorAirFraction);
   const coolingSolicited = coolingLine !== undefined && coolingLine.thetaSd0 > coolingC;
-  // Eq808 (i_clim = Vrai) then Eq809: the heating crossing is ≥ 0 when solicited, the cooling one ≤ 0.
+  // Eq807 (i_clim = Vrai) then Eq808: the heating crossing is ≥ 0 when solicited, the cooling one ≤ 0.
   const ungatedHeatingPower = heatingSolicited ? Math.max(0, heatingLine.a0 + heatingLine.a1 * heatingC) : 0;
   const ungatedCoolingPower = coolingSolicited ? Math.min(0, coolingLine.a0 + coolingLine.a1 * coolingC) : 0;
   if (!Number.isFinite(ungatedHeatingPower) || !Number.isFinite(ungatedCoolingPower)) throw new Error('Th-C ideal demand is not finite.');
@@ -215,7 +215,7 @@ function calculateCooledGroupStep(input: ThCHeatingStepInput, cooling: ThCCoolin
   };
   const finalState = { endHour: input.endHour, ...temperatures(step.finalState) };
   const meanTemperatures = temperatures(step.meanTemperatures);
-  // Eqs826/827: id_bch·(δθvt_eq_ch + δθvs_eq_ch) or id_bfr·(δθvs_eq_fr + δθvt_eq_fr), zero without emission.
+  // Eqs825/826: id_bch·(δθvt_eq_ch + δθvs_eq_ch) or id_bfr·(δθvs_eq_fr + δθvt_eq_fr), zero without emission.
   const operativeDrift = kelvinDifference(heatingPower > 0 ? emitter.spatialVariation + emitter.temporalVariation
     : coolingActive ? coolingEmitter.spatialVariation + coolingEmitter.temporalVariation : 0);
   return { groupId: input.groupId, emitter, correctedHeatingSetpoint, heatingPower,
@@ -228,7 +228,7 @@ function calculateCooledGroupStep(input: ThCHeatingStepInput, cooling: ThCCoolin
     meanOperativeTemperature: kelvin(meanTemperatures.operative - operativeDrift),
     cooling: { emitter: coolingEmitter, correctedCoolingSetpoint, solicited: coolingSolicited,
       behaviorLine: coolingLine,
-      /** Eq811 φutil ≤ 0 (W), the signed useful cooling power. */
+      /** Eq810 φutil ≤ 0 (W), the signed useful cooling power. */
       signedCoolingPower: coolingPower,
       /** |Q_sys_fr| (Wh) of the hour: the fresh group cooling need, Rat_eff_fr = 1, no back loss. */
       emitterEnergyRequest: wattHours(coolingPower < 0 ? -coolingPower : 0),

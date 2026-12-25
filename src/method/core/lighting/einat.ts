@@ -5,12 +5,12 @@
  * - §5.10.3.8.1/§5.10.3.8.2  luminous transmission rates + fluxes FIt1/2/3
  *   (Eq. 225–234)
  * - §7.1.3.3                 Aeclnat (group surface with daylight access)
- * - §7.1.3.4                 Einat and the K1vn/K2vn/K3vn constants (Eq. 785)
- * - §7.1.3.5                 autonomie en lumière naturelle (Eq. 786)
+ * - §7.1.3.4                 Einat and the K1vn/K2vn/K3vn constants (Eq. 784)
+ * - §7.1.3.5                 autonomie en lumière naturelle (Eq. 785)
  * - §7.1.3.6.2               residential procedure + residential C2 curve
- *                            (Tableau 80 as instantiated, Figure 86)
+ *                            (Tableau 79 as instantiated, Figure 86)
  * - §7.1.3.6.4               CTRLecl_einat
- * - §7.1.3.6.6               C2ae/C2pae algorithm + generic Tableau 80
+ * - §7.1.3.6.6               C2ae/C2pae algorithm + generic Tableau 79
  * - §7.1.1.3.5 + §7.1.2      conventional values (RgrA,At, reflectances,
  *                            form factors, Seuil_auto_lumi)
  *
@@ -432,7 +432,7 @@ export function luminousFluxes(params: {
 }
 
 // ---------------------------------------------------------------------------
-// Einat (§7.1.3.4, Eq. 785) and Aeclnat (§7.1.3.3)
+// Einat (§7.1.3.4, Eq. 784) and Aeclnat (§7.1.3.3)
 // ---------------------------------------------------------------------------
 
 /**
@@ -458,7 +458,7 @@ export function einatFromFluxes(fluxes: LuminousFluxes, aeclnatM2: number, k: KC
 }
 
 // ---------------------------------------------------------------------------
-// C2 curves (Tableau 80)
+// C2 curves (Tableau 79)
 // ---------------------------------------------------------------------------
 
 type CurvePoint = readonly [einat: number, c2: number];
@@ -489,7 +489,7 @@ function interpolateC2(points: readonly CurvePoint[], einat: number, beyond: num
 }
 
 /**
- * ✅ §7.1.3.6.2 (Tableau 80 as instantiated for residential, Figure 86) —
+ * ✅ §7.1.3.6.2 (Tableau 79 as instantiated for residential, Figure 86) —
  * C2 by linear interpolation between:
  *   Point A (Einat = 0    ; C2 = 1)
  *   Point B (Einat = 100  ; C2 = 1)
@@ -512,7 +512,7 @@ export function c2Residential(einat: number): number {
 export type GradEcl = 0 | 1 | 2 | 3 | 4;
 
 /**
- * ✅ §7.1.3.6.6 Tableau 80 — generic C2 reference points per Grad_ecl
+ * ✅ §7.1.3.6.6 Tableau 79 — generic C2 reference points per Grad_ecl
  * (conventions: Ei_min = 100; Ei_max_grad = 2·EiRef,l; Part_resid_grad = 0,15):
  *
  * - Grad_ecl 0 (pas de gestion, pas d'interrupteur): C2 = 1.
@@ -531,7 +531,7 @@ export type GradEcl = 0 | 1 | 2 | 3 | 4;
  *     si EiRef,l ≥ 700 : G(700;0,3), D(EiRef,l; 0,4 − EiRef,l/7000),
  *                        F(EiRef,l;0); Einat > EiRef,l → 0.
  *
- * @param eiRef EiRef,l — éclairement à maintenir (Tableau 79), required for
+ * @param eiRef EiRef,l — éclairement à maintenir (Tableau 78), required for
  *              Grad_ecl 2/3/4.
  */
 export function c2Generic(einat: number, gradEcl: GradEcl, eiRef?: number): number {
@@ -554,17 +554,17 @@ export function c2Generic(einat: number, gradEcl: GradEcl, eiRef?: number): numb
     case 4: {
       if (eiRef === undefined || !isFinite(eiRef) || eiRef <= 0) {
         throw new Error(
-          `c2Generic: Grad_ecl=${gradEcl} requires EiRef,l (Tableau 79); got ${eiRef}. ` +
+          `c2Generic: Grad_ecl=${gradEcl} requires EiRef,l (Tableau 78); got ${eiRef}. ` +
             `EiRef has no conventional fallback (§7.1.3.6.6).`
         );
       }
       if (gradEcl !== 3 && eiRef < EI_MIN_LUX) {
         // Points B(Ei_min;1) and E/D(EiRef;·) would be unordered, breaking
-        // the piecewise interpolation. Tableau 79 has no EiRef below the
+        // the piecewise interpolation. Tableau 78 has no EiRef below the
         // Ei_min = 100 lux convention, so such an input is a caller bug.
         throw new Error(
           `c2Generic: Grad_ecl=${gradEcl} requires EiRef,l ≥ Ei_min (${EI_MIN_LUX} lux, ` +
-            `§7.1.3.6.6 convention); got ${eiRef}. Tableau 79 defines no value below it.`
+            `§7.1.3.6.6 convention); got ${eiRef}. Tableau 78 defines no value below it.`
         );
       }
       if (gradEcl === 2) {
@@ -637,8 +637,7 @@ export interface C2AePae {
 /**
  * ✅ §7.1.3.6.6 — C2ae/C2pae for locals lit by vertical baies (Type baie 2;
  * the grand-volume Type-0 branch is the same algorithm applied to Einat(0)
- * — pass that value). The two references to Table 76 are read as Table 80,
- * matching the other branches and Table 80’s caption.
+ * — pass that value). Every branch takes C2 from Table 79.
  *
  *   Si Fr_Grad_ecl,l = 1 (non fractionné):
  *     si 1 ≥ Ratio > 0,7 : C2ae = C2pae = C2(Einat(2)·(2,5·Ratio − 1,5))
@@ -648,7 +647,7 @@ export interface C2AePae {
  *     idem pour C2pae ; C2ae = C2(Einat(2))
  *   Si Ratioecl_nat,l = 0 : C2ae = C2pae = 1
  *
- * @param c2 the applicable Tableau-80 curve (e.g. `c2Residential`, or
+ * @param c2 the applicable Tableau-79 curve (e.g. `c2Residential`, or
  *           `(e) => c2Generic(e, gradEcl, eiRef)`)
  */
 export function computeC2AePae(params: {
@@ -733,7 +732,7 @@ export function createDaylightAutonomyCounters(): DaylightAutonomyCounters {
  *     Si Jour_astro = 0 : Nbh_occ_nuit += 1
  *     Sinon si Jour_astro > 0:
  *       Si (Einat(0) + Einat(1) + Einat(2)) ≥ Seuil_auto_lumi:
- *         Nbh_occ_Einat_sup += 1                                   (Eq. 786)
+ *         Nbh_occ_Einat_sup += 1                                   (Eq. 785)
  *       sinon : Nbh_occ_Einat_inf += 1
  *   lorsque Iecl = 0 : Nbh_ecl_non_aut += 1
  *

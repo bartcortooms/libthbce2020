@@ -22,7 +22,7 @@ describe('heating-only floor, separate heat pump water heater and roof PV', () =
     expect(water.system.tank.productionType).toBe(1)
     expect(water.system.backup.nominalPowerW).toBe(1800)
     expect(pv.kind).toBe('BUILDING_PHOTOVOLTAIC')
-    // Tableau 331 declares Pc per module. The compact input gives N × Pc in kWp.
+    // Tableau 327 declares Pc per module. The compact input gives N × Pc in kWp.
     expect(pv.installation.fields).toHaveLength(1)
     expect(pv.installation.fields[0]).toMatchObject({ moduleCount: 8, peakPower: { valueW: 400, status: 'DECLARED' } })
     expect(services.COOLING).toBeUndefined()
@@ -73,7 +73,7 @@ describe('heating-only floor, separate heat pump water heater and roof PV', () =
     expect(report.bbio.value).toBe(baseline.bbio.value)
     expect(report.dh.value).toBe(baseline.dh.value)
 
-    // Annexe III Eqs. 2520, 2528, 2530 and 2536. Independently compute the grid fraction from the deficit.
+    // Annexe III Eqs. 2519, 2527, 2529 and 2535. Independently compute the grid fraction from the deficit.
     const rows = report.hours.energy
     expect(rows.length).toBe(8760)
     let maximumErrorWh = 0

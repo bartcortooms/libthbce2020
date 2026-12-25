@@ -9,7 +9,7 @@ export interface GasWaterHeaterHour {
   readonly runtimeFraction: number;
   readonly suppliedWh: number;
   readonly remainingWh: number;
-  /** Eq. 1128 full-hour standby at this hour's temperatures, before runtime weighting. */
+  /** Eq. 1127 full-hour standby at this hour's temperatures, before runtime weighting. */
   readonly fullHourStandbyWh: number;
   /** Gas for the useful supply, on a lower heating value (PCI) basis. */
   readonly firingGasWh: number;
