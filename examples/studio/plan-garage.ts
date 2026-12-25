@@ -54,7 +54,7 @@ export function garageTrouble(floor: Floor, joined: (i: number) => boolean, ceil
   const { x0, x1, y0, y1 } = boxOf(corners),
     enters = floor.pts.some((_, i) => {
       const wall = boxOf(ends(floor, i))
-      return wall.x0 < x1 - 0.01 && wall.x1 > x0 + 0.01 && wall.y0 < y1 - 0.01 && wall.y1 > y0 + 0.01
+      return wall.x0 < x1 - 0.005 && wall.x1 > x0 + 0.005 && wall.y0 < y1 - 0.005 && wall.y1 > y0 + 0.005
     })
   if (enters) return L('Le garage entrerait dans la maison.', 'The garage would stand in the house.')
   const covered = floor.pts.map((_, i) => coveredBy(floor, i)),

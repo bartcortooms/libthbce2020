@@ -3,7 +3,8 @@
 //   e1200k.n900.w1200.s900_gb0-480-240-215-0.d0-150-90-215-0~
 // `k` is a length that the visitor gave, `g`, `t` and `s` are the ground floor, a full upper floor and rooms under the
 // slopes, and an opening is its kind (`r` lies in the slope over its wall), its wall, its place, width, height and sill.
-// `~` marks one that is assumed.
+// `~` marks one that is assumed. A place can be negative, for what is out of sight and no longer over its wall or its floor:
+// whoever brings it back decides in words what becomes of it.
 // Between the walls and the openings stand, where the plan has them:
 //   w28                          how thick the outer walls are, where somebody said so. They are assumed otherwise
 //   u0-300.e700.n600.w700.s600   a smaller upper floor, from its first corner. The openings of `t` are then on its walls
@@ -11,6 +12,7 @@
 //   c1-50-600-350.h250.f.n~      the garage: its wall, place, width, depth, height, f(lat) or s(loped), i(nsulated) or n(ot)
 import { along, areaOf, boxOf, cm, floorOf, lengthOf, levels, openingsOf, sound, thickFits } from './plan-house.ts'
 import { garageFits } from './plan-garage.ts'
+import { openingWidths } from './plan-openings.ts'
 import { leastUpperM2 } from './plan-upper.ts'
 import type { Floor, Garage, Level, LowerRoof, Opening, OpeningKind, Plan, XY } from './plan-house.ts'
 
@@ -77,13 +79,13 @@ function check(condition: unknown): asserts condition {
   if (!condition) throw new RangeError('Unknown plan of a house.')
 }
 function readOpening(text: string, level: Level, id: string, walls: number): Opening {
-  const [, letter, wall, ...sizes] = /^([wbdr])(\d)-(\d{1,4})-(\d{2,3})-(\d{2,3})-(\d{1,3})(~?)$/.exec(text) ?? [],
+  const [, letter, wall, ...sizes] = /^([wbdr])(\d)-(-?\d{1,4})-(\d{2,3})-(\d{2,3})-(\d{1,3})(~?)$/.exec(text) ?? [],
     assumed = sizes.pop()
   check(
     letter && Number(wall) < walls && (letter !== 'd' || level === 'ground') && (letter !== 'r' || level === 'slopes')
   )
   const [at, w, h, sill] = sizes.map(size => Number(size) / 100)
-  check(w >= 0.3 && w <= 8 && h >= 0.3 && h <= 4)
+  check(w >= openingWidths[0] && w <= openingWidths[1] && h >= 0.3 && h <= 4)
   return {
     ...{ id, wall: 'm' + wall, level, kind: kinds[letter], at, w, h, sill },
     ...(assumed ? { assumed: true } : {})
@@ -111,7 +113,7 @@ function readThick(text: string) {
   return metric(digits)
 }
 function readUpper(text: string): Floor {
-  const [, x, y, legs] = /^u(\d{1,4})-(\d{1,4})\.(.+)$/.exec(text) ?? []
+  const [, x, y, legs] = /^u(-?\d{1,4})-(-?\d{1,4})\.(.+)$/.exec(text) ?? []
   check(legs)
   const upper = readRound(legs, [metric(x), metric(y)])
   sound(upper, leastUpperM2)
