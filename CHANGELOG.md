@@ -14,7 +14,8 @@ Of the 21 examples five change: `air-air` (Cep 136.9 to 138.4) and `floor-coolin
 
 Added:
 
-- `withBbioProfile(study, 'hypotheses:windows-all-year')` calculates Bbio with windows that can also be opened outside the cooling season, to compare it with the published rule. It is our own hypothesis and off by default. `bbioProfileOf`, `report.bbio.detail.comparison`, `bbio.comparisonProfile` in a declaration and `--bbio-profile` go with it. ([the comparison](docs/comfort-comparison.md#the-same-for-bbio), [#67](https://github.com/bartcortooms/libthbce2020/issues/67))
+- A window of a shape takes an `overhang` above it and `fins` beside it. Its type gives `underOverhang` for the first. Declarations without them keep their results. ([how to declare them](docs/any-shape.md#an-overhang-above-a-window-and-fins-beside-it), AMB-103, part of [#183](https://github.com/bartcortooms/libthbce2020/issues/183))
+- `withBbioProfile(study, profile)` calculates Bbio with one or two of our own hypotheses, to compare it with the published rules: windows that can also be opened outside the cooling season, and simplified thermal bridges in the sun of a horizontal surface. Off by default. `bbioProfileOf`, `report.bbio.detail.comparison`, `bbio.comparisonProfile` in a declaration and `--bbio-profile` go with it. ([the comparison](docs/comfort-comparison.md#the-same-for-bbio), [#66](https://github.com/bartcortooms/libthbce2020/issues/66), [#67](https://github.com/bartcortooms/libthbce2020/issues/67))
 
 Changed:
 

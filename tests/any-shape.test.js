@@ -126,6 +126,84 @@ describe('house of any shape', () => {
     expect(() => compileShape(described, climate)).toThrow('besideCorner')
   })
 
+  describe('with something above or beside a window', () => {
+    /** The south window of 3 × 2 m of the compact house, under an overhang. */
+    const compactHouse = cheeks => {
+      const house = exampleHouse('electric'), { envelope } = house, { clear } = envelope.windowTypes
+      envelope.bridges = [{ ...junctions.wallRoof, lengthM: 36 }, { ...junctions.wallFloor, lengthM: 36 }, { ...junctions.outsideCorner, lengthM: 10 }]
+      envelope.windowTypes.under = { ...clear, bareLight: { kind: 'product-tlw', tlw: 0.7, integration: { kind: 'transparent',
+        integrationFamily: 'destination-handled-lateral-or-overhang', width: 3, height: 2, opaqueWallThickness: wallM, framePosition: 'other', diffusion: { kind: 'non-diffusing' } } } }
+      envelope.windows[0].typeId = 'under'
+      envelope.externalShading = { kind: 'EQUIVALENT_HEAD_MASKS', source: 'test',
+        bays: [{ windowIndex: 0, headDepthM: 0.8, headClearanceM: 0.3, revealDepthM: 0.2, cheeks, swBasis: 'AVEC_SURPLOMBS' }] }
+      return house
+    }
+    /** The same house as a shape, with these shades at its south window. */
+    const described = (shades, type = {}) => {
+      const house = shaped(exampleHouse('electric'), box(10, 8)), { clear } = house.envelope.windowTypes
+      house.envelope.windowTypes = { clear, under: { ...clear, ...type } }
+      Object.assign(house.shape.levels[0].openings[0], { typeId: 'under' }, shades)
+      return house
+    }
+    const underOverhang = { tlw: 0.7, glazingToExteriorPlaneM: 0.2 }, besideCorner = { ...underOverhang, glazingPosition: 'OTHER' }
+    const climate = teachingClimate(siteOf(exampleHouse('electric')))
+    const south = house => declareShape(house, climate).building.envelope.windows[0]
+    const overhang = { depthM: 0.8, aboveM: 0.3 }, fins = { left: { depthM: 0.5, besideM: 0 }, right: { depthM: 0.4, besideM: 0 } }
+
+    it.each([
+      ['an overhang', 'NONE', { overhang }],
+      ['an overhang between two fins', { leftDepthM: 0.5, rightDepthM: 0.4 }, { overhang, fins }]
+    ])('gives the three figures of the compact house with %s', async (_, cheeks, shades) => {
+      const [compact, mine] = [await figures(compile(compactHouse(cheeks), climate)), await figures(compileShape(described(shades, { underOverhang }), climate))]
+      for (const [i, value] of compact.entries()) expect(Math.abs(mine[i] / value - 1)).toBeLessThan(1e-5)
+    })
+
+    it('changes nothing with a depth of 0, and then asks for no other product', async () => {
+      const none = { depthM: 0, aboveM: 0.3 }, flat = { depthM: 0, besideM: 0.1 }
+      expect(declareShape(described({ overhang: none, fins: { left: flat, right: flat } }), climate)).toEqual(declareShape(described({}), climate))
+    })
+
+    it('puts a fin on its own side, at its distance', () => {
+      const { revealNearMask } = south(described({ fins: { left: { depthM: 0.5, besideM: 0.2 } } }, { besideCorner }))
+      expect(revealNearMask).toEqual({ kind: 'equivalent-contour-inclusive', physicalInstallation: 'lateral-only',
+        left: { kind: 'vertical-left', depth: 0.5, clearance: 0.2, width: 3 }, right: { kind: 'none' }, head: { kind: 'none' }, reveal: { depth: 0.2, width: 3, height: 2 } })
+    })
+
+    it('shades an east window in the morning less with a fin on its right, the north, than on its left, the south', async () => {
+      const house = side => {
+        const house = described({}, { besideCorner }), east = house.shape.levels[0].openings[2]
+        Object.assign(east, { typeId: 'under', fins: { [side]: { depthM: 1.5, besideM: 0 } } })
+        return house
+      }
+      const [left, right] = await Promise.all(['left', 'right'].map(async side => (await simulate(compileShape(house(side), climate))).dh.value))
+      expect(left).toBeLessThan(right)
+    })
+
+    it('says what it needs and what it cannot take', () => {
+      const refused = (house, text) => expect(() => compileShape(house, climate)).toThrow(text)
+      refused(described({ overhang }), 'underOverhang')
+      refused(described({ overhang }, { besideCorner }), 'underOverhang')
+      refused(described({ fins }), 'besideCorner')
+      refused(described({ overhang: { depthM: -1, aboveM: 0 } }, { underOverhang }), '0 or more')
+      refused(described({ overhang: { depthM: 1 } }, { underOverhang }), '0 or more')
+      refused(described({ overhang: { ...overhang, widthM: 2 } }, { underOverhang }), 'widthM')
+      refused(described({ overhang }, { underOverhang: { ...underOverhang, tlw: 2 } }), 'from 0 to 1')
+    })
+
+    it('refuses a fin where the other wing already stands', () => {
+      const shape = plan(), wing = { ...opening('wing', 'inner-east', 'under', 1.5), fins }
+      shape.levels[0].openings.push(wing)
+      const house = shaped(exampleHouse('electric'), shape), { clear } = house.envelope.windowTypes
+      house.envelope.windowTypes = { clear, under: { ...clear, besideCorner } }
+      expect(() => declareShape(house, climate)).toThrow('leave out the fin')
+      wing.fins = {}
+      wing.overhang = overhang
+      house.envelope.windowTypes.under = { ...clear, underOverhang }
+      const window = declareShape(house, climate).building.envelope.windows.find(({ name }) => name === 'wing')
+      expect(window.revealNearMask).toMatchObject({ physicalInstallation: 'lateral-and-overhang', head: { depth: 0.8, clearance: 0.3 } })
+    })
+  })
+
   it('measures an L of two storeys under an attic', () => {
     const surfaces = measureShape(plan({}, { roof: { kind: 'UNHEATED_ATTIC', pitchDegrees: 35 } })), slope = 35 * Math.PI / 180
     const expected = { footprintM2: 70, perimeterM: 38, habitableM2: 122, volumeM3: 70 * 4.9, grossWallsM2: 38 * 4.9, partyWallsM2: 0, windowsM2: 14, roofM2: 70,

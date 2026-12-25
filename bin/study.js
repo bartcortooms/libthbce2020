@@ -45,8 +45,10 @@ Use --bbio-only for a Th-BC file without cold water. Only examples imply --teach
                                        hypotheses:opaque-sun+bridge-sun
                                        hypotheses:opaque-sun+bridge-sun+vent-air+tank-room
                                        They are not in the method and prove nothing about any other tool.
---bbio-profile PROFILE                Choose published (default) or our own hypothesis for Bbio
+--bbio-profile PROFILE                Choose published (default) or our own hypotheses for Bbio
                                        hypotheses:windows-all-year
+                                       hypotheses:bridge-sun
+                                       hypotheses:windows-all-year+bridge-sun
 --hours 0,1,8759  or  --hours all        Select zero-based UTC observations
 --ledger                               Add signed, cited Th-B and Th-D heat flows to the selected JSON hours
 --heat-budget                          Add Th-B monthly and annual heat flows to a JSON report
