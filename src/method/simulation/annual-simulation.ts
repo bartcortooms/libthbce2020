@@ -223,7 +223,8 @@ class BbioRun {
     this.indicativeAirflow = new IndicativeAirflowAccumulator(owners);
     this.bbioNeeds = new BbioNeedsAccumulator(building, this.sharedZoneBbio?.reportingRole());
     this.totals = new BbioAnnualTotals(resolveBuildingScenarioUsage(building.zones));
-    this.moduleIntegrator = new ModuleIntegrator(building, config.climateData, config.ventilationConfig);
+    this.moduleIntegrator = new ModuleIntegrator(building, config.climateData, config.ventilationConfig, undefined, undefined,
+      config.comparisonProfile === 'hypotheses:windows-all-year');
     if (config.ledger) this.ledger = new BbioLedger(config.ledger);
     if (config.diagnostics?.saveDaylight === true) this.hourlyDaylightC2 = [];
 

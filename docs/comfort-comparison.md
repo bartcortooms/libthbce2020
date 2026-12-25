@@ -73,6 +73,23 @@ What stays as published:
 - **Air.** The model still solves the pressure balance. Leakage, weather, the heat capacity of moist air, window opening and the moisture balance remain active. For an extracted volume rate Q in m³/h, the signed rate in kg/s is `−Q × 1.2 × 292 / (273 + Tprevious) / 3600`. The last profile requires a fixed ventilation system.
 - **Hot water.** The method also mentions 20 °C in §9.22.3.2.2, as a laboratory condition. It supplies no rule for annual operation.
 
+## The same for Bbio
+
+`withBbioProfile(study, 'hypotheses:windows-all-year')` changes one rule of Bbio. It is our own hypothesis too, and off unless you ask for it.
+
+| Our hypothesis | What it changes | What the published method says | Applies to |
+| --- | --- | --- | --- |
+| `WINDOWS_ALL_YEAR` | Windows that open by hand can be opened all year to cool the house. The limits on outdoor and indoor temperature, noise and occupancy stay, with those of the heating season in that season. | They stay shut on every day without the authorisation to cool. §5.13.3.1.2, Eq. 244 | Windows that open |
+
+A house can be hotter than the air outside on a spring day before the cooling season, with its windows shut. This shows how much of its Bbio depends on that rule. DH and Cep keep their calculation, and a house whose windows do not open keeps its Bbio.
+
+```sh
+node bin/study.js --example shell --only bbio
+node bin/study.js --example shell --only bbio --bbio-profile hypotheses:windows-all-year
+```
+
+It works for a shell and for a house with equipment. The exported declaration carries it in `bbio.comparisonProfile`. The report has the rule in `report.bbio.detail.comparison`, which a published calculation does not have, and `bbioProfileOf(report)` gives its name.
+
 ## Keep the label attached
 
 - `withComfortProfile(study, profile)` returns a new study. Pass `'published'` to restore the usual calculation. The exported `declaration(study).installation.house.dh` carries a comparison in `comfortProfile`. The field is absent for the published method.

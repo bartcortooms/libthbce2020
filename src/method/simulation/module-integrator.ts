@@ -500,7 +500,9 @@ export class ModuleIntegrator {
     // only the fields ModuleIntegrator consumes for REQ-009 overrides/warnings
     private ventilationConfig?: { heatRecoveryEfficiency?: number; fanPower?: Watts },
     private mode: CalculationMode = CalculationMode.TH_B,
-    comfortProfile?: DhComparisonProfile
+    comfortProfile?: DhComparisonProfile,
+    /** Our own hypothesis for a Bbio comparison, in place of Eq. 244. Off in the published method. */
+    private readonly windowsAllYear = false
   ) {
     // REQ-024: a buffer interface can retain EXTERIOR_AIR metadata; actual owner controls this exclusion.
     for (const bay of building.envelope.windows) {
@@ -2649,7 +2651,7 @@ export class ModuleIntegrator {
       weather.temperature,
       thetaOpPrev,
       THETA_IIFR_C,
-      seasonalAuthorization.coolingAuthorized
+      this.windowsAllYear || seasonalAuthorization.coolingAuthorized
     );
 
     // Rouv_θop_man(h) — Figure 62 hysteresis with per-group state, evaluated

@@ -2,6 +2,7 @@ import { BBIO_DH_PRECISION_POLICY, compareIndicator, project, type ExactRegulato
 import { wattHours } from './method/utils/units.js'
 import { indicators, type Indicator, type Report } from './report.js'
 import type { MonthlyResults } from './recording.js'
+import type { BbioProfile } from './method/simulation/bbio-comparison.js'
 
 export interface Change {
   readonly reference: number
@@ -104,6 +105,11 @@ function monthlyDifference(before: MonthlyResults, after: MonthlyResults): Month
   }
 }
 
+/** The rules of Bbio that a report used, or undefined when it has none. */
+export function bbioProfileOf(report: Report): BbioProfile | undefined {
+  if (report.bbio?.status === 'computed') return report.bbio.detail.comparison?.profile ?? 'published'
+}
+
 /** The effective Th-D profile, even when only primary energy was requested. */
 export function comfortProfileOf(report: Report) {
   if (report.dh?.status === 'computed') return report.dh.detail.calculationBasis.profile
@@ -149,6 +155,8 @@ export function compare(reference: Report, variant: Report): Comparison {
   if (oldArea && newArea && (oldArea.value !== newArea.value || oldArea.basis !== newArea.basis)) {
     notes.push('Reference surfaces differ. Compare total kWh alongside values per m².')
   }
+  const oldBbio = bbioProfileOf(reference), newBbio = bbioProfileOf(variant)
+  if (oldBbio && newBbio && oldBbio !== newBbio) notes.push('Bbio profiles differ (' + oldBbio + ' and ' + newBbio + ').')
   const oldDh = comfortProfileOf(reference), newDh = comfortProfileOf(variant)
   if (oldDh && newDh && oldDh !== newDh) notes.push('DH profiles differ (' + oldDh + ' and ' + newDh + '). This may also change primary energy.')
   for (const key of ['cep', 'cepNr'] as const) {
