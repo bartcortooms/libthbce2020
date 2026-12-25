@@ -77,6 +77,20 @@ const assessedVentilation = target => {
   target.scenario.actualEquipment.ventilation = 'HYGRO_SINGLE_FLOW'
 }
 
+/** Two extraction systems with the default ducts, in place of the one: the bathroom upstairs has a fan with a humidity switch in its wall. */
+const twoExtractions = target => {
+  const { basis, wetRoomInventory, inlets, extract, fans, productReference } = target.ventilation
+  const ducts = { kind: 'CONVENTIONAL_SINGLE_MOUTH', dwellingShab: 106, heatedVolumeLeakageRatio: { source: 'TABLE61_DEFAULT' } }
+  const system = (id, serves, flows, power) => ({ id, kind: 'FIXED_SINGLE_FLOW', serves, productReference,
+    extract: { ...extract, ...flows, ducts }, fans: { ...fans, ...power } })
+  target.ventilation = { kind: 'SEVERAL_SINGLE_FLOW', basis, wetRoomInventory, inlets, systems: [
+    system('ducted', ['KITCHEN', 'SEPARATE_WC', 'SEPARATE_WC', 'OTHER_WET_ROOM'], { baseFlowM3PerHour: 105, peakFlowM3PerHour: 180 }, { baseW: 17, peakW: 40 }),
+    system('bathroom', ['BATHROOM_WITHOUT_WC'], { baseFlowM3PerHour: 15, peakFlowM3PerHour: 30 }, { baseW: 2, peakW: 5, peakHoursPerWeek: {
+      kind: 'SOURCE_TABLE58_FIXED_SF_PEAK_DURATION', control: 'HUMIDITY_SWITCH', operation: 'INDEPENDENT', scope: 'SINGLE_ACTUAL_EXTRACTION_MOUTH',
+      source: 'Invented: fan with a humidity switch' } })
+  ] }
+}
+
 /** A sunspace before the kitchen window, on the other side from the overhang and beside neither the garage nor the fins. */
 const sunspace = ({ shape, envelope }) => {
   const source = 'Invented teaching value', glass = { uValue: 2.4, solarFactor: 0.6, lightFactor: 0.65, openShare: 0.2 }
@@ -89,7 +103,8 @@ const variants = [
   { name: 'a sunspace', edits: [sunspace] },
   { name: 'one fan in the living room, declared alone', edits: [singleFan] },
   { name: 'hot water without a tank', edits: [instantWater] },
-  { name: 'humidity-controlled ventilation with its own assessed values', edits: [assessedVentilation] }
+  { name: 'humidity-controlled ventilation with its own assessed values', edits: [assessedVentilation] },
+  { name: 'two extraction systems', edits: [twoExtractions] }
 ]
 
 const refused = [
@@ -97,6 +112,9 @@ const refused = [
     path: 'ceilingFanEnsemble.night', reason: 'p. 997' },
   { name: 'the heat pump water heater outside the heated rooms', edit: target => { target.installation.domesticHotWater.location = 'OUTSIDE_HEATED_VOLUME' },
     path: 'installation.domesticHotWater.location', reason: 'inside the heated volume' },
+  { name: 'a humidity-controlled system beside another extraction system',
+    edit: target => { twoExtractions(target); target.ventilation.systems[0].kind = 'ASSESSED_HYGRO' },
+    path: 'ventilation.systems[0].kind', reason: 'cannot stand beside another' },
   { name: 'soil against the wall behind the sunspace', edit: target => { sunspace(target); target.shape.earth = { floorThicknessM: 0.4, sides: [{ sideId: 'north', heightM: 1 }] } },
     path: 'shape.sunspace.sideId', reason: 'has soil against it' },
   { name: 'a garage as high as the upper floor', edit: target => { target.shape.garage.heightM = 4 },

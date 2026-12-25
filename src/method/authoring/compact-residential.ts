@@ -32,6 +32,8 @@ import { BAHIA_V12_EXTENDED_ROWS } from './bahia-extended-rows.js';
 import { authorDeclaredHygro, declaredHygroAssumptions, DECLARED_HYGRO, isDeclaredHygro, refuseDeclaredHygroInlets, validateDeclaredHygro,
   type CompactDeclaredHygroVentilation } from './compact-declared-hygro.js';
 import { authorCompactDoubleFlow, validateCompactDoubleFlow, type CompactFixedDoubleFlowVentilation } from './compact-double-flow.js';
+import { authorSeveralExtractions, placeSeveralExtractions, severalExtractionAssumptions, severalOf, validateSeveralExtractions,
+  type CompactSeveralExtractions } from './compact-several-extractions.js';
 import type { DhAssessedHygroExtractionSystem, DhSingleFlowExtractionSystem } from '../core/ventilation/dh-single-flow.js';
 import { calculateFixedResidentialMouth, type FixedResidentialMouthInput } from '../core/ventilation/residential-installed-mouth.js';
 import { classifyGroupLossSurfaces, type InfiltrationScreeningDeclaration, type InfiltrationScreeningProvenance, type InfiltrationPressureHeightBand } from '../core/ventilation/infiltration-calculator.js';
@@ -445,7 +447,7 @@ export interface CompactFixedSingleFlowVentilation {
 /** Ventilation is selected independently of the heating and hot-water systems. */
 export type CompactSingleFlowVentilation = CompactFixedSingleFlowVentilation | CompactAssessedHygroVentilation | CompactBahiaV12HygroVentilation |
   CompactDeclaredHygroVentilation;
-export type CompactVentilation = CompactSingleFlowVentilation | CompactFixedDoubleFlowVentilation;
+export type CompactVentilation = CompactSingleFlowVentilation | CompactFixedDoubleFlowVentilation | CompactSeveralExtractions;
 type CompactDirectJouleGeneratorTechnical = { nominalPowerW: number; source: string };
 type CompactDirectJouleConvectionCategory = Exclude<DhSingleJouleEmitterInput['convectionCategory'],
   'FLOOR_OR_LOW_TEMPERATURE_RADIANT'>;
@@ -621,7 +623,7 @@ export interface CompactHeatingOnlyAirWaterInitial {
 }
 export interface CompactHeatingOnlyAirWaterInput<G extends CompactGeometry = CompactGeometry>
   extends CompactResidentialCommonInput<G> {
-  ventilation: CompactFixedSingleFlowVentilation;
+  ventilation: CompactFixedSingleFlowVentilation | CompactSeveralExtractions;
   ceilingFan?: never;
   installation: CompactHeatingOnlyAirWaterInstallation;
   initial: CompactInitialCommon & { heating: CompactHeatingOnlyAirWaterInitial; operatingWaterC?: never; pairedJouleHeating?: never };
@@ -1869,6 +1871,9 @@ export function authorCompactResidential(input: CompactResidentialInput,
   const descriptor = Object.getOwnPropertyDescriptor(input, 'assumptions');
   const callerAssumptions = descriptor === undefined ? undefined
     : globalThis.structuredClone(descriptor.value as ResidentialHouseRequest['assumptions']);
+  const placed = placeSeveralExtractions(input.ventilation);
+  if ('reasons' in placed) return { status: 'invalid', reasons: placed.reasons };
+  if (placed.ventilation !== input.ventilation) input = { ...input, ventilation: placed.ventilation } as CompactResidentialInput;
   const authored = authorCompactResidentialFamily(input, weather);
   if (authored.status !== 'authored') return authored;
   const composed = completeNativeComposed(authored.graph, callerAssumptions);
@@ -1994,7 +1999,8 @@ function authorCompactFixedSingleFlow(v: CompactFixedSingleFlowVentilation, buil
       climaticWell: 'NONE', hydraulicWell: 'NONE', mechanicalOverventilation: 'NONE', recirculation: 'NONE' } };
   const airInlets = { kind: 'fixed-exterior' as const, usage: 'INDIVIDUAL_HOUSE' as const, groupId,
     module: cubicMetersPerHour(v.inlets.moduleM3PerHour), reverseFlowFactor: v.inlets.reverseFlowFactor };
-  return { systemId, system, airInlets, assessedVentilationYear: undefined };
+  const several = severalOf(v), installed = several === undefined ? system : authorSeveralExtractions(system, several, buildingId);
+  return { systemId: installed.systemId, system: installed, airInlets, assessedVentilationYear: undefined };
 }
 function authorCompactAssessedHygro(v: CompactAssessedHygroVentilation, buildingId: string, groupId: string) {
   // ✅ BAHIA V12 Table31a F4/1SdB/1WC; Table17 Premium MW=Cdep2.
@@ -2064,6 +2070,13 @@ function authorSelectedCompactHygro(v: CompactAssessedHygroVentilation | Compact
   if (isDeclaredHygro(v)) return authorDeclaredHygro(v, buildingId, groupId);
   return v.kind === BAHIA_VENTILATION ? authorCompactBahiaHygro(v, buildingId, groupId)
     : authorCompactAssessedHygro(v, buildingId, groupId);
+}
+/** The ventilation after `placeSeveralExtractions`: a list of systems has become its first one, with the list beside it. */
+const oneSystem = <V extends CompactVentilation>(v: V) => v as Exclude<V, CompactSeveralExtractions>;
+function authorCompactVentilation(v: Exclude<CompactVentilation, CompactSeveralExtractions>, buildingId: string, groupId: string) {
+  return v.kind === 'FIXED_SINGLE_FLOW' ? authorCompactFixedSingleFlow(v, buildingId, groupId)
+    : v.kind === 'FIXED_DOUBLE_FLOW' ? authorCompactDoubleFlow(v, buildingId, groupId)
+      : authorSelectedCompactHygro(v, buildingId, groupId);
 }
 function compactBahiaSourceDerivations(v: CompactVentilation) {
   if (v.kind !== BAHIA_VENTILATION) return [];
@@ -2274,11 +2287,18 @@ function authorCompactHouse(input: CompactResidentialConstructionInput,
     need(input.ventilation.ducts.dwellingShab === compactShab(input.geometry), 'ventilation.ducts.dwellingShab',
       'Conventional duct dwellingShab must equal the actual geometry SHAB.');
   }
-  if (input.ventilation?.kind === 'FIXED_SINGLE_FLOW' && input.ventilation.extract?.ducts?.kind === 'CONVENTIONAL_SINGLE_MOUTH') {
+  const severalSystems = severalOf(input.ventilation);
+  if (severalSystems !== undefined) reasons.push(...validateSeveralExtractions(severalSystems, compactShab(input.geometry), one => {
+    const found: Array<{ inputPath: string; message: string }> = [];
+    validateFixedSingleFlowVentilation({ ...input, ventilation: one } as CompactResidentialConstructionInput & { ventilation: CompactFixedSingleFlowVentilation },
+      (condition, inputPath, message) => { if (!condition) found.push({ inputPath, message }); }, found);
+    return found;
+  }));
+  if (severalSystems === undefined && input.ventilation?.kind === 'FIXED_SINGLE_FLOW' && input.ventilation.extract?.ducts?.kind === 'CONVENTIONAL_SINGLE_MOUTH') {
     need(input.ventilation.extract.ducts.dwellingShab === compactShab(input.geometry), 'ventilation.extract.ducts.dwellingShab',
       'Conventional duct dwellingShab must equal the actual geometry SHAB.');
   }
-  if (ventilationKind === 'FIXED_SINGLE_FLOW')
+  if (ventilationKind === 'FIXED_SINGLE_FLOW' && severalSystems === undefined)
     validateFixedSingleFlowVentilation(input as CompactResidentialConstructionInput & { ventilation: CompactFixedSingleFlowVentilation }, need, reasons);
   if (ventilationKind === 'FIXED_DOUBLE_FLOW') reasons.push(...validateCompactDoubleFlow(input.ventilation as CompactFixedDoubleFlowVentilation, compactMainRooms(input.geometry), compactShab(input.geometry)));
   if (hpFamily) validateSharedHeatPumpFamily(input as CompactSharedHydronicInput, need);
@@ -2458,12 +2478,16 @@ function authorCompactHouse(input: CompactResidentialConstructionInput,
   const nativeFan = (fan: DhCeilingFanInstallation | undefined): InstalledCeilingFanComponent | undefined => fan === undefined ? undefined
     : isDhCeilingFanEnsemble(fan) ? { id: 'ceiling-fans', kind: 'CEILING_FAN_ENSEMBLE', fan }
       : { id: 'ceiling-fans', kind: 'CEILING_FAN', fan };
-  const fixedDurationProvenance = selected.ventilation.kind === 'FIXED_SINGLE_FLOW'
+  const several = severalOf(selected.ventilation);
+  const fixedDurationProvenance = selected.ventilation.kind === 'FIXED_SINGLE_FLOW' && several === undefined
     ? resolveFixedSfPeakDuration(selected.ventilation.fans.peakHoursPerWeek,
       authorCompactFixedSingleFlow(selected.ventilation, buildingId, groupId).system).provenance : undefined;
   const durationProvenance = fixedDurationProvenance === undefined ? {} : { fixedSfPeakDuration: fixedDurationProvenance };
+  // Each of several systems has its own references.
+  const ventilationClaims = several === undefined ? [] : severalExtractionAssumptions(selected.ventilation,
+    authorCompactVentilation(oneSystem(selected.ventilation), buildingId, groupId).system, graphPaths.ventilation);
   const callerAssumptions = (entries: ReadonlyArray<readonly [string, string] | readonly [string, string, string]>) => {
-    for (const [path, reference, description] of entries)
+    for (const [path, reference, description] of [...entries.filter(([path]) => several === undefined || !path.startsWith(`${graphPaths.ventilation}.system`)), ...ventilationClaims])
       assumptions.push({ inputPath: path, basis: 'CALLER_ASSUMPTION', source: reference,
         description: description ?? `Explicit compact input or selected initial convention: ${path}.` });
     if (twoStorey !== undefined) assumptions.push({ inputPath: 'building.zones[0].infiltrationGeometry.pressureHeightBand',
@@ -2557,7 +2581,7 @@ function authorCompactHouse(input: CompactResidentialConstructionInput,
   const storeyDerived = twoStorey === undefined ? {} : { twoStorey: twoStorey.derived };
 
   if (isCompactHeatingOnlyAirWater(selected)) {
-    const i = selected.installation, v = selected.ventilation, hotWater = i.domesticHotWater;
+    const i = selected.installation, v = oneSystem(selected.ventilation), hotWater = i.domesticHotWater;
     const { systemId, system, airInlets } = authorCompactFixedSingleFlow(v, buildingId, groupId);
     const generationId = `${buildingId}-heating-generation`, generatorId = `${buildingId}-heating-air-water-hp`;
     const ecsGenerationId = `${buildingId}-ecs-generation`, networkId = `${buildingId}-ecs-network`;
@@ -2690,7 +2714,7 @@ function authorCompactHouse(input: CompactResidentialConstructionInput,
   }
 
   if (isCompactHeatingOnlyRadiator(selected)) {
-    const i = selected.installation, v = selected.ventilation, hotWater = i.domesticHotWater;
+    const i = selected.installation, v = oneSystem(selected.ventilation), hotWater = i.domesticHotWater;
     const selectedCooler = i.cooling;
     const independentCooler = selectedCooler === undefined ? undefined : {
       ...globalThis.structuredClone(selectedCooler.generator), generatorId: `${buildingId}-independent-cooler`,
@@ -2706,9 +2730,7 @@ function authorCompactHouse(input: CompactResidentialConstructionInput,
         effective: globalThis.structuredClone(AIR_TO_AIR_ROUTE_LITERALS.coolingYearStart.value.effective),
         restartTarget: celsius(AIR_TO_AIR_ROUTE_LITERALS.coolingYearStart.value.restartTarget),
         undersizedHours: AIR_TO_AIR_ROUTE_LITERALS.coolingZeroCarry.value.undersizedHours } };
-    const authoredVentilation = v.kind === 'FIXED_SINGLE_FLOW' ? authorCompactFixedSingleFlow(v, buildingId, groupId)
-      : v.kind === 'FIXED_DOUBLE_FLOW' ? authorCompactDoubleFlow(v, buildingId, groupId)
-        : authorSelectedCompactHygro(v, buildingId, groupId);
+    const authoredVentilation = authorCompactVentilation(v, buildingId, groupId);
     const { systemId, system, airInlets, assessedVentilationYear } = authoredVentilation;
     const generationId = `${buildingId}-heating-generation`, generatorId = `${buildingId}-heating-air-water-hp`;
     const ecsGenerationId = `${buildingId}-ecs-generation`, networkId = `${buildingId}-ecs-network`;
@@ -2897,11 +2919,8 @@ function authorCompactHouse(input: CompactResidentialConstructionInput,
   }
 
   if (selected.installation.kind === 'DIRECT_JOULE' || selected.installation.kind === AIR_TO_AIR_INSTALLATION) {
-    const authoredVentilation = selected.ventilation.kind === 'FIXED_SINGLE_FLOW'
-      ? authorCompactFixedSingleFlow(selected.ventilation, buildingId, groupId)
-      : selected.ventilation.kind === 'FIXED_DOUBLE_FLOW' ? authorCompactDoubleFlow(selected.ventilation, buildingId, groupId)
-        : authorSelectedCompactHygro(selected.ventilation, buildingId, groupId);
-    const v = selected.ventilation, i = selected.installation, hotWater = i.domesticHotWater;
+    const authoredVentilation = authorCompactVentilation(oneSystem(selected.ventilation), buildingId, groupId);
+    const v = oneSystem(selected.ventilation), i = selected.installation, hotWater = i.domesticHotWater;
     const joule = i.kind === 'DIRECT_JOULE' ? i : undefined, air = i.kind === AIR_TO_AIR_INSTALLATION ? i : undefined;
     const storage = hotWater.kind === 'STORAGE', cetSelected = hotWater.kind === 'HEAT_PUMP_STORAGE';
     const { systemId } = authoredVentilation;
@@ -3246,14 +3265,11 @@ function authorCompactHouse(input: CompactResidentialConstructionInput,
   }
 
   const hp = selected as CompactSharedHydronicInput;
-  const v = hp.ventilation, i = hp.installation;
+  const v = oneSystem(hp.ventilation), i = hp.installation;
   const radiator = i.kind === RADIATOR_INSTALLATION;
   const generationId = `${buildingId}-generation`, generatorId = `${buildingId}-hp`;
   const assemblyId = `${buildingId}-assembly`, networkId = `${buildingId}-ecs-network`;
-  const authoredVentilation = hp.ventilation.kind === 'FIXED_SINGLE_FLOW'
-    ? authorCompactFixedSingleFlow(hp.ventilation, buildingId, groupId)
-    : hp.ventilation.kind === 'FIXED_DOUBLE_FLOW' ? authorCompactDoubleFlow(hp.ventilation, buildingId, groupId)
-      : authorSelectedCompactHygro(hp.ventilation, buildingId, groupId);
+  const authoredVentilation = authorCompactVentilation(v, buildingId, groupId);
   const { systemId, system, airInlets, assessedVentilationYear } = authoredVentilation;
   const hpGroup = group(systemId);
   // The split owns a separate machine and generation beside the heating and hot-water pump.

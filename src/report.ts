@@ -6,6 +6,7 @@ import type { SimulationDiagnosticReport } from './method/validation/invariants/
 import type { ThCPeriodEnergy } from './method/simulation/annual-thc.js'
 import type { HourlyResults, MonthlyResults } from './recording.js'
 import type { HeatBudget } from './budget.js'
+import type { ExtractionReport } from './extractions.js'
 
 export const indicators = Object.freeze(['bbio', 'dh', 'finalEnergy', 'cep', 'cepNr'] as const)
 export type Indicator = typeof indicators[number]
@@ -61,6 +62,8 @@ export interface Report {
   readonly finalEnergy?: Measure<EnergyDetail, 'kWh/year'>
   readonly cep?: Measure<ResidentialCepValue, 'kWhep/m²/year'>
   readonly cepNr?: Measure<ResidentialCepValue, 'kWhep/m²/year'>
+  /** Flow and electricity of each installed extraction system. Absent without one, and when only Bbio is calculated. */
+  readonly extractions?: readonly ExtractionReport[]
   readonly months: readonly MonthlyResults[]
   readonly hours: HourlyResults
   readonly heatBudget?: HeatBudget
