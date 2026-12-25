@@ -20,6 +20,7 @@ import { resolveRegulatoryInfiltrationScreening, InfiltrationScreeningInputError
 import { deriveResidentialBbioHygieneFlows, type ResidentialDwellingWetRoomInventory } from '../core/ventilation/conventional-ventilation-flows.js';
 import { nonDuctedAirServedAreaSumIssue } from '../core/thermal-model/dh-heating-emission.js';
 import { AIR_TO_AIR_INSTALLATION } from './compact-air-to-air.js';
+import { declaredAirFloors } from './compact-air-unit-with-heaters.js';
 import { uses2026Envelope } from '../core/regulatory/residential-edition.js';
 import type { ResidentialHouseRequest, ResidentialCepAssembledEnvelope2026, ResidentialBuildingDeclaration } from './residential-evaluation-types.js';
 import { celsius, cubicMeters, degrees, meters, squareMeters, watts, wattsPerMeterKelvin, wattsPerSquareMeterKelvin } from '../utils/units.js';
@@ -478,9 +479,8 @@ export function captureCompactEnvelope(input: CompactEnvelopeInput): CapturedEnv
         // REQ-084/085: the ordinary lost-attic compact projection has only total SHAB.
         // Bind actual own-floor air service to the original useful level owners, as on the partial-house seam.
         if (input.installation?.kind === AIR_TO_AIR_INSTALLATION && owner.occupancy === 'LOST_ATTIC' && owner.levels.length === 2) {
-          const floors = input.installation.emitter.twoStoreyPlacement?.floors;
-          if (Array.isArray(floors)) for (const [index, floor] of floors.entries()) {
-            if (!floor || (floor.level !== 'GROUND' && floor.level !== 'UPPER')) continue; // Existing closed placement validator owns malformed/unknown levels.
+          for (const floor of declaredAirFloors(input.installation)) {
+            if (floor.level !== 'GROUND' && floor.level !== 'UPPER') continue; // Existing closed placement validator owns malformed/unknown levels.
             const ownedLevel = owner.levels[floor.level === 'GROUND' ? 0 : 1];
             if (!ownedLevel) throw new HouseGeometryError({ code: 'MISSING_FACT', inputPath: 'physicalHouse.levelReferenceSurfaces', componentId: owner.id,
               message: 'Actual named heated level required for own-floor air service.' });
@@ -488,7 +488,7 @@ export function captureCompactEnvelope(input: CompactEnvelopeInput): CapturedEnv
             if (!actual) throw new HouseGeometryError({ code: 'MISSING_FACT', inputPath: 'physicalHouse.levelReferenceSurfaces', componentId: ownedLevel.drawing.id,
               message: 'Original owned useful level declaration required before air-system pairing.' });
             if (nonDuctedAirServedAreaSumIssue([floor.areaM2], actual.shabM2) !== undefined)
-              throw new HouseGeometryError({ code: 'CONFLICTING_DECLARATION', inputPath: `installation.emitter.twoStoreyPlacement.floors[${index}].areaM2`, componentId: ownedLevel.drawing.id,
+              throw new HouseGeometryError({ code: 'CONFLICTING_DECLARATION', inputPath: floor.inputPath, componentId: ownedLevel.drawing.id,
                 message: 'Named air service must match this actual lost-attic heated level useful area under the existing float-rounding-only policy.' });
           }
         }

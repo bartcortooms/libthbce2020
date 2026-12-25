@@ -15,11 +15,11 @@ function classroom() {
   const { gasHeating, ...roomStart } = initial
   const { gasHeatingInstallation, heatingProgramming, ecsEmitter } = installation
   const { heatedPipeLength, pipeInternalDiameter, identicalNetworks, distributionTemperature,
-    outsidePipe, primaryNetwork, greywaterRecovery, drawSchedule } = installation.domesticHotWater.secondary
+    primaryNetwork, greywaterRecovery, drawSchedule } = installation.domesticHotWater.secondary
   const domesticHotWater: Combi['installation']['domesticHotWater'] = {
     kind: 'INSTANTANEOUS',
     distribution: { heatedPipeLength, pipeInternalDiameter, identicalNetworks, distributionTemperature,
-      outsidePipe, primaryNetwork, greywaterRecovery, drawSchedule, storage: 'NONE' }
+      outsidePipe: 'NONE', primaryNetwork, greywaterRecovery, drawSchedule, storage: 'NONE' }
   }
   return { house, roomStart, gasHeating, radiator: gasHeatingInstallation,
     controls: { heatingProgramming, ecsEmitter, domesticHotWater } }

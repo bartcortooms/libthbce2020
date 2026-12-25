@@ -36,8 +36,9 @@ import { VENTILATION_CONSTANTS } from '../core/ventilation/types.js';
 import { calculateDhMoistureHour } from '../core/thermal-model/dh-moisture.js';
 import { calculateDhDomesticHotWaterHour, resolveEcsHeatedPipeLength, type DhDomesticHotWaterDeclaration, type DhRecoveredWaterHeat } from '../core/thermal-model/dh-domestic-hot-water.js';
 import { prepareDhMiEcsDemand, type DhMiEcsDemandEmitter } from '../core/thermal-model/dh-ecs-demand.js';
-import { nonDuctedAirServedAreaSumIssue, requireNonDuctedAirServedAreas, type DhSingleAirEmitterInput,
-  type DhSingleJouleEmitterInput } from '../core/thermal-model/dh-heating-emission.js';
+import { nonDuctedAirServedAreaSumIssue, type DhSingleJouleEmitterInput } from '../core/thermal-model/dh-heating-emission.js';
+import { requireAirEmission, type DhAirGroupEmitterInput } from '../core/thermal-model/air-unit-with-heaters.js';
+import { isAirUnitWithHeaters, prepareAirUnitHeaters, type AirUnitHeatersState } from './air-unit-heaters-hour.js';
 import type { DhDailyThermalState } from '../core/thermal-model/dh-group-thermal-step.js';
 import { calculateThCHeatingStep, resolveThCDailyInertia, type ThCCoolingStepInput, type ThCHeatingStepInput } from '../core/thermal-model/thc-heating-step.js';
 import { requireDhTemperature } from '../core/thermal-model/dh-inertia.js';
@@ -141,7 +142,7 @@ export interface ResidentialThermodynamicWaterHeaterThCConfiguration extends
  */
 export interface ResidentialAirToAirHeatingThCConfiguration extends
   Omit<ResidentialThCConfiguration, 'emitter' | 'domesticHotWater' | 'thermodynamicWaterHeater' | 'generators'> {
-  readonly emitter: DhSingleAirEmitterInput;
+  readonly emitter: DhAirGroupEmitterInput;
   readonly domesticHotWater: ResidentialThermodynamicWaterHeaterThCConfiguration['domesticHotWater'];
   readonly thermodynamicWaterHeater?: ThermodynamicWaterHeaterSystem;
   readonly generators: { readonly heating: AirToAirHeatPumpGenerator;
@@ -174,7 +175,7 @@ const THC_COOLING_PROGRAMMING_KEYS: readonly (keyof ThCCoolingProgramming)[] = O
  */
 export interface ResidentialCooledAirToAirThCConfiguration extends
   Omit<ResidentialAirToAirHeatingThCConfiguration, 'emitter' | 'generators'> {
-  readonly emitter: DhSingleAirEmitterInput | DhSingleJouleEmitterInput;
+  readonly emitter: DhAirGroupEmitterInput | DhSingleJouleEmitterInput;
   readonly cooling: ThCCooledGroupDeclaration;
   readonly generators: {
     readonly heating: DirectJouleGenerator | AirToAirHeatPumpGenerator | AirToAirReversibleGenerator;
@@ -792,6 +793,8 @@ export interface ResidentialThCState {
   readonly cooling?: ResidentialThCCoolingState;
   /** REQ-097: separate towel-heater generation with shared group season and restart records. */
   readonly towelHeating?: PairedJouleGenerationPredecessor;
+  /** AMB-115: what each electric heater beside the air unit still owes. */
+  readonly electricHeaters?: AirUnitHeatersState;
   /** REQ-098: own hydraulic predecessor; finite carry remains exclusively carry.heating. */
   readonly gasHeating?: GasHeatingCheckpoint;
   readonly sharedGasHeating?: SharedGasHeatingCheckpoint;
@@ -1332,12 +1335,15 @@ function prepareDirectResidentialThCSequence(input: DirectFamilyThCConfiguration
   // REQ-100: prepared actual stove/three-owner emission passed exact installation pairing above.
   if (manualLogPrepared !== undefined ? input.emitter?.kind !== 'MANUAL_LOG_STOVE_PRINCIPAL_ELECTRIC_BATH_ELECTRIC' || generators.heating.kind !== 'MANUAL_LOG_STOVE'
     : pelletPrepared !== undefined ? input.emitter?.kind !== 'PELLET_STOVE_B_ELECTRIC_BATH_ELECTRIC' || generators.heating.kind !== 'PELLET_STOVE'
-    : radiatorInstallation !== undefined ? input.emitter?.kind !== 'SINGLE_HYDRONIC_RADIATOR' : waterHeatPump !== undefined ? input.emitter?.kind !== 'SINGLE_HYDRONIC_UNDERFLOOR' && input.emitter?.kind !== 'SINGLE_HYDRONIC_RADIATOR' : airToAir ? input.emitter?.kind !== 'SINGLE_NON_DUCTED_AIR'
+    : radiatorInstallation !== undefined ? input.emitter?.kind !== 'SINGLE_HYDRONIC_RADIATOR' : waterHeatPump !== undefined ? input.emitter?.kind !== 'SINGLE_HYDRONIC_UNDERFLOOR' && input.emitter?.kind !== 'SINGLE_HYDRONIC_RADIATOR' : airToAir ? input.emitter?.kind !== 'SINGLE_NON_DUCTED_AIR' && (reversibleHeating || !isAirUnitWithHeaters(input.emitter))
     : generators.heating.kind !== 'DIRECT_JOULE' || (input.emitter?.kind !== 'CONVENTIONAL_SINGLE_JOULE' && pairedEmitter === undefined)) {
     throw new Error('Th-C heating requires its actual matched generator/emitter family, including the declared hydraulic floor or radiator network.');
   }
   // REQ-084: each indoor unit serves at most 100 m² (A 18754). Together they must cover the group.
-  if (airToAir) requireNonDuctedAirServedAreas((input.emitter as DhSingleAirEmitterInput).servedAreasM2, 'HEATING', group.area, 'Th-C air emitter');
+  if (airToAir) requireAirEmission(input.emitter as DhAirGroupEmitterInput, generators.heating as AirToAirHeatPumpGenerator, { id: group.id, area: group.area,
+    climateZone: building.location.climateZone }, 'Th-C air emitter');
+  const unitHeaters = prepareAirUnitHeaters(input.emitter);
+  if (unitHeaters === undefined && checkpoint?.state?.electricHeaters !== undefined) throw new Error('A Th-C checkpoint cannot carry electric heaters that are not installed.');
   const heatPump = airToAir && !reversibleHeating ? prepareAirToAirHeatPump(generators.heating as AirToAirHeatPumpGenerator) : undefined;
   // REQ-089: the cooled group's machine, prepared once: one reversible generator for both services, or a mono-service cooler.
   const reversible = reversibleHeating ? prepareAirToAirReversible(generators.heating as AirToAirReversibleGenerator) : undefined;
@@ -1358,6 +1364,7 @@ function prepareDirectResidentialThCSequence(input: DirectFamilyThCConfiguration
   }
   requireCheckpoint(input, checkpoint, tank, cet);
   let state = globalThis.structuredClone(checkpoint.state);
+  if (unitHeaters !== undefined) state = { ...state, electricHeaters: unitHeaters.start(state.electricHeaters, state.endHour) };
   let checkpointKind = checkpoint.kind;
   const origin = { ...checkpoint.origin };
   const season = new ResidentialThCSeason(group.area, checkpoint.seasonHistory, state.endHour,
@@ -1515,8 +1522,8 @@ function prepareDirectResidentialThCSequence(input: DirectFamilyThCConfiguration
         // AMB-064 (R2): the cooled group's split emitter has no local fans (Gest_VCV = 0), so Q_m_recirc_eff = 0,
         // Eq835 holds and Q_sys_lat = 0 (Eq829 adds nothing); emitters with local fans are refused upstream.
         dehumidification: 'NONE' });
-      const directTankHour = tank?.evaluate({ endHour: hour, previous: state.directJouleTank!, coldWaterBasis: 'SITE_CORRECTED',
-        coldWater: { endHour: hour, temperature: coldWaterTemperature }, meanAirTemperature: heating.meanTemperatures.air });
+      const directTankHour = tank?.evaluate({ endHour: hour, climate, previous: state.directJouleTank!, coldWaterBasis: 'SITE_CORRECTED',
+        coldWater: { endHour: hour, temperature: coldWaterTemperature }, meanAirTemperature: heating.meanTemperatures.air, outdoorAirC: climate.temperature });
       const thermodynamicWaterHeaterHour = cet?.evaluate({ endHour: hour, previous: state.thermodynamicWaterHeater!,
         coldWaterBasis: 'SITE_CORRECTED', coldWater: { endHour: hour, temperature: coldWaterTemperature },
         meanAirTemperature: heating.meanTemperatures.air, outdoorAirC: climate.temperature });
@@ -1573,9 +1580,12 @@ function prepareDirectResidentialThCSequence(input: DirectFamilyThCConfiguration
       const manualLogHeating = manualLogPrepared === undefined ? undefined : calculateManualLogComplementaryHeatingHour(manualLogPrepared, {
         endHour: hour, mode: 'TH_C', freshGroupRequest: fresh.heating, heatingAuthorized: effectiveHeating.authorized,
         groupRestartActive: relaunch.active, previous: state.manualLogHeating! });
+      // AMB-115: each electric heater beside the air unit is asked for its share and keeps its own shortfall.
+      const heatersHour = unitHeaters?.advance({ endHour: hour, freshRequest: fresh.heating, authorized: effectiveHeating.authorized }, state.electricHeaters!);
+      const asked = unitHeaters === undefined ? fresh : { ...fresh, heating: unitHeaters.unitRequest(fresh.heating) };
       const generate = (service: 'heating' | 'ecs') => {
         if (!Number.isFinite(fresh[service]) || fresh[service] < 0) throw new Error('Th-C positive-demand generator requires nonnegative fresh demand; signed pipe losses are never clipped.');
-        const requestedEnergy = wattHours(fresh[service] + state.carry[service].remainingEnergy);
+        const requestedEnergy = wattHours(asked[service] + state.carry[service].remainingEnergy);
         const authorized = service === 'ecs' || effectiveHeating.authorized;
         // ✅ §8.17.3.7.2: a heating generator is disabled outside its effective season.
         // Its undelivered request remains explicit; it is never injected into room heat.
@@ -1667,6 +1677,7 @@ function prepareDirectResidentialThCSequence(input: DirectFamilyThCConfiguration
         ...(pelletHeating === undefined ? {} : { pelletHeating: pelletHeating.nextCheckpoint }),
         ...(manualLogHeating === undefined ? {} : { manualLogHeating: manualLogHeating.nextCheckpoint }),
         ...(pairedJouleHeating === undefined ? {} : { towelHeating: pairedJouleHeating.towel.predecessor }),
+        ...(heatersHour === undefined ? {} : { electricHeaters: heatersHour.next }),
         previousWaterDraw: water.drawOccurred, carry: { heating: carry('heating'), ecs: carry('ecs') }, effectiveHeating,
         ...(directTankHour === undefined ? {} : { directJouleTank: directTankHour.checkpoint }),
         ...(thermodynamicWaterHeaterHour === undefined ? {} : { thermodynamicWaterHeater: thermodynamicWaterHeaterHour.checkpoint }),
@@ -1704,13 +1715,17 @@ function prepareDirectResidentialThCSequence(input: DirectFamilyThCConfiguration
         ...(hydraulicDemand === undefined || waterGeneration === undefined ? {} : { heatingOnlyAirWaterHour: { demand: hydraulicDemand, generation: waterGeneration,
           injectedRecovery: injectedHydraulicRecovery! } }),
         ...(pairedJouleHeating === undefined ? {} : { pairedJouleHeating }),
+        ...(heatersHour === undefined ? {} : { heatersHour }),
         ...(pelletHeating === undefined ? {} : { pelletHeating }),
         ...(manualLogHeating === undefined ? {} : { manualLogHeating }),
         // REQ-087 §4.7 Eq93: household-appliance electricity = the same hour's equipment gain; balance only, never Cef.
         householdAppliances: wattHours(equipment),
-        electricity: { heating: heatingCascade !== undefined ? heatingCascade.consumedEnergy : manualLogHeating !== undefined ? manualLogHeating.consumedElectricity : pelletHeating !== undefined ? pelletHeating.consumedElectricity : pairedJouleHeating === undefined ? generation.heating.consumedEnergy : pairedJouleHeating.consumedElectricity,
+        electricity: { heating: heatingCascade !== undefined ? heatingCascade.consumedEnergy : manualLogHeating !== undefined ? manualLogHeating.consumedElectricity : pelletHeating !== undefined ? pelletHeating.consumedElectricity : pairedJouleHeating !== undefined ? pairedJouleHeating.consumedElectricity
+          : heatersHour === undefined ? generation.heating.consumedEnergy : wattHours(generation.heating.consumedEnergy + heatersHour.consumed),
           // REQ-095 / Eq1961: preserve the base ledger; add the separate Joule element once on ECS.
-          ecs: thermodynamicWaterHeaterHour?.tank.integratedBackup === undefined ? generation.ecs.consumedEnergy
+          ecs: directTankHour !== undefined && 'solar' in directTankHour
+            ? wattHours(generation.ecs.consumedEnergy + directTankHour.solar.pumpWh) // Eq. 1972 (p. 1170)
+            : thermodynamicWaterHeaterHour?.tank.integratedBackup === undefined ? generation.ecs.consumedEnergy
             : wattHours(generation.ecs.consumedEnergy + thermodynamicWaterHeaterHour.tank.integratedBackup.consumedEnergy),
           lighting: wattHours(lighting), ventilationAuxiliary: wattHours(ventilation.diagnostics.fanElectricityWh +
             ('exchangerElectricityWh' in ventilation.diagnostics ? ventilation.diagnostics.exchangerElectricityWh : 0)) },

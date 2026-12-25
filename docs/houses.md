@@ -43,7 +43,41 @@ Save a variant with `JSON.stringify(insulated, null, 2)`. Keep its climate sourc
 | `gas` | 10 kW condensing boiler for heating only | Compare fuel use, circulator electricity and the separate water heater. |
 | `pellet` | 5 kW pellet stove, 1.6 kW of panels in bedrooms and WC, 600 W bathroom panel | Inspect the mix of wood and electricity with the same electric hot water as the baseline. |
 
-Other factories return houses you can edit and pass to the same `compile` call. For a radiator comparison, [`exampleVariableFlow()`](variable-flow.md) changes the hydraulic controls of `air-water` and keeps the same heat pump. Try the [manually fired stove](logs.md) with `exampleLogs()`, and [instantaneous gas hot water](gas-water.md) with `exampleGasWater()` or `exampleCombi()`. For a water-heated floor, try [`exampleFloorCooling()`](floor-cooling.md), [`exampleFloorCet()`](floor-cet.md) or [`exampleFloorPv()`](floor-pv.md). All are separate factories, so their installation fields remain specific to the selected equipment.
+Other factories return houses you can edit and pass to the same `compile` call. For a radiator comparison, [`exampleVariableFlow()`](variable-flow.md) changes the hydraulic controls of `air-water` and keeps the same heat pump. Try [one air unit with electric heaters](#an-air-unit-with-electric-heaters) with `exampleAirUnit()`, the [manually fired stove](logs.md) with `exampleLogs()`, and [instantaneous gas hot water](gas-water.md) with `exampleGasWater()` or `exampleCombi()`. [`exampleSolarWater()`](solar-water.md) puts a solar water heater in the electric house. For a water-heated floor, try [`exampleFloorCooling()`](floor-cooling.md), [`exampleFloorCet()`](floor-cet.md) or [`exampleFloorPv()`](floor-pv.md). All are separate factories, so their installation fields remain specific to the selected equipment.
+
+### An air unit with electric heaters
+
+One air-to-air heat pump stands in the living room, and electric heaters stand in the bedrooms and the bathroom. `exampleAirUnit()` declares the areas and the products:
+
+```js
+import { exampleAirUnit } from 'libthbce2020'
+
+const { rooms, electricHeaters } = exampleAirUnit().installation
+rooms.floors // [{ level: 'GROUND', partAM2: 35, partBM2: 35, bathroomsM2: 6, outOfReachM2: 0 }]
+rooms.partANeedAtBaseW // 1300, the heat need of part A at the exterior base temperature
+Object.keys(electricHeaters) // ['partB', 'bathrooms']
+```
+
+| Rooms | What heats them |
+| --- | --- |
+| `partAM2`: the room of the unit, with what is open to it up to the first door | The unit alone |
+| `partBM2`: the other rooms within its reach | The unit for 40, 45 or 55 %, by climate zone. The `partB` heaters give the rest |
+| `bathroomsM2` | The `bathrooms` heaters alone |
+| `outOfReachM2`: rooms beyond 100 m² of parts A and B, below the unit, or more than one storey above it | The `outOfReach` heaters alone |
+
+A house of two storeys has one entry for `GROUND` and one for `UPPER`, and `unitLevel` says where the unit stands. The areas add up to the useful area of the house. Each part with rooms needs its heater.
+
+The library calculates the power of the unit at the exterior base temperature. If that is less than 1.3 times `partANeedAtBaseW`, the unit counts for part A only, and the heaters of part B give all of its heat. The 4.5 kW unit of the example gives 2.0 kW at −6.5 °C.
+
+These are the results on the teaching climate, with the same envelope and the same heat pump water heater:
+
+| Heating | Electricity for heating, kWh a year | Cep |
+| --- | ---: | ---: |
+| 5 kW of electric panels alone | 3,519 | 158.2 |
+| The air unit in the living room, panels elsewhere | 2,478 | 126.8 |
+| The same air unit for every room | 1,844 | 107.6 |
+
+`report.finalEnergy.detail.annual` keeps the electricity of the unit (`airToAirHeatPump`) apart from that of each heater (`electricHeaters`). A row of `hours.energy` has them as `airUnit` and `electricHeaters`. The [choices AMB-110 to AMB-115](choices-equipment.md) say how the text was read. A reversible unit and several units are refused in this installation.
 
 ### Isolate cooling
 
