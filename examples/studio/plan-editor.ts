@@ -1,5 +1,6 @@
 // The plan editor, in the place of the questions about the visitor's house. It draws and changes the same description:
 // see plan-own.ts. The three figures above it follow, by the same calculation as for the form.
+import { isExample } from './example-house.ts'
 import { h as make, s } from './dom.ts'
 import { drawn, h, show } from './live.ts'
 import { L, language } from './i18n.ts'
@@ -41,7 +42,13 @@ void document.fonts?.ready.then(() => {
 function drawTop() {
   show(
     top,
-    h('h2', { tabIndex: -1 }, L('Le plan de votre maison', 'The plan of your house')),
+    h(
+      'h2',
+      { tabIndex: -1 },
+      isExample(state.inputs)
+        ? L('Le plan de l’exemple', 'The plan of the example')
+        : L('Le plan de votre maison', 'The plan of your house')
+    ),
     h(
       'p',
       fromFile()
@@ -49,10 +56,12 @@ function drawTop() {
             'Il part de votre fichier. En gris : ce qui est supposé.',
             'It starts from your file. In grey: what is assumed.'
           )
-        : L(
-            'Il part de vos réponses. En gris : ce qui est supposé.',
-            'It starts from your answers. In grey: what is assumed.'
-          )
+        : isExample(state.inputs)
+          ? L('Tout peut être changé.', 'Everything can be changed.')
+          : L(
+              'Il part de vos réponses. En gris : ce qui est supposé.',
+              'It starts from your answers. In grey: what is assumed.'
+            )
     ),
     h(
       'button.primary.toYear',

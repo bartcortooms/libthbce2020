@@ -774,11 +774,11 @@ export function writeStudy(house: Declared) {
     return exportRsee(declaration)
   } catch (error) {
     if (!(error instanceof RseeExportError)) throw error
-    // The one refusal that a house of the page can meet: an L with windows beside its inside corner.
+    // The one refusal that a house of the page can meet: windows beside an inside corner, under an overhang or beside a fin.
     const why = error.path.endsWith('bareLight.kind')
       ? L(
-          'Ce format n’a pas de place pour la lumière d’une fenêtre à côté d’un angle rentrant.',
-          'This format has no place for the light of a window beside an inside corner.'
+          'Ce format n’a pas de place pour la lumière d’une fenêtre sous une avancée, ou à côté d’une joue ou d’un angle rentrant.',
+          'This format has no place for the light of a window under an overhang, or beside a fin or an inside corner.'
         )
       : error.message
     throw new Error(

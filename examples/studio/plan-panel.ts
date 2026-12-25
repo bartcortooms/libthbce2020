@@ -541,7 +541,7 @@ function wholePanel(plan: Plan) {
   return [
     brief,
     head(
-      L('Votre plan', 'Your plan'),
+      L('Tout le plan', 'The whole plan'),
       L('Touchez un mur, un coin ou une fenêtre pour le changer.', 'Touch a wall, a corner or a window to change it.'),
       false
     ),

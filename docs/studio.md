@@ -84,7 +84,7 @@ Drag a model to turn it, or use the left and right arrows. A study has no shape,
 
 **What a change moved.** After a change, a dashed outline shows how wide each band of the heat balance and of the energy picture was before, where the difference is at least 3 pixels. A smaller one is only written beside its name. The outline and the band have one scale and one middle, so the gap between them is the change.
 
-**Hours too hot in which nothing is counted.** Bbio counts a need for cooling only in the cooling season of the method, and keeps the windows shut outside it. In a warm autumn the example house can stand at 37 °C with no need. The page says so for the year, the three days and the hour, and draws these hours above the limit in orange. It reads them from the hour: the temperature is above the cooling setpoint and cooling is not authorised. This is an open point of [validation](validation.md).
+**Hours too hot in which nothing is counted.** Bbio counts a need for cooling only in the cooling season of the method, and keeps the windows shut outside it. In a warm autumn the plain box of 76 m² can stand at 37 °C with no need. The page says so for the year, the three days and the hour, and draws these hours above the limit in orange. It reads them from the hour: the temperature is above the cooling setpoint and cooling is not authorised. This is an open point of [validation](validation.md).
 
 **A felt temperature below the air and the walls.** While the heating runs, the method takes up to about 2 °C off the felt temperature, because a heater does not warm a room evenly or steadily. The hour of DH says by how much. These winter hours do not count for DH.
 
@@ -103,6 +103,16 @@ Windows with roller shutters show the first slats under the lintel, and windows 
 | **Cep** | Each purchase per square metre, times the factor of its energy. The summer allowance has a row of its own because nothing is bought for it | The ceilings of Cep and Cep,nr side by side. For one hour, what the heating was asked for, supplied and carried over |
 
 A part of the year (a season, any days, one hour) is followed by the figure of the whole year. After a change the tables also give the points before and the difference. Rows to open hold the rest: the heat balance month by month and wall by wall, the equations with their operands, the windows, one hour solved again with more or less power, the tank, the heat pump and the full record. A row stays open from one hour, house or language to the next. Figures are rounded for display only; exports keep every decimal.
+
+## The house that opens
+
+The page opens with an invented house: two storeys, 105 m², near Tours, with large windows to the south under an overhang, small ones elsewhere, shutters, a heavy inside, light walls, ceiling fans and solar panels. [`example-house.ts`](../examples/studio/example-house.ts) holds its values. They are choices of the page for a careful new house, with no source that says how usual they are.
+
+It is described like one's own house, with every answer given. **Changer son plan · Change its plan** opens its plan and its questions, and the settings beside the picture do the rest. Its figures are not called an estimate, because nothing in it is assumed. When an answer is left open again, they are.
+
+A mark in its description says that it is the example. Files, links and a reload keep it. **Partir d’elle pour la vôtre · Start your own from it** makes a copy without the mark on the place of the visitor's house. **Reprendre l’exemple du début · Take the example from the start**, behind the arrow, brings it back as it opened.
+
+Until version 0.8.0 the page opened with a plain box of 76 m² with a flat roof, or one of four other shapes. Files and links that hold one of these open it with the same figures. The page does not offer them otherwise.
 
 ## Try a change
 
@@ -349,7 +359,7 @@ Another choice of the same setting takes the place of the first, and both are co
 
 | Setting | Figure | What the answer teaches |
 | --- | --- | --- |
-| Large window | Bbio | Winter sun saves heating and adds cooling. Which one wins depends on the house: Bbio rises in the example house and falls in a very heavy one |
+| Large window | Bbio | Winter sun saves heating and adds cooling. Which one wins depends on the house: Bbio rises in the plain box of 76 m² and falls in a very heavy one |
 | | Cep | Bbio counts a need for cooling that a house without air conditioning does not buy, so Bbio and Cep can go opposite ways |
 | Walls, roof | Bbio | The part loses less, but the other losses stay, so the need falls by a smaller share |
 | Glazing, airtightness | Bbio | Losses through windows or with the air |
@@ -393,7 +403,7 @@ The parts come from the example houses of the library, so every value of a produ
 | Log stove | An electric tank | Any ventilation, no air conditioning |
 | Electric heaters | A heat pump water heater, an electric tank, a solar water heater or a gas water heater | Any |
 
-Solar panels go with all of them. One stove or one split heats 100 m² at most in the method, so the example house of 120 m² is heated by neither. With electric heaters in the other rooms the split can be calculated there too. A split that only cools has no such limit. These are the limits of what the library calculates, not of what can be built. A choice outside them stays in the list, grey, with its reason. When a heating cannot keep the present hot water, its line says which one follows before it is chosen. The tests compile every combination in every house and compare the answer with these rules.
+Solar panels go with all of them. One stove or one split heats 100 m² at most in the method, so a one-storey house of 120 m² is heated by neither. With electric heaters in the other rooms the split can be calculated there too. A split that only cools has no such limit. These are the limits of what the library calculates, not of what can be built. A choice outside them stays in the list, grey, with its reason. When a heating cannot keep the present hot water, its line says which one follows before it is chosen. The tests compile every combination in every house and compare the answer with these rules.
 
 **Files and links of earlier versions** named one of sixteen packages. They open with the settings that make the same declaration and give the same figures. Five of those packages used a heat pump with the default values of the method, or water that follows the outdoor temperature. These products are no longer offered. A house that has one keeps it, and it stands in the list as the choice in use.
 

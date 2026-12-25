@@ -30,6 +30,21 @@ const examplesFor = (fig: Figure): Example[] => {
       patch: { turn: 180 },
       name: L('Tourner la grande baie au nord', 'Turn the large window north')
     },
+    light: Example = {
+      key: 'inertia',
+      patch: { inertia: 1 },
+      name: L('Construire très léger', 'Build very light')
+    },
+    still: Example = {
+      key: 'fans',
+      patch: { fans: 'none' },
+      name: L('Retirer les ventilateurs de plafond', 'Remove the ceiling fans')
+    },
+    unpaneled: Example = {
+      key: 'solar',
+      patch: { solar: false },
+      name: L('Retirer les panneaux solaires', 'Remove the solar panels')
+    },
     walls: Example = {
       key: 'wall',
       patch: { wall: 0.1 },
@@ -50,7 +65,11 @@ const examplesFor = (fig: Figure): Example[] => {
       patch: { heat: 'panels', water: 'heat-pump' },
       name: L('Chauffer avec des panneaux électriques', 'Heat with electric panels')
     }
-  return { bbio: [bay, turned, walls, heavy], dh: [heavy, bare, bay], cep: [panels, recovery, solar] }[fig]
+  return {
+    bbio: [bay, turned, walls, light, heavy],
+    dh: [bare, still, light, heavy, bay],
+    cep: [panels, recovery, solar, unpaneled]
+  }[fig]
 }
 /** Those that this house can take and has not. */
 const open = (inputs: Inputs, fig: Figure) =>

@@ -1,8 +1,11 @@
 // The drawn plan of a described house: its geometry, and the one description that it shares with the short questions.
+import { refusal } from '../examples/studio/equipment.ts'
+import { assumed, isEstimate } from '../examples/studio/own-form.ts'
+import { asOwn, example, isExample } from '../examples/studio/example-house.ts'
 import { describe, expect, it } from 'vitest'
 import { compile, compileShape, declareShape, measureShape, simulate, siteOf, teachingClimate } from '../dist/index.js'
 import { declare, defaults, describedInputs } from '../examples/studio/model.ts'
-import { choices, settingsOf } from '../examples/studio/options.ts'
+import { choices, settingsOf, signature } from '../examples/studio/options.ts'
 import { tonesOf } from '../examples/studio/colours.ts'
 import { describedBy, facts, objection, read, settle, write } from '../examples/studio/own.ts'
 import {
@@ -29,7 +32,7 @@ import { typed } from '../examples/studio/plan-lengths.ts'
 import { brought, planBehind, withoutPlan, withPlan } from '../examples/studio/plan-own.ts'
 import { planText, readPlan } from '../examples/studio/plan-text.ts'
 import { readLink, readStudy, snapshot } from '../examples/studio/studies.ts'
-import { state } from '../examples/studio/store.ts'
+import { placeFor, state } from '../examples/studio/store.ts'
 
 const copy = plan => ({
   ...plan,
@@ -852,5 +855,48 @@ describe('Ceiling fans', () => {
     )
     expect(moving.dh.value).toBeLessThan(still.dh.value)
     expect(moving.bbio.value).toBe(still.bbio.value)
+  })
+})
+
+describe('The example that the page opens with', () => {
+  it('has an answer to every question, so that nothing in it is assumed', () => {
+    const { answers, own } = describedBy(example)
+    expect(own.decided).toHaveLength(14)
+    expect(assumed(example)).toBe(0)
+    expect(isEstimate(example)).toBe(false)
+    expect(answers).toMatchObject({ area: 105, storeys: 'two', rooms: 5 })
+    expect(refusal(example)).toBeUndefined()
+  })
+  it('stays clearly under all its ceilings', { timeout: 60000 }, async () => {
+    const house = declare(example),
+      { bbio, cep, cepNr, dh, limits } = await simulate(compileShape(house, teachingClimate(siteOf(house)))),
+      { bbio: a, cep: b, cepNr: c } = limits.maxima.value
+    expect(bbio.value).toBeLessThan(0.8 * a.raw)
+    expect(cep.value).toBeLessThan(0.8 * b.raw)
+    expect(cepNr.value).toBeLessThan(0.8 * c.raw)
+    expect(dh.value).toBeLessThan(0.5 * 1250)
+  })
+  it('is known again from a file, and is an estimate as soon as an answer is open', () => {
+    const { current } = readStudy(
+      JSON.parse(JSON.stringify(snapshot(true, { inputs: example, before: undefined, fig: 'dh', near: 0 }))),
+      true
+    )
+    expect(isExample(current)).toBe(true)
+    expect(placeFor({ inputs: current })).toBe(0)
+    expect(signature(current)).toBe(signature(example))
+    const open = { ...current, own: write({ ...read(current.own), rooms: undefined }) }
+    expect(isEstimate(open)).toBe(true)
+  })
+  it('is a house of the visitor once it is copied, with the same figures and the words of an estimate', () => {
+    const mine = asOwn(example)
+    expect(isExample(mine)).toBe(false)
+    expect(isEstimate(mine)).toBe(true)
+    expect(placeFor({ inputs: mine })).toBe(1)
+    expect(declare(mine)).toEqual(declare(example))
+  })
+  it('leaves the plain house of before as it was, for the files that hold it', () => {
+    expect(placeFor({ inputs: defaults })).toBe(0)
+    expect(isEstimate(defaults)).toBe(false)
+    expect(isExample(defaults)).toBe(false)
   })
 })

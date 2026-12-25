@@ -156,14 +156,17 @@ function calculate(tasks, done) {
  * They are kept in `dist` under a digest of both: only a change of either calculates them again.
  */
 async function knownResults() {
-  const { defaults, declare, describedInputs, exampleStudy } = await import('./studio/model.ts')
+  const { declare, describedInputs, exampleStudy } = await import('./studio/model.ts')
+  const { example } = await import('./studio/example-house.ts')
+  const { bothEnds } = await import('./studio/ends.ts')
   const { settingsOf, possible, signature } = await import('./studio/options.ts')
   const wanted = new Map(
     // The example house, and the one that a visitor starts to describe.
-    [defaults, describedInputs({})]
+    [example, describedInputs({})]
       .flatMap(home => [
         home,
-        ...settingsOf(home).flatMap(key => possible(key, home).map(item => ({ ...home, ...item.patch })))
+        // A choice such as automatic shutters stands for two years.
+        ...settingsOf(home).flatMap(key => possible(key, home).flatMap(item => bothEnds({ ...home, ...item.patch })))
       ])
       .map(inputs => [signature(inputs), inputs])
   )
@@ -179,7 +182,7 @@ async function knownResults() {
     opening = kept?.id === id ? kept.opening : undefined,
     made = { id, results, studyId, study, opening }
   const tasks = [
-    ...(opening ? [] : [{ kind: 'opening', inputs: defaults }]),
+    ...(opening ? [] : [{ kind: 'opening', inputs: example }]),
     ...(study ? [] : [{ kind: 'study', inputs: exampleStudy }]),
     ...[...wanted].filter(([name]) => !results[name]).map(([name, inputs]) => ({ kind: 'figures', name, inputs }))
   ]

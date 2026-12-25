@@ -1,4 +1,5 @@
 // One setting with its choices: what each gives, why some cannot be taken, and the exact value. A choice is tried at once.
+import { isExample } from './example-house.ts'
 import { placedFans, typicalFan } from './fans.ts'
 import { hasColour } from './colours.ts'
 import { useEffect, useRef, useState } from 'preact/hooks'
@@ -325,7 +326,8 @@ const Slider = ({ exact, now, onTry }: { exact: Exact; now: number; onTry: (valu
 /** On the visitor's own house: whether this value is known or assumed, said and changed where it is chosen. */
 function knownHere(key: Offered) {
   const { inputs, trial } = state
-  if (inputs.example !== 'mine' || !decisions.includes(key as Decision) || trial?.setting === key) return null
+  if (inputs.example !== 'mine' || isExample(inputs) || !decisions.includes(key as Decision) || trial?.setting === key)
+    return null
   const known = describedBy(inputs).own.decided?.includes(key as Decision),
     put = (yes: boolean) => () => describe(now => ({ ...now, own: decide(now.own, key as Decision, yes) }))
   return h(
