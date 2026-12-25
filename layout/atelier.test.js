@@ -1960,41 +1960,52 @@ describe('On a low screen', () => {
     expect(errors).toEqual([])
     await close()
   })
-  it('the answer leaves every choice in sight, over the picture that shows it', { timeout: 60000 }, async () => {
-    const { page, errors, close } = await visit([1280, 720])
-    for (const setting of ['wall', 'glass']) {
-      await page.locator(`[data-key="set-${setting}"]`).click()
-      const at = await top(page, '#image .frame')
-      await page.locator('.choose .option').last().click()
+  it(
+    'the reason stands under the choice it is about, in sight with it, and the picture keeps still',
+    { timeout: 60000 },
+    async () => {
+      const { page, errors, close } = await visit([1280, 720])
+      for (const setting of ['wall', 'glass']) {
+        await page.locator(`[data-key="set-${setting}"]`).click()
+        const at = await top(page, '#image .frame')
+        await page.locator('.choose .option').last().click()
+        await calculated(page)
+        await page.locator('.whyHere .because').waitFor()
+        // Nothing moved, and nothing is asked.
+        expect(Math.abs((await top(page, '#image .frame')) - at), setting).toBeLessThanOrEqual(1)
+        expect(await page.locator('[data-key="keep"], [data-key="giveback"]').count()).toBe(0)
+        const [choice, column, under, reason, answer, picture, year] = await page.evaluate(() => [
+          document.querySelector('.option[aria-checked="true"]').getBoundingClientRect().top,
+          document.querySelector('.sideScroll').getBoundingClientRect().top,
+          document.querySelector('.whyHere').getBoundingClientRect().top -
+            document.querySelector('.option[aria-checked="true"]').getBoundingClientRect().bottom,
+          // The sentence. The quantities under it may take a scroll here.
+          document.querySelector('.whyHere p').getBoundingClientRect().bottom,
+          document.querySelector('.trial').getBoundingClientRect().bottom,
+          document.querySelector('#image .frame').getBoundingClientRect().top,
+          document.querySelector('.strip').getBoundingClientRect().bottom
+        ])
+        expect(choice, setting).toBeGreaterThanOrEqual(column - 1)
+        expect(Math.abs(under), setting).toBeLessThanOrEqual(1)
+        expect(reason, setting).toBeLessThanOrEqual(721)
+        expect(answer, setting).toBeLessThanOrEqual(picture + 1)
+        expect(year, setting).toBeLessThanOrEqual(721)
+        await goOn(page)
+      }
+      // Both are there, each with its cross, and one step leads back to the start.
+      expect(await page.locator('.changes li').count()).toBe(2)
+      await page.locator('[data-key="undo-wall"]').click()
       await calculated(page)
-      await page.locator('.trial.done .cause:not(.coming)').waitFor()
-      // Nothing moved, and nothing is asked.
-      expect(Math.abs((await top(page, '#image .frame')) - at), setting).toBeLessThanOrEqual(1)
-      expect(await page.locator('[data-key="keep"], [data-key="giveback"]').count()).toBe(0)
-      const [choices, answer, picture, year] = await page.evaluate(() => [
-        Math.max(...[...document.querySelectorAll('.choose .option')].map(node => node.getBoundingClientRect().bottom)),
-        document.querySelector('.trial').getBoundingClientRect().bottom,
-        document.querySelector('#image .frame').getBoundingClientRect().top,
-        document.querySelector('.strip').getBoundingClientRect().bottom
-      ])
-      expect(choices, setting).toBeLessThanOrEqual(720)
-      expect(answer, setting).toBeLessThanOrEqual(picture + 1)
-      expect(year, setting).toBeLessThanOrEqual(721)
-      await goOn(page)
+      expect(await page.locator('.changes li').count()).toBe(1)
+      const start = '71,9'
+      await page.locator('[data-key="restart"]').click()
+      await calculated(page)
+      expect(await page.locator('.changes').count()).toBe(0)
+      expect(await value(page)).toBe(start)
+      expect(errors).toEqual([])
+      await close()
     }
-    // Both are there, each with its cross, and one step leads back to the start.
-    expect(await page.locator('.changes li').count()).toBe(2)
-    await page.locator('[data-key="undo-wall"]').click()
-    await calculated(page)
-    expect(await page.locator('.changes li').count()).toBe(1)
-    const start = '71,9'
-    await page.locator('[data-key="restart"]').click()
-    await calculated(page)
-    expect(await page.locator('.changes').count()).toBe(0)
-    expect(await value(page)).toBe(start)
-    expect(errors).toEqual([])
-    await close()
-  })
+  )
 })
 
 /** Every word of the pictures: its size on the screen, and those that stand on one another or are cut. */
@@ -2584,7 +2595,7 @@ describe('A change on trial', () => {
         await still('running')
         await page.locator('.trial.done').waitFor({ timeout: 60000 })
         await calculated(page)
-        expect(await page.locator('.trial').innerText()).toContain('le chauffage en moins l’emporte')
+        expect(await page.locator('.because').innerText()).toContain('le chauffage en moins l’emporte')
         expect(await page.locator('#said').textContent()).toMatch(/^Le Bbio .+→/)
         await still('answered')
         await giveBack(page, 'bay')

@@ -10,7 +10,7 @@ import { look } from './effects.ts'
 import { mains } from './figures.ts'
 import { contextRow, inOrder, keepOrder, leaveList, leverList } from './levers.ts'
 import { backToList, panel } from './panel.ts'
-import { answerLine, attend, trialPanel } from './trial.ts'
+import { answerLine, attend, trialPanel, whyHere } from './trial.ts'
 import { studyOnScreen, studySide } from './study.ts'
 import { changeList } from './changed.ts'
 import { ownSummary } from './own-form.ts'
@@ -124,7 +124,9 @@ function keepChoiceInSight(box: Element) {
   answered = now
   const choice = trial && box.querySelector('.option[aria-checked="true"]')
   if (!choice) return
-  const { top, bottom } = choice.getBoundingClientRect(),
+  const { top } = choice.getBoundingClientRect(),
+    // The reason under it belongs to it.
+    { bottom } = (choice.parentElement!.querySelector('.whyHere') ?? choice).getBoundingClientRect(),
     room = box.getBoundingClientRect()
   if (bottom > room.bottom) box.scrollTop += Math.min(bottom - room.bottom + 6, top - room.top)
   else if (top < room.top) box.scrollTop -= room.top - top + 6
@@ -208,7 +210,7 @@ export function renderSide() {
     root,
     choice(small, setting),
     changesHere(small),
-    h('div.sideScroll', over, setting ? panel(setting, here ? answer : null) : house(root)),
+    h('div.sideScroll', over, setting ? panel(setting, here ? answer : null, whyHere()) : house(root)),
     open ? null : answer
   )
   attend()

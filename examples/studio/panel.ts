@@ -332,8 +332,29 @@ export const backToList = (words: string) => {
   const name = L('Tous les réglages', 'All settings')
   return h('button.back', { type: 'button', 'aria-label': name, title: name, onclick: leaveChoice }, words)
 }
+/** What the description of every choice says alike: it is said once, over them. On a phone they stand in a row. */
+const sharedBy = (list: Choice[]) => {
+  const said = list[0]?.words[1]
+  return !phone() && list.length > 1 && said && list.every(({ words }) => words[1] === said) ? said : ''
+}
+const sharedLine = (words: string) => (words ? h('p.shared', upper(words) + '.') : null)
+/** The choices, with the reason right under the one it is about. A value set by hand is none of them. */
+const withReason = (options: VNode[], at: number, why: Child) =>
+  options.flatMap((option, i) => (why && i === at ? [option, why as VNode] : [option]))
+/** What red means, where a choice exceeds a ceiling. */
+const redNote = (seen: ({ key?: unknown } | undefined)[]) =>
+  seen.length
+    ? h(
+        'small.foot',
+        h('span.over', L('En rouge', 'In red')),
+        L(' : au-dessus du plafond', ': above the ceiling'),
+        seen.some(item => item!.key === 'cepNr')
+          ? L(' (pour le Cep, le sien ou celui du Cep,nr).', ' (for Cep, its own or that of Cep,nr).')
+          : '.'
+      )
+    : null
 /** The choices of a setting. On a phone they come first, with the answer right under them: what they are about follows. */
-export function panel(key: Offered, answer: Child = null) {
+export function panel(key: Offered, answer: Child = null, why: Child = null) {
   const { inputs, files } = startOf(key),
     { trial, fig } = state,
     tried = trial?.setting === key ? trial.to : undefined,
@@ -390,10 +411,9 @@ export function panel(key: Offered, answer: Child = null) {
           between(ends(i, k), k) +
           (ceilings ? L(', plafond ', ', ceiling ') + n(near(i, k)!.limit, digits[k]) : '')
       )
-  const current = Math.max(
-    0,
-    list.findIndex((_, i) => on(i))
-  )
+  const chosenAt = list.findIndex((_, i) => on(i)),
+    current = Math.max(0, chosenAt)
+  const shared = sharedBy(list)
   const option = (item: Choice, i: number, tab: number) => {
     const [words, value] = item.words
     return h(
@@ -420,7 +440,7 @@ export function panel(key: Offered, answer: Child = null) {
         ),
         h(
           'small',
-          value,
+          value === shared ? null : value,
           item.blocked
             ? h('span.why', item.blocked)
             : item.follows
@@ -442,14 +462,21 @@ export function panel(key: Offered, answer: Child = null) {
     small = phone()
   return h(
     'section.house.choose',
-    small ? null : [backToList('‹ ' + L('Tous les réglages', 'All settings')), h('h2', name), words],
+    small
+      ? null
+      : [backToList('‹ ' + L('Tous les réglages', 'All settings')), h('h2', name), words, sharedLine(shared)],
     list.length
       ? [
           part(Radios, {
             key,
             name,
             current,
-            option: tab => list.map((item, i) => option(item, i, tab)),
+            option: tab =>
+              withReason(
+                list.map((item, i) => option(item, i, tab)),
+                chosenAt,
+                why
+              ),
             notes: list.map(item => item.blocked ?? item.follows),
             chosen: wordsFor(key, tried ?? inputs)
               .filter(Boolean)
@@ -458,6 +485,7 @@ export function panel(key: Offered, answer: Child = null) {
         ]
       : null,
     answer,
+    chosenAt < 0 ? why : null,
     small ? words : null,
     key === 'future'
       ? h(
@@ -466,16 +494,7 @@ export function panel(key: Offered, answer: Child = null) {
           L('Vos années météo…', 'Your weather years…')
         )
       : null,
-    seen.length
-      ? h(
-          'small.foot',
-          h('span.over', L('En rouge', 'In red')),
-          L(' : au-dessus du plafond', ': above the ceiling'),
-          seen.some(item => item!.key === 'cepNr')
-            ? L(' (pour le Cep, le sien ou celui du Cep,nr).', ' (for Cep, its own or that of Cep,nr).')
-            : '.'
-        )
-      : null,
+    redNote(seen),
     exact.length
       ? h(
           'div.exact',
