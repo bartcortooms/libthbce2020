@@ -25,7 +25,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [1/6, 2/6, 3/6, 4/6, 5/6, 6/6]
+        part: [1/4, 2/4, 3/4, 4/4]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -34,6 +34,8 @@ jobs:
         with:
           node-version: 22
       - run: npm ci
-      - run: npm test
+      - run: npm run build && npx tsc -p tests && npx tsc -p examples
+      # As `npm test`, with three files at a time: the machine is ours alone.
+      - run: npx vitest run --dir tests --maxWorkers=3 --testTimeout=60000
         env:
           TEST_PART: ${{ matrix.part }}
