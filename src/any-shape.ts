@@ -18,6 +18,8 @@ import type { Meters, SquareMeterKelvinPerWatt } from './method/utils/units.js'
 import { annexAzimuthToOrientation, orientationToRepositoryAzimuth, repositoryToAnnexAzimuth } from './method/core/solar/orientation-conventions.js'
 import { cornerKind, gableArea, partySpan, shared, type PartySpan, type ShapeNeighbour } from './shape-neighbour.js'
 import { checkSunspaceEnvelope, placeSunspace, sunspaceOf, type ShapeSunspace, type ShapeSunspaceEnvelope, type SunspaceSurfaces } from './shape-sunspace.js'
+import { checkFixedSlats, checkPergolas, checkShadedTypes, fixedShadeOf, pergolaAbove, pergolasOf, shadeNotes, shadeWindow, underSolid, type PergolaSurfaces,
+  type ShapeFixedSlats, type ShapeOptions, type ShapePergola } from './shape-pergola.js'
 import { contactsOf, distanceTo, garageOn, stepBetween, type GarageContact, type LevelPlan, type ShapeStep, type StepFault } from './shape-step.js'
 
 /** A point of the plan in metres. With no rotation x runs east and y north. */
@@ -63,6 +65,8 @@ export interface ShapeOpening {
    * overhang the type needs `besideCorner`.
    */
   fins?: { left?: ShapeFin, right?: ShapeFin }
+  /** AMB-153. Horizontal slats that do not move, before the whole window and parallel to it. The type then needs `underOverhang`. */
+  fixedSlats?: ShapeFixedSlats
 }
 export interface ShapeFin { depthM: number, besideM: number }
 
@@ -160,6 +164,8 @@ export interface HouseShape {
   garage?: ShapeGarage
   earth?: ShapeEarth
   sunspace?: ShapeSunspace
+  /** Each gives shade to the windows of its level under it. Their types then need `underOverhang`. */
+  pergolas?: ShapePergola[]
   source: string
 }
 
@@ -175,9 +181,10 @@ export type ShapeWindowType = Envelope['windowTypes'][string] & {
    */
   besideCorner?: { tlw: number, glazingPosition: 'NEAR_INTERIOR' | 'OTHER', glazingToExteriorPlaneM: number }
   /**
-   * For a window under an overhang, with or without fins or an inside corner beside it. Its solar factors are then those of the product: no
-   * correction for the reveal nor for the angle of the sun (Fbati = Friv = 1, Annexe IV §3.3.2.3.2 and Table 39, « avec surplombs »),
-   * also with its shutter closed. `tlw` is the light transmission of the whole product, which does not scatter light, and
+   * For a window under an overhang or a pergola, or behind fixed slats, with or without fins or an inside corner beside it. Its solar factors are then those of the product: no
+   * correction for the reveal nor for the angle of the sun (Fbati = Friv = 1, Annexe IV §3.3.2.3.2 and Table 39, « avec surplombs, masque à projection
+   * ou brise-soleil à lames inclinées fixes »). The library then adds what the shade does. The same goes for the factors,
+   * with its shutter closed. `tlw` is the light transmission of the whole product, which does not scatter light, and
    * `glazingToExteriorPlaneM` the depth of the reveal, which the masks take in (AMB-095).
    */
   underOverhang?: { tlw: number, glazingToExteriorPlaneM: number }
@@ -301,6 +308,8 @@ export interface ShapeSurfaces {
   earth?: { wallM2: number, meanDepthM: number }
   /** Only with a sunspace. */
   sunspace?: SunspaceSurfaces
+  /** Only with a pergola: each that is deeper than 0. */
+  pergolas?: PergolaSurfaces[]
 }
 
 export const isShaped = (input: unknown): input is ShapedHouse =>
@@ -437,7 +446,7 @@ function checkLevels(shape: HouseShape) {
 }
 
 /** AMB-103. What stands above and beside one window. */
-function checkShades({ overhang, fins }: ShapeOpening, path: string) {
+function checkShades({ overhang, fins, fixedSlats }: ShapeOpening, path: string) {
   const check = (shade: object, gap: 'aboveM' | 'besideM', at: string) => {
     requireKeys(shade, ['depthM', gap], at)
     const { depthM, [gap]: gapM } = shade as Record<string, unknown>
@@ -445,6 +454,7 @@ function checkShades({ overhang, fins }: ShapeOpening, path: string) {
       if (typeof value !== 'number' || !Number.isFinite(value) || value < 0) invalid(at + '.' + key, 'Declare a distance in metres, 0 or more.')
     }
   }
+  if (fixedSlats !== undefined) checkFixedSlats(fixedSlats, path + '.fixedSlats')
   if (overhang !== undefined) check(overhang, 'aboveM', path + '.overhang')
   if (fins === undefined) return
   requireKeys(fins, ['left', 'right'], path + '.fins')
@@ -465,7 +475,7 @@ function checkRoof(shape: HouseShape) {
 }
 
 function checkShape(shape: HouseShape) {
-  requireKeys(shape, ['outline', 'rotationClockwiseDegrees', 'wallThicknessM', 'sides', 'levels', 'intermediateFloorM', 'roof', 'lowerRoof', 'garage', 'earth', 'sunspace', 'source'], 'shape')
+  requireKeys(shape, ['outline', 'rotationClockwiseDegrees', 'wallThicknessM', 'sides', 'levels', 'intermediateFloorM', 'roof', 'lowerRoof', 'garage', 'earth', 'sunspace', 'pergolas', 'source'], 'shape')
   if (typeof shape.source !== 'string' || !shape.source.trim()) invalid('shape.source', 'Say where the dimensions come from.')
   checkSides(shape, 'shape')
   if (!Array.isArray(shape.levels) || ![1, 2].includes(shape.levels.length)) refuse('shape.levels', 'One or two heated levels are calculated.')
@@ -474,6 +484,7 @@ function checkShape(shape: HouseShape) {
   checkLevels(shape)
   if (shape.garage) checkGarage(shape.garage, shape)
   if (shape.earth) checkEarth(shape.earth, shape)
+  checkPergolas(shape)
 }
 
 /** A window of a gable wall stays below both slopes. */
@@ -837,6 +848,7 @@ function measure(shape: HouseShape): Dimensions {
   const { behind: behindGarage, measured } = garageOf(shape, ground)
   const { inEarth, measured: soil } = earthOf(shape, ground, behindGarage)
   Object.assign(surfaces, measured, soil, sunspaceOf(shape, levelPlan(shape, 0, ground), besideHouse(shape)))
+  Object.assign(surfaces, pergolasOf(shape, surfaces.sunspace))
   checkHabitable(shape, footprintM2, topM2 - surfaces.lowFloorM2)
   // The rectangle of the larger floor holds the habitable area of both. `placeGround` then gives the slab its own measures.
   const { widthM, depthM } = topM2 > footprintM2 ? hostSides(planOf(shape, 1).outline, topPlan) : hostSides(outline, ground)
@@ -1052,7 +1064,7 @@ function windowEdgesOf({ nearMasks }: Bay, { id, overhang, fins, widthM: width, 
 
 /** The values of the product that a window with such an edge needs, and how its solar factors were made. */
 function productAt({ overhang }: Edges, typeId: string, type: ShapeWindowType) {
-  const path = 'envelope.windowTypes.' + typeId, { besideCorner, underOverhang } = type
+  const path = 'envelope.windowTypes.' + typeId, { besideCorner } = type
   if (!overhang) {
     if (!besideCorner) return invalid(path + '.besideCorner', 'Declare the light and the mounting of the product for a window beside an inside corner or a fin.')
     const { tlw, ...mounting } = besideCorner
@@ -1060,41 +1072,69 @@ function productAt({ overhang }: Edges, typeId: string, type: ShapeWindowType) {
       solarFactorBasis: { kind: 'LATERAL_ONLY_FBATI_1_TABLE_39', ...mounting }, basisFields: ['', '.glazingPosition', '.glazingToExteriorPlaneM'],
       protectedFactorBasis: 'EXTERIOR_PM_IN_PLACE_FBATI_FRIV_1' }
   }
-  if (!underOverhang) return invalid(path + '.underOverhang', 'Declare the light and the depth of the reveal of the product for a window under an overhang. Its solar factors are then those of the product, without correction.')
+  const { tlw, glazingToExteriorPlaneM: depth } = bareProduct(typeId, type)
+  return { tlw, depth, framePosition: 'other', solarFactorBasis: 'AVEC_SURPLOMBS_FBATI_FRIV_1', basisFields: [''], protectedFactorBasis: 'AVEC_SURPLOMBS_FBATI_FRIV_1' }
+}
+
+/** The light and the reveal of a product whose factors have no correction in them. */
+function bareProduct(typeId: string, { underOverhang }: ShapeWindowType) {
+  const path = 'envelope.windowTypes.' + typeId
+  if (!underOverhang) return invalid(path + '.underOverhang', 'Declare the light and the depth of the reveal of the product for a window under an overhang or a pergola, or behind fixed slats. Its solar factors are then those of the product, without correction.')
   requireKeys(underOverhang, ['tlw', 'glazingToExteriorPlaneM'], path + '.underOverhang')
   const { tlw, glazingToExteriorPlaneM: depth } = underOverhang
   if (!(tlw >= 0 && tlw <= 1)) invalid(path + '.underOverhang.tlw', 'Declare the light transmission of the product, from 0 to 1.')
   if (!(depth >= 0 && Number.isFinite(depth))) invalid(path + '.underOverhang.glazingToExteriorPlaneM', 'Declare the depth of the reveal in metres, 0 or more.')
-  return { tlw, depth, framePosition: 'other', solarFactorBasis: 'AVEC_SURPLOMBS_FBATI_FRIV_1', basisFields: [''], protectedFactorBasis: 'AVEC_SURPLOMBS_FBATI_FRIV_1' }
+  return underOverhang
 }
 
+/** The factors of a window have its pergola or its slats in them (AMB-152). What stands beside those stays a mask, from the outer face of the wall. */
+const besideShade = { solarFactorBasis: 'FIXED_SHADE_IN_FACTORS_FRIV_1', protectedFactorBasis: 'FIXED_SHADE_IN_FACTORS_FRIV_1', basisFields: [''] }
+
+type Placed = StudyDeclaration['building']['envelope']['windows'][number]
+interface Site { target: StudyDeclaration, house: ShapedHouse, route: Route | undefined, masked: object[], path: string }
+
+/** Fins, an inside corner and an overhang as the masks of a window, with the claims that go with them. */
+function mask({ target, house, route, masked, path }: Site, placed: Placed, opening: ShapeOpening, edges: Edges, shaded: boolean): Placed {
+  const type = house.envelope.windowTypes[opening.typeId]!, { source } = type, { id } = placed, protects = placed.pmType !== undefined
+  const product = shaded ? undefined : productAt(edges, opening.typeId, type)
+  const { solarFactorBasis, basisFields, protectedFactorBasis } = product ?? besideShade
+  const reveal = product && product.depth > 0 ? { reveal: { depth: product.depth, width: opening.widthM, height: opening.heightM } } : {}
+  const entry = 'cep.thermalInputRoute.equivalentMaskBays[' + masked.length + ']'
+  masked.push({ windowId: id, windowPath: path, solarFactorBasis, ...(protects ? { protectedFactorBasis } : {}) })
+  if (product) target.assumptions = target.assumptions.filter(({ inputPath }) => inputPath !== path + '.bareLight')
+  target.assumptions.push(
+    ...(product ? ['bareLight.tlw', 'bareLight.integration'].map(field => claim(path + '.' + field, id, source)) : []),
+    ...(reveal.reveal ? [claim(path + '.revealNearMask.reveal', id, source)] : []),
+    ...['physicalInstallation', 'head', 'left', 'right', ...(shaded ? ['fixedShade'] : [])].map(field => claim(path + '.revealNearMask.' + field, id, house.shape.source)),
+    ...(route ? basisFields.map(field => claim(entry + '.solarFactorBasis' + field, id, source)) : []),
+    ...(route && protects ? [claim(entry + '.protectedFactorBasis', id, source)] : []))
+  const { left, right, head, overhang } = edges, lateral = left !== nothing || right !== nothing
+  const light = product && { bareLight: { kind: 'product-tlw', tlw: product.tlw, integration: { kind: 'transparent', integrationFamily: 'destination-handled-lateral-or-overhang',
+    width: opening.widthM, height: opening.heightM, opaqueWallThickness: house.shape.wallThicknessM, framePosition: product.framePosition, diffusion: { kind: 'non-diffusing' } } } }
+  return { ...placed, ...light, revealNearMask: { kind: 'equivalent-contour-inclusive',
+    physicalInstallation: overhang ? lateral ? 'lateral-and-overhang' : 'overhang' : 'lateral-only', left, right, head, ...reveal,
+    ...(shaded ? { fixedShade: 'IN_FACTORS' } : {}) } } as Placed
+}
+
+/** From south, clockwise. */
+const azimuthOf = (orientation: Bay['orientation']) =>
+  repositoryToAnnexAzimuth(orientationToRepositoryAzimuth(orientation as Parameters<typeof orientationToRepositoryAzimuth>[0])) % 360
+
 /** Each opening gets its area, bearing and shade. Beside an inside corner the other wing is its lateral mask, as on a drawn plan. */
-function placeWindows(target: StudyDeclaration, house: ShapedHouse, { bays }: Dimensions, route: Route | undefined) {
-  const masked: object[] = []
+function placeWindows(target: StudyDeclaration, house: ShapedHouse, { bays, surfaces }: Dimensions, route: Route | undefined, options: ShapeOptions) {
+  const masked: object[] = [], { shape } = house
   target.building.envelope.windows = target.building.envelope.windows.map((window, i) => {
-    const bay = bays[i]!, { side, opening, areaM2, orientation, centreM, horizon, pitchDegrees } = bay
-    const path = 'building.envelope.windows[' + i + ']', type = house.envelope.windowTypes[opening.typeId]!
-    const placed = { ...window, name: opening.id, area: areaM2, orientation,
-      baySolar: { ...window.baySolar, azimuthalMasks: [...horizonOf(side, centreM), ...horizon] } }
-    if (pitchDegrees !== undefined) return tilted(placed as typeof window, bay, pitchDegrees, type)
-    const edges = windowEdgesOf(bay, opening as ShapeOpening)
-    if (!edges) return placed as typeof window
-    const { source } = type, { tlw, depth, framePosition, solarFactorBasis, basisFields, protectedFactorBasis } = productAt(edges, opening.typeId, type)
-    const reveal = depth > 0 ? { reveal: { depth, width: opening.widthM, height: opening.heightM } } : {}
-    const entry = 'cep.thermalInputRoute.equivalentMaskBays[' + masked.length + ']'
-    masked.push({ windowId: window.id, windowPath: path, solarFactorBasis, ...(window.pmType === undefined ? {} : { protectedFactorBasis }) })
-    target.assumptions = target.assumptions.filter(({ inputPath }) => inputPath !== path + '.bareLight')
-    target.assumptions.push(
-      ...['bareLight.tlw', 'bareLight.integration'].map(field => claim(path + '.' + field, window.id, source)),
-      ...(reveal.reveal ? [claim(path + '.revealNearMask.reveal', window.id, source)] : []),
-      ...['physicalInstallation', 'head', 'left', 'right'].map(field => claim(path + '.revealNearMask.' + field, window.id, house.shape.source)),
-      ...(route ? basisFields.map(field => claim(entry + '.solarFactorBasis' + field, window.id, source)) : []),
-      ...(route && window.pmType !== undefined ? [claim(entry + '.protectedFactorBasis', window.id, source)] : []))
-    const integration = { kind: 'transparent', integrationFamily: 'destination-handled-lateral-or-overhang', width: opening.widthM, height: opening.heightM,
-      opaqueWallThickness: house.shape.wallThicknessM, framePosition, diffusion: { kind: 'non-diffusing' } }
-    const { left, right, head, overhang } = edges, lateral = left !== nothing || right !== nothing
-    return { ...placed, bareLight: { kind: 'product-tlw', tlw, integration }, revealNearMask: { kind: 'equivalent-contour-inclusive',
-      physicalInstallation: overhang ? lateral ? 'lateral-and-overhang' : 'overhang' : 'lateral-only', left, right, head, ...reveal } } as typeof window
+    const bay = bays[i]!, { side, areaM2, orientation, centreM, horizon, pitchDegrees } = bay
+    const path = 'building.envelope.windows[' + i + ']', type = house.envelope.windowTypes[bay.opening.typeId]!
+    const placed = { ...window, name: bay.opening.id, area: areaM2, orientation,
+      baySolar: { ...window.baySolar, azimuthalMasks: [...horizonOf(side, centreM), ...horizon] } } as Placed
+    if (pitchDegrees !== undefined) return tilted(placed, bay, pitchDegrees, type)
+    const pergola = pergolaAbove(shape, surfaces.pergolas, bay.opening.id), opening = underSolid(bay.opening as ShapeOpening, pergola)
+    const shade = fixedShadeOf(opening, pergola, () => ({ widthM: opening.widthM, heightM: opening.heightM, azimuthDeg: azimuthOf(orientation),
+      glassDepthM: bareProduct(opening.typeId, type).glazingToExteriorPlaneM, wallThicknessM: shape.wallThicknessM, cooled: target.building.zones[0]!.isCooled }), options)
+    target.assumptions.push(...shadeNotes(path, window.id, pergola, opening, shade))
+    const inShade = shade ? shadeWindow(placed, bareProduct(opening.typeId, type), shade) : placed, edges = windowEdgesOf(bay, opening)
+    return edges ? mask({ target, house, route, masked, path }, inShade, opening, edges, shade !== undefined) : inShade
   })
   if (route && masked.length) Object.assign(route, { equivalentMaskBays: masked })
 }
@@ -1287,7 +1327,7 @@ function placeSlopes({ building }: StudyDeclaration, { rotationClockwiseDegrees 
 }
 
 /** Expand a described house into the declaration that `compileDeclaration` takes, with its equipment and ceilings. */
-export function declareShape(input: ShapedHouse, climate: Climate): StudyDeclaration {
+export function declareShape(input: ShapedHouse, climate: Climate, options: ShapeOptions = {}): StudyDeclaration {
   weatherFor(climate)
   const house = snapshot(input, 'house')
   if (!house.shape || typeof house.shape !== 'object') invalid('shape', 'Declare the shape of the house.')
@@ -1295,10 +1335,11 @@ export function declareShape(input: ShapedHouse, climate: Climate): StudyDeclara
   if (!house.envelope?.junctions) invalid('envelope.junctions', 'Declare the thermal bridge of each junction.')
   const dimensions = measure(house.shape)
   checkSunspaceEnvelope(house, dimensions.surfaces.sunspace)
+  checkShadedTypes(house.shape, house.envelope.windowTypes, dimensions.surfaces.pergolas)
   const target = declaration(compile(hostOf(house, dimensions), climate))
   const route = target.cep && 'thermalInputRoute' in target.cep ? target.cep.thermalInputRoute : undefined
   placeWalls(target, house, dimensions)
-  placeWindows(target, house, dimensions, route)
+  placeWindows(target, house, dimensions, route, options)
   placeInsideCorners(target, house, dimensions)
   placeFloorEdge(target, house, dimensions)
   placeStep(target, house, dimensions, route)
@@ -1309,7 +1350,7 @@ export function declareShape(input: ShapedHouse, climate: Climate): StudyDeclara
   return target
 }
 
-/** Compile a described house. The result can be simulated like that of any other declaration. */
-export function compileShape(input: ShapedHouse, climate: Climate): Study {
-  return compileDeclaration(declareShape(input, climate), climate)
+/** Compile a described house. The result can be simulated like that of any other declaration. `options` is only for calculated slats. */
+export function compileShape(input: ShapedHouse, climate: Climate, options: ShapeOptions = {}): Study {
+  return compileDeclaration(declareShape(input, climate, options), climate)
 }

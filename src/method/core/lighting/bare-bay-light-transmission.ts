@@ -575,7 +575,7 @@ export function resolveWindowBareLightTransmissions(
           'Actual near-mask ownership requires an explicit revealNearMask declaration.');
         validateNearMaskBayGeometry(input.nearMasks, input.source, input.revealNearMask, 'Declared bare-baie light');
       }
-      if (input.revealNearMask?.kind === 'equivalent-contour-inclusive') {
+      if (input.revealNearMask?.kind === 'equivalent-contour-inclusive' && input.revealNearMask.fixedShade === undefined) {
         throw new BareBayLightTransmissionInputError('INVALID_INSTALLATION_CONTEXT',
           'Complete equivalent masks currently require destination-handled product-TLw input.');
       }

@@ -150,14 +150,14 @@ export interface ResidentialCepAssembledEnvelope2026 {
   planarBridgeJunctions?: PlanarBridgeJunctionAssociation[];
   equivalentMaskBays?: Array<{ windowId: string; windowPath: string;
     /** REQ-071: physical lateral-only geometry owns Fbati once; bare Table39 incidence uses its own Ks, not luminous K. */
-    solarFactorBasis: 'AVEC_SURPLOMBS_FBATI_FRIV_1' | {
+    solarFactorBasis: 'AVEC_SURPLOMBS_FBATI_FRIV_1' | 'FIXED_SHADE_IN_FACTORS_FRIV_1' | {
       kind: 'LATERAL_ONLY_FBATI_1_TABLE_39';
       glazingPosition: 'NEAR_INTERIOR' | 'OTHER';
       /** AnnexeIV Formula201 d_pext: actual glazing plane to exterior opaque plane; zero is the explicit exterior limit. */
       glazingToExteriorPlaneM: number;
     };
     /** Exterior PM in place selects the all-one Table39/52 row without inventing a physical overhang. */
-    protectedFactorBasis?: 'AVEC_SURPLOMBS_FBATI_FRIV_1' | 'EXTERIOR_PM_IN_PLACE_FBATI_FRIV_1' }>;
+    protectedFactorBasis?: 'AVEC_SURPLOMBS_FBATI_FRIV_1' | 'FIXED_SHADE_IN_FACTORS_FRIV_1' | 'EXTERIOR_PM_IN_PLACE_FBATI_FRIV_1' }>;
 }
 /** House metadata and regulatory elections, independent of any equipment request representation. */
 export interface ResidentialHouseRequest {

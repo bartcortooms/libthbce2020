@@ -95,7 +95,7 @@ function checkProjecting({ lengthM, angleDeg, transmission, openness }: Projecti
   demand(openness >= 0 && openness <= transmission && transmission <= 1, 'The transmission lies from 0 to 1, and the openness is no larger.');
 }
 
-/** The three materials of a table and the straight lines between them: opaque, a closed cloth, an open cloth. */
+/** AMB-154. The three materials of a table and the plane through them: opaque, a closed cloth, an open cloth. */
 function ofMaterial(value: (column: number) => number, first: number, { transmission, openness }: ProjectingShade): number {
   const share = (part: number) => Math.min(part, SHADE_TRANSMISSION_MAX) / SHADE_TRANSMISSION_MAX;
   const [opaque, closed, open] = [value(first), value(first + 1), value(first + 2)];
@@ -204,12 +204,13 @@ export function fixedSlatsLightFactors(bay: Omit<ShadedBay, 'inclinationDeg'>, w
   checkBay(upright, 90);
   checkSlats(slats);
   demand(wallThicknessM > 0 && Number.isFinite(wallThicknessM), 'The wall has a thickness in metres.');
-  const side = sideOf(bay.azimuthDeg), form = placeIn(K_OF_LIGHT, formOf(upright, wallThicknessM));
-  const share = read(side, s => TABLE_43[90][s]);
+  const side = sideOf(bay.azimuthDeg), thin = wallThicknessM < 0.05;
+  // p. 220 neglects the effect of a wall thinner than 5 cm, and the last form has the least of it (AMB-153).
+  const form = placeIn(K_OF_LIGHT, thin ? Infinity : formOf(upright, wallThicknessM)), share = read(side, s => TABLE_43[90][s]);
   if (slats === 'typical') {
     return weighted(share, rounded(read(side, s => read(form, f => TABLE_51[s][f]))), rounded(read(form, f => TABLE_51_DIFFUSE[f])));
   }
-  const thin = wallThicknessM < 0.05, quarter = quarterOf(bay.azimuthDeg);
+  const quarter = quarterOf(bay.azimuthDeg);
   const direct = (thin ? 1 : read(side, s => read(form, f => TABLE_44[90][s][f]))) * directThroughSlats(slats, bay.azimuthDeg, () => true);
   const diffuse = (thin ? 1 : read(form, f => TABLE_45[90][f])) *
     diffuseThroughSlats(slats, read(quarter, q => TABLE_49_SKY[q % 4]), read(quarter, q => TABLE_49_GROUND[q % 4]));
