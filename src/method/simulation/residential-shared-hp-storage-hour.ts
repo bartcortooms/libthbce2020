@@ -6,8 +6,9 @@ import { calculateDhStorageSecondaryDistributionHour,
 import { prepareIndirectHpStorage,
   INDIRECT_HP_ECS_SETPOINT_C,
   type IndirectHpStorageCheckpoint, type IndirectHpStorageSystem } from '../core/thermal-model/dh-indirect-hp-storage.js';
-import { calculateSharedAirWaterHeatPumpHour, prepareSharedAirWaterHeatPump, sampleSharedEcsFullLoadPoint,
-  resolveSharedHeatingEmitterTypology, type SharedAirWaterHeatPumpDeclaration } from '../core/generation/shared-air-water-heat-pump.js';
+import { calculateSharedAirWaterHeatPumpHour, sampleSharedEcsFullLoadPoint } from '../core/generation/shared-air-water-heat-pump.js';
+import { prepareSharedHeatPump, type SharedHeatPumpDeclaration } from '../core/generation/shared-ground-heat-pump.js';
+import { dispatchGroundHour, type GroundSourceState } from './ground-source-hour.js';
 import { calculateSharedHpJouleHeatingBackupHour, prepareSharedHpJouleHeatingBackup,
   type SharedHpJouleHeatingBackupDeclaration } from '../core/generation/shared-hp-joule-heating-backup.js';
 import { type Celsius, type Kelvin, type WattHours, celsius, celsiusToKelvin, watts, wattHours } from '../utils/units.js';
@@ -30,7 +31,8 @@ export interface ResidentialSharedHpStorageSystem {
   readonly emitter: DhMiEcsDemandEmitter;
   readonly secondary: DhStorageSecondaryDistributionDeclaration;
   readonly storage: IndirectHpStorageSystem;
-  readonly heatPump: SharedAirWaterHeatPumpDeclaration;
+  /** On outdoor air, or on the ground with its own source. */
+  readonly heatPump: SharedHeatPumpDeclaration;
   /** REQ-093: optional direct Joule heating backup, called after the heat pump in the §8.17 cascade. */
   readonly heatingBackup?: SharedHpJouleHeatingBackupDeclaration;
 }
@@ -40,6 +42,8 @@ export interface ResidentialSharedHpStorageCheckpoint {
   readonly tank: IndirectHpStorageCheckpoint;
   /** §9.7 loss recovery was produced in the previous accepted hour. */
   readonly secondaryRecoveredForNextHour: DhRecoveredWaterHeat;
+  /** Only with a machine on the ground: the heat it exchanged in this hour changes the temperature of the next one. */
+  readonly ground?: GroundSourceState;
 }
 
 export interface ResidentialSharedHpStorageHourInput {
@@ -72,6 +76,9 @@ function recovered(a: DhRecoveredWaterHeat, b: DhRecoveredWaterHeat): DhRecovere
   return Object.freeze({ convective: watts(convective), radiative: watts(radiative) });
 }
 
+const withGroundPump = (electricity: WattHours, pump: WattHours | undefined): WattHours =>
+  pump === undefined ? electricity : wattHours(electricity + pump);
+
 /** One prepared installed assembly; a heating backup only when declared (REQ-093); REQ-094 integrated tank backup when declared. */
 export function prepareResidentialSharedHpStorageHour(system: ResidentialSharedHpStorageSystem, context?: EcsHeatedLengthContext, heatingContext?: HeatingEmitterTypologyContext) {
   if (!system || system.kind !== 'SINGLE_GROUP_SHARED_HP_WITH_INDIRECT_ECS_STORAGE') {
@@ -82,8 +89,7 @@ export function prepareResidentialSharedHpStorageHour(system: ResidentialSharedH
     throw new Error('REQ-094 tank ECS backup and REQ-093 heating backup require distinct generator identities; Joule generators are not mixed-service.');
   }
   const storage = prepareIndirectHpStorage(system.storage);
-  const typologyResolution = resolveSharedHeatingEmitterTypology(system.heatPump, heatingContext);
-  const heatPump = prepareSharedAirWaterHeatPump(typologyResolution.product);
+  const { machine: heatPump, ground, typology } = prepareSharedHeatPump(system.heatPump, heatingContext);
   const emitter = prepareDhMiEcsDemand(system.emitter);
   const backup = system.heatingBackup === undefined ? undefined
     : prepareSharedHpJouleHeatingBackup(system.heatingBackup, heatPump);
@@ -111,6 +117,7 @@ export function prepareResidentialSharedHpStorageHour(system: ResidentialSharedH
   const initialCheckpoint = (firstAmbient: Kelvin): ResidentialSharedHpStorageCheckpoint => Object.freeze({
     endHour: 0, tank: storage.initialCheckpoint(firstAmbient),
     secondaryRecoveredForNextHour: Object.freeze({ convective: watts(0), radiative: watts(0) }),
+    ...(ground === undefined ? {} : { ground: ground.initialState }),
   });
   const evaluate = (input: ResidentialSharedHpStorageHourInput) => {
     if (!input || !input.previous || !input.previous.tank ||
@@ -165,14 +172,17 @@ export function prepareResidentialSharedHpStorageHour(system: ResidentialSharedH
       enteringWater: celsiusToKelvin(celsius(input.coldWater.temperature)),
       downstreamTarget: celsiusToKelvin(celsius(secondary.distributionTemperature)),
       drawOccurred, freshDrawRequest: freshDraw });
+    // A machine on the ground works with the temperature of the ground. The tank and the season keep the outdoor air.
+    const groundHour = dispatchGroundHour(ground, input.endHour, input.previous.ground);
+    const upstreamC = groundHour === undefined ? input.outdoorAirC : groundHour.sourceC;
     // 🔧 AMB-060: sample this same prepared ECS product once at the uncorrected view/current upstream.
     // Pmax includes actual point limits, but no authorization or reduced heating availability.
-    const uncorrectedEcsPoint = sampleSharedEcsFullLoadPoint(heatPump, input.outdoorAirC, plan.exchangerViewC);
+    const uncorrectedEcsPoint = sampleSharedEcsFullLoadPoint(heatPump, upstreamC, plan.exchangerViewC);
     const chargeTemperature = storage.chargeTemperature(plan,
       uncorrectedEcsPoint.availableFullLoadPowerPerMachine, uncorrectedEcsPoint.identicalMachines);
     const machine = calculateSharedAirWaterHeatPumpHour(heatPump, {
       generatorId: storage.generatorId, generationId: storage.generationId, groupId: storage.groupId,
-      endHour: input.endHour, outdoorAirC: input.outdoorAirC, ecsOnly: !input.heatingAuthorized,
+      endHour: input.endHour, outdoorAirC: upstreamC, ecsOnly: !input.heatingAuthorized,
       ecs: { generatorId: storage.generatorId, generationId: storage.generationId, groupId: storage.groupId,
         service: 'ECS', storageAssemblyId: storage.assemblyId,
         requestedEnergyIncludingCarry: plan.currentControllerChargeRequest,
@@ -193,19 +203,22 @@ export function prepareResidentialSharedHpStorageHour(system: ResidentialSharedH
     // 🔧 AMB-081: electricity in restart hours counts for the heat pump and for its backup.
     const heatingElectricity = heatingBackup === undefined ? machine.heating.consumedEnergy
       : wattHours(machine.heating.consumedEnergy + heatingBackup.consumedEnergy);
+    // The pump of the ground belongs to the machine and is booked with its two services (§8.17.3.7, Eq. 1055).
+    const groundSource = groundHour?.finish(machine);
     const tank = storage.finishHour(plan, machine.ecs.suppliedEnergy, machine.ecs.remainingEnergy);
     const previousRecovery = recovered(input.previous.tank.recoveredForNextHour,
       input.previous.secondaryRecoveredForNextHour);
     const nextRecovery = recovered(tank.recoveredForNextHour, secondaryHour.recoveredForNextHour);
     const checkpoint: ResidentialSharedHpStorageCheckpoint = Object.freeze({ endHour: input.endHour,
-      tank: tank.checkpoint, secondaryRecoveredForNextHour: secondaryHour.recoveredForNextHour });
+      tank: tank.checkpoint, secondaryRecoveredForNextHour: secondaryHour.recoveredForNextHour,
+      ...(groundSource === undefined ? {} : { ground: groundSource.state }) });
     return Object.freeze({ endHour: input.endHour, groupId: storage.groupId, generationId: storage.generationId,
       generatorId: storage.generatorId, assemblyId: storage.assemblyId,
       ambient, demand, secondary: secondaryHour, plan, uncorrectedEcsPoint, chargeTemperature, machine, ...(heatingBackup === undefined ? {} : { heatingBackup }),
-      tank, checkpoint, injectedPreviousRecovery: previousRecovery, recoveredForNextHour: nextRecovery,
-      electricity: Object.freeze({ heating: heatingElectricity,
-        ecs: tank.integratedBackup === undefined ? machine.ecs.consumedEnergy
-          : wattHours(machine.ecs.consumedEnergy + tank.integratedBackup.consumedEnergy), distributionAuxiliary: input.heatingDemand.distributionAuxiliaryElectricity }),
+      ...(groundSource === undefined ? {} : { groundSource: groundSource.hour }), tank, checkpoint, injectedPreviousRecovery: previousRecovery, recoveredForNextHour: nextRecovery,
+      electricity: Object.freeze({ heating: withGroundPump(heatingElectricity, groundSource?.hour.pumpHeatingWh),
+        ecs: withGroundPump(tank.integratedBackup === undefined ? machine.ecs.consumedEnergy
+          : wattHours(machine.ecs.consumedEnergy + tank.integratedBackup.consumedEnergy), groundSource?.hour.pumpEcsWh), distributionAuxiliary: input.heatingDemand.distributionAuxiliaryElectricity }),
       service: Object.freeze({ heatingFresh: input.heatingDemand.network.generationFreshRequest,
         heatingRequestedIncludingCarry: input.heatingDemand.requestedHeatingIncludingCarry,
         heatingSupplied, heatingCarry,
@@ -220,7 +233,7 @@ export function prepareResidentialSharedHpStorageHour(system: ResidentialSharedH
       temperatureConvention: storage.temperatureConvention });
   };
   return Object.freeze({
-    ...(typologyResolution.provenance === undefined ? {} : { heatingEmitterTypologyProvenance: typologyResolution.provenance }), systemKind: system.kind,
+    ...(typology === undefined ? {} : { heatingEmitterTypologyProvenance: typology }), systemKind: system.kind,
     ...(lengthResolution.provenance === undefined ? {} : { heatedPipeLengthProvenance: lengthResolution.provenance }),
     assemblyId: storage.assemblyId,
     tankId: storage.tankId, groupId: storage.groupId, generationId: storage.generationId,

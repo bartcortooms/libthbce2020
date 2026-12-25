@@ -3,11 +3,11 @@
 This page says how each component was checked. **Reader, reviewer and judge mean AI agents here**, language models of one family. They worked apart from each other, but they can share a mistake. No review by a person is recorded.
 
 <!-- checked: written by tools/coverage.py -->
-- **Read blind:** 345 of 346 components, all but demand-of-a-group-on-the-generators.
-- **Reviewed:** 345 of 346 components, all but reference-area.
-- **Planted errors:** the tests notice every one in 249 components. In the others the column says how many they miss.
-- **Implemented blind:** 344 of 346 components, all but electricity-of-one-machine and reference-area.
-- **Compared with the library in `src/`:** 120 components, some of them in part. For the other 226 the library has nothing to compare, or nobody compared.
+- **Read blind:** 355 of 356 components, all but demand-of-a-group-on-the-generators.
+- **Reviewed:** 355 of 356 components, all but reference-area.
+- **Planted errors:** the tests notice every one in 256 components. In the others the column says how many they miss.
+- **Implemented blind:** 354 of 356 components, all but electricity-of-one-machine and reference-area.
+- **Compared with the library in `src/`:** 120 components, some of them in part. For the other 236 the library has nothing to compare, or nobody compared.
 <!-- end -->
 
 **Not checked at all:**
@@ -29,7 +29,7 @@ This page says how each component was checked. **Reader, reviewer and judge mean
 
 ## The edition
 
-We read the official PDF of Annexe III, consolidated to 19 March 2026, SHA-256 `13c1aad3…`. On 23 December 2026 it was byte for byte the file on the ministry's site. Every formula was read from images of its pages. Two components come from another official document, the Règles Th-Bat in the version of 29 April 2026, to which Annexe III refers, and greenhouse-gas-of-energy comes from Annexe II. Each component names its source.
+We read the official PDF of Annexe III, consolidated to 19 March 2026, SHA-256 `13c1aad3…`. On 23 December 2026 it was byte for byte the file on the ministry's site. Every formula was read from images of its pages. Twelve components come from another official document, the Règles Th-Bat in the version of 29 April 2026, to which Annexe III refers, and greenhouse-gas-of-energy comes from Annexe II. Each component names its source.
 
 **It is not the whole law.** The [order of 4 November 2026](https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000055088913) amends Annexe III too, and the ministry's PDF does not contain it yet. According to its title and the trade press it concerns digital radiators, in part 16. We have not read its text, so we cannot confirm that the components below are unaffected.
 
@@ -204,6 +204,8 @@ The same house was also calculated with a machine that cools, with a buffer tank
 | [supply-fan](components/supply-fan.yaml), homes | 133, 155, 640, 643–646, 656, 662–672, 779 | Two readers, 48 cases | Yes, then corrected | 0 of 594 | Python, agrees | Has no system that only blows air in. Its unit for both directions gives the same in 20 cases that can be compared |
 | [extract-ventilation-of-a-dwelling](components/extract-ventilation-of-a-dwelling.yaml) | 132, 154, 387, 389, 403, 412, 419, 421–422, 424, 428, 430, 775, Tables 57–60; repeats 166 | Two readers, 36 cases | Yes, then corrected | 0 of 590 | Python, agrees (a second program, written from the final version) | Agrees where both calculate. It has no extraction at low pressure. It refuses an outlet whose normal and high flow differ, a normal flow below 0 and an assessment without flow, and lets a project give its own share of ducts with the default area |
 | [fans-of-the-emitters](components/fans-of-the-emitters.yaml) | 811–816 | One reader, 67 cases | Yes, then corrected | 1 of 397 | Python, agrees | Has none, and refuses emitters with fans |
+| [fixed-slats-and-daylight](components/fixed-slats-and-daylight.yaml) | Th-Bat rules, formulas 210–213, 216, 218–224, Tables 43–45, 48, 49, 51 | The same reader, 24 cases, and 21 more through the program of that reader. All hours are invented | Yes, then corrected | 0 of 3,421 | Python, agrees | Not compared |
+| [fixed-slats-and-sunlight](components/fixed-slats-and-sunlight.yaml) | Th-Bat rules, formulas 173–180, 201, 203–209, Tables 28–30, 34–36, 38 | The same reader, 31 cases, 2 of them for a window without slats or shade, and 21 more through the program of that reader. All hours are invented: the weather of Tours was not at hand | Yes, then corrected | 2 of 4,493, one of them a value in a table, which two transcriptions confirm | Python, agrees | Not compared |
 | [floor-area-shares-of-a-generation](components/floor-area-shares-of-a-generation.yaml) | 988–989 | The readers of demand-shares-of-a-generation, 7 cases | Yes, then corrected | 0 of 10 | Python, agrees | Has none |
 | [flow-of-hot-water-draws](components/flow-of-hot-water-draws.yaml) | 1866–1873, 1928–1929; repeats 1809, 1884–1885 | One reader, 21 cases | Yes, twice, then corrected | 0 of 204 | Python, agrees | Has none |
 | [gas-radiator](components/gas-radiator.yaml), radiators, panels and radiant tubes | 1099, 1102, 1120–1121, 1124, 1128, 1132–1137, 1148–1149, 1151–1152, 1154–1156, 1164, 1166–1172, in part, Tables 125, 126, 129 and 130 | One reader, 18 cases | Yes, twice, then corrected | 17 of 968, since then covered; the full run was not repeated | Python, agrees | Has none |
@@ -281,6 +283,8 @@ The same house was also calculated with a machine that cools, with a buffer tank
 | [permission-to-cool-with-the-ground](components/permission-to-cool-with-the-ground.yaml) | 1598–1604, 1635 | One reader, 95 cases | Yes, then corrected | 1 of 295 | Python, agrees | Has none |
 | [pipes-between-groups](components/pipes-between-groups.yaml) | 888–891, 895, 897–898, 900, 903, 906–907, 918–921, 928; repeats 904–905, 1977 | One reader, 24 cases | Yes, then corrected | 0 of 355 | Python, agrees | Has one network for one group: agrees there |
 | [pipes-to-the-hot-water-substations](components/pipes-to-the-hot-water-substations.yaml) | 2864, 2880–2885, 2887–2891; repeats 2812–2823 | One reader, 20 cases | Yes, then corrected | 0 of 267 | Python, agrees | Has none |
+| [projecting-shade-and-daylight](components/projecting-shade-and-daylight.yaml) | Th-Bat rules, formulas 210–213, 216–217, Tables 43, 46, 47 | The same reader, 15 cases, and 12 more through the program of that reader. In 9 of these the window leans, for which the reader would give no result | Yes, then corrected | 1 of 8,421 | Python, agrees | Not compared |
+| [projecting-shade-and-sunlight](components/projecting-shade-and-sunlight.yaml) | Th-Bat rules, formulas 173–180, 201–202, Tables 28, 31–33 | One reader, 15 cases, and 12 more that the author ran through the program of that reader | Yes, then corrected | 8 of 8,679, 7 of them values in tables, which two transcriptions confirm | Python, agrees | Not compared |
 | [pumps-of-cooling-with-the-ground](components/pumps-of-cooling-with-the-ground.yaml) | 1604, 1624, 1629–1631, 1644–1645 | One reader, 49 cases | Yes, then corrected | 1 of 82 | Python, agrees | Has none |
 | [ratio-psi](components/ratio-psi.yaml) | 440, and the Th-Bat rules, p. 19 | One reader, 9 cases, which the author of the component had seen before writing it | Yes, then corrected | 0 of 7 | Python, agrees | Agrees |
 | [recovered-losses](components/recovered-losses.yaml) | 2355–2365 | One reader, 22 cases | Yes, then corrected | 0 of 1,586 | Python, agrees | Agrees where both calculate. It knows one generation for one group |
@@ -356,6 +360,12 @@ The same house was also calculated with a machine that cools, with a buffer tank
 | [variable-tank-losses](components/variable-tank-losses.yaml) | 1767, 3116–3124 | One reader, 14 cases | Yes, then corrected | 2 | Python, agrees | Has none |
 | [variable-tank-refill](components/variable-tank-refill.yaml) | 3099–3100, 3129–3131, 3133; repeats 3132 | One reader, 12 cases | Yes, then corrected | 0 | Python, agrees except for one refusal added later | Has none |
 | [venetian-blinds](components/venetian-blinds.yaml) | 176, 178–179, 181, 184–185, 194–197, 202, 205, Figures 34, 41–43, 46, 47, Table 34 | One reader, 141 cases | Yes, then corrected | 1 of 1,504 | Python, agrees | Agrees for homes with manual blinds. It has no automatic control for these blinds |
+| [veranda-fill-junction](components/veranda-fill-junction.yaml) | Th-Bat rules, formulas 149–152 | One reader, 4 cases | Yes, then corrected | 0 of 24 | Python, agrees | Not compared |
+| [veranda-mean-transmittance](components/veranda-mean-transmittance.yaml) | Th-Bat rules, formula 147 | One reader, 3 cases | Yes | 0 of 3 | Python, agrees | Not compared |
+| [veranda-polycarbonate](components/veranda-polycarbonate.yaml) | Th-Bat rules, formulas 31, 32, 157, 172 | One reader, 2 cases | Yes, then corrected | 0 of 71 | Python, agrees | Not compared |
+| [veranda-profile-bridge](components/veranda-profile-bridge.yaml) | Th-Bat rules, formulas 153, 154 | One reader, 3 cases, one of them also as printed | Yes | 0 of 16 | Python, agrees | Not compared |
+| [veranda-wall](components/veranda-wall.yaml) | Th-Bat rules, formulas 148, 158, 159, 168–170 | One reader, 11 cases | Yes, then corrected | 0 of 524 | Python, agrees, before a margin for rounded areas and a refusal of too much light were added | Not compared |
+| [veranda-window-junction](components/veranda-window-junction.yaml) | Th-Bat rules, formulas 155, 156, Tables 22 and 23 | One reader, 2 cases and both tables | Yes, then corrected | 0 of 72 | Python, agrees | Not compared |
 | [ventilation-by-opening-windows](components/ventilation-by-opening-windows.yaml) | 133, 162–164, 715–718 | One reader, 3 cases | Yes, then corrected | 6 of 75, all constants of the density of air or seconds in an hour | Python, agrees | Has none |
 | [ventilation-flows-outside-homes](components/ventilation-flows-outside-homes.yaml) | 132, 154, 383–386, 400–402, 412–413, 419–420, 424–425, 428–431, 775; repeats 166 | One reader, 29 cases | Yes, then corrected | 21 of 513 | Python, agrees | Has none |
 | [warm-air-heater](components/warm-air-heater.yaml) | 1086–1088, 1092, 1094–1095, 1097–1099, 1102, 1119–1127, 1129–1131, 1136–1137, 1147–1156, 1164–1172 | One reader, 64 cases | Yes, then corrected | 4 of 2,290 | Python, agrees | Has none |

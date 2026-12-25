@@ -243,6 +243,15 @@ it('the year in the page comes back byte for byte', () => {
 
 describe('what stands under and against a house', () => {
   const drawn = plan => modelOf(describedMassing(describedBy({ own: write({ place: '49', storeys: 'two', plan }) })))
+  it('draws what stands out above a window and beside it, just past it', () => {
+    const { pieces } = drawn('e1000k.n800k.w1000k.s800k_w35_gw0-300-140-125-90o80-30l50-10_t'),
+      faces = pieces.filter(piece => piece.id === 'window:0' && piece.stuff === 'trim' && facing(piece.points)[2] > 0.9)
+    // The fin: 0.10 × 0.50 m. The overhang: from 0.15 m past the fin to 0.15 m past the window, 0.80 m deep.
+    expect(faces.map(areaOf)).toEqual([0.1 * 0.5, (1.4 + 0.1 + 0.1 + 0.3) * 0.8].map(value => expect.closeTo(value, 9)))
+    // Its underside is 0.30 m above the window, whose top is at 2.15 m.
+    expect(Math.min(...faces[1].points.map(([, , z]) => z)) - 0.12).toBeCloseTo(2.45, 9)
+    for (const [, y] of faces.flatMap(({ points }) => points)) expect(y).toBeLessThanOrEqual(1e-9)
+  })
   it('ends the garage at the floor of the rooms on it, without eaves', () => {
     const { pieces } = drawn('e600k.n900k.w600k.s900k_w35_u0-0.e1100k.n900k.w1100k.s900k_c1-0-900-550.f.n_g'),
       flat = pieces.filter(({ points }) => points.every(([, , z]) => Math.abs(z - points[0][2]) < 1e-9)),

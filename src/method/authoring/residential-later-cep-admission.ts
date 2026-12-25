@@ -219,6 +219,39 @@ const equalSlopes = (first: Slope, second: Slope, windows: readonly Window[]) =>
 };
 
 /** Closed key set of one `equivalentMaskBays` declaration. */
+/**
+ * AMB-152. A bay whose factors have a projecting shade or fixed slats in them, with fins, an inside corner or an overhang beside that
+ * shade. ✅ Tables 39 and 52, first row: the correction for the angle of the sun is 1 for both.
+ */
+function assessFixedShadeMaskBay(window: Window, path: string, inventory: ResidentialCepAssembledEnvelope2026['equivalentMaskBays'],
+  sourceFor: (path: string, componentId: string) => Reason | undefined): Reason | undefined {
+  const isProtected = window.pmType !== undefined;
+  if (isProtected && (!isSupportedShutter(window) || window.hasSecondPM !== false)) {
+    return boundary([`${path}.pmType`], 'Beside a fixed shade only one shutter or roller blind is admitted.');
+  }
+  try {
+    validateWindowRevealNearMask(window.revealNearMask!, window.inclination, `Window ${window.id}`);
+    validateWindowRevealAndBareBayGeometry(window.revealNearMask!, window.bareLight!, `Window ${window.id}`);
+  } catch (error) {
+    return boundary([`${path}.revealNearMask`], `Invalid masks beside a fixed shade: ${String(error)}.`);
+  }
+  const at = Array.isArray(inventory) ? inventory.findIndex(item => item?.windowId === window.id && item.windowPath === path) : -1;
+  if (at < 0) return boundary(['cep.thermalInputRoute.equivalentMaskBays'], 'Declare how the factors of this bay were made.');
+  const entry = inventory![at], itemPath = `cep.thermalInputRoute.equivalentMaskBays[${at}]`, basis = 'FIXED_SHADE_IN_FACTORS_FRIV_1';
+  const unknownKey = Object.keys(entry).find(key => !EQUIVALENT_MASK_BAY_KEYS.includes(key));
+  if (unknownKey !== undefined) return mismatch([`${itemPath}.${unknownKey}`], 'Unknown equivalent-mask bay declaration field.');
+  if (entry.solarFactorBasis !== basis) return boundary([`${itemPath}.solarFactorBasis`], 'The solar factors of this bay have its fixed shade in them.');
+  if (entry.protectedFactorBasis !== (isProtected ? basis : undefined)) {
+    return boundary([`${itemPath}.protectedFactorBasis`], 'With a shutter, and only then, declare that the protected factors have the fixed shade in them.');
+  }
+  for (const field of [`${itemPath}.solarFactorBasis`, ...(isProtected ? [`${itemPath}.protectedFactorBasis`] : []), `${path}.bareLight`,
+    ...['physicalInstallation', 'head', 'left', 'right', 'fixedShade'].map(slot => `${path}.revealNearMask.${slot}`)]) {
+    const missing = sourceFor(field, window.id);
+    if (missing !== undefined) return missing;
+  }
+  return undefined;
+}
+
 const EQUIVALENT_MASK_BAY_KEYS = ['windowId', 'windowPath', 'solarFactorBasis', 'protectedFactorBasis'];
 /**
  * REQ-071/028/033/041. Check one bay with equivalent masks that include its contour.
@@ -241,6 +274,7 @@ function assessEquivalentMaskBay(window: Window, index: number,
   if (reveal.physicalInstallation !== 'overhang' && reveal.physicalInstallation !== 'lateral-and-overhang' && reveal.physicalInstallation !== 'lateral-only') {
     return boundary([`${path}.revealNearMask.physicalInstallation`], 'Declare the actual physical lateral/overhang installation.');
   }
+  if (reveal.fixedShade !== undefined) return assessFixedShadeMaskBay(window, path, inventory, sourceFor);
   const lateralOnly = reveal.physicalInstallation === 'lateral-only';
   const light = window.bareLight;
   if (light?.kind !== 'product-tlw' || light.integration?.kind !== 'transparent' ||

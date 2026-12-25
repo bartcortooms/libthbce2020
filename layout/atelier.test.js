@@ -484,7 +484,7 @@ describe('The example and the house of the visitor', () => {
     expect(await page.locator('#toast').innerText()).toMatch(/Votre maison d’avant \([\s\S]+a été remplacée/)
     await page.getByRole('button', { name: 'Annuler', exact: true }).click()
     await calculated(page)
-    expect(await headline(page)).toMatch(/^Estimation\s: /)
+    expect(await headline(page)).toMatch(/^Trop tôt pour dire /)
     expect(errors).toEqual([])
     await close()
   })
@@ -1007,7 +1007,9 @@ describe('The visitor’s own house', () => {
     await page.locator('[data-key="described"]').click()
     expect(await other(page)).toBe('L’exemple')
     // One answer of its own: the place. The rest is counted as assumed.
-    expect(await page.locator('#verdict').innerText()).toMatch(/\d+ valeurs supposées/)
+    await fromMenu(page, 'own')
+    expect(await page.locator('.ownHead').innerText()).toMatch(/\d+ valeurs supposées/)
+    await page.locator('[data-key="described"]').click()
     // How close it is opens in the column, whole.
     await page.locator('.exactly summary').click()
     const note = await page.locator('.exactly .readings').boundingBox()
@@ -1303,7 +1305,7 @@ describe('The plan of the visitor’s house', () => {
         await page.locator('#plan-garage-height').press('Enter')
         expect(await page.locator('.planSide .bad').innerText()).toMatch(/étage|upper floor/)
         // A plan sounds no surer than the short questions.
-        expect(await page.locator('h1').innerText()).toMatch(/^Estima/)
+        expect(await page.locator('h1').innerText()).toMatch(/^(Trop tôt pour dire|Too early to say) /)
         await part('done').click()
         await calculated(page)
         expect(await page.locator('.honest').innerText()).toMatch(/n’est pas mesuré|is not measured/)
@@ -1883,6 +1885,83 @@ describe('A year that cannot be calculated', () => {
     expect(await page.locator('#busy').innerText()).toBe('')
     await context.close()
   })
+})
+
+describe('Another house', () => {
+  const figures = page => page.locator('#tabs').innerText()
+  /** Holds back every calculation, or lets it fail, from the moment it is asked for. */
+  const hold = page =>
+    page.addInitScript(() => {
+      const send = Worker.prototype.postMessage
+      window.mode = ''
+      window.held = []
+      Worker.prototype.postMessage = function (...message) {
+        if (window.mode === 'hold') window.held.push(() => send.apply(this, message))
+        else if (window.mode === 'fail') setTimeout(() => this.onerror?.({ message: 'No memory left' }))
+        else send.apply(this, message)
+      }
+      window.release = () => {
+        window.mode = ''
+        for (const go of window.held.splice(0)) go()
+      }
+    })
+  for (const size of [widths[0], widths[2]])
+    it(`${size[0]} px: shows nothing of the house before until its own year is there`, { timeout: 90000 }, async () => {
+      const context = await browser.newContext({ viewport: { width: size[0], height: size[1] } }),
+        page = await context.newPage()
+      page.setDefaultTimeout(10000)
+      await hold(page)
+      await page.goto(address)
+      await calculated(page)
+      const before = await figures(page)
+      // A change to the same house keeps its figures.
+      await page.evaluate(() => (window.mode = 'hold'))
+      if (isPhone(size[0])) await openSettings(page)
+      await openRow(page, 'inertia')
+      await page.getByRole('radio').first().click()
+      expect(await page.locator('body').getAttribute('data-stale')).toBe('true')
+      expect(await page.locator('h1').innerText()).not.toMatch(/^Calcul/)
+      expect(await page.locator('.absent.first').count()).toBe(0)
+      await toFiles(page)
+      await page.locator('#open-file').setInputFiles(study('autre.xml'))
+      expect(await page.locator('.absent.first').innerText()).toMatch(/L’année se calcule/)
+      for (const words of before.match(/\d[\d\u202f ]*,\d/g) ?? []) expect(await figures(page)).not.toContain(words)
+      await page.evaluate(() => window.release())
+      await calculated(page)
+      expect(await page.locator('.absent').count()).toBe(0)
+      await context.close()
+    })
+  it(
+    'that cannot be calculated leads back to the one before, also from its description',
+    { timeout: 90000 },
+    async () => {
+      const context = await browser.newContext({ viewport: { width: 1280, height: 800 } }),
+        page = await context.newPage()
+      page.setDefaultTimeout(10000)
+      await hold(page)
+      await page.goto(address)
+      await calculated(page)
+      const line = await page.locator('h1').innerText()
+      await page.evaluate(() => (window.mode = 'fail'))
+      await fromMenu(page, 'entry')
+      await expect.poll(() => page.locator('#busy').innerText()).toContain('No memory left')
+      expect(await page.locator('#busy').innerText()).not.toContain('maison d’avant')
+      await page.evaluate(() => (window.mode = ''))
+      await page.locator('#busy button').last().click()
+      await calculated(page)
+      expect(await page.locator('h1').innerText()).toBe(line)
+      // A file has no figures of its own: the place of the picture says it, and leads back as well.
+      await page.evaluate(() => (window.mode = 'fail'))
+      await toFiles(page)
+      await page.locator('#open-file').setInputFiles(study('autre.xml'))
+      await expect.poll(() => page.locator('.absent.first').innerText()).toContain('No memory left')
+      await page.evaluate(() => (window.mode = ''))
+      await page.locator('.absent.first .second').click()
+      await calculated(page)
+      expect(await page.locator('h1').innerText()).toBe(line)
+      await context.close()
+    }
+  )
 })
 
 describe('While a year is calculated', () => {
@@ -2843,12 +2922,58 @@ describe('An estimate', () => {
     const { page, close } = await visit(widths[2])
     await fromMenu(page, 'entry')
     await calculated(page)
-    expect(await headline(page)).toMatch(/^Estimation\s: trop de valeurs supposées pour conclure$/)
+    expect(await headline(page)).toMatch(/^Trop tôt pour dire si la maison respecte ses plafonds$/)
     for (const words of await page.locator('.tab .standing').allInnerTexts())
       expect(words).toMatch(/^Sous ou au-dessus (du plafond )?de /)
     expect(await page.locator('.tab .gauge i:not(.plain, .limit)').count()).toBe(0)
     await close()
   })
+  for (const size of [widths[0], widths[2]])
+    it(
+      `${size[0]} px: has one next step until it can conclude, and never asks what is answered`,
+      { timeout: 120000 },
+      async () => {
+        const { page, errors, close } = await visit(size),
+          next = page.locator('[data-key="next"]'),
+          // What the rail holds stays on the screen, whatever the page scrolled.
+          figures = () => page.locator('#tabs').evaluate(node => node.offsetTop),
+          question = async () => {
+            await next.click()
+            return page.locator(isPhone(size[0]) ? '#aside .sideHead h2' : '#aside .choose h2').innerText()
+          }
+        await fromMenu(page, 'entry')
+        await calculated(page)
+        await page.locator('[data-key="described"]').click()
+        const at = await figures(),
+          leave = async () => {
+            if (isPhone(size[0])) await page.locator('#aside .close').click()
+          }
+        // Left without an answer, a question makes place for another one.
+        const left = await question()
+        await leave()
+        const seen = []
+        for (let turn = 0; turn < 11; turn++) {
+          const name = await question()
+          expect(seen).not.toContain(name)
+          seen.push(name)
+          await page.locator('#aside [data-key="known"]').click()
+          await leave()
+          expect(await figures()).toBe(at)
+        }
+        expect(seen.at(-1)).toBe(left)
+        await next.click()
+        // The hours of the tank are asked in the description, which opens there.
+        expect(await page.evaluate(() => document.activeElement.id)).toBe('own-recharge')
+        await page.locator('#own-recharge').selectOption('night')
+        await calculated(page)
+        await expect.poll(() => headline(page), { timeout: 40000 }).toMatch(/pour conclure$/)
+        // More answers do not help near a ceiling.
+        expect(await next.count()).toBe(0)
+        expect(await figures()).toBe(at)
+        expect(errors).toEqual([])
+        await close()
+      }
+    )
 })
 
 describe('The year chooses the time', () => {

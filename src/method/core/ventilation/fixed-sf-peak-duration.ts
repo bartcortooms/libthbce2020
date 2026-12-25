@@ -1,7 +1,8 @@
 /** REQ-054: explicit Table58 election for the existing one-mouth fixed SF route. */
 export type FixedSfPeakDuration = number | {
   readonly kind: 'SOURCE_TABLE58_FIXED_SF_PEAK_DURATION';
-  readonly control: 'MANUAL' | 'TIMED';
+  /** HUMIDITY_SWITCH: a fan that a humidity sensor sets to its high speed, without an assessment and without a timer (AMB-157). */
+  readonly control: 'MANUAL' | 'TIMED' | 'HUMIDITY_SWITCH';
   readonly operation: 'INDEPENDENT';
   readonly scope: 'SINGLE_ACTUAL_EXTRACTION_MOUTH';
   readonly source: string;
@@ -60,7 +61,7 @@ export function resolveFixedSfPeakDuration(value: unknown, owner: FixedSfDuratio
     choice[key] = descriptor.value;
   }
   if (choice.kind !== 'SOURCE_TABLE58_FIXED_SF_PEAK_DURATION') fail('.kind', 'Select the explicit Table58 fixed-SF duration election.');
-  if (choice.control !== 'MANUAL' && choice.control !== 'TIMED') fail('.control', 'Declare the actual MANUAL or TIMED control.');
+  if (choice.control !== 'MANUAL' && choice.control !== 'TIMED' && choice.control !== 'HUMIDITY_SWITCH') fail('.control', 'Declare the actual MANUAL, TIMED or HUMIDITY_SWITCH control.');
   if (choice.operation !== 'INDEPENDENT') fail('.operation', 'This carrier admits independent control only; linked or mixed operation requires a separately supported representation.');
   if (choice.scope !== 'SINGLE_ACTUAL_EXTRACTION_MOUTH') fail('.scope', 'This carrier requires one actual extraction mouth, without multi-mouth aggregate equivalence.');
   if (typeof choice.source !== 'string' || !choice.source.trim()) fail('.source', 'Attribute the actual single-mouth control declaration.');
@@ -89,7 +90,8 @@ export function resolveFixedSfPeakDuration(value: unknown, owner: FixedSfDuratio
     fail('.scope', 'Table58 election requires the matching actual individual-house fixed single-flow extraction mouth and owners.');
   if (fanOperand !== value)
     fail('', 'Resolve the actual owning fan duration declaration, not an unrelated election.');
-  const hoursPerWeek = choice.control === 'MANUAL' ? 14 : 7;
+  // AMB-157: 7 h is for a device with a timer. Any other has the default of the table, 14 h.
+  const hoursPerWeek = choice.control === 'TIMED' ? 7 : 14;
   const declaration: Exclude<FixedSfPeakDuration, number> = {
     kind: 'SOURCE_TABLE58_FIXED_SF_PEAK_DURATION', control: choice.control,
     operation: 'INDEPENDENT', scope: 'SINGLE_ACTUAL_EXTRACTION_MOUTH', source: choice.source,

@@ -10,10 +10,10 @@ This file is written by `tools/issues.py` from the `readings` of the components 
 
 | Kind | Meaning | Found |
 | --- | --- | --- |
-| Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 235 |
-| Contradictions | Two places in the text disagree | 1029 |
-| Gaps | The text does not say what to do, or leaves something undefined | 826 |
-| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 935 |
+| Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 238 |
+| Contradictions | Two places in the text disagree | 1040 |
+| Gaps | The text does not say what to do, or leaves something undefined | 862 |
+| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 956 |
 
 ## Errors
 
@@ -1158,6 +1158,15 @@ In 2012: Eq. 786, p. 438, is the same.
 
 Status: Shown from the units. No official correction known. We found no equation that uses the value.
 
+### Which angle turns the light of the sun into light on the slats?
+
+[Daylight through a window behind fixed slats](components/fixed-slats-and-daylight.yaml), `angle-in-formula-219` · Formula 219, p. 224, against Formula 218 on the same page and Formula 204, p. 210
+
+- `angle-of-the-light` **(chosen)**: The angle ω between the light and the line straight out of the wall, as in the part on sunlight.
+- `orientation-of-the-window`: The printed θ, which is the orientation of the window.
+
+Status: Pages 210 and 224 settle it.
+
 ### Is the greatest power the number of kilowatts, taken as watts?
 
 [Gas water heater, with or without a tank](components/gas-water-heater.yaml), `kilowatts-as-watts` · Eq. 1139, p. 722, against Table 123, p. 711
@@ -1930,6 +1939,15 @@ In 2012: Eqs. 982 and 983, p. 589, of the sheet on shared heating pipes give the
 
 Status: No official answer known.
 
+### Does an open cloth that stands straight out let in less direct light than an opaque sheet, as the table prints?
+
+[Daylight through a window below a projecting shade](components/projecting-shade-and-daylight.yaml), `open-cloth-that-darkens` · Table 46, p. 222, the last column for βpp = 90°
+
+- `as-printed` **(chosen)**: Yes. The printed values count.
+- `no-less-than-the-closed-cloth`: No. Where the value for the open cloth is below that for the closed one, the latter holds.
+
+Status: No official answer known.
+
 ### Over which equipment do the second sum of Eq. 2359 and the first sum of Eq. 2361 run?
 
 [Heat from pipes, tanks, pumps and fans that warms a group](components/recovered-losses.yaml), `indexes-of-the-sums` · Eq. 2359, p. 1338, and Eq. 2361, p. 1339
@@ -2244,6 +2262,15 @@ Status: Shown from the same step. No official correction known.
 - `start-of-the-hour`: By that at the start of the hour, θz_B(h−1), as Eq. 3108 prints.
 
 Status: No official correction known.
+
+### What is subtracted when the profile has a panel on both sides, as a rafter between two panes does?
+
+[Heat through a frame profile of a veranda](components/veranda-profile-bridge.yaml), `second-panel` · Formula 154, p. 182, with the paragraph below Formula 153, p. 181
+
+- `first-only`: Only the heat through the first panel, as printed.
+- `both` **(chosen)**: The heat through both panels.
+
+Status: No official answer known.
 
 ### From which column are the powers of the other two columns made?
 
@@ -7018,6 +7045,60 @@ In 2012: Eq. 876, pp. 523 and 524, and Table 77, p. 506, print the same.
 
 Status: Follows the equation. It hardly ever matters.
 
+### Which light factors do the slats of Figure 124 have, those of the formulas or those that the rules print for them?
+
+[Daylight through a window behind fixed slats](components/fixed-slats-and-daylight.yaml), `typical-slats` · Table 51, p. 226, against Formulas 223 and 224, p. 225
+
+- `printed-results` **(chosen)**: Those of Table 51.
+- `by-the-formulas`: Those of the formulas, with the transmissions of Table 50. The caller gives own for slats, and the weather.
+
+Status: No official answer known. The two differ by up to 0.10 for diffuse light.
+
+### Are the transmissions for light calculated with the reflection of light or of sunlight by the slats?
+
+[Daylight through a window behind fixed slats](components/fixed-slats-and-daylight.yaml), `which-reflection` · The text below Table 48, p. 224, « caractéristiques de réflexion énergétique »
+
+- `light` **(chosen)**: Of light. The caller gives transmissions for light.
+- `sunlight`: Of sunlight, as printed. The transmissions are then those of fixed-slats-and-sunlight.
+
+Status: No official answer known. No formula here uses the reflection.
+
+### Which factors do the slats of Figure 115 have, those of the formulas or those that the rules print for them?
+
+[Sunlight through a window behind fixed slats](components/fixed-slats-and-sunlight.yaml), `typical-slats` · Table 38, p. 212, against Formulas 208 and 209, p. 211
+
+- `printed-results` **(chosen)**: Those of Table 38.
+- `by-the-formulas`: Those of the formulas, with the transmissions of Table 37. The caller gives own for slats, and the weather.
+
+Status: No official answer known. The two differ by one step of 0.05 for diffuse sunlight.
+
+### The shares of direct, sky and ground sunlight should make up the whole. For some windows they do not. Are they corrected?
+
+[Sunlight through a window behind fixed slats](components/fixed-slats-and-sunlight.yaml), `shares-that-do-not-add-up` · Table 36, p. 211, with Table 28, p. 203
+
+- `as-printed` **(chosen)**: No. Each is used as printed.
+- `made-to-fit`: Yes. The rules do not say which of them is wrong, so this is not calculated here.
+
+Status: No official answer known. The effect is small.
+
+### From which tables does the effect of the reveal come?
+
+[Sunlight through a window behind fixed slats](components/fixed-slats-and-sunlight.yaml), `which-reveal-tables` · The last sentence of p. 211, « à partir du Tableau 44 et du Tableau 45 », against Tables 29 and 30, pp. 205 and 206
+
+- `tables-29-and-30` **(chosen)**: From Tables 29 and 30, those for sunlight.
+- `tables-44-and-45`: From Tables 44 and 45, as printed. They are for light and need the thickness of the wall. Not calculated here.
+
+Status: Table 38 and Formula 209 settle it.
+
+### Is the tilt α of the slats measured from the window or from the horizontal?
+
+[Sunlight through a window behind fixed slats](components/fixed-slats-and-sunlight.yaml), `angle-of-the-slats` · The definition on p. 65 against Figure 114, p. 209
+
+- `from-the-horizontal` **(chosen)**: From the horizontal, as the figure draws it. Slats that lie flat have 0°.
+- `from-the-window`: From the plane of the glass, as the definition says. Slats that lie flat have 90°.
+
+Status: No official answer known. No formula here uses the angle.
+
 ### Do served groups in another building count in the floor area over which the heat is shared?
 
 [Share of each group in the heat that a boiler room gives off to the building](components/floor-area-shares-of-a-generation.yaml), `groups-in-another-building` · Eq. 988, p. 666, against the description of the ratio in Table 110, p. 659
@@ -9683,6 +9764,24 @@ Status: No official answer known.
 
 Status: No official answer known.
 
+### Between no shade and one half as long as the window is high, from which value does the straight line start?
+
+[Sunlight through a window below a projecting shade](components/projecting-shade-and-sunlight.yaml), `no-shade-row` · Table 31, p. 207, the rows for length 0, against Table 29, p. 205
+
+- `own-row` **(chosen)**: From the row for length 0 of Table 31.
+- `reveal-table`: From Table 29, for a window with a reveal alone. Not calculated here.
+
+Status: No official answer known. Without effect from a length of one half on.
+
+### Is an opaque shade that stands straight out from the wall an overhang of Annexe III, or a projecting shade?
+
+[Sunlight through a window below a projecting shade](components/projecting-shade-and-sunlight.yaml), `opaque-horizontal-shade` · p. 205, « débords latéraux et/ou surplombs », against the columns τ = 0, βpp = 90° of Tables 31 and 32
+
+- `as-an-overhang` **(chosen)**: An overhang, if the window is vertical. It goes to shading-by-masks, hour by hour, and this component is not used.
+- `as-a-projecting-shade`: A projecting shade. This component gives its factor, and it is no mask.
+
+Status: No official answer known.
+
 ### Does a pump of constant speed use electricity in an hour in which no water flows?
 
 [Electricity of the pumps when the ground cools rooms](components/pumps-of-cooling-with-the-ground.yaml), `pump-of-constant-speed-without-flow` · Eq. 1629, p. 986, against the first sentence of the section, with Eq. 917, p. 602
@@ -11802,6 +11901,33 @@ Status: No official answer known.
 In 2012: Pages 263 and 283 are the same.
 
 Status: Pages 182 and 192 say the chosen option, pp. 194 and 212 speak for the other. No official answer known.
+
+### Is the light through the sheet reduced by 0.85?
+
+[A polycarbonate sheet of a veranda](components/veranda-polycarbonate.yaml), `correction-of-the-light` · Formula 172, p. 193, against Formula 33, p. 114
+
+- `reduced` **(chosen)**: Yes, in a veranda.
+- `not-reduced`: No, as for a sheet alone.
+
+Status: Formula 172 and the note on p. 193 are explicit for verandas. No official answer known on why the two differ.
+
+### May the thermal transmittance that a manufacturer declares replace the drawing?
+
+[A polycarbonate sheet of a veranda](components/veranda-polycarbonate.yaml), `declared-value` · Formula 157, p. 186, against §3.2.8.1, p. 113
+
+- `drawing` **(chosen)**: No. In a veranda it is calculated from a drawing.
+- `declared`: Yes, for a sheet with a CE mark and without hidden joints, turned to a horizontal value for a roof with the table on p. 113. The caller gives phi = U × dT × b_t.
+
+Status: No official answer known.
+
+### Is the beam between a vertical wall and the roof above it, with the same orientation, a corner?
+
+[Heat, sun and light through a wall or roof of an unheated veranda](components/veranda-wall.yaml), `corner-between-two-slopes` · The definition of the two kinds of node, p. 175, against the first sentence of the section and Figure 92, p. 177
+
+- `corner` **(chosen)**: Yes. Another orientation or another slope is enough.
+- `plain`: No. A corner needs another orientation and another slope.
+
+Status: The first sentence of the section and Figure 89 on p. 175 agree with us. No official answer known.
 
 ### Which calculations use this sheet?
 
@@ -16488,6 +16614,42 @@ In 2012: Table 77, p. 506, has the same values and limits.
 
 Status: No official answer known.
 
+### Which printed result for light holds for the typical slats if the wall is thinner than 5 cm and the window very small?
+
+[Daylight through a window behind fixed slats](components/fixed-slats-and-daylight.yaml), `typical-slats-in-a-thin-wall` · Table 51, p. 226, against « Si e < 5 cm », p. 220
+
+- `last-form` **(chosen)**: That of the last form, K = 5 or more, whatever its K.
+- `by-its-form`: That of its K, as for any other wall.
+
+Status: No official answer known. Rare. It concerns windows such as 30 cm by 30 cm in a wall of 4 cm.
+
+### Is a light factor exactly between two steps, such as 0.225, rounded up or down?
+
+[Daylight through a window behind fixed slats](components/fixed-slats-and-daylight.yaml), `half-way` · p. 223, the examples of rounding
+
+- `up` **(chosen)**: Up.
+- `down`: Down.
+
+Status: No official answer known.
+
+### Is a number exactly between two steps, such as 0.225, rounded up or down?
+
+[Sunlight through a window behind fixed slats](components/fixed-slats-and-sunlight.yaml), `half-way` · p. 209, the examples of rounding
+
+- `up` **(chosen)**: Up.
+- `down`: Down.
+
+Status: No official answer known.
+
+### What holds for slats that stand upright, that let light through or have holes, or that are thick?
+
+[Sunlight through a window behind fixed slats](components/fixed-slats-and-sunlight.yaml), `other-slats` · p. 209, with Figure 114
+
+- `not-covered` **(chosen)**: The method is not for them. The rules have no value.
+- `same-method`: The same method, with transmissions for these slats. The caller supplies them.
+
+Status: Page 209 for thick slats. For the others, no official answer known.
+
 ### Is the default electric power that at nominal power, or that of every hour?
 
 [Gas radiator, gas stove, radiant tube or radiant panel](components/gas-radiator.yaml), `auxiliaries-at-which-load` · Eq. 1124, p. 716, and Eq. 1137, p. 721
@@ -18716,6 +18878,97 @@ In 2012: The same equation (Eq. 967, p. 580) and introduction (p. 572).
 
 Status: No official answer known.
 
+### Which light factor has a material whose transmission and openness lie between the three that the table has?
+
+[Daylight through a window below a projecting shade](components/projecting-shade-and-daylight.yaml), `between-the-cloths` · Table 46, p. 222, with p. 219
+
+- `plane` **(chosen)**: The one straight surface through the three printed values. A cloth that lets 0.1 through, all by its holes, lies halfway between opaque and the open cloth.
+- `openness-at-any-transmission`: First between the two cloths by the openness alone, and then between opaque and that by the transmission. The same cloth then counts as half closed.
+
+Status: No official answer known.
+
+### Do the tables hold for a window that is not exactly vertical?
+
+[Daylight through a window below a projecting shade](components/projecting-shade-and-daylight.yaml), `windows-that-lean` · The heading « Baie verticale avec masque à projection fixe inclinée », p. 221, against p. 206
+
+- `from-60-degrees` **(chosen)**: Yes, from a slope of 60° on, as for the sun. Below 60° there is no value, and it is refused.
+- `vertical-only`: No. Only 90° counts. The caller refuses any other window.
+
+Status: No official answer known. A window that is exactly vertical is not concerned.
+
+### Which light factor holds below a shade if the wall is thinner than 5 cm?
+
+[Daylight through a window below a projecting shade](components/projecting-shade-and-daylight.yaml), `very-thin-wall` · p. 220, « Si e < 5 cm », against Tables 46 and 47, pp. 222 and 223
+
+- `by-its-form` **(chosen)**: That of its K, as for any other wall. For all but very small windows that is the last form in the tables.
+- `last-form`: That of the last form in the tables, whatever its K.
+- `no-reveal`: One without any effect of the wall. The tables have no such value, so this is not calculated here.
+
+Status: No official answer known. Rare, for few walls are so thin.
+
+### Which factor has a material whose transmission and openness lie between the three that the tables have?
+
+[Sunlight through a window below a projecting shade](components/projecting-shade-and-sunlight.yaml), `between-the-cloths` · Tables 31 and 32, pp. 207 and 208, with p. 203
+
+- `plane` **(chosen)**: The one straight surface through the three printed values. A cloth that lets 0.1 through, all by its holes, lies halfway between opaque and the open cloth.
+- `openness-at-any-transmission`: First between the two cloths by the openness alone, and then between opaque and that by the transmission. The same cloth then counts as half closed.
+
+Status: No official answer known.
+
+### Does the length of the shade change the factor for diffuse sunlight?
+
+[Sunlight through a window below a projecting shade](components/projecting-shade-and-sunlight.yaml), `length-in-the-diffuse-table` · Table 33, p. 208, against Table 47, p. 223, and Table 30, p. 206
+
+- `any-length` **(chosen)**: No. Table 33 holds for every shade, also for a very short one.
+- `grows-with-the-length`: Yes, up to half the height of the window. Without a shade Table 30 holds, from there on Table 33, and between them a straight line.
+
+Status: No official answer known. It matters most for a short shade.
+
+### Does it matter how far above the window the shade begins?
+
+[Sunlight through a window below a projecting shade](components/projecting-shade-and-sunlight.yaml), `distance-above-the-window` · Figure 113, p. 206, with Formula 202 and Tables 31 to 33
+
+- `no-effect` **(chosen)**: No. Only the length, the angle and the material count.
+- `lower-effect`: Yes, a shade high above the window shades less. The rules give no value for it, so this is not calculated here.
+
+Status: No official answer known.
+
+### Does it matter how wide the shade is?
+
+[Sunlight through a window below a projecting shade](components/projecting-shade-and-sunlight.yaml), `width-of-the-shade` · §3.3.2.3.2, p. 206
+
+- `no-effect` **(chosen)**: No.
+- `endless-only`: The tables are for a shade that goes on far beyond both sides of the window. A narrow one has no value.
+
+Status: No official answer known.
+
+### What if the window has a projecting shade and also fins beside it, or an overhang above it?
+
+[Sunlight through a window below a projecting shade](components/projecting-shade-and-sunlight.yaml), `fins-and-other-masks` · §3.3.2.3.2, pp. 205 and 206
+
+- `both-in-their-place` **(chosen)**: The shade counts here with the reveal. The fins or the overhang count in shading-by-masks, with their depth from the face of the wall, so without the reveal.
+- `masks-only`: The rule for fins and overhangs wins, and every factor here is 1. The shade is then lost.
+
+Status: No official answer known.
+
+### Does a reveal of less than 5 cm count when there is a shade?
+
+[Sunlight through a window below a projecting shade](components/projecting-shade-and-sunlight.yaml), `glass-near-the-outer-face` · p. 205, « si dpext < 5 cm », against Tables 31 to 33, pp. 207 and 208
+
+- `by-its-form` **(chosen)**: Yes, as its Ks says.
+- `as-flush`: No. The glass counts as flush, so the last column holds.
+
+Status: No official answer known.
+
+### Which transmission and openness has a shade that is made of slats, battens or a grid with gaps?
+
+[Sunlight through a window below a projecting shade](components/projecting-shade-and-sunlight.yaml), `shade-of-slats` · The definitions on pp. 65 and 66 and the line on τ and Co, p. 206
+
+- `as-measured` **(chosen)**: Those that a test or calculation by the named standards gives. The rules give no other way. Without such values this component cannot be used for it.
+- `share-of-the-gaps`: The share of the area that is open counts as both. The caller gives it.
+
+Status: No official answer known.
+
 ### Do the losses of the systems also warm the group in Th-D, the calculation of the summer indicator?
 
 [Heat from pipes, tanks, pumps and fans that warms a group](components/recovered-losses.yaml), `in-which-calculations` · §11.1, pp. 1333–1339, with §8.32.3.1, p. 993, and Figure 14, p. 101
@@ -20295,6 +20548,208 @@ Status: No official answer known. No effect with one buffer space or none.
 - `always`: Yes, as in the other three cases.
 
 In 2012: Eqs. 374 and 375, p. 284, have the same difference.
+
+Status: No official answer known.
+
+### Which share does the edge of a pane get when a sheet of polycarbonate is on the other side of the profile?
+
+[Extra heat where a pane or panel meets the frame of a veranda](components/veranda-fill-junction.yaml), `polycarbonate-on-the-other-side` · Formulas 149 to 152, p. 179, with note 1, p. 178
+
+- `all` **(chosen)**: All of the extra heat.
+- `half`: Half of it, as between two panes. The other half is left out, because Formula 148 has no term for the edge of polycarbonate.
+
+Status: No official answer known.
+
+### Which thermal transmittance is subtracted for a sheet of polycarbonate, if its U_t in Formula 148 includes a hidden joint?
+
+[Extra heat where a pane or panel meets the frame of a veranda](components/veranda-fill-junction.yaml), `transmittance-of-polycarbonate` · Formulas 149 to 152, p. 179, with pp. 113, 178 and 186
+
+- `without-the-joint` **(chosen)**: That of the sheet without a joint, as the drawing shows it.
+- `with-the-joint`: The U_t that veranda-wall takes, with the joint spread over the width of the sheet.
+
+Status: No official answer known.
+
+### How is the extra heat shared between a pane on one side and an opaque panel on the other?
+
+[Extra heat where a pane or panel meets the frame of a veranda](components/veranda-fill-junction.yaml), `a-pane-beside-a-panel` · Formulas 151 and 152, p. 179, which have two panes or two panels
+
+- `halves` **(chosen)**: Each edge gets half of it.
+- `one-by-one`: Two drawings, each with only one of them. Each edge gets the extra heat of its own drawing.
+
+Status: No official answer known.
+
+### What stands in the drawing for a window on the other side of the profile?
+
+[Extra heat where a pane or panel meets the frame of a veranda](components/veranda-fill-junction.yaml), `window-on-the-other-side` · Formula 149, p. 179, with §3.2.16.1.2.3, pp. 180 to 182
+
+- `no-heat-flow` **(chosen)**: A zone without heat flow, as in the drawing for the profile. other_side is then nothing.
+- `the-window`: The window itself. Its heat would then have to be subtracted too.
+
+Status: No official answer known.
+
+### For which slope is the thermal transmittance of a sheet in a sloping roof taken?
+
+[A polycarbonate sheet of a veranda](components/veranda-polycarbonate.yaml), `slope-of-the-sheet` · Formula 157, p. 186, with §3.2.8.1, p. 113, and p. 7
+
+- `horizontal-below-60-degrees` **(chosen)**: The value for a horizontal position, with heat that rises, if the slope is less than 60°, otherwise the vertical one.
+- `between-30-and-60-degrees`: A straight line between the two values from 30° to 60°, as Annexe III does for the windows of a house (Table 35, p. 228, and Eq. 207, p. 231).
+- `always-vertical`: The vertical value, for every slope.
+
+Status: No official answer known.
+
+### How thick is the panel that replaces a filling in the drawing?
+
+[Heat through a frame profile of a veranda](components/veranda-profile-bridge.yaml), `thickness-of-the-panel` · The first paragraph of §3.2.16.1.2.3, p. 180, with Figures 96 and 97, pp. 182 and 183
+
+- `as-the-filling` **(chosen)**: As thick as the filling that it replaces.
+- `free`: Any thickness.
+
+Status: No official answer known.
+
+### In which conditions are the solar factors of windows and panes taken, those for the energy use (C) or those for summer (E)?
+
+[Heat, sun and light through a wall or roof of an unheated veranda](components/veranda-wall.yaml), `conditions-of-the-solar-factor` · The list under Formula 159, p. 188, with note 1 of Tables 14 and 15, p. 74, and pp. 189 and 198
+
+- `summer-behind-a-blind` **(chosen)**: Without a blind those for the energy use, with a blind those for summer, in every calculation.
+- `energy-use`: Those for the energy use, with and without a blind.
+- `by-calculation`: As the first option, but in the calculation of summer comfort those for summer without a blind too. The component then runs twice.
+
+Status: No official answer known. For blinds the note on p. 74 speaks for all windows and does not name verandas.
+
+### Which factors with blinds has a window or pane that has no blind, in a wall where others have one?
+
+[Heat, sun and light through a wall or roof of an unheated veranda](components/veranda-wall.yaml), `parts-without-a-blind` · Formulas 159, p. 188, and 170, p. 192
+
+- `as-without-blinds` **(chosen)**: The same as without blinds.
+- `no-method`: None. The formulas are only for walls in which every window and pane has a blind.
+
+Status: No official answer known.
+
+### Which factor has a blind with slats, whose effect depends on the height of the sun?
+
+[Heat, sun and light through a wall or roof of an unheated veranda](components/veranda-wall.yaml), `blinds-with-slats` · The lists on pp. 188 and 192, against Table 15, p. 74
+
+- `declared` **(chosen)**: One value for sun at a right angle, which the project declares.
+- `by-the-sun`: A value for each height of the sun and position of the slats.
+
+Status: No official answer known.
+
+### For which slope are the thermal transmittances of windows and panes in a sloping roof taken?
+
+[Heat, sun and light through a wall or roof of an unheated veranda](components/veranda-wall.yaml), `slope-of-the-wall` · The list under Formula 148, p. 178, with pp. 7, 77 and 91
+
+- `horizontal-below-60-degrees` **(chosen)**: The value for a horizontal position if the slope is less than 60°, otherwise the vertical one.
+- `between-30-and-60-degrees`: A straight line between the two values from 30° to 60°, as Annexe III does for the windows of a house (Table 35, p. 228, and Eq. 207, p. 231).
+- `always-vertical`: The vertical value, for every slope.
+
+Status: No official answer known.
+
+### Is the edge of a pane or panel measured on the side where it is longer?
+
+[Heat, sun and light through a wall or roof of an unheated veranda](components/veranda-wall.yaml), `length-of-an-edge` · The definitions of lg and lp, p. 178, with those for windows, p. 77
+
+- `longer-side` **(chosen)**: Yes. It is the larger of the visible perimeters from both sides.
+- `shorter-side`: No. It is the perimeter of the area A_g or A_p, which is the smaller one.
+
+Status: No official answer known for verandas.
+
+### Which values has an opaque wall of the veranda that has no frame, such as a low wall of masonry?
+
+[Heat, sun and light through a wall or roof of an unheated veranda](components/veranda-wall.yaml), `wall-without-a-frame` · Formulas 148, 158 and 168, pp. 178 to 190, with §4.3.1.3.1, pp. 257 and 258
+
+- `as-a-panel` **(chosen)**: Those of a wall that is one opaque panel, with A_p = A_ue and no profile. A low wall under a frame is a panel of that wall.
+- `no-sun`: Its thermal transmittance, and 0 for the sun.
+
+Status: No official answer known.
+
+### How do the solar factors follow if a node is calculated as one value, which the note allows?
+
+[Heat, sun and light through a wall or roof of an unheated veranda](components/veranda-wall.yaml), `whole-node-as-one-value` · The note on p. 176, with Formulas 158 and 159, p. 188
+
+- `parts` **(chosen)**: The node is split into the profile and its junctions, as in Formula 148.
+- `one-value`: One linear value for the whole node, by NF EN ISO 12631. U_ue follows with psi_mt as that value and all junctions 0. The solar factors would then count the junctions too.
+
+Status: No official answer known.
+
+### What if a blind covers a sheet of polycarbonate?
+
+[Heat, sun and light through a wall or roof of an unheated veranda](components/veranda-wall.yaml), `blind-on-polycarbonate` · The first sentences of §3.2.16.2, p. 187, and §3.2.16.3, p. 191
+
+- `no-method` **(chosen)**: This wall cannot be calculated. Do not use the component.
+- `blind-ignored`: The sheet keeps its factors, as if it had no blind.
+
+Status: No official answer known.
+
+### Are the results rounded before the next formula uses them?
+
+[Heat, sun and light through a wall or roof of an unheated veranda](components/veranda-wall.yaml), `rounding` · The sentence on p. 76 that sends to §3.2.17, with Table 24, p. 194
+
+- `what-the-table-lists` **(chosen)**: What Table 24 lists is rounded when it is handed on: Ug to one decimal, Uw, Up, Uf and linear transmittances to two significant digits, widths in a drawing to three, areas and lengths to four decimals. The results here stay as they are.
+- `never`: Nothing is rounded.
+- `results-too`: The thermal transmittance of a wall gets two significant digits, as that of the whole veranda.
+
+Status: No official answer known. No formula changes.
+
+### Does a default value count once for each window at the profile, or once for the profile?
+
+[Extra heat where a window meets the frame of a veranda](components/veranda-window-junction.yaml), `default-for-each-window` · Tables 22 and 23, p. 185, with Formulas 148, p. 178, and 156, p. 184
+
+- `each-window` **(chosen)**: Once for each window. A post between two windows has it twice.
+- `each-profile`: Once for the profile. Each of two windows gets half of it.
+
+Status: No official answer known.
+
+### Which formula holds for a post or rail with a window on one side and a pane, panel or sheet on the other?
+
+[Extra heat where a window meets the frame of a veranda](components/veranda-window-junction.yaml), `window-beside-another-filling` · Formulas 155 and 156, pp. 183 and 184, with the sentences above them
+
+- `formula-155` **(chosen)**: Formula 155, with the other filling as the second panel. The window gets all of the extra heat.
+- `formula-156`: Formula 156 without a second frame. The window gets half of it.
+
+Status: No official answer known.
+
+### What does Formula 155 subtract on the side of the wall, if the profile touches a masonry wall?
+
+[Extra heat where a window meets the frame of a veranda](components/veranda-window-junction.yaml), `profile-against-a-wall` · Formula 155 and Figure 97, p. 183
+
+- `nothing` **(chosen)**: Nothing. l_p2 is 0, and the drawing lets no heat through the masonry.
+- `the-wall`: The heat through the masonry, with its width and its thermal transmittance.
+
+Status: No official answer known.
+
+### Which default holds for a post at an angle of 120° or more?
+
+[Extra heat where a window meets the frame of a veranda](components/veranda-window-junction.yaml), `wide-corner` · Table 23, p. 185, "Montant angle < 120°"
+
+- `as-a-post` **(chosen)**: The rows for a post.
+- `as-a-corner`: The rows for a corner below 120°.
+
+Status: No official answer known.
+
+### Which default holds for a rail between two windows, one above the other?
+
+[Extra heat where a window meets the frame of a veranda](components/veranda-window-junction.yaml), `rail-between-windows` · Table 23, p. 185, with Figure 90, p. 176
+
+- `as-a-post` **(chosen)**: The rows for a post.
+- `calculate`: None. The junction has to be calculated.
+
+Status: No official answer known.
+
+### Which default holds for a pair of windows that Table 23 does not list, such as two inside sliding windows with three leaves at a corner, for one window beside a pane at a corner, or for a fixed window under the plate?
+
+[Extra heat where a window meets the frame of a veranda](components/veranda-window-junction.yaml), `cases-without-a-row` · Table 23, p. 185
+
+- `calculate` **(chosen)**: None. The junction has to be calculated.
+- `the-highest`: The highest value of the tables, 0.30 W/(mK).
+
+Status: No official answer known.
+
+### Which default holds for a frame or window of wood or plastic, which needs no thermal break?
+
+[Extra heat where a window meets the frame of a veranda](components/veranda-window-junction.yaml), `frames-without-metal` · Tables 22 and 23, p. 185
+
+- `calculate` **(chosen)**: None. The junction has to be calculated.
+- `as-with-a-break`: That of a profile with a thermal break.
 
 Status: No official answer known.
 
@@ -25430,6 +25885,78 @@ In 2012: Eq. 876, pp. 523 and 524, prints the same.
 
 Status: Settled by Table 81. The number does not change.
 
+### Is a value between two printed results of Table 51 rounded to 0.05 too?
+
+[Daylight through a window behind fixed slats](components/fixed-slats-and-daylight.yaml), `between-the-printed-results` · p. 223, the sentence on rounding, with Table 51, p. 226
+
+- `rounded` **(chosen)**: Yes, like every factor for slats.
+- `not-rounded`: No. It stays as the straight line gives it.
+
+Status: No official answer known. The two differ by 0.025 at most.
+
+### Which numbers for light are rounded to 0.05?
+
+[Daylight through a window behind fixed slats](components/fixed-slats-and-daylight.yaml), `what-is-rounded` · p. 223, the sentence on rounding
+
+- `the-results` **(chosen)**: The two factors of wall and slats together, at the end.
+- `each-factor`: The factors of the slats alone too, before they are multiplied by those of the wall. This first rounding sends a half up and has no `marge`, also with the option down of half-way.
+
+Status: No official answer known.
+
+### Is a value between two printed results of Table 38 rounded to 0.05 too?
+
+[Sunlight through a window behind fixed slats](components/fixed-slats-and-sunlight.yaml), `between-the-printed-results` · p. 209, the sentence on rounding, with Table 38, p. 212
+
+- `rounded` **(chosen)**: Yes, like every factor for slats.
+- `not-rounded`: No. It stays as the straight line gives it.
+
+Status: No official answer known. The two differ by 0.025 at most.
+
+### Do the printed results also hold for slats of another size with the same proportions?
+
+[Sunlight through a window behind fixed slats](components/fixed-slats-and-sunlight.yaml), `which-slats-are-typical` · Figure 115, p. 212, with p. 209
+
+- `same-proportions` **(chosen)**: Yes, if the distance is twice the width, the tilt is 45°, the slats reflect 0.4 and the thickness is one fifteenth of the width.
+- `same-size`: No. Only for slats 15 cm wide, 1 cm thick and 30 cm apart.
+
+Status: Page 209 settles it.
+
+### Does the factor for diffuse sunlight behind the slats depend on the conditions?
+
+[Sunlight through a window behind fixed slats](components/fixed-slats-and-sunlight.yaml), `diffuse-factor-and-the-conditions` · Formulas 208 and 209, p. 211, against Table 36 on the same page
+
+- `by-the-conditions` **(chosen)**: Yes. Conditions E have their own shares of sky and ground.
+- `one-for-all`: No. The shares for conditions C hold for E too.
+
+Status: Page 211 settles it.
+
+### Which numbers are rounded to 0.05?
+
+[Sunlight through a window behind fixed slats](components/fixed-slats-and-sunlight.yaml), `what-is-rounded` · p. 209, the sentence on rounding
+
+- `the-results` **(chosen)**: The two factors of reveal and slats together, at the end.
+- `each-factor`: The factors of the slats alone too, before they are multiplied by those of the reveal. This first rounding sends a half up and has no `marge`, also with the option down of half-way.
+
+Status: No official answer known.
+
+### Do conditions E use the same year of weather as conditions C?
+
+[Sunlight through a window behind fixed slats](components/fixed-slats-and-sunlight.yaml), `weather-of-the-summer` · p. 210, with Table 35, p. 211
+
+- `same-year` **(chosen)**: Yes, the hours of June to August of the ordinary year of zone H2b.
+- `summer-comfort-weather`: No. They use the weather of the summer comfort calculation, with its hot spell. The caller gives it.
+
+Status: Page 210 says it, without speaking of a second set of data.
+
+### Which height has the sun in the plane across the slats when it stands behind the wall or exactly beside it?
+
+[Sunlight through a window behind fixed slats](components/fixed-slats-and-sunlight.yaml), `sun-behind-the-wall` · Formula 205, p. 210
+
+- `ninety-degrees` **(chosen)**: 90°, where the slats let nothing through.
+- `as-the-formula-gives`: That of the formula, below 0 behind the wall and without a value beside it.
+
+Status: Formula 204 settles it.
+
 ### Does the generation serve a group that gets its heat or cold only through an air handling unit?
 
 [Share of each group in the heat that a boiler room gives off to the building](components/floor-area-shares-of-a-generation.yaml), `groups-reached-by-air-only` · Eq. 988, p. 666, with p. 656
@@ -27756,6 +28283,87 @@ In 2012: The same sentence and average for shared heating pipes (Eqs. 979 and 98
 
 Status: The text itself settles it, though the table does not say it in so many words. FAQ RE2020 048 of the ministry (last changed on 19 June 2024) has the same rule for other networks.
 
+### What holds between two lengths, angles, forms or orientations of the tables for light?
+
+[Daylight through a window below a projecting shade](components/projecting-shade-and-daylight.yaml), `between-the-values` · §3.3.3.2, p. 219
+
+- `straight-line` **(chosen)**: A straight line, for each of them.
+- `nearest-value`: The nearest printed value, for the length, the angle of the shade, the form and the orientation. Halfway, the next one. The slope of the window in Table 43 keeps its straight line.
+
+Status: Page 219 settles it.
+
+### Which light factor has a shade that is longer than the window is high, that lets more than 0.2 through, or that hangs lower than 45° or points above 90°?
+
+[Daylight through a window below a projecting shade](components/projecting-shade-and-daylight.yaml), `beyond-the-tables` · §3.3.3.2, p. 219, with Tables 46 and 47, pp. 222 and 223
+
+- `end-of-the-table` **(chosen)**: That of the last printed value, for each of the four.
+- `refused`: None. The tables do not serve such a shade.
+
+Status: Page 219 settles it.
+
+### What holds between two lengths, angles, forms or orientations of the tables?
+
+[Sunlight through a window below a projecting shade](components/projecting-shade-and-sunlight.yaml), `between-the-values` · §3.3.2.3, p. 203
+
+- `straight-line` **(chosen)**: A straight line, for each of them.
+- `nearest-value`: The nearest printed value, for the length, the angle of the shade, the form and the orientation. Halfway, the next one. The slope of the window in Table 28 keeps its straight line.
+
+Status: Page 203 settles it.
+
+### Which factor has a shade that is longer than the window is high, that lets more than 0.2 through, or that hangs lower than 45° or points above 90°?
+
+[Sunlight through a window below a projecting shade](components/projecting-shade-and-sunlight.yaml), `beyond-the-tables` · §3.3.2.3, p. 203, with Tables 31 to 33, pp. 207 and 208
+
+- `end-of-the-table` **(chosen)**: That of the last printed value, for each of the four.
+- `refused`: None. The tables do not serve such a shade.
+
+Status: Page 203 settles it.
+
+### Is the correction for the reveal of the window (Tables 29 and 30) multiplied with that for the shade?
+
+[Sunlight through a window below a projecting shade](components/projecting-shade-and-sunlight.yaml), `reveal-and-shade` · Tables 31 to 33, pp. 207 and 208, against Tables 29 and 30, pp. 205 and 206
+
+- `in-the-tables` **(chosen)**: No. The tables for a shade hold the reveal already.
+- `multiplied`: Yes. The caller multiplies the two.
+
+Status: The tables settle it.
+
+### Is the shade also described as a near mask in the hourly calculation of Annexe III?
+
+[Sunlight through a window below a projecting shade](components/projecting-shade-and-sunlight.yaml), `near-masks-too` · §3.3.3.2.2, p. 219, and §3.3.2.3.2, p. 205, with Annexe III, §3.2.1, p. 34
+
+- `here-only` **(chosen)**: No. It counts here, and the hourly calculation knows nothing of it.
+- `both`: Yes, in both. The shade would then count twice.
+
+Status: Pages 205 and 219 settle it.
+
+### Which of the two sets of conditions C holds for a window, C-clim or C-ch?
+
+[Sunlight through a window below a projecting shade](components/projecting-shade-and-sunlight.yaml), `which-conditions-c` · The list of conditions, p. 70, with Tables 31 and 32
+
+- `by-the-rooms` **(chosen)**: C-clim if the rooms are cooled, and C-ch if they are not. The same in both calculations that use conditions C.
+- `by-the-calculation`: C-clim for the needs of every building, because they also count the cold that is missing, and by the rooms for the energy use only.
+
+Status: Page 70 settles it for the energy use. It does not name the needs.
+
+### Does each kind of sunlight get its own factor in the hourly calculation?
+
+[Sunlight through a window below a projecting shade](components/projecting-shade-and-sunlight.yaml), `direct-and-diffuse-apart` · The note on p. 197 and Formula 173, p. 198
+
+- `one-factor` **(chosen)**: No, except behind a venetian blind. The two are weighed once, with the shares of Table 28, and the result holds for all sunlight in all hours.
+- `apart`: Yes. The direct sunlight of each hour gets one and the diffuse the other. The hourly calculation has one solar factor for an ordinary window, so this is not calculated here.
+
+Status: Pages 197 to 199 settle it.
+
+### Is τ the transmission of sunlight or of visible light?
+
+[Sunlight through a window below a projecting shade](components/projecting-shade-and-sunlight.yaml), `which-transmission` · p. 206, with the lists of symbols on pp. 69 and 72
+
+- `sunlight` **(chosen)**: Of sunlight here, and of visible light in projecting-shade-and-daylight.
+- `visible-light`: Of visible light in both.
+
+Status: Pages 69 and 72 settle it.
+
 ### Over what does the sum run?
 
 [Heat lost through the thermal bridges per square metre of floor](components/ratio-psi.yaml), `sum-over-the-bridges` · Eq. 440, p. 1362, which adds up the groups and leaves the bridge l of ψl free
@@ -29570,6 +30178,42 @@ Status: Eqs. 49 to 53 (p. 62) settle it: the two always agree.
 In 2012: The list on p. 275 and Eqs. 372 to 375, pp. 283 and 284, are the same.
 
 Status: The text itself, by the equations and the tables.
+
+### Does a profile at the edge of the veranda, against the wall of the house, count in full?
+
+[Heat, sun and light through a wall or roof of an unheated veranda](components/veranda-wall.yaml), `profile-against-the-house` · The definition of Ψm,t* under Formula 148, p. 178, with Figures 90 and 92, pp. 176 and 177
+
+- `full` **(chosen)**: Yes. It is plain.
+- `half`: Half of it, because it holds something on one side only.
+
+Status: Page 178 settles it: the half is for a corner.
+
+### Is the area of a window that of its inner side, or the smaller of its two sides?
+
+[Heat, sun and light through a wall or roof of an unheated veranda](components/veranda-wall.yaml), `area-of-a-window` · The definition of Aw, p. 178, "la plus petite surface intérieure de la fenêtre [...] vue des deux côtés"
+
+- `smaller-side` **(chosen)**: The smaller of the areas seen from inside and from outside, with the fixed frame.
+- `inner-side`: The area seen from inside.
+
+Status: The definitions of Ag, Ap and At in the same list settle it.
+
+### Do the profiles and junctions count in U_ue, although Annexe III leaves the thermal bridges of the glazed space out?
+
+[Heat, sun and light through a wall or roof of an unheated veranda](components/veranda-wall.yaml), `bridges-beside-the-walls` · Formula 148, p. 178, with Annexe III, p. 125
+
+- `profiles-count` **(chosen)**: Yes. Only bridges that no wall has in its U_ue are left out, such as those at the ground and at the house.
+- `no-bridges`: No. U_ue has only the areas of the fillings.
+
+Status: Formula 148 is the only definition of the value that Eq. 115 takes. No official answer known.
+
+### Are the solar factors of panels and sheets, and the light transmission of sheets, in W/(m²K)?
+
+[Heat, sun and light through a wall or roof of an unheated veranda](components/veranda-wall.yaml), `units-of-the-factors` · The definitions of Sp and St, p. 188, and of TLt, p. 192
+
+- `without-unit` **(chosen)**: No. They are shares.
+- `as-printed`: Yes, as printed.
+
+Status: Settled by the formulas.
 
 ### Which flow enters through the windows?
 

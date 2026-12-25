@@ -1671,6 +1671,7 @@ function simulateDirectResidentialThC(input: DirectFamilyThCAnnualInput, trace?:
     executedVentilation: {
       kind: input.system.kind, systemId: input.system.systemId,
       fans: globalThis.structuredClone(input.system.fans),
+      ...('otherSystems' in input.system ? { otherSystems: globalThis.structuredClone(input.system.otherSystems) } : {}),
       airInlets: globalThis.structuredClone(input.airInlets),
       ...(input.system.kind === 'ASSESSED_HYGRO_RESIDENTIAL_SINGLE_FLOW_EXTRACTION'
         ? { assessment: globalThis.structuredClone(input.system.extract.assessment),
@@ -1828,6 +1829,7 @@ function simulateSharedResidentialThC(input: ResidentialSharedThCAnnualInput, tr
     executedVentilation: {
       kind: input.system.kind, systemId: input.system.systemId,
       fans: globalThis.structuredClone(input.system.fans),
+      ...('otherSystems' in input.system ? { otherSystems: globalThis.structuredClone(input.system.otherSystems) } : {}),
       airInlets: globalThis.structuredClone(input.airInlets),
       ...(input.system.kind === 'ASSESSED_HYGRO_RESIDENTIAL_SINGLE_FLOW_EXTRACTION'
         ? { assessment: globalThis.structuredClone(input.system.extract.assessment),

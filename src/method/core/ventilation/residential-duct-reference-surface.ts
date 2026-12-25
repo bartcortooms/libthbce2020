@@ -27,6 +27,15 @@ export function requireResidentialDuctReferenceSurface(system: unknown,
     supply?: { ducts?: { kind?: unknown; dwellingShab?: unknown } } };
   if (circuits.kind !== 'FIXED_RESIDENTIAL_SINGLE_FLOW_EXTRACTION' &&
       circuits.kind !== 'ASSESSED_HYGRO_RESIDENTIAL_SINGLE_FLOW_EXTRACTION' && circuits.kind !== 'FIXED_RESIDENTIAL_DOUBLE_FLOW') return;
+  const others = (system as { otherSystems?: unknown }).otherSystems;
+  if (Array.isArray(others)) others.forEach((unit: unknown, index) => {
+    if (unit === null || typeof unit !== 'object') return;
+    try { requireResidentialDuctReferenceSurface({ kind: circuits.kind, extract: (unit as { extract?: unknown }).extract }, owner); }
+    catch (error) {
+      if (!(error instanceof ResidentialDuctReferenceSurfaceError) || error.inputPath.startsWith('building.')) throw error;
+      throw new ResidentialDuctReferenceSurfaceError(`otherSystems[${index}].${error.inputPath}`, error.missing, error.message);
+    }
+  });
   const directions = circuits.kind === 'FIXED_RESIDENTIAL_DOUBLE_FLOW' ? ['extract', 'supply'] as const : ['extract'] as const;
   for (const direction of directions) {
     const ducts = circuits[direction]?.ducts;

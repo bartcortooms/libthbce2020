@@ -1,0 +1,75 @@
+// What a visitor can answer next to bring a described house closer to a conclusion: one open setting at a time, the one
+// that moves the undecided ceilings most first.
+import { effectOf } from './effects.ts'
+import { undecided } from './own-range.ts'
+import { hoursOpen } from './own-water.ts'
+import { phone } from './screen.ts'
+import { go, goOn, state } from './store.ts'
+import type { Home } from './effects.ts'
+import type { Decision } from './own.ts'
+import type { Figure } from './types.ts'
+
+/** The order until every choice is calculated: what most people know of their house first. */
+const usual: readonly Decision[] = [
+  'heat',
+  'wall',
+  'glass',
+  'roof',
+  'vent',
+  'shutters',
+  'water',
+  'inertia',
+  'q4',
+  'cooling',
+  'solar'
+]
+/** The open settings, from the widest effect on one of `figs`, the figures whose ceiling is on both sides. */
+export function openQuestions(home: Home, figs: readonly Figure[]): Decision[] {
+  const open = undecided(home.inputs).toSorted((a, b) => usual.indexOf(a) - usual.indexOf(b)),
+    reach = new Map<Decision, number>()
+  for (const key of open) {
+    const effects = figs.map(fig => effectOf(key, fig, home))
+    // An order of some of them would change with every year that comes in.
+    if (!effects.every(item => item?.whole)) return open
+    reach.set(key, Math.max(0, ...effects.map(item => item!.gain + item!.loss)))
+  }
+  return open.toSorted((a, b) => reach.get(b)! - reach.get(a)!)
+}
+/** Whether an answer can still help: a setting is open, or the hours of the tank are. */
+export const canAnswer = ({ inputs }: Home) => undecided(inputs).length > 0 || hoursOpen(inputs)
+
+/** Questions that the visitor left without an answer. They come back when the others are done. */
+const passed = new Set<string>()
+/** The question that the button opened last. A phone closes it before the next one is asked for. */
+let asked = ''
+export function pickNext(open: readonly Decision[], here: string, left: Set<string>): Decision | undefined {
+  if (open.includes(here as Decision)) left.add(here)
+  const fresh = open.find(key => !left.has(key))
+  if (fresh) return fresh
+  left.clear()
+  return open.find(key => key !== here) ?? open[0]
+}
+/** Opens the next question beside the picture, or over the foot of a phone. */
+export function openNext(figs: readonly Figure[]) {
+  // The choice on trial is an answer once the visitor goes on.
+  if (!phone()) goOn()
+  const key = pickNext(openQuestions(state, figs), state.panel || asked, passed)
+  asked = key ?? ''
+  if (!key) return openHours()
+  go({ panel: key, sheet: phone() ? 'house' : '' })
+  // The sheet of a phone takes the focus itself.
+  if (!phone())
+    requestAnimationFrame(() =>
+      document.querySelector<HTMLElement>('#aside .option[aria-checked="true"]')?.focus({ preventScroll: true })
+    )
+}
+/** When the tank heats is asked in the description only. */
+function openHours() {
+  go({ describing: true, drawing: false, panel: '', sheet: '' })
+  requestAnimationFrame(() => {
+    const field = document.querySelector<HTMLElement>('#own-recharge')
+    field?.closest('details')?.setAttribute('open', '')
+    field?.scrollIntoView({ block: 'center' })
+    field?.focus({ preventScroll: true })
+  })
+}

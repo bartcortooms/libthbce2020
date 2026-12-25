@@ -5,6 +5,7 @@ import { authorDrawing, type Drawing } from './drawing.js'
 import { climateZoneFor, siteOf, type House, type StudyDeclaration, type BioclimaticDeclaration } from './house.js'
 import { authorCompactResidential, type CompactResidentialInput, type CompactResidentialDerived,
   type CompactResidentialProvenance } from './method/authoring/compact-residential.js'
+import { mixedExtractionReasons } from './method/authoring/compact-several-extractions.js'
 import type { ResidentialComposedEvaluationRequest as Request, ResidentialUnsupportedReason as Reason }
   from './method/authoring/residential-evaluation-types.js'
 import { authorResidentialBuilding, prepareResidentialBbio, requireScenario } from './method/authoring/residential-evaluation-house.js'
@@ -141,6 +142,8 @@ export function compile(input: DesignInput, climate: Climate): Study {
   return guarded(() => {
     const house = snapshot(input, 'house')
     if (isShell(house)) return compileShell(house, climate)
+    const mixed = mixedExtractionReasons(house.ventilation)
+    if (mixed.length > 0) rejectAuthoring(mixed)
     refuseUnknownFields(house)
     matchSite(house.site, 'site', climate)
     const { bbioHumidity, ...construction } = house

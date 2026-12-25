@@ -11,6 +11,7 @@
 //   ra.h110.u110                 the roof beside it: f(lat) or a(ttic), its rise, and its U in thousandths
 //   b2-240.3-120                 soil against walls of the ground floor: the wall and the height
 //   c1-50-600-350.h250.f.n~      the garage: its wall, place, width, depth, height, f(lat) or s(loped), i(nsulated) or n(ot)
+import { shadeFits, shadeSides, type Shades } from './shades.ts'
 import { along, areaOf, boxOf, cm, floorOf, lengthOf, levels, openingsOf, sound, thickFits } from './plan-house.ts'
 import { garageFits } from './plan-garage.ts'
 import { openingWidths } from './plan-openings.ts'
@@ -62,8 +63,12 @@ export function planText(plan: Plan): string {
       .flatMap(({ id, soil }) => (soil ? [[ground.spots.get(id)!, whole(soil)] as const] : []))
       .sort((a, b) => a[0] - b[0])
       .map(item => item.join('-')),
-    opening = ({ kind, wall, at, w, h, sill, assumed }: Opening, spots: Map<string, number>) =>
-      kind[0] + [spots.get(wall)!, ...[at, w, h, sill].map(whole)].join('-') + (assumed ? '~' : ''),
+    shaded = (shades: Shades = {}) =>
+      shadeSides
+        .flatMap(side => (shades[side] ? [side[0] + whole(shades[side].out) + '-' + whole(shades[side].gap)] : []))
+        .join(''),
+    opening = ({ kind, wall, at, w, h, sill, shades, assumed }: Opening, spots: Map<string, number>) =>
+      kind[0] + [spots.get(wall)!, ...[at, w, h, sill].map(whole)].join('-') + shaded(shades) + (assumed ? '~' : ''),
     level = (name: Level) =>
       letters[name] +
       all
@@ -84,16 +89,31 @@ export function planText(plan: Plan): string {
 function check(condition: unknown): asserts condition {
   if (!condition) throw new RangeError('Unknown plan of a house.')
 }
+function readShades(text: string): Shades | undefined {
+  if (!text) return
+  const shades: Shades = {}
+  for (const [, letter, out, gap] of text.matchAll(/([olr])(\d+)-(\d+)/g)) {
+    const side = shadeSides.find(name => name[0] === letter)!,
+      shade = { out: Number(out) / 100, gap: Number(gap) / 100 }
+    check(!shades[side] && shadeFits(shade))
+    shades[side] = shade
+  }
+  return shades
+}
 function readOpening(text: string, level: Level, id: string, walls: number): Opening {
-  const [, letter, wall, ...sizes] = /^([wbdr])(\d)-(-?\d{1,4})-(\d{2,3})-(\d{2,3})-(\d{1,3})(~?)$/.exec(text) ?? [],
-    assumed = sizes.pop()
+  const [, letter, wall, ...sizes] =
+      /^([wbdr])(\d)-(-?\d{1,4})-(\d{2,3})-(\d{2,3})-(\d{1,3})((?:[olr]\d{1,3}-\d{1,3})*)(~?)$/.exec(text) ?? [],
+    assumed = sizes.pop(),
+    shades = readShades(sizes.pop() ?? '')
   check(
     letter && Number(wall) < walls && (letter !== 'd' || level !== 'slopes') && (letter !== 'r' || level === 'slopes')
   )
   const [at, w, h, sill] = sizes.map(size => Number(size) / 100)
   check(w >= openingWidths[0] && w <= openingWidths[1] && h >= 0.3 && h <= 4)
+  check(!shades || letter === 'w' || letter === 'b')
   return {
     ...{ id, wall: 'm' + wall, level, kind: kinds[letter], at, w, h, sill },
+    ...(shades ? { shades } : {}),
     ...(assumed ? { assumed: true } : {})
   }
 }

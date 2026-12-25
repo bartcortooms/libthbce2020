@@ -22,6 +22,7 @@ how_to_use: >
   Another document, the Th-Bat rules (edition of 29 April 2026, pp. 135 and 139), takes all of the light as diffused for polycarbonate and glass bricks.
   The same rules say how the reveal of a window counts. Beside a fin or below an overhang it is part of that near mask, and the factors stay as they are (pp. 205 and 221). Without one, the factors of the product are first lowered:
   the solar factors by Tables 29 and 30 (pp. 205 and 206), unless the glass lies less than 5 cm behind the outer face of the wall or Ks is above 25, and the light factors by Tables 44 and 45 (p. 220), unless the wall is thinner than 5 cm.
+  Below a fixed shade that lets some light through or hangs at an angle, and behind fixed slats, other tables take the place of those four: projecting-shade-and-sunlight, projecting-shade-and-daylight, fixed-slats-and-sunlight and fixed-slats-and-daylight say by which factors the data of the product are multiplied first.
   Page 219 speaks of near masks for the light in general, but p. 220 has these tables for a window without one. We found no default for the position of the glass.
   The links to air-warming-window-factors are for a window that lets fresh air in between its panes (sheet 16.1): give bare_factors_c as given there. The third part then also holds the heat of the sun that the fresh air brings in. For all others the factors come from the product.
   For a shutter or a roller blind, give one

@@ -1,6 +1,7 @@
 // A house that a visitor describes. Only the answers that were given are kept: everything else is assumed here, from
 // them, and stays marked as such. From both comes a shape in metres, which the library measures and the pictures draw.
 // The plan that a visitor draws is an answer as well: it then holds the walls, and the windows once one is placed.
+import { declaredShades } from './shades.ts'
 import { measureShape } from '../../dist/index.js'
 import { departments, zoneOf } from './departments.ts'
 import {
@@ -587,7 +588,7 @@ function span(floor: Floor, { id, wall, level, at, w }: Opening) {
   return { startM: at + from, widthM: w - from - to }
 }
 const asWindow = (floor: Floor, up: boolean, opening: Opening): ShapeOpening => {
-  const { id, wall, kind, h, sill } = opening,
+  const { id, wall, kind, h, sill, shades } = opening,
     i = indexOf(floor, wall)
   return {
     id,
@@ -595,7 +596,8 @@ const asWindow = (floor: Floor, up: boolean, opening: Opening): ShapeOpening => 
     typeId: (kind === 'bay' ? 'clear' : 'casement') + (inner(floor, i) ? '-corner' : ''),
     ...span(floor, opening),
     sillM: sill,
-    heightM: sill + h > cm(sill + h) ? h - 1e-9 : h
+    heightM: sill + h > cm(sill + h) ? h - 1e-9 : h,
+    ...declaredShades(shades ?? {})
   }
 }
 /** A window in a slope of the roof, along the slope from the inside of the wall below it. */

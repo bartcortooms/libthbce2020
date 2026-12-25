@@ -117,7 +117,7 @@ export interface AirUnitShares {
 }
 
 /**
- * AMB-110 to AMB-113. @source ✅ Annexe III §8.2.3, page 532: Rat_ch = Σ Rat_s × Rat_t. The unit gives all the heat of part A
+ * AMB-110 to AMB-113 (AMB-111 for the rooms of part B). @source ✅ Annexe III §8.2.3, page 532: Rat_ch = Σ Rat_s × Rat_t. The unit gives all the heat of part A
  * and its Ratt of part B. Bathrooms and rooms out of reach have a heater of their own, with a share of one.
  */
 export function airUnitShares({ climateZone, storeys, reach }: Pick<AirUnitWithHeatersEmitterInput, 'climateZone' | 'storeys' | 'reach'>): AirUnitShares {
