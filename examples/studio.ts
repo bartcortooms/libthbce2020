@@ -97,7 +97,8 @@ let width = el('image').clientWidth,
   height = innerHeight
 new ResizeObserver(() => {
   const now = el('image').clientWidth
-  if (now && now !== width) draw()
+  // In the next frame: a picture that is drawn while the browser measures changes what it measures, which it reports as an error.
+  if (now && now !== width) requestAnimationFrame(() => draw())
   width = now
 }).observe(el('image'))
 addEventListener('resize', () => {
