@@ -1,6 +1,6 @@
 # Open a study exported by an RE2020 tool
 
-French RE2020 software exports a study as an RSEE file (*récapitulatif standardisé d'étude énergétique et environnementale*), in XML. `importRsee` reads one single-family house from such a file and returns a [`BioclimaticDeclaration`](api.md) for the Th-B calculation, with a report of what it kept, approximated and left out, and a statement of what a comparison with the file's results can show. It also returns the results the tool wrote in the file, so that both can be shown side by side.
+French RE2020 software exports a study as an RSEE file (*récapitulatif standardisé d'étude énergétique et environnementale*), in XML. `importRsee` reads one building of single-family houses from such a file, a house or a row described together, and returns a [`BioclimaticDeclaration`](api.md) for the Th-B calculation, with a report of what it kept, approximated and left out, and a statement of what a comparison with the file's results can show. It also returns the results the tool wrote in the file, so that both can be shown side by side.
 
 `importRsee` covers the envelope only, so its result is Bbio and the heating, cooling and lighting needs. [`importRseeSummer`](#import-what-summer-comfort-depends-on) adds what DH depends on, and [`importRseeEnergy`](#import-the-installation-for-cep) the installation of one kind of house, for its Cep and Cep,nr.
 
@@ -34,12 +34,14 @@ console.log(report.fileResults?.bbio, result.bbio.value)
 
 | Code | Case |
 | --- | --- |
-| `NOT_A_STUDY`, `INVALID_FILE` | No engine input, broken XML, or a required value missing or out of range |
+| `NOT_A_STUDY`, `INVALID_FILE` | No engine input, broken XML, or a required value missing or out of range, such as the number of dwellings |
 | `UNSUPPORTED_VERSION` | Not an RE2020 engine input, for example an RT2012 study |
 | `CHOOSE_A_BUILDING` | Several buildings and no `building` option |
 | `NOT_A_HOUSE` | Collective housing or another use |
-| `SEVERAL_ZONES`, `SEVERAL_GROUPS`, `SEVERAL_DWELLINGS` | More than one zone, group or dwelling |
+| `SEVERAL_ZONES`, `SEVERAL_GROUPS` | More than one zone or group |
 | `UNSUPPORTED_ELEMENT` | A solarised buffer space, an overseas department, a zone at 15 m or more, or an unknown surface type |
+
+**A row of houses** is often written as one zone and one group with several dwellings. It is imported as a whole: the results are those of all the homes together, and one home cannot be taken out of it. The number of homes stands in `report.building.dwellings`. It sets the occupancy, with their mean area (Annexe III Eq. 32).
 
 The report has four lists of notes (`mapped`, `approximated`, `dropped`, `defaults`), each with a stable `code`, an English `message`, a `count` when it concerns elements and an `effect` on the Th-B results. It also has `unrecognised`, `coverage` and `verdict`, described under [What the report guarantees](#what-the-report-guarantees). `fileResults` holds the tool's own Bbio, DH, Cep and Cep,nr with their ceilings, annual and monthly needs and loss coefficients. `rseeResults(xml)` reads them from a separate result file.
 
@@ -64,10 +66,11 @@ DH, Cep and Cep,nr stand in other parts of the results than Bbio. They are taken
 | Linear thermal bridges | Kept: length, ψ, solar factors, and orientation when given |
 | Bays to an unheated space | Approximated as a loss surface U × A × b |
 | Green roofs and walls, automatic window opening | Approximated: ordinary solar factor all year, opening by the occupants |
-| Venetian blinds, a second protection, slat matrices | Dropped. The bay is carried without that protection |
+| Venetian blinds with their slat matrices, a second protection | Dropped. The bay is carried without that protection. Many files fill the slat matrices for every bay. They describe nothing on a bay without such a blind (Tableau 35 and §5.10), and are then listed as unused |
 | Deciduous and vertical distant masks, overhangs and fins on a wall, roof or bridge | Dropped. The surface receives more sun |
 | Masks on an element facing an unheated space or on a bridge without orientation | Dropped. The method gives such an element no sun (§5.18.3) |
-| Air inlets, ceiling fans | Dropped, with an effect which is not established |
+| Air inlets | Left out of Bbio, as for a described house ([AMB-165](choices-envelope.md)). They count in DH and Cep. The reading is ours: an engine which keeps them in Bbio finds a higher heating need |
+| Ceiling fans | Dropped, with an effect which is not established |
 | Sequential and annual inertia | Dropped. Th-B does not use them (§5.21.3) |
 | Lighting records | Dropped. The lighting need of a house comes from daylight and the conventional installation |
 | Generators, emitters, hot water, ventilation units, ducts, photovoltaics | Dropped. Bbio uses the conventional ventilation and emitter of the method (§6.1.3, §8.1.3.1.1) |
@@ -111,7 +114,7 @@ The class follows from what the method and this calculation consume. When that c
 | `AUTOMATIC_PROTECTION`: automatic shutters carried as manual | Heating higher, cooling higher |
 | `DECIDUOUS_MASK`, `FAR_VERTICAL_MASK`, `OPAQUE_NEAR_MASK`: masks left out | Heating lower, cooling higher |
 
-Direction unknown: the order of horizon masks (`FAR_MASKS`), green surfaces, bays facing an unheated space, supplied controller settings, a closure matrix written in the file, automatic window opening, venetian blinds, a second or unknown protection, slat matrices, air inlets, ceiling fans, an airtightness marked as default or as measured before remaining works (`PERMEABILITY_FLAGS`), an opening ratio marked as a default (`OPENING_RATIO_DEFAULT`), bays of rooms with passing occupancy (`PASSING_ROOM_BAY`) and the starting state (`INITIAL_STATE`).
+Direction unknown: the order of horizon masks (`FAR_MASKS`), green surfaces, bays facing an unheated space, supplied controller settings, a closure matrix written in the file, automatic window opening, venetian blinds, a second or unknown protection, slat matrices of a Venetian blind, ceiling fans, an airtightness marked as default or as measured before remaining works (`PERMEABILITY_FLAGS`), an opening ratio marked as a default (`OPENING_RATIO_DEFAULT`), bays of rooms with passing occupancy (`PASSING_ROOM_BAY`) and the starting state (`INITIAL_STATE`).
 
 ### The verdict
 
@@ -131,7 +134,7 @@ verdict.message
 
 `complete` means that no approximated, dropped or unrecognised line can change a Th-B result. It does not mean that the two results are equal: [the comparison below](#comparing-with-the-results-in-a-file) lists the differences between the two calculations that are known. The starting state is in `assumed` and does not make a file incomplete, since no file holds it. The verdict always assumes the conventional weather year. With any other weather the two results cannot be compared at all.
 
-On the real files examined, nothing is unrecognised. None of the 15 real houses is complete: all have automatic shutters without settings, air inlets and bays marked for rooms with passing occupancy.
+On the real files examined, nothing is unrecognised. None of the 15 real houses is complete: all have automatic shutters without settings and bays marked for rooms with passing occupancy.
 
 ## Automatic shutters
 
@@ -206,7 +209,7 @@ The blockers are those of `importRseeSummer` and: `PERMIT_DATE`, `LATER_ENVELOPE
 
 ## In the Atelier
 
-**Ouvrir une étude RE2020 · Open an RE2020 study**, behind the arrow beside the houses, says which file to ask for, and offers an example study to who does not have one. The file can also be dropped anywhere on the page. It is read in the browser and is not uploaded. When it holds several importable houses the page asks which one to open.
+**Ouvrir une étude RE2020 · Open an RE2020 study**, behind the arrow beside the houses, says which file to ask for, and offers an example study to who does not have one. The file can also be dropped anywhere on the page. It is read in the browser and is not uploaded. When it holds several importable houses the page asks which one to open. For a row of houses described together, it says how many homes there are and that every figure is that of the whole.
 
 The page keeps two sources apart and names each of them:
 
@@ -300,7 +303,7 @@ What these runs establish:
 - **The settings can be recognised from a result the Bbio does not use.** Each file prints the number of occupied daylight hours with at least 300 lux of daylight indoors (Annexe III §7.1.3.5, Eq. 785). On the 15 houses it is 7 to 58 hours off with manual shutters, 120 to 226 without shutters, and 0 to 22 with automatic ones at 20 000 lux and 26 °C. At 15 000 or 25 000 lux, or with the high limit at 25 or 27 °C, the mean gap is two to five times larger. A low limit of 24 or 25 °C gives the same count. Within that neighbourhood the computed Bbio moves by about 0.5 point at most.
 - **The night closure of Figure 44 fits both dossiers.** Figure 44 closes an automatic shutter fully on winter nights, and both files declare a twilight clock, which tells day from night. Computed that way, heating is about 2 % below the files in both dossiers, and its worst month is 0.10 to 0.17 kWh/m² off. With no day and night distinction (clock type 0) heating is 2 to 6 % above the files and the worst month 0.12 to 0.32 kWh/m² off.
 - **Nine houses of dossier B declare an airtightness measured by sampling.** The method multiplies such a value by 1.2 (§5.6.3.3.3). Carried as entered, their heating is 6 to 7 % below the file, while the tenth house of the dossier, which is not sampled, is 2 % below like those of dossier A. With the multiplier all ten are 1.6 to 2.1 % below.
-- **These houses also hold what the import leaves out.** All fifteen have air inlets and bays marked for rooms with passing occupancy, and several have a horizon mask or a bay facing an unheated space. The effect of each on these figures has not been measured.
+- **These houses also hold what the import leaves out or reads in its own way.** All fifteen have air inlets and bays marked for rooms with passing occupancy, and several have a horizon mask or a bay facing an unheated space. The effect of each on these figures has not been measured.
 
 Lighting needs are equal in all variants. The loss coefficients rebuilt from the imported walls and bridges equal those printed in dossier A to two decimals, so the envelope is carried exactly.
 
