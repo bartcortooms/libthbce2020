@@ -66,7 +66,7 @@ Extraction can have a fixed flow or be controlled by humidity. `compile` refuses
 - a machine with fan power of its own (`DUCTED`);
 - more than the one pair of COP and power: a whole table of measurements is not read for this machine.
 
-An import of an RSEE file does not read such a machine yet.
+`importRseeEnergy` [reads such a machine](rsee.md#import-the-installation-for-cep) from an RSEE file, with electric heaters in the same homes.
 
 ## What the method leaves out
 

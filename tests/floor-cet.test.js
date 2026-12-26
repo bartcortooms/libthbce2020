@@ -130,4 +130,14 @@ describe('heating-only hydraulic floor and independent thermodynamic cylinder', 
       expect(report.cepNr.value).toBeCloseTo(expected, 8)
     }
   }, 90000)
+
+  it('runs the element at night only when its programme says so (Eq. 1811)', async () => {
+    const input = withElement()
+    input.installation.domesticHotWater.backup.programming = 'NIGHT_ONLY'
+    const report = await simulate(compile(input, climate), { indicators: ['finalEnergy'], hours: 'all' })
+    const clock = new Set(report.hours.energy.filter(({ storage }) => storage.backupChargeWh > 0).map(({ hour }) => hour % 24))
+    expect(clock.size).toBeGreaterThan(0)
+    // Legal hours 24 and 1 to 4 start at 23 to 3 in winter and at 22 to 2 in summer, on the clock without summer time.
+    for (const start of clock) expect([22, 23, 0, 1, 2, 3]).toContain(start)
+  }, 60000)
 })

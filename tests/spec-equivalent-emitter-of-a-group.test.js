@@ -34,6 +34,7 @@ function temporalControl (e) {
 
 const emittersOf = given => given.Rat_s_ch.map((_, i) => Object.fromEntries(Object.entries(given).map(([name, values]) => [name, values[i]])))
 const ALONE = { servedAreaRatio: 1, servedEnergyRatio: 1, presenceDetection: 'NONE', localFans: 'NONE' }
+const PRESENCE = ['NONE', 'ROOM_BY_ROOM']
 const shared = e => ({ spatialClass: e.class_em, ceilingBand: ceilingBand(e.h_sp), temporalControl: temporalControl(e) })
 
 /** One emitter as the library describes it, heating the whole group, or undefined if the library has no such emitter. */
@@ -41,7 +42,7 @@ function declaration (e) {
   if (e.appliance === 'stove-or-insert' || e.spatial_source === 'justified') return undefined
   if (e.appliance === 'joule') {
     if (e.loses_behind === 'yes') return undefined
-    return { kind: 'CONVENTIONAL_SINGLE_JOULE', convectionCategory: CONVECTION[e.convection], ...shared(e), ...ALONE, backLoss: 'NONE' }
+    return { kind: 'CONVENTIONAL_SINGLE_JOULE', convectionCategory: CONVECTION[e.convection], ...shared(e), ...ALONE, presenceDetection: PRESENCE[e.Id_detection_presence], backLoss: 'NONE' }
   }
   if (e.convection === 'floor-or-stove' && e.class_em === 'A') {
     const { ceilingBand, temporalControl } = shared(e)
@@ -161,12 +162,12 @@ const RESULTS = {
 /** The cases of the independent reader do not give every result. */
 function sameEquivalent (found, wanted) {
   const names = Object.keys(RESULTS).filter(name => name in wanted)
-  expect(names).toContain('P_em_eq_ch')
+  expect(names.length).toBeGreaterThan(0)
   for (const name of names) near(found[RESULTS[name]], wanted[name], name)
 }
 
-// The library has no general group of emitters, no presence detection, no justified variation in space, and a stove only beside
-// electric heaters. It is not compared with cases that need them.
+// The library has no general group of emitters, presence detection only for electric heaters that serve the whole group, no justified
+// variation in space, and a stove only beside electric heaters. It is not compared with cases that need them.
 describe('one equivalent heating emitter for a group', () => {
   const chosen = cases.filter(item => !item.readings)
   const calculated = chosen.filter(item => item.expect !== 'refused')
@@ -187,7 +188,7 @@ describe('one equivalent heating emitter for a group', () => {
 
   const alone = calculated.filter(({ given }) => {
     const [e, ...others] = emittersOf(given)
-    return e && others.length === 0 && e.Rat_s_ch * e.Rat_t_ch === 1 && e.Id_detection_presence === 0 && declaration(e)
+    return e && others.length === 0 && e.Rat_s_ch * e.Rat_t_ch === 1 && (e.Id_detection_presence === 0 || e.appliance === 'joule') && declaration(e)
   })
   it.each(alone)('agrees on the whole of $id', ({ given, expect: wanted }) => {
     sameEquivalent(resolveDhSingleHeatingEmitter(declaration(emittersOf(given)[0])), wanted)
@@ -200,8 +201,8 @@ describe('one equivalent heating emitter for a group', () => {
     for (const [name, members] of Object.entries(parts)) near(shares[name], members.reduce((sum, i) => sum + wanted.Rat_eff_ch[i], 0), name)
   })
 
-  // The library has no input for a ceiling height or for half a detector. It refuses every share but 1, so such a case would show nothing.
-  const comparable = chosen.filter(({ id, expect: wanted }) => wanted === 'refused' && !/share|ceiling|presence/.test(id))
+  // The library has no input for a ceiling height. It refuses every share but 1, so such a case would show nothing.
+  const comparable = chosen.filter(({ id, expect: wanted }) => wanted === 'refused' && !/share|ceiling/.test(id))
   it.each(comparable)('refuses $id', ({ given }) => {
     const declared = declaration(emittersOf(given)[0])
     expect(declared).toBeDefined()

@@ -209,7 +209,7 @@ export const declarationFields: readonly FieldNode[] = [
   {"variants":[{"names":"source ceilingBand spatialClass convectionCategory","nested":{"temporalControl":205}}]},
   {"variants":[{"names":"status shutoff","nested":{}},{"names":"status variationK","nested":{}},{"names":"status measuredVariationK","nested":{}}]},
   {"variants":[{"names":"nominalPowerW source","nested":{}}]},
-  {"variants":[{"names":"ceilingBand convectionCategory spatialClass source","nested":{"temporalControl":205}}]},
+  {"variants":[{"names":"ceilingBand convectionCategory spatialClass presenceDetection source","nested":{"temporalControl":205}}]},
   {"variants":[{"names":"nominalPowerW source","nested":{}}]},
   {"variants":[{"kinds":["INSTANTANEOUS"],"names":"kind","nested":{"generator":208,"distribution":210}},{"kinds":["STORAGE"],"names":"kind backup","nested":{"generator":208,"secondary":211,"tank":213,"controller":214,"location":216}},{"kinds":["HEAT_PUMP_STORAGE"],"names":"kind","nested":{"location":216,"backup":25,"secondary":211,"generator":217,"tank":219,"controller":221}},{"kinds":["HEAT_PUMP_STORAGE"],"names":"kind","nested":{"generator":222,"tank":223,"controller":224,"condenserCorrection":225,"secondary":211,"backup":25,"location":216}},{"kinds":["SOLAR_STORAGE"],"names":"kind","nested":{"kit":226,"collectors":227,"tank":228,"generator":229,"controller":230,"secondary":232}}]},
   {"variants":[{"names":"pipeInternalDiameter identicalNetworks distributionTemperature outsidePipe primaryNetwork greywaterRecovery drawSchedule storage","nested":{"heatedPipeLength":29}}]},

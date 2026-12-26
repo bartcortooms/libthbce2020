@@ -196,7 +196,12 @@ The blockers are: automatic shutters without their settings (`AUTOMATIC_SETTINGS
 
 ## Import the installation, for Cep
 
-`importRseeEnergy(xml, options)` reads the same house once more, with its heating and hot water. It carries one kind of installation: an air/water heat pump on outdoor air which heats radiators and the hot-water tank, alone or beside [one electric emitter](choices-equipment.md) in other rooms (AMB-089). Its `declaration` gives DH, final energy, Cep and Cep,nr. As above, a house with a blocker has no `declaration`, and so no Cep. Nothing is represented by another system.
+`importRseeEnergy(xml, options)` reads the same house once more, with its heating and hot water. It carries two kinds of installation, each the same in every home:
+
+- an air/water heat pump on outdoor air which heats radiators and the hot-water tank, alone or beside [one electric emitter](choices-equipment.md) in other rooms (AMB-089);
+- electric heaters, with a heat pump water heater on outdoor or [extracted air](extract-water.md) (AMB-184).
+
+Its `declaration` gives DH, final energy, Cep and Cep,nr. As above, a house with a blocker has no `declaration`, and so no Cep. Nothing is represented by another system.
 
 The options are those of `importRsee`, and `permitDepositDate` for a file which holds no permit date.
 
@@ -206,15 +211,19 @@ The options are those of `importRsee`, and `permitDepositDate` for a file which 
 | Radiators and their circuit | Kept: share of the floor, variation, water law, flow, pump, pipes. In a row every home has its own, and they are equal. A pump of variable speed in a circuit of constant flow counts as one of constant speed, as the note above Eq. 862 says |
 | Emitter class for the start-up of the heat pump | As entered: 2 for radiators, or 3, the default of a water circuit (Tableau 216, [AMB-178](choices-equipment.md)) |
 | Electric emitter | Kept for one house, with its own generator. In a row it is refused. When the file attaches that generator to another building, the house gets one with the same power |
+| Electric heaters without a heat pump for the heating | Kept: variation, power and presence detection in each room (AMB-183). Heaters of different kinds in one home are refused |
+| Heat pump water heater | Kept: one measured point, or the declared or default pivot (§8.23.3), operating limits and auxiliaries. A machine with more measured points, with a compressor of variable speed or with ducts of its own fan is refused |
+| Extracted air for the water heater | Kept: resistance and place of the ducts, and the lowest temperature of the air behind the machine (AMB-184) |
 | Electric backup of the heating | Kept, after the heat pump |
-| Tank | Kept: thermostat, hours of operation, electric element, losses |
+| Tank | Kept: thermostat, hours of operation, electric element, losses. A loss marked as default takes the value of the method, not the number beside it (AMB-185) |
 | Exchanger between heat pump and tank | Not in the file. It is 6 W/K per litre (AMB-060). On the synthetic house of the tests, half that value raises Cep by 0.5 % and double lowers it by 0.2 % |
+| Exchange between the condenser of a water heater and its tank | Not in the file. It takes the convention of AMB-063 |
 | Lowest departure temperature and outdoor limit of the water law | Not in the file. They are the defaults of Tableau 95 |
 | Status of the auxiliary power | 0 is read as certified (AMB-090) |
 | Lighting | That of the method for a dwelling, 1 W/m², whatever the file writes |
 | Car parks of the project | Kept: places, levels, use, power of the light, hours of presence detection, fans (§§10.3 and 10.4, AMB-091 and AMB-092). Hours of detection for a part of the day are named as assumed: files print less light than such hours give. The house carries the part of its floor area in that of all zones of the project |
 
-The blockers are those of `importRseeSummer` and: `PERMIT_DATE`, `LATER_ENVELOPE` (a permit from May 2026), `HEATING_SYSTEM`, `HEATING_EMITTERS`, `HEATING_CIRCUIT`, `HEATING_PROGRAMME`, `HEAT_PUMP_VALUES`, `TANK_CONTROL`, `HOT_WATER_NETWORK`, `ELECTRICITY_PRODUCTION`, `SHARED_SERVICES`, `CAR_PARK_VALUES`, `PROJECT_AREAS` and `EQUIPMENT_VALUES`.
+The blockers are those of `importRseeSummer` and: `PERMIT_DATE`, `LATER_ENVELOPE` (a permit from May 2026), `HEATING_SYSTEM`, `HEATING_EMITTERS`, `HEATING_CIRCUIT`, `HEATING_PROGRAMME`, `HEAT_PUMP_VALUES`, `WATER_HEATER_VALUES`, `TANK_CONTROL`, `HOT_WATER_NETWORK`, `ELECTRICITY_PRODUCTION`, `SHARED_SERVICES`, `CAR_PARK_VALUES`, `PROJECT_AREAS` and `EQUIPMENT_VALUES`.
 
 **What the project shares.** The method spreads the light and the fans of a car park over every zone of the project by floor area. The file must therefore give the use and the area of each zone, also of the buildings which are not imported. When one is missing, every house of the project gets the blocker `PROJECT_AREAS`. Lifts and escalators are not calculated: a house in a building with one gets `SHARED_SERVICES`. No real study with a ventilated car park has been set beside the result, and the report says so for such a file.
 

@@ -7,12 +7,12 @@ import type { XmlNode } from './rsee-xml.js'
 /** What a home has of its own although the equipment is the same: the numbers of its records and its part of the floor. */
 const own = new Set(['Index', 'Name', 'Description', 'Rat_s_ch', 'Rat_em_e'])
 
-const written = (node: XmlNode): string => node.children.length
-  ? '<' + node.name + '>' + node.children.filter(item => !own.has(item.name)).map(written).join('')
+const written = (node: XmlNode, besides?: string): string => node.children.length
+  ? '<' + node.name + '>' + node.children.filter(({ name }) => !own.has(name) && name !== besides).map(item => written(item, besides)).join('')
   : '<' + node.name + '>' + node.text.trim()
 
-/** Whether the records say the same of every home. */
-export const alike = (records: readonly XmlNode[]) => records.every(record => written(record) === written(records[0]!))
+/** Whether the records say the same of every home. `besides` names a link that the caller follows itself. */
+export const alike = (records: readonly XmlNode[], besides?: string) => records.every(record => written(record, besides) === written(records[0]!, besides))
 
 /** Whether the parts of the floor make up the whole. The files round them at the sixth or seventh digit. */
 export const wholeFloor = (shares: readonly (number | undefined)[]) =>

@@ -24,6 +24,11 @@ export type DhHeatingSpatialClass = 'A' | 'B1' | 'B2' | 'B3' | 'C';
 /** Authored Table 82 column; this API does not infer a band from geometry. */
 export type DhEmitterCeilingBand = 'BELOW_4' | 'FROM_4_TO_BELOW_6' | 'FROM_6_TO_BELOW_8' | 'ABOVE_8';
 
+/** Id_detection_presence of Annexe III Tableau 81. */
+export type DhPresenceDetection = 'NONE' | 'ROOM_BY_ROOM';
+/** @source ✅ Annexe III §8.1.2 Tableau 81, p. 508: conventional change of the heating setpoint through presence detection, K. */
+const PRESENCE_CORRECTION_K: Readonly<Record<DhPresenceDetection, number>> = { NONE: 0, ROOM_BY_ROOM: -0.15 };
+
 export interface DhSingleJouleEmitterInput {
   /** One conventional full-share Joule emitter (Tables 82/85 cells are declared, never inferred). */
   readonly kind: 'CONVENTIONAL_SINGLE_JOULE';
@@ -38,7 +43,8 @@ export interface DhSingleJouleEmitterInput {
   readonly temporalControl: DhTable88Shutoff | DhHeatingTemporalControl;
   readonly servedAreaRatio: 1;
   readonly servedEnergyRatio: 1;
-  readonly presenceDetection: 'NONE';
+  /** AMB-183: ROOM_BY_ROOM when the heating of every room goes down within 15 minutes after the last person leaves it (p. 520). */
+  readonly presenceDetection: DhPresenceDetection;
   readonly localFans: 'NONE';
   readonly backLoss: 'NONE';
 }
@@ -280,8 +286,11 @@ export function resolveDhSingleJouleEmitter(input: DhSingleJouleEmitterInput): D
   if (input.servedAreaRatio !== 1 || input.servedEnergyRatio !== 1) {
     throw new Error('Unsupported DH emitter service: both authored area and energy shares must be 1.');
   }
-  if (input.presenceDetection !== 'NONE' || input.localFans !== 'NONE' || input.backLoss !== 'NONE') {
-    throw new Error('DH single-emitter scope requires explicit NONE presence detection, local fans and back loss.');
+  if (typeof input.presenceDetection !== 'string' || !Object.hasOwn(PRESENCE_CORRECTION_K, input.presenceDetection)) {
+    throw new Error('DH heating presence detection must be explicitly NONE or ROOM_BY_ROOM.');
+  }
+  if (input.localFans !== 'NONE' || input.backLoss !== 'NONE') {
+    throw new Error('DH single-emitter scope requires explicit NONE local fans and back loss.');
   }
   if (typeof input.convectionCategory !== 'string' || !Object.hasOwn(CONVECTIVE_FRACTIONS, input.convectionCategory)) {
     throw new Error('DH heating convection category must explicitly select a supported Table 85 row.');
@@ -297,8 +306,8 @@ export function resolveDhSingleJouleEmitter(input: DhSingleJouleEmitterInput): D
     sensorAirFraction: 0.5,
     spatialVariation: kelvinDifference(SPATIAL_VARIATIONS[input.spatialClass][CEILING_COLUMNS[input.ceilingBand]]),
     temporalVariation: kelvinDifference(temporalVariation),
-    // Eq. 799: explicitly absent detection makes this term zero.
-    presenceCorrection: kelvinDifference(0),
+    // Eq. 799 with an effective share of 1.
+    presenceCorrection: kelvinDifference(PRESENCE_CORRECTION_K[input.presenceDetection]),
     backLossFraction: 0,
   };
 }
