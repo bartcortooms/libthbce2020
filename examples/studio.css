@@ -120,6 +120,7 @@ tr > :first-child { text-align: left; padding-left: 0; }
 /* The next step of an estimate stands on the line of the small words, which keeps its height. */
 .verdictLine > p:has([data-key="next"]) { overflow: visible; } .verdictLine [data-key="next"] { font-size: var(--t-small); position: relative; min-height: 32px; margin-top: 4px; padding: 4px 12px; }
 .exactly { font-size: var(--t-small); color: var(--accent); }
+.uncounted { color: var(--soft); font-size: var(--t-mark); line-height: 1.35; } .verdictLine > .uncounted { flex: 1 1 100%; white-space: normal; } #image > .uncounted { margin-top: 10px; }
 
 .tab { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 0 10px; text-align: left; }
 .tabName { font-weight: 600; } .tabName small { margin-left: 5px; color: var(--faint); font-size: var(--t-small); font-weight: 400; }
@@ -152,6 +153,8 @@ tr > :first-child { text-align: left; padding-left: 0; }
   #top { flex: none; height: 48px; padding: 0 14px 0 var(--side); } .brand b i { display: none; }
   /* Three lines of headline fit: whatever it says, the figures under it stay where they are. */
   #verdict { flex: none; padding: 2px var(--side) 0; } .verdictLine { min-height: 152px; display: flex; flex-wrap: wrap; align-content: start; align-items: baseline; gap: 3px 14px; }
+  /* An estimate asks for its next step first and says more once it can conclude: room for both from the start. */
+  .verdictLine.ofMine { min-height: 184px; }
   .verdictLine h1 { flex: 1 1 100%; margin-top: 6px; } .verdictLine > p { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
   /* The settings under it name the place and the house. */
   #tabs { flex: none; display: grid; }
@@ -175,7 +178,7 @@ tr > :first-child { text-align: left; padding-left: 0; }
 }
 /* A low screen: what is around the picture stands closer. */
 @media (min-width: 960px) and (max-height: 830px) {
-  #top { height: 40px; } #verdict { padding-top: 0; } .verdictLine { min-height: 148px; } .houses > button, .houseActs > summary { height: 36px; } .portrait { width: 40px; height: 26px; } .verdictLine h1 { font-size: var(--t-title); line-height: 1.15; }
+  #top { height: 40px; } #verdict { padding-top: 0; } .verdictLine:not(.ofMine) { min-height: 148px; } .houses > button, .houseActs > summary { height: 36px; } .portrait { width: 40px; height: 26px; } .verdictLine h1 { font-size: var(--t-title); line-height: 1.15; }
   .tab { padding-block: 6px; } .tabValue b { font-size: var(--t-large); } .gauge { margin: 4px 0 2px; } .standing { font-size: var(--t-small); }
   #stage { padding-top: 13px; } .half figcaption { height: 26px; }
   .sum { margin-top: 0; } .sumBar { height: 22px; margin-top: 19px; } .sumFoot { min-height: 16px; padding-top: 1px; }
@@ -267,7 +270,7 @@ tr > :first-child { text-align: left; padding-left: 0; }
 .naming { grid-column: 1 / -1; display: flex; gap: 6px; padding: 0 10px 8px; } .naming input { flex: 1; min-width: 0; }
 .houseNew { margin-top: 6px; padding-top: 4px; border-top: 1px solid var(--hair); } .houseList > .planNote { margin: 4px 10px 6px; }
 .portrait { flex: none; width: 46px; height: 30px; overflow: visible; } .portrait path { fill: var(--paper); stroke: var(--ink); stroke-width: .8px; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
-.portrait :is(.ring, .shade, .course) { display: none; } .portrait .roof .face { fill: var(--track); } .portrait :is(.glass, .reveal) { fill: var(--mark); stroke: none; } .portrait .frame { display: none; }
+.portrait :is(.ring, .shade, .course) { display: none; } .portrait .roof .face { fill: var(--track); } .portrait :is(.glass, .reveal) { fill: var(--mark); stroke: none; } .portrait .el .frame { display: none; } .portrait path { fill-rule: evenodd; }
 .portrait .guess path { stroke: var(--mark); } .portrait.empty path { fill: none; stroke: var(--mark); stroke-dasharray: 2.5 2.5; } .portrait.empty .plus { stroke: var(--accent); stroke-width: 1.4px; stroke-dasharray: none; }
 .readings .lead { color: var(--ink); font-weight: 600; }
 .readings { display: flex; flex-wrap: wrap; gap: 4px 20px; color: var(--soft); padding: 5px 0; }
@@ -389,7 +392,7 @@ svg.house3d { overflow: visible; cursor: grab; }
 .house3d .course { fill: none; stroke: color-mix(in srgb, var(--ink) 30%, transparent); stroke-width: .8px; }
 .house3d .reveal { fill: var(--reveal); stroke: color-mix(in srgb, var(--ink) 70%, transparent); }
 .house3d .glass { stroke: none; }
-.house3d .frame { fill: none; stroke: var(--paper); stroke-width: 1.8px; }
+.house3d :is(.face, .trim, .unheated, .shade, .frame) { fill-rule: evenodd; } .house3d .frame { fill: var(--paper); stroke: none; } .house3d .door { fill: var(--track); }
 .house3d .shutter { fill: var(--track); }
 .ownViews .house3d .el { cursor: grab; } .ownViews .house3d .ring { display: none; }
 p.greyWords { color: var(--soft); font-size: var(--t-small); margin: 0; }
@@ -397,8 +400,7 @@ p.greyWords { color: var(--soft); font-size: var(--t-small); margin: 0; }
 .house3d .guess :is(.face, .trim, .unheated, .reveal, .course):not(.glass) { stroke: var(--mark); stroke-width: .8px; }
 :is(.ownViews, .planView) .house3d .guess :is(.glass, .reveal) { fill: var(--void); } :is(.ownViews, .planView) .house3d .window.guess .frame { stroke: var(--edge); stroke-width: 1px; }
 .house3d .soil { pointer-events: none; } .house3d .bank { fill: var(--card-soil); stroke: color-mix(in srgb, var(--ink) 45%, transparent); }
-.house3d .sunspace { pointer-events: none; } .house3d .sunspace .bars { fill: var(--card, var(--paper)); fill-rule: evenodd; stroke: color-mix(in srgb, var(--ink) 55%, transparent); stroke-width: .6px; } .house3d .sunspace.guess .bars { stroke: var(--mark); }
-.house3d .garage { pointer-events: none; } .house3d .garage .face { fill: var(--void); }
+.house3d :is(.frames, .neutral) { pointer-events: none; } .house3d .frames .frame { fill: var(--card, var(--paper)); stroke: color-mix(in srgb, var(--ink) 55%, transparent); stroke-width: .6px; } .house3d .frames.guess .frame { stroke: var(--mark); }
 .house3d .ring { fill: none; stroke: none; pointer-events: none; }
 .house3d .el { cursor: pointer; }
 .house3d .el:hover .ring, .house3d .el:focus-visible .ring { stroke: var(--accent); stroke-width: 2.5px; }
@@ -749,7 +751,7 @@ select, .rsee input { padding: 6px 8px; }
 .planOpening:is(.on, :focus-visible) :is(.pane, .jamb) { stroke: var(--accent); } .planOpening.on .pane { stroke-width: 3; } .planOpening.on.door .pane { stroke-width: 1.6; }
 .planSoil { fill: var(--card-soil); pointer-events: none; } .planShade { fill: none; stroke: var(--ink); stroke-width: 1; stroke-dasharray: 4 3; pointer-events: none; }
 .planOther { fill: none; stroke: var(--mark); stroke-width: 1; pointer-events: none; }
-.planGarage .body { fill: var(--void); stroke: var(--ink); stroke-width: 1.2; } .planGarage.guess .body { stroke: var(--mark); } .planGarage:is(.on, :focus-visible) .body { stroke: var(--accent); stroke-width: 2; } .planGarage:focus { outline: none; }
+.planGarage .body { fill: var(--void); stroke: var(--ink); stroke-width: 1.2; } .planGarage.guess .body { stroke: var(--mark); } .planGarage:is(.on, :focus-visible) .body { stroke: var(--accent); stroke-width: 2; } .planGarage:focus { outline: none; } .planGarage .pane { fill: none; stroke: var(--opening); stroke-width: 4; }
 .planDrawing .planGarage text { font-size: 12.5px; fill: var(--soft); pointer-events: none; } .planGarage.guess text { font-style: italic; }
 .planGarage.glazed .body { fill: var(--paper); } .plan .sunspace { fill: var(--paper); stroke: var(--opening); } .plan .sunspace.guess { stroke: var(--mark); }
 .planDrawing .planU { pointer-events: none; font-size: 12px; fill: var(--soft); paint-order: stroke; stroke: var(--paper); stroke-width: 3px; }
@@ -934,13 +936,13 @@ p.account { font-size: var(--t-small); color: var(--soft); margin-bottom: 10px; 
   /* A finger needs 44 px. Under the picture the buttons grow; beside it their target does, past what is drawn. */
   .layers .chip, .play, .months > button, #aside .back, .readings .link { min-height: 44px; }
   input[type="range"] { height: 44px; }
-    :is(.beforeAfter, .stripFoot .seg.small) button, #top nav .seg button, .changes li button, .changes .link, .toNumbers, .stageHead .term, .flowLead .term, .sum .term { position: relative; }
+    :is(.beforeAfter, .stripFoot .seg.small) button, #top nav .seg button, .changes li button, .changes .link, .toNumbers, .stageHead .term, .flowLead .term, .sum .term, .uncounted .term { position: relative; }
   :is(.beforeAfter, .stripFoot .seg.small) button::after, #top nav .seg button::after, .changes .link::after, .changes li button::after { content: ""; position: absolute; inset: -10px 0; }
   .viewSwitch button { position: relative; } .viewSwitch button::after { content: ""; position: absolute; inset: -8px 0; }
   .toNumbers { z-index: 1; } .toNumbers::after { content: ""; position: absolute; inset: -9px 0; }
   /* The rows of the headline are closer than that, so that the picture is not pushed down: each takes what is free around it. */
   .beforeAfter button::after { inset: -9px 0 -6px; } #aside .beforeAfter button { min-height: 44px; align-items: center; } #aside .beforeAfter button::after { content: none; } .changes .link::after { inset: -5px 0 -10px; } .changes li button::after { inset: -11px -11px -3px; }
-  :is(.stageHead, .flowLead, .sum) .term::after { content: ""; position: absolute; inset: -12px -2px; }
+  :is(.stageHead, .flowLead, .sum, .uncounted) .term::after { content: ""; position: absolute; inset: -12px -2px; }
   #top nav .link { padding-block: 12px; }
   body:not([data-sheet=""])[data-sheet] { padding-bottom: 53dvh; }
   .buildings select { min-height: 44px; } .nextSteps .second { padding-block: 10px; } .studyOnly .second { min-height: 44px; }

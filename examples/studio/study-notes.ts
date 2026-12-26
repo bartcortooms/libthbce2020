@@ -71,6 +71,8 @@ const read: Partial<Record<Code, string>> = {
     'Le fichier rattache le générateur de l’émetteur électrique à un autre bâtiment. La maison en reçoit un à elle, avec toute la puissance du générateur partagé.',
   CAR_PARK_VENTILATION:
     'Un parking ventilé. Ses ventilateurs suivent le § 10.3 de l’annexe III tel qu’il est imprimé, sans comparaison avec une vraie étude.',
+  CAR_PARK_DETECTION:
+    'Les heures de détection de présence du parking sont lues comme une première et une dernière heure, comme dans le texte (annexe III, p. 1331). Le fichier ne le dit pas.',
   LIGHTING_POWER:
     'Le fichier donne une puissance d’éclairage qui n’est pas le 1 W/m² que la méthode fixe pour un logement (annexe III, § 7.1.3). L’éclairage est celui de la méthode.'
 }
@@ -188,6 +190,10 @@ const lines: Record<string, ((study: OpenedStudy) => Line) | undefined> = {
     L('Ventilateurs du parking', 'Fans of the car park'),
     L('calcul jamais comparé à une étude', 'calculation never compared with a study')
   ],
+  CAR_PARK_DETECTION: () => [
+    L('Détection de présence du parking', 'Presence detection in the car park'),
+    L('heures lues comme première et dernière', 'hours read as a first and a last')
+  ],
   LIGHTING_POWER: () => [L('Éclairage', 'Lighting'), L('1 W/m², fixé par la méthode', '1 W/m², fixed by the method')]
 }
 /** These change no figure that can be calculated: they stay in the whole report. */
@@ -249,6 +255,7 @@ const onlyCep = new Set<string>([
   'AUXILIARY_STATUS',
   'SHARED_ELECTRIC_GENERATOR',
   'CAR_PARK_VENTILATION',
+  'CAR_PARK_DETECTION',
   'LIGHTING_POWER'
 ] satisfies Code[])
 

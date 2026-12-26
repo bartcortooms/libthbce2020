@@ -4,7 +4,7 @@ import { h, part, show } from './live.ts'
 import { Adding } from './so-far.ts'
 import type { SoFar } from './so-far.ts'
 import { cross, fold, menu, popover } from './controls.ts'
-import { L, n, signed, fixed, language, setLanguage } from './i18n.ts'
+import { L, n, p, signed, fixed, language, setLanguage } from './i18n.ts'
 import { look, setLook } from './look.ts'
 import { state, ahead, go, shown, reference, draw, emit, onScreen } from './store.ts'
 import { phone } from './screen.ts'
@@ -429,6 +429,20 @@ const headline = () => {
   const words = title(current())
   return part(Adding, { draw: sum => h('h1#headline', { tabindex: -1 }, sum?.dates ?? words) })
 }
+/**
+ * A house under its ceilings here can still be over those for carbon. That is said wherever a ceiling is judged: under the
+ * verdict, and on a phone under the picture, which it would push off the screen.
+ */
+export const uncounted = () => {
+  const item = current()
+  return item && verdict(item).judged.length
+    ? p(
+        'Le carbone des matériaux, aussi limité par la [[re2020|RE2020]], n’est pas calculé ici.',
+        'The carbon of the materials, which [[re2020|RE2020]] also limits, is not calculated here.',
+        'uncounted'
+      )
+    : null
+}
 export function renderVerdict() {
   const words = about()
   show(
@@ -451,7 +465,8 @@ export function renderVerdict() {
       houseSwitch(),
       headline(),
       words ? h('p', words) : null,
-      details()
+      details(),
+      phone() ? null : uncounted()
     )
   )
 }

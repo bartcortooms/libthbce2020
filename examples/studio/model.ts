@@ -3,7 +3,7 @@
 import { withFans } from './fans.ts'
 import type { Colour } from './colours.ts'
 import { shadesOf, type Shades } from './shades.ts'
-import type { Cover } from './plan-house.ts'
+import type { Cover, GarageOpening } from './plan-house.ts'
 import { exampleShell, exampleDrawing, examplePitched, exampleAttic, isShaped, measureShape } from '../../dist/index.js'
 import { L } from './i18n.ts'
 import { siteOfZone } from './weather.ts'
@@ -298,10 +298,20 @@ export interface Massing {
   first?: number
   /** An upper floor with walls of its own. Its edges and windows are counted on from those below. */
   upper?: Massing & { first: number }
+  /** How high its walls are at each corner, under one slope. */
+  tops?: readonly number[]
   /** What covers the ground floor beside it, if anything: a flat roof, or slopes that rise by some metres against the upper floor. */
   lower?: { rise?: number }
   /** An unheated garage: its corners, counterclockwise from the house, the slope of its roof, and whether rooms stand on it. */
-  garage?: { corners: Point[]; height: number; slope: number; under?: boolean }
+  garage?: {
+    corners: Point[]
+    height: number
+    slope: number
+    under?: boolean
+    /** Under one slope: how high it is against the house. */
+    high?: number
+    openings?: GarageOpening[]
+  }
   /** An unheated sunspace: its corners, counterclockwise from the house, and its height at the house and at its front. */
   sunspace?: { corners: Point[]; height: number; front: number }
   /** The pergolas, each with its corners, counterclockwise from the house, the underside of its cover, and what lies on it. `guess` is one that nobody confirmed. */
