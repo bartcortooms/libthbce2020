@@ -22,8 +22,8 @@ const within: Partial<Record<Setting, Offered>> = { side: 'open', protectedU: 's
 /** The value the calculation uses, short enough to stand beside its word. Its unit is with the choices. */
 function valueBeside(key: Offered, inputs: Inputs) {
   if (key === 'inertia') return L(`classe ${inputs.inertia} sur 5`, `class ${inputs.inertia} of 5`)
-  if (!['wall', 'roof', 'glass', 'q4'].includes(key)) return ''
-  const [, name, value] = /^(Uw?|Q4)\S* = ([\d.,]+)/.exec(wordsFor(key, inputs)[1]) ?? []
+  if (!['wall', 'roof', 'glass', 'q4', 'slab', 'joint'].includes(key)) return ''
+  const [, name, value] = /^(Uw?|Q4|R|ψ)\S* = ([\d.,]+)/.exec(wordsFor(key, inputs)[1]) ?? []
   return value ? name + ' = ' + value : ''
 }
 const nowIn = (key: Offered, inputs: Inputs) => {

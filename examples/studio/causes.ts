@@ -61,7 +61,9 @@ function ofNeed(key: Setting, a: NeedRun, b: NeedRun) {
       roof: ['roof', L('le toit laisse partir', 'the roof lets out')],
       glass: ['windows', L('les fenêtres laissent partir', 'the windows let out')],
       shutters: ['windows', L('les fenêtres laissent partir', 'the windows let out')],
-      q4: ['air', L('l’air emporte', 'the air takes away')]
+      q4: ['air', L('l’air emporte', 'the air takes away')],
+      slab: ['floor', L('le sol laisse partir', 'the ground floor lets out')],
+      joint: ['bridges', L('les jonctions laissent partir', 'the junctions let out')]
     }
   const [path, words] = skins[key] ?? []
   if (path && moved(through(a, path), through(b, path)))

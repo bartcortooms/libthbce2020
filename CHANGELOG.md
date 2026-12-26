@@ -8,6 +8,15 @@ Each version says what it changes in **calculated results** and in **declaration
 
 - **The cooling season no longer starts too early.** A hot hour counts half of its excess above the cooling setpoint again, as the text prints it and as versions up to 0.7.0 did. Version 0.8.0 took that half for a copying error and counted the whole. That change had been compared on the cooling need of Bbio, where it moves little, and not on Cep. In a house with air conditioning in the south, cooling could start weeks earlier, and Cep rose by up to 10 %. Bbio, Cep, Cep,nr and final energy can move. In the examples `air-air` and `floor-cooling` Cep goes down by about 1 %, and in three others Bbio moves by less than 0.4 points. **If you calculate air-conditioned houses, use this version and not 0.8.0.** (AMB-036, [#68](https://github.com/bartcortooms/libthbce2020/issues/68))
 
+### Declarations and interface
+
+In the Atelier:
+
+- **A list of houses** takes the place of the example and one house. It stays in the browser, on the device. Each house can be named and removed.
+- **Ground floor insulation and the edge of the upper floor** are settings of a described house, so that an older house can be described too. A file of before opens with the values it had, which now count as assumed.
+- **Electric heaters with a certified thermostat** are a choice of heating.
+- A declaration that is opened from a file says how it differs from a house saved by the Atelier.
+
 ## 0.8.0
 
 ### Calculated results

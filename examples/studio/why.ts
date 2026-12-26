@@ -60,6 +60,14 @@ const byNumber = (): Partial<Record<Setting, Pair>> => ({
     L('Avec une maison plus étanche', 'With a more airtight house'),
     L('Avec une maison moins étanche', 'With a less airtight house')
   ],
+  slab: [
+    L('Avec un sol moins bien isolé', 'With a less insulated ground floor'),
+    L('Avec un sol mieux isolé', 'With a better insulated ground floor')
+  ],
+  joint: [
+    L('Avec un plancher d’étage qui fuit moins à son bord', 'With an upper floor that leaks less at its edge'),
+    L('Avec un plancher d’étage qui fuit davantage à son bord', 'With an upper floor that leaks more at its edge')
+  ],
   inertia: [
     L('Avec une construction plus légère', 'With a lighter construction'),
     L('Avec une construction plus lourde', 'With a heavier construction')
@@ -164,6 +172,8 @@ function inWinter(key: Setting, a: NeedRun, b: NeedRun): Between | undefined {
     wall: ['walls', L('pertes des murs', 'losses of the walls'), escapes()],
     roof: ['roof', L('pertes du toit', 'losses of the roof'), escapes()],
     glass: ['windows', L('pertes des fenêtres', 'losses of the windows'), escapes()],
+    slab: ['floor', L('pertes du sol', 'losses of the ground floor'), escapes()],
+    joint: ['bridges', L('pertes des jonctions', 'losses of the junctions'), escapes()],
     q4: [
       'air',
       L('pertes par l’air', 'losses with the air'),

@@ -99,6 +99,15 @@ export function jsonSheet() {
       h('button.second', { type: 'button', onclick: copy }, L('Copier', 'Copy')),
       h('button.second', { type: 'button', onclick: keep }, L('Enregistrer', 'Save'))
     ),
+    state.inputs.example === 'custom'
+      ? null
+      : h(
+          'p.note',
+          L(
+            'Ce fichier est fait pour le calcul. Pour retrouver ici une maison à modifier, prenez « Enregistrer » en haut de la page.',
+            'This file is made for the calculation. To come back here to a house you can change, use “Save” at the top of the page.'
+          )
+        ),
     h('div', { role: 'status' }, answer)
   ]
 }
@@ -121,8 +130,8 @@ export function pasteSheet() {
     h(
       'p',
       L(
-        'Collez une déclaration House, Drawing, Shell ou ShellDrawing, en JSON. Elle prend la place de votre maison.',
-        'Paste a House, Drawing, Shell or ShellDrawing declaration, as JSON. It takes the place of your house.'
+        'Collez une déclaration House, Drawing, Shell ou ShellDrawing, en JSON. Elle rejoint vos maisons.',
+        'Paste a House, Drawing, Shell or ShellDrawing declaration, as JSON. It joins your houses.'
       )
     ),
     area,

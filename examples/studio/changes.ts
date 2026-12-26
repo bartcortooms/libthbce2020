@@ -7,6 +7,7 @@ import { defaults, houses, isDrawn, isSection, largestBay } from './model.ts'
 import { equipmentKeys, equipmentWords, refusal, sizeOffer } from './equipment.ts'
 import { cityOf } from './weather.ts'
 import { facts, ownWallsOnly, placeName, read } from './own.ts'
+import { hasJoint } from './own-junctions.ts'
 import { climateNames } from './climates.ts'
 import { compare, type Report } from '../../dist/index.js'
 import type { Future, Inputs, Patch, Run, Setting } from './types.ts'
@@ -16,7 +17,7 @@ const uUnit = 'W/(m²·K)'
 
 /** The named steps of the simple settings: [value, name] from worst to best. */
 type Step = [value: number, name: string]
-export type SteppedSetting = 'wall' | 'roof' | 'glass' | 'q4'
+export type SteppedSetting = 'wall' | 'roof' | 'glass' | 'q4' | 'slab' | 'joint'
 export const steps = (): Record<SteppedSetting, Step[]> => ({
   wall: [
     [0.36, L('faible', 'low')],
@@ -39,6 +40,17 @@ export const steps = (): Record<SteppedSetting, Step[]> => ({
     [1, L('ordinaire', 'ordinary')],
     [0.5, L('soignée', 'careful')],
     [0.3, L('très soignée', 'very careful')]
+  ],
+  // The resistance of the insulation, and that of the bare concrete where there is none.
+  slab: [
+    [0.1, L('aucune', 'none')],
+    [2, L('faible', 'low')],
+    [4.49, L('courante', 'usual')],
+    [6.5, L('renforcée', 'high')]
+  ],
+  joint: [
+    [0.75, L('sans rupteurs', 'no thermal breaks')],
+    [0.26, L('avec rupteurs', 'with thermal breaks')]
   ]
 })
 export const inertiaNames = () => [
@@ -72,6 +84,8 @@ const readings: Partial<Record<Setting, (inputs: Inputs) => Reading>> = {
   roof: physical('roof', 'U', uUnit),
   glass: physical('glass', 'Uw', uUnit),
   q4: physical('q4', 'Q4Pa-surf', 'm³/(h·m²)'),
+  slab: physical('slab', 'R', 'm²·K/W'),
+  joint: physical('joint', 'ψ', 'W/(m·K)'),
   inertia: ({ inertia }) => ({
     name: inertiaNames()[inertia - 1],
     symbol: L('classe d’inertie', 'inertia class'),
@@ -140,6 +154,8 @@ const labels = (): Record<Setting, string> => ({
   roof: L('Toiture', 'Roof'),
   glass: L('Vitrage', 'Glazing'),
   q4: L('Étanchéité à l’air', 'Airtightness'),
+  slab: L('Sol', 'Ground floor'),
+  joint: L('Plancher d’étage', 'Upper floor'),
   inertia: L('Construction', 'Construction'),
   width: L('Largeur', 'Width'),
   bay: L('Grande baie', 'Large window'),
@@ -163,6 +179,8 @@ export function relevant(key: Setting, inputs: Inputs) {
   if (key === 'own') return type === 'mine'
   if (type === 'custom') return ['example', 'json', 'climate', 'future'].includes(key)
   if (key === 'json') return false
+  if (key === 'slab') return type === 'mine'
+  if (key === 'joint') return type === 'mine' && hasJoint(inputs)
   if (key === 'side') return ['rectangle', 'shell', 'mine'].includes(type)
   if (equipmentKeys.includes(key as EquipmentKey)) return type !== 'shell'
   if (key === 'width' || key === 'size') return type === 'rectangle' || type === 'shell'

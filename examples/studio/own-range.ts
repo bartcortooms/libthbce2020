@@ -2,6 +2,7 @@
 // and then all together. Each end is a calculated year. Nothing here is a guess between two of them.
 import { h } from './live.ts'
 import { L, n } from './i18n.ts'
+import { relevant } from './changes.ts'
 import { effectOf, lacking } from './effects.ts'
 import { ceilingOn, digits, names } from './figures.ts'
 import { refusal } from './equipment.ts'
@@ -17,7 +18,7 @@ import type { Figure, Figures, Inputs } from './types.ts'
 /** The settings that are not decided and have more than one choice in this house. */
 export const undecided = (inputs: Inputs): Decision[] => {
   const { decided = [] } = describedBy(inputs).own
-  return decisions.filter(key => !decided.includes(key) && possible(key, inputs).length > 1)
+  return decisions.filter(key => relevant(key, inputs) && !decided.includes(key) && possible(key, inputs).length > 1)
 }
 /** One choice of each setting together. One that the calculation refuses beside the others stays as it is. */
 const together = (inputs: Inputs, points: Point[]) =>

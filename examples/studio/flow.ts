@@ -56,6 +56,8 @@ const settings: Partial<Record<Path, Offered>> = {
   roof: 'roof',
   windows: 'glass',
   air: 'q4',
+  floor: 'slab',
+  bridges: 'joint',
   sun: 'bay',
   cooling: 'open',
   storage: 'inertia'

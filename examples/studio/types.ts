@@ -40,6 +40,7 @@ export type Heat =
   | 'pellet'
   | 'logs'
   | 'panels'
+  | 'panels-certified'
   | 'ground'
   | 'ground-floor'
   | 'ground-cooled'
@@ -88,6 +89,10 @@ export interface Inputs extends Equipment {
   filing: string
   inertia: number
   q4: number
+  /** Insulation of the floor on the ground, in m²·K/W. Of a described house. */
+  slab: number
+  /** ψ where the floor between two levels meets the outer walls, in W/(m·K). Of a described house. */
+  joint: number
   climate: 'open' | 'csv'
   zone: Zone
   future: Future

@@ -171,7 +171,7 @@ function wallTypesOf({ shape }: Described, wall: House['envelope']['wall'], inpu
 }
 type Roof = Extract<House['envelope'], { roof: { uValue: number } }>['roof']
 /** The roof beside a smaller upper floor and the garage: what the plan says of them, and what is assumed. */
-function besideHouse({ plan, shape, answers, surfaces }: Described, roof: Roof) {
+function besideHouse({ plan, shape, answers, surfaces }: Described, roof: Roof, slabR: number) {
   const { lowerRoof, garage } = shape,
     u = plan?.lower?.u,
     covered = {
@@ -208,8 +208,6 @@ function besideHouse({ plan, shape, answers, surfaces }: Described, roof: Roof) 
       : {})
   }
 }
-/** The insulation of the ground slab, the same as in the example houses, in m²·K/W. */
-const slabR = 4.49
 const ventilated = {
   aiuInsulation: 'INSULATED',
   aueInsulation: 'NON_INSULATED',
@@ -237,7 +235,7 @@ export function intoShape(house: House, inputs: Inputs): ShapedHouse {
     envelope: {
       wall: withDoorBoxesAndSills(wall, inputs),
       ...wallTypesOf(described, wall, inputs),
-      slab: { ...slab, effectiveFloorResistance: slabR, wallThickness: shape.wallThicknessM },
+      slab: { ...slab, effectiveFloorResistance: inputs.slab, wallThickness: shape.wallThicknessM },
       ...(shape.roof.kind === 'UNHEATED_ATTIC'
         ? {
             ceiling: { uValue: roof.uValue, source: roof.source },
@@ -251,7 +249,7 @@ export function intoShape(house: House, inputs: Inputs): ShapedHouse {
               : {})
           }
         : { roof }),
-      ...besideHouse(described, roof),
+      ...besideHouse(described, roof, inputs.slab),
       windowTypes,
       junctions: junctionsOf(inputs)
     }
