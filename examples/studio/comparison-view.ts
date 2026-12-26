@@ -425,8 +425,8 @@ export function renderComparison(root: HTMLElement) {
       'p.note',
       rough
         ? L(
-            'Une partie de cette maison est encore supposée : les écarts entre colonnes sont plus sûrs que chaque valeur. ',
-            'Part of this house is still assumed: the differences between columns are safer than each value. '
+            'Les chiffres d’une maison décrite sont une estimation : les écarts entre colonnes sont plus sûrs que chaque valeur. ',
+            'The figures of a described house are an estimate: the differences between columns are safer than each value. '
           )
         : null,
       L(
