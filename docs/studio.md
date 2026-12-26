@@ -112,7 +112,7 @@ The page opens with an invented house: two storeys, 105 m², near Tours, with la
 
 It is described like one's own house, with every answer given. **Changer son plan · Change its plan** opens its plan and its questions, and the settings beside the picture do the rest. Its figures are not called an estimate, because nothing in it is assumed. When an answer is left open again, they are.
 
-A mark in its description says that it is the example. Files, links and a reload keep it. **Partir d’elle pour la vôtre · Start your own from it** makes a copy without the mark, as a house of the visitor. After a change **En faire ma maison · Make it my house** does the same with the changes. **Reprendre l’exemple du début · Take the example from the start**, behind the arrow, brings it back as it opened.
+A mark in its description says that it is the example. Files, links and a reload keep it. After a change **En faire ma maison · Make it my house** makes a copy with the changes and without the mark, as a house of the visitor. **Reprendre l’exemple du début · Take the example from the start**, behind the arrow, brings it back as it opened.
 
 Until version 0.8.0 the page opened with a plain box of 76 m² with a flat roof, or one of four other shapes. Files and links that hold one of these open it with the same figures. The page does not offer them otherwise.
 

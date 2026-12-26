@@ -2004,7 +2004,7 @@ describe('The example', () => {
     [widths[2], 'fr']
   ])
     it(
-      `${size[0]} px, ${language}: can be changed in its plan, taken from the start again and copied`,
+      `${size[0]} px, ${language}: can be changed in its plan and taken from the start again`,
       { timeout: 120000 },
       async () => {
         const { page, errors, close } = await visit(size, language),
@@ -2031,13 +2031,6 @@ describe('The example', () => {
         await fromMenu(page, 'example-again')
         await calculated(page)
         expect(await value(page)).toBe(first)
-        await acts('start-from')
-        await calculated(page)
-        expect(await value(page)).toBe(first)
-        expect(await page.locator('.houseActs > summary b').innerText()).toBe(
-          { fr: 'Votre maison', en: 'Your house' }[language]
-        )
-        expect(await page.locator('h1').innerText()).not.toBe(verdict)
         expect(errors).toEqual([])
         await close()
       }
