@@ -47,10 +47,12 @@ export function addBeside(kind: Beside, widths: readonly number[], d: number, wa
       const [x, y] = outward(plan, i)
       return -y * Math.cos(turn) + x * Math.sin(turn)
     },
+    // Another pergola goes before a wall that has none, as long as there is one.
+    taken = (id: string) => Boolean(plan.pergolas?.some(({ wall: own }) => own === id)),
     list = plan.walls
       .map(({ id }, i) => ({ id, i }))
       .filter(({ i }) => !plan.walls[i].joined && !inner(plan, i))
-      .sort((a, b) => south(b.i) - south(a.i)),
+      .sort((a, b) => Number(taken(a.id)) - Number(taken(b.id)) || south(b.i) - south(a.i)),
     done = attemptOwn(() => {
       let why: Refused | undefined
       for (const id of wall ? [wall] : list.map(item => item.id))
