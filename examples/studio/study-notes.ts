@@ -126,7 +126,7 @@ const lines: Record<string, ((study: OpenedStudy) => Line) | undefined> = {
   ],
   OPENING_RATIO_DEFAULT: () => [
     L('Part ouvrante des fenêtres', 'Share of the windows that opens'),
-    L('celle du fichier, pas le défaut de la méthode', 'that of the file, not the default of the method')
+    L('défaut de la méthode selon leur type', 'default of the method for their type')
   ],
   AIR_INLETS: () => [
     L('Entrées d’air des fenêtres', 'Air inlets'),
