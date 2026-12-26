@@ -205,11 +205,11 @@ async function knownResults() {
 }
 const { results, study, opening } = await knownResults()
 /** The code and weather that made the years: a year kept by a browser is only used by the page that made it. */
-const build = createHash('sha256').update(worker).update(weather).digest('hex').slice(0, 16)
+const madeBy = createHash('sha256').update(worker).update(weather).digest('hex').slice(0, 16)
 const known = Object.entries({ 'known-results': results, 'example-study': study, 'opening-year': opening })
   .map(
     ([id, data]) =>
-      `<script id="${id}" type="application/json" data-build="${build}">${JSON.stringify(data).replaceAll('<', '\\u003c')}</script>`
+      `<script id="${id}" type="application/json" data-build="${madeBy}">${JSON.stringify(data).replaceAll('<', '\\u003c')}</script>`
   )
   .join('')
 await page('studio', 'studio', {
