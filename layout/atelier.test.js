@@ -919,6 +919,9 @@ describe('A study that the visitor received', () => {
             expect(two[1], figure).toMatch({ fr: /^Notre calcul/, en: /^Our calculation/ }[language])
             expect(two.at(-1), figure).toMatch(/\d/)
             expect(two.at(-1), figure).not.toMatch(/plafond|ceiling/)
+            // The file has a Cep of 60 and a Cep,nr of 50 under 55. The ceiling in the tab says which of the two it judges.
+            if (figure === 'cep' && isPhone(size[0]))
+              expect(await page.locator('#tab-cep .max').innerText()).toMatch(/^Cep,nr 50[.,]0 (sur|of) 55$/)
             expect(await page.locator('.ours').innerText()).toMatch(
               { fr: /réglages des volets donnés ici/, en: /shutter settings given here/ }[language]
             )
