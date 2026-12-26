@@ -168,6 +168,17 @@ export function optionalOf(ledger: Ledger, node: XmlNode, name: string): number 
   return Number.isFinite(value) ? value : undefined
 }
 
+/**
+ * The row of Annexe III Tableau 23 (p. 145) for the wind on a zone, by the height of its middle above the ground (AMB-196).
+ * Tableau 24, for a zone which air cannot cross, has no height: the lowest row then stands in the declaration and is not used.
+ */
+function windBandOf(base: number, height: number, crossed: boolean): 'BELOW_15_M' | 'FROM_15_TO_50_M' {
+  const middle = base + 0.5 * height
+  if (!crossed || middle <= 15) return 'BELOW_15_M'
+  if (middle > 50) refuse('UNSUPPORTED_ELEMENT', 'The middle of the zone is more than 50 m above the ground, and air can cross it. Annexe III Tableau 23 gives no wind pressure for the normal screening there.')
+  return 'FROM_15_TO_50_M'
+}
+
 /** Whether the homes of a group of flats have openings on several sides for airing (Annexe III Tableau 43, p. 265). */
 function airingOf(ledger: Ledger, group: XmlNode): boolean {
   const value = choiceOf(ledger, group, 'Delta_trav_surv', [0, 1], 'Groupe')
@@ -567,13 +578,13 @@ function importZones(nodes: readonly XmlNode[], context: ZoneContext) {
     return zone
   })
   if (several && zones[0]!.crossing === zones[1]!.crossing) {
-    refuse('SEVERAL_ZONES', 'Both zones have the same Zone/Is_Traversant. The method puts flats in two zones only when air can cross one and not the other in winter (Annexe III §§4.3.3 and 5.6.3.1.3).')
+    refuse('SEVERAL_ZONES', 'Both zones have the same Zone/Is_Traversant. The method puts flats in two zones only when air can cross one and not the other in winter (Annexe III pp. 69 and 143).')
   }
   return zones
 }
 
 /** One zone with its one group. `label` starts what the report says of it, and is empty for the only zone. */
-function importZone(zone: XmlNode, group: XmlNode, { ledger, mapped, approximated, dropped, flats, origin, id }: ZoneContext, label: string) {
+function importZone(zone: XmlNode, group: XmlNode, { ledger, mapped, approximated, flats, origin, id }: ZoneContext, label: string) {
   const dwellings = optionalOf(ledger, zone, 'NB_logement')!
   const number = (item: XmlNode, name: string, where: string) => numberOf(ledger, item, name, where)
   const optional = (item: XmlNode, name: string) => optionalOf(ledger, item, name)
@@ -600,14 +611,14 @@ function importZone(zone: XmlNode, group: XmlNode, { ledger, mapped, approximate
   const httf = number(group, 'Httf', G)
   const zoneHeight = number(zone, 'Hauteur_Zone', 'Zone')
   const zoneBase = optional(zone, 'Hauteur') ?? 0
-  if (zoneBase + zoneHeight >= 15) refuse('UNSUPPORTED_ELEMENT', 'The zone reaches 15 m or more. Only the lowest pressure band is imported.')
   const cooled = choice(group, 'Is_Climatise', [0, 1]) === 1
   // Tableau 22 fixes a single-family house as through-ventilated in winter, and leaves flats to the project.
   const crossing = choice(zone, 'Is_Traversant', [0, 1], flats ? 'Zone' : undefined)
   if (flats && crossing === undefined) refuse('INVALID_FILE', 'Zone/Is_Traversant is not 0 or 1. Flats need it (Annexe III Tableau 22).')
   const airing = flats ? airingOf(ledger, group) : undefined
   // §5.6.3.1.3: air crosses a zone of flats in winter when it can cross them in summer and there is a gap under their inner doors.
-  if (crossing === 1 && airing === false) refuse('INVALID_FILE', 'Zone/Is_Traversant is 1 and Groupe/Delta_trav_surv is 0. Air cannot cross these flats in winter and not in summer (Annexe III §5.6.3.1.3).')
+  if (crossing === 1 && airing === false) refuse('INVALID_FILE', 'Zone/Is_Traversant is 1 and Groupe/Delta_trav_surv is 0. Air cannot cross these flats in winter and not in summer (Annexe III §5.6.3.1.3, p. 143).')
+  const winterTraversant = !flats || crossing === 1, pressureHeightBand = windBandOf(zoneBase, zoneHeight, winterTraversant)
   if (!flats && crossing === 0) {
     approximated.add('WINTER_TRAVERSANCE', 'The file declares the zone as not through-ventilated in winter. The method fixes a single-family house as through-ventilated (Annexe III Tableau 22), which is what the declaration carries.')
   }
@@ -627,14 +638,14 @@ function importZone(zone: XmlNode, group: XmlNode, { ledger, mapped, approximate
     mapped.append('FLATS', label + 'Collective housing. Whether its homes have openings on several sides is taken from the file, because the method does not fix it for flats: ' +
       (crossing ? 'yes' : 'no') + ' for the air leaks in winter (Annexe III Tableau 22) and ' + (airing ? 'yes' : 'no') + ' for airing through the windows (Tableau 43).')
   }
-  if (zoneBase !== 0) dropped.append('ZONE_BASE_HEIGHT', label + 'Height of the zone above ground (Zone/Hauteur ' + zoneBase +
-    ' m): a common offset with no effect on a single group.')
+  if (zoneBase !== 0) mapped.append('ZONE_BASE_HEIGHT', label + 'Height of the zone above ground (Zone/Hauteur ' + zoneBase +
+    ' m). It only counts in the choice of the wind pressure, by the height of the middle of the zone (Annexe III Tableau 23, AMB-196). For the rest it is a common offset with no effect on a single group.')
 
   // With one group, its area is that of the building.
   const reference = label ? { regulatoryReferenceSurface: { value: shab, basis: 'SHAB', provenance: { source: origin, sourceField: 'Groupe/SHAB' } } } : {}
   return { shab, groupId, crossing, zone: {
     id: zoneId, name: dwellings > 1 ? 'Dwellings' : 'Dwelling', usage: flats ? 2 : 1, isHeated: true, isCooled: cooled, effectiveQ4PaSurf: q4,
-    infiltrationGeometry: { hZone: zoneHeight, pressureHeightBand: 'BELOW_15_M', winterTraversant: flats ? crossing === 1 : true },
+    infiltrationGeometry: { hZone: zoneHeight, pressureHeightBand, winterTraversant },
     dwellingInfo: flats ? createStandardCollectiveDwellingInfo(squareMeters(shab), dwellings) : { numberOfDwellings: dwellings, averageDwellingArea: shab / dwellings },
     groups: [{
       id: groupId, name: dwellings > 1 ? 'Heated dwellings' : 'Heated dwelling', zoneId, area: shab, ...reference, volume, inertiaClass,

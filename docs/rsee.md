@@ -38,8 +38,8 @@ console.log(report.fileResults?.bbio, result.bbio.value)
 | `UNSUPPORTED_VERSION` | Not an RE2020 engine input, for example an RT2012 study |
 | `CHOOSE_A_BUILDING` | Several buildings and no `building` option |
 | `NOT_A_HOUSE` | Another use than housing |
-| `SEVERAL_ZONES`, `SEVERAL_GROUPS` | More than one zone or group |
-| `UNSUPPORTED_ELEMENT` | A solarised buffer space, an overseas department, a zone at 15 m or more, or an unknown surface type |
+| `SEVERAL_ZONES`, `SEVERAL_GROUPS` | More than one zone, other than [two zones of flats](#two-zones-of-flats), or more than one group in a zone |
+| `UNSUPPORTED_ELEMENT` | A solarised buffer space, an overseas department, a zone with its middle more than 50 m above the ground that air can cross, or an unknown surface type |
 
 **A row of houses** is often written as one zone and one group with several dwellings. It is imported as a whole: the results are those of all the homes together, and one home cannot be taken out of it. The number of homes stands in `report.building.dwellings`. It sets the occupancy, with their mean area (Annexe III Eq. 32).
 
@@ -49,7 +49,13 @@ console.log(report.fileResults?.bbio, result.bbio.value)
 - Whether air can cross the homes in winter is taken from `Zone/Is_Traversant`. The method fixes it for a house only (Tableau 22, p. 143).
 - Whether the homes have windows on several sides is taken from `Groupe/Delta_trav_surv` (Tableau 43, p. 265).
 
-A file without one of these two values is refused. The other two imports take the same flats [for DH and Cep](#import-what-summer-comfort-depends-on). [The Atelier](#in-the-atelier) opens them too.
+A file without one of these two values is refused. So is one in which air crosses the flats in winter but not in summer, which the text does not allow (p. 143). The other two imports take the same flats [for DH and Cep](#import-what-summer-comfort-depends-on). [The Atelier](#in-the-atelier) opens them too.
+
+### Two zones of flats
+
+A building with flats that air crosses and flats that it does not is described as two zones. `importRsee` takes them when each has one group. The declaration then has two `zones`, and Bbio adds the needs of both over the whole living area, because nothing in Th-B joins two zones ([AMB-197](choices-envelope.md)). `needsOutputs.zones` of the result has each zone apart. `fileResults` has the Bbio and the ceiling of the whole building, and no loss coefficients, which the file prints for each zone.
+
+Two zones that air crosses in the same way are refused. The other two imports give no declaration for two zones, with the blocker `TWO_ZONES`: the equipment of each zone is not read yet.
 
 The report has four lists of notes (`mapped`, `approximated`, `dropped`, `defaults`), each with a stable `code`, an English `message`, a `count` when it concerns elements and an `effect` on the Th-B results. It also has `unrecognised`, `coverage` and `verdict`, described under [What the report guarantees](#what-the-report-guarantees). `fileResults` holds the tool's own Bbio, DH, Cep and Cep,nr with their ceilings, annual and monthly needs and loss coefficients. `rseeResults(xml)` reads them from a separate result file.
 
@@ -62,6 +68,7 @@ DH, Cep and Cep,nr stand in other parts of the results than Bbio. They are taken
 | Department | Kept. It gives the climate zone |
 | Altitude | Approximated: the file holds a class. The declaration uses 100, 500 or 900 m |
 | Habitable area, volume, daily inertia, hygiene airflow of Th-B, opening height, zone height | Kept |
+| Height of the zone above the ground | Kept. With half the zone height it chooses the wind pressure of Tableau 23: up to 15 m, or from 15 to 50 m ([AMB-196](choices-envelope.md)) |
 | Q4Pa-surf | Kept. A value measured by sampling is multiplied by 1.2, as §5.6.3.3.3 prescribes. A value marked as a default, or as measured before remaining works, is kept as entered and reported |
 | Winter cross-ventilation flag | The method fixes a house as cross-ventilated (Tableau 22). A file which says otherwise is reported and carried as the method says |
 | Walls, roofs, floors | Kept: area, orientation, tilt, U and both solar factors. A slab on ground keeps the equivalent U the tool computed |
@@ -195,7 +202,7 @@ if (declaration) {
 
 The represented services are `OTHER` in `actualEquipment` and are listed under `deviations` of the scenario. The declaration has no Th-C part, so asking it for Cep gives no figure.
 
-The blockers are: automatic shutters without their settings (`AUTOMATIC_SETTINGS`), other protections (`PROTECTION`, `MANUAL_ROLLER_BLIND`), `AUTOMATIC_OPENING`, `CEILING_FANS`, `UNRECOGNISED_CONTENT`, ventilation outside the table above (`VENTILATION_SYSTEM` for another kind, `VENTILATION_UNITS` for several units or outlets in one home, `VENTILATION_VALUES`, `OVERRUN_CODE`, `AIR_INLET_TYPE`), `INERTIA_VALUES`, and hot water which does not come from heat-pump tanks, each with its own taps, or one gas condensing boiler for each home, in the heated volume (`HOT_WATER_SYSTEM`, `HOT_WATER_VALUES`, `BOILER_VALUES`). What `importRsee` refuses is refused here too.
+The blockers are: a building in two zones (`TWO_ZONES`), automatic shutters without their settings (`AUTOMATIC_SETTINGS`), other protections (`PROTECTION`, `MANUAL_ROLLER_BLIND`), `AUTOMATIC_OPENING`, `CEILING_FANS`, `UNRECOGNISED_CONTENT`, ventilation outside the table above (`VENTILATION_SYSTEM` for another kind, `VENTILATION_UNITS` for several units or outlets in one home, `VENTILATION_VALUES`, `OVERRUN_CODE`, `AIR_INLET_TYPE`), `INERTIA_VALUES`, and hot water which does not come from heat-pump tanks, each with its own taps, or one gas condensing boiler for each home, in the heated volume (`HOT_WATER_SYSTEM`, `HOT_WATER_VALUES`, `BOILER_VALUES`). What `importRsee` refuses is refused here too.
 
 ## Import the installation, for Cep
 
@@ -240,7 +247,7 @@ The blockers are those of `importRseeSummer` and: `PERMIT_DATE`, `LATER_ENVELOPE
 
 **Ouvrir une étude RE2020 · Open an RE2020 study**, behind the arrow beside the houses, says which file to ask for, and offers an example study to who does not have one. The file can also be dropped anywhere on the page. It is read in the browser and is not uploaded. When it holds several importable houses the page asks which one to open. For a row of houses described together, it says how many homes there are and that every figure is that of the whole.
 
-**A block of flats** opens the same way when the import takes it. Beside each figure the page says “Un bâtiment de N logements · A building of N flats”, and that the figure is not that of one flat. Bbio is calculated for the whole building, and so are the kWh of its picture. The temperatures of DH and the kWh of Cep are those of the average flat: the area of the building divided by the number of flats. Its Cep has a share of the light of halls and stairs, and of the car park if the file has one. The ceilings are those of the file. Where the page explains the heating of Cep beside the need of Bbio, that need is brought to one flat. A building that is refused says why in plain words: it is no housing, it has several zones or groups, it is 15 m high or more, or the file does not say how many flats there are or whether air can cross them. The envelope of flats cannot be [written as an RSEE](#write-a-house-as-an-rsee), so the page does not offer it.
+**A block of flats** opens the same way when the import takes it. Beside each figure the page says “Un bâtiment de N logements · A building of N flats”, and that the figure is not that of one flat. Bbio is calculated for the whole building, and so are the kWh of its picture. The temperatures of DH and the kWh of Cep are those of the average flat: the area of the building divided by the number of flats. Its Cep has a share of the light of halls and stairs, and of the car park if the file has one. The ceilings are those of the file. Of [two zones](#two-zones-of-flats) only Bbio is calculated. The page says that it is calculated in two parts. The kWh of its pictures are those of both and the temperatures their mean, by floor area. An hour has the equations of each zone, and no picture of the three temperatures. Where the page explains the heating of Cep beside the need of Bbio, that need is brought to one flat. A building that is refused says why in plain words: it is no housing, it has several groups in a zone or other zones than the two above, its middle is more than 50 m above the ground, or the file does not say how many flats there are or whether air can cross them. The envelope of flats cannot be [written as an RSEE](#write-a-house-as-an-rsee), so the page does not offer it.
 
 **Ce qui a été lu dans l’étude · What was read from the study** comes next, over the page. It says for each of the three figures whether the page can calculate its own, or what is not supported, by the name of the machines that the file describes. Then it asks for what the visitor can supply, and lists what is assumed or calculated otherwise than in the study, each with its value and the figures it touches: four lines in sight, the others and the whole report of the import behind a click. A file with nothing to ask or to report goes straight to its figures. One can go on without an answer, and the same sheet opens again from the page of the study.
 

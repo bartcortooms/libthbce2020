@@ -24,12 +24,12 @@ describe('reading an RE2020 study file', () => {
 
   it('offers a building only when all of its record can be imported', () => {
     let position = 0
-    // The second is 18 m high. In the third, the space beside the walls is a sunspace.
+    // The middle of the second is 50.8 m above the ground. In the third, the space beside the walls is a sunspace.
     const file = syntheticRsee({ buildings: [{}, {}, {}] }).replace(/<Batiment>.*?<\/Batiment>/gs, text => [text,
-      text.replace(/<Hauteur_Zone>[\d.]+</, '<Hauteur_Zone>18<'), text.replaceAll('Espace_Tampon_Non_Solarise', 'Espace_Tampon_Solarise')][position++])
+      text.replace(/<Hauteur_Zone>[\d.]+</, '<Hauteur_Zone>101<'), text.replaceAll('Espace_Tampon_Non_Solarise', 'Espace_Tampon_Solarise')][position++])
     const inventory = inspectRsee(file)
     expect(inventory.buildings.map(item => item.refusal?.code)).toEqual([undefined, 'UNSUPPORTED_ELEMENT', 'UNSUPPORTED_ELEMENT'])
-    expect(inventory.buildings[1].refusal.message).toContain('15 m or more')
+    expect(inventory.buildings[1].refusal.message).toContain('more than 50 m')
     expect(inventory.buildings[2].refusal.message).toContain('Espace_Tampon_Solarise')
     for (const { position: building, importable } of inventory.buildings) {
       if (importable) expect(importRsee(file, { building }).report.building.position).toBe(building)
@@ -89,6 +89,31 @@ describe('reading an RE2020 study file', () => {
   it('reads the second export dialect: byte-order mark, stylesheet instruction, CRLF and indentation', () => {
     const plain = importRsee(syntheticRsee()), dialect = importRsee(syntheticRsee({ dialect: true }))
     expect(dialect).toEqual(plain)
+  })
+
+  it('takes the wind pressure by the height of the middle of the zone (Annexe III Tableau 23, p. 145)', async () => {
+    // Base of the zone above the ground and its height, then the middle: base + height / 2.
+    const placed = (base, height, crossed = 1) => syntheticRsee({ buildings: [{ usage: 2, dwellings: 2 }] })
+      .replace(/<Hauteur>[^<]*</, `<Hauteur>${base}<`).replace(/<Hauteur_Zone>[^<]*</, `<Hauteur_Zone>${height}<`).replace(/<Is_Traversant>1</, `<Is_Traversant>${crossed}<`)
+    const band = (...sizes) => importRsee(placed(...sizes)).declaration.building.zones[0].infiltrationGeometry
+    expect(band(0, 20)).toEqual({ hZone: 20, pressureHeightBand: 'BELOW_15_M', winterTraversant: true }) // 10 m
+    expect(band(5, 20).pressureHeightBand).toBe('BELOW_15_M') // exactly 15 m
+    expect(band(5.2, 20).pressureHeightBand).toBe('FROM_15_TO_50_M') // 15.2 m
+    expect(band(14, 2.6).pressureHeightBand).toBe('FROM_15_TO_50_M') // 15.3 m, one storey high up
+    expect(band(40, 20).pressureHeightBand).toBe('FROM_15_TO_50_M') // exactly 50 m
+    expect(refusal(placed(40, 20.2))).toBe('UNSUPPORTED_ELEMENT') // 50.1 m
+    // Tableau 24 has one row for every height, for a zone that air cannot cross.
+    expect(importRsee(placed(40, 60, 0)).declaration.building.zones[0].infiltrationGeometry.winterTraversant).toBe(false)
+    const heating = async (...sizes) => {
+      const { declaration } = importRsee(placed(...sizes))
+      const { bbio } = await simulate(compileBioclimatic(declaration, teachingClimate(siteOf(declaration))), { indicators: ['bbio'] })
+      return bbio.detail.annualEnergy.heating
+    }
+    // Above 15 m the coefficient on the windward side goes from 0.25 to 0.45, so more air comes in. The base has no other effect.
+    const low = await heating(2, 20)
+    expect(await heating(5, 20)).toBe(low)
+    expect(await heating(6, 20)).toBeGreaterThan(low)
+    expect(await heating(60, 20, 0)).toBe(await heating(2, 20, 0))
   })
 
   it('carries the site, the group and the envelope as written', () => {
@@ -164,7 +189,7 @@ describe('reading an RE2020 study file', () => {
   it('imports flats written as one zone and one group, with what the method leaves to the project', async () => {
     const flats = (winter = 1, airing = 1) => importRsee(syntheticRsee({ buildings: [{ exact: true, usage: 2, dwellings: 2 }] })
       .replace('<Is_Traversant>1<', `<Is_Traversant>${winter}<`).replace('<Delta_trav_surv>1<', `<Delta_trav_surv>${airing}<`))
-    const { declaration, report } = flats(1, 0), [zone] = declaration.building.zones
+    const { declaration, report } = flats(0, 1), [zone] = declaration.building.zones
     expect(report.building).toMatchObject({ dwellings: 2, usage: 2 })
     // Tableau 43 leaves the summer cross-ventilation of flats to the project: it is an operand, and not one of the fields left out.
     const left = report.dropped.find(note => note.code === 'NOT_AN_OPERAND')
@@ -174,7 +199,7 @@ describe('reading an RE2020 study file', () => {
     expect([report.verdict.differences, report.unrecognised]).toEqual([[], []])
     // Eqs. 33 and 34: 90 % of 100 m² is the dwelling local, shared by two homes.
     expect(zone).toMatchObject({ usage: 2, dwellingInfo: { numberOfDwellings: 2, averageDwellingArea: 45, dwellingAreaFraction: 0.9 },
-      infiltrationGeometry: { winterTraversant: true }, groups: [{ surventilationTraversant: false }] })
+      infiltrationGeometry: { winterTraversant: false }, groups: [{ surventilationTraversant: true }] })
     const heating = async study => {
       const result = await simulate(compileBioclimatic(study.declaration, teachingClimate(siteOf(study.declaration))), { indicators: ['bbio'] })
       expect(result.bbio.status).toBe('computed')
