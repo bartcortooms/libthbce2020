@@ -4260,6 +4260,39 @@ describe('The list of settings', () => {
     expect(await page.locator('[data-key="reorder"]').count()).toBe(0)
     await close()
   })
+  it('moves R and U together while either is held', { timeout: 120000 }, async () => {
+    const { page, close } = await visit([1440, 900])
+    await choose(page, 'wall', 3)
+    const shown = () => page.locator('.exact output').allInnerTexts(),
+      number = text => Number(text.split(' ')[0].replace(',', '.'))
+    for (const id of ['#exact-wall-r', '#exact-wall']) {
+      const before = await shown(),
+        slider = page.locator(id)
+      await slider.scrollIntoViewIfNeeded()
+      const box = await slider.boundingBox()
+      await page.mouse.move(box.x + box.width * 0.5, box.y + box.height / 2)
+      await page.mouse.down()
+      for (const at of [0.4, 0.3]) {
+        await page.mouse.move(box.x + box.width * at, box.y + box.height / 2)
+        await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))))
+        const [r, u] = (await shown()).map(number)
+        // The air on both faces of a wall counts 0.17 m²·K/W. U is shown to a hundredth, so its R lies between two values.
+        expect(r + 0.17).toBeGreaterThan(1 / (u + 0.0051) - 0.051)
+        expect(r + 0.17).toBeLessThan(1 / (u - 0.0051) + 0.051)
+      }
+      expect(await shown()).not.toEqual(before)
+      const held = await shown()
+      await page.mouse.up()
+      // Letting go changes neither.
+      for (let i = 0; i < 5; i++) {
+        expect(await shown()).toEqual(held)
+        await page.evaluate(() => new Promise(done => requestAnimationFrame(done)))
+      }
+      await calculated(page)
+      expect(await shown()).toEqual(held)
+    }
+    await close()
+  })
   it('completes itself without taking the slider from the hand', { timeout: 120000 }, async () => {
     const { page, close } = await visit([1440, 900])
     await choose(page, 'wall', 3)

@@ -44,7 +44,8 @@ Each version says what it changes in **calculated results** and in **declaration
 - In the Atelier, a study of several homes says how many there are, and that every figure is that of the whole.
 - `importRseeSummer` and `importRseeEnergy` have a separate blocker for several ventilation units or outlets, `VENTILATION_UNITS`. `VENTILATION_SYSTEM` is now only another kind of ventilation. ([#262](https://github.com/bartcortooms/libthbce2020/issues/262))
 - `report.building.usage` of an import is 1 for houses and 2 for flats. `NOT_A_HOUSE` is now only another use than housing.
-- In the Atelier, the insulation of walls and roof shows R beside U, with a thickness of mineral wool that has about this R. Either can be set. The glossary explains R, and how SCOP, ETAS and n50 differ from the values used here.
+- In the Atelier, the insulation of walls and roof shows R beside U, with a thickness of mineral wool that has about this R. Either can be set, and the other follows at once. The glossary explains R, and how SCOP, ETAS and n50 differ from the values used here.
+- In the Atelier, the seasons picture shows the junctions (thermal bridges) on the house. Each is a strip as wide as the window that would lose the same. The picture of an hour says over what area the windows are open.
 - In the Atelier, the name of a house and the permit date stay as typed while the page calculates. Before, the old value came back at each redraw.
 
 In the Atelier:
