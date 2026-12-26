@@ -550,8 +550,14 @@ describe('The example and the houses of the visitor', () => {
     await page.locator('#house-name').press('Escape')
     expect(await page.locator('.houseActs > summary b').innerText()).toBe('Au bord du canal')
     expect(await page.locator('.houseActs[open]').count()).toBe(1)
+    // Every other house of the visitor can be renamed from its own row, which is shaded as a whole.
+    const other = page.locator('.ownHouses li:not(.on)').first()
+    await other.locator('.houseItem').hover()
+    expect(await other.evaluate(row => getComputedStyle(row).backgroundColor)).not.toBe('rgba(0, 0, 0, 0)')
+    await other.locator('[data-key^="rename-"]').click()
+    await page.locator('#house-name').press('Escape')
     // The house on screen goes: the example takes its place, until that is undone.
-    await page.locator('.ownHouses li.on .close').click()
+    await page.locator('.ownHouses li.on [data-key^="remove-"]').click()
     expect(await page.locator('.houseActs > summary b').innerText()).toBe('L’exemple')
     expect(await page.locator('#toast').innerText()).toMatch(/Retirée de la liste\s: Au bord du canal/)
     await page.getByRole('button', { name: 'Annuler', exact: true }).click()
