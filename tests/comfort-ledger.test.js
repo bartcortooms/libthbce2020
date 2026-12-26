@@ -154,7 +154,7 @@ describe('Th-D heat ledger', () => {
     for (const { quantity } of residuals) expect(Math.abs(quantity)).toBeLessThan(1e-8)
   })
 
-  // The public interface has no collective Th-D. The calculation underneath supports one group of identical dwellings.
+  // A declaration of flats is calculated as its mean flat. The calculation underneath can also take identical dwellings together.
   it('closes every hour for two dwellings of a collective building', () => {
     const plan = planOf(study(electric())).plan.dh.value
     const building = globalThis.structuredClone(plan.building), declarations = globalThis.structuredClone(plan.declarations)

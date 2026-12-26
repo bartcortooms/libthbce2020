@@ -13,8 +13,12 @@ Each version says what it changes in **calculated results** and in **declaration
 - **More installations in a study file** are read: a pump of variable speed in a heating circuit of constant flow, the default emitter class of a heat pump (AMB-178), and an annual inertia without an exchange area that stores nothing. A declaration can have the last two as well. All were refused before. ([#259](https://github.com/bartcortooms/libthbce2020/issues/259))
 - **Flats in a study file** can be opened for Bbio when they are written as one zone and one group. `importRsee` refused collective housing before. ([#259](https://github.com/bartcortooms/libthbce2020/issues/259))
 
+- **DH, Cep and Cep,nr of flats** in one zone and one group, with the same equipment in each flat. Only Bbio was possible before. No result of a house changes. ([the guide](docs/collective.md#summer-comfort-and-energy-of-equal-flats), AMB-180 to AMB-182, part of [#265](https://github.com/bartcortooms/libthbce2020/issues/265))
+
 ### Declarations and interface
 
+- `installedUses.commonAreaLighting` takes `HALLS_AND_STAIRS`, which flats need and houses cannot have. `commonParts.lightingWh` in the final energy and in `hours.energy` gives that light, which is also part of `lighting`.
+- `report.flats` is the number of flats in a study of flats. The energies of DH and Cep in Wh are those of the mean flat.
 - `installation.domesticHotWater.generator.upstreamSource` takes `EXTRACT_AIR`, with `extractedAir` for the ducts and for the lowest temperature of the air behind the machine. It works with extraction at a fixed flow, with one of several systems and with humidity-controlled extraction. Balanced ventilation and ventilation that only blows air in are refused.
 - `exampleExtractWater()` is an example.
 - `hours.energy[n].storage.extractedAir` has the temperature and the flow of that air, and `hoursLimitedByExtractedAir` in the `thermodynamicWaterHeater` of the months and the year counts the hours in which they limit the heat.

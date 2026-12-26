@@ -7,7 +7,9 @@
 import { importRsee, readStudy, groupsOf, zonesOf, type RseeImport, type RseeImportOptions } from './rsee.js'
 import { Ledger } from './rsee-account.js'
 import { NoteLines, Records } from './rsee-records.js'
-import { alike, meanHome, wholeFloor } from './rsee-row.js'
+import { alike, wholeFloor } from './rsee-row.js'
+import { meanHome } from './method/authoring/mean-home.js'
+import type { ResidentialBuildingDeclaration } from './method/authoring/residential-evaluation-types.js'
 import type { XmlNode } from './rsee-xml.js'
 import type { StudyDeclaration } from './house.js'
 
@@ -283,7 +285,7 @@ function heatingOf(id: string, groupId: string) {
 
 /** The building of the envelope import with what Th-D asks for on top of Th-B. */
 function buildingFor(envelope: RseeImport, approximated: Lines): StudyDeclaration['building'] {
-  const building = meanHome(envelope.declaration.building)
+  const building = meanHome(envelope.declaration.building as unknown as ResidentialBuildingDeclaration) as unknown as StudyDeclaration['building']
   for (const bay of building.envelope.windows) {
     // The importer reports a second protection, and such a house is blocked.
     bay.hasSecondPM = false

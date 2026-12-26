@@ -39,3 +39,28 @@ The [synthetic year](climate.md) gives about 111.8 Bbio points for the whole blo
 The example uses a fictitious Hall to mix air between the flats. It has no reference area or humidity history of its own. Each hour uses the current donor temperatures and preceding donor humidity ratios (AMB-078). The initial ratios of 4, 6 and 8 g/kg are explicit classroom assumptions (AMB-039). Inspect `sharedZoneBbio.finalHumidity` for the three end-of-year values in kg/kg.
 
 The [editable declaration](../src/collective.ts) uses fixed glazing, no separate exterior air inlets and ideal junctions with no thermal bridges. It illustrates the Th-B balance. The geometry, products and starting states are invented. The result carries no official reference or compliance claim.
+
+## Summer comfort and energy of equal flats
+
+The example above has three zones of air and gives Bbio only. DH and Cep are possible for flats that are declared as **one zone and one group**, with the same equipment in each. Declare the building whole and the installation as that of one flat:
+
+- `building.zones[0]` has `usage: 2` and the `dwellingInfo` with the number of flats. The group says whether air can cross the flats (`surventilationTraversant`), because Tableau 43 leaves that to the study.
+- Each ventilation part has the usage `COLLECTIVE_HOUSING`, and each hot-water outlet the usage `2`.
+- `installedUses.commonAreaLighting` is `HALLS_AND_STAIRS`. A house has `NONE`.
+
+The library then calculates the mean flat ([AMB-180](choices-equipment.md)). DH, Cep and every value per m² are those of the building. The energies in Wh are those of one flat, and `report.flats` says how many there are.
+
+A flat is not a small house. These rules of the text differ:
+
+| Subject | House | Flat |
+| --- | --- | --- |
+| Occupants and appliances (Eqs. 32–36) | The whole living area | 90 % of it. The rest is circulation |
+| Hot water ([AMB-181](choices-equipment.md)) | Adults by the formula for houses, 7 hours a day | Adults by the formula for flats, 8 hours a day |
+| Light of halls and stairs ([AMB-182](choices-equipment.md)) | None | About 1.15 kWh/m² a year |
+| Pressure in the extraction ducts | 80 Pa | 160 Pa, so more air leaks |
+| Windows and shutters that an occupant can reach (Figure 34) | 50 % | 70 %. Flats are aired better in summer |
+| Air that crosses the home (Tableau 43) | Always | As declared |
+
+With all of them set aside, a flat and a house of the same size give the same heating and, but for the heat of the water tank, the same DH. A [test](../tests/flats.test.js) checks this.
+
+A lift has no place in a declaration. The Cep of a building with one is too low.

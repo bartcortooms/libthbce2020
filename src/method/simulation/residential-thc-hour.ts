@@ -19,7 +19,7 @@ import { calculateAirWaterHeatPumpHour } from '../core/generation/air-water-heat
 import { calculatePairedJouleTowelGenerationHour, requirePairedJouleHeatingInstallation, type PairedJouleGenerationPredecessor } from './paired-joule-towel-generation-hour.js';
 import { type PairedJouleTowelEmitterInput } from '../core/thermal-model/dh-heating-emission.js';
 /** REQ-060: one complete sequential MI Th-C hour, conditional on an explicit checkpoint. */
-import { type Building, UsageType } from '../core/building/types.js';
+import { type Building } from '../core/building/types.js';
 import type { AnnualWeatherData } from '../core/climate/types.js';
 import { CalculationMode } from '../utils/constants.js';
 import { isSupportedShutter } from '../core/solar/shutter-support.js';
@@ -69,6 +69,7 @@ import { calculateEq361SurfaceLossFactor } from './annual-simulation.js';
 import { ResidentialThCSeason, residentialThCScenario, calculateThCHeatingRelaunch, calculateThCCoolingRelaunch,
   THC_COOLING_RELAUNCH_SENTINEL_C, type ThCCompletedSeasonHour, resolveThCHeatingProgramming, type ThCHeatingProgrammingDeclaration,
   type ThCCoolingProgramming } from './thc-hourly-controls.js';
+import { homeUsage, isOneHome } from '../core/building/one-home.js';
 import { requireResidentialDuctReferenceSurface } from '../core/ventilation/residential-duct-reference-surface.js';
 import { prepareResidentialSharedThCSequence,
   type ResidentialSharedThCConfiguration, type ResidentialSharedThCCheckpoint } from './residential-thc-shared-hour.js';
@@ -1189,16 +1190,16 @@ function prepareDirectResidentialThCSequence(input: DirectFamilyThCConfiguration
     throw new ThCCooledGroupDeclarationError('EQUIPMENT_SCENARIO_MISMATCH', ['generators.cooling'],
       'REQ-089 cooled Th-C group refused: a cooling generator requires its declared cooled group (`cooling`); it is never ignored.');
   }
-  if (zone.usage !== UsageType.SINGLE_FAMILY_HOUSE || zone.isHeated !== true || zone.isCooled !== (cooledInput !== undefined) ||
-      zone.dwellingInfo?.numberOfDwellings !== 1 || zone.area !== group.area ||
+  if (!isOneHome(zone) || !zone.dwellingInfo || zone.isHeated !== true || zone.isCooled !== (cooledInput !== undefined) ||
+      zone.area !== group.area ||
       !isInstalledVentilation(input.system) ||
-      input.system.usage !== 'INDIVIDUAL_HOUSE' || input.system.groupId !== group.id ||
+      input.system.usage !== homeUsage(zone) || input.system.groupId !== group.id ||
       input.heatingDistribution !== (gasInput !== undefined || sharedGasInput !== undefined || installationResolution?.installation.emitter.kind === 'SINGLE_HYDRONIC_RADIATOR' ? 'REAL_RADIATOR_HYDRAULIC_TYPE_1' : hydraulicInput === undefined ? 'FICTITIOUS_LOSSLESS_ID_TYPE_0' : 'REAL_UNDERFLOOR_HYDRAULIC_TYPE_1') ||
       (input.domesticHotWater?.kind !== 'SINGLE_DWELLING_INSTANTANEOUS_STANDALONE_GAS' && input.domesticHotWater?.kind !== 'SINGLE_DWELLING_INSTANTANEOUS_SHARED_GAS' && input.domesticHotWater?.kind !== 'SINGLE_DWELLING_INSTANTANEOUS_JOULE' && input.domesticHotWater?.kind !== 'DIRECT_JOULE_STORAGE' &&
         input.domesticHotWater?.kind !== 'THERMODYNAMIC_WATER_HEATER') ||
       ((input.domesticHotWater.kind === 'SINGLE_DWELLING_INSTANTANEOUS_STANDALONE_GAS' || input.domesticHotWater.kind === 'SINGLE_DWELLING_INSTANTANEOUS_JOULE' || input.domesticHotWater.kind === 'SINGLE_DWELLING_INSTANTANEOUS_SHARED_GAS') && input.domesticHotWater.groupId !== group.id) ||
       input.ecsEmitter?.groupId !== group.id || input.ecsEmitter.groupArea !== group.area) {
-    throw new Error('Th-C supports one actual non-cooled MI group, fixed double-flow or fixed/assessed-hygro SF, the fictitious lossless id_type 0 distribution and owned ECS.');
+    throw new Error('Th-C supports one actual non-cooled group of a house or a flat, fixed double-flow or fixed/assessed-hygro SF, the fictitious lossless id_type 0 distribution and owned ECS.');
   }
   if (input.system.kind === 'FIXED_RESIDENTIAL_DOUBLE_FLOW' && input.airInlets !== 'NONE') {
     throw new Error('Residential Th-C fixed double-flow requires explicit airInlets NONE.');
@@ -1381,7 +1382,7 @@ function prepareDirectResidentialThCSequence(input: DirectFamilyThCConfiguration
   if (input.airInlets === 'NONE') airInlets = 'none';
   else {
     const height = zone.infiltrationGeometry === undefined ? group.height : zone.infiltrationGeometry.hZone;
-    if (height === undefined || input.airInlets.groupId !== group.id || input.airInlets.usage !== 'INDIVIDUAL_HOUSE') {
+    if (height === undefined || input.airInlets.groupId !== group.id || input.airInlets.usage !== homeUsage(zone)) {
       throw new Error('Th-C inlets require their own group and actual height.');
     }
     airInlets = { ...input.airInlets, zoneHeight: height }; validateExteriorAirInlets(airInlets);

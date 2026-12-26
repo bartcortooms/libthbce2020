@@ -5,6 +5,7 @@ import { extractionsOf, supplyOf } from './extractions.js'
 import { record, type Recording } from './recording.js'
 import { evaluateComposedResidential } from './method/authoring/residential-composed-evaluation.js'
 import { evaluateResidentialBbio } from './method/authoring/residential-evaluation-house.js'
+import { UsageType } from './method/core/building/types.js'
 import { outsideTankStatements } from './method/core/thermal-model/tank-place.js'
 import { residentialAssumptionsUsed } from './method/authoring/residential-evaluation-trace.js'
 import { residentialAssumptionWarnings } from './method/authoring/residential-assumption-paths.js'
@@ -79,7 +80,9 @@ export async function simulate(study: Study, options: SimulationOptions = {}): P
     const { scenario, actualEquipment, assumptions, assumptionWarnings, limits } = result
     // Detach small public summaries. Device checkpoints and the full weather
     // years stay internal and are never cloned or serialized into the report.
-    return { ...metadata, ...structuredClone({ scenario, actualEquipment, assumptions: [...withRevealsUncounted(assumptions, request.building), ...withTankOutside(request.installation)], assumptionWarnings, limits,
+    const { usage, dwellingInfo } = request.building.zones[0]!
+    const flats = usage === UsageType.COLLECTIVE_HOUSING && dwellingInfo ? { flats: dwellingInfo.numberOfDwellings } : {}
+    return { ...metadata, ...flats, ...structuredClone({ scenario, actualEquipment, assumptions: [...withRevealsUncounted(assumptions, request.building), ...withTankOutside(request.installation)], assumptionWarnings, limits,
       ...measures(result) }), ...reportedVentilation(result, request), ...finish(result) }
   }
 
