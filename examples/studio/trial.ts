@@ -3,7 +3,7 @@
 import { el } from './dom.ts'
 import { h } from './live.ts'
 import { L, fixed, rich } from './i18n.ts'
-import { fromHere, giveBack, go, hasEarlier, keep, stale, state } from './store.ts'
+import { fromHere, giveBack, go, hasEarlier, keep, stale, state, yearBefore } from './store.ts'
 import { beforeAfter } from './before-after.ts'
 import { causeOf } from './causes.ts'
 import { fold, popover } from './controls.ts'
@@ -30,11 +30,11 @@ function changeOf({ setting, from, to }: Trial) {
   return h('p.trialOf', titles(from)[key] + L(' : ', ': '), a[at], ' → ', h('b', b[at]))
 }
 /** The figures of the two houses, before their years are there if they are known: one for each end of the shutters. */
-function pairOf({ from, to, origin, stage }: Trial, fig: Figure): (Figures | undefined)[][] {
-  const { files } = origin,
+function pairOf({ from, to, stage }: Trial, fig: Figure): (Figures | undefined)[][] {
+  const { files } = state,
     known = (run: Run | undefined) => run && figuresOf(run.report)
   return [
-    endsFor(from, files, fig, known(state.before)),
+    endsFor(from, files, fig, known(yearBefore())),
     endsFor(to, files, fig, stage === 'done' && !stale() ? known(state.run) : undefined)
   ]
 }
@@ -109,7 +109,8 @@ const panel = (trial: Trial, ...inside: Child[]) =>
 
 /** The two years of the trial, once both are there. */
 const landed = ({ stage }: Trial): [Run, Run] | undefined => {
-  const { before, run } = state
+  const { run } = state,
+    before = yearBefore()
   return stage === 'done' && !stale() && before && run && before !== run ? [before, run] : undefined
 }
 /** The figure before and after as a title, or what stands in its place. */

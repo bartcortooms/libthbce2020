@@ -1,7 +1,7 @@
 // The house before a change and the house after it: which of the two the picture shows, and the way to the other.
 import { h } from './live.ts'
 import { L } from './i18n.ts'
-import { go, stale, state } from './store.ts'
+import { go, stale, state, yearBefore } from './store.ts'
 import { between, endsFor } from './ends.ts'
 import { figuresOf, names } from './figures.ts'
 import type { Run, View } from './types.ts'
@@ -11,7 +11,8 @@ const valueOf = ({ inputs, files, report }: Run) =>
 
 /** The two houses, each with the figure on screen: which one the picture shows, and the way to the other. */
 export function beforeAfter() {
-  const { before, run, side } = state
+  const { run, side } = state,
+    before = yearBefore()
   if (!before || !run || before === run) return null
   const { short } = names()[state.fig],
     sides: [View['side'], string, Run][] = [
@@ -41,6 +42,6 @@ export function beforeAfter() {
 }
 /** Said over the picture while it shows the house before the change. */
 export const beforeNote = () =>
-  state.side === 'before' && state.before
+  state.side === 'before' && yearBefore()
     ? h('p.ours.movedNote', L('C’est la maison d’avant votre changement.', 'This is the house before your change.'))
     : null

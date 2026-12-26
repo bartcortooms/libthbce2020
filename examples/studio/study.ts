@@ -21,7 +21,8 @@ import {
   takeBuilding
 } from './rsee.ts'
 import { phone } from './screen.ts'
-import { go, onScreen, shown, state } from './store.ts'
+import { onScreen } from './house-list.ts'
+import { go, shown, state } from './store.ts'
 import { headlineOf, meaningOf, pointsOf, printed, titleOf } from './study-figures.ts'
 import { listed, otherwise, reasonsFor } from './study-notes.ts'
 import { hasToTell, questionsOf, standingOf, supposes } from './study-read.ts'

@@ -5,7 +5,8 @@ import { useLayoutEffect, useState } from 'preact/hooks'
 import { h, named } from './live.ts'
 import { fold } from './controls.ts'
 import { L, n } from './i18n.ts'
-import { state, go, openHouses, pairOnScreen, replace, useFiles } from './store.ts'
+import { openHouses } from './house-list.ts'
+import { state, go, replace, useFiles } from './store.ts'
 import { isExpanded } from './compile.ts'
 import { declare, siteOfDeclaration } from './model.ts'
 import { cityOf, openYears } from './weather.ts'
@@ -13,6 +14,7 @@ import { isWorkbook, yearsOf } from './workbook.ts'
 import { checkYear, modeOf } from './weather-file.ts'
 import { isShell, type DesignInput } from '../../dist/index.js'
 import type { Checked, Mode } from './weather-file.ts'
+import { isDeclaration } from './house-kind.ts'
 import type { Inputs, Site, WeatherFiles } from './types.ts'
 
 type Slot = { file: File; result: Checked | undefined }
@@ -57,7 +59,7 @@ const zoneOf = (inputs: Inputs) => {
 }
 const placeOf = (inputs: Inputs) => {
   const zone = zoneOf(inputs)
-  return (inputs.example === 'custom' ? L('la ', '') : cityOf(zone) + ', ') + 'zone ' + zone
+  return (isDeclaration(inputs) ? L('la ', '') : cityOf(zone) + ', ') + 'zone ' + zone
 }
 const open = (inputs: Inputs): Inputs => ({ ...inputs, climate: 'open' })
 const yearName = { bc: 'Th-BC', d: 'Th-D' }
@@ -82,8 +84,8 @@ function yearsForm(redraw: () => void) {
     // After a reload the house on screen has lost its years.
     lost = !saved && Boolean(state.notice),
     here = openHouses().find(house => house.id === state.house)!,
-    shown = lost ? pairOnScreen() : { inputs: here.inputs, from: undefined },
-    pair: Pair = saved ?? { current: shown.inputs, reference: shown.from ?? null },
+    shown = lost ? { inputs: state.inputs, start: state.start } : { inputs: here.inputs, start: undefined },
+    pair: Pair = saved ?? { current: shown.inputs, reference: shown.start?.inputs ?? null },
     again = Boolean(saved) || lost,
     // The houses that these years are for.
     own = again

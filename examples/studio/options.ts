@@ -8,6 +8,7 @@ import { climateNames } from './climates.ts'
 import { zones, climates, cityOf, stationOf, figuresOf } from './weather.ts'
 import { controlRange, facts, placeName, siteOf } from './own.ts'
 import { closedBehind } from './glazing.ts'
+import { isDeclaration, isDescribed } from './house-kind.ts'
 import type { Example, Inputs, NumberSetting, Patch, Setting, WeatherFiles } from './types.ts'
 import type { SteppedSetting } from './changes.ts'
 import type { EquipmentKey, Offer } from './equipment.ts'
@@ -68,7 +69,7 @@ export const groups = (inputs: Inputs) =>
       keys.filter(
         key =>
           relevant(key, inputs) &&
-          !(inputs.example === 'mine' && key === 'example') &&
+          !(isDescribed(inputs) && key === 'example') &&
           !(inputs.climate === 'csv' && key === 'future')
       )
     ])
@@ -146,7 +147,7 @@ const opening = (open: number, side: number) =>
   )[open + '-' + side]
 
 /** Where a house stands: the department of a described one, or the town of the weather. */
-export const placeOf = (inputs: Inputs) => (inputs.example === 'mine' && placeName(inputs)) || cityOf(inputs.zone)
+export const placeOf = (inputs: Inputs) => (isDescribed(inputs) && placeName(inputs)) || cityOf(inputs.zone)
 const stepWord = (key: SteppedSetting, value: number) =>
   steps()[key].find(([step]) => Math.abs(step - value) < 1e-9)?.[1] ?? L('sur mesure', 'custom')
 const futureWords = ({ zone, future, example }: Inputs): Words => {
@@ -239,7 +240,7 @@ const inWords: Record<Exclude<Offered, EquipmentKey>, (inputs: Inputs) => Words>
   open: openWords,
   zone: inputs => {
     const { zone } = inputs,
-      own = inputs.example === 'mine' ? siteOf(inputs) : {}
+      own = isDescribed(inputs) ? siteOf(inputs) : {}
     return [placeOf(inputs), 'zone ' + zone + ' · ' + (own.altitude ?? stationOf(zone).altitude) + ' m']
   },
   future: futureWords,
@@ -260,7 +261,7 @@ export const wordsFor = (key: Offered, inputs: Inputs): Words =>
 
 /** The inputs that turn a house into another type of house. All else stays, unless it comes from a declaration. */
 const toExample = (id: Example, inputs: Inputs): Patch =>
-  inputs.example === 'custom'
+  isDeclaration(inputs)
     ? {
         example: id,
         bay: defaults.bay,
@@ -355,8 +356,8 @@ export function signature(inputs: Inputs, files: WeatherFiles = {}) {
   const own = all
     .filter(key => (key === 'example' || relevant(key, inputs)) && inputs[key] !== defaults[key])
     .map(key => key + '=' + inputs[key])
-  if (inputs.example === 'custom') own.push(inputs.json)
-  if (inputs.example === 'mine') own.push(facts(inputs.own))
+  if (isDeclaration(inputs)) own.push(inputs.json)
+  if (isDescribed(inputs)) own.push(facts(inputs.own))
   if (inputs.climate === 'csv') own.push(fileName(files.bc), fileName(files.d))
   return own.join(' ') || 'example'
 }

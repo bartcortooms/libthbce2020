@@ -16,7 +16,8 @@ import { field } from './field.ts'
 import { drawn, h, show } from './live.ts'
 import { fold } from './controls.ts'
 import { L, language, n, upper } from './i18n.ts'
-import { adopt, describe, draw, fromHere, go, state } from './store.ts'
+import { adopt } from './house-list.ts'
+import { describe, draw, fromHere, go, state } from './store.ts'
 import { palette } from './color.ts'
 import { standHouse } from './standing.ts'
 import { departments } from './departments.ts'
@@ -76,6 +77,7 @@ import { phone } from './screen.ts'
 import type { WaterWord } from './equipment.ts'
 import type { Answer, Answers, Beside, Corner, Decision, Described, Own, SideName, Wet } from './own.ts'
 import type { Child } from './dom.ts'
+import { isDescribed } from './house-kind.ts'
 import type { Inputs, Shutters } from './types.ts'
 
 /** The questions of the house on screen again. */
@@ -875,7 +877,7 @@ export function assumed(inputs: Inputs) {
 }
 /** Whether the figures of this house are an estimate: it is described, and not the example, whose values are all given. */
 export const isEstimate = (inputs: Inputs | undefined) =>
-  inputs?.example === 'mine' && (!isExample(inputs) || assumed(inputs) > 0)
+  inputs !== undefined && isDescribed(inputs) && (!isExample(inputs) || assumed(inputs) > 0)
 export const assumedWords = (inputs: Inputs) => {
   const count = assumed(inputs)
   return count
