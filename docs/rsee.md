@@ -187,6 +187,7 @@ if (declaration) {
 | Type of bath or shower | Kept: showers only, an ordinary bath or a large one (§9.3) |
 | Several sorts of heat-pump tanks, or another number of equal tanks than homes | Kept: each sort with the taps and pipes on it (`WATER_HEATERS_OF_HOMES`). Equal tanks share the hot water of their homes equally (`TANKS_AND_HOMES`). The file must link every record of taps to its generation ([AMB-193](choices-equipment.md)) |
 | Hot-water tank and pipes in the heated volume | Kept: volume, loss coefficient by its status (§9.9.3, Eqs. 1766 to 1768), pipe length and diameter. The file marks an entered length by 0 and the default by 1, the other way round from the text (AMB-194). The default is 6 m for 80 m² of useful area, or of living area in a file without one (Eq. 1729) |
+| Hot-water loop between shared tanks and the homes | Kept for DH: length, loss and pump (`HOT_WATER_LOOP`). Tanks outside the heated volume warm no room, so any source may heat them (`TANKS_OUTSIDE`). A loop of several buildings is shared by floor area (`LOOP_OF_BUILDINGS`). Tanks inside need a heat pump, and serve one building ([AMB-195](choices-equipment.md)) |
 | Gas boiler for heating and hot water, without a tank | Kept when each home has the same one, condensing, in the heated volume: power, efficiencies, loss at rest and auxiliaries ([AMB-188](choices-equipment.md)). What it loses for hot water warms the home |
 | Shutters | The one set of solar factors in the file is used for winter and summer conditions |
 | **Heating** | **Represented** by one electric emitter, or beside a gas boiler by radiators at 40 °C without pipes. Heating is never authorised in the adaptive comfort period, and DH is only counted there |
@@ -195,7 +196,7 @@ if (declaration) {
 
 The represented services are `OTHER` in `actualEquipment` and are listed under `deviations` of the scenario. The declaration has no Th-C part, so asking it for Cep gives no figure.
 
-The blockers are: automatic shutters without their settings (`AUTOMATIC_SETTINGS`), other protections (`PROTECTION`, `MANUAL_ROLLER_BLIND`), `AUTOMATIC_OPENING`, `CEILING_FANS`, `UNRECOGNISED_CONTENT`, ventilation outside the table above (`VENTILATION_SYSTEM` for another kind, `VENTILATION_UNITS` for several units or outlets in one home, `VENTILATION_VALUES`, `OVERRUN_CODE`, `AIR_INLET_TYPE`), `INERTIA_VALUES`, and hot water which does not come from heat-pump tanks, each with its own taps, or one gas condensing boiler for each home, in the heated volume (`HOT_WATER_SYSTEM`, `HOT_WATER_VALUES`, `BOILER_VALUES`). What `importRsee` refuses is refused here too.
+The blockers are: automatic shutters without their settings (`AUTOMATIC_SETTINGS`), other protections (`PROTECTION`, `MANUAL_ROLLER_BLIND`), `AUTOMATIC_OPENING`, `CEILING_FANS`, `UNRECOGNISED_CONTENT`, ventilation outside the table above (`VENTILATION_SYSTEM` for another kind, `VENTILATION_UNITS` for several units or outlets in one home, `VENTILATION_VALUES`, `OVERRUN_CODE`, `AIR_INLET_TYPE`), `INERTIA_VALUES`, and hot water which does not come from heat-pump tanks, each with its own taps, a loop with shared tanks, or one gas condensing boiler for each home (`HOT_WATER_SYSTEM`, `HOT_WATER_VALUES`, `HOT_WATER_LOOP_VALUES`, `BOILER_VALUES`). What `importRsee` refuses is refused here too.
 
 ## Import the installation, for Cep
 

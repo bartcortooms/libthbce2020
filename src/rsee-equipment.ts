@@ -43,7 +43,7 @@ export const wording = {
   EXTRACTED_AIR_UNITS: 'A water heater on extracted air in a building with several ventilation units, or with one whose ducts differ in class or insulation. How far the machine can cool the air depends on its own unit, and the mean of the homes does not follow it (AMB-189).',
   EXTRACTED_AIR_SHARED: 'Water heaters of several sorts on extracted air, or another number of them than homes. The text divides that air over the equal machines of one tank only (Annexe III Eq. 1453, AMB-193).',
   TANK_CONTROL: 'Hot-water tank control or electric element with missing values, or a setpoint other than 55 °C.',
-  HOT_WATER_NETWORK: 'A hot-water network between groups.',
+  HOT_WATER_NETWORK: 'A hot-water loop, or another network that several homes or groups share. It is read for DH only.',
   ELECTRICITY_PRODUCTION: 'Solar panels or other local production of electricity.',
   SHARED_SERVICES: 'A lift or an escalator. Its electricity goes to every zone it serves (Annexe III §§10.1 and 10.2). This library does not calculate it.',
   CAR_PARK_VALUES: 'A car park with values which are missing or not recognised.',

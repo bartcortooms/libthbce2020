@@ -150,7 +150,7 @@ describe('several sorts of water heaters in one group of a study file (AMB-193)'
     // Taps on no tank, a tank without taps, and pipes between groups.
     expect(blocked(twoWaterHeaters(), '<Id_Dist_Primaire>2<', '<Id_Dist_Primaire>3<')).toContain('HOT_WATER_SYSTEM')
     expect(blocked(twoWaterHeaters(), '<Id_Dist_Primaire>2<', '<Id_Dist_Primaire>1<')).toContain('HOT_WATER_SYSTEM')
-    expect(blocked(twoWaterHeaters(), '<Type_Reseau_Intergroupe_ECS>0</Type_Reseau_Intergroupe_ECS><Id_Gen>21<', '<Type_Reseau_Intergroupe_ECS>1</Type_Reseau_Intergroupe_ECS><Id_Gen>21<')).toEqual(['HOT_WATER_SYSTEM', 'HOT_WATER_NETWORK'])
+    expect(blocked(twoWaterHeaters(), '<Type_Reseau_Intergroupe_ECS>0</Type_Reseau_Intergroupe_ECS><Id_Gen>21<', '<Type_Reseau_Intergroupe_ECS>1</Type_Reseau_Intergroupe_ECS><Id_Gen>21<')).toEqual(['HOT_WATER_LOOP_VALUES', 'HOT_WATER_NETWORK'])
     expect(blocked(twoWaterHeaters({ second: extracted }))).toEqual(['EXTRACTED_AIR_SHARED'])
   })
 })
