@@ -333,7 +333,7 @@ function studyFrom(summer: SummerStudy, installed: Installed, permit: { date: st
   } as unknown as StudyDeclaration
 }
 
-const represented: readonly RseeSummerCode[] = ['HEATING_REPRESENTED', 'HOT_WATER_REPRESENTED', 'COOLING_REPRESENTED']
+const represented: readonly RseeSummerCode[] = ['HEATING_REPRESENTED', 'RADIATORS_REPRESENTED', 'HOT_WATER_REPRESENTED', 'COOLING_REPRESENTED']
 
 /**
  * Import one single-family house, or houses or flats with the same equipment in one group, of a study file with its heating and hot water, to calculate its Cep.
