@@ -47,9 +47,9 @@ inputs:
     meaning: >
       what is on the other side of the window: outdoors, or a buffer space (an unheated space between the group and
       outdoors). Printed as IdET, 0 and 1
-  b_therm_b: { unit: '1', from: [unglazed-buffer-space, glazed-buffer-space], take: one, meaning: 'reduction of the heat loss by a buffer space (Eq. 111 or 126). Both can make it negative, and Eq. 111 can also make it larger than 1. The table gives it an index for the buffer space and the equations do not: a window faces one at most. 1 without a buffer space: the text does not state that value, but only 1 leaves the window unchanged' }
-  b_solaire_b: { unit: '1', from: [unglazed-buffer-space, glazed-buffer-space], take: one, meaning: 'reduction of the solar heat by a buffer space (Eq. 112 or 127). 1 without a buffer space. Eqs. 112 and 113 give 0 behind a space without glass, although p. 230 says that windows only face glazed ones' }
-  b_ecl_b: { unit: '1', from: [unglazed-buffer-space, glazed-buffer-space], take: one, meaning: reduction of the light by a buffer space (Eq. 113 or 129). 1 without a buffer space }
+  b_therm_b: { unit: '1', from: [unglazed-buffer-space, glazed-buffer-space], take: one, only_with: borders-this-space, meaning: 'reduction of the heat loss by a buffer space (Eq. 111 or 126). Both can make it negative, and Eq. 111 can also make it larger than 1. The table gives it an index for the buffer space and the equations do not: a window faces one at most. 1 without a buffer space: the text does not state that value, but only 1 leaves the window unchanged' }
+  b_solaire_b: { unit: '1', from: [unglazed-buffer-space, glazed-buffer-space], take: one, only_with: borders-this-space, meaning: 'reduction of the solar heat by a buffer space (Eq. 112 or 127). 1 without a buffer space. Eqs. 112 and 113 give 0 behind a space without glass, although p. 230 says that windows only face glazed ones' }
+  b_ecl_b: { unit: '1', from: [unglazed-buffer-space, glazed-buffer-space], take: one, only_with: borders-this-space, meaning: reduction of the light by a buffer space (Eq. 113 or 129). 1 without a buffer space }
   protection:
     unit: choice
     one_of: [none, shutter, roller-blind, venetian-blind]

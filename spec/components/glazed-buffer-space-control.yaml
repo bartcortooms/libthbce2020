@@ -48,7 +48,7 @@ inputs:
   Aut_fr_pro: { unit: '1', per: group, from: season-of-the-day, meaning: 1 if it is in its cooling season }
   i_hebergement: { unit: '1', per: group, from: zone-schedules, meaning: '1 if people live or stay the night in the zone of the group' }
   i_occ_zone: { unit: '1', per: group, from: zone-schedules, meaning: '1 if the zone of the group is occupied in this hour. Printed iocc, with an index for the group' }
-  Etp_ev: { unit: lx, per: face, from: shading-by-masks, meaning: light on the wall after shading. Printed Etp* }
+  Etp_ev: { unit: lx, per: face, from: shading-by-masks, only_with: outer-face-of-this-space, meaning: light on the wall after shading. Printed Etp* }
   theta_ext: { unit: degC, from: outdoor-climate, meaning: outdoor air temperature in this hour }
   V_ventc: { unit: m/s, from: outdoor-climate, meaning: corrected wind speed }
   Hleg: { unit: h, from: legal-time, meaning: 'legal time at the end of the hour, 0 to 23. See the reading start-or-end-of-the-hour' }

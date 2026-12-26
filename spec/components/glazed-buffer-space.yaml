@@ -47,9 +47,9 @@ inputs:
   T_le_sp: { unit: '1', per: face, from: veranda-wall, meaning: 'share of the light that enters without a blind, 0 to 1' }
   T_le_ap: { unit: '1', per: face, from: veranda-wall, meaning: 'the same behind a closed blind. As above, give T_le_sp for a wall without a blind' }
   Rouv_max: { unit: '1', per: face, meaning: 'share of the area that can be opened at most, 0 to 1' }
-  Drp_ev: { unit: W/m**2, per: face, from: shading-by-masks, meaning: direct sunlight on the wall after shading. Printed Drp* }
-  Dfp_ev: { unit: W/m**2, per: face, from: shading-by-masks, meaning: the same for diffuse light from the sky }
-  Rrp_ev: { unit: W/m**2, per: face, from: shading-by-masks, meaning: the same for light reflected by the ground }
+  Drp_ev: { unit: W/m**2, per: face, from: shading-by-masks, only_with: outer-face-of-this-space, meaning: direct sunlight on the wall after shading. Printed Drp* }
+  Dfp_ev: { unit: W/m**2, per: face, from: shading-by-masks, only_with: outer-face-of-this-space, meaning: the same for diffuse light from the sky }
+  Rrp_ev: { unit: W/m**2, per: face, from: shading-by-masks, only_with: outer-face-of-this-space, meaning: the same for light reflected by the ground }
   A_et: { unit: m**2, meaning: floor area of the space }
   U_et_pb: { unit: W/(m**2*K), meaning: equivalent thermal transmittance of its floor }
   Q_v_et_base: { unit: m**3/h, meaning: 'outdoor air that leaks in or enters by inlets, without opened walls. 1 m³/h per m² of floor by default (p. 126). See the reading base-flow' }
