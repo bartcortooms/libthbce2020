@@ -3,7 +3,7 @@
 import { exampleGroundCooling } from '../../dist/index.js'
 import type { Heat } from './types.ts'
 
-/** One choice in the list: what it heats, and whether it also cools, is asked under it. */
+/** What it heats, and whether it also cools the floor. */
 export const grounds = ['ground', 'ground-floor', 'ground-cooled'] as const
 export type Ground = (typeof grounds)[number]
 export const isGround = (heat: Heat): heat is Ground => (grounds as readonly Heat[]).includes(heat)

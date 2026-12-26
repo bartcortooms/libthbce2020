@@ -34,7 +34,6 @@ import {
   equipmentWords,
   offers,
   refusal,
-  formsOf,
   sizeOffer,
   waterBy,
   waterWord
@@ -45,6 +44,7 @@ import { airFlow, beyondStove, hasHygro } from '../examples/studio/fitted.ts'
 import { wetRooms } from '../examples/studio/rooms.ts'
 import { BAHIA_V12_EXTENDED_ROWS } from '../dist/method/authoring/bahia-extended-rows.js'
 import { airLimits, airRooms, coldIn } from '../examples/studio/air-living.ts'
+import { answered, kindsOf, phraseOf, questionsOf, stillOpen } from '../examples/studio/kinds.ts'
 import { grounds, libraryExample } from '../examples/studio/ground.ts'
 import { air, fansOf } from '../examples/studio/numbers-air.ts'
 import {
@@ -58,7 +58,7 @@ import {
 } from '../examples/studio/equipment-notes.ts'
 import { assumed } from '../examples/studio/own-form.ts'
 import { openQuestions, pickNext } from '../examples/studio/next-question.ts'
-import { rangeProbes, yearsOf as yearsOfHouse } from '../examples/studio/own-range.ts'
+import { rangeProbes, undecided, yearsOf as yearsOfHouse } from '../examples/studio/own-range.ts'
 import { atAllHours, usualPumps } from '../examples/studio/own-water.ts'
 import { testOf } from '../examples/studio/water-test.ts'
 import { between, bothEnds, drawnEnd } from '../examples/studio/ends.ts'
@@ -2645,25 +2645,111 @@ describe('A described house', () => {
     expect(domesticHotWater.controller.programming).toBe('PERMANENT')
     expect(refusal({ ...mine, water: 'solar' })).toContain('radiateurs électriques')
   })
+  describe('a choice in two steps', () => {
+    const ids = (key, inputs, seen) => kindsOf(key, inputs, seen).map(({ id }) => id),
+      house = described => ({ ...describedInputs({ storeys: 'two', ...described }) })
+    it('gives the kinds first and every version of the calculation under one of them', () => {
+      expect(ids('heat', defaults)).toEqual(['pump', 'gas', 'stove', 'electric'])
+      expect(ids('water', house())).toEqual(['same', 'heat-pump', 'tank', 'solar', 'gas'])
+      expect(ids('shutters', house())).toEqual(['yes', 'no'])
+      expect(ids('wall', defaults)).toEqual(choices('wall', defaults).map(({ id }) => id))
+      for (const [key, inputs] of [
+        ['heat', house()],
+        ['water', { ...house({ plan: withGarage, area: 98 }), heat: 'panels', water: 'tank' }],
+        ['shutters', house()]
+      ]) {
+        const found = new Set(),
+          visit = seen => {
+            if (found.has(seen[key])) return
+            found.add(seen[key])
+            for (const { patch } of [
+              ...kindsOf(key, inputs, seen),
+              ...questionsOf(key, inputs, seen).flatMap(q => q.answers)
+            ])
+              visit({ ...inputs, ...patch })
+          }
+        visit(inputs)
+        for (const { patch } of choices(key, inputs)) expect(found).toContain({ ...inputs, ...patch }[key])
+      }
+    })
+    it('asks where the tank is only beside a garage, and no more of a gas boiler', () => {
+      const tank = { heat: 'panels', water: 'tank' }
+      expect(questionsOf('water', { ...house(), ...tank })).toEqual([])
+      expect(questionsOf('water', { ...house({ plan: withGarage, area: 98 }), ...tank })).toHaveLength(1)
+      expect(questionsOf('heat', { ...defaults, heat: 'gas' })).toEqual([])
+      expect(questionsOf('shutters', defaults)).toEqual([])
+    })
+    it('shows a machine that is not on offer when a file has it', () => {
+      const inputs = { ...defaults, heat: 'pump-default' }
+      expect(ids('heat', inputs)).toHaveLength(4)
+      expect(phraseOf('heat', inputs).said).toContain('sans certificat')
+      expect(phraseOf('water', { ...defaults, water: 'heat-pump-only' }).said).toContain('sans appoint')
+    })
+    it('leaves nothing open in the example of the page, which is known in full', () => {
+      const changed = { ...opened, heat: 'panels', water: 'heat-pump' }
+      expect(phraseOf('heat', changed).assumed).toBe('')
+      expect(questionsOf('heat', changed).every(({ assumed }) => !assumed)).toBe(true)
+      expect(undecided(changed)).toEqual([])
+    })
+    it('starts from the first version that can be calculated', () => {
+      const cooled = { ...defaults, heat: 'panels', water: 'heat-pump', cooling: true, vent: 'hygro' },
+        pump = kindsOf('heat', cooled).find(({ id }) => id === 'pump')
+      expect(pump.blocked).toBeUndefined()
+      expect(refusal({ ...cooled, ...pump.patch })).toBeUndefined()
+    })
+    it('remembers what is known of a kind and leaves the rest open', () => {
+      const start = house(),
+        all = stillOpen('heat', start).length,
+        take = (seen, patch, at) => {
+          const after = { ...seen, ...patch }
+          return { ...after, own: answered('heat', seen, after, at) }
+        },
+        known = inputs => read(inputs.own),
+        pump = take(start, { heat: 'pump' }, 0)
+      expect(known(pump)).toMatchObject({ partly: { heat: [0] } })
+      expect(phraseOf('heat', pump)).toEqual({
+        kind: 'pompe à chaleur',
+        said: '',
+        assumed: 'air extérieur, radiateurs'
+      })
+      const open = stillOpen('heat', pump).map(({ patch }) => patch.heat ?? pump.heat)
+      expect(open.length).toBeLessThan(all)
+      expect(open).toContain('ground')
+      expect(open).not.toContain('gas')
+      expect(undecided(pump)).toContain('heat')
+      const ground = take(pump, { heat: 'ground' }, 1)
+      expect(known(ground).partly).toEqual({ heat: [0, 1] })
+      const whole = take(ground, {}, 2)
+      expect(known(whole).partly).toBeUndefined()
+      expect(known(whole).decided).toContain('heat')
+      expect(undecided(whole)).not.toContain('heat')
+      // One question open again: the floor of it can be cooled.
+      expect(known(take(whole, { heat: 'ground-floor' }, 2)).partly).toEqual({ heat: [0, 1, 2] })
+      // Another kind knows nothing of the answers of the first one, and a boiler has no more to ask.
+      expect(known(take(whole, { heat: 'pellet' }, 0)).partly).toEqual({ heat: [0] })
+      expect(known(take(pump, { heat: 'gas' }, 0)).decided).toContain('heat')
+      expect(signature(pump)).toBe(signature(start))
+      expect(() => read('{"partly":{"heat":[7]}}')).toThrow('partly')
+      expect(() => read('{"partly":{"bay":[0]}}')).toThrow('partly')
+    })
+  })
   describe('a heat pump on the ground', () => {
-    it('is one choice, with one question under it, and the house on trial stands in the list', () => {
-      const ids = (inputs, seen) => choices('heat', inputs, seen).map(({ id }) => id),
-        inputs = { ...defaults, heat: 'ground' }
-      expect(ids(defaults).filter(id => id.startsWith('ground'))).toEqual(['ground'])
-      expect(ids({ ...defaults, heat: 'ground-floor' }).filter(id => id.startsWith('ground'))).toEqual(['ground-floor'])
-      expect(ids(defaults, { ...defaults, heat: 'ground-cooled' }).filter(id => id.startsWith('ground'))).toEqual([
-        'ground-cooled'
-      ])
-      expect(ids(inputs, { ...inputs, heat: 'ground-floor' }).filter(id => id.startsWith('ground'))).toEqual([
-        'ground',
-        'ground-floor'
-      ])
-      expect(formsOf('heat', defaults, defaults)).toBeUndefined()
-      const { answers } = formsOf('heat', defaults, inputs)
-      expect(answers.map(({ patch }) => patch.heat)).toEqual([...grounds])
-      expect(answers.map(({ on }) => on)).toEqual([true, false, false])
-      const cooled = { ...inputs, cooling: true }
-      expect(formsOf('heat', cooled, cooled).answers[2].blocked).toContain('sans climatisation')
+    it('is an answer under the heat pump, and what it heats is the next question', () => {
+      const inputs = { ...defaults, heat: 'ground' },
+        heatsAt = (at, before, seen) =>
+          questionsOf('heat', before, seen)
+            .find(question => question.at === at)
+            .answers.map(({ patch }) => patch.heat ?? before.heat)
+      expect(heatsAt(1, defaults, defaults)).toEqual(['pump', 'ground'])
+      expect(heatsAt(2, defaults, inputs)).toEqual(['ground', 'ground-floor'])
+      const floor = { ...defaults, heat: 'ground-floor' }
+      expect(heatsAt(3, defaults, floor)).toEqual(['ground-floor', 'ground-cooled'])
+      // The other source keeps what it heats.
+      expect(heatsAt(1, defaults, floor)).toEqual(['floor', 'ground-floor'])
+      const cooled = { ...defaults, cooling: true }
+      expect(questionsOf('heat', cooled, { ...cooled, heat: 'ground-floor' })[2].answers[1].blocked).toContain(
+        'sans climatisation'
+      )
       expect(offers('water', inputs).find(({ patch }) => patch.water === 'tank').blocked).toContain('géothermique')
     })
     it('takes its heat from the ground in every picture, and says so', { timeout: 60000 }, async () => {

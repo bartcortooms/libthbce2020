@@ -9,8 +9,9 @@ import { L, fixed, n, upper } from './i18n.ts'
 import { attempt, change, describe, go, goOn, shown, startOf, state } from './store.ts'
 import { lossNames, monthsIn } from './budget.ts'
 import { lossOf } from './losses.ts'
-import { formsOf, sizeOffer, sizeRange } from './equipment.ts'
-import { choices, exacts, titles, wordsFor } from './options.ts'
+import { sizeOffer, sizeRange } from './equipment.ts'
+import { exacts, titles, wordsFor } from './options.ts'
+import { answered, canAssume, hasKinds, kindsOf, knownOf, questionsOf } from './kinds.ts'
 import { phone } from './screen.ts'
 import { computed, digits, mains, names, tightest } from './figures.ts'
 import { between, endsFor } from './ends.ts'
@@ -363,7 +364,9 @@ function knownHere(key: Offered) {
         ]
       : [
           h('i', L('Supposé. ', 'Assumed. ')),
-          L('Choisissez celui de votre maison, ou ', 'Choose that of your house, or '),
+          knownOf(key, inputs).length
+            ? L('Répondez aux questions sous votre choix, ou ', 'Answer the questions under your choice, or ')
+            : L('Choisissez celui de votre maison, ou ', 'Choose that of your house, or '),
           h(
             'button.link',
             { type: 'button', 'data-key': 'known', onclick: put(true) },
@@ -409,41 +412,59 @@ const redNote = (seen: ({ key?: unknown } | undefined)[]) =>
           : '.'
       )
     : null
-/** The forms of the choice in use, such as what a heat pump on the ground heats: one question, in its box. */
-function askForm(key: Offered, inputs: Inputs, seen: Inputs) {
-  const forms = formsOf(key, inputs, seen)
-  if (!forms) return null
-  const { question, answers } = forms,
-    reasons = [...new Set(answers.flatMap(({ blocked }) => blocked ?? []))]
+/** Takes a choice, or the answer to the question at `at` about its kind. An answer that was assumed can be confirmed. */
+function take(key: Offered, item: Choice, inputs: Inputs, seen: Inputs, at = 0) {
+  if (!canAssume(seen) || !hasKinds(key)) return attempt(key, item.patch)
+  const after = { ...inputs, ...item.patch, own: seen.own },
+    own = answered(key, seen, after, at)
+  if (after[key] === seen[key] && state.trial?.setting !== key)
+    return describe(now => ({ ...now, own: answered(key, now, now, at) }))
+  attempt(key, item.patch, own)
+}
+/** The questions about the kind in use, such as where a heat pump takes its heat, in its box. Each answer has its figures. */
+function askKind(
+  key: Offered,
+  inputs: Inputs,
+  seen: Inputs,
+  { cells, spoken }: { cells: (item: Choice) => Child; spoken: (item: Choice) => string[] }
+) {
+  const questions = questionsOf(key, inputs, seen)
+  if (!questions.length) return null
   return h(
-    'div.forms',
-    { role: 'group', 'aria-label': question },
-    h('span', question + L(' :', ':')),
-    answers.map(({ name, on, patch, blocked }, i) =>
+    'div.kinds',
+    questions.map(({ at, question, assumed, answers }) =>
       h(
-        'button.form',
-        {
-          type: 'button',
-          'data-key': key + 'form' + i,
-          'aria-pressed': String(on),
-          'aria-disabled': blocked ? 'true' : undefined,
-          onclick: () => {
-            if (!on && !blocked) attempt(key, patch)
-          }
-        },
-        name
+        'div.forms',
+        { role: 'group', 'aria-label': question },
+        h('span', question, assumed ? h('i', L(' · supposé', ' · assumed')) : null),
+        answers.map(item =>
+          h(
+            'button.form',
+            {
+              type: 'button',
+              'data-key': key + 'form' + item.id,
+              'aria-pressed': String(item.on),
+              'aria-disabled': item.blocked ? 'true' : undefined,
+              'aria-label': [item.name, item.blocked, item.follows, ...spoken(item)].filter(Boolean).join(', '),
+              onclick: () => {
+                if (!item.blocked && (!item.on || assumed)) take(key, item, inputs, seen, at)
+              }
+            },
+            h('b', item.name, item.now && !item.on ? h('small', L(' · avant', ' · before')) : null),
+            item.blocked ? null : cells(item)
+          )
+        ),
+        [...new Set(answers.flatMap(({ blocked }) => blocked ?? []))].map(words => h('small', words))
       )
-    ),
-    reasons.map(words => h('small', words))
+    )
   )
 }
 /** The year on screen, if it is the one of this house: another one can still be on its way. */
 const current = (inputs: Inputs) => (state.run?.inputs.heat === inputs.heat ? state.run : undefined)
-/** What holds for the choice in use, with the question about it. They stand in the box of the choice, as the reason of a
+/** What holds for the choice in use, with the questions about it. They stand in the box of the choice, as the reason of a
  * change does. On a phone the question stands under the row of choices, and what is said under the answer. */
-function notesOn(key: Offered, before: Inputs, inputs: Inputs, small: boolean) {
-  const said = noteUnder(key, inputs, openMine, state.before, current(inputs)),
-    form = askForm(key, before, inputs)
+function notesOn(key: Offered, form: Child, inputs: Inputs, small: boolean) {
+  const said = noteUnder(key, inputs, openMine, state.before, current(inputs))
   if (small) return { form, note: said && h('p.choiceNote', said) }
   return { form: null, note: (form || said) && h('div.noteHere', form, said && h('p', said)) }
 }
@@ -475,28 +496,28 @@ export function panel(key: Offered, answer: Child = null, why: Child = null) {
     { trial, fig } = state,
     tried = trial?.setting === key ? trial.to : undefined,
     name = titles(inputs)[key],
-    list = choices(key, inputs, tried)
-  const after = list.map(item => ({ ...inputs, ...item.patch })),
-    figures = (i: number, k: Figure) => (list[i].blocked ? undefined : figuresFor(after[i], files, k)),
+    list = kindsOf(key, inputs, tried)
+  const after = (item: Choice) => ({ ...inputs, ...item.patch }),
+    figures = (item: Choice, k: Figure) => (item.blocked ? undefined : figuresFor(after(item), files, k)),
     /** Whether a choice is the one on screen: the one tried, or the one in use. */
-    on = (i: number) =>
+    on = (item: Choice) =>
       tried
-        ? (Object.keys(after[i]) as Setting[]).every(
-            field => field === 'protectedU' || field === 'own' || after[i][field] === tried[field]
+        ? (Object.keys(after(item)) as Setting[]).every(
+            field => field === 'protectedU' || field === 'own' || after(item)[field] === tried[field]
           )
-        : list[i].now
+        : item.now
   const ceilings = key === 'zone',
-    ends = (i: number, k: Figure) => (list[i].blocked ? [] : endsFor(after[i], files, k)),
+    ends = (item: Choice, k: Figure) => (item.blocked ? [] : endsFor(after(item), files, k)),
     /** The end that comes closest to the ceiling, or exceeds it the most. */
-    near = (i: number, k: Figure) =>
-      ends(i, k)
-        .filter(item => item !== undefined)
-        .map(item => tightest(item, k))
+    near = (item: Choice, k: Figure) =>
+      ends(item, k)
+        .filter(end => end !== undefined)
+        .map(end => tightest(end, k))
         .toSorted((a, b) => (b.share ?? 0) - (a.share ?? 0))[0]
-  const cell = (i: number, k: Figure) => {
-    const item = figures(i, k),
-      value = item?.values[k],
-      over = near(i, k)?.over
+  const cell = (item: Choice, k: Figure) => {
+    const known = figures(item, k),
+      value = known?.values[k],
+      over = near(item, k)?.over
     return h(
       'span.cell',
       {
@@ -504,30 +525,30 @@ export function panel(key: Offered, answer: Child = null, why: Child = null) {
         'data-of': names()[k].short,
         title: !over
           ? ''
-          : near(i, k)!.key === 'cepNr'
+          : near(item, k)!.key === 'cepNr'
             ? L('au-dessus du plafond Cep,nr', 'above the Cep,nr ceiling')
             : L('au-dessus du plafond', 'above the ceiling')
       },
-      !item
+      !known
         ? '…'
         : value === undefined
           ? '–'
-          : ends(i, k).length > 1
-            ? stacked(between(ends(i, k), k, 0))
+          : ends(item, k).length > 1
+            ? stacked(between(ends(item, k), k, 0))
             : fixed(value, digits[k])
     )
   }
-  const spoken = (i: number) =>
+  const spoken = (item: Choice) =>
     mains
-      .filter(k => near(i, k)?.value !== undefined)
+      .filter(k => near(item, k)?.value !== undefined)
       .map(
         k =>
           names()[k].short +
           ' ' +
-          between(ends(i, k), k) +
-          (ceilings ? L(', plafond ', ', ceiling ') + n(near(i, k)!.limit, digits[k]) : '')
+          between(ends(item, k), k) +
+          (ceilings ? L(', plafond ', ', ceiling ') + n(near(item, k)!.limit, digits[k]) : '')
       )
-  const chosenAt = list.findIndex((_, i) => on(i)),
+  const chosenAt = list.findIndex(on),
     current = Math.max(0, chosenAt)
   const shared = sharedBy(list)
   const option = (item: Choice, i: number, tab: number) => {
@@ -540,11 +561,11 @@ export function panel(key: Offered, answer: Child = null, why: Child = null) {
         'data-key': key + item.id,
         class: [ceilings ? 'limits' : '', item.blocked ? 'blocked' : ''].filter(Boolean).join(' '),
         tabindex: i === tab ? 0 : -1,
-        'aria-checked': String(on(i)),
+        'aria-checked': String(on(item)),
         'aria-disabled': item.blocked ? 'true' : undefined,
-        'aria-label': [words, value, item.blocked, item.follows, ...spoken(i)].filter(Boolean).join(', '),
+        'aria-label': [words, value, item.blocked, item.follows, ...spoken(item)].filter(Boolean).join(', '),
         onclick: () => {
-          if (!item.blocked && !on(i)) attempt(key, item.patch)
+          if (!item.blocked && !on(item)) take(key, item, inputs, tried ?? inputs)
         }
       },
       h(
@@ -564,19 +585,22 @@ export function panel(key: Offered, answer: Child = null, why: Child = null) {
               : null
         )
       ),
-      item.blocked ? h('span.cannot', L('non calculable', 'cannot be calculated')) : mains.map(k => cell(i, k)),
+      item.blocked ? h('span.cannot', L('non calculable', 'cannot be calculated')) : mains.map(k => cell(item, k)),
       ceilings
-        ? mains.map(k => h('small.cell.max', near(i, k)?.limit === undefined ? '' : n(near(i, k)!.limit, digits[k])))
+        ? mains.map(k =>
+            h('small.cell.max', near(item, k)?.limit === undefined ? '' : n(near(item, k)!.limit, digits[k]))
+          )
         : null
     )
   }
   const exact = exacts(key, tried ?? inputs),
-    dh = (i: number) => (list[i] ? figures(i, 'dh')?.values.dh : undefined),
+    dh = (i: number) => (list[i] ? figures(list[i], 'dh')?.values.dh : undefined),
     intro = introOf(key, inputs, key === 'future' ? coolerWhenWarmer(list, inputs, dh) : ''),
-    seen = list.flatMap((_, i) => mains.map(k => near(i, k))).filter(item => item?.over)
+    seen = list.flatMap(item => mains.map(k => near(item, k))).filter(item => item?.over)
   const words = [intro ? h('p', intro) : null, lossHere(key), knownHere(key)],
     small = phone(),
-    { form, note } = notesOn(key, inputs, tried ?? inputs, small)
+    asks = askKind(key, inputs, tried ?? inputs, { cells: item => mains.map(k => cell(item, k)), spoken }),
+    { form, note } = notesOn(key, asks, tried ?? inputs, small)
   return h(
     'section.house.choose',
     small

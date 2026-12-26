@@ -802,7 +802,7 @@ const colourQuestion = (key: ColourKey, own: Own, inputs: Inputs) =>
     markSetting(own, key, { [key]: defaults[key] })
   )
 function waterQuestion(own: Own, inputs: Inputs) {
-  const free = !own.decided?.includes('heat'),
+  const free = !own.decided?.includes('heat') && !own.partly?.heat,
     now = waterWord(inputs),
     garage = hasGarage(inputs),
     all: Option<WaterWord>[] = [
