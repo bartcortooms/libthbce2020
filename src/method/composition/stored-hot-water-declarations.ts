@@ -41,7 +41,7 @@ export function requireJouleTankLoss(configuration: object, path: string): void 
   }
 }
 
-/** AMB-170 and AMB-171. The air of the machine and what belongs to it. */
+/** AMB-171 and AMB-172. The air of the machine and what belongs to it. */
 function airSourceReason(generator: Record<string, unknown>, prefix: string): ResidentialUnsupportedReason | undefined {
   const { upstreamSource, extractedAir } = generator, at = `${prefix}.generator`;
   if (upstreamSource !== 'EXTERIOR_AIR' && upstreamSource !== 'EXTRACT_AIR') {

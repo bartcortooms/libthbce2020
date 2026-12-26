@@ -482,10 +482,10 @@ export type CompactDirectJouleHotWater =
  * (A:47518–47519). This installation has one unit per house (Rdim = 1).
  */
 export interface CompactThermodynamicWaterHeaterGenerator {
-  /** EXTRACT_AIR takes the heat from the extracted ventilation air (AMB-170). It needs `extractedAir`. */
+  /** EXTRACT_AIR takes the heat from the extracted ventilation air (AMB-171). It needs `extractedAir`. */
   upstreamSource: 'EXTERIOR_AIR' | 'EXTRACT_AIR';
   extractedAir?: CompactExtractedAir;
-  /** With extracted air: the machine adds no fan power to that of the ventilation (AMB-174). */
+  /** With extracted air: the machine adds no fan power to that of the ventilation (AMB-175). */
   ducting: 'NON_DUCTED';
   performance: AirWaterHeatPumpEcsMeasuredPivotProduct['performance'];
   /**

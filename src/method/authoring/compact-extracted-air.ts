@@ -1,4 +1,4 @@
-/** AMB-170 to AMB-175. The extracted ventilation air as the source of a heat pump water heater, as a house declares it. */
+/** AMB-171 to AMB-176. The extracted ventilation air as the source of a heat pump water heater, as a house declares it. */
 import type { ExtractedAirSource } from '../core/ventilation/extracted-air.js';
 import type { CompactVentilation } from './compact-residential.js';
 import { extractionSystemId, severalOf } from './compact-several-extractions.js';
@@ -71,7 +71,7 @@ export function extractedAirAssumptions(generator: { extractedAir?: CompactExtra
   return [
     [`${path}.extractedAir`, air.source, 'The water heater takes its heat from the extracted air' + (air.system === undefined ? '' : ` of ${air.system}`) +
       `. Ducts outside the heated rooms: ${air.outsideDuctResistanceM2KPerW} m²·K/W, b = ${air.ductAmbientReductionFactor}. ` +
-      (air.lowestOutletC === 'NONE' ? 'The machine has no lowest temperature for that air (AMB-172).' : `It does not cool the air below ${air.lowestOutletC} °C (AMB-172).`)],
-    [`${path}.ducting`, 'AMB-174', 'The fan of the ventilation moves the air of the water heater too. Its electricity is counted once, with the ventilation.']
+      (air.lowestOutletC === 'NONE' ? 'The machine has no lowest temperature for that air (AMB-173).' : `It does not cool the air below ${air.lowestOutletC} °C (AMB-173).`)],
+    [`${path}.ducting`, 'AMB-175', 'The fan of the ventilation moves the air of the water heater too. Its electricity is counted once, with the ventilation.']
   ];
 }

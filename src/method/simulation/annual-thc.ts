@@ -536,7 +536,7 @@ export interface ThermodynamicWaterHeaterPeriod {
   idleHours: number;
   /** Hours with a positive controller request whose air or corrected θaval lies outside §8.23.3.7.3 limits. */
   hoursOutsideLimitsWithRequest: number;
-  /** Only with extracted air as the source: hours with heat in which the flow of the air limits the power (AMB-172). */
+  /** Only with extracted air as the source: hours with heat in which the flow of the air limits the power (AMB-173). */
   hoursLimitedByExtractedAir?: number;
   /** Mean Eq1299 LR over charging hours; null without charge. */
   meanLoadingRatioWhileCharging: number | null;
@@ -562,7 +562,7 @@ export interface ThermodynamicWaterHeaterHourLedger {
   readonly downstreamWaterC: number;
   readonly outsideLimits: boolean;
   readonly requested: WattHours;
-  /** Only with extracted air as the source: the air in front of the machine, and whether its flow limits the heat (AMB-172). */
+  /** Only with extracted air as the source: the air in front of the machine, and whether its flow limits the heat (AMB-173). */
   readonly extractedAir?: ExtractedAirHour & { readonly limitsHeat: boolean };
 }
 export interface ResidentialThCHour {

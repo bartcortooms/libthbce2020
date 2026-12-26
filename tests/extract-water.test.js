@@ -1,4 +1,4 @@
-// AMB-170 to AMB-175: a heat pump water heater on the extracted ventilation air. The expected values are worked out here from the
+// AMB-171 to AMB-176: a heat pump water heater on the extracted ventilation air. The expected values are worked out here from the
 // equations and tables of Annexe III, not taken from the library.
 import { describe, expect, it } from 'vitest'
 import { calculateThermodynamicWaterHeaterHour, prepareThermodynamicWaterHeaterGenerator } from '../dist/method/core/generation/ecs-only-air-heat-pump.js'

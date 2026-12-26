@@ -74,4 +74,4 @@ An import of an RSEE file does not read such a machine yet.
 - **The flow.** The machine changes nothing in the ventilation of the house.
 - **Electricity at the limit.** When the air limits the heat, the machine still counts as working at full power. A real one would probably use less. In the example the Cep would be 150.8 instead of 151.0. With `lowestOutletC` at 10 °C it would be 150.7 instead of 158.2.
 
-[AMB-170 to AMB-175](choices-equipment.md#water-heater-on-extracted-air) give the readings with their pages and how sure we are.
+[AMB-171 to AMB-176](choices-equipment.md#water-heater-on-extracted-air) give the readings with their pages and how sure we are.

@@ -181,7 +181,7 @@ function requireLimits(limits: EcsOperatingLimits, label: string): EcsOperatingL
   return limits;
 }
 
-/** AMB-170. The table of a machine on extracted air. The method gives it from one pair, and no whole measured table is read here. */
+/** AMB-171. The table of a machine on extracted air. The method gives it from one pair, and no whole measured table is read here. */
 export function prepareExtractedAirEcsMatrix(ecs: ExtractedAirWaterEcsProduct, label: string): PreparedEcsMatrix {
   return { ...tableOfPivot(ecs.performance, EXTRACTED_AIR_TABLE, label, true), limits: requireLimits(ecs.limits, label) };
 }

@@ -1,5 +1,5 @@
 /**
- * REQ-080 / REQ-081 / REQ-082 / AMB-063 / AMB-170: one outdoor-air or extracted-air thermodynamic water heater
+ * REQ-080 / REQ-081 / REQ-082 / AMB-063 / AMB-171: one outdoor-air or extracted-air thermodynamic water heater
  * (chauffe-eau thermodynamique, CET) generator charging its own type0 tank.
  *
  * ✅ Annexe III §8.23.3.2 ECS-only category: « un seul mode de fonctionnement, production
@@ -96,14 +96,14 @@ export interface ThermodynamicWaterHeaterGenerator {
   readonly service: 'ECS';
   /**
    * ✅ Tableau 147 Sys_thermo_Ecs = 1 « air extérieur »; Eq1405 « La température amont
-   * est celle de l'air extérieur ». Sys_thermo_Ecs = 2 is extracted air (Eq. 1407, AMB-170). Other sources are refused.
+   * est celle de l'air extérieur ». Sys_thermo_Ecs = 2 is extracted air (Eq. 1407, AMB-171). Other sources are refused.
    */
   readonly upstreamSource: 'EXTERIOR_AIR' | 'AMBIENT_AIR' | 'EXTRACT_AIR' | 'GROUND_OR_WATER';
   /** Extracted air only: its ducts and its lowest temperature behind the machine. */
   readonly extractedAir?: ExtractedAirSource;
   /**
    * ✅ Eq1442: « non gainés n'ont pas de consommations d'auxiliaires amont ». Ducted units are refused. With extracted air
-   * NON_DUCTED means that the machine adds no fan power to that of the ventilation (AMB-174).
+   * NON_DUCTED means that the machine adds no fan power to that of the ventilation (AMB-175).
    */
   readonly ducting: 'NON_DUCTED' | 'DUCTED';
   /** Rdim (Eq1295): a family literal, one unit per house; not taken from the IdCET test-run table (A 47141). */
@@ -164,7 +164,7 @@ function finite(name: string, value: number | undefined, minimum: number, maximu
   return value;
 }
 
-/** AMB-170 to AMB-174. The air that the machine takes, with the table that goes with it. */
+/** AMB-171 to AMB-175. The air that the machine takes, with the table that goes with it. */
 function requireAirSource(product: ThermodynamicWaterHeaterGenerator): void {
   const { upstreamSource, ecs, extractedAir } = product;
   if (upstreamSource !== 'EXTERIOR_AIR' && upstreamSource !== 'EXTRACT_AIR') {
@@ -382,7 +382,7 @@ export function calculateThermodynamicWaterHeaterHour(
     fullLoadCop: atAval.cop, fullLoadAbsorbedPower: watts(atAval.absorbed), fullLoadSuppliedPower: watts(fullLoadSuppliedPower),
     outsideLimits: atAval.outsideLimits, loadingRatio,
     ...(air.extracted === undefined ? {} : { extractedAir: Object.freeze({ ...air.extracted,
-      /** AMB-172 and AMB-173: the flow of the air gives less heat than the machine could give. */
+      /** AMB-173 and AMB-174: the flow of the air gives less heat than the machine could give. */
       limitsHeat: !atAval.outsideLimits && fullLoadSuppliedPower < atAval.cop * atAval.absorbed }) }),
     effectiveCop,
     electricity: Object.freeze({ endUse: 'ECS' as const, sourceUse: 3 as const,

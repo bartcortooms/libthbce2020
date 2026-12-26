@@ -41,7 +41,7 @@ export interface StorageHour {
   readonly extractedAir?: {
     readonly temperatureC: number;
     readonly massFlowKgPerS: number;
-    /** The air gives less heat than the machine could take, because it may not become too cold (AMB-172). */
+    /** The air gives less heat than the machine could take, because it may not become too cold (AMB-173). */
     readonly limitsHeat: boolean;
   };
   /** Diagnostic shortfall at the generators. This is not a draw carry. */

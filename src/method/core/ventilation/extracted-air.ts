@@ -1,5 +1,5 @@
 /**
- * AMB-170 and AMB-171. The air that leaves the fan of an extraction system, for a machine that takes its heat from it
+ * AMB-171 and AMB-172. The air that leaves the fan of an extraction system, for a machine that takes its heat from it
  * (Annexe III §6.5, Eqs. 647–654, p. 408, and §8.26, Eq. 1407, p. 919).
  */
 import type { DhInstalledVentilation } from './dh-supply-flow.js';
@@ -85,7 +85,7 @@ export function prepareExtractedAir(system: DhInstalledVentilation, source: Extr
 }
 
 /**
- * AMB-172. The most heat that the machine can give when its air may not become colder than `lowestOutletC`
+ * AMB-173. The most heat that the machine can give when its air may not become colder than `lowestOutletC`
  * (Eqs. 1453–1455, p. 929). `heatW` and `electricityW` are those of full load. A machine that gives no more heat than it uses
  * electricity takes nothing from the air, so its own heat comes back.
  */

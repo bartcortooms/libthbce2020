@@ -6,7 +6,7 @@ Each version says what it changes in **calculated results** and in **declaration
 
 ### Calculated results
 
-- **A heat pump water heater on extracted ventilation air** is calculated in DH and Cep. Such a machine was refused before. No result that existed changes: the recorded examples are the same as in 0.9.0. ([the guide](docs/extract-water.md), AMB-170 to AMB-175, part of [#261](https://github.com/bartcortooms/libthbce2020/issues/261))
+- **A heat pump water heater on extracted ventilation air** is calculated in DH and Cep. Such a machine was refused before. No result that existed changes: the recorded examples are the same as in 0.9.0. ([the guide](docs/extract-water.md), AMB-171 to AMB-176, part of [#261](https://github.com/bartcortooms/libthbce2020/issues/261))
 
 ### Declarations and interface
 

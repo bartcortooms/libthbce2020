@@ -622,7 +622,7 @@ const directJouleTankHotWater = defineComponent<DirectJouleTankHotWaterComponent
   },
 });
 
-/** AMB-171. A water heater on extracted air needs a ventilation that extracts, and one of its systems by name if there are several. */
+/** AMB-172. A water heater on extracted air needs a ventilation that extracts, and one of its systems by name if there are several. */
 function requireExtractionForWaterHeater({ system }: ThermodynamicWaterHeaterComponent, { VENTILATION: ventilation }: Peers): void {
   const source = system.generator.extractedAir;
   if (source === undefined || !('system' in ventilation)) return;

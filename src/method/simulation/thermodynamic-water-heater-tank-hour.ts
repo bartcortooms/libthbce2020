@@ -1,5 +1,5 @@
 /**
- * REQ-080 / REQ-081 / REQ-082 / AMB-063 / AMB-062 / AMB-170: one owned, outdoor-air or extracted-air
+ * REQ-080 / REQ-081 / REQ-082 / AMB-063 / AMB-062 / AMB-171: one owned, outdoor-air or extracted-air
  * thermodynamic water heater (CET), explicit type0 or type1 tank, in Th-C or Th-D,
  * in the heated volume or outside it (AMB-116).
  * Same draw → secondary → thermostat → generator → finish sequence as the REQ-073
@@ -74,12 +74,12 @@ export interface ThermodynamicWaterHeaterHourInput {
   readonly meanAirTemperature: Kelvin;
   /** ✅ Eq1405 θamont(h) = θext(h) of the running mode's weather. */
   readonly outdoorAirC: Celsius;
-  /** AMB-170: the air behind the fan of the extraction, for a machine that takes that air. */
+  /** AMB-171: the air behind the fan of the extraction, for a machine that takes that air. */
   readonly extractedAir?: ExtractedAirHour;
 }
 
 /**
- * AMB-170. The extracted air of each hour, for a water heater that takes it, and nothing for any other. `rooms` is the air of the
+ * AMB-171. The extracted air of each hour, for a water heater that takes it, and nothing for any other. `rooms` is the air of the
  * rooms at the end of the hour before (Eqs. 648, 649 and 654).
  */
 export function prepareExtractedAirOf(system: ThermodynamicWaterHeaterSystem | undefined, ventilation: DhInstalledVentilation) {
