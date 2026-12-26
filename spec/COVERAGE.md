@@ -216,4 +216,4 @@ This list has what we know. The column “Remarks” above has smaller things.
 
 **The rules themselves have no method for these,** so no component can: roll-out awnings and shutters that are pushed outwards (Th-Bat rules, p. 66), and slats in front of a window that stand upright, let light through or have holes (p. 209).
 
-**The components are there, but no year has been calculated with them:** several zones, buffer spaces and automatic blinds. [YEAR.md](YEAR.md) has one zone, with one group or two.
+**The components are there, but no year has been calculated with them:** several zones, buffer spaces without glass, and blinds with slats. [YEAR.md](YEAR.md) has one zone, with one group, two or three. One of its houses has a sunspace and automatic shutters.

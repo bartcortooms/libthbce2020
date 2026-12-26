@@ -34,7 +34,7 @@ OF_THE_COILS = {'air-unit-pipes-that-heat', 'air-unit-pipes-that-cool'}
 OF_THE_GENERATION = {'in-a-cascade', 'not-in-a-cascade'}
 # These hold for a pair, such as an emitter and its network, or a loop of collectors and its tank. `with` says which belong together. Of taps and of the networks of a group a building has no things
 # Asked of each element of a list or sum: what it belongs to. `part_of` and `with` say it
-BELONGS = {'taps-on-this-system', 'taps-draining-to-this-tank', 'networks-of-this-group', 'networks-on-this-shared-network', 'systems-of-this-group', 'in-this-generation', 'machine-on-this-source', 'borders-this-space',
+BELONGS = {'taps-on-this-system', 'taps-draining-to-this-tank', 'networks-of-this-group', 'networks-on-this-shared-network', 'systems-of-this-group', 'in-this-generation', 'machine-on-this-source', 'borders-this-space', 'outer-face-of-this-space',
            'part-of-this-whole', 'for-the-same-whole'}
 OF_A_PAIR = {'emitter-on-this-network', 'loop-of-this-tank'} | BELONGS
 # The network of an air handling unit (sheet 8.11). It asks for heat or cold beside the rooms, also where it is part of them (pp. 656 and 668)
@@ -187,6 +187,8 @@ class Building:
         """Whether a result of `other` belongs to `thing`: it is the thing itself, a part of it, or named beside it. What stands beside something larger does not count."""
         if other == thing or word == 'for-the-same-whole':
             return other == thing
+        if word == 'outer-face-of-this-space':        # what stands beside the space lies between it and the rooms
+            return thing in self.above(other)
         beside = other in listed(self.things[thing].get('with')) or thing in listed(self.things[other].get('with'))
         # a result for something larger, such as the shared pipes, holds for a part of it, but is no part of a zone
         return beside or thing in self.above(other) or word != 'part-of-this-whole' and other in self.above(thing)
