@@ -104,7 +104,7 @@ describe('equal flats and one flat', () => {
     const mean = await run(study, 'dh')
     expect(mean.dh.status).toBe('computed')
 
-    const { plan } = planOf(compileDeclaration(study, climate)), whole = structuredClone(plan.dh.value.declarations)
+    const { plan } = planOf(compileDeclaration(study, climate)), whole = globalThis.structuredClone(plan.dh.value.declarations)
     const { extract } = whole.system
     for (const key of ['baseFlow', 'peakFlow']) extract[key] *= 3
     extract.ducts.area *= 3

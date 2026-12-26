@@ -166,6 +166,7 @@ describe('Th-D heat ledger', () => {
     zone.dwellingInfo = createStandardCollectiveDwellingInfo(group.area, 2)
     group.surventilationTraversant = true
     for (const part of [input.system, input.system.extract, input.airInlets]) part.usage = 'COLLECTIVE_HOUSING'
+    for (const value of Object.values(input)) if (value?.kind === 'FULL_SHARE_SINGLE_HOUSE_ECS_EMITTER') value.usage = UsageType.COLLECTIVE_HOUSING
     const gross = new Float64Array(8760), residual = new Float64Array(8760).fill(NaN)
     simulateResidentialDhInstallation({
       ...input, building, weather: weatherFor(climate).dh,

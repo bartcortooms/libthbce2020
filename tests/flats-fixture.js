@@ -35,7 +35,7 @@ function relabel (node) {
 
 /** A building of `count` flats, each of them with the size, the envelope and the equipment of the declared house. */
 export function flatsOf (house, count) {
-  const study = structuredClone(house), [zone] = study.building.zones, [group] = zone.groups
+  const study = globalThis.structuredClone(house), [zone] = study.building.zones, [group] = zone.groups
   resize(study, count)
   zone.usage = UsageType.COLLECTIVE_HOUSING
   group.surventilationTraversant = true
