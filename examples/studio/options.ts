@@ -39,6 +39,8 @@ export const titles = (inputs?: Inputs): Record<Offered, string> => ({
   wallColour: L('Couleur des murs', 'Colour of the walls'),
   roofColour: L('Couleur du toit', 'Colour of the roof'),
   q4: L('Étanchéité à l’air', 'Airtightness'),
+  slab: L('Isolation du sol', 'Ground floor insulation'),
+  joint: L('Bord du plancher d’étage', 'Edge of the upper floor'),
   inertia: L('Poids de la construction', 'Weight of the construction'),
   width: L('Largeur de la maison', 'Width of the house'),
   turn:
@@ -52,7 +54,10 @@ export const groups = (inputs: Inputs) =>
   (
     [
       [L('Où et quand', 'Where and when'), ['zone', 'future', 'filing']],
-      [L('Le bâti', 'The fabric'), ['wall', 'roof', 'glass', 'q4', 'inertia', 'wallColour', 'roofColour']],
+      [
+        L('Le bâti', 'The fabric'),
+        ['wall', 'roof', 'slab', 'glass', 'q4', 'joint', 'inertia', 'wallColour', 'roofColour']
+      ],
       [L('Forme et fenêtres', 'Shape and windows'), ['example', 'size', 'width', 'turn', 'bay', 'open', 'shutters']],
       [L('Équipements', 'Equipment'), equipmentKeys]
     ] as [title: string, keys: Offered[]][]
@@ -108,6 +113,10 @@ export function exacts(key: Offered, inputs: Inputs): Exact[] {
         : []
     case 'q4':
       return [['q4', 0.1, 1.7, 0.05, 'm³/(h·m²)', 2, 'Q4Pa-surf']]
+    case 'slab':
+      return [['slab', 0.1, 8, 0.01, 'm²·K/W', 2, L('R de l’isolant', 'R of the insulation')]]
+    case 'joint':
+      return [['joint', 0.1, 1, 0.01, 'W/(m·K)', 2, 'ψ']]
     case 'width':
       return [['width', 6, 16, 0.5, 'm', 1, L('Largeur', 'Width')]]
     case 'bay':
@@ -188,6 +197,8 @@ const inWords: Record<Exclude<Offered, EquipmentKey>, (inputs: Inputs) => Words>
   roof: ({ roof }) => [stepWord('roof', roof), 'U = ' + n(roof, 2) + U],
   glass: ({ glass }) => [stepWord('glass', glass), 'Uw = ' + n(glass, 2) + U],
   q4: ({ q4 }) => [stepWord('q4', q4), 'Q4Pa-surf = ' + n(q4, 2) + ' m³/(h·m²)'],
+  slab: ({ slab }) => [stepWord('slab', slab), 'R = ' + n(slab, 2) + ' m²·K/W'],
+  joint: ({ joint }) => [stepWord('joint', joint), 'ψ = ' + n(joint, 2) + ' W/(m·K)'],
   shutters: inputs => {
     const { shutters, protectedU } = inputs,
       { closesOften: often, closesSeldom: seldom } = controlRange,
@@ -265,6 +276,8 @@ const patches: Partial<Record<Offered, (inputs: Inputs) => Patch[]>> = {
   wall: () => steps().wall.map(([wall]) => ({ wall })),
   roof: () => steps().roof.map(([roof]) => ({ roof })),
   q4: () => steps().q4.map(([q4]) => ({ q4 })),
+  slab: () => steps().slab.map(([slab]) => ({ slab })),
+  joint: () => steps().joint.map(([joint]) => ({ joint })),
   glass: inputs => steps().glass.map(([glass]) => ({ glass, protectedU: closedBehind(inputs, glass) })),
   shutters: ({ example }) =>
     (example === 'mine' ? ([true, 'motor', 'auto', false] as const) : [true, false]).map(shutters => ({ shutters })),

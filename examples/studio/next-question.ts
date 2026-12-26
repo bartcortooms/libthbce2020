@@ -15,6 +15,7 @@ const usual: readonly Decision[] = [
   'wall',
   'glass',
   'roof',
+  'slab',
   'vent',
   'shutters',
   'water',
@@ -22,6 +23,7 @@ const usual: readonly Decision[] = [
   'roofColour',
   'inertia',
   'q4',
+  'joint',
   'cooling',
   'fans',
   'solar'

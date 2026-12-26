@@ -42,7 +42,14 @@ const heats = (): Record<Heat, Words> => ({
     L('poêle à bûches', 'log stove'),
     L('4,5 kW, en appoint de panneaux électriques', '4.5 kW, a help to electric panels')
   ],
-  panels: [L('radiateurs électriques', 'electric heaters'), L('panneaux rayonnants, 5 kW', 'radiant panels, 5 kW')],
+  panels: [
+    L('radiateurs électriques', 'electric heaters'),
+    L('panneaux rayonnants, thermostat sans certificat', 'radiant panels, thermostat without a certificate')
+  ],
+  'panels-certified': [
+    L('radiateurs électriques certifiés', 'certified electric heaters'),
+    L('panneaux rayonnants, thermostat certifié à 0,2 °C près', 'radiant panels, thermostat certified to within 0.2 °C')
+  ],
   ground: [
     L('pompe à chaleur géothermique', 'ground-source heat pump'),
     L(
@@ -246,6 +253,7 @@ const together: Record<Heat, Water[]> = {
   pellet: ['heat-pump', 'tank'],
   logs: ['tank'],
   panels: ['heat-pump', 'tank', 'solar', 'gas'],
+  'panels-certified': ['heat-pump', 'tank', 'solar', 'gas'],
   ground: ['same'],
   'ground-floor': ['same'],
   'ground-cooled': ['same'],
@@ -382,7 +390,18 @@ export interface Offer {
   blocked?: string | undefined
   follows?: string | undefined
 }
-const offeredHeats: Heat[] = ['pump', 'floor', 'ground', 'air', 'air-living', 'gas', 'pellet', 'logs', 'panels']
+const offeredHeats: Heat[] = [
+  'pump',
+  'floor',
+  'ground',
+  'air',
+  'air-living',
+  'gas',
+  'pellet',
+  'logs',
+  'panels',
+  'panels-certified'
+]
 /** The heat pump on the ground is one choice: it stands in the list as it is used, or as it is on trial. */
 const heatsFor = (now: Heat, seen: Heat) =>
   offeredHeats.flatMap(heat => {

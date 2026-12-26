@@ -50,7 +50,9 @@ const ranges: Record<NumberSetting, [min: number, max: number, step: number]> = 
   side: [0, 100, 5],
   turn: [0, 270, 90],
   inertia: [1, 5, 1],
-  q4: [0.1, 1.7, 0.05]
+  q4: [0.1, 1.7, 0.05],
+  slab: [0.1, 8, 0.01],
+  joint: [0.1, 1, 0.01]
 }
 const controls: Setting[] = [
   'example',
@@ -87,6 +89,9 @@ const modern = (input: any) =>
         wallColour: 'usual',
         roofColour: 'usual',
         fans: 'none',
+        // Before these were settings every described house had them so.
+        slab: 4.49,
+        joint: 0.26,
         ...(Object.hasOwn(input, 'shutters')
           ? {}
           : { shutters: input.example === 'rectangle' && ['typical', 'shutters'].includes(input.system) }),

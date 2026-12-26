@@ -173,6 +173,14 @@ function heated(heat: Heat, water: Water): Machine {
       })
     case 'logs':
       return withTank(parts(exampleLogs()), water as Tank)
+    case 'panels-certified': {
+      const house = heated('panels', water)
+      // The least variation that the method counts for a certified heater.
+      Object.assign((house.installation as unknown as { emitter: object }).emitter, {
+        temporalControl: { status: 'CERTIFIED', variationK: 0.2 }
+      })
+      return house
+    }
     case 'panels':
       return water === 'gas' ? parts(exampleGasWater()) : withTank(parts(exampleHouse('electric')), water as Tank)
   }

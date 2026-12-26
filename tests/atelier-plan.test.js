@@ -1036,6 +1036,58 @@ describe('A pergola before the windows', () => {
   )
 })
 
+describe('The floors of an older house', () => {
+  const mine = (answers, patch = {}) => ({ ...describedInputs(answers), ...patch }),
+    envelopeOf = inputs => declare(inputs).envelope
+  it('are those of a new house until somebody says otherwise, also in a file of before', () => {
+    const { slab, junctions } = envelopeOf(mine({ storeys: 'two' }))
+    expect(slab.effectiveFloorResistance).toBe(4.49)
+    expect([junctions.wallFloor.psiValue, junctions.intermediateFloor.psiValue]).toEqual([0.16, 0.26])
+    const saved = JSON.parse(JSON.stringify(snapshot(true, { ...state, inputs: mine({}), before: undefined })))
+    delete saved.current.slab
+    delete saved.current.joint
+    expect(readStudy(saved, true).current).toMatchObject({ slab: 4.49, joint: 0.26 })
+  })
+  it('lose more at the walls when nothing insulates the slab', () => {
+    const { slab, junctions } = envelopeOf(mine({}, { slab: 0.1 }))
+    expect(slab.effectiveFloorResistance).toBe(0.1)
+    expect(junctions.wallFloor.psiValue).toBe(0.31)
+    expect(envelopeOf(mine({}, { slab: 2 })).junctions.wallFloor.psiValue).toBe(0.16)
+  })
+  it('are asked only where they are', () => {
+    expect(settingsOf(mine({ storeys: 'two' }))).toEqual(expect.arrayContaining(['slab', 'joint']))
+    // One level has no floor above it, and a light construction no concrete in its floor.
+    const light = mine({ storeys: 'two' }, { inertia: 2, joint: 0.75 })
+    expect(settingsOf(mine({ storeys: 'one' }))).not.toContain('joint')
+    expect(settingsOf(light)).not.toContain('joint')
+    expect(envelopeOf(light).junctions.intermediateFloor.psiValue).toBe(0.16)
+    expect(settingsOf(defaults)).not.toContain('slab')
+  })
+  it('raise the need for heat, each by itself', { timeout: 60000 }, async () => {
+    const [now, bare, solid] = await Promise.all(
+      [{}, { slab: 0.1 }, { joint: 0.75 }].map(patch => {
+        const house = declare(mine({ storeys: 'two' }, patch))
+        return simulate(compileShape(house, teachingClimate(siteOf(house))))
+      })
+    )
+    expect(bare.bbio.value).toBeGreaterThan(now.bbio.value)
+    expect(solid.bbio.value).toBeGreaterThan(now.bbio.value)
+  })
+})
+
+describe('Certified electric heaters', () => {
+  it('use less than the same heaters without a certificate', { timeout: 60000 }, async () => {
+    const [plain, certified] = await Promise.all(
+      ['panels', 'panels-certified'].map(heat => {
+        const house = declare({ ...defaults, heat, water: 'tank' })
+        return simulate(compile(house, teachingClimate(siteOf(house))))
+      })
+    )
+    expect(certified.cep.value).toBeLessThan(plain.cep.value)
+    expect(certified.bbio.value).toBe(plain.bbio.value)
+  })
+})
+
 describe('Soil against a wall of a plan without other changes', () => {
   it('stays with the plan', () => {
     const start = describedBy(describedInputs({})),
@@ -1107,7 +1159,7 @@ describe('A sunspace against the house', () => {
 describe('The example that the page opens with', () => {
   it('has an answer to every question, so that nothing in it is assumed', () => {
     const { answers, own } = describedBy(example)
-    expect(own.decided).toHaveLength(14)
+    expect(own.decided).toHaveLength(16)
     expect(assumed(example)).toBe(0)
     expect(isEstimate(example)).toBe(false)
     expect(answers).toMatchObject({ area: 105, storeys: 'two', rooms: 5 })

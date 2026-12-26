@@ -126,6 +126,17 @@ function withShape(inputs: Inputs) {
     .filter(Boolean)
     .join(' ')
 }
+/** The same for the floors of a described house. */
+const aboutFloor = (key: 'slab' | 'joint') =>
+  key === 'slab'
+    ? L(
+        'Ce qui isole le plancher posé sur la terre. Une maison ancienne n’a souvent rien sous sa dalle, et la jonction avec les murs fuit alors davantage aussi.',
+        'What insulates the floor that lies on the ground. An older house often has nothing under its slab, and the junction with the walls then leaks more too.'
+      )
+    : L(
+        'Un plancher en béton qui entre dans les murs laisse fuir la chaleur le long des façades. Des rupteurs coupent ce passage : ils sont courants dans le neuf, et absents des maisons plus anciennes. Pour des murs isolés par l’intérieur.',
+        'A concrete floor that runs into the walls lets heat out along the outer walls. Thermal breaks cut that path: they are usual in new houses, and absent from older ones. For walls insulated inside.'
+      )
 /** What a setting is, for those who meet it here for the first time. */
 function about(key: Offered, inputs: Inputs, exception: string) {
   switch (key) {
@@ -221,8 +232,17 @@ function about(key: Offered, inputs: Inputs, exception: string) {
   }
   return ''
 }
+const introOf = (key: Offered, inputs: Inputs, exception: string) =>
+  key === 'slab' || key === 'joint' ? aboutFloor(key) : about(key, inputs, exception)
 /** The part of the picture behind a setting, and what it loses there. */
-const partBehind: Partial<Record<Offered, Path>> = { wall: 'walls', roof: 'roof', glass: 'windows', q4: 'air' }
+const partBehind: Partial<Record<Offered, Path>> = {
+  wall: 'walls',
+  roof: 'roof',
+  glass: 'windows',
+  q4: 'air',
+  slab: 'floor',
+  joint: 'bridges'
+}
 function lossHere(key: Offered) {
   const run = shown(),
     part = partBehind[key]
@@ -552,7 +572,7 @@ export function panel(key: Offered, answer: Child = null, why: Child = null) {
   }
   const exact = exacts(key, tried ?? inputs),
     dh = (i: number) => (list[i] ? figures(i, 'dh')?.values.dh : undefined),
-    intro = about(key, inputs, key === 'future' ? coolerWhenWarmer(list, inputs, dh) : ''),
+    intro = introOf(key, inputs, key === 'future' ? coolerWhenWarmer(list, inputs, dh) : ''),
     seen = list.flatMap((_, i) => mains.map(k => near(i, k))).filter(item => item?.over)
   const words = [intro ? h('p', intro) : null, lossHere(key), knownHere(key)],
     small = phone(),

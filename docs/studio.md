@@ -126,7 +126,7 @@ One list beside the picture holds everything that can be changed. The example an
 
 The results for the opening house come with the page: `examples/build.js` calculates them with the code and weather of that same build. For any other house the page calculates what is missing by itself, first what is on screen: the choices of the open setting, then the list on the figure shown, then the same list for the house on trial, then the other figures. A list on one figure only needs that figure, and Bbio alone takes a fraction of a year with its energy. Two or three workers share this on a computer, one on a phone or where memory or processors are few. The year on screen always comes first. Until a value is known its bar is the previous one, faded.
 
-A study or a declaration of your own has at most its climate to set, and the page says so.
+A study or a declaration of your own has at most its climate to set, and the page says so. It also says that a house described here and saved can be changed in full, because that file holds the answers and not the declaration made from them.
 
 ### Describe your own house
 
@@ -177,6 +177,15 @@ The document is older than the product sold today. The [price list of July 2026]
 
 The roof takes nothing from the sun of such a window, and its thickness takes light ([AMB-097](choices-envelope.md)). Three things are **assumptions of the form**: a roof as thick as the walls, 0.35 m; an opening of 40 % of the window, which Table 44 of Annexe III gives for one that tilts by 15°, because it has no pivoting window; and no thermal bridge around it, because no published value was found.
 
+#### The floors of a described house
+
+A new house has insulation under its slab, and thermal breaks where the floor between its levels meets the outer walls. An older one often has neither, and then loses much more. So the list asks both, of a described house only:
+
+- **Isolation du sol · Ground floor insulation** is the thermal resistance R of what lies under the floor on the ground: none (0.1 m²·K/W, the concrete itself), low (2), usual (4.49, as in the example houses) or high (6.5), or any value from 0.1 to 8. Below 0.5 the junction with the walls is that of a floor without insulation. A floor over the garage is taken as well insulated as the slab. The three words other than usual stand for **values of our own**.
+- **Bord du plancher d’étage · Edge of the upper floor** is with thermal breaks or without, or any ψ from 0.1 to 1. It is asked of a house of two levels, unless its construction is light: its floor is then of timber.
+
+Both count as assumed until somebody answers. A file of before these settings opens with the values that every house had then, 4.49 and 0.26, and with two assumed values more.
+
 #### The junctions of a described house
 
 Heat escapes where walls, floors and roof meet. The form does not ask how these places are built. It takes a usual detail for each, and [`own-junctions.ts`](../examples/studio/own-junctions.ts) holds the values with their sources.
@@ -184,7 +193,9 @@ Heat escapes where walls, floors and roof meet. The form does not ask how these 
 | Junction | ψ, W/(m·K) | Detail | Source |
 | --- | ---: | --- | --- |
 | Wall and ground slab | 0.16 | Insulation at the edge of a slab of 15 cm: 0.12 to 0.20 | Th-U 5/5, p. 11 |
+| The same, with a slab that has no insulation | 0.31 | Walls insulated inside, nothing under the slab | 3CL-DPE 2021, §3.4.1 |
 | Wall and floor between levels | 0.26 | Beams and blocks with thermal breaks: 0.22 to 0.30 | Avis Technique 3.1/16-886_V3, tables 1 and 2 |
+| The same, without thermal breaks | 0.75 | A concrete floor that runs into the walls: 0.72 to 0.78 | Th-U 5/5, p. 47 |
 | The same, light or very light construction | 0.16 | Light floor of 20 to 30 cm: 0.13 to 0.19 | Th-U 5/5, p. 48 |
 | Wall and light ceiling or slope | 0.04 and 0.07 | Along the eaves and along a gable, averaged by length | Th-U 5/5, p. 58 |
 | Outside corner | 0.02 | Any wall insulated inside | Th-U 5/5, p. 70 |
@@ -409,7 +420,7 @@ The parts come from the example houses of the library, so every value of a produ
 | Gas boiler | The boiler, a heat pump water heater or an electric tank | Any |
 | Pellet stove | A heat pump water heater or an electric tank | Any ventilation, no air conditioning |
 | Log stove | An electric tank | Any ventilation, no air conditioning |
-| Electric heaters | A heat pump water heater, an electric tank, a solar water heater or a gas water heater | Any |
+| Electric heaters, with a certified thermostat or without | A heat pump water heater, an electric tank, a solar water heater or a gas water heater | Any |
 
 Solar panels go with all of them. One stove or one split heats 100 m² at most in the method, so a one-storey house of 120 m² is heated by neither. With electric heaters in the other rooms the split can be calculated there too. A split that only cools has no such limit. These are the limits of what the library calculates, not of what can be built. A choice outside them stays in the list, grey, with its reason. When a heating cannot keep the present hot water, its line says which one follows before it is chosen. The tests compile every combination in every house and compare the answer with these rules.
 

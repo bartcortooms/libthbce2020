@@ -501,6 +501,24 @@ describe('The example and the houses of the visitor', () => {
     await close()
   })
 
+  it('an older house says that nothing insulates its floor, and keeps it', { timeout: 120000 }, async () => {
+    const { page, errors, close } = await visit(widths[2])
+    await fromMenu(page, 'entry')
+    await page.locator('#own-storeys').selectOption('two')
+    await page.locator('[data-key="described"]').click()
+    await calculated(page)
+    const before = Number((await value(page)).replace(',', '.'))
+    await choose(page, 'slab', 0)
+    await calculated(page)
+    expect(Number((await value(page)).replace(',', '.'))).toBeGreaterThan(before)
+    expect(await page.locator('#aside').innerText()).toContain('Isolation du sol')
+    await page.waitForTimeout(700)
+    await page.reload()
+    await calculated(page)
+    expect(Number((await value(page)).replace(',', '.'))).toBeGreaterThan(before)
+    expect(errors).toEqual([])
+    await close()
+  })
   it('any number of houses stand in a list, and can be named, removed and put back', { timeout: 120000 }, async () => {
     const { page, errors, close } = await visit(widths[2])
     // Three houses one after the other, each with an answer of its own.

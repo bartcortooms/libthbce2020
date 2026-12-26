@@ -63,6 +63,19 @@ export const ours = {
   atticWall: { psi: 0.07, source: usual.gable.source + ', taken for the wall towards the attic too' }
 } as const
 
+/**
+ * What an older house has instead, insulated inside: a floor between the levels that runs into the outer walls, and a slab with
+ * nothing under it.
+ */
+export const old = {
+  slab: { psi: 0.31, source: '3CL-DPE 2021 §3.4.1, walls insulated inside and floor without insulation' }
+} as const
+/** Below this resistance, in m²·K/W, a floor counts as not insulated. */
+export const leastInsulation = 0.5
+/** A light or very light construction has a light floor between its levels, without this junction of concrete. */
+export const hasJoint = (inputs: Inputs) =>
+  inputs.inertia > 2 && describedBy(inputs).surfaces.bridgesM.intermediateFloor > 0
+
 /** A coefficient with the sun on it: 0.6 for a medium colour × ψ × Rse 0.04 (Annexe IV, Formula 274). */
 function junction({ psi, source }: { psi: number; source: string }) {
   const sun = 0.6 * psi * 0.04
@@ -158,11 +171,19 @@ function besideNeighbour({ answers, surfaces }: ReturnType<typeof describedBy>) 
   }
 }
 export function junctionsOf(inputs: Inputs): ShapedHouse['envelope']['junctions'] {
-  // A light or very light construction has a light floor between its levels.
-  const floor = inputs.inertia <= 2 ? usual.lightFloor : usual.heavyFloor
+  const { joint, slab } = inputs,
+    floor =
+      inputs.inertia <= 2
+        ? usual.lightFloor
+        : joint === usual.heavyFloor.psi
+          ? usual.heavyFloor
+          : {
+              psi: joint,
+              source: 'chosen by the visitor (0.75 without thermal breaks, the middle of 0.72 to 0.78: Th-U 5/5, p. 47)'
+            }
   return {
     wallRoof: junction(roofEdge(inputs)),
-    wallFloor: junction(usual.slab),
+    wallFloor: junction(slab < leastInsulation ? old.slab : usual.slab),
     outsideCorner: junction(usual.outsideCorner),
     insideCorner: junction(usual.insideCorner),
     intermediateFloor: junction(floor),

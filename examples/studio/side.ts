@@ -79,14 +79,14 @@ function house(root: HTMLElement) {
       ? h(
           'p',
           L(
-            'Elle vient d’un fichier : ses murs, ses fenêtres et ses équipements ne se règlent pas ici. ',
-            'It comes from a file: its walls, windows and equipment cannot be set here. '
+            'Ce fichier est une déclaration, écrite pour le calcul : ses murs, ses fenêtres et ses équipements ne se règlent pas ici. Une maison décrite dans l’Atelier, puis enregistrée, se modifie entièrement. ',
+            'This file is a declaration, written for the calculation: its walls, windows and equipment cannot be set here. A house described in the Atelier and then saved can be changed in full. '
           ),
           inputs.climate === 'csv'
             ? ''
             : L(
-                'Vous pouvez la placer sous un climat plus chaud, ou lire son bilan dans les images.',
-                'You can put it under a warmer climate, or read its balance in the pictures.'
+                'Vous pouvez placer celle-ci sous un climat plus chaud, ou lire son bilan dans les images.',
+                'You can put this one under a warmer climate, or read its balance in the pictures.'
               )
         )
       : null,

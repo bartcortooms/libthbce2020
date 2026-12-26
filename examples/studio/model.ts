@@ -41,6 +41,8 @@ export const defaults: Readonly<Inputs> = Object.freeze({
   filing: '',
   inertia: 3,
   q4: 0.5,
+  slab: 4.49,
+  joint: 0.26,
   climate: 'open',
   zone: 'H2b',
   future: 'now',
