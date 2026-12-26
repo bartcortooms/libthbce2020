@@ -1,4 +1,4 @@
-import type { HeatingEmitterTypologyContext } from '../core/generation/heating-emitter-typology.js';
+import { emitterClassFits, type HeatingEmitterTypologyContext } from '../core/generation/heating-emitter-typology.js';
 /** REQ-067: actual ECS emitter → secondary network → indirect tank → one shared HP dispatch. */
 import { prepareDhMiEcsDemand, type DhMiEcsDemandEmitter, type DhEcsColdWaterHour } from '../core/thermal-model/dh-ecs-demand.js';
 import { calculateDhStorageSecondaryDistributionHour,
@@ -150,7 +150,7 @@ export function prepareResidentialSharedHpStorageHour(system: ResidentialSharedH
         typeof input.heatingAuthorized !== 'boolean' || typeof input.ecsServiceAuthorized !== 'boolean') {
       throw new Error('Shared HP storage requires one contiguous owned tank, cold-water hour and actual hydraulic-heating demand.');
     }
-    if (heatPump.heating.compressor.emitterTypology !== input.heatingDemand.requiredHpEmitterTypology) {
+    if (!emitterClassFits(heatPump.heating.compressor.emitterTypology, input.heatingDemand.requiredHpEmitterTypology)) {
       throw new Error('Shared HP emitter typology must match the actual floor integration and inertia.');
     }
     if (![input.heatingDemand.network?.generationFreshRequest, input.heatingDemand.requestedHeatingIncludingCarry,

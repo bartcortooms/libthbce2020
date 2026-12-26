@@ -1,4 +1,5 @@
 /** REQ-066: one connected floor → hydraulic network → heating-generator hour. */
+import { emitterClassFits } from '../core/generation/heating-emitter-typology.js';
 import { calculateThCHeatingStep, resolveThCDailyInertia, type ThCHeatingStepInput } from '../core/thermal-model/thc-heating-step.js';
 import { hydronicMember, shareGroupHeating, type DhSharedHpGroupEmitterInput } from '../core/thermal-model/dh-heating-emission.js';
 import { calculateSharedHpGroupHydraulicHour, deriveUnderfloorIntergroupMaximum, requireSharedHpHydronicPairing,
@@ -124,7 +125,7 @@ export function calculateResidentialUnderfloorHeatingHour(input: ResidentialUnde
     throw new Error('Isolated underfloor HP primitive requires the explicit heating-only test declaration.');
   }
   const demand = calculateResidentialUnderfloorHeatingDemandHour(input);
-  if (heatPump.compressor.emitterTypology !== demand.requiredHpEmitterTypology) {
+  if (!emitterClassFits(heatPump.compressor.emitterTypology, demand.requiredHpEmitterTypology)) {
     throw new Error('Heating HP emitter typology must match the separately declared actual floor integration/inertia.');
   }
   const generation = calculateAirWaterHeatPumpHour(heatPump, { generatorId: heatPump.generatorId,

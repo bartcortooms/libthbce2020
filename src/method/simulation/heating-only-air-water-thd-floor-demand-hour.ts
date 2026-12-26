@@ -1,4 +1,4 @@
-import { resolveHeatingEmitterTypology, type HydronicHeatingHeatPumpDeclaration } from '../core/generation/heating-emitter-typology.js';
+import { emitterClassFits, resolveHeatingEmitterTypology, type HydronicHeatingHeatPumpDeclaration } from '../core/generation/heating-emitter-typology.js';
 import type { ExteriorBaseTemperatureSite } from '../core/climate/site-base-temperature.js';
 import { prepareAirWaterHeatPump, type AirWaterHeatPumpInput } from '../core/generation/air-water-heat-pump.js';
 /** REQ-098 / AMB-061: declaration-only heating machine; actual matched hydronic emitter/network/recovery/history only. */
@@ -195,7 +195,7 @@ export function prepareHeatingOnlyAirWaterInstallation(input: HeatingOnlyAirWate
   const typology = requireSharedHpHydronicPairing(input.emitter, input.hydraulic);
   requireHeatingOnlyHydraulicControl(input.generationControl, deriveUnderfloorIntergroupMaximum(input.hydraulic));
   const generator = prepareAirWaterHeatPump(input.generator);
-  if (generator.compressor.emitterTypology !== typology) {
+  if (!emitterClassFits(generator.compressor.emitterTypology, typology)) {
     throw new Error('Heating-only product Table216 typology must match the actual installed hydronic emitter.');
   }
   return generator;

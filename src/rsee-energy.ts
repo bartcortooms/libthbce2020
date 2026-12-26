@@ -9,6 +9,7 @@ import { Ledger } from './rsee-account.js'
 import { carParksOf } from './rsee-car-park.js'
 import type { CarParkInstallation } from './method/core/car-park.js'
 import { NoteLines, Records } from './rsee-records.js'
+import { alike, wholeFloor } from './rsee-row.js'
 import type { XmlNode } from './rsee-xml.js'
 import type { RseeImportOptions } from './rsee.js'
 import { importRseeSummer, type RseeSummerCode, type RseeSummerImport, type RseeSummerNote } from './rsee-summer.js'
@@ -74,7 +75,7 @@ const wording = {
 
 class Lines extends NoteLines<RseeEnergyCode> { constructor() { super(wording) } }
 
-interface Reading { readonly records: Records, readonly mapped: Lines, readonly approximated: Lines, readonly blockers: Lines }
+interface Reading { readonly records: Records, readonly mapped: Lines, readonly approximated: Lines, readonly blockers: Lines, /** Homes described together. */ readonly homes: number }
 interface Names { readonly id: string, readonly buildingId: string, readonly groupId: string, readonly generationId: string, readonly generatorId: string }
 
 const file = 'RSEE thermal input'
@@ -95,9 +96,9 @@ const sharedPump = 'Source_Ballon_Base_Thermodynamique_Elec_DoubleService'
 const tanksOf = (records: Records, generation: XmlNode | undefined) => records.list(generation, 'Production_Stockage_ECS_Collection', 'Production_Stockage')
 
 /** The electric generators of a generation, or undefined when it holds any other. */
-function heatersOf(records: Records, generation: XmlNode | undefined): XmlNode[] | undefined {
+function heatersOf(records: Records, generation: XmlNode | undefined, count = 1): XmlNode[] | undefined {
   const all = records.child(generation, 'Generateur_Collection')?.children ?? []
-  const usable = all.every(item => item.name === heaterName && records.number(item, 'Rdim') === 1 && records.number(item, 'Id_Fou_Gen') === 1 && positive(records.number(item, 'Pmax')))
+  const usable = all.every(item => item.name === heaterName && records.number(item, 'Rdim') === count && records.number(item, 'Id_Fou_Gen') === 1 && positive(records.number(item, 'Pmax')))
   return usable ? [...all] : undefined
 }
 
@@ -113,25 +114,26 @@ function generationOf(records: Records, emitter: XmlNode | undefined, generation
 }
 
 /** The shared heat pump on outdoor air with its tank, when that is what the generation holds. */
-function pumpOf(records: Records, generation: XmlNode | undefined) {
+function pumpOf(records: Records, generation: XmlNode | undefined, homes: number) {
   const tanks = tanksOf(records, generation), sources = records.child(tanks[0], 'Source_Ballon_Base_Collection')?.children ?? []
   const machine = sources[0], upstream = records.number(machine, 'Id_Source_Amont')
   const air = records.list(generation, 'Source_Amont_Collection', 'Source_Amont').find(item => upstream !== undefined && records.number(item, 'Index') === upstream)
-  const heaters = heatersOf(records, generation)
+  const heaters = heatersOf(records, generation, homes)
   if (!generation || tanks.length !== 1 || sources.length !== 1 || machine!.name !== sharedPump || !heaters || heaters.length > 1 ||
       records.number(machine, 'Rdim') !== 1 || records.number(machine, 'Sys_Thermo_ds') !== 1 || records.number(air, 'Id_Fl_Amont') !== 2 ||
       records.number(air, 'Source_Amont_Air') !== 1 || records.number(generation, 'Type_Priorite') !== 2 || records.number(generation, 'Pos_Gen') !== 1) return undefined
   return { tank: tanks[0]!, machine: machine!, ...(heaters[0] ? { backup: heaters[0] } : {}) }
 }
 
-function plantOf({ records, approximated, blockers }: Reading): Plant | undefined {
+function plantOf({ records, approximated, blockers, homes }: Reading): Plant | undefined {
   const index = records.number(records.building, 'Index'), all = records.list(records.input, 'Generation_Collection', 'Generation')
   const generations = all.filter(item => index !== undefined && records.number(item, 'Id_Bat') === index)
   const emitters = records.list(records.group, 'Emetteur_Collection', 'Emetteur')
   const typed = (type: number) => emitters.filter(item => (records.number(pipesOf(records, item), 'Type_2nd') ?? 0) === type)
-  const [radiators] = typed(1), [emitter] = typed(0)
-  if (!radiators || typed(1).length !== 1 || emitters.length !== (emitter ? 2 : 1)) return void blockers.add('HEATING_EMITTERS')
-  const generation = generationOf(records, radiators, generations), pump = pumpOf(records, generation)
+  const circuits = typed(1), [radiators] = circuits, [emitter] = typed(0)
+  // One set of radiators for each home. A row with electric emitters beside them is not carried.
+  if (!radiators || circuits.length !== homes || !alike(circuits) || emitters.length !== homes + (emitter ? 1 : 0) || (emitter && homes > 1)) return void blockers.add('HEATING_EMITTERS')
+  const generation = generationOf(records, radiators, generations), pump = pumpOf(records, generation, homes)
   // A project may write one electric generation for the emitters of several buildings.
   const own = emitter && generationOf(records, emitter, all), heaters = own && own !== generation ? heatersOf(records, own) : undefined
   if (!generation || !pump || generations.some(item => item !== generation && item !== own) ||
@@ -144,10 +146,9 @@ function plantOf({ records, approximated, blockers }: Reading): Plant | undefine
 const spatialClasses = ['A', 'B1', 'B2', 'B3', 'C'] as const
 
 /** What both emitters declare, or undefined when one value is missing or not carried. */
-function emissionOf(records: Records, emitter: XmlNode) {
+function emissionOf(records: Records, emitter: XmlNode, share = records.number(emitter, 'Rat_s_ch')) {
   const spatialClass = spatialClasses[(records.number(emitter, 'Classe_Variation_Spatiale_Chaud') ?? 0) - 1]
   const status = statuses[records.number(emitter, 'Statut_Variation_Temporelle_Chaud') ?? -1], variationK = records.amount(emitter, 'Delta_Temp_vt_ch')
-  const share = records.number(emitter, 'Rat_s_ch')
   // Typology 2 is a wall emitter which radiates, with 0.70 of its heat by convection in Tableau 85. So are hot-water radiators.
   if (records.number(emitter, 'Is_emetteur_chaud') !== 1 || records.number(emitter, 'Typologie_Emetteur_Chaud') !== 2 || !spatialClass || !status ||
       variationK === undefined || !positive(share) || records.number(emitter, 'Rat_t_ch') !== 1 ||
@@ -155,8 +156,10 @@ function emissionOf(records: Records, emitter: XmlNode) {
   return { share, emission: { spatialClass, ceilingBand: 'BELOW_4' as const, temporalControl: { status, variationK } } }
 }
 
-function emittersOf({ records, mapped, blockers }: Reading, plant: Plant, { id, groupId }: Names) {
-  const water = emissionOf(records, plant.radiators), electric = plant.electric && emissionOf(records, plant.electric.emitter)
+function emittersOf({ records, mapped, blockers, homes }: Reading, plant: Plant, { id, groupId }: Names) {
+  const parts = records.list(records.group, 'Emetteur_Collection', 'Emetteur').map(item => records.number(item, 'Rat_s_ch'))
+  // The radiators of all homes together serve the whole floor.
+  const water = emissionOf(records, plant.radiators, homes > 1 && wholeFloor(parts) ? 1 : undefined), electric = plant.electric && emissionOf(records, plant.electric.emitter)
   if (!water || (plant.electric && !electric) || Math.abs(water.share + (electric?.share ?? 0) - 1) > 1e-6) return void blockers.add('HEATING_EMITTERS')
   mapped.add('RADIATORS')
   if (!plant.electric || !electric) {
@@ -196,7 +199,9 @@ function circuitOf(reading: Reading, { circuit }: Plant, { id, groupId, generati
   const { records, blockers } = reading, amount = (name: string) => records.amount(circuit, name)
   const departure = amount('Theta_Dep_Dim_Ch'), drop = amount('Delta_Theta_Em_Dim_Ch'), flow = amount('Qnom_Ch'), power = amount('Pcirculateur_Ch')
   const heatedLengthM = amount('Lvc'), unheatedLengthM = amount('Lhvc') ?? 0, heatedU = amount('Umoyen_Vc_Ch'), unheatedU = amount('Umoyen_Hvc_Ch') ?? 0
-  const flowControl = flows[records.number(circuit, 'Mode_Reg_Debit_Ch') ?? 0], pumpControl = pumps[records.number(circuit, 'Gest_Circ_2nd_Ch') ?? -1]
+  const flowControl = flows[records.number(circuit, 'Mode_Reg_Debit_Ch') ?? 0], pump = pumps[records.number(circuit, 'Gest_Circ_2nd_Ch') ?? -1]
+  // §8.7.3.3.2.7: a pump of variable speed counts as one only with a variable flow. At a constant flow Eq. 862 gives the same as constant speed.
+  const pumpControl = pump?.startsWith('VARIABLE') && flowControl !== 'VARIABLE' ? 'CONSTANT_SPEED' : pump
   const temperatureControl = positive(departure) ? waterLaw(reading, circuit, departure) : undefined, space = spaceAround(reading, circuit, unheatedLengthM)
   if (!temperatureControl || !positive(drop) || !positive(flow) || power === undefined || heatedLengthM === undefined || heatedU === undefined ||
       space === undefined || !flowControl || !pumpControl) return void blockers.add('HEATING_CIRCUIT')
@@ -277,14 +282,15 @@ function limitsOf(records: Records, machine: XmlNode, mode: 'Ch' | 'Ecs') {
 
 /** Annexe III §8.23.3.6.3: on and off, or continuous down to a lowest load. */
 function compressorOf(records: Records, machine: XmlNode) {
-  // Typology 2 is the one of radiators (Tableau 216).
-  if (records.number(machine, 'Statut_Fonct_Part_Ch') !== 1 || records.number(machine, 'Typo_Emetteur_Ch') !== 2) return undefined
+  // Tableau 216: 2 is the typology of radiators and 3 the default for a water circuit. The file decides.
+  const emitterTypology = records.number(machine, 'Typo_Emetteur_Ch')
+  if (records.number(machine, 'Statut_Fonct_Part_Ch') !== 1 || (emitterTypology !== 2 && emitterTypology !== 3)) return undefined
   const mode = records.number(machine, 'Fonctionnement_Compresseur_Ch'), status = records.number(machine, 'Statut_Fonctionnement_Continu_Ch')
-  if (mode === 2) return { kind: 'ON_OFF', emitterTypology: 2 }
-  if (mode === 1 && status === 2) return { kind: 'VARIABLE', emitterTypology: 2, continuous: { status: 'SOURCE_DEFAULT' } }
+  if (mode === 2) return { kind: 'ON_OFF', emitterTypology }
+  if (mode === 1 && status === 2) return { kind: 'VARIABLE', emitterTypology, continuous: { status: 'SOURCE_DEFAULT' } }
   const lowest = records.number(machine, 'LRcontmin_Ch'), ratio = records.number(machine, 'CCP_LRcontmin_Ch')
   if (mode !== 1 || !statuses[status ?? -1] || !positive(lowest) || !positive(ratio)) return undefined
-  return { kind: 'VARIABLE', emitterTypology: 2, continuous: { status: statuses[status!], minimumLoadingRatio: lowest, copRatioAtMinimum: ratio } }
+  return { kind: 'VARIABLE', emitterTypology, continuous: { status: statuses[status!], minimumLoadingRatio: lowest, copRatioAtMinimum: ratio } }
 }
 
 /** Statut_Taux_Ch (AMB-090): 0 certified, 1 justified. The text gives 2 and 3 for a default, but also 2 for a declared value, which is then not carried. */
@@ -471,7 +477,7 @@ function studyFrom(summer: SummerStudy, installed: NonNullable<ReturnType<typeof
 const represented: readonly RseeSummerCode[] = ['HEATING_REPRESENTED', 'HOT_WATER_REPRESENTED']
 
 /**
- * Import one single-family house of a study file with its heating and hot water, to calculate its Cep.
+ * Import one single-family house, or a row of houses with the same equipment, of a study file with its heating and hot water, to calculate its Cep.
  * The envelope is the one of `importRsee` and the ventilation, inertia and tank those of `importRseeSummer`.
  * A house whose installation is not carried in full comes back with the reasons in `blockers` and without a declaration.
  */
@@ -479,7 +485,7 @@ export function importRseeEnergy(xml: string, options: RseeEnergyOptions = {}): 
   const { permitDepositDate, ...shared } = options, summer = importRseeSummer(xml, shared)
   const ledger = new Ledger(), source = readStudy(xml, ledger), node = source.buildings[summer.envelope.report.building.position]!
   const zoneNode = zonesOf(ledger, node)[0]!, mapped = new Lines(), approximated = new Lines(), blockers = new Lines()
-  const reading: Reading = { records: new Records(source.input, node, zoneNode, groupsOf(ledger, zoneNode)[0]!), mapped, approximated, blockers }
+  const reading: Reading = { records: new Records(source.input, node, zoneNode, groupsOf(ledger, zoneNode)[0]!), mapped, approximated, blockers, homes: summer.envelope.report.building.dwellings }
   const permit = editionOf(ledger.text(source.simulation, 'Date_depot_PC'), permitDepositDate, blockers)
   surroundings(reading)
   const carParks = sharedCarParks(reading)
