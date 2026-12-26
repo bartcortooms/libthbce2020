@@ -1,6 +1,6 @@
 // The visitor's own house, asked in a few questions. Three come first, and each has an answer from the start: what is
 // assumed says so, until it is answered or decided. Nothing is asked twice, and nothing has to be answered.
-import { asOwn, isExample } from './example-house.ts'
+import { isExample } from './example-house.ts'
 import { relevant } from './changes.ts'
 import {
   cardOf,
@@ -1054,12 +1054,7 @@ export function renderForm(root: HTMLElement) {
   )
   if (!form.isConnected) root.replaceChildren(form)
 }
-/** The example as it is now becomes a house of the visitor. */
-function startFromExample() {
-  adopt({ origin: 'described', name: '', content: 'described', inputs: asOwn(state.inputs), files: state.files })
-  openMine()
-}
-/** Over the settings of the example: the way to its plan and its questions, and to a copy of it. */
+/** Over the settings of the example: the way to its plan and its questions. */
 export const exampleActs = () =>
   h(
     'p.exampleActs',
@@ -1067,16 +1062,7 @@ export const exampleActs = () =>
       'button.second',
       { type: 'button', 'data-key': 'example-plan', onclick: openMine },
       L('Changer son plan', 'Change its plan')
-    ),
-    ' ',
-    // With its changes it is made the visitor's own beside those changes.
-    state.start
-      ? null
-      : h(
-          'button.link',
-          { type: 'button', 'data-key': 'start-from', onclick: startFromExample },
-          L('Partir d’elle pour la vôtre', 'Start your own from it')
-        )
+    )
   )
 /** In the list of settings: how far what is still assumed can take the figure. */
 export const ownSummary = () => h('div.ownHouse', rangeBox({ inputs: state.inputs, files: state.files }, state.fig))
