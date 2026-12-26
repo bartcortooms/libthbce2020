@@ -109,8 +109,8 @@ export function unsupportedComparisonSurface(building: Building): string | undef
 }
 
 /**
- * Hypotheses are written for individual houses only. The first two profiles isolate the
- * sun on opaque surfaces and bridges, before any change to ventilation or hot water.
+ * Hypotheses are written for homes in one zone. The first two profiles isolate the sun on opaque
+ * surfaces and bridges, before any change to ventilation or hot water. The last is for houses only.
  */
 export function resolveDhCalculationBasis(
   profile: DhComparisonProfile | undefined, building: Building, mode: CalculationMode
@@ -118,8 +118,8 @@ export function resolveDhCalculationBasis(
   if (profile === undefined) return { kind: 'PUBLISHED_METHOD', profile: 'published' };
   if (!isDhComparisonProfile(profile)) throw new Error(unknownComfortProfile(profile));
   if (mode !== CalculationMode.TH_D || building.zones.length !== 1 ||
-      building.zones[0].usage !== UsageType.SINGLE_FAMILY_HOUSE) {
-    throw new Error('Th-D comparison requires an individual house with a single zone.');
+      ![UsageType.SINGLE_FAMILY_HOUSE, UsageType.COLLECTIVE_HOUSING].includes(building.zones[0].usage)) {
+    throw new Error('Th-D comparison requires homes in a single zone.');
   }
   const issue = unsupportedComparisonSurface(building);
   if (issue !== undefined) throw new Error(issue);
