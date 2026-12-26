@@ -155,8 +155,8 @@ describe('reading an RE2020 study file', () => {
     expect(simplified.radiation).toEqual({ mode: 'SIMPLIFIED', sfC: 0.002, sfE: 0.004 })
     expect(garage).toMatchObject({ bFactor: 0.8, radiation: { sfC: 0, exposure: { kind: 'NON_SOLAR_BUFFER', bEtNs: 0.8 } } })
 
-    expect(codes(report.mapped)).toMatchObject({ OPAQUE: 7, BUFFER_SURFACES: 1, BAYS: 5, PROTECTIONS: 3, NEAR_MASKS: 3, BRIDGES: 3 })
-    expect(codes(report.approximated)).toEqual({ ALTITUDE_CLASS: true, FAR_MASKS: 1, AUTOMATIC_PROTECTION: 1, BUFFER_BAY: 1 })
+    expect(codes(report.mapped)).toMatchObject({ OPAQUE: 7, BUFFER_SURFACES: 1, BAYS: 5, PROTECTIONS: 3, NEAR_MASKS: 3, BRIDGES: 3, FAR_MASKS: 1 })
+    expect(codes(report.approximated)).toEqual({ ALTITUDE_CLASS: true, AUTOMATIC_PROTECTION: 1, BUFFER_BAY: 1 })
     expect(codes(report.dropped)).toMatchObject({ VENETIAN_BLIND: 1, EQUIPMENT: 3, BBIO_CEILING: true, LIFE_CYCLE: true, LONG_INERTIA: 1, SUNLESS_MASK: 1 })
     expect(codes(report.defaults)).toEqual({ COORDINATES: true, INITIAL_STATE: true })
   })
@@ -378,7 +378,8 @@ describe('reading an RE2020 study file', () => {
     expect(report.mapped.every(note => note.effect === 'none')).toBe(true)
     // A manual shutter is neither closed on winter nights nor on the summer days of an empty house.
     expect(line.AUTOMATIC_PROTECTION).toMatchObject({ effect: 'direction-known', direction: { heating: 'higher', cooling: 'higher' } })
-    expect(line.FAR_MASKS.effect).toBe('direction-unknown')
+    // Annexe III Figure 10 numbers the 36 sectors in the order of the heights (AMB-191).
+    expect(line.FAR_MASKS.effect).toBe('none')
     expect(line.VENETIAN_BLIND.effect).toBe('direction-unknown')
     for (const code of ['ALTITUDE_CLASS', 'LONG_INERTIA', 'EQUIPMENT', 'IDENTITY', 'NOT_AN_OPERAND', 'SUNLESS_MASK', 'COORDINATES']) expect(line[code].effect).toBe('none')
     expect(line.INITIAL_STATE.effect).toBe('direction-unknown')
@@ -411,16 +412,16 @@ describe('reading an RE2020 study file', () => {
     expect(exact.verdict).toMatchObject({ complete: true, differences: [], weather: { climateZone: 'H3', altitudeM: 500 } })
     expect(exact.verdict.message).toBe('Every input of this file which enters the Th-B calculation was read. With the conventional Th-BC year of zone H3 at 500 m, ' +
       'a difference from the file\'s results is a difference between the two calculations.')
-    expect(exact.mapped.find(note => note.code === 'FAR_MASKS_UNIFORM')).toMatchObject({ count: 1, effect: 'none' })
+    expect(exact.mapped.find(note => note.code === 'FAR_MASKS')).toMatchObject({ count: 1, effect: 'none' })
     // The starting state is not in a file: it is an assumption of this calculation, named apart.
     expect(exact.verdict.assumed.map(item => item.code)).toEqual(['INITIAL_STATE'])
 
     // Otherwise the lines which can change a result are listed, with their direction when it is known.
     const { verdict } = importRsee(syntheticRsee()).report
     expect(verdict.complete).toBe(false)
-    expect(verdict.differences.map(item => item.code)).toEqual(['FAR_MASKS', 'AUTOMATIC_PROTECTION', 'BUFFER_BAY', 'VENETIAN_BLIND'])
-    expect(verdict.differences[1]).toMatchObject({ count: 1, effect: 'direction-known', direction: { heating: 'higher', cooling: 'higher' } })
-    expect(verdict.message).toBe('4 things in this file are not computed as the file\'s engine computes them, so a difference from its results is expected, ' +
+    expect(verdict.differences.map(item => item.code)).toEqual(['AUTOMATIC_PROTECTION', 'BUFFER_BAY', 'VENETIAN_BLIND'])
+    expect(verdict.differences[0]).toMatchObject({ count: 1, effect: 'direction-known', direction: { heating: 'higher', cooling: 'higher' } })
+    expect(verdict.message).toBe('3 things in this file are not computed as the file\'s engine computes them, so a difference from its results is expected, ' +
       'also with the conventional Th-BC year of zone H1c at 100 m.')
 
     // Automatic shutters: manual without settings, of unknown direction with settings which are not the file's, exact with the file's own.

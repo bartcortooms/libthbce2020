@@ -31,17 +31,18 @@ describe('reading what DH depends on from a study file', () => {
     expect(ventilation.system.extract).toMatchObject({ leakageClass: 'DEFAULT', ducts: { kind: 'DECLARED', area: 5, heatedVolumeLeakageFraction: 0.25 } })
     expect(declaration.installation.house.dh.inertia).toMatchObject({ sequential: { type: 3 }, annual: { type: 0, capacityPerArea: 300 },
       sequentialExchangeAreaRatio: 2, annualExchangeAreaRatio: 1, area: 100, daily: { customInertia: { Cmq_surf: 165 } } })
-    // A tank marked as a default keeps the default of Tableau 282, not the 3 W/K written beside it.
     const { tank, secondary } = component(declaration, 'hot-water').system
-    expect(tank).toMatchObject({ volume: 200, standingLossStatus: 'SOURCE_DEFAULT_OTHER_TANK' })
-    expect(tank).not.toHaveProperty('standingLossCoefficient')
+    expect(tank).toMatchObject({ volume: 200, standingLossStatus: 'CERTIFIED', standingLossCoefficient: 3 })
     expect(secondary).toMatchObject({ heatedPipeLength: 8, pipeInternalDiameter: 0.012 })
     expect(declaration.actualEquipment).toMatchObject({ heating: 'OTHER', domesticHotWater: 'OTHER' })
   })
 
-  it('keeps a certified or justified tank loss', () => {
+  it('reads the status of a tank loss as 0 default, 1 justified, 2 certified (AMB-185)', () => {
     const tank = status => component(importRseeSummer(xml.replace('Defaut>2</Valeur_Certifiee', `Defaut>${status}</Valeur_Certifiee`)).declaration, 'hot-water').system.tank
-    expect(tank(0)).toMatchObject({ standingLossStatus: 'CERTIFIED', standingLossCoefficient: 3 })
+    expect(tank(2)).toMatchObject({ standingLossStatus: 'CERTIFIED', standingLossCoefficient: 3 })
+    // The default is the value of Tableau 282, whatever is written beside it.
+    expect(tank(0)).toMatchObject({ standingLossStatus: 'SOURCE_DEFAULT_OTHER_TANK' })
+    expect(tank(0)).not.toHaveProperty('standingLossCoefficient')
     expect(tank(1)).toMatchObject({ standingLossStatus: 'JUSTIFIED', standingLossCoefficient: 3 })
   })
 

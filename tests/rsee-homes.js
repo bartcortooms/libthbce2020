@@ -93,10 +93,18 @@ export function cooled(count = 1, { bathrooms = true, apart = false, usage = 1 }
 /** One gas condensing boiler in each home, for heating and hot water without a tank. Efficiencies on the lower heating value. */
 export const gasBoiler = { Generateur: 0, Ventilation: 1, Combustible_Gaz: 0, Id_Fou_Gen_1: 4, Pn_gen: 24, Valeur_Certifiee_Defaut_R_pn: 3, R_pn: 97.68, Pint: 7.2,
   Valeur_Certifiee_Defaut_R_Pint: 1, R_Pint: 107.67, Valeur_Mesuree_Defaut_Q_po_30: 1, Q_po_30: 40, Q_veille: 3, Valeur_Mesuree_Defaut_Q_aux_nom: 1, Q_aux_nom: 45, Is_Cogeneration: 0 }
-export function heatedByGas(count = 1, { usage = 1, boiler = {} } = {}) {
+/** The radiators of all homes in one record, with the pipes, flow and pump of all of them, or one record for each home. */
+export const circuitOf = { Type_2nd: 1, Lvc: 40, Lhvc: 0, Q2nd_Resid: 0, Id_Et: 0, Gest_2nd_Ch: 3, Mode_Reg_Debit_Ch: 3, Theta_Dep_Dim_Ch: 70, Theta_Ret_Dim_Ch: 0, Delta_Theta_Em_Dim_Ch: 20, Qnom_Ch: 0.3,
+  Umoyen_Vc_Ch: 0.5, Umoyen_Hvc_Ch: 0, Gest_Circ_2nd_Ch: 2, Pcirculateur_Ch: 30 }
+function radiatorsOf(count, apart, own) {
+  const homes = apart ? 1 : count, whole = { ...circuitOf, Lvc: homes * circuitOf.Lvc, Qnom_Ch: homes * circuitOf.Qnom_Ch, Pcirculateur_Ch: homes * circuitOf.Pcirculateur_Ch, ...own }
+  const record = index => emitterOf(index, homes / count, 1).replace('<detection_presence>1<', '<detection_presence>0<').replace('<Delta_Temp_vt_ch>0.3<', '<Delta_Temp_vt_ch>0.5<').replace('<Type_2nd>0</Type_2nd>', leaves(whole))
+  return Array.from({ length: count / homes }, (_, i) => record(i + 1)).join('')
+}
+export function heatedByGas(count = 1, { usage = 1, boiler = {}, apart = false, circuit = {} } = {}) {
   const generation = `<Generation>${leaves({ Index: 7, Id_Bat: 1, Pos_Gen: 1, Type_Priorite: 1, Idraccord_Reseau_Gen: 0, Type_Gestion_Chaud_Gen: 2, Theta_Wm_Ecs: 55 })}<Generateur_Collection>` +
     `<Generateur_Combustion>${leaves({ Index: 1, Rdim: count, ...gasBoiler, ...boiler })}</Generateur_Combustion></Generateur_Collection></Generation>`
-  let xml = study(count, { usage, water: null, equipment: { emitters: emitterOf(1, 1, 1), generations: generation, branches: branchOf(1, 7) } })
+  let xml = study(count, { usage, water: null, equipment: { emitters: radiatorsOf(count, apart, circuit), generations: generation, branches: branchOf(1, 7) } })
   xml = replaced(xml, /<d_int_2nd_e>/g, '<Id_Dist_Primaire>3</Id_Dist_Primaire><d_int_2nd_e>')
   return replaced(xml, '</Distribution_Intergroupe_Chaud_Collection>', '</Distribution_Intergroupe_Chaud_Collection><Distribution_Intergroupe_ECS_Collection><Distribution_Intergroupe_ECS>' +
     `${leaves({ Index: 3, Type_Reseau_Intergroupe_ECS: 0, l_vc_prim_bcl_e: 0, Id_Gen: 7 })}</Distribution_Intergroupe_ECS></Distribution_Intergroupe_ECS_Collection>`)

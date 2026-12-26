@@ -1,4 +1,4 @@
-// The gas boiler of a study file that heats each home and its hot water without a tank (Annexe III §8.19, AMB-188).
+// The gas boiler of a study file that heats each home and its hot water without a tank (Annexe III §8.19, AMB-188 and AMB-192).
 import { positive } from './rsee-equipment.js'
 import type { Records } from './rsee-records.js'
 import type { XmlNode } from './rsee-xml.js'
@@ -87,4 +87,16 @@ export function boilerForSummer(values: NonNullable<ReturnType<typeof boilerValu
       hydraulic: { groupId, generationId: owner.generationId, endHour: 0, operatingWaterC: 20, recoveredHydraulicHeat: nothing, generationCarry: 0 }, startupConvention: 'CALLER_AUTHORED_MODE_OWNED'
     } }
   }
+}
+
+export type SummerBoiler = { readonly id: string } & ReturnType<typeof boilerForSummer>
+
+/** The same boiler for the whole year, with the radiators and the circuit of the file and a start with water at 20 °C. It follows the water of the radiators (Eq. 1010). */
+export function boilerForYear(boiler: SummerBoiler, { emitter, hydraulic, generationControl, unheatedBufferFactor }:
+  { readonly emitter: object, readonly hydraulic: object, readonly generationControl: object, readonly unheatedBufferFactor: number }) {
+  const { installation, start: { dh } } = boiler, { generatorId, generationId } = installation.generator, { generationCarry, ...water } = dh.hydraulic
+  const service = { carry: { generatorId, generationId, remainingEnergy: generationCarry }, undersizedHours: 0 }
+  return { ...boiler, installation: { ...installation, emitter: { ...installation.emitter, ...emitter }, hydraulic: { ...hydraulic, generationId },
+    generationControl: { ...generationControl, generatorMaximumC: 100 }, unheatedBufferFactor },
+  start: { dh, thc: { heating: service, ecs: service, sharedGasHeating: { boiler: dh.boiler, recoveredGenerationHeat: dh.recoveredGenerationHeat }, heatingHydraulic: water } } }
 }

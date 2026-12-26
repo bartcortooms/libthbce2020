@@ -10,6 +10,7 @@ import { NoteLines, Records } from './rsee-records.js'
 import { alike, wholeFloor } from './rsee-row.js'
 import { leakageClasses, meanExtract, usualPeakHours, type Extract } from './rsee-ventilation.js'
 import { boilerForSummer, boilerOf, boilerValues } from './rsee-boiler.js'
+import { generationsOf } from './rsee-equipment.js'
 import { meanHome } from './method/authoring/mean-home.js'
 import type { ResidentialBuildingDeclaration } from './method/authoring/residential-evaluation-types.js'
 import type { XmlNode } from './rsee-xml.js'
@@ -229,10 +230,10 @@ function inertiaOf({ records, mapped, blockers, shab }: Reading, daily: object) 
 
 function tankValues(records: Records, tank: XmlNode) {
   const volume = records.amount(tank, 'V_tot'), status = records.number(tank, 'Valeur_Certifiee_Justifiee_Defaut'), loss = records.amount(tank, 'UA_S')
-  // Statut_UA of §9.9.2: 0 certified, 1 justified, 2 the default of Tableau 282, whatever value is written beside it (AMB-185).
-  if (volume && status === 2) return { volume, standingLossStatus: 'SOURCE_DEFAULT_OTHER_TANK' }
-  if (!volume || !loss || (status !== 0 && status !== 1)) return undefined
-  return { volume, standingLossStatus: status === 0 ? 'CERTIFIED' : 'JUSTIFIED', standingLossCoefficient: loss }
+  // The file counts the other way round from Statut_UA of §9.9.2: 0 the default of Tableau 282, 1 justified, 2 certified (AMB-185).
+  if (volume && status === 0) return { volume, standingLossStatus: 'SOURCE_DEFAULT_OTHER_TANK' }
+  if (!volume || !loss || (status !== 1 && status !== 2)) return undefined
+  return { volume, standingLossStatus: status === 2 ? 'CERTIFIED' : 'JUSTIFIED', standingLossCoefficient: loss }
 }
 
 /**
@@ -319,8 +320,8 @@ function onlyOn({ records }: Reading, generation: XmlNode) {
 
 /** The component that heats the water, and whether it is a boiler that heats the home too. */
 function hotWaterOf(reading: Reading, id: string, groupId: string) {
-  const { records, mapped, approximated, blockers, homes } = reading, index = records.number(records.building, 'Index')
-  const generations = records.list(records.input, 'Generation_Collection', 'Generation').filter(item => index !== undefined && records.number(item, 'Id_Bat') === index)
+  const { records, mapped, approximated, blockers, homes } = reading
+  const generations = generationsOf(records)
   const boiler = boilerOf(records, generations, homes), taps = tapsOf(reading, id, groupId)
   if (!boiler || !onlyOn(reading, boiler.generation)) return { boiler: false, component: tankComponent(reading, tankOf(reading, generations), taps, id, groupId) }
   const values = boilerValues(records, boiler)

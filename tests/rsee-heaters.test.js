@@ -18,10 +18,9 @@ describe('electric heaters and a heat pump water heater of a study file', () => 
     expect(system.generator).toMatchObject({ upstreamSource: 'EXTERIOR_AIR', idleRatio: { status: 'CERTIFIED', ratio: 0 },
       ecs: { limits: { selector: 'EITHER', minimumOutdoorAirC: -5, maximumDownstreamWaterC: 65 },
         performance: { kind: 'MEASURED_PIVOT', status: 'CERTIFIED', copPivot: 2.9, absorbedPowerPivotW: 400 } } })
-    // Status 2 is the default of Tableau 282, and not the 1.9 W/K beside it (AMB-185).
-    expect(system.tank).toMatchObject({ volume: 180, standingLossStatus: 'SOURCE_DEFAULT_OTHER_TANK', controller: { baseSensorZone: 1, hysteresis: { status: 'ENTERED', kelvin: 3 } },
+    // Status 2 of the file is a certified loss (AMB-185).
+    expect(system.tank).toMatchObject({ volume: 180, standingLossStatus: 'CERTIFIED', standingLossCoefficient: 1.9, controller: { baseSensorZone: 1, hysteresis: { status: 'ENTERED', kelvin: 3 } },
       backup: { nominalPowerW: 1600, zone: 1, sensorZone: 2, relativeHeight: 0.4, programming: 'NIGHT_ONLY', hysteresis: { status: 'ENTERED', kelvin: 8 } } })
-    expect(system.tank).not.toHaveProperty('standingLossCoefficient')
     expect(declaration.actualEquipment).toMatchObject({ heating: 'DIRECT_JOULE', domesticHotWater: 'HEAT_PUMP_STORAGE' })
     expect(JSON.stringify(declaration)).not.toContain('MARKER')
   })
@@ -33,8 +32,8 @@ describe('electric heaters and a heat pump water heater of a study file', () => 
     const heat = hours.energy.reduce((sum, { usefulHeatingWh }) => sum + usefulHeatingWh, 0)
     expect(heat).toBeGreaterThan(0)
     expect(annual.electricity.consumed.heating / heat).toBeCloseTo(1, 9)
-    // Tableau 282, other tanks, and Eq. 1768: 0.189 × 180^0.55 kWh a day over 45 K. The tank stands at 55 °C or a little below, in rooms of at least 16 °C.
-    const loss = 0.189 * 180 ** 0.55 * 1000 / (45 * 24)
+    // Eq. 1766: a certified loss of 1.9 W/K counts as it is. The tank stands at 55 °C or a little below, in rooms of at least 16 °C.
+    const loss = 1.9
     expect(annual.tankCharge.signedStandingLoss).toBeLessThan(loss * (55 - 16) * 8760)
     expect(annual.tankCharge.signedStandingLoss).toBeGreaterThan(loss * 20 * 8760)
     expect(annual.electricity.consumed.ecs).toBeCloseTo(annual.thermodynamicWaterHeater.consumed + annual.integratedTankBackup.consumed, 6)

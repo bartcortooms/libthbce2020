@@ -1,7 +1,7 @@
-// The DH of a study file with a gas boiler in each home and no tank, and of homes with different taps. The files are invented.
+// The DH and Cep of a study file with a gas boiler in each home and no tank, and of homes with different taps. The files are invented.
 import { describe, expect, it } from 'vitest'
 import { compileDeclaration, importRseeEnergy, importRseeSummer, simulate, siteOf, teachingClimate } from 'libthbce2020'
-import { codes, component, gasBoiler, heatedByGas, replaced, study } from './rsee-homes.js'
+import { codes, component, gasBoiler, heatedByGas, replaced, run, study } from './rsee-homes.js'
 
 const summer = declaration => simulate(compileDeclaration(declaration, teachingClimate(siteOf(declaration))), { indicators: ['dh'] })
 const blocked = (xml, code) => {
@@ -45,11 +45,52 @@ describe('a gas boiler in each home', () => {
     blocked(replaced(heatedByGas(), '<Type_Reseau_Intergroupe_ECS>0<', '<Type_Reseau_Intergroupe_ECS>1<'), 'HOT_WATER_SYSTEM')
     for (const boiler of [{ Pn_gen: 0 }, { Pint: gasBoiler.Pn_gen }, { R_pn: 112 }, { Valeur_Mesuree_Defaut_Q_po_30: 2 }, { Ventilation: 3 }]) blocked(heatedByGas(1, { boiler }), 'BOILER_VALUES')
   })
+})
 
-  it('has no Cep yet', () => {
-    const { declaration, blockers } = importRseeEnergy(heatedByGas())
-    expect(declaration).toBeUndefined()
-    expect(codes(blockers)).not.toContain('HOT_WATER_SYSTEM')
+describe('the Cep of homes with a gas boiler (AMB-192)', () => {
+  const imported = (...given) => { const found = importRseeEnergy(heatedByGas(...given)); expect(found.blockers).toEqual([]); return found }
+  const refused = (code, ...given) => { const { declaration, blockers } = importRseeEnergy(typeof given[0] === 'string' ? given[0] : heatedByGas(...given)); expect(declaration).toBeUndefined(); expect(codes(blockers)).toContain(code) }
+
+  it('takes the radiators and the circuit of the file', () => {
+    const { declaration, mapped, approximated } = imported()
+    expect(codes(mapped)).toEqual(expect.arrayContaining(['GAS_BOILER', 'RADIATORS']))
+    expect(codes(approximated)).toContain('WATER_LAW')
+    expect(codes(approximated)).not.toContain('RADIATORS_REPRESENTED')
+    const { installation } = component(declaration, 'boiler')
+    expect(installation.emitter).toMatchObject({ spatialClass: 'B3', temporalControl: { status: 'CERTIFIED', variationK: 0.5 } })
+    expect(installation.hydraulic).toMatchObject({ flowControl: 'VARIABLE', residualFlowM3PerHour: 0, nominalFlowM3PerHour: 0.3, nominalEmitterDropK: 20, pumpControl: 'VARIABLE_CONSTANT_PRESSURE', groupPumpPowerW: 30,
+      network: { heatedLengthM: 40, heatedLinearUWattsPerMK: 0.5 }, temperatureControl: { kind: 'OUTDOOR_MODULATED', designDepartureC: 70, minimumDepartureC: 20, limitOutdoorC: 15, baseOutdoorC: expect.any(Number) } })
+    // Eq. 983: 70 °C less half of the drop of 20 K. A combustion boiler goes up to 100 °C (p. 699).
+    expect(installation.generationControl).toEqual({ kind: 'NETWORK_FOLLOWING', distributionMaximumC: 60, generatorMaximumC: 100 })
+  })
+
+  it('gives each home its part of a circuit that is written for all of them', async () => {
+    const flats = { usage: 2 }, together = imported(3, flats).declaration, apart = imported(3, { ...flats, apart: true }).declaration
+    const { hydraulic } = component(together, 'boiler').installation
+    for (const [found, wanted] of [[hydraulic.nominalFlowM3PerHour, 0.3], [hydraulic.groupPumpPowerW, 30], [hydraulic.network.heatedLengthM, 40]]) expect(found).toBeCloseTo(wanted, 12)
+    expect(component(apart, 'boiler').installation.hydraulic.nominalFlowM3PerHour).toBe(0.3)
+    const [one, three] = [await run(imported(1, flats).declaration), await run(together)]
+    for (const figure of ['dh', 'cep', 'cepNr']) {
+      expect(one[figure].status, figure).toBe('computed')
+      expect(three[figure].value, figure).toBeCloseTo(one[figure].value, 5)
+    }
+    const { annual } = one.finalEnergy.detail
+    expect(annual.sharedGas.consumed.heating).toBeGreaterThan(0)
+    expect(annual.sharedGas.consumed.ecs).toBeGreaterThan(0)
+    // The pump of an hour follows the flow that the radiators need (Eqs. 855 and 862).
+    const hour = one.hours.energy.find(item => item.heatingNeed.emitterRequestWh > 0)
+    expect(hour.electricityWh.distributionAuxiliary).toBeCloseTo(30 * (hour.heatingNeed.emitterRequestWh / (998 * 1.163 * 20) / 0.3) ** (2 / 3), 8)
+  }, 120000)
+
+  it('is refused when the heating is written in a form that is not carried', () => {
+    refused('HEATING_EMITTERS', 1, { circuit: { Type_2nd: 0 } })
+    refused('HEATING_EMITTERS', replaced(heatedByGas(), '<detection_presence>0<', '<detection_presence>1<'))
+    // Two flats with radiators of different circuits.
+    refused('HEATING_EMITTERS', replaced(heatedByGas(2, { usage: 2, apart: true }), '<Lvc>40<', '<Lvc>50<'))
+    refused('HEATING_SYSTEM', replaced(heatedByGas(), '<Lvc_Prim>0<', '<Lvc_Prim>5<'))
+    refused('HEATING_CIRCUIT', 1, { circuit: { Qnom_Ch: 0 } })
+    // A boiler kept at one temperature is not carried.
+    refused('HEATING_PROGRAMME', replaced(heatedByGas(), '<Type_Gestion_Chaud_Gen>2<', '<Type_Gestion_Chaud_Gen>1<'))
   })
 })
 

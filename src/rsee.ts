@@ -552,7 +552,6 @@ function importBuilding(source: Source, ledger: Ledger, summary: RseeBuilding, o
       ledger.cover(collection)
       return result
     }
-    let uniform = 0
     for (const mask of childrenOf(collection, 'Masque_Lointain_Azimutal')) {
       const horizon = (textOf(mask, 'Gamma') ?? '').split(/\s+/).filter(Boolean).map(Number)
       if (horizon.length !== 36 || horizon.some(angle => !Number.isFinite(angle) || angle < 0 || angle > 90)) {
@@ -565,11 +564,10 @@ function importBuilding(source: Source, ledger: Ledger, summary: RseeBuilding, o
         continue
       }
       if (horizon.every(angle => angle === 0)) continue
-      if (horizon.every(angle => angle === horizon[0])) uniform++
       result.push({ kind: 'permanent', horizon })
     }
-    if (uniform) mapped.add('FAR_MASKS_UNIFORM', 'Horizon masks of one height all round.', uniform)
-    if (result.length > uniform) approximated.add('FAR_MASKS', 'Horizon masks: the 36 heights are taken in file order as the method\'s sectors 1 to 36 around the surface normal (Annexe III Figure 10). The file does not state the order.', result.length - uniform)
+    // AMB-191: Figure 10 numbers the 36 sectors around the surface, and the file writes the 36 heights in that order.
+    if (result.length) mapped.add('FAR_MASKS', 'Horizon masks: the 36 heights of the sectors of Annexe III Figure 10.', result.length)
     const vertical = childrenOf(collection, 'Masque_Lointain_Vertical')
     for (const mask of vertical) ledger.cover(mask)
     if (vertical.length) dropped.add('FAR_VERTICAL_MASK', 'Distant vertical masks (a facing building given by distance and height). More sun reaches these surfaces.', vertical.length)
