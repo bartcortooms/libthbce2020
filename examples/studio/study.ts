@@ -148,8 +148,9 @@ function barsOf(fig: Figure, file: RseeFileResults, alone = false): [Bar[], [Col
   }
   // Cep and Cep,nr are one value unless wood is bought: then one pair says it, on the ceiling that comes first.
   const its = printed(file),
-    one = asOne(its) && (alone || !run || asOne(figuresOf(run.report)))
-  if (one) return [pair(tightest(its, 'cep').key), []]
+    none = its.values.cep === undefined && its.values.cepNr === undefined,
+    one = (none || asOne(its)) && (alone || !run || asOne(figuresOf(run.report)))
+  if (one) return [pair(none ? 'cep' : tightest(its, 'cep').key), []]
   return [[...pair('cep', ' · Cep'), ...pair('cepNr', ' · Cep,nr')], []]
 }
 /** The figure that the file prints. Some print Cep,nr alone. */
