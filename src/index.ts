@@ -25,7 +25,7 @@ export { compileShape, declareShape, isShaped, measureShape, type HouseShape, ty
 export type { BbioComparisonBasis, BbioHypothesis, BbioProfile } from './method/simulation/bbio-comparison.js'
 export type { ComfortHypothesis, ComfortProfile, DhCalculationBasis } from './method/simulation/dh-comparison.js'
 export { compile, withComfortProfile, withBbioProfile, tryCompile, isShell, compileDeclaration, compileBioclimatic, compileShell, declaration, bioclimaticDeclaration, HouseInputError, type InputIssue, type DesignInput, type Study, type Compilation, type Admission } from './study.js'
-export { indicators, type Indicator, type Report, type Measure, type EnergyTotals, type EnergyDetail } from './report.js'
+export { indicators, type EarlyReport, type Indicator, type Report, type Measure, type EnergyTotals, type EnergyDetail } from './report.js'
 export { simulate, version, type SimulationOptions } from './simulate.js'
 export type { MonthlyComfort } from './monthly-comfort.js'
 export type { HourlyResults, MonthlyResults, Progress, Recording } from './recording.js'

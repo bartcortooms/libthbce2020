@@ -29,7 +29,7 @@ let unfolded = false
 const home = () => {
   const root = el('year')
   if (!phone()) return root
-  const open = unfolded || state.near > 0 || state.period !== 'year' || Boolean(state.layer),
+  const open = unfolded || state.near > 0 || state.period !== 'year' || state.layers.join() !== '',
     line = h(
       'button.yearLine',
       {
@@ -38,7 +38,7 @@ const home = () => {
         'aria-expanded': String(open),
         onclick: () => {
           unfolded = !open
-          go({ near: 0, period: 'year', layer: '' })
+          go({ near: 0, period: 'year', layers: [''] })
           if (unfolded)
             requestAnimationFrame(() => root.querySelector('.yearLine')!.scrollIntoView({ block: 'center' }))
         }
@@ -68,7 +68,15 @@ export function renderYear(run?: Run, before?: ShownRun) {
   if (!place) return
   const { near, hour, period, fig } = state as State,
     layers = layersOf(fig, run!)
-  if (state.layer && !layers.some(([key]) => key === state.layer)) state.layer = ''
+  // They stand in the order of their buttons, whatever was asked for first.
+  const offered = [['', names()[fig].short], ...layers] as [string, string][],
+    drawn = offered.map(([key]) => key).filter(key => state.layers.includes(key))
+  if (drawn.length !== state.layers.length || !drawn.length) state.layers = drawn.length ? drawn : ['']
+  /** One more band, or one less. The last one stays: without any there is no year. */
+  const toggle = (key: string) => {
+    const kept = state.layers.includes(key) ? state.layers.filter(other => other !== key) : [...state.layers, key]
+    if (kept.length) go({ layers: kept })
+  }
   const peaks = [
     jumps(run!).map(([label, at]) =>
       h(
@@ -114,18 +122,24 @@ export function renderYear(run?: Run, before?: ShownRun) {
   const others = h(
     'div.layers',
     { role: 'group', 'aria-label': L('Autres séries sur la même année', 'Other series over the same year') },
-    h('span', phone() ? L('Voir aussi : ', 'See also: ') : L('Sur la même année : ', 'Over the same year: ')),
-    [['', names()[fig].short], ...layers].map(([key, name]) =>
+    h('span', phone() ? L('Montrer : ', 'Show: ') : L('Montrer ensemble : ', 'Show together: ')),
+    offered.map(([key, name]) =>
       h(
         'button.chip',
-        { type: 'button', 'aria-pressed': String(state.layer === key), onclick: () => go({ layer: key }) },
+        {
+          type: 'button',
+          'data-key': 'series-' + key,
+          'aria-pressed': String(state.layers.includes(key)),
+          onclick: () => toggle(key)
+        },
         name
       )
     )
   )
   const strip = yearStrip(place, {
     fig,
-    layer: state.layer,
+    name: names()[fig].short,
+    layers: drawn.length ? drawn : [''],
     run: run!,
     before,
     delta: state.delta && Boolean(before),
