@@ -1361,6 +1361,40 @@ describe('Every change is a variant', () => {
       await close()
     })
   for (const size of [widths[0], widths[2]])
+    for (const fans of [undefined, 'both'])
+      it(
+        `${size[0]} px, ${fans ? 'large fans' : 'no fans'}: to open the correction of the house changes no figure`,
+        { timeout: 120000 },
+        async () => {
+          const { page, errors, close } = await visit(size),
+            { reference } = earlier.variants.file
+          await open(page, withVariants(['Devis A'], { current: { ...reference, ...(fans && { fans }) } }))
+          const house = await figures(page)
+          expect(house.length).toBe(3)
+          const unmoved = async (shown, where) => {
+            await page.locator('[data-key="correct"]').click()
+            await page.locator('#own-width').waitFor()
+            await calculated(page)
+            // Also not a moment later, when what was asked for has come in.
+            await page.waitForTimeout(800)
+            expect(await figures(page), where + ', open').toEqual(house)
+            await page.locator('[data-key="described"]').click()
+            await calculated(page)
+            expect(await figures(page), where + ', closed').toEqual(shown)
+          }
+          await unmoved(house, 'from the house')
+          // From a variant it shows the house, which is what is corrected, and leads back to the variant.
+          await tabsOf(page).nth(1).click()
+          await calculated(page)
+          const variant = await figures(page)
+          expect(variant).not.toEqual(house)
+          await unmoved(variant, 'from a variant')
+          expect(await page.locator('.variants > [aria-pressed="true"]').innerText()).toMatch(/^Devis A/)
+          expect(errors).toEqual([])
+          await close()
+        }
+      )
+  for (const size of [widths[0], widths[2]])
     for (const language of ['fr', 'en'])
       it(
         `${size[0]} px, ${language}: a variant that does not go with the house says why`,
