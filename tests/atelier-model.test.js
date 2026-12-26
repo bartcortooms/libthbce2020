@@ -243,6 +243,18 @@ it('the year in the page comes back byte for byte', () => {
 
 describe('what stands under and against a house', () => {
   const drawn = plan => modelOf(describedMassing(describedBy({ own: write({ place: '49', storeys: 'two', plan }) })))
+  it('lays the entrance door on its wall and one for a car on the short side of the garage beside it', () => {
+    const { pieces } = drawn('e1000k.n800k.w1000k.s800k_w35_c1-0-600-350.f.n_gd0-800-90-215-0_t'),
+      doors = pieces.filter(({ stuff }) => stuff === 'door'),
+      entrance = doors.filter(({ id }) => id === 'wall:0'),
+      car = doors.filter(({ id }) => id === undefined)
+    expect(entrance.map(areaOf)).toEqual([expect.closeTo(0.9 * 2.15, 6)])
+    // Four panels, 2.40 by 2.10 m, that look to the front as the entrance does.
+    expect(car.reduce((sum, piece) => sum + areaOf(piece), 0)).toBeCloseTo(2.4 * 2.1, 6)
+    for (const { points } of doors) expect(facing(points)[1]).toBeCloseTo(-1, 6)
+    // The calculation has the door in the wall, so the wall keeps its area.
+    expect(areaOf(pieces.find(({ id, stuff }) => id === 'wall:0' && stuff === 'face'))).toBeCloseTo(10 * 5.3, 0)
+  })
   it('draws what stands out above a window and beside it, just past it', () => {
     const { pieces } = drawn('e1000k.n800k.w1000k.s800k_w35_gw0-300-140-125-90o80-30l50-10_t'),
       faces = pieces.filter(piece => piece.id === 'window:0' && piece.stuff === 'trim' && facing(piece.points)[2] > 0.9)

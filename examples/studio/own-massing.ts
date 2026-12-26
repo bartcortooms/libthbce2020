@@ -2,10 +2,11 @@
 // garage, and with what nobody said marked as such.
 import { soilOn } from './plan-soil.ts'
 import { garageOf, inSlopesOf, isJoined, levelsOf } from './own.ts'
-import { known, openingsOf } from './plan-house.ts'
+import { indexOf, known, openingsOf } from './plan-house.ts'
 import { usualPergola } from './plan-pergola.ts'
-import { pergolaOf, shapeMassing, soilOf, type Massing } from './model.ts'
+import { pergolaOf, shapeMassing, soilOf, type Door, type Massing } from './model.ts'
 import type { Described } from './own.ts'
+import type { Plan } from './plan-house.ts'
 
 /** What nobody said of a drawn house: the parts whose place, size or kind the page assumes. */
 function guessesIn({ own, answers, shape, plan, lower }: Described, stepped: boolean): Massing['guess'] {
@@ -33,6 +34,15 @@ function guessesIn({ own, answers, shape, plan, lower }: Described, stepped: boo
     windows: new Set(names.flatMap((name, i) => (sure.has(name) ? [] : [i])))
   }
 }
+/** The entrance doors, on the walls of the ground floor. */
+const doorsOf = (plan: Plan): Door[] =>
+  plan.openings
+    .filter(({ kind, level }) => kind === 'door' && level === 'ground')
+    .map(({ wall, at, w, h, assumed }) => ({
+      ...{ edge: indexOf(plan, wall), start: at, width: w, height: h },
+      ...(assumed ? { guess: true } : {})
+    }))
+    .filter(({ edge }) => edge >= 0)
 export function describedMassing(described: Described): Massing {
   const { answers, shape, plan, lower } = described,
     massing = shapeMassing(shape),
@@ -51,6 +61,7 @@ export function describedMassing(described: Described): Massing {
           )
         )
       : {}),
+    ...(plan ? { doors: doorsOf(plan) } : {}),
     ...(guess && { guess })
   }
 }

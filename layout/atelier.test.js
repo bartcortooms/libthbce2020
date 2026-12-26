@@ -917,6 +917,12 @@ describe('A study that the visitor received', () => {
 
 describe('The visitor’s own house', () => {
   /** The questions stand in the place of the picture. On a phone its sheet closes over them. */
+  /** Whether the form says that this answer is only assumed. */
+  const assumed = async (page, key) =>
+    (await page
+      .locator('.ask', { has: page.locator('#own-' + key) })
+      .locator('.assumed')
+      .count()) > 0
   const describeIt = async page => {
     await fromMenu(page, 'entry')
     await calculated(page)
@@ -970,14 +976,14 @@ describe('The visitor’s own house', () => {
         await page.locator('#own-backBeside').selectOption('trees')
         await calculated(page)
         expect(await value(page)).not.toBe(first)
-        // The part that was opened stays open, and the ✕ of the first answer is still there.
+        // The part that was opened stays open, and the first answer still counts as given.
         expect(await page.locator('#image .fold[open]').count()).toBe(2)
-        expect(await page.locator('[data-key="forget-storeys"]').count()).toBe(1)
+        expect(await assumed(page, 'storeys')).toBe(false)
         await page.locator('[data-key="more-daily"]').click()
         expect(await page.locator('.honest').innerText()).toMatch(/heures de chauffe|tank heating hours/)
         await page.locator('#own-recharge').selectOption('night')
         await calculated(page)
-        expect(await page.locator('[data-key="forget-recharge"]').count()).toBe(1)
+        expect(await assumed(page, 'recharge')).toBe(false)
         expect(await page.locator('.honest').innerText()).not.toMatch(/heures de chauffe|tank heating hours/)
         await page.locator('[data-key="more-inside"]').click()
         await sound(page, 'every question')
@@ -1006,9 +1012,12 @@ describe('The visitor’s own house', () => {
     await calculated(page)
     expect(await page.locator('.own .bad').count()).toBe(0)
     expect(await page.locator('.plan').textContent()).toMatch(/15 × 9 m/)
-    await page.locator('[data-key="forget-width"]').click()
+    expect(await assumed(page, 'width')).toBe(false)
+    await page.locator('#own-width').fill('')
+    await page.locator('#own-width').press('Tab')
     await calculated(page)
     expect(await page.locator('#own-width').inputValue()).toBe('12')
+    expect(await page.locator('.own .bad').count()).toBe(0)
     expect(errors).toEqual([])
     await close()
   })
@@ -1053,7 +1062,7 @@ describe('The visitor’s own house', () => {
         await page.locator('#own-shutters').selectOption('auto')
         await calculated(page)
         await ranged()
-        expect(await page.locator('[data-key="forget-shutters"]').count()).toBe(1)
+        expect(await assumed(page, 'shutters')).toBe(false)
         await sound(page, 'the form with a range')
         // Nobody has decided the heating: gas for the water brings its boiler, and the page says so.
         await page.locator('#own-water').selectOption('gas')

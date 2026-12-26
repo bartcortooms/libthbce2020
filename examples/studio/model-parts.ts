@@ -2,6 +2,7 @@
 // Every piece says which part of the heat balance it belongs to, and looks outwards. model-view.ts lights and draws them.
 import { frameOf } from './sunspace-frame.ts'
 import { pergolaFrame } from './pergola-frame.ts'
+import { border, garageDoor, leavesOf } from './doors.ts'
 import { blocksOf } from './shades.ts'
 import {
   EAVES,
@@ -21,7 +22,7 @@ import { along, inside, lengthOf, next, outward, prev } from './plan-house.ts'
 import { stepsOf, turns } from './plan-upper.ts'
 import { banksOf } from './soil.ts'
 import type { Corner } from './house-scene.ts'
-import { edgeOf, type Bay, type Massing, type Point, type Screen, type Skylight } from './model.ts'
+import { edgeOf, type Bay, type Door, type Massing, type Point, type Screen, type Skylight } from './model.ts'
 import type { Floor } from './plan-house.ts'
 
 export type Vec = [x: number, y: number, z: number]
@@ -29,7 +30,7 @@ export type Vec = [x: number, y: number, z: number]
  * What a piece is made of. A `face` and a `glass` take the colour of what they lose; the others are white card, whatever
  * the house loses.
  */
-export type Stuff = 'face' | 'glass' | 'trim' | 'reveal' | 'frame' | 'shutter' | 'neutral' | 'soil'
+export type Stuff = 'face' | 'glass' | 'trim' | 'reveal' | 'frame' | 'shutter' | 'door' | 'neutral' | 'soil'
 export interface Piece {
   /** The part of the house, such as `wall:0` or `window:3`. Without one the piece cannot be pointed at. */
   id: string | undefined
@@ -245,6 +246,39 @@ function putWall(bench: Bench, massing: Massing, a: Point, b: Point, edge: numbe
     for (const { outline, low, high } of blocksOf(bay, a, b, out))
       bench.slab('window:' + bay.index, 'trim', outline, base + low, base + high)
   }
+  putDoors(bench, massing.doors, a, b, edge, base, out)
+}
+/** A door laid on its wall: a border, and the leaves a little behind the face of it. */
+function putDoor(bench: Bench, door: Door, id: string, spot: (u: number, v: number, out: number) => Vec, way: Vec) {
+  const more = door.guess ? { guess: true } : {},
+    box = (u0: number, v0: number, u1: number, v1: number, out: number) => [
+      ...[spot(u0, v0, out), spot(u1, v0, out), spot(u1, v1, out), spot(u0, v1, out)]
+    ],
+    { start, width, height } = door,
+    end = start + width,
+    proud = 0.05
+  for (const leaf of leavesOf(door)) bench.add(id, 'door', box(...leaf, 0.015), way, more)
+  bench.add(
+    id,
+    'trim',
+    [
+      ...[spot(start - border, 0, proud), spot(start, 0, proud), spot(start, height, proud), spot(end, height, proud)],
+      ...[spot(end, 0, proud), spot(end + border, 0, proud)],
+      ...[spot(end + border, height + border, proud), spot(start - border, height + border, proud)]
+    ],
+    way,
+    more
+  )
+  // The handle, on the side of the lock.
+  if (!door.garage) bench.add(id, 'reveal', box(end - 0.2, 1, end - 0.07, 1.06, 0.04), way, { ...more, plain: true })
+}
+function putDoors(bench: Bench, doors: Door[] = [], a: Point, b: Point, edge: number, base: number, out: Point) {
+  const length = Math.hypot(b[0] - a[0], b[1] - a[1]),
+    spot = (u: number, v: number, by: number): Vec => {
+      const [x, y] = lerp(a, b, u / length)
+      return [x + out[0] * by, y + out[1] * by, base + v]
+    }
+  for (const door of doors) if (door.edge === edge) putDoor(bench, door, 'wall:' + edge, spot, [...out, 0])
 }
 type Stretch = readonly [from: number, to: number]
 /** The stretches of a wall that stand outdoors, and those that a joined house covers. */
@@ -495,14 +529,16 @@ function putLower(bench: Bench, massing: Massing, upper: NonNullable<Massing['up
   })
 }
 /** An unheated garage: it stands with the house and has no part in its balance. */
-function putGarage(bench: Bench, { garage, guess, height: floor }: Massing) {
-  const { corners, slope, under } = garage!,
+function putGarage(bench: Bench, massing: Massing) {
+  const { garage, guess, height: floor } = massing,
+    { corners, slope, under } = garage!,
     height = under ? Math.min(garage!.height, floor) : garage!.height,
     [a, , , d] = corners,
     wide = Math.hypot(a[0] - d[0], a[1] - d[1]),
     own = new Bench(),
     body: Massing = {
       ...{ footprint: corners, faces: [], windows: [], height, schematic: false, rotation: 0 },
+      doors: garageDoor(massing),
       ...(slope
         ? {
             ridge: height + (wide / 2) * slope,

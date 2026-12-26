@@ -30,7 +30,7 @@ import {
   waterBy,
   waterWord
 } from './equipment.ts'
-import { defaults, describedInputs } from './model.ts'
+import { describedInputs } from './model.ts'
 import { titles } from './options.ts'
 import {
   answerKeys,
@@ -179,21 +179,9 @@ const settle = (key: Decision, patch: Partial<Inputs>, known: boolean) =>
 
 // ---- The questions
 type NumberAnswer = Exclude<keyof typeof limits, never>
-/** Says that an answer is assumed, or takes a given one back. Both keep the same place. */
-const mark = (own: Own, ...keys: Answer[]) =>
-  keys.some(key => own[key] !== undefined)
-    ? h(
-        'button.link.given',
-        {
-          type: 'button',
-          'data-key': 'forget-' + keys[0],
-          title: L('Reprendre la valeur supposée', 'Take the assumed value again'),
-          'aria-label': L('Reprendre la valeur supposée', 'Take the assumed value again'),
-          onclick: () => forget(keys)
-        },
-        L('supposer', 'assume')
-      )
-    : h('span.assumed', L('supposé', 'assumed'))
+/** Says that an answer is assumed. One that was given needs no word: an emptied number is assumed again. */
+const assumedMark = () => h('span.assumed', L('supposé', 'assumed'))
+const mark = (own: Own, ...keys: Answer[]) => (keys.some(key => own[key] !== undefined) ? null : assumedMark())
 const question = (label: Child, id: string, field: Child, tag: Child, note?: Child) =>
   h('div.ask', h('label', { for: id }, label), tag, h('span.field', field), note ? h('small', note) : null)
 function number(key: NumberAnswer, answers: Answers, name?: string) {
@@ -213,6 +201,7 @@ function number(key: NumberAnswer, answers: Answers, name?: string) {
       value: answers[key],
       take(_, input) {
         const value = input.valueAsNumber
+        if (!input.value && !input.validity.badInput) return forget([key])
         if (!(value >= min && value <= max))
           return refuse(key, L(`De ${n(min, 1)} à ${n(max, 1)}.`, `From ${n(min, 1)} to ${n(max, 1)}.`))
         const wanted = rounded(key, value),
@@ -732,20 +721,7 @@ function insideQuestions(described: Described, inputs: Inputs) {
 }
 
 /** The same mark for a setting. */
-const markSetting = (own: Own, key: Decision, back: Partial<Inputs>) =>
-  own.decided?.includes(key)
-    ? h(
-        'button.link.given',
-        {
-          type: 'button',
-          'data-key': 'forget-' + key,
-          title: L('Reprendre la valeur supposée', 'Take the assumed value again'),
-          'aria-label': L('Reprendre la valeur supposée', 'Take the assumed value again'),
-          onclick: () => settle(key, back, false)
-        },
-        L('supposer', 'assume')
-      )
-    : h('span.assumed', L('supposé', 'assumed'))
+const markSetting = (own: Own, key: Decision) => (own.decided?.includes(key) ? null : assumedMark())
 /** The choices of such a setting. Taking one decides it. */
 const pick = <Value extends string | boolean>(
   key: Decision,
@@ -780,7 +756,7 @@ function shutterQuestion(own: Own, inputs: Inputs) {
       ],
       shutters => ({ shutters })
     ),
-    markSetting(own, 'shutters', { shutters: defaults.shutters }),
+    markSetting(own, 'shutters'),
     inputs.shutters === 'auto'
       ? L(
           `Tout dépend de leur réglage. Chaque chiffre est donc donné deux fois : s’ils se ferment souvent (${lux(often.eclimAutoLux)}\u00a0lux, ${often.tophLimHighC}\u00a0°C) et s’ils se ferment rarement (${lux(seldom.eclimAutoLux)}\u00a0lux, ${seldom.tophLimHighC}\u00a0°C).`,
@@ -799,7 +775,7 @@ const colourQuestion = (key: ColourKey, own: Own, inputs: Inputs) =>
       colourChoices(key, inputs).map(choice => [choice, colourWords(key, { ...inputs, [key]: choice })[0]]),
       choice => ({ [key]: choice })
     ),
-    markSetting(own, key, { [key]: defaults[key] })
+    markSetting(own, key)
   )
 function waterQuestion(own: Own, inputs: Inputs) {
   const free = !own.decided?.includes('heat'),
@@ -814,14 +790,12 @@ function waterQuestion(own: Own, inputs: Inputs) {
       ['solar', L('chauffe-eau solaire', 'solar water heater')],
       ['gas', L('gaz', 'gas')]
     ],
-    options = all.filter(([word]) => waterBy(word, inputs, free)),
-    // What goes with the heating by itself, as the page assumes it.
-    usual = options.find(([word]) => word === (inputs.heat === 'gas' ? 'gas' : 'same')) ?? options[0]
+    options = all.filter(([word]) => waterBy(word, inputs, free))
   return question(
     L('Eau chaude', 'Hot water'),
     'own-water',
     pick('water', now, options, word => waterBy(word, inputs, free)!),
-    markSetting(own, 'water', waterBy(usual[0], inputs, free)!),
+    markSetting(own, 'water'),
     [
       now === 'gas'
         ? L('sans ballon, supposé', 'no tank, assumed')
@@ -1009,7 +983,7 @@ export function renderForm(root: HTMLElement) {
         ' ',
         isEstimate(inputs) || !isExample(inputs) ? h('span.assumedCount', assumedWords(inputs) + '.') : null
       ),
-      done(L('Voir ses images', 'See its pictures'))
+      done(L('Voir les résultats', 'See the results'))
     ),
     h(
       'div.ownPlan',

@@ -139,6 +139,15 @@ export function planOf(described: Described) {
       at(start, to)
     ])
   })
+  for (const { edge, start, width: wide, guess: unsure } of describedMassing(described).doors ?? []) {
+    const [a, b] = [shape.outline[edge], shape.outline[(edge + 1) % shape.outline.length]],
+      length = Math.hypot(b.xM - a.xM, b.yM - a.yM),
+      [p, q] = [start, start + wide].map(u => [
+        x(a.xM + ((b.xM - a.xM) * u) / length),
+        y(a.yM + ((b.yM - a.yM) * u) / length)
+      ])
+    ;(unsure ? assumed : given).push(s('line.entrance', { x1: p[0], y1: p[1], x2: q[0], y2: q[1] }))
+  }
   // The openings of both floors lie over every wall, and the known ones on top.
   parts.push(...assumed, ...given)
   const text = (at: number, down: number, words: string, anchor = 'middle', kind = '') =>
