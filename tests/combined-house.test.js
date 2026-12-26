@@ -131,6 +131,8 @@ const tankInGarage = target => {
   domesticHotWater.location = 'GARAGE'
   domesticHotWater.secondary.outsidePipe = { length: 2 }
 }
+/** Heaters that go down when nobody is in the room. */
+const followPresence = target => { target.installation.emitter.presenceDetection = 'ROOM_BY_ROOM' }
 /** One air-to-air heat pump in the living room and electric heaters in the other rooms. */
 const airUnit = target => {
   const { installation: { kind, heatPump, emitter, rooms, electricHeaters }, scenario } = exampleAirUnit()
@@ -193,6 +195,7 @@ const variants = [
   { name: 'a water heater on the extracted air', edits: [extractWater] },
   { name: 'a water heater on the extracted air of one of two systems, with an air unit and electric heaters', edits: [twoExtractions, airUnit, extractWater] },
   { name: 'a water heater on the air of humidity-controlled ventilation', edits: [assessedVentilation, extractWater] },
+  { name: 'heaters that follow the presence of people', edits: [followPresence] },
   { name: 'the water heater in the garage', edits: [tankInGarage] },
   { name: 'an air unit with electric heaters, and the water heater in the garage', edits: [airUnit, tankInGarage] },
   { name: 'three pergolas, one of them before a window with fins', edits: [threePergolas] },
