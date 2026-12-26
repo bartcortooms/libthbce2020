@@ -11,6 +11,7 @@ Each version says what it changes in **calculated results** and in **declaration
 - **Default opening ratio of windows in a study file.** When a file marks the ratio as a default, `importRsee` takes the value of Tableau 44 for the type of opening, and no longer the number written beside it. The cooling need of Bbio, DH and the cooling part of Cep of such a study change, mostly downwards. Declarations keep their results. (AMB-179)
 - **A row of houses in a study file** can be opened when it is written as one zone and one group. `importRsee` refused it before. The Bbio is that of all the homes together, with the occupancy of their number and their mean area. `importRseeSummer` and `importRseeEnergy` give the DH, Cep and Cep,nr of such a row when its homes have the same equipment. (AMB-177)
 - **More installations in a study file** are read: a pump of variable speed in a heating circuit of constant flow, the default emitter class of a heat pump (AMB-178), and an annual inertia without an exchange area that stores nothing. A declaration can have the last two as well. All were refused before. ([#259](https://github.com/bartcortooms/libthbce2020/issues/259))
+- **Flats in a study file** can be opened for Bbio when they are written as one zone and one group. `importRsee` refused collective housing before. ([#259](https://github.com/bartcortooms/libthbce2020/issues/259))
 
 ### Declarations and interface
 
@@ -23,6 +24,7 @@ Each version says what it changes in **calculated results** and in **declaration
 - The report names the slat matrices of a Venetian blind only on a bay which has one. Many files fill them for every bay.
 - In the Atelier, a study of several homes says how many there are, and that every figure is that of the whole.
 - `importRseeSummer` and `importRseeEnergy` have a separate blocker for several ventilation units or outlets, `VENTILATION_UNITS`. `VENTILATION_SYSTEM` is now only another kind of ventilation. ([#262](https://github.com/bartcortooms/libthbce2020/issues/262))
+- `report.building.usage` of an import is 1 for houses and 2 for flats. `NOT_A_HOUSE` is now only another use than housing. `importRseeSummer` and `importRseeEnergy` refuse flats with the blocker `FLATS`.
 
 ## 0.9.0
 

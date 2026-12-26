@@ -50,6 +50,7 @@ const wording = {
   CEILING_FANS: 'Ceiling fans.',
   UNRECOGNISED_CONTENT: 'The thermal input holds content which the importer does not recognise.',
   VENTILATION_SYSTEM: 'Ventilation which is not one mechanical extract system: double flow, natural or hybrid ventilation, window aeration, night overventilation or a ground heat exchanger.',
+  FLATS: 'Collective housing. Only the Bbio of flats is imported.',
   VENTILATION_UNITS: 'Several ventilation units, or extract circuits which differ or are not one for each home. The file does not say which home a circuit serves.',
   VENTILATION_VALUES: 'Ventilation airflows, fan powers or ducts which are missing or contradict each other.',
   OVERRUN_CODE: 'The overrun coefficient of the ventilation is given by a code whose meaning is not established.',
@@ -67,6 +68,7 @@ interface Reading { readonly records: Records, readonly mapped: Lines, readonly 
 
 /** What the envelope import already says and what stands in the way of a DH. */
 function envelopeBlockers({ declaration, report }: RseeImport, blockers: Lines) {
+  if (report.building.usage !== 1) blockers.add('FLATS')
   const lines = new Map([...report.approximated, ...report.dropped].map(line => [line.code, line.count]))
   if (lines.has('AUTOMATIC_PROTECTION')) blockers.add('AUTOMATIC_SETTINGS', lines.get('AUTOMATIC_PROTECTION'))
   for (const code of ['VENETIAN_BLIND', 'SECOND_PROTECTION', 'SLAT_MATRICES', 'UNKNOWN_PROTECTION']) {

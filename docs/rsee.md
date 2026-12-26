@@ -37,11 +37,19 @@ console.log(report.fileResults?.bbio, result.bbio.value)
 | `NOT_A_STUDY`, `INVALID_FILE` | No engine input, broken XML, or a required value missing or out of range, such as the number of dwellings |
 | `UNSUPPORTED_VERSION` | Not an RE2020 engine input, for example an RT2012 study |
 | `CHOOSE_A_BUILDING` | Several buildings and no `building` option |
-| `NOT_A_HOUSE` | Collective housing or another use |
+| `NOT_A_HOUSE` | Another use than housing |
 | `SEVERAL_ZONES`, `SEVERAL_GROUPS` | More than one zone or group |
 | `UNSUPPORTED_ELEMENT` | A solarised buffer space, an overseas department, a zone at 15 m or more, or an unknown surface type |
 
 **A row of houses** is often written as one zone and one group with several dwellings. It is imported as a whole: the results are those of all the homes together, and one home cannot be taken out of it. The number of homes stands in `report.building.dwellings`. It sets the occupancy, with their mean area (Annexe III Eq. 32).
+
+**Flats** (usage 2) are imported for Bbio when they are written as one zone and one group. `report.building.usage` says so. Three things differ from a house:
+
+- The occupancy uses its own formula, with 90 % of the area for the homes and the rest for circulation (Eqs. 33 to 36, [collective housing](collective.md)).
+- Whether air can cross the homes in winter is taken from `Zone/Is_Traversant`. The method fixes it for a house only (Tableau 22, p. 143).
+- Whether the homes have windows on several sides is taken from `Groupe/Delta_trav_surv` (Tableau 43, p. 265).
+
+A file without one of these two values is refused. DH and Cep of flats are refused by the other two imports (`FLATS`), and the Atelier does not open flats yet.
 
 The report has four lists of notes (`mapped`, `approximated`, `dropped`, `defaults`), each with a stable `code`, an English `message`, a `count` when it concerns elements and an `effect` on the Th-B results. It also has `unrecognised`, `coverage` and `verdict`, described under [What the report guarantees](#what-the-report-guarantees). `fileResults` holds the tool's own Bbio, DH, Cep and Cep,nr with their ceilings, annual and monthly needs and loss coefficients. `rseeResults(xml)` reads them from a separate result file.
 
