@@ -1,4 +1,5 @@
 // Time drawn close up: stacked lanes over one time axis, all read at the same hour.
+import { wholeOf } from './home-words.ts'
 import { h, s, tooltip } from './dom.ts'
 import { L, n, stamp, dayLabel, months, monthStart } from './i18n.ts'
 import { linear, ticks, linePath } from './charts.ts'
@@ -360,7 +361,7 @@ function seasonWords(shown: number[], dh: number[]) {
   )
 }
 /** What the lines and the colours mean. */
-function seasonKeys(W: number, left: number, mid: number, narrow: boolean, compared: boolean) {
+function seasonKeys(W: number, left: number, mid: number, narrow: boolean, compared: string | undefined) {
   const key = (colour: string, name: string, mark = '━ ', dx = narrow ? 8 : 12) => [
     s('tspan.key', { fill: colour, dx }, mark),
     s('tspan.keyName', name)
@@ -381,11 +382,11 @@ function seasonKeys(W: number, left: number, mid: number, narrow: boolean, compa
       'text.laneTitle',
       { x: left + 4, y: 13 },
       s('tspan.keyName', L('Maximum de chaque jour :', 'Maximum of each day:')),
-      key(palette.felt, W < 960 ? L('ressenti', 'felt') : L('ressenti dans la maison', 'felt in the house')),
+      key(palette.felt, W < 960 ? L('ressenti', 'felt') : L('ressenti dedans', 'felt indoors')),
       key(palette.ink, W < 960 ? L('limite', 'limit') : L('limite de confort', 'comfort limit'), '┅ '),
       key(palette.cooling, L('dehors', 'outside')),
       key(palette.excess, L('plus grand excès compté', 'largest counted excess'), '■ '),
-      compared ? key(palette.mark, L('maison de départ', 'starting house')) : ''
+      compared ? key(palette.mark, compared) : ''
     ),
     text(left + 4, mid + 6, L('Degrés-heures ajoutés par jour', 'Degree-hours added per day'), 'keyName')
   ]
@@ -548,7 +549,7 @@ export function season({ W, H, run, before, hour, onPick, narrow, days }: Season
       )
   })
   svg.append(s('line.base', { x1: left, x2: W - right, y1: low, y2: low }))
-  svg.append(...seasonKeys(W, left, mid, narrow, Boolean(before)))
+  svg.append(...seasonKeys(W, left, mid, narrow, before && wholeOf(before.house).before))
   svg.append(...brace())
   const veil = s('rect.unread', { x: W, y: top - 6, width: 0, height: low - top + 6 }),
     today = hour === undefined ? -1 : shown.indexOf(legal(hour)[0])

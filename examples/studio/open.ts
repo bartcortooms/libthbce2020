@@ -8,7 +8,7 @@ import { adopt, onScreen, variantsOf } from './house-list.ts'
 import { state, draw, go, emit } from './store.ts'
 import { exampleFile } from './example-file.ts'
 import { defaults } from './model.ts'
-import { buildingName, contentOf, openStudy, whyNot, withResults } from './rsee.ts'
+import { buildingName, contentOf, kindOf, openStudy, whyNot, withResults } from './rsee.ts'
 import { houseOfHome } from './plan-import-brief.ts'
 import { holdsHome, homeXmlOf } from './plan-import-zip.ts'
 import { canBeHome, recognise, refuseBinary } from './recognise.ts'
@@ -240,9 +240,7 @@ export function whichSheet(): Child {
               h('b', buildingName(item)),
               h(
                 'small',
-                item.importable
-                  ? L('maison individuelle', 'single-family house')
-                  : L('ne s’ouvre pas ici : ', 'cannot be opened here: ') + whyNot(item)
+                item.importable ? kindOf(item) : L('ne s’ouvre pas ici : ', 'cannot be opened here: ') + whyNot(item)
               )
             )
           )
@@ -281,8 +279,8 @@ export function openSheet(): Child {
       L('Ouvrez le ', 'Open the '),
       h('b', L('fichier RSEE', 'RSEE file')),
       L(
-        ' de votre étude RE2020 (.xml) : ses trois chiffres, de quoi la maison est faite et par où passe sa chaleur.',
-        ' of your RE2020 study (.xml): its three figures, what the house is made of and where its heat goes.'
+        ' de votre étude RE2020 (.xml) : ses trois chiffres, de quoi le bâtiment est fait et par où passe sa chaleur. Une maison ou un immeuble de logements.',
+        ' of your RE2020 study (.xml): its three figures, what the building is made of and where its heat goes. A house or a block of flats.'
       )
     ),
     h(

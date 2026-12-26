@@ -1,4 +1,5 @@
 // The top of the page: what the house achieves, and the three figures that open the pictures.
+import { wholeOf } from './home-words.ts'
 import { el } from './dom.ts'
 import { h, part, show } from './live.ts'
 import { Adding } from './so-far.ts'
@@ -207,7 +208,10 @@ function staysUnder(item: Figures) {
     { short } = names()[judged[0]]
   if (judged.length === 1) return L(`sous son plafond de ${short}`, `under its ${short} ceiling`)
   return warm('dh', tightest(item, 'dh'))
-    ? L('sous ses plafonds, mais parfois trop chaude l’été', 'under its ceilings, but sometimes too hot in summer')
+    ? L(
+        `sous ses plafonds, mais parfois trop chaud${wholeOf(shown()?.house).e} l’été`,
+        'under its ceilings, but sometimes too hot in summer'
+      )
     : L('sous ses plafonds thermiques', 'under its thermal ceilings')
 }
 const sentence = (words: string) => words[0].toUpperCase() + words.slice(1)
@@ -242,7 +246,9 @@ function title(item: Figures | undefined) {
   if (study) return study
   if (!item) return waiting()
   if (!verdict(item).judged.length)
-    return L('L’Atelier ne connaît pas de plafond pour cette maison', 'The Atelier knows no ceiling for this house')
+    return (
+      L('L’Atelier ne connaît pas de plafond pour ', 'The Atelier knows no ceiling for ') + wholeOf(shown()?.house).this
+    )
   // Whose verdict it is stands right over it, in the switch between the houses.
   const inputs = subject(),
     stands = estimated(item),
@@ -589,7 +595,7 @@ const missingWords = (study: boolean, run: Run | undefined, item: Figures | unde
     : run?.shell
       ? L('Pas dans l’enveloppe seule', 'Not from the envelope alone')
       : item || run
-        ? L('Pas calculé pour cette maison', 'Not calculated for this house')
+        ? L('Pas calculé pour ', 'Not calculated for ') + wholeOf(run?.house).this
         : '…'
 export function renderTabs() {
   const file = ofFile(),
@@ -661,7 +667,7 @@ export function renderTabs() {
             moved
               ? h(
                   'em',
-                  { title: L('la maison de départ, en ', 'the starting house, in ') + unit },
+                  { title: wholeOf(run?.house).before + L(', en ', ', in ') + unit },
                   h('span.unseen', L('avant ', 'before ')),
                   fixed(was, digits[key]),
                   h('span', { 'aria-hidden': 'true' }, ' → '),

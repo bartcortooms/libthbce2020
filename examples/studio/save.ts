@@ -1,5 +1,6 @@
 // « Enregistrer »: keep the house on screen or send it. The link comes first, then the file, then the formats for those
 // who work with the data. What was done is said on the row of the button that did it.
+import { flatsOf, wholeOf } from './home-words.ts'
 import { compare } from '../../dist/index.js'
 import { download } from './dom.ts'
 import { useLayoutEffect, useRef, useState } from 'preact/hooks'
@@ -98,6 +99,7 @@ export function saveSheet() {
     present = { ...house, inputs: state.inputs, start: state.start },
     ownWeather = state.inputs.climate === 'csv' || state.start?.inputs.climate === 'csv',
     linkable = shareable(state.inputs) && (!state.start || shareable(state.start.inputs)),
+    declared = declare(state.inputs),
     base = fileNameOf(present),
     save = L('Enregistrer', 'Save')
   const linkTitle = L('Un lien', 'A link')
@@ -115,8 +117,8 @@ export function saveSheet() {
               'No link with your weather years: they cannot travel in an address.'
             )
           : L(
-              'Pas de lien pour une maison ouverte depuis un fichier : tout son contenu serait écrit dans l’adresse. Enregistrez plutôt un fichier.',
-              'No link for a house opened from a file: all its content would be written in the address. Save a file instead.'
+              'Pas de lien pour ce qui vient d’un fichier : tout son contenu serait écrit dans l’adresse. Enregistrez plutôt un fichier.',
+              'No link for what comes from a file: all its content would be written in the address. Save a file instead.'
             ),
       say => {
         if (!linkable) return null
@@ -165,8 +167,8 @@ export function saveSheet() {
               house.name
             )
           : L(
-              'Pour rouvrir cette maison ici plus tard, ou la joindre à un message.',
-              'To open this house here again later, or attach it to a message.'
+              `Pour rouvrir ${home} ici plus tard, ou l’envoyer dans un message.`,
+              `To open ${home} here again later, or attach it to a message.`
             ),
         ownWeather ? ' ' + L('Vos années météo n’y sont pas.', 'Your weather years are not in it.') : null
       ],
@@ -199,11 +201,16 @@ export function saveSheet() {
     )
 
   const resultsTitle = L('Les résultats de l’année', 'The results of the year')
+  const { of, this: home } = wholeOf(declared),
+    declarationTitle = L(`La déclaration ${of}`, `The declaration ${of}`)
   const waiting = () => !shown() || state.busy
   const data = [
     way(
       resultsTitle,
-      L('.json, non arrondis, avec la maison et la comparaison', '.json, unrounded, with the house and the comparison'),
+      L(
+        '.json, non arrondis, avec la déclaration et la comparaison',
+        '.json, unrounded, with the declaration and the comparison'
+      ),
       say =>
         button(
           'second',
@@ -230,36 +237,36 @@ export function saveSheet() {
       true
     ),
     way(
-      L('La déclaration de cette maison', 'The declaration of this house'),
+      declarationTitle,
       L(
-        'tout ce que le calcul sait d’elle, en texte à lire, modifier ou enregistrer',
-        'everything the calculation knows about it, as text to read, edit or save'
+        'tout ce que le calcul utilise, en texte à lire, modifier ou enregistrer',
+        'everything the calculation uses, as text to read, edit or save'
       ),
-      () =>
-        button('second', L('Voir', 'View'), L('La déclaration de cette maison', 'The declaration of this house'), () =>
-          go({ sheet: 'json' })
-        ),
+      () => button('second', L('Voir', 'View'), declarationTitle, () => go({ sheet: 'json' })),
       true
     ),
-    way(
-      L('L’enveloppe au format RSEE', 'The envelope in RSEE format'),
-      L(
-        '.xml, sans équipements ni résultats. L’Atelier sait le relire ; il n’a été essayé avec aucun autre logiciel. Ce n’est pas un dépôt réglementaire.',
-        '.xml, without equipment or results. The Atelier can read it back; it has not been tried in any other software. It is not a regulatory filing.'
-      ),
-      say =>
-        button('second', save, L('L’enveloppe au format RSEE', 'The envelope in RSEE format'), () => {
-          try {
-            const { xml, report } = writeStudy(declare(state.inputs)),
-              name = base + L('-enveloppe', '-envelope') + '.xml'
-            download(name, xml, 'application/xml')
-            say(handed(name), h('div.exportNotes', exportNotes(report)))
-          } catch (error) {
-            say(failed(error))
-          }
-        }),
-      true
-    )
+    // The envelope of flats cannot be written yet.
+    flatsOf(declared) === undefined
+      ? way(
+          L('L’enveloppe au format RSEE', 'The envelope in RSEE format'),
+          L(
+            '.xml, sans équipements ni résultats. L’Atelier sait le relire ; il n’a été essayé avec aucun autre logiciel. Ce n’est pas un dépôt réglementaire.',
+            '.xml, without equipment or results. The Atelier can read it back; it has not been tried in any other software. It is not a regulatory filing.'
+          ),
+          say =>
+            button('second', save, L('L’enveloppe au format RSEE', 'The envelope in RSEE format'), () => {
+              try {
+                const { xml, report } = writeStudy(declared),
+                  name = base + L('-enveloppe', '-envelope') + '.xml'
+                download(name, xml, 'application/xml')
+                say(handed(name), h('div.exportNotes', exportNotes(report)))
+              } catch (error) {
+                say(failed(error))
+              }
+            }),
+          true
+        )
+      : null
   ]
   return [
     h('p.which', h('b.fileName', nameOf({ ...onScreen(), ...present })), ' · ', natureOf(present)),

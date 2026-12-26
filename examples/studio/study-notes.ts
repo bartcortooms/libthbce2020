@@ -57,7 +57,7 @@ const read: Partial<Record<Code, string>> = {
   HEATING_BACKUP: 'Appoint électrique du chauffage, après la pompe à chaleur (annexe III, § 8.18).',
   TANK: 'Ballon d’eau chaude : thermostat, heures de fonctionnement et résistance électrique s’il en a une (annexe III, § 9.14).',
   CAR_PARK:
-    'Parkings du projet : leur éclairage, et leurs ventilateurs s’ils en ont. La maison en porte sa part selon la surface (annexe III, § 10.3 et 10.4).',
+    'Parkings du projet : leur éclairage, et leurs ventilateurs s’ils en ont. Le bâtiment en porte sa part selon la surface (annexe III, § 10.3 et 10.4).',
   // Carried with a stated reading or convention.
   HEATING_REPRESENTED:
     'Pour le DH, le chauffage est remplacé par un émetteur électrique. Il ne fonctionne jamais pendant la période où le DH se compte (annexe III, § 4.6.3 et 13.5).',
@@ -88,7 +88,7 @@ const read: Partial<Record<Code, string>> = {
   AUXILIARY_STATUS:
     'Le statut 0 de la puissance des auxiliaires de la pompe à chaleur est lu comme une valeur certifiée (annexe III, § 8.23.3.6.1), alors qu’un tableau de nomenclature donne 0 pour le défaut.',
   SHARED_ELECTRIC_GENERATOR:
-    'Le fichier rattache le générateur de l’émetteur électrique à un autre bâtiment. La maison en reçoit un à elle, avec toute la puissance du générateur partagé.',
+    'Le fichier rattache le générateur de l’émetteur électrique à un autre bâtiment. Celui-ci en reçoit un à lui, avec toute la puissance du générateur partagé.',
   CAR_PARK_VENTILATION:
     'Un parking ventilé. Ses ventilateurs suivent le § 10.3 de l’annexe III tel qu’il est imprimé, sans comparaison avec une vraie étude.',
   CAR_PARK_DETECTION:
@@ -96,9 +96,20 @@ const read: Partial<Record<Code, string>> = {
   LIGHTING_POWER:
     'Le fichier donne une puissance d’éclairage qui n’est pas le 1 W/m² que la méthode fixe pour un logement (annexe III, § 7.1.3). L’éclairage est celui de la méthode.'
 }
+/** The same in English, where the library speaks of a house. */
+const readInEnglish: Partial<Record<Code, string>> = {
+  CAR_PARK:
+    'The car parks of the project: their light, and their fans when they have any. The building carries its part by floor area (Annexe III §§10.3 and 10.4).',
+  HEATING_REPRESENTED:
+    'For DH the heating is replaced by one electric emitter. It never runs in the period in which DH is counted (Annexe III §4.6.3 and §13.5).',
+  MEAN_HOME:
+    'Several homes described together, each with the same equipment. An average home is calculated: its DH and its consumption per m² are those of the whole.',
+  SHARED_ELECTRIC_GENERATOR:
+    'The file attaches the generator of the electric emitter to another building. This one gets a generator of its own, with the whole power of the shared one.'
+}
 /** A line of the report on the equipment, in full. */
 export function noteWords({ code, message, count }: Said) {
-  const words = L(read[code as Code] ?? message, message)
+  const words = L(read[code as Code] ?? message, readInEnglish[code as Code] ?? message)
   return count! > 1 ? words + ' (× ' + count + ')' : words
 }
 
@@ -153,7 +164,7 @@ const lines: Record<string, ((study: OpenedStudy) => Line) | undefined> = {
     L('non comptées dans le Bbio', 'not counted in Bbio')
   ],
   CEILING_FANS: () => [L('Brasseurs d’air', 'Ceiling fans'), L('non comptés', 'not counted')],
-  DECIDUOUS_MASK: () => [L('Arbres devant la maison', 'Trees before the house'), L('non comptés', 'not counted')],
+  DECIDUOUS_MASK: () => [L('Arbres devant le bâtiment', 'Trees before the building'), L('non comptés', 'not counted')],
   FAR_VERTICAL_MASK: () => [
     L('Bâtiment en face', 'Building opposite'),
     L('son ombre n’est pas comptée', 'its shade is not counted')
@@ -233,7 +244,7 @@ const lines: Record<string, ((study: OpenedStudy) => Line) | undefined> = {
   ],
   SHARED_ELECTRIC_GENERATOR: () => [
     L('Chauffage électrique partagé dans le fichier', 'Electric heating shared in the file'),
-    L('un générateur propre à cette maison', 'a generator of its own for this house')
+    L('un générateur propre à ce bâtiment', 'a generator of its own for this building')
   ],
   CAR_PARK_VENTILATION: () => [
     L('Ventilateurs du parking', 'Fans of the car park'),

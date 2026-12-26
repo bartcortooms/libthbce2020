@@ -1,4 +1,5 @@
 // What opens over the page: the glossary, the origin and limits of the results, files, a declaration, an import report.
+import { wholeOf } from './home-words.ts'
 import { el } from './dom.ts'
 import { described, h, made, part, show } from './live.ts'
 import { cross } from './controls.ts'
@@ -58,12 +59,12 @@ const permits = (edition: string | undefined) => {
   return when ? L(` Règles du Cep pour un permis déposé ${when[0]}.`, ` Cep rules for a permit filed ${when[1]}.`) : ''
 }
 /** What the figures rest on, in a sentence. The list names the inputs of the library, so it stays with the exported results. */
-function basis({ assumptions }: Run['report']) {
+function basis({ report: { assumptions }, house }: Run) {
   const of = (kind: string) => n(assumptions.filter(item => item.basis === kind).length, 0)
   return [
     L(
-      `Pour cette maison, le calcul repose sur ${of('SOURCE_DECLARATION')} valeurs déclarées et ${of('CALLER_ASSUMPTION')} hypothèses, comme son état au début de l’année. Leur liste technique, en anglais, est dans les résultats de l’année : `,
-      `For this house the calculation rests on ${of('SOURCE_DECLARATION')} declared values and ${of('CALLER_ASSUMPTION')} assumptions, such as its state at the start of the year. Their technical list is in the results of the year: `
+      `Pour ${wholeOf(house).this}, le calcul repose sur ${of('SOURCE_DECLARATION')} valeurs déclarées et ${of('CALLER_ASSUMPTION')} hypothèses, comme son état au début de l’année. Leur liste technique, en anglais, est dans les résultats de l’année : `,
+      `For ${wholeOf(house).this} the calculation rests on ${of('SOURCE_DECLARATION')} declared values and ${of('CALLER_ASSUMPTION')} assumptions, such as its state at the start of the year. Their technical list is in the results of the year: `
     ),
     h('button.link', { type: 'button', onclick: () => go({ sheet: 'save' }) }, L('Enregistrer', 'Save')),
     '.'
@@ -157,7 +158,7 @@ function origin() {
             ),
             'libthbce2020 ' + report.version + '.' + permits((report.cep as Computed<'cep'>)?.detail?.edition?.id)
           ),
-          h('p', basis(report))
+          h('p', basis(run!))
         ]
   ]
 }
@@ -166,8 +167,8 @@ const sheets: Partial<Record<Sheet, [title: () => string, panel: Panel]>> = {
   glossary: [() => L('Glossaire', 'Glossary'), glossary],
   origin: [() => L('Origine et limites', 'Origin and limits'), origin],
   own: [() => L('Votre maison', 'Your house'), entrySheet],
-  open: [() => L('Ouvrir votre maison', 'Open your house'), openSheet],
-  which: [() => L('Quelle maison ouvrir ?', 'Which house to open?'), whichSheet],
+  open: [() => L('Ouvrir un fichier', 'Open a file'), openSheet],
+  which: [() => L('Quel bâtiment ouvrir ?', 'Which building to open?'), whichSheet],
   paste: [() => L('Coller une déclaration', 'Paste a declaration'), pasteSheet],
   save: [() => L('Enregistrer', 'Save'), saveSheet],
   weather: [() => L('Vos années météo', 'Your weather years'), weatherSheet],

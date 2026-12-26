@@ -1,4 +1,5 @@
 // The calculation behind the pictures of Cep.
+import { flatsOf, wholeOf } from './home-words.ts'
 import { h } from './live.ts'
 import { L, n, fixed, signed, percent, p, upper } from './i18n.ts'
 import { state } from './store.ts'
@@ -60,6 +61,13 @@ function useHeadings({
   ]
 }
 /** What is bought, per square metre, times the factor of its energy. */
+/** The light outside the flats that their Cep counts too. */
+function sharedLight(house: unknown) {
+  const { installation } = house as { installation?: { installedUses?: { parkingLighting?: string } } }
+  return installation?.installedUses?.parkingLighting === 'CAR_PARK'
+    ? L('avec les halls, les escaliers et le parking', 'with halls, stairs and the car park')
+    : L('avec les halls et les escaliers', 'with halls and stairs')
+}
 function purchases(
   run: EnergyRun,
   before: EnergyRun | undefined,
@@ -70,7 +78,8 @@ function purchases(
     old = before && cepAccount(before, span),
     hour = span && !span.months && span.to - span.from === 1,
     names = { ...useNames(), allowance: L('Forfait d’été', 'Summer allowance') },
-    carriers = carrierNames()
+    carriers = carrierNames(),
+    shared = flatsOf(run.house) !== undefined && sharedLight(run.house)
   const both = now.apart || old?.apart,
     folded = Boolean(both && old),
     hide = both || old ? '.hideS' : '',
@@ -112,9 +121,8 @@ function purchases(
               op: hide && op,
               note: free
                 ? L('rien d’acheté : vient du DH', 'nothing bought: comes from DH')
-                : several
-                  ? carriers[item.carrier!]
-                  : undefined
+                : [several && carriers[item.carrier!], item.use === 'light' && shared].filter(Boolean).join(' · ') ||
+                  undefined
             }),
             free ? '–' : amount(item.kwh!)
           ],
@@ -210,7 +218,7 @@ function ceilings(run: EnergyRun) {
       none.length ? row([h('small', listed(none.map(id => names[id]))), '0', '0']) : null,
       totalRow([L('Plafond', 'Ceiling'), fixed(limits.cep), fixed(limits.cepNr)]),
       row([
-        L('Cette maison, sur l’année', 'This house, over the year'),
+        upper(wholeOf(run.house).this) + L(', sur l’année', ', over the year'),
         '− ' + fixed(values.cep),
         '− ' + fixed(values.cepNr)
       ]),
@@ -332,8 +340,8 @@ function heatingPath(run: EnergyRun, f: Flows) {
     kwh = (value: number) => [[n(value / 1000, 0), unit('kWh')], '.res']
   return () => [
     p(
-      'Le Bbio suppose des équipements et une ventilation conventionnels. Le Cep refait le calcul avec les vôtres.',
-      'Bbio assumes conventional equipment and ventilation. Cep runs the calculation again with yours.'
+      'Le Bbio suppose des équipements et une ventilation conventionnels. Le Cep refait le calcul avec ceux du projet.',
+      'Bbio assumes conventional equipment and ventilation. Cep runs the calculation again with those of the project.'
     ),
     table(
       undefined,
@@ -366,13 +374,18 @@ function shareOf(run: EnergyRun, span: Span | Months) {
   const { total, year } = cepAccount(run, span)
   return percent(year > 0 ? (100 * total) / year : 0, 1)
 }
+const bbioOf = (run: EnergyRun) => run.report.bbio as Computed<'bbio'> | undefined
+/** The area that Bbio is calculated for. Homes described together have one Bbio, and the Cep of their average home. */
+const whole = (run: EnergyRun) => bbioOf(run)?.detail?.referenceSurface.value ?? 0
+const partOfWhole = (run: EnergyRun) => run.report.cep.detail.referenceSurface.value / (whole(run) || Infinity)
 export function yearOfEnergy(run: EnergyRun, before: EnergyRun | undefined) {
   const { period } = state,
     span = spanOf(period),
     f = annual(run),
-    need = (run.report.bbio as Computed<'bbio'> | undefined)?.detail?.annualEnergy.heating,
+    need = bbioOf(run)?.detail?.annualEnergy.heating,
     a = n(f.useful / 1000, 0),
-    b = n(need! / 1000, 0),
+    b = n(((need ?? 0) * partOfWhole(run)) / 1000, 0),
+    each = run.report.cep.detail.referenceSurface.value < whole(run) - 0.5 ? L(' par logement', ' per home') : '',
     kwh = (value: number) => [[n(value / 1000, 0), unit('kWh')], '.res']
   return page(
     period === 'year'
@@ -381,8 +394,8 @@ export function yearOfEnergy(run: EnergyRun, before: EnergyRun | undefined) {
           'Each kWh bought, divided by the area, then multiplied by the factor of its energy.'
         )
       : L(
-          `${upper(during(period))}, la maison fait **${shareOf(run, span!)}** de son Cep de l’année.`,
-          `${upper(during(period))} the house builds up **${shareOf(run, span!)}** of its Cep for the year.`
+          `${upper(during(period))}, ${wholeOf(run.house).the} fait **${shareOf(run, span!)}** de son Cep de l’année.`,
+          `${upper(during(period))} ${wholeOf(run.house).the} builds up **${shareOf(run, span!)}** of its Cep for the year.`
         ),
     'wide',
     [
@@ -398,8 +411,8 @@ export function yearOfEnergy(run: EnergyRun, before: EnergyRun | undefined) {
             'heating',
             need !== undefined && a !== b
               ? L(
-                  `Pourquoi ${a} kWh de chauffage ici et ${b} dans le Bbio ?`,
-                  `Why ${a} kWh of heating here and ${b} in Bbio?`
+                  `Pourquoi ${a} kWh de chauffage${each} ici et ${b} dans le Bbio ?`,
+                  `Why ${a} kWh of heating${each} here and ${b} in Bbio?`
                 )
               : L('Le chauffage, des pièces aux appareils', 'Heating, from the rooms to the equipment'),
             L('des pièces à l’énergie consommée', 'from the rooms to the energy used'),

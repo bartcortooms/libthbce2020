@@ -1,5 +1,6 @@
 // The large picture: the chosen figure seen as a year, as three days or as one hour. The sum under it leads to the
 // figure, and the band of the year under both says when.
+import { wholeOf } from './home-words.ts'
 import { renderComparison } from './comparison-view.ts'
 import { el, fill, h, tooltip } from './dom.ts'
 import { isValid, made, show } from './live.ts'
@@ -40,7 +41,7 @@ function absent(run: Run) {
   const { name } = names()[state.fig]
   return h(
     'div.absent',
-    h('h2', name + L(' : pas calculé pour cette maison', ': not calculated for this house')),
+    h('h2', name + L(' : pas calculé pour ', ': not calculated for ') + wholeOf(run.house).this),
     whyNodes(run.report[state.fig] as Unavailable | undefined, run.shell),
     run.inputs.example === 'shell'
       ? h(

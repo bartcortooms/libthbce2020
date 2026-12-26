@@ -1,4 +1,5 @@
 // The house before a change and the house after it: which of the two the picture shows, and the way to the other.
+import { wholeOf } from './home-words.ts'
 import { h } from './live.ts'
 import { L } from './i18n.ts'
 import { go, stale, state, yearBefore } from './store.ts'
@@ -43,5 +44,11 @@ export function beforeAfter() {
 /** Said over the picture while it shows the house before the change. */
 export const beforeNote = () =>
   state.side === 'before' && yearBefore()
-    ? h('p.ours.movedNote', L('C’est la maison d’avant votre changement.', 'This is the house before your change.'))
+    ? h(
+        'p.ours.movedNote',
+        L(
+          `C’est ${wholeOf(yearBefore()!.house).the} d’avant votre changement.`,
+          `This is ${wholeOf(yearBefore()!.house).the} before your change.`
+        )
+      )
     : null
