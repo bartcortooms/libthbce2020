@@ -177,7 +177,7 @@ if (declaration) {
 
 | Element | Treatment |
 | --- | --- |
-| Several homes described together | Calculated as their mean home when all have the same equipment ([AMB-177](choices-equipment.md) for houses, [AMB-180](choices-equipment.md) for flats). DH, Cep and the use per m² are those of the building. Homes of unequal size are named (`UNEQUAL_HOMES`) |
+| Several homes described together | Calculated as their mean home when all have the same equipment ([AMB-177](choices-equipment.md) for houses, [AMB-180](choices-equipment.md) for flats). DH, Cep and the use per m² are those of the building. Homes may differ in floor area, taps and hot-water pipes, which are averaged exactly ([AMB-187](choices-equipment.md)) |
 | One mechanical extract system | Kept, with an outlet for each home or one for all: airflows, overrun coefficient of the technical assessment (Tableau 58), duct area and share of leakage, fan powers |
 | Flats | The rules for flats apply: [what differs from a house](collective.md#summer-comfort-and-energy-of-equal-flats). Ducts left at the default have 0.05 m² for each m³/h of the peak flow (Eq. 424). One record of taps may serve all flats |
 | Hours at the high airflow | 14 a week, the default of Tableau 57, when the file gives none |
@@ -186,14 +186,15 @@ if (declaration) {
 | Sequential and annual inertia | Kept. An annual exchange area of zero is accepted when the annual class adds no capacity (Eqs. 316 and 332) |
 | Type of bath or shower | Kept: showers only, an ordinary bath or a large one (§9.3) |
 | Hot-water tank and pipes in the heated volume | Kept: volume, loss coefficient by its status (§9.9.3, Eqs. 1766 to 1768), pipe length and diameter. A length left at the default is 6 m for 80 m² of useful area, or of living area in a file without one (Eq. 1729) |
+| Gas boiler for heating and hot water, without a tank | Kept when each home has the same one, condensing, in the heated volume: power, efficiencies, loss at rest and auxiliaries ([AMB-188](choices-equipment.md)). What it loses for hot water warms the home |
 | Shutters | The one set of solar factors in the file is used for winter and summer conditions |
-| **Heating** | **Represented** by one electric emitter. Heating is never authorised in the adaptive comfort period, and DH is only counted there |
+| **Heating** | **Represented** by one electric emitter, or beside a gas boiler by radiators at 40 °C without pipes. Heating is never authorised in the adaptive comfort period, and DH is only counted there |
 | **Air conditioning** | **Represented** by a machine that never runs, because the method switches it off for DH (§13.5.3.1). Any kind is accepted here |
-| **The machine which heats the water** | **Represented** by an outdoor-air one which holds the tank at 55 °C. DH depends on what the tank and pipes lose indoors |
+| **The heat pump which heats the water** | **Represented** by an outdoor-air one which holds the tank at 55 °C. DH depends on what the tank and pipes lose indoors |
 
 The represented services are `OTHER` in `actualEquipment` and are listed under `deviations` of the scenario. The declaration has no Th-C part, so asking it for Cep gives no figure.
 
-The blockers are: automatic shutters without their settings (`AUTOMATIC_SETTINGS`), other protections (`PROTECTION`, `MANUAL_ROLLER_BLIND`), `AUTOMATIC_OPENING`, `CEILING_FANS`, `UNRECOGNISED_CONTENT`, ventilation outside the table above (`VENTILATION_SYSTEM` for another kind, `VENTILATION_UNITS` for several units or outlets that differ or are not one for each home, `VENTILATION_VALUES`, `OVERRUN_CODE`, `AIR_INLET_TYPE`), `INERTIA_VALUES`, and hot water which does not come from one heat-pump tank in the heated volume for each home (`HOT_WATER_SYSTEM`, `HOT_WATER_VALUES`). What `importRsee` refuses is refused here too.
+The blockers are: automatic shutters without their settings (`AUTOMATIC_SETTINGS`), other protections (`PROTECTION`, `MANUAL_ROLLER_BLIND`), `AUTOMATIC_OPENING`, `CEILING_FANS`, `UNRECOGNISED_CONTENT`, ventilation outside the table above (`VENTILATION_SYSTEM` for another kind, `VENTILATION_UNITS` for several units or outlets that differ or are not one for each home, `VENTILATION_VALUES`, `OVERRUN_CODE`, `AIR_INLET_TYPE`), `INERTIA_VALUES`, and hot water which does not come from one heat-pump tank or one gas condensing boiler in the heated volume for each home (`HOT_WATER_SYSTEM`, `HOT_WATER_VALUES`, `BOILER_VALUES`). What `importRsee` refuses is refused here too.
 
 ## Import the installation, for Cep
 
