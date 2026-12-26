@@ -13,6 +13,7 @@ import { wordsFor } from './options.ts'
 import { houses } from './model.ts'
 import { placeName } from './own.ts'
 import type { Path } from './budget.ts'
+import { isDescribed } from './house-kind.ts'
 import type { EnergyRun, Figure, HeatRun, Inputs, NeedRun, Run, Series, Setting, Use } from './types.ts'
 
 export interface Step {
@@ -115,7 +116,7 @@ const bySetting: Partial<Record<Setting, Said>> = {
       ? L('Avec une maison moins large', 'With a narrower house')
       : L('Avec une maison plus large', 'With a wider house'),
   zone: (_, b) => {
-    const place = (b.example === 'mine' && placeName(b)) || cityOf(b.zone) || b.zone
+    const place = (isDescribed(b) && placeName(b)) || cityOf(b.zone) || b.zone
     return L(
       `Avec la météo ${/^[aeiouyhàâéèêëîïôœ]/i.test(place) ? 'd’' : 'de '}${place}`,
       `With the weather of ${place}`

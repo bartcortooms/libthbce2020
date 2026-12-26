@@ -10,10 +10,10 @@ This file is written by `tools/issues.py` from the `readings` of the components 
 
 | Kind | Meaning | Found |
 | --- | --- | --- |
-| Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 238 |
-| Contradictions | Two places in the text disagree | 1040 |
-| Gaps | The text does not say what to do, or leaves something undefined | 862 |
-| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 956 |
+| Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 239 |
+| Contradictions | Two places in the text disagree | 1042 |
+| Gaps | The text does not say what to do, or leaves something undefined | 863 |
+| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 959 |
 
 ## Errors
 
@@ -2234,6 +2234,15 @@ Status: The text settles it.
 
 Status: Units and conservation of energy. No official answer known.
 
+### Which equation cools the tank when a coil inside it takes heat for the rooms?
+
+[Temperatures of a storage tank whose upper zones have another size than the lower ones](components/tank-zones-of-two-sizes.yaml), `heat-taken-by-a-coil` · Eq. 1777, p. 1094, against Eq. 1786, p. 1097, with step 3, pp. 1225 and 1236
+
+- `as-heat-given` **(chosen)**: Eq. 1786, with the heat taken as a negative heat of its zone, and without losses.
+- `as-printed`: Eq. 1777. It divides by the volume times 1/3600, so the water would cool 3600 times too much. It is not calculated here.
+
+Status: Units and conservation of energy. No official answer known.
+
 ### Does Eq. 1009 set the temperature for hot water or for heating?
 
 [Temperature at which the heaters must work](components/temperature-of-a-generation.yaml), `names-in-the-equation-for-hot-water` · Eq. 1009, p. 671, with the sentence above it
@@ -2472,6 +2481,16 @@ In 2012: Page 180 prints the same formula. Table 22, p. 174, defines both height
 Status: No official answer known for 2020. Read from the definitions of the previous official text.
 
 ## Contradictions
+
+### Does the standby electricity count as heat given to the rooms, also if nobody asks for heat?
+
+[Electric radiator that heats a room with computers](components/radiator-with-computers.yaml), `heat-on-standby` · Eq. 3139 against the sentences above and below it, p. 1669, and against Eq. 3137, p. 1668
+
+- `only-what-is-asked` **(chosen)**: No. The equation gives the electricity used, not the heat. The heat stays what Eq. 3137 gives: nothing without a demand, and a small demand is met.
+- `as-printed`: Yes. The radiators then give the heat of the standby, more than what is asked. The remainder stays that of Eq. 3138, which comes first. The components after this one refuse more heat than was asked.
+- `no-heat-at-all`: On standby no heat counts, because it is not recovered. A small demand is asked again in the next hour.
+
+Status: No official answer known. The sentences around the equation support the choice.
 
 ### Does a coil give new heat in an hour in which no room needs any, because energy of the hour before is still missing?
 
@@ -6578,16 +6597,6 @@ Status: Settled by the condition.
 - `fresh-air`: The fresh air behind the duct or the loop. The caller then passes θan.
 
 Status: Settled by the text and the conditions.
-
-### Does the standby electricity count as heat given to the rooms, also if nobody asks for heat?
-
-[Electric radiator that heats a room with computers](components/radiator-with-computers.yaml), `heat-on-standby` · Eq. 3139 against the sentences above and below it, p. 1669, and against Eq. 3137, p. 1668
-
-- `only-what-is-asked` **(chosen)**: No. The equation gives the electricity used, not the heat. The heat stays what Eq. 3137 gives: nothing without a demand, and a small demand is met.
-- `as-printed`: Yes. The radiators then give the heat of the standby, more than what is asked. The remainder stays that of Eq. 3138, which comes first. The components after this one refuse more heat than was asked.
-- `no-heat-at-all`: On standby no heat counts, because it is not recovered. A small demand is asked again in the next hour.
-
-Status: No official answer known. The sentences around the equation support the choice.
 
 ### How many passes can one hour have, four or five?
 
@@ -11377,6 +11386,24 @@ In 2012: The sheet of the tank has no preheating, only one temperature of the wa
 
 Status: No official answer known.
 
+### Does a tank of heating water that makes hot water also have zones of two sizes?
+
+[Temperatures of a storage tank whose upper zones have another size than the lower ones](components/tank-zones-of-two-sizes.yaml), `tank-of-heating-water` · The list on p. 1091, against Eqs. 1874 and 1875, p. 1132, and 1921 and 1922, p. 1142
+
+- `equal-zones` **(chosen)**: No. It has four equal zones whatever part the backup warms. Use tank-zones for it.
+- `two-sizes`: Yes, as every tank with a backup inside. Use this component for it too.
+
+Status: The text for these tanks settles it.
+
+### How can Eq. 1786 subtract a loss in W from a heat in Wh?
+
+[Temperatures of a storage tank whose upper zones have another size than the lower ones](components/tank-zones-of-two-sizes.yaml), `losses-in-watts` · Eq. 1786, p. 1097, with Table 281, pp. 1087 and 1089
+
+- `over-one-hour` **(chosen)**: The loss lasts for the whole hour. Multiply it by the length of the time step.
+- `as-printed`: Subtract the two numbers as they are. A time step lasts one hour, so the result is the same.
+
+Status: Units. It changes no result with a time step of one hour.
+
 ### How much of the loss of the pipes falls in the months without heating?
 
 [Tanks in the homes, warmed in turns by the pipes of the heating](components/tanks-in-homes-on-a-mixed-network.yaml), `losses-of-the-other-months` · Eqs. 3173 and 3175 with Eqs. 3172 and 3174, p. 1698, against Eqs. 3177 and 3179, p. 1699
@@ -13009,6 +13036,24 @@ In 2012: Eq. 260, p. 186, and Table 29, p. 187, are the same, and so is the rema
 Status: No official answer known. No effect if all groups have one value, as Table 21 wants.
 
 ## Gaps
+
+### Is the standby electricity also the electricity of the auxiliaries of the heater, Waux,pro?
+
+[Electric radiator that heats a room with computers](components/radiator-with-computers.yaml), `standby-as-an-auxiliary` · Table 396, p. 1665, with pp. 659, 677 and 959
+
+- `no` **(chosen)**: No. It is in Qcons only. Pass 0 for the auxiliaries.
+- `yes`: Yes. It is given once more as Waux,pro. The yearly electricity of auxiliaries then holds it.
+
+Status: No official answer known.
+
+### Is the efficiency the heat for all electricity, or only for the electricity that counts?
+
+[Electric radiator that heats a room with computers](components/radiator-with-computers.yaml), `efficiency-with-free-electricity` · ηeff in Table 396, p. 1665
+
+- `electricity-that-counts` **(chosen)**: For what counts. It can be 10 or more, and is 0 if nothing counts.
+- `all-electricity`: For all electricity. It is 1 in service, as for every electric radiator.
+
+Status: No official answer known. The table supports the choice.
 
 ### How much of the air touches the coil if the air is as cold as the coil, or colder?
 
@@ -16006,24 +16051,6 @@ Status: No official answer known.
 In 2012: Equation 717, p. 422, takes the air behind the humidifier for the cold coil.
 
 Status: No official answer known.
-
-### Is the standby electricity also the electricity of the auxiliaries of the heater, Waux,pro?
-
-[Electric radiator that heats a room with computers](components/radiator-with-computers.yaml), `standby-as-an-auxiliary` · Table 396, p. 1665, with pp. 659, 677 and 959
-
-- `no` **(chosen)**: No. It is in Qcons only. Pass 0 for the auxiliaries.
-- `yes`: Yes. It is given once more as Waux,pro. The yearly electricity of auxiliaries then holds it.
-
-Status: No official answer known.
-
-### Is the efficiency the heat for all electricity, or only for the electricity that counts?
-
-[Electric radiator that heats a room with computers](components/radiator-with-computers.yaml), `efficiency-with-free-electricity` · ηeff in Table 396, p. 1665
-
-- `electricity-that-counts` **(chosen)**: For what counts. It can be 10 or more, and is 0 if nothing counts.
-- `all-electricity`: For all electricity. It is 1 in service, as for every electric radiator.
-
-Status: No official answer known. The table supports the choice.
 
 ### Is hour 7 of the table the hour that ends at 7 or the one that starts at 7?
 
@@ -19770,6 +19797,15 @@ In 2012: The same reference to the table (p. 970), without any equation for the 
 
 Status: No official answer known.
 
+### Can the tank take heat from air that is warmer than its water?
+
+[Heat lost by a storage tank whose upper zones have another size than the lower ones](components/tank-losses-of-two-sizes.yaml), `air-warmer-than-the-water` · Eq. 1770, p. 1092
+
+- `as-printed` **(chosen)**: Yes. The loss of that zone is then negative, and warms the water.
+- `not-below-0`: No. A zone never loses less than 0.
+
+Status: No official answer known.
+
 ### What height counts if that of the exchanger is not known?
 
 [Temperature of the tank as an exchanger inside it meets it](components/tank-temperature-at-the-exchanger.yaml), `no-height-known` · Table 281, p. 1088
@@ -21744,6 +21780,105 @@ In 2012: Page 189 has a table of default values and no corrections.
 Status: No official answer known.
 
 ## Unclear wording
+
+### Is the electricity of the computers part of any use of the building, for example when it has solar panels?
+
+[Electric radiator that heats a room with computers](components/radiator-with-computers.yaml), `who-pays-for-the-computing` · Pages 1667 and 1669, with Eqs. 2518, 2519 and 2527, pp. 1392 and 1394
+
+- `nowhere` **(chosen)**: No, except the thousandth of Eq. 3146 and the extra losses of a poor supply (Eq. 3142), which are part of the heating. The rest is in no use, no import and no own use of solar electricity.
+- `own-use-of-the-panels`: It is free for the heating, but solar electricity that it takes counts as used on the spot.
+
+Status: The text itself settles it.
+
+### An ordinary electric radiator has a certificate and is then turned into one with computers. Does the certificate still count?
+
+[Electric radiator that heats a room with computers](components/radiator-with-computers.yaml), `certified-before-it-was-converted` · Article 1, 5° e of the order of 4 November 2026, which adds to p. 1667
+
+- `certificate-is-lost` **(chosen)**: No. Only a certificate of the whole radiator with its computers counts. Otherwise take the values without proof.
+- `certificate-stays`: Yes. The values of the certificate of the ordinary radiator are entered.
+
+Status: Read in the official text of the order on 26 December 2026. No correction of it known.
+
+### Can the computers work, and warm the room, while nobody asks for heat?
+
+[Electric radiator that heats a room with computers](components/radiator-with-computers.yaml), `computers-without-a-demand` · Page 1667
+
+- `never` **(chosen)**: No. Without a demand the radiators are on standby, or off outside the season.
+- `sometimes`: Yes, for example in summer. That heat would then be missing in the calculation of the summer comfort.
+
+Status: The text itself settles it.
+
+### Is a radiator on standby only without a demand, or also with a demand up to its standby power?
+
+[Electric radiator that heats a room with computers](components/radiator-with-computers.yaml), `demand-below-the-standby` · Page 1667 and the first condition on p. 1669
+
+- `up-to-the-standby-power` **(chosen)**: Also with a small demand, up to and including the standby power.
+- `only-at-zero`: Only without a demand. For a small one Eq. 3141 would give the computers less than nothing.
+
+Status: The text itself settles it.
+
+### What do the radiators use outside the heating season?
+
+[Electric radiator that heats a room with computers](components/radiator-with-computers.yaml), `outside-the-season` · Page 1667, with p. 677
+
+- `nothing` **(chosen)**: Nothing. They are switched off.
+- `standby`: The standby electricity, in every hour of the year.
+
+Status: The text itself settles it, in sheet 8.17.
+
+### Do the radiators give the rooms any heat besides Q_fou while they work?
+
+[Electric radiator that heats a room with computers](components/radiator-with-computers.yaml), `losses-in-service` · Eq. 3140, p. 1669, with Table 396, p. 1665
+
+- `none` **(chosen)**: No. phi_vc is always 0.
+- `losses-of-the-supply`: Yes. The losses of the supply and the auxiliaries come on top.
+
+Status: The text itself settles it.
+
+### Are the computers part of the power Pw_max_Qrad_pc?
+
+[Electric radiator that heats a room with computers](components/radiator-with-computers.yaml), `what-full-power-holds` · Table 396, p. 1664, and the sentence above Eq. 3135, p. 1668
+
+- `everything` **(chosen)**: Yes. It is the power of all parts together.
+- `element-and-auxiliaries`: No. It is that of the element and the auxiliaries, and the computers come on top.
+
+Status: The text itself settles it.
+
+### Is f_coupure 0.001 or 0.1 in Eq. 3146?
+
+[Electric radiator that heats a room with computers](components/radiator-with-computers.yaml), `tenth-of-a-percent` · Table 396, p. 1664, with p. 1670
+
+- `one-thousandth` **(chosen)**: 0.001, a tenth of a percent.
+- `one-tenth`: 0.1, the number in the table with its unit left out.
+
+Status: The text itself settles it.
+
+### Is the thousandth taken of the electricity of the computers, or also of what their supply loses?
+
+[Electric radiator that heats a room with computers](components/radiator-with-computers.yaml), `base-of-the-cut-off` · Eq. 3146, p. 1670, with p. 1668
+
+- `computers-only` **(chosen)**: Of that of the computers, Q_CM.
+- `with-the-supply`: Of all that goes into the supply.
+
+Status: The text itself settles it.
+
+### Does a power supply above 95 % lower the electricity that counts?
+
+[Electric radiator that heats a room with computers](components/radiator-with-computers.yaml), `better-supply-than-the-reference` · Eq. 3142, p. 1669
+
+- `no` **(chosen)**: No. Its losses count as 0.
+- `credit`: Yes. The difference is negative and lowers the other terms.
+
+Status: The text itself settles it.
+
+### What is the load of the radiators?
+
+[Electric radiator that heats a room with computers](components/radiator-with-computers.yaml), `load-of-the-radiator` · τcharge in Table 396, p. 1665
+
+- `part-of-full-power` **(chosen)**: The heat given, divided by the greatest power with the element.
+- `part-of-the-computers`: The electricity of the computers, divided by their greatest power.
+
+Status: Annexe II settles it.
 
 ### What if the rooms need air that is colder than the surface of the coil?
 
@@ -25378,96 +25513,6 @@ Status: The text settles it.
 In 2012: The same table (p. 598).
 
 Status: The text settles it.
-
-### Is the electricity of the computers part of any use of the building, for example when it has solar panels?
-
-[Electric radiator that heats a room with computers](components/radiator-with-computers.yaml), `who-pays-for-the-computing` · Pages 1667 and 1669, with Eqs. 2518, 2519 and 2527, pp. 1392 and 1394
-
-- `nowhere` **(chosen)**: No, except the thousandth of Eq. 3146 and the extra losses of a poor supply (Eq. 3142), which are part of the heating. The rest is in no use, no import and no own use of solar electricity.
-- `own-use-of-the-panels`: It is free for the heating, but solar electricity that it takes counts as used on the spot.
-
-Status: The text itself settles it.
-
-### Can the computers work, and warm the room, while nobody asks for heat?
-
-[Electric radiator that heats a room with computers](components/radiator-with-computers.yaml), `computers-without-a-demand` · Page 1667
-
-- `never` **(chosen)**: No. Without a demand the radiators are on standby, or off outside the season.
-- `sometimes`: Yes, for example in summer. That heat would then be missing in the calculation of the summer comfort.
-
-Status: The text itself settles it.
-
-### Is a radiator on standby only without a demand, or also with a demand up to its standby power?
-
-[Electric radiator that heats a room with computers](components/radiator-with-computers.yaml), `demand-below-the-standby` · Page 1667 and the first condition on p. 1669
-
-- `up-to-the-standby-power` **(chosen)**: Also with a small demand, up to and including the standby power.
-- `only-at-zero`: Only without a demand. For a small one Eq. 3141 would give the computers less than nothing.
-
-Status: The text itself settles it.
-
-### What do the radiators use outside the heating season?
-
-[Electric radiator that heats a room with computers](components/radiator-with-computers.yaml), `outside-the-season` · Page 1667, with p. 677
-
-- `nothing` **(chosen)**: Nothing. They are switched off.
-- `standby`: The standby electricity, in every hour of the year.
-
-Status: The text itself settles it, in sheet 8.17.
-
-### Do the radiators give the rooms any heat besides Q_fou while they work?
-
-[Electric radiator that heats a room with computers](components/radiator-with-computers.yaml), `losses-in-service` · Eq. 3140, p. 1669, with Table 396, p. 1665
-
-- `none` **(chosen)**: No. phi_vc is always 0.
-- `losses-of-the-supply`: Yes. The losses of the supply and the auxiliaries come on top.
-
-Status: The text itself settles it.
-
-### Are the computers part of the power Pw_max_Qrad_pc?
-
-[Electric radiator that heats a room with computers](components/radiator-with-computers.yaml), `what-full-power-holds` · Table 396, p. 1664, and the sentence above Eq. 3135, p. 1668
-
-- `everything` **(chosen)**: Yes. It is the power of all parts together.
-- `element-and-auxiliaries`: No. It is that of the element and the auxiliaries, and the computers come on top.
-
-Status: The text itself settles it.
-
-### Is f_coupure 0.001 or 0.1 in Eq. 3146?
-
-[Electric radiator that heats a room with computers](components/radiator-with-computers.yaml), `tenth-of-a-percent` · Table 396, p. 1664, with p. 1670
-
-- `one-thousandth` **(chosen)**: 0.001, a tenth of a percent.
-- `one-tenth`: 0.1, the number in the table with its unit left out.
-
-Status: The text itself settles it.
-
-### Is the thousandth taken of the electricity of the computers, or also of what their supply loses?
-
-[Electric radiator that heats a room with computers](components/radiator-with-computers.yaml), `base-of-the-cut-off` · Eq. 3146, p. 1670, with p. 1668
-
-- `computers-only` **(chosen)**: Of that of the computers, Q_CM.
-- `with-the-supply`: Of all that goes into the supply.
-
-Status: The text itself settles it.
-
-### Does a power supply above 95 % lower the electricity that counts?
-
-[Electric radiator that heats a room with computers](components/radiator-with-computers.yaml), `better-supply-than-the-reference` · Eq. 3142, p. 1669
-
-- `no` **(chosen)**: No. Its losses count as 0.
-- `credit`: Yes. The difference is negative and lowers the other terms.
-
-Status: The text itself settles it.
-
-### What is the load of the radiators?
-
-[Electric radiator that heats a room with computers](components/radiator-with-computers.yaml), `load-of-the-radiator` · τcharge in Table 396, p. 1665
-
-- `part-of-full-power` **(chosen)**: The heat given, divided by the greatest power with the element.
-- `part-of-the-computers`: The electricity of the computers, divided by their greatest power.
-
-Status: Annexe II settles it.
 
 ### Who bears the electricity of the machines that cool the food?
 
@@ -29534,6 +29579,24 @@ Status: Eq. 1951 settles it for a loop. Without any flow the value has no effect
 - `only-after-a-draw`: No, only after the draws. When nothing is drawn, the temperatures after the mixing are the results.
 
 In 2012: The same reference (p. 976) to a paragraph with the same limit (Eq. 1469, p. 974).
+
+Status: No official answer known.
+
+### In which of the two heating passes do the losses count?
+
+[Temperatures of a storage tank whose upper zones have another size than the lower ones](components/tank-zones-of-two-sizes.yaml), `losses-with-a-backup` · The note under Eq. 1786, p. 1097, with §9.14.3.2.2, pp. 1160–1161
+
+- `with-the-base` **(chosen)**: In the first, with the heat of the main heater or the sun. Pass 0 for them with the heat of the backup.
+- `with-the-backup`: In the second. The backup then decides on warmer water. Not calculated here, because the domain keeps the losses and the heat of the backup apart.
+
+Status: Pages 1187 and 1188 settle it for solar tanks, and we do the same for the others.
+
+### Does the maximum temperature also limit the water after the heating?
+
+[Temperatures of a storage tank whose upper zones have another size than the lower ones](components/tank-zones-of-two-sizes.yaml), `limit-after-the-heating` · §9.9.3.2.5.3, p. 1099, with Eq. 1779, p. 1095
+
+- `limited` **(chosen)**: Yes, in every run.
+- `only-after-a-draw`: No, only after the draws. When nothing is drawn, the temperatures after the mixing are the results.
 
 Status: No official answer known.
 

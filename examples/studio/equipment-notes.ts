@@ -12,6 +12,7 @@ import { reach } from './rooms.ts'
 import { declare } from './model.ts'
 import type { Child } from './dom.ts'
 import type { Cold } from './air-living.ts'
+import { isDescribed } from './house-kind.ts'
 import type { EnergyRun, Inputs, Run } from './types.ts'
 
 /** The cold for which a unit in the living room is judged, or nothing with another heating. */
@@ -134,7 +135,7 @@ export function noteUnder(key: string, inputs: Inputs, correct: () => void, befo
     return inputs.heat === 'ground-cooled' ? cooledFloorWords() + allowanceWords(before, after) : groundWords()
   const cold = key === 'heat' ? coldOf(inputs) : undefined
   if (!cold) return null
-  if (inputs.example !== 'mine') return unitWords(cold)
+  if (!isDescribed(inputs)) return unitWords(cold)
   return [
     unitWords(cold) + ' ',
     h(

@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from 'preact/hooks'
 import { h, part } from './live.ts'
 import type { VNode } from 'preact'
 import { L, fixed, n, upper } from './i18n.ts'
-import { attempt, change, describe, go, goOn, shown, startOf, state } from './store.ts'
+import { attempt, change, describe, go, goOn, shown, startOf, state, yearBefore } from './store.ts'
 import { lossNames, monthsIn } from './budget.ts'
 import { lossOf } from './losses.ts'
 import { sizeOffer, sizeRange } from './equipment.ts'
@@ -24,6 +24,7 @@ import type { Child } from './dom.ts'
 import type { Path } from './budget.ts'
 import type { Decision } from './own.ts'
 import type { Choice, Exact, Offered } from './options.ts'
+import { isDeclaration, isDescribed } from './house-kind.ts'
 import type { Figure, Future, Inputs, NeedRun, Patch, Setting } from './types.ts'
 
 /** The arrows go from choice to choice, and Enter or the space bar takes one: each is a year to calculate. */
@@ -105,7 +106,7 @@ const Radios = ({ name, current, option, chosen, notes }: Radios) => {
 }
 /** What another type of house changes and what it keeps, before one is chosen. */
 function withShape(inputs: Inputs) {
-  if (inputs.example === 'custom')
+  if (isDeclaration(inputs))
     return L(
       'Une maison de la liste prend la place de votre déclaration, avec les équipements de l’exemple.',
       'A house of the list takes the place of your declaration, with the equipment of the example.'
@@ -181,7 +182,7 @@ function about(key: Offered, inputs: Inputs, exception: string) {
         'The part of their area that the windows can open. In summer that is how the heat leaves.'
       )
     case 'shutters':
-      if (inputs.example === 'mine')
+      if (isDescribed(inputs))
         return L(
           'Automatiques : la maison se calcule aux deux bouts de ce que règlent les produits.',
           'Automatic: the house is calculated at both ends of what products can be set to.'
@@ -347,7 +348,7 @@ const Slider = ({ exact, now, onTry }: { exact: Exact; now: number; onTry: (valu
 /** On the visitor's own house: whether this value is known or assumed, said and changed where it is chosen. */
 function knownHere(key: Offered) {
   const { inputs, trial } = state
-  if (inputs.example !== 'mine' || isExample(inputs) || !decisions.includes(key as Decision) || trial?.setting === key)
+  if (!isDescribed(inputs) || isExample(inputs) || !decisions.includes(key as Decision) || trial?.setting === key)
     return null
   const known = describedBy(inputs).own.decided?.includes(key as Decision),
     put = (yes: boolean) => () => describe(now => ({ ...now, own: decide(now.own, key as Decision, yes) }))
@@ -464,7 +465,7 @@ const current = (inputs: Inputs) => (state.run?.inputs.heat === inputs.heat ? st
 /** What holds for the choice in use, with the questions about it. They stand in the box of the choice, as the reason of a
  * change does. On a phone the question stands under the row of choices, and what is said under the answer. */
 function notesOn(key: Offered, form: Child, inputs: Inputs, small: boolean) {
-  const said = noteUnder(key, inputs, openMine, state.before, current(inputs))
+  const said = noteUnder(key, inputs, openMine, yearBefore(), current(inputs))
   if (small) return { form, note: said && h('p.choiceNote', said) }
   return { form: null, note: (form || said) && h('div.noteHere', form, said && h('p', said)) }
 }

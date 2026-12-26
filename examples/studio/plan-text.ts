@@ -12,20 +12,23 @@
 //   h1-450~                      rooms open up to the slopes: the gable of the top floor, and how far from it
 //   i1-150.3-360                 the U of a wall that has its own, in thousandths. `j` is the same for walls of the upper floor
 //   b2-240.3-120                 soil against walls of the ground floor: the wall and the height
-//   c1-50-600-350.h250.f.n~      the garage: its wall, place, width, depth, height, f(lat) or s(loped), i(nsulated) or n(ot)
+//   c1-50-600-350.h250.f.n~      the garage: its wall, place, width, depth, height, f(lat), s(loped) or l(eaning) with
+//                                its height at the house, i(nsulated) or n(ot). Then, each after a +, what it has in its walls:
+//                                +3w-120-115-140-80 is side 3, w(indow), d(oor) or g(ate), place, width, height, sill
 //   v0-150-400-300.h250.b~       the sunspace: its wall, place, width, depth, height, with outside b(linds) or n(one)
-//   p0-150-400-300.h250.s~       the pergola: the same, with s(lats), f(ull roof), c(loth), l(eaves) or n(ot counted) on it
+//   p0-150-400-300.h250.s~       a pergola, up to four of them: the same, with s(lats), f(ull roof), c(loth), l(eaves) or n(ot counted) on it
 import { shadeFits, shadeSides, type Shades } from './shades.ts'
 import { along, areaOf, boxOf, cm, floorOf, lengthOf, levels, openingsOf, sound, thickFits } from './plan-house.ts'
 import { garageFits } from './plan-garage.ts'
 import { sunspaceFits } from './plan-sunspace.ts'
-import { pergolaFits } from './plan-pergola.ts'
+import { mostPergolas, pergolaFits } from './plan-pergola.ts'
 import { openingWidths } from './plan-openings.ts'
 import { leastUpperM2 } from './plan-upper.ts'
 import type {
   Cover,
   Floor,
   Garage,
+  GarageOpening,
   Level,
   LowerRoof,
   Opening,
@@ -76,13 +79,24 @@ const byWall = (
 const thousandths = ({ u }: Floor['walls'][number]) => u && Math.round(u * 1000)
 const lowerText = ({ kind, rise, u }: LowerRoof) =>
   ['r' + (kind?.[0] ?? ''), ...(rise ? ['h' + whole(rise)] : []), ...(u ? ['u' + Math.round(u * 1000)] : [])].join('.')
-const garageText = ({ at, w, d, height, roof, insulated, assumed }: Garage, spot: number) =>
+const garageText = ({ at, w, d, height, roof, high, insulated, assumed, openings }: Garage, spot: number) =>
   [
     'c' + [spot, ...[at, w, d].map(whole)].join('-'),
     ...(height ? ['h' + whole(height)] : []),
-    ...(roof ? [roof[0]] : []),
+    ...(roof ? [roof[0] + (roof === 'lean' && high ? whole(high) : '')] : []),
     ...(insulated === undefined ? [] : [insulated ? 'i' : 'n'])
-  ].join('.') + (assumed ? '~' : '')
+  ].join('.') +
+  (assumed ? '~' : '') +
+  // A plus alone says that it has none: without one the page places a door.
+  (openings?.length
+    ? openings
+        .map(({ kind, side, at: from, w: wide, h, sill }) =>
+          ['+' + side + kind[0], ...[from, wide, h, sill].map(whole)].join('-')
+        )
+        .join('')
+    : openings
+      ? '+'
+      : '')
 const sunspaceText = ({ at, w, d, height, blinds, assumed }: Sunspace, spot: number) =>
   [
     'v' + [spot, ...[at, w, d].map(whole)].join('-'),
@@ -97,7 +111,7 @@ const pergolaText = ({ at, w, d, height, cover, assumed }: Pergola, spot: number
   ].join('.') + (assumed ? '~' : '')
 /** One text for one plan. */
 export function planText(plan: Plan): string {
-  const { upper, lower, garage, sunspace, pergola, open } = plan,
+  const { upper, lower, garage, sunspace, pergolas = [], open } = plan,
     { x0, y0 } = boxOf(plan.pts),
     ground = round(plan),
     above = upper && round(upper),
@@ -128,7 +142,7 @@ export function planText(plan: Plan): string {
     ...(soil ? ['b' + soil] : []),
     ...(garage ? [garageText(garage, ground.spots.get(garage.wall)!)] : []),
     ...(sunspace ? [sunspaceText(sunspace, ground.spots.get(sunspace.wall)!)] : []),
-    ...(pergola ? [pergolaText(pergola, ground.spots.get(pergola.wall)!)] : []),
+    ...pergolas.map(item => pergolaText(item, ground.spots.get(item.wall)!)),
     ...levels.filter(name => plan.placed.includes(name)).map(level)
   ].join('_')
 }
@@ -219,16 +233,27 @@ function readInsulation(text: string, walls: Plan['walls']) {
     here.u = u
   }
 }
-function readGarage(text: string, walls: number): Garage {
+function readGarageOpening(text: string): GarageOpening {
+  const [, side, kind, at, w, h, sill] = /^([0-3])([wdg])-(\d{1,4})-(\d{2,3})-(\d{2,3})-(\d{1,3})$/.exec(text) ?? []
+  check(side)
+  return {
+    kind: kind === 'w' ? 'window' : kind === 'd' ? 'door' : 'gate',
+    ...{ side: Number(side), at: metric(at), w: metric(w), h: metric(h), sill: metric(sill) }
+  }
+}
+function readGarage(section: string, walls: number): Garage {
+  const [text, ...openings] = section.split('+')
   const [, wall, at, w, d, height, roof, insulated, assumed] =
-    /^c(\d)-(-?\d{1,4})-(\d{3,4})-(\d{3,4})(?:\.h(\d{3}))?(?:\.([fs]))?(?:\.([in]))?(~?)$/.exec(text) ?? []
+    /^c(\d)-(-?\d{1,4})-(\d{3,4})-(\d{3,4})(?:\.h(\d{3}))?(?:\.([fs]|l\d{0,3}))?(?:\.([in]))?(~?)$/.exec(text) ?? []
   check(wall && Number(wall) < walls)
   const garage: Garage = {
     ...{ wall: 'm' + wall, at: metric(at), w: metric(w), d: metric(d) },
     ...(height ? { height: metric(height) } : {}),
-    ...(roof ? { roof: roof === 'f' ? 'flat' : 'sloped' } : {}),
+    ...(roof ? { roof: roof === 'f' ? 'flat' : roof === 's' ? 'sloped' : 'lean' } : {}),
+    ...(roof?.length > 1 ? { high: metric(roof.slice(1)) } : {}),
     ...(insulated ? { insulated: insulated === 'i' } : {}),
-    ...(assumed ? { assumed: true } : {})
+    ...(assumed ? { assumed: true } : {}),
+    ...(openings.length ? { openings: openings.filter(Boolean).map(readGarageOpening) } : {})
   }
   check(garageFits(garage))
   return garage
@@ -265,11 +290,12 @@ function readOpen(text: string, walls: number): OpenRooms {
   check(wall && Number(wall) < walls)
   return { wall: 'm' + wall, far: metric(far), ...(assumed ? { assumed: true } : {}) }
 }
-/** What stands against the house: the garage, the sunspace or the pergola. */
+/** What stands against the house: the garage, the sunspace or a pergola. */
 function readBeside(plan: Plan, section: string) {
   const count = plan.walls.length
   if (section[0] === 'v' && !plan.sunspace) plan.sunspace = readSunspace(section, count)
-  else if (section[0] === 'p' && !plan.pergola) plan.pergola = readPergola(section, count)
+  else if (section[0] === 'p' && (plan.pergolas?.length ?? 0) < mostPergolas)
+    (plan.pergolas ??= []).push(readPergola(section, count))
   else {
     check(section[0] === 'c' && !plan.garage)
     plan.garage = readGarage(section, count)
@@ -312,6 +338,6 @@ export function readPlan(text: string): Plan {
     list.forEach((item, i) => floor.openings.push(readOpening(item, level, level[0] + i, floor.walls.length)))
   }
   // Which windows stand behind the one and under the other is known only once they have their places.
-  check((!plan.sunspace && !plan.pergola) || plan.placed.includes('ground'))
+  check((!plan.sunspace && !plan.pergolas) || plan.placed.includes('ground'))
   return plan
 }

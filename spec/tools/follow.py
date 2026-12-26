@@ -42,7 +42,7 @@ AIR_UNIT = 'pipes-to-an-air-handling-unit'
 # What runs for the rooms, which are no network although they have pipes, and for the heaters
 ROOMS, GENERATION = 'heating-and-cooling-need', 'generation-control'
 # In these the run is a step of the tank or a place for a heater, and no service
-OF_ONE_TANK = {'tank-zones', 'tank-losses', 'exchanger-of-a-tank-heater', 'tank-temperature-at-the-exchanger', 'tank-warmed-through-pipes'}
+OF_ONE_TANK = {'tank-zones', 'tank-losses', 'tank-zones-of-two-sizes', 'tank-losses-of-two-sizes', 'exchanger-of-a-tank-heater', 'tank-temperature-at-the-exchanger', 'tank-warmed-through-pipes'}
 
 
 def listed(value):

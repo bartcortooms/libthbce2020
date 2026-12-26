@@ -4,13 +4,14 @@ import { field as typeIn } from './field.ts'
 import { h } from './live.ts'
 import { cross } from './controls.ts'
 import { steps } from './changes.ts'
-import { fixed, L, n } from './i18n.ts'
+import { fixed, L, lower, n } from './i18n.ts'
 import { state } from './store.ts'
 import { backOf, onCompass } from './own.ts'
 import { shifted, shiftKey, shiftQuestion, wayChoice } from './own-neighbour.ts'
 import { addGarage, garagePanel } from './plan-garage-panel.ts'
 import { openFields } from './plan-open-panel.ts'
 import { addPergola, pergolaPanel } from './plan-pergola-panel.ts'
+import { mostPergolas } from './plan-pergola.ts'
 import { addSunspace, sunspacePanel } from './plan-sunspace-panel.ts'
 import {
   indexOf,
@@ -367,9 +368,9 @@ function shiftOf(plan: Floor, i: number) {
     way && h('div.planLine', h('span'), way)
   ]
 }
-/** What can be put against this wall: one of each in the whole house. */
+/** What can be put against this wall: one garage and one sunspace in the whole house, and one pergola before each wall. */
 function besideHere(id: string, soil: boolean) {
-  const { garage, sunspace, pergola } = seen().plan
+  const { garage, sunspace, pergolas = [] } = seen().plan
   return [
     garage
       ? null
@@ -382,7 +383,7 @@ function besideHere(id: string, soil: boolean) {
           () => addSunspace(id),
           'link'
         ),
-    pergola
+    pergolas.length >= mostPergolas || pergolas.some(({ wall }) => wall === id)
       ? null
       : button(L('Pergola contre ce mur', 'Pergola against this wall'), 'pergola-here', () => addPergola(id), 'link')
   ]
@@ -591,19 +592,33 @@ const sunspaceLine = ({ sunspace }: Plan) =>
         )
       : button(L('Ajouter', 'Add'), 'sunspace-add', () => addSunspace())
   )
-const pergolaLine = ({ pergola }: Plan) =>
-  h(
-    'div.planLine',
-    h('span', h('b', 'Pergola'), L(', devant des fenêtres', ', before windows')),
-    pergola
-      ? button(
+/** Each pergola by its size and its wall, then the way to one more. */
+const pergolaLines = (plan: Plan) => {
+  const { pergolas = [] } = plan
+  return [
+    ...pergolas.map((pergola, at) =>
+      h(
+        'div.planLine',
+        h('span', h('b', 'Pergola'), ', ' + lower(wallName(plan, indexOf(plan, pergola.wall)))),
+        button(
           `${metres(pergola.w)} × ${metres(pergola.d)} m`,
-          'pergola-open',
-          () => goTo({ chosen: { kind: 'pergola' } }),
+          'pergola-open' + (at || ''),
+          () => goTo({ chosen: { kind: 'pergola', at } }),
           pergola.assumed ? 'setting.guess' : 'setting'
         )
-      : button(L('Ajouter', 'Add'), 'pergola-add', () => addPergola())
-  )
+      )
+    ),
+    pergolas.length < mostPergolas
+      ? h(
+          'div.planLine',
+          pergolas.length
+            ? h('span', L('Une autre pergola', 'Another pergola'))
+            : h('span', h('b', 'Pergola'), L(', devant des fenêtres', ', before windows')),
+          button(L('Ajouter', 'Add'), 'pergola-add', () => addPergola())
+        )
+      : null
+  ]
+}
 /** One thickness for the whole house. It says nothing of the insulation, which has its own question. */
 const thickLine = (plan: Plan) =>
   field(
@@ -633,7 +648,7 @@ function wholePanel(plan: Plan) {
     brief ? null : frontLine(),
     garageLine(plan),
     sunspaceLine(plan),
-    pergolaLine(plan),
+    pergolaLines(plan),
     thickLine(plan),
     guesses
       ? h(
@@ -661,9 +676,9 @@ export function panel(): Child {
     wall = wallChosen(floor)
   if (chosen?.kind === 'north') return northPanel()
   if (chosen?.kind === 'corner' && floor.pts[chosen.at]) return cornerPanel(floor, chosen.at)
-  if (chosen?.kind === 'garage' && plan.garage) return garagePanel(plan)
+  if (chosen?.kind === 'garage' && plan.garage) return garagePanel(plan, chosen.opening)
   if (chosen?.kind === 'sunspace' && plan.sunspace) return sunspacePanel(plan)
-  if (chosen?.kind === 'pergola' && plan.pergola) return pergolaPanel(plan)
+  if (chosen?.kind === 'pergola' && plan.pergolas?.[chosen.at]) return pergolaPanel(plan, chosen.at)
   if (wall >= 0) return wallPanel(floor, wall)
   return desk.upstairs ? upperPanel(state.inputs.roof) : wholePanel(plan)
 }

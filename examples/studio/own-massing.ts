@@ -4,7 +4,7 @@ import { soilOn } from './plan-soil.ts'
 import { garageOf, inSlopesOf, isJoined, levelsOf } from './own.ts'
 import { indexOf, known, openingsOf } from './plan-house.ts'
 import { usualPergola } from './plan-pergola.ts'
-import { pergolaOf, shapeMassing, soilOf, type Door, type Massing } from './model.ts'
+import { pergolasOf, shapeMassing, soilOf, type Door, type Massing } from './model.ts'
 import type { Described } from './own.ts'
 import type { Plan } from './plan-house.ts'
 
@@ -12,7 +12,7 @@ import type { Plan } from './plan-house.ts'
 function guessesIn({ own, answers, shape, plan, lower }: Described, stepped: boolean): Massing['guess'] {
   // The short questions say beside each answer what is assumed: only a drawn house has it in its picture.
   if (!plan) return
-  const { garage, sunspace, pergola, lower: said } = plan,
+  const { garage, sunspace, lower: said } = plan,
     sure = new Set(
       openingsOf(plan).flatMap(({ opening }) =>
         opening.assumed ? [] : [(opening.kind === 'roof' ? 'roof-' : opening.level) + opening.id]
@@ -27,9 +27,10 @@ function guessesIn({ own, answers, shape, plan, lower }: Described, stepped: boo
   return {
     roof: (answers.storeys !== 'slopes' && !own.roof) || (pitched && own.pitch === undefined),
     lower: Boolean(lower) && (!said?.kind || (lower!.kind === 'attic' && said.rise === undefined)),
-    garage: Boolean(garage) && Boolean(garage!.assumed || !garage!.height || !garage!.roof),
+    garage:
+      Boolean(garage) &&
+      Boolean(garage!.assumed || !garage!.height || !garage!.roof || (garage!.roof === 'lean' && !garage!.high)),
     sunspace: Boolean(sunspace?.assumed),
-    pergola: Boolean(pergola) && Boolean(pergola!.assumed || !pergola!.cover),
     walls: new Set(walls.flatMap((given, i) => (given ? [] : [i]))),
     windows: new Set(names.flatMap((name, i) => (sure.has(name) ? [] : [i])))
   }
@@ -43,6 +44,12 @@ const doorsOf = (plan: Plan): Door[] =>
       ...(assumed ? { guess: true } : {})
     }))
     .filter(({ edge }) => edge >= 0)
+/** What the calculation does not ask of the garage. */
+function garageLooks({ answers }: Described, plan: Plan) {
+  const { roof, slope, height, high } = garageOf(answers, plan),
+    { openings } = plan.garage!
+  return { slope, ...(roof === 'lean' ? { height, high } : {}), ...(openings ? { openings } : {}) }
+}
 export function describedMassing(described: Described): Massing {
   const { answers, shape, plan, lower } = described,
     massing = shapeMassing(shape),
@@ -50,9 +57,17 @@ export function describedMassing(described: Described): Massing {
   return {
     ...massing,
     ...(massing.lower && lower?.kind === 'attic' ? { lower: { rise: lower.rise } } : {}),
-    ...(massing.garage && plan ? { garage: { ...massing.garage, slope: garageOf(answers, plan).slope } } : {}),
+    ...(massing.garage && plan?.garage ? { garage: { ...massing.garage, ...garageLooks(described, plan) } } : {}),
     // Up to the floor above, of which the calculation takes the part below the ceiling.
-    ...(plan?.pergola && shape.pergolas ? pergolaOf(shape, plan.pergola.cover ?? usualPergola.cover) : {}),
+    ...(plan?.pergolas && shape.pergolas
+      ? pergolasOf(
+          shape,
+          plan.pergolas.map(({ cover, assumed }) => ({
+            cover: cover ?? usualPergola.cover,
+            guess: Boolean(assumed || !cover)
+          }))
+        )
+      : {}),
     ...(plan && shape.earth
       ? soilOf(
           shape,

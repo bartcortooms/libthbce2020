@@ -7,19 +7,8 @@ import { h, part, show as put } from './live.ts'
 import { cross } from './controls.ts'
 import type { Child } from './dom.ts'
 import { L, n } from './i18n.ts'
-import {
-  state,
-  go,
-  draw,
-  freshExample,
-  hush,
-  show,
-  putBack,
-  onScreen,
-  openHouses,
-  removeHouse,
-  rename
-} from './store.ts'
+import { freshExample, show, putBack, onScreen, openHouses, removeHouse, rename } from './house-list.ts'
+import { state, go, draw, hush } from './store.ts'
 import { changesBetween } from './changes.ts'
 import { declare, defaults, houses, siteOfDeclaration } from './model.ts'
 import { cityOf } from './weather.ts'
@@ -29,36 +18,42 @@ import { placeOf as placeOfHouse } from './options.ts'
 import { studySize } from './rsee.ts'
 import { plot, portrait } from './portrait.ts'
 import { phone, toHeadline } from './screen.ts'
+import { isDeclaration, isDescribed } from './house-kind.ts'
 import type { House, Inputs, Site } from './types.ts'
 
 /** The visitor changed nothing yet: the first house is still that of the page. */
-export const untouched = ({ inputs, before, from }: House) =>
-  !before && !from && !changesBetween(example, inputs).length
-export const nameOf = (house: House) =>
-  house.given
-    ? house.given
-    : house.origin === 'described'
-      ? L('Votre maison', 'Your house') + ((house.nth ?? 1) > 1 ? ' ' + house.nth : '')
-      : house.origin !== 'own'
-        ? house.name
-        : !isExample(house.inputs)
-          ? L('Un exemple d’avant', 'An earlier example')
-          : untouched(house)
-            ? L('La maison d’exemple', 'The example house')
-            : L('L’exemple modifié', 'The changed example')
+export const untouched = ({ inputs, start }: House) => !start && !changesBetween(example, inputs).length
+/** How the page calls a house: in the list, beside its drawing, where a few letters fit, and on the way back to it. */
+function called(house: House): Record<'name' | 'short' | 'back', string> {
+  const { given, origin, nth = 1 } = house,
+    as = (name: string, short = name, back = L('Revenir à ', 'Back to ') + name) => ({ name, short, back })
+  if (given) return as(given, given, L(`Revenir à « ${given} »`, `Back to “${given}”`))
+  if (origin === 'described') {
+    const name = L('Votre maison', 'Your house')
+    return nth > 1 ? as(name + ' ' + nth) : as(name, name, L('Revenir à votre maison', 'Back to your house'))
+  }
+  if (origin === 'link')
+    return as(
+      house.name,
+      L('Maison du lien', 'House of the link'),
+      L('Revenir à la maison du lien', 'Back to the house of the link')
+    )
+  if (origin !== 'own') return as(house.name)
+  const short = L('L’exemple', 'The example'),
+    fresh = untouched(house),
+    back = fresh
+      ? L('Revenir à l’exemple', 'Back to the example')
+      : L('Revenir à l’exemple modifié', 'Back to the changed example')
+  if (!isExample(house.inputs)) return as(L('Un exemple d’avant', 'An earlier example'), short, back)
+  return as(
+    fresh ? L('La maison d’exemple', 'The example house') : L('L’exemple modifié', 'The changed example'),
+    short,
+    back
+  )
+}
+export const nameOf = (house: House) => called(house).name
 /** The way back to a house, named after it. */
-export const backTo = (house: House) =>
-  house.given
-    ? L(`Revenir à « ${house.given} »`, `Back to “${house.given}”`)
-    : house.origin === 'described' && (house.nth ?? 1) < 2
-      ? L('Revenir à votre maison', 'Back to your house')
-      : house.origin === 'link'
-        ? L('Revenir à la maison du lien', 'Back to the house of the link')
-        : house.origin !== 'own'
-          ? L('Revenir à ', 'Back to ') + nameOf(house)
-          : untouched(house)
-            ? L('Revenir à l’exemple', 'Back to the example')
-            : L('Revenir à l’exemple modifié', 'Back to the changed example')
+export const backTo = (house: House) => called(house).back
 
 export const placeOf = (inputs: Inputs) => {
   const site = siteOfDeclaration(declare(inputs)) as Site
@@ -68,15 +63,14 @@ export const placeOf = (inputs: Inputs) => {
 export const measureOf = (inputs: Inputs) =>
   placeOfHouse(inputs) + ', ' + n(describedBy(inputs).answers.area, 0) + ' m²'
 /** What a house is, in a few words. */
-export function natureOf({ inputs, before, from, study }: House) {
-  const start = before?.inputs ?? from?.inputs,
-    count = start ? changesBetween(start, inputs).length : 0
+export function natureOf({ inputs, start, study }: House) {
+  const count = start ? changesBetween(start.inputs, inputs).length : 0
   const what =
     study?.json === inputs.json
       ? L('Étude RE2020 · enveloppe, ', 'RE2020 study · envelope, ') + studySize(study)
-      : inputs.example === 'custom'
+      : isDeclaration(inputs)
         ? L('Déclaration, ', 'Declaration, ') + placeOf(inputs)
-        : inputs.example === 'mine'
+        : isDescribed(inputs)
           ? measureOf(inputs) + (isEstimate(inputs) ? ' · ' + assumedWords(inputs) : '')
           : houses().find(([id]) => id === inputs.example)![1] + L(' à ', ' in ') + cityOf(inputs.zone)
   return (
@@ -107,7 +101,7 @@ export function fileNameOf({ inputs, study, given }: House) {
       '-' +
       zone
     )
-  if (inputs.example === 'custom') return L('atelier-declaration-', 'atelier-declaration-') + zone
+  if (isDeclaration(inputs)) return L('atelier-declaration-', 'atelier-declaration-') + zone
   return [
     'atelier',
     isExample(inputs) ? L('exemple', 'example') : plainName(houses().find(([id]) => id === inputs.example)![1]),
@@ -144,23 +138,14 @@ export const entrySheet = (): Child => [
 ]
 const way = (title: string, words: string, button: Child) =>
   h('div.way', h('div.wayText', h('h3', title), h('p', words)), h('div.wayButtons', button))
-/** The name of a house beside its drawing, where a few letters fit. */
-const shortName = (house: House) =>
-  house.given
-    ? house.given
-    : house.origin === 'own'
-      ? L('L’exemple', 'The example')
-      : house.origin === 'link'
-        ? L('Maison du lien', 'House of the link')
-        : nameOf(house)
 /** What tells it from the other: what was changed, or its place and size. */
-function shortNature({ inputs, before, from, study }: House) {
+function shortNature({ inputs, start, study }: House) {
   if (study?.json === inputs.json) return L('étude RE2020', 'RE2020 study')
-  if (inputs.example === 'custom') return L('déclaration', 'declaration')
+  if (isDeclaration(inputs)) return L('déclaration', 'declaration')
   if (isExample(inputs))
     return changesBetween(example, inputs).length ? L('modifié', 'changed') : L('à ', 'in ') + cityOf(inputs.zone)
-  if (inputs.example === 'mine') return n(describedBy(inputs).answers.area, 0) + ' m²'
-  return changesBetween(before?.inputs ?? from?.inputs ?? defaults, inputs).length
+  if (isDescribed(inputs)) return n(describedBy(inputs).answers.area, 0) + ' m²'
+  return changesBetween(start?.inputs ?? defaults, inputs).length
     ? L('modifié', 'changed')
     : L('à ', 'in ') + cityOf(inputs.zone)
 }
@@ -194,9 +179,27 @@ const Naming = ({ house, done }: { house: House; done: () => void }) => {
     h('button.second', { type: 'submit', 'data-key': 'house-named' }, L('Renommer', 'Rename'))
   )
 }
+const pencil = () =>
+  h(
+    'svg',
+    { viewBox: '0 0 16 16', width: 15, height: 15, 'aria-hidden': 'true' },
+    h('path', { d: 'M3 13l.7-3L11 2.7l2.3 2.3L6 12.3z M9.5 4.2l2.3 2.3' })
+  )
+const tool = (key: string, words: string, house: House, then: () => void, sign: Child) =>
+  h(
+    'button.close',
+    {
+      type: 'button',
+      'data-key': key,
+      'aria-label': words + L(' : ', ': ') + nameOf(house),
+      title: words,
+      onclick: then
+    },
+    sign
+  )
 /** The list, built when it is open: every house has its drawing. */
 const HouseList = ({ close }: { close: () => void }) => {
-  const [naming, name] = useState(false),
+  const [naming, name] = useState<number>(),
     here = onScreen().id,
     all = openHouses(),
     first = all.find(({ id }) => !id)!,
@@ -209,23 +212,41 @@ const HouseList = ({ close }: { close: () => void }) => {
       h('button.link', { type: 'button', 'data-key': key, onclick: then }, words),
     /** What can be done with the house on screen stands under it. */
     acts = (house: House) =>
-      house.id !== here
-        ? null
-        : naming
-          ? part(Naming, { house, done: () => name(false) })
-          : h(
+      house.id && house.id === naming
+        ? part(Naming, { house, done: () => name(undefined) })
+        : house.id === here && isDescribed(state.inputs) && !state.describing
+          ? h(
               'div.houseMore',
-              state.inputs.example === 'mine' && !state.describing
-                ? small(
-                    'own',
-                    isExample(state.inputs)
-                      ? L('Changer son plan', 'Change its plan')
-                      : L('Modifier la description', 'Edit the description'),
-                    act(openMine)
-                  )
-                : null,
-              house.id ? small('house-rename', L('Renommer', 'Rename'), () => name(true)) : null
+              small(
+                'own',
+                isExample(state.inputs)
+                  ? L('Changer son plan', 'Change its plan')
+                  : L('Modifier la description', 'Edit the description'),
+                act(openMine)
+              )
+            )
+          : null,
+    /** A new name, or off the list: at the end of the row of every house of the visitor. */
+    tools = (house: House) =>
+      house.id
+        ? h(
+            'span.houseTools',
+            tool(
+              house.id === here ? 'house-rename' : 'rename-' + house.id,
+              L('Renommer', 'Rename'),
+              house,
+              () => name(house.id),
+              pencil()
             ),
+            tool(
+              'remove-' + house.id,
+              L('Retirer de la liste', 'Remove from the list'),
+              house,
+              () => removeHouse(house.id),
+              '✕'
+            )
+          )
+        : null,
     row = (house: House) =>
       h(
         'li',
@@ -242,22 +263,10 @@ const HouseList = ({ close }: { close: () => void }) => {
           h(
             'span',
             h('b', nameOf(house)),
-            h('small', house.inputs.example === 'mine' ? measureOf(house.inputs) : natureOf(house))
+            h('small', isDescribed(house.inputs) ? measureOf(house.inputs) : natureOf(house))
           )
         ),
-        house.id
-          ? h(
-              'button.close',
-              {
-                type: 'button',
-                'data-key': 'remove-' + house.id,
-                'aria-label': L('Retirer de la liste : ', 'Remove from the list: ') + nameOf(house),
-                title: L('Retirer de la liste', 'Remove from the list'),
-                onclick: () => removeHouse(house.id)
-              },
-              '✕'
-            )
-          : null,
+        tools(house),
         acts(house),
         house.id || untouched(house)
           ? null
@@ -324,7 +333,7 @@ const HouseMenu = () => {
       h(
         'span',
         h('span.unseen', L('La maison : ', 'The house: ')),
-        h('b', shortName(house)),
+        h('b', called(house).short),
         h('small', shortNature(house))
       )
     ),

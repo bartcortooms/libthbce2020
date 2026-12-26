@@ -28,7 +28,7 @@ Th-BCE 2020 is the official French method for the energy use and the summer comf
 ## What is checked, and what is not
 
 <!-- extent: written by tools/coverage.py -->
-It has 356 components. They cite 2,856 of the 3,387 numbered equations of the Annexe, and most of the others repeat one of these or need no calculation. [COVERAGE.md](COVERAGE.md) goes through the sheets, and says [what is not there yet](COVERAGE.md#what-a-project-needs-that-is-not-there-yet).
+It has 358 components. They cite 2,856 of the 3,387 numbered equations of the Annexe, and most of the others repeat one of these or need no calculation. [COVERAGE.md](COVERAGE.md) goes through the sheets, and says [what is not there yet](COVERAGE.md#what-a-project-needs-that-is-not-there-yet).
 <!-- end -->
 
 | Question | Answer |
@@ -39,7 +39,7 @@ It has 356 components. They cite 2,856 of the 3,387 numbered equations of the An
 | Are our choices right? | **Not known.** Where the text is unclear we chose, mostly without an official answer. [DOUBTS.md](DOUBTS.md) has the choices with evidence for another answer |
 | Did an engineer check it? | **No review by a person is recorded.** All agents are language models of one family, so they can share a mistake |
 | Does it give the results of the official engine? | **Not compared.** No result here has been set beside one of the engine |
-| Is it the law of today? | It follows the edition of 19 March 2026. **An order of 4 November 2026 changes the Annexe and is not in it**, see [STATUS.md](STATUS.md) |
+| Is it the law of today? | It follows the edition of 19 March 2026. An order of 4 November 2026 changes the Annexe afterwards. It concerns only radiators with computers and changes no formula. The component for them follows it, see [STATUS.md](STATUS.md#the-edition) |
 
 ## The text and the official engine
 
@@ -49,7 +49,7 @@ This describes the published text, not the calculation engine that the CSTB make
 - We follow a clear printed formula even where we suspect a misprint, unless another official passage contradicts it, it cannot be calculated, or its result is impossible. The engine may have the correction and not the text, or an error of its own.
 - The ministry lists the [versions of the engine](https://rt-re-batiment.developpement-durable.gouv.fr/gestion-des-versions-du-moteur-de-calcul-th-bce-a688.html), without saying what changed in the calculation. We found no public list of corrections to the text (searched on 23 December 2026).
 
-So "correct by this specification" means faithful to the text as we read it. To come closer to the engine, try the other options of the readings. Which of them the engine follows is a separate question: the answer belongs in a list beside this specification, with the evidence for each option, and does not change a component. That list does not exist yet. [Validation](../docs/validation.md#known-differences-from-the-regulatory-engine) has the differences that we know or suspect for the library in this repository.
+So "correct by this specification" means faithful to the text as we read it. To come closer to the engine, try the other options of the readings. Which of them the engine follows is a separate question: the answer belongs in a list beside this specification, with the evidence for each option, and does not change a component. That list is [Which readings do official results fit?](../docs/readings-and-results.md), and for most readings it says “not known”. [Validation](../docs/validation.md#known-differences-from-the-regulatory-engine) has the differences that we know or suspect for the library in this repository.
 
 ## Readings
 

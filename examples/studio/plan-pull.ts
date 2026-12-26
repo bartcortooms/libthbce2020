@@ -1,17 +1,16 @@
 // Pulling and nudging on the plan: walls, corners, openings and the north, by mouse, by finger and with the arrow keys.
 import { settleBeside } from './plan-sunspace.ts'
 import { draw, state } from './store.ts'
-import { along, cm, cutCorner, indexOf, lengthOf, outward, pullWall, Refused, sideOf } from './plan-house.ts'
+import { againstOf, along, cm, cutCorner, indexOf, lengthOf, outward, pullWall, Refused, sideOf } from './plan-house.ts'
 import { settleGarage } from './plan-garage.ts'
 import { keepOn } from './plan-openings.ts'
 import { dial, frame, takesOpenings, underRoof } from './plan-sheet.ts'
 import { answerHere, change, changeOpenings, desk, goTo, keep, roomNow, seen, tried } from './plan-state.ts'
 import { leastStep } from './plan-upper.ts'
 import { describedBy } from './own.ts'
-import type { Floor, Opening, XY } from './plan-house.ts'
+import type { Against, Floor, Opening, XY } from './plan-house.ts'
 
 /** What stands against a wall from outside. */
-type Against = 'garage' | 'sunspace' | 'pergola'
 type Grab = 'wall' | 'corner' | 'opening' | Against | 'north'
 const against = (kind: string): kind is Against => kind === 'garage' || kind === 'sunspace' || kind === 'pergola'
 const tenth = (value: number) => Math.round(value * 10) / 10
@@ -19,7 +18,11 @@ export function choose(kind: Grab, id: string) {
   desk.refused = undefined
   desk.field = undefined
   desk.chosen =
-    kind === 'corner' ? { kind, at: Number(id) } : kind === 'north' || against(kind) ? { kind } : { kind, id }
+    kind === 'corner' || kind === 'pergola'
+      ? { kind, at: Number(id) }
+      : kind === 'north' || kind === 'garage' || kind === 'sunspace'
+        ? { kind }
+        : { kind, id }
 }
 /** Rooms under the slopes face a cardinal point; the plan of another house turns by five degrees. */
 const turnStep = () => (seen().described.answers.storeys === 'slopes' ? 90 : 5)
@@ -122,14 +125,14 @@ function pulledTo({ kind, id, from, plan }: Drag, to: XY) {
     }, true)
   }
   if (against(kind)) {
-    const { wall, at, w } = plan[kind]!,
+    const { wall, at, w } = againstOf(plan, kind, Number(id))!,
       { i, u } = wallAt(plan, to, wall, (floor, k) => !floor.walls[k].joined),
       home = indexOf(plan, wall),
       [ax, ay] = plan.pts[home],
       t = along(plan, home),
       grip = i === home ? (from[0] - ax) * t[0] + (from[1] - ay) * t[1] - at : w / 2
     return tried(next => {
-      const item = next[kind]!
+      const item = againstOf(next, kind, Number(id))!
       Object.assign(item, { wall: next.walls[i].id, at: tenth(u - grip) })
       delete item.assumed
       settleGarage(next)
@@ -162,7 +165,8 @@ export function remove(kind: string, id: string) {
   desk.chosen = undefined
   if (against(kind))
     change((_, plan) => {
-      delete plan[kind]
+      if (kind === 'pergola') plan.pergolas?.splice(Number(id), 1)
+      else delete plan[kind]
     })
   if (kind === 'opening')
     changeOpenings(plan => {
@@ -199,9 +203,9 @@ function nudge(kind: Grab, id: string, dx: number, dy: number) {
       { pitch } = roomNow()
     item.sill = cm(item.sill - (dx * nx + dy * ny) * Math.tan((pitch * Math.PI) / 180))
   }
-  if (against(kind) && plan[kind])
+  if (against(kind) && againstOf(plan, kind, Number(id)))
     change((_, next) => {
-      slide(next[kind]!)
+      slide(againstOf(next, kind, Number(id))!)
       settleGarage(next)
       settleBeside(next)
     })

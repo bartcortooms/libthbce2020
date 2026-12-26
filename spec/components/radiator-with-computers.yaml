@@ -12,9 +12,9 @@ summary: >
   This component returns the heat given, the electricity that counts and the electricity that does not.
 how_often: { is: hour }
 how_to_use: >
-  Run it once per hour for a number of equal radiators together, after generation-control (or demand-on-one-of-several-heaters) for heating. It is for the Q.rad of the maker Qarnot Computing only, and only in a zone without cooling (p. 1663).
+  Run it once per hour for a number of equal radiators together, after generation-control (or demand-on-one-of-several-heaters) for heating. It is for two products only, the Q.rad of Qarnot Computing and, since the order of 4 November 2026, the RCE of Hestiia. Take the data of the one that is installed. It holds only in a zone without cooling (p. 1663).
   It takes the place of joule-generator. Its heat, its electricity Q_cef_1_50 and phi_vc go where those of an electric radiator go. Radiators of another kind in the same house are another heater or another generation.
-  The radiator is also an emitter. Page 1667 fixes its data for equivalent-emitter-of-a-group: convection radiant-on-wall, spatial_source class with class_em B3, temporal_source default with full_stop no, and Id_detection_presence 0. It has no fan (GestVCV 0). The page leaves no room for a certified value. No water flows to it, so its networks are the fictitious ones of electric radiators (p. 664).
+  The radiator is also an emitter. Page 1667 fixes a part of its data for equivalent-emitter-of-a-group: convection radiant-on-wall, spatial_source class with class_em B3, and no fan (GestVCV 0). The variation in time, the full stop and the presence detection follow from the certificate of the radiator, by article 1, 5° of the order of 4 November 2026 (NOR VLOL2628609A), which is not in the PDF named above. Without proof they are temporal_source default, full_stop no and Id_detection_presence 0, the values that p. 1667 still prints as fixed. See the reading certified-before-it-was-converted. No water flows to it, so its networks are the fictitious ones of electric radiators (p. 664).
   W_non_compte is electricity that no result of the method contains. It is shown so that the balance can be followed. Do not add it to anything.
   The sheet lists the temperature of the room as an input (p. 1664) and never uses it. It has no input for the season: that one is ours. For the auxiliaries of the heater see the reading standby-as-an-auxiliary.
 
@@ -98,6 +98,20 @@ readings:
       Page 1669 says that it is not counted in the regulatory calculation, and p. 1667 calls it free, because it belongs to a useful calculation. Equations 2518 and 2519 add up the uses of the building and the plug loads, and Eq. 2527 compares the panels with that sum.
       Against it, the computers stand in the building, and neither sheet names the other.
     status: The text itself settles it.
+  certified-before-it-was-converted:
+    kind: wording
+    question: An ordinary electric radiator has a certificate and is then turned into one with computers. Does the certificate still count?
+    where: 'Article 1, 5° e of the order of 4 November 2026, which adds to p. 1667'
+    options:
+      certificate-is-lost:
+        says: No. Only a certificate of the whole radiator with its computers counts. Otherwise take the values without proof.
+      certificate-stays:
+        says: Yes. The values of the certificate of the ordinary radiator are entered.
+        effect: elsewhere
+        in: caller
+    chosen: certificate-is-lost
+    because: 'The sentence prints « n’est considéré comme » without « pas », so a word is missing. The words before it ask for a certificate of the whole system, and only the negative sense explains why the converted radiator is named as a case apart.'
+    status: Read in the official text of the order on 26 December 2026. No correction of it known.
   computers-without-a-demand:
     kind: wording
     question: Can the computers work, and warm the room, while nobody asks for heat?
@@ -109,7 +123,7 @@ readings:
         says: Yes, for example in summer. That heat would then be missing in the calculation of the summer comfort.
         effect: not-calculated
     chosen: never
-    because: Page 1667 says that the radiator only becomes active when there is a need for heating, and p. 1663 that the processors follow the temperature that is wanted. The user can put it on standby by hand (p. 1663), but nothing in the calculation does. Heat that comes a little too late or too long is in the variation in time of the emitter, which p. 1667 fixes as that of one that cannot stop completely.
+    because: Page 1667 says that the radiator only becomes active when there is a need for heating, and p. 1663 that the processors follow the temperature that is wanted. The user can put it on standby by hand (p. 1663), but nothing in the calculation does. Heat that comes a little too late or too long is in the variation in time of the emitter, which without a certificate is that of one that cannot stop completely (p. 1667).
     status: The text itself settles it.
   demand-below-the-standby:
     kind: wording

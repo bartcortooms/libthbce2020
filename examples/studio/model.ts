@@ -3,7 +3,7 @@
 import { withFans } from './fans.ts'
 import type { Colour } from './colours.ts'
 import { shadesOf, type Shades } from './shades.ts'
-import type { Cover } from './plan-house.ts'
+import type { Cover, GarageOpening } from './plan-house.ts'
 import { exampleShell, exampleDrawing, examplePitched, exampleAttic, isShaped, measureShape } from '../../dist/index.js'
 import { L } from './i18n.ts'
 import { siteOfZone } from './weather.ts'
@@ -298,14 +298,24 @@ export interface Massing {
   first?: number
   /** An upper floor with walls of its own. Its edges and windows are counted on from those below. */
   upper?: Massing & { first: number }
+  /** How high its walls are at each corner, under one slope. */
+  tops?: readonly number[]
   /** What covers the ground floor beside it, if anything: a flat roof, or slopes that rise by some metres against the upper floor. */
   lower?: { rise?: number }
   /** An unheated garage: its corners, counterclockwise from the house, the slope of its roof, and whether rooms stand on it. */
-  garage?: { corners: Point[]; height: number; slope: number; under?: boolean }
+  garage?: {
+    corners: Point[]
+    height: number
+    slope: number
+    under?: boolean
+    /** Under one slope: how high it is against the house. */
+    high?: number
+    openings?: GarageOpening[]
+  }
   /** An unheated sunspace: its corners, counterclockwise from the house, and its height at the house and at its front. */
   sunspace?: { corners: Point[]; height: number; front: number }
-  /** A pergola: its corners, counterclockwise from the house, the underside of its cover, and what lies on it. */
-  pergola?: { corners: Point[]; height: number; cover: Cover }
+  /** The pergolas, each with its corners, counterclockwise from the house, the underside of its cover, and what lies on it. `guess` is one that nobody confirmed. */
+  pergolas?: { corners: Point[]; height: number; cover: Cover; guess?: boolean }[]
   /** The ground against walls of the ground floor and against the garage. */
   soil?: Strip[]
   /** What nobody said of the house. It is drawn in grey. Walls go by the number of their edge. */
@@ -314,7 +324,6 @@ export interface Massing {
     lower?: boolean
     garage?: boolean
     sunspace?: boolean
-    pergola?: boolean
     walls?: ReadonlySet<number>
     windows?: ReadonlySet<number>
   }
@@ -441,20 +450,20 @@ function sunspaceOf(shape: HouseShape): Pick<Massing, 'sunspace'> {
     }
   }
 }
-/** The pergola on the ground floor, with what the drawing says is on it. */
-export function pergolaOf(shape: HouseShape, cover: Cover): Pick<Massing, 'pergola'> {
-  const pergola = shape.pergolas![0]
-  return {
-    pergola: {
-      ...boxOn(
-        shape,
-        shape.sides.findIndex(({ id }) => id === pergola.sideId),
-        pergola
-      ),
-      cover
-    }
-  }
-}
+/** The pergolas on the ground floor, with what the drawing says of each. */
+export const pergolasOf = (
+  shape: HouseShape,
+  said: readonly { cover: Cover; guess: boolean }[]
+): Pick<Massing, 'pergolas'> => ({
+  pergolas: shape.pergolas!.map((pergola, i) => ({
+    ...boxOn(
+      shape,
+      shape.sides.findIndex(({ id }) => id === pergola.sideId),
+      pergola
+    ),
+    ...said[i]
+  }))
+})
 const garageBox = (shape: HouseShape) => ({
   ...boxOn(
     shape,
