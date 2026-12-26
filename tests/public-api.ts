@@ -1,7 +1,7 @@
 // Compile as a client against the built package's public declarations only.
 import {
   withBbioProfile, bbioProfileOf, type BbioProfile, withComfortProfile, comfortProfileOf, type ComfortProfile, type DhCalculationBasis,
-  type Shell, type ShellDrawing, type BbioFiling, exampleShell, exampleFloorCet, exampleVariableFlow, exampleLogs, exampleAirUnit, exampleCombi, exampleGasWater, exampleSolarWater, type SolarWaterHeaterPeriod, compileShell, authorBioclimatic,
+  type Shell, type ShellDrawing, type BbioFiling, exampleShell, exampleFloorCet, exampleVariableFlow, exampleLogs, exampleAirUnit, exampleCombi, exampleGasWater, exampleSolarWater, exampleExtractWater, type SolarWaterHeaterPeriod, compileShell, authorBioclimatic,
   exampleHouse, exampleFloorCooling, exampleGroundSource, exampleFloorPv, exampleDrawing, exampleAttic, examplePitched,
   exampleCollective, exampleBbioParts, simulateBbioParts, teachingClimate, siteOf, compile, tryCompile, exampleShading,
   prepareAirWaterHeating, type AirWaterHeatingProduct, type AirWaterHeatingResult, type HeatingPoint,
@@ -58,7 +58,7 @@ export async function inspect() {
   const site: Climate = teachingClimate(siteOf(example))
   const designs: Array<House | Drawing> = [example, exampleHouse('air-air'), exampleHouse('pellet'),
     exampleHouse('gas'), exampleHouse('electric-pv'), exampleHouse('double-flow'), exampleHouse('air-water'),
-    exampleDrawing(), examplePitched(), exampleAttic(), exampleFloorCooling(), exampleFloorPv(), exampleFloorCet(), exampleLogs(), exampleAirUnit(), exampleCombi(), exampleGasWater(), exampleSolarWater(), exampleVariableFlow(), exampleGroundSource()]
+    exampleDrawing(), examplePitched(), exampleAttic(), exampleFloorCooling(), exampleFloorPv(), exampleFloorCet(), exampleLogs(), exampleAirUnit(), exampleCombi(), exampleGasWater(), exampleSolarWater(), exampleExtractWater(), exampleVariableFlow(), exampleGroundSource()]
   const studies: Study[] = designs.map(d => compile(d, site))
   const first = studies[0]!
   const full: StudyDeclaration = declaration(first)

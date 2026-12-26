@@ -48,7 +48,7 @@ describe('the exchanger between a heater and a tank', () => {
     near(exchangerOf(given).effectiveUa, wanted.UA_hx, 'UA_hx')
   })
 
-  // The function of the library is for one machine that works in this hour. It has no limit of a source, so it gets the power that the source leaves.
+  // The function of the library is for one machine that works in this hour. It works on outdoor air here, so it gets the power that the source leaves.
   const powerOf = g => g.source_limitee === 'limited' ? Math.min(g.P_max, g.Pfou_source_amont_maxi) : g.P_max
   it.each(calculated.filter(({ given: g }) => g.R_dim === 1 && powerOf(g) > 0))('$id, temperature', ({ given: g, expect: wanted }) => {
     const { condenser, requestedEnergy } = calculateThermodynamicWaterHeaterHour(machineOf(powerOf(g)), {

@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import { URL } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { calculateAirToAirHeatPumpHour, prepareAirToAirHeatPump } from '../dist/method/core/generation/air-to-air-heat-pump.js'
-import { prepareThermodynamicWaterHeaterGenerator } from '../dist/method/core/generation/ecs-only-air-heat-pump.js'
+import { calculateThermodynamicWaterHeaterHour, prepareThermodynamicWaterHeaterGenerator } from '../dist/method/core/generation/ecs-only-air-heat-pump.js'
 
 const { cases } = JSON.parse(readFileSync(new URL('../spec/vectors/heat-pump-air-source.json', import.meta.url), 'utf8'))
 const accepted = cases.filter(item => !item.readings && item.expect !== 'refused')
@@ -37,8 +37,22 @@ describe('the temperature of the air that a heat pump draws on', () => {
     expect(hour.upstreamAirC).toBe(wanted.theta_amont)
   })
 
+  it.each(from('extract'))('agrees on $id', ({ given, expect: wanted }) => {
+    const pump = prepareThermodynamicWaterHeaterGenerator({
+      ...NAMES, kind: 'EXTERIOR_AIR_THERMODYNAMIC_WATER_HEATER', service: 'ECS', upstreamSource: 'EXTRACT_AIR', ducting: 'NON_DUCTED', identicalMachines: 1,
+      idleRatio: { status: 'SOURCE_DEFAULT' }, compressorControl: 'ON_OFF', seasonalOperation: 'ALL_YEAR',
+      extractedAir: { outsideDuctResistanceM2KPerW: 1, ductAmbientReductionFactor: 1, lowestOutletC: 'NONE' },
+      ecs: { kind: 'AIR_EXTRACT_WATER_ECS', service: 'ECS', limits: { selector: 'NONE' }, performance: { kind: 'SOURCE_DEFAULT_COP', absorbedPowerPivotW: 300 } }
+    })
+    const hour = calculateThermodynamicWaterHeaterHour(pump, {
+      ...NAMES, service: 'ECS', storageAssemblyId: 'tank', endHour: 1, outdoorAirC: given.theta_ext, exchangerViewC: 45, requestedEnergy: 100, called: true,
+      condenserTransferCoefficient: 1000, extractedAir: { temperatureC: given.T_air_extrait, massFlowKgPerS: 0.03 }
+    })
+    expect(hour.extractedAir.temperatureC).toBe(wanted.theta_amont)
+  })
+
   // The library has no other source. It must refuse one.
-  it.each([['unheated-space', 'AMBIENT_AIR'], ['extract', 'EXTRACT_AIR']])('is not calculated for %s', (air, source) => {
+  it.each([['unheated-space', 'AMBIENT_AIR']])('is not calculated for %s', (air, source) => {
     expect(from(air).length).toBeGreaterThan(0)
     expect(() => waterHeater(source)).toThrow(/upstreamSource/)
   })

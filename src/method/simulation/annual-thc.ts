@@ -2,6 +2,7 @@ import { requireHourlyColdWaterTemperature } from '../core/climate/weather-sourc
 import { recordEnergyHour, type EnergyTrace } from './energy-hour.js';
 import { prepareAirWaterHeatingTrace } from './air-water-heating-hour.js';
 export type { AirWaterHeatingHour, EnergyHour, EnergyService, EnergyTrace, StorageHour } from './energy-hour.js';
+import type { ExtractedAirHour } from '../core/ventilation/extracted-air.js';
 import type { ThCHeatingStepResult } from '../core/thermal-model/thc-heating-step.js';
 import type { ResidentialFuelAnnualEnergy } from '../indicators/cep/residential-carrier-cep.js';
 import { residentialResultTopology } from './residential-result-topology.js';
@@ -535,6 +536,8 @@ export interface ThermodynamicWaterHeaterPeriod {
   idleHours: number;
   /** Hours with a positive controller request whose air or corrected θaval lies outside §8.23.3.7.3 limits. */
   hoursOutsideLimitsWithRequest: number;
+  /** Only with extracted air as the source: hours with heat in which the flow of the air limits the power (AMB-173). */
+  hoursLimitedByExtractedAir?: number;
   /** Mean Eq1299 LR over charging hours; null without charge. */
   meanLoadingRatioWhileCharging: number | null;
   loadingRatioSum: number;
@@ -559,6 +562,8 @@ export interface ThermodynamicWaterHeaterHourLedger {
   readonly downstreamWaterC: number;
   readonly outsideLimits: boolean;
   readonly requested: WattHours;
+  /** Only with extracted air as the source: the air in front of the machine, and whether its flow limits the heat (AMB-173). */
+  readonly extractedAir?: ExtractedAirHour & { readonly limitsHeat: boolean };
 }
 export interface ResidentialThCHour {
   readonly wood?: ResidentialWoodAnnualEnergy;
@@ -925,6 +930,8 @@ function accumulateThermodynamicWaterHeater(period: ThermodynamicWaterHeaterPeri
   if (row.called) period.calledHours++;
   if (row.idleOnly) period.idleHours++;
   if (row.requested > 0 && row.outsideLimits) period.hoursOutsideLimitsWithRequest++;
+  if (row.extractedAir !== undefined) period.hoursLimitedByExtractedAir = (period.hoursLimitedByExtractedAir ?? 0) +
+    (row.suppliedCharge > 0 && row.extractedAir.limitsHeat ? 1 : 0);
   if (row.suppliedCharge > 0) {
     period.chargingHours++;
     period.loadingRatioSum += row.loadingRatio;
@@ -1571,7 +1578,8 @@ function simulateDirectResidentialThC(input: DirectFamilyThCAnnualInput, trace?:
         loadingRatio: cetHour.machine.loadingRatio, effectiveCop: cetHour.machine.effectiveCop,
         exchangerViewC: cetHour.machine.condenser.exchangerViewC, correctionK: cetHour.machine.condenser.correctionK,
         downstreamWaterC: cetHour.machine.condenser.downstreamWaterC,
-        outsideLimits: cetHour.machine.outsideLimits, requested: cetHour.machine.requestedEnergy } }),
+        outsideLimits: cetHour.machine.outsideLimits, requested: cetHour.machine.requestedEnergy,
+        ...(cetHour.machine.extractedAir === undefined ? {} : { extractedAir: cetHour.machine.extractedAir }) } }),
       ...(hpHour === undefined ? {} : { airToAirHeatPump: {
         supplied: hpHour.suppliedEnergy, consumed: hpHour.consumedEnergy, compressor: hpHour.compressorEnergy,
         cycling: hpHour.cyclingEnergy, auxiliary: hpHour.auxiliaryEnergy, sourceExchange: hpHour.sourceExchangeEnergy,

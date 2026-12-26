@@ -37,6 +37,13 @@ export interface StorageHour {
     /** The pump stood still because the tank was at its highest temperature. */
     readonly stoppedAtMaximum: boolean;
   };
+  /** Only with a water heater on extracted air: that air behind the fan, before the machine. */
+  readonly extractedAir?: {
+    readonly temperatureC: number;
+    readonly massFlowKgPerS: number;
+    /** The air gives less heat than the machine could take, because it may not become too cold (AMB-173). */
+    readonly limitsHeat: boolean;
+  };
   /** Diagnostic shortfall at the generators. This is not a draw carry. */
   readonly unservedChargeWh: number;
   /** Thermal energy withdrawn from the tank, including any served draw carry. */
@@ -192,6 +199,7 @@ function storageHour(row: ResidentialThCHour, executed: ExecutedStorage | undefi
     }),
     ...(solar === undefined ? {} : { solar: { sunlightWh: solar.sunlightWh, pumpWh: solar.pumpWh,
       stoppedAtMaximum: solar.hoursStoppedAtMaximum > 0 } }),
+    ...(row.thermodynamicWaterHeater?.extractedAir === undefined ? {} : { extractedAir: { ...row.thermodynamicWaterHeater.extractedAir } }),
     unservedChargeWh: charge.unservedChargeDiagnostic,
     deliveredDrawWh: charge.deliveredDraw,
     signedStandingLossWh: charge.signedStandingLoss,

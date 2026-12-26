@@ -4,7 +4,7 @@ import { URL } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { AIR_AIR_HEATING_MATRIX } from '../dist/method/core/generation/air-to-air-heat-pump.js'
 import { AIR_WATER_HEATING_MATRIX } from '../dist/method/core/generation/air-water-heat-pump.js'
-import { ECS_AIR_C, ECS_WATER_C, prepareAirWaterEcsMatrix } from '../dist/method/core/generation/air-water-ecs-matrix.js'
+import { ECS_AIR_C, ECS_EXTRACTED_AIR_C, ECS_WATER_C, prepareAirWaterEcsMatrix, prepareExtractedAirEcsMatrix } from '../dist/method/core/generation/air-water-ecs-matrix.js'
 import { prepareAirWaterHeatingMatrix, prepareHeatingMatrix } from '../dist/method/core/generation/heating-thermodynamic-matrix.js'
 
 const { absolute, cases } = JSON.parse(readFileSync(new URL('../spec/vectors/heat-pump-performance-table.json', import.meta.url), 'utf8'))
@@ -17,7 +17,8 @@ const LARGE = 100
 const AXES = {
   'heating-water': [AIR_WATER_HEATING_MATRIX.downstreamC, AIR_WATER_HEATING_MATRIX.upstreamC],
   'heating-air': [AIR_AIR_HEATING_MATRIX.downstreamC, AIR_AIR_HEATING_MATRIX.upstreamC],
-  'dhw-outdoor': [ECS_WATER_C, ECS_AIR_C]
+  'dhw-outdoor': [ECS_WATER_C, ECS_AIR_C],
+  'dhw-extract': [ECS_WATER_C, ECS_EXTRACTED_AIR_C]
 }
 
 /** The entered cells for some rows and columns. The specification has kW, and the library W. */
@@ -30,9 +31,10 @@ const isFull = g => g.M_aval === g.theta_aval.length && g.M_amont === 5
 const isHeating = g => g.Sys_Thermo.startsWith('heating')
 const provenance = { source: 'invented', basis: 'invented' }
 
-/** What the library can take: the whole table or the pivot alone, and any printed selection only for heating with water. */
+/** What the library can take: the whole table or the pivot alone, and any printed selection only for heating with water. On extracted air it takes the pivot only. */
 function isKnown (g) {
   if (!(g.Sys_Thermo in AXES)) return false
+  if (g.Sys_Thermo === 'dhw-extract') return g.Statut_donnees === 'none'
   if (g.Statut_donnees === 'none' || isFull(g) || g.Sys_Thermo === 'heating-water') return true
   return g.Sys_Thermo === 'dhw-outdoor' && g.M_aval === 1 && g.M_amont === 1
 }
@@ -46,7 +48,7 @@ function tablesOf (g, heat) {
       absorbedPowerPivotW: g.Val_Pabs * 1000,
       ...(g.Statut_val_pivot === 'declared' ? { kind: 'DECLARED_COP', declaredCopPivot: g.Val_COP } : { kind: 'SOURCE_DEFAULT_COP' })
     }
-    return isHeating(g) ? prepareHeating(g, { performance: { ...pivot, ...nominal } }) : prepareWater({ performance: pivot })
+    return isHeating(g) ? prepareHeating(g, { performance: { ...pivot, ...nominal } }) : prepareWater({ performance: pivot }, g.Sys_Thermo)
   }
   if (isFull(g)) {
     const full = cells(g, downstream, upstream, upstream)
@@ -75,7 +77,8 @@ function prepareHeating (g, product) {
   return prepareAirWaterHeatingMatrix(AIR_WATER_HEATING_MATRIX, { kind: 'AIR_OUTDOOR_WATER_HEATING', service: 'HEATING', ...product })
 }
 
-function prepareWater (product) {
+function prepareWater (product, air) {
+  if (air === 'dhw-extract') return prepareExtractedAirEcsMatrix({ kind: 'AIR_EXTRACT_WATER_ECS', service: 'ECS', limits: { selector: 'NONE' }, ...product }, 'spec')
   return prepareAirWaterEcsMatrix({ kind: 'AIR_OUTDOOR_WATER_ECS', service: 'ECS', limits: { selector: 'NONE' }, ...product }, 'spec', { admitMeasuredPivot: true })
 }
 
