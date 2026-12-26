@@ -33,7 +33,8 @@ def line(text):
 
 
 def finished():
-    return re.findall(r'\(components/([\w-]+)\.yaml\)', (SPEC / 'STATUS.md').read_text())
+    # Once each: the text of STATUS.md can link to a component of its table.
+    return list(dict.fromkeys(re.findall(r'\(components/([\w-]+)\.yaml\)', (SPEC / 'STATUS.md').read_text())))
 
 
 def entry(name, component, key, reading):
