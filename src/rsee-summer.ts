@@ -58,7 +58,7 @@ const wording = {
   AIR_INLET_TYPE: 'Air inlets other than fixed ones, or several with different reverse-flow coefficients.',
   INERTIA_VALUES: 'Sequential or annual inertia which is missing, or stores heat through an exchange area of zero.',
   HOT_WATER_SYSTEM: 'Hot water which does not come from one heat-pump tank in the heated volume for each home, alone or with an electric element.',
-  HOT_WATER_VALUES: 'Hot-water taps, pipes or a tank which are missing, shared, outside the heated volume, or left at a default.'
+  HOT_WATER_VALUES: 'Hot-water taps, pipes or a tank which are missing, contradict each other, or lie outside the heated volume.'
 } as const
 
 class Lines extends NoteLines<RseeSummerCode> { constructor() { super(wording) } }
