@@ -167,7 +167,7 @@ const sheets: Partial<Record<Sheet, [title: () => string, panel: Panel]>> = {
   glossary: [() => L('Glossaire', 'Glossary'), glossary],
   origin: [() => L('Origine et limites', 'Origin and limits'), origin],
   own: [() => L('Votre maison', 'Your house'), entrySheet],
-  open: [() => L('Ouvrir votre maison', 'Open your house'), openSheet],
+  open: [() => L('Ouvrir un fichier', 'Open a file'), openSheet],
   which: [() => L('Quel bâtiment ouvrir ?', 'Which building to open?'), whichSheet],
   paste: [() => L('Coller une déclaration', 'Paste a declaration'), pasteSheet],
   save: [() => L('Enregistrer', 'Save'), saveSheet],
