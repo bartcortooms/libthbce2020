@@ -4,7 +4,7 @@
 // same equipment, the row is calculated as its mean home: every area, volume, length, flow and power of the
 // building divided by the number of homes. The balances of heat, air and water are proportional to these
 // quantities, and temperatures, wind, sun and controls do not depend on them. So the mean home has the DH and
-// the consumption per m² of the row (AMB-170). Bbio needs no such step: it takes the number of homes itself.
+// the consumption per m² of the row (AMB-171). Bbio needs no such step: it takes the number of homes itself.
 import type { XmlNode } from './rsee-xml.js'
 import type { BioclimaticDeclaration } from './house.js'
 

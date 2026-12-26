@@ -125,14 +125,16 @@ function pumpOf(records: Records, generation: XmlNode | undefined, homes: number
   return { tank: tanks[0]!, machine: machine!, ...(heaters[0] ? { backup: heaters[0] } : {}) }
 }
 
+/** One set of radiators for each home. A row with electric emitters beside them is not carried. */
+const everyHomeAlike = (circuits: readonly XmlNode[], homes: number) => circuits.length === homes && alike(circuits)
+
 function plantOf({ records, approximated, blockers, homes }: Reading): Plant | undefined {
   const index = records.number(records.building, 'Index'), all = records.list(records.input, 'Generation_Collection', 'Generation')
   const generations = all.filter(item => index !== undefined && records.number(item, 'Id_Bat') === index)
   const emitters = records.list(records.group, 'Emetteur_Collection', 'Emetteur')
   const typed = (type: number) => emitters.filter(item => (records.number(pipesOf(records, item), 'Type_2nd') ?? 0) === type)
   const circuits = typed(1), [radiators] = circuits, [emitter] = typed(0)
-  // One set of radiators for each home. A row with electric emitters beside them is not carried.
-  if (!radiators || circuits.length !== homes || !alike(circuits) || emitters.length !== homes + (emitter ? 1 : 0) || (emitter && homes > 1)) return void blockers.add('HEATING_EMITTERS')
+  if (!radiators || !everyHomeAlike(circuits, homes) || emitters.length !== homes + (emitter ? 1 : 0) || (emitter && homes > 1)) return void blockers.add('HEATING_EMITTERS')
   const generation = generationOf(records, radiators, generations), pump = pumpOf(records, generation, homes)
   // A project may write one electric generation for the emitters of several buildings.
   const own = emitter && generationOf(records, emitter, all), heaters = own && own !== generation ? heatersOf(records, own) : undefined
@@ -195,13 +197,20 @@ function spaceAround({ records }: Reading, circuit: XmlNode, unheatedLengthM: nu
     .find(item => link !== undefined && records.number(item, 'Index') === link), 'b_et_ns')
 }
 
+/**
+ * A pump of variable speed counts as one only in a circuit of variable flow (§8.7.3.3.2.7). At the nominal flow the ratio
+ * of Eq. 862 is 1, so both of its laws give the consumption of constant speed.
+ */
+function pumpControlOf(records: Records, circuit: XmlNode, flowControl: string | undefined) {
+  const written = pumps[records.number(circuit, 'Gest_Circ_2nd_Ch') ?? -1]
+  return written?.startsWith('VARIABLE') && flowControl !== 'VARIABLE' ? 'CONSTANT_SPEED' : written
+}
+
 function circuitOf(reading: Reading, { circuit }: Plant, { id, groupId, generationId }: Names) {
   const { records, blockers } = reading, amount = (name: string) => records.amount(circuit, name)
   const departure = amount('Theta_Dep_Dim_Ch'), drop = amount('Delta_Theta_Em_Dim_Ch'), flow = amount('Qnom_Ch'), power = amount('Pcirculateur_Ch')
   const heatedLengthM = amount('Lvc'), unheatedLengthM = amount('Lhvc') ?? 0, heatedU = amount('Umoyen_Vc_Ch'), unheatedU = amount('Umoyen_Hvc_Ch') ?? 0
-  const flowControl = flows[records.number(circuit, 'Mode_Reg_Debit_Ch') ?? 0], pump = pumps[records.number(circuit, 'Gest_Circ_2nd_Ch') ?? -1]
-  // §8.7.3.3.2.7: a pump of variable speed counts as one only with a variable flow. At a constant flow Eq. 862 gives the same as constant speed.
-  const pumpControl = pump?.startsWith('VARIABLE') && flowControl !== 'VARIABLE' ? 'CONSTANT_SPEED' : pump
+  const flowControl = flows[records.number(circuit, 'Mode_Reg_Debit_Ch') ?? 0], pumpControl = pumpControlOf(records, circuit, flowControl)
   const temperatureControl = positive(departure) ? waterLaw(reading, circuit, departure) : undefined, space = spaceAround(reading, circuit, unheatedLengthM)
   if (!temperatureControl || !positive(drop) || !positive(flow) || power === undefined || heatedLengthM === undefined || heatedU === undefined ||
       space === undefined || !flowControl || !pumpControl) return void blockers.add('HEATING_CIRCUIT')

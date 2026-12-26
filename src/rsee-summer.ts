@@ -34,7 +34,7 @@ const wording = {
   INERTIA: 'Daily, sequential and annual inertia (Annexe III §5.21.3.3).',
   HOT_WATER_STORAGE: 'Hot-water tank with its volume, its loss coefficient and the pipes in the heated volume.',
   // Carried with a stated simplification.
-  MEAN_HOME: 'Several homes described together, each with the same equipment. They are calculated as their mean home: DH and the consumption per m² are those of the row (AMB-170).',
+  MEAN_HOME: 'Several homes described together, each with the same equipment. They are calculated as their mean home: DH and the consumption per m² are those of the row (AMB-171).',
   UNEQUAL_HOMES: 'The homes described together have different floor areas. They are calculated as homes of the mean area.',
   HEATING_REPRESENTED: 'Heating is represented by one electric emitter for the whole house. Heating is never authorised in the adaptive comfort period (Annexe III §4.6.3), and DH is only counted there (§13.5).',
   HOT_WATER_REPRESENTED: 'The machine which heats the water is represented by an outdoor-air one which holds the tank at 55 °C day and night. DH depends on the heat the tank and the pipes lose indoors, which come from the file.',
@@ -49,12 +49,13 @@ const wording = {
   AIR_CONDITIONED: 'An air-conditioned group.',
   CEILING_FANS: 'Ceiling fans.',
   UNRECOGNISED_CONTENT: 'The thermal input holds content which the importer does not recognise.',
-  VENTILATION_SYSTEM: 'Ventilation which is not one mechanical extract system: double flow, natural or hybrid ventilation, window aeration, night overventilation, a ground heat exchanger, or several extract circuits.',
+  VENTILATION_SYSTEM: 'Ventilation which is not one mechanical extract system: double flow, natural or hybrid ventilation, window aeration, night overventilation or a ground heat exchanger.',
+  VENTILATION_UNITS: 'Several ventilation units, or extract circuits which differ or are not one for each home. The file does not say which home a circuit serves.',
   VENTILATION_VALUES: 'Ventilation airflows, fan powers or ducts which are missing or contradict each other.',
   OVERRUN_CODE: 'The overrun coefficient of the ventilation is given by a code whose meaning is not established.',
   AIR_INLET_TYPE: 'Air inlets other than fixed ones, or several with different reverse-flow coefficients.',
   INERTIA_VALUES: 'Sequential or annual inertia which is missing, or stores heat through an exchange area of zero.',
-  HOT_WATER_SYSTEM: 'Hot water which does not come from one heat-pump tank in the heated volume, alone or with an electric element.',
+  HOT_WATER_SYSTEM: 'Hot water which does not come from one heat-pump tank in the heated volume for each home, alone or with an electric element.',
   HOT_WATER_VALUES: 'Hot-water taps, pipes or a tank which are missing, shared, outside the heated volume, or left at a default.'
 } as const
 
@@ -91,7 +92,11 @@ function extractOf({ records, blockers, homes }: Reading) {
   const mouth = mouths[0], system = systems[0]
   const other = records.any(group, 'Aeration_Collection', 'Ventilation_Naturelle_Hybride_Collection', 'Emission_Rafraichissement_Direct_Collection') ||
     records.any(zone, 'Puits_Climatique_Collection', 'Puits_Hydraulique_Collection')
-  if (other || !mouth || !system || (mouths.length !== 1 && mouths.length !== homes) || !alike(mouths) || systems.length > 1 ||
+  if (mouths.length > 1 && (mouths.length !== homes || !alike(mouths)) || systems.length > 1) {
+    blockers.add('VENTILATION_UNITS', Math.max(mouths.length, systems.length))
+    return undefined
+  }
+  if (other || !mouth || !system ||
       !records.off(system, 'Type_Ventilation_Mecanique', 'Is_Rafnoc', 'Id_Puits_Climatique', 'Id_Puits_Hydraulique') ||
       !records.off(mouth, 'Type_Bouche_Conduit', 'Qv_souf_pointe', 'Qv_souf_base', 'Qv_souf_CH', 'A_cond_souf', 'Qspec_rep_rafnoc', 'Qspec_souf_rafnoc')) {
     blockers.add('VENTILATION_SYSTEM')

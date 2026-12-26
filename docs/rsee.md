@@ -156,7 +156,7 @@ Between its two temperature limits a controller keeps the column of the limit th
 
 ## Import what summer comfort depends on
 
-`importRseeSummer(xml, options)` takes the options of `importRsee` and reads the same house with the equipment its DH depends on. It returns the `envelope` import, a `StudyDeclaration` for DH alone in `declaration`, and three lists of notes with stable codes: `mapped`, `approximated` and `blockers`. A house with a blocker has **no** `declaration`: no DH is better than the DH of another house.
+`importRseeSummer(xml, options)` takes the options of `importRsee` and reads the same house, or row of houses, with the equipment its DH depends on. It returns the `envelope` import, a `StudyDeclaration` for DH alone in `declaration`, and three lists of notes with stable codes: `mapped`, `approximated` and `blockers`. A house with a blocker has **no** `declaration`: no DH is better than the DH of another house.
 
 ```js
 import { compileDeclaration, importRseeSummer, simulate } from 'libthbce2020'
@@ -169,11 +169,12 @@ if (declaration) {
 
 | Element | Treatment |
 | --- | --- |
-| One mechanical extract system | Kept: airflows, overrun coefficient of the technical assessment (Tableau 58), duct area and share of leakage, fan powers |
+| Several homes described together | Calculated as their mean home when all have the same equipment ([AMB-171](choices-equipment.md)). DH, Cep and the use per m² are those of the row. Homes of unequal size are named (`UNEQUAL_HOMES`) |
+| One mechanical extract system | Kept, with an outlet for each home or one for all: airflows, overrun coefficient of the technical assessment (Tableau 58), duct area and share of leakage, fan powers |
 | Hours at the high airflow | 14 a week, the default of Tableau 57, when the file gives none |
 | Leakage class of the ducts | Read in the order of Tableau 59: 0 to 3 for A, B, C and the default. The file does not document its codes |
 | Fixed air inlets | Kept: the modules are added together |
-| Sequential and annual inertia | Kept |
+| Sequential and annual inertia | Kept. An annual exchange area of zero is accepted when the annual class adds no capacity (Eqs. 316 and 332) |
 | Type of bath or shower | Kept: showers only, an ordinary bath or a large one (§9.3) |
 | Hot-water tank and pipes in the heated volume | Kept: volume, loss coefficient by its status (§9.9.3, Eqs. 1766 to 1768), pipe length and diameter |
 | Shutters | The one set of solar factors in the file is used for winter and summer conditions |
@@ -182,7 +183,7 @@ if (declaration) {
 
 The two represented services are `OTHER` in `actualEquipment` and are listed under `deviations` of the scenario. The declaration has no Th-C part, so asking it for Cep gives no figure.
 
-The blockers are: automatic shutters without their settings (`AUTOMATIC_SETTINGS`), other protections (`PROTECTION`, `MANUAL_ROLLER_BLIND`), `AUTOMATIC_OPENING`, `AIR_CONDITIONED`, `CEILING_FANS`, `UNRECOGNISED_CONTENT`, ventilation outside the table above (`VENTILATION_SYSTEM`, `VENTILATION_VALUES`, `OVERRUN_CODE`, `AIR_INLET_TYPE`), `INERTIA_VALUES`, and hot water which does not come from one heat-pump tank in the heated volume (`HOT_WATER_SYSTEM`, `HOT_WATER_VALUES`). What `importRsee` refuses is refused here too.
+The blockers are: automatic shutters without their settings (`AUTOMATIC_SETTINGS`), other protections (`PROTECTION`, `MANUAL_ROLLER_BLIND`), `AUTOMATIC_OPENING`, `AIR_CONDITIONED`, `CEILING_FANS`, `UNRECOGNISED_CONTENT`, ventilation outside the table above (`VENTILATION_SYSTEM` for another kind, `VENTILATION_UNITS` for several units or outlets that differ or are not one for each home, `VENTILATION_VALUES`, `OVERRUN_CODE`, `AIR_INLET_TYPE`), `INERTIA_VALUES`, and hot water which does not come from one heat-pump tank in the heated volume for each home (`HOT_WATER_SYSTEM`, `HOT_WATER_VALUES`). What `importRsee` refuses is refused here too.
 
 ## Import the installation, for Cep
 
@@ -193,8 +194,9 @@ The options are those of `importRsee`, and `permitDepositDate` for a file which 
 | Element | Treatment |
 | --- | --- |
 | Heat pump | Kept: the measured points and their status, or the declared or default pivot (§8.23.3), operating limits, compressor and auxiliaries |
-| Radiators and their circuit | Kept: share of the floor, variation, water law, flow, pump, pipes |
-| Electric emitter | Kept, with its own generator. When the file attaches that generator to another building, the house gets one with the same power |
+| Radiators and their circuit | Kept: share of the floor, variation, water law, flow, pump, pipes. In a row every home has its own, and they are equal. A pump of variable speed in a circuit of constant flow counts as one of constant speed, as the note above Eq. 862 says |
+| Emitter class for the start-up of the heat pump | As entered: 2 for radiators, or 3, the default of a water circuit (Tableau 216, [AMB-172](choices-equipment.md)) |
+| Electric emitter | Kept for one house, with its own generator. In a row it is refused. When the file attaches that generator to another building, the house gets one with the same power |
 | Electric backup of the heating | Kept, after the heat pump |
 | Tank | Kept: thermostat, hours of operation, electric element, losses |
 | Exchanger between heat pump and tank | Not in the file. It is 6 W/K per litre (AMB-060). On the synthetic house of the tests, half that value raises Cep by 0.5 % and double lowers it by 0.2 % |
