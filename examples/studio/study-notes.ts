@@ -75,6 +75,8 @@ const read: Partial<Record<Code, string>> = {
     'Le fichier ne décrit pas l’échange entre la pompe à chaleur et l’eau du ballon. Il a la valeur conventionnelle d’un chauffe-eau.',
   EXTRACTED_AIR_PATH:
     'La température la plus basse de l’air extrait après le chauffe-eau est reprise telle quelle, même à 0 °C. Des conduits pour lesquels le fichier ne nomme pas de local non chauffé passent dehors.',
+  VENTILATION_OF_MEAN_HOME:
+    'Plusieurs caissons de ventilation, ou des réseaux qui diffèrent. Chaque logement reçoit la moyenne de leurs débits, de leurs fuites et de la puissance des ventilateurs. Ces valeurs sont les mêmes à chaque heure : les résultats sont donc ceux du bâtiment (annexe III, § 6.2 et 6.5).',
   LEAKAGE_CLASS:
     'La classe d’étanchéité des conduits est lue dans l’ordre du tableau 59 de l’annexe III : 0 à 3 pour A, B, C et le défaut. Le fichier n’explique pas ses codes.',
   PEAK_DURATION:
@@ -206,6 +208,10 @@ const lines: Record<string, ((study: OpenedStudy) => Line) | undefined> = {
       'température la plus basse du fichier, conduits dehors si rien n’est dit',
       'lowest temperature of the file, ducts outdoors where nothing is said'
     )
+  ],
+  VENTILATION_OF_MEAN_HOME: () => [
+    L('Ventilations différentes', 'Different ventilation units'),
+    L('moyenne de tous les logements', 'mean of all homes')
   ],
   LEAKAGE_CLASS: () => [
     L('Étanchéité des conduits de ventilation', 'Airtightness of the ventilation ducts'),
@@ -362,8 +368,15 @@ const why: Partial<Record<Code, () => Line>> = {
   VENTILATION_UNITS: () => [
     L('plusieurs réseaux de ventilation', 'several ventilation circuits'),
     L(
-      'Plusieurs caissons de ventilation, ou des réseaux qui diffèrent ou ne sont pas un par logement. Le fichier ne dit pas quel logement ils desservent.',
-      'Several ventilation units, or circuits that differ or are not one for each home. The file does not say which home they serve.'
+      'Un seul logement a plusieurs caissons ou réseaux de ventilation. La méthode ne dit pas comment les additionner quand ils suivent l’humidité.',
+      'One home has several ventilation units or circuits. The method does not say how to add them up when they follow humidity.'
+    )
+  ],
+  EXTRACTED_AIR_UNITS: () => [
+    L('un chauffe-eau sur des ventilations différentes', 'a water heater on different ventilation units'),
+    L(
+      'Le chauffe-eau prend la chaleur de l’air extrait, et le bâtiment a plusieurs caissons de ventilation ou des conduits différents. Chaque machine dépend du débit de son propre caisson : une moyenne ne suffit pas.',
+      'The water heater takes heat from the extracted air, and the building has several ventilation units or different ducts. Each machine depends on the airflow of its own unit, so a mean is not enough.'
     )
   ],
   VENTILATION_VALUES: () => [

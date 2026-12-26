@@ -23,9 +23,11 @@ Each version says what it changes in **calculated results** and in **declaration
 - **An air-to-air machine with a part of its performance table measured** is calculated. The library took the whole table or an uncertified pivot. (Tableaux 153 and 198)
 - **Emitters with a justified variation in time in a study file** are read. The import wrote them in a form that the calculation refuses.
 - **Cep of homes with electric heaters and a heat pump water heater in a study file.** `importRseeEnergy` reads both, for houses, rows and flats, with the machine on outdoor or on extracted air. It refused them before. (AMB-184, AMB-185)
+- **Several ventilation units or different outlets in a study file** of several homes are read, for DH, Cep and Cep,nr. They were refused before. A water heater on extracted air beside them is still refused for Cep. (AMB-189, part of [#262](https://github.com/bartcortooms/libthbce2020/issues/262))
 
 ### Declarations and interface
 
+- `importRseeSummer` has a new note, `VENTILATION_OF_MEAN_HOME`, and `VENTILATION_UNITS` is now only for several units in one home. `importRseeEnergy` has a new blocker, `EXTRACTED_AIR_UNITS`.
 - `installation.emitter.presenceDetection` takes `ROOM_BY_ROOM` for electric heaters that serve the whole house. Left out, there is no detection.
 - `installation.domesticHotWater.backup.programming` of a heat pump water heater takes `NIGHT_ONLY` too.
 - `installation.rooms.floors[].unitsM2` gives the area of each indoor unit when every main room has its own. In an expanded declaration the emitter is `NON_DUCTED_AIR_UNITS_AND_BATHROOM_HEATERS`.

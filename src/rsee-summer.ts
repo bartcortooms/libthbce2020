@@ -8,6 +8,7 @@ import { importRsee, readStudy, groupsOf, zonesOf, type RseeImport, type RseeImp
 import { Ledger } from './rsee-account.js'
 import { NoteLines, Records } from './rsee-records.js'
 import { alike, wholeFloor } from './rsee-row.js'
+import { leakageClasses, meanExtract, usualPeakHours, type Extract } from './rsee-ventilation.js'
 import { meanHome } from './method/authoring/mean-home.js'
 import type { ResidentialBuildingDeclaration } from './method/authoring/residential-evaluation-types.js'
 import type { XmlNode } from './rsee-xml.js'
@@ -41,6 +42,7 @@ const wording = {
   HEATING_REPRESENTED: 'Heating is represented by one electric emitter for the whole house. Heating is never authorised in the adaptive comfort period (Annexe III §4.6.3), and DH is only counted there (§13.5).',
   HOT_WATER_REPRESENTED: 'The machine which heats the water is represented by an outdoor-air one which holds the tank at 55 °C day and night. DH depends on the heat the tank and the pipes lose indoors, which come from the file.',
   COOLING_REPRESENTED: 'The air conditioning is switched off for DH, as the method asks (Annexe III §13.5.3.1). It is represented by a machine that never runs.',
+  VENTILATION_OF_MEAN_HOME: 'Several ventilation units, or outlets which differ. Every home is given their mean airflow, duct leaks and fan power. These are the same in every hour, so the results are those of the building (AMB-189).',
   LEAKAGE_CLASS: 'The leakage class of the ducts is read in the order of Annexe III Tableau 59: 0 to 3 for A, B, C and the default. The file does not document its codes.',
   PEAK_DURATION: 'The time spent at the high airflow is not in the file. It is 14 h a week, the default of Annexe III Tableau 57.',
   SHUTTER_SOLAR_FACTORS: 'The file has one set of solar factors for a bay with its shutter closed. It is used for winter and for summer conditions.',
@@ -52,7 +54,7 @@ const wording = {
   CEILING_FANS: 'Ceiling fans.',
   UNRECOGNISED_CONTENT: 'The thermal input holds content which the importer does not recognise.',
   VENTILATION_SYSTEM: 'Ventilation which is not one mechanical extract system: double flow, natural or hybrid ventilation, window aeration, night overventilation or a ground heat exchanger.',
-  VENTILATION_UNITS: 'Several ventilation units, or extract circuits which differ or are not one for each home. The file does not say which home a circuit serves.',
+  VENTILATION_UNITS: 'Several ventilation units or outlets in one home. The evaluation of a humidity-controlled system does not say how to add another (AMB-155).',
   VENTILATION_VALUES: 'Ventilation airflows, fan powers or ducts which are missing or contradict each other.',
   OVERRUN_CODE: 'The overrun coefficient of the ventilation is given by a code whose meaning is not established.',
   AIR_INLET_TYPE: 'Air inlets other than fixed ones, or several with different reverse-flow coefficients.',
@@ -84,29 +86,54 @@ function envelopeBlockers({ declaration, report }: RseeImport, blockers: Lines) 
   if (report.unrecognised.length) blockers.add('UNRECOGNISED_CONTENT', report.unrecognised.length)
 }
 
-/** Annexe III Tableau 59, in its printed order. */
-const leakageClasses = ['A', 'B', 'C', 'DEFAULT'] as const
-
-/** The one extract circuit, or undefined after naming what is in the way. */
-function extractOf({ records, blockers, homes }: Reading) {
+/** The outlets and extract units of the group, or undefined after naming what is in the way. */
+function circuitsOf({ records, blockers, homes }: Reading) {
   const { zone, group } = records
   const mouths = records.list(group, 'Bouche_Conduit_Collection', 'Bouche_Conduit')
   const systems = records.list(zone, 'Ventilation_Mecanique_Collection', 'Ventilation_Mecanique')
-  const mouth = mouths[0], system = systems[0]
   const other = records.any(group, 'Aeration_Collection', 'Ventilation_Naturelle_Hybride_Collection', 'Emission_Rafraichissement_Direct_Collection') ||
     records.any(zone, 'Puits_Climatique_Collection', 'Puits_Hydraulique_Collection')
-  if (mouths.length > 1 && (mouths.length !== homes || !alike(mouths)) || systems.length > 1) {
-    blockers.add('VENTILATION_UNITS', Math.max(mouths.length, systems.length))
-    return undefined
-  }
-  if (other || !mouth || !system ||
-      !records.off(system, 'Type_Ventilation_Mecanique', 'Is_Rafnoc', 'Id_Puits_Climatique', 'Id_Puits_Hydraulique') ||
-      !records.off(mouth, 'Type_Bouche_Conduit', 'Qv_souf_pointe', 'Qv_souf_base', 'Qv_souf_CH', 'A_cond_souf', 'Qspec_rep_rafnoc', 'Qspec_souf_rafnoc')) {
+  if (other || !mouths.length || !systems.length ||
+      !systems.every(system => records.off(system, 'Type_Ventilation_Mecanique', 'Is_Rafnoc', 'Id_Puits_Climatique', 'Id_Puits_Hydraulique')) ||
+      !mouths.every(mouth => records.off(mouth, 'Type_Bouche_Conduit', 'Qv_souf_pointe', 'Qv_souf_base', 'Qv_souf_CH', 'A_cond_souf', 'Qspec_rep_rafnoc', 'Qspec_souf_rafnoc'))) {
     blockers.add('VENTILATION_SYSTEM')
     return undefined
   }
-  // One record for each home, or one for all of them. The fan is that of the whole building.
-  return { mouth, system, part: mouths.length / homes }
+  // The evaluation of a humidity-controlled system holds for a whole home, so one home has one (AMB-155).
+  if (homes === 1 && mouths.length + systems.length > 2) {
+    blockers.add('VENTILATION_UNITS', Math.max(mouths.length, systems.length))
+    return undefined
+  }
+  return { mouths, systems }
+}
+
+/** One unit with one outlet for each home, or one for all of them. The fan is that of the whole building. */
+function extractOfOne(reading: Reading, mouth: XmlNode, system: XmlNode, part: number): Extract | undefined {
+  const { records, homes } = reading, share = (value: number | undefined, factor: number) => value === undefined ? undefined : value * factor
+  const base = share(records.amount(mouth, 'Qv_rep_base'), part), peak = share(records.amount(mouth, 'Qv_rep_pointe'), part), overrun = records.amount(mouth, 'Cdep_Value')
+  const extractBaseW = share(records.amount(system, 'Pvent_base_rep'), 1 / homes), extractPeakW = share(records.amount(system, 'Pvent_pointe_rep'), 1 / homes)
+  const leakageClass = leakageClasses[records.number(mouth, 'Classe_Etancheite') ?? -1], ducts = ductsOf(reading, mouth, part), declared = records.amount(system, 'Dugd') || undefined
+  if (!base || !peak || base > peak || !leakageClass || !ducts || extractBaseW === undefined || extractPeakW === undefined) return undefined
+  return { base, peak, overrun: overrun ?? 0, leakageClass, ducts, fans: { extractBaseW, extractPeakW }, peakHoursPerWeek: declared ?? usualPeakHours, declaredHours: !!declared }
+}
+
+/** The extraction of the mean home, or undefined after naming what is in the way. */
+function extractOf(reading: Reading) {
+  const { records, blockers, homes, flats, shab } = reading, circuits = circuitsOf(reading)
+  if (!circuits) return undefined
+  const { mouths, systems } = circuits, [mouth] = mouths, [system] = systems
+  const simple = systems.length === 1 && (mouths.length === 1 || (mouths.length === homes && alike(mouths)))
+  // Tableau 58 has two printed coefficients and one « issu de l'évaluation ». Only the last can be an entered value.
+  if (mouths.some(item => records.number(item, 'Cdep') !== 2 || !records.amount(item, 'Cdep_Value'))) {
+    blockers.add('OVERRUN_CODE')
+    if (!simple) return undefined
+  }
+  const extract = simple ? extractOfOne(reading, mouth!, system!, mouths.length / homes) : meanExtract(records, mouths, systems, { homes, flats, area: shab * homes })
+  if (!extract) return void blockers.add('VENTILATION_VALUES')
+  if (!simple) reading.approximated.add('VENTILATION_OF_MEAN_HOME', Math.max(mouths.length, systems.length))
+  const varies = systems.some(item => records.amount(item, 'Pvent_base_rep') !== records.amount(item, 'Pvent_pointe_rep')) || mouths.some(item => records.amount(item, 'Qv_rep_base') !== records.amount(item, 'Qv_rep_pointe'))
+  if (!extract.declaredHours && varies) reading.approximated.add('PEAK_DURATION')
+  return extract
 }
 
 /**
@@ -148,22 +175,9 @@ function inletsOf(reading: Reading, groupId: string) {
 const file = 'RSEE thermal input'
 
 function ventilationOf(reading: Reading, id: string, groupId: string) {
-  const { records, mapped, approximated, blockers, homes } = reading
-  const airInlets = inletsOf(reading, groupId), extract = extractOf(reading)
+  const { mapped, approximated } = reading, airInlets = inletsOf(reading, groupId), extract = extractOf(reading)
   if (!extract) return undefined
-  const { mouth, system, part } = extract, share = (value: number | undefined, factor: number) => value === undefined ? undefined : value * factor
-  const base = share(records.amount(mouth, 'Qv_rep_base'), part), peak = share(records.amount(mouth, 'Qv_rep_pointe'), part), overrun = records.amount(mouth, 'Cdep_Value')
-  const fans = { extractBaseW: share(records.amount(system, 'Pvent_base_rep'), 1 / homes), extractPeakW: share(records.amount(system, 'Pvent_pointe_rep'), 1 / homes) }
-  const leakageClass = leakageClasses[records.number(mouth, 'Classe_Etancheite') ?? -1], ducts = ductsOf(reading, mouth, part)
-  // Tableau 58 has two printed coefficients and one « issu de l'évaluation ». Only the last can be an entered value.
-  if (records.number(mouth, 'Cdep') !== 2 || !overrun) blockers.add('OVERRUN_CODE')
-  if (!base || !peak || base > peak || !leakageClass || !ducts || fans.extractBaseW === undefined || fans.extractPeakW === undefined) {
-    blockers.add('VENTILATION_VALUES')
-    return undefined
-  }
-  const declared = records.amount(system, 'Dugd') || undefined
-  const peakHoursPerWeek = declared ?? 14
-  if (!declared && (base !== peak || fans.extractBaseW !== fans.extractPeakW)) approximated.add('PEAK_DURATION')
+  const { base, peak, overrun, fans, leakageClass, ducts, peakHoursPerWeek, declaredHours } = extract
   mapped.add('VENTILATION')
   approximated.add('LEAKAGE_CLASS')
   const systemId = id + '-extract', assessmentId = id + '-assessment'
@@ -177,7 +191,7 @@ function ventilationOf(reading: Reading, id: string, groupId: string) {
           id: assessmentId, certification: 'CERTIFIED_HYGRO_COVERED_BY_ASSESSMENT',
           // Eq. 403: the weekly mean of the two airflows.
           equivalentFlow: base === peak ? peak : (peak * peakHoursPerWeek + base * (168 - peakHoursPerWeek)) / 168, peakFlow: peak, peakHoursPerWeek, overrunFactor: overrun,
-          installedCompositionReference: file, inletCharacteristicReference: file, durationReference: declared ? file : 'Annexe III Tableau 57, default'
+          installedCompositionReference: file, inletCharacteristicReference: file, durationReference: declaredHours ? file : 'Annexe III Tableau 57, default'
         }
       },
       fans: { ...fans, peakHoursPerWeek },
