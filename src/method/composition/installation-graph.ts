@@ -26,8 +26,8 @@ import type { DhInstalledCoolingOnlyService, DhInstalledReversibleAirToAirHpCool
   from '../simulation/dh-cooling-context.js';
 import type { AirToAirHeatPumpGenerator } from '../core/generation/air-to-air-heat-pump.js';
 import type { AirToAirCoolingGenerator, AirToAirReversibleGenerator } from '../core/generation/air-to-air-cooling.js';
-import type { DhAirGroupEmitterInput } from '../core/thermal-model/air-unit-with-heaters.js';
-import type { DhSingleAirEmitterInput, PairedJouleTowelEmitterInput } from '../core/thermal-model/dh-heating-emission.js';
+import type { DhAirGroupEmitterInput, ReversibleAirEmitterInput } from '../core/thermal-model/air-unit-with-heaters.js';
+import type { PairedJouleTowelEmitterInput } from '../core/thermal-model/dh-heating-emission.js';
 import type { DhDirectJouleTankCheckpoint, DhDirectJouleTankSystem } from '../simulation/dh-direct-joule-tank-hour.js';
 import type { ThermodynamicWaterHeaterSystem } from '../simulation/thermodynamic-water-heater-tank-hour.js';
 import type { IndirectHpStorageCheckpoint } from '../core/thermal-model/dh-indirect-hp-storage.js';
@@ -216,7 +216,7 @@ export interface ReversibleAirToAirHeatPumpComponent {
   readonly kind: 'REVERSIBLE_AIR_TO_AIR_HEAT_PUMP';
   /** The one machine, placed in the Th-C heating and cooling slots and echoed in Th-D. */
   readonly generator: AirToAirReversibleGenerator;
-  readonly emitter: DhSingleAirEmitterInput;
+  readonly emitter: ReversibleAirEmitterInput;
   readonly distribution: 'FICTITIOUS_LOSSLESS_ID_TYPE_0';
   /** REQ-089: the Th-C cooled group (cooling emitter, Typepgrm_fr, id_type 0 network). */
   readonly cooling: ThCCooledGroupDeclaration;

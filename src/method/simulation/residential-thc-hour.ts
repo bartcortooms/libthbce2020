@@ -38,8 +38,8 @@ import { calculateDhMoistureHour } from '../core/thermal-model/dh-moisture.js';
 import { calculateDhDomesticHotWaterHour, resolveEcsHeatedPipeLength, type DhDomesticHotWaterDeclaration, type DhRecoveredWaterHeat } from '../core/thermal-model/dh-domestic-hot-water.js';
 import { prepareDhMiEcsDemand, type DhMiEcsDemandEmitter } from '../core/thermal-model/dh-ecs-demand.js';
 import { nonDuctedAirServedAreaSumIssue, type DhSingleJouleEmitterInput } from '../core/thermal-model/dh-heating-emission.js';
-import { requireAirEmission, type DhAirGroupEmitterInput } from '../core/thermal-model/air-unit-with-heaters.js';
-import { isAirUnitWithHeaters, prepareAirUnitHeaters, type AirUnitHeatersState } from './air-unit-heaters-hour.js';
+import { isAirUnitWithHeaters, requireAirEmission, type DhAirGroupEmitterInput } from '../core/thermal-model/air-unit-with-heaters.js';
+import { prepareAirUnitHeaters, type AirUnitHeatersState } from './air-unit-heaters-hour.js';
 import type { DhDailyThermalState } from '../core/thermal-model/dh-group-thermal-step.js';
 import { calculateThCHeatingStep, resolveThCDailyInertia, type ThCCoolingStepInput, type ThCHeatingStepInput } from '../core/thermal-model/thc-heating-step.js';
 import { requireDhTemperature } from '../core/thermal-model/dh-inertia.js';
@@ -526,9 +526,12 @@ export function assessResidentialCooledThC(input: (Omit<ResidentialCooledAirToAi
   }
   const cooler = product as AirToAirCoolingGenerator | AirToAirReversibleGenerator;
   if (cooler.groupId !== group?.id) return cooledRefusal('EQUIPMENT_SCENARIO_MISMATCH', ['generators.cooling.groupId'], ['The cooling generator must serve the actual group.']);
-  // REQ-084: the full-share cooling units must cover the entire group.
+  // REQ-084: the cooling units cover the group, but for bathrooms with a heater of their own. They still provide all of its
+  // cooling: Eq. 797 divides by the sum of the shares, so their effective share is one (AMB-114).
+  const bathrooms = cooler.kind === 'AIR_OUTDOOR_RECYCLED_AIR_REVERSIBLE' && input.emitter?.kind === 'NON_DUCTED_AIR_UNITS_AND_BATHROOM_HEATERS'
+    ? input.emitter.bathroomsM2 : 0;
   const coolingAreas = (cooling.emitter as ThCSingleAirCoolingEmitterInput).servedAreasM2;
-  const areaSum = group === undefined ? undefined : nonDuctedAirServedAreaSumIssue(coolingAreas, group.area);
+  const areaSum = group === undefined ? undefined : nonDuctedAirServedAreaSumIssue(coolingAreas, group.area - bathrooms);
   if (areaSum !== undefined) return cooledRefusal(areaSum.kind, ['cooling.emitter.servedAreasM2'], [areaSum.message]);
   const heating = (generators as Record<string, unknown>).heating as typeof input.generators.heating | undefined;
   if (cooler.kind === 'AIR_OUTDOOR_RECYCLED_AIR_REVERSIBLE') {
@@ -538,11 +541,12 @@ export function assessResidentialCooledThC(input: (Omit<ResidentialCooledAirToAi
     if (!sameInstalled(heating, cooler)) {
       return cooledRefusal('EQUIPMENT_SCENARIO_MISMATCH', ['generators.heating'], ['A reversible machine is one generator: declare the identical reversible declaration in the heating and cooling slots.']);
     }
-    if (input.emitter?.kind !== 'SINGLE_NON_DUCTED_AIR') {
-      return cooledRefusal('EQUIPMENT_SCENARIO_MISMATCH', ['emitter'], ['A reversible air/air machine heats through its SINGLE_NON_DUCTED_AIR indoor units.']);
+    if (input.emitter?.kind !== 'SINGLE_NON_DUCTED_AIR' && input.emitter?.kind !== 'NON_DUCTED_AIR_UNITS_AND_BATHROOM_HEATERS') {
+      return cooledRefusal('EQUIPMENT_SCENARIO_MISMATCH', ['emitter'], ['A reversible air/air machine heats through indoor units that each serve their rooms alone.']);
     }
+    const { ceilingBand } = input.emitter.kind === 'SINGLE_NON_DUCTED_AIR' ? input.emitter : input.emitter.unit;
     // REQ-084/089: Tables82/84 use the same served room's ceiling height in both operating modes.
-    if (input.emitter.ceilingBand !== (cooling.emitter as ThCSingleAirCoolingEmitterInput).ceilingBand) {
+    if (ceilingBand !== (cooling.emitter as ThCSingleAirCoolingEmitterInput).ceilingBand) {
       return cooledRefusal('EQUIPMENT_SCENARIO_MISMATCH', ['emitter.ceilingBand', 'cooling.emitter.ceilingBand'],
         ['The same reversible indoor units serve the same rooms: heating and cooling must declare the identical ceiling-height band.']);
     }
@@ -1329,7 +1333,7 @@ function prepareDirectResidentialThCSequence(input: DirectFamilyThCConfiguration
   // REQ-100: prepared actual stove/three-owner emission passed exact installation pairing above.
   if (manualLogPrepared !== undefined ? input.emitter?.kind !== 'MANUAL_LOG_STOVE_PRINCIPAL_ELECTRIC_BATH_ELECTRIC' || generators.heating.kind !== 'MANUAL_LOG_STOVE'
     : pelletPrepared !== undefined ? input.emitter?.kind !== 'PELLET_STOVE_B_ELECTRIC_BATH_ELECTRIC' || generators.heating.kind !== 'PELLET_STOVE'
-    : radiatorInstallation !== undefined ? input.emitter?.kind !== 'SINGLE_HYDRONIC_RADIATOR' : waterHeatPump !== undefined ? input.emitter?.kind !== 'SINGLE_HYDRONIC_UNDERFLOOR' && input.emitter?.kind !== 'SINGLE_HYDRONIC_RADIATOR' : airToAir ? input.emitter?.kind !== 'SINGLE_NON_DUCTED_AIR' && (reversibleHeating || !isAirUnitWithHeaters(input.emitter))
+    : radiatorInstallation !== undefined ? input.emitter?.kind !== 'SINGLE_HYDRONIC_RADIATOR' : waterHeatPump !== undefined ? input.emitter?.kind !== 'SINGLE_HYDRONIC_UNDERFLOOR' && input.emitter?.kind !== 'SINGLE_HYDRONIC_RADIATOR' : airToAir ? input.emitter?.kind !== 'SINGLE_NON_DUCTED_AIR' && !isAirUnitWithHeaters(input.emitter)
     : generators.heating.kind !== 'DIRECT_JOULE' || (input.emitter?.kind !== 'CONVENTIONAL_SINGLE_JOULE' && pairedEmitter === undefined)) {
     throw new Error('Th-C heating requires its actual matched generator/emitter family, including the declared hydraulic floor or radiator network.');
   }
@@ -1620,7 +1624,7 @@ function prepareDirectResidentialThCSequence(input: DirectFamilyThCConfiguration
               const reversibleHour = calculateAirToAirReversibleHour(reversible, {
                 generatorId: reversible.generatorId, generationId: reversible.generationId, groupId: reversible.groupId, endHour: hour,
                 seasonType, outdoorAirC: climate.temperature,
-                heatingRequestIncludingCarry: wattHours(fresh.heating + state.carry.heating.remainingEnergy), heatingIndoorAirC: meanAirC,
+                heatingRequestIncludingCarry: wattHours(asked.heating + state.carry.heating.remainingEnergy), heatingIndoorAirC: meanAirC,
                 coolingRequestIncludingCarry: requestedEnergyIncludingCarry, coolingIndoorAirC: meanAirC });
               return { cooling: reversibleHour.cooling, diagnostics: { reversibleHour } };
             }
