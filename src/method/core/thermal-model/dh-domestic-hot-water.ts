@@ -75,6 +75,7 @@ export function resolveEcsHeatedPipeLength<T extends DhDomesticHotWaterDeclarati
 ): { readonly secondary: Omit<T, 'heatedPipeLength'> & { readonly heatedPipeLength: Length };
   readonly provenance?: EcsHeatedLengthProvenance } {
   if (!declaration) throw new Error('ECS heated length requires an explicit secondary declaration.');
+  if (context && emitter && emitter.usage !== context.usage) throw new Error('The ECS emitter must have the usage of its own zone.');
   const value = declaration.heatedPipeLength;
   if (typeof value === 'number') {
     if (!Number.isFinite(value) || value < 0) throw new Error('ECS entered heated length must be finite and nonnegative.');
@@ -85,10 +86,10 @@ export function resolveEcsHeatedPipeLength<T extends DhDomesticHotWaterDeclarati
     throw new Error('ECS heated length requires an entered number or exact {kind:SOURCE_EQ1730} election.');
   }
   if (declaration.identicalNetworks !== 1) throw new Error('AMB-068: SOURCE_EQ1730 requires exactly one network; entered countN remains supported.');
-  if (!context || context.usage !== UsageType.SINGLE_FAMILY_HOUSE || !context.group ||
+  if (!context || (context.usage !== UsageType.SINGLE_FAMILY_HOUSE && context.usage !== UsageType.COLLECTIVE_HOUSING) || !context.group ||
       typeof context.group.id !== 'string' || !context.group.id.trim() ||
       !Number.isFinite(context.group.area) || context.group.area <= 0 || !emitter) {
-    throw new Error('SOURCE_EQ1730 requires the actual MI group, zone usage and owned ECS emitter.');
+    throw new Error('SOURCE_EQ1730 requires the actual group of one house or flat, its zone usage and owned ECS emitter.');
   }
   const preparedEmitter = prepareDhMiEcsDemand(emitter);
   if (declaration.groupId !== context.group.id || preparedEmitter.groupId !== context.group.id ||
@@ -191,15 +192,17 @@ export function calculateDhStorageSecondaryDistributionHour(
  * weekly factor is normalized or used as a full demand calculation here.
  * §9.6 Eq1693: positive nominal/corrected volume and Teau<40 imply Qw>0.
  * The caller must supply the hourly cold-water temperature from the weather record.
+ * Flats draw water in cell 23 too (sheet LC of the scenarios workbook, AMB-181).
  */
-export function getResidentialDhWaterDraw(iteration: number, coldWaterTemperature: Celsius): boolean {
+export function getResidentialDhWaterDraw(iteration: number, coldWaterTemperature: Celsius,
+  usage: UsageType = UsageType.SINGLE_FAMILY_HOUSE): boolean {
   const time = scenarioTime(iteration);
   celsius(coldWaterTemperature);
   if (!Number.isFinite(coldWaterTemperature) || coldWaterTemperature >= 40) {
     throw new Error('DH ECS positive-demand branch requires genuine finite hourly cold water below 40°C.');
   }
   const cell = time.cell;
-  return !isVacationDay(time.dayOfYear) && (cell === 8 || cell === 9 || (cell >= 18 && cell <= 22));
+  return !isVacationDay(time.dayOfYear) && (cell === 8 || cell === 9 || (cell >= 18 && cell <= (usage === UsageType.COLLECTIVE_HOUSING ? 23 : 22)));
 }
 
 /**

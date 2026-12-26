@@ -14,18 +14,18 @@ const refusal = (xml, options) => {
 const codes = notes => Object.fromEntries(notes.map(note => [note.code, note.count ?? true]))
 
 describe('reading an RE2020 study file', () => {
-  it('lists the buildings and says which are single-family houses', () => {
-    const inventory = inspectRsee(syntheticRsee({ buildings: [{}, { usage: 2, dwellings: 8 }, { dwellings: 3 }, { zones: 2 }] }))
+  it('lists the buildings and says which can be imported', () => {
+    const inventory = inspectRsee(syntheticRsee({ buildings: [{}, { usage: 3, dwellings: 8 }, { dwellings: 3 }, { zones: 2 }] }))
     expect(inventory).toMatchObject({ engineVersion: '2025.E1.0.0', department: '69', hasResults: true })
     expect(inventory.buildings.map(item => item.importable)).toEqual([true, false, true, false])
     expect(inventory.buildings.map(item => item.refusal?.code)).toEqual([undefined, 'NOT_A_HOUSE', undefined, 'SEVERAL_ZONES'])
     expect(inventory.buildings[0]).toMatchObject({ position: 0, usages: [1], zones: 1, groups: 1, dwellings: 1, shabM2: 100 })
   })
 
-  it('refuses what it cannot carry as one house, without guessing', () => {
+  it('refuses what it cannot carry, without guessing', () => {
     expect(refusal('<html><body>not a study</body></html>')).toBe('NOT_A_STUDY')
     expect(refusal(syntheticRsee({ version: '8.1.0.0' }))).toBe('UNSUPPORTED_VERSION')
-    expect(refusal(syntheticRsee({ buildings: [{ usage: 2, dwellings: 8 }] }))).toBe('NOT_A_HOUSE')
+    expect(refusal(syntheticRsee({ buildings: [{ usage: 3 }] }))).toBe('NOT_A_HOUSE')
     expect(refusal(syntheticRsee({ buildings: [{}, {}] }))).toBe('CHOOSE_A_BUILDING')
     // The occupancy depends on the number of homes: without a usable one there is nothing to calculate.
     for (const dwellings of [0, 2.5, '']) expect(refusal(syntheticRsee({ buildings: [{ dwellings }] })), String(dwellings)).toBe('INVALID_FILE')
@@ -34,7 +34,7 @@ describe('reading an RE2020 study file', () => {
     expect(refusal(syntheticRsee({ department: 974 }))).toBe('UNSUPPORTED_ELEMENT')
     expect(refusal(syntheticRsee().replace('<Uk>0.15</Uk>', '<Uk>n/a</Uk>'))).toBe('INVALID_FILE')
     expect(refusal(syntheticRsee().replace('</Simu>', '</Simulation>'))).toBe('INVALID_FILE')
-    expect(importRsee(syntheticRsee({ buildings: [{ usage: 2 }, {}] }), { building: 1 }).report.building).toEqual({ position: 1, of: 2, dwellings: 1 })
+    expect(importRsee(syntheticRsee({ buildings: [{ usage: 2 }, {}] }), { building: 1 }).report.building).toEqual({ position: 1, of: 2, dwellings: 1, usage: 1 })
   })
 
   it('opens a row of houses which the file describes as one zone, and calculates it as that many homes', async () => {
@@ -44,7 +44,7 @@ describe('reading an RE2020 study file', () => {
     const twice = syntheticRsee({ buildings: [{ exact: true, dwellings: 2 }] })
       .replace(/<(SHAB|V|Ak|Ab|Ll|Qv_occ_BBIO)>([\d.]+)</g, (_, name, value) => `<${name}>${2 * value}<`)
     const row = importRsee(twice)
-    expect(row.report.building).toEqual({ position: 0, of: 1, dwellings: 2 })
+    expect(row.report.building).toEqual({ position: 0, of: 1, dwellings: 2, usage: 1 })
     expect(row.report.mapped.find(note => note.code === 'SEVERAL_DWELLINGS')).toMatchObject({ count: 2, effect: 'none' })
     expect(row.report.verdict.complete).toBe(true)
     expect(row.declaration.building.zones[0].dwellingInfo).toEqual({ numberOfDwellings: 2, averageDwellingArea: 100 })
@@ -145,6 +145,29 @@ describe('reading an RE2020 study file', () => {
     expect(codes(report.dropped)).toMatchObject({ VENETIAN_BLIND: 1, EQUIPMENT: 3, BBIO_CEILING: true, LIFE_CYCLE: true, LONG_INERTIA: 1, SUNLESS_MASK: 1 })
     expect(codes(report.defaults)).toEqual({ COORDINATES: true, INITIAL_STATE: true })
   })
+
+  it('imports flats written as one zone and one group, with what the method leaves to the project', async () => {
+    const flats = (winter = 1, airing = 1) => importRsee(syntheticRsee({ buildings: [{ exact: true, usage: 2, dwellings: 2 }] })
+      .replace('<Is_Traversant>1<', `<Is_Traversant>${winter}<`).replace('<Delta_trav_surv>1<', `<Delta_trav_surv>${airing}<`))
+    const { declaration, report } = flats(1, 0), [zone] = declaration.building.zones
+    expect(report.building).toMatchObject({ dwellings: 2, usage: 2 })
+    expect(report.mapped.find(note => note.code === 'FLATS')).toMatchObject({ effect: 'none' })
+    expect([report.verdict.differences, report.unrecognised]).toEqual([[], []])
+    // Eqs. 33 and 34: 90 % of 100 m² is the dwelling local, shared by two homes.
+    expect(zone).toMatchObject({ usage: 2, dwellingInfo: { numberOfDwellings: 2, averageDwellingArea: 45, dwellingAreaFraction: 0.9 },
+      infiltrationGeometry: { winterTraversant: true }, groups: [{ surventilationTraversant: false }] })
+    const heating = async study => {
+      const result = await simulate(compileBioclimatic(study.declaration, teachingClimate(siteOf(study.declaration))), { indicators: ['bbio'] })
+      expect(result.bbio.status).toBe('computed')
+      return result.bbio.detail.annualEnergy
+    }
+    const open = await heating(flats()), closed = await heating(flats(0, 0))
+    // Air that can cross the homes brings in more cold in winter, and carries more heat off in summer.
+    expect(open.heating).toBeGreaterThan(closed.heating)
+    expect(open.cooling).toBeLessThan(closed.cooling)
+    expect(refusal(syntheticRsee({ buildings: [{ usage: 2 }] }).replace('<Is_Traversant>1<', '<Is_Traversant>2<'))).toBe('INVALID_FILE')
+    expect(refusal(syntheticRsee({ buildings: [{ usage: 2 }] }).replace('<Delta_trav_surv>1</Delta_trav_surv>', ''))).toBe('INVALID_FILE')
+  }, 60000)
 
   it('takes the opening ratio of Tableau 44 when the file marks it as a default (AMB-179)', () => {
     const study = (flag, type, written = '0.5', openable = 1) => importRsee(syntheticRsee()

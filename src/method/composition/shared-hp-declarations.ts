@@ -159,8 +159,8 @@ export function requireSharedHydronicGroupDeclaration(emitterValue: unknown, hyd
   const typologyPath = `${paths.heatPump}.heating.compressor.emitterTypology`;
   const typology = (heatPumpValue as { heating?: { compressor?: { emitterTypology?: unknown } } } | undefined)
     ?.heating?.compressor?.emitterTypology;
-  requireInput(typology === 2 || isSourceHeatingEmitterTypology(typology), typology === undefined ? 'MISSING_INPUT' : 'INVALID_DECLARATION', [typologyPath],
-    'Typo_emetteur_ch must be 2 « Radiateurs » for the declared radiators (Table 216 Dfou0 = 19 min).');
+  requireInput(typology === 2 || typology === 3 || isSourceHeatingEmitterTypology(typology), typology === undefined ? 'MISSING_INPUT' : 'INVALID_DECLARATION', [typologyPath],
+    'Typo_emetteur_ch must be 2 « Radiateurs » for the declared radiators (Table 216 Dfou0 = 19 min), or 3, the default of a water circuit (6 min).');
 }
 
 /**

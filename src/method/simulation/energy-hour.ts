@@ -111,6 +111,8 @@ export interface EnergyHour {
   /** The electric emitter beside radiators on a shared heat pump, already inside `services.heating` and `electricityWh.heating`. */
   /** The house's share of the car parks of its project, already inside the lighting and the ventilation of `electricityWh`. */
   readonly carParks?: { readonly lightingWh: number; readonly ventilationWh: number };
+  /** The light of halls and stairs, already inside the lighting of `electricityWh`. Only for flats. */
+  readonly commonParts?: { readonly lightingWh: number };
   readonly electricEmitter?: EnergyService & { readonly consumedWh: number };
   /** The air unit beside electric heaters, already inside `services.heating` and `electricityWh.heating`. */
   readonly airUnit?: EnergyService & { readonly consumedWh: number };
@@ -270,6 +272,7 @@ export function recordEnergyHour(
     ...(gas === undefined ? {} : { gasWaterHeater:
       gasWaterHeaterHour(gas.generation, gas.injectedGenerationRecovery, gas.producedGenerationRecovery) }),
     ...(row.carParks === undefined ? {} : { carParks: { ...row.carParks } }),
+    ...(row.commonParts === undefined ? {} : { commonParts: { ...row.commonParts } }),
     electricityWh: { ...row.electricity },
     importedWh: { ...(pv === undefined ? row.electricity : pv.imported) },
     ...(row.gas === undefined ? {} : { gasWh: { ...row.gas.consumed } }),

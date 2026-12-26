@@ -571,6 +571,11 @@ function take(
   return { text, buildings, position, settings, last, json: jsonOf(last.declaration) }
 }
 export const jsonOf = (declaration: BioclimaticDeclaration) => JSON.stringify(declaration, null, 1)
+/** The page speaks of a house in every sentence, so it does not open flats, although the library can import their Bbio. */
+const onlyHouses = (building: RseeBuilding): RseeBuilding =>
+  building.importable && building.usages[0] !== 1
+    ? { ...building, importable: false, refusal: { code: 'NOT_A_HOUSE', message: '' } }
+    : building
 /**
  * Reads a study file. `choose` is asked when several of its buildings can be opened, and may give none. The errors are
  * in the language of the page.
@@ -580,7 +585,7 @@ export async function openStudy(
   choose: (buildings: readonly RseeBuilding[]) => Promise<number | undefined>
 ) {
   try {
-    const { buildings } = inspectRsee(text),
+    const buildings = inspectRsee(text).buildings.map(onlyHouses),
       usable = buildings.filter(item => item.importable)
     if (!usable.length) {
       const { refusal } = buildings[0]

@@ -569,7 +569,16 @@ describe('The example and the houses of the visitor', () => {
     }
     expect(await widthOf('Votre maison 2')).toBe('15')
     await fromMenu(page, 'house-rename')
-    await page.locator('#house-name').fill('Au bord du canal')
+    // Typed key by key: the page is drawn again in between, and leaves what is typed.
+    await page.locator('#house-name').press('ControlOrMeta+a')
+    for (const letter of 'Au bord du canal') {
+      await page.locator('#house-name').press(letter === ' ' ? 'Space' : letter)
+      await page.locator('header [lang="fr"][aria-pressed]').evaluate(button => {
+        button.dispatchEvent(new window.MouseEvent('click'))
+        return new Promise(done => window.requestAnimationFrame(() => window.requestAnimationFrame(done)))
+      })
+    }
+    expect(await page.locator('#house-name').inputValue()).toBe('Au bord du canal')
     await page.locator('#house-name').press('Enter')
     expect(await page.locator('.houseActs > summary b').innerText()).toBe('Au bord du canal')
     await page.keyboard.press('Escape')
@@ -2296,7 +2305,7 @@ describe('A year that cannot be calculated', () => {
     const line = await page.locator('h1').innerText()
     await page.locator('[data-key="set-wall"]').click()
     await page.evaluate(() => (window.stopped = true))
-    await page.locator('#aside input[type="range"]').fill('0.27')
+    await page.locator('#exact-wall').fill('0.27')
     const back = page.getByRole('button', { name: 'Revenir à la maison d’avant' })
     await back.waitFor()
     // The figures on screen are still those of the house before, and so is the headline.

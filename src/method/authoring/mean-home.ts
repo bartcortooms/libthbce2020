@@ -1,0 +1,84 @@
+/**
+ * Several equal homes as their mean home, for Th-D and Th-C.
+ *
+ * Both calculate one home with its own equipment. When every home has the same equipment, the building is
+ * calculated as its mean home: every area, volume, length and flow divided by the number of homes. The balances
+ * of heat, air and water are proportional to these quantities, and temperatures, wind, sun and controls do not
+ * depend on them. So the mean home has the DH and the consumption per m² of the building (AMB-177 for rows of
+ * houses, AMB-180 for flats). Bbio needs no such step: it takes the number of homes itself.
+ */
+import { requireInput } from '../composition/consumer-input.js';
+import { homeUsage } from '../core/building/one-home.js';
+import { UsageType } from '../core/building/types.js';
+import type { ComponentKind } from '../composition/components.js';
+import type { ResidentialBuildingDeclaration } from './residential-evaluation-types.js';
+
+type Mutable<T> = { -readonly [K in keyof T]: T[K] };
+const divide = <K extends string>(owner: { [key in K]?: number } | undefined, count: number, ...keys: K[]) => {
+  for (const key of keys) if (owner?.[key] !== undefined) (owner as Mutable<Record<K, number>>)[key] /= count;
+};
+
+/** The building divided by its number of homes. The number of adults follows from the mean area, which stays. */
+export function meanHome<T extends ResidentialBuildingDeclaration>(building: T): T {
+  const mean = globalThis.structuredClone(building), zone = mean.zones[0]!, count = zone.dwellingInfo?.numberOfDwellings ?? 1, { envelope } = mean;
+  if (count === 1) return mean;
+  for (const key of ['solarizedBuffers', 'bufferSpaces', 'windowHTHAggregates'] as const) {
+    requireInput(!mean[key]?.length, 'UNSUPPORTED_RESIDENTIAL_SCOPE', [`building.${key}`],
+      'DH and Cep of several homes take their mean home. A building with this part cannot be divided by its number of homes.');
+  }
+  zone.dwellingInfo!.numberOfDwellings = 1;
+  divide(mean.regulatoryReferenceSurface, count, 'value');
+  divide(mean, count, 'heavyMassArea', 'totalInternalSurfaceArea', 'totalGlazingArea');
+  for (const group of zone.groups) {
+    divide(group, count, 'area', 'volume');
+    divide(group.regulatoryReferenceSurface, count, 'value');
+    for (const system of group.residentialBbioVentilationSystems ?? []) divide(system as { hygieneFlow: number }, count, 'hygieneFlow');
+  }
+  for (const surface of [...envelope.walls, ...envelope.roofs, ...envelope.floors, ...envelope.windows, ...envelope.vrBoxes ?? []]) divide(surface, count, 'area');
+  for (const wall of envelope.walls) {
+    divide(wall, count, 'grossArea');
+    divide(wall.mixedGroundVoid, count, 'soilArea', 'voidArea');
+  }
+  for (const floor of envelope.floors) divide(floor, count, 'perimeter');
+  for (const bridge of envelope.linearThermalBridges) divide(bridge, count, 'length');
+  for (const bridge of envelope.pointThermalBridges) divide(bridge, count, 'chiValue');
+  return mean;
+}
+
+/** What the text gives to houses alone, or what we have not read for flats yet (AMB-180). */
+const HOUSE_ONLY: Partial<Record<ComponentKind, string>> = {
+  PELLET_STOVE_WITH_ELECTRIC_COMPLEMENT: 'A stove as main heating is for houses (§8.2.4).',
+  MANUAL_LOG_STOVE_WITH_ELECTRIC_PRINCIPAL: 'A stove as main heating is for houses (§8.2.4).',
+  CEILING_FAN: 'Ceiling fans in flats have other hours of use, and this library does not calculate them yet.',
+  CEILING_FAN_ENSEMBLE: 'Ceiling fans in flats have other hours of use, and this library does not calculate them yet.',
+};
+
+interface PlacedDeclaration { readonly path: string; readonly component: { readonly kind: ComponentKind } }
+interface UsageOwners {
+  readonly emitter?: { readonly kind?: string; readonly usage?: unknown };
+  readonly hotWater?: { readonly emitter?: { readonly usage?: unknown } };
+  readonly system?: { readonly kind?: string; readonly usage?: unknown; readonly emitter?: { readonly usage?: unknown } };
+  readonly airInlets?: 'NONE' | { readonly usage?: unknown };
+}
+
+/** The hot-water outlets, the ventilation and its air inlets say whether they are in a house or a flat. They must agree with the zone. */
+export function requireEquipmentOfHome(usage: UsageType, components: readonly PlacedDeclaration[]): void {
+  const flats = usage === UsageType.COLLECTIVE_HOUSING, name = homeUsage({ usage });
+  for (const { path, component } of components) {
+    const refused = flats ? HOUSE_ONLY[component.kind] : undefined;
+    requireInput(refused === undefined, 'UNSUPPORTED_RESIDENTIAL_SCOPE', [path], refused ?? '');
+    const { emitter, hotWater, system, airInlets } = component as UsageOwners;
+    requireInput(!flats || system?.kind !== 'SINGLE_HOUSE_SOLAR_TANK', 'UNSUPPORTED_RESIDENTIAL_SCOPE', [`${path}.system`],
+      'This library does not calculate a solar water heater for flats yet.');
+    const outlets = [[emitter?.usage, 'emitter'], [hotWater?.emitter?.usage, 'hotWater.emitter'], [system?.emitter?.usage, 'system.emitter']] as const;
+    for (const [found, field] of outlets) {
+      requireInput(found === undefined || found === usage, 'INVALID_DECLARATION', [`${path}.${field}.usage`],
+        `The hot-water outlets need the usage of their zone, ${usage}.`);
+    }
+    const air = [[system?.usage, 'system'], [airInlets === 'NONE' ? undefined : airInlets?.usage, 'airInlets']] as const;
+    for (const [found, field] of air) {
+      requireInput(found === undefined || found === name, 'INVALID_DECLARATION', [`${path}.${field}.usage`],
+        `Ventilation needs the usage of its zone, ${name}.`);
+    }
+  }
+}
