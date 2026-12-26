@@ -22,10 +22,9 @@ describe('the gaps of a group in an hour', () => {
     it(`agrees on the cold gap of ${id}`, () => {
       expect(sumsOf(253, given).mgDhCh).toBeCloseTo(wanted.dtheta_op_inc_cons_ch, 9)
     })
-    // The library counts the whole gap (AMB-036). The specification keeps the half that Eq. 61 prints, which it takes for a probable
-    // misprint, so its value is half of the library's. Its cases with a reading count the whole gap too.
-    it(`${readings ? 'agrees on' : 'counts twice'} the warm gap of ${id}`, () => {
-      const factor = readings ? 1 : 2
+    // Both keep the factor that Eq. 61 prints, which is a half unless the hour is cold too. The cases with a reading count the whole gap.
+    it(`${readings ? 'counts half of' : 'agrees on'} the warm gap of ${id}`, () => {
+      const factor = readings ? 0.5 : 1
       expect(sumsOf(8, given).mgDhFr).toBeCloseTo(factor * wanted.dtheta_op_inc_cons_fr, 9)
     })
   }

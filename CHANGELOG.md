@@ -2,11 +2,17 @@
 
 Each version says what it changes in **calculated results** and in **declarations and the interface**. [Releases](docs/releases.md) explains when the version changes. The newest version comes first, and a version is released when its [tag](https://github.com/bartcortooms/libthbce2020/tags) exists.
 
+## 0.9.0
+
+### Calculated results
+
+- **The cooling season no longer starts too early.** A hot hour counts half of its excess above the cooling setpoint again, as the text prints it and as versions up to 0.7.0 did. Version 0.8.0 took that half for a copying error and counted the whole. That change had been compared on the cooling need of Bbio, where it moves little, and not on Cep. In a house with air conditioning in the south, cooling could start weeks earlier, and Cep rose by up to 10 %. Bbio, Cep, Cep,nr and final energy can move. In the examples `air-air` and `floor-cooling` Cep goes down by about 1 %, and in three others Bbio moves by less than 0.4 points. **If you calculate air-conditioned houses, use this version and not 0.8.0.** (AMB-036, [#68](https://github.com/bartcortooms/libthbce2020/issues/68))
+
 ## 0.8.0
 
 ### Calculated results
 
-- **The cooling season can start earlier**, because a hot hour counts its whole excess above the cooling setpoint. The text prints a factor there that halves it, which we take for a copying error: the line for cold has the indicator of cold in that factor, and the lines for heat have it too. The cooling need in spring is usually the same or higher. (AMB-036, [#68](https://github.com/bartcortooms/libthbce2020/issues/68))
+- **The cooling season can start earlier** (undone in 0.9.0), because a hot hour counts its whole excess above the cooling setpoint. The text prints a factor there that halves it, which we take for a copying error: the line for cold has the indicator of cold in that factor, and the lines for heat have it too. The cooling need in spring is usually the same or higher. (AMB-036, [#68](https://github.com/bartcortooms/libthbce2020/issues/68))
 - **Heated rooms over an unheated garage** are calculated by `compileShape`. The floor and the walls towards the garage share its coefficient b. Such a house was refused before. (AMB-101)
 - **Soil against the walls of the ground floor** is calculated by `compileShape`, with the formulas of Annexe IV for a wall in the ground and for the floor of a heated basement. There was no way to describe it in a shape before. (AMB-102)
 - **A sunspace in a full declaration** can pass 100 °C. The calculation stopped there with an error, but the method sets no limit. Results that existed do not change. (AMB-104, [#185](https://github.com/bartcortooms/libthbce2020/issues/185))
