@@ -30,6 +30,7 @@ Each version says what it changes in **calculated results** and in **declaration
 
 ### Declarations and interface
 
+- `simulate` takes `onIndicator`: Bbio, then DH, each with the ceilings of the house as soon as its year is complete. Results do not change. The Atelier shows them while it calculates the rest. ([the options](docs/api.md#request-a-calculation))
 - `importRseeSummer` has new notes, `GAS_BOILER`, `BOILER_READING` and `RADIATORS_REPRESENTED`, and a new blocker, `BOILER_VALUES`. The note `UNEQUAL_HOMES` is gone.
 - `generationControl` of a gas boiler takes `NETWORK_FOLLOWING` too, and its `hydraulic` takes every `flowControl`, `temperatureControl` and `pumpControl` of a heat pump. The outdoor law takes entered temperatures only.
 - In an expanded declaration the hot-water emitter takes `MEAN_HOME_ECS_EMITTER`, with the `outlets` of each kind of home.

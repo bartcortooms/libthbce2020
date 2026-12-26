@@ -77,6 +77,21 @@ export interface Report {
   readonly heatBudget?: HeatBudget
 }
 
+type Early<Unit extends string> = Unavailable | { readonly status: 'computed', readonly value: number, readonly unit: Unit }
+/** Bbio or DH with the ceilings of the house, while the rest of the year is still to come. The detail comes with the report. */
+export interface EarlyReport {
+  readonly limits: Report['limits']
+  readonly bbio?: Early<'points'>
+  readonly dh?: Early<'°C·h'>
+}
+const short = <Unit extends string>(item: Measure<unknown, Unit>): Early<Unit> =>
+  item.status === 'computed' ? { status: item.status, value: item.value, unit: item.unit } : item
+/** The values and units of these results, without what lies behind them. */
+export function early(results: Pick<RawIndicators, 'bbio' | 'dh'>): Omit<EarlyReport, 'limits'> {
+  const { bbio, dh } = measures(results)
+  return { ...(bbio === undefined ? {} : { bbio: short(bbio) }), ...(dh === undefined ? {} : { dh: short(dh) }) }
+}
+
 /** Internal period values are Wh. A missing carrier means no such equipment ran. */
 export function energyTotals(period: ThCPeriodEnergy): EnergyTotals {
   const { electricity, photovoltaic, wood } = period

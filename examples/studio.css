@@ -356,9 +356,9 @@ tr > :first-child { text-align: left; padding-left: 0; }
 #image, #numbers, .strip > *, .stripFoot { transition: opacity .25s; }
 /* The strip lies over the picture when it holds to the foot of the screen: its paper stays, what is on it goes pale. */
 [data-pale="true"] :is(.strip > *, .stripFoot, #numbers) { opacity: .45; } [data-work="on"][data-pale="true"]:not([data-describing="true"]) #image > :not(.stageTop, .trial) { opacity: .65; }
-.tab > * { transition: opacity .25s; } [data-pale="true"]:not([data-ahead="true"]) .tab > :not(.tabName, .standing), [data-pale="true"] .exactly > summary, [data-pale="true"] .exactly > .readings > * { opacity: .45; }
+.tab > * { transition: opacity .25s; } [data-pale="true"]:not([data-ahead="true"]) .tab:not(.ahead) > :not(.tabName, .standing), [data-pale="true"] .exactly > summary, [data-pale="true"] .exactly > .readings > * { opacity: .45; }
 /* Pale is old, grey is not concluded: the line under the bar says which, at full strength. */
-.standing { position: relative; } .again { display: none; } [data-pale="true"]:not([data-ahead="true"]) .standing:has(.again) { visibility: hidden; } [data-pale="true"]:not([data-ahead="true"]) .again { display: block; visibility: visible; position: absolute; inset: 0 auto auto 0; white-space: nowrap; color: var(--ink); }
+.standing { position: relative; } .again { display: none; } [data-pale="true"]:not([data-ahead="true"]) .tab:not(.ahead) .standing:has(.again) { visibility: hidden; } [data-pale="true"]:not([data-ahead="true"]) .tab:not(.ahead) .again { display: block; visibility: visible; position: absolute; inset: 0 auto auto 0; white-space: nowrap; color: var(--ink); }
 /* A house that is being described or drawn is on screen at once: only what is judged of it waits. */
 [data-describing="true"][data-pale="true"]:not([data-ahead="true"]) #headline { color: var(--faint); }
 .stageHead { display: flex; justify-content: space-between; gap: 26px; align-items: flex-start; min-height: 66px; }
