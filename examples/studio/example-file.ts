@@ -45,7 +45,7 @@ const taps = `<Emetteur_ECS>${leaves({
   part_em_e_temporisateur: 0
 })}<Distribution_Groupe_ECS>${leaves({
   Index: 1,
-  delta_lvc: 1,
+  delta_lvc: 0,
   l_vc_2nd_e: 8,
   l_hvc_2nd_e: 0,
   nb_dist_2nd_e: 1,

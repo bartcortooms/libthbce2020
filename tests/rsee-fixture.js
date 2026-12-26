@@ -43,7 +43,7 @@ const fan = leaves({ Index: 1, Type_Ventilation_Mecanique: 0, Pvent_base_rep: 10
 const summerParts = '<Entree_Air_Collection>' + [20, 30].map((module, i) => `<Entree_Air>${leaves({ Index: i + 1, Type_entree_air: 0, Module: module, R_f: 1 })}</Entree_Air>`).join('') +
   `</Entree_Air_Collection><Bouche_Conduit_Collection><Bouche_Conduit>${mouth}</Bouche_Conduit></Bouche_Conduit_Collection>` +
   `<Emetteur_ECS_Collection><Emetteur_ECS>${leaves({ Index: 1, app_ecs: 1, Rat_em_e: 1, part_em_e_melangeurs: 0, part_em_e_mitigeur_thermo: 1, part_em_e_temporisateur: 0 })}` +
-  `<Distribution_Groupe_ECS>${leaves({ Index: 1, delta_lvc: 1, l_vc_2nd_e: 8, l_hvc_2nd_e: 0, nb_dist_2nd_e: 1, d_int_2nd_e: 12 })}</Distribution_Groupe_ECS></Emetteur_ECS></Emetteur_ECS_Collection>`
+  `<Distribution_Groupe_ECS>${leaves({ Index: 1, delta_lvc: 0, l_vc_2nd_e: 8, l_hvc_2nd_e: 0, nb_dist_2nd_e: 1, d_int_2nd_e: 12 })}</Distribution_Groupe_ECS></Emetteur_ECS></Emetteur_ECS_Collection>`
 // `energy` adds to that what `importRseeEnergy` reads: radiators on the heat pump of the tank, an electric emitter with its own generation, and their circuits.
 const matrix = (rows, columns, cells) => Array.from({ length: rows }, (_, i) => Array.from({ length: columns }, (_, j) => cells[i + '/' + j] ?? 0).join(' ')).join(' ;')
 const emitterOf = (index, share, spatial, variation, circuit) => `<Emetteur>${leaves({ Index: index, Name: 'MARKER-emitter', Is_emetteur_chaud: 1, Is_emetteur_froid: 0, Per_dos: 0,
