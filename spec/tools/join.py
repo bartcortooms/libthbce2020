@@ -15,7 +15,7 @@ import sys
 import yaml
 
 import fast
-from follow import ADDRESS, Building, component_of
+from follow import ADDRESS, BELONGS, Building, component_of
 from order import ELEMENT, Order, Sources, address, component, listed
 from order import join as inside_of, surfaces
 from order import read as read_json
@@ -232,7 +232,7 @@ class Joined(Home):
         if named != sorted(named):
             raise SystemExit(f'{data["building"]}: the groups stand in another order in the file of the house')
         self.absent = {self.step(one) for one in listed(data.get('without'))}       # calculations of the building that this one has not: nothing takes a result of them
-        self.takes, self.not_from = {}, {}
+        self.takes, self.not_from, self.passed = {}, {}, set()
         for item in data.get('given') or []:       # a rule of the building, before every link
             if 'all_0' in item:                    # not calculated in an hour in which this holds: every result is 0
                 self.idle[self.step(item['all_0'])] = Rule(re.sub(r"(?<=\[)([\w-]+(?:@[\w/-]+)?\.\w+)(?=\])", self.inside, item['if']))
@@ -354,10 +354,14 @@ class Joined(Home):
                 return []
         if tag.partition('/')[0] and not self.group_of(tag) and not ELEMENT.fullmatch(tag) and tag not in (component(name).get('runs') or {}):
             # a thing: the house itself gives what no thing of the building does, such as the weather
-            run = item['run'] if isinstance(item.get('run'), str) else ''
-            return [(s, run, o or key) for s, _, o in (link.partition('.') for link in listed(item['from'])) if (s, run) in self.calculated and s not in places][:1]
+            run, only = item['run'] if isinstance(item.get('run'), str) else '', item.get('only_with') or []
+            if BELONGS & {word for words in (only.values() if isinstance(only, dict) else [only]) for word in listed(words)}:      # which walls lie at this thing nothing says here: a rule in given has to
+                return []
+            return [(s, run, o or key) for s, _, o in (link.partition('.') for link in listed(item['from'])) if (s, run) in self.calculated and (s not in places or item.get('per') == 'group' and not self.groups and self.of_the_house(places[s][0][0]))][:1]
         found = [(source, self.where(source, t), output) for source, t, output in super().links(name, tag, key, item)]
-        return list(dict.fromkeys(one for one in found if one[1] is not None))      # two generations of the home can be one here
+        away = {one for one in found if (name, tag, key, f'{one[0]}.{one[2]}') in self.not_from}       # the building says that this one does not count, such as a buffer space through which no pipes run
+        self.passed |= {(name, tag, key, f'{one[0]}.{one[2]}') for one in away}
+        return list(dict.fromkeys(one for one in found if one[1] is not None and one not in away))      # two generations of the home can be one here
 
     def where(self, source, tag):
         """The tag here of a result that the known home has under `tag`."""
@@ -392,7 +396,7 @@ class Joined(Home):
             taken |= OF_THE_HALL if name == 'air-entering-a-group' else set()
         elif links and not any(source in self.building.places for source, *_ in links):
             by, taken = 'a step of order.yaml', {f'{source}.{output}' for source, _, output in links}
-        elif value is not None and place.startswith('house') and not isinstance(self.files, OwnFiles):
+        elif value is not None and place.startswith('house') and not place.startswith(f'{self.data["building"]}.yaml'):
             by, taken = place, set()
         else:
             return '', []
@@ -757,7 +761,15 @@ def tidy(x):
 
 
 def read(name):
-    return yaml.safe_load((FOLDER / f'{name}.yaml').read_text(encoding='utf8'))
+    data = yaml.safe_load((FOLDER / f'{name}.yaml').read_text(encoding='utf8'))
+    return merged(read(data.pop('like')), data) if 'like' in data else data
+
+
+def merged(first, more):
+    """A building that is another one with changes: a table takes the new rows, a list goes on, and anything else is replaced."""
+    if isinstance(first, dict) and isinstance(more, dict):
+        return {**first, **{key: merged(first[key], value) if key in first else value for key, value in more.items()}}
+    return first + more if isinstance(first, list) and isinstance(more, list) else more
 
 
 def calculations(data):
@@ -914,6 +926,7 @@ def sources_of(data):
                 if place and hasattr(home.files, 'label'):
                     place = place.replace('house-flats.json', home.files.label).replace('house.json', home.files.label)
                 by, away = home.kept_away(step, tag, key, item, emitter)
+                by = by.replace('house-flats.json', home.files.label).replace('house.json', home.files.label) if hasattr(home.files, 'label') else by
                 needed |= {(step, tag, key, source) for source in away}
                 faults += [f'{where}.{key}: {by} keeps away {source}, which this building has. Give the input in given with `is`, or say there with `not_from` and `because` why it does not count' for source in away if not home.not_from.get((step, tag, key, source))]
                 first_pass = (step, tag, key) in home.first and (step, tag) in steps[at + 1:]
@@ -952,7 +965,7 @@ def sources_of(data):
                         faults.append(f'{where}.{key}: its links stand in the order {", ".join(lists[key])}, and those of {first} in the order {", ".join(lists[first])}. Name them in given')
     faults += [f'data: {one}@{scope}.{key} is used by nothing' for scope, one, key in home.values.keys() - used]
     faults += [f'given: {full_address(home, step, tag)}.{key}: there is no such input' for step, tag, key in {**home.own, **home.first} if key not in component(step)['inputs'] and key not in (component(step).get('state') or {})]
-    faults += [f'given: {full_address(home, step, tag)}.{key}: not_from {source}, and nothing keeps it away' for step, tag, key, source in home.not_from.keys() - needed]
+    faults += [f'given: {full_address(home, step, tag)}.{key}: not_from {source}, and nothing keeps it away' for step, tag, key, source in home.not_from.keys() - needed - home.passed]
     faults += [f'data: {row["at"]}, {row["component"]}: no source' for row in home.data['data'] if not str(row.get('source', '')).strip()]
     return list(dict.fromkeys(lines)), sorted(set(faults))
 

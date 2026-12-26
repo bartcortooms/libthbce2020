@@ -2,7 +2,6 @@
 import type { Child } from './dom.ts'
 import { h } from './live.ts'
 import { L, n } from './i18n.ts'
-import { steps } from './changes.ts'
 import { areaOf, innerOf } from './plan-house.ts'
 import { button, choice, field, head, insulations } from './plan-panel.ts'
 import { answerHere, attemptOwn, desk, seen, tried, triedValue } from './plan-state.ts'
@@ -50,7 +49,7 @@ function lowerFields({ lower: said = {} }: Plan, { kind, rise }: LowerFacts, mai
     choice(
       'lower-u',
       L('Son isolation', 'Its insulation'),
-      insulations(steps().roof, said.u, L('comme en haut (supposé)', 'as above (assumed)')),
+      insulations('roof', said.u, L('comme en haut (supposé)', 'as above (assumed)')),
       said.u ? String(said.u) : '',
       (value, place) => attemptOwn(() => (value ? setLower({ u: Number(value) }) : setLower({}, 'u')), place)
     ),

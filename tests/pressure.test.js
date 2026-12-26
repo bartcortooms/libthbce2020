@@ -46,6 +46,33 @@ describe('zone pressure balance and final flow records', () => {
     expect(() => solveZoneAirflow({ ...input, solvePurpose: 'BBIO' }, mass)).toThrow(/comparison/)
   })
 
+  // Annexe III p. 133: the pressure at the floor is « uniforme par définition dans toute la zone » (AMB-170).
+  it('drives air between groups by their own height only, at any altitude of the site', () => {
+    const leaks = { facadeWindwardLow: 1, facadeWindwardHigh: 1, facadeLeewardLow: 1, facadeLeewardHigh: 1 }
+    const warm = (groupId, theta) => {
+      const own = group(groupId, { kind: 'explicit', supplyFlow: 0, supplyAir: createSupplyAirState(19, 0), extractFlow: 0 })
+      return { ...own, geometry: { ...own.geometry, heights: { deltaPermeaVerticale: 0, low: 1, high: 1, roof: 2 }, coefficients: leaks },
+        previous: { ...own.previous, air: createInternalAirState(theta, 0) } }
+    }
+    const exchange = (siteAltitude, floorAboveGround) => solveZoneAirflow({
+      ...zone, siteAltitude, floorAboveGround, solvePurpose: 'BBIO', hall: 'fictitious', windSpeed: 0, airInlets: 'none',
+      groups: [warm('cool', 19), warm('warm', 20)]
+    }).groups.map(own => own.hallMassFlow)
+    // By hand. Outdoors and the cool group have 1.2 kg/m³, the warm group 1.2 × 292 / 293. One metre above the floor
+    // this makes N = 9.81 × (1.2 − 1.19590) = 0.0402 Pa. Air enters the cool group at x and leaves the warm one at N − x:
+    // 1.2 x^(2/3) = 1.19590 (N − x)^(2/3), so x = 0.02002 Pa. Four leaks then pass 4 × 1.2 × x^(2/3) / 3600 kg/s.
+    const ratio = 292 / 293
+    const N = 9.81 * 1.2 * (1 - ratio)
+    const x = N * ratio ** 1.5 / (1 + ratio ** 1.5)
+    const flow = 4 * 1.2 * x ** (2 / 3) / 3600
+    expect(flow).toBeCloseTo(9.836e-5, 8)
+    for (const [altitude, floor] of [[0, 0], [500, 0], [500, 6], [0, -3]]) {
+      const [cool, warmer] = exchange(altitude, floor)
+      expect(cool).toBeCloseTo(-flow, 9)
+      expect(warmer).toBeCloseTo(flow, 9)
+    }
+  })
+
   it('retains the single-group midpoint and raw residual with four fixed inlet quarters', () => {
     // At Pib = −1 Pa the five defects supply 6 m³/h, plus the whole Eq141 inlet.
     const extractFlow = 6 + coefficient * 3600

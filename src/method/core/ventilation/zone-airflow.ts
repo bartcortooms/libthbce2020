@@ -69,9 +69,9 @@ export interface ZoneAirflowInput {
   /** Actual circulation group; present only for the real-Hall topology. */
   hallGroupId?: string;
   airInlets: 'none' | ExteriorAirInlets | GroupedFixedExteriorAirInlets | GroupedPressureRegulatingExteriorAirInlets;
-  /** Table21 z, non-negative site altitude. */
+  /** Table21 z, non-negative site altitude. Moves no flow (AMB-170). */
   siteAltitude: Length;
-  /** Table21 h_plancher, signed relative to exterior ground. */
+  /** Table21 h_plancher, signed relative to exterior ground. Moves no flow (AMB-170). */
   floorAboveGround: Length;
   externalAir: HumidityAwareAirState<'external'>;
   /** V_ventc, already locally corrected by the caller. */
@@ -822,11 +822,13 @@ export function solveZoneAirflow(input: ZoneAirflowInput, comparison?: DhCompari
     throw new Error('Zone airflow requires explicit finite altitudes and corrected wind.');
   }
   const altitude = getRawValue(input.siteAltitude);
-  const floor = getRawValue(input.floorAboveGround);
   const wind = getRawValue(input.windSpeed);
   if (altitude < 0 || wind < 0) {
     throw new Error('Table21 site altitude and corrected wind must be non-negative; floor altitude remains signed.');
   }
+  // AMB-170: P_ib is « uniforme par définition » at the floor of the zone (p. 133), so Eqs. 136 and 137 count
+  // heights from that floor. Counted from sea level, as pp. 149 and 152 print them, a group that is 1 K warmer than
+  // another at 500 m would be 20 Pa apart from it at one and the same floor.
   const rhoExt = getRawValue(input.externalAir.density);
   const totalInletModule = groupedInlets === undefined ? undefined : groupedInlets.groups.reduce((sum, group) =>
     group.kind === 'none' ? sum : sum + getRawValue(group.module), 0);
@@ -893,7 +895,7 @@ export function solveZoneAirflow(input: ZoneAirflowInput, comparison?: DhCompari
           defect.height < 0 || defect.coefficient < 0) {
         throw new Error(`Invalid leakage geometry for group '${geometry.groupId}'.`);
       }
-      const heightM = altitude + floor + defect.height;
+      const heightM = defect.height;
       return {
         ...defect, heightM,
         neutralPressure: 0.5 * defect.cp * rhoExt * wind * wind - GRAVITY * heightM * (rhoExt - rhoInt),
@@ -951,7 +953,7 @@ export function solveZoneAirflow(input: ZoneAirflowInput, comparison?: DhCompari
     // A single inlet declaration is evaluated as four quarter shares below.
     const inlets = airInlets === 'none' || ownInlets?.kind === 'none' || ownRegulatingInlets?.kind === 'none'
       ? [] : defects.filter(defect => defect.id !== 'roof').map(defect => {
-      const heightM = altitude + floor + FIXED_INLET_HEIGHT_FRACTION * h.roof;
+      const heightM = FIXED_INLET_HEIGHT_FRACTION * h.roof;
       const neutralPressure = 0.5 * defect.cp * rhoExt * wind * wind - GRAVITY * heightM * (rhoExt - rhoInt);
       if ((fixedCoefficients !== undefined || regulatingCoefficients !== undefined) && !Number.isFinite(neutralPressure)) {
         throw new Error('Grouped exterior inlet neutral pressure is not finitely representable.');

@@ -6,13 +6,13 @@ Each version says what it changes in **calculated results** and in **declaration
 
 ### Calculated results
 
+- **Flats that share a zone no longer exchange air because of the altitude of the site.** The one indoor pressure of a zone now holds at its floor, as the text defines it. It was taken at sea level. A flat 1 °C warmer than its neighbour then drove a strong flow of air between the two, stronger at a higher site, and a cool flat could keep its heating on into late spring. The example of three flats, at 120 m, goes from 111.8 to 111.3. Two invented flats of unequal warmth at 500 m go from 163.6 to 146.8, close to the 146.9 of the same flats calculated one by one. **Single houses do not change by this rule, only by rounding.** The search for their pressure stops within 1e-9 Pa and now ends on other last digits. Bbio, DH and Cep of the other examples keep at least five decimals. In `floor-pv` the thermostat of the hot water tank then starts in another hour, and Cep goes from 97.616 to 97.629. (AMB-170, [#258](https://github.com/bartcortooms/libthbce2020/issues/258))
 - **A heat pump water heater on extracted ventilation air** is calculated in DH and Cep. Such a machine was refused before. It changes no result that existed. ([the guide](docs/extract-water.md), AMB-171 to AMB-176, part of [#261](https://github.com/bartcortooms/libthbce2020/issues/261))
 - **Presence detection in the car park of a study file** covers the last hour that is written too, as the text writes its own hours: `0 23` is the whole day. The light of such a car park, and so Cep and Cep,nr, go down. Declarations keep their results. (AMB-091)
 - **Default opening ratio of windows in a study file.** When a file marks the ratio as a default, `importRsee` takes the value of Tableau 44 for the type of opening, and no longer the number written beside it. The cooling need of Bbio, DH and the cooling part of Cep of such a study change, mostly downwards. Declarations keep their results. (AMB-179)
 - **A row of houses in a study file** can be opened when it is written as one zone and one group. `importRsee` refused it before. The Bbio is that of all the homes together, with the occupancy of their number and their mean area. `importRseeSummer` and `importRseeEnergy` give the DH, Cep and Cep,nr of such a row when its homes have the same equipment. (AMB-177)
 - **More installations in a study file** are read: a pump of variable speed in a heating circuit of constant flow, the default emitter class of a heat pump (AMB-178), and an annual inertia without an exchange area that stores nothing. A declaration can have the last two as well. All were refused before. ([#259](https://github.com/bartcortooms/libthbce2020/issues/259))
 - **Flats in a study file** can be opened for Bbio when they are written as one zone and one group. `importRsee` refused collective housing before. ([#259](https://github.com/bartcortooms/libthbce2020/issues/259))
-
 - **DH, Cep and Cep,nr of flats in a study file.** `importRseeSummer` and `importRseeEnergy` take flats in one zone and one group with the same equipment in each. Hot-water pipes left at the default length are read too, also in a house. Both were refused before.
 - **DH, Cep and Cep,nr of flats** in one zone and one group, with the same equipment in each flat. Only Bbio was possible before. No result of a house changes. ([the guide](docs/collective.md#summer-comfort-and-energy-of-equal-flats), AMB-180 to AMB-182, part of [#265](https://github.com/bartcortooms/libthbce2020/issues/265))
 
@@ -39,6 +39,8 @@ Each version says what it changes in **calculated results** and in **declaration
 - In the Atelier, a study of several homes says how many there are, and that every figure is that of the whole.
 - `importRseeSummer` and `importRseeEnergy` have a separate blocker for several ventilation units or outlets, `VENTILATION_UNITS`. `VENTILATION_SYSTEM` is now only another kind of ventilation. ([#262](https://github.com/bartcortooms/libthbce2020/issues/262))
 - `report.building.usage` of an import is 1 for houses and 2 for flats. `NOT_A_HOUSE` is now only another use than housing.
+- In the Atelier, the insulation of walls and roof shows R beside U, with a thickness of mineral wool that has about this R. Either can be set. The glossary explains R, and how SCOP, ETAS and n50 differ from the values used here.
+- In the Atelier, the name of a house and the permit date stay as typed while the page calculates. Before, the old value came back at each redraw.
 
 ## 0.9.0
 

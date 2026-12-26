@@ -437,10 +437,8 @@ export function resolveVerticalPermeabilityIndicator(usage: UsageType, zoneHeigh
  *   δ = 0: same with min(h_zone, 3)
  *
  * The common offset z + h_plancher (site reference and floor altitude) is
- * omitted here: these are the component offsets. A single group's pressure
- * can absorb −g·(z + h_plancher)·(ρ_ext − ρ_int). With differing group
- * densities that shift is no longer common; solveZoneAirflow adds the full
- * authored offset before solving the single zone pressure (REQ-023).
+ * omitted: P_ib holds at the floor of the zone, so heights start there
+ * (AMB-170). For a single group the offset would only move P_ib.
  */
 export function resolveDefectHeights(usage: UsageType, zoneHeightM: number): DefectHeights {
   if (!Number.isFinite(zoneHeightM) || zoneHeightM <= 0) {

@@ -253,8 +253,9 @@ class Buildings(unittest.TestCase):
         # Two flows that change no result, and a list with an element for each network, which a building on paper cannot take apart. The program in rust does.
         # The building with a water loop has one group, so all heat pumps on it belong to that group
         # The electricity of a zone comes from the component on that zone itself, which it takes first also without the word
+        # No building has slats or a screen against glare behind a buffer space. Their link has the word of the shutters there
         # No building on paper has a tank with zones of two sizes yet: the draws and the totals of a tank do not link to it
-        unseen = {('tank-zones-of-two-sizes', 'Q_inj_1'), ('own-electricity-of-a-zone', 'W_elec_tous_usages_zn'), ('energy-of-a-generation-by-group', 'Q_cef_BE'), ('extract-fan', 'q_spec_repris_systems'), ('supply-fan', 'q_spec_souffle_systems'), ('demand-of-a-group-on-the-generators', 'Q_sys_gr')}
+        unseen = {('tank-zones-of-two-sizes', 'Q_inj_1'), ('venetian-blinds', 'b_ecl_b'), ('glare-protection-of-a-window', 'b_ecl_b'), ('own-electricity-of-a-zone', 'W_elec_tous_usages_zn'), ('energy-of-a-generation-by-group', 'Q_cef_BE'), ('extract-fan', 'q_spec_repris_systems'), ('supply-fan', 'q_spec_souffle_systems'), ('demand-of-a-group-on-the-generators', 'Q_sys_gr')}
         everything, papers, missed, checked = (lambda building, thing: list(building.things)), buildings(), set(), 0
         for path in sorted((follow.ROOT / 'components').glob('*.yaml')):
             name, data = path.stem, follow.component_of(path.stem).data
@@ -276,8 +277,8 @@ class Buildings(unittest.TestCase):
             with self.subTest(building.name):
                 self.assertEqual(building.faults() or building.compare()[0], [])
 
-    def test_only_two_files_are_no_whole_building(self):
-        self.assertEqual([b.name for b in buildings() if b.data.get('links_only')], ['two-groups-with-several-networks-tanks-and-sources', 'two-zones-with-shared-equipment-beside-another-building'])
+    def test_only_three_files_are_no_whole_building(self):
+        self.assertEqual([b.name for b in buildings() if b.data.get('links_only')], ['house-with-a-sunspace-and-automatic-shutters', 'two-groups-with-several-networks-tanks-and-sources', 'two-zones-with-shared-equipment-beside-another-building'])
 
     def test_a_wrong_order_of_the_sources_is_caught(self):
         """The shared pipes with their losses come before those without, and any pipes before the rooms."""

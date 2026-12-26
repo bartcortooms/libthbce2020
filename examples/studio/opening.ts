@@ -1,5 +1,6 @@
 // The year of the house that a visitor meets first. `build.js` calculates it with the code and weather of the page itself
 // and writes it into the page, so that the first picture is there at once and not after some seconds.
+import { gunzip, gzip, shuffle, unshuffle } from './bytes.ts'
 import { recognize } from './worker.ts'
 import type { AnnualReport, Curves, Run, Series } from './types.ts'
 
@@ -15,23 +16,19 @@ interface Packed {
   block: string
 }
 const hours = 8760
-/** Numbers that follow each other look alike in their first bytes: those bytes together make a much smaller file. */
-export function shuffle(values: Uint8Array) {
-  const count = values.length / 4,
-    out = new Uint8Array(values.length)
-  for (let i = 0; i < count; i++) for (let k = 0; k < 4; k++) out[k * count + i] = values[4 * i + k]
-  return out
-}
-export function unshuffle(values: Uint8Array) {
-  const count = values.length / 4,
-    out = new Uint8Array(values.length)
-  for (let i = 0; i < count; i++) for (let k = 0; k < 4; k++) out[4 * i + k] = values[k * count + i]
-  return out
-}
-async function unpack(text: string) {
-  const bytes = Uint8Array.from(atob(text), char => char.charCodeAt(0)),
-    stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))
-  return unshuffle(new Uint8Array(await new Response(stream).arrayBuffer()))
+const unpack = async (text: string) => unshuffle(await gunzip(text))
+/** A year as the text that `readOpening` reads. */
+export async function writeYear({ inputs, house, shell, report, curves }: Run): Promise<string> {
+  const all = Object.entries(curves).flatMap(([figure, own]) =>
+      Object.entries(own as Record<string, Series>).map(([name, values]) => ({ at: [figure, name], values }))
+    ),
+    block = new Uint8Array(all.length * hours * 4)
+  if (all.some(({ values }) => values.length !== hours)) throw new RangeError('A curve is not a whole year')
+  all.forEach(({ values }, i) => block.set(new Uint8Array(Float32Array.from(values).buffer), i * hours * 4))
+  const bytes = await gzip(shuffle(block), new CompressionStream('gzip'))
+  let text = ''
+  for (let i = 0; i < bytes.length; i += 8192) text += String.fromCharCode(...bytes.subarray(i, i + 8192))
+  return JSON.stringify({ inputs, house, shell, report, names: all.map(({ at }) => at), block: btoa(text) })
 }
 export async function readOpening(text: string): Promise<Run> {
   const { inputs, house, shell, report, names, block } = JSON.parse(text) as Packed,

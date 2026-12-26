@@ -66,7 +66,7 @@ inputs:
   Saison_gr: { unit: '1', from: season-of-the-day, step: run, initial: { is: 3, because: 'the season of day 1, for the hours before 9 h' }, meaning: 'season of the group on this day: 1 cooling, 2 between seasons, 3 heating without cooling, 4 heating with cooling allowed (Table 33, p. 180)' }
   i_occ_zone: { unit: '1', from: zone-schedules, meaning: '1 if the zone is occupied in this hour, otherwise 0 (Eq. 49, p. 62)' }
   Etp_ev: { unit: lx, from: shading-by-masks, meaning: 'total light on the window from outside, after shading. Printed Etp*' }
-  b_ecl_b: { unit: '1', from: [unglazed-buffer-space, glazed-buffer-space], take: one, meaning: 'reduction of the light by a buffer space (Eq. 113 or 129). 1 without a buffer space' }
+  b_ecl_b: { unit: '1', from: [unglazed-buffer-space, glazed-buffer-space], take: one, only_with: borders-this-space, meaning: 'reduction of the light by a buffer space (Eq. 113 or 129). 1 without a buffer space' }
   type_horl: { unit: choice, one_of: [none, twilight, set-times], meaning: 'how the control tells day from night: not at all, by the light, or by hours that the project gives. Printed 0, 1 and 2' }
   Hleg: { unit: h, from: legal-time, meaning: 'legal time at the end of the hour, 0 to 23. See the reading start-or-end-of-the-hour' }
   Hleg_deb: { unit: h, from: legal-time, meaning: 'legal time at the start of the hour, 0 to 23. Used by one option of the reading start-or-end-of-the-hour' }
