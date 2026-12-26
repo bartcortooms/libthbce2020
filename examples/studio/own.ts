@@ -980,7 +980,7 @@ export function shapeOf(
             startM: plan.garage!.at,
             widthM: plan.garage!.w,
             depthM: plan.garage!.d,
-            heightM: garage.height,
+            heightM: garage.against,
             outerM2: garage.outerM2
           }
         }

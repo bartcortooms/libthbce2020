@@ -1488,6 +1488,39 @@ describe('The plan of the visitor’s house', () => {
     [widths[0], 'en'],
     [widths[2], 'fr']
   ])
+    it(`${size[0]} px, ${language}: has a garage that leans against the house`, { timeout: 120000 }, async () => {
+      const { page, errors, close } = await visit(size, language),
+        part = key => page.locator(`[data-key="plan-${key}"]`)
+      await drawIt(page)
+      await calculated(page)
+      await part('garage-add').click()
+      await page.locator('#plan-garage-roof').selectOption('lean')
+      await page.locator('#plan-garage-high').fill('3.4')
+      await page.locator('#plan-garage-high').press('Enter')
+      await calculated(page)
+      await sound(page, 'one slope')
+      const figure = await value(page)
+      // The page placed a door for a car. A window comes beside it, and no figure moves.
+      expect(await part('garage-opening-0').count()).toBe(1)
+      await part('garage-add-window').click()
+      await page.locator('#plan-garage-opening-side').selectOption('2')
+      await calculated(page)
+      await sound(page, 'a window of the garage')
+      expect(await value(page)).toBe(figure)
+      expect(await page.locator('.planGarage .pane').count()).toBe(2)
+      await page.locator('#plan-garage-opening-h').fill('3.2')
+      await page.locator('#plan-garage-opening-h').press('Enter')
+      expect(await page.locator('.planSide .bad').innerText()).toMatch(/plus haut|higher/)
+      await page.keyboard.press('Escape')
+      await part('garage-opening-gone').click()
+      expect(await page.locator('.planGarage .pane').count()).toBe(1)
+      expect(errors).toEqual([])
+      await close()
+    })
+  for (const [size, language] of [
+    [widths[0], 'en'],
+    [widths[2], 'fr']
+  ])
     it(`${size[0]} px, ${language}: has a pergola before the windows`, { timeout: 120000 }, async () => {
       const { page, errors, close } = await visit(size, language),
         part = key => page.locator(`[data-key="plan-${key}"]`),

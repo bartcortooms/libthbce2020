@@ -203,7 +203,7 @@ class Bench {
 
 /** One wall with its openings. The glass sits back in each of them, behind a frame and under its shutter. */
 function putWall(bench: Bench, massing: Massing, a: Point, b: Point, edge: number, base: number, orient: number) {
-  const { height, ridge, attic, guess, windows, shutters } = massing,
+  const { height, ridge, attic, guess, windows, shutters, tops } = massing,
     out = normal(a, b, orient),
     way: Vec = [...out, 0],
     length = Math.hypot(b[0] - a[0], b[1] - a[1]),
@@ -213,8 +213,11 @@ function putWall(bench: Bench, massing: Massing, a: Point, b: Point, edge: numbe
     climbs = gable && !lost ? ridge! - height : 0,
     /** The wall from one place along it to another, under the gable. */
     part = (from: number, to: number): Vec[] => {
-      const top = (u: number) =>
-          at(lerp(a, b, u / length), base + height + climbs * (1 - Math.abs((2 * u) / length - 1))),
+      const rise = (u: number) =>
+          tops
+            ? tops[edge] - height + ((tops[(edge + 1) % tops.length] - tops[edge]) * u) / length
+            : climbs * (1 - Math.abs((2 * u) / length - 1)),
+        top = (u: number) => at(lerp(a, b, u / length), base + height + rise(u)),
         peak = climbs && from < length / 2 && to > length / 2 ? [top(length / 2)] : []
       return [at(lerp(a, b, from / length), base), at(lerp(a, b, to / length), base), top(to), ...peak, top(from)]
     },
@@ -528,18 +531,40 @@ function putLower(bench: Bench, massing: Massing, upper: NonNullable<Massing['up
     }
   })
 }
+/** One slope, from the house down to the far wall and a little further. */
+function putLean(bench: Bench, [a, b, c, d]: Point[], high: number, low: number) {
+  const deep = Math.hypot(b[0] - a[0], b[1] - a[1]),
+    wide = Math.hypot(d[0] - a[0], d[1] - a[1]),
+    // Metres past the walls: to the left and to the right, and down the slope.
+    spot = (from: Point, to: Point, side: number, past: number): Corner => {
+      const [x, y] = lerp(from, to, 1 + past / deep)
+      return [
+        [x + ((d[0] - a[0]) * side) / wide, y + ((d[1] - a[1]) * side) / wide],
+        low - ((high - low) * past) / deep
+      ]
+    }
+  bench.plane('roof', 'face', [
+    spot(a, b, -VERGE, -deep),
+    spot(a, b, -VERGE, EAVES),
+    spot(d, c, VERGE, EAVES),
+    spot(d, c, VERGE, -deep)
+  ])
+}
 /** An unheated garage: it stands with the house and has no part in its balance. */
 function putGarage(bench: Bench, massing: Massing) {
   const { garage, guess, height: floor } = massing,
-    { corners, slope, under } = garage!,
+    { corners, slope, under, high, openings = [] } = garage!,
     height = under ? Math.min(garage!.height, floor) : garage!.height,
     [a, , , d] = corners,
     wide = Math.hypot(a[0] - d[0], a[1] - d[1]),
     own = new Bench(),
     body: Massing = {
-      ...{ footprint: corners, faces: [], windows: [], height, schematic: false, rotation: 0 },
-      doors: garageDoor(massing),
-      ...(slope
+      ...{ footprint: corners, faces: [], height, schematic: false, rotation: 0, doors: garageDoor(massing) },
+      windows: openings.flatMap(({ kind, side, at: start, w, h, sill }, index) =>
+        kind === 'window' ? [{ index, edge: side, start, width: w, sill, height: h, areaM2: w * h }] : []
+      ),
+      ...(high === undefined ? {} : { tops: [high, height, height, high] }),
+      ...(slope && high === undefined
         ? {
             ridge: height + (wide / 2) * slope,
             // The ridge runs away from the house.
@@ -557,12 +582,13 @@ function putGarage(bench: Bench, massing: Massing) {
       corners.map(p => at(p, height)),
       up
     )
+  else if (high !== undefined) putLean(own, corners, high, height)
   else putRoof(own, body, 0)
   for (const piece of own.pieces)
     bench.pieces.push({
       ...piece,
       id: undefined,
-      stuff: piece.stuff === 'face' ? 'neutral' : piece.stuff,
+      stuff: piece.stuff === 'face' ? 'neutral' : piece.stuff === 'glass' ? 'reveal' : piece.stuff,
       ...(guess?.garage ? { guess: true } : {})
     })
 }
