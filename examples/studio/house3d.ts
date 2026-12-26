@@ -1,6 +1,6 @@
 // The house on the picture: drag to turn it around its vertical axis, point at a part, choose it.
 import { s } from './dom.ts'
-import { stacked } from './house-stack.ts'
+import { linesOf } from './house-lines.ts'
 import { edgeOf } from './model.ts'
 import { still } from './screen.ts'
 import type { Massing } from './model.ts'
@@ -54,7 +54,7 @@ export function drawHouse(
     const focused = svg.contains(active) && active.dataset.id
     azimuth = next
     if (!follows) onTurn(next)
-    const { viewBox, nodes, groups } = stacked(massing, next, uid, size, dial)
+    const { viewBox, nodes, groups } = linesOf(massing, next, uid, size, dial)
     svg.setAttribute('viewBox', viewBox)
     for (const node of onSelect ? groups : []) {
       const id = node.dataset.id!

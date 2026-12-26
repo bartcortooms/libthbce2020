@@ -2,7 +2,7 @@
 import { tonesOf } from './colours.ts'
 import { inspectDrawing, isShaped, measureShape } from '../../dist/index.js'
 import { monthsIn, over, tally } from './budget.ts'
-import { measure } from './house-scene.ts'
+import { measure } from './house-measures.ts'
 import { massing } from './model.ts'
 import { describedBy } from './own.ts'
 import { describedMassing } from './own-massing.ts'

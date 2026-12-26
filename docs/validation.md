@@ -76,6 +76,8 @@ In a few places the library departs from the printed method. The default standby
 
 These rows come from comparisons on a limited set of cases. They are not a complete list, and none has been confirmed against the engine's own code.
 
+[Which readings do official results fit?](readings-and-results.md) sets the readings of the specification in `spec/` beside this evidence.
+
 ## Rules followed as printed, with a doubtful result
 
 In these two places the library does what a printed rule says, or takes one of two readings, and the result is physically doubtful or the text contradicts itself. The library stays as it is until there is enough evidence for a change. Each issue has an example, how sure we are, and possible corrections.

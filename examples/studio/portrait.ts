@@ -1,7 +1,7 @@
 // A house as small as a word: its own walls, roof and windows in thin lines, so that one is told from the other.
 import { s } from './dom.ts'
 import { drawn } from './live.ts'
-import { stacked } from './house-stack.ts'
+import { linesOf } from './house-lines.ts'
 import { declare, massing } from './model.ts'
 import { describedBy } from './own.ts'
 import { describedMassing } from './own-massing.ts'
@@ -37,7 +37,7 @@ function draw(inputs: Inputs) {
   const shape = shapeOf(inputs)
   // The file of a study does not say what the house looks like.
   if (!shape) return sheet('.plain', '0 0 52 34', s('path.face', { d: 'M12 33V15L26 4L40 15V33Z' }))
-  const nodes = stacked(shape, AZIMUTH, 'p' + ++count, [WIDTH, HEIGHT]).nodes.filter(
+  const nodes = linesOf(shape, AZIMUTH, 'p' + ++count, [WIDTH, HEIGHT]).nodes.filter(
     ({ localName, classList, dataset }) =>
       localName !== 'defs' &&
       dataset.id !== 'floor' &&
