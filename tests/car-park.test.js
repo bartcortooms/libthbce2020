@@ -100,10 +100,23 @@ describe('the car park of a study file', () => {
       lighting: { installedPowerW: 200, presenceDetection: 'NONE', whenClosed: 'ON' }, ventilation: { kind: 'PER_PLACE', powerPerPlaceW: 'DEFAULT', regulated: true } }] })
     const open = project({ Type_Parking: 1, IsParamEclHdDefaut: 0, PlagDse: '6 9 17 22', PlagDwe: '0 0', IsParamEclPuisDefaut: 1 }, whole)
     expect(codes(open.approximated)).not.toContain('CAR_PARK_VENTILATION')
+    expect(codes(open.approximated)).toContain('CAR_PARK_DETECTION')
     expect(carParksOf(open).parks[0]).toMatchObject({ position: 'EXTERIOR', ventilation: 'NONE',
-      lighting: { installedPowerW: 'DEFAULT', presenceDetection: { weekdays: [[6, 9], [17, 22]], weekend: [[0, 0]] } } })
+      lighting: { installedPowerW: 'DEFAULT', presenceDetection: { weekdays: [[6, 10], [17, 23]], weekend: [] } } })
     expect(carParksOf(project({ Type_Usage: 0, IsParamVentilationDefaut: 0, Dvent1: 100, Dvent2: 200, Pvent1: 10, Pvent2: 80 }, whole)).parks[0].ventilation)
       .toEqual({ kind: 'TWO_SPEEDS', speeds: { low: { flowM3PerHour: 100, powerW: 10 }, high: { flowM3PerHour: 200, powerW: 80 } } })
+  })
+
+  it('reads the hours of detection as the text writes its own', () => {
+    // Annexe III p. 1331: {0 ; 23} is printed as « 24h / 24h », {7 ; 21} as « 7h à 22h » and {0 ; 0} as no detection.
+    const read = hours => project({ IsParamEclHdDefaut: 0, PlagDse: hours, PlagDwe: hours }, whole)
+    for (const [written, expected] of [['0 23', [[0, 24]]], ['0 24', [[0, 24]]], ['7 21', [[7, 22]]], ['0 1', [[0, 2]]], ['0 0', []]]) {
+      const result = read(written)
+      expect(carParksOf(result).parks[0].lighting.presenceDetection, written).toEqual({ weekdays: expected, weekend: expected })
+      // What the field means is assumed, except when it covers the whole day.
+      expect(codes(result.approximated).includes('CAR_PARK_DETECTION'), written).toBe(expected[0]?.[1] !== 24)
+    }
+    expect(codes(project({}, whole).approximated)).not.toContain('CAR_PARK_DETECTION')
   })
 
   it('gives no study when an area or a value is missing', () => {
