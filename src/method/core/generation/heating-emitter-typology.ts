@@ -40,7 +40,7 @@ export class HeatingEmitterTypologyInputError extends Error {
 }
 /**
  * Whether an entered class of Table 216 may stand for the installed emitter. Class 3 is also the
- * « valeur par défaut pour la distribution à eau », so it may be entered for any water circuit (AMB-172).
+ * « valeur par défaut pour la distribution à eau », so it may be entered for any water circuit (AMB-178).
  */
 export const emitterClassFits = (entered: unknown, installed: 1 | 2 | 3) => entered === installed || entered === 3;
 /** Exact own-key choice, suitable for the raw JSON declaration boundary. */

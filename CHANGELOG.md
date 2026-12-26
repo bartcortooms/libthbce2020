@@ -6,8 +6,8 @@ Each version says what it changes in **calculated results** and in **declaration
 
 ### Calculated results
 
-- **A row of houses in a study file** can be opened when it is written as one zone and one group. `importRsee` refused it before. The Bbio is that of all the homes together, with the occupancy of their number and their mean area. `importRseeSummer` and `importRseeEnergy` give the DH, Cep and Cep,nr of such a row when its homes have the same equipment. (AMB-171)
-- **More installations in a study file** are read: a pump of variable speed in a heating circuit of constant flow, the default emitter class of a heat pump (AMB-172), and an annual inertia without an exchange area that stores nothing. A declaration can have the last two as well. All were refused before. ([#259](https://github.com/bartcortooms/libthbce2020/issues/259))
+- **A row of houses in a study file** can be opened when it is written as one zone and one group. `importRsee` refused it before. The Bbio is that of all the homes together, with the occupancy of their number and their mean area. `importRseeSummer` and `importRseeEnergy` give the DH, Cep and Cep,nr of such a row when its homes have the same equipment. (AMB-177)
+- **More installations in a study file** are read: a pump of variable speed in a heating circuit of constant flow, the default emitter class of a heat pump (AMB-178), and an annual inertia without an exchange area that stores nothing. A declaration can have the last two as well. All were refused before. ([#259](https://github.com/bartcortooms/libthbce2020/issues/259))
 
 ### Declarations and interface
 

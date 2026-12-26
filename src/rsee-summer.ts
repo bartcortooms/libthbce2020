@@ -34,7 +34,7 @@ const wording = {
   INERTIA: 'Daily, sequential and annual inertia (Annexe III §5.21.3.3).',
   HOT_WATER_STORAGE: 'Hot-water tank with its volume, its loss coefficient and the pipes in the heated volume.',
   // Carried with a stated simplification.
-  MEAN_HOME: 'Several homes described together, each with the same equipment. They are calculated as their mean home: DH and the consumption per m² are those of the row (AMB-171).',
+  MEAN_HOME: 'Several homes described together, each with the same equipment. They are calculated as their mean home: DH and the consumption per m² are those of the row (AMB-177).',
   UNEQUAL_HOMES: 'The homes described together have different floor areas. They are calculated as homes of the mean area.',
   HEATING_REPRESENTED: 'Heating is represented by one electric emitter for the whole house. Heating is never authorised in the adaptive comfort period (Annexe III §4.6.3), and DH is only counted there (§13.5).',
   HOT_WATER_REPRESENTED: 'The machine which heats the water is represented by an outdoor-air one which holds the tank at 55 °C day and night. DH depends on the heat the tank and the pipes lose indoors, which come from the file.',

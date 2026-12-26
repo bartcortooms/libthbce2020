@@ -169,7 +169,7 @@ if (declaration) {
 
 | Element | Treatment |
 | --- | --- |
-| Several homes described together | Calculated as their mean home when all have the same equipment ([AMB-171](choices-equipment.md)). DH, Cep and the use per m² are those of the row. Homes of unequal size are named (`UNEQUAL_HOMES`) |
+| Several homes described together | Calculated as their mean home when all have the same equipment ([AMB-177](choices-equipment.md)). DH, Cep and the use per m² are those of the row. Homes of unequal size are named (`UNEQUAL_HOMES`) |
 | One mechanical extract system | Kept, with an outlet for each home or one for all: airflows, overrun coefficient of the technical assessment (Tableau 58), duct area and share of leakage, fan powers |
 | Hours at the high airflow | 14 a week, the default of Tableau 57, when the file gives none |
 | Leakage class of the ducts | Read in the order of Tableau 59: 0 to 3 for A, B, C and the default. The file does not document its codes |
@@ -195,7 +195,7 @@ The options are those of `importRsee`, and `permitDepositDate` for a file which 
 | --- | --- |
 | Heat pump | Kept: the measured points and their status, or the declared or default pivot (§8.23.3), operating limits, compressor and auxiliaries |
 | Radiators and their circuit | Kept: share of the floor, variation, water law, flow, pump, pipes. In a row every home has its own, and they are equal. A pump of variable speed in a circuit of constant flow counts as one of constant speed, as the note above Eq. 862 says |
-| Emitter class for the start-up of the heat pump | As entered: 2 for radiators, or 3, the default of a water circuit (Tableau 216, [AMB-172](choices-equipment.md)) |
+| Emitter class for the start-up of the heat pump | As entered: 2 for radiators, or 3, the default of a water circuit (Tableau 216, [AMB-178](choices-equipment.md)) |
 | Electric emitter | Kept for one house, with its own generator. In a row it is refused. When the file attaches that generator to another building, the house gets one with the same power |
 | Electric backup of the heating | Kept, after the heat pump |
 | Tank | Kept: thermostat, hours of operation, electric element, losses |
