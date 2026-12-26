@@ -418,14 +418,20 @@ describe('The files', () => {
   })
   // Every text, name and tip of the page, hidden or not. The words between two others keep their place.
   const allWords = page =>
-    page.evaluate(() => {
-      for (const fold of document.querySelectorAll('details')) fold.open = true
+    page.evaluate(async () => {
+      const closed = [...document.querySelectorAll('details:not([open])')],
+        frames = () => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)))
+      for (const fold of closed) fold.open = true
+      await frames()
       const nodes = [...document.querySelectorAll('body *')].filter(node => !node.closest('script, style')),
         own = node => [...node.childNodes].filter(({ nodeType }) => nodeType === 3).map(({ data }) => data)
-      return nodes
+      const words = nodes
         .flatMap(node => [...own(node), ...['title', 'aria-label', 'placeholder'].map(name => node.getAttribute(name))])
         .filter(Boolean)
         .map(text => text.replace(/\s+/g, ' ').trim())
+      for (const fold of closed) fold.open = false
+      await frames()
+      return words
     })
   // On a study of flats these speak of the example house, whose values stand beside those of the file, and of what else
   // the list can open.
@@ -463,7 +469,8 @@ describe('The files', () => {
       for (const figure of ['bbio', 'dh', 'cep']) {
         await page.locator('#tab-' + figure).click()
         await calculated(page)
-        await view(page, 'image')
+        // A phone shows the way back to the picture only from its calculation.
+        if (await page.locator('[data-key="view-image"]').isVisible()) await view(page, 'image')
         const said = await page.locator('.homes').innerText()
         expect(said).toMatch({ fr: /^Un bâtiment de 8 logements\./, en: /^A building of 8 flats\./ }[language])
         // Bbio is drawn for the building, the other two for the average flat of 100 m².
@@ -479,6 +486,19 @@ describe('The files', () => {
         kwh = text => Number(text.replace(/\D/g, ''))
       expect(kwh(need) / kwh(ours)).toBeGreaterThan(0.5)
       expect(kwh(need) / kwh(ours)).toBeLessThan(2.5)
+      if (!isPhone(size[0]))
+        for (const figure of ['bbio', 'dh', 'cep']) {
+          await page.locator('#tab-' + figure).click()
+          await view(page, 'image')
+          for (const period of { fr: ['Trois jours', 'Une heure'], en: ['Three days', 'One hour'] }[language]) {
+            await zoomTo(page, period)
+            await houses(figure + ', ' + period)
+          }
+        }
+      // The library writes the envelope of a house only.
+      await toSave(page, language)
+      await houses('what can be saved')
+      expect(await page.locator('#sheet').innerText()).not.toMatch(/RSEE/)
       expect(errors).toEqual([])
       await close()
     })

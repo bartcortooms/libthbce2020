@@ -96,9 +96,20 @@ const read: Partial<Record<Code, string>> = {
   LIGHTING_POWER:
     'Le fichier donne une puissance d’éclairage qui n’est pas le 1 W/m² que la méthode fixe pour un logement (annexe III, § 7.1.3). L’éclairage est celui de la méthode.'
 }
+/** The same in English, where the library speaks of a house. */
+const readInEnglish: Partial<Record<Code, string>> = {
+  CAR_PARK:
+    'The car parks of the project: their light, and their fans when they have any. The building carries its part by floor area (Annexe III §§10.3 and 10.4).',
+  HEATING_REPRESENTED:
+    'For DH the heating is replaced by one electric emitter. It never runs in the period in which DH is counted (Annexe III §4.6.3 and §13.5).',
+  MEAN_HOME:
+    'Several homes described together, each with the same equipment. An average home is calculated: its DH and its consumption per m² are those of the whole.',
+  SHARED_ELECTRIC_GENERATOR:
+    'The file attaches the generator of the electric emitter to another building. This one gets a generator of its own, with the whole power of the shared one.'
+}
 /** A line of the report on the equipment, in full. */
 export function noteWords({ code, message, count }: Said) {
-  const words = L(read[code as Code] ?? message, message)
+  const words = L(read[code as Code] ?? message, readInEnglish[code as Code] ?? message)
   return count! > 1 ? words + ' (× ' + count + ')' : words
 }
 

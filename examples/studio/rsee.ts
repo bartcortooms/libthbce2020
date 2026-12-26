@@ -101,8 +101,10 @@ const french: Record<string, ((building: Building) => string) | undefined> = {
   CEP_ONLY: () =>
     'Champs du calcul des consommations : facteurs d’énergie et réseaux, programmation des relances (annexe III, § 8.5.1 : consommations seulement), climatisation fictive, hauteur sous plafond des émetteurs.',
   RUN_OPTIONS: () => 'Options du calcul qui a écrit le fichier : les calculs demandés et ce qu’il a enregistré.',
-  NOT_AN_OPERAND: () =>
-    'Champs qui n’entrent pas dans le calcul Th-B d’une maison individuelle : caractère traversant d’été (fixé par le tableau 43 de l’annexe III), débit en inoccupation (§ 6.1.3 : débit constant), nombre d’occupants, surface utile, classe de bruit du groupe (chaque baie a la sienne), zone d’été, mode de choix de la hauteur d’ouverture et type d’ouvrant d’une baie.',
+  NOT_AN_OPERAND: ({ zones: [{ usage }] }) =>
+    usage === 2
+      ? 'Champs qui n’entrent pas dans le calcul Th-B de logements collectifs : débit en inoccupation (§ 6.1.3 : débit constant), nombre d’occupants, surface utile, classe de bruit du groupe (chaque baie a la sienne), zone d’été, mode de choix de la hauteur d’ouverture et type d’ouvrant d’une baie.'
+      : 'Champs qui n’entrent pas dans le calcul Th-B d’une maison individuelle : caractère traversant d’été (fixé par le tableau 43 de l’annexe III), débit en inoccupation (§ 6.1.3 : débit constant), nombre d’occupants, surface utile, classe de bruit du groupe (chaque baie a la sienne), zone d’été, mode de choix de la hauteur d’ouverture et type d’ouvrant d’une baie.',
   UNUSED_VALUES: () =>
     'Valeurs de ce que l’élément n’a pas : un volet sur une baie qui n’en a pas, les lames d’un store vénitien sur une baie qui a une autre protection ou aucune, une gestion automatique sur un volet manuel, une ouverture automatique sur une baie ouverte à la main, une végétation sur une paroi ou un masque ordinaire, une inertie saisie à côté d’une classe d’inertie.',
   NEUTRAL_VALUES: () =>
@@ -212,8 +214,13 @@ function reason(error: Error & { code?: string }) {
   return refusedValue(error.message, L('de ce fichier', 'of this file'))
 }
 
+/** The library says of flats too what holds for a house only: summer cross-ventilation is read from the file for them. */
+const inEnglish = ({ code, message }: Note, { zones: [{ usage }] }: Building) =>
+  code === 'NOT_AN_OPERAND' && usage === 2
+    ? 'Fields which are not operands of the Th-B calculation of flats: airflow when unoccupied (§6.1.3: constant), occupant count, useful area, noise class of the group (each bay has its own), summer zone, the way the opening height was chosen and the type of opening of a bay.'
+    : message
 const sentence = (note: Note, building: Building) => {
-  const text = L(french[note.code]?.(building) ?? note.message, note.message)
+  const text = L(french[note.code]?.(building) ?? note.message, inEnglish(note, building))
   return note.count! > 1 ? text + ' (× ' + note.count + ')' : text
 }
 
