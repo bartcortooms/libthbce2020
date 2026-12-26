@@ -746,9 +746,9 @@ describe('Opening', () => {
     const which = page.locator('#aside [data-key="building"]')
     expect(await which.inputValue()).toBe('1')
     await which.selectOption('0')
-    await page.locator('#sheet [data-key="go-on"]').waitFor()
-    await past(page)
     await calculated(page)
+    // It has nothing to ask that the first one had not.
+    expect(await page.locator('#sheet').evaluate(sheet => sheet.open)).toBe(false)
     expect(await which.inputValue()).toBe('0')
     expect(await page.locator('#toast').isHidden()).toBe(true)
     expect(errors).toEqual([])
