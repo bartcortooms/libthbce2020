@@ -1,5 +1,6 @@
 // Back steps through the figure, the house, the picture or its calculation, and the description. A moment or a choice is not a step.
-import { state, go, show } from './store.ts'
+import { show } from './house-list.ts'
+import { state, go } from './store.ts'
 import { phone } from './screen.ts'
 import type { View } from './types.ts'
 

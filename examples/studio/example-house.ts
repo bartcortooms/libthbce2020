@@ -4,6 +4,7 @@
 import { describedInputs } from './model.ts'
 import { decisions, describedBy, read, write } from './own.ts'
 import type { Own } from './own.ts'
+import { isDescribed } from './house-kind.ts'
 import type { Inputs } from './types.ts'
 
 /** Over the two large windows: how far it stands out, and how far above them, in cm. */
@@ -51,7 +52,7 @@ export const example: Readonly<Inputs> = Object.freeze({
 })
 /** Whether a house is the example, as it opens or changed since. */
 export const isExample = (inputs: Inputs | undefined) =>
-  inputs?.example === 'mine' && describedBy(inputs).own.example === true
+  inputs !== undefined && isDescribed(inputs) && describedBy(inputs).own.example === true
 /** The same house as one of the visitor. */
 export const asOwn = (inputs: Inputs): Inputs => ({
   ...inputs,

@@ -3,7 +3,18 @@
 import { h } from './live.ts'
 import { L } from './i18n.ts'
 import { beforeAfter } from './before-after.ts'
-import { allChanges, change, changes, fromHere, giveBack, restart, state, takeBack, undoAll } from './store.ts'
+import {
+  allChanges,
+  change,
+  changes,
+  fromHere,
+  giveBack,
+  restart,
+  state,
+  takeBack,
+  undoAll,
+  yearBefore
+} from './store.ts'
 import { phone } from './screen.ts'
 import type { Change } from './changes.ts'
 
@@ -60,7 +71,7 @@ export function changeBar() {
     h(
       'div.changeActs',
       list.length > 1 ? button(L('Tout annuler', 'Undo all'), undoAll, 'undo-all') : null,
-      state.before !== state.run && !state.busy
+      yearBefore() !== state.run && !state.busy
         ? button(
             L('Repartir d’ici', 'Start from here'),
             fromHere,

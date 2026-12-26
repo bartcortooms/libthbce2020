@@ -5,12 +5,14 @@ import { useRef, useState } from 'preact/hooks'
 import { h } from './live.ts'
 import type { Child } from './dom.ts'
 import { L } from './i18n.ts'
-import { state, adopt, change, go, onScreen } from './store.ts'
+import { adopt, onScreen } from './house-list.ts'
+import { state, change, go } from './store.ts'
 import { declare, defaults } from './model.ts'
 import { fileNameOf } from './houses.ts'
 import { plain } from './messages.ts'
 import { openText } from './open.ts'
 import { handed } from './save.ts'
+import { isDeclaration } from './house-kind.ts'
 
 /** A text to work on. What was typed in it stays while the page is drawn again. */
 function useText(start: string, label: string) {
@@ -30,7 +32,7 @@ function useText(start: string, label: string) {
 /** The declaration of the house on screen. */
 export function jsonSheet() {
   const [start] = useState(() =>
-      state.inputs.example === 'custom' ? state.inputs.json : JSON.stringify(declare(state.inputs), null, 2)
+      isDeclaration(state.inputs) ? state.inputs.json : JSON.stringify(declare(state.inputs), null, 2)
     ),
     { text, area, field } = useText(start, L('Déclaration modifiable', 'Editable declaration')),
     [fault, blame] = useState(''),
@@ -56,7 +58,7 @@ export function jsonSheet() {
           content: text,
           inputs: { ...state.inputs, ...next },
           files: state.files,
-          from: { inputs: state.inputs, files: state.files }
+          start: { inputs: state.inputs, files: state.files }
         })
     }
     go({ sheet: '' })
@@ -99,7 +101,7 @@ export function jsonSheet() {
       h('button.second', { type: 'button', onclick: copy }, L('Copier', 'Copy')),
       h('button.second', { type: 'button', onclick: keep }, L('Enregistrer', 'Save'))
     ),
-    state.inputs.example === 'custom'
+    isDeclaration(state.inputs)
       ? null
       : h(
           'p.note',
