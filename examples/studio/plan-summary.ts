@@ -49,7 +49,7 @@ export const garageLine = ({ w, d, assumed }: Pick<Garage, 'w' | 'd' | 'assumed'
     `${metres(w)} × ${metres(d)} m` + (assumed ? L(', supposés', ', assumed') : L(', selon le plan', ', from the plan'))
   )
 /** What goes with the plan, for somebody who thinks of leaving it. */
-export const lostWords = ({ walls, upper, garage, sunspace, pergola, open, openings, placed, thick }: Plan) =>
+export const lostWords = ({ walls, upper, garage, sunspace, pergolas = [], open, openings, placed, thick }: Plan) =>
   L(' : les fenêtres redeviennent une surface par côté', ': the windows become an area for each side again') +
   (upper ? L(', l’étage couvre toute la maison', ', the upper floor covers the whole house') : '') +
   (placed.includes('slopes') && openings.some(({ kind }) => kind === 'roof')
@@ -57,7 +57,11 @@ export const lostWords = ({ walls, upper, garage, sunspace, pergola, open, openi
     : '') +
   (garage ? L(', le garage disparaît', ', the garage goes') : '') +
   (sunspace ? L(', la véranda disparaît', ', the sunspace goes') : '') +
-  (pergola ? L(', la pergola disparaît', ', the pergola goes') : '') +
+  (pergolas.length > 1
+    ? L(', les pergolas disparaissent', ', the pergolas go')
+    : pergolas.length
+      ? L(', la pergola disparaît', ', the pergola goes')
+      : '') +
   (open ? L(', toutes les pièces ont de nouveau un plafond', ', every room has a ceiling again') : '') +
   ([...walls, ...(upper?.walls ?? [])].some(({ u }) => u)
     ? L(', tous les murs ont la même isolation', ', all walls have the same insulation')
@@ -69,7 +73,7 @@ export const lostWords = ({ walls, upper, garage, sunspace, pergola, open, openi
 /** How many lengths, openings and other values of the plan nobody gave. */
 export function guessesOf({ plan, answers, lower }: Described) {
   if (!plan) return 0
-  const { upper, garage, sunspace, pergola, open, lower: said = {} } = plan,
+  const { upper, garage, sunspace, pergolas = [], open, lower: said = {} } = plan,
     floors = [plan, ...(upper && answers.storeys === 'two' ? [upper] : [])],
     missing = (...values: unknown[]) => values.filter(value => value === undefined).length
   return (
@@ -79,7 +83,7 @@ export function guessesOf({ plan, answers, lower }: Described) {
     (garage ? Number(Boolean(garage.assumed)) + missing(garage.height, garage.roof, garage.insulated) : 0) +
     (sunspace ? Number(Boolean(sunspace.assumed)) + missing(sunspace.height, sunspace.blinds) : 0) +
     Number(Boolean(open?.assumed)) +
-    (pergola ? Number(Boolean(pergola.assumed)) + missing(pergola.height, pergola.cover) : 0) +
+    pergolas.reduce((sum, item) => sum + Number(Boolean(item.assumed)) + missing(item.height, item.cover), 0) +
     (lower ? missing(said.kind, said.u, ...(lower.kind === 'attic' ? [said.rise] : [])) : 0)
   )
 }

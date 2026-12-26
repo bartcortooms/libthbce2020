@@ -550,8 +550,14 @@ describe('The example and the houses of the visitor', () => {
     await page.locator('#house-name').press('Escape')
     expect(await page.locator('.houseActs > summary b').innerText()).toBe('Au bord du canal')
     expect(await page.locator('.houseActs[open]').count()).toBe(1)
+    // Every other house of the visitor can be renamed from its own row, which is shaded as a whole.
+    const other = page.locator('.ownHouses li:not(.on)').first()
+    await other.locator('.houseItem').hover()
+    expect(await other.evaluate(row => getComputedStyle(row).backgroundColor)).not.toBe('rgba(0, 0, 0, 0)')
+    await other.locator('[data-key^="rename-"]').click()
+    await page.locator('#house-name').press('Escape')
     // The house on screen goes: the example takes its place, until that is undone.
-    await page.locator('.ownHouses li.on .close').click()
+    await page.locator('.ownHouses li.on [data-key^="remove-"]').click()
     expect(await page.locator('.houseActs > summary b').innerText()).toBe('L’exemple')
     expect(await page.locator('#toast').innerText()).toMatch(/Retirée de la liste\s: Au bord du canal/)
     await page.getByRole('button', { name: 'Annuler', exact: true }).click()
@@ -567,7 +573,7 @@ describe('The example and the houses of the visitor', () => {
       'Votre maison 3',
       'Votre maison'
     ])
-    await tab.locator('.ownHouses li', { hasText: 'Votre maison 3' }).locator('.close').click()
+    await tab.locator('.ownHouses li', { hasText: 'Votre maison 3' }).locator('[data-key^="remove-"]').click()
     await expect.poll(() => others(page)).toEqual(['La maison d’exemple', 'Votre maison'])
     expect(errors).toEqual([])
     await close()
@@ -1517,6 +1523,17 @@ describe('The plan of the visitor’s house', () => {
       await page.keyboard.press('Escape')
       await part('pergola-sure').click()
       expect(await page.locator('.planGarage.airy.guess').count()).toBe(0)
+      // Another one takes a wall that is free, and each is chosen and removed by itself.
+      await part('close').click()
+      await part('pergola-add').click()
+      await calculated(page)
+      expect(await page.locator('.planGarage.airy').count()).toBe(2)
+      expect(await page.locator('.planGarage.airy.on').count()).toBe(1)
+      await sound(page, 'two pergolas')
+      await part('pergola-gone').click()
+      await calculated(page)
+      expect(await page.locator('.planGarage.airy').count()).toBe(1)
+      await part('pergola-open').click()
       await part('pergola-gone').click()
       await calculated(page)
       expect(await page.locator('.planGarage.airy').count()).toBe(0)
