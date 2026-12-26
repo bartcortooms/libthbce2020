@@ -32,6 +32,8 @@ const valueOf = (record: string | undefined, name: string) =>
 const heaterOf = (record: string): Machine =>
   (({ 1: 'water-outdoor', 2: 'water-extract' }) as const)[Number(valueOf(record, 'Sys_Thermo_Ecs')) as 1 | 2] ??
   'water-pump'
+/** An air-to-air machine, as the import knows it (Annexe III, p. 1705 and Tableau 146). */
+const isAirToAir = (record: string) => valueOf(record, 'Sys_Thermo') === '2'
 function machinesOf(input: string, position: number): Machine[] {
   const building = records(input, 'Batiment')[position],
     index = valueOf(building, 'Index'),
@@ -48,9 +50,12 @@ function machinesOf(input: string, position: number): Machine[] {
     ),
     own = records(input, 'Generation')
       .filter(item => valueOf(item, 'Id_Bat') === index || linked.has(valueOf(item, 'Index')))
-      .join('')
+      .join(''),
+    airToAir = records(own, 'Generateur_Thermodynamique_Elec_Autre').filter(isAirToAir),
+    others = airToAir.reduce((rest, record) => rest.replace(record, ''), own)
   return [
-    ...machines.filter(([record]) => record.test(own)).map(([, machine]) => machine),
+    ...(airToAir.length ? ['pump-air' as const] : []),
+    ...machines.filter(([record]) => record.test(others)).map(([, machine]) => machine),
     ...new Set(records(own, 'Source_Ballon_Base_Thermodynamique_Elec').map(heaterOf)),
     ...(/<Capteur_PV[\s>]/.test(building ?? '') ? ['solar' as const] : [])
   ]

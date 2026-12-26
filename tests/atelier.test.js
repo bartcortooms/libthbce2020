@@ -110,6 +110,7 @@ import { howFar, standOf } from '../examples/studio/estimate.ts'
 import { ceilingOn, figuresOf, indicators, tightest } from '../examples/studio/figures.ts'
 import { exampleFile } from '../examples/studio/example-file.ts'
 import { statement, withResults, writeStudy } from '../examples/studio/rsee.ts'
+import { cooled } from './rsee-homes.js'
 import { hasWords, otherwise, reasonsFor } from '../examples/studio/study-notes.ts'
 import {
   assumedShutters,
@@ -2063,6 +2064,20 @@ describe('What a study asks and what stops its figures', () => {
     expect(codes.length).toBeGreaterThan(40)
     // The settings of the shutters are not a reason but a question of the step.
     expect(codes.filter(code => !hasWords(code))).toEqual(['AUTOMATIC_SETTINGS'])
+  })
+  it('names an air-to-air machine, and what stops it', () => {
+    const ready = opened(cooled())
+    expect(figures(ready)).toEqual(['ready', 'ready', 'ready'])
+    expect(ready.equipment.machines).toEqual(['pump-air', 'joule', 'water-outdoor'])
+    expect(otherwise(ready).find(({ code }) => code === 'AIR_UNIT_ROOMS').figures).toEqual(['cep'])
+    // The method switches the cooling off for DH: that is no assumption of ours.
+    const ducted = opened(cooled().replaceAll('<Gest_vcv>0<', '<Gest_vcv>3<'))
+    expect(figures(ducted)).toEqual(['ready', 'ready', 'blocked'])
+    expect(otherwise(ducted).map(({ code }) => code)).not.toContain('COOLING_REPRESENTED')
+    expect(reasonsFor(ducted, 'cep')[0].long).toMatch(/sans gaines/)
+    // A machine that only heats is not read: the reason is how it is written, not that it is unknown.
+    const warm = opened(cooled().replace('<Is_Climatise>1<', '<Is_Climatise>0<'))
+    expect(reasonsFor(warm, 'cep')[0].long).toMatch(/pompe à chaleur air\/air.*une autre forme que celle que nous savons lire/)
   })
   it('has nothing to ask or to report of the example study', () => {
     const study = opened(exampleFile())

@@ -348,6 +348,7 @@ export type Machine =
   | 'combustion'
   | 'network'
   | 'pump'
+  | 'pump-air'
   | 'pump-both'
   | 'water-joule'
   | 'water-combustion'
