@@ -106,6 +106,8 @@ describe('the junctions of a house', () => {
     expect(metres({ footprint, height: 2.8, upper, lower: {} })).toEqual(
       near({ ...ground, wallRoof: 28, intermediateFloor: 20, lowerWallRoof: 16, roofStep: 8 })
     )
+    // A slope of 1 m up to the upper wall has its eaves of 8 m and two ends of 4 m.
+    expect(metres({ footprint, height: 2.8, upper, lower: { rise: 1 } })).toMatchObject(near({ lowerWallRoof: 16, roofStep: 8 }))
     // 3 m further than the house: there its end and the last 3 m of both long walls stand over the garage.
     const over = { ...upper, footprint: block(0, 0, 13, 8) }
     expect(metres({ footprint, height: 2.8, upper: over })).toEqual(

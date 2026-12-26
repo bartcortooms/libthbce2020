@@ -249,12 +249,14 @@ function crown(pen: Pen, massing: Massing, sides: Side[], base: number) {
   }
 }
 
-/** The edge of a lower roof over the ground floor: flat, on the wall under it, or along its eaves. */
+/** The edge of a lower roof over the ground floor: flat, on the wall under it, or along its eaves and across its ends. */
 function lowEdge(pen: Pen, { height, lower, upper }: Massing, side: Side, part: Stretch) {
   if (lower?.rise === undefined)
     return pen.strip('lowerWallRoof', side, part, [height - pen.wide('lowerWallRoof'), height])
   const deep = Math.min(...upper!.footprint.map(point => -seenFrom(side, point)[1]))
   if (deep > near) pen.up('lowerWallRoof', side, part, height - (EAVES * lower.rise) / deep + 0.02, EAVES + proud)
+  // At its ends the ceiling meets the wall under the slope.
+  else pen.middle('lowerWallRoof', side, part, height)
 }
 
 /** The outline of a garage or a sunspace on the wall of the house, just outside it. */
