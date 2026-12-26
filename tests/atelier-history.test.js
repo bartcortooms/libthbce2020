@@ -51,12 +51,12 @@ describe('One way back for everything', () => {
       undo()
     }
     expect(words).toEqual([
-      'Annuler : description',
-      'Annuler : le nom d’une variante',
-      'Annuler : une autre variante',
-      'Annuler : murs',
-      'Annuler : murs',
-      'Annuler : une nouvelle maison'
+      'Annuler\u00a0: description',
+      'Annuler\u00a0: le nom d’une variante',
+      'Annuler\u00a0: une autre variante',
+      'Annuler\u00a0: murs',
+      'Annuler\u00a0: murs',
+      'Annuler\u00a0: une nouvelle maison'
     ])
     expect(state.houses.map(({ id }) => id)).toEqual([0])
     for (let i = 0; i < 6; i++) redo()
@@ -181,6 +181,12 @@ describe('One house in two tabs', () => {
     const theirs = { ...base, variants: [] },
       mine = { ...base, variants: [base.variants[0], { id: 2, set: { roof: 0.08 } }] }
     expect(sets(merged(base, mine, theirs))).toEqual([{ roof: 0.08 }])
+  })
+  it('knows its own house again as it comes from the list, with the settings in another order', () => {
+    const listed = { ...base, inputs: Object.fromEntries(Object.entries(house).reverse().filter(([, value]) => value !== '')) },
+      theirs = { ...listed, inputs: { ...listed.inputs, wall: 0.36 } }
+    expect(merged(listed, base, theirs).inputs.wall).toBe(0.36)
+    expect(merged(listed, { ...base, inputs: { ...house, wall: 0.1 } }, theirs).inputs.wall).toBe(0.1)
   })
   it('puts a correction of the house under the variant on screen', () => {
     const mine = {
