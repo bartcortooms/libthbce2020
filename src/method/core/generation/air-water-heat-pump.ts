@@ -103,7 +103,7 @@ export interface PreparedAirWaterHeatPump extends Omit<AirWaterHeatPumpProduct, 
   readonly usefulCop: readonly (readonly number[])[];
   readonly cellProvenance: readonly (readonly PerformanceCellProvenance[])[];
   /** Full-grid cop remains raw; source-completed cop/usefulCop are both effective, corrected matrices. */
-  readonly inputPerformanceKind: 'FULL_MEASURED' | 'SOURCE_DEFAULT_COP' | 'DECLARED_COP' | 'SOURCE_COMPLETE_MEASURED_HEATING';
+  readonly inputPerformanceKind: 'FULL_MEASURED' | 'SOURCE_DEFAULT_COP' | 'DECLARED_COP' | 'MEASURED_CELLS' | 'SOURCE_COMPLETE_MEASURED_HEATING';
   readonly performance?: AirWaterHeatPumpConventionalProduct['performance'] | SourceCompleteMeasuredHeatingPerformance;
   readonly heatingPerformanceCompletion?: HeatingPerformanceCompletion;
   readonly idlePowerPerMachine: Watts;
