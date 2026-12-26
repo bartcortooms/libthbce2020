@@ -2716,7 +2716,7 @@ describe('A reload', () => {
       expect(await value(page)).toBe(both)
       // The last change is measured from the house it was tried on, and both stand in the list.
       expect(await page.locator('.trial').count()).toBe(1)
-      expect(await changes.count()).toBe(2)
+      expect(await page.locator('.inVariant').innerText()).toMatch(/Murs \+ Toiture/)
       await (key === 'keep' ? goOn(page) : giveBack(page, 'roof'))
       await calculated(page)
       expect(await value(page), key).toBe(figure)
