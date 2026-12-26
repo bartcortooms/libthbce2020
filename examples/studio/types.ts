@@ -297,6 +297,8 @@ export type Order =
 /** What the worker answers. `run` is that of the order. */
 export type Answer = { run?: number | undefined } & (
   | ({ type: 'progress' } & Progress)
+  /** Bbio or DH, while the rest of the year is still being calculated. */
+  | { type: 'early'; figures: Figures }
   | { type: 'result'; shell: boolean; report: AnnualReport; curves: Curves }
   | { type: 'day'; day: number; rows: HourRecord[] }
   | { type: 'probe'; figures: Figures }
@@ -323,8 +325,8 @@ export interface View {
   hour: number | undefined
   /** The band shows the difference with the house before. */
   delta: boolean
-  /** The series laid over the year in place of the figure. */
-  layer: string
+  /** The series drawn over the same year, one band each. The empty key is the figure itself. */
+  layers: readonly string[]
   /** The setting that is open beside the picture. */
   panel: Setting | ''
   /** The figure on screen as its picture, or as the calculation behind it. */

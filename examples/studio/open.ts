@@ -39,7 +39,7 @@ const viewOf = (study: Study): Partial<View> => ({
   near: study.near,
   hour: study.hour ?? undefined,
   period: study.period ?? 'year',
-  layer: ''
+  layers: ['']
 })
 type Made = Omit<House, 'id'>
 interface Entered {
@@ -99,7 +99,7 @@ async function take(
       inputs: { ...defaults, example: 'custom', json: study.json },
       files: {}
     }
-    return { made, view: { fig: 'bbio', near: 0, period: 'year', layer: '' } }
+    return { made, view: { fig: 'bbio', near: 0, period: 'year', layers: [''] } }
   }
   const saved =
       found.kind === 'saved' ? found.study : { current: found.inputs, reference: null, figure: undefined, near: 0 },
