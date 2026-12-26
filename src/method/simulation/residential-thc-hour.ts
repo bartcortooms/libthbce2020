@@ -58,7 +58,7 @@ import { assessThCCoolingEmitter, type ThCSingleAirCoolingEmitterInput } from '.
 import { SeasonType, type SeasonalAuthorization } from '../core/seasonal/types.js';
 import { prepareDirectJouleTankHour, type DhDirectJouleTankSystem,
   type DhDirectJouleTankCheckpoint } from './dh-direct-joule-tank-hour.js';
-import { prepareThermodynamicWaterHeaterHour, type ThermodynamicWaterHeaterSystem } from './thermodynamic-water-heater-tank-hour.js';
+import { prepareExtractedAirOf, prepareThermodynamicWaterHeaterHour, type ThermodynamicWaterHeaterSystem } from './thermodynamic-water-heater-tank-hour.js';
 import type { ThermodynamicWaterHeaterGenerator } from '../core/generation/ecs-only-air-heat-pump.js';
 import type { IndirectHpStorageCheckpoint } from '../core/thermal-model/dh-indirect-hp-storage.js';
 import { RESIDENTIAL_SETPOINTS } from '../utils/residential-setpoints.js';
@@ -1228,6 +1228,7 @@ function prepareDirectResidentialThCSequence(input: DirectFamilyThCConfiguration
   }
   const cet = input.thermodynamicWaterHeater === undefined ? undefined
     : prepareThermodynamicWaterHeaterHour(input.thermodynamicWaterHeater, 'TH_C', { group, usage: zone.usage });
+  const extractedAirOf = prepareExtractedAirOf(input.thermodynamicWaterHeater, input.system);
   if (!validThCAssessedVentilationYear(input)) {
     throw new Error('Th-C assessed hygro requires the identified installed assessment, actual matching inlet characteristic, fan-power basis and documented full-year applicability.');
   }
@@ -1518,7 +1519,7 @@ function prepareDirectResidentialThCSequence(input: DirectFamilyThCConfiguration
         coldWater: { endHour: hour, temperature: coldWaterTemperature }, meanAirTemperature: heating.meanTemperatures.air, outdoorAirC: climate.temperature });
       const thermodynamicWaterHeaterHour = cet?.evaluate({ endHour: hour, previous: state.thermodynamicWaterHeater!,
         coldWaterBasis: 'SITE_CORRECTED', coldWater: { endHour: hour, temperature: coldWaterTemperature },
-        meanAirTemperature: heating.meanTemperatures.air, outdoorAirC: climate.temperature });
+        meanAirTemperature: heating.meanTemperatures.air, outdoorAirC: climate.temperature, ...extractedAirOf(previousAir, climate.temperature) });
       const tankHour = directTankHour !== undefined ? directTankHour : thermodynamicWaterHeaterHour; // At most one selected tank.
       const demand = tankHour === undefined ? ecsDemand.evaluate({ groupId: group.id, emitterId: input.ecsEmitter.emitterId, endHour: hour,
         coldWaterBasis: 'SITE_CORRECTED', coldWater: { endHour: hour, temperature: coldWaterTemperature } }) : tankHour.demand;

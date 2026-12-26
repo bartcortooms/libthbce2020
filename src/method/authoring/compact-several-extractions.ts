@@ -131,12 +131,12 @@ export function validateSeveralExtractions(v: CompactSeveralExtractions, shabM2:
   return reasons.filter((reason, index) => reasons.findIndex(({ inputPath, message }) => inputPath === reason.inputPath && message === reason.message) === index);
 }
 
-const systemIdOf = (buildingId: string, { id }: CompactExtractionSystem) => `${buildingId}-${id}`;
+export const extractionSystemId = (buildingId: string, id: string) => `${buildingId}-${id}`;
 
 /** The systems of the list in the form of the calculation. The first one becomes the system, the others stand beside it. */
 export function authorSeveralExtractions(one: DhSingleFlowExtractionSystem, several: CompactSeveralExtractions, buildingId: string): DhSingleFlowExtractionSystem {
   const units = several.systems.map((system): DhExtractionUnit => {
-    const systemId = systemIdOf(buildingId, system), { extract, fans } = system;
+    const systemId = extractionSystemId(buildingId, system.id), { extract, fans } = system;
     return { systemId,
       extract: { ...one.extract, systemId, mouthId: `${systemId}-extract`, baseFlow: cubicMetersPerHour(extract.baseFlowM3PerHour),
         peakFlow: cubicMetersPerHour(extract.peakFlowM3PerHour), overrun: extract.overrun, leakageClass: extract.leakageClass, ducts: extract.ducts },

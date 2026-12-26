@@ -88,12 +88,13 @@ These rows come from comparisons on a limited set of cases. They are not a compl
 
 ## Rules followed as printed, with a doubtful result
 
-In these two places the library does what a printed rule says, or takes one of two readings, and the result is physically doubtful or the text contradicts itself. The library stays as it is until there is enough evidence for a change. Each issue has an example, how sure we are, and possible corrections.
+In these three places the library does what a printed rule says, or takes one of two readings, and the result is physically doubtful or the text contradicts itself. The library stays as it is until there is enough evidence for a change. Each issue has an example, how sure we are, and possible corrections.
 
 | Where | What this library does | Why it is doubtful | Who meets it |
 | --- | --- | --- | --- |
 | Heat recovery in frost, §6.3.3.4.6.4, Eqs. 506 and 509–511 | A unit without frost protection recovers heat at any outdoor temperature. The library skips the section, because its title names only units with protection. [dh-double-flow.ts](../src/method/core/ventilation/dh-double-flow.ts) | A sentence inside the section says that such a unit bypasses its exchanger when there is a risk of frost | Balanced ventilation with an efficient exchanger. In our example house with a certified efficiency of 85 %, the Cep would be 18 % higher with the bypass (159.5 instead of 135.1, teaching climate). With the 50 % that the example uses, it would not change. [#126](https://github.com/bartcortooms/libthbce2020/issues/126) |
 | Heat recovery with unequal flows, §6.3.3.4.6.5, Eqs. 512 and 513 | Applies one efficiency to both air streams, whatever their flows. Same file | The fresh air can gain more heat than the stale air contains | Units that supply more air than they extract, by more than 1 / efficiency. Heating and Cep may be too low. [#127](https://github.com/bartcortooms/libthbce2020/issues/127) |
+| Water heater on extracted air, §§8.23 and 8.26, Eqs. 1291 and 1298–1301 | When the air limits the heat, the electricity of full load stays whole. [ecs-only-air-heat-pump.ts](../src/method/core/generation/ecs-only-air-heat-pump.ts) | A machine that takes less heat from the air also uses less electricity. The equations of 2012 let it fall too ([AMB-174](choices-equipment.md#water-heater-on-extracted-air)) | Machines with little air or a high lowest temperature behind them. In our example the Cep is 0.1 % higher, and 5 % with a lowest temperature of 10 °C. [#261](https://github.com/bartcortooms/libthbce2020/issues/261) |
 
 ## Summer comfort
 

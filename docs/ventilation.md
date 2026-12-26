@@ -1,6 +1,6 @@
 # Ventilation
 
-This page has three subjects: [humidity-controlled extraction](#humidity-controlled-ventilation), [a house with more than one extraction system](#two-or-more-extraction-systems) and [a fan that only blows air in](#air-that-is-only-blown-in).
+This page has three subjects: [humidity-controlled extraction](#humidity-controlled-ventilation), [a house with more than one extraction system](#two-or-more-extraction-systems) and [a fan that only blows air in](#air-that-is-only-blown-in). Extracted air can also [heat the hot water](extract-water.md).
 
 ## Humidity-controlled ventilation
 

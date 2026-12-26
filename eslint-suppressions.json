@@ -229,11 +229,6 @@
       "count": 1
     }
   },
-  "src/method/core/generation/air-water-ecs-matrix.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/method/core/generation/ecs-only-air-heat-pump.ts": {
     "complexity": {
       "count": 2
