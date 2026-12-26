@@ -38,6 +38,11 @@ export class HeatingEmitterTypologyInputError extends Error {
     super(message); this.name = 'HeatingEmitterTypologyInputError';
   }
 }
+/**
+ * Whether an entered class of Table 216 may stand for the installed emitter. Class 3 is also the
+ * « valeur par défaut pour la distribution à eau », so it may be entered for any water circuit (AMB-178).
+ */
+export const emitterClassFits = (entered: unknown, installed: 1 | 2 | 3) => entered === installed || entered === 3;
 /** Exact own-key choice, suitable for the raw JSON declaration boundary. */
 export function isSourceHeatingEmitterTypology(value: unknown): value is SourceHeatingEmitterTypology {
   return value !== null && typeof value === 'object' && !Array.isArray(value) &&
@@ -98,8 +103,8 @@ export function resolveHeatingEmitterTypology(input: HydronicHeatingMode, contex
   catch (error) { throw new HeatingEmitterTypologyInputError('INVALID_DECLARATION', 'emitter',
     error instanceof Error ? error.message : String(error)); }
   if (typeof value === 'number') {
-    if (value !== typology) throw new HeatingEmitterTypologyInputError('INVALID_DECLARATION', 'compressor.emitterTypology',
-      `Entered Table216 typology must match the actual installed hydronic emitter: expected ${typology}, received ${value}.`);
+    if (!emitterClassFits(value, typology)) throw new HeatingEmitterTypologyInputError('INVALID_DECLARATION', 'compressor.emitterTypology',
+      `Entered Table216 typology must match the actual installed hydronic emitter: expected ${typology}, or 3 for the default of a water circuit, received ${value}.`);
     return { product: { ...input, compressor: { ...input.compressor, emitterTypology: value } } };
   }
   const product = { ...input, compressor: { ...input.compressor, emitterTypology: typology } };

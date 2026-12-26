@@ -402,6 +402,19 @@ describe('The files', () => {
       await close()
     }
   )
+  it('a study of several homes says so beside each of its figures', { timeout: 60000 }, async () => {
+    const { page, errors, close } = await visit(widths[0])
+    await open(page, [study('rangee.xml', { buildings: [{ dwellings: 4 }], full: true })])
+    for (const figure of ['bbio', 'dh', 'cep']) {
+      await page.locator(`#value-${figure}`).click()
+      await page.getByText('Ce fichier décrit 4 logements ensemble.').waitFor()
+      await sound(page, figure + ' of four homes')
+    }
+    await open(page, [study('maison.xml', { full: true })])
+    expect(await page.locator('.homes').count()).toBe(0)
+    expect(errors).toEqual([])
+    await close()
+  })
   it('a link made from a copy on disk is whole and holds no local path', { timeout: 60000 }, async () => {
     const { page, close } = await visit(widths[3])
     expect(page.url()).toMatch(/^file:/)
@@ -567,7 +580,16 @@ describe('The example and the houses of the visitor', () => {
     }
     expect(await widthOf('Votre maison 2')).toBe('15')
     await fromMenu(page, 'house-rename')
-    await page.locator('#house-name').fill('Au bord du canal')
+    // Typed key by key: the page is drawn again in between, and leaves what is typed.
+    await page.locator('#house-name').press('ControlOrMeta+a')
+    for (const letter of 'Au bord du canal') {
+      await page.locator('#house-name').press(letter === ' ' ? 'Space' : letter)
+      await page.locator('header [lang="fr"][aria-pressed]').evaluate(button => {
+        button.dispatchEvent(new window.MouseEvent('click'))
+        return new Promise(done => window.requestAnimationFrame(() => window.requestAnimationFrame(done)))
+      })
+    }
+    expect(await page.locator('#house-name').inputValue()).toBe('Au bord du canal')
     await page.locator('#house-name').press('Enter')
     expect(await page.locator('.houseActs > summary b').innerText()).toBe('Au bord du canal')
     await page.keyboard.press('Escape')
@@ -2093,6 +2115,50 @@ describe('A reload', () => {
       await close()
     }
   })
+  it(
+    'shows the changed example at once after a reload, but not the year of another version',
+    { timeout: 60000 },
+    async () => {
+      const { page, errors, close } = await visit(widths[2])
+      await page.addInitScript(() => {
+        window.workers = 0
+        const Real = Worker
+        window.Worker = class extends Real {
+          constructor(...of) {
+            super(...of)
+            // What is asked for first is the year on screen; the list of settings asks for its figures after that.
+            const send = this.postMessage.bind(this)
+            this.postMessage = message => {
+              if (message.type === 'run') window.workers++
+              send(message)
+            }
+          }
+        }
+      })
+      await choose(page, 'wall', 0)
+      await goOn(page)
+      await calculated(page)
+      await page.waitForFunction(() => sessionStorage.getItem('atelier.year'))
+      const figures = () => page.locator('.tabValue b').allInnerTexts(),
+        before = await figures()
+      await page.reload()
+      await calculated(page)
+      expect(await figures()).toEqual(before)
+      expect(await page.evaluate(() => window.workers)).toBe(0)
+      // The page of another version calculates the year itself.
+      await page.evaluate(() =>
+        addEventListener('pagehide', () =>
+          sessionStorage.setItem('atelier.year', sessionStorage.getItem('atelier.year').replace(/^[^\n]*/, 'another'))
+        )
+      )
+      await page.reload()
+      await calculated(page)
+      expect(await figures()).toEqual(before)
+      expect(await page.evaluate(() => window.workers)).toBe(1)
+      expect(errors).toEqual([])
+      await close()
+    }
+  )
   it('opens the list of houses that an earlier version of the page kept in this tab', { timeout: 60000 }, async () => {
     const { page, errors, close } = await visit(widths[2])
     await choose(page, 'wall', 0)
@@ -2286,7 +2352,7 @@ describe('A year that cannot be calculated', () => {
     const line = await page.locator('h1').innerText()
     await page.locator('[data-key="set-wall"]').click()
     await page.evaluate(() => (window.stopped = true))
-    await page.locator('#aside input[type="range"]').fill('0.27')
+    await page.locator('#exact-wall').fill('0.27')
     const back = page.getByRole('button', { name: 'Revenir à la maison d’avant' })
     await back.waitFor()
     // The figures on screen are still those of the house before, and so is the headline.

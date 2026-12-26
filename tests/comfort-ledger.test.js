@@ -154,7 +154,7 @@ describe('Th-D heat ledger', () => {
     for (const { quantity } of residuals) expect(Math.abs(quantity)).toBeLessThan(1e-8)
   })
 
-  // The public interface has no collective Th-D. The calculation underneath supports one group of identical dwellings.
+  // A declaration of flats is calculated as its mean flat. The calculation underneath can also take identical dwellings together.
   it('closes every hour for two dwellings of a collective building', () => {
     const plan = planOf(study(electric())).plan.dh.value
     const building = globalThis.structuredClone(plan.building), declarations = globalThis.structuredClone(plan.declarations)
@@ -166,6 +166,7 @@ describe('Th-D heat ledger', () => {
     zone.dwellingInfo = createStandardCollectiveDwellingInfo(group.area, 2)
     group.surventilationTraversant = true
     for (const part of [input.system, input.system.extract, input.airInlets]) part.usage = 'COLLECTIVE_HOUSING'
+    for (const value of Object.values(input)) if (value?.kind === 'FULL_SHARE_SINGLE_HOUSE_ECS_EMITTER') value.usage = UsageType.COLLECTIVE_HOUSING
     const gross = new Float64Array(8760), residual = new Float64Array(8760).fill(NaN)
     simulateResidentialDhInstallation({
       ...input, building, weather: weatherFor(climate).dh,

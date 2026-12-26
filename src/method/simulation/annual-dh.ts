@@ -1,5 +1,6 @@
 import { countUndersizedHours } from '../core/generation/undersized-hours.js';
 import { requireHourlyColdWaterTemperature } from '../core/climate/weather-source-boundary.js';
+import { isOneHome } from '../core/building/one-home.js';
 import { requireResidentialDuctReferenceSurface } from '../core/ventilation/residential-duct-reference-surface.js';
 import { captureOwnData, captureOwnedField } from '../core/own-data.js';
 import { prepareManualLogComplementaryHeating, requireManualLogHeatingCheckpoint, calculateManualLogComplementaryHeatingHour, type ManualLogComplementaryHeatingInstallation, type ManualLogHeatingCheckpoint } from './manual-log-complementary-heating.js';
@@ -898,6 +899,8 @@ function runResidentialDhUnscoped<S extends DhExtractionStartupState, V extends 
   }
   const actualZone = actualBuilding.zones[0];
   const group = actualZone.groups[0];
+  // AMB-180: the equipment of a home serves one house or one flat. Stoves and fans in several rooms stay with houses.
+  const oneHome = isOneHome(actualZone);
   // Only the profile with every hypothesis varies mechanical masses and CET tank ambient.
   const allHypotheses = comfortProfile === ALL_HYPOTHESES;
   if (allHypotheses) {
@@ -917,7 +920,7 @@ function runResidentialDhUnscoped<S extends DhExtractionStartupState, V extends 
   const gasPrepared = gasInput === undefined ? undefined : prepareGasRadiatorHeating(gasInput.gasHeatingInstallation, group.id);
   if (gasInput !== undefined && (!(((!directTank && !cetTank) && !directTank && !cetTank && ('domesticHotWater' in gasInput ? gasInput.domesticHotWater.kind : undefined) === 'SINGLE_DWELLING_INSTANTANEOUS_JOULE') ||
         (directTank && directTank && !cetTank && (!('domesticHotWater' in gasInput) || gasInput.domesticHotWater === undefined)) ||
-        (cetTank && cetTank && !directTank && (!('domesticHotWater' in gasInput) || gasInput.domesticHotWater === undefined))) || actualZone.usage !== UsageType.SINGLE_FAMILY_HOUSE || (actualZone.isCooled && input.installedCooling?.kind !== 'INDEPENDENT_COOLING_ONLY') ||
+        (cetTank && cetTank && !directTank && (!('domesticHotWater' in gasInput) || gasInput.domesticHotWater === undefined))) || !oneHome || (actualZone.isCooled && input.installedCooling?.kind !== 'INDEPENDENT_COOLING_ONLY') ||
       !isInstalledVentilation(system) ||
       (input.installedCooling !== undefined && input.installedCooling.kind !== 'INDEPENDENT_COOLING_ONLY') ||
       !sameHeatingOnlyEmitterDeclaration(gasPrepared!.installation.emitter, input.emitter) ||
@@ -926,12 +929,12 @@ function runResidentialDhUnscoped<S extends DhExtractionStartupState, V extends 
   // REQ-106: a cooled zone is admitted beside the combi boiler with its independent split only (disabled, §13.5.3.1).
   const independentGasCooling = actualZone.isCooled ? input.installedCooling?.kind === 'INDEPENDENT_COOLING_ONLY'
     : input.installedCooling === undefined;
-  if (sharedGasInput !== undefined && (actualZone.usage !== UsageType.SINGLE_FAMILY_HOUSE || !independentGasCooling ||
+  if (sharedGasInput !== undefined && (!oneHome || !independentGasCooling ||
       !isInstalledVentilation(system) ||
       !sameHeatingOnlyEmitterDeclaration(sharedGasPrepared!.installation.emitter, input.emitter) || sharedGasInput.domesticHotWater.kind !== 'SINGLE_DWELLING_INSTANTANEOUS_SHARED_GAS' ||
       sharedGasInput.ecsEmitter?.generationId !== sharedGasPrepared!.boiler.generationId)) throw new Error('Shared gas DH requires exact common boiler/radiator/instantaneous ECS ownership in a fixed-SF/DF or assessed-hygro MI group, uncooled or cooled by its independent split only.');
   const standaloneGasPrepared = standaloneGasInput === undefined ? undefined : prepareStandaloneGasHotWater(standaloneGasInput.standaloneGasHotWaterInstallation, group.id);
-  if (standaloneGasInput !== undefined && (actualZone.usage !== UsageType.SINGLE_FAMILY_HOUSE || !independentGasCooling ||
+  if (standaloneGasInput !== undefined && (!oneHome || !independentGasCooling ||
       !isInstalledVentilation(system) || input.emitter.kind !== 'CONVENTIONAL_SINGLE_JOULE' ||
       standaloneGasInput.directJouleHeatingInstallation.generator.kind !== 'DIRECT_JOULE' || standaloneGasInput.directJouleHeatingInstallation.generator.service !== 'HEATING' ||
       !Number.isFinite(standaloneGasInput.directJouleHeatingInstallation.generator.nominalPower) || standaloneGasInput.directJouleHeatingInstallation.generator.nominalPower <= 0 ||
@@ -976,7 +979,7 @@ function runResidentialDhUnscoped<S extends DhExtractionStartupState, V extends 
   const pairedJouleHeating = 'pairedJouleHeating' in input ? input.pairedJouleHeating : undefined;
   if ((pairedEmitter !== undefined) !== (pairedJouleHeating !== undefined)) throw new Error('Th-D paired Joule requires exactly both actual generator declarations with the named emitter pair.');
   if (pairedEmitter !== undefined) {
-    if (!pairedJouleHeating || actualZone.usage !== UsageType.SINGLE_FAMILY_HOUSE || actualZone.isCooled ||
+    if (!pairedJouleHeating || !oneHome || actualZone.isCooled ||
         input.system.kind !== 'FIXED_RESIDENTIAL_SINGLE_FLOW_EXTRACTION' || input.comfortEnhancement !== 'NONE' ||
         !('domesticHotWater' in input) || input.domesticHotWater.kind !== 'SINGLE_DWELLING_INSTANTANEOUS_JOULE') {
       throw new Error('Th-D paired Joule scope is one uncooled MI, fixed SF, instantaneous ECS and no ceiling/local fan.');
@@ -1073,15 +1076,15 @@ function runResidentialDhUnscoped<S extends DhExtractionStartupState, V extends 
   if (input.comfortEnhancement !== 'NONE' && input.comfortEnhancement?.usage !== usage) {
     throw new Error('Annual DH zone and ceiling-fan usage must agree.');
   }
-  const ecsKind = standaloneGasInput !== undefined ? 'SINGLE_DWELLING_INSTANTANEOUS_STANDALONE_GAS' : sharedGasInput !== undefined ? 'SINGLE_DWELLING_INSTANTANEOUS_SHARED_GAS' : collective ? 'COLLECTIVE_IDENTICAL_NETWORKS_INSTANTANEOUS_JOULE' : 'SINGLE_DWELLING_INSTANTANEOUS_JOULE';
+  const ecsKind = standaloneGasInput !== undefined ? 'SINGLE_DWELLING_INSTANTANEOUS_STANDALONE_GAS' : sharedGasInput !== undefined ? 'SINGLE_DWELLING_INSTANTANEOUS_SHARED_GAS' : collective && !(oneHome && 'domesticHotWater' in input && input.domesticHotWater?.kind === 'SINGLE_DWELLING_INSTANTANEOUS_JOULE') ? 'COLLECTIVE_IDENTICAL_NETWORKS_INSTANTANEOUS_JOULE' : 'SINGLE_DWELLING_INSTANTANEOUS_JOULE';
   if (!shared && !separateTank && input.domesticHotWater.kind !== ecsKind) {
     throw new Error('Annual DH requires the ECS topology for its actual residential usage.');
   }
-  if (shared && (collective ||
+  if (shared && (!oneHome ||
       !input.sharedHp || input.sharedHp.storage?.groupId !== group.id || input.sharedHp.emitter?.groupArea !== group.area ||
       (input.emitter.kind === 'HYDRONIC_RADIATORS_AND_ELECTRIC_EMITTER' && input.emitter.groupId !== group.id) ||
       !['SINGLE_HYDRONIC_UNDERFLOOR', 'SINGLE_HYDRONIC_RADIATOR', 'HYDRONIC_RADIATORS_AND_ELECTRIC_EMITTER'].includes(input.emitter.kind))) {
-    throw new Error('Shared HP Th-D requires one effectively noncooled single house, matching actual hydronic (floor or radiator) and ECS group.');
+    throw new Error('Shared HP Th-D requires one effectively noncooled house or flat, matching actual hydronic (floor or radiator) and ECS group.');
   }
   const sharedAssembly = shared ? prepareResidentialSharedHpStorageHour(input.sharedHp, { group, usage: actualZone.usage },
       { groupId: group.id, generationId: circuitResolution!.circuit.generationId, emitter: hydronicMember(input.emitter), hydraulic: circuitResolution!.circuit }) : undefined;
@@ -1093,9 +1096,9 @@ function runResidentialDhUnscoped<S extends DhExtractionStartupState, V extends 
     if (installed?.kind !== 'INDEPENDENT_COOLING_ONLY' || !('generator' in installed) || installed.generator === undefined || installed.generator.generatorId === airToAirDeclaration.generatorId ||
         installed.generator.generationId === airToAirDeclaration.generationId) throw new Error('Independent cooler must own a distinct generator and generation from the air/air heater.');
   }
-  if (airToAirDeclaration !== undefined && (collective || (input.installedCooling !== undefined && !reversibleAirToAir && !independentAirCooling) ||
+  if (airToAirDeclaration !== undefined && (!oneHome || (input.installedCooling !== undefined && !reversibleAirToAir && !independentAirCooling) ||
       airToAirDeclaration.groupId !== group.id)) {
-    throw new Error('Air/air heat pump Th-D requires one single house whose group owns the heat pump; cooling must be its own reversible machine or a genuinely independent mono-service split.');
+    throw new Error('Air/air heat pump Th-D requires one house or flat whose group owns the heat pump; cooling must be its own reversible machine or a genuinely independent mono-service split.');
   }
   const airToAir = airToAirDeclaration === undefined ? undefined
     : airToAirDeclaration.kind === 'AIR_OUTDOOR_RECYCLED_AIR_REVERSIBLE' ? prepareAirToAirReversible(airToAirDeclaration)
@@ -1113,16 +1116,16 @@ function runResidentialDhUnscoped<S extends DhExtractionStartupState, V extends 
     coolingContext.actual.isCooled && coolingContext.effective.isCooled === false &&
     coolingContext.effective.airConditioning === 'DISABLED' &&
     coolingContext.actual.installation?.kind === 'INDEPENDENT_COOLING_ONLY' && 'generator' in coolingContext.actual.installation;
-  if (directTank && (collective || (input.installedCooling !== undefined && !reversibleAirToAir && !independentJouleCooling && !independentAirCooling && !independentRadiatorCooling) ||
+  if (directTank && (!oneHome || (input.installedCooling !== undefined && !reversibleAirToAir && !independentJouleCooling && !independentAirCooling && !independentRadiatorCooling) ||
       (input.emitter.kind !== 'CONVENTIONAL_SINGLE_JOULE' && !airEmitter && heatingOnly === undefined && gasPrepared === undefined && manualLogPrepared === undefined && pelletPrepared === undefined) ||
       input.directJouleTank.emitter?.groupArea !== group.area)) {
-    throw new Error('Direct Joule tank Th-D requires one single house, uncooled, cooled by its own reversible air/air split, or conventional Joule with independent disabled cooling, and a matching actual group.');
+    throw new Error('Direct Joule tank Th-D requires one house or flat, uncooled, cooled by its own reversible air/air split, or conventional Joule with independent disabled cooling, and a matching actual group.');
   }
   const directAssembly = directTank ? prepareDhDirectJouleTankHour(input.directJouleTank, { group, usage: actualZone.usage }) : undefined;
-  if (cetTank && (collective || (input.installedCooling !== undefined && !reversibleAirToAir && !independentJouleCooling && !independentAirCooling && !independentRadiatorCooling) ||
+  if (cetTank && (!oneHome || (input.installedCooling !== undefined && !reversibleAirToAir && !independentJouleCooling && !independentAirCooling && !independentRadiatorCooling) ||
       (input.emitter.kind !== 'CONVENTIONAL_SINGLE_JOULE' && !airEmitter && heatingOnly === undefined && gasPrepared === undefined && manualLogPrepared === undefined && pelletPrepared === undefined) ||
       input.thermodynamicWaterHeater.emitter?.groupArea !== group.area)) {
-    throw new Error('Thermodynamic water heater Th-D requires one single house, uncooled, cooled by its own reversible air/air split, or conventional Joule with independent disabled cooling, and a matching actual group.');
+    throw new Error('Thermodynamic water heater Th-D requires one house or flat, uncooled, cooled by its own reversible air/air split, or conventional Joule with independent disabled cooling, and a matching actual group.');
   }
   if (heatingOnly !== undefined) {
     const actual = installationResolution!.installation;
@@ -1132,7 +1135,7 @@ function runResidentialDhUnscoped<S extends DhExtractionStartupState, V extends 
     const radiatorCet = cetTank;
     const ecs = directTank ? input.directJouleTank : cetTank ? input.thermodynamicWaterHeater : undefined;
     const independentCooling = independentRadiatorCooling;
-    if ((!floor && !radiatorStorage && !radiatorCet) || collective || actualZone.isCooled !== independentCooling ||
+    if ((!floor && !radiatorStorage && !radiatorCet) || !oneHome || actualZone.isCooled !== independentCooling ||
         (input.installedCooling !== undefined && !independentCooling) || (floor && input.comfortEnhancement !== 'NONE') ||
         (floor ? system.kind !== 'FIXED_RESIDENTIAL_SINGLE_FLOW_EXTRACTION' || input.emitter.kind !== 'SINGLE_HYDRONIC_UNDERFLOOR' || !cetTank || directTank
           : input.emitter.kind !== 'SINGLE_HYDRONIC_RADIATOR' || (radiatorStorage ? !directTank || cetTank : !cetTank || directTank)) ||
@@ -1344,7 +1347,7 @@ function runResidentialDhUnscoped<S extends DhExtractionStartupState, V extends 
       schedule.getSchedule(time.dayOfYear, time.hourOfDay).occupancyRate * .055 / 3600;
     return { iteration, climate, coldWaterTemperature, control, legalHour: time.hourOfDay, solar, internal, routed, recoveryRouting, Hges, ...massSource, moistureKgPerS,
       shutterControl: { previousDayMaxOperativeC, saisonGpm },
-      waterDraw: getResidentialDhWaterDraw(iteration, coldWaterTemperature),
+      waterDraw: getResidentialDhWaterDraw(iteration, coldWaterTemperature, zone.usage),
       heatingAuthorized: authorization.heatingAuthorized };
   };
   const advance = (forcing: ReturnType<typeof prepareHour> & { openingExchange: DhBayOpeningExchange | undefined }, previous: S,

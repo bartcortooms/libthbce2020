@@ -44,7 +44,7 @@ async function wholeYear(inputs) {
   const { gzipSync } = await import('node:zlib')
   const { legal } = await import('./studio/tools.ts')
   const { curvesOf } = await import('./studio/curves.ts')
-  const { shuffle } = await import('./studio/opening.ts')
+  const { shuffle } = await import('./studio/bytes.ts')
   const {
       house,
       report: { hours, ...report }

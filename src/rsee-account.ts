@@ -28,7 +28,7 @@ const known = (direction: RseeDirection): Classified => ({ effect: 'direction-kn
 // numbers are those of Annexe III. A code missing here does not compile.
 export const effects = {
   // Read and carried as written.
-  SITE: none, GROUP: none, OPAQUE: none, BUFFER_SURFACES: none, BAYS: none, PROTECTIONS: none, AUTOMATIC_PROTECTIONS: none,
+  SITE: none, GROUP: none, SEVERAL_DWELLINGS: none, FLATS: none, OPAQUE: none, BUFFER_SURFACES: none, BAYS: none, PROTECTIONS: none, AUTOMATIC_PROTECTIONS: none,
   NEAR_MASKS: none, BRIDGES: none,
   // §5.6.3.3.3: the engine multiplies a permeability measured by sampling by 1.2, as the import does.
   PERMEABILITY_SAMPLING: none,
@@ -80,9 +80,9 @@ export const effects = {
   NOT_AN_OPERAND: none,
   UNUSED_VALUES: none,
   NEUTRAL_VALUES: none,
-  // §5.6 computes the air passing through inlets with the leaks. §6.1 replaces the ventilation system
-  // for Bbio and does not say whether the inlets stay.
-  AIR_INLETS: unknown,
+  // AMB-165: the inlets belong to the ventilation of the project, which Bbio replaces by a conventional one
+  // (Annexe II, pp. 36, 93 and 94). A described house leaves them out of its Bbio in the same way.
+  AIR_INLETS: none,
   // Eq. 800 shifts the cooling setpoint where ceiling fans exist.
   CEILING_FANS: unknown,
   // §5.6.3.3.3 replaces the entered permeability by a default, or raises it by 0.3 m³/(h·m²) while works
@@ -189,6 +189,7 @@ const inventory: ReadonlyMap<string, Unused> = new Map<string, Unused>([
     Masque_Lointain_Azimutal/Debut_Vegetation Masque_Lointain_Azimutal/Fin_Vegetation
     Baie/Uap_Vert Baie/Uap_Horiz Baie/Sw1_ap Baie/Sw2_ap Baie/Sw3_ap Baie/Tli_ap Baie/Tlid_ap Baie/Prot_Ext Baie/Type_Horl Baie/M_Horl_Jour Baie/Detec_Pres
     Baie/Eclim_Auto Baie/Temp_Op_Limh_Auto Baie/Temp_Op_Limb_Auto Baie/Vvent_Lim_Auto Baie/M_Rprot1_Auto Baie/M_Rprot1_Auto_SV
+    Baie/M_suntracking_Sw_BC Baie/M_suntracking_Sw_E Baie/M_suntracking_Tl_BCE Baie/M_fixe_Sw_BC Baie/M_fixe_Sw_E Baie/M_fixe_Tl_BC Baie/M_fixe_Tl_E
     Baie/Valeur_Declaree_Defaut_Ouverture_Baie_Auto Baie/Param_OuvBaie_Ete Baie/Param_OuvBaie_Hiver Baie/Param_OuvBaie_MiSaison`),
   ...neutral('Simu/Option_Sensibilite', '0'),
   ...neutral('Groupe/Is_Hall', '0'), ...neutral('Groupe/Categorie_CE', '1'), ...neutral('Groupe/Is_Surelevation_Clim', '0'),
@@ -207,14 +208,14 @@ const accounted: Partial<Record<RseeCode, readonly ['approximated' | 'dropped', 
   IDENTITY: ['dropped', 'Names, descriptions, comments, dates and record numbers. Elements are numbered in file order.'],
   EQUIPMENT: ['dropped', 'All installed equipment: heat generators, distribution, emitters, hot water, ventilation units and ducts, photovoltaics, lifts, car parks. Bbio is computed with the conventional ventilation and emitter of the method (Annexe III §6.1.3, §8.1.3.1.1). Cep, Cep,nr and DH cannot be computed from an import.'],
   ARTIFICIAL_LIGHTING: ['dropped', 'The lighting records: Th-B uses the conventional lighting of a dwelling.'],
-  AIR_INLETS: ['dropped', 'Air inlets. The method computes the air they pass with the leaks of the envelope (Annexe III §5.6) and does not say whether they remain in the Bbio calculation, whose ventilation system is conventional (§6.1). They are not carried.'],
+  AIR_INLETS: ['dropped', 'Air inlets. They belong to the ventilation of the project, and Bbio is calculated with a conventional one that needs none (Annexe II, pp. 36, 93 and 94). They count in DH and Cep. The text does not say it outright: a calculation which keeps them in the Bbio has a higher heating need (AMB-165).'],
   CEILING_FANS: ['dropped', 'Ceiling fans, which shift the cooling setpoint (Annexe III Eq. 800). They are not carried.'],
   CEP_ONLY: ['dropped', 'Fields of the consumption calculation: energy factors and networks, restart programming (Annexe III §8.5.1: consumption only), fictitious cooling, ceiling height of the emitters.'],
   RUN_OPTIONS: ['dropped', 'Options of the run which wrote the file: which calculations it made and what it saved.'],
   BBIO_CEILING: ['dropped', 'The Bbio ceiling is not recomputed. The file\'s own Bbio_max is shown when present.'],
   NOT_AN_OPERAND: ['dropped', 'Fields which are not operands of the Th-B calculation of a single-family house: summer cross-ventilation (fixed by Annexe III Tableau 43), airflow when unoccupied (§6.1.3: constant), occupant count, useful area, noise class of the group (each bay has its own), summer zone, the way the opening height was chosen and the type of opening of a bay.'],
   LONG_INERTIA: ['dropped', 'Sequential and annual inertia: not taken into account in Th-B (Annexe III §5.21.3).'],
-  UNUSED_VALUES: ['dropped', 'Values of something the element does not have: a shutter on a bay without one, automatic management on a manual shutter, automatic opening on a bay opened by hand, vegetation on an ordinary wall or mask, entered inertia beside an inertia class.'],
+  UNUSED_VALUES: ['dropped', 'Values of something the element does not have: a shutter on a bay without one, the slats of a Venetian blind on a bay with another protection or none, automatic management on a manual shutter, automatic opening on a bay opened by hand, vegetation on an ordinary wall or mask, entered inertia beside an inertia class.'],
   NEUTRAL_VALUES: ['dropped', 'Options left at the value which changes nothing here: an ordinary room for daylight, a group which is no hall, an entered airtightness with no works outstanding, an entered opening ratio.'],
   PERMEABILITY_FLAGS: ['approximated', 'The airtightness is marked as a default value, or as measured before works which remain to be done. The method then replaces the entered value by a default or raises it by 0.3 m³/(h·m²) (Annexe III §5.6.3.3.3). Neither is applied: Q4Pa-surf is carried as entered.'],
   PASSING_ROOM_BAY: ['approximated', 'Bays in rooms where people only pass through, such as a stairwell (Loc_Occ_Pass 1, a yes or no in this format: Annexe III Tableau 35 numbers it the other way round). No rule using it is carried.']

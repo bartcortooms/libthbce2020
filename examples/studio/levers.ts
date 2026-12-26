@@ -25,8 +25,8 @@ const within: Partial<Record<Setting, Offered>> = { side: 'open', protectedU: 's
 function valueBeside(key: Offered, inputs: Inputs) {
   if (key === 'inertia') return L(`classe ${inputs.inertia} sur 5`, `class ${inputs.inertia} of 5`)
   if (!['wall', 'roof', 'glass', 'q4', 'slab', 'joint'].includes(key)) return ''
-  const [, name, value] = /^(Uw?|Q4|R|ψ)\S* = ([\d.,]+)/.exec(wordsFor(key, inputs)[1]) ?? []
-  return value ? name + ' = ' + value : ''
+  const [, name, value] = /^(Uw?|Q4|R|ψ)\S* [=≈] ([\d.,]+)/.exec(wordsFor(key, inputs)[1]) ?? []
+  return value ? name + (key === 'wall' || key === 'roof' ? ' ≈ ' : ' = ') + value : ''
 }
 /** Nothing at all was said of it: the kind is assumed as well. */
 const assumedWhole = (key: Offered, inputs: Inputs) => !knownOf(key, inputs).includes(0)

@@ -11,6 +11,7 @@ import { asOne, computed, digits, figuresOf, names, tightest } from './figures.t
 import { declare } from './model.ts'
 import {
   buildingChoice,
+  homesTogether,
   comparison,
   isStudy,
   ofStudy,
@@ -176,7 +177,7 @@ export function studyLead() {
     now &&
     h(
       'section.studyLead',
-      h('div.studySays', h('h2', titleOf(fig, now.file)), h('p', meaningOf(fig, now.file))),
+      h('div.studySays', h('h2', titleOf(fig, now.file)), h('p', meaningOf(fig, now.file)), homesTogether(now.study)),
       twoOf(fig, now.file)
     )
   )
@@ -249,6 +250,7 @@ export function studyPicture(fig: Exclude<Figure, 'bbio'>) {
     'section.studyOnly',
     h('h2', titleOf(fig, file)),
     h('p', meaningOf(fig, file)),
+    homesTogether(study),
     printedHere
       ? bars(barsOf(fig, file, true)[0])
       : h(

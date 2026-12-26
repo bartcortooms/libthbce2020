@@ -149,16 +149,18 @@ function shortNature({ inputs, start, study }: House) {
     ? L('modifié', 'changed')
     : L('à ', 'in ') + cityOf(inputs.zone)
 }
-/** The box for a new name, in the place of the old one. Enter or leaving it takes the name, Escape leaves it as it was. */
+/** The box for a new name, in the place of the old one. Enter or the button takes the name, Escape leaves it as it was. */
 const Naming = ({ house, done }: { house: House; done: () => void }) => {
-  const box = useRef<HTMLInputElement>(null)
+  const box = useRef<HTMLInputElement>(null),
+    // The page is drawn again while it calculates: what is being typed stays.
+    [typed, type] = useState(house.given ?? nameOf(house))
   useEffect(() => box.current?.select(), [])
   return h(
     'form.naming',
     {
       onsubmit: (event: Event) => {
         event.preventDefault()
-        rename(house.id, box.current?.value ?? '')
+        rename(house.id, typed)
         done()
       }
     },
@@ -169,7 +171,8 @@ const Naming = ({ house, done }: { house: House; done: () => void }) => {
       autocomplete: 'off',
       'aria-label': L('Le nom de cette maison', 'The name of this house'),
       placeholder: nameOf({ ...house, given: undefined }),
-      value: house.given ?? nameOf(house),
+      value: typed,
+      oninput: event => type(event.target.value),
       onkeydown: (event: KeyboardEvent) => {
         if (event.key !== 'Escape') return
         event.stopPropagation()
@@ -308,13 +311,7 @@ const HouseList = ({ close }: { close: () => void }) => {
       )
     ),
     own.length
-      ? h(
-          'p.planNote',
-          L(
-            'La liste reste dans ce navigateur, sur cet appareil. Rien n’est envoyé.',
-            'The list stays in this browser, on this device. Nothing is sent.'
-          )
-        )
+      ? h('p.keptHere', L('Gardée dans ce navigateur. Rien n’est envoyé.', 'Kept in this browser. Nothing is sent.'))
       : null
   )
 }

@@ -5,6 +5,7 @@ import process from 'node:process'
 import { Worker } from 'node:worker_threads'
 import { readFile, writeFile } from 'node:fs/promises'
 import { cssVariables } from './studio/color.ts'
+import { packYears } from './weather/pack.js'
 
 // The Atelier is TypeScript. Vite takes the types out for the page; here Node does, when it loads the modules it needs.
 const sourceOf = name => name + (name === 'lab' ? '.js' : '.ts')
@@ -78,7 +79,8 @@ async function fonts() {
   )
 }
 
-async function page(name, templateName, inline = '', prepare = style => style) {
+/** `inline` stands before the script of the page and `after` behind it: the page works before `after` has come. */
+async function page(name, templateName, { inline = '', after = '', prepare = style => style } = {}) {
   const template = await readFile('examples/' + templateName + '.html', 'utf8')
   const style = await prepare(await readFile('examples/' + name + '.css', 'utf8'))
   const code = await bundle(name)
@@ -86,7 +88,10 @@ async function page(name, templateName, inline = '', prepare = style => style) {
     .replace('</head>', () => '<!--\n' + notice + '-->\n</head>')
     .replace(/<link [^>]*href="\.\/\w+\.css"[^>]*>/, () => '<style>' + style + '</style>')
     .replace('<script type="module" src="./' + sourceOf(name) + '"></script>', '')
-    .replace('</body>', () => inline + '<script>' + code.replace(/<\/script/gi, '<\\/script') + '</script></body>')
+    .replace(
+      '</body>',
+      () => inline + '<script>' + code.replace(/<\/script/gi, '<\\/script') + '</script>' + after + '</body>'
+    )
   if (/<script [^>]*src=|<link [^>]*\.css/.test(html))
     throw new Error(name + ' still loads an external script or stylesheet.')
   await writeFile('dist/' + name + '.html', html)
@@ -100,23 +105,13 @@ const licences = await Promise.all(
     readFile('examples/studio/fonts/OFL-' + face + '.txt', 'utf8')
   )
 )
-// The open typical years stay gzipped in the page and are unpacked in the browser, one zone at a time.
+// The open typical years are packed in the page and opened in the browser, one zone at a time.
 const zones = Object.keys(JSON.parse(await readFile('examples/weather/provenance.json', 'utf8')))
 const sets = zones.flatMap(zone => [
   [zone + '.now', zone],
   ...['2c', '27c', '4c'].map(level => [zone + '.' + level, zone + '.' + level])
 ])
-const packed = Object.fromEntries(
-  await Promise.all(
-    sets.map(async ([key, file]) => [
-      key,
-      {
-        year: (await readFile('examples/weather/' + file + '.csv.gz')).toString('base64'),
-        summer: (await readFile('examples/weather/' + file + '.summer.csv.gz')).toString('base64')
-      }
-    ])
-  )
-)
+const packed = Object.fromEntries(sets.map(([key, file]) => [key, packYears(file)]))
 const weather = '<script id="open-weather" type="application/json">' + JSON.stringify(packed) + '</script>'
 // What others wrote and the page carries comes with its licence: the typefaces, and the libraries that draw the model and
 // keep its words and controls up to date.
@@ -201,15 +196,17 @@ async function knownResults() {
   return made
 }
 const { results, study, opening } = await knownResults()
+/** The code and weather that made the years: a year kept by a browser is only used by the page that made it. */
+const madeBy = createHash('sha256').update(worker).update(weather).digest('hex').slice(0, 16)
 const known = Object.entries({ 'known-results': results, 'example-study': study, 'opening-year': opening })
   .map(
     ([id, data]) =>
-      `<script id="${id}" type="application/json">${JSON.stringify(data).replaceAll('<', '\\u003c')}</script>`
+      `<script id="${id}" type="application/json" data-build="${madeBy}">${JSON.stringify(data).replaceAll('<', '\\u003c')}</script>`
   )
   .join('')
-await page(
-  'studio',
-  'studio',
-  notices + weather + known + '<script id="studio-worker" type="application/json">' + worker + '</script>',
-  style => style.replace('/*@fonts*/', () => embedded).replace('/*@palette*/', cssVariables)
-)
+await page('studio', 'studio', {
+  inline: known,
+  // More than two thirds of the file, and the house of the opening needs none of it.
+  after: '<script id="studio-worker" type="application/json">' + worker + '</script>' + weather + notices,
+  prepare: style => style.replace('/*@fonts*/', () => embedded).replace('/*@palette*/', cssVariables)
+})
