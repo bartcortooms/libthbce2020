@@ -48,8 +48,8 @@ import { type ResidentialSharedThCConfiguration, type ResidentialSharedThCCheckp
 import { residentialThCScenario } from './thc-hourly-controls.js';
 import { captureThCSeasonalNetworkConnections, ThCSeasonalNetworkInputError } from './thc-seasonal-network-scope.js';
 import type { ThCWeatherYear } from '../weather.js';
-import { resolveAirUnitWithHeaters } from '../core/thermal-model/air-unit-with-heaters.js';
-import { accumulateAirUnitHeaters, airUnitHeatersOpening, isAirUnitWithHeaters, type AirUnitHeatersLedger, type AirUnitHeatersPeriod } from './air-unit-heaters-hour.js';
+import { isAirUnitWithHeaters, resolveAirUnitWithHeaters } from '../core/thermal-model/air-unit-with-heaters.js';
+import { accumulateAirUnitHeaters, airUnitHeatersOpening, type AirUnitHeatersLedger, type AirUnitHeatersPeriod } from './air-unit-heaters-hour.js';
 import { kelvinToCelsius, wattHours, type WattHours } from '../utils/units.js';
 import { CET_STORAGE_LABEL, SHARED_LABEL, resolveIndirectHpStandingLoss } from '../core/thermal-model/dh-indirect-hp-storage.js';
 import { validateCeilingFanInstallation } from '../core/thermal-model/dh-ceiling-fan.js';

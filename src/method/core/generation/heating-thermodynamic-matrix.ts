@@ -106,6 +106,10 @@ interface MatrixSpecBase {
   readonly pivotRow: number;
   readonly pivotColumn: number;
   readonly valUtilMax: number;
+  /** The rows and columns to measure for each count of temperatures, where the machine takes a part of the table. */
+  readonly selections?: { readonly downstream: readonly (readonly number[])[]; readonly upstream: readonly (readonly number[])[] };
+  /** The one column that is completed from another than that of the pivot: -15 °C from -7 °C in heating. */
+  readonly chained?: { readonly column: number; readonly from: number };
 }
 
 /**
@@ -157,6 +161,22 @@ export type ConventionalHeatingPerformance =
   | { readonly kind: 'DECLARED_COP'; readonly declaredCopPivot: number; readonly absorbedPowerPivotW: Watts;
       readonly nominalHeatingPowerAt7W: Watts };
 
+interface MeasuredCells {
+  readonly kind: 'MEASURED_CELLS';
+  readonly outdoorAirTemperaturesC: readonly Celsius[];
+  readonly indoorAirTemperaturesC: readonly Celsius[];
+  /** Rows are indoor air, columns outdoor air. */
+  readonly absorbedPowerW: readonly (readonly Watts[])[];
+  readonly performanceStatus: readonly (readonly MeasuredPerformanceStatus[])[];
+}
+/** §8.23.3.3.2, Tableau 153: the measured part of the heating table of an air/air machine. The rest follows from the default ratios. */
+export interface MeasuredHeatingCells extends MeasuredCells {
+  readonly cop: readonly (readonly number[])[];
+  readonly nominalHeatingPowerAt7W: Watts;
+}
+/** §8.23.3.5.2, Tableau 198: the same for cooling. */
+export interface MeasuredCoolingCells extends MeasuredCells { readonly eer: readonly (readonly number[])[] }
+
 /** REQ-063: Table150 selected measured rectangle; rows/columns retain canonical Figure117 order. */
 export interface SourceCompleteMeasuredHeatingPerformance {
   readonly kind: 'SOURCE_COMPLETE_MEASURED_HEATING';
@@ -200,7 +220,7 @@ export interface PreparedHeatingMatrix {
   readonly absorbedPowerW: readonly (readonly Watts[])[];
   readonly usefulCop: readonly (readonly number[])[];
   readonly cellProvenance: readonly (readonly PerformanceCellProvenance[])[];
-  readonly inputPerformanceKind: 'FULL_MEASURED' | 'SOURCE_DEFAULT_COP' | 'DECLARED_COP';
+  readonly inputPerformanceKind: 'FULL_MEASURED' | 'SOURCE_DEFAULT_COP' | 'DECLARED_COP' | 'MEASURED_CELLS';
 }
 
 export interface PreparedCoolingMatrix {
@@ -208,7 +228,7 @@ export interface PreparedCoolingMatrix {
   readonly absorbedPowerW: readonly (readonly Watts[])[];
   readonly usefulEer: readonly (readonly number[])[];
   readonly cellProvenance: readonly (readonly PerformanceCellProvenance[])[];
-  readonly inputPerformanceKind: 'FULL_MEASURED' | 'SOURCE_DEFAULT_EER' | 'DECLARED_EER';
+  readonly inputPerformanceKind: 'FULL_MEASURED' | 'SOURCE_DEFAULT_EER' | 'DECLARED_EER' | 'MEASURED_CELLS';
 }
 
 export interface PreparedHeatingControl {
@@ -385,6 +405,70 @@ export function prepareAirWaterHeatingMatrix(spec: HeatingMatrixSpec,
   return prepareHeatingMatrix(spec, product);
 }
 
+/** ✅ Only the default-COP ratios are classed by nominal power. Exactly 100 kW is unassigned, and the class above is not implemented. */
+function requireSmallMachine({ label, copTable }: HeatingMatrixSpec, power: Watts): void {
+  finite(label, 'performance.nominalHeatingPowerAt7W', power, Number.MIN_VALUE);
+  if (power >= 100_000) {
+    throw new Error(`${label} selected ${copTable} class requires nominal heating power at 7°C strictly below 100 kW; the printed above-100 kW default class is not implemented and exactly 100 kW is source-unassigned.`);
+  }
+}
+
+type Cell = number | undefined;
+/** Eqs. 1241 and 1242, and 1265 and 1266: first the column of the pivot, then every row. A measured value stays. */
+function completeCells({ pivotRow, pivotColumn, chained }: MatrixSpecBase, measured: readonly (readonly Cell[])[], downstream: readonly number[], upstream: readonly number[]) {
+  const pivot = measured[pivotRow][pivotColumn]!;
+  return measured.map((row, i) => {
+    const middle = row[pivotColumn] ?? pivot * downstream[i], direct = upstream.map((ratio, j) => j === pivotColumn ? middle : row[j] ?? middle * ratio);
+    return direct.map((value, j) => chained && j === chained.column ? row[j] ?? direct[chained.from] * upstream[j] / upstream[chained.from] : value);
+  });
+}
+
+/** The measured cells on the grid of the table, with the correction of Eq. 1238 for a justified value. */
+function measuredCells(spec: MatrixSpecBase, performance: Record<string, unknown>, coefficient: 'cop' | 'eer') {
+  const { label, selections } = spec;
+  const temperatures = (key: string, printed: readonly number[], choices: readonly (readonly number[])[] = []) => {
+    const given = performance[key], found = Array.isArray(given) ? choices.find(choice => choice.length === given.length) : undefined;
+    if (!found || found.some((index, i) => printed[index] !== (given as unknown[])[i])) {
+      throw new Error(`${label} performance.${key} requires a printed selection of the ${spec.figure} temperatures, with that of the pivot.`);
+    }
+    return found;
+  };
+  const rows = temperatures(spec.downstreamAxisKey, spec.downstreamC, selections?.downstream);
+  const columns = temperatures(spec.upstreamAxisKey, spec.upstreamC, selections?.upstream);
+  const grid = <T>(name: string, read: (value: unknown, path: string) => T) => {
+    const values = performance[name] as readonly (readonly unknown[])[] | undefined;
+    if (!Array.isArray(values) || values.length !== rows.length || values.some(row => !Array.isArray(row) || row.length !== columns.length)) {
+      throw new Error(`${label} performance.${name} requires one value for each measured pair of temperatures.`);
+    }
+    return spec.downstreamC.map((_, i) => spec.upstreamC.map((__, j) => {
+      const row = rows.indexOf(i), column = columns.indexOf(j);
+      return row < 0 || column < 0 ? undefined : read(values[row][column], `performance.${name}[${row}][${column}]`);
+    }));
+  };
+  const number = (value: unknown, path: string) => { finite(label, path, value as number, Number.MIN_VALUE); return value as number; };
+  const status = grid('performanceStatus', (value, path) => {
+    if (value !== 'CERTIFIED' && value !== 'JUSTIFIED') throw new Error(`${label} ${path} requires CERTIFIED or JUSTIFIED.`);
+    return value;
+  });
+  const raw = grid(coefficient, number), power = grid('absorbedPowerW', number);
+  return { power, useful: raw.map((row, i) => row.map((value, j) => value === undefined ? undefined : value * (status[i][j] === 'JUSTIFIED' ? 0.9 : 1))),
+    cellProvenance: status.map(row => row.map(value => value ?? 'SOURCE_DERIVED' as const)) };
+}
+const isMeasuredCells = (performance: unknown): performance is Record<string, unknown> =>
+  performance !== null && typeof performance === 'object' && (performance as { kind?: unknown }).kind === 'MEASURED_CELLS';
+
+function completeHeating(spec: HeatingMatrixSpec, performance: Record<string, unknown>): PreparedHeatingMatrix {
+  requireSmallMachine(spec, performance.nominalHeatingPowerAt7W as Watts);
+  const { power, useful, cellProvenance } = measuredCells(spec, performance, 'cop'), { copDownstream, copUpstream, powerDownstream, powerUpstream } = spec.defaults;
+  const usefulCop = completeCells(spec, useful, copDownstream, copUpstream);
+  return { cop: usefulCop, usefulCop, absorbedPowerW: completeCells(spec, power, powerDownstream, powerUpstream) as Watts[][], cellProvenance, inputPerformanceKind: 'MEASURED_CELLS' };
+}
+function completeCooling(spec: CoolingMatrixSpec, performance: Record<string, unknown>): PreparedCoolingMatrix {
+  const { power, useful, cellProvenance } = measuredCells(spec, performance, 'eer'), { eerDownstream, eerUpstream, powerDownstream, powerUpstream } = spec.defaults;
+  const usefulEer = completeCells(spec, useful, eerDownstream, eerUpstream);
+  return { eer: usefulEer, usefulEer, absorbedPowerW: completeCells(spec, power, powerDownstream, powerUpstream) as Watts[][], cellProvenance, inputPerformanceKind: 'MEASURED_CELLS' };
+}
+
 /**
  * ✅ Annexe III §8.23.3.1 and the technology's status/default chapter (Eq1238):
  * complete measured matrix (Statut_données_PC = 1, all cells certified/justified) or
@@ -400,17 +484,13 @@ export function prepareHeatingMatrix(spec: HeatingMatrixSpec, product: object): 
         throw new Error(`${label} conventional performance conflicts with measured ${key}.`);
       }
     }
+    if (spec.selections && isMeasuredCells(record.performance)) return completeHeating(spec, record.performance);
     const pivot = record.performance as ConventionalHeatingPerformance | undefined;
     if (!pivot || (pivot.kind !== 'SOURCE_DEFAULT_COP' && pivot.kind !== 'DECLARED_COP')) {
       throw new Error(`${label} requires explicit source-default or declared heating COP pivot status.`);
     }
     finite(label, 'performance.absorbedPowerPivotW', pivot.absorbedPowerPivotW, Number.MIN_VALUE);
-    finite(label, 'performance.nominalHeatingPowerAt7W', pivot.nominalHeatingPowerAt7W, Number.MIN_VALUE);
-    // ✅ Only the default-COP ratios are classed by nominal power (« inférieure » / « supérieure à 100 kW »);
-    // exactly 100 kW is unassigned, and the printed above-100 kW class is not implemented (scope).
-    if (pivot.nominalHeatingPowerAt7W >= 100_000) {
-      throw new Error(`${label} selected ${spec.copTable} class requires nominal heating power at 7°C strictly below 100 kW; the printed above-100 kW default class is not implemented and exactly 100 kW is source-unassigned.`);
-    }
+    requireSmallMachine(spec, pivot.nominalHeatingPowerAt7W);
     if (pivot.kind === 'DECLARED_COP') finite(label, 'performance.declaredCopPivot', pivot.declaredCopPivot, Number.MIN_VALUE);
     // ✅ Eq1238: declared pivot MIN(0,8 × Val_COP_ch; Val_util_max), default 0,8 × Val_util_max;
     // then the downstream ratios on the pivot column and the upstream ratios on each row.
@@ -470,6 +550,7 @@ export function prepareCoolingMatrix(spec: CoolingMatrixSpec, product: object): 
         throw new Error(`${label} conventional cooling performance conflicts with measured ${key}.`);
       }
     }
+    if (spec.selections && isMeasuredCells(record.performance)) return completeCooling(spec, record.performance);
     const pivot = record.performance as ConventionalCoolingPerformance | undefined;
     if (!pivot || (pivot.kind !== 'SOURCE_DEFAULT_EER' && pivot.kind !== 'DECLARED_EER')) {
       throw new Error(`${label} requires explicit source-default or declared cooling EER pivot status.`);

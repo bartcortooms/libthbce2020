@@ -12,6 +12,7 @@ import { type Celsius, type Watts, type WattHours, hours, wattHours, watts } fro
 import {
   type CoolingMatrixSpec, type IdleRatioInput, type CompressorControl, type MeasuredPerformanceStatus,
   type PerformanceCellProvenance, type ConventionalCoolingPerformance, type ConventionalHeatingPerformance,
+  type MeasuredCoolingCells, type MeasuredHeatingCells,
   type CoolingLimitView, type HeatingLimitView, prepareCoolingMatrix, prepareHeatingMatrix, prepareIdlePower,
   prepareContinuousControl, validateOperatingLimits, calculateThermodynamicHourCore, pivotCell,
 } from './heating-thermodynamic-matrix.js';
@@ -98,6 +99,8 @@ export const AIR_AIR_COOLING_MATRIX: CoolingMatrixSpec = Object.freeze({
   upstreamC: Object.freeze([5, 15, 25, 35, 45]), downstreamC: Object.freeze([22, 27, 32, 37]),
   upstreamAxisKey: 'outdoorAirTemperaturesC', downstreamAxisKey: 'indoorAirTemperaturesC',
   pivotRow: 1, pivotColumn: 3, valUtilMax: 2.7, defaultPivotEer: 2.16,
+  // Tableau 198. The rows are 22 to 37 °C and the columns 5 to 45 °C, both from zero.
+  selections: Object.freeze({ downstream: [[1], [0, 1], [0, 1, 2], [0, 1, 2, 3]], upstream: [[3], [2, 3], [1, 2, 3], [0, 1, 2, 3], [0, 1, 2, 3, 4]] }),
   defaults: Object.freeze({
     eerDownstream: Object.freeze([E.downstream22, 1, E.downstream32, E.downstream37]),
     eerUpstream: Object.freeze([E.upstream5, E.upstream15, E.upstream25, 1, E.upstream45]),
@@ -141,7 +144,7 @@ export interface AirToAirCoolingMeasuredMatrix {
 }
 /** Statut_données_PC = 2 in cooling: declared or default EER pivot with a real Pabs pivot at 35/27 °C. */
 export interface AirToAirCoolingConventionalMatrix {
-  readonly performance: ConventionalCoolingPerformance;
+  readonly performance: ConventionalCoolingPerformance | MeasuredCoolingCells;
 }
 
 /** Figure 118 heating matrix of a reversible machine, measured or conventional (REQ-083 shape). */
@@ -153,7 +156,7 @@ export interface AirToAirHeatingMeasuredMatrix {
   readonly performanceStatus: readonly (readonly MeasuredPerformanceStatus[])[];
 }
 export interface AirToAirHeatingConventionalMatrix {
-  readonly performance: ConventionalHeatingPerformance;
+  readonly performance: ConventionalHeatingPerformance | MeasuredHeatingCells;
 }
 
 interface AirToAirUnitIdentity {
@@ -232,7 +235,7 @@ interface PreparedCoolingMode {
   readonly usefulEer: readonly (readonly number[])[];
   readonly absorbedPowerW: readonly (readonly Watts[])[];
   readonly cellProvenance: readonly (readonly PerformanceCellProvenance[])[];
-  readonly inputPerformanceKind: 'FULL_MEASURED' | 'SOURCE_DEFAULT_EER' | 'DECLARED_EER';
+  readonly inputPerformanceKind: 'FULL_MEASURED' | 'SOURCE_DEFAULT_EER' | 'DECLARED_EER' | 'MEASURED_CELLS';
   readonly compressor: CompressorControl;
   readonly limits: AirToAirCoolingLimits;
   readonly continuousMinimumLoadingRatio: number | null;
@@ -243,7 +246,7 @@ interface PreparedHeatingMode {
   readonly usefulCop: readonly (readonly number[])[];
   readonly absorbedPowerW: readonly (readonly Watts[])[];
   readonly cellProvenance: readonly (readonly PerformanceCellProvenance[])[];
-  readonly inputPerformanceKind: 'FULL_MEASURED' | 'SOURCE_DEFAULT_COP' | 'DECLARED_COP';
+  readonly inputPerformanceKind: 'FULL_MEASURED' | 'SOURCE_DEFAULT_COP' | 'DECLARED_COP' | 'MEASURED_CELLS';
   readonly compressor: CompressorControl;
   readonly limits: AirToAirHeatingLimits;
   readonly continuousMinimumLoadingRatio: number | null;
@@ -306,9 +309,10 @@ const measuredHeatingKeys = ['outdoorAirTemperaturesC', 'indoorAirTemperaturesC'
  */
 const BRANCH_KEYS = {
   coolingPerformance: { SOURCE_DEFAULT_EER: ['kind', 'absorbedPowerPivotW'],
-    DECLARED_EER: ['kind', 'declaredEerPivot', 'absorbedPowerPivotW'] },
+    DECLARED_EER: ['kind', 'declaredEerPivot', 'absorbedPowerPivotW'], MEASURED_CELLS: ['kind', ...measuredCoolingKeys] },
   heatingPerformance: { SOURCE_DEFAULT_COP: ['kind', 'absorbedPowerPivotW', 'nominalHeatingPowerAt7W'],
-    DECLARED_COP: ['kind', 'declaredCopPivot', 'absorbedPowerPivotW', 'nominalHeatingPowerAt7W'] },
+    DECLARED_COP: ['kind', 'declaredCopPivot', 'absorbedPowerPivotW', 'nominalHeatingPowerAt7W'],
+    MEASURED_CELLS: ['kind', ...measuredHeatingKeys, 'nominalHeatingPowerAt7W'] },
   idleRatio: { SOURCE_DEFAULT: ['status'], CERTIFIED: ['status', 'ratio'], JUSTIFIED: ['status', 'ratio'] },
   compressor: { ON_OFF: ['kind', 'emitterTypology'], VARIABLE: ['kind', 'emitterTypology', 'continuous'] },
   continuous: { SOURCE_DEFAULT: ['status'], CERTIFIED: ['status', 'minimumLoadingRatio', 'copRatioAtMinimum'],

@@ -141,6 +141,19 @@ const airUnit = target => {
     { level: 'GROUND', partAM2: 40, partBM2: 14, bathroomsM2: 0, outOfReachM2: 0 }, { level: 'UPPER', partAM2: 0, partBM2: 46, bathroomsM2: 6, outOfReachM2: 0 }] } }
   target.scenario.actualEquipment.heating = scenario.actualEquipment.heating
 }
+/** A unit in every main room, and a heater in the bathroom only. */
+const unitsInEveryRoom = target => {
+  airUnit(target)
+  const { installation } = target
+  installation.rooms = { source: installation.rooms.source, floors: [{ level: 'GROUND', unitsM2: [40, 14], bathroomsM2: 0 }, { level: 'UPPER', unitsM2: [16, 15, 15], bathroomsM2: 6 }] }
+  installation.electricHeaters = { bathrooms: installation.electricHeaters.bathrooms }
+}
+/** The same units cool too. The control of the ceiling fans stays manual, by day. */
+const coolingUnits = target => {
+  unitsInEveryRoom(target)
+  target.installation.heatPump.cooling = exampleHouse('air-air').installation.heatPump.cooling
+  target.scenario.actualEquipment.cooling = 'REVERSIBLE_AIR_TO_AIR_HP_COOLING'
+}
 
 /** The heat pump water heater takes the extracted air in place of outdoor air. Of two systems, that of the ground floor. */
 const extractWater = target => {
@@ -190,6 +203,8 @@ const variants = [
   { name: 'automatic shutters on every window', edits: [automaticShutters] },
   { name: 'automatic shutters, also behind a sunspace', edits: [sunspace, automaticShutters] },
   { name: 'automatic shutters with an air unit and electric heaters', edits: [airUnit, automaticShutters] },
+  { name: 'an air unit in every main room and a heater in the bathroom', edits: [unitsInEveryRoom] },
+  { name: 'air units that also cool every main room, with a water heater on extracted air', edits: [coolingUnits, extractWater] },
   { name: 'automatic shutters with a solar water heater', edits: [solarWater, automaticShutters] },
   { name: 'a solar water heater', edits: [solarWater] },
   { name: 'a water heater on the extracted air', edits: [extractWater] },

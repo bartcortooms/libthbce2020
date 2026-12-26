@@ -5,7 +5,7 @@
 import type { XmlNode } from './rsee-xml.js'
 
 /** What a home has of its own although the equipment is the same: the numbers of its records and its part of the floor. */
-const own = new Set(['Index', 'Name', 'Description', 'Rat_s_ch', 'Rat_em_e'])
+const own = new Set(['Index', 'Name', 'Description', 'Rat_s_ch', 'Rat_s_fr', 'Rat_em_e'])
 
 const written = (node: XmlNode, besides?: string): string => node.children.length
   ? '<' + node.name + '>' + node.children.filter(({ name }) => !own.has(name) && name !== besides).map(item => written(item, besides)).join('')

@@ -1,5 +1,5 @@
 import { resolveManualLogComplementaryEmission, type ManualLogComplementaryEmitterInput } from './manual-log-heating-emission.js';
-import { resolveAirUnitWithHeaters, type AirUnitWithHeatersEmitterInput } from './air-unit-with-heaters.js';
+import { isAirUnitWithHeaters, resolveAirUnitWithHeaters, type AirUnitsAndHeatersEmitterInput } from './air-unit-with-heaters.js';
 import { captureOwnData } from '../own-data.js';
 import { partitionGroupEnergy } from '../../utils/energy-partition.js';
 import type { DirectJouleGenerator } from '../generation/direct-joule.js';
@@ -127,7 +127,7 @@ export interface DhSingleHydronicRadiatorEmitterInput {
   readonly backLoss: 'NONE';
 }
 export type DhSingleHeatingEmitterInput = DhSingleJouleEmitterInput | DhSingleUnderfloorEmitterInput | DhSingleAirEmitterInput |
-  DhSingleHydronicRadiatorEmitterInput | RadiatorsWithElectricEmitterInput | AirUnitWithHeatersEmitterInput | PairedJouleTowelEmitterInput | PelletComplementaryEmitterInput | ManualLogComplementaryEmitterInput;
+  DhSingleHydronicRadiatorEmitterInput | RadiatorsWithElectricEmitterInput | AirUnitsAndHeatersEmitterInput | PairedJouleTowelEmitterInput | PelletComplementaryEmitterInput | ManualLogComplementaryEmitterInput;
 /** The two emitters a shared air/water heat pump's type-1 group network may serve (REQ-066, REQ-096). */
 export type DhSharedHpHydronicEmitterInput = DhSingleUnderfloorEmitterInput | DhSingleHydronicRadiatorEmitterInput;
 /** What the shared double-service heat pump's group may emit with: its hydronic emitter, alone or beside an electric one. */
@@ -634,7 +634,7 @@ export function shareGroupHeating(emitter: DhSharedHpGroupEmitterInput, request:
 
 export function resolveDhSingleHeatingEmitter(input: DhSingleHeatingEmitterInput): DhSingleJouleEmitter {
   if (input?.kind === 'HYDRONIC_RADIATORS_AND_ELECTRIC_EMITTER') return resolveRadiatorsWithElectricEmission(input).equivalent;
-  if (input?.kind === 'NON_DUCTED_AIR_UNIT_AND_ELECTRIC_HEATERS') return resolveAirUnitWithHeaters(input).equivalent;
+  if (isAirUnitWithHeaters(input)) return resolveAirUnitWithHeaters(input).equivalent;
   if (input?.kind === 'MANUAL_LOG_STOVE_PRINCIPAL_ELECTRIC_BATH_ELECTRIC') return resolveManualLogComplementaryEmission(input).equivalent;
   if (input?.kind === 'PELLET_STOVE_B_ELECTRIC_BATH_ELECTRIC') return resolvePelletComplementaryEmission(input).equivalent;
   if (input?.kind === 'ORDINARY_JOULE_AND_WALL_RADIANT_TOWEL') return resolvePairedJouleTowelEmission(input).equivalent;
@@ -702,7 +702,7 @@ export function calculateDhSingleEmitterHeatingStep(
   if (input.emitter.kind === 'MANUAL_LOG_STOVE_PRINCIPAL_ELECTRIC_BATH_ELECTRIC' && input.emitter.groupId !== input.thermal.groupId) throw new Error('Manual log emission must belong to the actual thermal group.');
   if (input.emitter.kind === 'PELLET_STOVE_B_ELECTRIC_BATH_ELECTRIC' && input.emitter.groupId !== input.thermal.groupId) throw new Error('Pellet emission must belong to the actual thermal group.');
   if (input.emitter.kind === 'ORDINARY_JOULE_AND_WALL_RADIANT_TOWEL' && input.emitter.groupId !== input.thermal.groupId) throw new Error('Paired Joule emission must belong to the actual thermal group.');
-  if (input.emitter.kind === 'NON_DUCTED_AIR_UNIT_AND_ELECTRIC_HEATERS' && input.emitter.groupId !== input.thermal.groupId) throw new Error('The air unit with electric heaters must belong to the actual thermal group.');
+  if (isAirUnitWithHeaters(input.emitter) && input.emitter.groupId !== input.thermal.groupId) throw new Error('The air unit with electric heaters must belong to the actual thermal group.');
   const emitter = resolveDhSingleHeatingEmitter(input.emitter);
   const base = requireDhTemperature(input.heatingSetpoint, 'heating setpoint');
   let selectedHeatingSetpoint: Kelvin;
