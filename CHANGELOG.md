@@ -8,6 +8,7 @@ Each version says what it changes in **calculated results** and in **declaration
 
 - **A heat pump water heater on extracted ventilation air** is calculated in DH and Cep. Such a machine was refused before. It changes no result that existed. ([the guide](docs/extract-water.md), AMB-171 to AMB-176, part of [#261](https://github.com/bartcortooms/libthbce2020/issues/261))
 - **Presence detection in the car park of a study file** covers the last hour that is written too, as the text writes its own hours: `0 23` is the whole day. The light of such a car park, and so Cep and Cep,nr, go down. Declarations keep their results. (AMB-091)
+- **Default opening ratio of windows in a study file.** When a file marks the ratio as a default, `importRsee` takes the value of Tableau 44 for the type of opening, and no longer the number written beside it. The cooling need of Bbio, DH and the cooling part of Cep of such a study change, mostly downwards. Declarations keep their results. (AMB-179)
 
 ### Declarations and interface
 
