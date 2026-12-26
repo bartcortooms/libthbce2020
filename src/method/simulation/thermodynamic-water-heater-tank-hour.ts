@@ -29,27 +29,36 @@ export type ThermodynamicWaterHeaterCondenserCorrection =
   | { readonly kind: 'DECLARED_PRODUCT_UA'; readonly status: 'CERTIFIED' | 'JUSTIFIED';
       readonly transferCoefficient: WattsPerKelvin; readonly source: string };
 
-interface ThermodynamicWaterHeaterSystemBase {
-  readonly kind: 'SINGLE_HOUSE_EXTERIOR_AIR_THERMODYNAMIC_WATER_HEATER';
+/** One sort of water heater, with everything of its own. */
+interface WaterHeaterEquipment {
   readonly assemblyId: string;
-  readonly emitter: DhMiEcsDemandEmitter;
   readonly secondary: TankSecondaryDeclaration;
   readonly generator: ThermodynamicWaterHeaterGenerator;
   readonly location: TankPlace;
   readonly condenserCorrection: ThermodynamicWaterHeaterCondenserCorrection;
+  /** AMB-193: equal tanks of this sort (`nb_assembl`, Table 290) for each home of the building. One if absent. */
+  readonly tanksPerHome?: number;
+  /** AMB-193: with `others`, the places in `emitter.outlets` that this sort serves, from zero. */
+  readonly servesOutlets?: readonly number[];
+}
+type WithoutElement = { readonly tank: Extract<ThermodynamicWaterHeaterStorageSystem, { productionType: 0 }>; readonly backup: 'NONE' };
+type WithElement = { readonly tank: Extract<ThermodynamicWaterHeaterStorageSystem, { productionType: 1 }>;
+  readonly backup: IntegratedTankJouleBackup };
+/** Another sort of water heater in the same group. The taps are those of the first (AMB-193). */
+export type OtherWaterHeater = WaterHeaterEquipment & (WithoutElement | WithElement);
+interface ThermodynamicWaterHeaterSystemBase extends WaterHeaterEquipment {
+  readonly kind: 'SINGLE_HOUSE_EXTERIOR_AIR_THERMODYNAMIC_WATER_HEATER';
+  /** The taps of all homes, also of those that `others` serve. */
+  readonly emitter: DhMiEcsDemandEmitter;
+  readonly others?: readonly OtherWaterHeater[];
 }
 
 /** REQ-095 / AMB-066: neither an existing element nor contradictory duplicate operands may be ignored. */
-export type ThermodynamicWaterHeaterBaseOnlySystem = ThermodynamicWaterHeaterSystemBase & {
-  readonly tank: Extract<ThermodynamicWaterHeaterStorageSystem, { productionType: 0 }>; readonly backup: 'NONE';
-};
-export type ThermodynamicWaterHeaterIntegratedBackupSystem = ThermodynamicWaterHeaterSystemBase & {
-  readonly tank: Extract<ThermodynamicWaterHeaterStorageSystem, { productionType: 1 }>;
-  readonly backup: IntegratedTankJouleBackup;
-};
+export type ThermodynamicWaterHeaterBaseOnlySystem = ThermodynamicWaterHeaterSystemBase & WithoutElement;
+export type ThermodynamicWaterHeaterIntegratedBackupSystem = ThermodynamicWaterHeaterSystemBase & WithElement;
 export type ThermodynamicWaterHeaterSystem = ThermodynamicWaterHeaterBaseOnlySystem | ThermodynamicWaterHeaterIntegratedBackupSystem;
 
-/** Table 291 production type belongs to the tank. The assembly must not override its inputs. */
+/** Table 291 production type belongs to the tank. The assembly must not override its inputs. One sort alone: `eachWaterHeater` divides several. */
 export function extraThermodynamicWaterHeaterField(system: object): string | undefined {
   const allowed: readonly (keyof ThermodynamicWaterHeaterSystem)[] = [
     'kind', 'assemblyId', 'emitter', 'secondary', 'tank', 'generator', 'location', 'backup', 'condenserCorrection'
@@ -129,9 +138,11 @@ export function resolveThermodynamicWaterHeaterCondenser(system: Pick<Thermodyna
   throw new Error('Thermodynamic water heater requires an explicit condenserCorrection: AMB_063_CONVENTIONAL_UAHX or an attributable DECLARED_PRODUCT_UA; a zero correction is not admitted (AMB-063 option A rejected).');
 }
 
+/** One tank with its machine. The demand and the pipes are those of `part`, and each of its equal tanks gets the same share (Eq. 1952). */
 export function prepareThermodynamicWaterHeaterHour(
   system: ThermodynamicWaterHeaterSystem, mode: 'TH_C' | 'TH_D',
   context?: EcsHeatedLengthContext, hypothesis?: 'OWN_HYPOTHESIS:TANK_ROOM_20C',
+  { tanksPerHome = 1, servesOutlets }: Pick<WaterHeaterEquipment, 'tanksPerHome' | 'servesOutlets'> = {},
 ) {
   if (mode !== 'TH_C' && mode !== 'TH_D') {
     throw new Error('Thermodynamic water heater requires TH_C or TH_D mode.');
@@ -162,7 +173,7 @@ export function prepareThermodynamicWaterHeaterHour(
   }
   const generator = prepareThermodynamicWaterHeaterGenerator(system.generator);
   const tank = prepareThermodynamicWaterHeaterStorage(system.tank);
-  const emitter = prepareDhMiEcsDemand(system.emitter);
+  const emitter = prepareDhMiEcsDemand(system.emitter, servesOutlets);
   const place = prepareTankPlace(system.location, system.secondary, compareAmbient ? TH_D_CET_HYPOTHESIS_AMBIENT_C : THERMODYNAMIC_WATER_HEATER_AMBIENT_C);
   if (!isAtPlace(tank.position, system.location)) throw new Error('Thermodynamic water heater location and tank position must name the same place.');
   const lengthResolution = resolveEcsHeatedPipeLength(place.insidePipes, context, system.emitter);
@@ -206,7 +217,7 @@ export function prepareThermodynamicWaterHeaterHour(
       hour: input.endHour, groupId: tank.groupId, meanAirTemperature: input.meanAirTemperature,
       drawOccurred, previousDraw: { endHour: previous.endHour, occurred: previous.previousDrawOccurred },
     }), input.meanAirTemperature, input.outdoorAirC);
-    const freshDraw = finite(demand.energyDemand + secondaryHour.pipeLoss, 'fresh draw including secondary');
+    const freshDraw = finite((demand.energyDemand + secondaryHour.pipeLoss) / tanksPerHome, 'fresh draw including secondary'); // Eq. 1952
     const plan = tank.planHour({ ...owner, endHour: input.endHour, previous, ambient,
       enteringWater: celsiusToKelvin(celsius(input.coldWater.temperature)),
       downstreamTarget: celsiusToKelvin(celsius(secondary.distributionTemperature)),
@@ -243,7 +254,7 @@ export function prepareThermodynamicWaterHeaterHour(
   };
   return Object.freeze({ ...owner,
     ...(lengthResolution.provenance === undefined ? {} : { heatedPipeLengthProvenance: lengthResolution.provenance }),
-    preparedSecondary: secondary,
+    preparedSecondary: secondary, volume: tank.volume,
     emitterId: emitter.emitterId, secondaryNetworkId: secondary.networkId,
     standingLoss: tank.standingLoss, condenser, initialCheckpoint, evaluate,
     ambientConvention: tankAmbientConvention(system.location, compareAmbient ? 'OWN_HYPOTHESIS:TH_D_ECS_ONLY_INDOOR_20C'
