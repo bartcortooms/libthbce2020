@@ -1,0 +1,21 @@
+name: Take the page built in this run
+description: >
+  Installs what the browser checks need and takes dist/ from the job "build" of the same run. Building it again would
+  calculate the years shown at opening once more in every job. The name holds the tree of the files it was made from, so a
+  page made from other files is not found.
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      with:
+        node-version: 26
+    - run: npm ci
+      shell: bash
+    - id: files
+      run: echo "tree=$(git rev-parse 'HEAD^{tree}')" >> "$GITHUB_OUTPUT"
+      shell: bash
+    - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+      with:
+        name: dist-${{ steps.files.outputs.tree }}
+        path: dist
