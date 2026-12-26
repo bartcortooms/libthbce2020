@@ -45,6 +45,7 @@ import { assessResidentialCooledCheckpoint, assessResidentialCooledThC, assessTh
 import { nonDuctedAirServedAreaSumIssue } from '../core/thermal-model/dh-heating-emission.js';
 import { requireIndependentCoolerDeclaration, requireIndependentCoolerProduct } from './independent-cooler-declarations.js';
 import { extractedAirIssue } from '../core/ventilation/extracted-air.js';
+import { eachWaterHeater, waterHeatersIssue } from '../simulation/water-heaters-hour.js';
 import { assessThermodynamicWaterHeaterDeclaration, requireJouleTankLoss } from './stored-hot-water-declarations.js';
 import { requireHeatingOnlyAirWaterInstallation, requireHeatingOnlyBackupAdmission } from './heating-only-air-water-declarations.js';
 import { requirePairedJouleHeatingInstallation } from '../simulation/paired-joule-towel-generation-hour.js';
@@ -648,14 +649,18 @@ const thermodynamicWaterHeater = defineComponent<ThermodynamicWaterHeaterCompone
   placesDh: true,
   echo: { dh: 'installedThermodynamicWaterHeater', thc: 'executedThermodynamicWaterHeater', cep: 'pairedThermodynamicWaterHeater' },
   startKeys: { start: ['thc'], thc: [...SERVICE_START_KEYS, 'thermodynamicWaterHeater'] },
-  owners: component => [component.system.generator, ...(component.system.backup === 'NONE' ? []
-    : [{ generatorId: component.system.backup.generatorId, generationId: component.system.tank.generationId }])],
+  owners: ({ system }) => [system, ...system.others ?? []].flatMap(({ generator, backup, tank }) => [generator, ...(backup === 'NONE' ? []
+    : [{ generatorId: backup.generatorId, generationId: tank.generationId }])]),
   validate(component, group, path) {
     requireComponentKeys(component, ['id', 'kind', 'system', 'start'], path);
-    const refused = assessThermodynamicWaterHeaterDeclaration(component.system, `${path}.system`);
-    if (refused !== undefined) throw new ConsumerInputError(refused);
-    // The tank's own operands (and its group-dependent SOURCE_EQ1730 election) are checked by the engines that own it.
-    requireStoredHotWaterGroup(component.system, group, path);
+    const divided = component.system === null || typeof component.system !== 'object' ? undefined : waterHeatersIssue(component.system);
+    if (divided !== undefined) throw new ConsumerInputError({ code: 'INVALID_DECLARATION', inputPaths: [`${path}.system${divided.at}`], message: divided.message });
+    for (const [i, heater] of (component.system ? eachWaterHeater(component.system) : [component.system]).entries()) {
+      const refused = assessThermodynamicWaterHeaterDeclaration(heater, `${path}.system${i === 0 ? '' : `.others[${i - 1}]`}`);
+      if (refused !== undefined) throw new ConsumerInputError(refused);
+      // The tank's own operands (and its group-dependent SOURCE_EQ1730 election) are checked by the engines that own it.
+      requireStoredHotWaterGroup(heater, group, path);
+    }
   },
   validateDh: () => undefined,
   validateThc(component, path) {
