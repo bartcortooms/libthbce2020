@@ -14,7 +14,10 @@ interface Known extends Figures {
 const known = new Map<string, Known>()
 export function remember(inputs: Inputs, figures: Figures, files?: WeatherFiles, fig?: Figure) {
   const name = signature(inputs, files),
-    { values, limits, over, parts } = known.get(name) ?? { values: {}, limits: {}, over: {}, parts: new Set<Figure>() }
+    { values, limits, over, parts, makeUp } = known.get(name) ?? {
+      ...{ values: {}, limits: {}, over: {}, makeUp: undefined },
+      parts: new Set<Figure>()
+    }
   // Without its parts it is whole already.
   if (fig && !parts) return
   if (fig) parts!.add(fig)
@@ -24,7 +27,8 @@ export function remember(inputs: Inputs, figures: Figures, files?: WeatherFiles,
     values: { ...values, ...figures.values },
     limits: { ...limits, ...figures.limits },
     over: { ...over, ...figures.over },
-    parts: !fig || parts!.size === 3 ? undefined : parts
+    parts: !fig || parts!.size === 3 ? undefined : parts,
+    makeUp: figures.makeUp ?? makeUp
   })
 }
 /** The figures of a house, when all of them are known or when `fig` is. */
@@ -44,6 +48,8 @@ export interface Probe {
   inputs: Inputs
   files: WeatherFiles
   fig?: Figure | undefined
+  /** What the figures are made of is asked for as well. That takes the whole year. */
+  parts?: boolean | undefined
 }
 /** What the workers need from the page: a house as they take it, and whom to tell of a new figure. */
 interface Means {
@@ -57,8 +63,11 @@ let queue: Probe[] = [],
   resting: ReturnType<typeof setTimeout> | undefined
 /** The workers stay, with the weather they have read. Each has one probe at a time. */
 const crew = new Map<Worker, string | undefined>()
-const nameOf = ({ inputs, files, fig }: Probe) => signature(inputs, files) + (fig ?? '')
-const missing = ({ inputs, files, fig }: Probe) => !figuresFor(inputs, files, fig)
+const nameOf = ({ inputs, files, fig, parts }: Probe) => signature(inputs, files) + (fig ?? '') + (parts ? '+' : '')
+const missing = ({ inputs, files, fig, parts }: Probe) => {
+  const found = figuresFor(inputs, files, fig)
+  return !found || Boolean(parts && !found.makeUp)
+}
 
 /**
  * The probes that the page wants now, the most wanted first. A new list takes the place of the one before: what is
@@ -92,7 +101,7 @@ export function dismiss() {
   crew.clear()
 }
 async function work(worker: Worker, probe: Probe, { request, changed }: Means) {
-  const { inputs, files, fig } = probe
+  const { inputs, files, fig, parts } = probe
   crew.set(worker, nameOf(probe))
   try {
     const order = await request(inputs, files)
@@ -103,12 +112,12 @@ async function work(worker: Worker, probe: Probe, { request, changed }: Means) {
       worker.onerror = error => reject(new Error(error.message))
       worker.onmessage = ({ data }: MessageEvent<Answer>) =>
         data.type === 'error' ? reject(new Error(data.message)) : resolve((data as { figures: Figures }).figures)
-      worker.postMessage({ type: 'probe', house: order.house, fig: part, ...order.weather })
+      worker.postMessage({ type: 'probe', house: order.house, fig: part, parts, ...order.weather })
     })
     remember(inputs, figures, files, part)
   } catch {
     // One house that cannot be calculated leaves a gap in the list, not an end to it.
-    remember(inputs, { values: {}, limits: {}, over: {} }, files)
+    remember(inputs, { values: {}, limits: {}, over: {}, makeUp: {} }, files)
   }
   if (!crew.has(worker)) return
   crew.set(worker, undefined)

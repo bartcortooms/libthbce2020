@@ -4,7 +4,7 @@ import { el } from './dom.ts'
 import { useLayoutEffect } from 'preact/hooks'
 import { h, show, named } from './live.ts'
 import { L, setLanguage } from './i18n.ts'
-import { adopt, onScreen } from './house-list.ts'
+import { adopt, onScreen, variantsOf } from './house-list.ts'
 import { state, draw, go, emit } from './store.ts'
 import { exampleFile } from './example-file.ts'
 import { defaults } from './model.ts'
@@ -50,15 +50,16 @@ interface Entered {
 const savedHouse = (
   name: string,
   origin: Origin,
-  { current, reference }: Pick<Study, 'current' | 'reference'>,
+  { current, reference, ...more }: Pick<Study, 'current' | 'reference' | 'variants' | 'variant'>,
   files: { current?: WeatherFiles; reference?: WeatherFiles } = {}
 ) => ({
   name,
   origin,
-  content: JSON.stringify([current, reference]),
+  content: JSON.stringify([current, reference, ...(more.variants ? [more.variants] : [])]),
   inputs: current,
   files: files.current ?? {},
-  start: reference ? { inputs: reference, files: files.reference ?? {} } : undefined
+  start: reference ? { inputs: reference, files: files.reference ?? {} } : undefined,
+  ...variantsOf(more)
 })
 
 /** A house drawn in Sweet Home 3D. It becomes the visitor's described house, and opens on its plan. */

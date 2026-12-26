@@ -1,6 +1,8 @@
 // The houses of the page: the example with its changes (0), and those of the visitor, as many as they open. One of them is on
 // screen: what is there is newer than its place on the list, which `openHouses` puts right.
-import { backToYear, differs, draw, finish, firstHouse, firstOf, ownYear, state, stop } from './store.ts'
+import { backToYear, differs, draw, finish, firstHouse, ownYear, state, stop } from './store.ts'
+import { firstOf, itself, settled } from './variants.ts'
+import type { Study } from './studies.ts'
 import type { House } from './types.ts'
 
 export const onScreen = () => state.houses.find(house => house.id === state.house)!
@@ -12,13 +14,15 @@ export function openHouses(): House[] {
       trial?.stage === 'run'
         ? { ...now, ...start, start: trial.earlier, trial: undefined }
         : { ...now, start: firstOf(state), trial: undefined }
-  return state.houses.map(house => (house.id === state.house ? kept : house))
+  return state.houses.map(house => (house.id === state.house ? settled(kept) : house))
 }
 /** The house on screen as it leaves it, with its trial: it comes back with the same question open. */
 function parked(): House {
-  const { inputs, files, start, trial } = state
-  return { ...onScreen(), inputs, files, run: ownYear(), start, trial }
+  const { inputs, files, start, trial, variants, variant } = state
+  return settled({ ...onScreen(), inputs, files, run: ownYear(), start, trial, variants, variant })
 }
+/** The house on screen as it is, for the way back from what is done to it. */
+export const asItStands = parked
 const park = () => state.houses.map(house => (house.id === state.house ? parked() : house))
 /** The house shown before this one, for when this one cannot be calculated. */
 let earlier: number | undefined
@@ -40,7 +44,7 @@ export function show(id: number) {
   put(house)
 }
 function put(house: House) {
-  const { id, inputs, files, run, start, trial } = house
+  const { id, inputs, files, run, start, trial, variants, variant } = house
   stop()
   state.houses = state.houses.map(item => (item.id === id ? { ...item, used: Date.now() } : item))
   Object.assign(state, {
@@ -51,6 +55,9 @@ function put(house: House) {
     run,
     start,
     trial: trial && { ...trial, stage: run ? 'done' : 'run' },
+    variants,
+    variant,
+    comparing: false,
     side: 'after',
     delta: false,
     panel: trial?.setting ?? '',
@@ -64,10 +71,13 @@ function put(house: House) {
   finish()
 }
 /** A short mark of a house and what it is compared with, whatever the order of its settings. */
-export function markOf(house: Pick<House, 'inputs' | 'start' | 'trial'>) {
-  const { inputs } = house,
+export function markOf(house: Pick<House, 'inputs' | 'files' | 'start' | 'trial' | 'variants' | 'variant'>) {
+  const { variants, variant } = settled(house),
+    // Another variant on screen is no other work.
+    inputs = variant === undefined ? house.inputs : itself(house).inputs,
     start = firstOf(house)?.inputs,
-    text = JSON.stringify([inputs, start && differs(start, inputs) ? start : null], (_, value) =>
+    kept = variants?.length ? [variants.map(({ given, set, own }) => [given, set, own])] : [],
+    text = JSON.stringify([inputs, start && differs(start, inputs) ? start : null, ...kept], (_, value) =>
       value && typeof value === 'object' && !Array.isArray(value)
         ? Object.fromEntries(Object.entries(value).sort(([a], [b]) => (a < b ? -1 : 1)))
         : value
@@ -97,6 +107,15 @@ const isFirst = (house: House) => markOf(house) === firstMark
 /** Numbers follow the time, so that two tabs give no two houses the same one. */
 let last = 0
 export const newId = () => (last = Math.max(Date.now(), last + 1))
+/** The variants of a file, with the numbers that tell them apart here. */
+export function variantsOf({
+  variants,
+  variant
+}: Pick<Study, 'variants' | 'variant'>): Pick<House, 'variants' | 'variant'> {
+  if (!variants) return {}
+  const list = variants.map(item => ({ ...item, id: newId() }))
+  return { variants: list, variant: variant === undefined ? undefined : list[variant].id }
+}
 /** The least number that no described house without a name has. */
 function nextNth(houses: readonly House[]) {
   const taken = houses.filter(({ origin }) => origin === 'described').map(({ nth }) => nth ?? 1)
@@ -158,6 +177,13 @@ export function removeHouse(id: number) {
 /** Puts the house back that was just removed, on screen when it was there. */
 export function putBack() {
   const { told } = state
+  if (told?.what === 'varied') {
+    const { comparing } = state
+    state.houses = state.houses.map(house => (house.id === told.house.id ? told.house : house))
+    put(told.house)
+    state.comparing = comparing
+    return draw()
+  }
   if (told?.what !== 'removed') return
   const { house, shown } = told
   state.told = undefined
