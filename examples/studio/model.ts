@@ -230,6 +230,15 @@ export interface Bay {
   areaM2: number
   shades?: Shades
 }
+/** A door in the picture, from the ground up: that of the entrance, or the one of a garage. Its place can be a guess. */
+export interface Door {
+  edge: number
+  start: number
+  width: number
+  height: number
+  garage?: boolean
+  guess?: boolean
+}
 /** A window in a slope: along the edge below it, and from the outer face of that wall into the house, in plan. */
 export interface Skylight {
   index: number
@@ -256,6 +265,8 @@ export interface Massing {
   windows: Bay[]
   /** The windows in the slopes, counted on from those in the walls. */
   skylights?: Skylight[]
+  /** What the plan says of its entrance. The calculation has it in the walls. */
+  doors?: Door[]
   rotation: number
   /** The declaration does not say where the windows stand. */
   schematic: boolean

@@ -189,6 +189,7 @@ const stuffs: Partial<Record<Piece['stuff'], keyof typeof palette>> = {
   reveal: 'card-deep',
   frame: 'card',
   shutter: 'card-shutter',
+  door: 'card-shutter',
   neutral: 'card-plain',
   soil: 'card-soil'
 }
