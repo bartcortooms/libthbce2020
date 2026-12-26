@@ -14,11 +14,6 @@
       "count": 1
     }
   },
-  "examples/studio/house-scene.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
   "examples/studio/lanes.ts": {
     "complexity": {
       "count": 1
@@ -656,7 +651,7 @@
   },
   "src/rsee.ts": {
     "complexity": {
-      "count": 3
+      "count": 2
     }
   },
   "src/shell.ts": {
