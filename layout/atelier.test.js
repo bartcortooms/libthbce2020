@@ -566,8 +566,14 @@ describe('The example and the houses of the visitor', () => {
     await page.locator('#house-name').press('Escape')
     expect(await page.locator('.houseActs > summary b').innerText()).toBe('Au bord du canal')
     expect(await page.locator('.houseActs[open]').count()).toBe(1)
+    // Every other house of the visitor can be renamed from its own row, which is shaded as a whole.
+    const other = page.locator('.ownHouses li:not(.on)').first()
+    await other.locator('.houseItem').hover()
+    expect(await other.evaluate(row => getComputedStyle(row).backgroundColor)).not.toBe('rgba(0, 0, 0, 0)')
+    await other.locator('[data-key^="rename-"]').click()
+    await page.locator('#house-name').press('Escape')
     // The house on screen goes: the example takes its place, until that is undone.
-    await page.locator('.ownHouses li.on .close').click()
+    await page.locator('.ownHouses li.on [data-key^="remove-"]').click()
     expect(await page.locator('.houseActs > summary b').innerText()).toBe('L’exemple')
     expect(await page.locator('#toast').innerText()).toMatch(/Retirée de la liste\s: Au bord du canal/)
     await page.getByRole('button', { name: 'Annuler', exact: true }).click()
@@ -583,7 +589,7 @@ describe('The example and the houses of the visitor', () => {
       'Votre maison 3',
       'Votre maison'
     ])
-    await tab.locator('.ownHouses li', { hasText: 'Votre maison 3' }).locator('.close').click()
+    await tab.locator('.ownHouses li', { hasText: 'Votre maison 3' }).locator('[data-key^="remove-"]').click()
     await expect.poll(() => others(page)).toEqual(['La maison d’exemple', 'Votre maison'])
     expect(errors).toEqual([])
     await close()
@@ -1497,6 +1503,39 @@ describe('The plan of the visitor’s house', () => {
       await calculated(page)
       expect(await page.locator('.planOpen').count()).toBe(0)
       expect(await value(page)).toBe(figure)
+      expect(errors).toEqual([])
+      await close()
+    })
+  for (const [size, language] of [
+    [widths[0], 'en'],
+    [widths[2], 'fr']
+  ])
+    it(`${size[0]} px, ${language}: has a garage that leans against the house`, { timeout: 120000 }, async () => {
+      const { page, errors, close } = await visit(size, language),
+        part = key => page.locator(`[data-key="plan-${key}"]`)
+      await drawIt(page)
+      await calculated(page)
+      await part('garage-add').click()
+      await page.locator('#plan-garage-roof').selectOption('lean')
+      await page.locator('#plan-garage-high').fill('3.4')
+      await page.locator('#plan-garage-high').press('Enter')
+      await calculated(page)
+      await sound(page, 'one slope')
+      const figure = await value(page)
+      // The page placed a door for a car. A window comes beside it, and no figure moves.
+      expect(await part('garage-opening-0').count()).toBe(1)
+      await part('garage-add-window').click()
+      await page.locator('#plan-garage-opening-side').selectOption('2')
+      await calculated(page)
+      await sound(page, 'a window of the garage')
+      expect(await value(page)).toBe(figure)
+      expect(await page.locator('.planGarage .pane').count()).toBe(2)
+      await page.locator('#plan-garage-opening-h').fill('3.2')
+      await page.locator('#plan-garage-opening-h').press('Enter')
+      expect(await page.locator('.planSide .bad').innerText()).toMatch(/plus haut|higher/)
+      await page.keyboard.press('Escape')
+      await part('garage-opening-gone').click()
+      expect(await page.locator('.planGarage .pane').count()).toBe(1)
       expect(errors).toEqual([])
       await close()
     })
@@ -3795,6 +3834,12 @@ describe('The house under the sun of an hour', () => {
   it('gives way to a drawing in lines without WebGL, and to nothing where the house has no shape', async () => {
     const { page, errors, close } = await visit(widths[2], 'fr', 'reduce', '?traits')
     expect(await page.locator('.half svg.house3d').count()).toBe(2)
+    // The lines show the pieces of the model, its doors too, and each part is one button.
+    const winter = page.locator('.half svg.house3d').first()
+    expect(await winter.locator('.door').count()).toBeGreaterThan(0)
+    const buttons = await winter.locator('[role=button]').evaluateAll(nodes => nodes.map(({ dataset }) => dataset.id))
+    expect(buttons.length).toBeGreaterThan(4)
+    expect(new Set(buttons).size).toBe(buttons.length)
     await zoomTo(page, 'Trois jours')
     expect(await page.locator('.heliodon').count()).toBe(0)
     expect(errors).toEqual([])

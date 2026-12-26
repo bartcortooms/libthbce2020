@@ -16,7 +16,9 @@ import type { Floor, Leg, Level, Plan } from './plan-house.ts'
 
 export type Chosen =
   | { kind: 'wall' | 'opening'; id: string }
-  | { kind: 'garage' | 'sunspace' }
+  | { kind: 'sunspace' }
+  /** The garage, or the door or window with this number in it. */
+  | { kind: 'garage'; opening?: number }
   | { kind: 'corner' | 'pergola'; at: number }
   | { kind: 'north' }
 export interface Walk {

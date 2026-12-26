@@ -676,7 +676,7 @@ export function panel(): Child {
     wall = wallChosen(floor)
   if (chosen?.kind === 'north') return northPanel()
   if (chosen?.kind === 'corner' && floor.pts[chosen.at]) return cornerPanel(floor, chosen.at)
-  if (chosen?.kind === 'garage' && plan.garage) return garagePanel(plan)
+  if (chosen?.kind === 'garage' && plan.garage) return garagePanel(plan, chosen.opening)
   if (chosen?.kind === 'sunspace' && plan.sunspace) return sunspacePanel(plan)
   if (chosen?.kind === 'pergola' && plan.pergolas?.[chosen.at]) return pergolaPanel(plan, chosen.at)
   if (wall >= 0) return wallPanel(floor, wall)

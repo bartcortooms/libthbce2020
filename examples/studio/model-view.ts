@@ -33,7 +33,7 @@ import {
 } from 'three'
 import { palette } from './color.ts'
 import { h } from './dom.ts'
-import { PLINTH_DEPTH } from './house-scene.ts'
+import { PLINTH_DEPTH } from './house-measures.ts'
 import { facing, modelOf } from './model-parts.ts'
 import type { Rgb } from './color.ts'
 import type { Massing } from './model.ts'
