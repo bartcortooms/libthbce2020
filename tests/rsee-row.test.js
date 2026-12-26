@@ -35,7 +35,6 @@ describe('a row of houses with the same equipment', () => {
     expect([one.blockers, three.blockers]).toEqual([[], []])
     expect(codes(one.approximated)).not.toContain('MEAN_HOME')
     expect(three.approximated.find(note => note.code === 'MEAN_HOME')).toMatchObject({ count: 3 })
-    expect(codes(three.approximated)).not.toContain('UNEQUAL_HOMES')
     // The envelope import, and so Bbio, keeps the whole row.
     expect(three.summer.envelope.declaration.building.regulatoryReferenceSurface.value).toBe(300)
     expect(three.declaration.building.regulatoryReferenceSurface.value).toBeCloseTo(100, 10)
@@ -61,15 +60,15 @@ describe('a row of houses with the same equipment', () => {
     expect(ventilation(shared.declaration)).toEqual(ventilation(summer.declaration))
   })
 
-  it('names unequal homes, and refuses equipment that differs or is not counted for each home', () => {
+  it('lets homes differ in area and taps, and refuses equipment that differs or is not counted for each home', () => {
     const blocked = (from, to) => { const result = importRseeEnergy(replaced(row(2), from, to)); expect(result.declaration).toBeUndefined(); return codes(result.blockers) }
     let part = 0
     const unequal = importRseeEnergy(row(2).replace(/<Rat_em_e>0\.5</g, () => `<Rat_em_e>${[0.45, 0.55][part++]}<`))
-    expect(codes(unequal.approximated)).toContain('UNEQUAL_HOMES')
-    expect(unequal.declaration).toBeDefined()
+    expect(unequal.blockers).toEqual([])
+    expect(unequal.declaration.installation.components[0].system.emitter.outlets.map(item => item.areaShare)).toEqual([0.45, 0.55])
     expect(blocked('<Qv_rep_base>60<', '<Qv_rep_base>170<')).toEqual(['VENTILATION_VALUES'])
     expect(blocked('<nb_assembl>2<', '<nb_assembl>1<')).toEqual(['HOT_WATER_SYSTEM'])
-    expect(blocked('<l_vc_2nd_e>8<', '<l_vc_2nd_e>9<')).toEqual(['HOT_WATER_VALUES'])
+    expect(blocked('<app_ecs>1<', '<app_ecs>9<')).toEqual(['HOT_WATER_VALUES'])
     expect(blocked('<Lvc>40<', '<Lvc>50<')).toEqual(['HEATING_EMITTERS'])
     expect(blocked(/<Rdim>2</, '<Rdim>1<')).toEqual(['HEATING_SYSTEM'])
     // Electric emitters beside the radiators of a row.

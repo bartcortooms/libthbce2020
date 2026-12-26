@@ -9,6 +9,7 @@ import { Ledger } from './rsee-account.js'
 import { NoteLines, Records } from './rsee-records.js'
 import { alike, wholeFloor } from './rsee-row.js'
 import { leakageClasses, meanExtract, usualPeakHours, type Extract } from './rsee-ventilation.js'
+import { boilerForSummer, boilerOf, boilerValues } from './rsee-boiler.js'
 import { meanHome } from './method/authoring/mean-home.js'
 import type { ResidentialBuildingDeclaration } from './method/authoring/residential-evaluation-types.js'
 import type { XmlNode } from './rsee-xml.js'
@@ -36,11 +37,13 @@ const wording = {
   AIR_INLETS: 'Air inlets with their total module and reverse-flow coefficient (Annexe III Eqs. 141 and 146).',
   INERTIA: 'Daily, sequential and annual inertia (Annexe III §5.21.3.3).',
   HOT_WATER_STORAGE: 'Hot-water tank with its volume, its loss coefficient and the pipes in the heated volume.',
+  GAS_BOILER: 'Gas condensing boiler of each home for heating and hot water, with its power, efficiencies, loss at rest and auxiliaries (Annexe III §8.19), and the hot-water pipes in the heated volume. The home has no tank.',
   // Carried with a stated simplification.
   MEAN_HOME: 'Several homes described together, each with the same equipment. They are calculated as their mean home: DH and the consumption per m² are those of the building (AMB-177 for houses, AMB-180 for flats).',
-  UNEQUAL_HOMES: 'The homes described together have different floor areas. They are calculated as homes of the mean area.',
   HEATING_REPRESENTED: 'Heating is represented by one electric emitter for the whole house. Heating is never authorised in the adaptive comfort period (Annexe III §4.6.3), and DH is only counted there (§13.5).',
   HOT_WATER_REPRESENTED: 'The machine which heats the water is represented by an outdoor-air one which holds the tank at 55 °C day and night. DH depends on the heat the tank and the pipes lose indoors, which come from the file.',
+  RADIATORS_REPRESENTED: 'The radiators of the boiler are represented by ones with water at 40 °C, without pipes and pump. Heating is never authorised in the adaptive comfort period (Annexe III §4.6.3), and DH is only counted there (§13.5).',
+  BOILER_READING: 'The file writes the efficiencies of the boiler on the lower heating value. They are divided by 1.11 (Annexe III Tableau 116). It has no code for a condensing boiler that agrees with the text: an efficiency above 100 % at part load shows one (AMB-188).',
   COOLING_REPRESENTED: 'The air conditioning is switched off for DH, as the method asks (Annexe III §13.5.3.1). It is represented by a machine that never runs.',
   VENTILATION_OF_MEAN_HOME: 'Several ventilation units, or outlets which differ. Every home is given their mean airflow, duct leaks and fan power. These are the same in every hour, so the results are those of the building (AMB-189).',
   LEAKAGE_CLASS: 'The leakage class of the ducts is read in the order of Annexe III Tableau 59: 0 to 3 for A, B, C and the default. The file does not document its codes.',
@@ -59,7 +62,8 @@ const wording = {
   OVERRUN_CODE: 'The overrun coefficient of the ventilation is given by a code whose meaning is not established.',
   AIR_INLET_TYPE: 'Air inlets other than fixed ones, or several with different reverse-flow coefficients.',
   INERTIA_VALUES: 'Sequential or annual inertia which is missing, or stores heat through an exchange area of zero.',
-  HOT_WATER_SYSTEM: 'Hot water which does not come from one heat-pump tank in the heated volume for each home, alone or with an electric element.',
+  HOT_WATER_SYSTEM: 'Hot water which does not come from one heat-pump tank in the heated volume for each home, alone or with an electric element, or from one gas condensing boiler there which also heats the home and has no tank.',
+  BOILER_VALUES: 'Powers, efficiencies, losses or auxiliaries of the gas boiler which are missing or in a form which is not carried.',
   HOT_WATER_VALUES: 'Hot-water taps, pipes or a tank which are missing, contradict each other, or lie outside the heated volume.'
 } as const
 
@@ -235,9 +239,7 @@ function tankValues(records: Records, tank: XmlNode) {
  * The one tank of each home when a heat pump heats it, alone or with an electric element, in the heated volume.
  * nb_assembl counts identical tanks, each with its own machines (Annexe III §9.14, Tableau 290 and Eq. 1960).
  */
-function tankOf({ records, blockers, homes }: Reading) {
-  const index = records.number(records.building, 'Index')
-  const generations = records.list(records.input, 'Generation_Collection', 'Generation').filter(item => index !== undefined && records.number(item, 'Id_Bat') === index)
+function tankOf({ records, blockers, homes }: Reading, generations: readonly XmlNode[]) {
   const tanks = generations.flatMap(generation => records.list(generation, 'Production_Stockage_ECS_Collection', 'Production_Stockage').map(tank => ({ generation, tank })))
   const found = tanks[0]
   const sources = records.child(found?.tank, 'Source_Ballon_Base_Collection')?.children ?? []
@@ -254,44 +256,82 @@ function tankOf({ records, blockers, homes }: Reading) {
 /** app_ecs of Annexe III §9.3 (nomenclature p. 1044): 1 showers only, 2 an ordinary bath, 3 a large bath. */
 const appliances: Record<number, string> = { 1: 'SHOWERS_ONLY', 2: 'STANDARD_OR_OTHER', 3: 'LARGE_BATH' }
 
-/** How many homes one record of taps serves: one, or in flats all of them when the file says so. */
+/** How many homes one record of taps serves: what the file says, or one when each home has its record. */
 function homesOfTaps({ records, homes, flats }: Reading, emitters: readonly XmlNode[]) {
-  const [emitter] = emitters
-  if (emitters.length !== homes && !(flats && emitters.length === 1)) return undefined
-  const each = homes / emitters.length, written = flats ? records.number(emitter, 'nb_lgt_gr_em_e') : records.number(emitter, 'nb_maison_gr_e')
-  return (written ?? (flats ? undefined : 1)) === each ? each : undefined
+  const served = emitters.map(emitter => (flats ? records.number(emitter, 'nb_lgt_gr_em_e') : records.number(emitter, 'nb_maison_gr_e')) ?? (flats ? undefined : 1))
+  return served.every(count => count !== undefined && Number.isInteger(count) && count > 0) && served.reduce<number>((sum, count) => sum + count!, 0) === homes
+    ? served as number[] : undefined
 }
 
 /**
- * The length of the pipes of one home. An entered length is that of each network of the record. The default is 6 m for 80 m²
+ * The length of all the pipes of one record. An entered length is that of each network of the record. The default is 6 m for 80 m²
  * of the useful area (Eq. 1729), which is the living area in a file without one.
  */
-function pipeLength({ records, homes, shab }: Reading, pipes: XmlNode | undefined, each: number) {
+function pipeLength({ records, homes, shab }: Reading, pipes: XmlNode | undefined, served: number, share: number) {
   const entered = records.number(pipes, 'delta_lvc'), length = records.amount(pipes, 'l_vc_2nd_e'), networks = records.number(pipes, 'nb_dist_2nd_e')
-  if (entered === 0) return networks === 1 ? 6 * (records.amount(records.group, 'SU') || shab * homes) / homes / 80 : undefined
-  return entered === 1 && length !== undefined && (networks === 1 || networks === each) ? length * networks / each : undefined
+  if (entered === 0) return networks === 1 ? 6 * (records.amount(records.group, 'SU') || shab * homes) * share / 80 : undefined
+  return entered === 1 && length !== undefined && (networks === 1 || networks === served) ? length * networks : undefined
 }
 
-function tapsOf(reading: Reading) {
-  const { records, approximated, blockers } = reading
-  const emitters = records.list(records.group, 'Emetteur_ECS_Collection', 'Emetteur_ECS'), emitter = emitters[0]
-  const pipes = records.child(emitter, 'Distribution_Groupe_ECS'), parts = emitters.map(item => records.number(item, 'Rat_em_e'))
-  const shares = { ordinary: records.amount(emitter, 'part_em_e_melangeurs') ?? 0, economic: records.amount(emitter, 'part_em_e_mitigeur_thermo') ?? 0,
-    timed: records.amount(emitter, 'part_em_e_temporisateur') ?? 0 }
-  const each = homesOfTaps(reading, emitters), length = each && pipeLength(reading, pipes, each), diameterMm = records.amount(pipes, 'd_int_2nd_e')
-  const applianceClass = appliances[records.number(emitter, 'app_ecs') ?? 0]
-  if (!applianceClass || !alike(emitters) || !wholeFloor(parts) || Math.abs(shares.ordinary + shares.economic + shares.timed - 1) > 1e-9 ||
-      length === undefined || !diameterMm ||
-      !records.off(pipes, 'l_hvc_2nd_e') || !records.off(emitter, 'Nb_douches_bains_relies')) {
-    blockers.add('HOT_WATER_VALUES')
-    return undefined
+interface Taps { readonly homes: number, readonly areaShare: number, readonly length: number, readonly diameterM: number, readonly applianceClass: string
+  readonly mixingShares: { readonly ordinary: number, readonly economic: number, readonly timed: number } }
+
+/** One record of taps with its pipes, for the homes that it serves. */
+function recordOfTaps(reading: Reading, emitter: XmlNode, served: number, areaShare: number): Taps | undefined {
+  const { records } = reading, pipes = records.child(emitter, 'Distribution_Groupe_ECS'), part = (name: string) => records.amount(emitter, 'part_em_e_' + name) ?? 0
+  const mixingShares = { ordinary: part('melangeurs'), economic: part('mitigeur_thermo'), timed: part('temporisateur') }
+  const length = pipeLength(reading, pipes, served, areaShare), diameterMm = records.amount(pipes, 'd_int_2nd_e'), applianceClass = appliances[records.number(emitter, 'app_ecs') ?? 0]
+  if (!applianceClass || Math.abs(mixingShares.ordinary + mixingShares.economic + mixingShares.timed - 1) > 1e-9 || length === undefined || !diameterMm ||
+      !records.off(pipes, 'l_hvc_2nd_e') || !records.off(emitter, 'Nb_douches_bains_relies')) return undefined
+  return { homes: served, areaShare, length, diameterM: diameterMm / 1000, applianceClass, mixingShares }
+}
+
+/**
+ * The taps and pipes of the mean home. When the homes differ, each record keeps its own taps and floor area. The pipes are then as long, at the
+ * diameter of the first record, as their loss asks: it follows the volume of water in them (Eqs. 1730 to 1732, AMB-187).
+ */
+function tapsOf(reading: Reading, id: string, groupId: string) {
+  const { records, blockers, homes, flats, shab } = reading
+  const emitters = records.list(records.group, 'Emetteur_ECS_Collection', 'Emetteur_ECS'), parts = emitters.map(item => records.number(item, 'Rat_em_e'))
+  const served = homesOfTaps(reading, emitters), whole = wholeFloor(parts), sum = parts.reduce<number>((total, part) => total + (part ?? 0), 0)
+  const taps = served && whole ? emitters.map((item, i) => recordOfTaps(reading, item, served[i]!, parts[i]! / sum)) : [], [first] = taps
+  if (!first || taps.includes(undefined)) return void blockers.add('HOT_WATER_VALUES')
+  const all = taps as Taps[], same = alike(emitters) && all.every(item => Math.abs(item.areaShare / item.homes - 1 / homes) < 1e-4)
+  const owner = { servedAreaShare: 1, servedDwellingCount: 1, greywaterRecovery: 'NONE', emitterId: id + '-taps', groupId, secondaryNetworkId: id + '-water-network', usage: flats ? 2 : 1, groupArea: shab }
+  return {
+    emitter: same ? { kind: 'FULL_SHARE_SINGLE_HOUSE_ECS_EMITTER', ...owner, mixingShares: first.mixingShares, applianceClass: first.applianceClass }
+      : { kind: 'MEAN_HOME_ECS_EMITTER', ...owner, outlets: all.map(({ homes, areaShare, mixingShares, applianceClass }) => ({ homes, areaShare, mixingShares, applianceClass })) },
+    pipes: { heatedPipeLength: all.reduce((total, item) => total + item.length * (item.diameterM / first.diameterM) ** 2, 0) / homes, pipeInternalDiameter: first.diameterM, identicalNetworks: 1,
+      distributionTemperature: 53, outsidePipe: 'NONE', primaryNetwork: 'NONE', greywaterRecovery: 'NONE', drawSchedule: 'RESIDENTIAL_CONVENTIONAL_POSITIVE_DEMAND' }
   }
-  if (Math.max(...parts as number[]) - Math.min(...parts as number[]) > 1e-3) approximated.add('UNEQUAL_HOMES')
-  return { shares, length, diameterM: diameterMm / 1000, applianceClass }
 }
 
+/** Every record of taps hangs on this generation, and no pipes run between groups on the way. */
+function onlyOn({ records }: Reading, generation: XmlNode) {
+  const branches = records.list(records.input, 'Distribution_Intergroupe_ECS_Collection', 'Distribution_Intergroupe_ECS')
+  return records.list(records.group, 'Emetteur_ECS_Collection', 'Emetteur_ECS').every(emitter => {
+    const link = records.number(records.child(emitter, 'Distribution_Groupe_ECS'), 'Id_Dist_Primaire')
+    const branch = branches.find(item => link !== undefined && records.number(item, 'Index') === link)
+    return branch && records.off(branch, 'Type_Reseau_Intergroupe_ECS', 'l_vc_prim_bcl_e', 'l_hvc_prim_bcl_e', 'l_vc_prim_trac_e', 'l_hvc_prim_trac_e') &&
+      records.number(branch, 'Id_Gen') === records.number(generation, 'Index')
+  })
+}
+
+/** The component that heats the water, and whether it is a boiler that heats the home too. */
 function hotWaterOf(reading: Reading, id: string, groupId: string) {
-  const tank = tankOf(reading), taps = tapsOf(reading)
+  const { records, mapped, approximated, blockers, homes } = reading, index = records.number(records.building, 'Index')
+  const generations = records.list(records.input, 'Generation_Collection', 'Generation').filter(item => index !== undefined && records.number(item, 'Id_Bat') === index)
+  const boiler = boilerOf(records, generations, homes), taps = tapsOf(reading, id, groupId)
+  if (!boiler || !onlyOn(reading, boiler.generation)) return { boiler: false, component: tankComponent(reading, tankOf(reading, generations), taps, id, groupId) }
+  const values = boilerValues(records, boiler)
+  if (!values) blockers.add('BOILER_VALUES')
+  if (!values || !taps) return { boiler: true }
+  mapped.add('GAS_BOILER')
+  approximated.add('BOILER_READING')
+  return { boiler: true, component: boilerForSummer(values, taps, id, groupId) }
+}
+
+function tankComponent(reading: Reading, tank: ReturnType<typeof tankOf>, taps: ReturnType<typeof tapsOf>, id: string, groupId: string) {
   if (!tank || !taps) return undefined
   reading.mapped.add('HOT_WATER_STORAGE')
   reading.approximated.add('HOT_WATER_REPRESENTED')
@@ -301,12 +341,8 @@ function hotWaterOf(reading: Reading, id: string, groupId: string) {
     system: {
       kind: 'SINGLE_HOUSE_EXTERIOR_AIR_THERMODYNAMIC_WATER_HEATER', assemblyId, location: 'HEATED_VOLUME', backup: 'NONE',
       condenserCorrection: { kind: 'AMB_063_CONVENTIONAL_UAHX' },
-      emitter: { kind: 'FULL_SHARE_SINGLE_HOUSE_ECS_EMITTER', servedAreaShare: 1, servedDwellingCount: 1, mixingShares: taps.shares,
-        applianceClass: taps.applianceClass, greywaterRecovery: 'NONE', emitterId: id + '-taps', groupId, generationId, secondaryNetworkId: networkId,
-        usage: reading.flats ? 2 : 1, groupArea: reading.shab },
-      secondary: { kind: 'SINGLE_DWELLING_DIRECT_STORAGE_SECONDARY_ECS', heatedPipeLength: taps.length, pipeInternalDiameter: taps.diameterM, identicalNetworks: 1,
-        distributionTemperature: 53, outsidePipe: 'NONE', primaryNetwork: 'NONE', greywaterRecovery: 'NONE',
-        drawSchedule: 'RESIDENTIAL_CONVENTIONAL_POSITIVE_DEMAND', groupId, networkId, storageAssemblyId: assemblyId },
+      emitter: { ...taps.emitter, generationId },
+      secondary: { kind: 'SINGLE_DWELLING_DIRECT_STORAGE_SECONDARY_ECS', ...taps.pipes, groupId, networkId, storageAssemblyId: assemblyId },
       tank: { kind: 'BASE_ONLY_THERMODYNAMIC_WATER_HEATER_TANK', generatorId, generationId, groupId, assemblyId, tankId: id + '-tank', productionType: 0,
         storageService: 'ECS_ONLY', backup: 'NONE', connection: 'INTEGRATED_CONDENSER', maximumTemperature: 363.15, condenser: { relativeHeight: 0 },
         controller: { baseSensorZone: 1, programming: 'PERMANENT', hysteresis: { status: 'SOURCE_DEFAULT_2K' } }, position: { kind: 'HEATED_VOLUME' }, ...tank },
@@ -380,26 +416,27 @@ export function importRseeSummer(xml: string, options: RseeImportOptions = {}): 
   const ventilation = ventilationOf(reading, id, groupId), hotWater = hotWaterOf(reading, id, groupId)
   const inertia = inertiaOf(reading, { inertiaClass: thermal.inertiaClass, ...(thermal.customInertia ? { customInertia: thermal.customInertia } : {}) })
   const building = buildingFor(envelope, approximated)
-  approximated.add('HEATING_REPRESENTED')
+  const heatedBy = hotWater.boiler ? 'RADIATORS_REPRESENTED' : 'HEATING_REPRESENTED'
+  approximated.add(heatedBy)
   const { id: zoneId, isCooled } = envelope.declaration.building.zones[0]!
   if (isCooled) approximated.add('COOLING_REPRESENTED')
   const report = { envelope, mapped: mapped.list(), approximated: approximated.list(), blockers: blockers.list() }
   if (report.blockers.length) return report
 
   const openable = building.envelope.windows.filter(bay => (bay.aouvMaxFraction ?? 0) > 0), bayIds = openable.map(bay => bay.id)
-  const equipment = { heating: 'DIRECT_JOULE', domesticHotWater: 'HEAT_PUMP_STORAGE', ventilation: 'HYGRO_SINGLE_FLOW', cooling: isCooled ? 'INDEPENDENT_COOLING_ONLY' : 'NONE', ceilingFans: 'NONE' }
+  const equipment = { ...(hotWater.boiler ? { heating: 'GAS_CONDENSING', domesticHotWater: 'INSTANTANEOUS_GAS_BOILER' } : { heating: 'DIRECT_JOULE', domesticHotWater: 'HEAT_PUMP_STORAGE' }), ventilation: 'HYGRO_SINGLE_FLOW', cooling: isCooled ? 'INDEPENDENT_COOLING_ONLY' : 'NONE', ceilingFans: 'NONE' }
   const origin = 'RSEE thermal input, engine version ' + envelope.report.engineVersion
   const declaration = {
     id, building, bbio: envelope.declaration.bbio, permitDepositDate: permitDate(ledger, source.simulation),
-    actualEquipment: { ...equipment, heating: 'OTHER', domesticHotWater: 'OTHER', ...(isCooled ? { cooling: 'OTHER' } : {}) },
+    actualEquipment: { ...equipment, heating: 'OTHER', ...(hotWater.boiler ? {} : { domesticHotWater: 'OTHER' }), ...(isCooled ? { cooling: 'OTHER' } : {}) },
     scenario: { kind: 'REFERENCE_EQUIPMENT', id: id + '-summer', equipment, deviations: [
-      { service: 'heating', reason: wording.HEATING_REPRESENTED }, { service: 'domesticHotWater', reason: wording.HOT_WATER_REPRESENTED },
+      { service: 'heating', reason: wording[heatedBy] }, ...(hotWater.boiler ? [] : [{ service: 'domesticHotWater', reason: wording.HOT_WATER_REPRESENTED }]),
       ...(isCooled ? [{ service: 'cooling', reason: wording.COOLING_REPRESENTED }] : [])] },
     assumptions: [
       ...envelope.declaration.assumptions,
-      { inputPath: 'installation', basis: 'SOURCE_DECLARATION', source: origin, description: 'Ventilation, air inlets, inertia, tank and pipes as declared in the study file.' },
+      { inputPath: 'installation', basis: 'SOURCE_DECLARATION', source: origin, description: 'Ventilation, air inlets, inertia, tank or boiler, and pipes as declared in the study file.' },
       { inputPath: 'installation.components', basis: 'CALLER_ASSUMPTION', source: 'Annexe III §4.6.3 and §13.5',
-        description: 'Heating and the machine which heats the water are represented, for Th-D only. They are not those of the study file.' }
+        description: (hotWater.boiler ? 'The radiators are represented' : 'Heating and the machine which heats the water are represented') + ', for Th-D only. They are not those of the study file.' }
     ],
     installation: {
       house: { dh: {
@@ -408,8 +445,8 @@ export function importRseeSummer(xml: string, options: RseeImportOptions = {}): 
           hygienicWindowAeration: 'NONE', initialTemperatureOnlyRatios: bayIds.map(bayId => ({ bayId, ratio: 0 })) },
         numericalStartupSeeds: [seed(288.15), seed(298.15)]
       } },
-      components: [heatingOf(id, groupId), hotWater, ventilation, ...(isCooled ? [coolingOf(id, zoneId, groupId, reading.shab)] : [])],
-      services: { HEATING: 'heating', DOMESTIC_HOT_WATER: 'hot-water', VENTILATION: 'ventilation', ...(isCooled ? { COOLING: 'cooling' } : {}) }
+      components: [...(hotWater.boiler ? [] : [heatingOf(id, groupId)]), hotWater.component, ventilation, ...(isCooled ? [coolingOf(id, zoneId, groupId, reading.shab)] : [])],
+      services: { ...(hotWater.boiler ? { HEATING: 'boiler', DOMESTIC_HOT_WATER: 'boiler' } : { HEATING: 'heating', DOMESTIC_HOT_WATER: 'hot-water' }), VENTILATION: 'ventilation', ...(isCooled ? { COOLING: 'cooling' } : {}) }
     }
   } as unknown as StudyDeclaration
   return { ...report, declaration }
