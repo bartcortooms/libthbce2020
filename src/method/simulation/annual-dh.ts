@@ -48,7 +48,7 @@ import { calculateDhDomesticHotWaterHour, getResidentialDhWaterDraw,
   calculateDhStorageSecondaryDistributionHour, resolveEcsHeatedPipeLength, type DhDomesticHotWaterDeclaration, type DhRecoveredWaterHeat } from '../core/thermal-model/dh-domestic-hot-water.js';
 import { prepareAirToAirHeatPump, type AirToAirHeatPumpGenerator } from '../core/generation/air-to-air-heat-pump.js';
 import { prepareAirToAirCooling, prepareAirToAirReversible, type AirToAirReversibleGenerator } from '../core/generation/air-to-air-cooling.js';
-import { requireAirEmission, type DhAirGroupEmitterInput } from '../core/thermal-model/air-unit-with-heaters.js';
+import { isAirUnitWithHeaters, requireAirEmission, type DhAirGroupEmitterInput } from '../core/thermal-model/air-unit-with-heaters.js';
 import { calculateDhSingleEmitterHeatingStep, type DhSingleEmitterHeatingStepInput, type DhSingleJouleEmitterInput,
   hydronicMember, type DhSharedHpGroupEmitterInput } from '../core/thermal-model/dh-heating-emission.js';
 import { resolveSiteHeatingCircuit, type SharedHpGroupHydraulicCircuitDeclaration } from '../core/thermal-model/underfloor-hydraulic-hour.js';
@@ -881,7 +881,7 @@ function runResidentialDhUnscoped<S extends DhExtractionStartupState, V extends 
   const separateTank = directTank || cetTank;
   // REQ-083/084: the air/air generator and its air emitter are one installed family.
   const airToAirDeclaration = 'airToAirHeatPump' in input ? input.airToAirHeatPump : undefined;
-  const airEmitter = input.emitter.kind === 'SINGLE_NON_DUCTED_AIR' || input.emitter.kind === 'NON_DUCTED_AIR_UNIT_AND_ELECTRIC_HEATERS';
+  const airEmitter = input.emitter.kind === 'SINGLE_NON_DUCTED_AIR' || isAirUnitWithHeaters(input.emitter);
   const ensembleDeclaration = input.comfortEnhancement !== 'NONE' && isDhCeilingFanEnsemble(input.comfortEnhancement)
     ? input.comfortEnhancement : undefined;
   const singleFan = input.comfortEnhancement !== 'NONE' && !isDhCeilingFanEnsemble(input.comfortEnhancement)

@@ -7,23 +7,29 @@ import { prepareCoolingMatrix } from '../dist/method/core/generation/heating-the
 
 const { absolute, cases } = JSON.parse(readFileSync(new URL('../spec/vectors/cooling-machine-performance-table.json', import.meta.url), 'utf8'))
 const isFull = g => g.M_aval === g.theta_aval.length && g.M_amont === 5
+// Tableau 198, in the order in which the temperatures are entered.
+const FIRST_ROOM = [27, 22, 32, 37]
+const FIRST_OUTDOOR = [35, 25, 15, 5, 45]
 
-/** The library cools only the air of the rooms, and takes the whole table or no measured value at all. */
-const isKnown = g => g.Sys_Thermo_Fr === 'cooling-air' && (g.Statut_donnees === 'none' || isFull(g))
+/** The library cools only the air of the rooms. */
+const isKnown = g => g.Sys_Thermo_Fr === 'cooling-air'
 
 function tablesOf (g) {
   if (g.Statut_donnees === 'none') {
     const pivot = g.Statut_val_pivot === 'declared' ? { kind: 'DECLARED_EER', declaredEerPivot: g.Val_EER } : { kind: 'SOURCE_DEFAULT_EER' }
     return prepareCoolingMatrix(MATRIX, { performance: { ...pivot, absorbedPowerPivotW: g.Val_Pabs * 1000 } })
   }
-  const cells = (name, turn) => MATRIX.downstreamC.map(t => MATRIX.upstreamC.map((_, j) => turn(g[`${name}_${j + 1}`][g.theta_aval.indexOf(String(t))])))
-  return prepareCoolingMatrix(MATRIX, {
-    [MATRIX.upstreamAxisKey]: MATRIX.upstreamC,
-    [MATRIX.downstreamAxisKey]: MATRIX.downstreamC,
+  const rows = MATRIX.downstreamC.filter(t => FIRST_ROOM.slice(0, g.M_aval).includes(t))
+  const columns = MATRIX.upstreamC.filter(t => FIRST_OUTDOOR.slice(0, g.M_amont).includes(t))
+  const cells = (name, turn) => rows.map(t => columns.map(c => turn(g[`${name}_${MATRIX.upstreamC.indexOf(c) + 1}`][g.theta_aval.indexOf(String(t))])))
+  const measured = {
+    [MATRIX.upstreamAxisKey]: columns,
+    [MATRIX.downstreamAxisKey]: rows,
     eer: cells('Performance', v => v),
     absorbedPowerW: cells('Pabs', v => v * 1000),
     performanceStatus: cells('COR', v => v.toUpperCase())
-  })
+  }
+  return prepareCoolingMatrix(MATRIX, isFull(g) ? measured : { performance: { kind: 'MEASURED_CELLS', ...measured } })
 }
 
 // The library follows the chosen reading of every ambiguity, so it is not compared with the others.

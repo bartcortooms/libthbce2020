@@ -15,6 +15,7 @@ import { inGarage } from './garage-water.ts'
 import { air } from './numbers-air.ts'
 import { cooledFloor, groundSource } from './numbers-ground.ts'
 import { fullRecord, recordOf } from './numbers-record.ts'
+import { isStudy } from './rsee.ts'
 import type { Computed, EnergyRun, HourRecord } from './types.ts'
 import type { Colour } from './color.ts'
 import type { Ceiling, Months, Span } from './accounts.ts'
@@ -175,10 +176,15 @@ function ceilings(run: EnergyRun) {
     return h(
       'div',
       h('h3', L('Ses plafonds', 'Its ceilings')),
-      p(
-        'Ils ne se calculent pas pour cette déclaration : il leur faut une date de permis et la description complète du logement.',
-        'They cannot be calculated for this declaration: they need a permit date and the full description of the dwelling.'
-      )
+      isStudy(run.inputs)
+        ? p(
+            'Nous ne les calculons pas pour une étude. Ceux de l’étude sont au-dessus, avec ses chiffres.',
+            'We do not calculate them for a study. Those of the study are above, with its figures.'
+          )
+        : p(
+            'Ils ne se calculent pas pour cette déclaration : il leur faut une date de permis et la description complète du logement.',
+            'They cannot be calculated for this declaration: they need a permit date and the full description of the dwelling.'
+          )
     )
   const names = modulationNames((max as Ceiling[])[0].area),
     share = (item: Ceiling, id: string) => item.parts.find(part => part.id === id)?.share ?? 0,

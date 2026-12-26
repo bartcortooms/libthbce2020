@@ -166,7 +166,7 @@ function ringsOf({ rings }: Laid, corners: Vec[]) {
 /** How a piece is drawn, by what it is made of. */
 const looks: Record<Piece['stuff'], string> = {
   ...{ face: 'face', glass: 'face glass', trim: 'trim', reveal: 'reveal', frame: 'frame', shutter: 'trim shutter' },
-  ...{ door: 'trim door', neutral: 'unheated', soil: 'bank' }
+  ...{ door: 'trim door', neutral: 'unheated', soil: 'bank', seam: 'trim' }
 }
 const kindOf = ({ id, stuff, guess }: Piece) =>
   (id ? 'el ' + id.split(':')[0] : stuff === 'frame' ? 'frames' : stuff === 'soil' ? 'soil' : 'neutral') +

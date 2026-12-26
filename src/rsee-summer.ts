@@ -40,6 +40,7 @@ const wording = {
   UNEQUAL_HOMES: 'The homes described together have different floor areas. They are calculated as homes of the mean area.',
   HEATING_REPRESENTED: 'Heating is represented by one electric emitter for the whole house. Heating is never authorised in the adaptive comfort period (Annexe III §4.6.3), and DH is only counted there (§13.5).',
   HOT_WATER_REPRESENTED: 'The machine which heats the water is represented by an outdoor-air one which holds the tank at 55 °C day and night. DH depends on the heat the tank and the pipes lose indoors, which come from the file.',
+  COOLING_REPRESENTED: 'The air conditioning is switched off for DH, as the method asks (Annexe III §13.5.3.1). It is represented by a machine that never runs.',
   LEAKAGE_CLASS: 'The leakage class of the ducts is read in the order of Annexe III Tableau 59: 0 to 3 for A, B, C and the default. The file does not document its codes.',
   PEAK_DURATION: 'The time spent at the high airflow is not in the file. It is 14 h a week, the default of Annexe III Tableau 57.',
   SHUTTER_SOLAR_FACTORS: 'The file has one set of solar factors for a bay with its shutter closed. It is used for winter and for summer conditions.',
@@ -48,7 +49,6 @@ const wording = {
   PROTECTION: 'Bays with a protection which is not carried: a Venetian blind, a second protection, slats, or a type which is not recognised.',
   MANUAL_ROLLER_BLIND: 'Roller blinds operated by hand. This library calculates only automatic ones in Th-D.',
   AUTOMATIC_OPENING: 'Bays which open automatically.',
-  AIR_CONDITIONED: 'An air-conditioned group.',
   CEILING_FANS: 'Ceiling fans.',
   UNRECOGNISED_CONTENT: 'The thermal input holds content which the importer does not recognise.',
   VENTILATION_SYSTEM: 'Ventilation which is not one mechanical extract system: double flow, natural or hybrid ventilation, window aeration, night overventilation or a ground heat exchanger.',
@@ -81,7 +81,6 @@ function envelopeBlockers({ declaration, report }: RseeImport, blockers: Lines) 
   if (manualBlinds && !lines.has('AUTOMATIC_PROTECTION')) blockers.add('MANUAL_ROLLER_BLIND', manualBlinds)
   if (lines.has('AUTOMATIC_OPENING')) blockers.add('AUTOMATIC_OPENING', lines.get('AUTOMATIC_OPENING'))
   if (lines.has('CEILING_FANS')) blockers.add('CEILING_FANS')
-  if (declaration.building.zones[0]!.isCooled) blockers.add('AIR_CONDITIONED')
   if (report.unrecognised.length) blockers.add('UNRECOGNISED_CONTENT', report.unrecognised.length)
 }
 
@@ -315,6 +314,22 @@ function heatingOf(id: string, groupId: string) {
   }
 }
 
+/** Air conditioning as far as Th-D knows it: installed and switched off (Annexe III §13.5.3.1). No value of this machine is used. */
+function coolingOf(id: string, zoneId: string, groupId: string, areaM2: number) {
+  const generatorId = id + '-cooler', generationId = id + '-cooling-generation', nothing = 'NONE'
+  return {
+    id: 'cooling', kind: 'INDEPENDENT_AIR_TO_AIR_COOLER', start: {},
+    generator: { kind: 'AIR_OUTDOOR_RECYCLED_AIR_COOLING', generatorId, generationId, groupId, service: 'COOLING', category: 'NON_REVERSIBLE_COOLING',
+      technology: 'OUTDOOR_AIR_TO_RECYCLED_AIR', indoorUnits: 'NON_DUCTED', outdoorUnit: 'NON_DUCTED', identicalMachines: 1, idleRatio: { status: 'SOURCE_DEFAULT' },
+      performance: { kind: 'SOURCE_DEFAULT_EER', absorbedPowerPivotW: 1000 }, nominalCoolingPowerW: 2160, compressor: { kind: 'ON_OFF', emitterTypology: 4 }, limits: { selector: nothing } },
+    cooling: { emitter: { kind: 'SINGLE_NON_DUCTED_AIR_COOLING', spatialClass: 'B', ceilingBand: 'BELOW_4', temporalControl: { status: 'SOURCE_DEFAULT', shutoff: 'TOTAL_SHUTOFF' },
+      servedAreaRatio: 1, servedEnergyRatio: 1, complementaryEmitters: nothing, localFans: nothing, backLoss: nothing, servedAreasM2: [areaM2] },
+    programming: { kind: 'NO_CLOCK' }, distribution: 'FICTITIOUS_LOSSLESS_ID_TYPE_0' },
+    coolingLink: { kind: 'INDEPENDENT_COOLING_ONLY', systemId: id + '-cooling', zoneId, groupId,
+      dependencies: { heating: nothing, ventilation: nothing, recirculation: nothing, dehumidification: nothing, recoveredHeat: nothing } }
+  }
+}
+
 /** The building of the envelope import with what Th-D asks for on top of Th-B. The library takes the mean flat itself, and that of houses is taken here. */
 function buildingFor(envelope: RseeImport, approximated: Lines): StudyDeclaration['building'] {
   const whole = envelope.declaration.building as unknown as ResidentialBuildingDeclaration
@@ -352,17 +367,20 @@ export function importRseeSummer(xml: string, options: RseeImportOptions = {}): 
   const inertia = inertiaOf(reading, { inertiaClass: thermal.inertiaClass, ...(thermal.customInertia ? { customInertia: thermal.customInertia } : {}) })
   const building = buildingFor(envelope, approximated)
   approximated.add('HEATING_REPRESENTED')
+  const { id: zoneId, isCooled } = envelope.declaration.building.zones[0]!
+  if (isCooled) approximated.add('COOLING_REPRESENTED')
   const report = { envelope, mapped: mapped.list(), approximated: approximated.list(), blockers: blockers.list() }
   if (report.blockers.length) return report
 
   const openable = building.envelope.windows.filter(bay => (bay.aouvMaxFraction ?? 0) > 0), bayIds = openable.map(bay => bay.id)
-  const equipment = { heating: 'DIRECT_JOULE', domesticHotWater: 'HEAT_PUMP_STORAGE', ventilation: 'HYGRO_SINGLE_FLOW', cooling: 'NONE', ceilingFans: 'NONE' }
+  const equipment = { heating: 'DIRECT_JOULE', domesticHotWater: 'HEAT_PUMP_STORAGE', ventilation: 'HYGRO_SINGLE_FLOW', cooling: isCooled ? 'INDEPENDENT_COOLING_ONLY' : 'NONE', ceilingFans: 'NONE' }
   const origin = 'RSEE thermal input, engine version ' + envelope.report.engineVersion
   const declaration = {
     id, building, bbio: envelope.declaration.bbio, permitDepositDate: permitDate(ledger, source.simulation),
-    actualEquipment: { ...equipment, heating: 'OTHER', domesticHotWater: 'OTHER' },
+    actualEquipment: { ...equipment, heating: 'OTHER', domesticHotWater: 'OTHER', ...(isCooled ? { cooling: 'OTHER' } : {}) },
     scenario: { kind: 'REFERENCE_EQUIPMENT', id: id + '-summer', equipment, deviations: [
-      { service: 'heating', reason: wording.HEATING_REPRESENTED }, { service: 'domesticHotWater', reason: wording.HOT_WATER_REPRESENTED }] },
+      { service: 'heating', reason: wording.HEATING_REPRESENTED }, { service: 'domesticHotWater', reason: wording.HOT_WATER_REPRESENTED },
+      ...(isCooled ? [{ service: 'cooling', reason: wording.COOLING_REPRESENTED }] : [])] },
     assumptions: [
       ...envelope.declaration.assumptions,
       { inputPath: 'installation', basis: 'SOURCE_DECLARATION', source: origin, description: 'Ventilation, air inlets, inertia, tank and pipes as declared in the study file.' },
@@ -376,8 +394,8 @@ export function importRseeSummer(xml: string, options: RseeImportOptions = {}): 
           hygienicWindowAeration: 'NONE', initialTemperatureOnlyRatios: bayIds.map(bayId => ({ bayId, ratio: 0 })) },
         numericalStartupSeeds: [seed(288.15), seed(298.15)]
       } },
-      components: [heatingOf(id, groupId), hotWater, ventilation],
-      services: { HEATING: 'heating', DOMESTIC_HOT_WATER: 'hot-water', VENTILATION: 'ventilation' }
+      components: [heatingOf(id, groupId), hotWater, ventilation, ...(isCooled ? [coolingOf(id, zoneId, groupId, reading.shab)] : [])],
+      services: { HEATING: 'heating', DOMESTIC_HOT_WATER: 'hot-water', VENTILATION: 'ventilation', ...(isCooled ? { COOLING: 'cooling' } : {}) }
     }
   } as unknown as StudyDeclaration
   return { ...report, declaration }

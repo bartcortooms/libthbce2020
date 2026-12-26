@@ -119,6 +119,16 @@ function sides(marks: readonly (readonly [number, string])[], top: number, small
     close = !small && ((high - low) / top) * el('stage').clientWidth < 130
   return (x: number) => (close ? (x === low ? 'ends' : 'starts') : '')
 }
+/** The first threshold of DH. It adds an allowance to Cep, but not where there is an air conditioner. Without a Cep the page does not know. */
+function firstThreshold({ report }: ShownRun): [value: number, label: string] {
+  const item = (report.cep as { detail?: { coolingForfait?: object } } | undefined)?.detail?.coolingForfait
+  return [
+    allowanceFrom,
+    item && !('status' in item)
+      ? L(`dès ${allowanceFrom} : ajout au Cep`, `from ${allowanceFrom}: adds to Cep`)
+      : L(`premier seuil ${allowanceFrom}`, `first threshold ${allowanceFrom}`)
+  ]
+}
 export function total(run: ShownRun, before: ShownRun | undefined) {
   const { fig } = state as { fig: Figure },
     item = figuresOf(run.report),
@@ -131,8 +141,7 @@ export function total(run: ShownRun, before: ShownRun | undefined) {
   const marks: [value: number | undefined, label: string][] = [
     [limits[fig], L('plafond ', 'ceiling ') + n(limits[fig], d)]
   ]
-  if (fig === 'dh')
-    marks.unshift([allowanceFrom, L(`dès ${allowanceFrom} : ajout au Cep`, `from ${allowanceFrom}: adds to Cep`)])
+  if (fig === 'dh') marks.unshift(firstThreshold(run))
   if (fig === 'cep' && asOne(item))
     marks.unshift([limits.cepNr, L('plafond Cep,nr ', 'Cep,nr ceiling ') + n(limits.cepNr, 1)])
   if (marks.length > 1 && fig === 'cep') marks[1][1] = L('plafond Cep ', 'Cep ceiling ') + n(limits.cep, d)

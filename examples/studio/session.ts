@@ -8,7 +8,8 @@ import { isDeclaration, isDescribed } from './house-kind.ts'
 import { dropYear, keepYear } from './kept-year.ts'
 import { draw, firstHouse, opening, state } from './store.ts'
 import { firstOf } from './variants.ts'
-import { contentOf, jsonOf } from './rsee.ts'
+import { contentOf } from './rsee.ts'
+import { jsonOf } from './study-read.ts'
 import { untouched } from './houses.ts'
 import { readStudy, snapshot } from './studies.ts'
 import type { House, Inputs, OpenedStudy, Origin, Setting } from './types.ts'
@@ -73,7 +74,7 @@ function write(house: House, { fig, near, hour, period }: Look): Written {
     saved = snapshot(false, { inputs, start: firstOf(house), fig, near, hour, period, variants, variant }),
     tried = trial && { setting: trial.setting, on: written(trial.from) }
   if (!study) return { ...label, content, saved, start: opened, mark, trial: tried, brief }
-  const { buildings, position, settings, last, example } = study
+  const { buildings, position, settings, permit, last, equipment, example } = study
   // The declaration is written once: the content is made from it again.
   return {
     ...label,
@@ -81,7 +82,7 @@ function write(house: House, { fig, near, hour, period }: Look): Written {
     start: opened,
     mark,
     trial: tried,
-    study: { buildings, position, settings, last, example }
+    study: { buildings, position, settings, permit, last, equipment, example }
   }
 }
 /** A house as it is found again. Its years are to be calculated. */
@@ -90,7 +91,7 @@ function read(written: Written): House {
     found = readStudy(written.saved, false),
     { current, reference } = found,
     first = reference ? { inputs: reference, files: {} } : undefined,
-    opened = study && { ...study, text: undefined, json: jsonOf(study.last.declaration) },
+    opened = study && { ...study, text: undefined, json: jsonOf(study) },
     house: House = {
       ...{ id, origin, name, used, given, nth },
       content: opened ? contentOf(opened) : content,

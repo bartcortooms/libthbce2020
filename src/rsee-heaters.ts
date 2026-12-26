@@ -13,7 +13,7 @@ import { meanHome } from './method/authoring/mean-home.js'
 import { prepareThermodynamicWaterHeaterHour, type ThermodynamicWaterHeaterSystem } from './method/simulation/thermodynamic-water-heater-tank-hour.js'
 
 /** The power of all heaters of a generation in kW, or undefined when it holds anything else. */
-function powerOf(records: Records, generation: XmlNode) {
+export function powerOf(records: Records, generation: XmlNode) {
   const heaters = records.child(generation, 'Generateur_Collection')?.children ?? []
   let power = 0
   for (const heater of heaters) {
@@ -99,7 +99,7 @@ function machineOf(records: Records, generation: XmlNode) {
   return { tank: tank!, machine: machine!, kind, air }
 }
 
-function waterHeaterOf(reading: Reading, generation: XmlNode, { id }: Names, { system }: HotWater) {
+export function waterHeaterOf(reading: Reading, generation: XmlNode, { id }: Names, { system }: HotWater) {
   const { records, mapped, approximated, blockers } = reading, found = machineOf(records, generation)
   if (!found) return void blockers.add('HEATING_SYSTEM')
   const { tank, machine, kind, air } = found, control = tankControlOf(reading, tank, id)
@@ -120,7 +120,7 @@ function waterHeaterOf(reading: Reading, generation: XmlNode, { id }: Names, { s
 }
 
 /** The tank at the start as the calculation itself begins (AMB-062). Its losses of the hour before warm the rooms. */
-function startOf(system: ThermodynamicWaterHeaterSystem, study: SummerStudy) {
+export function startOf(system: ThermodynamicWaterHeaterSystem, study: SummerStudy) {
   const home = meanHome(study.building).zones[0]!, { generatorId, generationId } = system.generator
   const tank = prepareThermodynamicWaterHeaterHour(system, 'TH_C', { group: home.groups[0]!, usage: home.usage }).initialCheckpoint()
   return { start: { thc: { carry: { generatorId, generationId, remainingEnergy: tank.unservedDrawCarry }, undersizedHours: 0, thermodynamicWaterHeater: tank } },

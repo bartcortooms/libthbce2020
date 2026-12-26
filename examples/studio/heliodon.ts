@@ -30,9 +30,17 @@ const windOf = (from: number) => winds()[((Math.round(from / 45) % 8) + 8) % 8]
 const shutOf = (run: Run, warm: boolean): Series | undefined =>
   (warm ? run.curves.summer?.shut : undefined) ?? run.curves.need?.shut ?? run.curves.summer?.shut
 
+/** How far the windows are open, hour by hour: the area that is open, against the most of that year. */
+function openOf(run: Run, warm: boolean) {
+  const area = (warm ? run.curves.summer?.opening : undefined) ?? run.curves.need?.opening,
+    most = area ? Math.max(...area) : 0
+  return area && most > 0 ? { area, most } : undefined
+}
 interface Near {
   veils: readonly Veil[]
   joined: boolean
+  /** The area of the windows that is open, in m², where the calculation opens any. */
+  open: number | undefined
 }
 function wordsOf([height, from, hour]: Sun, shut: number, hasShutters: boolean, near: Near) {
   const up = height > 0.5,
@@ -49,11 +57,17 @@ function wordsOf([height, from, hour]: Sun, shut: number, hasShutters: boolean, 
       : share > 98
         ? L('Volets fermés', 'Shutters closed')
         : L(`Volets fermés à ${share}\u00a0%`, `Shutters ${share}% closed`)
+  const windows =
+    near.open === undefined
+      ? ''
+      : near.open < 0.05
+        ? L('Fenêtres fermées', 'Windows shut')
+        : L(`Fenêtres ouvertes sur ${n(near.open, 1)}\u00a0m²`, `Windows open over ${n(near.open, 1)} m²`)
   // What the drawing leaves out, as long as there is a sun to hide.
   return [
     sun,
     up ? aroundWords(near.veils, near.joined, hour) : '',
-    [shutters, up ? L('Nuages non dessinés', 'Clouds not drawn') : ''].filter(Boolean).join('. ')
+    [shutters, windows, up ? L('Nuages non dessinés', 'Clouds not drawn') : ''].filter(Boolean).join('. ')
   ].filter(Boolean)
 }
 
@@ -112,8 +126,9 @@ export function heliodon(asked: Asked) {
   kept.made.show(asked)
   return { node: kept.made.node, point: kept.made.point }
 }
-function build({ run: first, W, H }: Asked) {
-  const shape = planOf(first as NeedRun)!.shape!,
+function build({ run: first, warm, W, H }: Asked) {
+  // No heat is shown here, and so no junctions.
+  const shape = { ...planOf(first as NeedRun)!.shape!, seams: {} },
     back = s('g'),
     front = s('g'),
     layer = (inside: SVGElement) => s('svg.sunway', { viewBox: `0 0 ${W} ${H}`, 'aria-hidden': 'true' }, inside),
@@ -130,6 +145,7 @@ function build({ run: first, W, H }: Asked) {
     )
   let asked: Asked,
     shut: Series | undefined,
+    ajar = openOf(first, warm),
     /** The hour on screen, in hours of the year. It can lie between two. */
     now = NaN,
     day = NaN,
@@ -178,13 +194,14 @@ function build({ run: first, W, H }: Asked) {
       mark = s('circle.sunAt', { cx: x, cy: y, r: 6 })
     ;(view.hidden(at) ? back : front).append(mark)
   }
-  const said = (sun: Sun, closed: number) =>
+  const said = (sun: Sun, closed: number, open?: number) =>
     wordsOf(sun, closed, Boolean(shape.shutters), {
+      open,
       veils: house.veils,
       joined: Boolean(shape.beside?.length)
     }).map(item => h('span', item))
   /** The sun high in the north-west, in winter and in summer: with bare trees and with leaves. */
-  const sizes = () => fill(longest, ...[0, 4380].map(hour => h('span', said([88, 135, hour], 0.88))))
+  const sizes = () => fill(longest, ...[0, 4380].map(hour => h('span', said([88, 135, hour], 0.88, ajar?.most))))
   /** Sets the sun and the shutters to a moment, between two hours as well. */
   function set(at: number) {
     now = at
@@ -198,7 +215,7 @@ function build({ run: first, W, H }: Asked) {
     const closed = shut ? shut[wrap(whole)] * (1 - part) + shut[wrap(whole + 1)] * part : 0
     house.light(sunAt(asked.run, at - 0.5), closed)
     const row = wrap(Math.round(at))
-    fill(words, said(sunAt(asked.run, row - 0.5), shut?.[row] ?? 0))
+    fill(words, said(sunAt(asked.run, row - 0.5), shut?.[row] ?? 0, ajar?.area[row]))
   }
   /** Goes to an hour. The light sweeps there when it is near. */
   function sweep(to: number) {
@@ -252,6 +269,7 @@ function build({ run: first, W, H }: Asked) {
       }
       asked = next
       shut = shutOf(next.run, next.warm)
+      ajar = openOf(next.run, next.warm)
       day = NaN
       button()
       if (known) {

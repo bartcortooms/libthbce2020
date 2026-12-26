@@ -264,14 +264,7 @@ function exactly(key: Offered, inputs: Inputs) {
   return h(
     'div.exact',
     h('h3', L('Valeur exacte', 'Exact value')),
-    exact.map(item =>
-      part(Slider, {
-        key: nameOfScale(item),
-        exact: item,
-        now: inputs[item[0]],
-        onTry: value => attempt(key, { ...all, [item[0]]: value })
-      })
-    ),
+    part(Sliders, { exact, inputs, onTry: patch => attempt(key, { ...all, ...patch }) }),
     key === 'wall' || key === 'roof' ? h('small', whatRCounts()) : null
   )
 }
@@ -359,13 +352,49 @@ const AnySize = ({ start, size }: { start: Inputs; size: number }) => {
   )
 }
 const nameOfScale = ([field, , , , , , , scale]: Exact) => field + (scale ? '-' + scale.name : '')
+/** A value in the hand: the slider it is on, what that shows, and what the setting would be. */
+interface Held {
+  on: string
+  shown: number
+  field: Exact[0]
+  value: number
+}
+/** The exact values of a setting. Two scales of one value, such as R and U, move together while either is held. */
+const Sliders = ({ exact, inputs, onTry }: { exact: Exact[]; inputs: Inputs; onTry: (patch: Patch) => void }) => {
+  const [held, hold] = useState<Held>()
+  return exact.map(item =>
+    part(Slider, {
+      key: nameOfScale(item),
+      exact: item,
+      now: held?.field === item[0] ? held.value : inputs[item[0]],
+      held: held?.on === nameOfScale(item) ? held.shown : undefined,
+      onHold: (shown, value) => hold({ on: nameOfScale(item), shown, field: item[0], value }),
+      onTry: value => {
+        hold(undefined)
+        onTry({ [item[0]]: value })
+      }
+    })
+  )
+}
 /** An exact value on a slider. It follows the hand, and is tried when it is let go. */
-const Slider = ({ exact, now, onTry }: { exact: Exact; now: number; onTry: (value: number) => void }) => {
+const Slider = ({
+  exact,
+  now,
+  held,
+  onHold,
+  onTry
+}: {
+  exact: Exact
+  now: number
+  held: number | undefined
+  onHold: (shown: number, value: number) => void
+  onTry: (value: number) => void
+}) => {
   const [, min, max, step, unit, places, label, scale] = exact,
-    [held, hold] = useState<number>(),
     id = 'exact-' + nameOfScale(exact),
     // A value beyond the ends of its scale stands at the end.
-    value = held ?? (scale ? Math.min(max, Math.max(min, scale.read(now))) : now)
+    value = held ?? Math.min(max, Math.max(min, scale ? scale.read(now) : now)),
+    valueOf = (shown: number) => (scale ? scale.write(shown) : shown)
   return h(
     'div',
     h('label', { for: id }, label),
@@ -378,12 +407,8 @@ const Slider = ({ exact, now, onTry }: { exact: Exact; now: number; onTry: (valu
       step,
       value,
       style: { '--at': (100 * (value - min)) / (max - min) + '%' },
-      oninput: event => hold(event.target.valueAsNumber),
-      onchange: event => {
-        hold(undefined)
-        const shown = event.target.valueAsNumber
-        onTry(scale ? scale.write(shown) : shown)
-      }
+      oninput: event => onHold(event.target.valueAsNumber, valueOf(event.target.valueAsNumber)),
+      onchange: event => onTry(valueOf(event.target.valueAsNumber))
     })
   )
 }

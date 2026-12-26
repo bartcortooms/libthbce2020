@@ -490,7 +490,7 @@ export function modelView(massing: Massing) {
     paper.lineWidth = 2
     paper.lineJoin = 'round'
     for (const { piece } of made.parts) {
-      if (!piece.id || !on(piece.id) || !['face', 'glass'].includes(piece.stuff)) continue
+      if (!piece.id || !on(piece.id) || !['face', 'glass', 'seam'].includes(piece.stuff)) continue
       const first = made.house.localToWorld(new Vector3(...piece.points[0])),
         way = new Vector3(...facing(piece.points)).transformDirection(made.house.matrixWorld)
       if (way.dot(eye.clone().sub(first)) <= 0) continue
@@ -547,7 +547,7 @@ export function modelView(massing: Massing) {
       setShutters(closed)
       model.veils.forEach((veil, i) => (made.veils[i].w = shades(veil, sun[2]) ? veil.height : 0))
       for (const { piece, mesh } of made.parts)
-        if (piece.id && (piece.stuff === 'face' || piece.stuff === 'glass'))
+        if (piece.id && ['face', 'glass', 'seam'].includes(piece.stuff))
           mesh.material.uniforms.colour.value = triple(colour(piece.id))
       gl.setPixelRatio(dpr)
       gl.setSize(width, height, false)

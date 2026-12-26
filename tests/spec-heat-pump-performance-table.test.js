@@ -12,6 +12,8 @@ const { absolute, cases } = JSON.parse(readFileSync(new URL('../spec/vectors/hea
 // The rows and columns in the order in which they are entered, as Table 150 lists them.
 const FIRST_WATER = [32.5, 42.5, 51, 23.5, 60]
 const FIRST_AIR = [7, -7, 2, 20, -15]
+// The rooms of Tableau 153.
+const FIRST_ROOM = [20, 15, 25, 10, 5]
 const LARGE = 100
 
 const AXES = {
@@ -31,11 +33,11 @@ const isFull = g => g.M_aval === g.theta_aval.length && g.M_amont === 5
 const isHeating = g => g.Sys_Thermo.startsWith('heating')
 const provenance = { source: 'invented', basis: 'invented' }
 
-/** What the library can take: the whole table or the pivot alone, and any printed selection only for heating with water. On extracted air it takes the pivot only. */
+/** What the library can take: the whole table or the pivot alone, and any printed selection for heating. On extracted air it takes the pivot only. */
 function isKnown (g) {
   if (!(g.Sys_Thermo in AXES)) return false
   if (g.Sys_Thermo === 'dhw-extract') return g.Statut_donnees === 'none'
-  if (g.Statut_donnees === 'none' || isFull(g) || g.Sys_Thermo === 'heating-water') return true
+  if (g.Statut_donnees === 'none' || isFull(g) || isHeating(g)) return true
   return g.Sys_Thermo === 'dhw-outdoor' && g.M_aval === 1 && g.M_amont === 1
 }
 
@@ -61,8 +63,11 @@ function tablesOf (g, heat) {
     return prepareWater({ performance: { kind: 'MEASURED_PIVOT', status: performanceStatus[0][0], copPivot: cop[0][0], absorbedPowerPivotW: absorbedPowerW[0][0] } })
   }
   // The library wants the chosen rows and columns in the order of the table.
-  const rows = downstream.filter(t => FIRST_WATER.slice(0, g.M_aval).includes(t))
+  const rows = downstream.filter(t => (g.Sys_Thermo === 'heating-air' ? FIRST_ROOM : FIRST_WATER).slice(0, g.M_aval).includes(t))
   const columns = upstream.filter(t => FIRST_AIR.slice(0, g.M_amont).includes(t))
+  if (g.Sys_Thermo === 'heating-air') {
+    return prepareHeating(g, { performance: { kind: 'MEASURED_CELLS', indoorAirTemperaturesC: rows, outdoorAirTemperaturesC: columns, ...cells(g, rows, columns, upstream), ...nominal } })
+  }
   return prepareHeating(g, {
     generatorId: 'machine', generationId: 'generation', groupId: 'group', identicalMachines: 1, idleRatio: {}, compressor: {}, limits: {},
     performance: {

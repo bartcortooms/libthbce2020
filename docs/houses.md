@@ -77,7 +77,16 @@ These are the results on the teaching climate, with the same envelope and the sa
 | The air unit in the living room, panels elsewhere | 2,478 | 126.8 |
 | The same air unit for every room | 1,844 | 107.6 |
 
-`report.finalEnergy.detail.annual` keeps the electricity of the unit (`airToAirHeatPump`) apart from that of each heater (`electricHeaters`). A row of `hours.energy` has them as `airUnit` and `electricHeaters`. The [choices AMB-110 to AMB-115](choices-equipment.md) say how the text was read. A reversible unit and several units are refused in this installation.
+`report.finalEnergy.detail.annual` keeps the electricity of the unit (`airToAirHeatPump`) apart from that of each heater (`electricHeaters`). A row of `hours.energy` has them as `airUnit` and `electricHeaters`. The [choices AMB-110 to AMB-115](choices-equipment.md) say how the text was read.
+
+When every main room has its own indoor unit and only the bathrooms have electric heaters, declare the units instead of the parts. The machine may then cool too, with `heatPump.cooling`:
+
+```js
+installation.rooms = { floors: [{ level: 'GROUND', unitsM2: [35, 20, 15], bathroomsM2: 6 }], source: 'plan' }
+installation.electricHeaters = { bathrooms }
+```
+
+Each unit heats its own area alone, at most 100 m², so the shares are those of the areas. The units provide all the cooling of the house. Several units, or a unit that cools, are refused when a room has a unit and a heater ([AMB-114](choices-equipment.md)).
 
 ### Isolate cooling
 

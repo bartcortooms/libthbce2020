@@ -1,15 +1,15 @@
 /**
- * AMB-110 to AMB-115. One air unit in the living room and electric heaters in the other rooms of a compact house
- * (Annexe III §8.2.3, pages 530 to 532). The declaration gives areas and products. The library derives the shares.
+ * AMB-110 to AMB-115. One air unit in the living room and electric heaters in the other rooms of a compact house, or a unit in
+ * every main room and heaters in the bathrooms (Annexe III §8.2.3, pages 530 to 532). The declaration gives areas and products. The library derives the shares.
  */
 import type { AirToAirHeatPumpGenerator } from '../core/generation/air-to-air-heat-pump.js';
 import { ClimateZone } from '../core/climate/types.js';
 import { resolveSiteExteriorBaseTemperature, type ExteriorBaseTemperatureSite,
   type SiteExteriorBaseTemperatureDeclaration } from '../core/climate/site-base-temperature.js';
 import { AIR_UNIT_HEATED_PARTS, airUnitCapacityAtBase, airUnitReachesPartB, airUnitRoomIssues, resolveAirUnitHeater, resolveAirUnitWithHeaters,
-  REVERSIBLE_UNIT, SEVERAL_UNITS, type AirUnitHeatedPart, type AirUnitHeater, type AirUnitRoomAreas, type AirUnitWithHeatersEmitterInput,
+  REVERSIBLE_UNIT, SEVERAL_UNITS, type AirUnitHeatedPart, type AirUnitHeater, type AirUnitRoomAreas, type AirUnitWithHeatersEmitterInput, type AirUnitsWithBathroomHeatersEmitterInput,
   type DhAirGroupEmitterInput } from '../core/thermal-model/air-unit-with-heaters.js';
-import type { DhSingleJouleEmitterInput, DhHeatingTemporalControl } from '../core/thermal-model/dh-heating-emission.js';
+import { assessNonDuctedAirServedAreaEntries, type DhSingleJouleEmitterInput, type DhHeatingTemporalControl } from '../core/thermal-model/dh-heating-emission.js';
 import { watts } from '../utils/units.js';
 import { authorCompactAirToAir, validateCompactAirToAir, type CompactAirToAirAuthored, type CompactAirToAirEmitter,
   type CompactAirToAirHeatPump, type CompactAirToAirOwner } from './compact-air-to-air.js';
@@ -25,6 +25,14 @@ export interface CompactAirUnitRooms {
   partANeedAtBaseW: number;
   source: string;
 }
+/** AMB-114: every main room has its own indoor unit, and only the bathrooms have electric heaters. */
+export interface CompactRoomsWithOwnUnits {
+  /** One entry for each storey. `unitsM2` has the useful area that each indoor unit heats alone, up to the first door. */
+  floors: Array<{ level: CompactAirToAirFloor; unitsM2: number[]; bathroomsM2: number }>;
+  source: string;
+  unitLevel?: never;
+  partANeedAtBaseW?: never;
+}
 export interface CompactRoomHeater extends Pick<DhSingleJouleEmitterInput, 'convectionCategory' | 'spatialClass' | 'ceilingBand'> {
   temporalControl: DhHeatingTemporalControl;
   /** Installed power in these rooms together. */
@@ -32,9 +40,9 @@ export interface CompactRoomHeater extends Pick<DhSingleJouleEmitterInput, 'conv
   source: string;
   basis: 'ACTUAL_DECLARATION' | 'REFERENCE_EQUIPMENT';
 }
-/** The heaters of each part that has rooms. Part A has none. */
+/** The heaters of each part that has rooms. Rooms that a unit heats alone have none. */
 export type CompactRoomHeaters = { [part in AirUnitHeatedPart]?: CompactRoomHeater };
-/** The indoor unit of the living room. The rooms are in `installation.rooms`. */
+/** The indoor unit of the living room, or the equal units of the main rooms. The rooms are in `installation.rooms`. */
 export interface CompactLivingRoomUnit extends Omit<CompactAirToAirEmitter, 'servedAreasM2' | 'twoStoreyPlacement'> {
   servedAreasM2?: never;
   twoStoreyPlacement?: never;
@@ -43,7 +51,7 @@ export interface CompactLivingRoomUnit extends Omit<CompactAirToAirEmitter, 'ser
 interface Installation {
   readonly heatPump: CompactAirToAirHeatPump;
   readonly emitter: CompactLivingRoomUnit;
-  readonly rooms: CompactAirUnitRooms;
+  readonly rooms: CompactAirUnitRooms | CompactRoomsWithOwnUnits;
   readonly electricHeaters: CompactRoomHeaters;
   readonly heatingProgramming: { readonly exteriorBaseTemperature: SiteExteriorBaseTemperatureDeclaration };
 }
@@ -52,7 +60,7 @@ type Need = (condition: boolean, inputPath: string, message: string) => void;
 
 const ROOMS = 'installation.rooms', HEATERS = 'installation.electricHeaters';
 const AREAS = { partB: 'partBM2', bathrooms: 'bathroomsM2', outOfReach: 'outOfReachM2' } as const;
-const FLOOR_KEYS = ['level', 'partAM2', 'partBM2', 'bathroomsM2', 'outOfReachM2'];
+const FLOOR_KEYS = ['level', 'partAM2', 'partBM2', 'bathroomsM2', 'outOfReachM2'], OWN_UNIT_KEYS = ['level', 'unitsM2', 'bathroomsM2'];
 const HEATER_KEYS = ['convectionCategory', 'spatialClass', 'ceilingBand', 'temporalControl', 'nominalPowerW', 'source', 'basis'];
 const isRecord = (value: unknown): value is Record<string, unknown> => value !== null && typeof value === 'object' && !Array.isArray(value);
 const positive = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value) && value > 0;
@@ -62,6 +70,10 @@ const levels: readonly unknown[] = ['GROUND', 'UPPER'];
 /** Whether an air/air installation declares rooms with electric heaters. */
 export const hasRoomHeaters = (installation: unknown): boolean => isRecord(installation) && (installation.rooms !== undefined || installation.electricHeaters !== undefined);
 
+/** Whether each storey names its units, so that no room has a unit and a heater. */
+export const roomsHaveOwnUnits = (rooms: unknown): rooms is CompactRoomsWithOwnUnits =>
+  isRecord(rooms) && Array.isArray(rooms.floors) && rooms.floors.some(floor => isRecord(floor) && floor.unitsM2 !== undefined);
+
 function closed(value: Record<string, unknown>, keys: readonly string[], path: string, reasons: Reasons): void {
   for (const key of Object.keys(value)) if (!keys.includes(key)) reasons.push({ inputPath: `${path}.${key}`, message: `Unknown field. Declare ${keys.join(', ')}.` });
 }
@@ -69,12 +81,14 @@ function closed(value: Record<string, unknown>, keys: readonly string[], path: s
 function validateRooms(rooms: unknown, geometry: unknown, need: Need, reasons: Reasons): void {
   need(isRecord(rooms), ROOMS, 'Declare the storey of the unit, the areas of the rooms by part and the need of part A.');
   if (!isRecord(rooms)) return;
-  closed(rooms, ['unitLevel', 'floors', 'partANeedAtBaseW', 'source'], ROOMS, reasons);
+  const own = roomsHaveOwnUnits(rooms), storeys = isRecord(geometry) && geometry.storeys === 2 ? 2 : 1;
+  closed(rooms, own ? ['floors', 'source'] : ['unitLevel', 'floors', 'partANeedAtBaseW', 'source'], ROOMS, reasons);
   need(named(rooms.source), `${ROOMS}.source`, 'Attribute the areas and the need of part A.');
-  need(positive(rooms.partANeedAtBaseW), `${ROOMS}.partANeedAtBaseW`, 'Declare the positive heat need of part A at the exterior base temperature, W.');
-  const storeys = isRecord(geometry) && geometry.storeys === 2 ? 2 : 1;
-  need(rooms.unitLevel === 'GROUND' || (storeys === 2 && rooms.unitLevel === 'UPPER'), `${ROOMS}.unitLevel`,
-    storeys === 2 ? 'Declare GROUND or UPPER.' : 'A house of one storey has its unit on GROUND.');
+  if (!own) {
+    need(positive(rooms.partANeedAtBaseW), `${ROOMS}.partANeedAtBaseW`, 'Declare the positive heat need of part A at the exterior base temperature, W.');
+    need(rooms.unitLevel === 'GROUND' || (storeys === 2 && rooms.unitLevel === 'UPPER'), `${ROOMS}.unitLevel`,
+      storeys === 2 ? 'Declare GROUND or UPPER.' : 'A house of one storey has its unit on GROUND.');
+  }
   need(Array.isArray(rooms.floors) && rooms.floors.length === storeys, `${ROOMS}.floors`, `Declare one entry for each storey of the house: ${storeys}.`);
   if (!Array.isArray(rooms.floors)) return;
   const seen = new Set<unknown>();
@@ -82,15 +96,19 @@ function validateRooms(rooms: unknown, geometry: unknown, need: Need, reasons: R
     const path = `${ROOMS}.floors[${index}]`;
     need(isRecord(floor), path, 'Declare the storey and its areas.');
     if (!isRecord(floor)) continue;
-    closed(floor, FLOOR_KEYS, path, reasons);
+    closed(floor, own ? OWN_UNIT_KEYS : FLOOR_KEYS, path, reasons);
     need(levels.slice(0, storeys).includes(floor.level) && !seen.has(floor.level), `${path}.level`, 'Name each storey of the house once.');
     seen.add(floor.level);
-    const areas = FLOOR_KEYS.slice(1).map(key => ({ key, value: floor[key] }));
+    const areas = own ? ownUnitAreas(floor) : FLOOR_KEYS.slice(1).map(key => ({ key, value: floor[key] }));
     const wrong = areas.filter(({ value }) => typeof value !== 'number' || !Number.isFinite(value) || value < 0);
     for (const { key } of wrong) reasons.push({ inputPath: `${path}.${key}`, message: 'Declare a finite area in m², or 0 when this storey has no such room.' });
     if (wrong.length === 0 && isRecord(geometry)) requireFloorArea(areas.reduce((sum, { value }) => sum + (value as number), 0), floor.level, geometry, path, need);
   }
 }
+
+/** The areas of a storey whose rooms have their own units. An area of zero is refused for a unit and means no bathroom. */
+const ownUnitAreas = (floor: Record<string, unknown>): Array<{ key: string; value: unknown }> => [{ key: 'bathroomsM2', value: floor.bathroomsM2 },
+  ...(Array.isArray(floor.unitsM2) ? floor.unitsM2.map((value: unknown, index) => ({ key: `unitsM2[${index}]`, value: value === 0 ? undefined : value })) : [{ key: 'unitsM2', value: undefined }])];
 
 /** A storey holds no more than its footprint. A heated gable declares the useful area of each storey. */
 function requireFloorArea(areaM2: number, level: unknown, geometry: Record<string, unknown>, path: string, need: Need): void {
@@ -134,8 +152,9 @@ export function validateAirUnitWithHeaters(installation: Record<string, unknown>
   // The same product and emission checks as for a unit that serves every room. Its served area follows from the rooms.
   validateCompactAirToAir(heatPump, isRecord(emitter) ? { ...emitter, servedAreasM2: [1], twoStoreyPlacement: undefined } : emitter, need, reasons);
   if (isRecord(heatPump)) {
-    need(heatPump.cooling === undefined, 'installation.heatPump.cooling', REVERSIBLE_UNIT);
-    need(!positive(heatPump.identicalMachines) || heatPump.identicalMachines === 1, 'installation.heatPump.identicalMachines', SEVERAL_UNITS);
+    const own = roomsHaveOwnUnits(rooms);
+    need(own || heatPump.cooling === undefined, 'installation.heatPump.cooling', REVERSIBLE_UNIT);
+    need(own || !positive(heatPump.identicalMachines) || heatPump.identicalMachines === 1, 'installation.heatPump.identicalMachines', SEVERAL_UNITS);
   }
   validateRooms(rooms, geometry, need, reasons);
   validateHeaters(electricHeaters, need, reasons);
@@ -149,12 +168,43 @@ function nativeHeater({ nominalPowerW, basis: _basis, ...heater }: CompactRoomHe
     nominalPower: watts(nominalPowerW) } };
 }
 
+/** AMB-114: units that heat their rooms alone, and the heater of the bathrooms. */
+function authorRoomsWithOwnUnits({ heatPump, emitter, electricHeaters }: Installation, rooms: CompactRoomsWithOwnUnits, owner: CompactAirToAirOwner,
+  house: { readonly id: string; readonly areaM2: number }): { authored: CompactAirUnitAuthored } | { reasons: Reasons } {
+  const servedAreasM2 = rooms.floors.flatMap(floor => floor.unitsM2), bathroomsM2 = rooms.floors.reduce((sum, floor) => sum + floor.bathroomsM2, 0);
+  const reasons: Reasons = [];
+  const need: Need = (condition, inputPath, message) => { if (!condition) reasons.push({ inputPath, message }); };
+  const all = servedAreasM2.reduce((sum, area) => sum + area, bathroomsM2);
+  need(sameArea(all, house.areaM2), `${ROOMS}.floors`, `The rooms add up to ${all} m² and the house has ${house.areaM2} m². Each room has its own unit or is a bathroom.`);
+  need(bathroomsM2 > 0, `${ROOMS}.floors`, 'Declare the area of the bathrooms. When the units serve them too, declare installation.emitter.servedAreasM2 without rooms.');
+  for (const [index, { unitsM2 }] of rooms.floors.entries()) for (const { inputPath, message } of unitsM2.length === 0 ? [] : assessNonDuctedAirServedAreaEntries(unitsM2, 'HEATING')) {
+    reasons.push({ inputPath: `${ROOMS}.floors[${index}].unitsM2${inputPath}`, message });
+  }
+  for (const part of AIR_UNIT_HEATED_PARTS) need((part === 'bathrooms') === (electricHeaters[part] !== undefined), `${HEATERS}.${part}`,
+    part === 'bathrooms' ? 'The bathrooms need an electric heater.' : 'Only the bathrooms have a heater when each main room has its own unit. Several units that share rooms with a heater are not supported (AMB-114).');
+  if (reasons.length > 0) return { reasons };
+  const outcome = authorCompactAirToAir(heatPump, { ...emitter, servedAreasM2 } as CompactAirToAirEmitter, owner);
+  if ('reasons' in outcome) return outcome;
+  const { authored } = outcome, { spatialClass, ceilingBand, temporalControl } = authored.emitter;
+  const combined: AirUnitsWithBathroomHeatersEmitterInput = { kind: 'NON_DUCTED_AIR_UNITS_AND_BATHROOM_HEATERS', groupId: owner.groupId,
+    unit: { spatialClass, ceilingBand, temporalControl }, servedAreasM2, bathroomsM2,
+    heaters: { bathrooms: nativeHeater(electricHeaters.bathrooms!, 'bathrooms', house.id, owner.groupId) } };
+  return { authored: { ...authored, emitter: combined, conventions: besideHeaters(authored.conventions) } };
+}
+
+/** The units no longer serve the whole group, and their control stands one level deeper. */
+const besideHeaters = (conventions: CompactAirToAirAuthored['conventions']): CompactAirToAirAuthored['conventions'] =>
+  conventions.filter(({ outputPaths }) => !outputPaths.includes('thc.emitter.servedAreaRatio'))
+    .map(convention => ({ ...convention, outputPaths: convention.outputPaths.map(path => path.replace(/^(thc|dh)\.emitter\.temporalControl/, '$1.emitter.unit.temporalControl')) }));
+
 export type CompactAirUnitAuthored = Omit<CompactAirToAirAuthored, 'emitter'> & { emitter: DhAirGroupEmitterInput };
 
 /** Build the unit and its heaters. With no room outside part A the result is the house whose unit serves every room. */
-export function authorAirUnitWithHeaters({ heatPump, emitter, rooms, electricHeaters, heatingProgramming }: Installation, owner: CompactAirToAirOwner,
+export function authorAirUnitWithHeaters(installation: Installation, owner: CompactAirToAirOwner,
   house: { readonly id: string; readonly areaM2: number; readonly site: ExteriorBaseTemperatureSite & { readonly climateZone: string } }):
   { authored: CompactAirUnitAuthored } | { reasons: Reasons } {
+  const { heatPump, emitter, rooms, electricHeaters, heatingProgramming } = installation;
+  if (roomsHaveOwnUnits(rooms)) return authorRoomsWithOwnUnits(installation, rooms, owner, house);
   const partAM2 = rooms.floors.reduce((sum, floor) => sum + floor.partAM2, 0);
   const outcome = authorCompactAirToAir(heatPump, { ...emitter, servedAreasM2: [partAM2] } as CompactAirToAirEmitter, owner);
   if ('reasons' in outcome) return outcome;
@@ -181,18 +231,16 @@ export function authorAirUnitWithHeaters({ heatPump, emitter, rooms, electricHea
   try { resolveAirUnitWithHeaters(combined); }
   catch (error) { if (parts.length > 0) return { reasons: [{ inputPath: ROOMS, message: error instanceof Error ? error.message : String(error) }] }; }
   if (parts.length === 0) return { authored };
-  // The unit no longer serves the whole group, and its control stands one level deeper.
-  const conventions = authored.conventions.filter(({ outputPaths }) => !outputPaths.includes('thc.emitter.servedAreaRatio'))
-    .map(convention => ({ ...convention, outputPaths: convention.outputPaths.map(path => path.replace('.emitter.temporalControl', '.emitter.unit.temporalControl')) }));
-  return { authored: { ...authored, emitter: combined, conventions } };
+  return { authored: { ...authored, emitter: combined, conventions: besideHeaters(authored.conventions) } };
 }
 
 /** The useful area of each storey that an air/air installation names, for a drawing or a shape that knows the real one. */
-export function declaredAirFloors(installation: { readonly emitter?: CompactAirToAirEmitter | CompactLivingRoomUnit; readonly rooms?: CompactAirUnitRooms }):
+export function declaredAirFloors(installation: { readonly emitter?: CompactAirToAirEmitter | CompactLivingRoomUnit; readonly rooms?: CompactAirUnitRooms | CompactRoomsWithOwnUnits }):
   Array<{ level: CompactAirToAirFloor; areaM2: number; inputPath: string }> {
   const { rooms, emitter } = installation;
   if (rooms !== undefined) return !Array.isArray(rooms?.floors) ? [] : rooms.floors.flatMap((floor, index) => !isRecord(floor) ? [] : [{ level: floor.level,
-    areaM2: floor.partAM2 + floor.partBM2 + floor.bathroomsM2 + floor.outOfReachM2, inputPath: `${ROOMS}.floors[${index}]` }]);
+    areaM2: 'unitsM2' in floor ? floor.unitsM2.reduce((sum, area) => sum + area, floor.bathroomsM2) : floor.partAM2 + floor.partBM2 + floor.bathroomsM2 + floor.outOfReachM2,
+    inputPath: `${ROOMS}.floors[${index}]` }]);
   const floors = emitter?.twoStoreyPlacement?.floors;
   return !Array.isArray(floors) ? [] : floors.flatMap((floor, index) => !floor ? [] : [{ level: floor.level, areaM2: floor.areaM2,
     inputPath: `installation.emitter.twoStoreyPlacement.floors[${index}].areaM2` }]);
@@ -208,7 +256,7 @@ export function unmatchedRooms(installation: unknown, storeyAreasM2: readonly nu
   return undefined;
 }
 
-type Declared = { readonly rooms?: CompactAirUnitRooms; readonly electricHeaters?: CompactRoomHeaters } | undefined;
+type Declared = { readonly rooms?: CompactAirUnitRooms | CompactRoomsWithOwnUnits; readonly electricHeaters?: CompactRoomHeaters } | undefined;
 const declaredHeaters = (installation: Declared) => AIR_UNIT_HEATED_PARTS.flatMap(part => {
   const heater = installation?.electricHeaters?.[part];
   return heater === undefined ? [] : [{ part, heater }];
@@ -220,6 +268,7 @@ export const roomHeaterPaths = (installation: Declared, basis: CompactRoomHeater
 export function roomHeaterSources(installation: Declared, emitterPath: string): Array<readonly [string, string, string]> {
   const heaters = declaredHeaters(installation), rule = 'Explicit compact input: AMB-110 to AMB-115.';
   if (installation?.rooms === undefined || heaters.length === 0) return [];
-  return [[`${emitterPath}.storeys`, installation.rooms.source, rule], [`${emitterPath}.reach.partANeedW`, installation.rooms.source, rule],
+  const facts = roomsHaveOwnUnits(installation.rooms) ? ['servedAreasM2', 'bathroomsM2'] : ['storeys', 'reach.partANeedW'], { source } = installation.rooms;
+  return [...facts.map(fact => [`${emitterPath}.${fact}`, source, rule] as const),
     ...heaters.map(({ part, heater }) => [`${emitterPath}.heaters.${part}`, heater.source, rule] as const)];
 }

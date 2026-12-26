@@ -188,18 +188,20 @@ if (declaration) {
 | Hot-water tank and pipes in the heated volume | Kept: volume, loss coefficient by its status (§9.9.3, Eqs. 1766 to 1768), pipe length and diameter. A length left at the default is 6 m for 80 m² of useful area, or of living area in a file without one (Eq. 1729) |
 | Shutters | The one set of solar factors in the file is used for winter and summer conditions |
 | **Heating** | **Represented** by one electric emitter. Heating is never authorised in the adaptive comfort period, and DH is only counted there |
+| **Air conditioning** | **Represented** by a machine that never runs, because the method switches it off for DH (§13.5.3.1). Any kind is accepted here |
 | **The machine which heats the water** | **Represented** by an outdoor-air one which holds the tank at 55 °C. DH depends on what the tank and pipes lose indoors |
 
-The two represented services are `OTHER` in `actualEquipment` and are listed under `deviations` of the scenario. The declaration has no Th-C part, so asking it for Cep gives no figure.
+The represented services are `OTHER` in `actualEquipment` and are listed under `deviations` of the scenario. The declaration has no Th-C part, so asking it for Cep gives no figure.
 
-The blockers are: automatic shutters without their settings (`AUTOMATIC_SETTINGS`), other protections (`PROTECTION`, `MANUAL_ROLLER_BLIND`), `AUTOMATIC_OPENING`, `AIR_CONDITIONED`, `CEILING_FANS`, `UNRECOGNISED_CONTENT`, ventilation outside the table above (`VENTILATION_SYSTEM` for another kind, `VENTILATION_UNITS` for several units or outlets that differ or are not one for each home, `VENTILATION_VALUES`, `OVERRUN_CODE`, `AIR_INLET_TYPE`), `INERTIA_VALUES`, and hot water which does not come from one heat-pump tank in the heated volume for each home (`HOT_WATER_SYSTEM`, `HOT_WATER_VALUES`). What `importRsee` refuses is refused here too.
+The blockers are: automatic shutters without their settings (`AUTOMATIC_SETTINGS`), other protections (`PROTECTION`, `MANUAL_ROLLER_BLIND`), `AUTOMATIC_OPENING`, `CEILING_FANS`, `UNRECOGNISED_CONTENT`, ventilation outside the table above (`VENTILATION_SYSTEM` for another kind, `VENTILATION_UNITS` for several units or outlets that differ or are not one for each home, `VENTILATION_VALUES`, `OVERRUN_CODE`, `AIR_INLET_TYPE`), `INERTIA_VALUES`, and hot water which does not come from one heat-pump tank in the heated volume for each home (`HOT_WATER_SYSTEM`, `HOT_WATER_VALUES`). What `importRsee` refuses is refused here too.
 
 ## Import the installation, for Cep
 
-`importRseeEnergy(xml, options)` reads the same house once more, with its heating and hot water. It carries two kinds of installation, each the same in every home:
+`importRseeEnergy(xml, options)` reads the same house once more, with its heating and hot water. It carries three kinds of installation, each the same in every home:
 
 - an air/water heat pump on outdoor air which heats radiators and the hot-water tank, alone or beside [one electric emitter](choices-equipment.md) in other rooms (AMB-089);
-- electric heaters, with a heat pump water heater on outdoor or [extracted air](extract-water.md) (AMB-184).
+- electric heaters, with a heat pump water heater on outdoor or [extracted air](extract-water.md) (AMB-184);
+- a reversible air-to-air machine for heating and cooling, with units in every room or electric heaters in the bathrooms, and the same water heater (AMB-186).
 
 Its `declaration` gives DH, final energy, Cep and Cep,nr. As above, a house with a blocker has no `declaration`, and so no Cep. Nothing is represented by another system.
 
@@ -212,6 +214,8 @@ The options are those of `importRsee`, and `permitDepositDate` for a file which 
 | Emitter class for the start-up of the heat pump | As entered: 2 for radiators, or 3, the default of a water circuit (Tableau 216, [AMB-178](choices-equipment.md)) |
 | Electric emitter | Kept for one house, with its own generator. In a row it is refused. When the file attaches that generator to another building, the house gets one with the same power |
 | Electric heaters without a heat pump for the heating | Kept: variation, power and presence detection in each room (AMB-183). Heaters of different kinds in one home are refused |
+| Air-to-air machine | Kept: the measured part of its two tables or the pivots, limits, compressor, auxiliaries, and the programme for cooling. Refused: units with ducts, a machine for several homes, a machine that only heats or only cools |
+| Indoor units | Kept: variation in space and time, and their part of the floor. Each gives all the heat of its rooms. Units that share a room with a heater are refused ([AMB-114](choices-equipment.md)) |
 | Heat pump water heater | Kept: one measured point, or the declared or default pivot (§8.23.3), operating limits and auxiliaries. A machine with more measured points, with a compressor of variable speed or with ducts of its own fan is refused |
 | Extracted air for the water heater | Kept: resistance and place of the ducts, and the lowest temperature of the air behind the machine (AMB-184) |
 | Electric backup of the heating | Kept, after the heat pump |
@@ -223,7 +227,7 @@ The options are those of `importRsee`, and `permitDepositDate` for a file which 
 | Lighting | That of the method for a dwelling, 1 W/m², whatever the file writes |
 | Car parks of the project | Kept: places, levels, use, power of the light, hours of presence detection, fans (§§10.3 and 10.4, AMB-091 and AMB-092). Hours of detection for a part of the day are named as assumed: files print less light than such hours give. The house carries the part of its floor area in that of all zones of the project |
 
-The blockers are those of `importRseeSummer` and: `PERMIT_DATE`, `LATER_ENVELOPE` (a permit from May 2026), `HEATING_SYSTEM`, `HEATING_EMITTERS`, `HEATING_CIRCUIT`, `HEATING_PROGRAMME`, `HEAT_PUMP_VALUES`, `WATER_HEATER_VALUES`, `TANK_CONTROL`, `HOT_WATER_NETWORK`, `ELECTRICITY_PRODUCTION`, `SHARED_SERVICES`, `CAR_PARK_VALUES`, `PROJECT_AREAS` and `EQUIPMENT_VALUES`.
+The blockers are those of `importRseeSummer` and: `PERMIT_DATE`, `LATER_ENVELOPE` (a permit from May 2026), `AIR_CONDITIONED` (cooling other than by such units), `HEATING_SYSTEM`, `HEATING_EMITTERS`, `HEATING_CIRCUIT`, `HEATING_PROGRAMME`, `HEAT_PUMP_VALUES`, `WATER_HEATER_VALUES`, `TANK_CONTROL`, `HOT_WATER_NETWORK`, `ELECTRICITY_PRODUCTION`, `SHARED_SERVICES`, `CAR_PARK_VALUES`, `PROJECT_AREAS` and `EQUIPMENT_VALUES`.
 
 **What the project shares.** The method spreads the light and the fans of a car park over every zone of the project by floor area. The file must therefore give the use and the area of each zone, also of the buildings which are not imported. When one is missing, every house of the project gets the blocker `PROJECT_AREAS`. Lifts and escalators are not calculated: a house in a building with one gets `SHARED_SERVICES`. No real study with a ventilated car park has been set beside the result, and the report says so for such a file.
 
@@ -231,18 +235,27 @@ The blockers are those of `importRseeSummer` and: `PERMIT_DATE`, `LATER_ENVELOPE
 
 **Ouvrir une étude RE2020 · Open an RE2020 study**, behind the arrow beside the houses, says which file to ask for, and offers an example study to who does not have one. The file can also be dropped anywhere on the page. It is read in the browser and is not uploaded. When it holds several importable houses the page asks which one to open. For a row of houses described together, it says how many homes there are and that every figure is that of the whole.
 
+**Ce qui a été lu dans l’étude · What was read from the study** comes next, over the page. It says for each of the three figures whether the page can calculate its own, or what is not supported, by the name of the machines that the file describes. Then it asks for what the visitor can supply, and lists what is assumed or calculated otherwise than in the study, each with its value and the figures it touches: four lines in sight, the others and the whole report of the import behind a click. A file with nothing to ask or to report goes straight to its figures. One can go on without an answer, and the same sheet opens again from the page of the study.
+
+Two things are asked:
+
+- **The settings of automatic shutters**, when the file holds none: the illuminance threshold, the two temperature limits and, for a roller blind outside, the wind limit. Without them the shutters count as worked by hand in Bbio, and there is no DH or Cep of ours. The fields hold 20 000 lux, 26 °C and 25 °C and say that these are assumed. They were found by matching a daylight figure printed in real files, come from neither the method nor the files, and are not a regulatory value. There is no value to assume for the wind.
+- **The date of the permit**, when the file has none and a Cep comes of it. The field holds a date that is named as assumed. The rules are the same from January 2024 to April 2026.
+
+The answers go for the other houses of the same file too, also the choice to go on without one. The step then opens by itself only for a house that has something else to ask, or a figure that cannot be calculated where those before it had one. A file that is opened anew starts without answers.
+
+Nothing is applied until the visitor asks for it. From then on the picture says that it rests on settings that are assumed, or given on the page.
+
 The page keeps two sources apart and names each of them:
 
 - **The study.** The headline and the three tabs give the figures and ceilings printed in the file. They do not move with a setting of the page. A figure is under, level with or above its ceiling: the page draws no other conclusion. A figure that the file does not hold is said to be missing. When it holds none, the tab of Bbio gives our own, marked as such.
-- **Our calculation of the same envelope.** It stands under the Bbio of the study, on the same scale and by need. The ceiling is drawn on the bar of the study only. The pictures of the heat, the year under them and the calculation behind them are ours. For DH and Cep there is no such calculation, because the equipment is not imported: the page says so and leads to the same picture of the example house. Under each figure of the study stands what such a total can be made of, as blocks of one area: three summers for a DH (degrees × hours), two energies for a Cep (factor × kWh bought). None is said to be that of the study.
+- **Our calculation of the same house.** In each tab it stands under the figure of the study, on the same scale. The ceiling is drawn on the bar of the study only. The pictures, the year under them and the calculation behind them are ours, the same as for a house of the Atelier. DH and Cep use the equipment that [the import](#import-the-installation-for-cep) could read. When it cannot be calculated, the tab keeps the figures of the study and says precisely what is missing, without a picture of anything else.
 
-**Pourquoi deux Bbio ? · Why two Bbio figures?** gives the reasons for a difference: the weather year, what was read otherwise, and an independent calculation with [known differences](validation.md). Neither figure checks the other. With the Atelier's built-in weather the page says that they are not to be compared yet. With a file of the visitor it says, on the condition that this is the conventional year of the zone, either that a difference is a difference between the two calculations, or how many things are computed differently. The report, **Ce qui a été lu dans l’étude · What was read from the study**, lists them with their direction, and unrecognised content first.
+**Pourquoi deux Bbio ? · Why two Bbio figures?**, and the same for DH and Cep, gives the reasons for a difference: the weather year, what was read otherwise, and an independent calculation with [known differences](validation.md). Neither figure checks the other. With the Atelier's built-in weather the page says that they are not to be compared yet. With a file of the visitor it says, on the condition that this is the conventional year of the zone, either that a difference is a difference between the two calculations, or how many things are computed differently.
 
 The file holds surfaces and no plan. The house is therefore drawn unfolded: roof, four walls with their windows, and floor, with every area to scale. A wall goes to the nearest of four sides, which follow the direction of most walls. The proportions of a wall and the place of a window are not known. A door or window to an unheated space counts as wall, as in the heat budget, and the table gives its area. The table beside the picture gives areas and mean U-values next to those of the example house. In the heat picture a symbol stands for the house. It is the same for every study and shows no size, side, storey or number of windows.
 
-The example study is the pitched house of the library, written as an RSEE by the page itself. Its results are those of the Atelier, calculated when the page is built, so both figures come from one calculation and are nearly equal. The page says so. It is not a real study.
-
-When the house has automatic shutters and the file holds no controller settings, the page asks for the illuminance threshold and the two temperature limits and imports again with them. The fields start empty and nothing is applied until the visitor asks. The page offers 20 000 lux, 26 °C and 25 °C as a suggestion to accept: values found by matching a daylight figure printed in real files, which come from neither the method nor the files and are not a regulatory value. The verdict then lists the supplied settings in place of the manual approximation. An exterior roller blind stays approximated until its wind limit is given too.
+The example study is the pitched house of the library, written as an RSEE by the page itself, with an invented heat pump, tank and ventilation in the fields of that format. Its results are those of the Atelier, calculated from that same file when the page is built, so both figures are equal. The page says so. It is not a real study.
 
 The fabric of a study cannot be set in the page, so there is no list of settings for it.
 

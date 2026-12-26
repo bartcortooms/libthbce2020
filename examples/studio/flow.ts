@@ -16,6 +16,7 @@ import type { SymbolPart } from './house-symbol.ts'
 import type { Balance, Plan } from './losses.ts'
 import type { Colour } from './color.ts'
 import type { Sun } from './model-view.ts'
+import type { Seam } from './model.ts'
 import type { Offered } from './options.ts'
 
 /** Where a band meets the picture. The roof and the floor have a side of their own, whichever way their heat goes. */
@@ -86,6 +87,34 @@ function compass() {
     node: s('svg.compass', { viewBox: '-12 -12 24 24', 'aria-hidden': 'true' }, s('circle', { r: 11 }), needle),
     turn: (azimuth: number) => needle.setAttribute('transform', `rotate(${azimuth.toFixed(1)})`)
   }
+}
+
+/** Where a junction is, in words. */
+function seamName(kind: Seam) {
+  const edges = {
+      garage: L('Bord du garage sur le mur', 'Edge of the garage on the wall'),
+      sunspace: L('Bord de la véranda sur le mur', 'Edge of the sunspace on the wall'),
+      party: L('Rencontre avec la maison voisine', 'Where the house next door meets ours')
+    },
+    names: Record<Seam, string> = {
+      wallFloor: L('Jonction des murs et du sol', 'Where walls meet the ground floor'),
+      wallRoof: L('Jonction des murs et du toit', 'Where walls meet the roof'),
+      intermediateFloor: L('Jonction des murs et du plancher d’étage', 'Where walls meet the upper floor'),
+      outsideCorner: L('Angle de deux murs', 'Corner of two walls'),
+      insideCorner: L('Angle rentrant de deux murs', 'Inside corner of two walls'),
+      ridge: L('Faîtage', 'Ridge of the roof'),
+      lowerWallRoof: L('Jonction des murs et du toit bas', 'Where walls meet the lower roof'),
+      roofStep: L('Pied du mur de l’étage', 'Foot of the upper wall'),
+      garageEdge: edges.garage,
+      garageTop: edges.garage,
+      garageCeilingEdge: L('Bord du plancher au-dessus du garage', 'Edge of the floor over the garage'),
+      sunspaceEdge: edges.sunspace,
+      sunspaceTop: edges.sunspace,
+      partyWallCorner: edges.party,
+      partyWallRecess: edges.party,
+      partyWallStep: edges.party
+    }
+  return names[kind]
 }
 
 let azimuth = -34,
@@ -208,10 +237,32 @@ export function flowPicture({
     if (acts(id)) onPick(settings[id]!)
   }
   const colourOf = (value: number) => css(heat(0.06 + (0.8 * Math.max(0, value)) / densMax))
+  /** What a square metre of window loses: a junction is drawn as the strip of window that loses the same. */
+  function glazed() {
+    const panes = Object.entries(plan?.parts ?? {}).filter(([id]) => id.startsWith('window')),
+      area = panes.reduce((sum, [, item]) => sum + item.area, 0)
+    return area ? panes.reduce((sum, [id, item]) => sum + dens[id] * item.area, 0) / area : undefined
+  }
   const lost = (value: number) => n(value, 0) + L(' kWh perdus par m²', ' kWh lost per m²')
 
+  function seamWords(kind: Seam) {
+    const wide = n(100 * plan!.shape!.seams![kind]!, 0)
+    return h(
+      'div',
+      h('b', seamName(kind)),
+      h(
+        'div',
+        L(
+          `Perd autant qu’une fenêtre large de ${wide} cm sur toute sa longueur`,
+          `Loses as much as a window ${wide} cm wide along all of it`
+        )
+      ),
+      acts('bridges') ? h('div.muted', L('Cliquez pour changer', 'Click to change')) : null
+    )
+  }
   /** What is known of a part of the house, beside the pointer. */
   function partWords(id: string) {
+    if (id.startsWith('bridge:')) return seamWords(id.slice(7) as Seam)
     const key = partOf(id),
       source = sourceOf(dens, id),
       value = dens[source],
@@ -294,7 +345,7 @@ export function flowPicture({
         'The house. Left and right arrows turn it, Enter on a part changes it.'
       ),
       paint(id) {
-        const value = dens[sourceOf(dens, id)]
+        const value = partOf(id) === 'bridges' ? glazed() : dens[sourceOf(dens, id)]
         return {
           label: pathNames(false, false)[partOf(id)] + (value === undefined ? '' : ', ' + lost(value)),
           colour: value === undefined ? palette.card : colourOf(value)

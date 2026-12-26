@@ -12,7 +12,8 @@ import { openSheet, whichSheet } from './open.ts'
 import { saveSheet } from './save.ts'
 import { jsonSheet, pasteSheet } from './declaration.ts'
 import { weatherSheet } from './weather-sheet.ts'
-import { readTitle, studySheet } from './rsee.ts'
+import { readTitle } from './rsee.ts'
+import { studySheet } from './study-step.ts'
 import type { Child } from './dom.ts'
 import type { Computed, Run, Sheet } from './types.ts'
 import type { PreparedClimateSource } from '../../dist/index.js'
@@ -214,6 +215,10 @@ export function bindSheet() {
   const dialog = el('sheet') as HTMLDialogElement
   dialog.addEventListener('close', () => {
     if (sheets[state.sheet]) go({ sheet: '' })
+    // The keyboard goes back to what opened the sheet. Where that is gone, as after a file, it goes to the headline.
+    setTimeout(() => {
+      if (!dialog.open && document.activeElement === document.body) el('headline')?.focus({ preventScroll: true })
+    })
   })
   dialog.addEventListener('click', event => {
     if (event.target === dialog) dialog.close()

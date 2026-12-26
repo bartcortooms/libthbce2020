@@ -3,9 +3,9 @@
  * Report errors at the component paths supplied by the caller.
  */
 import type { Building } from '../core/building/types.js';
-import { requireAirUnitWithHeaters, type AirUnitWithHeatersEmitterInput } from '../core/thermal-model/air-unit-with-heaters.js';
+import { requireAirUnitWithHeaters, type AirUnitsAndHeatersEmitterInput } from '../core/thermal-model/air-unit-with-heaters.js';
 import { assessAirToAirHeatPumpDeclaration, type AirToAirHeatPumpGenerator } from '../core/generation/air-to-air-heat-pump.js';
-import { assessAirToAirCoolingDeclaration } from '../core/generation/air-to-air-cooling.js';
+import { assessAirToAirCoolingDeclaration, type AirToAirReversibleGenerator } from '../core/generation/air-to-air-cooling.js';
 import { assessNonDuctedAirServedAreaEntries, dhSingleAirEmitterStrayKeys, nonDuctedAirServedAreaSumIssue, resolveDhSingleAirEmitter,
   type DhSingleAirEmitterInput } from '../core/thermal-model/dh-heating-emission.js';
 import type { DhInstalledReversibleAirToAirHpCooling } from '../simulation/dh-cooling-context.js';
@@ -75,8 +75,8 @@ export function requireAirEmitterDeclaration(value: unknown, prefix: string, gro
   }
 }
 
-/** AMB-110 to AMB-115: one air unit and the electric heaters beside it, against the group and the machine. */
-export function requireAirUnitWithHeatersDeclaration(emitter: AirUnitWithHeatersEmitterInput, generator: AirToAirHeatPumpGenerator, path: string,
+/** AMB-110 to AMB-115: the air units and the electric heaters beside it, against the group and the machine. */
+export function requireAirUnitWithHeatersDeclaration(emitter: AirUnitsAndHeatersEmitterInput, generator: AirToAirHeatPumpGenerator | AirToAirReversibleGenerator, path: string,
   group: AirToAirGroup & { readonly location: Building['location'] }): void {
   try { requireAirUnitWithHeaters(emitter, generator, { id: group.groupId, area: group.groupArea, climateZone: group.location.climateZone }); }
   catch (error) {

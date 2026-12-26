@@ -49,7 +49,6 @@ describe('reading what DH depends on from a study file', () => {
     expect(blockedBy('<Choix_PM_GPM>2<', '<Choix_PM_GPM>1<')).toEqual(['AUTOMATIC_SETTINGS'])
     expect(blockedBy('<Choix_PM_GPM>3<', '<Choix_PM_GPM>5<')).toEqual(['MANUAL_ROLLER_BLIND'])
     expect(blockedBy('<PM2>0<', '<PM2>1<')).toContain('PROTECTION')
-    expect(blockedBy('<Is_Climatise>0<', '<Is_Climatise>1<')).toContain('AIR_CONDITIONED')
     expect(blockedBy('<Has_Gestion_Auto_Ouverture>0<', '<Has_Gestion_Auto_Ouverture>1<')).toEqual(['AUTOMATIC_OPENING'])
     expect(blockedBy('<Type_Ventilation_Mecanique>0<', '<Type_Ventilation_Mecanique>1<')).toEqual(['VENTILATION_SYSTEM'])
     expect(blockedBy('<Cdep>2<', '<Cdep>1<')).toEqual(['OVERRUN_CODE'])

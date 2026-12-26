@@ -49,7 +49,7 @@ import type { HydraulicHeatingGenerationControl } from '../core/generation/hydra
 import type { SharedAirWaterHeatPumpDeclaration } from '../core/generation/shared-air-water-heat-pump.js';
 import { compactInstalledFans, validateCompactCeilingFan, captureCompactCeilingFanEnsemble, type CapturedCeilingFanEnsemble, type CompactCeilingFan, type CompactCeilingFanEnsemble } from './compact-ceiling-fan.js';
 import { DhCeilingFanEnsembleInputError, type DhCeilingFanInstallation } from '../core/thermal-model/dh-ceiling-fan-ensemble.js';
-import { authorAirUnitWithHeaters, hasRoomHeaters, roomHeaterPaths, roomHeaterSources, validateAirUnitWithHeaters, type CompactAirUnitAuthored, type CompactAirUnitRooms,
+import { authorAirUnitWithHeaters, hasRoomHeaters, roomHeaterPaths, roomHeaterSources, validateAirUnitWithHeaters, type CompactAirUnitAuthored, type CompactAirUnitRooms, type CompactRoomsWithOwnUnits,
   type CompactLivingRoomUnit, type CompactRoomHeaters } from './compact-air-unit-with-heaters.js';
 import { validateCompactAirToAirPlacement, type CompactAirToAirTwoStoreyPlacement } from './compact-air-to-air-placement.js';
 import { prepareIntegratedTankJouleBackup, type IntegratedTankJouleBackup } from '../core/thermal-model/indirect-tank-joule-backup.js';
@@ -612,10 +612,10 @@ export interface CompactAirToAirInstallation {
   ecsEmitter: EcsEmitterTechnical;
   domesticHotWater: CompactDirectJouleHotWater;
 }
-/** AMB-110 to AMB-115: one air unit in the living room, and electric heaters in the rooms that it does not heat alone. */
+/** AMB-110 to AMB-115: one air unit in the living room, or one in every main room, and electric heaters in the rooms that no unit heats alone. */
 export interface CompactAirUnitWithHeatersInstallation extends Omit<CompactAirToAirInstallation, 'emitter' | 'rooms' | 'electricHeaters'> {
   emitter: CompactLivingRoomUnit;
-  rooms: CompactAirUnitRooms;
+  rooms: CompactAirUnitRooms | CompactRoomsWithOwnUnits;
   electricHeaters: CompactRoomHeaters;
 }
 export interface CompactAirToAirInput<G extends CompactGeometry = CompactGeometry>

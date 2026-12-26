@@ -27,6 +27,17 @@ const yearOf = async (inputs, asked = {}) => {
   const house = declare(inputs)
   return { house, report: await simulate(prepare(house, await climateOf(inputs, house)), asked) }
 }
+/** The example study as the page reads it back from its file, which knows no ceilings: those are of the house itself. */
+async function studyYear(inputs) {
+  const { exampleFile } = await import('./studio/example-file.ts')
+  const { importRseeEnergy } = await import('../dist/index.js')
+  const { declaration, blockers } = importRseeEnergy(exampleFile())
+  if (!declaration) throw new Error('The example study cannot be calculated: ' + blockers.map(({ code }) => code))
+  return printedBy(
+    await simulate(prepare(declaration, await climateOf(inputs, declaration))),
+    figuresOf((await yearOf(inputs)).report).limits
+  )
+}
 
 /** The whole year of a house, as the worker of the page would give it, and as the page reads it: see studio/opening.ts. */
 async function wholeYear(inputs) {
@@ -57,8 +68,8 @@ async function wholeYear(inputs) {
 }
 
 /** What the example study prints: the year of its house, as the file of a study gives it. */
-function printedBy({ bbio, ...report }) {
-  const { values, limits } = figuresOf({ bbio, ...report }),
+function printedBy({ bbio, ...report }, limits) {
+  const { values } = figuresOf({ bbio, ...report }),
     { components } = bbio.detail
   return {
     bbio: values.bbio,
@@ -76,7 +87,7 @@ function printedBy({ bbio, ...report }) {
 }
 const kinds = {
   figures: async inputs => figuresOf((await yearOf(inputs)).report),
-  study: async inputs => printedBy((await yearOf(inputs)).report),
+  study: studyYear,
   opening: wholeYear
 }
 parentPort.on('message', async ({ kind, name, inputs }) => {

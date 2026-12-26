@@ -11,7 +11,7 @@
 import { type Celsius, type Watts, type WattHours, hours, wattHours, watts } from '../../utils/units.js';
 import {
   type HeatingMatrixSpec, type IdleRatioInput, type CompressorControl, type MeasuredPerformanceStatus,
-  type PerformanceCellProvenance, type ConventionalHeatingPerformance, prepareHeatingMatrix,
+  type PerformanceCellProvenance, type ConventionalHeatingPerformance, type MeasuredHeatingCells, prepareHeatingMatrix,
   prepareHeatingControl, validateOperatingLimits, calculateHeatingHourCore, pivotCell,
 } from './heating-thermodynamic-matrix.js';
 
@@ -47,7 +47,9 @@ export const AIR_AIR_HEATING_MATRIX: HeatingMatrixSpec = Object.freeze({
   mode: 'HEATING', label: LABEL, figure: 'Figure 118', copTable: 'Table 154',
   upstreamC: Object.freeze([-15, -7, 2, 7, 20]), downstreamC: Object.freeze([5, 10, 15, 20, 25]),
   upstreamAxisKey: 'outdoorAirTemperaturesC', downstreamAxisKey: 'indoorAirTemperaturesC',
-  pivotRow: 3, pivotColumn: 3, valUtilMax: 3.5, defaultPivotCop: 2.8,
+  pivotRow: 3, pivotColumn: 3, valUtilMax: 3.5, defaultPivotCop: 2.8, chained: Object.freeze({ column: 0, from: 1 }),
+  // Tableau 153. The rows are 5 to 25 °C and the columns -15 to 20 °C, both from zero.
+  selections: Object.freeze({ downstream: [[3], [2, 3], [2, 3, 4], [1, 2, 3, 4], [0, 1, 2, 3, 4]], upstream: [[3], [1, 3], [1, 2, 3], [1, 2, 3, 4], [0, 1, 2, 3, 4]] }),
   defaults: Object.freeze({
     copDownstream: Object.freeze([1.3, 1.20, 1.10, 1, .9]),
     copUpstream: Object.freeze([.50 * .80, .50, .80, 1, 1.25]),
@@ -111,9 +113,9 @@ export interface AirToAirHeatPumpMeasuredGenerator extends AirToAirHeatPumpBase 
   readonly absorbedPowerW: readonly (readonly Watts[])[];
   readonly performanceStatus: readonly (readonly MeasuredPerformanceStatus[])[];
 }
-/** Statut_données_PC = 2: default or declared COP pivot with a real Pabs pivot at 7/20 °C. */
+/** Statut_données_PC = 2: default or declared COP pivot with a real Pabs pivot at 7/20 °C. Or 1 with a part of the table (Tableau 153). */
 export interface AirToAirHeatPumpConventionalGenerator extends AirToAirHeatPumpBase {
-  readonly performance: ConventionalHeatingPerformance;
+  readonly performance: ConventionalHeatingPerformance | MeasuredHeatingCells;
 }
 export type AirToAirHeatPumpGenerator = AirToAirHeatPumpMeasuredGenerator | AirToAirHeatPumpConventionalGenerator;
 
@@ -128,7 +130,7 @@ export interface PreparedAirToAirHeatPump {
   readonly usefulCop: readonly (readonly number[])[];
   readonly absorbedPowerW: readonly (readonly Watts[])[];
   readonly cellProvenance: readonly (readonly PerformanceCellProvenance[])[];
-  readonly inputPerformanceKind: 'FULL_MEASURED' | 'SOURCE_DEFAULT_COP' | 'DECLARED_COP';
+  readonly inputPerformanceKind: 'FULL_MEASURED' | 'SOURCE_DEFAULT_COP' | 'DECLARED_COP' | 'MEASURED_CELLS';
   readonly compressor: CompressorControl;
   readonly limits: AirToAirHeatingLimits;
   /** ✅ §8.23.3.6.1 Waux,0 = Taux × Pabs(4,4) (7/20 °C). */
@@ -180,7 +182,8 @@ const measuredKeys = ['outdoorAirTemperaturesC', 'indoorAirTemperaturesC', 'cop'
  */
 const BRANCH_KEYS = {
   performance: { SOURCE_DEFAULT_COP: ['kind', 'absorbedPowerPivotW', 'nominalHeatingPowerAt7W'],
-    DECLARED_COP: ['kind', 'declaredCopPivot', 'absorbedPowerPivotW', 'nominalHeatingPowerAt7W'] },
+    DECLARED_COP: ['kind', 'declaredCopPivot', 'absorbedPowerPivotW', 'nominalHeatingPowerAt7W'],
+    MEASURED_CELLS: ['kind', ...measuredKeys, 'nominalHeatingPowerAt7W'] },
   idleRatio: { SOURCE_DEFAULT: ['status'], CERTIFIED: ['status', 'ratio'], JUSTIFIED: ['status', 'ratio'] },
   compressor: { ON_OFF: ['kind', 'emitterTypology'], VARIABLE: ['kind', 'emitterTypology', 'continuous'] },
   continuous: { SOURCE_DEFAULT: ['status'], CERTIFIED: ['status', 'minimumLoadingRatio', 'copRatioAtMinimum'],
