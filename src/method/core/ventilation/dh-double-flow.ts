@@ -201,7 +201,7 @@ export function calculateDhDoubleFlowHour(system: DhDoubleFlowSystem, input: DhD
   const returnAfterFan = returnDuctOutlet + FAN_HEAT_FRACTION * extractFanW /
     (AIR_HEAT_CAPACITY * -extractFanMassKgPerS); // Eq474
   // No indirect humidification: Eqs484/485 keep this state unchanged.
-  // REQ-051. Section 6.3.3.4.6.4 is headed « Prise en compte de la
+  // AMB-168, REQ-051. Section 6.3.3.4.6.4 is headed « Prise en compte de la
   // sécurité antigel de l'échangeur (Is_antigel = 1) » and « L'algorithme n'est appelé qu'au cours
   // de la saison de chauffage effective ». This family is Is_antigel = 0, so the section, including
   // its « Si Is_antigel=0 … ε(h)=0 (509) » branch, is not executed: no frost bypass, no Eq506 threshold.
