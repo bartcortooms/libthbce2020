@@ -36,7 +36,7 @@ Each version says what it changes in **calculated results** and in **declaration
 
 ### Declarations and interface
 
-- **The comfort profiles for the sun on walls and bridges take flats** in one zone. `withComfortProfile` refused them before. No published result changes. ([the guide](docs/comfort-comparison.md))
+- **The comfort profiles for the sun on walls and bridges take flats** in one zone. `withComfortProfile` refused them before. The profile for bridges now keeps their summer solar factor, so its DH is higher. No published result changes. ([the guide](docs/comfort-comparison.md))
 - `simulate` takes `onIndicator`: Bbio, then DH, each with the ceilings of the house as soon as its year is complete. Results do not change. The Atelier shows them while it calculates the rest. ([the options](docs/api.md#request-a-calculation))
 - `importRseeSummer` has new notes, `GAS_BOILER`, `BOILER_READING` and `RADIATORS_REPRESENTED`, and a new blocker, `BOILER_VALUES`. The note `UNEQUAL_HOMES` is gone.
 - `generationControl` of a gas boiler takes `NETWORK_FOLLOWING` too, and its `hydraulic` takes every `flowControl`, `temperatureControl` and `pumpControl` of a heat pump. The outdoor law takes entered temperatures only.
