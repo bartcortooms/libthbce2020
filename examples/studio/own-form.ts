@@ -16,7 +16,7 @@ import { field } from './field.ts'
 import { drawn, h, show } from './live.ts'
 import { fold } from './controls.ts'
 import { L, language, n, upper } from './i18n.ts'
-import { adopt } from './house-list.ts'
+import { abandon, accept, adopt, isBlank, onScreen } from './house-list.ts'
 import { describe, draw, fromHere, go, state } from './store.ts'
 import { palette } from './color.ts'
 import { standHouse } from './standing.ts'
@@ -95,7 +95,7 @@ export function openMargins() {
 
 /** Another house to describe, from the start. */
 export function describeNew() {
-  adopt({ origin: 'described', name: '', content: 'described', inputs: describedInputs({}), files: {} })
+  adopt({ origin: 'described', name: '', content: 'described', inputs: describedInputs({}), files: {}, blank: true })
   go({ describing: true, drawing: false, panel: '', sheet: '' })
   scrollTo(0, 0)
 }
@@ -955,6 +955,7 @@ export function renderForm(root: HTMLElement) {
         type: 'button',
         'data-key': 'described',
         onclick: () => {
+          accept()
           go({ describing: false, sheet: '' })
           scrollTo(0, 0)
         }
@@ -994,6 +995,24 @@ export function renderForm(root: HTMLElement) {
               'A variant is on screen: what you change here holds for that one only.'
             )
           ),
+      isBlank(onScreen())
+        ? h(
+            'button.link',
+            {
+              type: 'button',
+              'data-key': 'abandon',
+              title: L(
+                'Rien n’est encore donné : il ne reste rien de cette maison.',
+                'Nothing is given yet: nothing stays of this house.'
+              ),
+              onclick: () => {
+                abandon()
+                scrollTo(0, 0)
+              }
+            },
+            L('Abandonner', 'Give up')
+          )
+        : null,
       done(L('Voir les résultats', 'See the results'))
     ),
     h(

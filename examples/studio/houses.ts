@@ -5,10 +5,11 @@ import { example, isExample } from './example-house.ts'
 import { el } from './dom.ts'
 import { useLayoutEffect, useRef, useState } from 'preact/hooks'
 import { h, part, show as put } from './live.ts'
-import { cross } from './controls.ts'
+import { cross, fold } from './controls.ts'
 import type { Child } from './dom.ts'
 import { L, n } from './i18n.ts'
-import { freshExample, show, putBack, onScreen, openHouses, removeHouse, rename } from './house-list.ts'
+import { forgetRemoved, freshExample, show, putBack, onScreen, openHouses, removeHouse, rename } from './house-list.ts'
+import { redo, undo, wordsOf } from './history.ts'
 import { state, go, draw, hush } from './store.ts'
 import { changesBetween } from './changes.ts'
 import { declare, defaults, houses, siteOfDeclaration } from './model.ts'
@@ -153,6 +154,11 @@ function shortNature({ inputs, start, study }: House) {
     ? L('modifié', 'changed')
     : L('à ', 'in ') + cityOf(inputs.zone)
 }
+const placeAndSize = (house: House) => (isDescribed(house.inputs) ? measureOf(house.inputs) : natureOf(house))
+/** The browser does not keep it, and it is in no file. */
+const isUnsafe = ({ id }: House) => state.unsafe.includes(id)
+const isOfFlats = (house: House) => flatsOf(declare(house.inputs)) !== undefined
+const notKept = (house: House) => L(isOfFlats(house) ? 'non gardé' : 'non gardée', 'not kept')
 /** The box for a new name, in the place of the old one. Enter or the button takes the name, Escape leaves it as it was. */
 const Naming = ({ house, done }: { house: House; done: () => void }) => {
   const box = useRef<HTMLInputElement>(null),
@@ -204,6 +210,62 @@ const tool = (key: string, words: string, house: House, then: () => void, sign: 
       onclick: then
     },
     sign
+  )
+/** Whether the list is found again tomorrow. It is only said where it is so. */
+function keptWords(blocks: boolean) {
+  const e = blocks ? '' : 'e'
+  if (state.unkept === 'all')
+    return L(
+      'Votre navigateur ne garde rien ici. Enregistrez dans un fichier ce que vous voulez retrouver.',
+      'Your browser keeps nothing here. Save to a file what you want to find again.'
+    )
+  if (state.unkept)
+    return L(
+      `Ce navigateur n’a plus de place : ce qui est « non gardé${e} » disparaît avec cet onglet.`,
+      'This browser has no room left: what is “not kept” goes with this tab.'
+    )
+  return L(`Gardé${e} dans ce navigateur. Rien n’est envoyé.`, 'Kept in this browser. Nothing is sent.')
+}
+/** Taken off the list by mistake, or missed later: from here it comes back as it was. */
+const Removed = ({ close }: { close: () => void }) =>
+  fold(
+    'removed',
+    L(`Retirées récemment (${state.removed.length})`, `Recently removed (${state.removed.length})`),
+    () => [
+      h(
+        'ul.removedHouses',
+        state.removed.map(({ house }) =>
+          h(
+            'li',
+            { key: String(house.id) },
+            h('span', h('b', nameOf(house)), h('small', placeAndSize(house))),
+            h(
+              'button.link',
+              {
+                type: 'button',
+                'data-key': 'back-' + house.id,
+                'aria-label': L('Remettre : ', 'Put back: ') + nameOf(house),
+                onclick: () => {
+                  close()
+                  putBack(house.id)
+                  toHeadline()
+                }
+              },
+              L('Remettre', 'Put back')
+            )
+          )
+        )
+      ),
+      h(
+        'p.keptHere',
+        state.unkept ? null : L('Elles restent 30 jours. ', 'They stay for 30 days. '),
+        h(
+          'button.link',
+          { type: 'button', 'data-key': 'forget-removed', onclick: forgetRemoved },
+          L('Les effacer maintenant', 'Erase them now')
+        )
+      )
+    ]
   )
 /** The list, built when it is open: every house has its drawing. */
 const HouseList = ({ close }: { close: () => void }) => {
@@ -274,7 +336,7 @@ const HouseList = ({ close }: { close: () => void }) => {
           h(
             'span',
             h('b', nameOf(house)),
-            h('small', isDescribed(house.inputs) ? measureOf(house.inputs) : natureOf(house))
+            h('small', placeAndSize(house), isUnsafe(house) ? h('span.unkept', ' · ' + notKept(house)) : null)
           )
         ),
         tools(house),
@@ -293,7 +355,7 @@ const HouseList = ({ close }: { close: () => void }) => {
               )
             )
       )
-  const blocks = own.some(({ inputs }) => flatsOf(declare(inputs)) !== undefined)
+  const blocks = own.some(isOfFlats)
   return h(
     'div.menu.houseList',
     h('ul', { 'aria-label': L('L’exemple', 'The example') }, row(first)),
@@ -321,15 +383,8 @@ const HouseList = ({ close }: { close: () => void }) => {
         h('small', L('Une étude RE2020, une maison enregistrée ou un plan', 'An RE2020 study, a saved house or a plan'))
       )
     ),
-    own.length
-      ? h(
-          'p.keptHere',
-          L(
-            `Gardé${blocks ? '' : 'e'} dans ce navigateur. Rien n’est envoyé.`,
-            'Kept in this browser. Nothing is sent.'
-          )
-        )
-      : null
+    state.removed.length ? part(Removed, { key: 'removed', close }) : null,
+    own.length ? h('p.keptHere', { class: state.unkept ? 'unkept' : '' }, keptWords(blocks)) : null
   )
 }
 /** The house on screen, which opens the list of all of them. */
@@ -348,7 +403,7 @@ const HouseMenu = () => {
         'span',
         h('span.unseen', L('À l’écran : ', 'On screen: ')),
         h('b', called(house).short),
-        h('small', shortNature(house))
+        isUnsafe(house) ? h('small.unkept', notKept(house)) : h('small', shortNature(house))
       )
     ),
     open
@@ -406,32 +461,60 @@ const note = (words: Child, close: () => void, act?: [words: string, act: () => 
       L('Fermer ce message', 'Close this message')
     )
   )
-/** What was removed, with the way back, or that a reload found the houses again. It stays until something else happens. */
+/** What was done, with the way back, or that a reload found the houses again. It stays until something else happens. */
 function toldNote() {
   const { told } = state
   if (!told) return null
-  if (told.what === 'restored')
-    return note(
-      state.house
-        ? L('Page rechargée : votre maison a été retrouvée.', 'Page reloaded: your house was found again.')
-        : L('Page rechargée : vos changements ont été retrouvés.', 'Page reloaded: your changes were found again.'),
-      hush
-    )
-  if (told.what === 'varied') return note(told.words, hush, [L('Annuler', 'Undo'), putBack])
-  const { house } = told
-  return note(
-    house.id
-      ? [L('Retirée de la liste : ', 'Removed from the list: '), h('b', nameOf(house)), '.']
-      : L('L’exemple est repris du début, sans vos changements.', 'The example starts again, without your changes.'),
-    hush,
-    [
-      L('Annuler', 'Undo'),
-      () => {
-        putBack()
-        if (told.shown) toHeadline()
-      }
-    ]
-  )
+  const back: [string, () => void] = [
+    L('Annuler', 'Undo'),
+    () => {
+      const shown = state.house
+      undo()
+      if (state.house !== shown) toHeadline()
+    }
+  ]
+  switch (told.what) {
+    case 'restored':
+      return note(
+        state.house
+          ? L('Page rechargée : votre maison a été retrouvée.', 'Page reloaded: your house was found again.')
+          : L('Page rechargée : vos changements ont été retrouvés.', 'Page reloaded: your changes were found again.'),
+        hush
+      )
+    case 'varied':
+      return note(told.words, hush, back)
+    case 'elsewhere':
+      return note(
+        L('Cette maison vient de changer dans un autre onglet : ', 'This house was just changed in another tab: ') +
+          wordsOf(told.step!) +
+          '.',
+        hush,
+        [L('Reprendre la version d’avant', 'Take back the version before'), undo]
+      )
+    case 'taken':
+      return note(
+        L(
+          'Cette maison a été retirée de la liste dans un autre onglet. Elle reste ici tant que vous la regardez.',
+          'This house was removed from the list in another tab. It stays here for as long as you look at it.'
+        ),
+        hush
+      )
+    case 'undone':
+      return note(L('Annulé : ', 'Undone: ') + wordsOf(told.step!) + '.', hush, [L('Rétablir', 'Redo'), redo])
+    case 'redone':
+      return note(L('Rétabli : ', 'Redone: ') + wordsOf(told.step!) + '.', hush, back)
+    case 'removed':
+      return note(
+        told.house.id
+          ? [L('Retirée de la liste : ', 'Removed from the list: '), h('b', nameOf(told.house)), '.']
+          : L(
+              'L’exemple est repris du début, sans vos changements.',
+              'The example starts again, without your changes.'
+            ),
+        hush,
+        back
+      )
+  }
 }
 /** Closed by the visitor for this much. More to lose is said again. */
 let heard: typeof state.unkept = ''
@@ -441,10 +524,15 @@ function unkeptNote() {
   if (!unkept) heard = ''
   if (!unkept || unkept === heard) return null
   return note(
-    L(
-      'Votre navigateur ne peut rien garder ici : si la page se recharge ou se ferme, votre maison est perdue. Enregistrez-la dans un fichier.',
-      'Your browser cannot keep anything here: if the page reloads or closes, your house is lost. Save it to a file.'
-    ),
+    unkept === 'all'
+      ? L(
+          'Votre navigateur ne peut rien garder ici : si la page se recharge ou se ferme, votre maison est perdue. Enregistrez-la dans un fichier.',
+          'Your browser cannot keep anything here: if the page reloads or closes, your house is lost. Save it to a file.'
+        )
+      : L(
+          'Votre navigateur n’a plus de place : ce que vous avez changé est perdu si vous fermez cet onglet. Enregistrez-le dans un fichier.',
+          'Your browser has no room left: what you changed is lost if you close this tab. Save it to a file.'
+        ),
     () => (heard = unkept),
     [L('Enregistrer', 'Save'), () => go({ sheet: 'save' })]
   )

@@ -13,6 +13,7 @@ import { catchDrops, restoreFromLink } from './studio/open.ts'
 import { keepLater, keepOnLeaving, restoreSession } from './studio/session.ts'
 import { renderTop, renderVerdict, renderTabs } from './studio/head.ts'
 import { renderToast } from './studio/houses.ts'
+import { bindUndo, record } from './studio/history.ts'
 import { renderStage, renderBusy } from './studio/stage.ts'
 import { renderSide } from './studio/side.ts'
 import { renderNumbers } from './studio/numbers.ts'
@@ -50,6 +51,8 @@ function everything() {
   wantRecord(state.near === 2)
   closeTerm()
   letGo()
+  record()
+  renderTop()
   for (const [id, act] of parts) safely(id, act)
   keepStep()
   keepLater()
@@ -67,7 +70,6 @@ on('language', () => {
   el('skip').textContent = L('Aller à l’image', 'Go to the picture')
   el('tabs').setAttribute('aria-label', L('Les trois résultats', 'The three results'))
   el('foot').setAttribute('aria-label', L('Réglages', 'Settings'))
-  renderTop()
   draw()
 })
 on('progress', renderBusy)
@@ -138,6 +140,7 @@ function start() {
   bindLight()
   bindSheet()
   bindTerms()
+  bindUndo()
   setLanguage(language())
   dress()
   // A reload prefers what this tab held to the link it came from. Another link adds its house.

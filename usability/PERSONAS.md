@@ -98,8 +98,8 @@ not "gimmicky". His standing rules, in his words or close to them:
 ## What they share
 
 - Nobody has an account and nothing is saved unless they ask, with one exception: the browser
-  keeps the open houses of a tab until that tab is closed, so that a reload loses nothing. A
-  first visit and a return visit in a new tab look the same.
+  keeps the list of their houses on their device, so that nothing is lost by closing the page or
+  by a slip. A first visit and a return visit in a new tab open the same example.
 - Nobody types their real house in on a first visit. They start from the example and change it.
 - The three figures and their ceilings are the anchor. Everything else on the page explains one
   of them.
