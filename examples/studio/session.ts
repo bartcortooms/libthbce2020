@@ -5,6 +5,7 @@ import { changesBetween } from './changes.ts'
 import { isExample } from './example-house.ts'
 import { firstMark, holdsWork, newId, openHouses, reopen, takeIn } from './house-list.ts'
 import { isDeclaration, isDescribed } from './house-kind.ts'
+import { dropYear, keepYear } from './kept-year.ts'
 import { draw, firstHouse, firstOf, opening, state } from './store.ts'
 import { contentOf, jsonOf } from './rsee.ts'
 import { untouched } from './houses.ts'
@@ -190,6 +191,7 @@ function keep(): typeof state.unkept {
     // Nothing to find again: the page opens as it does for anybody.
     if (!own.length && untouched(houses.find(({ id }) => !id)!)) {
       sessionStorage.removeItem(key)
+      dropYear()
       return ''
     }
     // Where there is no list, this tab keeps them all.
@@ -200,7 +202,16 @@ function keep(): typeof state.unkept {
         house: state.house,
         houses: here.map(house => write(house, state))
       }
-    sessionStorage.setItem(key, JSON.stringify(session))
+    const text = JSON.stringify(session)
+    try {
+      sessionStorage.setItem(key, text)
+    } catch {
+      // The house matters more than its year, which can be calculated again.
+      dropYear()
+      sessionStorage.setItem(key, text)
+    }
+    // A house on trial comes back as a question, on the house before it.
+    void keepYear(state.run)
     return ''
   } catch {
     // An older copy would bring back a house that has changed since.

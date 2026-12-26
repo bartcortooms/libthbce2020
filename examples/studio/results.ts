@@ -4,6 +4,7 @@ import { createWorker } from '../studio-worker-factory.ts'
 import { signature } from './options.ts'
 import { spareWorkers } from './screen.ts'
 import { isDeclaration } from './house-kind.ts'
+import { isWhole, whole } from './whole.ts'
 import type { Answer, Figure, Figures, Inputs, Request, WeatherFiles } from './types.ts'
 
 /** The figures of a house. A list on one figure needs no other, so a year can be known in part. */
@@ -71,6 +72,7 @@ export function want(probes: Probe[], by: Means) {
 /** Gives every free worker its next probe. */
 export function resume() {
   if (!means || means.busy()) return
+  if (!isWhole()) return void whole().then(resume)
   clearTimeout(resting)
   const idle = [...crew].filter(([, name]) => name === undefined).map(([worker]) => worker)
   for (;;) {

@@ -8,6 +8,7 @@ import { remember } from './results.ts'
 import { L } from './i18n.ts'
 import { openYears } from './weather.ts'
 import { plainCsv, sourceOf } from './weather-file.ts'
+import { whole } from './whole.ts'
 import type { Answer, Figure, HourRecord, Inputs, Request, Run, Site, WeatherFiles } from './types.ts'
 import type { DesignInput, Progress } from '../../dist/index.js'
 
@@ -144,6 +145,8 @@ const climateFile = async (file: File) => {
 }
 /** The request for one annual run, or a sentence that says which file is missing. */
 export async function request(inputs: Inputs, files: WeatherFiles): Promise<Request> {
+  // Whoever asks starts a worker next, and its code is in the last part of the page.
+  await whole()
   const house = declare(inputs),
     shell = isShell(house as DesignInput) || isExpanded(house)
   if (inputs.climate === 'csv') {

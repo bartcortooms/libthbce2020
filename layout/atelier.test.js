@@ -2046,6 +2046,50 @@ describe('A reload', () => {
       await close()
     }
   })
+  it(
+    'shows the changed example at once after a reload, but not the year of another version',
+    { timeout: 60000 },
+    async () => {
+      const { page, errors, close } = await visit(widths[2])
+      await page.addInitScript(() => {
+        window.workers = 0
+        const Real = Worker
+        window.Worker = class extends Real {
+          constructor(...of) {
+            super(...of)
+            // What is asked for first is the year on screen; the list of settings asks for its figures after that.
+            const send = this.postMessage.bind(this)
+            this.postMessage = message => {
+              if (message.type === 'run') window.workers++
+              send(message)
+            }
+          }
+        }
+      })
+      await choose(page, 'wall', 0)
+      await goOn(page)
+      await calculated(page)
+      await page.waitForFunction(() => sessionStorage.getItem('atelier.year'))
+      const figures = () => page.locator('.tabValue b').allInnerTexts(),
+        before = await figures()
+      await page.reload()
+      await calculated(page)
+      expect(await figures()).toEqual(before)
+      expect(await page.evaluate(() => window.workers)).toBe(0)
+      // The page of another version calculates the year itself.
+      await page.evaluate(() =>
+        addEventListener('pagehide', () =>
+          sessionStorage.setItem('atelier.year', sessionStorage.getItem('atelier.year').replace(/^[^\n]*/, 'another'))
+        )
+      )
+      await page.reload()
+      await calculated(page)
+      expect(await figures()).toEqual(before)
+      expect(await page.evaluate(() => window.workers)).toBe(1)
+      expect(errors).toEqual([])
+      await close()
+    }
+  )
   it('opens the list of houses that an earlier version of the page kept in this tab', { timeout: 60000 }, async () => {
     const { page, errors, close } = await visit(widths[2])
     await choose(page, 'wall', 0)
