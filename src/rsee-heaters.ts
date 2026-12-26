@@ -1,0 +1,144 @@
+// Electric heaters and a heat pump water heater of a study file, for Th-C (AMB-184).
+//
+// Every home has the same equipment. The heaters may be written once for all homes or once for each. The water heater is the tank
+// that the Th-D import has read, with the machine, the control and the electric element that Th-D only represents.
+import { alike, wholeFloor } from './rsee-row.js'
+import type { XmlNode } from './rsee-xml.js'
+import type { Records } from './rsee-records.js'
+import {
+  auxiliariesOf, emissionOf, generationOf, heaterName, limitsOf, pivotOf, positive, programmeOf, tables, tankControlOf, tanksOf,
+  type HotWater, type Installed, type Names, type Reading, type SummerStudy
+} from './rsee-equipment.js'
+import { meanHome } from './method/authoring/mean-home.js'
+import { prepareThermodynamicWaterHeaterHour, type ThermodynamicWaterHeaterSystem } from './method/simulation/thermodynamic-water-heater-tank-hour.js'
+
+/** The power of all heaters of a generation in kW, or undefined when it holds anything else. */
+function powerOf(records: Records, generation: XmlNode) {
+  const heaters = records.child(generation, 'Generateur_Collection')?.children ?? []
+  let power = 0
+  for (const heater of heaters) {
+    const count = records.number(heater, 'Rdim'), each = records.number(heater, 'Pmax')
+    if (heater.name !== heaterName || !positive(count) || !Number.isInteger(count) || !positive(each) || records.number(heater, 'Id_Fou_Gen') !== 1) return undefined
+    power += count * each
+  }
+  return tanksOf(records, generation).length || power === 0 ? undefined : power
+}
+
+type Emission = NonNullable<ReturnType<typeof emissionOf>>['emission'] & { readonly presenceDetection: 'NONE' | 'ROOM_BY_ROOM' }
+interface Plant { readonly emission: Emission, /** Of one home, W. */ readonly power: number, readonly heating: XmlNode, readonly water: XmlNode }
+
+/** What the heaters of the whole floor have in common: one record for all homes, or one for each. */
+function sharedEmission(records: Records, emitters: readonly XmlNode[], homes: number): Emission | undefined {
+  if ((emitters.length !== 1 && emitters.length !== homes) || !alike(emitters, 'Id_Dist_1re') || !wholeFloor(emitters.map(item => records.number(item, 'Rat_s_ch')))) return undefined
+  const read = emissionOf(records, emitters[0]!, 1), presenceDetection = (['NONE', 'ROOM_BY_ROOM'] as const)[records.number(emitters[0], 'detection_presence') ?? 0]
+  return read && presenceDetection && { ...read.emission, presenceDetection }
+}
+
+function plantOf({ records, approximated, blockers, homes }: Reading): Plant | undefined {
+  const index = records.number(records.building, 'Index'), all = records.list(records.input, 'Generation_Collection', 'Generation')
+  const own = all.filter(item => index !== undefined && records.number(item, 'Id_Bat') === index)
+  const emitters = records.list(records.group, 'Emetteur_Collection', 'Emetteur')
+  const emission = sharedEmission(records, emitters, homes)
+  if (!emission) return void blockers.add('HEATING_EMITTERS')
+  // A project may write one electric generation for the emitters of several buildings.
+  const found = emitters.map(item => generationOf(records, item, all)), generations = [...new Set(found)].filter(item => item !== undefined)
+  const powers = generations.map(item => powerOf(records, item)), water = own.filter(item => tanksOf(records, item).length > 0)
+  if (found.includes(undefined) || powers.includes(undefined) || (generations.length !== 1 && !alike(generations)) || water.length !== 1 ||
+      own.some(item => item !== water[0] && !generations.includes(item))) return void blockers.add('HEATING_SYSTEM')
+  if (generations.some(item => !own.includes(item))) approximated.add('SHARED_ELECTRIC_GENERATOR')
+  const total = powers.reduce<number>((sum, power) => sum + power!, 0)
+  return { emission, power: 1000 * total / homes, heating: generations[0]!, water: water[0]! }
+}
+
+function heatersOf({ mapped }: Reading, { emission, power }: Plant, { id, groupId }: Names) {
+  mapped.add('ELECTRIC_HEATERS')
+  if (emission.presenceDetection !== 'NONE') mapped.add('PRESENCE_DETECTION')
+  const generator = { kind: 'DIRECT_JOULE', generatorId: id + '-heater', generationId: id + '-heating-generation', groupId, service: 'HEATING', nominalPower: power }
+  return {
+    id: 'heating', kind: 'DIRECT_JOULE_HEATING', distribution: 'FICTITIOUS_LOSSLESS_ID_TYPE_0', generator,
+    emitter: { kind: 'CONVENTIONAL_SINGLE_JOULE', convectionCategory: 'WALL_RADIANT', ...emission, servedAreaRatio: 1, servedEnergyRatio: 1, localFans: 'NONE', backLoss: 'NONE' },
+    start: { thc: { carry: { ...generator, remainingEnergy: 0 }, undersizedHours: 0 } }
+  }
+}
+
+/** The two sorts of air of Tableau 147: how the source and the fields of the machine are named, and the column of the pivot. */
+const airs = {
+  1: { source: 1, field: 'Air_Eau_Ecs', column: 2, ecs: 'AIR_OUTDOOR_WATER_ECS', upstreamSource: 'EXTERIOR_AIR' },
+  2: { source: 3, field: 'Air_Extrait_Eau_Ecs', column: 3, ecs: 'AIR_EXTRACT_WATER_ECS', upstreamSource: 'EXTRACT_AIR' }
+} as const
+
+/** The path of the extracted air to the machine (Annexe III §6.5 and §8.26), of the one extraction of the house. */
+function extractedAirOf({ records, approximated }: Reading, air: XmlNode) {
+  const mouth = records.list(records.group, 'Bouche_Conduit_Collection', 'Bouche_Conduit')[0]
+  const system = records.list(records.zone, 'Ventilation_Mecanique_Collection', 'Ventilation_Mecanique')[0]
+  const resistance = records.amount(mouth, 'R_rep'), lowest = records.number(air, 'Tair_Lim'), space = records.number(system, 'Id_Et') ?? 0
+  const b = space === 0 ? 1 : records.amount(records.list(records.building, 'Espace_Tampon_Collection', 'Espace_Tampon_Non_Solarise')
+    .find(item => records.number(item, 'Index') === space), 'b_et_ns')
+  if (!system || records.number(air, 'Id_SF_Extraction') !== records.number(system, 'Index') || resistance === undefined || lowest === undefined || b === undefined) return undefined
+  approximated.add('EXTRACTED_AIR_PATH')
+  return { outsideDuctResistanceM2KPerW: resistance, ductAmbientReductionFactor: b, lowestOutletC: lowest }
+}
+
+/** One measured pair at the pivot, or no measurement at all. */
+function performanceOf(records: Records, machine: XmlNode, { field, column }: typeof airs[1 | 2]) {
+  const status = records.number(machine, 'Statut_Donnee')
+  if (status === 2) return pivotOf(records, machine, '')
+  const pivot = tables(records, machine, '')(4, column)
+  if (status !== 1 || !pivot || records.number(machine, 'Theta_Aval_' + field) !== 1 || records.number(machine, 'Theta_Amont_' + field) !== 1) return undefined
+  return { kind: 'MEASURED_PIVOT', status: pivot.status, copPivot: pivot.cop, absorbedPowerPivotW: pivot.watts }
+}
+
+/** The machine of the one tank and the air which feeds it, when it is a water heater of the kinds in `airs`. */
+function machineOf(records: Records, generation: XmlNode) {
+  const [tank] = tanksOf(records, generation), sources = records.child(tank, 'Source_Ballon_Base_Collection')?.children ?? [], machine = sources[0]
+  const kind = airs[records.number(machine, 'Sys_Thermo_Ecs') as 1 | 2], upstream = records.number(machine, 'Id_Source_Amont')
+  const air = records.list(generation, 'Source_Amont_Collection', 'Source_Amont').find(item => upstream !== undefined && records.number(item, 'Index') === upstream)
+  if (tanksOf(records, generation).length !== 1 || sources.length !== 1 || machine!.name !== 'Source_Ballon_Base_Thermodynamique_Elec' || !kind || !air ||
+      records.any(generation, 'Generateur_Collection') || records.number(machine, 'Rdim') !== 1 || records.number(generation, 'Pos_Gen') !== 1 ||
+      records.number(air, 'Id_Fl_Amont') !== 2 || records.number(air, 'Source_Amont_Air') !== kind.source) return undefined
+  return { tank: tank!, machine: machine!, kind, air }
+}
+
+function waterHeaterOf(reading: Reading, generation: XmlNode, { id }: Names, { system }: HotWater) {
+  const { records, mapped, approximated, blockers } = reading, found = machineOf(records, generation)
+  if (!found) return void blockers.add('HEATING_SYSTEM')
+  const { tank, machine, kind, air } = found, control = tankControlOf(reading, tank, id)
+  const performance = performanceOf(records, machine, kind), limits = limitsOf(records, machine, ''), idleRatio = auxiliariesOf(reading, machine, '')
+  const extractedAir = kind.source === 3 ? extractedAirOf(reading, air) : undefined
+  // A compressor that only runs or stands still, and a machine that adds no fan to that of the ventilation.
+  if (!performance || !limits || !idleRatio || (kind.source === 3 && !extractedAir) || !records.off(air, 'Pvent_Gaine') ||
+      records.number(machine, 'Valeur_Declaree_Defaut') !== 1 || records.number(machine, 'Fonctionnement_Compresseur') !== 2) return void blockers.add('WATER_HEATER_VALUES')
+  if (!control) return undefined
+  mapped.add('WATER_HEATER')
+  approximated.add('CONDENSER')
+  const { element, maximumTemperature, relativeHeight, controller } = control, backup = element ?? 'NONE'
+  return { ...system, backup,
+    tank: { ...system.tank, backup, maximumTemperature, condenser: { relativeHeight }, controller,
+      ...(element ? { kind: 'THERMODYNAMIC_WATER_HEATER_TANK_WITH_INTEGRATED_JOULE', productionType: 1 } : {}) },
+    generator: { ...system.generator, upstreamSource: kind.upstreamSource, ...(extractedAir ? { extractedAir } : {}), idleRatio,
+      ecs: { kind: kind.ecs, service: 'ECS', limits, performance } } } as unknown as ThermodynamicWaterHeaterSystem
+}
+
+/** The tank at the start as the calculation itself begins (AMB-062). Its losses of the hour before warm the rooms. */
+function startOf(system: ThermodynamicWaterHeaterSystem, study: SummerStudy) {
+  const home = meanHome(study.building).zones[0]!, { generatorId, generationId } = system.generator
+  const tank = prepareThermodynamicWaterHeaterHour(system, 'TH_C', { group: home.groups[0]!, usage: home.usage }).initialCheckpoint()
+  return { start: { thc: { carry: { generatorId, generationId, remainingEnergy: tank.unservedDrawCarry }, undersizedHours: 0, thermodynamicWaterHeater: tank } },
+    state: { recoveredWaterHeat: tank.recoveredForNextHour, previousWaterDraw: false } }
+}
+
+/** Electric heaters and a heat pump water heater in each home, or undefined after naming what is in the way. */
+export function heatersAndWaterOf(reading: Reading, names: Names, hotWater: HotWater): Installed | undefined {
+  const plant = plantOf(reading)
+  if (!plant) return undefined
+  const { records, blockers } = reading, heating = heatersOf(reading, plant, names)
+  const water = waterHeaterOf(reading, plant.water, names, hotWater), programme = programmeOf(reading, plant.heating)
+  if (records.number(plant.heating, 'Idraccord_Reseau_Gen') !== records.number(plant.water, 'Idraccord_Reseau_Gen')) return void blockers.add('HEATING_PROGRAMME')
+  if (!water || !programme) return undefined
+  return { programme, equipment: { heating: 'DIRECT_JOULE', domesticHotWater: 'HEAT_PUMP_STORAGE' }, services: { HEATING: 'heating', DOMESTIC_HOT_WATER: 'hot-water' },
+    described: ['Electric heaters', 'Water heater and its tank'],
+    start: study => {
+      const { start, state } = startOf(water, study)
+      return { components: [heating, { id: 'hot-water', kind: 'THERMODYNAMIC_WATER_HEATER', system: water, start }], state }
+    } }
+}
