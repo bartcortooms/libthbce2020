@@ -3,7 +3,8 @@
 import { el, fill, h, tooltip } from './dom.ts'
 import { isValid, made, show } from './live.ts'
 import { L } from './i18n.ts'
-import { ahead, backToShown, change, go, houseBefore, reference, retry, shown, stale, state } from './store.ts'
+import { backToShown, houseBefore } from './house-list.ts'
+import { ahead, change, go, reference, retry, shown, stale, state } from './store.ts'
 import { backTo } from './houses.ts'
 import { beforeAfter, beforeNote } from './before-after.ts'
 import { changeOver } from './changed.ts'
@@ -23,7 +24,7 @@ import { whyNodes } from './reasons.ts'
 import { endReplay } from './replay.ts'
 import { breadth, footOfScreen, isNarrow, phone, touch, within } from './screen.ts'
 import { fold } from './controls.ts'
-import { detailsUnder } from './head.ts'
+import { detailsUnder, uncounted } from './head.ts'
 import { studyLead, studyOnScreen, studyPicture, whosePicture } from './study.ts'
 import { adds } from './sum.ts'
 import { answerOver, changedHere } from './trial.ts'
@@ -166,8 +167,9 @@ function showCalculation(root: HTMLElement) {
 }
 export function renderStage() {
   drawStage()
-  const amounts = phone() && !state.describing ? detailsUnder() : null
-  if (amounts) el('image').append(...made(amounts))
+  if (!phone()) return
+  for (const under of [uncounted(), state.describing ? null : detailsUnder()])
+    if (under) el('image').append(...made(under))
 }
 /** In the place of the picture until a house has a year of its own. */
 function firstYear(root: HTMLElement) {

@@ -39,6 +39,7 @@ goes-to:
   tank-draw-through-an-exchanger > flow-of-hot-water-draws: 'Only the order in the hour'
   tank-draw-through-an-exchanger-with-a-separate-backup > exchanger-for-hot-water-in-an-hour: 'Only the order in the hour'
   tank-draw-through-an-exchanger-with-a-separate-backup > flow-of-hot-water-draws: 'Only the order in the hour'
+  tank-losses-of-two-sizes > tank-losses: 'It takes the place of a result of that component. The link at tank-totals is not made yet'
   tank-that-keeps-a-loop-warm > exchanger-for-hot-water-in-an-hour: 'It takes the place of a result of that component. The link is at tank-totals'
   tank-thermostat > tank-totals: 'Only named in the reason. It goes to the heater'
   tank-totals > joule-generator: 'It takes the place of a result of that component. The link is at the taker'
@@ -229,7 +230,8 @@ untaken:
       sun-and-sky-on-a-surface: [E_Dn, E_di]
       tank-draw-through-a-coil: [theta_sortie, Q_prel_1, Q_prel_2, Q_prel_3, Q_prel_4]
       tank-draw-through-a-coil-with-a-separate-backup: [theta_sortie, Q_prel_1, Q_prel_2, Q_prel_3, Q_prel_4]
-      tank-losses: [UA_S_util, U_z]
+      tank-losses: [U_z]
+      tank-losses-of-two-sizes: [U_z_bas, U_z_haut]
       tank-temperature-at-the-exchanger: [z_max_ech, hrel_rest]
       tank-that-keeps-a-loop-warm: [W_circ_prim_RB]
       tank-thermostat: [f_p, i_active_base]
@@ -376,6 +378,9 @@ untaken:
       tank-draw-through-a-coil-with-a-separate-backup: [Q_rest_ECS]
       tank-draw-through-an-exchanger-with-a-separate-backup: [Q_rest_ECS]
       tank-draw-with-a-separate-backup: [Q_rest_ECS]
+  - reason: 'tank-totals should take it, in the place of phi_pertes of tank-losses, for a tank whose backup does not warm half of it. how_to_use says so. That link is not made yet'
+    results:
+      tank-losses-of-two-sizes: [phi_pertes]
   - reason: 'It has a taker in words that a link cannot express. The meaning of the input there says so'
     results:
       results-of-an-air-handling-unit: [q_m_air_neuf]

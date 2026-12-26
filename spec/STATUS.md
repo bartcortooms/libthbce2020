@@ -3,11 +3,11 @@
 This page says how each component was checked. **Reader, reviewer and judge mean AI agents here**, language models of one family. They worked apart from each other, but they can share a mistake. No review by a person is recorded.
 
 <!-- checked: written by tools/coverage.py -->
-- **Read blind:** 355 of 356 components, all but demand-of-a-group-on-the-generators.
-- **Reviewed:** 355 of 356 components, all but reference-area.
-- **Planted errors:** the tests notice every one in 256 components. In the others the column says how many they miss.
-- **Implemented blind:** 354 of 356 components, all but electricity-of-one-machine and reference-area.
-- **Compared with the library in `src/`:** 120 components, some of them in part. For the other 236 the library has nothing to compare, or nobody compared.
+- **Read blind:** 357 of 358 components, all but demand-of-a-group-on-the-generators.
+- **Reviewed:** 355 of 358 components, all but reference-area, tank-losses-of-two-sizes and tank-zones-of-two-sizes.
+- **Planted errors:** the tests notice every one in 258 components. In the others the column says how many they miss.
+- **Implemented blind:** 356 of 358 components, all but electricity-of-one-machine and reference-area.
+- **Compared with the library in `src/`:** 120 components, some of them in part. For the other 238 the library has nothing to compare, or nobody compared.
 <!-- end -->
 
 **Not checked at all:**
@@ -333,6 +333,7 @@ The same house was also calculated with a machine that cools, with a buffer tank
 | [tank-draw-through-an-exchanger-with-a-separate-backup](components/tank-draw-through-an-exchanger-with-a-separate-backup.yaml) | 1793, 1796, 1883, 1894–1899, 1902–1904, 1914–1920, 1953 | One reader, 43 cases | Yes, then corrected | 0 of 236 | Python, agrees | Has none |
 | [tank-draw-with-a-separate-backup](components/tank-draw-with-a-separate-backup.yaml) | 1791–1792, 1799–1807, 1952–1953, 1956, 1985, 1999–2006, 2010 | One reader, 44 cases | Yes, then corrected | 0 of 363 | Python, agrees | Not compared |
 | [tank-losses](components/tank-losses.yaml) | 1766–1771, Table 282 | Several readers, 113 cases | Yes, twice, then corrected | 0 of 207 | Python, agrees | Agrees |
+| [tank-losses-of-two-sizes](components/tank-losses-of-two-sizes.yaml) | 1769–1771 | One reader, 10 cases | No | 0 | Python, agrees | Not compared |
 | [tank-temperature-at-the-exchanger](components/tank-temperature-at-the-exchanger.yaml) | 1781–1785 | One reader, 35 cases | Yes, then corrected | 0 of 764 | Python, agrees | Agrees |
 | [tank-that-keeps-a-loop-warm](components/tank-that-keeps-a-loop-warm.yaml) | 1883, 1906, 1909–1913 | One reader, 32 cases | Yes, then corrected | 0 of 306 | Python, agrees | Has none |
 | [tank-thermostat](components/tank-thermostat.yaml) | 1810–1815, 1819; repeats 1817–1818 | Several readers, 396 cases | Yes, three times, then corrected | 0 of 662 | Python, agrees | Agrees where compared: heat added in an hour without a draw |
@@ -342,6 +343,7 @@ The same house was also calculated with a machine that cools, with a buffer tank
 | [tank-totals-with-a-backup](components/tank-totals-with-a-backup.yaml) | 1960–1962; repeats 2060–2061, 2113–2115, 2137–2138, 2153–2154 | One reader, 8 cases | Yes, then corrected | 0 of 373 | Python, agrees | No counterpart found |
 | [tank-warmed-through-pipes](components/tank-warmed-through-pipes.yaml) | 1786–1789 | One reader, 70 cases | Yes, then corrected | 0 | Python, agrees | Not compared |
 | [tank-zones](components/tank-zones.yaml) | 1772–1773, 1776–1779, 1786 | Several readers, 466 cases | Yes, then corrected | 0 of 2,010 | Python, agrees | Agrees where it accepts the tank: warmest zone on top, below the maximum. Agrees on the heat of a backup |
+| [tank-zones-of-two-sizes](components/tank-zones-of-two-sizes.yaml) | 1772–1773, 1776, 1778–1779, 1786 | One reader, 41 cases | No | 0 | Python, agrees | Not compared |
 | [tanks-in-homes-on-a-mixed-network](components/tanks-in-homes-on-a-mixed-network.yaml) | 3169–3182 | One reader, 39 cases | Yes, then corrected | 0 of 3,593 | Python, agrees | Has none |
 | [temperature-of-a-generation](components/temperature-of-a-generation.yaml) | 980, 990, 993, 996, 1005, 1009–1010, 1012; repeats 1992, 1995, 1997 | One reader, 33 cases | Yes, then corrected | 0 of 114 | Python, agrees | Agrees for water. It does not calculate the average air of several groups |
 | [temperatures-of-the-cooling-pipes](components/temperatures-of-the-cooling-pipes.yaml) | 851, 863–871 | One reader, 28 cases | Yes, then corrected | 0 of 247 | Python, agrees | Has none |

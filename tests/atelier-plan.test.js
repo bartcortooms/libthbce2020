@@ -290,7 +290,7 @@ describe('One description for the questions and the plan', () => {
     cutCorner(plan, 1)
     settleOpenings(plan, room)
     const inputs = describedInputs(withPlan({ storeys: 'two' }, plan)),
-      session = { ...state, inputs, before: { inputs: { ...inputs, wall: 0.3 } } },
+      session = { ...state, inputs, start: { inputs: { ...inputs, wall: 0.3 } } },
       saved = snapshot(true, session)
     expect(readStudy(JSON.parse(JSON.stringify(saved)), true).current.own).toBe(inputs.own)
     const link = '#study=' + encodeURIComponent(JSON.stringify(saved))
@@ -831,7 +831,7 @@ describe('Ceiling fans', () => {
     expect(defaults.fans).toBe('none')
     expect(declare(defaults)).not.toHaveProperty('ceilingFanEnsemble')
     // A file of before the setting.
-    const saved = JSON.parse(JSON.stringify(snapshot(true, { ...state, inputs: defaults, before: undefined })))
+    const saved = JSON.parse(JSON.stringify(snapshot(true, { ...state, inputs: defaults, start: undefined })))
     delete saved.current.fans
     expect(readStudy(saved, true).current.fans).toBe('none')
   })
@@ -973,6 +973,60 @@ describe('Rooms open up to the slopes', () => {
   })
 })
 
+describe('A garage that leans against the house', () => {
+  const house = (garage, upper = '') =>
+      `e1000k.n800k.w1000k.s800k_w35_c1-100-500-400${garage}_gb0-300-240-215-0.w3-300-120-125-90${upper}`,
+    look = (garage, storeys = 'one', upper) => describedBy(describedInputs({ storeys, plan: house(garage, upper) })),
+    openings = '+0w-100-100-90-110+1g-130-240-200-0+2d-50-90-200-0'
+  it('is kept in the text of the plan, with its doors and windows', () => {
+    for (const text of ['.h230.l350.n', '.l', '.h230.l350.n~' + openings, '+', '.f' + openings])
+      expect(planText(readPlan(house(text)))).toBe(house(text))
+    expect(() => readPlan(house('.h230.l210'))).toThrow()
+    expect(() => readPlan(house('+4w-100-100-90-110'))).toThrow()
+  })
+  it('gives the library its walls and its roof, and covers the wall of the ground floor alone', () => {
+    const { garage } = look('.h230.l350').shape
+    expect(garage.heightM).toBe(3.5)
+    // The far wall, the two sides under the slope, and the slope. The house covers the higher wall.
+    expect(garage.outerM2).toBeCloseTo(5 * 2.3 + 4 * (2.3 + 3.5) + 5 * Math.hypot(4, 1.2), 6)
+    expect(look('.h230.l350', 'two').shape.garage.heightM).toBeCloseTo(2.8, 6)
+    // As before under a flat roof.
+    expect(look('.h230.f').shape.garage.outerM2).toBeCloseTo(13 * 2.3 + 20, 6)
+  })
+  it('changes no figure with its doors and windows, and shows them', () => {
+    const [bare, full] = ['.h230.l350', '.h230.l350' + openings].map(text => look(text))
+    expect(full.shape).toEqual(bare.shape)
+    const { garage } = describedMassing(full),
+      pieces = modelOf(describedMassing(full)).pieces,
+      // The garage stands to the right of the house, from x = 10 on.
+      middle = points => points.reduce((sum, [x]) => sum + x, 0) / points.length,
+      top = Math.max(
+        ...pieces.filter(({ points }) => middle(points) > 10.5).flatMap(({ points }) => points.map(p => p[2]))
+      )
+    expect(garage).toMatchObject({ height: 2.3, high: 3.5 })
+    // The roof lies on the walls: 0.24 m thick.
+    expect(top).toBeCloseTo(3.74, 6)
+    // One door for a car in four panels, and one for people.
+    expect(pieces.filter(({ stuff }) => stuff === 'door')).toHaveLength(5)
+    expect(modelOf(describedMassing(look('+'))).pieces.filter(({ stuff }) => stuff === 'door')).toHaveLength(0)
+  })
+  it('is refused in words where it cannot stand', () => {
+    const why = (garage, storeys = 'one', upper = '') => {
+      try {
+        look(garage, storeys, upper)
+      } catch (error) {
+        return error.message
+      }
+    }
+    expect(why('.h230.l350' + openings)).toBeUndefined()
+    expect(why('.h230.l350+1w-100-100-100-150')).toMatch(/plus haut que le mur/)
+    expect(why('.h230.l350+3w-100-100-90-110')).toMatch(/contre la maison/)
+    expect(why('.h230.l350+1w-100-100-90-110+1d-150-90-200-0')).toMatch(/même endroit/)
+    expect(why('.h230.l450', 'two', '_tw1-300-120-125-90')).toMatch(/derrière le toit/)
+    expect(why('.h230.l350', 'two', '_tw1-300-120-125-90')).toBeUndefined()
+  })
+})
+
 describe('A pergola before the windows', () => {
   const house = (pergola, openings = 'b0-300-240-215-0.w1-300-120-125-90') =>
       `e1000k.n800k.w1000k.s800k_w35${pergola}_g${openings}`,
@@ -1068,7 +1122,7 @@ describe('The floors of an older house', () => {
     const { slab, junctions } = envelopeOf(mine({ storeys: 'two' }))
     expect(slab.effectiveFloorResistance).toBe(4.49)
     expect([junctions.wallFloor.psiValue, junctions.intermediateFloor.psiValue]).toEqual([0.16, 0.26])
-    const saved = JSON.parse(JSON.stringify(snapshot(true, { ...state, inputs: mine({}), before: undefined })))
+    const saved = JSON.parse(JSON.stringify(snapshot(true, { ...state, inputs: mine({}), start: undefined })))
     delete saved.current.slab
     delete saved.current.joint
     expect(readStudy(saved, true).current).toMatchObject({ slab: 4.49, joint: 0.26 })
@@ -1204,7 +1258,7 @@ describe('The example that the page opens with', () => {
   })
   it('is known again from a file, and is an estimate as soon as an answer is open', () => {
     const { current } = readStudy(
-      JSON.parse(JSON.stringify(snapshot(true, { inputs: example, before: undefined, fig: 'dh', near: 0 }))),
+      JSON.parse(JSON.stringify(snapshot(true, { inputs: example, start: undefined, fig: 'dh', near: 0 }))),
       true
     )
     expect(isExample(current)).toBe(true)

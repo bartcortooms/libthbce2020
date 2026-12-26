@@ -87,19 +87,17 @@ import { wayTo } from '../examples/studio/why.ts'
 import { partsFor } from '../examples/studio/fall.ts'
 import { choices, exacts, groups, settingsOf, signature, wordsFor } from '../examples/studio/options.ts'
 import { linkOf, readLink, readStudy, snapshot } from '../examples/studio/studies.ts'
+import { adopt, openHouses, putBack, removeHouse } from '../examples/studio/house-list.ts'
+import { renumbered } from '../examples/studio/session.ts'
 import {
-  adopt,
   attempt,
   change,
   giveBack,
   go,
   keepTrial,
-  openHouses,
-  putBack,
-  removeHouse,
-  renumbered,
   startOf as houseOf,
-  state
+  state,
+  yearBefore
 } from '../examples/studio/store.ts'
 import { zones, siteOfZone, withHeatwave, openYears } from '../examples/studio/weather.ts'
 import { withSun } from '../examples/weather/sun.ts'
@@ -151,7 +149,7 @@ import { setLanguage } from '../examples/studio/i18n.ts'
 const baseline = { ...defaults, json: 'private draft left in editor' }
 const session = {
   inputs: { ...baseline, bay: 12 },
-  before: { inputs: baseline },
+  start: { inputs: baseline },
   fig: 'dh',
   near: 1,
   hour: 4936
@@ -570,7 +568,7 @@ describe('Atelier study files and links', () => {
       { ...baseline, climate: 'csv' },
       { ...baseline, example: 'custom', json: JSON.stringify(declare(defaults)) }
     ]) {
-      for (const variation of [{ inputs: input }, { before: { inputs: input } }]) {
+      for (const variation of [{ inputs: input }, { start: { inputs: input } }]) {
         const privateStudy = { ...session, ...variation }
         expect(() => snapshot(true, privateStudy)).toThrow()
         const file = snapshot(false, privateStudy)
@@ -743,11 +741,22 @@ describe('A change on trial', () => {
           terminate() {}
         }
       )
-    const start = { inputs: { ...defaults } },
+    const first = { ...defaults },
+      start = { inputs: first, files: {}, run: { inputs: first, files: {} } },
       inputs = { ...defaults, inertia: 5 },
       run = { inputs, files: {} }
     const begin = (bay = 16) => {
-      Object.assign(state, { inputs, files: {}, run, before: start, trial: undefined, busy: false, near: 0 })
+      Object.assign(state, {
+        inputs,
+        files: {},
+        run,
+        start,
+        trial: undefined,
+        busy: false,
+        error: '',
+        notice: '',
+        near: 0
+      })
       attempt('bay', { bay })
     }
     /** The year of the trial, as if the worker had answered. */
@@ -759,21 +768,21 @@ describe('A change on trial', () => {
     try {
       // Until its year is there, a trial leaves no trace in what is kept.
       begin()
-      expect(state).toMatchObject({ before: run, trial: { stage: 'run' } })
+      expect(state).toMatchObject({ start: { inputs, run }, trial: { stage: 'run' } })
       const kept = () => openHouses().find(house => house.id === state.house)
-      expect(kept()).toMatchObject({ inputs, run, before: start })
+      expect(kept()).toMatchObject({ inputs, run, start })
       giveBack()
-      expect(state).toMatchObject({ inputs, run, before: start, trial: undefined })
+      expect(state).toMatchObject({ inputs, run, start, trial: undefined })
       begin()
       land()
-      expect(state.before).toBe(run)
-      expect(kept()).toMatchObject({ inputs: { ...inputs, bay: 16 }, before: start })
+      expect(yearBefore()).toBe(run)
+      expect(kept()).toMatchObject({ inputs: { ...inputs, bay: 16 }, start })
       giveBack()
-      expect(state).toMatchObject({ inputs, run, before: start, trial: undefined })
+      expect(state).toMatchObject({ inputs, run, start, trial: undefined })
       begin()
       land()
       keepTrial()
-      expect(state.before).toBe(start)
+      expect(state.start).toBe(start)
       expect(state.inputs).toEqual({ ...inputs, bay: 16 })
       // Another choice of the same setting takes the place of the first, and starts from the same house.
       begin()
@@ -793,7 +802,7 @@ describe('A change on trial', () => {
       change({ filing: '' })
       change({ zone: 'H3' })
       expect(state).toMatchObject({
-        before: start,
+        start,
         trial: undefined,
         inputs: { inertia: 5, bay: 6, wall: 0.15, zone: 'H3' }
       })
@@ -801,7 +810,7 @@ describe('A change on trial', () => {
       begin()
       land()
       attempt('bay', { bay: inputs.bay })
-      expect(state).toMatchObject({ inputs, before: start, trial: undefined })
+      expect(state).toMatchObject({ inputs, start, trial: undefined })
       // There is no weather here: let the last request fail before the state is put back.
       await pause(20)
     } finally {
@@ -3102,7 +3111,7 @@ describe('A described house', () => {
     expect(list.map(({ words }) => words[0])).toEqual(['à la main', 'motorisés', 'automatiques', 'non'])
     expect(choices('shutters', defaults)).toHaveLength(2)
     const auto = { ...mine, shutters: 'auto' },
-      saved = snapshot(true, { ...session, inputs: auto, before: undefined })
+      saved = snapshot(true, { ...session, inputs: auto, start: undefined })
     expect(readStudy(JSON.parse(JSON.stringify(saved)), true).current.shutters).toBe('auto')
     for (const current of [
       { ...saved.current, shutters: 'auto-seldom' },
@@ -3138,13 +3147,13 @@ describe('A described house', () => {
   })
   it('is written in a file and in a link with its answers, and no draft of another house', () => {
     const inputs = describedInputs({ place: '67', storeys: 'two', decided: ['wall'] }),
-      saved = snapshot(true, { ...session, inputs, before: undefined })
+      saved = snapshot(true, { ...session, inputs, start: undefined })
     expect(saved.current.own).toBe('{"place":"67","storeys":"two","decided":["wall"]}')
     expect(saved.current).not.toHaveProperty('json')
     expect(readStudy(JSON.parse(JSON.stringify(saved)), true).current.own).toBe(saved.current.own)
     for (const own of [undefined, '', '{"rooms":9}', 4])
       expect(() => readStudy({ ...saved, current: { ...saved.current, own } }, true)).toThrow()
-    expect(snapshot(true, { ...session, before: undefined }).current).not.toHaveProperty('own')
+    expect(snapshot(true, { ...session, start: undefined }).current).not.toHaveProperty('own')
   })
   it('is not another house because a setting is decided', () => {
     const [a, b, c] = [{}, { decided: ['heat'] }, { rooms: 5 }].map(describedInputs)

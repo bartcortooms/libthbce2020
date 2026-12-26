@@ -2,7 +2,7 @@
 import { tonesOf } from './colours.ts'
 import { inspectDrawing, isShaped, measureShape } from '../../dist/index.js'
 import { monthsIn, over, tally } from './budget.ts'
-import { measure } from './house-scene.ts'
+import { measure } from './house-measures.ts'
 import { massing } from './model.ts'
 import { describedBy } from './own.ts'
 import { describedMassing } from './own-massing.ts'
@@ -10,6 +10,7 @@ import { isRange } from './tools.ts'
 import type { BioclimaticDeclaration, Drawing, HeatBudgetLine } from '../../dist/index.js'
 import type { Part, Path } from './budget.ts'
 import type { Massing } from './model.ts'
+import { isDeclaration, isDescribed } from './house-kind.ts'
 import type { NeedRun, Run } from './types.ts'
 
 /** Signed kWh by path. */
@@ -86,11 +87,11 @@ export function readPart(run: NeedRun, id: Path, part: Part) {
   return { area: own.area, lost, each: lost / own.area }
 }
 function readPlan(run: NeedRun): Plan | undefined {
-  const own = run.inputs?.example === 'mine' ? describedBy(run.inputs) : undefined,
+  const own = isDescribed(run.inputs) ? describedBy(run.inputs) : undefined,
     shape = own ? describedMassing(own) : massing(run.house)
   if (!shape) return readStudy(run)
   // The controls say so of every house but a declaration of the visitor.
-  if (run.inputs.example !== 'custom') {
+  if (!isDeclaration(run.inputs)) {
     if (run.inputs.shutters) shape.shutters = true
     Object.assign(shape, tonesOf(run.inputs))
   }

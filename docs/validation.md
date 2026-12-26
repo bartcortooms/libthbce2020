@@ -40,6 +40,14 @@ That comparison exists for Bbio only. [Fifteen houses from two dossiers](rsee.md
 
 For a numerical comparison, map the declarations independently of their outputs. Preserve the study edition, site, group boundaries and installation. Use the matching conventional years. Report missing inputs and unsupported systems explicitly. Compare the same groups and periods, keeping case identities and raw results private.
 
+### Studies kept aside
+
+Studies that helped to find a mistake cannot show that no mistake is left. These six are kept for a last comparison: `rset-h`, `rset-i`, `rset-m`, `rset-q`, `rset-v` and `rset-y`. They hold houses in rows, houses in several thermal groups and flats, from four editions of the official engine.
+
+- Do not compare our results with theirs, and do not look at their results, while the calculation or the import is being changed. Reading which equipment they hold is fine.
+- Compare them once, when the import can open them and the work on the other studies is done. Report every result, good or bad.
+- A study whose difference then leads to a change is no longer kept aside. Say so here.
+
 ## Imported study files
 
 [Importing a study](rsee.md#comparing-with-the-results-in-a-file) lets you compare this library with the results stored in a study file, using conventional weather held locally. For ordinary houses without automatic shutters the two are close. Houses with automatic shutters differ more: their files hold no controller settings, so the shutters are imported as manual ones unless the settings are supplied. The import report says for each file whether every input of the Th-B calculation was read, and otherwise what is computed differently and in which direction.

@@ -7,6 +7,11 @@ Each version says what it changes in **calculated results** and in **declaration
 ### Calculated results
 
 - **Flats that share a zone no longer exchange air because of the altitude of the site.** The one indoor pressure of a zone now holds at its floor, as the text defines it. It was taken at sea level. A flat 1 °C warmer than its neighbour then drove a strong flow of air between the two, stronger at a higher site, and a cool flat could keep its heating on into late spring. The example of three flats, at 120 m, goes from 111.8 to 111.3. Two invented flats of unequal warmth at 500 m go from 163.6 to 146.8, close to the 146.9 of the same flats calculated one by one. **Single houses do not change by this rule, only by rounding.** The search for their pressure stops within 1e-9 Pa and now ends on other last digits. Bbio, DH and Cep of the other examples keep at least five decimals. In `floor-pv` the thermostat of the hot water tank then starts in another hour, and Cep goes from 97.616 to 97.629. (AMB-170, [#258](https://github.com/bartcortooms/libthbce2020/issues/258))
+- **Presence detection in the car park of a study file** covers the last hour that is written too, as the text writes its own hours: `0 23` is the whole day. The light of such a car park, and so Cep and Cep,nr, go down. Declarations keep their results. (AMB-091)
+
+### Declarations and interface
+
+- `importRseeEnergy` names the hours of detection in a car park as assumed (`CAR_PARK_DETECTION`) when they do not cover the whole day. The format does not say what they mean, and the files print less light than such hours give.
 
 ## 0.9.0
 

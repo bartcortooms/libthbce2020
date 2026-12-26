@@ -22,7 +22,8 @@ import {
   takeBuilding
 } from './rsee.ts'
 import { isNarrow, phone, toHeadline } from './screen.ts'
-import { go, onScreen, show, shown, state } from './store.ts'
+import { onScreen, show } from './house-list.ts'
+import { go, shown, state } from './store.ts'
 import { headlineOf, meaningOf, pointsOf, printed, titleOf } from './study-figures.ts'
 import { directionOf, drawUnfolded, unfold } from './unfolded.ts'
 import type { RseeFileResults } from '../../dist/index.js'

@@ -3,6 +3,7 @@
 import { createWorker } from '../studio-worker-factory.ts'
 import { signature } from './options.ts'
 import { spareWorkers } from './screen.ts'
+import { isDeclaration } from './house-kind.ts'
 import type { Answer, Figure, Figures, Inputs, Request, WeatherFiles } from './types.ts'
 
 /** The figures of a house. A list on one figure needs no other, so a year can be known in part. */
@@ -95,7 +96,7 @@ async function work(worker: Worker, probe: Probe, { request, changed }: Means) {
     const order = await request(inputs, files)
     if (order.missing !== undefined) throw new Error(order.missing)
     // An envelope has one figure, and a declaration of the visitor's own may be one.
-    const part = order.shell || inputs.example === 'custom' ? undefined : fig
+    const part = order.shell || isDeclaration(inputs) ? undefined : fig
     const figures = await new Promise<Figures>((resolve, reject) => {
       worker.onerror = error => reject(new Error(error.message))
       worker.onmessage = ({ data }: MessageEvent<Answer>) =>

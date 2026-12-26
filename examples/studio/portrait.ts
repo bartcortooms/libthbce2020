@@ -1,10 +1,11 @@
 // A house as small as a word: its own walls, roof and windows in thin lines, so that one is told from the other.
 import { s } from './dom.ts'
 import { drawn } from './live.ts'
-import { stacked } from './house-stack.ts'
+import { linesOf } from './house-lines.ts'
 import { declare, massing } from './model.ts'
 import { describedBy } from './own.ts'
 import { describedMassing } from './own-massing.ts'
+import { isDescribed } from './house-kind.ts'
 import type { Inputs } from './types.ts'
 
 const [WIDTH, HEIGHT] = [52, 34]
@@ -31,12 +32,12 @@ function roomOf(nodes: SVGElement[]) {
   return [(x0 + x1 - width) / 2, y1 + k - height, width, height].map(value => value.toFixed(3)).join(' ')
 }
 const shapeOf = (inputs: Inputs) =>
-  inputs.example === 'mine' ? describedMassing(describedBy(inputs)) : massing(declare(inputs))
+  isDescribed(inputs) ? describedMassing(describedBy(inputs)) : massing(declare(inputs))
 function draw(inputs: Inputs) {
   const shape = shapeOf(inputs)
   // The file of a study does not say what the house looks like.
   if (!shape) return sheet('.plain', '0 0 52 34', s('path.face', { d: 'M12 33V15L26 4L40 15V33Z' }))
-  const nodes = stacked(shape, AZIMUTH, 'p' + ++count, [WIDTH, HEIGHT]).nodes.filter(
+  const nodes = linesOf(shape, AZIMUTH, 'p' + ++count, [WIDTH, HEIGHT]).nodes.filter(
     ({ localName, classList, dataset }) =>
       localName !== 'defs' &&
       dataset.id !== 'floor' &&
