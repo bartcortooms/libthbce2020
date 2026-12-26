@@ -2751,6 +2751,44 @@ describe('On a low screen', () => {
     expect(errors).toEqual([])
     await close()
   })
+  for (const size of [
+    [1024, 768],
+    [1280, 720],
+    [1440, 760],
+    [1440, 900]
+  ])
+    for (const language of ['fr', 'en'])
+      it(
+        `${size[0]} × ${size[1]} px, ${language}: the switch of the picture lies over nothing that a study says`,
+        { timeout: 60000 },
+        async () => {
+          const { page, errors, close } = await visit(size, language)
+          await toFiles(page)
+          await page.locator('#sheet [data-key="example"]').click()
+          await calculated(page)
+          for (const figure of ['bbio', 'dh', 'cep']) {
+            await page.locator('#tab-' + figure).click()
+            await page.locator('.studyLead .twoBar b').last().waitFor()
+            const [covered, year] = await page.evaluate(() => {
+              const at = document.querySelector('.viewSwitch').getBoundingClientRect(),
+                said = [...document.querySelectorAll('.studyLead :is(h2, p, span, b, small, .twoTrack, button)')]
+              return [
+                said
+                  .filter(node => {
+                    const box = node.getBoundingClientRect()
+                    return box.right > at.left && box.left < at.right && box.bottom > at.top && box.top < at.bottom
+                  })
+                  .map(node => node.textContent || node.className),
+                document.querySelector('.strip').getBoundingClientRect().bottom
+              ]
+            })
+            expect(covered, figure).toEqual([])
+            expect(year, figure).toBeLessThanOrEqual(size[1] + 1)
+          }
+          expect(errors).toEqual([])
+          await close()
+        }
+      )
   it(
     'the reason stands under the choice it is about, in sight with it, and the picture keeps still',
     { timeout: 60000 },
