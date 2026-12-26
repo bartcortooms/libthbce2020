@@ -229,10 +229,10 @@ function inertiaOf({ records, mapped, blockers, shab }: Reading, daily: object) 
 
 function tankValues(records: Records, tank: XmlNode) {
   const volume = records.amount(tank, 'V_tot'), status = records.number(tank, 'Valeur_Certifiee_Justifiee_Defaut'), loss = records.amount(tank, 'UA_S')
-  // Statut_UA of §9.9.2: 0 certified, 1 justified, 2 the default of Tableau 282, whatever value is written beside it (AMB-185).
-  if (volume && status === 2) return { volume, standingLossStatus: 'SOURCE_DEFAULT_OTHER_TANK' }
-  if (!volume || !loss || (status !== 0 && status !== 1)) return undefined
-  return { volume, standingLossStatus: status === 0 ? 'CERTIFIED' : 'JUSTIFIED', standingLossCoefficient: loss }
+  // The file counts the other way round from Statut_UA of §9.9.2: 0 the default of Tableau 282, 1 justified, 2 certified (AMB-185).
+  if (volume && status === 0) return { volume, standingLossStatus: 'SOURCE_DEFAULT_OTHER_TANK' }
+  if (!volume || !loss || (status !== 1 && status !== 2)) return undefined
+  return { volume, standingLossStatus: status === 2 ? 'CERTIFIED' : 'JUSTIFIED', standingLossCoefficient: loss }
 }
 
 /**
