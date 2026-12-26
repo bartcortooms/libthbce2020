@@ -117,7 +117,7 @@ const tank = leaves({
   nb_assembl: 1,
   V_tot: 190,
   UA_S: 1.6,
-  Valeur_Certifiee_Justifiee_Defaut: 0,
+  Valeur_Certifiee_Justifiee_Defaut: 2,
   Theta_Cons: 55,
   Theta_Max: 90,
   type_gest_th_base: 0,

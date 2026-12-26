@@ -1,7 +1,8 @@
-// The Th-C part of a study file, for three kinds of installation: radiators on an air/water heat pump which
+// The Th-C part of a study file, for four kinds of installation: radiators on an air/water heat pump which
 // also heats the hot-water tank, alone or beside one electric emitter with its own generator (AMB-089),
-// electric heaters with a heat pump water heater (rsee-heaters.ts), and a reversible air-to-air machine with
-// such a water heater (rsee-air-units.ts).
+// radiators on a gas boiler which also heats the water without a tank (rsee-boiler.ts), electric heaters with
+// a heat pump water heater (rsee-heaters.ts), and a reversible air-to-air machine with such a water heater
+// (rsee-air-units.ts).
 //
 // It starts from the Th-D study of `importRseeSummer` and puts the real heating and hot water in the place
 // of its representations. Nothing is represented here: what is not read or not calculated is a blocker with
@@ -16,10 +17,11 @@ import { meanHome } from './method/authoring/mean-home.js'
 import type { XmlNode } from './rsee-xml.js'
 import type { RseeImportOptions } from './rsee.js'
 import {
-  auxiliariesOf, compressorIn, emissionOf, file, generationOf, heatersOf, Lines, limitsOf, pipesOf, pivotOf, positive, programmeOf, roomsAtStart, tables,
+  auxiliariesOf, compressorIn, emissionOf, file, generationOf, generationsOf, heatersOf, Lines, limitsOf, pipesOf, pivotOf, positive, programmeOf, roomsAtStart, tables,
   tankControlOf, tanksOf, type HotWater, type Installed, type Names, type Reading, type RseeEnergyNote, type SummerStudy
 } from './rsee-equipment.js'
 import { airUnitsOf } from './rsee-air-units.js'
+import { boilerForYear, boilerOf, type Boiler, type SummerBoiler } from './rsee-boiler.js'
 import { heatersAndWaterOf } from './rsee-heaters.js'
 import { importRseeSummer, type RseeSummerCode, type RseeSummerImport, type RseeSummerNote } from './rsee-summer.js'
 import type { StudyDeclaration } from './house.js'
@@ -73,8 +75,7 @@ function pumpOf(records: Records, generation: XmlNode | undefined, homes: number
 const everyHomeAlike = (circuits: readonly XmlNode[], homes: number) => circuits.length === homes && alike(circuits)
 
 function plantOf({ records, approximated, blockers, homes }: Reading): Plant | undefined {
-  const index = records.number(records.building, 'Index'), all = records.list(records.input, 'Generation_Collection', 'Generation')
-  const generations = all.filter(item => index !== undefined && records.number(item, 'Id_Bat') === index)
+  const all = records.list(records.input, 'Generation_Collection', 'Generation'), generations = generationsOf(records)
   const emitters = records.list(records.group, 'Emetteur_Collection', 'Emetteur')
   const typed = (type: number) => emitters.filter(item => (records.number(pipesOf(records, item), 'Type_2nd') ?? 0) === type)
   const circuits = typed(1), [radiators] = circuits, [emitter] = typed(0)
@@ -88,7 +89,9 @@ function plantOf({ records, approximated, blockers, homes }: Reading): Plant | u
   return { generation, ...pump, radiators, circuit: pipesOf(records, radiators)!, ...(emitter ? { electric: { emitter, generator: heaters![0]! } } : {}) }
 }
 
-function emittersOf({ records, mapped, blockers, homes }: Reading, plant: Plant, { id, groupId }: Names) {
+type Emitters = Pick<Plant, 'radiators' | 'electric'>
+
+function emittersOf({ records, mapped, blockers, homes }: Reading, plant: Emitters, { id, groupId }: Names) {
   const parts = records.list(records.group, 'Emetteur_Collection', 'Emetteur').map(item => records.number(item, 'Rat_s_ch'))
   // The radiators of all homes together serve the whole floor.
   const water = emissionOf(records, plant.radiators, homes > 1 && wholeFloor(parts) ? 1 : undefined), electric = plant.electric && emissionOf(records, plant.electric.emitter)
@@ -137,7 +140,8 @@ function pumpControlOf(records: Records, circuit: XmlNode, flowControl: string |
   return written?.startsWith('VARIABLE') && flowControl !== 'VARIABLE' ? 'CONSTANT_SPEED' : written
 }
 
-function circuitOf(reading: Reading, { circuit }: Plant, { id, groupId, generationId }: Names) {
+/** `homes` is the number of homes that the record describes together. The circuit of one of them has its part of the pipes, the flow and the pump (AMB-192). */
+function circuitOf(reading: Reading, circuit: XmlNode, { id, groupId, generationId }: Names, homes = 1) {
   const { records, blockers } = reading, amount = (name: string) => records.amount(circuit, name)
   const departure = amount('Theta_Dep_Dim_Ch'), drop = amount('Delta_Theta_Em_Dim_Ch'), flow = amount('Qnom_Ch'), power = amount('Pcirculateur_Ch')
   const heatedLengthM = amount('Lvc'), unheatedLengthM = amount('Lhvc') ?? 0, heatedU = amount('Umoyen_Vc_Ch'), unheatedU = amount('Umoyen_Hvc_Ch') ?? 0
@@ -147,10 +151,10 @@ function circuitOf(reading: Reading, { circuit }: Plant, { id, groupId, generati
       space === undefined || !flowControl || !pumpControl) return void blockers.add('HEATING_CIRCUIT')
   const hydraulic = {
     groupId, generationId, groupCircuitId: id + '-heating-circuit', intergroupId: id + '-heating-branch', groupType: 1, intergroupType: 1, function: 'HEATING',
-    flowControl, temperatureControl, nominalEmitterDropK: drop, nominalFlowM3PerHour: flow,
-    ...(flowControl === 'VARIABLE' ? { residualFlowM3PerHour: amount('Q2nd_Resid') ?? 0 } : {}),
-    pumpControl, groupPumpPowerW: power,
-    network: { kind: 'WHOLE_RADIATOR_NETWORK', heatedLengthM, heatedLinearUWattsPerMK: heatedU, unheatedLengthM, unheatedLinearUWattsPerMK: unheatedU, declarationReference: file },
+    flowControl, temperatureControl, nominalEmitterDropK: drop, nominalFlowM3PerHour: flow / homes,
+    ...(flowControl === 'VARIABLE' ? { residualFlowM3PerHour: (amount('Q2nd_Resid') ?? 0) / homes } : {}),
+    pumpControl, groupPumpPowerW: power / homes,
+    network: { kind: 'WHOLE_RADIATOR_NETWORK', heatedLengthM: heatedLengthM / homes, heatedLinearUWattsPerMK: heatedU, unheatedLengthM: unheatedLengthM / homes, unheatedLinearUWattsPerMK: unheatedU, declarationReference: file },
     intergroup: { kind: 'NO_PHYSICAL_BRANCH', heatedLengthM: 0, unheatedLengthM: 0, pumpPowerW: 0 }
   }
   // Eq. 983: the highest mean temperature of the water at the design point.
@@ -297,7 +301,7 @@ function houseOf(study: SummerStudy, programme: { kind: string, connection: stri
 function sharedPumpOf(reading: Reading, names: Names, hotWater: HotWater): Installed | undefined {
   const plant = plantOf(reading)
   if (!plant) return undefined
-  const emitter = emittersOf(reading, plant, names), circuit = circuitOf(reading, plant, names), heatPump = machineOf(reading, plant, names)
+  const emitter = emittersOf(reading, plant, names), circuit = circuitOf(reading, plant.circuit, names), heatPump = machineOf(reading, plant, names)
   const storage = tankOf(reading, plant, names, hotWater.system.tank), heatingBackup = backupOf(reading, plant, names), programme = programmeOf(reading, plant.generation)
   if (!emitter || !circuit || !heatPump || !storage || !programme) return undefined
   const component = {
@@ -311,10 +315,30 @@ function sharedPumpOf(reading: Reading, names: Names, hotWater: HotWater): Insta
     start: study => ({ components: [{ ...component, start: startsOf(component as unknown as SharedPump, study, names) }] }) }
 }
 
-/** A home with air conditioning needs a machine that cools. Else hydraulic emitters go with the shared heat pump, and without any the heating is electric. */
+/** The gas boiler of each home with its radiators, or undefined after naming what is in the way. The boiler and the hot water are those of the Th-D study. */
+function gasBoilerOf(reading: Reading, names: Names, { generation }: Boiler): Installed | undefined {
+  const { records, blockers, homes } = reading, emitters = records.list(records.group, 'Emetteur_Collection', 'Emetteur'), [radiators] = emitters
+  // One record for the radiators of all homes, or one for each.
+  if (!radiators || (emitters.length !== 1 && emitters.length !== homes) || !alike(emitters, 'Id_Dist_1re') || records.number(pipesOf(records, radiators), 'Type_2nd') !== 1)
+    return void blockers.add('HEATING_EMITTERS')
+  if (emitters.some(item => generationOf(records, item, [generation]) !== generation)) return void blockers.add('HEATING_SYSTEM')
+  const emitter = emittersOf(reading, { radiators }, names), circuit = circuitOf(reading, pipesOf(records, radiators)!, names, homes / emitters.length)
+  const programme = programmeOf(reading, generation)
+  if (!emitter || !circuit || !programme) return undefined
+  return { programme, equipment: { heating: 'GAS_CONDENSING', domesticHotWater: 'INSTANTANEOUS_GAS_BOILER' }, services: { HEATING: 'boiler', DOMESTIC_HOT_WATER: 'boiler' },
+    described: ['Gas boiler, radiators and their circuit, and hot water'],
+    start: study => {
+      const { location } = study.building, { circuit: hydraulic } = resolveSiteHeatingCircuit(circuit.hydraulic as unknown as SharedPump['hydraulic'], location, location.altitude)
+      const boiler = study.installation.components.find(item => item.id === 'boiler') as SummerBoiler
+      return { components: [boilerForYear(boiler, { ...circuit, emitter, hydraulic })], state: { recoveredWaterHeat: { convective: 0, radiative: 0 }, previousWaterDraw: false } }
+    } }
+}
+
+/** A home with air conditioning needs a machine that cools. A gas boiler that heats the water too has radiators. Else hydraulic emitters go with the shared heat pump, and without any the heating is electric. */
 function installationOf(reading: Reading, names: Names, hotWater: HotWater, cooled: boolean) {
   if (cooled) return airUnitsOf(reading, names, hotWater)
-  const { records } = reading, emitters = records.list(records.group, 'Emetteur_Collection', 'Emetteur')
+  const { records, homes } = reading, emitters = records.list(records.group, 'Emetteur_Collection', 'Emetteur'), boiler = boilerOf(records, generationsOf(records), homes)
+  if (boiler) return gasBoilerOf(reading, names, boiler)
   return emitters.some(item => records.number(pipesOf(records, item), 'Type_2nd')) ? sharedPumpOf(reading, names, hotWater) : heatersAndWaterOf(reading, names, hotWater)
 }
 

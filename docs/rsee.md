@@ -70,7 +70,7 @@ DH, Cep and Cep,nr stand in other parts of the results than Bbio. They are taken
 | Shutters and roller blinds | Kept: closed U, solar factors, light transmission, air-passage class, motorisation |
 | Automatically managed shutters and roller blinds | Kept when the controller settings are known: clock type, presence detector, illuminance and temperature limits. Otherwise approximated as manual motorised. See [Automatic shutters](#automatic-shutters) |
 | Overhangs and side fins | Kept. An overhang takes the bay width from the fins of the same bay |
-| Horizon masks | Approximated: the 36 heights are taken in file order as the sectors of Annexe III Figure 10. A horizon of one height all round is exact |
+| Horizon masks | Kept: the 36 heights are those of the 36 sectors of Annexe III Figure 10 ([AMB-191](choices-envelope.md)) |
 | Linear thermal bridges | Kept: length, ψ, solar factors, and orientation when given |
 | Bays to an unheated space | Approximated as a loss surface U × A × b |
 | Green roofs and walls, automatic window opening | Approximated: ordinary solar factor all year, opening by the occupants |
@@ -122,7 +122,7 @@ The class follows from what the method and this calculation consume. When that c
 | `AUTOMATIC_PROTECTION`: automatic shutters carried as manual | Heating higher, cooling higher |
 | `DECIDUOUS_MASK`, `FAR_VERTICAL_MASK`, `OPAQUE_NEAR_MASK`: masks left out | Heating lower, cooling higher |
 
-Direction unknown: the order of horizon masks (`FAR_MASKS`), green surfaces, bays facing an unheated space, supplied controller settings, a closure matrix written in the file, automatic window opening, venetian blinds, a second or unknown protection, slat matrices of a Venetian blind, ceiling fans, an airtightness marked as default or as measured before remaining works (`PERMEABILITY_FLAGS`), an opening ratio marked as a default (`OPENING_RATIO_DEFAULT`), bays of rooms with passing occupancy (`PASSING_ROOM_BAY`) and the starting state (`INITIAL_STATE`).
+Direction unknown: green surfaces, bays facing an unheated space, supplied controller settings, a closure matrix written in the file, automatic window opening, venetian blinds, a second or unknown protection, slat matrices of a Venetian blind, ceiling fans, an airtightness marked as default or as measured before remaining works (`PERMEABILITY_FLAGS`), an opening ratio marked as a default (`OPENING_RATIO_DEFAULT`), bays of rooms with passing occupancy (`PASSING_ROOM_BAY`) and the starting state (`INITIAL_STATE`).
 
 ### The verdict
 
@@ -198,9 +198,10 @@ The blockers are: automatic shutters without their settings (`AUTOMATIC_SETTINGS
 
 ## Import the installation, for Cep
 
-`importRseeEnergy(xml, options)` reads the same house once more, with its heating and hot water. It carries three kinds of installation, each the same in every home:
+`importRseeEnergy(xml, options)` reads the same house once more, with its heating and hot water. It carries four kinds of installation, each the same in every home:
 
 - an air/water heat pump on outdoor air which heats radiators and the hot-water tank, alone or beside [one electric emitter](choices-equipment.md) in other rooms (AMB-089);
+- a gas condensing boiler in each home which heats radiators and the hot water without a tank (AMB-192);
 - electric heaters, with a heat pump water heater on outdoor or [extracted air](extract-water.md) (AMB-184);
 - a reversible air-to-air machine for heating and cooling, with units in every room or electric heaters in the bathrooms, and the same water heater (AMB-186).
 
@@ -212,6 +213,8 @@ The options are those of `importRsee`, and `permitDepositDate` for a file which 
 | --- | --- |
 | Heat pump | Kept: the measured points and their status, or the declared or default pivot (§8.23.3), operating limits, compressor and auxiliaries |
 | Radiators and their circuit | Kept: share of the floor, variation, water law, flow, pump, pipes. In a row every home has its own, and they are equal. A pump of variable speed in a circuit of constant flow counts as one of constant speed, as the note above Eq. 862 says |
+| Gas boiler | Kept as for [DH](#import-what-summer-comfort-depends-on): powers, efficiencies, loss at rest and auxiliaries. It follows the temperature of its radiators. Refused: an electric emitter beside the radiators, a constant boiler temperature |
+| Circuit of the radiators of all homes in one record | Divided by the number of homes, for a gas boiler ([AMB-192](choices-equipment.md)) |
 | Emitter class for the start-up of the heat pump | As entered: 2 for radiators, or 3, the default of a water circuit (Tableau 216, [AMB-178](choices-equipment.md)) |
 | Electric emitter | Kept for one house, with its own generator. In a row it is refused. When the file attaches that generator to another building, the house gets one with the same power |
 | Electric heaters without a heat pump for the heating | Kept: variation, power and presence detection in each room (AMB-183). Heaters of different kinds in one home are refused |
@@ -220,7 +223,7 @@ The options are those of `importRsee`, and `permitDepositDate` for a file which 
 | Heat pump water heater | Kept: one measured point, or the declared or default pivot (§8.23.3), operating limits and auxiliaries. A machine with more measured points, with a compressor of variable speed or with ducts of its own fan is refused |
 | Extracted air for the water heater | Kept: resistance and place of the ducts, and the lowest temperature of the air behind the machine (AMB-184) |
 | Electric backup of the heating | Kept, after the heat pump |
-| Tank | Kept: thermostat, hours of operation, electric element, losses. A loss marked as default takes the value of the method, not the number beside it (AMB-185) |
+| Tank | Kept: thermostat, hours of operation, electric element, losses. The file marks a default loss by 0 and a certified one by 2, the other way round from the text (AMB-185) |
 | Exchanger between heat pump and tank | Not in the file. It is 6 W/K per litre (AMB-060). On the synthetic house of the tests, half that value raises Cep by 0.5 % and double lowers it by 0.2 % |
 | Exchange between the condenser of a water heater and its tank | Not in the file. It takes the convention of AMB-063 |
 | Lowest departure temperature and outdoor limit of the water law | Not in the file. They are the defaults of Tableau 95 |
