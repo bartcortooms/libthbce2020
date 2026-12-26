@@ -43,7 +43,7 @@ import { blowsAirIn, previousSupply } from '../core/ventilation/dh-supply-flow.j
 import { calculateFixedResidentialMouth, type FixedResidentialMouthInput } from '../core/ventilation/residential-installed-mouth.js';
 import { classifyGroupLossSurfaces, type InfiltrationScreeningDeclaration, type InfiltrationScreeningProvenance, type InfiltrationPressureHeightBand } from '../core/ventilation/infiltration-calculator.js';
 import { deriveResidentialBbioHygieneFlows, type ResidentialDwellingWetRoomInventory } from '../core/ventilation/conventional-ventilation-flows.js';
-import { assessNonDuctedAirServedAreaEntries, nonDuctedAirServedAreaSumIssue, type DhSingleJouleEmitterInput, resolveDhSingleHydronicRadiatorEmitter, DH_HEATING_TEMPORAL_CONTROL_KEYS, resolveDhSingleJouleTemporalVariation, type DhTable88Shutoff, type DhSingleUnderfloorEmitterInput, type DhSingleHydronicRadiatorEmitterInput, type DhSharedHpHydronicEmitterInput } from '../core/thermal-model/dh-heating-emission.js';
+import { assessNonDuctedAirServedAreaEntries, nonDuctedAirServedAreaSumIssue, type DhSingleJouleEmitterInput, resolveDhSingleHydronicRadiatorEmitter, DH_HEATING_TEMPORAL_CONTROL_KEYS, resolveDhSingleJouleTemporalVariation, type DhTable88Shutoff, type DhPresenceDetection, type DhSingleUnderfloorEmitterInput, type DhSingleHydronicRadiatorEmitterInput, type DhSharedHpHydronicEmitterInput } from '../core/thermal-model/dh-heating-emission.js';
 import { validResidualFlow, resolveSiteHeatingCircuit, resolveHeatingOutdoorLawSettings, assertHeatingTable96Applicability, HeatingOutdoorLawInputError, type HeatingOutdoorLawConventionalProvenance, hydronicRadiatorCircuitStrayKeys, type UnderfloorHydraulicCircuitDeclaration, type HydronicRadiatorHydraulicCircuitDeclaration, type SharedHpGroupHydraulicCircuitDeclaration } from '../core/thermal-model/underfloor-hydraulic-hour.js';
 import type { HydraulicHeatingGenerationControl } from '../core/generation/hydraulic-heating-temperature.js';
 import type { SharedAirWaterHeatPumpDeclaration } from '../core/generation/shared-air-water-heat-pump.js';
@@ -578,7 +578,9 @@ export interface CompactDirectJouleInstallation {
     temporalControl: DhTable88Shutoff | CompactPairedJouleTemporalControl;
     convectionCategory: CompactDirectJouleConvectionCategory;
     /** Annexe III §8.1.3.1.2 class A (heated floor) is refused with the unheated-slab election. */
-    spatialClass: Exclude<DhSingleJouleEmitterInput['spatialClass'], 'A'>; source: string };
+    spatialClass: Exclude<DhSingleJouleEmitterInput['spatialClass'], 'A'>;
+    /** AMB-183: heating that follows the presence of people in every room. Left out, there is none. */
+    presenceDetection?: DhPresenceDetection; source: string };
   heatingGenerator: CompactDirectJouleGeneratorTechnical;
   heatingProgramming: ThCHeatingProgrammingDeclaration;
   ecsEmitter: EcsEmitterTechnical;
@@ -1310,7 +1312,10 @@ function validateDirectJouleFamily(input: CompactDirectJouleInput,
   rejectUnknownFields(i?.heatingGenerator, 'installation.heatingGenerator', ['nominalPowerW', 'source'], need);
   const emitter = i?.emitter;
   rejectUnknownFields(emitter, 'installation.emitter',
-    ['convectionCategory', 'spatialClass', 'ceilingBand', 'temporalControl', 'source'], need);
+    ['convectionCategory', 'spatialClass', 'ceilingBand', 'temporalControl', 'presenceDetection', 'source'], need);
+  need(emitter?.presenceDetection === undefined || emitter.presenceDetection === 'NONE' ||
+    (emitter.presenceDetection === 'ROOM_BY_ROOM' && i?.pairedHeating === undefined), 'installation.emitter.presenceDetection',
+    'Presence detection is NONE or ROOM_BY_ROOM, and only without a separate towel heater.');
   need((emitter?.convectionCategory as string | undefined) !== 'FLOOR_OR_LOW_TEMPERATURE_RADIANT', 'installation.emitter.convectionCategory',
     'A floor or low-temperature radiant Joule emitter is an integrated-heating floor; this family elects an unheated slab.');
   need(jouleConvection.includes(emitter?.convectionCategory as string), 'installation.emitter.convectionCategory',
@@ -3000,7 +3005,7 @@ function authorCompactHouse(input: CompactResidentialConstructionInput,
       ? { kind: 'CONVENTIONAL_SINGLE_JOULE',
         convectionCategory: joule.emitter.convectionCategory, spatialClass: joule.emitter.spatialClass,
         ceilingBand: joule.emitter.ceilingBand, temporalControl: requireCompactSingleJouleTemporalControl(joule.emitter.temporalControl),
-        servedAreaRatio: 1, servedEnergyRatio: 1, presenceDetection: 'NONE', localFans: 'NONE', backLoss: 'NONE' }
+        servedAreaRatio: 1, servedEnergyRatio: 1, presenceDetection: joule.emitter.presenceDetection ?? 'NONE', localFans: 'NONE', backLoss: 'NONE' }
       : airAuthored!.emitter;
     const heatingGenerator: DirectJouleGenerator | CompactAirToAirAuthored['generator'] = joule !== undefined
       ? { kind: 'DIRECT_JOULE', generatorId: `${buildingId}-heating-joule`,

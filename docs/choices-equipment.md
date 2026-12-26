@@ -46,6 +46,11 @@ Th-B calculates [bioclimatic needs](bbio.md), Th-C follows the energy consumed b
 - **AMB-182 · Light of halls and stairs** (§7.2, Eqs. 791–794, pp. 502 and 503). Only flats have it: 2.19 W for each m² of reference area, times how much people move about in that hour (sheet LC). It comes to about 1.15 kWh of electricity per m² and year, and counts as lighting. Its heat does not go to the rooms, because no equation puts it there.
   - The unit of 2.19 is not clear, because Eq. 792 multiplies by the area again. We take it per m². The other reading would give the square of the area.
   - Tableau 80 also lists two occupancy factors that no equation uses. We leave them out.
+- **AMB-183 · Electric heaters that follow the presence of people** (Tableau 81, p. 508, and Eqs. 799 and 800, pp. 520 and 521). `presenceDetection: 'ROOM_BY_ROOM'` lowers the heating setpoint by 0.15 K. It is for heating that goes down in each room at most 15 minutes after the last person has left it, in every heated room. A switch at each entrance of each of these rooms counts too (p. 520).
+  - The 0.15 K are the conventional value of the table. We take it as fixed, since the text names no source for another.
+  - They count in every hour, because the equations have no condition, and in Th-D and Th-C. Bbio has one conventional emitter in the place of those of the project (p. 513), so it does not change.
+  - The operative temperature keeps this change: Eqs. 825 and 826 take off the variations in space and time only.
+  - Only electric heaters that serve the whole group can have it. Other emitters with detection are refused.
 - **AMB-178 · Emitter class 3 of a heat pump on radiators** (Tableau 216, p. 809). The start-up loss of a machine depends on the emitters: 19 minutes for radiators (class 2) and 6 for light ones (class 3). The table also calls class 3 the default for a water circuit. So a declaration or a study file may enter 3 for any water circuit, and the value is used as entered. Another class that does not fit the installed emitter is still refused.
 - **AMB-091 · Car parks in a study file** (§§10.3.2 and 10.4.2, Tableaux 320 and 322). The tables name the variables but not every code of the file.
   - `Type_Parking` 0 is read as interior and 1 as exterior. `Pec_ins` is read in kW, like the other powers of a study file, although the table gives W.
