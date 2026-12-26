@@ -2,7 +2,7 @@
 // some 100 MB and stay in the worker. These curves take under 2 MB, so two houses can be compared hour by hour.
 import { shownIn, wholeOf } from './home-words.ts'
 import { L, n, upper } from './i18n.ts'
-import type { Curves, EnergyCurves, NeedCurves, Series, SummerCurves, Use } from './types.ts'
+import type { Curves, EnergyCurves, EnergyRun, NeedCurves, Run, Series, SummerCurves, Use } from './types.ts'
 import type { BbioGroupHour, BbioHour, EnergyHour, HourlyResults } from '../../dist/index.js'
 
 const curve = <Row>(rows: readonly Row[], read: (row: Row) => number): Series => Float32Array.from(rows, read)
@@ -171,8 +171,12 @@ export function correctedFelt({ drift }: SummerCurves) {
     : ''
 }
 
+/** The sorts of water heaters of a building whose homes do not each have one tank of their own, or undefined (AMB-193). */
+export const waterHeatersOf = (run: Run) =>
+  (run as Partial<EnergyRun>).report?.finalEnergy?.detail?.annual.thermodynamicWaterHeater?.heaters
+
 /** Every series that can be laid out over the year, by figure: [key, name, unit, scale, what to look at]. */
-export const series = (house?: unknown) => ({
+export const series = (house?: unknown, tanks?: ReturnType<typeof waterHeatersOf>) => ({
   bbio: [
     [
       'need.out',
@@ -305,10 +309,17 @@ export const series = (house?: unknown) => ({
     ],
     [
       'energy.tank',
-      L('Température haute du ballon', 'Temperature at the top of the tank'),
+      tanks
+        ? L('Température haute des ballons', 'Temperature at the top of the tanks')
+        : L('Température haute du ballon', 'Temperature at the top of the tank'),
       '°C',
       'heat',
-      L('Celle de l’eau qui part vers les robinets.', 'That of the water leaving for the taps.')
+      tanks && tanks.length > 1
+        ? L(
+            'Celle de l’eau qui part vers les robinets, en moyenne sur les ballons du bâtiment.',
+            'That of the water leaving for the taps, the mean of the tanks of the building.'
+          )
+        : L('Celle de l’eau qui part vers les robinets.', 'That of the water leaving for the taps.')
     ],
     [
       'energy.produced',

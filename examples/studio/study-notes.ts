@@ -40,7 +40,9 @@ const read: Partial<Record<Code, string>> = {
     'Ventilation par extraction : débits, coefficient de dépassement de son avis technique (annexe III, tableau 58) et conduits.',
   AIR_INLETS: 'Entrées d’air : module total et coefficient en débit inverse (annexe III, éq. 141 et 146).',
   INERTIA: 'Inerties quotidienne, séquentielle et annuelle (annexe III, § 5.21.3.3).',
-  HOT_WATER_STORAGE: 'Ballon d’eau chaude : volume, coefficient de pertes et tuyaux dans le volume chauffé.',
+  HOT_WATER_STORAGE: 'Stockage d’eau chaude : volume, coefficient de pertes et tuyaux dans le volume chauffé.',
+  WATER_HEATERS_OF_HOMES:
+    'Des chauffe-eau de plusieurs sortes, chacun pour ses logements. Chaque sorte est calculée avec ses robinets et ses tuyaux, et le bâtiment en a la somme.',
   GAS_BOILER:
     'Chaudière gaz à condensation de chaque logement, pour le chauffage et l’eau chaude : puissance, rendements, pertes à l’arrêt et auxiliaires (annexe III, § 8.19), avec les tuyaux d’eau chaude dans le volume chauffé.',
   HEAT_PUMP:
@@ -57,7 +59,7 @@ const read: Partial<Record<Code, string>> = {
   WATER_HEATER:
     'Chauffe-eau thermodynamique sur air extérieur ou extrait : performance, limites et auxiliaires (annexe III, § 8.23).',
   HEATING_BACKUP: 'Appoint électrique du chauffage, après la pompe à chaleur (annexe III, § 8.18).',
-  TANK: 'Ballon d’eau chaude : thermostat, heures de fonctionnement et résistance électrique s’il en a une (annexe III, § 9.14).',
+  TANK: 'Stockage d’eau chaude : thermostat, heures de fonctionnement et résistance électrique s’il en a une (annexe III, § 9.14).',
   CAR_PARK:
     'Parkings du projet : leur éclairage, et leurs ventilateurs s’ils en ont. Le bâtiment en porte sa part selon la surface (annexe III, § 10.3 et 10.4).',
   // Carried with a stated reading or convention.
@@ -72,9 +74,11 @@ const read: Partial<Record<Code, string>> = {
   AIR_UNIT_ROOMS:
     'Le fichier donne la part de surface des unités intérieures et des radiateurs électriques, mais ni leurs pièces ni le nombre d’unités. Chacun chauffe seul ses pièces, les radiateurs sont ceux des salles de bains, et une unité dessert au plus 100 m² (annexe III, § 8.2.3).',
   HOT_WATER_REPRESENTED:
-    'Pour le DH, la machine qui chauffe l’eau est remplacée par une autre, sur air extérieur, qui garde le ballon à 55 °C jour et nuit. Le DH dépend de la chaleur que perdent le ballon et les tuyaux, et leurs pertes viennent du fichier.',
+    'Pour le DH, la machine qui chauffe l’eau est remplacée par une autre, sur air extérieur, qui garde l’eau stockée à 55 °C jour et nuit. Le DH dépend de la chaleur que perdent les ballons et les tuyaux, et leurs pertes viennent du fichier.',
+  TANKS_AND_HOMES:
+    'Le nombre de ballons identiques n’est pas celui des logements qu’ils servent. Chaque ballon reçoit une part égale de leur eau chaude (annexe III, éq. 1952).',
   MEAN_HOME:
-    'Plusieurs logements décrits ensemble, avec les mêmes équipements. Un logement moyen est calculé : son DH et ses consommations par m² sont ceux de l’ensemble.',
+    'Plusieurs logements décrits ensemble. Un logement moyen est calculé : son DH et ses consommations par m² sont ceux de l’ensemble.',
   CONDENSER:
     'Le fichier ne décrit pas l’échange entre la pompe à chaleur et l’eau du ballon. Il a la valeur conventionnelle d’un chauffe-eau.',
   EXTRACTED_AIR_PATH:
@@ -109,7 +113,7 @@ const readInEnglish: Partial<Record<Code, string>> = {
   HEATING_REPRESENTED:
     'For DH the heating is replaced by one electric emitter. It never runs in the period in which DH is counted (Annexe III §4.6.3 and §13.5).',
   MEAN_HOME:
-    'Several homes described together, each with the same equipment. An average home is calculated: its DH and its consumption per m² are those of the whole.',
+    'Several homes described together. An average home is calculated: its DH and its consumption per m² are those of the whole.',
   SHARED_ELECTRIC_GENERATOR:
     'The file attaches the generator of the electric emitter to another building. This one gets a generator of its own, with the whole power of the shared one.'
 }
@@ -188,8 +192,12 @@ const lines: Record<string, ((study: OpenedStudy) => Line) | undefined> = {
   ],
   // The equipment.
   HOT_WATER_REPRESENTED: () => [
-    L('Ballon d’eau chaude, pour le DH', 'Hot-water tank, for DH'),
-    L('gardé à 55 °C jour et nuit', 'kept at 55 °C day and night')
+    L('Eau chaude stockée, pour le DH', 'Stored hot water, for DH'),
+    L('gardée à 55 °C jour et nuit', 'kept at 55 °C day and night')
+  ],
+  TANKS_AND_HOMES: () => [
+    L('Ballons et logements en nombres différents', 'Tanks and homes in different numbers'),
+    L('eau chaude partagée également entre les ballons identiques', 'hot water shared equally between the equal tanks')
   ],
   MEAN_HOME: () => [
     L('Logements décrits ensemble', 'Homes described together'),
@@ -332,8 +340,8 @@ const onlyCep = new Set<string>([
 /** The installations that the library reads whole: see docs/rsee.md. */
 const wholePlant = () =>
   L(
-    'Pour le Cep d’une étude, nous savons calculer quatre installations. Une pompe à chaleur air/eau qui alimente des radiateurs et le ballon d’eau chaude, seule ou avec un radiateur électrique. Une chaudière gaz à condensation par logement, qui alimente des radiateurs et chauffe l’eau sans ballon. Des radiateurs électriques avec un chauffe-eau thermodynamique, sur air extérieur ou extrait. Ou, avec ce même chauffe-eau, une pompe à chaleur air/air réversible dans toutes les pièces, ou partout sauf dans les salles de bains, chauffées par des radiateurs électriques.',
-    'For the Cep of a study we can calculate four installations. An air-to-water heat pump that feeds radiators and the hot-water tank, alone or with one electric heater. One gas condensing boiler in each home, which feeds radiators and heats the water without a tank. Electric heaters with a heat pump water heater, on outdoor or extracted air. Or, with that same water heater, a reversible air-to-air heat pump in every room, or in all but the bathrooms, which have electric heaters.'
+    'Pour le Cep d’une étude, nous savons calculer quatre installations. Une pompe à chaleur air/eau qui alimente des radiateurs et le ballon d’eau chaude, seule ou avec un radiateur électrique. Une chaudière gaz à condensation par logement, qui alimente des radiateurs et chauffe l’eau sans ballon. Des radiateurs électriques avec des chauffe-eau thermodynamiques, sur air extérieur ou extrait. Ou, avec ces mêmes chauffe-eau, une pompe à chaleur air/air réversible dans toutes les pièces, ou partout sauf dans les salles de bains, chauffées par des radiateurs électriques.',
+    'For the Cep of a study we can calculate four installations. An air-to-water heat pump that feeds radiators and the hot-water tank, alone or with one electric heater. One gas condensing boiler in each home, which feeds radiators and heats the water without a tank. Electric heaters with heat pump water heaters, on outdoor or extracted air. Or, with those same water heaters, a reversible air-to-air heat pump in every room, or in all but the bathrooms, which have electric heaters.'
   )
 const why: Partial<Record<Code, () => Line>> = {
   PROTECTION: () => [
@@ -421,8 +429,8 @@ const why: Partial<Record<Code, () => Line>> = {
   HOT_WATER_SYSTEM: () => [
     L('une production d’eau chaude non prise en charge', 'hot water that is not supported'),
     L(
-      'L’eau chaude ne vient ni d’un ballon thermodynamique par logement, ni d’une chaudière gaz à condensation par logement, sans ballon, qui chauffe aussi le logement. L’un ou l’autre doit être dans le volume chauffé.',
-      'The hot water comes neither from one heat-pump tank for each home, nor from one gas condensing boiler for each home, without a tank, that also heats the home. Either must be in the heated volume.'
+      'L’eau chaude ne vient ni de ballons thermodynamiques, chacun avec ses robinets, ni d’une chaudière gaz à condensation par logement, sans ballon, qui chauffe aussi le logement. Les ballons ou la chaudière doivent être dans le volume chauffé.',
+      'The hot water comes neither from heat-pump tanks, each with its own taps, nor from one gas condensing boiler for each home, without a tank, that also heats the home. The tanks or the boiler must be in the heated volume.'
     )
   ],
   BOILER_VALUES: () => [
@@ -481,6 +489,13 @@ const why: Partial<Record<Code, () => Line>> = {
     L(
       'Performance, limites, compresseur, auxiliaires ou air du chauffe-eau thermodynamique absents, ou écrits sous une forme non prise en charge.',
       'Performance, limits, compressor, auxiliaries or air of the heat pump water heater that are missing or written in a form that is not supported.'
+    )
+  ],
+  EXTRACTED_AIR_SHARED: () => [
+    L('le partage de l’air extrait entre les chauffe-eau', 'how the water heaters share the extracted air'),
+    L(
+      'Des chauffe-eau de plusieurs sortes sur air extrait, ou pas un par logement. La méthode ne partage cet air qu’entre des chauffe-eau identiques.',
+      'Water heaters of several sorts on extracted air, or not one for each home. The method shares that air only between equal water heaters.'
     )
   ],
   TANK_CONTROL: () => [
@@ -547,10 +562,10 @@ const readable: readonly Machine[] = [
 const isWhole = (machines: readonly Machine[]) =>
   (machines.length === 1 && machines[0] === 'combustion') ||
   (machines.every(machine => machine !== 'combustion' && readable.includes(machine)) &&
-    machines.filter(machine => machine === 'pump-both' || machine.startsWith('water-')).length === 1 &&
     (machines.includes('pump-both')
-      ? !machines.includes('pump-air')
-      : machines.includes('pump-air') || machines.includes('joule')))
+      ? !machines.includes('pump-air') && !machines.some(machine => machine.startsWith('water-'))
+      : machines.some(machine => machine.startsWith('water-')) &&
+        (machines.includes('pump-air') || machines.includes('joule'))))
 const asWritten: Record<string, () => string> = {
   HEATING_EMITTERS: () =>
     L(

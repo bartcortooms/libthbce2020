@@ -11,6 +11,7 @@ import { alike, wholeFloor } from './rsee-row.js'
 import { leakageClasses, meanExtract, usualPeakHours, type Extract } from './rsee-ventilation.js'
 import { boilerForSummer, boilerOf, boilerValues } from './rsee-boiler.js'
 import { generationsOf } from './rsee-equipment.js'
+import { generationsBehindTaps, pipesOf, tankComponent, tanksOf, type GroupTaps, type Taps } from './rsee-tanks.js'
 import { meanHome } from './method/authoring/mean-home.js'
 import type { ResidentialBuildingDeclaration } from './method/authoring/residential-evaluation-types.js'
 import type { XmlNode } from './rsee-xml.js'
@@ -37,12 +38,14 @@ const wording = {
   VENTILATION: 'Extract ventilation with its airflows, the overrun coefficient of its technical assessment (Annexe III Tableau 58) and its ducts.',
   AIR_INLETS: 'Air inlets with their total module and reverse-flow coefficient (Annexe III Eqs. 141 and 146).',
   INERTIA: 'Daily, sequential and annual inertia (Annexe III §5.21.3.3).',
-  HOT_WATER_STORAGE: 'Hot-water tank with its volume, its loss coefficient and the pipes in the heated volume.',
+  HOT_WATER_STORAGE: 'Hot-water storage with its volume, its loss coefficient and the pipes in the heated volume.',
+  WATER_HEATERS_OF_HOMES: 'Water heaters of several sorts, each for its own homes. Each sort is calculated with the taps and pipes on it, and the building has their sum (AMB-193).',
   GAS_BOILER: 'Gas condensing boiler of each home for heating and hot water, with its power, efficiencies, loss at rest and auxiliaries (Annexe III §8.19), and the hot-water pipes in the heated volume. The home has no tank.',
   // Carried with a stated simplification.
-  MEAN_HOME: 'Several homes described together, each with the same equipment. They are calculated as their mean home: DH and the consumption per m² are those of the building (AMB-177 for houses, AMB-180 for flats).',
+  MEAN_HOME: 'Several homes described together. They are calculated as their mean home: DH and the consumption per m² are those of the building (AMB-177 for houses, AMB-180 for flats).',
+  TANKS_AND_HOMES: 'The number of equal tanks is not that of the homes on them. Each tank gets an equal part of their hot water (Annexe III Eq. 1952, AMB-193).',
   HEATING_REPRESENTED: 'Heating is represented by one electric emitter for the whole house. Heating is never authorised in the adaptive comfort period (Annexe III §4.6.3), and DH is only counted there (§13.5).',
-  HOT_WATER_REPRESENTED: 'The machine which heats the water is represented by an outdoor-air one which holds the tank at 55 °C day and night. DH depends on the heat the tank and the pipes lose indoors, which come from the file.',
+  HOT_WATER_REPRESENTED: 'The machine which heats the water is represented by an outdoor-air one which holds the stored water at 55 °C day and night. DH depends on the heat the tanks and the pipes lose indoors, which come from the file.',
   RADIATORS_REPRESENTED: 'The radiators of the boiler are represented by ones with water at 40 °C, without pipes and pump. Heating is never authorised in the adaptive comfort period (Annexe III §4.6.3), and DH is only counted there (§13.5).',
   BOILER_READING: 'The file writes the efficiencies of the boiler on the lower heating value. They are divided by 1.11 (Annexe III Tableau 116). It has no code for a condensing boiler that agrees with the text: an efficiency above 100 % at part load shows one (AMB-188).',
   COOLING_REPRESENTED: 'The air conditioning is switched off for DH, as the method asks (Annexe III §13.5.3.1). It is represented by a machine that never runs.',
@@ -63,14 +66,14 @@ const wording = {
   OVERRUN_CODE: 'The overrun coefficient of the ventilation is given by a code whose meaning is not established.',
   AIR_INLET_TYPE: 'Air inlets other than fixed ones, or several with different reverse-flow coefficients.',
   INERTIA_VALUES: 'Sequential or annual inertia which is missing, or stores heat through an exchange area of zero.',
-  HOT_WATER_SYSTEM: 'Hot water which does not come from one heat-pump tank in the heated volume for each home, alone or with an electric element, or from one gas condensing boiler there which also heats the home and has no tank.',
+  HOT_WATER_SYSTEM: 'Hot water which does not come from heat-pump tanks in the heated volume, alone or with an electric element, each with its own taps, or from one gas condensing boiler there which also heats the home and has no tank.',
   BOILER_VALUES: 'Powers, efficiencies, losses or auxiliaries of the gas boiler which are missing or in a form which is not carried.',
   HOT_WATER_VALUES: 'Hot-water taps, pipes or a tank which are missing, contradict each other, or lie outside the heated volume.'
 } as const
 
-class Lines extends NoteLines<RseeSummerCode> { constructor() { super(wording) } }
+export class Lines extends NoteLines<RseeSummerCode> { constructor() { super(wording) } }
 
-interface Reading { readonly records: Records, readonly mapped: Lines, readonly approximated: Lines, readonly blockers: Lines
+export interface Reading { readonly records: Records, readonly mapped: Lines, readonly approximated: Lines, readonly blockers: Lines
   /** Homes described together, and the mean floor area of one. */
   readonly homes: number, readonly shab: number, readonly flats: boolean }
 
@@ -228,32 +231,6 @@ function inertiaOf({ records, mapped, blockers, shab }: Reading, daily: object) 
     sequentialExchangeAreaRatio: sequentialArea, annualExchangeAreaRatio: annualArea, area: shab }
 }
 
-function tankValues(records: Records, tank: XmlNode) {
-  const volume = records.amount(tank, 'V_tot'), status = records.number(tank, 'Valeur_Certifiee_Justifiee_Defaut'), loss = records.amount(tank, 'UA_S')
-  // The file counts the other way round from Statut_UA of §9.9.2: 0 the default of Tableau 282, 1 justified, 2 certified (AMB-185).
-  if (volume && status === 0) return { volume, standingLossStatus: 'SOURCE_DEFAULT_OTHER_TANK' }
-  if (!volume || !loss || (status !== 1 && status !== 2)) return undefined
-  return { volume, standingLossStatus: status === 2 ? 'CERTIFIED' : 'JUSTIFIED', standingLossCoefficient: loss }
-}
-
-/**
- * The one tank of each home when a heat pump heats it, alone or with an electric element, in the heated volume.
- * nb_assembl counts identical tanks, each with its own machines (Annexe III §9.14, Tableau 290 and Eq. 1960).
- */
-function tankOf({ records, blockers, homes }: Reading, generations: readonly XmlNode[]) {
-  const tanks = generations.flatMap(generation => records.list(generation, 'Production_Stockage_ECS_Collection', 'Production_Stockage').map(tank => ({ generation, tank })))
-  const found = tanks[0]
-  const sources = records.child(found?.tank, 'Source_Ballon_Base_Collection')?.children ?? []
-  const production = records.number(found?.tank, 'Type_prod_stockage')
-  if (!found || tanks.length > 1 || sources.length !== 1 || !sources[0]!.name.startsWith('Source_Ballon_Base_Thermodynamique_Elec') ||
-      (production !== 0 && production !== 1) || records.number(found.tank, 'Id_Fou_Sto') !== 3 || records.number(found.tank, 'nb_assembl') !== homes ||
-      records.number(found.generation, 'Pos_Gen') !== 1) {
-    blockers.add('HOT_WATER_SYSTEM')
-    return undefined
-  }
-  return tankValues(records, found.tank) ?? void blockers.add('HOT_WATER_VALUES')
-}
-
 /** app_ecs of Annexe III §9.3 (nomenclature p. 1044): 1 showers only, 2 an ordinary bath, 3 a large bath. */
 const appliances: Record<number, string> = { 1: 'SHOWERS_ONLY', 2: 'STANDARD_OR_OTHER', 3: 'LARGE_BATH' }
 
@@ -275,9 +252,6 @@ function pipeLength({ records, homes, shab }: Reading, pipes: XmlNode | undefine
   return usual === 0 && length !== undefined && (networks === 1 || networks === served) ? length * networks : undefined
 }
 
-interface Taps { readonly homes: number, readonly areaShare: number, readonly length: number, readonly diameterM: number, readonly applianceClass: string
-  readonly mixingShares: { readonly ordinary: number, readonly economic: number, readonly timed: number } }
-
 /** One record of taps with its pipes, for the homes that it serves. */
 function recordOfTaps(reading: Reading, emitter: XmlNode, served: number, areaShare: number): Taps | undefined {
   const { records } = reading, pipes = records.child(emitter, 'Distribution_Groupe_ECS'), part = (name: string) => records.amount(emitter, 'part_em_e_' + name) ?? 0
@@ -288,11 +262,8 @@ function recordOfTaps(reading: Reading, emitter: XmlNode, served: number, areaSh
   return { homes: served, areaShare, length, diameterM: diameterMm / 1000, applianceClass, mixingShares }
 }
 
-/**
- * The taps and pipes of the mean home. When the homes differ, each record keeps its own taps and floor area. The pipes are then as long, at the
- * diameter of the first record, as their loss asks: it follows the volume of water in them (Eqs. 1730 to 1732, AMB-187).
- */
-function tapsOf(reading: Reading, id: string, groupId: string) {
+/** The taps of the group. When the homes differ, each record keeps its own taps and floor area (AMB-187). */
+function tapsOf(reading: Reading, id: string, groupId: string): GroupTaps | undefined {
   const { records, blockers, homes, flats, shab } = reading
   const emitters = records.list(records.group, 'Emetteur_ECS_Collection', 'Emetteur_ECS'), parts = emitters.map(item => records.number(item, 'Rat_em_e'))
   const served = homesOfTaps(reading, emitters), whole = wholeFloor(parts), sum = parts.reduce<number>((total, part) => total + (part ?? 0), 0)
@@ -300,60 +271,26 @@ function tapsOf(reading: Reading, id: string, groupId: string) {
   if (!first || taps.includes(undefined)) return void blockers.add('HOT_WATER_VALUES')
   const all = taps as Taps[], same = alike(emitters) && all.every(item => Math.abs(item.areaShare / item.homes - 1 / homes) < 1e-4)
   const owner = { servedAreaShare: 1, servedDwellingCount: 1, greywaterRecovery: 'NONE', emitterId: id + '-taps', groupId, secondaryNetworkId: id + '-water-network', usage: flats ? 2 : 1, groupArea: shab }
-  return {
-    emitter: same ? { kind: 'FULL_SHARE_SINGLE_HOUSE_ECS_EMITTER', ...owner, mixingShares: first.mixingShares, applianceClass: first.applianceClass }
-      : { kind: 'MEAN_HOME_ECS_EMITTER', ...owner, outlets: all.map(({ homes, areaShare, mixingShares, applianceClass }) => ({ homes, areaShare, mixingShares, applianceClass })) },
-    pipes: { heatedPipeLength: all.reduce((total, item) => total + item.length * (item.diameterM / first.diameterM) ** 2, 0) / homes, pipeInternalDiameter: first.diameterM, identicalNetworks: 1,
-      distributionTemperature: 53, outsidePipe: 'NONE', primaryNetwork: 'NONE', greywaterRecovery: 'NONE', drawSchedule: 'RESIDENTIAL_CONVENTIONAL_POSITIVE_DEMAND' }
-  }
-}
-
-/** Every record of taps hangs on this generation, and no pipes run between groups on the way. */
-function onlyOn({ records }: Reading, generation: XmlNode) {
-  const branches = records.list(records.input, 'Distribution_Intergroupe_ECS_Collection', 'Distribution_Intergroupe_ECS')
-  return records.list(records.group, 'Emetteur_ECS_Collection', 'Emetteur_ECS').every(emitter => {
-    const link = records.number(records.child(emitter, 'Distribution_Groupe_ECS'), 'Id_Dist_Primaire')
-    const branch = branches.find(item => link !== undefined && records.number(item, 'Index') === link)
-    return branch && records.off(branch, 'Type_Reseau_Intergroupe_ECS', 'l_vc_prim_bcl_e', 'l_hvc_prim_bcl_e', 'l_vc_prim_trac_e', 'l_hvc_prim_trac_e') &&
-      records.number(branch, 'Id_Gen') === records.number(generation, 'Index')
-  })
+  const meanEmitter = { kind: 'MEAN_HOME_ECS_EMITTER', ...owner, outlets: all.map(({ homes, areaShare, mixingShares, applianceClass }) => ({ homes, areaShare, mixingShares, applianceClass })) }
+  return { records: all, meanEmitter,
+    emitter: same ? { kind: 'FULL_SHARE_SINGLE_HOUSE_ECS_EMITTER', ...owner, mixingShares: first.mixingShares, applianceClass: first.applianceClass } : meanEmitter }
 }
 
 /** The component that heats the water, and whether it is a boiler that heats the home too. */
 function hotWaterOf(reading: Reading, id: string, groupId: string) {
   const { records, mapped, approximated, blockers, homes } = reading
-  const generations = generationsOf(records)
-  const boiler = boilerOf(records, generations, homes), taps = tapsOf(reading, id, groupId)
-  if (!boiler || !onlyOn(reading, boiler.generation)) return { boiler: false, component: tankComponent(reading, tankOf(reading, generations), taps, id, groupId) }
+  const boiler = boilerOf(records, generationsOf(records), homes), taps = tapsOf(reading, id, groupId)
+  const own = records.number(boiler?.generation, 'Index')
+  if (!boiler || !generationsBehindTaps(reading).every(number => number !== undefined && number === own)) {
+    const tanks = tanksOf(reading)
+    return { boiler: false, component: tanks && taps && tankComponent(reading, tanks, taps, id, groupId) }
+  }
   const values = boilerValues(records, boiler)
   if (!values) blockers.add('BOILER_VALUES')
   if (!values || !taps) return { boiler: true }
   mapped.add('GAS_BOILER')
   approximated.add('BOILER_READING')
-  return { boiler: true, component: boilerForSummer(values, taps, id, groupId) }
-}
-
-function tankComponent(reading: Reading, tank: ReturnType<typeof tankOf>, taps: ReturnType<typeof tapsOf>, id: string, groupId: string) {
-  if (!tank || !taps) return undefined
-  reading.mapped.add('HOT_WATER_STORAGE')
-  reading.approximated.add('HOT_WATER_REPRESENTED')
-  const assemblyId = id + '-tank-assembly', generationId = id + '-water-generation', generatorId = id + '-water-machine', networkId = id + '-water-network'
-  return {
-    id: 'hot-water', kind: 'THERMODYNAMIC_WATER_HEATER', start: {},
-    system: {
-      kind: 'SINGLE_HOUSE_EXTERIOR_AIR_THERMODYNAMIC_WATER_HEATER', assemblyId, location: 'HEATED_VOLUME', backup: 'NONE',
-      condenserCorrection: { kind: 'AMB_063_CONVENTIONAL_UAHX' },
-      emitter: { ...taps.emitter, generationId },
-      secondary: { kind: 'SINGLE_DWELLING_DIRECT_STORAGE_SECONDARY_ECS', ...taps.pipes, groupId, networkId, storageAssemblyId: assemblyId },
-      tank: { kind: 'BASE_ONLY_THERMODYNAMIC_WATER_HEATER_TANK', generatorId, generationId, groupId, assemblyId, tankId: id + '-tank', productionType: 0,
-        storageService: 'ECS_ONLY', backup: 'NONE', connection: 'INTEGRATED_CONDENSER', maximumTemperature: 363.15, condenser: { relativeHeight: 0 },
-        controller: { baseSensorZone: 1, programming: 'PERMANENT', hysteresis: { status: 'SOURCE_DEFAULT_2K' } }, position: { kind: 'HEATED_VOLUME' }, ...tank },
-      // 1 kW at the pivot point keeps up with one household, so that the tank stays at its setpoint.
-      generator: { kind: 'EXTERIOR_AIR_THERMODYNAMIC_WATER_HEATER', generatorId, generationId, groupId, service: 'ECS', upstreamSource: 'EXTERIOR_AIR',
-        ducting: 'NON_DUCTED', identicalMachines: 1, idleRatio: { status: 'SOURCE_DEFAULT' }, compressorControl: 'ON_OFF', seasonalOperation: 'ALL_YEAR',
-        ecs: { kind: 'AIR_OUTDOOR_WATER_ECS', service: 'ECS', limits: { selector: 'NONE' }, performance: { kind: 'SOURCE_DEFAULT_COP', absorbedPowerPivotW: 1000 } } }
-    }
-  }
+  return { boiler: true, component: boilerForSummer(values, { emitter: taps.emitter, pipes: pipesOf(taps.records, homes) }, id, groupId) }
 }
 
 /** Heating as far as Th-D uses it: an emitter which keeps the house at its setpoint outside the comfort period. */

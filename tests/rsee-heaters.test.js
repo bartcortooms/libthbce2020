@@ -1,7 +1,7 @@
 // AMB-184: electric heaters and a heat pump water heater in each home of a study file.
 import { describe, expect, it } from 'vitest'
-import { importRseeEnergy } from 'libthbce2020'
-import { codes, replaced, extracted, heatersOf, study, component, run } from './rsee-homes.js'
+import { importRseeEnergy, importRseeSummer } from 'libthbce2020'
+import { codes, replaced, extracted, heatersOf, study, component, run, twoWaterHeaters } from './rsee-homes.js'
 
 describe('electric heaters and a heat pump water heater of a study file', () => {
   const alone = importRseeEnergy(study())
@@ -93,5 +93,64 @@ describe('electric heaters and a heat pump water heater of a study file', () => 
     expect(blocked('<Pvent_Gaine>0<', '<Pvent_Gaine>5<')).toEqual(['WATER_HEATER_VALUES'])
     expect(blocked('<Id_SF_Extraction>1<', '<Id_SF_Extraction>2<', study(1, { water: extracted }))).toEqual(['WATER_HEATER_VALUES'])
     expect(blocked('<z_reg_appoint>2<', '<z_reg_appoint>5<')).toEqual(['TANK_CONTROL'])
+  })
+})
+
+describe('several sorts of water heaters in one group of a study file (AMB-193)', () => {
+  it('are read, each with the taps and pipes on it', () => {
+    const { declaration, blockers, mapped, approximated } = importRseeEnergy(twoWaterHeaters())
+    expect(blockers).toEqual([])
+    expect(mapped.find(note => note.code === 'WATER_HEATERS_OF_HOMES')).toMatchObject({ count: 2 })
+    // Two tanks serve three flats.
+    expect(codes(approximated)).toContain('TANKS_AND_HOMES')
+    const { system } = component(declaration, 'hot-water'), [other] = system.others
+    expect(system.emitter).toMatchObject({ kind: 'MEAN_HOME_ECS_EMITTER', outlets: [{ homes: 3, areaShare: 0.6, applianceClass: 'SHOWERS_ONLY' }, { homes: 1, areaShare: 0.4, applianceClass: 'LARGE_BATH' }] })
+    expect([system, other].map(({ tanksPerHome, servesOutlets, tank, secondary }) => [tanksPerHome, servesOutlets, tank.volume, secondary.heatedPipeLength])).toEqual([[2 / 4, [0], 150, 12 / 4], [1 / 4, [1], 270, 14 / 4]])
+    expect(system.others).toHaveLength(1)
+    expect(other.generator.ecs.performance).toMatchObject({ copPivot: 2.9 })
+    expect(new Set([system, other].flatMap(({ generator, backup }) => [generator.generatorId, backup.generatorId])).size).toBe(4)
+    expect(JSON.stringify(declaration)).not.toContain('MARKER')
+  })
+
+  it('read an entered length of the pipes and the default for each sort (AMB-194)', () => {
+    // The first record says 1, the default: 6 m for 80 m² (Eq. 1729), here for 60 % of 400 m². The 12 m beside it do not count. The second says 0 and has 14 m.
+    const { declaration, blockers } = importRseeSummer(replaced(twoWaterHeaters(), '<delta_lvc>0<', '<delta_lvc>1<')), { system } = component(declaration, 'hot-water')
+    expect(blockers).toEqual([])
+    expect([system, ...system.others].map(({ secondary }) => secondary.heatedPipeLength)).toEqual([18 / 4, 14 / 4])
+    // The other way round: 6 m for 80 m² of 40 % of the floor, and the 12 m of the first.
+    const second = twoWaterHeaters().replace(/(<delta_lvc>0<.*?)<delta_lvc>0</s, '$1<delta_lvc>1<'), { system: other } = component(importRseeSummer(second).declaration, 'hot-water')
+    expect([other, ...other.others].map(({ secondary }) => secondary.heatedPipeLength)).toEqual([12 / 4, 12 / 4])
+  })
+
+  it('give DH and Cep, with the consumption of each', async () => {
+    const summer = await run(importRseeSummer(twoWaterHeaters()).declaration), { dh, cep, cepNr, finalEnergy } = await run(importRseeEnergy(twoWaterHeaters()).declaration)
+    expect(summer.dh.status).toBe('computed')
+    for (const figure of [dh, cep, cepNr]) expect(figure.status).toBe('computed')
+    const { annual } = finalEnergy.detail, { heaters } = annual.thermodynamicWaterHeater
+    expect(heaters.map(({ volumeLitres, tanksPerHome }) => [volumeLitres, tanksPerHome])).toEqual([[150, 0.5], [270, 0.25]])
+    expect(heaters.reduce((sum, { consumedWh }) => sum + consumedWh, 0)).toBeCloseTo(annual.electricity.consumed.ecs, 6)
+  }, 60000)
+
+  it('may be another number of equal tanks than homes', () => {
+    // Four equal flats on two tanks. Without the way from the taps to the tanks, two tanks are not enough to go by.
+    const link = '<Distribution_Intergroupe_ECS_Collection><Distribution_Intergroupe_ECS><Index>1</Index><Type_Reseau_Intergroupe_ECS>0</Type_Reseau_Intergroupe_ECS><Id_Gen>20</Id_Gen></Distribution_Intergroupe_ECS></Distribution_Intergroupe_ECS_Collection>'
+    const two = replaced(study(4, { usage: 2 }), '<nb_assembl>4<', '<nb_assembl>2<')
+    expect(codes(importRseeSummer(two).blockers)).toEqual(['HOT_WATER_SYSTEM'])
+    const linked = replaced(replaced(two, '<Distribution_Intergroupe_Chaud_Collection>', link + '<Distribution_Intergroupe_Chaud_Collection>'), /<delta_lvc>/g, '<Id_Dist_Primaire>1</Id_Dist_Primaire><delta_lvc>')
+    const { declaration, approximated } = importRseeEnergy(linked), { system } = component(declaration, 'hot-water')
+    expect(system).toMatchObject({ tanksPerHome: 0.5, emitter: { kind: 'FULL_SHARE_SINGLE_HOUSE_ECS_EMITTER' } })
+    expect(system).not.toHaveProperty('others')
+    expect(codes(approximated)).toContain('TANKS_AND_HOMES')
+    expect(codes(importRseeEnergy(study(4, { usage: 2 })).approximated)).not.toContain('TANKS_AND_HOMES')
+  })
+
+  it('are refused when the text does not cover them', () => {
+    const blocked = (xml, from, to) => codes(importRseeEnergy(from ? replaced(xml, from, to) : xml).blockers)
+    expect(blocked(twoWaterHeaters(), '<nb_assembl>2<', '<nb_assembl>1.5<')).toContain('HOT_WATER_SYSTEM')
+    // Taps on no tank, a tank without taps, and pipes between groups.
+    expect(blocked(twoWaterHeaters(), '<Id_Dist_Primaire>2<', '<Id_Dist_Primaire>3<')).toContain('HOT_WATER_SYSTEM')
+    expect(blocked(twoWaterHeaters(), '<Id_Dist_Primaire>2<', '<Id_Dist_Primaire>1<')).toContain('HOT_WATER_SYSTEM')
+    expect(blocked(twoWaterHeaters(), '<Type_Reseau_Intergroupe_ECS>0</Type_Reseau_Intergroupe_ECS><Id_Gen>21<', '<Type_Reseau_Intergroupe_ECS>1</Type_Reseau_Intergroupe_ECS><Id_Gen>21<')).toEqual(['HOT_WATER_SYSTEM', 'HOT_WATER_NETWORK'])
+    expect(blocked(twoWaterHeaters({ second: extracted }))).toEqual(['EXTRACTED_AIR_SHARED'])
   })
 })
