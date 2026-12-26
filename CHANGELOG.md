@@ -16,6 +16,7 @@ Each version says what it changes in **calculated results** and in **declaration
 - `exampleExtractWater()` is an example.
 - `hours.energy[n].storage.extractedAir` has the temperature and the flow of that air, and `hoursLimitedByExtractedAir` in the `thermodynamicWaterHeater` of the months and the year counts the hours in which they limit the heat.
 - `importRseeEnergy` names the hours of detection in a car park as assumed (`CAR_PARK_DETECTION`) when they do not cover the whole day. The format does not say what they mean, and the files print less light than such hours give.
+- In the Atelier, the name of a house and the permit date stay as typed while the page calculates. Before, the old value came back at each redraw.
 
 ## 0.9.0
 
