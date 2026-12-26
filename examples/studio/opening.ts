@@ -28,10 +28,24 @@ export function unshuffle(values: Uint8Array) {
   for (let i = 0; i < count; i++) for (let k = 0; k < 4; k++) out[4 * i + k] = values[k * count + i]
   return out
 }
+const gzip = async (bytes: Uint8Array<ArrayBuffer>, by: CompressionStream | DecompressionStream) =>
+  new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(by)).arrayBuffer())
 async function unpack(text: string) {
-  const bytes = Uint8Array.from(atob(text), char => char.charCodeAt(0)),
-    stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))
-  return unshuffle(new Uint8Array(await new Response(stream).arrayBuffer()))
+  const bytes = Uint8Array.from(atob(text), char => char.charCodeAt(0))
+  return unshuffle(await gzip(bytes, new DecompressionStream('gzip')))
+}
+/** A year as the text that `readOpening` reads. */
+export async function writeYear({ inputs, house, shell, report, curves }: Run): Promise<string> {
+  const all = Object.entries(curves).flatMap(([figure, own]) =>
+      Object.entries(own as Record<string, Series>).map(([name, values]) => ({ at: [figure, name], values }))
+    ),
+    block = new Uint8Array(all.length * hours * 4)
+  if (all.some(({ values }) => values.length !== hours)) throw new RangeError('A curve is not a whole year')
+  all.forEach(({ values }, i) => block.set(new Uint8Array(Float32Array.from(values).buffer), i * hours * 4))
+  const bytes = await gzip(shuffle(block), new CompressionStream('gzip'))
+  let text = ''
+  for (let i = 0; i < bytes.length; i += 8192) text += String.fromCharCode(...bytes.subarray(i, i + 8192))
+  return JSON.stringify({ inputs, house, shell, report, names: all.map(({ at }) => at), block: btoa(text) })
 }
 export async function readOpening(text: string): Promise<Run> {
   const { inputs, house, shell, report, names, block } = JSON.parse(text) as Packed,

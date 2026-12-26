@@ -7,6 +7,7 @@ import type { ClimateCsv } from '../../dist/index.js'
 import stations from '../weather/stations.ts'
 import future from '../weather/future.ts'
 import { withSun } from '../weather/sun.ts'
+import { whole } from './whole.ts'
 import type { Future, Zone } from './types.ts'
 
 export const zones = Object.keys(stations) as Zone[]
@@ -83,6 +84,7 @@ export function openYears(zone: Zone, climate: Future = 'now'): Promise<Years> {
   const key = zone + '.' + climate
   if (!years.has(key)) {
     const opening = (async () => {
+      await whole()
       const packed = JSON.parse(document.getElementById('open-weather')!.textContent)[key]
       if (!packed) throw new RangeError('No bundled weather for ' + key)
       const { station, latitude, longitude } = stations[zone]

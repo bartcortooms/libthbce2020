@@ -78,7 +78,8 @@ async function fonts() {
   )
 }
 
-async function page(name, templateName, inline = '', prepare = style => style) {
+/** `inline` stands before the script of the page and `after` behind it: the page works before `after` has come. */
+async function page(name, templateName, { inline = '', after = '', prepare = style => style } = {}) {
   const template = await readFile('examples/' + templateName + '.html', 'utf8')
   const style = await prepare(await readFile('examples/' + name + '.css', 'utf8'))
   const code = await bundle(name)
@@ -86,7 +87,10 @@ async function page(name, templateName, inline = '', prepare = style => style) {
     .replace('</head>', () => '<!--\n' + notice + '-->\n</head>')
     .replace(/<link [^>]*href="\.\/\w+\.css"[^>]*>/, () => '<style>' + style + '</style>')
     .replace('<script type="module" src="./' + sourceOf(name) + '"></script>', '')
-    .replace('</body>', () => inline + '<script>' + code.replace(/<\/script/gi, '<\\/script') + '</script></body>')
+    .replace(
+      '</body>',
+      () => inline + '<script>' + code.replace(/<\/script/gi, '<\\/script') + '</script>' + after + '</body>'
+    )
   if (/<script [^>]*src=|<link [^>]*\.css/.test(html))
     throw new Error(name + ' still loads an external script or stylesheet.')
   await writeFile('dist/' + name + '.html', html)
@@ -200,15 +204,17 @@ async function knownResults() {
   return made
 }
 const { results, study, opening } = await knownResults()
+/** The code and weather that made the years: a year kept by a browser is only used by the page that made it. */
+const madeBy = createHash('sha256').update(worker).update(weather).digest('hex').slice(0, 16)
 const known = Object.entries({ 'known-results': results, 'example-study': study, 'opening-year': opening })
   .map(
     ([id, data]) =>
-      `<script id="${id}" type="application/json">${JSON.stringify(data).replaceAll('<', '\\u003c')}</script>`
+      `<script id="${id}" type="application/json" data-build="${madeBy}">${JSON.stringify(data).replaceAll('<', '\\u003c')}</script>`
   )
   .join('')
-await page(
-  'studio',
-  'studio',
-  notices + weather + known + '<script id="studio-worker" type="application/json">' + worker + '</script>',
-  style => style.replace('/*@fonts*/', () => embedded).replace('/*@palette*/', cssVariables)
-)
+await page('studio', 'studio', {
+  inline: known,
+  // More than two thirds of the file, and the house of the opening needs none of it.
+  after: '<script id="studio-worker" type="application/json">' + worker + '</script>' + weather + notices,
+  prepare: style => style.replace('/*@fonts*/', () => embedded).replace('/*@palette*/', cssVariables)
+})

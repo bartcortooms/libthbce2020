@@ -1719,6 +1719,22 @@ describe('Waiting for a year', () => {
     }
   })
 
+  it('starts no worker before the whole page has come, because its code is in the last part', async () => {
+    const made = engine()
+    device()
+    let come
+    Object.assign(globalThis.document, { readyState: 'loading', addEventListener: (_, act) => (come = act) })
+    try {
+      const early = houses.map(house => ({ ...house, wall: house.wall + 0.4 }))
+      expect(await waits(made, () => want(probes(early, 'bbio'), means()))).toEqual([])
+      globalThis.document.readyState = 'interactive'
+      expect(await waits(made, come)).toEqual([[early[0].wall], [early[1].wall]])
+    } finally {
+      dismiss()
+      vi.unstubAllGlobals()
+    }
+  })
+
   it('a new list takes the place of the old one and loses nothing that is under way; the year on screen comes first', async () => {
     const made = engine()
     device()
