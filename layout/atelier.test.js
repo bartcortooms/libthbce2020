@@ -573,7 +573,7 @@ describe('The example and the houses of the visitor', () => {
       'Votre maison 3',
       'Votre maison'
     ])
-    await tab.locator('.ownHouses li', { hasText: 'Votre maison 3' }).locator('.close').click()
+    await tab.locator('.ownHouses li', { hasText: 'Votre maison 3' }).locator('[data-key^="remove-"]').click()
     await expect.poll(() => others(page)).toEqual(['La maison d’exemple', 'Votre maison'])
     expect(errors).toEqual([])
     await close()
