@@ -1,3 +1,4 @@
+import type { HotWaterLoopHour } from '../core/thermal-model/hot-water-loop.js';
 import type { AirUnitHeatedPart } from '../core/thermal-model/air-unit-with-heaters.js';
 import { gasWaterHeaterHour, type GasWaterHeaterHour } from './gas-water-heater-hour.js';
 import type { DhStorageTemperatures } from '../core/thermal-model/dh-joule-storage.js';
@@ -106,6 +107,8 @@ export interface EnergyHour {
   };
   readonly ecsWaterWh: number;
   readonly ecsPipeLossWh: number;
+  /** Only with a hot water loop (AMB-195). Its losses are already inside `ecsPipeLossWh`, and its pump inside the distribution of `electricityWh`. */
+  readonly hotWaterLoop?: HotWaterLoopHour;
   /** Absent with instantaneous domestic hot water. */
   readonly storage?: StorageHour;
   /** Dedicated gas heater. Gas and auxiliary electricity are already in the carrier accounts. */
@@ -224,6 +227,8 @@ function storageHour(row: ResidentialThCHour, executed: ExecutedStorage | undefi
 const heatersOf = ({ thermodynamicWaterHeater }: ResidentialThCHour) => thermodynamicWaterHeater?.heaters === undefined ? {}
   : { heaters: thermodynamicWaterHeater.heaters.map(heater => ({ ...heater })) };
 
+const loopOf = ({ hotWaterLoop }: ResidentialThCHour) => hotWaterLoop === undefined ? {} : { hotWaterLoop: { ...hotWaterLoop } };
+
 const groundOf = (storage: { readonly groundSource?: GroundSourceHour } | undefined) =>
   storage?.groundSource === undefined ? {} : { groundSource: { ...storage.groundSource } };
 
@@ -272,6 +277,7 @@ export function recordEnergyHour(
     },
     ecsWaterWh: row.ecsWaterDemand,
     ecsPipeLossWh: row.ecsPipeLoss,
+    ...loopOf(row),
     ...(storage === undefined ? {} : { storage }),
     ...(airWater === undefined ? {} : { airWater }),
     ...groundOf(executedStorage),

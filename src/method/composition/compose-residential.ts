@@ -12,6 +12,7 @@
  *    its placements, where two components placing the same engine field is an owner collision. A
  *    placement fault concerns only that mode (and Cep, which needs both).
  */
+import { hasHotWaterLoop } from '../core/thermal-model/hot-water-loop.js';
 import { FUEL_POSTS, type CepCarrier, type DeclaredFuelPosts, type FuelCarrier } from '../indicators/cep/residential-carrier-cep.js';
 import type { ResidentialDhInstallationInput } from '../simulation/annual-dh.js';
 import type { ResidentialThCAnnualInput } from '../simulation/annual-thc.js';
@@ -274,7 +275,7 @@ export function compileInstallationGraph(raw: unknown, group: GroupContext): Ins
   }
   return { components: placed, peers: peers as InstallationGraphStage['peers'], kinds, group, ventilationPath: ventilation.path, thcState,
     consumedCarriers: ['ELECTRICITY', ...(Object.keys(fuelPosts) as FuelCarrier[])], fuelPosts,
-    groupCooled, hydraulicDistribution: placed.some(({ definition }) => definition.hydraulicDistribution),
+    groupCooled, hydraulicDistribution: placed.some(({ definition }) => definition.hydraulicDistribution) || hasHotWaterLoop(hotWater),
     executedEquipment: { heating: heatingLabel, domesticHotWater: hotWaterLabel, ventilation: ventilationLabel,
       cooling: coolingLabel, ceilingFans: fan === undefined ? 'NONE' : 'CEILING_FAN' } };
 }
