@@ -12,6 +12,7 @@ import { figuresFor } from './results.ts'
 import { declare } from './model.ts'
 import {
   buildingChoice,
+  homesTogether,
   comparison,
   isStudy,
   ofStudy,
@@ -142,7 +143,12 @@ export function studyLead() {
     now &&
     h(
       'section.studyLead',
-      h('div.studySays', h('h2', titleOf('bbio', now.file)), h('p', meaningOf('bbio', now.file))),
+      h(
+        'div.studySays',
+        h('h2', titleOf('bbio', now.file)),
+        h('p', meaningOf('bbio', now.file)),
+        homesTogether(now.study)
+      ),
       twoOfBbio(now.file)
     )
   )
@@ -305,13 +311,14 @@ function cannot(fig: Exclude<Figure, 'bbio'>, missing: boolean) {
 }
 /** In the place of the picture of DH or Cep. */
 export function studyPicture(fig: Exclude<Figure, 'bbio'>) {
-  const { file } = studyOnScreen()!,
+  const { study, file } = studyOnScreen()!,
     { values } = printed(file),
     missing = values[fig] === undefined && !(fig === 'cep' && values.cepNr !== undefined)
   return h(
     'section.studyOnly',
     h('h2', titleOf(fig, file)),
     h('p', meaningOf(fig, file)),
+    homesTogether(study),
     pictures[fig](file),
     fig === 'dh' ? threeSummers(file) : twoEnergies(file),
     h('p.cannot', cannot(fig, missing)),

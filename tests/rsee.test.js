@@ -17,8 +17,8 @@ describe('reading an RE2020 study file', () => {
   it('lists the buildings and says which are single-family houses', () => {
     const inventory = inspectRsee(syntheticRsee({ buildings: [{}, { usage: 2, dwellings: 8 }, { dwellings: 3 }, { zones: 2 }] }))
     expect(inventory).toMatchObject({ engineVersion: '2025.E1.0.0', department: '69', hasResults: true })
-    expect(inventory.buildings.map(item => item.importable)).toEqual([true, false, false, false])
-    expect(inventory.buildings.map(item => item.refusal?.code)).toEqual([undefined, 'NOT_A_HOUSE', 'SEVERAL_DWELLINGS', 'SEVERAL_ZONES'])
+    expect(inventory.buildings.map(item => item.importable)).toEqual([true, false, true, false])
+    expect(inventory.buildings.map(item => item.refusal?.code)).toEqual([undefined, 'NOT_A_HOUSE', undefined, 'SEVERAL_ZONES'])
     expect(inventory.buildings[0]).toMatchObject({ position: 0, usages: [1], zones: 1, groups: 1, dwellings: 1, shabM2: 100 })
   })
 
@@ -27,13 +27,48 @@ describe('reading an RE2020 study file', () => {
     expect(refusal(syntheticRsee({ version: '8.1.0.0' }))).toBe('UNSUPPORTED_VERSION')
     expect(refusal(syntheticRsee({ buildings: [{ usage: 2, dwellings: 8 }] }))).toBe('NOT_A_HOUSE')
     expect(refusal(syntheticRsee({ buildings: [{}, {}] }))).toBe('CHOOSE_A_BUILDING')
-    expect(refusal(syntheticRsee({ buildings: [{}, { dwellings: 2 }] }), { building: 1 })).toBe('SEVERAL_DWELLINGS')
+    // The occupancy depends on the number of homes: without a usable one there is nothing to calculate.
+    for (const dwellings of [0, 2.5, '']) expect(refusal(syntheticRsee({ buildings: [{ dwellings }] })), String(dwellings)).toBe('INVALID_FILE')
     expect(refusal(syntheticRsee({ buildings: [{}] }), { building: 3 })).toBe('CHOOSE_A_BUILDING')
     expect(refusal(syntheticRsee({ altitude: 350 }))).toBe('UNSUPPORTED_ELEMENT')
     expect(refusal(syntheticRsee({ department: 974 }))).toBe('UNSUPPORTED_ELEMENT')
     expect(refusal(syntheticRsee().replace('<Uk>0.15</Uk>', '<Uk>n/a</Uk>'))).toBe('INVALID_FILE')
     expect(refusal(syntheticRsee().replace('</Simu>', '</Simulation>'))).toBe('INVALID_FILE')
-    expect(importRsee(syntheticRsee({ buildings: [{ usage: 2 }, {}] }), { building: 1 }).report.building).toEqual({ position: 1, of: 2 })
+    expect(importRsee(syntheticRsee({ buildings: [{ usage: 2 }, {}] }), { building: 1 }).report.building).toEqual({ position: 1, of: 2, dwellings: 1 })
+  })
+
+  it('opens a row of houses which the file describes as one zone, and calculates it as that many homes', async () => {
+    const one = importRsee(syntheticRsee({ buildings: [{ exact: true }] }))
+    expect(one.report.mapped.map(note => note.code)).not.toContain('SEVERAL_DWELLINGS')
+    // Two of those houses: twice every surface, length, volume and airflow, in one zone and one group.
+    const twice = syntheticRsee({ buildings: [{ exact: true, dwellings: 2 }] })
+      .replace(/<(SHAB|V|Ak|Ab|Ll|Qv_occ_BBIO)>([\d.]+)</g, (_, name, value) => `<${name}>${2 * value}<`)
+    const row = importRsee(twice)
+    expect(row.report.building).toEqual({ position: 0, of: 1, dwellings: 2 })
+    expect(row.report.mapped.find(note => note.code === 'SEVERAL_DWELLINGS')).toMatchObject({ count: 2, effect: 'none' })
+    expect(row.report.verdict.complete).toBe(true)
+    expect(row.declaration.building.zones[0].dwellingInfo).toEqual({ numberOfDwellings: 2, averageDwellingArea: 100 })
+    const needs = async ({ declaration }) => {
+      const { bbio } = await simulate(compileBioclimatic(declaration, teachingClimate(siteOf(declaration))), { indicators: ['bbio'] })
+      return [bbio.value, ...['heating', 'cooling', 'lighting'].map(need => bbio.detail.annualEnergy[need] / 1000 / bbio.detail.referenceSurface.value)]
+    }
+    // Every term of the balance is proportional to the number of equal homes, so each square metre needs the same.
+    const alone = await needs(one), together = await needs(row)
+    for (const [i, value] of together.entries()) expect(value).toBeCloseTo(alone[i], 8)
+    // One house of that size has fewer people for each square metre (Annexe III Eq. 32), and so needs more heating.
+    const large = await needs(importRsee(twice.replace('<NB_logement>2<', '<NB_logement>1<')))
+    expect(large[1]).toBeGreaterThan(alone[1] + 0.1)
+  })
+
+  it('reports the slats of a Venetian blind only where there is one', () => {
+    const slats = text => text.replaceAll('<M_fixe_Sw_BC>0 0 ;0 0<', '<M_fixe_Sw_BC>0.4 0.3 ;0.2 0.1<')
+    // Bays without a protection or with a shutter hold the same matrices, filled with the factors of their glazing.
+    const none = importRsee(slats(syntheticRsee({ buildings: [{ exact: true }] }))).report
+    expect(none.verdict.complete).toBe(true)
+    expect(none.unrecognised).toEqual([])
+    expect(none.dropped.find(note => note.code === 'UNUSED_VALUES').fields).toContain('Baie/M_fixe_Sw_BC')
+    // The house with a Venetian blind on one bay.
+    expect(importRsee(slats(syntheticRsee())).report.dropped.find(note => note.code === 'SLAT_MATRICES')).toMatchObject({ count: 1, effect: 'direction-unknown' })
   })
 
   it('reads the second export dialect: byte-order mark, stylesheet instruction, CRLF and indentation', () => {
@@ -315,7 +350,7 @@ describe('reading an RE2020 study file', () => {
       .replace('<Loc_Occ_Pass>0<', '<Loc_Occ_Pass>1<').replaceAll('<Valeur_Saisie_Defaut_Rouvmax>1<', '<Valeur_Saisie_Defaut_Rouvmax>0<')
       .replace('</Emetteur_Collection>', '</Emetteur_Collection><Entree_Air_Collection><Entree_Air><Module>30</Module></Entree_Air></Entree_Air_Collection>')).report
     expect(codes(flags.approximated)).toMatchObject({ PERMEABILITY_FLAGS: 1, PASSING_ROOM_BAY: 1, OPENING_RATIO_DEFAULT: 4 })
-    expect(flags.dropped.find(note => note.code === 'AIR_INLETS')).toMatchObject({ count: 1, effect: 'direction-unknown', fields: ['Groupe/Entree_Air_Collection'] })
+    expect(flags.dropped.find(note => note.code === 'AIR_INLETS')).toMatchObject({ count: 1, effect: 'none', fields: ['Groupe/Entree_Air_Collection'] })
     expect(flags.unrecognised).toEqual([])
     // Annexe III §5.6.3.3.3: a permeability measured by sampling is multiplied by 1.2, by the engine and here.
     const sampled = importRsee(syntheticRsee().replace('<id_echantillonnage_permea>1<', '<id_echantillonnage_permea>0<'))

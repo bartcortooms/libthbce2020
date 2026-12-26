@@ -401,6 +401,19 @@ describe('The files', () => {
       await close()
     }
   )
+  it('a study of several homes says so beside each of its figures', { timeout: 60000 }, async () => {
+    const { page, errors, close } = await visit(widths[0])
+    await open(page, [study('rangee.xml', { buildings: [{ dwellings: 4 }], full: true })])
+    for (const figure of ['bbio', 'dh', 'cep']) {
+      await page.locator(`#value-${figure}`).click()
+      await page.getByText('Ce fichier décrit 4 logements ensemble.').waitFor()
+      await sound(page, figure + ' of four homes')
+    }
+    await open(page, [study('maison.xml', { full: true })])
+    expect(await page.locator('.homes').count()).toBe(0)
+    expect(errors).toEqual([])
+    await close()
+  })
   it('a link made from a copy on disk is whole and holds no local path', { timeout: 60000 }, async () => {
     const { page, close } = await visit(widths[3])
     expect(page.url()).toMatch(/^file:/)

@@ -39,6 +39,7 @@ const wording = {
   PEAK_DURATION: 'The time spent at the high airflow is not in the file. It is 14 h a week, the default of Annexe III Tableau 57.',
   SHUTTER_SOLAR_FACTORS: 'The file has one set of solar factors for a bay with its shutter closed. It is used for winter and for summer conditions.',
   // No DH.
+  SEVERAL_DWELLINGS: 'Several homes described together. Their equipment is not imported.',
   AUTOMATIC_SETTINGS: 'Automatic shutters or blinds without the settings of their control. Annexe III Tableau 33 gives no conventional value. Pass automaticProtection to calculate them.',
   PROTECTION: 'Bays with a protection which is not carried: a Venetian blind, a second protection, slats, or a type which is not recognised.',
   MANUAL_ROLLER_BLIND: 'Roller blinds operated by hand. This library calculates only automatic ones in Th-D.',
@@ -72,6 +73,7 @@ function envelopeBlockers({ declaration, report }: RseeImport, blockers: Lines) 
   if (lines.has('AUTOMATIC_OPENING')) blockers.add('AUTOMATIC_OPENING', lines.get('AUTOMATIC_OPENING'))
   if (lines.has('CEILING_FANS')) blockers.add('CEILING_FANS')
   if (declaration.building.zones[0]!.isCooled) blockers.add('AIR_CONDITIONED')
+  if (report.building.dwellings > 1) blockers.add('SEVERAL_DWELLINGS', report.building.dwellings)
   if (report.unrecognised.length) blockers.add('UNRECOGNISED_CONTENT', report.unrecognised.length)
 }
 

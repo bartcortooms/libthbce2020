@@ -9,6 +9,7 @@ Each version says what it changes in **calculated results** and in **declaration
 - **A heat pump water heater on extracted ventilation air** is calculated in DH and Cep. Such a machine was refused before. It changes no result that existed. ([the guide](docs/extract-water.md), AMB-171 to AMB-176, part of [#261](https://github.com/bartcortooms/libthbce2020/issues/261))
 - **Presence detection in the car park of a study file** covers the last hour that is written too, as the text writes its own hours: `0 23` is the whole day. The light of such a car park, and so Cep and Cep,nr, go down. Declarations keep their results. (AMB-091)
 - **Default opening ratio of windows in a study file.** When a file marks the ratio as a default, `importRsee` takes the value of Tableau 44 for the type of opening, and no longer the number written beside it. The cooling need of Bbio, DH and the cooling part of Cep of such a study change, mostly downwards. Declarations keep their results. (AMB-179)
+- **A row of houses in a study file** can be opened when it is written as one zone and one group. `importRsee` refused it before. The Bbio is that of all the homes together, with the occupancy of their number and their mean area. ([#259](https://github.com/bartcortooms/libthbce2020/issues/259))
 
 ### Declarations and interface
 
@@ -16,6 +17,10 @@ Each version says what it changes in **calculated results** and in **declaration
 - `exampleExtractWater()` is an example.
 - `hours.energy[n].storage.extractedAir` has the temperature and the flow of that air, and `hoursLimitedByExtractedAir` in the `thermodynamicWaterHeater` of the months and the year counts the hours in which they limit the heat.
 - `importRseeEnergy` names the hours of detection in a car park as assumed (`CAR_PARK_DETECTION`) when they do not cover the whole day. The format does not say what they mean, and the files print less light than such hours give.
+- `importRsee` no longer throws `SEVERAL_DWELLINGS`. That code is now a line of the report, and `report.building.dwellings` gives the number of homes. A building without a usable number is refused with `INVALID_FILE`.
+- The report of an import says that air inlets are left out of Bbio as our reading, and no longer that their effect is unknown (AMB-165, [#263](https://github.com/bartcortooms/libthbce2020/issues/263)). A file with nothing else to report is now `complete`.
+- The report names the slat matrices of a Venetian blind only on a bay which has one. Many files fill them for every bay.
+- In the Atelier, a study of several homes says how many there are, and that every figure is that of the whole.
 
 ## 0.9.0
 
