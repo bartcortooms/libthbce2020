@@ -9,7 +9,7 @@ import { describedBy, write } from '../examples/studio/own.ts'
 import { pathOf, solstice, sunAt } from '../examples/studio/daylight.ts'
 import { shades } from '../examples/studio/model-view.ts'
 import { shuffle, unshuffle } from '../examples/studio/opening.ts'
-import { polygonArea } from '../examples/studio/house-scene.ts'
+import { polygonArea } from '../examples/studio/house-measures.ts'
 import { bandOf, stripsOf } from '../examples/studio/soil.ts'
 import { rowOf } from '../examples/studio/tools.ts'
 

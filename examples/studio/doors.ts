@@ -1,7 +1,7 @@
 // The doors in the picture of a house: the entrance door of a plan, and the one of its garage, which the page places. They
 // are only looked at. The calculation spreads the entrance door over the walls (own-house.ts), so a wall keeps its whole
 // area here too, and the door is laid on it.
-import { normal, polygonArea } from './house-scene.ts'
+import { normal, polygonArea } from './house-measures.ts'
 import type { Door, Massing, Point } from './model.ts'
 
 /** The leaves of a door, one above the other: one for people, four panels for a car. In metres along the edge and up. */
@@ -26,11 +26,17 @@ function touches([a, b]: readonly [Point, Point], [p, q]: readonly [Point, Point
   )
 }
 /**
- * Where a car goes into the garage. Nobody says it. It is a short side that stands free: the one that looks the same way as
+ * The doors of the garage. Where nobody said them, the page places one for a car: on a short side that stands free, the one that looks the same way as
  * the entrance door, or else the front of the house. A garage too narrow for a car gets none.
  */
 export function garageDoor({ garage, footprint, doors = [] }: Massing): Door[] {
   if (!garage) return []
+  if (garage.openings)
+    return garage.openings.flatMap(({ kind, side, at, w, h }) =>
+      kind === 'window'
+        ? []
+        : [{ edge: side, start: at, width: w, height: h, ...(kind === 'gate' ? { garage: true } : {}) }]
+    )
   const { corners, height } = garage,
     edges = corners.map((a, i) => [a, corners[(i + 1) % corners.length]] as const),
     orient = polygonArea(corners) >= 0 ? 1 : -1,

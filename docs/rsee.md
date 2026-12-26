@@ -203,7 +203,7 @@ The options are those of `importRsee`, and `permitDepositDate` for a file which 
 | Lowest departure temperature and outdoor limit of the water law | Not in the file. They are the defaults of Tableau 95 |
 | Status of the auxiliary power | 0 is read as certified (AMB-090) |
 | Lighting | That of the method for a dwelling, 1 W/m², whatever the file writes |
-| Car parks of the project | Kept: places, levels, use, power of the light, hours of presence detection, fans (§§10.3 and 10.4, AMB-091 and AMB-092). The house carries the part of its floor area in that of all zones of the project |
+| Car parks of the project | Kept: places, levels, use, power of the light, hours of presence detection, fans (§§10.3 and 10.4, AMB-091 and AMB-092). Hours of detection for a part of the day are named as assumed: files print less light than such hours give. The house carries the part of its floor area in that of all zones of the project |
 
 The blockers are those of `importRseeSummer` and: `PERMIT_DATE`, `LATER_ENVELOPE` (a permit from May 2026), `HEATING_SYSTEM`, `HEATING_EMITTERS`, `HEATING_CIRCUIT`, `HEATING_PROGRAMME`, `HEAT_PUMP_VALUES`, `TANK_CONTROL`, `HOT_WATER_NETWORK`, `ELECTRICITY_PRODUCTION`, `SHARED_SERVICES`, `CAR_PARK_VALUES`, `PROJECT_AREAS` and `EQUIPMENT_VALUES`.
 

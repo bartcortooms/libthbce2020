@@ -54,6 +54,7 @@ const wording = {
   WATER_LAW: 'The lowest departure temperature and the outdoor limit of the water law are not in the file. They are 20 °C and 15 °C, the defaults of Annexe III Tableau 95.',
   AUXILIARY_STATUS: 'Status 0 of the auxiliary power of the heat pump is read as a certified value (Annexe III §8.23.3.6.1), although one nomenclature table gives 0 for the default (AMB-090).',
   SHARED_ELECTRIC_GENERATOR: 'The electric emitter has a generation which the file attaches to another building. An electric generator consumes what it supplies (Annexe III Eqs. 1065 to 1070), so the house gets one of its own, with the whole power of the shared one.',
+  CAR_PARK_DETECTION: 'Hours of presence detection in a car park. They are assumed to be pairs of a first and a last hour, as the text writes such hours (Annexe III p. 1331, AMB-091). The file does not say so, and results printed in such files look like those of detection at every hour. The light of the car park, and so Cep, can be higher here.',
   CAR_PARK_VENTILATION: 'A ventilated car park. Its fans follow Annexe III §10.3 as printed, but no real study with one has been set beside the result.',
   LIGHTING_POWER: 'The file writes a lighting power which is not the 1 W/m² that this library uses for a dwelling in every mode (Annexe III §7.1.3). The lighting is that of the method.',
   // No Cep.
@@ -396,9 +397,13 @@ function sharedCarParks({ records, mapped, approximated, blockers }: Reading): C
   if (found === 'NONE') return undefined
   if (typeof found === 'string') return void blockers.add(found)
   mapped.add('CAR_PARK')
+  if (found.parks.some(detectedForPartOfTheDay)) approximated.add('CAR_PARK_DETECTION')
   if (ventilated(found)) approximated.add('CAR_PARK_VENTILATION')
   return found
 }
+/** The whole day is the one entry which every reading of the hours gives the same meaning. */
+const detectedForPartOfTheDay = ({ lighting: { presenceDetection: hours } }: CarParkInstallation['parks'][number]) =>
+  hours !== 'NONE' && [hours.weekdays, hours.weekend].some(ranges => !ranges.some(([start, end]) => start === 0 && end === 24))
 const ventilated = ({ parks }: CarParkInstallation) => parks.some(park => park.ventilation !== 'NONE')
 
 /** The edition of the regulation, when a study file is enough for it. */

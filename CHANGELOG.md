@@ -6,16 +6,19 @@ Each version says what it changes in **calculated results** and in **declaration
 
 ### Calculated results
 
+- **Presence detection in the car park of a study file** covers the last hour that is written too, as the text writes its own hours: `0 23` is the whole day. The light of such a car park, and so Cep and Cep,nr, go down. Declarations keep their results. (AMB-091)
+- **A row of houses in a study file** can be opened when it is written as one zone and one group. `importRsee` refused it before. The Bbio is that of all the homes together, with the occupancy of their number and their mean area. ([#259](https://github.com/bartcortooms/libthbce2020/issues/259))
 - **A row of houses in a study file** can be opened when it is written as one zone and one group. `importRsee` refused it before. The Bbio is that of all the homes together, with the occupancy of their number and their mean area. `importRseeSummer` and `importRseeEnergy` give the DH, Cep and Cep,nr of such a row when its homes have the same equipment. (AMB-177)
 - **More installations in a study file** are read: a pump of variable speed in a heating circuit of constant flow, the default emitter class of a heat pump (AMB-178), and an annual inertia without an exchange area that stores nothing. A declaration can have the last two as well. All were refused before. ([#259](https://github.com/bartcortooms/libthbce2020/issues/259))
 
 ### Declarations and interface
 
-- `importRseeSummer` and `importRseeEnergy` have a separate blocker for several ventilation units or outlets, `VENTILATION_UNITS`. `VENTILATION_SYSTEM` is now only another kind of ventilation. ([#262](https://github.com/bartcortooms/libthbce2020/issues/262))
+- `importRseeEnergy` names the hours of detection in a car park as assumed (`CAR_PARK_DETECTION`) when they do not cover the whole day. The format does not say what they mean, and the files print less light than such hours give.
 - `importRsee` no longer throws `SEVERAL_DWELLINGS`. That code is now a line of the report, and `report.building.dwellings` gives the number of homes. A building without a usable number is refused with `INVALID_FILE`.
 - The report of an import says that air inlets are left out of Bbio as our reading, and no longer that their effect is unknown (AMB-165, [#263](https://github.com/bartcortooms/libthbce2020/issues/263)). A file with nothing else to report is now `complete`.
 - The report names the slat matrices of a Venetian blind only on a bay which has one. Many files fill them for every bay.
 - In the Atelier, a study of several homes says how many there are, and that every figure is that of the whole.
+- `importRseeSummer` and `importRseeEnergy` have a separate blocker for several ventilation units or outlets, `VENTILATION_UNITS`. `VENTILATION_SYSTEM` is now only another kind of ventilation. ([#262](https://github.com/bartcortooms/libthbce2020/issues/262))
 
 ## 0.9.0
 
