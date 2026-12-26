@@ -120,7 +120,7 @@ tr > :first-child { text-align: left; padding-left: 0; }
 /* The next step of an estimate stands on the line of the small words, which keeps its height. */
 .verdictLine > p:has([data-key="next"]) { overflow: visible; } .verdictLine [data-key="next"] { font-size: var(--t-small); position: relative; min-height: 32px; margin-top: 4px; padding: 4px 12px; }
 .exactly { font-size: var(--t-small); color: var(--accent); }
-.verdictLine > .uncounted { flex: 1 1 100%; white-space: normal; font-size: var(--t-mark); line-height: 1.35; }
+.uncounted { color: var(--soft); font-size: var(--t-mark); line-height: 1.35; } .verdictLine > .uncounted { flex: 1 1 100%; white-space: normal; } #image > .uncounted { margin-top: 10px; }
 
 .tab { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 0 10px; text-align: left; }
 .tabName { font-weight: 600; } .tabName small { margin-left: 5px; color: var(--faint); font-size: var(--t-small); font-weight: 400; }

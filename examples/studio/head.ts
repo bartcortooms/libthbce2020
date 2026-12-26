@@ -429,8 +429,11 @@ const headline = () => {
   const words = title(current())
   return part(Adding, { draw: sum => h('h1#headline', { tabindex: -1 }, sum?.dates ?? words) })
 }
-/** A house under its ceilings here can still be over those for carbon. That is said wherever a ceiling is judged. */
-const uncounted = () => {
+/**
+ * A house under its ceilings here can still be over those for carbon. That is said wherever a ceiling is judged: under the
+ * verdict, and on a phone under the picture, which it would push off the screen.
+ */
+export const uncounted = () => {
   const item = current()
   return item && verdict(item).judged.length
     ? p(
@@ -463,7 +466,7 @@ export function renderVerdict() {
       headline(),
       words ? h('p', words) : null,
       details(),
-      uncounted()
+      phone() ? null : uncounted()
     )
   )
 }
