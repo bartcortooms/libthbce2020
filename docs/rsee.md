@@ -278,6 +278,15 @@ For ordinary houses without automatic shutters the two calculations are close. T
 
 The day on which cooling starts ([#68](https://github.com/bartcortooms/libthbce2020/issues/68)) and part of the spring cooling of houses with openable windows ([#69](https://github.com/bartcortooms/libthbce2020/issues/69)) are still open.
 
+### Rows of houses
+
+Two rows of houses, each written as one zone and one group, were compared with their files for Bbio, DH and Cep. The studies are not public, so this is in words.
+
+- **Bbio, Cep and lighting are close.** Heating is slightly below the file in the winter months, as for the houses below.
+- **The cooling surplus of the Bbio sits in May and June**, in which the files need no cooling at all ([#67](https://github.com/bartcortooms/libthbce2020/issues/67), [#68](https://github.com/bartcortooms/libthbce2020/issues/68)).
+- **DH depends strongly on how far the windows open.** These files mark the opening ratio as a default. With the number written beside that mark DH is clearly higher here, and with the value of Tableau 44 it is close ([#270](https://github.com/bartcortooms/libthbce2020/pull/270)).
+- **Hot water needs slightly more energy here.** The electric element in the tank does more of the work, and the heat pump less. The cause is not isolated.
+
 ### Houses from two public tender dossiers
 
 Fifteen houses of two dossiers were imported: A1 to A5 (engine 2022.E3) and B2 to B12 (engine 2025.E1), all in zone H2b. Every shutter of these houses is automatically managed, with a twilight clock and without presence detector, and neither file holds controller settings. The comparison is with the results printed in each file, which are part of the public tender.
