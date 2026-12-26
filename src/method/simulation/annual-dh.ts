@@ -58,7 +58,8 @@ import { prepareResidentialSharedHpStorageHour, recoveredFromColdPipes,
   type ResidentialSharedHpStorageSystem, type ResidentialSharedHpStorageCheckpoint } from './residential-shared-hp-storage-hour.js';
 import { prepareDhDirectJouleTankHour,
   type DhDirectJouleTankSystem, type DhDirectJouleTankCheckpoint } from './dh-direct-joule-tank-hour.js';
-import { prepareExtractedAirOf, prepareThermodynamicWaterHeaterHour, type ThermodynamicWaterHeaterSystem } from './thermodynamic-water-heater-tank-hour.js';
+import { prepareExtractedAirOf, type ThermodynamicWaterHeaterSystem } from './thermodynamic-water-heater-tank-hour.js';
+import { prepareWaterHeatersHour, tanksOfCheckpoint } from './water-heaters-hour.js';
 import type { IndirectHpStorageCheckpoint } from '../core/thermal-model/dh-indirect-hp-storage.js';
 import { calculateSharedHpThDUnderfloorDemandHour,
   type SharedHpThDUnderfloorPredecessor } from './residential-shared-hp-thd-demand-hour.js';
@@ -1148,7 +1149,7 @@ function runResidentialDhUnscoped<S extends DhExtractionStartupState, V extends 
     if (ecs !== undefined) requireHeatingOnlyRadiatorBackup(heatingBackup, machine, ecs, 'heatingBackup');
   }
   const extractedAirOf = prepareExtractedAirOf(cetTank ? input.thermodynamicWaterHeater : undefined, input.system as DhInstalledVentilation);
-  const cetAssembly = cetTank ? prepareThermodynamicWaterHeaterHour(
+  const cetAssembly = cetTank ? prepareWaterHeatersHour(
     input.thermodynamicWaterHeater, 'TH_D', { group, usage: actualZone.usage },
     allHypotheses ? 'OWN_HYPOTHESIS:TANK_ROOM_20C' : undefined
   ) : undefined;
@@ -1671,14 +1672,8 @@ function runResidentialDhUnscoped<S extends DhExtractionStartupState, V extends 
     radiative: watts(initialDirectCheckpoint!.tankRecoveredForNextHour.radiative +
       secondary.recoveredForNextHour.radiative) };
   })() : cetTank ? (() => {
-    const secondary = calculateDhStorageSecondaryDistributionHour(cetAssembly!.preparedSecondary, {
-      hour: 1, groupId: group.id, meanAirTemperature: state.air,
-      drawOccurred: firstForcing.waterDraw,
-      previousDraw: { endHour: 0, occurred: firstForcing.waterDraw } });
-    return { convective: watts(initialCetCheckpoint!.recoveredForNextHour.convective +
-      secondary.recoveredForNextHour.convective),
-    radiative: watts(initialCetCheckpoint!.recoveredForNextHour.radiative +
-      secondary.recoveredForNextHour.radiative) };
+    const tanks = cetAssembly!.startRecovery(), pipes = cetAssembly!.firstPipeRecovery(state.air, firstForcing.waterDraw);
+    return { convective: watts(tanks.convective + pipes.convective), radiative: watts(tanks.radiative + pipes.radiative) };
   })() : calculateDhDomesticHotWaterHour(instantaneousLength!.secondary, {
     hour: 1, groupId: group.id, meanAirTemperature: state.air,
     drawOccurred: firstForcing.waterDraw, previousDraw: { endHour: 0, occurred: firstForcing.waterDraw },
@@ -1918,7 +1913,12 @@ function runResidentialDhUnscoped<S extends DhExtractionStartupState, V extends 
         ambientConvention: cetAssembly!.ambientConvention,
         reportEventCount: cetCheckpoint!.reportEventCount,
         reportAlert: cetCheckpoint!.reportEventCount > 24,
-        belowSetpointHours: cetCheckpoint!.belowSetpointHours } } : {}),
+        belowSetpointHours: cetCheckpoint!.belowSetpointHours,
+        ...(cetAssembly!.others.length === 0 ? {} : { others: cetAssembly!.others.map((heater, i) => {
+          const { reportEventCount, belowSetpointHours } = tanksOfCheckpoint(cetCheckpoint!)[i + 1]!;
+          return { assemblyId: heater.assemblyId, generationId: heater.generationId, generatorId: heater.generatorId, tankId: heater.tankId,
+            condenser: heater.condenser, ambientConvention: heater.ambientConvention, reportEventCount, reportAlert: reportEventCount > 24, belowSetpointHours };
+        }) }) } } : {}),
     ...(manualLogInput === undefined ? {} : { finalManualLogHeatingCheckpoint: manualLogHeatingCheckpoint, installedManualLogHeating: {
       installation: globalThis.structuredClone(manualLogPrepared!.installation), topology: residentialResultTopology(manualLogInput),
       thDRole: manualLogPrepared!.installation.emitter.electricOwnership.kind === 'COMMON_AB'
