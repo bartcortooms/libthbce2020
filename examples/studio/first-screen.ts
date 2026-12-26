@@ -25,7 +25,11 @@ export function fitFirstScreen(root: HTMLElement) {
   const strip = document.querySelector<HTMLElement>('.strip')
   if (phone() || !strip) return false
   root.style.minHeight = ''
-  const over = () => strip.getBoundingClientRect().bottom + scrollY - innerHeight
+  // The year fits with one band. More of them go past the foot, so that adding one moves nothing over it.
+  const more =
+      strip.querySelector<HTMLElement>('.bands')!.offsetHeight -
+      strip.querySelector<HTMLElement>('.oneBand')!.offsetHeight,
+    over = () => strip.getBoundingClientRect().bottom - more + scrollY - innerHeight
   const study = root.querySelector('.studyLead'),
     // In a small column the names under the bar can take a second row with a change on trial: its room is kept, so that
     // the change moves nothing.

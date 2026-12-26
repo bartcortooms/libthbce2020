@@ -175,7 +175,10 @@ export const lessons = (): Lesson[] => [
             : '')
       )
     },
-    look: [L('Voir la température de la masse', 'See the temperature of the mass'), { near: 0, layer: 'need.mass' }]
+    look: [
+      L('Voir la température de la masse', 'See the temperature of the mass'),
+      { near: 0, layers: ['', 'need.mass'] }
+    ]
   },
   part(
     'wall',
@@ -278,7 +281,10 @@ export const lessons = (): Lesson[] => [
         `Dans le calcul, la ventilation hygroréglable renouvelle moins d’air que le double flux. Elle perd donc déjà peu de chaleur, et le double flux n’en économise pas ici : le chauffage demande ${kwh(annual(b).used.heating)} kWh par an au lieu de ${kwh(annual(a).used.heating)}. Les ventilateurs et les pompes en prennent ${kwh(annual(b).used.fans)} au lieu de ${kwh(annual(a).used.fans)}. **Ici, les ventilateurs l’emportent.**`,
         `In the calculation, extraction that follows humidity renews less air than heat recovery does. It already loses little heat, so heat recovery saves none here: heating takes ${kwh(annual(b).used.heating)} kWh a year instead of ${kwh(annual(a).used.heating)}. Fans and pumps take ${kwh(annual(b).used.fans)} instead of ${kwh(annual(a).used.fans)}. **Here the fans win.**`
       ),
-    look: [L('Voir l’électricité des ventilateurs', 'See the electricity of the fans'), { near: 0, layer: 'use.fans' }]
+    look: [
+      L('Voir l’électricité des ventilateurs', 'See the electricity of the fans'),
+      { near: 0, layers: ['', 'use.fans'] }
+    ]
   },
   {
     id: 'inertia',
@@ -352,7 +358,7 @@ export const lessons = (): Lesson[] => [
     },
     look: [
       L('Voir quand les fenêtres s’ouvrent', 'See when the windows open'),
-      { near: 1, jump: 'first', layer: 'summer.opening' }
+      { near: 1, jump: 'first', layers: ['', 'summer.opening'] }
     ]
   },
   {

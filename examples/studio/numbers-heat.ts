@@ -21,7 +21,7 @@ const toPicture = (text: string, view: Partial<View>) =>
     {
       type: 'button',
       onclick: () => {
-        go({ layer: '', ...view })
+        go({ layers: [''], ...view })
         document.getElementById('tabs')!.scrollIntoView({ block: 'nearest' })
       }
     },

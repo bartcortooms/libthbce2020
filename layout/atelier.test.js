@@ -298,12 +298,19 @@ describe('The page keeps still', () => {
             before ??= now
             expect(Math.abs(now - before), figure + ', ' + zoom).toBeLessThanOrEqual(2)
           }
-          const under = await page.locator('#stage').evaluate(node => node.offsetHeight)
-          await page.locator('.layers button').nth(1).click()
-          expect(
-            Math.abs((await page.locator('#stage').evaluate(node => node.offsetHeight)) - under),
-            figure + ', another series'
-          ).toBeLessThanOrEqual(2)
+          const under = await page.locator('#stage').evaluate(node => node.offsetHeight),
+            second = page.locator('.layers button').nth(1),
+            room = async () => Math.abs((await page.locator('#stage').evaluate(node => node.offsetHeight)) - under)
+          // Another series in place of the figure takes the same room.
+          await second.click()
+          await page.locator('.layers button').first().click()
+          expect(await page.locator('.band').count()).toBe(1)
+          expect(await room(), figure + ', another series').toBeLessThanOrEqual(2)
+          // The last one stays: without any there is no year.
+          await second.click()
+          expect(await page.locator('.band').count()).toBe(1)
+          await page.locator('.layers button').first().click()
+          await second.click()
         }
       }
       await close()
@@ -3146,6 +3153,55 @@ describe('The figure as a picture or as its calculation', () => {
       await close()
     }
   })
+  for (const [size, language] of [
+    [widths[0], 'en'],
+    [widths[3], 'fr']
+  ])
+    it(size[0] + ' px, ' + language + ': draws several series over one time', { timeout: 90000 }, async () => {
+      const { page, errors, close } = await visit(size, language)
+      if (isPhone(size[0])) await page.locator('.yearLine').click()
+      const add = key => page.locator(`[data-key="series-${key}"]`).click(),
+        place = () => page.locator('[data-key="series-need.mass"]').evaluate(node => node.getBoundingClientRect().top),
+        names = () => page.locator('.bandName b').allInnerTexts()
+      expect(await page.locator('.bandName').isVisible()).toBe(false)
+      const before = await place()
+      // Whatever is asked for first, they stand in the order of the buttons.
+      await add('need.mass')
+      if (!isPhone(size[0])) expect(Math.abs((await place()) - before)).toBeLessThanOrEqual(1)
+      await add('need.out')
+      expect(await names()).toEqual(
+        {
+          fr: ['Bbio', 'Température dehors', 'Température de la masse'],
+          en: ['Bbio', 'Outside temperature', 'Temperature of the mass']
+        }[language]
+      )
+      // The bands have one width, and one frame goes through all of them.
+      const [lefts, high] = await page.evaluate(() => [
+        [...document.querySelectorAll('.hours')].map(node => Math.round(node.getBoundingClientRect().left)),
+        document.querySelector('.canvas .frame').offsetHeight - document.querySelector('#year-band').offsetHeight
+      ])
+      expect(new Set(lefts).size).toBe(1)
+      expect(high).toBeGreaterThanOrEqual(0)
+      if (!isPhone(size[0])) {
+        const last = page.locator('.hours').last()
+        await last.scrollIntoViewIfNeeded()
+        await last.hover({ position: { x: 400, y: 20 } })
+        const hours = await page.locator('.mark').evaluateAll(marks => marks.map(({ style }) => style.left + style.top))
+        expect(hours).toHaveLength(3)
+        expect(new Set(hours).size).toBe(1)
+        expect((await page.locator('.tip').innerText()).match(/°C/g)).toHaveLength(2)
+      }
+      await sound(page, 'several series')
+      // Closer, the picture is not covered by them.
+      await page.locator('[data-key="width-days"]').click()
+      await page.waitForTimeout(300)
+      const [picture, year] = await page.evaluate(() =>
+        ['#image', '.strip'].map(name => document.querySelector(name).getBoundingClientRect().toJSON())
+      )
+      expect(year.top).toBeGreaterThanOrEqual(picture.bottom - 2)
+      expect(errors).toEqual([])
+      await close()
+    })
   it('keeps the charts of three days still, whatever the sun does', { timeout: 90000 }, async () => {
     const { page, close } = await visit([1440, 900])
     for (const figure of ['bbio', 'dh', 'cep']) {

@@ -36,7 +36,7 @@ export const opening: Readonly<View> = Object.freeze({
   period: 'year',
   hour: undefined,
   delta: false,
-  layer: '',
+  layers: [''],
   panel: '',
   view: 'image',
   describing: false,
@@ -385,7 +385,7 @@ export function go(patch: Partial<View>) {
   // A figure is asked for to see its picture, and the questions about a house take the same place.
   if ((patch.fig || patch.describing) && !patch.comparing) state.comparing = false
   if (patch.fig || patch.near !== undefined || patch.describing === false) hush()
-  Object.assign(state, other ? { layer: '' } : {}, patch.describing === false ? { drawing: false } : {}, patch)
+  Object.assign(state, other ? { layers: [''] } : {}, patch.describing === false ? { drawing: false } : {}, patch)
   if (state.near && state.hour === undefined && state.run) emit('hour')
   // Another figure may not count the time on screen. A time that is asked for with it stays.
   if (other && patch.near === undefined && patch.period === undefined && patch.hour === undefined) emit('figure')

@@ -211,10 +211,10 @@ describe('Inspecting the same event across pictures', () => {
   it('keeps a season or a month from one figure to the next', () => {
     const saved = { ...state }
     try {
-      Object.assign(state, { fig: 'bbio', near: 0, period: 'winter', layer: 'sun' })
+      Object.assign(state, { fig: 'bbio', near: 0, period: 'winter', layers: ['sun'] })
       for (const fig of ['dh', 'cep', 'bbio']) {
         go({ fig })
-        expect(state).toMatchObject({ fig, near: 0, period: 'winter', layer: '' })
+        expect(state).toMatchObject({ fig, near: 0, period: 'winter', layers: [''] })
       }
     } finally {
       Object.assign(state, saved)
@@ -224,10 +224,10 @@ describe('Inspecting the same event across pictures', () => {
   it('keeps the hour and zoom while clearing figure-specific layers', () => {
     const saved = { ...state }
     try {
-      Object.assign(state, { fig: 'bbio', near: 2, hour: 4936, layer: 'sun' })
+      Object.assign(state, { fig: 'bbio', near: 2, hour: 4936, layers: ['sun'] })
       for (const fig of ['dh', 'cep', 'bbio']) {
         go({ fig })
-        expect(state).toMatchObject({ fig, near: 2, hour: 4936, layer: '' })
+        expect(state).toMatchObject({ fig, near: 2, hour: 4936, layers: [''] })
       }
     } finally {
       Object.assign(state, saved)
@@ -1522,10 +1522,10 @@ describe('Atelier pictures add up to the figure beside them', () => {
     )
     expect(now).not.toBe(before)
     expect((await said('glass', 'dh', { glass: 1.8, protectedU: 1.44 })).text).not.toContain('le soleil apporte')
-    // A link to a layer of the year leads to one that the figure has.
+    // A link to layers of the year leads to ones that the figure has. The figure itself has no name.
     for (const { fig, look } of lessons())
-      if (look?.[1].layer)
-        expect(words(() => layersOf(look[1].fig ?? fig, a).map(([key]) => key))[0]).toContain(look[1].layer)
+      for (const layer of look?.[1].layers?.filter(Boolean) ?? [])
+        expect(words(() => layersOf(look[1].fig ?? fig, a).map(([key]) => key))[0]).toContain(layer)
     // Cep is counted by the square metre.
     expect((await said('size', 'cep', { size: 120 })).text).toMatch(/par\sm²/)
   })
@@ -1938,6 +1938,10 @@ describe('Atelier palette', () => {
         .filter(
           name =>
             ![
+              // The height of the series over the year, the least of one, and how many are shown.
+              'room',
+              'least',
+              'bands',
               'hatched',
               'here',
               'under',
