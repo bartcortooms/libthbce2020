@@ -673,11 +673,12 @@ describe('Atelier study files and links', () => {
     // Unrounded, from the version before the setting. DH and Cep of the houses with shutters were taken again when Th-D got
     // its cooling season (AMB-088): the version before that gave the old ones to the last digit.
     // DH and Cep of the second were taken again when the heating pipes came to follow the mean room temperature (AMB-161).
-    // DH of the first was taken again for AMB-170: the search for the indoor pressure stops within 1e-9 Pa, at another last digit.
+    // DH and Cep of all three were taken again for AMB-170: the search for the indoor pressure stops within 1e-9 Pa, at
+    // other last digits. They moved by at most 0.000002. Searched to 1e-12 Pa, both versions agree to nine decimals.
     for (const [patch, bbio, dh, cep] of [
-      [{ system: 'shutters' }, 71.70331562983608, 804.9964548329486, 162.1780214435253],
-      [{ system: 'gas' }, 79.544429858592, 1338.2213399198822, 112.95261630875729],
-      [{ example: 'attic', system: 'electric' }, 79.90397918469947, 1585.3042650070684, 159.65611375397546]
+      [{ system: 'shutters' }, 71.70331562983608, 804.9964548329486, 162.17802144339495],
+      [{ system: 'gas' }, 79.544429858592, 1338.2213388554355, 112.9526163088538],
+      [{ example: 'attic', system: 'electric' }, 79.90397918469947, 1585.304266552678, 159.65611388869638]
     ]) {
       const values = await figuresOnly(readStudy(written(patch), true).current)
       for (const [key, was] of Object.entries({ bbio, dh, cep }))
