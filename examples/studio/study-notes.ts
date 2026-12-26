@@ -141,10 +141,6 @@ const lines: Record<string, ((study: OpenedStudy) => Line) | undefined> = {
     L('Fenêtres à ouverture automatique', 'Windows that open by themselves'),
     L('ouvertes par les occupants', 'opened by the occupants')
   ],
-  FAR_MASKS: () => [
-    L('Horizon et bâtiments alentour', 'Horizon and buildings around'),
-    L('ordre des directions supposé', 'order of the directions supposed')
-  ],
   GREEN_SURFACE: () => [
     L('Parois végétalisées', 'Planted roofs and walls'),
     L('même effet du soleil toute l’année', 'the same effect of the sun all year')
@@ -336,8 +332,8 @@ const onlyCep = new Set<string>([
 /** The installations that the library reads whole: see docs/rsee.md. */
 const wholePlant = () =>
   L(
-    'Pour le Cep d’une étude, nous savons calculer trois installations. Une pompe à chaleur air/eau qui alimente des radiateurs et le ballon d’eau chaude, seule ou avec un radiateur électrique. Des radiateurs électriques avec un chauffe-eau thermodynamique, sur air extérieur ou extrait. Ou, avec ce même chauffe-eau, une pompe à chaleur air/air réversible dans toutes les pièces, ou partout sauf dans les salles de bains, chauffées par des radiateurs électriques.',
-    'For the Cep of a study we can calculate three installations. An air-to-water heat pump that feeds radiators and the hot-water tank, alone or with one electric heater. Electric heaters with a heat pump water heater, on outdoor or extracted air. Or, with that same water heater, a reversible air-to-air heat pump in every room, or in all but the bathrooms, which have electric heaters.'
+    'Pour le Cep d’une étude, nous savons calculer quatre installations. Une pompe à chaleur air/eau qui alimente des radiateurs et le ballon d’eau chaude, seule ou avec un radiateur électrique. Une chaudière gaz à condensation par logement, qui alimente des radiateurs et chauffe l’eau sans ballon. Des radiateurs électriques avec un chauffe-eau thermodynamique, sur air extérieur ou extrait. Ou, avec ce même chauffe-eau, une pompe à chaleur air/air réversible dans toutes les pièces, ou partout sauf dans les salles de bains, chauffées par des radiateurs électriques.',
+    'For the Cep of a study we can calculate four installations. An air-to-water heat pump that feeds radiators and the hot-water tank, alone or with one electric heater. One gas condensing boiler in each home, which feeds radiators and heats the water without a tank. Electric heaters with a heat pump water heater, on outdoor or extracted air. Or, with that same water heater, a reversible air-to-air heat pump in every room, or in all but the bathrooms, which have electric heaters.'
   )
 const why: Partial<Record<Code, () => Line>> = {
   PROTECTION: () => [
@@ -541,11 +537,12 @@ export const hasWords = (code: string) => code in read || code in lines || code 
 const readable: readonly Machine[] = ['joule', 'pump-air', 'pump-both', 'water-outdoor', 'water-extract', 'solar']
 /** Machines that make up an installation which the import reads: then what stops it is how they are written. */
 const isWhole = (machines: readonly Machine[]) =>
-  machines.every(machine => readable.includes(machine)) &&
-  machines.filter(machine => machine === 'pump-both' || machine.startsWith('water-')).length === 1 &&
-  (machines.includes('pump-both')
-    ? !machines.includes('pump-air')
-    : machines.includes('pump-air') || machines.includes('joule'))
+  (machines.length === 1 && machines[0] === 'combustion') ||
+  (machines.every(machine => readable.includes(machine)) &&
+    machines.filter(machine => machine === 'pump-both' || machine.startsWith('water-')).length === 1 &&
+    (machines.includes('pump-both')
+      ? !machines.includes('pump-air')
+      : machines.includes('pump-air') || machines.includes('joule')))
 const asWritten: Record<string, () => string> = {
   HEATING_EMITTERS: () =>
     L(

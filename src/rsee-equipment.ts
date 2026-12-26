@@ -33,8 +33,8 @@ export const wording = {
   // No Cep.
   PERMIT_DATE: 'The date of the building permit is missing, or before 2024. Cep needs the edition of the regulation. Pass permitDepositDate when the file holds none.',
   LATER_ENVELOPE: 'A permit from May 2026. The later rules ask how each U-value was established, and a study file does not say so.',
-  HEATING_SYSTEM: 'Heating or hot water other than one shared air/water heat pump on outdoor air, with at most one electric backup and one separate electric generator, or electric heaters or one reversible air-to-air machine with one heat pump water heater in each home.',
-  HEATING_EMITTERS: 'Emitters other than radiators on the heat pump, alone or with one electric wall emitter, or electric wall emitters which are the same everywhere. Or emitters whose values are missing or defaults, or radiators with presence detection.',
+  HEATING_SYSTEM: 'Heating or hot water other than one shared air/water heat pump on outdoor air, with at most one electric backup and one separate electric generator, or one gas condensing boiler in each home that also heats the water without a tank, or electric heaters or one reversible air-to-air machine with one heat pump water heater in each home.',
+  HEATING_EMITTERS: 'Emitters other than radiators on the heat pump or the boiler, with a heat pump also beside one electric wall emitter, or electric wall emitters which are the same everywhere. Or emitters whose values are missing or defaults, or radiators with presence detection.',
   HEATING_CIRCUIT: 'A heating circuit with branches between groups, or with missing or contradicting values.',
   AIR_CONDITIONED: 'Air conditioning other than by indoor units without ducts, which are the same everywhere and share no room with a heater. Or units whose values are missing or defaults.',
   HEATING_PROGRAMME: 'A programme for heating or cooling, or a generation control which is not recognised.',
@@ -72,6 +72,12 @@ export function heatersOf(records: Records, generation: XmlNode | undefined, cou
 }
 
 export const pipesOf = (records: Records, emitter: XmlNode | undefined) => records.child(emitter, 'Distribution_Groupe_Chaud')
+
+/** The generations of the building. */
+export function generationsOf(records: Records): XmlNode[] {
+  const index = records.number(records.building, 'Index')
+  return records.list(records.input, 'Generation_Collection', 'Generation').filter(item => index !== undefined && records.number(item, 'Id_Bat') === index)
+}
 
 /** The generation behind an emitter, when no pipes run between groups on the way (Annexe III Tableau 100). */
 export function generationOf(records: Records, emitter: XmlNode | undefined, generations: readonly XmlNode[], side: 'Chaud' | 'Froid' = 'Chaud') {

@@ -34,10 +34,8 @@ export const effects = {
   PERMEABILITY_SAMPLING: none,
   // §3.1.3.4 corrects the weather by altitude class, to the height the declaration carries.
   ALTITUDE_CLASS: none,
-  // The 36 heights are equal: their order cannot matter.
-  FAR_MASKS_UNIFORM: none,
-  // Figure 10 numbers the sectors around the surface normal. The file does not say where its list starts.
-  FAR_MASKS: unknown,
+  // AMB-191: the 36 heights are those of the sectors of Figure 10.
+  FAR_MASKS: none,
   // Eqs. 291–292 use the vegetated solar factor during the vegetation period. Its sign against the ordinary one is the file's.
   GREEN_SURFACE: unknown,
   // The sun, daylight and opening of such a bay in the buffer-space model are not carried.

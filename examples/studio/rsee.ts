@@ -53,7 +53,7 @@ const french: Record<string, ((building: Building) => string) | undefined> = {
     `Logements collectifs. Le fichier dit s’ils ont des ouvertures sur plusieurs côtés : ${infiltrationGeometry!.winterTraversant ? 'oui' : 'non'} en hiver, ${groups[0].surventilationTraversant ? 'oui' : 'non'} pour aérer en été. La méthode laisse ce choix à l’étude (annexe III, tableaux 22 et 43).`,
   PERMEABILITY_SAMPLING: ({ zones: [zone] }) =>
     `Perméabilité mesurée par échantillonnage : la valeur saisie est multipliée par 1,2, comme le fait la méthode (annexe III, § 5.6.3.3.3), soit ${n(zone.effectiveQ4PaSurf, 2)} m³/(h·m²).`,
-  FAR_MASKS_UNIFORM: () => 'Masques lointains de même hauteur sur tout l’horizon.',
+  FAR_MASKS: () => 'Masques lointains : les 36 hauteurs des secteurs de la figure 10 (annexe III).',
   OPAQUE: () =>
     'Murs, toitures et planchers : surface, orientation, inclinaison, U et facteurs solaires d’été et d’hiver. Un plancher sur terre-plein est porté par son U équivalent, comme dans le fichier.',
   BUFFER_SURFACES: () => 'Parois donnant sur un local non chauffé, avec son coefficient de réduction b et sans soleil.',
@@ -68,8 +68,6 @@ const french: Record<string, ((building: Building) => string) | undefined> = {
     'Ponts thermiques linéiques : longueur, ψ, facteurs solaires et, s’ils sont donnés, orientation et inclinaison.',
   ALTITUDE_CLASS: ({ location }) =>
     `Le fichier ne donne qu’une classe d’altitude. La déclaration utilise ${location.altitude} m, la hauteur à laquelle la méthode corrige cette classe.`,
-  FAR_MASKS: () =>
-    'Masques lointains : les 36 hauteurs sont prises dans l’ordre du fichier comme les secteurs 1 à 36 autour de la normale (annexe III, figure 10). Le fichier ne précise pas cet ordre.',
   GREEN_SURFACE: () =>
     'Parois végétalisées : portées toute l’année avec leur facteur solaire ordinaire. La méthode en utilise un autre pendant la période de végétation (annexe III, éq. 291-292).',
   WINTER_TRAVERSANCE: () =>

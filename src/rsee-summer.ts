@@ -10,6 +10,7 @@ import { NoteLines, Records } from './rsee-records.js'
 import { alike, wholeFloor } from './rsee-row.js'
 import { leakageClasses, meanExtract, usualPeakHours, type Extract } from './rsee-ventilation.js'
 import { boilerForSummer, boilerOf, boilerValues } from './rsee-boiler.js'
+import { generationsOf } from './rsee-equipment.js'
 import { meanHome } from './method/authoring/mean-home.js'
 import type { ResidentialBuildingDeclaration } from './method/authoring/residential-evaluation-types.js'
 import type { XmlNode } from './rsee-xml.js'
@@ -319,8 +320,8 @@ function onlyOn({ records }: Reading, generation: XmlNode) {
 
 /** The component that heats the water, and whether it is a boiler that heats the home too. */
 function hotWaterOf(reading: Reading, id: string, groupId: string) {
-  const { records, mapped, approximated, blockers, homes } = reading, index = records.number(records.building, 'Index')
-  const generations = records.list(records.input, 'Generation_Collection', 'Generation').filter(item => index !== undefined && records.number(item, 'Id_Bat') === index)
+  const { records, mapped, approximated, blockers, homes } = reading
+  const generations = generationsOf(records)
   const boiler = boilerOf(records, generations, homes), taps = tapsOf(reading, id, groupId)
   if (!boiler || !onlyOn(reading, boiler.generation)) return { boiler: false, component: tankComponent(reading, tankOf(reading, generations), taps, id, groupId) }
   const values = boilerValues(records, boiler)
