@@ -1,0 +1,105 @@
+// The hot-water tanks of a study file that heat pumps heat, for Th-D: one for each home, or several sorts in one group (AMB-193).
+import { generationsOf } from './rsee-equipment.js'
+import type { Records } from './rsee-records.js'
+import type { Lines, Reading } from './rsee-summer.js'
+import type { XmlNode } from './rsee-xml.js'
+
+/** What one record of taps says, with its pipes, for the homes that it serves. */
+export interface Taps { readonly homes: number, readonly areaShare: number, readonly length: number, readonly diameterM: number, readonly applianceClass: string
+  readonly mixingShares: { readonly ordinary: number, readonly economic: number, readonly timed: number } }
+
+/** Every record of taps of the group, and their emitter: that of one home when all are the same, or that of the mean home. */
+export interface GroupTaps { readonly records: readonly Taps[], readonly emitter: object, readonly meanEmitter: object }
+
+/** One sort of tank: its record, how many equal ones there are, and the places of the taps that it serves. */
+interface Tank { readonly values: object, readonly count: number, readonly serves: readonly number[] }
+export interface Tanks { readonly sorts: readonly Tank[], /** One tank for each home, all the same. */ readonly usual: boolean }
+
+function tankValues(records: Records, tank: XmlNode) {
+  const volume = records.amount(tank, 'V_tot'), status = records.number(tank, 'Valeur_Certifiee_Justifiee_Defaut'), loss = records.amount(tank, 'UA_S')
+  // The file counts the other way round from Statut_UA of §9.9.2: 0 the default of Tableau 282, 1 justified, 2 certified (AMB-185).
+  if (volume && status === 0) return { volume, standingLossStatus: 'SOURCE_DEFAULT_OTHER_TANK' }
+  if (!volume || !loss || (status !== 1 && status !== 2)) return undefined
+  return { volume, standingLossStatus: status === 2 ? 'CERTIFIED' : 'JUSTIFIED', standingLossCoefficient: loss }
+}
+
+/** The number of the generation behind each record of taps, when no pipes run between groups on the way. */
+export function generationsBehindTaps({ records }: Reading): (number | undefined)[] {
+  const branches = records.list(records.input, 'Distribution_Intergroupe_ECS_Collection', 'Distribution_Intergroupe_ECS')
+  return records.list(records.group, 'Emetteur_ECS_Collection', 'Emetteur_ECS').map(emitter => {
+    const link = records.number(records.child(emitter, 'Distribution_Groupe_ECS'), 'Id_Dist_Primaire')
+    const branch = branches.find(item => link !== undefined && records.number(item, 'Index') === link)
+    return branch && records.off(branch, 'Type_Reseau_Intergroupe_ECS', 'l_vc_prim_bcl_e', 'l_hvc_prim_bcl_e', 'l_vc_prim_trac_e', 'l_hvc_prim_trac_e') ? records.number(branch, 'Id_Gen') : undefined
+  })
+}
+
+/** Whether a heat pump alone, or with an electric element, heats this tank in the heated volume. */
+function carried(records: Records, generation: XmlNode, tank: XmlNode) {
+  const sources = records.child(tank, 'Source_Ballon_Base_Collection')?.children ?? [], production = records.number(tank, 'Type_prod_stockage'), count = records.number(tank, 'nb_assembl') ?? 0
+  return sources.length === 1 && sources[0]!.name.startsWith('Source_Ballon_Base_Thermodynamique_Elec') && (production === 0 || production === 1) &&
+    records.number(tank, 'Id_Fou_Sto') === 3 && Number.isInteger(count) && count >= 1 && records.number(generation, 'Pos_Gen') === 1
+}
+
+/**
+ * The tanks of the group, in the order of their generations. nb_assembl counts identical tanks, each with its own machines (Annexe III §9.14,
+ * Tableau 290 and Eq. 1960). Unless there is one for each home, the file must say which taps hang on which generation.
+ */
+export function tanksOf(reading: Reading): Tanks | undefined {
+  const { records, blockers, homes } = reading
+  const found = generationsOf(records).flatMap(generation => records.list(generation, 'Production_Stockage_ECS_Collection', 'Production_Stockage').map(tank => ({ generation, tank, count: records.number(tank, 'nb_assembl')! })))
+  if (!found.length || new Set(found.map(item => item.generation)).size !== found.length || !found.every(({ generation, tank }) => carried(records, generation, tank))) return void blockers.add('HOT_WATER_SYSTEM')
+  const usual = found.length === 1 && found[0]!.count === homes, behind = usual ? [] : generationsBehindTaps(reading), numbers = found.map(({ generation }) => records.number(generation, 'Index'))
+  const serves = numbers.map(number => behind.flatMap((own, place) => own !== undefined && own === number ? [place] : []))
+  if (!usual && (serves.some(places => !places.length) || serves.flat().length !== behind.length)) return void blockers.add('HOT_WATER_SYSTEM')
+  const values = found.map(({ tank }) => tankValues(records, tank))
+  if (values.includes(undefined)) return void blockers.add('HOT_WATER_VALUES')
+  return { usual, sorts: found.map(({ count }, i) => ({ values: values[i]!, count, serves: serves[i]! })) }
+}
+
+/** The names of one sort. The first keeps those of a single tank. */
+export const nameOfSort = (id: string, place: number) => place === 0 ? id : `${id}-${place + 1}`
+
+/**
+ * The pipes behind some records of taps, for the mean of all homes. They are as long, at the diameter of the first record, as their loss asks:
+ * it follows the volume of water in them (Eqs. 1730 to 1732, AMB-187).
+ */
+export function pipesOf(taps: readonly Taps[], homes: number) {
+  const { diameterM } = taps[0]!
+  return { heatedPipeLength: taps.reduce((total, item) => total + item.length * (item.diameterM / diameterM) ** 2, 0) / homes, pipeInternalDiameter: diameterM, identicalNetworks: 1,
+    distributionTemperature: 53, outsidePipe: 'NONE', primaryNetwork: 'NONE', greywaterRecovery: 'NONE', drawSchedule: 'RESIDENTIAL_CONVENTIONAL_POSITIVE_DEMAND' }
+}
+
+/** One sort as Th-D uses it. The machine is represented, and `homesPerTank` keeps it strong enough. */
+function sortOf(values: object, taps: readonly Taps[], homes: number, homesPerTank: number, name: string, groupId: string) {
+  const assemblyId = name + '-tank-assembly', generationId = name + '-water-generation', generatorId = name + '-water-machine', networkId = name + '-water-network'
+  return {
+    assemblyId, location: 'HEATED_VOLUME', backup: 'NONE',
+    condenserCorrection: { kind: 'AMB_063_CONVENTIONAL_UAHX' },
+    secondary: { kind: 'SINGLE_DWELLING_DIRECT_STORAGE_SECONDARY_ECS', ...pipesOf(taps, homes), groupId, networkId, storageAssemblyId: assemblyId },
+    tank: { kind: 'BASE_ONLY_THERMODYNAMIC_WATER_HEATER_TANK', generatorId, generationId, groupId, assemblyId, tankId: name + '-tank', productionType: 0,
+      storageService: 'ECS_ONLY', backup: 'NONE', connection: 'INTEGRATED_CONDENSER', maximumTemperature: 363.15, condenser: { relativeHeight: 0 },
+      controller: { baseSensorZone: 1, programming: 'PERMANENT', hysteresis: { status: 'SOURCE_DEFAULT_2K' } }, position: { kind: 'HEATED_VOLUME' }, ...values },
+    // 1 kW at the pivot point keeps up with one household, so that the tank stays at its setpoint.
+    generator: { kind: 'EXTERIOR_AIR_THERMODYNAMIC_WATER_HEATER', generatorId, generationId, groupId, service: 'ECS', upstreamSource: 'EXTERIOR_AIR',
+      ducting: 'NON_DUCTED', identicalMachines: 1, idleRatio: { status: 'SOURCE_DEFAULT' }, compressorControl: 'ON_OFF', seasonalOperation: 'ALL_YEAR',
+      ecs: { kind: 'AIR_OUTDOOR_WATER_ECS', service: 'ECS', limits: { selector: 'NONE' }, performance: { kind: 'SOURCE_DEFAULT_COP', absorbedPowerPivotW: 1000 * Math.max(1, homesPerTank) } } }
+  }
+}
+
+export function tankComponent({ mapped, approximated, homes }: { mapped: Lines, approximated: Lines, homes: number }, { sorts, usual }: Tanks, taps: GroupTaps, id: string, groupId: string) {
+  mapped.add('HOT_WATER_STORAGE')
+  approximated.add('HOT_WATER_REPRESENTED')
+  const several = sorts.length > 1, servedBy = ({ serves }: Tank) => usual ? taps.records : serves.map(place => taps.records[place]!)
+  const homesOn = (sort: Tank) => servedBy(sort).reduce((sum, item) => sum + item.homes, 0)
+  if (several) mapped.add('WATER_HEATERS_OF_HOMES', sorts.length)
+  if (sorts.some(sort => sort.count !== homesOn(sort))) approximated.add('TANKS_AND_HOMES')
+  const [first, ...others] = sorts.map((sort, i) => ({
+    ...sortOf(sort.values, servedBy(sort), homes, homesOn(sort) / sort.count, nameOfSort(id, i), groupId),
+    ...(usual ? {} : { tanksPerHome: sort.count / homes }), ...(several ? { servesOutlets: sort.serves } : {})
+  }))
+  return {
+    id: 'hot-water', kind: 'THERMODYNAMIC_WATER_HEATER', start: {},
+    system: { kind: 'SINGLE_HOUSE_EXTERIOR_AIR_THERMODYNAMIC_WATER_HEATER', ...first!, emitter: { ...(several ? taps.meanEmitter : taps.emitter), generationId: first!.generator.generationId },
+      ...(several ? { others } : {}) }
+  }
+}

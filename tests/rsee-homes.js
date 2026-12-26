@@ -51,6 +51,23 @@ export function study(count = 1, { usage = 1, water = outdoor, apart = false, eq
   each('Bouche_Conduit')
   return replaced(xml, /(<Entree_Air_Collection>)(.*?)(<\/Entree_Air_Collection>)/s, (_, start, inlets, end) => start + inlets.repeat(count) + end)
 }
+/**
+ * Four flats with two sorts of water heaters: three flats with 60 % of the floor on two tanks of 150 L, and one flat with a large bath on a tank of 270 L.
+ * The pipes of the first three are 12 m in all, and those of the last 14 m.
+ */
+export function twoWaterHeaters({ first = outdoor, second = outdoor } = {}) {
+  let xml = study(4, { usage: 2 })
+  const taps = [{ homes: 3, share: 0.6, bath: 1, length: 12 }, { homes: 1, share: 0.4, bath: 3, length: 14 }]
+  xml = replaced(xml, /<Emetteur_ECS_Collection>.*<\/Emetteur_ECS_Collection>/s, text => {
+    const [one] = text.match(/<Emetteur_ECS>.*?<\/Emetteur_ECS>/s)
+    return `<Emetteur_ECS_Collection>${taps.map(({ homes, share, bath, length }, i) => [[/<Rat_em_e>[^<]*</, `<Rat_em_e>${share}<`], [/<nb_lgt_gr_em_e>1</, `<nb_lgt_gr_em_e>${homes}<`], [/<app_ecs>1</, `<app_ecs>${bath}<`],
+      [/<l_vc_2nd_e>8</, `<l_vc_2nd_e>${length}<`], ['<delta_lvc>', `<Id_Dist_Primaire>${i + 1}</Id_Dist_Primaire><delta_lvc>`]].reduce((own, [from, to]) => replaced(own, from, to), one)).join('')}</Emetteur_ECS_Collection>`
+  })
+  const branches = [20, 21].map((generation, i) => `<Distribution_Intergroupe_ECS>${leaves({ Index: i + 1, Type_Reseau_Intergroupe_ECS: 0, Id_Gen: generation })}</Distribution_Intergroupe_ECS>`).join('')
+  xml = replaced(xml, '<Distribution_Intergroupe_Chaud_Collection>', `<Distribution_Intergroupe_ECS_Collection>${branches}</Distribution_Intergroupe_ECS_Collection><Distribution_Intergroupe_Chaud_Collection>`)
+  const large = replaced(replaced(waterOf(1, second), '<Index>20<', '<Index>21<'), '<V_tot>180<', '<V_tot>270<'), small = replaced(waterOf(2, first), '<V_tot>180<', '<V_tot>150<')
+  return replaced(xml, /<Generation><Index>20<.*?<\/Generation>/s, () => small + large)
+}
 export const component = (declaration, id) => declaration.installation.components.find(item => item.id === id)
 export const run = declaration => simulate(compileDeclaration(declaration, teachingClimate(siteOf(declaration))), { indicators: ['dh', 'finalEnergy', 'cep', 'cepNr'], hours: 'all' })
 

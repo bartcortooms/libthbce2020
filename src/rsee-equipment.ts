@@ -16,7 +16,7 @@ export const wording = {
   WATER_HEATER: 'Heat pump water heater on outdoor or extracted air, with its performance, limits and auxiliaries (Annexe III §8.23).',
   ELECTRIC_EMITTER: 'One electric emitter with its own generator, for its share of the floor area (Annexe III §8.1.3.2, AMB-089).',
   HEATING_BACKUP: 'Electric backup of the heating, after the heat pump (Annexe III §8.18).',
-  TANK: 'Hot-water tank with its thermostat, its hours of operation and its electric element when it has one (Annexe III §9.14).',
+  TANK: 'Hot-water storage with its thermostat, its hours of operation and its electric element when it has one (Annexe III §9.14).',
   CAR_PARK: 'The car parks of the project: their light, and their fans when they have any. The house carries its part by floor area (Annexe III §§10.3 and 10.4, AMB-091 and AMB-092).',
   AIR_UNITS: 'A reversible air-to-air machine in each home with its indoor units: its performance for heating and cooling, limits, compressor and auxiliaries (Annexe III §8.23).',
   // Carried with a stated reading or convention.
@@ -33,7 +33,7 @@ export const wording = {
   // No Cep.
   PERMIT_DATE: 'The date of the building permit is missing, or before 2024. Cep needs the edition of the regulation. Pass permitDepositDate when the file holds none.',
   LATER_ENVELOPE: 'A permit from May 2026. The later rules ask how each U-value was established, and a study file does not say so.',
-  HEATING_SYSTEM: 'Heating or hot water other than one shared air/water heat pump on outdoor air, with at most one electric backup and one separate electric generator, or one gas condensing boiler in each home that also heats the water without a tank, or electric heaters or one reversible air-to-air machine with one heat pump water heater in each home.',
+  HEATING_SYSTEM: 'Heating or hot water other than one shared air/water heat pump on outdoor air, with at most one electric backup and one separate electric generator, or one gas condensing boiler in each home that also heats the water without a tank, or electric heaters or one reversible air-to-air machine in each home with heat pump water heaters.',
   HEATING_EMITTERS: 'Emitters other than radiators on the heat pump or the boiler, with a heat pump also beside one electric wall emitter, or electric wall emitters which are the same everywhere. Or emitters whose values are missing or defaults, or radiators with presence detection.',
   HEATING_CIRCUIT: 'A heating circuit with branches between groups, or with missing or contradicting values.',
   AIR_CONDITIONED: 'Air conditioning other than by indoor units without ducts, which are the same everywhere and share no room with a heater. Or units whose values are missing or defaults.',
@@ -41,6 +41,7 @@ export const wording = {
   HEAT_PUMP_VALUES: 'Performances, limits, compressor or auxiliaries of the heat pump which are missing or in a form which is not carried.',
   WATER_HEATER_VALUES: 'Performance, limits, compressor, auxiliaries or air of the heat pump water heater which are missing or in a form which is not carried.',
   EXTRACTED_AIR_UNITS: 'A water heater on extracted air in a building with several ventilation units, or with one whose ducts differ in class or insulation. How far the machine can cool the air depends on its own unit, and the mean of the homes does not follow it (AMB-189).',
+  EXTRACTED_AIR_SHARED: 'Water heaters of several sorts on extracted air, or another number of them than homes. The text divides that air over the equal machines of one tank only (Annexe III Eq. 1453, AMB-193).',
   TANK_CONTROL: 'Hot-water tank control or electric element with missing values, or a setpoint other than 55 °C.',
   HOT_WATER_NETWORK: 'A hot-water network between groups.',
   ELECTRICITY_PRODUCTION: 'Solar panels or other local production of electricity.',
@@ -202,7 +203,8 @@ export function programmeOf({ records, blockers }: Reading, generation: XmlNode)
   return { kind, connection }
 }
 
-export type HotWater = { readonly system: { readonly emitter?: object, readonly secondary?: object, readonly generator?: object, readonly tank: Readonly<Record<string, unknown>> } }
+export type HotWater = { readonly system: { readonly emitter?: object, readonly secondary?: object, readonly generator?: object, readonly tank: Readonly<Record<string, unknown>>,
+  readonly tanksPerHome?: number, readonly others?: readonly { readonly generator?: object, readonly tank: Readonly<Record<string, unknown>> }[] } }
 /** The parts of the Th-D study which are read here. `importRseeSummer` wrote them. */
 export interface SummerStudy {
   readonly building: Building

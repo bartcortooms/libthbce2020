@@ -2,6 +2,7 @@
 import { h, s, tooltip } from './dom.ts'
 import { L, n } from './i18n.ts'
 import { palette } from './color.ts'
+import { waterHeatersOf } from './curves.ts'
 import { carriers, useNames, maker } from './energy.ts'
 import { formerSize } from './flow.ts'
 import { spread, text } from './tools.ts'
@@ -243,7 +244,9 @@ export function energyPicture({ W, run, flows: f, full, before, narrow }: Energy
       ],
       [
         'tank',
-        L('Perdu par le ballon et les tuyaux', 'Lost by the tank and pipes'),
+        waterHeatersOf(run)
+          ? L('Perdu par les ballons et les tuyaux', 'Lost by the tanks and pipes')
+          : L('Perdu par le ballon et les tuyaux', 'Lost by the tank and pipes'),
         L('Pertes', 'Losses'),
         f.tank,
         'made-lost'

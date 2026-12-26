@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   compile, compileDeclaration, declaration, exampleCombi, exampleGroundCooling, exampleHouse, exampleLogs, exampleSolarWater,
-  simulate, siteOf, teachingClimate
+  simulate, siteOf, teachingClimate, withComfortProfile
 } from 'libthbce2020'
 import { planOf } from '../dist/study.js'
 import { weatherFor } from '../dist/climate.js'
@@ -172,4 +172,25 @@ describe('what a flat cannot have yet', () => {
     const { dh } = await run(study, 'dh')
     expect(dh.reasons[0].inputPaths[0]).toMatch(/system\.emitter\.usage$/)
   })
+})
+
+describe('sun on the walls of flats in summer', () => {
+  it('compares the winter factor all year with the published summer factor (Eqs. 291 and 292)', async () => {
+    const withFactors = sfE => {
+      const study = flatsOf(electric(), 3)
+      for (const surface of [...study.building.envelope.walls, ...study.building.envelope.roofs]) {
+        delete surface.opaqueSolar.colorClass
+        Object.assign(surface.opaqueSolar, { factorSource: 'DECLARED', sfC: 0.01, sfE })
+      }
+      return compileDeclaration(study, climate)
+    }
+    const dh = async study => (await simulate(study, { indicators: ['dh'] })).dh
+    const profile = 'hypotheses:opaque-sun', study = withFactors(0.02)
+    const [published, winter, equal] = [await dh(study), await dh(withComfortProfile(study, profile)), await dh(withFactors(0.01))]
+    expect(winter.detail.calculationBasis).toMatchObject({ kind: 'OWN_HYPOTHESES', profile })
+    expect(winter.value).toBeCloseTo(equal.value, 9)
+    expect(published.value).toBeGreaterThan(winter.value)
+    const every = await dh(withComfortProfile(study, profile + '+bridge-sun+vent-air+tank-room'))
+    expect(every).toMatchObject({ status: 'execution_error' })
+  }, 60000)
 })

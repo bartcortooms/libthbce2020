@@ -106,13 +106,13 @@ import { withSun } from '../examples/weather/sun.ts'
 import { compute, halt, listen, recall, recognize } from '../examples/studio/worker.ts'
 import { hottest } from '../examples/studio/lanes.ts'
 import { daysIn, legal, lengthOf, rowOf, rowsIn, startOf, sum } from '../examples/studio/tools.ts'
-import { curvesOf, tooHot } from '../examples/studio/curves.ts'
+import { curvesOf, series, tooHot } from '../examples/studio/curves.ts'
 import { howFar, standOf } from '../examples/studio/estimate.ts'
 import { ceilingOn, figuresOf, indicators, tightest } from '../examples/studio/figures.ts'
 import { exampleFile } from '../examples/studio/example-file.ts'
 import { buildingName, openStudy, statement, withResults, writeStudy } from '../examples/studio/rsee.ts'
 import { flatsOf, shownIn, wholeOf } from '../examples/studio/home-words.ts'
-import { cooled, study as homesFile, heatedByGas } from './rsee-homes.js'
+import { cooled, extracted, study as homesFile, heatedByGas, twoWaterHeaters } from './rsee-homes.js'
 import { hasWords, otherwise, reasonsFor } from '../examples/studio/study-notes.ts'
 import {
   assumedShutters,
@@ -2155,6 +2155,18 @@ describe('What a study asks and what stops its figures', () => {
       [{ long }] = reasonsFor(mixed, 'cep')
     expect(long).toMatch(/Une chaudière gaz à condensation par logement/)
     expect(long).not.toMatch(/ne savons pas calculer une chaudière/)
+  })
+  it('opens homes with several sorts of water heaters, and speaks of them in the plural', () => {
+    const study = opened(twoWaterHeaters())
+    expect(figures(study)).toEqual(['ready', 'ready', 'ready'])
+    expect(study.equipment.machines).toEqual(['joule', 'water-outdoor'])
+    expect(otherwise(study).map(({ code }) => code)).toContain('TANKS_AND_HOMES')
+    const mixed = opened(twoWaterHeaters({ second: extracted }))
+    expect(figures(mixed)).toEqual(['ready', 'ready', 'blocked'])
+    expect(reasonsFor(mixed, 'cep')[0].long).toMatch(/plusieurs sortes sur air extrait/)
+    const named = tanks => inBoth(() => series(undefined, tanks).cep.find(([key]) => key === 'energy.tank')[1])
+    expect(named([{}, {}])).toEqual(['Température haute des ballons', 'Temperature at the top of the tanks'])
+    expect(named()).toEqual(['Température haute du ballon', 'Temperature at the top of the tank'])
   })
   it('opens a block of flats, and says whose figures and whose kWh it shows', () => {
     const flats = opened(homesFile(8, { usage: 2 })),
