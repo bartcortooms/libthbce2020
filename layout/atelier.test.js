@@ -665,7 +665,7 @@ describe('The example and the houses of the visitor', () => {
     expect(await focused(page)).toBe('headline')
     expect(await headline(page)).toMatch(/^Dans l’étude, Bbio est sous/)
     expect(await page.locator('#aside .ofStudy').innerText()).toMatch(/une\.xml/)
-    expect(await others(page)).toEqual(['L’exemple modifié'])
+    expect(await others(page)).toEqual(['La maison d’exemple'])
     // The change: the change is still on trial there, and nothing is calculated again.
     await swap(page)
     expect(await value(page)).toBe(mine)
@@ -1229,6 +1229,169 @@ describe('Nothing is lost by a slip', () => {
     expect(errors).toEqual([])
     await close()
   })
+})
+/** A house with variants that have names somebody gave them, as it stands in a file. */
+const withVariants = (names, more = {}) => ({
+  name: 'variantes.json',
+  mimeType: 'application/json',
+  buffer: Buffer.from(
+    JSON.stringify({
+      ...earlier.variants.file,
+      current: earlier.variants.file.reference,
+      reference: null,
+      variant: undefined,
+      variants: names.map((given, i) => ({ given, set: { wall: 0.1 + i / 100 } })),
+      ...more
+    })
+  )
+})
+const tabsOf = page => page.locator('.variants > .variant')
+
+describe('Every change is a variant', () => {
+  const quotes = [
+    'Poêle à granulés du premier devis, avec ballon séparé',
+    'Murs en 14 cm de laine de bois',
+    'Triple vitrage',
+    'Sans volets au nord',
+    'Toiture 40 cm',
+    'Devis B'
+  ]
+  for (const size of [widths[0], [1024, 768], [1280, 720], [1440, 900]])
+    for (const language of ['fr', 'en'])
+      it(`${size.join(' × ')}, ${language}: six variants stand in one row`, { timeout: 90000 }, async () => {
+        const { page, errors, close } = await visit(size, language)
+        await open(page, withVariants(quotes))
+        for (const fig of ['bbio', 'dh', 'cep']) {
+          await page.locator('#tab-' + fig).click()
+          const { row, others, tabs, under, compare } = await page.evaluate(() => {
+            const box = node => {
+                const { left, right, top, bottom } = node.getBoundingClientRect()
+                return { left, right, top, bottom }
+              },
+              one = selector => box(document.querySelector(selector))
+            return {
+              row: one('.variants'),
+              others: document.querySelector('.otherVariants').checkVisibility(),
+              tabs: [...document.querySelectorAll('.variants > button')]
+                .filter(node => node.checkVisibility())
+                .map(box),
+              under: one('#image .frame'),
+              compare: one('[data-key="compare"]')
+            }
+          })
+          for (const { top, bottom } of tabs) {
+            expect(top).toBe(tabs[0].top)
+            expect(bottom).toBeLessThanOrEqual(under.top)
+          }
+          expect(compare.left).toBeGreaterThanOrEqual(row.right)
+          expect(compare.right).toBeLessThanOrEqual(size[0])
+          expect(others).toBe(!isPhone(size[0]))
+          if (!isPhone(size[0])) for (const { right } of tabs) expect(right).toBeLessThanOrEqual(row.right + 1)
+        }
+        await sound(page, 'six variants')
+        // The last one can be reached, and is in sight when it is on screen.
+        const last = tabsOf(page).nth(6)
+        if (isPhone(size[0])) await last.click()
+        else {
+          await page.locator('[data-key="other-variants"]').click()
+          await page.locator('.otherVariants .item', { hasText: 'Devis B' }).click()
+        }
+        await calculated(page)
+        expect(await last.getAttribute('aria-pressed')).toBe('true')
+        expect(await last.isVisible()).toBe(true)
+        expect(await page.locator('#aside .variantBox h2, #said').first().textContent()).toBeDefined()
+        await sound(page, 'the last variant')
+        expect(errors).toEqual([])
+        await close()
+      })
+  for (const size of [widths[0], widths[2]])
+    for (const language of ['fr', 'en'])
+      it(
+        `${size[0]} px, ${language}: a change leaves the house alone, a second one joins it or stands apart`,
+        { timeout: 120000 },
+        async () => {
+          const { page, errors, close } = await visit(size, language),
+            settings = async () => {
+              if (isPhone(size[0]) && !(await page.locator('#aside').isVisible())) await openSettings(page)
+            }
+          await describeOne(page, '14')
+          const house = await figures(page)
+          await settings()
+          await choose(page, 'wall', 0)
+          const walls = await figures(page)
+          expect(await page.locator('.where').innerText()).toMatch(
+            { fr: /^La maison n’a pas changé/, en: /^The house has not changed/ }[language]
+          )
+          expect(await tabsOf(page).count()).toBe(2)
+          await goOn(page)
+          await choose(page, 'roof', 0)
+          expect(await tabsOf(page).count()).toBe(2)
+          await sound(page, 'a second change')
+          await page.locator('[data-key="set-apart"]').click()
+          await calculated(page)
+          expect(await tabsOf(page).count()).toBe(3)
+          await sound(page, 'on its own')
+          if (isPhone(size[0])) await page.locator('#aside .close').click()
+          await tabsOf(page).nth(1).click()
+          await calculated(page)
+          expect(await figures(page)).toEqual(walls)
+          await page.locator('[data-key="variant-house"]').click()
+          await calculated(page)
+          expect(await figures(page)).toEqual(house)
+          expect(errors).toEqual([])
+          await close()
+        }
+      )
+  for (const size of [widths[0], widths[2]])
+    it(`${size[0]} px: the house is corrected in one place, and its variants follow`, { timeout: 120000 }, async () => {
+      const { page, errors, close } = await visit(size)
+      await open(page, withVariants(['Devis A', 'Devis B']))
+      await tabsOf(page).nth(2).click()
+      await calculated(page)
+      const before = await figures(page)
+      await page.locator('[data-key="correct"]').click()
+      expect(await page.locator('.ofVariant').innerText()).toMatch(/Ses 2 variantes suivent/)
+      await page.locator('#own-width').fill('14')
+      await page.locator('#own-width').press('Tab')
+      await page.locator('[data-key="described"]').click()
+      await calculated(page)
+      // The variant that was on screen is there again, on the corrected house.
+      expect(await page.locator('.variants > [aria-pressed="true"]').innerText()).toMatch(/^Devis B/)
+      expect(await figures(page)).not.toEqual(before)
+      expect(errors).toEqual([])
+      await close()
+    })
+  for (const size of [widths[0], widths[2]])
+    for (const language of ['fr', 'en'])
+      it(
+        `${size[0]} px, ${language}: a variant that does not go with the house says why`,
+        { timeout: 90000 },
+        async () => {
+          const { page, errors, close } = await visit(size, language),
+            // Large ceiling fans and a stove are not known together.
+            { reference: current } = earlier.variants.file
+          await open(
+            page,
+            withVariants([], {
+              current: { ...current, fans: 'both' },
+              variants: [{ given: 'Poêle', set: { heat: 'pellet', water: 'heat-pump' } }]
+            })
+          )
+          const house = await figures(page)
+          await tabsOf(page).nth(1).click()
+          expect(await page.locator('.gone h2').innerText()).toMatch(/Poêle/)
+          expect((await page.locator('.gone p').first().innerText()).length).toBeGreaterThan(10)
+          // No figure of the house stands beside the name of the variant.
+          expect(await figures(page)).toEqual([])
+          await sound(page, 'a variant without a year')
+          await page.locator('[data-key="remove-gone"]').click()
+          await calculated(page)
+          expect(await figures(page)).toEqual(house)
+          expect(await page.locator('.variants').count()).toBe(0)
+          expect(errors).toEqual([])
+          await close()
+        }
+      )
 })
 /** A house of the visitor with one answer: its width in metres. */
 async function describeOne(page, width) {
@@ -2703,7 +2866,7 @@ describe('A reload', () => {
     await page.reload()
     await calculated(page)
     expect(await page.locator('.ofStudy').innerText()).toContain('deux.xml')
-    expect(await others(page)).toEqual(['L’exemple modifié', 'une.xml'])
+    expect(await others(page)).toEqual(['La maison d’exemple', 'une.xml'])
     await openHouses(page)
     await page.locator('.houseItem', { hasText: 'une.xml' }).click()
     await calculated(page)
@@ -3899,7 +4062,7 @@ describe('A phone', () => {
             return node.contains(document.elementFromPoint(left + width / 2, top + 6))
           }
           return Object.fromEntries(
-            ['#aside [role="radio"]', '#answer', '.cause', '[data-key="keep"]', '.half.winter svg'].map(part => [
+            ['#aside [role="radio"]', '#answer', '.cause', '.where', '.half.winter svg'].map(part => [
               part,
               [...document.querySelectorAll(part)].filter(node => node.checkVisibility()).map(seen)
             ])

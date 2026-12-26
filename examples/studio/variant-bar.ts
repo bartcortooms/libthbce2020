@@ -6,8 +6,9 @@ import { L } from './i18n.ts'
 import { go, stale, state } from './store.ts'
 import { columnsNow } from './comparison.ts'
 import type { Column } from './comparison.ts'
-import { between, endsFor } from './ends.ts'
+import { between, bothEnds, endsFor } from './ends.ts'
 import { digits, figuresOf, names } from './figures.ts'
+import type { Probe } from './results.ts'
 import { phone } from './screen.ts'
 import { canVary, isFull, newVariant, showVariant, variantsNow } from './variant-acts.ts'
 
@@ -24,6 +25,7 @@ const reach = (column: Column) => () => {
   toColumn(column)
   if (state.comparing) go({ comparing: false })
 }
+const spoken = ({ name }: Column, value: string) => `${name}, ${names()[state.fig].short} ${value}`
 function choice(spec: string, column: Column, more: Attrs = {}) {
   const value = valueOf(column)
   return h(
@@ -32,7 +34,7 @@ function choice(spec: string, column: Column, more: Attrs = {}) {
       type: 'button',
       'data-place': String(column.place),
       'aria-pressed': String(column.here && !state.comparing),
-      'aria-label': `${column.name}, ${names()[state.fig].short} ${value}`,
+      'aria-label': spoken(column, value),
       title: column.why ? column.name + L(' : ', ': ') + column.why : column.name,
       class: [column.here ? 'here' : '', column.why ? 'gone' : ''].filter(Boolean).join(' '),
       onclick: reach(column),
@@ -81,6 +83,25 @@ export function houseTabs(): HTMLElement | null {
     inside
   )
 }
+/** The figure on screen of those that are not looked at: a number that is asked for once, after what the picture needs. */
+export const tabProbes = (): Probe[] =>
+  hasTabs()
+    ? columnsNow()
+        .filter(({ why, here }) => !why && !here)
+        .flatMap(({ inputs, files }) => bothEnds(inputs).map(house => ({ inputs: house, files, fig: state.fig })))
+    : []
+/** Figures come one by one, and the picture is not drawn again for them. */
+export function fillTabs() {
+  const row = el('image').querySelector<HTMLElement>('.variants')
+  if (!row) return
+  for (const column of columnsNow())
+    for (const node of row.querySelectorAll(`[data-place="${column.place}"]`)) {
+      const value = valueOf(column)
+      node.querySelector('b')!.textContent = value
+      node.setAttribute('aria-label', spoken(column, value))
+    }
+  fitTabs()
+}
 let at = 0
 /** Puts away the tabs that have no room, the last ones first, and never the one on screen. A phone moves the row instead. */
 export function fitTabs() {
@@ -109,6 +130,14 @@ export function fitTabs() {
   show()
   for (let i = tabs.length - 1; i > 0 && over(); i--) {
     if (tabs[i].classList.contains('here')) continue
+    away.add(i)
+    show()
+  }
+  // Behind a long name there can be a short one that still has room.
+  for (const i of [...away].toSorted((a, b) => a - b)) {
+    away.delete(i)
+    show()
+    if (!over()) continue
     away.add(i)
     show()
   }

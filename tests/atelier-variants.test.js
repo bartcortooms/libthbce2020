@@ -70,7 +70,7 @@ describe('What a variant stores', () => {
     const base = { inputs: { ...house, fans: 'none' }, files: {} },
       stove = { id: 1, set: { heat: 'pellet', water: 'heat-pump' } }
     expect(fitted(base, stove).why).toBeUndefined()
-    expect(fitted({ ...base, inputs: { ...house, fans: 'large' } }, stove).why ?? '').not.toBe('')
+    expect(fitted({ ...base, inputs: { ...house, fans: 'both' } }, stove).why ?? '').not.toBe('')
   })
   it('is called after what it changes', () => {
     expect(titleOf(house, { ...house, wall: 0.1 })).toBe('Murs\u00a0: isolation très forte')
@@ -156,7 +156,7 @@ describe('What is done with variants', () => {
     const { variant } = state
     showVariant()
     Object.assign(state, { describing: true })
-    attempt('fans', { fans: 'large' })
+    attempt('fans', { fans: 'both' })
     described()
     showVariant(variant)
     expect([state.broken, state.variant]).toEqual([variant, undefined])

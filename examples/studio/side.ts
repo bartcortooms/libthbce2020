@@ -16,6 +16,7 @@ import { answerLine, attend, trialPanel, whyHere } from './trial.ts'
 import { studyOnScreen, studySide } from './study.ts'
 import { changeList } from './changed.ts'
 import { canVary } from './variant-acts.ts'
+import { tabProbes } from './variant-bar.ts'
 import { columnsNow, comparisonProbes } from './comparison.ts'
 import { isEstimate, ownSummary, planActs } from './own-form.ts'
 import { exampleChange } from './example-change.ts'
@@ -152,7 +153,7 @@ function ask(setting: Offered | '') {
   const first = inOrder(state.fig)
   // The table is on screen as a whole: its years come before those behind the list.
   if (state.comparing) return look(state, undefined, setting || undefined, first, [], comparisonProbes(columnsNow()))
-  if (setting) look(startOf(setting), state.trial ? state : undefined, setting, first)
+  if (setting) look(startOf(setting), state.trial ? state : undefined, setting, first, [], tabProbes())
   // The headline judges every figure of a described house by all it can still be.
   else
     look(
@@ -162,7 +163,8 @@ function ask(setting: Offered | '') {
       first,
       isEstimate(state.inputs)
         ? [state.fig, ...mains.filter(key => key !== state.fig)].flatMap(fig => rangeProbes(state, fig))
-        : []
+        : [],
+      tabProbes()
     )
 }
 
