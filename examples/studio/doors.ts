@@ -26,11 +26,17 @@ function touches([a, b]: readonly [Point, Point], [p, q]: readonly [Point, Point
   )
 }
 /**
- * Where a car goes into the garage. Nobody says it. It is a short side that stands free: the one that looks the same way as
+ * The doors of the garage. Where nobody said them, the page places one for a car: on a short side that stands free, the one that looks the same way as
  * the entrance door, or else the front of the house. A garage too narrow for a car gets none.
  */
 export function garageDoor({ garage, footprint, doors = [] }: Massing): Door[] {
   if (!garage) return []
+  if (garage.openings)
+    return garage.openings.flatMap(({ kind, side, at, w, h }) =>
+      kind === 'window'
+        ? []
+        : [{ edge: side, start: at, width: w, height: h, ...(kind === 'gate' ? { garage: true } : {}) }]
+    )
   const { corners, height } = garage,
     edges = corners.map((a, i) => [a, corners[(i + 1) % corners.length]] as const),
     orient = polygonArea(corners) >= 0 ? 1 : -1,
