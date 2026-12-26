@@ -2,6 +2,12 @@
 
 Each version says what it changes in **calculated results** and in **declarations and the interface**. [Releases](docs/releases.md) explains when the version changes. The newest version comes first, and a version is released when its [tag](https://github.com/bartcortooms/libthbce2020/tags) exists.
 
+## 0.10.0
+
+### Calculated results
+
+- **Flats that share a zone no longer exchange air because of the altitude of the site.** The one indoor pressure of a zone now holds at its floor, as the text defines it. It was taken at sea level. A flat 1 °C warmer than its neighbour then drove a strong flow of air between the two, stronger at a higher site, and a cool flat could keep its heating on into late spring. The example of three flats, at 120 m, goes from 111.8 to 111.3. Two invented flats of unequal warmth at 500 m go from 163.6 to 146.8, close to the 146.9 of the same flats calculated one by one. A building with one group, so every house of the examples, keeps its results. (AMB-170, [#258](https://github.com/bartcortooms/libthbce2020/issues/258))
+
 ## 0.9.0
 
 ### Calculated results
