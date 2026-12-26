@@ -40,6 +40,7 @@ export const wording = {
   HEATING_PROGRAMME: 'A programme for heating or cooling, or a generation control which is not recognised.',
   HEAT_PUMP_VALUES: 'Performances, limits, compressor or auxiliaries of the heat pump which are missing or in a form which is not carried.',
   WATER_HEATER_VALUES: 'Performance, limits, compressor, auxiliaries or air of the heat pump water heater which are missing or in a form which is not carried.',
+  EXTRACTED_AIR_UNITS: 'A water heater on extracted air in a building with several ventilation units, or with one whose ducts differ in class or insulation. How far the machine can cool the air depends on its own unit, and the mean of the homes does not follow it (AMB-189).',
   TANK_CONTROL: 'Hot-water tank control or electric element with missing values, or a setpoint other than 55 °C.',
   HOT_WATER_NETWORK: 'A hot-water network between groups.',
   ELECTRICITY_PRODUCTION: 'Solar panels or other local production of electricity.',

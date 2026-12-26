@@ -35,14 +35,14 @@ const electric = (count, homes, apart) => apart
   ? { emitters: homes.map(i => emitterOf(i, 1 / count, i)).join(''), generations: homes.map(i => heatersOf(i, 1, 4.5)).join(''), branches: homes.map(i => branchOf(i, i)).join('') }
   : { emitters: emitterOf(1, 1, 1), generations: heatersOf(1, 1, 4.5 * count), branches: branchOf(1, 1) }
 
-/** One invented home, or `count` of them written as one zone and one group: with electric heaters or with the given `equipment`. */
+/** One invented home, or `count` of them written as one zone and one group: with electric heaters or with the given `equipment`. Without `water` that equipment heats the water too. */
 export function study(count = 1, { usage = 1, water = outdoor, apart = false, equipment } = {}) {
   let xml = syntheticRsee({ buildings: [{ exact: true, energy: true, dwellings: count, usage }] })
   const homes = Array.from({ length: count }, (_, i) => i + 1), fill = (name, inside) => { xml = replaced(xml, new RegExp(`<${name}>.*</${name}>`, 's'), `<${name}>${inside}</${name}>`) }
   const each = (name, share = text => text) => { xml = replaced(xml, new RegExp(`<${name}>.*?</${name}>`, 's'), text => homes.map(() => share(text)).join('')) }
   const { emitters, generations, branches } = equipment ?? electric(count, homes, apart)
   fill('Emetteur_Collection', emitters)
-  fill('Generation_Collection', generations + waterOf(count, water))
+  fill('Generation_Collection', generations + (water ? waterOf(count, water) : ''))
   fill('Distribution_Intergroupe_Chaud_Collection', branches)
   xml = replaced(xml, /<(SHAB|V|Ak|Ab|Ll|Qv_occ_BBIO|Pvent_base_rep|Pvent_pointe_rep)>([\d.]+)</g, (_, name, value) => `<${name}>${count * value}<`)
   each('Emetteur_ECS', text => text.replace('<Rat_em_e>1<', `<Rat_em_e>${1 / count}<`))
@@ -88,4 +88,16 @@ export function cooled(count = 1, { bathrooms = true, apart = false, usage = 1 }
   xml = replaced(xml, '<Type_Pgrm_Ch>2<', '<Type_Pgrm_Fr>3</Type_Pgrm_Fr><Type_Pgrm_Ch>2<')
   return replaced(xml, '</Distribution_Intergroupe_Chaud_Collection>', '</Distribution_Intergroupe_Chaud_Collection><Distribution_Intergroupe_Froid_Collection>' +
     machineBranches.map(cold).join('') + '</Distribution_Intergroupe_Froid_Collection>')
+}
+
+/** One gas condensing boiler in each home, for heating and hot water without a tank. Efficiencies on the lower heating value. */
+export const gasBoiler = { Generateur: 0, Ventilation: 1, Combustible_Gaz: 0, Id_Fou_Gen_1: 4, Pn_gen: 24, Valeur_Certifiee_Defaut_R_pn: 3, R_pn: 97.68, Pint: 7.2,
+  Valeur_Certifiee_Defaut_R_Pint: 1, R_Pint: 107.67, Valeur_Mesuree_Defaut_Q_po_30: 1, Q_po_30: 40, Q_veille: 3, Valeur_Mesuree_Defaut_Q_aux_nom: 1, Q_aux_nom: 45, Is_Cogeneration: 0 }
+export function heatedByGas(count = 1, { usage = 1, boiler = {} } = {}) {
+  const generation = `<Generation>${leaves({ Index: 7, Id_Bat: 1, Pos_Gen: 1, Type_Priorite: 1, Idraccord_Reseau_Gen: 0, Type_Gestion_Chaud_Gen: 2, Theta_Wm_Ecs: 55 })}<Generateur_Collection>` +
+    `<Generateur_Combustion>${leaves({ Index: 1, Rdim: count, ...gasBoiler, ...boiler })}</Generateur_Combustion></Generateur_Collection></Generation>`
+  let xml = study(count, { usage, water: null, equipment: { emitters: emitterOf(1, 1, 1), generations: generation, branches: branchOf(1, 7) } })
+  xml = replaced(xml, /<d_int_2nd_e>/g, '<Id_Dist_Primaire>3</Id_Dist_Primaire><d_int_2nd_e>')
+  return replaced(xml, '</Distribution_Intergroupe_Chaud_Collection>', '</Distribution_Intergroupe_Chaud_Collection><Distribution_Intergroupe_ECS_Collection><Distribution_Intergroupe_ECS>' +
+    `${leaves({ Index: 3, Type_Reseau_Intergroupe_ECS: 0, l_vc_prim_bcl_e: 0, Id_Gen: 7 })}</Distribution_Intergroupe_ECS></Distribution_Intergroupe_ECS_Collection>`)
 }

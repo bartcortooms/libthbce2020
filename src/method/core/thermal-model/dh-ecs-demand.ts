@@ -8,22 +8,40 @@ import { type Area, type Celsius, type WattHours, celsius, wattHours } from '../
 export type MixedWater40Litres = number & { readonly __brand: 'MixedWater40Litres' };
 export type DhEcsApplianceClass = 'SHOWERS_ONLY' | 'SMALL_BATH' | 'STANDARD_OR_OTHER' | 'LARGE_BATH';
 
-export interface DhMiEcsDemandEmitter {
-  readonly kind: 'FULL_SHARE_SINGLE_HOUSE_ECS_EMITTER';
+interface EcsEmitterOwner {
   readonly emitterId: string;
   readonly groupId: string;
   readonly generationId: string;
   readonly secondaryNetworkId: string;
   /** A flat has its own number of adults (Eqs. 1687–1690) and its own timetable (sheet LC). See AMB-180 and AMB-181. */
   readonly usage: UsageType.SINGLE_FAMILY_HOUSE | UsageType.COLLECTIVE_HOUSING;
+  /** Area of the home, or of the mean home. */
   readonly groupArea: Area;
   readonly servedAreaShare: 1;
   readonly servedDwellingCount: 1;
+  readonly greywaterRecovery: 'NONE';
+}
+/** The taps, showers and baths that the text puts in one equivalent emitter (§9.5.3). */
+export interface EcsOutlets {
   readonly mixingShares: { readonly ordinary: number; readonly economic: number; readonly timed: number };
   /** Actual most adverse installed appliance class, Table275 note. */
   readonly applianceClass: DhEcsApplianceClass;
-  readonly greywaterRecovery: 'NONE';
 }
+export interface FullShareEcsEmitter extends EcsEmitterOwner, EcsOutlets {
+  readonly kind: 'FULL_SHARE_SINGLE_HOUSE_ECS_EMITTER';
+}
+/** Homes of one building with other taps or another size than the rest. */
+export interface EcsOutletsOfHomes extends EcsOutlets {
+  readonly homes: number;
+  /** Their part of the floor area of all homes together. */
+  readonly areaShare: number;
+}
+/** The mean home of a building whose homes have different taps or sizes: one emitter of the text for each kind of home (AMB-187). */
+export interface MeanHomeEcsEmitter extends EcsEmitterOwner {
+  readonly kind: 'MEAN_HOME_ECS_EMITTER';
+  readonly outlets: readonly EcsOutletsOfHomes[];
+}
+export type DhMiEcsDemandEmitter = FullShareEcsEmitter | MeanHomeEcsEmitter;
 
 export interface DhEcsColdWaterHour {
   readonly endHour: number;
@@ -103,13 +121,59 @@ function residentialEcsFactors(usage: DhMiEcsDemandEmitter['usage'], day: number
   return { annualFactor, weeklyFactor: (weekday < 5 ? weekdays : weekend)[hour] };
 }
 
+function correctionOf(outlets: EcsOutlets) {
+  if (!outlets.mixingShares) throw new Error('DH ECS requires all three actual mixing shares.');
+  const shares = ['ordinary', 'economic', 'timed'].map(key => outlets.mixingShares[key as keyof typeof outlets.mixingShares]);
+  if (shares.some(v => !Number.isFinite(v) || v < 0 || v > 1)) {
+    throw new Error('DH ECS mixing shares must each be finite and between0 and1.');
+  }
+  const sum = shares.reduce((a, b) => a + b, 0);
+  if (sum < 1 - SHARE_SUM_ROUNDOFF || sum > 1 + SHARE_SUM_ROUNDOFF) {
+    throw new Error('DH ECS actual mixing shares must sum to1; no normalization is applied.');
+  }
+  if (!Object.hasOwn(APPLIANCE_GAINS, outlets.applianceClass)) {
+    throw new Error('DH ECS requires the actual most adverse Table275 appliance class.');
+  }
+  const emitterCorrection = 1 - .05 * outlets.mixingShares.economic - .07 * outlets.mixingShares.timed;
+  const applianceCorrection = 1 - .8 * APPLIANCE_GAINS[outlets.applianceClass];
+  return { emitterCorrection, applianceCorrection, correction: emitterCorrection * applianceCorrection };
+}
+
+/** §9.6.3.2 Eqs. 1683–1692: the week of `homes` homes that share `area` m². */
+function weekOf(usage: DhMiEcsDemandEmitter['usage'], area: number, homes: number, outlets: EcsOutlets) {
+  const corrections = correctionOf(outlets);
+  const equivalentAdults = finite(OccupancyCalculator.calculateNadeq(usage, area / homes, homes), 'equivalent adults');
+  const weeklyPerAdult = Math.min(392, finite(40 * area / equivalentAdults, 'uncapped weekly litres per adult'));
+  const nominal = weeklyPerAdult * equivalentAdults;
+  return { ...corrections, equivalentAdults, weeklyPerAdult, nominal, corrected: nominal * corrections.correction };
+}
+
+/** @source 🔧 Tolerance of AMB-187 for the parts of the floor: study files round them. */
+const AREA_SHARE_TOLERANCE = 1e-4;
+/**
+ * Eq. 1693 adds up the emitters of a group before the hour is known, and all of them have the same timetable. So the
+ * mean home draws the sum of their weeks divided by the number of homes (AMB-187).
+ */
+function meanWeekOf({ usage, groupArea, outlets }: MeanHomeEcsEmitter) {
+  if (!Array.isArray(outlets) || !outlets.length ||
+      outlets.some(({ homes, areaShare }) => !Number.isInteger(homes) || homes < 1 || !Number.isFinite(areaShare) || areaShare <= 0)) {
+    throw new Error('A mean home needs its kinds of outlets, each with a number of homes and a positive part of the floor.');
+  }
+  const homes = outlets.reduce((sum, item) => sum + item.homes, 0), whole = outlets.reduce((sum, item) => sum + item.areaShare, 0);
+  if (Math.abs(whole - 1) > AREA_SHARE_TOLERANCE) throw new Error('The parts of the floor of all outlets must add up to 1 (Annexe III Eq. 1673).');
+  const weeks = outlets.map(item => weekOf(usage, item.areaShare / whole * groupArea * homes, item.homes, item));
+  const mean = (key: 'equivalentAdults' | 'nominal' | 'corrected') => weeks.reduce((sum, week) => sum + week[key], 0) / homes;
+  const equivalentAdults = mean('equivalentAdults'), nominal = mean('nominal'), corrected = mean('corrected');
+  return { equivalentAdults, nominal, corrected, weeklyPerAdult: nominal / equivalentAdults, correction: corrected / nominal };
+}
+
 /**
  * @source ✅ §§9.5.3.1–.5 Tables273–275; §9.6.3.2 Eqs1682–1693.
  * No tap count, network count, emitter heat loss or generator efficiency is
  * part of this demand. All shared occupancy operands are supplied explicitly.
  */
 export function prepareDhMiEcsDemand(system: DhMiEcsDemandEmitter) {
-  if (!system || system.kind !== 'FULL_SHARE_SINGLE_HOUSE_ECS_EMITTER' ||
+  if (!system || (system.kind !== 'FULL_SHARE_SINGLE_HOUSE_ECS_EMITTER' && system.kind !== 'MEAN_HOME_ECS_EMITTER') ||
       (system.usage !== UsageType.SINGLE_FAMILY_HOUSE && system.usage !== UsageType.COLLECTIVE_HOUSING) || system.servedAreaShare !== 1 ||
       system.servedDwellingCount !== 1 || system.greywaterRecovery !== 'NONE') {
     throw new Error('DH ECS demand requires an explicit full-share emitter of one house or one flat without greywater recovery.');
@@ -122,28 +186,10 @@ export function prepareDhMiEcsDemand(system: DhMiEcsDemandEmitter) {
   if (!Number.isFinite(system.groupArea) || system.groupArea <= 0) {
     throw new Error('DH ECS emitter group area must be finite and positive.');
   }
-  if (!system.mixingShares) throw new Error('DH ECS requires all three actual mixing shares.');
-  const shares = ['ordinary', 'economic', 'timed'].map(key => system.mixingShares[key as keyof typeof system.mixingShares]);
-  if (shares.some(v => !Number.isFinite(v) || v < 0 || v > 1)) {
-    throw new Error('DH ECS mixing shares must each be finite and between0 and1.');
-  }
-  const sum = shares.reduce((a, b) => a + b, 0);
-  if (sum < 1 - SHARE_SUM_ROUNDOFF || sum > 1 + SHARE_SUM_ROUNDOFF) {
-    throw new Error('DH ECS actual mixing shares must sum to1; no normalization is applied.');
-  }
-  if (!Object.hasOwn(APPLIANCE_GAINS, system.applianceClass)) {
-    throw new Error('DH ECS requires the actual most adverse Table275 appliance class.');
-  }
-  const emitterCorrection = 1 - .05 * system.mixingShares.economic - .07 * system.mixingShares.timed;
-  const applianceCorrection = 1 - .8 * APPLIANCE_GAINS[system.applianceClass];
-  const correction = emitterCorrection * applianceCorrection;
-  const emitterArea = system.servedAreaShare * system.groupArea;
-  const equivalentAdults = finite(OccupancyCalculator.calculateNadeq(system.usage,
-    emitterArea / system.servedDwellingCount, system.servedDwellingCount), 'equivalent adults');
-  const uncappedPerAdult = finite(40 * emitterArea / equivalentAdults, 'uncapped weekly litres per adult');
-  const weeklyPerAdult = Math.min(392, uncappedPerAdult);
-  const nominalWeeklyMixed40Litres = mixedLitres(weeklyPerAdult * equivalentAdults);
-  const correctedWeeklyMixed40Litres = mixedLitres(nominalWeeklyMixed40Litres * correction);
+  const emitterArea = system.groupArea;
+  const { nominal, corrected, ...week } = system.kind === 'MEAN_HOME_ECS_EMITTER' ? meanWeekOf(system) : weekOf(system.usage, emitterArea, 1, system);
+  const nominalWeeklyMixed40Litres = mixedLitres(nominal);
+  const correctedWeeklyMixed40Litres = mixedLitres(corrected);
   // Capture primitive identity/physical values, never retain mutable caller state.
   const { groupId, emitterId, generationId, secondaryNetworkId, usage } = system;
   const resolveHour = (input: DhMiEcsDemandHourInput) => {
@@ -172,8 +218,7 @@ export function prepareDhMiEcsDemand(system: DhMiEcsDemandEmitter) {
     return wattHours(finite(WATER_HEAT_CAPACITY_WH_PER_LITRE_K * nominalWeeklyMixed40Litres *
       annualFactor * weeklyFactor * (MIXED_WATER_C - cold), 'hourly gross pedagogical energy demand'));
   };
-  return Object.freeze({ groupId, emitterId, generationId, secondaryNetworkId, emitterArea,
-    equivalentAdults, emitterCorrection, applianceCorrection, correction, weeklyPerAdult,
+  return Object.freeze({ groupId, emitterId, generationId, secondaryNetworkId, emitterArea, ...week,
     nominalWeeklyMixed40Litres, correctedWeeklyMixed40Litres, evaluate, evaluateGrossPedagogicalEnergyDemand });
 }
 

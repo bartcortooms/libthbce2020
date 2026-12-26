@@ -1,4 +1,4 @@
-import { type Watts, type WattHours, watts, wattHours } from '../../utils/units.js';
+import { type Watts, type WattHours, celsius, watts, wattHours } from '../../utils/units.js';
 
 interface BoilerOwner {
   readonly generatorId: string;
@@ -230,7 +230,9 @@ export function calculateNaturalGasCondensingBoilerHour(system: PreparedNaturalG
   if (previous.endHour !== endHour - 1) fail('request.previous.endHour', 'Require the actual adjacent predecessor, including explicit startup hour zero.');
   if (typeof input.enabled !== 'boolean') fail('request.enabled', 'Declare actual generation authorization.');
   const requestedEnergy = wattHours(nonnegative(input.requestedEnergyIncludingCarry, 'request.requestedEnergyIncludingCarry'));
-  const waterTemperatureC = temperature(input.waterTemperatureC, 'request.waterTemperatureC');
+  const requestedWaterC = temperature(input.waterTemperatureC, 'request.waterTemperatureC');
+  // ✅ AMB-190. §8.19.3.1.2 and Eq1083: a condensing boiler that works has water of at least 30 °C.
+  const waterTemperatureC = input.enabled && requestedEnergy > 0 ? celsius(Math.max(30, requestedWaterC)) : requestedWaterC;
   const ambientTemperatureC = temperature(input.ambientTemperatureC, 'request.ambientTemperatureC');
   const previousSupplied = nonnegative(previous.suppliedEnergy, 'request.previous.suppliedEnergy');
   const previousWater = temperature(previous.waterTemperatureC, 'request.previous.waterTemperatureC');
@@ -246,7 +248,6 @@ export function calculateNaturalGasCondensingBoilerHour(system: PreparedNaturalG
   if (input.enabled) {
     auxiliaryEnergy = wattHours(system.standbyAuxiliary);
     if (requestedEnergy > 0) {
-      if (waterTemperatureC < 30) fail('request.waterTemperatureC', 'Active boiler water must satisfy the 30–100 Celsius operating range.');
       nominalEfficiencyPercentPCS = positive(correctedEfficiencyPercentPCS(system.nominalEfficiencyPercentPCS, 70, waterTemperatureC), 'boiler.hour.nominalEfficiency');
       intermediateEfficiencyPercentPCS = positive(correctedEfficiencyPercentPCS(system.intermediateEfficiencyPercentPCS, 33, waterTemperatureC), 'boiler.hour.intermediateEfficiency');
       maximumPower = watts(positive(d.nominalPower * nominalEfficiencyPercentPCS / system.nominalEfficiencyPercentPCS, 'boiler.hour.maximumPower'));

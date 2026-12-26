@@ -1,6 +1,6 @@
 // The table that takes the place of the picture: a column for the house and one for each variant. First what comes of it,
 // against the ceilings, then what differs between them, then where the difference comes from.
-import { useEffect, useRef, useState } from 'preact/hooks'
+import { useLayoutEffect, useRef, useState } from 'preact/hooks'
 import { changesBetween } from './changes.ts'
 import { columnsNow, comparable, concluded, fromTo, isJoint, isRough } from './comparison.ts'
 import { differences, known, makeUps, results } from './comparison-rows.ts'
@@ -109,7 +109,8 @@ const words = (conclusion: Conclusion) => [
 const Naming = ({ column, done }: { column: Column; done: () => void }) => {
   const box = useRef<HTMLInputElement>(null),
     [typed, type] = useState(column.name)
-  useEffect(() => box.current?.select(), [])
+  // At once: a letter typed before the old name is selected would be replaced by the next one.
+  useLayoutEffect(() => box.current?.select(), [])
   return h(
     'form.naming',
     {
