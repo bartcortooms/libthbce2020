@@ -1350,7 +1350,7 @@ describe('Every change is a variant', () => {
       const before = await figures(page)
       await page.locator('[data-key="correct"]').click()
       expect(await page.locator('.ofVariant').innerText()).toMatch(/Ses 2 variantes suivent/)
-      await page.locator('#own-width').fill('14')
+      await page.locator('#own-width').fill('16')
       await page.locator('#own-width').press('Tab')
       await page.locator('[data-key="described"]').click()
       await calculated(page)

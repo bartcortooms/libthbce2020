@@ -171,7 +171,6 @@ tr > :first-child { text-align: left; padding-left: 0; }
   body #toast { left: calc(var(--rail) + 30px); max-width: min(560px, calc(100vw - var(--rail) - 60px)); }
   /* The answer takes what the choices leave, and scrolls over its two buttons: they are always in reach. */
   #aside .sideScroll:has(~ .trial) { flex: 1 0 92px; } #aside .trial { flex: 0 1 auto; min-height: 0; max-height: none; padding-bottom: 0; }
-  .trial .replies { position: sticky; bottom: 0; margin: 0 -16px; padding: 9px 16px 11px; background: var(--tint); }
 }
 /* A narrow computer: the picture gets more of it. */
 @media (min-width: 960px) and (max-width: 1180px) {
@@ -897,7 +896,7 @@ select, .rsee input { padding: 6px 8px; }
 @media (max-height: 800px) { .whyHere { padding: 2px 8px 5px 28px; } .whyHere .because ol { margin-top: 3px; } .whyHere .because li { padding: 1px 0; } }
 p.account { font-size: var(--t-small); color: var(--soft); margin-bottom: 10px; } .cause.coming { min-height: 116px; color: var(--soft); }
 /* Keep and cancel stay in sight where the answer is taller than its place. */
-.replies { display: flex; flex-wrap: wrap; align-items: center; gap: 7px 12px; margin: 4px -16px -14px; padding: 7px 16px 12px; position: sticky; bottom: -14px; background: var(--tint); } .replies .link { font-size: var(--t-small); }
+
 /* From the house before to the house after, a step for each part that moved. */
 .fall { margin-top: 8px; } .step { display: grid; grid-template-columns: 104px minmax(0, 1fr) 48px; gap: 8px; align-items: center; min-height: 20px; font-size: var(--t-small); } .step > span { text-align: right; color: var(--soft); line-height: 1.12; } .step > b { font-weight: 600; text-align: right; white-space: nowrap; }
 .stepTrack { position: relative; height: 100%; min-height: 20px; } .stepBar { position: absolute; top: calc(50% - 6px); height: 12px; border-radius: var(--r-1); background: var(--track-fill); } .step.after .stepBar { background: var(--accent); } .step.after > :is(span, b) { color: var(--ink); font-weight: 600; }
@@ -988,8 +987,8 @@ p.account { font-size: var(--t-small); color: var(--soft); margin-bottom: 10px; 
   .own { grid-template-columns: minmax(0, 1fr); } .ownPlan { position: static; } .plan { max-height: 270px; } .ownHead { grid-template-columns: minmax(0, 1fr); } .ownHead .primary { grid-area: auto; text-align: center; margin-top: 6px; min-height: 44px; } .ownHead:has([data-key="abandon"]) { grid-template-columns: minmax(0, 1fr) auto; } .ownHead:has([data-key="abandon"]) > :is(h2, p) { grid-column: 1 / -1; } .ownHead .link[data-key="abandon"] { grid-area: auto; order: 1; min-height: 44px; } .ownHead .link[data-key="abandon"] + .primary { grid-column: auto; }
   .own .second, .house .second.under { min-height: 44px; } .ofStudy .link { padding-block: 13px; } .ask { min-height: 52px; } .ask :is(select, input) { min-height: 44px; font-size: var(--t-head); }
   .exampleActs .second { min-height: 44px; }
-  .lever { min-height: 52px; } .lever.plain, .pending, .replies button, .leverState .link { min-height: 44px; } .context .setting { padding: 10px 14px; min-height: 44px; }
-  #aside .trial { max-height: none; overflow: visible; border-top: 0; background: none; } .replies { background: var(--paper); bottom: 0; padding-block: 7px; margin-bottom: 0; } .pending { position: sticky; top: 44px; z-index: 2; display: block; width: 100%; padding: 8px 16px; background: var(--tint); border-bottom: 1px solid var(--accent); font-weight: 600; text-align: left; } .pending small { font-weight: 400; } .replies .primary { flex: 1; text-align: center; } .replies .second { flex: 1; text-align: center; }
+  .lever { min-height: 52px; } .lever.plain, .pending, .leverState .link { min-height: 44px; } .context .setting { padding: 10px 14px; min-height: 44px; }
+  #aside .trial { max-height: none; overflow: visible; border-top: 0; background: none; } .trial > .where { position: sticky; bottom: 0; z-index: 1; margin: 4px 0 0; padding-block: 7px; background: var(--paper); } .pending { position: sticky; top: 44px; z-index: 2; display: block; width: 100%; padding: 8px 16px; background: var(--tint); border-bottom: 1px solid var(--accent); font-weight: 600; text-align: left; } .pending small { font-weight: 400; } .replies .primary { flex: 1; text-align: center; } .replies .second { flex: 1; text-align: center; }
   #aside section { padding-top: 8px; } .cellHead { position: sticky; top: 40px; z-index: 1; background: var(--paper); padding-block: 4px; }
   /* A finger needs 44 px. Under the picture the buttons grow; beside it their target does, past what is drawn. */
   .layers .chip, .play, .months > button, #aside .back, .readings .link { min-height: 44px; }
@@ -1077,14 +1076,14 @@ p.account { font-size: var(--t-small); color: var(--soft); margin-bottom: 10px; 
   .form { display: block; width: auto; min-height: var(--h-touch); padding: 4px 10px; text-align: left; box-shadow: inset 0 0 0 1px var(--edge); border-radius: var(--r-2); background: var(--paper); } .form::before { content: none; } .form[aria-pressed="true"] { box-shadow: inset 0 0 0 1.5px var(--accent); } .form b { display: block; }
   .form .cell { font-size: var(--t-mark); } .form .cell:not(.on) { display: none; } .form .cell.on::before { content: attr(data-of) " "; font-weight: 400; }
   .choiceNote { font-size: var(--t-small); color: var(--ink) !important; margin: 4px 0 0 !important; }
-  #aside .choose .trial { padding: 6px 0 0; } .see { padding: 8px 0; } .see .link { min-height: 44px; margin-block: -12px; } #aside .choose .replies { margin-inline: -14px; padding-inline: 14px; } #aside .trial .fold { border: 0; }
+  #aside .choose .trial { padding: 6px 0 0; } .see { padding: 8px 0; } .see .link { min-height: 44px; margin-block: -12px; } #aside .trial .fold { border: 0; }
 }
 /* A phone: the house and its variants in one row that moves under the finger. The table is always at its end. */
 @media (max-width: 959px) {
   .stageTop:has(> .variants) { flex-wrap: wrap; align-items: center; gap: 6px 8px; } .stageTop:has(> .variants) .stageSwitches { flex-basis: 100%; }
   .variants { margin: 0; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; } .variants > button { min-height: 44px; max-width: 200px; } .stageTop > .compare { flex: none; min-height: 44px; padding: 2px 12px; border-radius: var(--r-2); color: var(--accent); font-size: var(--t-small); font-weight: 500; box-shadow: inset 0 0 0 1px var(--edge); } .stageTop > .compare[aria-pressed="true"] { background: var(--accent); color: var(--paper); } .variants > .another { min-width: 40px; justify-content: center; }
   [data-sheet="house"] .stageTop:has(> .variants) .stageSwitches { display: none; } #image:has(> .gone) .stageSwitches { display: none; }
-  .variantBox li button { width: 44px; height: 44px; } .variantBox li .apart { width: auto; } .variantBox .changeActs .second, .variantHead summary, .naming .second { min-height: 44px; min-width: 44px; } .variantHead summary { display: grid; place-items: center; } .where .link, .houses > .correct { min-height: 44px; }
+  .variantBox li button { width: 44px; height: 44px; } .variantBox li .apart { width: auto; } .variantBox .changeActs .second, .variantHead summary, .naming .second { min-height: 44px; min-width: 44px; } .variantHead summary { display: grid; place-items: center; } .houses > .correct { min-height: 44px; } .where .link { position: relative; } .where .link::after { content: ""; position: absolute; inset: -12px -4px; }
 }
 /* Over the settings of the example: the way to its plan. */
 .exampleActs { margin: 0 0 14px; }
