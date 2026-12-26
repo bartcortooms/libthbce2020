@@ -4021,7 +4021,7 @@ describe('A house drawn in Sweet Home 3D', () => {
     expect(await page.locator('[data-key="draw-plan"]').innerText()).toBe('Dessiner le plan')
     await close()
   })
-  it('takes the place of a described house, which can be taken back', { timeout: 120000 }, async () => {
+  it('stands in the list beside a described house, which stays as it was', { timeout: 120000 }, async () => {
     const { page, close } = await visit(widths[2])
     await fromMenu(page, 'entry')
     await page.locator('#own-storeys').selectOption({ index: 1 })
@@ -4029,8 +4029,12 @@ describe('A house drawn in Sweet Home 3D', () => {
     await toFiles(page)
     await page.locator('#open-file').setInputFiles(house(''))
     await page.locator('.planBrief').waitFor()
-    await page.locator('#toast button.link').click()
+    expect(await others(page)).toEqual(['La maison d’exemple', 'Votre maison'])
+    await openHouses(page)
+    await page.locator('.ownHouses .houseItem', { hasText: 'Votre maison' }).last().click()
     expect(await page.locator('.planBrief').count()).toBe(0)
+    await fromMenu(page, 'own')
+    expect(await page.locator('#own-storeys').evaluate(node => node.selectedIndex)).toBe(1)
     await close()
   })
   it('reads the file again for an answer, but not over a plan that was changed', { timeout: 120000 }, async () => {

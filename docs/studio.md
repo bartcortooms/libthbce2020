@@ -317,7 +317,7 @@ Refused, with the reason: an upper floor over the open air, soil above the ceili
 
 **Ouvrir un plan Sweet Home 3D · Open a Sweet Home 3D plan** stands beside **Dessiner le plan · Draw the plan**. The file can also be dropped on the page, or chosen where a [study is opened](#opening-and-saving). It serves someone who has drawn their house already, and would not draw it twice. The file is read in the browser and sent nowhere.
 
-The house takes the place of the one that was described, which can be taken back, and opens on its plan. Beside the plan, **Lu dans votre fichier · Read from your file** says in short lines what was simplified or left out, with its size. Then it asks what only the visitor knows:
+The house joins the list and opens on its plan. Beside the plan, **Lu dans votre fichier · Read from your file** says in short lines what was simplified or left out, with its size. Then it asks what only the visitor knows:
 
 - which side of the drawing is the front, and where it looks. The plan turns so that the front is at the bottom. A direction in degrees is that of a compass, from the north
 - whether a closed space without a room is in the house, and whether the upper floor is under the slopes of the roof. The answer reads the plan again. It is refused once the plan was changed by hand, because the change would be lost
