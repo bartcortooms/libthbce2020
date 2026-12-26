@@ -1,6 +1,6 @@
 /** AMB-115: one hour of the electric heaters that stand beside an air unit, each with its own generation. */
-import { airUnitHeaters, resolveAirUnitWithHeaters, shareAirUnitHeating, type AirUnitHeatedPart,
-  type AirUnitWithHeatersEmitterInput, type DhAirGroupEmitterInput } from '../core/thermal-model/air-unit-with-heaters.js';
+import { airUnitHeaters, isAirUnitWithHeaters, resolveAirUnitWithHeaters, shareAirUnitHeating, type AirUnitHeatedPart,
+  type DhAirGroupEmitterInput } from '../core/thermal-model/air-unit-with-heaters.js';
 import { type WattHours, wattHours } from '../utils/units.js';
 import { advanceElectricGeneration, electricGenerationStart, type ElectricEmitterPredecessor } from './electric-emitter-hour.js';
 
@@ -19,8 +19,6 @@ export type AirUnitHeatersLedger = { readonly [part in AirUnitHeatedPart]?: AirU
 export type AirUnitHeatersPeriod = { [part in AirUnitHeatedPart]?: { fresh: WattHours; supplied: WattHours; consumed: WattHours } };
 
 const partOf = (entries: readonly (readonly [AirUnitHeatedPart, unknown])[]) => Object.fromEntries(entries);
-export const isAirUnitWithHeaters = (emitter: { readonly kind: string }): emitter is AirUnitWithHeatersEmitterInput =>
-  emitter.kind === 'NON_DUCTED_AIR_UNIT_AND_ELECTRIC_HEATERS';
 
 /** Prepare the heaters once. Undefined for a house without them. */
 export function prepareAirUnitHeaters(emitter: { readonly kind: string } | DhAirGroupEmitterInput) {

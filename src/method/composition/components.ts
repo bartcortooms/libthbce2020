@@ -28,7 +28,7 @@ import { refuseMisplacedHeatingTypology, requireHeatingOutdoorSettings, requireH
   from './shared-hp-declarations.js';
 import { requireGroundPump } from './ground-pump-declaration.js';
 import { hydronicMember, resolveDhSingleJouleEmitter, type DhSingleUnderfloorEmitterInput } from '../core/thermal-model/dh-heating-emission.js';
-import { airUnitHeaters } from '../core/thermal-model/air-unit-with-heaters.js';
+import { airUnitHeaters, isAirUnitWithHeaters } from '../core/thermal-model/air-unit-with-heaters.js';
 import type { Building } from '../core/building/types.js';
 import { resolveSiteHeatingCircuit } from '../core/thermal-model/underfloor-hydraulic-hour.js';
 import type { ThCHeatingProgrammingDeclaration } from '../simulation/thc-hourly-controls.js';
@@ -1020,7 +1020,7 @@ function requireAirToAirInstallation(component: AirToAirComponent, group: GroupC
   requireMachine(component.generator, `${path}.generator`);
   requireComposition(component.generator.groupId === group.groupId, 'INVALID_DECLARATION', [`${path}.generator.groupId`],
     'The air/air heat pump serves the evaluated group.');
-  if (component.kind === 'AIR_TO_AIR_HEAT_PUMP' && component.emitter?.kind === 'NON_DUCTED_AIR_UNIT_AND_ELECTRIC_HEATERS') {
+  if (isAirUnitWithHeaters(component.emitter)) {
     requireAirUnitWithHeatersDeclaration(component.emitter, component.generator, `${path}.emitter`, group);
   } else requireAirEmitterDeclaration(component.emitter, `${path}.emitter`, group);
   requireComposition(component.distribution === 'FICTITIOUS_LOSSLESS_ID_TYPE_0', 'INVALID_DECLARATION', [`${path}.distribution`],
@@ -1032,10 +1032,13 @@ function requireAirToAirInstallation(component: AirToAirComponent, group: GroupC
  */
 function airToAirHeatingFloor(emitter: AirToAirComponent['emitter'], path: string): HeatingFloorEmission {
   return { path: `${path}.emitter`,
-    ordinarySlab: () => emitter?.kind === 'NON_DUCTED_AIR_UNIT_AND_ELECTRIC_HEATERS'
+    ordinarySlab: () => isAirUnitWithHeaters(emitter)
       ? airUnitHeaters(emitter).every(([, heater]) => heater.convectionCategory !== 'FLOOR_OR_LOW_TEMPERATURE_RADIANT' && heater.spatialClass !== 'A')
       : emitter?.kind === 'SINGLE_NON_DUCTED_AIR' && (emitter.spatialClass === 'B2' || emitter.spatialClass === 'C') };
 }
+/** The machine and the electric heaters beside its units. */
+const airUnitOwners = ({ generator, emitter }: AirToAirComponent) => [generator,
+  ...(isAirUnitWithHeaters(emitter) ? airUnitHeaters(emitter).map(([, heater]) => heater.generator) : [])];
 /** A REQ-089 kernel refusal of the reversible split's cooled group, at this component's paths. */
 function cooledComponentRefusal(refused: ThCCooledGroupDeclarationError, path: string): ConsumerInputError {
   // Kernel prefix → component path; the first matching prefix wins, and a path outside them is kept.
@@ -1067,8 +1070,7 @@ const airToAirHeatPump = defineComponent<AirToAirHeatPumpComponent>()({
     cepBasis: 'CONDITIONAL_SINGLE_ELECTRIC_MI_CEP' },
   heatingFloor: (component, path) => airToAirHeatingFloor(component.emitter, path),
   startKeys: { start: ['thc'], thc: SERVICE_START_KEYS },
-  owners: component => [component.generator,
-    ...(component.emitter?.kind === 'NON_DUCTED_AIR_UNIT_AND_ELECTRIC_HEATERS' ? airUnitHeaters(component.emitter).map(([, heater]) => heater.generator) : [])],
+  owners: airUnitOwners,
   validate(component, group, path) {
     // REQ-090's reversible split (with its cooling) is its own kind, never read here.
     requireAirToAirInstallation(component, group, path, AIR_TO_AIR_KEYS, requireAirToAirHeatPumpDeclaration);
@@ -1111,7 +1113,7 @@ const reversibleAirToAirHeatPump = defineComponent<ReversibleAirToAirHeatPumpCom
     cepBasis: 'CONDITIONAL_SINGLE_ELECTRIC_MI_CEP' },
   heatingFloor: (component, path) => airToAirHeatingFloor(component.emitter, path),
   startKeys: { start: ['thc'], thc: [...SERVICE_START_KEYS, 'cooling'] },
-  owners: component => [component.generator],
+  owners: airUnitOwners,
   validate(component, group, path) {
     requireAirToAirInstallation(component, group, path, REVERSIBLE_AIR_TO_AIR_KEYS, requireReversibleAirToAirDeclaration);
     refuseMisplacedHeatingTypology(component.generator, `${path}.generator`);
