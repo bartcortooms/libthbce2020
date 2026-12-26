@@ -78,12 +78,12 @@ describe('cooling season (§4.6.3, eqs. 87 to 90)', () => {
     expect(year({})).toMatchObject({ coolingStartDay: 183, coolingEndDay: 246 })
   })
 
-  // A constant excess x from the first day. Every occupied hour counts it whole: see AMB-036 in the documentation.
-  // After n days from 9h on day 7 the sum is 24 n x, for the same threshold as heating.
+  // A constant excess x from the first day. Eq. 60 multiplies a hot hour by (i + 1)/2 with i = 0, hence one half: see AMB-036
+  // in the documentation. After n days from 9h on day 7 the sum is 12 n x, for the same threshold as heating.
   it.each([
-    [0.5, 9], // 12 n ≥ 20: n = 2. Half the excess would give 4.
-    [0.1, 16], // 2.4 n ≥ 20: n = 9. A threshold of 45 would give 10.
-    [0.05, 183] // 1.2 n never catches up: the fixed date applies
+    [0.5, 11], // 6 n ≥ 20: n = 4
+    [0.2, 16], // 2.4 n ≥ 20: n = 9. A threshold of 45 would give 10.
+    [0.1, 183] // 1.2 n never catches up: the fixed date applies
   ])('starts after an excess of %d °C: day %i', (excess, expected) => {
     expect(year({ temperature: () => 26 + excess }).coolingStartDay).toBe(expected)
   })
@@ -100,7 +100,7 @@ describe('cooling season (§4.6.3, eqs. 87 to 90)', () => {
 describe('season type (table 11)', () => {
   it('is 1 cooling, 2 neither, 3 heating and 4 both', () => {
     const { types } = year({ temperature: () => 27, heating: () => 10, cooling: () => 10 })
-    // Heating by convention in January; both once 24 n ≥ 20, on day 8; cooling alone from day 183.
+    // Heating by convention in January; both once 12 n ≥ 20, on day 9; cooling alone from day 183.
     expect([types[0], types[24 * 9], types[24 * 200]]).toEqual([3, 4, 1])
     expect(year({}).types[24 * 100]).toBe(2)
   })
@@ -128,14 +128,14 @@ describe('cooling season in Th-D (§4.6.3.2, eqs. 87 to 90, AMB-088)', () => {
     expect(summer({})).toMatchObject({ coolingStartDay: 183, coolingEndDay: 246 })
   })
 
-  // The warm sum of eq. 88: an excess of 0.5 °C gives 12 °C·h a day, and 20 on the second. As in Th-B above.
+  // The warm sum of eq. 88: an excess of 0.5 °C gives 6 °C·h a day, and 20 on the fourth. As in Th-B above.
   it('opens on the warm sum or in the period, whichever comes first', () => {
     const warm = from => iteration => day(iteration) >= from ? 26.5 : 21
-    // From day 100, at 2h legal time: the sum at 9h is 12 (n + 7/24), with n whole days before. The threshold is
-    // 40 × max(0.5; 1) = 40 after four weeks. It is 39.5 for n = 3, so n = 4.
-    expect(summer({ temperature: warm(100) }).coolingStartDay).toBe(104)
-    expect(summer({ temperature: warm(100), period: between(102, 200) }).coolingStartDay).toBe(102)
-    expect(summer({ temperature: warm(100), period: between(120, 200) }).coolingStartDay).toBe(104)
+    // From day 100, at 1h legal time: the sum at 9h is 6 (n + 8/24), with n whole days before. The threshold is
+    // 40 × max(0.5; 1) = 40 after four weeks, so n = 7.
+    expect(summer({ temperature: warm(100) }).coolingStartDay).toBe(107)
+    expect(summer({ temperature: warm(100), period: between(104, 200) }).coolingStartDay).toBe(104)
+    expect(summer({ temperature: warm(100), period: between(120, 200) }).coolingStartDay).toBe(107)
   })
 
   it('stays open after day 245 as long as the period lasts, and closes the day after it (eq. 90)', () => {

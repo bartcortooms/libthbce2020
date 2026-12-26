@@ -440,7 +440,7 @@ The gap is the form less the study, as a share of the study: median, then lowest
 | 16 single, shutters that close often | −1 % (−15 to +14) | +4 % (−10 to +16) | +18 % (+5 to +30) |
 | 16 single, shutters that seldom close | +3 % (−12 to +17) | +51 % (+27 to +70) | +24 % (+11 to +35) |
 | 18 rows, automatic ones close often | −15 % (−25 to 0) | +23 % (−6 to +120) | −5 % (−15 to +56) |
-| 18 rows, automatic ones seldom close | −15 % (−21 to +2) | +31 % (+15 to +120) | −4 % (−11 to +58) |
+| 18 rows, automatic ones seldom close | −14 % (−21 to +2) | +31 % (+15 to +120) | −4 % (−11 to +58) |
 | 16 single, only department, dimensions and storeys | +3 % (−14 to +18) | +48 % (+36 to +95) | +15 % (+3 to +39) |
 
 **The range between the two shutter settings is not a guarantee that the study lies inside it.** For DH it held 7 of the 16 single houses and 2 of the 7 rows with automatic shutters, for Bbio 3 and 0, for Cep,nr 0 and 1. Other differences are larger than the setting of the shutters.
@@ -454,11 +454,11 @@ The gap is the form less the study, as a share of the study: median, then lowest
 **Then two questions were added.** The table has their answers in it. Left open, they give this:
 
 - **The living room**, for the 5 single houses with a stove. [Published sizes](studio.md#the-living-room-around-a-stove) in place of a fixed share lower their Cep,nr by 7 % of the study. Answering lowers it by 1 % more. It stays +20 to +36 % too high.
-- **The setback from a joined house**, for the 11 rows that do not stand in line. Answering adds 2 % to their Bbio in the median (1 to 7) and 1 % to their Cep,nr. Their Bbio goes from −19 to −17 %. The furthest one goes from −32 to −25 %. The plans of these rows do not show which house stands in front of which, so a staircase was assumed.
+- **The setback from a joined house**, for the 11 rows that do not stand in line. Answering adds 2 % to their Bbio in the median (1 to 7) and 1 % to their Cep,nr. Their Bbio goes from −19 to −17 %. The furthest one goes from −31 to −25 %. The plans of these rows do not show which house stands in front of which, so a staircase was assumed.
 
 The gap that the page states covers both, answered and left open.
 
-**The same 34 buildings were calculated again on 25 December 2026, before version 0.8.0**, with the same answers. Only Bbio moved, by less than 1 % for each house. The cause is that [the cooling season can start earlier](../CHANGELOG.md) (AMB-036): the results just before and just after that change differ in the same way. The furthest row, with its setback left open, went from −31 to −32 %, and that is the only figure on the page that changed. In the table one median went from −14 to −15 %. DH, Cep,nr and the number of houses above a ceiling stayed the same.
+**The same 34 buildings were calculated again on 25 December 2026, before version 0.8.0**, with the same answers. Only Bbio moved, by less than 1 % for each house, because in 0.8.0 [the cooling season could start earlier](../CHANGELOG.md) (AMB-036). Version 0.9.0 takes that change back, so the table and the page show the figures from before it again. They were not calculated a third time.
 
 **The exception: the status of the hot water machines was corrected after a first measurement had been seen.** At first the median pump counted as one that nobody certified, so the method took 80 % of its COP, and every loss was raised by 10 %. That measurement moved the Cep,nr of the single houses away, to +27 % (+13 to +48) and +34 % (+20 to +54), and left the rows at +1 % (−10 to +69 over both settings). The reason for the correction is in the texts and not in that result: the form describes a house with a usual product, the values are those of certified products, and their certificates are of the kind that the method asks for ([why](studio.md#the-hot-water-of-a-described-house)). The corrected rule was written down before the second measurement, which gave the table above, and no value was changed after it. A reader should still know that the first result was known.
 

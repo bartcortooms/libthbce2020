@@ -31,11 +31,11 @@
  * - cold: Δθop_inc_cons,ch(h) = occupation × max(0, θiich − θop,moy(0;0))
  *   (Eq. 56/60 — against the heating setpoint);
  * - hot: the setpoint indicator the MG_dh,fr recurrences print (Eq. 82–84),
- *   Δθop_inc_cons,fr(h) = occupation × max(0, θop,moy(0;0) − θiifr(h))
- *   (§4.5.3.3, second line of Eq. 60). That line prints the cold indicator in
- *   its weight; we read its own indicator, as in the cold line (AMB-036).
+ *   Δθop_inc_cons,fr(h) = i_inconf_cons,fr × (i_inconf_cons,ch + 1)/2
+ *   × |θiifr(h) − θop,moy(0;0)| (§4.5.3.3, second line of Eq. 60).
  *   AMB-052 follows the recurrences where they conflict with the category-1
- *   indicator in Tables 9 and 10.
+ *   indicator in Tables 9 and 10. The cold indicator of §4.5.3.1 makes the
+ *   factor ½ in occupied hot hours and 0 in unoccupied hours (AMB-036).
  *   Only the category limits of Eq. 58 need the outdoor sliding mean θrm (Eq. 57).
  *
  * θop,moy(0;0) is the ZERO-SYSTEM-POWER operative temperature — the dynamic
@@ -297,15 +297,26 @@ export class SeasonAuthorizationThB {
     // MAX(θiifr; 0.33·θrm + 20.8) is never lower. Use the recurrences.
     // The two readings agree while θrm ≤ 15.8 °C.
     //
-    // 🔧 AMB-036. The cold line of Eq. 60 is i_inconf_cons,ch × (i_inconf_cons,ch + 1)/2
-    // × |θiich − θop|: the bracket holds the indicator of that same line. It is 1
-    // in discomfort and removes the −1 of an unoccupied hour. The hot lines of
-    // Eqs. 60 and 61 print the COLD indicator in that bracket, which would halve
-    // every hot excess. Read it as a copy with one index left unchanged, so each
-    // line takes its own indicator: the whole excess counts when occupied, and
-    // nothing when unoccupied.
+    // AMB-036. Each hot term in Eqs. 60 and 61 carries the cold indicator
+    // factor (i_inconf_cons,ch + 1)/2
+    // with i_inconf_cons,ch per §4.5.3.1 / Tableau 7: 1 (occupied,
+    // θop,moy(0;0) < θiich), 0 (occupied, not cold), −1 (unoccupied). An
+    // occupied hot hour is never cold (θop > θiifr ≥ θiich), so its excess
+    // counts one half; an unoccupied hour counts 0.
+    // i_inconf_cons,fr × |θiifr − θop,moy(0;0)| reduces to
+    // occ × max(0, θop,moy(0;0) − θiifr): the §4.5.3.2.2 indicator is 1 exactly
+    // when occupied and the excess is positive, and its −1 unoccupied branch is
+    // zeroed by the cold factor. The ½ is as printed. AMB-036 says why
+    // it is not read as a copying error. ✅
+    const iInconfConsCh = input.occupied
+      ? input.thetaOpZeroPowerC < setpoints.heating
+        ? 1
+        : 0
+      : -1; // Eq. 56
     this.dhFr[absHour] =
-      occ * Math.max(0, input.thetaOpZeroPowerC - setpoints.cooling); // Eq. 60, Δθop_inc_cons,fr
+      ((iInconfConsCh + 1) / 2) *
+      occ *
+      Math.max(0, input.thetaOpZeroPowerC - setpoints.cooling); // Eq. 60, Δθop_inc_cons,fr
 
     this.qCh[absHour] = input.qSysChWh;
     this.qFr[absHour] = input.qSysFrWh;
