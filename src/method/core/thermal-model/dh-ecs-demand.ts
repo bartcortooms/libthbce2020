@@ -152,16 +152,19 @@ function weekOf(usage: DhMiEcsDemandEmitter['usage'], area: number, homes: numbe
 const AREA_SHARE_TOLERANCE = 1e-4;
 /**
  * Eq. 1693 adds up the emitters of a group before the hour is known, and all of them have the same timetable. So the
- * mean home draws the sum of their weeks divided by the number of homes (AMB-187).
+ * mean home draws the sum of their weeks divided by the number of homes (AMB-187). With `served`, only the outlets with these
+ * places in the list count, still divided by all homes: the part of one of several water heaters (AMB-193).
  */
-function meanWeekOf({ usage, groupArea, outlets }: MeanHomeEcsEmitter) {
+function meanWeekOf({ usage, groupArea, outlets }: MeanHomeEcsEmitter, served?: readonly number[]) {
   if (!Array.isArray(outlets) || !outlets.length ||
       outlets.some(({ homes, areaShare }) => !Number.isInteger(homes) || homes < 1 || !Number.isFinite(areaShare) || areaShare <= 0)) {
     throw new Error('A mean home needs its kinds of outlets, each with a number of homes and a positive part of the floor.');
   }
   const homes = outlets.reduce((sum, item) => sum + item.homes, 0), whole = outlets.reduce((sum, item) => sum + item.areaShare, 0);
   if (Math.abs(whole - 1) > AREA_SHARE_TOLERANCE) throw new Error('The parts of the floor of all outlets must add up to 1 (Annexe III Eq. 1673).');
-  const weeks = outlets.map(item => weekOf(usage, item.areaShare / whole * groupArea * homes, item.homes, item));
+  const counted = served === undefined ? outlets : outlets.filter((_, place) => served.includes(place));
+  if (!counted.length) throw new Error('A water heater must serve at least one kind of outlets of the mean home.');
+  const weeks = counted.map(item => weekOf(usage, item.areaShare / whole * groupArea * homes, item.homes, item));
   const mean = (key: 'equivalentAdults' | 'nominal' | 'corrected') => weeks.reduce((sum, week) => sum + week[key], 0) / homes;
   const equivalentAdults = mean('equivalentAdults'), nominal = mean('nominal'), corrected = mean('corrected');
   return { equivalentAdults, nominal, corrected, weeklyPerAdult: nominal / equivalentAdults, correction: corrected / nominal };
@@ -172,7 +175,7 @@ function meanWeekOf({ usage, groupArea, outlets }: MeanHomeEcsEmitter) {
  * No tap count, network count, emitter heat loss or generator efficiency is
  * part of this demand. All shared occupancy operands are supplied explicitly.
  */
-export function prepareDhMiEcsDemand(system: DhMiEcsDemandEmitter) {
+export function prepareDhMiEcsDemand(system: DhMiEcsDemandEmitter, served?: readonly number[]) {
   if (!system || (system.kind !== 'FULL_SHARE_SINGLE_HOUSE_ECS_EMITTER' && system.kind !== 'MEAN_HOME_ECS_EMITTER') ||
       (system.usage !== UsageType.SINGLE_FAMILY_HOUSE && system.usage !== UsageType.COLLECTIVE_HOUSING) || system.servedAreaShare !== 1 ||
       system.servedDwellingCount !== 1 || system.greywaterRecovery !== 'NONE') {
@@ -187,7 +190,7 @@ export function prepareDhMiEcsDemand(system: DhMiEcsDemandEmitter) {
     throw new Error('DH ECS emitter group area must be finite and positive.');
   }
   const emitterArea = system.groupArea;
-  const { nominal, corrected, ...week } = system.kind === 'MEAN_HOME_ECS_EMITTER' ? meanWeekOf(system) : weekOf(system.usage, emitterArea, 1, system);
+  const { nominal, corrected, ...week } = system.kind === 'MEAN_HOME_ECS_EMITTER' ? meanWeekOf(system, served) : weekOf(system.usage, emitterArea, 1, system);
   const nominalWeeklyMixed40Litres = mixedLitres(nominal);
   const correctedWeeklyMixed40Litres = mixedLitres(corrected);
   // Capture primitive identity/physical values, never retain mutable caller state.

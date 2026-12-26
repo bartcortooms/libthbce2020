@@ -43,6 +43,7 @@ Expect a residual close to zero apart from rounding. A negative standing loss me
 | `deliveredDrawWh` | The same withdrawal shown under `services.ecs.suppliedWh`. This can include a previously unmet draw. |
 | `solar` | Only with a [solar water heater](solar-water.md), whose base charge is the heat of the sun: `sunlightWh` on the collectors, `pumpWh`, and `stoppedAtMaximum` in an hour in which the full tank kept the pump off. |
 | `extractedAir` | Only with a [water heater on extracted air](extract-water.md): the temperature and the flow of that air, and whether they limit the heat. |
+| `heaters` | Only with [several water heaters in one group](choices-equipment.md), or another number of tanks than homes (AMB-193): each sort with `tanksPerHome`, its volume, heat, electricity and temperatures. The other fields are then the sums, and the temperatures the means weighted by the litres of the tanks. |
 | `ambientC` | The temperature used to compute standing losses. It can differ from the room and outdoor temperatures. |
 
 Compare sums against `finalEnergy.detail.monthly[i].tankCharge` and `finalEnergy.detail.annual.tankCharge`. The period fields drop the `Wh` suffix, with `unservedChargeWh` named `unservedChargeDiagnostic`. For an installed backup compare its injected heat with `integratedTankBackup.supplied` in the same period. Temperatures and controller states describe individual hours.

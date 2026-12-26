@@ -167,6 +167,8 @@ export interface IndirectHpStorageCheckpoint extends IndirectHpStorageOwner {
   readonly belowSetpointHours: number;
   readonly recoveredForNextHour: { readonly convective: Watts; readonly radiative: Watts };
   readonly origin: 'CONVENTIONAL_START' | 'CALCULATED_SUCCESSOR' | 'CALLER_AUTHORED';
+  /** Only with several sorts of water heaters in the group: one tank of each other sort (AMB-193). */
+  readonly others?: readonly IndirectHpStorageCheckpoint[];
 }
 export interface IndirectHpStoragePlanInput extends IndirectHpStorageOwner {
   readonly endHour: number;

@@ -1,6 +1,7 @@
 import type { AirUnitHeatedPart } from '../core/thermal-model/air-unit-with-heaters.js';
 import { gasWaterHeaterHour, type GasWaterHeaterHour } from './gas-water-heater-hour.js';
 import type { DhStorageTemperatures } from '../core/thermal-model/dh-joule-storage.js';
+import type { WaterHeaterHour } from './water-heaters-hour.js';
 import { kelvinToCelsius, type Celsius, type Kelvin, type WattHours } from '../utils/units.js';
 import type { HeatingNeed, ResidentialThCHour, ThCElectricityUses } from './annual-thc.js';
 import type { GroundSourceHour } from './ground-source-hour.js';
@@ -63,6 +64,11 @@ export interface StorageHour {
   /** Thermostat and programme decision, independent of generator capacity. */
   readonly baseControlActive: boolean;
   readonly backupControlActive?: boolean;
+  /**
+   * Only with several sorts of water heaters, or another number of tanks than homes (AMB-193): each sort. The figures above are then
+   * the sums of these, and the temperatures the means over all the water.
+   */
+  readonly heaters?: readonly WaterHeaterHour[];
 }
 
 /** Detached view of an executed physical Th-C hour, before any annual regulatory adjustments. */
@@ -211,8 +217,12 @@ function storageHour(row: ResidentialThCHour, executed: ExecutedStorage | undefi
     ambientC: kelvinToCelsius(executed.ambient),
     zoneTemperaturesC: [kelvinToCelsius(bottom), kelvinToCelsius(second), kelvinToCelsius(third), kelvinToCelsius(top)],
     baseControlActive: control.active,
+    ...heatersOf(row),
   };
 }
+
+const heatersOf = ({ thermodynamicWaterHeater }: ResidentialThCHour) => thermodynamicWaterHeater?.heaters === undefined ? {}
+  : { heaters: thermodynamicWaterHeater.heaters.map(heater => ({ ...heater })) };
 
 const groundOf = (storage: { readonly groundSource?: GroundSourceHour } | undefined) =>
   storage?.groundSource === undefined ? {} : { groundSource: { ...storage.groundSource } };

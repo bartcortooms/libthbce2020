@@ -24,7 +24,7 @@ import { captureResidentialManualLogThCConfiguration, type ResidentialManualLogC
 import type { PelletHeatingOwnerPredecessor, calculatePelletComplementaryHeatingHour } from './pellet-complementary-heating.js';
 import { captureResidentialPelletThCConfiguration, type ResidentialPelletComplementaryThCConfiguration } from './residential-thc-hour.js';
 type ResidentialWoodAnnualEnergy = ResidentialFuelAnnualEnergy<'WOOD', 'heating'>;
-import type { prepareIndirectHpStorage } from '../core/thermal-model/dh-indirect-hp-storage.js';
+import type { prepareIndirectHpStorage, IndirectHpStorageCheckpoint } from '../core/thermal-model/dh-indirect-hp-storage.js';
 import type { sampleSharedEcsFullLoadPoint } from '../core/generation/shared-air-water-heat-pump.js';
 import { prepareDhMiEcsDemand } from '../core/thermal-model/dh-ecs-demand.js';
 import { ceilingFanEligibleInMode } from './dh-cooling-context.js';
@@ -42,7 +42,8 @@ import { prepareResidentialThCSequence, captureHydronicPhotovoltaic, heatingOnly
   type ResidentialAirToAirHeatingThCConfiguration, type ResidentialCooledAirToAirThCConfiguration,
   assessResidentialCooledThC, ThCCooledGroupDeclarationError, validThCAssessedVentilationYear } from './residential-thc-hour.js';
 import { tankAmbientConvention } from '../core/thermal-model/tank-place.js';
-import { resolveThermodynamicWaterHeaterCondenser } from './thermodynamic-water-heater-tank-hour.js';
+import { resolveThermodynamicWaterHeaterCondenser, type OtherWaterHeater, type ThermodynamicWaterHeaterSystem } from './thermodynamic-water-heater-tank-hour.js';
+import { tanksOfCheckpoint, type WaterHeaterHour } from './water-heaters-hour.js';
 import { type ResidentialSharedThCConfiguration, type ResidentialSharedThCCheckpoint, type prepareResidentialSharedThCSequence,
   type ResidentialSharedThCState } from './residential-thc-shared-hour.js';
 import { residentialThCScenario } from './thc-hourly-controls.js';
@@ -550,8 +551,22 @@ export interface ThermodynamicWaterHeaterPeriod {
   /** AMB-063 correction applied in charging hours. */
   maximumCorrectionK: number;
   correctionKSum: number;
+  /** Only with several sorts of water heaters, or another number of tanks than homes: what each did (AMB-193). */
+  heaters?: WaterHeaterPeriod[];
+}
+/** One sort of water heater over the period, for the mean home. */
+export interface WaterHeaterPeriod extends Pick<WaterHeaterHour, 'assemblyId' | 'tanksPerHome' | 'volumeLitres'> {
+  deliveredDrawWh: number;
+  baseChargeWh: number;
+  backupChargeWh?: number;
+  consumedWh: number;
+  signedStandingLossWh: number;
 }
 export interface ThermodynamicWaterHeaterHourLedger {
+  /** Only with several sorts of water heaters, or another number of tanks than homes (AMB-193). */
+  readonly heaters?: readonly WaterHeaterHour[];
+  /** With `heaters`: the power at rest of the sorts that heat nothing in this hour. */
+  readonly idleAuxiliary?: WattHours;
   readonly suppliedCharge: WattHours;
   readonly consumed: WattHours;
   readonly compressor: WattHours;
@@ -769,7 +784,8 @@ function beginPeriod(startHour: number, previous: ResidentialThCState, withCeili
   const withCet = previous.thermodynamicWaterHeater !== undefined;
   const ordinaryPeriod = beginPeriodWithoutHeatPump(startHour, previous, withCeilingFan, withCet);
   // REQ-095: backup sensor history exists exactly when the prepared CET owns an integrated element.
-  const period = previous.thermodynamicWaterHeater?.olderBackupSensorTemperature === undefined ? ordinaryPeriod
+  const tanks = previous.thermodynamicWaterHeater === undefined ? [] : tanksOfCheckpoint(previous.thermodynamicWaterHeater);
+  const period = tanks.every(tank => tank.olderBackupSensorTemperature === undefined) ? ordinaryPeriod
     : { ...ordinaryPeriod, integratedTankBackup: { requested: wattHours(0), supplied: wattHours(0), consumed: wattHours(0), saturatedHours: 0 } };
   return withHeatPump ? { ...period, airToAirHeatPump: { supplied: wattHours(0), consumed: wattHours(0),
     compressor: wattHours(0), cycling: wattHours(0), auxiliary: wattHours(0), idleAuxiliary: wattHours(0),
@@ -914,6 +930,13 @@ function coolingHourLedger(cooledGroup: CooledGroupHour): ThCCoolingHourLedger {
     fullLoadEer: cooledGroup.generation.fullLoadPerformance, undersizedHours: cooledGroup.undersizing.consecutiveHours,
     shortUndersizing: cooledGroup.undersizing.shortThresholdExceeded, longUndersizing: cooledGroup.undersizing.longThresholdExceeded };
 }
+/** What the result says of one sort of water heater, and of its tank at the end of the year. */
+const waterHeaterEcho = (heater: ThermodynamicWaterHeaterSystem | OtherWaterHeater) => ({ condenser: resolveThermodynamicWaterHeaterCondenser(heater),
+  ambientConvention: tankAmbientConvention(heater.location, 'REQ-076:TH_C_ECS_ONLY_INDOOR_23C'),
+  controllerConvention: 'AMB-062:PROGRAMMING_AND_EQ1813_AND_EQ1814' as const,
+  idleConvention: 'REQ-081:PROGRAMMED_HOURS_BOOK_WAUX0_TO_ECS' as const,
+  storageStandingLoss: resolveIndirectHpStandingLoss(heater.tank, CET_STORAGE_LABEL) });
+const tankEcho = ({ reportEventCount }: IndirectHpStorageCheckpoint) => ({ reportEventCount, reportAlert: reportEventCount > 24 });
 /** REQ-089: the executed cooled group's echo, the same on either Th-C engine. */
 function executedCooledGroup(cooling: import('./residential-thc-hour.js').ThCCooledGroupDeclaration,
   generator: import('../core/generation/air-to-air-cooling.js').AirToAirCoolingGenerator | import('../core/generation/air-to-air-cooling.js').AirToAirReversibleGenerator) {
@@ -947,13 +970,23 @@ function accumulateCooling(period: ThCCoolingPeriod, row: ThCCoolingHourLedger) 
   if (row.longUndersizing) period.longUndersizingHours++;
   period.effectiveEer = period.supplied > 0 ? period.supplied / period.consumed : null;
 }
+function accumulateWaterHeaters(period: ThermodynamicWaterHeaterPeriod, heaters: readonly WaterHeaterHour[]) {
+  period.heaters ??= heaters.map(({ assemblyId, tanksPerHome, volumeLitres, backupChargeWh }) => ({ assemblyId, tanksPerHome, volumeLitres,
+    deliveredDrawWh: 0, baseChargeWh: 0, ...(backupChargeWh === undefined ? {} : { backupChargeWh: 0 }), consumedWh: 0, signedStandingLossWh: 0 }));
+  for (const [i, sum] of period.heaters.entries()) {
+    for (const key of ['deliveredDrawWh', 'baseChargeWh', 'consumedWh', 'signedStandingLossWh'] as const) sum[key] += heaters[i]![key];
+    if (sum.backupChargeWh !== undefined) sum.backupChargeWh += heaters[i]!.backupChargeWh ?? 0;
+  }
+}
 function accumulateThermodynamicWaterHeater(period: ThermodynamicWaterHeaterPeriod, row: ThermodynamicWaterHeaterHourLedger) {
   period.suppliedCharge = wattHours(period.suppliedCharge + row.suppliedCharge);
   period.consumed = wattHours(period.consumed + row.consumed);
   period.compressor = wattHours(period.compressor + row.compressor);
   period.cycling = wattHours(period.cycling + row.cycling);
   period.auxiliary = wattHours(period.auxiliary + row.auxiliary);
-  if (row.idleOnly) period.idleAuxiliary = wattHours(period.idleAuxiliary + row.auxiliary);
+  if (row.idleAuxiliary !== undefined) period.idleAuxiliary = wattHours(period.idleAuxiliary + row.idleAuxiliary);
+  else if (row.idleOnly) period.idleAuxiliary = wattHours(period.idleAuxiliary + row.auxiliary);
+  if (row.heaters !== undefined) accumulateWaterHeaters(period, row.heaters);
   if (row.called) period.calledHours++;
   if (row.idleOnly) period.idleHours++;
   if (row.requested > 0 && row.outsideLimits) period.hoursOutsideLimitsWithRequest++;
@@ -1606,7 +1639,8 @@ function simulateDirectResidentialThC(input: DirectFamilyThCAnnualInput, trace?:
         exchangerViewC: cetHour.machine.condenser.exchangerViewC, correctionK: cetHour.machine.condenser.correctionK,
         downstreamWaterC: cetHour.machine.condenser.downstreamWaterC,
         outsideLimits: cetHour.machine.outsideLimits, requested: cetHour.machine.requestedEnergy,
-        ...(cetHour.machine.extractedAir === undefined ? {} : { extractedAir: cetHour.machine.extractedAir }) } }),
+        ...(cetHour.machine.extractedAir === undefined ? {} : { extractedAir: cetHour.machine.extractedAir }),
+        ...(cetHour.heaters === undefined ? {} : { heaters: cetHour.heaters, idleAuxiliary: cetHour.idleAuxiliary }) } }),
       ...(hpHour === undefined ? {} : { airToAirHeatPump: {
         supplied: hpHour.suppliedEnergy, consumed: hpHour.consumedEnergy, compressor: hpHour.compressorEnergy,
         cycling: hpHour.cyclingEnergy, auxiliary: hpHour.auxiliaryEnergy, sourceExchange: hpHour.sourceExchangeEnergy,
@@ -1688,13 +1722,10 @@ function simulateDirectResidentialThC(input: DirectFamilyThCAnnualInput, trace?:
       reportAlert: previous.directJouleTank!.reportEventCount > 24 } }),
     ...(input.thermodynamicWaterHeater === undefined ? {} : { executedThermodynamicWaterHeater: {
       installation: globalThis.structuredClone(input.thermodynamicWaterHeater),
-      condenser: resolveThermodynamicWaterHeaterCondenser(input.thermodynamicWaterHeater),
-      ambientConvention: tankAmbientConvention(input.thermodynamicWaterHeater.location, 'REQ-076:TH_C_ECS_ONLY_INDOOR_23C'),
-      controllerConvention: 'AMB-062:PROGRAMMING_AND_EQ1813_AND_EQ1814' as const,
-      idleConvention: 'REQ-081:PROGRAMMED_HOURS_BOOK_WAUX0_TO_ECS' as const,
-      storageStandingLoss: resolveIndirectHpStandingLoss(input.thermodynamicWaterHeater.tank, CET_STORAGE_LABEL),
-      reportEventCount: previous.thermodynamicWaterHeater!.reportEventCount,
-      reportAlert: previous.thermodynamicWaterHeater!.reportEventCount > 24 } }),
+      ...waterHeaterEcho(input.thermodynamicWaterHeater),
+      ...tankEcho(previous.thermodynamicWaterHeater!),
+      ...(input.thermodynamicWaterHeater.others === undefined ? {} : { others: input.thermodynamicWaterHeater.others.map((heater, i) => ({
+        assemblyId: heater.assemblyId, ...waterHeaterEcho(heater), ...tankEcho(tanksOfCheckpoint(previous.thermodynamicWaterHeater!)[i + 1]!) })) }) } }),
     ...(photovoltaic === undefined ? {} : { executedPhotovoltaic: executedPhotovoltaic(input.photovoltaic!, photovoltaic, annual) }),
     ...(input.generators.heating.kind !== 'AIR_OUTDOOR_RECYCLED_AIR_HEATING' ? {} : { executedAirToAirHeatPump: {
       installation: globalThis.structuredClone(input.generators.heating),
