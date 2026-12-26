@@ -1191,6 +1191,33 @@ describe('Nothing is lost by a slip', () => {
       expect(errors).toEqual([])
       await close()
     })
+  it('a change that is being calculated stays when another tab writes the same house', { timeout: 90000 }, async () => {
+    const { page, errors, close } = await visit(widths[2])
+    await describeOne(page, '14')
+    const first = await figures(page)
+    await page.waitForTimeout(900)
+    await openRow(page, 'roof')
+    // What another tab writes comes in at the moment of the click, long before the year is there.
+    await page
+      .getByRole('radio')
+      .first()
+      .evaluate(choice => {
+        const key = 'atelier.houses',
+          list = JSON.parse(localStorage.getItem(key)),
+          [house] = list.houses
+        house.ids = [77]
+        house.saved.variants = [{ given: 'Devis', set: { wall: 0.1 } }]
+        choice.click()
+        localStorage.setItem(key, JSON.stringify(list))
+        dispatchEvent(new StorageEvent('storage', { key }))
+      })
+    await page.locator('.variants', { hasText: 'Devis' }).waitFor()
+    await calculated(page)
+    expect(await figures(page)).not.toEqual(first)
+    expect(await page.locator('.variants').innerText()).toMatch(/Devis[^]*Toiture|Toiture[^]*Devis/)
+    expect(errors).toEqual([])
+    await close()
+  })
   it('two tabs each keep what the other one added to the same house', { timeout: 120000 }, async () => {
     const { page, errors, close } = await visit(widths[2])
     await describeOne(page, '14')
