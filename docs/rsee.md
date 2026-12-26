@@ -220,7 +220,7 @@ The options are those of `importRsee`, and `permitDepositDate` for a file which 
 | Heat pump water heater | Kept: one measured point, or the declared or default pivot (§8.23.3), operating limits and auxiliaries. A machine with more measured points, with a compressor of variable speed or with ducts of its own fan is refused |
 | Extracted air for the water heater | Kept: resistance and place of the ducts, and the lowest temperature of the air behind the machine (AMB-184) |
 | Electric backup of the heating | Kept, after the heat pump |
-| Tank | Kept: thermostat, hours of operation, electric element, losses. A loss marked as default takes the value of the method, not the number beside it (AMB-185) |
+| Tank | Kept: thermostat, hours of operation, electric element, losses. The file marks a default loss by 0 and a certified one by 2, the other way round from the text (AMB-185) |
 | Exchanger between heat pump and tank | Not in the file. It is 6 W/K per litre (AMB-060). On the synthetic house of the tests, half that value raises Cep by 0.5 % and double lowers it by 0.2 % |
 | Exchange between the condenser of a water heater and its tank | Not in the file. It takes the convention of AMB-063 |
 | Lowest departure temperature and outdoor limit of the water law | Not in the file. They are the defaults of Tableau 95 |

@@ -31,7 +31,7 @@ describe('reading the installation of a study file', () => {
     expect(system.heatPump.heating).toMatchObject({ idleRatio: { status: 'CERTIFIED', ratio: 0.015 }, compressor: { kind: 'VARIABLE', continuous: { status: 'SOURCE_DEFAULT' } } })
     expect(system.heatPump.ecs.performance).toEqual({ kind: 'MEASURED_PIVOT', status: 'CERTIFIED', copPivot: 2.7, absorbedPowerPivotW: 1200 })
     expect(system.heatingBackup).toMatchObject({ nominalPowerW: 3000, heatingPriority: { heatPump: 1, backup: 2 } })
-    expect(system.storage).toMatchObject({ volume: 200, standingLossStatus: 'SOURCE_DEFAULT_OTHER_TANK', controller: { programming: 'PERMANENT', hysteresis: { status: 'ENTERED', kelvin: 3 } },
+    expect(system.storage).toMatchObject({ volume: 200, standingLossStatus: 'CERTIFIED', standingLossCoefficient: 3, controller: { programming: 'PERMANENT', hysteresis: { status: 'ENTERED', kelvin: 3 } },
       backup: { nominalPowerW: 1500, zone: 3, sensorZone: 4, programming: 'NIGHT_ONLY', hysteresis: { status: 'SOURCE_DEFAULT_2K' } } })
     expect(system.emitter.applianceClass).toBe('SHOWERS_ONLY')
     expect(emitter).toMatchObject({ radiators: { spatialClass: 'C' }, electric: { spatialClass: 'B3', servedAreaRatio: 0.1, generator: { nominalPower: 1000 } } })
