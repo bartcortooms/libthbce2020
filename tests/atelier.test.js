@@ -118,6 +118,7 @@ import { checkYear, modeOf, plainCsv } from '../examples/studio/weather-file.ts'
 import { fileNameOf } from '../examples/studio/houses.ts'
 import { syntheticRsee } from './rsee-fixture.js'
 import { effectOf, levers, orderOf } from '../examples/studio/effects.ts'
+import { packYears } from '../examples/weather/pack.js'
 import { dismiss, figuresFor, remember, want } from '../examples/studio/results.ts'
 import { annual, flowsOf } from '../examples/studio/energy.ts'
 import { balance } from '../examples/studio/losses.ts'
@@ -1161,11 +1162,9 @@ describe('One choice changes one thing', () => {
 async function openClimate(inputs, house) {
   const key = inputs.zone + '.' + inputs.future,
     name = inputs.zone + (inputs.future === 'now' ? '' : '.' + inputs.future)
-  const text = file =>
-    readFileSync(new URL('../examples/weather/' + file + '.csv.gz', import.meta.url)).toString('base64')
   vi.stubGlobal('document', {
     getElementById: () => ({
-      textContent: JSON.stringify({ [key]: { year: text(name), summer: text(name + '.summer') } })
+      textContent: JSON.stringify({ [key]: packYears(name) })
     })
   })
   const years = await openYears(siteOfDeclaration(house).climateZone, inputs.future)
@@ -1642,9 +1641,7 @@ describe('Waiting for a year', () => {
   /** Workers that answer when they are told to. */
   function engine() {
     const made = [],
-      text = file =>
-        readFileSync(new URL('../examples/weather/' + file + '.csv.gz', import.meta.url)).toString('base64')
-    const weather = JSON.stringify({ 'H2b.now': { year: text('H2b'), summer: text('H2b.summer') } })
+      weather = JSON.stringify({ 'H2b.now': packYears('H2b') })
     vi.stubGlobal('document', {
       documentElement: {},
       getElementById: id => ({ textContent: id === 'open-weather' ? weather : '""' })

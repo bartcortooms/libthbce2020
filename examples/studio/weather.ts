@@ -7,7 +7,10 @@ import type { ClimateCsv } from '../../dist/index.js'
 import stations from '../weather/stations.ts'
 import future from '../weather/future.ts'
 import { withSun } from '../weather/sun.ts'
+import { gunzip } from './bytes.ts'
+import { unpackTable } from './table.ts'
 import { whole } from './whole.ts'
+import type { Table } from './table.ts'
 import type { Future, Zone } from './types.ts'
 
 export const zones = Object.keys(stations) as Zone[]
@@ -69,10 +72,7 @@ export function withHeatwave(year: string, changedRows: string) {
     .join('\n')
 }
 
-async function unpack(base64: string) {
-  const bytes = Uint8Array.from(atob(base64), char => char.charCodeAt(0))
-  return new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).text()
-}
+const unpack = async ({ block, ...table }: Table & { block: string }) => unpackTable(table, await gunzip(block))
 
 interface Years {
   thBC: ClimateCsv
