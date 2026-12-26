@@ -43,6 +43,9 @@ Th-B calculates [bioclimatic needs](bbio.md), Th-C follows the energy consumed b
   - **Opening hours.** { 9 ; 18 } means 9:00 to 19:00 and { 0 ; 23 } the whole day, as the words beside them say.
   - **Closed car parks.** A light that stays on while the car park is closed runs at full power, also in daylight (Eq. 2353 as printed). The fans of a shop follow the movements on Sunday too, because §10.3 looks at the calendar of open days only, and that has no closed day.
   - **Fans above the high speed.** The power is not capped (Eq. 2342 as printed).
+- **AMB-169 · Lowest flow in a heating circuit with variable flow** (§8.7, Table 95, p. 572, and Eq. 855, p. 575). The lowest flow may be zero. It then never counts, and the flow follows the demand. A declaration must state it, also when it is zero. A study file that leaves it out is read as zero.
+  - *Why.* The table asks for a « débit résiduel minimal » and gives no default. Equation 855 takes the larger of the two flows and works with zero. The equations count the flow only in hours with demand, so the circuit stands still in the others.
+  - *The effect.* A lowest flow above zero makes the circulator work harder in mild hours: see the [worked example](variable-flow.md).
 
 ## A heat pump on the ground
 

@@ -291,7 +291,7 @@ export function deriveUnderfloorIntergroupMaximum(circuit: Pick<SharedHpGroupHyd
   throw new Error('Eq900 requires an explicit hydraulic temperature law.');
 }
 
-/** ✅ Table 95 and Eq855 allow zero. The physical circuit must still have a positive nominal flow. */
+/** AMB-169. ✅ Table 95 and Eq855 allow zero. The physical circuit must still have a positive nominal flow. */
 export function validResidualFlow(minimum: unknown, nominal: unknown): boolean {
   return typeof minimum === 'number' && Number.isFinite(minimum) && minimum >= 0 &&
     typeof nominal === 'number' && Number.isFinite(nominal) && nominal > 0 && minimum <= nominal;
