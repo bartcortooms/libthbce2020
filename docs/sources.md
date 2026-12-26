@@ -33,7 +33,7 @@ The other annexes of the order are not used by any calculation in this library.
 | 1 February 2023 | Amendments outside the house calculation | [Légifrance ‡](https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000047358526) |
 | 14 August 2024 | Light recreational accommodation. No effect on the house calculation | [Légifrance ‡](https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000050145618) |
 | 19 March 2026 | Replaces Annexe IV and amends Annexes II and III, in force on 1 May 2026 | [Légifrance †](https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000053975637) |
-| 4 November 2026 | Amends Annexe III for digital radiators only (sheet 16.14), in force since 16 November 2026. **Read only in an unofficial copy, and not in the ministry's PDF of 23 December 2026**, see [the edition](../spec/STATUS.md#the-edition). The library has no digital radiators | [Légifrance ‡](https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000055088913) |
+| 4 November 2026 | Amends Annexe III for digital radiators only (sheet 16.14), in force since 16 November 2026. It changes no formula. Not in the ministry's PDF of 23 December 2026, see [the edition](../spec/STATUS.md#the-edition). The library has no digital radiators | [Légifrance ‡](https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000055088913) |
 
 The page and equation numbers in this repository follow the consolidated Annexe III PDF above. An older print of the annex can number late equations and tables differently.
 
