@@ -1,4 +1,5 @@
 // A figure seen hour by hour, over three days or as many as were chosen up to a week.
+import { wholeOf } from './home-words.ts'
 import { h } from './dom.ts'
 import { L, n } from './i18n.ts'
 import { go, state } from './store.ts'
@@ -84,8 +85,8 @@ export function threeDays(run: ShownRun, before: ShownRun | undefined, narrow: b
     const gap =
       amounts || !hours.length
         ? L(
-            ` En pointillé, la température que la maison prendrait seule à chaque heure. L’écart avec la température tenue est le besoin${amounts ? '' : ' : aucun ici'}.`,
-            ` Dashed: the temperature the house would take on its own at each hour. The gap to the temperature held is the need${amounts ? '' : ': none here'}.`
+            ` En pointillé, la température que ${wholeOf(run.house).the} prendrait seul${wholeOf(run.house).e} à chaque heure. L’écart avec la température tenue est le besoin${amounts ? '' : ' : aucun ici'}.`,
+            ` Dashed: the temperature ${wholeOf(run.house).the} would take on its own at each hour. The gap to the temperature held is the need${amounts ? '' : ': none here'}.`
           )
         : ''
     return [

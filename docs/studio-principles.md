@@ -4,10 +4,10 @@ These are the reasons behind the [Atelier](studio.md), for whoever changes it ne
 
 ## It exists to make someone understand
 
-1. **Judge a design by what a person can explain afterwards**, not by what the page can do. The page is no tool for making studies, no report and no comparison sheet. Where one of those would be served at the cost of understanding, understanding wins.
+1. **Judge a design by what a person can explain afterwards**, not by what the page can do. The page is no tool for making studies and no report. Where it compares, the table concludes in words and says where a difference comes from. Where one of those would be served at the cost of understanding, understanding wins.
 2. **The pictures are the explanation.** They lead, on arrival and after every change. Text and controls serve them. A figure without its picture is a verdict nobody can check.
 3. **Cause and effect are seen together.** People learn by changing one thing and watching what follows. What was changed, what moved and by how much belong in one view, and the state before stays visible enough to compare.
-4. **One house at a time, for now.** The visitor looks at the example or at their own house. The example is where one starts, not a second house to manage: nothing in the settings speaks of the other one. This is no lasting choice. Showing several houses needs a good use case first: who compares what, and what they understand from it that changing one house does not show. The best one so far is the estimate of a house beside its study, once that is there.
+4. **One house, and what it could become.** The visitor looks at the example or at their own house. The example is where one starts, not a second house to manage: nothing in the settings speaks of the other one. What is compared are variants of one house, because the question is what to do with it: which change is worth more, what it costs elsewhere, and whether two together do as much as both alone. Different houses are not set beside each other.
 
 ## It never claims more than it knows
 

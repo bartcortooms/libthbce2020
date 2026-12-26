@@ -1,4 +1,5 @@
 // A figure seen as a whole year: the heat balance on the house, the hot hours of the summer, the energy bought.
+import { flatsOf, wholeOf } from './home-words.ts'
 import { h } from './dom.ts'
 import { L, monthNames, n, upper } from './i18n.ts'
 import { go, shown, state, yearBefore } from './store.ts'
@@ -238,7 +239,10 @@ export function yearOfNeed(run: NeedRun, before: NeedRun | undefined, narrow: bo
                 'span',
                 brief
                   ? L('Chaleur perdue par m²', 'Heat lost per m²')
-                  : L('Couleur de la maison : chaleur perdue par m²', 'Colour of the house: heat lost per m²')
+                  : L(
+                      `Couleur ${wholeOf(run.house).of} : chaleur perdue par m²`,
+                      `Colour ${wholeOf(run.house).of}: heat lost per m²`
+                    )
               ),
               h('i', { style: { background: gradient(heat) } }),
               h('span', n(darkest, 0) + ' kWh/m²')
@@ -273,8 +277,8 @@ export function yearOfNeed(run: NeedRun, before: NeedRun | undefined, narrow: bo
             : h(
                 'span.diagram',
                 L(
-                  'Schéma : le fichier ne donne pas la forme de la maison.',
-                  'Diagram: the file does not give the shape of the house.'
+                  `Schéma : le fichier ne donne pas la forme ${wholeOf(run.house).of}.`,
+                  `Diagram: the file does not give the shape ${wholeOf(run.house).of}.`
                 )
               )
       )
@@ -418,6 +422,16 @@ function beside(f: Flows) {
             ' Nothing is taken from the air: all the heat comes from the energy used.'
           )
 }
+/** Where the output of the panels goes. A flat has a share of those of its building. */
+function ofPanels(run: EnergyRun, { pv }: ReturnType<typeof annual>) {
+  if (!pv) return ''
+  const k = (wh: number) => n(wh / 1000, 0),
+    flats = flatsOf(run.house) !== undefined
+  return L(
+    ` ${flats ? 'Sa part des panneaux produit' : 'Ses panneaux produisent'} ${k(pv.produced)} kWh : ${k(pv.counted!)} servent à ces usages, ${k(pv.others!)} aux autres appareils, ${k(pv.exported)} partent au [[pv|réseau]].`,
+    ` ${flats ? 'Its share of the panels produces' : 'Its panels produce'} ${k(pv.produced)} kWh: ${k(pv.counted!)} serve these uses, ${k(pv.others!)} other appliances, ${k(pv.exported)} go to the [[pv|grid]].`
+  )
+}
 export function yearOfEnergy(run: EnergyRun, before: EnergyRun | undefined, narrow: boolean, W: number) {
   const { period } = state,
     whole = period === 'year',
@@ -431,15 +445,9 @@ export function yearOfEnergy(run: EnergyRun, before: EnergyRun | undefined, narr
       typeof period === 'number' ||
       (isRange(period) && lengthOf(period) <= 31 && Math.max(...runs.map(item => sizeOf(read(item)))) * ofMonth <= most)
         ? ofMonth
-        : 1,
-    k = (wh: number) => n(wh / 1000, 0)
+        : 1
   const second = beside(f)
-  const third = f.pv
-    ? L(
-        ` Ses panneaux produisent ${k(f.pv.produced)} kWh : ${k(f.pv.counted!)} servent à ces usages, ${k(f.pv.others!)} aux autres appareils, ${k(f.pv.exported)} partent au [[pv|réseau]].`,
-        ` Its panels produce ${k(f.pv.produced)} kWh: ${k(f.pv.counted!)} serve these uses, ${k(f.pv.others!)} other appliances, ${k(f.pv.exported)} go to the [[pv|grid]].`
-      )
-    : ''
+  const third = ofPanels(run, f)
   const svg = energyPicture({
       W: narrow ? Math.min(560, W) : W,
       run,

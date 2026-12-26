@@ -30,7 +30,7 @@ const result = await simulate(compileBioclimatic(declaration, climate))
 console.log(report.fileResults?.bbio, result.bbio.value)
 ```
 
-`inspectRsee` lists the buildings of a file with their use, zones, groups, dwellings and habitable area, and gives the reason when one cannot be imported. `importRsee` throws an `RseeImportError` with a `code` in these cases:
+`inspectRsee` lists the buildings of a file with their use, zones, groups, dwellings and habitable area, and gives the reason when `importRsee` cannot import one. It reads the whole record of each building for that, and calculates nothing. `importRsee` throws an `RseeImportError` with a `code` in these cases:
 
 | Code | Case |
 | --- | --- |
@@ -49,7 +49,7 @@ console.log(report.fileResults?.bbio, result.bbio.value)
 - Whether air can cross the homes in winter is taken from `Zone/Is_Traversant`. The method fixes it for a house only (Tableau 22, p. 143).
 - Whether the homes have windows on several sides is taken from `Groupe/Delta_trav_surv` (Tableau 43, p. 265).
 
-A file without one of these two values is refused. The other two imports take the same flats [for DH and Cep](#import-what-summer-comfort-depends-on). The Atelier does not open flats yet.
+A file without one of these two values is refused. The other two imports take the same flats [for DH and Cep](#import-what-summer-comfort-depends-on). [The Atelier](#in-the-atelier) opens them too.
 
 The report has four lists of notes (`mapped`, `approximated`, `dropped`, `defaults`), each with a stable `code`, an English `message`, a `count` when it concerns elements and an `effect` on the Th-B results. It also has `unrecognised`, `coverage` and `verdict`, described under [What the report guarantees](#what-the-report-guarantees). `fileResults` holds the tool's own Bbio, DH, Cep and Cep,nr with their ceilings, annual and monthly needs and loss coefficients. `rseeResults(xml)` reads them from a separate result file.
 
@@ -235,6 +235,8 @@ The blockers are those of `importRseeSummer` and: `PERMIT_DATE`, `LATER_ENVELOPE
 
 **Ouvrir une étude RE2020 · Open an RE2020 study**, behind the arrow beside the houses, says which file to ask for, and offers an example study to who does not have one. The file can also be dropped anywhere on the page. It is read in the browser and is not uploaded. When it holds several importable houses the page asks which one to open. For a row of houses described together, it says how many homes there are and that every figure is that of the whole.
 
+**A block of flats** opens the same way when the import takes it. Beside each figure the page says “Un bâtiment de N logements · A building of N flats”, and that the figure is not that of one flat. Bbio is calculated for the whole building, and so are the kWh of its picture. The temperatures of DH and the kWh of Cep are those of the average flat: the area of the building divided by the number of flats. Its Cep has a share of the light of halls and stairs, and of the car park if the file has one. The ceilings are those of the file. Where the page explains the heating of Cep beside the need of Bbio, that need is brought to one flat. A building that is refused says why in plain words: it is no housing, it has several zones or groups, it is 15 m high or more, or the file does not say how many flats there are or whether air can cross them. The envelope of flats cannot be [written as an RSEE](#write-a-house-as-an-rsee), so the page does not offer it.
+
 **Ce qui a été lu dans l’étude · What was read from the study** comes next, over the page. It says for each of the three figures whether the page can calculate its own, or what is not supported, by the name of the machines that the file describes. Then it asks for what the visitor can supply, and lists what is assumed or calculated otherwise than in the study, each with its value and the figures it touches: four lines in sight, the others and the whole report of the import behind a click. A file with nothing to ask or to report goes straight to its figures. One can go on without an answer, and the same sheet opens again from the page of the study.
 
 Two things are asked:
@@ -253,7 +255,7 @@ The page keeps two sources apart and names each of them:
 
 **Pourquoi deux Bbio ? · Why two Bbio figures?**, and the same for DH and Cep, gives the reasons for a difference: the weather year, what was read otherwise, and an independent calculation with [known differences](validation.md). Neither figure checks the other. With the Atelier's built-in weather the page says that they are not to be compared yet. With a file of the visitor it says, on the condition that this is the conventional year of the zone, either that a difference is a difference between the two calculations, or how many things are computed differently.
 
-The file holds surfaces and no plan. The house is therefore drawn unfolded: roof, four walls with their windows, and floor, with every area to scale. A wall goes to the nearest of four sides, which follow the direction of most walls. The proportions of a wall and the place of a window are not known. A door or window to an unheated space counts as wall, as in the heat budget, and the table gives its area. The table beside the picture gives areas and mean U-values next to those of the example house. In the heat picture a symbol stands for the house. It is the same for every study and shows no size, side, storey or number of windows.
+The file holds surfaces and no plan. The house is therefore drawn unfolded: roof, four walls with their windows, and floor, with every area to scale. A wall goes to the nearest of four sides, which follow the direction of most walls. The proportions of a wall and the place of a window are not known. A door or window to an unheated space counts as wall, as in the heat budget, and the table gives its area. The table beside the picture gives areas and mean U-values next to those of the example house. In the heat picture a symbol stands for the house, or for the block of flats. It is the same for every house and for every block, and shows no size, side, number of storeys or of windows.
 
 The example study is the pitched house of the library, written as an RSEE by the page itself, with an invented heat pump, tank and ventilation in the fields of that format. Its results are those of the Atelier, calculated from that same file when the page is built, so both figures are equal. The page says so. It is not a real study.
 

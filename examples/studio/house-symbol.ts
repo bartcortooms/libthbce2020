@@ -1,5 +1,6 @@
-// A plain symbol of a house, cut open and flat, for a study: its file does not give the shape of the house. It is the
-// same for every study, so nothing in it can be read as a size, a side, a storey or a number of windows.
+// A plain symbol of a house or of a block of flats, cut open and flat, for a study: its file does not give their shape.
+// It is the same for every house and for every block, so nothing in it can be read as a size, a side, a number of storeys
+// or of windows.
 import { s } from './dom.ts'
 import type { Path } from './budget.ts'
 
@@ -63,6 +64,40 @@ export function meets(id: Path, at: number, room: Room) {
 const line = (...points: [number, number][]) => 'M' + points.map(p => p.map(v => v.toFixed(1)).join(' ')).join('L')
 const box = (x: number, y: number, w: number, h: number) => line([x, y], [x + w, y], [x + w, y + h], [x, y + h]) + 'Z'
 
+/** The storeys of a block, each as a share of its height: from its ceiling, its air inlet and its window. */
+const storeys = [0.06, 0.35, 0.64].map(top => ({ top, vent: [top + 0.03, top + 0.07], window: [top + 0.1, top + 0.2] }))
+/** The outline of each part of a block: a flat roof over three equal storeys. */
+function outlinesOfBlock(room: Room): Record<SymbolPart, string> {
+  const { y, width, height } = room,
+    t = thick(room),
+    middle = room.x + width / 2,
+    half = width * 0.4,
+    at = (share: number) => y + share * height,
+    both = (draw: (left: number) => string) => draw(middle - half) + draw(middle + half - t),
+    strip = (from: number, to: number, w = t) => both(left => box(left + (t - w) / 2, at(from), w, at(to) - at(from))),
+    each = (draw: (storey: (typeof storeys)[number]) => string) => storeys.map(draw).join('')
+  return {
+    roof: box(middle - half - t * 0.4, y, 2 * half + t * 0.8, at(storeys[0].top) - y),
+    walls: each(
+      ({ top, vent, window }) =>
+        strip(top, vent[0]) + strip(vent[1], window[0]) + strip(window[1], Math.min(SLAB, top + 0.29))
+    ),
+    windows: each(({ window: [from, to] }) => strip(from, to, t * 0.5)),
+    floor: box(middle - half - t * 0.4, at(SLAB), 2 * half + t * 0.8, y + height - at(SLAB)),
+    bridges: both(left => box(left, at(SLAB) - t * 0.8, t, t * 0.8)),
+    air: each(
+      ({ vent: [from, to] }) =>
+        strip(from, to) + both(left => line([left, at((from + to) / 2)], [left + t, at((from + to) / 2)]))
+    )
+  }
+}
+/** The floors between the storeys lose nothing to the outside: they are lines. */
+const floorsOfBlock = ({ x, y, width, height }: Room) =>
+  storeys
+    .slice(1)
+    .map(({ top }) => line([x + width * 0.1, y + top * height], [x + width * 0.9, y + top * height]))
+    .join('')
+
 /** The outline of each part. */
 function outlines(room: Room): Record<SymbolPart, string> {
   const { x, y, width, height } = room,
@@ -102,8 +137,8 @@ interface Look {
   onHover: (part: SymbolPart | undefined, event: PointerEvent) => void
   onFocus: (part: SymbolPart | undefined) => void
 }
-export function drawSymbol(room: Room, { colour, label, onHover, onFocus }: Look) {
-  const shapes = outlines(room)
+export function drawSymbol(room: Room, { colour, label, onHover, onFocus }: Look, block = false) {
+  const shapes = block ? outlinesOfBlock(room) : outlines(room)
   const nodes = drawn.map(part => {
     const node = s(
       'g.symbolPart',
@@ -125,5 +160,5 @@ export function drawSymbol(room: Room, { colour, label, onHover, onFocus }: Look
       node.setAttribute('aria-label', label(drawn[i]))
     })
   repaint()
-  return { node: s('g.symbol', ...nodes), repaint }
+  return { node: s('g.symbol', block ? s('path.storeys', { d: floorsOfBlock(room) }) : null, ...nodes), repaint }
 }

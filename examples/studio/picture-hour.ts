@@ -1,6 +1,7 @@
 // A figure seen as one hour: its picture, and its day beside it.
+import { shownIn } from './home-words.ts'
 import { h } from './dom.ts'
-import { L, n, stamp } from './i18n.ts'
+import { L, n, stamp, upper } from './i18n.ts'
 import { go, state } from './store.ts'
 import { tooHot } from './curves.ts'
 import { energyPicture } from './energy-flow.ts'
@@ -37,6 +38,7 @@ function late(service: string, carried: number, owed: number) {
 
 export function oneHour(run: ShownRun, before: ShownRun | undefined, narrow: boolean, W: number) {
   const { hour } = state as { hour: number },
+    home = shownIn(run.house, state.fig),
     s = run.curves as Required<Curves>,
     title = stamp(hour, true).replace(' · ', ', '),
     upright = Math.min(560, W),
@@ -103,8 +105,8 @@ export function oneHour(run: ShownRun, before: ShownRun | undefined, narrow: boo
         sentenceCase(typicalYear(run)) +
           '. ' +
           L(
-            `Le calcul réduit la maison à [[nodes|trois températures]] reliées entre elles. Seule, elle serait à ${n(need.alone[hour], 1)} °C pendant cette heure. ${words}`,
-            `The calculation reduces the house to [[nodes|three linked temperatures]]. On its own it would be at ${n(need.alone[hour], 1)} °C during this hour. ${words}`
+            `Le calcul réduit ${home.the} à [[nodes|trois températures]] reliées entre elles. Seul${home.e}, ${home.it} serait à ${n(need.alone[hour], 1)} °C pendant cette heure. ${words}`,
+            `The calculation reduces ${home.the} to [[nodes|three linked temperatures]]. On its own it would be at ${n(need.alone[hour], 1)} °C during this hour. ${words}`
           )
       ),
       pair(network(run as NeedRun, hour, narrow, first), day(needLanes(need, before?.curves.need, true, false)))
@@ -121,8 +123,8 @@ export function oneHour(run: ShownRun, before: ShownRun | undefined, narrow: boo
         ? excess > 0
           ? L(`Cette heure ajoute **${n(excess, 2)} °C·h** au DH.`, `This hour adds **${n(excess, 2)} °C·h** to DH.`)
           : L(
-              'La maison reste sous la limite : cette heure n’ajoute rien.',
-              'The house stays below the limit: this hour adds nothing.'
+              `${upper(home.the)} reste sous la limite : cette heure n’ajoute rien.`,
+              `${upper(home.the)} stays below the limit: this hour adds nothing.`
             )
         : L(
             'Cette heure n’est pas comptée : logement supposé vide, ou hors saison.',
@@ -131,8 +133,8 @@ export function oneHour(run: ShownRun, before: ShownRun | undefined, narrow: boo
     const windows = !open
       ? L(' Les fenêtres sont fermées.', ' The windows are closed.')
       : L(
-          ` Les fenêtres ouvertes échangent ${n(summer.flow[hour], 0)} m³ d’air par heure, à ${n(summer.out[hour], 1)} °C dehors contre ${n(summer.air[hour], 1)} °C dans la maison.`,
-          ` The open windows exchange ${n(summer.flow[hour], 0)} m³ of air an hour, at ${n(summer.out[hour], 1)} °C outside against ${n(summer.air[hour], 1)} °C in the house.`
+          ` Les fenêtres ouvertes échangent ${n(summer.flow[hour], 0)} m³ d’air par heure, à ${n(summer.out[hour], 1)} °C dehors contre ${n(summer.air[hour], 1)} °C ${home.inside}.`,
+          ` The open windows exchange ${n(summer.flow[hour], 0)} m³ of air an hour, at ${n(summer.out[hour], 1)} °C outside against ${n(summer.air[hour], 1)} °C ${home.inside}.`
         )
     // Outside the season of DH the heating can run, and the felt temperature then stands below the air and the walls.
     const taken = summer.drift[hour],
@@ -156,8 +158,8 @@ export function oneHour(run: ShownRun, before: ShownRun | undefined, narrow: boo
     sentenceCase(typicalYear(run)) +
     '. ' +
     L(
-      `Il fait ${n(s.energy.out[hour], 1)} °C dehors. La maison achète **${n(f.bought, 0)} Wh** pendant cette heure.`,
-      `It is ${n(s.energy.out[hour], 1)} °C outside. The house buys **${n(f.bought, 0)} Wh** during this hour.`
+      `Il fait ${n(s.energy.out[hour], 1)} °C dehors. ${upper(home.the)} achète **${n(f.bought, 0)} Wh** pendant cette heure.`,
+      `It is ${n(s.energy.out[hour], 1)} °C outside. ${upper(home.the)} buys **${n(f.bought, 0)} Wh** during this hour.`
     )
   if ((f.pv?.produced as number) > 1)
     lead += L(` Les panneaux produisent ${n(f.pv!.produced, 0)} Wh.`, ` The panels produce ${n(f.pv!.produced, 0)} Wh.`)

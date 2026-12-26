@@ -60,7 +60,7 @@ export function reading(fig: Figure, layer: string, run: Run): Reading {
     }
   }
   if (layer) {
-    const [key, name, unit, scale, note] = series()[fig].find(([id]) => id === layer)!,
+    const [key, name, unit, scale, note] = series(run.house)[fig].find(([id]) => id === layer)!,
       [mode, field] = key.split('.') as ['summer', keyof SummerCurves],
       data = run.curves[mode]![field]
     let low = Infinity,
@@ -192,7 +192,7 @@ export function byMonth(item: Reading) {
 /** Everything else that can be laid over the same year: the uses that buy energy, then the series behind the figure. */
 export function layersOf(fig: Figure, run: Run): [key: string, name: string][] {
   const { curves } = run
-  const all = series(),
+  const all = series(run.house),
     list = all[fig]
       .filter(([key]) => {
         const [mode, field] = key.split('.') as ['summer', keyof SummerCurves]

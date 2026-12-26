@@ -309,7 +309,7 @@ export function contextRow(inputs: Inputs, leave: readonly Offered[] = []) {
   return chips.length
     ? h(
         'div.context',
-        { role: 'group', 'aria-label': L('Lieu, climat et maison', 'Place, climate and house') },
+        { role: 'group', 'aria-label': L('Lieu, climat et bâtiment', 'Place, climate and building') },
         chips.map(key =>
           h(
             'button.setting',

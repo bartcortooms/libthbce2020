@@ -1,6 +1,7 @@
 // The heat balance around the model of the house: what comes in on the left, what leaves on the right, and through the
 // roof and the floor where these are. Every band is on one scale. The needs that Bbio counts are strong, everything the
 // house does by itself is pale. The bands lie under the model and the words over it.
+import { flatsOf } from './home-words.ts'
 import { h, s, tooltip } from './dom.ts'
 import { L, n, signed } from './i18n.ts'
 import { monthsIn, pathNames } from './budget.ts'
@@ -275,7 +276,7 @@ export function flowPicture({
           : undefined
     return h(
       'div',
-      h('b', pathNames(false, false)[key]),
+      h('b', pathNames(false, false, run.house)[key]),
       area
         ? h(
             'div',
@@ -291,7 +292,7 @@ export function flowPicture({
   function streamWords({ id, value }: Stream) {
     return h(
       'div',
-      h('b', pathNames(false, open())[id]),
+      h('b', pathNames(false, open(), run.house)[id]),
       h(
         'div',
         n(value, 0) +
@@ -347,7 +348,7 @@ export function flowPicture({
       paint(id) {
         const value = partOf(id) === 'bridges' ? glazed() : dens[sourceOf(dens, id)]
         return {
-          label: pathNames(false, false)[partOf(id)] + (value === undefined ? '' : ', ' + lost(value)),
+          label: pathNames(false, false, run.house)[partOf(id)] + (value === undefined ? '' : ', ' + lost(value)),
           colour: value === undefined ? palette.card : colourOf(value)
         }
       },
@@ -370,7 +371,7 @@ export function flowPicture({
   }
   function mountSymbol() {
     const all = (id: Path) => n(-(target[id] ?? 0), 0) + ' kWh',
-      name = (id: Path) => pathNames(false, open())[id],
+      name = (id: Path) => pathNames(false, open(), run.house)[id],
       height = house.height * 0.86,
       width = Math.min(house.width * 0.86, height),
       { node, repaint } = drawSymbol(
@@ -389,7 +390,8 @@ export function flowPicture({
             )
           },
           onFocus: light
-        }
+        },
+        flatsOf(run.house) !== undefined
       )
     symbol.replaceChildren(node)
     // It lies flat: there is nothing to turn.
@@ -555,7 +557,7 @@ export function flowPicture({
     return item.former ? [s('path.former', { d: shapeOf(item, side, item.former), ...part })] : []
   }
   function paint(values: Balance) {
-    const full = pathNames(false, open()),
+    const full = pathNames(false, open(), run.house),
       words = small ? pathNames(true, open()) : full,
       sides = sidesOf(values),
       largest = mostOf(values),

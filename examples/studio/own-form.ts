@@ -1,6 +1,6 @@
 // The visitor's own house, asked in a few questions. Three come first, and each has an answer from the start: what is
 // assumed says so, until it is answered or decided. Nothing is asked twice, and nothing has to be answered.
-import { asOwn, isExample } from './example-house.ts'
+import { isExample } from './example-house.ts'
 import { relevant } from './changes.ts'
 import {
   cardOf,
@@ -985,6 +985,15 @@ export function renderForm(root: HTMLElement) {
         ' ',
         isEstimate(inputs) || !isExample(inputs) ? h('span.assumedCount', assumedWords(inputs) + '.') : null
       ),
+      state.variant === undefined
+        ? null
+        : h(
+            'p.ofVariant',
+            L(
+              'Une variante est à l’écran : ce que vous changez ici ne vaut que pour elle.',
+              'A variant is on screen: what you change here holds for that one only.'
+            )
+          ),
       done(L('Voir les résultats', 'See the results'))
     ),
     h(
@@ -1045,12 +1054,7 @@ export function renderForm(root: HTMLElement) {
   )
   if (!form.isConnected) root.replaceChildren(form)
 }
-/** The example as it is now becomes a house of the visitor. */
-function startFromExample() {
-  adopt({ origin: 'described', name: '', content: 'described', inputs: asOwn(state.inputs), files: state.files })
-  openMine()
-}
-/** Over the settings of the example: the way to its plan and its questions, and to a copy of it. */
+/** Over the settings of the example: the way to its plan and its questions. */
 export const exampleActs = () =>
   h(
     'p.exampleActs',
@@ -1058,12 +1062,6 @@ export const exampleActs = () =>
       'button.second',
       { type: 'button', 'data-key': 'example-plan', onclick: openMine },
       L('Changer son plan', 'Change its plan')
-    ),
-    ' ',
-    h(
-      'button.link',
-      { type: 'button', 'data-key': 'start-from', onclick: startFromExample },
-      L('Partir d’elle pour la vôtre', 'Start your own from it')
     )
   )
 /** In the list of settings: how far what is still assumed can take the figure. */
