@@ -11,8 +11,8 @@ const times = (text, count, share) => Array.from({ length: count }, (_, i) => sh
  * One invented house with radiators alone, or a row of `count` of them written as one zone and one group: every surface, length, volume and
  * airflow of the building that many times, a set of radiators, taps, a mouth and inlets for each home, and tanks and heaters counted.
  */
-function row(count) {
-  let xml = syntheticRsee({ buildings: [{ exact: true, energy: true, dwellings: count }] })
+function row(count, usage = 1) {
+  let xml = syntheticRsee({ buildings: [{ exact: true, energy: true, dwellings: count, usage }] })
   const each = (name, share) => { xml = replaced(xml, new RegExp(`<${name}>.*?</${name}>`, 's'), text => times(text, count, share ?? (item => item))) }
   xml = replaced(xml, /<Emetteur><Index>2<.*?<\/Emetteur>/s, '')
   xml = replaced(xml, /<Generation><Index>12<.*?<\/Generation>/s, '')
@@ -20,6 +20,7 @@ function row(count) {
   xml = replaced(xml, /<(SHAB|V|Ak|Ab|Ll|Qv_occ_BBIO|Pvent_base_rep|Pvent_pointe_rep)>([\d.]+)</g, (_, name, value) => `<${name}>${count * value}<`)
   each('Emetteur', text => text.replace(/<Rat_s_ch>[\d.]+</, `<Rat_s_ch>${1 / count}<`))
   each('Emetteur_ECS', text => text.replace('<Rat_em_e>1<', `<Rat_em_e>${1 / count}<`))
+  if (usage === 2) xml = replaced(xml, /<Rat_em_e>/g, '<nb_lgt_gr_em_e>1</nb_lgt_gr_em_e><Rat_em_e>')
   each('Bouche_Conduit')
   xml = replaced(xml, /(<Entree_Air_Collection>)(.*?)(<\/Entree_Air_Collection>)/s, (_, start, inlets, end) => start + inlets.repeat(count) + end)
   xml = replaced(xml, '<nb_assembl>1<', `<nb_assembl>${count}<`)
@@ -74,6 +75,65 @@ describe('a row of houses with the same equipment', () => {
     // Electric emitters beside the radiators of a row.
     const mixed = importRseeEnergy(syntheticRsee({ buildings: [{ exact: true, energy: true, dwellings: 2 }] }))
     expect(codes(mixed.blockers)).toContain('HEATING_EMITTERS')
+  })
+})
+
+describe('flats with the same equipment', () => {
+  const component = ({ declaration }, id) => declaration.installation.components.find(item => item.id === id)
+  const taps = result => component(result, 'hot-water').system
+
+  it('keep the whole building, with the equipment of one flat and the usage of flats', async () => {
+    const [alone, together] = [importRseeEnergy(row(1, 2)), importRseeEnergy(row(3, 2))]
+    expect([alone.blockers, together.blockers]).toEqual([[], []])
+    expect(codes(together.approximated)).toContain('MEAN_HOME')
+    const { building, installation } = together.declaration
+    expect(building.zones[0]).toMatchObject({ usage: 2, dwellingInfo: { numberOfDwellings: 3 } })
+    expect(building.regulatoryReferenceSurface.value).toBe(300)
+    expect(installation.house.thc.installedUses.commonAreaLighting).toBe('HALLS_AND_STAIRS')
+    expect(component(together, 'ventilation')).toMatchObject({ system: { usage: 'COLLECTIVE_HOUSING', extract: { usage: 'COLLECTIVE_HOUSING' } }, airInlets: { usage: 'COLLECTIVE_HOUSING' } })
+    expect(component(together, 'heat-pump').system.emitter).toMatchObject({ usage: 2, groupArea: 100 })
+    const [one, three, house] = [await run(alone.declaration), await run(together.declaration), await run(importRseeEnergy(row(1)).declaration)]
+    expect(three.flats).toBe(3)
+    for (const figure of ['dh', 'cep', 'cepNr']) expect(three[figure].value / one[figure].value, figure).toBeCloseTo(1, 8)
+    // Light of halls and stairs, 2.19 W for each m² in 524.2 hours of full movement (AMB-182).
+    expect(three.finalEnergy.detail.annual.commonParts.lightingWh).toBeCloseTo(100 * 2.19 * 524.2, 4)
+    expect(house.finalEnergy.detail.annual).not.toHaveProperty('commonParts')
+  }, 120000)
+
+  it('may share one record of taps, with the default pipes of Eq. 1729', () => {
+    // One record for two flats of 100 m² each.
+    const shared = (from, to) => importRseeSummer(replaced(replaced(row(2, 2), /(<Emetteur_ECS>.*?<\/Emetteur_ECS>)<Emetteur_ECS>.*?<\/Emetteur_ECS>/s, '$1')
+      .replace('<Rat_em_e>0.5<', '<Rat_em_e>1<').replace('<nb_lgt_gr_em_e>1<', '<nb_lgt_gr_em_e>2<'), from, to))
+    // Entered: 8 m for both flats together, or a network of 8 m in each.
+    expect(taps(shared('<nb_dist_2nd_e>1<', '<nb_dist_2nd_e>1<')).secondary.heatedPipeLength).toBe(4)
+    expect(taps(shared('<nb_dist_2nd_e>1<', '<nb_dist_2nd_e>2<')).secondary.heatedPipeLength).toBe(8)
+    // Default: 6 m for 80 m², so 7.5 m for 100 m². With halls and stairs, 230 m² of useful area make 8.625 m in each flat.
+    expect(taps(shared('<delta_lvc>1<', '<delta_lvc>0<')).secondary.heatedPipeLength).toBeCloseTo(7.5, 12)
+    const useful = importRseeSummer(replaced(replaced(row(2, 2), /<delta_lvc>1</g, '<delta_lvc>0<'), '<SU>0<', '<SU>230<'))
+    expect(taps(useful).secondary.heatedPipeLength).toBeCloseTo(8.625, 12)
+    expect(codes(shared('<nb_lgt_gr_em_e>2<', '<nb_lgt_gr_em_e>1<').blockers)).toEqual(['HOT_WATER_VALUES'])
+  })
+
+  it('may have one flow all day, whatever the division by the number of flats leaves in the last digit', async () => {
+    // 265.7 m³/h for six flats.
+    const shared = importRseeSummer(replaced(replaced(row(6, 2), /(<Bouche_Conduit>.*?<\/Bouche_Conduit>)\1{5}/s, '$1'), /<(Qv_rep_pointe|Qv_rep_base)>[\d.]+</g, '<$1>265.7<'))
+    expect(shared.blockers).toEqual([])
+    const { dh } = await simulate(compileDeclaration(shared.declaration, teachingClimate(siteOf(shared.declaration))), { indicators: ['dh'] })
+    expect(dh.status).toBe('computed')
+  }, 60000)
+
+  it('take the default ducts of Eq. 424, 0.05 m² for each m³/h of the peak flow', () => {
+    const ducts = (area, share) => {
+      const result = importRseeSummer(replaced(row(1, 2), /<valeur_surface_conduit_rep>1<(.*?)<A_cond_rep>5<(.*?)<Ratfuitevc>[\d.]+</s, (_, a, b) =>
+        `<valeur_surface_conduit_rep>0<${a}<A_cond_rep>${area}<${b}<Ratfuitevc>${share}<`))
+      return result.declaration ? component(result, 'ventilation').system.extract : codes(result.blockers)
+    }
+    const { assessment: { peakFlow } } = ducts(0, 0.5)
+    expect(ducts(0, 0.5).ducts).toEqual({ kind: 'CONVENTIONAL_COLLECTIVE_SINGLE_FLOW' })
+    expect(ducts(0.05 * peakFlow, 0.5).ducts).toEqual({ kind: 'CONVENTIONAL_COLLECTIVE_SINGLE_FLOW' })
+    expect(ducts(0, 0.8).ducts).toMatchObject({ kind: 'DECLARED', area: 0.05 * peakFlow, heatedVolumeLeakageFraction: 0.8 })
+    // Another area beside the selector of the default contradicts it.
+    expect(ducts(0.1 * peakFlow, 0.5)).toEqual(['VENTILATION_VALUES'])
   })
 })
 

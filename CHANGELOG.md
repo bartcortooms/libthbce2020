@@ -13,6 +13,7 @@ Each version says what it changes in **calculated results** and in **declaration
 - **More installations in a study file** are read: a pump of variable speed in a heating circuit of constant flow, the default emitter class of a heat pump (AMB-178), and an annual inertia without an exchange area that stores nothing. A declaration can have the last two as well. All were refused before. ([#259](https://github.com/bartcortooms/libthbce2020/issues/259))
 - **Flats in a study file** can be opened for Bbio when they are written as one zone and one group. `importRsee` refused collective housing before. ([#259](https://github.com/bartcortooms/libthbce2020/issues/259))
 
+- **DH, Cep and Cep,nr of flats in a study file.** `importRseeSummer` and `importRseeEnergy` take flats in one zone and one group with the same equipment in each. Hot-water pipes left at the default length are read too, also in a house. Both were refused before.
 - **DH, Cep and Cep,nr of flats** in one zone and one group, with the same equipment in each flat. Only Bbio was possible before. No result of a house changes. ([the guide](docs/collective.md#summer-comfort-and-energy-of-equal-flats), AMB-180 to AMB-182, part of [#265](https://github.com/bartcortooms/libthbce2020/issues/265))
 
 ### Declarations and interface
@@ -28,7 +29,7 @@ Each version says what it changes in **calculated results** and in **declaration
 - The report names the slat matrices of a Venetian blind only on a bay which has one. Many files fill them for every bay.
 - In the Atelier, a study of several homes says how many there are, and that every figure is that of the whole.
 - `importRseeSummer` and `importRseeEnergy` have a separate blocker for several ventilation units or outlets, `VENTILATION_UNITS`. `VENTILATION_SYSTEM` is now only another kind of ventilation. ([#262](https://github.com/bartcortooms/libthbce2020/issues/262))
-- `report.building.usage` of an import is 1 for houses and 2 for flats. `NOT_A_HOUSE` is now only another use than housing. `importRseeSummer` and `importRseeEnergy` refuse flats with the blocker `FLATS`.
+- `report.building.usage` of an import is 1 for houses and 2 for flats. `NOT_A_HOUSE` is now only another use than housing.
 
 ## 0.9.0
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { compileBioclimatic, importRsee, importRseeSummer, inspectRsee, rseeResults, RseeImportError, simulate, siteOf, teachingClimate } from 'libthbce2020'
+import { compileBioclimatic, importRsee, inspectRsee, rseeResults, RseeImportError, simulate, siteOf, teachingClimate } from 'libthbce2020'
 import { syntheticRsee } from './rsee-fixture.js'
 
 const refusal = (xml, options) => {
@@ -167,8 +167,6 @@ describe('reading an RE2020 study file', () => {
     expect(open.cooling).toBeLessThan(closed.cooling)
     expect(refusal(syntheticRsee({ buildings: [{ usage: 2 }] }).replace('<Is_Traversant>1<', '<Is_Traversant>2<'))).toBe('INVALID_FILE')
     expect(refusal(syntheticRsee({ buildings: [{ usage: 2 }] }).replace('<Delta_trav_surv>1</Delta_trav_surv>', ''))).toBe('INVALID_FILE')
-    // DH and Cep of flats are not imported yet.
-    expect(codes(importRseeSummer(syntheticRsee({ buildings: [{ exact: true, summer: true, usage: 2 }] })).blockers)).toEqual({ FLATS: true })
   }, 60000)
 
   it('takes the opening ratio of Tableau 44 when the file marks it as a default (AMB-179)', () => {

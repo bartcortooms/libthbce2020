@@ -10,6 +10,7 @@ import { carParksOf } from './rsee-car-park.js'
 import type { CarParkInstallation } from './method/core/car-park.js'
 import { NoteLines, Records } from './rsee-records.js'
 import { alike, wholeFloor } from './rsee-row.js'
+import { meanHome } from './method/authoring/mean-home.js'
 import type { XmlNode } from './rsee-xml.js'
 import type { RseeImportOptions } from './rsee.js'
 import { importRseeSummer, type RseeSummerCode, type RseeSummerImport, type RseeSummerNote } from './rsee-summer.js'
@@ -430,9 +431,9 @@ type SharedPump = Pick<SharedAirWaterHeatPumpComponent, 'system' | 'emitter' | '
 function startsOf(component: SharedPump, study: SummerStudy, { groupId, generationId }: Names) {
   const thermal = { endHour: 0, air: 292.15, resolution: 292.15, mass: 292.15 }
   const heating = { groupId, generationId, endHour: 0, thermal, recoveredHydraulicHeat: { convective: 0, radiative: 0 }, generationCarry: 0, operatingWaterC: 20 }
-  const { location } = study.building, group = study.building.zones[0]!.groups[0]!
+  const { location } = study.building, home = meanHome(study.building).zones[0]!, group = home.groups[0]!
   const { circuit } = resolveSiteHeatingCircuit(component.hydraulic, location, location.altitude)
-  const prepared = prepareResidentialSharedHpConnectedHour(component.system, { group, usage: 1 },
+  const prepared = prepareResidentialSharedHpConnectedHour(component.system, { group, usage: home.usage },
     { groupId, generationId, emitter: hydronicMember(component.emitter), hydraulic: circuit })
   const ambient = indirectHpStorageAmbient(component.system.storage, { heatingAuthorized: true, coolingAuthorized: false, outdoorAirC: 0 as never })
   return { thermal, start: { thc: { connected: prepared.initialCheckpoint(ambient, heating as never, component.emitter), undersizedHours: { heating: 0, ecs: 0 } }, dh: heating } }
@@ -447,7 +448,7 @@ function houseOf(study: SummerStudy, programme: { kind: string, connection: stri
     bayOpenings: dh.bayOpenings === 'NONE' ? 'NONE' : Object.fromEntries(Object.entries(dh.bayOpenings).filter(([key]) => key !== 'initialTemperatureOnlyRatios')),
     heatingProgramming: { kind: programme.kind, exteriorBaseTemperature: { kind: 'SOURCE_DEPARTMENT_ALTITUDE' } },
     heatingScenarioTail: { selectors: [0, 0, 0, 0, 0, 1], provenance: { source: 'Conventional schedule after the end of the year', id: id + '-tail' } },
-    installedUses: { parkingLighting: carParks ? 'CAR_PARK' : 'NONE', commonAreaLighting: 'NONE', parkingVentilation: carParks && ventilated(carParks) ? 'CAR_PARK' : 'NONE', ...(carParks ? { carParks } : {}), occupantMobility: 'NONE', ecsCirculation: 'NONE', electricalStorage: 'NONE' },
+    installedUses: { parkingLighting: carParks ? 'CAR_PARK' : 'NONE', commonAreaLighting: study.building.zones[0]!.usage === 2 ? 'HALLS_AND_STAIRS' : 'NONE', parkingVentilation: carParks && ventilated(carParks) ? 'CAR_PARK' : 'NONE', ...(carParks ? { carParks } : {}), occupantMobility: 'NONE', ecsCirculation: 'NONE', electricalStorage: 'NONE' },
     initialCheckpoint: { kind: 'CALLER_AUTHORED_START', origin: { id: id + '-start', description: 'Importer default: 19 °C indoors with the windows closed' }, seasonHistory: [],
       state: { configurationId, buildingId, groupId, endHour: 0, thermal, humidity: 0.006, operativeTemperature: 292.15,
         openingStates: bayIds.map(bayId => ({ groupId, bayId, endHour: 0, interval: { lower: 0, upper: 0 } })),
@@ -491,7 +492,7 @@ function studyFrom(summer: SummerStudy, installed: NonNullable<ReturnType<typeof
 const represented: readonly RseeSummerCode[] = ['HEATING_REPRESENTED', 'HOT_WATER_REPRESENTED']
 
 /**
- * Import one single-family house, or a row of houses with the same equipment, of a study file with its heating and hot water, to calculate its Cep.
+ * Import one single-family house, or houses or flats with the same equipment in one group, of a study file with its heating and hot water, to calculate its Cep.
  * The envelope is the one of `importRsee` and the ventilation, inertia and tank those of `importRseeSummer`.
  * A house whose installation is not carried in full comes back with the reasons in `blockers` and without a declaration.
  */

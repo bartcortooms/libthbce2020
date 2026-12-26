@@ -43,13 +43,13 @@ console.log(report.fileResults?.bbio, result.bbio.value)
 
 **A row of houses** is often written as one zone and one group with several dwellings. It is imported as a whole: the results are those of all the homes together, and one home cannot be taken out of it. The number of homes stands in `report.building.dwellings`. It sets the occupancy, with their mean area (Annexe III Eq. 32).
 
-**Flats** (usage 2) are imported for Bbio when they are written as one zone and one group. `report.building.usage` says so. Three things differ from a house:
+**Flats** (usage 2) are imported when they are written as one zone and one group. `report.building.usage` says so. Three things differ from a house:
 
 - The occupancy uses its own formula, with 90 % of the area for the homes and the rest for circulation (Eqs. 33 to 36, [collective housing](collective.md)).
 - Whether air can cross the homes in winter is taken from `Zone/Is_Traversant`. The method fixes it for a house only (Tableau 22, p. 143).
 - Whether the homes have windows on several sides is taken from `Groupe/Delta_trav_surv` (Tableau 43, p. 265).
 
-A file without one of these two values is refused. DH and Cep of flats are refused by the other two imports (`FLATS`), and the Atelier does not open flats yet.
+A file without one of these two values is refused. The other two imports take the same flats [for DH and Cep](#import-what-summer-comfort-depends-on). The Atelier does not open flats yet.
 
 The report has four lists of notes (`mapped`, `approximated`, `dropped`, `defaults`), each with a stable `code`, an English `message`, a `count` when it concerns elements and an `effect` on the Th-B results. It also has `unrecognised`, `coverage` and `verdict`, described under [What the report guarantees](#what-the-report-guarantees). `fileResults` holds the tool's own Bbio, DH, Cep and Cep,nr with their ceilings, annual and monthly needs and loss coefficients. `rseeResults(xml)` reads them from a separate result file.
 
@@ -164,7 +164,7 @@ Between its two temperature limits a controller keeps the column of the limit th
 
 ## Import what summer comfort depends on
 
-`importRseeSummer(xml, options)` takes the options of `importRsee` and reads the same house, or row of houses, with the equipment its DH depends on. It returns the `envelope` import, a `StudyDeclaration` for DH alone in `declaration`, and three lists of notes with stable codes: `mapped`, `approximated` and `blockers`. A house with a blocker has **no** `declaration`: no DH is better than the DH of another house.
+`importRseeSummer(xml, options)` takes the options of `importRsee` and reads the same house, row of houses or flats, with the equipment its DH depends on. It returns the `envelope` import, a `StudyDeclaration` for DH alone in `declaration`, and three lists of notes with stable codes: `mapped`, `approximated` and `blockers`. A house with a blocker has **no** `declaration`: no DH is better than the DH of another house.
 
 ```js
 import { compileDeclaration, importRseeSummer, simulate } from 'libthbce2020'
@@ -177,14 +177,15 @@ if (declaration) {
 
 | Element | Treatment |
 | --- | --- |
-| Several homes described together | Calculated as their mean home when all have the same equipment ([AMB-177](choices-equipment.md)). DH, Cep and the use per m² are those of the row. Homes of unequal size are named (`UNEQUAL_HOMES`) |
+| Several homes described together | Calculated as their mean home when all have the same equipment ([AMB-177](choices-equipment.md) for houses, [AMB-180](choices-equipment.md) for flats). DH, Cep and the use per m² are those of the building. Homes of unequal size are named (`UNEQUAL_HOMES`) |
 | One mechanical extract system | Kept, with an outlet for each home or one for all: airflows, overrun coefficient of the technical assessment (Tableau 58), duct area and share of leakage, fan powers |
+| Flats | The rules for flats apply: [what differs from a house](collective.md#summer-comfort-and-energy-of-equal-flats). Ducts left at the default have 0.05 m² for each m³/h of the peak flow (Eq. 424). One record of taps may serve all flats |
 | Hours at the high airflow | 14 a week, the default of Tableau 57, when the file gives none |
 | Leakage class of the ducts | Read in the order of Tableau 59: 0 to 3 for A, B, C and the default. The file does not document its codes |
 | Fixed air inlets | Kept: the modules are added together |
 | Sequential and annual inertia | Kept. An annual exchange area of zero is accepted when the annual class adds no capacity (Eqs. 316 and 332) |
 | Type of bath or shower | Kept: showers only, an ordinary bath or a large one (§9.3) |
-| Hot-water tank and pipes in the heated volume | Kept: volume, loss coefficient by its status (§9.9.3, Eqs. 1766 to 1768), pipe length and diameter |
+| Hot-water tank and pipes in the heated volume | Kept: volume, loss coefficient by its status (§9.9.3, Eqs. 1766 to 1768), pipe length and diameter. A length left at the default is 6 m for 80 m² of useful area, or of living area in a file without one (Eq. 1729) |
 | Shutters | The one set of solar factors in the file is used for winter and summer conditions |
 | **Heating** | **Represented** by one electric emitter. Heating is never authorised in the adaptive comfort period, and DH is only counted there |
 | **The machine which heats the water** | **Represented** by an outdoor-air one which holds the tank at 55 °C. DH depends on what the tank and pipes lose indoors |
