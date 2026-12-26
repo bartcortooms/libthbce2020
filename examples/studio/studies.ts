@@ -9,6 +9,7 @@ import { read, write } from './own.ts'
 import { state } from './store.ts'
 import { isDrawn } from './time.ts'
 import { isRange, lengthOf } from './tools.ts'
+import { isDeclaration, isDescribed } from './house-kind.ts'
 import type { Figure, Inputs, Near, NumberSetting, Period, Setting, State } from './types.ts'
 
 const format = 'atelier-thbce/2',
@@ -114,7 +115,7 @@ function exact(value: object, keys: string[]) {
   )
 }
 
-export const shareable = (input: Inputs) => input.example !== 'custom' && input.climate === 'open'
+export const shareable = (input: Inputs) => !isDeclaration(input) && input.climate === 'open'
 
 function checkNumbers(input: Record<string, number>) {
   for (const [key, [min, max, step]] of Object.entries(ranges)) {
@@ -139,8 +140,8 @@ function checkDate(date: unknown) {
 }
 function readControls(saved: unknown, fromLink: boolean): Inputs {
   const input = modern(saved)
-  const custom = input?.example === 'custom'
-  const mine = input?.example === 'mine'
+  const custom = isDeclaration(input)
+  const mine = isDescribed(input)
   exact(input, [...controls, ...(custom ? ['json'] : mine ? ['own'] : [])])
   check(!fromLink || shareable(input))
   check(houses().some(([key]) => key === input.example) && isEquipment(input))
@@ -225,18 +226,18 @@ export function readStudy(value: any, fromLink: boolean): Study {
 
 export function snapshot(
   forLink: boolean,
-  session: Pick<State, 'inputs' | 'before' | 'fig' | 'near' | 'hour'> & { period?: Period } = state
+  session: Pick<State, 'inputs' | 'start' | 'fig' | 'near' | 'hour'> & { period?: Period } = state
 ): Study {
   function capture(input: Inputs) {
     const values = Object.fromEntries(controls.map(key => [key, input[key]])) as unknown as Inputs
-    if (input.example === 'custom') values.json = input.json
-    if (input.example === 'mine') values.own = input.own
+    if (isDeclaration(input)) values.json = input.json
+    if (isDescribed(input)) values.own = input.own
     return values
   }
   const study: Study = {
     format,
     current: capture(session.inputs),
-    reference: session.before ? capture(session.before.inputs) : null,
+    reference: session.start ? capture(session.start.inputs) : null,
     figure: session.fig,
     near: session.near,
     hour: session.hour ?? null,

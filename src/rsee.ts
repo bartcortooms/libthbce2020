@@ -165,6 +165,18 @@ export function optionalOf(ledger: Ledger, node: XmlNode, name: string): number 
   return Number.isFinite(value) ? value : undefined
 }
 
+/** Annexe III Tableau 44 in its printed order, which is that of Type_Ouvrant: side-hung, top- or bottom-hung, tilt and turn, sliding. */
+const defaultOpenShares = [0.8, 0.4, 0.2, 0.4] as const
+
+/** The share of an openable bay which can open, when the file marks it as a default by type of opening (AMB-179). Undefined when it is entered. */
+function openShareOf(ledger: Ledger, approximated: Notes, item: XmlNode): number | undefined {
+  if (choiceOf(ledger, item, 'Valeur_Saisie_Defaut_Rouvmax', [0, 1]) !== 0) return undefined
+  const type = choiceOf(ledger, item, 'Type_Ouvrant', [0, 1, 2, 3])
+  if (type === undefined) return undefined
+  approximated.add('OPENING_RATIO_DEFAULT', 'Bays whose opening ratio is marked as a default: the ratio of Annexe III Tableau 44 for their type of opening is used, and not the one written beside it (AMB-179). The table does not count a fixed part of the bay.', 1)
+  return defaultOpenShares[type]
+}
+
 /**
  * An enumerated field: its value when it is one of `allowed`. Any other value is reported as
  * unrecognised and not interpreted. With `where`, a missing field refuses the file.
@@ -673,7 +685,7 @@ export function importRsee(xml: string, options: RseeImportOptions = {}): RseeIm
       dropped.add('SLAT_MATRICES', 'Angle-dependent solar and light matrices of the slats of Venetian blinds.', 1)
     }
     const openable = choice(item, 'Baie_ouvrable', [0, 1], where) === 1
-    const openShare = read('Rouv_Max')
+    const written = read('Rouv_Max'), openShare = openable ? openShareOf(ledger, approximated, item) ?? written : 0
     if (choice(item, 'Has_Gestion_Auto_Ouverture', [0, 1]) === 1) {
       approximated.add('AUTOMATIC_OPENING', 'Automatically opened bays: carried as bays opened by the occupants.', 1)
     }
@@ -687,7 +699,7 @@ export function importRsee(xml: string, options: RseeImportOptions = {}): RseeIm
       bareLight: { kind: 'declared-integrated', tliSp: read('Tli_sp'), tlidSp: read('Tlid_sp') },
       revealNearMask: { kind: 'none' },
       baySolar: { exposure: 'EXTERIOR_AIR', azimuthalMasks: farMasks(item, 'bay', true, true), nearMasks, bSolar: 1 },
-      aouvMaxFraction: openable ? openShare : 0, noiseZone: 'BR' + exposure, type: 'window', ...protection
+      aouvMaxFraction: openShare, noiseZone: 'BR' + exposure, type: 'window', ...protection
     } as never)
   })
   mapped.add('BAYS', 'Bays with their area, orientation, tilt, U-value (Annexe III Eq. 207 between 30° and 60°), winter and summer solar factors, light transmission, openable share and noise class.', windows)

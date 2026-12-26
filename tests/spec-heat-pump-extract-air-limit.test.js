@@ -3,27 +3,31 @@ import { readFileSync } from 'node:fs'
 import { URL } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { assessAirToAirHeatPumpDeclaration } from '../dist/method/core/generation/air-to-air-heat-pump.js'
-import { prepareThermodynamicWaterHeaterGenerator } from '../dist/method/core/generation/ecs-only-air-heat-pump.js'
+import { mostHeatFromExtractedAir } from '../dist/method/core/ventilation/extracted-air.js'
 
-const { cases } = JSON.parse(readFileSync(new URL('../spec/vectors/heat-pump-extract-air-limit.json', import.meta.url), 'utf8'))
-const NAMES = { generatorId: 'pump', generationId: 'generation', groupId: 'group' }
+const { absolute, cases } = JSON.parse(readFileSync(new URL('../spec/vectors/heat-pump-extract-air-limit.json', import.meta.url), 'utf8'))
+// The library has the limit for hot water only. Heating has the same equations (1453 and 1454), and cooling others.
+// An independent case names only what its reader worked out.
+const compared = cases.filter(({ given, expect: wanted, readings }) => wanted !== 'refused' && 'Pfou_source_amont_maxi' in wanted && !readings && given.service !== 'cooling')
 
-// The library has no machine on extract air, so no number can be compared. It must refuse such a machine, and not run it without the limit.
 describe('a heat pump on extract air', () => {
-  it('is limited in some of the cases, so leaving the limit out would show', () => {
-    const limited = cases.filter(item => item.expect !== 'refused' && item.expect.Pfou_source_amont_maxi < item.given.Pfou_pc_brut)
-    expect(limited.length).toBeGreaterThan(10)
+  it.each(compared)('gives at most the same heat on $id', ({ given: g, expect: wanted }) => {
+    // The library has one machine for each house, so each of several identical machines gets its part of the air.
+    const air = { temperatureC: g.theta_amont, massFlowKgPerS: Math.abs(g.q_m_air_extrait) / g.R_dim }
+    const got = mostHeatFromExtractedAir(g.Pfou_pc_brut, g.Pabs_pc, air, g.T_air_lim)
+    expect(Math.abs(got - wanted.Pfou_source_amont_maxi)).toBeLessThanOrEqual(absolute * Math.max(1, wanted.Pfou_source_amont_maxi))
   })
 
-  it('is refused for hot water', () => {
-    expect(() => prepareThermodynamicWaterHeaterGenerator({
-      ...NAMES, kind: 'EXTERIOR_AIR_THERMODYNAMIC_WATER_HEATER', service: 'ECS', upstreamSource: 'EXTRACT_AIR'
-    })).toThrow(/upstreamSource/)
+  it('is limited in some of the cases, so leaving the limit out would show', () => {
+    const limited = compared.filter(item => item.expect.Pfou_source_amont_maxi < item.given.Pfou_pc_brut)
+    expect(limited.length).toBeGreaterThan(10)
   })
 
   it('is refused for heating', () => {
     const [refusal] = assessAirToAirHeatPumpDeclaration({
-      ...NAMES,
+      generatorId: 'pump',
+      generationId: 'generation',
+      groupId: 'group',
       kind: 'AIR_OUTDOOR_RECYCLED_AIR_HEATING',
       service: 'HEATING',
       category: 'NON_REVERSIBLE_HEATING',

@@ -14,7 +14,8 @@ import { h, part } from './live.ts'
 import { fold } from './controls.ts'
 import { L, fixed, n } from './i18n.ts'
 import { refusedValue } from './messages.ts'
-import { state, onScreen, replace } from './store.ts'
+import { onScreen } from './house-list.ts'
+import { state, replace } from './store.ts'
 import { prepare } from './compile.ts'
 import { computed } from './figures.ts'
 import type {
@@ -29,6 +30,7 @@ import type {
   RseeNote,
   RseeUnrecognised
 } from '../../dist/index.js'
+import { isDeclaration } from './house-kind.ts'
 import type { Declared, Inputs, OpenedStudy } from './types.ts'
 import type { Need } from './accounts.ts'
 import type { Attrs } from './dom.ts'
@@ -74,7 +76,7 @@ const french: Record<string, ((building: Building) => string) | undefined> = {
   PERMEABILITY_FLAGS: () =>
     'La perméabilité est marquée comme une valeur par défaut, ou mesurée avant des travaux restant à faire. La méthode remplace alors la valeur saisie par un défaut ou l’augmente de 0,3 m³/(h·m²) (annexe III, § 5.6.3.3.3). Rien de cela n’est appliqué : le Q4Pa-surf est repris tel que saisi.',
   OPENING_RATIO_DEFAULT: () =>
-    'Baies dont le ratio d’ouverture est marqué comme un défaut selon le type d’ouvrant (annexe III, tableau 44). Le ratio écrit dans le fichier est repris. Il n’est pas établi que le moteur du fichier utilise ce ratio plutôt que le tableau.',
+    'Baies dont le ratio d’ouverture est marqué comme un défaut : le ratio du tableau 44 de l’annexe III pour leur type d’ouvrant est utilisé, et non celui écrit à côté (AMB-179). Le tableau ne compte pas une partie fixe de la baie.',
   PASSING_ROOM_BAY: () =>
     'Baies de locaux à occupation passagère, comme une cage d’escalier (Loc_Occ_Pass 1, un oui ou non dans ce format : le tableau 35 de l’annexe III le numérote à l’inverse). Aucune règle qui l’utilise n’est portée.',
   BUFFER_BAY: () =>
@@ -321,7 +323,7 @@ const difference = (item: RseeDifference, report: RseeImportReport, building: Bu
 }
 
 /** Whether this house is still the one read from the file. */
-export const isStudy = (inputs: Inputs) => inputs.example === 'custom' && inputs.json === current()?.json
+export const isStudy = (inputs: Inputs) => isDeclaration(inputs) && inputs.json === current()?.json
 
 /** What the study itself says of its Bbio, while its house is on screen. */
 export const ofStudy = (inputs: Inputs) => (isStudy(inputs) ? (current()!.last.report.fileResults ?? {}) : undefined)

@@ -10,6 +10,7 @@ import { facts, ownWallsOnly, placeName, read } from './own.ts'
 import { hasJoint } from './own-junctions.ts'
 import { climateNames } from './climates.ts'
 import { compare, type Report } from '../../dist/index.js'
+import { isDescribed } from './house-kind.ts'
 import type { Future, Inputs, Patch, Run, Setting } from './types.ts'
 import type { EquipmentKey } from './equipment.ts'
 
@@ -108,7 +109,7 @@ const readings: Partial<Record<Setting, (inputs: Inputs) => Reading>> = {
         : [L('sud', 'south'), L('ouest', 'west'), L('nord', 'north'), L('est', 'east')][turn / 90]
     ),
   example: ({ example }) => plain(houses().find(([id]) => id === example)?.[1] ?? example),
-  zone: inputs => plain((inputs.example === 'mine' && placeName(inputs)) || cityOf(inputs.zone) || inputs.zone),
+  zone: inputs => plain((isDescribed(inputs) && placeName(inputs)) || cityOf(inputs.zone) || inputs.zone),
   future: ({ future }) => plain(climateWord(future)),
   climate: ({ climate }) =>
     plain(climate === 'csv' ? L('vos fichiers', 'your files') : L('années fournies', 'bundled years')),

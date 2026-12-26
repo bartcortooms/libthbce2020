@@ -146,6 +146,20 @@ describe('reading an RE2020 study file', () => {
     expect(codes(report.defaults)).toEqual({ COORDINATES: true, INITIAL_STATE: true })
   })
 
+  it('takes the opening ratio of Tableau 44 when the file marks it as a default (AMB-179)', () => {
+    const study = (flag, type, written = '0.5', openable = 1) => importRsee(syntheticRsee()
+      .replaceAll('<Valeur_Saisie_Defaut_Rouvmax>1<', `<Valeur_Saisie_Defaut_Rouvmax>${flag}<`).replaceAll('<Type_Ouvrant>0<', `<Type_Ouvrant>${type}<`)
+      .replaceAll('<Rouv_Max>0.5<', `<Rouv_Max>${written}<`).replaceAll('<Baie_ouvrable>1<', `<Baie_ouvrable>${openable}<`))
+    const share = result => result.declaration.building.envelope.windows[0].aouvMaxFraction
+    // Page 267: 80 % side-hung, 40 % top- or bottom-hung, 20 % tilt and turn, 40 % sliding.
+    expect([0, 1, 2, 3].map(type => share(study(0, type)))).toEqual([0.8, 0.4, 0.2, 0.4])
+    expect(share(study(0, 3, '0'))).toBe(0.4)
+    // An entered ratio, a type that is not known and a bay that does not open.
+    expect([study(1, 3), study(0, 7), study(0, 0, '0.5', 0)].map(share)).toEqual([0.5, 0.5, 0])
+    for (const other of [study(1, 3), study(0, 7), study(0, 0, '0.5', 0)]) expect(codes(other.report.approximated).OPENING_RATIO_DEFAULT).toBeUndefined()
+    expect(study(0, 7).report.unrecognised).toContainEqual(expect.objectContaining({ kind: 'value', name: 'Baie/Type_Ouvrant=7' }))
+  })
+
   it('computes automatic shutters as automatic once their controller settings are known', () => {
     const settings = { eclimAutoLux: 15000, tophLimHighC: 25, tophLimLowC: 23 }
     // Supplied by the caller: used, and reported as an assumption which is not the file's.
@@ -335,7 +349,7 @@ describe('reading an RE2020 study file', () => {
     const flags = importRsee(syntheticRsee().replace('<Valeur_Saisie_Defaut_Q4PaSurf>1<', '<Valeur_Saisie_Defaut_Q4PaSurf>0<')
       .replace('<Loc_Occ_Pass>0<', '<Loc_Occ_Pass>1<').replaceAll('<Valeur_Saisie_Defaut_Rouvmax>1<', '<Valeur_Saisie_Defaut_Rouvmax>0<')
       .replace('</Emetteur_Collection>', '</Emetteur_Collection><Entree_Air_Collection><Entree_Air><Module>30</Module></Entree_Air></Entree_Air_Collection>')).report
-    expect(codes(flags.approximated)).toMatchObject({ PERMEABILITY_FLAGS: 1, PASSING_ROOM_BAY: 1, OPENING_RATIO_DEFAULT: 5 })
+    expect(codes(flags.approximated)).toMatchObject({ PERMEABILITY_FLAGS: 1, PASSING_ROOM_BAY: 1, OPENING_RATIO_DEFAULT: 4 })
     expect(flags.dropped.find(note => note.code === 'AIR_INLETS')).toMatchObject({ count: 1, effect: 'none', fields: ['Groupe/Entree_Air_Collection'] })
     expect(flags.unrecognised).toEqual([])
     // Annexe III §5.6.3.3.3: a permeability measured by sampling is multiplied by 1.2, by the engine and here.
