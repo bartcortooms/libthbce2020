@@ -8,7 +8,7 @@ import { readFileSync } from 'node:fs'
 import { URL } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import {
-  compileShape, declareShape, exampleAirUnit, exampleGasWater, exampleGroundCooling, exampleHouse, exampleShading, exampleSolarWater, HouseInputError, measureShape, simulate, siteOf, teachingClimate
+  compileShape, declareShape, exampleAirUnit, exampleExtractWater, exampleGasWater, exampleGroundCooling, exampleHouse, exampleShading, exampleSolarWater, HouseInputError, measureShape, simulate, siteOf, teachingClimate
 } from '../dist/index.js'
 
 // Our own figures for this version, from the synthetic climate. They show that something changed and are no proof that the
@@ -140,6 +140,12 @@ const airUnit = target => {
   target.scenario.actualEquipment.heating = scenario.actualEquipment.heating
 }
 
+/** The heat pump water heater takes the extracted air in place of outdoor air. Of two systems, that of the ground floor. */
+const extractWater = target => {
+  hotWater(target, 'HEAT_PUMP_STORAGE', exampleExtractWater().installation.domesticHotWater)
+  if (target.ventilation.kind === 'SEVERAL_SINGLE_FLOW') target.installation.domesticHotWater.generator.extractedAir.system = target.ventilation.systems[0].id
+}
+
 /** Solar collectors with their own tank, in place of the heat pump water heater. */
 const solarWater = target => { hotWater(target, exampleSolarWater().scenario.actualEquipment.domesticHotWater, exampleSolarWater().installation.domesticHotWater) }
 
@@ -184,6 +190,9 @@ const variants = [
   { name: 'automatic shutters with an air unit and electric heaters', edits: [airUnit, automaticShutters] },
   { name: 'automatic shutters with a solar water heater', edits: [solarWater, automaticShutters] },
   { name: 'a solar water heater', edits: [solarWater] },
+  { name: 'a water heater on the extracted air', edits: [extractWater] },
+  { name: 'a water heater on the extracted air of one of two systems, with an air unit and electric heaters', edits: [twoExtractions, airUnit, extractWater] },
+  { name: 'a water heater on the air of humidity-controlled ventilation', edits: [assessedVentilation, extractWater] },
   { name: 'the water heater in the garage', edits: [tankInGarage] },
   { name: 'an air unit with electric heaters, and the water heater in the garage', edits: [airUnit, tankInGarage] },
   { name: 'three pergolas, one of them before a window with fins', edits: [threePergolas] },
@@ -208,6 +217,8 @@ const refused = [
   { name: 'a humidity-controlled system beside another extraction system',
     edit: target => { twoExtractions(target); target.ventilation.systems[0].kind = 'ASSESSED_HYGRO' },
     path: 'ventilation.systems[0].kind', reason: 'cannot stand beside another' },
+  { name: 'a water heater on extracted air where air is only blown in', edit: target => { suppliedAir(target); extractWater(target) },
+    path: 'installation.domesticHotWater.generator.upstreamSource', reason: 'has no extracted air' },
   { name: 'blown-in air that is preheated', edit: target => { suppliedAir(target); target.ventilation.preheater = { powerW: 1000 } },
     path: 'ventilation.preheater', reason: 'no preheating' },
   { name: 'soil against the wall behind the sunspace', edit: target => { sunspace(target); target.shape.earth = { floorThicknessM: 0.4, sides: [{ sideId: 'north', heightM: 1 }] } },

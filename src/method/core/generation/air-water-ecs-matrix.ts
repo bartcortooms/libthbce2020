@@ -29,6 +29,10 @@ export const ECS_PIVOT_ROW = 4;
  * §8.23.3.4.1.2 (A28245), selecting θamont=7°C in Figure126. Unitless index, derived by subtracting1 from the printed column.
  */
 export const ECS_PIVOT_COLUMN = 2;
+/** ✅ Annexe III Figure 127 (p. 784): temperatures of the extracted air, °C. The water has the same rows as Figure 126. */
+export const ECS_EXTRACTED_AIR_C: readonly number[] = [5, 10, 15, 20, 25, 30];
+/** ✅ Pivot of Figure 127: extracted air at 20 °C and water at 45 °C. Zero-based column. */
+export const ECS_EXTRACTED_AIR_PIVOT_COLUMN = 3;
 
 export interface AirWaterHeatPumpEcsProduct {
   readonly kind: 'AIR_OUTDOOR_WATER_ECS';
@@ -68,6 +72,34 @@ export interface AirWaterHeatPumpEcsMeasuredPivotProduct extends Pick<AirWaterHe
   };
 }
 export type AirWaterHeatPumpEcsInput = AirWaterHeatPumpEcsProduct | AirWaterHeatPumpEcsConventionalProduct;
+/**
+ * A machine that takes its heat from the extracted ventilation air (Annexe III Fig. 127, p. 784). The pivot is measured with
+ * extracted air at 20 °C and water at 45 °C.
+ */
+export interface ExtractedAirWaterEcsProduct {
+  readonly kind: 'AIR_EXTRACT_WATER_ECS';
+  readonly service: 'ECS';
+  /** `minimumOutdoorAirC` applies to the source, which is the extracted air here (`Theta_min_am`, p. 814). */
+  readonly limits: EcsOperatingLimits;
+  readonly performance: EcsPivot;
+}
+type EcsPivot = AirWaterHeatPumpEcsConventionalProduct['performance'] | AirWaterHeatPumpEcsMeasuredPivotProduct['performance'];
+
+/** What turns one measured pair into a whole table. Only the columns of the source differ between the two sorts of air. */
+interface PivotTable {
+  readonly pivotColumn: number;
+  /** Val_Util_Max, the highest COP that a declared value may give, and 0.8 times it for a machine without any value. */
+  readonly maximumCop: number;
+  readonly defaultCop: number;
+  readonly copBySource: readonly number[];
+  readonly powerBySource: readonly number[];
+}
+/** ✅ §8.23.3.4.1, Tables 178 and 179. */
+const OUTDOOR_AIR_TABLE: PivotTable = { pivotColumn: ECS_PIVOT_COLUMN, maximumCop: 2.7, defaultCop: 2.16,
+  copBySource: [.50, .80, 1, 1.25, 1.50], powerBySource: [.86, .95, 1, 1.13, 1.28] };
+/** ✅ §8.23.3.4.1, Tables 180 to 182 (p. 785). */
+const EXTRACTED_AIR_TABLE: PivotTable = { pivotColumn: ECS_EXTRACTED_AIR_PIVOT_COLUMN, maximumCop: 3.2, defaultCop: 2.56,
+  copBySource: [.7, .8, .9, 1, 1.1, 1.2], powerBySource: [.85, .90, .95, 1, 1.05, 1.10] };
 export interface PreparedAirWaterHeatPumpEcsProduct extends Omit<AirWaterHeatPumpEcsProduct, 'performanceStatus' | 'kind'> {
   readonly kind: AirWaterHeatPumpEcsProduct['kind'] | 'GROUND_SOURCE_WATER_ECS';
   readonly cellProvenance: readonly (readonly PerformanceCellProvenance[])[];
@@ -103,6 +135,57 @@ function matrix(label: string, name: string, values: readonly (readonly unknown[
   }
 }
 
+/** The whole table from one pair of COP and power at the pivot. */
+function tableOfPivot(pivot: EcsPivot, table: PivotTable, label: string, admitMeasuredPivot: boolean): Omit<PreparedEcsMatrix, 'limits'> {
+  const admitted = pivot && (pivot.kind === 'SOURCE_DEFAULT_COP' || pivot.kind === 'DECLARED_COP' ||
+    (admitMeasuredPivot && pivot.kind === 'MEASURED_PIVOT'));
+  if (!admitted) {
+    throw new Error(admitMeasuredPivot
+      ? `${label} ECS requires explicit measured (CERTIFIED/JUSTIFIED), source-default or declared COP pivot status.`
+      : `${label} ECS requires explicit source-default or declared COP pivot status.`);
+  }
+  finite(label, 'ecs.performance.absorbedPowerPivotW', pivot.absorbedPowerPivotW, Number.MIN_VALUE);
+  if (pivot.kind === 'DECLARED_COP') finite(label, 'ecs.performance.declaredCopPivot', pivot.declaredCopPivot, Number.MIN_VALUE);
+  if (pivot.kind === 'MEASURED_PIVOT') {
+    if (pivot.status !== 'CERTIFIED' && pivot.status !== 'JUSTIFIED') {
+      throw new Error(`${label} ecs.performance.status must be CERTIFIED or JUSTIFIED for a measured pivot.`);
+    }
+    finite(label, 'ecs.performance.copPivot', pivot.copPivot, Number.MIN_VALUE);
+  }
+  // ✅ §8.23.3.1: a certified pivot stays as it is, a justified one loses 10 %. A declared one loses 20 % and is at most
+  // Val_Util_Max, and without a value it is 80 % of that (§8.23.3.4.1, Eqs. 1256–1257).
+  const pivotCop = pivot.kind === 'SOURCE_DEFAULT_COP' ? table.defaultCop
+    : pivot.kind === 'DECLARED_COP' ? Math.min(.8 * pivot.declaredCopPivot, table.maximumCop)
+      : pivot.copPivot * (pivot.status === 'JUSTIFIED' ? 0.9 : 1);
+  // ✅ Rows 5…65 °C of the water, the same for outdoor and extracted air (Tables 178–179 and 181–182).
+  const copWater = [1.8, 1.6, 1.4, 1.2, 1, .8, .6];
+  const powerWater = [1.40, 1.30, 1.20, 1.10, 1, .90, .80];
+  const usefulEcsCop = copWater.map(water => table.copBySource.map(air => pivotCop * water * air));
+  // The measured power at the pivot is used « sans modification ».
+  const absorbedPowerW = powerWater.map(water => table.powerBySource.map(air => watts(pivot.absorbedPowerPivotW * water * air)));
+  const pivotProvenance: PerformanceCellProvenance = pivot.kind === 'SOURCE_DEFAULT_COP' ? 'SOURCE_DEFAULT_PIVOT'
+    : pivot.kind === 'DECLARED_COP' ? 'DECLARED_PIVOT' : pivot.status;
+  const cellProvenance = copWater.map((_, i) => table.copBySource.map((__, j) =>
+    i === ECS_PIVOT_ROW && j === table.pivotColumn ? pivotProvenance : 'SOURCE_DERIVED' as const));
+  return { cop: usefulEcsCop, usefulEcsCop, absorbedPowerW, cellProvenance, inputPerformanceKind: pivot.kind };
+}
+
+function requireLimits(limits: EcsOperatingLimits, label: string): EcsOperatingLimits {
+  if (!limits || !['NONE', 'EITHER', 'BOTH'].includes(limits.selector)) {
+    throw new Error(`${label} ECS operating-limit selector is required.`);
+  }
+  if (limits.selector !== 'NONE') {
+    finite(label, 'ecs.limits.minimumOutdoorAirC', limits.minimumOutdoorAirC, -50, 100);
+    finite(label, 'ecs.limits.maximumDownstreamWaterC', limits.maximumDownstreamWaterC, -50, 100);
+  }
+  return limits;
+}
+
+/** AMB-171. The table of a machine on extracted air. The method gives it from one pair, and no whole measured table is read here. */
+export function prepareExtractedAirEcsMatrix(ecs: ExtractedAirWaterEcsProduct, label: string): PreparedEcsMatrix {
+  return { ...tableOfPivot(ecs.performance, EXTRACTED_AIR_TABLE, label, true), limits: requireLimits(ecs.limits, label) };
+}
+
 /**
  * REQ-065 / REQ-082. ✅ Annexe III §8.23.3.1 and §8.23.3.4.1.2–.3: measured or
  * conventional ECS preprocessing. Both the shared machine (REQ-065) and ECS-only
@@ -124,41 +207,8 @@ export function prepareAirWaterEcsMatrix(
         throw new Error(`${label} conventional ECS performance conflicts with measured ${key}.`);
       }
     }
-    const pivot = ecs.performance;
-    const admitted = pivot && (pivot.kind === 'SOURCE_DEFAULT_COP' || pivot.kind === 'DECLARED_COP' ||
-      (options.admitMeasuredPivot && pivot.kind === 'MEASURED_PIVOT'));
-    if (!admitted) {
-      throw new Error(options.admitMeasuredPivot
-        ? `${label} ECS requires explicit measured (CERTIFIED/JUSTIFIED), source-default or declared COP pivot status.`
-        : `${label} ECS requires explicit source-default or declared COP pivot status.`);
-    }
-    finite(label, 'ecs.performance.absorbedPowerPivotW', pivot.absorbedPowerPivotW, Number.MIN_VALUE);
-    if (pivot.kind === 'DECLARED_COP') finite(label, 'ecs.performance.declaredCopPivot', pivot.declaredCopPivot, Number.MIN_VALUE);
-    if (pivot.kind === 'MEASURED_PIVOT') {
-      if (pivot.status !== 'CERTIFIED' && pivot.status !== 'JUSTIFIED') {
-        throw new Error(`${label} ecs.performance.status must be CERTIFIED or JUSTIFIED for a measured pivot.`);
-      }
-      finite(label, 'ecs.performance.copPivot', pivot.copPivot, Number.MIN_VALUE);
-    }
-    // ✅ §8.23.3.1: certified pivot uncorrected, justified −10 %, declared −20 % capped
-    // at Val_Util_Max = 2,7, default = 2,7 × 0,8 = 2,16 (§8.23.3.4.1, Tables178–179/Eqs1256–1257).
-    const pivotCop = pivot.kind === 'SOURCE_DEFAULT_COP' ? 2.16
-      : pivot.kind === 'DECLARED_COP' ? Math.min(.8 * pivot.declaredCopPivot, 2.7)
-        : pivot.copPivot * (pivot.status === 'JUSTIFIED' ? 0.9 : 1);
-    // ✅ Table 178 Cnnav_cop rows 5…65 °C (row 7 = 65 °C from J Eq1310, REQ-082) and Cnnam_cop columns.
-    const copWater = [1.8, 1.6, 1.4, 1.2, 1, .8, .6];
-    const copAir = [.50, .80, 1, 1.25, 1.50];
-    // ✅ Table 179 Cnnav_Pabs / Cnnam_Pabs; the measured Pabs pivot is used « sans modification ».
-    const powerWater = [1.40, 1.30, 1.20, 1.10, 1, .90, .80];
-    const powerAir = [.86, .95, 1, 1.13, 1.28];
-    usefulEcsCop = copWater.map(water => copAir.map(air => pivotCop * water * air));
-    cop = usefulEcsCop;
-    absorbedPowerW = powerWater.map(water => powerAir.map(air => watts(pivot.absorbedPowerPivotW * water * air)));
-    const pivotProvenance: PerformanceCellProvenance = pivot.kind === 'SOURCE_DEFAULT_COP' ? 'SOURCE_DEFAULT_PIVOT'
-      : pivot.kind === 'DECLARED_COP' ? 'DECLARED_PIVOT' : pivot.status;
-    cellProvenance = ECS_WATER_C.map((_, i) => ECS_AIR_C.map((__, j) =>
-      i === ECS_PIVOT_ROW && j === ECS_PIVOT_COLUMN ? pivotProvenance : 'SOURCE_DERIVED'));
-    inputPerformanceKind = pivot.kind;
+    ({ cop, absorbedPowerW, usefulEcsCop, cellProvenance, inputPerformanceKind } =
+      tableOfPivot(ecs.performance, OUTDOOR_AIR_TABLE, label, options.admitMeasuredPivot));
   } else {
     const measured = ecs;
     axis(label, 'ecs.airTemperaturesC', measured.airTemperaturesC, ECS_AIR_C);
@@ -180,14 +230,7 @@ export function prepareAirWaterEcsMatrix(
     cellProvenance = measured.performanceStatus;
     inputPerformanceKind = 'FULL_MEASURED';
   }
-  const limits = ecs.limits;
-  if (!limits || !['NONE', 'EITHER', 'BOTH'].includes(limits.selector)) {
-    throw new Error(`${label} ECS operating-limit selector is required.`);
-  }
-  if (limits.selector !== 'NONE') {
-    finite(label, 'ecs.limits.minimumOutdoorAirC', limits.minimumOutdoorAirC, -50, 100);
-    finite(label, 'ecs.limits.maximumDownstreamWaterC', limits.maximumDownstreamWaterC, -50, 100);
-  }
+  const limits = requireLimits(ecs.limits, label);
   return { cop, absorbedPowerW, usefulEcsCop, cellProvenance, inputPerformanceKind, limits };
 }
 

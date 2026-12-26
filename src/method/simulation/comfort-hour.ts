@@ -113,7 +113,7 @@ export interface ComfortHour extends GroupDhContribution {
   };
   /** Only in a house whose floor is cooled with the ground. `groundWaterC` is the water that comes out of the ground. */
   readonly groundCooling?: GroundCoolingHour & { readonly groundWaterC: number };
-  /** Dedicated outdoor-air heat-pump water heater, when present. */
+  /** Dedicated heat pump water heater, on outdoor or extracted air, when present. */
   readonly heatPumpWaterHeater?: {
     readonly ambientC: number;
     readonly standingLossW: number;
