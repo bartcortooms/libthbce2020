@@ -98,7 +98,8 @@ export interface Floor {
   openings: Opening[]
   garage?: Garage
   sunspace?: Sunspace
-  pergola?: Pergola
+  /** Each before a wall of its own or beside another one, never two over one place. */
+  pergolas?: Pergola[]
   /** How thick the outer walls are, for whoever said so. Both floors have the same. */
   thick?: number
 }
@@ -112,12 +113,16 @@ export interface Plan extends Floor {
   placed: Level[]
 }
 /** What stands on a wall or against it, from a place along the wall. */
-const standing = ({ openings, garage, sunspace, pergola }: Floor) => [
+const standing = ({ openings, garage, sunspace, pergolas = [] }: Floor) => [
   ...openings,
   ...(garage ? [garage] : []),
   ...(sunspace ? [sunspace] : []),
-  ...(pergola ? [pergola] : [])
+  ...pergolas
 ]
+export type Against = 'garage' | 'sunspace' | 'pergola'
+/** What stands against the house: the garage, the sunspace, or the pergola with this number. */
+export const againstOf = (floor: Floor, kind: Against, at = 0) =>
+  kind === 'pergola' ? floor.pergolas?.[at] : floor[kind]
 /** The floor that a level has its walls from. */
 export const floorOf = (plan: Plan, level: Level | undefined): Floor => (level === 'two' && plan.upper) || plan
 /** The openings of every level, each with the floor it stands on. */
@@ -327,7 +332,7 @@ export function tidy(plan: Floor) {
       plan.openings = plan.openings.filter(({ wall }) => wall !== gone.id)
       if (plan.garage?.wall === gone.id) delete plan.garage
       if (plan.sunspace?.wall === gone.id) delete plan.sunspace
-      if (plan.pergola?.wall === gone.id) delete plan.pergola
+      if (plan.pergolas) plan.pergolas = plan.pergolas.filter(({ wall }) => wall !== gone.id)
       i = -1
     }
   for (let i = 0; i < plan.pts.length && plan.pts.length > 4; i++) {

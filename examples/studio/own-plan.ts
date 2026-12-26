@@ -7,7 +7,7 @@ import { L, n } from './i18n.ts'
 import { joinedSpan, sideNames, type SideName } from './own.ts'
 import { describedMassing } from './own-massing.ts'
 import { cornersOf } from './plan-garage.ts'
-import { boxOf, type Plan, type XY } from './plan-house.ts'
+import { againstOf, boxOf, type Plan, type XY } from './plan-house.ts'
 import type { ShapePoint } from '../../dist/index.js'
 import type { Described } from './own.ts'
 
@@ -23,18 +23,19 @@ export const sideWords = (): Record<SideName, string> => ({
 })
 type Openings = Described['shape']['levels'][0]['openings']
 type HouseSides = Described['shape']['sides']
-/** The garage, the sunspace and the pergola of a drawn house, each with the name of its style. */
+/** The garage, the sunspace and the pergolas of a drawn house, each with the name of its style. */
 const standingBy = (plan: Plan) =>
   (
     [
-      ['garage', cornersOf],
-      ['sunspace', sunspaceCorners],
-      ['pergola', pergolaCorners]
+      ['garage', [cornersOf(plan)]],
+      ['sunspace', [sunspaceCorners(plan)]],
+      ['pergola', pergolaCorners(plan)]
     ] as const
-  ).flatMap(([name, cornersIn]) => {
-    const corners = cornersIn(plan)
-    return corners ? [{ kind: name + (plan[name]?.assumed ? '.guess' : ''), corners }] : []
-  })
+  ).flatMap(([name, all]) =>
+    all.flatMap((corners, i) =>
+      corners ? [{ kind: name + (againstOf(plan, name, i)?.assumed ? '.guess' : ''), corners }] : []
+    )
+  )
 export function planOf(described: Described) {
   const { answers, shape, plan } = described,
     { width, depth, front } = answers,

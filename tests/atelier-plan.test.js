@@ -998,11 +998,35 @@ describe('A pergola before the windows', () => {
     ])
     expect(measureShape(shape).pergolas[0].windowIds).toHaveLength(1)
     const massing = describedMassing(described)
-    expect(massing.pergola).toMatchObject({ height: 2.5, cover: 'slats' })
-    expect(massing.pergola.corners[1]).toEqual([2, -3])
     // Nobody said what is on it.
-    expect(massing.guess.pergola).toBe(true)
+    expect(massing.pergolas).toMatchObject([{ height: 2.5, cover: 'slats', guess: true }])
+    expect(massing.pergolas[0].corners[1]).toEqual([2, -3])
   })
+  it('stands beside others, each before its own windows', async () => {
+    const two = '_p0-200-500-300.s_p1-200-300-400.n',
+      described = describedBy(describedInputs(own(two))),
+      { shape } = described
+    expect(planText(readPlan(house(two)))).toBe(house(two))
+    expect(shape.pergolas.map(({ id, sideId, cover }) => [id, sideId, cover.kind])).toEqual([
+      ['pergola', 'front', 'SLATS'],
+      ['pergola-2', 'right', 'PLANTS']
+    ])
+    expect(measureShape(shape).pergolas.map(({ windowIds }) => windowIds.length)).toEqual([1, 1])
+    expect(describedMassing(described).pergolas).toHaveLength(2)
+    const [one, both, shaded] = await Promise.all([
+      figures('_p0-200-500-300.s'),
+      figures(two),
+      figures('_p0-200-500-300.s_p1-200-300-400.s')
+    ])
+    // Plants that are not counted change nothing, whatever stands beside them; slats before the second window do.
+    expect(both).toEqual(one)
+    expect(shaded[1]).toBeLessThan(one[1])
+    expect(why(house(two))).toBeUndefined()
+    expect(why(house('_p0-200-500-300_p0-600-300-300'))).toMatch(/Deux pergolas/)
+    const four = [0, 1, 2, 3].map(wall => `_p${wall}-0-100-100`).join('')
+    expect(planText(readPlan(house(four)))).toBe(house(four))
+    expect(() => readPlan(house(four + '_p0-300-100-100'))).toThrow()
+  }, 60000)
   it('is refused in words where it cannot be calculated', () => {
     expect(why(house('_p0-200-500-300'))).toBeUndefined()
     expect(why(house('_p0-400-500-300'))).toMatch(/en partie/)

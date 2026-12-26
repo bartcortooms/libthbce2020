@@ -2,7 +2,7 @@
 // them, and stays marked as such. From both comes a shape in metres, which the library measures and the pictures draw.
 // The plan that a visitor draws is an answer as well: it then holds the walls, and the windows once one is placed.
 import { openOf } from './plan-open.ts'
-import { declaredPergola, pergolaTrouble } from './plan-pergola.ts'
+import { declaredPergolas, pergolaTrouble } from './plan-pergola.ts'
 import { sunspaceHeight, sunspacePitch, sunspaceTrouble } from './plan-sunspace.ts'
 import { declaredShades } from './shades.ts'
 import { measureShape } from '../../dist/index.js'
@@ -997,7 +997,9 @@ export function shapeOf(
           }
         }
       : {}),
-    ...(plan?.pergola ? declaredPergola(plan.pergola, ground.sides[indexOf(plan, plan.pergola.wall)].id, ceiling) : {}),
+    ...(plan?.pergolas?.length
+      ? declaredPergolas(plan.pergolas, wall => ground.sides[indexOf(plan, wall)].id, ceiling)
+      : {}),
     ...(soil.length
       ? {
           earth: {

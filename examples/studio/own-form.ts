@@ -372,7 +372,7 @@ function firstQuestions(described: Described) {
     ),
     plan?.garage ? answered(L('Garage', 'Garage'), garageLine(plan.garage)) : null,
     plan?.sunspace ? answered(L('Véranda', 'Sunspace'), garageLine(plan.sunspace)) : null,
-    plan?.pergola ? answered('Pergola', garageLine(plan.pergola)) : null
+    ...(plan?.pergolas ?? []).map((item, i) => answered('Pergola' + (i ? ' ' + (i + 1) : ''), garageLine(item)))
   ]
 }
 

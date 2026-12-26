@@ -16,8 +16,8 @@ import type { Floor, Leg, Level, Plan } from './plan-house.ts'
 
 export type Chosen =
   | { kind: 'wall' | 'opening'; id: string }
-  | { kind: 'garage' | 'sunspace' | 'pergola' }
-  | { kind: 'corner'; at: number }
+  | { kind: 'garage' | 'sunspace' }
+  | { kind: 'corner' | 'pergola'; at: number }
   | { kind: 'north' }
 export interface Walk {
   legs: Leg[]

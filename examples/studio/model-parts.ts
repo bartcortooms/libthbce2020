@@ -577,14 +577,14 @@ function putSunspace(bench: Bench, { sunspace, guess }: Massing) {
   )
 }
 /** A pergola: its cover, its beams and its posts. */
-function putPergola(bench: Bench, { pergola, guess }: Massing) {
-  const [a, b, , d] = pergola!.corners,
+function putPergola(bench: Bench, pergola: NonNullable<Massing['pergolas']>[number]) {
+  const [a, b, , d] = pergola.corners,
     away: Vec = [b[0] - a[0], b[1] - a[1], 0],
     left: Vec = [a[0] - d[0], a[1] - d[1], 0],
     right = left.map(value => -value) as Vec,
     ways = [up, left, right, away, left, away, right, away]
-  pergolaFrame(pergola!, -PLINTH_DEPTH).forEach(({ points, holes }, i) =>
-    bench.add(undefined, 'frame', points, ways[i], { holes, ...(guess?.pergola ? { guess: true } : {}) })
+  pergolaFrame(pergola, -PLINTH_DEPTH).forEach(({ points, holes }, i) =>
+    bench.add(undefined, 'frame', points, ways[i], { holes, ...(pergola.guess ? { guess: true } : {}) })
   )
 }
 /** The ground against the walls. */
@@ -618,7 +618,7 @@ export function modelOf(massing: Massing): Model {
   } else putRoof(bench, massing, 0)
   if (garage) putGarage(bench, massing)
   if (massing.sunspace) putSunspace(bench, massing)
-  if (massing.pergola) putPergola(bench, massing)
+  for (const pergola of massing.pergolas ?? []) putPergola(bench, pergola)
   putSoil(bench, massing)
   const [xs, ys] = [0, 1].map(axis => footprint.map(point => point[axis])),
     centre: Point = [(Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...ys) + Math.max(...ys)) / 2],
