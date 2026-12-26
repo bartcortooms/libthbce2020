@@ -128,7 +128,7 @@ export function heliodon(asked: Asked) {
 }
 function build({ run: first, warm, W, H }: Asked) {
   // No heat is shown here, and so no junctions.
-  const shape = { ...planOf(first as NeedRun)!.shape!, seams: {}, opens: true },
+  const shape = { ...planOf(first as NeedRun)!.shape!, seams: {} },
     back = s('g'),
     front = s('g'),
     layer = (inside: SVGElement) => s('svg.sunway', { viewBox: `0 0 ${W} ${H}`, 'aria-hidden': 'true' }, inside),
@@ -213,8 +213,7 @@ function build({ run: first, warm, W, H }: Asked) {
       path = pathOf(asked.run, day)
     }
     const closed = shut ? shut[wrap(whole)] * (1 - part) + shut[wrap(whole + 1)] * part : 0
-    const between = (list: Series) => list[wrap(whole)] * (1 - part) + list[wrap(whole + 1)] * part
-    house.light(sunAt(asked.run, at - 0.5), closed, ajar ? between(ajar.area) / ajar.most : 0)
+    house.light(sunAt(asked.run, at - 0.5), closed)
     const row = wrap(Math.round(at))
     fill(words, said(sunAt(asked.run, row - 0.5), shut?.[row] ?? 0, ajar?.area[row]))
   }

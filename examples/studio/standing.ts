@@ -56,7 +56,6 @@ function inCard(massing: Massing, options: Standing) {
     surface = options.surface ?? node
   let { azimuth, sun } = options,
     shut = 0,
-    ajar = 0,
     target = azimuth,
     turning = 0,
     waiting = 0,
@@ -85,7 +84,6 @@ function inCard(massing: Massing, options: Standing) {
       ...(tilt === undefined ? {} : { tilt }),
       sun,
       shut,
-      ajar,
       colour: id => paint(id).colour,
       on: focused ? id => id === focused : lit
     })
@@ -198,9 +196,9 @@ function inCard(massing: Massing, options: Standing) {
       name()
       soon()
     },
-    /** Another moment: the sun, and the shutters and windows where they are known. */
-    light(next: Sun, closed = 0, open = 0) {
-      ;[sun, shut, ajar] = [next, closed, open]
+    /** Another moment: the sun, and the shutters where they are known. */
+    light(next: Sun, closed = 0) {
+      ;[sun, shut] = [next, closed]
       soon()
     },
     /** Draws a line around the parts that are pointed at elsewhere. */

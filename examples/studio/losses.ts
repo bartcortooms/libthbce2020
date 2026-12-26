@@ -9,7 +9,7 @@ import { describedMassing } from './own-massing.ts'
 import { isRange } from './tools.ts'
 import type { BioclimaticDeclaration, Drawing, HeatBudgetLine, ShapedHouse } from '../../dist/index.js'
 import type { Part, Path } from './budget.ts'
-import type { Massing, Seams } from './model.ts'
+import type { Massing, Seam, Seams } from './model.ts'
 import { isDeclaration, isDescribed } from './house-kind.ts'
 import type { NeedRun, Run } from './types.ts'
 
@@ -86,6 +86,19 @@ export function readPart(run: NeedRun, id: Path, part: Part) {
   const lost = own.list.reduce((acc, line) => acc + over(line, part), 0)
   return { area: own.area, lost, each: lost / own.area }
 }
+const named = [
+  ...([
+    'wallFloor',
+    'wallRoof',
+    'intermediateFloor',
+    'outsideCorner',
+    'insideCorner',
+    'ridge',
+    'lowerWallRoof'
+  ] as const),
+  ...(['roofStep', 'garageEdge', 'garageCeilingEdge', 'sunspaceEdge'] as const),
+  ...(['partyWallCorner', 'partyWallRecess', 'partyWallStep'] as const)
+]
 /** How wide a strip of window loses as much as each junction: ψ over the mean Uw of the house. */
 function seamsOf({ shape, envelope }: ShapedHouse): Seams {
   const { windowTypes, junctions } = envelope,
@@ -98,8 +111,14 @@ function seamsOf({ shape, envelope }: ShapedHouse): Seams {
     area = bays.reduce((sum, bay) => sum + bay.area, 0),
     mean = bays.reduce((sum, bay) => sum + (bay.u ?? NaN) * bay.area, 0) / area
   if (!(mean > 0)) return {}
-  const drawn = ['wallFloor', 'wallRoof', 'intermediateFloor', 'outsideCorner', 'insideCorner'] as const
-  return Object.fromEntries(drawn.flatMap(kind => (junctions[kind] ? [[kind, junctions[kind].psiValue / mean]] : [])))
+  const { garage, sunspace, levels } = shape,
+    below = (heightM: number | undefined) => heightM !== undefined && heightM < levels[0].heightM - 1e-6,
+    psi: Partial<Record<Seam, number | undefined>> = {
+      ...Object.fromEntries(named.map(kind => [kind, junctions[kind]?.psiValue])),
+      garageTop: below(garage?.heightM) ? junctions.garageEdge?.psiValue : undefined,
+      sunspaceTop: below(sunspace?.heightM) ? junctions.sunspaceEdge?.psiValue : undefined
+    }
+  return Object.fromEntries(Object.entries(psi).flatMap(([kind, value]) => (value ? [[kind, value / mean]] : [])))
 }
 function readPlan(run: NeedRun): Plan | undefined {
   const own = isDescribed(run.inputs) ? describedBy(run.inputs) : undefined,
