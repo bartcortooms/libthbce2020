@@ -1,10 +1,11 @@
 // A study on screen: what its file says of the three figures, our calculation of the same house beside it, what the
 // house is made of, and why a figure of ours is not there. The two sources are named wherever a figure of theirs stands.
+import { wholeOf } from './home-words.ts'
 import { example } from './example-house.ts'
 import { bioclimaticDeclaration, siteOf, teachingClimate } from '../../dist/index.js'
 import { h } from './live.ts'
 import { fold } from './controls.ts'
-import { L, fixed, n } from './i18n.ts'
+import { L, fixed, n, upper } from './i18n.ts'
 import { palette } from './color.ts'
 import { prepare } from './compile.ts'
 import { asOne, computed, digits, figuresOf, names, tightest } from './figures.ts'
@@ -182,7 +183,7 @@ export function studyLead() {
         'div.studySays',
         h('h2', titleOf(fig, now.file)),
         h('p', meaningOf(fig, now.file)),
-        homesTogether(now.study, isOurs(fig))
+        homesTogether(now.study, fig, isOurs(fig))
       ),
       twoOf(fig, now.file)
     )
@@ -256,7 +257,7 @@ export function studyPicture(fig: Exclude<Figure, 'bbio'>) {
     'section.studyOnly',
     h('h2', titleOf(fig, file)),
     h('p', meaningOf(fig, file)),
-    homesTogether(study, false),
+    homesTogether(study, fig, false),
     printedHere
       ? bars(barsOf(fig, file, true)[0])
       : h(
@@ -288,7 +289,8 @@ function madeOf({ last }: OpenedStudy) {
     net = unfold(last.declaration),
     [zone] = building.zones
   if (!net) return null
-  const home = ofExample(),
+  const its = ofExample(),
+    home = wholeOf(last.declaration),
     walls = (item: Unfolded) => together(item.sides.map(({ wall }) => wall)),
     glass = windowsOf(net),
     towards = net.sides
@@ -314,19 +316,19 @@ function madeOf({ last }: OpenedStudy) {
         )
       : null
   return [
-    h('h3', L('De quoi elle est faite', 'What it is made of')),
+    h('h3', L(`De quoi ${home.it} est fait${home.e}`, 'What it is made of')),
     h(
       'figure.net',
       drawUnfolded(net, {
         size: [300, 190],
         paint: id => (id.startsWith('window') ? palette.opening : palette.raised),
-        label: L('Les surfaces de la maison, dépliées', 'The surfaces of the house, unfolded')
+        label: L(`Les surfaces ${home.of}, dépliées`, `The surfaces ${home.of}, unfolded`)
       }),
       h(
         'figcaption',
         L(
-          'La maison dépliée : murs, fenêtres, toit et sol à la même échelle. Le fichier ne contient pas de plan.',
-          'The house unfolded: walls, windows, roof and floor on one scale. The file holds no plan.'
+          `${upper(home.the)} déplié${home.e} : murs, fenêtres, toit et sol à la même échelle. Le fichier ne contient pas de plan.`,
+          `${upper(home.the)} unfolded: walls, windows, roof and floor on one scale. The file holds no plan.`
         )
       )
     ),
@@ -335,10 +337,10 @@ function madeOf({ last }: OpenedStudy) {
       h('thead', h('tr', h('th'), h('th', 'm²'), h('th', 'U'), h('th', L('exemple', 'example')))),
       h(
         'tbody',
-        row(L('Murs', 'Walls'), walls(net), walls(home), behind),
-        row(L('Toit ou plafond', 'Roof or ceiling'), net.roof, home.roof),
-        row(L('Sol', 'Floor'), net.floor, home.floor),
-        row(L('Fenêtres', 'Windows'), glass, windowsOf(home), towards.join(' · ')),
+        row(L('Murs', 'Walls'), walls(net), walls(its), behind),
+        row(L('Toit ou plafond', 'Roof or ceiling'), net.roof, its.roof),
+        row(L('Sol', 'Floor'), net.floor, its.floor),
+        row(L('Fenêtres', 'Windows'), glass, windowsOf(its), towards.join(' · ')),
         h(
           'tr',
           h('th', { scope: 'row' }, L('Fuites d’air', 'Air leaks'), h('small', 'Q4Pa-surf, m³/(h·m²)')),
@@ -369,8 +371,8 @@ function whyTwo(study: OpenedStudy, file: RseeFileResults) {
       h(
         'p',
         L(
-          `De notre calcul. Ce fichier décrit la maison, mais ne donne pas le ${short} que l’étude a trouvé. `,
-          `From our calculation. This file describes the house but does not give the ${short} that the study found. `
+          `De notre calcul. Ce fichier décrit ${wholeOf(study.last.declaration).the}, mais ne donne pas le ${short} que l’étude a trouvé. `,
+          `From our calculation. This file describes ${wholeOf(study.last.declaration).the} but does not give the ${short} that the study found. `
         ),
         toRead(readTitle())
       )

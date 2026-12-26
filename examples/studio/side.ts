@@ -1,10 +1,11 @@
 // Beside the picture: the settings of the house, one of them with its choices, and the change on trial. On a phone they
 // open as a sheet from the bottom bar, under the picture.
+import { wholeOf } from './home-words.ts'
 import { isExample } from './example-house.ts'
 import { el } from './dom.ts'
 import { h, show } from './live.ts'
 import { cross } from './controls.ts'
-import { L } from './i18n.ts'
+import { L, upper } from './i18n.ts'
 import { state, go, change, startOf } from './store.ts'
 import { settingsOf, titles } from './options.ts'
 import { look } from './effects.ts'
@@ -24,7 +25,10 @@ import type { Inputs } from './types.ts'
 
 const toDeclaration = (kind: string, words: string) =>
   h('button', { type: 'button', class: kind, onclick: () => go({ sheet: 'json' }) }, words)
-const studyName = () => L('La maison de l’étude', 'The house of the study')
+const studyName = () => {
+  const { the } = wholeOf(studyOnScreen()?.study.last.declaration)
+  return upper(the) + L(' de l’étude', ' of the study')
+}
 /** The visitor's own weather, and the way back to that of the page. */
 const weatherNote = (inputs: Inputs) =>
   inputs.climate === 'csv'

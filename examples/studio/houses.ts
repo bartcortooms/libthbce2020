@@ -1,5 +1,6 @@
 // The houses in words: their names, what they are, the list of them, and the notes in the corner when one was removed, found
 // again or cannot be kept.
+import { flatsOf } from './home-words.ts'
 import { example, isExample } from './example-house.ts'
 import { el } from './dom.ts'
 import { useEffect, useRef, useState } from 'preact/hooks'
@@ -285,10 +286,13 @@ const HouseList = ({ close }: { close: () => void }) => {
               )
             )
       )
+  const blocks = own.some(({ inputs }) => flatsOf(declare(inputs)) !== undefined)
   return h(
     'div.menu.houseList',
     h('ul', { 'aria-label': L('L’exemple', 'The example') }, row(first)),
-    own.length ? h('h3#own-houses', L('Vos maisons', 'Your houses')) : null,
+    own.length
+      ? h('h3#own-houses', blocks ? L('Vos bâtiments', 'Your buildings') : L('Vos maisons', 'Your houses'))
+      : null,
     own.length ? h('ul.ownHouses', { 'aria-labelledby': 'own-houses' }, own.map(row)) : null,
     h(
       'div.houseNew',
@@ -311,7 +315,13 @@ const HouseList = ({ close }: { close: () => void }) => {
       )
     ),
     own.length
-      ? h('p.keptHere', L('Gardée dans ce navigateur. Rien n’est envoyé.', 'Kept in this browser. Nothing is sent.'))
+      ? h(
+          'p.keptHere',
+          L(
+            `Gardé${blocks ? '' : 'e'} dans ce navigateur. Rien n’est envoyé.`,
+            'Kept in this browser. Nothing is sent.'
+          )
+        )
       : null
   )
 }
@@ -329,7 +339,7 @@ const HouseMenu = () => {
       portrait(house.inputs),
       h(
         'span',
-        h('span.unseen', L('La maison : ', 'The house: ')),
+        h('span.unseen', L('À l’écran : ', 'On screen: ')),
         h('b', called(house).short),
         h('small', shortNature(house))
       )
@@ -350,7 +360,7 @@ const HouseMenu = () => {
 export const houseSwitch = () =>
   h(
     'div.houses',
-    { role: 'group', 'aria-label': L('La maison', 'The house') },
+    { role: 'group', 'aria-label': L('Ce qui est affiché', 'What is on screen') },
     part(HouseMenu, { key: 'houses' }),
     alone()
       ? h(

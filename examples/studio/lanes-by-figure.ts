@@ -21,7 +21,7 @@ export function needLanes(
 ): Lane[] {
   return [
     {
-      title: full ? L('Dans la maison', 'In the house') : L('Ce jour-là', 'That day'),
+      title: full ? L('Dedans', 'Indoors') : L('Ce jour-là', 'That day'),
       unit: '°C',
       height: full && !narrow ? 142 : 130,
       lines: [

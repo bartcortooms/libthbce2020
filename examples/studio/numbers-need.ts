@@ -1,4 +1,5 @@
 // The calculation behind the pictures of Bbio.
+import { wholeOf } from './home-words.ts'
 import { onCompass } from './own.ts'
 import { replayBbio } from '../../dist/index.js'
 import { useState } from 'preact/hooks'
@@ -77,7 +78,11 @@ function ceiling(run: NeedRun, before: NeedRun | undefined) {
       was && Math.abs(was.value - max.value) > 0.005
         ? quietRow([L('avant le changement', 'before the change'), '', fixed(was.value)])
         : null,
-      row([L('Cette maison, sur l’année', 'This house, over the year'), '', ['− ' + fixed(values.bbio!), '.res']]),
+      row([
+        upper(wholeOf(run.house).this) + L(', sur l’année', ', over the year'),
+        '',
+        ['− ' + fixed(values.bbio!), '.res']
+      ]),
       roomRow(limits.bbio - values.bbio!, above.bbio, 2, [''])
     ],
     { source: articleOfMaxima() }
@@ -158,7 +163,7 @@ const partOfYear = (run: NeedRun, span: Span | Months) => {
 const everyMonth = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
 function monthly(run: NeedRun) {
   const { heatBudget: budget } = run.report,
-    names = pathNames(false),
+    names = pathNames(false, true, run.house),
     by = everyMonth.map(month => tally(budget, [month])),
     sums = Array(13).fill(0)
   const figures = (values: number[]) => [values.reduce((a, b) => a + b, 0), ...values],
@@ -213,8 +218,8 @@ export function yearOfNeed(run: NeedRun, before: NeedRun | undefined) {
         'The needs in the picture, divided by the area, then weighted: they add up to Bbio.'
       )
     : L(
-        `${upper(words)}, la maison fait **${percent(partOfYear(run, span))}** de son Bbio de l’année.`,
-        `${upper(words)} the house builds up **${percent(partOfYear(run, span))}** of its Bbio for the year.`
+        `${upper(words)}, ${wholeOf(run.house).the} fait **${percent(partOfYear(run, span))}** de son Bbio de l’année.`,
+        `${upper(words)} ${wholeOf(run.house).the} builds up **${percent(partOfYear(run, span))}** of its Bbio for the year.`
       )
   return page(
     rule,
@@ -447,7 +452,8 @@ function steps(run: NeedRun, before: NeedRun | undefined, hour: number) {
   const v = (key: keyof NeedCurves) => run.curves.need[key][hour],
     { area, rows, total, year } = bbioAccount(run, { from: hour, to: hour + 1 }),
     was = before && bbioAccount(before, { from: hour, to: hour + 1 }).total,
-    names = needNames()
+    names = needNames(),
+    home = wholeOf(run.house)
   const alone = v('alone'),
     hot = v('heating') > 0,
     cold = v('cooling') > 0,
@@ -462,20 +468,25 @@ function steps(run: NeedRun, before: NeedRun | undefined, hour: number) {
     const slope = watts / gap
     step(
       hot
-        ? L('Sans chauffage, la maison serait à', 'With no heating, the house would be at')
-        : L('Sans froid, la maison serait à', 'With no cooling, the house would be at'),
+        ? L(`Sans chauffage, ${home.the} serait à`, `With no heating, ${home.the} would be at`)
+        : L(`Sans froid, ${home.the} serait à`, `With no cooling, ${home.the} would be at`),
       '',
       at(alone)
     )
     step(
       hot
-        ? L(`Pour la tenir à ${n(to, 1)} °C, il manque`, `To hold it at ${n(to, 1)} °C, it is short of`)
-        : L(`Pour la tenir à ${n(to, 1)} °C, il y a en trop`, `To hold it at ${n(to, 1)} °C, it has too much by`),
+        ? L(`Pour ${home.held} tenir à ${n(to, 1)} °C, il manque`, `To hold it at ${n(to, 1)} °C, it is short of`)
+        : L(
+            `Pour ${home.held} tenir à ${n(to, 1)} °C, il y a en trop`,
+            `To hold it at ${n(to, 1)} °C, it has too much by`
+          ),
       hot ? `${n(to, 1)} − ${fixed(alone)}` : `${fixed(alone)} − ${n(to, 1)}`,
       at(gap)
     )
     step(
-      hot ? L('La remonter demande', 'Bringing it up takes') : L('La redescendre demande', 'Bringing it down takes'),
+      hot
+        ? L(`${upper(home.held)} remonter demande`, 'Bringing it up takes')
+        : L(`${upper(home.held)} redescendre demande`, 'Bringing it down takes'),
       `${n(gap, 4)} × ${n(slope, 1)}`,
       [n(watts, 0), unit('W')],
       L(`${n(slope, 1)} W par degré, à cette heure`, `${n(slope, 1)} W per degree, at this hour`)
@@ -485,7 +496,11 @@ function steps(run: NeedRun, before: NeedRun | undefined, hour: number) {
       high = v('coolTo'),
       short = alone < low,
       much = alone > high
-    step(L('Sans chauffage ni froid, la maison est à', 'With no heating or cooling, the house is at'), '', at(alone))
+    step(
+      L(`Sans chauffage ni froid, ${home.the} est à`, `With no heating or cooling, ${home.the} is at`),
+      '',
+      at(alone)
+    )
     step(
       short
         ? L(
@@ -599,8 +614,8 @@ export function hourOfNeed(run: NeedRun, before: NeedRun | undefined, hour: numb
   const group = record?.bbio?.groups[0]
   return page(
     L(
-      'Le besoin est l’écart entre la température que la maison prendrait seule et celle à tenir.',
-      'The need is the gap between the temperature the house would take on its own and the one to hold.'
+      `Le besoin est l’écart entre la température que ${wholeOf(run.house).the} prendrait seul${wholeOf(run.house).e} et celle à tenir.`,
+      `The need is the gap between the temperature ${wholeOf(run.house).the} would take on its own and the one to hold.`
     ),
     'even',
     [steps(run, before, hour), nodes(run, hour)],

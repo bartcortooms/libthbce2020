@@ -51,6 +51,8 @@ Each version says what it changes in **calculated results** and in **declaration
 In the Atelier:
 
 - **A study first says what was read of it**: which figures the page can calculate too, what is assumed, and what is not supported. It asks there for the settings of automatic shutters and for the permit date, when the file has none. The answers also serve the other houses of the file.
+- **A study of flats** can be opened. The page says how many flats there are and that its figures are those of the whole building. The pictures of DH and Cep show the average flat.
+- For homes described together, the need of Bbio is brought to one home before it stands beside the heating of Cep.
 - **DH and Cep of a study** have the pictures and the year of our own calculation, beside the figure and the ceiling of the file.
 - The bar of DH no longer says that 350 adds to Cep for a house with air conditioning. Its cooling is counted from what the machine uses, without an allowance.
 - On a phone the tab of energy says which value its ceiling judges, where Cep and Cep,nr differ. It gave a Cep with the ceiling of Cep,nr.
