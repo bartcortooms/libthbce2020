@@ -66,7 +66,7 @@ describe('a row of houses with the same equipment', () => {
     const unequal = importRseeEnergy(row(2).replace(/<Rat_em_e>0\.5</g, () => `<Rat_em_e>${[0.45, 0.55][part++]}<`))
     expect(unequal.blockers).toEqual([])
     expect(unequal.declaration.installation.components[0].system.emitter.outlets.map(item => item.areaShare)).toEqual([0.45, 0.55])
-    expect(blocked('<Qv_rep_base>60<', '<Qv_rep_base>70<')).toEqual(['VENTILATION_UNITS'])
+    expect(blocked('<Qv_rep_base>60<', '<Qv_rep_base>170<')).toEqual(['VENTILATION_VALUES'])
     expect(blocked('<nb_assembl>2<', '<nb_assembl>1<')).toEqual(['HOT_WATER_SYSTEM'])
     expect(blocked('<app_ecs>1<', '<app_ecs>9<')).toEqual(['HOT_WATER_VALUES'])
     expect(blocked('<Lvc>40<', '<Lvc>50<')).toEqual(['HEATING_EMITTERS'])

@@ -191,6 +191,16 @@ const byMessage: [test: RegExp, words: Refusal][] = [
         'This building reaches 15 m or more. The wind counts in another way there, and we cannot calculate it yet.'
       )
     ]
+  ],
+  [
+    /Espace_Tampon_Solarise/,
+    () => [
+      L('véranda ou autre espace vitré non chauffé', 'veranda or other glazed unheated space'),
+      L(
+        'Une paroi ou une baie de ce bâtiment donne sur une véranda ou un autre espace vitré non chauffé. Le soleil y entre, et nous ne savons pas encore lire un tel espace dans une étude.',
+        'A wall or a window of this building faces a veranda or another glazed unheated space. The sun enters it, and we cannot read such a space from a study yet.'
+      )
+    ]
   ]
 ]
 const refusalOf = (code: string | undefined, message = '') =>
