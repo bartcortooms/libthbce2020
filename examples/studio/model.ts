@@ -279,6 +279,8 @@ export interface Massing {
   screens?: Screen[]
   /** Joined houses that are not in line with ours. They can shade every wall. */
   beside?: { corners: Point[]; height: number }[]
+  /** The gables over an attic with open rooms behind them: they are wall up to the ridge. */
+  openGables?: readonly number[]
   /** The number of its first edge, for a volume that stands on another one. */
   first?: number
   /** An upper floor with walls of its own. Its edges and windows are counted on from those below. */
@@ -382,6 +384,7 @@ export function shapeMassing(shape: HouseShape): Massing {
       first,
       windows,
       joined: above.joined!.map(edge => edge + first),
+      openGables: above.openGables!.map(edge => edge + first),
       joinedSpan: new Map([...above.joinedSpan!].map(([edge, part]) => [edge + first, part]))
     },
     screens: [...main.screens!, ...above.screens!.map(screen => ({ ...screen, edge: screen.edge + first }))],
@@ -471,6 +474,17 @@ const lying = ({ windows = [], pitchDegrees }: HeatedGable, sides: HouseShape['s
       ...{ from: wallM + upM * flat, to: wallM + (upM + heightM) * flat, areaM2: widthM * heightM }
     }
   })
+/** The sides that lie wholly on an end of the open rooms. */
+function openGablesOf(outline: HouseShape['outline'], roof: HouseShape['roof']): number[] {
+  if (roof.kind !== 'UNHEATED_ATTIC' || !roof.openSlopes) return []
+  const { outline: part, ridgeAlong } = roof.openSlopes,
+    on = (p: { xM: number; yM: number }) => part.some(q => Math.hypot(p.xM - q.xM, p.yM - q.yM) < 0.006),
+    level = ridgeAlong === 'x' ? ('xM' as const) : ('yM' as const)
+  return outline.flatMap((a, i) => {
+    const b = outline[(i + 1) % outline.length]
+    return on(a) && on(b) && Math.abs(a[level] - b[level]) < 0.006 ? [i] : []
+  })
+}
 function volume({
   outline,
   sides,
@@ -516,6 +530,7 @@ function volume({
     rotation: rotationClockwiseDegrees,
     schematic: false,
     floors,
+    openGables: openGablesOf(outline, roof),
     joined: sides.flatMap(({ beyond }, i) => (beyond === 'OUTSIDE' ? [] : [i])),
     screens: sides.flatMap(({ obstacle }, edge) =>
       obstacle

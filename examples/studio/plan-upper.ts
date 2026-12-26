@@ -3,6 +3,7 @@
 import { L } from './i18n.ts'
 import {
   along,
+  indexOf,
   boxOf,
   cm,
   ends,
@@ -139,6 +140,12 @@ export function merge(plan: Plan, always = false) {
       [a, b] = ends(upper, i),
       home = plan.pts.findIndex((p, k) => same([p, plan.pts[next(k, plan.pts.length)]], [a, b]))
     if (home >= 0) plan.openings.push({ ...opening, wall: plan.walls[home].id })
+  }
+  // The rooms without a ceiling keep their gable.
+  if (plan.open) {
+    const [a, b] = ends(upper, Math.max(0, indexOf(upper, plan.open.wall))),
+      home = plan.pts.findIndex((p, k) => same([p, plan.pts[next(k, plan.pts.length)]], [a, b]))
+    if (home >= 0) plan.open.wall = plan.walls[home].id
   }
   if (!always)
     upper.pts.forEach((p, i) => {

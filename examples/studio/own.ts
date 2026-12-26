@@ -1,6 +1,7 @@
 // A house that a visitor describes. Only the answers that were given are kept: everything else is assumed here, from
 // them, and stays marked as such. From both comes a shape in metres, which the library measures and the pictures draw.
 // The plan that a visitor draws is an answer as well: it then holds the walls, and the windows once one is placed.
+import { openOf } from './plan-open.ts'
 import { declaredPergola, pergolaTrouble } from './plan-pergola.ts'
 import { sunspaceHeight, sunspacePitch, sunspaceTrouble } from './plan-sunspace.ts'
 import { declaredShades } from './shades.ts'
@@ -880,14 +881,28 @@ const besidesOf = (answers: Answers, { sides, outline }: Storey, corners: readon
       }
     }
   })
-const roofOf = ({ storeys, roof, pitch, width, depth }: Answers, windows: ShapeRoofWindow[]): HouseShape['roof'] =>
+const roofOf = (
+  { storeys, roof, pitch, width, depth }: Answers,
+  windows: ShapeRoofWindow[],
+  open: ReturnType<typeof openOf>
+): HouseShape['roof'] =>
   storeys === 'slopes'
     ? {
         ...{ kind: 'HEATED_GABLE', pitchDegrees: pitch, ridgeAlong: width >= depth ? 'x' : 'y' },
         ...(windows.length ? { windows } : {})
       }
     : roof === 'attic'
-      ? { kind: 'UNHEATED_ATTIC', pitchDegrees: pitch }
+      ? {
+          ...{ kind: 'UNHEATED_ATTIC', pitchDegrees: pitch },
+          ...(open
+            ? {
+                openSlopes: {
+                  outline: open.corners.map(([xM, yM]) => ({ xM, yM })),
+                  ridgeAlong: open.ridgeAlong
+                }
+              }
+            : {})
+        }
       : { kind: 'FLAT' }
 /** The windows in the slopes of a described house. */
 export const inSlopesOf = ({ roof }: HouseShape) => (roof.kind === 'HEATED_GABLE' ? (roof.windows ?? []) : [])
@@ -919,7 +934,7 @@ export function shapeOf(
     sides: besidesOf(answers, ground, corners, wallM),
     levels: levels as HouseShape['levels'],
     ...(levels.length > 1 ? { intermediateFloorM: floorM } : {}),
-    roof: roofOf(answers, roofWindows),
+    roof: roofOf(answers, roofWindows, plan && openOf(upperOf(answers, plan) ?? plan, plan.open)),
     ...(upper && lower
       ? {
           lowerRoof:

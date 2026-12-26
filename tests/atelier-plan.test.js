@@ -25,6 +25,8 @@ import {
   walked
 } from '../examples/studio/plan-house.ts'
 import { inSlope } from '../examples/studio/own-glass.ts'
+import { modelOf } from '../examples/studio/model-parts.ts'
+import { colouredRoofs } from '../examples/studio/colours.ts'
 import { pergolaTrouble } from '../examples/studio/plan-pergola.ts'
 import { describedMassing } from '../examples/studio/own-massing.ts'
 import { sunspaceTrouble } from '../examples/studio/plan-sunspace.ts'
@@ -860,6 +862,66 @@ describe('Ceiling fans', () => {
     )
     expect(moving.dh.value).toBeLessThan(still.dh.value)
     expect(moving.bbio.value).toBe(still.bbio.value)
+  })
+})
+
+describe('Rooms open up to the slopes', () => {
+  const walls = 'e1000k.n700k.w1000k.s700k_w35',
+    hollow = 'e1200k.n500k.w700k.n500k.w500k.s1000k_w35',
+    openings = '_gb0-600-240-215-0.w1-280-140-125-90',
+    own = (open, outline = walls) => ({ storeys: 'one', roof: 'attic', pitch: 35, plan: outline + open + openings }),
+    look = (...parts) => describedBy(describedInputs(own(...parts)))
+  it('is kept in the text of the plan', () => {
+    for (const text of ['_h1-500', '_h3-450~'])
+      expect(planText(readPlan(walls + text + openings))).toBe(walls + text + openings)
+    expect(() => readPlan(walls + '_h4-500' + openings)).toThrow()
+  })
+  it('stays with a plan of which nothing else is drawn', () => {
+    const start = describedBy(describedInputs({})),
+      plan = planBehind(start)
+    plan.open = { wall: plan.walls[1].id, far: 5 }
+    expect(describedBy(describedInputs(withPlan(start.own, plan))).surfaces.openSlopes).toBeDefined()
+  })
+  it('gives the library the part without a ceiling', () => {
+    const { surfaces } = look('_h1-500'),
+      // Between the walls: 4.65 m of 6.30 m wide, under slopes of 35°.
+      rise = 3.15 * Math.tan((35 * Math.PI) / 180),
+      { openSlopes: open } = surfaces
+    expect(open.floorM2).toBeCloseTo(4.65 * 6.3, 6)
+    expect(open.slopesM2).toBeCloseTo(2 * 4.65 * Math.hypot(3.15, rise), 6)
+    expect(open.addedVolumeM3).toBeCloseTo((4.65 * 6.3 * rise) / 2, 6)
+    expect(open.attics).toHaveLength(1)
+    expect(open.attics[0].wallM2).toBeCloseTo((6.3 * rise) / 2, 6)
+    expect(look('').surfaces.openSlopes).toBeUndefined()
+  })
+  it('begins at a gable only, and stays where one straight roof goes', () => {
+    const open = (...parts) => look(...parts).surfaces.openSlopes
+    // The front runs along the ridge.
+    expect(open('_h0-500')).toBeUndefined()
+    // The attic beside it keeps some room, or nothing is left of it.
+    expect(open('_h1-880').ridgeM).toBeCloseTo(8.5 - 0.35, 6)
+    expect(open('_h1-1000').attics).toEqual([])
+    // Over an L no farther than the inside corner, 7 m from the end of its wing.
+    expect(open('_h1-1000', hollow).ridgeM).toBeCloseTo(7 - 0.35, 6)
+  })
+  it('makes its gable a wall, and gives the roof a colour that counts', () => {
+    const triangles = open =>
+      modelOf(describedMassing(look(open))).pieces.filter(
+        ({ stuff, points }) => stuff === 'neutral' && points.length === 3
+      ).length
+    expect([triangles(''), triangles('_h1-500'), triangles('_h1-1000')]).toEqual([2, 1, 0])
+    expect(colouredRoofs(describedInputs(own(''))).main).toBe(false)
+    expect(colouredRoofs(describedInputs(own('_h1-500'))).main).toBe(true)
+  })
+  it('needs more heat than the same rooms under a ceiling', { timeout: 60000 }, async () => {
+    const [flat, part, whole] = await Promise.all(
+      ['', '_h1-500', '_h1-1000'].map(async open => {
+        const declared = declare(describedInputs(own(open)))
+        return (await simulate(compileShape(declared, teachingClimate(siteOf(declared))))).bbio.value
+      })
+    )
+    expect(part).toBeGreaterThan(flat)
+    expect(whole).toBeGreaterThan(part)
   })
 })
 

@@ -113,6 +113,7 @@ function describedPart(id: string) {
       'lower-roof': L('toit bas, plat', 'lower roof, flat'),
       'lower-ceiling': L('plafond sous le toit bas', 'ceiling under the lower roof'),
       'upper-roof': L('toit de l’étage', 'roof of the upper floor'),
+      'attic-wall': L('mur vers les combles', 'wall towards the attic'),
       'upper-ceiling': L('plafond de l’étage', 'ceiling of the upper floor'),
       'floor-unheated-garage': L('plancher au-dessus du garage', 'floor above the garage')
     }[tail ?? ''],

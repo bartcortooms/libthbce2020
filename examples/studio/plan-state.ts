@@ -1,5 +1,6 @@
 // The plan while it is being drawn: what is chosen on it, what is being pulled, and the way every change goes. A change is
 // made on a copy, checked, and given to the page as an answer about the house, like those of the form.
+import { settleOpen } from './plan-open.ts'
 import { settleBeside } from './plan-sunspace.ts'
 import { L } from './i18n.ts'
 import { draw, state } from './store.ts'
@@ -114,6 +115,7 @@ function changed(change: (floor: Floor, plan: Plan) => void, places: boolean): O
     floor.openings = floor.openings.filter(({ level }) => plan.placed.includes(level))
   if (plan.garage?.assumed) settleGarage(plan)
   settleBeside(plan, true)
+  settleOpen(plan)
   for (const floor of [plan, ...(plan.upper ? [plan.upper] : [])]) settleOpenings(floor, roomFor(answers, plan))
   // Before the plan is written: its text holds no place that is far from the house.
   checkPlan(plan, answers)

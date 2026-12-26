@@ -135,6 +135,12 @@ export interface Plane {
   /** The wider wing is the first one. */
   wing: 0 | 1
 }
+/** Whether an edge of the outline runs between these two corners. */
+export function isEdge(footprint: Point[], i: number, p: Point, q: Point) {
+  const near = (one: Point, other: Point) => Math.hypot(one[0] - other[0], one[1] - other[1]) < 1e-6,
+    [a, b] = [footprint[i], footprint[(i + 1) % footprint.length]]
+  return (near(a, p) && near(b, q)) || (near(a, q) && near(b, p))
+}
 /**
  * Two ridges over an L with one pitch: a hip over the outer corner, a valley over the inner one, and a gable at the end
  * of each wing. `u` runs from the outer corner along the wider wing, `w` along the other one.
@@ -396,10 +402,11 @@ export function scene(
     const wall = group('wall:' + (first + i), 'wall' + (guess?.walls?.has(first + i) ? ' guess' : ''))
     wall.dataset.edge = String(first + i)
     const peak: Corner | undefined = gableEnd(a, b) ? [lerp(a, b, 0.5), ridge!] : undefined
-    const outline = [P(a, 0), P(b, 0), P(b, height), ...(peak && !massing.attic ? [P(...peak)] : []), P(a, height)]
+    const lost = massing.attic && !massing.openGables?.includes(first + i)
+    const outline = [P(a, 0), P(b, 0), P(b, height), ...(peak && !lost ? [P(...peak)] : []), P(a, height)]
     face(wall, outline)
     // Above an unheated attic the gable is not a loss surface. It stays neutral and is not selectable.
-    const attic = peak && massing.attic ? [P(a, height), P(b, height), P(...peak)] : undefined
+    const attic = peak && lost ? [P(a, height), P(b, height), P(...peak)] : undefined
     if (attic) wall.append(s('path.unheated', { d: path(attic) }))
     const amount = shadeOf(n)
     shade(wall, [...outline.slice(0, 3), ...(attic ? [attic[2]] : []), outline.at(-1)!], amount)
@@ -423,9 +430,9 @@ export function scene(
     if (part) {
       const top = (at: number): Corner => [
           lerp(a, b, at / length),
-          peak && !massing.attic ? height + (ridge! - height) * (1 - Math.abs((2 * at) / length - 1)) : height
+          peak && !lost ? height + (ridge! - height) * (1 - Math.abs((2 * at) / length - 1)) : height
         ],
-        middle = peak && !massing.attic && part[0] < length / 2 && part[1] > length / 2 ? [top(length / 2)] : [],
+        middle = peak && !lost && part[0] < length / 2 && part[1] > length / 2 ? [top(length / 2)] : [],
         foot = part.map((at): Corner => [lerp(a, b, at / length), 0]),
         covered = [...foot, top(part[1]), ...middle, top(part[0])]
       layers.push(s('g.neutral', s('path.unheated', { d: path(covered.map(([p, z]) => P(p, z))) })))
@@ -515,11 +522,14 @@ export function scene(
       const { corners, down } = plane
       if (!down) {
         const n = away(corners[0][0], corners[1][0]),
-          node = s('g.neutral') as Part
+          open = massing.openGables?.find(edge => isEdge(footprint, edge - first, corners[0][0], corners[1][0]))
         if (n[1] >= 0) continue
-        const outline = corners.map(([p, z]) => P(p, z))
-        node.append(s('path.unheated', { d: path(outline) }))
+        const outline = corners.map(([p, z]) => P(p, z)),
+          node = open === undefined ? (s('g.neutral') as Part) : group('wall:' + open, 'wall')
+        if (open === undefined) node.append(s('path.unheated', { d: path(outline) }))
+        else face(node, outline)
         shade(node, outline, shadeOf(n))
+        if (open !== undefined) ring(node)
         layers.push(node)
         continue
       }

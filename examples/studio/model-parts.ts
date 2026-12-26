@@ -7,6 +7,7 @@ import {
   EAVES,
   normal,
   offset,
+  isEdge,
   overWings,
   PLINTH,
   PLINTH_DEPTH,
@@ -19,7 +20,7 @@ import { wingsOf } from './model.ts'
 import { along, inside, lengthOf, next, outward, prev } from './plan-house.ts'
 import { stepsOf, turns } from './plan-upper.ts'
 import { banksOf } from './soil.ts'
-import type { Corner, Plane } from './house-scene.ts'
+import type { Corner } from './house-scene.ts'
 import { edgeOf, type Bay, type Massing, type Point, type Screen, type Skylight } from './model.ts'
 import type { Floor } from './plan-house.ts'
 
@@ -207,7 +208,8 @@ function putWall(bench: Bench, massing: Massing, a: Point, b: Point, edge: numbe
     length = Math.hypot(b[0] - a[0], b[1] - a[1]),
     id = 'wall:' + edge,
     gable = isGable(massing, a, b),
-    climbs = gable && !attic ? ridge! - height : 0,
+    lost = attic && !massing.openGables?.includes(edge),
+    climbs = gable && !lost ? ridge! - height : 0,
     /** The wall from one place along it to another, under the gable. */
     part = (from: number, to: number): Vec[] => {
       const top = (u: number) =>
@@ -218,7 +220,7 @@ function putWall(bench: Bench, massing: Massing, a: Point, b: Point, edge: numbe
     [open, covered] = partsOf(massing, edge, length)
   // A wall against a heated neighbour loses nothing: it stays neutral, and cannot be pointed at.
   for (const [from, to] of covered) bench.add(undefined, 'neutral', part(from, to), way)
-  if (gable && attic)
+  if (gable && lost)
     bench.add(
       undefined,
       'neutral',
@@ -314,7 +316,7 @@ function putRoof(bench: Bench, massing: Massing, base: number) {
     more = guess?.roof ? { guess: true } : {}
   if (ridge === undefined)
     return bench.slab('roof', 'face', offset(footprint, EAVES, orient), base + height, base + height + SLAB, more)
-  if (footprint.length > 4) return putWings(bench, overWings(footprint, height, massing.pitch!), footprint, base, more)
+  if (footprint.length > 4) return putWings(bench, massing, base, more)
   const [xs, ys] = [0, 1].map(axis => footprint.map(point => point[axis])),
     across = ridgeAxis === 'x',
     [u, w] = across ? [xs, ys] : [ys, xs],
@@ -408,8 +410,10 @@ function tiles(bench: Bench, id: string, [a, b, c, d]: Corner[], holes: Vec[][] 
     for (let k = 0; k < ends.length; k += 2) bench.courses.push({ id, points: [on(ends[k]), on(ends[k + 1])] })
   }
 }
-function putWings(bench: Bench, planes: Plane[], footprint: Point[], base: number, more: Partial<Piece>) {
-  const { corner } = wingsOf(footprint)
+function putWings(bench: Bench, massing: Massing, base: number, more: Partial<Piece>) {
+  const { footprint, height, first = 0 } = massing,
+    planes = overWings(footprint, height, massing.pitch!),
+    { corner } = wingsOf(footprint)
   planes
     .filter(({ down }) => down)
     .forEach(({ corners }, i) =>
@@ -422,10 +426,11 @@ function putWings(bench: Bench, planes: Plane[], footprint: Point[], base: numbe
     )
   for (const { corners } of planes.filter(plane => !plane.down)) {
     const [p, q] = [corners[0][0], corners[1][0]],
-      way: Vec = p[0] === q[0] ? [p[0] - corner[0], 0, 0] : [0, p[1] - corner[1], 0]
+      way: Vec = p[0] === q[0] ? [p[0] - corner[0], 0, 0] : [0, p[1] - corner[1], 0],
+      open = massing.openGables?.find(edge => isEdge(footprint, edge - first, p, q))
     bench.add(
-      undefined,
-      'neutral',
+      open === undefined ? undefined : 'wall:' + open,
+      open === undefined ? 'neutral' : 'face',
       corners.map(([point, z]) => at(point, z + base)),
       way
     )
