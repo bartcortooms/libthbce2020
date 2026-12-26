@@ -264,7 +264,7 @@ tr > :first-child { text-align: left; padding-left: 0; }
 .variants > button:hover, .otherVariants > summary:hover { color: var(--ink); background: var(--track); } .variants .gone { color: var(--faint); }
 .variants > .here { background: var(--paper); color: var(--ink); font-weight: 500; box-shadow: inset 0 0 0 1px var(--edge); } .variants > .here[aria-pressed="true"] { box-shadow: inset 0 0 0 1.5px var(--accent); }
 .variants > .another { padding: 2px 10px; background: none; color: var(--accent); font-weight: 600; box-shadow: inset 0 0 0 1px var(--edge); }
-.otherVariants { flex: none; } .otherVariants .item { display: flex; justify-content: space-between; gap: 18px; } .otherVariants .menu { max-width: 340px; }
+.otherVariants { flex: none; } .otherVariants .menu .item:not([hidden]) { display: flex; justify-content: space-between; align-items: baseline; gap: 18px; } .otherVariants .menu { max-width: 340px; }
 .houses:has(> .correct) { flex-wrap: wrap; } .houses > .correct { flex: none; height: auto; min-height: 0; padding: 0; background: none; border: 0; color: var(--accent); font-size: var(--t-small); }
 .ofVariant { color: var(--ink); font-weight: 500; }
 
@@ -1083,7 +1083,7 @@ p.account { font-size: var(--t-small); color: var(--soft); margin-bottom: 10px; 
 @media (max-width: 959px) {
   .stageTop:has(> .variants) { flex-wrap: wrap; align-items: center; gap: 6px 8px; } .stageTop:has(> .variants) .stageSwitches { flex-basis: 100%; }
   .variants { margin: 0; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; } .variants > button { min-height: 40px; max-width: 200px; } .stageTop > .compare { flex: none; min-height: 40px; padding: 2px 12px; border-radius: var(--r-2); color: var(--accent); font-size: var(--t-small); font-weight: 500; box-shadow: inset 0 0 0 1px var(--edge); } .stageTop > .compare[aria-pressed="true"] { background: var(--accent); color: var(--paper); } .variants > .another { min-width: 40px; justify-content: center; }
-  [data-sheet="house"] .stageTop:has(> .variants) .stageSwitches { display: none; }
+  [data-sheet="house"] .stageTop:has(> .variants) .stageSwitches { display: none; } #image:has(> .gone) .stageSwitches { display: none; }
 }
 /* Over the settings of the example: the way to its plan. */
 .exampleActs { margin: 0 0 14px; }

@@ -171,9 +171,11 @@ function ask(setting: Offered | '') {
 const settingsName = () =>
   studyOnScreen()
     ? studyName()
-    : state.describing
-      ? L('Isolation et équipements', 'Insulation, equipment')
-      : L('Essayer un changement', 'Try a change')
+    : state.broken !== undefined
+      ? L('La variante', 'The variant')
+      : state.describing
+        ? L('Isolation et équipements', 'Insulation, equipment')
+        : L('Essayer un changement', 'Try a change')
 /** The way to the settings of a phone. */
 const toSettings = () =>
   h(

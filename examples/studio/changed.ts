@@ -40,24 +40,26 @@ import type { Child } from './dom.ts'
 
 const button = (words: string, act: () => void, key: string, title?: string) =>
   h('button.link', { type: 'button', 'data-key': key, onclick: act, title }, words)
-const item = (made: Change, undo: (made: Change) => void, more: Child = null) => {
+const item = (made: Change, undo: ((made: Change) => void) | undefined, more: Child = null) => {
   const { key, label, text, detail } = made
   return h(
     'li',
     { key, title: [label, text, detail].filter(Boolean).join(' · ') },
     h('span', h('b', label), ' ', text),
     more,
-    h(
-      'button',
-      {
-        type: 'button',
-        'aria-label': L('Annuler : ', 'Undo: ') + label,
-        title: L('Annuler ce changement', 'Undo this change'),
-        'data-key': 'undo-' + key,
-        onclick: () => undo(made)
-      },
-      '✕'
-    )
+    undo
+      ? h(
+          'button',
+          {
+            type: 'button',
+            'aria-label': L('Annuler : ', 'Undo: ') + label,
+            title: L('Annuler ce changement', 'Undo this change'),
+            'data-key': 'undo-' + key,
+            onclick: () => undo(made)
+          },
+          '✕'
+        )
+      : null
   )
 }
 /** The variant on screen: its name, what it changes, and what can become of it. */
@@ -66,7 +68,8 @@ const VariantBox = ({ name }: { name: string }) => {
     variant = variantHere()!,
     { id } = variant,
     house = houseItself(),
-    list = state.broken === undefined ? changesBetween(house.inputs, state.inputs) : [],
+    gone = state.broken !== undefined,
+    list = changesBetween(house.inputs, gone ? brokenInputs() : state.inputs),
     remove = () => removeVariant(id, L('Variante retirée : ', 'Variant removed: ') + name + '.')
   return h(
     'section.changes.variantBox',
@@ -78,7 +81,7 @@ const VariantBox = ({ name }: { name: string }) => {
           h('h2', { title: name }, name),
           menu('variant-more', 'more', h('span', { 'aria-label': L('Autres actions', 'More actions') }, '⋯'), [
             { key: 'variant-rename', name: L('Renommer', 'Rename'), act: () => rename(true) },
-            ...(isFull() || state.broken !== undefined
+            ...(isFull() || gone
               ? []
               : [
                   {
@@ -97,8 +100,8 @@ const VariantBox = ({ name }: { name: string }) => {
           list.map(made =>
             item(
               made,
-              takeBack,
-              list.length > 1 && canStandAlone(made.key)
+              gone ? undefined : takeBack,
+              !gone && list.length > 1 && canStandAlone(made.key)
                 ? h(
                     'button.link.apart',
                     {
@@ -114,10 +117,10 @@ const VariantBox = ({ name }: { name: string }) => {
             )
           )
         )
-      : state.broken === undefined
-        ? h('p', L('Rien n’a encore changé. Choisissez un réglage.', 'Nothing has changed yet. Choose a setting.'))
-        : null,
-    list.length
+      : gone
+        ? null
+        : h('p', L('Rien n’a encore changé. Choisissez un réglage.', 'Nothing has changed yet. Choose a setting.')),
+    list.length && !gone
       ? h(
           'div.changeActs',
           isOfExample()
