@@ -5,6 +5,7 @@ import process from 'node:process'
 import { Worker } from 'node:worker_threads'
 import { readFile, writeFile } from 'node:fs/promises'
 import { cssVariables } from './studio/color.ts'
+import { packYears } from './weather/pack.js'
 
 // The Atelier is TypeScript. Vite takes the types out for the page; here Node does, when it loads the modules it needs.
 const sourceOf = name => name + (name === 'lab' ? '.js' : '.ts')
@@ -104,23 +105,13 @@ const licences = await Promise.all(
     readFile('examples/studio/fonts/OFL-' + face + '.txt', 'utf8')
   )
 )
-// The open typical years stay gzipped in the page and are unpacked in the browser, one zone at a time.
+// The open typical years are packed in the page and opened in the browser, one zone at a time.
 const zones = Object.keys(JSON.parse(await readFile('examples/weather/provenance.json', 'utf8')))
 const sets = zones.flatMap(zone => [
   [zone + '.now', zone],
   ...['2c', '27c', '4c'].map(level => [zone + '.' + level, zone + '.' + level])
 ])
-const packed = Object.fromEntries(
-  await Promise.all(
-    sets.map(async ([key, file]) => [
-      key,
-      {
-        year: (await readFile('examples/weather/' + file + '.csv.gz')).toString('base64'),
-        summer: (await readFile('examples/weather/' + file + '.summer.csv.gz')).toString('base64')
-      }
-    ])
-  )
-)
+const packed = Object.fromEntries(sets.map(([key, file]) => [key, packYears(file)]))
 const weather = '<script id="open-weather" type="application/json">' + JSON.stringify(packed) + '</script>'
 // What others wrote and the page carries comes with its licence: the typefaces, and the libraries that draw the model and
 // keep its words and controls up to date.

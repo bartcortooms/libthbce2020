@@ -1,5 +1,6 @@
 // The year of the house that a visitor meets first. `build.js` calculates it with the code and weather of the page itself
 // and writes it into the page, so that the first picture is there at once and not after some seconds.
+import { gunzip, gzip, shuffle, unshuffle } from './bytes.ts'
 import { recognize } from './worker.ts'
 import type { AnnualReport, Curves, Run, Series } from './types.ts'
 
@@ -15,25 +16,7 @@ interface Packed {
   block: string
 }
 const hours = 8760
-/** Numbers that follow each other look alike in their first bytes: those bytes together make a much smaller file. */
-export function shuffle(values: Uint8Array) {
-  const count = values.length / 4,
-    out = new Uint8Array(values.length)
-  for (let i = 0; i < count; i++) for (let k = 0; k < 4; k++) out[k * count + i] = values[4 * i + k]
-  return out
-}
-export function unshuffle(values: Uint8Array) {
-  const count = values.length / 4,
-    out = new Uint8Array(values.length)
-  for (let i = 0; i < count; i++) for (let k = 0; k < 4; k++) out[4 * i + k] = values[k * count + i]
-  return out
-}
-const gzip = async (bytes: Uint8Array<ArrayBuffer>, by: CompressionStream | DecompressionStream) =>
-  new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(by)).arrayBuffer())
-async function unpack(text: string) {
-  const bytes = Uint8Array.from(atob(text), char => char.charCodeAt(0))
-  return unshuffle(await gzip(bytes, new DecompressionStream('gzip')))
-}
+const unpack = async (text: string) => unshuffle(await gunzip(text))
 /** A year as the text that `readOpening` reads. */
 export async function writeYear({ inputs, house, shell, report, curves }: Run): Promise<string> {
   const all = Object.entries(curves).flatMap(([figure, own]) =>
