@@ -98,7 +98,9 @@ In these three places the library does what a printed rule says, or takes one of
 
 ## Summer comfort
 
-Earlier experiments showed substantial disagreement in DH. The [comparison profiles](comfort-comparison.md) show how much DH depends on opaque solar factors, bridge exposure, ventilation mass flows and tank ambient. Their rules are our own hypotheses and prove nothing about the engine. The summer factor of opaque walls and the sun on thermal bridges work against each other, so a DH that agrees can hide both. The tender comparison covers Bbio only, so it does not show whether these differences recur in real projects.
+Earlier experiments showed substantial disagreement in DH. The [comparison profiles](comfort-comparison.md) show how much DH depends on opaque solar factors, bridge exposure, ventilation mass flows and tank ambient. Their rules are our own hypotheses and prove nothing about the engine. The summer factor of opaque walls and the sun on thermal bridges work against each other, so a DH that agrees can hide both.
+
+**Real studies do not settle it.** The DH of 26 results in four development studies, houses and flats, was compared with the one in their files. In two studies, with 13 results, DH is higher here as published, by 5 to 23 %. With the winter factor on the opaque walls all year (`hypotheses:opaque-sun`) all 13 are within 6 %, most of them within 2 %. In the third study, 11 houses are within 3 % as published. They become 3 to 8 % lower with that factor, also with the hypothesis for the bridges added. In the fourth, two buildings are lower here already, and more so with it. Automatic shutters of the houses use assumed settings. So the factor explains the largest gaps, and something else that is not found yet lowers DH here in the other two studies. The calculation stays as published: Eqs. 291 and 292 say that in Th-D the summer factor applies in the adaptive comfort period.
 
 The workbook itself can also matter. In H1c the conventional Th-D outdoor temperature is 1.095 K lower than Th-BC outside the heatwave interval. Keep the original values and apply the documented [site correction](climate.md) once.
 

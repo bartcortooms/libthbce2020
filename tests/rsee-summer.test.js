@@ -62,7 +62,7 @@ describe('reading what DH depends on from a study file', () => {
   })
 
   it('takes the default length of the hot-water pipes, 6 m for 80 m² (Eq. 1729)', () => {
-    const xml = syntheticRsee({ buildings: [{ exact: true, summer: true }] }).replace('<delta_lvc>1<', '<delta_lvc>0<')
+    const xml = syntheticRsee({ buildings: [{ exact: true, summer: true }] }).replace('<delta_lvc>0<', '<delta_lvc>1<')
     // The house has 100 m².
     expect(component(importRseeSummer(xml).declaration, 'hot-water').system.secondary.heatedPipeLength).toBeCloseTo(7.5, 12)
   })

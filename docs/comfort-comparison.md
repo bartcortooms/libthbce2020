@@ -68,6 +68,7 @@ Every rule below is our own hypothesis. A rule changes nothing in a house withou
 
 What stays as published:
 
+- **Homes.** The first two hypothesis profiles take houses and flats in one zone. The last takes individual houses only.
 - **Opaque surfaces.** The validation of inputs, the solar exposure and the cold-sky calculation. The hypotheses do not cover vegetated surfaces, and a house with one is refused.
 - **Bridges.** The cold-sky term of a simplified bridge stays zero. Horizontal incidence gives no ground-reflected term. Detailed bridges keep their declared orientations, masks and seasonal factors. When Sf-c and Sf-e are equal, `BRIDGE_WINTER_FACTOR` has no effect.
 - **Air.** The model still solves the pressure balance. Leakage, weather, the heat capacity of moist air, window opening and the moisture balance remain active. For an extracted volume rate Q in m³/h, the signed rate in kg/s is `−Q × 1.2 × 292 / (273 + Tprevious) / 3600`. The last profile requires a fixed ventilation system.
