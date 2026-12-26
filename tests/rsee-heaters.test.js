@@ -112,6 +112,16 @@ describe('several sorts of water heaters in one group of a study file (AMB-193)'
     expect(JSON.stringify(declaration)).not.toContain('MARKER')
   })
 
+  it('read an entered length of the pipes and the default for each sort (AMB-194)', () => {
+    // The first record says 1, the default: 6 m for 80 m² (Eq. 1729), here for 60 % of 400 m². The 12 m beside it do not count. The second says 0 and has 14 m.
+    const { declaration, blockers } = importRseeSummer(replaced(twoWaterHeaters(), '<delta_lvc>0<', '<delta_lvc>1<')), { system } = component(declaration, 'hot-water')
+    expect(blockers).toEqual([])
+    expect([system, ...system.others].map(({ secondary }) => secondary.heatedPipeLength)).toEqual([18 / 4, 14 / 4])
+    // The other way round: 6 m for 80 m² of 40 % of the floor, and the 12 m of the first.
+    const second = twoWaterHeaters().replace(/(<delta_lvc>0<.*?)<delta_lvc>0</s, '$1<delta_lvc>1<'), { system: other } = component(importRseeSummer(second).declaration, 'hot-water')
+    expect([other, ...other.others].map(({ secondary }) => secondary.heatedPipeLength)).toEqual([12 / 4, 12 / 4])
+  })
+
   it('give DH and Cep, with the consumption of each', async () => {
     const summer = await run(importRseeSummer(twoWaterHeaters()).declaration), { dh, cep, cepNr, finalEnergy } = await run(importRseeEnergy(twoWaterHeaters()).declaration)
     expect(summer.dh.status).toBe('computed')

@@ -186,7 +186,7 @@ if (declaration) {
 | Sequential and annual inertia | Kept. An annual exchange area of zero is accepted when the annual class adds no capacity (Eqs. 316 and 332) |
 | Type of bath or shower | Kept: showers only, an ordinary bath or a large one (§9.3) |
 | Several sorts of heat-pump tanks, or another number of equal tanks than homes | Kept: each sort with the taps and pipes on it (`WATER_HEATERS_OF_HOMES`). Equal tanks share the hot water of their homes equally (`TANKS_AND_HOMES`). The file must link every record of taps to its generation ([AMB-193](choices-equipment.md)) |
-| Hot-water tank and pipes in the heated volume | Kept: volume, loss coefficient by its status (§9.9.3, Eqs. 1766 to 1768), pipe length and diameter. A length left at the default is 6 m for 80 m² of useful area, or of living area in a file without one (Eq. 1729) |
+| Hot-water tank and pipes in the heated volume | Kept: volume, loss coefficient by its status (§9.9.3, Eqs. 1766 to 1768), pipe length and diameter. The file marks an entered length by 0 and the default by 1, the other way round from the text (AMB-194). The default is 6 m for 80 m² of useful area, or of living area in a file without one (Eq. 1729) |
 | Gas boiler for heating and hot water, without a tank | Kept when each home has the same one, condensing, in the heated volume: power, efficiencies, loss at rest and auxiliaries ([AMB-188](choices-equipment.md)). What it loses for hot water warms the home |
 | Shutters | The one set of solar factors in the file is used for winter and summer conditions |
 | **Heating** | **Represented** by one electric emitter, or beside a gas boiler by radiators at 40 °C without pipes. Heating is never authorised in the adaptive comfort period, and DH is only counted there |

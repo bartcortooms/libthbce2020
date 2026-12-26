@@ -243,12 +243,13 @@ function homesOfTaps({ records, homes, flats }: Reading, emitters: readonly XmlN
 
 /**
  * The length of all the pipes of one record. An entered length is that of each network of the record. The default is 6 m for 80 m²
- * of the useful area (Eq. 1729), which is the living area in a file without one.
+ * of the useful area (Eq. 1729), which is the living area in a file without one. The file counts the other way round from the text:
+ * delta_lvc is 1 for the default and 0 for an entered length (AMB-194).
  */
 function pipeLength({ records, homes, shab }: Reading, pipes: XmlNode | undefined, served: number, share: number) {
-  const entered = records.number(pipes, 'delta_lvc'), length = records.amount(pipes, 'l_vc_2nd_e'), networks = records.number(pipes, 'nb_dist_2nd_e')
-  if (entered === 0) return networks === 1 ? 6 * (records.amount(records.group, 'SU') || shab * homes) * share / 80 : undefined
-  return entered === 1 && length !== undefined && (networks === 1 || networks === served) ? length * networks : undefined
+  const usual = records.number(pipes, 'delta_lvc'), length = records.amount(pipes, 'l_vc_2nd_e'), networks = records.number(pipes, 'nb_dist_2nd_e')
+  if (usual === 1) return networks === 1 ? 6 * (records.amount(records.group, 'SU') || shab * homes) * share / 80 : undefined
+  return usual === 0 && length !== undefined && (networks === 1 || networks === served) ? length * networks : undefined
 }
 
 /** One record of taps with its pipes, for the homes that it serves. */
