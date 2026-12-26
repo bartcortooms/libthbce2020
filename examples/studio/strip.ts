@@ -83,7 +83,10 @@ interface Drag {
 
 export interface StripView {
   fig: Figure
-  layer: string
+  /** The name of the figure, over its band when there are others. */
+  name: string
+  /** The series to draw, one band each: the empty key is the figure itself. */
+  layers: readonly string[]
   run: Run
   before: Run | undefined
   delta: boolean
@@ -91,9 +94,40 @@ export interface StripView {
   onMove: (move: Partial<Moment>) => void
   /** What stands beside the widths, then under the year. */
   peaks: Child
-  /** The other series over the same year: with the year on a computer, under it on a phone. */
+  /** The other series over the same year: over the bands on a computer, so that they stay in place, under them on a phone. */
   others: Child
   foot: Child
+}
+/** One band of the year: a series, its name and key over it, and the hour that is pointed at. */
+interface Band {
+  layer: string
+  item: Reading
+  was: Reading | undefined
+  gap: number
+  painted: unknown[]
+  canvas: HTMLCanvasElement
+  name: HTMLElement
+  spot: HTMLElement
+  mark: HTMLElement
+  node: HTMLElement
+}
+const newBand = (layer: string): Band => {
+  const canvas = h('canvas', { 'aria-hidden': 'true' }),
+    spot = h('i.spot'),
+    mark = h('i.mark', { hidden: true }),
+    name = h('div.bandName')
+  return {
+    layer,
+    item: undefined!,
+    was: undefined,
+    gap: 0,
+    painted: [],
+    canvas,
+    name,
+    spot,
+    mark,
+    node: h('div.band', name, h('div.hours', canvas, mark, spot))
+  }
 }
 type Strip = ReturnType<typeof build>
 let strip: Strip | undefined
@@ -113,36 +147,52 @@ export function yearStrip(root: HTMLElement, view: StripView) {
 
 function build() {
   let view: StripView,
-    item: Reading,
-    was: Reading | undefined,
-    painted: unknown[] = [],
-    gap = 0,
+    bands: Band[] = [],
     drag: Drag | undefined,
     late: number | undefined
-  const canvas = h('canvas#year-band', { role: 'slider', tabindex: 0, 'aria-valuemin': 0, 'aria-valuemax': 8759 }),
-    clock = h('div.clock', { 'aria-hidden': 'true' }),
+  // The bands of the year. Together they are one slider: the frame goes through all of them.
+  const canvas = h('div#year-band.bands', {
+      role: 'slider',
+      tabindex: 0,
+      'aria-valuemin': 0,
+      'aria-valuemax': 8759
+    }),
+    clock = h('div.clocks', { 'aria-hidden': 'true' }),
     shades = [0, 1, 2].map(() => h('i.shade')),
     frames = [0, 1].map(() => h('i.frame')),
     grips = (['start', 'end'] as const).map(edge =>
       h('i.grip', { role: 'slider', tabindex: 0, 'data-edge': edge, 'aria-valuemin': 1, 'aria-valuemax': 365 })
     ),
-    dot = h('i.spot'),
+    line = h('i.line', { hidden: true }),
     veil = h('i.veil', { hidden: true }),
     sweep = h('i.sweep', { hidden: true }),
-    track = h('div.canvas', canvas, ...shades, veil, sweep, ...frames, dot, ...grips),
+    // As high as the year with one band: see first-screen.ts.
+    track = h('div.canvas', h('i.oneBand'), canvas, ...shades, line, veil, sweep, ...frames, ...grips),
     list = h('div.months'),
     head = h('div.timeHead'),
     others = h('div.others'),
     foot = h('div.stripFoot'),
-    node = h('section.strip', head, h('div.bandBody', clock, track), list, others)
+    node = h('section.strip', head, others, h('div.bandBody', clock, track), list)
 
   let unwrite: (() => void) | undefined
   function upTo(day: number | undefined) {
     veil.hidden = sweep.hidden = day === undefined
     if (day !== undefined) veil.style.left = sweep.style.left = left(day)
   }
-  const words = (i: number) =>
+  const words = ({ item }: Band, i: number) =>
     item.tip ? item.tip(i) : item.name + ' ' + n(item.read(i), item.digits) + ' ' + item.unit
+  /** The hour that is pointed at, marked in every band. */
+  function mark(i?: number) {
+    line.hidden = i === undefined || bands.length < 2
+    if (i !== undefined) line.style.left = left(legal(i)[0] + 0.5)
+    for (const band of bands) {
+      band.mark.hidden = i === undefined || bands.length < 2
+      if (i === undefined) continue
+      const [day, clock] = legal(i)
+      band.mark.style.left = left(day + 0.5)
+      band.mark.style.top = (100 * (clock + 0.5)) / 24 + '%'
+    }
+  }
   const across = (event: MouseEvent) => {
     const box = canvas.getBoundingClientRect()
     return (365 * (event.clientX - box.left)) / box.width
@@ -153,7 +203,9 @@ function build() {
     const day = heldIn(across(event), 365),
       { near, hour } = view.now
     if (coarse) return near ? rowOf(day, legal(hour!)[1]) : peakIn(view.run, view.fig, other => other === day)
-    const box = canvas.getBoundingClientRect()
+    // The band under the pointer, or the next one when the pointer is on a name.
+    const boxes = bands.map(band => band.canvas.getBoundingClientRect()),
+      box = boxes.find(({ bottom }) => event.clientY < bottom) ?? boxes.at(-1)!
     return rowOf(day, heldIn((24 * (event.clientY - box.top)) / box.height, 24))
   }
   const same = (move: Partial<Moment>) =>
@@ -205,7 +257,7 @@ function build() {
       x: event.clientX,
       from: across(event),
       moved: false,
-      coarse: event.pointerType === 'touch' || track.offsetHeight < 60,
+      coarse: event.pointerType === 'touch' || bands[0].canvas.offsetHeight < 60,
       edge: gripOf(event)?.dataset.edge as Edge | undefined,
       start: { near, period, hour },
       totals: !near
@@ -238,19 +290,28 @@ function build() {
     if (!moved || Object.keys(last).length) move(last)
   }
   for (const type of ['pointerup', 'pointercancel', 'lostpointercapture'] as const) track.addEventListener(type, stop)
+  /** What every band says of the hour that is pointed at. */
   function say(event: MouseEvent) {
     const i = at(event, false)
+    mark(i)
     tooltip(
       event,
       h(
         'div',
         h('b', stamp(i)),
-        h('div', words(i)),
-        was ? h('div.muted', L('avant ', 'before ') + n(was.read(i), item.digits) + ' ' + item.unit) : null
+        bands.map(band => [
+          h('div', band.layer || bands.length < 2 ? words(band, i) : view.name + ' · ' + words(band, i)),
+          band.was
+            ? h('div.muted', L('avant ', 'before ') + n(band.was.read(i), band.item.digits) + ' ' + band.item.unit)
+            : null
+        ])
       )
     )
   }
-  track.addEventListener('pointerleave', event => tooltip(event))
+  track.addEventListener('pointerleave', event => {
+    mark()
+    tooltip(event)
+  })
   for (const grip of grips)
     grip.addEventListener('keydown', event => {
       const { now, run, fig } = view,
@@ -292,7 +353,9 @@ function build() {
   })
 
   function monthRow() {
-    const totals = item.total ? byMonth(item) : undefined,
+    // Under several bands the totals would seem to be those of the last one: they stand under one alone.
+    const [{ item, was }] = bands as [Band],
+      totals = item.total && bands.length === 1 ? byMonth(item) : undefined,
       then = totals && was && byMonth(was),
       change = view.delta && then,
       small = slim(),
@@ -320,7 +383,7 @@ function build() {
           totals ? h(change ? 'em' : 'span', amount || '·') : null
         )
       }),
-      item.total && !small ? h('small', item.total) : null
+      totals && !small ? h('small', item.total) : null
     ]
   }
 
@@ -329,27 +392,70 @@ function build() {
     const chips = [...head.querySelectorAll<HTMLElement>('.peaks .jump')]
     while (chips.some(chip => chip.scrollWidth > chip.clientWidth + 1)) chips.pop()!.hidden = true
   }
+  /** What the colours of a band mean. */
+  function keyOf({ item, gap }: Band, max: number, change: boolean): Key[] {
+    if (!change) return item.key(max)
+    return [
+      [palette.less, L('moins qu’avant', 'less than before')],
+      [palette.more, L('plus qu’avant', 'more than before')],
+      [null, L('jusqu’à ', 'up to ') + n(gap, item.digits) + ' ' + item.unit]
+    ]
+  }
+  const titleOf = ({ item, layer }: Band) => item.name ?? (layer ? '' : view.name)
+  /** The bands that are asked for, painted where something changed. Gives the key of each. */
+  function drawBands() {
+    const { fig, layers, run, before, delta } = view,
+      several = layers.length > 1
+    if (layers.length !== bands.length || layers.some((layer, i) => layer !== bands[i].layer)) {
+      bands = layers.map(layer => bands.find(band => band.layer === layer) ?? newBand(layer))
+      canvas.replaceChildren(...bands.map(({ node }) => node))
+      mark()
+    }
+    node.dataset.several = String(several)
+    node.dataset.many = String(layers.length > 4)
+    node.style.setProperty('--bands', String(bands.length))
+    return bands.map(band => {
+      const item = (band.item = reading(fig, band.layer, run)),
+        was = (band.was = before && reading(fig, band.layer, before)),
+        max = most(item, was),
+        change = Boolean(delta && was),
+        picture = [fig, run, before, change, look()]
+      if (picture.some((part, i) => part !== band.painted[i]))
+        band.gap = paint(band.canvas, item, max, change ? was : undefined)
+      band.painted = picture
+      const key = keyOf(band, max, change)
+      band.name.hidden = !several
+      fill(band.name, several ? [h('b', titleOf(band)), legend(key)] : null)
+      return key
+    })
+  }
+  /** The hours of the day, beside each band. */
+  const clocks = () =>
+    bands.map(() =>
+      h(
+        'div.clock',
+        // A low band has room for two of them.
+        (bands.length > 1 ? [0, 12] : [0, 6, 12, 18]).map(o =>
+          h('span', { style: { top: (100 * o) / 24 + '%' } }, o + L(' h', ':00'))
+        )
+      )
+    )
   function update(next: StripView) {
     view = next
-    const { fig, layer, run, before, delta, now, onMove, peaks } = view,
+    const { now, onMove, peaks } = view,
       width = widthOf(now),
       small = slim(),
       { near, hour } = now
-    item = reading(fig, layer, run)
-    was = before && reading(fig, layer, before)
-    const max = most(item, was),
-      change = delta && was,
-      picture = [fig, layer, run, before, change ? 1 : 0, look()]
-    if (picture.some((part, i) => part !== painted[i])) gap = paint(canvas, item, max, change ? was : undefined)
-    painted = picture
+    const keys = drawBands(),
+      [first] = bands as [Band]
 
     const pieces = daysShown(now)
     frames.forEach((frame, i) => {
       frame.hidden = !pieces[i]
       if (!pieces[i]) return
-      const [first, end] = pieces[i]
-      frame.style.left = left(first)
-      frame.style.width = left(end - first)
+      const [from, end] = pieces[i]
+      frame.style.left = left(from)
+      frame.style.width = left(end - from)
       // The winter is one frame around the end of the year: it is open there.
       frame.dataset.open = pieces.length < 2 ? '' : i ? 'end' : 'start'
     })
@@ -376,11 +482,12 @@ function build() {
       grip.setAttribute('aria-valuenow', String(day + 1))
       grip.setAttribute('aria-valuetext', dayLabel(day))
     })
-    dot.hidden = !near
-    if (near) {
+    for (const { spot } of bands) {
+      spot.hidden = !near
+      if (!near) continue
       const [day, o] = legal(hour!)
-      dot.style.left = left(day + 0.5)
-      dot.style.top = (100 * (o + 0.5)) / 24 + '%'
+      spot.style.left = left(day + 0.5)
+      spot.style.top = (100 * (o + 0.5)) / 24 + '%'
     }
     canvas.setAttribute(
       'aria-label',
@@ -390,10 +497,11 @@ function build() {
       )
     )
     canvas.setAttribute('aria-valuenow', near ? hour! : 24 * shown.first)
-    canvas.setAttribute('aria-valuetext', timeWords(now) + (near ? ', ' + stamp(hour!) + ', ' + words(hour!) : ''))
-    clock.replaceChildren(
-      ...[0, 6, 12, 18].map(o => h('span', { style: { top: (100 * o) / 24 + '%' } }, o + L(' h', ':00')))
+    canvas.setAttribute(
+      'aria-valuetext',
+      timeWords(now) + (near ? ', ' + [stamp(hour!), ...bands.map(band => words(band, hour!))].join(', ') : '')
     )
+    clock.replaceChildren(...clocks())
     fill(list, monthRow())
     const step = (way: 1 | -1) =>
       h(
@@ -438,20 +546,18 @@ function build() {
       )
     )
     onlyWhole(head)
-    const key: Key[] = change
-      ? [
-          [palette.less, L('moins qu’avant', 'less than before')],
-          [palette.more, L('plus qu’avant', 'more than before')],
-          [null, L('jusqu’à ', 'up to ') + n(gap, item.digits) + ' ' + item.unit]
-        ]
-      : item.key(max)
     fill(others, small ? null : view.others)
     fill(
       foot,
       h(
         'div.bandHead',
-        h('b', item.name ?? L('Les 8 760 heures de l’année', 'The 8,760 hours of the year')),
-        legend(key),
+        // Several bands have their name and key over each.
+        bands.length > 1
+          ? null
+          : [
+              h('b', first.item.name ?? L('Les 8 760 heures de l’année', 'The 8,760 hours of the year')),
+              legend(keys[0])
+            ],
         // On a computer a change adds no row under the year.
         small ? null : view.foot,
         h(
@@ -461,7 +567,12 @@ function build() {
       ),
       small ? h('div.peaks', peaks) : null,
       small ? [view.foot, view.others] : null,
-      h('p.bandNote', item.note ?? '')
+      bands.length > 1
+        ? h(
+            'ul.bandNotes',
+            bands.filter(({ item }) => item.note).map(band => h('li', h('b', titleOf(band)), ' ', band.item.note))
+          )
+        : h('p.bandNote', first.item.note ?? '')
     )
   }
   return {

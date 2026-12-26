@@ -8,7 +8,7 @@ import { begin, canUndo, record, redo, undo, undoWords } from '../examples/studi
 import { abandon, accept, adopt, putBack, removeHouse, rename, show } from '../examples/studio/house-list.ts'
 import { merged } from '../examples/studio/merge.ts'
 import { attempt, change, describe as answer, firstHouse, go, state } from '../examples/studio/store.ts'
-import { keepVariant, nameVariant, newVariant, removeVariant, showVariant } from '../examples/studio/variant-acts.ts'
+import { nameVariant, newVariant, removeVariant, showVariant } from '../examples/studio/variant-acts.ts'
 import { halt, listen } from '../examples/studio/worker.ts'
 
 const house = describedInputs({ width: 11 }),
@@ -28,7 +28,7 @@ beforeEach(() => {
   listen({ progress() {}, failed() {}, missing() {}, day() {}, ready() {} })
   Object.assign(state, { houses: [firstHouse()], house: 0, inputs: { ...example }, files: {}, run: undefined })
   Object.assign(state, { start: undefined, trial: undefined, variants: undefined, variant: undefined, told: undefined })
-  Object.assign(state, { removed: [], describing: false })
+  Object.assign(state, { removed: [], describing: false, broken: undefined, away: undefined, asking: false })
   begin()
 })
 afterEach(() => {
@@ -41,7 +41,6 @@ describe('One way back for everything', () => {
     act(() => open())
     act(() => attempt('wall', { wall: 0.1 }))
     act(() => attempt('wall', { wall: 0.36 }))
-    act(() => keepVariant())
     act(() => nameVariant(state.variant, 'Murs minces'))
     act(() => showVariant())
     act(() => answer(inputs => answers(inputs, { width: 13 })))
@@ -53,13 +52,12 @@ describe('One way back for everything', () => {
     expect(words).toEqual([
       'Annuler\u00a0: description',
       'Annuler\u00a0: le nom d’une variante',
-      'Annuler\u00a0: une autre variante',
       'Annuler\u00a0: murs',
       'Annuler\u00a0: murs',
       'Annuler\u00a0: une nouvelle maison'
     ])
     expect(state.houses.map(({ id }) => id)).toEqual([0])
-    for (let i = 0; i < 6; i++) redo()
+    for (let i = 0; i < 5; i++) redo()
     expect(own(state.inputs).width).toBe(13)
     expect(state.variants).toMatchObject([{ given: 'Murs minces', set: { wall: 0.36 } }])
   })

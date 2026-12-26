@@ -23,7 +23,10 @@ const sameBase = (a: Base, b: Base) =>
   (a.files === b.files || (a.inputs.climate !== 'csv' && b.inputs.climate !== 'csv')) &&
   a.inputs.own === b.inputs.own
 const textOf = ({ given, set, own }: Variant) => JSON.stringify([given, set, own])
-const sameVariants = (a: readonly Variant[] = [], b: readonly Variant[] = []) =>
+/** A variant that was only begun, without a change or a name, is none yet: it goes when something else is looked at. */
+const begun = (list: readonly Variant[] = []) =>
+  list.filter(({ given, set, own, files }) => given || own || files || Object.keys(set).length)
+const sameVariants = (a: readonly Variant[], b: readonly Variant[]) =>
   a.length === b.length &&
   a.every((item, i) => item.id === b[i].id && item.files === b[i].files && textOf(item) === textOf(b[i]))
 /** The changes on screen of a house that shows no variant. */
@@ -39,7 +42,7 @@ function same(a: House, b: House) {
     a.given === b.given &&
     sameBase(first, second) &&
     sameBase(loose(a, first), loose(b, second)) &&
-    sameVariants(a.variants, b.variants)
+    sameVariants(begun(a.variants), begun(b.variants))
   )
 }
 /** A house that was opened is no work of the visitor. One that they described, or copied, is. */
@@ -136,11 +139,17 @@ function nameIn(house: House, variant: Variant) {
   return titleOf(inputs, { ...inputs, ...variant.set })
 }
 function ofVariants(before: House, after: House): string[] {
-  const [a, b] = [before.variants ?? [], after.variants ?? []],
+  const [a, b] = [begun(before.variants), begun(after.variants)],
     gone = a.filter(item => !b.some(({ id }) => id === item.id)),
     come = b.filter(item => !a.some(({ id }) => id === item.id))
   if (gone.length) return [L('retirer la variante « ', 'remove the variant “') + nameIn(before, gone[0]) + L(' »', '”')]
-  if (come.length) return [L('une autre variante', 'another variant')]
+  if (come.length) {
+    // The first change makes the variant: the change is what the visitor did.
+    const { inputs } = itself(after),
+      first = [undefined, come[0].id].includes(before.variant),
+      list = first ? changesBetween(inputs, { ...inputs, ...come[0].set }) : []
+    return list.length === 1 ? labels(list) : [L('une autre variante', 'another variant')]
+  }
   return b.flatMap(item => {
     const was = a.find(({ id }) => id === item.id)!
     if (textOf(was) === textOf(item) && was.files === item.files) return []

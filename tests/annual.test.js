@@ -53,6 +53,19 @@ function checkResults(report) {
 }
 
 describe('one common house, three physical years', () => {
+  it('gives Bbio, then DH, before the rest of the year, equal to those of the report', async () => {
+    const seen = [], report = await simulate(house('electric'), {
+      onProgress: ({ mode, completed }) => { if (completed === 8760) seen.push(mode) },
+      onIndicator: early => seen.push(early)
+    })
+    const { limits } = report, short = ({ status, value, unit }) => ({ status, value, unit })
+    expect(seen).toEqual(['bbio', { bbio: short(report.bbio), limits }, 'dh', { dh: short(report.dh), limits }, 'thc'])
+    // It can judge what it gives, and changing it does not reach the report.
+    expect(distancesToMaxima(seen[1])).toEqual({ bbio: distancesToMaxima(report).bbio })
+    seen[1].bbio.value = 0
+    expect(report.bbio.value).toBeGreaterThan(0)
+    await expect(simulate(house('electric'), { onIndicator: true })).rejects.toThrow('onIndicator')
+  })
   it('replays each of 8,760 thermal balances and reconciles every comfort and energy hour', async () => {
     const progress = []
     const report = await simulate(house('electric'), { hours: 'all', onProgress: item => progress.push(item) })

@@ -1,6 +1,6 @@
 import { BBIO_DH_PRECISION_POLICY, compareIndicator, project, type ExactRegulatoryValue } from './method/core/regulatory/bbio-dh-precision.js'
 import { wattHours } from './method/utils/units.js'
-import { indicators, type Indicator, type Report } from './report.js'
+import { indicators, type EarlyReport, type Indicator, type Report } from './report.js'
 import type { MonthlyResults } from './recording.js'
 import type { BbioProfile } from './method/simulation/bbio-comparison.js'
 
@@ -38,7 +38,8 @@ interface Distance {
 }
 
 /** AMB-067. Use only the ceilings established for this report by the simulation. */
-export function distancesToMaxima(report: Report) {
+export function distancesToMaxima(report: Report | EarlyReport) {
+  const results: Partial<Pick<Report, 'cep' | 'cepNr'>> & EarlyReport = report
   const { maxima, dh, bbio } = report.limits
   const values: Partial<Record<Exclude<Indicator, 'finalEnergy'>, Distance>> = {}
 
@@ -46,7 +47,7 @@ export function distancesToMaxima(report: Report) {
     readonly exactThreshold: ExactRegulatoryValue
     readonly precisionPolicy: typeof BBIO_DH_PRECISION_POLICY
   }) {
-    const result = report[key]
+    const result = results[key]
     if (result?.status !== 'computed') return
     if (limit.precisionPolicy !== BBIO_DH_PRECISION_POLICY) throw new RangeError('Unexpected ' + key + ' precision policy.')
     if (!Number.isFinite(rawMaximum) || rawMaximum <= 0) throw new RangeError('Expected a finite positive ' + key + ' maximum.')
@@ -58,7 +59,7 @@ export function distancesToMaxima(report: Report) {
   }
 
   function energyDistance(key: 'cep' | 'cepNr', maximum: number) {
-    const result = report[key]
+    const result = results[key]
     if (result?.status !== 'computed') return
     const headroom = maximum - result.value
     if (!Number.isFinite(maximum) || !Number.isFinite(result.value) || !Number.isFinite(headroom)) {

@@ -1,6 +1,6 @@
 import { weatherFor } from './climate.js'
 import { planOf, type Study } from './study.js'
-import { indicators, measures, type Indicator, type Report, type RawIndicators } from './report.js'
+import { early, indicators, measures, type EarlyReport, type Indicator, type Report, type RawIndicators } from './report.js'
 import { extractionsOf, supplyOf } from './extractions.js'
 import { record, type Recording } from './recording.js'
 import { evaluateComposedResidential } from './method/authoring/residential-composed-evaluation.js'
@@ -16,6 +16,11 @@ export const version = '0.10.0'
 export interface SimulationOptions extends Recording {
   /** Omit to calculate all house indicators, or only Bbio for an envelope-only study. */
   readonly indicators?: readonly Indicator[]
+  /**
+   * A synchronous observer of a house: Bbio, then DH, each with the ceilings of the house as soon as its year is complete.
+   * They are those of the final report. What needs the last year, such as Cep, only comes with that report.
+   */
+  readonly onIndicator?: (result: EarlyReport) => void
 }
 
 const names: Record<Indicator, ResidentialIndicator> = {
@@ -67,7 +72,11 @@ export async function simulate(study: Study, options: SimulationOptions = {}): P
     throw new RangeError('The ledger requires bbio or dh.')
   }
   if (options.heatBudget === true && !requested.includes('bbio')) throw new RangeError('The heat budget requires bbio.')
+  const { onIndicator } = options
+  if (onIndicator !== undefined && typeof onIndicator !== 'function') throw new TypeError('onIndicator must be a function.')
   const { observations, finish } = record(options, requested)
+  if (onIndicator) observations.onOutcome = (which, { limits, ...results }) =>
+    onIndicator(structuredClone({ limits, ...early({ [which]: results[which] }) }))
   const { id, climate } = study
   const { kind, location, sources } = climate
   const metadata = { id, version, climate: { kind, location, sources } }

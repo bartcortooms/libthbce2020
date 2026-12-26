@@ -30,6 +30,7 @@ Each version says what it changes in **calculated results** and in **declaration
 
 ### Declarations and interface
 
+- `simulate` takes `onIndicator`: Bbio, then DH, each with the ceilings of the house as soon as its year is complete. Results do not change. The Atelier shows them while it calculates the rest. ([the options](docs/api.md#request-a-calculation))
 - `importRseeSummer` has new notes, `GAS_BOILER`, `BOILER_READING` and `RADIATORS_REPRESENTED`, and a new blocker, `BOILER_VALUES`. The note `UNEQUAL_HOMES` is gone.
 - `generationControl` of a gas boiler takes `NETWORK_FOLLOWING` too, and its `hydraulic` takes every `flowControl`, `temperatureControl` and `pumpControl` of a heat pump. The outdoor law takes entered temperatures only.
 - In an expanded declaration the hot-water emitter takes `MEAN_HOME_ECS_EMITTER`, with the `outlets` of each kind of home.
@@ -72,6 +73,7 @@ In the Atelier:
 - Opening the form for a new house and leaving it without an answer makes no house.
 - The list only says that a house is kept in the browser when it is. Else the house says so itself, and **Save** begins with the file.
 - When a house is open in two tabs, each keeps the variants that the other added. A change made in the other tab is announced, with the way back.
+- **Atelier:** several hourly series can stand under each other over the same year. The buttons for them are above the year now. Point at an hour and it is marked in every band, with all values together.
 
 ## 0.9.0
 
