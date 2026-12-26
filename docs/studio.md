@@ -25,7 +25,7 @@ Each figure is a calculation of its own, so the wait shows in the tabs: a thin l
 
 On a computer the picture, its sum and the whole year fit on the first screen, from 1280 × 720 and at 1024 × 768. So do the other series of the year, under it. On a low screen the words between them give way: they stand over the accounts, in **Le calcul · Calculation**. On a high screen the picture, the charts of some days and the hours of the year grow into the room there is.
 
-**The way back.** The Back button of the browser goes through the steps you took: the figure, the house, the picture or its calculation, the description of your house. The time and a choice in the list are not steps. The address names the step, such as `#/exemple/dh/calcul`.
+**The way back.** The Back button of the browser goes through the steps you took: the figure, the house, the picture or its calculation, the comparison, the description of your house. The time and a choice in the list are not steps. The address names the step, such as `#/exemple/dh/calcul`.
 
 Open **Marge minimale · Least headroom** (**Écarts et marges · Changes and headroom** after a change) to see distances to the ceilings, ordered by percentage of each ceiling. A house you describe has **Fiabilité · How reliable** in its place: how far such figures were from real studies, with a link to how that was found. The percentage stands beside the smallest one, because a smaller number of another unit can be a larger share. They use the calculation’s precision rules, so subtracting the rounded figures on screen can give a slightly different result. On a phone the three pictures of the year stand whole above the bar at the foot, and every picture comes before its explanation. The year waits there behind one line, **L’année entière · The whole year**, and opens when a part of it is asked for. The shortcuts to the peaks are under it. The line under the sum gives the smallest headroom as a share, and the amounts open from it. For a house you describe, how close the estimate is opens from the headline. The tabs give the ceiling in two words. The word **non officiel · unofficial** by the name leads to the origin and limits of the tool, on every screen. While you choose a setting there, the house stays in sight above the choices.
 
@@ -112,7 +112,7 @@ The page opens with an invented house: two storeys, 105 m², near Tours, with la
 
 It is described like one's own house, with every answer given. **Changer son plan · Change its plan** opens its plan and its questions, and the settings beside the picture do the rest. Its figures are not called an estimate, because nothing in it is assumed. When an answer is left open again, they are.
 
-A mark in its description says that it is the example. Files, links and a reload keep it. **Partir d’elle pour la vôtre · Start your own from it** makes a copy without the mark on the place of the visitor's house. **Reprendre l’exemple du début · Take the example from the start**, behind the arrow, brings it back as it opened.
+A mark in its description says that it is the example. Files, links and a reload keep it. **Partir d’elle pour la vôtre · Start your own from it** makes a copy without the mark, as a house of the visitor. After a change **En faire ma maison · Make it my house** does the same with the changes. **Reprendre l’exemple du début · Take the example from the start**, behind the arrow, brings it back as it opened.
 
 Until version 0.8.0 the page opened with a plain box of 76 m² with a flat roof, or one of four other shapes. Files and links that hold one of these open it with the same figures. The page does not offer them otherwise.
 
@@ -398,6 +398,30 @@ Another choice of the same setting takes the place of the first, and both are co
 | Heating | Cep | Without a heat pump every kWh is bought. With wood, Cep and Cep,nr part ways |
 | Solar panels | Cep | The allocation is hourly: a midday surplus does not cancel an evening purchase |
 
+### Variants of a house
+
+A variant is the same house with something else about it: a stove, thicker walls, other windows. Variants stand in one row under the house, **Telle quelle · As it is** first, and the list of houses has one line for all of them.
+
+- **Garder en variante · Keep as a variant** puts the changes on screen beside the house. **Mettre à jour la maison · Update the house** makes them part of it. **+** starts a variant from the house as it is. The example cannot be changed for good, so what is changed in it stands beside it at once, and **En faire ma maison · Make it my house** makes a copy.
+- **What is on screen is what you change.** With a variant on screen a setting, an answer or a wall of the plan is changed for that one only. With the house itself on screen it is changed for the house, and reaches every variant.
+- **Looking loses nothing.** Changes that nobody kept yet become a variant when another one is looked at. Removing a variant and choosing one can be undone while the note stands.
+- Without a name of its own a variant is called after what it changes.
+
+A variant is kept as what it changes and nothing more (`examples/studio/variants.ts`). When the house changes so that a variant can no longer be calculated with it, the variant stays, says why, and has no figures. If both draw another plan, the variant keeps its own.
+
+**Comparer · Compare** puts the house and its variants side by side, in the place of the picture:
+
+1. in words, which one does best on each figure and by how much, what it costs on another figure, and which one passes a ceiling that the house keeps
+2. the three figures of each, with the difference from the house and the ceiling. While no wood is bought Cep and Cep,nr are one value, and the nearer of their ceilings counts. Otherwise both have a row
+3. what each one changes
+4. where the difference comes from: the needs, the hours too hot, the DH in the climate of about 2050, the energy by use, and what is bought in a year
+
+A difference of at most 2 % is about the same, here as elsewhere on the page, and is not called a gain. The kWh are those of the conventional use, so nothing is said of a bill or a price. For an estimate no column is called above its ceiling in red: the differences are safer than each value. Automatic shutters give two years, as everywhere, and the differences are those of the year with the shutters that close often.
+
+The settings beside the table change the coloured column, and its figures follow. **Les réunir · Put them together** makes one variant of two, because two gains do not always add up. Where both change the same thing the page says which one counts, and where the method does not know the two together it says why.
+
+The page asks its workers for the results of every column first, then for the summers of 2050. A year without its hours gives everything in the table (`make-up.ts`). The table is made by `comparison.ts`, `comparison-rows.ts` and `comparison-view.ts`.
+
 ### The settings
 
 - **Place and climate**: see [below](#weather-and-records). Each place shows its ceilings under its figures. A shell also takes a permit date, which gives it a Bbio ceiling.
@@ -506,12 +530,12 @@ A file that cannot be opened is named, with the reason and what to do. Nothing o
 
 Every house keeps its own changes, trial and weather, and opening one never takes the place of another. Its drawing is made from its own walls, roof and windows, so it changes with the house. A study has no shape and gets a plain outline. Every house of the visitor has a pencil, **Renommer · Rename**, and a cross at the end of its row. With a mouse they show on the row that is pointed at and on the house on screen. Under that house stands **Modifier la description · Edit the description**. Without a name described houses are “Votre maison”, “Votre maison 2” and so on, and a file has its own name. A name that the visitor gave is also in the name of a saved file. ✕ takes a house off the list, and **Annuler · Undo** puts it back while the note stands. The example cannot be removed. Once it is changed, **Reprendre du début · Start it again** gives it back as it opens.
 
-A link or a file that holds a changed example is a house of its own. The same file, left as it was, is not opened twice. Beyond thirty houses, those that were opened longest ago leave the list, but never one with a name or with changes that are in no file. The settings are only those of the house on screen. Houses are not compared with each other: a comparison is one house before and after a change.
+A link or a file that holds a changed example is a house of its own. The same file, left as it was, is not opened twice. Beyond thirty houses, those that were opened longest ago leave the list, but never one with a name or with changes that are in no file. The settings are only those of the house on screen. Houses are not compared with each other: a comparison is one house before and after a change, or with [its variants](#variants-of-a-house).
 
 **Enregistrer · Save** keeps the house on screen or sends it:
 
 - **A link**, for the built-in houses and a described one, with the bundled weather. A link made from a copy on disk opens the online version.
-- **A file**, for every house. Link and file hold the settings, the starting house, the picture and the language, never results. The year is recalculated when opened. Weather files are not in it: the page asks for them again.
+- **A file**, for every house. Link and file hold the settings, the starting house, its variants, the picture and the language, never results. The year is recalculated when opened. Weather files are not in it: the page asks for them again.
 - **Data and technical formats**: the results of the year with the comparison, unrounded, the declaration as text to read, edit, copy or save, and the envelope in the [format of RE2020 tools](rsee.md#write-a-house-as-an-rsee), without equipment or results. A house with windows beside an inside corner cannot be written in that format, and the page says so.
 
 The record of one hour is saved where it is read, in the calculation of that hour.

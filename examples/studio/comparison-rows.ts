@@ -1,0 +1,210 @@
+// The rows of the comparison: the results against their ceilings, what differs between the houses, and what the results are
+// made of. The table around them is in comparison-view.ts.
+import { inWords } from './changes.ts'
+import { endsOf, warmer, warmerFigures } from './comparison.ts'
+import type { Column } from './comparison.ts'
+import { uses } from './curves.ts'
+import type { Child } from './dom.ts'
+import { between } from './ends.ts'
+import { useNames } from './energy.ts'
+import { digits, names, tightest } from './figures.ts'
+import { fixed, L } from './i18n.ts'
+import { direction } from './lessons.ts'
+import { h } from './live.ts'
+import type { Figures, Judged, MakeUp, Setting } from './types.ts'
+
+export const known = (column: Column) => endsOf(column)[0]
+/** One row: its name, and what stands in each column. */
+export interface Row {
+  key: string
+  label: Child
+  cells: Child[]
+  class?: string
+}
+
+// ---- The results
+/** The bar of a result. All of a row have one scale, so that they can be compared by eye. */
+function bar(value: number, limit: number | undefined, top: number, tone: string) {
+  const at = (x: number) => (100 * x) / top + '%'
+  return h(
+    'span.gauge',
+    { 'aria-hidden': 'true' },
+    h('i', { class: tone, style: { width: at(value) } }),
+    limit === undefined ? null : h('i.limit', { style: { left: at(limit) } })
+  )
+}
+/** The difference with the house, in words where it hardly shows. */
+function gap(value: number, house: number | undefined, places: number, own: boolean) {
+  if (own || house === undefined) return null
+  const way = direction(house, value)
+  if (Math.abs(value - house) < 0.5 * 10 ** -places) return h('small.gap', L('pareil', 'the same'))
+  return h('small.gap', { class: ['less', '', 'more'][way + 1] }, fixed(value - house, places, true))
+}
+const waiting = () => h('span.waiting', { title: L('Calcul en cours', 'Being calculated') }, '…')
+/** The ceiling that decides. While no wood is bought Cep and Cep,nr are one value, and the nearer of their two ceilings counts. */
+const judge = (item: Figures, key: Judged, joint: boolean) =>
+  joint && key === 'cep' ? tightest(item, 'cep') : { limit: item.limits[key], over: Boolean(item.over[key]) }
+export function results(columns: Column[], key: Judged, rough: boolean, joint: boolean): Row | undefined {
+  const all = columns.map(known),
+    { name, short, unit } = names()[key],
+    having = all.filter(item => item?.values[key] !== undefined) as Figures[]
+  if (!having.length && all.every(Boolean)) return
+  const top = 1.12 * Math.max(...having.flatMap(item => [item.values[key]!, judge(item, key, joint).limit ?? 0]), 1e-9),
+    least = Math.min(...having.map(({ values }) => values[key]!)),
+    // With two columns the difference says it.
+    marks =
+      columns.length > 2 && having.length === all.length && having.some(({ values }) => direction(least, values[key]!))
+  return {
+    key,
+    class: 'result',
+    label: [h('b', name), h('small', short + ', ' + unit)],
+    cells: columns.map((column, i) => {
+      const figures = all[i],
+        value = figures?.values[key]
+      if (column.why) return null
+      if (!figures) return waiting()
+      if (value === undefined) return h('small', L('pas calculé', 'not calculated'))
+      const { limit, over } = judge(figures, key, joint)
+      return [
+        h('span.amount', h('b', between(endsOf(column), key)), gap(value, all[0]?.values[key], digits[key], !i)),
+        bar(value, limit, top, rough ? 'plain' : over ? 'over' : ''),
+        h(
+          'small.said',
+          marks && !direction(least, value)
+            ? h('b.least', value === least ? L('le plus bas', 'lowest') : L('aussi bas', 'as low'))
+            : null,
+          limit === undefined
+            ? null
+            : h(
+                'span',
+                { class: over && !rough ? 'over' : '' },
+                (over && !rough ? L('dépasse ', 'above ') : L('plafond ', 'ceiling ')) + fixed(limit, digits[key])
+              )
+        )
+      ]
+    })
+  }
+}
+
+// ---- What each one changes
+export function differences(columns: Column[]): Row[] {
+  const [house] = columns,
+    keys = new Map<Setting, string>()
+  for (const { changes } of columns) for (const { key, label } of changes) keys.set(key, label)
+  return [...keys].map(([key, label]) => ({
+    key: 'set-' + key,
+    label,
+    cells: columns.map(({ inputs, changes, why }) => {
+      if (why) return null
+      const change = changes.find(item => item.key === key)
+      if (key === 'own') return change ? h('b', change.text) : h('span.same', '–')
+      const told = inWords(key, inputs)
+      if (change) return h('b', { title: change.detail }, told)
+      // A setting that went along with another one differs without being a change of its own.
+      return h(inWords(key, house.inputs) === told ? 'span.same' : 'b', told)
+    })
+  }))
+}
+
+// ---- Where the difference comes from
+/** What a row reads of a column: 'later' while it is still to come, nothing where there is none. */
+type Read = (makeUp: MakeUp, column: Column) => number | 'later' | undefined
+/** `plain`: more of it is neither good nor bad by itself. */
+function amounts(
+  columns: Column[],
+  key: string,
+  label: string,
+  { places = 0, plain = false }: { places?: number; plain?: boolean },
+  read: Read
+): Row | undefined {
+  const all = columns.map(column => {
+      const makeUp = known(column)?.makeUp
+      return makeUp ? read(makeUp, column) : 'later'
+    }),
+    [house] = all
+  if (columns.every(({ why }, i) => why || !all[i])) return
+  return {
+    key,
+    label,
+    class: plain ? 'plain' : '',
+    cells: columns.map(({ why }, i) => {
+      const value = all[i]
+      if (why) return null
+      if (value === 'later') return waiting()
+      if (value === undefined) return h('span.same', '–')
+      if (!i || typeof house !== 'number') return h('span.amount', fixed(value, places))
+      return h(
+        'span.amount',
+        { class: direction(house, value) ? '' : 'same' },
+        fixed(value, places),
+        Math.abs(value - house) < 0.5 * 10 ** -places ? null : gap(value, house, places, false)
+      )
+    })
+  }
+}
+/** What is bought. More than one energy adds up, and only the sum is more or less. */
+function purchases(columns: Column[]) {
+  const names = {
+      electricity: L('Électricité', 'Electricity'),
+      naturalGas: L('Gaz', 'Gas'),
+      wood: L('Bois', 'Wood')
+    },
+    carriers = Object.entries(names) as [keyof typeof names, string][],
+    met = carriers.filter(([carrier]) => columns.some(column => known(column)?.makeUp?.bought?.[carrier])),
+    several = met.length > 1
+  return [
+    ...met.map(([carrier, label]) =>
+      amounts(columns, 'buy-' + carrier, label, { plain: several }, ({ bought }) => bought && (bought[carrier] ?? 0))
+    ),
+    several
+      ? amounts(
+          columns,
+          'buy-all',
+          L('En tout', 'In all'),
+          {},
+          ({ bought }) => bought && Object.values(bought).reduce((sum, kwh) => sum + kwh, 0)
+        )
+      : undefined
+  ]
+}
+interface Group {
+  key: string
+  title: string
+  unit: string
+  rows: Row[]
+}
+/** What the results are made of, in the order of the results. */
+export function makeUps(columns: Column[]): Group[] {
+  const fine = { places: 1 },
+    group = (key: string, title: string, unit: string, rows: (Row | undefined)[]) => ({
+      ...{ key, title, unit },
+      rows: rows.filter(row => row !== undefined)
+    })
+  return [
+    group('needs', L('Les besoins', 'The needs'), L('points de Bbio', 'points of Bbio'), [
+      amounts(columns, 'need-heating', L('Chauffage', 'Heating'), fine, ({ need }) => need?.heating),
+      amounts(columns, 'need-cooling', L('Froid', 'Cooling'), fine, ({ need }) => need?.cooling),
+      amounts(columns, 'need-lighting', L('Éclairage', 'Lighting'), fine, ({ need }) => need?.lighting)
+    ]),
+    group('summer', L('L’été', 'The summer'), '', [
+      amounts(columns, 'hot', L('Heures trop chaudes', 'Hours too hot'), {}, ({ hot }) => hot),
+      amounts(columns, 'warmer', L('DH vers 2050, à +2,7 °C', 'DH around 2050, at +2.7 °C'), {}, (_, column) => {
+        const figures = warmerFigures(column)
+        return figures ? figures.values.dh : warmer(column) && 'later'
+      })
+    ]),
+    group('energy', L('L’énergie', 'The energy'), names().cep.unit, [
+      ...uses.map(use =>
+        amounts(columns, 'use-' + use, useNames()[use], fine, ({ energy }) => energy && (energy[use] ?? 0))
+      ),
+      amounts(
+        columns,
+        'use-allowance',
+        L('Forfait d’inconfort d’été', 'Allowance for summer discomfort'),
+        fine,
+        ({ energy }) => energy && (energy.allowance ?? 0)
+      )
+    ]),
+    group('bought', L('Ce qui est acheté', 'What is bought'), L('kWh par an', 'kWh a year'), purchases(columns))
+  ]
+}

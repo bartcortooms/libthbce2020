@@ -1,0 +1,279 @@
+// The variants of a house in the Atelier: what one stores, what becomes of it when the house changes, how it is written and
+// what a comparison concludes. No year is calculated here: the figures are given.
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { example } from '../examples/studio/example-house.ts'
+import { describedInputs } from '../examples/studio/model.ts'
+import { read, write } from '../examples/studio/own.ts'
+import { columnsNow, comparable, comparisonProbes, concluded } from '../examples/studio/comparison.ts'
+import { adopt, holdsWork, markSaved, openHouses, putBack, show } from '../examples/studio/house-list.ts'
+import { remember } from '../examples/studio/results.ts'
+import { attempt, change, describe as answer, firstHouse, state } from '../examples/studio/store.ts'
+import { readStudy, snapshot } from '../examples/studio/studies.ts'
+import {
+  isLoose,
+  joinVariants,
+  keepVariant,
+  makeItMine,
+  makeItTheHouse,
+  nameVariant,
+  newVariant,
+  removeVariant,
+  showVariant,
+  variantsNow
+} from '../examples/studio/variant-acts.ts'
+import { applied, clash, differenceOf, fitted, titleOf } from '../examples/studio/variants.ts'
+import { halt, listen } from '../examples/studio/worker.ts'
+
+const house = describedInputs({ width: 11 }),
+  own = inputs => read(inputs.own),
+  answers = (inputs, more) => ({ ...inputs, own: write({ ...own(inputs), ...more }) }),
+  names = () => columnsNow().map(({ name }) => name)
+/** A described house on screen, without a year. */
+function open(inputs = house) {
+  adopt({ origin: 'described', name: '', content: 'described', inputs, files: {} })
+}
+beforeEach(() => {
+  // Years are asked for and never come: nothing here waits for one.
+  listen({ progress() {}, failed() {}, missing() {}, day() {}, ready() {} })
+  Object.assign(state, { houses: [firstHouse()], house: 0, inputs: { ...example }, files: {}, run: undefined })
+  Object.assign(state, { start: undefined, trial: undefined, variants: undefined, variant: undefined, told: undefined })
+})
+afterEach(halt)
+
+describe('What a variant stores', () => {
+  it('is only what it changes, and gives the same house back', () => {
+    const inputs = answers({ ...house, wall: 0.1 }, { decided: ['wall'], frontGlass: 12 }),
+      stored = differenceOf(house, inputs)
+    expect(stored).toEqual({ set: { wall: 0.1 }, own: { frontGlass: 12, decided: ['wall'] } })
+    expect(applied(house, stored)).toEqual(inputs)
+  })
+  it('follows a correction to the house, and keeps what is its own', () => {
+    const stored = differenceOf(house, answers({ ...house, wall: 0.1 }, { decided: ['wall'] })),
+      later = answers({ ...house, roof: 0.06 }, { width: 13, decided: ['roof'] }),
+      made = applied(later, stored)
+    expect([made.wall, made.roof, own(made).width]).toEqual([0.1, 0.06, 13])
+    expect(own(made).decided.toSorted()).toEqual(['roof', 'wall'])
+  })
+  it('can take an answer away', () => {
+    const stored = differenceOf(answers(house, { frontGlass: 12 }), house)
+    expect(stored.own).toEqual({ frontGlass: null })
+    expect(own(applied(answers(house, { frontGlass: 9 }), stored)).frontGlass).toBeUndefined()
+  })
+  it('says why it does not go with the house any more', () => {
+    const base = { inputs: { ...house, fans: 'none' }, files: {} },
+      stove = { id: 1, set: { heat: 'pellet', water: 'heat-pump' } }
+    expect(fitted(base, stove).why).toBeUndefined()
+    expect(fitted({ ...base, inputs: { ...house, fans: 'large' } }, stove).why ?? '').not.toBe('')
+  })
+  it('is called after what it changes', () => {
+    expect(titleOf(house, { ...house, wall: 0.1 })).toBe('Murs\u00a0: isolation très forte')
+    expect(titleOf(house, { ...house, heat: 'gas' })).toMatch(/^Chaudière gaz/)
+    expect(titleOf(house, { ...house, wall: 0.1, roof: 0.06, glass: 0.9 })).toMatch(/\+ 2$/)
+    expect(titleOf(house, house)).toBe('Nouvelle variante')
+  })
+  it('clashes with another one only where both change the same thing differently', () => {
+    const keys = (a, b) => clash(house, { ...house, ...a }, { ...house, ...b }).map(({ key }) => key)
+    expect(keys({ wall: 0.1 }, { roof: 0.06 })).toEqual([])
+    expect(keys({ wall: 0.1 }, { wall: 0.1, roof: 0.06 })).toEqual([])
+    expect(keys({ wall: 0.1 }, { wall: 0.36 })).toEqual(['wall'])
+  })
+})
+
+describe('What is done with variants', () => {
+  it('keeps the changes on screen, and the house beside them', () => {
+    open()
+    attempt('wall', { wall: 0.1 })
+    expect(isLoose()).toBe(true)
+    keepVariant()
+    expect(isLoose()).toBe(false)
+    expect([state.inputs.wall, state.start.inputs.wall]).toEqual([0.1, house.wall])
+    showVariant()
+    expect([state.inputs.wall, state.variant]).toEqual([house.wall, undefined])
+    expect(names()).toEqual(['Telle quelle', 'Murs\u00a0: isolation très forte'])
+  })
+  it('loses nothing by looking at another one', () => {
+    open()
+    change({ wall: 0.1 })
+    keepVariant()
+    showVariant()
+    change({ roof: 0.06 })
+    showVariant(variantsNow()[0].id)
+    expect(variantsNow().map(({ set }) => set)).toEqual([{ wall: 0.1 }, { roof: 0.06 }])
+    expect(state.inputs.roof).toBe(house.roof)
+  })
+  it('changes the variant on screen and nothing else, its description included', () => {
+    open()
+    newVariant()
+    change({ wall: 0.1 })
+    answer(inputs => answers(inputs, { frontGlass: 12 }))
+    expect(variantsNow()[0]).toMatchObject({ set: { wall: 0.1 }, own: { frontGlass: 12 } })
+    showVariant()
+    expect(state.inputs).toEqual(house)
+  })
+  it('an answer about the house reaches every variant', () => {
+    open()
+    newVariant()
+    change({ wall: 0.1 })
+    const [{ id }] = variantsNow()
+    showVariant()
+    answer(inputs => answers(inputs, { width: 13 }))
+    showVariant(id)
+    expect([state.inputs.wall, own(state.inputs).width]).toEqual([0.1, 13])
+    expect([state.start.inputs.wall, own(state.start.inputs).width]).toEqual([house.wall, 13])
+  })
+  it('a variant becomes the house, the others stay on it, and that can be undone', () => {
+    open()
+    newVariant()
+    change({ wall: 0.1 })
+    newVariant()
+    change({ roof: 0.06 })
+    const [walls, roof] = variantsNow()
+    makeItTheHouse('', walls.id)
+    expect([state.variant, state.inputs.wall, state.inputs.roof]).toEqual([undefined, 0.1, house.roof])
+    showVariant(roof.id)
+    expect([state.inputs.wall, state.inputs.roof]).toEqual([0.1, 0.06])
+    showVariant()
+    makeItTheHouse('', roof.id)
+    putBack()
+    expect([state.inputs.roof, variantsNow().length]).toEqual([house.roof, 1])
+  })
+  it('puts two together, and takes one away with the way back', () => {
+    open()
+    newVariant()
+    change({ wall: 0.1 })
+    newVariant()
+    change({ roof: 0.06 })
+    joinVariants(...variantsNow())
+    expect(variantsNow()[2].set).toEqual({ wall: 0.1, roof: 0.06 })
+    removeVariant(state.variant, '')
+    expect([variantsNow().length, state.variant, state.inputs.wall]).toEqual([2, undefined, house.wall])
+    putBack()
+    expect([variantsNow().length, state.inputs.wall, state.inputs.roof]).toEqual([3, 0.1, 0.06])
+  })
+  it('leaves the example as it was when it is made a house of the visitor', () => {
+    change({ wall: 0.1 })
+    keepVariant()
+    newVariant()
+    change({ roof: 0.06 })
+    makeItMine()
+    expect(own(state.inputs).example).toBeUndefined()
+    expect([state.inputs.roof, state.inputs.wall, state.start]).toEqual([0.06, example.wall, undefined])
+    expect(variantsNow().map(({ set }) => set)).toEqual([{ wall: 0.1 }])
+    show(0)
+    expect(variantsNow().length).toBe(2)
+  })
+  it('counts as work, and looking at another variant does not', () => {
+    open()
+    expect(holdsWork(openHouses().at(-1))).toBe(false)
+    newVariant()
+    change({ wall: 0.1 })
+    const now = () => openHouses().find(({ id }) => id === state.house)
+    expect(holdsWork(now())).toBe(true)
+    markSaved()
+    showVariant()
+    expect(holdsWork(now())).toBe(false)
+    nameVariant(variantsNow()[0].id, 'Murs')
+    expect(holdsWork(now())).toBe(true)
+  })
+})
+
+describe('A house with variants in a file', () => {
+  it('comes back with its names, its values and the one that was on screen', () => {
+    open()
+    newVariant()
+    change({ wall: 0.1 })
+    nameVariant(state.variant, 'Murs du nord')
+    newVariant()
+    change({ heat: 'gas' })
+    const file = JSON.parse(JSON.stringify(snapshot(false))),
+      study = readStudy(file, false)
+    expect(study.variant).toBe(1)
+    expect(study.variants).toEqual([{ given: 'Murs du nord', set: { wall: 0.1 } }, { set: { heat: 'gas' } }])
+    expect([study.current.heat, study.reference.heat]).toEqual(['gas', house.heat])
+  })
+  it('is written as before where there is no variant', () => {
+    open()
+    expect(Object.keys(snapshot(false))).not.toContain('variants')
+  })
+  it('is refused where a variant is not one', () => {
+    open()
+    newVariant()
+    change({ wall: 0.1 })
+    const file = JSON.parse(JSON.stringify(snapshot(false))),
+      wrong = variant => () => readStudy({ ...file, variants: [variant] }, false)
+    expect(wrong({ set: { wall: 0.1 } })).not.toThrow()
+    for (const item of [
+      null,
+      {},
+      { set: { wall: 7 } },
+      { set: { nothing: 1 } },
+      { set: {}, given: '' },
+      { set: {}, more: 1 }
+    ])
+      expect(wrong(item)).toThrow()
+    expect(() => readStudy({ ...file, variant: 3 }, false)).toThrow()
+  })
+})
+
+describe('What a comparison concludes', () => {
+  const figures = (bbio, dh, cep, cepNr = cep) => ({
+    values: { bbio, dh, cep, cepNr },
+    limits: { bbio: 70, dh: 1250, cep: 75, cepNr: 55 },
+    over: { bbio: false, dh: false, cep: cep > 75, cepNr: cepNr > 55 },
+    makeUp: {}
+  })
+  /** The example with two variants of these results. */
+  function compared(first, second, third) {
+    remember(state.inputs, first)
+    change({ q4: 0.3 })
+    remember(state.inputs, second)
+    keepVariant()
+    newVariant()
+    change({ inertia: 1 })
+    remember(state.inputs, third)
+    return concluded(columnsNow())
+  }
+  it('names one that is best, or as good as any, on every figure', () => {
+    const { kind, one, winners } = compared(figures(50, 300, 40), figures(40, 250, 35), figures(49, 252, 41))
+    expect([kind, one.place]).toEqual(['one', variantsNow()[0].id])
+    expect(winners.find(({ fig }) => fig === 'dh').near.length).toBe(2)
+  })
+  it('says what the best on one figure costs on another', () => {
+    const { kind, prices } = compared(figures(50, 300, 40), figures(40, 420, 40), figures(50, 300, 35))
+    expect(kind).toBe('depends')
+    expect(prices.map(({ fig, from, to }) => [fig, from, to])).toEqual([['dh', 300, 420]])
+  })
+  it('counts the energy that is not renewable by itself once wood is bought', () => {
+    const { kind, winners } = compared(figures(50, 300, 50), figures(50, 300, 45), figures(50, 300, 60, 30))
+    expect(kind).toBe('depends')
+    expect(winners.map(({ fig }) => fig)).toEqual(['cep', 'cepNr'])
+  })
+  it('says when nothing beats the house, and when all are alike', () => {
+    expect(compared(figures(50, 300, 40), figures(60, 300, 45), figures(50, 350, 40)).kind).toBe('house')
+  })
+  it('does not call a difference that hardly counts a gain', () => {
+    expect(compared(figures(50, 300, 40), figures(49.5, 299, 39.9), figures(50, 301, 40.1)).kind).toBe('same')
+  })
+  it('names a ceiling that only the variant passes', () => {
+    const { passed } = compared(figures(50, 300, 40), figures(50, 300, 60), figures(45, 300, 40))
+    expect(passed.map(({ key, value, limit }) => [key, value, limit])).toEqual([['cepNr', 60, 55]])
+  })
+  it('has nothing to compare while a variant changes nothing, or cannot be calculated', () => {
+    newVariant()
+    expect(comparable(columnsNow()).length).toBe(1)
+    // The example has ceiling fans, which the method does not know beside a stove.
+    change({ heat: 'pellet', water: 'heat-pump' })
+    expect(columnsNow()[1].why).toBeTruthy()
+    expect(comparable(columnsNow()).length).toBe(1)
+  })
+  it('asks for the results of all before the summers of a warmer France', () => {
+    change({ q4: 0.3 })
+    const probes = comparisonProbes(columnsNow())
+    expect(probes.map(({ fig, parts }) => [fig, parts])).toEqual([
+      [undefined, true],
+      [undefined, true],
+      ['dh', undefined],
+      ['dh', undefined]
+    ])
+  })
+})

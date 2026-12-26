@@ -2,6 +2,7 @@ import { explainBalance, explainComfort, loadClimate, simulate, siteOf, teaching
 import { prepare } from './studio/compile.ts'
 import { curvesOf } from './studio/curves.ts'
 import { figuresOf, indicators } from './studio/figures.ts'
+import { makeUpOf } from './studio/make-up.ts'
 import { legal } from './studio/tools.ts'
 import type { Climate, ClimateInput, ClimateCsv, ClimateLocation, HourlyResults } from '../dist/index.js'
 import type { HourRecord, Order, Series, WorkerInput } from './studio/types.ts'
@@ -48,11 +49,10 @@ self.onmessage = async ({ data }: MessageEvent<Order>) => {
     if (data.type === 'probe') {
       // An annual run of a candidate change: figures and ceilings only, no hourly records.
       const climate = await climateFor(siteOf(data.house), data.thBC, data.thD)
+      const report = await simulate(prepare(data.house, climate), data.fig ? { indicators: indicators[data.fig] } : {})
       self.postMessage({
         type: 'probe',
-        figures: figuresOf(
-          await simulate(prepare(data.house, climate), data.fig ? { indicators: indicators[data.fig] } : {})
-        )
+        figures: data.parts ? { ...figuresOf(report), makeUp: makeUpOf(report) } : figuresOf(report)
       })
       return
     }

@@ -10,7 +10,8 @@ import { state } from './store.ts'
 import { isDrawn } from './time.ts'
 import { isRange, lengthOf } from './tools.ts'
 import { isDeclaration, isDescribed } from './house-kind.ts'
-import type { Figure, Inputs, Near, NumberSetting, Period, Setting, State } from './types.ts'
+import { applied, differenceOf, firstOf, fitted, settled } from './variants.ts'
+import type { Figure, Inputs, Near, NumberSetting, Patch, Period, Setting, State, Variant } from './types.ts'
 
 const format = 'atelier-thbce/2',
   oldFormat = 'atelier-thbce/1'
@@ -25,7 +26,15 @@ export interface Study {
   /** A season, a month, or days chosen freely. The whole year is not written, so that such a study stays readable by an earlier page. */
   period?: Exclude<Period, 'year'>
   language: Language
+  /**
+   * The variants of the house, each with only what it changes. Written when there is one. The house itself is then
+   * `reference`, or `current` where nothing else is on screen.
+   */
+  variants?: WrittenVariant[]
+  /** Which of them is `current`, from 0. */
+  variant?: number
 }
+export type WrittenVariant = Omit<Variant, 'id' | 'files'>
 const figures: Figure[] = ['bbio', 'dh', 'cep']
 // The views of the first format, as the figure and the distance that show the same thing now.
 const oldViews: Record<string, [Figure, Near]> = {
@@ -188,6 +197,52 @@ function periodOf({
 }
 const inYear = (hour: unknown) => Number.isInteger(hour) && (hour as number) >= 0 && (hour as number) < 8760
 
+const isName = (name: unknown) => typeof name === 'string' && name.length > 0 && name.length <= 60
+/** The settings of a house as a file has them: without the text of what it is not. */
+function plainly(input: Inputs) {
+  const values = Object.fromEntries(controls.map(key => [key, input[key]])) as unknown as Inputs
+  if (isDeclaration(input)) values.json = input.json
+  if (isDescribed(input)) values.own = input.own
+  return values
+}
+/** A variant as it is written: checked as the house that it makes of this one. */
+function readVariant(value: unknown, house: Inputs, fromLink: boolean): WrittenVariant {
+  const has = (key: string) => Object.hasOwn(Object(value), key),
+    keys = ['given', 'own'].filter(has)
+  exact(value as object, ['set', ...keys])
+  const { given, set, own } = value as WrittenVariant
+  check(!keys.includes('given') || isName(given))
+  check(set && typeof set === 'object' && Object.keys(set).every(key => Object.hasOwn(house, key)))
+  check(!keys.includes('own') || (own && typeof own === 'object' && isDescribed(house)))
+  const name = given === undefined ? {} : { given }
+  // The house can have changed since, so that this one does not go with it any more. It is kept, and says so.
+  if (fitted({ inputs: house, files: {} }, { id: 0, set, own }).why) {
+    checkLoose(set, house)
+    return { ...name, set, ...(own ? { own } : {}) }
+  }
+  return { ...name, ...differenceOf(house, readControls(plainly(applied(house, { set, own })), fromLink)) }
+}
+/** Of a variant that makes no house nothing can be calculated. Its values are at least of their kind. */
+const checkLoose = (set: Patch, house: Inputs) =>
+  check(
+    (Object.keys(set) as Setting[]).every(
+      key => ['string', 'number', 'boolean'].includes(typeof set[key]) && house[key] !== undefined
+    )
+  )
+function readVariants(value: Study, house: Inputs, fromLink: boolean): Pick<Study, 'variants' | 'variant'> {
+  if (!Object.hasOwn(value, 'variants')) {
+    check(!Object.hasOwn(value, 'variant'))
+    return {}
+  }
+  const { variants, variant } = value
+  check(Array.isArray(variants) && variants.length > 0 && variants.length <= 30)
+  check(!Object.hasOwn(value, 'variant') || (Number.isInteger(variant) && variant! >= 0 && variant! < variants.length))
+  return {
+    variants: variants.map(item => readVariant(item, house, fromLink)),
+    ...(variant === undefined ? {} : { variant })
+  }
+}
+
 /** A saved study, checked. The first format is still read: its values are kept, its view becomes the nearest one. */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- from a file or a link: this is where it is checked
 export function readStudy(value: any, fromLink: boolean): Study {
@@ -198,8 +253,12 @@ export function readStudy(value: any, fromLink: boolean): Study {
     const [figure, near] = oldViews[value.view as string]
     place = { figure, near, hour: near ? value.hour : null }
   } else {
-    const part = value && Object.hasOwn(value, 'period') ? ['period'] : []
-    exact(value, ['format', 'current', 'reference', 'figure', 'near', 'hour', 'language', ...part])
+    const has = (key: string) => (value && Object.hasOwn(value, key) ? [key] : []),
+      part = has('period')
+    exact(value, [
+      ...['format', 'current', 'reference', 'figure', 'near', 'hour', 'language'],
+      ...[...part, ...has('variants'), ...has('variant')]
+    ])
     check(
       value.format === format &&
         figures.includes(value.figure) &&
@@ -215,44 +274,72 @@ export function readStudy(value: any, fromLink: boolean): Study {
     }
   }
   check(['fr', 'en'].includes(value.language))
+  const current = readControls(value.current, fromLink),
+    reference = value.reference === null ? null : readControls(value.reference, fromLink)
   return {
     format,
-    current: readControls(value.current, fromLink),
-    reference: value.reference === null ? null : readControls(value.reference, fromLink),
+    current,
+    reference,
     ...place,
-    language: value.language
+    language: value.language,
+    ...readVariants(value, reference ?? current, fromLink)
   }
 }
 
+const writtenVariants = ({
+  variants = [],
+  variant
+}: Partial<Pick<State, 'variants' | 'variant'>>): Pick<Study, 'variants' | 'variant'> => {
+  if (!variants.length) return {}
+  const at = variants.findIndex(({ id }) => id === variant)
+  return {
+    variants: variants.map(({ given, set, own }) => ({ ...(given ? { given } : {}), set, ...(own ? { own } : {}) })),
+    ...(at < 0 ? {} : { variant: at })
+  }
+}
+/** The house on screen, with its variants as they are now. */
+const presentHouse = () => ({
+  ...state,
+  start: state.variants?.length ? firstOf(state) : state.start,
+  variants: settled(state).variants
+})
 export function snapshot(
   forLink: boolean,
-  session: Pick<State, 'inputs' | 'start' | 'fig' | 'near' | 'hour'> & { period?: Period } = state
+  session: Pick<State, 'inputs' | 'start' | 'fig' | 'near' | 'hour'> &
+    Partial<Pick<State, 'variants' | 'variant'>> & { period?: Period } = presentHouse()
 ): Study {
-  function capture(input: Inputs) {
-    const values = Object.fromEntries(controls.map(key => [key, input[key]])) as unknown as Inputs
-    if (isDeclaration(input)) values.json = input.json
-    if (isDescribed(input)) values.own = input.own
-    return values
-  }
   const study: Study = {
     format,
-    current: capture(session.inputs),
-    reference: session.start ? capture(session.start.inputs) : null,
+    current: plainly(session.inputs),
+    reference: session.start ? plainly(session.start.inputs) : null,
     figure: session.fig,
     near: session.near,
     hour: session.hour ?? null,
     ...periodOf(session),
-    language: language()
+    language: language(),
+    ...writtenVariants(session)
   }
   readStudy(study, forLink)
   if (new Blob([JSON.stringify(study, null, 2)]).size > maxBytes)
     throw new Error(L('La taille maximale est de 2 Mio.', 'The size limit is 2 MiB.'))
   return study
 }
-export const linkOf = () => prefix + encodeURIComponent(JSON.stringify(snapshot(true)))
+/** Longer addresses are cut by some programs on the way. */
+const longestLink = 8192
+export function linkOf() {
+  const link = prefix + encodeURIComponent(JSON.stringify(snapshot(true)))
+  if (link.length > longestLink)
+    throw new Error(
+      L(
+        'Cette maison et ses variantes sont trop longues pour un lien. Enregistrez plutôt un fichier.',
+        'This house and its variants are too long for a link. Save a file instead.'
+      )
+    )
+  return link
+}
 /** The study an address carries, undefined when it carries none. Throws when it cannot be read. */
 export function readLink(hash: string) {
   if (!hash.startsWith(prefix)) return undefined
-  check(hash.length <= 8192)
+  check(hash.length <= longestLink)
   return readStudy(JSON.parse(decodeURIComponent(hash.slice(prefix.length))), true)
 }

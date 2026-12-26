@@ -125,7 +125,8 @@ export function look(
   trial: Home | undefined,
   open: Offered | undefined,
   first: readonly Offered[],
-  last: Probe[] = []
+  last: Probe[] = [],
+  before: Probe[] = []
 ) {
   const { fig } = state,
     others = mains.filter(key => key !== fig),
@@ -136,6 +137,7 @@ export function look(
   ]
   want(
     [
+      ...before,
       ...(trial ? missingEnd(trial) : []),
       ...missingEnd(home),
       ...(open ? [...probesOf(open, home, fig, true), ...probesOf(open, home, undefined, true)] : []),

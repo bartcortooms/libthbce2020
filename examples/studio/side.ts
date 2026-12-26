@@ -14,6 +14,7 @@ import { backToList, panel } from './panel.ts'
 import { answerLine, attend, trialPanel, whyHere } from './trial.ts'
 import { studyOnScreen, studySide } from './study.ts'
 import { changeList } from './changed.ts'
+import { columnsNow, comparisonProbes } from './comparison.ts'
 import { exampleActs, isEstimate, ownSummary } from './own-form.ts'
 import { exampleChange } from './example-change.ts'
 import { rangeProbes } from './own-range.ts'
@@ -144,6 +145,8 @@ function keepChoiceInSight(box: Element) {
 function ask(setting: Offered | '') {
   if (!state.run) return
   const first = inOrder(state.fig)
+  // The table is on screen as a whole: its years come before those behind the list.
+  if (state.comparing) return look(state, undefined, setting || undefined, first, [], comparisonProbes(columnsNow()))
   if (setting) look(startOf(setting), state.trial ? state : undefined, setting, first)
   // The headline judges every figure of a described house by all it can still be.
   else

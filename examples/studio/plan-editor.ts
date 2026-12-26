@@ -63,6 +63,15 @@ function drawTop() {
               'It starts from your answers. In grey: what is assumed.'
             )
     ),
+    state.variant === undefined
+      ? null
+      : h(
+          'p.ofVariant',
+          L(
+            'Une variante est à l’écran : son plan change, celui de la maison reste.',
+            'A variant is on screen: its plan changes, that of the house stays.'
+          )
+        ),
     h(
       'button.primary.toYear',
       {

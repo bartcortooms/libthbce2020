@@ -1,5 +1,6 @@
 // The large picture: the chosen figure seen as a year, as three days or as one hour. The sum under it leads to the
 // figure, and the band of the year under both says when.
+import { renderComparison } from './comparison-view.ts'
 import { el, fill, h, tooltip } from './dom.ts'
 import { isValid, made, show } from './live.ts'
 import { L } from './i18n.ts'
@@ -168,6 +169,7 @@ function showCalculation(root: HTMLElement) {
 export function renderStage() {
   drawStage()
   if (!phone()) return
+  if (state.comparing) return
   for (const under of [uncounted(), state.describing ? null : detailsUnder()])
     if (under) el('image').append(...made(under))
 }
@@ -207,6 +209,13 @@ function drawStage() {
   root.dataset.narrow = isNarrow() as unknown as string
   document.body.dataset.describing = String(state.describing)
   document.body.dataset.drawing = String(state.describing && state.drawing)
+  document.body.dataset.comparing = String(state.comparing)
+  if (state.comparing) {
+    leave()
+    root.style.minHeight = ''
+    renderComparison(root)
+    return renderYear()
+  }
   if (state.describing && state.drawing) {
     leave()
     root.style.minHeight = ''

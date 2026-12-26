@@ -124,8 +124,19 @@ const readings: Partial<Record<Setting, (inputs: Inputs) => Reading>> = {
   filing: ({ filing }) => plain(filing || L('sans date', 'no date'))
 }
 const isMachine = (key: Setting): key is EquipmentKey => equipmentKeys.includes(key as EquipmentKey)
+/** In the list of choices a second pump is "the same" as the first one. By itself it says what it is. */
+const machineWords = (key: EquipmentKey, inputs: Inputs) =>
+  key === 'heat' && inputs.heat === 'floor'
+    ? L('pompe à chaleur air/eau, plancher chauffant', 'air-to-water heat pump, heated floor')
+    : equipmentWords(key, inputs)[0]
 const reading = (key: Setting, inputs: Inputs): Reading =>
-  isMachine(key) ? plain(equipmentWords(key, inputs)[0]) : (readings[key]?.(inputs) ?? plain(L('modifiée', 'edited')))
+  isMachine(key) ? plain(machineWords(key, inputs)) : (readings[key]?.(inputs) ?? plain(L('modifiée', 'edited')))
+
+/** What a setting is, in the fewest words. */
+export function inWords(key: Setting, inputs: Inputs) {
+  const { name, number, unit } = reading(key, inputs)
+  return name ?? [number, unit].filter(Boolean).join(' ')
+}
 
 /** How the shutters are worked is asked of the visitor's own house only. */
 export const shutterWords = ({ shutters, example }: Inputs) =>
@@ -298,11 +309,13 @@ function ownWords(before: Inputs, after: Inputs) {
         ? bare(a) === bare(b)
           ? L('avancées et joues des fenêtres', 'overhangs and fins of the windows')
           : L('plan', 'plan')
-        : key === 'front'
-          ? L('orientation', 'orientation')
-          : /(Beside|Away|Shift)$/.test(key)
-            ? L('ce qui est à côté', 'what stands beside it')
-            : L('réponses', 'answers')
+        : /Glass$/.test(key)
+          ? L('fenêtres', 'windows')
+          : key === 'front'
+            ? L('orientation', 'orientation')
+            : /(Beside|Away|Shift)$/.test(key)
+              ? L('ce qui est à côté', 'what stands beside it')
+              : L('réponses', 'answers')
     )
   return [...new Set(words)].join(', ')
 }

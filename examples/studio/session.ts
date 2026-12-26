@@ -3,10 +3,11 @@
 // written. When the storage is full or refused the page works without it, and says what a reload would lose.
 import { changesBetween } from './changes.ts'
 import { isExample } from './example-house.ts'
-import { firstMark, holdsWork, newId, openHouses, reopen, takeIn } from './house-list.ts'
+import { firstMark, holdsWork, newId, openHouses, reopen, takeIn, variantsOf } from './house-list.ts'
 import { isDeclaration, isDescribed } from './house-kind.ts'
 import { dropYear, keepYear } from './kept-year.ts'
-import { draw, firstHouse, firstOf, opening, state } from './store.ts'
+import { draw, firstHouse, opening, state } from './store.ts'
+import { firstOf } from './variants.ts'
 import { contentOf, jsonOf } from './rsee.ts'
 import { untouched } from './houses.ts'
 import { readStudy, snapshot } from './studies.ts'
@@ -50,10 +51,26 @@ interface Shelf {
 
 type Look = Pick<typeof state, 'fig' | 'near' | 'hour' | 'period'>
 function write(house: House, { fig, near, hour, period }: Look): Written {
-  const { id, origin, name, used, given, nth, content, inputs, study, brief, trial, opened, saved: mark } = house,
+  const {
+      id,
+      origin,
+      name,
+      used,
+      given,
+      nth,
+      content,
+      inputs,
+      study,
+      brief,
+      trial,
+      opened,
+      saved: mark,
+      variants,
+      variant
+    } = house,
     label = { id, origin, name, used, given, nth },
-    written = (now: Inputs, start?: House['start']) => snapshot(false, { inputs: now, start, fig, near, hour, period }),
-    saved = written(inputs, firstOf(house)),
+    written = (now: Inputs) => snapshot(false, { inputs: now, start: undefined, fig, near, hour, period }),
+    saved = snapshot(false, { inputs, start: firstOf(house), fig, near, hour, period, variants, variant }),
     tried = trial && { setting: trial.setting, on: written(trial.from) }
   if (!study) return { ...label, content, saved, start: opened, mark, trial: tried, brief }
   const { buildings, position, settings, last, example } = study
@@ -70,7 +87,8 @@ function write(house: House, { fig, near, hour, period }: Look): Written {
 /** A house as it is found again. Its years are to be calculated. */
 function read(written: Written): House {
   const { id, origin, name, used, given, nth, content = '', study, brief, start, mark, trial: tried } = written,
-    { current, reference } = readStudy(written.saved, false),
+    found = readStudy(written.saved, false),
+    { current, reference } = found,
     first = reference ? { inputs: reference, files: {} } : undefined,
     opened = study && { ...study, text: undefined, json: jsonOf(study.last.declaration) },
     house: House = {
@@ -82,7 +100,8 @@ function read(written: Written): House {
       files: {},
       opened: start,
       saved: mark,
-      start: first
+      start: first,
+      ...variantsOf(found)
     }
   if (!tried) return house
   const from = readStudy(tried.on, false).current,
