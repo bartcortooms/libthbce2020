@@ -1522,9 +1522,9 @@ describe('Atelier pictures add up to the figure beside them', () => {
     )
     expect(now).not.toBe(before)
     expect((await said('glass', 'dh', { glass: 1.8, protectedU: 1.44 })).text).not.toContain('le soleil apporte')
-    // A link to a layer of the year leads to one that the figure has.
+    // A link to layers of the year leads to ones that the figure has. The figure itself has no name.
     for (const { fig, look } of lessons())
-      for (const layer of look?.[1].layers ?? [])
+      for (const layer of look?.[1].layers?.filter(Boolean) ?? [])
         expect(words(() => layersOf(look[1].fig ?? fig, a).map(([key]) => key))[0]).toContain(layer)
     // Cep is counted by the square metre.
     expect((await said('size', 'cep', { size: 120 })).text).toMatch(/par\sm²/)
