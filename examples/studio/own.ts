@@ -151,6 +151,8 @@ export interface Own extends Partial<Answers> {
   /** The drawn plan, in the text of plan-text.ts. It takes the place of the answers in `drawnKeys`. */
   plan?: string
   decided?: Decision[]
+  /** Of a setting that is chosen in two steps, the steps that are known while it is not decided: see kinds.ts. */
+  partly?: Partial<Record<Decision, number[]>>
   /** The house that the page opens with, and not one of the visitor: see example-house.ts. */
   example?: true | undefined
 }
@@ -244,16 +246,31 @@ export const write = (own: Own) =>
     ...(own.example ? { example: true } : {}),
     ...Object.fromEntries(answerKeys.filter(key => own[key] !== undefined).map(key => [key, own[key]])),
     ...(own.plan ? { plan: own.plan } : {}),
-    ...(own.decided?.length ? { decided: decisions.filter(key => own.decided!.includes(key)) } : {})
+    ...(own.decided?.length ? { decided: decisions.filter(key => own.decided!.includes(key)) } : {}),
+    ...(Object.keys(own.partly ?? {}).length ? { partly: own.partly } : {})
   })
 /** The description without what is decided and whose it is: that changes no figure. */
-export const facts = (text: string) => write({ ...read(text), decided: [], example: undefined })
+export const facts = (text: string) => write({ ...read(text), decided: [], partly: {}, example: undefined })
 /** The same description with a setting that the visitor knows, or no longer claims to know. */
 export function decide(text: string, key: Decision, yes = true) {
   const own = read(text),
-    { decided = [] } = own
-  return write({ ...own, decided: yes ? [...new Set([...decided, key])] : decided.filter(item => item !== key) })
+    { decided = [] } = own,
+    partly = Object.fromEntries(Object.entries(own.partly ?? {}).filter(([item]) => item !== key))
+  return write({
+    ...own,
+    partly,
+    decided: yes ? [...new Set([...decided, key])] : decided.filter(item => item !== key)
+  })
 }
+const isPartly = (value: unknown) =>
+  Boolean(value) &&
+  typeof value === 'object' &&
+  Object.entries(value as object).every(
+    ([key, steps]) =>
+      decisions.includes(key as Decision) &&
+      Array.isArray(steps) &&
+      steps.every(step => Number.isInteger(step) && step >= 0 && step <= 3)
+  )
 /** Reads a description. Throws when anything in it is not an answer. */
 export function read(text: string): Own {
   const own: unknown = JSON.parse(text)
@@ -266,7 +283,9 @@ export function read(text: string): Own {
           ? typeof value === 'string' && planText(readPlan(value)) === value
           : key === 'example'
             ? value === true
-            : answerKeys.includes(key as Answer) && fits(key as Answer, value)
+            : key === 'partly'
+              ? isPartly(value)
+              : answerKeys.includes(key as Answer) && fits(key as Answer, value)
     if (!good) throw new RangeError('Unknown answer: ' + key)
   }
   const described = own as Own,

@@ -280,7 +280,7 @@ function backTo(key: Setting, before: Inputs, after: Inputs, { follows, shortene
 }
 /** Which answers of a description differ, in words. */
 function ownWords(before: Inputs, after: Inputs) {
-  const [a, b] = [before, after].map(({ own }) => ({ ...read(own), decided: undefined })),
+  const [a, b] = [before, after].map(({ own }) => ({ ...read(own), decided: undefined, partly: undefined })),
     differing = (Object.keys({ ...a, ...b }) as (keyof typeof a)[]).filter(key => a[key] !== b[key]),
     // An overhang or a fin ends the text of its window: o120-20, l30-10, r30-10.
     bare = ({ plan = '' }) => plan.replace(/[olr]\d+-\d+/g, ''),

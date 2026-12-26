@@ -409,6 +409,14 @@ The [L-shaped example](drawing.md) uses drawn corners and positioned openings. T
 
 The parts come from the example houses of the library, so every value of a product is illustrative: `examples/studio/equip.ts` puts them together. The certified heat pump is the one of the opening house.
 
+**Heating, hot water and shutters are chosen in two steps.** First the kind: a heat pump, a gas boiler, a wood stove or electric heaters. Then, in the box of the kind in use, what is asked about it: where a heat pump takes its heat and what it heats through, the fuel of a stove, the thermostat of heaters, whether the tank is in the garage, how the shutters are worked. A question with one possible answer is not asked.
+
+- A kind takes the version closest to the present one that can be calculated, so its figures are there at once. Under its name it says which version they are of.
+- Each answer has its three figures as well, or the reason why it cannot be calculated.
+- In a described house an answer that nobody gave is assumed, and says so. "A heat pump, I do not know which" is a valid description: the range then runs over the heat pumps only. The file keeps which questions were answered.
+
+[`kinds.ts`](../examples/studio/kinds.ts) holds the kinds and their questions. For the calculation and in a file every version stays one value.
+
 | Heating | Hot water | Ventilation, air conditioning |
 | --- | --- | --- |
 | Air-to-water heat pump, radiators | The same machine, a heat pump water heater or an electric tank | Any |
@@ -439,11 +447,11 @@ A slab with heating pipes takes another surface resistance in the method. Its ro
 
 **The solar water heater** is the [example of the library](solar-water.md): 4 m² of collectors facing south at 40°, a 300 L tank and an electric element of 1.8 kW. Its values are teaching values, which the page says under the choice, and nothing shades the collectors. The library calculates it with electric heaters only. In the picture of the energy its heat comes from the sun and not from the air, and the electricity of its pump has a band of its own. **Le calcul · The calculation** shows where the heat of the tank comes from and where it goes.
 
-**In the garage.** A house with a garage on its plan can have its electric tank or its heat pump water heater there ([AMB-116 to AMB-119](choices-equipment.md)). The two choices stand in the list only for such a house. The tank has the coefficient b of the garage around it, and the rooms get none of its heat. The method has no default for the pipe in the garage: the page assumes 3 m, a value of our own, and shows it. In the box of the choice of the heat pump the page says that the cold air it blows into the garage is left out. “Le calcul” adds the fan of a duct, which is not counted either. A tank in the garage heats at any time: in the coldest places a night was too short for it.
+**In the garage.** A house with a garage on its plan can have its electric tank or its heat pump water heater there ([AMB-116 to AMB-119](choices-equipment.md)). Where the tank is, is asked only in such a house. The tank has the coefficient b of the garage around it, and the rooms get none of its heat. The method has no default for the pipe in the garage: the page assumes 3 m, a value of our own, and shows it. In the box of the choice of the heat pump the page says that the cold air it blows into the garage is left out. “Le calcul” adds the fan of a duct, which is not counted either. A tank in the garage heats at any time: in the coldest places a night was too short for it.
 
 #### A heat pump on the ground
 
-**Pompe à chaleur géothermique · Ground-source heat pump** is one choice in the list. In its box the page asks one question: does it heat the radiators, the floor, or the floor that the ground also cools in summer? The [machine, the probe and the ground](ground-heat-pump.md) are those of the examples of the library: a COP of 4.5, one probe of 100 m and ground of 10 to 12 °C. The page says that they are assumed, and that the difference with a heat pump on the air depends on them. A described house has the same tank losses with both, so its DH does not move with the source of the heat.
+**Pompe à chaleur, source : sol · Heat pump, heat source: the ground** is a heat pump with the ground as its source of heat. It heats the radiators or the floor, and the page then asks whether the ground also cools that floor in summer. The [machine, the probe and the ground](ground-heat-pump.md) are those of the examples of the library: a COP of 4.5, one probe of 100 m and ground of 10 to 12 °C. The page says that they are assumed, and that the difference with a heat pump on the air depends on them. A described house has the same tank losses with both, so its DH does not move with the source of the heat.
 
 In the picture of the energy the heat is **pris au sol · taken from the ground**, in a colour of its own. “Le calcul” gives the electricity of the pump of the ground, which is already in heating and hot water, and the coldest water. It also says that a buffer tank is not calculated.
 

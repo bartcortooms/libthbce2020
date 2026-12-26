@@ -1,6 +1,7 @@
 // What a visitor can answer next to bring a described house closer to a conclusion: one open setting at a time, the one
 // that moves the undecided ceilings most first.
 import { effectOf } from './effects.ts'
+import { stillOpen } from './kinds.ts'
 import { undecided } from './own-range.ts'
 import { hoursOpen } from './own-water.ts'
 import { phone } from './screen.ts'
@@ -33,7 +34,7 @@ export function openQuestions(home: Home, figs: readonly Figure[]): Decision[] {
   const open = undecided(home.inputs).toSorted((a, b) => usual.indexOf(a) - usual.indexOf(b)),
     reach = new Map<Decision, number>()
   for (const key of open) {
-    const effects = figs.map(fig => effectOf(key, fig, home))
+    const effects = figs.map(fig => effectOf(key, fig, home, stillOpen(key, home.inputs)))
     // An order of some of them would change with every year that comes in.
     if (!effects.every(item => item?.whole)) return open
     reach.set(key, Math.max(0, ...effects.map(item => item!.gain + item!.loss)))
