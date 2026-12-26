@@ -54,6 +54,7 @@ const wording = {
   PEAK_DURATION: 'The time spent at the high airflow is not in the file. It is 14 h a week, the default of Annexe III Tableau 57.',
   SHUTTER_SOLAR_FACTORS: 'The file has one set of solar factors for a bay with its shutter closed. It is used for winter and for summer conditions.',
   // No DH.
+  TWO_ZONES: 'The building is described as two zones. Its Bbio is calculated, but the equipment of each zone is not read yet, and DH belongs to each zone.',
   AUTOMATIC_SETTINGS: 'Automatic shutters or blinds without the settings of their control. Annexe III Tableau 33 gives no conventional value. Pass automaticProtection to calculate them.',
   PROTECTION: 'Bays with a protection which is not carried: a Venetian blind, a second protection, slats, or a type which is not recognised.',
   MANUAL_ROLLER_BLIND: 'Roller blinds operated by hand. This library calculates only automatic ones in Th-D.',
@@ -78,6 +79,14 @@ export interface Reading { readonly records: Records, readonly mapped: Lines, re
   readonly homes: number, readonly shab: number, readonly flats: boolean }
 
 const isFlats = ({ report }: RseeImport) => report.building.usage === 2
+
+/** Whether only the Bbio of this building can be calculated, because it has two zones. */
+export const inTwoZones = ({ declaration }: RseeImport) => declaration.building.zones.length > 1
+function twoZones() {
+  const blockers = new Lines()
+  blockers.add('TWO_ZONES')
+  return blockers.list()
+}
 
 /** What the envelope import already says and what stands in the way of a DH. */
 function envelopeBlockers({ declaration, report }: RseeImport, blockers: Lines) {
@@ -344,6 +353,10 @@ const seed = (kelvin: number) => ({ air: kelvin, resolution: kelvin, mass: kelvi
  */
 export function importRseeSummer(xml: string, options: RseeImportOptions = {}): RseeSummerImport {
   const envelope = importRsee(xml, options)
+  return inTwoZones(envelope) ? { envelope, mapped: [], approximated: [], blockers: twoZones() } : equipmentBeside(envelope, xml)
+}
+
+function equipmentBeside(envelope: RseeImport, xml: string): RseeSummerImport {
   const ledger = new Ledger(), source = readStudy(xml, ledger), node = source.buildings[envelope.report.building.position]!
   const zone = zonesOf(ledger, node)[0]!, group = groupsOf(ledger, zone)[0]!
   const mapped = new Lines(), approximated = new Lines(), blockers = new Lines()

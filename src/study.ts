@@ -316,7 +316,7 @@ export function compileBioclimatic(input: BioclimaticDeclaration, climate: Clima
     }
     const raw = captured as unknown as Pick<Request, 'building' | 'bbio'>
     refuseCountedReveals(raw.building)
-    const prepared = prepareResidentialBbio(raw, () => authorResidentialBuilding(raw.building, raw.bbio?.sharedZoneBbio))
+    const prepared = prepareResidentialBbio(raw, () => authorResidentialBuilding(raw.building, raw.bbio?.sharedZoneBbio, true))
     const noEquipment: Admission = { status: 'unsupported', issues: [{ code: 'MISSING_INPUT', path: 'installation',
       message: 'A bioclimatic study has no installed equipment.' }] }
     const study: Study = Object.freeze({ kind: 'bioclimatic', id: captured.id, climate,

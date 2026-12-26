@@ -23,7 +23,7 @@ import {
 import { airUnitsOf } from './rsee-air-units.js'
 import { boilerForYear, boilerOf, type Boiler, type SummerBoiler } from './rsee-boiler.js'
 import { heatersAndWaterOf } from './rsee-heaters.js'
-import { importRseeSummer, type RseeSummerCode, type RseeSummerImport, type RseeSummerNote } from './rsee-summer.js'
+import { importRseeSummer, inTwoZones, type RseeSummerCode, type RseeSummerImport, type RseeSummerNote } from './rsee-summer.js'
 import type { StudyDeclaration } from './house.js'
 import type { SharedAirWaterHeatPumpComponent } from './method/composition/installation-graph.js'
 import { isPermitDate, residentialEdition, uses2026Envelope } from './method/core/regulatory/residential-edition.js'
@@ -368,6 +368,7 @@ const represented: readonly RseeSummerCode[] = ['HEATING_REPRESENTED', 'RADIATOR
  */
 export function importRseeEnergy(xml: string, options: RseeEnergyOptions = {}): RseeEnergyImport {
   const { permitDepositDate, ...shared } = options, summer = importRseeSummer(xml, shared)
+  if (inTwoZones(summer.envelope)) return { summer, mapped: [], approximated: [], blockers: summer.blockers }
   const ledger = new Ledger(), source = readStudy(xml, ledger), node = source.buildings[summer.envelope.report.building.position]!
   const zoneNode = zonesOf(ledger, node)[0]!, mapped = new Lines(), approximated = new Lines(), blockers = new Lines()
   const reading: Reading = { records: new Records(source.input, node, zoneNode, groupsOf(ledger, zoneNode)[0]!), mapped, approximated, blockers, homes: summer.envelope.report.building.dwellings }

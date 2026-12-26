@@ -344,6 +344,13 @@ const wholePlant = () =>
     'For the Cep of a study we can calculate four installations. An air-to-water heat pump that feeds radiators and the hot-water tank, alone or with one electric heater. One gas condensing boiler in each home, which feeds radiators and heats the water without a tank. Electric heaters with heat pump water heaters, on outdoor or extracted air. Or, with those same water heaters, a reversible air-to-air heat pump in every room, or in all but the bathrooms, which have electric heaters.'
   )
 const why: Partial<Record<Code, () => Line>> = {
+  TWO_ZONES: () => [
+    L('un bâtiment en deux zones', 'a building in two zones'),
+    L(
+      'Le fichier décrit ce bâtiment en deux zones. Nous savons calculer son Bbio, mais nous ne lisons pas encore les équipements de chaque zone.',
+      'The file describes this building as two zones. We can calculate its Bbio, but we do not read the equipment of each zone yet.'
+    )
+  ],
   PROTECTION: () => [
     L('des volets ou stores non pris en charge', 'shutters or blinds that are not supported'),
     L(
