@@ -39,7 +39,7 @@ It has 356 components. They cite 2,856 of the 3,387 numbered equations of the An
 | Are our choices right? | **Not known.** Where the text is unclear we chose, mostly without an official answer. [DOUBTS.md](DOUBTS.md) has the choices with evidence for another answer |
 | Did an engineer check it? | **No review by a person is recorded.** All agents are language models of one family, so they can share a mistake |
 | Does it give the results of the official engine? | **Not compared.** No result here has been set beside one of the engine |
-| Is it the law of today? | It follows the edition of 19 March 2026. **An order of 4 November 2026 changes the Annexe and is not in it**, see [STATUS.md](STATUS.md) |
+| Is it the law of today? | It follows the edition of 19 March 2026. An order of 4 November 2026 changes the Annexe afterwards. It concerns only radiators with computers and changes no formula. The component for them follows it, see [STATUS.md](STATUS.md#the-edition) |
 
 ## The text and the official engine
 

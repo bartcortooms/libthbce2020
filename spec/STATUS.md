@@ -31,7 +31,11 @@ This page says how each component was checked. **Reader, reviewer and judge mean
 
 We read the official PDF of Annexe III, consolidated to 19 March 2026, SHA-256 `13c1aad3…`. On 23 December 2026 it was byte for byte the file on the ministry's site. Every formula was read from images of its pages. Twelve components come from another official document, the Règles Th-Bat in the version of 29 April 2026, to which Annexe III refers, and greenhouse-gas-of-energy comes from Annexe II. Each component names its source.
 
-**It is not the whole law.** The [order of 4 November 2026](https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000055088913) amends Annexe III too, and the ministry's PDF does not contain it yet. According to its title and the trade press it concerns digital radiators, in part 16. We have not read its text, so we cannot confirm that the components below are unaffected.
+**It is not the whole law.** The [order of 4 November 2026](https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000055088913) (NOR VLOL2628609A) amends Annexe III too. It is in force since 16 November 2026, the day after its publication, and is not in that PDF. The one component that it concerns follows it.
+
+- **What it changes.** We read its official text on 26 December 2026. It changes only the title of part 16 and sheet 16.14, the radiator with computers. No equation and no number in a table changes. The sheet then also holds for the RCE radiator of Hestiia, not only for the Q.rad. The variation in time, the full stop and the presence detection of the emitter follow from a certificate of the whole radiator. The fixed values of p. 1667 become the values without proof. The kind of emitter, its class B3 and the absence of a fan stay fixed.
+- **What it touches here.** Only the instructions of [radiator-with-computers](components/radiator-with-computers.yaml), which now follow the order. Its formulas stay the same.
+- **What we do not know.** The ministry's PDF of 23 December 2026 did not contain the order. On 26 December its site refused automated reading, so we could not look again. A web search that day found no other order after that of 19 March 2026 that amends Annexe III. That is no proof that there is none.
 
 ## Where the draft was not blind to the reader
 
