@@ -26,7 +26,7 @@ console.table(result.hours.bbio[0].groups.map(group => ({
 })))
 ```
 
-The [synthetic year](climate.md) gives about 111.8 Bbio points for the whole block. Try reducing `flats.building.envelope.roofs[0].uValue` from 0.16 to 0.12 W/(m²·K), then compile and run again. Compare the changes in each flat. Use `groupId` to match observations because airflow can change the calculation order.
+The [synthetic year](climate.md) gives about 111.3 Bbio points for the whole block. Try reducing `flats.building.envelope.roofs[0].uValue` from 0.16 to 0.12 W/(m²·K), then compile and run again. Compare the changes in each flat. Use `groupId` to match observations because airflow can change the calculation order.
 
 ## Check the inputs by hand
 
@@ -36,6 +36,6 @@ The [synthetic year](climate.md) gives about 111.8 Bbio points for the whole blo
 
 ## Where the engineering assumptions enter
 
-The example uses a fictitious Hall to mix air between the flats. It has no reference area or humidity history of its own. Each hour uses the current donor temperatures and preceding donor humidity ratios (AMB-078). The initial ratios of 4, 6 and 8 g/kg are explicit classroom assumptions (AMB-039). Inspect `sharedZoneBbio.finalHumidity` for the three end-of-year values in kg/kg.
+The example uses a fictitious Hall to mix air between the flats. It has no reference area or humidity history of its own. Each hour uses the current donor temperatures and preceding donor humidity ratios (AMB-078). The zone has one indoor pressure, at its floor, so the altitude of the site drives no air between the flats (AMB-170). The initial ratios of 4, 6 and 8 g/kg are explicit classroom assumptions (AMB-039). Inspect `sharedZoneBbio.finalHumidity` for the three end-of-year values in kg/kg.
 
 The [editable declaration](../src/collective.ts) uses fixed glazing, no separate exterior air inlets and ideal junctions with no thermal bridges. It illustrates the Th-B balance. The geometry, products and starting states are invented. The result carries no official reference or compliance claim.
