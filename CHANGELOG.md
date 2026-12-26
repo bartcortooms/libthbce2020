@@ -57,6 +57,7 @@ In the Atelier:
 - **DH and Cep of a study** have the pictures and the year of our own calculation, beside the figure and the ceiling of the file.
 - The bar of DH no longer says that 350 adds to Cep for a house with air conditioning. Its cooling is counted from what the machine uses, without an allowance.
 - On a phone the tab of energy says which value its ceiling judges, where Cep and Cep,nr differ. It gave a Cep with the ceiling of Cep,nr.
+- **Atelier:** several hourly series can stand under each other over the same year. The buttons for them are above the year now. Point at an hour and it is marked in every band, with all values together.
 
 ## 0.9.0
 
