@@ -19,6 +19,9 @@ Each version says what it changes in **calculated results** and in **declaration
 - **Electric heaters that follow the presence of people** in each room are calculated: the heating setpoint is 0.15 K lower. A declaration could not say so before. It changes no result that existed. (AMB-183)
 - **An electric element that runs at night only** in the tank of a heat pump water heater is calculated. It was refused before. (AMB-066)
 - **An air-to-air unit in every main room, with electric heaters in the bathrooms** is calculated, also when the units cool. It was refused before. (AMB-114, part of [#260](https://github.com/bartcortooms/libthbce2020/issues/260))
+- **DH and Cep of homes with air conditioning in a study file.** `importRseeSummer` reads the DH of any such home, because the method switches the air conditioning off for it. `importRseeEnergy` reads one reversible air-to-air machine in each home, with units in every room or with electric heaters in the bathrooms. Both refused them before. (AMB-186, part of [#260](https://github.com/bartcortooms/libthbce2020/issues/260))
+- **An air-to-air machine with a part of its performance table measured** is calculated. The library took the whole table or an uncertified pivot. (Tableaux 153 and 198)
+- **Emitters with a justified variation in time in a study file** are read. The import wrote them in a form that the calculation refuses.
 - **Cep of homes with electric heaters and a heat pump water heater in a study file.** `importRseeEnergy` reads both, for houses, rows and flats, with the machine on outdoor or on extracted air. It refused them before. (AMB-184, AMB-185)
 
 ### Declarations and interface
@@ -26,6 +29,8 @@ Each version says what it changes in **calculated results** and in **declaration
 - `installation.emitter.presenceDetection` takes `ROOM_BY_ROOM` for electric heaters that serve the whole house. Left out, there is no detection.
 - `installation.domesticHotWater.backup.programming` of a heat pump water heater takes `NIGHT_ONLY` too.
 - `installation.rooms.floors[].unitsM2` gives the area of each indoor unit when every main room has its own. In an expanded declaration the emitter is `NON_DUCTED_AIR_UNITS_AND_BATHROOM_HEATERS`.
+- In an expanded declaration `performance` of an air-to-air machine takes `MEASURED_CELLS`: the measured temperatures of Tableau 153 or 198 with their values and status.
+- `importRseeSummer` no longer has the blocker `AIR_CONDITIONED`, and has a new note, `COOLING_REPRESENTED`. `importRseeEnergy` keeps the blocker for cooling that it does not read, and has the new notes `AIR_UNITS` and `AIR_UNIT_ROOMS`.
 - `importRseeEnergy` has a new blocker, `WATER_HEATER_VALUES`, and new notes: `ELECTRIC_HEATERS`, `PRESENCE_DETECTION`, `WATER_HEATER`, `CONDENSER` and `EXTRACTED_AIR_PATH`.
 - `installedUses.commonAreaLighting` takes `HALLS_AND_STAIRS`, which flats need and houses cannot have. `commonParts.lightingWh` in the final energy and in `hours.energy` gives that light, which is also part of `lighting`.
 - `report.flats` is the number of flats in a study of flats. The energies of DH and Cep in Wh are those of the mean flat.
