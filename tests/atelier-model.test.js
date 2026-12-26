@@ -8,7 +8,8 @@ import { describedMassing } from '../examples/studio/own-massing.ts'
 import { describedBy, write } from '../examples/studio/own.ts'
 import { pathOf, solstice, sunAt } from '../examples/studio/daylight.ts'
 import { shades } from '../examples/studio/model-view.ts'
-import { shuffle, unshuffle } from '../examples/studio/opening.ts'
+import { shuffle, unshuffle } from '../examples/studio/bytes.ts'
+import { readOpening, writeYear } from '../examples/studio/opening.ts'
 import { polygonArea } from '../examples/studio/house-measures.ts'
 import { bandOf, stripsOf } from '../examples/studio/soil.ts'
 import { rowOf } from '../examples/studio/tools.ts'
@@ -239,6 +240,19 @@ it('the year in the page comes back byte for byte', () => {
   const values = Uint8Array.from({ length: 4 * 37 }, (_, i) => (i * 31) % 256)
   expect(shuffle(values)).not.toEqual(values)
   expect(unshuffle(shuffle(values))).toEqual(values)
+})
+it('a year that the tab keeps comes back as it was, and half a year is not kept', async () => {
+  const curve = by => Float32Array.from({ length: 8760 }, (_, hour) => Math.sin(hour) * by),
+    run = {
+      inputs: { ...defaults, wall: 0.3 },
+      files: {},
+      house: { name: 'x' },
+      shell: false,
+      report: { bbio: { bbio: 51.2 } },
+      curves: { need: { heating: curve(3), sun: curve(500) }, summer: { room: curve(28) } }
+    }
+  expect(await readOpening(await writeYear(run))).toEqual(run)
+  await expect(writeYear({ ...run, curves: { need: { heating: new Float32Array(24) } } })).rejects.toThrow(RangeError)
 })
 
 describe('what stands under and against a house', () => {

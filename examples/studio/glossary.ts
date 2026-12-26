@@ -171,11 +171,21 @@ const entries = {
   u: {
     fr: [
       'U · coefficient de transmission',
-      'Le flux de chaleur qui traverse 1 m² de paroi pour 1 K d’écart entre l’intérieur et l’extérieur, en W/(m²·K). Plus U est petit, plus la paroi isole. {U_w} désigne la fenêtre complète, vitrage et menuiserie.'
+      'Le flux de chaleur qui traverse 1 m² de paroi pour 1 K d’écart entre l’intérieur et l’extérieur, en W/(m²·K). Plus U est petit, plus la paroi isole : c’est l’inverse de R, la résistance. {U_w} désigne la fenêtre complète, vitrage et menuiserie.'
     ],
     en: [
       'U · thermal transmittance',
-      'The heat flow through 1 m² of an element per 1 K of difference between inside and outside, in W/(m²·K). The smaller U is, the better the element insulates. {U_w} is the whole window, glazing and frame.'
+      'The heat flow through 1 m² of an element per 1 K of difference between inside and outside, in W/(m²·K). The smaller U is, the better the element insulates: it is the inverse of R, the resistance. {U_w} is the whole window, glazing and frame.'
+    ]
+  },
+  r: {
+    fr: [
+      'R · résistance thermique',
+      'Ce qui retient la chaleur dans une paroi, en m²·K/W. Plus R est grand, plus la paroi isole. C’est l’inverse de U, sans l’air sur ses deux faces. L’étiquette d’un isolant donne son R à lui seul : la paroi entière a un peu plus.'
+    ],
+    en: [
+      'R · thermal resistance',
+      'What holds the heat back in a wall or roof, in m²·K/W. The higher R is, the better it insulates. It is the inverse of U, without the air on its two faces. The label of an insulation gives its own R: the whole wall has a little more.'
     ]
   },
   shutter: {
@@ -211,11 +221,11 @@ const entries = {
   q4: {
     fr: [
       'Perméabilité Q4Pa-surf',
-      'Le débit de fuite d’air de l’enveloppe sous 4 Pa, rapporté à la surface de parois froides hors plancher bas, en m³/(h·m²). C’est la valeur mesurée par le test d’infiltrométrie. Elle alimente les infiltrations du calcul aéraulique.'
+      'Le débit de fuite d’air de l’enveloppe sous 4 Pa, rapporté à la surface de parois froides hors plancher bas, en m³/(h·m²). C’est la valeur mesurée par le test d’infiltrométrie. Elle alimente les infiltrations du calcul aéraulique. Le n50 des maisons passives est une autre mesure : sous 50 Pa, et rapportée au volume d’air de la maison.'
     ],
     en: [
       'Airtightness Q4Pa-surf',
-      'The envelope’s air leakage at 4 Pa per unit of cold envelope area excluding the lowest floor, in m³/(h·m²). It is the value measured by the blower-door test, and it feeds the infiltration part of the airflow calculation.'
+      'The envelope’s air leakage at 4 Pa per unit of cold envelope area excluding the lowest floor, in m³/(h·m²). It is the value measured by the blower-door test, and it feeds the infiltration part of the airflow calculation. The n50 of passive houses is another measure: at 50 Pa, and per volume of air in the house.'
     ]
   },
   ecs: {
@@ -231,11 +241,11 @@ const entries = {
   cop: {
     fr: [
       'COP',
-      'Le coefficient de performance d’une pompe à chaleur : la chaleur fournie divisée par l’électricité consommée. Il baisse quand l’air extérieur, ou le sol, est froid et quand l’eau de chauffage est chaude. La méthode le recalcule chaque heure.'
+      'Le coefficient de performance d’une pompe à chaleur : la chaleur fournie divisée par l’électricité consommée. Il baisse quand l’air extérieur, ou le sol, est froid et quand l’eau de chauffage est chaude. La méthode le recalcule chaque heure. L’étiquette d’un appareil donne plutôt un SCOP, la moyenne d’une saison de chauffage, ou une ETAS, cette efficacité comptée en énergie primaire : ils ne se comparent pas directement à un COP.'
     ],
     en: [
       'COP',
-      'A heat pump’s coefficient of performance: heat delivered divided by electricity consumed. It drops when the outdoor air, or the ground, is cold and when the heating water is hot. The method recomputes it every hour.'
+      'A heat pump’s coefficient of performance: heat delivered divided by electricity consumed. It drops when the outdoor air, or the ground, is cold and when the heating water is hot. The method recomputes it every hour. The label of a machine gives a SCOP instead, the mean of a heating season, or an ETAS, that efficiency counted in primary energy: neither compares directly with a COP.'
     ]
   },
   zone: {

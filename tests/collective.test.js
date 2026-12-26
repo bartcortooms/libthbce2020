@@ -61,6 +61,19 @@ describe('Three flats in one shared pressure zone', () => {
     expect(result.hours.ledger.some(entry => entry.subjectId === 'middle')).toBe(true)
   }, 90000)
 
+  // §3.1.3.4–5: every site from 401 to 800 m has the weather of 500 m. The altitude has no other part in Bbio (AMB-170).
+  it('gives the same need at two altitudes with the same weather', async () => {
+    const needs = async altitude => {
+      const flats = exampleCollective()
+      flats.building.location.altitude = altitude
+      const { bbio } = await simulate(compileBioclimatic(flats, teachingClimate(siteOf(flats))), { indicators: ['bbio'] })
+      return bbio.detail.needsOutputs.groups.map(group => group.annual.components.heatingNeeds)
+    }
+    const [low, high] = [await needs(410), await needs(790)]
+    expect(low).toHaveLength(3)
+    low.forEach((need, i) => expect(need).toBeCloseTo(high[i], 6))
+  }, 90000)
+
   it('requires an independently complete zone and a reporting surface for each dwelling', () => {
     const ordinary = exampleCollective()
     delete ordinary.bbio.sharedZoneBbio

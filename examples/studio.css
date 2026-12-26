@@ -268,7 +268,7 @@ tr > :first-child { text-align: left; padding-left: 0; }
 @media (hover: hover) { .houseList li:not(.on, :hover, :focus-within) > .houseTools { opacity: 0; } }
 .houseMore { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 0 16px; padding: 0 10px 6px 66px; font-size: var(--t-small); } .houseMore:empty { display: none; }
 .naming { grid-column: 1 / -1; display: flex; gap: 6px; padding: 0 10px 8px; } .naming input { flex: 1; min-width: 0; }
-.houseNew { margin-top: 6px; padding-top: 4px; border-top: 1px solid var(--hair); } .houseList > .planNote { margin: 4px 10px 6px; }
+.houseNew { margin-top: 6px; padding-top: 4px; border-top: 1px solid var(--hair); } .keptHere { margin: 4px 10px 6px; font-size: var(--t-mark); color: var(--faint); }
 .portrait { flex: none; width: 46px; height: 30px; overflow: visible; } .portrait path { fill: var(--paper); stroke: var(--ink); stroke-width: .8px; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
 .portrait :is(.ring, .shade, .course) { display: none; } .portrait .roof .face { fill: var(--track); } .portrait :is(.glass, .reveal) { fill: var(--mark); stroke: none; } .portrait .el .frame { display: none; } .portrait path { fill-rule: evenodd; }
 .portrait .guess path { stroke: var(--mark); } .portrait.empty path { fill: none; stroke: var(--mark); stroke-dasharray: 2.5 2.5; } .portrait.empty .plus { stroke: var(--accent); stroke-width: 1.4px; stroke-dasharray: none; }
@@ -774,7 +774,7 @@ select, .rsee input { padding: 6px 8px; }
 #image .planBrief .fold { font-size: var(--t-small); } .planBrief .foldIn h4 { font-size: var(--t-small); font-weight: 600; margin: 8px 0 2px; } .planBrief .foldIn .plainList { font-size: var(--t-small); color: var(--soft); }
 .planField, .planLine { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 42px; padding: 4px 0; border-top: 1px solid var(--hair); font-size: var(--t-small); } .planIn { display: inline-flex; align-items: center; gap: 6px; flex: none; color: var(--soft); }
 .planIn input { width: 74px; padding: 5px 8px; text-align: right; } .planSide select { max-width: 210px; padding: 6px 7px; }
-.planActs { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 10px 0 4px; font-size: var(--t-small); } .planMore { border-top: 1px solid var(--hair); margin-top: 8px; } .planChoices { display: grid; gap: 8px; justify-items: start; } .planNote { font-size: var(--t-small); color: var(--soft); padding-top: 8px; }
+.planActs { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 10px 0 4px; font-size: var(--t-small); } .planMore { border-top: 1px solid var(--hair); margin-top: 8px; } .planChoices { display: grid; gap: 8px; justify-items: start; } .planNote { font-size: var(--t-mark); color: var(--soft); padding-top: 8px; }
 .planList { list-style: none; margin: 0; padding: 0; border-bottom: 1px solid var(--hair); } .planList li { border-top: 1px solid var(--hair); } .planList li.on { background: var(--paper); box-shadow: -3px 0 0 var(--accent); padding: 0 0 0 10px; } .planList .bad { font-size: var(--t-small); padding-bottom: 6px; }
 .planRow { display: flex; justify-content: space-between; width: 100%; padding: 9px 0; font-size: var(--t-small); } .planRow b { font-weight: 600; margin-right: auto; } .planRow:hover b { color: var(--accent); }
 .planLeg { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; } .planLeg .planIn input { width: 88px; font-size: var(--t-head); padding: 8px 10px; } .planLeg ::placeholder { color: var(--mark); font-style: italic; font-size: var(--t-head); }
@@ -879,7 +879,7 @@ p.account { font-size: var(--t-small); color: var(--soft); margin-bottom: 10px; 
 .ofStudy > p { font-size: var(--t-small); color: var(--soft); } .ofStudy h3 { margin-top: 18px; font-size: var(--t-text); color: var(--ink); } .ofStudy .note { font-size: var(--t-small); color: var(--faint); }
 .tabValue .whose { margin-right: 6px; font-size: var(--t-mark); color: var(--faint); }
 #tabs.ofFile .tab::after { display: none; }
-.private { font-size: var(--t-small); color: var(--soft); }
+.private { font-size: var(--t-mark); color: var(--faint); }
 /* Without its words the title of a study has the names of the colours under it, and the bars beside both. */
 [data-narrow="false"] .studyLead:not(:has(.studySays p)) { grid-template-rows: auto 1fr; } [data-narrow="false"] .studyLead:not(:has(.studySays p)) .beside { display: contents; } [data-narrow="false"] .studyLead:not(:has(.studySays p)) .twoBars { grid-area: 1 / 2 / 3 / 3; } [data-narrow="false"] .studyLead:not(:has(.studySays p)) .besideKeys { grid-area: 2 / 1; margin: 0; }
 [data-narrow="true"] .studyLead { grid-template-columns: minmax(0, 1fr); } [data-narrow="true"] .twoBar { grid-template-columns: 100px minmax(0, 1fr) 40px; padding-bottom: 2px; } [data-narrow="true"] .twoBar > small { grid-column: 2 / -1; text-align: right; } [data-narrow="true"] .twoBar > small:empty { display: none; } [data-narrow="true"] .besideKeys { margin-left: 0; } [data-narrow="true"] .besideKeys .link { padding-block: 13px; }
@@ -945,6 +945,7 @@ p.account { font-size: var(--t-small); color: var(--soft); margin-bottom: 10px; 
   .toNumbers { z-index: 1; } .toNumbers::after { content: ""; position: absolute; inset: -9px 0; }
   /* The rows of the headline are closer than that, so that the picture is not pushed down: each takes what is free around it. */
   .beforeAfter button::after { inset: -9px 0 -6px; } #aside .beforeAfter button { min-height: 44px; align-items: center; } #aside .beforeAfter button::after { content: none; } .changes .link::after { inset: -5px 0 -10px; } .changes li button::after { inset: -11px -11px -3px; }
+  #aside .term { padding: 13px 4px; margin: -13px -4px; border-color: transparent; text-decoration: underline dotted 1px; text-underline-offset: 3px; }
   :is(.stageHead, .flowLead, .sum, .uncounted) .term::after { content: ""; position: absolute; inset: -12px -2px; }
   #top nav .link { padding-block: 12px; }
   body:not([data-sheet=""])[data-sheet] { padding-bottom: 53dvh; }

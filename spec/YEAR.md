@@ -1,6 +1,6 @@
 # How the components make a year
 
-A component is one calculation. This page joins them: what an hour does, what happens once a day, what the next hour receives, and how to test a whole year. It begins with a house of one zone and one group: first its Bbio, then its [energy use](#the-year-of-energy-use-and-its-cep) (Th-C, the Cep) and its [summer comfort](#the-year-of-summer-comfort-and-its-dh) (Th-D, the DH). Then comes [how to do it for a new building](#a-new-building), and last [what a builder still has to decide](#what-a-builder-still-has-to-decide). Cooling equipment, a tank for the heating, a second group, a wood stove and the sun on the roof come in [four more homes](#four-more-homes). Buffer spaces and automatic blinds are not in it.
+A component is one calculation. This page joins them: what an hour does, what happens once a day, what the next hour receives, and how to test a whole year. It begins with a house of one zone and one group: first its Bbio, then its [energy use](#the-year-of-energy-use-and-its-cep) (Th-C, the Cep) and its [summer comfort](#the-year-of-summer-comfort-and-its-dh) (Th-D, the DH). Then comes [how to do it for a new building](#a-new-building), and last [what a builder still has to decide](#what-a-builder-still-has-to-decide). Cooling equipment, a tank for the heating, a second group, a wood stove and the sun on the roof come in [four more homes](#four-more-homes). A [sunspace and automatic shutters](#a-house-with-a-sunspace-and-automatic-shutters) come last. Several zones are not in it.
 
 [`tools/year.py`](tools/year.py) does what this page says for the Bbio. It reads the formulas from `components/` and holds none of its own, and takes less than a minute for a year:
 
@@ -588,6 +588,46 @@ The calculation stops by itself if the coils have the wrong `sens`, if a unit th
 **How far to trust it.** An AI agent wrote a second program from this folder. It got the building and the state at the start of nine hours, but no results and no order. The nine hours agreed at once. The years of Th-D and Th-C did not: it found a Cep of 112.394 and we had 112.284. **The second program was right.** Ours gave extra-ventilation of the unit for both sides the temperature of the east side twice, and never that of the west side. The nine hours could not show it, because their start values came from the same program. After the repair the 30 million hourly results that both programs give agree to 5e-9, and all results of the years to 1e-8. So compare whole years too, not single hours alone. This shows that the parts fit. It does not show that a reading is right.
 
 The cooling lump sum is 0 here, because the groups are cooled. So nothing tests the way from the DH to the Cep.
+
+### A house with a sunspace and automatic shutters
+
+[`house-with-a-sunspace-and-automatic-shutters`](year/buildings/house-with-a-sunspace-and-automatic-shutters.yaml) is the two-storey house with two things added. A glazed space without heating, 8 m by 2.5 m, stands before the lower half of its south side: before 15 m² of wall, a window of 6 m² and the edge of the slab. And every shutter has an automatic control. Only `join.py` calculated it. The Rust program knows the known homes only. So nothing but the checks below speaks against a mistake in the joining.
+
+**The order.** The sunspace needs the conductance of what lies behind it (Eq. 106, p. 123), and the walls need the factor `b_therm` of the sunspace. That is no circle: the conductance of Eqs. 296 and 305 is without the sunspace. In each hour:
+
+1. the sun on each outer face of the sunspace;
+2. opaque-walls and thermal-bridges with a factor of 1, for the conductance;
+3. buffer-space-heated-side, glazed-buffer-space-control, glazed-buffer-space;
+4. opaque-walls and thermal-bridges again, with the factor of this hour;
+5. for each window shutter-automation, then shutter-closing and the rest.
+
+**The window behind the sunspace** airs the house no more, because only windows on the outdoors do (p. 255). Its `Rouvmax_b` is 0.
+
+Each row adds one thing to the row before it, but for the last, which has the shutters without the sunspace:
+
+| Change | Bbio, points | Cep, kWh/m² | DH, °C·h |
+| --- | --- | --- | --- |
+| None, the two-storey house | 59.0 | 46.4 | 481 |
+| The lower south window opens no more | 59.7 | 47.2 | 567 |
+| The sunspace before it, without blinds, and its glass cannot open | 56.3 | 46.5 | 667 |
+| Its glass can open | 56.0 | 45.7 | 533 |
+| Blinds inside it | 57.3 | 46.1 | 518 |
+| Automatic shutters on all windows. This is the building of the file | 53.0 | 43.8 | 435 |
+| Only the automatic shutters, without the sunspace | 53.9 | 44.4 | 426 |
+
+- **The closed sunspace** saves 13 % of the heating of the energy year and makes the summer worse. Without an opening or blind it reaches 92 °C in the hot spell of the DH. No equation limits that.
+- **With glass that opens** the highest temperature is 68 °C, on a sunny day in April with 11 °C outdoors. In the heating season the glass seldom opens. The summer gets much better and the heating a little worse.
+- **The blinds** also close in the heating season, so they cost some heat of the sun. They make the summer a little better.
+- **The automatic shutters** are open by day in the heating season (1 % closed, 16 % by hand) and closed at night (98 %, 84 % by hand). In the Bbio that saves 8 % of the heating. In the cooling season they are closed further by day. The limits of the control are invented: 20,000 lx, 26 °C and 24 °C.
+
+**Does the heat add up?** In the sunspace it does, in every hour: what the sun and the house bring is what goes outdoors and what the floor stores. Between house and sunspace it does not add up exactly, and the pages make it so. In the Bbio of the building the sunspace gets 226 kWh in a year from the house, and the house loses 259 kWh to it. For the closed sunspace without blinds it gives 964 kWh, and the house gets 757. These are the reasons:
+
+- `b_therm` stays between −15 and 1 (p. 127). If it is warmer outdoors than in the rooms, and warmer still in the sunspace, the house gets only the heat of the outdoor air. When the rooms and the outdoors are nearly as warm, −15 cuts the heat off. In the closed sunspace this loses 158 kWh.
+- While the glass is open the windows get a factor of 1 (p. 178), and the sunspace still counts them as if they lay at it. See the reading `windows-while-the-space-is-open`.
+- The sunspace counts the window with its shutter open. The house counts it as it is.
+- The sunspace sees the rooms as they were at the end of the hour before.
+
+**A sunspace that reaches nothing.** The file of a house says 1 for each factor. If that number stays, the sunspace is calculated and changes nothing in the house, and the calculation runs to its end without an error: the Bbio is then 54.4, the Cep 44.7 and the DH 470. `join.py --sources` refuses it. The opposite, its factor for every wall and window, stops in hour 1: opaque-walls, thermal-bridges and window-heat-and-light take a factor other than 1 only with `other_side: buffer`.
 
 ### What one change does to an ordinary house
 

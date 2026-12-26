@@ -91,10 +91,14 @@ function outsideTheLibrary (g) {
   return g.h_zone === 0 ? 'a zone of height zero' : undefined
 }
 
+/** The library counts heights from the floor of the zone, the specification from sea level (AMB-170). */
+const aboveSeaLevel = g => g.z + g.h_plancher !== 0
+const fromTheFloor = ({ readings }) => Object.keys(readings).length === 1 && readings['origin-of-the-altitudes'] === 'from-the-floor'
+
 describe('the pressure and the air flows of a zone', () => {
-  // The library follows the chosen reading of every ambiguity, so it is not compared with the others.
+  // The library follows the chosen reading of every ambiguity but one, so it is not compared with the others.
   // H_v_def is left out: the library does not calculate it.
-  for (const { id, given, expect: wanted } of cases.filter(item => !item.readings)) {
+  for (const { id, given, readings, expect: wanted } of cases.filter(item => !item.readings || fromTheFloor(item))) {
     if (![0, 1].includes(given.delta_permea_verticale)) {
       it.skip(`${id}: the library derives the indicator and cannot be given another value`, () => {})
       continue
@@ -112,8 +116,15 @@ describe('the pressure and the air flows of a zone', () => {
       it.skip(`${id}: the library cannot take ${gap}`, () => {})
       continue
     }
+    const otherOrigin = !readings && aboveSeaLevel(given)
+    if (otherOrigin && given.M.length > 1) {
+      it.skip(`${id}: the library counts heights from the floor of the zone`, () => {})
+      continue
+    }
     it(`agrees on ${id}`, () => {
       const found = solve(given)
+      // In a zone of one group the origin moves this pressure and no flow.
+      if (otherOrigin) delete found.P_ib
       for (const name of Object.keys(found).filter(key => key in wanted)) {
         const [a, b] = [found[name], wanted[name]].map(value => [value].flat())
         expect(a.length, name).toBe(b.length)

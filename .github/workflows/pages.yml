@@ -79,6 +79,14 @@ jobs:
           mkdir _site
           cp dist/studio.html _site/index.html
           echo "tree=$(git rev-parse 'HEAD^{tree}')" >> "$GITHUB_OUTPUT"
+      # For the browser checks of this run, which also use the compiled library.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dist-${{ steps.stage.outputs.tree }}
+          path: dist
+          retention-days: 3
+          if-no-files-found: error
+          overwrite: true
       # Under the name of the files it was made from, for the publication after the merge.
       - if: github.event_name == 'pull_request'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -93,8 +101,8 @@ jobs:
           path: _site
 
   page:
-    needs: checked
-    if: ${{ !cancelled() && needs.checked.outputs.found != 'true' }}
+    needs: build
+    if: ${{ !cancelled() && needs.build.result == 'success' }}
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -105,21 +113,21 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: ./.github/actions/page
+      - uses: ./.github/actions/built
       - run: npx playwright install --with-deps chromium-headless-shell
       - run: npm run check:page
         env:
           TEST_PART: ${{ matrix.part }}
 
   engines:
-    needs: checked
-    if: ${{ !cancelled() && needs.checked.outputs.found != 'true' }}
+    needs: build
+    if: ${{ !cancelled() && needs.build.result == 'success' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: ./.github/actions/page
+      - uses: ./.github/actions/built
       - run: npx playwright install --with-deps firefox webkit
       - run: npm run check:page -- engines
         env:

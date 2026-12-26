@@ -211,6 +211,28 @@ class Buildings(unittest.TestCase):
         home.building.places.pop('extract-ventilation-of-a-dwelling', None)
         self.assertEqual(home.kept_away('zone-air-balance', '', 'q_m_spec_repris', item), ('a step of order.yaml', ['tank-totals.phi_vc_sto']))
 
+    def test_a_buffer_space_that_reaches_nothing_is_noticed(self):
+        """The file of the house says 1 for each factor b. Without a rule that number would stay, and the sunspace would change nothing."""
+        name = 'house-with-a-sunspace-and-automatic-shutters'
+        data = read(name)
+        bbio, energy = ({**data, 'calculations': {part: data['calculations'][part]}} for part in ('Th-B', 'Th-C'))
+
+        def faults(*inputs, data=bbio):         # without the rules for these
+            return self.faults_of(data, lambda d: d.update(given=[row for row in d['given'] if not set(listed(row.get('input'))) & set(inputs)]))
+        self.assertEqual(faults(), '')
+        for one in ('opaque-walls@group.b_therm_k', 'opaque-walls@group.b_solaire_k', 'thermal-bridges@group.b_therm_l', 'window-heat-and-light@w0.b_therm_b', 'window-heat-and-light@w1.b_therm_b', 'shutter-closing@w0.b_ecl_b'):
+            found = faults(one)
+            self.assertIn(f'{one.replace("@w", "@group/w")}: {name}-house.json: ', found)
+            self.assertIn('keeps away glazed-buffer-space.b_', found)
+        # of a sum over all walls nothing says which lie at the space
+        self.assertIn('buffer-space-heated-side@sunspace.H_Th_set_op: no value', faults('buffer-space-heated-side@sunspace.H_Th_set_op'))
+        self.assertIn('hot-water-pipes-of-a-group@group.b_therm: a value in data, and also a link that holds', faults('hot-water-pipes-of-a-group@group.b_therm', data=energy))
+
+    def test_a_building_like_another_one(self):
+        first = {'a': [1], 'b': {'c': 1, 'd': 2}, 'e': 3}
+        self.assertEqual(join.merged(first, {'a': [2], 'b': {'d': 4, 'f': [5]}, 'g': 6}), {'a': [1, 2], 'b': {'c': 1, 'd': 4, 'f': [5]}, 'e': 3, 'g': 6})
+        self.assertEqual(first, {'a': [1], 'b': {'c': 1, 'd': 2}, 'e': 3})
+
     def test_what_is_wrong_is_noticed(self):
         data = read('boiler-with-one-tank-for-both-services')
 

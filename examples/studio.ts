@@ -6,6 +6,7 @@ import { L, language, setLanguage } from './studio/i18n.ts'
 import { dress, onLookChange } from './studio/look.ts'
 import { state, on, emit, runNow, wantRecord, draw, go } from './studio/store.ts'
 import { rememberOpening } from './studio/opening.ts'
+import { rememberKept } from './studio/kept-year.ts'
 import { embed } from './studio/results.ts'
 import { onPhoneChange, phone } from './studio/screen.ts'
 import { catchDrops, restoreFromLink } from './studio/open.ts'
@@ -132,7 +133,7 @@ document.addEventListener('keydown', event => {
   if (event.key === 'Escape' && phone() && state.sheet === 'house') go({ sheet: '', panel: '' })
 })
 
-/** Everything is in place: the house of the link, that of this tab, or the example, whose year came with the page. */
+/** Everything is in place: the house of the link, that of this tab with its year, or the example, whose year came with the page. */
 function start() {
   bindLight()
   bindSheet()
@@ -147,4 +148,4 @@ function start() {
   emit('language')
 }
 embed()
-void rememberOpening().then(start)
+void Promise.all([rememberOpening(), rememberKept()]).then(start)

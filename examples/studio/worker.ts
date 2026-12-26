@@ -8,6 +8,7 @@ import { remember } from './results.ts'
 import { L } from './i18n.ts'
 import { openYears } from './weather.ts'
 import { plainCsv, sourceOf } from './weather-file.ts'
+import { whole } from './whole.ts'
 import type { Answer, Figure, HourRecord, Inputs, Request, Run, Site, WeatherFiles } from './types.ts'
 import type { DesignInput, Progress } from '../../dist/index.js'
 
@@ -51,7 +52,9 @@ const days = new Map<number, HourRecord[]>(),
   pending = new Set<number>()
 // The last few houses stay in memory, so going back to one of them is immediate.
 const recent: { name: string; run: Run }[] = []
-const nameOf = (inputs: Inputs) => (inputs.climate === 'csv' ? undefined : JSON.stringify(inputs))
+/** The same settings give the same name in whatever order they stand: a house that was read back has another. */
+const nameOf = (inputs: Inputs) =>
+  inputs.climate === 'csv' ? undefined : JSON.stringify(Object.entries(inputs).sort(([a], [b]) => (a < b ? -1 : 1)))
 export const recall = (inputs: Inputs) => {
   const name = nameOf(inputs)
   return name && recent.find(item => item.name === name)?.run
@@ -144,6 +147,8 @@ const climateFile = async (file: File) => {
 }
 /** The request for one annual run, or a sentence that says which file is missing. */
 export async function request(inputs: Inputs, files: WeatherFiles): Promise<Request> {
+  // Whoever asks starts a worker next, and its code is in the last part of the page.
+  await whole()
   const house = declare(inputs),
     shell = isShell(house as DesignInput) || isExpanded(house)
   if (inputs.climate === 'csv') {

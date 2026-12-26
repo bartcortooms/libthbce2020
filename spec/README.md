@@ -2,7 +2,23 @@
 
 Th-BCE 2020 is the official French method for the energy use and the summer comfort of new buildings. Its text, Annexe III of the arrêté du 4 août 2021, has about 1,850 pages. This folder has the same method in small parts. Each part is one calculation and is called a **component**: its formulas with units and page numbers, our choice where the text is unclear, and test cases. It belongs to no program. Anyone can read it beside the official text, implement it in any language and test it.
 
-**It is unfinished and unofficial, and AI agents wrote and checked it.** Agreement with it is no proof of agreement with the official calculation engine, nor of compliance. The arrêté and its annexes remain the authority. [Sources](../docs/sources.md) says where to read them.
+**It is unofficial, and AI agents wrote and checked it.** Agreement with it is no proof of agreement with the official calculation engine, nor of compliance. The arrêté and its annexes remain the authority. [Sources](../docs/sources.md) says where to read them.
+
+## How finished is it?
+
+**The writing is nearly done. What is missing is mostly proof that it is right.**
+
+| Step | State |
+| --- | --- |
+| Write down every calculation | Nearly done. We know of one calculation without a component: the thermostat of a rare kind of hot water tank. [What is not there yet](COVERAGE.md#what-a-project-needs-that-is-not-there-yet) describes it, and what the official text itself leaves out |
+| Check each component by itself against the pages | Done for nearly all, by AI agents. [STATUS.md](STATUS.md) has the exceptions |
+| Join the components into the year of a building | Done for 15 invented buildings: houses and other homes, small blocks of flats, and offices. Not for a building with several zones, nor for much of the rarer equipment |
+| Let someone calculate a new house with this folder alone | It works: an AI agent did it. It still had 20 questions that the text here should answer and does not, such as a full list of what must be known of a building. [Issue 245](https://github.com/bartcortooms/libthbce2020/issues/245) follows this |
+| Settle the unclear places in the official text | Each has our choice and its reason. Many can only be settled by an official answer: [DOUBTS.md](DOUBTS.md) starts with those that matter most |
+| Have an engineer review it | Not started: [issue 248](https://github.com/bartcortooms/libthbce2020/issues/248) |
+| Compare it with the official engine | Not done |
+
+So you can build on it today and test each part. Do not expect that a result is the official one. What this rests on is [below](#what-is-checked-and-what-is-not).
 
 ## Where to start
 
@@ -35,7 +51,7 @@ It has 358 components. They cite 2,856 of the 3,387 numbered equations of the An
 | --- | --- |
 | Is every formula that of the text? | One AI agent wrote each component. For nearly all, a second one worked out cases from the official pages without seeing it, and a third compared it with the pages. That finds many mistakes, not all: [STATUS.md](STATUS.md) says what each component had |
 | Can it be implemented from the text alone? | Yes, for nearly all components. Another agent wrote a program from each and got the same results |
-| Do the parts fit together? | For the buildings that have a year: invented homes, a block of flats and two offices. For most of them, programs written apart from each other get the same yearly results. They share the components, so this shows nothing about a wrong reading. Most of the other equipment has no year yet |
+| Do the parts fit together? | For the buildings that have a year: invented homes, one with a sunspace, a block of flats and two offices. For most of them, programs written apart from each other get the same yearly results. They share the components, so this shows nothing about a wrong reading. Most of the other equipment has no year yet |
 | Are our choices right? | **Not known.** Where the text is unclear we chose, mostly without an official answer. [DOUBTS.md](DOUBTS.md) has the choices with evidence for another answer |
 | Did an engineer check it? | **No review by a person is recorded.** All agents are language models of one family, so they can share a mistake |
 | Does it give the results of the official engine? | **Not compared.** No result here has been set beside one of the engine |

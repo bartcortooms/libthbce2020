@@ -1,10 +1,12 @@
 // Beside the plan: what can be said of the part that is chosen, in fields. Everything that a pointer does can be typed.
+import { bothOf } from './insulation.ts'
+import type { Insulated } from './insulation.ts'
 import type { Child } from './dom.ts'
 import { field as typeIn } from './field.ts'
 import { h } from './live.ts'
 import { cross } from './controls.ts'
 import { steps } from './changes.ts'
-import { fixed, L, lower, n } from './i18n.ts'
+import { fixed, L, lower } from './i18n.ts'
 import { state } from './store.ts'
 import { backOf, onCompass } from './own.ts'
 import { shifted, shiftKey, shiftQuestion, wayChoice } from './own-neighbour.ts'
@@ -389,11 +391,11 @@ function besideHere(id: string, soil: boolean) {
   ]
 }
 /** The steps of an insulation, after what holds when nothing is said. A value that a link brought stands with them. */
-export const insulations = (names: ReturnType<typeof steps>['wall'], said: number | undefined, unsaid: string) => [
+export const insulations = (key: Insulated, said: number | undefined, unsaid: string) => [
   ['', unsaid] as const,
-  ...names.map(([value, name]) => [String(value), `${name}, U ${n(value, 2)}`] as const),
-  ...(said && !names.some(([value]) => Math.abs(value - said) < 1e-9)
-    ? [[String(said), 'U ' + n(said, 3)] as const]
+  ...steps()[key].map(([value, name]) => [String(value), `${name}, ${bothOf(key, value)}`] as const),
+  ...(said && !steps()[key].some(([value]) => Math.abs(value - said) < 1e-9)
+    ? [[String(said), bothOf(key, said)] as const]
     : [])
 ]
 /** One wall can be insulated otherwise: that of an extension, or one that is renovated. */
@@ -401,7 +403,7 @@ const insulationOf = ({ id, u }: Wall) =>
   choice(
     'wall-u',
     L('Isolation de ce mur', 'Insulation of this wall'),
-    insulations(steps().wall, u, `${L('comme les autres', 'as the others')}, U ${n(state.inputs.wall, 2)}`),
+    insulations('wall', u, `${L('comme les autres', 'as the others')}, ${bothOf('wall', state.inputs.wall)}`),
     u ? String(u) : '',
     (value, place) =>
       attemptOwn(
