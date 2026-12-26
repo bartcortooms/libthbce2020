@@ -178,11 +178,7 @@ function enter({ made, view }: Entered) {
   if (!drawing) {
     toHeadline()
     // What was read comes before the figures, where there is something to say of it.
-    if (made.study && hasToTell(made.study)) {
-      // The sheet gives the keyboard back to where it was: the headline of the house that it is about.
-      el('headline')?.focus({ preventScroll: true })
-      go({ sheet: 'study' })
-    }
+    if (made.study && hasToTell(made.study)) go({ sheet: 'study' })
     return
   }
   go({ describing: true, drawing })

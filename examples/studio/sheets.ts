@@ -215,6 +215,10 @@ export function bindSheet() {
   const dialog = el('sheet') as HTMLDialogElement
   dialog.addEventListener('close', () => {
     if (sheets[state.sheet]) go({ sheet: '' })
+    // The keyboard goes back to what opened the sheet. Where that is gone, as after a file, it goes to the headline.
+    setTimeout(() => {
+      if (!dialog.open && document.activeElement === document.body) el('headline')?.focus({ preventScroll: true })
+    })
   })
   dialog.addEventListener('click', event => {
     if (event.target === dialog) dialog.close()
