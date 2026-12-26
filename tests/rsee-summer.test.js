@@ -57,8 +57,14 @@ describe('reading what DH depends on from a study file', () => {
     expect(blockedBy('<Type_entree_air>0<', '<Type_entree_air>1<')).toEqual(['AIR_INLET_TYPE'])
     expect(blockedBy('<Ama_surf>1<', '<Ama_surf>0<')).toEqual(['INERTIA_VALUES'])
     expect(blockedBy('<Pos_Gen>1<', '<Pos_Gen>2<')).toEqual(['HOT_WATER_SYSTEM'])
-    expect(blockedBy('<delta_lvc>1<', '<delta_lvc>0<')).toEqual(['HOT_WATER_VALUES'])
+    expect(blockedBy('<l_hvc_2nd_e>0<', '<l_hvc_2nd_e>3<')).toEqual(['HOT_WATER_VALUES'])
     expect(codes(importRseeSummer(syntheticRsee()).blockers)).toEqual(expect.arrayContaining(['VENTILATION_SYSTEM', 'INERTIA_VALUES', 'HOT_WATER_SYSTEM']))
+  })
+
+  it('takes the default length of the hot-water pipes, 6 m for 80 m² (Eq. 1729)', () => {
+    const xml = syntheticRsee({ buildings: [{ exact: true, summer: true }] }).replace('<delta_lvc>1<', '<delta_lvc>0<')
+    // The house has 100 m².
+    expect(component(importRseeSummer(xml).declaration, 'hot-water').system.secondary.heatedPipeLength).toBeCloseTo(7.5, 12)
   })
 
   it('calculates a DH, and no Cep, which does not depend on the represented heating', async () => {

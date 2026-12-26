@@ -945,6 +945,7 @@ p.account { font-size: var(--t-small); color: var(--soft); margin-bottom: 10px; 
   .toNumbers { z-index: 1; } .toNumbers::after { content: ""; position: absolute; inset: -9px 0; }
   /* The rows of the headline are closer than that, so that the picture is not pushed down: each takes what is free around it. */
   .beforeAfter button::after { inset: -9px 0 -6px; } #aside .beforeAfter button { min-height: 44px; align-items: center; } #aside .beforeAfter button::after { content: none; } .changes .link::after { inset: -5px 0 -10px; } .changes li button::after { inset: -11px -11px -3px; }
+  #aside .term { padding: 13px 4px; margin: -13px -4px; border-color: transparent; text-decoration: underline dotted 1px; text-underline-offset: 3px; }
   :is(.stageHead, .flowLead, .sum, .uncounted) .term::after { content: ""; position: absolute; inset: -12px -2px; }
   #top nav .link { padding-block: 12px; }
   body:not([data-sheet=""])[data-sheet] { padding-bottom: 53dvh; }

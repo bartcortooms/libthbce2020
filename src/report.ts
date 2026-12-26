@@ -50,6 +50,12 @@ export interface Report {
   readonly id: string
   readonly version: string
   readonly climate: Pick<Climate, 'kind' | 'sources' | 'location'>
+  /**
+   * The number of flats, only in a study of flats. `bbio` is that of the whole building. The energies and flows of
+   * `dh`, `finalEnergy`, `cep`, the months and the hours are those of the mean flat, so multiply them by this number
+   * for the building. Values in °C·h and per m² are the same for both (AMB-180).
+   */
+  readonly flats?: number
   readonly scenario?: ResidentialEvaluationResult['scenario']
   readonly actualEquipment?: ResidentialEvaluationResult['actualEquipment']
   readonly assumptions: readonly ResidentialAssumption[]

@@ -5,6 +5,8 @@ import { defaults, houses, isDrawn, largestBay } from './model.ts'
 import { steps, inertiaNames, relevant, shutterWords } from './changes.ts'
 import { equipmentKeys, equipmentWords, offers, refusal, sizeOffer, sizes } from './equipment.ts'
 import { climateNames } from './climates.ts'
+import { bothOf, resistanceOf, transmittanceOf } from './insulation.ts'
+import type { Insulated } from './insulation.ts'
 import { zones, climates, cityOf, stationOf, figuresOf } from './weather.ts'
 import { controlRange, facts, placeName, siteOf } from './own.ts'
 import { closedBehind } from './glazing.ts'
@@ -87,15 +89,36 @@ export type Exact = [
   step: number,
   unit: string,
   digits: number,
-  label: string
+  label: string,
+  /** The same setting on another scale: the value the calculation takes, and that of the scale. */
+  scale?: { name: string; read: (value: number) => number; write: (shown: number) => number }
+]
+const byResistance = (key: Insulated, min: number, max: number, label: string): Exact => [
+  key,
+  min,
+  max,
+  0.1,
+  'm²·K/W',
+  1,
+  label,
+  { name: 'r', read: u => resistanceOf(key, u), write: r => transmittanceOf(key, r) }
 ]
 /** The exact values a setting accepts. */
 export function exacts(key: Offered, inputs: Inputs): Exact[] {
   switch (key) {
     case 'wall':
-      return [['wall', 0.08, 0.6, 0.01, 'W/(m²·K)', 2, L('U des murs', 'Wall U')]]
+      return [
+        byResistance('wall', 1.5, 12, L('R des murs', 'Wall R')),
+        ['wall', 0.08, 0.6, 0.01, 'W/(m²·K)', 2, L('U des murs', 'Wall U')]
+      ]
     case 'roof':
       return [
+        byResistance(
+          'roof',
+          1.9,
+          16.5,
+          inputs.example === 'attic' ? L('R du plafond', 'Ceiling R') : L('R du toit', 'Roof R')
+        ),
         [
           'roof',
           0.06,
@@ -194,8 +217,8 @@ const openWords = (inputs: Inputs): Words => {
       ]
 }
 const inWords: Record<Exclude<Offered, EquipmentKey>, (inputs: Inputs) => Words> = {
-  wall: ({ wall }) => [stepWord('wall', wall), 'U = ' + n(wall, 2) + U],
-  roof: ({ roof }) => [stepWord('roof', roof), 'U = ' + n(roof, 2) + U],
+  wall: ({ wall }) => [stepWord('wall', wall), bothOf('wall', wall)],
+  roof: ({ roof }) => [stepWord('roof', roof), bothOf('roof', roof)],
   glass: ({ glass }) => [stepWord('glass', glass), 'Uw = ' + n(glass, 2) + U],
   q4: ({ q4 }) => [stepWord('q4', q4), 'Q4Pa-surf = ' + n(q4, 2) + ' m³/(h·m²)'],
   slab: ({ slab }) => [stepWord('slab', slab), 'R = ' + n(slab, 2) + ' m²·K/W'],

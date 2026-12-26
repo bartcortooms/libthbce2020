@@ -34,7 +34,7 @@ export interface GroupedFixedExteriorAirInlets {
 
 export interface PassiveInletFlow {
   id: Exclude<InfiltrationDefectId, 'roof'>;
-  /** Eqs135–137: full z+h_plancher+inlet offset, m. */
+  /** Eqs135–137: height above the floor of the zone, m (AMB-170). */
   heightM: number;
   pressureCoefficient: number;
   deltaPressurePa: number;

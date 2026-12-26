@@ -7,6 +7,7 @@ from join import FOLDER, calculations, Joined, read, results, sources
 from order import component
 
 NAMES = sorted(p.stem for p in FOLDER.glob('*.yaml'))
+SUNSPACE = 'house-with-a-sunspace-and-automatic-shutters'
 WATER = 1.163       # Wh for each litre and kelvin (p. 1091)
 ZONES = '1234'
 # The same name with another meaning or other words in each component, or for each run or heater
@@ -148,6 +149,30 @@ def heat_faults(rows):
                 yield f'{tank} loses {row["results"]["phi_pertes"]} Wh, and {lost} Wh are taken from its water'
 
 
+def space_faults(rows):
+    """What is wrong with the heat of each glazed buffer space in one hour. The house and the space must agree on what lies between them, and the temperature must follow from the flows, here added up in small steps."""
+    last = {row['step']: row for row in rows}       # a calculation that stands twice counts the second time
+    for step, row in last.items():
+        if not step.startswith('glazed-buffer-space@'):
+            continue
+        given, found, place = row['inputs'], row['results'], step.partition('@')[2]
+        side = last[f'buffer-space-heated-side@{place}']['inputs']
+        walls, bridges = (next(row['results'] for step, row in last.items() if step.startswith(name)) for name in ('opaque-walls@', 'thermal-bridges@'))
+        for what, with_space, without, behind in (('walls', walls['H_Th_k'], walls['H_Th_set_k'], side['H_Th_set_op']), ('bridges', bridges['H_Th_l'], bridges['H_Th_set_l'], side['H_Th_set_pt'])):
+            less, wanted = sum(without) - sum(with_space), (1 - found['b_therm']) * sum(listed(behind))
+            if abs(less - wanted) > 1e-9:
+                yield f'{step}: the {what} of the house lose {less} W/K less, and what lies at the space should lose {wanted} W/K less'
+        blind, light = given['Rprot_et'], [a + b + c for a, b, c in zip(given['Drp_ev'], given['Dfp_ev'], given['Rrp_ev'])]
+        sun = 0.8 * sum(area * (blind * closed + (1 - blind) * open_) * i for area, closed, open_, i in zip(given['A_ue'], given['S_we_ap'], given['S_we_sp'], light))       # Eqs. 118 and 119, p. 126
+        outward = sum(a * u for a, u in zip(given['A_ue'], given['U_ue'])) + given['U_et_pb'] * given['A_et'] + 0.34 * found['Q_v_et_ent']
+        theta, parts = given['theta_et_previous'], 2000
+        for _ in range(parts):          # each step with the mean of its start and its end
+            change = lambda t: (sun + outward * (given['theta_ext'] - t) + given['H_et_th_int_eq'] * (given['theta_i_eq'] - t)) / (200 / 3.6 * given['A_et']) / parts
+            theta += change(theta + change(theta) / 2)
+        if abs(theta - found['theta_et']) > 1e-5:
+            yield f'{step}: the flows give {theta} °C, and the result is {found["theta_et"]} °C'
+
+
 def table_faults(data):
     """Where the rows or columns of heat-pump-at-full-load are not those of the table that its values come from. The heat still balances then, but the temperatures belong to other values."""
     home, full = Joined(data), component('heat-pump-at-full-load')
@@ -182,6 +207,23 @@ class HeatAndFacts(unittest.TestCase):
                 for kind, hour in found['hours'].items():
                     with self.subTest(name, calculation=part, hour=kind):
                         self.assertEqual(list(heat_faults(hour['expected'])), [])
+
+    def test_the_heat_of_a_sunspace_comes_from_somewhere(self):
+        found = results(SUNSPACE)
+        for part, one in found.items():
+            for kind, hour in one['hours'].items():
+                with self.subTest(calculation=part, hour=kind):
+                    self.assertEqual(list(space_faults(hour['expected'])), [])
+        rows = found['Th-B']['hours']['sunny']['expected']
+
+        def changed(name, part, key, value):         # the last of the calculations with this name
+            at = max(n for n, row in enumerate(rows) if row['step'].startswith(name))
+            return [{**row, part: {**row[part], key: value(row[part][key])}} if n == at else row for n, row in enumerate(rows)]
+        for name, part, key, value in (('opaque-walls@', 'results', 'H_Th_k', lambda v: [*v[:-1], v[-1] + 1]), ('buffer-space-heated-side@', 'inputs', 'H_Th_set_op', lambda v: [listed(v)[0] + 3.5]),
+                                       ('thermal-bridges@', 'results', 'H_Th_l', lambda v: [v[0], v[1] + 0.1, *v[2:]]), ('glazed-buffer-space@', 'inputs', 'Drp_ev', lambda v: [*v[1:], v[0]]),
+                                       ('glazed-buffer-space@', 'inputs', 'theta_et_previous', lambda v: v + 1)):
+            with self.subTest(name, key=key):
+                self.assertEqual(len(list(space_faults(changed(name, part, key, value)))), 1)
 
     def test_a_fact_is_the_same_in_every_place(self):
         for name in NAMES:

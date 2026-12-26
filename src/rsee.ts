@@ -1,13 +1,15 @@
 // Read a study exported by an RE2020 tool. The RSEE ("récapitulatif standardisé d'étude
 // énergétique et environnementale") holds the thermal engine's own input tree, its results and
-// a life-cycle part. This importer turns the envelope of ONE single-family house of such a file
-// into a BioclimaticDeclaration, and says what it mapped, approximated, dropped and assumed.
+// a life-cycle part. This importer turns the envelope of one building of such a file, a single-family
+// house or a row of houses described as one zone and one group, into a BioclimaticDeclaration, and says what it mapped, approximated, dropped and assumed.
 // It never copies a name, an address or any free text of the file.
 //
 // Every element of the thermal input is asked for through a Ledger (rsee-account.ts), which
 // remembers what was read. What the import of a file did not read is then either known and
 // unused, with a reason, or reported as unrecognised. Do not reach into a node's children here.
 import { inclinedBayU } from './method/core/building/inclined-bay-u.js'
+import { createStandardCollectiveDwellingInfo } from './method/core/internal-gains/collective-scenario.js'
+import { squareMeters } from './method/utils/units.js'
 import { climateZoneFor, type BioclimaticDeclaration } from './house.js'
 import { Ledger, Notes, verdict, type RseeCoverage, type RseeNote, type RseeUnrecognised, type RseeVerdict } from './rsee-account.js'
 import { child as outputChild, childrenOf as outputChildren, parseXml, sliceElement, textOf as outputText, type XmlNode } from './rsee-xml.js'
@@ -15,9 +17,9 @@ import { child as outputChild, childrenOf as outputChildren, parseXml, sliceElem
 export type { RseeCoverage, RseeDifference, RseeDirection, RseeEffect, RseeNeed, RseeNote, RseeUnrecognised, RseeVerdict } from './rsee-account.js'
 
 export type RseeRefusal = 'NOT_A_STUDY' | 'UNSUPPORTED_VERSION' | 'CHOOSE_A_BUILDING' | 'NOT_A_HOUSE' | 'SEVERAL_ZONES' |
-  'SEVERAL_GROUPS' | 'SEVERAL_DWELLINGS' | 'UNSUPPORTED_ELEMENT' | 'INVALID_FILE'
+  'SEVERAL_GROUPS' | 'UNSUPPORTED_ELEMENT' | 'INVALID_FILE'
 
-/** The file cannot be imported as one house. `code` is stable; `message` explains in English. */
+/** The file cannot be imported. `code` is stable; `message` explains in English. */
 export class RseeImportError extends Error {
   readonly code: RseeRefusal
   constructor(code: RseeRefusal, message: string) {
@@ -30,10 +32,11 @@ export class RseeImportError extends Error {
 export interface RseeBuilding {
   /** Zero-based position in the file, the value to pass as `building`. */
   readonly position: number
-  /** Annexe III Tableau 4 usage code of each zone: 1 is a single-family house. */
+  /** Annexe III Tableau 4 usage code of each zone: 1 is a single-family house and 2 collective housing. */
   readonly usages: readonly number[]
   readonly zones: number
   readonly groups: number
+  /** Homes the building describes together. A row of houses is often written as one zone with several. */
   readonly dwellings: number
   /** Sum of the groups' habitable areas in m². */
   readonly shabM2: number
@@ -77,7 +80,8 @@ export interface RseeFileResults {
 
 export interface RseeImportReport {
   readonly engineVersion: string
-  readonly building: { readonly position: number, readonly of: number }
+  readonly building: { readonly position: number, readonly of: number, /** Homes calculated together. */ readonly dwellings: number
+    /** Annexe III Tableau 4: 1 is a single-family house and 2 collective housing. */ readonly usage: 1 | 2 }
   /** Read from the file and carried by the declaration as written. */
   readonly mapped: readonly RseeNote[]
   /** Carried with a stated simplification. */
@@ -162,6 +166,13 @@ export function optionalOf(ledger: Ledger, node: XmlNode, name: string): number 
   if (raw === undefined || raw === '') return undefined
   const value = Number(raw.replace(',', '.'))
   return Number.isFinite(value) ? value : undefined
+}
+
+/** Whether the homes of a group of flats have openings on several sides for airing (Annexe III Tableau 43, p. 265). */
+function airingOf(ledger: Ledger, group: XmlNode): boolean {
+  const value = choiceOf(ledger, group, 'Delta_trav_surv', [0, 1], 'Groupe')
+  if (value === undefined) refuse('INVALID_FILE', 'Groupe/Delta_trav_surv is not 0 or 1. Flats need it (Annexe III Tableau 43).')
+  return value === 1
 }
 
 /** Annexe III Tableau 44 in its printed order, which is that of Type_Ouvrant: side-hung, top- or bottom-hung, tilt and turn, sliding. */
@@ -263,12 +274,12 @@ function describe(ledger: Ledger, building: XmlNode, position: number): RseeBuil
   const shabM2 = groups.reduce((sum, group) => sum + (optionalOf(ledger, group, 'SHAB') ?? 0), 0)
   const label = 'Building ' + (position + 1)
   const refusal: RseeBuilding['refusal'] =
-    usages.some(usage => usage !== 1) ? { code: 'NOT_A_HOUSE', message: label + ' has usage ' + usages.join(', ') +
-      '. Only a single-family house (usage 1) is imported: collective housing and other uses are refused.' }
+    usages.some(usage => usage !== 1 && usage !== 2) ? { code: 'NOT_A_HOUSE', message: label + ' has usage ' + usages.join(', ') +
+      '. Only housing is imported: single-family houses (usage 1) and flats (usage 2).' }
       : zones.length !== 1 ? { code: 'SEVERAL_ZONES', message: label + ' has ' + zones.length + ' zones. One zone is imported.' }
         : groups.length !== 1 ? { code: 'SEVERAL_GROUPS', message: label + ' has ' + groups.length + ' thermal groups. One group is imported.' }
-          : dwellings !== 1 ? { code: 'SEVERAL_DWELLINGS', message: label + ' declares ' + dwellings +
-            ' dwellings in one zone. One dwelling is imported: houses described together cannot be separated.' }
+          : !Number.isInteger(dwellings) || dwellings < 1 ? { code: 'INVALID_FILE', message: label +
+            ' does not say how many dwellings it has (Zone/NB_logement), which its occupancy depends on.' }
             : undefined
   return { position, usages, zones: zones.length, groups: groups.length, dwellings, shabM2,
     importable: refusal === undefined, ...(refusal ? { refusal } : {}) }
@@ -355,7 +366,8 @@ export function rseeResults(xml: string, building = 0): RseeFileResults | undefi
   return output && node ? results(output, node) : undefined
 }
 
-// The seven matrices of fixed or sun-tracking slats of a bay.
+// The seven matrices of the slats of a Venetian blind (Annexe III Tableau 35 and §5.10, pp. 222, 223, 235 and 236). A bay without such
+// a blind has them too, filled with the factors of its own glazing or shutter.
 const slatMatrices = ['M_suntracking_Sw_BC', 'M_suntracking_Sw_E', 'M_suntracking_Tl_BCE', 'M_fixe_Sw_BC', 'M_fixe_Sw_E', 'M_fixe_Tl_BC', 'M_fixe_Tl_E']
 
 /** Tableau 33 bounds: an illuminance and a wind speed from zero, and a high limit not below the low one. */
@@ -387,7 +399,7 @@ const orientation = (alpha: number) => (compass[alphaOf(alpha)] ?? alphaOf(alpha
 
 /**
  * Import one single-family house of an RSEE (or of a bare RE2020 engine input) as an
- * envelope-only study. Installed equipment is not imported. Throws RseeImportError when the
+ * envelope-only study. A row of houses written as one zone and one group is imported as a whole. Installed equipment is not imported. Throws RseeImportError when the
  * file or the chosen building is outside what can be carried faithfully.
  */
 export function importRsee(xml: string, options: RseeImportOptions = {}): RseeImport {
@@ -415,6 +427,7 @@ export function importRsee(xml: string, options: RseeImportOptions = {}): RseeIm
   }
   const node = source.buildings[position]!
   describe(ledger, node, position)
+  const { dwellings } = summary
   const zone = zonesOf(ledger, node)[0]!
   const group = groupsOf(ledger, zone)[0]!
   const number = (item: XmlNode, name: string, where: string) => numberOf(ledger, item, name, where)
@@ -465,8 +478,11 @@ export function importRsee(xml: string, options: RseeImportOptions = {}): RseeIm
   const zoneBase = optional(zone, 'Hauteur') ?? 0
   if (zoneBase + zoneHeight >= 15) refuse('UNSUPPORTED_ELEMENT', 'The zone reaches 15 m or more. Only the lowest pressure band is imported.')
   const cooled = choice(group, 'Is_Climatise', [0, 1]) === 1
-  // Tableau 22 fixes a single-family house as through-ventilated in winter.
-  if (choice(zone, 'Is_Traversant', [0, 1]) === 0) {
+  // Tableau 22 fixes a single-family house as through-ventilated in winter, and leaves flats to the project.
+  const flats = summary.usages[0] === 2, crossing = choice(zone, 'Is_Traversant', [0, 1], flats ? 'Zone' : undefined)
+  if (flats && crossing === undefined) refuse('INVALID_FILE', 'Zone/Is_Traversant is not 0 or 1. Flats need it (Annexe III Tableau 22).')
+  const airing = flats ? airingOf(ledger, group) : undefined
+  if (!flats && crossing === 0) {
     approximated.add('WINTER_TRAVERSANCE', 'The file declares the zone as not through-ventilated in winter. The method fixes a single-family house as through-ventilated (Annexe III Tableau 22), which is what the declaration carries.')
   }
   if (sampled) {
@@ -476,6 +492,15 @@ export function importRsee(xml: string, options: RseeImportOptions = {}): RseeIm
   mapped.add('GROUP', 'Habitable area ' + shab + ' m², volume ' + volume + ' m³, daily inertia ' +
     (inertiaClass === 0 ? 'entered as Amq/Cmq' : 'class ' + inertiaClass) + ', airtightness Q4Pa-surf ' + Number(q4.toFixed(4)) +
     ' m³/(h·m²), conventional hygiene airflow ' + hygieneFlow + ' m³/h, opening height ' + httf + ' m, zone height ' + zoneHeight + ' m.')
+  if (dwellings > 1) {
+    mapped.add('SEVERAL_DWELLINGS', dwellings + ' homes described together, as one zone and one group. They are calculated together: the results are those of the whole, not of one home. ' +
+      'Occupancy follows from the number of homes and their mean area, ' + Number((shab / dwellings).toFixed(1)) + ' m² (Annexe III ' +
+      (flats ? 'Eqs. 33 to 36, with a tenth of the area for circulation' : 'Eq. 32') + ').', dwellings)
+  }
+  if (flats) {
+    mapped.add('FLATS', 'Collective housing. Whether its homes have openings on several sides is taken from the file, because the method does not fix it for flats: ' +
+      (crossing ? 'yes' : 'no') + ' for the air leaks in winter (Annexe III Tableau 22) and ' + (airing ? 'yes' : 'no') + ' for airing through the windows (Tableau 43).')
+  }
   if (zoneBase !== 0) dropped.add('ZONE_BASE_HEIGHT', 'Height of the zone above ground (Zone/Hauteur ' + zoneBase +
     ' m): a common offset with no effect on a single group.')
 
@@ -674,8 +699,8 @@ export function importRsee(xml: string, options: RseeImportOptions = {}): RseeIm
       dropped.add('UNKNOWN_PROTECTION', 'Mobile protections with an unrecognised type or air-passage class. These bays are carried without protection.', 1)
     }
     if (choice(item, 'PM2', [0, 1]) === 1) dropped.add('SECOND_PROTECTION', 'A second mobile protection on the same bay.', 1)
-    if (slatMatrices.some(name => /[1-9]/.test(textOf(item, name) ?? ''))) {
-      dropped.add('SLAT_MATRICES', 'Angle-dependent solar and light matrices of fixed or sun-tracking slats.', 1)
+    if (protectionKind >= 7 && slatMatrices.map(name => textOf(item, name)).some(text => /[1-9]/.test(text ?? ''))) {
+      dropped.add('SLAT_MATRICES', 'Angle-dependent solar and light matrices of the slats of Venetian blinds.', 1)
     }
     const openable = choice(item, 'Baie_ouvrable', [0, 1], where) === 1
     const written = read('Rouv_Max'), openShare = openable ? openShareOf(ledger, approximated, item) ?? written : 0
@@ -745,13 +770,13 @@ export function importRsee(xml: string, options: RseeImportOptions = {}): RseeIm
     regulatoryReferenceSurface: { value: shab, basis: 'SHAB', scope: { kind: 'whole-building' },
       provenance: { source: origin, sourceField: 'Groupe/SHAB' } },
     zones: [{
-      id: zoneId, name: 'Dwelling', usage: 1, isHeated: true, isCooled: cooled, effectiveQ4PaSurf: q4,
-      infiltrationGeometry: { hZone: zoneHeight, pressureHeightBand: 'BELOW_15_M', winterTraversant: true },
-      dwellingInfo: { numberOfDwellings: 1, averageDwellingArea: shab },
+      id: zoneId, name: dwellings > 1 ? 'Dwellings' : 'Dwelling', usage: flats ? 2 : 1, isHeated: true, isCooled: cooled, effectiveQ4PaSurf: q4,
+      infiltrationGeometry: { hZone: zoneHeight, pressureHeightBand: 'BELOW_15_M', winterTraversant: flats ? crossing === 1 : true },
+      dwellingInfo: flats ? createStandardCollectiveDwellingInfo(squareMeters(shab), dwellings) : { numberOfDwellings: dwellings, averageDwellingArea: shab / dwellings },
       groups: [{
-        id: groupId, name: 'Heated dwelling', zoneId, area: shab, volume, inertiaClass,
+        id: groupId, name: dwellings > 1 ? 'Heated dwellings' : 'Heated dwelling', zoneId, area: shab, volume, inertiaClass,
         // The conventional dwelling setpoints of Th-B, as the compact declarations author them.
-        heatingSetpoint: 19, coolingSetpoint: 26,
+        heatingSetpoint: 19, coolingSetpoint: 26, ...(airing === undefined ? {} : { surventilationTraversant: airing }),
         ...(inertiaClass === 0 ? { customInertia: { Amq_surf: number(inertia, 'Amq_surf', 'Inertie'), Cmq_surf: number(inertia, 'Cmq_surf', 'Inertie') } } : {}),
         openingStackHeight: { kind: 'OFFICIAL_INPUT_FILE', enteredHttf: httf },
         residentialBbioVentilationSystems: [{ systemId: id + '-conventional', groupId, hygieneFlow }]
@@ -784,6 +809,6 @@ export function importRsee(xml: string, options: RseeImportOptions = {}): RseeIm
   // Everything of this building's thermal input which the import above did not ask for.
   const { unrecognised, coverage } = ledger.audit(source.input, new Set(source.buildings.filter(item => item !== node)), { approximated, dropped })
   const lists = { mapped: mapped.list(), approximated: approximated.list(), dropped: dropped.list(), defaults: defaults.list(), unrecognised }
-  return { declaration, report: { engineVersion: source.version, building: { position, of: all.length }, ...lists, coverage,
+  return { declaration, report: { engineVersion: source.version, building: { position, of: all.length, dwellings, usage: flats ? 2 : 1 }, ...lists, coverage,
     verdict: verdict(lists, { climateZone, altitudeM: altitude }), ...(fileResults ? { fileResults } : {}) } }
 }

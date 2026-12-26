@@ -671,10 +671,12 @@ describe('Atelier study files and links', () => {
     // Unrounded, from the version before the setting. DH and Cep of the houses with shutters were taken again when Th-D got
     // its cooling season (AMB-088): the version before that gave the old ones to the last digit.
     // DH and Cep of the second were taken again when the heating pipes came to follow the mean room temperature (AMB-161).
+    // DH and Cep of all three were taken again for AMB-170: the search for the indoor pressure stops within 1e-9 Pa, at
+    // other last digits. They moved by at most 0.000002. Searched to 1e-12 Pa, both versions agree to nine decimals.
     for (const [patch, bbio, dh, cep] of [
-      [{ system: 'shutters' }, 71.70331562983608, 804.9964548294174, 162.1780214435253],
-      [{ system: 'gas' }, 79.544429858592, 1338.2213399198822, 112.95261630875729],
-      [{ example: 'attic', system: 'electric' }, 79.90397918469947, 1585.3042650070684, 159.65611375397546]
+      [{ system: 'shutters' }, 71.70331562983608, 804.9964548329486, 162.17802144339495],
+      [{ system: 'gas' }, 79.544429858592, 1338.2213388554355, 112.9526163088538],
+      [{ example: 'attic', system: 'electric' }, 79.90397918469947, 1585.304266552678, 159.65611388869638]
     ]) {
       const values = await figuresOnly(readStudy(written(patch), true).current)
       for (const [key, was] of Object.entries({ bbio, dh, cep }))
@@ -700,7 +702,8 @@ describe('Atelier study files and links', () => {
     ['rectangle', 'variable-flow', 71.70331562983608, 831.0204903082864, 95.79551278519503, 95.79551278519503],
     ['pitched', 'floor-cooling', 81.73396103384493, 1084.3512490204935, 119.65291765236954, 119.65291765236954],
     ['attic', 'floor-cet', 73.59263655567507, 1011.259090583367, 95.11543632054618, 95.11543632054618],
-    ['rectangle', 'floor-pv', 71.70331562983608, 830.84747947859, 81.84718583629524, 81.84718583629524],
+    // Taken again for AMB-170: the last digits of the pressure make the thermostat of the tank start an hour later or earlier.
+    ['rectangle', 'floor-pv', 71.70331562983608, 830.84747947859, 81.84205720607754, 81.84205720607754],
     ['drawing', 'gas', 80.24391574166357, 999.80929775608, 120.8887641415318, 120.8887641415318],
     // Since 0.7.0 the boiler counts each hour at rest once (AMB-098).
     ['attic', 'combi', 73.09346362519673, 995.7167765154534, 88.15351210459846, 88.15351210459846],
@@ -1713,6 +1716,22 @@ describe('Waiting for a year', () => {
       )
       expect(made).toHaveLength(2)
       expect(made.flatMap(worker => worker.orders)).toHaveLength(5)
+    } finally {
+      dismiss()
+      vi.unstubAllGlobals()
+    }
+  })
+
+  it('starts no worker before the whole page has come, because its code is in the last part', async () => {
+    const made = engine()
+    device()
+    let come
+    Object.assign(globalThis.document, { readyState: 'loading', addEventListener: (_, act) => (come = act) })
+    try {
+      const early = houses.map(house => ({ ...house, wall: house.wall + 0.4 }))
+      expect(await waits(made, () => want(probes(early, 'bbio'), means()))).toEqual([])
+      globalThis.document.readyState = 'interactive'
+      expect(await waits(made, come)).toEqual([[early[0].wall], [early[1].wall]])
     } finally {
       dismiss()
       vi.unstubAllGlobals()
@@ -3193,5 +3212,17 @@ describe('The next question of an estimate', () => {
     expect(pickNext(['heat', 'wall'], 'heat', left)).toBe('wall')
     expect(pickNext(['heat'], 'wall', left)).toBe('heat')
     expect(pickNext([], 'heat', left)).toBeUndefined()
+  })
+})
+
+describe('R beside U', () => {
+  it('leaves out the air on both faces, and comes back to the same U', async () => {
+    const { resistanceOf, transmittanceOf } = await import('../examples/studio/insulation.ts')
+    // By hand: 1/0.15 = 6.667, less 0.13 inside and 0.04 outside. For a roof 0.10 and 0.04.
+    expect(resistanceOf('wall', 0.15)).toBeCloseTo(6.497, 3)
+    expect(resistanceOf('roof', 0.2)).toBeCloseTo(4.86, 6)
+    expect(transmittanceOf('wall', 4.5)).toBe(0.214)
+    for (const u of [0.36, 0.22, 0.15, 0.1]) expect(transmittanceOf('wall', resistanceOf('wall', u))).toBe(u)
+    for (const u of [0.2, 0.11, 0.08, 0.06]) expect(transmittanceOf('roof', resistanceOf('roof', u))).toBe(u)
   })
 })

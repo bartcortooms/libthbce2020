@@ -1,8 +1,9 @@
 import { countUndersizedHours, undersizingOf } from '../core/generation/undersized-hours.js';
 import { requireHourlyColdWaterTemperature } from '../core/climate/weather-source-boundary.js';
+import { homeUsage, isOneHome } from '../core/building/one-home.js';
 import { requireResidentialDuctReferenceSurface } from '../core/ventilation/residential-duct-reference-surface.js';
 /** REQ-068: one installed shared-HP/underfloor/tank Th-C hour. */
-import { type Building, UsageType } from '../core/building/types.js';
+import { type Building } from '../core/building/types.js';
 import { captureSolarizedBufferData, SolarizedBufferInputError, type SolarizedBufferState } from '../core/building/solarized-buffer.js';
 import type { AnnualWeatherData } from '../core/climate/types.js';
 import { CalculationMode } from '../utils/constants.js';
@@ -302,10 +303,10 @@ export function prepareResidentialSharedThCSequence(input: ResidentialSharedThCC
   const programming = programmingResolution.programming;
   const circuitResolution = resolveSiteHeatingCircuit(input.hydraulic, building.location, input.siteAltitude);
   const hydraulic = circuitResolution.circuit;
-  if (zone.usage !== UsageType.SINGLE_FAMILY_HOUSE || zone.isHeated !== true || zone.isCooled !== (cooledInput !== undefined) ||
-      zone.dwellingInfo?.numberOfDwellings !== 1 || zone.area !== group.area ||
+  if (!isOneHome(zone) || !zone.dwellingInfo || zone.isHeated !== true || zone.isCooled !== (cooledInput !== undefined) ||
+      zone.area !== group.area ||
       !isInstalledVentilation(input.system) ||
-      input.system.usage !== 'INDIVIDUAL_HOUSE' || input.system.groupId !== group.id ||
+      input.system.usage !== homeUsage(zone) || input.system.groupId !== group.id ||
       input.heatingDistribution === undefined || input.heatingDistribution !== heatingLabel(input.emitter) ||
       !electricEmitterBelongs(input, group.id) ||
       input.hydraulic?.groupId !== group.id || input.hydraulic.groupType !== 1 ||
@@ -383,7 +384,7 @@ export function prepareResidentialSharedThCSequence(input: ResidentialSharedThCC
   if (input.airInlets === 'NONE') airInlets = 'none';
   else {
     const height = zone.infiltrationGeometry === undefined ? group.height : zone.infiltrationGeometry.hZone;
-    if (height === undefined || input.airInlets.groupId !== group.id || input.airInlets.usage !== 'INDIVIDUAL_HOUSE') {
+    if (height === undefined || input.airInlets.groupId !== group.id || input.airInlets.usage !== homeUsage(zone)) {
       throw new Error('Shared Th-C inlets require own group and actual height.');
     }
     airInlets = { ...input.airInlets, zoneHeight: height }; validateExteriorAirInlets(airInlets);

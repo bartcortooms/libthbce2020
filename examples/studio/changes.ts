@@ -1,5 +1,7 @@
 // The house in words: which house the verdict is about, and what the reader has changed since the starting house.
 // A plain word always travels with the value the calculation uses.
+import { resistanceOf } from './insulation.ts'
+import type { Insulated } from './insulation.ts'
 import { colourWords, hasColour } from './colours.ts'
 import { closedBehind } from './glazing.ts'
 import { L, n } from './i18n.ts'
@@ -79,10 +81,16 @@ const physical = (key: SteppedSetting, symbol: string, unit: string) => (inputs:
   number: n(inputs[key], 2),
   unit
 })
+const insulated = (key: Insulated) => (inputs: Inputs) => ({
+  name: stepName(key, inputs[key]),
+  symbol: 'R ≈',
+  number: n(resistanceOf(key, inputs[key]), 1),
+  unit: 'm²·K/W'
+})
 const plain = (number: string, unit = ''): Reading => ({ number, unit })
 const readings: Partial<Record<Setting, (inputs: Inputs) => Reading>> = {
-  wall: physical('wall', 'U', uUnit),
-  roof: physical('roof', 'U', uUnit),
+  wall: insulated('wall'),
+  roof: insulated('roof'),
   glass: physical('glass', 'Uw', uUnit),
   q4: physical('q4', 'Q4Pa-surf', 'm³/(h·m²)'),
   slab: physical('slab', 'R', 'm²·K/W'),
