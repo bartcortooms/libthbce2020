@@ -4,6 +4,7 @@ import { isExample } from './example-house.ts'
 import { L } from './i18n.ts'
 import { choices, possible } from './options.ts'
 import { decide, describedBy, read, write } from './own.ts'
+import { isDescribed } from './house-kind.ts'
 import type { Decision } from './own.ts'
 import type { Choice, Offered } from './options.ts'
 import type { Heat, Inputs, Shutters, Water } from './types.ts'
@@ -191,7 +192,7 @@ export function phraseOf(key: Offered, inputs: Inputs): { kind: string; said: st
 // ---- What was said of a described house
 const everything = [0, 1, 2, 3]
 /** Whether an answer can be left open: only in a house that the visitor describes. The example is known in full. */
-export const canAssume = (inputs: Inputs) => inputs.example === 'mine' && !isExample(inputs)
+export const canAssume = (inputs: Inputs) => isDescribed(inputs) && !isExample(inputs)
 /** The places in the path that are known. */
 export function knownOf(key: Offered, inputs: Inputs): readonly number[] {
   if (!canAssume(inputs)) return everything

@@ -6,7 +6,8 @@ import { useLayoutEffect, useRef, useState } from 'preact/hooks'
 import { h, part, named } from './live.ts'
 import { fold } from './controls.ts'
 import { L } from './i18n.ts'
-import { state, go, markSaved, onScreen, openHouses, shown } from './store.ts'
+import { markSaved, onScreen, openHouses } from './house-list.ts'
+import { state, go, shown, yearBefore } from './store.ts'
 import { declare } from './model.ts'
 import { exportNotes, writeStudy } from './rsee.ts'
 import { fileNameOf, nameOf, natureOf } from './houses.ts'
@@ -94,9 +95,9 @@ const canShare = (data: ShareData) => touch() && Boolean(navigator.canShare?.(da
 export function saveSheet() {
   const house = openHouses().find(({ id }) => id === state.house)!,
     // The house on screen, with the change of a question that is being asked about it.
-    present = { ...house, inputs: state.inputs, before: state.before },
-    ownWeather = state.inputs.climate === 'csv' || state.before?.inputs.climate === 'csv',
-    linkable = shareable(state.inputs) && (!state.before || shareable(state.before.inputs)),
+    present = { ...house, inputs: state.inputs, start: state.start },
+    ownWeather = state.inputs.climate === 'csv' || state.start?.inputs.climate === 'csv',
+    linkable = shareable(state.inputs) && (!state.start || shareable(state.start.inputs)),
     base = fileNameOf(present),
     save = L('Enregistrer', 'Save')
   const linkTitle = L('Un lien', 'A link')
@@ -210,7 +211,7 @@ export function saveSheet() {
           resultsTitle,
           () => {
             const run = shown()!,
-              before = state.before && state.before !== run ? state.before : undefined,
+              before = yearBefore() && yearBefore() !== run ? yearBefore() : undefined,
               name = base + L('-resultats', '-results') + '.json'
             download(name, {
               house: run.house,

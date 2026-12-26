@@ -42,6 +42,12 @@ For the Atelier, [Why the Atelier is the way it is](docs/studio-principles.md) g
 - **Complexity:** lint refuses a function with a cyclomatic complexity above 20. Older functions above it are counted per file in `eslint-suppressions.json`. Do not raise those counts: split the function. After simplifying one, run `npm run lint:prune`.
 - **Described house:** add each new part to the [combined house](examples/combined-house.json) and its [test](tests/combined-house.test.js).
 - **Calculation:** cite the article or equation, record an interpretation (AMB) in the matching `docs/choices-*.md`, and add a test with an independently derived value.
+- **A difference with a study or another program:** it says where to look, not what the text says. In this order:
+  1. Check the import and the inputs. A value that is wrong or missing is the simplest cause.
+  2. Compare the code with the [specification](spec/README.md), which was written from the official text alone. Where the code differs without a recorded reason, suspect the code.
+  3. Where both agree, look for a doubt recorded in the specification. The library may take the other reading if the text supports it. Say why in an AMB entry, with the doubt.
+  4. The specification does not change because of the difference. If it may be wrong, someone who has not seen the difference reads the pages again. Only what they find in the text can change it.
+  5. Leave the [studies kept aside](docs/validation.md#studies-kept-aside) alone.
 - **Version:** a change in calculated results takes a version newer than the last release in the same pull request, with its line in the [changelog](CHANGELOG.md). Changes between two releases share one version. [Releases](docs/releases.md) has the rule and the procedure.
 - **Page:** look at it in a browser before and after a change of setting, at phone and desktop widths, in both languages. `layout/` checks that everything draws, that nothing overflows and that the page keeps still. It does not see whether it is good. Colours are defined only in `examples/studio/color.ts`.
 - **Libraries:** the Atelier may use an open-source library where it clearly adds something and the page still works offline as one file. The calculation library stays free of runtime dependencies.

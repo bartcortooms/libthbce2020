@@ -319,15 +319,6 @@ export interface View {
   drawing: boolean
   sheet: Sheet
 }
-/** The house as it was before a trial, with what it was compared with. */
-export interface Kept {
-  inputs: Inputs
-  files: WeatherFiles
-  run: Run | undefined
-  before: Run | undefined
-  /** What it is compared with, while the year of that one is not calculated: after a reload. */
-  from?: Base | undefined
-}
 /**
  * An RSEE study as it was opened. `text` is the file: it stays in memory and is not found again after a reload.
  * `json` is the declaration made from it, which carries no trace of the results written in the file.
@@ -342,15 +333,19 @@ export interface OpenedStudy {
   /** The study that the page writes itself, to be tried without a file. */
   example?: boolean | undefined
 }
-/** A house without its year: what a comparison starts from. */
+/** The settings of a house and the weather files they go with. */
 export interface Base {
   inputs: Inputs
   files: WeatherFiles
 }
+/** A house at one moment, with its year when that is calculated. */
+export interface Version extends Base {
+  run?: Run | undefined
+}
 /** Where a house comes from. The visitor's own one is always there. */
 export type Origin = 'own' | 'described' | 'study' | 'saved' | 'declaration' | 'link'
 /** One of the open houses, as it was when another one took the screen. */
-export interface House extends Base {
+export interface House extends Version {
   id: number
   origin: Origin
   /** The name of its file. The visitor's own house has none. */
@@ -360,10 +355,8 @@ export interface House extends Base {
   study?: OpenedStudy | undefined
   /** What was read of a Sweet Home 3D file, with the answers to what it does not say. */
   brief?: Brief | undefined
-  run?: Run | undefined
-  before?: Run | undefined
-  /** The house it is compared with, while the year of that one is not calculated. */
-  from?: Base | undefined
+  /** What it is compared with: the house before its changes, or before the change on trial. */
+  start?: Version | undefined
   /** The change on trial when the other house took the screen. */
   trial?: Trial | undefined
   /** When it was last on screen, for the order of the list. */
@@ -373,23 +366,25 @@ export interface House extends Base {
   /** Tells the described houses without a name apart: the second one is 2. */
   nth?: number | undefined
   /** Marks of what was opened and of what was last saved to a file: beyond them there is something to lose. */
-  start?: string | undefined
+  opened?: string | undefined
   saved?: string | undefined
 }
 /** Said in a corner of the page, with a way back. */
 export type Told = { what: 'restored' } | { what: 'removed'; house: House; shown: boolean }
 /**
- * A change that the visitor tries: `setting` goes from the house `from` to `to`. It is on screen while they decide, and
- * `origin` is what comes back when they cancel.
+ * A change that the visitor tries: `setting` goes from the house `from` to `to`. It is on screen while they decide, and the
+ * house `from` is what it is compared with and what comes back when they cancel. `earlier` is what that house was compared
+ * with itself: every change since then counts again once this one is kept.
  */
 export interface Trial {
   setting: Setting
   stage: 'run' | 'done'
   from: Inputs
   to: Inputs
-  origin: Kept
+  earlier: Version | undefined
 }
-export interface State extends View, Kept {
+export interface State extends View, Version {
+  start: Version | undefined
   busy: boolean
   progress: number
   /** How much of the calculation of each figure is done, from 0 to 1. Without equipment there is only Bbio. */
