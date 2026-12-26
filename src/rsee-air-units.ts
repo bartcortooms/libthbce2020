@@ -10,7 +10,7 @@ import {
   auxiliariesOf, compressorIn, emissionOf, file, generationOf, positive, programmeOf, spatialClasses, tables, tanksOf, temporalControlOf,
   type HotWater, type Installed, type Names, type Reading, type SummerStudy
 } from './rsee-equipment.js'
-import { powerOf, startOf, waterHeaterOf } from './rsee-heaters.js'
+import { connectedAlike, powerOf, startOf, waterHeatersOf, waterWords } from './rsee-heaters.js'
 import { meanHome } from './method/authoring/mean-home.js'
 import { AIR_AIR_COOLING_MATRIX } from './method/core/generation/air-to-air-cooling.js'
 import { AIR_AIR_HEATING_MATRIX } from './method/core/generation/air-to-air-heat-pump.js'
@@ -105,9 +105,9 @@ function generationsOf({ records, homes }: Reading, units: readonly XmlNode[], h
   const machines = once(warm as XmlNode[]), others = once(electric as XmlNode[]), water = own.filter(item => tanksOf(records, item).length > 0)
   const count = machines.reduce((sum, item) => sum + (records.number(reversibleOf(records, item), 'Rdim') ?? Number.NaN), 0), powers = others.map(item => powerOf(records, item))
   // One machine for each home, written once with their number or once for each.
-  if (!same(cold as XmlNode[], warm as XmlNode[]) || !alike(machines) || count !== homes || !alike(others) || powers.includes(undefined) || water.length !== 1 ||
-      own.some(item => item !== water[0] && !machines.includes(item) && !others.includes(item))) return undefined
-  return { generation: machines[0]!, machine: reversibleOf(records, machines[0]!)!, water: water[0]!, power: 1000 * powers.reduce<number>((sum, power) => sum + power!, 0) / homes }
+  if (!same(cold as XmlNode[], warm as XmlNode[]) || !alike(machines) || count !== homes || !alike(others) || powers.includes(undefined) || !water.length ||
+      own.some(item => !water.includes(item) && !machines.includes(item) && !others.includes(item))) return undefined
+  return { generation: machines[0]!, machine: reversibleOf(records, machines[0]!)!, water, power: 1000 * powers.reduce<number>((sum, power) => sum + power!, 0) / homes }
 }
 
 /** Type_Pgrm_Fr of Annexe III Tableau 93, and a machine which follows its emitters. */
@@ -136,9 +136,9 @@ export function airUnitsOf(reading: Reading, names: Names, hotWater: HotWater): 
   if (!emitters) return undefined
   const plant = generationsOf(reading, emitters.units, emitters.heaters)
   if (!plant) return void blockers.add('HEATING_SYSTEM')
-  const generator = machineOf(reading, plant.machine, names), water = waterHeaterOf(reading, plant.water, names, hotWater)
+  const generator = machineOf(reading, plant.machine, names), water = waterHeatersOf(reading, plant.water, names, hotWater)
   const programme = programmeOf(reading, plant.generation), cooling = coolingProgrammeOf(reading, plant.generation)
-  if (reading.records.number(plant.generation, 'Idraccord_Reseau_Gen') !== reading.records.number(plant.water, 'Idraccord_Reseau_Gen')) return void blockers.add('HEATING_PROGRAMME')
+  if (!connectedAlike(reading.records, plant.generation, plant.water)) return void blockers.add('HEATING_PROGRAMME')
   if (!generator || !water || !programme || !cooling) return undefined
   mapped.add('AIR_UNITS')
   approximated.add('AIR_UNIT_ROOMS')
@@ -159,7 +159,7 @@ export function airUnitsOf(reading: Reading, names: Names, hotWater: HotWater): 
     } as unknown as ReversibleAirToAirHeatPumpComponent
   }
   return { programme, equipment: { heating: 'HEAT_PUMP', domesticHotWater: 'HEAT_PUMP_STORAGE', cooling: 'REVERSIBLE_AIR_TO_AIR_HP_COOLING' },
-    services: { HEATING: 'air-units', COOLING: 'air-units', DOMESTIC_HOT_WATER: 'hot-water' }, described: ['Air-to-air machine and its indoor units', 'Water heater and its tank'],
+    services: { HEATING: 'air-units', COOLING: 'air-units', DOMESTIC_HOT_WATER: 'hot-water' }, described: ['Air-to-air machine and its indoor units', waterWords(water)],
     start: (study: SummerStudy) => {
       const { start, state } = startOf(water, study)
       return { components: [component(meanHome(study.building).zones[0]!.groups[0]!.area), { id: 'hot-water', kind: 'THERMODYNAMIC_WATER_HEATER', system: water, start }], state }

@@ -238,9 +238,9 @@ function backupOf({ records, mapped, blockers }: Reading, { backup, machine }: P
 function surroundings({ records, approximated, blockers }: Reading) {
   if ([records.input, records.building].some(node => records.any(node, 'PV_install_Collection'))) blockers.add('ELECTRICITY_PRODUCTION')
   if (records.any(records.building, 'Ascenseur_Collection', 'Escalator_Collection')) blockers.add('SHARED_SERVICES')
-  const link = records.number(records.child(records.list(records.group, 'Emetteur_ECS_Collection', 'Emetteur_ECS')[0], 'Distribution_Groupe_ECS'), 'Id_Dist_Primaire')
-  const branch = records.list(records.input, 'Distribution_Intergroupe_ECS_Collection', 'Distribution_Intergroupe_ECS').find(item => link !== undefined && records.number(item, 'Index') === link)
-  if (branch && !records.off(branch, 'Type_Reseau_Intergroupe_ECS')) blockers.add('HOT_WATER_NETWORK')
+  const links = records.list(records.group, 'Emetteur_ECS_Collection', 'Emetteur_ECS').map(item => records.number(records.child(item, 'Distribution_Groupe_ECS'), 'Id_Dist_Primaire'))
+  const branches = records.list(records.input, 'Distribution_Intergroupe_ECS_Collection', 'Distribution_Intergroupe_ECS').filter(item => links.includes(records.number(item, 'Index') ?? Number.NaN))
+  if (branches.some(item => !records.off(item, 'Type_Reseau_Intergroupe_ECS'))) blockers.add('HOT_WATER_NETWORK')
   const lamps = records.list(records.group, 'Eclairage_Collection', 'Eclairage')
   if (lamps.some(item => (records.number(item, 'Pecl_tot') ?? 1) !== 1)) approximated.add('LIGHTING_POWER')
 }
@@ -299,6 +299,8 @@ function houseOf(study: SummerStudy, programme: { kind: string, connection: stri
 
 /** The shared heat pump with its radiators as one component, or undefined after naming what is in the way. */
 function sharedPumpOf(reading: Reading, names: Names, hotWater: HotWater): Installed | undefined {
+  // One such machine and its tank for each home (AMB-193 is for tanks with a machine of their own).
+  if (hotWater.system.tanksPerHome !== undefined) return void reading.blockers.add('HEATING_SYSTEM')
   const plant = plantOf(reading)
   if (!plant) return undefined
   const emitter = emittersOf(reading, plant, names), circuit = circuitOf(reading, plant.circuit, names), heatPump = machineOf(reading, plant, names)

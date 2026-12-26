@@ -28,6 +28,7 @@ Each version says what it changes in **calculated results** and in **declaration
 - **Cep of homes with a gas boiler in a study file.** `importRseeEnergy` reads the same boiler with its radiators, their circuit and its pump. It refused them before. (AMB-192)
 - **Homes with different taps, hot-water pipes or floor areas in a study file** are read, each with its own hot-water demand. Different taps or pipes were refused, and homes of different areas had the demand of homes of the mean area. DH, Cep and Cep,nr of such a study change a little. (AMB-187)
 - **Several sorts of heat pump water heaters in one group**, each for its own homes, and another number of equal tanks than homes are calculated in DH and Cep. A declaration could not say so before. It changes no result that existed. (AMB-193)
+- **Homes with different heat pump water heaters in a study file**, or with another number of tanks than homes, are read for DH, Cep and Cep,nr. They were refused before. On extracted air they still are for Cep. (AMB-193)
 - **Radiators of a gas boiler with other controls** are calculated: a constant departure or one that follows the outdoor temperature, a constant or variable flow, each kind of pump, and a boiler that follows the temperature of the radiators. Only a constant return, an intermittent flow and a constant boiler temperature were possible before. It changes no result that existed. ([the guide](docs/variable-flow.md#the-same-controls-with-a-gas-boiler), AMB-190)
 - **Several ventilation units or different outlets in a study file** of several homes are read, for DH, Cep and Cep,nr. They were refused before. A water heater on extracted air beside them is still refused for Cep. (AMB-189, part of [#262](https://github.com/bartcortooms/libthbce2020/issues/262))
 
@@ -38,6 +39,7 @@ Each version says what it changes in **calculated results** and in **declaration
 - `generationControl` of a gas boiler takes `NETWORK_FOLLOWING` too, and its `hydraulic` takes every `flowControl`, `temperatureControl` and `pumpControl` of a heat pump. The outdoor law takes entered temperatures only.
 - In an expanded declaration the hot-water emitter takes `MEAN_HOME_ECS_EMITTER`, with the `outlets` of each kind of home.
 - In an expanded declaration the system of a `THERMODYNAMIC_WATER_HEATER` takes `tanksPerHome`, `servesOutlets` and `others`. The reports then list each sort in `heaters`. ([the hourly record](docs/storage.md#reading-the-trace))
+- `importRseeSummer` has new notes, `WATER_HEATERS_OF_HOMES` and `TANKS_AND_HOMES`, and `importRseeEnergy` a new blocker, `EXTRACTED_AIR_SHARED`.
 - The note `FAR_MASKS` of `importRsee` is now in `mapped`, for every horizon mask, and `FAR_MASKS_UNIFORM` is gone. The heights were always taken in the order of Figure 10, so no result changes. (AMB-191)
 - `importRseeSummer` has a new note, `VENTILATION_OF_MEAN_HOME`, and `VENTILATION_UNITS` is now only for several units in one home. `importRseeEnergy` has a new blocker, `EXTRACTED_AIR_UNITS`.
 - `installation.emitter.presenceDetection` takes `ROOM_BY_ROOM` for electric heaters that serve the whole house. Left out, there is no detection.

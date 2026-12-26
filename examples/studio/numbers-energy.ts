@@ -5,6 +5,7 @@ import { L, n, fixed, signed, percent, p, upper } from './i18n.ts'
 import { state } from './store.ts'
 import { cepAccount, ceilingOf, isShort, spanOf } from './accounts.ts'
 import { figuresOf } from './figures.ts'
+import { waterHeatersOf } from './curves.ts'
 import { annual, useNames } from './energy.ts'
 import { temperature, css, inkOn } from './color.ts'
 import { daysDrawn, during, theseDays } from './time.ts'
@@ -563,44 +564,80 @@ function equipment(record: EnergyHour) {
       : null
   )
 }
-function tank(storage: StorageHour) {
-  const zones = storage.zoneTemperaturesC,
-    even = Math.max(...zones) - Math.min(...zones) < 0.5,
+/** The water of one tank, from the top to the bottom. */
+function layersOf(zones: StorageHour['zoneTemperaturesC']) {
+  const even = Math.max(...zones) - Math.min(...zones) < 0.5,
     layers = even
       ? [[zones[3], L('tout le ballon', 'whole tank')] as const]
       : [3, 2, 1, 0].map(
           i => [zones[i], ({ 3: L('haut', 'top'), 0: L('bas', 'bottom') } as Record<number, string>)[i]] as const
         )
   return h(
-    'div.tankRow',
+    'ol.tank',
+    { 'aria-label': L('Températures de l’eau, du haut vers le bas', 'Water temperatures, top to bottom') },
+    layers.map(([value, name]) => {
+      const tone = temperature(value, 10, 65)
+      return h(
+        'li',
+        { style: { background: css(tone), color: inkOn(tone) } },
+        h('small', name ?? ''),
+        n(value, 1) + ' °C'
+      )
+    })
+  )
+}
+const received = (heatWh: number, backupWh: number | undefined) =>
+  row([
+    label(L('Reçu', 'Received'), {
+      note:
+        some(backupWh) &&
+        L(`dont ${n(backupWh, 0)} Wh d’appoint électrique`, `of which ${n(backupWh, 0)} Wh of electric backup`)
+    }),
+    wh(heatWh)
+  ])
+/** Every sort of water heater of a building, with what its tanks give to the average home (AMB-193). */
+const sortsOf = (heaters: NonNullable<StorageHour['heaters']>) =>
+  h(
+    'div.stack',
     h(
-      'ol.tank',
-      { 'aria-label': L('Températures de l’eau, du haut vers le bas', 'Water temperatures, top to bottom') },
-      layers.map(([value, name]) => {
-        const tone = temperature(value, 10, 65)
-        return h(
-          'li',
-          { style: { background: css(tone), color: inkOn(tone) } },
-          h('small', name ?? ''),
-          n(value, 1) + ' °C'
-        )
-      })
+      'p.src',
+      L(
+        'Les températures sont celles d’un ballon de chaque sorte. Les Wh sont ceux de tous ses ballons, divisés par le nombre de logements du bâtiment.',
+        'The temperatures are those of one tank of each sort. The Wh are those of all its tanks, divided by the number of homes in the building.'
+      )
     ),
+    heaters.map(heater =>
+      h(
+        'div',
+        h('h3', L(`Ballon de ${n(heater.volumeLitres, 0)} L`, `Tank of ${n(heater.volumeLitres, 0)} L`)),
+        h(
+          'div.tankRow',
+          layersOf(heater.zoneTemperaturesC),
+          table(
+            undefined,
+            undefined,
+            [
+              row([L('Ballons par logement', 'Tanks for each home'), n(heater.tanksPerHome, 2)]),
+              received(heater.baseChargeWh + (heater.backupChargeWh ?? 0), heater.backupChargeWh),
+              row([L('Puisé', 'Drawn'), wh(-heater.deliveredDrawWh)]),
+              row([L('Perdu', 'Lost'), wh(-heater.signedStandingLossWh)])
+            ],
+            { cls: 'narrow' }
+          )
+        )
+      )
+    )
+  )
+function tank(storage: StorageHour) {
+  if (storage.heaters) return sortsOf(storage.heaters)
+  return h(
+    'div.tankRow',
+    layersOf(storage.zoneTemperaturesC),
     table(
       undefined,
       undefined,
       [
-        row([
-          label(L('Reçu', 'Received'), {
-            note:
-              some(storage.backupChargeWh) &&
-              L(
-                `dont ${n(storage.backupChargeWh, 0)} Wh d’appoint électrique`,
-                `of which ${n(storage.backupChargeWh, 0)} Wh of electric backup`
-              )
-          }),
-          wh(storage.suppliedChargeWh)
-        ]),
+        received(storage.suppliedChargeWh, storage.backupChargeWh),
         row([L('Puisé', 'Drawn'), wh(-storage.deliveredDrawWh)]),
         row([L('Perdu', 'Lost'), wh(-storage.signedStandingLossWh)]),
         some(storage.capSinkWh)
@@ -638,6 +675,7 @@ export function hourOfEnergy(
   const it = record?.energy,
     store = it?.storage,
     stored = Boolean(run.curves.energy.tank),
+    tanks = waterHeatersOf(run),
     pumped = !it || Boolean(it.airWater),
     top = stored ? run.curves.energy.tank![hour] : undefined
   return page(
@@ -659,8 +697,12 @@ export function hourOfEnergy(
       stored
         ? fold(
             'tank',
-            L('Le ballon d’eau chaude', 'The hot water tank'),
-            L(`${n(top, 0)} °C en haut`, `${n(top, 0)} °C at the top`),
+            tanks
+              ? L('Les ballons d’eau chaude', 'The hot water tanks')
+              : L('Le ballon d’eau chaude', 'The hot water tank'),
+            tanks && tanks.length > 1
+              ? L(`${n(top, 0)} °C en haut, en moyenne`, `${n(top, 0)} °C at the top on average`)
+              : L(`${n(top, 0)} °C en haut`, `${n(top, 0)} °C at the top`),
             recordOf(store, () => tank(store!))
           )
         : fold(

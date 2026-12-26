@@ -1,7 +1,7 @@
 // Where the energy of a house comes from and where it goes, for a year or for one hour, whatever its equipment.
 // Everything is in Wh. What is taken from the air or the ground and what is lost are differences between calculated quantities.
 import { L } from './i18n.ts'
-import { uses } from './curves.ts'
+import { uses, waterHeatersOf } from './curves.ts'
 import { rowsIn, sum, sumOfMonths } from './tools.ts'
 import type { Part } from './budget.ts'
 import type { Carrier, EnergyCurves, EnergyRun, HeatRun, Run, Series, Use } from './types.ts'
@@ -170,7 +170,7 @@ export function maker(run: EnergyRun) {
     return /GAS/.test(water!)
       ? L('Panneaux et chauffe-eau', 'Panels and water heater')
       : waterPump
-        ? L('Panneaux et chauffe-eau', 'Panels and water heater')
+        ? L('Panneaux et chauffe-eau', waterHeatersOf(run) ? 'Panels and water heaters' : 'Panels and water heater')
         : L('Panneaux et ballon', 'Panels and tank')
   return L('Chauffage et eau chaude', 'Heating and hot water')
 }
