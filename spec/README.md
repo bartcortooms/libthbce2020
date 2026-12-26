@@ -2,7 +2,23 @@
 
 Th-BCE 2020 is the official French method for the energy use and the summer comfort of new buildings. Its text, Annexe III of the arrêté du 4 août 2021, has about 1,850 pages. This folder has the same method in small parts. Each part is one calculation and is called a **component**: its formulas with units and page numbers, our choice where the text is unclear, and test cases. It belongs to no program. Anyone can read it beside the official text, implement it in any language and test it.
 
-**It is unfinished and unofficial, and AI agents wrote and checked it.** Agreement with it is no proof of agreement with the official calculation engine, nor of compliance. The arrêté and its annexes remain the authority. [Sources](../docs/sources.md) says where to read them.
+**It is unofficial, and AI agents wrote and checked it.** Agreement with it is no proof of agreement with the official calculation engine, nor of compliance. The arrêté and its annexes remain the authority. [Sources](../docs/sources.md) says where to read them.
+
+## How finished is it?
+
+**The writing is nearly done. What is missing is mostly proof that it is right.**
+
+| Step | State |
+| --- | --- |
+| Write down every calculation | Nearly done. We know of one calculation without a component: the thermostat of a rare kind of hot water tank. [What is not there yet](COVERAGE.md#what-a-project-needs-that-is-not-there-yet) describes it, and what the official text itself leaves out |
+| Check each component by itself against the pages | Done for nearly all, by AI agents. [STATUS.md](STATUS.md) has the exceptions |
+| Join the components into the year of a building | Done for 15 invented buildings: houses and other homes, small blocks of flats, and offices. Not for a building with several zones, nor for much of the rarer equipment |
+| Let someone calculate a new house with this folder alone | It works: an AI agent did it. It still had 20 questions that the text here should answer and does not, such as a full list of what must be known of a building. [Issue 245](https://github.com/bartcortooms/libthbce2020/issues/245) follows this |
+| Settle the unclear places in the official text | Each has our choice and its reason. Many can only be settled by an official answer: [DOUBTS.md](DOUBTS.md) starts with those that matter most |
+| Have an engineer review it | Not started: [issue 248](https://github.com/bartcortooms/libthbce2020/issues/248) |
+| Compare it with the official engine | Not done |
+
+So you can build on it today and test each part. Do not expect that a result is the official one. What this rests on is [below](#what-is-checked-and-what-is-not).
 
 ## Where to start
 
