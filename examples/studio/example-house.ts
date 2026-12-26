@@ -4,7 +4,7 @@
 import { describedInputs } from './model.ts'
 import { decisions, describedBy, read, write } from './own.ts'
 import type { Own } from './own.ts'
-import { isDescribed } from './kind.ts'
+import { isDescribed } from './house-kind.ts'
 import type { Inputs } from './types.ts'
 
 /** Over the two large windows: how far it stands out, and how far above them, in cm. */

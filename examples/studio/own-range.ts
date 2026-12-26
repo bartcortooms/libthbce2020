@@ -7,7 +7,7 @@ import { effectOf, lacking } from './effects.ts'
 import { ceilingOn, digits, names } from './figures.ts'
 import { refusal } from './equipment.ts'
 import { bothEnds } from './ends.ts'
-import { possible } from './options.ts'
+import { stillOpen } from './kinds.ts'
 import { atAllHours, hoursOpen } from './own-water.ts'
 import { decisions, describedBy, type Decision } from './own.ts'
 import { figuresFor } from './results.ts'
@@ -18,7 +18,7 @@ import type { Figure, Figures, Inputs } from './types.ts'
 /** The settings that are not decided and have more than one choice in this house. */
 export const undecided = (inputs: Inputs): Decision[] => {
   const { decided = [] } = describedBy(inputs).own
-  return decisions.filter(key => relevant(key, inputs) && !decided.includes(key) && possible(key, inputs).length > 1)
+  return decisions.filter(key => relevant(key, inputs) && !decided.includes(key) && stillOpen(key, inputs).length > 1)
 }
 /** One choice of each setting together. One that the calculation refuses beside the others stays as it is. */
 const together = (inputs: Inputs, points: Point[]) =>
@@ -32,7 +32,7 @@ const together = (inputs: Inputs, points: Point[]) =>
  */
 const yearsIn = (inputs: Inputs, fig: Figure) => (fig === 'bbio' ? [inputs] : atAllHours(inputs)).flatMap(bothEnds)
 function endsOf(home: Home, fig: Figure) {
-  const effects = undecided(home.inputs).map(key => effectOf(key, fig, home))
+  const effects = undecided(home.inputs).map(key => effectOf(key, fig, home, stillOpen(key, home.inputs)))
   if (!effects.every(item => item?.whole)) return
   const all = effects as Effect[],
     extremes = all.length ? (['best', 'worst'] as const) : []

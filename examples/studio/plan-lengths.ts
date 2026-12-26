@@ -67,9 +67,10 @@ function obstacles(plan: Floor): Box[] {
           depth = placeDepth(plan, opening)
         return around([spot(0, depth), spot(lengthOf(plan, i), depth + 18 / frame.k)])
       }),
-    ...(desk.upstairs ? [] : [cornersOf, sunspaceCorners, pergolaCorners].map(of => of(seen().plan))).flatMap(
-      corners => (corners ? [around(corners.map(spotOf))] : [])
-    ),
+    ...(desk.upstairs
+      ? []
+      : [cornersOf(seen().plan), sunspaceCorners(seen().plan), ...pergolaCorners(seen().plan)]
+    ).flatMap(corners => (corners ? [around(corners.map(spotOf))] : [])),
     { x0: hx - 48, x1: hx + 48, y0: hy - 16, y1: hy + 20 },
     { x0: x - 20, x1: x + 20, y0: y - 30, y1: y + 20 }
   ]

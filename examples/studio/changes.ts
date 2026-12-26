@@ -10,7 +10,7 @@ import { facts, ownWallsOnly, placeName, read } from './own.ts'
 import { hasJoint } from './own-junctions.ts'
 import { climateNames } from './climates.ts'
 import { compare, type Report } from '../../dist/index.js'
-import { isDescribed } from './kind.ts'
+import { isDescribed } from './house-kind.ts'
 import type { Future, Inputs, Patch, Run, Setting } from './types.ts'
 import type { EquipmentKey } from './equipment.ts'
 
@@ -281,7 +281,7 @@ function backTo(key: Setting, before: Inputs, after: Inputs, { follows, shortene
 }
 /** Which answers of a description differ, in words. */
 function ownWords(before: Inputs, after: Inputs) {
-  const [a, b] = [before, after].map(({ own }) => ({ ...read(own), decided: undefined })),
+  const [a, b] = [before, after].map(({ own }) => ({ ...read(own), decided: undefined, partly: undefined })),
     differing = (Object.keys({ ...a, ...b }) as (keyof typeof a)[]).filter(key => a[key] !== b[key]),
     // An overhang or a fin ends the text of its window: o120-20, l30-10, r30-10.
     bare = ({ plan = '' }) => plan.replace(/[olr]\d+-\d+/g, ''),

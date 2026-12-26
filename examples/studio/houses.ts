@@ -18,7 +18,7 @@ import { placeOf as placeOfHouse } from './options.ts'
 import { studySize } from './rsee.ts'
 import { plot, portrait } from './portrait.ts'
 import { phone, toHeadline } from './screen.ts'
-import { isDeclaration, isDescribed } from './kind.ts'
+import { isDeclaration, isDescribed } from './house-kind.ts'
 import type { House, Inputs, Site } from './types.ts'
 
 /** The visitor changed nothing yet: the first house is still that of the page. */

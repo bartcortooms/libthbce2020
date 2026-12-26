@@ -5,7 +5,7 @@ import { stacked } from './house-stack.ts'
 import { declare, massing } from './model.ts'
 import { describedBy } from './own.ts'
 import { describedMassing } from './own-massing.ts'
-import { isDescribed } from './kind.ts'
+import { isDescribed } from './house-kind.ts'
 import type { Inputs } from './types.ts'
 
 const [WIDTH, HEIGHT] = [52, 34]

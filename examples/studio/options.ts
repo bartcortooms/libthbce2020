@@ -8,7 +8,7 @@ import { climateNames } from './climates.ts'
 import { zones, climates, cityOf, stationOf, figuresOf } from './weather.ts'
 import { controlRange, facts, placeName, siteOf } from './own.ts'
 import { closedBehind } from './glazing.ts'
-import { isDeclaration, isDescribed } from './kind.ts'
+import { isDeclaration, isDescribed } from './house-kind.ts'
 import type { Example, Inputs, NumberSetting, Patch, Setting, WeatherFiles } from './types.ts'
 import type { SteppedSetting } from './changes.ts'
 import type { EquipmentKey, Offer } from './equipment.ts'
@@ -318,9 +318,9 @@ export interface Choice {
   follows?: string | undefined
 }
 /** Every choice of a setting for this house. A value set by hand joins the list, so what is in use is always shown. */
-export function choices(key: Offered, inputs: Inputs, seen: Inputs = inputs): Choice[] {
+export function choices(key: Offered, inputs: Inputs): Choice[] {
   const all: Offer[] = equipmentKeys.includes(key as EquipmentKey)
-    ? offers(key as EquipmentKey, inputs, seen)
+    ? offers(key as EquipmentKey, inputs)
     : key === 'size'
       ? sizes.map(size => sizeOffer(size, inputs))
       : key === 'example'

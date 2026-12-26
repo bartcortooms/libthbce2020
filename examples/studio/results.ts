@@ -3,7 +3,7 @@
 import { createWorker } from '../studio-worker-factory.ts'
 import { signature } from './options.ts'
 import { spareWorkers } from './screen.ts'
-import { isDeclaration } from './kind.ts'
+import { isDeclaration } from './house-kind.ts'
 import type { Answer, Figure, Figures, Inputs, Request, WeatherFiles } from './types.ts'
 
 /** The figures of a house. A list on one figure needs no other, so a year can be known in part. */

@@ -11,7 +11,7 @@ import type { Decision } from './own.ts'
 import { figuresFor, resume } from './results.ts'
 import { compute, fetchDay, halt, listen, recall, recordAt } from './worker.ts'
 import type { Part } from './worker.ts'
-import { isDescribed } from './kind.ts'
+import { isDescribed } from './house-kind.ts'
 import type { Base, House, Inputs, Patch, Run, Setting, State, Trial, Version, View, WeatherFiles } from './types.ts'
 
 /** What is on screen: the figure, how close, which period or hour, and what lies open beside it. */
@@ -198,9 +198,9 @@ export const finish = () => (complete() ? settle() : begin())
 export const startOf = (setting: Setting): Base => (state.trial?.setting === setting ? state.start! : state)
 /**
  * Tries a change of the house. Another choice of the same setting takes the place of the one on trial; a trial of
- * another setting stays, as any change does.
+ * another setting stays, as any change does. `own` is the description after it, where the choice leaves a part of it open.
  */
-export function attempt(setting: Setting, patch: Patch) {
+export function attempt(setting: Setting, patch: Patch, own?: string) {
   const { trial } = state
   if (trial?.setting === setting) bringBack()
   else keepTrial()
@@ -208,7 +208,7 @@ export function attempt(setting: Setting, patch: Patch) {
     // On a described house a chosen value is a decided one: this is the only place where it is asked.
     known =
       isDescribed(from) && decisions.includes(setting as Decision)
-        ? { own: decide(from.own, setting as Decision) }
+        ? { own: own ?? decide(from.own, setting as Decision) }
         : {},
     to = {
       ...from,

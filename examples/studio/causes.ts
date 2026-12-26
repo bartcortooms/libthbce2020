@@ -11,7 +11,7 @@ import { legal, monthOfDay } from './tools.ts'
 import type { EquipmentKey } from './equipment.ts'
 import type { FullRun, Look } from './lessons.ts'
 import type { Path } from './budget.ts'
-import { isDescribed } from './kind.ts'
+import { isDescribed } from './house-kind.ts'
 import type { Carrier, EnergyRun, Figure, HeatRun, NeedRun, Run, Series, Setting } from './types.ts'
 
 const instead = (b: number, a: number, unit: string, d = 0) =>

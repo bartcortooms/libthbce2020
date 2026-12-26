@@ -12,7 +12,7 @@ import { reach } from './rooms.ts'
 import { declare } from './model.ts'
 import type { Child } from './dom.ts'
 import type { Cold } from './air-living.ts'
-import { isDescribed } from './kind.ts'
+import { isDescribed } from './house-kind.ts'
 import type { EnergyRun, Inputs, Run } from './types.ts'
 
 /** The cold for which a unit in the living room is judged, or nothing with another heating. */

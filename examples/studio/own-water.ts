@@ -7,7 +7,7 @@ import { isGround } from './ground.ts'
 import { describedBy, read, write } from './own.ts'
 import type { Recharge } from './own.ts'
 import type { House } from '../../dist/index.js'
-import { isDescribed } from './kind.ts'
+import { isDescribed } from './house-kind.ts'
 import type { Inputs } from './types.ts'
 
 const note = (text: string) => 'Atelier described house — ' + text

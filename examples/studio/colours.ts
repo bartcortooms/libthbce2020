@@ -3,7 +3,7 @@
 import { describedBy, type Decision } from './own.ts'
 import { L, n } from './i18n.ts'
 import type { Massing } from './model.ts'
-import { isDescribed } from './kind.ts'
+import { isDescribed } from './house-kind.ts'
 import type { Inputs } from './types.ts'
 
 export const colours = ['CLAIR', 'MOYEN', 'SOMBRE', 'NOIR'] as const

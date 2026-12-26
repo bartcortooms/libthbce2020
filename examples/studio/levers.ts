@@ -6,6 +6,7 @@ import { L, lower, n } from './i18n.ts'
 import { state, go, draw, reference, yearBefore } from './store.ts'
 import { changesBetween } from './changes.ts'
 import { context, effectOf, lacking, levers, orderOf, slight } from './effects.ts'
+import { knownOf, phraseOf } from './kinds.ts'
 import { endLine } from './ends.ts'
 import { asOne, digits, mains, names, tightest } from './figures.ts'
 import { placeOf, possible, settingsOf, titles, wordsFor } from './options.ts'
@@ -15,7 +16,7 @@ import type { Child } from './dom.ts'
 import type { Decision } from './own.ts'
 import type { Effect, Home, Order, Point } from './effects.ts'
 import type { Offered } from './options.ts'
-import { isDescribed } from './kind.ts'
+import { isDescribed } from './house-kind.ts'
 import type { Figure, Inputs, Setting } from './types.ts'
 
 /** The settings that are set in the panel of another one. */
@@ -27,8 +28,21 @@ function valueBeside(key: Offered, inputs: Inputs) {
   const [, name, value] = /^(Uw?|Q4|R|ψ)\S* = ([\d.,]+)/.exec(wordsFor(key, inputs)[1]) ?? []
   return value ? name + ' = ' + value : ''
 }
+/** Nothing at all was said of it: the kind is assumed as well. */
+const assumedWhole = (key: Offered, inputs: Inputs) => !knownOf(key, inputs).includes(0)
 const nowIn = (key: Offered, inputs: Inputs) => {
-  const value = valueBeside(key, inputs)
+  const value = valueBeside(key, inputs),
+    phrase = phraseOf(key, inputs)
+  if (phrase) {
+    const { kind, said, assumed } = phrase,
+      whole = assumedWhole(key, inputs)
+    return [
+      whole ? assumedMark(key, inputs) : null,
+      kind,
+      said ? ' · ' + said : '',
+      assumed ? [' · ', whole ? null : h('i.guessed', L('supposé : ', 'assumed: ')), assumed] : null
+    ]
+  }
   return [assumedMark(key, inputs), wordsFor(key, inputs)[0], value ? h('small', ' · ' + value) : null]
 }
 /** How many settings are in sight at first: those that can change the figure most. */

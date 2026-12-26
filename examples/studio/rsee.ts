@@ -30,7 +30,7 @@ import type {
   RseeNote,
   RseeUnrecognised
 } from '../../dist/index.js'
-import { isDeclaration } from './kind.ts'
+import { isDeclaration } from './house-kind.ts'
 import type { Declared, Inputs, OpenedStudy } from './types.ts'
 import type { Need } from './accounts.ts'
 import type { Attrs } from './dom.ts'

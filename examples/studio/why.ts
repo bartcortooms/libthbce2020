@@ -13,7 +13,7 @@ import { wordsFor } from './options.ts'
 import { houses } from './model.ts'
 import { placeName } from './own.ts'
 import type { Path } from './budget.ts'
-import { isDescribed } from './kind.ts'
+import { isDescribed } from './house-kind.ts'
 import type { EnergyRun, Figure, HeatRun, Inputs, NeedRun, Run, Series, Setting, Use } from './types.ts'
 
 export interface Step {

@@ -77,7 +77,7 @@ import { phone } from './screen.ts'
 import type { WaterWord } from './equipment.ts'
 import type { Answer, Answers, Beside, Corner, Decision, Described, Own, SideName, Wet } from './own.ts'
 import type { Child } from './dom.ts'
-import { isDescribed } from './kind.ts'
+import { isDescribed } from './house-kind.ts'
 import type { Inputs, Shutters } from './types.ts'
 
 /** The questions of the house on screen again. */
@@ -374,7 +374,7 @@ function firstQuestions(described: Described) {
     ),
     plan?.garage ? answered(L('Garage', 'Garage'), garageLine(plan.garage)) : null,
     plan?.sunspace ? answered(L('Véranda', 'Sunspace'), garageLine(plan.sunspace)) : null,
-    plan?.pergola ? answered('Pergola', garageLine(plan.pergola)) : null
+    ...(plan?.pergolas ?? []).map((item, i) => answered('Pergola' + (i ? ' ' + (i + 1) : ''), garageLine(item)))
   ]
 }
 
@@ -780,7 +780,7 @@ const colourQuestion = (key: ColourKey, own: Own, inputs: Inputs) =>
     markSetting(own, key)
   )
 function waterQuestion(own: Own, inputs: Inputs) {
-  const free = !own.decided?.includes('heat'),
+  const free = !own.decided?.includes('heat') && !own.partly?.heat,
     now = waterWord(inputs),
     garage = hasGarage(inputs),
     all: Option<WaterWord>[] = [

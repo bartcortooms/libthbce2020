@@ -4,7 +4,7 @@
 import { changesBetween } from './changes.ts'
 import { isExample } from './example-house.ts'
 import { firstMark, holdsWork, newId, openHouses, reopen, takeIn } from './house-list.ts'
-import { isDeclaration, isDescribed } from './kind.ts'
+import { isDeclaration, isDescribed } from './house-kind.ts'
 import { draw, firstHouse, firstOf, opening, state } from './store.ts'
 import { contentOf, jsonOf } from './rsee.ts'
 import { untouched } from './houses.ts'

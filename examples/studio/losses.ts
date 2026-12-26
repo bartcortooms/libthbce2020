@@ -10,7 +10,7 @@ import { isRange } from './tools.ts'
 import type { BioclimaticDeclaration, Drawing, HeatBudgetLine } from '../../dist/index.js'
 import type { Part, Path } from './budget.ts'
 import type { Massing } from './model.ts'
-import { isDeclaration, isDescribed } from './kind.ts'
+import { isDeclaration, isDescribed } from './house-kind.ts'
 import type { NeedRun, Run } from './types.ts'
 
 /** Signed kWh by path. */

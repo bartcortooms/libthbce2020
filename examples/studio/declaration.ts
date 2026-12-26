@@ -12,7 +12,7 @@ import { fileNameOf } from './houses.ts'
 import { plain } from './messages.ts'
 import { openText } from './open.ts'
 import { handed } from './save.ts'
-import { isDeclaration } from './kind.ts'
+import { isDeclaration } from './house-kind.ts'
 
 /** A text to work on. What was typed in it stays while the page is drawn again. */
 function useText(start: string, label: string) {

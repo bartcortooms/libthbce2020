@@ -1,4 +1,4 @@
-// Beside the plan: the pergola. What a drawing does not tell of it is assumed, in grey, and is changed here.
+// Beside the plan: the pergola that is chosen. What a drawing does not tell of it is assumed, in grey, and is changed here.
 import type { Child } from './dom.ts'
 import { h } from './live.ts'
 import { L } from './i18n.ts'
@@ -11,10 +11,11 @@ import { attemptOwn, seen, tried, triedValue } from './plan-state.ts'
 import type { Cover, Pergola, Plan } from './plan-house.ts'
 import type { Own } from './own.ts'
 
-const set = (patch: Partial<Pergola>, placed = false): Own =>
+const set = (n: number, patch: Partial<Pergola>, placed = false): Own =>
   tried((_, plan) => {
-    Object.assign(plan.pergola!, patch)
-    if (placed) delete plan.pergola!.assumed
+    const pergola = plan.pergolas![n]
+    Object.assign(pergola, patch)
+    if (placed) delete pergola.assumed
   }, true)
 /** Against a wall, or against the one that looks most to the south. */
 export const addPergola = (wall?: string) =>
@@ -28,8 +29,9 @@ const coverNames = (): Record<Cover, string> => ({
   none: L('des plantes, non comptées', 'plants, not counted')
 })
 /** What the calculation makes of this cover. */
-function counted(plan: Plan, cover: Cover) {
-  if (!underPergola(plan).length)
+function counted(plan: Plan, pergola: Pergola) {
+  const cover = pergola.cover ?? usualPergola.cover
+  if (!underPergola(plan, pergola).length)
     return L(
       'Aucune fenêtre n’est dessous : elle ne change rien aux résultats.',
       'No window is under it: it changes nothing in the results.'
@@ -52,8 +54,9 @@ function counted(plan: Plan, cover: Cover) {
     ? L('Les feuilles prennent ici aussi le soleil de l’hiver. ', 'The leaves take the winter sun here too. ') + part
     : part
 }
-export function pergolaPanel(plan: Plan): Child {
-  const pergola = plan.pergola!,
+/** `n` is its number in the plan. */
+export function pergolaPanel(plan: Plan, n: number): Child {
+  const pergola = plan.pergolas![n],
     guess = Boolean(pergola.assumed),
     height = pergolaHeight(pergola, seen().described.answers.ceiling),
     number = (name: 'at' | 'w' | 'd' | 'height') => (wanted: number, place: string) =>
@@ -66,14 +69,14 @@ export function pergolaPanel(plan: Plan): Child {
                 L(`De ${metres(least)} à ${metres(most)} m.`, `From ${metres(least)} to ${metres(most)} m.`)
               )
             }
-            return set({ [name]: value }, name !== 'height')
+            return set(n, { [name]: value }, name !== 'height')
           }),
         place
       ),
     names = coverNames()
   return [
     head('Pergola', L('ou un auvent qui ne bouge pas', 'or a canopy that does not move')),
-    wallChoice('pergola', plan),
+    wallChoice('pergola', plan, n),
     field('pergola-w', L('Le long du mur', 'Along the wall'), pergola.w, 'm', number('w'), { guess }),
     field('pergola-d', L('Profondeur', 'Depth'), pergola.d, 'm', number('d'), { guess }),
     field(
@@ -100,17 +103,20 @@ export function pergolaPanel(plan: Plan): Child {
         attemptOwn(
           () =>
             tried((_, next) => {
-              if (value) next.pergola!.cover = value as Cover
-              else delete next.pergola!.cover
+              const own = next.pergolas![n]
+              if (value) own.cover = value as Cover
+              else delete own.cover
             }, true),
           place
         )
     ),
-    h('p.planNote', counted(plan, pergola.cover ?? usualPergola.cover)),
+    h('p.planNote', counted(plan, pergola)),
     h(
       'div.planActs',
-      guess ? button(L('C’est exact', 'This is right'), 'pergola-sure', () => attemptOwn(() => set({}, true))) : null,
-      button(L('Enlever', 'Remove'), 'pergola-gone', () => remove('pergola', ''), 'link')
+      guess
+        ? button(L('C’est exact', 'This is right'), 'pergola-sure', () => attemptOwn(() => set(n, {}, true)))
+        : null,
+      button(L('Enlever', 'Remove'), 'pergola-gone', () => remove('pergola', String(n)), 'link')
     )
   ]
 }

@@ -7,7 +7,7 @@ import { airFlow, beyondStove, hasHygro, hygroW } from './fitted.ts'
 import { garaged, garagePipeM, inGarage, machineOf } from './garage-water.ts'
 import { grounds, isGround, probe } from './ground.ts'
 import { reach } from './rooms.ts'
-import { isDescribed } from './kind.ts'
+import { isDescribed } from './house-kind.ts'
 import type { Equipment, Heat, Inputs, Patch, Vent, Water } from './types.ts'
 
 export type EquipmentKey = keyof Equipment
@@ -394,21 +394,15 @@ export interface Offer {
 const offeredHeats: Heat[] = [
   'pump',
   'floor',
-  'ground',
   'air',
   'air-living',
+  ...grounds,
   'gas',
   'pellet',
   'logs',
   'panels',
   'panels-certified'
 ]
-/** The heat pump on the ground is one choice: it stands in the list as it is used, or as it is on trial. */
-const heatsFor = (now: Heat, seen: Heat) =>
-  offeredHeats.flatMap(heat => {
-    const used = heat === 'ground' ? [now, seen].filter(isGround) : []
-    return used.length ? [...new Set(used)] : [heat]
-  })
 const offeredWaters: Water[] = ['same', 'heat-pump', 'heat-pump-garage', 'tank', 'tank-garage', 'solar', 'gas']
 /** The heating with the hot water that goes with it: the present one if it can stay. */
 function heatOffer(heat: Heat, inputs: Inputs): Offer {
@@ -430,27 +424,9 @@ function heatOffer(heat: Heat, inputs: Inputs): Offer {
         : L('l’eau chaude suit : ', 'the hot water follows: ') + equipmentWords('water', { ...inputs, ...patch })[0]
   }
 }
-/** What is asked under a choice that has more than one form: the question, and an offer for each answer. */
-export interface Forms {
-  question: string
-  answers: (Offer & { name: string; on: boolean })[]
-}
-/** `inputs` is the house before the change, `seen` the one on screen. */
-export function formsOf(key: string, inputs: Inputs, seen: Inputs): Forms | undefined {
-  if (key !== 'heat' || !isGround(seen.heat)) return undefined
-  const names = {
-    ground: L('les radiateurs', 'the radiators'),
-    'ground-floor': L('le plancher', 'the floor'),
-    'ground-cooled': L('le plancher, rafraîchi par le sol l’été', 'the floor, cooled by the ground in summer')
-  }
-  return {
-    question: L('Elle chauffe', 'It heats'),
-    answers: grounds.map(heat => ({ ...heatOffer(heat, inputs), name: names[heat], on: heat === seen.heat }))
-  }
-}
-/** Every value of a setting of the equipment, for this house. `seen` is the house on trial. */
-export function offers(key: EquipmentKey, inputs: Inputs, seen: Inputs = inputs): Offer[] {
-  if (key === 'heat') return heatsFor(inputs.heat, seen.heat).map(heat => heatOffer(heat, inputs))
+/** Every value of a setting of the equipment, for this house. */
+export function offers(key: EquipmentKey, inputs: Inputs): Offer[] {
+  if (key === 'heat') return offeredHeats.map(heat => heatOffer(heat, inputs))
   const values = {
     water: offeredWaters.filter(water => !inGarage(water) || hasGarage(inputs)),
     vent: ['hygro', 'fixed', 'recovery'],

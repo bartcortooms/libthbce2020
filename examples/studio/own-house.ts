@@ -18,7 +18,9 @@ type WindowType = ShapedHouse['envelope']['windowTypes'][string]
 /** Whether a pergola that counts is above this window. */
 function shadedBy(inputs: Inputs, id: string) {
   const { plan, surfaces } = describedBy(inputs)
-  return plan?.pergola?.cover !== 'none' && Boolean(surfaces.pergolas?.some(({ windowIds }) => windowIds.includes(id)))
+  return Boolean(
+    surfaces.pergolas?.some(({ windowIds }, i) => plan?.pergolas?.[i]?.cover !== 'none' && windowIds.includes(id))
+  )
 }
 /**
  * A window of the catalogues in its place in the wall. The large windows slide and the others are casements. Beside an inside

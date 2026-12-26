@@ -3,7 +3,7 @@
 // and 15 m² for each fan at most (Table 257 and p. 997).
 import { describedBy } from './own.ts'
 import { roomsIn, usualLiving } from './rooms.ts'
-import { isDeclaration, isDescribed } from './kind.ts'
+import { isDeclaration, isDescribed } from './house-kind.ts'
 import type { Declared } from './types.ts'
 import type { Fans, Inputs } from './types.ts'
 

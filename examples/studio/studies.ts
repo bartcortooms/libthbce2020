@@ -9,7 +9,7 @@ import { read, write } from './own.ts'
 import { state } from './store.ts'
 import { isDrawn } from './time.ts'
 import { isRange, lengthOf } from './tools.ts'
-import { isDeclaration, isDescribed } from './kind.ts'
+import { isDeclaration, isDescribed } from './house-kind.ts'
 import type { Figure, Inputs, Near, NumberSetting, Period, Setting, State } from './types.ts'
 
 const format = 'atelier-thbce/2',

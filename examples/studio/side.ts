@@ -19,7 +19,7 @@ import { exampleChange } from './example-change.ts'
 import { rangeProbes } from './own-range.ts'
 import { phone } from './screen.ts'
 import type { Offered } from './options.ts'
-import { isDeclaration, isDescribed } from './kind.ts'
+import { isDeclaration, isDescribed } from './house-kind.ts'
 import type { Inputs } from './types.ts'
 
 const toDeclaration = (kind: string, words: string) =>

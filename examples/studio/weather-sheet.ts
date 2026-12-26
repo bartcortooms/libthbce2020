@@ -13,7 +13,7 @@ import { isWorkbook, yearsOf } from './workbook.ts'
 import { checkYear, modeOf } from './weather-file.ts'
 import { isShell, type DesignInput } from '../../dist/index.js'
 import type { Checked, Mode } from './weather-file.ts'
-import { isDeclaration } from './kind.ts'
+import { isDeclaration } from './house-kind.ts'
 import type { Inputs, Site, WeatherFiles } from './types.ts'
 
 type Slot = { file: File; result: Checked | undefined }

@@ -35,13 +35,18 @@ export interface Effect {
 }
 const shareOf = (figures: Figures, fig: Figure, own: number) =>
   tightest(figures, fig).share ?? figures.values[fig]! / own
-export function effectOf(key: Offered, fig: Figure, { inputs, files }: Home): Effect | undefined {
+export function effectOf(
+  key: Offered,
+  fig: Figure,
+  { inputs, files }: Home,
+  among: readonly Choice[] = possible(key, inputs)
+): Effect | undefined {
   const home = figuresFor(inputs, files, fig),
     value = home?.values[fig]
   if (value === undefined) return
   const own = shareOf(home!, fig, value),
     // Automatic shutters are one choice and two years.
-    all = possible(key, inputs)
+    all = among
       .flatMap(item => {
         const other = key === 'shutters' && otherEnd({ ...inputs, ...item.patch })
         return other ? [item, { ...item, patch: { shutters: other.shutters } }] : [item]

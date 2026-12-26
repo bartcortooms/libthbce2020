@@ -27,7 +27,7 @@ import { daysIn, holds, isRange, legal, lengthOf, monthOfDay } from './tools.ts'
 import type { Part } from './budget.ts'
 import type { Flows } from './energy.ts'
 import type { Offered } from './options.ts'
-import { isDeclaration } from './kind.ts'
+import { isDeclaration } from './house-kind.ts'
 import type { Carrier, Computed, EnergyRun, HeatRun, NeedRun } from './types.ts'
 
 const kwh = (value: number) => n(value, 0) + ' kWh'
