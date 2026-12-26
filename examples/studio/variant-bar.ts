@@ -1,63 +1,115 @@
-// Under the house on screen: the house as it is, its variants, and the way to see them side by side.
-import { h } from './live.ts'
+// Over the picture: the house and its variants, each with the figure on screen. The picture is that of the one chosen. Those
+// for which there is no room stand behind one word at the end.
+import { el, h } from './dom.ts'
+import type { Attrs, Child } from './dom.ts'
 import { L } from './i18n.ts'
-import { go, state } from './store.ts'
+import { go, stale, state } from './store.ts'
 import { columnsNow } from './comparison.ts'
 import type { Column } from './comparison.ts'
+import { between, endsFor } from './ends.ts'
+import { digits, figuresOf, names } from './figures.ts'
+import { phone } from './screen.ts'
 import { canVary, isFull, newVariant, showVariant, variantsNow } from './variant-acts.ts'
 
 /** To a column of the table, from wherever its name stands. */
-export function toColumn({ place }: Pick<Column, 'place'>) {
-  // What is being changed is on screen already.
-  if (place !== 'loose') showVariant(place === 'house' ? undefined : place)
+export const toColumn = ({ place }: Pick<Column, 'place'>) => showVariant(place === 'house' ? undefined : place)
+/** The figure of one of them. It is a number that the page remembers: no year is kept or asked for because of it. */
+function valueOf({ inputs, files, why, here }: Column) {
+  if (why) return '–'
+  const { fig, run } = state,
+    own = here && !stale() && run ? figuresOf(run.report) : undefined
+  return between(endsFor(inputs, files, fig, own), fig, digits[fig]) || '…'
 }
-const chip = (column: Column) =>
-  h(
-    'button',
+const reach = (column: Column) => () => {
+  toColumn(column)
+  if (state.comparing) go({ comparing: false })
+}
+function choice(spec: string, column: Column, more: Attrs = {}) {
+  const value = valueOf(column)
+  return h(
+    spec,
     {
       type: 'button',
-      'data-key': 'variant-' + column.place,
+      'data-place': String(column.place),
       'aria-pressed': String(column.here && !state.comparing),
-      class: column.here ? 'here' : '',
-      disabled: Boolean(column.why),
-      title: column.why ?? column.name,
-      onclick: () => {
-        toColumn(column)
-        if (state.comparing) go({ comparing: false })
-      }
+      'aria-label': `${column.name}, ${names()[state.fig].short} ${value}`,
+      title: column.why ? column.name + L(' : ', ': ') + column.why : column.name,
+      class: [column.here ? 'here' : '', column.why ? 'gone' : ''].filter(Boolean).join(' '),
+      onclick: reach(column),
+      ...more
     },
-    column.name
+    h('span', column.name),
+    h('b', value)
   )
-/** Only where there is a variant: a first change moves nothing on the page, and Before and After show both houses. */
-const hasBar = () => canVary() && variantsNow().length > 0
-export function variantBar() {
-  if (!hasBar() || state.describing) return null
+}
+/** Until there is a variant nothing is added to the page. */
+export const hasTabs = () => canVary() && !state.describing && variantsNow().length > 0
+export function houseTabs(): HTMLElement | null {
+  if (!hasTabs()) return null
+  const columns = columnsNow(),
+    inside: Child[] = [
+      ...columns.map(column => choice('button.variant', column, { 'data-key': 'variant-' + column.place })),
+      h(
+        'details.pop.menuBox.otherVariants',
+        { hidden: true },
+        h('summary', { 'data-key': 'other-variants' }, h('span')),
+        h(
+          'div.menu',
+          columns.map(column => choice('button.item', column))
+        )
+      ),
+      isFull()
+        ? null
+        : h(
+            'button.another',
+            {
+              type: 'button',
+              'data-key': 'new-variant',
+              'aria-label': L('Une autre variante', 'Another variant'),
+              title: L('Une autre variante, à partir de la maison', 'Another variant, starting from the house'),
+              onclick: () => {
+                newVariant()
+                go({ comparing: false, ...(phone() ? { sheet: 'house' as const } : {}) })
+              }
+            },
+            '+'
+          )
+    ]
   return h(
     'div.variants',
     { role: 'group', 'aria-label': L('La maison et ses variantes', 'The house and its variants') },
-    columnsNow().map(chip),
-    h(
-      'button.compare',
-      {
-        type: 'button',
-        'data-key': 'compare',
-        'aria-pressed': String(state.comparing),
-        onclick: () => go({ comparing: !state.comparing, sheet: '' })
-      },
-      L('Comparer', 'Compare')
-    ),
-    isFull()
-      ? null
-      : h(
-          'button.another',
-          {
-            type: 'button',
-            'data-key': 'new-variant',
-            'aria-label': L('Une autre variante', 'Another variant'),
-            title: L('Une autre variante, à partir de la maison', 'Another variant, starting from the house'),
-            onclick: newVariant
-          },
-          '+'
-        )
+    inside
   )
+}
+let at = 0
+/** Puts away the tabs that have no room, the last ones first, and never the one on screen. A phone moves the row instead. */
+export function fitTabs() {
+  const row = el('image').querySelector<HTMLElement>('.variants')
+  if (!row) return
+  if (phone()) {
+    row.scrollLeft = at
+    row.onscroll = () => (at = row.scrollLeft)
+    const here = row.querySelector<HTMLElement>('.variant.here')
+    if (here && (here.offsetLeft < at || here.offsetLeft + here.offsetWidth > at + row.clientWidth))
+      row.scrollLeft = here.offsetLeft - 12
+    return
+  }
+  const tabs = [...row.querySelectorAll<HTMLElement>('.variant')],
+    rest = row.querySelector<HTMLDetailsElement>('.otherVariants')!,
+    items = [...rest.querySelectorAll<HTMLElement>('.item')],
+    away = new Set<number>()
+  const over = () => row.scrollWidth > row.clientWidth + 1
+  const show = () => {
+    tabs.forEach((tab, i) => (tab.hidden = away.has(i)))
+    items.forEach((item, i) => (item.hidden = !away.has(i)))
+    rest.hidden = !away.size
+    rest.querySelector('summary span')!.textContent =
+      away.size > 1 ? L(`${away.size} autres`, `${away.size} others`) : L('1 autre', '1 other')
+  }
+  show()
+  for (let i = tabs.length - 1; i > 0 && over(); i--) {
+    if (tabs[i].classList.contains('here')) continue
+    away.add(i)
+    show()
+  }
 }

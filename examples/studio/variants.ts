@@ -8,8 +8,11 @@ import type { Own } from './own.ts'
 import type { Change } from './changes.ts'
 import type { Base, House, Inputs, Patch, Setting, Variant, Version } from './types.ts'
 
-/** More than this do not fit beside each other, and a house keeps no more. */
-export const mostVariants = 8
+/** A file holds no more, and nobody will look at as many. */
+export const mostVariants = 30
+/** Numbers follow the time, so that two tabs give no two houses or variants the same one. */
+let last = 0
+export const newId = () => (last = Math.max(Date.now(), last + 1))
 /** The house that every change is counted from, also while the picture compares with the house just before the last one. */
 export const firstOf = ({ start, trial }: Pick<House, 'start' | 'trial'>) => trial?.earlier ?? start
 
@@ -79,6 +82,24 @@ export function settled<Kept extends Pick<House, 'inputs' | 'files' | 'start' | 
 export const itself = (house: Pick<House, 'inputs' | 'files' | 'run' | 'start' | 'trial'>): Version =>
   firstOf(house) ?? { inputs: house.inputs, files: house.files, run: house.run }
 
+/** Whether a house as it is on screen says something else than the house itself. What was only decided moves nothing. */
+export const isChanged = (house: Base, now: Base) =>
+  changesBetween(house.inputs, now.inputs).length > 0 ||
+  (house.files !== now.files && (house.inputs.climate === 'csv' || now.inputs.climate === 'csv'))
+/**
+ * Changes that are in no variant become one. An earlier version of the page asked whether to keep them, and a file or a
+ * link can still hold them: nothing that it shows moves by this. A study has no variants.
+ */
+export function gathered<Kept extends Omit<House, 'id' | 'name' | 'origin' | 'content'> & { id?: number }>(
+  house: Kept
+): Kept {
+  const first = firstOf(house)
+  if (house.study || house.variant !== undefined || !first || !isChanged(first, house)) return house
+  // The number follows from that of the house: another tab reads the same one.
+  const id = house.id ? house.id + 0.5 : newId()
+  return settled({ ...house, variants: [...(house.variants ?? []), { id, set: {} }], variant: id })
+}
+
 const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1)
 /** These say what they are by themselves: a stove needs no "heating" before it. */
 const plainly: Setting[] = ['heat', 'example']
@@ -93,11 +114,14 @@ function titled({ key, label, text }: Change, inputs: Inputs) {
 }
 /** The name that a variant has until somebody gives it another: what it changes. */
 export function titleOf(house: Inputs, inputs: Inputs) {
-  const changes = changesBetween(house, inputs),
-    shown = changes.length > 2 ? changes.slice(0, 1) : changes,
-    rest = changes.length - shown.length
+  const changes = changesBetween(house, inputs)
   if (!changes.length) return L('Nouvelle variante', 'New variant')
-  return capital(shown.map(item => titled(item, inputs)).join(' + ')) + (rest ? ` + ${rest}` : '')
+  if (changes.length < 2) return capital(titled(changes[0], inputs))
+  // Several are named in a word each: all of them count, and the last one is what was just added.
+  const names = changes.map(item => (item.key === 'own' ? titled(item, inputs) : item.label)),
+    shown = names.length > 3 ? names.slice(0, 2) : names,
+    rest = names.length - shown.length
+  return shown.join(' + ') + (rest ? ` + ${rest}` : '')
 }
 
 /** What several variants change alike: put together, only one of them can have it. */

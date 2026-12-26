@@ -163,6 +163,8 @@ const ofFile = () => {
 }
 /** Figures of the house on screen. Before the first year is there, those calculated with the page, if this is that house. */
 const current = () => {
+  // Nothing is said with the figures of the house while a variant without a calculation is looked at.
+  if (state.broken !== undefined) return
   const run = shown()
   return ahead() ?? (run ? figuresOf(run.report) : figuresFor(state.inputs, state.files))
 }
@@ -265,6 +267,8 @@ function title(item: Figures | undefined) {
   // What the study says does not wait for the calculation.
   const study = studyTitle()
   if (study) return study
+  if (state.broken !== undefined)
+    return L('Cette variante ne se calcule plus', 'This variant can no longer be calculated')
   if (!item) return waiting()
   if (!verdict(item).judged.length)
     return (
@@ -290,6 +294,7 @@ function toNext(figs: Figure[]) {
   )
 }
 function about() {
+  if (state.broken !== undefined) return null
   const inputs = subject(),
     open = answerable(current())
   if (open.length) return toNext(open)
@@ -445,12 +450,12 @@ function exact(before: Run | undefined, run: Run | undefined) {
 const exactNow = () => exact(state.busy ? undefined : reference(), shown())
 /** They open from the headline. That of a phone has no room for them, unless it already says how much is assumed. */
 function details() {
-  const found = phone() && !isEstimate(shown()?.inputs) ? undefined : exactNow()
+  const found = state.broken !== undefined || (phone() && !isEstimate(shown()?.inputs)) ? undefined : exactNow()
   return found ? popover('exactly', 'exactly', found.label, found.inside) : null
 }
 /** On a phone they stand under the picture, after the sum they are about. */
 export function detailsUnder() {
-  const found = isEstimate(shown()?.inputs) ? undefined : exactNow()
+  const found = state.broken !== undefined || isEstimate(shown()?.inputs) ? undefined : exactNow()
   return found ? fold('amounts', found.label, () => found.inside) : null
 }
 
@@ -613,11 +618,13 @@ const ceiling = (key: Figure, ends: Figures[]) => {
 const missingWords = (study: boolean, run: Run | undefined, item: Figures | undefined) =>
   study
     ? L('Pas dans ce fichier', 'Not in this file')
-    : run?.shell
-      ? L('Pas dans l’enveloppe seule', 'Not from the envelope alone')
-      : item || run
-        ? L('Pas calculé pour ', 'Not calculated for ') + wholeOf(run?.house).this
-        : '…'
+    : state.broken !== undefined
+      ? L('Pas de chiffre', 'No figure')
+      : run?.shell
+        ? L('Pas dans l’enveloppe seule', 'Not from the envelope alone')
+        : item || run
+          ? L('Pas calculé pour ', 'Not calculated for ') + wholeOf(run?.house).this
+          : '…'
 export function renderTabs() {
   const file = ofFile(),
     study = ofStudy(state.inputs) !== undefined,

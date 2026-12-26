@@ -449,9 +449,9 @@ const stacked = (range: string) => {
   const [low, high] = range.split('–')
   return high ? [low + '–', h('br'), high] : low
 }
-/** On a computer a choice counts from the moment it is made. A phone still asks. */
+/** A choice counts from the moment it is made. */
 function leaveChoice() {
-  if (!phone()) goOn()
+  goOn()
   // The list comes back in the order of the new house.
   go({ panel: '' })
 }

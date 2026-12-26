@@ -1,10 +1,12 @@
-// A change on trial: what it is, then what it did to the figure on screen, why, in which steps, and
-// whether to keep it. It stands with the settings and not over the picture, which stays where it is.
+// The last change: what it did to the figure on screen, why, in which steps, and where it is kept. It counts already, so
+// nothing is asked.
 import { el } from './dom.ts'
 import { h } from './live.ts'
 import { L, fixed, rich } from './i18n.ts'
-import { fromHere, giveBack, go, hasEarlier, keep, stale, state, yearBefore } from './store.ts'
-import { beforeAfter } from './before-after.ts'
+import { canVary, go, stale, state, yearBefore } from './store.ts'
+import { canStandAlone, correct, houseItself, setApart } from './variant-acts.ts'
+import { changesBetween } from './changes.ts'
+import { isExample } from './example-house.ts'
 import { causeOf } from './causes.ts'
 import { fold, popover } from './controls.ts'
 import { fall } from './fall.ts'
@@ -155,28 +157,54 @@ const because = (way: Way | undefined, cause: Cause) =>
     : h('p.cause', rich(cause.words))
 /** The full account with every amount, for whoever opens the steps. */
 const account = (way: Way | undefined, cause: Cause) => (way ? h('p.account', rich(cause.words)) : null)
-/** Keep it, cancel it, or go and see. */
-const replies = (look: Child) =>
-  h(
-    'div.replies',
-    h(
-      'button.primary',
-      {
-        type: 'button',
-        'data-key': 'keep',
-        onclick: () => {
-          // While the house is being described a value is an answer, not a change to measure.
-          if (state.describing) fromHere()
-          else keep()
-          // The list comes back in the order of the new house.
-          go({ panel: '' })
-        }
-      },
-      L('Garder', 'Keep')
-    ),
-    h('button.second', { type: 'button', 'data-key': 'giveback', onclick: giveBack }, L('Annuler', 'Cancel')),
-    look
+/** Where the change is: in a variant, which nobody has to keep, and beside a house that did not change. */
+function where() {
+  const { trial } = state
+  if (!trial || state.variant === undefined) return null
+  const { setting: key } = trial,
+    house = houseItself().inputs,
+    list = changesBetween(house, state.inputs),
+    named = list.find(item => item.key === key),
+    link = (id: string, words: string, act: () => void) =>
+      h('button.link', { type: 'button', 'data-key': id, onclick: act }, words)
+  if (!named) return null
+  const mine =
+    isExample(house) || !canStandAlone(key)
+      ? null
+      : link('already-so', L('C’est déjà ainsi chez moi', 'My house already has this'), () =>
+          correct(
+            key,
+            L('La maison est corrigée : ', 'The house is corrected: ') + `${named.label.toLowerCase()}, ${named.text}.`
+          )
+        )
+  if (list.length > 1)
+    return h(
+      'p.where',
+      L('S’ajoute aux autres changements de cette variante. ', 'Added to the other changes of this variant. '),
+      canStandAlone(key)
+        ? link('set-apart', L('L’essayer à part', 'Try it on its own'), () => {
+            setApart(key)
+            go({ panel: key })
+          })
+        : null,
+      mine && ' · ',
+      mine
+    )
+  if (!trial.first) return mine && h('p.where', mine)
+  return h(
+    'p.where',
+    isExample(house)
+      ? L(
+          'L’exemple n’a pas changé : ceci est une variante, déjà gardée.',
+          'The example has not changed: this is a variant, already kept.'
+        )
+      : L(
+          'La maison n’a pas changé : ceci est une variante, déjà gardée. ',
+          'The house has not changed: this is a variant, already kept. '
+        ),
+    mine
   )
+}
 /** The steps from one figure to the other. On a phone they wait: the figures and the picture show the change already. */
 const steps = (before: Run, after: Run, fig: Figure, more: Child) =>
   phone()
@@ -199,9 +227,9 @@ export function trialPanel() {
     both ? (endLine(trial.to) ?? endLine(trial.from)) : null,
     // The buttons of a phone keep one row.
     phone() && see ? h('p.see', see) : null,
+    where(),
     both ? steps(both[0], both[1], fig, account(way, cause!)) : null,
-    phone() ? null : beforeAfter(),
-    replies(phone() ? null : see)
+    phone() ? null : see
   )
 }
 
@@ -274,18 +302,14 @@ export function whyHere() {
       : years
         ? without()
         : coming(true),
-    both ? (endLine(trial.to) ?? endLine(trial.from)) : null
+    both ? (endLine(trial.to) ?? endLine(trial.from)) : null,
+    where()
   )
 }
-/** What was changed, over the answer. */
+/** What was changed about a study, over the answer. A house has its variants there. */
 export const changedHere = () => {
   const { trial } = state
-  if (!trial || state.describing || phone()) return null
-  return h(
-    'div.changedHere',
-    changeOf(trial),
-    hasEarlier() ? h('small', L('mesuré après vos autres changements', 'measured after your other changes')) : null
-  )
+  return !trial || canVary() || phone() ? null : h('div.changedHere', changeOf(trial))
 }
 
 /**

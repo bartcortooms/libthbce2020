@@ -1,7 +1,11 @@
 // The large picture: the chosen figure seen as a year, as three days or as one hour. The sum under it leads to the
 // figure, and the band of the year under both says when.
 import { wholeOf } from './home-words.ts'
+import { columnsNow } from './comparison.ts'
 import { renderComparison } from './comparison-view.ts'
+import { isExample } from './example-house.ts'
+import { canVary, correctHouse, removeVariant } from './variant-acts.ts'
+import { fitTabs, hasTabs, houseTabs } from './variant-bar.ts'
 import { el, fill, h, tooltip } from './dom.ts'
 import { isValid, made, show } from './live.ts'
 import { L } from './i18n.ts'
@@ -31,7 +35,7 @@ import { isOurs, studyLead, studyOnScreen, studyPicture, whosePicture } from './
 import { adds } from './sum.ts'
 import { answerOver, changedHere } from './trial.ts'
 import { movedNote } from './uncounted.ts'
-import { viewSwitch } from './view.ts'
+import { toTable, viewSwitch } from './view.ts'
 import { renderYear } from './year.ts'
 import type { Unavailable } from './reasons.ts'
 import type { Run, ShownRun } from './types.ts'
@@ -178,6 +182,7 @@ export function renderStage() {
 function firstYear(root: HTMLElement) {
   fill(
     root,
+    houseTabs() && topRow(),
     studyLead(),
     h(
       'div.absent.first',
@@ -214,7 +219,8 @@ function drawStage() {
   if (state.comparing) {
     leave()
     root.style.minHeight = ''
-    renderComparison(root)
+    renderComparison(root, topRow())
+    fitTabs()
     return renderYear()
   }
   if (state.describing && state.drawing) {
@@ -236,13 +242,22 @@ function drawStage() {
     steady(root)
     return renderYear()
   }
+  if (state.broken !== undefined) {
+    leave()
+    root.style.minHeight = ''
+    fill(root, topRow(), gone())
+    fitTabs()
+    return renderYear()
+  }
   if (!run) {
     firstYear(root)
+    fitTabs()
     return renderYear()
   }
   if (!available(run, state.fig)) {
     leave()
-    fill(root, ...drawn(changedHere()), ...drawn(answerOver()), changeOver(), studyLead(), absent(run))
+    fill(root, topRow(), ...drawn(answerOver()), changeOver(), studyLead(), absent(run))
+    fitTabs()
     return renderYear(run)
   }
   if (state.near && state.hour === undefined) state.hour = jumps(run)[0][1]
@@ -250,7 +265,10 @@ function drawStage() {
     W = breadth(narrow),
     other = before && available(before, state.fig) ? before : undefined
   if (state.fig !== 'bbio' || state.near) leave()
-  const draw = (more = 0) => fill(root, ...stand(run, other, study, pictureOf(run, other, narrow, W, more)))
+  const draw = (more = 0) => {
+    fill(root, ...stand(run, other, study, pictureOf(run, other, narrow, W, more)))
+    fitTabs()
+  }
   draw(state.near === 1 ? grown : 0)
   renderYear(run, other)
   const more = state.near === 1 ? growth(root) : grown
@@ -269,6 +287,54 @@ function drawStage() {
 /** What is written with Preact as nodes of the picture, or what stands in its place when there is nothing. */
 const drawn = (node: ReturnType<typeof answerOver>, otherwise?: Node): Node[] =>
   node ? made(node) : otherwise ? [otherwise] : []
+/** Over the picture: the house and its variants, or what the figure judges, and the ways to see it. */
+const topRow = () =>
+  h(
+    'div.stageTop',
+    houseTabs() ?? drawn(changedHere(), judgesHere()),
+    hasTabs() && phone() ? toTable() : null,
+    h(
+      'div.stageSwitches',
+      ...drawn(phone() || state.describing || state.comparing || canVary() ? null : beforeAfter()),
+      viewSwitch()
+    )
+  )
+/** A variant that does not go with the house any more: why, and the two ways on. It is kept as it is. */
+function gone() {
+  const column = columnsNow().find(({ here }) => here)!,
+    { name, why, place } = column
+  return h(
+    'div.absent.gone',
+    h('h2', L('Pas de calcul pour « ', 'No calculation for “') + name + L(' »', '”')),
+    h('p', why),
+    h(
+      'p',
+      L(
+        'La maison a changé après cette variante. La variante est gardée telle quelle.',
+        'The house changed after this variant. The variant is kept as it is.'
+      )
+    ),
+    h(
+      'div.absentActs',
+      isExample(state.inputs)
+        ? null
+        : h(
+            'button.primary',
+            { type: 'button', 'data-key': 'correct-house', onclick: correctHouse },
+            L('Corriger la maison', 'Correct the house')
+          ),
+      h(
+        'button.second',
+        {
+          type: 'button',
+          'data-key': 'remove-gone',
+          onclick: () => removeVariant(place as number, L('Variante retirée : ', 'Variant removed: ') + name + '.')
+        },
+        L('Retirer la variante', 'Remove the variant')
+      )
+    )
+  )
+}
 /** All that the page says and shows of a figure, from the switch down to what stands under the picture. */
 function stand(run: Run, other: Run | undefined, study: unknown, parts: Node[]) {
   const [first] = parts as Element[]
@@ -293,11 +359,7 @@ function stand(run: Run, other: Run | undefined, study: unknown, parts: Node[]) 
     drawnEnd(run.inputs) || (other ? drawnEnd(other.inputs) : '')
   ].filter(Boolean)
   return [
-    h(
-      'div.stageTop',
-      ...drawn(changedHere(), judgesHere()),
-      h('div.stageSwitches', ...drawn(phone() || state.describing ? null : beforeAfter()), viewSwitch())
-    ),
+    topRow(),
     ...drawn(answer),
     changeOver(),
     studyLead(),

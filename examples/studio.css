@@ -196,10 +196,9 @@ tr > :first-child { text-align: left; padding-left: 0; }
   #image > .trial ~ .stageHead:not(.ofCalc) { min-height: 0; margin: 0; }
 }
 @media (min-width: 960px) and (max-width: 1180px) { #image > .trial .cause { font-size: 12.5px; letter-spacing: -.012em; } }
-/* Low and wide: the switches stand beside the headline, so that the picture has the height of their row. */
+/* Low and wide: every line counts. */
 @media (min-width: 1181px) and (max-height: 779px) {
-  .stageTop { position: absolute; top: 18px; right: 30px; margin: 0; } .stageTop > :not(.stageSwitches) { display: none; }
-  .answerHead { padding-right: 280px; } .answerHead > .link { display: none; } .steps .lookLow { display: block; margin-top: 8px; } .stageHead h2 { padding-right: 150px; } .stageHead h2:has(.season) { padding-right: 0; font-size: 26px; } .stageHead h2 .season + .season { padding-right: 150px; }
+  .answerHead > .link { display: none; } .steps .lookLow { display: block; margin-top: 8px; } .stageHead h2:has(.season) { font-size: 26px; }
 }
 /* What was changed stands with the settings, over the picture on a phone. */
 .changes { display: flex; flex-wrap: wrap; align-items: center; gap: 7px 14px; font-size: var(--t-small); }
@@ -210,7 +209,13 @@ tr > :first-child { text-align: left; padding-left: 0; }
 .changes li button { flex: none; width: 24px; height: 24px; border-radius: var(--r-1); text-align: center; color: var(--accent); font-size: var(--t-mark); }
 .changes li button:hover { background: var(--paper); color: var(--accent); }
 .changeActs { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; } .changeActs > button { white-space: nowrap; } .changeActs .second { min-height: 28px; padding: 2px 10px; font-size: var(--t-small); } .changeActs:empty { display: none; }
-#aside > .changes { flex: none; padding: 0 var(--side, 16px) var(--s-3); max-height: 40vh; overflow-y: auto; }
+/* The variant on screen: what it is called, what it changes and what can become of it. */
+#aside > .variantBox { display: block; margin: 0 var(--side, 16px) var(--s-3); padding: 10px 14px 12px; background: var(--paper); border-radius: var(--r-3); box-shadow: 0 0 0 1px var(--hair); overflow: visible; max-height: none; }
+.variantHead { display: flex; align-items: center; justify-content: space-between; gap: 8px; } #aside .variantHead h2 { min-width: 0; margin: 0; padding: 0; font: 500 17px/1.25 var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .variantHead summary { min-width: 28px; min-height: 28px; text-align: center; color: var(--accent); }
+.variantBox ul { display: block; max-height: 22vh; margin: 4px 0; overflow-y: auto; } .variantBox li { padding: 0; background: none; white-space: normal; line-height: 1.3; } .variantBox li > span { flex: 1; } .variantBox .apart { width: auto; height: auto; font-size: var(--t-small); white-space: nowrap; }
+.variantBox .changeActs { margin-top: 8px; } .inVariant { padding: 0 var(--side, 16px) 6px; font-size: var(--t-small); color: var(--soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .inVariant b { color: var(--ink); font-weight: 500; }
+.where { margin-top: 6px; font-size: var(--t-small); } .absentActs { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+#aside > .changes:not(.variantBox) { flex: none; padding: 0 var(--side, 16px) var(--s-3); max-height: 40vh; overflow-y: auto; }
 /* The figure of each house stands in its button, so the two are compared before the picture is. */
 .beforeAfter button { font-size: var(--t-small); }
 .trial > .beforeAfter { margin: 4px 0 6px; }
@@ -251,15 +256,15 @@ tr > :first-child { text-align: left; padding-left: 0; }
 .pop[open] > summary::after { transform: rotate(225deg); margin-bottom: -2px; }
 .setting::after, .lever::after { transform: rotate(-45deg); margin: 0 1px 1px 7px; }
 /* The house and its variants, under the house: one row of choices, and the way to see them side by side. */
-.variants { flex: 1 1 100%; min-width: 0; display: flex; flex-wrap: wrap; gap: 5px; margin: 2px 0 4px; font-size: var(--t-small); }
-.houses:has(.variants) { flex-wrap: wrap; }
-.variants button { min-height: 28px; max-width: 100%; padding: 2px 10px; border-radius: var(--r-2); background: var(--ground); color: var(--soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.variants button:hover:enabled { color: var(--ink); background: var(--track); } .variants button:disabled { color: var(--faint); text-decoration: line-through; }
-.variants .here { color: var(--ink); font-weight: 500; box-shadow: inset 0 0 0 1px var(--edge); }
-.variants button[aria-pressed="true"] { background: var(--paper); color: var(--ink); font-weight: 500; box-shadow: inset 0 0 0 1.5px var(--accent); }
-.variants .compare { color: var(--accent); background: none; box-shadow: inset 0 0 0 1px var(--edge); font-weight: 500; } .variants .compare:hover { color: var(--accent-dark); }
-.variants .compare[aria-pressed="true"]:enabled { background: var(--accent); color: var(--paper); box-shadow: none; }
-.variants .another { padding: 2px 9px; background: none; color: var(--accent); font-weight: 600; }
+.stageTop { min-height: 30px; }
+.variants { flex: 1 1 0; min-width: 0; display: flex; gap: 5px; margin-top: -5px; font-size: var(--t-small); }
+.variants > button, .otherVariants > summary { display: flex; flex: none; align-items: center; gap: 8px; min-height: 30px; max-width: 240px; padding: 2px 11px; border-radius: var(--r-2); background: var(--tint); color: var(--soft); white-space: nowrap; list-style: none; cursor: pointer; }
+.variants [hidden] { display: none; } .variants button span { overflow: hidden; text-overflow: ellipsis; } .variants button b { font-weight: 500; font-variant-numeric: tabular-nums; }
+.variants > button:hover, .otherVariants > summary:hover { color: var(--ink); background: var(--track); } .variants .gone { color: var(--faint); }
+.variants > .here { background: var(--paper); color: var(--ink); font-weight: 500; box-shadow: inset 0 0 0 1px var(--edge); } .variants > .here[aria-pressed="true"] { box-shadow: inset 0 0 0 1.5px var(--accent); }
+.variants > .another { padding: 2px 10px; background: none; color: var(--accent); font-weight: 600; box-shadow: inset 0 0 0 1px var(--edge); }
+.otherVariants { flex: none; } .otherVariants .item { display: flex; justify-content: space-between; gap: 18px; } .otherVariants .menu { max-width: 340px; }
+.houses:has(> .correct) { flex-wrap: wrap; } .houses > .correct { flex: none; height: auto; min-height: 0; padding: 0; background: none; border: 0; color: var(--accent); font-size: var(--t-small); }
 .ofVariant { color: var(--ink); font-weight: 500; }
 
 /* The comparison: a column for each. The one on screen, which the settings change, has the colour of the chosen figure. */
@@ -282,7 +287,7 @@ tr > :first-child { text-align: left; padding-left: 0; }
   .comparison table { min-width: calc(116px * var(--columns)); } .comparison .scroll { margin: 0 -14px; padding: 0 14px; } .comparison :is(th, td) { padding-inline: 8px; }
   .comparison tbody th:first-child { position: static; width: auto; padding: 9px 8px 0; border-top: 1px solid var(--hair); } .comparison tbody th > span { position: sticky; left: 8px; } .comparison .rowName + tr td { border-top: 0; padding-top: 2px; } .rowName.result b { display: inline; } .rowName.result small { margin-left: 6px; }
   .comparison .groupName th:first-child { padding-top: 22px; border-top: 0; } .columnNames td { border-top: 0; padding-block: 2px 4px; } .comparison .columnNames + .rowName th { border-top: 0; padding-top: 4px; } .result .amount b { font-size: 19px; }
-  .conclusion { min-height: 170px; } .columnTools { flex-wrap: wrap; gap: 0 8px; } .columnTools > * { min-height: 32px; } .variants button { min-height: 36px; } .comparison tfoot .second { padding-inline: 8px; font-size: var(--t-small); min-height: 44px; }
+  .conclusion { min-height: 170px; } .columnTools { flex-wrap: wrap; gap: 0 8px; } .columnTools > * { min-height: 32px; } .comparison tfoot .second { padding-inline: 8px; font-size: var(--t-small); min-height: 44px; }
 } .comparison tfoot .link { display: block; margin-top: 6px; font-size: var(--t-small); text-align: left; }
 .together { margin-top: 22px; padding-top: 14px; border-top: 1px solid var(--hair); } .together h3 { font-weight: 600; } .together p { color: var(--soft); font-size: var(--t-small); } .joining { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 8px; } .joining select { min-height: var(--h-control); padding: 4px 10px; max-width: 240px; } .together .note { color: var(--ink); }
 
@@ -1059,6 +1064,12 @@ p.account { font-size: var(--t-small); color: var(--soft); margin-bottom: 10px; 
   .form .cell { font-size: var(--t-mark); } .form .cell:not(.on) { display: none; } .form .cell.on::before { content: attr(data-of) " "; font-weight: 400; }
   .choiceNote { font-size: var(--t-small); color: var(--ink) !important; margin: 4px 0 0 !important; }
   #aside .choose .trial { padding: 6px 0 0; } .see { padding: 8px 0; } .see .link { min-height: 44px; margin-block: -12px; } #aside .choose .replies { margin-inline: -14px; padding-inline: 14px; } #aside .trial .fold { border: 0; }
+}
+/* A phone: the house and its variants in one row that moves under the finger. The table is always at its end. */
+@media (max-width: 959px) {
+  .stageTop:has(> .variants) { flex-wrap: wrap; align-items: center; gap: 6px 8px; } .stageTop:has(> .variants) .stageSwitches { flex-basis: 100%; }
+  .variants { margin: 0; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; } .variants > button { min-height: 40px; max-width: 200px; } .stageTop > .compare { flex: none; min-height: 40px; padding: 2px 12px; border-radius: var(--r-2); color: var(--accent); font-size: var(--t-small); font-weight: 500; box-shadow: inset 0 0 0 1px var(--edge); } .stageTop > .compare[aria-pressed="true"] { background: var(--accent); color: var(--paper); } .variants > .another { min-width: 40px; justify-content: center; }
+  [data-sheet="house"] .stageTop:has(> .variants) .stageSwitches { display: none; }
 }
 /* Over the settings of the example: the way to its plan. */
 .exampleActs { margin: 0 0 14px; }

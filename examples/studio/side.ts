@@ -15,8 +15,9 @@ import { backToList, panel } from './panel.ts'
 import { answerLine, attend, trialPanel, whyHere } from './trial.ts'
 import { studyOnScreen, studySide } from './study.ts'
 import { changeList } from './changed.ts'
+import { canVary } from './variant-acts.ts'
 import { columnsNow, comparisonProbes } from './comparison.ts'
-import { exampleActs, isEstimate, ownSummary } from './own-form.ts'
+import { isEstimate, ownSummary, planActs } from './own-form.ts'
 import { exampleChange } from './example-change.ts'
 import { rangeProbes } from './own-range.ts'
 import { phone } from './screen.ts'
@@ -75,7 +76,7 @@ function house(root: HTMLElement) {
         ? ownSummary()
         : null,
     exampleChange(),
-    isExample(inputs) && !state.describing ? exampleActs() : null,
+    isDescribed(inputs) && !state.describing ? planActs() : null,
     // The place and the size of the visitor's house are asked beside its plan, and nowhere else.
     contextRow(
       inputs,
@@ -201,8 +202,8 @@ const choice = (small: boolean, setting: Offered | '') =>
     small && setting ? [backToList('‹'), h('h2', titles(startOf(setting).inputs)[setting])] : h('h2', settingsName()),
     small ? cross(shut) : null
   )
-/** What was changed, over the settings and their choices. On a phone it stands over the picture, which stays in sight. */
-const changesHere = (small: boolean) => (small ? null : changeList())
+/** What was changed, over the settings and their choices. */
+const changesHere = (small: boolean) => (small && !canVary() ? null : changeList())
 export function renderSide() {
   if (state.panel && !settingsOf(state.inputs).includes(state.panel as Offered)) state.panel = ''
   const small = phone(),
@@ -225,7 +226,10 @@ export function renderSide() {
     root,
     choice(small, setting),
     changesHere(small),
-    h('div.sideScroll', over, setting ? panel(setting, here ? answer : null, whyHere()) : house(root)),
+    // What does not go with the house any more has no settings: those of the house would not be about it.
+    state.broken !== undefined
+      ? null
+      : h('div.sideScroll', over, setting ? panel(setting, here ? answer : null, whyHere()) : house(root)),
     open ? null : answer
   )
   attend()
@@ -239,13 +243,8 @@ export function renderSide() {
 const answerWords = () => {
   const line = answerLine()
   return line
-    ? [
-        line.words + L(' : ', ': '),
-        line.from ? line.from + ' → ' : null,
-        line.to,
-        h('small', L(' · garder ou annuler', ' · keep or cancel'))
-      ]
-    : L('Un changement est à l’essai', 'A change is on trial')
+    ? [line.words + L(' : ', ': '), line.from ? line.from + ' → ' : null, line.to]
+    : L('Le changement se calcule', 'The change is being calculated')
 }
 const toTrial = () => go({ sheet: 'house', panel: state.trial!.setting })
 /** On a phone the list has no room for the answer under it: the way back to it stands on top. */

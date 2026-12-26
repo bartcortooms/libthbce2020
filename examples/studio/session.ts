@@ -3,23 +3,13 @@
 // written. When the storage is full or refused the page works without it, and says what a reload would lose.
 import { changesBetween } from './changes.ts'
 import { isExample } from './example-house.ts'
-import {
-  firstMark,
-  follow as show,
-  holdsWork,
-  isBlank,
-  newId,
-  openHouses,
-  reopen,
-  takeIn,
-  variantsOf
-} from './house-list.ts'
+import { firstMark, follow as show, holdsWork, isBlank, openHouses, reopen, takeIn, variantsOf } from './house-list.ts'
 import { forget } from './history.ts'
 import { merged } from './merge.ts'
 import { isDeclaration, isDescribed } from './house-kind.ts'
 import { dropYear, keepYear } from './kept-year.ts'
 import { draw, firstHouse, opening, state } from './store.ts'
-import { firstOf } from './variants.ts'
+import { firstOf, gathered, newId } from './variants.ts'
 import { contentOf } from './rsee.ts'
 import { jsonOf } from './study-read.ts'
 import { untouched } from './houses.ts'
@@ -133,14 +123,14 @@ function read(written: Written): House {
       start: first,
       ...numbered(variantsOf(found), written)
     }
-  if (!tried) return house
+  if (!tried) return gathered(house)
   const from = readStudy(tried.on, false).current,
     earlier = first && changesBetween(first.inputs, from).length ? first : undefined
-  return {
+  return gathered({
     ...house,
     start: { inputs: from, files: {} },
     trial: { setting: tried.setting, stage: 'run', from, to: current, earlier }
-  }
+  })
 }
 /**
  * The houses of a tab of an earlier version of the page: that of the visitor was number 1 there, and those that it had

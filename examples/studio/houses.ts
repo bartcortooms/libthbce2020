@@ -18,8 +18,6 @@ import { describedBy } from './own.ts'
 import { assumedWords, describeNew, isEstimate, openMine } from './own-form.ts'
 import { placeOf as placeOfHouse } from './options.ts'
 import { studySize } from './rsee.ts'
-import { variantBar } from './variant-bar.ts'
-import { canVary, isFull, newVariant } from './variant-acts.ts'
 import { plot, portrait } from './portrait.ts'
 import { phone, toHeadline } from './screen.ts'
 import { isDeclaration, isDescribed } from './house-kind.ts'
@@ -287,14 +285,11 @@ const HouseList = ({ close }: { close: () => void }) => {
         : house.id === here && isDescribed(state.inputs) && !state.describing
           ? h(
               'div.houseMore',
-              canVary() && !isFull()
-                ? small('add-variant', L('Ajouter une variante', 'Add a variant'), act(newVariant))
-                : null,
               small(
                 'own',
                 isExample(state.inputs)
-                  ? L('Changer son plan', 'Change its plan')
-                  : L('Modifier la description', 'Edit the description'),
+                  ? L('Essayer un autre plan', 'Try another plan')
+                  : L('Corriger la maison', 'Correct the house'),
                 act(openMine)
               )
             )
@@ -437,7 +432,14 @@ export const houseSwitch = () =>
           h('span', h('b', L('Votre maison', 'Your house')), h('small', L('à décrire', 'to describe')))
         )
       : null,
-    variantBar()
+    // The one place where the house itself changes.
+    isDescribed(state.inputs) && !isExample(state.inputs) && !state.describing
+      ? h(
+          'button.link.correct',
+          { type: 'button', 'data-key': 'correct', onclick: openMine },
+          L('Corriger la maison', 'Correct the house')
+        )
+      : null
   )
 
 /** Notes in the corner, over the page: they move nothing. */
@@ -496,6 +498,14 @@ function toldNote() {
         L(
           'Cette maison a été retirée de la liste dans un autre onglet. Elle reste ici tant que vous la regardez.',
           'This house was removed from the list in another tab. It stays here for as long as you look at it.'
+        ),
+        hush
+      )
+    case 'full':
+      return note(
+        L(
+          'Cette maison a déjà 30 variantes. Retirez-en une pour en essayer une autre.',
+          'This house has 30 variants already. Remove one to try another.'
         ),
         hush
       )
