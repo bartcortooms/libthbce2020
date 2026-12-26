@@ -82,6 +82,26 @@ The [hourly tank balance](storage.md) separates heat entering the tank, water dr
 - **AMB-118 · Cold air of a water heater in a garage** (§5.4.3, Eqs. 109–111, pp. 122–124). The method makes an unheated space colder by the heat that a water heater takes from it (`Φrejet`), but only for machines whose source is the air of that space. It has no input for a machine that takes outdoor air and blows it out, colder, into the garage. The library calculates only outdoor air as the source and keeps b constant, so this cooling is left out: the real garage is colder and the losses are larger than calculated. The report names it for every heat pump tank in an unheated space. Air from the garage as the source is refused.
 - **AMB-119 · Air ducts of a water heater in a garage** (§8.26.3.4.2, Eqs. 1442 and 1443, p. 926). A machine without ducts has no separate electricity for its outdoor air, and one with ducts does. The library calculates only `NON_DUCTED`. A one-piece machine in a garage usually draws outdoor air through a duct, so its extra fan electricity is left out and its consumption is too low. The report names it for every heat pump tank in an unheated space.
 
+## Water heater on extracted air
+
+A [heat pump water heater that takes its heat from the extracted ventilation air](extract-water.md). Page numbers are those of the PDF.
+
+- **AMB-170 · The air that reaches the machine** (§8.26, Eq. 1407, p. 919, §6.5, Eqs. 647–654, p. 408, and Tables 180–182, pp. 784–785). The source is the air behind the fan of the extraction. It has the temperature and the density of the rooms at the end of the hour before, with the moisture of the air in the density. The leaks of the ducts bring in air of the space around them. The flow counts as positive, although Eq. 654 prints a minus sign.
+  - *Ducts.* The resistance `R_rep` and the coefficient b have no default, so both are inputs.
+  - *Humidity and frost.* The sheet has no humidity of the source, no heat of condensation and no defrosting. None is added.
+  - *Doubt: small*, but medium for the moist density. It changes the flow by less than 1 %.
+- **AMB-171 · Which ventilation can feed it** (§8.26, p. 919, and §6.5). Extraction with a fixed or an assessed humidity-controlled flow. Of several systems, one is named and gives only its own air. The flow is the mean of the week. No page says that the machine changes the flow, so the air balance of the house stays the same. *Refused:* balanced ventilation. The text names it as a source, but whether the machine gets the air before or after the exchanger decides how warm it is, and the text leaves room for both.
+- **AMB-172 · The most heat that the air can give** (§8.26, Eqs. 1453–1455, p. 929, Eq. 1291, p. 813, and Eq. 1296, p. 814). The flow of the air and `Tair_lim`, the lowest temperature behind the machine, give the heat of the source. The electricity of full load comes on top. This limit comes first and the temperature limits of the machine after it. The lowest temperature of the air before the machine, `Theta_min_am`, is one of those.
+  - *Edges.* A machine that gives no more heat than it uses electricity takes nothing from the air and is not limited: Eq. 1454 would divide by zero or change its sign. Without a flow, or with air at the limit, the heat is zero and only the power at rest is left.
+  - *No limit declared.* −99 °C, as p. 1708 says for another sort of machine on extracted air.
+  - *Exchanger.* The limit counts in the first estimate of the water temperature (AMB-063), and again at the temperature that follows from it.
+  - *Doubt: small* for the equations, medium for the order in the exchanger.
+- **AMB-173 · Electricity when the air is the limit** (Eqs. 1291 and 1298–1301, pp. 813–816). The limited heat is the heat of full load, and the electricity of full load stays whole. So the COP falls, also at part load.
+  - *The other reading.* The electricity falls with the heat, as in a smaller machine. The equations of 2012 let it fall too, in a slightly different way.
+  - *Doubt: high.* The equations are clear, but probably not meant so. In the example the Cep is 151.0, and would be 150.8 with the other reading. With 10 °C instead of 2 °C as the lowest temperature it is 158.2, and would be 150.7.
+- **AMB-174 · One fan** (§8.26.3.4.2, Eqs. 1442 and 1443, p. 926, and Eqs. 641–646, pp. 407 and 408). The fan of the ventilation moves the air of the machine too. Its electricity counts once, with the ventilation. `Pvent_gaine` is only what a machine adds to that, so it is zero for `NON_DUCTED`. If the machine makes the ventilation fan work harder, enter that power in `ventilation.fans`. A machine with fan power of its own is refused. *Doubt: small.*
+- **AMB-175 · Values at the flow of the house** (pp. 1454–1455). The heat, the COP and the loss of the tank depend on the flow of the test. They are to be interpolated between the tests to the mean flow of the project. The library does not see the tests, so the values that are entered must be those already.
+
 ## Solar water heater
 
 The [kit for one home](solar-water.md) with an electric element in its tank. Page numbers are those of the PDF.

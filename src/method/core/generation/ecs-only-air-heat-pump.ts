@@ -1,5 +1,5 @@
 /**
- * REQ-080 / REQ-081 / REQ-082 / AMB-063: one exterior-air thermodynamic water heater
+ * REQ-080 / REQ-081 / REQ-082 / AMB-063 / AMB-170: one outdoor-air or extracted-air thermodynamic water heater
  * (chauffe-eau thermodynamique, CET) generator charging its own type0 tank.
  *
  * ✅ Annexe III §8.23.3.2 ECS-only category: « un seul mode de fonctionnement, production
@@ -11,9 +11,11 @@ import { type Celsius, type Watts, type WattHours, type WattsPerKelvin, hours, w
 import type { IdleRatioInput } from './air-water-heat-pump.js';
 import type { MeasuredPerformanceStatus } from './heating-thermodynamic-matrix.js';
 import {
-  ECS_PIVOT_COLUMN, ECS_PIVOT_ROW, prepareAirWaterEcsMatrix, interpolateEcs, ecsOutsideLimits,
+  ECS_PIVOT_COLUMN, ECS_PIVOT_ROW, ECS_AIR_C, ECS_EXTRACTED_AIR_C, ECS_EXTRACTED_AIR_PIVOT_COLUMN,
+  prepareAirWaterEcsMatrix, prepareExtractedAirEcsMatrix, interpolateEcs, ecsOutsideLimits, type ExtractedAirWaterEcsProduct,
   type AirWaterHeatPumpEcsInput, type AirWaterHeatPumpEcsMeasuredPivotProduct, type PreparedEcsMatrix,
 } from './air-water-ecs-matrix.js';
+import { mostHeatFromExtractedAir, type ExtractedAirHour, type ExtractedAirSource } from '../ventilation/extracted-air.js';
 
 /** ✅ Annexe III §8.23.3.6.2: « Deq est conventionnellement fixée à 0,5 minutes ». */
 /**
@@ -82,7 +84,10 @@ export function idcetIdleRatioIssue(idle: { readonly status: string; readonly ra
 const LABEL = 'Thermodynamic water heater';
 const preparedBrand: unique symbol = Symbol('prepared-thermodynamic-water-heater');
 
-/** One exterior-air CET generator; product operands are the IdCET/NF EN 16147 outputs. */
+/**
+ * One CET generator on outdoor air or on extracted ventilation air. Product operands are the IdCET/NF EN 16147 outputs.
+ * `kind` kept its first name when extracted air came. `upstreamSource` says which air it is.
+ */
 export interface ThermodynamicWaterHeaterGenerator {
   readonly kind: 'EXTERIOR_AIR_THERMODYNAMIC_WATER_HEATER';
   readonly generatorId: string;
@@ -91,15 +96,20 @@ export interface ThermodynamicWaterHeaterGenerator {
   readonly service: 'ECS';
   /**
    * ✅ Tableau 147 Sys_thermo_Ecs = 1 « air extérieur »; Eq1405 « La température amont
-   * est celle de l'air extérieur ». Other sources are outside this admission.
+   * est celle de l'air extérieur ». Sys_thermo_Ecs = 2 is extracted air (Eq. 1407, AMB-170). Other sources are refused.
    */
   readonly upstreamSource: 'EXTERIOR_AIR' | 'AMBIENT_AIR' | 'EXTRACT_AIR' | 'GROUND_OR_WATER';
-  /** ✅ Eq1442: « non gainés n'ont pas de consommations d'auxiliaires amont ». Ducted units are refused. */
+  /** Extracted air only: its ducts and its lowest temperature behind the machine. */
+  readonly extractedAir?: ExtractedAirSource;
+  /**
+   * ✅ Eq1442: « non gainés n'ont pas de consommations d'auxiliaires amont ». Ducted units are refused. With extracted air
+   * NON_DUCTED means that the machine adds no fan power to that of the ventilation (AMB-174).
+   */
   readonly ducting: 'NON_DUCTED' | 'DUCTED';
   /** Rdim (Eq1295): a family literal, one unit per house; not taken from the IdCET test-run table (A 47141). */
   readonly identicalMachines: 1;
-  /** Figure 126 matrix: IdCET measured pivot, elected source-default or declared pivot, or full measured grid. */
-  readonly ecs: AirWaterHeatPumpEcsInput | AirWaterHeatPumpEcsMeasuredPivotProduct;
+  /** Figure 126 matrix, or Figure 127 with extracted air: IdCET measured pivot, elected source-default or declared pivot, or full measured grid. */
+  readonly ecs: AirWaterHeatPumpEcsInput | AirWaterHeatPumpEcsMeasuredPivotProduct | ExtractedAirWaterEcsProduct;
   /**
    * Taux: certified, justified (×1,1) or the elected ECS source default 0,02 (§8.23.3.6.1, A:29491–29512). With the
    * IdCET pivot (`ecs.performance.kind` MEASURED_PIVOT) only the §9.22.3.5.1–2 pairs are admitted: SOURCE_DEFAULT, or
@@ -135,6 +145,8 @@ export interface ThermodynamicWaterHeaterHourRequest {
   readonly endHour: number;
   /** ✅ Eq1405 θamont(h) = θext(h), the mode's conventional dry-bulb weather. */
   readonly outdoorAirC: Celsius;
+  /** ✅ Eq. 1407: the air behind the fan of the extraction. Required for a machine on extracted air, and only there. */
+  readonly extractedAir?: ExtractedAirHour;
   /** ✅ §9.9.3.2.4 Eqs1783–1785 θb_moy_ech at the declared condenser height. */
   readonly exchangerViewC: Celsius;
   /** ✅ Eq1815 Q_req_sto_base, zero when the controller has not activated the base. */
@@ -152,22 +164,39 @@ function finite(name: string, value: number | undefined, minimum: number, maximu
   return value;
 }
 
+/** AMB-170 to AMB-174. The air that the machine takes, with the table that goes with it. */
+function requireAirSource(product: ThermodynamicWaterHeaterGenerator): void {
+  const { upstreamSource, ecs, extractedAir } = product;
+  if (upstreamSource !== 'EXTERIOR_AIR' && upstreamSource !== 'EXTRACT_AIR') {
+    throw new Error(`${LABEL} upstreamSource ${String(upstreamSource)} is outside this admission; only exterior air (Sys_Thermo_ECS = 1, Eq1405) and extracted ventilation air (Sys_Thermo_ECS = 2, Eq. 1407) are supported. Ambient-air units need the §5.4.3.2 buffer-space producer.`);
+  }
+  if (product.ducting !== 'NON_DUCTED') {
+    throw new Error(`${LABEL} ducting ${String(product.ducting)} is outside this admission; Eq1443 ducted upstream auxiliaries are not modelled.`);
+  }
+  if (!ecs || ecs.service !== 'ECS' || ecs.kind !== (upstreamSource === 'EXTRACT_AIR' ? 'AIR_EXTRACT_WATER_ECS' : 'AIR_OUTDOOR_WATER_ECS')) {
+    throw new Error(`${LABEL} requires an ECS performance declaration for the air that it takes.`);
+  }
+  if (upstreamSource === 'EXTERIOR_AIR') {
+    if (extractedAir !== undefined) throw new Error(`${LABEL} extractedAir belongs to a machine on extracted air only.`);
+    return;
+  }
+  if (!extractedAir) throw new Error(`${LABEL} on extracted air requires extractedAir with its ducts and its lowest outlet temperature.`);
+  finite('extractedAir.outsideDuctResistanceM2KPerW', extractedAir.outsideDuctResistanceM2KPerW, 0);
+  finite('extractedAir.ductAmbientReductionFactor', extractedAir.ductAmbientReductionFactor, 0, 1);
+  if (extractedAir.lowestOutletC !== 'NONE') finite('extractedAir.lowestOutletC', extractedAir.lowestOutletC, -50, 100);
+}
+
 /** REQ-080 / REQ-082: validate the admitted family and preprocess the Figure 126 matrices once. */
 export function prepareThermodynamicWaterHeaterGenerator(
   product: ThermodynamicWaterHeaterGenerator,
 ): PreparedThermodynamicWaterHeaterGenerator {
   if (!product || product.kind !== 'EXTERIOR_AIR_THERMODYNAMIC_WATER_HEATER' || product.service !== 'ECS') {
-    throw new Error(`${LABEL} requires an actual exterior-air ECS-only generator declaration.`);
+    throw new Error(`${LABEL} requires an actual ECS-only generator declaration.`);
   }
   for (const key of ['generatorId', 'generationId', 'groupId'] as const) {
     if (typeof product[key] !== 'string' || !product[key].trim()) throw new Error(`${LABEL} requires nonempty ${key}.`);
   }
-  if (product.upstreamSource !== 'EXTERIOR_AIR') {
-    throw new Error(`${LABEL} upstreamSource ${String(product.upstreamSource)} is outside this admission; only Sys_Thermo_ECS = 1 exterior air (Eq1405) is supported. Ambient-air units need the §5.4.3.2 buffer-space producer and extract-air units the Eq1291 source limit.`);
-  }
-  if (product.ducting !== 'NON_DUCTED') {
-    throw new Error(`${LABEL} ducting ${String(product.ducting)} is outside this admission; Eq1443 ducted upstream auxiliaries are not modelled.`);
-  }
+  requireAirSource(product);
   if (product.identicalMachines !== 1) {
     throw new Error(`${LABEL} identicalMachines (Rdim) must be exactly 1 (one unit per house, a family literal).`);
   }
@@ -180,11 +209,10 @@ export function prepareThermodynamicWaterHeaterGenerator(
   if (product.seasonalOperation !== 'ALL_YEAR') {
     throw new Error(`${LABEL} seasonalOperation ${String(product.seasonalOperation)} is outside this admission; a type0 tank without backup is admitted only with year-round operation.`);
   }
-  if (!product.ecs || product.ecs.kind !== 'AIR_OUTDOOR_WATER_ECS' || product.ecs.service !== 'ECS') {
-    throw new Error(`${LABEL} requires its actual exterior-air ECS performance declaration.`);
-  }
-  const matrix = prepareAirWaterEcsMatrix(product.ecs, LABEL, { admitMeasuredPivot: true });
-  // Validate the derived COP and Pabs values before exposing the Figure 126 matrix.
+  const onExtractedAir = product.ecs.kind === 'AIR_EXTRACT_WATER_ECS';
+  const matrix = product.ecs.kind === 'AIR_EXTRACT_WATER_ECS' ? prepareExtractedAirEcsMatrix(product.ecs, LABEL)
+    : prepareAirWaterEcsMatrix(product.ecs, LABEL, { admitMeasuredPivot: true });
+  // Validate the derived COP and Pabs values before exposing the matrix of Figure 126 or 127.
   for (const [name, values] of [
     ['COP', matrix.cop], ['useful COP', matrix.usefulEcsCop], ['Pabs', matrix.absorbedPowerW],
   ] as const) {
@@ -213,7 +241,7 @@ export function prepareThermodynamicWaterHeaterGenerator(
   const correctedIdleRatio = idle.status === 'SOURCE_DEFAULT' ? CET_ECS_DEFAULT_IDLE_RATIO
     : idle.ratio * (idle.status === 'JUSTIFIED' ? 1.1 : 1); // ratio checked finite in [0, 1] above.
   finite('corrected idle ratio', correctedIdleRatio, 0, 1);
-  const pivotAbsorbedPower = matrix.absorbedPowerW[ECS_PIVOT_ROW][ECS_PIVOT_COLUMN];
+  const pivotAbsorbedPower = matrix.absorbedPowerW[ECS_PIVOT_ROW][onExtractedAir ? ECS_EXTRACTED_AIR_PIVOT_COLUMN : ECS_PIVOT_COLUMN];
   const idlePowerPerMachine = watts(correctedIdleRatio * pivotAbsorbedPower);
   if (!Number.isFinite(idlePowerPerMachine) || idlePowerPerMachine < 0 ||
       (correctedIdleRatio > 0 && pivotAbsorbedPower > 0 && idlePowerPerMachine === 0)) {
@@ -229,16 +257,35 @@ export function prepareThermodynamicWaterHeaterGenerator(
     idlePowerPerMachine, correctedIdleRatio });
 }
 
-/** ✅ §8.23.3.7.1–.2: full-load COP, Pabs and Pfou_pc_brut at one (θamont, θaval), with limits. */
-function fullLoad(product: PreparedThermodynamicWaterHeaterGenerator, airC: number, waterC: number) {
-  const cop = finite('interpolated ECS COP', interpolateEcs(product.matrix.usefulEcsCop, airC, waterC), Number.MIN_VALUE);
-  const absorbed = finite('interpolated ECS Pabs', interpolateEcs(product.matrix.absorbedPowerW, airC, waterC), Number.MIN_VALUE);
-  const outsideLimits = ecsOutsideLimits(product.matrix.limits, airC, waterC);
-  const supplied = outsideLimits ? 0 : cop * absorbed;
-  if (!outsideLimits && (!Number.isFinite(supplied) || supplied <= 0)) {
-    throw new Error(`${LABEL} unblocked full-load supplied power must be finite and positive; received ${supplied} W at air ${airC} °C / water ${waterC} °C.`);
+/** The air in front of the machine. Extracted air has a flow as well, which limits the heat. */
+interface SourceAir { readonly temperatureC: number; readonly extracted?: ExtractedAirHour }
+
+function sourceAirOf(product: PreparedThermodynamicWaterHeaterGenerator, request: ThermodynamicWaterHeaterHourRequest): SourceAir {
+  if ((request.extractedAir !== undefined) !== (product.upstreamSource === 'EXTRACT_AIR')) {
+    throw new Error(`${LABEL} hour requires extractedAir exactly for a machine on extracted air.`);
   }
-  return { cop, absorbed, outsideLimits, supplied };
+  const outdoorC = finite('outdoorAirC', request.outdoorAirC, -50, 100);
+  if (request.extractedAir === undefined) return { temperatureC: outdoorC };
+  finite('extractedAir.massFlowKgPerS', request.extractedAir.massFlowKgPerS, 0);
+  return { temperatureC: finite('extractedAir.temperatureC', request.extractedAir.temperatureC, -50, 100), extracted: request.extractedAir };
+}
+
+/**
+ * ✅ §8.23.3.7.1–.2: full-load COP, Pabs and Pfou_pc_brut at one (θamont, θaval), with limits. The flow of the extracted air
+ * comes first (Eq. 1291, p. 813) and the temperature limits after it (Eq. 1296, p. 814).
+ */
+function fullLoad(product: PreparedThermodynamicWaterHeaterGenerator, { temperatureC: airC, extracted }: SourceAir, waterC: number) {
+  const columns = extracted === undefined ? ECS_AIR_C : ECS_EXTRACTED_AIR_C;
+  const cop = finite('interpolated ECS COP', interpolateEcs(product.matrix.usefulEcsCop, airC, waterC, columns), Number.MIN_VALUE);
+  const absorbed = finite('interpolated ECS Pabs', interpolateEcs(product.matrix.absorbedPowerW, airC, waterC, columns), Number.MIN_VALUE);
+  const outsideLimits = ecsOutsideLimits(product.matrix.limits, airC, waterC);
+  const unlimited = cop * absorbed;
+  if (!outsideLimits && (!Number.isFinite(unlimited) || unlimited <= 0)) {
+    throw new Error(`${LABEL} unblocked full-load supplied power must be finite and positive; received ${unlimited} W at air ${airC} °C / water ${waterC} °C.`);
+  }
+  if (extracted === undefined) return { cop, absorbed, outsideLimits, supplied: outsideLimits ? 0 : unlimited };
+  const mostHeatFromAir = mostHeatFromExtractedAir(unlimited, absorbed, extracted, product.extractedAir!.lowestOutletC);
+  return { cop, absorbed, outsideLimits, supplied: outsideLimits ? 0 : Math.min(unlimited, mostHeatFromAir), mostHeatFromAir };
 }
 
 /**
@@ -265,7 +312,7 @@ export function calculateThermodynamicWaterHeaterHour(
   }
   if (!Number.isSafeInteger(request.endHour) || request.endHour < 1) throw new Error(`${LABEL} endHour must be a positive safe integer.`);
   if (typeof request.called !== 'boolean') throw new Error(`${LABEL} hour requires an explicit called flag.`);
-  const air = finite('outdoorAirC', request.outdoorAirC, -50, 100);
+  const air = sourceAirOf(product, request);
   const view = finite('exchangerViewC', request.exchangerViewC, -50, 100);
   const requested = finite('requestedEnergy', request.requestedEnergy, 0);
   const ua = finite('condenserTransferCoefficient', request.condenserTransferCoefficient, Number.MIN_VALUE);
@@ -307,7 +354,7 @@ export function calculateThermodynamicWaterHeaterHour(
   const suppliedEnergy = wattHours(suppliedPerMachine * rdim * oneHour); // ✅ Eq1329.
   const consumedEnergy = wattHours(absorbedPerMachine * rdim * oneHour); // ✅ Eq1327.
   const remainingEnergy = wattHours(requested - suppliedEnergy); // ✅ Eq1330.
-  // ✅ Eq1333: signed upstream exchange; for exterior air it leaves the building (diagnostic only).
+  // ✅ Eq1333: signed upstream exchange; both sorts of air leave the building (diagnostic only).
   const sourceExchangeEnergy = wattHours(suppliedPerMachine > 0
     ? Math.min(0, compressorPerMachine + cyclingPerMachine - suppliedPerMachine) * rdim * oneHour : 0);
   for (const value of [suppliedEnergy, consumedEnergy, remainingEnergy, sourceExchangeEnergy]) {
@@ -334,6 +381,9 @@ export function calculateThermodynamicWaterHeaterHour(
       correctionK: correction, downstreamWaterC: downstreamWaterC as Celsius, transferCoefficient: ua }),
     fullLoadCop: atAval.cop, fullLoadAbsorbedPower: watts(atAval.absorbed), fullLoadSuppliedPower: watts(fullLoadSuppliedPower),
     outsideLimits: atAval.outsideLimits, loadingRatio,
+    ...(air.extracted === undefined ? {} : { extractedAir: Object.freeze({ ...air.extracted,
+      /** AMB-172 and AMB-173: the flow of the air gives less heat than the machine could give. */
+      limitsHeat: !atAval.outsideLimits && fullLoadSuppliedPower < atAval.cop * atAval.absorbed }) }),
     effectiveCop,
     electricity: Object.freeze({ endUse: 'ECS' as const, sourceUse: 3 as const,
       carrier: 'ELECTRICITY' as const, sourceCarrier: 50 as const, energy: consumedEnergy }),

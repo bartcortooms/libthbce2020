@@ -1,5 +1,5 @@
 {
-  "version": "0.9.0",
+  "version": "0.10.0",
   "results": {
     "electric": {
       "bbio": 109.29124,
@@ -140,6 +140,13 @@
       "finalEnergy": 4114.29159,
       "cep": 134.41146,
       "cepNr": 134.41146
+    },
+    "extract-water": {
+      "bbio": 109.29124,
+      "dh": 1763.06876,
+      "finalEnergy": 4662.6675,
+      "cep": 151.00704,
+      "cepNr": 151.00704
     },
     "ground-source": {
       "bbio": 109.29124,

@@ -31,7 +31,7 @@ import { saisonGpmFromSeasonType } from '../core/solar/gpm-control.js';
 import { DhOperativeDayMaximum, DH_FIRST_DAY_PREVIOUS_MAX_OPERATIVE_C } from '../core/solar/dh-manual-shutter.js';
 import { RCNetwork3Node } from '../core/thermal-model/rc-network.js';
 import { SeasonAuthorizationThD } from '../core/seasonal/season-authorization-thd.js';
-import { blowsAirIn, calculateBlowingHour, isInstalledVentilation, previousSupply, type DhBlowingHourResult, type DhBlowingSystem } from '../core/ventilation/dh-supply-flow.js';
+import { blowsAirIn, calculateBlowingHour, isInstalledVentilation, previousSupply, type DhBlowingHourResult, type DhBlowingSystem, type DhInstalledVentilation } from '../core/ventilation/dh-supply-flow.js';
 import { calculateDhSingleFlowExtractionHour, type DhSingleFlowExtractionSystem, type DhResidentialExtractionSystem, type DhSingleFlowExtractionHourResult } from '../core/ventilation/dh-single-flow.js';
 import { createInternalAirState, createWeatherExternalAirState, type HumidityAwareAirState } from '../core/ventilation/air-state.js';
 import { indoorDensityDryApproximation, prepareInfiltrationGeometry, type InfiltrationScreeningDeclaration } from '../core/ventilation/infiltration-calculator.js';
@@ -57,7 +57,7 @@ import { prepareResidentialSharedHpStorageHour, recoveredFromColdPipes,
   type ResidentialSharedHpStorageSystem, type ResidentialSharedHpStorageCheckpoint } from './residential-shared-hp-storage-hour.js';
 import { prepareDhDirectJouleTankHour,
   type DhDirectJouleTankSystem, type DhDirectJouleTankCheckpoint } from './dh-direct-joule-tank-hour.js';
-import { prepareThermodynamicWaterHeaterHour, type ThermodynamicWaterHeaterSystem } from './thermodynamic-water-heater-tank-hour.js';
+import { prepareExtractedAirOf, prepareThermodynamicWaterHeaterHour, type ThermodynamicWaterHeaterSystem } from './thermodynamic-water-heater-tank-hour.js';
 import type { IndirectHpStorageCheckpoint } from '../core/thermal-model/dh-indirect-hp-storage.js';
 import { calculateSharedHpThDUnderfloorDemandHour,
   type SharedHpThDUnderfloorPredecessor } from './residential-shared-hp-thd-demand-hour.js';
@@ -1144,6 +1144,7 @@ function runResidentialDhUnscoped<S extends DhExtractionStartupState, V extends 
     const heatingBackup = captureHeatingOnlyRadiatorBackup(heatingOnly, !floor, 'heatingBackup');
     if (ecs !== undefined) requireHeatingOnlyRadiatorBackup(heatingBackup, machine, ecs, 'heatingBackup');
   }
+  const extractedAirOf = prepareExtractedAirOf(cetTank ? input.thermodynamicWaterHeater : undefined, input.system as DhInstalledVentilation);
   const cetAssembly = cetTank ? prepareThermodynamicWaterHeaterHour(
     input.thermodynamicWaterHeater, 'TH_D', { group, usage: actualZone.usage },
     allHypotheses ? 'OWN_HYPOTHESIS:TANK_ROOM_20C' : undefined
@@ -1490,7 +1491,8 @@ function runResidentialDhUnscoped<S extends DhExtractionStartupState, V extends 
       meanAirTemperature: heating.thermal.meanTemperatures.air, outdoorAirC: forcing.climate.temperature }) : undefined;
     const cetHour = cetTank ? cetAssembly!.evaluate({ endHour: hour, previous: cetPrevious!,
       coldWaterBasis: 'SITE_CORRECTED', coldWater: { endHour: hour, temperature: forcing.coldWaterTemperature },
-      meanAirTemperature: heating.thermal.meanTemperatures.air, outdoorAirC: forcing.climate.temperature }) : undefined;
+      meanAirTemperature: heating.thermal.meanTemperatures.air, outdoorAirC: forcing.climate.temperature,
+      ...extractedAirOf(previousAir, forcing.climate.temperature) }) : undefined;
     const domesticHotWater = shared ? sharedHour!.secondary : directTank ? directHour!.secondary :
       cetTank ? cetHour!.secondary :
       calculateDhDomesticHotWaterHour(instantaneousLength!.secondary, {

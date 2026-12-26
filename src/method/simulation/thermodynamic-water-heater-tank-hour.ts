@@ -1,5 +1,5 @@
 /**
- * REQ-080 / REQ-081 / REQ-082 / AMB-063 / AMB-062: one owned, exterior-air
+ * REQ-080 / REQ-081 / REQ-082 / AMB-063 / AMB-062 / AMB-170: one owned, outdoor-air or extracted-air
  * thermodynamic water heater (CET), explicit type0 or type1 tank, in Th-C or Th-D,
  * in the heated volume or outside it (AMB-116).
  * Same draw → secondary → thermostat → generator → finish sequence as the REQ-073
@@ -14,6 +14,9 @@ import { prepareThermodynamicWaterHeaterStorage, type ThermodynamicWaterHeaterSt
   type IndirectHpStorageCheckpoint } from '../core/thermal-model/dh-indirect-hp-storage.js';
 import { prepareThermodynamicWaterHeaterGenerator, calculateThermodynamicWaterHeaterHour,
   type ThermodynamicWaterHeaterGenerator } from '../core/generation/ecs-only-air-heat-pump.js';
+import { prepareExtractedAir, type ExtractedAirHour } from '../core/ventilation/extracted-air.js';
+import type { DhInstalledVentilation } from '../core/ventilation/dh-supply-flow.js';
+import type { HumidityAwareAirState } from '../core/ventilation/air-state.js';
 import { type Celsius, type Kelvin, type WattsPerKelvin, celsius, celsiusToKelvin, watts, wattHours,
   wattsPerKelvin } from '../utils/units.js';
 
@@ -71,6 +74,19 @@ export interface ThermodynamicWaterHeaterHourInput {
   readonly meanAirTemperature: Kelvin;
   /** ✅ Eq1405 θamont(h) = θext(h) of the running mode's weather. */
   readonly outdoorAirC: Celsius;
+  /** AMB-170: the air behind the fan of the extraction, for a machine that takes that air. */
+  readonly extractedAir?: ExtractedAirHour;
+}
+
+/**
+ * AMB-170. The extracted air of each hour, for a water heater that takes it, and nothing for any other. `rooms` is the air of the
+ * rooms at the end of the hour before (Eqs. 648, 649 and 654).
+ */
+export function prepareExtractedAirOf(system: ThermodynamicWaterHeaterSystem | undefined, ventilation: DhInstalledVentilation) {
+  const source = system?.generator.extractedAir;
+  const airOf = source === undefined ? undefined : prepareExtractedAir(ventilation, source);
+  return (rooms: HumidityAwareAirState<'internal'>, outdoorC: Celsius): { extractedAir?: ExtractedAirHour } => airOf === undefined ? {}
+    : { extractedAir: airOf({ roomC: rooms.temperature, roomDensityKgPerM3: rooms.density, outdoorC }) };
 }
 
 /** ✅ Eq1948 ECS-only setpoint. */
@@ -125,7 +141,7 @@ export function prepareThermodynamicWaterHeaterHour(
     throw new Error('CET tank ambient comparison requires TH_D mode and OWN_HYPOTHESIS:TANK_ROOM_20C.');
   }
   if (!system || system.kind !== 'SINGLE_HOUSE_EXTERIOR_AIR_THERMODYNAMIC_WATER_HEATER') {
-    throw new Error('Thermodynamic water heater requires one explicit separate exterior-air CET assembly.');
+    throw new Error('Thermodynamic water heater requires one explicit separate CET assembly.');
   }
   if (system.tank?.productionType === 0) {
     if (system.backup !== 'NONE' || system.tank.backup !== 'NONE')
@@ -201,6 +217,7 @@ export function prepareThermodynamicWaterHeaterHour(
     const machine = calculateThermodynamicWaterHeaterHour(generator, { generatorId: generator.generatorId,
       generationId: generator.generationId, groupId: generator.groupId, service: 'ECS',
       storageAssemblyId: system.assemblyId, endHour: input.endHour, outdoorAirC: input.outdoorAirC,
+      ...(input.extractedAir === undefined ? {} : { extractedAir: input.extractedAir }),
       exchangerViewC: plan.exchangerViewC, requestedEnergy: plan.currentControllerChargeRequest, called,
       condenserTransferCoefficient: condenser.transferCoefficient });
     const tankHour = tank.finishHour(plan, machine.suppliedEnergy, machine.remainingEnergy);

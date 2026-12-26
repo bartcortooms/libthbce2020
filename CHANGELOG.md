@@ -2,6 +2,18 @@
 
 Each version says what it changes in **calculated results** and in **declarations and the interface**. [Releases](docs/releases.md) explains when the version changes. The newest version comes first, and a version is released when its [tag](https://github.com/bartcortooms/libthbce2020/tags) exists.
 
+## 0.10.0
+
+### Calculated results
+
+- **A heat pump water heater on extracted ventilation air** is calculated in DH and Cep. Such a machine was refused before. No result that existed changes: the recorded examples are the same as in 0.9.0. ([the guide](docs/extract-water.md), AMB-170 to AMB-175, part of [#261](https://github.com/bartcortooms/libthbce2020/issues/261))
+
+### Declarations and interface
+
+- `installation.domesticHotWater.generator.upstreamSource` takes `EXTRACT_AIR`, with `extractedAir` for the ducts and for the lowest temperature of the air behind the machine. It works with extraction at a fixed flow, with one of several systems and with humidity-controlled extraction. Balanced ventilation and ventilation that only blows air in are refused.
+- `exampleExtractWater()` is an example.
+- `hours.energy[n].storage.extractedAir` has the temperature and the flow of that air, and `hoursLimitedByExtractedAir` in the `thermodynamicWaterHeater` of the months and the year counts the hours in which they limit the heat.
+
 ## 0.9.0
 
 ### Calculated results

@@ -41,6 +41,34 @@ export function requireJouleTankLoss(configuration: object, path: string): void 
   }
 }
 
+/** AMB-170 and AMB-171. The air of the machine and what belongs to it. */
+function airSourceReason(generator: Record<string, unknown>, prefix: string): ResidentialUnsupportedReason | undefined {
+  const { upstreamSource, extractedAir } = generator, at = `${prefix}.generator`;
+  if (upstreamSource !== 'EXTERIOR_AIR' && upstreamSource !== 'EXTRACT_AIR') {
+    return { code: upstreamSource === undefined ? 'MISSING_INPUT' : 'UNSUPPORTED_RESIDENTIAL_SCOPE', inputPaths: [`${at}.upstreamSource`],
+      message: 'Only outdoor air (Sys_Thermo_ECS = 1, Eq. 1405) and extracted ventilation air (Sys_Thermo_ECS = 2, Eq. 1407) are calculated; ambient-air and ground or water sources are not. ' + AIR_OF_UNHEATED_SPACE };
+  }
+  if (upstreamSource === 'EXTERIOR_AIR') return extractedAir === undefined ? undefined
+    : { code: 'INVALID_DECLARATION', inputPaths: [`${at}.extractedAir`], message: 'extractedAir belongs to a machine on extracted air only.' };
+  const issue = extractedAirFieldIssue(extractedAir);
+  return issue === undefined ? undefined : { code: extractedAir === undefined ? 'MISSING_INPUT' : 'INVALID_DECLARATION',
+    inputPaths: [`${at}.extractedAir${issue.field}`], message: issue.message };
+}
+
+/** The first field of the native record that is missing, unknown or out of range. */
+function extractedAirFieldIssue(value: unknown): { field: string; message: string } | undefined {
+  if (value === null || typeof value !== 'object' || Array.isArray(value)) return { field: '', message: 'Declare the ducts and the lowest outlet temperature of the extracted air.' };
+  const { systemId, outsideDuctResistanceM2KPerW: resistance, ductAmbientReductionFactor: b, lowestOutletC: lowest } = value as Record<string, unknown>;
+  const within = (number: unknown, low: number, high: number) => typeof number === 'number' && Number.isFinite(number) && number >= low && number <= high;
+  const unknown = Object.keys(value).find(key => !['systemId', 'outsideDuctResistanceM2KPerW', 'ductAmbientReductionFactor', 'lowestOutletC'].includes(key));
+  if (unknown !== undefined) return { field: `.${unknown}`, message: 'Unknown field of the extracted air.' };
+  if (systemId !== undefined && (typeof systemId !== 'string' || !systemId.trim())) return { field: '.systemId', message: 'Name an extraction system, or leave this out.' };
+  if (!within(resistance, 0, Number.MAX_VALUE)) return { field: '.outsideDuctResistanceM2KPerW', message: 'Give the thermal resistance of the ducts outside the heated volume, m²·K/W.' };
+  if (!within(b, 0, 1)) return { field: '.ductAmbientReductionFactor', message: 'Give b of the space around those ducts, from 0 to 1.' };
+  if (lowest !== 'NONE' && !within(lowest, -50, 100)) return { field: '.lowestOutletC', message: 'Give the lowest temperature of the air behind the machine, or NONE.' };
+  return undefined;
+}
+
 /**
  * REQ-080–082: pure admission of one declared CET before any simulation. Out-of-family
  * installations are refused at their own path; nothing is defaulted or substituted.
@@ -56,7 +84,7 @@ export function assessThermodynamicWaterHeaterDeclaration(system: unknown, prefi
     generator?: Record<string, unknown> & { idleRatio?: { status?: unknown; ratio?: unknown }; ecs?: unknown };
     condenserCorrection?: { kind?: unknown } };
   if (cet.kind !== 'SINGLE_HOUSE_EXTERIOR_AIR_THERMODYNAMIC_WATER_HEATER') {
-    return reason('EQUIPMENT_SCENARIO_MISMATCH', ['.kind'], 'Only a separate single-house exterior-air thermodynamic water heater is admitted.');
+    return reason('EQUIPMENT_SCENARIO_MISMATCH', ['.kind'], 'Only a separate single-house thermodynamic water heater is admitted.');
   }
   // REQ-095 / AMB-066 T1: IdCET describes the base; the installed element is never ignored.
   const declaredTank = cet.tank;
@@ -103,12 +131,10 @@ export function assessThermodynamicWaterHeaterDeclaration(system: unknown, prefi
     return reason('INVALID_DECLARATION', ['.location', '.tank.position'], 'The water heater and its tank must stand in the same place.');
   const generator = cet.generator;
   if (!generator || typeof generator !== 'object' || Array.isArray(generator) || generator.kind !== 'EXTERIOR_AIR_THERMODYNAMIC_WATER_HEATER') {
-    return reason('MISSING_INPUT', ['.generator'], 'Supply the actual exterior-air thermodynamic generator declaration.');
+    return reason('MISSING_INPUT', ['.generator'], 'Supply the actual thermodynamic generator declaration.');
   }
-  if (generator.upstreamSource !== 'EXTERIOR_AIR') {
-    return reason(generator.upstreamSource === undefined ? 'MISSING_INPUT' : 'UNSUPPORTED_RESIDENTIAL_SCOPE', ['.generator.upstreamSource'],
-      'Only exterior-air units (Sys_Thermo_ECS = 1, Eq1405) are admitted; ambient-air, extract-air and ground or water sources are outside this admission. ' + AIR_OF_UNHEATED_SPACE);
-  }
+  const air = airSourceReason(generator, prefix);
+  if (air !== undefined) return air;
   if (generator.ducting !== 'NON_DUCTED') {
     return reason(generator.ducting === undefined ? 'MISSING_INPUT' : 'UNSUPPORTED_RESIDENTIAL_SCOPE', ['.generator.ducting'],
       'Only non-ducted units (Eq1442) are admitted.');
@@ -119,13 +145,13 @@ export function assessThermodynamicWaterHeaterDeclaration(system: unknown, prefi
   }
   if (generator.seasonalOperation !== 'ALL_YEAR') {
     return reason(generator.seasonalOperation === undefined ? 'MISSING_INPUT' : 'UNSUPPORTED_RESIDENTIAL_SCOPE',
-      ['.generator.seasonalOperation'], 'Declare the generator season by meaning; only ALL_YEAR is admitted for the separate exterior-air CET tank.');
+      ['.generator.seasonalOperation'], 'Declare the generator season by meaning; only ALL_YEAR is admitted for the separate CET tank.');
   }
   if (generator.identicalMachines !== 1) {
     return reason('INVALID_DECLARATION', ['.generator.identicalMachines'], 'A thermodynamic water heater has Rdim = 1 (one unit per house).');
   }
   if (generator.ecs === undefined) {
-    return reason('MISSING_INPUT', ['.generator.ecs'], 'Supply the Figure 126 ECS performance declaration with its status.');
+    return reason('MISSING_INPUT', ['.generator.ecs'], 'Supply the ECS performance declaration with its status.');
   }
   if (!['CERTIFIED', 'JUSTIFIED', 'SOURCE_DEFAULT'].includes(String(generator.idleRatio?.status))) {
     return reason('MISSING_INPUT', ['.generator.idleRatio'], 'Declare Taux with CERTIFIED, JUSTIFIED or elected SOURCE_DEFAULT status.');

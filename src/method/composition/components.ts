@@ -44,6 +44,7 @@ import { assessResidentialCooledCheckpoint, assessResidentialCooledThC, assessTh
   from '../simulation/residential-thc-hour.js';
 import { nonDuctedAirServedAreaSumIssue } from '../core/thermal-model/dh-heating-emission.js';
 import { requireIndependentCoolerDeclaration, requireIndependentCoolerProduct } from './independent-cooler-declarations.js';
+import { extractedAirIssue } from '../core/ventilation/extracted-air.js';
 import { assessThermodynamicWaterHeaterDeclaration, requireJouleTankLoss } from './stored-hot-water-declarations.js';
 import { requireHeatingOnlyAirWaterInstallation, requireHeatingOnlyBackupAdmission } from './heating-only-air-water-declarations.js';
 import { requirePairedJouleHeatingInstallation } from '../simulation/paired-joule-towel-generation-hour.js';
@@ -621,8 +622,19 @@ const directJouleTankHotWater = defineComponent<DirectJouleTankHotWaterComponent
   },
 });
 
+/** AMB-171. A water heater on extracted air needs a ventilation that extracts, and one of its systems by name if there are several. */
+function requireExtractionForWaterHeater({ system }: ThermodynamicWaterHeaterComponent, { VENTILATION: ventilation }: Peers): void {
+  const source = system.generator.extractedAir;
+  if (source === undefined || !('system' in ventilation)) return;
+  const issue = extractedAirIssue(ventilation.system as Parameters<typeof extractedAirIssue>[0], source.systemId);
+  if (issue === undefined) return;
+  const refusedVentilation = issue.at === 'ventilation';
+  requireComposition(false, refusedVentilation ? 'UNSUPPORTED_COMPOSITION' : 'INVALID_DECLARATION',
+    [...(refusedVentilation ? ['installation.services.VENTILATION'] : []), 'installation.services.DOMESTIC_HOT_WATER'], issue.message);
+}
+
 /**
- * REQ-080–082/095 (+ AMB-063/065/066): the separate exterior-air CET, type 0 or type 1 with its integrated Joule backup. The
+ * REQ-080–082/095 (+ AMB-063/065/066/170): the separate outdoor-air or extracted-air CET, type 0 or type 1 with its integrated Joule backup. The
  * backup belongs to this machine (it owns the backup generator, on the tank's generation), so the generic owner rule keeps it
  * distinct from every heating owner.
  */
@@ -652,8 +664,12 @@ const thermodynamicWaterHeater = defineComponent<ThermodynamicWaterHeaterCompone
     requireTankStart(start.thermodynamicWaterHeater, 'thermodynamicWaterHeater', path);
   },
   // The Th-D ECS emitter is the CET's own; the gas Th-D engine requires the copy, the Joule and air/air ones ignore it.
-  placeDh: component => ({ thermodynamicWaterHeater: component.system, ecsEmitter: component.system.emitter }),
-  placeThc: component => {
+  placeDh: (component, _service, peers) => {
+    requireExtractionForWaterHeater(component, peers);
+    return { thermodynamicWaterHeater: component.system, ecsEmitter: component.system.emitter };
+  },
+  placeThc: (component, _service, peers) => {
+    requireExtractionForWaterHeater(component, peers);
     const start = requireThcStart(component.start.thc, 'component');
     return { generator: component.system.generator, start: { carry: start.carry, undersizedHours: start.undersizedHours },
       fields: { domesticHotWater: { kind: 'THERMODYNAMIC_WATER_HEATER' }, thermodynamicWaterHeater: component.system,

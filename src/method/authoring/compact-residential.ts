@@ -35,6 +35,7 @@ import { authorDeclaredHygro, declaredHygroAssumptions, DECLARED_HYGRO, isDeclar
   type CompactDeclaredHygroVentilation } from './compact-declared-hygro.js';
 import { authorCompactDoubleFlow, validateCompactDoubleFlow, type CompactFixedDoubleFlowVentilation } from './compact-double-flow.js';
 import { authorSupplyFlow, isSupplyFlow, SUPPLY_FLOW, supplyFlowAssumptions, validateSupplyFlow, type CompactSupplyFlowVentilation } from './compact-supply-flow.js';
+import { authorExtractedAir, extractedAirAssumptions, validateExtractedAir, type CompactExtractedAir } from './compact-extracted-air.js';
 import { authorSeveralExtractions, placeSeveralExtractions, severalExtractionAssumptions, severalOf, validateSeveralExtractions,
   type CompactSeveralExtractions } from './compact-several-extractions.js';
 import type { DhAssessedHygroExtractionSystem, DhSingleFlowExtractionSystem } from '../core/ventilation/dh-single-flow.js';
@@ -473,17 +474,24 @@ export type CompactDirectJouleHotWater =
       distribution?: never }
   | CompactThermodynamicWaterHeater;
 /**
- * REQ-080–082. IdCET outputs for a non-ducted exterior-air water heater
+ * REQ-080–082. IdCET outputs for a non-ducted water heater on outdoor air or on extracted ventilation air
  * (§9.22.3.5 « Les sorties d'IdCET et les entrées de Th-BCE », A:47409–47535).
- * Figure 126 gives the 7 °C / 45 °C COP and Pabs pivot identified with the tank UA_s.
+ * The COP and Pabs pivot, identified with the tank UA_s, is at 45 °C water with outdoor air at 7 °C (Figure 126) or
+ * extracted air at 20 °C (Figure 127).
  * Confirm the air source and ducting (Eqs. 1405, 1442). IdCET sets Fonc_compr = 2
  * (A:47518–47519). This installation has one unit per house (Rdim = 1).
  */
 export interface CompactThermodynamicWaterHeaterGenerator {
-  upstreamSource: 'EXTERIOR_AIR';
+  /** EXTRACT_AIR takes the heat from the extracted ventilation air (AMB-170). It needs `extractedAir`. */
+  upstreamSource: 'EXTERIOR_AIR' | 'EXTRACT_AIR';
+  extractedAir?: CompactExtractedAir;
+  /** With extracted air: the machine adds no fan power to that of the ventilation (AMB-174). */
   ducting: 'NON_DUCTED';
   performance: AirWaterHeatPumpEcsMeasuredPivotProduct['performance'];
-  /** Lim_θ of the installed product (the IdCET test run's « 0 » is an identification condition, not an input). */
+  /**
+   * Lim_θ of the installed product (the IdCET test run's « 0 » is an identification condition, not an input).
+   * With extracted air `minimumOutdoorAirC` is the lowest temperature of that air.
+   */
   limits: EcsOperatingLimits;
   /** Taux from the test's I_aux (§9.22.3.5.1–2, A:47413–47470): SOURCE_DEFAULT (0,02), or the pivot's status with ratio 0. */
   idleRatio: IdleRatioInput;
@@ -1080,10 +1088,10 @@ function validateHeatingOnlyAirWaterFamily(input: CompactHeatingOnlyAirWaterInpu
     'Declare the complete selected separate storage tank or exterior-air CET.');
   if (radiator) validateSeparateHotWaterAndControls(input, need, reasons);
   if (isRecord(i.domesticHotWater) && hotWater.kind === 'HEAT_PUMP_STORAGE') {
-    validateThermodynamicWaterHeater(hotWater, need, reasons);
+    validateThermodynamicWaterHeater(hotWater, input.ventilation, need, reasons);
     const generic = isRecord(hotWater.generator) && isRecord(hotWater.generator.performance) && isGenericCompactCet(hotWater);
     closed(hotWater, CET_PATH, [...CET_KEYS[''], ...(generic ? ['condenserCorrection'] : [])]);
-    closed(hotWater.generator, `${CET_PATH}.generator`, [...CET_KEYS.generator, ...(generic ? ['compressorControl'] : [])]);
+    closed(hotWater.generator, `${CET_PATH}.generator`, [...cetGeneratorKeys(hotWater.generator), ...(generic ? ['compressorControl'] : [])]);
     const p = hotWater.generator?.performance;
     closed(p, `${CET_PATH}.generator.performance`, p?.kind === 'SOURCE_DEFAULT_COP' ? ['kind', 'absorbedPowerPivotW']
       : p?.kind === 'DECLARED_COP' ? ['kind', 'declaredCopPivot', 'absorbedPowerPivotW'] : CET_KEYS['generator.performance']);
@@ -1519,7 +1527,7 @@ function validateSeparateHotWaterAndControls(input: CompactDirectJouleInput | Co
   if (hotWater?.kind === 'SOLAR_STORAGE') { validateSolarHotWater(hotWater, need); return; }
   need(hotWater?.kind === 'INSTANTANEOUS' || hotWater?.kind === 'STORAGE' || hotWater?.kind === 'HEAT_PUMP_STORAGE',
     'installation.domesticHotWater.kind',
-    'Explicitly select instantaneous or separate stored Joule hot water, or the separate exterior-air thermodynamic water heater (HEAT_PUMP_STORAGE).');
+    'Explicitly select instantaneous or separate stored Joule hot water, or the separate thermodynamic water heater (HEAT_PUMP_STORAGE).');
   if (hotWater?.kind === 'INSTANTANEOUS' || hotWater?.kind === 'STORAGE') {
     rejectUnknownFields(hotWater, 'installation.domesticHotWater', hotWater.kind === 'INSTANTANEOUS'
       ? ['kind', 'generator', 'distribution']
@@ -1528,7 +1536,7 @@ function validateSeparateHotWaterAndControls(input: CompactDirectJouleInput | Co
     need(positive(hotWater?.generator?.nominalPowerW) && named(hotWater?.generator?.source),
       'installation.domesticHotWater.generator', 'Declare the sourced positive installed ECS Joule power.');
   }
-  if (hotWater?.kind === 'HEAT_PUMP_STORAGE') validateThermodynamicWaterHeater(hotWater, need, reasons);
+  if (hotWater?.kind === 'HEAT_PUMP_STORAGE') validateThermodynamicWaterHeater(hotWater, input.ventilation, need, reasons);
   else if (hotWater?.kind === 'INSTANTANEOUS') {
     need(isRecord(hotWater.distribution), 'installation.domesticHotWater.distribution',
     'Declare the instantaneous ECS distribution.');
@@ -1626,11 +1634,15 @@ const CET_KEYS = {
   controller: ['baseSensorZone', 'programming'],
 } as const satisfies Readonly<Record<string, readonly string[]>>;
 
+/** A machine on extracted air has one field more. */
+const cetGeneratorKeys = (generator: unknown): readonly string[] => isRecord(generator) && generator.upstreamSource === 'EXTRACT_AIR'
+  ? [...CET_KEYS.generator, 'extractedAir'] : CET_KEYS.generator;
+
 /**
- * REQ-080–082. Check the separate exterior-air water heater. Each product field
+ * REQ-080–082. Check the separate heat pump water heater. Each product field
  * must be present at its own path. Reject overrides of fixed conventions.
  */
-function validateThermodynamicWaterHeater(hotWater: CompactThermodynamicWaterHeater,
+function validateThermodynamicWaterHeater(hotWater: CompactThermodynamicWaterHeater, ventilation: CompactVentilation,
   need: NeedWithExpertReason,
   reasons: Array<{ inputPath: string; message: string }>): void {
   const generic = isRecord(hotWater.generator) && isRecord(hotWater.generator.performance) &&
@@ -1638,7 +1650,7 @@ function validateThermodynamicWaterHeater(hotWater: CompactThermodynamicWaterHea
   const closed = (record: Record<string, unknown>, at: keyof typeof CET_KEYS) => {
     const path = at === '' ? CET_PATH : `${CET_PATH}.${at}`;
     const allowed: readonly string[] = generic && at === '' ? [...CET_KEYS[at], 'condenserCorrection']
-      : generic && at === 'generator' ? [...CET_KEYS[at], 'compressorControl']
+      : at === 'generator' ? [...cetGeneratorKeys(record), ...(generic ? ['compressorControl'] : [])]
         : generic && at === 'generator.performance' ? (record.kind === 'SOURCE_DEFAULT_COP'
           ? ['kind', 'absorbedPowerPivotW'] : ['kind', 'declaredCopPivot', 'absorbedPowerPivotW'])
           : generic && at === 'controller' ? [...CET_KEYS[at], 'hysteresis', 'source', 'basis']
@@ -1707,20 +1719,21 @@ function validateThermodynamicWaterHeater(hotWater: CompactThermodynamicWaterHea
   need(isRecord(generator), `${CET_PATH}.generator`, 'Declare the thermodynamic water heater product record (IdCET outputs).');
   if (isRecord(generator)) {
     closed(generator, 'generator');
-    need(generator.upstreamSource === 'EXTERIOR_AIR', `${CET_PATH}.generator.upstreamSource`,
-      'Attest an exterior-air unit (Sys_Thermo_ECS = 1, Eq1405); ambient-air, extract-air and ground or water sources are outside this admission. ' + AIR_OF_UNHEATED_SPACE);
+    need(generator.upstreamSource === 'EXTERIOR_AIR' || generator.upstreamSource === 'EXTRACT_AIR', `${CET_PATH}.generator.upstreamSource`,
+      'Select outdoor air (EXTERIOR_AIR, Eq. 1405) or extracted ventilation air (EXTRACT_AIR, Eq. 1407); ambient-air and ground or water sources are not calculated. ' + AIR_OF_UNHEATED_SPACE);
+    validateExtractedAir(generator, ventilation, need);
     need(generator.ducting === 'NON_DUCTED', `${CET_PATH}.generator.ducting`,
       'Attest a non-ducted unit (Eq1442); ducted upstream auxiliaries are not modelled.');
     const performance = generator.performance;
     need(isRecord(performance), `${CET_PATH}.generator.performance`,
-      'Declare the IdCET pivot { kind: MEASURED_PIVOT, status, copPivot, absorbedPowerPivotW } at Figure 126 7 °C air / 45 °C water.');
+      'Declare the IdCET pivot { kind: MEASURED_PIVOT, status, copPivot, absorbedPowerPivotW } at 45 °C water with outdoor air at 7 °C (Figure 126) or extracted air at 20 °C (Figure 127).');
     if (isRecord(performance)) {
       closed(performance, 'generator.performance');
       need(generic || performance.kind === 'MEASURED_PIVOT', `${CET_PATH}.generator.performance.kind`,
         'Select MEASURED_PIVOT, SOURCE_DEFAULT_COP or DECLARED_COP; full measured grids are outside this compact carrier.');
       if (generic) {
         if (performance.kind === 'DECLARED_COP') need(positive(performance.declaredCopPivot),
-          `${CET_PATH}.generator.performance.declaredCopPivot`, 'Declare the finite positive manufacturer COP at 7 °C air / 45 °C water.');
+          `${CET_PATH}.generator.performance.declaredCopPivot`, 'Declare the finite positive manufacturer COP at 45 °C water with outdoor air at 7 °C or extracted air at 20 °C.');
       } else {
         need(performance.status === 'CERTIFIED' || performance.status === 'JUSTIFIED', `${CET_PATH}.generator.performance.status`,
           'Declare the pivot status CERTIFIED or JUSTIFIED.', { code: 'SOURCE_STATUS_REQUIRED' });
@@ -2144,14 +2157,15 @@ function authorCompactCet(hotWater: CompactThermodynamicWaterHeater, buildingId:
     ? { standingLossStatus: hotWater.tank.standingLossStatus }
     : { standingLossStatus: hotWater.tank.standingLossStatus, standingLossCoefficient: hotWater.tank.standingLossCoefficient };
   const condenserCorrection = generic ? hotWater.condenserCorrection : CET_METHOD_CONVENTIONS.condenserCorrection.value;
-  const ecs: ThermodynamicWaterHeaterGenerator['ecs'] = generic
-    ? { kind: 'AIR_OUTDOOR_WATER_ECS', service: 'ECS', limits: hotWater.generator.limits,
-      performance: hotWater.generator.performance }
-    : { kind: 'AIR_OUTDOOR_WATER_ECS', service: 'ECS', limits: hotWater.generator.limits,
-      performance: hotWater.generator.performance };
+  const { extractedAir, limits } = hotWater.generator;
+  const ecs: ThermodynamicWaterHeaterGenerator['ecs'] = extractedAir !== undefined
+    ? { kind: 'AIR_EXTRACT_WATER_ECS', service: 'ECS', limits, performance: hotWater.generator.performance }
+    : generic ? { kind: 'AIR_OUTDOOR_WATER_ECS', service: 'ECS', limits, performance: hotWater.generator.performance }
+      : { kind: 'AIR_OUTDOOR_WATER_ECS', service: 'ECS', limits, performance: hotWater.generator.performance };
   const owner = { generatorId: `${buildingId}-ecs-cet`, generationId: ecsGenerationId, groupId };
   const cetGenerator: ThermodynamicWaterHeaterGenerator = { kind: 'EXTERIOR_AIR_THERMODYNAMIC_WATER_HEATER', ...owner,
     service: 'ECS', upstreamSource: hotWater.generator.upstreamSource, ducting: hotWater.generator.ducting,
+    ...(extractedAir === undefined ? {} : { extractedAir: authorExtractedAir(extractedAir, buildingId) }),
     identicalMachines: CET_FAMILY_STRUCTURE.identicalMachines, // Family literal: one unit per house.
     ecs,
     idleRatio: hotWater.generator.idleRatio, compressorControl: generic ? hotWater.generator.compressorControl : CET_METHOD_CONVENTIONS.compressorControl.value,
@@ -2529,10 +2543,13 @@ function authorCompactHouse(input: CompactResidentialConstructionInput,
   // Each of several systems has its own references.
   const ventilationClaims = [...supplyFlowAssumptions(selected.ventilation, graphPaths.ventilation),
     ...severalExtractionAssumptions(selected.ventilation, installed.system, graphPaths.ventilation)];
+  const waterHeater = 'domesticHotWater' in selected.installation ? selected.installation.domesticHotWater : undefined;
+  const waterHeaterClaims = waterHeater?.kind === 'HEAT_PUMP_STORAGE' ? extractedAirAssumptions(waterHeater.generator, graphPaths.hotWater) : [];
   const callerAssumptions = (entries: ReadonlyArray<readonly [string, string] | readonly [string, string, string]>) => {
     for (const [path, reference, description] of [...entries.filter(([path]) => ventilationClaims.length === 0 || !path.startsWith(`${graphPaths.ventilation}.system`)), ...ventilationClaims])
       assumptions.push({ inputPath: path, basis: 'CALLER_ASSUMPTION', source: reference,
         description: description ?? `Explicit compact input or selected initial convention: ${path}.` });
+    for (const [inputPath, source, description] of waterHeaterClaims) assumptions.push({ inputPath, basis: 'CALLER_ASSUMPTION', source, description });
     if (twoStorey !== undefined) assumptions.push({ inputPath: 'building.zones[0].infiltrationGeometry.pressureHeightBand',
       basis: 'CALLER_ASSUMPTION', source: twoStorey.band.source,
       description: 'Explicit compact input: the Tableau 23 h_moy band of the two-storey zone (REQ-023).' });
@@ -2742,7 +2759,7 @@ function authorCompactHouse(input: CompactResidentialConstructionInput,
           ...(outdoorLawConventionalProvenance === undefined ? [] : [{ inputPath: 'installation.hydraulic.temperatureControl', outputPath: 'thc.outdoorLawConventionalProvenance', rule: 'Annexe III §8.7 Table95' }]),
           ...(heatedPipeLengthProvenance === undefined ? [] : [{ inputPath: `${CET_PATH}.secondary.heatedPipeLength`, outputPath: 'dh.heatedPipeLengthProvenance', rule: heatedPipeLengthProvenance.source }]),
           ...(isGenericCompactCet(hotWater) ? [
-            { inputPath: `${CET_PATH}.generator.performance`, outputPath: 'thc.thermodynamicWaterHeater.generator.ecs', rule: 'REQ-080 §8.23.3.1 Figure126/Tables178–179: existing raw-pivot preparation once' },
+            { inputPath: `${CET_PATH}.generator.performance`, outputPath: 'thc.thermodynamicWaterHeater.generator.ecs', rule: 'REQ-080 §8.23.3.1 Figures 126–127/Tables 178–182: existing raw-pivot preparation once' },
             { inputPath: `${CET_PATH}.generator.idleRatio`, outputPath: 'thc.thermodynamicWaterHeater.generator.idleRatio', rule: 'REQ-081 §8.23.3.6.1: independent idle-status preparation once' },
             ...(hotWater.tank.standingLossStatus === 'SOURCE_DEFAULT_OTHER_TANK' ? [{ inputPath: `${CET_PATH}.tank`, outputPath: 'thc.thermodynamicWaterHeater.tank', rule: 'REQ-082 §9.9.3.1/Table282/Eq1768: OTHER loss from actual volume, no entered coefficient' }] : [])] : [])],
         actualDeclarations: [...(g.basis === 'ACTUAL_DECLARATION' ? ['geometry'] : []), ...attributed('ACTUAL_DECLARATION')], referenceHouse,
@@ -3252,7 +3269,7 @@ function authorCompactHouse(input: CompactResidentialConstructionInput,
           rule: 'REQ-082/REQ-076 and AMB-062 conventional CET tank start (Th-C ambient)' }] : []),
         ...(hotWater.kind === 'HEAT_PUMP_STORAGE' && isGenericCompactCet(hotWater) ? [{
           inputPath: 'installation.domesticHotWater.generator.performance', outputPath: 'thc.thermodynamicWaterHeater.generator.ecs',
-          rule: 'REQ-080 §8.23.3.1 Figure126/Tables178–179: existing native preparation completes the explicitly selected raw pivot once' }, {
+          rule: 'REQ-080 §8.23.3.1 Figures 126–127/Tables 178–182: existing native preparation completes the explicitly selected raw pivot once' }, {
           inputPath: 'installation.domesticHotWater.generator.idleRatio', outputPath: 'thc.thermodynamicWaterHeater.generator.idleRatio',
           rule: 'REQ-081 §8.23.3.6.1: existing native preparation applies the separately selected idle status once' },
           ...(hotWater.tank.standingLossStatus === 'SOURCE_DEFAULT_OTHER_TANK' ? [{
