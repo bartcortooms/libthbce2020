@@ -2,6 +2,19 @@
 
 Each version says what it changes in **calculated results** and in **declarations and the interface**. [Releases](docs/releases.md) explains when the version changes. The newest version comes first, and a version is released when its [tag](https://github.com/bartcortooms/libthbce2020/tags) exists.
 
+## 0.10.0
+
+### Calculated results
+
+- **A row of houses in a study file** can be opened when it is written as one zone and one group. `importRsee` refused it before. The Bbio is that of all the homes together, with the occupancy of their number and their mean area. ([#259](https://github.com/bartcortooms/libthbce2020/issues/259))
+
+### Declarations and interface
+
+- `importRsee` no longer throws `SEVERAL_DWELLINGS`. That code is now a line of the report, and `report.building.dwellings` gives the number of homes. A building without a usable number is refused with `INVALID_FILE`.
+- The report of an import says that air inlets are left out of Bbio as our reading, and no longer that their effect is unknown (AMB-165, [#263](https://github.com/bartcortooms/libthbce2020/issues/263)). A file with nothing else to report is now `complete`.
+- The report names the slat matrices of a Venetian blind only on a bay which has one. Many files fill them for every bay.
+- In the Atelier, a study of several homes says how many there are, and that every figure is that of the whole.
+
 ## 0.9.0
 
 ### Calculated results
