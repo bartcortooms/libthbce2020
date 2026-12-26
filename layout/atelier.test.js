@@ -3785,6 +3785,12 @@ describe('The house under the sun of an hour', () => {
   it('gives way to a drawing in lines without WebGL, and to nothing where the house has no shape', async () => {
     const { page, errors, close } = await visit(widths[2], 'fr', 'reduce', '?traits')
     expect(await page.locator('.half svg.house3d').count()).toBe(2)
+    // The lines show the pieces of the model, its doors too, and each part is one button.
+    const winter = page.locator('.half svg.house3d').first()
+    expect(await winter.locator('.door').count()).toBeGreaterThan(0)
+    const buttons = await winter.locator('[role=button]').evaluateAll(nodes => nodes.map(({ dataset }) => dataset.id))
+    expect(buttons.length).toBeGreaterThan(4)
+    expect(new Set(buttons).size).toBe(buttons.length)
     await zoomTo(page, 'Trois jours')
     expect(await page.locator('.heliodon').count()).toBe(0)
     expect(errors).toEqual([])

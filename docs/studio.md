@@ -68,7 +68,7 @@ The shadows are true. The light comes from where the sun stands over this place,
 
 **Following the sun.** In three days and in one hour the model stands beside the charts, on the circle of the horizon and with the way of the sun over that day. Point at an hour of a chart, and the light goes there. **Suivre le soleil · Follow the sun** lets the days pass. A house or trees nearby have a mark on the horizon, and take the sun of the side they stand before ([below](#shade-from-what-is-nearby)). The shutters come down as far as the calculation has them closed in that hour, in the year of the figure on screen. The words under the model give the height and side of the sun. The shadows are those of a clear sky: clouds are not drawn, and the page says so, because how much sun came in is in the chart.
 
-Drag a model to turn it, or use the left and right arrows. A study has no shape, so it has no model. A browser without WebGL shows the house in lines instead, and `?traits` in the address asks for that.
+Drag a model to turn it, or use the left and right arrows. A study has no shape, so it has no model. A browser without WebGL shows the house in lines instead, and `?traits` in the address asks for that. Both show the same pieces: `model-parts.ts` says once what a house is made of, `model-view.ts` stands it in the light and `house-lines.ts` draws it in lines, also for the small portrait in the list of houses.
 
 | | The year | Three days | One hour |
 | --- | --- | --- | --- |

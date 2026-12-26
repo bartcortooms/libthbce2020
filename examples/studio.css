@@ -267,7 +267,7 @@ tr > :first-child { text-align: left; padding-left: 0; }
 .naming { grid-column: 1 / -1; display: flex; gap: 6px; padding: 0 10px 8px; } .naming input { flex: 1; min-width: 0; }
 .houseNew { margin-top: 6px; padding-top: 4px; border-top: 1px solid var(--hair); } .houseList > .planNote { margin: 4px 10px 6px; }
 .portrait { flex: none; width: 46px; height: 30px; overflow: visible; } .portrait path { fill: var(--paper); stroke: var(--ink); stroke-width: .8px; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
-.portrait :is(.ring, .shade, .course) { display: none; } .portrait .roof .face { fill: var(--track); } .portrait :is(.glass, .reveal) { fill: var(--mark); stroke: none; } .portrait .frame { display: none; }
+.portrait :is(.ring, .shade, .course) { display: none; } .portrait .roof .face { fill: var(--track); } .portrait :is(.glass, .reveal) { fill: var(--mark); stroke: none; } .portrait .el .frame { display: none; } .portrait path { fill-rule: evenodd; }
 .portrait .guess path { stroke: var(--mark); } .portrait.empty path { fill: none; stroke: var(--mark); stroke-dasharray: 2.5 2.5; } .portrait.empty .plus { stroke: var(--accent); stroke-width: 1.4px; stroke-dasharray: none; }
 .readings .lead { color: var(--ink); font-weight: 600; }
 .readings { display: flex; flex-wrap: wrap; gap: 4px 20px; color: var(--soft); padding: 5px 0; }
@@ -389,7 +389,7 @@ svg.house3d { overflow: visible; cursor: grab; }
 .house3d .course { fill: none; stroke: color-mix(in srgb, var(--ink) 30%, transparent); stroke-width: .8px; }
 .house3d .reveal { fill: var(--reveal); stroke: color-mix(in srgb, var(--ink) 70%, transparent); }
 .house3d .glass { stroke: none; }
-.house3d .frame { fill: none; stroke: var(--paper); stroke-width: 1.8px; }
+.house3d :is(.face, .trim, .unheated, .shade, .frame) { fill-rule: evenodd; } .house3d .frame { fill: var(--paper); stroke: none; } .house3d .door { fill: var(--track); }
 .house3d .shutter { fill: var(--track); }
 .ownViews .house3d .el { cursor: grab; } .ownViews .house3d .ring { display: none; }
 p.greyWords { color: var(--soft); font-size: var(--t-small); margin: 0; }
@@ -397,8 +397,7 @@ p.greyWords { color: var(--soft); font-size: var(--t-small); margin: 0; }
 .house3d .guess :is(.face, .trim, .unheated, .reveal, .course):not(.glass) { stroke: var(--mark); stroke-width: .8px; }
 :is(.ownViews, .planView) .house3d .guess :is(.glass, .reveal) { fill: var(--void); } :is(.ownViews, .planView) .house3d .window.guess .frame { stroke: var(--edge); stroke-width: 1px; }
 .house3d .soil { pointer-events: none; } .house3d .bank { fill: var(--card-soil); stroke: color-mix(in srgb, var(--ink) 45%, transparent); }
-.house3d .sunspace { pointer-events: none; } .house3d .sunspace .bars { fill: var(--card, var(--paper)); fill-rule: evenodd; stroke: color-mix(in srgb, var(--ink) 55%, transparent); stroke-width: .6px; } .house3d .sunspace.guess .bars { stroke: var(--mark); }
-.house3d .garage { pointer-events: none; } .house3d .garage .face { fill: var(--void); }
+.house3d :is(.frames, .neutral) { pointer-events: none; } .house3d .frames .frame { fill: var(--card, var(--paper)); stroke: color-mix(in srgb, var(--ink) 55%, transparent); stroke-width: .6px; } .house3d .frames.guess .frame { stroke: var(--mark); }
 .house3d .ring { fill: none; stroke: none; pointer-events: none; }
 .house3d .el { cursor: pointer; }
 .house3d .el:hover .ring, .house3d .el:focus-visible .ring { stroke: var(--accent); stroke-width: 2.5px; }

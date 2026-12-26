@@ -16,12 +16,12 @@ import {
   REVEAL,
   SLAB,
   VERGE
-} from './house-scene.ts'
+} from './house-measures.ts'
 import { wingsOf } from './model.ts'
 import { along, inside, lengthOf, next, outward, prev } from './plan-house.ts'
 import { stepsOf, turns } from './plan-upper.ts'
 import { banksOf } from './soil.ts'
-import type { Corner } from './house-scene.ts'
+import type { Corner } from './house-measures.ts'
 import { edgeOf, type Bay, type Door, type Massing, type Point, type Screen, type Skylight } from './model.ts'
 import type { Floor } from './plan-house.ts'
 
