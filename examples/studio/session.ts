@@ -354,8 +354,11 @@ function keep(): Pick<typeof state, 'unkept' | 'unsafe'> {
     return { unkept: unsafe.length ? 'all' : '', unsafe }
   }
 }
+/** The year of a change is on its way. The change is in no house yet, so what another tab wrote waits for it. */
+const waits = () => state.busy && state.trial?.stage === 'run'
 /** Nothing is lost without a word: see the note in houses.ts. */
 function keepOrSay() {
+  if (waits()) return keepLater()
   const { unkept, unsafe } = keep()
   if (unkept === state.unkept && unsafe.join() === state.unsafe.join()) return
   Object.assign(state, { unkept, unsafe })
@@ -370,7 +373,10 @@ export const keepLater = () => {
 export function keepOnLeaving() {
   addEventListener('storage', event => {
     // A phone can bring back a page that slept, so the list is read as it is now.
-    if (event.key === shelf || event.key === null) follow()
+    if (event.key === shelf || event.key === null) {
+      if (waits()) keepLater()
+      else follow()
+    }
     if (event.key === bin) {
       readBin()
       draw()
