@@ -11,6 +11,7 @@ Each version says what it changes in **calculated results** and in **declaration
 ### Declarations and interface
 
 - `importRseeEnergy` names the hours of detection in a car park as assumed (`CAR_PARK_DETECTION`) when they do not cover the whole day. The format does not say what they mean, and the files print less light than such hours give.
+- In the Atelier, the insulation of walls and roof shows R beside U, with a thickness of mineral wool that has about this R. Either can be set. The glossary explains R, and how SCOP, ETAS and n50 differ from the values used here.
 
 ## 0.9.0
 

@@ -3211,3 +3211,15 @@ describe('The next question of an estimate', () => {
     expect(pickNext([], 'heat', left)).toBeUndefined()
   })
 })
+
+describe('R beside U', () => {
+  it('leaves out the air on both faces, and comes back to the same U', async () => {
+    const { resistanceOf, transmittanceOf } = await import('../examples/studio/insulation.ts')
+    // By hand: 1/0.15 = 6.667, less 0.13 inside and 0.04 outside. For a roof 0.10 and 0.04.
+    expect(resistanceOf('wall', 0.15)).toBeCloseTo(6.497, 3)
+    expect(resistanceOf('roof', 0.2)).toBeCloseTo(4.86, 6)
+    expect(transmittanceOf('wall', 4.5)).toBe(0.214)
+    for (const u of [0.36, 0.22, 0.15, 0.1]) expect(transmittanceOf('wall', resistanceOf('wall', u))).toBe(u)
+    for (const u of [0.2, 0.11, 0.08, 0.06]) expect(transmittanceOf('roof', resistanceOf('roof', u))).toBe(u)
+  })
+})

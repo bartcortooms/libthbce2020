@@ -5,7 +5,7 @@ import { hasColour } from './colours.ts'
 import { useEffect, useRef, useState } from 'preact/hooks'
 import { h, part } from './live.ts'
 import type { VNode } from 'preact'
-import { L, fixed, n, upper } from './i18n.ts'
+import { L, fixed, n, rich, upper } from './i18n.ts'
 import { attempt, change, describe, go, goOn, shown, startOf, state, yearBefore } from './store.ts'
 import { lossNames, monthsIn } from './budget.ts'
 import { lossOf } from './losses.ts'
@@ -17,7 +17,8 @@ import { computed, digits, mains, names, tightest } from './figures.ts'
 import { between, endsFor } from './ends.ts'
 import { figuresFor } from './results.ts'
 import { isSection, largestBay } from './model.ts'
-import { decide, decisions, describedBy } from './own.ts'
+import { inCentimetres, resistanceOf, whatRCounts, whichIsBetter } from './insulation.ts'
+import { decide, decisions, describedBy, typicalGlazing } from './own.ts'
 import { openMine } from './own-form.ts'
 import { noteUnder } from './equipment-notes.ts'
 import type { Child } from './dom.ts'
@@ -139,6 +140,14 @@ const aboutFloor = (key: 'slab' | 'joint') =>
         'Un plancher en béton qui entre dans les murs laisse fuir la chaleur le long des façades. Des rupteurs coupent ce passage : ils sont courants dans le neuf, et absents des maisons plus anciennes. Pour des murs isolés par l’intérieur.',
         'A concrete floor that runs into the walls lets heat out along the outer walls. Thermal breaks cut that path: they are usual in new houses, and absent from older ones. For walls insulated inside.'
       )
+/** The glazing of the example houses has its own data, so nothing is said of it there. */
+const aboutGlass = (inputs: Inputs) =>
+  isDescribed(inputs)
+    ? L(
+        `Ces vitrages laissent tous entrer la même part du soleil dans ce calcul : [[sw|Sw]] = ${n(typicalGlazing.solar, 2)}. Un vrai triple vitrage en laisse souvent entrer un peu moins.`,
+        `In this calculation all of these let in the same share of the sun: [[sw|Sw]] = ${n(typicalGlazing.solar, 2)}. Real triple glazing often lets in a little less.`
+      )
+    : ''
 /** What a setting is, for those who meet it here for the first time. */
 function about(key: Offered, inputs: Inputs, exception: string) {
   switch (key) {
@@ -235,7 +244,37 @@ function about(key: Offered, inputs: Inputs, exception: string) {
   return ''
 }
 const introOf = (key: Offered, inputs: Inputs, exception: string) =>
-  key === 'slab' || key === 'joint' ? aboutFloor(key) : about(key, inputs, exception)
+  key === 'slab' || key === 'joint'
+    ? aboutFloor(key)
+    : key === 'glass'
+      ? aboutGlass(inputs)
+      : about(key, inputs, exception)
+/** How thick an insulation of this R is. Bare concrete has none. */
+function asThickness(key: Offered, { wall, roof, slab }: Inputs) {
+  if (key === 'wall' || key === 'roof')
+    return h('p', inCentimetres(resistanceOf(key, key === 'wall' ? wall : roof), 'wool') + ' ', rich(whichIsBetter()))
+  return key === 'slab' && slab >= 0.5 ? h('p', inCentimetres(slab, 'foam')) : null
+}
+/** The exact values of a setting, each on its own scale. */
+function exactly(key: Offered, inputs: Inputs) {
+  const exact = exacts(key, inputs)
+  if (!exact.length) return null
+  // The other values of this setting stay as they were tried.
+  const all = Object.fromEntries([key, ...exact.map(([field]) => field)].map(field => [field, inputs[field]])) as Patch
+  return h(
+    'div.exact',
+    h('h3', L('Valeur exacte', 'Exact value')),
+    exact.map(item =>
+      part(Slider, {
+        key: nameOfScale(item),
+        exact: item,
+        now: inputs[item[0]],
+        onTry: value => attempt(key, { ...all, [item[0]]: value })
+      })
+    ),
+    key === 'wall' || key === 'roof' ? h('small', whatRCounts()) : null
+  )
+}
 /** The part of the picture behind a setting, and what it loses there. */
 const partBehind: Partial<Record<Offered, Path>> = {
   wall: 'walls',
@@ -319,12 +358,14 @@ const AnySize = ({ start, size }: { start: Inputs; size: number }) => {
     )
   )
 }
+const nameOfScale = ([field, , , , , , , scale]: Exact) => field + (scale ? '-' + scale.name : '')
 /** An exact value on a slider. It follows the hand, and is tried when it is let go. */
 const Slider = ({ exact, now, onTry }: { exact: Exact; now: number; onTry: (value: number) => void }) => {
-  const [field, min, max, step, unit, places, label] = exact,
+  const [, min, max, step, unit, places, label, scale] = exact,
     [held, hold] = useState<number>(),
-    id = 'exact-' + field,
-    value = held ?? now
+    id = 'exact-' + nameOfScale(exact),
+    // A value beyond the ends of its scale stands at the end.
+    value = held ?? (scale ? Math.min(max, Math.max(min, scale.read(now))) : now)
   return h(
     'div',
     h('label', { for: id }, label),
@@ -340,7 +381,8 @@ const Slider = ({ exact, now, onTry }: { exact: Exact; now: number; onTry: (valu
       oninput: event => hold(event.target.valueAsNumber),
       onchange: event => {
         hold(undefined)
-        onTry(event.target.valueAsNumber)
+        const shown = event.target.valueAsNumber
+        onTry(scale ? scale.write(shown) : shown)
       }
     })
   )
@@ -594,11 +636,10 @@ export function panel(key: Offered, answer: Child = null, why: Child = null) {
         : null
     )
   }
-  const exact = exacts(key, tried ?? inputs),
-    dh = (i: number) => (list[i] ? figures(list[i], 'dh')?.values.dh : undefined),
+  const dh = (i: number) => (list[i] ? figures(list[i], 'dh')?.values.dh : undefined),
     intro = introOf(key, inputs, key === 'future' ? coolerWhenWarmer(list, inputs, dh) : ''),
     seen = list.flatMap(item => mains.map(k => near(item, k))).filter(item => item?.over)
-  const words = [intro ? h('p', intro) : null, lossHere(key), knownHere(key)],
+  const words = [intro ? h('p', rich(intro)) : null, asThickness(key, tried ?? inputs), lossHere(key), knownHere(key)],
     small = phone(),
     asks = askKind(key, inputs, tried ?? inputs, { cells: item => mains.map(k => cell(item, k)), spoken }),
     { form, note } = notesOn(key, asks, tried ?? inputs, small)
@@ -639,29 +680,7 @@ export function panel(key: Offered, answer: Child = null, why: Child = null) {
         )
       : null,
     redNote(seen),
-    exact.length
-      ? h(
-          'div.exact',
-          h('h3', L('Valeur exacte', 'Exact value')),
-          exact.map(item => {
-            const now = tried ?? inputs,
-              [field] = item
-            return part(Slider, {
-              key: field,
-              exact: item,
-              now: now[field],
-              // The other values of this setting stay as they were tried.
-              onTry: value =>
-                attempt(key, {
-                  ...(Object.fromEntries(
-                    [key, ...exact.map(([other]) => other)].map(other => [other, now[other]])
-                  ) as Patch),
-                  [field]: value
-                })
-            })
-          })
-        )
-      : null,
+    exactly(key, tried ?? inputs),
     key === 'size' ? part(AnySize, { start: inputs, size: (tried ?? inputs).size }) : null,
     key === 'filing' ? filingDate(inputs) : null
   )
