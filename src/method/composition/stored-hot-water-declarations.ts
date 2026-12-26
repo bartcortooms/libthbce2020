@@ -106,8 +106,8 @@ export function assessThermodynamicWaterHeaterDeclaration(system: unknown, prefi
           return reason('MISSING_INPUT', [`${path}.${key}`], 'REQ-095: every backup operand must be declared.');
       }
       const backup = value as Record<string, unknown>;
-      if (backup.programming !== 'PERMANENT' && backup.programming !== 'DAY_ONLY')
-        return reason('UNSUPPORTED_RESIDENTIAL_SCOPE', [`${path}.programming`], 'AMB-066 / REQ-095: only generic permanent/day-only integrated Joule controls are implemented; optimized-night regulation remains outside this slice.');
+      if (!['PERMANENT', 'NIGHT_ONLY', 'DAY_ONLY'].includes(backup.programming as string))
+        return reason('UNSUPPORTED_RESIDENTIAL_SCOPE', [`${path}.programming`], 'AMB-066 / REQ-095: the element runs PERMANENT, NIGHT_ONLY or DAY_ONLY (Eqs. 1810 to 1812). The optimised control of §9.10.3.3 is not calculated.');
       for (const field of ['hysteresis', 'heatedFraction']) {
         const operand = backup[field];
         if (!operand || typeof operand !== 'object' || Array.isArray(operand) || !Object.hasOwn(operand, 'status') ||

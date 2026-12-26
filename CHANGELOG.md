@@ -17,10 +17,12 @@ Each version says what it changes in **calculated results** and in **declaration
 - **DH, Cep and Cep,nr of flats** in one zone and one group, with the same equipment in each flat. Only Bbio was possible before. No result of a house changes. ([the guide](docs/collective.md#summer-comfort-and-energy-of-equal-flats), AMB-180 to AMB-182, part of [#265](https://github.com/bartcortooms/libthbce2020/issues/265))
 
 - **Electric heaters that follow the presence of people** in each room are calculated: the heating setpoint is 0.15 K lower. A declaration could not say so before. It changes no result that existed. (AMB-183)
+- **An electric element that runs at night only** in the tank of a heat pump water heater is calculated. It was refused before. (AMB-066)
 
 ### Declarations and interface
 
 - `installation.emitter.presenceDetection` takes `ROOM_BY_ROOM` for electric heaters that serve the whole house. Left out, there is no detection.
+- `installation.domesticHotWater.backup.programming` of a heat pump water heater takes `NIGHT_ONLY` too.
 - `installedUses.commonAreaLighting` takes `HALLS_AND_STAIRS`, which flats need and houses cannot have. `commonParts.lightingWh` in the final energy and in `hours.energy` gives that light, which is also part of `lighting`.
 - `report.flats` is the number of flats in a study of flats. The energies of DH and Cep in Wh are those of the mean flat.
 - `installation.domesticHotWater.generator.upstreamSource` takes `EXTRACT_AIR`, with `extractedAir` for the ducts and for the lowest temperature of the air behind the machine. It works with extraction at a fixed flow, with one of several systems and with humidity-controlled extraction. Balanced ventilation and ventilation that only blows air in are refused.

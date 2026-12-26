@@ -1115,8 +1115,8 @@ function validateHeatingOnlyAirWaterFamily(input: CompactHeatingOnlyAirWaterInpu
     if (secondary) choice(secondary.heatedPipeLength, `${CET_PATH}.secondary.heatedPipeLength`);
     const backupOperand: unknown = hotWater.backup;
     const backup = backupOperand === 'NONE' ? undefined : closed(backupOperand, `${CET_PATH}.backup`, ['nominalPowerW', 'zone', 'sensorZone', 'relativeHeight', 'programming', 'hysteresis', 'heatedFraction', 'source', 'basis']);
-    if (backup) need(backup.programming === 'PERMANENT' || backup.programming === 'DAY_ONLY',
-      `${CET_PATH}.backup.programming`, 'This separate CET arm requires ordinary permanent or day-only backup programming.');
+    if (backup) need(['PERMANENT', 'NIGHT_ONLY', 'DAY_ONLY'].includes(backup.programming as string),
+      `${CET_PATH}.backup.programming`, 'Say when the element may run: PERMANENT, NIGHT_ONLY or DAY_ONLY.');
     if (backup) for (const key of ['hysteresis', 'heatedFraction']) {
       const selection = backup[key];
       closed(selection, `${CET_PATH}.backup.${key}`, isRecord(selection) && selection.status === 'ENTERED'
