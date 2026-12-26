@@ -29,6 +29,10 @@ was built and the sources. `stations.ts` is the part of it the page reads.
 **These are estimates, not regulatory weather.** A Bbio computed with them differs from one computed
 with the conventional files by about 4 % on average.
 
+**In the page.** The build does not copy these files as they are. `pack.js` writes the steps from hour
+to hour as whole numbers, in half the space, and `examples/studio/table.ts` gives the very same text
+back, down to the sign of `-0.0`. The build stops if it does not.
+
 ## Future climates
 
 `<zone>.2c`, `<zone>.27c` and `<zone>.4c` hold the same pair of years for metropolitan France at
