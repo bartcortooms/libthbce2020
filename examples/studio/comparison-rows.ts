@@ -78,7 +78,7 @@ export function results(columns: Column[], key: Judged, rough: boolean, joint: b
             : h(
                 'span',
                 { class: over && !rough ? 'over' : '' },
-                (over ? L('dépasse ', 'above ') : L('plafond ', 'ceiling ')) + fixed(limit, digits[key])
+                (over && !rough ? L('dépasse ', 'above ') : L('plafond ', 'ceiling ')) + fixed(limit, digits[key])
               )
         )
       ]
