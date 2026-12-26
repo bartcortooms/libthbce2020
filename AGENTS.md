@@ -49,7 +49,7 @@ For the Atelier, [Why the Atelier is the way it is](docs/studio-principles.md) g
   4. The specification does not change because of the difference. If it may be wrong, someone who has not seen the difference reads the pages again. Only what they find in the text can change it.
   5. Leave the [studies kept aside](docs/validation.md#studies-kept-aside) alone.
 - **Version:** a change in calculated results takes a version newer than the last release in the same pull request, with its line in the [changelog](CHANGELOG.md). Changes between two releases share one version. [Releases](docs/releases.md) has the rule and the procedure.
-- **Page:** look at it in a browser before and after a change of setting, at phone and desktop widths, in both languages. `layout/` checks that everything draws, that nothing overflows and that the page keeps still. It does not see whether it is good. Colours are defined only in `examples/studio/color.ts`.
+- **Page:** look at it in a browser before and after a change of setting, at phone and desktop widths, in both languages. `layout/` checks that everything draws, that nothing overflows and that the page keeps still. It also holds the page to 5 MB gzipped and its first picture to 3 s at 10 Mbit/s ([weight.test.js](layout/weight.test.js)). It does not see whether it is good. Colours are defined only in `examples/studio/color.ts`.
 - **Libraries:** the Atelier may use an open-source library where it clearly adds something and the page still works offline as one file. The calculation library stays free of runtime dependencies.
 - Do not commit the regulatory weather files, real studies or anything else we may not redistribute.
 - `main` is published to GitHub Pages. Work through a pull request.
