@@ -258,6 +258,10 @@ export interface Screen {
   leaves?: { fromHour: number; toHour: number }
 }
 /** What a house looks like. With a `ridge` it has a gable; `attic` says that the space under it is not heated. */
+/** The junctions that can be drawn: at the foot of the walls, at the edge of the roof and of the floor between the levels, and in the corners. */
+export type Seams = Partial<
+  Record<'wallFloor' | 'wallRoof' | 'intermediateFloor' | 'outsideCorner' | 'insideCorner', number>
+>
 export interface Massing {
   footprint: Point[]
   faces: string[]
@@ -278,6 +282,10 @@ export interface Massing {
   pitch?: number
   /** Every window has a roller shutter. */
   shutters?: boolean
+  /** How wide a strip of window loses as much as each junction, in metres. Without it no junction is drawn. */
+  seams?: Seams
+  /** The windows have leaves that can open. */
+  opens?: boolean
   /** The colours that somebody chose, of the walls, of the roof and of a lower flat roof. */
   tones?: { wall?: Colour; roof?: Colour; low?: Colour }
   /** Edges against a heated neighbour: they lose no heat. */

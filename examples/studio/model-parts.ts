@@ -30,7 +30,7 @@ export type Vec = [x: number, y: number, z: number]
  * What a piece is made of. A `face` and a `glass` take the colour of what they lose; the others are white card, whatever
  * the house loses.
  */
-export type Stuff = 'face' | 'glass' | 'trim' | 'reveal' | 'frame' | 'shutter' | 'door' | 'neutral' | 'soil'
+export type Stuff = 'face' | 'glass' | 'trim' | 'reveal' | 'frame' | 'shutter' | 'door' | 'neutral' | 'soil' | 'seam'
 export interface Piece {
   /** The part of the house, such as `wall:0` or `window:3`. Without one the piece cannot be pointed at. */
   id: string | undefined
@@ -42,6 +42,8 @@ export interface Piece {
   guess?: boolean
   /** The shutter of a window: its foot comes down as it closes, and goes `aside` by so much for each metre on a slope. */
   falls?: { from: number; to: number; aside?: Point }
+  /** A leaf of a window: it turns inwards about its hinge, `way` 1 or -1, or slides by so much. */
+  leaf?: { hinge: Vec; way: number } | { slide: Vec }
   /** The number of what takes its sun. */
   veil?: number
   /** Without a line around it: it goes on in the piece beside it. */
@@ -203,7 +205,7 @@ class Bench {
 
 /** One wall with its openings. The glass sits back in each of them, behind a frame and under its shutter. */
 function putWall(bench: Bench, massing: Massing, a: Point, b: Point, edge: number, base: number, orient: number) {
-  const { height, ridge, attic, guess, windows, shutters, tops } = massing,
+  const { height, ridge, attic, guess, windows, tops } = massing,
     out = normal(a, b, orient),
     way: Vec = [...out, 0],
     length = Math.hypot(b[0] - a[0], b[1] - a[1]),
@@ -245,7 +247,7 @@ function putWall(bench: Bench, massing: Massing, a: Point, b: Point, edge: numbe
       })
   }
   for (const bay of own) {
-    putWindow(bench, bay, openingOf(bay, a, b, length, base), out, Boolean(shutters), guess?.windows?.has(bay.index))
+    putWindow(bench, bay, openingOf(bay, a, b, length, base), out, massing, guess?.windows?.has(bay.index))
     for (const { outline, low, high } of blocksOf(bay, a, b, out))
       bench.slab('window:' + bay.index, 'trim', outline, base + low, base + high)
   }
@@ -303,7 +305,14 @@ function openingOf({ start, width, sill, height }: Bay, a: Point, b: Point, leng
   const [p, q] = [lerp(a, b, start / length), lerp(a, b, (start + width) / length)]
   return [at(p, base + sill), at(q, base + sill), at(q, base + sill + height), at(p, base + sill + height)]
 }
-function putWindow(bench: Bench, bay: Bay, hole: Vec[], out: Point, shutters: boolean, guess = false) {
+function putWindow(
+  bench: Bench,
+  bay: Bay,
+  hole: Vec[],
+  out: Point,
+  { shutters, opens }: Pick<Massing, 'shutters' | 'opens'>,
+  guess = false
+) {
   const id = 'window:' + bay.index,
     way: Vec = [...out, 0],
     back = (p: Vec, by: number): Vec => [p[0] - out[0] * by, p[1] - out[1] * by, p[2]],
@@ -316,8 +325,21 @@ function putWindow(bench: Bench, bay: Bay, hole: Vec[], out: Point, shutters: bo
       side: Vec = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2, (p[2] + q[2]) / 2]
     bench.add(id, 'reveal', [p, q, back(q, REVEAL), back(p, REVEAL)], minus(middle, side), more)
   })
-  bench.add(id, 'glass', pane, way, { ...more, plain: true })
-  // The frame, with one leaf for each metre or so.
+  if (opens) putLeaves(bench, bay, hole, out, more)
+  else {
+    bench.add(id, 'glass', pane, way, { ...more, plain: true })
+    putFrame(bench, bay, hole, out, more)
+  }
+  if (!shutters) return
+  // Open, a shutter shows its first slats under the lintel.
+  const front = hole.map(corner => back(corner, 0.07))
+  bench.add(id, 'shutter', front, way, { ...more, falls: { from: hole[2][2], to: hole[0][2] } })
+}
+/** The frame, with one leaf for each metre or so. */
+function putFrame(bench: Bench, bay: Bay, hole: Vec[], out: Point, more: Partial<Piece>) {
+  const id = 'window:' + bay.index,
+    way: Vec = [...out, 0],
+    back = (p: Vec, by: number): Vec => [p[0] - out[0] * by, p[1] - out[1] * by, p[2]]
   const [p, q, , r] = hole.map(corner => back(corner, REVEAL - 0.03)),
     leaves = Math.min(4, Math.max(1, Math.round(bay.width / 0.95))),
     bar = 0.055,
@@ -336,10 +358,39 @@ function putWindow(bench: Bench, bay: Bay, hole: Vec[], out: Point, shutters: bo
     const centre = Math.min(1 - share / 2, Math.max(share / 2, i / leaves))
     put(centre - share / 2, centre + share / 2, tall, 1 - tall)
   }
-  if (!shutters) return
-  // Open, a shutter shows its first slats under the lintel.
-  const front = hole.map(corner => back(corner, 0.07))
-  bench.add(id, 'shutter', front, way, { ...more, falls: { from: hole[2][2], to: hole[0][2] } })
+}
+/** Each leaf with its own glass and frame, so that it can move. Up to two turn inwards; the leaves of a wider window slide. */
+function putLeaves(bench: Bench, bay: Bay, hole: Vec[], out: Point, more: Partial<Piece>) {
+  const id = 'window:' + bay.index,
+    way: Vec = [...out, 0],
+    [a, b, , d] = hole,
+    leaves = Math.min(4, Math.max(1, Math.round(bay.width / 0.95))),
+    slides = bay.width > 2.2,
+    bar = 0.055,
+    spot = (u: number, v: number, deep: number): Vec => [
+      a[0] + ((b[0] - a[0]) * u) / bay.width - out[0] * deep,
+      a[1] + ((b[1] - a[1]) * u) / bay.width - out[1] * deep,
+      a[2] + ((d[2] - a[2]) * v) / bay.height
+    ]
+  for (let i = 0; i < leaves; i++) {
+    const [u0, u1] = [(i * bay.width) / leaves, ((i + 1) * bay.width) / leaves],
+      left = i < leaves / 2,
+      deep = REVEAL + (slides && !left ? 0.05 : 0),
+      leaf: Piece['leaf'] = slides
+        ? { slide: left ? minus(spot((bay.width * Math.floor(leaves / 2)) / leaves, 0, 0), a) : [0, 0, 0] }
+        : { hinge: spot(left ? 0 : bay.width, 0, REVEAL), way: left ? 1 : -1 },
+      put = (stuff: Stuff, x0: number, x1: number, y0: number, y1: number, by: number) =>
+        bench.add(id, stuff, [spot(x0, y0, by), spot(x1, y0, by), spot(x1, y1, by), spot(x0, y1, by)], way, {
+          ...more,
+          plain: true,
+          leaf
+        })
+    put('glass', u0, u1, 0, bay.height, deep)
+    put('frame', u0, u1, 0, bar, deep - 0.03)
+    put('frame', u0, u1, bay.height - bar, bay.height, deep - 0.03)
+    put('frame', u0, u0 + bar, bar, bay.height - bar, deep - 0.03)
+    put('frame', u1 - bar, u1, bar, bay.height - bar, deep - 0.03)
+  }
 }
 const isGable = ({ ridge, ridgeAxis, footprint }: Massing, a: Point, b: Point) =>
   ridge !== undefined &&
@@ -626,6 +677,73 @@ function putVolume(bench: Bench, massing: Massing, base: number) {
   )
 }
 
+/**
+ * The junctions as strips on the house. A strip is as wide as the window that loses the same, so it has the colour of one and
+ * its area tells how much. That of the slab lies on the plinth, and that of an eaves on the edge of the roof: the places where
+ * they are would not be seen.
+ */
+function putSeams(bench: Bench, massing: Massing, base: number, { foot, head }: { foot: boolean; head: boolean }) {
+  const { footprint, height, ridge, seams, floors = [], first = 0, attic } = massing
+  if (!seams) return
+  const count = footprint.length,
+    orient = polygonArea(footprint) >= 0 ? 1 : -1,
+    proud = 0.015,
+    put = (kind: string, points: Vec[], way: Vec) => bench.add('bridge:' + kind, 'seam', points, way, { plain: true }),
+    { wallFloor = 0, wallRoof = 0, intermediateFloor = 0, outsideCorner = 0, insideCorner = 0 } = seams
+  footprint.forEach((a, i) => {
+    const b = footprint[(i + 1) % count],
+      length = Math.hypot(b[0] - a[0], b[1] - a[1]),
+      out = normal(a, b, orient),
+      way: Vec = [...out, 0],
+      off = (u: number, by: number, z: number): Vec => {
+        const [x, y] = lerp(a, b, u / length)
+        return [x + out[0] * by, y + out[1] * by, base + z]
+      },
+      /** An upright strip before this wall. */
+      strip = (kind: string, [u0, u1]: Stretch, z0: number, z1: number, by = proud) =>
+        put(kind, [off(u0, by, z0), off(u1, by, z0), off(u1, by, z1), off(u0, by, z1)], way)
+    for (const part of partsOf(massing, first + i, length)[0]) {
+      const [u0, u1] = part
+      if (foot && wallFloor)
+        put(
+          'wallFloor',
+          [off(u0, 0, proud), off(u1, 0, proud), off(u1, wallFloor, proud), off(u0, wallFloor, proud)],
+          up
+        )
+      if (intermediateFloor)
+        for (const z of floors) strip('intermediateFloor', part, z - intermediateFloor / 2, z + intermediateFloor / 2)
+      if (!head || !wallRoof || massing.tops) continue
+      if (ridge === undefined) strip('wallRoof', part, height, height + wallRoof, EAVES + proud)
+      else if (count === 4 && !isGable(massing, a, b)) {
+        const low =
+          height - (EAVES * (ridge - height)) / (Math.hypot(...minus(at(footprint[(i + 2) % 4], 0), at(b, 0))) / 2)
+        strip('wallRoof', part, low + 0.02, low + 0.02 + wallRoof, EAVES + proud)
+      } else if (attic) strip('wallRoof', part, height - wallRoof / 2, height + wallRoof / 2)
+      else if (count === 4) {
+        const peak = off(length / 2, proud, ridge),
+          ends = [off(0, proud, height), off(length, proud, height)]
+        for (const end of ends)
+          put(
+            'wallRoof',
+            [end, peak, [peak[0], peak[1], peak[2] - wallRoof * 1.3], [end[0], end[1], end[2] - wallRoof * 1.3]],
+            way
+          )
+      }
+    }
+    // The corner at `b`, on both of its walls. It is left out where a joined house begins.
+    const c = footprint[(i + 2) % count],
+      turn = orient * ((b[0] - a[0]) * (c[1] - b[1]) - (b[1] - a[1]) * (c[0] - b[0])),
+      wide = turn > 0 ? outsideCorner : insideCorner,
+      kind = turn > 0 ? 'outsideCorner' : 'insideCorner'
+    if (!wide || massing.joined?.some(edge => edge === first + i || edge === first + ((i + 1) % count))) return
+    strip(kind, [length - wide / 2, length], 0, height)
+    const side = normal(b, c, orient),
+      far = lerp(b, c, wide / 2 / Math.hypot(c[0] - b[0], c[1] - b[1])),
+      over = ([x, y]: Point, z: number): Vec => [x + side[0] * proud, y + side[1] * proud, base + z]
+    put(kind, [over(b, 0), over(far, 0), over(far, height), over(b, height)], [...side, 0])
+  })
+}
+
 /** Every piece of a house. */
 export function modelOf(massing: Massing): Model {
   const { footprint, height, upper, garage } = massing,
@@ -637,11 +755,22 @@ export function modelOf(massing: Massing): Model {
   putVolume(bench, main, 0)
   if (upper) {
     const { shutters, guess } = massing,
-      above = { ...upper, ...(shutters ? { shutters } : {}), ...(guess ? { guess } : {}) }
+      above = {
+        ...upper,
+        ...(shutters ? { shutters } : {}),
+        ...(guess ? { guess } : {}),
+        ...(massing.opens ? { opens: true } : {}),
+        ...(massing.seams ? { seams: massing.seams } : {})
+      }
     if (massing.lower) putLower(bench, massing, upper)
     putVolume(bench, above, height)
     putRoof(bench, above, height)
-  } else putRoof(bench, massing, 0)
+    putSeams(bench, { ...massing, floors: [height] }, 0, { foot: true, head: false })
+    putSeams(bench, above, height, { foot: false, head: true })
+  } else {
+    putRoof(bench, massing, 0)
+    putSeams(bench, massing, 0, { foot: true, head: true })
+  }
   if (garage) putGarage(bench, massing)
   if (massing.sunspace) putSunspace(bench, massing)
   for (const pergola of massing.pergolas ?? []) putPergola(bench, pergola)

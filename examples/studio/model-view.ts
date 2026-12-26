@@ -51,6 +51,8 @@ export interface Sight {
   sun: Sun
   /** The part of the windows behind a closed shutter, from 0 to 1. */
   shut?: number
+  /** How far the windows are open, from 0 to 1. */
+  ajar?: number
   colour: (id: string) => string
   /** The part that is pointed at. */
   on?: ((id: string) => boolean) | undefined
@@ -471,6 +473,20 @@ export function modelView(massing: Massing) {
       }
     }
   }
+  /** Turns or slides every leaf of the windows. */
+  function setLeaves(share: number) {
+    for (const { piece, mesh } of made.parts) {
+      const { leaf } = piece
+      if (!leaf) continue
+      if ('slide' in leaf) mesh.position.set(...leaf.slide).multiplyScalar(share)
+      else {
+        const turn = 82 * rad * share * leaf.way,
+          [x, y] = leaf.hinge
+        mesh.rotation.z = turn
+        mesh.position.set(x - x * Math.cos(turn) + y * Math.sin(turn), y - x * Math.sin(turn) - y * Math.cos(turn), 0)
+      }
+    }
+  }
   /** One edge, without the stretches that the house stands before. */
   function strokeSeen(from: Vector3, to: Vector3) {
     const count = Math.max(1, Math.min(32, Math.ceil(from.distanceTo(to) / 0.4))),
@@ -490,7 +506,7 @@ export function modelView(massing: Massing) {
     paper.lineWidth = 2
     paper.lineJoin = 'round'
     for (const { piece } of made.parts) {
-      if (!piece.id || !on(piece.id) || !['face', 'glass'].includes(piece.stuff)) continue
+      if (!piece.id || !on(piece.id) || !['face', 'glass', 'seam'].includes(piece.stuff)) continue
       const first = made.house.localToWorld(new Vector3(...piece.points[0])),
         way = new Vector3(...facing(piece.points)).transformDirection(made.house.matrixWorld)
       if (way.dot(eye.clone().sub(first)) <= 0) continue
@@ -535,7 +551,7 @@ export function modelView(massing: Massing) {
       made.shared.around.value = dome
       if (dome) made.rim.set(dome * 0.7, dome)
     },
-    draw({ azimuth, tilt = 27, sun, shut: closed = 0, colour, on }: Sight) {
+    draw({ azimuth, tilt = 27, sun, shut: closed = 0, ajar = 0, colour, on }: Sight) {
       const gl = context()
       if (!gl || !width || !height) return
       const dpr = canvas.width / width,
@@ -545,9 +561,10 @@ export function modelView(massing: Massing) {
       made.shared.day.value = Math.min(1, Math.max(0, sun[0] / 4))
       made.sun.position.copy(made.sun.target.position).addScaledVector(way, model.radius * 5)
       setShutters(closed)
+      setLeaves(ajar)
       model.veils.forEach((veil, i) => (made.veils[i].w = shades(veil, sun[2]) ? veil.height : 0))
       for (const { piece, mesh } of made.parts)
-        if (piece.id && (piece.stuff === 'face' || piece.stuff === 'glass'))
+        if (piece.id && ['face', 'glass', 'seam'].includes(piece.stuff))
           mesh.material.uniforms.colour.value = triple(colour(piece.id))
       gl.setPixelRatio(dpr)
       gl.setSize(width, height, false)
