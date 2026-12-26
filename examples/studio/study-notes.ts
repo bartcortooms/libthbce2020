@@ -46,6 +46,11 @@ const read: Partial<Record<Code, string>> = {
     'Radiateurs : variations spatiale et temporelle, loi d’eau, débit, circulateur et tuyaux (annexe III, § 8.1, 8.7 et 8.8).',
   ELECTRIC_EMITTER:
     'Un émetteur électrique avec son propre générateur, pour sa part de la surface (annexe III, § 8.1.3.2).',
+  ELECTRIC_HEATERS: 'Radiateurs électriques : variations spatiale et temporelle, et puissance (annexe III, § 8.1).',
+  PRESENCE_DETECTION:
+    'Radiateurs électriques avec détection de présence dans chaque pièce : 0,15 K de moins dans la consigne (annexe III, tableau 81 et éq. 799).',
+  WATER_HEATER:
+    'Chauffe-eau thermodynamique sur air extérieur ou extrait : performance, limites et auxiliaires (annexe III, § 8.23).',
   HEATING_BACKUP: 'Appoint électrique du chauffage, après la pompe à chaleur (annexe III, § 8.18).',
   TANK: 'Ballon d’eau chaude : thermostat, heures de fonctionnement et résistance électrique s’il en a une (annexe III, § 9.14).',
   CAR_PARK:
@@ -55,6 +60,14 @@ const read: Partial<Record<Code, string>> = {
     'Pour le DH, le chauffage est remplacé par un émetteur électrique. Il ne fonctionne jamais pendant la période où le DH se compte (annexe III, § 4.6.3 et 13.5).',
   HOT_WATER_REPRESENTED:
     'Pour le DH, la machine qui chauffe l’eau est remplacée par une autre, sur air extérieur, qui garde le ballon à 55 °C jour et nuit. Le DH dépend de la chaleur que perdent le ballon et les tuyaux, et leurs pertes viennent du fichier.',
+  MEAN_HOME:
+    'Plusieurs logements décrits ensemble, avec les mêmes équipements. Un logement moyen est calculé : son DH et ses consommations par m² sont ceux de l’ensemble.',
+  UNEQUAL_HOMES:
+    'Les logements décrits ensemble n’ont pas la même surface. Ils sont calculés comme des logements de la surface moyenne.',
+  CONDENSER:
+    'Le fichier ne décrit pas l’échange entre la pompe à chaleur et l’eau du ballon. Il a la valeur conventionnelle d’un chauffe-eau.',
+  EXTRACTED_AIR_PATH:
+    'La température la plus basse de l’air extrait après le chauffe-eau est reprise telle quelle, même à 0 °C. Des conduits pour lesquels le fichier ne nomme pas de local non chauffé passent dehors.',
   LEAKAGE_CLASS:
     'La classe d’étanchéité des conduits est lue dans l’ordre du tableau 59 de l’annexe III : 0 à 3 pour A, B, C et le défaut. Le fichier n’explique pas ses codes.',
   PEAK_DURATION:
@@ -158,6 +171,28 @@ const lines: Record<string, ((study: OpenedStudy) => Line) | undefined> = {
     L('Ballon d’eau chaude, pour le DH', 'Hot-water tank, for DH'),
     L('gardé à 55 °C jour et nuit', 'kept at 55 °C day and night')
   ],
+  MEAN_HOME: () => [
+    L('Logements décrits ensemble', 'Homes described together'),
+    L('calculés comme un logement moyen', 'calculated as one mean home')
+  ],
+  UNEQUAL_HOMES: () => [
+    L('Logements de surfaces différentes', 'Homes of different areas'),
+    L('calculés avec la surface moyenne', 'calculated with the mean area')
+  ],
+  CONDENSER: () => [
+    L(
+      'Échange entre la pompe à chaleur et l’eau du ballon',
+      'Exchange between the heat pump and the water of the tank'
+    ),
+    L('valeur conventionnelle d’un chauffe-eau', 'conventional value of a water heater')
+  ],
+  EXTRACTED_AIR_PATH: () => [
+    L('Air extrait du chauffe-eau', 'Extracted air of the water heater'),
+    L(
+      'température la plus basse du fichier, conduits dehors si rien n’est dit',
+      'lowest temperature of the file, ducts outdoors where nothing is said'
+    )
+  ],
   LEAKAGE_CLASS: () => [
     L('Étanchéité des conduits de ventilation', 'Airtightness of the ventilation ducts'),
     L('code du fichier lu dans l’ordre A, B, C, défaut', 'code of the file read in the order A, B, C, default')
@@ -250,6 +285,8 @@ export function otherwise(study: OpenedStudy): Otherwise[] {
   ]
 }
 const onlyCep = new Set<string>([
+  'CONDENSER',
+  'EXTRACTED_AIR_PATH',
   'CHARGE_EXCHANGER',
   'WATER_LAW',
   'AUXILIARY_STATUS',
@@ -260,11 +297,11 @@ const onlyCep = new Set<string>([
 ] satisfies Code[])
 
 // ---- Why there is no figure
-/** The only installation that the library reads whole. It says so of itself in its codes. */
+/** The installations that the library reads whole: see docs/rsee.md. */
 const wholePlant = () =>
   L(
-    'Pour le Cep d’une étude, nous ne savons calculer que ceci : une pompe à chaleur air/eau qui alimente des radiateurs et le ballon d’eau chaude, seule ou avec un radiateur électrique.',
-    'For the Cep of a study we can only calculate this: an air-to-water heat pump that feeds radiators and the hot-water tank, alone or with one electric heater.'
+    'Pour le Cep d’une étude, nous savons calculer deux installations : une pompe à chaleur air/eau qui alimente des radiateurs et le ballon d’eau chaude, seule ou avec un radiateur électrique ; ou des radiateurs électriques avec un chauffe-eau thermodynamique, sur air extérieur ou extrait.',
+    'For the Cep of a study we can calculate two installations: an air-to-water heat pump that feeds radiators and the hot-water tank, alone or with one electric heater; or electric heaters with a heat pump water heater, on outdoor or extracted air.'
   )
 const why: Partial<Record<Code, () => Line>> = {
   PROTECTION: () => [
@@ -300,8 +337,15 @@ const why: Partial<Record<Code, () => Line>> = {
   VENTILATION_SYSTEM: () => [
     L('une ventilation non prise en charge', 'ventilation that is not supported'),
     L(
-      'La ventilation n’est pas une simple extraction mécanique : double flux, ventilation naturelle ou hybride, surventilation nocturne, puits climatique ou plusieurs réseaux.',
-      'The ventilation is not one simple mechanical extraction: double flow, natural or hybrid ventilation, night overventilation, a ground heat exchanger or several circuits.'
+      'La ventilation n’est pas une simple extraction mécanique : double flux, ventilation naturelle ou hybride, surventilation nocturne, ouverture des fenêtres ou puits climatique.',
+      'The ventilation is not one simple mechanical extraction: double flow, natural or hybrid ventilation, night overventilation, window airing or a ground heat exchanger.'
+    )
+  ],
+  VENTILATION_UNITS: () => [
+    L('plusieurs réseaux de ventilation', 'several ventilation circuits'),
+    L(
+      'Plusieurs caissons de ventilation, ou des réseaux qui diffèrent ou ne sont pas un par logement. Le fichier ne dit pas quel logement ils desservent.',
+      'Several ventilation units, or circuits that differ or are not one for each home. The file does not say which home they serve.'
     )
   ],
   VENTILATION_VALUES: () => [
@@ -335,15 +379,15 @@ const why: Partial<Record<Code, () => Line>> = {
   HOT_WATER_SYSTEM: () => [
     L('une production d’eau chaude non prise en charge', 'hot water that is not supported'),
     L(
-      'L’eau chaude ne vient pas d’un seul ballon thermodynamique placé dans le volume chauffé.',
-      'The hot water does not come from one heat-pump tank in the heated volume.'
+      'L’eau chaude ne vient pas d’un ballon thermodynamique par logement, placé dans le volume chauffé.',
+      'The hot water does not come from one heat-pump tank for each home, in the heated volume.'
     )
   ],
   HOT_WATER_VALUES: () => [
     L('des valeurs de l’eau chaude', 'values of the hot water'),
     L(
-      'Robinets, tuyaux ou ballon absents, partagés, hors du volume chauffé ou laissés à un défaut.',
-      'Taps, pipes or a tank that are missing, shared, outside the heated volume or left at a default.'
+      'Robinets, tuyaux ou ballon absents, hors du volume chauffé, ou qui se contredisent.',
+      'Taps, pipes or a tank that are missing, outside the heated volume, or contradict each other.'
     )
   ],
   PERMIT_DATE: () => [
@@ -381,6 +425,13 @@ const why: Partial<Record<Code, () => Line>> = {
     L(
       'Performances, limites, compresseur ou auxiliaires de la pompe à chaleur absents, ou écrits sous une forme non prise en charge.',
       'Performances, limits, compressor or auxiliaries of the heat pump that are missing or written in a form that is not supported.'
+    )
+  ],
+  WATER_HEATER_VALUES: () => [
+    L('des valeurs du chauffe-eau thermodynamique', 'values of the heat pump water heater'),
+    L(
+      'Performance, limites, compresseur, auxiliaires ou air du chauffe-eau thermodynamique absents, ou écrits sous une forme non prise en charge.',
+      'Performance, limits, compressor, auxiliaries or air of the heat pump water heater that are missing or written in a form that is not supported.'
     )
   ],
   TANK_CONTROL: () => [
@@ -431,6 +482,27 @@ const why: Partial<Record<Code, () => Line>> = {
   ]
 }
 const plant = ['HEATING_SYSTEM', 'HEATING_EMITTERS', 'HOT_WATER_SYSTEM']
+/** Whether a code of the import has words of its own here, in both languages. */
+export const hasWords = (code: string) => code in read || code in lines || code in why
+/** The machines that the import reads in some installation. */
+const readable: readonly Machine[] = ['joule', 'pump-both', 'water-outdoor', 'water-extract', 'solar']
+/** Machines that make up an installation which the import reads: then what stops it is how they are written. */
+const isWhole = (machines: readonly Machine[]) =>
+  machines.every(machine => readable.includes(machine)) &&
+  machines.filter(machine => machine === 'pump-both' || machine.startsWith('water-')).length === 1 &&
+  (machines.includes('pump-both') || machines.includes('joule'))
+const asWritten: Record<string, () => string> = {
+  HEATING_EMITTERS: () =>
+    L(
+      'Les radiateurs ont des valeurs absentes ou laissées à un défaut, diffèrent entre eux, ou ont une autre forme que celle que nous savons lire.',
+      'The heaters have values that are missing or left at a default, differ from each other, or have another form than the one we can read.'
+    ),
+  HEATING_SYSTEM: () =>
+    L(
+      'L’installation est écrite sous une forme que nous ne savons pas lire.',
+      'The installation is written in a form that we cannot read.'
+    )
+}
 export interface Reason {
   /** A few words, for a row. */
   short: string
@@ -453,20 +525,19 @@ export function reasonsFor(study: OpenedStudy, fig: Exclude<Figure, 'bbio'>): Re
   return found.map(({ code, message }) => {
     const [short, long] = why[code]?.() ?? [message, message]
     if (!known || !plant.includes(code)) return { short, long }
-    // A pump that heats both is what we can calculate: there the reason is in its emitters or its values.
-    if (study.equipment!.machines.includes('pump-both'))
-      return code === 'HEATING_EMITTERS'
-        ? {
-            short,
-            long: L(
-              'Les radiateurs de la pompe à chaleur ont un détecteur de présence, des valeurs absentes ou laissées à un défaut, ou une autre forme que celle que nous savons lire.',
-              'The radiators of the heat pump have a presence detector, values that are missing or left at a default, or another form than the one we can read.'
-            )
-          }
-        : { short, long }
+    const { machines } = study.equipment!,
+      foreign = listed(machines.filter(machine => !readable.includes(machine)).map(machine => machineNames[machine]())),
+      described = L(`Le fichier décrit ${known}. `, `The file describes ${known}. `)
+    if (isWhole(machines)) return { short, long: described + (asWritten[code]?.() ?? long) }
+    const named = foreign || known
     return {
-      short: L(`équipements non pris en charge (${known})`, `equipment that is not supported (${known})`),
-      long: L(`Le fichier décrit ${known}. `, `The file describes ${known}. `) + long
+      short: L(`équipements non pris en charge (${named})`, `equipment that is not supported (${named})`),
+      long:
+        described +
+        (foreign
+          ? L(`Dans une étude, nous ne savons pas calculer ${foreign}. `, `In a study we cannot calculate ${foreign}. `)
+          : '') +
+        long
     }
   })
 }

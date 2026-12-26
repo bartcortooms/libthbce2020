@@ -369,6 +369,10 @@ export interface OpenedStudy extends Supplied {
   /** What was read of its equipment. A house kept by an earlier version of the page has none of it. */
   equipment?: StudyEquipment | undefined
   json: string
+  /** What the visitor supplied for the houses of this file, also when this one has no use for it. */
+  answer?: Supplied | undefined
+  /** What the step has already said or asked of the houses of this file: see `topicsOf`. */
+  told?: readonly string[] | undefined
   /** The study that the page writes itself, to be tried without a file. */
   example?: boolean | undefined
 }

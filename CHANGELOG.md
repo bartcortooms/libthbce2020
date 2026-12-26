@@ -42,7 +42,7 @@ Each version says what it changes in **calculated results** and in **declaration
 
 In the Atelier:
 
-- **A study first says what was read of it**: which figures the page can calculate too, what is assumed, and what is not supported. It asks there for the settings of automatic shutters and for the permit date, when the file has none.
+- **A study first says what was read of it**: which figures the page can calculate too, what is assumed, and what is not supported. It asks there for the settings of automatic shutters and for the permit date, when the file has none. The answers also serve the other houses of the file.
 - **DH and Cep of a study** have the pictures and the year of our own calculation, beside the figure and the ceiling of the file.
 
 ## 0.9.0

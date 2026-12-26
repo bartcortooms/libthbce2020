@@ -102,16 +102,32 @@ export function readHouse(
   text: string,
   buildings: readonly RseeBuilding[],
   position: number,
-  { settings, permit }: Supplied = {}
+  answer: Supplied = {}
 ): OpenedStudy {
-  const options = {
+  const { settings, permit } = answer,
+    options = {
       building: position,
       ...(settings ? { automaticProtection: settings } : {}),
       ...(permit ? { permitDepositDate: permit } : {})
     },
     last = importRsee(text, options),
-    equipment = equipmentOf(text, position, importRseeEnergy(text, options))
-  return { text, buildings, position, settings, permit, last, equipment, json: jsonOf({ last, equipment }) }
+    equipment = equipmentOf(text, position, importRseeEnergy(text, options)),
+    study = { text, buildings, position, last, equipment, answer, json: jsonOf({ last, equipment }) },
+    automatic = shuttersOf(last)
+  // An answer that was given for another house of the file is only named where this one rests on it.
+  return {
+    ...study,
+    settings: automatic.pending + automatic.supplied ? settings : undefined,
+    permit: !equipment.dated && standingOf(study, 'cep') !== 'blocked' ? permit : undefined
+  }
+}
+/** How many bays have an automatic shutter without settings, and how many with those of the visitor. */
+function shuttersOf(last: OpenedStudy['last']) {
+  const count = (code: string) => {
+    const note = last.report.approximated.find(item => item.code === code)
+    return note ? (note.count ?? 1) : 0
+  }
+  return { pending: count('AUTOMATIC_PROTECTION'), supplied: count('AUTOMATIC_SETTINGS_SUPPLIED') }
 }
 
 // ---- What can be said of it
@@ -140,13 +156,9 @@ interface Question {
 /** What the visitor can supply, answered or not. A date is only asked where a Cep comes of it. */
 export function questionsOf(study: OpenedStudy): Question {
   const { last, equipment, settings, permit } = study,
-    count = (code: string) => {
-      const note = last.report.approximated.find(item => item.code === code)
-      return note ? (note.count ?? 1) : 0
-    },
-    pending = count('AUTOMATIC_PROTECTION')
+    { pending, supplied } = shuttersOf(last)
   return {
-    shutters: pending + count('AUTOMATIC_SETTINGS_SUPPLIED') || Number(Boolean(settings)),
+    shutters: pending + supplied,
     pending,
     wind:
       settings?.vventlimAutoMs !== undefined ||
@@ -171,3 +183,24 @@ export const hasToTell = (study: OpenedStudy) =>
 export const supposes = ({ settings }: OpenedStudy) =>
   Boolean(settings) &&
   Object.entries(assumedShutters).every(([key, value]) => settings![key as keyof typeof assumedShutters] === value)
+
+/** What the step has to ask of a house, and which figures it says are not there. */
+function topicsOf(study: OpenedStudy) {
+  const { pending, permit } = questionsOf(study)
+  return [
+    // With settings, what is still open is the wind limit of a blind.
+    ...(pending ? [study.settings ? 'wind' : 'shutters'] : []),
+    ...(permit && !study.permit ? ['permit'] : []),
+    ...(['dh', 'cep'] as const).filter(fig => standingOf(study, fig) === 'blocked')
+  ]
+}
+/** Another house of the same file, or the same one again, with the answers so far or with others. */
+export function readNext(before: OpenedStudy, position: number, answer = before.answer): OpenedStudy {
+  return {
+    ...readHouse(before.text!, before.buildings, position, answer),
+    example: before.example,
+    told: [...new Set([...(before.told ?? []), ...topicsOf(before)])]
+  }
+}
+/** Whether a house has something to ask or to tell that the houses of this file before it had not. */
+export const hasNews = (study: OpenedStudy) => topicsOf(study).some(topic => !study.told?.includes(topic))

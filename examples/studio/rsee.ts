@@ -18,7 +18,7 @@ import { state, replace } from './store.ts'
 import { isExpanded, prepare } from './compile.ts'
 import { computed } from './figures.ts'
 import { noteWords } from './study-notes.ts'
-import { readHouse } from './study-read.ts'
+import { readHouse, readNext } from './study-read.ts'
 import type {
   BioclimaticDeclaration,
   RseeBuilding,
@@ -405,8 +405,8 @@ export const reasonOfWeather = ({ last, example }: OpenedStudy) =>
 export const readTitle = () => L('Ce qui a été lu dans l’étude', 'What was read from the study')
 /** Homes which a study describes together, and so 1 for one house. */
 const homesIn = ({ last }: OpenedStudy) => last.declaration.building.zones[0].dwellingInfo?.numberOfDwellings ?? 1
-/** Said beside the figures of a study when they are not those of one house. */
-export const homesTogether = (study: OpenedStudy) => {
+/** Said beside the figures of a study when they are not those of one house. `drawn` is whether a picture of ours stands there. */
+export const homesTogether = (study: OpenedStudy, drawn: boolean) => {
   const count = homesIn(study)
   return count > 1
     ? h(
@@ -414,7 +414,14 @@ export const homesTogether = (study: OpenedStudy) => {
         L(
           `Ce fichier décrit ${count} logements ensemble. Chaque chiffre est celui de l’ensemble, et non d’un logement.`,
           `This file describes ${count} homes together. Every figure is that of the whole, not of one home.`
-        )
+        ) +
+          // With its equipment the library calculates the mean home: the figures are the same, the kWh are not.
+          (drawn && study.equipment?.declaration
+            ? L(
+                ' Les kWh de notre calcul sont ceux d’un logement moyen.',
+                ' The kWh of our calculation are those of a mean home.'
+              )
+            : '')
       )
     : null
 }
@@ -436,12 +443,11 @@ export const readFrom = (name: string, study: OpenedStudy) => [
   L(' : ', ': ') + studySize(study) + '.'
 ]
 
-/** Puts another building of the same file on screen, or the same one with other answers. Throws what the file refuses. */
+/** Puts another building of the same file on screen, with the answers so far, or the same one with others. Throws what the file refuses. */
 export function takeBuilding(position: number, supplied?: Supplied) {
-  const house = onScreen(),
-    { text, buildings, example } = house.study!
+  const house = onScreen()
   try {
-    house.study = { ...readHouse(text!, buildings, position, supplied), example }
+    house.study = readNext(house.study!, position, supplied)
   } catch (error) {
     throw new Error(reason(error as Error), { cause: error })
   }

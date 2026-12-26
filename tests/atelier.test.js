@@ -110,8 +110,16 @@ import { howFar, standOf } from '../examples/studio/estimate.ts'
 import { ceilingOn, figuresOf, indicators, tightest } from '../examples/studio/figures.ts'
 import { exampleFile } from '../examples/studio/example-file.ts'
 import { statement, withResults, writeStudy } from '../examples/studio/rsee.ts'
-import { otherwise, reasonsFor } from '../examples/studio/study-notes.ts'
-import { assumedShutters, hasToTell, questionsOf as asksOf, readHouse, standingOf } from '../examples/studio/study-read.ts'
+import { hasWords, otherwise, reasonsFor } from '../examples/studio/study-notes.ts'
+import {
+  assumedShutters,
+  hasNews,
+  hasToTell,
+  questionsOf as asksOf,
+  readHouse,
+  readNext,
+  standingOf
+} from '../examples/studio/study-read.ts'
 import { headlineOf, meaningOf, placeOf, pointsOf, printed, titleOf } from '../examples/studio/study-figures.ts'
 import { largestLoss, lossOf, readPart } from '../examples/studio/losses.ts'
 import { meetingPoints } from '../examples/studio/house-symbol.ts'
@@ -2008,6 +2016,53 @@ describe('What a study asks and what stops its figures', () => {
     const bare = opened(syntheticRsee())
     expect(figures(bare).slice(1)).toEqual(['blocked', 'blocked'])
     expect(reasonsFor(bare, 'dh').length).toBeGreaterThan(0)
+  })
+  it('carries the answers of one house over to the next of the same file', () => {
+    const file = (...buildings) => syntheticRsee({ buildings }).replaceAll('<Choix_PM_GPM>2<', '<Choix_PM_GPM>1<'),
+      warm = { exact: true, summer: true },
+      xml = file(warm, warm),
+      first = opened(xml),
+      settings = { ...assumedShutters, tophLimHighC: 27 },
+      answered = readNext(first, 0, { settings }),
+      second = readNext(answered, 1)
+    expect(asksOf(first).pending).toBe(1)
+    expect(second.settings).toEqual(settings)
+    expect(asksOf(second).pending).toBe(0)
+    expect(figures(second)).toEqual(['ready', 'ready', 'blocked'])
+    expect(hasNews(second)).toBe(false)
+    // Without an answer the next house has none either, and is not asked again.
+    const without = readNext(first, 1)
+    expect(without.settings).toBeUndefined()
+    expect(figures(without)[1]).toBe('asks')
+    expect(hasNews(without)).toBe(false)
+    // A Cep that cannot be calculated is news once, and after a house that had its own.
+    const mixed = readNext(opened(file({ exact: true, energy: true }, warm)), 0, { settings }),
+      other = readNext(mixed, 1)
+    expect(figures(mixed)).toEqual(['ready', 'ready', 'ready'])
+    expect(other.settings).toEqual(settings)
+    expect(hasNews(other)).toBe(true)
+    expect(hasNews(readNext(other, 1))).toBe(false)
+    // What was taken back stays so, and the same file opened again starts afresh.
+    expect(readNext(readNext(answered, 0, {}), 1).settings).toBeUndefined()
+    expect(opened(xml).settings).toBeUndefined()
+  })
+  it('names an answer only for a house that rests on it', () => {
+    const plain = readHouse(whole, inspectRsee(whole).buildings, 0, {
+      settings: assumedShutters,
+      permit: '2025-01-01'
+    })
+    expect([plain.settings, plain.permit]).toEqual([undefined, undefined])
+    expect(plain.answer.settings).toEqual(assumedShutters)
+  })
+  it('has words in both languages for every code of the import of equipment', () => {
+    const codes = ['summer', 'equipment'].flatMap(name =>
+      [
+        ...readFileSync(new URL(`../src/rsee-${name}.ts`, import.meta.url), 'utf8').matchAll(/^ {2}([A-Z_]+): ['"]/gm)
+      ].map(([, code]) => code)
+    )
+    expect(codes.length).toBeGreaterThan(40)
+    // The settings of the shutters are not a reason but a question of the step.
+    expect(codes.filter(code => !hasWords(code))).toEqual(['AUTOMATIC_SETTINGS'])
   })
   it('has nothing to ask or to report of the example study', () => {
     const study = opened(exampleFile())

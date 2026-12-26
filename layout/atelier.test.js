@@ -929,6 +929,74 @@ describe('A study that the visitor received', () => {
           await close()
         }
       )
+  it('uses the answers for one house of a file for the next', { timeout: 120000 }, async () => {
+    const { page, errors, close } = await visit(widths[2])
+    const lot = {
+        full: true,
+        buildings: [
+          { exact: true, energy: true },
+          { exact: true, summer: true },
+          { exact: true, summer: true }
+        ]
+      },
+      which = page.locator('#aside [data-key="building"]'),
+      step = page.locator('#sheet [data-key="go-on"]')
+    await toFiles(page)
+    await page.locator('#open-file').setInputFiles({
+      ...study('lot.xml'),
+      buffer: Buffer.from(syntheticRsee(lot).replaceAll('<Choix_PM_GPM>2<', '<Choix_PM_GPM>1<'))
+    })
+    await page.locator('.choices button').first().click()
+    await page.locator('[name="tophLimHighC"]').fill('27')
+    await step.click()
+    await calculated(page)
+    // The next house has the settings. It opens the step for a Cep that cannot be calculated, which is new.
+    await which.selectOption('1')
+    await step.waitFor()
+    expect(await page.locator('[name="tophLimHighC"]').inputValue()).toBe('27')
+    await step.click()
+    await calculated(page)
+    // The third one has nothing new.
+    await which.selectOption('2')
+    await calculated(page)
+    expect(await page.locator('#sheet').evaluate(sheet => sheet.open)).toBe(false)
+    await page.locator('#tab-dh').click()
+    expect(await page.locator('.ours').innerText()).toMatch(/réglages des volets donnés ici/)
+    expect(await page.locator('.studyLead .twoBar').count()).toBe(2)
+    expect(errors).toEqual([])
+    await close()
+  })
+  for (const size of [widths[0], widths[2]])
+    it(
+      `${size[0]} px: asks for the date of the permit, and takes only one it has rules for`,
+      { timeout: 90000 },
+      async () => {
+        const { page, errors, close } = await visit(size)
+        await toFiles(page)
+        await page.locator('#open-file').setInputFiles({
+          ...study('permis.xml'),
+          buffer: Buffer.from(syntheticRsee(equipped).replace(/<Date_depot_PC>.*?<\/Date_depot_PC>/, ''))
+        })
+        const date = page.locator('[name="permit"]'),
+          step = page.locator('#sheet [data-key="go-on"]')
+        await date.waitFor()
+        expect(await date.inputValue()).toBe('2025-01-01')
+        await sound(page, 'the date of the permit')
+        await date.fill('2023-05-01')
+        await step.click()
+        expect(await page.locator('#sheet .bad').first().innerText()).toMatch(/2024/)
+        await date.fill('2025-06-15')
+        await step.click()
+        await calculated(page)
+        await page.locator('#tab-cep').click()
+        expect(await page.locator('.studyLead .twoBar').last().innerText()).toMatch(/^Notre calcul[\s\S]*\d/)
+        if (isPhone(size[0])) await openSettings(page)
+        await page.locator('[data-key="report"]:visible').first().click()
+        expect(await page.locator('.otherwise').first().innerText()).toMatch(/Date du permis\s+15\/06\/2025/)
+        expect(errors).toEqual([])
+        await close()
+      }
+    )
   it('keeps the figures of the file under another climate', { timeout: 60000 }, async () => {
     const { page, close } = await visit(widths[2])
     await open(page, whole)

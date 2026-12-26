@@ -238,6 +238,8 @@ Two things are asked:
 - **The settings of automatic shutters**, when the file holds none: the illuminance threshold, the two temperature limits and, for a roller blind outside, the wind limit. Without them the shutters count as worked by hand in Bbio, and there is no DH or Cep of ours. The fields hold 20 000 lux, 26 °C and 25 °C and say that these are assumed. They were found by matching a daylight figure printed in real files, come from neither the method nor the files, and are not a regulatory value. There is no value to assume for the wind.
 - **The date of the permit**, when the file has none and a Cep comes of it. The field holds a date that is named as assumed. The rules are the same from January 2024 to April 2026.
 
+The answers go for the other houses of the same file too, also the choice to go on without one. The step then opens by itself only for a house that has something else to ask, or a figure that cannot be calculated where those before it had one. A file that is opened anew starts without answers.
+
 Nothing is applied until the visitor asks for it. From then on the picture says that it rests on settings that are assumed, or given on the page.
 
 The page keeps two sources apart and names each of them:

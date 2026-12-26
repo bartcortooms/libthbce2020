@@ -110,7 +110,8 @@ const Step = ({ study }: { study: OpenedStudy }) => {
           `Give a date from ${longDate(permitDays[0])} to ${longDate(permitDays[1])}.`
         )
       )
-    return apply({ settings, permit: permit ? date : undefined })
+    // What this house does not ask stays as it was given for another one.
+    return apply({ ...study.answer, ...(shutters ? { settings } : {}), ...(permit ? { permit: date } : {}) })
   }
   const field = (key: Field, label: string, unit: string, attrs: Attrs = {}) =>
     h(

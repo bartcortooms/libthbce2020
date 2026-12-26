@@ -26,7 +26,7 @@ import { onScreen } from './house-list.ts'
 import { go, shown, state } from './store.ts'
 import { headlineOf, meaningOf, pointsOf, printed, titleOf } from './study-figures.ts'
 import { listed, otherwise, reasonsFor } from './study-notes.ts'
-import { hasToTell, questionsOf, standingOf, supposes } from './study-read.ts'
+import { hasNews, questionsOf, standingOf, supposes } from './study-read.ts'
 import { directionOf, drawUnfolded, unfold } from './unfolded.ts'
 import type { RseeFileResults } from '../../dist/index.js'
 import type { Colour } from './color.ts'
@@ -177,7 +177,12 @@ export function studyLead() {
     now &&
     h(
       'section.studyLead',
-      h('div.studySays', h('h2', titleOf(fig, now.file)), h('p', meaningOf(fig, now.file)), homesTogether(now.study)),
+      h(
+        'div.studySays',
+        h('h2', titleOf(fig, now.file)),
+        h('p', meaningOf(fig, now.file)),
+        homesTogether(now.study, isOurs(fig))
+      ),
       twoOf(fig, now.file)
     )
   )
@@ -250,7 +255,7 @@ export function studyPicture(fig: Exclude<Figure, 'bbio'>) {
     'section.studyOnly',
     h('h2', titleOf(fig, file)),
     h('p', meaningOf(fig, file)),
-    homesTogether(study),
+    homesTogether(study, false),
     printedHere
       ? bars(barsOf(fig, file, true)[0])
       : h(
@@ -407,10 +412,10 @@ function whyTwo(study: OpenedStudy, file: RseeFileResults) {
     fig === 'bbio' ? fold('by-need', L('Besoin par besoin', 'Need by need'), () => comparison(study)) : null
   ]
 }
-/** Another building of the file comes with the same step as the first one. */
+/** Another building takes the answers that were given, and has the step before it only where that has something new. */
 function toBuilding(position: number) {
   takeBuilding(position)
-  if (hasToTell(onScreen().study!)) go({ sheet: 'study' })
+  if (hasNews(onScreen().study!)) go({ sheet: 'study' })
 }
 /** The house of the study in the place of the settings. */
 export function studySide(context: Child, more: Child) {
