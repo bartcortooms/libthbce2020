@@ -3,7 +3,7 @@ import { validateCeilingFanInstallation, type DhCeilingFanSystem, type DhFanRoom
 import { captureDhCeilingFanEnsemble, isDhCeilingFanEnsemble, type DhCeilingFanEnsemble } from '../core/thermal-model/dh-ceiling-fan-ensemble.js';
 import { prepareNaturalGasCondensingBoiler, calculateNaturalGasCondensingBoilerHour, type NaturalGasCondensingBoilerHourRequest, type PreparedNaturalGasCondensingBoiler, type NaturalGasCondensingBoilerDeclaration,
   type NaturalGasCondensingBoilerState } from '../core/generation/natural-gas-condensing-boiler.js';
-import { deriveUnderfloorIntergroupMaximum, requireSharedHpHydronicPairing,
+import { calculateSharedHpGroupHydraulicHour, deriveUnderfloorIntergroupMaximum, requireSharedHpHydronicPairing,
   type HydronicRadiatorHydraulicCircuit } from '../core/thermal-model/underfloor-hydraulic-hour.js';
 import type { DhSingleHydronicRadiatorEmitterInput } from '../core/thermal-model/dh-heating-emission.js';
 import { requireHeatingOnlyHydraulicControl } from './heating-only-air-water-thd-floor-demand-hour.js';
@@ -17,7 +17,8 @@ export interface GasRadiatorHeatingInstallation {
   readonly generator: NaturalGasCondensingBoilerDeclaration;
   readonly emitter: DhSingleHydronicRadiatorEmitterInput;
   readonly hydraulic: HydronicRadiatorHydraulicCircuit;
-  readonly generationControl: Extract<HydraulicHeatingGenerationControl, { kind: 'CONSTANT' }>;
+  /** ✅ §8.17.3.5.10 Eq1010: constant water, or the temperature of the radiator network. */
+  readonly generationControl: HydraulicHeatingGenerationControl;
   readonly unheatedBufferFactor: number;
   readonly source: string;
   readonly basis: string;
@@ -36,7 +37,13 @@ export function captureGasRadiatorHeatingInstallation(input: GasRadiatorHeatingI
   return captureOwnData(input, 'gasHeatingInstallation');
 }
 
-/** §8.7 Eq900 / §8.17 Eq983: actual constant-return mean design, not a guessed boiler rating. */
+/** ✅ §8.7 Eqs851/854–862: one running hour, which refuses a circuit that the year could not calculate. */
+function requireRadiatorCircuit(hydraulic: HydronicRadiatorHydraulicCircuit): void {
+  calculateSharedHpGroupHydraulicHour(hydraulic, { groupId: hydraulic.groupId, emitterWaterRequest: wattHours(1),
+    meanIndoorAirC: celsius(19), outdoorAirC: celsius(0), unheatedBufferFactor: 1, relaunch: false });
+}
+
+/** §8.7 Eq900 / §8.17 Eq983: the mean water temperature at the design point, not a guessed boiler rating. */
 export function prepareGasRadiatorHeating(input: GasRadiatorHeatingInstallation, groupId: string) {
   const installation = captureGasRadiatorHeatingInstallation(input);
   const { generator, emitter, hydraulic, generationControl } = installation;
@@ -45,15 +52,15 @@ export function prepareGasRadiatorHeating(input: GasRadiatorHeatingInstallation,
       !installation.basis?.trim() || generator?.groupId !== groupId || hydraulic?.groupId !== groupId ||
       hydraulic.generationId !== generator.generationId || emitter?.kind !== 'SINGLE_HYDRONIC_RADIATOR' ||
       !Number.isFinite(installation.unheatedBufferFactor) || installation.unheatedBufferFactor < 0 ||
-      installation.unheatedBufferFactor > 1 || hydraulic.flowControl !== 'CONSTANT_INTERMITTENT' ||
-      hydraulic.temperatureControl?.kind !== 'CONSTANT_RETURN' || generationControl?.kind !== 'CONSTANT' ||
+      installation.unheatedBufferFactor > 1 || !hydraulic.temperatureControl ||
       hydraulic.intergroup?.kind !== 'NO_PHYSICAL_BRANCH' || !hydraulic.network) {
-    throw new Error('Gas heating requires one attributed actual constant-return/intermittent radiator installation.');
+    throw new Error('Gas heating requires one attributed radiator installation with its own circuit and temperature law.');
   }
   requireSharedHpHydronicPairing(emitter, hydraulic);
   requireHeatingOnlyHydraulicControl(generationControl, deriveUnderfloorIntergroupMaximum(hydraulic));
-  if (generationControl.constantWaterC < 30 || generationControl.generatorMaximumC !== 100 ||
-      generationControl.constantWaterC > 100) throw new Error('Condensing boiler active design must obey source 30–100°C limits.');
+  requireRadiatorCircuit(hydraulic);
+  if (generationControl.generatorMaximumC !== 100 || (generationControl.kind === 'CONSTANT' &&
+      (generationControl.constantWaterC < 30 || generationControl.constantWaterC > 100))) throw new Error('Condensing boiler active design must obey source 30–100°C limits.');
   return Object.freeze({ installation, boiler: prepareNaturalGasCondensingBoiler(generator) });
 }
 
