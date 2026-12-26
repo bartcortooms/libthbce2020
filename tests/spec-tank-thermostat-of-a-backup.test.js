@@ -21,7 +21,7 @@ const evaluate = given => {
     controller: { baseSensorZone: 1, programming: 'PERMANENT', hysteresis: { status: 'SOURCE_DEFAULT_2K' } },
     backup: {
       kind: 'INTEGRATED_TANK_JOULE_BACKUP', generatorId: 'element', nominalPowerW: 1e6, identicalGenerators: 1, zone: given.z_ap, sensorZone: given.z_reg_ap, relativeHeight: 0,
-      programming: given.type_gest_ap === 'day' ? 'DAY_ONLY' : 'PERMANENT',
+      programming: { permanent: 'PERMANENT', night: 'NIGHT_ONLY', day: 'DAY_ONLY' }[given.type_gest_ap],
       hysteresis: given.Statut_dtheta === 'default' ? { status: 'SOURCE_DEFAULT_2K' } : { status: 'ENTERED', kelvin: given.dtheta_ap },
       heatedFraction: { status: 'ENTERED', fraction: (given.V_3 + given.V_4) / volume }, source: 'test', basis: 'ACTUAL_DECLARATION'
     }
@@ -35,10 +35,10 @@ const evaluate = given => {
   return tank.finishHour(plan, 0, plan.currentControllerChargeRequest).integratedBackup
 }
 
-// The library has no night programme for the backup. It takes only a tank as an hour leaves it, with two equal lower and two equal upper zones.
+// The library takes only a tank as an hour leaves it, with two equal lower and two equal upper zones.
 const possible = cases.filter(item => {
   const { given } = item
-  return !item.readings && item.expect !== 'refused' && given.type_prod_stockage === 'backup-inside' && given.theta_c_ap === 55 && given.type_gest_ap !== 'night' && given.V_1 === given.V_2 && given.V_3 === given.V_4
+  return !item.readings && item.expect !== 'refused' && given.type_prod_stockage === 'backup-inside' && given.theta_c_ap === 55 && given.V_1 === given.V_2 && given.V_3 === given.V_4
     && before(given).every((theta, zone, all) => zone === 0 || all[zone - 1] <= theta)
 })
 // It calculates the temperatures after the base itself, so the heat is compared where the base changes nothing.
