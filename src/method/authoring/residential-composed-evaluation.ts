@@ -530,6 +530,8 @@ export interface Observations {
   bbio: Pick<SimulationConfig, 'onHour' | 'observeBays' | 'ledger'>;
   dh?: ComfortRecording;
   thc?: EnergyTrace;
+  /** Bbio and DH, each as soon as its year is complete and while the next one is still to come. */
+  onOutcome?: (which: 'bbio' | 'dh', result: ReturnType<typeof residentialEvaluationDraft>) => void;
 }
 
 export async function evaluateComposedResidential(request: ResidentialComposedEvaluationRequest, weather: ResidentialEvaluationWeather,
@@ -542,8 +544,18 @@ export async function evaluateComposedResidential(request: ResidentialComposedEv
   const planarInputIssue = needsCep ? assessResidentialPlanarBridgeInputs(request) : undefined;
   const needsCepDependencies = needsCep && planarInputIssue === undefined;
   const result = residentialEvaluationDraft(request, engine);
-  if (request.requestedIndicators.includes('BBIO')) result.bbio = await diagnostics.run(() =>
-    evaluateResidentialBbio(() => required(plan.bbio), weather, observations.bbio));
+  // The ceilings need no year: each result can be judged as soon as it is there.
+  await evaluateResidentialLimits(request, result.limits, () => {
+    const building = getBuilding();
+    requireInput(building.zones[0].groups.length === 1, 'UNSUPPORTED_RESIDENTIAL_SCOPE', ['building.zones[0].groups'],
+      'House-level limits require a single real residential group.');
+    return building;
+  });
+  if (request.requestedIndicators.includes('BBIO')) {
+    result.bbio = await diagnostics.run(() =>
+      evaluateResidentialBbio(() => required(plan.bbio), weather, observations.bbio));
+    observations.onOutcome?.('bbio', result);
+  }
 
   // Each dependency enters its year only through `enterYear`, which marks the mode and prepares the year in one step, so no
   // check can run between the mark and the year. Cep uses the mark to report a declaration refusal of either mode before a
@@ -566,7 +578,10 @@ export async function evaluateComposedResidential(request: ResidentialComposedEv
       ...(fan === undefined || !isCeilingFanComponent(fan) ? {} : { installedCeilingFan: globalThis.structuredClone(fan.fan) }),
       ...parts.tail } as ResidentialDhValue;
   });
-  if (request.requestedIndicators.includes('DH')) result.dh = dhOutcome;
+  if (request.requestedIndicators.includes('DH')) {
+    result.dh = dhOutcome;
+    observations.onOutcome?.('dh', result);
+  }
 
   let physicalOutcome: ResidentialOutcome<ResidentialThCValue> | undefined;
   if (request.requestedIndicators.includes('FINAL_ENERGY') || needsCepDependencies) physicalOutcome = await outcome<ResidentialThCValue>(() => {
@@ -634,12 +649,6 @@ export async function evaluateComposedResidential(request: ResidentialComposedEv
         ? { status: 'computed', value: pair.value.nonrenewable } : pair;
     }
   }
-  await evaluateResidentialLimits(request, result.limits, () => {
-    const building = getBuilding();
-    requireInput(building.zones[0].groups.length === 1, 'UNSUPPORTED_RESIDENTIAL_SCOPE', ['building.zones[0].groups'],
-      'House-level limits require a single real residential group.');
-    return building;
-  });
 
   const graph = stages.graph.value;
   const combination = graph === undefined ? undefined : residentialCombination(combinationSignature(graph.kinds, []));

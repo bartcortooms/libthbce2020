@@ -471,6 +471,54 @@ describe('The files', () => {
     )
 })
 
+describe('A year on its way', () => {
+  it('shows Bbio, then DH, before the rest, and the headline waits for all', { timeout: 120000 }, async () => {
+    const { page, errors, close } = await visit(widths[2])
+    await fromMenu(page, 'entry')
+    await page.locator('#own-width').fill('11')
+    await page.locator('[data-key="described"]').click()
+    await calculated(page)
+    // Every state of the tabs, as it is drawn, until the picture is that of the new house.
+    await page.evaluate(() => {
+      window.states = []
+      const text = selector => document.querySelector(selector)?.innerText
+      const look = () => {
+        const waits = document.body.dataset.stale === 'true',
+          state = {
+            waits,
+            headline: text('#headline'),
+            tabs: ['bbio', 'dh', 'cep'].map(key => [
+              document.querySelector('#tab-' + key).classList.contains('ahead'),
+              text('#value-' + key)
+            ])
+          }
+        if (JSON.stringify(state) !== JSON.stringify(window.states.at(-1))) window.states.push(state)
+      }
+      look()
+      new MutationObserver(look).observe(document.body, {
+        subtree: true,
+        childList: true,
+        attributes: true,
+        characterData: true
+      })
+    })
+    await choose(page, 'wall', 0)
+    await calculated(page)
+    const states = await page.evaluate(() => window.states),
+      waiting = states.filter(({ waits }) => waits),
+      ahead = ({ tabs }) => tabs.map(([early]) => early).join(),
+      [first, last] = [states[0], states.at(-1)]
+    expect([...new Set(waiting.map(ahead))]).toEqual(['false,false,false', 'true,false,false', 'true,true,false'])
+    for (const { headline, tabs } of waiting) {
+      expect(headline).toBe(first.headline)
+      tabs.forEach(([early, value], i) => expect(value).toBe((early ? last : first).tabs[i][1]))
+    }
+    expect(last.tabs[0][1]).not.toBe(first.tabs[0][1])
+    expect(errors).toEqual([])
+    await close()
+  })
+})
+
 const study = (name, options) => ({ name, mimeType: 'text/xml', buffer: Buffer.from(syntheticRsee(options)) })
 const command = (page, name) => page.getByRole('button', { name, exact: true }).click()
 /** Waits until a file is on the page, and goes on past what was read of a study, without an answer. */

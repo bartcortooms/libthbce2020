@@ -12,7 +12,20 @@ import { figuresFor, resume } from './results.ts'
 import { compute, fetchDay, halt, listen, recall, recordAt } from './worker.ts'
 import type { Part } from './worker.ts'
 import { isDescribed } from './house-kind.ts'
-import type { Base, House, Inputs, Patch, Run, Setting, State, Trial, Version, View, WeatherFiles } from './types.ts'
+import type {
+  Base,
+  House,
+  Inputs,
+  Patch,
+  Run,
+  Setting,
+  State,
+  Trial,
+  Version,
+  View,
+  WeatherFiles,
+  Figure
+} from './types.ts'
 
 /** What is on screen: the figure, how close, which period or hour, and what lies open beside it. */
 export const opening: Readonly<View> = Object.freeze({
@@ -77,12 +90,12 @@ export const shown = () => (state.side === 'before' ? yearBefore() : undefined) 
 export const reference = () => (state.side === 'before' || yearBefore() === state.run ? undefined : yearBefore())
 /**
  * The figures of the next house, when they are known before its year is calculated again: the tabs show them while the
- * picture is still that of the house before.
+ * picture is still that of the house before. With `fig` it is enough that this one is known: Bbio comes first, then DH.
  */
-export function ahead() {
+export function ahead(fig?: Figure) {
   if (!state.busy || !state.run) return
-  const figures = figuresFor(state.inputs, state.files)
-  return figures?.values.bbio === undefined ? undefined : figures
+  const figures = figuresFor(state.inputs, state.files, fig)
+  return figures?.values[fig ?? 'bbio'] === undefined ? undefined : figures
 }
 export const changes = () => {
   const from = yearBefore()
@@ -107,6 +120,10 @@ let underway = false
 listen({
   progress(share, done) {
     Object.assign(state, { progress: share, done })
+    emit('progress')
+  },
+  early() {
+    emit('figures')
     emit('progress')
   },
   failed(message) {

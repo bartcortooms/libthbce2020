@@ -26,6 +26,7 @@ Each version says what it changes in **calculated results** and in **declaration
 
 ### Declarations and interface
 
+- `simulate` takes `onIndicator`: Bbio, then DH, each with the ceilings of the house as soon as its year is complete. Results do not change. The Atelier shows them while it calculates the rest. ([the options](docs/api.md#request-a-calculation))
 - `installation.emitter.presenceDetection` takes `ROOM_BY_ROOM` for electric heaters that serve the whole house. Left out, there is no detection.
 - `installation.domesticHotWater.backup.programming` of a heat pump water heater takes `NIGHT_ONLY` too.
 - `installation.rooms.floors[].unitsM2` gives the area of each indoor unit when every main room has its own. In an expanded declaration the emitter is `NON_DUCTED_AIR_UNITS_AND_BATHROOM_HEATERS`.

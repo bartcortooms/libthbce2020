@@ -1795,6 +1795,33 @@ describe('Waiting for a year', () => {
     }
   })
 
+  it('knows Bbio, then DH, while the year is on its way, for that house alone', async () => {
+    const made = engine(),
+      house = { ...defaults, ...packages.electric, wall: 0.27 },
+      told = []
+    listen({ progress() {}, early: () => told.push('early'), failed() {}, missing() {}, day() {}, ready() {} })
+    try {
+      await compute(house, {}, () => told.push('year'))
+      const [{ run }] = made[0].orders,
+        tell = (values, of = run) =>
+          made[0].onmessage({ data: { type: 'early', run: of, figures: { values, limits: {}, over: {} } } })
+      // What an earlier order still sends is not that of this house.
+      tell({ bbio: 1 }, run - 1)
+      expect(figuresFor(house, {}, 'bbio')).toBeUndefined()
+      tell({ bbio: 60 })
+      expect(figuresFor(house, {}, 'bbio').values.bbio).toBe(60)
+      expect(figuresFor(house, {}, 'dh')).toBeUndefined()
+      tell({ dh: 400 })
+      expect(figuresFor(house, {}, 'dh').values).toEqual({ bbio: 60, dh: 400 })
+      expect(figuresFor(house, {}, 'cep')).toBeUndefined()
+      expect(figuresFor(house, {})).toBeUndefined()
+      expect(told).toEqual(['early', 'early'])
+    } finally {
+      halt()
+      vi.unstubAllGlobals()
+    }
+  })
+
   it('does not start a year again when it is asked for while on its way', async () => {
     const made = engine(),
       got = []
