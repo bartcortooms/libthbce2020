@@ -127,7 +127,7 @@ The [kit for one home](solar-water.md) with an electric element in its tank. Pag
   - *Why.* Page 133 calls the pressure at the floor « uniforme par définition dans toute la zone ». Page 136 and Table 21 also place P_ib at the floor, and p. 152 says that the pressure « au-dessus du plancher » differs from group to group because it depends on temperature. Eq. 137 gives all this only if a height of 0 is the floor. Tables 28 and 29 put the roof at h_zone, which is a height from the floor.
   - *The other reading.* The lists on pp. 149 and 152 print z + h_plancher in every height, with z the altitude of the site. Up to version 0.9.0 the library followed them. The groups then differ in pressure at their common floor. At 500 m, a group that is 1 °C warmer than another is about 20 Pa apart from it, as if columns of air joined them at sea level.
   - *Doubt: medium.* The formulas are printed twice, and the text of 2012 has them too. No official answer is known. The [specification](../spec/components/zone-air-balance.yaml) keeps the print and calls its choice uncertain (`origin-of-the-altitudes`).
-  - *Effect.* None in a zone with one group, or whose groups have air of the same density. Otherwise it changes the air between the groups, and grows with the altitude.
+  - *Effect.* In a zone with one group, or whose groups have air of the same density, no flow changes. Rounding can still shift the moment at which a control switches, by about 0.01 % of Cep in one example. Otherwise it changes the air between the groups, and grows with the altitude.
 
 ## Reading the results
 

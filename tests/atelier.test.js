@@ -673,6 +673,7 @@ describe('Atelier study files and links', () => {
     // Unrounded, from the version before the setting. DH and Cep of the houses with shutters were taken again when Th-D got
     // its cooling season (AMB-088): the version before that gave the old ones to the last digit.
     // DH and Cep of the second were taken again when the heating pipes came to follow the mean room temperature (AMB-161).
+    // Five decimals, as in results.json: the last digits of the pressure in a house changed with AMB-170.
     for (const [patch, bbio, dh, cep] of [
       [{ system: 'shutters' }, 71.70331562983608, 804.9964548294174, 162.1780214435253],
       [{ system: 'gas' }, 79.544429858592, 1338.2213399198822, 112.95261630875729],
@@ -680,7 +681,7 @@ describe('Atelier study files and links', () => {
     ]) {
       const values = await figuresOnly(readStudy(written(patch), true).current)
       for (const [key, was] of Object.entries({ bbio, dh, cep }))
-        expect(values[key], JSON.stringify(patch) + key).toBeCloseTo(was, 9)
+        expect(values[key], JSON.stringify(patch) + key).toBeCloseTo(was, 5)
     }
   })
 
@@ -702,7 +703,8 @@ describe('Atelier study files and links', () => {
     ['rectangle', 'variable-flow', 71.70331562983608, 831.0204903082864, 95.79551278519503, 95.79551278519503],
     ['pitched', 'floor-cooling', 81.73396103384493, 1084.3512490204935, 119.65291765236954, 119.65291765236954],
     ['attic', 'floor-cet', 73.59263655567507, 1011.259090583367, 95.11543632054618, 95.11543632054618],
-    ['rectangle', 'floor-pv', 71.70331562983608, 830.84747947859, 81.84718583629524, 81.84718583629524],
+    // Since 0.10.0 the last digits of the pressure differ (AMB-170), and a switching control turns that into 0.005.
+    ['rectangle', 'floor-pv', 71.70331562983608, 830.84747947859, 81.84205720607754, 81.84205720607754],
     ['drawing', 'gas', 80.24391574166357, 999.80929775608, 120.8887641415318, 120.8887641415318],
     // Since 0.7.0 the boiler counts each hour at rest once (AMB-098).
     ['attic', 'combi', 73.09346362519673, 995.7167765154534, 88.15351210459846, 88.15351210459846],
