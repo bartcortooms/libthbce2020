@@ -25,7 +25,7 @@ import { endReplay } from './replay.ts'
 import { breadth, footOfScreen, isNarrow, phone, touch, within } from './screen.ts'
 import { fold } from './controls.ts'
 import { detailsUnder, uncounted } from './head.ts'
-import { studyLead, studyOnScreen, studyPicture, whosePicture } from './study.ts'
+import { isOurs, studyLead, studyOnScreen, studyPicture, whosePicture } from './study.ts'
 import { adds } from './sum.ts'
 import { answerOver, changedHere } from './trial.ts'
 import { movedNote } from './uncounted.ts'
@@ -220,7 +220,7 @@ function drawStage() {
     return renderYear()
   }
   const study = studyOnScreen()
-  if (study && state.fig !== 'bbio') {
+  if (study && state.fig !== 'bbio' && !isOurs(state.fig)) {
     leave()
     fill(root, studyPicture(state.fig))
     steady(root)
@@ -232,7 +232,7 @@ function drawStage() {
   }
   if (!available(run, state.fig)) {
     leave()
-    fill(root, ...drawn(changedHere()), ...drawn(answerOver()), changeOver(), absent(run))
+    fill(root, ...drawn(changedHere()), ...drawn(answerOver()), changeOver(), studyLead(), absent(run))
     return renderYear(run)
   }
   if (state.near && state.hour === undefined) state.hour = jumps(run)[0][1]

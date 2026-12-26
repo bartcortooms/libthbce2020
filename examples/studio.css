@@ -705,7 +705,7 @@ dialog p, dialog li { color: var(--soft); margin-top: 4px; }
 .exportNotes { border-left: 3px solid var(--accent); background: var(--tint); padding: 10px 14px; margin-top: 8px; font-size: var(--t-small); }
 .exportNotes h4 { margin: 9px 0 2px; font-size: var(--t-small); } .exportNotes ul { margin: 0; padding-left: 18px; }
 p.status { margin: 14px 0 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; font-weight: 400; color: var(--ink); } dialog p.bad { color: var(--over); }
-.rsee label, .buildings { display: grid; gap: 4px; font-size: var(--t-small); } .buildings { margin: 8px 0 4px; } .buildings small:not(.bad) { color: var(--faint); }
+.rsee label, .buildings { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; font-size: var(--t-small); } .buildings select { width: 100%; text-overflow: ellipsis; } .buildings { margin: 8px 0 4px; } .buildings small:not(.bad) { color: var(--faint); }
 textarea { width: 100%; padding: 8px 10px; font: var(--t-mark)/1.5 ui-monospace, Menlo, Consolas, monospace; margin: 10px 0; }
 select, .rsee input { padding: 6px 8px; }
 .glossary dt { font-weight: 600; margin-top: 14px; } .glossary dd { color: var(--soft); }
@@ -862,16 +862,13 @@ p.account { font-size: var(--t-small); color: var(--soft); margin-bottom: 10px; 
 .besideKeys { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; margin: 3px 0 0 114px; font-size: var(--t-mark); color: var(--soft); }
 .besideKeys i { display: inline-block; width: 9px; height: 9px; margin-right: 5px; } .besideKeys .link { margin-left: auto; font-size: var(--t-small); }
 .studyOnly { display: grid; justify-items: start; align-content: start; padding: 8px 0 30px; } .studyOnly > p { max-width: 640px; font-size: var(--t-text); }
-.studyOnly .twoBars { width: 100%; margin: 24px 0 8px; } .studyOnly .twoBar { min-height: 50px; } .studyOnly .twoTrack { height: 26px; } .studyOnly .cannot { margin: 20px 0 12px; }
-/* One total in several ways. The words stand after the block, or under it on a phone. */
-.sameTotal { width: 100%; margin: 26px 0 0; padding-top: 18px; border-top: 1px solid var(--rule); } .sameTotal h3 { font: 600 var(--t-head)/1.2 var(--text); } .sameTotal figcaption p { max-width: 640px; margin: 3px 0 12px; }
-.sameRow { display: grid; grid-template-columns: 128px minmax(0, 1fr); gap: 0 12px; align-items: center; padding: 5px 0; font-size: var(--t-small); } .sameRow > b { font-weight: 600; } .sameBlock { display: flex; align-items: center; gap: 10px; } .sameBlock i { flex: none; border-radius: var(--r-1); } .sameBlock span { color: var(--soft); }
-.heatScale { position: relative; width: 100%; height: 112px; margin-top: 18px; font-size: var(--t-small); }
-.heatZones { position: absolute; inset: 34px 0 auto; height: 16px; display: flex; background: var(--hair); } .heatZones i { height: 100%; } .heatZones .calm { background: var(--track-fill); } .heatZones .warm { background: var(--excess-pale); }
-.heatScale > span { position: absolute; padding-left: 6px; white-space: nowrap; border-left: 1px solid var(--mark); color: var(--soft); }
-.heatScale > .before { padding: 0 6px 0 0; border-left: 0; border-right: 1px solid var(--mark); transform: translateX(-100%); }
-.heatScale > .mine { top: 6px; height: 48px; border-color: var(--ink); border-width: 2px; color: var(--ink); font-size: var(--t-text); line-height: 20px; }
-.heatScale > .threshold { top: 34px; padding-top: 18px; } .heatScale > .threshold.top { border-color: var(--ink); color: var(--ink); } .heatScale > .example { top: 34px; padding-top: 44px; border-style: dashed; border-width: 0 0 0 1px; } .heatScale > .example.before { border-width: 0 1px 0 0; }
+.studyOnly .twoBars { width: 100%; margin: 24px 0 8px; } .studyOnly .twoBar { min-height: 50px; } .studyOnly .twoTrack { height: 26px; } .studyOnly h3 { margin-top: 18px; } .studyOnly .reasons { max-width: 640px; margin-bottom: 14px; } .studyOnly .reasons li { font-size: var(--t-text); }
+/* The step between a file and its figures: what can be calculated, what is asked, what is assumed. */
+.canBe { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 0 12px; margin: 8px 0 14px; font-size: var(--t-small); } .canBe > * { margin: 0; padding: 7px 0; border-top: 1px solid var(--hair); } .canBe dt { font-weight: 600; } .canBe dd { color: var(--soft); } .canBe dd b { color: var(--ink); font-weight: 600; }
+.rseeAuto p { margin: 0; font-size: var(--t-small); color: var(--soft); } .rsee .rseeAuto label:has([type="date"]) { grid-template-columns: minmax(0, 1fr) 154px; } .rseeAuto label:has([type="date"]) span { display: none; }
+.stepActs { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin: 14px 0 4px; }
+.otherwise { margin: 6px 0 14px; padding: 0; list-style: none; font-size: var(--t-small); } .otherwise li { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr) 104px; gap: 0 14px; padding: 6px 0; border-top: 1px solid var(--hair); } .otherwise b { font-weight: 600; } .otherwise span { color: var(--soft); } .otherwise small { color: var(--faint); text-align: right; }
+@media (max-width: 599px) { .otherwise li { grid-template-columns: minmax(0, 1fr) auto; } .otherwise span { grid-row: 2; grid-column: 1 / -1; } }
 .unfolded { display: block; } .unfolded .face { fill: var(--element-colour); stroke: color-mix(in srgb, var(--ink) 60%, transparent); } .unfolded text { font-size: 12px; fill: var(--ink); pointer-events: none; }
 .net { margin: 6px 0 0; } .net svg { width: 100%; height: auto; } .net figcaption { font-size: var(--t-small); color: var(--faint); margin-top: 4px; }
 .made { width: 100%; margin-top: 8px; border-collapse: collapse; font-size: var(--t-small); } .made :is(th, td) { padding: 5px 0 5px 8px; text-align: right; vertical-align: baseline; border-bottom: 1px solid var(--hair); font-weight: 400; } .made th:first-child { padding-left: 0; text-align: left; } .made thead th { color: var(--faint); font-size: var(--t-mark); } .made td:last-child { color: var(--faint); } .made small { display: block; color: var(--faint); font-size: var(--t-mark); } .made td b { font-weight: 600; }

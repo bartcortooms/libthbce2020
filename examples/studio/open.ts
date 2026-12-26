@@ -6,12 +6,14 @@ import { h, show, named } from './live.ts'
 import { L, setLanguage } from './i18n.ts'
 import { adopt, onScreen } from './house-list.ts'
 import { state, draw, go, emit } from './store.ts'
-import { declare, defaults, exampleStudy } from './model.ts'
-import { buildingName, contentOf, openStudy, whyNot, withResults, writeStudy } from './rsee.ts'
+import { exampleFile } from './example-file.ts'
+import { defaults } from './model.ts'
+import { buildingName, contentOf, openStudy, whyNot, withResults } from './rsee.ts'
 import { houseOfHome } from './plan-import-brief.ts'
 import { holdsHome, homeXmlOf } from './plan-import-zip.ts'
 import { canBeHome, recognise, refuseBinary } from './recognise.ts'
 import { toHeadline } from './screen.ts'
+import { hasToTell } from './study-read.ts'
 import { readLink } from './studies.ts'
 import { untouched } from './houses.ts'
 import { askWeather, offerYears } from './weather-sheet.ts'
@@ -173,7 +175,12 @@ function enter({ made, view }: Entered) {
   const { drawing, ...rest } = view
   go({ ...rest, panel: '', sheet: '' })
   adopt(made)
-  if (!drawing) return toHeadline()
+  if (!drawing) {
+    toHeadline()
+    // What was read comes before the figures, where there is something to say of it.
+    if (made.study && hasToTell(made.study)) go({ sheet: 'study' })
+    return
+  }
   go({ describing: true, drawing })
   scrollTo(0, 0)
   // A sheet that was open gives the keyboard back to where it was, after this.
@@ -356,9 +363,8 @@ export function openSheet(): Child {
  * calculated when the page was built.
  */
 async function openExample() {
-  const results = JSON.parse(el('example-study')?.textContent ?? '{}') as RseeFileResults,
-    { xml } = writeStudy(declare(exampleStudy))
-  const made = await take(L('Exemple d’étude', 'Example study') + '.xml', withResults(xml, results), [], true)
+  const results = JSON.parse(el('example-study')?.textContent ?? '{}') as RseeFileResults
+  const made = await take(L('Exemple d’étude', 'Example study') + '.xml', withResults(exampleFile(), results), [], true)
   if (made && made !== 'weather') enter(made)
 }
 /** Reads what was pasted, as if it came from a file. */

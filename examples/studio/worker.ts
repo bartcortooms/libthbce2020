@@ -2,7 +2,8 @@
 // time, the last one it calculated. What becomes of a result on screen is decided in store.ts.
 import { isShell } from '../../dist/index.js'
 import { createWorker } from '../studio-worker-factory.ts'
-import { declare, isExpanded, siteOfDeclaration } from './model.ts'
+import { isExpanded } from './compile.ts'
+import { declare, siteOfDeclaration } from './model.ts'
 import { figuresOf } from './figures.ts'
 import { remember } from './results.ts'
 import { L } from './i18n.ts'

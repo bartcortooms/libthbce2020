@@ -10,6 +10,7 @@ import { undecided } from '../examples/studio/own-range.ts'
 import { compared, write } from '../examples/studio/own.ts'
 import { snapshot } from '../examples/studio/studies.ts'
 import { rowOf } from '../examples/studio/tools.ts'
+import { cooled } from '../tests/rsee-homes.js'
 import { syntheticRsee } from '../tests/rsee-fixture.js'
 import { box, compass, home, opening, ring, room, zip } from '../tests/sweet-home-fixture.js'
 
@@ -395,6 +396,7 @@ describe('The files', () => {
       }, syntheticRsee())
       expect(cancelled).toEqual([true, true])
       await page.locator('.houseActs > summary', { hasText: 'etude.xml' }).waitFor()
+      await past(page)
       await calculated(page)
       expect(await page.locator('h1').innerText()).toMatch(/^Dans l’étude, Bbio est sous son plafond$/)
       expect(errors).toEqual([])
@@ -471,11 +473,21 @@ describe('The files', () => {
 
 const study = (name, options) => ({ name, mimeType: 'text/xml', buffer: Buffer.from(syntheticRsee(options)) })
 const command = (page, name) => page.getByRole('button', { name, exact: true }).click()
+/** Waits until a file is on the page, and goes on past what was read of a study, without an answer. */
+async function past(page) {
+  await page.waitForFunction(
+    () => !document.querySelector('#sheet').open || document.querySelector('#sheet [data-key="go-on"]')
+  )
+  const step = page.locator('#sheet [data-key="go-on"]')
+  if (!(await step.count())) return
+  await page.keyboard.press('Escape')
+  await page.waitForFunction(() => !document.querySelector('#sheet').open)
+}
 /** Opens files through the sheet and waits for the year of the last one. */
 async function open(page, files) {
   await toFiles(page)
   await page.locator('#open-file').setInputFiles(files)
-  await page.waitForFunction(() => !document.querySelector('#sheet').open)
+  await past(page)
   await calculated(page)
 }
 /** The other houses of the list, by name. */
@@ -624,7 +636,7 @@ describe('The example and the houses of the visitor', () => {
         await toFiles(page)
         await sound(page, 'open')
         await page.locator('#open-file').setInputFiles(study('une-etude-au-nom-vraiment-tres-long-pour-un-menu.xml'))
-        await page.waitForFunction(() => !document.querySelector('#sheet').open)
+        await past(page)
         await calculated(page)
         await sound(page, 'a long name ' + size)
         const before = await top(page, '#image')
@@ -728,6 +740,7 @@ describe('Opening', () => {
     await toFiles(page)
     await page.locator('#open-file').setInputFiles(study('lot.xml', { buildings: [{}, {}] }))
     await page.locator('.choices button').nth(1).click()
+    await past(page)
     await calculated(page)
     expect(await others(page)).toEqual(['La maison d’exemple'])
     // The other house of the file is one choice away, beside the picture.
@@ -735,6 +748,8 @@ describe('Opening', () => {
     expect(await which.inputValue()).toBe('1')
     await which.selectOption('0')
     await calculated(page)
+    // It has nothing to ask that the first one had not.
+    expect(await page.locator('#sheet').evaluate(sheet => sheet.open)).toBe(false)
     expect(await which.inputValue()).toBe('0')
     expect(await page.locator('#toast').isHidden()).toBe(true)
     expect(errors).toEqual([])
@@ -815,7 +830,7 @@ describe('A study that the visitor received', () => {
         const { page, errors, close } = await visit(size, language)
         await toFiles(page)
         await page.locator('#open-file').setInputFiles(whole)
-        await page.waitForFunction(() => !document.querySelector('#sheet').open)
+        await past(page)
         await calculated(page)
         const at = await top(page, '#year')
         // Ours stands beside it, under its own name.
@@ -840,41 +855,166 @@ describe('A study that the visitor received', () => {
           expect(over, key).toBeLessThanOrEqual(1)
           if (!isPhone(size[0])) expect(Math.abs((await top(page, '#year')) - at), key).toBeLessThanOrEqual(1)
         }
-        // Words over one another are not read.
-        await page.locator('#tab-dh').click()
-        const over = await page.locator('.heatScale > span').evaluateAll(nodes => {
-          const boxes = nodes.map(node => {
-            const range = document.createRange()
-            range.selectNodeContents(node)
-            return range.getBoundingClientRect()
-          })
-          return boxes.some((x, i) =>
-            boxes.some(
-              (y, j) => i < j && x.left < y.right && y.left < x.right && x.top < y.bottom - 2 && y.top < x.bottom - 2
-            )
-          )
-        })
-        expect(over).toBe(false)
         expect(errors).toEqual([])
         await close()
       })
-  it(
-    'says which figure its file does not hold, and gives the way to that of the example',
-    { timeout: 60000 },
-    async () => {
-      const { page, errors, close } = await visit(widths[2])
-      await open(page, study('bbio.xml'))
-      await page.locator('#tab-dh').click()
-      expect(await page.locator('.studyOnly h2').innerText()).toBe('Pas de DH dans ce fichier')
-      expect(await page.locator('.heatScale').count()).toBe(0)
-      await page.locator('[data-key="to-example"]').click()
-      await calculated(page)
-      expect(await headline(page)).toMatch(/^Sous ses plafonds/)
-      expect(await page.locator('#tab-dh').getAttribute('aria-selected')).toBe('true')
-      expect(errors).toEqual([])
-      await close()
-    }
-  )
+  it('says which figure its file does not hold, and why ours is not there either', { timeout: 60000 }, async () => {
+    const { page, errors, close } = await visit(widths[2])
+    await open(page, study('bbio.xml'))
+    await page.locator('#tab-dh').click()
+    expect(await page.locator('.studyOnly h2').innerText()).toBe('Pas de DH dans ce fichier')
+    expect(await page.locator('.studyOnly h3').innerText()).toMatch(/^Notre calcul ne donne pas de DH$/)
+    expect(await page.locator('.studyOnly .reasons li').count()).toBeGreaterThan(0)
+    // The way back to what was read of the file.
+    await page.locator('[data-key="to-report"]').click()
+    expect(await page.locator('#sheet h2, #sheet h1').first().innerText()).toBe('Ce qui a été lu dans l’étude')
+    expect(errors).toEqual([])
+    await close()
+  })
+  const equipped = {
+    full: true,
+    buildings: [{ exact: true, energy: true }]
+  }
+  // A shutter that is managed by itself, of which the file does not give the settings.
+  const asking = {
+    ...study('volets.xml', equipped),
+    buffer: Buffer.from(syntheticRsee(equipped).replace(/<Choix_PM_GPM>2</, '<Choix_PM_GPM>1<'))
+  }
+  for (const size of [widths[0], widths[2]])
+    for (const language of ['fr', 'en'])
+      it(
+        `${size[0]} px, ${language}: asks for the settings of its shutters, then draws its DH and its Cep`,
+        { timeout: 120000 },
+        async () => {
+          const { page, errors, close } = await visit(size, language)
+          await toFiles(page)
+          await page.locator('#open-file').setInputFiles(asking)
+          await page.locator('#sheet [data-key="go-on-without"]').waitFor()
+          await sound(page, 'the step')
+          expect(await page.locator('#sheet .rseeAuto').innerText()).toMatch(
+            { fr: /Ces valeurs sont supposées/, en: /These values are assumed/ }[language]
+          )
+          // Nothing is supposed before the visitor agrees to it.
+          await page.locator('#sheet [data-key="go-on-without"]').click()
+          await calculated(page)
+          await page.locator('#tab-dh').click()
+          expect(await page.locator('.twoBar').count()).toBe(1)
+          await sound(page, 'a question in the place of DH')
+          await page.locator('[data-key="to-answer"]').click()
+          await page.locator('[name="tophLimHighC"]').fill('20')
+          await page.locator('#sheet [data-key="go-on"]').click()
+          expect(await page.locator('#sheet .bad').first().innerText()).toMatch(/lux/)
+          await page.locator('[name="tophLimHighC"]').fill('27')
+          await page.locator('#sheet [data-key="go-on"]').click()
+          await calculated(page)
+          for (const [figure, printed] of [
+            ['dh', /600/],
+            ['cep', /[56]0[.,]0/]
+          ]) {
+            await page.locator('#tab-' + figure).click()
+            const two = await page.locator('.studyLead .twoBar').allInnerTexts()
+            expect(two[0], figure).toMatch(printed)
+            expect(two[0], figure).toMatch(/plafond|ceiling/)
+            // A ceiling is that of the file, and never stands at our own figure.
+            expect(two[1], figure).toMatch({ fr: /^Notre calcul/, en: /^Our calculation/ }[language])
+            expect(two.at(-1), figure).toMatch(/\d/)
+            expect(two.at(-1), figure).not.toMatch(/plafond|ceiling/)
+            // The file has a Cep of 60 and a Cep,nr of 50 under 55. The ceiling in the tab says which of the two it judges.
+            if (figure === 'cep' && isPhone(size[0]))
+              expect(await page.locator('#tab-cep .max').innerText()).toMatch(/^Cep,nr 50[.,]0 (sur|of) 55$/)
+            expect(await page.locator('.ours').innerText()).toMatch(
+              { fr: /réglages des volets donnés ici/, en: /shutter settings given here/ }[language]
+            )
+            // On a phone the band of hours is folded.
+            if (!isPhone(size[0])) expect(await page.locator('.strip').count(), figure).toBeGreaterThan(0)
+            await sound(page, figure)
+          }
+          expect(errors).toEqual([])
+          await close()
+        }
+      )
+  it('uses the answers for one house of a file for the next', { timeout: 120000 }, async () => {
+    const { page, errors, close } = await visit(widths[2])
+    const lot = {
+        full: true,
+        buildings: [
+          { exact: true, energy: true },
+          { exact: true, summer: true },
+          { exact: true, summer: true }
+        ]
+      },
+      which = page.locator('#aside [data-key="building"]'),
+      step = page.locator('#sheet [data-key="go-on"]')
+    await toFiles(page)
+    await page.locator('#open-file').setInputFiles({
+      ...study('lot.xml'),
+      buffer: Buffer.from(syntheticRsee(lot).replaceAll('<Choix_PM_GPM>2<', '<Choix_PM_GPM>1<'))
+    })
+    await page.locator('.choices button').first().click()
+    await page.locator('[name="tophLimHighC"]').fill('27')
+    await step.click()
+    await calculated(page)
+    // The next house has the settings. It opens the step for a Cep that cannot be calculated, which is new.
+    await which.selectOption('1')
+    await step.waitFor()
+    expect(await page.locator('[name="tophLimHighC"]').inputValue()).toBe('27')
+    await step.click()
+    await calculated(page)
+    // The third one has nothing new.
+    await which.selectOption('2')
+    await calculated(page)
+    expect(await page.locator('#sheet').evaluate(sheet => sheet.open)).toBe(false)
+    await page.locator('#tab-dh').click()
+    expect(await page.locator('.ours').innerText()).toMatch(/réglages des volets donnés ici/)
+    expect(await page.locator('.studyLead .twoBar').count()).toBe(2)
+    expect(errors).toEqual([])
+    await close()
+  })
+  for (const size of [widths[0], widths[2]])
+    it(
+      `${size[0]} px: asks for the date of the permit, and takes only one it has rules for`,
+      { timeout: 90000 },
+      async () => {
+        const { page, errors, close } = await visit(size)
+        await toFiles(page)
+        await page.locator('#open-file').setInputFiles({
+          ...study('permis.xml'),
+          buffer: Buffer.from(syntheticRsee(equipped).replace(/<Date_depot_PC>.*?<\/Date_depot_PC>/, ''))
+        })
+        const date = page.locator('[name="permit"]'),
+          step = page.locator('#sheet [data-key="go-on"]')
+        await date.waitFor()
+        expect(await date.inputValue()).toBe('2025-01-01')
+        await sound(page, 'the date of the permit')
+        await date.fill('2023-05-01')
+        await step.click()
+        expect(await page.locator('#sheet .bad').first().innerText()).toMatch(/2024/)
+        await date.fill('2025-06-15')
+        await step.click()
+        await calculated(page)
+        await page.locator('#tab-cep').click()
+        expect(await page.locator('.studyLead .twoBar').last().innerText()).toMatch(/^Notre calcul[\s\S]*\d/)
+        if (isPhone(size[0])) await openSettings(page)
+        await page.locator('[data-key="report"]:visible').first().click()
+        expect(await page.locator('.otherwise').first().innerText()).toMatch(/Date du permis\s+15\/06\/2025/)
+        expect(errors).toEqual([])
+        await close()
+      }
+    )
+  it('shows what an air conditioner uses, and no allowance for the summer', { timeout: 90000 }, async () => {
+    const { page, errors, close } = await visit(widths[2])
+    await toFiles(page)
+    await page.locator('#open-file').setInputFiles({ ...study('clim.xml'), buffer: Buffer.from(cooled()) })
+    await calculated(page)
+    await page.locator('#tab-cep').click()
+    await calculated(page)
+    expect(await page.locator('.sum').innerText()).toMatch(/froid/)
+    await page.locator('#tab-dh').click()
+    await calculated(page)
+    expect(await page.locator('.sum').innerText()).toMatch(/premier seuil 350/)
+    expect(errors).toEqual([])
+    await close()
+  })
   it('keeps the figures of the file under another climate', { timeout: 60000 }, async () => {
     const { page, close } = await visit(widths[2])
     await open(page, whole)
@@ -929,23 +1069,16 @@ describe('A study that the visitor received', () => {
       await calculated(page)
       expect(await page.locator('#verdict').innerText()).toMatch(/Exemple d’étude/)
       expect(await headline(page)).toMatch(/^Dans l’étude, /)
-      // Both come from the same calculation of the same envelope.
-      const [its, ours] = (await page.locator('.twoBar b').allInnerTexts()).map(text => Number(text.replace(',', '.')))
-      expect(Math.abs(its - ours)).toBeLessThan(0.02 * its)
-      // Its DH and its Cep are shown as blocks of one area: a length times a height is the figure, whatever the mix.
-      for (const [figure, count] of [
-        ['dh', 3],
-        ['cep', 2]
-      ]) {
+      // Both come from the same calculation of the same house. It has nothing to ask, so no step comes before it.
+      const same = async figure => {
+        const [its, ours] = await page.locator('.twoBar b').allInnerTexts()
+        expect(ours, figure).toBe(its)
+      }
+      await same('bbio')
+      for (const figure of ['dh', 'cep']) {
         await page.locator('#tab-' + figure).click()
-        const areas = await page.locator('.sameBlock i').evaluateAll(blocks =>
-          blocks.map(block => {
-            const { width, height } = block.getBoundingClientRect()
-            return width * height
-          })
-        )
-        expect(areas).toHaveLength(count)
-        for (const area of areas) expect(Math.abs(area / areas[0] - 1), figure).toBeLessThan(0.02)
+        await page.locator('.studyLead').waitFor()
+        await same(figure)
         await sound(page, 'the study, ' + figure)
       }
       await page.locator('#tab-bbio').click()
@@ -2385,6 +2518,7 @@ describe('Another house', () => {
       await page.evaluate(() => (window.mode = 'fail'))
       await toFiles(page)
       await page.locator('#open-file').setInputFiles(study('autre.xml'))
+      await past(page)
       await expect.poll(() => page.locator('.absent.first').innerText()).toContain('No memory left')
       await page.evaluate(() => (window.mode = ''))
       await page.locator('.absent.first .second').click()

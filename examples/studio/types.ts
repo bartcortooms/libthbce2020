@@ -15,8 +15,10 @@ import type {
   Report,
   RseeAutomaticProtection,
   RseeBuilding,
+  RseeEnergyNote,
   RseeImport,
-  ShapedHouse
+  ShapedHouse,
+  StudyDeclaration
 } from '../../dist/index.js'
 
 /** What `Object.entries` gives for an object whose keys are known. */
@@ -104,8 +106,8 @@ export type Setting = keyof Inputs
 /** The settings that are a number with a unit. */
 export type NumberSetting = { [Key in Setting]: Inputs[Key] extends number ? Key : never }[Setting]
 export type Patch = Partial<Inputs>
-/** What the library calculates: a house, or the envelope of one. */
-export type Declared = DesignInput | ShapedHouse | BioclimaticDeclaration
+/** What the library calculates: a house, the envelope of one, or an envelope with its equipment as an opened study has it. */
+export type Declared = DesignInput | ShapedHouse | BioclimaticDeclaration | StudyDeclaration
 /** A place, as the compact houses and the expanded studies write it. */
 export interface Site {
   climateZone?: Zone | undefined
@@ -319,17 +321,59 @@ export interface View {
   drawing: boolean
   sheet: Sheet
 }
+/** What the visitor supplied, which the file of a study does not hold. */
+export interface Supplied {
+  /** The control of its automatic shutters. */
+  settings?: RseeAutomaticProtection | undefined
+  /** The date of its permit, as YYYY-MM-DD. */
+  permit?: string | undefined
+}
+/** The equipment of a study, as far as the library reads it. */
+export interface StudyEquipment {
+  /** The envelope with what DH needs, or with what DH and Cep need. Nothing when neither can be calculated. */
+  declaration?: StudyDeclaration | undefined
+  /** Why there is no DH, and why there is no Cep. Empty for a figure that can be calculated. */
+  blocked: { dh: readonly RseeEnergyNote[]; cep: readonly RseeEnergyNote[] }
+  mapped: readonly RseeEnergyNote[]
+  approximated: readonly RseeEnergyNote[]
+  /** The machines that the file describes for this house, whether they are calculated or not. */
+  machines: readonly Machine[]
+  /** Whether the file gives a date of the permit. */
+  dated: boolean
+}
+/** What makes heat in a study, by the names of its file. */
+export type Machine =
+  | 'joule'
+  | 'stove'
+  | 'combustion'
+  | 'network'
+  | 'pump'
+  | 'pump-air'
+  | 'pump-both'
+  | 'water-joule'
+  | 'water-combustion'
+  | 'water-network'
+  | 'water-outdoor'
+  | 'water-extract'
+  | 'water-pump'
+  | 'solar'
 /**
  * An RSEE study as it was opened. `text` is the file: it stays in memory and is not found again after a reload.
- * `json` is the declaration made from it, which carries no trace of the results written in the file.
+ * `json` is the declaration that is calculated, which carries no trace of the results written in the file.
  */
-export interface OpenedStudy {
+export interface OpenedStudy extends Supplied {
   text: string | undefined
   buildings: readonly RseeBuilding[]
   position: number
-  settings: RseeAutomaticProtection | undefined
+  /** The envelope alone, with its report. */
   last: RseeImport
+  /** What was read of its equipment. A house kept by an earlier version of the page has none of it. */
+  equipment?: StudyEquipment | undefined
   json: string
+  /** What the visitor supplied for the houses of this file, also when this one has no use for it. */
+  answer?: Supplied | undefined
+  /** What the step has already said or asked of the houses of this file: see `topicsOf`. */
+  told?: readonly string[] | undefined
   /** The study that the page writes itself, to be tried without a file. */
   example?: boolean | undefined
 }

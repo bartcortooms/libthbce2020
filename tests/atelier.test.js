@@ -10,6 +10,7 @@ import {
   exampleGroundCooling,
   exampleHouse,
   importRsee,
+  inspectRsee,
   loadClimate,
   measureShape,
   rseeResults,
@@ -107,7 +108,19 @@ import { daysIn, legal, lengthOf, rowOf, rowsIn, startOf, sum } from '../example
 import { curvesOf, tooHot } from '../examples/studio/curves.ts'
 import { howFar, standOf } from '../examples/studio/estimate.ts'
 import { ceilingOn, figuresOf, indicators, tightest } from '../examples/studio/figures.ts'
+import { exampleFile } from '../examples/studio/example-file.ts'
 import { statement, withResults, writeStudy } from '../examples/studio/rsee.ts'
+import { cooled } from './rsee-homes.js'
+import { hasWords, otherwise, reasonsFor } from '../examples/studio/study-notes.ts'
+import {
+  assumedShutters,
+  hasNews,
+  hasToTell,
+  questionsOf as asksOf,
+  readHouse,
+  readNext,
+  standingOf
+} from '../examples/studio/study-read.ts'
 import { headlineOf, meaningOf, placeOf, pointsOf, printed, titleOf } from '../examples/studio/study-figures.ts'
 import { largestLoss, lossOf, readPart } from '../examples/studio/losses.ts'
 import { meetingPoints } from '../examples/studio/house-symbol.ts'
@@ -1895,20 +1908,21 @@ describe('Atelier palette', () => {
   })
 })
 
+const inBoth = say =>
+  ['fr', 'en'].map(code => {
+    vi.stubGlobal('document', { documentElement: {} })
+    try {
+      setLanguage(code)
+      return say()
+    } finally {
+      setLanguage('fr')
+      vi.unstubAllGlobals()
+    }
+  })
+
 describe('What a study says, in words', () => {
   const file = { bbio: 72, bbioMax: 75, dh: 600, dhMax: 1250, cep: 60, cepMax: 80, cepNr: 50, cepNrMax: 55 }
   /** Every wording, in both languages. */
-  const inBoth = say =>
-    ['fr', 'en'].map(code => {
-      vi.stubGlobal('document', { documentElement: {} })
-      try {
-        setLanguage(code)
-        return say()
-      } finally {
-        setLanguage('fr')
-        vi.unstubAllGlobals()
-      }
-    })
   it('has one sentence that is true for every set of figures', () => {
     expect(inBoth(() => headlineOf(file))).toEqual([
       'Dans l’étude, Bbio, DH, Cep et Cep,nr sont sous leurs plafonds',
@@ -1959,6 +1973,116 @@ describe('What a study says, in words', () => {
     const needs = { heatingKWhM2: 25, coolingKWhM2: 5, lightingKWhM2: 2.4 },
       { xml } = writeStudy(declare(exampleStudy))
     expect(rseeResults(withResults(xml, { ...file, ...needs }))).toEqual({ ...file, ...needs })
+  })
+})
+
+describe('What a study asks and what stops its figures', () => {
+  const opened = (xml, supplied) => readHouse(xml, inspectRsee(xml).buildings, 0, supplied),
+    equipped = { buildings: [{ exact: true, energy: true }] },
+    whole = syntheticRsee(equipped),
+    figures = study => ['bbio', 'dh', 'cep'].map(fig => standingOf(study, fig))
+  it('has all three figures of a file with the equipment that the library reads', () => {
+    const study = opened(whole)
+    expect(figures(study)).toEqual(['ready', 'ready', 'ready'])
+    expect(study.json).toContain('"scenario"')
+    expect(() => prepare(JSON.parse(study.json), teachingClimate(siteOf(JSON.parse(study.json))))).not.toThrow()
+  })
+  it('asks for the settings of automatic shutters, and counts on them only once they are given', () => {
+    const xml = whole.replace('<Choix_PM_GPM>2<', '<Choix_PM_GPM>1<'),
+      before = opened(xml)
+    expect(figures(before)).toEqual(['ready', 'asks', 'asks'])
+    expect(asksOf(before).pending).toBe(1)
+    expect(hasToTell(before)).toBe(true)
+    const after = opened(xml, { settings: assumedShutters })
+    expect(figures(after)).toEqual(['ready', 'ready', 'ready'])
+    expect(asksOf(after)).toMatchObject({ shutters: 1, pending: 0 })
+    expect(otherwise(after).find(({ code }) => code === 'AUTOMATIC_SETTINGS_SUPPLIED').how).toMatch(/26/)
+  })
+  it('asks for the date of the permit only where the file has none', () => {
+    const xml = whole.replace(/<Date_depot_PC>.*?<\/Date_depot_PC>/, ''),
+      before = opened(xml)
+    expect(asksOf(before).permit).toBe(true)
+    expect(asksOf(opened(whole)).permit).toBe(false)
+    expect(figures(before)).toEqual(['ready', 'ready', 'asks'])
+    expect(figures(opened(xml, { permit: '2025-01-01' }))).toEqual(['ready', 'ready', 'ready'])
+  })
+  it('names what stops a figure, in both languages, and asks nothing that would not help', () => {
+    const study = opened(syntheticRsee({ buildings: [{ exact: true, summer: true }] }))
+    expect(standingOf(study, 'dh')).toBe('ready')
+    expect(standingOf(study, 'cep')).toBe('blocked')
+    expect(asksOf(study).permit).toBe(false)
+    const [french, english] = inBoth(() => reasonsFor(study, 'cep'))
+    expect(french.length).toBeGreaterThan(0)
+    french.forEach((reason, i) => expect(reason.long).not.toBe(english[i].long))
+    const bare = opened(syntheticRsee())
+    expect(figures(bare).slice(1)).toEqual(['blocked', 'blocked'])
+    expect(reasonsFor(bare, 'dh').length).toBeGreaterThan(0)
+  })
+  it('carries the answers of one house over to the next of the same file', () => {
+    const file = (...buildings) => syntheticRsee({ buildings }).replaceAll('<Choix_PM_GPM>2<', '<Choix_PM_GPM>1<'),
+      warm = { exact: true, summer: true },
+      xml = file(warm, warm),
+      first = opened(xml),
+      settings = { ...assumedShutters, tophLimHighC: 27 },
+      answered = readNext(first, 0, { settings }),
+      second = readNext(answered, 1)
+    expect(asksOf(first).pending).toBe(1)
+    expect(second.settings).toEqual(settings)
+    expect(asksOf(second).pending).toBe(0)
+    expect(figures(second)).toEqual(['ready', 'ready', 'blocked'])
+    expect(hasNews(second)).toBe(false)
+    // Without an answer the next house has none either, and is not asked again.
+    const without = readNext(first, 1)
+    expect(without.settings).toBeUndefined()
+    expect(figures(without)[1]).toBe('asks')
+    expect(hasNews(without)).toBe(false)
+    // A Cep that cannot be calculated is news once, and after a house that had its own.
+    const mixed = readNext(opened(file({ exact: true, energy: true }, warm)), 0, { settings }),
+      other = readNext(mixed, 1)
+    expect(figures(mixed)).toEqual(['ready', 'ready', 'ready'])
+    expect(other.settings).toEqual(settings)
+    expect(hasNews(other)).toBe(true)
+    expect(hasNews(readNext(other, 1))).toBe(false)
+    // What was taken back stays so, and the same file opened again starts afresh.
+    expect(readNext(readNext(answered, 0, {}), 1).settings).toBeUndefined()
+    expect(opened(xml).settings).toBeUndefined()
+  })
+  it('names an answer only for a house that rests on it', () => {
+    const plain = readHouse(whole, inspectRsee(whole).buildings, 0, {
+      settings: assumedShutters,
+      permit: '2025-01-01'
+    })
+    expect([plain.settings, plain.permit]).toEqual([undefined, undefined])
+    expect(plain.answer.settings).toEqual(assumedShutters)
+  })
+  it('has words in both languages for every code of the import of equipment', () => {
+    const codes = ['summer', 'equipment'].flatMap(name =>
+      [
+        ...readFileSync(new URL(`../src/rsee-${name}.ts`, import.meta.url), 'utf8').matchAll(/^ {2}([A-Z_]+): ['"]/gm)
+      ].map(([, code]) => code)
+    )
+    expect(codes.length).toBeGreaterThan(40)
+    // The settings of the shutters are not a reason but a question of the step.
+    expect(codes.filter(code => !hasWords(code))).toEqual(['AUTOMATIC_SETTINGS'])
+  })
+  it('names an air-to-air machine, and what stops it', () => {
+    const ready = opened(cooled())
+    expect(figures(ready)).toEqual(['ready', 'ready', 'ready'])
+    expect(ready.equipment.machines).toEqual(['pump-air', 'joule', 'water-outdoor'])
+    expect(otherwise(ready).find(({ code }) => code === 'AIR_UNIT_ROOMS').figures).toEqual(['cep'])
+    // The method switches the cooling off for DH: that is no assumption of ours.
+    const ducted = opened(cooled().replaceAll('<Gest_vcv>0<', '<Gest_vcv>3<'))
+    expect(figures(ducted)).toEqual(['ready', 'ready', 'blocked'])
+    expect(otherwise(ducted).map(({ code }) => code)).not.toContain('COOLING_REPRESENTED')
+    expect(reasonsFor(ducted, 'cep')[0].long).toMatch(/sans gaines/)
+    // A machine that only heats is not read: the reason is how it is written, not that it is unknown.
+    const warm = opened(cooled().replace('<Is_Climatise>1<', '<Is_Climatise>0<'))
+    expect(reasonsFor(warm, 'cep')[0].long).toMatch(/pompe à chaleur air\/air.*une autre forme que celle que nous savons lire/)
+  })
+  it('has nothing to ask or to report of the example study', () => {
+    const study = opened(exampleFile())
+    expect(figures(study)).toEqual(['ready', 'ready', 'ready'])
+    expect(hasToTell(study)).toBe(false)
   })
 })
 

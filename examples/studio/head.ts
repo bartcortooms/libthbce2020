@@ -570,11 +570,16 @@ function standing(key: Figure, ends: Figures[], stand: Stand | undefined) {
 }
 /** The ceiling in two words, for a phone: without it a figure cannot be judged. The whole sentence is for who listens. */
 const ceiling = (key: Figure, ends: Figures[]) => {
-  const [{ key: by, limit }] = ranked(key, ends)
+  const [item] = ends,
+    [{ key: by, limit }] = ranked(key, ends),
+    // The tab shows Cep where wood or the file sets it apart from Cep,nr. The ceiling then says which value it judges.
+    apart = by !== key && !asOne(item)
   return h(
     'span.max',
     { 'aria-hidden': 'true' },
-    limit === undefined ? L('sans plafond', 'no ceiling') : L('plafond ', 'ceiling ') + n(limit, digits[by])
+    limit === undefined
+      ? L('sans plafond', 'no ceiling')
+      : (apart ? `Cep,nr ${between(ends, by)} ` + L('sur ', 'of ') : L('plafond ', 'ceiling ')) + n(limit, digits[by])
   )
 }
 /** Why a tab has no figure. */

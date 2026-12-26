@@ -67,7 +67,7 @@ export function natureOf({ inputs, start, study }: House) {
   const count = start ? changesBetween(start.inputs, inputs).length : 0
   const what =
     study?.json === inputs.json
-      ? L('Étude RE2020 · enveloppe, ', 'RE2020 study · envelope, ') + studySize(study)
+      ? L('Étude RE2020, ', 'RE2020 study, ') + studySize(study)
       : isDeclaration(inputs)
         ? L('Déclaration, ', 'Declaration, ') + placeOf(inputs)
         : isDescribed(inputs)

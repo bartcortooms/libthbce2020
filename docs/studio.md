@@ -500,7 +500,7 @@ When the unit gives less than 1.3 times that need, the method counts it for the 
 
 A file that cannot be opened is named, with the reason and what to do. Nothing on screen changes.
 
-**Voir une étude d’exemple · See an example study** opens an invented house, written as an RSEE by the page itself with the results of the Atelier. [What the page shows of a study](rsee.md#in-the-atelier): its three figures and ceilings, our calculation of the same envelope beside them, and what the house is made of.
+**Voir une étude d’exemple · See an example study** opens an invented house, written as an RSEE by the page itself with the results of the Atelier. [What the page shows of a study](rsee.md#in-the-atelier): its three figures and ceilings, our calculation of the same house beside them, and what the house is made of. A study of your own first shows what was read of it, and asks for the settings that its file does not hold.
 
 **The list of houses.** Over the headline stands the house that the page is about, with a small drawing of itself. It opens the list: the example first, apart, then **Vos maisons · Your houses**, the last one opened on top. Under them are the ways to one more: describe it, or open a file. Until the visitor has a house, an empty plot beside the example leads there directly.
 
