@@ -69,6 +69,75 @@ describe('the scale model', () => {
   })
 })
 
+describe('the junctions of a house', () => {
+  const kinds = ['wallFloor', 'wallRoof', 'intermediateFloor', 'outsideCorner', 'insideCorner', 'ridge', 'lowerWallRoof', 'roofStep',
+      'garageEdge', 'garageTop', 'garageCeilingEdge', 'partyWallCorner', 'partyWallRecess', 'partyWallStep'],
+    wide = 0.1,
+    seams = Object.fromEntries(kinds.map(kind => [kind, wide])),
+    block = (x0, y0, x1, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]],
+    /** The metres of each junction: the area of its strips over their width. */
+    metres = shape => {
+      const found = {}
+      for (const piece of modelOf({ windows: [], faces: [], rotation: 0, schematic: false, seams, ...shape }).pieces)
+        if (piece.stuff === 'seam') found[piece.id.slice(7)] = (found[piece.id.slice(7)] ?? 0) + areaOf(piece) / wide
+      return found
+    }
+  it('run round the floors, the roof and the corners of a house with an attic', () => {
+    // 10 × 8 m and 5.5 m high: 36 m round it, and four corners.
+    const shape = { footprint: block(0, 0, 10, 8), height: 5.5, floors: [2.8], ridge: 8.3, ridgeAxis: 'x', attic: true }
+    expect(metres(shape)).toEqual(near({ wallFloor: 36, wallRoof: 36, intermediateFloor: 36, outsideCorner: 4 * 5.5 }))
+  })
+  it('climb the gables of heated slopes and follow the ridge', () => {
+    // The slopes are 4 m wide and 3 m high, so 5 m long: 20 m of eaves, four slopes and 10 m of ridge.
+    const shape = { footprint: block(0, 0, 10, 8), height: 2.5, ridge: 5.5, ridgeAxis: 'x' }
+    expect(metres(shape)).toEqual(near({ wallFloor: 36, wallRoof: 20 + 4 * 5, ridge: 10, outsideCorner: 4 * 2.5 }))
+  })
+  it('have an inside corner in an L', () => {
+    const footprint = [[0, 0], [10, 0], [10, 4], [5, 4], [5, 9], [0, 9]],
+      found = { wallFloor: 38, wallRoof: 38, outsideCorner: 5 * 2.5, insideCorner: 2.5 }
+    expect(metres({ footprint, height: 2.5 })).toEqual(near(found))
+    expect(metres({ footprint, height: 2.5, ridge: 4, ridgeAxis: 'x', attic: true, pitch: 0.6 })).toEqual(near(found))
+  })
+  it('follow a smaller upper floor, a lower roof and rooms that stand over a garage', () => {
+    // The upper floor stands on the left 6 m of the 10. Its right wall, 8 m long, stands on the ceiling below.
+    const footprint = block(0, 0, 10, 8),
+      upper = { ...{ windows: [], faces: [], rotation: 0, schematic: false }, footprint: block(0, 0, 6, 8), height: 2.5, first: 4 },
+      ground = { wallFloor: 36, outsideCorner: 4 * 2.8 + 4 * 2.5 }
+    expect(metres({ footprint, height: 2.8, upper, lower: {} })).toEqual(
+      near({ ...ground, wallRoof: 28, intermediateFloor: 20, lowerWallRoof: 16, roofStep: 8 })
+    )
+    // A slope of 1 m up to the upper wall has its eaves of 8 m and two ends of 4 m.
+    expect(metres({ footprint, height: 2.8, upper, lower: { rise: 1 } })).toMatchObject(near({ lowerWallRoof: 16, roofStep: 8 }))
+    // 3 m further than the house: there its end and the last 3 m of both long walls stand over the garage.
+    const over = { ...upper, footprint: block(0, 0, 13, 8) }
+    expect(metres({ footprint, height: 2.8, upper: over })).toEqual(
+      near({ ...ground, wallRoof: 42, intermediateFloor: 28, garageCeilingEdge: 14 })
+    )
+  })
+  it('outline a garage on the wall, but not where it ends with that wall', () => {
+    // It stands from 0 to 5 m of a wall of 8 m, so one of its sides meets the wall away from a corner.
+    const garage = { corners: [[10, 0], [13, 0], [13, 5], [10, 5]], height: 2.2, slope: 0 },
+      found = metres({ footprint: block(0, 0, 10, 8), height: 2.8, garage })
+    expect(found).toMatchObject(near({ garageEdge: 2.2, garageTop: 5 }))
+  })
+  it('leave the wall of a joined house alone, and mark where that house ends', () => {
+    const footprint = block(0, 0, 10, 8),
+      joined = [1],
+      span = (from, to) => ({ footprint, height: 2.5, joined, joinedSpan: new Map([[1, [from, to]]]) })
+    expect(metres({ footprint, height: 2.5, joined })).toEqual(
+      near({ wallFloor: 28, wallRoof: 28, outsideCorner: 2 * 2.5, partyWallCorner: 2 * 2.5 })
+    )
+    // It stands 2 m back at one end, and 1 m past the other.
+    expect(metres(span(2, 9))).toEqual(
+      near({ wallFloor: 30, wallRoof: 30, outsideCorner: 3 * 2.5, partyWallRecess: 2.5, partyWallStep: 2.5 })
+    )
+  })
+  it('are drawn only where their values are known', () => {
+    const { pieces } = model('house')
+    expect(pieces.filter(({ stuff }) => stuff === 'seam')).toEqual([])
+  })
+})
+
 describe('a wall that a joined house covers in part', () => {
   // The east gable of 8 m: 2.5 m high at its corners and 4.5 m in the middle, so it climbs 0.5 m for each metre.
   const plain = massing(declare({ ...defaults, example: 'house' })),

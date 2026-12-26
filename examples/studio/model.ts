@@ -258,6 +258,28 @@ export interface Screen {
   leaves?: { fromHour: number; toHour: number }
 }
 /** What a house looks like. With a `ridge` it has a gable; `attic` says that the space under it is not heated. */
+/**
+ * The junctions that can be drawn, by the names of the library. `garageTop` and `sunspaceTop` are the edge of their roof on
+ * the wall of the house, where the calculation has one: not where it meets a floor or a ceiling.
+ */
+export type Seam =
+  | 'wallFloor'
+  | 'wallRoof'
+  | 'intermediateFloor'
+  | 'outsideCorner'
+  | 'insideCorner'
+  | 'ridge'
+  | 'lowerWallRoof'
+  | 'roofStep'
+  | 'garageEdge'
+  | 'garageTop'
+  | 'garageCeilingEdge'
+  | 'sunspaceEdge'
+  | 'sunspaceTop'
+  | 'partyWallCorner'
+  | 'partyWallRecess'
+  | 'partyWallStep'
+export type Seams = Partial<Record<Seam, number>>
 export interface Massing {
   footprint: Point[]
   faces: string[]
@@ -278,6 +300,8 @@ export interface Massing {
   pitch?: number
   /** Every window has a roller shutter. */
   shutters?: boolean
+  /** How wide a strip of window loses as much as each junction, in metres. Without it no junction is drawn. */
+  seams?: Seams
   /** The colours that somebody chose, of the walls, of the roof and of a lower flat roof. */
   tones?: { wall?: Colour; roof?: Colour; low?: Colour }
   /** Edges against a heated neighbour: they lose no heat. */

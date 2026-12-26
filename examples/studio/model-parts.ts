@@ -21,6 +21,7 @@ import { wingsOf } from './model.ts'
 import { along, inside, lengthOf, next, outward, prev } from './plan-house.ts'
 import { stepsOf, turns } from './plan-upper.ts'
 import { banksOf } from './soil.ts'
+import { putSeams } from './model-seams.ts'
 import type { Corner } from './house-measures.ts'
 import { edgeOf, type Bay, type Door, type Massing, type Point, type Screen, type Skylight } from './model.ts'
 import type { Floor } from './plan-house.ts'
@@ -30,7 +31,7 @@ export type Vec = [x: number, y: number, z: number]
  * What a piece is made of. A `face` and a `glass` take the colour of what they lose; the others are white card, whatever
  * the house loses.
  */
-export type Stuff = 'face' | 'glass' | 'trim' | 'reveal' | 'frame' | 'shutter' | 'door' | 'neutral' | 'soil'
+export type Stuff = 'face' | 'glass' | 'trim' | 'reveal' | 'frame' | 'shutter' | 'door' | 'neutral' | 'soil' | 'seam'
 export interface Piece {
   /** The part of the house, such as `wall:0` or `window:3`. Without one the piece cannot be pointed at. */
   id: string | undefined
@@ -131,7 +132,7 @@ const stubsOf = ({ beside = [] }: Massing) =>
     ]
   })
 
-const lerp = (a: Point, b: Point, t: number): Point => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]
+export const lerp = (a: Point, b: Point, t: number): Point => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]
 const at = ([x, y]: Point, z: number): Vec => [x, y, z]
 const minus = (a: Vec, b: Vec): Vec => [a[0] - b[0], a[1] - b[1], a[2] - b[2]]
 const cross = (a: Vec, b: Vec): Vec => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]
@@ -154,7 +155,7 @@ const up: Vec = [0, 0, 1],
   down: Vec = [0, 0, -1]
 
 /** Everything that stands up from one outline to another height. */
-class Bench {
+export class Bench {
   pieces: Piece[] = []
   courses: Course[] = []
   add(id: string | undefined, stuff: Stuff, points: Vec[], way: Vec, more: Partial<Piece> = {}) {
@@ -285,7 +286,11 @@ function putDoors(bench: Bench, doors: Door[] = [], a: Point, b: Point, edge: nu
 }
 type Stretch = readonly [from: number, to: number]
 /** The stretches of a wall that stand outdoors, and those that a joined house covers. */
-function partsOf({ joined, joinedSpan }: Massing, edge: number, length: number): [open: Stretch[], covered: Stretch[]] {
+export function partsOf(
+  { joined, joinedSpan }: Massing,
+  edge: number,
+  length: number
+): [open: Stretch[], covered: Stretch[]] {
   if (!joined?.includes(edge)) return [[[0, length]], []]
   const [start, end] = joinedSpan?.get(edge) ?? [0, length],
     [from, to] = [Math.max(0, start), Math.min(length, end)],
@@ -642,6 +647,7 @@ export function modelOf(massing: Massing): Model {
     putVolume(bench, above, height)
     putRoof(bench, above, height)
   } else putRoof(bench, massing, 0)
+  putSeams(bench, massing)
   if (garage) putGarage(bench, massing)
   if (massing.sunspace) putSunspace(bench, massing)
   for (const pergola of massing.pergolas ?? []) putPergola(bench, pergola)
