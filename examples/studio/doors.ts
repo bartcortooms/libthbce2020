@@ -1,7 +1,7 @@
 // The doors in the picture of a house: the entrance door of a plan, and the one of its garage, which the page places. They
 // are only looked at. The calculation spreads the entrance door over the walls (own-house.ts), so a wall keeps its whole
 // area here too, and the door is laid on it.
-import { normal, polygonArea } from './house-scene.ts'
+import { normal, polygonArea } from './house-measures.ts'
 import type { Door, Massing, Point } from './model.ts'
 
 /** The leaves of a door, one above the other: one for people, four panels for a car. In metres along the edge and up. */
