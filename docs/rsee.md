@@ -282,10 +282,11 @@ The day on which cooling starts ([#68](https://github.com/bartcortooms/libthbce2
 
 Two rows of houses, each written as one zone and one group, were compared with their files for Bbio, DH and Cep. The studies are not public, so this is in words.
 
-- **Bbio, Cep and lighting are close.** Heating is slightly below the file in the winter months, as for the houses below.
-- **The cooling surplus of the Bbio sits in May and June**, in which the files need no cooling at all ([#67](https://github.com/bartcortooms/libthbce2020/issues/67), [#68](https://github.com/bartcortooms/libthbce2020/issues/68)).
-- **DH depends strongly on how far the windows open.** These files mark the opening ratio as a default. With the number written beside that mark DH is clearly higher here, and with the value of Tableau 44 it is close ([#270](https://github.com/bartcortooms/libthbce2020/pull/270)).
-- **Hot water needs slightly more energy here.** The electric element in the tank does more of the work, and the heat pump less. The cause is not isolated.
+- **Bbio, Cep and lighting are close.** Heating is slightly below the file in every winter month. Air transfer between storeys accounts for it: with it the winter months of the Bbio agree ([#64](https://github.com/bartcortooms/libthbce2020/issues/64)).
+- **The cooling surplus of the Bbio sits in May and June**, in which the files need no cooling at all. It goes away when windows may also open outside the cooling season ([#67](https://github.com/bartcortooms/libthbce2020/issues/67)).
+- **Air inlets do not count in these files.** In a rough trial that counts them in the Bbio, heating is far above the file. That supports [AMB-165](choices-envelope.md) and does not replace the reasons from the text.
+- **DH depends strongly on how far the windows open.** These files mark the opening ratio as a default. With the number written beside that mark DH is clearly higher here, and with the value of Tableau 44 it is close ([#270](https://github.com/bartcortooms/libthbce2020/pull/270)). With our [hypotheses](comfort-comparison.md) for the sun on walls and thermal bridges added, it is lower than the files.
+- **Hot water needs slightly more energy here.** The electric element in the tank does more of the work, and the heat pump less. Whether the hours of its programme are named after their start or their end has an effect of that size. The library takes the start, as p. 1112 says. One row fits the end and the other lies between, so this does not settle it.
 
 ### Houses from two public tender dossiers
 
