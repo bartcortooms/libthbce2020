@@ -1,8 +1,8 @@
-// What a reload finds again: the open houses of this tab, kept by the browser until the tab closes. Weather files and
-// the original XML of a study are never written. When the storage is full or refused the page works without it, and
-// says what a reload would lose.
+// The houses that the browser keeps. The list of the visitor's houses stays on this device, for every tab and the next visit.
+// What is on screen, with the example, is kept for this tab alone. Weather files and the original XML of a study are never
+// written. When the storage is full or refused the page works without it, and says what a reload would lose.
 import { changesBetween } from './changes.ts'
-import { state, draw, holdsWork, onTwoPlaces, openHouses, reopen } from './store.ts'
+import { state, draw, holdsWork, opening, openHouses, renumbered, reopen, takeIn } from './store.ts'
 import { contentOf, jsonOf } from './rsee.ts'
 import { untouched } from './houses.ts'
 import { readStudy, snapshot } from './studies.ts'
@@ -10,6 +10,8 @@ import type { House, OpenedStudy, Origin, Setting, Trial } from './types.ts'
 import type { Study } from './studies.ts'
 
 const key = 'atelier.session',
+  /** The list of the visitor's houses. */
+  shelf = 'atelier.houses',
   format = 1
 /** A house as it is written: the format of a saved file, and what its study said. */
 interface Written {
@@ -20,6 +22,9 @@ interface Written {
   saved: Study
   study?: Omit<OpenedStudy, 'text' | 'json'>
   brief?: House['brief']
+  used?: number | undefined
+  given?: string | undefined
+  nth?: number | undefined
   start?: string | undefined
   mark?: string | undefined
   /** The change on trial, with the house it is tried on: it comes back as a question, not as a change that was kept. */
@@ -31,26 +36,37 @@ interface Session {
   link: string
   house: number
   houses: Written[]
-  /** What was replaced and can still be taken back. */
+  /** What an earlier version of the page had replaced. */
   replaced?: Written[]
 }
+interface Shelf {
+  format: typeof format
+  houses: Written[]
+}
 
-function write({
-  id,
-  origin,
-  name,
-  content,
-  inputs,
-  before,
-  from,
-  study,
-  brief,
-  trial,
-  start: first,
-  saved: mark
-}: House): Written {
+type Look = Pick<typeof state, 'fig' | 'near' | 'hour' | 'period'>
+function write(
+  {
+    id,
+    origin,
+    name,
+    used,
+    given,
+    nth,
+    content,
+    inputs,
+    before,
+    from,
+    study,
+    brief,
+    trial,
+    start: first,
+    saved: mark
+  }: House,
+  { fig, near, hour, period }: Look
+): Written {
   const start = trial?.origin.before ?? trial?.origin.from ?? before ?? from,
-    { fig, near, hour, period } = state
+    label = { id, origin, name, used, given, nth }
   const written = (house: Pick<House, 'inputs'>, reference?: Pick<House, 'inputs'>) =>
     snapshot(false, {
       inputs: house.inputs,
@@ -62,13 +78,11 @@ function write({
     })
   const saved = written({ inputs }, start),
     tried = trial && { setting: trial.setting, on: written({ inputs: trial.from }) }
-  if (!study) return { id, origin, name, content, saved, start: first, mark, trial: tried, brief }
+  if (!study) return { ...label, content, saved, start: first, mark, trial: tried, brief }
   const { buildings, position, settings, last, example } = study
   // The declaration is written once: the content is made from it again.
   return {
-    id,
-    origin,
-    name,
+    ...label,
     saved,
     start: first,
     mark,
@@ -88,15 +102,27 @@ function readTrial({ setting, on }: NonNullable<Written['trial']>, { current, re
     origin: { inputs: from, files: {}, run: undefined, before: undefined, from: earlier }
   }
 }
-function read({ id, origin, name, content = '', saved, study, brief, start, mark, trial: tried }: Written): House {
+function read({
+  id,
+  origin,
+  name,
+  used,
+  given,
+  nth,
+  content = '',
+  saved,
+  study,
+  brief,
+  start,
+  mark,
+  trial: tried
+}: Written): House {
   const now = readStudy(saved, false),
     { current, reference } = now,
     trial = tried && readTrial(tried, now),
     opened = study && { ...study, text: undefined, json: jsonOf(study.last.declaration) }
   return {
-    id,
-    origin,
-    name,
+    ...{ id, origin, name, used, given, nth },
     content: opened ? contentOf(opened) : content,
     study: opened,
     brief,
@@ -109,29 +135,85 @@ function read({ id, origin, name, content = '', saved, study, brief, start, mark
   }
 }
 
+// ---- The list
+/** What this tab last read or wrote of each house: only what differs from it is written, so that two tabs can both write. */
+const known = new Map<number, string>()
+/** On the list no house says what was on screen: that is of a tab. */
+const listed = (house: House) => write(house, opening)
+const onShelf = (): Written[] => {
+  const list = JSON.parse(localStorage.getItem(shelf) ?? 'null') as Shelf | null
+  return list?.format === format ? list.houses : []
+}
+/** A house that cannot be read stays where it is, for a version of the page that can. */
+const readAll = (list: readonly Written[]) =>
+  list.flatMap(item => {
+    try {
+      return [read(item)]
+    } catch {
+      return []
+    }
+  })
+/** Writes what changed on the list in this tab. Throws when the browser does not take it. */
+function keepList(houses: readonly House[]) {
+  const now = new Map(houses.map(house => [house.id, listed(house)])),
+    text = new Map([...now].map(([id, item]) => [id, JSON.stringify(item)])),
+    changed = [...now.values()].filter(({ id }) => known.get(id) !== text.get(id)),
+    gone = [...known.keys()].filter(id => !now.has(id))
+  if (!changed.length && !gone.length) return
+  const mine = new Set([...changed.map(({ id }) => id), ...gone]),
+    rest = onShelf().filter(({ id }) => !mine.has(id)),
+    next: Shelf = { format, houses: [...rest, ...changed] }
+  if (next.houses.length) localStorage.setItem(shelf, JSON.stringify(next))
+  else localStorage.removeItem(shelf)
+  known.clear()
+  for (const [id, item] of text) known.set(id, item)
+}
+/** What another tab did to the list. */
+function follow() {
+  try {
+    const list = onShelf(),
+      there = new Set(list.map(({ id }) => id)),
+      gone = [...known.keys()].filter(id => !there.has(id)),
+      houses = readAll(list).filter(house => known.get(house.id) !== JSON.stringify(listed(house)))
+    if (!gone.length && !houses.length) return
+    takeIn(houses, gone)
+    for (const id of gone) if (id !== state.house) known.delete(id)
+    for (const house of houses) if (house.id !== state.house) known.set(house.id, JSON.stringify(listed(house)))
+    draw()
+  } catch {
+    /* it stays as it is here */
+  }
+}
+
 /** Writes the houses down. Gives what it had to leave out. */
 function keep(): typeof state.unkept {
-  const houses = openHouses(),
-    work = houses.some(holdsWork) ? 'all' : ''
+  // A trial whose year is not there yet leaves no trace, here as in `openHouses`.
+  const { trial } = state,
+    asked = trial?.stage === 'done' ? trial : undefined,
+    houses = openHouses().map(house => (house.id === state.house ? { ...house, trial: asked } : house)),
+    own = houses.filter(({ id }) => id)
+  let list = true
   try {
-    if (houses.length === 1 && untouched(houses[0]) && !state.told) {
+    keepList(own)
+  } catch {
+    list = false
+  }
+  try {
+    // Nothing to find again: the page opens as it does for anybody.
+    if (!own.length && untouched(houses.find(({ id }) => !id)!)) {
       sessionStorage.removeItem(key)
       return ''
     }
-    // A trial whose year is not there yet leaves no trace, here as in `openHouses`.
-    const { trial } = state,
-      asked = trial?.stage === 'done' ? trial : undefined,
-      written = houses.map(house => write(house.id === state.house ? { ...house, trial: asked } : house)),
-      session: Session = { format, link: location.hash, house: state.house, houses: written },
-      replaced = state.told?.what === 'replaced' ? state.told.houses.map(write) : []
-    try {
-      sessionStorage.setItem(key, JSON.stringify({ ...session, replaced }))
-      return ''
-    } catch {
-      // Too much to write: the two houses come first.
-      sessionStorage.setItem(key, JSON.stringify(session))
-      return replaced.length ? 'replaced' : ''
-    }
+    // Where there is no list, this tab keeps them all.
+    const here = houses.filter(({ id }) => !list || !id || id === state.house),
+      session: Session = {
+        format,
+        link: location.hash,
+        house: state.house,
+        houses: here.map(house => write(house, state))
+      }
+    sessionStorage.setItem(key, JSON.stringify(session))
+    return ''
   } catch {
     // An older copy would bring back a house that has changed since.
     try {
@@ -139,7 +221,8 @@ function keep(): typeof state.unkept {
     } catch {
       /* there is no storage at all */
     }
-    return work
+    // On the list a house is safe, but for the example, which has no place there.
+    return houses.some(house => holdsWork(house) && !(list && house.id)) ? 'all' : ''
   }
 }
 /** Nothing is lost without a word: see the note in houses.ts. */
@@ -156,6 +239,9 @@ export const keepLater = () => {
   timer = setTimeout(keepOrSay, 400)
 }
 export function keepOnLeaving() {
+  addEventListener('storage', event => {
+    if (event.key === shelf) follow()
+  })
   addEventListener('pagehide', keep)
   // The browser asks before it lets go of a house that is written nowhere.
   addEventListener('beforeunload', event => {
@@ -163,24 +249,33 @@ export function keepOnLeaving() {
   })
 }
 
+/** Puts the list of the visitor's houses beside the example. */
+function restoreList() {
+  try {
+    const houses = readAll(onShelf())
+    for (const house of houses) known.set(house.id, JSON.stringify(listed(house)))
+    takeIn(houses)
+  } catch {
+    /* there is no list */
+  }
+}
 /**
- * Brings the houses of this tab back, also those of an earlier version of the page, which kept a list of any length.
- * Gives the link they came from, or nothing when there is nothing to find. */
+ * Brings back the list, and what was on screen in this tab. Gives the link that the tab came from, or nothing when it is
+ * a new one.
+ */
 export function restoreSession() {
+  restoreList()
   try {
     const session = JSON.parse(sessionStorage.getItem(key) ?? 'null') as Session | null
     if (session?.format !== format) return
     const now = session.houses.find(({ id }) => id === session.house)
     if (!now) return
-    const { houses, house, left } = onTwoPlaces(session.houses.map(read), session.house),
-      replaced = (session.replaced ?? []).map(read)
-    const { figure, near, hour, period = 'year' } = now.saved
+    const { houses, house } = renumbered([...session.houses, ...(session.replaced ?? [])].map(read), session.house),
+      here = new Set(houses.map(({ id }) => id)),
+      { figure, near, hour, period = 'year' } = now.saved
     Object.assign(state, { fig: figure, near, hour: hour ?? undefined, period })
-    reopen(houses, house)
-    state.told =
-      left.length + replaced.length
-        ? { what: 'replaced', houses: [...left, ...replaced], quiet: !left.length }
-        : { what: 'restored' }
+    reopen([...houses, ...state.houses.filter(({ id }) => !here.has(id))], house)
+    state.told = { what: 'restored' }
     return session.link
   } catch {
     return

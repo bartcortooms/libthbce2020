@@ -112,10 +112,11 @@ async function toFiles(page) {
 async function toHouses(page) {
   if (await page.locator('#aside .close:visible').count()) await page.locator('#aside .close').click()
 }
-/** What can be done with the house of the visitor. */
+/** The list of houses, with what can be done with the one on screen. */
 async function openHouses(page) {
   await toHouses(page)
   if (!(await page.locator('.houseActs[open]').count())) await page.locator('.houseActs summary').click()
+  await page.locator('.houseList').waitFor()
 }
 async function fromMenu(page, key) {
   await openHouses(page)
@@ -377,7 +378,7 @@ describe('The files', () => {
         )
       }, syntheticRsee())
       expect(cancelled).toEqual([true, true])
-      await page.locator('.houses [aria-pressed="true"]', { hasText: 'etude.xml' }).waitFor()
+      await page.locator('.houseActs > summary', { hasText: 'etude.xml' }).waitFor()
       await calculated(page)
       expect(await page.locator('h1').innerText()).toMatch(/^Dans l’étude, Bbio est sous son plafond$/)
       expect(errors).toEqual([])
@@ -448,13 +449,17 @@ async function open(page, files) {
   await page.waitForFunction(() => !document.querySelector('#sheet').open)
   await calculated(page)
 }
-/** The way to the other house, in words. Nothing when there is one house. */
-const elsewhere = '.houses [data-key^="house-"][aria-pressed="false"]'
-const other = async page =>
-  (await page.locator(elsewhere).count()) ? page.locator(elsewhere + ' b').textContent() : ''
+/** The other houses of the list, by name. */
+const elsewhere = '.houseItem:not([aria-current])'
+const others = async page => {
+  await openHouses(page)
+  const names = await page.locator(elsewhere + ' b').allTextContents()
+  await page.keyboard.press('Escape')
+  return names
+}
 const swap = async page => {
-  await toHouses(page)
-  await page.locator(elsewhere).click()
+  await openHouses(page)
+  await page.locator(elsewhere).first().click()
   await calculated(page)
 }
 const headline = page => page.locator('#headline').innerText()
@@ -471,23 +476,23 @@ const year = (name, rows = 8760, warm = 10) => ({
   )
 })
 
-describe('The example and the house of the visitor', () => {
+describe('The example and the houses of the visitor', () => {
   it('each keeps its changes, its comparison and its year', { timeout: 120000 }, async () => {
     const { page, errors, close } = await visit(widths[2])
-    expect(await other(page)).toBe('')
+    expect(await others(page)).toEqual([])
     await choose(page, 'wall', 0)
     const mine = await value(page)
     await open(page, study('une.xml'))
     expect(await focused(page)).toBe('headline')
     expect(await headline(page)).toMatch(/^Dans l’étude, Bbio est sous/)
     expect(await page.locator('#aside .ofStudy').innerText()).toMatch(/une\.xml/)
-    expect(await other(page)).toBe('L’exemple')
-    // One step: the change is still on trial there, and nothing is calculated again.
+    expect(await others(page)).toEqual(['L’exemple modifié'])
+    // The change: the change is still on trial there, and nothing is calculated again.
     await swap(page)
     expect(await value(page)).toBe(mine)
     expect(await page.locator('.trial').count()).toBe(1)
     expect(await focused(page)).toBe('headline')
-    expect(await other(page)).toBe('une.xml')
+    expect(await others(page)).toEqual(['une.xml'])
     // The same study is not opened twice.
     await open(page, study('une.xml'))
     expect(await headline(page)).toMatch(/^Dans l’étude, Bbio est sous/)
@@ -496,35 +501,56 @@ describe('The example and the house of the visitor', () => {
     await close()
   })
 
-  it('another house takes the place of the one before, which can be taken back', { timeout: 120000 }, async () => {
+  it('any number of houses stand in a list, and can be named, removed and put back', { timeout: 120000 }, async () => {
     const { page, errors, close } = await visit(widths[2])
     // Three houses one after the other, each with an answer of its own.
     for (const width of ['14', '15', '16']) {
-      if (width !== '14') await page.locator('[data-key="described"]').click()
       await fromMenu(page, 'entry')
       await page.locator('#own-width').fill(width)
       await page.locator('#own-width').press('Tab')
-      await calculated(page)
-    }
-    const widthNow = () => page.locator('#own-width').inputValue()
-    await page.locator('[data-key="described"]').click()
-    expect(await other(page)).toBe('L’exemple')
-    // Asked again and again, each of them comes back.
-    const found = []
-    for (let i = 0; i < 3; i++) {
-      await fromMenu(page, 'take-back')
-      await calculated(page)
-      await fromMenu(page, 'own')
-      found.push(await widthNow())
       await page.locator('[data-key="described"]').click()
     }
-    expect(found.toSorted()).toEqual(['14', '15', '16'])
-    // The note of a replacement undoes it, also when the visitor was elsewhere meanwhile.
-    await open(page, study('une.xml'))
-    expect(await page.locator('#toast').innerText()).toMatch(/Votre maison d’avant \([\s\S]+a été remplacée/)
+    // The last one that was on screen comes first, under the example.
+    expect(await others(page)).toEqual(['La maison d’exemple', 'Votre maison 2', 'Votre maison'])
+    const widthOf = async name => {
+      await openHouses(page)
+      await page.locator('.houseItem', { hasText: name }).last().click()
+      await fromMenu(page, 'own')
+      const width = await page.locator('#own-width').inputValue()
+      await page.locator('[data-key="described"]').click()
+      return width
+    }
+    expect(await widthOf('Votre maison 2')).toBe('15')
+    await fromMenu(page, 'house-rename')
+    await page.locator('#house-name').fill('Au bord du canal')
+    await page.locator('#house-name').press('Enter')
+    expect(await page.locator('.houseActs > summary b').innerText()).toBe('Au bord du canal')
+    await page.keyboard.press('Escape')
+    // Escape in the box leaves the name, and the list open.
+    await fromMenu(page, 'house-rename')
+    await page.locator('#house-name').fill('Autre')
+    await page.locator('#house-name').press('Escape')
+    expect(await page.locator('.houseActs > summary b').innerText()).toBe('Au bord du canal')
+    expect(await page.locator('.houseActs[open]').count()).toBe(1)
+    // The house on screen goes: the example takes its place, until that is undone.
+    await page.locator('.ownHouses li.on .close').click()
+    expect(await page.locator('.houseActs > summary b').innerText()).toBe('L’exemple')
+    expect(await page.locator('#toast').innerText()).toMatch(/Retirée de la liste\s: Au bord du canal/)
     await page.getByRole('button', { name: 'Annuler', exact: true }).click()
-    await calculated(page)
-    expect(await headline(page)).toMatch(/^Trop tôt pour dire /)
+    expect(await widthOf('Au bord du canal')).toBe('15')
+    expect((await others(page)).toSorted()).toEqual(['La maison d’exemple', 'Votre maison', 'Votre maison 3'])
+    // Another tab has the same list. What it removes goes here too.
+    await page.waitForTimeout(700)
+    const tab = await page.context().newPage()
+    await tab.goto(address)
+    await openHouses(tab)
+    expect(await tab.locator('.ownHouses b').allTextContents()).toEqual([
+      'Au bord du canal',
+      'Votre maison 3',
+      'Votre maison'
+    ])
+    await tab.locator('.ownHouses li', { hasText: 'Votre maison 3' }).locator('.close').click()
+    await expect.poll(() => others(page)).toEqual(['La maison d’exemple', 'Votre maison'])
     expect(errors).toEqual([])
     await close()
   })
@@ -599,7 +625,7 @@ describe('Opening', () => {
     await sound(page, 'refused')
     await page.keyboard.press('Escape')
     expect(await value(page)).toBe(before)
-    expect(await other(page)).toBe('')
+    expect(await others(page)).toEqual([])
     expect(errors).toEqual([])
     await close()
   })
@@ -636,12 +662,12 @@ describe('Opening', () => {
     await page.locator('#open-file').setInputFiles(study('lot.xml', { buildings: [{}, {}] }))
     await page.getByRole('heading', { name: 'Quelle maison ouvrir ?' }).waitFor()
     await page.keyboard.press('Escape')
-    expect(await other(page)).toBe('')
+    expect(await others(page)).toEqual([])
     await toFiles(page)
     await page.locator('#open-file').setInputFiles(study('lot.xml', { buildings: [{}, {}] }))
     await page.locator('.choices button').nth(1).click()
     await calculated(page)
-    expect(await other(page)).toBe('L’exemple')
+    expect(await others(page)).toEqual(['La maison d’exemple'])
     // The other house of the file is one choice away, beside the picture.
     const which = page.locator('#aside [data-key="building"]')
     expect(await which.inputValue()).toBe('1')
@@ -1045,7 +1071,7 @@ describe('The visitor’s own house', () => {
     await goOn(page)
     expect(await page.locator('.changes').count()).toBe(0)
     await page.locator('[data-key="described"]').click()
-    expect(await other(page)).toBe('L’exemple')
+    expect(await others(page)).toEqual(['La maison d’exemple'])
     // One answer of its own: the place. The rest is counted as assumed.
     await fromMenu(page, 'own')
     expect(await page.locator('.ownHead').innerText()).toMatch(/\d+ valeurs supposées/)
@@ -1692,7 +1718,9 @@ describe('The example', () => {
         await acts('start-from')
         await calculated(page)
         expect(await value(page)).toBe(first)
-        expect(await page.locator('.houses [aria-pressed="true"]').getAttribute('data-key')).toBe('house-mine')
+        expect(await page.locator('.houseActs > summary b').innerText()).toBe(
+          { fr: 'Votre maison', en: 'Your house' }[language]
+        )
         expect(await page.locator('h1').innerText()).not.toBe(verdict)
         expect(errors).toEqual([])
         await close()
@@ -1854,7 +1882,7 @@ describe('A reload', () => {
     expect(errors).toEqual([])
     await close()
   })
-  it('finds the houses again in this tab, and only there', { timeout: 120000 }, async () => {
+  it('finds the changed example again in this tab, and the list in every tab', { timeout: 120000 }, async () => {
     const { page, errors, close } = await visit(widths[2])
     await choose(page, 'wall', 0)
     const mine = await value(page)
@@ -1863,9 +1891,11 @@ describe('A reload', () => {
     await page.reload()
     await calculated(page)
     expect(await value(page)).toBe(read)
-    expect(await page.locator('#toast').innerText()).toMatch(/ont été retrouvés/)
+    expect(await page.locator('#toast').innerText()).toMatch(/a été retrouvée/)
     // The original file is not kept, what it said is.
-    expect(await page.evaluate(() => JSON.stringify(sessionStorage))).not.toMatch(/Entree_Projet/)
+    expect(await page.evaluate(() => JSON.stringify([{ ...sessionStorage }, { ...localStorage }]))).not.toMatch(
+      /Entree_Projet/
+    )
     expect(await page.locator('.twoBars').innerText()).toMatch(/72,0/)
     await swap(page)
     expect(await value(page)).toBe(mine)
@@ -1873,7 +1903,8 @@ describe('A reload', () => {
     const tab = await page.context().newPage()
     await tab.goto(address)
     await calculated(tab)
-    expect(await other(tab)).toBe('')
+    // Another tab has the list, and the example as it opens.
+    expect(await others(tab)).toEqual(['une.xml'])
     expect(errors).toEqual([])
     await close()
   })
@@ -1914,7 +1945,7 @@ describe('A reload', () => {
       const saved = { name: 'gardee.json', mimeType: 'application/json', buffer: await readFile(await file.path()) }
       await page.reload()
       await calculated(page)
-      expect(await other(page)).toBe('')
+      expect(await others(page)).toEqual([])
       await open(page, saved)
       await fromMenu(page, 'own')
       expect(await page.locator('#own-width').inputValue()).toBe('14')
@@ -1938,14 +1969,17 @@ describe('A reload', () => {
         house: 4,
         houses: [example, { ...one, id: 2 }, { ...one, id: 4, name: 'deux.xml' }]
       })
-      addEventListener('pagehide', () => sessionStorage.setItem('atelier.session', window.before))
+      addEventListener('pagehide', () => {
+        sessionStorage.setItem('atelier.session', window.before)
+        localStorage.removeItem('atelier.houses')
+      })
     })
     await page.reload()
     await calculated(page)
     expect(await page.locator('.ofStudy').innerText()).toContain('deux.xml')
-    expect(await other(page)).toBe('L’exemple')
-    expect(await page.locator('#toast').innerText()).toMatch(/Votre maison d’avant/)
-    await page.getByRole('button', { name: 'Annuler', exact: true }).click()
+    expect(await others(page)).toEqual(['L’exemple modifié', 'une.xml'])
+    await openHouses(page)
+    await page.locator('.houseItem', { hasText: 'une.xml' }).click()
     await calculated(page)
     expect(await page.locator('.ofStudy').innerText()).toContain('une.xml')
     expect(errors).toEqual([])
@@ -2411,7 +2445,7 @@ describe('The house of the visitor', () => {
     expect(await page.locator('.houseActs[open]').count()).toBe(0)
     await close()
   })
-  it('stands next to the example, each drawn as it is and named in full', { timeout: 120000 }, async () => {
+  it('is drawn as it is and named in full, as the example is', { timeout: 120000 }, async () => {
     for (const width of widths)
       for (const language of ['fr', 'en']) {
         const { page, errors, close } = await visit(width, language),
@@ -2420,17 +2454,18 @@ describe('The house of the visitor', () => {
             page.evaluate(() =>
               [
                 document.documentElement.scrollWidth > document.documentElement.clientWidth ? 'the page' : '',
-                ...[...document.querySelectorAll('.houses > button :is(b, small)')]
+                ...[...document.querySelectorAll('.houses > button :is(b, small), .houseActs > summary :is(b, small)')]
                   .filter(node => node.scrollWidth > node.clientWidth)
                   .map(node => node.textContent)
               ].filter(Boolean)
             )
         expect(await cut(), [width, language].join()).toEqual([])
+        const first = await lines('houses')
         await fromMenu(page, 'entry')
-        const before = await lines('house-mine')
-        expect(before).not.toBe(await lines('house-example'))
+        const before = await lines('houses')
+        expect(before).not.toBe(first)
         await page.locator('#own-storeys').selectOption({ index: 1 })
-        await expect.poll(() => lines('house-mine')).not.toBe(before)
+        await expect.poll(() => lines('houses')).not.toBe(before)
         expect(await cut(), [width, language].join()).toEqual([])
         expect(errors).toEqual([])
         await close()
@@ -3797,7 +3832,7 @@ describe('A phone gives its height to the picture', () => {
     const { page, close } = await visit(widths[0])
     await pickSetting(page, true, 'wall', 0)
     await openHouses(page)
-    for (const item of await page.locator('.houses .item').all())
+    for (const item of await page.locator('.houseList :is(button, .link)').all())
       expect((await item.boundingBox()).height, await item.innerText()).toBeGreaterThanOrEqual(44)
     await page.keyboard.press('Escape')
     const small = await page.evaluate(() => {
@@ -3986,7 +4021,7 @@ describe('A house drawn in Sweet Home 3D', () => {
     expect(await page.locator('[data-key="draw-plan"]').innerText()).toBe('Dessiner le plan')
     await close()
   })
-  it('takes the place of a described house, which can be taken back', { timeout: 120000 }, async () => {
+  it('stands in the list beside a described house, which stays as it was', { timeout: 120000 }, async () => {
     const { page, close } = await visit(widths[2])
     await fromMenu(page, 'entry')
     await page.locator('#own-storeys').selectOption({ index: 1 })
@@ -3994,8 +4029,12 @@ describe('A house drawn in Sweet Home 3D', () => {
     await toFiles(page)
     await page.locator('#open-file').setInputFiles(house(''))
     await page.locator('.planBrief').waitFor()
-    await page.locator('#toast button.link').click()
+    expect(await others(page)).toEqual(['La maison d’exemple', 'Votre maison'])
+    await openHouses(page)
+    await page.locator('.ownHouses .houseItem', { hasText: 'Votre maison' }).last().click()
     expect(await page.locator('.planBrief').count()).toBe(0)
+    await fromMenu(page, 'own')
+    expect(await page.locator('#own-storeys').evaluate(node => node.selectedIndex)).toBe(1)
     await close()
   })
   it('reads the file again for an answer, but not over a plan that was changed', { timeout: 120000 }, async () => {

@@ -1,13 +1,25 @@
-// The two houses in words: their names, what they are, the menu that leads from one to the other and to one's own, and the
-// notes in the corner when one was replaced, found again or cannot be kept.
+// The houses in words: their names, what they are, the list of them, and the notes in the corner when one was removed, found
+// again or cannot be kept.
 import { example, isExample } from './example-house.ts'
 import { el } from './dom.ts'
-import { h, show as put } from './live.ts'
-import { cross, menu } from './controls.ts'
-import type { Item } from './controls.ts'
+import { useEffect, useRef, useState } from 'preact/hooks'
+import { h, part, show as put } from './live.ts'
+import { cross } from './controls.ts'
 import type { Child } from './dom.ts'
 import { L, n } from './i18n.ts'
-import { adopt, state, go, draw, hush, show, putBack, onScreen, openHouses } from './store.ts'
+import {
+  state,
+  go,
+  draw,
+  freshExample,
+  hush,
+  show,
+  putBack,
+  onScreen,
+  openHouses,
+  removeHouse,
+  rename
+} from './store.ts'
 import { changesBetween } from './changes.ts'
 import { declare, defaults, houses, siteOfDeclaration } from './model.ts'
 import { cityOf } from './weather.ts'
@@ -23,26 +35,30 @@ import type { House, Inputs, Site } from './types.ts'
 export const untouched = ({ inputs, before, from }: House) =>
   !before && !from && !changesBetween(example, inputs).length
 export const nameOf = (house: House) =>
-  house.origin === 'described'
-    ? L('Votre maison', 'Your house')
-    : house.origin !== 'own'
-      ? house.name
-      : !isExample(house.inputs)
-        ? L('Un exemple d’avant', 'An earlier example')
-        : untouched(house)
-          ? L('La maison d’exemple', 'The example house')
-          : L('L’exemple modifié', 'The changed example')
+  house.given
+    ? house.given
+    : house.origin === 'described'
+      ? L('Votre maison', 'Your house') + ((house.nth ?? 1) > 1 ? ' ' + house.nth : '')
+      : house.origin !== 'own'
+        ? house.name
+        : !isExample(house.inputs)
+          ? L('Un exemple d’avant', 'An earlier example')
+          : untouched(house)
+            ? L('La maison d’exemple', 'The example house')
+            : L('L’exemple modifié', 'The changed example')
 /** The way back to a house, named after it. */
 export const backTo = (house: House) =>
-  house.origin === 'described'
-    ? L('Revenir à votre maison', 'Back to your house')
-    : house.origin === 'link'
-      ? L('Revenir à la maison du lien', 'Back to the house of the link')
-      : house.origin !== 'own'
-        ? L('Revenir à ', 'Back to ') + nameOf(house)
-        : untouched(house)
-          ? L('Revenir à l’exemple', 'Back to the example')
-          : L('Revenir à l’exemple modifié', 'Back to the changed example')
+  house.given
+    ? L(`Revenir à « ${house.given} »`, `Back to “${house.given}”`)
+    : house.origin === 'described' && (house.nth ?? 1) < 2
+      ? L('Revenir à votre maison', 'Back to your house')
+      : house.origin === 'link'
+        ? L('Revenir à la maison du lien', 'Back to the house of the link')
+        : house.origin !== 'own'
+          ? L('Revenir à ', 'Back to ') + nameOf(house)
+          : untouched(house)
+            ? L('Revenir à l’exemple', 'Back to the example')
+            : L('Revenir à l’exemple modifié', 'Back to the changed example')
 
 export const placeOf = (inputs: Inputs) => {
   const site = siteOfDeclaration(declare(inputs)) as Site
@@ -78,7 +94,9 @@ const plainName = (text: string) =>
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '')
 /** The start of a file name. It says which house, and never repeats the name of a client's file. */
-export function fileNameOf({ inputs, study }: House) {
+export function fileNameOf({ inputs, study, given }: House) {
+  // A name that the visitor gave is theirs to put on a file.
+  if (given && plainName(given)) return 'atelier-' + plainName(given)
   const zone = placeOf(inputs).replace('zone ', '')
   if (study)
     return (
@@ -126,78 +144,15 @@ export const entrySheet = (): Child => [
 ]
 const way = (title: string, words: string, button: Child) =>
   h('div.way', h('div.wayText', h('h3', title), h('p', words)), h('div.wayButtons', button))
-/** The house before the last one that was opened, for whoever wants it back. */
-function tookPlace(): Item[] {
-  const { told } = state,
-    left = told?.what === 'replaced' ? told.houses[0] : undefined
-  if (!left) return []
-  return [
-    {
-      key: 'take-back',
-      name: left.id
-        ? L('Reprendre celle d’avant', 'Take back the previous one')
-        : L('Reprendre l’exemple modifié', 'Take back the changed example'),
-      words: natureOf(left),
-      act() {
-        putBack()
-        toHeadline()
-      }
-    }
-  ]
-}
-/** The example as it opens. What was changed in it can be taken back. */
-function openExample() {
-  adopt({ origin: 'own', name: '', content: '', inputs: { ...example }, files: {} })
-  toHeadline()
-}
-/** What can be done with the house of the visitor, and the way back to the example as it was. */
-function actions(mine: boolean): Item[] {
-  const items: Item[] = [
-    {
-      key: 'entry',
-      name: mine
-        ? L('Décrire une autre maison', 'Describe another house')
-        : L('Décrire votre maison', 'Describe your house'),
-      words: mine
-        ? L('Elle prend la place de la vôtre', 'It takes the place of yours')
-        : L('Ses mesures, et ce que vous en savez', 'Its measurements, and what you know of it'),
-      act: describeNew
-    },
-    {
-      key: 'own-file',
-      name: L('Ouvrir une étude RE2020', 'Open an RE2020 study'),
-      words: L('Le fichier RSEE, ou un plan Sweet Home 3D', 'The RSEE file, or a Sweet Home 3D plan'),
-      act: () => go({ sheet: 'open' })
-    },
-    ...(openHouses().some(house => !house.id && !untouched(house))
-      ? [
-          {
-            key: 'example-again',
-            name: L('Reprendre l’exemple du début', 'Take the example from the start'),
-            words: L('Une maison à étage de 105 m²', 'A two-storey house of 105 m²'),
-            act: openExample
-          }
-        ]
-      : []),
-    ...tookPlace()
-  ]
-  if (state.inputs.example === 'mine' && !state.describing)
-    items.unshift({
-      key: 'own',
-      name: isExample(state.inputs)
-        ? L('Changer son plan', 'Change its plan')
-        : L('Modifier la description', 'Edit the description'),
-      act: openMine
-    })
-  return items
-}
 /** The name of a house beside its drawing, where a few letters fit. */
 const shortName = (house: House) =>
-  house.origin === 'own'
-    ? L('L’exemple', 'The example')
-    : house.origin === 'link'
-      ? L('Maison du lien', 'House of the link')
-      : nameOf(house)
+  house.given
+    ? house.given
+    : house.origin === 'own'
+      ? L('L’exemple', 'The example')
+      : house.origin === 'link'
+        ? L('Maison du lien', 'House of the link')
+        : nameOf(house)
 /** What tells it from the other: what was changed, or its place and size. */
 function shortNature({ inputs, before, from, study }: House) {
   if (study?.json === inputs.json) return L('étude RE2020', 'RE2020 study')
@@ -209,36 +164,190 @@ function shortNature({ inputs, before, from, study }: House) {
     ? L('modifié', 'changed')
     : L('à ', 'in ') + cityOf(inputs.zone)
 }
-/**
- * Which house the page is about, over all that is said of it: the example and that of the visitor, each with its own
- * drawing. The place of the visitor's is there before the house is. What can be done with it is behind the arrow.
- */
-export function houseSwitch() {
-  const open = openHouses(),
-    here = onScreen().id,
-    mine = !alone(),
-    place = (house: House) => {
-      const chosen = house.id === here
-      return h(
-        'button',
-        {
-          type: 'button',
-          'data-key': 'house-' + (house.id ? 'mine' : 'example'),
-          'aria-pressed': String(chosen),
-          title: nameOf(house) + L(' : ', ': ') + natureOf(house),
-          onclick: () => (chosen ? undefined : reach(house.id))
-        },
-        portrait(house.inputs),
-        h('span', h('b', shortName(house)), h('small', shortNature(house)))
-      )
-    }
+/** The box for a new name, in the place of the old one. Enter or leaving it takes the name, Escape leaves it as it was. */
+const Naming = ({ house, done }: { house: House; done: () => void }) => {
+  const box = useRef<HTMLInputElement>(null)
+  useEffect(() => box.current?.select(), [])
   return h(
+    'form.naming',
+    {
+      onsubmit: (event: Event) => {
+        event.preventDefault()
+        rename(house.id, box.current?.value ?? '')
+        done()
+      }
+    },
+    h('input#house-name', {
+      ref: box,
+      type: 'text',
+      maxlength: 60,
+      autocomplete: 'off',
+      'aria-label': L('Le nom de cette maison', 'The name of this house'),
+      placeholder: nameOf({ ...house, given: undefined }),
+      value: house.given ?? nameOf(house),
+      onkeydown: (event: KeyboardEvent) => {
+        if (event.key !== 'Escape') return
+        event.stopPropagation()
+        done()
+      }
+    }),
+    h('button.second', { type: 'submit', 'data-key': 'house-named' }, L('Renommer', 'Rename'))
+  )
+}
+/** The list, built when it is open: every house has its drawing. */
+const HouseList = ({ close }: { close: () => void }) => {
+  const [naming, name] = useState(false),
+    here = onScreen().id,
+    all = openHouses(),
+    first = all.find(({ id }) => !id)!,
+    own = all.filter(({ id }) => id).sort((a, b) => (b.used ?? 0) - (a.used ?? 0)),
+    act = (then: () => void) => () => {
+      close()
+      then()
+    },
+    small = (key: string, words: string, then: () => void) =>
+      h('button.link', { type: 'button', 'data-key': key, onclick: then }, words),
+    /** What can be done with the house on screen stands under it. */
+    acts = (house: House) =>
+      house.id !== here
+        ? null
+        : naming
+          ? part(Naming, { house, done: () => name(false) })
+          : h(
+              'div.houseMore',
+              state.inputs.example === 'mine' && !state.describing
+                ? small(
+                    'own',
+                    isExample(state.inputs)
+                      ? L('Changer son plan', 'Change its plan')
+                      : L('Modifier la description', 'Edit the description'),
+                    act(openMine)
+                  )
+                : null,
+              house.id ? small('house-rename', L('Renommer', 'Rename'), () => name(true)) : null
+            ),
+    row = (house: House) =>
+      h(
+        'li',
+        { key: String(house.id), class: house.id === here ? 'on' : '' },
+        h(
+          'button.houseItem',
+          {
+            type: 'button',
+            'data-key': 'house-' + (house.id || 'example'),
+            'aria-current': house.id === here ? 'true' : undefined,
+            onclick: act(() => (house.id === here ? undefined : reach(house.id)))
+          },
+          portrait(house.inputs),
+          h(
+            'span',
+            h('b', nameOf(house)),
+            h('small', house.inputs.example === 'mine' ? measureOf(house.inputs) : natureOf(house))
+          )
+        ),
+        house.id
+          ? h(
+              'button.close',
+              {
+                type: 'button',
+                'data-key': 'remove-' + house.id,
+                'aria-label': L('Retirer de la liste : ', 'Remove from the list: ') + nameOf(house),
+                title: L('Retirer de la liste', 'Remove from the list'),
+                onclick: () => removeHouse(house.id)
+              },
+              '✕'
+            )
+          : null,
+        acts(house),
+        house.id || untouched(house)
+          ? null
+          : h(
+              'div.houseMore',
+              small(
+                'example-again',
+                L('Reprendre du début', 'Start it again'),
+                act(() => {
+                  freshExample()
+                  toHeadline()
+                })
+              )
+            )
+      )
+  return h(
+    'div.menu.houseList',
+    h('ul', { 'aria-label': L('L’exemple', 'The example') }, row(first)),
+    own.length ? h('h3#own-houses', L('Vos maisons', 'Your houses')) : null,
+    own.length ? h('ul.ownHouses', { 'aria-labelledby': 'own-houses' }, own.map(row)) : null,
+    h(
+      'div.houseNew',
+      h(
+        'button.item',
+        { type: 'button', 'data-key': 'entry', onclick: act(describeNew) },
+        h(
+          'b',
+          own.length
+            ? L('Décrire une autre maison', 'Describe another house')
+            : L('Décrire votre maison', 'Describe your house')
+        ),
+        h('small', L('Ses mesures, et ce que vous en savez', 'Its measurements, and what you know of it'))
+      ),
+      h(
+        'button.item',
+        { type: 'button', 'data-key': 'own-file', onclick: act(() => go({ sheet: 'open' })) },
+        h('b', L('Ouvrir un fichier', 'Open a file')),
+        h('small', L('Une étude RE2020, une maison enregistrée ou un plan', 'An RE2020 study, a saved house or a plan'))
+      )
+    ),
+    own.length
+      ? h(
+          'p.planNote',
+          L(
+            'La liste reste dans ce navigateur, sur cet appareil. Rien n’est envoyé.',
+            'The list stays in this browser, on this device. Nothing is sent.'
+          )
+        )
+      : null
+  )
+}
+/** The house on screen, which opens the list of all of them. */
+const HouseMenu = () => {
+  const [open, turn] = useState(false),
+    box = useRef<HTMLDetailsElement>(null),
+    house = openHouses().find(({ id }) => id === state.house)!
+  return h(
+    'details.pop.menuBox.houseActs',
+    { ref: box, ontoggle: (event: Event) => turn((event.currentTarget as HTMLDetailsElement).open) },
+    h(
+      'summary',
+      { 'data-key': 'houses', title: nameOf(house) + L(' : ', ': ') + natureOf(house) },
+      portrait(house.inputs),
+      h(
+        'span',
+        h('span.unseen', L('La maison : ', 'The house: ')),
+        h('b', shortName(house)),
+        h('small', shortNature(house))
+      )
+    ),
+    open
+      ? part(HouseList, {
+          close() {
+            box.current?.removeAttribute('open')
+          }
+        })
+      : null
+  )
+}
+/**
+ * Which house the page is about, over all that is said of it. It opens the list. Until the visitor has a house of their own,
+ * the place for it is beside it.
+ */
+export const houseSwitch = () =>
+  h(
     'div.houses',
     { role: 'group', 'aria-label': L('La maison', 'The house') },
-    open.map(place),
-    mine
-      ? null
-      : h(
+    part(HouseMenu, { key: 'houses' }),
+    alone()
+      ? h(
           'button',
           {
             type: 'button',
@@ -248,15 +357,9 @@ export function houseSwitch() {
           },
           plot(),
           h('span', h('b', L('Votre maison', 'Your house')), h('small', L('à décrire', 'to describe')))
-        ),
-    menu(
-      'houses',
-      'houseActs',
-      h('span.unseen', L('Votre maison : que faire', 'Your house: what to do')),
-      actions(mine)
-    )
+        )
+      : null
   )
-}
 
 /** Notes in the corner, over the page: they move nothing. */
 export function renderToast() {
@@ -279,35 +382,28 @@ const note = (words: Child, close: () => void, act?: [words: string, act: () => 
       L('Fermer ce message', 'Close this message')
     )
   )
-/** What was replaced, with the way back, or that a reload found the houses again. It stays until something else happens. */
+/** What was removed, with the way back, or that a reload found the houses again. It stays until something else happens. */
 function toldNote() {
   const { told } = state
-  if (!told || (told.what === 'replaced' && told.quiet)) return null
+  if (!told) return null
   if (told.what === 'restored')
     return note(
-      state.houses.length > 1
-        ? L(
-            'Page rechargée : votre maison et l’exemple ont été retrouvés.',
-            'Page reloaded: your house and the example were found again.'
-          )
+      state.house
+        ? L('Page rechargée : votre maison a été retrouvée.', 'Page reloaded: your house was found again.')
         : L('Page rechargée : vos changements ont été retrouvés.', 'Page reloaded: your changes were found again.'),
       hush
     )
-  const [house] = told.houses
+  const { house } = told
   return note(
     house.id
-      ? [
-          L('Votre maison d’avant (', 'Your previous house ('),
-          natureOf(house),
-          L(') a été remplacée.', ') was replaced.')
-        ]
-      : L('L’exemple, avec vos changements, a été remplacé.', 'The example, with your changes, was replaced.'),
+      ? [L('Retirée de la liste : ', 'Removed from the list: '), h('b', nameOf(house)), '.']
+      : L('L’exemple est repris du début, sans vos changements.', 'The example starts again, without your changes.'),
     hush,
     [
       L('Annuler', 'Undo'),
       () => {
         putBack()
-        toHeadline()
+        if (told.shown) toHeadline()
       }
     ]
   )
@@ -320,16 +416,11 @@ function unkeptNote() {
   if (!unkept) heard = ''
   if (!unkept || unkept === heard) return null
   return note(
-    unkept === 'all'
-      ? L(
-          'Votre navigateur ne peut rien garder ici : si la page se recharge ou se ferme, votre maison est perdue. Enregistrez-la dans un fichier.',
-          'Your browser cannot keep anything here: if the page reloads or closes, your house is lost. Save it to a file.'
-        )
-      : L(
-          'Il n’y a plus de place pour garder la maison remplacée : si la page se recharge, elle est perdue. Reprenez-la et enregistrez-la si vous y tenez.',
-          'There is no room left to keep the replaced house: if the page reloads, it is lost. Take it back and save it if you need it.'
-        ),
+    L(
+      'Votre navigateur ne peut rien garder ici : si la page se recharge ou se ferme, votre maison est perdue. Enregistrez-la dans un fichier.',
+      'Your browser cannot keep anything here: if the page reloads or closes, your house is lost. Save it to a file.'
+    ),
     () => (heard = unkept),
-    unkept === 'all' ? [L('Enregistrer', 'Save'), () => go({ sheet: 'save' })] : undefined
+    [L('Enregistrer', 'Save'), () => go({ sheet: 'save' })]
   )
 }

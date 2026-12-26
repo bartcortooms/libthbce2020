@@ -317,7 +317,7 @@ Refused, with the reason: an upper floor over the open air, soil above the ceili
 
 **Ouvrir un plan Sweet Home 3D · Open a Sweet Home 3D plan** stands beside **Dessiner le plan · Draw the plan**. The file can also be dropped on the page, or chosen where a [study is opened](#opening-and-saving). It serves someone who has drawn their house already, and would not draw it twice. The file is read in the browser and sent nowhere.
 
-The house takes the place of the one that was described, which can be taken back, and opens on its plan. Beside the plan, **Lu dans votre fichier · Read from your file** says in short lines what was simplified or left out, with its size. Then it asks what only the visitor knows:
+The house joins the list and opens on its plan. Beside the plan, **Lu dans votre fichier · Read from your file** says in short lines what was simplified or left out, with its size. Then it asks what only the visitor knows:
 
 - which side of the drawing is the front, and where it looks. The plan turns so that the front is at the bottom. A direction in degrees is that of a compass, from the north
 - whether a closed space without a room is in the house, and whether the upper floor is under the slopes of the roof. The answer reads the plan again. It is refused once the plan was changed by hand, because the change would be lost
@@ -479,9 +479,11 @@ A file that cannot be opened is named, with the reason and what to do. Nothing o
 
 **Voir une étude d’exemple · See an example study** opens an invented house, written as an RSEE by the page itself with the results of the Atelier. [What the page shows of a study](rsee.md#in-the-atelier): its three figures and ceilings, our calculation of the same envelope beside them, and what the house is made of.
 
-**The example and one house of yours.** The page holds these two. Each keeps its own changes, trial and weather. The page is about one of them at a time: the two stand side by side over the headline, and one is pressed to go to it. Each has a small drawing of itself, made from its own walls, roof and windows, so it changes with the house; what is assumed has grey lines. A study has no shape and gets a plain outline. The place of the visitor's house is there before the house is, as an empty plot. The arrow beside them has what can be done: describe a house, edit its description, open a study, or take back the house that was replaced. The settings are only those of the house on screen. Houses are not compared with each other: a comparison is one house before and after a change.
+**The list of houses.** Over the headline stands the house that the page is about, with a small drawing of itself. It opens the list: the example first, apart, then **Vos maisons · Your houses**, the last one opened on top. Under them are the ways to one more: describe it, or open a file. Until the visitor has a house, an empty plot beside the example leads there directly.
 
-Another description, study, declaration or file takes the place of your house. A file or link that holds a changed example takes the place of the example. When what stood there is in no file, the page says so and **Annuler · Undo** brings it back. Later it is still there, under the settings: **Reprendre celle d’avant · Take back the previous one**, which goes through all of them when there are several.
+Every house keeps its own changes, trial and weather, and opening one never takes the place of another. Its drawing is made from its own walls, roof and windows, so it changes with the house. A study has no shape and gets a plain outline. Under the house on screen stand **Modifier la description · Edit the description** and **Renommer · Rename**. Without a name described houses are “Votre maison”, “Votre maison 2” and so on, and a file has its own name. A name that the visitor gave is also in the name of a saved file. ✕ takes a house off the list, and **Annuler · Undo** puts it back while the note stands. The example cannot be removed. Once it is changed, **Reprendre du début · Start it again** gives it back as it opens.
+
+A link or a file that holds a changed example is a house of its own. The same file, left as it was, is not opened twice. Beyond thirty houses, those that were opened longest ago leave the list, but never one with a name or with changes that are in no file. The settings are only those of the house on screen. Houses are not compared with each other: a comparison is one house before and after a change.
 
 **Enregistrer · Save** keeps the house on screen or sends it:
 
@@ -491,9 +493,11 @@ Another description, study, declaration or file takes the place of your house. A
 
 The record of one hour is saved where it is read, in the calculation of that hour.
 
-**After a reload** both houses are found again, with those that were replaced. A change on trial is still on trial. The browser keeps them for this tab only, until it is closed. Weather files and the original XML are not kept: the comparison and the report of a study are, but choosing another of its buildings needs the file again. A tab that was open on an earlier version of the page, with a longer list of houses, keeps the one on screen and offers the others in the same way.
+**After a reload**, and on a next visit, the list is there again. The browser keeps it on the device, for every tab, and sends nothing. So somebody else with the same browser sees it too: ✕ removes a house. What one tab changes or removes is followed by the others, except for the house that they have on screen. When two tabs change the same house, the last change is kept. A new tab opens the example, or the house of its link. A reload also finds the changes of the example, the house on screen and its trial, which belong to that tab.
 
-When the browser refuses to keep anything, or has no room left, a note says that a reload would lose the house and leads to the file. It stays until the house is in a file or the note is closed, and the browser asks before the page is left. When only the replaced houses do not fit, the note says that.
+Weather files and the original XML are not kept: the comparison and the report of a study are, but choosing another of its buildings needs the file again. A tab that was open on an earlier version of the page keeps its houses, also those that had been replaced.
+
+When there is no room for the list, the tab keeps its houses until it is closed. When the browser refuses that too, a note says that a reload would lose the house and leads to the file. It stays until the house is in a file or the note is closed, and the browser asks before the page is left.
 
 ## Weather and records
 

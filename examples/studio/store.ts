@@ -363,7 +363,7 @@ export function fromHere() {
   Object.assign(state, { before: undefined, side: 'after', delta: false })
   draw()
 }
-// ---- Two houses at most: the example with its changes (0), and the visitor's own (1).
+// ---- The houses: the example with its changes (0), and those of the visitor, as many as they open.
 export const onScreen = () => state.houses.find(house => house.id === state.house)!
 /** The house on screen as it stands, without the year of another one. */
 function present(): House {
@@ -399,7 +399,7 @@ const park = () => state.houses.map(house => (house.id === state.house ? parked(
 let earlier: number | undefined
 export const houseBefore = () =>
   base && !state.trial ? state.houses.find(house => house.id === earlier && house.id !== state.house) : undefined
-/** Puts the other house on screen as it was left. */
+/** Puts another house on screen as it was left. */
 export function show(id: number) {
   const house = state.houses.find(item => item.id === id)
   if (!house) return
@@ -411,6 +411,7 @@ export function show(id: number) {
 function put(house: House) {
   const { id, inputs, files, run, before, from, trial } = house
   stop()
+  state.houses = state.houses.map(item => (item.id === id ? { ...item, used: Date.now() } : item))
   Object.assign(state, {
     house: id,
     inputs,
@@ -425,8 +426,7 @@ function put(house: House) {
     busy: false,
     error: '',
     notice: '',
-    // What was replaced can be taken back for as long as its note stands.
-    told: state.told?.what === 'replaced' ? { ...state.told, quiet: true } : undefined
+    told: undefined
   })
   if (run) {
     state.run = run
@@ -460,77 +460,128 @@ export const holdsWork = (house: House) => {
 }
 const firstMark = markOf(state.houses[0])
 state.houses[0].start = firstMark
-/** A house of the page is the example, wherever it was opened from. */
-const asExample = { origin: 'own', name: '', content: '', study: undefined, start: firstMark } as const
 /** The house on screen was written to a file. */
 export function markSaved() {
   const now = openHouses().find(({ id }) => id === state.house)!
   state.houses = state.houses.map(house => (house.id === state.house ? { ...house, saved: markOf(now) } : house))
 }
-/** Which of the two a house is: a house of the page belongs to the example, any other is the visitor's. */
-export const placeFor = ({ inputs }: Pick<House, 'inputs'>) =>
-  ['mine', 'custom'].includes(inputs.example) && !isExample(inputs) ? 1 : 0
-/** The note closes. A replaced house can still be taken back, from the settings. */
+/** Whether these are the example as it opens: it has its place already. */
+const isFirst = (house: House) => markOf(house) === firstMark
+/** The note closes. */
 export function hush() {
-  state.told = state.told?.what === 'replaced' ? { ...state.told, quiet: true } : undefined
+  state.told = undefined
 }
-/** Puts `house` where it belongs. Gives what stood there, when it is in no file. */
-function settleIn(house: House) {
-  const was = openHouses().find(({ id }) => id === house.id),
-    parkedNow = park(),
-    left = parkedNow.find(({ id }) => id === house.id)
-  state.houses = [...parkedNow.filter(({ id }) => id !== house.id), house].sort((a, b) => a.id - b.id)
-  if (house.id !== state.house) earlier = state.house
-  put(house)
-  return was && left && holdsWork(was) ? [left] : []
+/** Numbers follow the time, so that two tabs give no two houses the same one. */
+let last = 0
+export const newId = () => (last = Math.max(Date.now(), last + 1))
+/** The least number that no described house without a name has. */
+function nextNth(houses: readonly House[]) {
+  const taken = houses.filter(({ origin }) => origin === 'described').map(({ nth }) => nth ?? 1)
+  let nth = 1
+  while (taken.includes(nth)) nth++
+  return nth
 }
-const replacedHouses = () => (state.told?.what === 'replaced' ? state.told.houses : [])
-const tellReplaced = (houses: House[], quiet: boolean) => {
-  state.told = houses.length ? { what: 'replaced', houses, quiet } : undefined
-  draw()
+/** More than this are not kept: the ones that are in a file, or as they were opened, make place. */
+const mostHouses = 30
+function trimmed(houses: House[]) {
+  const idle = houses
+      .filter(house => house.id && house.id !== state.house && !house.given && !holdsWork(house))
+      .sort((a, b) => (a.used ?? 0) - (b.used ?? 0)),
+    gone = new Set(idle.slice(0, Math.max(0, houses.length - mostHouses)).map(({ id }) => id))
+  return houses.filter(({ id }) => !gone.has(id))
 }
-/** Puts a house that comes from outside on screen. The same one, left as it was, is not opened again. */
+/** Opens a house beside the others. The same one, left as it was, is not opened again. */
 export function adopt(made: Omit<House, 'id'>) {
-  const id = placeFor(made),
-    house: House = id ? { ...made, id } : { ...made, id, ...asExample },
-    known = openHouses().find(item => item.id === id)
-  if (id) house.start = markOf(house)
+  const all = openHouses(),
+    house: House = { ...made, id: newId() },
+    mark = markOf(house)
+  house.start = mark
   // On a first visit nothing is calculated yet: a link to the example as it is starts its year like any other house.
   // A change whose year is not there yet is in no mark, so with one on screen the house is another one.
-  const settled = (state.run || base) && state.trial?.stage !== 'run'
-  if (settled && known && markOf(known) === markOf(house) && known.content === house.content) return show(id)
-  const kept = replacedHouses(),
-    left = settleIn(house)
-  // The note speaks of what was just replaced. What was replaced before stays within reach in the settings.
-  tellReplaced([...left, ...kept], !left.length)
+  const settled = (state.run || base) && state.trial?.stage !== 'run',
+    known = isFirst(house)
+      ? all.find(item => !item.id && isFirst(item))
+      : all.find(item => item.id && markOf(item) === mark && item.content === house.content)
+  if (known && (settled || known.id !== state.house)) return show(known.id)
+  // The example of a link takes its place when nobody changed the one that is there.
+  if (isFirst(house) && known) return begun(known)
+  if (house.origin === 'described') house.nth = nextNth(all)
+  begun(house)
+}
+/** Puts a house that is new here on screen. */
+function begun(house: House) {
+  const others = park().filter(({ id }) => id !== house.id)
+  if (house.id !== state.house) earlier = state.house
+  state.houses = trimmed([...others, { ...house, used: Date.now() }])
+  put(house)
+}
+/** The example as it opens. What was changed in it can be taken back while the note stands. */
+export function freshExample() {
+  const was = park().find(({ id }) => !id)
+  begun({ ...firstHouse(), start: firstMark })
+  if (was && holdsWork(was)) state.told = { what: 'removed', house: was, shown: true }
+  draw()
+}
+/** Takes a house off the list. It can be put back while the note stands. */
+export function removeHouse(id: number) {
+  const house = park().find(item => item.id === id),
+    shown = id === state.house
+  if (!house || !id) return
+  state.houses = park().filter(item => item.id !== id)
+  if (shown) put(state.houses.find(item => !item.id)!)
+  state.told = { what: 'removed', house, shown }
+  draw()
+}
+/** Puts the house back that was just removed, on screen when it was there. */
+export function putBack() {
+  const { told } = state
+  if (told?.what !== 'removed') return
+  const { house, shown } = told
+  state.told = undefined
+  if (shown) return begun(house)
+  state.houses = [...state.houses, house]
+  draw()
+}
+/** The visitor names a house. Without a name it has the one it came with. */
+export function rename(id: number, given: string) {
+  const name = given.trim().slice(0, 60) || undefined
+  state.houses = state.houses.map(house => (house.id === id ? { ...house, given: name } : house))
+  draw()
+}
+/** Houses that another tab changed, or an earlier visit left. The one on screen stays as it is here. */
+export function takeIn(houses: readonly House[], gone: readonly number[] = []) {
+  const theirs = houses.filter(({ id }) => id && id !== state.house),
+    ids = new Set([...theirs.map(({ id }) => id), ...gone.filter(id => id && id !== state.house)])
+  state.houses = [...state.houses.filter(({ id }) => !ids.has(id)), ...theirs]
 }
 /**
- * Takes the replaced house back. The one that took its place can be taken back in turn. It joins the end of the line, so
- * that asking again goes through all of them and not to and fro between two.
+ * The houses of a tab of an earlier version of the page: that of the visitor was number 1 there, and those that it had
+ * replaced had the same number.
  */
-export function putBack() {
-  const [house, ...rest] = replacedHouses()
-  if (house) tellReplaced([...rest, ...settleIn(house)], rest.length > 0)
-}
-/** Houses of any number, as an earlier version of the page kept them, on their two places. The others can be taken back. */
-export function onTwoPlaces(houses: House[], shownId: number) {
-  const placed = houses.map(house => ({
-      was: house.id,
-      house: placeFor(house)
-        ? { ...house, id: 1, origin: house.origin === 'own' ? ('declaration' as const) : house.origin }
-        : { ...house, id: 0, ...asExample }
-    })),
-    now = placed.find(({ was }) => was === shownId) ?? placed[0],
-    of = (id: number) => (now?.house.id === id ? now : placed.findLast(({ house }) => house.id === id)),
-    [example, own] = [of(0), of(1)]
+export function renumbered(houses: House[], shownId: number) {
+  const list = houses.map(house => {
+      // A declaration could once be written over the example.
+      const own = !house.id && ['mine', 'custom'].includes(house.inputs.example) && !isExample(house.inputs)
+      if (!house.id && !own) return { was: house.id, house }
+      return {
+        was: house.id,
+        house: {
+          ...house,
+          id: house.id > 1e9 ? house.id : newId(),
+          origin: house.origin === 'own' ? ('declaration' as const) : house.origin
+        }
+      }
+    }),
+    now = list.find(({ was }) => was === shownId) ?? list[0],
+    all = list.map(({ house }) => house),
+    // Two houses can have had number 0, when a changed example was replaced: the first one is the example.
+    example = all.find(({ id }) => !id) ?? { ...firstHouse(), start: firstMark },
+    others = all
+      .filter(house => house !== example)
+      .map(house => (house.id ? house : { ...house, id: newId(), origin: 'link' as const }))
   return {
-    houses: [example?.house ?? { ...firstHouse(), start: firstMark }, ...(own ? [own.house] : [])],
-    house: now?.house.id ?? 0,
-    left: placed
-      .filter(item => item !== example && item !== own)
-      .map(({ house }) => house)
-      .filter(holdsWork)
-      .reverse()
+    houses: [example, ...others],
+    house: now && now.house !== example ? (others.find(house => house.inputs === now.house.inputs)?.id ?? 0) : 0
   }
 }
 /** The houses of an earlier visit to this tab, with the one that was on screen. */
