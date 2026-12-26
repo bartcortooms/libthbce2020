@@ -236,6 +236,22 @@ describe('The page draws everything', () => {
       })
 })
 
+it(
+  'says under the verdict that carbon is not calculated, on a computer and on a phone',
+  { timeout: 60000 },
+  async () => {
+    for (const size of [desktop[0], widths[0]]) {
+      const { page, close } = await visit(size)
+      expect(await page.locator('.uncounted').innerText()).toBe(
+        'Le carbone des matériaux, aussi limité par la RE2020, n’est pas calculé ici.'
+      )
+      await page.locator('.uncounted .term').click()
+      expect(await page.locator('body').innerText()).toMatch(/Ic construction/)
+      await close()
+    }
+  }
+)
+
 describe('The page keeps still', () => {
   for (const size of desktop)
     it(
