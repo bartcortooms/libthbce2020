@@ -120,6 +120,7 @@ tr > :first-child { text-align: left; padding-left: 0; }
 /* The next step of an estimate stands on the line of the small words, which keeps its height. */
 .verdictLine > p:has([data-key="next"]) { overflow: visible; } .verdictLine [data-key="next"] { font-size: var(--t-small); position: relative; min-height: 32px; margin-top: 4px; padding: 4px 12px; }
 .exactly { font-size: var(--t-small); color: var(--accent); }
+.verdictLine > .uncounted { flex: 1 1 100%; white-space: normal; font-size: var(--t-mark); line-height: 1.35; }
 
 .tab { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 0 10px; text-align: left; }
 .tabName { font-weight: 600; } .tabName small { margin-left: 5px; color: var(--faint); font-size: var(--t-small); font-weight: 400; }
@@ -935,13 +936,13 @@ p.account { font-size: var(--t-small); color: var(--soft); margin-bottom: 10px; 
   /* A finger needs 44 px. Under the picture the buttons grow; beside it their target does, past what is drawn. */
   .layers .chip, .play, .months > button, #aside .back, .readings .link { min-height: 44px; }
   input[type="range"] { height: 44px; }
-    :is(.beforeAfter, .stripFoot .seg.small) button, #top nav .seg button, .changes li button, .changes .link, .toNumbers, .stageHead .term, .flowLead .term, .sum .term { position: relative; }
+    :is(.beforeAfter, .stripFoot .seg.small) button, #top nav .seg button, .changes li button, .changes .link, .toNumbers, .stageHead .term, .flowLead .term, .sum .term, .uncounted .term { position: relative; }
   :is(.beforeAfter, .stripFoot .seg.small) button::after, #top nav .seg button::after, .changes .link::after, .changes li button::after { content: ""; position: absolute; inset: -10px 0; }
   .viewSwitch button { position: relative; } .viewSwitch button::after { content: ""; position: absolute; inset: -8px 0; }
   .toNumbers { z-index: 1; } .toNumbers::after { content: ""; position: absolute; inset: -9px 0; }
   /* The rows of the headline are closer than that, so that the picture is not pushed down: each takes what is free around it. */
   .beforeAfter button::after { inset: -9px 0 -6px; } #aside .beforeAfter button { min-height: 44px; align-items: center; } #aside .beforeAfter button::after { content: none; } .changes .link::after { inset: -5px 0 -10px; } .changes li button::after { inset: -11px -11px -3px; }
-  :is(.stageHead, .flowLead, .sum) .term::after { content: ""; position: absolute; inset: -12px -2px; }
+  :is(.stageHead, .flowLead, .sum, .uncounted) .term::after { content: ""; position: absolute; inset: -12px -2px; }
   #top nav .link { padding-block: 12px; }
   body:not([data-sheet=""])[data-sheet] { padding-bottom: 53dvh; }
   .buildings select { min-height: 44px; } .nextSteps .second { padding-block: 10px; } .studyOnly .second { min-height: 44px; }
