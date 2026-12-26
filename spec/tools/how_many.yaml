@@ -49,10 +49,12 @@ tank:
     tank-totals-with-a-backup: [Q_cons_ap, W_aux_pro_ap, phi_vc_ap, phi_pertes_secondaire]
     tank-totals: [Q_w_sto_unit_report, Q_w_sto_unit_report_ch, Q_cons, W_aux_pro, phi_pertes, phi_vc_base, W_circ_prim, W_circ_prim_ch]
     tank-zones: all
+    tank-zones-of-two-sizes: all
     two-tanks-in-series: all
     tank-thermostat: all
     tank-thermostat-of-a-backup: all
     tank-losses: all
+    tank-losses-of-two-sizes: all
     night-control-of-a-backup: all
     tank-temperature-at-the-exchanger: all
     tank-warmed-through-pipes: all
@@ -60,6 +62,6 @@ tank:
     demand-on-shared-solar-tanks: [Q_unit]
     exchanger-for-heating-in-an-hour: [qv_unit]
   either: [boiler-with-computers, cogeneration-unit, combustion-boiler, joule-generator, heat-from-cold-rooms, refrigeration-tank-draw,
-    refrigeration-tank-totals, heat-pump-in-an-hour.Q_req, gas-engine-heat-pump-in-an-hour.Q_req, tank-zones.Q_inj_ap, central-solar-tank.V_1_centr, central-solar-tank.V_2_centr,
+    refrigeration-tank-totals, heat-pump-in-an-hour.Q_req, gas-engine-heat-pump-in-an-hour.Q_req, tank-zones.Q_inj_ap, tank-zones-of-two-sizes.Q_inj_ap, central-solar-tank.V_1_centr, central-solar-tank.V_2_centr,
     central-solar-tank.V_3_centr, central-solar-tank.V_4_centr, heating-from-a-solar-tank]
 

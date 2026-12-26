@@ -23,14 +23,18 @@ function projectArea(records: Records): number | undefined {
   return total
 }
 
-/** « 6 9 17 22 » as [6, 9] and [17, 22]. */
+/**
+ * « 6 9 17 22 » as the hours from 6:00 to 10:00 and from 17:00 to 23:00. §10.4.3 prints its own pairs with the last hour
+ * included: {0 ; 23} is « 24h / 24h », {9 ; 18} is « 9h à 19h », and {0 ; 0} is never (p. 1331, AMB-091).
+ */
 function rangesOf(records: Records, park: XmlNode, field: string): CarParkHours[] | undefined {
   // Only code 0 is known, with the hours written out.
   if (!records.off(park, 'Type_' + field)) return undefined
   const written = records.text(park, field)?.trim(), hours = written ? written.split(/\s+/).map(Number) : []
   if (hours.length % 2 || hours.length > 6 || !hours.every(hour => Number.isInteger(hour) && hour >= 0 && hour <= 24)) return undefined
-  const ranges = Array.from({ length: hours.length / 2 }, (_, i): CarParkHours => [hours[2 * i]!, hours[2 * i + 1]!])
-  return ranges.every(([start, end]) => start <= end) ? ranges : undefined
+  const pairs = Array.from({ length: hours.length / 2 }, (_, i): CarParkHours => [hours[2 * i]!, hours[2 * i + 1]!])
+  if (!pairs.every(([first, last]) => first <= last)) return undefined
+  return pairs.filter(([first, last]) => first < last).map(([first, last]): CarParkHours => [first, Math.min(24, last + 1)])
 }
 
 /** The value of a field which is 0 or 1, and nothing else. */

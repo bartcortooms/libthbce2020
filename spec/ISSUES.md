@@ -10,10 +10,10 @@ This file is written by `tools/issues.py` from the `readings` of the components 
 
 | Kind | Meaning | Found |
 | --- | --- | --- |
-| Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 238 |
-| Contradictions | Two places in the text disagree | 1040 |
-| Gaps | The text does not say what to do, or leaves something undefined | 862 |
-| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 957 |
+| Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 239 |
+| Contradictions | Two places in the text disagree | 1042 |
+| Gaps | The text does not say what to do, or leaves something undefined | 863 |
+| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 959 |
 
 ## Errors
 
@@ -2228,6 +2228,15 @@ Status: The text settles it.
 ### Which equation cools the tank when a coil inside it takes heat for the rooms or for hot water?
 
 [Temperatures of the four zones of a storage tank](components/tank-zones.yaml), `heat-taken-by-a-coil` · Eq. 1777, p. 1094, against Eq. 1786, p. 1097, with step 3, pp. 1225 and 1236
+
+- `as-heat-given` **(chosen)**: Eq. 1786, with the heat taken as a negative heat of its zone, and without losses.
+- `as-printed`: Eq. 1777. It divides by the volume times 1/3600, so the water would cool 3600 times too much. It is not calculated here.
+
+Status: Units and conservation of energy. No official answer known.
+
+### Which equation cools the tank when a coil inside it takes heat for the rooms?
+
+[Temperatures of a storage tank whose upper zones have another size than the lower ones](components/tank-zones-of-two-sizes.yaml), `heat-taken-by-a-coil` · Eq. 1777, p. 1094, against Eq. 1786, p. 1097, with step 3, pp. 1225 and 1236
 
 - `as-heat-given` **(chosen)**: Eq. 1786, with the heat taken as a negative heat of its zone, and without losses.
 - `as-printed`: Eq. 1777. It divides by the volume times 1/3600, so the water would cool 3600 times too much. It is not calculated here.
@@ -11377,6 +11386,24 @@ In 2012: The sheet of the tank has no preheating, only one temperature of the wa
 
 Status: No official answer known.
 
+### Does a tank of heating water that makes hot water also have zones of two sizes?
+
+[Temperatures of a storage tank whose upper zones have another size than the lower ones](components/tank-zones-of-two-sizes.yaml), `tank-of-heating-water` · The list on p. 1091, against Eqs. 1874 and 1875, p. 1132, and 1921 and 1922, p. 1142
+
+- `equal-zones` **(chosen)**: No. It has four equal zones whatever part the backup warms. Use tank-zones for it.
+- `two-sizes`: Yes, as every tank with a backup inside. Use this component for it too.
+
+Status: The text for these tanks settles it.
+
+### How can Eq. 1786 subtract a loss in W from a heat in Wh?
+
+[Temperatures of a storage tank whose upper zones have another size than the lower ones](components/tank-zones-of-two-sizes.yaml), `losses-in-watts` · Eq. 1786, p. 1097, with Table 281, pp. 1087 and 1089
+
+- `over-one-hour` **(chosen)**: The loss lasts for the whole hour. Multiply it by the length of the time step.
+- `as-printed`: Subtract the two numbers as they are. A time step lasts one hour, so the result is the same.
+
+Status: Units. It changes no result with a time step of one hour.
+
 ### How much of the loss of the pipes falls in the months without heating?
 
 [Tanks in the homes, warmed in turns by the pipes of the heating](components/tanks-in-homes-on-a-mixed-network.yaml), `losses-of-the-other-months` · Eqs. 3173 and 3175 with Eqs. 3172 and 3174, p. 1698, against Eqs. 3177 and 3179, p. 1699
@@ -19767,6 +19794,15 @@ Status: No official answer known.
 - `by-the-conditions-of-the-test`: The user divides by the difference in temperature that the test really had, and enters W/K.
 
 In 2012: The same reference to the table (p. 970), without any equation for the conversion (pp. 970 and 971).
+
+Status: No official answer known.
+
+### Can the tank take heat from air that is warmer than its water?
+
+[Heat lost by a storage tank whose upper zones have another size than the lower ones](components/tank-losses-of-two-sizes.yaml), `air-warmer-than-the-water` · Eq. 1770, p. 1092
+
+- `as-printed` **(chosen)**: Yes. The loss of that zone is then negative, and warms the water.
+- `not-below-0`: No. A zone never loses less than 0.
 
 Status: No official answer known.
 
@@ -29543,6 +29579,24 @@ Status: Eq. 1951 settles it for a loop. Without any flow the value has no effect
 - `only-after-a-draw`: No, only after the draws. When nothing is drawn, the temperatures after the mixing are the results.
 
 In 2012: The same reference (p. 976) to a paragraph with the same limit (Eq. 1469, p. 974).
+
+Status: No official answer known.
+
+### In which of the two heating passes do the losses count?
+
+[Temperatures of a storage tank whose upper zones have another size than the lower ones](components/tank-zones-of-two-sizes.yaml), `losses-with-a-backup` · The note under Eq. 1786, p. 1097, with §9.14.3.2.2, pp. 1160–1161
+
+- `with-the-base` **(chosen)**: In the first, with the heat of the main heater or the sun. Pass 0 for them with the heat of the backup.
+- `with-the-backup`: In the second. The backup then decides on warmer water. Not calculated here, because the domain keeps the losses and the heat of the backup apart.
+
+Status: Pages 1187 and 1188 settle it for solar tanks, and we do the same for the others.
+
+### Does the maximum temperature also limit the water after the heating?
+
+[Temperatures of a storage tank whose upper zones have another size than the lower ones](components/tank-zones-of-two-sizes.yaml), `limit-after-the-heating` · §9.9.3.2.5.3, p. 1099, with Eq. 1779, p. 1095
+
+- `limited` **(chosen)**: Yes, in every run.
+- `only-after-a-draw`: No, only after the draws. When nothing is drawn, the temperatures after the mixing are the results.
 
 Status: No official answer known.
 

@@ -3,7 +3,17 @@ import type { Child } from './dom.ts'
 import { h } from './live.ts'
 import { L } from './i18n.ts'
 import { garageOf } from './own.ts'
-import { coveredBy, garageFits, garageLimits, heightOf, settleGarage, usualGarage } from './plan-garage.ts'
+import {
+  coveredBy,
+  garageFits,
+  garageLimits,
+  heightOf,
+  highLimits,
+  highOf,
+  settleGarage,
+  usualGarage
+} from './plan-garage.ts'
+import { garageOpeningPanel, garageOpenings, openingsIn } from './plan-garage-openings.ts'
 import { along, indexOf, inner, lengthOf, metres, Refused } from './plan-house.ts'
 import { button, choice, field, head } from './plan-panel.ts'
 import { remove } from './plan-pull.ts'
@@ -69,24 +79,33 @@ export function addGarage(wall?: string) {
     })
   if (done) goTo({ chosen: { kind: 'garage' }, upstairs: false })
 }
-export function garagePanel(plan: Plan): Child {
+/** The garage, or the door or window with this number in it. */
+export function garagePanel(plan: Plan, opening?: number): Child {
+  if (opening !== undefined && openingsIn(plan)[opening]) return garageOpeningPanel(plan, opening)
   const { answers } = seen().described,
     garage = plan.garage!,
     guess = Boolean(garage.assumed),
     facts = garageOf(answers, plan),
-    number = (name: 'at' | 'w' | 'd' | 'height') => (wanted: number, place: string) =>
+    number = (name: 'at' | 'w' | 'd' | 'height' | 'high') => (wanted: number, place: string) =>
       attemptOwn(
         () =>
-          triedValue(name === 'height' ? heightOf(garage) : garage[name], wanted, value => {
-            const next = { ...garage, [name]: value }
-            if (!garageFits(next)) {
-              const [least, most] = garageLimits[name as 'w']
-              throw new Refused(
-                L(`De ${metres(least)} à ${metres(most)} m.`, `From ${metres(least)} to ${metres(most)} m.`)
-              )
+          triedValue(
+            name === 'height' ? heightOf(garage) : name === 'high' ? highOf(garage) : garage[name],
+            wanted,
+            value => {
+              const next = { ...garage, [name]: value }
+              if (!garageFits(next)) {
+                const [least, most] =
+                  name === 'high'
+                    ? [Math.max(highLimits[0], facts.height + 0.1), highLimits[1]]
+                    : garageLimits[name as 'w']
+                throw new Refused(
+                  L(`De ${metres(least)} à ${metres(most)} m.`, `From ${metres(least)} to ${metres(most)} m.`)
+                )
+              }
+              return set({ [name]: value }, name !== 'height' && name !== 'high')
             }
-            return set({ [name]: value }, name !== 'height')
-          }),
+          ),
         place
       ),
     covered = coveredBy(plan, indexOf(plan, garage.wall)),
@@ -96,10 +115,12 @@ export function garagePanel(plan: Plan): Child {
           tried((_, next) => {
             if (value) Object.assign(next.garage!, patch(value))
             else delete next.garage![name]
+            if (name === 'roof') delete next.garage!.high
           }),
         place
       ),
-    flat = facts.roof === 'flat'
+    flat = facts.roof === 'flat',
+    lean = facts.roof === 'lean'
   return [
     head(L('Garage', 'Garage'), L('non chauffé, contre la maison', 'unheated, against the house')),
     choice(
@@ -120,20 +141,49 @@ export function garagePanel(plan: Plan): Child {
       { guess }
     ),
     h('p.planNote', L('Ce que le plan ne dit pas :', 'What the plan does not say:')),
-    field('garage-height', L('Hauteur des murs', 'Height of its walls'), facts.height, 'm', number('height'), {
-      guess: garage.height === undefined
-    }),
+    field(
+      'garage-height',
+      lean ? L('Hauteur au plus bas', 'Height at its lowest') : L('Hauteur des murs', 'Height of its walls'),
+      facts.height,
+      'm',
+      number('height'),
+      {
+        guess: garage.height === undefined
+      }
+    ),
     choice(
       'garage-roof',
       L('Toit', 'Roof'),
       [
         ['', (flat ? L('plat', 'flat') : L('en pente', 'sloped')) + L(' (supposé)', ' (assumed)')],
         ['flat', L('plat', 'flat')],
-        ['sloped', L('en pente', 'sloped')]
+        ['sloped', L('deux pentes', 'two slopes')],
+        ['lean', L('une seule pente', 'one slope')]
       ],
       garage.roof ?? '',
       pick(value => ({ roof: value as 'flat' }), 'roof')
     ),
+    lean
+      ? field(
+          'garage-high',
+          L('Hauteur contre la maison', 'Height against the house'),
+          facts.high,
+          'm',
+          number('high'),
+          {
+            guess: garage.high === undefined
+          }
+        )
+      : null,
+    facts.high > facts.against + 0.005
+      ? h(
+          'p.planNote',
+          L(
+            `Au-dessus de ${metres(facts.against)} m, il abrite un peu du mur de l’étage. Le calcul ne le compte pas.`,
+            `Above ${metres(facts.against)} m it shelters some of the wall of the upper floor. The calculation does not count that.`
+          )
+        )
+      : null,
     choice(
       'garage-insulated',
       L('Ses murs et son toit', 'Its walls and roof'),
@@ -154,6 +204,7 @@ export function garagePanel(plan: Plan): Child {
           )
         )
       : null,
+    garageOpenings(plan),
     h(
       'div.planActs',
       guess ? button(L('C’est exact', 'This is right'), 'garage-sure', () => attemptOwn(() => set({}, true))) : null,

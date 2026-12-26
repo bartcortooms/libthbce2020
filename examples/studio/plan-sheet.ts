@@ -29,7 +29,7 @@ import { isJoined, joinedSpan, onCompass } from './own.ts'
 import { soilOn } from './plan-soil.ts'
 import { blocksOf } from './shades.ts'
 import { bandOf, stripsOf } from './soil.ts'
-import type { Against, Floor, Opening, Plan, XY } from './plan-house.ts'
+import type { Against, Floor, Garage, Opening, Plan, XY } from './plan-house.ts'
 
 /** Room around the house for its lengths, in pixels. */
 const margin = 46
@@ -320,6 +320,14 @@ function outlines(plan: Plan, floor: Floor) {
     return stripsOf(plan.pts, heights, garage).map(strip => s('path.planSoil', { d: area(bandOf(strip, 0.5) as XY[]) }))
   }
 }
+/** Its doors and windows, as lines in its walls. */
+const garagePanes = ({ openings = [] }: Garage, corners: XY[]) =>
+  openings.map(({ side, at, w }) => {
+    const [a, b] = [corners[side], corners[(side + 1) % 4]],
+      long = Math.hypot(b[0] - a[0], b[1] - a[1]),
+      spot = (u: number): XY => [a[0] + ((b[0] - a[0]) * u) / long, a[1] + ((b[1] - a[1]) * u) / long]
+    return s('path.pane', { d: line([spotOf(spot(at)), spotOf(spot(at + w))]) })
+  })
 function besideShape(plan: Plan, kind: Against, n = 0) {
   const item = againstOf(plan, kind, n),
     corners = placedOn(plan, item),
@@ -345,6 +353,7 @@ function besideShape(plan: Plan, kind: Against, n = 0) {
       )
     },
     s('path.body', { d: area(corners) }),
+    kind === 'garage' ? garagePanes(plan.garage!, corners) : null,
     s('text', { x, y: y - 2, 'text-anchor': 'middle' }, name.toLowerCase()),
     s('text.small', { x, y: y + 14, 'text-anchor': 'middle' }, size)
   )
