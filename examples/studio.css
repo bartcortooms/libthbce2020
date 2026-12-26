@@ -405,7 +405,7 @@ svg .change { fill: var(--accent); font-weight: 600; } .flow .word .onNeed { fil
 .stream.act, .name.act { cursor: pointer; }
 .flow.lit .stream { opacity: .35; } .flow.lit .stream.on { opacity: 1; }
 .flow.lit .name { opacity: .45; } .flow.lit .name.on { opacity: 1; }
-.symbolPart { outline: none; } .symbolPart .outline { fill: var(--element-colour); stroke: color-mix(in srgb, var(--ink) 75%, transparent); stroke-width: 1.1; stroke-linejoin: round; } .symbolPart .reach { fill: none; stroke: transparent; stroke-width: 14; pointer-events: all; } .symbolPart:is(.on, :focus-visible) .outline { stroke: var(--accent); stroke-width: 2.4; }
+.symbolPart { outline: none; } .storeys { fill: none; stroke: color-mix(in srgb, var(--ink) 45%, transparent); stroke-width: 1.1; } .symbolPart .outline { fill: var(--element-colour); stroke: color-mix(in srgb, var(--ink) 75%, transparent); stroke-width: 1.1; stroke-linejoin: round; } .symbolPart .reach { fill: none; stroke: transparent; stroke-width: 14; pointer-events: all; } .symbolPart:is(.on, :focus-visible) .outline { stroke: var(--accent); stroke-width: 2.4; }
 .legend .diagram { color: var(--soft); }
 /* How wide a band was before a change: a thin line and no colour, so that the present one keeps the picture. */
 .former { fill: none; stroke: var(--ink); stroke-width: 1; stroke-dasharray: 3 2.5; opacity: .62; pointer-events: none; } .flow.lit .former { opacity: .2; } .flow.lit .former.on { opacity: .8; }

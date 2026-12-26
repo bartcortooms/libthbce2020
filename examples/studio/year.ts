@@ -1,6 +1,7 @@
 // The year under the picture: it says when, and it is where the time is chosen. See strip.ts.
+import { wholeOf } from './home-words.ts'
 import { el, h } from './dom.ts'
-import { L, stamp } from './i18n.ts'
+import { L, stamp, upper } from './i18n.ts'
 import { go, state } from './store.ts'
 import { layersOf } from './band.ts'
 import { available, names } from './figures.ts'
@@ -103,7 +104,7 @@ export function renderYear(run?: Run, before?: ShownRun) {
       ? segment(
           L('Ce que montre l’année', 'What the year shows'),
           [
-            [L('Cette maison', 'This house'), !state.delta, () => go({ delta: false })],
+            [upper(wholeOf(run?.house).this), !state.delta, () => go({ delta: false })],
             [L('Écart', 'Change'), state.delta, () => go({ delta: true })]
           ],
           '.small'

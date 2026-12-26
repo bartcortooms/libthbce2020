@@ -10,7 +10,7 @@ import { undecided } from '../examples/studio/own-range.ts'
 import { compared, write } from '../examples/studio/own.ts'
 import { snapshot } from '../examples/studio/studies.ts'
 import { rowOf } from '../examples/studio/tools.ts'
-import { cooled } from '../tests/rsee-homes.js'
+import { cooled, study as homesFile } from '../tests/rsee-homes.js'
 import { syntheticRsee } from '../tests/rsee-fixture.js'
 import { box, compass, home, opening, ring, room, zip } from '../tests/sweet-home-fixture.js'
 
@@ -416,6 +416,92 @@ describe('The files', () => {
     expect(errors).toEqual([])
     await close()
   })
+  // Every text, name and tip of the page, hidden or not. The words between two others keep their place.
+  const allWords = page =>
+    page.evaluate(async () => {
+      const closed = [...document.querySelectorAll('details:not([open])')],
+        frames = () => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)))
+      for (const fold of closed) fold.open = true
+      await frames()
+      const nodes = [...document.querySelectorAll('body *')].filter(node => !node.closest('script, style')),
+        own = node => [...node.childNodes].filter(({ nodeType }) => nodeType === 3).map(({ data }) => data)
+      const words = nodes
+        .flatMap(node => [...own(node), ...['title', 'aria-label', 'placeholder'].map(name => node.getAttribute(name))])
+        .filter(Boolean)
+        .map(text => text.replace(/\s+/g, ' ').trim())
+      for (const fold of closed) fold.open = false
+      await frames()
+      return words
+    })
+  // On a study of flats these speak of the example house, whose values stand beside those of the file, and of what else
+  // the list can open.
+  const ofOthers =
+    /maison d’exemple|example house|^Décrire une autre maison$|^Describe another house$|une maison enregistrée|a saved house/
+  for (const [size, language] of [
+    [widths[0], 'fr'],
+    [widths[0], 'en'],
+    [widths[2], 'fr'],
+    [widths[2], 'en']
+  ])
+    it(`${size[0]} px, ${language}: a block of flats is never called a house`, { timeout: 120000 }, async () => {
+      const { page, errors, close } = await visit(size, language),
+        houses = async where =>
+          expect(
+            (await allWords(page)).filter(text => /\bmaisons?\b|\bhouses?\b/i.test(text) && !ofOthers.test(text)),
+            where
+          ).toEqual([])
+      await toFiles(page)
+      await page.locator('#open-file').setInputFiles({
+        name: 'immeuble.xml',
+        mimeType: 'text/xml',
+        buffer: Buffer.from(homesFile(8, { usage: 2 }).replace(/<Choix_PM_GPM>2</, '<Choix_PM_GPM>1<'))
+      })
+      // Its shutters have no settings: the page asks for them, and has no DH before the answer.
+      await page.locator('#sheet [data-key="go-on-without"]').waitFor()
+      await houses('what was read')
+      await page.locator('#sheet [data-key="go-on-without"]').click()
+      await calculated(page)
+      await page.locator('#tab-dh').click()
+      await houses('a question in the place of DH')
+      await page.locator('[data-key="to-answer"]').click()
+      await page.locator('#sheet [data-key="go-on"]').click()
+      await calculated(page)
+      for (const figure of ['bbio', 'dh', 'cep']) {
+        await page.locator('#tab-' + figure).click()
+        await calculated(page)
+        // A phone shows the way back to the picture only from its calculation.
+        if (await page.locator('[data-key="view-image"]').isVisible()) await view(page, 'image')
+        const said = await page.locator('.homes').innerText()
+        expect(said).toMatch({ fr: /^Un bâtiment de 8 logements\./, en: /^A building of 8 flats\./ }[language])
+        // Bbio is drawn for the building, the other two for the average flat of 100 m².
+        expect(/100 m²/.test(said), figure).toBe(figure !== 'bbio')
+        await sound(page, figure + ' of flats')
+        await houses(figure + ', picture')
+        await view(page, 'calc')
+        await houses(figure + ', calculation')
+      }
+      // The need of the building is brought to one flat before it stands beside the heating of one.
+      const why = await page.locator('#image').innerText(),
+        [, ours, need] = why.match(/(?:Pourquoi|Why) ([\d\s,.]+) kWh .*? (?:et|and) ([\d\s,.]+?) (?:dans|in)/),
+        kwh = text => Number(text.replace(/\D/g, ''))
+      expect(kwh(need) / kwh(ours)).toBeGreaterThan(0.5)
+      expect(kwh(need) / kwh(ours)).toBeLessThan(2.5)
+      if (!isPhone(size[0]))
+        for (const figure of ['bbio', 'dh', 'cep']) {
+          await page.locator('#tab-' + figure).click()
+          await view(page, 'image')
+          for (const period of { fr: ['Trois jours', 'Une heure'], en: ['Three days', 'One hour'] }[language]) {
+            await zoomTo(page, period)
+            await houses(figure + ', ' + period)
+          }
+        }
+      // The library writes the envelope of a house only.
+      await toSave(page, language)
+      await houses('what can be saved')
+      expect(await page.locator('#sheet').innerText()).not.toMatch(/RSEE/)
+      expect(errors).toEqual([])
+      await close()
+    })
   it('a link made from a copy on disk is whole and holds no local path', { timeout: 60000 }, async () => {
     const { page, close } = await visit(widths[3])
     expect(page.url()).toMatch(/^file:/)
@@ -802,7 +888,7 @@ describe('Opening', () => {
     const { page, errors, close } = await visit(widths[2])
     await toFiles(page)
     await page.locator('#open-file').setInputFiles(study('lot.xml', { buildings: [{}, {}] }))
-    await page.getByRole('heading', { name: 'Quelle maison ouvrir ?' }).waitFor()
+    await page.getByRole('heading', { name: 'Quel bâtiment ouvrir ?' }).waitFor()
     await page.keyboard.press('Escape')
     expect(await others(page)).toEqual([])
     await toFiles(page)

@@ -22,6 +22,21 @@ describe('reading an RE2020 study file', () => {
     expect(inventory.buildings[0]).toMatchObject({ position: 0, usages: [1], zones: 1, groups: 1, dwellings: 1, shabM2: 100 })
   })
 
+  it('offers a building only when all of its record can be imported', () => {
+    let position = 0
+    // The second is 18 m high. In the third, the space beside the walls is a sunspace.
+    const file = syntheticRsee({ buildings: [{}, {}, {}] }).replace(/<Batiment>.*?<\/Batiment>/gs, text => [text,
+      text.replace(/<Hauteur_Zone>[\d.]+</, '<Hauteur_Zone>18<'), text.replaceAll('Espace_Tampon_Non_Solarise', 'Espace_Tampon_Solarise')][position++])
+    const inventory = inspectRsee(file)
+    expect(inventory.buildings.map(item => item.refusal?.code)).toEqual([undefined, 'UNSUPPORTED_ELEMENT', 'UNSUPPORTED_ELEMENT'])
+    expect(inventory.buildings[1].refusal.message).toContain('15 m or more')
+    expect(inventory.buildings[2].refusal.message).toContain('Espace_Tampon_Solarise')
+    for (const { position: building, importable } of inventory.buildings) {
+      if (importable) expect(importRsee(file, { building }).report.building.position).toBe(building)
+      else expect(refusal(file, { building })).toBe('UNSUPPORTED_ELEMENT')
+    }
+  })
+
   it('refuses what it cannot carry, without guessing', () => {
     expect(refusal('<html><body>not a study</body></html>')).toBe('NOT_A_STUDY')
     expect(refusal(syntheticRsee({ version: '8.1.0.0' }))).toBe('UNSUPPORTED_VERSION')
@@ -151,6 +166,10 @@ describe('reading an RE2020 study file', () => {
       .replace('<Is_Traversant>1<', `<Is_Traversant>${winter}<`).replace('<Delta_trav_surv>1<', `<Delta_trav_surv>${airing}<`))
     const { declaration, report } = flats(1, 0), [zone] = declaration.building.zones
     expect(report.building).toMatchObject({ dwellings: 2, usage: 2 })
+    // Tableau 43 leaves the summer cross-ventilation of flats to the project: it is an operand, and not one of the fields left out.
+    const left = report.dropped.find(note => note.code === 'NOT_AN_OPERAND')
+    expect(left.fields).not.toContain('Groupe/Delta_trav_surv')
+    expect(left.message).not.toMatch(/Tableau 43|single-family/)
     expect(report.mapped.find(note => note.code === 'FLATS')).toMatchObject({ effect: 'none' })
     expect([report.verdict.differences, report.unrecognised]).toEqual([[], []])
     // Eqs. 33 and 34: 90 % of 100 m² is the dwelling local, shared by two homes.

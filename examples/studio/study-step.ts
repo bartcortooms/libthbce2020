@@ -1,6 +1,7 @@
 // « Ce qui a été lu dans l'étude »: the step between a file and its figures. It says which figures of our own can be
 // calculated, asks for what the file does not hold, and lists what is supposed or made otherwise. The same sheet opens
 // again from the page of the study.
+import { flatsOf } from './home-words.ts'
 import { useState } from 'preact/hooks'
 import { h, part } from './live.ts'
 import { fold } from './controls.ts'
@@ -87,6 +88,10 @@ const Step = ({ study }: { study: OpenedStudy }) => {
     { shutters, wind, permit } = questionsOf(study),
     open = isOpen(study),
     asks = shutters > 0 || permit,
+    indoors =
+      flatsOf(study.last.declaration) === undefined
+        ? L('dans la maison', 'in the house')
+        : L('dans le logement', 'in the flat'),
     here = study.text !== undefined,
     value = (key: Field) => typed[key] ?? startOf(study, key),
     changed = (Object.keys(typed) as Field[]).some(key => typed[key] !== startOf(study, key))
@@ -149,8 +154,8 @@ const Step = ({ study }: { study: OpenedStudy }) => {
             )
       ),
       field('eclimAutoLux', L('Soleil sur la fenêtre, à partir de', 'Sun on the window, from'), 'lux', { min: 0 }),
-      field('tophLimHighC', L('Il fait chaud dans la maison au-dessus de', 'The house is warm above'), '°C'),
-      field('tophLimLowC', L('Il fait frais dans la maison en dessous de', 'The house is cool below'), '°C'),
+      field('tophLimHighC', L(`Il fait chaud ${indoors} au-dessus de`, `It is warm ${indoors} above`), '°C'),
+      field('tophLimLowC', L(`Il fait frais ${indoors} en dessous de`, `It is cool ${indoors} below`), '°C'),
       wind
         ? field(
             'vventlimAutoMs',

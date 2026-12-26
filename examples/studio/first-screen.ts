@@ -18,7 +18,7 @@ export function giveWordsBack() {
 export const forgetWords = () => (moved = [])
 
 /** What gives way, in this order. The link to the accounts and what the bar covers stay beside the bar. */
-const words = ['.sum > p', '.largest', '.stageHead p:not(.ours)', '.flowLead', '.studySays p', '.caveat']
+const words = ['.sum > p', '.largest', '.stageHead p:not(.ours)', '.flowLead', '.studySays p:not(.homes)', '.caveat']
 const last = ['.sum']
 /** Fits the year on the first screen and says so, or leaves all as it is where it cannot fit. */
 export function fitFirstScreen(root: HTMLElement) {

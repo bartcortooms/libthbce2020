@@ -1,12 +1,18 @@
 // One hour, two ways: the three temperatures of Th-B, the thermometer of Th-D.
+import { flatsOf, shownIn, wholeOf } from './home-words.ts'
 import { s } from './dom.ts'
-import { L, n, signed } from './i18n.ts'
+import { L, n, signed, upper } from './i18n.ts'
 import { temperature, css, inkOn, palette } from './color.ts'
 import { linear, ticks } from './charts.ts'
 import { text } from './tools.ts'
-import type { HeatRun, NeedCurves, NeedRun, SummerCurves } from './types.ts'
+import type { HeatRun, NeedCurves, NeedRun, Run, SummerCurves } from './types.ts'
 
 type Node = 'Air' | 'Surface' | 'Mass'
+/** The outline around the inside: under a pitched roof for a house, under a flat one for a block of flats. */
+const shellOf = (run: Run, left: number, right: number, foot: number, [eaves, ridge]: [number, number]) =>
+  flatsOf(run.house) === undefined
+    ? `M${left} ${foot}V${eaves}L${(left + right) / 2} ${ridge} ${right} ${eaves}V${foot}Z`
+    : `M${left} ${foot}V${ridge}H${right}V${foot}Z`
 /** The house as the network of temperatures that Th-B solves for this hour. */
 export function network(run: NeedRun, hour: number, narrow: boolean, W: number) {
   // Where things stand: outside box, exchange label, node, entering arrow, its details. The words keep their size.
@@ -24,8 +30,8 @@ export function network(run: NeedRun, hour: number, narrow: boolean, W: number) 
     role: 'img',
     style: { 'max-width': W + 'px' },
     'aria-label': L(
-      `La maison en trois températures. Dehors ${n(out, 1)} °C, air ${n(t.air, 1)} °C, surfaces ${n(t.surface, 1)} °C, masse ${n(t.mass, 1)} °C.`,
-      `The house as three temperatures. Outside ${n(out, 1)} °C, air ${n(t.air, 1)} °C, surfaces ${n(t.surface, 1)} °C, mass ${n(t.mass, 1)} °C.`
+      `${upper(wholeOf(run.house).the)} en trois températures. Dehors ${n(out, 1)} °C, air ${n(t.air, 1)} °C, surfaces ${n(t.surface, 1)} °C, masse ${n(t.mass, 1)} °C.`,
+      `${upper(wholeOf(run.house).the)} as three temperatures. Outside ${n(out, 1)} °C, air ${n(t.air, 1)} °C, surfaces ${n(t.surface, 1)} °C, mass ${n(t.mass, 1)} °C.`
     )
   })
   const ys = { air: 90, surface: 208, mass: 326 }
@@ -66,7 +72,7 @@ export function network(run: NeedRun, hour: number, narrow: boolean, W: number) 
   const towardsHouse = (q: number) => palette[q >= 0 ? 'arrow-warm' : 'arrow-cold'],
     skin = temperature(out)
   svg.append(
-    s('path.shell', { d: `M${nx - at.shell} 396V60L${nx} 12 ${nx + at.shell} 60V396Z` }),
+    s('path.shell', { d: shellOf(run, nx - at.shell, nx + at.shell, 396, [60, 12]) }),
     s('rect.outside', { x: at.box[0], y: 46, width: at.box[1], height: 324, rx: 6, fill: css(skin) }),
     s(
       'text.big',
@@ -233,13 +239,13 @@ export function thermometer(run: HeatRun, hour: number, narrow: boolean, before:
     style: { 'max-width': W + 'px' },
     'aria-label':
       L(
-        `Dehors ${n(out, 1)} °C. Dans la maison, ressentie ${n(felt, 1)} °C, limite ${n(limit, 1)} °C, `,
-        `Outside ${n(out, 1)} °C. In the house, felt ${n(felt, 1)} °C, limit ${n(limit, 1)} °C, `
+        `Dehors ${n(out, 1)} °C. ${upper(shownIn(run.house, 'dh').inside)}, ressentie ${n(felt, 1)} °C, limite ${n(limit, 1)} °C, `,
+        `Outside ${n(out, 1)} °C. ${upper(shownIn(run.house, 'dh').inside)}, felt ${n(felt, 1)} °C, limit ${n(limit, 1)} °C, `
       ) +
       inside.map(([value, label]) => label.toLowerCase() + ' ' + n(value, 1) + ' °C').join(', ') +
       '.'
   })
-  svg.append(s('path.shell', { d: `M${x0} ${H - 14}V26L${(x0 + x1) / 2} 4 ${x1} 26V${H - 14}Z` }))
+  svg.append(s('path.shell', { d: shellOf(run, x0, x1, H - 14, [26, 4]) }))
   for (const mark of ticks(lo, hi, 7))
     svg.append(
       s('line.grid', { x1: 40, x2: x1, y1: y(mark), y2: y(mark) }),

@@ -45,6 +45,8 @@ Each version says what it changes in **calculated results** and in **declaration
 - The report names the slat matrices of a Venetian blind only on a bay which has one. Many files fill them for every bay.
 - In the Atelier, a study of several homes says how many there are, and that every figure is that of the whole.
 - `importRseeSummer` and `importRseeEnergy` have a separate blocker for several ventilation units or outlets, `VENTILATION_UNITS`. `VENTILATION_SYSTEM` is now only another kind of ventilation. ([#262](https://github.com/bartcortooms/libthbce2020/issues/262))
+- `inspectRsee` calls a building importable only when `importRsee` can import it. Before, it offered a building of 15 m or more, or one with a wall to a sunspace, and `importRsee` then refused it.
+- The report of an import of flats no longer says that Tableau 43 fixes their summer cross-ventilation. It is read from the file.
 - `report.building.usage` of an import is 1 for houses and 2 for flats. `NOT_A_HOUSE` is now only another use than housing.
 - In the Atelier, the insulation of walls and roof shows R beside U, with a thickness of mineral wool that has about this R. Either can be set, and the other follows at once. The glossary explains R, and how SCOP, ETAS and n50 differ from the values used here.
 - In the Atelier, the seasons picture shows the junctions (thermal bridges) on the house. Each is a strip as wide as the window that would lose the same. The picture of an hour says over what area the windows are open.
@@ -53,6 +55,9 @@ Each version says what it changes in **calculated results** and in **declaration
 In the Atelier:
 
 - **A study first says what was read of it**: which figures the page can calculate too, what is assumed, and what is not supported. It asks there for the settings of automatic shutters and for the permit date, when the file has none. The answers also serve the other houses of the file.
+- **A study of flats** can be opened. The page says how many flats there are and that its figures are those of the whole building. The pictures of DH and Cep show the average flat.
+- The picture of energy for one hour is drawn again when the heat pump or water heater rests in that hour. It could fail.
+- For homes described together, the need of Bbio is brought to one home before it stands beside the heating of Cep.
 - **DH and Cep of a study** have the pictures and the year of our own calculation, beside the figure and the ceiling of the file.
 - The bar of DH no longer says that 350 adds to Cep for a house with air conditioning. Its cooling is counted from what the machine uses, without an allowance.
 - On a phone the tab of energy says which value its ceiling judges, where Cep and Cep,nr differ. It gave a Cep with the ceiling of Cep,nr.
