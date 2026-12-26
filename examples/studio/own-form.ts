@@ -91,7 +91,7 @@ export function openMargins() {
   requestAnimationFrame(() => document.querySelector('.honest')?.scrollIntoView({ block: 'center' }))
 }
 
-/** Another house to describe, from the start. It takes the place of the visitor's house, which can be taken back. */
+/** Another house to describe, from the start. */
 export function describeNew() {
   adopt({ origin: 'described', name: '', content: 'described', inputs: describedInputs({}), files: {} })
   go({ describing: true, drawing: false, panel: '', sheet: '' })
@@ -1069,7 +1069,7 @@ export function renderForm(root: HTMLElement) {
   )
   if (!form.isConnected) root.replaceChildren(form)
 }
-/** The example as it is now becomes the house of the visitor. What stood there can be taken back. */
+/** The example as it is now becomes a house of the visitor. */
 function startFromExample() {
   adopt({ origin: 'described', name: '', content: 'described', inputs: asOwn(state.inputs), files: state.files })
   openMine()

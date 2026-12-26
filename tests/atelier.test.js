@@ -94,9 +94,10 @@ import {
   giveBack,
   go,
   keepTrial,
-  onTwoPlaces,
   openHouses,
   putBack,
+  removeHouse,
+  renumbered,
   startOf as houseOf,
   state
 } from '../examples/studio/store.ts'
@@ -809,9 +810,9 @@ describe('A change on trial', () => {
   })
 })
 
-describe('Atelier: the example and one house of the visitor', () => {
-  const own = (width, id = 1) => ({
-    id,
+describe('Atelier: the example and the houses of the visitor', () => {
+  const own = width => ({
+    id: 1,
     origin: 'described',
     name: '',
     content: 'described',
@@ -819,28 +820,21 @@ describe('Atelier: the example and one house of the visitor', () => {
     files: {}
   })
   const widthOfHouse = house => describedBy(house.inputs).answers.width
-  it('brings a list of any length to these two places and loses none of it', () => {
+  it('gives the houses of an earlier version numbers of their own', () => {
     const example = { id: 0, origin: 'own', name: '', content: '', inputs: { ...defaults, wall: 0.15 }, files: {} },
-      linked = { ...example, id: 3, origin: 'link', name: 'La maison du lien', inputs: { ...defaults, roof: 0.1 } }
-    const { houses, house, left } = onTwoPlaces([example, own(9), own(10, 2), linked, own(11, 4)], 2)
-    expect(house).toBe(1)
-    expect(houses.map(({ id }) => id)).toEqual([0, 1])
-    // The one on screen keeps the screen. A house of the page is the example, under its own name.
-    expect(widthOfHouse(houses[1])).toBe(10)
-    expect(houses[0]).toMatchObject({ origin: 'own', name: '', inputs: { roof: 0.1 } })
-    expect(left.map(item => (item.id ? widthOfHouse(item) : item.inputs.wall))).toEqual([11, 9, 0.15])
-    // What was never touched is no loss, and two houses stay as they are.
-    expect(onTwoPlaces([{ ...example, inputs: { ...opened } }, linked], 3).left).toEqual([])
-    expect(onTwoPlaces([example, own(9)], 0)).toMatchObject({
-      house: 0,
-      houses: [{ inputs: example.inputs }, { id: 1 }],
-      left: []
-    })
+      { houses, house } = renumbered([example, own(9), own(10), own(11)], 1),
+      ids = houses.map(({ id }) => id)
+    expect(ids[0]).toBe(0)
+    expect(new Set(ids).size).toBe(4)
+    // The first with the number on screen keeps the screen, the others were replaced by it.
+    expect(widthOfHouse(houses.find(({ id }) => id === house))).toBe(9)
+    expect(renumbered([example, own(9)], 0).house).toBe(0)
     // A declaration written over the example, as the page once allowed, is a house of the visitor.
-    const written = onTwoPlaces([{ ...example, inputs: { ...defaults, example: 'custom', json: '{}' } }], 0)
-    expect(written).toMatchObject({ house: 1, houses: [{ inputs: opened }, { origin: 'declaration' }] })
+    const written = renumbered([{ ...example, inputs: { ...defaults, example: 'custom', json: '{}' } }], 0)
+    expect(written.houses).toMatchObject([{ id: 0, inputs: opened }, { origin: 'declaration' }])
+    expect(written.house).toBe(written.houses[1].id)
   })
-  it('keeps every house that gave way within reach, and goes through all of them', async () => {
+  it('opens each house beside the others, and the same one once', async () => {
     const saved = { ...state },
       stub = vi.stubGlobal(
         'Worker',
@@ -850,21 +844,35 @@ describe('Atelier: the example and one house of the visitor', () => {
         }
       )
     try {
-      state.houses = [{ id: 0, origin: 'own', name: '', content: '', inputs: { ...defaults }, files: {} }]
-      Object.assign(state, { house: 0, told: undefined })
-      for (const width of [8, 9, 10, 11]) {
-        adopt({ ...own(12), id: undefined })
-        Object.assign(state, { inputs: describedInputs({ width }), busy: false })
-      }
-      expect(state.told.houses.map(widthOfHouse)).toEqual([10, 9, 8])
-      const seen = []
-      for (let i = 0; i < 4; i++) {
-        putBack()
-        seen.push(widthOfHouse(state))
-        // The year of the house is not awaited here.
-        state.busy = false
-      }
-      expect(seen).toEqual([10, 9, 8, 11])
+      state.houses = [{ id: 0, origin: 'own', name: '', content: '', inputs: { ...opened }, files: {} }]
+      Object.assign(state, { house: 0, inputs: { ...opened }, told: undefined })
+      const open = width => {
+          adopt({ ...own(width), id: undefined })
+          // The year of the house is not awaited here.
+          state.busy = false
+        },
+        widths = () => state.houses.filter(({ id }) => id).map(widthOfHouse)
+      for (const width of [8, 9, 10, 9]) open(width)
+      expect(widths().toSorted((a, b) => a - b)).toEqual([8, 9, 10])
+      expect(widthOfHouse(state)).toBe(9)
+      expect(
+        state.houses
+          .filter(({ id }) => id)
+          .map(({ nth }) => nth)
+          .toSorted()
+      ).toEqual([1, 2, 3])
+      const gone = state.house
+      removeHouse(gone)
+      expect(state.house).toBe(0)
+      putBack()
+      expect(state.house).toBe(gone)
+      // The example has no way off the list.
+      removeHouse(0)
+      expect(state.houses.some(({ id }) => !id)).toBe(true)
+      // Those that nobody changed make place for more.
+      for (let width = 11; width < 14; width += 0.1) open(Number(width.toFixed(1)))
+      expect(state.houses).toHaveLength(30)
+      expect(widths()).not.toContain(8)
       await pause(20)
     } finally {
       Object.assign(state, saved)

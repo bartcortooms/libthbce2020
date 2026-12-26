@@ -38,7 +38,7 @@ import { typed } from '../examples/studio/plan-lengths.ts'
 import { brought, planBehind, withoutPlan, withPlan } from '../examples/studio/plan-own.ts'
 import { planText, readPlan } from '../examples/studio/plan-text.ts'
 import { readLink, readStudy, snapshot } from '../examples/studio/studies.ts'
-import { placeFor, state } from '../examples/studio/store.ts'
+import { state } from '../examples/studio/store.ts'
 
 const copy = plan => ({
   ...plan,
@@ -1128,7 +1128,6 @@ describe('The example that the page opens with', () => {
       true
     )
     expect(isExample(current)).toBe(true)
-    expect(placeFor({ inputs: current })).toBe(0)
     expect(signature(current)).toBe(signature(example))
     const open = { ...current, own: write({ ...read(current.own), rooms: undefined }) }
     expect(isEstimate(open)).toBe(true)
@@ -1137,11 +1136,9 @@ describe('The example that the page opens with', () => {
     const mine = asOwn(example)
     expect(isExample(mine)).toBe(false)
     expect(isEstimate(mine)).toBe(true)
-    expect(placeFor({ inputs: mine })).toBe(1)
     expect(declare(mine)).toEqual(declare(example))
   })
   it('leaves the plain house of before as it was, for the files that hold it', () => {
-    expect(placeFor({ inputs: defaults })).toBe(0)
     expect(isEstimate(defaults)).toBe(false)
     expect(isExample(defaults)).toBe(false)
   })

@@ -361,12 +361,18 @@ export interface House extends Base {
   from?: Base | undefined
   /** The change on trial when the other house took the screen. */
   trial?: Trial | undefined
+  /** When it was last on screen, for the order of the list. */
+  used?: number | undefined
+  /** The name that the visitor gave it. */
+  given?: string | undefined
+  /** Tells the described houses without a name apart: the second one is 2. */
+  nth?: number | undefined
   /** Marks of what was opened and of what was last saved to a file: beyond them there is something to lose. */
   start?: string | undefined
   saved?: string | undefined
 }
 /** Said in a corner of the page, with a way back. */
-export type Told = { what: 'restored' } | { what: 'replaced'; houses: House[]; quiet?: boolean }
+export type Told = { what: 'restored' } | { what: 'removed'; house: House; shown: boolean }
 /**
  * A change that the visitor tries: `setting` goes from the house `from` to `to`. It is on screen while they decide, and
  * `origin` is what comes back when they cancel.
@@ -387,10 +393,10 @@ export interface State extends View, Kept {
   notice: string
   warning: string
   trial: Trial | undefined
-  /** The open houses. The first is the visitor's own, and `house` is the one on screen. */
+  /** The example (0) and the houses of the visitor. `house` is the one on screen. */
   houses: House[]
   house: number
   told: Told | undefined
   /** What the browser could not write down, and a reload would lose: everything here, or only what was replaced. */
-  unkept: '' | 'all' | 'replaced'
+  unkept: '' | 'all'
 }
