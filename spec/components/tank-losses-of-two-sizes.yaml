@@ -1,0 +1,98 @@
+id: tank-losses-of-two-sizes
+title: Heat lost by a storage tank whose upper zones have another size than the lower ones
+version: 0.1.0
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 9.9.3.1 and 9.9.3.2.1
+  sheet: 9.9 C_STO_Ballon_de_stockage
+summary: >
+  A tank with a backup heater inside has two upper zones that the backup warms and two lower ones. If the backup warms another part of the tank than half, the upper zones are larger or smaller than the lower ones. A large zone then loses more heat than a small one at the same temperature.
+  This component shares the loss coefficient of the tank among its zones and gives the heat that each loses in one hour.
+how_often: { is: hour }
+how_to_use: >
+  Use it beside tank-zones-of-two-sizes, for the same tanks. Run it once per tank and per hour, before anything else happens to the tank in that hour (p. 1092).
+  First run tank-losses, and take from it only UA_S_util, the coefficient of the whole tank. That does not depend on the zones or on the hour. Its own losses are for equal zones and do not count here.
+  phi_pertes_1 to phi_pertes_4 go to the run base of tank-zones-of-two-sizes. phi_pertes takes the place of that of tank-losses in the totals of the tank. All results are for one tank.
+  The readings of tank-losses about the default loss and the temperature that counts hold here too.
+
+inputs:
+  UA_S_util: { unit: W/K, from: tank-losses, meaning: 'loss coefficient of the whole tank that the calculation uses (Eqs. 1766 to 1768, pp. 1091 and 1092)' }
+  V_z_bas: { unit: L, from: passes-of-a-tank, meaning: 'volume of zone 1, and of zone 2 (p. 1091)' }
+  V_z_haut: { unit: L, from: passes-of-a-tank, meaning: 'volume of zone 3, and of zone 4 (p. 1091)' }
+  theta_amb: { unit: degC, from: air-around-the-generation, meaning: 'temperature of the air around the tank in this hour (Table 281, p. 1087)' }
+
+state:
+  theta_b1_prev: { unit: degC, from: tank-zones-of-two-sizes.theta_b1, run: heating, meaning: 'temperature of zone 1, at the bottom, at the end of the previous hour, printed θbz(h−1)', initial: { is: 50, because: note on p. 1092 } }
+  theta_b2_prev: { unit: degC, from: tank-zones-of-two-sizes.theta_b2, run: heating, meaning: the same for zone 2, initial: { is: 50, because: note on p. 1092 } }
+  theta_b3_prev: { unit: degC, from: tank-zones-of-two-sizes.theta_b3, run: heating, meaning: the same for zone 3, initial: { is: 50, because: note on p. 1092 } }
+  theta_b4_prev: { unit: degC, from: tank-zones-of-two-sizes.theta_b4, run: heating, meaning: 'the same for zone 4, at the top', initial: { is: 50, because: note on p. 1092 } }
+
+equations:
+  V_tot: { unit: L, basis: 'The four zones fill the tank (the list on p. 1091)', is: V_z_bas + V_z_bas + V_z_haut + V_z_haut, meaning: volume of the whole tank }
+  U_z_bas: { unit: W/K, eq: '1769', page: 1092, is: UA_S_util * (V_z_bas / V_tot), meaning: 'loss coefficient of zone 1, and of zone 2, in proportion to its volume. The names of the two are ours' }
+  U_z_haut: { unit: W/K, eq: '1769', page: 1092, is: UA_S_util * (V_z_haut / V_tot), meaning: 'the same for zone 3, and for zone 4' }
+  phi_pertes_1: { unit: W, eq: '1770', page: 1092, is: U_z_bas * (theta_b1_prev - theta_amb), meaning: 'heat lost by zone 1. Below 0 if the air is warmer than the water: see the reading air-warmer-than-the-water' }
+  phi_pertes_2: { unit: W, eq: '1770', page: 1092, is: U_z_bas * (theta_b2_prev - theta_amb), meaning: heat lost by zone 2 }
+  phi_pertes_3: { unit: W, eq: '1770', page: 1092, is: U_z_haut * (theta_b3_prev - theta_amb), meaning: heat lost by zone 3 }
+  phi_pertes_4: { unit: W, eq: '1770', page: 1092, is: U_z_haut * (theta_b4_prev - theta_amb), meaning: heat lost by zone 4 }
+  phi_pertes: { unit: W, eq: '1771', page: 1092, is: phi_pertes_1 + phi_pertes_2 + phi_pertes_3 + phi_pertes_4, meaning: heat lost by the whole tank }
+
+outputs: [U_z_bas, U_z_haut, phi_pertes_1, phi_pertes_2, phi_pertes_3, phi_pertes_4, phi_pertes]
+
+readings:
+  air-warmer-than-the-water:
+    kind: gap
+    question: Can the tank take heat from air that is warmer than its water?
+    where: Eq. 1770, p. 1092
+    options:
+      as-printed:
+        says: Yes. The loss of that zone is then negative, and warms the water.
+        with: { tank-losses: { air-warmer-than-the-water: as-printed } }
+      not-below-0:
+        says: No. A zone never loses less than 0.
+        with: { tank-losses: { air-warmer-than-the-water: not-below-0 } }
+        sets:
+          phi_pertes_1: max(0, U_z_bas * (theta_b1_prev - theta_amb))
+          phi_pertes_2: max(0, U_z_bas * (theta_b2_prev - theta_amb))
+          phi_pertes_3: max(0, U_z_haut * (theta_b3_prev - theta_amb))
+          phi_pertes_4: max(0, U_z_haut * (theta_b4_prev - theta_amb))
+    chosen: as-printed
+    because: The equation prints no limit, and the page does not mention this case. Cold water in a warmer room does take heat from it. tank-losses has the same reading.
+    status: No official answer known.
+
+domain:
+  - { require: V_z_bas > 0 and V_z_haut > 0, because: every zone holds water }
+  - { require: UA_S_util >= 0, because: 'a loss coefficient is not negative (Table 281, p. 1088)' }
+
+properties:
+  - name: the coefficients of the four zones together are that of the tank
+    zero: 2 * U_z_bas + 2 * U_z_haut - UA_S_util
+  - name: a litre loses as much in a large zone as in a small one
+    zero: U_z_bas * V_z_haut - U_z_haut * V_z_bas
+  - name: a tank at one temperature loses its coefficient times the difference
+    when: theta_b1_prev == theta_b2_prev and theta_b2_prev == theta_b3_prev and theta_b3_prev == theta_b4_prev
+    zero: phi_pertes - UA_S_util * (theta_b1_prev - theta_amb)
+  - name: the total follows the mean temperature of the water, weighted by volume
+    zero: 2 * (V_z_bas + V_z_haut) * phi_pertes - UA_S_util * (V_z_bas * (theta_b1_prev + theta_b2_prev) + V_z_haut * (theta_b3_prev + theta_b4_prev) - 2 * (V_z_bas + V_z_haut) * theta_amb)
+  - name: two zones of one size differ in loss as they differ in temperature
+    true: >
+      2 * (V_z_bas + V_z_haut) * (phi_pertes_2 - phi_pertes_1) == UA_S_util * V_z_bas * (theta_b2_prev - theta_b1_prev)
+      and 2 * (V_z_bas + V_z_haut) * (phi_pertes_4 - phi_pertes_3) == UA_S_util * V_z_haut * (theta_b4_prev - theta_b3_prev)
+  - name: a lower zone as warm as the air loses nothing
+    when: theta_b1_prev == theta_amb
+    zero: phi_pertes_1
+  - name: nor does an upper one
+    when: theta_b3_prev == theta_amb
+    zero: phi_pertes_3
+  - name: only differences of temperature matter
+    shift: { by: '7', of: [theta_b1_prev, theta_b2_prev, theta_b3_prev, theta_b4_prev, theta_amb], outputs: [] }
+  - name: only the proportion of the zones matters
+    scale: { by: '2', of: [V_z_bas, V_z_haut] }
+  - name: a warmer zone never loses less
+    rises: { by: '5', of: [theta_b1_prev, theta_b2_prev, theta_b3_prev, theta_b4_prev], outputs: [phi_pertes_1, phi_pertes_2, phi_pertes_3, phi_pertes_4, phi_pertes] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: Rounding only. Every formula is closed.
