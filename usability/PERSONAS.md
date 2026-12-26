@@ -92,8 +92,9 @@ not "gimmicky". His standing rules, in his words or close to them:
 - Animation only where it is useful.
 - Colours stay quiet: strong ones are "a bit too in your face". They have one definition,
   `examples/studio/color.ts`.
-- Visitors try a change, then see what it did and why. Their own house is never
-  replaced without a word.
+- Visitors try a change, then see what it did and why. The change is
+  kept beside the house as a variant, without a question. Their own house is never replaced,
+  and changes only where they correct it.
 
 ## What they share
 

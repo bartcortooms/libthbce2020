@@ -144,15 +144,12 @@ async function choose(page, setting, choice) {
   await page.getByRole('radio').nth(choice).click()
   await calculated(page)
 }
-/** Leaves the change as it is: a phone asks, and on a computer one simply goes back to the list. */
-async function goOn(page) {
-  const keep = page.locator('[data-key="keep"]:visible')
-  await ((await keep.count()) ? keep : page.locator('#aside .back')).first().click()
-}
-/** Takes back the change that was just made, by the button of a phone or by the cross of a computer. */
+/** Leaves the change as it is: one simply goes back to the list. */
+const goOn = page => page.locator('#aside .back').first().click()
+/** Takes back one change of the variant on screen, by its cross over the list. */
 async function giveBack(page, setting) {
-  const cancel = page.locator('[data-key="giveback"]:visible')
-  await ((await cancel.count()) ? cancel : page.locator(`[data-key="undo-${setting}"]`)).first().click()
+  if (await page.locator('#aside .back').count()) await goOn(page)
+  await page.locator(`[data-key="undo-${setting}"]`).click()
 }
 /** Things no state of the page may show. */
 async function sound(page, where) {
@@ -685,15 +682,11 @@ describe('The example and the houses of the visitor', () => {
 
   it('variants of a house stand beside it, and are found again after a reload', { timeout: 120000 }, async () => {
     const { page, errors, close } = await visit(widths[2]),
-      chips = () => page.locator('.variants button').allInnerTexts(),
-      on = () => page.locator('.variants [aria-pressed="true"]').innerText()
+      chips = () => page.locator('.variants > button > span').allInnerTexts(),
+      on = () => page.locator('.variants > [aria-pressed="true"] > span').innerText()
     expect(await page.locator('.variants').count()).toBe(0)
     const first = await value(page)
     await choose(page, 'wall', 0)
-    // A first change moves nothing: the row comes with the first variant.
-    expect(await page.locator('.variants').count()).toBe(0)
-    await page.locator('[data-key="keep-variant"]').click()
-    await calculated(page)
     const mine = await value(page),
       kept = await on()
     expect(kept).toMatch(/^Murs/)
@@ -702,8 +695,8 @@ describe('The example and the houses of the visitor', () => {
     expect(await value(page)).toBe(first)
     await page.reload()
     await calculated(page)
-    expect(await chips()).toEqual(['D’origine', kept, 'Comparer', '+'])
-    await page.locator('.variants button').nth(1).click()
+    expect(await chips()).toEqual(['L’exemple', kept])
+    await page.locator('.variants > button').nth(1).click()
     await calculated(page)
     expect(await value(page)).toBe(mine)
     // It becomes a house of the visitor, and the example stays what it is.
@@ -722,13 +715,10 @@ describe('The example and the houses of the visitor', () => {
       shown = key => page.locator(`tr.result:not(.rowName) .amount > b`).nth(key).innerText()
     if (isPhone(size[0])) await openSettings(page)
     await choose(page, 'wall', 0)
-    if (isPhone(size[0])) await page.locator('[data-key="keep"]').click()
     if (await page.locator('#aside .close:visible').count()) await page.locator('#aside .close').click()
-    await page.locator('[data-key="keep-variant"]').click()
-    await calculated(page)
     await page.locator('[data-key="compare"]').click()
     await ready()
-    expect(await page.locator('.columnName').allInnerTexts()).toEqual(['D’origine', expect.stringMatching(/^Murs/)])
+    expect(await page.locator('.columnName').allInnerTexts()).toEqual(['L’exemple', expect.stringMatching(/^Murs/)])
     expect(await page.locator('.conclusion').innerText()).toMatch(/Murs/)
     expect(await page.locator('.comparison .here').count()).toBeGreaterThan(5)
     const [before, after] = [await shown(0), await shown(1)]
@@ -1081,7 +1071,6 @@ describe('Nothing is lost by a slip', () => {
           const example = await figures(page)
           if (isPhone(size[0])) await openSettings(page)
           await choose(page, 'wall', 0)
-          if (isPhone(size[0])) await goOn(page)
           await toHouses(page)
           await undoIt(page)
           await calculated(page)
@@ -1215,14 +1204,10 @@ describe('Nothing is lost by a slip', () => {
     await calculated(tab)
     // The other tab adds a variant. Here nothing on screen changes.
     await choose(tab, 'wall', 0)
-    await tab.locator('[data-key="keep-variant"]').click()
-    await calculated(tab)
-    const chips = where => where.locator('.variants button:not(.compare, .another)').count()
+    const chips = where => where.locator('.variants > .variant').count()
     await expect.poll(() => chips(page)).toBe(2)
     expect(await figures(page)).toEqual(first)
     await choose(page, 'roof', 0)
-    await page.locator('[data-key="keep-variant"]').click()
-    await calculated(page)
     await expect.poll(() => chips(tab)).toBe(3)
     expect(await chips(page)).toBe(3)
     // A correction of the house comes here with a note, and can be taken back here.
@@ -2406,7 +2391,7 @@ describe('The example', () => {
         // Nothing in it is assumed: its verdict is not that of an estimate.
         const verdict = await page.locator('h1').innerText()
         expect(verdict).toMatch(language === 'fr' ? /^Sous ses plafonds/ : /^Under its/)
-        await acts('example-plan')
+        await acts('vary-plan')
         await page.locator('[data-key="draw-plan"]').click()
         await page.locator('[data-key="plan-opening-g0"]').focus()
         await page.keyboard.press('Enter')
@@ -2418,7 +2403,8 @@ describe('The example', () => {
         await sound(page, 'the plan of the example')
         await page.locator('[data-key="plan-done"]').click()
         await page.locator('[data-key="described"]').click()
-        await fromMenu(page, 'example-again')
+        // Another plan is a variant like any other change: the example is one step away, as it came.
+        await page.locator('[data-key="variant-house"]').click()
         await calculated(page)
         expect(await value(page)).toBe(first)
         expect(errors).toEqual([])
@@ -2528,7 +2514,7 @@ describe('A reload', () => {
     await page.reload()
     await calculated(page)
     expect(await value(page)).toBe(answered)
-    // It is still on trial: kept, it joins the change before it.
+    // Both stand in the variant.
     await goOn(page)
     await calculated(page)
     await expect.poll(() => page.locator('.changes li').count()).toBe(2)
@@ -2536,7 +2522,7 @@ describe('A reload', () => {
     await close()
   })
 
-  it('brings a change on trial back as a question, with what was kept before it', { timeout: 120000 }, async () => {
+  it('finds the last change again with those before it, and each can be taken back', { timeout: 120000 }, async () => {
     const { page, errors, close } = await visit(widths[2])
     const changes = page.locator('.changes li'),
       again = async () => {
@@ -2545,7 +2531,7 @@ describe('A reload', () => {
         await page.locator('.trial.done').waitFor({ timeout: 60000 })
         await calculated(page)
       }
-    // On the example as it came: a cancel leaves nothing.
+    // The only change of a variant: without it nothing is left.
     const first = await value(page)
     await choose(page, 'wall', 0)
     const tried = await value(page)
@@ -2555,9 +2541,8 @@ describe('A reload', () => {
     await calculated(page)
     expect(await value(page)).toBe(first)
     expect(await changes.count()).toBe(0)
-    // After a change that was kept: a cancel leaves that one, and a keep leaves both.
-    await page.getByRole('radio').first().click()
-    await calculated(page)
+    // With another change before it, that one stays.
+    await choose(page, 'wall', 0)
     await goOn(page)
     await choose(page, 'roof', 0)
     const both = await value(page)
@@ -2573,8 +2558,6 @@ describe('A reload', () => {
       await (key === 'keep' ? goOn(page) : giveBack(page, 'roof'))
       await calculated(page)
       expect(await value(page), key).toBe(figure)
-      // The choices of one setting stay up after a cancel. What was changed stands over the list.
-      if (key === 'giveback') await page.locator('button.back').click()
       await expect.poll(() => page.locator('.changes li').count(), key).toBe(left)
       if (key === 'giveback') await choose(page, 'roof', 0)
     }
@@ -3087,13 +3070,13 @@ describe('On a low screen', () => {
         expect(year, setting).toBeLessThanOrEqual(721)
         await goOn(page)
       }
-      // Both are there, each with its cross, and one step leads back to the start.
+      // Both are there, each with its cross. Without the last one there is no variant, and the house is on screen.
       expect(await page.locator('.changes li').count()).toBe(2)
       await page.locator('[data-key="undo-wall"]').click()
       await calculated(page)
       expect(await page.locator('.changes li').count()).toBe(1)
       const start = '46,9'
-      await page.locator('[data-key="restart"]').click()
+      await page.locator('[data-key="undo-glass"]').click()
       await calculated(page)
       expect(await page.locator('.changes').count()).toBe(0)
       expect(await value(page)).toBe(start)
@@ -3860,7 +3843,7 @@ describe('A changed figure', () => {
     }
   })
   for (const size of [widths[0], widths[2]])
-    it(`${size[0]} px: shows the house before and after, and says which`, { timeout: 60000 }, async () => {
+    it(`${size[0]} px: shows the house and its variant, and says which`, { timeout: 60000 }, async () => {
       const { page, errors, close } = await visit(size)
       if (isPhone(size[0])) await openSettings(page)
       await choose(page, 'wall', 3)
@@ -3869,13 +3852,14 @@ describe('A changed figure', () => {
       if (isPhone(size[0])) await page.locator('#aside .close').click()
       const values = () => page.locator('.tabValue b').allInnerTexts(),
         after = await values()
-      await page.locator('[data-key="side-before"]:visible').click()
+      const on = () => page.locator('.variants > [aria-pressed="true"]').innerText()
+      expect(await on()).toMatch(/^Murs/)
+      await page.locator('[data-key="variant-house"]').click()
       expect(await values()).not.toEqual(after)
       expect(await headline(page)).toMatch(/^Sous ses plafonds/)
-      expect(await page.locator('.movedNote').innerText()).toMatch(/avant votre changement/)
-      await page.locator('[data-key="side-after"]:visible').click()
+      expect(await on()).toMatch(/^L’exemple/)
+      await page.locator('.variants > .variant').nth(1).click()
       expect(await values()).toEqual(after)
-      expect(await page.locator('.movedNote').count()).toBe(0)
       expect(errors).toEqual([])
       await close()
     })
@@ -3890,7 +3874,7 @@ describe('A changed figure', () => {
     await page.locator('#tab-cep').click()
     expect(await page.locator('#image path.former').count()).toBeGreaterThan(0)
     // The house before the change has nothing to be compared with.
-    await page.locator('[data-key="side-before"]:visible').click()
+    await page.locator('[data-key="variant-house"]').click()
     expect(await page.locator('.former, .formerKey').count()).toBe(0)
     await close()
   })
