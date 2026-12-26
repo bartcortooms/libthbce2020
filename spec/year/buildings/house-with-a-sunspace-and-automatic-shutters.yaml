@@ -1,0 +1,141 @@
+# The two-storey house of `like`, with a sunspace before the lower half of its south side and with automatic shutters. Everything that is not here is as there.
+# buildings/house-with-a-sunspace-and-automatic-shutters.yaml has the sources of the links between the sunspace, the shutters and the house.
+like: house-with-floor-heating-and-radiators
+house: house-with-a-sunspace-and-automatic-shutters-house.json
+things:
+  sunspace: { is: 'the glazed space without heating on the south side, 20 m²', part_of: building, runs: { buffer-space-heated-side: all, glazed-buffer-space-control: all, glazed-buffer-space: all } }
+  south-glass: { is: 'the glass front of the sunspace', part_of: sunspace, runs: { sun-and-sky-on-a-surface: all, shading-by-horizon: all, shading-by-masks: all } }
+  roof-glass: { is: 'the glass roof of the sunspace', part_of: sunspace, runs: { sun-and-sky-on-a-surface: all, shading-by-horizon: all, shading-by-masks: all } }
+  west-glass: { is: 'the glass side facing west of the sunspace', part_of: sunspace, runs: { sun-and-sky-on-a-surface: all, shading-by-horizon: all, shading-by-masks: all } }
+  east-glass: { is: 'the glass side facing east of the sunspace', part_of: sunspace, runs: { sun-and-sky-on-a-surface: all, shading-by-horizon: all, shading-by-masks: all } }
+calculations:
+  Th-B:
+    order:
+      instead: &sunspace
+        opaque-walls:       # the walls and bridges first without the sunspace, because it needs their conductance (Eq. 106, p. 123). Then the sunspace, and then the walls again with its factor
+          - sun-and-sky-on-a-surface@south-glass
+          - shading-by-horizon@south-glass
+          - shading-by-masks@south-glass
+          - sun-and-sky-on-a-surface@roof-glass
+          - shading-by-horizon@roof-glass
+          - shading-by-masks@roof-glass
+          - sun-and-sky-on-a-surface@west-glass
+          - shading-by-horizon@west-glass
+          - shading-by-masks@west-glass
+          - sun-and-sky-on-a-surface@east-glass
+          - shading-by-horizon@east-glass
+          - shading-by-masks@east-glass
+          - opaque-walls@group
+          - thermal-bridges@group
+          - buffer-space-heated-side@sunspace
+          - glazed-buffer-space-control@sunspace
+          - glazed-buffer-space@sunspace
+          - opaque-walls@group
+        shutter-closing@w0: [shutter-automation@w0, shutter-closing@w0]
+        shutter-closing@w1: [shutter-automation@w1, shutter-closing@w1]
+        shutter-closing@w2: [shutter-automation@w2, shutter-closing@w2]
+        shutter-closing@w3: [shutter-automation@w3, shutter-closing@w3]
+        shutter-closing@w4: [shutter-automation@w4, shutter-closing@w4]
+    hours:
+      sunny: { after: 2000, first_with: '[glazed-buffer-space@sunspace.b_therm] < 0 and [glazed-buffer-space-control@sunspace.Rprot_et] > 0' }
+      aired: { after: 4400, first_with: '[glazed-buffer-space@sunspace.Q_v_surv_ouv] > 0 and [glazed-buffer-space@sunspace.b_therm] < 1' }
+    checks: &checks
+      - { name: 'hours with the glass of the sunspace open', rule: hours above 0, of: [glazed-buffer-space@sunspace.Q_v_surv_ouv] }
+      - { name: 'hours with its blinds closed, also in part', rule: hours above 0, of: [glazed-buffer-space-control@sunspace.Rprot_et] }
+      - { name: 'hours in which the control closes the upper south shutter, also in part', rule: hours above 0, of: [shutter-automation@w1.Rprot1_auto] }
+      - { name: 'factor of the sunspace for walls, sum over the hours', rule: sum, of: [glazed-buffer-space@sunspace.b_therm] }
+  Th-D:
+    order: { instead: *sunspace }
+    checks: *checks
+  Th-C:
+    order: { instead: *sunspace }
+    checks: *checks
+given:
+  # what lies at the sunspace: the last wall, the first bridge and the first window of the file of the house (p. 118)
+  - { input: opaque-walls@group.b_therm_k, is: 'all_of(1, 1, 1, 1, 1, 1, [glazed-buffer-space@sunspace.b_therm])', first_pass: 1 }
+  - { input: opaque-walls@group.b_solaire_k, is: 'all_of(1, 1, 1, 1, 1, 1, [glazed-buffer-space@sunspace.b_solaire])', first_pass: 1 }
+  - { input: thermal-bridges@group.b_therm_l, is: 'all_of([glazed-buffer-space@sunspace.b_therm], 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1)', first_pass: 1 }
+  - { input: thermal-bridges@group.b_solaire_l, is: 'all_of([glazed-buffer-space@sunspace.b_solaire], 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1)', first_pass: 1 }
+  - { input: window-heat-and-light@w0.b_therm_b, is: '[glazed-buffer-space@sunspace.b_therm_b]' }
+  - { input: window-heat-and-light@w0.b_solaire_b, is: '[glazed-buffer-space@sunspace.b_solaire_b]' }
+  - { input: [window-heat-and-light@w0.b_ecl_b, shutter-automation@w0.b_ecl_b, shutter-closing@w0.b_ecl_b], is: '[glazed-buffer-space@sunspace.b_ecl_b]' }
+  # the sums of Eq. 106 over the same elements. Without the sunspace and with its shutter open the window has A_b × U_sp = 6 × 1.3 (the reading shutters-of-the-window of buffer-space-heated-side)
+  - { input: buffer-space-heated-side@sunspace.H_Th_set_op, is: '[opaque-walls@group.H_Th_set_k][6]' }
+  - { input: buffer-space-heated-side@sunspace.H_Th_set_pt, is: '[thermal-bridges@group.H_Th_set_l][0]' }
+  - { input: [window-heat-and-light@w1.b_therm_b, window-heat-and-light@w2.b_therm_b, window-heat-and-light@w3.b_therm_b, window-heat-and-light@w4.b_therm_b], not_from: glazed-buffer-space.b_therm_b, because: 'p. 118: these windows are on the outdoors, and not between the rooms and the sunspace' }
+  - { input: [window-heat-and-light@w1.b_solaire_b, window-heat-and-light@w2.b_solaire_b, window-heat-and-light@w3.b_solaire_b, window-heat-and-light@w4.b_solaire_b], not_from: glazed-buffer-space.b_solaire_b, because: 'p. 118: these windows are on the outdoors, and not between the rooms and the sunspace' }
+  - { input: [window-heat-and-light@w1.b_ecl_b, window-heat-and-light@w2.b_ecl_b, window-heat-and-light@w3.b_ecl_b, window-heat-and-light@w4.b_ecl_b], not_from: glazed-buffer-space.b_ecl_b, because: 'p. 118: these windows are on the outdoors, and not between the rooms and the sunspace' }
+  - { input: [shutter-automation@w1.b_ecl_b, shutter-automation@w2.b_ecl_b, shutter-automation@w3.b_ecl_b, shutter-automation@w4.b_ecl_b], not_from: glazed-buffer-space.b_ecl_b, because: 'p. 118: these windows are on the outdoors, and not between the rooms and the sunspace' }
+  - { input: [shutter-closing@w1.b_ecl_b, shutter-closing@w2.b_ecl_b, shutter-closing@w3.b_ecl_b, shutter-closing@w4.b_ecl_b], not_from: glazed-buffer-space.b_ecl_b, because: 'p. 118: these windows are on the outdoors, and not between the rooms and the sunspace' }
+  # what does not pass through the sunspace
+  - { input: zone-air-balance@group.T_AN, is: '[outdoor-climate@building.theta_ext]' }      # the inlets are in the other walls (p. 142)
+  - { input: [hot-water-pipes-of-a-group@group.b_therm, hot-water-pipes-between-groups@group.b_therm], not_from: glazed-buffer-space.b_therm, because: 'no hot water pipes run through the sunspace', in: [Th-C, Th-D] }
+data:
+  - at: south-glass
+    component: sun-and-sky-on-a-surface
+    source: "invented: the glass front of the sunspace, 8 m by 2.1 m, without shade"
+    values: { alpha: 0, beta: 90, alb: 0.2, alb_ecl: 0.2 }
+  - at: south-glass
+    component: shading-by-horizon
+    source: "no horizon and no trees by sectors (p. 50). The heights then have no effect"
+    values: { alpha: 0, horizon: none, trees: none, i: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36], gamma_i: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], gamma_i_cad: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] }
+  - at: south-glass
+    component: shading-by-masks
+    source: "invented: the glass front of the sunspace, 8 m by 2.1 m, without shade. No fins, no overhang and no plane in front"
+    values: { alpha: 0, beta: 90, l_p: 8, h_p: 2.1, d_vg: 0, d_vd: 0, d_pg: 0, d_pd: 0, d_hm: 0, d_hp: 0, d_E: 1, hp_E: 0 }
+  - at: roof-glass
+    component: sun-and-sky-on-a-surface
+    source: "invented: the glass roof of the sunspace, 8 m by 2.56 m, without shade"
+    values: { alpha: 0, beta: 12, alb: 0.2, alb_ecl: 0.2 }
+  - at: roof-glass
+    component: shading-by-horizon
+    source: "no horizon and no trees by sectors (p. 50). The heights then have no effect"
+    values: { alpha: 0, horizon: none, trees: none, i: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36], gamma_i: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], gamma_i_cad: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] }
+  - at: roof-glass
+    component: shading-by-masks
+    source: "invented: the glass roof of the sunspace, 8 m by 2.56 m, without shade. No fins, no overhang and no plane in front"
+    values: { alpha: 0, beta: 12, l_p: 8, h_p: 2.56, d_vg: 0, d_vd: 0, d_pg: 0, d_pd: 0, d_hm: 0, d_hp: 0, d_E: 1, hp_E: 0 }
+  - at: west-glass
+    component: sun-and-sky-on-a-surface
+    source: "invented: the glass side facing west of the sunspace, 2.5 m by 2.36 m, without shade"
+    values: { alpha: 90, beta: 90, alb: 0.2, alb_ecl: 0.2 }
+  - at: west-glass
+    component: shading-by-horizon
+    source: "no horizon and no trees by sectors (p. 50). The heights then have no effect"
+    values: { alpha: 90, horizon: none, trees: none, i: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36], gamma_i: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], gamma_i_cad: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] }
+  - at: west-glass
+    component: shading-by-masks
+    source: "invented: the glass side facing west of the sunspace, 2.5 m by 2.36 m, without shade. No fins, no overhang and no plane in front"
+    values: { alpha: 90, beta: 90, l_p: 2.5, h_p: 2.36, d_vg: 0, d_vd: 0, d_pg: 0, d_pd: 0, d_hm: 0, d_hp: 0, d_E: 1, hp_E: 0 }
+  - at: east-glass
+    component: sun-and-sky-on-a-surface
+    source: "invented: the glass side facing east of the sunspace, 2.5 m by 2.36 m, without shade"
+    values: { alpha: 270, beta: 90, alb: 0.2, alb_ecl: 0.2 }
+  - at: east-glass
+    component: shading-by-horizon
+    source: "no horizon and no trees by sectors (p. 50). The heights then have no effect"
+    values: { alpha: 270, horizon: none, trees: none, i: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36], gamma_i: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], gamma_i_cad: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] }
+  - at: east-glass
+    component: shading-by-masks
+    source: "invented: the glass side facing east of the sunspace, 2.5 m by 2.36 m, without shade. No fins, no overhang and no plane in front"
+    values: { alpha: 270, beta: 90, l_p: 2.5, h_p: 2.36, d_vg: 0, d_vd: 0, d_pg: 0, d_pd: 0, d_hm: 0, d_hp: 0, d_E: 1, hp_E: 0 }
+  - at: sunspace
+    component: buffer-space-heated-side
+    source: "the lower south window, 6 m² with U_sp 1.3 (Eq. 106, p. 123), as above"
+    values: { H_ges_set: [7.8] }
+  - at: sunspace
+    component: glazed-buffer-space-control
+    source: "invented: blinds inside, and a fifth of the glass can stay open while nobody watches. The wind limit has no effect on blinds inside"
+    values: { blinds: inside, V_ventc_lim: 15, Part_ouv_et_inocc: 0.2 }
+  - at: sunspace
+    component: glazed-buffer-space
+    source: "invented: double glazing in aluminium frames, in the order front, roof, west, east. Sliding panes in the front open for 40 % of it, and the sides for 30 %"
+    values: { A_ue: [16.8, 20.5, 5.9, 5.9], U_ue: [1.8, 1.8, 1.8, 1.8], S_we_sp: [0.55, 0.55, 0.55, 0.55], S_we_ap: [0.3, 0.3, 0.3, 0.3], T_le_sp: [0.65, 0.65, 0.65, 0.65], T_le_ap: [0.2, 0.2, 0.2, 0.2], Rouv_max: [0.4, 0, 0.3, 0.3] }
+  - at: sunspace
+    component: glazed-buffer-space
+    source: "invented: 8 m by 2.5 m, a slab with a U of 0.5, and openings 2 m high"
+    values: { A_et: 20, U_et_pb: 0.5, Httf_et: 2 }
+  - at: sunspace
+    component: glazed-buffer-space
+    source: "1 m³/h for each m² of floor, the default (p. 126)"
+    values: { Q_v_et_base: 20 }

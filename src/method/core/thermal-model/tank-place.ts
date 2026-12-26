@@ -119,15 +119,15 @@ export function prepareTankPlace(location: TankPlace, secondary: TankSecondaryDe
 /** What a report says about each separate tank outside the heated rooms. */
 export function outsideTankStatements(components: readonly object[]): { inputPath: string; source: string; description: string }[] {
   return components.flatMap((component, i) => {
-    const { system } = component as { system?: { kind?: string; location?: TankPlace; secondary?: { outsidePipe?: unknown } } };
+    const { system } = component as { system?: { kind?: string; location?: TankPlace; secondary?: { outsidePipe?: unknown }; generator?: { upstreamSource?: string } } };
     const place = system?.location;
     if (place !== 'OUTDOORS' && !(isRecord(place) && place.kind === 'OUTSIDE_HEATED_VOLUME')) return [];
-    const inputPath = `installation.components[${i}].system.location`, isHeatPump = system?.kind !== 'SINGLE_HOUSE_ECS_ONLY_DIRECT_JOULE_TANK';
+    const inputPath = `installation.components[${i}].system.location`, takesOutdoorAir = system?.kind !== 'SINGLE_HOUSE_ECS_ONLY_DIRECT_JOULE_TANK' && system?.generator?.upstreamSource !== 'EXTRACT_AIR';
     const where = place === 'OUTDOORS' ? 'outdoors, b = 1' : `in an unheated space, b = ${place.bufferThermalCoefficient} (${place.source})`;
     return [
       { inputPath, source: 'AMB-116', description: `The hot water tank stands ${where}. Neither the tank nor its pipe outside the heated rooms warms them. ` +
         'Their heat does not make the space around them warmer either.' },
-      ...(isHeatPump && place !== 'OUTDOORS' ? [{ inputPath, source: 'AMB-118', description: 'The water heater takes outdoor air. If it blows its cold air ' +
+      ...(takesOutdoorAir && place !== 'OUTDOORS' ? [{ inputPath, source: 'AMB-118', description: 'The water heater takes outdoor air. If it blows its cold air ' +
         'into the space where it stands, that space gets colder. This is not calculated: b stays the same.' },
       { inputPath: `installation.components[${i}].system.generator.ducting`, source: 'AMB-119', description: 'The water heater is calculated without air ducts (NON_DUCTED). ' +
         'If it draws its outdoor air through a duct, the extra electricity of its fan (Annexe III Eqs. 1442 and 1443, p. 926) is not counted.' }] : [])

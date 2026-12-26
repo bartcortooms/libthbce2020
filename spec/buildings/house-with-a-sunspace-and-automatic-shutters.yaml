@@ -1,0 +1,129 @@
+title: A house with a sunspace on the south and automatic shutters
+about: 'The envelope of the two-storey house of house-with-floor-heating-and-radiators, with two things added. A sunspace, a glazed and unheated space, stands before the lower half of its south side: before one wall, one window and one bridge. The shutters of all windows close by an automatic control that a person can overrule. One wall, bridge and window on the outdoors stand here for all others, because these must take nothing from the sunspace. The year of this house is in year/buildings, with the equipment of the other file.'
+links_only: 'It holds only the envelope: the sunspace, the shutters and what lies behind them. The equipment, the ventilation and their energy are those of house-with-floor-heating-and-radiators'
+
+things:
+  building:
+    is: 'the house as a whole, with the weather and the calendar'
+    words: [one-group]
+    runs: { legal-time: all, outdoor-climate: all, zone-schedules: all, season-of-the-day: all, occupancy-for-shutters: all }
+  group:
+    is: 'the rooms of both storeys, one group'
+    part_of: building
+    words: []
+    runs: { heating-and-cooling-need: all, group-heat-balance: all, group-windows: all }
+  sunspace:
+    is: 'the glazed space without heating on the south side, with blinds inside and glass that can be opened'
+    part_of: building
+    with: [group]
+    words: []
+    runs: { buffer-space-heated-side: all, glazed-buffer-space-control: all, glazed-buffer-space: all }
+  south-glass:
+    is: 'the glass front of the sunspace, facing south'
+    part_of: sunspace
+    words: []
+    runs: { sun-and-sky-on-a-surface: all, shading-by-horizon: all, shading-by-masks: all }
+  roof-glass:
+    is: 'its glass roof, sloping to the south'
+    part_of: sunspace
+    words: []
+    runs: { sun-and-sky-on-a-surface: all, shading-by-horizon: all, shading-by-masks: all }
+  west-glass:
+    is: 'its glass side facing west'
+    part_of: sunspace
+    words: []
+    runs: { sun-and-sky-on-a-surface: all, shading-by-horizon: all, shading-by-masks: all }
+  east-glass:
+    is: 'its glass side facing east'
+    part_of: sunspace
+    words: []
+    runs: { sun-and-sky-on-a-surface: all, shading-by-horizon: all, shading-by-masks: all }
+  wall-behind:
+    is: 'the lower south wall, between the rooms and the sunspace'
+    part_of: group
+    with: [sunspace]
+    words: []
+    runs: { sun-and-sky-on-a-surface: all, shading-by-horizon: all, shading-by-masks: all, opaque-walls: all }
+  outer-wall:
+    is: 'the upper south wall, on the outdoors'
+    part_of: group
+    words: []
+    runs: { sun-and-sky-on-a-surface: all, shading-by-horizon: all, shading-by-masks: all, opaque-walls: all }
+  bridge-behind:
+    is: 'the edge of the slab along the lower south wall, between the rooms and the sunspace'
+    part_of: group
+    with: [sunspace]
+    words: []
+    runs: { sun-and-sky-on-a-surface: all, shading-by-horizon: all, shading-by-masks: all, thermal-bridges: all }
+  outer-bridge:
+    is: 'the edge of the slab along the west wall, on the outdoors'
+    part_of: group
+    words: []
+    runs: { sun-and-sky-on-a-surface: all, shading-by-horizon: all, shading-by-masks: all, thermal-bridges: all }
+  window-behind:
+    is: 'the lower south window, between the rooms and the sunspace, with an automatic shutter'
+    part_of: group
+    with: [sunspace]
+    words: []
+    runs: { sun-and-sky-on-a-surface: all, shading-by-horizon: all, shading-by-masks: all, window-factors: all, shutter-automation: all, shutter-closing: all, window-heat-and-light: all }
+  outer-window:
+    is: 'the upper south window, on the outdoors, with an automatic shutter'
+    part_of: group
+    words: []
+    runs: { sun-and-sky-on-a-surface: all, shading-by-horizon: all, shading-by-masks: all, window-factors: all, shutter-automation: all, shutter-closing: all, window-heat-and-light: all }
+
+expected:
+  - { input: buffer-space-heated-side@sunspace.H_Th_set_op, from: opaque-walls@wall-behind.H_Th_set_k, page: '123, 293', because: 'Eq. 106 adds up the walls that lie between the space and the group, by their conductance without the space (Eq. 296). The upper wall is not one of them' }
+  - { input: buffer-space-heated-side@sunspace.H_Th_set_pt, from: thermal-bridges@bridge-behind.H_Th_set_l, page: '123, 301', because: 'Eq. 106 adds up the bridges between the space and the group. The other edges of the slab are not among them' }
+  - { input: buffer-space-heated-side@sunspace.theta_i_fin, from: group-heat-balance@group/real-power.theta_i_end, page: '119, 123', because: 'the air temperature of the group at h−1 (Eq. 108), with the heating that really runs' }
+  - { input: glazed-buffer-space@sunspace.H_et_th_int_eq, from: buffer-space-heated-side@sunspace.H_et_th_int_eq, page: '123, 127' }
+  - { input: glazed-buffer-space@sunspace.theta_i_eq, from: buffer-space-heated-side@sunspace.theta_i_eq, page: '123, 127' }
+  - { input: glazed-buffer-space@sunspace.Rprot_et, from: glazed-buffer-space-control@sunspace.Rprot_et, page: '119, 126' }
+  - { input: glazed-buffer-space@sunspace.Rouv_et_eff, from: glazed-buffer-space-control@sunspace.Rouv_et_eff, page: '119, 126' }
+  - { input: glazed-buffer-space@sunspace.Drp_ev, from: [shading-by-masks@south-glass.Drp_ev, shading-by-masks@roof-glass.Drp_ev, shading-by-masks@west-glass.Drp_ev, shading-by-masks@east-glass.Drp_ev], page: '119, 126', because: 'one value for each outer face of the space, after the shade of the surroundings, in the order of the faces' }
+  - { input: glazed-buffer-space@sunspace.Dfp_ev, from: [shading-by-masks@south-glass.Dfp_ev, shading-by-masks@roof-glass.Dfp_ev, shading-by-masks@west-glass.Dfp_ev, shading-by-masks@east-glass.Dfp_ev], page: '119, 126', because: 'one value for each outer face of the space, after the shade of the surroundings, in the order of the faces' }
+  - { input: glazed-buffer-space@sunspace.Rrp_ev, from: [shading-by-masks@south-glass.Rrp_ev, shading-by-masks@roof-glass.Rrp_ev, shading-by-masks@west-glass.Rrp_ev, shading-by-masks@east-glass.Rrp_ev], page: '119, 126', because: 'one value for each outer face of the space, after the shade of the surroundings, in the order of the faces' }
+  - { input: glazed-buffer-space@sunspace.theta_et_previous, from: glazed-buffer-space@sunspace.theta_et, page: '119, 127', because: 'the temperature of the space at h−1' }
+  - { input: glazed-buffer-space@sunspace.V_ventc, from: outdoor-climate@building.V_ventc, page: '119, 126', because: 'Eq. 121 prints the corrected wind speed' }
+  - { input: glazed-buffer-space@sunspace.theta_ext, from: outdoor-climate@building.theta_ext, page: '119, 127' }
+  - { input: glazed-buffer-space-control@sunspace.Etp_ev, from: [shading-by-masks@south-glass.Etp_ev, shading-by-masks@roof-glass.Etp_ev, shading-by-masks@west-glass.Etp_ev, shading-by-masks@east-glass.Etp_ev], page: '109', because: 'the natural light on each outer glazed wall of the space' }
+  - { input: glazed-buffer-space-control@sunspace.theta_op_1, from: heating-and-cooling-need@group.theta, page: '109', because: 'the operative temperature of the group at the end of h−1' }
+  - { input: glazed-buffer-space-control@sunspace.theta_et_previous, from: glazed-buffer-space@sunspace.theta_et, page: '109' }
+  - { input: glazed-buffer-space-control@sunspace.Aut_ch_pro, from: season-of-the-day@building.Aut_ch_pro, page: '109' }
+  - { input: glazed-buffer-space-control@sunspace.Aut_fr_pro, from: season-of-the-day@building.Aut_fr_pro, page: '109' }
+  - { input: opaque-walls@wall-behind.b_therm_k, from: glazed-buffer-space@sunspace.b_therm, page: '118, 293', because: 'Page 118 applies the three coefficients to each window, wall and bridge between the heated volume and the space' }
+  - { input: opaque-walls@outer-wall.b_therm_k, from: nothing, page: '118, 293', because: 'It does not lie at the space, so nothing reduces what it receives or loses (p. 118)' }
+  - { input: opaque-walls@wall-behind.b_solaire_k, from: glazed-buffer-space@sunspace.b_solaire, page: '118, 293', because: 'Page 118 applies the three coefficients to each window, wall and bridge between the heated volume and the space' }
+  - { input: opaque-walls@outer-wall.b_solaire_k, from: nothing, page: '118, 293', because: 'It does not lie at the space, so nothing reduces what it receives or loses (p. 118)' }
+  - { input: thermal-bridges@bridge-behind.b_therm_l, from: glazed-buffer-space@sunspace.b_therm, page: '118, 301', because: 'Page 118 applies the three coefficients to each window, wall and bridge between the heated volume and the space' }
+  - { input: thermal-bridges@outer-bridge.b_therm_l, from: nothing, page: '118, 301', because: 'It does not lie at the space, so nothing reduces what it receives or loses (p. 118)' }
+  - { input: thermal-bridges@bridge-behind.b_solaire_l, from: glazed-buffer-space@sunspace.b_solaire, page: '118, 301', because: 'Page 118 applies the three coefficients to each window, wall and bridge between the heated volume and the space' }
+  - { input: thermal-bridges@outer-bridge.b_solaire_l, from: nothing, page: '118, 301', because: 'It does not lie at the space, so nothing reduces what it receives or loses (p. 118)' }
+  - { input: window-heat-and-light@window-behind.b_therm_b, from: glazed-buffer-space@sunspace.b_therm_b, page: '118, 178, 232', because: 'Page 118 applies the three coefficients to each window, wall and bridge between the heated volume and the space. While the space is aired, this coefficient is 1 for the windows only (p. 178)' }
+  - { input: window-heat-and-light@outer-window.b_therm_b, from: nothing, page: '118, 178, 232', because: 'It does not lie at the space, so nothing reduces what it receives or loses (p. 118)' }
+  - { input: window-heat-and-light@window-behind.b_solaire_b, from: glazed-buffer-space@sunspace.b_solaire_b, page: '118, 178', because: 'Page 118 applies the three coefficients to each window, wall and bridge between the heated volume and the space' }
+  - { input: window-heat-and-light@outer-window.b_solaire_b, from: nothing, page: '118, 178', because: 'It does not lie at the space, so nothing reduces what it receives or loses (p. 118)' }
+  - { input: window-heat-and-light@window-behind.b_ecl_b, from: glazed-buffer-space@sunspace.b_ecl_b, page: '118, 178', because: 'Page 118 applies the three coefficients to each window, wall and bridge between the heated volume and the space' }
+  - { input: window-heat-and-light@outer-window.b_ecl_b, from: nothing, page: '118, 178', because: 'It does not lie at the space, so nothing reduces what it receives or loses (p. 118)' }
+  - { input: shutter-automation@window-behind.b_ecl_b, from: glazed-buffer-space@sunspace.b_ecl_b, page: '180, 187', because: 'Eq. 176 multiplies the light on the window by it' }
+  - { input: shutter-automation@window-behind.Etp_ev, from: shading-by-masks@window-behind.Etp_ev, page: '180, 187', because: 'the light on this window, before the reduction by a space' }
+  - { input: shutter-closing@window-behind.b_ecl_b, from: glazed-buffer-space@sunspace.b_ecl_b, page: '180, 187', because: 'Eq. 176 multiplies the light on the window by it' }
+  - { input: shutter-closing@window-behind.Etp_ev, from: shading-by-masks@window-behind.Etp_ev, page: '180, 187', because: 'the light on this window, before the reduction by a space' }
+  - { input: shutter-automation@window-behind.theta_op_1, from: heating-and-cooling-need@group.theta, page: '180, 193, 205', because: 'the temperature that people feel at the end of h−1' }
+  - { input: shutter-automation@window-behind.Saison_gr, from: season-of-the-day@building.Saison_gr, page: '180, 191' }
+  - { input: shutter-automation@window-behind.i_occ_zone, from: zone-schedules@building.i_occ_zone, page: '180, 205', because: 'occupied or not chooses the row of the table' }
+  - { input: shutter-closing@window-behind.Jour_auto, from: shutter-automation@window-behind.Jour_auto, page: '191', because: 'the clock of the control of this window (Eq. 182)' }
+  - { input: shutter-closing@window-behind.Rprot1_auto, from: shutter-automation@window-behind.Rprot1_auto, page: '183, 193, 205', because: 'the position that the control asks of this shutter' }
+  - { input: window-heat-and-light@window-behind.Drp_b, from: shading-by-masks@window-behind.Drp_ev, page: '51, 221' }
+  - { input: window-heat-and-light@window-behind.partGPM, from: shutter-closing@window-behind.partGPM, page: '184, 232', because: 'Eq. 211 splits the window into the part that a person overrules and the rest' }
+  - { input: shutter-automation@outer-window.b_ecl_b, from: nothing, page: '180, 187', because: 'No space stands before this window, so its light is not reduced (Eq. 176)' }
+  - { input: shutter-automation@outer-window.Etp_ev, from: shading-by-masks@outer-window.Etp_ev, page: '180, 187', because: 'the light on this window, before the reduction by a space' }
+  - { input: shutter-closing@outer-window.b_ecl_b, from: nothing, page: '180, 187', because: 'No space stands before this window, so its light is not reduced (Eq. 176)' }
+  - { input: shutter-closing@outer-window.Etp_ev, from: shading-by-masks@outer-window.Etp_ev, page: '180, 187', because: 'the light on this window, before the reduction by a space' }
+  - { input: shutter-automation@outer-window.theta_op_1, from: heating-and-cooling-need@group.theta, page: '180, 193, 205', because: 'the temperature that people feel at the end of h−1' }
+  - { input: shutter-automation@outer-window.Saison_gr, from: season-of-the-day@building.Saison_gr, page: '180, 191' }
+  - { input: shutter-automation@outer-window.i_occ_zone, from: zone-schedules@building.i_occ_zone, page: '180, 205', because: 'occupied or not chooses the row of the table' }
+  - { input: shutter-closing@outer-window.Jour_auto, from: shutter-automation@outer-window.Jour_auto, page: '191', because: 'the clock of the control of this window (Eq. 182)' }
+  - { input: shutter-closing@outer-window.Rprot1_auto, from: shutter-automation@outer-window.Rprot1_auto, page: '183, 193, 205', because: 'the position that the control asks of this shutter' }
+  - { input: window-heat-and-light@outer-window.Drp_b, from: shading-by-masks@outer-window.Drp_ev, page: '51, 221' }
+  - { input: window-heat-and-light@outer-window.partGPM, from: shutter-closing@outer-window.partGPM, page: '184, 232', because: 'Eq. 211 splits the window into the part that a person overrules and the rest' }

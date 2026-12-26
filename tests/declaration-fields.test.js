@@ -10,7 +10,7 @@ const climateOf = house => teachingClimate(siteOf(house))
 /** Every example that `compile` takes, by its name. */
 const examples = Object.fromEntries([
   ...['electric', 'air-air', 'air-water', 'gas', 'pellet', 'double-flow'].map(system => [system, () => exampleHouse(system)]),
-  ...['exampleAttic', 'exampleCombi', 'exampleDrawing', 'exampleFloorCet', 'exampleFloorCooling', 'exampleFloorPv', 'exampleGasWater', 'exampleGroundSource', 'exampleGroundCooling',
+  ...['exampleAttic', 'exampleCombi', 'exampleDrawing', 'exampleFloorCet', 'exampleExtractWater', 'exampleFloorCooling', 'exampleFloorPv', 'exampleGasWater', 'exampleGroundSource', 'exampleGroundCooling',
     'exampleLogs', 'exampleAirUnit', 'examplePitched', 'exampleShading', 'exampleSolarWater', 'exampleVariableFlow'].map(name => [name, library[name]])
 ])
 

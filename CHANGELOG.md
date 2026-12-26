@@ -6,10 +6,15 @@ Each version says what it changes in **calculated results** and in **declaration
 
 ### Calculated results
 
+- **A heat pump water heater on extracted ventilation air** is calculated in DH and Cep. Such a machine was refused before. It changes no result that existed. ([the guide](docs/extract-water.md), AMB-171 to AMB-176, part of [#261](https://github.com/bartcortooms/libthbce2020/issues/261))
 - **Presence detection in the car park of a study file** covers the last hour that is written too, as the text writes its own hours: `0 23` is the whole day. The light of such a car park, and so Cep and Cep,nr, go down. Declarations keep their results. (AMB-091)
+- **Default opening ratio of windows in a study file.** When a file marks the ratio as a default, `importRsee` takes the value of Tableau 44 for the type of opening, and no longer the number written beside it. The cooling need of Bbio, DH and the cooling part of Cep of such a study change, mostly downwards. Declarations keep their results. (AMB-179)
 
 ### Declarations and interface
 
+- `installation.domesticHotWater.generator.upstreamSource` takes `EXTRACT_AIR`, with `extractedAir` for the ducts and for the lowest temperature of the air behind the machine. It works with extraction at a fixed flow, with one of several systems and with humidity-controlled extraction. Balanced ventilation and ventilation that only blows air in are refused.
+- `exampleExtractWater()` is an example.
+- `hours.energy[n].storage.extractedAir` has the temperature and the flow of that air, and `hoursLimitedByExtractedAir` in the `thermodynamicWaterHeater` of the months and the year counts the hours in which they limit the heat.
 - `importRseeEnergy` names the hours of detection in a car park as assumed (`CAR_PARK_DETECTION`) when they do not cover the whole day. The format does not say what they mean, and the files print less light than such hours give.
 
 In the Atelier:
