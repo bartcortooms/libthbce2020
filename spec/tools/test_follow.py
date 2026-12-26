@@ -253,7 +253,8 @@ class Buildings(unittest.TestCase):
         # Two flows that change no result, and a list with an element for each network, which a building on paper cannot take apart. The program in rust does.
         # The building with a water loop has one group, so all heat pumps on it belong to that group
         # The electricity of a zone comes from the component on that zone itself, which it takes first also without the word
-        unseen = {('own-electricity-of-a-zone', 'W_elec_tous_usages_zn'), ('energy-of-a-generation-by-group', 'Q_cef_BE'), ('extract-fan', 'q_spec_repris_systems'), ('supply-fan', 'q_spec_souffle_systems'), ('demand-of-a-group-on-the-generators', 'Q_sys_gr')}
+        # No building on paper has a tank with zones of two sizes yet: the draws and the totals of a tank do not link to it
+        unseen = {('tank-zones-of-two-sizes', 'Q_inj_1'), ('own-electricity-of-a-zone', 'W_elec_tous_usages_zn'), ('energy-of-a-generation-by-group', 'Q_cef_BE'), ('extract-fan', 'q_spec_repris_systems'), ('supply-fan', 'q_spec_souffle_systems'), ('demand-of-a-group-on-the-generators', 'Q_sys_gr')}
         everything, papers, missed, checked = (lambda building, thing: list(building.things)), buildings(), set(), 0
         for path in sorted((follow.ROOT / 'components').glob('*.yaml')):
             name, data = path.stem, follow.component_of(path.stem).data
