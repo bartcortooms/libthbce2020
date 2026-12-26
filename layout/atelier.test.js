@@ -1006,7 +1006,7 @@ describe('What the page kept before', () => {
 
 describe('Nothing is lost by a slip', () => {
   const words = {
-    fr: { undone: /^Annulé : /, again: 'Rétablir', removed: /Retirées récemment \(1\)/, put: 'Remettre' },
+    fr: { undone: /^Annulé\s: /, again: 'Rétablir', removed: /Retirées récemment \(1\)/, put: 'Remettre' },
     en: { undone: /^Undone: /, again: 'Redo', removed: /Recently removed \(1\)/, put: 'Put back' }
   }
   for (const size of [widths[0], widths[2]])
@@ -1137,7 +1137,10 @@ describe('Nothing is lost by a slip', () => {
       await sound(page, 'a list that is not kept')
       await page.keyboard.press('Escape')
       // The file comes before the link.
-      await toSave(page, language)
+      await page
+        .locator('#toast')
+        .getByRole('button', { name: { fr: 'Enregistrer', en: 'Save' }[language] })
+        .click()
       expect(await page.locator('#sheet .way h3').first().innerText()).toBe(
         { fr: 'Un fichier', en: 'A file' }[language]
       )

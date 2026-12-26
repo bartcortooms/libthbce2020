@@ -3,7 +3,17 @@
 import { fitted, itself } from './variants.ts'
 import type { Base, House, Variant } from './types.ts'
 
-const text = (value: unknown) => JSON.stringify(value)
+/** One text for one content: what comes from the list has its settings in another order, and leaves out the empty ones. */
+const text = (value: unknown) =>
+  JSON.stringify(value, (_, item: unknown) =>
+    item && typeof item === 'object' && !Array.isArray(item)
+      ? Object.fromEntries(
+          Object.entries(item)
+            .filter(([, inner]) => inner !== undefined && inner !== '')
+            .toSorted(([a], [b]) => (a < b ? -1 : 1))
+        )
+      : item
+  )
 /** The house itself, and the changes on screen that are in no variant. */
 const heartOf = (house: House) => {
   const { inputs } = itself(house)
