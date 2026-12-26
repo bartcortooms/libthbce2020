@@ -1,0 +1,113 @@
+// The variants of a house: the same house with some settings of its own. A variant keeps only what it changes, so that a
+// correction to the house reaches every one of them. Nothing here knows the page: the acts are in variant-acts.ts.
+import { changesBetween, inWords } from './changes.ts'
+import { refusal } from './equipment.ts'
+import { L } from './i18n.ts'
+import { read, write } from './own.ts'
+import type { Own } from './own.ts'
+import type { Change } from './changes.ts'
+import type { Base, House, Inputs, Patch, Setting, Variant, Version } from './types.ts'
+
+/** More than this do not fit beside each other, and a house keeps no more. */
+export const mostVariants = 8
+/** The house that every change is counted from, also while the picture compares with the house just before the last one. */
+export const firstOf = ({ start, trial }: Pick<House, 'start' | 'trial'>) => trial?.earlier ?? start
+
+const equal = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
+/** What two descriptions say differently, answer by answer. Without an answer it is null: it is assumed again. */
+function answersOf(before: string, after: string): Variant['own'] {
+  const [a, b] = [before, after].map(text => read(text)) as [Own, Own],
+    { decided: known = [], ...rest } = b,
+    keys = (Object.keys({ ...a, ...rest }) as (keyof Own)[]).filter(key => key !== 'decided' && !equal(a[key], b[key])),
+    // What the variant decides is added to what the house has decided by then.
+    decided = known.filter(key => !a.decided?.includes(key))
+  if (!keys.length && !decided.length) return undefined
+  return {
+    ...Object.fromEntries(keys.map(key => [key, b[key] ?? null])),
+    ...(decided.length ? { decided } : {})
+  }
+}
+/** What has to be kept of a variant to find it again from its house. */
+export function differenceOf(house: Inputs, variant: Inputs): Pick<Variant, 'set' | 'own'> {
+  const both = Boolean(house.own && variant.own),
+    keys = (Object.keys(variant) as Setting[]).filter(key => variant[key] !== house[key] && !(both && key === 'own')),
+    own = both && house.own !== variant.own ? answersOf(house.own, variant.own) : undefined
+  return { set: Object.fromEntries(keys.map(key => [key, variant[key]])) as Patch, ...(own ? { own } : {}) }
+}
+/** The house with what a variant changes. Throws when the two descriptions do not go together any more. */
+export function applied(house: Inputs, { set, own }: Pick<Variant, 'set' | 'own'>): Inputs {
+  const inputs = { ...house, ...set }
+  if (!own) return inputs
+  const { decided = [], ...answers } = own,
+    now = read(inputs.own),
+    merged = { ...now, ...answers, decided: [...new Set([...(now.decided ?? []), ...(decided ?? [])])] },
+    text = write(Object.fromEntries(Object.entries(merged).filter(([, value]) => value !== null)) as Own)
+  read(text)
+  return { ...inputs, own: text }
+}
+/** A variant as a house of its own, or why it cannot be one since the house was changed. */
+export function fitted(house: Base, variant: Variant): Base & { why?: string | undefined } {
+  try {
+    const inputs = applied(house.inputs, variant)
+    return { inputs, files: variant.files ?? house.files, why: refusal(inputs) }
+  } catch (error) {
+    return { ...house, why: (error as Error).message }
+  }
+}
+/** The house with the one on screen written back into its variant: only the screen has what was changed last. */
+export function settled<Kept extends Pick<House, 'inputs' | 'files' | 'start' | 'trial' | 'variants' | 'variant'>>(
+  house: Kept
+): Kept {
+  const { inputs, files, variants, variant } = house,
+    first = itself(house)
+  if (variant === undefined) return house
+  return {
+    ...house,
+    variants: variants?.map(item =>
+      item.id === variant
+        ? {
+            id: item.id,
+            given: item.given,
+            ...differenceOf(first.inputs, inputs),
+            ...(files === first.files ? {} : { files })
+          }
+        : item
+    )
+  }
+}
+/** The house itself, whatever is on screen of it. */
+export const itself = (house: Pick<House, 'inputs' | 'files' | 'run' | 'start' | 'trial'>): Version =>
+  firstOf(house) ?? { inputs: house.inputs, files: house.files, run: house.run }
+
+const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1)
+/** These say what they are by themselves: a stove needs no "heating" before it. */
+const plainly: Setting[] = ['heat', 'example']
+/** In French these grades are those of an insulation, and agree with it. */
+const insulations: Setting[] = ['wall', 'roof', 'slab']
+function titled({ key, label, text }: Change, inputs: Inputs) {
+  if (key === 'own')
+    return text === L('fenêtres', 'windows') ? L('Autres fenêtres', 'Other windows') : L('Autre plan', 'Another plan')
+  const said = inWords(key, inputs)
+  if (plainly.includes(key)) return said
+  return label + L(' : ', ': ') + (insulations.includes(key) && !/\d/.test(said) ? L('isolation ', '') : '') + said
+}
+/** The name that a variant has until somebody gives it another: what it changes. */
+export function titleOf(house: Inputs, inputs: Inputs) {
+  const changes = changesBetween(house, inputs),
+    shown = changes.length > 2 ? changes.slice(0, 1) : changes,
+    rest = changes.length - shown.length
+  if (!changes.length) return L('Nouvelle variante', 'New variant')
+  return capital(shown.map(item => titled(item, inputs)).join(' + ')) + (rest ? ` + ${rest}` : '')
+}
+
+/** What several variants change alike: put together, only one of them can have it. */
+export const clash = (house: Inputs, a: Inputs, b: Inputs) =>
+  changesBetween(house, a).filter(
+    ({ key }) =>
+      changesBetween(house, b).some(item => item.key === key) && changesBetween(a, b).some(item => item.key === key)
+  )
+/** Two variants in one, or why that house cannot be calculated. */
+export function together(house: Base, a: Variant, b: Variant): Base & { why?: string | undefined } {
+  const first = fitted(house, a)
+  return first.why ? first : fitted(first, b)
+}

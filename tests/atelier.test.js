@@ -1883,7 +1883,7 @@ describe('Atelier palette', () => {
     const css = readFileSync(new URL('../studio.css', folder), 'utf8'),
       named = [...css.matchAll(/var\(--([\w-]+)\)/g)]
         .map(match => match[1])
-        // Sizes of text, space, corners and controls, shadows and hatching, then fonts, widths, a colour set by the drawing, how much of each calculation is done, and where the bar ended before.
+        // Sizes of text, space, corners and controls, shadows and hatching, then fonts, widths, a colour set by the drawing, how much of each calculation is done, where the bar ended before, and how many houses are compared.
         .filter(name => !/^(t|s|r|h|shadow)-/.test(name))
         .filter(
           name =>
@@ -1901,7 +1901,8 @@ describe('Atelier palette', () => {
               'bbio',
               'dh',
               'cep',
-              'was'
+              'was',
+              'columns'
             ].includes(name)
         )
     expect(named.filter(name => !(name in palette))).toEqual([])

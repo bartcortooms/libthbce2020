@@ -9,6 +9,7 @@ import { plain } from './messages.ts'
 import { decide, decisions } from './own.ts'
 import type { Decision } from './own.ts'
 import { figuresFor, resume } from './results.ts'
+import { firstOf } from './variants.ts'
 import { compute, fetchDay, halt, listen, recall, recordAt } from './worker.ts'
 import type { Part } from './worker.ts'
 import { isDescribed } from './house-kind.ts'
@@ -27,6 +28,7 @@ export const opening: Readonly<View> = Object.freeze({
   view: 'image',
   describing: false,
   drawing: false,
+  comparing: false,
   sheet: ''
 })
 /** The house of the first visit: an example, to change at will. */
@@ -52,6 +54,8 @@ export const state: State = {
   notice: '',
   warning: '',
   trial: undefined,
+  variants: undefined,
+  variant: undefined,
   houses: [firstHouse()],
   house: 0,
   told: undefined,
@@ -88,8 +92,6 @@ export const changes = () => {
   const from = yearBefore()
   return from ? changesBetween(from.inputs, state.inputs) : []
 }
-/** The house that every change is counted from, also while the picture compares with the house just before the last one. */
-export const firstOf = ({ start, trial }: Pick<House, 'start' | 'trial'>) => trial?.earlier ?? start
 /** Every change since the starting house, the one just made included. */
 export function allChanges() {
   const start = firstOf(state)
@@ -152,7 +154,8 @@ function land(run: Run) {
   Object.assign(state, { busy: false, run })
   if (trial?.stage === 'run') state.trial = { ...trial, stage: 'done' }
   // Nothing to compare with: a house without its year, or the same one again.
-  if (start && (!start.run || (!trial && same(start, run)))) state.start = undefined
+  // A variant is always one of its house, also while it changes nothing.
+  if (start && state.variant === undefined && (!start.run || (!trial && same(start, run)))) state.start = undefined
   if (!state.start) Object.assign(state, { side: 'after', delta: false })
   settle()
   // The workers waited for this year.
@@ -318,6 +321,8 @@ export function undoAll() {
 }
 /** The present house becomes the one the next changes are compared with. */
 export function fromHere() {
+  // What is said of a variant is a change of that variant.
+  if (state.variant !== undefined) return keep()
   keepTrial()
   Object.assign(state, { start: undefined, side: 'after', delta: false })
   // The year that was to be compared with is not asked for any more.
@@ -345,16 +350,23 @@ export function replace(inputs: Inputs, from?: Inputs, { files = {}, fromFiles =
   })
   begin()
 }
-/** An answer about a described house. The house it is compared with is the same one: the answer goes for both. */
+/**
+ * An answer about a described house. The house it is compared with is the same one: the answer goes for both. An answer
+ * about a variant is one more thing that it changes: the house stays as it is.
+ */
 export function describe(next: (inputs: Inputs) => Inputs) {
   keepTrial()
-  const { inputs, files, start } = state
+  const { inputs, files, start, variant } = state
+  if (variant !== undefined)
+    return replace(next(inputs), (start ?? state).inputs, { files, fromFiles: start?.files ?? files })
   replace(next(inputs), start && next(start.inputs), { files, fromFiles: start?.files ?? files })
 }
 
 /** Moves to another picture. The three calculations share the time on screen. */
 export function go(patch: Partial<View>) {
   const other = patch.fig && patch.fig !== state.fig
+  // A figure is asked for to see its picture, and the questions about a house take the same place.
+  if ((patch.fig || patch.describing) && !patch.comparing) state.comparing = false
   if (patch.fig || patch.near !== undefined || patch.describing === false) hush()
   Object.assign(state, other ? { layer: '' } : {}, patch.describing === false ? { drawing: false } : {}, patch)
   if (state.near && state.hour === undefined && state.run) emit('hour')
