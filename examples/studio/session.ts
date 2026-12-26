@@ -2,11 +2,14 @@
 // What is on screen, with the example, is kept for this tab alone. Weather files and the original XML of a study are never
 // written. When the storage is full or refused the page works without it, and says what a reload would lose.
 import { changesBetween } from './changes.ts'
-import { state, draw, holdsWork, opening, openHouses, renumbered, reopen, takeIn } from './store.ts'
+import { isExample } from './example-house.ts'
+import { firstMark, holdsWork, newId, openHouses, reopen, takeIn } from './house-list.ts'
+import { isDeclaration, isDescribed } from './kind.ts'
+import { draw, firstHouse, firstOf, opening, state } from './store.ts'
 import { contentOf, jsonOf } from './rsee.ts'
 import { untouched } from './houses.ts'
 import { readStudy, snapshot } from './studies.ts'
-import type { House, OpenedStudy, Origin, Setting, Trial } from './types.ts'
+import type { House, Inputs, OpenedStudy, Origin, Setting } from './types.ts'
 import type { Study } from './studies.ts'
 
 const key = 'atelier.session',
@@ -45,93 +48,78 @@ interface Shelf {
 }
 
 type Look = Pick<typeof state, 'fig' | 'near' | 'hour' | 'period'>
-function write(
-  {
-    id,
-    origin,
-    name,
-    used,
-    given,
-    nth,
-    content,
-    inputs,
-    before,
-    from,
-    study,
-    brief,
-    trial,
-    start: first,
-    saved: mark
-  }: House,
-  { fig, near, hour, period }: Look
-): Written {
-  const start = trial?.origin.before ?? trial?.origin.from ?? before ?? from,
-    label = { id, origin, name, used, given, nth }
-  const written = (house: Pick<House, 'inputs'>, reference?: Pick<House, 'inputs'>) =>
-    snapshot(false, {
-      inputs: house.inputs,
-      before: reference && ({ inputs: reference.inputs } as House['before']),
-      fig,
-      near,
-      hour,
-      period
-    })
-  const saved = written({ inputs }, start),
-    tried = trial && { setting: trial.setting, on: written({ inputs: trial.from }) }
-  if (!study) return { ...label, content, saved, start: first, mark, trial: tried, brief }
+function write(house: House, { fig, near, hour, period }: Look): Written {
+  const { id, origin, name, used, given, nth, content, inputs, study, brief, trial, opened, saved: mark } = house,
+    label = { id, origin, name, used, given, nth },
+    written = (now: Inputs, start?: House['start']) => snapshot(false, { inputs: now, start, fig, near, hour, period }),
+    saved = written(inputs, firstOf(house)),
+    tried = trial && { setting: trial.setting, on: written(trial.from) }
+  if (!study) return { ...label, content, saved, start: opened, mark, trial: tried, brief }
   const { buildings, position, settings, last, example } = study
   // The declaration is written once: the content is made from it again.
   return {
     ...label,
     saved,
-    start: first,
+    start: opened,
     mark,
     trial: tried,
     study: { buildings, position, settings, last, example }
   }
 }
-/** A trial as it is found again: the years of its houses are to be calculated. */
-function readTrial({ setting, on }: NonNullable<Written['trial']>, { current, reference }: Study): Trial {
-  const from = readStudy(on, false).current,
-    earlier = reference && changesBetween(reference, from).length ? { inputs: reference, files: {} } : undefined
+/** A house as it is found again. Its years are to be calculated. */
+function read(written: Written): House {
+  const { id, origin, name, used, given, nth, content = '', study, brief, start, mark, trial: tried } = written,
+    { current, reference } = readStudy(written.saved, false),
+    first = reference ? { inputs: reference, files: {} } : undefined,
+    opened = study && { ...study, text: undefined, json: jsonOf(study.last.declaration) },
+    house: House = {
+      ...{ id, origin, name, used, given, nth },
+      content: opened ? contentOf(opened) : content,
+      study: opened,
+      brief,
+      inputs: current,
+      files: {},
+      opened: start,
+      saved: mark,
+      start: first
+    }
+  if (!tried) return house
+  const from = readStudy(tried.on, false).current,
+    earlier = first && changesBetween(first.inputs, from).length ? first : undefined
   return {
-    setting,
-    stage: 'run',
-    from,
-    to: current,
-    origin: { inputs: from, files: {}, run: undefined, before: undefined, from: earlier }
+    ...house,
+    start: { inputs: from, files: {} },
+    trial: { setting: tried.setting, stage: 'run', from, to: current, earlier }
   }
 }
-function read({
-  id,
-  origin,
-  name,
-  used,
-  given,
-  nth,
-  content = '',
-  saved,
-  study,
-  brief,
-  start,
-  mark,
-  trial: tried
-}: Written): House {
-  const now = readStudy(saved, false),
-    { current, reference } = now,
-    trial = tried && readTrial(tried, now),
-    opened = study && { ...study, text: undefined, json: jsonOf(study.last.declaration) }
+/**
+ * The houses of a tab of an earlier version of the page: that of the visitor was number 1 there, and those that it had
+ * replaced had the same number.
+ */
+export function renumbered(houses: House[], shownId: number) {
+  const list = houses.map(house => {
+      // A declaration could once be written over the example.
+      const own = !house.id && !isExample(house.inputs) && (isDescribed(house.inputs) || isDeclaration(house.inputs))
+      if (!house.id && !own) return { was: house.id, house }
+      return {
+        was: house.id,
+        house: {
+          ...house,
+          id: house.id > 1e9 ? house.id : newId(),
+          origin: house.origin === 'own' ? ('declaration' as const) : house.origin
+        }
+      }
+    }),
+    now = list.find(({ was }) => was === shownId) ?? list[0],
+    all = list.map(({ house }) => house),
+    // Two houses can have had number 0, when a changed example was replaced: the first one is the example.
+    example = all.find(({ id }) => !id) ?? { ...firstHouse(), opened: firstMark },
+    others = all
+      .filter(house => house !== example)
+      .map(house => (house.id ? house : { ...house, id: newId(), origin: 'link' as const }))
   return {
-    ...{ id, origin, name, used, given, nth },
-    content: opened ? contentOf(opened) : content,
-    study: opened,
-    brief,
-    inputs: current,
-    files: {},
-    start,
-    saved: mark,
-    trial,
-    from: trial ? { inputs: trial.from, files: {} } : reference ? { inputs: reference, files: {} } : undefined
+    houses: [example, ...others],
+    house: now && now.house !== example ? (others.find(house => house.inputs === now.house.inputs)?.id ?? 0) : 0
   }
 }
 

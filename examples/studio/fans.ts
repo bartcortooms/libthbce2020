@@ -3,6 +3,7 @@
 // and 15 m² for each fan at most (Table 257 and p. 997).
 import { describedBy } from './own.ts'
 import { roomsIn, usualLiving } from './rooms.ts'
+import { isDeclaration, isDescribed } from './kind.ts'
 import type { Declared } from './types.ts'
 import type { Fans, Inputs } from './types.ts'
 
@@ -18,7 +19,7 @@ interface Room {
 }
 /** The rooms of this house, its useful area and its ceiling. Those of an example house have the usual proportions. */
 function roomsOf(inputs: Inputs) {
-  if (inputs.example === 'mine') {
+  if (isDescribed(inputs)) {
     const { answers, floors } = describedBy(inputs)
     return {
       list: roomsIn({ rooms: answers.rooms, wet: answers.wet, living: answers.living, floors }),
@@ -71,7 +72,7 @@ export function placedFans(inputs: Inputs, fans: Fans = inputs.fans): Placed {
 const note = (text: string) => 'Atelier — illustrative value — ' + text
 /** The house with its fans, for the library. */
 export function withFans(house: Declared, inputs: Inputs): Declared {
-  if (inputs.fans === 'none' || inputs.example === 'custom' || inputs.example === 'shell') return house
+  if (inputs.fans === 'none' || isDeclaration(inputs) || inputs.example === 'shell') return house
   const { living, bedrooms, ceilingM } = placedFans(inputs),
     product = {
       mounting: 'CEILING_FIXED',

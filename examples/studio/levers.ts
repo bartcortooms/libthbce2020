@@ -3,7 +3,7 @@
 import { h } from './live.ts'
 import { fold } from './controls.ts'
 import { L, lower, n } from './i18n.ts'
-import { state, go, draw, reference } from './store.ts'
+import { state, go, draw, reference, yearBefore } from './store.ts'
 import { changesBetween } from './changes.ts'
 import { context, effectOf, lacking, levers, orderOf, slight } from './effects.ts'
 import { endLine } from './ends.ts'
@@ -15,6 +15,7 @@ import type { Child } from './dom.ts'
 import type { Decision } from './own.ts'
 import type { Effect, Home, Order, Point } from './effects.ts'
 import type { Offered } from './options.ts'
+import { isDescribed } from './kind.ts'
 import type { Figure, Inputs, Setting } from './types.ts'
 
 /** The settings that are set in the panel of another one. */
@@ -35,7 +36,7 @@ const inSight = 5
 const open = (key: Offered) => () => go({ panel: key })
 /** On the visitor's own house a value that nobody confirmed says so. */
 const assumedMark = (key: Offered, inputs: Inputs) =>
-  inputs.example === 'mine' &&
+  isDescribed(inputs) &&
   decisions.includes(key as Decision) &&
   !describedBy(inputs).own.decided?.includes(key as Decision)
     ? h('i.guessed', L('supposé : ', 'assumed: '))
@@ -153,7 +154,7 @@ export function leverList(root: HTMLElement) {
     missing = lacking(home, fig)
   const effects = known(home, fig),
     [order, waits] = orderFor(fig, home, [...effects.values()], !missing && effects.size > 0, root)
-  const first = reference()?.inputs ?? state.before?.inputs,
+  const first = reference()?.inputs ?? yearBefore()?.inputs,
     changed = new Set(first ? changesBetween(first, state.inputs).map(({ key }) => within[key] ?? key) : [])
 
   const bars = [...order.better, ...order.best]

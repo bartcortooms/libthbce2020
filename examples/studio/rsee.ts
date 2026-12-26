@@ -14,7 +14,8 @@ import { h, part } from './live.ts'
 import { fold } from './controls.ts'
 import { L, fixed, n } from './i18n.ts'
 import { refusedValue } from './messages.ts'
-import { state, onScreen, replace } from './store.ts'
+import { onScreen } from './house-list.ts'
+import { state, replace } from './store.ts'
 import { prepare } from './compile.ts'
 import { computed } from './figures.ts'
 import type {
@@ -29,6 +30,7 @@ import type {
   RseeNote,
   RseeUnrecognised
 } from '../../dist/index.js'
+import { isDeclaration } from './kind.ts'
 import type { Declared, Inputs, OpenedStudy } from './types.ts'
 import type { Need } from './accounts.ts'
 import type { Attrs } from './dom.ts'
@@ -323,7 +325,7 @@ const difference = (item: RseeDifference, report: RseeImportReport, building: Bu
 }
 
 /** Whether this house is still the one read from the file. */
-export const isStudy = (inputs: Inputs) => inputs.example === 'custom' && inputs.json === current()?.json
+export const isStudy = (inputs: Inputs) => isDeclaration(inputs) && inputs.json === current()?.json
 
 /** What the study itself says of its Bbio, while its house is on screen. */
 export const ofStudy = (inputs: Inputs) => (isStudy(inputs) ? (current()!.last.report.fileResults ?? {}) : undefined)

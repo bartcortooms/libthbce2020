@@ -7,6 +7,7 @@ import { isGround } from './ground.ts'
 import { describedBy, read, write } from './own.ts'
 import type { Recharge } from './own.ts'
 import type { House } from '../../dist/index.js'
+import { isDescribed } from './kind.ts'
 import type { Inputs } from './types.ts'
 
 const note = (text: string) => 'Atelier described house — ' + text
@@ -75,7 +76,7 @@ export const hasTank = (inputs: Inputs) => waterWord(inputs) !== 'gas'
 export const asksRecharge = (inputs: Inputs) => hasTank(inputs) && rechargeable(inputs)
 /** Nobody has said when the tank of this house heats. The pictures show it at any time. */
 export const hoursOpen = (inputs: Inputs) =>
-  inputs.example === 'mine' && asksRecharge(inputs) && describedBy(inputs).own.recharge === undefined
+  isDescribed(inputs) && asksRecharge(inputs) && describedBy(inputs).own.recharge === undefined
 /** The house itself, and again with the tank heated only at night and only in the afternoon while the hours are open. */
 export function atAllHours(inputs: Inputs): Inputs[] {
   if (!hoursOpen(inputs)) return [inputs]

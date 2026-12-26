@@ -1,7 +1,7 @@
 // A figure seen as a whole year: the heat balance on the house, the hot hours of the summer, the energy bought.
 import { h } from './dom.ts'
 import { L, monthNames, n, upper } from './i18n.ts'
-import { go, shown, state } from './store.ts'
+import { go, shown, state, yearBefore } from './store.ts'
 import { gradient } from './band.ts'
 import { allowanceFrom, figuresOf } from './figures.ts'
 import { lossNames, monthsIn, partOf, tally } from './budget.ts'
@@ -27,14 +27,15 @@ import { daysIn, holds, isRange, legal, lengthOf, monthOfDay } from './tools.ts'
 import type { Part } from './budget.ts'
 import type { Flows } from './energy.ts'
 import type { Offered } from './options.ts'
+import { isDeclaration } from './kind.ts'
 import type { Carrier, Computed, EnergyRun, HeatRun, NeedRun } from './types.ts'
 
 const kwh = (value: number) => n(value, 0) + ' kWh'
 const choose = (key: Offered) => go({ panel: key, sheet: phone() ? 'house' : '' })
 const canPick = (key: Offered | undefined) =>
   Boolean(key) &&
-  shown()?.inputs.example !== 'custom' &&
-  state.inputs.example !== 'custom' &&
+  !isDeclaration(shown()?.inputs) &&
+  !isDeclaration(state.inputs) &&
   choices(key!, state.inputs).length > 1
 
 /** The picture of the year on screen. That of Bbio stays from one drawing to the next; all grow in the replay. */
@@ -173,7 +174,7 @@ export function yearOfNeed(run: NeedRun, before: NeedRun | undefined, narrow: bo
     )
   }
   const others =
-      state.before && state.before !== state.run ? [(run === state.run ? state.before : state.run) as NeedRun] : [],
+      yearBefore() && yearBefore() !== state.run ? [(run === state.run ? yearBefore() : state.run) as NeedRun] : [],
     size = narrow ? Math.min(620, W) : W,
     // Whatever part of the year they show, the pictures of Bbio have one height: the year under them stays in its place.
     H = Math.round(roomFor(290, within(340, ofWidth(W, 0.54), 880))),
@@ -422,12 +423,7 @@ export function yearOfEnergy(run: EnergyRun, before: EnergyRun | undefined, narr
     whole = period === 'year',
     read = (item: EnergyRun) => (whole ? annual(item) : flowsOf(item, partOf(period))),
     f = read(run),
-    runs = [
-      run,
-      ...(state.before && state.before.curves.energy
-        ? [(run === state.run ? state.before : state.run) as EnergyRun]
-        : [])
-    ],
+    runs = [run, ...(yearBefore()?.curves.energy ? [(run === state.run ? yearBefore() : state.run) as EnergyRun] : [])],
     ofMonth = widerForMonth(runs),
     most = Math.max(...runs.map(item => sizeOf(annual(item)))),
     // Days that are no more than a month, and hold no more than the fullest one, are drawn on the scale of the months.

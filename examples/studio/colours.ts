@@ -3,6 +3,7 @@
 import { describedBy, type Decision } from './own.ts'
 import { L, n } from './i18n.ts'
 import type { Massing } from './model.ts'
+import { isDescribed } from './kind.ts'
 import type { Inputs } from './types.ts'
 
 export const colours = ['CLAIR', 'MOYEN', 'SOMBRE', 'NOIR'] as const
@@ -24,7 +25,7 @@ export const colourChoices = (key: ColourKey, inputs: Inputs): ColourChoice[] =>
 
 /** Which roofs lie over heated rooms. The covering of an unheated attic has no colour in the calculation. */
 export function colouredRoofs(inputs: Inputs): { main: boolean; low: boolean } {
-  if (inputs.example !== 'mine') return { main: inputs.example !== 'attic', low: false }
+  if (!isDescribed(inputs)) return { main: inputs.example !== 'attic', low: false }
   const { roof, lowerRoof } = describedBy(inputs).shape
   return { main: roof.kind !== 'UNHEATED_ATTIC' || roof.openSlopes !== undefined, low: lowerRoof?.kind === 'FLAT' }
 }
@@ -50,7 +51,7 @@ export const colourWords = (key: ColourKey, inputs: Inputs): [words: string, val
 export function tonesOf(inputs: Inputs): Pick<Massing, 'tones'> {
   const known = (key: ColourKey) =>
       inputs[key] !== 'usual' ||
-      (inputs.example === 'mine' && describedBy(inputs).own.decided?.includes(key satisfies Decision)),
+      (isDescribed(inputs) && describedBy(inputs).own.decided?.includes(key satisfies Decision)),
     tone = (key: ColourKey) => (known(key) ? colourOf(key, inputs) : undefined),
     [wall, roof] = [tone('wallColour'), tone('roofColour')],
     { main, low } = colouredRoofs(inputs)

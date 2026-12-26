@@ -7,19 +7,8 @@ import { h, part, show as put } from './live.ts'
 import { cross } from './controls.ts'
 import type { Child } from './dom.ts'
 import { L, n } from './i18n.ts'
-import {
-  state,
-  go,
-  draw,
-  freshExample,
-  hush,
-  show,
-  putBack,
-  onScreen,
-  openHouses,
-  removeHouse,
-  rename
-} from './store.ts'
+import { freshExample, show, putBack, onScreen, openHouses, removeHouse, rename } from './house-list.ts'
+import { state, go, draw, hush } from './store.ts'
 import { changesBetween } from './changes.ts'
 import { declare, defaults, houses, siteOfDeclaration } from './model.ts'
 import { cityOf } from './weather.ts'
@@ -29,11 +18,11 @@ import { placeOf as placeOfHouse } from './options.ts'
 import { studySize } from './rsee.ts'
 import { plot, portrait } from './portrait.ts'
 import { phone, toHeadline } from './screen.ts'
+import { isDeclaration, isDescribed } from './kind.ts'
 import type { House, Inputs, Site } from './types.ts'
 
 /** The visitor changed nothing yet: the first house is still that of the page. */
-export const untouched = ({ inputs, before, from }: House) =>
-  !before && !from && !changesBetween(example, inputs).length
+export const untouched = ({ inputs, start }: House) => !start && !changesBetween(example, inputs).length
 export const nameOf = (house: House) =>
   house.given
     ? house.given
@@ -68,15 +57,14 @@ export const placeOf = (inputs: Inputs) => {
 export const measureOf = (inputs: Inputs) =>
   placeOfHouse(inputs) + ', ' + n(describedBy(inputs).answers.area, 0) + ' m²'
 /** What a house is, in a few words. */
-export function natureOf({ inputs, before, from, study }: House) {
-  const start = before?.inputs ?? from?.inputs,
-    count = start ? changesBetween(start, inputs).length : 0
+export function natureOf({ inputs, start, study }: House) {
+  const count = start ? changesBetween(start.inputs, inputs).length : 0
   const what =
     study?.json === inputs.json
       ? L('Étude RE2020 · enveloppe, ', 'RE2020 study · envelope, ') + studySize(study)
-      : inputs.example === 'custom'
+      : isDeclaration(inputs)
         ? L('Déclaration, ', 'Declaration, ') + placeOf(inputs)
-        : inputs.example === 'mine'
+        : isDescribed(inputs)
           ? measureOf(inputs) + (isEstimate(inputs) ? ' · ' + assumedWords(inputs) : '')
           : houses().find(([id]) => id === inputs.example)![1] + L(' à ', ' in ') + cityOf(inputs.zone)
   return (
@@ -107,7 +95,7 @@ export function fileNameOf({ inputs, study, given }: House) {
       '-' +
       zone
     )
-  if (inputs.example === 'custom') return L('atelier-declaration-', 'atelier-declaration-') + zone
+  if (isDeclaration(inputs)) return L('atelier-declaration-', 'atelier-declaration-') + zone
   return [
     'atelier',
     isExample(inputs) ? L('exemple', 'example') : plainName(houses().find(([id]) => id === inputs.example)![1]),
@@ -154,13 +142,13 @@ const shortName = (house: House) =>
         ? L('Maison du lien', 'House of the link')
         : nameOf(house)
 /** What tells it from the other: what was changed, or its place and size. */
-function shortNature({ inputs, before, from, study }: House) {
+function shortNature({ inputs, start, study }: House) {
   if (study?.json === inputs.json) return L('étude RE2020', 'RE2020 study')
-  if (inputs.example === 'custom') return L('déclaration', 'declaration')
+  if (isDeclaration(inputs)) return L('déclaration', 'declaration')
   if (isExample(inputs))
     return changesBetween(example, inputs).length ? L('modifié', 'changed') : L('à ', 'in ') + cityOf(inputs.zone)
-  if (inputs.example === 'mine') return n(describedBy(inputs).answers.area, 0) + ' m²'
-  return changesBetween(before?.inputs ?? from?.inputs ?? defaults, inputs).length
+  if (isDescribed(inputs)) return n(describedBy(inputs).answers.area, 0) + ' m²'
+  return changesBetween(start?.inputs ?? defaults, inputs).length
     ? L('modifié', 'changed')
     : L('à ', 'in ') + cityOf(inputs.zone)
 }
@@ -229,7 +217,7 @@ const HouseList = ({ close }: { close: () => void }) => {
     acts = (house: House) =>
       house.id && house.id === naming
         ? part(Naming, { house, done: () => name(undefined) })
-        : house.id === here && state.inputs.example === 'mine' && !state.describing
+        : house.id === here && isDescribed(state.inputs) && !state.describing
           ? h(
               'div.houseMore',
               small(
@@ -278,7 +266,7 @@ const HouseList = ({ close }: { close: () => void }) => {
           h(
             'span',
             h('b', nameOf(house)),
-            h('small', house.inputs.example === 'mine' ? measureOf(house.inputs) : natureOf(house))
+            h('small', isDescribed(house.inputs) ? measureOf(house.inputs) : natureOf(house))
           )
         ),
         tools(house),

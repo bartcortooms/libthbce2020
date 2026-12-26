@@ -6,7 +6,8 @@ import type { SoFar } from './so-far.ts'
 import { cross, fold, menu, popover } from './controls.ts'
 import { L, n, signed, fixed, language, setLanguage } from './i18n.ts'
 import { look, setLook } from './look.ts'
-import { state, ahead, go, shown, reference, draw, emit, onScreen } from './store.ts'
+import { onScreen } from './house-list.ts'
+import { state, ahead, go, shown, reference, draw, emit, yearBefore } from './store.ts'
 import { phone } from './screen.ts'
 import { figuresOf, mains, names, digits, visible, tightest, asOne, verdict, allowanceFrom } from './figures.ts'
 import { figuresFor } from './results.ts'
@@ -25,6 +26,7 @@ import { assumedWords, isEstimate, openMargins, openMine } from './own-form.ts'
 import { undecided, yearsOf } from './own-range.ts'
 import { canAnswer, openNext } from './next-question.ts'
 import { hoursOpen } from './own-water.ts'
+import { isDeclaration } from './kind.ts'
 import type { Figure, Figures, Judged, Nearest, NeedRun, Run } from './types.ts'
 import type { Path } from './budget.ts'
 import type { Child } from './dom.ts'
@@ -269,8 +271,8 @@ function about() {
     return state.describing
       ? assumedWords(inputs)
       : h('button.link', { type: 'button', 'data-key': 'assumed', onclick: openMine }, assumedWords(inputs))
-  if (inputs.example === 'custom' && onScreen().name) return onScreen().name
-  return inputs.example === 'custom' ? L('Votre déclaration', 'Your declaration') : null
+  if (isDeclaration(inputs) && onScreen().name) return onScreen().name
+  return isDeclaration(inputs) ? L('Votre déclaration', 'Your declaration') : null
 }
 // Compare shares of the ceilings because the four quantities have different units.
 type Distance = NonNullable<ReturnType<typeof distancesToMaxima>[Judged]>
@@ -576,7 +578,7 @@ export function renderTabs() {
     ends = item && !file ? currentEnds(item) : [item],
     whole = ends.filter(end => end !== undefined),
     run = shown(),
-    from = file ? undefined : ahead() ? state.before : reference(),
+    from = file ? undefined : ahead() ? yearBefore() : reference(),
     // A range that the house started from has no one mark: the trial gives it.
     stands = item && !file ? estimated(item) : undefined,
     before = from && bothEnds(from.inputs).length < 2 ? figuresOf(from.report) : undefined,

@@ -19,6 +19,7 @@ import { exampleChange } from './example-change.ts'
 import { rangeProbes } from './own-range.ts'
 import { phone } from './screen.ts'
 import type { Offered } from './options.ts'
+import { isDeclaration, isDescribed } from './kind.ts'
 import type { Inputs } from './types.ts'
 
 const toDeclaration = (kind: string, words: string) =>
@@ -45,7 +46,7 @@ const weatherNote = (inputs: Inputs) =>
 /** The house: what it stands in, then its settings. A house from a file has none, and says what can be asked of it. */
 function house(root: HTMLElement) {
   const { inputs } = state,
-    custom = inputs.example === 'custom',
+    custom = isDeclaration(inputs),
     // Another type of house would take the place of the study: it is chosen on the visitor's own.
     study = studySide(
       [contextRow(inputs, ['example']), weatherNote(inputs)],
@@ -65,7 +66,7 @@ function house(root: HTMLElement) {
                 'The same settings as beside the pictures. What you choose here is decided, the rest stays assumed.'
               )
         )
-      : inputs.example === 'mine' && !isExample(inputs)
+      : isDescribed(inputs) && !isExample(inputs)
         ? ownSummary()
         : null,
     exampleChange(),
@@ -73,7 +74,7 @@ function house(root: HTMLElement) {
     // The place and the size of the visitor's house are asked beside its plan, and nowhere else.
     contextRow(
       inputs,
-      isExample(inputs) ? ['size'] : inputs.example === 'mine' ? ['zone', 'size'] : custom ? ['example'] : []
+      isExample(inputs) ? ['size'] : isDescribed(inputs) ? ['zone', 'size'] : custom ? ['example'] : []
     ),
     custom
       ? h(

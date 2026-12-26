@@ -290,7 +290,7 @@ describe('One description for the questions and the plan', () => {
     cutCorner(plan, 1)
     settleOpenings(plan, room)
     const inputs = describedInputs(withPlan({ storeys: 'two' }, plan)),
-      session = { ...state, inputs, before: { inputs: { ...inputs, wall: 0.3 } } },
+      session = { ...state, inputs, start: { inputs: { ...inputs, wall: 0.3 } } },
       saved = snapshot(true, session)
     expect(readStudy(JSON.parse(JSON.stringify(saved)), true).current.own).toBe(inputs.own)
     const link = '#study=' + encodeURIComponent(JSON.stringify(saved))
@@ -831,7 +831,7 @@ describe('Ceiling fans', () => {
     expect(defaults.fans).toBe('none')
     expect(declare(defaults)).not.toHaveProperty('ceilingFanEnsemble')
     // A file of before the setting.
-    const saved = JSON.parse(JSON.stringify(snapshot(true, { ...state, inputs: defaults, before: undefined })))
+    const saved = JSON.parse(JSON.stringify(snapshot(true, { ...state, inputs: defaults, start: undefined })))
     delete saved.current.fans
     expect(readStudy(saved, true).current.fans).toBe('none')
   })
@@ -1044,7 +1044,7 @@ describe('The floors of an older house', () => {
     const { slab, junctions } = envelopeOf(mine({ storeys: 'two' }))
     expect(slab.effectiveFloorResistance).toBe(4.49)
     expect([junctions.wallFloor.psiValue, junctions.intermediateFloor.psiValue]).toEqual([0.16, 0.26])
-    const saved = JSON.parse(JSON.stringify(snapshot(true, { ...state, inputs: mine({}), before: undefined })))
+    const saved = JSON.parse(JSON.stringify(snapshot(true, { ...state, inputs: mine({}), start: undefined })))
     delete saved.current.slab
     delete saved.current.joint
     expect(readStudy(saved, true).current).toMatchObject({ slab: 4.49, joint: 0.26 })
@@ -1180,7 +1180,7 @@ describe('The example that the page opens with', () => {
   })
   it('is known again from a file, and is an estimate as soon as an answer is open', () => {
     const { current } = readStudy(
-      JSON.parse(JSON.stringify(snapshot(true, { inputs: example, before: undefined, fig: 'dh', near: 0 }))),
+      JSON.parse(JSON.stringify(snapshot(true, { inputs: example, start: undefined, fig: 'dh', near: 0 }))),
       true
     )
     expect(isExample(current)).toBe(true)

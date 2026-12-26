@@ -11,6 +11,7 @@ import { legal, monthOfDay } from './tools.ts'
 import type { EquipmentKey } from './equipment.ts'
 import type { FullRun, Look } from './lessons.ts'
 import type { Path } from './budget.ts'
+import { isDescribed } from './kind.ts'
 import type { Carrier, EnergyRun, Figure, HeatRun, NeedRun, Run, Series, Setting } from './types.ts'
 
 const instead = (b: number, a: number, unit: string, d = 0) =>
@@ -102,7 +103,7 @@ function ofNeed(key: Setting, a: NeedRun, b: NeedRun) {
 }
 /** The useful area a run was made for. The drawn houses have one of their own. */
 const areaOf = ({ inputs }: Run) =>
-  inputs.example === 'mine'
+  isDescribed(inputs)
     ? describedBy(inputs).answers.area
     : ['rectangle', 'shell'].includes(inputs.example)
       ? inputs.size

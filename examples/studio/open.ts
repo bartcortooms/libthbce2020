@@ -4,7 +4,8 @@ import { el } from './dom.ts'
 import { useLayoutEffect } from 'preact/hooks'
 import { h, show, named } from './live.ts'
 import { L, setLanguage } from './i18n.ts'
-import { state, adopt, draw, go, emit, onScreen } from './store.ts'
+import { adopt, onScreen } from './house-list.ts'
+import { state, draw, go, emit } from './store.ts'
 import { declare, defaults, exampleStudy } from './model.ts'
 import { buildingName, contentOf, openStudy, whyNot, withResults, writeStudy } from './rsee.ts'
 import { houseOfHome } from './plan-import-brief.ts'
@@ -55,7 +56,7 @@ const savedHouse = (
   content: JSON.stringify([current, reference]),
   inputs: current,
   files: files.current ?? {},
-  from: reference ? { inputs: reference, files: files.reference ?? {} } : undefined
+  start: reference ? { inputs: reference, files: files.reference ?? {} } : undefined
 })
 
 /** A house drawn in Sweet Home 3D. It becomes the visitor's described house, and opens on its plan. */
@@ -431,7 +432,7 @@ export function restoreFromLink() {
     // An unreadable address changes no setting and starts no calculation.
     state.warning =
       L('Ce lien est incomplet ou abîmé. ', 'This link is incomplete or damaged. ') +
-      (state.houses.length === 1 && untouched({ ...onScreen(), inputs: state.inputs, before: state.before })
+      (state.houses.length === 1 && untouched({ ...onScreen(), inputs: state.inputs, start: state.start })
         ? L('La maison d’exemple est affichée.', 'The example house is shown.')
         : L('La maison affichée n’a pas changé.', 'The house on screen has not changed.'))
     emit('draw')

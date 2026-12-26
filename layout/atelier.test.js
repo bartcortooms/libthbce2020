@@ -51,7 +51,7 @@ async function visit([width, height], language = 'fr', reducedMotion = 'reduce',
 const plainHouse =
   '#study=' +
   encodeURIComponent(
-    JSON.stringify(snapshot(true, { inputs: defaults, before: undefined, fig: 'bbio', near: 0, hour: null }))
+    JSON.stringify(snapshot(true, { inputs: defaults, start: undefined, fig: 'bbio', near: 0, hour: null }))
   )
 const visitPlain = (size, language, motion, query = '') => visit(size, language, motion, query + plainHouse)
 /** Waits until the picture on screen is that of the settings beside it. */
@@ -3725,7 +3725,7 @@ describe('The house under the sun of an hour', () => {
     async function seen(more, day, clock) {
       const study = snapshot(true, {
         inputs: { ...defaults, example: 'mine', own: write({ ...plain, ...more }) },
-        before: undefined,
+        start: undefined,
         fig: 'bbio',
         near: 2,
         hour: rowOf(day, clock),

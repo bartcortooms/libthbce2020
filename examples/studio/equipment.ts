@@ -7,6 +7,7 @@ import { airFlow, beyondStove, hasHygro, hygroW } from './fitted.ts'
 import { garaged, garagePipeM, inGarage, machineOf } from './garage-water.ts'
 import { grounds, isGround, probe } from './ground.ts'
 import { reach } from './rooms.ts'
+import { isDescribed } from './kind.ts'
 import type { Equipment, Heat, Inputs, Patch, Vent, Water } from './types.ts'
 
 export type EquipmentKey = keyof Equipment
@@ -137,7 +138,7 @@ const roomsOf = (inputs: Inputs) => {
   const { answers, floors } = describedBy(inputs)
   return { ...answers, floors }
 }
-const flowOf = (inputs: Inputs) => (inputs.example === 'mine' ? airFlow(roomsOf(inputs)) : 90)
+const flowOf = (inputs: Inputs) => (isDescribed(inputs) ? airFlow(roomsOf(inputs)) : 90)
 /** What two storeys change in the heating. It is said before the choice is made. */
 function onTwoStoreys(heat: Heat, described: boolean) {
   switch (heat) {
@@ -166,10 +167,10 @@ function onTwoStoreys(heat: Heat, described: boolean) {
 const storeyed = (inputs: Inputs) =>
   inputs.example === 'pitched' ||
   inputs.example === 'attic' ||
-  (inputs.example === 'mine' && describedBy(inputs).floors.length > 1)
+  (isDescribed(inputs) && describedBy(inputs).floors.length > 1)
 /** What a pellet stove leaves to the electric heaters of a large house. */
 function farRooms(inputs: Inputs) {
-  const count = (inputs.example === 'mine' && inputs.heat === 'pellet' && beyondStove(roomsOf(inputs))?.length) || 0
+  const count = (isDescribed(inputs) && inputs.heat === 'pellet' && beyondStove(roomsOf(inputs))?.length) || 0
   if (!count) return undefined
   const [quantity, french, english] =
     count > 1 ? [n(count, 0), 'chambres n’ont', 'bedrooms have'] : [L('une', 'one'), 'chambre n’a', 'bedroom has']
@@ -208,7 +209,7 @@ export function equipmentWords(key: EquipmentKey, inputs: Inputs): Words {
   switch (key) {
     case 'heat': {
       const [words, value] = heats()[inputs.heat],
-        floors = storeyed(inputs) ? onTwoStoreys(inputs.heat, inputs.example === 'mine') : undefined
+        floors = storeyed(inputs) ? onTwoStoreys(inputs.heat, isDescribed(inputs)) : undefined
       return [words, [value, floors, farRooms(inputs)].filter(Boolean).join(L(' ; ', '; '))]
     }
     case 'water':
@@ -216,7 +217,7 @@ export function equipmentWords(key: EquipmentKey, inputs: Inputs): Words {
         ? [L('la chaudière', 'the boiler'), L('à la demande, sans ballon', 'on demand, no tank')]
         : waters()[inputs.water]
     case 'vent':
-      return vents(flowOf(inputs), inputs.example === 'mine' ? hygroW(roomsOf(inputs)) : 7)[inputs.vent]
+      return vents(flowOf(inputs), isDescribed(inputs) ? hygroW(roomsOf(inputs)) : 7)[inputs.vent]
     case 'cooling':
       return !inputs.cooling
         ? [L('non', 'no'), L('aucun climatiseur', 'no air conditioner')]
@@ -262,7 +263,7 @@ const together: Record<Heat, Water[]> = {
   'floor-default': ['same', 'heat-pump', 'heat-pump-only']
 }
 /** Whether a tank can stand in a garage here: the visitor's house has one on its plan. */
-export const hasGarage = (inputs: Inputs) => inputs.example === 'mine' && Boolean(describedBy(inputs).shape.garage)
+export const hasGarage = (inputs: Inputs) => isDescribed(inputs) && Boolean(describedBy(inputs).shape.garage)
 /** Whether every part of the equipment is one that this page knows, whatever goes together. */
 export const isEquipment = (value: Equipment) =>
   Object.hasOwn(together, value.heat) &&
@@ -273,11 +274,11 @@ export const isEquipment = (value: Equipment) =>
   typeof value.solar === 'boolean'
 /** The useful area of each floor, where it can be more than a stove or one indoor unit may heat. */
 const floorsOf = (inputs: Inputs) =>
-  inputs.example === 'mine' ? describedBy(inputs).floors : inputs.example === 'rectangle' ? [inputs.size] : []
+  isDescribed(inputs) ? describedBy(inputs).floors : inputs.example === 'rectangle' ? [inputs.size] : []
 /** Why a stove cannot heat this house, or nothing. */
 function stoveRefusal(inputs: Inputs) {
   if (floorsOf(inputs).reduce((sum, area) => sum + area, 0) <= reach) return undefined
-  if (inputs.example === 'mine' && inputs.heat === 'pellet')
+  if (isDescribed(inputs) && inputs.heat === 'pellet')
     return beyondStove(roomsOf(inputs))
       ? undefined
       : L(
@@ -288,7 +289,7 @@ function stoveRefusal(inputs: Inputs) {
     `La méthode limite la zone d’un poêle à ${reach} m².`,
     `The method limits the area of a stove to ${reach} m².`
   )
-  return inputs.example === 'mine'
+  return isDescribed(inputs)
     ? limit +
         L(
           ' Pour un poêle à bûches, le calcul ne connaît pas encore de pièces au-delà.',
@@ -358,7 +359,7 @@ export function refusal(inputs: Inputs): string | undefined {
       `Un seul split ne chauffe pas plus de ${reach} m² dans la méthode. Avec des radiateurs électriques dans les autres pièces, la maison se calcule.`,
       `A single split heats no more than ${reach} m² in the method. With electric heaters in the other rooms the house can be calculated.`
     )
-  if (vent === 'hygro' && inputs.example === 'mine' && !hasHygro(roomsOf(inputs)))
+  if (vent === 'hygro' && isDescribed(inputs) && !hasHygro(roomsOf(inputs)))
     return L(
       'L’évaluation du système hygroréglable de cette page ne couvre pas ce nombre de pièces avec ces salles de bains et ces WC.',
       'The assessment of the humidity-controlled system of this page does not cover this number of rooms with these bathrooms and WCs.'

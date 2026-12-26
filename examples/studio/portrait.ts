@@ -5,6 +5,7 @@ import { stacked } from './house-stack.ts'
 import { declare, massing } from './model.ts'
 import { describedBy } from './own.ts'
 import { describedMassing } from './own-massing.ts'
+import { isDescribed } from './kind.ts'
 import type { Inputs } from './types.ts'
 
 const [WIDTH, HEIGHT] = [52, 34]
@@ -31,7 +32,7 @@ function roomOf(nodes: SVGElement[]) {
   return [(x0 + x1 - width) / 2, y1 + k - height, width, height].map(value => value.toFixed(3)).join(' ')
 }
 const shapeOf = (inputs: Inputs) =>
-  inputs.example === 'mine' ? describedMassing(describedBy(inputs)) : massing(declare(inputs))
+  isDescribed(inputs) ? describedMassing(describedBy(inputs)) : massing(declare(inputs))
 function draw(inputs: Inputs) {
   const shape = shapeOf(inputs)
   // The file of a study does not say what the house looks like.
