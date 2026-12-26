@@ -52,7 +52,9 @@ const days = new Map<number, HourRecord[]>(),
   pending = new Set<number>()
 // The last few houses stay in memory, so going back to one of them is immediate.
 const recent: { name: string; run: Run }[] = []
-const nameOf = (inputs: Inputs) => (inputs.climate === 'csv' ? undefined : JSON.stringify(inputs))
+/** The same settings give the same name in whatever order they stand: a house that was read back has another. */
+const nameOf = (inputs: Inputs) =>
+  inputs.climate === 'csv' ? undefined : JSON.stringify(Object.entries(inputs).sort(([a], [b]) => (a < b ? -1 : 1)))
 export const recall = (inputs: Inputs) => {
   const name = nameOf(inputs)
   return name && recent.find(item => item.name === name)?.run

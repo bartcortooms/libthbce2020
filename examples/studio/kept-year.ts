@@ -47,7 +47,9 @@ export async function rememberKept() {
     const run = await readOpening(text.slice(version.length + 1))
     recognize(run)
     last = recall(run.inputs) || undefined
-  } catch {
+  } catch (error) {
+    // Without it the page calculates the year itself.
+    console.warn(error)
     dropYear()
   }
 }
