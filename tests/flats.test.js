@@ -38,6 +38,21 @@ describe('hot water of a flat', () => {
     expect(flat(60).nominalWeeklyMixed40Litres).toBeCloseTo(727.16, 10)
   })
 
+  it('adds the weeks of homes with different taps, and shares them out (Eq. 1693)', () => {
+    const outlets = [{ homes: 1, areaShare: 0.4, mixingShares: { ordinary: 0, economic: 1, timed: 0 }, applianceClass: 'SHOWERS_ONLY' },
+      { homes: 2, areaShare: 0.6, mixingShares: { ordinary: 1, economic: 0, timed: 0 }, applianceClass: 'LARGE_BATH' }]
+    const mean = changes => prepareDhMiEcsDemand({ kind: 'MEAN_HOME_ECS_EMITTER', emitterId: 'e', groupId: 'g', generationId: 'w', secondaryNetworkId: 'n', usage: UsageType.COLLECTIVE_HOUSING, groupArea: 50,
+      servedAreaShare: 1, servedDwellingCount: 1, greywaterRecovery: 'NONE', outlets, ...changes })
+    // 150 m²: one flat of 60 m² has 1.855 adults and two of 45 m² have 1.75 − 0.01875 · 5 = 1.65625 each, all at the most of 392 L.
+    // Thermostatic taps take 5 % off, showers alone 0.8 · 0.05, and a large bath adds 0.8 · 0.025.
+    const first = 1.855 * 392 * 0.95 * 0.96, others = 2 * 1.65625 * 392 * 1.02
+    expect(mean().correctedWeeklyMixed40Litres).toBeCloseTo((first + others) / 3, 9)
+    expect(mean().equivalentAdults).toBeCloseTo((1.855 + 2 * 1.65625) / 3, 12)
+    const alike = mean({ groupArea: 60, outlets: [1, 2].map(homes => ({ ...outlets[1], homes, areaShare: homes / 3, applianceClass: 'STANDARD_OR_OTHER' })) })
+    expect(alike.correctedWeeklyMixed40Litres).toBeCloseTo(flat(60).correctedWeeklyMixed40Litres, 9)
+    for (const wrong of [[], [outlets[0]], [{ ...outlets[0], homes: 0 }, outlets[1]]]) expect(() => mean({ outlets: wrong })).toThrow()
+  })
+
   it('draws the weeks and hours of sheet LC', () => {
     // A weekday has 0.143 of the week and a day of the weekend too: 1.001 in all. 26 weeks at 1.05, 25 at 0.95, one at 0, and 31 December.
     expect(litres(flat(60)) / 727.16).toBeCloseTo((26 * 1.05 + 25 * 0.95) * 1.001 + 0.143, 6)

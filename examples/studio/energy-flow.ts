@@ -295,9 +295,11 @@ export function energyPicture({ W, run, flows: f, full, before, narrow }: Energy
       .reduce((a, b) => a + b, 0),
     off = into * k < 0.6
   const first = sources.find(item => item.parts.some(part => part[0] === 'machine'))
-  const machineAt = beside
-    ? Math.max(1, first!.c + inside - thick - 6)
-    : Math.max(1, Math.min(across - thick - 1, (first?.c ?? 40) - 8 - (thick - inside - 16) / 2 + (narrow ? 0 : 6)))
+  // In an hour when the machine rests, nothing feeds it.
+  const machineAt =
+    beside && first
+      ? Math.max(1, first.c + inside - thick - 6)
+      : Math.max(1, Math.min(across - thick - 1, (first?.c ?? 40) - 8 - (thick - inside - 16) / 2 + (narrow ? 0 : 6)))
   // Its flows join it at its middle, or at its foot when it stands beside the others.
   const mouth = beside ? thick - inside - 4 : (thick - inside) / 2
   let enter = machineAt + mouth

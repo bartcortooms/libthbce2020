@@ -109,8 +109,9 @@ import { curvesOf, tooHot } from '../examples/studio/curves.ts'
 import { howFar, standOf } from '../examples/studio/estimate.ts'
 import { ceilingOn, figuresOf, indicators, tightest } from '../examples/studio/figures.ts'
 import { exampleFile } from '../examples/studio/example-file.ts'
-import { statement, withResults, writeStudy } from '../examples/studio/rsee.ts'
-import { cooled } from './rsee-homes.js'
+import { buildingName, openStudy, statement, withResults, writeStudy } from '../examples/studio/rsee.ts'
+import { flatsOf, shownIn, wholeOf } from '../examples/studio/home-words.ts'
+import { cooled, study as homesFile } from './rsee-homes.js'
 import { hasWords, otherwise, reasonsFor } from '../examples/studio/study-notes.ts'
 import {
   assumedShutters,
@@ -1816,6 +1817,33 @@ describe('Waiting for a year', () => {
     }
   })
 
+  it('knows Bbio, then DH, while the year is on its way, for that house alone', async () => {
+    const made = engine(),
+      house = { ...defaults, ...packages.electric, wall: 0.27 },
+      told = []
+    listen({ progress() {}, early: () => told.push('early'), failed() {}, missing() {}, day() {}, ready() {} })
+    try {
+      await compute(house, {}, () => told.push('year'))
+      const [{ run }] = made[0].orders,
+        tell = (values, of = run) =>
+          made[0].onmessage({ data: { type: 'early', run: of, figures: { values, limits: {}, over: {} } } })
+      // What an earlier order still sends is not that of this house.
+      tell({ bbio: 1 }, run - 1)
+      expect(figuresFor(house, {}, 'bbio')).toBeUndefined()
+      tell({ bbio: 60 })
+      expect(figuresFor(house, {}, 'bbio').values.bbio).toBe(60)
+      expect(figuresFor(house, {}, 'dh')).toBeUndefined()
+      tell({ dh: 400 })
+      expect(figuresFor(house, {}, 'dh').values).toEqual({ bbio: 60, dh: 400 })
+      expect(figuresFor(house, {}, 'cep')).toBeUndefined()
+      expect(figuresFor(house, {})).toBeUndefined()
+      expect(told).toEqual(['early', 'early'])
+    } finally {
+      halt()
+      vi.unstubAllGlobals()
+    }
+  })
+
   it('does not start a year again when it is asked for while on its way', async () => {
     const made = engine(),
       got = []
@@ -2103,6 +2131,45 @@ describe('What a study asks and what stops its figures', () => {
     expect(reasonsFor(warm, 'cep')[0].long).toMatch(
       /pompe à chaleur air\/air.*une autre forme que celle que nous savons lire/
     )
+  })
+  it('opens a block of flats, and says whose figures and whose kWh it shows', () => {
+    const flats = opened(homesFile(8, { usage: 2 })),
+      { declaration } = flats.last
+    expect(figures(flats)).toEqual(['ready', 'ready', 'ready'])
+    expect(flatsOf(declaration)).toBe(8)
+    expect(flatsOf(opened(homesFile(2)).last.declaration)).toBeUndefined()
+    expect(inBoth(() => wholeOf(declaration).the)).toEqual(['le bâtiment', 'the building'])
+    expect(['bbio', 'dh', 'cep'].map(fig => shownIn(declaration, fig).the)).toEqual([
+      'le bâtiment',
+      'le logement moyen',
+      'le logement moyen'
+    ])
+    expect(inBoth(() => buildingName(inspectRsee(homesFile(8, { usage: 2 })).buildings[0]))).toEqual([
+      expect.stringMatching(/· 8 logements$/),
+      expect.stringMatching(/· 8 flats$/)
+    ])
+  })
+  it('refuses what is no housing, and flats that it cannot read, in plain words', async () => {
+    const file = homesFile(8, { usage: 2 }),
+      refusal = xml =>
+        openStudy(xml, () => {}).then(
+          () => 'opened',
+          error => error.message
+        )
+    for (const [from, to, words] of [
+      [/<Usage>2</g, '<Usage>16<', /ne décrit pas de logements/],
+      [/<Is_Traversant>[^<]*<\/Is_Traversant>/g, '', /si les logements ont des fenêtres sur plusieurs côtés/],
+      [/<Delta_trav_surv>[^<]*<\/Delta_trav_surv>/g, '', /si les logements ont des fenêtres sur plusieurs côtés/],
+      [/<NB_logement>[^<]*<\/NB_logement>/g, '', /combien de logements/],
+      [/<Hauteur_Zone>[^<]*</g, '<Hauteur_Zone>18<', /15 m de haut ou plus/]
+    ]) {
+      expect(file.match(from), String(from)).not.toBeNull()
+      const message = await refusal(file.replace(from, to))
+      expect(message).toMatch(words)
+      expect(message).not.toMatch(/cette maison/)
+    }
+    const veranda = syntheticRsee().replaceAll('Espace_Tampon_Non_Solarise', 'Espace_Tampon_Solarise')
+    expect(await refusal(veranda)).toMatch(/donne sur une véranda/)
   })
   it('has nothing to ask or to report of the example study', () => {
     const study = opened(exampleFile())

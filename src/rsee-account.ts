@@ -203,6 +203,8 @@ const inventory: ReadonlyMap<string, Unused> = new Map<string, Unused>([
   ...neutral('Baie/Valeur_Saisie_Defaut_Rouvmax', '0 1')
 ])
 
+const notOperands = 'airflow when unoccupied (§6.1.3: constant), occupant count, useful area, noise class of the group (each bay has its own), summer zone, the way the opening height was chosen and the type of opening of a bay.'
+
 // What the accounting says of each code it can raise by itself, and in which list of the report.
 const accounted: Partial<Record<RseeCode, readonly ['approximated' | 'dropped', string]>> = {
   IDENTITY: ['dropped', 'Names, descriptions, comments, dates and record numbers. Elements are numbered in file order.'],
@@ -213,13 +215,16 @@ const accounted: Partial<Record<RseeCode, readonly ['approximated' | 'dropped', 
   CEP_ONLY: ['dropped', 'Fields of the consumption calculation: energy factors and networks, restart programming (Annexe III §8.5.1: consumption only), fictitious cooling, ceiling height of the emitters.'],
   RUN_OPTIONS: ['dropped', 'Options of the run which wrote the file: which calculations it made and what it saved.'],
   BBIO_CEILING: ['dropped', 'The Bbio ceiling is not recomputed. The file\'s own Bbio_max is shown when present.'],
-  NOT_AN_OPERAND: ['dropped', 'Fields which are not operands of the Th-B calculation of a single-family house: summer cross-ventilation (fixed by Annexe III Tableau 43), airflow when unoccupied (§6.1.3: constant), occupant count, useful area, noise class of the group (each bay has its own), summer zone, the way the opening height was chosen and the type of opening of a bay.'],
+  NOT_AN_OPERAND: ['dropped', 'Fields which are not operands of the Th-B calculation of a single-family house: summer cross-ventilation (fixed by Annexe III Tableau 43), ' + notOperands],
   LONG_INERTIA: ['dropped', 'Sequential and annual inertia: not taken into account in Th-B (Annexe III §5.21.3).'],
   UNUSED_VALUES: ['dropped', 'Values of something the element does not have: a shutter on a bay without one, the slats of a Venetian blind on a bay with another protection or none, automatic management on a manual shutter, automatic opening on a bay opened by hand, vegetation on an ordinary wall or mask, entered inertia beside an inertia class.'],
   NEUTRAL_VALUES: ['dropped', 'Options left at the value which changes nothing here: an ordinary room for daylight, a group which is no hall, an entered airtightness with no works outstanding, an entered opening ratio.'],
   PERMEABILITY_FLAGS: ['approximated', 'The airtightness is marked as a default value, or as measured before works which remain to be done. The method then replaces the entered value by a default or raises it by 0.3 m³/(h·m²) (Annexe III §5.6.3.3.3). Neither is applied: Q4Pa-surf is carried as entered.'],
   PASSING_ROOM_BAY: ['approximated', 'Bays in rooms where people only pass through, such as a stairwell (Loc_Occ_Pass 1, a yes or no in this format: Annexe III Tableau 35 numbers it the other way round). No rule using it is carried.']
 }
+
+/** For flats Tableau 43 leaves the summer cross-ventilation to the project, and the importer reads it. */
+const notAnOperandOfFlats = 'Fields which are not operands of the Th-B calculation of flats: ' + notOperands
 
 /** Hands out the elements of the thermal input and remembers which ones were asked for. */
 export class Ledger {
@@ -259,7 +264,7 @@ export class Ledger {
    * Account for every element and attribute below `root`, leaving out the records in `outside`
    * (the other buildings of the file). Lines are added to the report lists.
    */
-  audit(root: XmlNode, outside: ReadonlySet<XmlNode>, lists: { approximated: Notes, dropped: Notes }): { unrecognised: RseeUnrecognised[], coverage: RseeCoverage } {
+  audit(root: XmlNode, outside: ReadonlySet<XmlNode>, lists: { approximated: Notes, dropped: Notes }, flats: boolean): { unrecognised: RseeUnrecognised[], coverage: RseeCoverage } {
     const elements = new Map<string, number>(), attributes = new Map<string, number>()
     const count = (map: Map<string, number>, key: string) => map.set(key, (map.get(key) ?? 0) + 1)
     const parentName = (node: XmlNode) => node === root ? 'Projet' : node.name
@@ -267,7 +272,7 @@ export class Ledger {
     const note = (code: RseeCode, field: string) => {
       const line = accounted[code]
       // A code without wording of its own is raised by the importer, which words it from the element.
-      if (line) lists[line[0]].add(code, line[1], 1, field)
+      if (line) lists[line[0]].add(code, flats && code === 'NOT_AN_OPERAND' ? notAnOperandOfFlats : line[1], 1, field)
     }
     const walk = (node: XmlNode, parent: XmlNode | undefined) => {
       if (outside.has(node)) return

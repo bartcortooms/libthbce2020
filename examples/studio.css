@@ -356,9 +356,9 @@ tr > :first-child { text-align: left; padding-left: 0; }
 #image, #numbers, .strip > *, .stripFoot { transition: opacity .25s; }
 /* The strip lies over the picture when it holds to the foot of the screen: its paper stays, what is on it goes pale. */
 [data-pale="true"] :is(.strip > *, .stripFoot, #numbers) { opacity: .45; } [data-work="on"][data-pale="true"]:not([data-describing="true"]) #image > :not(.stageTop, .trial) { opacity: .65; }
-.tab > * { transition: opacity .25s; } [data-pale="true"]:not([data-ahead="true"]) .tab > :not(.tabName, .standing), [data-pale="true"] .exactly > summary, [data-pale="true"] .exactly > .readings > * { opacity: .45; }
+.tab > * { transition: opacity .25s; } [data-pale="true"]:not([data-ahead="true"]) .tab:not(.ahead) > :not(.tabName, .standing), [data-pale="true"] .exactly > summary, [data-pale="true"] .exactly > .readings > * { opacity: .45; }
 /* Pale is old, grey is not concluded: the line under the bar says which, at full strength. */
-.standing { position: relative; } .again { display: none; } [data-pale="true"]:not([data-ahead="true"]) .standing:has(.again) { visibility: hidden; } [data-pale="true"]:not([data-ahead="true"]) .again { display: block; visibility: visible; position: absolute; inset: 0 auto auto 0; white-space: nowrap; color: var(--ink); }
+.standing { position: relative; } .again { display: none; } [data-pale="true"]:not([data-ahead="true"]) .tab:not(.ahead) .standing:has(.again) { visibility: hidden; } [data-pale="true"]:not([data-ahead="true"]) .tab:not(.ahead) .again { display: block; visibility: visible; position: absolute; inset: 0 auto auto 0; white-space: nowrap; color: var(--ink); }
 /* A house that is being described or drawn is on screen at once: only what is judged of it waits. */
 [data-describing="true"][data-pale="true"]:not([data-ahead="true"]) #headline { color: var(--faint); }
 .stageHead { display: flex; justify-content: space-between; gap: 26px; align-items: flex-start; min-height: 66px; }
@@ -405,7 +405,7 @@ svg .change { fill: var(--accent); font-weight: 600; } .flow .word .onNeed { fil
 .stream.act, .name.act { cursor: pointer; }
 .flow.lit .stream { opacity: .35; } .flow.lit .stream.on { opacity: 1; }
 .flow.lit .name { opacity: .45; } .flow.lit .name.on { opacity: 1; }
-.symbolPart { outline: none; } .symbolPart .outline { fill: var(--element-colour); stroke: color-mix(in srgb, var(--ink) 75%, transparent); stroke-width: 1.1; stroke-linejoin: round; } .symbolPart .reach { fill: none; stroke: transparent; stroke-width: 14; pointer-events: all; } .symbolPart:is(.on, :focus-visible) .outline { stroke: var(--accent); stroke-width: 2.4; }
+.symbolPart { outline: none; } .storeys { fill: none; stroke: color-mix(in srgb, var(--ink) 45%, transparent); stroke-width: 1.1; } .symbolPart .outline { fill: var(--element-colour); stroke: color-mix(in srgb, var(--ink) 75%, transparent); stroke-width: 1.1; stroke-linejoin: round; } .symbolPart .reach { fill: none; stroke: transparent; stroke-width: 14; pointer-events: all; } .symbolPart:is(.on, :focus-visible) .outline { stroke: var(--accent); stroke-width: 2.4; }
 .legend .diagram { color: var(--soft); }
 /* How wide a band was before a change: a thin line and no colour, so that the present one keeps the picture. */
 .former { fill: none; stroke: var(--ink); stroke-width: 1; stroke-dasharray: 3 2.5; opacity: .62; pointer-events: none; } .flow.lit .former { opacity: .2; } .flow.lit .former.on { opacity: .8; }
@@ -965,7 +965,7 @@ p.account { font-size: var(--t-small); color: var(--soft); margin-bottom: 10px; 
   .sideHead { position: sticky; top: 0; z-index: 3; padding-left: 14px; background: var(--paper); }
   .own { grid-template-columns: minmax(0, 1fr); } .ownPlan { position: static; } .plan { max-height: 270px; } .ownHead { grid-template-columns: minmax(0, 1fr); } .ownHead .primary { grid-area: auto; text-align: center; margin-top: 6px; min-height: 44px; }
   .own .second, .house .second.under { min-height: 44px; } .ofStudy .link { padding-block: 13px; } .ask { min-height: 52px; } .ask :is(select, input) { min-height: 44px; font-size: var(--t-head); }
-  .exampleActs :is(.second, .link) { min-height: 44px; }
+  .exampleActs .second { min-height: 44px; }
   .lever { min-height: 52px; } .lever.plain, .pending, .replies button, .leverState .link { min-height: 44px; } .context .setting { padding: 10px 14px; min-height: 44px; }
   #aside .trial { max-height: none; overflow: visible; border-top: 0; background: none; } .replies { background: var(--paper); bottom: 0; padding-block: 7px; margin-bottom: 0; } .pending { position: sticky; top: 44px; z-index: 2; display: block; width: 100%; padding: 8px 16px; background: var(--tint); border-bottom: 1px solid var(--accent); font-weight: 600; text-align: left; } .pending small { font-weight: 400; } .replies .primary { flex: 1; text-align: center; } .replies .second { flex: 1; text-align: center; }
   #aside section { padding-top: 8px; } .cellHead { position: sticky; top: 40px; z-index: 1; background: var(--paper); padding-block: 4px; }
@@ -1058,4 +1058,4 @@ p.account { font-size: var(--t-small); color: var(--soft); margin-bottom: 10px; 
   #aside .choose .trial { padding: 6px 0 0; } .see { padding: 8px 0; } .see .link { min-height: 44px; margin-block: -12px; } #aside .choose .replies { margin-inline: -14px; padding-inline: 14px; } #aside .trial .fold { border: 0; }
 }
 /* Over the settings of the example: the way to its plan. */
-.exampleActs { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin: 0 0 14px; }
+.exampleActs { margin: 0 0 14px; }

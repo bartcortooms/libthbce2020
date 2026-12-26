@@ -1,0 +1,63 @@
+// What the page calls the home on screen. It is a house, or a block of flats from a study. The Bbio of a block is
+// calculated for the building at once, DH and Cep for its average flat (AMB-180): so the pictures do not show the same.
+import { L } from './i18n.ts'
+import type { Figure } from './types.ts'
+
+interface Zone {
+  usage?: number
+  dwellingInfo?: { numberOfDwellings?: number }
+}
+/** The flats of a declaration of collective housing. Undefined for a house, or for a row of them. */
+export const flatsOf = (house: unknown): number | undefined => {
+  const zone = (house as { building?: { zones?: readonly Zone[] } } | undefined)?.building?.zones?.[0]
+  return zone?.usage === 2 ? (zone.dwellingInfo?.numberOfDwellings ?? 1) : undefined
+}
+
+export interface HomeWords {
+  the: string
+  of: string
+  inside: string
+  this: string
+  /** « elle », « la » : what stands for it in the next words. */
+  it: string
+  held: string
+  /** The ending of « seule », of « climatisée ». */
+  e: string
+  /** What a change is compared with. */
+  before: string
+}
+const house = (): HomeWords => ({
+  the: L('la maison', 'the house'),
+  of: L('de la maison', 'of the house'),
+  inside: L('dans la maison', 'in the house'),
+  this: L('cette maison', 'this house'),
+  it: L('elle', 'it'),
+  held: L('la', 'it'),
+  e: 'e',
+  before: L('maison de départ', 'starting house')
+})
+const building = (): HomeWords => ({
+  the: L('le bâtiment', 'the building'),
+  of: L('du bâtiment', 'of the building'),
+  inside: L('dans le bâtiment', 'in the building'),
+  this: L('ce bâtiment', 'this building'),
+  it: L('il', 'it'),
+  held: L('le', 'it'),
+  e: '',
+  before: L('avant le changement', 'before the change')
+})
+const flat = (): HomeWords => ({
+  the: L('le logement moyen', 'the average flat'),
+  of: L('du logement moyen', 'of the average flat'),
+  inside: L('dans le logement moyen', 'in the average flat'),
+  this: L('ce logement moyen', 'this average flat'),
+  it: L('il', 'it'),
+  held: L('le', 'it'),
+  e: '',
+  before: L('avant le changement', 'before the change')
+})
+/** The whole, which the three figures judge. */
+export const wholeOf = (declared: unknown) => (flatsOf(declared) === undefined ? house() : building())
+/** What the kWh and the temperatures of a picture belong to. */
+export const shownIn = (declared: unknown, fig: Figure) =>
+  fig === 'bbio' || flatsOf(declared) === undefined ? wholeOf(declared) : flat()

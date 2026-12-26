@@ -1,5 +1,5 @@
 // The figures the regulation judges, named once for the whole page, and where they are read in a report.
-import { distancesToMaxima, type Indicator, type Report } from '../../dist/index.js'
+import { distancesToMaxima, type EarlyReport, type Indicator, type Report } from '../../dist/index.js'
 import { L } from './i18n.ts'
 import type { AnnualReport, AnyFigure, Entry, Figure, Figures, Judged, Nearest, Run, RunOf } from './types.ts'
 
@@ -73,11 +73,15 @@ export const available = <Fig extends Figure>(run: Run, fig: Fig): run is RunOf[
       : Boolean(run.curves.energy) && computed(run.report.cep)
 
 /** Values and ceilings of a report, unrounded. A figure or a ceiling that does not exist is left out. */
-export function figuresOf(report: AnnualReport): Figures {
+export function figuresOf(report: AnnualReport | EarlyReport): Figures {
   const values: Figures['values'] = {},
     limits: Figures['limits'] = {},
     over: Figures['over'] = {}
-  for (const key of allFigures) if (computed(report[key])) values[key] = report[key].value
+  const measures: { [Key in AnyFigure]?: AnnualReport[Key] | EarlyReport['bbio' | 'dh'] } = report
+  for (const key of allFigures) {
+    const measure = measures[key]
+    if (computed(measure)) values[key] = measure.value
+  }
   // The library applies the rounding rule of each ceiling, so `over` is its verdict and not a comparison made here.
   for (const [key, item] of Object.entries(distancesToMaxima(report as Report)) as Entry<Maxima>[])
     if (item && values[key] !== undefined) {

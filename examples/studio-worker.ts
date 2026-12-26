@@ -64,6 +64,9 @@ self.onmessage = async ({ data }: MessageEvent<Order>) => {
       hours: 'all',
       heatBudget: true,
       heatBudgetDays: legalDays,
+      onIndicator(early) {
+        self.postMessage({ type: 'early', run: data.run, figures: figuresOf(early) })
+      },
       onProgress(progress) {
         self.postMessage({ type: 'progress', run: data.run, ...progress })
       }

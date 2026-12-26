@@ -74,7 +74,7 @@ export interface OneOfSeveralNetworks {
 }
 
 /** @source ✅ Corrected Annexe III §6.2.3.4 Table59, m³/(s·m²) at 1Pa. */
-const NETWORK_LEAKAGE = { A: .027e-3, B: .009e-3, C: .003e-3, DEFAULT: .0675e-3 } as const;
+export const NETWORK_LEAKAGE = { A: .027e-3, B: .009e-3, C: .003e-3, DEFAULT: .0675e-3 } as const;
 
 function nonnegative(value: number, name: string): number {
   if (!Number.isFinite(value) || value < 0) {

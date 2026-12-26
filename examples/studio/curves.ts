@@ -1,6 +1,7 @@
 // What the pictures read from a run: one number per hour and per quantity. The full records of the 8,760 hours take
 // some 100 MB and stay in the worker. These curves take under 2 MB, so two houses can be compared hour by hour.
-import { L, n } from './i18n.ts'
+import { shownIn, wholeOf } from './home-words.ts'
+import { L, n, upper } from './i18n.ts'
 import type { Curves, EnergyCurves, NeedCurves, Series, SummerCurves, Use } from './types.ts'
 import type { BbioGroupHour, BbioHour, EnergyHour, HourlyResults } from '../../dist/index.js'
 
@@ -171,7 +172,7 @@ export function correctedFelt({ drift }: SummerCurves) {
 }
 
 /** Every series that can be laid out over the year, by figure: [key, name, unit, scale, what to look at]. */
-export const series = () => ({
+export const series = (house?: unknown) => ({
   bbio: [
     [
       'need.out',
@@ -185,11 +186,11 @@ export const series = () => ({
     ],
     [
       'need.alone',
-      L('La maison seule', 'The house on its own'),
+      L(`${upper(wholeOf(house).the)} seul${wholeOf(house).e}`, `${upper(wholeOf(house).the)} on its own`),
       '°C',
       'temp',
       L(
-        'La température qu’elle prendrait à chaque heure sans chauffage ni froid. L’écart avec la consigne est le besoin.',
+        `La température qu’${wholeOf(house).it} prendrait à chaque heure sans chauffage ni froid. L’écart avec la consigne est le besoin.`,
         'The temperature it would take at each hour with no heating or cooling. The gap to the setpoint is the need.'
       )
     ],
@@ -262,8 +263,8 @@ export const series = () => ({
       '°C',
       'temp',
       L(
-        'Sans climatisation, la température de la maison monte librement l’été.',
-        'With no air conditioning, the temperature of the house rises freely in summer.'
+        `Sans climatisation, la température ${shownIn(house, 'dh').of} monte librement l’été.`,
+        `With no air conditioning, the temperature ${shownIn(house, 'dh').of} rises freely in summer.`
       )
     ],
     [
@@ -321,7 +322,10 @@ export const series = () => ({
       L('Électricité envoyée au réseau', 'Electricity sent to the grid'),
       'Wh',
       'heat',
-      L('Ce que la maison ne sait pas utiliser sur le moment.', 'What the house cannot use at that moment.')
+      L(
+        `Ce que ${wholeOf(house).the} ne sait pas utiliser sur le moment.`,
+        `What ${wholeOf(house).the} cannot use at that moment.`
+      )
     ]
   ]
 })

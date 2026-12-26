@@ -60,7 +60,7 @@ import { resolveRadiatorsWithElectricEmission, type DhSharedHpGroupEmitterInput,
 import { authorCompactPairedJouleHeating, nativeJouleTemporalControl, requireCompactPairedJouleInitial, type CompactPairedJouleHeating, type CompactPairedJouleInitial, type CompactPairedJouleTemporalControl } from './compact-paired-joule.js';
 import { AIR_TO_AIR_ROUTE_LITERALS, AIR_TO_AIR_INSTALLATION, authorCompactAirToAir, validateCompactAirToAir, type CompactAirToAirAuthored, type CompactAirToAirEmitter, type CompactAirToAirHeatPump } from './compact-air-to-air.js';
 import type { IndirectHpStorageSystem } from '../core/thermal-model/dh-indirect-hp-storage.js';
-import type { DhMiEcsDemandEmitter } from '../core/thermal-model/dh-ecs-demand.js';
+import type { DhMiEcsDemandEmitter, FullShareEcsEmitter } from '../core/thermal-model/dh-ecs-demand.js';
 import { resolveEcsHeatedPipeLength, type DhDomesticHotWaterDeclaration, type DhStorageSecondaryDistributionDeclaration, type EcsHeatedLengthProvenance } from '../core/thermal-model/dh-domestic-hot-water.js';
 import { resolveJouleTankStandingLoss, JouleTankLossInputError, type JouleTankStandingLossProvenance, type DhDirectJouleStorageSystem } from '../core/thermal-model/dh-joule-storage.js';
 import type { DhGroupInertiaInput } from '../core/thermal-model/dh-inertia.js';
@@ -113,7 +113,7 @@ type TankTechnical = RemoveOwner<Extract<IndirectHpStorageSystem, { productionTy
   (RemoveOwner<Extract<IndirectHpStorageSystem, { productionType: 1 }>, TankOwnerKeys | 'backup'> & { backup: CompactSharedTankBackup });
 type SecondaryTechnical = Omit<DhStorageSecondaryDistributionDeclaration, 'groupId' | 'networkId' | 'storageAssemblyId'>;
 type TankSecondaryTechnical = Omit<TankSecondaryDeclaration, 'groupId' | 'networkId' | 'storageAssemblyId'>;
-type EcsEmitterTechnical = Omit<DhMiEcsDemandEmitter, 'emitterId' | 'groupId' | 'generationId' | 'secondaryNetworkId' | 'groupArea' | 'usage'>;
+type EcsEmitterTechnical = Omit<FullShareEcsEmitter, 'emitterId' | 'groupId' | 'generationId' | 'secondaryNetworkId' | 'groupArea' | 'usage'>;
 type HydraulicTechnical = Omit<UnderfloorHydraulicCircuitDeclaration, 'groupId' | 'groupCircuitId' | 'intergroupId' | 'generationId'>;
 type FloorEmitterTechnical = Pick<DhSingleUnderfloorEmitterInput, 'floorInertia' | 'ceilingBand' | 'temporalControl'> &
   { internalResistanceM2KPerW: number;

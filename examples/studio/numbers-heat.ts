@@ -1,4 +1,5 @@
 // The calculation behind the pictures of DH.
+import { wholeOf } from './home-words.ts'
 import { h } from './live.ts'
 import { L, n, fixed, signed, p, stamp, monthNames, dayLabel, upper } from './i18n.ts'
 import { go, state } from './store.ts'
@@ -115,7 +116,7 @@ function ceiling(run: HeatRun) {
       }),
       [fixed(limits.dh, 1), '.res']
     ]),
-    row([L('Cette maison', 'This house'), ['− ' + fixed(values.dh, 1), '.res']]),
+    row([upper(wholeOf(run.house).this), ['− ' + fixed(values.dh, 1), '.res']]),
     roomRow(limits.dh - values.dh!, over.dh, 1)
   ])
 }
@@ -129,8 +130,8 @@ function allowance(run: Run) {
       'div',
       h('h3', L('Et le Cep ?', 'And Cep?')),
       p(
-        'Cette maison est climatisée : son froid est compté dans le Cep d’après ce que consomme l’appareil, sans forfait. Le DH, lui, se calcule climatiseur éteint.',
-        'This house has air conditioning: its cooling is counted in Cep from what the unit uses, with no allowance. DH is calculated with the unit off.'
+        `${upper(wholeOf(run.house).this)} est climatisé${wholeOf(run.house).e} : son froid est compté dans le Cep d’après ce que consomme l’appareil, sans forfait. Le DH, lui, se calcule climatiseur éteint.`,
+        `${upper(wholeOf(run.house).this)} has air conditioning: its cooling is counted in Cep from what the unit uses, with no allowance. DH is calculated with the unit off.`
       )
     )
   const {
@@ -204,8 +205,8 @@ export function yearOfHeat(run: HeatRun, before: HeatRun | undefined) {
   return page(
     period !== 'year' && account!.year > 0
       ? L(
-          `${upper(during(period))}, la maison fait **${n((100 * account!.total) / account!.year, 1)} %** de son DH de l’année.`,
-          `${upper(during(period))} the house builds up **${n((100 * account!.total) / account!.year, 1)}%** of its DH for the year.`
+          `${upper(during(period))}, ${wholeOf(run.house).the} fait **${n((100 * account!.total) / account!.year, 1)} %** de son DH de l’année.`,
+          `${upper(during(period))} ${wholeOf(run.house).the} builds up **${n((100 * account!.total) / account!.year, 1)}%** of its DH for the year.`
         )
       : L(
           'Le DH compte les heures trop chaudes, chacune pour le nombre de degrés qu’elle a de trop.',

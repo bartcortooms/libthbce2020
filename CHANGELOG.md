@@ -23,9 +23,18 @@ Each version says what it changes in **calculated results** and in **declaration
 - **An air-to-air machine with a part of its performance table measured** is calculated. The library took the whole table or an uncertified pivot. (Tableaux 153 and 198)
 - **Emitters with a justified variation in time in a study file** are read. The import wrote them in a form that the calculation refuses.
 - **Cep of homes with electric heaters and a heat pump water heater in a study file.** `importRseeEnergy` reads both, for houses, rows and flats, with the machine on outdoor or on extracted air. It refused them before. (AMB-184, AMB-185)
+- **DH of homes with a gas boiler in a study file.** `importRseeSummer` reads one condensing boiler in each home, for heating and hot water without a tank. It refused them before. Cep is still refused. (AMB-188)
+- **Homes with different taps, hot-water pipes or floor areas in a study file** are read, each with its own hot-water demand. Different taps or pipes were refused, and homes of different areas had the demand of homes of the mean area. DH, Cep and Cep,nr of such a study change a little. (AMB-187)
+- **Radiators of a gas boiler with other controls** are calculated: a constant departure or one that follows the outdoor temperature, a constant or variable flow, each kind of pump, and a boiler that follows the temperature of the radiators. Only a constant return, an intermittent flow and a constant boiler temperature were possible before. It changes no result that existed. ([the guide](docs/variable-flow.md#the-same-controls-with-a-gas-boiler), AMB-190)
+- **Several ventilation units or different outlets in a study file** of several homes are read, for DH, Cep and Cep,nr. They were refused before. A water heater on extracted air beside them is still refused for Cep. (AMB-189, part of [#262](https://github.com/bartcortooms/libthbce2020/issues/262))
 
 ### Declarations and interface
 
+- `simulate` takes `onIndicator`: Bbio, then DH, each with the ceilings of the house as soon as its year is complete. Results do not change. The Atelier shows them while it calculates the rest. ([the options](docs/api.md#request-a-calculation))
+- `importRseeSummer` has new notes, `GAS_BOILER`, `BOILER_READING` and `RADIATORS_REPRESENTED`, and a new blocker, `BOILER_VALUES`. The note `UNEQUAL_HOMES` is gone.
+- `generationControl` of a gas boiler takes `NETWORK_FOLLOWING` too, and its `hydraulic` takes every `flowControl`, `temperatureControl` and `pumpControl` of a heat pump. The outdoor law takes entered temperatures only.
+- In an expanded declaration the hot-water emitter takes `MEAN_HOME_ECS_EMITTER`, with the `outlets` of each kind of home.
+- `importRseeSummer` has a new note, `VENTILATION_OF_MEAN_HOME`, and `VENTILATION_UNITS` is now only for several units in one home. `importRseeEnergy` has a new blocker, `EXTRACTED_AIR_UNITS`.
 - `installation.emitter.presenceDetection` takes `ROOM_BY_ROOM` for electric heaters that serve the whole house. Left out, there is no detection.
 - `installation.domesticHotWater.backup.programming` of a heat pump water heater takes `NIGHT_ONLY` too.
 - `installation.rooms.floors[].unitsM2` gives the area of each indoor unit when every main room has its own. In an expanded declaration the emitter is `NON_DUCTED_AIR_UNITS_AND_BATHROOM_HEATERS`.
@@ -43,6 +52,8 @@ Each version says what it changes in **calculated results** and in **declaration
 - The report names the slat matrices of a Venetian blind only on a bay which has one. Many files fill them for every bay.
 - In the Atelier, a study of several homes says how many there are, and that every figure is that of the whole.
 - `importRseeSummer` and `importRseeEnergy` have a separate blocker for several ventilation units or outlets, `VENTILATION_UNITS`. `VENTILATION_SYSTEM` is now only another kind of ventilation. ([#262](https://github.com/bartcortooms/libthbce2020/issues/262))
+- `inspectRsee` calls a building importable only when `importRsee` can import it. Before, it offered a building of 15 m or more, or one with a wall to a sunspace, and `importRsee` then refused it.
+- The report of an import of flats no longer says that Tableau 43 fixes their summer cross-ventilation. It is read from the file.
 - `report.building.usage` of an import is 1 for houses and 2 for flats. `NOT_A_HOUSE` is now only another use than housing.
 - In the Atelier, the insulation of walls and roof shows R beside U, with a thickness of mineral wool that has about this R. Either can be set, and the other follows at once. The glossary explains R, and how SCOP, ETAS and n50 differ from the values used here.
 - In the Atelier, the seasons picture shows the junctions (thermal bridges) on the house. Each is a strip as wide as the window that would lose the same. The picture of an hour says over what area the windows are open.
@@ -51,6 +62,9 @@ Each version says what it changes in **calculated results** and in **declaration
 In the Atelier:
 
 - **A study first says what was read of it**: which figures the page can calculate too, what is assumed, and what is not supported. It asks there for the settings of automatic shutters and for the permit date, when the file has none. The answers also serve the other houses of the file.
+- **A study of flats** can be opened. The page says how many flats there are and that its figures are those of the whole building. The pictures of DH and Cep show the average flat.
+- The picture of energy for one hour is drawn again when the heat pump or water heater rests in that hour. It could fail.
+- For homes described together, the need of Bbio is brought to one home before it stands beside the heating of Cep.
 - **DH and Cep of a study** have the pictures and the year of our own calculation, beside the figure and the ceiling of the file.
 - The bar of DH no longer says that 350 adds to Cep for a house with air conditioning. Its cooling is counted from what the machine uses, without an allowance.
 - On a phone the tab of energy says which value its ceiling judges, where Cep and Cep,nr differ. It gave a Cep with the ceiling of Cep,nr.

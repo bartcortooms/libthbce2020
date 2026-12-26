@@ -285,12 +285,27 @@ function describe(ledger: Ledger, building: XmlNode, position: number): RseeBuil
     importable: refusal === undefined, ...(refusal ? { refusal } : {}) }
 }
 
-/** List the buildings of a study file and say which ones can be imported. */
+/** List the buildings of a study file and say which ones `importRsee` can import, with the reason when it cannot. */
 export function inspectRsee(xml: string): RseeInventory {
   const ledger = new Ledger()
   const source = readStudy(xml, ledger)
   return { engineVersion: source.version, department: department(ledger, source.simulation), hasResults: source.results !== undefined,
-    buildings: source.buildings.map((building, position) => describe(ledger, building, position)) }
+    buildings: listed(source) }
+}
+
+/** Every building of the file. One is importable when its whole record can be carried, which only an import shows: nothing is calculated for it. */
+function listed(source: Source): RseeBuilding[] {
+  return source.buildings.map((building, position) => {
+    const summary = describe(new Ledger(), building, position)
+    if (summary.refusal) return summary
+    try {
+      importBuilding(source, new Ledger(), summary)
+      return summary
+    } catch (error) {
+      if (!(error instanceof RseeImportError)) throw error
+      return { ...summary, importable: false, refusal: { code: error.code, message: error.message } }
+    }
+  })
 }
 
 // The engine's results are outside the accounting: they are read plainly.
@@ -405,29 +420,26 @@ const orientation = (alpha: number) => (compass[alphaOf(alpha)] ?? alphaOf(alpha
 export function importRsee(xml: string, options: RseeImportOptions = {}): RseeImport {
   const ledger = new Ledger()
   const source = readStudy(xml, ledger)
-  // The other buildings are described with a ledger of their own: they are outside this import.
-  const others = new Ledger()
-  const all = source.buildings.map((building, i) => describe(others, building, i))
-  let position = options.building
-  if (position === undefined) {
-    if (all.length > 1) {
-      refuse('CHOOSE_A_BUILDING', 'This file describes ' + all.length + ' buildings (' + all.filter(item => item.importable).length +
-        ' importable). Choose one by its position.')
-    }
-    position = 0
+  const count = source.buildings.length, position = options.building ?? 0
+  if (options.building === undefined && count > 1) {
+    refuse('CHOOSE_A_BUILDING', 'This file describes ' + count + ' buildings (' + listed(source).filter(item => item.importable).length +
+      ' importable). Choose one by its position.')
   }
-  const summary = all[position]
-  if (!Number.isInteger(position) || !summary) refuse('CHOOSE_A_BUILDING', 'There is no building at position ' + position + '.')
+  const node = source.buildings[position]
+  if (!node) refuse('CHOOSE_A_BUILDING', 'There is no building at position ' + position + '.')
+  const summary = describe(ledger, node, position)
   if (summary.refusal) refuse(summary.refusal.code, summary.refusal.message)
+  return importBuilding(source, ledger, summary, options)
+}
 
+function importBuilding(source: Source, ledger: Ledger, summary: RseeBuilding, options: RseeImportOptions = {}): RseeImport {
+  const { position, dwellings } = summary, count = source.buildings.length
   const mapped = new Notes(), approximated = new Notes(), dropped = new Notes(), defaults = new Notes()
   const supplied = options.automaticProtection
   if (supplied !== undefined && !controller(supplied.eclimAutoLux, supplied.tophLimHighC, supplied.tophLimLowC, supplied.vventlimAutoMs)) {
     throw new RangeError('automaticProtection needs an illuminance of 0 lux or more, two finite temperature limits with the high one not below the low one and, when given, a wind speed of 0 m/s or more.')
   }
   const node = source.buildings[position]!
-  describe(ledger, node, position)
-  const { dwellings } = summary
   const zone = zonesOf(ledger, node)[0]!
   const group = groupsOf(ledger, zone)[0]!
   const number = (item: XmlNode, name: string, where: string) => numberOf(ledger, item, name, where)
@@ -762,7 +774,7 @@ export function importRsee(xml: string, options: RseeImportOptions = {}): RseeIm
       initial.humidityKgPerKg * 1000 + ' g of water per kg, at the end of hour zero.')
   }
 
-  const origin = 'RSEE thermal input, engine version ' + source.version + ', building ' + (position + 1) + ' of ' + all.length
+  const origin = 'RSEE thermal input, engine version ' + source.version + ', building ' + (position + 1) + ' of ' + count
   const building = {
     id: id + '-part', name: id,
     location: { climateZone, altitude, latitude: site.latitude, longitude: site.longitude, timeZone, department: departmentCode },
@@ -807,8 +819,8 @@ export function importRsee(xml: string, options: RseeImportOptions = {}): RseeIm
 
   const fileResults = resultsOf(source.results, textOf(node, 'Index'), position)
   // Everything of this building's thermal input which the import above did not ask for.
-  const { unrecognised, coverage } = ledger.audit(source.input, new Set(source.buildings.filter(item => item !== node)), { approximated, dropped })
+  const { unrecognised, coverage } = ledger.audit(source.input, new Set(source.buildings.filter(item => item !== node)), { approximated, dropped }, flats)
   const lists = { mapped: mapped.list(), approximated: approximated.list(), dropped: dropped.list(), defaults: defaults.list(), unrecognised }
-  return { declaration, report: { engineVersion: source.version, building: { position, of: all.length, dwellings, usage: flats ? 2 : 1 }, ...lists, coverage,
+  return { declaration, report: { engineVersion: source.version, building: { position, of: count, dwellings, usage: flats ? 2 : 1 }, ...lists, coverage,
     verdict: verdict(lists, { climateZone, altitudeM: altitude }), ...(fileResults ? { fileResults } : {}) } }
 }

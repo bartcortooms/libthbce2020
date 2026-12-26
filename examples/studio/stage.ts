@@ -1,5 +1,6 @@
 // The large picture: the chosen figure seen as a year, as three days or as one hour. The sum under it leads to the
 // figure, and the band of the year under both says when.
+import { wholeOf } from './home-words.ts'
 import { renderComparison } from './comparison-view.ts'
 import { el, fill, h, tooltip } from './dom.ts'
 import { isValid, made, show } from './live.ts'
@@ -40,7 +41,7 @@ function absent(run: Run) {
   const { name } = names()[state.fig]
   return h(
     'div.absent',
-    h('h2', name + L(' : pas calculé pour cette maison', ': not calculated for this house')),
+    h('h2', name + L(' : pas calculé pour ', ': not calculated for ') + wholeOf(run.house).this),
     whyNodes(run.report[state.fig] as Unavailable | undefined, run.shell),
     run.inputs.example === 'shell'
       ? h(
@@ -386,10 +387,15 @@ export function renderBusy() {
               'Les chiffres sont ceux de la nouvelle maison, l’image est encore celle d’avant.',
               'The figures are those of the new house, the picture is still the previous one.'
             )
-          : L(
-              'L’image et les chiffres sont encore ceux d’avant.',
-              'The picture and figures are still the previous ones.'
-            ),
+          : mains.some(key => ahead(key))
+            ? L(
+                'Les premiers chiffres sont ceux de la nouvelle maison, le reste est encore celui d’avant.',
+                'The first figures are those of the new house, the rest is still the previous one.'
+              )
+            : L(
+                'L’image et les chiffres sont encore ceux d’avant.',
+                'The picture and figures are still the previous ones.'
+              ),
       words = L('Calcul de l’année…', 'Calculating the year…')
     // Said once, and again when the figures come before the picture. The page shows it by what is pale.
     return show(root, h('b', words), h('span', picture))

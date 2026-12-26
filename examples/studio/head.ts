@@ -1,4 +1,5 @@
 // The top of the page: what the house achieves, and the three figures that open the pictures.
+import { wholeOf } from './home-words.ts'
 import { el } from './dom.ts'
 import { h, part, show } from './live.ts'
 import { Adding } from './so-far.ts'
@@ -140,22 +141,22 @@ const ofFile = () => {
   return hasFigures(file) ? printed(file!) : undefined
 }
 /** Figures of the house on screen. Before the first year is there, those calculated with the page, if this is that house. */
-const current = () => {
+const current = (fig?: Figure) => {
   const run = shown()
-  return ahead() ?? (run ? figuresOf(run.report) : figuresFor(state.inputs, state.files))
+  return ahead(fig) ?? (run ? figuresOf(run.report) : figuresFor(state.inputs, state.files, fig))
 }
-/** The house that the figures belong to. */
-const house = () => (ahead() ? state : (shown() ?? state))
-const subject = () => house().inputs
+/** The house that the figures belong to. With `fig` this one alone: a tab can be ahead of the others. */
+const house = (fig?: Figure) => (ahead(fig) ? state : (shown() ?? state))
+const subject = (fig?: Figure) => house(fig).inputs
 /** The same figures at both ends, for a house with automatic shutters. The second can still be on its way. */
-const currentEnds = (item: Figures) => endsFor(subject(), house().files, undefined, item)
+const currentEnds = (item: Figures, fig: Figure) => endsFor(subject(fig), house(fig).files, fig, item)
 const listed = (words: string[]) =>
   words.length < 2 ? words.join('') : words.slice(0, -1).join(', ') + L(' et ', ' and ') + words.at(-1)
 
 /** What can be said of each ceiling of a described house, whose figures are an estimate. Nothing for any other house. */
-const estimated = (item: Figures) =>
-  isEstimate(subject())
-    ? standsOf(item, key => yearsOf({ inputs: subject(), files: house().files }, key === 'cepNr' ? 'cep' : key))
+const estimated = (item: Figures, fig?: Figure) =>
+  isEstimate(subject(fig))
+    ? standsOf(item, key => yearsOf({ inputs: subject(fig), files: house(fig).files }, key === 'cepNr' ? 'cep' : key))
     : undefined
 /** The headline of an estimate concludes only what no gap seen so far would turn around. */
 function estimate(stands: NonNullable<ReturnType<typeof estimated>>, under: string) {
@@ -207,7 +208,10 @@ function staysUnder(item: Figures) {
     { short } = names()[judged[0]]
   if (judged.length === 1) return L(`sous son plafond de ${short}`, `under its ${short} ceiling`)
   return warm('dh', tightest(item, 'dh'))
-    ? L('sous ses plafonds, mais parfois trop chaude l’été', 'under its ceilings, but sometimes too hot in summer')
+    ? L(
+        `sous ses plafonds, mais parfois trop chaud${wholeOf(shown()?.house).e} l’été`,
+        'under its ceilings, but sometimes too hot in summer'
+      )
     : L('sous ses plafonds thermiques', 'under its thermal ceilings')
 }
 const sentence = (words: string) => words[0].toUpperCase() + words.slice(1)
@@ -242,7 +246,9 @@ function title(item: Figures | undefined) {
   if (study) return study
   if (!item) return waiting()
   if (!verdict(item).judged.length)
-    return L('L’Atelier ne connaît pas de plafond pour cette maison', 'The Atelier knows no ceiling for this house')
+    return (
+      L('L’Atelier ne connaît pas de plafond pour ', 'The Atelier knows no ceiling for ') + wholeOf(shown()?.house).this
+    )
   // Whose verdict it is stands right over it, in the switch between the houses.
   const inputs = subject(),
     stands = estimated(item),
@@ -520,7 +526,7 @@ function standing(key: Figure, ends: Figures[], stand: Stand | undefined) {
     [near, high = near] = ranked(key, ends),
     { key: by, limit, over } = near,
     { unit } = names()[key],
-    shell = subject().example === 'shell'
+    shell = subject(key).example === 'shell'
   if (limit === undefined)
     return say(
       '',
@@ -589,23 +595,31 @@ const missingWords = (study: boolean, run: Run | undefined, item: Figures | unde
     : run?.shell
       ? L('Pas dans l’enveloppe seule', 'Not from the envelope alone')
       : item || run
-        ? L('Pas calculé pour cette maison', 'Not calculated for this house')
+        ? L('Pas calculé pour ', 'Not calculated for ') + wholeOf(run?.house).this
         : '…'
+/** What a tab shows: its figure for the new house as soon as that is known, and until then that of the house before. */
+function inTab(key: Figure, file: Figures | undefined) {
+  if (file) return { item: file, ends: [file], whole: [file] }
+  const item = current(key),
+    ends = item ? currentEnds(item, key) : [item],
+    from = ahead(key) ? yearBefore() : reference()
+  return {
+    item,
+    ends,
+    whole: ends.filter(end => end !== undefined),
+    stands: item && estimated(item, key),
+    // A range that the house started from has no one mark: the trial gives it.
+    before: from && bothEnds(from.inputs).length < 2 ? figuresOf(from.report) : undefined
+  }
+}
 export function renderTabs() {
   const file = ofFile(),
     study = ofStudy(state.inputs) !== undefined,
-    item = file ?? current(),
-    ends = item && !file ? currentEnds(item) : [item],
-    whole = ends.filter(end => end !== undefined),
     run = shown(),
-    from = file ? undefined : ahead() ? yearBefore() : reference(),
-    // A range that the house started from has no one mark: the trial gives it.
-    stands = item && !file ? estimated(item) : undefined,
-    before = from && bothEnds(from.inputs).length < 2 ? figuresOf(from.report) : undefined,
     meta = names()
   const tab = (key: Figure, ...inside: Child[]) =>
     h(
-      'button#tab-' + key + '.tab',
+      'button#tab-' + key + '.tab' + (ahead(key) ? '.ahead' : ''),
       {
         type: 'button',
         role: 'tab',
@@ -631,6 +645,7 @@ export function renderTabs() {
   show(
     el('tabs'),
     mains.map(key => {
+      const { item, ends, whole, stands, before } = inTab(key, file)
       // Judged by the ceiling of Cep,nr, the figure takes its name, unless wood sets the two values apart.
       const one = (figures: Figures | undefined) => !figures || figures.values.cep === undefined || asOne(figures),
         named =
@@ -661,7 +676,7 @@ export function renderTabs() {
             moved
               ? h(
                   'em',
-                  { title: L('la maison de départ, en ', 'the starting house, in ') + unit },
+                  { title: wholeOf(run?.house).before + L(', en ', ', in ') + unit },
                   h('span.unseen', L('avant ', 'before ')),
                   fixed(was, digits[key]),
                   h('span', { 'aria-hidden': 'true' }, ' → '),

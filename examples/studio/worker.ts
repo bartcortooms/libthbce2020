@@ -18,6 +18,8 @@ import type { DesignInput, Progress } from '../../dist/index.js'
 /** What the page is told of a calculation, besides its result. */
 interface Listener {
   progress: (share: number, done: Partial<Record<Figure, number>>) => void
+  /** A figure of the year is there before the rest. It is among those of results.ts. */
+  early: () => void
   failed: (message: string) => void
   /** A file has to be chosen first: the sentence that says which. */
   missing: (words: string) => void
@@ -113,6 +115,14 @@ function engine(): Worker {
         (years + Math.min(1, at / under.length)) / total,
         Object.fromEntries(under.map(([, figure], i) => [figure, (years + Math.max(0, Math.min(1, at - i))) / total]))
       )
+    }
+    if (data.type === 'early' && !job?.silent) {
+      const { inputs, files, shell } = job as AskedJob
+      // An envelope has one figure, which then comes with the result.
+      if (!shell)
+        for (const fig of ['bbio', 'dh'] as const)
+          if (data.figures.values[fig] !== undefined) remember(inputs, data.figures, files, fig)
+      tell.early()
     }
     if (data.type === 'result') {
       // Only a run that was asked for brings a result.

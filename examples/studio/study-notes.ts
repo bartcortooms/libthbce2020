@@ -41,6 +41,8 @@ const read: Partial<Record<Code, string>> = {
   AIR_INLETS: 'Entrées d’air : module total et coefficient en débit inverse (annexe III, éq. 141 et 146).',
   INERTIA: 'Inerties quotidienne, séquentielle et annuelle (annexe III, § 5.21.3.3).',
   HOT_WATER_STORAGE: 'Ballon d’eau chaude : volume, coefficient de pertes et tuyaux dans le volume chauffé.',
+  GAS_BOILER:
+    'Chaudière gaz à condensation de chaque logement, pour le chauffage et l’eau chaude : puissance, rendements, pertes à l’arrêt et auxiliaires (annexe III, § 8.19), avec les tuyaux d’eau chaude dans le volume chauffé.',
   HEAT_PUMP:
     'Pompe à chaleur air/eau pour le chauffage et l’eau chaude : matrices de performance, compresseur et auxiliaires (annexe III, § 8.23).',
   RADIATORS:
@@ -57,8 +59,12 @@ const read: Partial<Record<Code, string>> = {
   HEATING_BACKUP: 'Appoint électrique du chauffage, après la pompe à chaleur (annexe III, § 8.18).',
   TANK: 'Ballon d’eau chaude : thermostat, heures de fonctionnement et résistance électrique s’il en a une (annexe III, § 9.14).',
   CAR_PARK:
-    'Parkings du projet : leur éclairage, et leurs ventilateurs s’ils en ont. La maison en porte sa part selon la surface (annexe III, § 10.3 et 10.4).',
+    'Parkings du projet : leur éclairage, et leurs ventilateurs s’ils en ont. Le bâtiment en porte sa part selon la surface (annexe III, § 10.3 et 10.4).',
   // Carried with a stated reading or convention.
+  RADIATORS_REPRESENTED:
+    'Pour le DH, les radiateurs de la chaudière sont remplacés par d’autres, à 40 °C, sans tuyaux ni pompe. Ils ne fonctionnent jamais pendant la période où le DH se compte (annexe III, § 4.6.3 et 13.5).',
+  BOILER_READING:
+    'Le fichier donne les rendements de la chaudière sur le pouvoir calorifique inférieur. Ils sont divisés par 1,11 (annexe III, tableau 116). Un rendement de plus de 100 % à charge partielle montre qu’elle est à condensation.',
   HEATING_REPRESENTED:
     'Pour le DH, le chauffage est remplacé par un émetteur électrique. Il ne fonctionne jamais pendant la période où le DH se compte (annexe III, § 4.6.3 et 13.5).',
   COOLING_REPRESENTED:
@@ -69,12 +75,12 @@ const read: Partial<Record<Code, string>> = {
     'Pour le DH, la machine qui chauffe l’eau est remplacée par une autre, sur air extérieur, qui garde le ballon à 55 °C jour et nuit. Le DH dépend de la chaleur que perdent le ballon et les tuyaux, et leurs pertes viennent du fichier.',
   MEAN_HOME:
     'Plusieurs logements décrits ensemble, avec les mêmes équipements. Un logement moyen est calculé : son DH et ses consommations par m² sont ceux de l’ensemble.',
-  UNEQUAL_HOMES:
-    'Les logements décrits ensemble n’ont pas la même surface. Ils sont calculés comme des logements de la surface moyenne.',
   CONDENSER:
     'Le fichier ne décrit pas l’échange entre la pompe à chaleur et l’eau du ballon. Il a la valeur conventionnelle d’un chauffe-eau.',
   EXTRACTED_AIR_PATH:
     'La température la plus basse de l’air extrait après le chauffe-eau est reprise telle quelle, même à 0 °C. Des conduits pour lesquels le fichier ne nomme pas de local non chauffé passent dehors.',
+  VENTILATION_OF_MEAN_HOME:
+    'Plusieurs caissons de ventilation, ou des réseaux qui diffèrent. Chaque logement reçoit la moyenne de leurs débits, de leurs fuites et de la puissance des ventilateurs. Ces valeurs sont les mêmes à chaque heure : les résultats sont donc ceux du bâtiment (annexe III, § 6.2 et 6.5).',
   LEAKAGE_CLASS:
     'La classe d’étanchéité des conduits est lue dans l’ordre du tableau 59 de l’annexe III : 0 à 3 pour A, B, C et le défaut. Le fichier n’explique pas ses codes.',
   PEAK_DURATION:
@@ -88,7 +94,7 @@ const read: Partial<Record<Code, string>> = {
   AUXILIARY_STATUS:
     'Le statut 0 de la puissance des auxiliaires de la pompe à chaleur est lu comme une valeur certifiée (annexe III, § 8.23.3.6.1), alors qu’un tableau de nomenclature donne 0 pour le défaut.',
   SHARED_ELECTRIC_GENERATOR:
-    'Le fichier rattache le générateur de l’émetteur électrique à un autre bâtiment. La maison en reçoit un à elle, avec toute la puissance du générateur partagé.',
+    'Le fichier rattache le générateur de l’émetteur électrique à un autre bâtiment. Celui-ci en reçoit un à lui, avec toute la puissance du générateur partagé.',
   CAR_PARK_VENTILATION:
     'Un parking ventilé. Ses ventilateurs suivent le § 10.3 de l’annexe III tel qu’il est imprimé, sans comparaison avec une vraie étude.',
   CAR_PARK_DETECTION:
@@ -96,9 +102,20 @@ const read: Partial<Record<Code, string>> = {
   LIGHTING_POWER:
     'Le fichier donne une puissance d’éclairage qui n’est pas le 1 W/m² que la méthode fixe pour un logement (annexe III, § 7.1.3). L’éclairage est celui de la méthode.'
 }
+/** The same in English, where the library speaks of a house. */
+const readInEnglish: Partial<Record<Code, string>> = {
+  CAR_PARK:
+    'The car parks of the project: their light, and their fans when they have any. The building carries its part by floor area (Annexe III §§10.3 and 10.4).',
+  HEATING_REPRESENTED:
+    'For DH the heating is replaced by one electric emitter. It never runs in the period in which DH is counted (Annexe III §4.6.3 and §13.5).',
+  MEAN_HOME:
+    'Several homes described together, each with the same equipment. An average home is calculated: its DH and its consumption per m² are those of the whole.',
+  SHARED_ELECTRIC_GENERATOR:
+    'The file attaches the generator of the electric emitter to another building. This one gets a generator of its own, with the whole power of the shared one.'
+}
 /** A line of the report on the equipment, in full. */
 export function noteWords({ code, message, count }: Said) {
-  const words = L(read[code as Code] ?? message, message)
+  const words = L(read[code as Code] ?? message, readInEnglish[code as Code] ?? message)
   return count! > 1 ? words + ' (× ' + count + ')' : words
 }
 
@@ -153,7 +170,7 @@ const lines: Record<string, ((study: OpenedStudy) => Line) | undefined> = {
     L('non comptées dans le Bbio', 'not counted in Bbio')
   ],
   CEILING_FANS: () => [L('Brasseurs d’air', 'Ceiling fans'), L('non comptés', 'not counted')],
-  DECIDUOUS_MASK: () => [L('Arbres devant la maison', 'Trees before the house'), L('non comptés', 'not counted')],
+  DECIDUOUS_MASK: () => [L('Arbres devant le bâtiment', 'Trees before the building'), L('non comptés', 'not counted')],
   FAR_VERTICAL_MASK: () => [
     L('Bâtiment en face', 'Building opposite'),
     L('son ombre n’est pas comptée', 'its shade is not counted')
@@ -182,9 +199,9 @@ const lines: Record<string, ((study: OpenedStudy) => Line) | undefined> = {
     L('Logements décrits ensemble', 'Homes described together'),
     L('calculés comme un logement moyen', 'calculated as one mean home')
   ],
-  UNEQUAL_HOMES: () => [
-    L('Logements de surfaces différentes', 'Homes of different areas'),
-    L('calculés avec la surface moyenne', 'calculated with the mean area')
+  BOILER_READING: () => [
+    L('Rendements de la chaudière', 'Efficiencies of the boiler'),
+    L('divisés par 1,11 pour compter toute l’énergie du gaz', 'divided by 1.11 to count all the energy of the gas')
   ],
   AIR_UNIT_ROOMS: () => [
     L('Pièces des unités intérieures', 'Rooms of the indoor units'),
@@ -206,6 +223,10 @@ const lines: Record<string, ((study: OpenedStudy) => Line) | undefined> = {
       'température la plus basse du fichier, conduits dehors si rien n’est dit',
       'lowest temperature of the file, ducts outdoors where nothing is said'
     )
+  ],
+  VENTILATION_OF_MEAN_HOME: () => [
+    L('Ventilations différentes', 'Different ventilation units'),
+    L('moyenne de tous les logements', 'mean of all homes')
   ],
   LEAKAGE_CLASS: () => [
     L('Étanchéité des conduits de ventilation', 'Airtightness of the ventilation ducts'),
@@ -233,7 +254,7 @@ const lines: Record<string, ((study: OpenedStudy) => Line) | undefined> = {
   ],
   SHARED_ELECTRIC_GENERATOR: () => [
     L('Chauffage électrique partagé dans le fichier', 'Electric heating shared in the file'),
-    L('un générateur propre à cette maison', 'a generator of its own for this house')
+    L('un générateur propre à ce bâtiment', 'a generator of its own for this building')
   ],
   CAR_PARK_VENTILATION: () => [
     L('Ventilateurs du parking', 'Fans of the car park'),
@@ -362,8 +383,15 @@ const why: Partial<Record<Code, () => Line>> = {
   VENTILATION_UNITS: () => [
     L('plusieurs réseaux de ventilation', 'several ventilation circuits'),
     L(
-      'Plusieurs caissons de ventilation, ou des réseaux qui diffèrent ou ne sont pas un par logement. Le fichier ne dit pas quel logement ils desservent.',
-      'Several ventilation units, or circuits that differ or are not one for each home. The file does not say which home they serve.'
+      'Un seul logement a plusieurs caissons ou réseaux de ventilation. La méthode ne dit pas comment les additionner quand ils suivent l’humidité.',
+      'One home has several ventilation units or circuits. The method does not say how to add them up when they follow humidity.'
+    )
+  ],
+  EXTRACTED_AIR_UNITS: () => [
+    L('un chauffe-eau sur des ventilations différentes', 'a water heater on different ventilation units'),
+    L(
+      'Le chauffe-eau prend la chaleur de l’air extrait, et le bâtiment a plusieurs caissons de ventilation ou des conduits différents. Chaque machine dépend du débit de son propre caisson : une moyenne ne suffit pas.',
+      'The water heater takes heat from the extracted air, and the building has several ventilation units or different ducts. Each machine depends on the airflow of its own unit, so a mean is not enough.'
     )
   ],
   VENTILATION_VALUES: () => [
@@ -397,8 +425,15 @@ const why: Partial<Record<Code, () => Line>> = {
   HOT_WATER_SYSTEM: () => [
     L('une production d’eau chaude non prise en charge', 'hot water that is not supported'),
     L(
-      'L’eau chaude ne vient pas d’un ballon thermodynamique par logement, placé dans le volume chauffé.',
-      'The hot water does not come from one heat-pump tank for each home, in the heated volume.'
+      'L’eau chaude ne vient ni d’un ballon thermodynamique par logement, ni d’une chaudière gaz à condensation par logement, sans ballon, qui chauffe aussi le logement. L’un ou l’autre doit être dans le volume chauffé.',
+      'The hot water comes neither from one heat-pump tank for each home, nor from one gas condensing boiler for each home, without a tank, that also heats the home. Either must be in the heated volume.'
+    )
+  ],
+  BOILER_VALUES: () => [
+    L('des valeurs de la chaudière', 'values of the boiler'),
+    L(
+      'Puissance, rendement, pertes ou auxiliaires de la chaudière absents, ou écrits sous une forme que nous ne savons pas lire.',
+      'The power, efficiency, losses or auxiliaries of the boiler are missing, or in a form that we cannot read.'
     )
   ],
   HOT_WATER_VALUES: () => [
