@@ -2823,7 +2823,7 @@ describe('The equipment', () => {
         await page.locator('button.back').click()
         await openRow(page, 'heat')
         const radios = page.getByRole('radio')
-        expect(await radios.count()).toBe(9)
+        expect(await radios.count()).toBe(10)
         const air = page.locator('[data-key="heatair"]')
         // The arrows walk through the choices without starting a year; Enter takes one.
         await radios.first().focus()

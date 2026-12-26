@@ -36,6 +36,7 @@ import { insist, inRoof, place, settleOpenings, trouble } from '../examples/stud
 import { follow, lowerFacts, merge, raise, stepsOf, upperTrouble } from '../examples/studio/plan-upper.ts'
 import { typed } from '../examples/studio/plan-lengths.ts'
 import { brought, planBehind, withoutPlan, withPlan } from '../examples/studio/plan-own.ts'
+import { undecided } from '../examples/studio/own-range.ts'
 import { planText, readPlan } from '../examples/studio/plan-text.ts'
 import { readLink, readStudy, snapshot } from '../examples/studio/studies.ts'
 import { state } from '../examples/studio/store.ts'
@@ -1059,6 +1060,9 @@ describe('The floors of an older house', () => {
     // One level has no floor above it, and a light construction no concrete in its floor.
     const light = mine({ storeys: 'two' }, { inertia: 2, joint: 0.75 })
     expect(settingsOf(mine({ storeys: 'one' }))).not.toContain('joint')
+    // What is not in the list is no open question either.
+    for (const inputs of [mine({ storeys: 'one' }), light]) expect(undecided(inputs)).not.toContain('joint')
+    expect(undecided(mine({ storeys: 'two' }))).toContain('joint')
     expect(settingsOf(light)).not.toContain('joint')
     expect(envelopeOf(light).junctions.intermediateFloor.psiValue).toBe(0.16)
     expect(settingsOf(defaults)).not.toContain('slab')
