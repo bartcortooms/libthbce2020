@@ -51,6 +51,7 @@ In the Atelier:
 
 - **A study first says what was read of it**: which figures the page can calculate too, what is assumed, and what is not supported. It asks there for the settings of automatic shutters and for the permit date, when the file has none. The answers also serve the other houses of the file.
 - **DH and Cep of a study** have the pictures and the year of our own calculation, beside the figure and the ceiling of the file.
+- The bar of DH no longer says that 350 adds to Cep for a house with air conditioning. Its cooling is counted from what the machine uses, without an allowance.
 
 ## 0.9.0
 

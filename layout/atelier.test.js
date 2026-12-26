@@ -10,6 +10,7 @@ import { undecided } from '../examples/studio/own-range.ts'
 import { compared, write } from '../examples/studio/own.ts'
 import { snapshot } from '../examples/studio/studies.ts'
 import { rowOf } from '../examples/studio/tools.ts'
+import { cooled } from '../tests/rsee-homes.js'
 import { syntheticRsee } from '../tests/rsee-fixture.js'
 import { box, compass, home, opening, ring, room, zip } from '../tests/sweet-home-fixture.js'
 
@@ -997,6 +998,20 @@ describe('A study that the visitor received', () => {
         await close()
       }
     )
+  it('shows what an air conditioner uses, and no allowance for the summer', { timeout: 90000 }, async () => {
+    const { page, errors, close } = await visit(widths[2])
+    await toFiles(page)
+    await page.locator('#open-file').setInputFiles({ ...study('clim.xml'), buffer: Buffer.from(cooled()) })
+    await calculated(page)
+    await page.locator('#tab-cep').click()
+    await calculated(page)
+    expect(await page.locator('.sum').innerText()).toMatch(/froid/)
+    await page.locator('#tab-dh').click()
+    await calculated(page)
+    expect(await page.locator('.sum').innerText()).toMatch(/premier seuil 350/)
+    expect(errors).toEqual([])
+    await close()
+  })
   it('keeps the figures of the file under another climate', { timeout: 60000 }, async () => {
     const { page, close } = await visit(widths[2])
     await open(page, whole)
