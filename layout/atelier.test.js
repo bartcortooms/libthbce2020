@@ -2283,7 +2283,7 @@ describe('A year that cannot be calculated', () => {
     const line = await page.locator('h1').innerText()
     await page.locator('[data-key="set-wall"]').click()
     await page.evaluate(() => (window.stopped = true))
-    await page.locator('#aside input[type="range"]').fill('0.27')
+    await page.locator('#exact-wall').fill('0.27')
     const back = page.getByRole('button', { name: 'Revenir à la maison d’avant' })
     await back.waitFor()
     // The figures on screen are still those of the house before, and so is the headline.
