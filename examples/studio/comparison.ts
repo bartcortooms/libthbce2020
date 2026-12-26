@@ -137,10 +137,12 @@ const above = (all: Standing[]): Passed[] => {
       .map(key => ({ column, key, value: figures.values[key]!, limit: figures.limits[key]! }))
   )
 }
+/** The house and what differs from it: a variant that changes nothing yet is the house once more. */
+export const comparable = (columns: readonly Column[]) =>
+  columns.filter(({ why, place, changes }) => !why && (place === 'house' || changes.length > 0))
 /** What the results say together. Nothing before all of them are there. */
 export function concluded(columns: readonly Column[]): Conclusion | undefined {
-  // A variant that changes nothing yet is the house once more.
-  const fit = columns.filter(({ why, place, changes }) => !why && (place === 'house' || changes.length)),
+  const fit = comparable(columns),
     all = fit.flatMap(column => {
       const [figures] = endsOf(column)
       return figures ? [{ column, figures }] : []

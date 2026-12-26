@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { example } from '../examples/studio/example-house.ts'
 import { describedInputs } from '../examples/studio/model.ts'
 import { read, write } from '../examples/studio/own.ts'
-import { columnsNow, comparisonProbes, concluded } from '../examples/studio/comparison.ts'
+import { columnsNow, comparable, comparisonProbes, concluded } from '../examples/studio/comparison.ts'
 import { adopt, holdsWork, markSaved, openHouses, putBack, show } from '../examples/studio/house-list.ts'
 import { remember } from '../examples/studio/results.ts'
 import { attempt, change, describe as answer, firstHouse, state } from '../examples/studio/store.ts'
@@ -257,6 +257,14 @@ describe('What a comparison concludes', () => {
   it('names a ceiling that only the variant passes', () => {
     const { passed } = compared(figures(50, 300, 40), figures(50, 300, 60), figures(45, 300, 40))
     expect(passed.map(({ key, value, limit }) => [key, value, limit])).toEqual([['cepNr', 60, 55]])
+  })
+  it('has nothing to compare while a variant changes nothing, or cannot be calculated', () => {
+    newVariant()
+    expect(comparable(columnsNow()).length).toBe(1)
+    // The example has ceiling fans, which the method does not know beside a stove.
+    change({ heat: 'pellet', water: 'heat-pump' })
+    expect(columnsNow()[1].why).toBeTruthy()
+    expect(comparable(columnsNow()).length).toBe(1)
   })
   it('asks for the results of all before the summers of a warmer France', () => {
     change({ q4: 0.3 })

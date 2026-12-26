@@ -136,7 +136,7 @@ tr > :first-child { text-align: left; padding-left: 0; }
 .gauge > i.plain { background: var(--mark); }
 .gauge > i.upTo { top: 0; bottom: 0; opacity: .45; }
 /* Over the ceiling the ground is hatched: a bar that enters it is too long. */
-.gauge > .limit { right: 0; top: -3px; bottom: 0; border-left: 2px solid var(--ink); background: var(--hatched), var(--under, var(--paper)); } .gauge > .over ~ .limit { background: var(--hatched); }
+.gauge > .limit { right: 0; top: -3px; bottom: 0; border-left: 2px solid var(--ink); background: var(--hatched), var(--under, var(--paper)); } .gauge > :is(.over, .plain) ~ .limit { background: var(--hatched); }
 .gauge > .was { z-index: 1; width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--ink); background: var(--paper); top: -2px; margin-left: -5px; }
 .standing { grid-column: 1 / -1; position: relative; font-size: var(--t-small); color: var(--soft); }
 .standing b { color: var(--good); font-weight: 600; } .standing.over b { color: var(--over); } .standing b.either { color: var(--ink); }

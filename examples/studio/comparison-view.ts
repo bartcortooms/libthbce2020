@@ -2,7 +2,7 @@
 // against the ceilings, then what differs between them, then where the difference comes from.
 import { useEffect, useRef, useState } from 'preact/hooks'
 import { changesBetween } from './changes.ts'
-import { columnsNow, concluded, fromTo, isJoint, isRough } from './comparison.ts'
+import { columnsNow, comparable, concluded, fromTo, isJoint, isRough } from './comparison.ts'
 import { differences, known, makeUps, results } from './comparison-rows.ts'
 import type { Row } from './comparison-rows.ts'
 import type { Column, Conclusion } from './comparison.ts'
@@ -349,7 +349,7 @@ export function renderComparison(root: HTMLElement) {
         { role: 'status' },
         conclusion
           ? words(conclusion)
-          : columns.length < 2
+          : comparable(columns).length < 2
             ? h(
                 'p',
                 L(
