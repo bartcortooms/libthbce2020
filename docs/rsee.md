@@ -30,7 +30,7 @@ const result = await simulate(compileBioclimatic(declaration, climate))
 console.log(report.fileResults?.bbio, result.bbio.value)
 ```
 
-`inspectRsee` lists the buildings of a file with their use, zones, groups, dwellings and habitable area, and gives the reason when one cannot be imported. `importRsee` throws an `RseeImportError` with a `code` in these cases:
+`inspectRsee` lists the buildings of a file with their use, zones, groups, dwellings and habitable area, and gives the reason when `importRsee` cannot import one. It reads the whole record of each building for that, and calculates nothing. `importRsee` throws an `RseeImportError` with a `code` in these cases:
 
 | Code | Case |
 | --- | --- |

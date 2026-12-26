@@ -43,6 +43,8 @@ Each version says what it changes in **calculated results** and in **declaration
 - The report names the slat matrices of a Venetian blind only on a bay which has one. Many files fill them for every bay.
 - In the Atelier, a study of several homes says how many there are, and that every figure is that of the whole.
 - `importRseeSummer` and `importRseeEnergy` have a separate blocker for several ventilation units or outlets, `VENTILATION_UNITS`. `VENTILATION_SYSTEM` is now only another kind of ventilation. ([#262](https://github.com/bartcortooms/libthbce2020/issues/262))
+- `inspectRsee` calls a building importable only when `importRsee` can import it. Before, it offered a building of 15 m or more, or one with a wall to a sunspace, and `importRsee` then refused it.
+- The report of an import of flats no longer says that Tableau 43 fixes their summer cross-ventilation. It is read from the file.
 - `report.building.usage` of an import is 1 for houses and 2 for flats. `NOT_A_HOUSE` is now only another use than housing.
 - In the Atelier, the insulation of walls and roof shows R beside U, with a thickness of mineral wool that has about this R. Either can be set, and the other follows at once. The glossary explains R, and how SCOP, ETAS and n50 differ from the values used here.
 - In the Atelier, the seasons picture shows the junctions (thermal bridges) on the house. Each is a strip as wide as the window that would lose the same. The picture of an hour says over what area the windows are open.
