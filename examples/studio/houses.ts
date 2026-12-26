@@ -23,31 +23,37 @@ import type { House, Inputs, Site } from './types.ts'
 
 /** The visitor changed nothing yet: the first house is still that of the page. */
 export const untouched = ({ inputs, start }: House) => !start && !changesBetween(example, inputs).length
-export const nameOf = (house: House) =>
-  house.given
-    ? house.given
-    : house.origin === 'described'
-      ? L('Votre maison', 'Your house') + ((house.nth ?? 1) > 1 ? ' ' + house.nth : '')
-      : house.origin !== 'own'
-        ? house.name
-        : !isExample(house.inputs)
-          ? L('Un exemple d’avant', 'An earlier example')
-          : untouched(house)
-            ? L('La maison d’exemple', 'The example house')
-            : L('L’exemple modifié', 'The changed example')
+/** How the page calls a house: in the list, beside its drawing, where a few letters fit, and on the way back to it. */
+function called(house: House): Record<'name' | 'short' | 'back', string> {
+  const { given, origin, nth = 1 } = house,
+    as = (name: string, short = name, back = L('Revenir à ', 'Back to ') + name) => ({ name, short, back })
+  if (given) return as(given, given, L(`Revenir à « ${given} »`, `Back to “${given}”`))
+  if (origin === 'described') {
+    const name = L('Votre maison', 'Your house')
+    return nth > 1 ? as(name + ' ' + nth) : as(name, name, L('Revenir à votre maison', 'Back to your house'))
+  }
+  if (origin === 'link')
+    return as(
+      house.name,
+      L('Maison du lien', 'House of the link'),
+      L('Revenir à la maison du lien', 'Back to the house of the link')
+    )
+  if (origin !== 'own') return as(house.name)
+  const short = L('L’exemple', 'The example'),
+    fresh = untouched(house),
+    back = fresh
+      ? L('Revenir à l’exemple', 'Back to the example')
+      : L('Revenir à l’exemple modifié', 'Back to the changed example')
+  if (!isExample(house.inputs)) return as(L('Un exemple d’avant', 'An earlier example'), short, back)
+  return as(
+    fresh ? L('La maison d’exemple', 'The example house') : L('L’exemple modifié', 'The changed example'),
+    short,
+    back
+  )
+}
+export const nameOf = (house: House) => called(house).name
 /** The way back to a house, named after it. */
-export const backTo = (house: House) =>
-  house.given
-    ? L(`Revenir à « ${house.given} »`, `Back to “${house.given}”`)
-    : house.origin === 'described' && (house.nth ?? 1) < 2
-      ? L('Revenir à votre maison', 'Back to your house')
-      : house.origin === 'link'
-        ? L('Revenir à la maison du lien', 'Back to the house of the link')
-        : house.origin !== 'own'
-          ? L('Revenir à ', 'Back to ') + nameOf(house)
-          : untouched(house)
-            ? L('Revenir à l’exemple', 'Back to the example')
-            : L('Revenir à l’exemple modifié', 'Back to the changed example')
+export const backTo = (house: House) => called(house).back
 
 export const placeOf = (inputs: Inputs) => {
   const site = siteOfDeclaration(declare(inputs)) as Site
@@ -132,15 +138,6 @@ export const entrySheet = (): Child => [
 ]
 const way = (title: string, words: string, button: Child) =>
   h('div.way', h('div.wayText', h('h3', title), h('p', words)), h('div.wayButtons', button))
-/** The name of a house beside its drawing, where a few letters fit. */
-const shortName = (house: House) =>
-  house.given
-    ? house.given
-    : house.origin === 'own'
-      ? L('L’exemple', 'The example')
-      : house.origin === 'link'
-        ? L('Maison du lien', 'House of the link')
-        : nameOf(house)
 /** What tells it from the other: what was changed, or its place and size. */
 function shortNature({ inputs, start, study }: House) {
   if (study?.json === inputs.json) return L('étude RE2020', 'RE2020 study')
@@ -336,7 +333,7 @@ const HouseMenu = () => {
       h(
         'span',
         h('span.unseen', L('La maison : ', 'The house: ')),
-        h('b', shortName(house)),
+        h('b', called(house).short),
         h('small', shortNature(house))
       )
     ),

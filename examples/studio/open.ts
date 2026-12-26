@@ -393,10 +393,7 @@ export function catchDrops() {
           'span',
           own
             ? L('L’exemple reste à côté.', 'The example stays beside it.')
-            : L(
-                'Elle prend la place de votre maison. Vous pourrez annuler.',
-                'It takes the place of your house. You can undo it.'
-              )
+            : L('Vos autres maisons restent dans la liste.', 'Your other houses stay on the list.')
         )
       )
     )
