@@ -1374,6 +1374,30 @@ describe('The plan of the visitor’s house', () => {
     [widths[0], 'en'],
     [widths[2], 'fr']
   ])
+    it(`${size[0]} px, ${language}: insulates one wall otherwise`, { timeout: 120000 }, async () => {
+      const { page, errors, close } = await visit(size, language)
+      await drawIt(page)
+      await calculated(page)
+      const figure = await value(page),
+        select = page.locator('#plan-wall-u')
+      await page.locator('[data-key="plan-wall-m2"]').focus()
+      await page.keyboard.press('Enter')
+      await select.selectOption('0.1')
+      await calculated(page)
+      await sound(page, 'one wall')
+      expect(await page.locator('.planU').allInnerTexts()).toHaveLength(1)
+      expect(await value(page)).not.toBe(figure)
+      await select.selectOption('')
+      await calculated(page)
+      expect(await page.locator('.planU').count()).toBe(0)
+      expect(await value(page)).toBe(figure)
+      expect(errors).toEqual([])
+      await close()
+    })
+  for (const [size, language] of [
+    [widths[0], 'en'],
+    [widths[2], 'fr']
+  ])
     it(`${size[0]} px, ${language}: has rooms that are open up to the roof`, { timeout: 120000 }, async () => {
       const { page, errors, close } = await visit(size, language),
         part = key => page.locator(`[data-key="plan-${key}"]`)

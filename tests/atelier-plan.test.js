@@ -26,6 +26,7 @@ import {
 } from '../examples/studio/plan-house.ts'
 import { inSlope } from '../examples/studio/own-glass.ts'
 import { modelOf } from '../examples/studio/model-parts.ts'
+import { relevant } from '../examples/studio/changes.ts'
 import { colouredRoofs } from '../examples/studio/colours.ts'
 import { pergolaTrouble } from '../examples/studio/plan-pergola.ts'
 import { describedMassing } from '../examples/studio/own-massing.ts'
@@ -862,6 +863,52 @@ describe('Ceiling fans', () => {
     )
     expect(moving.dh.value).toBeLessThan(still.dh.value)
     expect(moving.bbio.value).toBe(still.bbio.value)
+  })
+})
+
+describe('A wall with an insulation of its own', () => {
+  const walls = 'e1000k.n700k.w1000k.s700k',
+    house = (own, storeys = 'one') => ({ storeys, plan: walls + own }),
+    results = async (own, settings = {}) => {
+      const declared = declare({ ...describedInputs(own), ...settings }),
+        { bbio, dh, cepNr } = await simulate(compileShape(declared, teachingClimate(siteOf(declared))))
+      return [bbio.value, dh.value, cepNr.value]
+    }
+  it('is kept in the text of the plan', () => {
+    for (const text of ['_i1-150.3-360', '_i2-1250', '_u0-0.e700.n700.w700.s700_i0-220_j1-100'])
+      expect(planText(readPlan(walls + text))).toBe(walls + text)
+    for (const text of ['_i4-150', '_i1-20', '_i1-3500', '_i1-150.1-220', '_j1-150'])
+      expect(() => readPlan(walls + text), text).toThrow()
+  })
+  it('is a type of the library on its side only', () => {
+    const { shape, envelope } = declare(describedInputs(house('_i1-150')))
+    expect(shape.sides.map(({ wallTypeId }) => wallTypeId)).toEqual([undefined, 'u150', undefined, undefined])
+    expect(Object.keys(envelope.wallTypes)).toEqual(['u150'])
+    expect(envelope.wallTypes.u150.uValue).toBeLessThan(envelope.wall.uValue)
+    expect(declare(describedInputs(house(''))).envelope.wallTypes).toBeUndefined()
+  })
+  it('gives the figures of the setting when every wall has it', { timeout: 60000 }, async () => {
+    const [all, set, one, none] = [
+      await results(house('_i0-150.1-150.2-150.3-150')),
+      await results(house(''), { wall: 0.15 }),
+      await results(house('_i2-150')),
+      await results(house(''))
+    ]
+    all.forEach((figure, i) => expect(figure).toBeCloseTo(set[i], 9))
+    expect(one[0]).toBeLessThan(none[0])
+    expect(one[0]).toBeGreaterThan(all[0])
+  })
+  it('leaves the setting of the walls out only where no wall takes it', () => {
+    const offered = (...parts) => relevant('wall', describedInputs(house(...parts)))
+    expect(offered('')).toBe(true)
+    expect(offered('_i0-150.1-150.2-150')).toBe(true)
+    expect(offered('_i0-150.1-150.2-150.3-150')).toBe(false)
+    expect(offered('_h1-500_i0-150.1-150.2-150.3-150')).toBe(true)
+  })
+  it('goes up with a floor that gets walls of its own', () => {
+    const plan = readPlan(walls + '_i1-150')
+    raise(plan)
+    expect(plan.upper.walls.map(({ u }) => u)).toEqual([undefined, 0.15, undefined, undefined])
   })
 })
 

@@ -881,6 +881,24 @@ const besidesOf = (answers: Answers, { sides, outline }: Storey, corners: readon
       }
     }
   })
+/** The name of a wall type: only its insulation is its own. */
+export const wallTypeOf = (u: number) => 'u' + Math.round(u * 1000)
+/** The sides of a floor of the plan, with the insulation of the walls that have their own. */
+const insulated = (sides: ShapeSide[], floor: Floor | undefined): ShapeSide[] =>
+  sides.map((side, i) => {
+    const u = floor?.walls[i].u
+    return u ? { ...side, wallTypeId: wallTypeOf(u) } : side
+  })
+/** Whether no part of the house has the insulation that the setting of the walls gives. */
+export function ownWallsOnly(inputs: Inputs) {
+  const { sides, levels, roof } = describedBy(inputs).shape
+  return (
+    !(roof.kind === 'UNHEATED_ATTIC' && roof.openSlopes) &&
+    [...sides, ...levels.flatMap(level => level.sides ?? [])].every(
+      side => side.wallTypeId ?? (side.beyond === 'HEATED_NEIGHBOUR' && !side.neighbour)
+    )
+  )
+}
 const roofOf = (
   { storeys, roof, pitch, width, depth }: Answers,
   windows: ShapeRoofWindow[],
@@ -918,6 +936,7 @@ export function shapeOf(
     floors = floorsOf(answers, wallM, upperOf(answers, plan)),
     byFloor = roomsBy(rooms, floors.length),
     garage = plan?.garage && garageOf(answers, plan),
+    above = upperOf(answers, plan),
     soil = plan ? soilOn(plan, i => isJoined(answers, plan, i)) : [],
     corners = ground.outline.map(({ xM, yM }): XY => [xM, yM])
   const levels = floors.map((floor, i) => ({
@@ -925,16 +944,18 @@ export function shapeOf(
     habitableM2: (area * floor) / total(floors),
     mainRooms: byFloor[i],
     openings: openings[i],
-    ...(i && upper ? { outline: upper.outline, sides: besidesOf(answers, upper, corners, wallM) } : {})
+    ...(i && upper
+      ? { outline: upper.outline, sides: insulated(besidesOf(answers, upper, corners, wallM), above) }
+      : {})
   }))
   return {
     outline: ground.outline,
     rotationClockwiseDegrees: answers.front,
     wallThicknessM: wallM,
-    sides: besidesOf(answers, ground, corners, wallM),
+    sides: insulated(besidesOf(answers, ground, corners, wallM), plan),
     levels: levels as HouseShape['levels'],
     ...(levels.length > 1 ? { intermediateFloorM: floorM } : {}),
-    roof: roofOf(answers, roofWindows, plan && openOf(upperOf(answers, plan) ?? plan, plan.open)),
+    roof: roofOf(answers, roofWindows, plan && openOf(above ?? plan, plan.open)),
     ...(upper && lower
       ? {
           lowerRoof:
@@ -943,7 +964,10 @@ export function shapeOf(
               : {
                   kind: 'UNHEATED_ATTIC',
                   outerM2: lower.outerM2,
-                  wallsBehind: lower.hidden.map(({ wall, areaM2 }) => ({ sideId: upper.sides[wall].id, areaM2 }))
+                  wallsBehind: lower.hidden.map(({ wall, areaM2 }) => ({
+                    ...{ sideId: upper.sides[wall].id, areaM2 },
+                    ...(above?.walls[wall].u ? { wallTypeId: wallTypeOf(above.walls[wall].u!) } : {})
+                  }))
                 }
         }
       : {}),

@@ -742,6 +742,7 @@ select, .rsee input { padding: 6px 8px; }
 .planGarage .body { fill: var(--void); stroke: var(--ink); stroke-width: 1.2; } .planGarage.guess .body { stroke: var(--mark); } .planGarage:is(.on, :focus-visible) .body { stroke: var(--accent); stroke-width: 2; } .planGarage:focus { outline: none; }
 .planDrawing .planGarage text { font-size: 12.5px; fill: var(--soft); pointer-events: none; } .planGarage.guess text { font-style: italic; }
 .planGarage.glazed .body { fill: var(--paper); } .plan .sunspace { fill: var(--paper); stroke: var(--opening); } .plan .sunspace.guess { stroke: var(--mark); }
+.planDrawing .planU { pointer-events: none; font-size: 12px; fill: var(--soft); paint-order: stroke; stroke: var(--paper); stroke-width: 3px; }
 .planOpen { pointer-events: none; } .planOpen path { fill: color-mix(in srgb, var(--accent) 9%, transparent); stroke: var(--accent); stroke-width: .8; stroke-dasharray: 5 3; } .planOpen.guess path { stroke: var(--mark); } .planDrawing .planOpen text { font-size: 12px; fill: var(--soft); } .planOpen.guess text { font-style: italic; }
 .planGarage.airy .body { stroke-dasharray: 5 3; } .plan .pergola { fill: none; stroke: var(--opening); stroke-dasharray: 3 2; } .plan .pergola.guess { stroke: var(--mark); }
 .planCorner .hit { fill: transparent; } .planCorner .dot { fill: var(--paper); stroke: var(--soft); stroke-width: 1.2; } .planCorner:is(:hover, :focus-visible) .dot { stroke: var(--accent); stroke-width: 2; } .planCorner.on .dot { fill: var(--accent); stroke: var(--accent); }

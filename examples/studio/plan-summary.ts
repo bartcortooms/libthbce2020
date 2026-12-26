@@ -49,7 +49,7 @@ export const garageLine = ({ w, d, assumed }: Pick<Garage, 'w' | 'd' | 'assumed'
     `${metres(w)} × ${metres(d)} m` + (assumed ? L(', supposés', ', assumed') : L(', selon le plan', ', from the plan'))
   )
 /** What goes with the plan, for somebody who thinks of leaving it. */
-export const lostWords = ({ upper, garage, sunspace, pergola, open, openings, placed, thick }: Plan) =>
+export const lostWords = ({ walls, upper, garage, sunspace, pergola, open, openings, placed, thick }: Plan) =>
   L(' : les fenêtres redeviennent une surface par côté', ': the windows become an area for each side again') +
   (upper ? L(', l’étage couvre toute la maison', ', the upper floor covers the whole house') : '') +
   (placed.includes('slopes') && openings.some(({ kind }) => kind === 'roof')
@@ -59,6 +59,9 @@ export const lostWords = ({ upper, garage, sunspace, pergola, open, openings, pl
   (sunspace ? L(', la véranda disparaît', ', the sunspace goes') : '') +
   (pergola ? L(', la pergola disparaît', ', the pergola goes') : '') +
   (open ? L(', toutes les pièces ont de nouveau un plafond', ', every room has a ceiling again') : '') +
+  ([...walls, ...(upper?.walls ?? [])].some(({ u }) => u)
+    ? L(', tous les murs ont la même isolation', ', all walls have the same insulation')
+    : '') +
   (thick === undefined
     ? ''
     : L(', l’épaisseur des murs est de nouveau supposée', ', the thickness of the walls is assumed again')) +

@@ -4,7 +4,7 @@ import { h } from './live.ts'
 import { L, n } from './i18n.ts'
 import { steps } from './changes.ts'
 import { areaOf, innerOf } from './plan-house.ts'
-import { button, choice, field, head } from './plan-panel.ts'
+import { button, choice, field, head, insulations } from './plan-panel.ts'
 import { answerHere, attemptOwn, desk, seen, tried, triedValue } from './plan-state.ts'
 import { merge, overGarage } from './plan-upper.ts'
 import type { LowerFacts } from './plan-upper.ts'
@@ -16,9 +16,7 @@ const setLower = (patch: Partial<LowerRoof>, gone?: keyof LowerRoof) =>
     if (gone) delete plan.lower[gone]
   })
 function lowerFields({ lower: said = {} }: Plan, { kind, rise }: LowerFacts, mainU: number): Child {
-  const names = steps().roof,
-    word = (u: number) => names.find(([value]) => Math.abs(value - u) < 1e-9)?.[1],
-    attic = kind === 'attic'
+  const attic = kind === 'attic'
   return [
     h(
       'p.planNote',
@@ -52,11 +50,7 @@ function lowerFields({ lower: said = {} }: Plan, { kind, rise }: LowerFacts, mai
     choice(
       'lower-u',
       L('Son isolation', 'Its insulation'),
-      [
-        ['', L('comme en haut (supposé)', 'as above (assumed)')],
-        ...names.map(([value, name]) => [String(value), `${name}, U ${n(value, 2)}`] as const),
-        ...(said.u && !word(said.u) ? [[String(said.u), 'U ' + n(said.u, 3)] as const] : [])
-      ],
+      insulations(steps().roof, said.u, L('comme en haut (supposé)', 'as above (assumed)')),
       said.u ? String(said.u) : '',
       (value, place) => attemptOwn(() => (value ? setLower({ u: Number(value) }) : setLower({}, 'u')), place)
     ),
