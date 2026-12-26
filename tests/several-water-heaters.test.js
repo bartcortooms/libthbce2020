@@ -1,59 +1,9 @@
 // AMB-193: several sorts of heat pump water heaters in one group, and another number of tanks than homes.
 import { describe, expect, it } from 'vitest'
-import { compileDeclaration, importRseeEnergy, simulate, siteOf, teachingClimate } from 'libthbce2020'
+import { compileDeclaration, simulate } from 'libthbce2020'
 import { prepareWaterHeatersHour } from '../dist/method/simulation/water-heaters-hour.js'
-import { component, run, study } from './rsee-homes.js'
-
-const { declaration } = importRseeEnergy(study()), climate = teachingClimate(siteOf(declaration))
-const usual = component(declaration, 'hot-water').system
-const { mixingShares, applianceClass, ...tapOwner } = usual.emitter
-const outletsOf = (homes, areaShare, changes = {}) => ({ homes, areaShare, mixingShares, applianceClass, ...changes })
-const tapsOf = (...outlets) => ({ ...tapOwner, kind: 'MEAN_HOME_ECS_EMITTER', outlets })
-const clone = value => JSON.parse(JSON.stringify(value))
-
-/** The equipment of the study under other names, with a tank and pipes of this size. */
-function heater(name, { litres = usual.tank.volume, pipes = usual.secondary.heatedPipeLength, element = true, ...fields } = {}) {
-  const own = clone(usual), owner = { assemblyId: name, generationId: name + '-generation', generatorId: name + '-machine' }
-  const backup = element ? { ...own.backup, generatorId: name + '-element' } : 'NONE'
-  delete own.kind
-  delete own.emitter
-  return { ...own, assemblyId: name, backup, generator: { ...own.generator, generationId: owner.generationId, generatorId: owner.generatorId },
-    secondary: { ...own.secondary, storageAssemblyId: name, networkId: name + '-pipes', heatedPipeLength: pipes },
-    tank: { ...own.tank, ...owner, tankId: name + '-tank', volume: litres, backup, ...(element ? {} : { kind: 'BASE_ONLY_THERMODYNAMIC_WATER_HEATER_TANK', productionType: 0 }) }, ...fields }
-}
-/** The first heater keeps the taps of the whole group. */
-function group(emitter, first, ...others) {
-  return { kind: usual.kind, emitter: { ...emitter, generationId: first.generator.generationId, secondaryNetworkId: first.secondary.networkId }, ...first, ...(others.length ? { others } : {}) }
-}
-const context = { group: { id: usual.tank.groupId, area: usual.emitter.groupArea }, usage: usual.emitter.usage }
-const prepare = system => prepareWaterHeatersHour(system, 'TH_C', context)
-
-/** The hours of a tank with rooms at 20 °C, cold water at 10 °C and air that swings between −3 and 17 °C. */
-function hoursOf(system, count = 1500) {
-  const prepared = prepare(system), hours = []
-  let previous = prepared.initialCheckpoint()
-  for (let endHour = 1; endHour <= count; endHour++) {
-    const hour = prepared.evaluate({ endHour, previous, coldWaterBasis: 'SITE_CORRECTED', coldWater: { endHour, temperature: 10 }, meanAirTemperature: 293.15, outdoorAirC: 7 + 10 * Math.sin(endHour / 24 * 2 * Math.PI) })
-    hours.push(hour)
-    previous = hour.checkpoint
-  }
-  return hours
-}
-const total = (hours, pick) => hours.reduce((sum, hour) => sum + pick(hour), 0)
-const energies = {
-  demand: hour => hour.demand.energyDemand, pipes: hour => hour.secondary.pipeLoss, delivered: hour => hour.service.drawDelivered, heat: hour => hour.machine.suppliedEnergy,
-  machine: hour => hour.machine.consumedEnergy, atRest: hour => hour.machine.auxiliaryEnergy, element: hour => hour.tank.integratedBackup?.consumedEnergy ?? 0, loss: hour => hour.tank.standingLossEnergy,
-  stored: hour => hour.tank.storedEnergyChange, recovered: hour => hour.recoveredForNextHour.convective
-}
-
-/** A whole study with this water heater, its tank at the start and the heat that it gives to the rooms then. */
-function studyWith(system) {
-  const own = clone(declaration), water = component(own, 'hot-water'), prepared = prepare(system), checkpoint = prepared.initialCheckpoint()
-  water.system = system
-  water.start.thc = { carry: { generatorId: system.generator.generatorId, generationId: system.generator.generationId, remainingEnergy: 0 }, undersizedHours: 0, thermodynamicWaterHeater: checkpoint }
-  own.installation.house.thc.initialCheckpoint.state.recoveredWaterHeat = prepared.startRecovery()
-  return own
-}
+import { component, run } from './rsee-homes.js'
+import { declaration, climate, usual, outletsOf, tapsOf, clone, heater, group, context, hoursOf, total, energies, studyWith } from './water-heater-groups.js'
 
 describe('several water heaters in one group', () => {
   it('are one water heater when two equal ones each serve half of the homes', async () => {

@@ -575,7 +575,7 @@ function requireTankStart(start: unknown, key: 'directJouleTank' | 'thermodynami
  * génération (dans ce cas la distribution intergroupe est fictive) », is the topology the engine models for a separate
  * single-house tank or CET (REQ-073/082 scope, no intergroup network declared). The text admits it; it does not by itself
  * forbid a real intergroup network (§9.8.3.1). A separate tank therefore owns no pump post, and a declared distribution
- * auxiliary is rejected during carrier accounting for Cep.
+ * auxiliary is rejected during carrier accounting for Cep. A declared hot water loop (AMB-195) has a pump: see `hasHotWaterLoop`.
  */
 const STORED_HOT_WATER_HYDRAULIC_DISTRIBUTION = false;
 

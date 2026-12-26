@@ -70,7 +70,7 @@ export interface EcsHeatedLengthProvenance {
  * AMB-068 leaves the default/count interaction unresolved: this election admits count1 only.
  * The numeric hourly Eq1732 body below remains independent of declaration resolution.
  */
-export function resolveEcsHeatedPipeLength<T extends DhDomesticHotWaterDeclaration | Omit<DhStorageSecondaryDistributionDeclaration, 'outsidePipe'>>(
+export function resolveEcsHeatedPipeLength<T extends DhDomesticHotWaterDeclaration | Omit<DhStorageSecondaryDistributionDeclaration, 'outsidePipe' | 'primaryNetwork'>>(
   declaration: T, context?: EcsHeatedLengthContext, emitter?: DhMiEcsDemandEmitter,
 ): { readonly secondary: Omit<T, 'heatedPipeLength'> & { readonly heatedPipeLength: Length };
   readonly provenance?: EcsHeatedLengthProvenance } {
