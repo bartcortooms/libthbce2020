@@ -25,6 +25,7 @@ import { admitResidentialCep, authorResidentialBuilding, prepareResidentialBbio,
   requireRegulatoryScreening, requireResidentialPhotovoltaicLedger, requireSameResidentialCepGroup, requireSiteBaseTemperatureOperand,
   requireTable96Applicability, residentialCepCommon, residentialCepReferenceSurface, residentialDhValueParts, residentialEvaluationDraft,
   sameDeclaration, selectedEquipment } from './residential-evaluation-house.js';
+import { meanHome, requireEquipmentOfHome } from './mean-home.js';
 import { combinationSignature, residentialCombination, traceResidentialResult, type ComponentDependency } from './residential-evaluation-trace.js';
 import type { ResidentialCepValue, ResidentialComposedEvaluationRequest, ResidentialDhValue, ResidentialEngineIdentity, ResidentialEquipment,
   ResidentialEvaluationResult, ResidentialEvaluationWeather,
@@ -69,8 +70,8 @@ function requireBuildingSite(location: Building['location'] | undefined): void {
   }
 }
 
-/** The graph stage, then each mode's placement; none of them reads weather or runs an engine. */
-function composeStages(request: ResidentialComposedEvaluationRequest, getBuilding: () => Building): ComposedStages {
+/** The graph stage, then each mode's placement; none of them reads weather or runs an engine. The building is that of one home. */
+function composeStages(request: ResidentialComposedEvaluationRequest, getHome: () => Building): ComposedStages {
   const graph = stage(() => {
     const stray = ['dh', 'thc'].filter(key => Object.hasOwn(request, key));
     requireInput(stray.length === 0, 'INVALID_DECLARATION', stray,
@@ -78,7 +79,7 @@ function composeStages(request: ResidentialComposedEvaluationRequest, getBuildin
     // The graph compiler checks malformed declarations, including explicit undefined.
     requireInput(Object.hasOwn(request, 'installation'), 'MISSING_INPUT', ['installation'],
       'Declare the installed equipment as an installation graph.');
-    const building = getBuilding(), zone = building.zones[0], group = zone.groups[0];
+    const building = getHome(), zone = building.zones[0], group = zone.groups[0];
     requireInput(zone.groups.length === 1, 'UNSUPPORTED_RESIDENTIAL_SCOPE', ['building.zones[0].groups'],
       'An equipment installation must serve exactly one real residential group.');
     return compileInstallationGraph(request.installation, { zoneId: zone.id, groupId: group.id, groupArea: group.area,
@@ -109,11 +110,12 @@ function requireExecutedEquipment(request: ResidentialComposedEvaluationRequest,
   return graph.executedEquipment;
 }
 
-/** Both modes require a single-family house whose cooling flag agrees with its installation. */
-function requireComposedHouseGroup(building: Building, graph: InstallationGraphStage): void {
-  requireInput(building.zones[0].usage === UsageType.SINGLE_FAMILY_HOUSE && building.zones[0].isCooled === graph.groupCooled,
+/** Both modes require a home whose cooling flag and usage agree with its installation. */
+function requireComposedHome(building: Building, graph: InstallationGraphStage): void {
+  requireInput(building.zones[0].isCooled === graph.groupCooled,
     'EQUIPMENT_SCENARIO_MISMATCH', ['building.zones[0]', 'installation.components'],
-    'The composed maison individuelle is cooled exactly when a component cools it.');
+    'The home is cooled exactly when a component cools it.');
+  requireEquipmentOfHome(building.zones[0].usage, graph.components);
 }
 
 /** REQ-024: c45° B/C and e90° D Venetian products are independently declared. */
@@ -452,6 +454,8 @@ interface PreparedThC {
 }
 export interface EvaluationPlan {
   getBuilding: () => Building;
+  /** The house, or the mean flat of a building of flats (AMB-180). */
+  getHome: () => Building;
   stages: ComposedStages;
   bbio: ReturnType<typeof stage<ReturnType<typeof prepareResidentialBbio>>>;
   dh: ReturnType<typeof stage<PreparedDh>>;
@@ -468,7 +472,14 @@ export function prepareEvaluation(request: ResidentialComposedEvaluationRequest)
     return authorResidentialBuilding(request.building, shared);
   });
   const getBuilding = () => required(buildingStage);
-  const stages = composeStages(request, getBuilding);
+  // Several houses in one declaration are still refused by the engines. A row is declared as its mean house (AMB-177).
+  const homeStage = stage(() => {
+    const building = getBuilding(), { usage, dwellingInfo, groups } = building.zones[0];
+    return usage === UsageType.COLLECTIVE_HOUSING && groups.length === 1 && dwellingInfo?.numberOfDwellings !== 1
+      ? authorResidentialBuilding(meanHome(request.building)) : building;
+  });
+  const getHome = () => required(homeStage);
+  const stages = composeStages(request, getHome);
   const bbio = stage(() => prepareResidentialBbio(request, getBuilding));
   const dh = stage(() => {
     const graph = required(stages.graph);
@@ -477,8 +488,8 @@ export function prepareEvaluation(request: ResidentialComposedEvaluationRequest)
     const equipment = requireExecutedEquipment(request, graph);
     requireFixedSfDuration(declarations.system, `${graph.ventilationPath}.system`);
     requireRegulatoryScreening(declarations.windExposure, 'installation.house.dh.windExposure');
-    const building = getBuilding();
-    requireComposedHouseGroup(building, graph);
+    const building = getHome();
+    requireComposedHome(building, graph);
     requireModeProtectionSupport(building, 'Th-D');
     if (declarations.comfortProfile !== undefined) {
       const profilePath = 'installation.house.dh.comfortProfile';
@@ -506,12 +517,12 @@ export function prepareEvaluation(request: ResidentialComposedEvaluationRequest)
     requireTable96Applicability(thc.heatingProgramming, false, 'installation.house.thc.heatingProgramming');
     requireSiteBaseTemperatureOperand(thc.heatingProgramming?.exteriorBaseTemperature, request.building.location, thc.siteAltitude,
       'installation.house.thc.heatingProgramming.exteriorBaseTemperature', 'installation.house.thc.siteAltitude');
-    const building = getBuilding();
-    requireComposedHouseGroup(building, graph);
+    const building = getHome();
+    requireComposedHome(building, graph);
     requireModeProtectionSupport(building, 'Th-C');
     return { thc, equipment, building };
   });
-  return { getBuilding, stages, bbio, dh, thc };
+  return { getBuilding, getHome, stages, bbio, dh, thc };
 }
 
 export interface Observations {
@@ -525,7 +536,7 @@ export async function evaluateComposedResidential(request: ResidentialComposedEv
   engine: ResidentialEngineIdentity, plan: EvaluationPlan = prepareEvaluation(request),
   observations: Observations = { diagnostics: new SimulationDiagnostics(), bbio: {} }): Promise<ResidentialEvaluationResult> {
   const needsCep = request.requestedIndicators.includes('CEP') || request.requestedIndicators.includes('CEP_NR');
-  const { stages, getBuilding } = plan;
+  const { stages, getBuilding, getHome } = plan;
   const { diagnostics } = observations;
   // Cep-only invalid metadata must not launch its dependency years; independently requested physics still runs.
   const planarInputIssue = needsCep ? assessResidentialPlanarBridgeInputs(request) : undefined;
@@ -582,10 +593,10 @@ export async function evaluateComposedResidential(request: ResidentialComposedEv
       const pair = await outcome(() => {
         if (dhOutcome?.status !== 'computed' || physicalOutcome?.status !== 'computed') throw new Error('Cep dependencies were not evaluated.');
         const graph = required(stages.graph), declarations = { dh: required(stages.dh), thc: required(stages.thc) };
-        const building = getBuilding();
+        const building = getHome();
         const dh = dhOutcome.value, physical = physicalOutcome.value;
         // REQ-072/079: the later envelope route reads the heating component's own emitter, named at its component path.
-        const admission = admitResidentialCep(request, building, graph.groupCooled, composedHeatingFloor(graph));
+        const admission = admitResidentialCep(request, getBuilding(), graph.groupCooled, composedHeatingFloor(graph));
         requireSameResidentialCepGroup(building, dh, physical, graph.groupCooled,
           { dh: 'installation.house.dh', thc: 'installation.house.thc' });
         requireSameHouseModes(declarations.dh, declarations.thc);

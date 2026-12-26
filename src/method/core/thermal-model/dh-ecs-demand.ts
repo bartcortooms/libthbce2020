@@ -1,4 +1,4 @@
-/** REQ-057: one full-share MI equivalent ECS emitter, §§9.5–9.6. */
+/** REQ-057: one full-share equivalent ECS emitter of a house or a flat, §§9.5–9.6. */
 import { UsageType } from '../building/types.js';
 import { HOURS_PER_YEAR, scenarioTime, conventionalMonthWeek } from '../calendar/conventional-calendar.js';
 import { OccupancyCalculator } from '../internal-gains/occupancy-calculator.js';
@@ -14,7 +14,8 @@ export interface DhMiEcsDemandEmitter {
   readonly groupId: string;
   readonly generationId: string;
   readonly secondaryNetworkId: string;
-  readonly usage: UsageType.SINGLE_FAMILY_HOUSE;
+  /** A flat has its own number of adults (Eqs. 1687–1690) and its own timetable (sheet LC). See AMB-180 and AMB-181. */
+  readonly usage: UsageType.SINGLE_FAMILY_HOUSE | UsageType.COLLECTIVE_HOUSING;
   readonly groupArea: Area;
   readonly servedAreaShare: 1;
   readonly servedDwellingCount: 1;
@@ -83,14 +84,23 @@ const ANNUAL_ECS = Object.freeze([
   [.95, .95, .95, .95], [.95, .95, .95, .95, .95], [.95, .95, .95, .95],
   [1.05, 1.05, 1.05, 1.05], [1.05, 1.05, 1.05, 1.05, 1.05], [1.05, 1.05, 1.05, 0],
 ].map(row => Object.freeze(row)));
+/** @source ✅ Official scenarios workbook, sheet LC, rows 124–128: as sheet MI but for the cells 22 and 23. */
+const FLAT_WEEKDAY_ECS = Object.freeze([0, 0, 0, 0, 0, 0, 0, .028, .029, 0, 0, 0,
+  0, 0, 0, 0, 0, .00716666666, .0215, .0215, .0215, .00716666666, .00716666666, 0]);
+/** @source ✅ Official scenarios workbook, sheet LC, rows 129–130: as sheet MI but for the cells 21 and 23. */
+const FLAT_WEEKEND_ECS = Object.freeze([0, 0, 0, 0, 0, 0, 0, .028, .029, 0, 0, 0,
+  0, 0, 0, 0, 0, .01146666666, .01146666666, .0286666666, .01146666666, .01146666666, .01146666666, 0]);
+/** @source ✅ Official scenarios workbook, sheet LC, rows 134–138: as sheet MI but for the first week of April. */
+const FLAT_ANNUAL_ECS = Object.freeze(ANNUAL_ECS.map((weeks, month) => month === 3 ? Object.freeze([1.05, ...weeks.slice(1)]) : weeks));
 /** @source ✅ REQ-037 Reading3: §4.1.3.1 52-week vector + §3.1.3.3 legal time; days365/366 no corrector. */
 const TRAILING_DAY_NO_ANNUAL_CORRECTOR = 1;
-function residentialEcsFactors(day: number, weekday: number, hour: number) {
-  const coordinate = conventionalMonthWeek(day);
+function residentialEcsFactors(usage: DhMiEcsDemandEmitter['usage'], day: number, weekday: number, hour: number) {
+  const coordinate = conventionalMonthWeek(day), flat = usage === UsageType.COLLECTIVE_HOUSING;
+  const [annual, weekdays, weekend] = flat ? [FLAT_ANNUAL_ECS, FLAT_WEEKDAY_ECS, FLAT_WEEKEND_ECS] : [ANNUAL_ECS, WEEKDAY_ECS, WEEKEND_ECS];
   const annualFactor = coordinate === undefined ? TRAILING_DAY_NO_ANNUAL_CORRECTOR
-    : ANNUAL_ECS[coordinate.month - 1][coordinate.weekOfMonth - 1];
+    : annual[coordinate.month - 1][coordinate.weekOfMonth - 1];
   finite(annualFactor, 'source annual ECS factor');
-  return { annualFactor, weeklyFactor: (weekday < 5 ? WEEKDAY_ECS : WEEKEND_ECS)[hour] };
+  return { annualFactor, weeklyFactor: (weekday < 5 ? weekdays : weekend)[hour] };
 }
 
 /**
@@ -100,9 +110,9 @@ function residentialEcsFactors(day: number, weekday: number, hour: number) {
  */
 export function prepareDhMiEcsDemand(system: DhMiEcsDemandEmitter) {
   if (!system || system.kind !== 'FULL_SHARE_SINGLE_HOUSE_ECS_EMITTER' ||
-      system.usage !== UsageType.SINGLE_FAMILY_HOUSE || system.servedAreaShare !== 1 ||
+      (system.usage !== UsageType.SINGLE_FAMILY_HOUSE && system.usage !== UsageType.COLLECTIVE_HOUSING) || system.servedAreaShare !== 1 ||
       system.servedDwellingCount !== 1 || system.greywaterRecovery !== 'NONE') {
-    throw new Error('DH ECS demand requires an explicit full-share single-house emitter without greywater recovery.');
+    throw new Error('DH ECS demand requires an explicit full-share emitter of one house or one flat without greywater recovery.');
   }
   for (const key of ['emitterId', 'groupId', 'generationId', 'secondaryNetworkId'] as const) {
     if (typeof system[key] !== 'string' || system[key].trim().length === 0) {
@@ -135,7 +145,7 @@ export function prepareDhMiEcsDemand(system: DhMiEcsDemandEmitter) {
   const nominalWeeklyMixed40Litres = mixedLitres(weeklyPerAdult * equivalentAdults);
   const correctedWeeklyMixed40Litres = mixedLitres(nominalWeeklyMixed40Litres * correction);
   // Capture primitive identity/physical values, never retain mutable caller state.
-  const { groupId, emitterId, generationId, secondaryNetworkId } = system;
+  const { groupId, emitterId, generationId, secondaryNetworkId, usage } = system;
   const resolveHour = (input: DhMiEcsDemandHourInput) => {
     if (!input || input.groupId !== groupId || input.emitterId !== emitterId ||
         input.coldWaterBasis !== 'SITE_CORRECTED' || !input.coldWater ||
@@ -145,7 +155,7 @@ export function prepareDhMiEcsDemand(system: DhMiEcsDemandEmitter) {
     const time = scenarioTime(input.endHour - 1);
     const cold = finite(input.coldWater.temperature, 'cold-water temperature');
     celsius(cold);
-    const { annualFactor, weeklyFactor } = residentialEcsFactors(time.dayOfYear, time.dayOfWeek, time.hourOfDay);
+    const { annualFactor, weeklyFactor } = residentialEcsFactors(usage, time.dayOfYear, time.dayOfWeek, time.hourOfDay);
     return { cold, annualFactor, weeklyFactor };
   };
   const evaluate = (input: DhMiEcsDemandHourInput): DhMiEcsDemandHour => {

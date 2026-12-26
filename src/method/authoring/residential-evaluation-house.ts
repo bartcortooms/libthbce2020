@@ -7,6 +7,7 @@ import { ConsumerInputError, requireInput } from '../composition/consumer-input.
 export { ConsumerInputError, requireInput, sameDeclaration, requireSiteBaseTemperatureOperand, requireTable96Applicability } from '../composition/consumer-input.js';
 import { captureSolarizedBufferData, SolarizedBufferInputError, type SolarizedBufferDeclaration } from '../core/building/solarized-buffer.js';
 import { BuildingImpl, ZoneImpl } from '../core/building/building.js';
+import { isOneHome } from '../core/building/one-home.js';
 import { EnvelopeImpl } from '../core/building/envelope.js';
 import { UsageType, type Building } from '../core/building/types.js';
 import { requireMiDwellingAreaIdentity } from '../core/internal-gains/occupancy-calculator.js';
@@ -582,12 +583,12 @@ export function admitResidentialCep(request: ResidentialHouseRequest, building: 
 export function requireSameResidentialCepGroup(building: Building, dh: ResidentialDhValue, physical: ResidentialThCValue,
   cooledHouse: boolean, modes: { readonly dh: string; readonly thc: string }): void {
   const group = building.zones[0].groups[0];
-  requireInput(building.zones[0].usage === UsageType.SINGLE_FAMILY_HOUSE && building.zones[0].isCooled === cooledHouse &&
+  requireInput(isOneHome(building.zones[0]) && building.zones[0].isCooled === cooledHouse &&
     dh.groupId === group.id && dh.coolingContext.actual.groupId === group.id &&
     dh.coolingContext.actual.zoneId === building.zones[0].id && dh.coolingContext.actual.isCooled === cooledHouse &&
     dh.coolingContext.effective.isCooled === false &&
     physical.finalCheckpoint.state.groupId === group.id && physical.finalCheckpoint.state.buildingId === building.id,
-  'CEP_INPUT_MISMATCH', ['building', modes.dh, modes.thc], 'Th-D and Th-C must describe the same MI group, building and actual cooling.');
+  'CEP_INPUT_MISMATCH', ['building', modes.dh, modes.thc], 'Th-D and Th-C must describe the same group, building and actual cooling.');
 }
 
 /** The regulatory Sref of the evaluated part, as the Cep denominator. */

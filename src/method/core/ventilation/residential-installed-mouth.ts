@@ -156,7 +156,9 @@ export function calculateAssessedHygroResidentialMouth(input: AssessedHygroResid
     throw new Error('Assessed hygro requires positive Qvarepspec, aggregate peak and Cdep.');
   }
   if (duration >= 168) throw new Error('Assessed hygro supports Dugd below 168 h/week; singular or greater durations are unsupported.');
-  const base = nonnegative((168 * equivalent - duration * peak) / (168 - duration), 'derived assessed base flow');
+  const derived = nonnegative((168 * equivalent - duration * peak) / (168 - duration), 'derived assessed base flow');
+  // A circuit without a higher flow at mealtimes has two equal flows, which the division may put a last digit apart.
+  const base = derived > peak && derived <= peak * (1 + 1e-12) ? peak : derived;
   if (base > peak) throw new Error('Assessed hygro derived base exceeds the assessed aggregate peak.');
   return { ...calculateResidentialMouthNetwork(input, equivalent, peak, overrun),
     assessment: { ...assessment, derivedBaseFlow: cubicMetersPerHour(base),
