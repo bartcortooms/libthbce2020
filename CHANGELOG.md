@@ -23,9 +23,13 @@ Each version says what it changes in **calculated results** and in **declaration
 - **An air-to-air machine with a part of its performance table measured** is calculated. The library took the whole table or an uncertified pivot. (Tableaux 153 and 198)
 - **Emitters with a justified variation in time in a study file** are read. The import wrote them in a form that the calculation refuses.
 - **Cep of homes with electric heaters and a heat pump water heater in a study file.** `importRseeEnergy` reads both, for houses, rows and flats, with the machine on outdoor or on extracted air. It refused them before. (AMB-184, AMB-185)
+- **DH of homes with a gas boiler in a study file.** `importRseeSummer` reads one condensing boiler in each home, for heating and hot water without a tank. It refused them before. Cep is still refused. (AMB-188)
+- **Homes with different taps, hot-water pipes or floor areas in a study file** are read, each with its own hot-water demand. Different taps or pipes were refused, and homes of different areas had the demand of homes of the mean area. DH, Cep and Cep,nr of such a study change a little. (AMB-187)
 
 ### Declarations and interface
 
+- `importRseeSummer` has new notes, `GAS_BOILER`, `BOILER_READING` and `RADIATORS_REPRESENTED`, and a new blocker, `BOILER_VALUES`. The note `UNEQUAL_HOMES` is gone.
+- In an expanded declaration the hot-water emitter takes `MEAN_HOME_ECS_EMITTER`, with the `outlets` of each kind of home.
 - `installation.emitter.presenceDetection` takes `ROOM_BY_ROOM` for electric heaters that serve the whole house. Left out, there is no detection.
 - `installation.domesticHotWater.backup.programming` of a heat pump water heater takes `NIGHT_ONLY` too.
 - `installation.rooms.floors[].unitsM2` gives the area of each indoor unit when every main room has its own. In an expanded declaration the emitter is `NON_DUCTED_AIR_UNITS_AND_BATHROOM_HEATERS`.

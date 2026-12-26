@@ -41,6 +41,8 @@ const read: Partial<Record<Code, string>> = {
   AIR_INLETS: 'Entrées d’air : module total et coefficient en débit inverse (annexe III, éq. 141 et 146).',
   INERTIA: 'Inerties quotidienne, séquentielle et annuelle (annexe III, § 5.21.3.3).',
   HOT_WATER_STORAGE: 'Ballon d’eau chaude : volume, coefficient de pertes et tuyaux dans le volume chauffé.',
+  GAS_BOILER:
+    'Chaudière gaz à condensation de chaque logement, pour le chauffage et l’eau chaude : puissance, rendements, pertes à l’arrêt et auxiliaires (annexe III, § 8.19), avec les tuyaux d’eau chaude dans le volume chauffé.',
   HEAT_PUMP:
     'Pompe à chaleur air/eau pour le chauffage et l’eau chaude : matrices de performance, compresseur et auxiliaires (annexe III, § 8.23).',
   RADIATORS:
@@ -59,6 +61,10 @@ const read: Partial<Record<Code, string>> = {
   CAR_PARK:
     'Parkings du projet : leur éclairage, et leurs ventilateurs s’ils en ont. Le bâtiment en porte sa part selon la surface (annexe III, § 10.3 et 10.4).',
   // Carried with a stated reading or convention.
+  RADIATORS_REPRESENTED:
+    'Pour le DH, les radiateurs de la chaudière sont remplacés par d’autres, à 40 °C, sans tuyaux ni pompe. Ils ne fonctionnent jamais pendant la période où le DH se compte (annexe III, § 4.6.3 et 13.5).',
+  BOILER_READING:
+    'Le fichier donne les rendements de la chaudière sur le pouvoir calorifique inférieur. Ils sont divisés par 1,11 (annexe III, tableau 116). Un rendement de plus de 100 % à charge partielle montre qu’elle est à condensation.',
   HEATING_REPRESENTED:
     'Pour le DH, le chauffage est remplacé par un émetteur électrique. Il ne fonctionne jamais pendant la période où le DH se compte (annexe III, § 4.6.3 et 13.5).',
   COOLING_REPRESENTED:
@@ -69,8 +75,6 @@ const read: Partial<Record<Code, string>> = {
     'Pour le DH, la machine qui chauffe l’eau est remplacée par une autre, sur air extérieur, qui garde le ballon à 55 °C jour et nuit. Le DH dépend de la chaleur que perdent le ballon et les tuyaux, et leurs pertes viennent du fichier.',
   MEAN_HOME:
     'Plusieurs logements décrits ensemble, avec les mêmes équipements. Un logement moyen est calculé : son DH et ses consommations par m² sont ceux de l’ensemble.',
-  UNEQUAL_HOMES:
-    'Les logements décrits ensemble n’ont pas la même surface. Ils sont calculés comme des logements de la surface moyenne.',
   CONDENSER:
     'Le fichier ne décrit pas l’échange entre la pompe à chaleur et l’eau du ballon. Il a la valeur conventionnelle d’un chauffe-eau.',
   EXTRACTED_AIR_PATH:
@@ -193,9 +197,9 @@ const lines: Record<string, ((study: OpenedStudy) => Line) | undefined> = {
     L('Logements décrits ensemble', 'Homes described together'),
     L('calculés comme un logement moyen', 'calculated as one mean home')
   ],
-  UNEQUAL_HOMES: () => [
-    L('Logements de surfaces différentes', 'Homes of different areas'),
-    L('calculés avec la surface moyenne', 'calculated with the mean area')
+  BOILER_READING: () => [
+    L('Rendements de la chaudière', 'Efficiencies of the boiler'),
+    L('divisés par 1,11 pour compter toute l’énergie du gaz', 'divided by 1.11 to count all the energy of the gas')
   ],
   AIR_UNIT_ROOMS: () => [
     L('Pièces des unités intérieures', 'Rooms of the indoor units'),
@@ -408,8 +412,15 @@ const why: Partial<Record<Code, () => Line>> = {
   HOT_WATER_SYSTEM: () => [
     L('une production d’eau chaude non prise en charge', 'hot water that is not supported'),
     L(
-      'L’eau chaude ne vient pas d’un ballon thermodynamique par logement, placé dans le volume chauffé.',
-      'The hot water does not come from one heat-pump tank for each home, in the heated volume.'
+      'L’eau chaude ne vient ni d’un ballon thermodynamique par logement, ni d’une chaudière gaz à condensation par logement, sans ballon, qui chauffe aussi le logement. L’un ou l’autre doit être dans le volume chauffé.',
+      'The hot water comes neither from one heat-pump tank for each home, nor from one gas condensing boiler for each home, without a tank, that also heats the home. Either must be in the heated volume.'
+    )
+  ],
+  BOILER_VALUES: () => [
+    L('des valeurs de la chaudière', 'values of the boiler'),
+    L(
+      'Puissance, rendement, pertes ou auxiliaires de la chaudière absents, ou écrits sous une forme que nous ne savons pas lire.',
+      'The power, efficiency, losses or auxiliaries of the boiler are missing, or in a form that we cannot read.'
     )
   ],
   HOT_WATER_VALUES: () => [
