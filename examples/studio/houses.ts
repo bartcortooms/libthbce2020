@@ -2,7 +2,7 @@
 // again or cannot be kept.
 import { example, isExample } from './example-house.ts'
 import { el } from './dom.ts'
-import { useEffect, useRef, useState } from 'preact/hooks'
+import { useLayoutEffect, useRef, useState } from 'preact/hooks'
 import { h, part, show as put } from './live.ts'
 import { cross } from './controls.ts'
 import type { Child } from './dom.ts'
@@ -157,7 +157,8 @@ const Naming = ({ house, done }: { house: House; done: () => void }) => {
   const box = useRef<HTMLInputElement>(null),
     // The page is drawn again while it calculates: what is being typed stays.
     [typed, type] = useState(house.given ?? nameOf(house))
-  useEffect(() => box.current?.select(), [])
+  // At once: a letter typed before the old name is selected would be replaced by the next one.
+  useLayoutEffect(() => box.current?.select(), [])
   return h(
     'form.naming',
     {
