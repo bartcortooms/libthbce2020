@@ -985,6 +985,15 @@ export function renderForm(root: HTMLElement) {
         ' ',
         isEstimate(inputs) || !isExample(inputs) ? h('span.assumedCount', assumedWords(inputs) + '.') : null
       ),
+      state.variant === undefined
+        ? null
+        : h(
+            'p.ofVariant',
+            L(
+              'Une variante est à l’écran : ce que vous changez ici ne vaut que pour elle.',
+              'A variant is on screen: what you change here holds for that one only.'
+            )
+          ),
       done(L('Voir les résultats', 'See the results'))
     ),
     h(
@@ -1060,11 +1069,14 @@ export const exampleActs = () =>
       L('Changer son plan', 'Change its plan')
     ),
     ' ',
-    h(
-      'button.link',
-      { type: 'button', 'data-key': 'start-from', onclick: startFromExample },
-      L('Partir d’elle pour la vôtre', 'Start your own from it')
-    )
+    // With its changes it is made the visitor's own beside those changes.
+    state.start
+      ? null
+      : h(
+          'button.link',
+          { type: 'button', 'data-key': 'start-from', onclick: startFromExample },
+          L('Partir d’elle pour la vôtre', 'Start your own from it')
+        )
   )
 /** In the list of settings: how far what is still assumed can take the figure. */
 export const ownSummary = () => h('div.ownHouse', rangeBox({ inputs: state.inputs, files: state.files }, state.fig))

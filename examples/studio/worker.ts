@@ -4,6 +4,7 @@ import { isShell } from '../../dist/index.js'
 import { createWorker } from '../studio-worker-factory.ts'
 import { declare, isExpanded, siteOfDeclaration } from './model.ts'
 import { figuresOf } from './figures.ts'
+import { makeUpOf } from './make-up.ts'
 import { remember } from './results.ts'
 import { L } from './i18n.ts'
 import { openYears } from './weather.ts'
@@ -114,7 +115,7 @@ function engine(): Worker {
           recent.unshift({ name, run: held })
           recent.length = Math.min(recent.length, 6)
         }
-        remember(held.inputs, figuresOf(held.report), held.files)
+        remember(held.inputs, { ...figuresOf(held.report), makeUp: makeUpOf(held.report) }, held.files)
       }
       days.clear()
       pending.clear()

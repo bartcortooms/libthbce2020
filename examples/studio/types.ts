@@ -1,6 +1,7 @@
 // The shapes that the modules of the Atelier share: the house as its settings, a calculated year, and what is on
 // screen. What a report holds is typed by the library. Types that only one module and its callers need stand there.
 import type { ColourChoice } from './colours.ts'
+import type { Own } from './own.ts'
 import type { Brief } from './plan-import-brief.ts'
 import type {
   BbioHour,
@@ -132,6 +133,19 @@ export interface Figures {
   values: Partial<Record<AnyFigure, number>>
   limits: Partial<Record<Judged, number>>
   over: Partial<Record<Judged, boolean>>
+  /** What they are made of, where somebody asked for it. */
+  makeUp?: MakeUp | undefined
+}
+/** The parts of the figures of a year, as far as a year without its hours tells them. */
+export interface MakeUp {
+  /** Points of Bbio. */
+  need?: Record<'heating' | 'cooling' | 'lighting', number> | undefined
+  /** Hours of the summer at the limit of comfort or above it. */
+  hot?: number | undefined
+  /** kWhep/m² of Cep. */
+  energy?: Partial<Record<Use | 'allowance', number>> | undefined
+  /** kWh in the year, by what is bought. */
+  bought?: Partial<Record<'electricity' | 'naturalGas' | 'wood', number>> | undefined
 }
 
 // ---- A calculated year
@@ -277,7 +291,7 @@ export type Request = WorkerInput | { missing: string; house?: undefined; shell?
 export type Order =
   | ({ type: 'run'; run: number; house: Declared } & WorkerInput['weather'])
   | { type: 'day'; run: number; day: number }
-  | ({ type: 'probe'; house: Declared; fig?: Figure | undefined } & WorkerInput['weather'])
+  | ({ type: 'probe'; house: Declared; fig?: Figure | undefined; parts?: boolean | undefined } & WorkerInput['weather'])
 /** What the worker answers. `run` is that of the order. */
 export type Answer = { run?: number | undefined } & (
   | ({ type: 'progress' } & Progress)
@@ -317,6 +331,8 @@ export interface View {
   describing: boolean
   /** Its plan is drawn, in the place of those questions. */
   drawing: boolean
+  /** The house and its variants stand side by side, in the place of the picture. */
+  comparing: boolean
   sheet: Sheet
 }
 /**
@@ -342,6 +358,17 @@ export interface Base {
 export interface Version extends Base {
   run?: Run | undefined
 }
+/** A variant of a house: only what it changes, see variants.ts. */
+export interface Variant {
+  id: number
+  /** The name that the visitor gave it. Without one it is called after what it changes. */
+  given?: string | undefined
+  set: Patch
+  /** Of a described house, the answers that differ. Null takes an answer away. */
+  own?: { [Key in keyof Own]?: Own[Key] | null } | undefined
+  /** Weather files of its own. They are never written down. */
+  files?: WeatherFiles | undefined
+}
 /** Where a house comes from. The visitor's own one is always there. */
 export type Origin = 'own' | 'described' | 'study' | 'saved' | 'declaration' | 'link'
 /** One of the open houses, as it was when another one took the screen. */
@@ -359,6 +386,9 @@ export interface House extends Version {
   start?: Version | undefined
   /** The change on trial when the other house took the screen. */
   trial?: Trial | undefined
+  variants?: readonly Variant[] | undefined
+  /** The variant that is on screen. `start` is then the house itself. */
+  variant?: number | undefined
   /** When it was last on screen, for the order of the list. */
   used?: number | undefined
   /** The name that the visitor gave it. */
@@ -370,7 +400,10 @@ export interface House extends Version {
   saved?: string | undefined
 }
 /** Said in a corner of the page, with a way back. */
-export type Told = { what: 'restored' } | { what: 'removed'; house: House; shown: boolean }
+export type Told =
+  | { what: 'restored' }
+  | { what: 'varied'; house: House; words: string }
+  | { what: 'removed'; house: House; shown: boolean }
 /**
  * A change that the visitor tries: `setting` goes from the house `from` to `to`. It is on screen while they decide, and the
  * house `from` is what it is compared with and what comes back when they cancel. `earlier` is what that house was compared
@@ -393,6 +426,8 @@ export interface State extends View, Version {
   notice: string
   warning: string
   trial: Trial | undefined
+  variants: readonly Variant[] | undefined
+  variant: number | undefined
   /** The example (0) and the houses of the visitor. `house` is the one on screen. */
   houses: House[]
   house: number

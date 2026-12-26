@@ -127,6 +127,12 @@ const isMachine = (key: Setting): key is EquipmentKey => equipmentKeys.includes(
 const reading = (key: Setting, inputs: Inputs): Reading =>
   isMachine(key) ? plain(equipmentWords(key, inputs)[0]) : (readings[key]?.(inputs) ?? plain(L('modifiée', 'edited')))
 
+/** What a setting is, in the fewest words. */
+export function inWords(key: Setting, inputs: Inputs) {
+  const { name, number, unit } = reading(key, inputs)
+  return name ?? [number, unit].filter(Boolean).join(' ')
+}
+
 /** How the shutters are worked is asked of the visitor's own house only. */
 export const shutterWords = ({ shutters, example }: Inputs) =>
   !shutters
@@ -298,11 +304,13 @@ function ownWords(before: Inputs, after: Inputs) {
         ? bare(a) === bare(b)
           ? L('avancées et joues des fenêtres', 'overhangs and fins of the windows')
           : L('plan', 'plan')
-        : key === 'front'
-          ? L('orientation', 'orientation')
-          : /(Beside|Away|Shift)$/.test(key)
-            ? L('ce qui est à côté', 'what stands beside it')
-            : L('réponses', 'answers')
+        : /Glass$/.test(key)
+          ? L('fenêtres', 'windows')
+          : key === 'front'
+            ? L('orientation', 'orientation')
+            : /(Beside|Away|Shift)$/.test(key)
+              ? L('ce qui est à côté', 'what stands beside it')
+              : L('réponses', 'answers')
     )
   return [...new Set(words)].join(', ')
 }

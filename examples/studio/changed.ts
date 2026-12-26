@@ -15,11 +15,41 @@ import {
   undoAll,
   yearBefore
 } from './store.ts'
-import { phone } from './screen.ts'
+import { phone, toHeadline } from './screen.ts'
+import { canVary, isLoose, isOfExample, keepVariant, makeItMine, makeItTheHouse } from './variant-acts.ts'
 import type { Change } from './changes.ts'
 
 const button = (words: string, act: () => void, key: string, title?: string) =>
   h('button.link', { type: 'button', 'data-key': key, onclick: act, title }, words)
+/** What becomes of the changes: a variant beside the house, or the house itself. */
+function outcomes() {
+  if (!canVary() || (!isLoose() && state.variant === undefined)) return []
+  return [
+    isLoose()
+      ? h(
+          'button.second',
+          { type: 'button', 'data-key': 'keep-variant', onclick: keepVariant },
+          L('Garder en variante', 'Keep as a variant')
+        )
+      : null,
+    isOfExample()
+      ? button(
+          L('En faire ma maison', 'Make it my house'),
+          () => {
+            makeItMine()
+            toHeadline()
+          },
+          'make-mine',
+          L('Une copie à vous. L’exemple reste ce qu’il est.', 'A copy of your own. The example stays what it is.')
+        )
+      : button(
+          L('Mettre à jour la maison', 'Update the house'),
+          () => makeItTheHouse(L('La maison a changé.', 'The house has changed.')),
+          'update-house',
+          L('La maison devient comme à l’écran.', 'The house becomes as it is on screen.')
+        )
+  ]
+}
 const item = (made: Change, undo: (made: Change) => void) => {
   const { key, label, text, detail } = made
   return h(
@@ -53,7 +83,7 @@ export function changeList() {
       { 'aria-label': L('Vos changements', 'Your changes') },
       list.map(made => item(made, takeBack))
     ),
-    h('div.changeActs', button(L('Revenir au départ', 'Back to the start'), restart, 'restart'))
+    h('div.changeActs', outcomes(), button(L('Revenir au départ', 'Back to the start'), restart, 'restart'))
   )
 }
 /** On a phone, the changes that were kept. One on trial is told by its own panel. */
@@ -71,7 +101,8 @@ export function changeBar() {
     h(
       'div.changeActs',
       list.length > 1 ? button(L('Tout annuler', 'Undo all'), undoAll, 'undo-all') : null,
-      yearBefore() !== state.run && !state.busy
+      outcomes(),
+      !canVary() && yearBefore() !== state.run && !state.busy
         ? button(
             L('Repartir d’ici', 'Start from here'),
             fromHere,

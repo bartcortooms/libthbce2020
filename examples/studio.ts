@@ -88,8 +88,8 @@ function figuresSoon() {
     safely('verdict', renderVerdict)
     safely('tabs', renderTabs)
     safely('aside', renderSide)
-    // The range of what is still to be decided stands with the questions.
-    if (state.describing) safely('image', renderStage)
+    // The range of what is still to be decided stands with the questions, and the table fills as its years come.
+    if (state.describing || state.comparing) safely('image', renderStage)
   }, 200)
 }
 on('figures', figuresSoon)

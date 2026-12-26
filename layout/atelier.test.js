@@ -530,6 +530,73 @@ describe('The example and the houses of the visitor', () => {
     await close()
   })
 
+  it('variants of a house stand beside it, and are found again after a reload', { timeout: 120000 }, async () => {
+    const { page, errors, close } = await visit(widths[2]),
+      chips = () => page.locator('.variants button').allInnerTexts(),
+      on = () => page.locator('.variants [aria-pressed="true"]').innerText()
+    expect(await page.locator('.variants').count()).toBe(0)
+    const first = await value(page)
+    await choose(page, 'wall', 0)
+    // What is changed in the example stands beside it at once.
+    expect(await chips()).toEqual(['D’origine', 'Vos changements', 'Comparer', '+'])
+    await page.locator('[data-key="keep-variant"]').click()
+    await calculated(page)
+    const mine = await value(page),
+      kept = await on()
+    expect(kept).toMatch(/^Murs/)
+    await page.locator('[data-key="variant-house"]').click()
+    await calculated(page)
+    expect(await value(page)).toBe(first)
+    await page.reload()
+    await calculated(page)
+    expect(await chips()).toEqual(['D’origine', kept, 'Comparer', '+'])
+    await page.locator('.variants button').nth(1).click()
+    await calculated(page)
+    expect(await value(page)).toBe(mine)
+    // It becomes a house of the visitor, and the example stays what it is.
+    await page.locator('[data-key="make-mine"]').click()
+    await calculated(page)
+    expect(await value(page)).toBe(mine)
+    expect(await page.locator('.houseActs > summary b').innerText()).toBe('Votre maison')
+    expect(await page.locator('.variants').count()).toBe(0)
+    expect(errors).toEqual([])
+    await close()
+  })
+  it.each([widths[0], widths[2]])('a table compares them, at %i × %i', { timeout: 120000 }, async (...size) => {
+    const { page, errors, close } = await visit(size),
+      ready = () =>
+        page.waitForFunction(() => !document.querySelector('.comparison .waiting'), null, { timeout: 60000 }),
+      shown = key => page.locator(`tr.result:not(.rowName) .amount > b`).nth(key).innerText()
+    if (isPhone(size[0])) await openSettings(page)
+    await choose(page, 'wall', 0)
+    if (isPhone(size[0])) await page.locator('[data-key="keep"]').click()
+    if (await page.locator('#aside .close:visible').count()) await page.locator('#aside .close').click()
+    await page.locator('[data-key="compare"]').click()
+    await ready()
+    expect(await page.locator('.columnName').allInnerTexts()).toEqual(['D’origine', 'Vos changements'])
+    expect(await page.locator('.conclusion').innerText()).toMatch(/Vos changements/)
+    expect(await page.locator('.comparison .here').count()).toBeGreaterThan(5)
+    const [before, after] = [await shown(0), await shown(1)]
+    expect(before).not.toBe(after)
+    // The page itself never scrolls sideways: the table does.
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+    await page.locator('[data-key="keep-loose"]').click()
+    await page.locator('[data-key="compare-new"]').click()
+    await ready()
+    expect(await page.locator('.columnName').count()).toBe(3)
+    // Its name leads to its picture, and the browser back to the table.
+    await page.locator('.columnName').nth(1).click()
+    await calculated(page)
+    expect(await page.locator('.comparison').count()).toBe(0)
+    await page.goBack()
+    await page.locator('.comparison').waitFor()
+    await page.locator('[data-key^="drop-"]').first().click()
+    expect(await page.locator('.columnName').count()).toBe(2)
+    await page.locator('#toast .link').click()
+    expect(await page.locator('.columnName').count()).toBe(3)
+    expect(errors).toEqual([])
+    await close()
+  })
   it('an older house says that nothing insulates its floor, and keeps it', { timeout: 120000 }, async () => {
     const { page, errors, close } = await visit(widths[2])
     await fromMenu(page, 'entry')

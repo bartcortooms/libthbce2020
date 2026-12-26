@@ -16,13 +16,16 @@ import { describedBy } from './own.ts'
 import { assumedWords, describeNew, isEstimate, openMine } from './own-form.ts'
 import { placeOf as placeOfHouse } from './options.ts'
 import { studySize } from './rsee.ts'
+import { variantBar } from './variant-bar.ts'
+import { canVary, isFull, newVariant } from './variant-acts.ts'
 import { plot, portrait } from './portrait.ts'
 import { phone, toHeadline } from './screen.ts'
 import { isDeclaration, isDescribed } from './house-kind.ts'
 import type { House, Inputs, Site } from './types.ts'
 
 /** The visitor changed nothing yet: the first house is still that of the page. */
-export const untouched = ({ inputs, start }: House) => !start && !changesBetween(example, inputs).length
+export const untouched = ({ inputs, start, variants }: House) =>
+  !start && !variants?.length && !changesBetween(example, inputs).length
 /** How the page calls a house: in the list, beside its drawing, where a few letters fit, and on the way back to it. */
 function called(house: House): Record<'name' | 'short' | 'back', string> {
   const { given, origin, nth = 1 } = house,
@@ -220,6 +223,9 @@ const HouseList = ({ close }: { close: () => void }) => {
         : house.id === here && isDescribed(state.inputs) && !state.describing
           ? h(
               'div.houseMore',
+              canVary() && !isFull()
+                ? small('add-variant', L('Ajouter une variante', 'Add a variant'), act(newVariant))
+                : null,
               small(
                 'own',
                 isExample(state.inputs)
@@ -364,7 +370,8 @@ export const houseSwitch = () =>
           plot(),
           h('span', h('b', L('Votre maison', 'Your house')), h('small', L('à décrire', 'to describe')))
         )
-      : null
+      : null,
+    variantBar()
   )
 
 /** Notes in the corner, over the page: they move nothing. */
@@ -399,6 +406,7 @@ function toldNote() {
         : L('Page rechargée : vos changements ont été retrouvés.', 'Page reloaded: your changes were found again.'),
       hush
     )
+  if (told.what === 'varied') return note(told.words, hush, [L('Annuler', 'Undo'), putBack])
   const { house } = told
   return note(
     house.id
