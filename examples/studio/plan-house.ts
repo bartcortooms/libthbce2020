@@ -59,6 +59,20 @@ export interface Sunspace {
   /** Outside blinds on its sides and its roof. */
   blinds?: boolean
 }
+/** What lies on a pergola: slats, a solid roof, a cloth that stays out, or plants that count as always in leaf or as none. */
+export type Cover = 'slats' | 'full' | 'cloth' | 'leaves' | 'none'
+/** A flat cover before the windows of a wall of the ground floor. What nobody said of it is assumed in plan-pergola.ts. */
+export interface Pergola {
+  wall: string
+  /** From the left end of the wall, seen from outside, along the wall and away from it. */
+  at: number
+  w: number
+  d: number
+  /** Its place and size are a guess. */
+  assumed?: boolean
+  height?: number
+  cover?: Cover
+}
 /** The roof beside a smaller upper floor. What nobody said of it is assumed in plan-upper.ts. */
 export interface LowerRoof {
   kind?: 'flat' | 'attic'
@@ -74,6 +88,7 @@ export interface Floor {
   openings: Opening[]
   garage?: Garage
   sunspace?: Sunspace
+  pergola?: Pergola
   /** How thick the outer walls are, for whoever said so. Both floors have the same. */
   thick?: number
 }
@@ -86,10 +101,11 @@ export interface Plan extends Floor {
   placed: Level[]
 }
 /** What stands on a wall or against it, from a place along the wall. */
-const standing = ({ openings, garage, sunspace }: Floor) => [
+const standing = ({ openings, garage, sunspace, pergola }: Floor) => [
   ...openings,
   ...(garage ? [garage] : []),
-  ...(sunspace ? [sunspace] : [])
+  ...(sunspace ? [sunspace] : []),
+  ...(pergola ? [pergola] : [])
 ]
 /** The floor that a level has its walls from. */
 export const floorOf = (plan: Plan, level: Level | undefined): Floor => (level === 'two' && plan.upper) || plan
@@ -300,6 +316,7 @@ export function tidy(plan: Floor) {
       plan.openings = plan.openings.filter(({ wall }) => wall !== gone.id)
       if (plan.garage?.wall === gone.id) delete plan.garage
       if (plan.sunspace?.wall === gone.id) delete plan.sunspace
+      if (plan.pergola?.wall === gone.id) delete plan.pergola
       i = -1
     }
   for (let i = 0; i < plan.pts.length && plan.pts.length > 4; i++) {

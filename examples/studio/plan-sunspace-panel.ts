@@ -2,12 +2,12 @@
 import type { Child } from './dom.ts'
 import { h } from './live.ts'
 import { L } from './i18n.ts'
-import { along, indexOf, inner, lengthOf, metres, outward, Refused } from './plan-house.ts'
+import { addBeside, wallChoice } from './plan-beside.ts'
+import { metres, Refused } from './plan-house.ts'
 import { button, choice, field, head } from './plan-panel.ts'
 import { remove } from './plan-pull.ts'
-import { attemptOwn, goTo, seen, tried, triedValue } from './plan-state.ts'
+import { attemptOwn, seen, tried, triedValue } from './plan-state.ts'
 import { behindSunspace, sunspaceFits, sunspaceHeight, sunspaceLimits, usualSunspace } from './plan-sunspace.ts'
-import { wallName } from './plan-words.ts'
 import type { Plan, Sunspace } from './plan-house.ts'
 import type { Own } from './own.ts'
 
@@ -16,54 +16,9 @@ const set = (patch: Partial<Sunspace>, placed = false): Own =>
     Object.assign(plan.sunspace!, patch)
     if (placed) delete plan.sunspace!.assumed
   }, true)
-/** The place on a wall nearest to its middle where no window is cut in two. */
-function standsOn(wall: string, w: number, d: number, assumed: boolean): Own {
-  const { plan } = seen(),
-    spare = Math.max(0, lengthOf(plan, indexOf(plan, wall)) - w),
-    places = Array.from({ length: Math.floor(spare * 10 + 1e-6) + 1 }, (_, i) => i / 10).sort(
-      (a, b) => Math.abs(a - spare / 2) - Math.abs(b - spare / 2)
-    )
-  let why: Refused | undefined
-  for (const at of places)
-    try {
-      return tried((_, next) => {
-        next.sunspace = { ...next.sunspace, wall, at, w, d }
-        if (assumed) next.sunspace.assumed = true
-        else delete next.sunspace.assumed
-      }, true)
-    } catch (error) {
-      if (!(error instanceof Refused)) throw error
-      why ??= error
-    }
-  throw why!
-}
 /** A sunspace against a wall, or against the one that looks most to the south. */
-export function addSunspace(wall?: string) {
-  const { plan, described } = seen(),
-    turn = (described.answers.front * Math.PI) / 180,
-    // The front looks down on the drawing, and `front` is counted clockwise from the south.
-    south = (i: number) => {
-      const [x, y] = outward(plan, i)
-      return -y * Math.cos(turn) + x * Math.sin(turn)
-    },
-    list = plan.walls
-      .map(({ id }, i) => ({ id, i }))
-      .filter(({ i }) => !plan.walls[i].joined && !inner(plan, i))
-      .sort((a, b) => south(b.i) - south(a.i)),
-    done = attemptOwn(() => {
-      let why: Refused | undefined
-      for (const id of wall ? [wall] : list.map(item => item.id))
-        for (const w of [usualSunspace.w, 5, 3, 6, 2, 7, 8])
-          try {
-            return standsOn(id, w, usualSunspace.d, true)
-          } catch (error) {
-            if (!(error instanceof Refused)) throw error
-            why ??= error
-          }
-      throw why!
-    })
-  if (done) goTo({ chosen: { kind: 'sunspace' }, upstairs: false })
-}
+export const addSunspace = (wall?: string) =>
+  addBeside('sunspace', [usualSunspace.w, 5, 3, 6, 2, 7, 8], usualSunspace.d, wall)
 export function sunspacePanel(plan: Plan): Child {
   const { answers } = seen().described,
     sunspace = plan.sunspace!,
@@ -86,17 +41,7 @@ export function sunspacePanel(plan: Plan): Child {
       )
   return [
     head(L('Véranda', 'Sunspace'), L('vitrée, non chauffée', 'glazed, unheated')),
-    choice(
-      'sunspace-wall',
-      L('Contre', 'Against'),
-      plan.walls.flatMap(({ id, joined }, i) =>
-        joined || Math.abs(along(plan, i)[0]) + Math.abs(along(plan, i)[1]) === 0
-          ? []
-          : [[id, wallName(plan, i)] as const]
-      ),
-      sunspace.wall,
-      (wall, place) => attemptOwn(() => standsOn(wall, sunspace.w, sunspace.d, false), place)
-    ),
+    wallChoice('sunspace', plan),
     field('sunspace-w', L('Le long du mur', 'Along the wall'), sunspace.w, 'm', number('w'), { guess }),
     field('sunspace-d', L('Profondeur', 'Depth'), sunspace.d, 'm', number('d'), { guess }),
     field(

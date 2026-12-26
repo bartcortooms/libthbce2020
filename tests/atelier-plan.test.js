@@ -25,6 +25,8 @@ import {
   walked
 } from '../examples/studio/plan-house.ts'
 import { inSlope } from '../examples/studio/own-glass.ts'
+import { pergolaTrouble } from '../examples/studio/plan-pergola.ts'
+import { describedMassing } from '../examples/studio/own-massing.ts'
 import { sunspaceTrouble } from '../examples/studio/plan-sunspace.ts'
 import { coveredBy, garageFacts, garageTrouble } from '../examples/studio/plan-garage.ts'
 import { insist, inRoof, place, settleOpenings, trouble } from '../examples/studio/plan-openings.ts'
@@ -859,6 +861,70 @@ describe('Ceiling fans', () => {
     expect(moving.dh.value).toBeLessThan(still.dh.value)
     expect(moving.bbio.value).toBe(still.bbio.value)
   })
+})
+
+describe('A pergola before the windows', () => {
+  const house = (pergola, openings = 'b0-300-240-215-0.w1-300-120-125-90') =>
+      `e1000k.n800k.w1000k.s800k_w35${pergola}_g${openings}`,
+    own = (...parts) => ({ storeys: 'one', plan: house(...parts) }),
+    figures = async (...parts) => {
+      const declared = declare(describedInputs(own(...parts))),
+        result = await simulate(compileShape(declared, teachingClimate(siteOf(declared))))
+      return ['bbio', 'dh', 'cepNr'].map(key => result[key].value)
+    },
+    why = (text, { joined = () => false, ceiling = 2.5 } = {}) => pergolaTrouble(readPlan(text), joined, ceiling)
+  it('is kept in the text of the plan', () => {
+    for (const text of ['_p0-200-500-300', '_p0-200-500-90.h240.s', '_p0-200-500-300.n~'])
+      expect(planText(readPlan(house(text)))).toBe(house(text))
+    // Which windows lie under it has to be known.
+    expect(() => readPlan('e1000k.n800k.w1000k.s800k_p0-200-500-300')).toThrow()
+    expect(() => readPlan(house('_p0-200-500-300.x'))).toThrow()
+  })
+  it('gives the library its place, and the picture what lies on it', () => {
+    const described = describedBy(describedInputs(own('_p0-200-500-300'))),
+      { shape } = described
+    expect(shape.pergolas).toMatchObject([
+      { sideId: 'front', level: 0, startM: 2, widthM: 5, depthM: 3, heightM: 2.5, cover: { kind: 'SLATS' } }
+    ])
+    expect(measureShape(shape).pergolas[0].windowIds).toHaveLength(1)
+    const massing = describedMassing(described)
+    expect(massing.pergola).toMatchObject({ height: 2.5, cover: 'slats' })
+    expect(massing.pergola.corners[1]).toEqual([2, -3])
+    // Nobody said what is on it.
+    expect(massing.guess.pergola).toBe(true)
+  })
+  it('is refused in words where it cannot be calculated', () => {
+    expect(why(house('_p0-200-500-300'))).toBeUndefined()
+    expect(why(house('_p0-400-500-300'))).toMatch(/en partie/)
+    expect(why(house('_p0-600-500-300'))).toMatch(/dépasserait/)
+    expect(why(house('_p0-200-500-300'), { joined: i => i === 0 })).toMatch(/voisine/)
+    expect(why(house('_c0-700-300-500_p0-200-600-300'))).toMatch(/garage/)
+    expect(why(house('_v0-200-500-300_p0-200-500-300'))).toMatch(/véranda/)
+    expect(why(house('_p0-200-500-300.h300'))).toMatch(/plus haut que 2,80/)
+    expect(why(house('_p0-200-500-300.h210'))).toMatch(/Une fenêtre monterait/)
+    const shaded = 'b0-300-240-215-0o80-30'
+    expect(why(house('_p0-200-500-300.f', shaded))).toMatch(/avancée/)
+    expect(why(house('_p0-200-500-300.s', shaded))).toBeUndefined()
+  })
+  it(
+    'counts a solid roof as the overhang that it is, and plants not counted as nothing',
+    { timeout: 90000 },
+    async () => {
+      const [none, solid, overhang, plants, slats] = await Promise.all([
+        figures(''),
+        figures('_p0-200-500-300.f'),
+        // 2.50 m less the 2.15 m of the window.
+        figures('', 'b0-300-240-215-0o300-35.w1-300-120-125-90'),
+        figures('_p0-200-500-300.n'),
+        figures('_p0-200-500-300.s')
+      ])
+      solid.forEach((value, i) => expect(value).toBeCloseTo(overhang[i], 6))
+      expect(plants).toEqual(none)
+      // It takes the sun of the winter and of the summer.
+      expect(slats[0]).toBeGreaterThan(none[0])
+      expect(slats[1]).toBeLessThan(none[1])
+    }
+  )
 })
 
 describe('Soil against a wall of a plan without other changes', () => {

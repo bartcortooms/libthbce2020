@@ -1,5 +1,5 @@
 // Pulling and nudging on the plan: walls, corners, openings and the north, by mouse, by finger and with the arrow keys.
-import { settleSunspace } from './plan-sunspace.ts'
+import { settleBeside } from './plan-sunspace.ts'
 import { draw, state } from './store.ts'
 import { along, cm, cutCorner, indexOf, lengthOf, outward, pullWall, Refused, sideOf } from './plan-house.ts'
 import { settleGarage } from './plan-garage.ts'
@@ -10,17 +10,16 @@ import { leastStep } from './plan-upper.ts'
 import { describedBy } from './own.ts'
 import type { Floor, Opening, XY } from './plan-house.ts'
 
-type Grab = 'wall' | 'corner' | 'opening' | 'garage' | 'sunspace' | 'north'
+/** What stands against a wall from outside. */
+type Against = 'garage' | 'sunspace' | 'pergola'
+type Grab = 'wall' | 'corner' | 'opening' | Against | 'north'
+const against = (kind: string): kind is Against => kind === 'garage' || kind === 'sunspace' || kind === 'pergola'
 const tenth = (value: number) => Math.round(value * 10) / 10
 export function choose(kind: Grab, id: string) {
   desk.refused = undefined
   desk.field = undefined
   desk.chosen =
-    kind === 'corner'
-      ? { kind, at: Number(id) }
-      : kind === 'north' || kind === 'garage' || kind === 'sunspace'
-        ? { kind }
-        : { kind, id }
+    kind === 'corner' ? { kind, at: Number(id) } : kind === 'north' || against(kind) ? { kind } : { kind, id }
 }
 /** Rooms under the slopes face a cardinal point; the plan of another house turns by five degrees. */
 const turnStep = () => (seen().described.answers.storeys === 'slopes' ? 90 : 5)
@@ -122,7 +121,7 @@ function pulledTo({ kind, id, from, plan }: Drag, to: XY) {
       keepOn(next, opening, roomNow())
     }, true)
   }
-  if (kind === 'garage' || kind === 'sunspace') {
+  if (against(kind)) {
     const { wall, at, w } = plan[kind]!,
       { i, u } = wallAt(plan, to, wall, (floor, k) => !floor.walls[k].joined),
       home = indexOf(plan, wall),
@@ -134,7 +133,7 @@ function pulledTo({ kind, id, from, plan }: Drag, to: XY) {
       Object.assign(item, { wall: next.walls[i].id, at: tenth(u - grip) })
       delete item.assumed
       settleGarage(next)
-      settleSunspace(next)
+      settleBeside(next)
     })
   }
   const [dx, dy] = [to[0] - from[0], to[1] - from[1]],
@@ -155,13 +154,13 @@ export function cut(at: number) {
     // A window over the corner that goes has no place left: it moves onto the wall that it is nearest to.
     for (const opening of plan.openings) keepOn(plan, opening, roomNow())
     settleGarage(plan)
-    settleSunspace(plan)
+    settleBeside(plan)
   })
 }
 export function remove(kind: string, id: string) {
   if (kind === 'corner') return void cut(Number(id))
   desk.chosen = undefined
-  if (kind === 'garage' || kind === 'sunspace')
+  if (against(kind))
     change((_, plan) => {
       delete plan[kind]
     })
@@ -200,11 +199,11 @@ function nudge(kind: Grab, id: string, dx: number, dy: number) {
       { pitch } = roomNow()
     item.sill = cm(item.sill - (dx * nx + dy * ny) * Math.tan((pitch * Math.PI) / 180))
   }
-  if ((kind === 'garage' || kind === 'sunspace') && plan[kind])
+  if (against(kind) && plan[kind])
     change((_, next) => {
       slide(next[kind]!)
       settleGarage(next)
-      settleSunspace(next)
+      settleBeside(next)
     })
   if (kind === 'opening')
     changeOpenings(next => {

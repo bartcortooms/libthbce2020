@@ -382,7 +382,8 @@ function firstQuestions(described: Described) {
       wrong('storeys')
     ),
     plan?.garage ? answered(L('Garage', 'Garage'), garageLine(plan.garage)) : null,
-    plan?.sunspace ? answered(L('Véranda', 'Sunspace'), garageLine(plan.sunspace)) : null
+    plan?.sunspace ? answered(L('Véranda', 'Sunspace'), garageLine(plan.sunspace)) : null,
+    plan?.pergola ? answered('Pergola', garageLine(plan.pergola)) : null
   ]
 }
 

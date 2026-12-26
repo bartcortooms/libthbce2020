@@ -8,6 +8,7 @@ import { state } from './store.ts'
 import { backOf, onCompass } from './own.ts'
 import { shifted, shiftKey, shiftQuestion, wayChoice } from './own-neighbour.ts'
 import { addGarage, garagePanel } from './plan-garage-panel.ts'
+import { addPergola, pergolaPanel } from './plan-pergola-panel.ts'
 import { addSunspace, sunspacePanel } from './plan-sunspace-panel.ts'
 import {
   indexOf,
@@ -364,6 +365,26 @@ function shiftOf(plan: Floor, i: number) {
     way && h('div.planLine', h('span'), way)
   ]
 }
+/** What can be put against this wall: one of each in the whole house. */
+function besideHere(id: string, soil: boolean) {
+  const { garage, sunspace, pergola } = seen().plan
+  return [
+    garage
+      ? null
+      : button(L('Garage contre ce mur', 'Garage against this wall'), 'garage-here', () => addGarage(id), 'link'),
+    sunspace || soil
+      ? null
+      : button(
+          L('Véranda contre ce mur', 'Sunspace against this wall'),
+          'sunspace-here',
+          () => addSunspace(id),
+          'link'
+        ),
+    pergola
+      ? null
+      : button(L('Pergola contre ce mur', 'Pergola against this wall'), 'pergola-here', () => addPergola(id), 'link')
+  ]
+}
 function wallPanel(plan: Floor, i: number) {
   const { answers, own } = seen().described,
     { id, joined, soil } = plan.walls[i],
@@ -402,17 +423,7 @@ function wallPanel(plan: Floor, i: number) {
             () => answerHere({ [sideOf(plan, i) + 'Beside']: joined ? 'open' : 'joined' } as Partial<Own>),
             'link'
           ),
-      desk.upstairs || joined || seen().plan.garage
-        ? null
-        : button(L('Garage contre ce mur', 'Garage against this wall'), 'garage-here', () => addGarage(id), 'link'),
-      desk.upstairs || joined || soil || seen().plan.sunspace
-        ? null
-        : button(
-            L('Véranda contre ce mur', 'Sunspace against this wall'),
-            'sunspace-here',
-            () => addSunspace(id),
-            'link'
-          ),
+      desk.upstairs || joined ? null : besideHere(id, Boolean(soil)),
       desk.upstairs || joined || soil
         ? null
         : button(
@@ -551,6 +562,19 @@ const sunspaceLine = ({ sunspace }: Plan) =>
         )
       : button(L('Ajouter', 'Add'), 'sunspace-add', () => addSunspace())
   )
+const pergolaLine = ({ pergola }: Plan) =>
+  h(
+    'div.planLine',
+    h('span', h('b', 'Pergola'), L(', devant des fenêtres', ', before windows')),
+    pergola
+      ? button(
+          `${metres(pergola.w)} × ${metres(pergola.d)} m`,
+          'pergola-open',
+          () => goTo({ chosen: { kind: 'pergola' } }),
+          pergola.assumed ? 'setting.guess' : 'setting'
+        )
+      : button(L('Ajouter', 'Add'), 'pergola-add', () => addPergola())
+  )
 /** One thickness for the whole house. It says nothing of the insulation, which has its own question. */
 const thickLine = (plan: Plan) =>
   field(
@@ -580,6 +604,7 @@ function wholePanel(plan: Plan) {
     brief ? null : frontLine(),
     garageLine(plan),
     sunspaceLine(plan),
+    pergolaLine(plan),
     thickLine(plan),
     guesses
       ? h(
@@ -609,6 +634,7 @@ export function panel(): Child {
   if (chosen?.kind === 'corner' && floor.pts[chosen.at]) return cornerPanel(floor, chosen.at)
   if (chosen?.kind === 'garage' && plan.garage) return garagePanel(plan)
   if (chosen?.kind === 'sunspace' && plan.sunspace) return sunspacePanel(plan)
+  if (chosen?.kind === 'pergola' && plan.pergola) return pergolaPanel(plan)
   if (wall >= 0) return wallPanel(floor, wall)
   return desk.upstairs ? upperPanel(state.inputs.roof) : wholePanel(plan)
 }

@@ -1,12 +1,13 @@
 // The described house seen from above, beside the questions: its outline, its windows, what stands around it and the
 // north. It is drawn from the answers at once, while the picture of the page waits for its year.
+import { pergolaCorners } from './plan-pergola.ts'
 import { sunspaceCorners } from './plan-sunspace.ts'
 import { s } from './dom.ts'
 import { L, n } from './i18n.ts'
 import { joinedSpan, sideNames, type SideName } from './own.ts'
 import { describedMassing } from './own-massing.ts'
 import { cornersOf } from './plan-garage.ts'
-import { boxOf, type XY } from './plan-house.ts'
+import { boxOf, type Plan, type XY } from './plan-house.ts'
 import type { ShapePoint } from '../../dist/index.js'
 import type { Described } from './own.ts'
 
@@ -22,14 +23,25 @@ export const sideWords = (): Record<SideName, string> => ({
 })
 type Openings = Described['shape']['levels'][0]['openings']
 type HouseSides = Described['shape']['sides']
+/** The garage, the sunspace and the pergola of a drawn house, each with the name of its style. */
+const standingBy = (plan: Plan) =>
+  (
+    [
+      ['garage', cornersOf],
+      ['sunspace', sunspaceCorners],
+      ['pergola', pergolaCorners]
+    ] as const
+  ).flatMap(([name, cornersIn]) => {
+    const corners = cornersIn(plan)
+    return corners ? [{ kind: name + (plan[name]?.assumed ? '.guess' : ''), corners }] : []
+  })
 export function planOf(described: Described) {
   const { answers, shape, plan } = described,
     { width, depth, front } = answers,
     // Only a drawn house has parts of its own that are known or assumed.
     guess = describedMassing(described).guess,
     bays = shape.levels.flatMap(({ openings }) => openings),
-    garage = plan && cornersOf(plan),
-    sunspace = plan && sunspaceCorners(plan),
+    beside = plan ? standingBy(plan) : [],
     walls: XY[] = [
       [0, 0],
       [width, depth]
@@ -38,7 +50,7 @@ export function planOf(described: Described) {
     shifted = sideNames
       .filter(name => answers[`${name}Beside`] === 'joined' && answers[`${name}Shift`])
       .flatMap(name => joinedSpan(answers, name, walls).map((at): XY => (name === 'left' || name === 'right' ? [0, at] : [at, 0]))), // prettier-ignore
-    box = boxOf([...walls, ...shifted, ...(garage ?? []), ...(sunspace ?? [])]),
+    box = boxOf([...walls, ...shifted, ...beside.flatMap(({ corners }) => corners)]),
     k = Math.min(room.w / (box.x1 - box.x0), room.h / (box.y1 - box.y0)),
     x = (value: number) => W / 2 + (value - (box.x0 + box.x1) / 2) * k,
     y = (value: number) => H / 2 - (value - (box.y0 + box.y1) / 2) * k,
@@ -80,8 +92,7 @@ export function planOf(described: Described) {
     parts.push(
       s('polygon.' + kind, { points: corners.map(([a, b]) => x(a).toFixed(1) + ',' + y(b).toFixed(1)).join(' ') })
     )
-  if (garage) polygon(plan?.garage?.assumed ? 'garage.guess' : 'garage', garage as (readonly number[])[])
-  if (sunspace) polygon(plan?.sunspace?.assumed ? 'sunspace.guess' : 'sunspace', sunspace as (readonly number[])[])
+  for (const { kind, corners } of beside) polygon(kind, corners as (readonly number[])[])
   const storey = (outline: ShapePoint[], sides: HouseSides, openings: Openings, kind: string, first = 0) => {
     polygon(
       kind,

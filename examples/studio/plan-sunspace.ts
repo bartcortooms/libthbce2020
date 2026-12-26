@@ -19,13 +19,15 @@ export const sunspaceHeight = ({ height }: Sunspace, ceiling: number) =>
 export const frontOf = (height: number, depth: number) => height - depth * Math.tan((sunspacePitch * Math.PI) / 180)
 export const sunspaceCorners = (floor: Floor) => placedOn(floor, floor.sunspace)
 
-/** The sunspace stays before its wall, and never goes past its ends. */
-export function settleSunspace(floor: Floor) {
-  const { sunspace } = floor
-  if (!sunspace) return
-  const i = indexOf(floor, sunspace.wall)
-  if (i < 0) return void delete floor.sunspace
-  sunspace.at = cm(Math.max(0, Math.min(sunspace.at, lengthOf(floor, i) - sunspace.w)))
+/** The sunspace and the pergola stay before their wall, and never go past its ends. */
+export function settleBeside(floor: Floor, guessedOnly = false) {
+  for (const kind of ['sunspace', 'pergola'] as const) {
+    const item = floor[kind]
+    if (!item || (guessedOnly && !item.assumed)) continue
+    const i = indexOf(floor, item.wall)
+    if (i < 0) delete floor[kind]
+    else item.at = cm(Math.max(0, Math.min(item.at, lengthOf(floor, i) - item.w)))
+  }
 }
 /** Whether an opening of the ground floor has the sunspace before it, wholly or for a part. */
 const before = ({ sunspace }: Floor, { wall, at, w, level }: Opening) =>

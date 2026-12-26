@@ -1,6 +1,7 @@
 // The scale model as flat pieces of card in metres: x runs east, y north and z up, before the house is turned on its plot.
 // Every piece says which part of the heat balance it belongs to, and looks outwards. model-view.ts lights and draws them.
 import { frameOf } from './sunspace-frame.ts'
+import { pergolaFrame } from './pergola-frame.ts'
 import { blocksOf } from './shades.ts'
 import {
   EAVES,
@@ -534,6 +535,17 @@ function putSunspace(bench: Bench, { sunspace, guess }: Massing) {
     bench.add(undefined, 'frame', points, ways[i], { holes, ...(guess?.sunspace ? { guess: true } : {}) })
   )
 }
+/** A pergola: its cover, its beams and its posts. */
+function putPergola(bench: Bench, { pergola, guess }: Massing) {
+  const [a, b, , d] = pergola!.corners,
+    away: Vec = [b[0] - a[0], b[1] - a[1], 0],
+    left: Vec = [a[0] - d[0], a[1] - d[1], 0],
+    right = left.map(value => -value) as Vec,
+    ways = [up, left, right, away, left, away, right, away]
+  pergolaFrame(pergola!, -PLINTH_DEPTH).forEach(({ points, holes }, i) =>
+    bench.add(undefined, 'frame', points, ways[i], { holes, ...(guess?.pergola ? { guess: true } : {}) })
+  )
+}
 /** The ground against the walls. */
 function putSoil(bench: Bench, { soil = [] }: Massing) {
   for (const { points, facing } of soil.flatMap(strip => banksOf(strip, -PLINTH_DEPTH)))
@@ -565,6 +577,7 @@ export function modelOf(massing: Massing): Model {
   } else putRoof(bench, massing, 0)
   if (garage) putGarage(bench, massing)
   if (massing.sunspace) putSunspace(bench, massing)
+  if (massing.pergola) putPergola(bench, massing)
   putSoil(bench, massing)
   const [xs, ys] = [0, 1].map(axis => footprint.map(point => point[axis])),
     centre: Point = [(Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...ys) + Math.max(...ys)) / 2],
