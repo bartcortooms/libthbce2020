@@ -1082,8 +1082,9 @@ p.account { font-size: var(--t-small); color: var(--soft); margin-bottom: 10px; 
 /* A phone: the house and its variants in one row that moves under the finger. The table is always at its end. */
 @media (max-width: 959px) {
   .stageTop:has(> .variants) { flex-wrap: wrap; align-items: center; gap: 6px 8px; } .stageTop:has(> .variants) .stageSwitches { flex-basis: 100%; }
-  .variants { margin: 0; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; } .variants > button { min-height: 40px; max-width: 200px; } .stageTop > .compare { flex: none; min-height: 40px; padding: 2px 12px; border-radius: var(--r-2); color: var(--accent); font-size: var(--t-small); font-weight: 500; box-shadow: inset 0 0 0 1px var(--edge); } .stageTop > .compare[aria-pressed="true"] { background: var(--accent); color: var(--paper); } .variants > .another { min-width: 40px; justify-content: center; }
+  .variants { margin: 0; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; } .variants > button { min-height: 44px; max-width: 200px; } .stageTop > .compare { flex: none; min-height: 44px; padding: 2px 12px; border-radius: var(--r-2); color: var(--accent); font-size: var(--t-small); font-weight: 500; box-shadow: inset 0 0 0 1px var(--edge); } .stageTop > .compare[aria-pressed="true"] { background: var(--accent); color: var(--paper); } .variants > .another { min-width: 40px; justify-content: center; }
   [data-sheet="house"] .stageTop:has(> .variants) .stageSwitches { display: none; } #image:has(> .gone) .stageSwitches { display: none; }
+  .variantBox li button { width: 44px; height: 44px; } .variantBox li .apart { width: auto; } .variantBox .changeActs .second, .variantHead summary, .naming .second { min-height: 44px; min-width: 44px; } .variantHead summary { display: grid; place-items: center; } .where .link, .houses > .correct { min-height: 44px; }
 }
 /* Over the settings of the example: the way to its plan. */
 .exampleActs { margin: 0 0 14px; }

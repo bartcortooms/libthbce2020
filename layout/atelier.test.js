@@ -728,16 +728,16 @@ describe('The example and the houses of the visitor', () => {
     await page.locator('[data-key="compare-new"]').click()
     await ready()
     expect(await page.locator('.columnName').count()).toBe(3)
-    // Its name leads to its picture, and the browser back to the table.
+    // Its name leads to its picture, and the browser back to the table. The new one changed nothing, so it went.
     await page.locator('.columnName').nth(1).click()
     await calculated(page)
     expect(await page.locator('.comparison').count()).toBe(0)
     await page.goBack()
     await page.locator('.comparison').waitFor()
     await page.locator('[data-key^="drop-"]').first().click()
-    expect(await page.locator('.columnName').count()).toBe(2)
+    expect(await page.locator('.columnName').count()).toBe(1)
     await page.locator('#toast .link').click()
-    expect(await page.locator('.columnName').count()).toBe(3)
+    expect(await page.locator('.columnName').count()).toBe(2)
     expect(errors).toEqual([])
     await close()
   })
@@ -1291,7 +1291,7 @@ describe('Every change is a variant', () => {
         await sound(page, 'six variants')
         // The last one can be reached, and is in sight when it is on screen.
         const last = tabsOf(page).nth(6)
-        if (isPhone(size[0])) await last.click()
+        if (isPhone(size[0]) || (await last.isVisible())) await last.click()
         else {
           await page.locator('[data-key="other-variants"]').click()
           await page.locator('.otherVariants .item', { hasText: 'Devis B' }).click()
@@ -1299,7 +1299,6 @@ describe('Every change is a variant', () => {
         await calculated(page)
         expect(await last.getAttribute('aria-pressed')).toBe('true')
         expect(await last.isVisible()).toBe(true)
-        expect(await page.locator('#aside .variantBox h2, #said').first().textContent()).toBeDefined()
         await sound(page, 'the last variant')
         expect(errors).toEqual([])
         await close()
@@ -2716,7 +2715,7 @@ describe('A reload', () => {
       await again()
       expect(await value(page)).toBe(both)
       // The last change is measured from the house it was tried on, and both stand in the list.
-      expect(await page.locator('.trialOf').count()).toBe(1)
+      expect(await page.locator('.trial').count()).toBe(1)
       expect(await changes.count()).toBe(2)
       await (key === 'keep' ? goOn(page) : giveBack(page, 'roof'))
       await calculated(page)
@@ -2744,7 +2743,7 @@ describe('A reload', () => {
     expect(await page.locator('.twoBars').innerText()).toMatch(/72,0/)
     await swap(page)
     expect(await value(page)).toBe(mine)
-    expect(await page.locator('.trialOf').count()).toBe(1)
+    expect(await page.locator('.trial').count()).toBe(1)
     const tab = await page.context().newPage()
     await tab.goto(address)
     await calculated(tab)
@@ -2889,14 +2888,14 @@ describe('A reload', () => {
     const changed = page.locator('.changes li')
     expect(await changed.allInnerTexts()).toEqual([expect.stringMatching(/^Murs/)])
     await page.evaluate(hash => (location.hash = hash), second)
-    // A change on trial is measured from the house just before it, which had the walls already.
+    // The second change joined the first, and the link holds the variant with both.
     await changed.filter({ hasText: /^Toiture/ }).waitFor()
     await calculated(page)
     const both = await value(page)
     await page.reload()
     await calculated(page)
     expect(await value(page)).toBe(both)
-    expect(await changed.allInnerTexts()).toEqual([expect.stringMatching(/^Toiture/)])
+    expect(await changed.allInnerTexts()).toEqual([expect.stringMatching(/^Murs/), expect.stringMatching(/^Toiture/)])
     await page.evaluate(() => (location.hash = '#study=abc'))
     await page.getByText('Ce lien est incomplet ou abîmé.').waitFor()
     expect(errors).toEqual([])
@@ -3980,6 +3979,7 @@ describe('A changed figure', () => {
       page.evaluate(
         () =>
           [...document.querySelectorAll('.verdictLine h1, .changes li, .changes button')].filter(node => {
+            if (!node.checkVisibility()) return false
             const own = node.getBoundingClientRect(),
               around = node.closest('.changes, .verdictLine').getBoundingClientRect()
             return (

@@ -8,7 +8,7 @@ import { forget } from './history.ts'
 import { merged } from './merge.ts'
 import { isDeclaration, isDescribed } from './house-kind.ts'
 import { dropYear, keepYear } from './kept-year.ts'
-import { draw, firstHouse, opening, state } from './store.ts'
+import { draw, firstHouse, opening, stale, state } from './store.ts'
 import { firstOf, gathered, newId } from './variants.ts'
 import { contentOf } from './rsee.ts'
 import { jsonOf } from './study-read.ts'
@@ -329,8 +329,8 @@ function keep(): Pick<typeof state, 'unkept' | 'unsafe'> {
       dropYear()
       sessionStorage.setItem(key, text)
     }
-    // A house on trial comes back as a question, on the house before it.
-    void keepYear(state.run)
+    // While the next year is on its way, the one on screen is that of the house before.
+    if (!stale()) void keepYear(state.run)
     return { unkept: unsafe.length ? 'tab' : '', unsafe }
   } catch {
     // An older copy would bring back a house that has changed since.
