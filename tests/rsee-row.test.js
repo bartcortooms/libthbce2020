@@ -107,8 +107,8 @@ describe('flats with the same equipment', () => {
     expect(taps(shared('<nb_dist_2nd_e>1<', '<nb_dist_2nd_e>1<')).secondary.heatedPipeLength).toBe(4)
     expect(taps(shared('<nb_dist_2nd_e>1<', '<nb_dist_2nd_e>2<')).secondary.heatedPipeLength).toBe(8)
     // Default: 6 m for 80 m², so 7.5 m for 100 m². With halls and stairs, 230 m² of useful area make 8.625 m in each flat.
-    expect(taps(shared('<delta_lvc>1<', '<delta_lvc>0<')).secondary.heatedPipeLength).toBeCloseTo(7.5, 12)
-    const useful = importRseeSummer(replaced(replaced(row(2, 2), /<delta_lvc>1</g, '<delta_lvc>0<'), '<SU>0<', '<SU>230<'))
+    expect(taps(shared('<delta_lvc>0<', '<delta_lvc>1<')).secondary.heatedPipeLength).toBeCloseTo(7.5, 12)
+    const useful = importRseeSummer(replaced(replaced(row(2, 2), /<delta_lvc>0</g, '<delta_lvc>1<'), '<SU>0<', '<SU>230<'))
     expect(taps(useful).secondary.heatedPipeLength).toBeCloseTo(8.625, 12)
     expect(codes(shared('<nb_lgt_gr_em_e>2<', '<nb_lgt_gr_em_e>1<').blockers)).toEqual(['HOT_WATER_VALUES'])
   })
