@@ -178,7 +178,7 @@ if (declaration) {
 | Element | Treatment |
 | --- | --- |
 | Several homes described together | Calculated as their mean home when all have the same equipment ([AMB-177](choices-equipment.md) for houses, [AMB-180](choices-equipment.md) for flats). DH, Cep and the use per m² are those of the building. Homes may differ in floor area, taps and hot-water pipes, which are averaged exactly ([AMB-187](choices-equipment.md)) |
-| One mechanical extract system | Kept, with an outlet for each home or one for all: airflows, overrun coefficient of the technical assessment (Tableau 58), duct area and share of leakage, fan powers |
+| Mechanical extraction | Kept, with any number of units and outlets in a group of several homes. When they differ, every home has their mean, which gives the results of the building exactly ([AMB-189](choices-comfort.md)): airflows, overrun coefficient of the technical assessment (Tableau 58), duct area and share of leakage, fan powers |
 | Flats | The rules for flats apply: [what differs from a house](collective.md#summer-comfort-and-energy-of-equal-flats). Ducts left at the default have 0.05 m² for each m³/h of the peak flow (Eq. 424). One record of taps may serve all flats |
 | Hours at the high airflow | 14 a week, the default of Tableau 57, when the file gives none |
 | Leakage class of the ducts | Read in the order of Tableau 59: 0 to 3 for A, B, C and the default. The file does not document its codes |
@@ -194,7 +194,7 @@ if (declaration) {
 
 The represented services are `OTHER` in `actualEquipment` and are listed under `deviations` of the scenario. The declaration has no Th-C part, so asking it for Cep gives no figure.
 
-The blockers are: automatic shutters without their settings (`AUTOMATIC_SETTINGS`), other protections (`PROTECTION`, `MANUAL_ROLLER_BLIND`), `AUTOMATIC_OPENING`, `CEILING_FANS`, `UNRECOGNISED_CONTENT`, ventilation outside the table above (`VENTILATION_SYSTEM` for another kind, `VENTILATION_UNITS` for several units or outlets that differ or are not one for each home, `VENTILATION_VALUES`, `OVERRUN_CODE`, `AIR_INLET_TYPE`), `INERTIA_VALUES`, and hot water which does not come from one heat-pump tank or one gas condensing boiler in the heated volume for each home (`HOT_WATER_SYSTEM`, `HOT_WATER_VALUES`, `BOILER_VALUES`). What `importRsee` refuses is refused here too.
+The blockers are: automatic shutters without their settings (`AUTOMATIC_SETTINGS`), other protections (`PROTECTION`, `MANUAL_ROLLER_BLIND`), `AUTOMATIC_OPENING`, `CEILING_FANS`, `UNRECOGNISED_CONTENT`, ventilation outside the table above (`VENTILATION_SYSTEM` for another kind, `VENTILATION_UNITS` for several units or outlets in one home, `VENTILATION_VALUES`, `OVERRUN_CODE`, `AIR_INLET_TYPE`), `INERTIA_VALUES`, and hot water which does not come from one heat-pump tank or one gas condensing boiler in the heated volume for each home (`HOT_WATER_SYSTEM`, `HOT_WATER_VALUES`, `BOILER_VALUES`). What `importRsee` refuses is refused here too.
 
 ## Import the installation, for Cep
 
@@ -228,7 +228,7 @@ The options are those of `importRsee`, and `permitDepositDate` for a file which 
 | Lighting | That of the method for a dwelling, 1 W/m², whatever the file writes |
 | Car parks of the project | Kept: places, levels, use, power of the light, hours of presence detection, fans (§§10.3 and 10.4, AMB-091 and AMB-092). Hours of detection for a part of the day are named as assumed: files print less light than such hours give. The house carries the part of its floor area in that of all zones of the project |
 
-The blockers are those of `importRseeSummer` and: `PERMIT_DATE`, `LATER_ENVELOPE` (a permit from May 2026), `AIR_CONDITIONED` (cooling other than by such units), `HEATING_SYSTEM`, `HEATING_EMITTERS`, `HEATING_CIRCUIT`, `HEATING_PROGRAMME`, `HEAT_PUMP_VALUES`, `WATER_HEATER_VALUES`, `TANK_CONTROL`, `HOT_WATER_NETWORK`, `ELECTRICITY_PRODUCTION`, `SHARED_SERVICES`, `CAR_PARK_VALUES`, `PROJECT_AREAS` and `EQUIPMENT_VALUES`.
+The blockers are those of `importRseeSummer` and: `PERMIT_DATE`, `LATER_ENVELOPE` (a permit from May 2026), `AIR_CONDITIONED` (cooling other than by such units), `HEATING_SYSTEM`, `HEATING_EMITTERS`, `HEATING_CIRCUIT`, `HEATING_PROGRAMME`, `HEAT_PUMP_VALUES`, `WATER_HEATER_VALUES`, `EXTRACTED_AIR_UNITS`, `TANK_CONTROL`, `HOT_WATER_NETWORK`, `ELECTRICITY_PRODUCTION`, `SHARED_SERVICES`, `CAR_PARK_VALUES`, `PROJECT_AREAS` and `EQUIPMENT_VALUES`.
 
 **What the project shares.** The method spreads the light and the fans of a car park over every zone of the project by floor area. The file must therefore give the use and the area of each zone, also of the buildings which are not imported. When one is missing, every house of the project gets the blocker `PROJECT_AREAS`. Lifts and escalators are not calculated: a house in a building with one gets `SHARED_SERVICES`. No real study with a ventilated car park has been set beside the result, and the report says so for such a file.
 

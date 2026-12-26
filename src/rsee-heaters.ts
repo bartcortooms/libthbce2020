@@ -79,6 +79,15 @@ function extractedAirOf({ records, approximated }: Reading, air: XmlNode) {
   return { outsideDuctResistanceM2KPerW: resistance, ductAmbientReductionFactor: b, lowestOutletC: lowest }
 }
 
+/**
+ * The machine cools the air of its own unit down to a limit, and the mean of several units would reach it in other hours. The heat which
+ * the ducts of one unit lose follows their area and insulation, which are added up only when all have the same class and resistance.
+ */
+function oneExtraction(records: Records) {
+  const mouths = records.list(records.group, 'Bouche_Conduit_Collection', 'Bouche_Conduit'), same = (name: string) => new Set(mouths.map(item => records.number(item, name))).size === 1
+  return records.list(records.zone, 'Ventilation_Mecanique_Collection', 'Ventilation_Mecanique').length === 1 && same('Classe_Etancheite') && same('R_rep')
+}
+
 /** One measured pair at the pivot, or no measurement at all. */
 function performanceOf(records: Records, machine: XmlNode, { field, column }: typeof airs[1 | 2]) {
   const status = records.number(machine, 'Statut_Donnee')
@@ -103,6 +112,7 @@ export function waterHeaterOf(reading: Reading, generation: XmlNode, { id }: Nam
   const { records, mapped, approximated, blockers } = reading, found = machineOf(records, generation)
   if (!found) return void blockers.add('HEATING_SYSTEM')
   const { tank, machine, kind, air } = found, control = tankControlOf(reading, tank, id)
+  if (kind.source === 3 && !oneExtraction(records)) return void blockers.add('EXTRACTED_AIR_UNITS')
   const performance = performanceOf(records, machine, kind), limits = limitsOf(records, machine, ''), idleRatio = auxiliariesOf(reading, machine, '')
   const extractedAir = kind.source === 3 ? extractedAirOf(reading, air) : undefined
   // A compressor that only runs or stands still, and a machine that adds no fan to that of the ventilation.
