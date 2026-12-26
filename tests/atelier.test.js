@@ -102,7 +102,7 @@ import {
 } from '../examples/studio/store.ts'
 import { zones, siteOfZone, withHeatwave, openYears } from '../examples/studio/weather.ts'
 import { withSun } from '../examples/weather/sun.ts'
-import { compute, halt, listen } from '../examples/studio/worker.ts'
+import { compute, halt, listen, recall, recognize } from '../examples/studio/worker.ts'
 import { hottest } from '../examples/studio/lanes.ts'
 import { daysIn, legal, lengthOf, rowOf, rowsIn, startOf, sum } from '../examples/studio/tools.ts'
 import { curvesOf, tooHot } from '../examples/studio/curves.ts'
@@ -1796,6 +1796,27 @@ describe('Waiting for a year', () => {
     }
   })
 
+  it('keeps twenty years, ten on a phone, and lets go of the one not looked at for the longest', () => {
+    const year = wall => ({ inputs: { ...defaults, wall }, files: {}, report: {}, curves: {} }),
+      kept = walls => walls.filter(wall => recall({ ...defaults, wall }))
+    try {
+      for (const [small, most, from] of [
+        [false, 20, 1],
+        [true, 10, 2]
+      ]) {
+        device({ hardwareConcurrency: 8 }, small)
+        const walls = Array.from({ length: most }, (_, i) => from + i / 100)
+        walls.forEach(wall => recognize(year(wall)))
+        // The oldest is looked at again, so the next to go is the second.
+        expect(recall({ ...defaults, wall: walls[0] })).toBeDefined()
+        recognize(year(from + 0.5))
+        expect(kept(walls)).toEqual(walls.filter((_, i) => i !== 1))
+      }
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
+
   it('knows Bbio, then DH, while the year is on its way, for that house alone', async () => {
     const made = engine(),
       house = { ...defaults, ...packages.electric, wall: 0.27 },
@@ -1826,6 +1847,7 @@ describe('Waiting for a year', () => {
   it('does not start a year again when it is asked for while on its way', async () => {
     const made = engine(),
       got = []
+    device()
     listen({ progress() {}, failed: message => got.push(message), missing() {}, day() {}, ready() {} })
     try {
       const first = compute({ ...defaults, ...packages.electric }, {}, () => got.push('first'))

@@ -7,6 +7,7 @@ import { declare, siteOfDeclaration } from './model.ts'
 import { figuresOf } from './figures.ts'
 import { makeUpOf } from './make-up.ts'
 import { remember } from './results.ts'
+import { spareWorkers } from './screen.ts'
 import { L } from './i18n.ts'
 import { openYears } from './weather.ts'
 import { plainCsv, sourceOf } from './weather-file.ts'
@@ -54,20 +55,29 @@ let worker: Worker | undefined,
   wanted: Wanted | undefined
 const days = new Map<number, HourRecord[]>(),
   pending = new Set<number>()
-// The last few houses stay in memory, so going back to one of them is immediate.
+// Years stay in memory, so going back to one is immediate. Each takes some 3 MB. The first is the one looked at last.
 const recent: { name: string; run: Run }[] = []
+const most = () => (spareWorkers() > 1 ? 20 : 10)
+function put(name: string, run: Run) {
+  const at = recent.findIndex(item => item.name === name)
+  if (at >= 0) recent.splice(at, 1)
+  recent.unshift({ name, run })
+  recent.length = Math.min(recent.length, most())
+}
 /** The same settings give the same name in whatever order they stand: a house that was read back has another. */
 const nameOf = (inputs: Inputs) =>
   inputs.climate === 'csv' ? undefined : JSON.stringify(Object.entries(inputs).sort(([a], [b]) => (a < b ? -1 : 1)))
 export const recall = (inputs: Inputs) => {
-  const name = nameOf(inputs)
-  return name && recent.find(item => item.name === name)?.run
+  const name = nameOf(inputs),
+    run = name && recent.find(item => item.name === name)?.run
+  if (name && run) put(name, run)
+  return run
 }
 
 /** A year that was calculated elsewhere joins those in memory. Its hours are calculated again when they are asked for. */
 export function recognize(run: Run) {
   const name = nameOf(run.inputs)
-  if (name && !recall(run.inputs)) recent.push({ name, run })
+  if (name && !recall(run.inputs)) put(name, run)
 }
 
 function stop() {
@@ -122,10 +132,7 @@ function engine(): Worker {
       else {
         held = { ...made, shell: data.shell, report: data.report, curves: data.curves }
         const name = nameOf(held.inputs)
-        if (name) {
-          recent.unshift({ name, run: held })
-          recent.length = Math.min(recent.length, 6)
-        }
+        if (name) put(name, held)
         remember(held.inputs, { ...figuresOf(held.report), makeUp: makeUpOf(held.report) }, held.files)
       }
       days.clear()
