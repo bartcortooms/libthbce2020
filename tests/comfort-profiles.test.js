@@ -59,8 +59,8 @@ describe('summer comparison profiles', () => {
     // §5.18, Eq. 298. Only the south-facing quarter sees direct beam.
     // The diffuse and reflected limbs are 100/2 and (600/2+100) × .2/2.
     expect(gains().solar).toBeCloseTo(10 * 0.02 * (600 * Math.cos(Math.PI / 6) / 4 + 50 + 40), 10)
-    // Under the hypothesis the shortwave limb uses 600 × sin(30°) + 100 and Sf-c.
-    expect(gains(hypothesis).solar).toBeCloseTo(10 * 0.01 * 400, 10)
+    // Under the hypothesis the shortwave limb uses 600 × sin(30°) + 100, still with Sf-e (Eq. 303).
+    expect(gains(hypothesis).solar).toBeCloseTo(10 * 0.02 * 400, 10)
     expect(gains(hypothesis).coldSky).toBe(0)
     expect(() => gains('other edition')).toThrow(/hypothesis/)
     delete bridge.radiation.sfE
@@ -142,7 +142,7 @@ describe('summer comparison profiles', () => {
     expect(solar.dh.detail.calculationBasis.profile).toBe(solarOnly)
     expect(full.dh.detail.calculationBasis).toMatchObject({ kind: 'OWN_HYPOTHESES', profile: every })
     const ids = report => report.dh.detail.calculationBasis.rules.map(rule => rule.id)
-    const sun = ['OPAQUE_WINTER_FACTOR', 'BRIDGE_WINTER_FACTOR', 'BRIDGE_HORIZONTAL_SUN']
+    const sun = ['OPAQUE_WINTER_FACTOR', 'BRIDGE_HORIZONTAL_SUN']
     expect(ids(solar)).toEqual(sun)
     expect(ids(full)).toEqual([...sun, 'DOUBLE_FLOW_AIR_MASS', 'EXTRACT_AIR_DENSITY', 'TANK_ROOM_20C'])
     // Each rule is labelled as ours and stands beside the published one, in the report and in its explanation.

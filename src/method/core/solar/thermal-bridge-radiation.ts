@@ -306,7 +306,6 @@ function calculateBridgeRadiationForCondition(
   const solarSurfaces = horizontalHypothesis
     ? [{ length: bridge.length, azimuth: 0, tilt: 0 }]
     : surfaces;
-  if (horizontalHypothesis) surfaceFactor = sfC;
   let solar = 0;
   let coldSky = 0;
   // Explicit non-solar-buffer zeros are source routing, not missing-data defaults.

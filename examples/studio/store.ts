@@ -72,7 +72,9 @@ export const state: State = {
   houses: [firstHouse()],
   house: 0,
   told: undefined,
-  unkept: ''
+  removed: [],
+  unkept: '',
+  unsafe: []
 }
 
 /** What the page tells its parts, and what goes with it. */

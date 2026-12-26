@@ -101,7 +101,8 @@ export function saveSheet() {
     linkable = shareable(state.inputs) && (!state.start || shareable(state.start.inputs)),
     declared = declare(state.inputs),
     base = fileNameOf(present),
-    save = L('Enregistrer', 'Save')
+    save = L('Enregistrer', 'Save'),
+    unsafe = state.unsafe.includes(state.house)
   const linkTitle = L('Un lien', 'A link')
   const link = () =>
     way(
@@ -150,7 +151,12 @@ export function saveSheet() {
               button('primary', L('Envoyer…', 'Send…'), linkTitle, () => shared(sent, say)),
               button('second', L('Copier le lien', 'Copy the link'), L('Copier le lien', 'Copy the link'), copy)
             ]
-          : button('primary', L('Copier le lien', 'Copy the link'), L('Copier le lien', 'Copy the link'), copy)
+          : button(
+              unsafe ? 'second' : 'primary',
+              L('Copier le lien', 'Copy the link'),
+              L('Copier le lien', 'Copy the link'),
+              copy
+            )
       }
     )
   const fileTitle = L('Un fichier', 'A file')
@@ -184,7 +190,7 @@ export function saveSheet() {
             }
           },
           text = L('Enregistrer le fichier', 'Save the file'),
-          plain = button(linkable ? 'second' : 'primary', text, text, keep)
+          plain = button(linkable && !unsafe ? 'second' : 'primary', text, text, keep)
         let sent: ShareData
         try {
           sent = {
@@ -270,8 +276,8 @@ export function saveSheet() {
   ]
   return [
     h('p.which', h('b.fileName', nameOf({ ...onScreen(), ...present })), ' · ', natureOf(present)),
-    link(),
-    file(),
+    // What the browser does not keep has to go to a file first.
+    ...(unsafe ? [file(), link()] : [link(), file()]),
     fold('formats', L('Données et formats techniques', 'Data and technical formats'), () => h('ul', data))
   ]
 }

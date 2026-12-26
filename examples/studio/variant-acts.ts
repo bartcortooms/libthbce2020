@@ -1,7 +1,7 @@
 // What can be done with the variants of the house on screen: keep one, look at another, put two together, or make one of
 // them the house. What a variant is stands in variants.ts.
 import { asOwn, isExample } from './example-house.ts'
-import { adopt, asItStands, newId, onScreen } from './house-list.ts'
+import { adopt, newId, onScreen } from './house-list.ts'
 import { draw, finish, keepTrial, ownYear, state, stop } from './store.ts'
 import { changesBetween } from './changes.ts'
 import { differenceOf, fitted, itself, mostVariants, settled, together } from './variants.ts'
@@ -94,9 +94,8 @@ export function joinVariants(a: Variant, b: Variant) {
 }
 /** Said in the corner with the way back, for what cannot be undone by another click. */
 function tell(words: string, act: () => void) {
-  const before = asItStands()
   act()
-  state.told = { what: 'varied', house: before, words }
+  state.told = { what: 'varied', words }
   draw()
 }
 export function removeVariant(id: number, words: string) {

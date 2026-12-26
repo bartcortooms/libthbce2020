@@ -17,16 +17,9 @@ const hypotheses = {
     source: 'Annexe III §5.17.3.3, equations 289–292',
     appliesTo: 'Opaque surfaces in the sun'
   },
-  BRIDGE_WINTER_FACTOR: {
-    id: 'BRIDGE_WINTER_FACTOR', status: 'OWN_HYPOTHESIS',
-    changes: 'Simplified linear bridges keep the winter solar factor Sf-c all year.',
-    published: 'The summer factor Sf-e applies during the adaptive comfort period.',
-    source: 'Annexe III §5.18.3, equations 302–303',
-    appliesTo: 'Thermal bridges declared without an orientation'
-  },
   BRIDGE_HORIZONTAL_SUN: {
     id: 'BRIDGE_HORIZONTAL_SUN', status: 'OWN_HYPOTHESIS',
-    changes: 'The whole length of a simplified linear bridge receives the sun that falls on a horizontal surface.',
+    changes: 'The whole length of a simplified linear bridge receives the sun that falls on a horizontal surface. The summer factor Sf-e stays as published.',
     published: 'The length is shared equally between four vertical bridges facing the four cardinal directions.',
     source: 'Annexe III §5.18.3, equation 298',
     appliesTo: 'Thermal bridges declared without an orientation'
@@ -67,7 +60,7 @@ export interface ComfortHypothesis {
 }
 
 const opaque = [hypotheses.OPAQUE_WINTER_FACTOR];
-const solar = [...opaque, hypotheses.BRIDGE_WINTER_FACTOR, hypotheses.BRIDGE_HORIZONTAL_SUN];
+const solar = [...opaque, hypotheses.BRIDGE_HORIZONTAL_SUN];
 
 /** The words after the colon name what changes. Each profile adds to the one before it. */
 const rulesByProfile = {

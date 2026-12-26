@@ -5,7 +5,8 @@ import { example } from '../examples/studio/example-house.ts'
 import { describedInputs } from '../examples/studio/model.ts'
 import { read, write } from '../examples/studio/own.ts'
 import { columnsNow, comparable, comparisonProbes, concluded } from '../examples/studio/comparison.ts'
-import { adopt, holdsWork, markSaved, openHouses, putBack, show } from '../examples/studio/house-list.ts'
+import { begin, record, undo } from '../examples/studio/history.ts'
+import { adopt, holdsWork, markSaved, openHouses, show } from '../examples/studio/house-list.ts'
 import { remember } from '../examples/studio/results.ts'
 import { attempt, change, describe as answer, firstHouse, state } from '../examples/studio/store.ts'
 import { readStudy, snapshot } from '../examples/studio/studies.ts'
@@ -37,6 +38,7 @@ beforeEach(() => {
   listen({ progress() {}, failed() {}, missing() {}, day() {}, ready() {} })
   Object.assign(state, { houses: [firstHouse()], house: 0, inputs: { ...example }, files: {}, run: undefined })
   Object.assign(state, { start: undefined, trial: undefined, variants: undefined, variant: undefined, told: undefined })
+  begin()
 })
 afterEach(halt)
 
@@ -133,8 +135,9 @@ describe('What is done with variants', () => {
     showVariant(roof.id)
     expect([state.inputs.wall, state.inputs.roof]).toEqual([0.1, 0.06])
     showVariant()
+    record()
     makeItTheHouse('', roof.id)
-    putBack()
+    undo()
     expect([state.inputs.roof, variantsNow().length]).toEqual([house.roof, 1])
   })
   it('puts two together, and takes one away with the way back', () => {
@@ -145,9 +148,10 @@ describe('What is done with variants', () => {
     change({ roof: 0.06 })
     joinVariants(...variantsNow())
     expect(variantsNow()[2].set).toEqual({ wall: 0.1, roof: 0.06 })
+    record()
     removeVariant(state.variant, '')
     expect([variantsNow().length, state.variant, state.inputs.wall]).toEqual([2, undefined, house.wall])
-    putBack()
+    undo()
     expect([variantsNow().length, state.inputs.wall, state.inputs.roof]).toEqual([3, 0.1, 0.06])
   })
   it('leaves the example as it was when it is made a house of the visitor', () => {

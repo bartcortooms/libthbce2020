@@ -444,12 +444,37 @@ export interface House extends Version {
   /** Marks of what was opened and of what was last saved to a file: beyond them there is something to lose. */
   opened?: string | undefined
   saved?: string | undefined
+  /** The form of a new house was opened and nothing was answered yet: it is not kept, and goes when it is left. */
+  blank?: boolean | undefined
+}
+/** A house that was taken off the list, for as long as it can be put back. */
+export interface Removed {
+  house: House
+  when: number
+}
+/** What one step did to one house. Without `before` the house was made, without `after` it went. */
+export interface Turned {
+  id: number
+  before: House | undefined
+  after: House | undefined
+}
+/** One thing that was done to the houses, see history.ts. */
+export interface Step {
+  houses: Turned[]
+  /** The house on screen before it, and after it. */
+  from: number
+  to: number
+  at: number
 }
 /** Said in a corner of the page, with a way back. */
-export type Told =
-  | { what: 'restored' }
-  | { what: 'varied'; house: House; words: string }
-  | { what: 'removed'; house: House; shown: boolean }
+export type Told = (
+  | { what: 'restored' | 'undone' | 'redone' | 'taken' | 'elsewhere' }
+  | { what: 'varied'; words: string }
+  | { what: 'removed'; house: House }
+) & {
+  /** The step that it is about, as soon as there is one. */
+  step?: Step
+}
 /**
  * A change that the visitor tries: `setting` goes from the house `from` to `to`. It is on screen while they decide, and the
  * house `from` is what it is compared with and what comes back when they cancel. `earlier` is what that house was compared
@@ -478,6 +503,10 @@ export interface State extends View, Version {
   houses: House[]
   house: number
   told: Told | undefined
-  /** What the browser could not write down, and a reload would lose: everything here, or only what was replaced. */
-  unkept: '' | 'all'
+  /** Taken off the list not long ago, the last one first. */
+  removed: readonly Removed[]
+  /** What the browser could not write down: a reload would lose it, or only closing the tab. */
+  unkept: '' | 'tab' | 'all'
+  /** The houses that are in no file and that the browser does not keep. */
+  unsafe: readonly number[]
 }

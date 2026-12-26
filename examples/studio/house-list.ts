@@ -1,6 +1,7 @@
 // The houses of the page: the example with its changes (0), and those of the visitor, as many as they open. One of them is on
 // screen: what is there is newer than its place on the list, which `openHouses` puts right.
 import { backToYear, differs, draw, finish, firstHouse, ownYear, state, stop } from './store.ts'
+import { recall } from './worker.ts'
 import { firstOf, itself, settled } from './variants.ts'
 import type { Study } from './studies.ts'
 import type { House } from './types.ts'
@@ -21,9 +22,17 @@ function parked(): House {
   const { inputs, files, start, trial, variants, variant } = state
   return settled({ ...onScreen(), inputs, files, run: ownYear(), start, trial, variants, variant })
 }
-/** The house on screen as it is, for the way back from what is done to it. */
-export const asItStands = parked
 const park = () => state.houses.map(house => (house.id === state.house ? parked() : house))
+/** Nothing was answered yet about a new house, and it has no name: there is nothing of the visitor in it. */
+export const isBlank = (house: House) =>
+  Boolean(house.blank) && !house.given && markOf(house.id === state.house ? parked() : house) === house.opened
+/** Every house with the changes of this moment and without its years, for the way back. */
+export const asTheyStand = (): House[] =>
+  park().flatMap(house => {
+    if (isBlank(house)) return []
+    const start = firstOf(house)
+    return [{ ...house, run: undefined, trial: undefined, start: start && { ...start, run: undefined } }]
+  })
 /** The house shown before this one, for when this one cannot be calculated. */
 let earlier: number | undefined
 export const houseBefore = () =>
@@ -46,7 +55,9 @@ export function show(id: number) {
 function put(house: House) {
   const { id, inputs, files, run, start, trial, variants, variant } = house
   stop()
-  state.houses = state.houses.map(item => (item.id === id ? { ...item, used: Date.now() } : item))
+  state.houses = state.houses.flatMap(item =>
+    item.id === id ? [{ ...item, used: Date.now() }] : isBlank(item) ? [] : [item]
+  )
   Object.assign(state, {
     house: id,
     inputs,
@@ -123,15 +134,6 @@ function nextNth(houses: readonly House[]) {
   while (taken.includes(nth)) nth++
   return nth
 }
-/** More than this are not kept: the ones that are in a file, or as they were opened, make place. */
-const mostHouses = 30
-function trimmed(houses: House[]) {
-  const idle = houses
-      .filter(house => house.id && house.id !== state.house && !house.given && !holdsWork(house))
-      .sort((a, b) => (a.used ?? 0) - (b.used ?? 0)),
-    gone = new Set(idle.slice(0, Math.max(0, houses.length - mostHouses)).map(({ id }) => id))
-  return houses.filter(({ id }) => !gone.has(id))
-}
 /** Opens a house beside the others. The same one, left as it was, is not opened again. */
 export function adopt(made: Omit<House, 'id'>) {
   const all = openHouses(),
@@ -154,48 +156,79 @@ export function adopt(made: Omit<House, 'id'>) {
 function begun(house: House) {
   const others = park().filter(({ id }) => id !== house.id)
   if (house.id !== state.house) earlier = state.house
-  state.houses = trimmed([...others, { ...house, used: Date.now() }])
+  state.houses = [...others, { ...house, used: Date.now() }]
   put(house)
 }
 /** The example as it opens. What was changed in it can be taken back while the note stands. */
 export function freshExample() {
   const was = park().find(({ id }) => !id)
   begun({ ...firstHouse(), opened: firstMark })
-  if (was && holdsWork(was)) state.told = { what: 'removed', house: was, shown: true }
+  if (was && holdsWork(was)) state.told = { what: 'removed', house: was }
   draw()
 }
-/** Takes a house off the list. It can be put back while the note stands. */
+/** Takes a house off the list. It can be put back at once, and for some weeks from the end of the list. */
 export function removeHouse(id: number) {
-  const house = park().find(item => item.id === id),
-    shown = id === state.house
+  const house = park().find(item => item.id === id)
   if (!house || !id) return
-  state.houses = park().filter(item => item.id !== id)
-  if (shown) put(state.houses.find(item => !item.id)!)
-  state.told = { what: 'removed', house, shown }
+  if (isBlank(house)) return abandon()
+  leaveOut(house)
+  state.told = { what: 'removed', house }
   draw()
 }
-/** Puts the house back that was just removed, on screen when it was there. */
-export function putBack() {
-  const { told } = state
-  if (told?.what === 'varied') {
-    const { comparing } = state
-    state.houses = state.houses.map(house => (house.id === told.house.id ? told.house : house))
-    put(told.house)
-    state.comparing = comparing
-    return draw()
-  }
-  if (told?.what !== 'removed') return
-  const { house, shown } = told
-  state.told = undefined
-  if (shown) return begun(house)
-  state.houses = [...state.houses, house]
+function leaveOut(house: House) {
+  state.houses = park().filter(({ id }) => id !== house.id)
+  state.removed = [{ house: { ...house, run: undefined }, when: Date.now() }, ...state.removed]
+  if (house.id === state.house) put(state.houses.find(({ id }) => !id)!)
+}
+/** Puts a house back that was removed some time ago, and shows it. */
+export function putBack(id: number) {
+  const found = state.removed.find(({ house }) => house.id === id)
+  if (!found) return
+  state.removed = state.removed.filter(item => item !== found)
+  begun(found.house)
+}
+/** For somebody who does not want them to stay on this device. */
+export function forgetRemoved() {
+  state.removed = []
   draw()
+}
+/** Leaves the form of a new house in which nothing was answered: to the house that was on screen before it. */
+export function abandon() {
+  const back = state.houses.find(({ id }) => id === earlier) ?? state.houses.find(({ id }) => !id)!
+  if (isBlank(onScreen())) put(back)
+}
+/** The visitor takes a new house with all that is assumed of it. */
+export function accept() {
+  state.houses = state.houses.map(house => (house.id === state.house ? { ...house, blank: undefined } : house))
+}
+/** Houses as they were before a step, or after it, with the one that was on screen then. */
+export function restore(turned: readonly { id: number; house: House | undefined }[], screen: number) {
+  const { house: was, run, describing, comparing, view, panel } = state,
+    back = new Map(turned.map(({ id, house }) => [id, house])),
+    kept = park().flatMap(house => (back.has(house.id) ? (back.get(house.id) ?? []) : house)),
+    come = turned.flatMap(({ id, house }) => (house && !kept.some(item => item.id === id) ? [house] : [])),
+    houses = [...kept, ...come],
+    gone = park().filter(({ id }) => back.has(id) && !back.get(id)),
+    next = houses.find(({ id }) => id === screen) ?? houses.find(({ id }) => !id)!
+  state.houses = houses
+  state.removed = [
+    ...gone.map(house => ({ house: { ...house, run: undefined }, when: Date.now() })),
+    ...state.removed.filter(({ house }) => !houses.some(({ id }) => id === house.id))
+  ]
+  // The picture that is there stays until the year of the same house is known again.
+  const there = next.id === was
+  put({ ...next, run: recall(next.inputs) || (there ? run : undefined) })
+  if (there) Object.assign(state, { describing, comparing, view, panel })
 }
 /** The visitor names a house. Without a name it has the one it came with. */
 export function rename(id: number, given: string) {
   const name = given.trim().slice(0, 60) || undefined
   state.houses = state.houses.map(house => (house.id === id ? { ...house, given: name } : house))
   draw()
+}
+/** The house on screen as another tab has it now. */
+export function follow(house: House) {
+  restore([{ id: house.id, house }], house.id)
 }
 /** Houses that another tab changed, or an earlier visit left. The one on screen stays as it is here. */
 export function takeIn(houses: readonly House[], gone: readonly number[] = []) {

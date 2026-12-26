@@ -37,7 +37,7 @@ Each version says what it changes in **calculated results** and in **declaration
 
 ### Declarations and interface
 
-- **The comfort profiles for the sun on walls and bridges take flats** in one zone. `withComfortProfile` refused them before. No published result changes. ([the guide](docs/comfort-comparison.md))
+- **The comfort profiles for the sun on walls and bridges take flats** in one zone. `withComfortProfile` refused them before. The profile for bridges now keeps their summer solar factor, so its DH is higher. No published result changes. ([the guide](docs/comfort-comparison.md))
 - `simulate` takes `onIndicator`: Bbio, then DH, each with the ceilings of the house as soon as its year is complete. Results do not change. The Atelier shows them while it calculates the rest. ([the options](docs/api.md#request-a-calculation))
 - `importRseeSummer` has new notes, `GAS_BOILER`, `BOILER_READING` and `RADIATORS_REPRESENTED`, and a new blocker, `BOILER_VALUES`. The note `UNEQUAL_HOMES` is gone.
 - `generationControl` of a gas boiler takes `NETWORK_FOLLOWING` too, and its `hydraulic` takes every `flowControl`, `temperatureControl` and `pumpControl` of a heat pump. The outdoor law takes entered temperatures only.
@@ -81,6 +81,11 @@ In the Atelier:
 - **DH and Cep of a study** have the pictures and the year of our own calculation, beside the figure and the ceiling of the file.
 - The bar of DH no longer says that 350 adds to Cep for a house with air conditioning. Its cooling is counted from what the machine uses, without an allowance.
 - On a phone the tab of energy says which value its ceiling judges, where Cep and Cep,nr differ. It gave a Cep with the ceiling of Cep,nr.
+- **One way back for everything.** The arrow at the top, or Ctrl+Z, takes back the last thing that was done to a house: a setting, an answer, a variant, a name or a removal. It goes back step by step, and forward again, until the page is closed or reloaded.
+- **Houses that were removed** stand at the end of the list for 30 days and can be put back. No house leaves the list by itself any more.
+- Opening the form for a new house and leaving it without an answer makes no house.
+- The list only says that a house is kept in the browser when it is. Else the house says so itself, and **Save** begins with the file.
+- When a house is open in two tabs, each keeps the variants that the other added. A change made in the other tab is announced, with the way back.
 - **Atelier:** several hourly series can stand under each other over the same year. The buttons for them are above the year now. Point at an hour and it is marked in every band, with all values together.
 
 ## 0.9.0

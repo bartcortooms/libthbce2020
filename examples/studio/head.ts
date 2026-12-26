@@ -8,6 +8,7 @@ import { cross, fold, menu, popover } from './controls.ts'
 import { L, n, p, signed, fixed, language, setLanguage } from './i18n.ts'
 import { look, setLook } from './look.ts'
 import { onScreen } from './house-list.ts'
+import { canUndo, undo, undoWords } from './history.ts'
 import { state, ahead, go, shown, reference, draw, emit, yearBefore } from './store.ts'
 import { phone } from './screen.ts'
 import { figuresOf, mains, names, digits, visible, tightest, asOne, verdict, allowanceFrom } from './figures.ts'
@@ -34,12 +35,31 @@ import type { Child } from './dom.ts'
 
 const link = (text: string, act: () => void, title?: string) =>
   h('button.link', { type: 'button', onclick: act, title }, text)
+/** One step back, whatever it was. What it takes back is said where the pointer stands, and to who listens. */
+const undoButton = () =>
+  h(
+    'button.undo',
+    {
+      type: 'button',
+      'data-key': 'undo',
+      disabled: !canUndo(),
+      'aria-label': undoWords(),
+      title: undoWords(),
+      onclick: undo
+    },
+    h(
+      'svg',
+      { viewBox: '0 0 16 16', width: 16, height: 16, 'aria-hidden': 'true' },
+      h('path', { d: 'M6 3L2.5 6.5L6 10M3 6.5h6.2a3.6 3.6 0 0 1 0 7.2H6.5' })
+    )
+  )
 /** A phone has room for the way to the other language, and for one word that holds the rest. */
 const smallNav = () => {
   const other = language() === 'fr' ? 'en' : 'fr'
   return h(
     'nav',
     { 'aria-label': L('Aide et fichiers', 'Help and files') },
+    undoButton(),
     link(other === 'fr' ? 'Français' : 'English', () => {
       setLanguage(other)
       emit('language')
@@ -90,6 +110,7 @@ const wideNav = () =>
   h(
     'nav',
     { 'aria-label': L('Aide et fichiers', 'Help and files') },
+    undoButton(),
     link(L('Glossaire', 'Glossary'), () => go({ sheet: 'glossary' })),
     link(L('Enregistrer', 'Save'), () => go({ sheet: 'save' })),
     h(
