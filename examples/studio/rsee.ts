@@ -85,7 +85,8 @@ const french: Record<string, ((building: Building) => string) | undefined> = {
   AUTOMATIC_MATRIX: () =>
     'Volets ou stores à gestion automatique dont le fichier donne sa propre matrice de fermeture : la matrice conventionnelle (annexe III, figure 44) est utilisée à la place.',
   AUTOMATIC_OPENING: () => 'Baies à ouverture automatique : portées comme des baies ouvertes par les occupants.',
-  ZONE_BASE_HEIGHT: () => 'Hauteur de la zone au-dessus du sol : un décalage commun, sans effet sur un groupe unique.',
+  ZONE_BASE_HEIGHT: () =>
+    'Hauteur de la zone au-dessus du sol. Elle ne compte que dans le choix de la pression du vent, par la hauteur du milieu de la zone (annexe III, tableau 23). Pour le reste, c’est un décalage commun, sans effet sur un groupe unique.',
   LONG_INERTIA: () =>
     'Inerties séquentielle et annuelle : elles ne sont pas prises en compte en Th-B (annexe III, § 5.21.3).',
   SUNLESS_MASK: () =>
@@ -181,12 +182,12 @@ const byMessage: [test: RegExp, words: Refusal][] = [
     ]
   ],
   [
-    /reaches 15 m or more/,
+    /more than 50 m above the ground/,
     () => [
-      L('15 m de haut ou plus', '15 m high or more'),
+      L('à plus de 50 m du sol', 'more than 50 m above the ground'),
       L(
-        'Ce bâtiment atteint 15 m de haut ou plus. Le vent y compte autrement, et nous ne savons pas encore le calculer.',
-        'This building reaches 15 m or more. The wind counts in another way there, and we cannot calculate it yet.'
+        'Le milieu de ce bâtiment est à plus de 50 m du sol. La méthode n’y donne pas la pression du vent dont le calcul a besoin.',
+        'The middle of this building is more than 50 m above the ground. The method does not give the wind pressure that the calculation needs there.'
       )
     ]
   ],
