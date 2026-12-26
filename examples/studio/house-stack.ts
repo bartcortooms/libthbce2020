@@ -51,13 +51,14 @@ interface Framed {
   grey: boolean | undefined
 }
 /** What stands against the house as a frame that is left open. */
-const framesOf = ({ sunspace, pergola, guess }: Massing): Framed[] => [
+const framesOf = ({ sunspace, pergolas = [], guess }: Massing): Framed[] => [
   ...(sunspace
     ? [{ corners: sunspace.corners, frame: frameOf(sunspace, -PLINTH_DEPTH), roof: 3, grey: guess?.sunspace }]
     : []),
-  ...(pergola
-    ? [{ corners: pergola.corners, frame: pergolaFrame(pergola, -PLINTH_DEPTH), roof: 0, grey: guess?.pergola }]
-    : [])
+  ...pergolas.map(item => ({
+    ...{ corners: item.corners, frame: pergolaFrame(item, -PLINTH_DEPTH) },
+    ...{ roof: 0, grey: item.guess }
+  }))
 ]
 /** The picture of a house, whatever it is made of. */
 export function stacked(
@@ -68,7 +69,7 @@ export function stacked(
   dial: [right: number, down: number] = [0, 0]
 ) {
   const { upper, garage, lower, footprint, height, guess } = massing
-  const beside = [garage, massing.sunspace, massing.pergola].flatMap(item => item?.corners ?? [])
+  const beside = [garage, massing.sunspace, ...(massing.pergolas ?? [])].flatMap(item => item?.corners ?? [])
   if (!upper && !beside.length) return scene(massing, azimuth, uid, size, dial)
   const origin = centre(footprint),
     turn = ((azimuth - (massing.rotation ?? 0)) * Math.PI) / 180,

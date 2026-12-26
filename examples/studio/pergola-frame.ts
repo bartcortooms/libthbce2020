@@ -9,7 +9,10 @@ const post = 0.12,
 const open = { slats: [0.6, 0.36], leaves: [0.25, 0.5], none: [0.8, 0.75], full: [0, 1], cloth: [0, 1] } as const
 
 /** Its cover first, then the beams and the posts, from `base` up. */
-export function pergolaFrame({ corners, height, cover }: NonNullable<Massing['pergola']>, base: number): Glazed[] {
+export function pergolaFrame(
+  { corners, height, cover }: NonNullable<Massing['pergolas']>[number],
+  base: number
+): Glazed[] {
   const [a, b, , d] = corners,
     deep = Math.hypot(b[0] - a[0], b[1] - a[1]),
     wide = Math.hypot(d[0] - a[0], d[1] - a[1]),
