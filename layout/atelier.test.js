@@ -950,6 +950,252 @@ describe('The visitor’s own weather', () => {
   })
 })
 
+/** What the page of December 2026 wrote in a browser, in files and in links, with the figures that it showed for them. */
+const earlier = JSON.parse(await readFile(new URL('../tests/old-page.json', import.meta.url), 'utf8'))
+/** Opens the page in a browser that holds this already. */
+async function comeBack(size, stored, language = 'fr') {
+  const context = await browser.newContext({ viewport: { width: size[0], height: size[1] }, reducedMotion: 'reduce' }),
+    page = await context.newPage(),
+    errors = []
+  page.setDefaultTimeout(10000)
+  page.on('pageerror', error => errors.push(error.message))
+  await page.addInitScript(({ session, houses }) => {
+    if (localStorage.getItem('seeded')) return
+    localStorage.setItem('seeded', '1')
+    if (session) sessionStorage.setItem('atelier.session', session)
+    if (houses) localStorage.setItem('atelier.houses', houses)
+  }, stored)
+  await page.goto(address)
+  await calculated(page)
+  if (language === 'en') await toEnglish(page)
+  return { page, errors, close: () => context.close() }
+}
+const figures = page => page.locator('.tabValue b').allInnerTexts()
+const undoIt = page => page.locator('[data-key="undo"]').click()
+
+describe('What the page kept before', () => {
+  for (const size of [widths[0], widths[2]]) {
+    for (const name of ['loose', 'asked', 'variants', 'looseHere'])
+      it(`${size[0]} px: ${name}, in the browser, has the figures it had`, { timeout: 60000 }, async () => {
+        const { page, errors, close } = await comeBack(size, earlier[name])
+        expect(await figures(page)).toEqual((name === 'variants' ? earlier.second : earlier[name]).figures)
+        expect(errors).toEqual([])
+        await close()
+      })
+    for (const name of ['loose', 'variants', 'looseHere'])
+      it(`${size[0]} px: ${name}, in a file, has the figures it had`, { timeout: 60000 }, async () => {
+        const { page, errors, close } = await visit(size)
+        await open(page, {
+          name: 'avant.json',
+          mimeType: 'application/json',
+          buffer: Buffer.from(JSON.stringify(earlier[name].file))
+        })
+        expect(await figures(page)).toEqual((name === 'variants' ? earlier.second : earlier[name]).figures)
+        expect(errors).toEqual([])
+        await close()
+      })
+    for (const name of ['loose', 'variants'])
+      it(`${size[0]} px: ${name}, in a link, has the figures it had`, { timeout: 60000 }, async () => {
+        const { page, errors, close } = await visit(size, 'fr', 'reduce', earlier[name].link)
+        expect(await figures(page)).toEqual((name === 'variants' ? earlier.second : earlier[name]).figures)
+        expect(errors).toEqual([])
+        await close()
+      })
+  }
+})
+
+describe('Nothing is lost by a slip', () => {
+  const words = {
+    fr: { undone: /^Annulé : /, again: 'Rétablir', removed: /Retirées récemment \(1\)/, put: 'Remettre' },
+    en: { undone: /^Undone: /, again: 'Redo', removed: /Recently removed \(1\)/, put: 'Put back' }
+  }
+  for (const size of [widths[0], widths[2]])
+    for (const language of ['fr', 'en'])
+      it(
+        `${size[0]} px, ${language}: a house that was removed comes back after another change`,
+        { timeout: 120000 },
+        async () => {
+          const { page, errors, close } = await visit(size, language)
+          expect(await page.locator('[data-key="undo"]').isDisabled()).toBe(true)
+          await describeOne(page, '14')
+          const mine = await figures(page)
+          await openHouses(page)
+          await page.locator('.ownHouses li.on [data-key^="remove-"]').click()
+          await page.keyboard.press('Escape')
+          await calculated(page)
+          const example = await figures(page)
+          if (isPhone(size[0])) await openSettings(page)
+          await choose(page, 'wall', 0)
+          if (isPhone(size[0])) await goOn(page)
+          await toHouses(page)
+          await undoIt(page)
+          await calculated(page)
+          expect(await figures(page)).toEqual(example)
+          expect(await page.locator('#toast').innerText()).toMatch(words[language].undone)
+          await sound(page, 'one step back')
+          await undoIt(page)
+          await calculated(page)
+          expect(await figures(page)).toEqual(mine)
+          // The way forward stands in the note.
+          await page.locator('#toast').getByRole('button', { name: words[language].again, exact: true }).click()
+          await calculated(page)
+          expect(await figures(page)).toEqual(example)
+          // Another visit has no way back, and still has the house.
+          await page.waitForTimeout(700)
+          await page.reload()
+          await calculated(page)
+          await openHouses(page)
+          await page.locator('.houseList summary', { hasText: words[language].removed }).click()
+          await sound(page, 'the removed houses')
+          await page.getByRole('button', { name: new RegExp('^' + words[language].put) }).click()
+          await calculated(page)
+          expect(await figures(page)).toEqual(mine)
+          await openHouses(page)
+          expect(await page.locator('.houseList summary', { hasText: words[language].removed }).count()).toBe(0)
+          expect(errors).toEqual([])
+          await close()
+        }
+      )
+  it('the keyboard goes back and forward, and leaves a field of text alone', { timeout: 60000 }, async () => {
+    const { page, errors, close } = await visit(widths[2]),
+      first = await figures(page)
+    await choose(page, 'wall', 0)
+    const changed = await figures(page)
+    await page.keyboard.press('ControlOrMeta+z')
+    await calculated(page)
+    expect(await figures(page)).toEqual(first)
+    await page.keyboard.press('ControlOrMeta+Shift+z')
+    await calculated(page)
+    expect(await figures(page)).toEqual(changed)
+    await describeOne(page, '14')
+    await fromMenu(page, 'house-rename')
+    await page.locator('#house-name').fill('Au bord')
+    await page.locator('#house-name').press('ControlOrMeta+z')
+    expect(await page.locator('.houseActs > summary b').innerText()).toBe('Votre maison')
+    expect(errors).toEqual([])
+    await close()
+  })
+  for (const size of [widths[0], widths[2]])
+    it(`${size[0]} px: a form in which nothing is answered leaves no house`, { timeout: 120000 }, async () => {
+      const { page, errors, close } = await visit(size)
+      const entry = async () => {
+        await fromMenu(page, 'entry')
+        await page.locator('#own-width').waitFor()
+      }
+      await entry()
+      await sound(page, 'an empty form')
+      await page.locator('[data-key="abandon"]').click()
+      await calculated(page)
+      expect(await others(page)).toEqual([])
+      await entry()
+      await page.goBack()
+      await page.locator('#own-width').waitFor({ state: 'detached' })
+      expect(await others(page)).toEqual([])
+      await entry()
+      await page.waitForTimeout(700)
+      await page.reload()
+      await calculated(page)
+      expect(await others(page)).toEqual([])
+      // One answer makes it a house.
+      await entry()
+      await page.locator('#own-width').fill('14')
+      await page.locator('#own-width').press('Tab')
+      expect(await page.locator('[data-key="abandon"]').count()).toBe(0)
+      await page.goBack()
+      await calculated(page)
+      expect(await others(page)).toHaveLength(1)
+      expect(errors).toEqual([])
+      await close()
+    })
+  for (const language of ['fr', 'en'])
+    it(`says what a full browser keeps, ${language}`, { timeout: 120000 }, async () => {
+      const { page, errors, close } = await visit(widths[2], language)
+      await describeOne(page, '14')
+      await page.waitForTimeout(700)
+      await openHouses(page)
+      const kept = page.locator('.houseList > .keptHere')
+      expect(await kept.innerText()).toMatch(
+        { fr: /^Gardée dans ce navigateur/, en: /^Kept in this browser/ }[language]
+      )
+      // There is still room for what this tab holds, and none for the list.
+      await page.evaluate(() => {
+        const set = Storage.prototype.setItem
+        Storage.prototype.setItem = function (key, value) {
+          if (this === localStorage && key === 'atelier.houses') throw new DOMException('full', 'QuotaExceededError')
+          set.call(this, key, value)
+        }
+      })
+      await fromMenu(page, 'own')
+      await page.locator('#own-width').fill('15')
+      await page.locator('#own-width').press('Tab')
+      await page.locator('.toastNote', { hasText: { fr: /plus de place/, en: /no room left/ }[language] }).waitFor()
+      expect(await page.locator('.houseActs > summary').innerText()).toMatch(
+        { fr: /non gardée/, en: /not kept/ }[language]
+      )
+      await openHouses(page)
+      expect(await kept.innerText()).not.toMatch(/^(Gardée|Kept)/)
+      await sound(page, 'a list that is not kept')
+      await page.keyboard.press('Escape')
+      // The file comes before the link.
+      await toSave(page, language)
+      expect(await page.locator('#sheet .way h3').first().innerText()).toBe(
+        { fr: 'Un fichier', en: 'A file' }[language]
+      )
+      expect(errors).toEqual([])
+      await close()
+    })
+  it('two tabs each keep what the other one added to the same house', { timeout: 120000 }, async () => {
+    const { page, errors, close } = await visit(widths[2])
+    await describeOne(page, '14')
+    const first = await figures(page)
+    await page.waitForTimeout(700)
+    const tab = await page.context().newPage()
+    await tab.goto(address)
+    await calculated(tab)
+    await openHouses(tab)
+    await tab.locator('.ownHouses .houseItem').click()
+    await calculated(tab)
+    // The other tab adds a variant. Here nothing on screen changes.
+    await choose(tab, 'wall', 0)
+    await tab.locator('[data-key="keep-variant"]').click()
+    await calculated(tab)
+    const chips = where => where.locator('.variants button:not(.compare, .another)').count()
+    await expect.poll(() => chips(page)).toBe(2)
+    expect(await figures(page)).toEqual(first)
+    await choose(page, 'roof', 0)
+    await page.locator('[data-key="keep-variant"]').click()
+    await calculated(page)
+    await expect.poll(() => chips(tab)).toBe(3)
+    expect(await chips(page)).toBe(3)
+    // A correction of the house comes here with a note, and can be taken back here.
+    await page.locator('[data-key="variant-house"]').click()
+    await tab.locator('[data-key="variant-house"]').click()
+    await calculated(tab)
+    await page.waitForTimeout(700)
+    await fromMenu(tab, 'own')
+    await tab.locator('#own-width').fill('16')
+    await tab.locator('#own-width').press('Tab')
+    const note = page.locator('.toastNote', { hasText: /dans un autre onglet/ })
+    await note.waitFor()
+    await calculated(page)
+    expect(await figures(page)).not.toEqual(first)
+    await note.locator('.link').click()
+    await calculated(page)
+    expect(await figures(page)).toEqual(first)
+    await expect.poll(() => tab.locator('#own-width').inputValue()).toBe('14')
+    expect(errors).toEqual([])
+    await close()
+  })
+})
+/** A house of the visitor with one answer: its width in metres. */
+async function describeOne(page, width) {
+  await fromMenu(page, 'entry')
+  await page.locator('#own-width').fill(width)
+  await page.locator('#own-width').press('Tab')
+  await page.locator('[data-key="described"]').click()
+  await calculated(page)
+}
+
 describe('A visitor with no file at hand', () => {
   it('downloads an example of a weather year, which opens as it is', { timeout: 60000 }, async () => {
     const { page, errors, close } = await visit(widths[3])

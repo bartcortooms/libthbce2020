@@ -65,6 +65,11 @@ In the Atelier:
 - **DH and Cep of a study** have the pictures and the year of our own calculation, beside the figure and the ceiling of the file.
 - The bar of DH no longer says that 350 adds to Cep for a house with air conditioning. Its cooling is counted from what the machine uses, without an allowance.
 - On a phone the tab of energy says which value its ceiling judges, where Cep and Cep,nr differ. It gave a Cep with the ceiling of Cep,nr.
+- **One way back for everything.** The arrow at the top, or Ctrl+Z, takes back the last thing that was done to a house: a setting, an answer, a variant, a name or a removal. It goes back step by step, and forward again, until the page is closed or reloaded.
+- **Houses that were removed** stand at the end of the list for 30 days and can be put back. No house leaves the list by itself any more.
+- Opening the form for a new house and leaving it without an answer makes no house.
+- The list only says that a house is kept in the browser when it is. Else the house says so itself, and **Save** begins with the file.
+- When a house is open in two tabs, each keeps the variants that the other added. A change made in the other tab is announced, with the way back.
 
 ## 0.9.0
 

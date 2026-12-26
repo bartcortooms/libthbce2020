@@ -109,6 +109,7 @@ tr > :first-child { text-align: left; padding-left: 0; }
 .brand b { font-weight: 600; font-size: var(--t-head); letter-spacing: -.01em; } .brand b i { font-style: normal; font-weight: 400; }
 #top nav { display: flex; gap: 9px; align-items: center; }
 #top .link { color: var(--soft); font-size: var(--t-small); } #top .link:hover { color: var(--accent); }
+#top .undo { display: grid; place-items: center; width: 24px; height: 28px; margin-right: -2px; border-radius: var(--r-1); color: var(--accent); } #top .undo:disabled { color: var(--faint); opacity: .5; cursor: default; } #top .undo:not(:disabled):hover { background: var(--track); } .undo path { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 #top .seg { padding: 0; background: none; } #top .seg button { padding: 3px 3px; font-size: var(--t-small); color: var(--faint); }
 .lookButton { flex: none; width: 24px; height: 24px; margin-right: -4px; display: grid; place-items: center; border-radius: 50%; } .lookButton:hover { background: var(--track); }
 .lookButton i { width: 13px; height: 13px; border-radius: 50%; border: 1.5px solid var(--soft); background: linear-gradient(90deg, transparent 50%, var(--soft) 50%); }
@@ -304,6 +305,8 @@ tr > :first-child { text-align: left; padding-left: 0; }
 @media (hover: hover) { .houseList li:not(.on, :hover, :focus-within) > .houseTools { opacity: 0; } }
 .houseMore { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 0 16px; padding: 0 10px 6px 66px; font-size: var(--t-small); } .houseMore:empty { display: none; }
 .naming { grid-column: 1 / -1; display: flex; gap: 6px; padding: 0 10px 8px; } .naming input { flex: 1; min-width: 0; }
+.removedHouses li { padding: 4px 10px; font-size: var(--t-small); } .removedHouses small { display: block; color: var(--soft); } .houseList li.on > .removedHouses { background: none; } .houseList details { margin: 6px 10px 2px; padding-top: 6px; border-top: 1px solid var(--hair); font-size: var(--t-small); } .houseList details :is(li, .keptHere) { margin-inline: 0; padding-inline: 0; }
+.unkept, .houseActs > summary small.unkept { color: var(--over); } .ownHead .link[data-key="abandon"] { grid-area: 1 / 2 / 3 / 3; } .ownHead:has([data-key="abandon"]) { grid-template-columns: minmax(0, 1fr) auto auto; } .ownHead .link[data-key="abandon"] + .primary { grid-column: 3 / 4; }
 .houseNew { margin-top: 6px; padding-top: 4px; border-top: 1px solid var(--hair); } .keptHere { margin: 4px 10px 6px; font-size: var(--t-mark); color: var(--faint); }
 .portrait { flex: none; width: 46px; height: 30px; overflow: visible; } .portrait path { fill: var(--paper); stroke: var(--ink); stroke-width: .8px; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
 .portrait :is(.ring, .shade, .course) { display: none; } .portrait .roof .face { fill: var(--track); } .portrait :is(.glass, .reveal) { fill: var(--mark); stroke: none; } .portrait .el .frame { display: none; } .portrait path { fill-rule: evenodd; }
@@ -963,7 +966,7 @@ p.account { font-size: var(--t-small); color: var(--soft); margin-bottom: 10px; 
   #foot button { padding-inline: 4px; text-align: center; font-weight: 500; border-radius: var(--r-2); background: var(--accent); color: var(--paper); } #foot button + button { background: var(--paper); color: var(--accent); box-shadow: inset 0 0 0 1px var(--edge); } #foot small { font-size: var(--t-small); font-weight: 400; }
   #aside { background: var(--paper); position: fixed; inset: auto 0 0; height: 52dvh; max-width: 600px; margin-inline: auto; min-height: 0; overflow: auto; z-index: 40; border-radius: var(--r-3) var(--r-3) 0 0; box-shadow: 0 0 0 1px color-mix(in srgb, var(--cast) 8%, transparent), 0 -12px 40px color-mix(in srgb, var(--cast) 22%, transparent); }
   .sideHead { position: sticky; top: 0; z-index: 3; padding-left: 14px; background: var(--paper); }
-  .own { grid-template-columns: minmax(0, 1fr); } .ownPlan { position: static; } .plan { max-height: 270px; } .ownHead { grid-template-columns: minmax(0, 1fr); } .ownHead .primary { grid-area: auto; text-align: center; margin-top: 6px; min-height: 44px; }
+  .own { grid-template-columns: minmax(0, 1fr); } .ownPlan { position: static; } .plan { max-height: 270px; } .ownHead { grid-template-columns: minmax(0, 1fr); } .ownHead .primary { grid-area: auto; text-align: center; margin-top: 6px; min-height: 44px; } .ownHead:has([data-key="abandon"]) { grid-template-columns: minmax(0, 1fr) auto; } .ownHead:has([data-key="abandon"]) > :is(h2, p) { grid-column: 1 / -1; } .ownHead .link[data-key="abandon"] { grid-area: auto; order: 1; min-height: 44px; } .ownHead .link[data-key="abandon"] + .primary { grid-column: auto; }
   .own .second, .house .second.under { min-height: 44px; } .ofStudy .link { padding-block: 13px; } .ask { min-height: 52px; } .ask :is(select, input) { min-height: 44px; font-size: var(--t-head); }
   .exampleActs .second { min-height: 44px; }
   .lever { min-height: 52px; } .lever.plain, .pending, .replies button, .leverState .link { min-height: 44px; } .context .setting { padding: 10px 14px; min-height: 44px; }
@@ -980,7 +983,7 @@ p.account { font-size: var(--t-small); color: var(--soft); margin-bottom: 10px; 
   .beforeAfter button::after { inset: -9px 0 -6px; } #aside .beforeAfter button { min-height: 44px; align-items: center; } #aside .beforeAfter button::after { content: none; } .changes .link::after { inset: -5px 0 -10px; } .changes li button::after { inset: -11px -11px -3px; }
   #aside .term { padding: 13px 4px; margin: -13px -4px; border-color: transparent; text-decoration: underline dotted 1px; text-underline-offset: 3px; }
   :is(.stageHead, .flowLead, .sum, .uncounted) .term::after { content: ""; position: absolute; inset: -12px -2px; }
-  #top nav .link { padding-block: 12px; }
+  #top nav .link { padding-block: 12px; } #top .undo { width: 44px; height: 44px; margin: 0 -10px 0 0; }
   body:not([data-sheet=""])[data-sheet] { padding-bottom: 53dvh; }
   .buildings select { min-height: 44px; } .nextSteps .second { padding-block: 10px; } .studyOnly .second { min-height: 44px; }
   .way:not(.small) .wayText, .way:not(.small) .wayButtons { flex: 1 1 100%; } .way button, .sheetActions button, .whichYear button { min-height: 44px; } .wayButtons .second { padding-inline: 14px; }

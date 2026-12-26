@@ -88,7 +88,8 @@ import { wayTo } from '../examples/studio/why.ts'
 import { partsFor } from '../examples/studio/fall.ts'
 import { choices, exacts, groups, settingsOf, signature, wordsFor } from '../examples/studio/options.ts'
 import { linkOf, readLink, readStudy, snapshot } from '../examples/studio/studies.ts'
-import { adopt, openHouses, putBack, removeHouse } from '../examples/studio/house-list.ts'
+import { begin, undo } from '../examples/studio/history.ts'
+import { adopt, openHouses, putBack, removeHouse, show } from '../examples/studio/house-list.ts'
 import { renumbered } from '../examples/studio/session.ts'
 import {
   attempt,
@@ -887,17 +888,24 @@ describe('Atelier: the example and the houses of the visitor', () => {
           .toSorted()
       ).toEqual([1, 2, 3])
       const gone = state.house
+      begin()
       removeHouse(gone)
       expect(state.house).toBe(0)
-      putBack()
+      undo()
       expect(state.house).toBe(gone)
+      expect(state.removed).toEqual([])
+      // Later it comes back from the end of the list, with the others where they are.
+      removeHouse(gone)
+      show(0)
+      putBack(gone)
+      expect([state.house, state.removed.length]).toEqual([gone, 0])
       // The example has no way off the list.
       removeHouse(0)
       expect(state.houses.some(({ id }) => !id)).toBe(true)
-      // Those that nobody changed make place for more.
+      // No house leaves the list by itself, however many there are.
       for (let width = 11; width < 14; width += 0.1) open(Number(width.toFixed(1)))
-      expect(state.houses).toHaveLength(30)
-      expect(widths()).not.toContain(8)
+      expect(state.houses.length).toBeGreaterThan(30)
+      expect(widths()).toContain(8)
       await pause(20)
     } finally {
       Object.assign(state, saved)
