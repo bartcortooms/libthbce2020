@@ -569,7 +569,16 @@ describe('The example and the houses of the visitor', () => {
     }
     expect(await widthOf('Votre maison 2')).toBe('15')
     await fromMenu(page, 'house-rename')
-    await page.locator('#house-name').fill('Au bord du canal')
+    // Typed key by key: the page is drawn again in between, and leaves what is typed.
+    await page.locator('#house-name').press('ControlOrMeta+a')
+    for (const letter of 'Au bord du canal') {
+      await page.locator('#house-name').press(letter === ' ' ? 'Space' : letter)
+      await page.locator('header [lang="fr"][aria-pressed]').evaluate(button => {
+        button.dispatchEvent(new window.MouseEvent('click'))
+        return new Promise(done => window.requestAnimationFrame(() => window.requestAnimationFrame(done)))
+      })
+    }
+    expect(await page.locator('#house-name').inputValue()).toBe('Au bord du canal')
     await page.locator('#house-name').press('Enter')
     expect(await page.locator('.houseActs > summary b').innerText()).toBe('Au bord du canal')
     await page.keyboard.press('Escape')

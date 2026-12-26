@@ -511,21 +511,24 @@ function notesOn(key: Offered, form: Child, inputs: Inputs, small: boolean) {
   if (small) return { form, note: said && h('p.choiceNote', said) }
   return { form: null, note: (form || said) && h('div.noteHere', form, said && h('p', said)) }
 }
-/** The date of the permit of a shell. */
-const filingDate = (inputs: Inputs) =>
-  h(
+/** The date of the permit of a shell. A date that is not complete yet stays while the page is drawn again. */
+const FilingDate = ({ filing }: { filing: string }) => {
+  const [held, hold] = useState<string>()
+  return h(
     'div.exact',
     h('label', { for: 'exact-filing' }, L('Dépôt du permis', 'Permit filed on')),
     h('input#exact-filing', {
       type: 'date',
       min: '2022-01-01',
-      value: inputs.filing,
+      value: held ?? filing,
+      oninput: event => hold(event.target.value),
+      onblur: () => hold(undefined),
       onchange: event => {
         const { value } = event.target
         if (value === '' || value >= '2022-01-01') change({ filing: value })
       }
     }),
-    inputs.filing
+    filing
       ? h(
           'button.link',
           { type: 'button', onclick: () => change({ filing: '' }) },
@@ -533,6 +536,7 @@ const filingDate = (inputs: Inputs) =>
         )
       : null
   )
+}
 /** The choices of a setting. On a phone they come first, with the answer right under them: what they are about follows. */
 export function panel(key: Offered, answer: Child = null, why: Child = null) {
   const { inputs, files } = startOf(key),
@@ -682,6 +686,6 @@ export function panel(key: Offered, answer: Child = null, why: Child = null) {
     redNote(seen),
     exactly(key, tried ?? inputs),
     key === 'size' ? part(AnySize, { start: inputs, size: (tried ?? inputs).size }) : null,
-    key === 'filing' ? filingDate(inputs) : null
+    key === 'filing' ? part(FilingDate, { filing: inputs.filing }) : null
   )
 }
