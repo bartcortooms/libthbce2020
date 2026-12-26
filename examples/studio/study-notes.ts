@@ -1,0 +1,465 @@
+// The import of a study in words: what was read of the equipment, what was made otherwise or supposed, with its value,
+// and why a figure cannot be calculated. The codes are those of the library. A code without words here has its own message.
+import { L, n } from './i18n.ts'
+import { obstacles } from './study-read.ts'
+import type { RseeEnergyCode, RseeSummerCode } from '../../dist/index.js'
+import type { Figure, Machine, OpenedStudy } from './types.ts'
+
+type Code = RseeEnergyCode | RseeSummerCode
+type Said = { readonly code: string; readonly message: string; readonly count?: number }
+
+// ---- The machines
+const machineNames: Record<Machine, () => string> = {
+  joule: () => L('des radiateurs électriques', 'electric heaters'),
+  stove: () => L('un poêle ou un insert', 'a stove or an insert'),
+  combustion: () => L('une chaudière', 'a boiler'),
+  network: () => L('un réseau de chaleur', 'a heat network'),
+  pump: () => L('une pompe à chaleur pour le chauffage', 'a heat pump for heating'),
+  'pump-both': () =>
+    L('une pompe à chaleur pour le chauffage et l’eau chaude', 'a heat pump for heating and hot water'),
+  'water-joule': () => L('un ballon d’eau chaude électrique', 'an electric hot-water tank'),
+  'water-combustion': () => L('un ballon d’eau chaude à combustion', 'a hot-water tank with a burner'),
+  'water-network': () => L('un ballon d’eau chaude sur réseau de chaleur', 'a hot-water tank on a heat network'),
+  'water-outdoor': () =>
+    L('un chauffe-eau thermodynamique sur air extérieur', 'a heat pump water heater on outdoor air'),
+  'water-extract': () =>
+    L('un chauffe-eau thermodynamique sur air extrait', 'a heat pump water heater on extracted air'),
+  'water-pump': () => L('un chauffe-eau thermodynamique', 'a heat pump water heater'),
+  solar: () => L('des panneaux photovoltaïques', 'solar panels')
+}
+export const listed = (words: readonly string[]) =>
+  words.length < 2 ? words.join('') : words.slice(0, -1).join(', ') + L(' et ', ' and ') + words.at(-1)
+/** What the file says heats this house and its water. */
+export const machinesIn = ({ equipment }: OpenedStudy) =>
+  listed((equipment?.machines ?? []).map(machine => machineNames[machine]()))
+
+// ---- Read as written, for the whole report
+const read: Partial<Record<Code, string>> = {
+  VENTILATION:
+    'Ventilation par extraction : débits, coefficient de dépassement de son avis technique (annexe III, tableau 58) et conduits.',
+  AIR_INLETS: 'Entrées d’air : module total et coefficient en débit inverse (annexe III, éq. 141 et 146).',
+  INERTIA: 'Inerties quotidienne, séquentielle et annuelle (annexe III, § 5.21.3.3).',
+  HOT_WATER_STORAGE: 'Ballon d’eau chaude : volume, coefficient de pertes et tuyaux dans le volume chauffé.',
+  HEAT_PUMP:
+    'Pompe à chaleur air/eau pour le chauffage et l’eau chaude : matrices de performance, compresseur et auxiliaires (annexe III, § 8.23).',
+  RADIATORS:
+    'Radiateurs : variations spatiale et temporelle, loi d’eau, débit, circulateur et tuyaux (annexe III, § 8.1, 8.7 et 8.8).',
+  ELECTRIC_EMITTER:
+    'Un émetteur électrique avec son propre générateur, pour sa part de la surface (annexe III, § 8.1.3.2).',
+  HEATING_BACKUP: 'Appoint électrique du chauffage, après la pompe à chaleur (annexe III, § 8.18).',
+  TANK: 'Ballon d’eau chaude : thermostat, heures de fonctionnement et résistance électrique s’il en a une (annexe III, § 9.14).',
+  CAR_PARK:
+    'Parkings du projet : leur éclairage, et leurs ventilateurs s’ils en ont. La maison en porte sa part selon la surface (annexe III, § 10.3 et 10.4).',
+  // Carried with a stated reading or convention.
+  HEATING_REPRESENTED:
+    'Pour le DH, le chauffage est remplacé par un émetteur électrique. Il ne fonctionne jamais pendant la période où le DH se compte (annexe III, § 4.6.3 et 13.5).',
+  HOT_WATER_REPRESENTED:
+    'Pour le DH, la machine qui chauffe l’eau est remplacée par une autre, sur air extérieur, qui garde le ballon à 55 °C jour et nuit. Le DH dépend de la chaleur que perdent le ballon et les tuyaux, et leurs pertes viennent du fichier.',
+  LEAKAGE_CLASS:
+    'La classe d’étanchéité des conduits est lue dans l’ordre du tableau 59 de l’annexe III : 0 à 3 pour A, B, C et le défaut. Le fichier n’explique pas ses codes.',
+  PEAK_DURATION:
+    'La durée du grand débit de ventilation n’est pas dans le fichier. Elle est de 14 h par semaine, le défaut du tableau 57 de l’annexe III.',
+  SHUTTER_SOLAR_FACTORS:
+    'Le fichier donne un seul jeu de facteurs solaires pour une baie volet fermé. Il sert en hiver et en été.',
+  CHARGE_EXCHANGER:
+    'Le fichier ne décrit pas l’échangeur entre la pompe à chaleur et le ballon. Il est de 6 W/K par litre de ballon.',
+  WATER_LAW:
+    'La température de départ la plus basse et la limite extérieure de la loi d’eau ne sont pas dans le fichier. Elles sont de 20 °C et 15 °C, les défauts du tableau 95 de l’annexe III.',
+  AUXILIARY_STATUS:
+    'Le statut 0 de la puissance des auxiliaires de la pompe à chaleur est lu comme une valeur certifiée (annexe III, § 8.23.3.6.1), alors qu’un tableau de nomenclature donne 0 pour le défaut.',
+  SHARED_ELECTRIC_GENERATOR:
+    'Le fichier rattache le générateur de l’émetteur électrique à un autre bâtiment. La maison en reçoit un à elle, avec toute la puissance du générateur partagé.',
+  CAR_PARK_VENTILATION:
+    'Un parking ventilé. Ses ventilateurs suivent le § 10.3 de l’annexe III tel qu’il est imprimé, sans comparaison avec une vraie étude.',
+  LIGHTING_POWER:
+    'Le fichier donne une puissance d’éclairage qui n’est pas le 1 W/m² que la méthode fixe pour un logement (annexe III, § 7.1.3). L’éclairage est celui de la méthode.'
+}
+/** A line of the report on the equipment, in full. */
+export function noteWords({ code, message, count }: Said) {
+  const words = L(read[code as Code] ?? message, message)
+  return count! > 1 ? words + ' (× ' + count + ')' : words
+}
+
+// ---- Made otherwise or supposed: what, and with which value
+type Line = [what: string, how: string]
+const lines: Record<string, ((study: OpenedStudy) => Line) | undefined> = {
+  // The envelope.
+  AUTOMATIC_PROTECTION: () => [
+    L('Volets automatiques', 'Automatic shutters'),
+    L('calculés comme des volets manuels', 'calculated as worked by hand')
+  ],
+  AUTOMATIC_SETTINGS_SUPPLIED: ({ settings }) => [
+    L('Volets automatiques', 'Automatic shutters'),
+    settings
+      ? `${n(settings.eclimAutoLux, 0)} lux, ${n(settings.tophLimHighC, 1)} °C, ${n(settings.tophLimLowC, 1)} °C`
+      : L('réglages donnés ici', 'settings given here')
+  ],
+  AUTOMATIC_MATRIX: () => [
+    L('Horaires des volets automatiques', 'Hours of the automatic shutters'),
+    L('ceux de la méthode, pas ceux du fichier', 'those of the method, not of the file')
+  ],
+  AUTOMATIC_OPENING: () => [
+    L('Fenêtres à ouverture automatique', 'Windows that open by themselves'),
+    L('ouvertes par les occupants', 'opened by the occupants')
+  ],
+  FAR_MASKS: () => [
+    L('Horizon et bâtiments alentour', 'Horizon and buildings around'),
+    L('ordre des directions supposé', 'order of the directions supposed')
+  ],
+  GREEN_SURFACE: () => [
+    L('Parois végétalisées', 'Planted roofs and walls'),
+    L('même effet du soleil toute l’année', 'the same effect of the sun all year')
+  ],
+  PASSING_ROOM_BAY: () => [
+    L('Fenêtres d’escalier ou de passage', 'Windows of stairs or passages'),
+    L('comptées comme les autres', 'counted like the others')
+  ],
+  BUFFER_BAY: () => [
+    L('Portes et fenêtres vers un local non chauffé', 'Doors and windows to an unheated space'),
+    L('comptées comme des murs', 'counted as walls')
+  ],
+  PERMEABILITY_FLAGS: () => [
+    L('Étanchéité à l’air', 'Airtightness'),
+    L('valeur du fichier, sans majoration', 'value of the file, not raised')
+  ],
+  OPENING_RATIO_DEFAULT: () => [
+    L('Part ouvrante des fenêtres', 'Share of the windows that opens'),
+    L('celle du fichier, pas le défaut de la méthode', 'that of the file, not the default of the method')
+  ],
+  AIR_INLETS: () => [
+    L('Entrées d’air des fenêtres', 'Air inlets'),
+    L('non comptées dans le Bbio', 'not counted in Bbio')
+  ],
+  CEILING_FANS: () => [L('Brasseurs d’air', 'Ceiling fans'), L('non comptés', 'not counted')],
+  DECIDUOUS_MASK: () => [L('Arbres devant la maison', 'Trees before the house'), L('non comptés', 'not counted')],
+  FAR_VERTICAL_MASK: () => [
+    L('Bâtiment en face', 'Building opposite'),
+    L('son ombre n’est pas comptée', 'its shade is not counted')
+  ],
+  OPAQUE_NEAR_MASK: () => [
+    L('Débords au-dessus des murs', 'Overhangs over the walls'),
+    L('leur ombre n’est pas comptée', 'their shade is not counted')
+  ],
+  VENETIAN_BLIND: () => [L('Stores vénitiens', 'Venetian blinds'), L('non comptés', 'not counted')],
+  UNKNOWN_PROTECTION: () => [
+    L('Volets de type inconnu', 'Shutters of an unknown type'),
+    L('non comptés', 'not counted')
+  ],
+  SECOND_PROTECTION: () => [L('Second volet ou store', 'Second shutter or blind'), L('non compté', 'not counted')],
+  SLAT_MATRICES: () => [L('Lames des stores', 'Slats of the blinds'), L('non comptées', 'not counted')],
+  INITIAL_STATE: () => [
+    L('Température de départ, le 1er janvier', 'Temperature at the start, on 1 January'),
+    L('murs à 18 °C', 'walls at 18 °C')
+  ],
+  // The equipment.
+  HOT_WATER_REPRESENTED: () => [
+    L('Ballon d’eau chaude, pour le DH', 'Hot-water tank, for DH'),
+    L('gardé à 55 °C jour et nuit', 'kept at 55 °C day and night')
+  ],
+  LEAKAGE_CLASS: () => [
+    L('Étanchéité des conduits de ventilation', 'Airtightness of the ventilation ducts'),
+    L('code du fichier lu dans l’ordre A, B, C, défaut', 'code of the file read in the order A, B, C, default')
+  ],
+  PEAK_DURATION: () => [
+    L('Grand débit de ventilation', 'High ventilation airflow'),
+    L('14 h par semaine, défaut de la méthode', '14 h a week, default of the method')
+  ],
+  SHUTTER_SOLAR_FACTORS: () => [
+    L('Soleil à travers un volet fermé', 'Sun through a closed shutter'),
+    L('même valeur en hiver et en été', 'the same value in winter and in summer')
+  ],
+  CHARGE_EXCHANGER: () => [
+    L('Échangeur du ballon', 'Heat exchanger of the tank'),
+    L('6 W/K par litre', '6 W/K per litre')
+  ],
+  WATER_LAW: () => [
+    L('Eau des radiateurs', 'Water of the radiators'),
+    L('20 °C au plus bas, limite à 15 °C dehors', '20 °C at the lowest, limit at 15 °C outside')
+  ],
+  AUXILIARY_STATUS: () => [
+    L('Auxiliaires de la pompe à chaleur', 'Auxiliaries of the heat pump'),
+    L('valeur lue comme certifiée', 'value read as certified')
+  ],
+  SHARED_ELECTRIC_GENERATOR: () => [
+    L('Chauffage électrique partagé dans le fichier', 'Electric heating shared in the file'),
+    L('un générateur propre à cette maison', 'a generator of its own for this house')
+  ],
+  CAR_PARK_VENTILATION: () => [
+    L('Ventilateurs du parking', 'Fans of the car park'),
+    L('calcul jamais comparé à une étude', 'calculation never compared with a study')
+  ],
+  LIGHTING_POWER: () => [L('Éclairage', 'Lighting'), L('1 W/m², fixé par la méthode', '1 W/m², fixed by the method')]
+}
+/** These change no figure that can be calculated: they stay in the whole report. */
+const silent = new Set(['HEATING_REPRESENTED'])
+export interface Otherwise {
+  code: string
+  what: string
+  how: string
+  /** The figures of our own that rest on it. */
+  figures: Figure[]
+}
+/** Everything that is calculated otherwise than the file has it, or that it does not say. */
+export function otherwise(study: OpenedStudy): Otherwise[] {
+  const { last, equipment, permit } = study,
+    { differences, assumed } = last.report.verdict,
+    unknown = differences.filter(({ code }) => code.startsWith('UNRECOGNISED_')),
+    worded = ({ code, message }: Said, figures: Figure[]) => {
+      const [what, how] = lines[code]?.(study) ?? [message, '']
+      return { code, what, how, figures }
+    },
+    waits = (code: string) => code === 'AUTOMATIC_PROTECTION' && Boolean(equipment)
+  return [
+    ...differences
+      .filter(item => !unknown.includes(item))
+      // DH and Cep have the inlets, and are not calculated with shutters worked by hand in the place of automatic ones.
+      .map(item => worded(item, item.code === 'AIR_INLETS' || waits(item.code) ? ['bbio'] : ['bbio', 'dh', 'cep'])),
+    ...(unknown.length
+      ? [
+          {
+            code: 'UNRECOGNISED',
+            what: L('Contenu non reconnu', 'Content that is not recognised'),
+            how: L(
+              `${n(unknown.length, 0)} élément${unknown.length > 1 ? 's' : ''}, non lu${unknown.length > 1 ? 's' : ''}`,
+              `${n(unknown.length, 0)} item${unknown.length > 1 ? 's' : ''}, not read`
+            ),
+            figures: ['bbio', 'dh', 'cep'] as Figure[]
+          }
+        ]
+      : []),
+    ...(permit
+      ? [
+          {
+            code: 'PERMIT',
+            what: L('Date du permis', 'Date of the permit'),
+            how: permit.split('-').reverse().join('/'),
+            figures: ['cep'] as Figure[]
+          }
+        ]
+      : []),
+    ...(equipment?.approximated ?? [])
+      .filter(({ code }) => !silent.has(code))
+      .map(item => worded(item, onlyCep.has(item.code) ? ['cep'] : ['dh', 'cep'])),
+    ...assumed.map(item => worded(item, ['bbio', 'dh', 'cep']))
+  ]
+}
+const onlyCep = new Set<string>([
+  'CHARGE_EXCHANGER',
+  'WATER_LAW',
+  'AUXILIARY_STATUS',
+  'SHARED_ELECTRIC_GENERATOR',
+  'CAR_PARK_VENTILATION',
+  'LIGHTING_POWER'
+] satisfies Code[])
+
+// ---- Why there is no figure
+/** The only installation that the library reads whole. It says so of itself in its codes. */
+const wholePlant = () =>
+  L(
+    'Pour le Cep d’une étude, nous ne savons calculer que ceci : une pompe à chaleur air/eau qui alimente des radiateurs et le ballon d’eau chaude, seule ou avec un radiateur électrique.',
+    'For the Cep of a study we can only calculate this: an air-to-water heat pump that feeds radiators and the hot-water tank, alone or with one electric heater.'
+  )
+const why: Partial<Record<Code, () => Line>> = {
+  PROTECTION: () => [
+    L('des volets ou stores non pris en charge', 'shutters or blinds that are not supported'),
+    L(
+      'Store vénitien, seconde protection sur une même baie, lames ou type non reconnu : nous ne savons pas les calculer en été.',
+      'A Venetian blind, a second protection on one bay, slats or a type that is not recognised: we cannot calculate them in summer.'
+    )
+  ],
+  MANUAL_ROLLER_BLIND: () => [
+    L('des stores manuels', 'blinds worked by hand'),
+    L(
+      'Des stores enroulables manuels : pour l’été, nous ne calculons que les stores automatiques.',
+      'Roller blinds worked by hand: for summer we only calculate automatic ones.'
+    )
+  ],
+  AUTOMATIC_OPENING: () => [
+    L('des fenêtres à ouverture automatique', 'windows that open by themselves'),
+    L('Des fenêtres qui s’ouvrent automatiquement.', 'Windows that open by themselves.')
+  ],
+  AIR_CONDITIONED: () => [
+    L('une climatisation', 'air conditioning'),
+    L('Une maison climatisée.', 'An air-conditioned house.')
+  ],
+  CEILING_FANS: () => [L('des brasseurs d’air', 'ceiling fans'), L('Des brasseurs d’air.', 'Ceiling fans.')],
+  UNRECOGNISED_CONTENT: () => [
+    L('du contenu non reconnu', 'content that is not recognised'),
+    L(
+      'Le fichier contient des données que nous ne reconnaissons pas. Leur liste est dans le rapport complet.',
+      'The file holds data that we do not recognise. They are listed in the whole report.'
+    )
+  ],
+  VENTILATION_SYSTEM: () => [
+    L('une ventilation non prise en charge', 'ventilation that is not supported'),
+    L(
+      'La ventilation n’est pas une simple extraction mécanique : double flux, ventilation naturelle ou hybride, surventilation nocturne, puits climatique ou plusieurs réseaux.',
+      'The ventilation is not one simple mechanical extraction: double flow, natural or hybrid ventilation, night overventilation, a ground heat exchanger or several circuits.'
+    )
+  ],
+  VENTILATION_VALUES: () => [
+    L('des valeurs de la ventilation', 'values of the ventilation'),
+    L(
+      'Débits, puissance des ventilateurs ou conduits absents, ou qui se contredisent.',
+      'Airflows, fan powers or ducts that are missing or contradict each other.'
+    )
+  ],
+  OVERRUN_CODE: () => [
+    L('un code de la ventilation', 'a code of the ventilation'),
+    L(
+      'Le coefficient de dépassement de la ventilation est donné par un code dont le sens n’est pas établi.',
+      'The overrun coefficient of the ventilation is given by a code whose meaning is not established.'
+    )
+  ],
+  AIR_INLET_TYPE: () => [
+    L('des entrées d’air non prises en charge', 'air inlets that are not supported'),
+    L(
+      'Des entrées d’air qui ne sont pas fixes, ou dont les coefficients en débit inverse diffèrent.',
+      'Air inlets that are not fixed ones, or whose reverse-flow coefficients differ.'
+    )
+  ],
+  INERTIA_VALUES: () => [
+    L('l’inertie séquentielle ou annuelle', 'the sequential or annual inertia'),
+    L(
+      'L’inertie séquentielle ou annuelle est absente, ou sa surface d’échange est nulle.',
+      'The sequential or annual inertia is missing, or its exchange area is zero.'
+    )
+  ],
+  HOT_WATER_SYSTEM: () => [
+    L('une production d’eau chaude non prise en charge', 'hot water that is not supported'),
+    L(
+      'L’eau chaude ne vient pas d’un seul ballon thermodynamique placé dans le volume chauffé.',
+      'The hot water does not come from one heat-pump tank in the heated volume.'
+    )
+  ],
+  HOT_WATER_VALUES: () => [
+    L('des valeurs de l’eau chaude', 'values of the hot water'),
+    L(
+      'Robinets, tuyaux ou ballon absents, partagés, hors du volume chauffé ou laissés à un défaut.',
+      'Taps, pipes or a tank that are missing, shared, outside the heated volume or left at a default.'
+    )
+  ],
+  PERMIT_DATE: () => [
+    L('un permis d’après 2023', 'a permit from after 2023'),
+    L(
+      'La date du permis écrite dans le fichier n’est pas lisible, ou elle est antérieure à 2024. Nous n’avons les règles du Cep que depuis 2024.',
+      'The date of the permit in the file cannot be read, or is before 2024. We only have the rules of Cep since 2024.'
+    )
+  ],
+  LATER_ENVELOPE: () => [
+    L('l’origine des valeurs U', 'the origin of the U-values'),
+    L(
+      'Le permis est de mai 2026 ou après. Les règles demandent alors comment chaque valeur U a été établie, et le fichier ne le dit pas.',
+      'The permit is from May 2026 or later. The rules then ask how each U-value was established, and the file does not say so.'
+    )
+  ],
+  HEATING_SYSTEM: () => [L('un chauffage non pris en charge', 'heating that is not supported'), wholePlant()],
+  HEATING_EMITTERS: () => [
+    L('des émetteurs de chaleur non pris en charge', 'heat emitters that are not supported'),
+    wholePlant()
+  ],
+  HEATING_CIRCUIT: () => [
+    L('le circuit de chauffage', 'the heating circuit'),
+    L(
+      'Le circuit de chauffage dessert plusieurs groupes, ou ses valeurs manquent ou se contredisent.',
+      'The heating circuit serves several groups, or its values are missing or contradict each other.'
+    )
+  ],
+  HEATING_PROGRAMME: () => [
+    L('la programmation du chauffage', 'the heating programme'),
+    L('Une programmation ou une régulation non reconnue.', 'A programme or control that is not recognised.')
+  ],
+  HEAT_PUMP_VALUES: () => [
+    L('des valeurs de la pompe à chaleur', 'values of the heat pump'),
+    L(
+      'Performances, limites, compresseur ou auxiliaires de la pompe à chaleur absents, ou écrits sous une forme non prise en charge.',
+      'Performances, limits, compressor or auxiliaries of the heat pump that are missing or written in a form that is not supported.'
+    )
+  ],
+  TANK_CONTROL: () => [
+    L('la régulation du ballon', 'the control of the tank'),
+    L(
+      'La régulation ou la résistance du ballon est incomplète, ou sa consigne n’est pas de 55 °C.',
+      'The control or the electric element of the tank is incomplete, or its setpoint is not 55 °C.'
+    )
+  ],
+  HOT_WATER_NETWORK: () => [
+    L('un réseau d’eau chaude entre groupes', 'a hot-water network between groups'),
+    L('Un réseau d’eau chaude relie plusieurs groupes.', 'A hot-water network runs between groups.')
+  ],
+  ELECTRICITY_PRODUCTION: () => [
+    L('la production d’électricité', 'the production of electricity'),
+    L(
+      'Des panneaux solaires ou une autre production sur place, que nous ne lisons pas encore dans une étude.',
+      'Solar panels or another local production, which we do not read from a study yet.'
+    )
+  ],
+  SHARED_SERVICES: () => [
+    L('un ascenseur ou un escalier mécanique', 'a lift or an escalator'),
+    L(
+      'Un ascenseur ou un escalier mécanique, dont l’électricité compte dans le Cep.',
+      'A lift or an escalator, whose electricity counts in Cep.'
+    )
+  ],
+  CAR_PARK_VALUES: () => [
+    L('des valeurs du parking', 'values of the car park'),
+    L(
+      'Un parking dont des valeurs manquent ou ne sont pas reconnues.',
+      'A car park with values that are missing or not recognised.'
+    )
+  ],
+  PROJECT_AREAS: () => [
+    L('les surfaces du projet', 'the areas of the project'),
+    L(
+      'Un parking se partage selon les surfaces du projet, et il en manque.',
+      'A car park is shared by the areas of the project, and some are missing.'
+    )
+  ],
+  EQUIPMENT_VALUES: () => [
+    L('des équipements incompatibles entre eux', 'equipment that does not fit together'),
+    L(
+      'Prises ensemble, les valeurs des équipements sont refusées par notre calcul.',
+      'Taken together, the values of the equipment are refused by our calculation.'
+    )
+  ]
+}
+const plant = ['HEATING_SYSTEM', 'HEATING_EMITTERS', 'HOT_WATER_SYSTEM']
+export interface Reason {
+  /** A few words, for a row. */
+  short: string
+  long: string
+}
+/** Why our calculation gives no figure, with the machines that the file names where they are the reason. */
+export function reasonsFor(study: OpenedStudy, fig: Exclude<Figure, 'bbio'>): Reason[] {
+  if (!study.equipment)
+    return [
+      {
+        short: L('les équipements n’ont pas été lus', 'the equipment was not read'),
+        long: L(
+          'Cette étude a été ouverte avec une version de la page qui ne lisait pas les équipements. Ouvrez de nouveau son fichier.',
+          'This study was opened with a version of the page that did not read the equipment. Open its file again.'
+        )
+      }
+    ]
+  const found = obstacles(study, fig),
+    known = machinesIn(study)
+  return found.map(({ code, message }) => {
+    const [short, long] = why[code]?.() ?? [message, message]
+    if (!known || !plant.includes(code)) return { short, long }
+    // A pump that heats both is what we can calculate: there the reason is in its emitters or its values.
+    if (study.equipment!.machines.includes('pump-both'))
+      return code === 'HEATING_EMITTERS'
+        ? {
+            short,
+            long: L(
+              'Les radiateurs de la pompe à chaleur ont un détecteur de présence, des valeurs absentes ou laissées à un défaut, ou une autre forme que celle que nous savons lire.',
+              'The radiators of the heat pump have a presence detector, values that are missing or left at a default, or another form than the one we can read.'
+            )
+          }
+        : { short, long }
+    return {
+      short: L(`équipements non pris en charge (${known})`, `equipment that is not supported (${known})`),
+      long: L(`Le fichier décrit ${known}. `, `The file describes ${known}. `) + long
+    }
+  })
+}

@@ -3,7 +3,8 @@
 // written. When the storage is full or refused the page works without it, and says what a reload would lose.
 import { changesBetween } from './changes.ts'
 import { state, draw, holdsWork, opening, openHouses, renumbered, reopen, takeIn } from './store.ts'
-import { contentOf, jsonOf } from './rsee.ts'
+import { contentOf } from './rsee.ts'
+import { jsonOf } from './study-read.ts'
 import { untouched } from './houses.ts'
 import { readStudy, snapshot } from './studies.ts'
 import type { House, OpenedStudy, Origin, Setting, Trial } from './types.ts'
@@ -79,7 +80,7 @@ function write(
   const saved = written({ inputs }, start),
     tried = trial && { setting: trial.setting, on: written({ inputs: trial.from }) }
   if (!study) return { ...label, content, saved, start: first, mark, trial: tried, brief }
-  const { buildings, position, settings, last, example } = study
+  const { buildings, position, settings, permit, last, equipment, example } = study
   // The declaration is written once: the content is made from it again.
   return {
     ...label,
@@ -87,7 +88,7 @@ function write(
     start: first,
     mark,
     trial: tried,
-    study: { buildings, position, settings, last, example }
+    study: { buildings, position, settings, permit, last, equipment, example }
   }
 }
 /** A trial as it is found again: the years of its houses are to be calculated. */
@@ -120,7 +121,7 @@ function read({
   const now = readStudy(saved, false),
     { current, reference } = now,
     trial = tried && readTrial(tried, now),
-    opened = study && { ...study, text: undefined, json: jsonOf(study.last.declaration) }
+    opened = study && { ...study, text: undefined, json: jsonOf(study) }
   return {
     ...{ id, origin, name, used, given, nth },
     content: opened ? contentOf(opened) : content,

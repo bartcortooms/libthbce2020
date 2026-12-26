@@ -1,0 +1,300 @@
+// « Ce qui a été lu dans l'étude »: the step between a file and its figures. It says which figures of our own can be
+// calculated, asks for what the file does not hold, and lists what is supposed or made otherwise. The same sheet opens
+// again from the page of the study.
+import { useState } from 'preact/hooks'
+import { h, part } from './live.ts'
+import { fold } from './controls.ts'
+import { L, longDate, n } from './i18n.ts'
+import { names } from './figures.ts'
+import { fileNeeded, readFrom, reportBox, takeBuilding } from './rsee.ts'
+import { go, onScreen } from './store.ts'
+import { otherwise, reasonsFor } from './study-notes.ts'
+import { assumedPermit, assumedShutters, isOpen, permitDays, questionsOf, standingOf } from './study-read.ts'
+import type { Attrs, Child } from './dom.ts'
+import type { RseeAutomaticProtection } from '../../dist/index.js'
+import type { Figure, OpenedStudy, Supplied } from './types.ts'
+
+type Field = keyof RseeAutomaticProtection | 'permit'
+type Typed = Partial<Record<Field, string>>
+
+// ---- Which figures can be had
+function canBe(study: OpenedStudy, fig: Figure): Child {
+  const standing = standingOf(study, fig)
+  if (standing === 'ready') return L('calculé ici aussi', 'calculated here too')
+  if (standing === 'asks') return L('calculé avec les valeurs ci-dessous', 'calculated with the values below')
+  return [
+    h('b', L('pas calculé ici', 'not calculated here')),
+    L(' : ', ': ') +
+      reasonsFor(study, fig as Exclude<Figure, 'bbio'>)
+        .map(({ short }) => short)
+        .join(L(' ; ', '; '))
+  ]
+}
+const figuresBox = (study: OpenedStudy) => [
+  h(
+    'p',
+    L(
+      'Les chiffres de l’étude s’affichent tels que le fichier les donne. À côté, les nôtres :',
+      'The figures of the study are shown as the file gives them. Beside them, ours:'
+    )
+  ),
+  h(
+    'dl.canBe',
+    (['bbio', 'dh', 'cep'] as const).map(fig => [h('dt', names()[fig].short), h('dd', canBe(study, fig))])
+  )
+]
+
+// ---- What the visitor can supply
+const wrong = () =>
+  L(
+    'Indiquez un éclairement de 0 lux ou plus et deux températures, la limite haute n’étant pas sous la limite basse.',
+    'Give an illuminance of 0 lux or more and two temperatures, the upper limit not below the lower one.'
+  )
+/** The settings as typed, or what is wrong with them. */
+function settingsFrom(read: (key: Field) => string, wind: boolean): RseeAutomaticProtection | string {
+  const number = (key: Field) => (read(key).trim() ? Number(read(key)) : NaN),
+    settings = {
+      eclimAutoLux: number('eclimAutoLux'),
+      tophLimHighC: number('tophLimHighC'),
+      tophLimLowC: number('tophLimLowC')
+    }
+  if (
+    !Object.values(settings).every(Number.isFinite) ||
+    settings.eclimAutoLux < 0 ||
+    settings.tophLimHighC < settings.tophLimLowC
+  )
+    return wrong()
+  if (!wind || !read('vventlimAutoMs').trim()) return settings
+  const vventlimAutoMs = number('vventlimAutoMs')
+  return vventlimAutoMs >= 0
+    ? { ...settings, vventlimAutoMs }
+    : L('Indiquez une vitesse de vent de 0 m/s ou plus.', 'Give a wind speed of 0 m/s or more.')
+}
+/** What the fields start from: the answer that was given, or a value that the page names as supposed. */
+const startOf = ({ settings, permit }: OpenedStudy, key: Field) =>
+  key === 'permit'
+    ? (permit ?? assumedPermit)
+    : String(
+        (settings as Partial<RseeAutomaticProtection> | undefined)?.[key] ??
+          { ...assumedShutters }[key as 'eclimAutoLux'] ??
+          ''
+      )
+
+const Step = ({ study }: { study: OpenedStudy }) => {
+  const [typed, type] = useState<Typed>({}),
+    [message, tell] = useState(''),
+    { shutters, wind, permit } = questionsOf(study),
+    open = isOpen(study),
+    asks = shutters > 0 || permit,
+    here = study.text !== undefined,
+    value = (key: Field) => typed[key] ?? startOf(study, key),
+    changed = (Object.keys(typed) as Field[]).some(key => typed[key] !== startOf(study, key))
+  const apply = (supplied: Supplied) => {
+    try {
+      takeBuilding(study.position, supplied)
+      go({ sheet: '' })
+    } catch (error) {
+      tell((error as Error).message)
+    }
+  }
+  const answer = () => {
+    if (!here || !asks || !(open || changed)) return go({ sheet: '' })
+    const settings = shutters ? settingsFrom(value, wind) : undefined,
+      date = value('permit')
+    if (typeof settings === 'string') return tell(settings)
+    if (permit && !(date >= permitDays[0] && date <= permitDays[1]))
+      return tell(
+        L(
+          `Indiquez une date du ${longDate(permitDays[0])} au ${longDate(permitDays[1])}.`,
+          `Give a date from ${longDate(permitDays[0])} to ${longDate(permitDays[1])}.`
+        )
+      )
+    return apply({ settings, permit: permit ? date : undefined })
+  }
+  const field = (key: Field, label: string, unit: string, attrs: Attrs = {}) =>
+    h(
+      'label',
+      label,
+      h('input', {
+        type: 'number',
+        step: 'any',
+        name: key,
+        inputMode: 'decimal',
+        disabled: !here,
+        ...attrs,
+        value: value(key),
+        oninput: (event: { target: HTMLInputElement }) => {
+          type({ ...typed, [key]: event.target.value })
+          tell('')
+        }
+      }),
+      h('span', unit)
+    )
+  const shutterBox = () =>
+    h(
+      'fieldset.rseeAuto',
+      h('legend', L('Réglages des volets automatiques', 'Settings of the automatic shutters')),
+      h(
+        'p',
+        open
+          ? L(
+              `Ils se ferment selon le soleil et la température. Le fichier ne contient pas leurs réglages, pour ${n(shutters, 0)} fenêtre${shutters > 1 ? 's' : ''}. Ces valeurs sont supposées. Corrigez-les si vous connaissez les vôtres.`,
+              `They close by sun and temperature. The file does not hold their settings, for ${n(shutters, 0)} window${shutters > 1 ? 's' : ''}. These values are assumed. Correct them if you know yours.`
+            )
+          : L(
+              'Nos chiffres sont calculés avec ces valeurs, qui ne viennent pas du fichier.',
+              'Our figures are calculated with these values, which do not come from the file.'
+            )
+      ),
+      field('eclimAutoLux', L('Soleil sur la fenêtre, à partir de', 'Sun on the window, from'), 'lux', { min: 0 }),
+      field('tophLimHighC', L('Il fait chaud dans la maison au-dessus de', 'The house is warm above'), '°C'),
+      field('tophLimLowC', L('Il fait frais dans la maison en dessous de', 'The house is cool below'), '°C'),
+      wind
+        ? field(
+            'vventlimAutoMs',
+            L('Vent qui relève les stores extérieurs', 'Wind that raises outdoor blinds'),
+            'm/s',
+            {
+              min: 0
+            }
+          )
+        : null,
+      wind
+        ? h(
+            'small',
+            L(
+              'Nous n’avons pas de valeur à supposer pour le vent. Sans elle, les stores extérieurs restent calculés comme des stores manuels, sans DH ni Cep.',
+              'We have no value to assume for the wind. Without it, outdoor blinds stay calculated as worked by hand, without DH or Cep.'
+            )
+          )
+        : null,
+      fold('rsee-why-values', L('D’où viennent ces valeurs', 'Where these values come from'), () =>
+        h(
+          'p',
+          L(
+            'La méthode ne donne pas de valeur conventionnelle à ces réglages (annexe III, tableau 33). 20 000 lux, 26 °C et 25 °C ont été trouvés en faisant correspondre un chiffre d’éclairage naturel imprimé dans des fichiers réels. Ce ne sont ni des valeurs réglementaires, ni celles de votre étude.',
+            'The method gives these settings no conventional value (Annexe III, Tableau 33). 20,000 lux, 26 °C and 25 °C were found by matching a daylight figure printed in real files. They are neither regulatory values nor those of your study.'
+          )
+        )
+      )
+    )
+  const permitBox = () =>
+    h(
+      'fieldset.rseeAuto',
+      h('legend', L('Date du permis', 'Date of the permit')),
+      h(
+        'p',
+        study.permit
+          ? L(
+              'Notre Cep suit les règles de cette date, qui ne vient pas du fichier.',
+              'Our Cep follows the rules of this date, which does not come from the file.'
+            )
+          : L(
+              'Le fichier ne la donne pas. Elle décide des règles du Cep. Celle-ci est supposée : les mêmes règles valent jusqu’à avril 2026.',
+              'The file does not give it. It decides the rules of Cep. This one is assumed: the same rules hold until April 2026.'
+            )
+      ),
+      field('permit', L('Permis déposé le', 'Permit filed on'), '', {
+        type: 'date',
+        min: permitDays[0],
+        max: permitDays[1]
+      })
+    )
+  const actions = h(
+    'div.stepActs',
+    h(
+      'button.primary',
+      { 'data-key': 'go-on' },
+      here && asks && (open || changed)
+        ? L('Calculer avec ces valeurs', 'Calculate with these values')
+        : L('Voir les chiffres', 'See the figures')
+    ),
+    here && open
+      ? h(
+          'button.second',
+          { type: 'button', 'data-key': 'go-on-without', onclick: () => go({ sheet: '' }) },
+          L('Continuer sans', 'Go on without')
+        )
+      : null,
+    here && !open && (study.settings || study.permit)
+      ? h('button.link', { type: 'button', onclick: () => apply({}) }, L('Retirer ces valeurs', 'Remove these values'))
+      : null
+  )
+  return h(
+    'form.rsee',
+    {
+      novalidate: true,
+      onsubmit: (event: Event) => {
+        event.preventDefault()
+        answer()
+      }
+    },
+    shutters ? shutterBox() : null,
+    permit ? permitBox() : null,
+    asks && !here ? h('small', fileNeeded()) : null,
+    h('p.bad', { role: 'status' }, message),
+    open && here
+      ? h(
+          'small',
+          shutters
+            ? L(
+                'Sans ces valeurs, les volets sont calculés comme des volets manuels pour le Bbio, et notre calcul ne donne ni DH ni Cep.',
+                'Without these values the shutters are calculated as worked by hand for Bbio, and our calculation gives no DH and no Cep.'
+              )
+            : L('Sans cette date, notre calcul ne donne pas de Cep.', 'Without this date our calculation gives no Cep.')
+        )
+      : null,
+    actions
+  )
+}
+
+// ---- What is supposed or made otherwise
+/** So many are in sight. The others are one step away. */
+const few = 4
+function otherwiseBox(study: OpenedStudy) {
+  const open = isOpen(study),
+    // The question over the list says it already.
+    items = otherwise(study).filter(({ code }) => !(open && code === 'AUTOMATIC_PROTECTION'))
+  const judged = (figures: Figure[]) =>
+    figures
+      .filter(fig => standingOf(study, fig) !== 'blocked')
+      .map(fig => names()[fig].short)
+      .join(', ')
+  const rows = items.map(item => ({ ...item, on: judged(item.figures) })).filter(({ on }) => on)
+  if (!rows.length) return null
+  const list = (some: typeof rows) =>
+    h(
+      'ul.otherwise',
+      some.map(({ what, how, on }) => h('li', h('b', what), h('span', how), h('small', on)))
+    )
+  return [
+    h('h3', L('Supposé, ou calculé autrement que dans l’étude', 'Assumed, or calculated otherwise than in the study')),
+    list(rows.slice(0, few)),
+    rows.length > few
+      ? fold('rsee-otherwise', L(`${rows.length - few} de plus`, `${rows.length - few} more`), () =>
+          list(rows.slice(few))
+        )
+      : null
+  ]
+}
+
+export function studySheet() {
+  const { name, study } = onScreen()
+  if (!study) return h('p', L('Aucune étude n’est à l’écran.', 'No study is on screen.'))
+  return [
+    h('p', readFrom(name, study)),
+    figuresBox(study),
+    part(Step, { key: 'step' + study.position + study.json.length, study }),
+    otherwiseBox(study),
+    fold('rsee-report', L('Le rapport complet', 'The whole report'), () => h('div.rsee.rseeReport', reportBox(study)), {
+      late: true
+    }),
+    h(
+      'p.note',
+      L(
+        'Le fichier reste sur cet appareil. Aucun nom ni adresse n’est repris.',
+        'The file stays on this device. No name or address is kept.'
+      )
+    )
+  ]
+}

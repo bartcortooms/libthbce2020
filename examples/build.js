@@ -158,6 +158,7 @@ function calculate(tasks, done) {
 async function knownResults() {
   const { declare, describedInputs, exampleStudy } = await import('./studio/model.ts')
   const { example } = await import('./studio/example-house.ts')
+  const { exampleFile } = await import('./studio/example-file.ts')
   const { bothEnds } = await import('./studio/ends.ts')
   const { settingsOf, possible, signature } = await import('./studio/options.ts')
   const wanted = new Map(
@@ -173,7 +174,7 @@ async function knownResults() {
   const digest = houses =>
       createHash('sha256').update(worker).update(weather).update(JSON.stringify(houses)).digest('hex'),
     id = digest([...wanted].map(([name, inputs]) => [name, declare(inputs)])),
-    studyId = digest(declare(exampleStudy)),
+    studyId = digest(exampleFile()),
     file = 'dist/known-results.json'
   const kept = await readFile(file, 'utf8').then(JSON.parse, () => undefined),
     // An interrupted build keeps what it had.

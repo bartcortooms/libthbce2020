@@ -1,9 +1,8 @@
 // Open a study exported by an RE2020 tool (RSEE, XML). The file is read on this device, one
-// house of it becomes an envelope-only declaration, and the import report says what was kept.
+// house of it becomes a declaration, and the import report says what was kept.
 import {
   bioclimaticDeclaration,
   exportRsee,
-  importRsee,
   inspectRsee,
   RseeExportError,
   siteOf,
@@ -15,23 +14,22 @@ import { fold } from './controls.ts'
 import { L, fixed, n } from './i18n.ts'
 import { refusedValue } from './messages.ts'
 import { state, onScreen, replace } from './store.ts'
-import { prepare } from './compile.ts'
+import { isExpanded, prepare } from './compile.ts'
 import { computed } from './figures.ts'
+import { noteWords } from './study-notes.ts'
+import { readHouse } from './study-read.ts'
 import type {
   BioclimaticDeclaration,
-  DesignInput,
-  RseeAutomaticProtection,
   RseeBuilding,
-  RseeDifference,
   RseeExportNote,
   RseeFileResults,
   RseeImportReport,
   RseeNote,
   RseeUnrecognised
 } from '../../dist/index.js'
-import type { Declared, Inputs, OpenedStudy } from './types.ts'
+import type { Child } from './dom.ts'
+import type { Declared, Inputs, OpenedStudy, Supplied } from './types.ts'
 import type { Need } from './accounts.ts'
-import type { Attrs } from './dom.ts'
 
 /** The study of the house on screen. Each opened house keeps its own. */
 const current = () => onScreen().study
@@ -113,7 +111,7 @@ const french: Record<string, ((building: Building) => string) | undefined> = {
   SECOND_PROTECTION: () => 'Seconde protection mobile sur une même baie.',
   SLAT_MATRICES: () => 'Matrices solaires et lumineuses des lames fixes ou orientables.',
   EQUIPMENT: () =>
-    'Tous les équipements : générateurs, distribution, émetteurs, eau chaude, caissons et conduits de ventilation, photovoltaïque, ascenseurs, parkings. Le Bbio se calcule avec la ventilation et l’émetteur conventionnels de la méthode (annexe III, § 6.1.3 et § 8.1.3.1.1). Le Cep, le Cep,nr et les DH ne peuvent pas être calculés à partir d’un import.',
+    'Tous les équipements : générateurs, distribution, émetteurs, eau chaude, caissons et conduits de ventilation, photovoltaïque, ascenseurs, parkings. Le Bbio se calcule avec la ventilation et l’émetteur conventionnels de la méthode (annexe III, § 6.1.3 et § 8.1.3.1.1). Ce qui sert au DH et au Cep est lu à part.',
   ARTIFICIAL_LIGHTING: () => 'Les fiches d’éclairage : Th-B utilise l’éclairage conventionnel du logement.',
   BBIO_CEILING: () => 'Le Bbio_max n’est pas recalculé. Celui du fichier est affiché s’il existe.',
   IDENTITY: () =>
@@ -220,54 +218,44 @@ const unknownNames: Record<RseeUnrecognised['kind'], (name: string) => string> =
 const unknownLine = (item: RseeUnrecognised) =>
   unknownNames[item.kind](item.name) + (item.count > 1 ? ' (× ' + item.count + ')' : '')
 
-function reportBox({ last: { report, declaration } }: OpenedStudy) {
+/** All that the import says, line by line: the envelope with its effect on the Bbio, then the equipment. */
+export function reportBox({ last: { report, declaration }, equipment }: OpenedStudy) {
   const line = (text: string, item: Effect) =>
     h('li', text, ' ', h('span.effect', { 'data-effect': item.effect }, effectOf(item)))
-  const group = (id: string, title: string, notes: readonly RseeNote[], open: boolean) =>
-    notes.length
-      ? fold(
-          'rsee-' + id,
-          title + ' · ' + notes.length,
-          () =>
-            h(
-              'ul',
-              notes.map(note => line(sentence(note, declaration.building), note))
-            ),
-          { open }
-        )
-      : null
+  const group = (id: string, title: string, items: Child[]) =>
+    items.length ? fold('rsee-' + id, title + ' · ' + items.length, () => h('ul', items)) : null
+  const lines = (notes: readonly RseeNote[]) => notes.map(note => line(sentence(note, declaration.building), note)),
+    plain = (notes: readonly { code: string; message: string }[]) => notes.map(note => h('li', noteWords(note)))
   const { read, unused, unrecognised } = report.coverage
   return [
+    h('h4', L('L’enveloppe', 'The envelope')),
     h(
       'small',
       L(
-        `Bâtiment ${report.building.position + 1} sur ${report.building.of}, format du moteur ${report.engineVersion}. Enveloppe seule : `,
-        `Building ${report.building.position + 1} of ${report.building.of}, engine format ${report.engineVersion}. Envelope only: `
-      ) + L('les équipements ne sont pas importés.', 'installed equipment is not imported.')
-    ),
-    h(
-      'small',
-      L(
-        `Chaque élément de l’entrée thermique de ce bâtiment est compté : ${n(read, 0)} lus, ${n(unused, 0)} connus et laissés de côté pour une raison donnée ci-dessous, ${n(unrecognised, 0)} non reconnus.`,
-        `Every element of this building’s thermal input is counted: ${n(read, 0)} read, ${n(unused, 0)} known and left out for a reason given below, ${n(unrecognised, 0)} not recognised.`
-      )
-    ),
-    report.unrecognised.length
-      ? fold(
-          'rsee-unknown',
-          L('Non reconnu', 'Not recognised') + ' · ' + report.unrecognised.length,
-          () =>
-            h(
-              'ul',
-              report.unrecognised.map(item => line(unknownLine(item), { effect: 'direction-unknown' }))
-            ),
-          { open: true }
+        `Bâtiment ${report.building.position + 1} sur ${report.building.of}, format du moteur ${report.engineVersion}. `,
+        `Building ${report.building.position + 1} of ${report.building.of}, engine format ${report.engineVersion}. `
+      ) +
+        L(
+          `Chaque élément de l’entrée thermique de ce bâtiment est compté : ${n(read, 0)} lus, ${n(unused, 0)} connus et laissés de côté pour une raison donnée ci-dessous, ${n(unrecognised, 0)} non reconnus.`,
+          `Every element of this building’s thermal input is counted: ${n(read, 0)} read, ${n(unused, 0)} known and left out for a reason given below, ${n(unrecognised, 0)} not recognised.`
         )
-      : null,
-    group('near', L('Approché', 'Approximated'), report.approximated, true),
-    group('absent', L('Valeurs absentes du fichier', 'Values the file does not hold'), report.defaults, true),
-    group('dropped', L('Laissé de côté', 'Dropped'), report.dropped, false),
-    group('mapped', L('Repris du fichier', 'Read from the file'), report.mapped, false)
+    ),
+    group(
+      'unknown',
+      L('Non reconnu', 'Not recognised'),
+      report.unrecognised.map(item => line(unknownLine(item), { effect: 'direction-unknown' }))
+    ),
+    group('near', L('Approché', 'Approximated'), lines(report.approximated)),
+    group('absent', L('Valeurs absentes du fichier', 'Values the file does not hold'), lines(report.defaults)),
+    group('dropped', L('Laissé de côté', 'Dropped'), lines(report.dropped)),
+    group('mapped', L('Repris du fichier', 'Read from the file'), lines(report.mapped)),
+    equipment
+      ? [
+          h('h4', L('Les équipements, pour le DH et le Cep', 'The equipment, for DH and Cep')),
+          group('own-near', L('Approché ou supposé', 'Approximated or assumed'), plain(equipment.approximated)),
+          group('own-mapped', L('Repris du fichier', 'Read from the file'), plain(equipment.mapped))
+        ]
+      : null
   ]
 }
 
@@ -310,18 +298,6 @@ export function statement({ verdict }: RseeImportReport, own: string | undefined
   )
 }
 
-const difference = (item: RseeDifference, report: RseeImportReport, building: Building) => {
-  const note = [...report.approximated, ...report.dropped, ...report.defaults].find(line => line.code === item.code)
-  const text = note
-    ? sentence(note, building)
-    : unknownLine(
-        report.unrecognised.find(
-          line => 'UNRECOGNISED_' + line.kind.toUpperCase() === item.code && line.name === item.name
-        )!
-      )
-  return h('li', text, ' ', h('span.effect', { 'data-effect': item.effect }, effectOf(item)))
-}
-
 /** Whether this house is still the one read from the file. */
 export const isStudy = (inputs: Inputs) => inputs.example === 'custom' && inputs.json === current()?.json
 
@@ -329,7 +305,7 @@ export const isStudy = (inputs: Inputs) => inputs.example === 'custom' && inputs
 export const ofStudy = (inputs: Inputs) => (isStudy(inputs) ? (current()!.last.report.fileResults ?? {}) : undefined)
 
 /** "The study says X, this calculation gives Y", once the imported house has been calculated. */
-export function comparison({ last }: OpenedStudy, ceiling = false) {
+export function comparison({ last }: OpenedStudy) {
   const { fileResults: file } = last.report,
     { run } = state
   if (!file)
@@ -360,217 +336,35 @@ export function comparison({ last }: OpenedStudy, ceiling = false) {
       [L('Éclairage', 'Lighting'), file.lightingKWhM2, per('lighting'), 'kWh/m²']
     ] as [name: string, theirs: number | undefined, ours: number | undefined, unit: string][]
   ).filter(row => row[1] !== undefined)
-  return [
+  return h(
+    'div.scroll',
     h(
-      'div.scroll',
+      'table',
+      h('thead', h('tr', h('th'), h('th', L('L’étude', 'The study')), h('th', L('Ici', 'Here')))),
       h(
-        'table',
-        h('thead', h('tr', h('th'), h('th', L('L’étude', 'The study')), h('th', L('Ici', 'Here')))),
-        h(
-          'tbody',
-          rows.map(([name, theirs, ours, unit]) =>
-            h(
-              'tr',
-              h('th', { scope: 'row' }, name),
-              h('td', fixed(theirs, 1)),
-              h('td', (ours === undefined ? '…' : fixed(ours, 1)) + ' ' + unit)
-            )
+        'tbody',
+        rows.map(([name, theirs, ours, unit]) =>
+          h(
+            'tr',
+            h('th', { scope: 'row' }, name),
+            h('td', fixed(theirs, 1)),
+            h('td', (ours === undefined ? '…' : fixed(ours, 1)) + ' ' + unit)
           )
         )
       )
-    ),
-    !ceiling || file.bbioMax === undefined
-      ? null
-      : h(
-          'p.note',
-          L(
-            `Plafond écrit dans l’étude (Bbio_max) : ${n(file.bbioMax, 1)} points. Il n’est pas recalculé.`,
-            `Ceiling written in the study (Bbio_max): ${n(file.bbioMax, 1)} points. It is not calculated again.`
-          )
-        )
-  ]
+    )
+  )
 }
 /** The name of the visitor's own weather file, when that is what the house on screen is calculated with. */
 export const ownWeather = () => (state.inputs.climate === 'csv' ? (state.files.bc?.name ?? 'Th-BC') : undefined)
 
-// Found by matching a daylight figure printed in real files: see docs/rsee.md. Never applied unasked.
-const suggestion = { eclimAutoLux: 20000, tophLimHighC: 26, tophLimLowC: 25 }
-
-const shutters = () => L('Volets à gestion automatique', 'Automatically managed shutters')
 /** After a reload the text of the study is gone. */
-const fileNeeded = () =>
+export const fileNeeded = () =>
   L(
-    'Depuis le rechargement de la page, le fichier de l’étude n’est plus en mémoire. Ouvrez-le de nouveau pour choisir un autre bâtiment ou changer les réglages des volets.',
-    'Since the page was reloaded, the file of the study is no longer in memory. Open it again to choose another building or change the shutter settings.'
+    'Depuis le rechargement de la page, le fichier de l’étude n’est plus en mémoire. Ouvrez-le de nouveau pour choisir un autre bâtiment ou changer une réponse.',
+    'Since the page was reloaded, the file of the study is no longer in memory. Open it again to choose another building or change an answer.'
   )
 
-/**
- * Controller settings of automatic shutters which the file does not hold. Nothing is filled in
- * or applied until the visitor asks: the method gives these settings no conventional value.
- */
-interface Automatic {
-  study: OpenedStudy
-  reload: (settings: RseeAutomaticProtection | undefined) => void
-}
-const Automatic = ({ study, reload }: Automatic) => {
-  const { last } = study,
-    [typed, type] = useState<Partial<Record<keyof RseeAutomaticProtection, string>>>({}),
-    [message, tell] = useState('')
-  const valueOf = (key: keyof RseeAutomaticProtection) => typed[key] ?? String(study.settings?.[key] ?? '')
-  const pending = last.report.approximated.find(note => note.code === 'AUTOMATIC_PROTECTION')
-  const used = last.report.approximated.find(note => note.code === 'AUTOMATIC_SETTINGS_SUPPLIED')
-  if (!pending && !used && !study.settings) return null
-  // The settings are applied by reading the file again.
-  if (study.text === undefined) return h('fieldset.rseeAuto', h('legend', shutters()), h('small', fileNeeded()))
-  const field = (key: keyof RseeAutomaticProtection, label: string, unit: string, attrs: Attrs) =>
-    h(
-      'label',
-      label,
-      h('input', {
-        type: 'number',
-        name: key,
-        inputMode: 'decimal',
-        ...attrs,
-        value: valueOf(key),
-        oninput: event => type({ ...typed, [key]: event.target.value })
-      }),
-      h('span', unit)
-    )
-  const lux = field('eclimAutoLux', L('Seuil d’éclairement sur la baie', 'Illuminance threshold on the bay'), 'lux', {
-    min: 0,
-    step: 1000
-  })
-  const high = field(
-    'tophLimHighC',
-    L('Limite haute de température opérative', 'Upper operative-temperature limit'),
-    '°C',
-    { step: 0.5 }
-  )
-  const low = field(
-    'tophLimLowC',
-    L('Limite basse de température opérative', 'Lower operative-temperature limit'),
-    '°C',
-    { step: 0.5 }
-  )
-  // An exterior roller blind is raised by wind: it stays approximated until that limit is known too.
-  const wind =
-    (study.settings && pending) || study.settings?.vventlimAutoMs !== undefined
-      ? field(
-          'vventlimAutoMs',
-          L('Vitesse de vent limite d’un store enroulable extérieur', 'Wind limit of an exterior roller blind'),
-          'm/s',
-          { min: 0, step: 0.5 }
-        )
-      : null
-  const read = (key: keyof RseeAutomaticProtection) => (valueOf(key) === '' ? undefined : Number(valueOf(key)))
-  const apply = () => {
-    const settings = {
-      eclimAutoLux: read('eclimAutoLux'),
-      tophLimHighC: read('tophLimHighC'),
-      tophLimLowC: read('tophLimLowC'),
-      ...(wind && read('vventlimAutoMs') !== undefined ? { vventlimAutoMs: read('vventlimAutoMs') } : {})
-    }
-    if (
-      [settings.eclimAutoLux, settings.tophLimHighC, settings.tophLimLowC].some(
-        value => value === undefined || !Number.isFinite(value)
-      ) ||
-      settings.eclimAutoLux! < 0 ||
-      settings.tophLimHighC! < settings.tophLimLowC! ||
-      settings.vventlimAutoMs! < 0
-    ) {
-      return tell(
-        L(
-          'Indiquez un éclairement de 0 lux ou plus et deux températures, la limite haute n’étant pas sous la limite basse.',
-          'Give an illuminance of 0 lux or more and two temperatures, the upper limit not below the lower one.'
-        )
-      )
-    }
-    reload(settings as RseeAutomaticProtection)
-    type({})
-    tell('')
-  }
-  const count = (pending?.count ?? 0) + (used?.count ?? 0)
-  return h(
-    'fieldset.rseeAuto',
-    h('legend', shutters()),
-    h(
-      'small',
-      L(
-        `${count > 1 ? count + ' baies de cette maison ont' : 'Une baie de cette maison a'} un volet ou un store à gestion automatique, et le fichier ne contient pas les réglages de l’automate. La méthode ne leur donne pas de valeur conventionnelle (annexe III, tableau 33). `,
-        `${count > 1 ? count + ' bays of this house have' : 'One bay of this house has'} an automatically managed shutter or blind, and the file does not hold the controller settings. The method gives them no conventional value (Annexe III, Tableau 33). `
-      ) +
-        (used && !pending
-          ? L(
-              'Ils sont calculés en gestion automatique avec les réglages ci-dessous, qui ne sont pas ceux du fichier.',
-              'They are computed as automatic with the settings below, which are not the file’s.'
-            )
-          : L(
-              'Sans réglages, ils sont calculés comme des volets manuels motorisés : le chauffage et le refroidissement sont alors surestimés. Indiquez les réglages de l’automate installé pour les calculer en gestion automatique.',
-              'Without settings they are computed as manual motorised shutters, which overstates heating and cooling. Give the settings of the installed controller to compute them as automatic.'
-            ))
-    ),
-    lux,
-    high,
-    low,
-    wind,
-    h(
-      'div.row',
-      h(
-        'button.second',
-        { type: 'button', onclick: apply },
-        used
-          ? L('Réimporter avec ces réglages', 'Import again with these settings')
-          : L('Importer avec ces réglages', 'Import with these settings')
-      ),
-      study.settings
-        ? h(
-            'button.link',
-            { type: 'button', onclick: () => (reload(undefined), type({}), tell('')) },
-            L('Retirer ces réglages', 'Remove these settings')
-          )
-        : null
-    ),
-    h('small.warn', { role: 'status' }, message),
-    h(
-      'small',
-      L(
-        'Si vous ne connaissez pas l’automate : 20 000 lux, 26 °C et 25 °C ont été trouvés en faisant correspondre un chiffre d’éclairage naturel imprimé dans des fichiers réels. Ces valeurs ne viennent ni de la méthode ni des fichiers, et ne sont pas une valeur réglementaire. ',
-        'If you do not know the controller: 20,000 lux, 26 °C and 25 °C were found by matching a daylight figure printed in real files. These values come from neither the method nor the files, and are not a regulatory value. '
-      ),
-      h(
-        'button.link',
-        {
-          type: 'button',
-          onclick: () => {
-            type({
-              ...typed,
-              ...Object.fromEntries(Object.entries(suggestion).map(([key, value]) => [key, String(value)]))
-            })
-            tell(
-              L(
-                'Valeurs proposées placées dans les champs. Elles ne sont utilisées que si vous importez avec ces réglages.',
-                'Suggested values placed in the fields. They are used only if you import with these settings.'
-              )
-            )
-          }
-        },
-        L('Placer ces valeurs dans les champs', 'Put these values in the fields')
-      )
-    )
-  )
-}
-
-/** One building of a study file. Throws when it cannot be read. */
-function take(
-  text: string,
-  buildings: readonly RseeBuilding[],
-  position: number,
-  settings?: RseeAutomaticProtection
-): OpenedStudy {
-  const last = importRsee(text, { building: position, ...(settings ? { automaticProtection: settings } : {}) })
-  return { text, buildings, position, settings, last, json: jsonOf(last.declaration) }
-}
-export const jsonOf = (declaration: BioclimaticDeclaration) => JSON.stringify(declaration, null, 1)
 /**
  * Reads a study file. `choose` is asked when several of its buildings can be opened, and may give none. The errors are
  * in the language of the page.
@@ -587,7 +381,7 @@ export async function openStudy(
       throw Object.assign(new Error(refusal?.message), { code: refusal?.code })
     }
     const position = usable.length > 1 ? await choose(buildings) : usable[0].position
-    return position === undefined ? undefined : take(text, buildings, position)
+    return position === undefined ? undefined : readHouse(text, buildings, position)
   } catch (error) {
     throw new Error(reason(error as Error), { cause: error })
   }
@@ -609,17 +403,20 @@ export const studySize = ({ last }: OpenedStudy) => {
   return n(zones[0].groups[0].area, 0) + ' m², zone ' + location.climateZone
 }
 export const readFrom = (name: string, study: OpenedStudy) => [
-  L('Enveloppe lue dans ', 'Envelope read from '),
+  L('Maison lue dans ', 'House read from '),
   h('span.fileName', name),
-  L(' : ', ': ') + studySize(study) + '. ',
-  L('Ses équipements ne sont pas repris.', 'Its equipment is not included.')
+  L(' : ', ': ') + studySize(study) + '.'
 ]
 
-/** Puts another building of the same file on screen, or the same one with other settings. Throws what the file refuses. */
-export function takeBuilding(position: number, settings?: RseeAutomaticProtection) {
+/** Puts another building of the same file on screen, or the same one with other answers. Throws what the file refuses. */
+export function takeBuilding(position: number, supplied?: Supplied) {
   const house = onScreen(),
     { text, buildings, example } = house.study!
-  house.study = { ...take(text!, buildings, position, settings), example }
+  try {
+    house.study = { ...readHouse(text!, buildings, position, supplied), example }
+  } catch (error) {
+    throw new Error(reason(error as Error), { cause: error })
+  }
   house.content = contentOf(house.study)
   replace({ ...state.inputs, example: 'custom', json: house.study.json }, undefined, { files: state.files })
 }
@@ -649,7 +446,7 @@ const Buildings = ({ study: { buildings, position, text }, pick }: Buildings) =>
                 pick(Number(event.target.value))
                 blame('')
               } catch (error) {
-                blame(reason(error as Error))
+                blame((error as Error).message)
               }
             }
           },
@@ -668,77 +465,6 @@ const Buildings = ({ study: { buildings, position, text }, pick }: Buildings) =>
 /** The buildings of a file that holds several, to go from one to another. The file itself is not kept over a reload. */
 export const buildingChoice = (study: OpenedStudy, pick: Buildings['pick']) => part(Buildings, { study, pick })
 
-/** The sheet of an opened study: what was read, what was not, and what the comparison can and cannot show. */
-export function studySheet() {
-  const { name, study } = onScreen(),
-    [fault, blame] = useState('')
-  if (!study) return h('p', L('Aucune étude n’est à l’écran.', 'No study is on screen.'))
-  const {
-      last: { report, declaration }
-    } = study,
-    { verdict } = report
-  const reload = (next: number, settings?: RseeAutomaticProtection) => {
-    try {
-      takeBuilding(next, settings)
-    } catch (error) {
-      return blame(reason(error as Error))
-    }
-    blame('')
-  }
-  return h(
-    'div.rsee',
-    h('p', readFrom(name, study)),
-    // Another building of the same file starts without settings: they describe one house's controller.
-    buildingChoice(study, next => reload(next)),
-    h('p.bad', { role: 'status' }, fault),
-    h('h3', L('L’étude et ce calcul', 'The study and this calculation')),
-    h('div', comparison(study, true)),
-    report.fileResults ? h('p.rseeStatement', reasonOfWeather(study)) : null,
-    report.fileResults && verdict.complete
-      ? h(
-          'p.note',
-          L(
-            'Toutes les données de l’étude qui entrent dans le calcul du Bbio ont été lues.',
-            'Every input of the study which enters the Bbio calculation was read.'
-          )
-        )
-      : null,
-    report.fileResults && verdict.differences.length
-      ? [
-          h(
-            'p',
-            L(
-              'Quelle que soit la météo, ceci est calculé autrement que dans l’étude :',
-              'Whatever the weather, this is calculated differently from the study:'
-            )
-          ),
-          h(
-            'ul.rseeDifferences',
-            verdict.differences.map(item => difference(item, report, declaration.building))
-          )
-        ]
-      : null,
-    verdict.assumed.length
-      ? h(
-          'p.note',
-          L(
-            'Ce calcul suppose aussi ce que le fichier ne contient pas : ',
-            'This run also assumes what the file does not hold: '
-          ) + verdict.assumed.map(item => sentence(item, declaration.building)).join(' ')
-        )
-      : null,
-    part(Automatic, { key: 'auto' + study.position, study, reload: settings => reload(study.position, settings) }),
-    h('h3', L('Le rapport d’import', 'The import report')),
-    h('div.rseeReport', reportBox(study)),
-    h(
-      'p.note',
-      L(
-        'Seule l’enveloppe d’une maison individuelle est reprise, pour calculer le Bbio. Le fichier reste sur cet appareil et aucun nom ni adresse n’est repris.',
-        'Only the envelope of a single-family house is read, to compute Bbio. The file stays on this device and no name or address is kept.'
-      )
-    )
-  )
-}
 export const buildingName = ({ position, shabM2 }: RseeBuilding) =>
   L('Bâtiment ', 'Building ') + (position + 1) + ' · ' + n(shabM2, 0) + ' m²'
 /** What tells one opened study from another: the building, and what was read of it. */
@@ -766,10 +492,7 @@ const exported: Record<string, string | undefined> = {
 /** The envelope of a house as the text of a study file, and the report of what that file holds. */
 export function writeStudy(house: Declared) {
   // An expanded envelope needs no weather: the place alone is checked.
-  const declaration =
-    (house as Partial<BioclimaticDeclaration>).building && !(house as Partial<DesignInput>).site
-      ? (house as BioclimaticDeclaration)
-      : bioclimaticDeclaration(prepare(house, teachingClimate(siteOf(house))))
+  const declaration = isExpanded(house) ? house : bioclimaticDeclaration(prepare(house, teachingClimate(siteOf(house))))
   try {
     return exportRsee(declaration)
   } catch (error) {

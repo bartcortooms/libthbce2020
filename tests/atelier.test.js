@@ -10,6 +10,7 @@ import {
   exampleGroundCooling,
   exampleHouse,
   importRsee,
+  inspectRsee,
   loadClimate,
   measureShape,
   rseeResults,
@@ -109,7 +110,10 @@ import { daysIn, legal, lengthOf, rowOf, rowsIn, startOf, sum } from '../example
 import { curvesOf, tooHot } from '../examples/studio/curves.ts'
 import { howFar, standOf } from '../examples/studio/estimate.ts'
 import { ceilingOn, figuresOf, indicators, tightest } from '../examples/studio/figures.ts'
+import { exampleFile } from '../examples/studio/example-file.ts'
 import { statement, withResults, writeStudy } from '../examples/studio/rsee.ts'
+import { otherwise, reasonsFor } from '../examples/studio/study-notes.ts'
+import { assumedShutters, hasToTell, questionsOf as asksOf, readHouse, standingOf } from '../examples/studio/study-read.ts'
 import { headlineOf, meaningOf, placeOf, pointsOf, printed, titleOf } from '../examples/studio/study-figures.ts'
 import { largestLoss, lossOf, readPart } from '../examples/studio/losses.ts'
 import { meetingPoints } from '../examples/studio/house-symbol.ts'
@@ -1870,20 +1874,21 @@ describe('Atelier palette', () => {
   })
 })
 
+const inBoth = say =>
+  ['fr', 'en'].map(code => {
+    vi.stubGlobal('document', { documentElement: {} })
+    try {
+      setLanguage(code)
+      return say()
+    } finally {
+      setLanguage('fr')
+      vi.unstubAllGlobals()
+    }
+  })
+
 describe('What a study says, in words', () => {
   const file = { bbio: 72, bbioMax: 75, dh: 600, dhMax: 1250, cep: 60, cepMax: 80, cepNr: 50, cepNrMax: 55 }
   /** Every wording, in both languages. */
-  const inBoth = say =>
-    ['fr', 'en'].map(code => {
-      vi.stubGlobal('document', { documentElement: {} })
-      try {
-        setLanguage(code)
-        return say()
-      } finally {
-        setLanguage('fr')
-        vi.unstubAllGlobals()
-      }
-    })
   it('has one sentence that is true for every set of figures', () => {
     expect(inBoth(() => headlineOf(file))).toEqual([
       'Dans l’étude, Bbio, DH, Cep et Cep,nr sont sous leurs plafonds',
@@ -1934,6 +1939,55 @@ describe('What a study says, in words', () => {
     const needs = { heatingKWhM2: 25, coolingKWhM2: 5, lightingKWhM2: 2.4 },
       { xml } = writeStudy(declare(exampleStudy))
     expect(rseeResults(withResults(xml, { ...file, ...needs }))).toEqual({ ...file, ...needs })
+  })
+})
+
+describe('What a study asks and what stops its figures', () => {
+  const opened = (xml, supplied) => readHouse(xml, inspectRsee(xml).buildings, 0, supplied),
+    equipped = { buildings: [{ exact: true, energy: true }] },
+    whole = syntheticRsee(equipped),
+    figures = study => ['bbio', 'dh', 'cep'].map(fig => standingOf(study, fig))
+  it('has all three figures of a file with the equipment that the library reads', () => {
+    const study = opened(whole)
+    expect(figures(study)).toEqual(['ready', 'ready', 'ready'])
+    expect(study.json).toContain('"scenario"')
+    expect(() => prepare(JSON.parse(study.json), teachingClimate(siteOf(JSON.parse(study.json))))).not.toThrow()
+  })
+  it('asks for the settings of automatic shutters, and counts on them only once they are given', () => {
+    const xml = whole.replace('<Choix_PM_GPM>2<', '<Choix_PM_GPM>1<'),
+      before = opened(xml)
+    expect(figures(before)).toEqual(['ready', 'asks', 'asks'])
+    expect(asksOf(before).pending).toBe(1)
+    expect(hasToTell(before)).toBe(true)
+    const after = opened(xml, { settings: assumedShutters })
+    expect(figures(after)).toEqual(['ready', 'ready', 'ready'])
+    expect(asksOf(after)).toMatchObject({ shutters: 1, pending: 0 })
+    expect(otherwise(after).find(({ code }) => code === 'AUTOMATIC_SETTINGS_SUPPLIED').how).toMatch(/26/)
+  })
+  it('asks for the date of the permit only where the file has none', () => {
+    const xml = whole.replace(/<Date_depot_PC>.*?<\/Date_depot_PC>/, ''),
+      before = opened(xml)
+    expect(asksOf(before).permit).toBe(true)
+    expect(asksOf(opened(whole)).permit).toBe(false)
+    expect(figures(before)).toEqual(['ready', 'ready', 'asks'])
+    expect(figures(opened(xml, { permit: '2025-01-01' }))).toEqual(['ready', 'ready', 'ready'])
+  })
+  it('names what stops a figure, in both languages, and asks nothing that would not help', () => {
+    const study = opened(syntheticRsee({ buildings: [{ exact: true, summer: true }] }))
+    expect(standingOf(study, 'dh')).toBe('ready')
+    expect(standingOf(study, 'cep')).toBe('blocked')
+    expect(asksOf(study).permit).toBe(false)
+    const [french, english] = inBoth(() => reasonsFor(study, 'cep'))
+    expect(french.length).toBeGreaterThan(0)
+    french.forEach((reason, i) => expect(reason.long).not.toBe(english[i].long))
+    const bare = opened(syntheticRsee())
+    expect(figures(bare).slice(1)).toEqual(['blocked', 'blocked'])
+    expect(reasonsFor(bare, 'dh').length).toBeGreaterThan(0)
+  })
+  it('has nothing to ask or to report of the example study', () => {
+    const study = opened(exampleFile())
+    expect(figures(study)).toEqual(['ready', 'ready', 'ready'])
+    expect(hasToTell(study)).toBe(false)
   })
 })
 

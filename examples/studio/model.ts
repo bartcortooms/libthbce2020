@@ -657,9 +657,6 @@ export function massing(house: Declared): Massing | undefined {
 /** The site of a compact declaration, or the location of an expanded envelope study. */
 export const siteOfDeclaration = (house: Declared) =>
   (house as House)?.site ?? (house as BioclimaticDeclaration)?.building?.location
-/** True for an expanded envelope study, which has component lists in place of a drawable geometry. */
-export const isExpanded = (house: Declared): house is BioclimaticDeclaration =>
-  Boolean((house as BioclimaticDeclaration)?.building) && !(house as House)?.site
 
 export function siteText(site: Site) {
   const zone = site.climateZone ?? site.zone

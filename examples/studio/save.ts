@@ -158,8 +158,8 @@ export function saveSheet() {
         present.study
           ? named(
               L(
-                'Pour rouvrir cette enveloppe ici plus tard. Les résultats de l’étude n’y sont pas : gardez aussi {}.',
-                'To open this envelope here again later. The results of the study are not in it: keep {} too.'
+                'Pour rouvrir l’enveloppe ici plus tard, sans ses équipements. Les résultats de l’étude n’y sont pas : gardez aussi {}.',
+                'To open the envelope here again later, without its equipment. The results of the study are not in it: keep {} too.'
               ),
               house.name
             )
