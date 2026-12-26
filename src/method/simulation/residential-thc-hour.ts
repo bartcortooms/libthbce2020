@@ -58,7 +58,8 @@ import { assessThCCoolingEmitter, type ThCSingleAirCoolingEmitterInput } from '.
 import { SeasonType, type SeasonalAuthorization } from '../core/seasonal/types.js';
 import { prepareDirectJouleTankHour, type DhDirectJouleTankSystem,
   type DhDirectJouleTankCheckpoint } from './dh-direct-joule-tank-hour.js';
-import { prepareExtractedAirOf, prepareThermodynamicWaterHeaterHour, type ThermodynamicWaterHeaterSystem } from './thermodynamic-water-heater-tank-hour.js';
+import { prepareExtractedAirOf, type ThermodynamicWaterHeaterSystem } from './thermodynamic-water-heater-tank-hour.js';
+import { prepareWaterHeatersHour } from './water-heaters-hour.js';
 import type { ThermodynamicWaterHeaterGenerator } from '../core/generation/ecs-only-air-heat-pump.js';
 import type { IndirectHpStorageCheckpoint } from '../core/thermal-model/dh-indirect-hp-storage.js';
 import { RESIDENTIAL_SETPOINTS } from '../utils/residential-setpoints.js';
@@ -845,7 +846,7 @@ function sameInstalled(left: unknown, right: unknown): boolean {
 }
 function requireCheckpoint(input: DirectFamilyThCConfiguration, checkpoint: ResidentialThCCheckpoint,
   tank: ReturnType<typeof prepareDirectJouleTankHour> | undefined,
-  cet: ReturnType<typeof prepareThermodynamicWaterHeaterHour> | undefined): void {
+  cet: ReturnType<typeof prepareWaterHeatersHour> | undefined): void {
   const groupId = input.building.zones[0].groups[0].id;
   const state = checkpoint?.state;
   if (!checkpoint || !['CALLER_AUTHORED_START', 'CALCULATED_SUCCESSOR'].includes(checkpoint.kind) ||
@@ -886,11 +887,11 @@ function requireCheckpoint(input: DirectFamilyThCConfiguration, checkpoint: Resi
     const actual = state.thermodynamicWaterHeater;
     if (!actual || (['assemblyId', 'tankId', 'groupId', 'generationId', 'generatorId'] as const)
       .some(key => actual[key] !== expected[key]) || actual.endHour !== state.endHour ||
-        state.carry?.ecs?.remainingEnergy !== actual.unservedDrawCarry ||
+        state.carry?.ecs?.remainingEnergy !== cet.drawCarryOf(actual) ||
         (state.endHour === 0 && !sameInstalled(actual, expected))) {
       throw new Error('Th-C thermodynamic water heater requires its owned AMB-062 conventional tank predecessor at hour0.');
     }
-    const recovery = expected.recoveredForNextHour;
+    const recovery = cet.startRecovery();
     if (state.endHour === 0 && (state.recoveredWaterHeat.convective !== recovery.convective ||
         state.recoveredWaterHeat.radiative !== recovery.radiative)) {
       throw new Error('Th-C thermodynamic water heater first recovery must equal its conventional tank predecessor.');
@@ -1232,7 +1233,7 @@ function prepareDirectResidentialThCSequence(input: DirectFamilyThCConfiguration
     throw new Error('Th-C thermodynamic water heater requires exactly its selected installed CET declaration.');
   }
   const cet = input.thermodynamicWaterHeater === undefined ? undefined
-    : prepareThermodynamicWaterHeaterHour(input.thermodynamicWaterHeater, 'TH_C', { group, usage: zone.usage });
+    : prepareWaterHeatersHour(input.thermodynamicWaterHeater, 'TH_C', { group, usage: zone.usage });
   const extractedAirOf = prepareExtractedAirOf(input.thermodynamicWaterHeater, input.system);
   if (!validThCAssessedVentilationYear(input)) {
     throw new Error('Th-C assessed hygro requires the identified installed assessment, actual matching inlet characteristic, fan-power basis and documented full-year applicability.');
