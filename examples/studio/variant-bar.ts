@@ -4,7 +4,7 @@ import { L } from './i18n.ts'
 import { go, state } from './store.ts'
 import { columnsNow } from './comparison.ts'
 import type { Column } from './comparison.ts'
-import { canVary, isFull, isLoose, isOfExample, newVariant, showVariant, variantsNow } from './variant-acts.ts'
+import { canVary, isFull, newVariant, showVariant, variantsNow } from './variant-acts.ts'
 
 /** To a column of the table, from wherever its name stands. */
 export function toColumn({ place }: Pick<Column, 'place'>) {
@@ -28,8 +28,8 @@ const chip = (column: Column) =>
     },
     column.name
   )
-/** Where there is something to choose between. The example cannot be changed for good, so what was changed stands beside it at once. */
-export const hasBar = () => canVary() && (variantsNow().length > 0 || (isOfExample() && isLoose()))
+/** Only where there is a variant: a first change moves nothing on the page, and Before and After show both houses. */
+const hasBar = () => canVary() && variantsNow().length > 0
 export function variantBar() {
   if (!hasBar() || state.describing) return null
   return h(

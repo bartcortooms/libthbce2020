@@ -400,7 +400,7 @@ Another choice of the same setting takes the place of the first, and both are co
 
 A variant is the same house with something else about it: a stove, thicker walls, other windows. Variants stand in one row under the house, **Telle quelle · As it is** first, and the list of houses has one line for all of them.
 
-- **Garder en variante · Keep as a variant** puts the changes on screen beside the house. **Mettre à jour la maison · Update the house** makes them part of it. **+** starts a variant from the house as it is. The example cannot be changed for good, so what is changed in it stands beside it at once, and **En faire ma maison · Make it my house** makes a copy.
+- **Garder en variante · Keep as a variant** puts the changes on screen beside the house. **Mettre à jour la maison · Update the house** makes them part of it. **+** starts a variant from the house as it is. The row comes with the first variant, so that a first change moves nothing on the page. The example cannot be changed for good: **En faire ma maison · Make it my house** makes a copy with the changes.
 - **What is on screen is what you change.** With a variant on screen a setting, an answer or a wall of the plan is changed for that one only. With the house itself on screen it is changed for the house, and reaches every variant.
 - **Looking loses nothing.** Changes that nobody kept yet become a variant when another one is looked at. Removing a variant and choosing one can be undone while the note stands.
 - Without a name of its own a variant is called after what it changes.

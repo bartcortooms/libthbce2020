@@ -537,8 +537,8 @@ describe('The example and the houses of the visitor', () => {
     expect(await page.locator('.variants').count()).toBe(0)
     const first = await value(page)
     await choose(page, 'wall', 0)
-    // What is changed in the example stands beside it at once.
-    expect(await chips()).toEqual(['D’origine', 'Vos changements', 'Comparer', '+'])
+    // A first change moves nothing: the row comes with the first variant.
+    expect(await page.locator('.variants').count()).toBe(0)
     await page.locator('[data-key="keep-variant"]').click()
     await calculated(page)
     const mine = await value(page),
@@ -571,16 +571,17 @@ describe('The example and the houses of the visitor', () => {
     await choose(page, 'wall', 0)
     if (isPhone(size[0])) await page.locator('[data-key="keep"]').click()
     if (await page.locator('#aside .close:visible').count()) await page.locator('#aside .close').click()
+    await page.locator('[data-key="keep-variant"]').click()
+    await calculated(page)
     await page.locator('[data-key="compare"]').click()
     await ready()
-    expect(await page.locator('.columnName').allInnerTexts()).toEqual(['D’origine', 'Vos changements'])
-    expect(await page.locator('.conclusion').innerText()).toMatch(/Vos changements/)
+    expect(await page.locator('.columnName').allInnerTexts()).toEqual(['D’origine', expect.stringMatching(/^Murs/)])
+    expect(await page.locator('.conclusion').innerText()).toMatch(/Murs/)
     expect(await page.locator('.comparison .here').count()).toBeGreaterThan(5)
     const [before, after] = [await shown(0), await shown(1)]
     expect(before).not.toBe(after)
     // The page itself never scrolls sideways: the table does.
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
-    await page.locator('[data-key="keep-loose"]').click()
     await page.locator('[data-key="compare-new"]').click()
     await ready()
     expect(await page.locator('.columnName').count()).toBe(3)
