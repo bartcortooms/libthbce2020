@@ -111,7 +111,7 @@ import { ceilingOn, figuresOf, indicators, tightest } from '../examples/studio/f
 import { exampleFile } from '../examples/studio/example-file.ts'
 import { buildingName, openStudy, statement, withResults, writeStudy } from '../examples/studio/rsee.ts'
 import { flatsOf, shownIn, wholeOf } from '../examples/studio/home-words.ts'
-import { cooled, study as homesFile } from './rsee-homes.js'
+import { cooled, study as homesFile, heatedByGas } from './rsee-homes.js'
 import { hasWords, otherwise, reasonsFor } from '../examples/studio/study-notes.ts'
 import {
   assumedShutters,
@@ -2082,6 +2082,16 @@ describe('What a study asks and what stops its figures', () => {
     expect(reasonsFor(warm, 'cep')[0].long).toMatch(
       /pompe à chaleur air\/air.*une autre forme que celle que nous savons lire/
     )
+  })
+  it('opens homes with a gas boiler, and does not call the boiler unknown when something else stops them', () => {
+    expect(figures(opened(heatedByGas()))).toEqual(['ready', 'ready', 'ready'])
+    const held = opened(heatedByGas(1, { circuit: { Type_2nd: 0 } }))
+    expect(figures(held)).toEqual(['ready', 'ready', 'blocked'])
+    expect(reasonsFor(held, 'cep')[0].long).toMatch(/une chaudière.*une autre forme que celle que nous savons lire/)
+    const mixed = { ...held, equipment: { ...held.equipment, machines: ['combustion', 'joule'] } },
+      [{ long }] = reasonsFor(mixed, 'cep')
+    expect(long).toMatch(/Une chaudière gaz à condensation par logement/)
+    expect(long).not.toMatch(/ne savons pas calculer une chaudière/)
   })
   it('opens a block of flats, and says whose figures and whose kWh it shows', () => {
     const flats = opened(homesFile(8, { usage: 2 })),

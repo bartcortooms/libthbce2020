@@ -534,11 +534,19 @@ const plant = ['HEATING_SYSTEM', 'HEATING_EMITTERS', 'HOT_WATER_SYSTEM']
 /** Whether a code of the import has words of its own here, in both languages. */
 export const hasWords = (code: string) => code in read || code in lines || code in why
 /** The machines that the import reads in some installation. */
-const readable: readonly Machine[] = ['joule', 'pump-air', 'pump-both', 'water-outdoor', 'water-extract', 'solar']
+const readable: readonly Machine[] = [
+  'joule',
+  'pump-air',
+  'pump-both',
+  'water-outdoor',
+  'water-extract',
+  'solar',
+  'combustion'
+]
 /** Machines that make up an installation which the import reads: then what stops it is how they are written. */
 const isWhole = (machines: readonly Machine[]) =>
   (machines.length === 1 && machines[0] === 'combustion') ||
-  (machines.every(machine => readable.includes(machine)) &&
+  (machines.every(machine => machine !== 'combustion' && readable.includes(machine)) &&
     machines.filter(machine => machine === 'pump-both' || machine.startsWith('water-')).length === 1 &&
     (machines.includes('pump-both')
       ? !machines.includes('pump-air')
