@@ -9,6 +9,7 @@ Each version says what it changes in **calculated results** and in **declaration
 - **Several sorts of heat pump water heaters on extracted air**, or another number of them than homes, are calculated in DH and Cep. They were refused before. Every machine gets an equal part of the air of its ventilation unit. The text does not say how different machines share it, so Cep is less certain here. It changes no result that existed. (AMB-213)
 - **Cep of homes with such water heaters in a study file.** `importRseeEnergy` reads them, also beside other ventilation units: a machine takes the air of its own unit. It refused both before. (AMB-213, part of [#262](https://github.com/bartcortooms/libthbce2020/issues/262))
 - **Heating and water heaters with another connection to the pipes in a study file** are read. Only the connection of what heats the rooms has an effect. They were refused before. (AMB-214)
+- **Windows that people open against the heat** start to open 1 °C later: at 24 °C indoors instead of 23 °C, outside the heating season. The equations and the figure of the text disagree here, and the library now follows the figure. On the example house Bbio rises by about 0.4 points and DH by about 5 °C·h. (AMB-217)
 - Bbio, DH and Cep take less time, with the same results.
 
 ### Declarations and interface

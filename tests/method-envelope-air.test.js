@@ -121,14 +121,16 @@ describe('window opening (AIII §5.13, pp. 253–269)', () => {
     expect([21.9, 22.1].map(outside => computeModExtManualThB(outside, 19, 26, true))).toEqual([1, 0])
   })
 
-  it('follows the inside temperature with hysteresis, eqs. 242 and 243', () => {
+  it('follows the inside temperature with hysteresis, figure 62 (AMB-217)', () => {
     const ratio = (thetaOpPrevC, prevRatio, isHeatingSeasonWithoutCooling = false, occupied = true) =>
       computeRouvThetaOpManualThB({ thetaOpPrevC, prevRatio, occupied, thetaIifrC: 26, isHeatingSeasonWithoutCooling })
-    // Outside the heating season: opening from 23 to 25 °C, closing from 23 down to 22 °C. While heating, 2 °C higher.
+    // Outside the heating season: opening from 24 to 25 °C, closing from 23 down to 22 °C. While heating, 2 °C higher.
     for (const shift of [0, 2]) {
       const heating = shift === 2
-      expect(ratio(22.9 + shift, 0, heating)).toBe(0)
-      expect(ratio(24 + shift, 0, heating)).toBeCloseTo(0.5, 12)
+      expect(ratio(23.9 + shift, 0, heating)).toBe(0)
+      expect(ratio(24.5 + shift, 0, heating)).toBeCloseTo(0.5, 12)
+      // Between the two lines a shut window stays shut and an open one stays open.
+      expect([0, 1].map(before => ratio(23.5 + shift, before, heating))).toEqual([0, 1])
       expect(ratio(25.1 + shift, 0, heating)).toBe(1)
       expect(ratio(23.1 + shift, 1, heating)).toBe(1)
       expect(ratio(22.5 + shift, 1, heating)).toBeCloseTo(0.5, 12)

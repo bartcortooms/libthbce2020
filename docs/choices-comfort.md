@@ -18,6 +18,11 @@ Each AMB key identifies a library interpretation or a limit on supported inputs.
 - **AMB-166 · Between the two lines of Figure 62** (§5.13.3.1, p. 262). The figure has one line for windows that open as it gets warmer indoors, and one for windows that close as it cools. Between the lines the library keeps the share of the hour before. It changes only when a line is reached, and then follows that line.
   - *The other readings.* The page has a figure and no formula. Windows that are half open could also go on opening or closing between the lines, or jump to the line of the new direction.
   - *Doubt: small.* The figure has two lines with arrows, and nothing between them that would move the windows. On a house of 108 m² another path gives 0.2 °C·h less DH.
+- **AMB-217 · Where a window starts to open** (§5.13.3.1, Eqs. 242 and 243 against Figure 62, p. 262). A window opens over 1 °C: outside the heating season it starts at 24 °C indoors and is fully open at 25 °C, with the normal setpoint of 26 °C. It starts to shut when the room falls below 23 °C, and is shut at 22 °C. Bbio, DH and Cep use the same rule.
+  - *Why.* The page contradicts itself. The equations print « – 2 °C » for the start of opening and for the start of closing, so both would be at 23 °C. Figure 62 draws them well apart, and both lines as steep as each other. Tableau 18 (p. 115) has 1 °C for the windows of buffer spaces, which follow the same figure. The edition of 2012 also opens over 1 °C (Table 36, p. 241, and Eqs. 341 and 342, p. 243). A 2 for a 1 on the second line of the equations explains all of this.
+  - *The other reading.* Both equations print 2 °C, and the calculation works with it. The [specification](../spec/README.md) keeps it, and records this doubt.
+  - *Doubt: medium.* On the example house the figure gives 0.4 to 0.6 points more Bbio, 5 to 7 °C·h more DH (0.2 to 0.4 %) and up to 0.3 less Cep.
+  - *Before version 0.11.0* the library took 2 °C.
 
 ## Automatic shutters and roller blinds
 
