@@ -53,6 +53,7 @@ const wording = {
   BOILER_READING: 'The file writes the efficiencies of the boiler on the lower heating value. They are divided by 1.11 (Annexe III Tableau 116). It has no code for a condensing boiler that agrees with the text: an efficiency above 100 % at part load shows one (AMB-188).',
   COOLING_REPRESENTED: 'The air conditioning is switched off for DH, as the method asks (Annexe III §13.5.3.1). It is represented by a machine that never runs.',
   VENTILATION_OF_MEAN_HOME: 'Several ventilation units, or outlets which differ. Every home is given their mean airflow, duct leaks and fan power. These are the same in every hour, so the results are those of the building (AMB-189).',
+  ANNUAL_INERTIA_CODE: 'The file has a code for the annual inertia that Annexe III §5.21.3.3 (p. 313) does not know. It enters the same capacity as for the sequential inertia, so the default, which takes that one, and the entered value give the same (AMB-209).',
   LEAKAGE_CLASS: 'The leakage class of the ducts is read in the order of Annexe III Tableau 59: 0 to 3 for A, B, C and the default. The file does not document its codes.',
   OVERRUN_LINE: 'The outlets have no evaluation of their own. The code of the overrun coefficient is read in the order of Annexe III Tableau 58: 0 for the default, 1.30, and 1 for certified self-regulating outlets, 1.15 (AMB-198). The file does not document its codes.',
   PEAK_DURATION: 'The time spent at the high airflow is not in the file. It is 14 h a week, the default of Annexe III Tableau 57.',
@@ -71,7 +72,7 @@ const wording = {
   VENTILATION_VALUES: 'Ventilation airflows, fan powers or ducts which are missing or contradict each other.',
   OVERRUN_CODE: 'The overrun coefficient of the ventilation is missing or contradicts its code, or the outlets of the homes stand in different lines of Annexe III Tableau 58.',
   AIR_INLET_TYPE: 'Air inlets that are neither fixed nor self-regulating, whose values are missing or give a flow that falls with the pressure, or several that differ in more than their modules.',
-  INERTIA_VALUES: 'Sequential or annual inertia which is missing, or stores heat through an exchange area of zero.',
+  INERTIA_VALUES: 'Sequential or annual inertia which is missing, stores heat through an exchange area of zero, or has a code that Annexe III §5.21.3.3 does not know beside another capacity than the sequential one.',
   HOT_WATER_SYSTEM: 'Hot water which does not come from heat-pump tanks in the heated volume, alone or with an electric element, each with its own taps, or from tanks behind a hot-water loop, or from one gas condensing boiler there which also heats the home and has no tank.',
   HOT_WATER_LOOP_VALUES: 'A hot-water loop with an electric heater in it, without a length or a loss of its pipes, or beside another network for the same homes.',
   BOILER_VALUES: 'Powers, efficiencies, losses or auxiliaries of the gas boiler which are missing or in a form which is not carried.',
@@ -254,19 +255,26 @@ function ventilationOf(reading: Reading, id: string, groupId: string) {
   }
 }
 
+/** Cms_surf of Annexe III Tableau 54 in kJ/(K·m²), for the classes with a value of their own. */
+const sequentialCapacity: Record<number, number> = { 3: 250, 4: 500, 5: 850 }
+/** AMB-209: whether both ways to read an unknown code of the annual inertia give one capacity, that of the sequential inertia (Eq. 316) and the entered one. */
+const sameCapacity = (sequential: number | undefined, cms: number | undefined, cma: number | undefined) =>
+  cma !== undefined && cma > 0 && cms === cma && (sequential === 0 || sequentialCapacity[sequential ?? -1] === cma)
+
 /** Annexe III §5.21.3.3: the file uses the selectors of Tableaux 53 and 54 and of the annual inertia. */
-function inertiaOf({ records, mapped, blockers, shab }: Reading, daily: object) {
+function inertiaOf({ records, mapped, approximated, blockers, shab }: Reading, daily: object) {
   const node = records.child(records.group, 'Inertie')
   const sequential = records.number(node, 'Type_Inertie_Sequentielle'), annual = records.number(node, 'Type_Inertie_Annuelle')
   const sequentialArea = records.amount(node, 'Ams_surf'), annualArea = records.amount(node, 'Ama_surf')
-  const cms = records.amount(node, 'Cms_surf'), cma = records.amount(node, 'Cma_surf')
-  if (sequential === undefined || ![0, 1, 2, 3, 4, 5].includes(sequential) || (annual !== 0 && annual !== 1) || !sequentialArea ||
+  const cms = records.amount(node, 'Cms_surf'), cma = records.amount(node, 'Cma_surf'), written = annual === 2 && sameCapacity(sequential, cms, cma) ? 1 : annual
+  if (sequential === undefined || ![0, 1, 2, 3, 4, 5].includes(sequential) || (written !== 0 && written !== 1) || !sequentialArea ||
       // Without capacity of its own the annual node stores nothing, and its exchange area has no effect (Eqs. 316 and 332).
       annualArea === undefined || (annual === 0 && annualArea === 0) ||
       (sequential === 0 && !cms) || (annual === 0 && !cma)) {
     blockers.add('INERTIA_VALUES')
     return undefined
   }
+  if (annual === 2) approximated.add('ANNUAL_INERTIA_CODE')
   mapped.add('INERTIA')
   return { daily, sequential: sequential === 0 ? { type: 0, capacityPerArea: cms } : { type: sequential },
     annual: annual === 0 ? { type: 0, capacityPerArea: cma } : { type: 1 },
@@ -284,21 +292,21 @@ function homesOfTaps({ records, homes, flats }: Reading, emitters: readonly XmlN
 }
 
 /**
- * The length of all the pipes of one record. An entered length is that of each network of the record. The default is 6 m for 80 m²
+ * The length of all the pipes of one record. An entered length is multiplied by the number of networks of the record (p. 1071), which need not be that of its homes. The default is 6 m for 80 m²
  * of the useful area (Eq. 1729), which is the living area in a file without one. The file counts the other way round from the text:
  * delta_lvc is 1 for the default and 0 for an entered length (AMB-194).
  */
-function pipeLength({ records, homes, shab }: Reading, pipes: XmlNode | undefined, served: number, share: number) {
+function pipeLength({ records, homes, shab }: Reading, pipes: XmlNode | undefined, share: number) {
   const usual = records.number(pipes, 'delta_lvc'), length = records.amount(pipes, 'l_vc_2nd_e'), networks = records.number(pipes, 'nb_dist_2nd_e')
   if (usual === 1) return networks === 1 ? 6 * (records.amount(records.group, 'SU') || shab * homes) * share / 80 : undefined
-  return usual === 0 && length !== undefined && (networks === 1 || networks === served) ? length * networks : undefined
+  return usual === 0 && length !== undefined && networks !== undefined && Number.isInteger(networks) && networks > 0 ? length * networks : undefined
 }
 
 /** One record of taps with its pipes, for the homes that it serves. */
 function recordOfTaps(reading: Reading, emitter: XmlNode, served: number, areaShare: number): Taps | undefined {
   const { records } = reading, pipes = records.child(emitter, 'Distribution_Groupe_ECS'), part = (name: string) => records.amount(emitter, 'part_em_e_' + name) ?? 0
   const mixingShares = { ordinary: part('melangeurs'), economic: part('mitigeur_thermo'), timed: part('temporisateur') }
-  const length = pipeLength(reading, pipes, served, areaShare), diameterMm = records.amount(pipes, 'd_int_2nd_e'), applianceClass = appliances[records.number(emitter, 'app_ecs') ?? 0]
+  const length = pipeLength(reading, pipes, areaShare), diameterMm = records.amount(pipes, 'd_int_2nd_e'), applianceClass = appliances[records.number(emitter, 'app_ecs') ?? 0]
   if (!applianceClass || Math.abs(mixingShares.ordinary + mixingShares.economic + mixingShares.timed - 1) > 1e-9 || length === undefined || !diameterMm ||
       !records.off(pipes, 'l_hvc_2nd_e') || !records.off(emitter, 'Nb_douches_bains_relies')) return undefined
   return { homes: served, areaShare, length, diameterM: diameterMm / 1000, applianceClass, mixingShares }

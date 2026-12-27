@@ -44,9 +44,14 @@ Each version says what it changes in **calculated results** and in **declaration
 - **Flats in two zones in a study file** can be opened for Bbio when air crosses the flats of one zone and not those of the other, with one group in each. They were refused before. Flats that a file says air crosses in winter but not in summer are now refused with the reason. Their calculation failed before. (AMB-197)
 - **Cep of houses with a wood stove in a study file.** `importRseeEnergy` reads one stove with a thermostat, the electric heaters beside it and a heat pump water heater. It refused them before. (AMB-201)
 - **Lifts in a building of flats** are calculated in Cep and Cep,nr. A declaration had no place for one, so the Cep of such a building was too low without a warning. `importRseeEnergy` reads the lifts of a study file and refused them before. It changes no result that existed. ([the guide](docs/collective.md#summer-comfort-and-energy-of-equal-flats), AMB-202 to AMB-204)
+- **Homes with their own radiators and electric heater in a study file** are read for Cep, also when they have unequal parts of the floor. They were refused before. The Cep of homes with radiators for unequal parts of the floor and a pump of variable speed changes a little, because the pump is now the mean of theirs. With a minimum flow such homes are now refused. (AMB-208)
+- **Any whole number of hot-water networks in a study file** is read, and multiplies the entered length. Only one, or one for each home, was read before. (AMB-194)
+- **The code 2 for the annual inertia in a study file** is read when both capacities are equal, so that its meaning cannot matter. It was refused before. (AMB-209)
 
 ### Declarations and interface
 
+- `hydraulic.homeFlows` on the circuit of radiators gives homes with unequal parts of the floor their own share of the water. `importRseeSummer` and `importRseeEnergy` have a new note, `ANNUAL_INERTIA_CODE`.
+- `importRsee` refuses an opening height outside 0 to 15 m. It gave a declaration that no calculation accepted.
 - `installedUses.occupantMobility` can be `LIFTS`, with the lifts in `installedUses.lifts`. The hourly and annual results have `lifts.liftsWh`. `importRseeEnergy` has a new note, `LIFTS`, and a new blocker, `LIFT_VALUES`. `SHARED_SERVICES` is now for escalators.
 - `compileBioclimatic` takes a building of flats with two `zones` of one group each, one crossing in winter and one not. `importRsee` has a new note, `TWO_ZONES`, which is also a new blocker of `importRseeSummer` and `importRseeEnergy`. ([the guide](docs/rsee.md#two-zones-of-flats))
 - `importRseeSummer` has a new note, `OVERRUN_LINE`. `OVERRUN_CODE` is now for a coefficient that is missing or contradicts its code, and for homes with different sorts of outlets.
