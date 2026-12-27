@@ -1,6 +1,6 @@
 // One place for the state of the page: the house, its calculated year, the house it is compared with, and what is
 // on screen. The year itself is calculated in worker.ts. Everything on screen is drawn from here after each change.
-import { example } from './example-house.ts'
+import { example, isExample } from './example-house.ts'
 import { defaults } from './model.ts'
 import { changesBetween } from './changes.ts'
 import type { Change } from './changes.ts'
@@ -9,7 +9,7 @@ import { plain } from './messages.ts'
 import { decide, decisions } from './own.ts'
 import type { Decision } from './own.ts'
 import { figuresFor, resume } from './results.ts'
-import { firstOf } from './variants.ts'
+import { firstOf, isChanged, mostVariants, newId } from './variants.ts'
 import { compute, fetchDay, halt, listen, recall, recordAt } from './worker.ts'
 import type { Part } from './worker.ts'
 import { isDescribed } from './house-kind.ts'
@@ -69,6 +69,9 @@ export const state: State = {
   trial: undefined,
   variants: undefined,
   variant: undefined,
+  broken: undefined,
+  away: undefined,
+  asking: false,
   houses: [firstHouse()],
   house: 0,
   told: undefined,
@@ -215,16 +218,50 @@ function begin(second = false) {
 }
 /** Once more, or for the first time: whatever is not there yet. */
 export const finish = () => (complete() ? settle() : begin())
-// ---- A trial: one change to the house on screen, the year, then keep it or not
+// ---- A change: the house stays as it is, and what is changed is a variant of it
+/** A study is what its author declared: it is looked at under another climate, and has no variants. */
+export const canVary = () => !state.houses.find(({ id }) => id === state.house)?.study
+/** What is said now is about the house itself: it is being described, or a question about it was asked. */
+export const isFact = () =>
+  state.variant === undefined && canVary() && !isExample(state.inputs) && (state.describing || state.asking)
+/** The first change makes a variant. False when the house has as many as it can have. */
+function vary() {
+  if (state.variant !== undefined || !canVary()) return true
+  const { variants = [] } = state
+  if (variants.length >= mostVariants) {
+    state.told = { what: 'full' }
+    return false
+  }
+  const id = newId()
+  Object.assign(state, { variants: [...variants, { id, set: {} }], variant: id, broken: undefined })
+  return true
+}
+/** Without a change left there is no variant: the house itself is on screen. One with a name stays, and so does a new one. */
+export function dropEmpty() {
+  const { variant, variants = [] } = state,
+    first = firstOf(state)
+  if (variant === undefined || variants.find(({ id }) => id === variant)?.given) return
+  if (first && isChanged(first, state)) return
+  Object.assign(state, {
+    ...(first ? { inputs: first.inputs, files: first.files } : {}),
+    variants: variants.filter(({ id }) => id !== variant),
+    variant: undefined,
+    start: undefined,
+    trial: undefined,
+    side: 'after',
+    delta: false
+  })
+}
 /** The house that the choices of a setting start from: the one before its trial, or the one on screen. */
 export const startOf = (setting: Setting): Base => (state.trial?.setting === setting ? state.start! : state)
 /**
- * Tries a change of the house. Another choice of the same setting takes the place of the one on trial; a trial of
- * another setting stays, as any change does. `own` is the description after it, where the choice leaves a part of it open.
+ * Changes one setting. Another choice of the same one takes the place of the last. `own` is the description after it, where
+ * the choice leaves a part of it open.
  */
 export function attempt(setting: Setting, patch: Patch, own?: string) {
-  const { trial } = state
-  if (trial?.setting === setting) bringBack()
+  const again = state.trial?.setting === setting,
+    began = again && state.trial!.first
+  if (again) bringBack()
   else keepTrial()
   const from = state.inputs,
     // On a described house a chosen value is a decided one: this is the only place where it is asked.
@@ -238,15 +275,23 @@ export function attempt(setting: Setting, patch: Patch, own?: string) {
       ...known,
       ...(patch.glass !== undefined && !patch.protectedU ? withGlass(from, patch.glass) : {})
     }
-  if (!differs(from, to)) return finish()
+  if (isFact()) return replace(to, undefined, { files: state.files })
+  if (!differs(from, to)) {
+    if (again) dropEmpty()
+    return finish()
+  }
+  const first = began || state.variant === undefined
+  if (!vary()) return draw()
   if (!state.describing) hush()
   Object.assign(state, {
-    trial: { setting, stage: 'run', from, to, earlier: state.start } satisfies Trial,
+    trial: { setting, stage: 'run', from, to, earlier: state.start, first } satisfies Trial,
     start: version(),
     inputs: to,
     side: 'after',
     delta: false
   })
+  // Back to what the house has: that is no change.
+  dropEmpty()
   begin()
 }
 /** Puts the house back that this one is compared with, and draws nothing yet. */
@@ -273,6 +318,7 @@ export const retry = () => begin()
 export function giveBack() {
   if (!state.trial) return
   bringBack()
+  dropEmpty()
   finish()
   resume()
 }
@@ -281,17 +327,12 @@ export function keepTrial() {
   state.start = firstOf(state)
   state.trial = undefined
 }
-/** The visitor keeps the change. */
-export function keep() {
+/** The change just made needs no answer: it joins the others when the visitor goes on. */
+export function goOn() {
+  if (!state.trial) return
   keepTrial()
   // The house of the start was found again by a reload, without its year.
   if (!state.busy && !complete()) begin()
-}
-/** The change just made needs no answer: it joins the others when the visitor goes on. On a described house it is a fact. */
-export function goOn() {
-  if (!state.trial) return
-  if (state.describing) fromHere()
-  else keep()
 }
 /** Takes one change back, whether it is the last one or an earlier one. */
 export function takeBack({ key, back }: Change) {
@@ -310,13 +351,16 @@ export function restart() {
 export const runNow = () => replace(state.inputs)
 
 /** Another year for the house on screen. The house as it was stays as the one to compare with. */
-function byHand(next: Partial<Base>) {
+function byHand(next: Partial<Base>, fact = isFact()) {
   keepTrial()
   state.side = 'after'
+  if (fact) return replace(next.inputs ?? state.inputs, undefined, { files: next.files ?? state.files })
+  if (!vary()) return draw()
   // A house that could not be calculated is nothing to compare with.
   if (!state.error && !state.notice) state.start ??= version()
   else if (!state.start?.run) state.start = undefined
   Object.assign(state, next)
+  dropEmpty()
   if (!state.describing) hush()
   draw()
   if (!underway) begin()
@@ -327,10 +371,13 @@ export function change(patch: Patch) {
   if (patch.glass !== undefined && patch.protectedU === undefined)
     Object.assign(next, withGlass(state.inputs, patch.glass))
   if ((Object.keys(next) as Setting[]).every(key => next[key] === state.inputs[key])) return
-  byHand({ inputs: next })
+  byHand({ inputs: next }, isFact() || isGiven(patch))
 }
+/** The weather that it is calculated with and its permit are given for the house: they are nothing to try. */
+const isGiven = (patch: Patch) => state.variant === undefined && canVary() && ('climate' in patch || 'filing' in patch)
 /** The visitor's own weather files, for the house on screen. */
-export const useFiles = (files: WeatherFiles) => byHand({ inputs: { ...state.inputs, climate: 'csv' }, files })
+export const useFiles = (files: WeatherFiles) =>
+  byHand({ inputs: { ...state.inputs, climate: 'csv' }, files }, state.variant === undefined && canVary())
 /** Back to the house of the start: every change undone together. */
 export function undoAll() {
   if (state.trial) return giveBack()
@@ -341,7 +388,7 @@ export function undoAll() {
 /** The present house becomes the one the next changes are compared with. */
 export function fromHere() {
   // What is said of a variant is a change of that variant.
-  if (state.variant !== undefined) return keep()
+  if (state.variant !== undefined) return goOn()
   keepTrial()
   Object.assign(state, { start: undefined, side: 'after', delta: false })
   // The year that was to be compared with is not asked for any more.
@@ -382,11 +429,15 @@ export function describe(next: (inputs: Inputs) => Inputs) {
 }
 
 /** Moves to another picture. The three calculations share the time on screen. */
-export function go(patch: Partial<View>) {
+export function go(patch: Partial<View> & { asking?: boolean }) {
   const other = patch.fig && patch.fig !== state.fig
   // A figure is asked for to see its picture, and the questions about a house take the same place.
   if ((patch.fig || patch.describing) && !patch.comparing) state.comparing = false
   if (patch.fig || patch.near !== undefined || patch.describing === false) hush()
+  // A question is answered while its choices are open.
+  if (patch.panel !== undefined && patch.asking === undefined) state.asking = false
+  // A setting is that of the house.
+  if (patch.panel) state.broken = undefined
   Object.assign(state, other ? { layers: [''] } : {}, patch.describing === false ? { drawing: false } : {}, patch)
   if (state.near && state.hour === undefined && state.run) emit('hour')
   // Another figure may not count the time on screen. A time that is asked for with it stays.

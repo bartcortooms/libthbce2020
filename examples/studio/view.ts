@@ -1,18 +1,32 @@
-// The large part of the page shows a figure in two ways: as its picture, or as the calculation behind it. Both are of the
-// same house and the same moment, so the way between them changes nothing else.
+// The large part of the page shows a figure as its picture, or as the calculation behind it. Both are of the same house and
+// the same moment, so the way between them changes nothing else. A house with variants can also be compared with them.
 import { el, h } from './dom.ts'
 import { L } from './i18n.ts'
+import { phone } from './screen.ts'
 import { go, state } from './store.ts'
+import { hasTabs } from './variant-bar.ts'
 import type { View } from './types.ts'
 
 export function toView(view: View['view']) {
-  go({ view, sheet: '' })
+  go({ view, comparing: false, sheet: '' })
   // From under a picture, or from far down a table, to the start of the other.
   queueMicrotask(() => {
     const { top } = el('stage').getBoundingClientRect()
     if (top < 0) scrollTo(0, scrollY + top)
   })
 }
+/** To the house and its variants side by side. On a phone it stands at the end of their row. */
+export const toTable = () =>
+  h(
+    'button.compare',
+    {
+      type: 'button',
+      'data-key': 'compare',
+      'aria-pressed': String(state.comparing),
+      onclick: () => go({ comparing: true, sheet: '' })
+    },
+    L('Comparer', 'Compare')
+  )
 export const viewSwitch = () =>
   h(
     'div.seg.viewSwitch',
@@ -28,10 +42,11 @@ export const viewSwitch = () =>
         {
           type: 'button',
           'data-key': 'view-' + view,
-          'aria-pressed': String(state.view === view),
+          'aria-pressed': String(state.view === view && !state.comparing),
           onclick: () => toView(view)
         },
         words
       )
-    )
+    ),
+    hasTabs() && !phone() ? toTable() : null
   )

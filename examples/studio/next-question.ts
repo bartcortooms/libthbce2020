@@ -6,6 +6,7 @@ import { undecided } from './own-range.ts'
 import { hoursOpen } from './own-water.ts'
 import { phone } from './screen.ts'
 import { go, goOn, state } from './store.ts'
+import { showVariant } from './variant-acts.ts'
 import type { Home } from './effects.ts'
 import type { Decision } from './own.ts'
 import type { Figure } from './types.ts'
@@ -57,12 +58,13 @@ export function pickNext(open: readonly Decision[], here: string, left: Set<stri
 }
 /** Opens the next question beside the picture, or over the foot of a phone. */
 export function openNext(figs: readonly Figure[]) {
-  // The choice on trial is an answer once the visitor goes on.
-  if (!phone()) goOn()
+  // The questions are about the house, whatever was on screen of it.
+  goOn()
+  if (state.variant !== undefined || state.broken !== undefined) showVariant()
   const key = pickNext(openQuestions(state, figs), state.panel || asked, passed)
   asked = key ?? ''
   if (!key) return openHours()
-  go({ panel: key, sheet: phone() ? 'house' : '' })
+  go({ panel: key, asking: true, sheet: phone() ? 'house' : '' })
   // The sheet of a phone takes the focus itself.
   if (!phone())
     requestAnimationFrame(() =>

@@ -7,7 +7,7 @@ These are the reasons behind the [Atelier](studio.md), for whoever changes it ne
 1. **Judge a design by what a person can explain afterwards**, not by what the page can do. The page is no tool for making studies and no report. Where it compares, the table concludes in words and says where a difference comes from. Where one of those would be served at the cost of understanding, understanding wins.
 2. **The pictures are the explanation.** They lead, on arrival and after every change. Text and controls serve them. A figure without its picture is a verdict nobody can check.
 3. **Cause and effect are seen together.** People learn by changing one thing and watching what follows. What was changed, what moved and by how much belong in one view, and the state before stays visible enough to compare.
-4. **One house, and what it could become.** The visitor looks at the example or at their own house. The example is where one starts, not a second house to manage: nothing in the settings speaks of the other one. What is compared are variants of one house, because the question is what to do with it: which change is worth more, what it costs elsewhere, and whether two together do as much as both alone. Different houses are not set beside each other.
+4. **One house, and what it could become.** The visitor looks at the example or at their own house. The example is where one starts, not a second house to manage: nothing in the settings speaks of the other one. What is compared are variants of one house, because the question is what to do with it: which change is worth more, what it costs elsewhere, and whether two together do as much as both alone. Different houses are not set beside each other. So a change is never made to the house itself: it makes a variant, without a question, and the house changes only where one says that it is corrected. Before, a change could be on trial, kept, kept as a variant or made part of the house, and it was hard to say which of these was on screen.
 
 ## It never claims more than it knows
 
@@ -39,6 +39,8 @@ Do not bring these back without a new reason.
 | The page as a document to read, or as a sheet of variants | The pictures were much harder to find |
 | Several houses open at once | It was not clear what they were for. Welcome again with a good use case (principle 4) |
 | The house unfolded to show every wall at once | More confusing than the house itself, also for simulated visitors |
+| A question after each change: keep, cancel, or keep as a variant | Four states of one house, with their own buttons and words. A visitor could not tell whether the house had changed. Every change is a variant now, and one arrow takes anything back |
+| The variants under the name of the house | They stood far from the picture that they change, and gave no figure. They stand over it, each with the figure on screen |
 | Guessing a figure before seeing it | The owner saw no need for it |
 | An illustrated animation while calculating | It did not suit the page. The wait is shown where the figures appear |
 | The other graphs of the year in one closed list | The row of buttons came back, with all of them in sight |

@@ -475,7 +475,7 @@ export interface Step {
 }
 /** Said in a corner of the page, with a way back. */
 export type Told = (
-  | { what: 'restored' | 'undone' | 'redone' | 'taken' | 'elsewhere' }
+  | { what: 'restored' | 'undone' | 'redone' | 'taken' | 'elsewhere' | 'full' }
   | { what: 'varied'; words: string }
   | { what: 'removed'; house: House }
 ) & {
@@ -493,6 +493,8 @@ export interface Trial {
   from: Inputs
   to: Inputs
   earlier: Version | undefined
+  /** The variant began with this change. */
+  first?: boolean
 }
 export interface State extends View, Version {
   start: Version | undefined
@@ -506,6 +508,12 @@ export interface State extends View, Version {
   trial: Trial | undefined
   variants: readonly Variant[] | undefined
   variant: number | undefined
+  /** A variant that is looked at and cannot be calculated any more: the house itself is what the settings are of. */
+  broken: number | undefined
+  /** The variant that comes back when the house has been corrected. */
+  away: number | undefined
+  /** A question about the house is answered beside the picture: the choice is no change to try. */
+  asking: boolean
   /** The example (0) and the houses of the visitor. `house` is the one on screen. */
   houses: House[]
   house: number

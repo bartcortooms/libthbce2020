@@ -2,10 +2,9 @@
 // changed stays as it is in the tab that is looked at.
 //
 // The house itself and its variants belong to both tabs. What a tab has on screen is its own: which variant that is, and
-// changes that are in no variant yet. Another tab does not know of them, so what it writes says nothing about them.
+// the changes of a study, which are in no variant. Another tab does not know of them, so what it writes says nothing about them.
 import { changesBetween } from './changes.ts'
-import { newId } from './house-list.ts'
-import { differenceOf, fitted, itself } from './variants.ts'
+import { differenceOf, fitted, itself, newId } from './variants.ts'
 import type { Study } from './studies.ts'
 import type { Base, House, Variant } from './types.ts'
 
@@ -84,7 +83,9 @@ export function merged(base: House | undefined, mine: House, theirs: House): Hou
     studied = takesTheirs(house => chosenOf(house) ?? ''),
     house: House = {
       ...mine,
-      ...(studied && theirs.study ? { study: { ...theirs.study, text: mine.study?.text }, run: undefined } : {}),
+      ...(studied && theirs.study
+        ? { study: { ...theirs.study, text: mine.study?.text }, content: theirs.content, run: undefined }
+        : {}),
       brief: takesTheirs(({ brief }) => text([brief])) ? theirs.brief : mine.brief,
       given: takesTheirs(({ given }) => text(given)) ? theirs.given : mine.given,
       opened: theirs.opened ?? mine.opened,

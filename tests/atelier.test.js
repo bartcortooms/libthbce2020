@@ -771,6 +771,8 @@ describe('A change on trial', () => {
         files: {},
         run,
         start,
+        variants: undefined,
+        variant: undefined,
         trial: undefined,
         busy: false,
         error: '',
@@ -786,11 +788,11 @@ describe('A change on trial', () => {
       state.busy = false
     }
     try {
-      // Until its year is there, a trial leaves no trace in what is kept.
+      // A change counts from the moment it is made, also where its year is still on its way.
       begin()
       expect(state).toMatchObject({ start: { inputs, run }, trial: { stage: 'run' } })
       const kept = () => openHouses().find(house => house.id === state.house)
-      expect(kept()).toMatchObject({ inputs, run, start })
+      expect(kept()).toMatchObject({ inputs: { ...inputs, bay: 16 }, start, variant: state.variant })
       giveBack()
       expect(state).toMatchObject({ inputs, run, start, trial: undefined })
       begin()
