@@ -133,7 +133,7 @@ export function validateNearMasks(masks: readonly NearMask[], context: string): 
   }
 }
 
-export function calculateNearMaskFactors(input: {
+export interface NearMaskFactorInput {
   masks: readonly NearMask[];
   inclination: Degrees;
   relativeSolarAzimuth: Radians;
@@ -141,8 +141,15 @@ export function calculateNearMaskFactors(input: {
   context: string;
   /** Observation only: caller owns warning deduplication and result persistence. */
   onEngineeringAssumption?: (id: typeof EQ20_HEAD_CLEARANCE_ASSUMPTION) => void;
-}): NearMaskFactors {
+}
+
+export function calculateNearMaskFactors(input: NearMaskFactorInput): NearMaskFactors {
   validateNearMasks(input.masks, input.context);
+  return checkedNearMaskFactors(input);
+}
+
+/** The factors of masks that `validateNearMasks` has accepted. A year checks its masks once and asks for this every hour. */
+export function checkedNearMaskFactors(input: NearMaskFactorInput): NearMaskFactors {
   if (!Number.isFinite(input.inclination) || input.inclination < 0 || input.inclination > 180) {
     throw new Error(`${input.context}: near-mask inclination must be finite degrees in [0,180].`);
   }
@@ -190,16 +197,12 @@ export function applyNearMaskFactors(
   factors: NearMaskFactors,
   context: string
 ): SurfaceIrradiance {
-  for (const value of [incident.direct, incident.diffuse, incident.reflected]) {
-    if (typeof value !== 'number' || !Number.isFinite(value) || value < 0) {
-      throw new Error(`${context}: incident components must be finite and non-negative.`);
-    }
-  }
-  for (const value of [factors.direct, factors.diffuse]) {
-    if (!Number.isFinite(value) || value < 0 || value > 1) {
-      throw new Error(`${context}: near-mask factors must be finite within [0,1].`);
-    }
-  }
+  // Check each value directly to avoid allocating a list for every surface and hour.
+  requireIncidentComponent(incident.direct, context);
+  requireIncidentComponent(incident.diffuse, context);
+  requireIncidentComponent(incident.reflected, context);
+  requireFactor(factors.direct, context);
+  requireFactor(factors.diffuse, context);
   if (factors.reflected !== 1) throw new Error(`${context}: Eq.25 requires reflected factor1.`);
   const direct = incident.direct * factors.direct;
   const diffuse = incident.diffuse * factors.diffuse;
@@ -209,6 +212,18 @@ export function applyNearMaskFactors(
     reflected: incident.reflected,
     total: direct + diffuse + incident.reflected,
   };
+}
+
+function requireIncidentComponent(value: unknown, context: string): void {
+  if (typeof value !== 'number' || !Number.isFinite(value) || value < 0) {
+    throw new Error(`${context}: incident components must be finite and non-negative.`);
+  }
+}
+
+function requireFactor(value: number, context: string): void {
+  if (!Number.isFinite(value) || value < 0 || value > 1) {
+    throw new Error(`${context}: near-mask factors must be finite within [0,1].`);
+  }
 }
 
 /** Figures7–8 lp/hp and AnnexeIV L/H refer to the same individual bay. */

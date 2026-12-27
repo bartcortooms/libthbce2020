@@ -9,7 +9,7 @@
 import { SolarPosition, SurfaceOrientation, SurfaceIrradiance, SOLAR_CONSTANTS } from './types.js';
 import { logger } from '../../utils/logger.js';
 import type { WeatherSolarAngles } from '../climate/weather-solar-angles.js';
-import { repositoryRadiansToAnnexRadians } from './orientation-conventions.js';
+import { repositoryRadiansToAnnexRadians, type AnnexAzimuthRadians } from './orientation-conventions.js';
 
 function requireFiniteNonNegative(value: number, name: string, context: string): void {
   if (!Number.isFinite(value) || value < 0) {
@@ -29,6 +29,20 @@ function requireRegulatorySurface(surface: SurfaceOrientation, context: string):
   repositoryRadiansToAnnexRadians(surface.azimuth);
 }
 
+/** A checked surface that does not turn: what its azimuth and inclination give is the same every hour. */
+export interface FixedSurface extends SurfaceOrientation {
+  /** α, clockwise from south. */
+  readonly annexAzimuth: AnnexAzimuthRadians;
+  readonly sinTilt: number;
+  readonly cosTilt: number;
+}
+
+export function fixedSurface(surface: SurfaceOrientation, context = 'Weather-hour surface calculation'): FixedSurface {
+  requireRegulatorySurface(surface, context);
+  return { azimuth: surface.azimuth, tilt: surface.tilt, annexAzimuth: repositoryRadiansToAnnexRadians(surface.azimuth),
+    sinTilt: Math.sin(surface.tilt), cosTilt: Math.cos(surface.tilt) };
+}
+
 /**
  * REQ-034 — Annexe III §3.2.3.2 Eq. (7) front-face cosine.
  *
@@ -39,11 +53,13 @@ export function calculateWeatherIncidenceCosine(
   solarAngles: WeatherSolarAngles,
   surface: SurfaceOrientation
 ): number {
-  requireRegulatorySurface(surface, 'Weather-hour incidence');
-  const alpha = repositoryRadiansToAnnexRadians(surface.azimuth);
+  return incidenceCosine(solarAngles, fixedSurface(surface, 'Weather-hour incidence'));
+}
+
+function incidenceCosine(solarAngles: WeatherSolarAngles, surface: FixedSurface): number {
   const cosTheta =
-    Math.cos(solarAngles.gamma) * Math.sin(surface.tilt) * Math.cos(solarAngles.psi - alpha) +
-    Math.sin(solarAngles.gamma) * Math.cos(surface.tilt);
+    Math.cos(solarAngles.gamma) * surface.sinTilt * Math.cos(solarAngles.psi - surface.annexAzimuth) +
+    Math.sin(solarAngles.gamma) * surface.cosTilt;
 
   // Eq. (7) caps theta at pi/2; the clamp also contains round-off at |cos|=1.
   return Math.max(0, Math.min(1, cosTheta));
@@ -60,10 +76,20 @@ export function calculateWeatherSurfaceIrradiance(
   surface: SurfaceOrientation,
   groundReflectance: number
 ): SurfaceIrradiance {
+  return fixedSurfaceIrradiance(directNormal, diffuseHorizontal, solarAngles, fixedSurface(surface), groundReflectance);
+}
+
+/** The same calculation for a surface that is asked for hour after hour. */
+export function fixedSurfaceIrradiance(
+  directNormal: number,
+  diffuseHorizontal: number,
+  solarAngles: WeatherSolarAngles,
+  surface: FixedSurface,
+  groundReflectance: number
+): SurfaceIrradiance {
   const context = 'Weather-hour surface calculation';
   requireFiniteNonNegative(directNormal, 'direct-normal input', context);
   requireFiniteNonNegative(diffuseHorizontal, 'diffuse-horizontal input', context);
-  requireRegulatorySurface(surface, context);
   if (!Number.isFinite(groundReflectance) || groundReflectance < 0 || groundReflectance > 1) {
     throw new Error(
       `${context}: ground reflectance must be finite and within [0, 1]; ` +
@@ -72,13 +98,13 @@ export function calculateWeatherSurfaceIrradiance(
   }
 
   // The cosine is within [0, 1], so an hour without sun has no direct part whatever its angle.
-  const direct = directNormal === 0 ? 0 : directNormal * calculateWeatherIncidenceCosine(solarAngles, surface);
-  const diffuse = (diffuseHorizontal * (1 + Math.cos(surface.tilt))) / 2;
+  const direct = directNormal === 0 ? 0 : directNormal * incidenceCosine(solarAngles, surface);
+  const diffuse = (diffuseHorizontal * (1 + surface.cosTilt)) / 2;
   // Eq. (11): global horizontal input for the reflected limb uses the same
   // weather Gamma as Eq. (7), with no coordinate/time recomputation.
   const globalHorizontal = directNormal * Math.sin(solarAngles.gamma) + diffuseHorizontal;
   const reflected =
-    (globalHorizontal * groundReflectance * (1 - Math.abs(Math.cos(surface.tilt)))) / 2;
+    (globalHorizontal * groundReflectance * (1 - Math.abs(surface.cosTilt))) / 2;
 
   return {
     direct,
