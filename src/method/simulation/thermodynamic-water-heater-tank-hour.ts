@@ -9,7 +9,8 @@ import { prepareIntegratedTankJouleBackup, type IntegratedTankJouleBackup } from
 import { prepareDhMiEcsDemand, type DhMiEcsDemandEmitter, type DhEcsColdWaterHour } from '../core/thermal-model/dh-ecs-demand.js';
 import { calculateDhStorageSecondaryDistributionHour, type DhRecoveredWaterHeat,
   resolveEcsHeatedPipeLength, type EcsHeatedLengthContext } from '../core/thermal-model/dh-domestic-hot-water.js';
-import { isAtPlace, prepareTankPlace, tankAmbientConvention, type TankPlace, type TankSecondaryDeclaration } from '../core/thermal-model/tank-place.js';
+import { isAtPlace, prepareTankPlace, tankAmbientConvention, type TankPlace } from '../core/thermal-model/tank-place.js';
+import { prepareHotWaterLoop, type LoopedSecondaryHour, type LoopedTankSecondaryDeclaration } from '../core/thermal-model/hot-water-loop.js';
 import { prepareThermodynamicWaterHeaterStorage, type ThermodynamicWaterHeaterStorageSystem,
   type IndirectHpStorageCheckpoint } from '../core/thermal-model/dh-indirect-hp-storage.js';
 import { prepareThermodynamicWaterHeaterGenerator, calculateThermodynamicWaterHeaterHour,
@@ -32,7 +33,7 @@ export type ThermodynamicWaterHeaterCondenserCorrection =
 /** One sort of water heater, with everything of its own. */
 interface WaterHeaterEquipment {
   readonly assemblyId: string;
-  readonly secondary: TankSecondaryDeclaration;
+  readonly secondary: LoopedTankSecondaryDeclaration;
   readonly generator: ThermodynamicWaterHeaterGenerator;
   readonly location: TankPlace;
   readonly condenserCorrection: ThermodynamicWaterHeaterCondenserCorrection;
@@ -174,7 +175,7 @@ export function prepareThermodynamicWaterHeaterHour(
   const generator = prepareThermodynamicWaterHeaterGenerator(system.generator);
   const tank = prepareThermodynamicWaterHeaterStorage(system.tank);
   const emitter = prepareDhMiEcsDemand(system.emitter, servesOutlets);
-  const place = prepareTankPlace(system.location, system.secondary, compareAmbient ? TH_D_CET_HYPOTHESIS_AMBIENT_C : THERMODYNAMIC_WATER_HEATER_AMBIENT_C);
+  const place = prepareTankPlace(system.location, { ...system.secondary, primaryNetwork: 'NONE' }, compareAmbient ? TH_D_CET_HYPOTHESIS_AMBIENT_C : THERMODYNAMIC_WATER_HEATER_AMBIENT_C);
   if (!isAtPlace(tank.position, system.location)) throw new Error('Thermodynamic water heater location and tank position must name the same place.');
   const lengthResolution = resolveEcsHeatedPipeLength(place.insidePipes, context, system.emitter);
   const secondary = Object.freeze(lengthResolution.secondary);
@@ -193,6 +194,7 @@ export function prepareThermodynamicWaterHeaterHour(
   if (system.tank.maximumTemperature < celsiusToKelvin(celsius(FIRST_WATER_C))) {
     throw new Error('Thermodynamic water heater product maximum cannot be below the prescribed 50°C initial water.');
   }
+  const loop = prepareHotWaterLoop(system.secondary.primaryNetwork, secondary.distributionTemperature);
   const condenser = resolveThermodynamicWaterHeaterCondenser(system);
   const setpoint = celsiusToKelvin(celsius(THERMODYNAMIC_WATER_HEATER_SETPOINT_C));
   const owner = Object.freeze({ assemblyId: tank.assemblyId, tankId: tank.tankId, groupId: tank.groupId,
@@ -213,13 +215,15 @@ export function prepareThermodynamicWaterHeaterHour(
       throw new Error('Thermodynamic water heater requires the previous draw occurrence in its checkpoint.');
     }
     const ambient = place.ambient(input.outdoorAirC);
-    const secondaryHour = place.withOutsidePipe(calculateDhStorageSecondaryDistributionHour(secondary, {
+    const pipes = place.withOutsidePipe(calculateDhStorageSecondaryDistributionHour(secondary, {
       hour: input.endHour, groupId: tank.groupId, meanAirTemperature: input.meanAirTemperature,
       drawOccurred, previousDraw: { endHour: previous.endHour, occurred: previous.previousDrawOccurred },
     }), input.meanAirTemperature, input.outdoorAirC);
+    const looped = loop?.withLoop(pipes, demand.energyDemand, input.coldWater.temperature, input.outdoorAirC);
+    const secondaryHour: LoopedSecondaryHour = looped === undefined ? pipes : looped.secondary;
     const freshDraw = finite((demand.energyDemand + secondaryHour.pipeLoss) / tanksPerHome, 'fresh draw including secondary'); // Eq. 1952
     const plan = tank.planHour({ ...owner, endHour: input.endHour, previous, ambient,
-      enteringWater: celsiusToKelvin(celsius(input.coldWater.temperature)),
+      enteringWater: celsiusToKelvin(celsius(looped === undefined ? input.coldWater.temperature : looped.enteringC)),
       downstreamTarget: celsiusToKelvin(celsius(secondary.distributionTemperature)),
       drawOccurred, freshDrawRequest: wattHours(freshDraw) });
     // REQ-081 (🔧 reading of §9.14 « autorisé à fonctionner »): the base is called in every
@@ -254,7 +258,7 @@ export function prepareThermodynamicWaterHeaterHour(
   };
   return Object.freeze({ ...owner,
     ...(lengthResolution.provenance === undefined ? {} : { heatedPipeLengthProvenance: lengthResolution.provenance }),
-    preparedSecondary: secondary, volume: tank.volume,
+    preparedSecondary: secondary, loopRecovery: loop?.recovered, volume: tank.volume,
     emitterId: emitter.emitterId, secondaryNetworkId: secondary.networkId,
     standingLoss: tank.standingLoss, condenser, initialCheckpoint, evaluate,
     ambientConvention: tankAmbientConvention(system.location, compareAmbient ? 'OWN_HYPOTHESIS:TH_D_ECS_ONLY_INDOOR_20C'

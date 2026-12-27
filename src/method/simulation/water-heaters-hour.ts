@@ -6,6 +6,7 @@
 import type { EcsHeatedLengthContext, DhRecoveredWaterHeat } from '../core/thermal-model/dh-domestic-hot-water.js';
 import { calculateDhStorageSecondaryDistributionHour } from '../core/thermal-model/dh-domestic-hot-water.js';
 import type { IndirectHpStorageCheckpoint } from '../core/thermal-model/dh-indirect-hp-storage.js';
+import { hotWaterLoopIssue, loopsTogether, type HotWaterLoop } from '../core/thermal-model/hot-water-loop.js';
 import { kelvin, kelvinToCelsius, watts, wattHours, type Kelvin, type WattHours } from '../utils/units.js';
 import { prepareThermodynamicWaterHeaterHour, type OtherWaterHeater, type ThermodynamicWaterHeaterHourInput,
   type ThermodynamicWaterHeaterSystem } from './thermodynamic-water-heater-tank-hour.js';
@@ -91,16 +92,35 @@ function equipmentIssue(heater: OtherWaterHeater, homes: number | undefined, sev
   return several && typeof secondary?.heatedPipeLength !== 'number' ? { at: '.secondary.heatedPipeLength', message: 'With several water heaters, enter the length of the pipes of each.' } : undefined;
 }
 
+const homesOf = ({ emitter }: ThermodynamicWaterHeaterSystem) => emitter?.kind === 'MEAN_HOME_ECS_EMITTER' && Array.isArray(emitter.outlets)
+  ? emitter.outlets.reduce((sum, item) => sum + item.homes, 0) : undefined;
+
+/** AMB-195: every loop, and whether all of them name the same homes as the taps. */
+function loopsIssue(system: ThermodynamicWaterHeaterSystem): Issue | undefined {
+  const heaters = [system, ...Array.isArray(system.others) ? system.others : []];
+  let homes = homesOf(system);
+  for (const [i, heater] of heaters.entries()) {
+    const network = heater?.secondary?.primaryNetwork;
+    if (network === undefined || network === 'NONE') continue; // Their own checks name what is missing.
+    const at = `${i === 0 ? '' : `.others[${i - 1}]`}.secondary.primaryNetwork`, issue = hotWaterLoopIssue(network, heater.secondary.distributionTemperature);
+    if (issue !== undefined) return { ...issue, at: at + issue.at };
+    if (homes !== undefined && network.homes !== homes) return { at: `${at}.homes`, message: `The taps and the other loops belong to ${homes} homes. Give the same number here.` };
+    homes = network.homes;
+  }
+  return undefined;
+}
+
 /**
  * What is wrong with the division of the group over its water heaters, with the field to look at. Each sort is checked by itself elsewhere.
  * A home with the same taps as all others does not say how many there are, so there the caller answers for a whole number of tanks.
  */
 export function waterHeatersIssue(system: ThermodynamicWaterHeaterSystem): Issue | undefined {
-  if (isPlain(system)) return undefined;
+  const looped = loopsIssue(system);
+  if (looped !== undefined || isPlain(system)) return looped;
   const taps = outletsIssue(system);
   if (taps !== undefined) return taps;
-  const { emitter, others = [] } = system, heaters = [system, ...others];
-  const homes = emitter?.kind === 'MEAN_HOME_ECS_EMITTER' ? emitter.outlets.reduce((sum, item) => sum + item.homes, 0) : undefined;
+  const { others = [] } = system, heaters = [system, ...others];
+  const homes = homesOf(system) ?? heaters.map(({ secondary }) => secondary?.primaryNetwork).find((network): network is HotWaterLoop => typeof network === 'object')?.homes;
   for (const [i, heater] of heaters.entries()) {
     const issue = equipmentIssue(heater, homes, heaters.length > 1);
     if (issue !== undefined) return { ...issue, at: (i === 0 ? '' : `.others[${i - 1}]`) + issue.at };
@@ -164,7 +184,7 @@ function together(parts: readonly Part[]): WaterHeatersHour {
     ambient: byWater(({ ambient }) => ambient) as Kelvin,
     demand: { ...first.demand, energyDemand: wattHours(added(({ demand }) => demand.energyDemand)),
       mixedWater40Litres: added(({ demand }) => demand.mixedWater40Litres) as OneTankHour['demand']['mixedWater40Litres'] },
-    secondary: { ...first.secondary, ...outside, pipeVolumeLitres: added(({ secondary }) => secondary.pipeVolumeLitres), pipeLoss: wattHours(added(({ secondary }) => secondary.pipeLoss)),
+    secondary: { ...first.secondary, ...outside, ...loopsTogether(parts.map(({ hour }) => hour.secondary)), pipeVolumeLitres: added(({ secondary }) => secondary.pipeVolumeLitres), pipeLoss: wattHours(added(({ secondary }) => secondary.pipeLoss)),
       unrecoveredLoss: wattHours(added(({ secondary }) => secondary.unrecoveredLoss)),
       recoveredForNextHour: { convective: watts(added(({ secondary }) => secondary.recoveredForNextHour.convective)), radiative: watts(added(({ secondary }) => secondary.recoveredForNextHour.radiative)) } },
     plan: { standingLoss: watts(sum(({ plan }) => plan.standingLoss)) },
@@ -214,7 +234,7 @@ export function prepareWaterHeatersHour(system: ThermodynamicWaterHeaterSystem, 
       return { convective: all('convective'), radiative: all('radiative') };
     },
     firstPipeRecovery: (meanAirTemperature: Kelvin, drawOccurred: boolean): DhRecoveredWaterHeat => {
-      const found = heaters.map(({ prepared }) => firstPipes(prepared, meanAirTemperature, drawOccurred));
+      const found = heaters.flatMap(({ prepared }) => [firstPipes(prepared, meanAirTemperature, drawOccurred), ...(prepared.loopRecovery === undefined ? [] : [prepared.loopRecovery])]);
       return { convective: watts(found.reduce((sum, item) => sum + item.convective, 0)), radiative: watts(found.reduce((sum, item) => sum + item.radiative, 0)) };
     },
     /** Hot water still owed to the taps, of all tanks. */

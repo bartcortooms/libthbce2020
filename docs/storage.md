@@ -48,6 +48,33 @@ Expect a residual close to zero apart from rounding. A negative standing loss me
 
 Compare sums against `finalEnergy.detail.monthly[i].tankCharge` and `finalEnergy.detail.annual.tankCharge`. The period fields drop the `Wh` suffix, with `unservedChargeWh` named `unservedChargeDiagnostic`. For an installed backup compare its injected heat with `integratedTankBackup.supplied` in the same period. Temperatures and controller states describe individual hours.
 
+## A hot water loop
+
+In a building where homes share tanks, a pump can keep the hot water going round between the tanks and the homes. In an expanded declaration, `secondary.primaryNetwork` of a `THERMODYNAMIC_WATER_HEATER` says so. Give the whole loop, and the number of homes that it is divided by:
+
+```js
+const primaryNetwork = {
+  kind: 'LOOP',
+  homes: 20,
+  // Metres, the way out and back together.
+  heatedLength: 120,
+  outsideLength: 10,
+  linearLossWPerMK: 0.2,
+  // b of the space around the part outside. 1 is outdoors.
+  bufferThermalCoefficient: 0.8,
+  pumpPowerW: 50
+}
+```
+
+`tanksPerHome` of the water heater says how many tanks stand there: 2/20 for two tanks. The water leaves at 53 °C and returns at 48 °C, so this loop loses 0.2 × 120 × (50.5 − 20) = 732 W inside, in every hour. The rooms get 60 % of that back. Each hour and each period then has `hotWaterLoop`, for one home:
+
+| Field | Meaning |
+| --- | --- |
+| `insideLossWh`, `outsideLossWh` | The heat lost in the heated rooms and outside them. Both are already in the loss of the pipes (`ecsPipeLossWh`). |
+| `pumpWh` | The electricity of the pump, already in `distributionAuxiliary`. |
+
+The method does not say how much water goes round. [AMB-195](choices-equipment.md) says what the library takes and what it does not calculate.
+
 ## A tank outside the heated rooms
 
 A separate electric tank and a separate heat pump water heater can stand outside the heated volume. Say where in `location`, and give the length of the hot water pipe that runs outside the rooms, in metres:

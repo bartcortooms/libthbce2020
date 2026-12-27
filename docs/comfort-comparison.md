@@ -50,7 +50,7 @@ The words after the colon name what changes. Each row keeps the rules of the row
 | --- | --- |
 | `published` | The published method. No hypothesis. |
 | `hypotheses:opaque-sun` | `OPAQUE_WINTER_FACTOR` |
-| `hypotheses:opaque-sun+bridge-sun` | Adds `BRIDGE_WINTER_FACTOR` and `BRIDGE_HORIZONTAL_SUN` |
+| `hypotheses:opaque-sun+bridge-sun` | Adds `BRIDGE_HORIZONTAL_SUN` |
 | `hypotheses:opaque-sun+bridge-sun+vent-air+tank-room` | Adds `DOUBLE_FLOW_AIR_MASS`, `EXTRACT_AIR_DENSITY` and `TANK_ROOM_20C` |
 
 ## The rules, one by one
@@ -60,8 +60,7 @@ Every rule below is our own hypothesis. A rule changes nothing in a house withou
 | Our hypothesis | What it changes | What the published method says | Applies to |
 | --- | --- | --- | --- |
 | `OPAQUE_WINTER_FACTOR` | The winter solar factor Sf-c is used all year. | The summer factor Sf-e applies during the adaptive comfort period. Annexe III §5.17.3.3, Eqs. 289–292 | Ordinary opaque surfaces |
-| `BRIDGE_WINTER_FACTOR` | The winter solar factor Sf-c is used all year. | The summer factor Sf-e applies during the adaptive comfort period. §5.18.3, Eqs. 302–303 | Simplified linear bridges |
-| `BRIDGE_HORIZONTAL_SUN` | The whole length receives the sun that falls on a horizontal surface. | The length is shared equally between four vertical bridges facing the four cardinal directions. §5.18.3, Eq. 298 | Simplified linear bridges |
+| `BRIDGE_HORIZONTAL_SUN` | The whole length receives the sun that falls on a horizontal surface. The summer factor Sf-e stays as published. | The length is shared equally between four vertical bridges facing the four cardinal directions. §5.18.3, Eq. 298 | Simplified linear bridges |
 | `DOUBLE_FLOW_AIR_MASS` | The pressure balance takes the signed group masses of §6.3, Eqs. 429 and 451, with dry air referenced to 20 °C and the previous supply and room states. | The pressure balance converts volumes with densities that depend on humidity. §5.6, Eqs. 131–133 and 154–157 | Fixed double flow |
 | `EXTRACT_AIR_DENSITY` | The extracted volume is converted with the temperature factor of Eq. 132 alone, referenced to 19 °C. | The density also depends on humidity. §5.6, Eqs. 131–133 and 154–157 | Fixed single-flow extraction |
 | `TANK_ROOM_20C` | The room around the tank is at 20 °C, at startup and for the tank loss of Eq. 1770. | The room is at 23 °C for equipment that heats water only, §8.17.3.5.8. We extend this convention to Th-D (AMB-062). | A dedicated outdoor-air heat-pump water heater |
@@ -70,7 +69,7 @@ What stays as published:
 
 - **Homes.** The first two hypothesis profiles take houses and flats in one zone. The last takes individual houses only.
 - **Opaque surfaces.** The validation of inputs, the solar exposure and the cold-sky calculation. The hypotheses do not cover vegetated surfaces, and a house with one is refused.
-- **Bridges.** The cold-sky term of a simplified bridge stays zero. Horizontal incidence gives no ground-reflected term. Detailed bridges keep their declared orientations, masks and seasonal factors. When Sf-c and Sf-e are equal, `BRIDGE_WINTER_FACTOR` has no effect.
+- **Bridges.** The cold-sky term of a simplified bridge stays zero. Horizontal incidence gives no ground-reflected term. Detailed bridges keep their declared orientations, masks and seasonal factors.
 - **Air.** The model still solves the pressure balance. Leakage, weather, the heat capacity of moist air, window opening and the moisture balance remain active. For an extracted volume rate Q in m³/h, the signed rate in kg/s is `−Q × 1.2 × 292 / (273 + Tprevious) / 3600`. The last profile requires a fixed ventilation system.
 - **Hot water.** The method also mentions 20 °C in §9.22.3.2.2, as a laboratory condition. It supplies no rule for annual operation.
 
