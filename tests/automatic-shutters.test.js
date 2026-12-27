@@ -154,6 +154,8 @@ function shapeWithShutters (control) {
   const found = JSON.parse(readFileSync(new URL('../examples/combined-house.json', import.meta.url), 'utf8'))
   const { pmType, pmAirPassageClass, uValueWithPM, protectedAssembledSolarFactors, protectedLightTransmission } = exampleShading().envelope.windowTypes.clear
   for (const type of Object.values(found.envelope.windowTypes)) {
+    // One of them has a Venetian blind.
+    for (const key of ['manualVenetianOptics', 'manualVenetianOpticsThC', 'manualVenetianOpticsThD', 'pmStoreIsExterior']) delete type[key]
     Object.assign(type, { pmType, pmAirPassageClass, uValueWithPM, protectedAssembledSolarFactors, protectedLightTransmission, gpmControl: 'auto', gpmAutoController: settings, ...control })
   }
   return found

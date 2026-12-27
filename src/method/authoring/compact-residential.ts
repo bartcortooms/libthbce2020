@@ -96,7 +96,8 @@ type Basis = 'ACTUAL_DECLARATION' | 'REFERENCE_EQUIPMENT';
 type WindowType = Pick<Window, 'uValue' | 'assembledSolarFactors' | 'bareLight' | 'revealNearMask' |
   'aouvMaxFraction' | 'openingType' | 'pmType' | 'pmAirPassageClass' | 'gpmControl' |
   'gpmClockType' | 'gpmDaySchedule' | 'gpmAutoController' | 'pmDetecPres' | 'pmStoreIsExterior' |
-  'pmMotorized' | 'uValueWithPM' | 'protectedAssembledSolarFactors' | 'protectedLightTransmission'> & {
+  'pmMotorized' | 'uValueWithPM' | 'protectedAssembledSolarFactors' | 'protectedLightTransmission' |
+  'manualVenetianOptics' | 'manualVenetianOpticsThC' | 'manualVenetianOpticsThD'> & {
   hasSecondPM: false; source: string; basis: Basis;
 };
 type Site = Location & { timeZone: number };

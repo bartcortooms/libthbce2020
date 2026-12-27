@@ -13,7 +13,7 @@ import {
 
 // Our own figures for this version, from the synthetic climate. They show that something changed and are no proof that the
 // method is right. If the house is the same and one of them moves, a calculated result changed: see docs/releases.md.
-const recorded = { bbio: 87.45014, dh: 1291.76900, cep: 136.77752, cepNr: 136.77752 }
+const recorded = { bbio: 88.27354, dh: 1298.23740, cep: 136.13250, cepNr: 136.13250 }
 const tolerance = 1e-5
 
 const text = readFileSync(new URL('../examples/combined-house.json', import.meta.url), 'utf8')
@@ -57,6 +57,11 @@ const parts = [
   { name: 'wall types', without: target => { delete target.shape.wallParts; delete side(target, 'west').wallTypeId; delete target.envelope.wallTypes } },
   { name: 'inner walls', without: target => { delete target.shape.innerWalls; delete target.envelope.junctions.innerWall },
     nothing: target => { target.shape.innerWalls = []; delete target.envelope.junctions.innerWall } },
+  { name: 'automatic Venetian blind', without: target => {
+    const [, upper] = target.shape.levels
+    upper.openings = upper.openings.filter(({ id }) => id !== 'landing')
+    delete target.envelope.windowTypes.landing
+  } },
   { name: 'heat pump water heater', equipment: true,
     without: target => hotWater(target, 'DIRECT_JOULE_STORAGE', exampleHouse('electric').installation.domesticHotWater) },
   { name: 'ceiling fans', equipment: true, without: withoutFans }
@@ -116,10 +121,35 @@ const sunspace = ({ shape, envelope }) => {
   envelope.junctions.sunspaceEdge = { psiValue: 0.1, sfC: 0, sfE: 0, source }
 }
 
+const slatFactors = ['manualVenetianOptics', 'manualVenetianOpticsThC']
+/** Another protection in the place of the Venetian blind. */
+const withoutSlats = type => { for (const key of [...slatFactors, 'manualVenetianOpticsThD', 'pmStoreIsExterior']) delete type[key] }
+/** The Venetian blind with slats at 45° (the fourth position), so that it only goes up and down. */
+const fixedSlatAngle = ({ envelope: { windowTypes: { landing } } }) => {
+  for (const key of slatFactors) {
+    const { heights, contourIntegration, source } = landing[key], half = heights[3]
+    landing[key] = { kind: 'ASSEMBLED_BAY', contourIntegration, source, basis: 'Slats at 45°', coefficients: { direct: heights.map(() => ({ solar: half.directSolar, light: half.directLight })),
+      diffuseSolar: half.diffuseSolar, reflectedSolar: half.reflectedSolar, diffuseLight: half.diffuseLight, reflectedLight: half.reflectedLight } }
+  }
+}
+/** The same blind worked by hand. */
+const slatsByHand = target => {
+  fixedSlatAngle(target)
+  const { landing } = target.envelope.windowTypes
+  for (const key of ['gpmClockType', 'gpmAutoController']) delete landing[key]
+  landing.gpmControl = 'manual'
+}
+/** Inside the room, where the wind does not matter. */
+const blindInside = ({ envelope: { windowTypes: { landing } } }) => {
+  landing.pmStoreIsExterior = false
+  delete landing.gpmAutoController.vventlimAutoMs
+}
+
 /** A shutter with an automatic control on every window. The settings are invented: the method has none (Table 33). */
 const automaticShutters = ({ envelope }) => {
   const { pmType, pmAirPassageClass, uValueWithPM, protectedAssembledSolarFactors, protectedLightTransmission } = exampleShading().envelope.windowTypes.clear
   for (const type of Object.values(envelope.windowTypes)) {
+    withoutSlats(type)
     Object.assign(type, { pmType, pmAirPassageClass, uValueWithPM, protectedAssembledSolarFactors, protectedLightTransmission,
       gpmControl: 'auto', gpmClockType: 1, pmDetecPres: false, gpmAutoController: { eclimAutoLux: 32000, tophLimHighC: 25, tophLimLowC: 24 } })
   }
@@ -225,6 +255,9 @@ const variants = [
   { name: 'an air unit with electric heaters, and the water heater in the garage', edits: [airUnit, tankInGarage] },
   { name: 'three pergolas, one of them before a window with fins', edits: [threePergolas] },
   { name: 'fixed slats', edits: [slats] },
+  { name: 'an automatic Venetian blind with slats at 45°', edits: [fixedSlatAngle] },
+  { name: 'a Venetian blind worked by hand', edits: [slatsByHand] },
+  { name: 'an automatic Venetian blind inside', edits: [blindInside] },
   { name: 'a sunspace', edits: [sunspace] },
   { name: 'one fan in the living room, declared alone', edits: [singleFan] },
   { name: 'hot water without a tank', edits: [instantWater] },
@@ -238,6 +271,14 @@ const refused = [
   { name: 'automatic shutters without the light limit of their control',
     edit: target => { automaticShutters(target); target.envelope.windowTypes.clear.gpmAutoController = { tophLimHighC: 25, tophLimLowC: 24 } },
     path: 'envelope.windowTypes.clear.gpmAutoController.eclimAutoLux', reason: 'no conventional value (Table 33)' },
+  { name: 'an automatic Venetian blind outside without the wind limit of its control', edit: target => { delete target.envelope.windowTypes.landing.gpmAutoController.vventlimAutoMs },
+    path: 'envelope.windowTypes.landing.gpmAutoController.vventlimAutoMs', reason: 'no conventional value (Table 33)' },
+  { name: 'temperature limits on a Venetian blind', edit: target => { target.envelope.windowTypes.landing.gpmAutoController.tophLimHighC = 26 },
+    path: 'envelope.windowTypes.landing.gpmAutoController', reason: 'does not use them' },
+  { name: 'slats that follow the sun on a blind worked by hand', edit: target => { const factors = target.envelope.windowTypes.landing.manualVenetianOptics; slatsByHand(target); target.envelope.windowTypes.landing.manualVenetianOptics = factors },
+    path: 'envelope.windowTypes.landing', reason: 'belong to an automatic control' },
+  { name: 'a Venetian blind beside a fin', edit: target => { opening(target, 'landing').fins = { left: { depthM: 0.5, besideM: 0.1 } }; target.envelope.windowTypes.landing.besideCorner = target.envelope.windowTypes['beside-fins'].besideCorner },
+    path: 'envelope.windowTypes.landing.pmType', reason: 'beside a fin' },
   { name: 'a pergola over the sunspace', edit: target => { sunspace(target); target.shape.pergolas[0].sideId = 'north' },
     path: 'shape.pergolas', reason: 'stands over the sunspace' },
   { name: 'fans in bedrooms of more than 40 % of the house', edit: target => { target.ceilingFanEnsemble.night.servedRooms[0].area = 22; target.ceilingFanEnsemble.night.count = 4 },

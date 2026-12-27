@@ -1,4 +1,7 @@
-/** REQ-024 / AMB-026: declared manual 45° Venetian products, Annexe III §5.10.3.6.2. */
+/**
+ * REQ-024 / AMB-026: the factors of a window with a Venetian blind, Annexe III §5.10.3.6.2. Slats at 45° belong to a blind worked by hand
+ * and to an automatic one that only goes up and down. Slats that follow the sun belong to an automatic blind (AMB-212).
+ */
 import { validateSwComponents, type SwComponents } from './sw-components.js';
 import type { WithPmLightTransmissions } from '../lighting/index.js';
 
@@ -69,9 +72,8 @@ export type ManualVenetianOptics = {
   readonly source: string; readonly basis: string;
 };
 
-/** Actual completed e-condition bay at source-fixed90° blades; no C45° reuse. */
-export interface ManualVenetianThDOptics {
-  readonly kind: 'ASSEMBLED_BAY';
+/** All factors of the window for one position of the slats and one height of the sun. */
+export interface VenetianPosition {
   /** @source ✅ Annexe III §5.10.3.6.2.3 Eq213: E90° direct solar triple. */
   readonly directSolar: SwComponents;
   /** @source ✅ Annexe III Eq213: E90° diffuse solar triple. */
@@ -84,10 +86,43 @@ export interface ManualVenetianThDOptics {
   readonly diffuseLight: number;
   /** @source ✅ Annexe III Eq213/229: E90° reflected luminous global/diffused pair. */
   readonly reflectedLight: VenetianLightPair;
+}
+
+/** Actual completed e-condition bay at source-fixed90° blades; no C45° reuse. */
+export interface ManualVenetianThDOptics extends VenetianPosition {
+  readonly kind: 'ASSEMBLED_BAY';
   /** @source ✅ Annexe IV §§3.3.2.3.2/3.3.3.2.2: explicit contour owner. */
   readonly contourIntegration: 'INCLUDED' | 'SEPARATE_HOURLY';
   readonly source: string;
   readonly basis: string;
+}
+
+/**
+ * ✅ Annexe III §5.10.3.6.2, p. 234: slats that follow the sun stand at 90° minus its corrected height. So each of the heights 0, 15, 30,
+ * 45, 60 and 75° has its own position of the slats, 90, 75, 60, 45, 30 and 15°, also for diffuse and reflected light. Conditions c.
+ */
+export interface SunTrackingVenetianOptics {
+  readonly kind: 'SUN_TRACKING_BAY';
+  readonly heights: VenetianSix<VenetianPosition>;
+  readonly contourIntegration: 'INCLUDED' | 'SEPARATE_HOURLY';
+  readonly source: string;
+  readonly basis: string;
+}
+export type VenetianOptics = ManualVenetianOptics | SunTrackingVenetianOptics;
+
+const positionFields = ['directSolar', 'diffuseSolar', 'reflectedSolar', 'directLight', 'diffuseLight', 'reflectedLight'] as const;
+function checkedPosition(input: VenetianPosition, name: string): ReturnType<typeof resolveManualVenetianOptics> {
+  for (const [stream, components] of [['direct', input.directSolar], ['diffuse', input.diffuseSolar], ['reflected', input.reflectedSolar]] as const) {
+    fields(components, ['sw1', 'sw2', 'sw3'], `${name} ${stream} solar`);
+    validateSwComponents(components, `Manual Venetian ${name} ${stream} solar`);
+  }
+  const direct = light(input.directLight, `${name} direct light`);
+  const reflected = light(input.reflectedLight, `${name} reflected light`);
+  return { directSolar: { ...input.directSolar }, diffuseSolar: { ...input.diffuseSolar }, reflectedSolar: { ...input.reflectedSolar },
+    // ✅ JORF Eqs227/229: global equals direct-direct plus direct-diffuse.
+    light: { tliiApDir: direct.global - direct.diffuse, tlidApDir: direct.diffuse,
+      tldApDif: fraction(input.diffuseLight, `${name} diffuse light`),
+      tliiApRef: reflected.global - reflected.diffuse, tlidApRef: reflected.diffuse } };
 }
 
 /** ✅ Annexe III Eq213: completed E90° products are profile-independent. */
@@ -96,22 +131,49 @@ export function prepareManualVenetianThDOptics(input: ManualVenetianThDOptics): 
       typeof input.source !== 'string' || !input.source.trim() || typeof input.basis !== 'string' || !input.basis.trim()) {
     throw new Error('Manual Venetian Th-D requires actual assembled E90° products with source and basis.');
   }
-  fields(input, ['kind', 'directSolar', 'diffuseSolar', 'reflectedSolar', 'directLight', 'diffuseLight', 'reflectedLight',
-    'contourIntegration', 'source', 'basis'], 'Th-D E90° declaration');
+  fields(input, ['kind', ...positionFields, 'contourIntegration', 'source', 'basis'], 'Th-D E90° declaration');
   if (input.contourIntegration !== 'INCLUDED' && input.contourIntegration !== 'SEPARATE_HOURLY') {
     throw new Error('Manual Venetian Th-D requires explicit contourIntegration ownership.');
   }
-  for (const [name, components] of [['direct', input.directSolar], ['diffuse', input.diffuseSolar], ['reflected', input.reflectedSolar]] as const) {
-    fields(components, ['sw1', 'sw2', 'sw3'], `Th-D ${name} solar`);
-    validateSwComponents(components, `Manual Venetian Th-D ${name} solar`);
-  }
-  const direct = light(input.directLight, 'Th-D direct light');
-  const reflected = light(input.reflectedLight, 'Th-D reflected light');
-  return { directSolar: { ...input.directSolar }, diffuseSolar: { ...input.diffuseSolar }, reflectedSolar: { ...input.reflectedSolar },
-    // ✅ JORF Eqs227/229: global equals direct-direct plus direct-diffuse.
-    light: { tliiApDir: direct.global - direct.diffuse, tlidApDir: direct.diffuse,
-      tldApDif: fraction(input.diffuseLight, 'Th-D diffuse light'),
-      tliiApRef: reflected.global - reflected.diffuse, tlidApRef: reflected.diffuse } };
+  return checkedPosition(input, 'Th-D');
+}
+
+/** The six positions of slats that follow the sun, checked. */
+export function prepareSunTrackingOptics(input: SunTrackingVenetianOptics): VenetianSix<ReturnType<typeof resolveManualVenetianOptics>> {
+  fields(input, ['kind', 'heights', 'contourIntegration', 'source', 'basis'], 'sun-tracking declaration');
+  if (!input.source?.trim() || !input.basis?.trim()) throw new Error('Manual Venetian requires explicit source and basis.');
+  if (input.contourIntegration !== 'INCLUDED' && input.contourIntegration !== 'SEPARATE_HOURLY') throw new Error('Manual Venetian requires explicit contourIntegration ownership.');
+  if (!Array.isArray(input.heights) || input.heights.length !== 6) throw new Error('Slats that follow the sun require the factors at six heights: 0, 15, 30, 45, 60 and 75°.');
+  return [0, 1, 2, 3, 4, 5].map(index => {
+    const position = input.heights[index]!;
+    fields(position, positionFields, `position ${index}`);
+    return checkedPosition(position, `position ${index}`);
+  }) as unknown as ReturnType<typeof prepareSunTrackingOptics>;
+}
+
+/** The two of the six heights around a profile angle, and the weight of the upper one. */
+function between(profileDegrees: number): { index: number; next: number; weight: number } {
+  if (!Number.isFinite(profileDegrees) || profileDegrees < 0 || profileDegrees > 90) throw new Error('Active manual Venetian direct incidence requires actual profile within0..90°; geometry is never clamped.');
+  const index = profileDegrees >= 75 ? 5 : Math.floor(profileDegrees / 15);
+  return { index, next: Math.min(index + 1, 5), weight: index === 5 ? 0 : (profileDegrees - index * 15) / 15 };
+}
+
+/** 🔧 AMB-212. A straight line between two heights, for every factor because the slats turn. From 75° up the slats stay at 15°. */
+export function resolveSunTrackingOptics(heights: ReturnType<typeof prepareSunTrackingOptics>, profileDegrees: number): ReturnType<typeof resolveManualVenetianOptics> {
+  const { index, next, weight } = between(profileDegrees), lower = heights[index]!, upper = heights[next]!;
+  const mix = <T extends object>(a: T, b: T) => Object.fromEntries(Object.entries(a).map(([key, value]) =>
+    [key, (1 - weight) * value + weight * (b as Record<string, number>)[key]!])) as T;
+  return { directSolar: mix(lower.directSolar, upper.directSolar), diffuseSolar: mix(lower.diffuseSolar, upper.diffuseSolar),
+    reflectedSolar: mix(lower.reflectedSolar, upper.reflectedSolar), light: mix(lower.light, upper.light) };
+}
+
+/**
+ * The corrected height of the sun that sets slats which follow it, in degrees (Eqs. 4 to 6, p. 40). It counts without direct sunlight too.
+ * 🔧 AMB-212: 90° when the sun is behind the window, and 0° when it is below the horizon.
+ */
+export function slatProfileDegrees(solarHeight: number, solarAzimuth: number, bayAzimuth: number): number {
+  if (Math.cos(solarAzimuth - bayAzimuth) <= 0) return 90;
+  return Math.max(0, manualVenetianProfileDegrees(solarHeight, solarAzimuth, bayAzimuth));
 }
 
 function fraction(value: number, name: string): number {
@@ -215,10 +277,7 @@ export function resolveManualVenetianOptics(input: VenetianAssembledCoefficients
   readonly directSolar: SwComponents; readonly diffuseSolar: SwComponents; readonly reflectedSolar: SwComponents;
   readonly light: WithPmLightTransmissions;
 } {
-  if (!Number.isFinite(profileDegrees) || profileDegrees < 0 || profileDegrees > 90) throw new Error('Active manual Venetian direct incidence requires actual profile within0..90°; geometry is never clamped.');
-  const index = profileDegrees >= 75 ? 5 : Math.floor(profileDegrees / 15);
-  const next = index === 5 ? index : index + 1;
-  const weight = index === 5 ? 0 : (profileDegrees - index * 15) / 15;
+  const { index, next, weight } = between(profileDegrees);
   const lower = input.direct[index], upper = input.direct[next];
   const blend = (a: number, b: number) => (1 - weight) * a + weight * b;
   const global = blend(lower.light.global, upper.light.global), diffuse = blend(lower.light.diffuse, upper.light.diffuse);

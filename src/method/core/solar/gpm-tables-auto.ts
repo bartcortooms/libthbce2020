@@ -2,8 +2,8 @@
  * REQ-024. Annexe III §5.9.3.3.2, automatic residential control matrices.
  * Figure 44 supplies the shutter and roller-blind ratios. Section 5.9.2
  * gives no conventional device thresholds for Eclim_auto, Toph-1limh/b or
- * Vventlim, so callers must supply them. Automatic Venetian blinds (Figure 46)
- * also need Eclim_auto_sv and the type-GPM-sv control law and are unsupported.
+ * Vventlim, so callers must supply them. Figure 46 has those of Venetian blinds,
+ * which look at the light but not at the temperature.
  *
  * 'high' = the "Toph-1limh_auto < θop,fin(h−1)" column;
  * 'low'  = the "θop,fin(h−1) < Toph-1limb_auto" column.
@@ -68,7 +68,7 @@ export const AUTO_RES_VOLET_STORE: AutoMatrix = {
 /**
  * @source ✅ Arrêté du 4 août 2021, Annexe III §5.9.3.3.2, Figure 46 (A6510–6521; J10558–10569): residential Venetian closure table.
  * Printed percentages divided by 100 give dimensionless fractions. The table has no high/low thermal split: duplicate equal keys are engineering container representation.
- * This retained unconsumed table does not admit automatic Venetian execution or supply its missing declared controller inputs.
+ * Consumer: computeAutoVenetianRprot (AMB-212).
  */
 export const AUTO_RES_VENITIEN: AutoMatrix = {
   occ: {

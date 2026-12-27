@@ -137,8 +137,19 @@ function shuttersOf(last: OpenedStudy['last']) {
     const note = last.report.approximated.find(item => item.code === code)
     return note ? (note.count ?? 1) : 0
   }
-  return { pending: count('AUTOMATIC_PROTECTION'), supplied: count('AUTOMATIC_SETTINGS_SUPPLIED') }
+  // A Venetian blind that waits has no slats at 45° in some files. It is left out until its settings are there.
+  const leftOut = last.report.dropped.find(({ code }) => code === 'VENETIAN_BLIND')?.count ?? 0
+  return {
+    pending: count('AUTOMATIC_PROTECTION') + count('VENETIAN_SETTINGS') + leftOut,
+    leftOut,
+    supplied: count('AUTOMATIC_SETTINGS_SUPPLIED')
+  }
 }
+/** Whether an automatic shutter or roller blind is among them. A Venetian blind does not look at the temperature. */
+const byWarmth = ({ last }: OpenedStudy) =>
+  last.report.approximated.some(({ code }) => code === 'AUTOMATIC_PROTECTION') ||
+  last.declaration.building.envelope.windows.some(bay => bay.gpmControl === 'auto' && !isVenetian(bay))
+const isVenetian = ({ pmType }: { pmType?: string }) => pmType === 'store_venitien'
 
 // ---- What can be said of it
 /** A figure of our own: it can be calculated, it waits for an answer of the visitor, or something is not supported. */
@@ -159,6 +170,12 @@ interface Question {
   shutters: number
   /** How many of them are still calculated as worked by hand. */
   pending: number
+  /** How many of those are left out altogether. */
+  leftOut: number
+  /** One of them closes by the temperature too. The others are Venetian blinds. */
+  warmth: boolean
+  /** One of them is a Venetian blind. */
+  venetian: boolean
   /** One of them is a blind that the wind raises: that limit is asked too. */
   wind: boolean
   permit: boolean
@@ -166,13 +183,17 @@ interface Question {
 /** What the visitor can supply, answered or not. A date is only asked where a Cep comes of it. */
 export function questionsOf(study: OpenedStudy): Question {
   const { last, equipment, settings, permit } = study,
-    { pending, supplied } = shuttersOf(last)
+    { pending, leftOut, supplied } = shuttersOf(last)
   return {
     shutters: pending + supplied,
     pending,
+    leftOut,
+    warmth: byWarmth(study),
+    venetian: leftOut > 0 || last.declaration.building.envelope.windows.some(isVenetian),
     wind:
       settings?.vventlimAutoMs !== undefined ||
-      (pending > 0 && last.declaration.building.envelope.windows.some(bay => bay.pmType === 'store_enroulable')),
+      leftOut > 0 ||
+      (pending > 0 && last.declaration.building.envelope.windows.some(bay => bay.pmStoreIsExterior === true)),
     permit:
       Boolean(permit) ||
       (standingOf(study, 'cep') === 'asks' &&

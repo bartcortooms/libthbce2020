@@ -4,7 +4,7 @@ import { URL } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { resolveNonVenetianProtectedLightTransmissions } from '../dist/method/core/lighting/einat.js'
 import {
-  prepareManualVenetianOptics, prepareManualVenetianThDOptics, resolveManualVenetianOptics
+  prepareManualVenetianOptics, prepareManualVenetianThDOptics, prepareSunTrackingOptics, resolveManualVenetianOptics, resolveSunTrackingOptics
 } from '../dist/method/core/solar/manual-venetian-optics.js'
 import { requireBbioSwComponents, requireDhSwComponents } from '../dist/method/core/solar/sw-components.js'
 import { mapSwForBbio } from '../dist/method/core/solar/sw-model.js'
@@ -58,7 +58,10 @@ function covered (g) {
   const order = g.gamma_s.map((_, i) => i).sort((a, b) => g.gamma_s[a] - g.gamma_s[b])
   const row = i => Object.fromEntries(Object.entries(g).filter(([name]) => name.endsWith('_s')).map(([name, list]) => [name, list[i]]))
   const rows = order.map(row)
-  const optics = hourly(resolveManualVenetianOptics(prepareManualVenetianOptics({
+  if (g.slats !== 'fixed') return hourly(resolveSunTrackingOptics(prepareSunTrackingOptics({ ...origin, kind: 'SUN_TRACKING_BAY',
+    heights: rows.map(r => ({ directSolar: triple(r, 'ap_dir_s'), diffuseSolar: triple(r, 'ap_dif_s'), reflectedSolar: triple(r, 'ap_ref_s'),
+      directLight: { global: r.Tli_ap_dir_s, diffuse: r.Tlid_ap_dir_s }, diffuseLight: r.Tld_ap_dif_s, reflectedLight: { global: r.Tld_ap_ref_s, diffuse: r.Tlid_ap_ref_s } })) }), g.gamma_p_b))
+  return hourly(resolveManualVenetianOptics(prepareManualVenetianOptics({
     ...origin,
     coefficients: {
       direct: rows.map(r => ({ solar: triple(r, 'ap_dir_s'), light: { global: r.Tli_ap_dir_s, diffuse: r.Tlid_ap_dir_s } })),
@@ -68,8 +71,6 @@ function covered (g) {
       reflectedLight: { global: rows[0].Tld_ap_ref_s, diffuse: rows[0].Tlid_ap_ref_s }
     }
   }), g.gamma_p_b))
-  // The library has fixed slats only. Where they follow the sun, just the factors for direct light can be compared.
-  return g.slats === 'fixed' ? optics : Object.fromEntries(Object.entries(optics).filter(([name]) => name.includes('_dir')))
 }
 
 // The library multiplies by the area where it needs the result, so the test does too.

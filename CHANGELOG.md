@@ -48,13 +48,16 @@ Each version says what it changes in **calculated results** and in **declaration
 - **Any whole number of hot-water networks in a study file** is read, and multiplies the entered length. Only one, or one for each home, was read before. (AMB-194)
 - **The code 2 for the annual inertia in a study file** is read when both capacities are equal, so that its meaning cannot matter. It was refused before. (AMB-209)
 - **Roller blinds worked by hand** are calculated in DH and Cep, also from a study file. Only Bbio was possible before. No result that existed changes. (AMB-210)
+- **Automatic Venetian blinds** are calculated in Bbio, DH and Cep, with slats that follow the sun or stand at 45°. They were refused in a declaration and left out of a study file. The light limit of the control and, outside, its wind limit have to be given, because the method has no value for them. Without them a study file is calculated with the blind worked by hand for Bbio. The cooling need of such a study goes down. (AMB-212)
 - **Venetian blinds worked by hand in a study file** are read with the tables of their slats, for Bbio, DH and Cep. `importRsee` left them out and said that the tables were not in the file. The cooling need of such a study goes down. (AMB-211)
 
 ### Declarations and interface
 
 - `hydraulic.homeFlows` on the circuit of radiators gives homes with unequal parts of the floor their own share of the water. `importRseeSummer` and `importRseeEnergy` have a new note, `ANNUAL_INERTIA_CODE`. It also covers the sequential classes that add nothing to the daily capacity.
 - `importRseeSummer` and `importRseeEnergy` have two new notes, `SEQUENTIAL_AREA` and `SEQUENTIAL_STORAGE_IDLE`, for a class of sequential inertia with another exchange area than the Th-Bat rules give it. Results do not change.
-- `importRsee` has a new line, `VENETIAN_BLINDS`, for Venetian blinds that it reads, and `VENETIAN_SLATS` for manual ones whose slats it cannot use. `VENETIAN_BLIND` is now for automatic ones only. They are still left out, and the note says that cooling then comes out too high. `SLAT_MATRICES` is gone.
+- `importRsee` has a new line, `VENETIAN_BLINDS`, for Venetian blinds that it reads, and `VENETIAN_SLATS` for those whose slats it cannot use. `AUTOMATIC_VENETIAN_BLINDS` is for automatic ones, and `VENETIAN_SETTINGS` for those that wait for the settings of their control. `VENETIAN_BLIND` is now only for automatic ones that are left out until their settings are supplied, because the file has no slats at 45°.
+- A window type of a house takes a Venetian blind, by hand or automatic. `gpmAutoController` has optional temperature limits, because these blinds have none. A shutter and a roller blind still need both.
+- `SLAT_MATRICES` is gone.
 - `importRseeSummer` no longer has the blocker `MANUAL_ROLLER_BLIND`.
 - `importRsee` refuses an opening height outside 0 to 15 m. It gave a declaration that no calculation accepted.
 - `installedUses.occupantMobility` can be `LIFTS`, with the lifts in `installedUses.lifts`. The hourly and annual results have `lifts.liftsWh`. `importRseeEnergy` has a new note, `LIFTS`, and a new blocker, `LIFT_VALUES`. `SHARED_SERVICES` is now for escalators.

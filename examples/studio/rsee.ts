@@ -78,6 +78,8 @@ const french: Record<string, ((building: Building) => string) | undefined> = {
     'Volets et stores enroulables : U fermé, facteurs solaires, transmission lumineuse et classe de passage d’air.',
   VENETIAN_BLINDS: () =>
     'Stores vénitiens manuels : U fermé, classe de passage d’air, et facteurs solaires et lumineux des lames à 45° pour le Bbio et le Cep, et fermées pour le DH (annexe III, § 5.10.3.6.2).',
+  AUTOMATIC_VENETIAN_BLINDS: () =>
+    'Stores vénitiens automatiques : U fermé, classe de passage d’air, horloge et seuils de lumière et de vent, avec la matrice de fermeture de la figure 46 (annexe III), et facteurs solaires et lumineux des lames qui suivent le soleil ou restent à 45° pour le Bbio et le Cep, et fermées pour le DH (§ 5.9.3.4.3.1 et 5.10.3.6.2).',
   AUTOMATIC_PROTECTIONS: () =>
     'Gestion automatique des volets et stores enroulables : type d’horloge, détecteur de présence de la dérogation manuelle et réglages de l’automate, avec la matrice de fermeture conventionnelle (annexe III, figure 44).',
   NEAR_MASKS: () => 'Débords et joues des baies.',
@@ -98,9 +100,11 @@ const french: Record<string, ((building: Building) => string) | undefined> = {
   BUFFER_BAY: () =>
     'Baies donnant sur un local non chauffé : portées comme une paroi U × A × b, sans soleil, lumière, volet ni ouverture.',
   AUTOMATIC_PROTECTION: () =>
-    'Volets ou stores à gestion automatique sans réglages d’automate utilisables : la méthode ne donne pas de valeur conventionnelle aux seuils d’éclairement et de température (annexe III, tableau 33) et le fichier ne les contient pas. Portés comme des protections manuelles motorisées.',
+    'Volets ou stores à gestion automatique sans réglages d’automate utilisables : la méthode ne donne pas de valeur conventionnelle à leurs seuils de lumière, de température et de vent (annexe III, tableau 33) et le fichier ne les contient pas. Portés comme des protections manuelles motorisées.',
+  VENETIAN_SETTINGS: () =>
+    'Stores vénitiens automatiques sans réglages utilisables : la méthode ne donne pas de valeur conventionnelle à leurs seuils de lumière et de vent (annexe III, tableau 33) et le fichier ne les contient pas. Portés comme des stores manuels, lames à 45°.',
   AUTOMATIC_MATRIX: () =>
-    'Volets ou stores à gestion automatique dont le fichier donne sa propre matrice de fermeture : la matrice conventionnelle (annexe III, figure 44) est utilisée à la place.',
+    'Volets ou stores à gestion automatique dont le fichier donne sa propre matrice de fermeture : la matrice conventionnelle (annexe III, figure 44, ou 46 pour un store vénitien) est utilisée à la place.',
   AUTOMATIC_OPENING: () => 'Baies à ouverture automatique : portées comme des baies ouvertes par les occupants.',
   ZONE_BASE_HEIGHT: () =>
     'Hauteur de la zone au-dessus du sol. Elle ne compte que dans le choix de la pression du vent, par la hauteur du milieu de la zone (annexe III, tableau 23). Pour le reste, c’est un décalage commun, sans effet sur un groupe unique.',
@@ -130,9 +134,9 @@ const french: Record<string, ((building: Building) => string) | undefined> = {
   FAR_VERTICAL_MASK: () =>
     'Masques lointains verticaux (un bâtiment en vis-à-vis, par sa distance et sa hauteur). Ces parois reçoivent plus de soleil.',
   VENETIAN_BLIND: () =>
-    'Stores vénitiens automatiques. Ils sont dans le fichier, avec leurs lames, mais nous ne calculons pas encore leur commande. Nous les laissons de côté : ces fenêtres n’ont pas de store et plus de soleil entre. Le besoin de froid est donc trop élevé.',
+    'Stores vénitiens automatiques dont les lames suivent le soleil, sans les réglages de leur commande. Le fichier ne décrit pas de lames à 45° pour les porter comme des stores manuels : ces fenêtres n’ont donc pas de store et plus de soleil entre. Le besoin de froid est trop élevé.',
   VENETIAN_SLATS: () =>
-    'Stores vénitiens manuels dont les tableaux de lames manquent, sont vides ou impossibles, ou sur une baie non verticale, où la méthode n’a pas de tel store (annexe III, p. 234). Ces baies sont portées sans protection.',
+    'Stores vénitiens dont les tableaux de lames manquent, sont vides ou impossibles, ou sur une baie non verticale, où la méthode n’a pas de tel store (annexe III, p. 234). Ces baies sont portées sans protection.',
   UNKNOWN_PROTECTION: () =>
     'Protections mobiles de type ou de classe de passage d’air non reconnus. Ces baies sont portées sans protection.',
   SECOND_PROTECTION: () => 'Seconde protection mobile sur une même baie.',

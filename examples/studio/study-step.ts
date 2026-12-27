@@ -47,13 +47,18 @@ const figuresBox = (study: OpenedStudy) => [
 ]
 
 // ---- What the visitor can supply
-const wrong = () =>
-  L(
-    'Indiquez un éclairement de 0 lux ou plus et deux températures, la limite haute n’étant pas sous la limite basse.',
-    'Give an illuminance of 0 lux or more and two temperatures, the upper limit not below the lower one.'
-  )
+const wrong = (warmth: boolean) =>
+  !warmth
+    ? L('Indiquez un éclairement de 0 lux ou plus.', 'Give an illuminance of 0 lux or more.')
+    : L(
+        'Indiquez un éclairement de 0 lux ou plus et deux températures, la limite haute n’étant pas sous la limite basse.',
+        'Give an illuminance of 0 lux or more and two temperatures, the upper limit not below the lower one.'
+      )
 /** The settings as typed, or what is wrong with them. */
-function settingsFrom(read: (key: Field) => string, wind: boolean): RseeAutomaticProtection | string {
+function settingsFrom(
+  read: (key: Field) => string,
+  { wind, warmth }: { wind: boolean; warmth: boolean }
+): RseeAutomaticProtection | string {
   const number = (key: Field) => (read(key).trim() ? Number(read(key)) : NaN),
     settings = {
       eclimAutoLux: number('eclimAutoLux'),
@@ -65,7 +70,7 @@ function settingsFrom(read: (key: Field) => string, wind: boolean): RseeAutomati
     settings.eclimAutoLux < 0 ||
     settings.tophLimHighC < settings.tophLimLowC
   )
-    return wrong()
+    return wrong(warmth)
   if (!wind || !read('vventlimAutoMs').trim()) return settings
   const vventlimAutoMs = number('vventlimAutoMs')
   return vventlimAutoMs >= 0
@@ -87,10 +92,21 @@ export function withoutSettings(study: OpenedStudy) {
   const figures = ['dh', 'cep'] as const,
     waiting = figures.filter(fig => !obstacles(study, fig).length),
     stopped = figures.filter(fig => !waiting.includes(fig)),
-    byHand = L(
-      'Sans ces valeurs, les volets sont calculés comme des volets manuels pour le Bbio',
-      'Without these values the shutters are calculated as worked by hand for Bbio'
-    )
+    { warmth, leftOut } = questionsOf(study),
+    byHand = leftOut
+      ? L(
+          'Sans ces valeurs, les stores vénitiens dont les lames suivent le soleil ne comptent pas dans le Bbio',
+          'Without these values the Venetian blinds whose slats follow the sun do not count in Bbio'
+        )
+      : warmth
+        ? L(
+            'Sans ces valeurs, les volets sont calculés comme des volets manuels pour le Bbio',
+            'Without these values the shutters are calculated as worked by hand for Bbio'
+          )
+        : L(
+            'Sans ces valeurs, les stores vénitiens sont calculés comme des stores manuels pour le Bbio',
+            'Without these values the Venetian blinds are calculated as worked by hand for Bbio'
+          )
   if (!stopped.length)
     return byHand + L(', et notre calcul ne donne ni DH ni Cep.', ', and our calculation gives no DH and no Cep.')
   // Whatever stops the DH stops the Cep too, and is said once.
@@ -112,7 +128,7 @@ export function withoutSettings(study: OpenedStudy) {
 const Step = ({ study }: { study: OpenedStudy }) => {
   const [typed, type] = useState<Typed>({}),
     [message, tell] = useState(''),
-    { shutters, wind, permit } = questionsOf(study),
+    { shutters, leftOut, warmth, venetian, wind, permit } = questionsOf(study),
     open = isOpen(study),
     asks = shutters > 0 || permit,
     indoors =
@@ -132,7 +148,7 @@ const Step = ({ study }: { study: OpenedStudy }) => {
   }
   const answer = () => {
     if (!here || !asks || !(open || changed)) return go({ sheet: '' })
-    const settings = shutters ? settingsFrom(value, wind) : undefined,
+    const settings = shutters ? settingsFrom(value, { wind, warmth }) : undefined,
       date = value('permit')
     if (typeof settings === 'string') return tell(settings)
     if (permit && !(date >= permitDays[0] && date <= permitDays[1]))
@@ -164,16 +180,26 @@ const Step = ({ study }: { study: OpenedStudy }) => {
       }),
       h('span', unit)
     )
+  const closing = () =>
+    !warmth
+      ? L('Ils se ferment selon le soleil.', 'They close by the sun.')
+      : L('Ils se ferment selon le soleil et la température.', 'They close by sun and temperature.') +
+        (venetian ? L(' Un store vénitien ne suit que le soleil.', ' A Venetian blind follows the sun only.') : '')
   const shutterBox = () =>
     h(
       'fieldset.rseeAuto',
-      h('legend', L('Réglages des volets automatiques', 'Settings of the automatic shutters')),
+      h(
+        'legend',
+        warmth
+          ? L('Réglages des volets automatiques', 'Settings of the automatic shutters')
+          : L('Réglages des stores vénitiens automatiques', 'Settings of the automatic Venetian blinds')
+      ),
       h(
         'p',
         open
           ? L(
-              `Ils se ferment selon le soleil et la température. Le fichier ne contient pas leurs réglages, pour ${n(shutters, 0)} fenêtre${shutters > 1 ? 's' : ''}. Ces valeurs sont supposées. Corrigez-les si vous connaissez les vôtres.`,
-              `They close by sun and temperature. The file does not hold their settings, for ${n(shutters, 0)} window${shutters > 1 ? 's' : ''}. These values are assumed. Correct them if you know yours.`
+              `${closing()} Le fichier ne contient pas leurs réglages, pour ${n(shutters, 0)} fenêtre${shutters > 1 ? 's' : ''}. Ces valeurs sont supposées. Corrigez-les si vous connaissez les vôtres.`,
+              `${closing()} The file does not hold their settings, for ${n(shutters, 0)} window${shutters > 1 ? 's' : ''}. These values are assumed. Correct them if you know yours.`
             )
           : L(
               'Nos chiffres sont calculés avec ces valeurs, qui ne viennent pas du fichier.',
@@ -181,8 +207,12 @@ const Step = ({ study }: { study: OpenedStudy }) => {
             )
       ),
       field('eclimAutoLux', L('Soleil sur la fenêtre, à partir de', 'Sun on the window, from'), 'lux', { min: 0 }),
-      field('tophLimHighC', L(`Il fait chaud ${indoors} au-dessus de`, `It is warm ${indoors} above`), '°C'),
-      field('tophLimLowC', L(`Il fait frais ${indoors} en dessous de`, `It is cool ${indoors} below`), '°C'),
+      warmth
+        ? field('tophLimHighC', L(`Il fait chaud ${indoors} au-dessus de`, `It is warm ${indoors} above`), '°C')
+        : null,
+      warmth
+        ? field('tophLimLowC', L(`Il fait frais ${indoors} en dessous de`, `It is cool ${indoors} below`), '°C')
+        : null,
       wind
         ? field(
             'vventlimAutoMs',
@@ -197,18 +227,25 @@ const Step = ({ study }: { study: OpenedStudy }) => {
         ? h(
             'small',
             L(
-              'Nous n’avons pas de valeur à supposer pour le vent. Sans elle, les stores extérieurs restent calculés comme des stores manuels.',
-              'We have no value to assume for the wind. Without it, outdoor blinds stay calculated as worked by hand.'
+              'Nous n’avons pas de valeur à supposer pour le vent. Sans elle, les stores extérieurs ' +
+                (leftOut ? 'ne comptent pas.' : 'restent calculés comme des stores manuels.'),
+              'We have no value to assume for the wind. Without it, outdoor blinds ' +
+                (leftOut ? 'do not count.' : 'stay calculated as worked by hand.')
             )
           )
         : null,
       fold('rsee-why-values', L('D’où viennent ces valeurs', 'Where these values come from'), () =>
         h(
           'p',
-          L(
-            'La méthode ne donne pas de valeur conventionnelle à ces réglages (annexe III, tableau 33). 20 000 lux, 26 °C et 25 °C ont été trouvés en faisant correspondre un chiffre d’éclairage naturel imprimé dans des fichiers réels. Ce ne sont ni des valeurs réglementaires, ni celles de votre étude.',
-            'The method gives these settings no conventional value (Annexe III, Tableau 33). 20,000 lux, 26 °C and 25 °C were found by matching a daylight figure printed in real files. They are neither regulatory values nor those of your study.'
-          )
+          !warmth
+            ? L(
+                'La méthode ne donne pas de valeur conventionnelle à ces réglages (annexe III, tableau 33). 20 000 lux a été trouvé pour des volets, en faisant correspondre un chiffre d’éclairage naturel imprimé dans des fichiers réels. Ce n’est ni une valeur réglementaire, ni celle de votre étude.',
+                'The method gives these settings no conventional value (Annexe III, Tableau 33). 20,000 lux was found for shutters, by matching a daylight figure printed in real files. It is neither a regulatory value nor that of your study.'
+              )
+            : L(
+                'La méthode ne donne pas de valeur conventionnelle à ces réglages (annexe III, tableau 33). 20 000 lux, 26 °C et 25 °C ont été trouvés en faisant correspondre un chiffre d’éclairage naturel imprimé dans des fichiers réels. Ce ne sont ni des valeurs réglementaires, ni celles de votre étude.',
+                'The method gives these settings no conventional value (Annexe III, Tableau 33). 20,000 lux, 26 °C and 25 °C were found by matching a daylight figure printed in real files. They are neither regulatory values nor those of your study.'
+              )
         )
       )
     )
@@ -285,7 +322,9 @@ const few = 4
 function otherwiseBox(study: OpenedStudy) {
   const open = isOpen(study),
     // The question over the list says it already.
-    items = otherwise(study).filter(({ code }) => !(open && code === 'AUTOMATIC_PROTECTION'))
+    items = otherwise(study).filter(
+      ({ code }) => !(open && ['AUTOMATIC_PROTECTION', 'VENETIAN_SETTINGS', 'VENETIAN_BLIND'].includes(code))
+    )
   const judged = (figures: Figure[]) =>
     figures
       .filter(fig => standingOf(study, fig) !== 'blocked')

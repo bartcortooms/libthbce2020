@@ -27,7 +27,7 @@ import {
   STORE_ENROULABLE_DEROGATION_HAB,
   SaisonKey,
 } from './gpm-tables.js';
-import { AUTO_RES_VOLET_STORE } from './gpm-tables-auto.js';
+import { AUTO_RES_VENITIEN, AUTO_RES_VOLET_STORE } from './gpm-tables-auto.js';
 import { TOPJ1_LIM_MANU_C, VVENTLIM_MANU_SE_MS, VVENTLIM_MANU_SV_MS,
   ECLIM_MANU_SV_LUX, figure34UsageParameters } from './gpm-constants.js';
 import { UsageType } from '../building/types.js';
@@ -443,15 +443,7 @@ export function computeAutoRprot(inputs: AutoGpmInputs): AutoGpmResult {
     throw new Error('GPM automatic law: an exterior store requires finite nonnegative corrected wind and authored Vventlim_auto.');
   }
 
-  if (pmType === 'store_venitien') {
-    // Automatic Venetian control requires Figure 46 and the Eclim_auto_sv
-    // threshold. The method gives no conventional value (see AMB-026 for manual control).
-    throw new Error(
-      'GPM automatic law: store vénitien (Type-PM=3) is unsupported. Automatic ' +
-        'venetian management needs Eclim_auto_sv (no conventional value) and the ' +
-        'type-GPM-sv semantics (§5.9.3.4.3.1).'
-    );
-  }
+  if (pmType === 'store_venitien') throw new Error('GPM automatic law: a Venetian blind has a law of its own, computeAutoVenetianRprot.');
 
   const jour = computeJourAuto(typeHorl, etpLux, { daySchedule, legalHour, saisonGpm });
 
@@ -562,6 +554,72 @@ const VENETIAN_D_ADAPTIVE_THRESHOLD = {
   inoccupied: .7,
 } as const;
 
+/** Figure 41 with Table 34: how far people in the rooms lower the blinds they work, without the rule for the wind. */
+function venetianShareOfPeople(season: SaisonGpm, jour: boolean, etpLux: number, adaptive: boolean): number {
+  const row = VENETIAN_MANUAL_RESIDENTIAL[season];
+  if (!jour) return row.night;
+  if (etpLux < ECLIM_MANU_SV_LUX) return row.dayBelow;
+  return adaptive ? VENETIAN_D_ADAPTIVE_THRESHOLD.occupied : row.dayAtOrAbove;
+}
+
+/** What an automatic Venetian blind in a home reads. It has no temperature limits and no presence detector. */
+export interface AutoVenetianInputs {
+  /** Type_horl: 0 = always day, 1 = twilight, 2 = set times. */
+  readonly typeHorl: 0 | 1 | 2;
+  readonly daySchedule?: GpmDaySchedule;
+  /** Legal time at the start of the step, for set times (AMB-158). */
+  readonly legalHour?: number;
+  /** Etp** in lux (Eq. 176). */
+  readonly etpLux: number;
+  readonly ioccZone: boolean;
+  readonly saisonGpm: SaisonGpm;
+  /** Prot_ext. The wind raises a blind outside only. */
+  readonly storeIsExterior: boolean;
+  /** Vvent,c in m/s, needed for a blind outside. */
+  readonly windSpeedMs?: number;
+  readonly poccZ: number;
+  readonly pderogZ: number;
+  /** Eclim_auto_sv in lux. Table 33 gives no conventional value. */
+  readonly eclimAutoLux: number;
+  /** Vventlim_auto_sv in m/s, needed for a blind outside. Table 33 gives no conventional value. */
+  readonly vventlimAutoMs?: number;
+  /** Isconf_adapt of the hour in Th-D. Absent in Th-B and Th-C. */
+  readonly adaptiveComfortPeriod?: boolean;
+}
+
+function requireAutoVenetianInputs(input: AutoVenetianInputs): void {
+  const context = 'GPM automatic Venetian law';
+  const nonnegative = (value: number | undefined) => value !== undefined && Number.isFinite(value) && value >= 0;
+  if (!nonnegative(input.etpLux)) throw new Error(`${context}: Etp** must be finite nonnegative lux.`);
+  if (!nonnegative(input.eclimAutoLux)) throw new Error(`${context}: Eclim_auto_sv must be declared, finite and nonnegative. Table 33 gives no conventional value.`);
+  if (![input.poccZ, input.pderogZ].every(share => nonnegative(share) && share <= 1)) throw new Error(`${context}: Pocc[z] and Pderog[z] lie in [0,1].`);
+  if (typeof input.ioccZone !== 'boolean' || typeof input.storeIsExterior !== 'boolean') throw new Error(`${context}: requires explicit zone occupancy and Prot_ext.`);
+  if (input.storeIsExterior && !nonnegative(input.windSpeedMs)) throw new Error(`${context}: a blind outside requires the corrected wind speed.`);
+  if (input.storeIsExterior && !nonnegative(input.vventlimAutoMs)) {
+    throw new Error(`${context}: a blind outside requires Vventlim_auto_sv. Table 33 gives no conventional value.`);
+  }
+}
+
+/**
+ * ✅ §5.9.3.4.3.1, Eqs. 194 and 195 with Figure 46, homes: the automatic Venetian blind, slats that follow the sun or stand at 45° alike.
+ * 🔧 AMB-212: the figure has its light limit in an empty zone too, the overruled share follows Figure 41 with the clock of the control,
+ * and Table 34 changes that share alone.
+ */
+export function computeAutoVenetianRprot(input: AutoVenetianInputs): Omit<AutoGpmResult, 'thermalState'> {
+  requireAutoVenetianInputs(input);
+  const { etpLux, ioccZone, saisonGpm, storeIsExterior } = input;
+  const jour = computeJourAuto(input.typeHorl, etpLux, input);
+  const cell = AUTO_RES_VENITIEN[ioccZone ? 'occ' : 'inocc'][saisonGpm];
+  // Figure 46 does not look at the temperature: both columns of the container are equal.
+  const { high } = jour ? cell.day[etpLux >= input.eclimAutoLux ? 'etpAbove' : 'etpBelow'] : cell.night;
+  const raisedFrom = (limit: number) => storeIsExterior && input.windSpeedMs! >= limit;
+  const rprotAutoShare = raisedFrom(input.vventlimAutoMs!) ? 0 : high;
+  const rprotDerogationShare = !ioccZone || raisedFrom(VVENTLIM_MANU_SV_MS) ? 0
+    : venetianShareOfPeople(saisonGpm, jour, etpLux, input.adaptiveComfortPeriod === true);
+  const partGpm = ioccZone ? input.poccZ * input.pderogZ : 0;
+  return { jour, rprotDerogationShare, rprotAutoShare, partGpm, rprot: partGpm * rprotDerogationShare + (1 - partGpm) * rprotAutoShare };
+}
+
 /** REQ-024 / AMB-026. Manual Venetian blind closure under Annex III §5.9. */
 function manualVenetianRprot(input: ManualVenetianInputs): ManualGpmResult {
   const context = 'GPM manual Venetian law';
@@ -604,10 +662,9 @@ function manualVenetianRprot(input: ManualVenetianInputs): ManualGpmResult {
   // ✅ Eq205/Table34 modifies Type-PM3 threshold cells in the actual adaptive
   // period without the hot predicate printed for Types1/2 (Eqs203/204).
   // The introduction mentions hot days generally. The specific Type 3 equation governs here.
-  const adaptiveAbove = input.mode === CalculationMode.TH_D && input.adaptiveComfortPeriod && jour && input.etpLux >= ECLIM_MANU_SV_LUX;
-  const rprotOccupiedShare = !occupied || windLimited ? 0 : jour
-    ? input.etpLux >= ECLIM_MANU_SV_LUX ? adaptiveAbove ? VENETIAN_D_ADAPTIVE_THRESHOLD.occupied : row.dayAtOrAbove : row.dayBelow
-    : row.night;
+  const adaptive = input.mode === CalculationMode.TH_D && input.adaptiveComfortPeriod === true;
+  const adaptiveAbove = adaptive && jour && input.etpLux >= ECLIM_MANU_SV_LUX;
+  const rprotOccupiedShare = !occupied || windLimited ? 0 : venetianShareOfPeople(input.saisonGpm, jour, input.etpLux, adaptive);
   // ✅ Eq197: in zone inoccupation the occupied share is zero; no wind clause.
   const rprotUnoccupiedShare = windLimited ? 0 : jour ? adaptiveAbove ? VENETIAN_D_ADAPTIVE_THRESHOLD.inoccupied : row.inoccDay : row.inoccNight;
   return { jour, rprotOccupiedShare, rprotUnoccupiedShare, partGpm,

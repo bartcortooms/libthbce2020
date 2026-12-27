@@ -65,7 +65,7 @@ const wording = {
   TWO_ZONES: 'The building is described as two zones. Its Bbio is calculated, but DH belongs to each zone, so one study cannot hold it. importRseeZones reads each zone with its equipment (AMB-206).',
   ZONES_SHARE_GENERATION: 'A tank, a boiler or another machine among the heated rooms serves both zones of the building. What it loses there depends on the use of both, so neither zone can be calculated by itself (AMB-206).',
   AUTOMATIC_SETTINGS: 'Automatic shutters or blinds without the settings of their control. Annexe III Tableau 33 gives no conventional value. Pass automaticProtection to calculate them.',
-  PROTECTION: 'Bays with a protection which is not carried: an automatic Venetian blind, one without usable tables of its slats, a second protection, or a type which is not recognised.',
+  PROTECTION: 'Bays with a protection which is not carried: a Venetian blind without usable tables of its slats, a second protection, or a type which is not recognised.',
   AUTOMATIC_OPENING: 'Bays which open automatically.',
   CEILING_FANS: 'Ceiling fans.',
   UNRECOGNISED_CONTENT: 'The thermal input holds content which the importer does not recognise.',
@@ -101,8 +101,10 @@ function twoZones() {
 function envelopeBlockers({ report }: RseeImport, blockers: Lines, sharing?: Sharing) {
   if (sharing?.inside) blockers.add('ZONES_SHARE_GENERATION')
   const lines = new Map([...report.approximated, ...report.dropped].map(line => [line.code, line.count]))
-  if (lines.has('AUTOMATIC_PROTECTION')) blockers.add('AUTOMATIC_SETTINGS', lines.get('AUTOMATIC_PROTECTION'))
-  for (const code of ['VENETIAN_BLIND', 'VENETIAN_SLATS', 'SECOND_PROTECTION', 'UNKNOWN_PROTECTION']) {
+  for (const code of ['AUTOMATIC_PROTECTION', 'VENETIAN_SETTINGS', 'VENETIAN_BLIND']) {
+    if (lines.has(code)) blockers.add('AUTOMATIC_SETTINGS', lines.get(code))
+  }
+  for (const code of ['VENETIAN_SLATS', 'SECOND_PROTECTION', 'UNKNOWN_PROTECTION']) {
     if (lines.has(code)) blockers.add('PROTECTION')
   }
   if (lines.has('AUTOMATIC_OPENING')) blockers.add('AUTOMATIC_OPENING', lines.get('AUTOMATIC_OPENING'))

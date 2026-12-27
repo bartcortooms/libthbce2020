@@ -1,7 +1,7 @@
 // The import of a study in words: what was read of the equipment, what was made otherwise or supposed, with its value,
 // and why a figure cannot be calculated. The codes are those of the library. A code without words here has its own message.
 import { L, n } from './i18n.ts'
-import { obstacles } from './study-read.ts'
+import { obstacles, questionsOf } from './study-read.ts'
 import type { RseeEnergyCode, RseeSummerCode } from '../../dist/index.js'
 import type { Figure, Machine, OpenedStudy } from './types.ts'
 
@@ -153,12 +153,26 @@ const lines: Record<string, ((study: OpenedStudy) => Line) | undefined> = {
     L('Volets automatiques', 'Automatic shutters'),
     L('calculés comme des volets manuels', 'calculated as worked by hand')
   ],
-  AUTOMATIC_SETTINGS_SUPPLIED: ({ settings }) => [
-    L('Volets automatiques', 'Automatic shutters'),
-    settings
-      ? `${n(settings.eclimAutoLux, 0)} lux, ${n(settings.tophLimHighC, 1)} °C, ${n(settings.tophLimLowC, 1)} °C`
-      : L('réglages donnés ici', 'settings given here')
+  VENETIAN_SETTINGS: () => [
+    L('Stores vénitiens automatiques', 'Automatic Venetian blinds'),
+    L('calculés comme des stores manuels', 'calculated as worked by hand')
   ],
+  AUTOMATIC_SETTINGS_SUPPLIED: study => {
+    const { settings } = study,
+      { warmth } = questionsOf(study)
+    return [
+      warmth
+        ? L('Volets automatiques', 'Automatic shutters')
+        : L('Stores vénitiens automatiques', 'Automatic Venetian blinds'),
+      settings
+        ? [
+            n(settings.eclimAutoLux, 0) + ' lux',
+            ...(warmth ? [n(settings.tophLimHighC, 1) + ' °C', n(settings.tophLimLowC, 1) + ' °C'] : []),
+            ...(settings.vventlimAutoMs === undefined ? [] : [n(settings.vventlimAutoMs, 1) + ' m/s'])
+          ].join(', ')
+        : L('réglages donnés ici', 'settings given here')
+    ]
+  },
   AUTOMATIC_MATRIX: () => [
     L('Horaires des volets automatiques', 'Hours of the automatic shutters'),
     L('ceux de la méthode, pas ceux du fichier', 'those of the method, not of the file')
@@ -204,12 +218,12 @@ const lines: Record<string, ((study: OpenedStudy) => Line) | undefined> = {
   VENETIAN_BLIND: () => [
     L('Stores vénitiens automatiques', 'Automatic Venetian blinds'),
     L(
-      'dans le fichier, mais nous ne les comptons pas encore : le besoin de froid est trop élevé',
-      'in the file, but we do not count them yet: the cooling need is too high'
+      'non comptés sans leurs réglages : le besoin de froid est trop élevé',
+      'not counted without their settings: the cooling need is too high'
     )
   ],
   VENETIAN_SLATS: () => [
-    L('Stores vénitiens manuels', 'Venetian blinds worked by hand'),
+    L('Stores vénitiens', 'Venetian blinds'),
     L('non comptés : lames mal décrites ou fenêtre inclinée', 'not counted: slats badly described, or a sloping window')
   ],
   UNKNOWN_PROTECTION: () => [
@@ -358,7 +372,8 @@ export function otherwise(study: OpenedStudy): Otherwise[] {
       const [what, how] = lines[code]?.(study) ?? [message, '']
       return { code, what, how, figures }
     },
-    waits = (code: string) => code === 'AUTOMATIC_PROTECTION' && Boolean(equipment)
+    waits = (code: string) =>
+      ['AUTOMATIC_PROTECTION', 'VENETIAN_SETTINGS', 'VENETIAN_BLIND'].includes(code) && Boolean(equipment)
   return [
     ...differences
       .filter(item => !unknown.includes(item))
@@ -441,8 +456,8 @@ const why: Partial<Record<Code, () => Line>> = {
   PROTECTION: () => [
     L('des volets ou stores non pris en charge', 'shutters or blinds that are not supported'),
     L(
-      'Store vénitien automatique ou aux lames mal décrites, seconde protection sur une même baie ou type non reconnu : nous ne savons pas les calculer en été.',
-      'A Venetian blind that is automatic or whose slats are badly described, a second protection on one bay or a type that is not recognised: we cannot calculate them in summer.'
+      'Store vénitien aux lames mal décrites, seconde protection sur une même baie ou type non reconnu : nous ne savons pas les calculer en été.',
+      'A Venetian blind whose slats are badly described, a second protection on one bay or a type that is not recognised: we cannot calculate them in summer.'
     )
   ],
   AUTOMATIC_OPENING: () => [

@@ -4,7 +4,7 @@ import type { ResidentialCepAssembledEnvelope2026, ResidentialHouseRequest,
   ResidentialUnsupportedReason } from './residential-evaluation-types.js';
 import { Orientation } from '../core/building/types.js';
 import { orientationToRepositoryAzimuth } from '../core/solar/orientation-conventions.js';
-import { isSupportedShutter } from '../core/solar/shutter-support.js';
+import { hasVenetianControl, isSupportedShutter } from '../core/solar/shutter-support.js';
 import { resolveWindowBareLightTransmissions } from '../core/lighting/bare-bay-light-transmission.js';
 import type { Building, Window } from '../core/building/types.js';
 import { SolarizedBufferRuntime } from '../core/building/solarized-buffer-runtime.js';
@@ -901,10 +901,10 @@ export function assessLaterCepEnvelope(request: ResidentialHouseRequest, heating
       // REQ-024/071: 2026 Th-Bat pp200–201/218, Table27/42 and Form181–193/214–215
       // preserve the C45/E90 products. This audit consumes completed assembled bays only;
       // intrinsic corrections and equivalent-mask Venetian applicability remain outside it.
-      if (window.gpmControl !== 'manual' || window.hasSecondPM !== false || window.uValueWithPM === undefined ||
-          window.manualVenetianOpticsThC?.kind !== 'ASSEMBLED_BAY' || window.manualVenetianOpticsThD?.kind !== 'ASSEMBLED_BAY' ||
+      if (!hasVenetianControl(window) || window.hasSecondPM !== false || window.uValueWithPM === undefined ||
+          window.manualVenetianOpticsThC === undefined || window.manualVenetianOpticsThC.kind === 'INTRINSIC_PRODUCT' || window.manualVenetianOpticsThD?.kind !== 'ASSEMBLED_BAY' ||
           request.building.solarizedBuffers?.some(buffer => buffer.interfaceIds.includes(window.id))) {
-        return boundary([path], 'Later Cep Venetian admission requires ordinary exterior manual PM1, completed assembled C45°/E90° products, actual Uap and explicit PM2 absence; intrinsic and buffer-facing routes remain unaudited.');
+        return boundary([path], 'Later Cep Venetian admission requires ordinary exterior PM1 with a complete control, completed assembled C45°/E90° products, actual Uap and explicit PM2 absence; intrinsic and buffer-facing routes remain unaudited.');
       }
       for (const field of ['uValueWithPM', 'manualVenetianOpticsThC', 'manualVenetianOpticsThD']) {
         const missing = sourceFor(`${path}.${field}`, window.id);
