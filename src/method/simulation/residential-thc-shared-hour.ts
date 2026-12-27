@@ -39,7 +39,9 @@ import { type Length, type Celsius, type Kelvin, type KilogramsPerKilogram,
   celsius, celsiusToKelvin, kelvinToCelsius, metersPerSecond, watts, wattsPerKelvin, wattHours } from '../utils/units.js';
 import { ModuleIntegrator } from './module-integrator.js';
 import { calculateEq361SurfaceLossFactor } from './annual-simulation.js';
-import { ResidentialThCSeason, residentialThCScenario, calculateThCHeatingRelaunch,
+import { besideInHour, type ZoneOnPlant } from '../core/thermal-model/zones-on-one-plant.js';
+import { zoneOnPlantHour } from './shared-gas-radiator-heating.js';
+import { ResidentialThCSeason, type SharedGenerationSeason, residentialThCScenario, calculateThCHeatingRelaunch,
   type ThCCompletedSeasonHour, resolveThCHeatingProgramming, type ThCHeatingProgrammingDeclaration } from './thc-hourly-controls.js';
 import { assessAirToAirCoolingDeclaration, calculateAirToAirCoolingHour, prepareAirToAirCooling,
   type AirToAirCoolingGenerator } from '../core/generation/air-to-air-cooling.js';
@@ -272,7 +274,7 @@ function electricEmitterBelongs({ emitter, sharedSystem }: ResidentialSharedThCC
 
 /** ✅ Annexe III §§4.6,5.21,6.5,8.1,8.4–8.9,8.17,9.6–9.14,11.1; REQ-068. */
 export function prepareResidentialSharedThCSequence(input: ResidentialSharedThCConfiguration,
-  checkpoint: ResidentialSharedThCCheckpoint) {
+  checkpoint: ResidentialSharedThCCheckpoint, sharedSeason?: SharedGenerationSeason, plant?: ZoneOnPlant) {
   captureThCSeasonalNetworkConnections(input, 'seasonalNetworkConnections');
   // REQ-101: native callers own the selected history prefix before validation or cloning.
   if (input && input.building && 'solarizedBuffers' in input.building) {
@@ -367,7 +369,7 @@ export function prepareResidentialSharedThCSequence(input: ResidentialSharedThCC
   const origin = { ...checkpoint.origin };
   // REQ-089 §4.6.3.2: a cooled group (i_clim = 1) runs the Th-B cooling recurrences; an uncooled one has Aut_fr,pro = 0.
   const season = new ResidentialThCSeason(group.area, checkpoint.seasonHistory, state.endHour,
-    cooledInput === undefined ? 'UNCOOLED' : 'COOLED', input.weather.data.data.map(row => row.temperature));
+    cooledInput === undefined ? 'UNCOOLED' : 'COOLED', input.weather.data.data.map(row => row.temperature), sharedSeason);
   if (state.endHour % 24 !== 0 && season.effectiveForNextHour().authorized !== state.effectiveHeating.authorized) {
     throw new Error('Shared Th-C effective checkpoint contradicts its season history.');
   }
@@ -504,7 +506,8 @@ export function prepareResidentialSharedThCSequence(input: ResidentialSharedThCC
         φs: watts(solar.diffuseShortwave + routed.surfaceRadiativePower),
         φmq: watts(solar.diffuseLongwave + routed.massRadiativePower),
         φsl: watts(solar.fs2 + solar.ftvc), φsh: solar.envelopeRadiation };
-      const connected = prepared.evaluate({ endHour: hour, previous: state.connected, coldWaterBasis: 'SITE_CORRECTED',
+      const beside = besideInHour(plant, hour, state.connected.storage.othersCarry);
+      const connected = prepared.evaluate({ endHour: hour, beside, previous: state.connected, coldWaterBasis: 'SITE_CORRECTED',
         coldWater: { endHour: hour, temperature: coldWaterTemperature }, outdoorAirC: climate.temperature,
         ecsServiceAuthorized: true, ambientDispatch: { kind: 'TH_C', generationHeatingSeason: effectiveHeating.authorized },
         coolingSetpoint: celsiusToKelvin(control.cooling),
@@ -518,6 +521,8 @@ export function prepareResidentialSharedThCSequence(input: ResidentialSharedThCC
         emitter: input.emitter, hydraulic, generationControl: input.generationControl,
         radiativeRecoveryRouting: { glazingAreaM2: solar.glazingArea, eq361SurfaceLossFactor: routing.eq361SurfaceLossFactor },
         outdoorAirC: climate.temperature, unheatedBufferFactor: input.unheatedBufferFactor, relaunch: relaunch.active } });
+      if (plant !== undefined) plant.own[hour - 1] = zoneOnPlantHour({ network: connected.heatingDemand.network, designMeanC: input.generationControl.distributionMaximumC,
+        heatingAuthorized: effectiveHeating.authorized, drawnWh: connected.demand.energyDemand, water: connected.secondary }, plant.homes);
       const moisture = calculateDhMoistureHour({ groupId: group.id, endHour: hour,
         previous: { groupId: group.id, endHour: state.endHour, humidity: state.humidity }, volume: group.volume,
         previousAirDensity: previousAir.density,

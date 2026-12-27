@@ -21,13 +21,13 @@ export interface ZonesReport extends Pick<Report, 'version' | 'climate'> {
   readonly finalEnergy?: BuildingMeasure<'kWh/year'>
   readonly cep?: BuildingMeasure<'kWhep/m²/year'>
   readonly cepNr?: BuildingMeasure<'kWhep/m²/year'>
-  /** Only with electric heaters or a boiler of one generation that is always connected: the days on which each zone alone is in its heating season, and those on which one of them is. */
+  /** Only with electric heaters or a plant of one generation that is always connected: the days on which each zone alone is in its heating season, and those on which one of them is. */
   readonly sharedHeatingDays?: { readonly zones: readonly number[], readonly together: number }
 }
 
 export interface ZonesOptions extends Omit<SimulationOptions, 'onIndicator'> {
   /**
-   * How long the zones take turns when one boiler serves both: until no printed figure can change, or until no hour does. Without this,
+   * How long the zones take turns when one boiler or heat pump serves both: until no printed figure can change, or until no hour does. Without this,
    * `HOURS` when hours are asked for, and `FIGURES` otherwise. It has no effect on other buildings.
    */
   readonly settle?: 'FIGURES' | 'HOURS'
@@ -58,8 +58,15 @@ const areaOf = ({ building }: StudyDeclaration) => building.zones[0]!.groups[0]!
 const usesOf = ({ installation }: StudyDeclaration) => (installation.house as { thc?: { installedUses?: { lifts?: unknown, carParks?: unknown }, seasonalNetworkConnections?: { connection?: string } } }).thc
 
 const BOILER = 'NATURAL_GAS_CONDENSING_COMBI_BOILER'
-type Boiler = Extract<StudyDeclaration['installation']['components'][number], { kind: typeof BOILER }>
-const boilerOf = ({ installation }: StudyDeclaration) => installation.components.findIndex(({ kind }) => kind === BOILER)
+const PUMP = 'SHARED_AIR_WATER_HEAT_PUMP'
+type Component = StudyDeclaration['installation']['components'][number]
+type Boiler = Extract<Component, { kind: typeof BOILER }>
+type Pump = Extract<Component, { kind: typeof PUMP }>
+/** What can heat the rooms and the water of both zones. */
+type Plant = Boiler | Pump
+const isPlant = (component: Component): component is Plant => component.kind === BOILER || component.kind === PUMP
+const plantOf = ({ installation }: StudyDeclaration) => installation.components.findIndex(isPlant)
+const generationOf = (plant: Plant) => plant.kind === BOILER ? plant.installation.generator.generationId : plant.system.heatPump.generationId
 
 /** What both zones say in the same words about their boiler. The circuits and the radiators in the flats are their own. */
 function boilerWords(boiler: Boiler) {
@@ -68,22 +75,38 @@ function boilerWords(boiler: Boiler) {
     'installation.unheatedBufferFactor': unheatedBufferFactor, 'installation.generationControl': { ...generationControl, distributionMaximumC: undefined } }
 }
 
-/** The pipes behind the boiler: those of both zones, or of each zone alone. */
+/** The same for a heat pump (AMB-226). */
+function pumpWords({ system: { heatPump, storage, heatingBackup, homes, tanks, secondary } }: Pump) {
+  const { heating, ecs, ...machine } = heatPump
+  return { 'system.heatPump': { ...machine, groupId: undefined, heating: { ...heating, groupId: undefined }, ecs }, 'system.storage': { ...storage, groupId: undefined }, 'system.homes': homes,
+    'system.tanks': tanks, 'system.heatingBackup': heatingBackup && { ...heatingBackup, groupId: undefined }, 'system.secondary.distributionTemperature': secondary.distributionTemperature }
+}
+/** The words, the homes, the heating pipes and the loop of a common plant. */
+const sharedPartsOf = (plant: Plant) => plant.kind === BOILER
+  ? { words: boilerWords(plant), homes: ['installation.homes', plant.installation.homes], pipes: ['installation.hydraulic.intergroup', plant.installation.hydraulic.intergroup],
+    loop: ['hotWater.declaration.primaryNetwork', plant.hotWater.declaration.primaryNetwork] } as const
+  : { words: pumpWords(plant), homes: ['system.homes', plant.system.homes], pipes: ['hydraulic.intergroup', plant.hydraulic.intergroup],
+    loop: ['system.secondary.primaryNetwork', plant.system.secondary.primaryNetwork] } as const
+
+/** The pipes behind the plant: those of both zones, or of each zone alone. */
 function pipesAreShared(homesTogether: number, field: string, networks: readonly unknown[]): void {
   const ofBoth = networks.map(network => (network as { homes?: number } | undefined)?.homes === homesTogether)
   check(ofBoth[0] === ofBoth[1] && (!ofBoth[0] || same(networks[0], networks[1])), field, 'Pipes that both zones share are declared whole and in the same words in each.')
 }
 
-/** Checks a boiler that serves both zones (AMB-220). */
-function checkBoiler(declarations: readonly [StudyDeclaration, StudyDeclaration]): void {
-  const at = declarations.map(boilerOf), [one, other] = declarations.map(({ installation }, i) => installation.components[at[i]!] as Boiler) as [Boiler, Boiler]
-  const path = `zones[1].installation.components[${at[1]}]`, words = boilerWords(other), homes = declarations.reduce((sum, study) => sum + flatsOf(study), 0)
-  for (const [field, value] of Object.entries(boilerWords(one))) {
-    check(same(value, words[field as keyof typeof words]), `${path}.${field}`, 'Both zones describe their common boiler in the same words.')
-  }
-  check(one.installation.homes === homes, `zones[0].installation.components[${at[0]}].installation.homes`, `Both zones together have ${homes} flats. Give this number for their common boiler.`)
-  pipesAreShared(homes, `${path}.installation.hydraulic.intergroup`, [one, other].map(({ installation }) => installation.hydraulic.intergroup))
-  pipesAreShared(homes, `${path}.hotWater.declaration.primaryNetwork`, [one, other].map(({ hotWater }) => hotWater.declaration.primaryNetwork))
+/** Checks a boiler or a heat pump that serves both zones (AMB-220). */
+function checkPlant(declarations: readonly [StudyDeclaration, StudyDeclaration]): void {
+  const at = declarations.map(plantOf), plants = declarations.map(({ installation }, i) => installation.components[at[i]!] as Plant), name = plants[0]!.kind === BOILER ? 'boiler' : 'heat pump'
+  const path = `zones[1].installation.components[${at[1]}]`, [one, other] = plants.map(sharedPartsOf) as [ReturnType<typeof sharedPartsOf>, ReturnType<typeof sharedPartsOf>]
+  const homes = declarations.reduce((sum, study) => sum + flatsOf(study), 0), words: Record<string, unknown> = other.words
+  for (const [field, value] of Object.entries(one.words)) check(same(value, words[field]), `${path}.${field}`, `Both zones describe their common ${name} in the same words.`)
+  check(one.homes[1] === homes, `zones[0].installation.components[${at[0]}].${one.homes[0]}`, `Both zones together have ${homes} flats. Give this number for their common ${name}.`)
+  for (const key of ['pipes', 'loop'] as const) pipesAreShared(homes, `${path}.${one[key][0]}`, [one[key][1], other[key][1]])
+}
+/** Whether both zones name the generation of one boiler or heat pump. */
+function haveOnePlant(declarations: readonly [StudyDeclaration, StudyDeclaration]): boolean {
+  const [one, other] = declarations.map(study => study.installation.components.find(isPlant))
+  return one !== undefined && other !== undefined && one.kind === other.kind && generationOf(one) === generationOf(other)
 }
 
 const panelsIn = ({ installation }: StudyDeclaration) => installation.components.find(component => component.kind === 'BUILDING_PHOTOVOLTAIC')?.installation
@@ -96,22 +119,22 @@ function panelsOfBoth(declarations: readonly [StudyDeclaration, StudyDeclaration
   return true
 }
 
-interface Shared { readonly season: boolean, readonly boiler: boolean, readonly panels: boolean }
-/** Whether both zones have one boiler, the same panels and the same heating season (Annexe III §8.4), after checking what they share. */
+interface Shared { readonly season: boolean, readonly plant: boolean, readonly panels: boolean }
+/** Whether both zones have one boiler or heat pump, the same panels and the same heating season (Annexe III §8.4), after checking what they share. */
 function sharedBy([first, second]: readonly [StudyDeclaration, StudyDeclaration]): Shared {
   const own = generationsOf(first), shared = [...generationsOf(second)].filter(([id]) => own.has(id)), [one, other] = [first, second].map(usesOf)
-  check(shared.every(([id, kind]) => (kind === 'DIRECT_JOULE_HEATING' || kind === BOILER) && own.get(id) === kind), 'zones[1].installation.components',
-    'Two zones can share electric heaters, or one gas boiler that heats the rooms and the water. Other common plants are not calculated yet (AMB-206).')
-  const boiler = shared.some(([, kind]) => kind === BOILER)
-  if (boiler) checkBoiler([first, second])
+  const plant = haveOnePlant([first, second])
+  check(shared.every(([id, kind]) => (kind === 'DIRECT_JOULE_HEATING' || (plant && (kind === BOILER || kind === PUMP))) && own.get(id) === kind), 'zones[1].installation.components',
+    'Two zones can share electric heaters, or one gas boiler or heat pump on outdoor air that heats the rooms and the water. Other common plants are not calculated yet (AMB-206).')
+  if (plant) checkPlant([first, second])
   const panels = panelsOfBoth([first, second])
-  if (!one || !other) return { season: false, boiler, panels }
+  if (!one || !other) return { season: false, plant, panels }
   const connections = [one, other].map(uses => uses.seasonalNetworkConnections?.connection)
   check(!shared.length || connections[0] === connections[1], 'zones[1].installation.house.thc.seasonalNetworkConnections', 'A generation that serves both zones has one connection to its networks.')
   check(same(one.installedUses?.carParks, other.installedUses?.carParks), 'zones[1].installation.house.thc.installedUses.carParks', 'Both zones name the same car parks. Each carries its part by floor area.')
   const [lifts, others] = [one, other].map(uses => uses.installedUses?.lifts)
   check(!lifts || !others || same(lifts, others), 'zones[1].installation.house.thc.installedUses.lifts', 'Both zones name all lifts of the building. Each carries its part.')
-  return { season: shared.length > 0 && connections[0] === 'PERMANENT', boiler, panels }
+  return { season: shared.length > 0 && connections[0] === 'PERMANENT', plant, panels }
 }
 
 /** The two zones of one building of flats, each declared as the only zone of its study. */
@@ -194,7 +217,7 @@ const nearly = (one: unknown, other: unknown): boolean => typeof one === 'number
   : one !== null && typeof one === 'object' ? Object.entries(one).every(([key, value]) => nearly(value, (other as Record<string, unknown> | undefined)?.[key])) : one === other
 
 /**
- * How far apart two hours of a zone are for the boiler, in Wh. A kelvin of its water changes what it uses by less than 1 % of its heat.
+ * How far apart two hours of a zone are for the plant, in Wh. A kelvin of its water changes what it uses by less than 1 % of its heat.
  * `beside` is the heat that the other zone asks in the hour: it goes through the same water.
  */
 function apartWh(one: ZoneOnPlantHour, other: ZoneOnPlantHour, beside: ZoneOnPlantHour | undefined): number {
@@ -202,7 +225,7 @@ function apartWh(one: ZoneOnPlantHour, other: ZoneOnPlantHour, beside: ZoneOnPla
   const between = (of: (hour: ZoneOnPlantHour) => number) => Math.abs(of(one) - of(other))
   const kelvins = Math.max(between(hour => hour.circuit.departureC), between(hour => hour.circuit.returnC), between(hour => hour.networkMeanC), between(hour => hour.designMeanC))
   const switched = one.relaunch !== other.relaunch || one.heatingAuthorized !== other.heatingAuthorized
-  // A boiler that is ready to heat uses gas even when nobody asks for heat, so a switch counts for all that it gives in the hour.
+  // A plant that is ready to heat uses energy even when nobody asks for heat, so a switch counts for all that it gives in the hour.
   if (switched) return heatWh + Math.max(one.hotWaterWh, other.hotWaterWh) + (beside?.hotWaterWh ?? 0)
   // The circuits are a part of the heat asked, and the taps of the hot water.
   return Math.max(between(hour => hour.heatingWh), between(hour => hour.circuit.askedWh)) + Math.max(between(hour => hour.hotWaterWh), between(hour => hour.drawnWh))
@@ -229,11 +252,11 @@ function progressOf(run: number, onProgress: SimulationOptions['onProgress']): S
 }
 
 /**
- * Two zones on one boiler (AMB-220). What a zone asks depends on the other only through the heat that pipes and boiler lose among the rooms,
+ * Two zones on one boiler or heat pump (AMB-220). What a zone asks depends on the other only through the heat that pipes and boiler lose among the rooms,
  * so a few years are enough. The zones take turns, each beside the last year of the other. When a year of one is like its year before, the
  * last year of the other was calculated beside the right hours, and both are the result. If a zone cannot be calculated, its report says why.
  */
-async function yearsOnBoiler(studies: readonly Study[], declarations: readonly StudyDeclaration[], { settle, ...options }: ZonesOptions, season: boolean, panels: PanelsOf) {
+async function yearsOnPlant(studies: readonly Study[], declarations: readonly StudyDeclaration[], { settle, ...options }: ZonesOptions, season: boolean, panels: PanelsOf) {
   const homes = declarations.map(flatsOf), areas = declarations.map(areaOf), told: Told[] = studies.map(() => ({ dh: [], thc: [], season: [], uses: [] })), zones: Report[] = []
   const { indicators, onProgress } = options, modes = MODES.filter(mode => mode === 'dh' ? needsComfort(indicators) : needsYear(indicators))
   const besideOther = (i: number) => {
@@ -257,7 +280,7 @@ async function yearsOnBoiler(studies: readonly Study[], declarations: readonly S
     told[i] = now
     if (run > 2 && sameYear(now, before, told[1 - i]!, modes, forHours && run < RUNS_FOR_HOURS ? undefined : limitsWh)) return { zones, told }
   }
-  throw new Error('The two zones on one boiler do not settle: each year of one zone changes that of the other.')
+  throw new Error('The two zones on one plant do not settle: each year of one zone changes that of the other.')
 }
 
 /** Amounts of the zones over the area of the building (Annexe III Eqs. 2377, 2414 and 2415): the mean of the values per m², by area. */
@@ -279,15 +302,15 @@ const needsYear = (indicators: readonly Indicator[] | undefined) => indicators =
 /**
  * Calculate a building of flats in two zones, each with its equipment, from one study for each zone. Nothing in the method lets heat or air
  * pass between them. What the building has only once is shared out: its lifts, its car parks, the season of common electric heaters (AMB-206) and its solar panels (AMB-224).
- * One gas boiler can serve both. It then works in each hour for what both ask (AMB-220).
+ * One gas boiler or heat pump can serve both. It then works in each hour for what both ask (AMB-220).
  */
 export async function simulateZones(studies: readonly Study[], options: ZonesOptions = {}): Promise<ZonesReport> {
   const { settle, ...each } = options
   if (settle !== undefined && settle !== 'FIGURES' && settle !== 'HOURS') throw new TypeError('settle must be FIGURES or HOURS.')
   const declarations = declarationsOf(studies), shared = sharedBy(declarations), season = shared.season && needsYear(options.indicators)
-  const panels = panelsBeside(declarations, shared.panels), onBoiler = shared.boiler ? await yearsOnBoiler(studies, declarations, options, season, panels) : undefined
-  const own = !season ? undefined : onBoiler ? onBoiler.told.map(told => told.season) : await ownSeasons(studies, panels)
-  const zones = onBoiler?.zones ?? await yearsBeside(studies, each, own, panels)
+  const panels = panelsBeside(declarations, shared.panels), onPlant = shared.plant ? await yearsOnPlant(studies, declarations, options, season, panels) : undefined
+  const own = !season ? undefined : onPlant ? onPlant.told.map(told => told.season) : await ownSeasons(studies, panels)
+  const zones = onPlant?.zones ?? await yearsBeside(studies, each, own, panels)
   const areas = declarations.map(areaOf), flats = declarations.map(flatsOf)
   const areaM2 = areas.reduce((sum, area) => sum + area, 0), parts = areas.map(area => area / areaM2)
   // The final energy of a zone of flats is that of its mean flat (AMB-180).

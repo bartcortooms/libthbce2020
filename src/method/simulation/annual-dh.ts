@@ -1460,12 +1460,13 @@ function* residentialDhYear<S extends DhExtractionStartupState, V extends { pres
     }
     const groundCooling = sharedAssembly?.offerCooling({ endHour: hour, previous: sharedPrevious?.storage.ground, heatingSeason: forcing.heatingAuthorized,
       setpoint: forcing.control.coolingSetpointKelvin, hydraulic: circuitResolution!.circuit });
+    const beside = besideInHour(recording?.plant, hour, sharedGasPrevious?.othersCarry ?? sharedPrevious?.storage.othersCarry);
     const hydraulicDemand = shared ? calculateSharedHpThDUnderfloorDemandHour({
       thermal, emitter: input.emitter, heatingSetpoint: forcing.control.heatingSetpointKelvin,
       effectiveHeatingAuthorized: forcing.heatingAuthorized,
       hydraulic: circuitResolution!.circuit, generationControl: input.generationControl,
       ...(groundCooling === undefined ? {} : { groundCooling }),
-      previous: sharedPrevious!.heating, outdoorAirC: forcing.climate.temperature,
+      previous: sharedPrevious!.heating, outdoorAirC: forcing.climate.temperature, beside,
       unheatedBufferFactor: input.unheatedBufferFactor,
       radiativeRecoveryRouting: { glazingAreaM2: forcing.solar.glazingArea,
         eq361SurfaceLossFactor: calculateEq361SurfaceLossFactor(forcing.solar.glazingArea, forcing.Hges,
@@ -1478,7 +1479,6 @@ function* residentialDhYear<S extends DhExtractionStartupState, V extends { pres
       outdoorAirC: forcing.climate.temperature, unheatedBufferFactor: heatingOnly.heatingInstallation.unheatedBufferFactor,
       radiativeRecoveryRouting: { glazingAreaM2: forcing.solar.glazingArea,
         eq361SurfaceLossFactor: calculateEq361SurfaceLossFactor(forcing.solar.glazingArea, forcing.Hges, 'Th-D heating-only floor') } });
-    const beside = besideInHour(recording?.plant, hour, sharedGasPrevious?.othersCarry);
     const gasDemand = radiatorInstallation === undefined ? undefined : calculateSharedHpThDUnderfloorDemandHour({
       thermal, emitter: radiatorInstallation.emitter, heatingSetpoint: forcing.control.heatingSetpointKelvin, effectiveHeatingAuthorized: forcing.heatingAuthorized,
       hydraulic: radiatorInstallation.hydraulic, generationControl: radiatorInstallation.generationControl, previous: sharedGasPrevious === undefined ? gasPrevious!.hydraulic : sharedGasPrevious.hydraulic,
@@ -1518,10 +1518,12 @@ function* residentialDhYear<S extends DhExtractionStartupState, V extends { pres
     const sharedHour = shared ? sharedAssembly!.evaluate({ endHour: hour,
       previous: sharedPrevious!.storage, coldWaterBasis: 'SITE_CORRECTED',
       coldWater: { endHour: hour, temperature: forcing.coldWaterTemperature },
-      outdoorAirC: forcing.climate.temperature, heatingDemand: hydraulicDemand!,
+      outdoorAirC: forcing.climate.temperature, heatingDemand: hydraulicDemand!, beside,
       heatingAuthorized: forcing.heatingAuthorized, ecsServiceAuthorized: true,
       ambientDispatch: { kind: 'TH_D_ISOLATED_SHARED_HP',
         effectiveHeatingAuthorized: forcing.heatingAuthorized } }) : undefined;
+    if (shared && beside !== undefined) beside.zone.own[hour - 1] = zoneOnPlantHour({ network: hydraulicDemand!.network,
+      designMeanC: input.generationControl.distributionMaximumC, heatingAuthorized: forcing.heatingAuthorized, drawnWh: sharedHour!.demand.energyDemand, water: sharedHour!.secondary }, beside.zone.homes);
     if (directTank && (directPrevious?.endHour !== hour - 1 ||
         directPrevious.tank.endHour !== hour - 1)) {
       throw new Error('Direct Joule Th-D requires one frozen contiguous storage/controller predecessor.');

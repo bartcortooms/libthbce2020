@@ -2,7 +2,8 @@
 import { beforeAll, describe, expect, it } from 'vitest'
 import { compile, compileDeclaration, declaration, exampleGroundSource, exampleHouse, simulate, siteOf, teachingClimate } from 'libthbce2020'
 import { calculateSharedAirWaterHeatPumpHour, prepareSharedAirWaterHeatPump, sampleSharedEcsFullLoadPoint } from '../dist/method/core/generation/shared-air-water-heat-pump.js'
-import { homesOnHeatPumpIssue } from '../dist/method/simulation/homes-on-heat-pump.js'
+import { homesOnHeatPumpIssue, prepareHomesOnHeatPump } from '../dist/method/simulation/homes-on-heat-pump.js'
+import { prepareResidentialSharedHpStorageHour } from '../dist/method/simulation/residential-shared-hp-storage-hour.js'
 import { flatsOf } from './flats-fixture.js'
 import { tankByHand } from './tank-by-hand.js'
 
@@ -128,6 +129,46 @@ it('warms the rooms with the losses of its tanks, and not from outside the heate
   expect(await at(inside, 12)).toBeGreaterThan(await at(inside, 1))
   expect(await at(cellar, 12)).toBe(await at(cellar, 1))
 }, 120000)
+
+describe('the part of a home in an hour', () => {
+  /** What stays that of the real machine or tank: powers, temperatures, ratios and counts. Its state too. */
+  const WHOLE = /^(endHour|sourceUse|sourceCarrier|reportEventCount|belowSetpointHours|efficiency|(effective|fullLoad)Cop|.*(Power|Ratio|Fraction|Temperatures?|TemperatureC))$/
+  const parts = { heating: 1 / 2, ecs: 1 / 8, area: 1 / 32 }, tanks = 3
+  /** Every number of an hour becomes 1, so that a zero hides nothing. */
+  const ones = value => typeof value === 'number' || value === null ? 1 : Array.isArray(value) ? value.map(ones)
+    : typeof value === 'object' ? Object.fromEntries(Object.entries(value).map(([key, item]) => [key, ones(item)])) : value
+  const numbers = (value, path = '') => typeof value === 'number' ? [[path, value]]
+    : value !== null && typeof value === 'object' ? Object.entries(value).flatMap(([key, item]) => numbers(item, path + '.' + key)) : []
+  const nameOf = path => path.split('.').findLast(key => !/^\d+$/.test(key))
+  let hour, home
+  beforeAll(() => {
+    const house = declaration(compile(exampleHouse('air-water'), climate)), pump = pumpOf(house)
+    withBackups(pump)
+    const { groupId, generationId } = pump.system.heatPump, prepared = prepareResidentialSharedHpStorageHour(pump.system)
+    hour = prepared.evaluate({ endHour: 1, previous: prepared.initialCheckpoint(293.15), coldWaterBasis: 'SITE_CORRECTED', coldWater: { endHour: 1, temperature: 10 }, outdoorAirC: 0,
+      heatingDemand: { groupId, generationId, endHour: 1, requiredHpEmitterTypology: 2, heating: { meanTemperatures: { air: 293.15 } }, network: { generationFreshRequest: 9000 },
+        temperature: { operatingWaterC: 40 }, requestedHeatingIncludingCarry: 9000, distributionAuxiliaryElectricity: 0 },
+      heatingAuthorized: true, ecsServiceAuthorized: true, ambientDispatch: { kind: 'TH_C', generationHeatingSeason: true } })
+    home = prepareHomesOnHeatPump({ homes, tanks, heatPump: pump.system.heatPump }).ofHome(parts)
+  })
+  /** Every number that is neither shared out nor known to stay whole, and what gets the wrong part. */
+  const wrongly = (share, whole, partOf) => {
+    const given = ones(whole)
+    return numbers(share(given)).filter(([path, value]) => !path.startsWith('.checkpoint.') && value !== (WHOLE.test(nameOf(path)) ? 1 : partOf(path)))
+  }
+
+  it('is taken of every energy of the machine, the tank and the backup', () => {
+    expect(wrongly(home.backup, hour.heatingBackup, () => parts.heating)).toEqual([])
+    expect(wrongly(home.tank, hour.tank, path => tanks * (path.startsWith('.recoveredForNextHour.') ? parts.area : parts.ecs))).toEqual([])
+    const total = parts.ecs + parts.heating, ofMachine = path => path.startsWith('.ecs.') || path === '.electricity.ecsEnergy' ? parts.ecs
+      : path.startsWith('.heating.') || path === '.electricity.heatingEnergy' ? parts.heating : path === '.commonIdleAuxiliaryEnergy' ? parts.area : total
+    expect(wrongly(home.machine, hour.machine, ofMachine)).toEqual([])
+  })
+  it('would be missed in a new field with another name', () => {
+    expect(wrongly(home.backup, { ...hour.heatingBackup, fanWh: 3 }, () => parts.heating)).toEqual([['.fanWh', 1]])
+    expect(wrongly(home.tank, { ...hour.tank, pipes: { lossWh: 3 } }, () => tanks * parts.ecs).map(([path]) => path)).toContain('.pipes.lossWh')
+  })
+})
 
 describe('a shared heat pump is refused', () => {
   it.each([

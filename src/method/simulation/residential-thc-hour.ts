@@ -1748,7 +1748,7 @@ function prepareDirectResidentialThCSequence(input: DirectFamilyThCConfiguration
 
 /** REQ-068: each sequence models exactly one declared installation. */
 type ResidentialThCSequenceFactory = {
-  (input: ResidentialSharedThCConfiguration, checkpoint: ResidentialSharedThCCheckpoint):
+  (input: ResidentialSharedThCConfiguration, checkpoint: ResidentialSharedThCCheckpoint, sharedSeason?: SharedGenerationSeason, plant?: ZoneOnPlant):
     ReturnType<typeof prepareResidentialSharedThCSequence>;
   (input: DirectFamilyThCConfiguration, checkpoint: ResidentialThCCheckpoint, sharedSeason?: SharedGenerationSeason, plant?: ZoneOnPlant):
     ReturnType<typeof prepareDirectResidentialThCSequence>;
@@ -1778,7 +1778,7 @@ export const prepareResidentialThCSequence = ((
   }
   if (input && 'gasHeatingInstallation' in input) return prepareDirectResidentialThCSequence(captureRadiatorIndependentMode(input, 'cooling'), captureOwnData(checkpoint as ResidentialThCCheckpoint, 'initialCheckpoint'));
   if (input && 'sharedSystem' in input) {
-    return prepareResidentialSharedThCSequence(input, checkpoint as ResidentialSharedThCCheckpoint);
+    return prepareResidentialSharedThCSequence(input, checkpoint as ResidentialSharedThCCheckpoint, sharedSeason, plant);
   }
   return prepareDirectResidentialThCSequence(input as DirectFamilyThCConfiguration, checkpoint as ResidentialThCCheckpoint, sharedSeason, plant);
 }) as ResidentialThCSequenceFactory;

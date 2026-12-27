@@ -182,7 +182,9 @@ hydraulic.intergroup = { kind: 'SHARED_PIPES', homes: 20 /* as for the boiler */
 delete start.thc.connected.storage // the method gives the start of the tanks
 ```
 
-The pipes and the loop have the same fields as [with a boiler](#one-boiler-for-the-building). In the hours, all energies are for one flat. The powers of the machine and the temperatures of the tank are those of the real machine and tank. [AMB-226](choices-equipment.md) names the equations and the limits: only machines on outdoor air that do not cool, and one zone.
+The pipes and the loop have the same fields as [with a boiler](#one-boiler-for-the-building). In the hours, all energies are for one flat. The powers of the machine and the temperatures of the tank are those of the real machine and tank. [AMB-226](choices-equipment.md) names the equations and the limits: only machines on outdoor air that do not cool.
+
+It can also serve [two zones](#for-two-zones), as a boiler does. Describe the heat pump, its tanks and its electric backup in the same words in both studies, with the flats of both zones as `system.homes`.
 
 ## Solar panels
 

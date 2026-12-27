@@ -13,8 +13,9 @@ import type { ColdPipes, GroundCoolingHour, GroundCoolingOffer } from '../core/g
 import { dispatchGroundHour, nominalHeatingPower, offerOfGround, type GroundSourceHour, type GroundSourceState } from './ground-source-hour.js';
 import { calculateSharedHpJouleHeatingBackupHour, prepareSharedHpJouleHeatingBackup,
   type SharedHpJouleHeatingBackupDeclaration } from '../core/generation/shared-hp-joule-heating-backup.js';
-import { prepareHotWaterLoop, type HotWaterLoop, type LoopedSecondaryHour } from '../core/thermal-model/hot-water-loop.js';
-import { prepareHomesOnHeatPump, tankOfHome, type HomesOnHeatPump, type TankOfHome } from './homes-on-heat-pump.js';
+import { loopLossOf, prepareHotWaterLoop, type HotWaterLoop, type LoopedSecondaryHour } from '../core/thermal-model/hot-water-loop.js';
+import type { OthersCarry, PlantBeside } from '../core/thermal-model/zones-on-one-plant.js';
+import { askedOfHeatPump, enteringWithBoth, prepareHomesOnHeatPump, tankOfHome, type HomesOnHeatPump, type TankOfHome } from './homes-on-heat-pump.js';
 import { type Celsius, type Kelvin, type WattHours, celsius, celsiusToKelvin, watts, wattHours } from '../utils/units.js';
 
 /** Heating demand from the emitter and network before compressor dispatch. */
@@ -50,6 +51,8 @@ export interface ResidentialSharedHpStorageCheckpoint {
   readonly tank: IndirectHpStorageCheckpoint;
   /** AMB-226: the part of the mean home in all tanks. Only with several homes or tanks. */
   readonly home?: TankOfHome;
+  /** AMB-220: what the other zone still has to get for its rooms. Only with two zones on the heat pump. */
+  readonly othersCarry?: OthersCarry;
   /** §9.7 loss recovery was produced in the previous accepted hour. */
   readonly secondaryRecoveredForNextHour: DhRecoveredWaterHeat;
   /** Only with a machine on the ground: the heat it exchanged in this hour changes the temperature of the next one. */
@@ -66,6 +69,8 @@ export interface ResidentialSharedHpStorageHourInput {
   readonly heatingDemand: SharedHpHeatingDemand;
   readonly heatingAuthorized: boolean;
   readonly ecsServiceAuthorized: boolean;
+  /** AMB-220: the other zone on the same plant. */
+  readonly beside?: PlantBeside | undefined;
   /** Th-C uses its generation season; Th-D uses the adopted effective-hour isolated bridge. */
   readonly ambientDispatch: { readonly kind: 'TH_C'; readonly generationHeatingSeason: boolean } |
     { readonly kind: 'TH_D_ISOLATED_SHARED_HP'; readonly effectiveHeatingAuthorized: boolean };
@@ -144,10 +149,18 @@ export function prepareResidentialSharedHpStorageHour(system: ResidentialSharedH
   /** AMB-062 startup extended by AMB-060; first ambient is a required result of the mode/position dispatcher. */
   const initialCheckpoint = (firstAmbient: Kelvin): ResidentialSharedHpStorageCheckpoint => {
     const tank = storage.initialCheckpoint(firstAmbient);
-    return Object.freeze({ endHour: 0, tank, ...(shared === undefined ? {} : { home: shared.checkpoint(tank) }),
+    return Object.freeze({ endHour: 0, tank, ...(shared === undefined ? {} : { home: shared.ofHome(shared.equal).checkpoint(tank) }),
       // A loop is warm before the first hour too (AMB-195).
       secondaryRecoveredForNextHour: loop?.recovered ?? Object.freeze({ convective: watts(0), radiative: watts(0) }),
       ...(ground === undefined ? {} : { ground: ground.initialState }) });
+  };
+  /** The pipes in the home with its part of a loop, and the water that enters the tanks. */
+  const withLoops = (pipes: ReturnType<typeof calculateDhStorageSecondaryDistributionHour>, drawnWh: number,
+    { beside, coldWater, outdoorAirC }: ResidentialSharedHpStorageHourInput): { readonly secondary: LoopedSecondaryHour; readonly enteringC: Celsius } => {
+    const coldC = celsius(coldWater.temperature);
+    if (beside === undefined) return loop?.withLoop(pipes, drawnWh, coldC, outdoorAirC) ?? { secondary: pipes, enteringC: coldC };
+    const ownWh = drawnWh + pipes.pipeLoss, looped: LoopedSecondaryHour = loop === undefined ? pipes : loop.ofZone(pipes, outdoorAirC, ownWh, beside);
+    return { secondary: looped, enteringC: enteringWithBoth(ownWh, loopLossOf(looped), beside, { departureC: secondary.distributionTemperature, coldC }) };
   };
   const evaluate = (input: ResidentialSharedHpStorageHourInput) => {
     if (!input || !input.previous || !input.previous.tank ||
@@ -183,8 +196,9 @@ export function prepareResidentialSharedHpStorageHour(system: ResidentialSharedH
         dispatch.effectiveHeatingAuthorized !== input.heatingAuthorized) {
       throw new Error('Shared Th-D ambient and heating authorization must use the same effective hourly mask.');
     }
-    const generationHeating = dispatch.kind === 'TH_C' ? dispatch.generationHeatingSeason : dispatch.effectiveHeatingAuthorized;
-    if (typeof generationHeating !== 'boolean') throw new Error('Shared HP storage generation heating flag is required.');
+    const { beside } = input, otherHeats = beside?.other.heatingAuthorized === true, plantHeats = input.heatingAuthorized || otherHeats;
+    const ownSeason = dispatch.kind === 'TH_C' ? dispatch.generationHeatingSeason : dispatch.effectiveHeatingAuthorized, generationHeating = ownSeason || otherHeats;
+    if (typeof ownSeason !== 'boolean') throw new Error('Shared HP storage generation heating flag is required.');
     const ambient = storage.ambientFor({ heatingAuthorized: generationHeating,
       coolingAuthorized: false, outdoorAirC: input.outdoorAirC });
     const demand = emitter.evaluate({ groupId: storage.groupId, emitterId: emitter.emitterId,
@@ -195,14 +209,16 @@ export function prepareResidentialSharedHpStorageHour(system: ResidentialSharedH
       drawOccurred, previousDraw: { endHour: input.previous.endHour,
         occurred: input.previous.tank.previousDrawOccurred },
     });
-    const looped = loop?.withLoop(pipes, demand.energyDemand, celsius(input.coldWater.temperature), input.outdoorAirC);
-    const secondaryHour: LoopedSecondaryHour = looped === undefined ? pipes : looped.secondary;
+    const { secondary: secondaryHour, enteringC } = withLoops(pipes, demand.energyDemand, input);
+    const asked = askedOfHeatPump({ heatingFreshWh: input.heatingDemand.network.generationFreshRequest, heatingWh: input.heatingDemand.requestedHeatingIncludingCarry,
+      hotWaterWh: demand.energyDemand + secondaryHour.pipeLoss }, homes, shared?.equal, beside);
+    const home = shared === undefined || asked.parts === undefined ? undefined : shared.ofHome(asked.parts);
     // AMB-226: every tank gets an equal part of what all homes draw (Eq. 1952).
-    const freshDraw = wattHours((demand.energyDemand + secondaryHour.pipeLoss) * homes / tanks);
+    const freshDraw = wattHours(asked.hotWaterWh / tanks);
     const plan = storage.planHour({ assemblyId: storage.assemblyId, tankId: storage.tankId,
       groupId: storage.groupId, generationId: storage.generationId, generatorId: storage.generatorId,
       endHour: input.endHour, previous: input.previous.tank, ambient,
-      enteringWater: celsiusToKelvin(celsius(looped === undefined ? input.coldWater.temperature : looped.enteringC)),
+      enteringWater: celsiusToKelvin(enteringC),
       downstreamTarget: celsiusToKelvin(celsius(secondary.distributionTemperature)),
       drawOccurred, freshDrawRequest: freshDraw });
     // A machine on the ground works with the temperature of the ground. The tank and the season keep the outdoor air.
@@ -215,23 +231,23 @@ export function prepareResidentialSharedHpStorageHour(system: ResidentialSharedH
       watts(uncorrectedEcsPoint.availableFullLoadPowerPerMachine / tanks), uncorrectedEcsPoint.identicalMachines);
     const wholeMachine = calculateSharedAirWaterHeatPumpHour(heatPump, {
       generatorId: storage.generatorId, generationId: storage.generationId, groupId: storage.groupId,
-      endHour: input.endHour, outdoorAirC: upstreamC, ecsOnly: !input.heatingAuthorized,
+      endHour: input.endHour, outdoorAirC: upstreamC, ecsOnly: !plantHeats,
       ecs: { generatorId: storage.generatorId, generationId: storage.generationId, groupId: storage.groupId,
         service: 'ECS', storageAssemblyId: storage.assemblyId,
         requestedEnergyIncludingCarry: wattHours(plan.currentControllerChargeRequest * tanks),
         downstreamWaterC: chargeTemperature.downstreamWaterC, authorized: input.ecsServiceAuthorized },
       heating: { generatorId: storage.generatorId, generationId: storage.generationId, groupId: storage.groupId,
-        service: 'HEATING', requestedEnergyIncludingCarry: wattHours(input.heatingDemand.requestedHeatingIncludingCarry * homes),
-        operatingWaterC: heatingOperatingWaterC, authorized: input.heatingAuthorized },
+        service: 'HEATING', requestedEnergyIncludingCarry: asked.heatingWh,
+        operatingWaterC: heatingOperatingWaterC, authorized: plantHeats },
     });
     // REQ-093 ETAPE 4 (A:23818–23874): the tank sub-assembly and the heat pump (capacity 1 − R_fonct_ecs) above,
     // then the backup on the heat pump's remainder. Eq1034: only the last generator's Q_rest is carried.
     const wholeBackup = backup === undefined ? undefined : calculateSharedHpJouleHeatingBackupHour(backup, {
       endHour: input.endHour, heatPumpRemainder: wholeMachine.heating.remainingEnergy,
-      heatingAuthorized: input.heatingAuthorized });
+      heatingAuthorized: plantHeats });
     // From here on, the part of one home.
-    const machine = shared === undefined ? wholeMachine : shared.machine(wholeMachine);
-    const heatingBackup = shared === undefined || wholeBackup === undefined ? wholeBackup : shared.backup(wholeBackup);
+    const machine = home === undefined ? wholeMachine : home.machine(wholeMachine);
+    const heatingBackup = home === undefined || wholeBackup === undefined ? wholeBackup : home.backup(wholeBackup);
     const heatingSupplied = heatingBackup === undefined ? machine.heating.suppliedEnergy
       : wattHours(machine.heating.suppliedEnergy + heatingBackup.suppliedEnergy);
     const heatingCarry = heatingBackup === undefined ? machine.heating.remainingEnergy : heatingBackup.remainingEnergy;
@@ -245,12 +261,15 @@ export function prepareResidentialSharedHpStorageHour(system: ResidentialSharedH
     const charge = wholeMachine.ecs.remainingEnergy > 0 ? wattHours(Math.min(wholeMachine.ecs.suppliedEnergy / tanks, plan.currentControllerChargeRequest)) : plan.currentControllerChargeRequest;
     const wholeTank = tanks === 1 ? storage.finishHour(plan, wholeMachine.ecs.suppliedEnergy, wholeMachine.ecs.remainingEnergy)
       : storage.finishHour(plan, charge, wattHours(plan.currentControllerChargeRequest - charge));
-    const tank = shared === undefined ? wholeTank : shared.tank(wholeTank), ofTank = (energy: WattHours) => shared === undefined ? energy : shared.ofTank(energy);
+    const tank = home === undefined ? wholeTank : home.tank(wholeTank), ofTank = (energy: WattHours) => home === undefined ? energy : home.ofTank(energy);
     const previousRecovery = recovered(tankOfHome(input.previous).recoveredForNextHour,
       input.previous.secondaryRecoveredForNextHour);
     const nextRecovery = recovered(tank.recoveredForNextHour, secondaryHour.recoveredForNextHour);
     const checkpoint: ResidentialSharedHpStorageCheckpoint = Object.freeze({ endHour: input.endHour,
-      tank: tank.checkpoint, ...(shared === undefined ? {} : { home: shared.checkpoint(tank.checkpoint) }), secondaryRecoveredForNextHour: secondaryHour.recoveredForNextHour,
+      tank: tank.checkpoint, ...(home === undefined ? {} : { home: home.checkpoint(tank.checkpoint) }),
+      ...(beside === undefined || asked.parts === undefined ? {} : { othersCarry: { hotWaterWh: 0, // What is left of the hot water stays with the tanks (Eq. 1953).
+        heatingWh: (wholeBackup ?? wholeMachine.heating).remainingEnergy * (1 - beside.zone.homes * asked.parts.heating) } }),
+      secondaryRecoveredForNextHour: secondaryHour.recoveredForNextHour,
       ...(groundSource === undefined ? {} : { ground: groundSource.state }) });
     return Object.freeze({ endHour: input.endHour, groupId: storage.groupId, generationId: storage.generationId,
       generatorId: storage.generatorId, assemblyId: storage.assemblyId,

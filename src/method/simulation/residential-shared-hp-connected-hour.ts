@@ -140,7 +140,7 @@ export function prepareResidentialSharedHpConnectedHour(system: ResidentialShare
       throw new Error('Connected shared HP hour requires assessed base forcing before delayed storage recovery.');
     }
     const groundCooling = coolingOffer(input);
-    const demand = calculateResidentialUnderfloorHeatingDemandHour({ ...heating,
+    const demand = calculateResidentialUnderfloorHeatingDemandHour({ ...heating, beside: input.beside,
       previous: previous.heating,
       thermal: { ...thermal, previous: previous.heating.thermal, ...(groundCooling === undefined ? {} : { groundCooling }),
         baseFluxes: { ...before,
@@ -149,7 +149,7 @@ export function prepareResidentialSharedHpConnectedHour(system: ResidentialShare
     const hour = assembly.evaluate({ endHour: input.endHour, previous: previous.storage,
       coldWaterBasis: input.coldWaterBasis, coldWater: input.coldWater, outdoorAirC: input.outdoorAirC,
       heatingDemand: demand, heatingAuthorized: thermal.effectiveHeatingAuthorized,
-      ecsServiceAuthorized: input.ecsServiceAuthorized, ambientDispatch: input.ambientDispatch });
+      ecsServiceAuthorized: input.ecsServiceAuthorized, ambientDispatch: input.ambientDispatch, beside: input.beside });
     const successor: HeatingPredecessor = { ...demand.nextHeatingStateBeforeGeneration,
       generationCarry: hour.service.heatingCarry };
     const electric = electricMember(heating.emitter, demand.electricFreshRequest, thermal.effectiveHeatingAuthorized, previous);
