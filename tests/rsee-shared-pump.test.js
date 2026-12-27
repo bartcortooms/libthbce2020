@@ -140,7 +140,8 @@ it('one plant among the rooms heats two zones, each with its own towel rails', a
   // For DH alone each zone has its part of the tank by floor area, kept warm by another machine.
   for (const [i, { summer }] of zones.entries()) {
     const alone = await simulate(compileDeclaration(summer.declaration, climate), { indicators: ['dh'] })
-    globalThis.console.log('DH', JSON.stringify(alone.dh).slice(0, 600), report.zones[i].dh.value)
+    // The tank stays near its setpoint either way. What the real plant adds to the rooms is small beside the whole.
+    expect(Math.abs(alone.dh.value - report.zones[i].dh.value)).toBeLessThan(0.02 * report.zones[i].dh.value)
   }
 }, 240000)
 

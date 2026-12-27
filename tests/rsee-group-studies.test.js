@@ -84,6 +84,19 @@ describe('equipment that serves several groups', () => {
     expect((await run(zone)).groups.map(({ dh }) => dh.status)).toEqual(['computed', 'computed'])
   }, 60000)
 
+  it('shares tanks behind a loop that are no whole number for either group', async () => {
+    // Two flats of 100 m² and one of 150 m² on two tanks.
+    const xml = replaced(together(tied(2), large(tied(1)), { tanks: 2 }), '<Type_Reseau_Intergroupe_ECS>0<', '<l_vc_prim_bcl_e>60</l_vc_prim_bcl_e><l_hvc_prim_bcl_e>10</l_hvc_prim_bcl_e>' +
+      '<u_prim_e>0.2</u_prim_e><Is_Rechauf_Bcl_e>0</Is_Rechauf_Bcl_e><p_circ_prim_e>40</p_circ_prim_e><Type_Reseau_Intergroupe_ECS>1<')
+    const zone = only(xml)
+    expect(zone.groups.map(group => tank(group).tanksPerHome)).toEqual([expect.closeTo(2 * 200 / 350 / 2, 12), expect.closeTo(2 * 150 / 350, 12)])
+    // Without that word they must be whole tanks. The groups share their air, so neither has a DH then.
+    delete tank(zone.groups[0]).partOfTanks
+    expect((await run(zone)).groups.map(({ dh }) => dh.status)).toEqual(['unsupported', 'unsupported'])
+    tank(zone.groups[0]).partOfTanks = true
+    expect((await run(zone)).groups.map(({ dh }) => dh.status)).toEqual(['computed', 'computed'])
+  }, 60000)
+
   it('shares the fan of a unit by airflow', () => {
     // 10 W for each flat of the first file: 20 W. The outlets of the groups take 120 and 60 m³/h of the 180.
     const groups = only(together(tied(2), tied(1), { unit: true })).groups.map(extract)
