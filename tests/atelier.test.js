@@ -113,8 +113,9 @@ import { ceilingOn, figuresOf, indicators, tightest } from '../examples/studio/f
 import { exampleFile } from '../examples/studio/example-file.ts'
 import { buildingName, openStudy, statement, studySize, withResults, writeStudy } from '../examples/studio/rsee.ts'
 import { flatsOf, shownIn, wholeOf } from '../examples/studio/home-words.ts'
-import { cooled, extracted, study as homesFile, heatedByGas, twoWaterHeaters } from './rsee-homes.js'
+import { cooled, extracted, study as homesFile, heatedByGas, twoWaterHeaters, withStove } from './rsee-homes.js'
 import { hasWords, otherwise, reasonsFor } from '../examples/studio/study-notes.ts'
+import { withoutSettings } from '../examples/studio/study-step.ts'
 import {
   assumedShutters,
   hasNews,
@@ -2154,6 +2155,28 @@ describe('What a study asks and what stops its figures', () => {
       [{ long }] = reasonsFor(mixed, 'cep')
     expect(long).toMatch(/Une chaudière gaz à condensation par logement/)
     expect(long).not.toMatch(/ne savons pas calculer une chaudière/)
+  })
+  it('opens a house with a wood stove, and calls it a stove when something stops it', () => {
+    const ready = opened(withStove({ levels: [2, 1] }))
+    expect(figures(ready)).toEqual(['ready', 'ready', 'ready'])
+    expect(ready.equipment.machines).toEqual(['joule', 'stove', 'water-outdoor'])
+    expect(otherwise(ready).find(({ code }) => code === 'STOVE_LEVELS').figures).toEqual(['cep'])
+    const byHand = opened(withStove().replace('<Regulation_Poele_Ou_Insert>0<', '<Regulation_Poele_Ou_Insert>1<'))
+    expect(figures(byHand)).toEqual(['ready', 'ready', 'blocked'])
+    expect(reasonsFor(byHand, 'cep')[0].long).toMatch(/un poêle ou un insert.*une autre forme/)
+  })
+  it('promises no figure for the settings of the shutters when something else stops it', () => {
+    const automatic = file => opened(file.replaceAll('<Choix_PM_GPM>2<', '<Choix_PM_GPM>1<')),
+      summer = automatic(syntheticRsee({ buildings: [{ exact: true, summer: true }] }))
+    expect(withoutSettings(automatic(whole))).toMatch(/ne donne ni DH ni Cep\.$/)
+    // A no-break space stands before a French colon.
+    const [french, english] = inBoth(() => withoutSettings(summer).replace(/[\u00a0\u202f]/g, ' ')),
+      [{ short }] = reasonsFor(summer, 'cep')
+    expect(french).toContain('ne donne pas de DH. Même avec elles, il ne donne pas de Cep : ' + short)
+    expect(english).toContain('gives no DH. Even with them it gives no Cep: ')
+    expect(withoutSettings(automatic(syntheticRsee()))).toMatch(
+      /Même avec elles, notre calcul ne donne ni DH ni Cep\s: /
+    )
   })
   it('opens homes with several sorts of water heaters, and speaks of them in the plural', () => {
     const study = opened(twoWaterHeaters())

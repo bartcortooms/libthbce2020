@@ -58,6 +58,8 @@ const read: Partial<Record<Code, string>> = {
     'Radiateurs électriques avec détection de présence dans chaque pièce : 0,15 K de moins dans la consigne (annexe III, tableau 81 et éq. 799).',
   AIR_UNITS:
     'Pompe à chaleur air/air réversible et ses unités intérieures : performance en chaud et en froid, limites, compresseur et auxiliaires (annexe III, § 8.23).',
+  WOOD_STOVE:
+    'Poêle à bois avec thermostat, et radiateurs électriques dans les pièces autour et dans les salles de bains : parts de la surface et de la chaleur, puissances, rendement et auxiliaires du poêle (annexe III, § 8.2.4.1 et 8.22).',
   WATER_HEATER:
     'Chauffe-eau thermodynamique sur air extérieur ou extrait : performance, limites et auxiliaires (annexe III, § 8.23).',
   HEATING_BACKUP: 'Appoint électrique du chauffage, après la pompe à chaleur (annexe III, § 8.18).',
@@ -230,6 +232,13 @@ const lines: Record<string, ((study: OpenedStudy) => Line) | undefined> = {
       'not in the file: heaters assumed in the bathrooms, at most 100 m² for a unit'
     )
   ],
+  STOVE_LEVELS: () => [
+    L('Niveaux chauffés par le poêle', 'Levels heated by the stove'),
+    L(
+      'le fichier écrit un niveau à un endroit et deux à un autre : deux sont comptés, soit 1,4 °C de variation entre les pièces',
+      'the file writes one level in one place and two in another: two are counted, so 1.4 °C of variation between rooms'
+    )
+  ],
   CONDENSER: () => [
     L(
       'Échange entre la pompe à chaleur et l’eau du ballon',
@@ -345,6 +354,7 @@ export function otherwise(study: OpenedStudy): Otherwise[] {
 }
 const onlyCep = new Set<string>([
   'AIR_UNIT_ROOMS',
+  'STOVE_LEVELS',
   'CONDENSER',
   'EXTRACTED_AIR_PATH',
   'CHARGE_EXCHANGER',
@@ -360,8 +370,8 @@ const onlyCep = new Set<string>([
 /** The installations that the library reads whole: see docs/rsee.md. */
 const wholePlant = () =>
   L(
-    'Pour le Cep d’une étude, nous savons calculer quatre installations. Une pompe à chaleur air/eau qui alimente des radiateurs et le ballon d’eau chaude, seule ou avec un radiateur électrique. Une chaudière gaz à condensation par logement, qui alimente des radiateurs et chauffe l’eau sans ballon. Des radiateurs électriques avec des chauffe-eau thermodynamiques, sur air extérieur ou extrait. Ou, avec ces mêmes chauffe-eau, une pompe à chaleur air/air réversible dans toutes les pièces, ou partout sauf dans les salles de bains, chauffées par des radiateurs électriques.',
-    'For the Cep of a study we can calculate four installations. An air-to-water heat pump that feeds radiators and the hot-water tank, alone or with one electric heater. One gas condensing boiler in each home, which feeds radiators and heats the water without a tank. Electric heaters with heat pump water heaters, on outdoor or extracted air. Or, with those same water heaters, a reversible air-to-air heat pump in every room, or in all but the bathrooms, which have electric heaters.'
+    'Pour le Cep d’une étude, nous savons calculer cinq installations. Une pompe à chaleur air/eau qui alimente des radiateurs et le ballon d’eau chaude, seule ou avec un radiateur électrique. Une chaudière gaz à condensation par logement, qui alimente des radiateurs et chauffe l’eau sans ballon. Des radiateurs électriques avec des chauffe-eau thermodynamiques, sur air extérieur ou extrait. Avec ces mêmes chauffe-eau, une pompe à chaleur air/air réversible dans toutes les pièces, ou partout sauf dans les salles de bains, chauffées par des radiateurs électriques. Ou, encore avec ces chauffe-eau, un poêle à bois avec thermostat dans une maison, aidé par des radiateurs électriques.',
+    'For the Cep of a study we can calculate five installations. An air-to-water heat pump that feeds radiators and the hot-water tank, alone or with one electric heater. One gas condensing boiler in each home, which feeds radiators and heats the water without a tank. Electric heaters with heat pump water heaters, on outdoor or extracted air. With those same water heaters, a reversible air-to-air heat pump in every room, or in all but the bathrooms, which have electric heaters. Or, again with those water heaters, a wood stove with a thermostat in a house, helped by electric heaters.'
   )
 const why: Partial<Record<Code, () => Line>> = {
   TWO_ZONES: () => [
@@ -588,6 +598,7 @@ export const hasWords = (code: string) => code in read || code in lines || code 
 /** The machines that the import reads in some installation. */
 const readable: readonly Machine[] = [
   'joule',
+  'stove',
   'pump-air',
   'pump-both',
   'water-outdoor',
@@ -600,14 +611,18 @@ const isWhole = (machines: readonly Machine[]) =>
   (machines.length === 1 && machines[0] === 'combustion') ||
   (machines.every(machine => machine !== 'combustion' && readable.includes(machine)) &&
     (machines.includes('pump-both')
-      ? !machines.includes('pump-air') && !machines.some(machine => machine.startsWith('water-'))
+      ? !machines.includes('pump-air') &&
+        !machines.includes('stove') &&
+        !machines.some(machine => machine.startsWith('water-'))
       : machines.some(machine => machine.startsWith('water-')) &&
-        (machines.includes('pump-air') || machines.includes('joule'))))
+        (machines.includes('stove')
+          ? machines.includes('joule') && !machines.includes('pump-air')
+          : machines.includes('pump-air') || machines.includes('joule'))))
 const asWritten: Record<string, () => string> = {
   HEATING_EMITTERS: () =>
     L(
-      'Les radiateurs ou les unités intérieures ont des valeurs absentes ou laissées à un défaut, diffèrent entre eux, ou ont une autre forme que celle que nous savons lire.',
-      'The heaters or indoor units have values that are missing or left at a default, differ from each other, or have another form than the one we can read.'
+      'Les radiateurs, les unités intérieures ou le poêle ont des valeurs absentes ou laissées à un défaut, diffèrent entre eux, ou ont une autre forme que celle que nous savons lire.',
+      'The heaters, indoor units or stove have values that are missing or left at a default, differ from each other, or have another form than the one we can read.'
     ),
   HEATING_SYSTEM: () =>
     L(

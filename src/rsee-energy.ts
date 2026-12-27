@@ -23,6 +23,7 @@ import {
 import { airUnitsOf } from './rsee-air-units.js'
 import { boilerForYear, boilerOf, type Boiler, type SummerBoiler } from './rsee-boiler.js'
 import { heatersAndWaterOf, powerOf } from './rsee-heaters.js'
+import { hasStove, stoveAndWaterOf } from './rsee-stove.js'
 import { importRseeSummer, inTwoZones, labelOf, type RseeSummerCode, type RseeSummerImport, type RseeSummerNote } from './rsee-summer.js'
 import type { StudyDeclaration } from './house.js'
 import type { SharedAirWaterHeatPumpComponent } from './method/composition/installation-graph.js'
@@ -342,11 +343,12 @@ function gasBoilerOf(reading: Reading, names: Names, { generation }: Boiler): In
     } }
 }
 
-/** A home with air conditioning needs a machine that cools. A gas boiler that heats the water too has radiators. Else hydraulic emitters go with the shared heat pump, and without any the heating is electric. */
+/** A home with air conditioning needs a machine that cools. A gas boiler that heats the water too has radiators. A wood stove has electric heaters beside it. Else hydraulic emitters go with the shared heat pump, and without any the heating is electric. */
 function installationOf(reading: Reading, names: Names, hotWater: HotWater, cooled: boolean) {
   if (cooled) return airUnitsOf(reading, names, hotWater)
   const { records, homes } = reading, emitters = records.list(records.group, 'Emetteur_Collection', 'Emetteur'), boiler = boilerOf(records, generationsOf(records), homes)
   if (boiler) return gasBoilerOf(reading, names, boiler)
+  if (hasStove(records)) return stoveAndWaterOf(reading, names, hotWater)
   return emitters.some(item => records.number(pipesOf(records, item), 'Type_2nd')) ? sharedPumpOf(reading, names, hotWater) : heatersAndWaterOf(reading, names, hotWater)
 }
 

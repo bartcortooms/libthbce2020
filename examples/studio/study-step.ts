@@ -11,7 +11,7 @@ import { fileNeeded, readFrom, reportBox, takeBuilding } from './rsee.ts'
 import { onScreen } from './house-list.ts'
 import { go } from './store.ts'
 import { otherwise, reasonsFor } from './study-notes.ts'
-import { assumedPermit, assumedShutters, isOpen, permitDays, questionsOf, standingOf } from './study-read.ts'
+import { assumedPermit, assumedShutters, isOpen, obstacles, permitDays, questionsOf, standingOf } from './study-read.ts'
 import type { Attrs, Child } from './dom.ts'
 import type { RseeAutomaticProtection } from '../../dist/index.js'
 import type { Figure, OpenedStudy, Supplied } from './types.ts'
@@ -81,6 +81,33 @@ const startOf = ({ settings, permit }: OpenedStudy, key: Field) =>
           { ...assumedShutters }[key as 'eclimAutoLux'] ??
           ''
       )
+
+/** What is missing without the settings of the shutters. A figure that something else stops as well does not wait for them. */
+export function withoutSettings(study: OpenedStudy) {
+  const figures = ['dh', 'cep'] as const,
+    waiting = figures.filter(fig => !obstacles(study, fig).length),
+    stopped = figures.filter(fig => !waiting.includes(fig)),
+    byHand = L(
+      'Sans ces valeurs, les volets sont calculés comme des volets manuels pour le Bbio',
+      'Without these values the shutters are calculated as worked by hand for Bbio'
+    )
+  if (!stopped.length)
+    return byHand + L(', et notre calcul ne donne ni DH ni Cep.', ', and our calculation gives no DH and no Cep.')
+  // Whatever stops the DH stops the Cep too, and is said once.
+  const reasons = [...new Set(stopped.flatMap(fig => reasonsFor(study, fig).map(({ short }) => short)))].join(
+      L(' ; ', '; ')
+    ),
+    first = waiting.length
+      ? L(', et notre calcul ne donne pas de DH. ', ', and our calculation gives no DH. ')
+      : L('. ', '. '),
+    also = waiting.length
+      ? L('Même avec elles, il ne donne pas de Cep : ', 'Even with them it gives no Cep: ')
+      : L(
+          'Même avec elles, notre calcul ne donne ni DH ni Cep : ',
+          'Even with them our calculation gives no DH and no Cep: '
+        )
+  return byHand + first + also + reasons + '.'
+}
 
 const Step = ({ study }: { study: OpenedStudy }) => {
   const [typed, type] = useState<Typed>({}),
@@ -170,8 +197,8 @@ const Step = ({ study }: { study: OpenedStudy }) => {
         ? h(
             'small',
             L(
-              'Nous n’avons pas de valeur à supposer pour le vent. Sans elle, les stores extérieurs restent calculés comme des stores manuels, sans DH ni Cep.',
-              'We have no value to assume for the wind. Without it, outdoor blinds stay calculated as worked by hand, without DH or Cep.'
+              'Nous n’avons pas de valeur à supposer pour le vent. Sans elle, les stores extérieurs restent calculés comme des stores manuels.',
+              'We have no value to assume for the wind. Without it, outdoor blinds stay calculated as worked by hand.'
             )
           )
         : null,
@@ -244,10 +271,7 @@ const Step = ({ study }: { study: OpenedStudy }) => {
       ? h(
           'small',
           shutters
-            ? L(
-                'Sans ces valeurs, les volets sont calculés comme des volets manuels pour le Bbio, et notre calcul ne donne ni DH ni Cep.',
-                'Without these values the shutters are calculated as worked by hand for Bbio, and our calculation gives no DH and no Cep.'
-              )
+            ? withoutSettings(study)
             : L('Sans cette date, notre calcul ne donne pas de Cep.', 'Without this date our calculation gives no Cep.')
         )
       : null,
