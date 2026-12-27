@@ -7,8 +7,9 @@ import type { calculateSharedAirWaterHeatPumpHour } from '../core/generation/sha
 import type { SharedHpJouleHeatingBackupHour } from '../core/generation/shared-hp-joule-heating-backup.js';
 import type { DhRecoveredWaterHeat } from '../core/thermal-model/dh-domestic-hot-water.js';
 import type { IndirectHpStorageCheckpoint, prepareIndirectHpStorage } from '../core/thermal-model/dh-indirect-hp-storage.js';
-import type { HotWaterLoop } from '../core/thermal-model/hot-water-loop.js';
-import { wattHours, watts, type WattHours } from '../utils/units.js';
+import { waterEnteringTank, type HotWaterLoop } from '../core/thermal-model/hot-water-loop.js';
+import { demandShare, type PlantBeside } from '../core/thermal-model/zones-on-one-plant.js';
+import { wattHours, watts, type Celsius, type WattHours } from '../utils/units.js';
 
 /** The homes on a heat pump, and the equal tanks behind it. */
 export interface HomesOnHeatPump {
@@ -30,7 +31,8 @@ export function homesOnHeatPumpIssue({ homes, tanks, heatPump, secondary }: Decl
   if ((homes ?? 1) > 1 && heatPump?.kind !== 'SHARED_AIR_OUTDOOR_WATER') return { at: 'homes', message: 'A heat pump on the ground is calculated for one home only.' };
   if ((homes ?? 1) > 1 && cools) return { at: 'homes', message: 'A heat pump that also cools is calculated for one home only.' };
   const network = secondary?.primaryNetwork;
-  if (typeof network === 'object' && network?.homes !== (homes ?? 1)) return { at: 'secondary.primaryNetwork.homes', message: 'The loop serves the homes of the heat pump. Give the same number for both.' };
+  // With two zones, each can have a loop of its own (AMB-220).
+  if (typeof network === 'object' && network?.homes > (homes ?? 1)) return { at: 'secondary.primaryNetwork.homes', message: 'The loop serves homes of the heat pump, so it cannot have more of them.' };
   return undefined;
 }
 
@@ -46,29 +48,52 @@ const energies = <T extends object>(hour: T, by: number): T => Object.fromEntrie
 /** The part of the mean home in the tanks, in a checkpoint. */
 export const tankOfHome = (checkpoint: { readonly tank: IndirectHpStorageCheckpoint; readonly home?: TankOfHome }): TankOfHome => checkpoint.home ?? checkpoint.tank;
 
+/** The parts of one home: in the heat for the rooms, in the hot water, and in the floor area. */
+export interface PartsOfHome { readonly heating: number; readonly ecs: number; readonly area: number }
+
 /** Undefined for a machine with one tank for one home, whose results need no part. */
 export function prepareHomesOnHeatPump(system: DeclaredPump) {
   const issue = homesOnHeatPumpIssue(system), { homes = 1, tanks = 1 } = system;
   if (issue !== undefined) throw new Error(`Shared heat pump ${issue.at}: ${issue.message}`);
   if (homes === 1 && tanks === 1) return undefined;
-  const ofTanks = tanks / homes;
-  const checkpoint = ({ recoveredForNextHour: { convective, radiative }, unservedDrawCarry }: IndirectHpStorageCheckpoint): TankOfHome => Object.freeze({
-    recoveredForNextHour: Object.freeze({ convective: watts(convective * ofTanks), radiative: watts(radiative * ofTanks) }), unservedDrawCarry: wattHours(unservedDrawCarry * ofTanks) });
-  return Object.freeze({
-    homes, tanks, checkpoint,
-    /** The part of the mean home in an energy of one tank. */
-    ofTank: (energy: number): WattHours => wattHours(energy * ofTanks),
-    machine: (hour: MachineHour): MachineHour => {
-      const whole = energies(hour, 1 / homes) as MachineHour, { heatingEnergy, ecsEnergy, totalEnergy } = hour.electricity;
-      return { ...whole, ecs: energies(hour.ecs, 1 / homes), heating: energies(hour.heating, 1 / homes),
-        electricity: { ...hour.electricity, heatingEnergy: wattHours(heatingEnergy / homes), ecsEnergy: wattHours(ecsEnergy / homes), totalEnergy: wattHours(totalEnergy / homes) } };
-    },
-    backup: (hour: SharedHpJouleHeatingBackupHour): SharedHpJouleHeatingBackupHour => energies(hour, 1 / homes),
-    tank: (hour: FinishedTank): FinishedTank => {
-      const { integratedBackup, suppliedBaseHeat, generatorUnservedCharge, conservationResidual, storedEnergyChange } = hour, part = (energy: number) => wattHours(energy * ofTanks);
-      return { ...energies(hour, ofTanks), suppliedBaseHeat: part(suppliedBaseHeat), generatorUnservedCharge: part(generatorUnservedCharge),
-        conservationResidual: part(conservationResidual), storedEnergyChange: part(storedEnergyChange), recoveredForNextHour: checkpoint(hour.checkpoint).recoveredForNextHour,
-        ...(integratedBackup === undefined ? {} : { integratedBackup: energies(integratedBackup, ofTanks) }) };
-    }
-  });
+  const equal: PartsOfHome = Object.freeze({ heating: 1 / homes, ecs: 1 / homes, area: 1 / homes });
+  /** What a home gets of an hour of the whole plant. */
+  const ofHome = (parts: PartsOfHome) => {
+    const ofTank = (energy: number): WattHours => wattHours(energy * tanks * parts.ecs);
+    // Eqs. 1961, 1962 and 2362: the losses of the tanks warm the rooms by floor area.
+    const checkpoint = ({ recoveredForNextHour: { convective, radiative }, unservedDrawCarry }: IndirectHpStorageCheckpoint): TankOfHome => Object.freeze({
+      recoveredForNextHour: Object.freeze({ convective: watts(convective * tanks * parts.area), radiative: watts(radiative * tanks * parts.area) }), unservedDrawCarry: ofTank(unservedDrawCarry) });
+    return Object.freeze({
+      checkpoint,
+      /** The part of a home in an energy of one tank. */
+      ofTank,
+      machine: (hour: MachineHour): MachineHour => {
+        const ecs = energies(hour.ecs, parts.ecs), heating = energies(hour.heating, parts.heating), both = (key: 'suppliedEnergy' | 'consumedEnergy' | 'sourceExchangeEnergy') => wattHours(ecs[key] + heating[key]);
+        return { ...energies(hour, parts.area), ecs, heating, totalSuppliedEnergy: both('suppliedEnergy'), totalConsumedEnergy: both('consumedEnergy'), totalSourceExchangeEnergy: both('sourceExchangeEnergy'),
+          electricity: { ...hour.electricity, heatingEnergy: heating.consumedEnergy, ecsEnergy: ecs.consumedEnergy, totalEnergy: both('consumedEnergy') } };
+      },
+      backup: (hour: SharedHpJouleHeatingBackupHour): SharedHpJouleHeatingBackupHour => energies(hour, parts.heating),
+      tank: (hour: FinishedTank): FinishedTank => {
+        const { integratedBackup, suppliedBaseHeat, generatorUnservedCharge, conservationResidual, storedEnergyChange } = hour;
+        return { ...energies(hour, tanks * parts.ecs), suppliedBaseHeat: ofTank(suppliedBaseHeat), generatorUnservedCharge: ofTank(generatorUnservedCharge),
+          conservationResidual: ofTank(conservationResidual), storedEnergyChange: ofTank(storedEnergyChange), recoveredForNextHour: checkpoint(hour.checkpoint).recoveredForNextHour,
+          ...(integratedBackup === undefined ? {} : { integratedBackup: energies(integratedBackup, tanks * parts.ecs) }) };
+      }
+    });
+  };
+  return Object.freeze({ homes, tanks, equal, ofHome });
+}
+
+/** What one home asks of the plant in an hour: for its rooms without and with what was left over, and for hot water with all its pipes. */
+export interface AskedOfHeatPump { readonly heatingFreshWh: number; readonly heatingWh: number; readonly hotWaterWh: number }
+/** What all homes ask, with those of the other zone (AMB-220), and the part of a home of this zone in it. */
+export function askedOfHeatPump({ heatingFreshWh, heatingWh, hotWaterWh }: AskedOfHeatPump, homes: number, equal: PartsOfHome | undefined, beside: PlantBeside | undefined) {
+  if (beside === undefined) return { heatingWh: wattHours(heatingWh * homes), hotWaterWh: hotWaterWh * homes, parts: equal };
+  const { zone, other, carry } = beside, part = (own: number, others: number) => demandShare(zone.homes * own, others, zone.areaShare) / zone.homes;
+  return { heatingWh: wattHours(zone.homes * heatingWh + other.heatingWh + carry.heatingWh), hotWaterWh: zone.homes * hotWaterWh + other.hotWaterWh,
+    parts: { heating: part(heatingFreshWh, other.heatingWh), ecs: part(hotWaterWh, other.hotWaterWh), area: zone.areaShare / zone.homes } };
+}
+/** Eq. 1951 for the draws and the loops of both zones. */
+export function enteringWithBoth(drawnWh: number, lostWh: number, { zone: { homes }, other }: PlantBeside, water: { readonly departureC: number; readonly coldC: Celsius }): Celsius {
+  return waterEnteringTank({ ...water, drawnWh: homes * drawnWh + other.drawnWh, lostWh: homes * lostWh + other.hotWaterWh - other.drawnWh });
 }

@@ -57,23 +57,24 @@ const HOUSE_ONLY: Partial<Record<ComponentKind, string>> = {
 interface SharedPlantOwners {
   readonly installation?: { readonly homes?: number; readonly hydraulic?: SharedCircuit };
   readonly hydraulic?: SharedCircuit;
-  readonly system?: { readonly kind?: string; readonly homes?: number };
+  readonly system?: { readonly kind?: string; readonly homes?: number; readonly secondary?: { readonly primaryNetwork?: 'NONE' | { readonly homes: number } } };
   readonly hotWater?: { readonly declaration?: { readonly primaryNetwork?: 'NONE' | { readonly homes: number } } };
 }
 interface SharedCircuit { readonly intergroup?: { readonly kind: string; readonly homes?: number } }
 
-/** Where a declaration says how many homes a boiler or a heat pump and its pipes serve. The loop behind a heat pump has the homes of that pump. */
+/** Where a declaration says how many homes a boiler or a heat pump and its pipes serve. */
 function homesOfPlant({ installation, hydraulic, hotWater, system }: SharedPlantOwners) {
-  const loop = hotWater?.declaration?.primaryNetwork;
+  const loop = hotWater?.declaration?.primaryNetwork, behindPump = system?.kind === 'SINGLE_GROUP_SHARED_HP_WITH_INDIRECT_ECS_STORAGE' ? system.secondary?.primaryNetwork : undefined;
   return [
     [installation?.homes, 'installation.homes'], [system?.homes, 'system.homes'], [installation?.hydraulic?.intergroup?.homes, 'installation.hydraulic.intergroup.homes'],
-    [hydraulic?.intergroup?.homes, 'hydraulic.intergroup.homes'], [loop === undefined || loop === 'NONE' ? undefined : loop.homes, 'hotWater.declaration.primaryNetwork.homes']
+    [hydraulic?.intergroup?.homes, 'hydraulic.intergroup.homes'], [loop === undefined || loop === 'NONE' ? undefined : loop.homes, 'hotWater.declaration.primaryNetwork.homes'],
+    [behindPump === undefined || behindPump === 'NONE' ? undefined : behindPump.homes, 'system.secondary.primaryNetwork.homes']
   ] as const;
 }
 
 /**
  * AMB-218 and AMB-226: a shared boiler or heat pump and its pipes are declared whole, for all homes of the building. The mean home gets an equal part of them.
- * AMB-220: with a boiler of two zones, `onPlant` is the number of homes of both. The pipes then serve both or this zone alone.
+ * AMB-220: with a boiler or heat pump of two zones, `onPlant` is the number of homes of both. The pipes then serve both or this zone alone.
  */
 export function requireSharedPlantOfBuilding(homes: number, components: readonly PlacedDeclaration[], { onPlant = homes, onPanels = homes }: HomesOfBothZones = {}): void {
   for (const { path, component } of components) {
@@ -88,7 +89,7 @@ export function requireSharedPlantOfBuilding(homes: number, components: readonly
   }
 }
 
-/** The homes of both zones of a building, where they share a boiler (AMB-220) or the panels (AMB-224). */
+/** The homes of both zones of a building, where they share a boiler or heat pump (AMB-220) or the panels (AMB-224). */
 export interface HomesOfBothZones { readonly onPlant?: number; readonly onPanels?: number }
 
 /** AMB-224: the panels are those of the whole building, so the number of homes that use them must be known. */

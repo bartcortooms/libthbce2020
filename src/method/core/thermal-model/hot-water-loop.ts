@@ -86,12 +86,19 @@ export function prepareHotWaterLoop(network: 'NONE' | HotWaterLoop, departureC: 
   };
   return Object.freeze({
     recovered, addTo,
+    /** The same, beside the other zone on the plant (AMB-220). `drawnWh` is what a home asks at its pipes. */
+    ofZone: <T extends TankSecondaryHour>(pipes: T, outdoorC: Celsius, drawnWh: number, beside: PlantBeside) => addTo(pipes, outdoorC, partsBeside(homes, drawnWh, beside)),
     /** The same, and the temperature of the water that enters the tank. */
     withLoop(pipes: TankSecondaryHour, drawnWh: number, coldC: Celsius, outdoorC: Celsius): { readonly secondary: LoopedSecondaryHour; readonly enteringC: Celsius } {
       const secondary = addTo(pipes, outdoorC), lost = secondary.loop.insideLossWh + secondary.loop.outsideLossWh;
       return { enteringC: waterEnteringTank({ drawnWh: drawnWh + pipes.pipeLoss, lostWh: lost, departureC, coldC }), secondary };
     }
   });
+}
+
+/** AMB-220, Eqs. 1737 to 1739 and 1750: the parts of a home in the loop of two zones. Undefined if the loop is that of its own zone. */
+function partsBeside(homes: number, drawnWh: number, { zone, other }: PlantBeside): LoopParts | undefined {
+  return homes === zone.homesTogether ? { asked: demandShare(zone.homes * drawnWh, other.drawnWh, zone.areaShare) / zone.homes, area: zone.areaShare / zone.homes } : undefined;
 }
 
 /** The pipes of hot water that is made at the moment of use, with a loop where a boiler serves several homes. */
@@ -101,11 +108,8 @@ export function prepareInstantaneousPipes(system: DhDomesticHotWaterInput):
   if (primaryNetwork === 'NONE' || system.kind !== 'SINGLE_DWELLING_INSTANTANEOUS_SHARED_GAS') return hour => calculateDhDomesticHotWaterHour(system, hour);
   const loop = prepareHotWaterLoop(primaryNetwork, system.distributionTemperature)!, pipes = { ...system, primaryNetwork: 'NONE' as const };
   return (hour, outdoorC, drawnWh = 0, beside) => {
-    const own = calculateDhDomesticHotWaterHour(pipes, hour), zone = beside?.zone;
-    if (beside === undefined || zone === undefined || primaryNetwork.homes !== zone.homesTogether) return loop.addTo(own, outdoorC);
-    // AMB-220, Eqs. 1737 to 1739 and 1750: the loop of two zones.
-    const asked = demandShare(zone.homes * (drawnWh + own.pipeLoss), beside.other.drawnWh, zone.areaShare);
-    return loop.addTo(own, outdoorC, { asked: asked / zone.homes, area: zone.areaShare / zone.homes });
+    const own = calculateDhDomesticHotWaterHour(pipes, hour);
+    return beside === undefined ? loop.addTo(own, outdoorC) : loop.ofZone(own, outdoorC, drawnWh + own.pipeLoss, beside);
   };
 }
 
