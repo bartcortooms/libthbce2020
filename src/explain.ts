@@ -1,5 +1,6 @@
 import { BBIO_COEFFICIENTS } from './method/indicators/bbio/types.js'
 import { indicators, type Indicator, type Report } from './report.js'
+import type { EnergyHypothesis } from './method/simulation/energy-comparison.js'
 import type { BbioHypothesis } from './method/simulation/bbio-comparison.js'
 import type { ComfortHypothesis, DhCalculationBasis } from './method/simulation/dh-comparison.js'
 import type { ComfortHour } from './method/simulation/comfort-hour.js'
@@ -12,7 +13,7 @@ function comfortNotes(basis: DhCalculationBasis): string[] {
   return hypothesisNotes(basis)
 }
 
-function hypothesisNotes(basis: { readonly profile: string, readonly rules: readonly (ComfortHypothesis | BbioHypothesis)[] }): string[] {
+function hypothesisNotes(basis: { readonly profile: string, readonly rules: readonly (ComfortHypothesis | BbioHypothesis | EnergyHypothesis)[] }): string[] {
   return [
     'Comparison under our own hypotheses (' + basis.profile + '). They are not in the published method and prove nothing about any other tool.',
     ...basis.rules.map(rule => 'Our hypothesis: ' + rule.changes + ' Published method: ' + rule.published +
@@ -121,7 +122,8 @@ export function explain(report: Report, key: Indicator): Explanation | undefined
         'Regulated uses consumed ' + n(energy.consumedKWh) + ' kWh. On-site generation supplied ' +
           n(energy.regulatedSelfConsumptionKWh) + ' kWh to these uses.',
         'Household appliances participate in the hourly PV allocation but are excluded from these purchases.' +
-          (energy.productionKWh > 0 ? ' Exports of ' + n(energy.exportedKWh) + ' kWh receive no import credit.' : '')
+          (energy.productionKWh > 0 ? ' Exports of ' + n(energy.exportedKWh) + ' kWh receive no import credit.' : ''),
+        ...(energy.comparison ? hypothesisNotes(energy.comparison) : [])
       ],
       sources: ['Annexe III §13.2.3 and equations 2519, 2529 and 2535']
     }
@@ -147,6 +149,7 @@ export function explain(report: Report, key: Indicator): Explanation | undefined
           n(coolingForfait.finalKwhPerM2) + ' kWh/m²/year to electricity after hourly PV allocation.',
       ...(result.detail.rawDh.calculationBasis.kind === 'OWN_HYPOTHESES'
         ? comfortNotes(result.detail.rawDh.calculationBasis) : []),
+      ...(result.detail.comparison ? hypothesisNotes(result.detail.comparison) : []),
       ...(byCarrier.wood ? ['Wood contributes with a factor of ' + byCarrier.wood.factor + ' to this indicator.'] : [])
     ],
     sources: ['Annexe II §5.2.2, equations 127–128 and table 11', 'Annexe III §13.3.3, equation 2494']

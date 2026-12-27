@@ -3,6 +3,7 @@ import { wattHours } from './method/utils/units.js'
 import { indicators, type EarlyReport, type Indicator, type Report } from './report.js'
 import type { MonthlyResults } from './recording.js'
 import type { BbioProfile } from './method/simulation/bbio-comparison.js'
+import type { EnergyProfile } from './method/simulation/energy-comparison.js'
 
 export interface Change {
   readonly reference: number
@@ -111,6 +112,13 @@ export function bbioProfileOf(report: Report): BbioProfile | undefined {
   if (report.bbio?.status === 'computed') return report.bbio.detail.comparison?.profile ?? 'published'
 }
 
+/** The rules of the year of the equipment that a report used, or undefined when it has no such year. */
+export function energyProfileOf(report: Report): EnergyProfile | undefined {
+  for (const measure of [report.finalEnergy, report.cep, report.cepNr]) {
+    if (measure?.status === 'computed') return measure.detail.comparison?.profile ?? 'published'
+  }
+}
+
 /** The effective Th-D profile, even when only primary energy was requested. */
 export function comfortProfileOf(report: Report) {
   if (report.dh?.status === 'computed') return report.dh.detail.calculationBasis.profile
@@ -160,6 +168,8 @@ export function compare(reference: Report, variant: Report): Comparison {
   if (oldBbio && newBbio && oldBbio !== newBbio) notes.push('Bbio profiles differ (' + oldBbio + ' and ' + newBbio + ').')
   const oldDh = comfortProfileOf(reference), newDh = comfortProfileOf(variant)
   if (oldDh && newDh && oldDh !== newDh) notes.push('DH profiles differ (' + oldDh + ' and ' + newDh + '). This may also change primary energy.')
+  const oldYear = energyProfileOf(reference), newYear = energyProfileOf(variant)
+  if (oldYear && newYear && oldYear !== newYear) notes.push('Energy profiles differ (' + oldYear + ' and ' + newYear + ').')
   for (const key of ['cep', 'cepNr'] as const) {
     const oldMeasure = reference[key], newMeasure = variant[key]
     if (oldMeasure?.status === 'computed' && newMeasure?.status === 'computed' &&

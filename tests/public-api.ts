@@ -1,6 +1,6 @@
 // Compile as a client against the built package's public declarations only.
 import {
-  withBbioProfile, bbioProfileOf, type BbioProfile, withComfortProfile, comfortProfileOf, type ComfortProfile, type DhCalculationBasis,
+  withEnergyProfile, energyProfileOf, type EnergyProfile, withBbioProfile, bbioProfileOf, type BbioProfile, withComfortProfile, comfortProfileOf, type ComfortProfile, type DhCalculationBasis,
   type Shell, type ShellDrawing, type BbioFiling, exampleShell, exampleFloorCet, exampleVariableFlow, exampleLogs, exampleAirUnit, exampleCombi, exampleGasWater, exampleSolarWater, exampleExtractWater, type SolarWaterHeaterPeriod, compileShell, authorBioclimatic,
   exampleHouse, exampleFloorCooling, exampleGroundSource, exampleFloorPv, exampleDrawing, exampleAttic, examplePitched,
   exampleCollective, exampleBbioParts, simulateBbioParts, importRseeZones, simulateZones, type ZonesReport, teachingClimate, siteOf, compile, tryCompile, exampleShading,
@@ -19,6 +19,12 @@ export async function inspectBbio(study: Study, profile: BbioProfile) {
   const report = await simulate(withBbioProfile(study, profile), { indicators: ['bbio'] })
   const selected: BbioProfile | undefined = bbioProfileOf(report)
   if (report.bbio?.status === 'computed') return { selected, rules: report.bbio.detail.comparison?.rules.map(rule => rule.changes) }
+}
+
+export async function inspectEnergy(study: Study, profile: EnergyProfile) {
+  const report = await simulate(withEnergyProfile(study, profile), { indicators: ['finalEnergy', 'cep'] })
+  const selected: EnergyProfile | undefined = energyProfileOf(report)
+  if (report.finalEnergy?.status === 'computed') return { selected, rules: report.finalEnergy.detail.comparison?.rules.map(rule => rule.changes) }
 }
 
 export async function inspectComfort(study: Study, profile: ComfortProfile) {

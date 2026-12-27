@@ -33,6 +33,7 @@ import { ResidentialSchedule } from '../core/internal-gains/schedules.js';
 import { resolveSiteHeatingCircuit, type SharedHpGroupHydraulicCircuitDeclaration } from '../core/thermal-model/underfloor-hydraulic-hour.js';
 import type { HydraulicHeatingGenerationControl } from '../core/generation/hydraulic-heating-temperature.js';
 import { indirectHpStorageAmbient } from '../core/thermal-model/dh-indirect-hp-storage.js';
+import { usesEnergyRule, type EnergyComparisonProfile } from './energy-comparison.js';
 import { prepareResidentialSharedHpConnectedHour, type ResidentialSharedHpConnectedCheckpoint } from './residential-shared-hp-connected-hour.js';
 import type { ResidentialSharedHpStorageSystem } from './residential-shared-hp-storage-hour.js';
 import { RESIDENTIAL_SETPOINTS } from '../utils/residential-setpoints.js';
@@ -76,6 +77,8 @@ export interface ResidentialSharedThCConfiguration {
   readonly siteAltitude: Length;
   readonly floorAboveGround: Length;
   readonly windExposure: InfiltrationScreeningDeclaration;
+  /** Our own hypotheses, for a comparison only. Leave it out for the published method. */
+  readonly comparisonProfile?: EnergyComparisonProfile;
   readonly airInlets: 'NONE' | ExteriorAirInletsDeclaration;
   readonly bayOpenings: 'NONE' | Omit<Exclude<DhBayOpeningsDeclaration, 'NONE'>, 'initialTemperatureOnlyRatios'>;
   /**
@@ -359,7 +362,8 @@ export function prepareResidentialSharedThCSequence(input: ResidentialSharedThCC
     }
   }
   const prepared = prepareResidentialSharedHpConnectedHour(input.sharedSystem, { group, usage: zone.usage },
-    { groupId: group.id, generationId: hydraulic.generationId, emitter: hydronicMember(input.emitter), hydraulic });
+    { groupId: group.id, generationId: hydraulic.generationId, emitter: hydronicMember(input.emitter), hydraulic },
+    usesEnergyRule(input.comparisonProfile, 'TANK_REFILLED_COLD') ? 'OWN_HYPOTHESIS:TANK_REFILLED_COLD' : undefined);
   if (prepared.groupId !== group.id || prepared.generationId !== input.hydraulic.generationId ||
       input.generationControl?.distributionMaximumC === undefined) {
     throw new Error('Shared Th-C hydraulic and generation must belong to one installed machine.');
@@ -390,7 +394,8 @@ export function prepareResidentialSharedThCSequence(input: ResidentialSharedThCC
     if (state.endHour > 0 && state.solarizedBuffers === undefined) throw new SolarizedBufferInputError('Shared Th-C buffer resume requires every owned mode/hour history.');
     if (state.solarizedBuffers !== undefined) integrator.restoreSolarizedBufferCheckpoint(state.solarizedBuffers, state.endHour);
   } else if (state.solarizedBuffers !== undefined) throw new SolarizedBufferInputError('Shared Th-C checkpoint cannot carry undeclared buffers.');
-  const geometry = prepareInfiltrationGeometry(building, input.windExposure).get(group.id);
+  const geometry = prepareInfiltrationGeometry(building, input.windExposure,
+    usesEnergyRule(input.comparisonProfile, 'AIR_BETWEEN_STOREYS') ? 'OWN_HYPOTHESIS:AIR_BETWEEN_STOREYS' : undefined).get(group.id);
   if (!geometry) throw new Error('Shared Th-C requires actual infiltration geometry.');
   let airInlets: ZoneAirflowInput['airInlets'];
   if (input.airInlets === 'NONE') airInlets = 'none';

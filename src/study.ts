@@ -12,6 +12,7 @@ import type { ResidentialComposedEvaluationRequest as Request, ResidentialUnsupp
 import { authorResidentialBuilding, prepareResidentialBbio, requireScenario } from './method/authoring/residential-evaluation-house.js'
 import { prepareEvaluation, type EvaluationPlan } from './method/authoring/residential-composed-evaluation.js'
 import { CLOSEST_BBIO_PROFILE, isBbioComparisonProfile, unknownBbioProfile, type BbioComparisonProfile, type BbioProfile } from './method/simulation/bbio-comparison.js'
+import { CLOSEST_ENERGY_PROFILE, isEnergyComparisonProfile, unknownEnergyProfile, type EnergyProfile } from './method/simulation/energy-comparison.js'
 import { CLOSEST_COMFORT_PROFILE, isDhComparisonProfile, unknownComfortProfile, type ComfortProfile } from './method/simulation/dh-comparison.js'
 import { NO_FANS_WITH_GROUND_COOLING } from './method/core/generation/ground-cooling.js'
 import { kilogramsPerKilogram } from './method/utils/units.js'
@@ -201,20 +202,38 @@ export function tryCompile(input: DesignInput, climate: Climate): Compilation {
  * Export the resulting declaration to retain that choice across processes.
  */
 export function withComfortProfile(study: Study, profile: ComfortProfile): Study {
-  const state = planOf(study)
-  if (state.kind !== 'house') throw new TypeError('A comfort comparison requires an installed house.')
+  if (planOf(study).kind !== 'house') throw new TypeError('A comfort comparison requires an installed house.')
   if (profile !== 'published' && !isDhComparisonProfile(profile)) {
     invalid('installation.house.dh.comfortProfile', unknownComfortProfile(profile))
   }
-  const request = structuredClone(state.request)
-  const dh = request.installation?.house?.dh
-  if (dh === null || typeof dh !== 'object' || Array.isArray(dh)) {
-    invalid('installation.house.dh', 'This study requires a Th-D installation object.')
+  return withHouseProfile(study, 'dh', 'comfortProfile', profile)
+}
+
+/**
+ * Change one or more rules of the year of the equipment, which gives the final energy, Cep and Cep,nr. Any profile but 'published' uses
+ * our own hypotheses, which are not in the published method and prove nothing about any other tool. Bbio and DH keep their calculation.
+ */
+export function withEnergyProfile(study: Study, profile: EnergyProfile): Study {
+  if (planOf(study).kind !== 'house') throw new TypeError('An energy comparison requires an installed house.')
+  if (profile !== 'published' && !isEnergyComparisonProfile(profile)) {
+    invalid('installation.house.thc.comparisonProfile', unknownEnergyProfile(profile))
   }
-  const { comfortProfile: prior, ...unchanged } = dh
+  return withHouseProfile(study, 'thc', 'comparisonProfile', profile)
+}
+
+/** The same installed house with another profile for one of its two years. */
+function withHouseProfile(study: Study, year: 'dh' | 'thc', field: string, profile: ComfortProfile | EnergyProfile): Study {
+  const state = planOf(study)
+  if (state.kind !== 'house') throw new TypeError('A comparison requires an installed house.')
+  const request = structuredClone(state.request)
+  const declared: unknown = request.installation?.house?.[year]
+  if (declared === null || typeof declared !== 'object' || Array.isArray(declared)) {
+    invalid('installation.house.' + year, `This study requires a ${year === 'dh' ? 'Th-D' : 'Th-C'} installation object.`)
+  }
+  const { [field]: prior, ...unchanged } = declared as Record<string, unknown>
   void prior
   const installation = { ...request.installation, house: { ...request.installation.house,
-    dh: profile === 'published' ? unchanged : { ...unchanged, comfortProfile: profile }
+    [year]: profile === 'published' ? unchanged : { ...unchanged, [field]: profile }
   } }
   const information = study.derived === undefined || study.provenance === undefined
     ? undefined : { derived: study.derived, provenance: study.provenance }
@@ -241,13 +260,13 @@ export function withBbioProfile(study: Study, profile: BbioProfile): Study {
 }
 
 /**
- * The same study with the rules that bring Bbio and DH closest to the study files we compared, as far as we know them.
- * It is a guess about those results, made of our own hypotheses. The published method stays the reference. Cep and Cep,nr change only
- * through the cooling that a high DH adds. A study without equipment has no DH, so only its Bbio changes.
+ * The same study with the rules that bring Bbio, DH and Cep closest to the study files we compared, as far as we know them.
+ * It is a guess about those results, made of our own hypotheses. The published method stays the reference.
+ * A study without equipment has no DH and no Cep, so only its Bbio changes.
  */
 export function closestToOfficialResults(study: Study): Study {
   const bbio = withBbioProfile(study, CLOSEST_BBIO_PROFILE)
-  return planOf(bbio).kind === 'house' ? withComfortProfile(bbio, CLOSEST_COMFORT_PROFILE) : bbio
+  return planOf(bbio).kind === 'house' ? withEnergyProfile(withComfortProfile(bbio, CLOSEST_COMFORT_PROFILE), CLOSEST_ENERGY_PROFILE) : bbio
 }
 
 function chooseBbioRule<Bbio extends { comparisonProfile?: BbioComparisonProfile }>(bbio: Bbio | undefined, profile: BbioProfile): Bbio {

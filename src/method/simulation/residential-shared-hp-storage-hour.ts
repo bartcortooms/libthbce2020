@@ -13,7 +13,7 @@ import type { ColdPipes, GroundCoolingHour, GroundCoolingOffer } from '../core/g
 import { dispatchGroundHour, nominalHeatingPower, offerOfGround, type GroundSourceHour, type GroundSourceState } from './ground-source-hour.js';
 import { calculateSharedHpJouleHeatingBackupHour, prepareSharedHpJouleHeatingBackup,
   type SharedHpJouleHeatingBackupDeclaration } from '../core/generation/shared-hp-joule-heating-backup.js';
-import { loopLossOf, prepareHotWaterLoop, type HotWaterLoop, type LoopedSecondaryHour } from '../core/thermal-model/hot-water-loop.js';
+import { loopLossOf, prepareHotWaterLoop, type HotWaterLoop, type LoopedSecondaryHour, type TankRefilledCold } from '../core/thermal-model/hot-water-loop.js';
 import type { OthersCarry, PlantBeside } from '../core/thermal-model/zones-on-one-plant.js';
 import { askedOfHeatPump, enteringWithBoth, prepareHomesOnHeatPump, tankOfHome, type HomesOnHeatPump, type TankOfHome } from './homes-on-heat-pump.js';
 import { prepareBoilerBehindHeatPump, type BoilerBehindHeatPump, type BoilerBehindHeatPumpState } from './boiler-behind-heat-pump.js';
@@ -116,7 +116,8 @@ const withCoolingPumps = (distribution: WattHours, hour: GroundSourceHour | unde
   hour?.cooling === undefined ? distribution : wattHours(distribution + hour.cooling.floorPumpWh + hour.cooling.pumpGroundWh);
 
 /** One prepared installed assembly; a heating backup only when declared (REQ-093); REQ-094 integrated tank backup when declared. */
-export function prepareResidentialSharedHpStorageHour(system: ResidentialSharedHpStorageSystem, context?: EcsHeatedLengthContext, heatingContext?: HeatingEmitterTypologyContext) {
+export function prepareResidentialSharedHpStorageHour(system: ResidentialSharedHpStorageSystem, context?: EcsHeatedLengthContext, heatingContext?: HeatingEmitterTypologyContext,
+  hypothesis?: TankRefilledCold) {
   if (!system || system.kind !== 'SINGLE_GROUP_SHARED_HP_WITH_INDIRECT_ECS_STORAGE') {
     throw new Error('Shared HP storage requires one explicitly declared indirect ECS assembly.');
   }
@@ -134,7 +135,7 @@ export function prepareResidentialSharedHpStorageHour(system: ResidentialSharedH
   if (!system.secondary) throw new Error('Shared HP storage requires the actual direct secondary network.');
   const lengthResolution = resolveEcsHeatedPipeLength(system.secondary, context, system.emitter);
   const secondary = Object.freeze({ ...lengthResolution.secondary, primaryNetwork: 'NONE' as const });
-  const loop = prepareHotWaterLoop(system.secondary.primaryNetwork, secondary.distributionTemperature);
+  const loop = prepareHotWaterLoop(system.secondary.primaryNetwork, secondary.distributionTemperature, hypothesis);
   requiredIdentity(secondary?.storageAssemblyId, 'secondary storage assembly identity');
   requiredIdentity(secondary?.networkId, 'secondary network identity');
   if (secondary.identicalNetworks !== 1) {
@@ -166,7 +167,7 @@ export function prepareResidentialSharedHpStorageHour(system: ResidentialSharedH
     const coldC = celsius(coldWater.temperature);
     if (beside === undefined) return loop?.withLoop(pipes, drawnWh, coldC, outdoorAirC) ?? { secondary: pipes, enteringC: coldC };
     const ownWh = drawnWh + pipes.pipeLoss, looped: LoopedSecondaryHour = loop === undefined ? pipes : loop.ofZone(pipes, outdoorAirC, ownWh, beside);
-    return { secondary: looped, enteringC: enteringWithBoth(ownWh, loopLossOf(looped), beside, { departureC: secondary.distributionTemperature, coldC }) };
+    return { secondary: looped, enteringC: enteringWithBoth(ownWh, loopLossOf(looped), beside, { departureC: secondary.distributionTemperature, coldC }, hypothesis) };
   };
   const evaluate = (input: ResidentialSharedHpStorageHourInput) => {
     if (!input || !input.previous || !input.previous.tank ||

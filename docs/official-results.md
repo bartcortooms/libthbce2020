@@ -13,9 +13,12 @@ The calculation of this library follows the published text. In some places the r
 | Sun on thermal bridges without an orientation. §5.18.3, Eq. 298 | Spread over four vertical directions | As on a horizontal surface | High | Bbio 2.4 points higher, DH 4 % higher |
 | Sun on walls and roof, DH. §5.17.3.3, Eqs. 289–292 | Summer solar factor in the adaptive comfort period | Winter solar factor all year | High | DH 7 % lower |
 | Windows opened by hand, DH. §5.13.3.1, Eqs. 242 and 243 | They open at a higher temperature after hot days. At night they keep their position | The same temperature all summer, also at night | Medium. Most studies come closer, one block of flats moves away | DH 0.5 % higher. In other homes it can be lower |
+| Light of halls and stairs in flats, Cep. §7.2, Eqs. 791–794, and Eq. 2510 | Counted as lighting: about 1.15 kWh for each m² and year | Not counted | High. The files print the light of car parks with the lifts. What they print as lighting leaves no room for halls and stairs in any block of flats we compared | None: it is a house |
+| Air between the storeys of a home, Cep. Eq. 138 | None, as for Bbio | The same as for Bbio | Medium. Heating comes closer in most studies and moves away in a few | None: it has one storey |
+| Tanks behind a hot water loop, Cep. §9.14, Eq. 1951 | What comes back from the loop mixes with the cold water before both enter the tank | Only the cold water enters. The heat that the loop loses counts as before | Medium. It explains the electricity for hot water in one block of flats, the only one with such a loop that we compared | None: it has no loop |
 | Ceiling fans, DH. §8.32.3.2.4, Eqs. 1646 and 1647 | They start at a higher temperature after hot days | The same temperature all summer | Medium. It fits well, in one building | DH 4 % lower, with one fan |
 
-The last two look alike. In both, the comfort limit that rises after hot days seems to be used to count the discomfort and not to control the equipment.
+The rules for windows and fans in DH look alike. In both, the comfort limit that rises after hot days seems to be used to count the discomfort and not to control the equipment.
 
 The effects are for the electric example house with the teaching climate. They do not add up exactly.
 
@@ -23,7 +26,7 @@ The effects are for the electric example house with the teaching climate. They d
 
 ## Calculate with these rules
 
-`closestToOfficialResults(study)` gives the same study with all six rules. The published method stays the default.
+`closestToOfficialResults(study)` gives the same study with all these rules. The published method stays the default.
 
 ```js
 import { closestToOfficialResults, compile, exampleHouse, simulate, siteOf, teachingClimate } from 'libthbce2020'
@@ -34,8 +37,8 @@ const published = await simulate(study)
 const closest = await simulate(closestToOfficialResults(study))
 ```
 
-- **Bbio** takes the first three rules and **DH** the last four, so the bridges are in both. The report names every rule it used.
-- **Cep** changes only through the cooling that a high DH adds. The year of the equipment follows the text. Air between storeys would raise its heating, but in [a trial](validation.md#air-between-storeys) that did not bring Cep closer.
+- **Bbio** takes the first three rules. **DH** takes the bridges, the sun on walls and roof, windows and fans. The report names every rule it used.
+- **Cep** takes the three rules that name it. It also changes through the cooling that a high DH adds.
 - It is an estimate, and never proof of compliance.
 - It is made of [the comparison profiles](comfort-comparison.md) and refuses what they refuse, such as vegetated walls.
 
@@ -60,3 +63,18 @@ Seven of these buildings, of five studies, came after the rules were written dow
 With the rules for the sun and for windows, 18 of 27 values are within 3 % of their file and 23 within 5 %. As published these are 4 and 9. [Validation](validation.md#summer-comfort) has the details, and [the block of flats](validation.md#a-block-of-flats-predicted-first) with ceiling fans.
 
 Many of these studies helped to find the rules, so the counts for DH show how well the rules describe them and not how well they predict another study. New studies can test that: the prediction is made with these rules before their results are read. The [first one](validation.md#another-block-of-flats-dh-predicted-with-the-closest-rules) came out 1.2 % above its file, and 6 % below it as published.
+
+### Cep
+
+We compared 35 buildings of nine studies with their files on 27 December 2026, all that the library can calculate from the file and that are not kept aside. Several editions of one building count more than once.
+
+| 24 buildings of eight studies | Within 1 % | Within 2 % | Within 3 % | Furthest |
+| --- | ---: | ---: | ---: | ---: |
+| Published | 12 | 13 | 19 | 10 % |
+| With the rules for DH and Cep | 11 | 16 | 24 | 3 % |
+
+**It gets worse in the ninth study.** Its 11 houses are 2 to 4 % too high as published and 5 to 6 % with these rules. Their file leaves out the settings of the automatic shutters. The import then calculates the shutters as if people worked them, and our lamps are on for longer: that light is nearly all of what is left. The published figure is closer because our heating is too low there.
+
+So a close Cep as published often hides two differences. In flats the light of halls and stairs makes it higher, and the missing air between storeys makes it lower.
+
+These studies helped to find the rules, so the counts show how well the rules describe them and not how well they predict another study.

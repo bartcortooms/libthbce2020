@@ -63,6 +63,7 @@ import { SeasonType, type SeasonalAuthorization } from '../core/seasonal/types.j
 import { prepareDirectJouleTankHour, type DhDirectJouleTankSystem,
   type DhDirectJouleTankCheckpoint } from './dh-direct-joule-tank-hour.js';
 import { type ThermodynamicWaterHeaterSystem } from './thermodynamic-water-heater-tank-hour.js';
+import { usesEnergyRule, type EnergyComparisonProfile } from './energy-comparison.js';
 import { prepareExtractedAirOf, prepareWaterHeatersHour } from './water-heaters-hour.js';
 import type { ThermodynamicWaterHeaterGenerator } from '../core/generation/ecs-only-air-heat-pump.js';
 import type { IndirectHpStorageCheckpoint } from '../core/thermal-model/dh-indirect-hp-storage.js';
@@ -114,6 +115,8 @@ export interface ResidentialThCConfiguration {
   readonly siteAltitude: Length;
   readonly floorAboveGround: Length;
   readonly windExposure: InfiltrationScreeningDeclaration;
+  /** Our own hypotheses, for a comparison only. Leave it out for the published method. */
+  readonly comparisonProfile?: EnergyComparisonProfile;
   readonly airInlets: 'NONE' | ExteriorAirInletsDeclaration;
   readonly bayOpenings: 'NONE' | Omit<Exclude<DhBayOpeningsDeclaration, 'NONE'>, 'initialTemperatureOnlyRatios'>;
 }
@@ -1238,7 +1241,7 @@ function prepareDirectResidentialThCSequence(input: DirectFamilyThCConfiguration
     throw new Error('Th-C thermodynamic water heater requires exactly its selected installed CET declaration.');
   }
   const cet = input.thermodynamicWaterHeater === undefined ? undefined
-    : prepareWaterHeatersHour(input.thermodynamicWaterHeater, 'TH_C', { group, usage: zone.usage });
+    : prepareWaterHeatersHour(input.thermodynamicWaterHeater, 'TH_C', { group, usage: zone.usage }, usesEnergyRule(input.comparisonProfile, 'TANK_REFILLED_COLD') ? 'OWN_HYPOTHESIS:TANK_REFILLED_COLD' : undefined);
   const extractedAirOf = prepareExtractedAirOf(input.thermodynamicWaterHeater, input.system);
   if (!validThCAssessedVentilationYear(input)) {
     throw new Error('Th-C assessed hygro requires the identified installed assessment, actual matching inlet characteristic, fan-power basis and documented full-year applicability.');
@@ -1289,7 +1292,8 @@ function prepareDirectResidentialThCSequence(input: DirectFamilyThCConfiguration
   }
   if (gasPrepared !== undefined && input.thermodynamicWaterHeater?.tank.productionType === 1 && input.thermodynamicWaterHeater.backup !== 'NONE' &&
       input.thermodynamicWaterHeater.backup.generatorId === gasPrepared.boiler.generatorId) throw new Error('Gas heating and the integrated ECS backup require distinct generator owners.');
-  const sharedGasPrepared = sharedGasInput === undefined ? undefined : prepareSharedGasRadiatorHeating(sharedGasInput.sharedGasHeatingInstallation, group.id);
+  const sharedGasPrepared = sharedGasInput === undefined ? undefined : prepareSharedGasRadiatorHeating(sharedGasInput.sharedGasHeatingInstallation, group.id,
+    usesEnergyRule(input.comparisonProfile, 'TANK_REFILLED_COLD') ? 'OWN_HYPOTHESIS:TANK_REFILLED_COLD' : undefined);
   // REQ-106: a cooled group is admitted beside the combi boiler (assessResidentialCooledThC above); the boiler's Eq839 Aut_fr^gen
   // stays 0, so its §8.17.3.5.8 ambient reads its heating season only (`sharedGasGenerationAmbient`).
   if (sharedGasInput !== undefined && (input.domesticHotWater.kind !== 'SINGLE_DWELLING_INSTANTANEOUS_SHARED_GAS' ||
@@ -1386,7 +1390,8 @@ function prepareDirectResidentialThCSequence(input: DirectFamilyThCConfiguration
   const automaticShutters = building.envelope.windows.some(bay => bay.gpmControl === 'auto');
   if (state.endHour > 0 && state.shutterBranches !== undefined) integrator.restoreAutomaticShutterBranches(state.endHour, state.shutterBranches);
   const ecsDemand = prepareDhMiEcsDemand(input.ecsEmitter);
-  const geometry = prepareInfiltrationGeometry(building, input.windExposure).get(group.id);
+  const geometry = prepareInfiltrationGeometry(building, input.windExposure,
+    usesEnergyRule(input.comparisonProfile, 'AIR_BETWEEN_STOREYS') ? 'OWN_HYPOTHESIS:AIR_BETWEEN_STOREYS' : undefined).get(group.id);
   if (!geometry) throw new Error('Th-C requires its actual group infiltration geometry.');
   let airInlets: ZoneAirflowInput['airInlets'];
   if (input.airInlets === 'NONE') airInlets = 'none';

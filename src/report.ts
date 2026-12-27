@@ -44,6 +44,8 @@ export interface EnergyDetail extends EnergyTotals {
   readonly monthly: readonly (ThCPeriodEnergy & { month: number })[]
   readonly weather: ResidentialThCValue['weather']
   readonly executedEquipment: ResidentialThCValue['executedEquipment']
+  /** Only when the calculation used our own hypotheses in place of published rules. */
+  readonly comparison?: ResidentialThCValue['comparison']
 }
 
 export interface Report {
@@ -132,8 +134,8 @@ export function measures({ bbio, dh, finalEnergy, cep, cepNr }: RawIndicators): 
     ...(bbio === undefined ? {} : { bbio: measure(bbio, 'points', detail => detail, detail => detail.total) }),
     ...(dh === undefined ? {} : { dh: measure(dh, '°C·h', detail => detail, detail => detail.degreeHours) }),
     ...(finalEnergy === undefined ? {} : { finalEnergy: measure(finalEnergy, 'kWh/year',
-      ({ annual, monthly, weather, executedEquipment }) =>
-        ({ ...energyTotals(annual), annual, monthly, weather, executedEquipment }), detail => detail.importedKWh) }),
+      ({ annual, monthly, weather, executedEquipment, comparison }) =>
+        ({ ...energyTotals(annual), annual, monthly, weather, executedEquipment, ...(comparison && { comparison }) }), detail => detail.importedKWh) }),
     ...(cep === undefined ? {} : { cep: primary(cep) }),
     ...(cepNr === undefined ? {} : { cepNr: primary(cepNr) })
   }
