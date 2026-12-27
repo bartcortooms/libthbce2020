@@ -24,6 +24,14 @@ export interface ZonesReport extends Pick<Report, 'version' | 'climate'> {
   readonly sharedHeatingDays?: { readonly zones: readonly number[], readonly together: number }
 }
 
+export interface ZonesOptions extends Omit<SimulationOptions, 'onIndicator'> {
+  /**
+   * How long the zones take turns when one boiler serves both: until no printed figure can change, or until no hour does. Without this,
+   * `HOURS` when hours are asked for, and `FIGURES` otherwise. It has no effect on other buildings.
+   */
+  readonly settle?: 'FIGURES' | 'HOURS'
+}
+
 function check(condition: unknown, path: string, message: string): asserts condition {
   if (!condition) throw new HouseInputError([{ code: 'INVALID_DECLARATION', path, message }])
 }
@@ -138,38 +146,87 @@ async function ownSeasons(studies: readonly Study[]): Promise<readonly (readonly
 }
 
 const MODES = ['dh', 'thc'] as const
+type Mode = typeof MODES[number]
 /** What one zone tells the other about a year: its hours on the boiler, and its own heating season. */
 interface Told { readonly dh: readonly ZoneOnPlantHour[], readonly thc: readonly ZoneOnPlantHour[], readonly season: readonly boolean[] }
 /** 0.001 Wh in an hour, or 0.001 K, for a zone with all its flats. */
-const SETTLED = 1e-3
-const ROUNDS = 40
-const nearly = (one: unknown, other: unknown): boolean => typeof one === 'number' && typeof other === 'number' ? Math.abs(one - other) <= SETTLED
+const SAME_HOUR = 1e-3
+/**
+ * What a year of one zone may differ from the one before, when only the figures count (AMB-220).
+ * Consumption: 1 Wh that a zone asks changes at most about 2 Wh of the energy of the other. So 5 Wh for each m² of the smaller zone is 0.01 kWh/m² of Cep.
+ * DH: at most about 15 % of it changes the heat among the rooms, shared by area. Rooms that lose 0.5 W/K for each m² are then 0.15 °C·h warmer with 0.5 Wh/m² of the building.
+ */
+const figureLimitsWh = (areas: readonly number[]): Record<Mode, number> => ({ thc: 5 * Math.min(...areas), dh: 0.5 * areas.reduce((sum, area) => sum + area, 0) })
+/** Years of one zone or the other: after so many the figures are enough for the hours too, and after so many it is an error. */
+const RUNS_FOR_HOURS = 16, RUNS = 40
+const nearly = (one: unknown, other: unknown): boolean => typeof one === 'number' && typeof other === 'number' ? Math.abs(one - other) <= SAME_HOUR
   : one !== null && typeof one === 'object' ? Object.entries(one).every(([key, value]) => nearly(value, (other as Record<string, unknown> | undefined)?.[key])) : one === other
-const settled = (one: Told, other: Told) => same(one.season, other.season) && MODES.every(mode => one[mode].length === other[mode].length && one[mode].every((hour, i) => nearly(hour, other[mode][i])))
+
+/**
+ * How far apart two hours of a zone are for the boiler, in Wh. A kelvin of its water changes what it uses by less than 1 % of its heat.
+ * `beside` is the heat that the other zone asks in the hour: it goes through the same water.
+ */
+function apartWh(one: ZoneOnPlantHour, other: ZoneOnPlantHour, beside: ZoneOnPlantHour | undefined): number {
+  const heatWh = Math.max(one.heatingWh, other.heatingWh) + (beside?.heatingWh ?? 0)
+  const between = (of: (hour: ZoneOnPlantHour) => number) => Math.abs(of(one) - of(other))
+  const kelvins = Math.max(between(hour => hour.circuit.departureC), between(hour => hour.circuit.returnC), between(hour => hour.networkMeanC), between(hour => hour.designMeanC))
+  const switched = one.relaunch !== other.relaunch || one.heatingAuthorized !== other.heatingAuthorized
+  // A boiler that is ready to heat uses gas even when nobody asks for heat, so a switch counts for all that it gives in the hour.
+  if (switched) return heatWh + Math.max(one.hotWaterWh, other.hotWaterWh) + (beside?.hotWaterWh ?? 0)
+  // The circuits are a part of the heat asked, and the taps of the hot water.
+  return Math.max(between(hour => hour.heatingWh), between(hour => hour.circuit.askedWh)) + Math.max(between(hour => hour.hotWaterWh), between(hour => hour.drawnWh))
+    + heatWh * Math.min(1, 0.01 * kelvins)
+}
+/** The same for a year. In DH an hour in which the other zone heats does not count: more heat among its rooms only replaces that of its radiators. */
+const yearApartWh = (mode: Mode, one: Told, other: Told, beside: Told): number => one[mode].reduce((sum, hour, i) => {
+  const next = beside[mode][i]
+  return mode === 'dh' && next && next.heatingWh > 0 ? sum : sum + apartWh(hour, other[mode][i]!, next)
+}, 0)
+/** Whether a year of a zone is the one before it, for the figures or for every hour. */
+function sameYear(one: Told, other: Told, beside: Told, modes: readonly Mode[], limitsWh?: Record<Mode, number>): boolean {
+  if (!same(one.season, other.season)) return false
+  return modes.every(mode => one[mode].length === other[mode].length && (limitsWh === undefined ? one[mode].every((hour, i) => nearly(hour, other[mode][i]))
+    : yearApartWh(mode, one, other, beside) <= limitsWh[mode]))
+}
+
+/** Each year of the first four counts for half of the building. More of them are not announced: the last then takes longer. */
+function progressOf(run: number, onProgress: SimulationOptions['onProgress']): SimulationOptions['onProgress'] {
+  return onProgress && (({ mode, completed, total }) => {
+    if (run < 4 && mode !== 'bbio') onProgress({ mode, completed: Math.floor(((run % 2) * total + completed) / 2), total })
+    else if (run === 2 || run === 3) onProgress({ mode, completed, total })
+  })
+}
 
 /**
  * Two zones on one boiler (AMB-220). What a zone asks depends on the other only through the heat that pipes and boiler lose among the rooms,
- * so a few rounds are enough: each runs with the last year of the other, until neither changes. If a zone cannot be calculated, the full run says why.
+ * so a few years are enough. The zones take turns, each beside the last year of the other. When a year of one is like its year before, the
+ * last year of the other was calculated beside the right hours, and both are the result. If a zone cannot be calculated, its report says why.
  */
-async function yearsOnBoiler(studies: readonly Study[], declarations: readonly StudyDeclaration[], indicators: readonly Indicator[] | undefined, season: boolean) {
-  const homes = declarations.map(flatsOf), areas = declarations.map(areaOf), told: Told[] = studies.map(() => ({ dh: [], thc: [], season: [] }))
-  const needed: readonly Indicator[] = [...needsYear(indicators) ? ['finalEnergy'] as const : [], ...needsComfort(indicators) ? ['dh'] as const : []]
+async function yearsOnBoiler(studies: readonly Study[], declarations: readonly StudyDeclaration[], { settle, ...options }: ZonesOptions, season: boolean) {
+  const homes = declarations.map(flatsOf), areas = declarations.map(areaOf), told: Told[] = studies.map(() => ({ dh: [], thc: [], season: [] })), zones: Report[] = []
+  const { indicators, onProgress } = options, modes = MODES.filter(mode => mode === 'dh' ? needsComfort(indicators) : needsYear(indicators))
   const besideOther = (i: number) => {
-    const plant = (mode: 'dh' | 'thc'): ZoneOnPlant => ({ homes: homes[i]!, homesTogether: homes[0]! + homes[1]!, areaShare: areas[i]! / (areas[0]! + areas[1]!), other: told[1 - i]![mode], own: [] })
+    const plant = (mode: Mode): ZoneOnPlant => ({ homes: homes[i]!, homesTogether: homes[0]! + homes[1]!, areaShare: areas[i]! / (areas[0]! + areas[1]!), other: told[1 - i]![mode], own: [] })
     return { ...(season && { season: { others: told[1 - i]!.season, own: [] } }), plant: { dh: plant('dh'), thc: plant('thc') } } satisfies OtherZone
   }
-  for (let round = 0, still = needed.length > 0; still; round++) {
-    if (round === ROUNDS) throw new Error('The two zones on one boiler do not settle: each year of one zone changes that of the other.')
-    still = false
-    for (const [i, study] of studies.entries()) {
-      const beside = besideOther(i), report = await simulateBeside(study, { indicators: needed }, beside)
-      if (needed.some(key => report[key]?.status !== 'computed')) return { told, besideOther }
-      const now: Told = { dh: beside.plant.dh.own, thc: beside.plant.thc.own, season: beside.season?.own ?? [] }
-      if (!settled(now, told[i]!)) still = true
-      told[i] = now
-    }
+  const reportBoth = async () => {
+    for (const [i, study] of studies.entries()) zones[i] = await simulateBeside(study, options, besideOther(i))
+    return { zones, told }
   }
-  return { told, besideOther }
+  if (modes.length === 0) return reportBoth()
+  const forHours = (settle ?? (options.hours === undefined ? 'FIGURES' : 'HOURS')) === 'HOURS', limitsWh = figureLimitsWh(areas)
+  const first: SimulationOptions = { indicators: modes.map(mode => mode === 'dh' ? 'dh' : 'finalEnergy') }
+  for (let run = 0; run < RUNS; run++) {
+    // The first year of each zone is only a start, so it needs no more than what the other zone asks for.
+    const i = run % 2, beside = besideOther(i), observed = progressOf(run, onProgress)
+    zones[i] = await simulateBeside(studies[i]!, { ...(run < 2 ? first : options), ...(observed && { onProgress: observed }) }, beside)
+    const now: Told = { dh: beside.plant.dh.own, thc: beside.plant.thc.own, season: beside.season?.own ?? [] }
+    if (modes.some(mode => now[mode].length !== 8760)) return reportBoth()
+    const before = told[i]!
+    told[i] = now
+    if (run > 2 && sameYear(now, before, told[1 - i]!, modes, forHours && run < RUNS_FOR_HOURS ? undefined : limitsWh)) return { zones, told }
+  }
+  throw new Error('The two zones on one boiler do not settle: each year of one zone changes that of the other.')
 }
 
 /** Amounts of the zones over the area of the building (Annexe III Eqs. 2377, 2414 and 2415): the mean of the values per m², by area. */
@@ -193,12 +250,14 @@ const needsYear = (indicators: readonly Indicator[] | undefined) => indicators =
  * pass between them. What the building has only once is shared out: its lifts, its car parks and the season of common electric heaters (AMB-206).
  * One gas boiler can serve both. It then works in each hour for what both ask (AMB-220).
  */
-export async function simulateZones(studies: readonly Study[], options: Omit<SimulationOptions, 'onIndicator'> = {}): Promise<ZonesReport> {
+export async function simulateZones(studies: readonly Study[], options: ZonesOptions = {}): Promise<ZonesReport> {
+  const { settle, ...each } = options
+  if (settle !== undefined && settle !== 'FIGURES' && settle !== 'HOURS') throw new TypeError('settle must be FIGURES or HOURS.')
   const declarations = declarationsOf(studies), shared = sharedBy(declarations), season = shared.season && needsYear(options.indicators)
-  const onBoiler = shared.boiler ? await yearsOnBoiler(studies, declarations, options.indicators, season) : undefined
+  const onBoiler = shared.boiler ? await yearsOnBoiler(studies, declarations, options, season) : undefined
   const own = !season ? undefined : onBoiler ? onBoiler.told.map(told => told.season) : await ownSeasons(studies)
-  const zones: Report[] = []
-  for (const [i, study] of studies.entries()) zones.push(await simulateBeside(study, options, onBoiler ? onBoiler.besideOther(i) : own && { season: { others: own[1 - i]!, own: [] } }))
+  const zones: Report[] = onBoiler?.zones ?? []
+  if (!onBoiler) for (const [i, study] of studies.entries()) zones.push(await simulateBeside(study, each, own && { season: { others: own[1 - i]!, own: [] } }))
   const areas = declarations.map(areaOf), flats = declarations.map(flatsOf)
   const areaM2 = areas.reduce((sum, area) => sum + area, 0), parts = areas.map(area => area / areaM2)
   // The final energy of a zone of flats is that of its mean flat (AMB-180).
