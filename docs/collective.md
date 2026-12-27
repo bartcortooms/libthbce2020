@@ -143,3 +143,17 @@ const report = await simulateZones([first, second])
 A study of one zone alone then has no DH or Cep, because it does not say what the other zone asks of the boiler. [AMB-220](choices-equipment.md) says how the zones share it.
 
 Each zone changes the heat that the other needs, so their years are calculated in turns. For the figures this ends as soon as no printed one can change. With `hours`, it goes on until the hours of both agree, which takes longer. If you want hours only for a picture, `settle: 'FIGURES'` is quicker.
+
+## Solar panels
+
+Panels on the roof serve the whole building. Describe them as they are, and give the number of flats as `homes`:
+
+```js
+study.installation.components.push({
+  id: 'panels', kind: 'BUILDING_PHOTOVOLTAIC',
+  installation: { ...panels, homes: 12 } // the fields of the whole roof, for 12 flats
+})
+study.installation.services.LOCAL_PRODUCTION = 'panels'
+```
+
+In each hour the electricity goes to all uses in the building, and what is left goes to the grid. Cep only counts what is still bought. The amounts in the report are those of one flat. For two zones, describe the same panels in both studies, with the flats of both as `homes`. [AMB-224](choices-equipment.md) gives the equations, and [the house with panels](floor-pv.md) follows an hour.

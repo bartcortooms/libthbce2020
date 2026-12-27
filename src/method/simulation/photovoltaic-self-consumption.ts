@@ -57,6 +57,29 @@ function requireEnergy(value: number, name: string, hour: number): void {
  */
 const ZERO_ALL_USES_SELF_PRODUCTION_RATE = 0;
 
+/** A zone beside the other zone of its building, under the same panels (AMB-224). */
+export interface ZoneOnPanels {
+  readonly homes: number;
+  /** The homes of both zones. */
+  readonly homesTogether: number;
+  /** The floor area of this zone over that of both. */
+  readonly areaShare: number;
+  /** `W_elec_tous_usages` of the other zone in each hour, for all its homes. Empty before its year is known. */
+  readonly other: readonly number[];
+  /** Receives that of this zone. */
+  readonly own: number[];
+}
+/**
+ * The part of the panels of a building that one home gets in an hour (AMB-224). Equal homes get equal parts. In a building of two zones each
+ * gets its part by use, because the same fraction of every use is covered, TAP of the building (Eqs. 2529 and 2536). If nobody uses anything, the floor area decides.
+ */
+export function shareOfPanels(allUsesWh: number, endHour: number, homes: number, zone: ZoneOnPanels | undefined): number {
+  if (zone === undefined) return 1 / homes;
+  const own = zone.homes * allUsesWh, both = own + (zone.other[endHour - 1] ?? 0);
+  zone.own.push(own);
+  return both > 0 ? allUsesWh / both : zone.areaShare / zone.homes;
+}
+
 /** One hour of the building balance. */
 export function calculateBuildingSelfConsumptionHour(input: { readonly endHour: number; readonly consumed: ThCElectricityUses;
   readonly householdAppliances: WattHours; readonly production: WattHours }): PhotovoltaicBalanceHour {
