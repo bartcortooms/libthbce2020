@@ -6,6 +6,7 @@ import { describedInputs } from '../examples/studio/model.ts'
 import { read, write } from '../examples/studio/own.ts'
 import { begin, canUndo, record, redo, undo, undoWords } from '../examples/studio/history.ts'
 import { abandon, accept, adopt, putBack, removeHouse, rename, show } from '../examples/studio/house-list.ts'
+import { gathered } from '../examples/studio/variants.ts'
 import { isUnwritten, merged, viewOf } from '../examples/studio/merge.ts'
 import { attempt, change, describe as answer, firstHouse, go, state } from '../examples/studio/store.ts'
 import { nameVariant, newVariant, removeVariant, showVariant } from '../examples/studio/variant-acts.ts'
@@ -232,6 +233,31 @@ describe('One house in two tabs', () => {
     expect(isUnwritten(variant, { ...loose, trial: { setting: 'roof' } }, viewOf(variant))).toBe(false)
     // What was taken back here goes from the list.
     expect(isUnwritten(at({}), loose, viewOf(loose))).toBe(true)
+  })
+  it('takes no variant for the changes that an older version of the page writes again beside it', () => {
+    // The change on the walls became a variant here, and got the windows too. The older page still has it on screen.
+    const own = { id: 5.5, set: { wall: 0.1, glass: 0.9 } },
+      older = inputs => ({
+        ...base,
+        variants: [own],
+        inputs: { ...house, ...inputs },
+        start: { inputs: house, files: {} }
+      }),
+      made = gathered(older({ wall: 0.1 }))
+    expect(sets(made)).toEqual([own.set, { wall: 0.1 }])
+    expect(new Set(made.variants.map(({ id }) => id)).size).toBe(2)
+    expect(made.variant).toBe(made.variants[1].id)
+    // Read once more, also by another tab, it is the same variant.
+    expect(gathered(older({ wall: 0.1 })).variant).toBe(made.variant)
+    expect(gathered({ ...older({ wall: 0.1 }), variants: made.variants }).variants).toEqual(made.variants)
+    expect(gathered(older(own.set))).toMatchObject({ variant: 5.5, variants: [own] })
+  })
+  it('knows the file of a study again after the other tab gave its settings', () => {
+    const study = { buildings: [], position: 0, text: 'the file', last: {} },
+      mine = { ...base, study, content: 'before' },
+      theirs = { ...base, study: { ...study, text: undefined, settings: { luxLimHighC: 1 } }, content: 'after' },
+      made = merged({ ...mine, study: { ...study, text: undefined } }, mine, theirs)
+    expect([made.content, made.study.settings, made.study.text]).toEqual(['after', theirs.study.settings, 'the file'])
   })
   it('puts a correction of the house under the variant on screen', () => {
     const mine = {
