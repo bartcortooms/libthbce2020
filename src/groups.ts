@@ -18,7 +18,7 @@ export interface GroupsOptions extends Omit<SimulationOptions, 'onIndicator' | '
   readonly houses?: readonly number[]
 }
 
-/** The summer comfort of the thermal groups of one zone of homes (AMB-230 to AMB-232). DH has no value for the zone: each group has its own. */
+/** The summer comfort of the thermal groups of one zone of homes (AMB-230). DH has no value for the zone: each group has its own. */
 export interface GroupsReport extends Pick<Report, 'version' | 'climate'> {
   /** The living area of the zone in m², and its number of homes. */
   readonly areaM2: number

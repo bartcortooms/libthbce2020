@@ -10,10 +10,12 @@ Each version says what it changes in **calculated results** and in **declaration
 - **Cep of homes with such water heaters in a study file.** `importRseeEnergy` reads them, also beside other ventilation units: a machine takes the air of its own unit. It refused both before. (AMB-213, part of [#262](https://github.com/bartcortooms/libthbce2020/issues/262))
 - **Heating and water heaters with another connection to the pipes in a study file** are read. Only the connection of what heats the rooms has an effect. They were refused before. (AMB-214)
 - **Homes in several thermal groups of one zone in a study file** can be opened for Bbio. `importRsee` reads each group with its own temperatures, and the groups share the air of the zone. A group that the file marks as the Hall is used as such. They were refused before. So are two zones of flats of which one or both have several groups. DH and Cep of such homes are not read yet. (AMB-197, AMB-215, part of [#259](https://github.com/bartcortooms/libthbce2020/issues/259))
+- **DH of homes in several thermal groups of one zone** can be calculated. Every hour has one balance of air for all of them, and the air of one group enters the other. `simulateGroups` takes a study for each group and gives each its own DH. It changes no result that existed. ([the guide](docs/collective.md#summer-comfort-of-groups-that-share-their-air), AMB-230)
 - Bbio, DH and Cep take less time, with the same results.
 
 ### Declarations and interface
 
+- `simulateGroups` and `exampleGroups` are new. The hours of DH have `otherGroups` and the heat account has the line `other-groups`, in such a zone only.
 - `importRsee` has two new notes, `SEVERAL_GROUPS` and `HALL_GROUP`. `SEVERAL_GROUPS` is also a new blocker of `importRseeSummer`, `importRseeEnergy` and `importRseeZones`. It is no refusal any more. A zone without a group gives `INVALID_FILE`.
 - `bbio.sharedZoneBbio` can be a list, with one entry for each zone of flats that has several groups. The result then has a list too. One entry without a list still works.
 - `extractedAir.ownUnit` in a full declaration describes the ventilation unit that feeds a water heater, when the ventilation is the sum of several units.
