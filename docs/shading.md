@@ -78,6 +78,23 @@ Object.assign(type, {
 
 **To follow a shutter by the hour**, ask for `hours` and read `hours.comfort`. Each row has `bays[i].shade.rprot`, the closed share of that window, and `previousDayMaxOperativeC`, the highest temperature in the rooms on the day before. From 26.5 °C that second value makes people close more (§5.9.3.6). It is a temperature indoors, not outdoors.
 
+## A Venetian blind
+
+A Venetian blind (`pmType: 'store_venitien'`) lets in sun by the angle of its slats, so it has a set of factors for each height of the sun in place of one for the covered window. Declare them three times, for Bbio, Cep and DH: `manualVenetianOptics`, `manualVenetianOpticsThC` and `manualVenetianOpticsThD`. The window must be vertical, without a fin, an overhang or a sunspace before it.
+
+- **By hand** (`gpmControl: 'manual'`): the slats stand at 45°, and closed in DH ([AMB-026](choices-envelope.md)).
+- **Automatic** (`gpmControl: 'auto'`): the control looks at the light and the wind, not at the temperature (Figure 46, [AMB-212](choices-envelope.md)). The slats stand at 45°, or follow the sun with factors of the kind `SUN_TRACKING_BAY`.
+
+```js
+Object.assign(type, {
+  pmType: 'store_venitien', pmStoreIsExterior: true,
+  gpmControl: 'auto', gpmClockType: 1,
+  gpmAutoController: { eclimAutoLux: 32000, vventlimAutoMs: 8 }
+})
+```
+
+Both limits have no default. The wind limit is for a blind outside. Leave out `pmMotorized`, `pmDetecPres` and the temperature limits: the method has no such inputs for this blind. The window `landing` of the [combined house](../examples/combined-house.json) is a complete example, with invented values.
+
 ## Isolate the insulating effect
 
 Try a third run with a hypothetical shutter that adds no thermal resistance. Keep its solar, light and air passage data identical. Compare this run against the original shutter case to isolate the effect of deleting the U-value improvement, including any feedback through controls.

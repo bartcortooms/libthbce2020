@@ -56,6 +56,7 @@ The files hold 26 buildings. Two projects are there twice, so 21 are different. 
 | Cep (14) and its non-renewable part | 14, all within 3 % | 0 | 0 |
 
 - **The Cep holds**, for the two projects that open. In the 12 rows of houses of `rset-m` it is within 0.4 %.
+- **The good Cep of `rset-q` hides two differences** that partly cancel out, as was found afterwards. Our heating is a little low, because Eq. 138 gives homes no air between storeys. We also count the [light of halls and stairs](choices-equipment.md) (AMB-182), which its file does not print. A close Cep does not show that each use is right.
 - **The Bbio of `rset-q` does not.** The cause was found afterwards: the text gives homes no [air transfer between storeys](#air-between-storeys). These are flats in one tall zone. With our own hypothesis that air can move, both buildings are within 1 %. The text is explicit, so the calculation stays, and this remains a known difference.
 - **The DH of `rset-y` does not, and the cause is still open.** Its file gives a class of slow heat storage for summer (sequential inertia) together with an exchange area that belongs to another class in the Th-Bat rules. Calculated as printed, the extra storage then does nothing. With the area of the rules, DH comes close in the zones that air does not cross, and falls too low in the others. So this points the right way but does not explain everything.
 - **These two studies are now used to look for causes**, so they are no longer kept aside.
@@ -119,7 +120,7 @@ Equation 138 gives homes no air transfer between storeys, however tall the zone.
 - **Heating in the Bbio** is lower here in all 47, by 1 to 19 %. With our [hypothesis](comfort-comparison.md#the-same-for-bbio) that air can move between storeys, 44 are within 2 %. The other three are the tallest, above 20 m, and stay 4 to 5 % lower.
 - **The Bbio** is within 2 % in 24 buildings as published and in 37 with the hypothesis. It gets worse in some. In one study the cooling need is already too high here, and the lower heating need hid part of that.
 - **DH** hardly changes. With the two rules for the sun, adding this one brings about as many values closer as it moves away.
-- **Cep** gets a little worse on average in a trial outside the library. Something else in the year of the equipment may then work the other way. We do not know what.
+- **Cep** gets a little worse on average in a trial outside the library. Two differences partly cancel out in the studies compared. Our heating is a little low by Eq. 138, by 1 to 7 % in the year of the equipment. And we count the light of halls and stairs in flats, about 1.15 kWh of electricity per m² and year, as the text prescribes (Eqs. 791, 792 and 2510). The files print none, in nine blocks of flats of three studies. So a close Cep does not show that each use is right.
 
 The calculation stays as published, because the text is explicit.
 
