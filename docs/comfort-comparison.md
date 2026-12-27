@@ -55,8 +55,8 @@ The words after the colon name what changes. The first three hypothesis profiles
 | `hypotheses:air-between-storeys` | `AIR_BETWEEN_STOREYS` alone |
 | `hypotheses:opaque-sun+bridge-sun+air-between-storeys` | The two rules for the sun and `AIR_BETWEEN_STOREYS` |
 | `hypotheses:windows` | `WINDOWS_AT_SETPOINT` and `WINDOWS_FOLLOW_NIGHT` |
-| `hypotheses:opaque-sun+bridge-sun+windows` | The two rules for the sun and the two for windows. The [Atelier](studio.md) shows this one for DH |
-| `hypotheses:opaque-sun+bridge-sun+windows+fans` | Adds `FANS_AT_SETPOINT`. This is the DH [closest to official results](official-results.md) |
+| `hypotheses:opaque-sun+bridge-sun+windows` | The two rules for the sun and the two for windows. |
+| `hypotheses:opaque-sun+bridge-sun+windows+fans` | Adds `FANS_AT_SETPOINT`. This is the DH [closest to official results](official-results.md). The [Atelier](rsee.md) shows it for a study |
 
 ## The rules, one by one
 
@@ -95,7 +95,7 @@ What stays as published:
 | `hypotheses:bridge-sun` | `BRIDGE_HORIZONTAL_SUN` |
 | `hypotheses:windows-all-year+bridge-sun` | Both |
 | `hypotheses:air-between-storeys` | `AIR_BETWEEN_STOREYS` |
-| `hypotheses:windows-all-year+bridge-sun+air-between-storeys` | All three. This is the Bbio [closest to official results](official-results.md) |
+| `hypotheses:windows-all-year+bridge-sun+air-between-storeys` | All three. This is the Bbio [closest to official results](official-results.md). The Atelier shows it for a study |
 
 | Our hypothesis | What it changes | What the published method says | Applies to |
 | --- | --- | --- | --- |
