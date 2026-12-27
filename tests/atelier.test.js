@@ -2289,10 +2289,23 @@ describe('What a study asks and what stops its figures', () => {
     expect(figures(study)).toEqual(['ready', 'blocked', 'blocked'])
     expect(flatsOf(declaration)).toBe(5)
     expect(studySize(study)).toMatch(/^250 m², 5 logements, zone/)
-    expect(inBoth(() => reasonsFor(study, 'dh')[0].long)).toEqual([
-      expect.stringMatching(/en deux zones/),
-      expect.stringMatching(/as two zones/)
-    ])
+    // Its parts have no equipment in this file, which is said as of any other building.
+    expect(reasonsFor(study, 'dh').length).toBeGreaterThan(0)
+    expect(reasonsFor(study, 'dh').some(({ long }) => /zones/.test(long))).toBe(false)
+    // An earlier version of the page kept such a study without its parts.
+    expect(
+      inBoth(
+        () =>
+          reasonsFor(
+            {
+              ...study,
+              parts: undefined,
+              equipment: { ...study.equipment, blocked: { dh: [{ code: 'TWO_ZONES' }], cep: [] } }
+            },
+            'dh'
+          )[0].long
+      )
+    ).toEqual([expect.stringMatching(/Ouvrez de nouveau son fichier/), expect.stringMatching(/Open its file again/)])
     const { hours } = await simulate(compileBioclimatic(declaration, teachingClimate(siteOf(declaration))), {
         indicators: ['bbio'],
         hours: 'all'
@@ -2324,6 +2337,17 @@ describe('What a study asks and what stops its figures', () => {
     expect(inTwoParts(opened(grouped([usual])).last.declaration)).toBe(false)
     expect(inBoth(() => partName(declaration, zone.groups[1].id))).toEqual(['Groupe 2', 'Group 2'])
     expect(partName(opened(zonedFlats().whole).last.declaration, 'rsee-building-1-2-group')).toBe('Zone 2')
+    // Two zones, of which the second has two groups.
+    const { holding, first, second } = zonedFlats(),
+      both = opened(holding(first, second.replace(/<Groupe>.*<\/Groupe>/s, '$&$&'))),
+      zones = both.last.declaration.building.zones
+    expect(figures(both)).toEqual(['ready', 'blocked', 'blocked'])
+    expect(
+      inBoth(() => zones.flatMap(({ groups }) => groups.map(({ id }) => partName(both.last.declaration, id))))
+    ).toEqual([
+      ['Zone 1', 'Zone 2, Groupe 1', 'Zone 2, Groupe 2'],
+      ['Zone 1', 'Zone 2, Group 1', 'Zone 2, Group 2']
+    ])
     expect(inBoth(() => reasonsFor(study, 'dh')[0].long)).toEqual([
       expect.stringMatching(/en plusieurs groupes/),
       expect.stringMatching(/as several groups/)

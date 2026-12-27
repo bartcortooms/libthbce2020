@@ -1,6 +1,7 @@
 // Open a study exported by an RE2020 tool (RSEE, XML). The file is read on this device, one
 // house of it becomes a declaration, and the import report says what was kept.
 import { flatsOf, groupsIn, hasLift, inTwoParts } from './home-words.ts'
+import { nearestOf, printedParts } from './two-parts.ts'
 import {
   bioclimaticDeclaration,
   exportRsee,
@@ -62,9 +63,10 @@ const french: Record<string, ((building: Building) => string) | undefined> = {
       )
       .join(' ')
   ),
-  SEVERAL_GROUPS: ofZones(
-    ({ groups }) =>
-      `${groups.length} groupes, chacun avec ses températures, partagent l’air d’une zone. Elle a une seule pression intérieure, et l’air passe d’un groupe à l’autre par un hall (annexe III, § 5.5.3).`
+  SEVERAL_GROUPS: ofZones(({ groups }) =>
+    groups.length < 2
+      ? 'un seul groupe.'
+      : `${groups.length} groupes, chacun avec ses températures, partagent l’air d’une zone. Elle a une seule pression intérieure, et l’air passe d’un groupe à l’autre par un hall (annexe III, § 5.5.3).`
   ),
   HALL_GROUP: () =>
     'Un groupe est marqué dans le fichier comme le hall de la zone, et l’air des autres groupes passe par lui. Le texte parle d’un espace de circulation (annexe III, § 5.5.3.1). Si ce groupe contient des logements, c’est peut-être une erreur de l’étude (AMB-215).',
@@ -168,8 +170,8 @@ const french: Record<string, ((building: Building) => string) | undefined> = {
 
 const only = () =>
   L(
-    'L’Atelier sait lire une maison ou des logements collectifs décrits en une seule zone. Il lit aussi deux zones de logements collectifs, si l’air traverse les logements d’une seule en hiver et si chacune a un seul groupe.',
-    'The Atelier can read a house or flats that are described as a single zone. It also reads two zones of flats, if air crosses the flats of only one of them in winter and each has a single group.'
+    'L’Atelier sait lire une maison ou des logements collectifs décrits en une seule zone. Il lit aussi deux zones de logements collectifs, si l’air traverse les logements d’une seule en hiver.',
+    'The Atelier can read a house or flats that are described as a single zone. It also reads two zones of flats, if air crosses the flats of only one of them in winter.'
   )
 type Refusal = () => [short: string, sentence: string]
 /** Why a building of a study cannot be opened: in a few words beside its row, and as the first sentence of a refusal. */
@@ -183,13 +185,6 @@ const refusals: Record<string, Refusal | undefined> = {
     L(
       'Le fichier partage ce bâtiment en plusieurs zones, chacune avec son calcul.',
       'The file divides this building into several zones, each with its own calculation.'
-    )
-  ],
-  SEVERAL_GROUPS: () => [
-    L('décrit en plusieurs groupes', 'described as several groups'),
-    L(
-      'Le fichier partage ce bâtiment en plusieurs groupes de pièces, chacun avec ses températures.',
-      'The file divides this building into several groups of rooms, each with its own temperatures.'
     )
   ]
 }
@@ -446,8 +441,17 @@ export function statement({ verdict }: RseeImportReport, own: string | undefined
 /** Whether this house is still the one read from the file. */
 export const isStudy = (inputs: Inputs) => isDeclaration(inputs) && inputs.json === current()?.json
 
-/** What the study itself says of its Bbio, while its house is on screen. */
-export const ofStudy = (inputs: Inputs) => (isStudy(inputs) ? (current()!.last.report.fileResults ?? {}) : undefined)
+/** What the study itself says of its figures, while its house is on screen. */
+export const ofStudy = (inputs: Inputs) => (isStudy(inputs) ? resultsOf(current()!) : undefined)
+/** Of a building in two parts the DH is that of the part that comes closest to its own ceiling. */
+export function resultsOf(study: OpenedStudy): RseeFileResults {
+  const results = study.last.report.fileResults ?? {},
+    parts = printedParts(study),
+    near = nearestOf(parts)
+  if (!near) return results
+  const { value, limit } = parts[near.part]
+  return { ...results, dh: value!, ...(limit === undefined ? {} : { dhMax: limit }) }
+}
 
 /** "The study says X, this calculation gives Y", once the imported house has been calculated. */
 export function comparison({ last }: OpenedStudy) {
@@ -602,10 +606,18 @@ export const homesTogether = (study: OpenedStudy, fig: Figure, drawn: boolean) =
         )
       : [
           h('b', L(`Un bâtiment de ${count} logements.`, `A building of ${count} flats.`)),
-          L(
-            ' Chaque chiffre est celui du bâtiment entier, et non celui de votre logement.',
-            ' Every figure is that of the whole building, not that of your flat.'
-          )
+          // Each part of a building has a DH of its own.
+          inTwoParts(study.last.declaration)
+            ? fig === 'dh'
+              ? null
+              : L(
+                  ' Ce chiffre est celui du bâtiment entier, et non celui de votre logement.',
+                  ' This figure is that of the whole building, not that of your flat.'
+                )
+            : L(
+                ' Chaque chiffre est celui du bâtiment entier, et non celui de votre logement.',
+                ' Every figure is that of the whole building, not that of your flat.'
+              )
         ],
     drawn ? drawnFor(study, fig) : null
   )
@@ -637,6 +649,8 @@ export const readFrom = (name: string, study: OpenedStudy) => [
  */
 export function takeBuilding(position: number, supplied?: Supplied) {
   const house = onScreen()
+  // Which part is looked at is of this building.
+  if (position !== house.study!.position) state.part = undefined
   try {
     house.study = readNext(house.study!, position, supplied)
   } catch (error) {

@@ -137,6 +137,8 @@ export interface Figures {
   over: Partial<Record<Judged, boolean>>
   /** What they are made of, where somebody asked for it. */
   makeUp?: MakeUp | undefined
+  /** The DH of each part of a building in two parts. `values.dh` is then the highest. */
+  dhOf?: readonly (number | undefined)[] | undefined
 }
 /** The parts of the figures of a year, as far as a year without its hours tells them. */
 export interface MakeUp {
@@ -251,6 +253,17 @@ export interface Run {
   shell: boolean
   report: AnnualReport
   curves: Curves
+  /** The summer of each part of a building in two parts: see two-parts.ts. */
+  parts?: readonly (PartYear | undefined)[] | undefined
+  /** Of a year of one part: which one it is, and the year of the building. */
+  part?: Part | undefined
+  whole?: Run | undefined
+}
+/** One part of a building: the flats that air crosses, or the others. */
+export type Part = 0 | 1
+export interface PartYear {
+  report: Partial<AnnualReport>
+  curves: Pick<Curves, 'summer' | 'floor'>
 }
 /** A year whose figure was calculated, as the pictures and accounts of that figure take it: see `available`. */
 export type NeedRun = Run & {
@@ -292,7 +305,7 @@ export type Request = WorkerInput | { missing: string; house?: undefined; shell?
 /** What the page asks of the worker: a year with its hours, one day of those, or the figures of a year alone, all of them or `fig`. */
 export type Order =
   | ({ type: 'run'; run: number; house: Declared } & WorkerInput['weather'])
-  | { type: 'day'; run: number; day: number }
+  | { type: 'day'; run: number; day: number; part?: Part | undefined }
   | ({
       type: 'probe'
       house: Declared
@@ -306,8 +319,8 @@ export type Answer = { run?: number | undefined } & (
   | ({ type: 'progress' } & Progress)
   /** Bbio or DH, while the rest of the year is still being calculated. */
   | { type: 'early'; figures: Figures }
-  | { type: 'result'; shell: boolean; report: AnnualReport; curves: Curves }
-  | { type: 'day'; day: number; rows: HourRecord[] }
+  | { type: 'result'; shell: boolean; report: AnnualReport; curves: Curves; parts?: Run['parts'] }
+  | { type: 'day'; day: number; part?: Part | undefined; rows: HourRecord[] }
   | { type: 'probe'; figures: Figures }
   | { type: 'error'; message: string }
 )
@@ -344,6 +357,8 @@ export interface View {
   drawing: boolean
   /** The house and its variants stand side by side, in the place of the picture. */
   comparing: boolean
+  /** The part of a building in two parts whose summer is shown. Without a choice of the visitor the page takes one. */
+  part: Part | undefined
   sheet: Sheet
 }
 /** What the visitor supplied, which the file of a study does not hold. */
@@ -394,6 +409,8 @@ export interface OpenedStudy extends Supplied {
   last: RseeImport
   /** What was read of its equipment. A house kept by an earlier version of the page has none of it. */
   equipment?: StudyEquipment | undefined
+  /** Each part of a building in two parts, as a building of its own. `equipment` then says what holds for both together. */
+  parts?: readonly { last: RseeImport; equipment: StudyEquipment }[] | undefined
   json: string
   /** What the visitor supplied for the houses of this file, also when this one has no use for it. */
   answer?: Supplied | undefined
@@ -442,6 +459,8 @@ export interface House extends Version {
   variants?: readonly Variant[] | undefined
   /** The variant that is on screen. `start` is then the house itself. */
   variant?: number | undefined
+  /** The part that was on screen of a building in two parts. */
+  part?: Part | undefined
   /** When it was last on screen, for the order of the list. */
   used?: number | undefined
   /** The name that the visitor gave it. */

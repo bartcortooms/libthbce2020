@@ -1,6 +1,6 @@
 // A building of flats which a study file describes as two zones (AMB-197).
 import { describe, expect, it } from 'vitest'
-import { compileBioclimatic, compileDeclaration, importRsee, importRseeEnergy, importRseeSummer, inspectRsee, simulate, siteOf, teachingClimate } from 'libthbce2020'
+import { compileBioclimatic, compileDeclaration, importRsee, importRseeEnergy, importRseeSummer, importRseeZones, inspectRsee, simulate, siteOf, teachingClimate } from 'libthbce2020'
 import { syntheticRsee, zonedFlats } from './rsee-fixture.js'
 
 const { whole, swapped, alone, holding, first, second } = zonedFlats()
@@ -91,9 +91,77 @@ describe('two zones of flats in a study file', () => {
   it('refuses other divisions of a building', () => {
     expect(refusal(holding(first, second, second)).code).toBe('SEVERAL_ZONES')
     expect(refusal(syntheticRsee({ buildings: [{ zones: 2 }] })).code).toBe('SEVERAL_ZONES')
-    expect(refusal(holding(first, second.replace(/<Groupe>.*<\/Groupe>/s, '$&$&'))).code).toBe('SEVERAL_GROUPS')
+    expect(refusal(holding(first, second.replace(/<Groupe>.*<\/Groupe>/s, ''))).code).toBe('INVALID_FILE')
     expect(refusal(holding(first, second.replace('<NB_logement>3<', '<NB_logement>0<'))).code).toBe('INVALID_FILE')
   })
+})
+
+describe('two zones of flats of which one or both have several groups', () => {
+  // The zone of 150 m² gets a second group of 75 m² with walls and roof of U 0.6. The zone of 100 m² gets a copy of its group as the Hall.
+  const divided = (zone, change) => zone.replace(/<Groupe>.*<\/Groupe>/s, group => group + change(group))
+  const half = group => group.replace(/<(SHAB|V|Ak|Ab|Ll|Qv_occ_BBIO)>([\d.]+)</g, (_, name, value) => `<${name}>${value / 2}<`)
+  const grouped = divided(second, group => half(group).replace(/<Uk>[\d.]+</g, '<Uk>0.6<')), hall = divided(first, group => group.replace('<Is_Hall>0<', '<Is_Hall>1<'))
+  const hours = [12, 4000]
+
+  it('gives each zone the needs that it has alone, hour by hour', async () => {
+    for (const [zones, areas] of [[[first, grouped], [100, 225]], [[hall, second], [200, 150]], [[hall, grouped], [200, 225]]]) {
+      const both = await bbioOf(holding(...zones), { hours }), parts = await Promise.all(zones.map(zone => bbioOf(holding(zone), { hours })))
+      // Annexe III Eqs. 2377 and 2378: the needs are added and divided by the whole area.
+      expect(both.bbio.value).toBeCloseTo(parts.reduce((sum, part, i) => sum + areas[i] * part.bbio.value, 0) / (areas[0] + areas[1]), 9)
+      expect(both.assumptionWarnings).toEqual([])
+      const { zones: needs, groups } = both.bbio.detail.needsOutputs
+      expect(needs.map(zone => zone.annual.totalBbio).sort()).toEqual(parts.map(part => part.bbio.value).sort())
+      expect(groups.length).toBe(parts.reduce((sum, part) => sum + part.bbio.detail.needsOutputs.groups.length, 0))
+      for (const [i, row] of both.hours.bbio.entries()) {
+        const alone = parts.flatMap(part => part.hours.bbio[i].groups)
+        for (const [g, group] of row.groups.entries()) {
+          for (const key of ['areaM2', 'heatingW', 'coolingW', 'freeOperativeC', 'heatingAuthorized', 'coolingAuthorized']) expect(group[key], key).toBe(alone[g][key])
+          expect(group.end).toEqual(alone[g].end)
+        }
+      }
+    }
+    expect((await bbioOf(holding(grouped, first))).bbio.value).toBeCloseTo((await bbioOf(holding(first, grouped))).bbio.value, 9)
+  }, 120000)
+
+  it('declares the air of each such zone, and the first humidity of every group once', () => {
+    const { declaration: { building: { zones }, bbio, assumptions }, report } = importRsee(holding(first, grouped)), [one, two] = zones
+    expect(bbio.initialHumidity.map(item => item.groupId)).toEqual([one.groups[0].id])
+    expect(bbio.sharedZoneBbio).toEqual([expect.objectContaining({ zoneId: two.id, hall: 'FICTITIOUS', initialHumidity: two.groups.map(({ id }) => expect.objectContaining({ groupId: id })) })])
+    expect(assumptions.map(item => item.inputPath).filter(path => path.includes('Humidity'))).toEqual(
+      ['bbio.initialHumidity[0].humidity', 'bbio.sharedZoneBbio[0].initialHumidity[0].humidity', 'bbio.sharedZoneBbio[0].initialHumidity[1].humidity'])
+    expect(report.mapped.find(note => note.code === 'SEVERAL_GROUPS')).toMatchObject({ count: 2, message: expect.stringMatching(/^Zone 2: 2 groups/) })
+    const both = importRsee(holding(hall, grouped)).declaration.bbio
+    expect(both).not.toHaveProperty('initialHumidity')
+    expect(both.sharedZoneBbio.map(shared => shared.hall)).toEqual(['REAL', 'FICTITIOUS'])
+  })
+
+  it('gives no DH or Cep of either zone, and the envelope of each', async () => {
+    const xml = holding(first, grouped), read = importRseeZones(xml)
+    expect(read.zones.map(zone => [zone.declaration, zone.summer.declaration, zone.blockers.map(note => note.code)])).toEqual([[undefined, undefined, ['SEVERAL_GROUPS']], [undefined, undefined, ['SEVERAL_GROUPS']]])
+    expect(importRseeEnergy(xml).blockers.map(note => note.code)).toEqual(['TWO_ZONES', 'SEVERAL_GROUPS'])
+    for (const [i, zone] of [first, grouped].entries()) {
+      const report = await simulate(compiled(read.zones[i].summer.envelope.declaration), { indicators: ['bbio'] })
+      expect(report.bbio.value).toBeCloseTo((await bbioOf(holding(zone))).bbio.value, 9)
+      expect(report.assumptionWarnings).toEqual([])
+    }
+  }, 60000)
+
+  it('takes one entry without a list, and refuses entries that fit no zone', async () => {
+    const { declaration } = importRsee(holding(first, grouped)), { sharedZoneBbio: [shared] } = declaration.bbio
+    const having = change => {
+      const bbio = Object.fromEntries(Object.entries({ ...declaration.bbio, ...change }).filter(([, value]) => value !== undefined))
+      return { ...declaration, bbio }
+    }
+    const valueOf = async study => (await simulate(compiled(study), { indicators: ['bbio'] })).bbio
+    const list = await valueOf(declaration), single = await valueOf(having({ sharedZoneBbio: shared }))
+    expect(single.value).toBe(list.value)
+    expect(list.detail.sharedZoneBbio).toEqual([single.detail.sharedZoneBbio])
+    const other = declaration.building.zones[0].id
+    for (const wrong of [undefined, [], [shared, shared], [{ ...shared, zoneId: 'elsewhere' }], { ...shared, zoneId: other }, [shared, { ...shared, zoneId: other, hall: 'NONE' }]]) {
+      expect(issueOf(having({ sharedZoneBbio: wrong })).path, JSON.stringify(wrong)).toMatch(/bbio\.sharedZoneBbio$|^building\.zones/)
+    }
+    expect(issueOf(having({ initialHumidity: undefined })).path).toBe('bbio.initialHumidity')
+  }, 60000)
 })
 
 describe('a declaration with two zones', () => {

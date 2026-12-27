@@ -22,12 +22,12 @@ import { calculateResidentialMiMaximaRaw, ResidentialMiMaximaInputError } from '
 import { resolveRegulatoryInfiltrationScreening, InfiltrationScreeningInputError, type InfiltrationScreeningDeclaration } from '../core/ventilation/infiltration-calculator.js';
 import { resolveFixedSfPeakDuration, FixedSfPeakDurationInputError, type FixedSfDurationOwner } from '../core/ventilation/fixed-sf-peak-duration.js';
 import { BbioCalculator } from '../indicators/bbio/bbio-calculator.js';
-import { resolveBbioGroupReferenceSurfaces } from '../simulation/bbio-needs.js';
+import { realHallZones, resolveBbioGroupReferenceSurfaces } from '../simulation/bbio-needs.js';
 import { ResidentialCarrierCepInputError } from '../indicators/cep/residential-carrier-cep.js';
 import { ResidentialElectricCepInputError } from '../indicators/cep/residential-carrier-cep.js';
 import type { SimulationConfig } from '../simulation/types.js';
 import { AnnualSimulation } from '../simulation/annual-simulation.js';
-import { SharedZoneBbioInputError, type SharedZoneBbioInput } from '../simulation/shared-zone-bbio.js';
+import { SharedZoneBbioInputError, sharedZonesOf, type SharedZoneBbioDeclaration, type SharedZoneBbioInput } from '../simulation/shared-zone-bbio.js';
 import { OrdinaryBbioHumidityInputError, requireOrdinaryBbioInitialHumidity } from '../simulation/ordinary-bbio-moisture.js';
 import { ResidentialThCAnnualInputError } from '../simulation/annual-thc.js';
 import { assessLaterCepEnvelope, type ResidentialHeatingFloor } from './residential-later-cep-admission.js';
@@ -113,24 +113,39 @@ function requireZoneTotals(zone: ResidentialBuildingDeclaration['zones'][number]
   if ('volume' in zone) requireInput(zone.volume === zone.groups.reduce((sum, group) => sum + group.volume, 0), 'INVALID_DECLARATION', [`${at}.volume`], 'Zone volume must equal the sum of its actual group volumes.');
 }
 
+/** The declaration of the air that the groups of one zone share. The only zone of a building has any that is given. */
+function sharedAirOf(zones: readonly { readonly id: string }[], zone: { readonly id: string }, sharedZoneBbio: SharedZoneBbioDeclaration | undefined): SharedZoneBbioInput | undefined {
+  const declared = sharedZonesOf(sharedZoneBbio);
+  return zones.length === 1 ? declared[0] : declared.find(shared => shared?.zoneId === zone?.id);
+}
+
+/** A list has one entry for each zone with several groups, and no other. */
+function requireSharedZones(zones: ResidentialBuildingDeclaration['zones'], sharedZoneBbio: SharedZoneBbioDeclaration | undefined): void {
+  const declared = sharedZonesOf(sharedZoneBbio), ids = declared.map(shared => shared?.zoneId);
+  requireInput(!Array.isArray(sharedZoneBbio) || declared.length > 0 && new Set(ids).size === ids.length && ids.every(id => zones.some(zone => zone?.id === id)),
+    'INVALID_DECLARATION', ['bbio.sharedZoneBbio'], 'A list of shared zones has one entry for each zone with several groups, by its zoneId.');
+  if (zones.length > 1) requireInput(declared.every(shared => (shared?.hall === 'FICTITIOUS' || shared?.hall === 'REAL') && zones.some(zone => zone?.id === shared.zoneId)),
+    'INVALID_DECLARATION', ['bbio.sharedZoneBbio'], 'Beside another zone, only a zone with several groups has a declaration of shared air, by its zoneId.');
+}
+
 /**
  * 📋 AMB-197: a building of flats can have a second zone in Th-B. No air, wall, mass or season of Th-B joins two zones.
- * Each has one group, and the two differ in winter crossing (Annexe III §5.6.3.1.3 and FAQ RE2020-018).
+ * The two differ in winter crossing (Annexe III §5.6.3.1.3 and FAQ RE2020-018). Each can have several groups.
  */
-function requireSeparateZones({ zones, solarizedBuffers }: ResidentialBuildingDeclaration, sharedZoneBbio: SharedZoneBbioInput | undefined): void {
+function requireSeparateZones({ zones, solarizedBuffers }: ResidentialBuildingDeclaration): void {
   requireInput(!solarizedBuffers?.length, 'UNSUPPORTED_RESIDENTIAL_SCOPE', ['building.solarizedBuffers'],
     'A sunlit buffer space beside two zones is not calculated, because its temperature depends on both.');
-  requireInput(sharedZoneBbio === undefined && zones.length === 2 && zones.every(zone => zone?.usage === UsageType.COLLECTIVE_HOUSING) &&
+  requireInput(zones.length === 2 && zones.every(zone => zone?.usage === UsageType.COLLECTIVE_HOUSING) &&
     zones[0].infiltrationGeometry?.winterTraversant !== zones[1].infiltrationGeometry?.winterTraversant,
   'UNSUPPORTED_RESIDENTIAL_SCOPE', ['building.zones'],
-  'Declare one residential zone. For Bbio, flats can have two zones of one group each: one crossing in winter and one not.');
+  'Declare one residential zone. For Bbio, flats can have two zones: one crossing in winter and one not.');
 }
 
 /**
  * Check collection and zone flags before constructing the building.
  * Each zone derives its area and volume from its groups. Only a study of Bbio alone can have `severalZones`.
  */
-export function authorResidentialBuilding(input: ResidentialBuildingDeclaration, sharedZoneBbio?: SharedZoneBbioInput, severalZones = false): Building {
+export function authorResidentialBuilding(input: ResidentialBuildingDeclaration, sharedZoneBbio?: SharedZoneBbioDeclaration, severalZones = false): Building {
   // REQ-101: reject the new outer/nested buffer accessors before structuredClone can invoke them.
   let capturedBuffers: readonly SolarizedBufferDeclaration[] | undefined;
   if (input !== null && typeof input === 'object') {
@@ -142,8 +157,9 @@ export function authorResidentialBuilding(input: ResidentialBuildingDeclaration,
   }
   requireInput(input !== null && typeof input === 'object' && Array.isArray(input.zones) && (input.zones.length === 1 || severalZones && input.zones.length > 1),
     'UNSUPPORTED_RESIDENTIAL_SCOPE', ['building.zones'], 'Exactly one residential source zone is supported.');
-  if (input.zones.length > 1) requireSeparateZones(input, sharedZoneBbio);
-  input.zones.forEach((zone, index) => requireResidentialZone(zone, `building.zones[${index}]`, sharedZoneBbio));
+  if (input.zones.length > 1) requireSeparateZones(input);
+  requireSharedZones(input.zones, sharedZoneBbio);
+  input.zones.forEach((zone, index) => requireResidentialZone(zone, `building.zones[${index}]`, sharedAirOf(input.zones, zone, sharedZoneBbio)));
   for (const key of ['walls', 'windows', 'floors', 'roofs', 'linearThermalBridges', 'pointThermalBridges'] as const) {
     requireInput(Array.isArray(input.envelope?.[key]), 'MISSING_INPUT', [`building.envelope.${key}`], 'Envelope inventories must be explicit, including empty arrays.');
   }
@@ -302,8 +318,8 @@ export function residentialEvaluationDraft(request: ResidentialHouseRequest, eng
 export function prepareResidentialBbio(request: Pick<ResidentialHouseRequest, 'bbio' | 'building'>,
   getBuilding: () => Building) {
     requireInput(request.bbio?.initialization !== undefined, 'MISSING_INPUT', ['bbio.initialization'], 'Declare the existing Bbio initialization policy explicitly.');
-    const groupCount = request.building?.zones?.[0]?.groups?.length;
-    if (groupCount !== undefined && groupCount >= 2) requireInput(request.bbio.sharedZoneBbio !== undefined,
+    const { sharedZoneBbio, initialHumidity } = request.bbio, declared = request.building?.zones;
+    if (Array.isArray(declared)) requireInput(declared.every(zone => !(zone?.groups?.length >= 2) || sharedAirOf(declared, zone, sharedZoneBbio) !== undefined),
       'MISSING_INPUT', ['bbio.sharedZoneBbio'], 'Multiple real groups require the explicit shared-zone Bbio engineering boundary and every owned humidity start.');
     const building = getBuilding();
     requireInput(building.regulatoryReferenceSurface?.scope?.kind !== 'building-part',
@@ -332,20 +348,21 @@ export function prepareResidentialBbio(request: Pick<ResidentialHouseRequest, 'b
           'Setpoint initialization requires the explicit group heating setpoint consumed by the existing simulation.');
       }
     }
-    resolveBbioGroupReferenceSurfaces(building,
-      request.bbio.sharedZoneBbio?.hall === 'REAL' ? request.bbio.sharedZoneBbio.zoneId : undefined);
-    if (request.bbio.sharedZoneBbio === undefined) {
-      requireInput(request.bbio.initialHumidity !== undefined, 'MISSING_INPUT', ['bbio.initialHumidity'],
+    resolveBbioGroupReferenceSurfaces(building, realHallZones(sharedZonesOf(sharedZoneBbio)));
+    const ordinary = building.zones.filter(zone => sharedAirOf(building.zones, zone, sharedZoneBbio) === undefined);
+    if (ordinary.length > 0) {
+      requireInput(initialHumidity !== undefined, 'MISSING_INPUT', ['bbio.initialHumidity'],
         'Declare every actual group’s finite nonnegative kg/kg endHour0 humidity; no Bbio initial water is inferred.');
-      try { requireOrdinaryBbioInitialHumidity(building, request.bbio.initialHumidity); }
+      try { requireOrdinaryBbioInitialHumidity(ordinary, initialHumidity); }
       catch (error) {
         if (!(error instanceof OrdinaryBbioHumidityInputError)) throw error;
         throw new ConsumerInputError({ code: 'INVALID_DECLARATION', inputPaths: ['bbio.initialHumidity'], message: error.message });
       }
-    } else requireInput(request.bbio.initialHumidity === undefined, 'INVALID_DECLARATION', ['bbio.initialHumidity'],
+    } else requireInput(initialHumidity === undefined, 'INVALID_DECLARATION', ['bbio.initialHumidity'],
       'Selected Bbio owns its starts inside sharedZoneBbio.initialHumidity; do not declare a second ordinary start.');
     // REQ-023: the ordinary residential pressure band is a separate authored fact.
-    if (request.bbio.sharedZoneBbio === undefined) for (const [index, zone] of building.zones.entries()) {
+    for (const [index, zone] of building.zones.entries()) {
+      if (!ordinary.includes(zone)) continue;
       const path = `building.zones[${index}].infiltrationGeometry`;
       requireInput(zone.infiltrationGeometry !== undefined, 'MISSING_INPUT', [path],
         'Declare actual hZone, winterTraversant and the active pressureHeightBand; ceiling height cannot supply h_moy.');

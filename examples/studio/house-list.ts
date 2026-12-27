@@ -14,8 +14,8 @@ export const openHouses = (): House[] =>
   )
 /** The house on screen as it leaves it, with its trial: it comes back with the same question open. */
 function parked(): House {
-  const { inputs, files, start, trial, variants, variant } = state
-  return settled({ ...onScreen(), inputs, files, run: ownYear(), start, trial, variants, variant })
+  const { inputs, files, start, trial, variants, variant, part } = state
+  return settled({ ...onScreen(), inputs, files, run: ownYear(), start, trial, variants, variant, part })
 }
 const park = () => state.houses.map(house => (house.id === state.house ? parked() : house))
 /** Nothing was answered yet about a new house, and it has no name: there is nothing of the visitor in it. */
@@ -48,7 +48,7 @@ export function show(id: number) {
   put(house)
 }
 function put(house: House) {
-  const { id, inputs, files, run, start, trial, variants, variant } = house
+  const { id, inputs, files, run, start, trial, variants, variant, part } = house
   stop()
   state.houses = state.houses.flatMap(item =>
     item.id === id ? [{ ...item, used: Date.now() }] : isBlank(item) ? [] : [item]
@@ -63,6 +63,7 @@ function put(house: House) {
     trial: trial && { ...trial, stage: run ? 'done' : 'run' },
     variants,
     variant,
+    part,
     comparing: false,
     broken: undefined,
     away: undefined,
@@ -197,7 +198,7 @@ export function accept() {
 }
 /** Houses as they were before a step, or after it, with the one that was on screen then. */
 export function restore(turned: readonly { id: number; house: House | undefined }[], screen: number) {
-  const { house: was, run, describing, comparing, view, panel } = state,
+  const { house: was, run, describing, comparing, view, panel, part } = state,
     back = new Map(turned.map(({ id, house }) => [id, house])),
     kept = park().flatMap(house => (back.has(house.id) ? (back.get(house.id) ?? []) : house)),
     come = turned.flatMap(({ id, house }) => (house && !kept.some(item => item.id === id) ? [house] : [])),
@@ -212,7 +213,7 @@ export function restore(turned: readonly { id: number; house: House | undefined 
   // The picture that is there stays until the year of the same house is known again.
   const there = next.id === was
   put({ ...next, run: recall(next.inputs) || (there ? run : undefined) })
-  if (there) Object.assign(state, { describing, comparing, view, panel })
+  if (there) Object.assign(state, { describing, comparing, view, panel, part })
 }
 /** The visitor names a house. Without a name it has the one it came with. */
 export function rename(id: number, given: string) {

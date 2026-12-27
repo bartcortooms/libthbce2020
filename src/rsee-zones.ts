@@ -55,17 +55,19 @@ function placesOf(input: XmlNode, building: XmlNode, zones: readonly XmlNode[], 
 function envelopeOf(envelope: RseeImport, place: number, index: string | undefined): RseeImport {
   const { declaration, report } = envelope, { building, bbio } = declaration
   if (building.zones.length === 1) return envelope
-  const zone = building.zones[place]!, [group] = zone.groups, groupId = group!.id, { envelope: surfaces } = building, id = `${declaration.id}-zone-${place + 1}`
-  const own = <T extends { groupId?: string }>(items: readonly T[]) => items.filter(item => item.groupId === groupId)
-  const start = `bbio.initialHumidity[${place}]`
+  const zone = building.zones[place]!, groupIds = zone.groups.map(group => group.id), { envelope: surfaces } = building, id = `${declaration.id}-zone-${place + 1}`
+  const own = <T extends { groupId?: string }>(items: readonly T[]) => items.filter(item => groupIds.includes(item.groupId!))
+  const { initialHumidity: starts = [], sharedZoneBbio = [], ...rest } = bbio, airs = [sharedZoneBbio].flat(), air = airs.findIndex(({ zoneId }) => zoneId === zone.id)
+  // The path of its starting humidity, in the declaration of the building and in its own.
+  const [start, first] = air < 0 ? [`bbio.initialHumidity[${starts.findIndex(item => groupIds.includes(item.groupId))}]`, 'bbio.initialHumidity[0]'] : [`bbio.sharedZoneBbio[${air}]`, 'bbio.sharedZoneBbio']
   const zoned = {
     ...declaration, id,
-    assumptions: declaration.assumptions.filter(({ inputPath }) => !inputPath.startsWith('bbio.initialHumidity') || inputPath.startsWith(start))
-      .map(item => ({ ...item, inputPath: item.inputPath.replace(start, 'bbio.initialHumidity[0]') })),
-    building: { ...building, zones: [zone], regulatoryReferenceSurface: { ...building.regulatoryReferenceSurface, value: group!.area },
+    assumptions: declaration.assumptions.filter(({ inputPath }) => !/^bbio\.(initialHumidity|sharedZoneBbio)/.test(inputPath) || inputPath.startsWith(start))
+      .map(item => ({ ...item, inputPath: item.inputPath.replace(start, first) })),
+    building: { ...building, zones: [zone], regulatoryReferenceSurface: { ...building.regulatoryReferenceSurface, value: zone.groups.reduce((sum, { area }) => sum + area, 0) },
       envelope: { ...surfaces, walls: own(surfaces.walls), windows: own(surfaces.windows), floors: own(surfaces.floors), roofs: own(surfaces.roofs),
-        linearThermalBridges: surfaces.linearThermalBridges.filter(({ groupIds }) => (groupIds as readonly string[]).includes(groupId)) } },
-    bbio: { ...bbio, initialHumidity: bbio.initialHumidity?.filter(item => item.groupId === groupId) }
+        linearThermalBridges: surfaces.linearThermalBridges.filter(({ groupIds }) => (groupIds as readonly string[]).some(named => own([{ groupId: named }]).length > 0)) } },
+    bbio: { ...rest, ...(air < 0 ? { initialHumidity: own(starts) } : { sharedZoneBbio: airs[air] }) }
   } as unknown as BioclimaticDeclaration
   const { fileResults, ...said } = report, printed = resultsOf(fileResults, place, index)
   return { declaration: globalThis.structuredClone(zoned), report: { ...said, building: { ...said.building, dwellings: zone.dwellingInfo!.numberOfDwellings }, ...(printed ? { fileResults: printed } : {}) } }
@@ -85,12 +87,10 @@ function resultsOf(whole: RseeFileResults | undefined, place: number, index: str
  */
 export function importRseeZones(xml: string, options: RseeEnergyOptions = {}): RseeZonesImport {
   const { permitDepositDate, ...shared } = options, envelope = importRsee(xml, shared)
-  if (envelope.declaration.building.zones.length === 1) {
-    // One zone with several groups has no study of its own for DH or Cep.
-    const blockers = dividedInto(envelope), nothing = { mapped: [], approximated: [] }
-    if (blockers) return { envelope, zones: [{ summer: { envelope, ...nothing, blockers }, ...nothing, blockers }] }
-  }
   const ledger = new Ledger(), source = readStudy(xml, ledger), node = source.buildings[envelope.report.building.position]!, nodes = zonesOf(ledger, node)
+  // A zone with several groups has no study of its own for DH or Cep. Nor has the zone beside it, because a machine may serve both.
+  const blockers = dividedInto(envelope)?.filter(({ code }) => code === 'SEVERAL_GROUPS'), nothing = { mapped: [], approximated: [] }
+  if (blockers?.length) return { envelope, zones: nodes.map((zone, i) => ({ summer: { envelope: envelopeOf(envelope, i, ledger.text(zone, 'Index')), ...nothing, blockers }, ...nothing, blockers })) }
   const { building, id } = envelope.declaration, permit = permitOf(ledger, source.simulation, permitDepositDate)
   const places = placesOf(source.input, node, nodes, ledger, id)
   const zones = new Map(nodes.map((zone, i) => [places[i]!.records.number(zone, 'Index') ?? i + 1, building.zones[i]!])) as unknown as EnergyPlace['zones']
