@@ -74,6 +74,8 @@ Object.assign(type, {
 
 **With set times** (`gpmClockType: 2`), give a day for each season in `gpmDaySchedule`, for example `{ winter: { startHour: 8, endHour: 20 }, mid: …, summer: … }`. This day runs from 8:00 to 20:00, legal time. The times go from 1 to 24, and a day that ends before it starts is always night ([AMB-158](choices-comfort.md#automatic-shutters-and-roller-blinds)).
 
+**The clock is for the control only.** People at home overrule it on a part of the windows, an eighth in a house. For that part it is night when no light falls on the window, whatever the clock says ([AMB-219](choices-envelope.md)).
+
 **Limits that are never reached do not keep the shutter open.** In summer Figure 44 closes it by day to 75 % when nobody is at home, and at night to 50 % or more. Outside summer it is closed at night.
 
 **To follow a shutter by the hour**, ask for `hours` and read `hours.comfort`. Each row has `bays[i].shade.rprot`, the closed share of that window, and `previousDayMaxOperativeC`, the highest temperature in the rooms on the day before. From 26.5 °C that second value makes people close more (§5.9.3.6). It is a temperature indoors, not outdoors.

@@ -10,6 +10,7 @@ Each version says what it changes in **calculated results** and in **declaration
 - **Cep of homes with such water heaters in a study file.** `importRseeEnergy` reads them, also beside other ventilation units: a machine takes the air of its own unit. It refused both before. (AMB-213, part of [#262](https://github.com/bartcortooms/libthbce2020/issues/262))
 - **Heating and water heaters with another connection to the pipes in a study file** are read. Only the connection of what heats the rooms has an effect. They were refused before. (AMB-214)
 - **Homes in several thermal groups of one zone in a study file** can be opened for Bbio. `importRsee` reads each group with its own temperatures, and the groups share the air of the zone. A group that the file marks as the Hall is used as such. They were refused before. DH and Cep of such homes are not read yet. (AMB-215, part of [#259](https://github.com/bartcortooms/libthbce2020/issues/259))
+- **Automatic shutters, roller blinds and Venetian blinds without a clock, or with set times.** On the part of the windows where people overrule the control, night is now when no light falls on the window, and no longer what the clock of the control says. On the example house with automatic shutters without a clock, Bbio goes from 79.8 to 79.5 and Cep from 181.3 to 181.0, and DH stays the same. With a twilight clock nothing changes. (AMB-219)
 - Bbio, DH and Cep take less time, with the same results.
 
 ### Declarations and interface
