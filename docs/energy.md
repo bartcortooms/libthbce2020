@@ -54,8 +54,8 @@ The table starts from the Bbio need and replaces one condition after the other b
 
 | Condition that changes | H2b, year | H2b, night | H3, year | H3, night | Prescribed on |
 | --- | ---: | ---: | ---: | ---: | --- |
-| Cooling need in the Bbio | 678 | 3 | 2,322 | 48 | |
-| Windows stay shut in the cooling season. In the Bbio they open when that helps | +1,031 | +21 | +1,573 | +62 | p. 255, pp. 262–263, Annexe II p. 21 |
+| Cooling need in the Bbio | 695 | 3 | 2,345 | 48 | |
+| Windows stay shut in the cooling season. In the Bbio they open when that helps | +1,014 | +21 | +1,550 | +62 | p. 255, pp. 262–263, Annexe II p. 21 |
 | The machine aims at 24.2 °C, because 1.8 °C is taken off for uneven and imprecise control. The Bbio takes off nothing | +479 | +24 | +752 | +89 | p. 513, p. 518 (Table 87), p. 521 (Eq. 800) |
 | The hot-water tank and pipes warm the rooms | +185 | +13 | +270 | +41 | pp. 1333–1339, Annexe II p. 93 |
 | 95 % of the cold goes to the air, not 50 % | −68 | +106 | −93 | +248 | p. 513, p. 517 (Table 86) |
@@ -68,7 +68,7 @@ The table starts from the Bbio need and replaces one condition after the other b
 
 With every condition of the table set to its Bbio value, the Th-C calculation gives the Bbio need again. Sun, internal gains, walls, thermal bridges and occupancy therefore add nothing to the difference. Rounded steps may miss a total by 1.
 
-The order of the steps matters, since the conditions act on each other. Over all possible orders, shutting the windows adds between 557 and 1,163 kWh in H2b and between 846 and 1,760 in H3. The lower target adds between 466 and 915, and between 748 and 1,464. They are the two largest causes on average in both zones.
+The order of the steps matters, since the conditions act on each other. Over all possible orders, shutting the windows adds between 557 and 1,163 kWh in H2b and between 846 and 1,760 in H3. The lower target adds between 466 and 915, and between 748 and 1,464. They are the two largest causes on average in both zones. These ranges are from version 0.10.0, whose windows opened 1 °C earlier ([AMB-217](choices-comfort.md)). That moved the first two rows of the table by about 20 kWh, and no other.
 
 **Why at night?** The rooms are calculated as if the machine could always give enough cold (p. 523). A demand above its real power is carried to the next hours. On a hot day a 3 kW machine is still catching up after 22:00. This changes when the cold is delivered, not how much over the year. Most of the night demand itself falls before midnight, when the walls are still warm and the windows stay shut.
 
