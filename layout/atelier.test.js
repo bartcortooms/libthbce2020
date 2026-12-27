@@ -1561,6 +1561,7 @@ describe('A study that the visitor received', () => {
         await calculated(page)
         await choose(page, 'future', 2)
         expect(await changes.allInnerTexts(), name).toEqual(warmer)
+        if (await page.locator('#aside .back:visible').count()) await page.locator('#aside .back').first().click()
         await act()
         await past(page)
         await calculated(page)
