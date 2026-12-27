@@ -10,6 +10,7 @@ import { getRegulatoryUsageDefinition, referenceSurfaceSumAllowance,
 import { BBIO_COEFFICIENTS, type BbioComponents, type BbioResult } from '../indicators/bbio/types.js';
 import { kilowattHoursPerSquareMeter, squareMeters, wattHours, type SquareMeters, type WattHours } from '../utils/units.js';
 import { LEDGER_MONTH_HOURS, monthOfHour } from './ledger/energy-ledger.js';
+import { sharedZonesOf } from './shared-zone-bbio.js';
 import type { SharedZoneBbioReportingRole } from './shared-zone-bbio.js';
 
 export interface GroupHourBbioNeeds {
@@ -31,7 +32,7 @@ export interface BbioNeedsHistory {
     /** Distinct actual successful-step durations, not durations inferred from index counts. */
     readonly stepDurationsSeconds: readonly number[];
     /** Detached selected topology, captured after runtime validation; absence exempts no Hall. */
-    readonly sharedZoneBbio?: SharedZoneBbioReportingRole;
+    readonly sharedZoneBbio?: SharedZoneBbioReportingRole | readonly SharedZoneBbioReportingRole[];
     /** REAL zone for SHAB checks. A Hall exemption also requires its exact group identity. */
     readonly realHallZoneId?: string;
     readonly distinctHours: number;
@@ -86,7 +87,7 @@ export class BbioNeedsOutputError extends Error {
 
 /** Actual consumers declare an expected role, including explicit unselected/undefined. */
 export interface BbioNeedsExpectedRoles {
-  readonly sharedZoneBbio: SharedZoneBbioReportingRole | undefined;
+  readonly sharedZoneBbio: SharedZoneBbioReportingRole | readonly SharedZoneBbioReportingRole[] | undefined;
 }
 
 function requireValue(condition: unknown, message: string): asserts condition {
@@ -117,11 +118,11 @@ export class BbioNeedsAccumulator {
   private readonly monthHours = new Array<number>(12).fill(0);
   private repeatedHour = false;
   private unretainedCheckpointHistory = false;
-  private readonly sharedZoneBbio: SharedZoneBbioReportingRole | undefined;
+  private readonly sharedZoneBbio: SharedZoneBbioReportingRole | readonly SharedZoneBbioReportingRole[] | undefined;
 
-  constructor(building: Building, sharedZoneBbio?: SharedZoneBbioReportingRole) {
+  constructor(building: Building, sharedZoneBbio?: SharedZoneBbioReportingRole | readonly SharedZoneBbioReportingRole[]) {
     // Capture the validated reporting role independently of subsequent caller changes.
-    this.sharedZoneBbio = sharedZoneBbio === undefined ? undefined : { ...sharedZoneBbio };
+    this.sharedZoneBbio = globalThis.structuredClone(sharedZoneBbio);
     const zones = new Set<string>();
     for (const zone of building.zones) {
       requireValue(typeof zone.id === 'string' && zone.id.trim() !== '' && !zones.has(zone.id), 'source zones require unique nonempty identities.');
@@ -158,10 +159,11 @@ export class BbioNeedsAccumulator {
   }
 
   result(): BbioNeedsHistory {
+    const halls = realHallZones(sharedZonesOf(this.sharedZoneBbio));
     return {
       coverage: { monthHours: [...this.monthHours], stepDurationsSeconds: [...this.stepDurationsSeconds], distinctHours: this.seen.size,
-        ...(this.sharedZoneBbio === undefined ? {} : { sharedZoneBbio: { ...this.sharedZoneBbio } }),
-        ...(this.sharedZoneBbio?.hall === 'REAL' ? { realHallZoneId: this.sharedZoneBbio.zoneId } : {}),
+        ...(this.sharedZoneBbio === undefined ? {} : { sharedZoneBbio: globalThis.structuredClone(this.sharedZoneBbio) }),
+        ...(halls.length === 1 ? { realHallZoneId: halls[0] } : {}),
         repeatedHour: this.repeatedHour, unretainedCheckpointHistory: this.unretainedCheckpointHistory },
       groups: [...this.rows.values()].map(row => ({ ...row, monthly: row.monthly.map(month => ({ ...month })) })),
     };
@@ -169,11 +171,15 @@ export class BbioNeedsAccumulator {
 }
 
 /** AMB-079 / Eqs2377–2378: explicit partition, with sole-child inheritance only. */
-export function resolveBbioGroupReferenceSurfaces(building: Building, realHallZoneId?: string): Map<string, GroupRegulatoryReferenceSurface> {
+/** The zones whose Hall is one of their groups. */
+export const realHallZones = (zones: readonly SharedZoneBbioReportingRole[]): readonly string[] =>
+  zones.filter(({ hall }) => hall === 'REAL').map(({ zoneId }) => zoneId);
+
+export function resolveBbioGroupReferenceSurfaces(building: Building, realHallZoneIds: readonly string[] = []): Map<string, GroupRegulatoryReferenceSurface> {
   const parent = resolveBuildingRegulatoryReferenceSurface(building).surface;
   const groups = building.zones.flatMap(zone => zone.groups.map(group => ({ zone, group })));
   requireValue(groups.length > 0, 'a reference partition requires actual groups.');
-  requireValue(realHallZoneId === undefined || building.zones.some(zone => zone.id === realHallZoneId),
+  requireValue(realHallZoneIds.every(id => building.zones.some(zone => zone.id === id)),
     'the selected REAL Hall reporting zone must be an actual source owner.');
   const result = new Map<string, GroupRegulatoryReferenceSurface>();
   const zoneIds = new Set<string>();
@@ -194,7 +200,7 @@ export function resolveBbioGroupReferenceSurfaces(building: Building, realHallZo
     requireValue(surface.basis === basis, `group '${group.id}' requires ${basis} for its actual usage.`);
     // REQ-007: in a private REAL zone, both fields declare the same group's
     // SHAB. They must match exactly even if the zone totals already agree.
-    if (zone.id === realHallZoneId) requireValue(surface.basis === 'SHAB' && surface.value === group.area,
+    if (realHallZoneIds.includes(zone.id)) requireValue(surface.basis === 'SHAB' && surface.value === group.area,
       `REAL group '${group.id}' reporting SHAB must equal that same owner's authored group.area SHAB (${group.area} m²).`);
     total += surface.value;
     result.set(group.id, surface);
@@ -260,15 +266,14 @@ function finishOutput(surface: SquareMeters, monthly: readonly BbioNeedsPeriod[]
 }
 
 /** Validate reporting ownership, without reconstructing a role from physical properties. */
-function reportingRole(role: SharedZoneBbioReportingRole | undefined, building: Building, label: string): SharedZoneBbioReportingRole | undefined {
-  if (role === undefined) return undefined;
+function reportingRole(role: SharedZoneBbioReportingRole, building: Building, label: string): SharedZoneBbioReportingRole {
   requireValue(role !== null && typeof role === 'object' && !Array.isArray(role) &&
     Object.keys(role).every(key => ['zoneId', 'hall', 'hallGroupId'].includes(key)) &&
     typeof role.zoneId === 'string' && role.zoneId.trim() !== '' &&
     (role.hall === 'NONE' || role.hall === 'FICTITIOUS' || role.hall === 'REAL'),
   `${label} shared-zone role requires an explicit Hall kind and source-zone identity.`);
   const zone = building.zones.find(candidate => candidate.id === role.zoneId);
-  requireValue(building.zones.length === 1 && zone !== undefined &&
+  requireValue((building.zones.length === 1 || role.hall !== 'NONE') && zone !== undefined &&
     (zone.usage === UsageType.SINGLE_FAMILY_HOUSE || zone.usage === UsageType.COLLECTIVE_HOUSING) &&
     (role.hall === 'NONE' ? zone.groups.length === 1 : zone.groups.length >= 2),
   `${label} shared-zone role must match its complete residential source zone and supported cardinality.`);
@@ -283,13 +288,21 @@ function reportingRole(role: SharedZoneBbioReportingRole | undefined, building: 
   return role;
 }
 
-function sameReportingRole(left: SharedZoneBbioReportingRole | undefined, right: SharedZoneBbioReportingRole | undefined): boolean {
-  return left === undefined || right === undefined ? left === right
-    : left.zoneId === right.zoneId && left.hall === right.hall && left.hallGroupId === right.hallGroupId;
+/** One role for each zone with several groups. */
+function reportingRoles(roles: BbioNeedsExpectedRoles['sharedZoneBbio'], building: Building, label: string): readonly SharedZoneBbioReportingRole[] {
+  const checked = sharedZonesOf(roles).map(role => reportingRole(role, building, label));
+  requireValue(new Set(checked.map(({ zoneId }) => zoneId)).size === checked.length && !(Array.isArray(roles) && roles.length === 0),
+    `${label} shared-zone roles require one role for each zone.`);
+  return checked;
+}
+
+function sameReportingRoles(left: readonly SharedZoneBbioReportingRole[], right: readonly SharedZoneBbioReportingRole[]): boolean {
+  return left.length === right.length && left.every((role, i) =>
+    role.zoneId === right[i].zoneId && role.hall === right[i].hall && role.hallGroupId === right[i].hallGroupId);
 }
 
 /** Source-zone eligibility gates normalized publication, never raw history. */
-function requireResidentialSourceZones(building: Building, role: SharedZoneBbioReportingRole | undefined): void {
+function requireResidentialSourceZones(building: Building, roles: readonly SharedZoneBbioReportingRole[]): void {
   // Annexe II §1.3.1 / III §4.3.3 step5 collect all same-usage groups.
   // The canonical reference/owner checks already establish homogeneous usage.
   if (building.zones[0].usage === UsageType.SINGLE_FAMILY_HOUSE) {
@@ -311,7 +324,7 @@ function requireResidentialSourceZones(building: Building, role: SharedZoneBbioR
     for (const group of zone.groups) {
       requireValue(typeof group.surventilationTraversant === 'boolean',
         `Collective group '${group.id}' requires explicit primitive surventilationTraversant for normalized Bbio.`);
-      const realHall = role?.hall === 'REAL' && role.zoneId === zone.id && role.hallGroupId === group.id;
+      const realHall = roles.some(role => role.hall === 'REAL' && role.zoneId === zone.id && role.hallGroupId === group.id);
       // §5.6.3.1.3 / FAQ018: winter1 requires summer-traversant dwellings AND
       // undercut doors. §5.5.3.1's actual circulation Hall is not a dwelling.
       requireValue(realHall || winter === false || group.surventilationTraversant === true,
@@ -332,19 +345,18 @@ export function normalizeBbioNeeds(history: BbioNeedsHistory | undefined, buildi
   requireValue(history !== undefined, 'actual completed monthly group Wh history is required; rerun the simulation.');
   const coverage = history.coverage;
   requireValue(coverage !== undefined && coverage !== null, 'actual owned reporting coverage is required.');
-  const recorded = reportingRole(coverage.sharedZoneBbio, building, 'Recorded');
-  requireValue(coverage.realHallZoneId === undefined ||
-    (recorded?.hall === 'REAL' && recorded.zoneId === coverage.realHallZoneId),
+  const recorded = reportingRoles(coverage.sharedZoneBbio, building, 'Recorded'), halls = realHallZones(recorded);
+  requireValue(coverage.realHallZoneId === undefined || halls.includes(coverage.realHallZoneId),
   'REAL Hall zone-only history lacks its actual owned Hall group; complete recorded role provenance is required.');
   if (expected.length === 1) {
     const context = expected[0];
     requireValue(context !== undefined && context !== null && typeof context === 'object' &&
       Object.hasOwn(context, 'sharedZoneBbio'), 'Expected reporting roles must explicitly declare the selected topology or no selection.');
-    const declared = reportingRole(context.sharedZoneBbio, building, 'Expected');
-    requireValue(sameReportingRole(recorded, declared),
+    const declared = reportingRoles(context.sharedZoneBbio, building, 'Expected');
+    requireValue(sameReportingRoles(recorded, declared),
       'Expected and recorded reporting roles must match exactly, including no selection, Hall kind, source zone and REAL Hall group.');
   }
-  const surfaces = resolveBbioGroupReferenceSurfaces(building, recorded?.hall === 'REAL' ? recorded.zoneId : undefined);
+  const surfaces = resolveBbioGroupReferenceSurfaces(building, halls);
   // ✅ Annexe II §1.4.1: « une méthode au pas de temps horaire ».
   // Actual Wh use the producer's duration; 8760 indices cannot establish it.
   requireValue(coverage !== undefined && Array.isArray(coverage.stepDurationsSeconds) &&

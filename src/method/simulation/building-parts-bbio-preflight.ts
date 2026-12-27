@@ -5,7 +5,8 @@ import {
   resolveBuildingRegulatoryReferenceSurface,
 } from '../core/building/regulatory-reference-surface.js';
 import { BbioMaxCalculator, type ResidentialBbioPartInput } from '../core/regulatory/calculators/bbio-max-calculator.js';
-import { resolveBbioGroupReferenceSurfaces } from './bbio-needs.js';
+import { sharedZonesOf } from './shared-zone-bbio.js';
+import { realHallZones, resolveBbioGroupReferenceSurfaces } from './bbio-needs.js';
 import { initialAirByGroup } from './bbio-start.js';
 import { requireOrdinaryBbioInitialHumidity } from './ordinary-bbio-moisture.js';
 import type { BbioBuildingPart, BuildingPartsBbioInput,
@@ -162,11 +163,11 @@ export function preflightBuildingPartsBbio(input: BuildingPartsBbioInput) {
     initialAirByGroup(building, part.initialization);
     if (part.sharedZoneBbio === undefined && building.zones.every(zone =>
       zone.usage === UsageType.SINGLE_FAMILY_HOUSE || zone.usage === UsageType.COLLECTIVE_HOUSING)) {
-      requireOrdinaryBbioInitialHumidity(building, part.initialHumidity);
+      requireOrdinaryBbioInitialHumidity(building.zones, part.initialHumidity);
     }
     const reference = resolveBuildingRegulatoryReferenceSurface(building);
     resolveBbioGroupReferenceSurfaces(building,
-      part.sharedZoneBbio?.hall === 'REAL' ? part.sharedZoneBbio.zoneId : undefined);
+      realHallZones(sharedZonesOf(part.sharedZoneBbio)));
     requireInput(
       reference.surface.scope.kind === 'building-part' &&
         reference.surface.scope.partId === part.id,

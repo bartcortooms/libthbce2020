@@ -62,9 +62,10 @@ const french: Record<string, ((building: Building) => string) | undefined> = {
       )
       .join(' ')
   ),
-  SEVERAL_GROUPS: ofZones(
-    ({ groups }) =>
-      `${groups.length} groupes, chacun avec ses températures, partagent l’air d’une zone. Elle a une seule pression intérieure, et l’air passe d’un groupe à l’autre par un hall (annexe III, § 5.5.3).`
+  SEVERAL_GROUPS: ofZones(({ groups }) =>
+    groups.length < 2
+      ? 'un seul groupe.'
+      : `${groups.length} groupes, chacun avec ses températures, partagent l’air d’une zone. Elle a une seule pression intérieure, et l’air passe d’un groupe à l’autre par un hall (annexe III, § 5.5.3).`
   ),
   HALL_GROUP: () =>
     'Un groupe est marqué dans le fichier comme le hall de la zone, et l’air des autres groupes passe par lui. Le texte parle d’un espace de circulation (annexe III, § 5.5.3.1). Si ce groupe contient des logements, c’est peut-être une erreur de l’étude (AMB-215).',
@@ -168,8 +169,8 @@ const french: Record<string, ((building: Building) => string) | undefined> = {
 
 const only = () =>
   L(
-    'L’Atelier sait lire une maison ou des logements collectifs décrits en une seule zone. Il lit aussi deux zones de logements collectifs, si l’air traverse les logements d’une seule en hiver et si chacune a un seul groupe.',
-    'The Atelier can read a house or flats that are described as a single zone. It also reads two zones of flats, if air crosses the flats of only one of them in winter and each has a single group.'
+    'L’Atelier sait lire une maison ou des logements collectifs décrits en une seule zone. Il lit aussi deux zones de logements collectifs, si l’air traverse les logements d’une seule en hiver.',
+    'The Atelier can read a house or flats that are described as a single zone. It also reads two zones of flats, if air crosses the flats of only one of them in winter.'
   )
 type Refusal = () => [short: string, sentence: string]
 /** Why a building of a study cannot be opened: in a few words beside its row, and as the first sentence of a refusal. */
@@ -183,13 +184,6 @@ const refusals: Record<string, Refusal | undefined> = {
     L(
       'Le fichier partage ce bâtiment en plusieurs zones, chacune avec son calcul.',
       'The file divides this building into several zones, each with its own calculation.'
-    )
-  ],
-  SEVERAL_GROUPS: () => [
-    L('décrit en plusieurs groupes', 'described as several groups'),
-    L(
-      'Le fichier partage ce bâtiment en plusieurs groupes de pièces, chacun avec ses températures.',
-      'The file divides this building into several groups of rooms, each with its own temperatures.'
     )
   ]
 }

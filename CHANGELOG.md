@@ -10,12 +10,13 @@ Each version says what it changes in **calculated results** and in **declaration
 - **Cep of homes with such water heaters in a study file.** `importRseeEnergy` reads them, also beside other ventilation units: a machine takes the air of its own unit. It refused both before. (AMB-213, part of [#262](https://github.com/bartcortooms/libthbce2020/issues/262))
 - **Heating and water heaters with another connection to the pipes in a study file** are read. Only the connection of what heats the rooms has an effect. They were refused before. (AMB-214)
 - **Windows that people open against the heat** start to open 1 °C later: at 24 °C indoors instead of 23 °C, outside the heating season. The equations and the figure of the text disagree here, and the library now follows the figure. On the example house Bbio rises by about 0.4 points and DH by about 5 °C·h. (AMB-217)
-- **Homes in several thermal groups of one zone in a study file** can be opened for Bbio. `importRsee` reads each group with its own temperatures, and the groups share the air of the zone. A group that the file marks as the Hall is used as such. They were refused before. DH and Cep of such homes are not read yet. (AMB-215, part of [#259](https://github.com/bartcortooms/libthbce2020/issues/259))
+- **Homes in several thermal groups of one zone in a study file** can be opened for Bbio. `importRsee` reads each group with its own temperatures, and the groups share the air of the zone. A group that the file marks as the Hall is used as such. They were refused before. So are two zones of flats of which one or both have several groups. DH and Cep of such homes are not read yet. (AMB-197, AMB-215, part of [#259](https://github.com/bartcortooms/libthbce2020/issues/259))
 - Bbio, DH and Cep take less time, with the same results.
 
 ### Declarations and interface
 
-- `importRsee` has two new notes, `SEVERAL_GROUPS` and `HALL_GROUP`. `SEVERAL_GROUPS` is also a new blocker of `importRseeSummer`, `importRseeEnergy` and `importRseeZones`. As a refusal it now only means two zones of which one has several groups.
+- `importRsee` has two new notes, `SEVERAL_GROUPS` and `HALL_GROUP`. `SEVERAL_GROUPS` is also a new blocker of `importRseeSummer`, `importRseeEnergy` and `importRseeZones`. It is no refusal any more. A zone without a group gives `INVALID_FILE`.
+- `bbio.sharedZoneBbio` can be a list, with one entry for each zone of flats that has several groups. The result then has a list too. One entry without a list still works.
 - `extractedAir.ownUnit` in a full declaration describes the ventilation unit that feeds a water heater, when the ventilation is the sum of several units.
 - The code `EXTRACTED_AIR_SHARED` of `importRseeEnergy` is now a note in `approximated` and no longer a reason in `blockers`. `EXTRACTED_AIR_UNITS` stays for a unit whose own ducts differ in class or insulation.
 

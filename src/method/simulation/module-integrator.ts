@@ -443,7 +443,7 @@ export class ModuleIntegrator {
   private prevRouvThetaByGroup: Map<string, number> = new Map();
   private ordinaryThBOpeningHistory = new Map<string, { hour: number; ratio: number }>();
   private lastSingletonOpeningHour: number | undefined;
-  private lastSharedZoneOpeningHour: number | undefined;
+  private readonly lastSharedZoneOpeningHour = new Map<string, number>();
   // REQ-028: the physical lighting path reads per-group snapshots below.
   // Keep the separate building reporting value for the current hour only.
   private currentDaylightC2?: { hour: number; value: number };
@@ -2771,18 +2771,19 @@ export class ModuleIntegrator {
   calculateSharedZoneBbioOpenings(
     hour: number, weather: WeatherHour, temperatures: ReadonlyMap<string, NodeTemperatures>,
     authorizations: ReadonlyMap<string, { heatingAuthorized: boolean; coolingAuthorized: boolean }>,
-    collectControlTrace: boolean
+    collectControlTrace: boolean, zone: Zone = this.building.zones[0]
   ): readonly SingletonBbioOpeningResult[] {
-    const zone = this.building.zones[0];
-    if (this.mode !== CalculationMode.TH_B || this.building.zones.length !== 1 || zone.groups.length < 2 ||
+    const lastHour = this.lastSharedZoneOpeningHour.get(zone.id);
+    if (this.mode !== CalculationMode.TH_B || !this.building.zones.includes(zone) || zone.groups.length < 2 ||
         (zone.usage !== UsageType.SINGLE_FAMILY_HOUSE && zone.usage !== UsageType.COLLECTIVE_HOUSING) ||
-        hour !== (this.lastSharedZoneOpeningHour === undefined ? 0 : this.lastSharedZoneOpeningHour + 1)) {
+        hour !== (lastHour === undefined ? 0 : lastHour + 1)) {
       throw new Error('Shared-zone Bbio opening production requires one complete residential zone and contiguous actual hours from0.');
     }
     const inputs = this.prepareNaturalOpeningInputs();
     const owners = new Set<string>();
     for (const [bay, fraction] of inputs.openingFractions) {
       if (fraction === 0 || inputs.bufferedBays.has(bay) || this.solarizedBufferRuntime.ownsInterface(bay.id)) continue;
+      if (this.isElsewhere(bay.groupId, [zone])) continue;
       if (!zone.groups.some(group => group.id === bay.groupId)) throw new Error(`Opening bay '${bay.id}' has no actual source-zone group owner.`);
       owners.add(bay.groupId);
     }
@@ -2794,14 +2795,19 @@ export class ModuleIntegrator {
       }
       return { group, thermal, authorization };
     });
-    const history = this.lastSharedZoneOpeningHour === undefined ? 'FIRST_SOURCE_TRANSITION' : 'OWNED_PREDECESSOR';
+    const history = lastHour === undefined ? 'FIRST_SOURCE_TRANSITION' : 'OWNED_PREDECESSOR';
     const results = groups.map(({ group, thermal, authorization }) => ({ hour, groupId: group.id,
       ...this.calculateGroupNaturalOpening(hour, weather, zone, group, thermal, authorization, inputs, collectControlTrace, history) }));
-    this.lastSharedZoneOpeningHour = hour;
+    this.lastSharedZoneOpeningHour.set(zone.id, hour);
     return results;
   }
 
-  /** Apply each group's seasonal opening law when calculating ventilation. */
+  /** Whether the group is in a zone of the building other than these. */
+  private isElsewhere(groupId: string, zones: readonly Zone[]): boolean {
+    return this.building.zones.some(zone => !zones.includes(zone) && zone.groups.some(group => group.id === groupId));
+  }
+
+  /** Apply each group's seasonal opening law when calculating ventilation. `zones` leaves out those whose groups share their air. */
   calculateVentilation(
     hour: number,
     weather: WeatherHour,
@@ -2809,12 +2815,13 @@ export class ModuleIntegrator {
     authorizations: { heatingAuthorized: boolean; coolingAuthorized: boolean }
       | ReadonlyMap<string, { heatingAuthorized: boolean; coolingAuthorized: boolean }>,
     collectControlTrace?: boolean,
-    bbioPreviousAir?: ReadonlyMap<string, GroupAirEndpoint>
+    bbioPreviousAir?: ReadonlyMap<string, GroupAirEndpoint>,
+    zones: readonly Zone[] = this.building.zones
   ): IntegratedVentilation {
-    const ordinaryResidentialBbio = this.mode === CalculationMode.TH_B && this.building.zones.every(zone =>
+    const ordinaryResidentialBbio = this.mode === CalculationMode.TH_B && zones.every(zone =>
       zone.usage === UsageType.SINGLE_FAMILY_HOUSE || zone.usage === UsageType.COLLECTIVE_HOUSING);
     if (ordinaryResidentialBbio) {
-      const owners = this.building.zones.flatMap(zone => zone.groups.map(group => group.id));
+      const owners = zones.flatMap(zone => zone.groups.map(group => group.id));
       if (bbioPreviousAir === undefined || bbioPreviousAir.size !== owners.length || new Set(owners).size !== owners.length) {
         throw new Error('Ordinary residential Th-B ventilation requires exactly all actual owned Eq132 predecessors.');
       }
@@ -2838,9 +2845,10 @@ export class ModuleIntegrator {
     const openingOwners = new Set<string>();
     const pendingOpeningHistory = new Map<string, { hour: number; ratio: number }>();
     if (this.mode === CalculationMode.TH_B) {
-      const groupIds = new Set(this.building.zones.flatMap(zone => zone.groups.map(group => group.id)));
+      const groupIds = new Set(zones.flatMap(zone => zone.groups.map(group => group.id)));
       for (const [bay, fraction] of openingInputs.openingFractions) {
         if (fraction === 0 || openingInputs.bufferedBays.has(bay) || this.solarizedBufferRuntime.ownsInterface(bay.id)) continue;
+        if (this.isElsewhere(bay.groupId, zones)) continue;
         if (!groupIds.has(bay.groupId)) throw new Error(`Opening bay '${bay.id}' has no actual group owner.`);
         openingOwners.add(bay.groupId);
       }
@@ -2878,7 +2886,7 @@ export class ModuleIntegrator {
     // (AMB-042 Option 3), so the 7h < hlég < 23h window no longer gates it.
     const { dayOfYear, hourOfDay } = scenarioTime(hour);
 
-    for (const zone of this.building.zones) {
+    for (const zone of zones) {
       for (const group of zone.groups) {
         const seasonalAuthorization = 'get' in authorizations
           ? authorizations.get(group.id) : authorizations;
