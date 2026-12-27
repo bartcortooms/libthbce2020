@@ -10,15 +10,17 @@ const times = (text, count, share) => Array.from({ length: count }, (_, i) => sh
 /**
  * One invented house with radiators alone, or a row of `count` of them written as one zone and one group: every surface, length, volume and
  * airflow of the building that many times, a set of radiators, taps, a mouth and inlets for each home, and tanks and heaters counted.
+ * With `together` the radiators of all homes are one record, and `electric` keeps the electric emitter of the house, also as one record.
  */
-function row(count, usage = 1) {
+function row(count, usage = 1, { together = false, electric = false } = {}) {
   let xml = syntheticRsee({ buildings: [{ exact: true, energy: true, dwellings: count, usage }] })
   const each = (name, share) => { xml = replaced(xml, new RegExp(`<${name}>.*?</${name}>`, 's'), text => times(text, count, share ?? (item => item))) }
-  xml = replaced(xml, /<Emetteur><Index>2<.*?<\/Emetteur>/s, '')
-  xml = replaced(xml, /<Generation><Index>12<.*?<\/Generation>/s, '')
-  xml = replaced(xml, /<Distribution_Intergroupe_Chaud><Index>2<.*?<\/Distribution_Intergroupe_Chaud>/s, '')
+  if (electric) xml = replaced(xml, /(<Generation><Index>12<.*?)<Rdim>1</s, `$1<Rdim>${count}<`)
+  else for (const part of [/<Emetteur><Index>2<.*?<\/Emetteur>/s, /<Generation><Index>12<.*?<\/Generation>/s, /<Distribution_Intergroupe_Chaud><Index>2<.*?<\/Distribution_Intergroupe_Chaud>/s]) xml = replaced(xml, part, '')
   xml = replaced(xml, /<(SHAB|V|Ak|Ab|Ll|Qv_occ_BBIO|Pvent_base_rep|Pvent_pointe_rep)>([\d.]+)</g, (_, name, value) => `<${name}>${count * value}<`)
-  each('Emetteur', text => text.replace(/<Rat_s_ch>[\d.]+</, `<Rat_s_ch>${1 / count}<`))
+  if (together) xml = replaced(xml, /<(Lvc|Qnom_Ch|Pcirculateur_Ch)>([\d.]+)</g, (_, name, value) => `<${name}>${count * value}<`)
+  if (!together) each('Emetteur', text => text.replace(/<Rat_s_ch>[\d.]+</, `<Rat_s_ch>${1 / count}<`))
+  else if (!electric) xml = replaced(xml, '<Rat_s_ch>0.9<', '<Rat_s_ch>1<')
   each('Emetteur_ECS', text => text.replace('<Rat_em_e>1<', `<Rat_em_e>${1 / count}<`))
   if (usage === 2) xml = replaced(xml, /<Rat_em_e>/g, '<nb_lgt_gr_em_e>1</nb_lgt_gr_em_e><Rat_em_e>')
   each('Bouche_Conduit')
@@ -51,6 +53,25 @@ describe('a row of houses with the same equipment', () => {
       if (typeof value === 'number') expect(together.finalEnergy.detail.annual.electricity.consumed[use] / 1000, use).toBeCloseTo(value / 1000, 5)
   }, 120000)
 
+  it('gives each home its part of radiators that are written for all of them (AMB-199)', async () => {
+    const heating = study => study.installation.components.find(item => item.id === 'heat-pump')
+    const shared = importRseeEnergy(row(4, 1, { together: true }))
+    expect(shared.blockers).toEqual([])
+    // The record has 160 m of pipes, 2 m³/h and a pump of 100 W for four homes.
+    expect(heating(shared.declaration).hydraulic).toMatchObject({ nominalFlowM3PerHour: 0.5, groupPumpPowerW: 25, network: { heatedLengthM: 40, heatedLinearUWattsPerMK: 0.3 } })
+    expect(heating(shared.declaration)).toEqual(heating(importRseeEnergy(row(4)).declaration))
+
+    // Beside an electric emitter on a tenth of the floor of each home: 2 heaters of 1 kW for two homes.
+    const [house, two] = [1, 2].map(count => importRseeEnergy(row(count, 1, { together: true, electric: true })))
+    expect([house.blockers, two.blockers]).toEqual([[], []])
+    expect(heating(two.declaration).emitter.electric).toMatchObject({ servedAreaRatio: 0.1, generator: { nominalPower: 1000 } })
+    const [alone, both] = [await run(house.declaration), await run(two.declaration)]
+    for (const figure of ['dh', 'cep', 'cepNr']) {
+      expect(alone[figure].status, figure).toBe('computed')
+      expect(both[figure].value, figure).toBeCloseTo(alone[figure].value, 5)
+    }
+  }, 120000)
+
   it('reads one record for all homes as it reads one for each', () => {
     const summer = importRseeSummer(row(2)), ventilation = study => study.installation.components.find(item => item.id === 'ventilation')
     // A mouth for both homes together, with the flows and the ducts of both.
@@ -76,9 +97,9 @@ describe('a row of houses with the same equipment', () => {
     expect(blocked('<app_ecs>1<', '<app_ecs>9<')).toEqual(['HOT_WATER_VALUES'])
     expect(blocked('<Lvc>40<', '<Lvc>50<')).toEqual(['HEATING_EMITTERS'])
     expect(blocked(/<Rdim>2</, '<Rdim>1<')).toEqual(['HEATING_SYSTEM'])
-    // Electric emitters beside the radiators of a row.
-    const mixed = importRseeEnergy(syntheticRsee({ buildings: [{ exact: true, energy: true, dwellings: 2 }] }))
-    expect(codes(mixed.blockers)).toContain('HEATING_EMITTERS')
+    // Radiators for each home beside one electric emitter for both, and two records for three homes.
+    expect(codes(importRseeEnergy(row(2, 1, { electric: true })).blockers)).toEqual(['HEATING_EMITTERS'])
+    expect(codes(importRseeEnergy(replaced(row(3), /<Emetteur>.*?<\/Emetteur>/s, '')).blockers)).toEqual(['HEATING_EMITTERS'])
   })
 })
 
