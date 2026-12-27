@@ -36,7 +36,7 @@ python3 tests/tenders.py
 
 A missing file fails this explicit check. Running `npm run check` alone requires no tender documents. Passing the local check establishes internal consistency of the records only. It does not compare this library with the studies.
 
-That comparison exists for Bbio only. [Fifteen houses from two dossiers](rsee.md#houses-from-two-public-tender-dossiers) were imported and computed. By default their Bbio is 9 to 13 % above the public study, because the files hold no settings for the automatic shutters. With settings found by a search it is within 1.3 %. **No tender case has a comparison of Cep or DH for the same declarations in this library yet**, since the import carries no equipment. The [form of the Atelier](any-shape.md#how-close-the-form-of-the-atelier-comes-to-a-real-study) was compared with 34 buildings of these dossiers. That measures the simple description, not the calculation.
+[Fifteen houses from two dossiers](rsee.md#houses-from-two-public-tender-dossiers) were compared first, for Bbio only. By default it is 9 to 13 % above the public study, because the files hold no settings for the automatic shutters. With settings found by a search it is within 1.3 %. Later comparisons also cover DH and Cep: the [studies kept aside](#studies-kept-aside), and [a block of flats](#a-block-of-flats-predicted-first) whose prediction was written first. The [form of the Atelier](any-shape.md#how-close-the-form-of-the-atelier-comes-to-a-real-study) was compared with 34 buildings of the first two dossiers. That measures the simple description, not the calculation.
 
 For a numerical comparison, map the declarations independently of their outputs. Preserve the study edition, site, group boundaries and installation. Use the matching conventional years. Report missing inputs and unsupported systems explicitly. Compare the same groups and periods, keeping case identities and raw results private.
 
@@ -64,6 +64,36 @@ The files hold 26 buildings. Two projects are there twice, so 21 are different. 
 - **Assumed:** the permit date for every Cep, and the settings of the automatic shutters for three buildings of `rset-m`.
 
 `rset-h`, `rset-i`, `rset-m` and `rset-v` stay aside. Do not use them to look for a cause. A study whose difference then leads to a change is no longer kept aside. Say so here.
+
+### A block of flats, predicted first
+
+This is a block of flats in two zones, with a shared heat pump, a loop of hot water and ceiling fans. Air can cross the flats of the first zone and not those of the second. Before any year of it was calculated, the version of the library, the script and a written prediction were fixed. The results in the file were read only after that. The comparison was run once, on 27 December 2026.
+
+| Figure | Predicted, ours against the file | Came out | |
+| --- | --- | --- | --- |
+| Cep | within 6 % | 10 % higher | Missed |
+| Cep without the light of halls and stairs | 1 to 9 % lower | 5 % higher | Missed, wrong sign |
+| Bbio | 1 to 6 % lower | 0.3 % lower | Just missed |
+| DH | within 12 %, probably lower | 13 and 18 % higher | Missed, wrong sign |
+| DH with the two rules for the sun | within 7 % | 12 and 13 % higher | Missed |
+| Heating, electricity | 5 to 20 % lower | equal in the first zone, 4 % higher in the second | Missed |
+| Hot water, electricity | within 8 % | 8.5 and 8.1 % higher | Just missed |
+| Ventilation fans | within 3 % | first zone within it, second about 8 % lower than a rounded figure | Missed in the second |
+| Light of the rooms, pumps | within 5 and 10 % | within both | Met |
+
+**Most of the prediction failed.** This study does not confirm the DH or the Cep of such a building.
+
+What follows was **found afterwards**, with the results known. No calculation was changed. In the parts that we checked, nothing was found where the code differs from the text without a recorded reason.
+
+- **Cep.** Half of the difference is the light of halls and stairs ([AMB-182](choices-equipment.md)), which the file does not print. A quarter is the cooling that is added for a high DH. A fifth is hot water.
+- **DH: the prediction started from a mistake.** It said that the thermal bridges of this file have no orientation, so that the rule for such bridges would make DH lower here. In fact all of them have one. That rule does nothing here, and only the rules that make DH higher are left.
+- **DH: more than half of the difference is not explained.** With our four [hypotheses](comfort-comparison.md), for the sun and for windows, it is still 7 and 11 % higher here. The hours far above the comfort limit then agree. Those less than one degree above it are half as many again here in the first zone, and three quarters more in the second. None of the other studies in which we look for causes has ceiling fans, so they are the first suspect. They are read as the file gives them, and calculated as the text says. One study cannot show more.
+- **DH: an idea that did not hold.** Bridges with an orientation take the summer factor in the adaptive comfort period (Eq. 302). With the winter factor instead, the second zone comes close to its file. We tried this on 25 results of eight other studies. With the four hypotheses on, 21 of them move away from their files. So it is not a cause, and we do not offer it as a hypothesis.
+- **Hot water.** The need agrees within about 0.5 %, and so does all the heat that the heat pump makes in a year. What differs is the electricity for that heat. About half of it comes from the exchanger between heat pump and tank, whose size no text gives ([AMB-060](choices-equipment.md)): without it, hot water is 3 to 4 % higher here. Here the water that comes back from the loop can start the heat pump, and in the file it seems that it cannot, because it prints many hours without any load. The text leaves this open too. Without both, about 2 % is left.
+- **Heating.** For the whole building the heat agrees within 1 % and its electricity within 2 %. The heat is 3 % lower here in the first zone and 3 % higher in the second, which we cannot explain. The missing [air between storeys](#air-between-storeys) weighs less in this year than was expected.
+- **The Bbio is close by chance.** Its heating need is about 6 % lower here and its cooling need about 27 % higher. Two hypotheses that are older than this file explain most of it. With air between storeys the heating need is within 0.1 % in both zones. With windows that can open all year the cooling need is 1 to 3 % lower here. They were tried one at a time.
+
+This study is now used to look for causes, so it no longer counts as unseen.
 
 ## Imported study files
 
