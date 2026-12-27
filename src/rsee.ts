@@ -18,7 +18,7 @@ import { child as outputChild, childrenOf as outputChildren, parseXml, sliceElem
 export type { RseeCoverage, RseeDifference, RseeDirection, RseeEffect, RseeNeed, RseeNote, RseeUnrecognised, RseeVerdict } from './rsee-account.js'
 
 export type RseeRefusal = 'NOT_A_STUDY' | 'UNSUPPORTED_VERSION' | 'CHOOSE_A_BUILDING' | 'NOT_A_HOUSE' | 'SEVERAL_ZONES' |
-  'SEVERAL_GROUPS' | 'UNSUPPORTED_ELEMENT' | 'INVALID_FILE'
+  'UNSUPPORTED_ELEMENT' | 'INVALID_FILE'
 
 /** The file cannot be imported. `code` is stable; `message` explains in English. */
 export class RseeImportError extends Error {
@@ -294,8 +294,7 @@ function describe(ledger: Ledger, building: XmlNode, position: number): RseeBuil
       '. Only housing is imported: single-family houses (usage 1) and flats (usage 2).' }
       : zones.length !== 1 && !(zones.length === 2 && usages.every(usage => usage === 2)) ? { code: 'SEVERAL_ZONES', message: label + ' has ' + zones.length +
         ' zones. One zone is imported, or two zones of flats.' }
-        : zones.some(zone => { const count = groupsOf(ledger, zone).length; return count < 1 || (count > 1 && zones.length > 1) }) ? { code: 'SEVERAL_GROUPS', message: label + ' has ' + groups.length + ' thermal groups' +
-          (zones.length > 1 ? ' in ' + zones.length + ' zones. One group is imported in each of two zones.' : '. It needs one at least.') }
+        : zones.some(zone => groupsOf(ledger, zone).length === 0) ? { code: 'INVALID_FILE', message: label + ' has a zone without a thermal group.' }
           : homes.some(count => !Number.isInteger(count) || count < 1) ? { code: 'INVALID_FILE', message: label +
             ' does not say how many dwellings it has (Zone/NB_logement), which its occupancy depends on.' }
             : undefined
@@ -520,7 +519,7 @@ function importBuilding(source: Source, ledger: Ledger, summary: RseeBuilding, o
       initial.humidityKgPerKg * 1000 + ' g of water per kg, at the end of hour zero.')
   }
 
-  const shared = zones.some(({ sharedAir }) => sharedAir)
+  const starts = startsOf(zones, initial.humidityKgPerKg)
   const building = {
     id: id + '-part', name: id,
     location: { climateZone, altitude, latitude: site.latitude, longitude: site.longitude, timeZone, department: departmentCode },
@@ -543,10 +542,10 @@ function importBuilding(source: Source, ledger: Ledger, summary: RseeBuilding, o
         description: 'Illuminance and temperature limits of automatically managed protections. The study file does not hold them and the method gives them no conventional value.' }] : []),
       { inputPath: 'bbio.initialization.fixed.mass', basis: 'CALLER_ASSUMPTION',
         source: options.initial ? 'Starting state supplied to the importer' : 'Importer default', description: 'Initial Th-B condition at the end of hour zero.' },
-      ...zones.flatMap(({ groupIds }) => groupIds).map((_, i) => ({ inputPath: `bbio.${shared ? 'sharedZoneBbio.' : ''}initialHumidity[${i}].humidity`, basis: 'CALLER_ASSUMPTION',
+      ...starts.paths.map(inputPath => ({ inputPath, basis: 'CALLER_ASSUMPTION',
         source: options.initial ? 'Starting state supplied to the importer' : 'Importer default', description: 'Initial Th-B condition at the end of hour zero.' }))
     ],
-    bbio: { initialization: { mode: 'fixed', fixed: { air: 'setpoint', mass: initial.massC } }, ...startsOf(zones, initial.humidityKgPerKg) }
+    bbio: { initialization: { mode: 'fixed', fixed: { air: 'setpoint', mass: initial.massC } }, ...starts.declared }
   } as unknown as BioclimaticDeclaration
 
   const fileResults = resultsOf(source.results, textOf(node, 'Index'), position)
@@ -571,11 +570,14 @@ interface ZoneContext {
 }
 
 type ImportedZone = ReturnType<typeof importZone>
-/** The starting humidity of every group. Groups that share the air of a zone have theirs with the declaration of that air. */
+/** The starting humidity of every group. Groups that share the air of a zone have theirs with the declaration of that air: one for a single zone, else a list. */
 function startsOf(zones: readonly ImportedZone[], humidity: number) {
-  const starts = zones.flatMap(({ groupIds }) => groupIds).map(groupId => ({ groupId, endHour: 0, humidity }))
-  const [shared] = zones.flatMap(({ sharedAir }) => sharedAir ?? [])
-  return shared ? { sharedZoneBbio: { ...shared, initialHumidity: starts } } : { initialHumidity: starts }
+  const of = (own: readonly ImportedZone[]) => own.flatMap(({ groupIds }) => groupIds).map(groupId => ({ groupId, endHour: 0, humidity }))
+  const shared = zones.filter(({ sharedAir }) => sharedAir), starts = of(zones.filter(({ sharedAir }) => !sharedAir))
+  const airs = shared.map(zone => ({ ...zone.sharedAir!, initialHumidity: of([zone]) })), list = zones.length > 1
+  const paths = [...starts.map((_, i) => `bbio.initialHumidity[${i}].humidity`),
+    ...airs.flatMap((air, z) => air.initialHumidity.map((_, i) => `bbio.sharedZoneBbio${list ? `[${z}]` : ''}.initialHumidity[${i}].humidity`))]
+  return { paths, declared: { ...(starts.length ? { initialHumidity: starts } : {}), ...(airs.length ? { sharedZoneBbio: list ? airs : airs[0] } : {}) } }
 }
 
 /** The one zone of a building, or its two zones of flats (AMB-197). Their surfaces go to the envelope of the building. */

@@ -6,10 +6,10 @@ import { routeBbioGains } from './bbio-gains.js';
 import { BbioLedger } from './bbio-ledger.js';
 import { initialAirByGroup } from './bbio-start.js';
 import type { BbioBayHour, BbioGroupHour, BbioTemperatures } from './bbio-hour.js';
-import { BbioNeedsAccumulator, BbioNeedsOutputError, reportBbioNeeds, resolveBbioGroupReferenceSurfaces,
+import { BbioNeedsAccumulator, BbioNeedsOutputError, realHallZones, reportBbioNeeds, resolveBbioGroupReferenceSurfaces,
   type GroupHourBbioNeeds } from './bbio-needs.js';
 import {
-  celsius, getRawValue, hours, joulesPerKelvin, powerTimeToEnergy, seconds, watts,
+  celsius, getRawValue, hours, joulesPerKelvin, powerTimeToEnergy, seconds, watts, wattsPerKelvin,
 } from '../utils/units.js';
 import {
   type SimulationConfig, type SimulationResults, type HourlyResults, type NodeTemperatures,
@@ -49,7 +49,7 @@ import {
 } from '../core/internal-gains/conventional-scenario.js';
 import { saisonGpmFromSeasonType } from '../core/solar/gpm-control.js';
 import { ModuleIntegrator, type SolarGainResult } from './module-integrator.js';
-import { SharedZoneBbioRuntime } from './shared-zone-bbio.js';
+import { asDeclared, SharedZoneBbioInputError, SharedZoneBbioRuntime, sharedZonesOf, type SharedZoneBbioHour } from './shared-zone-bbio.js';
 import { usesBbioRule } from './bbio-comparison.js';
 import { OrdinaryBbioMoistureRuntime, OrdinaryBbioHumidityInputError } from './ordinary-bbio-moisture.js';
 import { IndicativeAirflowAccumulator, captureGroupIndicativeAirflow,
@@ -166,9 +166,19 @@ export class AnnualSimulation {
   }
 }
 
+type AirRenewal = Parameters<BbioAnnualTotals['recordAnnualVentilation']>[0];
+/** The air renewal of the building is the sum of that of its zones. */
+function airRenewalOf(parts: readonly AirRenewal[]): AirRenewal {
+  if (parts.length === 1) return parts[0];
+  const sum = (key: keyof AirRenewal) => wattsPerKelvin(parts.reduce((total, part) => total + (part[key] ?? Number.NaN), 0));
+  return { totalHourlyAirRenewalCoefficient: sum('totalHourlyAirRenewalCoefficient'), totalConventionalBbioHventCoefficient: sum('totalConventionalBbioHventCoefficient') };
+}
+
 /** All mutable state belongs to this single, contiguous run. */
 class BbioRun {
-  private readonly sharedZoneBbio: SharedZoneBbioRuntime | undefined;
+  /** The zones whose groups share their air. The other zones have one group each. */
+  private readonly sharedZones: readonly SharedZoneBbioRuntime[];
+  private readonly ordinaryZones: readonly Zone[];
   private readonly ordinaryBbioMoisture: OrdinaryBbioMoistureRuntime | undefined;
   private readonly moduleIntegrator: ModuleIntegrator;
   private readonly groups = new Map<string, GroupSimulationData>();
@@ -204,26 +214,27 @@ class BbioRun {
     this.thermalGroupIds = new Set(starts.keys());
     // AMB-039: every residential group owns its endHour0 water. Selected
     // topologies carry their own starts, independent of fixed temperatures.
-    if (sharedZoneBbio !== undefined) {
-      if (initialHumidity !== undefined) {
-        throw new OrdinaryBbioHumidityInputError('Selected Bbio owns its starts inside sharedZoneBbio.initialHumidity.');
-      }
-      this.sharedZoneBbio = new SharedZoneBbioRuntime(building, sharedZoneBbio, usesBbioRule(config.comparisonProfile, 'AIR_BETWEEN_STOREYS'));
-    } else {
-      if (building.zones.some(zone => zone.groups.length > 1)) {
-        throw new Error('Multiple thermal groups in one zone require an explicit sharedZoneBbio declaration.');
-      }
-      if (building.zones.every(zone => zone.usage === UsageType.SINGLE_FAMILY_HOUSE ||
-          zone.usage === UsageType.COLLECTIVE_HOUSING)) {
-        this.ordinaryBbioMoisture = new OrdinaryBbioMoistureRuntime(building, initialHumidity);
-      }
+    this.sharedZones = sharedZonesOf(sharedZoneBbio).map(shared =>
+      new SharedZoneBbioRuntime(building, shared, usesBbioRule(config.comparisonProfile, 'AIR_BETWEEN_STOREYS')));
+    const sharedIds = new Set(this.sharedZones.map(({ zone }) => zone.id));
+    if (sharedIds.size !== this.sharedZones.length) throw new SharedZoneBbioInputError('Shared-zone Bbio: declare each zone once.');
+    const ordinary = this.ordinaryZones = building.zones.filter(zone => !sharedIds.has(zone.id));
+    if (ordinary.length === 0 && initialHumidity !== undefined) {
+      throw new OrdinaryBbioHumidityInputError('Selected Bbio owns its starts inside sharedZoneBbio.initialHumidity.');
+    }
+    if (ordinary.some(zone => zone.groups.length > 1)) {
+      throw new Error('Multiple thermal groups in one zone require an explicit sharedZoneBbio declaration.');
+    }
+    if (ordinary.length > 0 && ordinary.every(zone => zone.usage === UsageType.SINGLE_FAMILY_HOUSE ||
+        zone.usage === UsageType.COLLECTIVE_HOUSING)) {
+      this.ordinaryBbioMoisture = new OrdinaryBbioMoistureRuntime(ordinary, initialHumidity);
     }
 
     const owners = building.zones.flatMap(zone =>
       zone.groups.map(group => ({ groupId: group.id, zoneId: zone.id })));
     this.winterEnvelopeLosses = new WinterEnvelopeLossAccumulator(owners);
     this.indicativeAirflow = new IndicativeAirflowAccumulator(owners);
-    this.bbioNeeds = new BbioNeedsAccumulator(building, this.sharedZoneBbio?.reportingRole());
+    this.bbioNeeds = new BbioNeedsAccumulator(building, this.reportingRoles());
     this.totals = new BbioAnnualTotals(resolveBuildingScenarioUsage(building.zones));
     this.moduleIntegrator = new ModuleIntegrator(building, config.climateData, config.ventilationConfig, undefined, undefined,
       config.comparisonProfile);
@@ -249,6 +260,10 @@ class BbioRun {
 
     this.initializeThermalModels(starts);
     if (!this.moduleIntegrator.hasSolarizedBuffers()) this.prepareLedger();
+  }
+
+  private reportingRoles() {
+    return asDeclared(this.config.sharedZoneBbio, this.sharedZones.map(shared => shared.reportingRole()));
   }
 
   private prepareLedger(): void {
@@ -391,20 +406,19 @@ class BbioRun {
 
     const internalGains = this.moduleIntegrator.calculateInternalGains(hour);
     const collectControlTrace = this.config.diagnostics?.controlTrace === true || observeBays;
-    const groupOpenings = this.sharedZoneBbio?.hasOpeningBays === true
-      ? this.sharedZoneBbio.zone.groups.length === 1
-        ? [this.moduleIntegrator.calculateSingletonBbioOpening(hour, weather, currentTemperatures, authorizations, collectControlTrace)]
-        : this.moduleIntegrator.calculateSharedZoneBbioOpenings(hour, weather, currentTemperatures, authorizations, collectControlTrace)
-      : undefined;
-    const sharedHour = this.sharedZoneBbio?.beginHour(hour, weather, currentTemperatures, collectControlTrace, groupOpenings);
-    const ventilation = sharedHour === undefined ? this.moduleIntegrator.calculateVentilation(
+    const sharedHours = new Map(this.sharedZones.map(shared => {
+      const openings = this.sharedZoneOpenings(shared, hour, weather, currentTemperatures, authorizations, collectControlTrace);
+      return [shared.zone.id, shared.beginHour(hour, weather, currentTemperatures, collectControlTrace, openings)];
+    }));
+    const ventilation = this.ordinaryZones.length === 0 ? undefined : this.moduleIntegrator.calculateVentilation(
       hour,
       weather,
       currentTemperatures,
       authorizations,
       collectControlTrace,
-      ordinaryPreviousAir
-    ) : sharedHour.ventilation;
+      ordinaryPreviousAir,
+      this.ordinaryZones
+    );
 
     // Solve the thermal network for each group.
     const envelopeLossObservations: GroupEnvelopeLossObservation[] = [];
@@ -415,12 +429,8 @@ class BbioRun {
     const completedGroupNeeds: GroupHourBbioNeeds[] = [];
     const groupControlTrace: GroupControlTrace[] | undefined = this.config.diagnostics?.controlTrace === true ? [] : undefined;
 
-    const orderedGroups = sharedHour === undefined ? this.groups : sharedHour.order.map(groupId => {
-      const data = this.groups.get(groupId);
-      if (data === undefined) throw new Error(`Shared-zone thermal group '${groupId}' has no owned RC model.`);
-      return [groupId, data] as const;
-    });
-    for (const [groupId, data] of orderedGroups) {
+    for (const [groupId, data] of this.groupsInOrder(sharedHours)) {
+      const sharedHour = sharedHours.get(data.zone.id), controls = (sharedHour?.ventilation ?? ventilation)?.controlTraceByGroup?.get(groupId);
       // Get gains for this group
       const groupSolar = solarGains.byGroup.get(groupId);
       if (!groupSolar) {
@@ -435,11 +445,11 @@ class BbioRun {
       // §5.5.3.2: donors precede either the actual Hall RC or the fictitious
       // mixture, then receivers. Eq174 retains each real predecessor's water;
       // AMB-078's fresh-mixture election applies only to the fictitious Hall.
-      const groupVentilation = sharedHour === undefined ? ventilation.byGroup.get(groupId) : sharedHour.ventilationForGroup(groupId);
+      const groupVentilation = sharedHour === undefined ? ventilation?.byGroup.get(groupId) : sharedHour.ventilationForGroup(groupId);
       if (!groupVentilation) {
         throw new Error(`Missing ventilation data for group ${groupId} at hour ${hour}`);
       }
-      const envelopeFlows = sharedHour === undefined ? ventilation.defectVolumeFlowsByGroup?.get(groupId)
+      const envelopeFlows = sharedHour === undefined ? ventilation?.defectVolumeFlowsByGroup?.get(groupId)
         : sharedHour.pressure.groups.find(group => group.groupId === groupId)?.volumeFlowTotals;
       indicativeAirflowObservations.push(captureGroupIndicativeAirflow({ hour, groupId, zone: data.zone,
         envelopeFlows, mechanicalFlows: groupVentilation.rawFlows }));
@@ -469,7 +479,7 @@ class BbioRun {
         hgesWPerK: getRawValue(updatedCoeffs.Hges),
         hventWPerK: conventionalHvent === undefined ? undefined : getRawValue(conventionalHvent),
         // Eq2407 reads final signed defect masses only, never entering-only heat streams or m³/h.
-        defectMassFlowsKgPerS: sharedHour === undefined ? ventilation.defectMassFlowsByGroup?.get(groupId)
+        defectMassFlowsKgPerS: sharedHour === undefined ? ventilation?.defectMassFlowsByGroup?.get(groupId)
           : sharedHour.pressure.groups.find(group => group.groupId === groupId)?.components.map(component => component.massFlow),
       });
       const externalTemp = weather.temperature;
@@ -523,7 +533,7 @@ class BbioRun {
       });
       const { heatFlows, thetaOp0, thetaSd0, heatingPower, coolingPower, systemRadiativeBayLoss } = demand;
       if (groupControlTrace) {
-        const openingTrace = ventilation.controlTraceByGroup?.get(groupId);
+        const openingTrace = controls;
         if (!openingTrace) {
           throw new Error(`Missing control trace for group ${groupId} at hour ${hour}`);
         }
@@ -558,7 +568,7 @@ class BbioRun {
         const { Hgei, Hges, Hgem, Hgis, Hgmqs } = updatedCoeffs;
         observed.push({
           groupId, zoneId: data.zone.id, areaM2: data.group.area, occupied,
-          bays: observedBays(groupSolar.bays, ventilation.controlTraceByGroup?.get(groupId)?.bayOpenings),
+          bays: observedBays(groupSolar.bays, controls?.bayOpenings),
           heatingAuthorized: auth.heatingAuthorized, coolingAuthorized: auth.coolingAuthorized,
           heatingSetpointC: heatingSetpoint, coolingSetpointC: coolingSetpoint,
           // §8.1.3.1.1 and Eq. 371 both weight air and radiant temperature equally.
@@ -639,8 +649,8 @@ class BbioRun {
         coolingWh: getRawValue(coolingEnergy), lightingWh: getRawValue(groupLighting) * getRawValue(timeStepHours) });
       sharedHour?.recordGroup(data.group, newTemperatures.interior, meanTemperatures.interior,
         getRawValue(heatingEnergy), getRawValue(coolingEnergy), getRawValue(groupLighting) * getRawValue(timeStepHours));
-      if (this.ordinaryBbioMoisture !== undefined) {
-        const inlets = ventilation.bbioMoistureInletsByGroup?.get(groupId);
+      if (sharedHour === undefined && this.ordinaryBbioMoisture !== undefined) {
+        const inlets = ventilation?.bbioMoistureInletsByGroup?.get(groupId);
         if (inlets === undefined) throw new Error(`Ordinary Bbio group '${groupId}' lost its actual entering moisture streams.`);
         this.ordinaryBbioMoisture.recordGroup(groupId, inlets);
       }
@@ -668,7 +678,7 @@ class BbioRun {
       this.prevHourOperativeByGroup.set(groupId, newTemperatures.operative);
     }
 
-    const sharedResult = sharedHour?.finish();
+    const sharedResults = [...sharedHours.values()].map(sharedHour => sharedHour.finish());
     this.moduleIntegrator.setPrevHourOperative(this.prevHourOperativeByGroup);
     if (hour % 24 === 23) {
       this.moduleIntegrator.setPrevDayMaxOperative(new Map(this.currentDayMaxByGroup));
@@ -685,8 +695,8 @@ class BbioRun {
     // retention. Record only after every calculation and validation above has
     // completed so a failed timestep cannot enter the annual summary.
     this.moduleIntegrator.commitSolarizedBufferHour(hour);
-    if (sharedResult !== undefined) this.sharedZoneBbio!.commitHour(sharedResult);
-    this.totals.recordAnnualVentilation(ventilation, hour);
+    this.sharedZones.forEach((shared, i) => shared.commitHour(sharedResults[i]));
+    this.totals.recordAnnualVentilation(airRenewalOf([...(ventilation ? [ventilation] : []), ...[...sharedHours.values()].map(sharedHour => sharedHour.ventilation)]), hour);
     this.winterEnvelopeLosses.recordCompletedHour(hour, envelopeLossObservations, this.config.timeStep);
     // AMB-079: actual three-channel group Wh; no failed/initialization hour or trace reconstruction.
     this.bbioNeeds.recordCompletedHour(hour, completedGroupNeeds, this.config.timeStep);
@@ -705,7 +715,7 @@ class BbioRun {
         }])),
         ...(groupControlTrace ? { controlTrace: { groups: groupControlTrace } } : {}),
         ...(solarGains.baySolarTrace !== undefined ? { baySolarTrace: solarGains.baySolarTrace } : {}),
-        ...(sharedResult === undefined ? {} : { sharedZoneBbio: sharedResult }),
+        ...(sharedResults.length === 0 ? {} : { sharedZoneBbio: asDeclared(this.config.sharedZoneBbio, sharedResults) }),
       });
     }
     this.hourlyDaylightC2?.push(this.moduleIntegrator.getCurrentDaylightC2(hour));
@@ -714,6 +724,22 @@ class BbioRun {
     // state. An exception aborts this run and discards all of its history.
     this.ledger?.publishHour();
     if (observed) this.config.onHour!({ hour, dayOfYear, hourOfDay, outdoorC: weather.temperature, groups: observed });
+  }
+
+  /** The windows that open in a zone whose groups share their air. */
+  private sharedZoneOpenings(shared: SharedZoneBbioRuntime, ...hour: Parameters<ModuleIntegrator['calculateSingletonBbioOpening']>) {
+    if (!shared.hasOpeningBays) return undefined;
+    return shared.zone.groups.length === 1 ? [this.moduleIntegrator.calculateSingletonBbioOpening(...hour)]
+      : this.moduleIntegrator.calculateSharedZoneBbioOpenings(...hour, shared.zone);
+  }
+
+  /** Zone after zone. In a zone with shared air, the groups that give air to the Hall come before those that take it. */
+  private groupsInOrder(sharedHours: ReadonlyMap<string, SharedZoneBbioHour>): (readonly [string, GroupSimulationData])[] {
+    return this.config.building.zones.flatMap(zone => (sharedHours.get(zone.id)?.order ?? zone.groups.map(group => group.id)).map(groupId => {
+      const data = this.groups.get(groupId);
+      if (data === undefined) throw new Error(`Thermal group '${groupId}' has no owned RC model.`);
+      return [groupId, data] as const;
+    }));
   }
 
   private groupSeasonAuthorizer(groupId: string): SeasonAuthorizationThB {
@@ -822,7 +848,7 @@ class BbioRun {
     let referenceSurfaces: ReadonlyMap<string, number> | undefined;
     try {
       const groups = resolveBbioGroupReferenceSurfaces(this.config.building,
-        this.config.sharedZoneBbio?.hall === 'REAL' ? this.config.sharedZoneBbio.zoneId : undefined);
+        realHallZones(sharedZonesOf(this.config.sharedZoneBbio)));
       referenceSurfaces = new Map<string, number>(this.config.building.zones.map(zone => [zone.id,
         zone.groups.reduce((sum, group) => sum + groups.get(group.id)!.value, 0)]));
     } catch (error) {
@@ -865,9 +891,9 @@ class BbioRun {
       ])),
       // AMB-043: persist the source assumption next to the reported energy results.
       engineeringAssumptions: [...this.moduleIntegrator.getEngineeringAssumptions(),
-        ...(this.sharedZoneBbio === undefined ? [] : this.sharedZoneBbio.engineeringAssumptions()),
+        ...this.sharedZones.flatMap(shared => shared.engineeringAssumptions()),
         ...(this.ordinaryBbioMoisture === undefined ? [] : this.ordinaryBbioMoisture.engineeringAssumptions())],
-      ...(this.sharedZoneBbio === undefined ? {} : { sharedZoneBbio: this.sharedZoneBbio.result() }),
+      ...(this.sharedZones.length === 0 ? {} : { sharedZoneBbio: asDeclared(this.config.sharedZoneBbio, this.sharedZones.map(shared => shared.result())) }),
       ...(this.ordinaryBbioMoisture === undefined ? {} : { ordinaryBbioMoisture: this.ordinaryBbioMoisture.result() }),
       annualVentilation: this.totals.compileAnnualVentilation(),
       winterEnvelopeLosses: this.winterEnvelopeLosses.report(),
@@ -877,7 +903,7 @@ class BbioRun {
       indicativeAirflow: this.indicativeAirflow.report(),
       bbioNeeds,
       bbioNeedsReport: reportBbioNeeds(bbioNeeds, this.config.building,
-        { sharedZoneBbio: this.sharedZoneBbio?.reportingRole() }),
+        { sharedZoneBbio: this.reportingRoles() }),
       // REQ-028: hourly CTRLecl_einat (≡ residential C2) for standalone lighting diagnostics, and the
       // §7.1.3.5 autonomie report (reporting only)
       ...(this.hourlyDaylightC2 === undefined ? {} : { hourlyDaylightC2: this.hourlyDaylightC2 }),

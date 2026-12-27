@@ -25,7 +25,7 @@ import type { Meters, SquareMeterKelvinPerWatt } from '../utils/units.js';
 import type { EngineeringAssumptionReport } from '../simulation/types.js';
 import type { EnvelopePermeabilityReport, ZoneLinearBridgeLengthRecap, ZoneEnvelopeSurfaceRecap, WinterDefectLossReport } from '../simulation/winter-envelope-losses.js';
 import type { BbioSimulationResult } from '../indicators/bbio/types.js';
-import type { SharedZoneBbioInput, SharedZoneBbioResult } from '../simulation/shared-zone-bbio.js';
+import type { SharedZoneBbioDeclaration, SharedZoneBbioResult } from '../simulation/shared-zone-bbio.js';
 import type { BbioInitialHumidity, OrdinaryBbioMoistureResult } from '../simulation/ordinary-bbio-moisture.js';
 import type { IndicativeAirflowReport } from '../simulation/indicative-airflow.js';
 import type { RegulatoryInput, BbioThresholdResult } from '../core/regulatory/types.js';
@@ -174,7 +174,8 @@ export interface ResidentialHouseRequest {
   bbio?: { initialization: { mode: 'fixed'; fixed: { air: 'setpoint' | number; mass: number } };
     /** Runtime-required for ordinary Bbio; absence preserves an incomplete request for other indicators, never supplies water. */
     initialHumidity?: BbioInitialHumidity;
-    sharedZoneBbio?: SharedZoneBbioInput;
+    /** One zone with several groups, or a list with an entry for each such zone of flats. Its groups have their humidity here, the others in `initialHumidity`. */
+    sharedZoneBbio?: SharedZoneBbioDeclaration;
     /** Our own hypothesis in place of a published rule. Omit it for the published method. */
     comparisonProfile?: BbioComparisonProfile };
   /** Caller-established residential Cep scope for the filing date. */
@@ -261,7 +262,7 @@ export interface ResidentialBbioValue {
   /** Actual signed owned defect-mass Eq2407 winter means, independent of all other recap families. */
   winterDefectLosses: WinterDefectLossReport;
   /** Actual explicit-start moist annual summary; AMB-039 and any actual Hall's AMB-078 disclosures remain separate. */
-  sharedZoneBbio?: SharedZoneBbioResult;
+  sharedZoneBbio?: SharedZoneBbioResult | readonly SharedZoneBbioResult[];
   /** Actual detached ordinary Bbio successors under the caller-owned engineering start. */
   ordinaryBbioMoisture?: OrdinaryBbioMoistureResult;
   unit: 'points';
