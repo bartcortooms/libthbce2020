@@ -51,7 +51,8 @@ Each version says what it changes in **calculated results** and in **declaration
 
 ### Declarations and interface
 
-- `hydraulic.homeFlows` on the circuit of radiators gives homes with unequal parts of the floor their own share of the water. `importRseeSummer` and `importRseeEnergy` have a new note, `ANNUAL_INERTIA_CODE`.
+- `hydraulic.homeFlows` on the circuit of radiators gives homes with unequal parts of the floor their own share of the water. `importRseeSummer` and `importRseeEnergy` have a new note, `ANNUAL_INERTIA_CODE`. It also covers the sequential classes that add nothing to the daily capacity.
+- `importRseeSummer` and `importRseeEnergy` have two new notes, `SEQUENTIAL_AREA` and `SEQUENTIAL_STORAGE_IDLE`, for a class of sequential inertia with another exchange area than the Th-Bat rules give it. Results do not change.
 - `importRseeSummer` no longer has the blocker `MANUAL_ROLLER_BLIND`.
 - `importRsee` refuses an opening height outside 0 to 15 m. It gave a declaration that no calculation accepted.
 - `installedUses.occupantMobility` can be `LIFTS`, with the lifts in `installedUses.lifts`. The hourly and annual results have `lifts.liftsWh`. `importRseeEnergy` has a new note, `LIFTS`, and a new blocker, `LIFT_VALUES`. `SHARED_SERVICES` is now for escalators.
