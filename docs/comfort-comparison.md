@@ -56,6 +56,7 @@ The words after the colon name what changes. The first three hypothesis profiles
 | `hypotheses:opaque-sun+bridge-sun+air-between-storeys` | The two rules for the sun and `AIR_BETWEEN_STOREYS` |
 | `hypotheses:windows` | `WINDOWS_AT_SETPOINT` and `WINDOWS_FOLLOW_NIGHT` |
 | `hypotheses:opaque-sun+bridge-sun+windows` | The two rules for the sun and the two for windows. The [Atelier](studio.md) shows this one for DH |
+| `hypotheses:opaque-sun+bridge-sun+windows+fans` | Adds `FANS_AT_SETPOINT`. This is the DH [closest to official results](official-results.md) |
 
 ## The rules, one by one
 
@@ -71,6 +72,7 @@ Every rule below is our own hypothesis. A rule changes nothing in a house withou
 | `AIR_BETWEEN_STOREYS` | Air can move between the storeys of a home from 3 m of zone height. Leaks and air inlets then stand at a quarter and three quarters of the zone height, counted up to 15 m. | In homes no air moves between storeys, and the heights are counted within the lowest 3 m. §5.6.3.1.4, Eq. 138, with pp. 149 and 152 | Heated zones of 3 m or more |
 | `WINDOWS_AT_SETPOINT` | Windows open and shut at the indoor temperatures of the cooling setpoint, also after hot days. | These temperatures rise with the comfort limit. §5.13.3.1, Eqs. 242 and 243, and §13.5.3.4, Eq. 2546 (AMB-048) | Windows that open |
 | `WINDOWS_FOLLOW_NIGHT` | At night, people at home open and shut windows by the indoor temperature, by the same Figure 62 as in the day. | The figure holds in the hours 8 to 22. The library then keeps the last position until the morning (AMB-042). | Windows that open |
+| `FANS_AT_SETPOINT` | Ceiling fans start, speed up and stop at the indoor temperatures of the cooling setpoint, also after hot days. | These temperatures rise with the comfort limit. §8.32.3.2.4, Eqs. 1646 and 1647 | Ceiling fans worked by hand or by a thermostat |
 
 The two rules for windows can lower or raise DH. Windows open earlier on hot days, but they also shut at night once the room is cool, where the published calculation leaves them open after a hot evening.
 
@@ -84,7 +86,7 @@ What stays as published:
 
 ## The same for Bbio
 
-`withBbioProfile(study, profile)` changes one or two rules of Bbio. They are our own hypotheses too, and off unless you ask for them.
+`withBbioProfile(study, profile)` changes one or more rules of Bbio. They are our own hypotheses too, and off unless you ask for them.
 
 | Profile | Rules it uses |
 | --- | --- |
@@ -93,6 +95,7 @@ What stays as published:
 | `hypotheses:bridge-sun` | `BRIDGE_HORIZONTAL_SUN` |
 | `hypotheses:windows-all-year+bridge-sun` | Both |
 | `hypotheses:air-between-storeys` | `AIR_BETWEEN_STOREYS` |
+| `hypotheses:windows-all-year+bridge-sun+air-between-storeys` | All three. This is the Bbio [closest to official results](official-results.md) |
 
 | Our hypothesis | What it changes | What the published method says | Applies to |
 | --- | --- | --- | --- |

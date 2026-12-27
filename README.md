@@ -71,6 +71,7 @@ Each guide works through one question with numbers you can reproduce. The guides
 | Why is the heater off despite a cold room? | [Th-B control and energy ledger](docs/bbio.md) |
 | When does a hot hour count? | [Th-D temperatures and comfort](docs/comfort.md) |
 | How can I find the longest hot spell in a month? | [Monthly comfort and hourly replay](docs/comfort.md#find-a-spell-of-overheating) |
+| Where do official results differ from the text? | [The list, and how to calculate with it](docs/official-results.md) |
 | How much do a few assumptions weigh in a summer result? | [Compare Th-D assumptions](docs/comfort-comparison.md) and [read the limitations](docs/validation.md#summer-comfort) |
 | How much heat does a floor need before pipe losses? | [Room and emitter heat](docs/heating-need.md) |
 | Where does the purchased energy go? | [Th-C services and PV allocation](docs/energy.md) |

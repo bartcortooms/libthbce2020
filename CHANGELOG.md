@@ -38,6 +38,8 @@ Each version says what it changes in **calculated results** and in **declaration
 
 ### Declarations and interface
 
+- `closestToOfficialResults(study)` calculates Bbio and DH with the rules that official results seem to follow where they differ from the text. The published method stays the default. ([the list](docs/official-results.md))
+- The comfort profile `hypotheses:opaque-sun+bridge-sun+windows+fans` and the Bbio profile `hypotheses:windows-all-year+bridge-sun+air-between-storeys` are new.
 - A `CEILING_FAN_ENSEMBLE` may have `usage: 'COLLECTIVE_HOUSING'`, with `homes`: the number of flats whose fans and rooms it declares together.
 - `partOfTanks` of a water heater says that its tanks also serve another group or zone. `tanksPerHome` is then the part of this one, and need not add up to whole tanks.
 - `ecs.performance` of a `SHARED_AIR_OUTDOOR_WATER` heat pump can have the kind `MEASURED_CELLS`.

@@ -104,7 +104,7 @@ The study files, their results and the weather stay outside this repository.
 
 ## Known differences from the regulatory engine
 
-Each row is a place where this library is known or suspected to compute differently from the regulatory engine. In each row the library follows the printed method and comparisons point to another behaviour in the engine. Its figures are not published here, so sizes are left out. Each linked issue says how sure we are, how to see the effect, and what would settle it. All of them carry the label [known gap](https://github.com/bartcortooms/libthbce2020/issues/?q=label%3A%22known+gap%22).
+Each row is a place where this library is known or suspected to compute differently from the regulatory engine. In each row the library follows the printed method and comparisons point to another behaviour in the engine. Its figures are not published here, so sizes are left out. [Where official results differ from the text](official-results.md) has the best supported ones in a short list, with a way to calculate with them. Each linked issue says how sure we are, how to see the effect, and what would settle it. All of them carry the label [known gap](https://github.com/bartcortooms/libthbce2020/issues/?q=label%3A%22known+gap%22).
 
 | Where | What this library does | Results affected | State |
 | --- | --- | --- | --- |
