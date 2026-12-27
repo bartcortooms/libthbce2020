@@ -1,6 +1,6 @@
 // Open a study exported by an RE2020 tool (RSEE, XML). The file is read on this device, one
 // house of it becomes a declaration, and the import report says what was kept.
-import { flatsOf, hasLift, inTwoParts } from './home-words.ts'
+import { flatsOf, groupsIn, hasLift, inTwoParts } from './home-words.ts'
 import { hasTwoZones, nearestOf, printedParts } from './two-parts.ts'
 import {
   bioclimaticDeclaration,
@@ -43,6 +43,7 @@ type Building = BioclimaticDeclaration['building']
 type Note = Pick<RseeNote, 'code' | 'count' | 'message'>
 type Effect = Pick<RseeNote, 'effect' | 'direction'>
 
+const floorOf = (groups: Building['zones'][number]['groups']) => groups.reduce((sum, { area }) => sum + area, 0)
 /** What is said of each zone, one after another. */
 const ofZones =
   (words: (zone: Building['zones'][number]) => string) =>
@@ -53,17 +54,28 @@ const french: Record<string, ((building: Building) => string) | undefined> = {
   SITE: ({ location }) => `Département ${location.department}, donc zone climatique ${location.climateZone}.`,
   TWO_ZONES: () =>
     'Le bâtiment est décrit en deux zones. Le calcul Th-B donne à chacune ses températures, son air et ses saisons, car rien ne les relie (AMB-197). Le Bbio du bâtiment est la somme de leurs besoins sur toute la surface habitable.',
-  GROUP: ofZones(
-    zone =>
-      `Surface habitable ${n(zone.groups[0].area, 2)} m², volume ${n(zone.groups[0].volume, 1)} m³, inertie quotidienne, perméabilité Q4Pa-surf ${n(zone.effectiveQ4PaSurf, 2)} m³/(h·m²), débit d’hygiène conventionnel, hauteur d’ouverture et hauteur de zone.`
+  GROUP: ofZones(({ groups, ...zone }) =>
+    groups
+      .map(
+        (group, i) =>
+          (groups.length > 1 ? `Groupe ${i + 1} : ` : '') +
+          `Surface habitable ${n(group.area, 2)} m², volume ${n(group.volume, 1)} m³, inertie quotidienne, perméabilité Q4Pa-surf ${n(zone.effectiveQ4PaSurf, 2)} m³/(h·m²), débit d’hygiène conventionnel, hauteur d’ouverture et hauteur de zone.`
+      )
+      .join(' ')
   ),
+  SEVERAL_GROUPS: ofZones(
+    ({ groups }) =>
+      `${groups.length} groupes, chacun avec ses températures, partagent l’air d’une zone. Elle a une seule pression intérieure, et l’air passe d’un groupe à l’autre par un hall (annexe III, § 5.5.3).`
+  ),
+  HALL_GROUP: () =>
+    'Un groupe est marqué dans le fichier comme le hall de la zone, et l’air des autres groupes passe par lui. Le texte parle d’un espace de circulation (annexe III, § 5.5.3.1). Si ce groupe contient des logements, c’est peut-être une erreur de l’étude (AMB-215).',
   SEVERAL_DWELLINGS: ofZones(
     ({ dwellingInfo, usage, groups }) =>
-      `${dwellingInfo!.numberOfDwellings} logements décrits ensemble, en une zone et un groupe. Ils sont calculés ensemble : les résultats sont ceux de l’ensemble et non d’un logement. L’occupation vient de leur nombre et de leur surface moyenne, ${n(groups[0].area / dwellingInfo!.numberOfDwellings, 1)} m² (annexe III, ${usage === 2 ? 'éq. 33 à 36, dont un dixième pour la circulation' : 'éq. 32'}).`
+      `${dwellingInfo!.numberOfDwellings} logements décrits ensemble, en une zone et ${groups.length > 1 ? `${groups.length} groupes` : 'un groupe'}. Ils sont calculés ensemble : les résultats sont ceux de l’ensemble et non d’un logement. L’occupation vient de leur nombre et de leur surface moyenne, ${n(floorOf(groups) / dwellingInfo!.numberOfDwellings, 1)} m² (annexe III, ${usage === 2 ? 'éq. 33 à 36, dont un dixième pour la circulation' : 'éq. 32'}).`
   ),
   FLATS: ofZones(
     ({ groups, infiltrationGeometry }) =>
-      `Logements collectifs. Le fichier dit s’ils ont des ouvertures sur plusieurs côtés : ${infiltrationGeometry!.winterTraversant ? 'oui' : 'non'} en hiver, ${groups[0].surventilationTraversant ? 'oui' : 'non'} pour aérer en été. La méthode laisse ce choix à l’étude (annexe III, tableaux 22 et 43).`
+      `Logements collectifs. Le fichier dit s’ils ont des ouvertures sur plusieurs côtés : ${infiltrationGeometry!.winterTraversant ? 'oui' : 'non'} en hiver, ${[...new Set(groups.map(group => (group.surventilationTraversant ? 'oui' : 'non')))].join(' ou ')} pour aérer en été. La méthode laisse ce choix à l’étude (annexe III, tableaux 22 et 43).`
   ),
   PERMEABILITY_SAMPLING: ofZones(
     zone =>
@@ -157,8 +169,8 @@ const french: Record<string, ((building: Building) => string) | undefined> = {
 
 const only = () =>
   L(
-    'L’Atelier sait lire une maison ou des logements collectifs décrits en une seule zone, avec un seul groupe. Il lit aussi deux zones de logements collectifs, si l’air traverse les logements d’une seule en hiver.',
-    'The Atelier can read a house or flats that are described as a single zone, with a single group. It also reads two zones of flats, if air crosses the flats of only one of them in winter.'
+    'L’Atelier sait lire une maison ou des logements collectifs décrits en une seule zone. Il lit aussi deux zones de logements collectifs, si l’air traverse les logements d’une seule en hiver et si chacune a un seul groupe.',
+    'The Atelier can read a house or flats that are described as a single zone. It also reads two zones of flats, if air crosses the flats of only one of them in winter and each has a single group.'
   )
 type Refusal = () => [short: string, sentence: string]
 /** Why a building of a study cannot be opened: in a few words beside its row, and as the first sentence of a refusal. */
@@ -184,6 +196,26 @@ const refusals: Record<string, Refusal | undefined> = {
 }
 /** The refusals that the library only tells apart in their message. Nothing else of the file is wrong. */
 const byMessage: [test: RegExp, words: Refusal][] = [
+  [
+    /marked as the Hall/,
+    () => [
+      L('plusieurs halls dans une zone', 'several halls in one zone'),
+      L(
+        'Le fichier nomme plusieurs groupes comme le hall par lequel l’air passe d’un logement à l’autre. La méthode n’en admet qu’un.',
+        'The file names several groups as the hall through which air passes from one home to another. The method allows only one.'
+      )
+    ]
+  ],
+  [
+    /Q4PaSurf\. The air leaks are those of the zone/,
+    () => [
+      L('étanchéités à l’air différentes dans une zone', 'different airtightness within one zone'),
+      L(
+        'Le fichier donne plusieurs valeurs de l’étanchéité à l’air pour des logements qui partagent le même air. La méthode n’en admet qu’une.',
+        'The file gives several values of airtightness for homes that share the same air. The method allows only one.'
+      )
+    ]
+  ],
   [
     /Both zones have the same/,
     () => [
@@ -524,7 +556,7 @@ export const readTitle = () => L('Ce qui a été lu dans l’étude', 'What was 
 const homesIn = ({ last }: OpenedStudy) =>
   last.declaration.building.zones.reduce((sum, { dwellingInfo }) => sum + (dwellingInfo?.numberOfDwellings ?? 1), 0)
 const areaOf = ({ last }: OpenedStudy) =>
-  last.declaration.building.zones.reduce((sum, { groups }) => sum + groups[0].area, 0)
+  last.declaration.building.zones.reduce((sum, { groups }) => sum + floorOf(groups), 0)
 /** Of what the kWh or the temperatures of our picture are. The three figures are those of the whole. */
 function drawnFor(study: OpenedStudy, fig: Figure) {
   const flats = flatsOf(study.last.declaration),
@@ -534,6 +566,12 @@ function drawnFor(study: OpenedStudy, fig: Figure) {
         : L('d’un logement moyen de ', 'of an average flat of ')) +
       n(areaOf(study) / homesIn(study), 0) +
       ' m²'
+  const groups = groupsIn(study.last.declaration)
+  if (groups !== undefined && fig === 'bbio')
+    return L(
+      ` Les kWh de l’image aussi. L’ensemble est calculé en ${groups} groupes, chacun avec ses températures. Celles de l’image sont leur moyenne.`,
+      ` So are the kWh of the picture. The whole is calculated in ${groups} groups, each with its own temperatures. Those of the picture are their mean.`
+    )
   if (fig === 'bbio' || !study.equipment?.declaration)
     return flats === undefined
       ? L(' Les kWh de l’image sont ceux de l’ensemble.', ' The kWh of the picture are those of the whole.')

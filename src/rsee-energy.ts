@@ -26,7 +26,7 @@ import { airUnitsOf } from './rsee-air-units.js'
 import { boilerForYear, boilerOf, type Boiler, type SummerBoiler } from './rsee-boiler.js'
 import { heatersAndWaterOf, powerOf } from './rsee-heaters.js'
 import { hasStove, stoveAndWaterOf } from './rsee-stove.js'
-import { importRseeSummer, inTwoZones, labelOf, type RseeSummerCode, type RseeSummerImport, type RseeSummerNote, type Sharing } from './rsee-summer.js'
+import { dividedInto, importRseeSummer, isFlats, labelOf, type RseeSummerCode, type RseeSummerImport, type RseeSummerNote, type Sharing } from './rsee-summer.js'
 import type { StudyDeclaration } from './house.js'
 import type { SharedAirWaterHeatPumpComponent } from './method/composition/installation-graph.js'
 import { isPermitDate, residentialEdition, uses2026Envelope } from './method/core/regulatory/residential-edition.js'
@@ -412,7 +412,7 @@ const represented: readonly RseeSummerCode[] = ['HEATING_REPRESENTED', 'RADIATOR
  */
 export function importRseeEnergy(xml: string, options: RseeEnergyOptions = {}): RseeEnergyImport {
   const { permitDepositDate, ...shared } = options, summer = importRseeSummer(xml, shared)
-  if (inTwoZones(summer.envelope)) return { summer, mapped: [], approximated: [], blockers: summer.blockers }
+  if (dividedInto(summer.envelope)) return { summer, mapped: [], approximated: [], blockers: summer.blockers }
   const ledger = new Ledger(), source = readStudy(xml, ledger), node = source.buildings[summer.envelope.report.building.position]!, zone = zonesOf(ledger, node)[0]!
   const records = new Records(source.input, node, zone, groupsOf(ledger, zone)[0]!), [own] = summer.envelope.declaration.building.zones
   return energyBeside(summer, { records, zones: new Map([[records.number(zone, 'Index') ?? 1, own as unknown as Zone]]) }, permitOf(ledger, source.simulation, permitDepositDate))
@@ -427,7 +427,8 @@ export const permitOf = (ledger: Ledger, simulation: XmlNode, given?: string) =>
 /** @internal What a study with its real installation adds to that of Th-D, for one zone. */
 export function energyBeside(summer: RseeSummerImport, { records, zones, sharing }: EnergyPlace, { written, given }: ReturnType<typeof permitOf>): RseeEnergyImport {
   const mapped = new Lines(), approximated = new Lines(), blockers = new Lines()
-  const reading: Reading = { records, mapped, approximated, blockers, homes: summer.envelope.report.building.dwellings, ...(sharing ? { sharing } : {}) }
+  const reading: Reading = { records, mapped, approximated, blockers, homes: summer.envelope.report.building.dwellings, flats: isFlats(summer.envelope),
+    area: summer.envelope.declaration.building.zones[0]!.groups[0]!.area, ...(sharing ? { sharing } : {}) }
   const permit = editionOf(written, given, blockers)
   surroundings(reading)
   const study = summer.declaration as unknown as SummerStudy | undefined

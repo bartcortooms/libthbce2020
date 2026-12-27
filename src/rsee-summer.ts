@@ -63,6 +63,7 @@ const wording = {
   SHUTTER_SOLAR_FACTORS: 'The file has one set of solar factors for a bay with its shutter closed. It is used for winter and for summer conditions.',
   // No DH.
   TWO_ZONES: 'The building is described as two zones. Its Bbio is calculated, but DH belongs to each zone, so one study cannot hold it. importRseeZones reads each zone with its equipment (AMB-206).',
+  SEVERAL_GROUPS: 'The homes are described as several groups of one zone, each with its own temperatures. Their Bbio is calculated. DH belongs to each group, so one study cannot hold it, and the DH of such groups is not read yet.',
   ZONES_SHARE_GENERATION: 'A tank, a boiler or another machine among the heated rooms serves both zones of the building. What it loses there depends on the use of both, so neither zone can be calculated by itself (AMB-206).',
   AUTOMATIC_SETTINGS: 'Automatic shutters or blinds without the settings of their control. Annexe III Tableau 33 gives no conventional value. Pass automaticProtection to calculate them.',
   PROTECTION: 'Bays with a protection which is not carried: a Venetian blind without usable tables of its slats, a second protection, or a type which is not recognised.',
@@ -87,14 +88,17 @@ export interface Reading { readonly records: Records, readonly mapped: Lines, re
   /** Homes described together, and the mean floor area of one. */
   readonly homes: number, readonly shab: number, readonly flats: boolean }
 
-const isFlats = ({ report }: RseeImport) => report.building.usage === 2
+/** @internal */
+export const isFlats = ({ report }: RseeImport) => report.building.usage === 2
 
-/** Whether only the Bbio of this building can be calculated, because it has two zones. */
-export const inTwoZones = ({ declaration }: RseeImport) => declaration.building.zones.length > 1
-function twoZones() {
-  const blockers = new Lines()
-  blockers.add('TWO_ZONES')
-  return blockers.list()
+/** @internal Why only the Bbio of this building can be calculated: it has two zones, or a zone with several groups. Undefined for one group. */
+export function dividedInto({ declaration }: RseeImport): readonly RseeSummerNote[] | undefined {
+  const { zones } = declaration.building, blockers = new Lines()
+  if (zones.length > 1) blockers.add('TWO_ZONES')
+  const groups = zones.reduce((sum, zone) => sum + zone.groups.length, 0)
+  if (groups > zones.length) blockers.add('SEVERAL_GROUPS', groups)
+  const list = blockers.list()
+  return list.length ? list : undefined
 }
 
 /** What the envelope import already says and what stands in the way of a DH. */
@@ -413,7 +417,8 @@ const seed = (kelvin: number) => ({ air: kelvin, resolution: kelvin, mass: kelvi
  */
 export function importRseeSummer(xml: string, options: RseeImportOptions = {}): RseeSummerImport {
   const envelope = importRsee(xml, options)
-  if (inTwoZones(envelope)) return { envelope, mapped: [], approximated: [], blockers: twoZones() }
+  const divided = dividedInto(envelope)
+  if (divided) return { envelope, mapped: [], approximated: [], blockers: divided }
   const ledger = new Ledger(), source = readStudy(xml, ledger), node = source.buildings[envelope.report.building.position]!, zone = zonesOf(ledger, node)[0]!
   return equipmentBeside(envelope, { records: new Records(source.input, node, zone, groupsOf(ledger, zone)[0]!), permitDate: permitDate(ledger, source.simulation) })
 }

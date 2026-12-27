@@ -8,6 +8,8 @@ import type { VNode } from 'preact'
 import { L, fixed, n, rich, upper } from './i18n.ts'
 import { attempt, change, describe, go, goOn, shown, startOf, state, yearBefore } from './store.ts'
 import { lossNames, monthsIn } from './budget.ts'
+import { changesBetween } from './changes.ts'
+import { firstOf } from './variants.ts'
 import { lossOf } from './losses.ts'
 import { sizeOffer, sizeRange } from './equipment.ts'
 import { exacts, titles, wordsFor } from './options.ts'
@@ -412,11 +414,23 @@ const Slider = ({
     })
   )
 }
+/** In a variant a value is that of the house only where the variant leaves it as it is. It is answered in the house. */
+function knownOfHouse(key: Offered) {
+  const house = firstOf(state)?.inputs
+  if (!house || changesBetween(house, state.inputs).some(change => change.key === key)) return null
+  return h(
+    'p.knownHere',
+    describedBy(house).own.decided?.includes(key as Decision)
+      ? L('C’est celui de votre maison.', 'This is that of your house.')
+      : h('i', L('Supposé.', 'Assumed.'))
+  )
+}
 /** On the visitor's own house: whether this value is known or assumed, said and changed where it is chosen. */
 function knownHere(key: Offered) {
-  const { inputs, trial } = state
+  const { inputs, trial, variant } = state
   if (!isDescribed(inputs) || isExample(inputs) || !decisions.includes(key as Decision) || trial?.setting === key)
     return null
+  if (variant !== undefined) return knownOfHouse(key)
   const known = describedBy(inputs).own.decided?.includes(key as Decision),
     put = (yes: boolean) => () => describe(now => ({ ...now, own: decide(now.own, key as Decision, yes) }))
   return h(

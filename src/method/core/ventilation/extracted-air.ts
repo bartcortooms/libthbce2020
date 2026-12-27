@@ -9,6 +9,8 @@ import { calculateExtractionUnits, type DhResidentialExtractionSystem } from './
 export interface ExtractedAirSource {
   /** `systemId` of the extraction. Only needed when the dwelling has several. */
   readonly systemId?: string;
+  /** AMB-213: for a mean home whose ventilation is the sum of several units, the unit that feeds the water heater. Not with `systemId`. */
+  readonly ownUnit?: ExtractionUnitOfHomes;
   /** `R_rep` (Eq. 650), thermal resistance of the ducts outside the heated volume, m²·K/W. */
   readonly outsideDuctResistanceM2KPerW: number;
   /** `b` of the space around those ducts (Eq. 649): 1 outdoors, 0 as warm as the rooms. */
@@ -37,6 +39,11 @@ export interface ExtractionPath {
   readonly fanW: number;
 }
 
+/** One unit of a building, with its air, ducts and fan divided by the number of all homes, as the ventilation of the mean home is. */
+export interface ExtractionUnitOfHomes extends ExtractionPath {
+  readonly unitId: string;
+}
+
 const AIR_HEAT_CAPACITY = 1006; // J/(kg·K), p. 408.
 /** Eq. 650. Resistance between the outside of a duct and the air around it, m²·K/W. */
 const DUCT_SURFACE_RESISTANCE = 0.02;
@@ -62,26 +69,52 @@ const SUPPLY_ONLY = 'Ventilation that only blows air in has no extracted air. Th
 const BALANCED = 'Balanced ventilation with a heat exchanger is not calculated as the source. Whether the machine gets the air before or after the exchanger changes the result, and the text leaves room for both.';
 
 /** Why this ventilation cannot feed the machine, with the field to look at. */
-export function extractedAirIssue(system: DhInstalledVentilation, systemId: string | undefined): { readonly at: 'ventilation' | 'systemId'; readonly message: string } | undefined {
+export function extractedAirIssue(system: DhInstalledVentilation, source: Pick<ExtractedAirSource, 'systemId' | 'ownUnit'>): { readonly at: 'ventilation' | 'systemId' | 'ownUnit'; readonly message: string } | undefined {
+  const { systemId, ownUnit } = source;
   if (system.kind === 'FIXED_RESIDENTIAL_SINGLE_FLOW_SUPPLY') return { at: 'ventilation', message: SUPPLY_ONLY };
   if (system.kind === 'FIXED_RESIDENTIAL_DOUBLE_FLOW') return { at: 'ventilation', message: BALANCED };
   const others = system.kind === 'FIXED_RESIDENTIAL_SINGLE_FLOW_EXTRACTION' ? system.otherSystems ?? [] : [];
   const names = [system, ...others].map(unit => unit.systemId);
-  if (systemId === undefined) return names.length === 1 ? undefined
+  if (systemId === undefined) return names.length === 1 ? ownUnit && ownUnitIssue(system, ownUnit)
     : { at: 'systemId', message: `Name the extraction system that feeds the water heater: ${names.join(', ')}.` };
   return names.includes(systemId) ? undefined
     : { at: 'systemId', message: `The dwelling has no extraction system ${systemId}. It has: ${names.join(', ')}.` };
 }
 
+/** Not the area of the ducts: that of a mean unit stands for the leaks of ducts of several classes (AMB-189). */
+const pathKeys = ['roomsM3PerHour', 'fanM3PerHour', 'fanW'] as const;
+
+/** The whole path of the extraction that feeds the machine, for the mean home. */
+export function extractionPathOf(system: DhResidentialExtractionSystem, { systemId }: Pick<ExtractedAirSource, 'systemId'> = {}): ExtractionPath {
+  const units = calculateExtractionUnits(system), { extractMouth, extractFanW } = units.find(unit => unit.systemId === systemId) ?? units[0];
+  return { roomsM3PerHour: extractMouth.groupFlow, fanM3PerHour: extractMouth.fanFlow,
+    outsideDuctAreaM2: extractMouth.outsideHeatedVolumeDuctAreaM2, fanW: extractFanW };
+}
+
+function ownUnitIssue(system: DhResidentialExtractionSystem, ownUnit: ExtractionUnitOfHomes) {
+  const whole = extractionPathOf(system), larger = pathKeys.find(key => ownUnit[key] > whole[key] * (1 + 1e-6));
+  return larger === undefined ? undefined : { at: 'ownUnit' as const, message: `The unit ${ownUnit.unitId} is a part of the ventilation, and its ${larger} is larger than that of the whole.` };
+}
+
 /** One function per year, because the flows and the fan are weekly means (Eqs. 403 and 641). */
 export function prepareExtractedAir(system: DhInstalledVentilation, source: ExtractedAirSource): (conditions: ExtractedAirConditions) => ExtractedAirHour {
-  const issue = extractedAirIssue(system, source.systemId);
+  const issue = extractedAirIssue(system, source);
   if (issue !== undefined) throw new Error(issue.message);
-  const units = calculateExtractionUnits(system as DhResidentialExtractionSystem);
-  const { extractMouth, extractFanW } = units.find(unit => unit.systemId === source.systemId) ?? units[0];
-  const path = { roomsM3PerHour: extractMouth.groupFlow, fanM3PerHour: extractMouth.fanFlow,
-    outsideDuctAreaM2: extractMouth.outsideHeatedVolumeDuctAreaM2, fanW: extractFanW };
+  const path = source.ownUnit ?? extractionPathOf(system as DhResidentialExtractionSystem, source);
   return conditions => calculateExtractedAir(path, source, conditions);
+}
+
+/** The unit that a machine takes its air from. Two machines with the same answer share its air. */
+export const extractionFeeding = ({ systemId, ownUnit }: ExtractedAirSource) => ownUnit?.unitId ?? systemId ?? '';
+
+/**
+ * AMB-213. How the machines on one extraction share its air: an equal part for each, as Eq. 1453 (p. 929) divides it by the number of equal
+ * machines. This is the only place that knows the rule. `perHome` is the number of machines of each sort for each home. The result
+ * is the air of one machine of each sort, as a part of the air of the mean home.
+ */
+export function partsOfExtractedAir(perHome: readonly number[]): readonly number[] {
+  const all = perHome.reduce((sum, machines) => sum + machines, 0);
+  return perHome.map(() => 1 / all);
 }
 
 /**

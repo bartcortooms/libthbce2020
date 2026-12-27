@@ -1402,6 +1402,8 @@ describe('Every change is a variant', () => {
           await calculated(page)
           expect(await tabsOf(page).count()).toBe(3)
           await sound(page, 'on its own')
+          // The value is that of the variant. The page does not call it that of the house.
+          expect(await page.locator('.knownHere').count()).toBe(0)
           if (isPhone(size[0])) await page.locator('#aside .close').click()
           await tabsOf(page).nth(1).click()
           await calculated(page)

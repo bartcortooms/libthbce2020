@@ -157,3 +157,15 @@ export function zonedFlats(change = text => text) {
   const holding = (...zones) => file.replace(first, () => zones.join(''))
   return { whole: holding(first, change(second)), swapped: holding(second, first), alone: [holding(first), holding(second)], holding, first, second }
 }
+
+/**
+ * Flats in one zone and three groups that share its air: 100 m² with walls and roof of U 0.6, 150 m² and 100 m² as the usual ones.
+ * `grouped` writes other groups, `marked` calls one the Hall, and `sized` makes one larger.
+ */
+export function groupedFlats() {
+  const file = syntheticRsee({ buildings: [{ usage: 2, dwellings: 7, exact: true }], full: true }), [usual] = file.match(/<Groupe>.*<\/Groupe>/s)
+  const sized = (group, factor) => group.replace(/<(SHAB|V|Ak|Ab|Ll|Qv_occ_BBIO)>([\d.]+)</g, (_, name, value) => `<${name}>${factor * value}<`)
+  const cold = usual.replace(/<Uk>[\d.]+</g, '<Uk>0.6<'), large = sized(usual, 1.5), marked = group => group.replace('<Is_Hall>0<', '<Is_Hall>1<')
+  const grouped = (groups, homes = 7) => file.replace(usual, () => groups.join('')).replace('<NB_logement>7<', `<NB_logement>${homes}<`)
+  return { whole: grouped([cold, large, usual]), grouped, sized, marked, cold, large, usual }
+}

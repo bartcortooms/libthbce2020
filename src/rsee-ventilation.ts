@@ -1,5 +1,7 @@
 // The extract ventilation of homes with different outlets, ducts or fans, as that of their mean home (AMB-189).
 import { NETWORK_LEAKAGE } from './method/core/ventilation/residential-installed-mouth.js'
+import { extractionPathOf } from './method/core/ventilation/extracted-air.js'
+import type { DhResidentialExtractionSystem } from './method/core/ventilation/dh-single-flow.js'
 import type { Records } from './rsee-records.js'
 import type { XmlNode } from './rsee-xml.js'
 
@@ -90,4 +92,13 @@ export function meanExtract(records: Records, mouths: readonly XmlNode[], system
   return { base: flow / homes, peak: flow / homes, overrun: add(all, item => item.flow * item.excess) / flow, leakageClass, peakHoursPerWeek: usualPeakHours,
     declaredHours: systems.every(system => !!records.amount(system, 'Dugd')), fans: { extractBaseW: power, extractPeakW: power },
     ducts: { kind: 'DECLARED', area: leaks / NETWORK_LEAKAGE[leakageClass] / homes, heatedVolumeLeakageFraction: add(all, item => item.leaks * item.inside) / leaks, airtightnessTestAtReception: 'PERFORMED' } }
+}
+
+/** The air, ducts and fan of what `meanExtract` gives, for a machine that takes its heat from one unit among several (AMB-213). */
+export function pathOfMeanExtract({ base, peak, overrun, peakHoursPerWeek, leakageClass, ducts, fans }: Extract, flats: boolean) {
+  const names = { groupId: 'group', systemId: 'unit', usage: flats ? 'COLLECTIVE_HOUSING' : 'INDIVIDUAL_HOUSE' }, reference = 'RSEE thermal input'
+  return extractionPathOf({ kind: 'ASSESSED_HYGRO_RESIDENTIAL_SINGLE_FLOW_EXTRACTION', ...names, fans: { ...fans, peakHoursPerWeek },
+    extract: { ...names, mouthId: 'outlets', systemKind: 'SINGLE_FLOW', direction: 'EXTRACT', leakageClass, ducts,
+      assessment: { id: 'outlets', certification: 'CERTIFIED_HYGRO_COVERED_BY_ASSESSMENT', equivalentFlow: base, peakFlow: peak, peakHoursPerWeek, overrunFactor: overrun,
+        installedCompositionReference: reference, inletCharacteristicReference: reference, durationReference: reference } } } as unknown as DhResidentialExtractionSystem)
 }

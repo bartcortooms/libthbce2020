@@ -38,18 +38,26 @@ console.log(report.fileResults?.bbio, result.bbio.value)
 | `UNSUPPORTED_VERSION` | Not an RE2020 engine input, for example an RT2012 study |
 | `CHOOSE_A_BUILDING` | Several buildings and no `building` option |
 | `NOT_A_HOUSE` | Another use than housing |
-| `SEVERAL_ZONES`, `SEVERAL_GROUPS` | More than one zone, other than [two zones of flats](#two-zones-of-flats), or more than one group in a zone |
+| `SEVERAL_ZONES`, `SEVERAL_GROUPS` | More than one zone, other than [two zones of flats](#two-zones-of-flats), or two zones of which one has [several groups](#several-groups-in-one-zone) |
 | `UNSUPPORTED_ELEMENT` | A solarised buffer space, an overseas department, a zone with its middle more than 50 m above the ground that air can cross, or an unknown surface type |
 
-**A row of houses** is often written as one zone and one group with several dwellings. It is imported as a whole: the results are those of all the homes together, and one home cannot be taken out of it. The number of homes stands in `report.building.dwellings`. It sets the occupancy, with their mean area (Annexe III Eq. 32).
+**A row of houses** is often written as one zone with several dwellings, in one group or in several. It is imported as a whole: the results are those of all the homes together, and one home cannot be taken out of it. The number of homes stands in `report.building.dwellings`. It sets the occupancy, with their mean area (Annexe III Eq. 32).
 
-**Flats** (usage 2) are imported when they are written as one zone and one group. `report.building.usage` says so. Three things differ from a house:
+**Flats** (usage 2) are imported when they are written as one zone. `report.building.usage` says so. Three things differ from a house:
 
 - The occupancy uses its own formula, with 90 % of the area for the homes and the rest for circulation (Eqs. 33 to 36, [collective housing](collective.md)).
 - Whether air can cross the homes in winter is taken from `Zone/Is_Traversant`. The method fixes it for a house only (Tableau 22, p. 143).
 - Whether the homes have windows on several sides is taken from `Groupe/Delta_trav_surv` (Tableau 43, p. 265).
 
 A file without one of these two values is refused. So is one in which air crosses the flats in winter but not in summer, which the text does not allow (p. 143). The other two imports take the same flats [for DH and Cep](#import-what-summer-comfort-depends-on). [The Atelier](#in-the-atelier) opens them too.
+
+### Several groups in one zone
+
+A group is a part of the building with its own temperatures. A zone can have several, for example one for each house of a row. `importRsee` reads each with its area, volume, inertia, airflow and surfaces (note `SEVERAL_GROUPS`). `needsOutputs.groups` of the result has the needs of each, by `groupId`.
+
+- **The air is shared.** The zone has one indoor pressure, and air passes from group to group through a Hall ([collective housing](collective.md#where-the-engineering-assumptions-enter)). The file may mark one group as that Hall (`Groupe/Is_Hall` 1). The import then uses it and says so in the note `HALL_GROUP`, because the text means a circulation space and the mark on homes may be a mistake ([AMB-215](choices-envelope.md)). Without a mark the Hall has no volume.
+- **Occupants and airtightness are those of the zone.** The mean home is that of all groups together. A file is refused when the groups have different values of Q4Pa-surf, or when two of them are marked as the Hall.
+- **DH and Cep are not read yet.** DH belongs to each group. `importRseeSummer`, `importRseeEnergy` and `importRseeZones` give the envelope and the blocker `SEVERAL_GROUPS`.
 
 ### Two zones of flats
 
@@ -223,7 +231,7 @@ if (declaration) {
 
 The represented services are `OTHER` in `actualEquipment` and are listed under `deviations` of the scenario. The declaration has no Th-C part, so asking it for Cep gives no figure.
 
-The blockers are: a building in two zones (`TWO_ZONES`), equipment that both zones share (`ZONES_SHARE_GENERATION`), automatic shutters without their settings (`AUTOMATIC_SETTINGS`), other protections (`PROTECTION`), `AUTOMATIC_OPENING`, `CEILING_FANS`, `UNRECOGNISED_CONTENT`, ventilation outside the table above (`VENTILATION_SYSTEM` for another kind, `VENTILATION_UNITS` for several units or outlets in one home, `VENTILATION_VALUES`, `OVERRUN_CODE`, `AIR_INLET_TYPE`), `INERTIA_VALUES`, and hot water which does not come from heat-pump tanks, each with its own taps, a loop with shared tanks, or one gas condensing boiler for each home (`HOT_WATER_SYSTEM`, `HOT_WATER_VALUES`, `HOT_WATER_LOOP_VALUES`, `BOILER_VALUES`). What `importRsee` refuses is refused here too.
+The blockers are: a building in two zones (`TWO_ZONES`), several groups in one zone (`SEVERAL_GROUPS`), equipment that both zones share (`ZONES_SHARE_GENERATION`), automatic shutters without their settings (`AUTOMATIC_SETTINGS`), other protections (`PROTECTION`), `AUTOMATIC_OPENING`, `CEILING_FANS`, `UNRECOGNISED_CONTENT`, ventilation outside the table above (`VENTILATION_SYSTEM` for another kind, `VENTILATION_UNITS` for several units or outlets in one home, `VENTILATION_VALUES`, `OVERRUN_CODE`, `AIR_INLET_TYPE`), `INERTIA_VALUES`, and hot water which does not come from heat-pump tanks, each with its own taps, a loop with shared tanks, or one gas condensing boiler for each home (`HOT_WATER_SYSTEM`, `HOT_WATER_VALUES`, `HOT_WATER_LOOP_VALUES`, `BOILER_VALUES`). What `importRsee` refuses is refused here too.
 
 ## Import the installation, for Cep
 
@@ -252,7 +260,7 @@ The options are those of `importRsee`, and `permitDepositDate` for a file which 
 | Air-to-air machine | Kept: the measured part of its two tables or the pivots, limits, compressor, auxiliaries, and the programme for cooling. Refused: units with ducts, a machine for several homes, a machine that only heats or only cools |
 | Indoor units | Kept: variation in space and time, and their part of the floor. Each gives all the heat of its rooms. Units that share a room with a heater are refused ([AMB-114](choices-equipment.md)) |
 | Heat pump water heater | Kept: one measured point, or the declared or default pivot (§8.23.3), operating limits and auxiliaries. A machine with more measured points, with a compressor of variable speed or with ducts of its own fan is refused |
-| Extracted air for the water heater | Kept with one equal machine for each home, and refused otherwise (`EXTRACTED_AIR_SHARED`): resistance and place of the ducts, and the lowest temperature of the air behind the machine (AMB-184) |
+| Extracted air for the water heater | Kept: resistance and place of the ducts, and the lowest temperature of the air behind the machine (AMB-184). A machine takes the air of its own ventilation unit. Machines that share a unit get equal parts of its air, which the text does not settle: the note `EXTRACTED_AIR_SHARED` says so ([AMB-213](choices-equipment.md#water-heater-on-extracted-air)) |
 | Electric backup of the heating | Kept, after the heat pump |
 | Tank | Kept: thermostat, hours of operation, electric element, losses. The file marks a default loss by 0 and a certified one by 2, the other way round from the text (AMB-185) |
 | Exchanger between heat pump and tank | Not in the file. It is 6 W/K per litre (AMB-060). On the synthetic house of the tests, half that value raises Cep by 0.5 % and double lowers it by 0.2 % |
@@ -263,7 +271,7 @@ The options are those of `importRsee`, and `permitDepositDate` for a file which 
 | Lifts | Kept: kind, load, speed, height, floors, balance and standby (§10.1, [AMB-202 to AMB-204](choices-equipment.md)). When the file says that the standby is not known, the numbers beside it are not used. Refused: a lift in a house or between two levels only |
 | Car parks of the project | Kept: places, levels, use, power of the light, hours of presence detection, fans (§§10.3 and 10.4, AMB-091 and AMB-092). Hours of detection for a part of the day are named as assumed: files print less light than such hours give. The house carries the part of its floor area in that of all zones of the project |
 
-The blockers are those of `importRseeSummer` and: `PERMIT_DATE`, `LATER_ENVELOPE` (a permit from May 2026), `AIR_CONDITIONED` (cooling other than by such units), `HEATING_SYSTEM`, `HEATING_EMITTERS`, `HEATING_CIRCUIT`, `HEATING_PROGRAMME`, `HEAT_PUMP_VALUES`, `WATER_HEATER_VALUES`, `EXTRACTED_AIR_UNITS`, `EXTRACTED_AIR_SHARED`, `TANK_CONTROL`, `HOT_WATER_NETWORK`, `ELECTRICITY_PRODUCTION`, `SHARED_SERVICES`, `LIFT_VALUES`, `CAR_PARK_VALUES`, `PROJECT_AREAS` and `EQUIPMENT_VALUES`.
+The blockers are those of `importRseeSummer` and: `PERMIT_DATE`, `LATER_ENVELOPE` (a permit from May 2026), `AIR_CONDITIONED` (cooling other than by such units), `HEATING_SYSTEM`, `HEATING_EMITTERS`, `HEATING_CIRCUIT`, `HEATING_PROGRAMME`, `HEAT_PUMP_VALUES`, `WATER_HEATER_VALUES`, `EXTRACTED_AIR_UNITS`, `TANK_CONTROL`, `HOT_WATER_NETWORK`, `ELECTRICITY_PRODUCTION`, `SHARED_SERVICES`, `LIFT_VALUES`, `CAR_PARK_VALUES`, `PROJECT_AREAS` and `EQUIPMENT_VALUES`.
 
 **What the project shares.** The method spreads the light and the fans of a car park over every zone of the project by floor area. The file must therefore give the use and the area of each zone, also of the buildings which are not imported. When one is missing, every house of the project gets the blocker `PROJECT_AREAS`. Escalators are not calculated: a building with one gets `SHARED_SERVICES`. No real study with a ventilated car park has been set beside the result, and the report says so for such a file.
 

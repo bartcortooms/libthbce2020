@@ -95,9 +95,14 @@ export function gathered<Kept extends Omit<House, 'id' | 'name' | 'origin' | 'co
 ): Kept {
   const first = firstOf(house)
   if (house.study || house.variant !== undefined || !first || !isChanged(first, house)) return house
-  // The number follows from that of the house: another tab reads the same one.
-  const id = house.id ? house.id + 0.5 : newId()
-  return settled({ ...house, variants: [...(house.variants ?? []), { id, set: {} }], variant: id })
+  const variants = house.variants ?? [],
+    same = variants.find(item => !isChanged(fitted(first, item), house))
+  // A tab with an earlier version of the page writes them again beside the variant that they became.
+  if (same) return { ...house, variant: same.id }
+  // The number follows from that of the house: another tab reads the same one. A variant that has it stays as it is.
+  let id = house.id ? house.id + 0.5 : newId()
+  while (variants.some(item => item.id === id)) id += 1 / 256
+  return settled({ ...house, variants: [...variants, { id, set: {} }], variant: id })
 }
 
 const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1)

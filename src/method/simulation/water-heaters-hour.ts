@@ -7,7 +7,10 @@ import type { EcsHeatedLengthContext, DhRecoveredWaterHeat } from '../core/therm
 import { calculateDhStorageSecondaryDistributionHour } from '../core/thermal-model/dh-domestic-hot-water.js';
 import type { IndirectHpStorageCheckpoint } from '../core/thermal-model/dh-indirect-hp-storage.js';
 import { hotWaterLoopIssue, loopsTogether, type HotWaterLoop } from '../core/thermal-model/hot-water-loop.js';
-import { kelvin, kelvinToCelsius, watts, wattHours, type Kelvin, type WattHours } from '../utils/units.js';
+import type { HumidityAwareAirState } from '../core/ventilation/air-state.js';
+import type { DhInstalledVentilation } from '../core/ventilation/dh-supply-flow.js';
+import { extractionFeeding, partsOfExtractedAir, prepareExtractedAir, type ExtractedAirHour } from '../core/ventilation/extracted-air.js';
+import { type Celsius, kelvin, kelvinToCelsius, watts, wattHours, type Kelvin, type WattHours } from '../utils/units.js';
 import { prepareThermodynamicWaterHeaterHour, type OtherWaterHeater, type ThermodynamicWaterHeaterHourInput,
   type ThermodynamicWaterHeaterSystem } from './thermodynamic-water-heater-tank-hour.js';
 
@@ -33,6 +36,8 @@ export interface WaterHeaterHour {
   readonly zoneTemperaturesC: readonly [number, number, number, number];
   readonly baseControlActive: boolean;
   readonly backupControlActive?: boolean;
+  /** For a machine on extracted air: the air that one of them gets (AMB-213). */
+  readonly extractedAir?: OneTankHour['machine']['extractedAir'];
 }
 
 /** What the annual calculations read of the water heaters of a group. The hour of a single one has all of this itself. */
@@ -83,12 +88,11 @@ function outletsIssue(system: ThermodynamicWaterHeaterSystem): Issue | undefined
 
 /** What one sort may not have when it is not alone, or not one for each home. */
 function equipmentIssue(heater: OtherWaterHeater, homes: number | undefined, several: boolean): Issue | undefined {
-  const { tanksPerHome: tanks, secondary, generator } = heater;
+  const { tanksPerHome: tanks, secondary } = heater;
   if (typeof tanks !== 'number' || !Number.isFinite(tanks) || tanks <= 0) return { at: '.tanksPerHome', message: 'Give the number of equal tanks of this sort divided by the number of homes.' };
   if (homes !== undefined && (Math.round(tanks * homes) < 1 || Math.abs(tanks * homes - Math.round(tanks * homes)) > COUNT_TOLERANCE)) {
     return { at: '.tanksPerHome', message: 'The number of equal tanks must be a whole number: nb_assembl runs from 1 up (Annexe III Table 290).' };
   }
-  if (generator?.extractedAir !== undefined) return { at: '.generator.extractedAir', message: 'The text divides the extracted air over equal machines of one tank only (Annexe III Eq. 1453). Several water heaters on that air are not calculated.' };
   return several && typeof secondary?.heatedPipeLength !== 'number' ? { at: '.secondary.heatedPipeLength', message: 'With several water heaters, enter the length of the pipes of each.' } : undefined;
 }
 
@@ -110,6 +114,20 @@ function loopsIssue(system: ThermodynamicWaterHeaterSystem): Issue | undefined {
   return undefined;
 }
 
+/** AMB-213: machines on one extraction get the same air, so they describe the same unit and ducts. */
+function extractionIssue(heaters: readonly OtherWaterHeater[]): Issue | undefined {
+  const units = new Map<string, string>();
+  for (const [i, { generator }] of heaters.entries()) {
+    const air = generator?.extractedAir;
+    if (air === undefined || air === null || typeof air !== 'object') continue; // Its own check names what is wrong.
+    const { ownUnit, outsideDuctResistanceM2KPerW, ductAmbientReductionFactor } = air, unit = extractionFeeding(air);
+    const said = JSON.stringify([ownUnit && [ownUnit.roomsM3PerHour, ownUnit.fanM3PerHour, ownUnit.outsideDuctAreaM2, ownUnit.fanW], outsideDuctResistanceM2KPerW, ductAmbientReductionFactor]);
+    if ((units.get(unit) ?? said) !== said) return { at: `${i === 0 ? '' : `.others[${i - 1}]`}.generator.extractedAir`, message: 'Another water heater takes its air from the same extraction. Give both the same ducts and flows.' };
+    units.set(unit, said);
+  }
+  return undefined;
+}
+
 /**
  * What is wrong with the division of the group over its water heaters, with the field to look at. Each sort is checked by itself elsewhere.
  * A home with the same taps as all others does not say how many there are, so there the caller answers for a whole number of tanks.
@@ -125,6 +143,8 @@ export function waterHeatersIssue(system: ThermodynamicWaterHeaterSystem): Issue
     const issue = equipmentIssue(heater, homes, heaters.length > 1);
     if (issue !== undefined) return { ...issue, at: (i === 0 ? '' : `.others[${i - 1}]`) + issue.at };
   }
+  const air = extractionIssue(heaters);
+  if (air !== undefined) return air;
   const owners = { assemblyId: heaters.map(item => item.assemblyId), 'tank.tankId': heaters.map(item => item.tank?.tankId), 'secondary.networkId': heaters.map(item => item.secondary?.networkId),
     'generator.generationId': heaters.map(item => item.generator?.generationId),
     'generator.generatorId': heaters.flatMap(item => [item.generator?.generatorId, ...(item.backup === 'NONE' ? [] : [item.backup?.generatorId])]) };
@@ -141,7 +161,17 @@ function report({ hour, tanks, litres }: Part): WaterHeaterHour {
     ...(element === undefined ? {} : { backupChargeWh: tanks * element.suppliedEnergy, backupControlActive: element.controller.active }),
     consumedWh: tanks * (machine.consumedEnergy + (element?.consumedEnergy ?? 0)), signedStandingLossWh: tanks * tank.standingLossEnergy,
     ambientC: kelvinToCelsius(hour.ambient), baseControlActive: hour.controller.active,
+    ...(machine.extractedAir === undefined ? {} : { extractedAir: machine.extractedAir }),
     zoneTemperaturesC: Object.freeze([kelvinToCelsius(zones[0]), kelvinToCelsius(zones[1]), kelvinToCelsius(zones[2]), kelvinToCelsius(zones[3])] as const) });
+}
+
+/** The extracted air of all machines together. It limits the heat in an hour when one of the machines that run meets the limit. */
+function airOf(parts: readonly Part[]): Pick<WaterHeatersHour['machine'], 'extractedAir'> {
+  const found = parts.flatMap(({ hour: { machine }, tanks }) => machine.extractedAir === undefined ? [] : [{ ...machine.extractedAir, runs: machine.suppliedEnergy > 0, tanks }]);
+  if (!found.length) return {};
+  const flow = found.reduce((sum, { tanks, massFlowKgPerS }) => sum + tanks * massFlowKgPerS, 0);
+  return { extractedAir: { massFlowKgPerS: flow, temperatureC: found.reduce((sum, { tanks, massFlowKgPerS, temperatureC }) => sum + tanks * massFlowKgPerS * temperatureC, 0) / flow,
+    limitsHeat: found.some(({ limitsHeat, runs }) => limitsHeat && runs) } };
 }
 
 /** The machines of the group as one line of the ledger: energies added up, ratios of these sums, temperatures weighted by the heat supplied. */
@@ -155,7 +185,7 @@ function machinesOf(parts: readonly Part[], sum: (pick: (hour: OneTankHour) => n
     compressorEnergy: sum(({ machine }) => machine.compressorEnergy), cyclingEnergy: sum(({ machine }) => machine.cyclingEnergy), auxiliaryEnergy: sum(({ machine }) => machine.auxiliaryEnergy),
     sourceExchangeEnergy: sum(({ machine }) => machine.sourceExchangeEnergy), idleOnly: called && supplied === 0,
     outsideLimits: some(machine => machine.outsideLimits && machine.requestedEnergy > 0), loadingRatio: full > 0 ? supplied / full : 0,
-    effectiveCop: supplied > 0 ? supplied / consumed : null,
+    effectiveCop: supplied > 0 ? supplied / consumed : null, ...airOf(parts),
     condenser: { exchangerViewC: mean(({ machine }) => machine.condenser.exchangerViewC) as OneTankHour['machine']['condenser']['exchangerViewC'], correctionK: mean(({ machine }) => machine.condenser.correctionK),
       downstreamWaterC: mean(({ machine }) => machine.condenser.downstreamWaterC) as OneTankHour['machine']['condenser']['downstreamWaterC'] } };
 }
@@ -201,6 +231,32 @@ function together(parts: readonly Part[]): WaterHeatersHour {
     heaters: Object.freeze(parts.map(report)), idleAuxiliary: sum(({ machine }) => machine.idleOnly ? machine.auxiliaryEnergy : 0) });
 }
 
+/** The hour of all water heaters. With several sorts, or another number than homes, each machine on extracted air has air of its own. */
+export type WaterHeatersHourInput = ThermodynamicWaterHeaterHourInput & { readonly extractedAirOfEach?: readonly (ExtractedAirHour | undefined)[] };
+
+/**
+ * AMB-171 and AMB-213. The extracted air of each hour, for the water heaters that take it, and nothing for any other. `rooms` is the air of the
+ * rooms at the end of the hour before (Eqs. 648, 649 and 654).
+ */
+export function prepareExtractedAirOf(system: ThermodynamicWaterHeaterSystem | undefined, ventilation: DhInstalledVentilation) {
+  const heaters = system === undefined ? [] : [system, ...system.others ?? []];
+  const sources = heaters.map(({ generator, tanksPerHome = 1 }) => generator.extractedAir && { air: generator.extractedAir, tanksPerHome });
+  const machines = sources.map(source => {
+    if (source === undefined) return undefined;
+    const together = sources.filter(other => other !== undefined && extractionFeeding(other.air) === extractionFeeding(source.air)) as NonNullable<typeof source>[];
+    return { airOf: prepareExtractedAir(ventilation, source.air), part: partsOfExtractedAir(together.map(other => other.tanksPerHome))[together.indexOf(source)]! };
+  });
+  return (rooms: HumidityAwareAirState<'internal'>, outdoorC: Celsius): Pick<WaterHeatersHourInput, 'extractedAir' | 'extractedAirOfEach'> => {
+    if (machines.every(machine => machine === undefined)) return {};
+    const each = machines.map(machine => {
+      if (machine === undefined) return undefined;
+      const { temperatureC, massFlowKgPerS } = machine.airOf({ roomC: rooms.temperature, roomDensityKgPerM3: rooms.density, outdoorC });
+      return { temperatureC, massFlowKgPerS: machine.part * massFlowKgPerS };
+    });
+    return isPlain(system!) ? { extractedAir: each[0]! } : { extractedAirOfEach: each };
+  };
+}
+
 /** The tanks of each sort in the order of the declaration: that of the first, then the others. */
 export const tanksOfCheckpoint = (checkpoint: IndirectHpStorageCheckpoint): readonly IndirectHpStorageCheckpoint[] => [checkpoint, ...checkpoint.others ?? []];
 
@@ -219,14 +275,14 @@ export function prepareWaterHeatersHour(system: ThermodynamicWaterHeaterSystem, 
   });
   const [{ prepared: first }, ...rest] = heaters, plain = isPlain(system);
   const start = () => ({ ...first.initialCheckpoint(), ...(rest.length ? { others: rest.map(({ prepared }) => prepared.initialCheckpoint()) } : {}) });
-  const evaluateAll = (input: ThermodynamicWaterHeaterHourInput): WaterHeatersHour => {
+  const evaluateAll = ({ extractedAirOfEach, ...input }: WaterHeatersHourInput): WaterHeatersHour => {
     const previous = tanksOfCheckpoint(input.previous);
     if (previous.length !== heaters.length) throw new Error('Every sort of water heater needs its own tank at the end of the hour before.');
-    return together(heaters.map(({ prepared, tanks }, i) => ({ tanks, litres: prepared.volume, hour: prepared.evaluate({ ...input, previous: previous[i] }) })));
+    return together(heaters.map(({ prepared, tanks }, i) => ({ tanks, litres: prepared.volume, hour: prepared.evaluate({ ...input, previous: previous[i], ...(extractedAirOfEach?.[i] === undefined ? {} : { extractedAir: extractedAirOfEach[i] }) }) })));
   };
   return Object.freeze({ ...first, others: rest.map(({ prepared }) => prepared),
     initialCheckpoint: plain ? first.initialCheckpoint : start,
-    evaluate: (plain ? first.evaluate : evaluateAll) as (input: ThermodynamicWaterHeaterHourInput) => WaterHeatersHour,
+    evaluate: (plain ? first.evaluate : evaluateAll) as (input: WaterHeatersHourInput) => WaterHeatersHour,
     /** The recovered heat of all tanks before the first hour. */
     startRecovery: (): DhRecoveredWaterHeat => {
       const at = tanksOfCheckpoint(start());

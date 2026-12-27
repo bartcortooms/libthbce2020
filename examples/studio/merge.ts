@@ -92,7 +92,9 @@ export function merged(base: House | undefined, mine: House, theirs: House): Hou
     studied = takesTheirs(house => chosenOf(house) ?? ''),
     house: House = {
       ...mine,
-      ...(studied && theirs.study ? { study: { ...theirs.study, text: mine.study?.text }, run: undefined } : {}),
+      ...(studied && theirs.study
+        ? { study: { ...theirs.study, text: mine.study?.text }, content: theirs.content, run: undefined }
+        : {}),
       brief: takesTheirs(({ brief }) => text([brief])) ? theirs.brief : mine.brief,
       given: takesTheirs(({ given }) => text(given)) ? theirs.given : mine.given,
       opened: theirs.opened ?? mine.opened,
