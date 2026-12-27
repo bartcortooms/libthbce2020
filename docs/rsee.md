@@ -57,7 +57,7 @@ A group is a part of the building with its own temperatures. A zone can have sev
 
 - **The air is shared.** The zone has one indoor pressure, and air passes from group to group through a Hall ([collective housing](collective.md#where-the-engineering-assumptions-enter)). The file may mark one group as that Hall (`Groupe/Is_Hall` 1). The import then uses it and says so in the note `HALL_GROUP`, because the text means a circulation space and the mark on homes may be a mistake ([AMB-215](choices-envelope.md)). Without a mark the Hall has no volume.
 - **Occupants and airtightness are those of the zone.** The mean home is that of all groups together. A file is refused when the groups have different values of Q4Pa-surf, or when two of them are marked as the Hall.
-- **Each group has its own DH.** `importRseeGroups` reads each with its equipment, as if it were a building of its own. `simulateGroups` then runs them together, because they share their air ([the guide](collective.md#groups-that-share-their-air), [AMB-230](choices-equipment.md)). `importRseeSummer`, `importRseeEnergy` and `importRseeZones` give the envelope and the blocker `SEVERAL_GROUPS`. Cep is not read.
+- **Each group has its own DH.** `importRseeGroups` reads each with its equipment, as if it were a building of its own. `simulateGroups` then runs them together, because they share their air ([the guide](collective.md#groups-that-share-their-air), [AMB-230](choices-equipment.md)). `importRseeSummer`, `importRseeEnergy` and `importRseeZones` give the envelope and the blocker `SEVERAL_GROUPS`.
 
 ```js
 const { envelope, zones: [{ groups, options }] } = importRseeGroups(xml)
@@ -69,6 +69,19 @@ if (groups.every(group => group.declaration)) {
 ```
 
 Each group has the notes and blockers of `importRseeSummer`. When one has a blocker, none has a DH. The number of homes of a group is that of its hot-water taps. When they do not add up to the homes of the zone, all groups have the blocker `HOMES_OF_GROUPS`. Tanks of several groups are shared by floor area ([AMB-231](choices-equipment.md)), and the fan of a common extract unit by airflow. A machine among the heated rooms that serves another zone too is a blocker (`SHARED_GENERATION_ELSEWHERE`). With two zones, give the groups of one zone at a time to `simulateGroups`: two zones do not exchange air. `fileResults.groups` has the DH that the file prints for each group.
+
+- **Cep is that of the zone.** `energy` has the same groups with their real heating and hot water, with the notes and blockers of `importRseeEnergy`. Give those declarations to `simulateGroups` and ask for Cep ([AMB-233](choices-equipment.md)):
+
+```js
+const { envelope, zones: [{ energy, options }] } = importRseeGroups(xml)
+if (energy.every(group => group.declaration)) {
+  const climate = teachingClimate(siteOf(envelope.declaration))
+  const report = await simulateGroups(energy.map(group => compileDeclaration(group.declaration, climate)), { ...options, indicators: ['dh', 'cep'] })
+  report.cep.value // the zone
+}
+```
+
+Each group may have its own heaters and water heaters. Electric heaters may also be common, and so may the gas boilers or heat pumps that `importRseeZones` reads for two zones, with their pipes and loop. A plant that serves some groups and not all, or that is common to houses, is a blocker (`ZONES_SHARE_PLANT`). So are solar panels (`ELECTRICITY_PRODUCTION`) and a second zone in the building (`GROUPS_IN_TWO_ZONES`). DH stays in all these cases when `groups` has it.
 
 ### Two zones of flats
 

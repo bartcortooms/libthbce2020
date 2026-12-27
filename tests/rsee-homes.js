@@ -195,12 +195,11 @@ export function sharedPump(count = 4, { backup, heaters, rails, machine = {}, bo
   return replaced(xml, '</Production_Stockage_ECS_Collection>', '</Production_Stockage_ECS_Collection><Source_Amont_Collection><Source_Amont>' +
     `${leaves({ Index: 1, Id_Fl_Amont: 2, Source_Amont_Air: 1, ...source })}</Source_Amont></Source_Amont_Collection>`)
 }
-/** The boilers of the first file also serve the flats of the second. */
-export function onOneBoiler(first, second) {
-  const xml = replaced(joined(first, second), /<(Id_Dist_1re|Id_Dist_Primaire)>101</g, '<$1>1<')
-  return [/<Generation><Index>107<.*?<\/Generation>/s, /<Distribution_Intergroupe_ECS><Index>101<.*?<\/Distribution_Intergroupe_ECS>/s, /<Distribution_Intergroupe_Chaud><Index>101<.*?<\/Distribution_Intergroupe_Chaud>/s]
-    .reduce((text, own) => replaced(text, own, ''), xml)
-}
+/** The plant of the first file also serves the flats of the second, after both became one file. */
+export const onFirstPlant = xml => [/<Generation><Index>107<.*?<\/Generation>/s, /<Distribution_Intergroupe_ECS><Index>101<.*?<\/Distribution_Intergroupe_ECS>/s, /<Distribution_Intergroupe_Chaud><Index>101<.*?<\/Distribution_Intergroupe_Chaud>/s]
+  .reduce((text, own) => replaced(text, own, ''), replaced(xml, /<(Id_Dist_1re|Id_Dist_Primaire)>101</g, '<$1>1<'))
+/** Two such files as two zones on the plant of the first. */
+export const onOneBoiler = (first, second) => onFirstPlant(joined(first, second))
 const oneSided = xml => replaced(replaced(xml, '<Is_Traversant>1<', '<Is_Traversant>0<'), '<Delta_trav_surv>1<', '<Delta_trav_surv>0<')
 
 /** Flats of 100 m² with electric heaters and a water heater each, which the file ties to their taps. Without `crossed` they have openings on one side only. */

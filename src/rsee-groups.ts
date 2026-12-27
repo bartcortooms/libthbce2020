@@ -1,12 +1,15 @@
-// Homes that a study file describes in several thermal groups of one zone, for the DH of each (AMB-230). Each group becomes a study of its own,
+// Homes that a study file describes in several thermal groups of one zone, for the DH of each (AMB-230) and the Cep of all (AMB-233). Each group becomes a study of its own,
 // read as the only group of a zone is. `simulateGroups` runs the groups of a zone together, because they share its air.
-import { groupsOf, importRsee, readStudy, zonesOf, type RseeImport, type RseeImportOptions } from './rsee.js'
+import { groupsOf, importRsee, readStudy, zonesOf, type RseeImport } from './rsee.js'
 import { Ledger } from './rsee-account.js'
 import { Records } from './rsee-records.js'
-import { equipmentBeside, homesOnTaps, isFlats, Lines, permitDate, type RseeSummerImport } from './rsee-summer.js'
+import { equipmentBeside, homesOnTaps, isFlats, Lines, permitDate, type RseeSummerImport, type Sharing } from './rsee-summer.js'
 import { envelopeOf, generationsBehind, without } from './rsee-zones.js'
 import { createStandardCollectiveDwellingInfo } from './method/core/internal-gains/collective-scenario.js'
 import { squareMeters } from './method/utils/units.js'
+import { energyBeside, permitOf, type EnergyPlace, type RseeEnergyImport, type RseeEnergyOptions } from './rsee-energy.js'
+import { Lines as EnergyLines } from './rsee-equipment.js'
+import { powerOf } from './rsee-heaters.js'
 import type { GroupsOptions } from './groups.js'
 import type { BioclimaticDeclaration } from './house.js'
 import type { XmlNode } from './rsee-xml.js'
@@ -15,6 +18,8 @@ import type { XmlNode } from './rsee-xml.js'
 export interface RseeZoneOfGroups {
   /** Each group in the order of the file, with its study for DH. That study is not a building of its own. */
   readonly groups: readonly RseeSummerImport[]
+  /** The same groups with their real heating and hot water, for Cep. When one of them has a blocker, the zone has no Cep. */
+  readonly energy: readonly RseeEnergyImport[]
   /** What `simulateGroups` needs besides the studies: the group that is the hall, and the number of houses behind each mean house. */
   readonly options: Pick<GroupsOptions, 'hall' | 'houses'>
 }
@@ -97,6 +102,15 @@ function placeOf(input: XmlNode, everywhere: readonly Place[], { building, zone,
   return { records: new Records(kept, own, alone, group), partOf, elsewhere }
 }
 
+/** What the groups of a zone have together, and whether something serves some of them and not all. */
+function sharedByGroups(input: XmlNode, members: readonly Place[], records: Records, id: string, homes: number) {
+  const [first] = members as [Place], number = (item: XmlNode) => records.number(item, 'Index'), generations = records.list(input, 'Generation_Collection', 'Generation')
+  const served = (item: XmlNode) => members.filter(({ reached }) => reached.has(number(item))).length
+  const both = generations.filter(item => served(item) === members.length), total = sum(members.map(({ area }) => area)), more = both.some(item => powerOf(records, item) === undefined)
+  return { partly: generations.some(item => served(item) > 1 && served(item) < members.length), sharingOf: ({ area }: Place): Sharing => ({ generations: new Set(both), part: area / total,
+    generationId: id + '-shared-heating-generation', building: first.building, members: members.length, homes, more, inside: [], divisible: true }) }
+}
+
 /** The number of homes of each group, from its taps, when they add up to those of the zone. */
 function homesOfGroups(records: Records, zone: XmlNode, flats: boolean): readonly number[] | undefined {
   const homes = records.list(zone, 'Groupe_Collection', 'Groupe').map(group => {
@@ -112,22 +126,37 @@ const blocked = (envelope: RseeImport, code: 'HOMES_OF_GROUPS' | 'SHARED_GENERAT
   return { envelope, mapped: [], approximated: [], blockers: blockers.list() }
 }
 
+/** What Cep of several groups does not have yet. */
+function groupBlockers(records: Records, zones: number, flats: boolean, partly: boolean, sharing: Sharing | undefined): RseeEnergyImport['blockers'] {
+  const blockers = new EnergyLines()
+  if (zones > 1) blockers.add('GROUPS_IN_TWO_ZONES')
+  if (partly || (sharing?.more && !flats)) blockers.add('ZONES_SHARE_PLANT')
+  if (sharing && records.any(records.building, 'PV_install_Collection')) blockers.add('ELECTRICITY_PRODUCTION')
+  return blockers.list()
+}
+
 /**
- * Import homes in several thermal groups of a zone, or any building that `importRsee` reads, as one study for each group with its own equipment,
- * for DH alone. Give the declarations of a zone together to `simulateGroups`, with the `options` of that zone.
+ * Import homes in several thermal groups of a zone, or any building that `importRsee` reads, as one study for each group with its own equipment.
+ * Give the declarations of a zone together to `simulateGroups`, with the `options` of that zone: those of `groups` for DH, or those of `energy` for DH and Cep.
  */
-export function importRseeGroups(xml: string, options: RseeImportOptions = {}): RseeGroupsImport {
+export function importRseeGroups(xml: string, { permitDepositDate, ...options }: RseeEnergyOptions = {}): RseeGroupsImport {
   const envelope = importRsee(xml, options), ledger = new Ledger(), source = readStudy(xml, ledger), { input } = source, node = source.buildings[envelope.report.building.position]!
-  const nodes = zonesOf(ledger, node), records = new Records(input, node, nodes[0]!, groupsOf(ledger, nodes[0]!)[0]!), everywhere = everyGroup(input, records), flats = isFlats(envelope)
+  const nodes = zonesOf(ledger, node), records = new Records(input, node, nodes[0]!, groupsOf(ledger, nodes[0]!)[0]!), everywhere = everyGroup(input, records), flats = isFlats(envelope), permit = permitOf(ledger, source.simulation, permitDepositDate)
   return { envelope, zones: nodes.map((zone, z) => {
     const whole = envelopeOf(envelope, z, ledger.text(zone, 'Index')), declared = whole.declaration.building.zones[0]!, members = groupsOf(ledger, zone)
     const homes = members.length === 1 ? [declared.dwellingInfo!.numberOfDwellings] : homesOfGroups(records, zone, flats), [air] = [whole.declaration.bbio.sharedZoneBbio ?? []].flat()
-    const groups = members.map((group, place) => {
-      const own = members.length === 1 ? whole : envelopeOfGroup(whole, z, place, homes?.[place] ?? 1)
-      if (!homes) return blocked(own, 'HOMES_OF_GROUPS')
-      const { elsewhere, ...found } = placeOf(input, everywhere, everywhere.find(item => item.group === group)!, records)
-      return elsewhere ? blocked(own, 'SHARED_GENERATION_ELSEWHERE') : equipmentBeside(own, { ...found, permitDate: permitDate(ledger, source.simulation) })
-    })
-    return { groups, options: { ...(air?.hallGroupId ? { hall: { groupId: air.hallGroupId } } : {}), ...(!flats && homes ? { houses: homes } : {}) } }
+    const places = members.map(group => everywhere.find(item => item.group === group)!), shared = sharedByGroups(input, places, records, envelope.declaration.id, sum(homes ?? []))
+    const zonesByIndex = new Map(nodes.map((item, i) => [records.number(item, 'Index') ?? i + 1, envelope.declaration.building.zones[i]!])) as unknown as EnergyPlace['zones']
+    const energy = members.map((_, place): RseeEnergyImport => {
+      const own = members.length === 1 ? whole : envelopeOfGroup(whole, z, place, homes?.[place] ?? 1), without = (summer: RseeSummerImport) => ({ summer, mapped: [], approximated: [], blockers: summer.blockers })
+      if (!homes) return without(blocked(own, 'HOMES_OF_GROUPS'))
+      const { elsewhere, ...found } = placeOf(input, everywhere, places[place]!, records)
+      if (elsewhere) return without(blocked(own, 'SHARED_GENERATION_ELSEWHERE'))
+      const summer = equipmentBeside(own, { ...found, permitDate: permitDate(ledger, source.simulation) }), sharing = members.length > 1 ? shared.sharingOf(places[place]!) : undefined
+      const read = energyBeside(summer, { records: found.records, zones: zonesByIndex, ...(sharing ? { sharing } : {}) }, permit)
+      const more = groupBlockers(found.records, nodes.length, flats, shared.partly, sharing), { declaration, ...said } = read
+      return more.length ? { ...said, blockers: [...said.blockers, ...more.filter(({ code }) => !said.blockers.some(item => item.code === code))] } : { ...said, ...(declaration ? { declaration } : {}) }
+    }), groups = energy.map(({ summer }) => summer)
+    return { groups, energy, options: { ...(air?.hallGroupId ? { hall: { groupId: air.hallGroupId } } : {}), ...(!flats && homes ? { houses: homes } : {}) } }
   }) }
 }
