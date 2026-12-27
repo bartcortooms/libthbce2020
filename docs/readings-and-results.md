@@ -33,13 +33,13 @@ It covers the 33 readings with a doubt that change a yearly result of one of our
 
 ## Suspected, not isolated
 
-In some houses with openable windows the cooling need of one spring month differs from official results, and part of that is unexplained ([#69](https://github.com/bartcortooms/libthbce2020/issues/69)). The flow through open windows, or the rule that opens them, is suspected. These three readings are about that flow and that rule. No source tested them one by one, so **the option that fits is not known**. The rule that keeps windows shut outside the cooling season is another matter: it was isolated ([#67](https://github.com/bartcortooms/libthbce2020/issues/67)) and is not one of the 33.
+In houses with openable windows the cooling need of spring differed from official results. Two rules explain it: the one that keeps windows shut outside the cooling season ([#67](https://github.com/bartcortooms/libthbce2020/issues/67)), which is not one of the 33, and the temperature at which a window starts to open ([AMB-217](choices-comfort.md), [#69](https://github.com/bartcortooms/libthbce2020/issues/69)). The readings below are about the same windows. No source tested the others one by one.
 
 | Question | The specification follows | The other option | Note | Library |
 | --- | --- | --- | --- | --- |
 | Air blows through a home when windows are open on several sides. How do their open areas together give the area that counts for this draught?<br>[window-airflow](../spec/components/window-airflow.yaml), `sors-in-table-41` | The two equations: like openings one behind the other | The table of symbols: the root of the sum of the products | FAQ RE2020 018 says which groups are open on several sides, without a formula | Same |
 | People open windows against the heat. What happens to a window at night, while they sleep, and while nobody is there?<br>[window-opening](../spec/components/window-opening.yaml), `nights-and-absences` | It stays as people left it, but noise and the outdoor temperature still count | In homes it stays exactly as it was in the last hour of the evening | FAQ RE2020 018 speaks of cooling at night through open windows. That speaks against a third option, windows shut at night, and does not choose between these two | Same in Cep and DH. **Other** in the Bbio, where the suspicion is: there people adapt the window at night too ([AMB-042](choices-comfort.md)) |
-| People open a window more and more as the room gets warmer. How far below the temperature of a fully open window do they start?<br>[window-opening](../spec/components/window-opening.yaml), `start-of-opening` | 2 °C | 1 °C | | Same |
+| People open a window more and more as the room gets warmer. How far below the temperature of a fully open window do they start?<br>[window-opening](../spec/components/window-opening.yaml), `start-of-opening` | 2 °C | 1 °C | Comparison: 1 °C fits. The figure on the same page draws it that way | **Other** ([AMB-217](choices-comfort.md)) |
 
 ## Not known
 
