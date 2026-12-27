@@ -47,24 +47,38 @@ export function flatsOf (house, count) {
 }
 
 export const boilerIn = ({ installation }) => installation.components.find(({ kind }) => kind === 'NATURAL_GAS_CONDENSING_COMBI_BOILER')
+export const pumpIn = ({ installation }) => installation.components.find(({ kind }) => kind === 'SHARED_AIR_WATER_HEAT_PUMP')
+
 /**
- * Two zones of flats on one boiler, from a house with a boiler: air crosses the flats of the first and not those of the second. `sizes`
- * makes the flats of a zone larger, with the same radiators. `change` gets the boiler, the number of the zone and its study.
+ * Two zones of flats, from one house: air crosses the flats of the first and not those of the second. `sizes` makes the flats of a zone
+ * larger, with the same radiators. `outletsOf` finds the hot water outlets, whose area then grows too. `change` gets the study and its number.
  */
-export function zonesOnOneBoiler (house, { counts = [2, 3], sizes = [1, 1], change = () => {} } = {}) {
+function zonesOf (house, { counts = [2, 3], sizes = [1, 1] }, outletsOf, change) {
   return counts.map((count, i) => {
     const flat = globalThis.structuredClone(house)
     if (sizes[i] !== 1) {
       resize(flat, sizes[i])
       const { area } = flat.building.zones[0].groups[0]
-      boilerIn(flat).hotWater.emitter.groupArea = area
+      outletsOf(flat).groupArea = area
       flat.installation.house.dh.inertia.area = area
     }
     const own = flatsOf(flat, count), { id } = own.building.zones[0]
-    const study = JSON.parse(JSON.stringify(own).replaceAll(`"${id}"`, `"zone-${i}"`)), boiler = boilerIn(study)
-    boiler.installation.homes = counts[0] + counts[1]
+    const study = JSON.parse(JSON.stringify(own).replaceAll(`"${id}"`, `"zone-${i}"`))
     study.building.zones[0].infiltrationGeometry.winterTraversant = i === 0
-    change(boiler, i, study)
+    change(study, i, counts[0] + counts[1])
     return study
   })
 }
+/** The same on one boiler, from a house with a boiler. `change` gets the boiler, the number of the zone and its study. */
+export const zonesOnOneBoiler = (house, { change = () => {}, ...sizes } = {}) => zonesOf(house, sizes, flat => boilerIn(flat).hotWater.emitter, (study, i, homes) => {
+  const boiler = boilerIn(study)
+  boiler.installation.homes = homes
+  change(boiler, i, study)
+})
+/** The same on one heat pump, from a house with a heat pump on outdoor air. */
+export const zonesOnOneHeatPump = (house, { change = () => {}, ...sizes } = {}) => zonesOf(house, sizes, flat => pumpIn(flat).system.emitter, (study, i, homes) => {
+  const pump = pumpIn(study)
+  pump.system.homes = homes
+  delete pump.start.thc.connected.storage
+  change(pump, i, study)
+})
