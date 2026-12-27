@@ -131,7 +131,7 @@ const french: Record<string, ((building: Building) => string) | undefined> = {
   AIR_INLETS: () =>
     'Entrées d’air. Elles font partie de la ventilation du projet, et le Bbio se calcule avec une ventilation conventionnelle qui n’en a pas besoin (annexe II, p. 36, 93 et 94). Elles comptent dans le DH et le Cep. Le texte ne le dit pas en toutes lettres : un calcul qui les garde dans le Bbio trouve un besoin de chauffage plus élevé (AMB-165).',
   CEILING_FANS: () =>
-    'Brasseurs d’air, qui décalent la consigne de refroidissement (annexe III, éq. 800). Ils ne sont pas repris.',
+    'Brasseurs d’air, qui décalent la consigne de refroidissement (annexe III, éq. 800). Ils ne sont pas repris dans le Bbio. Le DH et le Cep en tiennent compte.',
   CEP_ONLY: () =>
     'Champs du calcul des consommations : facteurs d’énergie et réseaux, programmation des relances (annexe III, § 8.5.1 : consommations seulement), climatisation fictive, hauteur sous plafond des émetteurs.',
   RUN_OPTIONS: () => 'Options du calcul qui a écrit le fichier : les calculs demandés et ce qu’il a enregistré.',

@@ -5,7 +5,7 @@ import { backupControlOf, file, heaterName, positive, tankControlOf, tanksOf, ty
 import { machineOf, onOutdoorAir, wallsOf } from './rsee-heat-pump.js'
 import type { Records } from './rsee-records.js'
 import { gasCondensing } from './rsee-shared-boiler.js'
-import { factorOf, generationBehind, loopOf, sharedPipesOf } from './rsee-shared-plant.js'
+import { emittersBySort, factorOf, generationBehind, loopOf, sharedPipesOf } from './rsee-shared-plant.js'
 import type { XmlNode } from './rsee-xml.js'
 
 /** One generation with its equal heat pumps, its equal tanks and the second heater, if there is one. */
@@ -51,7 +51,7 @@ function machineAndTank(records: Records, generation: XmlNode) {
  * one of these (AMB-199). `homes` are those of the building, and `together` says that they stand in two zones.
  */
 export function sharedPumpOf(records: Records, homes: number, together: boolean): SharedPump | undefined {
-  const generation = generationBehind(records), main = generation && machineAndTank(records, generation)
+  const generation = generationBehind(records, emittersBySort(records).electric), main = generation && machineAndTank(records, generation)
   if (!generation || !main) return undefined
   const { machine, tank } = main, second = secondOf(records, tank), heater = heaterOf(records, generation), tanks = numberOf(records, tank, 'nb_assembl'), machines = numberOf(records, machine, 'Rdim')
   const position = records.number(generation, 'Pos_Gen'), boiler = typeof second === 'object' ? second : undefined, outside = position === 0
