@@ -127,6 +127,29 @@ describe('one hour of an automatic control in Th-D, worked out by hand', () => {
   ])('%s', (_, input, ratio) => expect(computeAutoRprot(input).rprot).toBeCloseTo(ratio, 12))
 })
 
+describe('day and night of the windows where people overrule the control (AMB-219)', () => {
+  // A dark winter hour in a cool house with people at home, who work 0.5 × 0.25 of the windows (Figure 34). No presence detector.
+  const hour = { pmType: 'volet', detecPres: false, hasSecondPM: false, typeHorl: 0, etpLux: 0, ioccZone: true, saisonGpm: 'winter', poccZ: 0.5, pderogZ: 0.25,
+    ...settings, prevHourOperativeC: 19 }
+  const times = { startHour: 9, endHour: 20 }
+  const late = { typeHorl: 2, daySchedule: { winter: times, mid: times, summer: times }, legalHour: 8 }
+  it.each([
+    // Without a clock the control has day: open (Figure 44). People have night: 0.8 (Figure 35), and 0.9 with a detector.
+    ['a dark hour without a clock', {}, 0.125 * 0.8],
+    ['the same with a presence detector', { detecPres: true }, 0.125 * 0.9],
+    ['the same with a roller blind, 0.1 in Figure 38', { pmType: 'store_enroulable', storeIsExterior: false }, 0.125 * 0.1],
+    ['the same with nobody at home', { ioccZone: false }, 0],
+    // The twilight clock says night when the light does. The control closes all of its share.
+    ['a dark hour with a twilight clock', { typeHorl: 1 }, 0.125 * 0.8 + 0.875],
+    // The first light: 0.1 + 0.9 × 10000 / 100000 = 0.19 (Eq. 177).
+    ['daylight without a clock', { etpLux: 10000 }, 0.125 * 0.19],
+    // The day of this clock starts at 9:00. The control has night and stays closed, people have day.
+    ['daylight before the day of the clock', { ...late, etpLux: 10000 }, 0.125 * 0.19 + 0.875],
+    // In Th-D after a hot day: at most 0.7 at night (Table 34). The control has a cool summer day in dim light: open.
+    ['a dark summer hour after a hot day', { saisonGpm: 'summer', adaptiveComfortPeriod: true, prevDayMaxOperativeC: 28 }, 0.125 * 0.7]
+  ])('%s', (_, change, ratio) => expect(computeAutoRprot({ ...hour, ...change }).rprot).toBeCloseTo(ratio, 12))
+})
+
 describe('a clock with set times (Eq. 182, Figure 29)', () => {
   /** The legal hours, named by their start, which the clock takes for day. */
   const hoursOfDay = (startHour, endHour) => {
