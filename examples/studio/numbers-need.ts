@@ -613,9 +613,12 @@ function nodes(run: NeedRun, hour: number) {
 export function hourOfNeed(run: NeedRun, before: NeedRun | undefined, hour: number, record: HourRecord | undefined) {
   const groups = record?.bbio?.groups,
     parts = inTwoParts(run.house),
+    nameOf = ({ groupId }: BbioGroupHour) => partName(run.house, groupId),
+    inOrder = (rows: readonly BbioGroupHour[]) =>
+      [...rows].sort((a, b) => nameOf(a).localeCompare(nameOf(b), 'fr', { numeric: true })),
     each = (build: (group: BbioGroupHour) => Child) =>
       recordOf(groups, () =>
-        groups!.map(group => [parts ? h('h4', partName(run.house, group.groupId)) : null, build(group)])
+        (parts ? inOrder(groups!) : groups!).map(group => [parts ? h('h4', nameOf(group)) : null, build(group)])
       )
   return page(
     L(
