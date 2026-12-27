@@ -395,6 +395,8 @@ export function prepareResidentialSharedThCSequence(input: ResidentialSharedThCC
   const occupancyDensity = OccupancyCalculator.calculateDensity(zone.usage, zone.area,
     zone.dwellingInfo.averageDwellingArea, zone.dwellingInfo.numberOfDwellings, zone.groups.length);
   const schedule = new ResidentialSchedule();
+  // It keeps the opening of every bay from hour to hour, as the state does.
+  const openingGroup = prepareThCBayOpenings(building, input.bayOpenings, { endHour: state.endHour, states: state.openingStates });
   return {
     chargeExchanger: prepared.chargeExchanger, temperatureConvention: prepared.temperatureConvention,
     heatedPipeLengthProvenance: prepared.heatedPipeLengthProvenance,
@@ -442,7 +444,6 @@ export function prepareResidentialSharedThCSequence(input: ResidentialSharedThCC
       const internal = internalResult.byGroup.get(group.id); const lighting = internalResult.lightingByGroup.get(group.id);
       const equipment = internalResult.equipmentByGroup.get(group.id);
       if (!solar || !internal || lighting === undefined || equipment === undefined) throw new Error('Shared Th-C requires same-hour solar/internal/lighting producers.');
-      const openingGroup = prepareThCBayOpenings(building, input.bayOpenings, { endHour: state.endHour, states: state.openingStates });
       const openings = openingGroup?.advance({ groupId: group.id, endHour: hour,
         previousOperative: { endHour: state.endHour, temperature: state.operativeTemperature },
         previousAir: { endHour: state.endHour, temperature: state.thermal.air },
