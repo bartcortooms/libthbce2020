@@ -1229,6 +1229,55 @@ describe('Nothing is lost by a slip', () => {
     expect(errors).toEqual([])
     await close()
   })
+  it('two tabs that look at two variants of a house leave each other alone', { timeout: 120000 }, async () => {
+    const { page, errors, close } = await visit(widths[2])
+    await describeOne(page, '14')
+    await page.waitForTimeout(700)
+    const tab = await page.context().newPage()
+    await tab.goto(address)
+    await calculated(tab)
+    await openHouses(tab)
+    await tab.locator('.ownHouses .houseItem').click()
+    await calculated(tab)
+    await choose(tab, 'wall', 0)
+    await tab.locator('[data-key="keep-variant"]').click()
+    await calculated(tab)
+    await page.locator('.variants', { hasText: 'Murs' }).waitFor()
+    // One is on its variant and the other on the house itself. They wrote over each other without end.
+    const list = () => page.evaluate(() => localStorage.getItem('atelier.houses')),
+      quiet = async () => {
+        await page.waitForTimeout(1500)
+        const before = await list(),
+          writes = Promise.all(
+            [page, tab].map(where =>
+              where.evaluate(
+                () =>
+                  new Promise(done => {
+                    let count = 0
+                    addEventListener('storage', ({ key }) => key === 'atelier.houses' && count++)
+                    setTimeout(() => done(count), 2000)
+                  })
+              )
+            )
+          )
+        expect(await writes).toEqual([0, 0])
+        expect(await list()).toBe(before)
+      }
+    await quiet()
+    // A change that is on the list already, when the other tab writes a house that does not have it.
+    await choose(page, 'roof', 0)
+    const changed = await figures(page)
+    await quiet()
+    await tab.locator('[data-key="variant-house"]').click()
+    await calculated(tab)
+    await quiet()
+    expect(await figures(page)).toEqual(changed)
+    // It is still a change to decide about, and it is on the list for a next visit.
+    expect(await page.locator('[data-key="keep-variant"]').count()).toBe(1)
+    expect(JSON.parse(await list()).houses[0].saved.reference).not.toBe(null)
+    expect(errors).toEqual([])
+    await close()
+  })
   it('two tabs each keep what the other one added to the same house', { timeout: 120000 }, async () => {
     const { page, errors, close } = await visit(widths[2])
     await describeOne(page, '14')
