@@ -11,13 +11,9 @@ export type BoilerEfficiencyElection =
 export type BoilerPowerElection =
   | { readonly status: 'MEASURED'; readonly value: Watts; readonly source: string }
   | { readonly status: 'SOURCE_DEFAULT'; readonly source: string };
-/** REQ-099: one actual heating-only water boiler; elections remain visible in the frozen raw declaration. */
-export interface NaturalGasCondensingBoilerDeclaration extends BoilerOwner {
-  readonly kind: 'NATURAL_GAS_CONDENSING_BOILER';
+/** What every gas boiler says of itself. */
+export interface NaturalGasBoilerProduct extends BoilerOwner {
   readonly fuel: 'NATURAL_GAS';
-  readonly technology: 'CONDENSING';
-  readonly service: 'HEATING_ONLY';
-  readonly count: 1;
   readonly productId: string;
   readonly source: string;
   readonly basis: 'ACTUAL_DECLARATION' | 'REFERENCE_EQUIPMENT';
@@ -31,6 +27,13 @@ export interface NaturalGasCondensingBoilerDeclaration extends BoilerOwner {
   readonly intermediateAuxiliary: BoilerPowerElection;
   readonly nominalAuxiliary: BoilerPowerElection;
   readonly wallLossCategory: 1 | 2 | 3;
+}
+/** REQ-099: one actual heating-only water boiler; elections remain visible in the frozen raw declaration. */
+export interface NaturalGasCondensingBoilerDeclaration extends NaturalGasBoilerProduct {
+  readonly kind: 'NATURAL_GAS_CONDENSING_BOILER';
+  readonly technology: 'CONDENSING';
+  readonly service: 'HEATING_ONLY';
+  readonly count: 1;
 }
 export interface PreparedNaturalGasCondensingBoiler extends BoilerOwner {
   readonly declaration: NaturalGasCondensingBoilerDeclaration;
@@ -61,12 +64,21 @@ export class NaturalGasCondensingBoilerInputError extends Error {
   }
 }
 function fail(path: string, message: string): never { throw new NaturalGasCondensingBoilerInputError(path, message); }
+export type BoilerTechnology = 'CONDENSING' | 'NON_CONDENSING';
+/** ✅ Table 120 (p. 703): the water at which each efficiency holds, and the points lost for each kelvin of warmer water. */
+const EFFICIENCY_AT = {
+  CONDENSING: { nominal: { waterC: 70, lostPerK: .2 }, intermediate: { waterC: 33, lostPerK: .2 } },
+  NON_CONDENSING: { nominal: { waterC: 70, lostPerK: .04 }, intermediate: { waterC: 40, lostPerK: .05 } }
+} as const;
+/** ✅ AMB-190. §8.19.3.1.2 (p. 699) and Eq. 1083: the coolest water of a boiler that works. */
+export const LOWEST_BOILER_WATER_C: Readonly<Record<BoilerTechnology, number>> = { CONDENSING: 30, NON_CONDENSING: 40 };
 /**
  * Annexe III Eqs. 1078 and 1079: an efficiency at the temperature of the water, for the losses and for the power.
  * @source 🔧 AMB-100. At most 100 % of the higher heating value: a boiler gives no more heat than its gas holds.
  */
-export function correctedEfficiencyPercentPCS(entered: number, referenceWaterC: 33 | 70, waterC: number): number {
-  return Math.min(100, entered + .2 * (referenceWaterC - waterC));
+export function correctedEfficiencyPercentPCS(entered: number, load: 'nominal' | 'intermediate', waterC: number, technology: BoilerTechnology = 'CONDENSING'): number {
+  const at = EFFICIENCY_AT[technology][load];
+  return Math.min(100, entered + at.lostPerK * (at.waterC - waterC));
 }
 function record(value: unknown, path: string): Record<string, unknown> {
   if (value === null || typeof value !== 'object' || Array.isArray(value) ||
@@ -248,8 +260,8 @@ export function calculateNaturalGasCondensingBoilerHour(system: PreparedNaturalG
   if (input.enabled) {
     auxiliaryEnergy = wattHours(system.standbyAuxiliary);
     if (requestedEnergy > 0) {
-      nominalEfficiencyPercentPCS = positive(correctedEfficiencyPercentPCS(system.nominalEfficiencyPercentPCS, 70, waterTemperatureC), 'boiler.hour.nominalEfficiency');
-      intermediateEfficiencyPercentPCS = positive(correctedEfficiencyPercentPCS(system.intermediateEfficiencyPercentPCS, 33, waterTemperatureC), 'boiler.hour.intermediateEfficiency');
+      nominalEfficiencyPercentPCS = positive(correctedEfficiencyPercentPCS(system.nominalEfficiencyPercentPCS, 'nominal', waterTemperatureC), 'boiler.hour.nominalEfficiency');
+      intermediateEfficiencyPercentPCS = positive(correctedEfficiencyPercentPCS(system.intermediateEfficiencyPercentPCS, 'intermediate', waterTemperatureC), 'boiler.hour.intermediateEfficiency');
       maximumPower = watts(positive(d.nominalPower * nominalEfficiencyPercentPCS / system.nominalEfficiencyPercentPCS, 'boiler.hour.maximumPower'));
       intermediatePower = watts(positive(d.intermediatePower * intermediateEfficiencyPercentPCS / system.intermediateEfficiencyPercentPCS, 'boiler.hour.intermediatePower'));
       if (intermediatePower >= maximumPower) fail('boiler.hour.intermediatePower', 'Corrected intermediate capacity must remain below corrected nominal capacity.');

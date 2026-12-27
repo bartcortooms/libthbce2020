@@ -1057,10 +1057,11 @@ function beginPeriodFromOpening(startHour: number, heatingCarry: WattHours, ecsD
     services: { heating: service('heating'), ecs: service('ecs') }, ecsWaterDemand: wattHours(0), ecsGrossPedagogicalNeed: wattHours(0), ecsPipeLoss: wattHours(0),
     recovery: { opening: recovery(previousRecovery), closing: recovery(previousRecovery),
       produced: { convective: wattHours(0), radiative: wattHours(0) }, injected: { convective: wattHours(0), radiative: wattHours(0) } },
-    ...(withTank ? { tankCharge: { controllerRequest: wattHours(0), suppliedCharge: wattHours(0),
-      unservedChargeDiagnostic: wattHours(0), deliveredDraw: wattHours(0),
-      signedStandingLoss: wattHours(0), capSink: wattHours(0), storedEnergyChange: wattHours(0) } } : {}) };
+    ...(withTank ? { tankCharge: beginTankCharge() } : {}) };
 }
+const beginTankCharge = (): NonNullable<ThCPeriodEnergy['tankCharge']> => ({ controllerRequest: wattHours(0), suppliedCharge: wattHours(0),
+  unservedChargeDiagnostic: wattHours(0), deliveredDraw: wattHours(0),
+  signedStandingLoss: wattHours(0), capSink: wattHours(0), storedEnergyChange: wattHours(0) });
 function accumulate(period: ThCPeriodEnergy, row: ResidentialThCHour) {
   if ((period.wood === undefined) !== (row.wood === undefined) || (period.pelletHeating === undefined) !== (row.pelletHeating === undefined) || (period.manualLogHeating === undefined) !== (row.manualLogHeating === undefined)) throw new Error('Wood period/hour must retain wood and every actual heating owner.');
   if (period.wood !== undefined && row.wood !== undefined && period.pelletHeating !== undefined && row.pelletHeating !== undefined) {
@@ -1567,13 +1568,16 @@ function simulateDirectResidentialThC(input: DirectFamilyThCAnnualInput, trace?:
   const withHeatingBackup = (period: ThCPeriodEnergy): ThCPeriodEnergy => hydraulicInput === undefined ||
     !('heatingBackup' in hydraulicInput) || hydraulicInput.heatingBackup === undefined ? period : { ...period,
       heatingBackup: { requested: wattHours(0), supplied: wattHours(0), consumed: wattHours(0), calledHours: 0, saturatedHours: 0 } };
-  const annual = withHeatingBackup(withCooling(withPhotovoltaic(beginPeriod(1, input.initialCheckpoint.state, fanSelected, heatPumpSelected), pvSelected),
+  // AMB-221: the state has no tank behind the boiler before the first hour, so the installation says whether there is one.
+  const beginOwnPeriod = (startHour: number, state: ResidentialThCState, ceilingFan: boolean, heatPump: boolean): ThCPeriodEnergy => ({ ...beginPeriod(startHour, state, ceilingFan, heatPump),
+    ...(sharedGasInput?.sharedGasHeatingInstallation.tank === undefined ? {} : { tankCharge: beginTankCharge() }) });
+  const annual = withHeatingBackup(withCooling(withPhotovoltaic(beginOwnPeriod(1, input.initialCheckpoint.state, fanSelected, heatPumpSelected), pvSelected),
     input.initialCheckpoint.state, reversibleSelected));
   let previous = input.initialCheckpoint.state;
   for (let endHour = 1; endHour <= 8760; endHour++) {
     const month = months[endHour - 1];
     if (monthly.length !== month) {
-      monthly.push({ ...withHeatingBackup(withCooling(withPhotovoltaic(beginPeriod(endHour, previous, fanSelected, heatPumpSelected), pvSelected), previous,
+      monthly.push({ ...withHeatingBackup(withCooling(withPhotovoltaic(beginOwnPeriod(endHour, previous, fanSelected, heatPumpSelected), pvSelected), previous,
         reversibleSelected)), month });
     }
     const heatingScenarioLookahead = Array.from({ length: 7 }, (_, offset) => {
@@ -1599,6 +1603,7 @@ function simulateDirectResidentialThC(input: DirectFamilyThCAnnualInput, trace?:
     const waterHour = result.heatingOnlyAirWaterHour;
     const gasHour = result.gasHeatingHour;
     const sharedGasHour = result.sharedGasHeatingHour;
+    const storage = tank ?? sharedGasHour?.storage; // Its own tank, or its part of the one behind a shared boiler (AMB-221).
     const standaloneGasHour = result.standaloneGasHotWaterHour;
     const hpHour = result.airToAirHeatPumpHour;
     const cooledGroup = 'cooledGroup' in result ? result.cooledGroup : undefined;
@@ -1667,11 +1672,11 @@ function simulateDirectResidentialThC(input: DirectFamilyThCAnnualInput, trace?:
       ...(fanSelected ? { ceilingFan: { operation: fanOperation,
         motorElectricity: wattHours(0), recoveredHeat: wattHours(0), flowM3PerHour: 0 as const,
         ...restingFanTypes(declaredEnsemble, fanOperation) } } : {}),
-      ...(tank === undefined ? {} : { tankCharge: {
-        controllerRequest: tank.service.ecsControllerChargeRequest, suppliedCharge: tank.service.ecsSuppliedCharge,
-        unservedChargeDiagnostic: tank.service.ecsUnservedChargeDiagnostic, deliveredDraw: tank.service.drawDelivered,
-        signedStandingLoss: tank.tank.standingLossEnergy, capSink: tank.tank.capRemovedEnergy,
-        storedEnergyChange: tank.tank.storedEnergyChange } }),
+      ...(storage === undefined ? {} : { tankCharge: {
+        controllerRequest: storage.service.ecsControllerChargeRequest, suppliedCharge: storage.service.ecsSuppliedCharge,
+        unservedChargeDiagnostic: storage.service.ecsUnservedChargeDiagnostic, deliveredDraw: storage.service.drawDelivered,
+        signedStandingLoss: storage.tank.standingLossEnergy, capSink: storage.tank.capRemovedEnergy,
+        storedEnergyChange: storage.tank.storedEnergyChange } }),
       ...(cetHour?.tank.integratedBackup === undefined ? {} : { integratedTankBackup: {
         requested: cetHour.tank.integratedBackup.requestedEnergy, supplied: cetHour.tank.integratedBackup.suppliedEnergy,
         consumed: cetHour.tank.integratedBackup.consumedEnergy, remaining: cetHour.tank.integratedBackup.remainingEnergy } }),
@@ -1715,7 +1720,7 @@ function simulateDirectResidentialThC(input: DirectFamilyThCAnnualInput, trace?:
       thermal: result.heating.finalState, operativeTemperature: result.heating.operativeTemperature, humidity: result.moisture.endpoint.humidity,
       effectiveHeatingAuthorized: result.effectiveHeating.authorized, restartHeatingTarget: result.relaunch.target, undersizing: result.undersizing };
     accumulate(monthly[month - 1], row); accumulate(annual, row);
-    recordEnergyHour(trace, hourly, row, weatherHour.temperature, result.heating, tank,
+    recordEnergyHour(trace, hourly, row, weatherHour.temperature, result.heating, storage,
       airWater?.(waterHour, result.effectiveHeating.authorized));
     previous = result.nextState;
   }

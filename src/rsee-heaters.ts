@@ -109,7 +109,11 @@ function ductsAlike(records: Records, air: XmlNode) {
   return same('Classe_Etancheite') && same('R_rep')
 }
 
-/** The path of the extracted air to the machine (Annexe III §6.5 and §8.26). Beside other units it is that of the own unit (AMB-213). */
+/**
+ * The path of the extracted air to the machine (Annexe III §6.5 and §8.26). Beside other units it is that of the own unit. The machine gets all
+ * its air (AMB-213). The declaration has the air divided by all homes. A unit of flats is one machine for all of them, so its whole air is that
+ * many times as much. In a row every house has a unit of its own, and a record that serves several houses stands for as many equal units.
+ */
 function extractedAirOf({ records, approximated, homes, flats, area }: Reading, air: XmlNode) {
   const { unit, mouths, all, alone } = unitFeeding(records, air), resistance = records.amount(mouths[0], 'R_rep'), lowest = records.number(air, 'Tair_Lim'), space = records.number(unit, 'Id_Et') ?? 0
   const b = space === 0 ? 1 : records.amount(records.list(records.building, 'Espace_Tampon_Collection', 'Espace_Tampon_Non_Solarise')
@@ -119,8 +123,10 @@ function extractedAirOf({ records, approximated, homes, flats, area }: Reading, 
   const flowOf = (items: readonly XmlNode[]) => items.reduce((sum, item) => sum + (records.amount(item, 'Qv_rep_base') ?? Number.NaN), 0)
   const own = alone ? undefined : meanExtract(records, mouths, [unit], { homes, flats, area: area * flowOf(mouths) / flowOf(all) })
   if (!alone && !own) return undefined
+  // One outlet for each house says how many houses are on this record. Otherwise they are counted by its part of the air.
+  const houses = all.length === homes ? mouths.length : homes * flowOf(mouths) / flowOf(all), timesMeanHome = flats ? homes : alone ? 1 : homes / houses
   approximated.add('EXTRACTED_AIR_PATH')
-  return { ...(own ? { ownUnit: { unitId: `extraction-${records.number(unit, 'Index')}`, ...pathOfMeanExtract(own, flats) } } : {}),
+  return { ...(own ? { ownUnit: { unitId: `extraction-${records.number(unit, 'Index')}`, ...pathOfMeanExtract(own, flats) } } : {}), ...(timesMeanHome > 1 ? { timesMeanHome } : {}),
     outsideDuctResistanceM2KPerW: resistance, ductAmbientReductionFactor: b, lowestOutletC: lowest }
 }
 
@@ -168,14 +174,22 @@ function waterHeaterOf(reading: Reading, generation: XmlNode, id: string, system
 
 type Sort = Pick<HotWater['system'], 'generator' | 'tank'>
 
+/** Whether several machines stand on one ventilation unit. Each of them is calculated with all its air (AMB-213). */
+function shareAir(sorts: readonly Pick<ThermodynamicWaterHeaterSystem, 'generator' | 'tanksPerHome'>[]) {
+  const machines = new Map<string, number>()
+  for (const { generator: { extractedAir: air }, tanksPerHome = 1 } of sorts) {
+    const unit = air?.ownUnit?.unitId ?? ''
+    if (air) machines.set(unit, (machines.get(unit) ?? 0) + tanksPerHome * (air.timesMeanHome ?? 1))
+  }
+  return [...machines.values()].some(count => count > 1 + 1e-6)
+}
+
 /** Every sort of water heater of the group. Th-D has read their tanks in the same order, that of the generations of the building. */
 export function waterHeatersOf(reading: Reading, generations: readonly XmlNode[], { id }: Names, { system }: HotWater) {
   const sorts: readonly Sort[] = [system, ...system.others ?? []]
   const [first, ...others] = generations.map((generation, i) => waterHeaterOf(reading, generation, nameOfSort(id, i), sorts[i] ?? { tank: {} }))
   if (!first || others.includes(undefined)) return undefined
-  const onAir = [first, ...others].flatMap(sort => sort!.generator.extractedAir ?? [])
-  // One equal machine for each home on the only unit gets the air of its home. In every other case the machines of a unit share its air (AMB-213).
-  if (onAir.length > 1 || (onAir.length === 1 && (others.length > 0 || system.tanksPerHome !== undefined || onAir[0]!.ownUnit))) reading.approximated.add('EXTRACTED_AIR_SHARED')
+  if (shareAir([first, ...others] as unknown as readonly ThermodynamicWaterHeaterSystem[])) reading.approximated.add('EXTRACTED_AIR_SHARED')
   return { ...first, ...(others.length ? { others } : {}) } as unknown as ThermodynamicWaterHeaterSystem
 }
 

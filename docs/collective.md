@@ -131,7 +131,29 @@ With water of 40 °C these heating pipes lose 0.2 × 150 × (40 − 20) = 600 W 
 | `insideLossWh`, `outsideLossWh` | The heat that the pipes lose in the heated volume and outside it. The boiler gives both on top of the need of the flat. |
 | `pumpWh` | The electricity of their pump, already in `distributionAuxiliary`. |
 
-The loop reports itself in [`hotWaterLoop`](storage.md). [AMB-218](choices-equipment.md) names the equations, and one doubt about how long the pipes stay warm. A boiler that heats a tank, and a boiler for more than one building, are not calculated yet.
+The loop reports itself in [`hotWaterLoop`](storage.md). [AMB-218](choices-equipment.md) names the equations, and one doubt about how long the pipes stay warm. A boiler for more than one building is not calculated yet.
+
+Two equal boilers have `count: 2` in `installation.generator`, with the powers of one of them. A boiler that does not condense has `kind: 'NATURAL_GAS_BOILER'` and `technology: 'NON_CONDENSING'` ([AMB-222](choices-equipment.md)).
+
+### With a tank for hot water
+
+The boiler can warm a tank, and the flats draw from it. Leave out `ecsOperatingWaterC` and `ecsOperatingWaterSource`, because the exchanger in the tank now decides how warm the boiler works.
+
+```js
+delete installation.ecsOperatingWaterC
+delete installation.ecsOperatingWaterSource
+installation.tank = {
+  tankId: 'tank',
+  count: 2, // two equal tanks of 750 litres
+  volume: 750,
+  maximumTemperature: 363.15, // kelvin
+  standingLossStatus: 'CERTIFIED', standingLossCoefficient: 3, // W/K, each
+  chargeExchanger: { kind: 'SOURCE_CONVENTIONAL_6V', relativeHeight: 0 },
+  controller: { baseSensorZone: 1, programming: 'PERMANENT', hysteresis: { status: 'SOURCE_DEFAULT' } }
+}
+```
+
+In `scenario.equipment` and `actualEquipment` the hot water is then `GAS_BOILER_STORAGE`, and the heating of a boiler that does not condense is `GAS_BOILER`. The hours have the tank in [`storage`](storage.md), for one flat. It stands beside the boiler. In the heated volume its losses warm the flats in summer too. [AMB-221](choices-equipment.md) gives the equations.
 
 ### For two zones
 

@@ -26,7 +26,7 @@ type ElectricityWh = Readonly<Record<keyof ThCElectricityUses, number>>;
 
 /** Thermal balance of the domestic hot-water cylinder. All energies are in Wh of heat. */
 export interface StorageHour {
-  readonly kind: 'DIRECT_JOULE' | 'SOLAR' | 'THERMODYNAMIC_WATER_HEATER' | 'SHARED_HEAT_PUMP';
+  readonly kind: 'DIRECT_JOULE' | 'SOLAR' | 'THERMODYNAMIC_WATER_HEATER' | 'SHARED_HEAT_PUMP' | 'SHARED_GAS_BOILER';
   /** Total of the base and any integrated backup requests in this hour. */
   readonly controllerRequestWh: number;
   /** Total heat injected into the tank, including any backup. */
@@ -210,7 +210,7 @@ function storageHour(row: ResidentialThCHour, executed: ExecutedStorage | undefi
   const [bottom, second, third, top] = tank.checkpoint.temperatures;
   const control = 'controller' in executed ? executed.controller : executed.plan.controller;
   return {
-    kind: solar !== undefined ? 'SOLAR' : row.shared !== undefined ? 'SHARED_HEAT_PUMP'
+    kind: solar !== undefined ? 'SOLAR' : row.shared !== undefined ? 'SHARED_HEAT_PUMP' : row.sharedGas !== undefined ? 'SHARED_GAS_BOILER'
       : row.thermodynamicWaterHeater !== undefined ? 'THERMODYNAMIC_WATER_HEATER' : 'DIRECT_JOULE',
     controllerRequestWh: charge.controllerRequest,
     suppliedChargeWh: charge.suppliedCharge,

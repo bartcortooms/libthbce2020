@@ -12,7 +12,7 @@ const compared = cases.filter(({ given, expect: wanted, readings }) => wanted !=
 
 describe('a heat pump on extract air', () => {
   it.each(compared)('gives at most the same heat on $id', ({ given: g, expect: wanted }) => {
-    // The library has one machine for each house, so each of several identical machines gets its part of the air.
+    // In the library a generator has one machine, so R_dim is 1 there and every generator gets all the air (AMB-213). Here R_dim divides it, as in Eq. 1453.
     const air = { temperatureC: g.theta_amont, massFlowKgPerS: Math.abs(g.q_m_air_extrait) / g.R_dim }
     const got = mostHeatFromExtractedAir(g.Pfou_pc_brut, g.Pabs_pc, air, g.T_air_lim)
     expect(Math.abs(got - wanted.Pfou_source_amont_maxi)).toBeLessThanOrEqual(absolute * Math.max(1, wanted.Pfou_source_amont_maxi))
