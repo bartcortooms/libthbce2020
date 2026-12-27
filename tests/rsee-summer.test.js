@@ -67,6 +67,20 @@ describe('reading what DH depends on from a study file', () => {
     }
   }, 60000)
 
+  it('takes an unknown code of the annual inertia only beside the capacity of the sequential one (Eq. 316, AMB-209)', () => {
+    const coded = (cms, cma, annual = 2, sequential = 3) => importRseeSummer(xml.replace('<Cms_surf>0<', `<Cms_surf>${cms}<`).replace('<Cma_surf>300<', `<Cma_surf>${cma}<`)
+      .replace('<Type_Inertie_Annuelle>0<', `<Type_Inertie_Annuelle>${annual}<`).replace('<Type_Inertie_Sequentielle>3<', `<Type_Inertie_Sequentielle>${sequential}<`))
+    // Class 3 has 250 kJ/(K·m²) in Tableau 54.
+    const [known, unknown] = [coded(250, 250, 1), coded(250, 250)]
+    expect([codes(known.blockers), codes(unknown.blockers)]).toEqual([[], []])
+    expect(unknown.declaration).toEqual(known.declaration)
+    expect(codes(unknown.approximated)).toContain('ANNUAL_INERTIA_CODE')
+    expect(codes(known.approximated)).not.toContain('ANNUAL_INERTIA_CODE')
+    // Two capacities, two equal ones that are not those of the class, and another unknown code.
+    for (const other of [coded(250, 300), coded(300, 300), coded(250, 250, 3)]) expect(codes(other.blockers)).toEqual(['INERTIA_VALUES'])
+    expect(codes(coded(300, 300, 2, 0).blockers)).toEqual([])
+  })
+
   it('gives no study when the file leaves something open or the library cannot calculate it', () => {
     expect(blockedBy('<Choix_PM_GPM>2<', '<Choix_PM_GPM>1<')).toEqual(['AUTOMATIC_SETTINGS'])
     expect(blockedBy('<Choix_PM_GPM>3<', '<Choix_PM_GPM>5<')).toEqual(['MANUAL_ROLLER_BLIND'])

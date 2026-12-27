@@ -72,6 +72,51 @@ describe('a row of houses with the same equipment', () => {
     }
   }, 120000)
 
+  /** A row of two in which each house has its own radiators and its own electric heater, for the given parts of the floor of both. */
+  const ownHeaters = (radiators, electric) => {
+    const xml = row(2, 1, { electric: true })
+    const all = xml.match(/<Emetteur_Collection>(.*?)<\/Emetteur_Collection>/s)[1].match(/<Emetteur>.*?<\/Emetteur>/gs)
+    const [water, heater] = [all[0], all.at(-1)], share = (text, part) => replaced(text, /<Rat_s_ch>[\d.]+</, `<Rat_s_ch>${part}<`)
+    return replaced(xml, /<Emetteur_Collection>.*?<\/Emetteur_Collection>/s,
+      `<Emetteur_Collection>${radiators.map((part, i) => share(water, part) + share(heater, electric[i])).join('')}</Emetteur_Collection>`)
+  }
+  it('gives each home its own radiators and electric heater, also for unequal parts of the floor (AMB-208)', async () => {
+    const heating = study => study.installation.components.find(item => item.id === 'heat-pump')
+    const [house, equal, unequal] = [row(1, 1, { together: true, electric: true }), ownHeaters([0.45, 0.45], [0.05, 0.05]), ownHeaters([0.54, 0.36], [0.06, 0.04])].map(xml => importRseeEnergy(xml))
+    expect([house.blockers, equal.blockers, unequal.blockers]).toEqual([[], [], []])
+    expect(heating(equal.declaration).hydraulic).toEqual(heating(house.declaration).hydraulic)
+    expect(heating(equal.declaration).emitter.electric).toMatchObject({ generator: { nominalPower: 1000 } })
+    expect(heating(equal.declaration).emitter.electric.servedAreaRatio).toBeCloseTo(0.1, 12)
+    // 0.54 and 0.36 of the floor beside their mean 0.45.
+    const { homeFlows, ...circuit } = heating(unequal.declaration).hydraulic
+    expect(homeFlows).toEqual([expect.closeTo(1.2, 12), expect.closeTo(0.8, 12)])
+    expect(circuit).toEqual(heating(house.declaration).hydraulic)
+
+    const [alone, two, mixed] = [await run(house.declaration), await run(equal.declaration), await run(unequal.declaration)]
+    for (const figure of ['dh', 'cep', 'cepNr']) {
+      expect(two[figure].value, figure).toBeCloseTo(alone[figure].value, 5)
+      expect(mixed[figure].status, figure).toBe('computed')
+    }
+    expect(mixed.dh.value).toBeCloseTo(alone.dh.value, 5)
+    // At a constant pressure Eq. 862 is a plain power, so every hour of the pump has the factor (1.2^⅔ + 0.8^⅔) ÷ 2.
+    const pumps = await Promise.all([[0.45, 0.45, 0.05, 0.05], [0.54, 0.36, 0.06, 0.04]].map(async ([a, b, c, d]) => {
+      const study = importRseeEnergy(replaced(ownHeaters([a, b], [c, d]), /<Gest_Circ_2nd_Ch>3</g, '<Gest_Circ_2nd_Ch>2<'))
+      return (await run(study.declaration)).finalEnergy.detail.annual.electricity.consumed.distributionAuxiliary
+    }))
+    expect(pumps[1] / pumps[0]).toBeCloseTo((1.2 ** (2 / 3) + 0.8 ** (2 / 3)) / 2, 4)
+
+    // A minimum flow leaves the small home with cooler water at a light load. A constant flow does not.
+    const flow = (xml, from, to) => importRseeEnergy(replaced(xml, from, to))
+    const minimum = [/<Q2nd_Resid>0</g, '<Q2nd_Resid>0.1<']
+    expect(codes(flow(ownHeaters([0.54, 0.36], [0.06, 0.04]), ...minimum).blockers)).toEqual(['HEATING_CIRCUIT'])
+    expect(codes(flow(ownHeaters([0.45, 0.45], [0.05, 0.05]), ...minimum).blockers)).toEqual([])
+    const constant = flow(ownHeaters([0.54, 0.36], [0.06, 0.04]), /<Mode_Reg_Debit_Ch>3</g, '<Mode_Reg_Debit_Ch>1<')
+    expect(constant.blockers).toEqual([])
+    expect(heating(constant.declaration).hydraulic).not.toHaveProperty('homeFlows')
+    // Parts that do not cover the floor.
+    expect(codes(importRseeEnergy(ownHeaters([0.54, 0.36], [0.06, 0.06])).blockers)).toEqual(['HEATING_EMITTERS'])
+  }, 180000)
+
   it('reads one record for all homes as it reads one for each', () => {
     const summer = importRseeSummer(row(2)), ventilation = study => study.installation.components.find(item => item.id === 'ventilation')
     // A mouth for both homes together, with the flows and the ducts of both.
@@ -97,8 +142,7 @@ describe('a row of houses with the same equipment', () => {
     expect(blocked('<app_ecs>1<', '<app_ecs>9<')).toEqual(['HOT_WATER_VALUES'])
     expect(blocked('<Lvc>40<', '<Lvc>50<')).toEqual(['HEATING_EMITTERS'])
     expect(blocked(/<Rdim>2</, '<Rdim>1<')).toEqual(['HEATING_SYSTEM'])
-    // Radiators for each home beside one electric emitter for both, and two records for three homes.
-    expect(codes(importRseeEnergy(row(2, 1, { electric: true })).blockers)).toEqual(['HEATING_EMITTERS'])
+    // Two records of radiators for three homes.
     expect(codes(importRseeEnergy(replaced(row(3), /<Emetteur>.*?<\/Emetteur>/s, '')).blockers)).toEqual(['HEATING_EMITTERS'])
   })
 })
@@ -132,6 +176,9 @@ describe('flats with the same equipment', () => {
     // Entered: 8 m for both flats together, or a network of 8 m in each.
     expect(taps(shared('<nb_dist_2nd_e>1<', '<nb_dist_2nd_e>1<')).secondary.heatedPipeLength).toBe(4)
     expect(taps(shared('<nb_dist_2nd_e>1<', '<nb_dist_2nd_e>2<')).secondary.heatedPipeLength).toBe(8)
+    // The number of networks need not be that of the flats (p. 1071): 3 × 8 / 2. A part of a network does not exist.
+    expect(taps(shared('<nb_dist_2nd_e>1<', '<nb_dist_2nd_e>3<')).secondary.heatedPipeLength).toBe(12)
+    for (const none of [0, 1.5]) expect(codes(shared('<nb_dist_2nd_e>1<', `<nb_dist_2nd_e>${none}<`).blockers)).toEqual(['HOT_WATER_VALUES'])
     // Default: 6 m for 80 m², so 7.5 m for 100 m². With halls and stairs, 230 m² of useful area make 8.625 m in each flat.
     expect(taps(shared('<delta_lvc>0<', '<delta_lvc>1<')).secondary.heatedPipeLength).toBeCloseTo(7.5, 12)
     const useful = importRseeSummer(replaced(replaced(row(2, 2), /<delta_lvc>0</g, '<delta_lvc>1<'), '<SU>0<', '<SU>230<'))

@@ -614,6 +614,7 @@ function importZone(zone: XmlNode, group: XmlNode, { ledger, mapped, approximate
   const q4 = sampled ? enteredQ4 * 1.2 : enteredQ4
   const hygieneFlow = number(group, 'Qv_occ_BBIO', G)
   const httf = number(group, 'Httf', G)
+  if (!(httf >= 0 && httf <= 15)) refuse('UNSUPPORTED_ELEMENT', 'Groupe/Httf is ' + httf + ' m. The height of the open windows goes from 0 to 15 m (Annexe III §5.13.3.2.3, p. 257).')
   const zoneHeight = number(zone, 'Hauteur_Zone', 'Zone')
   const zoneBase = optional(zone, 'Hauteur') ?? 0
   const cooled = choice(group, 'Is_Climatise', [0, 1]) === 1

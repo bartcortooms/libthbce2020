@@ -79,7 +79,7 @@ DH, Cep and Cep,nr stand in other parts of the results than Bbio. They are taken
 | --- | --- |
 | Department | Kept. It gives the climate zone |
 | Altitude | Approximated: the file holds a class. The declaration uses 100, 500 or 900 m |
-| Habitable area, volume, daily inertia, hygiene airflow of Th-B, opening height, zone height | Kept |
+| Habitable area, volume, daily inertia, hygiene airflow of Th-B, opening height, zone height | Kept. An opening height above 15 m is refused, because the method has none (p. 257) |
 | Height of the zone above the ground | Kept. With half the zone height it chooses the wind pressure of Tableau 23: up to 15 m, or from 15 to 50 m ([AMB-196](choices-envelope.md)) |
 | Q4Pa-surf | Kept. A value measured by sampling is multiplied by 1.2, as §5.6.3.3.3 prescribes. A value marked as a default, or as measured before remaining works, is kept as entered and reported |
 | Winter cross-ventilation flag | The method fixes a house as cross-ventilated (Tableau 22). A file which says otherwise is reported and carried as the method says |
@@ -203,10 +203,10 @@ if (declaration) {
 | Hours at the high airflow | 14 a week, the default of Tableau 57, when the file gives none |
 | Leakage class of the ducts | Read in the order of Tableau 59: 0 to 3 for A, B, C and the default. The file does not document its codes |
 | Air inlets | Fixed or self-regulating ([AMB-200](choices-comfort.md)). Kept: the modules are added together |
-| Sequential and annual inertia | Kept. An annual exchange area of zero is accepted when the annual class adds no capacity (Eqs. 316 and 332) |
+| Sequential and annual inertia | Kept. An annual exchange area of zero is accepted when the annual class adds no capacity (Eqs. 316 and 332). An unknown code 2 for the annual inertia is accepted when it cannot matter ([AMB-209](choices-envelope.md)) |
 | Type of bath or shower | Kept: showers only, an ordinary bath or a large one (§9.3) |
 | Several sorts of heat-pump tanks, or another number of equal tanks than homes | Kept: each sort with the taps and pipes on it (`WATER_HEATERS_OF_HOMES`). Equal tanks share the hot water of their homes equally (`TANKS_AND_HOMES`). The file must link every record of taps to its generation ([AMB-193](choices-equipment.md)) |
-| Hot-water tank and pipes in the heated volume | Kept: volume, loss coefficient by its status (§9.9.3, Eqs. 1766 to 1768), pipe length and diameter. The file marks an entered length by 0 and the default by 1, the other way round from the text (AMB-194). The default is 6 m for 80 m² of useful area, or of living area in a file without one (Eq. 1729) |
+| Hot-water tank and pipes in the heated volume | Kept: volume, loss coefficient by its status (§9.9.3, Eqs. 1766 to 1768), pipe length, times the number of networks, and diameter. The file marks an entered length by 0 and the default by 1, the other way round from the text (AMB-194). The default is 6 m for 80 m² of useful area, or of living area in a file without one (Eq. 1729) |
 | Hot-water loop between shared tanks and the homes | Kept for DH: length, loss and pump (`HOT_WATER_LOOP`). Tanks outside the heated volume warm no room, so any source may heat them (`TANKS_OUTSIDE`). A loop of several buildings is shared by floor area (`LOOP_OF_BUILDINGS`). Tanks inside need a heat pump, and serve one building ([AMB-195](choices-equipment.md)) |
 | Gas boiler for heating and hot water, without a tank | Kept when each home has the same one, condensing, in the heated volume: power, efficiencies, loss at rest and auxiliaries ([AMB-188](choices-equipment.md)). What it loses for hot water warms the home |
 | Shutters | The one set of solar factors in the file is used for winter and summer conditions |
@@ -235,7 +235,7 @@ The options are those of `importRsee`, and `permitDepositDate` for a file which 
 | Element | Treatment |
 | --- | --- |
 | Heat pump | Kept: the measured points and their status, or the declared or default pivot (§8.23.3), operating limits, compressor and auxiliaries |
-| Radiators and their circuit | Kept: share of the floor, variation, water law, flow, pump, pipes. In a row every home has its own, and they are equal. A pump of variable speed in a circuit of constant flow counts as one of constant speed, as the note above Eq. 862 says |
+| Radiators and their circuit | Kept: share of the floor, variation, water law, flow, pump, pipes. In a row every home has its own, and they are equal but for the part of the floor. Each home can have its own electric heater too ([AMB-208](choices-equipment.md)). A pump of variable speed in a circuit of constant flow counts as one of constant speed, as the note above Eq. 862 says |
 | Gas boiler | Kept as for [DH](#import-what-summer-comfort-depends-on): powers, efficiencies, loss at rest and auxiliaries. It follows the temperature of its radiators. Refused: an electric emitter beside the radiators, a constant boiler temperature |
 | Circuit of the radiators of all homes in one record | Divided by the number of homes ([AMB-192](choices-equipment.md) for a gas boiler, [AMB-199](choices-equipment.md) for a heat pump). So is the power of one electric emitter which all homes have beside the radiators of their heat pumps |
 | Emitter class for the start-up of the heat pump | As entered: 2 for radiators, or 3, the default of a water circuit (Tableau 216, [AMB-178](choices-equipment.md)) |
