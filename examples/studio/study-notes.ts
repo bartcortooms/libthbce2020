@@ -110,6 +110,8 @@ const read: Partial<Record<Code, string>> = {
     'Plusieurs chauffe-eau prennent leur chaleur dans l’air d’un même caisson de ventilation. Chacun est calculé avec tout l’air de ce caisson, comme l’équation est écrite (annexe III, éq. 1453). Le même air peut donc donner sa chaleur plusieurs fois : le Cep peut être un peu trop favorable.',
   EXTRACTED_AIR_PATH:
     'La température la plus basse de l’air extrait après le chauffe-eau est reprise telle quelle, même à 0 °C. Des conduits pour lesquels le fichier ne nomme pas de local non chauffé passent dehors.',
+  HOMES_ON_TAPS:
+    'Les nombres de logements des émetteurs d’eau chaude ne donnent pas ensemble celui du bâtiment. Chaque émetteur garde le sien, comme au § 9.6.3.2.2.2 de l’annexe III : un logement peut en avoir plusieurs.',
   VENTILATION_OF_MEAN_HOME:
     'Plusieurs caissons de ventilation, ou des réseaux qui diffèrent. Chaque logement reçoit la moyenne de leurs débits, de leurs fuites et de la puissance des ventilateurs. Ces valeurs sont les mêmes à chaque heure : les résultats sont donc ceux du bâtiment (annexe III, § 6.2 et 6.5).',
   ANNUAL_INERTIA_CODE:
@@ -342,6 +344,10 @@ const lines: Record<string, ((study: OpenedStudy) => Line) | undefined> = {
       'température la plus basse du fichier, conduits dehors si rien n’est dit',
       'lowest temperature of the file, ducts outdoors where nothing is said'
     )
+  ],
+  HOMES_ON_TAPS: () => [
+    L('Logements par point d’eau chaude', 'Homes on the hot-water taps'),
+    L('nombres du fichier, autres que celui du bâtiment', 'numbers of the file, other than that of the building')
   ],
   VENTILATION_OF_MEAN_HOME: () => [
     L('Ventilations différentes', 'Different ventilation units'),

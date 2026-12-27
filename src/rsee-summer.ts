@@ -56,6 +56,7 @@ const wording = {
   RADIATORS_REPRESENTED: 'The radiators of the boiler are represented by ones with water at 40 °C, without pipes and pump. Heating is never authorised in the adaptive comfort period (Annexe III §4.6.3), and DH is only counted there (§13.5).',
   BOILER_READING: 'The file writes the efficiencies of the boiler on the lower heating value. They are divided by 1.11 (Annexe III Tableau 116). It has no code for a condensing boiler that agrees with the text: an efficiency above 100 % at part load shows one (AMB-188).',
   COOLING_REPRESENTED: 'The air conditioning is switched off for DH, as the method asks (Annexe III §13.5.3.1). It is represented by a machine that never runs.',
+  HOMES_ON_TAPS: 'The numbers of homes on the taps do not add up to those of the building. Each record of taps keeps its own number, as in Annexe III §9.6.3.2.2.2: a home can have several (AMB-187).',
   VENTILATION_OF_MEAN_HOME: 'Several ventilation units, or outlets which differ. Every home is given their mean airflow, duct leaks and fan power. These are the same in every hour, so the results are those of the building (AMB-189).',
   ANNUAL_INERTIA_CODE: 'The file has a code for the annual inertia that Annexe III §5.21.3.3 (p. 313) does not know. It enters the same capacity as for the sequential inertia, so the default, which takes that one, and the entered value give the same (AMB-209).',
   SEQUENTIAL_AREA: 'The file gives a class of sequential inertia with another exchange area than the Th-Bat rules have for that class (Tableaux 89 and 110). In those rules the class decides the area, so that one is used and not the number in the file (AMB-099).',
@@ -341,14 +342,15 @@ function recordOfTaps(reading: Reading, emitter: XmlNode, served: number, areaSh
 
 /** The taps of the group. When the homes differ, each record keeps its own taps and floor area (AMB-187). */
 function tapsOf(reading: Reading, id: string, groupId: string): GroupTaps | undefined {
-  const { records, blockers, homes, flats, shab } = reading
+  const { records, blockers, approximated, homes, flats, shab } = reading
   const emitters = records.list(records.group, 'Emetteur_ECS_Collection', 'Emetteur_ECS'), parts = emitters.map(item => records.number(item, 'Rat_em_e'))
-  const counted = homesOnTaps(records, flats, emitters), served = counted?.reduce((sum, count) => sum + count, 0) === homes ? counted : undefined, whole = wholeFloor(parts), sum = parts.reduce<number>((total, part) => total + (part ?? 0), 0)
-  const taps = served && whole ? emitters.map((item, i) => recordOfTaps(reading, item, served[i]!, parts[i]! / sum)) : [], [first] = taps
+  const counted = homesOnTaps(records, flats, emitters), said = counted?.reduce((sum, count) => sum + count, 0), whole = wholeFloor(parts), sum = parts.reduce<number>((total, part) => total + (part ?? 0), 0)
+  const taps = counted && whole ? emitters.map((item, i) => recordOfTaps(reading, item, counted[i]!, parts[i]! / sum)) : [], [first] = taps
   if (!first || taps.includes(undefined)) return void blockers.add('HOT_WATER_VALUES')
   const all = taps as Taps[], same = alike(emitters) && all.every(item => Math.abs(item.areaShare / item.homes - 1 / homes) < 1e-4)
   const owner = { servedAreaShare: 1, servedDwellingCount: 1, greywaterRecovery: 'NONE', emitterId: id + '-taps', groupId, secondaryNetworkId: id + '-water-network', usage: flats ? 2 : 1, groupArea: shab }
-  const meanEmitter = { kind: 'MEAN_HOME_ECS_EMITTER', ...owner, outlets: all.map(({ homes, areaShare, mixingShares, applianceClass }) => ({ homes, areaShare, mixingShares, applianceClass })) }
+  const meanEmitter = { kind: 'MEAN_HOME_ECS_EMITTER', ...owner, outlets: all.map(({ homes, areaShare, mixingShares, applianceClass }) => ({ homes, areaShare, mixingShares, applianceClass })), ...(said === homes ? {} : { groupHomes: homes }) }
+  if (said !== homes) approximated.add('HOMES_ON_TAPS')
   return { records: all, meanEmitter,
     emitter: same ? { kind: 'FULL_SHARE_SINGLE_HOUSE_ECS_EMITTER', ...owner, mixingShares: first.mixingShares, applianceClass: first.applianceClass } : meanEmitter }
 }
