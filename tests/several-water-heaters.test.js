@@ -1,8 +1,8 @@
 // AMB-193: several sorts of heat pump water heaters in one group, and another number of tanks than homes.
 import { describe, expect, it } from 'vitest'
 import { compileDeclaration, importRseeEnergy, simulate } from 'libthbce2020'
-import { prepareWaterHeatersHour } from '../dist/method/simulation/water-heaters-hour.js'
-import { extractionPathOf, partsOfExtractedAir } from '../dist/method/core/ventilation/extracted-air.js'
+import { prepareExtractedAirOf, prepareWaterHeatersHour } from '../dist/method/simulation/water-heaters-hour.js'
+import { extractionPathOf, mostHeatFromExtractedAir } from '../dist/method/core/ventilation/extracted-air.js'
 import { component, extracted, run, study } from './rsee-homes.js'
 import { declaration, climate, usual, outletsOf, tapsOf, clone, heater, group, context, hoursOf, total, energies, studyWith } from './water-heater-groups.js'
 
@@ -118,11 +118,20 @@ describe('several water heaters on extracted air (AMB-213)', () => {
     return compileDeclaration(own, climate).preflight.thc.issues.map(({ path, message }) => path + ' ' + message).join(' ')
   }
 
-  it('get equal parts of the air of their unit', () => {
-    // Four homes. Three machines share the air of four homes, and five share it too.
-    for (const part of partsOfExtractedAir([0.5, 0.25])) expect(part).toBeCloseTo(4 / 3, 14)
-    for (const part of partsOfExtractedAir([1, 0.25])) expect(part).toBeCloseTo(4 / 5, 14)
-    expect(partsOfExtractedAir([1])).toEqual([1])
+  it('each get all the air of their unit, as Eq. 1453 divides it by the machines of one generator only', () => {
+    // One unit draws 4 x 30 = 120 m³/h from four homes, without leaks, ducts outside or heat of its fan. Rooms at 20 °C with 1.2 kg/m³.
+    const ownUnit = { unitId: 'roof', roomsM3PerHour: 30, fanM3PerHour: 30, outsideDuctAreaM2: 0, fanW: 0 }, air = { ownUnit, timesMeanHome: 4, lowestOutletC: 5 }
+    const { system } = component(declaration, 'ventilation'), airOf = heaters => prepareExtractedAirOf(heaters, system)({ temperature: 20, density: 1.2 }, 7)
+    const { extractedAirOfEach } = airOf(both(air, air, [0.5, 0.25]))
+    expect(extractedAirOfEach).toHaveLength(2)
+    for (const one of [...extractedAirOfEach, airOf(group(taps, onAir('a', {}, air))).extractedAir]) {
+      // 1.2 · 120 / 3600 = 0.04 kg/s. Eq. 1454: 0.04 · 1006 · (20 - 5) = 603.6 W. Eq. 1455 with 900 W of heat for 300 W: 603.6 · 900 / 600 = 905.4 W.
+      expect(one.massFlowKgPerS).toBeCloseTo(0.04, 12)
+      expect(one.temperatureC).toBeCloseTo(20, 12)
+      expect(mostHeatFromExtractedAir(900, 300, one, 5)).toBeCloseTo(905.4, 9)
+    }
+    expect(airOf(both({ ownUnit }, { ownUnit })).extractedAirOfEach[1].massFlowKgPerS).toBeCloseTo(0.01, 12)
+    expect(issuesOf(both(air, { ...air, timesMeanHome: 0.5 }))).toContain('timesMeanHome')
   })
 
   it('are one water heater when two equal ones each serve half of the homes', async () => {
@@ -136,18 +145,19 @@ describe('several water heaters on extracted air (AMB-213)', () => {
     expect(parts.temperatureC).toBeCloseTo(single.temperatureC, 9)
   }, 120000)
 
-  it('take no more air together than the unit moves, whatever their number', async () => {
-    const [few, many] = [await run(studyWith(both())), await run(studyWith(both({}, {}, [2, 1])))].map(({ hours }) => hours.energy[0].storage.extractedAir)
-    expect(many.massFlowKgPerS).toBeCloseTo(few.massFlowKgPerS, 12)
+  it('report the air that one machine gets, whatever their number', async () => {
+    const [few, many] = [await run(studyWith(both())), await run(studyWith(both({}, {}, [2, 1])))].map(({ hours }) => hours.energy[0].storage)
+    expect(many.extractedAir.massFlowKgPerS).toBeCloseTo(few.extractedAir.massFlowKgPerS, 12)
+    for (const { extractedAir } of many.heaters) expect(extractedAir.massFlowKgPerS).toBeCloseTo(few.extractedAir.massFlowKgPerS, 12)
   }, 120000)
 
   it('take the air of their own unit when each names another', async () => {
     const { system } = component(declaration, 'ventilation'), whole = extractionPathOf(system)
     const part = (unitId, share) => ({ ownUnit: { unitId, roomsM3PerHour: share * whole.roomsM3PerHour, fanM3PerHour: share * whole.fanM3PerHour, outsideDuctAreaM2: share * whole.outsideDuctAreaM2, fanW: share * whole.fanW } })
-    // The unit of each half has half of all, so both machines have what they have on one unit.
-    const shared = await run(studyWith(both())), own = await run(studyWith(both(part('one', 0.5), part('two', 0.5))))
+    // Each of two homes has a unit with half of the air of both, and twice that part is the whole unit. So both machines have what the one of a mean home has.
+    const unitOf = name => ({ ...part(name, 0.5), timesMeanHome: 2 })
+    const shared = await run(studyWith(both())), own = await run(studyWith(both(unitOf('one'), unitOf('two'))))
     expect(own.cep.value).toBeCloseTo(shared.cep.value, 9)
-    expect(issuesOf(both(part('one', 0.5), part('one', 0.4)))).toContain('same extraction')
     expect(issuesOf(both(part('one', 0.5), { ownUnit: { unitId: 'two' } }))).toContain('ownUnit.roomsM3PerHour')
     expect(issuesOf(both(part('one', 0.5), part('two', 1.5)))).toContain('larger than that of the whole')
   }, 120000)
@@ -156,7 +166,7 @@ describe('several water heaters on extracted air (AMB-213)', () => {
     const mixed = group(taps, onAir('a', { tanksPerHome: 0.5, servesOutlets: [0], pipes: half }), heater('b', { tanksPerHome: 0.5, servesOutlets: [1], pipes: half }))
     const { cep, hours } = await run(studyWith(mixed)), all = await run(studyWith(both()))
     expect(cep.status).toBe('computed')
-    // The only machine on the unit has the air of both homes: half a machine for each home, with twice the air of one.
+    // The machine on the unit has its whole air, as each of two has.
     expect(hours.energy[0].storage.extractedAir.massFlowKgPerS).toBeCloseTo(all.hours.energy[0].storage.extractedAir.massFlowKgPerS, 12)
   }, 120000)
 })
