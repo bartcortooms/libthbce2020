@@ -75,13 +75,13 @@ export async function simulate(study: Study, options: SimulationOptions = {}): P
 
 /** @internal What a zone shares with the other zone of its building, or a group with the others of its zone. */
 export interface OtherZone {
-  /** Its generation also heats the other zone and is always connected (AMB-206). */
+  /** Its generation also heats the other zone, or another group, and is always connected (AMB-206). */
   readonly season?: SharedGenerationSeason
   /** Its boiler also serves the other zone (AMB-220), in the year of DH and in that of the consumption. */
   readonly plant?: { readonly dh: ZoneOnPlant, readonly thc: ZoneOnPlant }
   /** The solar panels of the building also serve the other zone (AMB-224). */
   readonly panels?: ZoneOnPanels
-  /** Its zone has other groups, which share its air (AMB-230). */
+  /** Its zone has other groups, which share its air (AMB-230, AMB-233). */
   readonly group?: GroupOfZone
 }
 
@@ -90,9 +90,9 @@ function joinZone(observations: Observations, { season, plant, panels, group }: 
   if (plant) observations.dh = { ...observations.dh!, plant: plant.dh }
   if (group) observations.groupOfZone = group
 }
-/** A study alone refuses a boiler or panels of more homes than its own. */
-const planBeside = ({ plan }: { readonly plan: EvaluationPlan }, request: Parameters<typeof prepareEvaluation>[0], { plant, panels }: OtherZone) =>
-  plant || panels ? prepareEvaluation(request, { ...(plant && { onPlant: plant.thc.homesTogether }), ...(panels && { onPanels: panels.homesTogether }) }) : plan
+/** A study alone refuses a boiler or panels of more homes than its own, and a lift of more flats. */
+const planBeside = ({ plan }: { readonly plan: EvaluationPlan }, request: Parameters<typeof prepareEvaluation>[0], { plant, panels, group }: OtherZone) =>
+  plant || panels || group?.flats ? prepareEvaluation(request, { ...(plant && { onPlant: plant.thc.homesTogether }), ...(panels && { onPanels: panels.homesTogether }) }, group?.flats) : plan
 
 /** @internal One year of a study, of a zone or a group beside another if `shared` is there. */
 export async function simulateBeside(study: Study, options: SimulationOptions, shared: OtherZone = {}): Promise<Report> {

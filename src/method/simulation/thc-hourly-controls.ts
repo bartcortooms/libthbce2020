@@ -43,9 +43,9 @@ export type ThCGroupCooling = 'UNCOOLED' | 'COOLED';
  * Heating is then in season for all of them as long as it is for one.
  */
 export interface SharedGenerationSeason {
-  /** Whether another zone is in its own heating season on that day. */
-  readonly others: readonly boolean[];
-  /** Receives the own heating season of this zone, day by day. */
+  /** Whether another zone or group is in its own heating season on that day. */
+  readonly others: (day: number) => boolean;
+  /** Receives the own heating season of this one. A day is there before the last hour of the day before it, because its season is decided at 9 h (AMB-207). */
   readonly own: boolean[];
 }
 export class ResidentialThCSeason extends SeasonAuthorizationThB {
@@ -69,7 +69,7 @@ export class ResidentialThCSeason extends SeasonAuthorizationThB {
   effectiveForNextHour(): { utcDay: number; authorized: boolean } {
     const iteration = this.history.length;
     const dayIndex = Math.floor(iteration / 24);
-    const authorized = iteration % 24 === 0 ? this.getAuthorization().heatingAuthorized || this.shared?.others[dayIndex] === true : this.effectiveByUtcDay[dayIndex];
+    const authorized = iteration % 24 === 0 ? this.getAuthorization().heatingAuthorized || this.shared?.others(dayIndex) === true : this.effectiveByUtcDay[dayIndex];
     if (typeof authorized !== 'boolean') throw new Error('Th-C effective-season daily history is incomplete.');
     return { utcDay: dayIndex + 1, authorized };
   }
@@ -92,6 +92,10 @@ export class ResidentialThCSeason extends SeasonAuthorizationThB {
       if (!this.effectiveByUtcDay[index]) return index + 2;
     }
     return undefined;
+  }
+  /** Tells the others the own season of the day that starts at `iteration`, if a day does: once an hour early, because their next hour may begin before ours, and once at its start. */
+  private tellSeason(iteration: number): void {
+    if (this.shared !== undefined && iteration % 24 === 0 && iteration < 8760) this.shared.own[iteration / 24] = this.getAuthorization().heatingAuthorized;
   }
   append(record: ThCCompletedSeasonHour) {
     if (!record || record.iteration !== this.history.length ||
@@ -117,13 +121,14 @@ export class ResidentialThCSeason extends SeasonAuthorizationThB {
       throw new Error('Th-C uncooled season history cannot carry a cooling need (i_clim = 0).');
     }
     if (record.iteration % 24 === 0) {
-      if (this.shared !== undefined) this.shared.own[record.iteration / 24] = this.getAuthorization().heatingAuthorized;
+      this.tellSeason(record.iteration);
       this.effectiveByUtcDay.push(this.effectiveForNextHour().authorized);
       if (this.cooling === 'COOLED') this.effectiveCoolingByUtcDay.push(this.getAuthorization().coolingAuthorized);
     }
     const { qReqGenFrWh: _cooling, ...heatingRecord } = record;
     super.pushHour({ ...heatingRecord, qSysFrWh });
     this.history.push({ ...record });
+    this.tellSeason(record.iteration + 2);
   }
   checkpoint(): readonly ThCCompletedSeasonHour[] { return this.history.map(record => ({ ...record })); }
 }

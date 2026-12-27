@@ -26,7 +26,7 @@ function group (seen, { id, homes = 1, leaks, extract, endC, humidity }) {
     seen.push({ id, ...answer })
     return { id, finalState: { air: kelvins(endC) } }
   }
-  return { groupId: id, homes, year: year(), within: body => body() }
+  return { groupId: id, homes, year: year(), endAir: ({ finalState }) => finalState.air, within: body => body() }
 }
 const massOf = m3PerHour => m3PerHour * outside.density / 3600
 
