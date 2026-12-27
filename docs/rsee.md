@@ -93,7 +93,10 @@ DH, Cep and Cep,nr stand in other parts of the results than Bbio. They are taken
 | Linear thermal bridges | Kept: length, ψ, solar factors, and orientation when given |
 | Bays to an unheated space | Approximated as a loss surface U × A × b |
 | Green roofs and walls, automatic window opening | Approximated: ordinary solar factor all year, opening by the occupants |
-| Venetian blinds with their slat matrices, a second protection | Dropped. The bay is carried without that protection. Many files fill the slat matrices for every bay. They describe nothing on a bay without such a blind (Tableau 35 and §5.10), and are then listed as unused |
+| Venetian blinds worked by hand | Kept: closed U, air-passage class, inside or outside, and the solar and light factors of the slats, at 45° for Bbio and Cep and closed for DH ([AMB-211](choices-envelope.md)). Without usable tables, or in a window that is not vertical, the blind is dropped |
+| Automatic Venetian blinds | Dropped for now. They are in the file, with their slats, but the library does not calculate their control yet. These windows have no blind, so more sun enters and the cooling need comes out too high. DH and Cep are not calculated |
+| Tables of slats on other bays | Unused. Many files fill them for every bay. They describe nothing on a bay without such a blind (Tableau 35 and §5.10) |
+| A second protection | Dropped. The bay is carried without it |
 | Deciduous and vertical distant masks, overhangs and fins on a wall, roof or bridge | Dropped. The surface receives more sun |
 | Masks on an element facing an unheated space or on a bridge without orientation | Dropped. The method gives such an element no sun (§5.18.3) |
 | Air inlets | Left out of Bbio, as for a described house ([AMB-165](choices-envelope.md)). They count in DH and Cep. The reading is ours: an engine which keeps them in Bbio finds a higher heating need |
@@ -139,9 +142,10 @@ The class follows from what the method and this calculation consume. When that c
 | Direction known | Here, against the file's engine |
 | --- | --- |
 | `AUTOMATIC_PROTECTION`: automatic shutters carried as manual | Heating higher, cooling higher |
+| `VENETIAN_BLIND`: automatic Venetian blinds left out | Cooling higher |
 | `DECIDUOUS_MASK`, `FAR_VERTICAL_MASK`, `OPAQUE_NEAR_MASK`: masks left out | Heating lower, cooling higher |
 
-Direction unknown: green surfaces, bays facing an unheated space, supplied controller settings, a closure matrix written in the file, automatic window opening, venetian blinds, a second or unknown protection, slat matrices of a Venetian blind, ceiling fans, an airtightness marked as default or as measured before remaining works (`PERMEABILITY_FLAGS`), an opening ratio marked as a default (`OPENING_RATIO_DEFAULT`), bays of rooms with passing occupancy (`PASSING_ROOM_BAY`) and the starting state (`INITIAL_STATE`).
+Direction unknown: green surfaces, bays facing an unheated space, supplied controller settings, a closure matrix written in the file, automatic window opening, Venetian blinds worked by hand whose slats cannot be read (`VENETIAN_SLATS`), a second or unknown protection, ceiling fans, an airtightness marked as default or as measured before remaining works (`PERMEABILITY_FLAGS`), an opening ratio marked as a default (`OPENING_RATIO_DEFAULT`), bays of rooms with passing occupancy (`PASSING_ROOM_BAY`) and the starting state (`INITIAL_STATE`).
 
 ### The verdict
 

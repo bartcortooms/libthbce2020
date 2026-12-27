@@ -82,8 +82,9 @@ describe('reading an RE2020 study file', () => {
     expect(none.verdict.complete).toBe(true)
     expect(none.unrecognised).toEqual([])
     expect(none.dropped.find(note => note.code === 'UNUSED_VALUES').fields).toContain('Baie/M_fixe_Sw_BC')
-    // The house with a Venetian blind on one bay.
-    expect(importRsee(slats(syntheticRsee())).report.dropped.find(note => note.code === 'SLAT_MATRICES')).toMatchObject({ count: 1, effect: 'direction-unknown' })
+    // The manual Venetian blind of the other house has tables of two rows, which say nothing of slats at 45°.
+    const report = importRsee(slats(syntheticRsee())).report
+    expect(report.dropped.find(note => note.code === 'VENETIAN_SLATS')).toMatchObject({ count: 1, effect: 'direction-unknown' })
   })
 
   it('reads the second export dialect: byte-order mark, stylesheet instruction, CRLF and indentation', () => {
@@ -182,7 +183,7 @@ describe('reading an RE2020 study file', () => {
 
     expect(codes(report.mapped)).toMatchObject({ OPAQUE: 7, BUFFER_SURFACES: 1, BAYS: 5, PROTECTIONS: 3, NEAR_MASKS: 3, BRIDGES: 3, FAR_MASKS: 1 })
     expect(codes(report.approximated)).toEqual({ ALTITUDE_CLASS: true, AUTOMATIC_PROTECTION: 1, BUFFER_BAY: 1 })
-    expect(codes(report.dropped)).toMatchObject({ VENETIAN_BLIND: 1, EQUIPMENT: 3, BBIO_CEILING: true, LIFE_CYCLE: true, LONG_INERTIA: 1, SUNLESS_MASK: 1 })
+    expect(codes(report.dropped)).toMatchObject({ VENETIAN_SLATS: 1, EQUIPMENT: 3, BBIO_CEILING: true, LIFE_CYCLE: true, LONG_INERTIA: 1, SUNLESS_MASK: 1 })
     expect(codes(report.defaults)).toEqual({ COORDINATES: true, INITIAL_STATE: true })
   })
 
@@ -405,7 +406,7 @@ describe('reading an RE2020 study file', () => {
     expect(line.AUTOMATIC_PROTECTION).toMatchObject({ effect: 'direction-known', direction: { heating: 'higher', cooling: 'higher' } })
     // Annexe III Figure 10 numbers the 36 sectors in the order of the heights (AMB-191).
     expect(line.FAR_MASKS.effect).toBe('none')
-    expect(line.VENETIAN_BLIND.effect).toBe('direction-unknown')
+    expect(line.VENETIAN_SLATS.effect).toBe('direction-unknown')
     for (const code of ['ALTITUDE_CLASS', 'LONG_INERTIA', 'EQUIPMENT', 'IDENTITY', 'NOT_AN_OPERAND', 'SUNLESS_MASK', 'COORDINATES']) expect(line[code].effect).toBe('none')
     expect(line.INITIAL_STATE.effect).toBe('direction-unknown')
 
@@ -444,7 +445,7 @@ describe('reading an RE2020 study file', () => {
     // Otherwise the lines which can change a result are listed, with their direction when it is known.
     const { verdict } = importRsee(syntheticRsee()).report
     expect(verdict.complete).toBe(false)
-    expect(verdict.differences.map(item => item.code)).toEqual(['AUTOMATIC_PROTECTION', 'BUFFER_BAY', 'VENETIAN_BLIND'])
+    expect(verdict.differences.map(item => item.code)).toEqual(['AUTOMATIC_PROTECTION', 'BUFFER_BAY', 'VENETIAN_SLATS'])
     expect(verdict.differences[0]).toMatchObject({ count: 1, effect: 'direction-known', direction: { heating: 'higher', cooling: 'higher' } })
     expect(verdict.message).toBe('3 things in this file are not computed as the file\'s engine computes them, so a difference from its results is expected, ' +
       'also with the conventional Th-BC year of zone H1c at 100 m.')
