@@ -691,8 +691,9 @@ describe('Atelier study files and links', () => {
     // DH and Cep of the second were taken again when the heating pipes came to follow the mean room temperature (AMB-161).
     // DH and Cep of all three were taken again for AMB-170: the search for the indoor pressure stops within 1e-9 Pa, at
     // other last digits. They moved by at most 0.000002. Searched to 1e-12 Pa, both versions agree to nine decimals.
+    // The Bbio of the first was taken again for AMB-036 and AMB-052.
     for (const [patch, bbio, dh, cep] of [
-      [{ system: 'shutters' }, 71.70331562983608, 804.9964548329486, 162.17802144339495],
+      [{ system: 'shutters' }, 71.93832383482035, 804.9964548329486, 162.17802144339495],
       [{ system: 'gas' }, 79.544429858592, 1338.2213388554355, 112.9526163088538],
       [{ example: 'attic', system: 'electric' }, 79.90397918469947, 1585.304266552678, 159.65611388869638]
     ]) {
@@ -708,26 +709,27 @@ describe('Atelier study files and links', () => {
   }
   // Each package once, in one of the four shapes, unrounded, from the version in which it was one setting. All 64 pairs
   // and the shell were compared in the same way when the settings were separated. DH and Cep were taken again for AMB-088.
-  // Those of the houses with a heating circuit were taken again for AMB-161. The other figures stayed the same.
+  // Those of the houses with a heating circuit were taken again for AMB-161, and every Bbio for AMB-036 and AMB-052,
+  // with the Cep of the two cooled houses. The other figures stayed the same.
   it.each([
-    ['rectangle', 'typical', 71.70331562983608, 812.2346513569823, 59.61514594712924, 59.61514594712924],
-    ['drawing', 'hygro', 80.24391574166357, 1003.5684189923027, 149.65555555682369, 149.65555555682369],
-    ['pitched', 'electric', 81.27834892209754, 1073.9039375442544, 177.27816170773153, 177.27816170773153],
-    ['attic', 'electric-pv', 73.09346362519673, 1009.2772590005977, 152.9200011121449, 152.9200011121449],
-    ['drawing', 'double-flow', 80.24391574166357, 1019.8494000551473, 158.79453352868984, 158.79453352868984],
-    ['pitched', 'air-air', 81.27834892209754, 1082.5224051149999, 115.32843956484916, 115.32843956484916],
-    ['attic', 'air-water', 73.09346362519673, 1014.6996108339154, 105.39438358864142, 105.39438358864142],
-    ['rectangle', 'variable-flow', 71.70331562983608, 831.0204903082864, 95.79551278519503, 95.79551278519503],
-    ['pitched', 'floor-cooling', 81.73396103384493, 1084.3512490204935, 119.65291765236954, 119.65291765236954],
-    ['attic', 'floor-cet', 73.59263655567507, 1011.259090583367, 95.11543632054618, 95.11543632054618],
+    ['rectangle', 'typical', 71.93832383482035, 812.2346513606834, 59.61514594769696, 59.61514594769696],
+    ['drawing', 'hygro', 80.24459612188109, 1003.5684190279845, 149.65555555731513, 149.65555555731513],
+    ['pitched', 'electric', 81.27612649202217, 1073.9039375646594, 177.27816171112974, 177.27816171112974],
+    ['attic', 'electric-pv', 73.09154045265336, 1009.2772589978931, 152.92000111212866, 152.92000111212866],
+    ['drawing', 'double-flow', 80.24459612188109, 1019.8494005914765, 158.79453353465604, 158.79453353465604],
+    ['pitched', 'air-air', 81.27612649202217, 1082.5224051096584, 117.13230696664755, 117.13230696664755],
+    ['attic', 'air-water', 73.09154045265336, 1014.6996108304775, 105.39438358556946, 105.39438358556946],
+    ['rectangle', 'variable-flow', 71.93832383482035, 831.0204903987908, 95.79551278594865, 95.79551278594865],
+    ['pitched', 'floor-cooling', 81.73268096521352, 1084.3512490341047, 121.33619934220982, 121.33619934220982],
+    ['attic', 'floor-cet', 73.59111239877608, 1011.2590905809265, 95.11543634268021, 95.11543634268021],
     // Taken again for AMB-170: the last digits of the pressure make the thermostat of the tank start an hour later or earlier.
-    ['rectangle', 'floor-pv', 71.70331562983608, 830.84747947859, 81.84205720607754, 81.84205720607754],
-    ['drawing', 'gas', 80.24391574166357, 999.80929775608, 120.8887641415318, 120.8887641415318],
+    ['rectangle', 'floor-pv', 71.93832383482035, 830.8474794770734, 81.84205720607754, 81.84205720607754],
+    ['drawing', 'gas', 80.24459612188109, 999.8092976543584, 120.88876414029902, 120.88876414029902],
     // Since 0.7.0 the boiler counts each hour at rest once (AMB-098).
-    ['attic', 'combi', 73.09346362519673, 995.7167765154534, 88.15351210459846, 88.15351210459846],
-    ['rectangle', 'gas-water', 71.70331562983608, 787.1148429891562, 141.68098888363977, 141.68098888363977],
-    ['drawing', 'logs', 80.24391574166357, 999.8092996405501, 169.24153159187844, 146.84869370015747],
-    ['pitched', 'pellet', 81.27834892209754, 1073.9040461953778, 156.09960138912916, 115.95525383729424]
+    ['attic', 'combi', 73.09154045265336, 995.716776484984, 88.15351210427734, 88.15351210427734],
+    ['rectangle', 'gas-water', 71.93832383482035, 787.114843010593, 141.68098888646742, 141.68098888646742],
+    ['drawing', 'logs', 80.24459612188109, 999.8092995829971, 169.24153159115883, 146.84869369945665],
+    ['pitched', 'pellet', 81.27612649202217, 1073.9040462193839, 156.09960138953008, 115.95525383767469]
   ])(
     'gives an old file of the house %s with the package %s the figures it had',
     { timeout: 60000 },

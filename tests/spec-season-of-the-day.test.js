@@ -10,10 +10,10 @@ const { cases } = JSON.parse(readFileSync(new URL('../spec/vectors/season-of-the
 
 function empty (given) {
   if (given.calculation !== 'Th-D') {
-    return new SeasonAuthorizationThB({ areaM2: 100, heatingSetpointC: 19, coolingSetpointC: 26, nbHOccRef: given.Nb_h_occ_ref })
+    return new SeasonAuthorizationThB({ areaM2: 100, heatingSetpointC: 19, coolingSetpointC: 26, nbHOccRef: given.Nb_h_occ_ref, runningMeanC: Array(365).fill(0) })
   }
   const hour = { adaptivePeriod: given.is_confort_adaptatif === 1, heatingSetpointC: 19, coolingSetpointC: 26 }
-  return new SeasonAuthorizationThD({ topology: 'ISOLATED_DIRECT_ELECTRIC_GROUP', areaM2: 100, nbHOccRef: given.Nb_h_occ_ref, hourlyControls: Array(8760).fill(hour) })
+  return new SeasonAuthorizationThD({ topology: 'ISOLATED_DIRECT_ELECTRIC_GROUP', areaM2: 100, nbHOccRef: given.Nb_h_occ_ref, hourlyControls: Array(8760).fill(hour), runningMeanC: Array(365).fill(0) })
 }
 
 /** The library works out the sums itself. So the sums of a case are written into it, and only its two decisions for day j are run. */

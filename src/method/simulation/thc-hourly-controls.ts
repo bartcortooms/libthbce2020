@@ -3,6 +3,7 @@ import { resolveSiteExteriorBaseTemperature, type SiteExteriorBaseTemperatureDec
   type ExteriorBaseTemperatureSite } from '../core/climate/site-base-temperature.js';
 import type { Meters } from '../utils/units.js';
 import { assertHeatingTable96Applicability } from '../core/thermal-model/underfloor-hydraulic-hour.js';
+import { runningMeanByDay } from '../core/climate/running-mean.js';
 import { scenarioTime } from '../core/calendar/conventional-calendar.js';
 import { UsageType } from '../core/building/types.js';
 import { referenceWeekOccupiedHours } from '../core/internal-gains/conventional-scenario.js';
@@ -52,8 +53,8 @@ export class ResidentialThCSeason extends SeasonAuthorizationThB {
   private readonly effectiveByUtcDay: boolean[] = [];
   private readonly effectiveCoolingByUtcDay: boolean[] = [];
   private readonly cooling: ThCGroupCooling;
-  constructor(areaM2: number, history: readonly ThCCompletedSeasonHour[], endHour: number, cooling: ThCGroupCooling, private readonly shared?: SharedGenerationSeason) {
-    super({ areaM2, nbHOccRef: referenceWeekOccupiedHours(UsageType.SINGLE_FAMILY_HOUSE),
+  constructor(areaM2: number, history: readonly ThCCompletedSeasonHour[], endHour: number, cooling: ThCGroupCooling, outdoorC: readonly number[], private readonly shared?: SharedGenerationSeason) {
+    super({ areaM2, runningMeanC: runningMeanByDay(outdoorC, 0), nbHOccRef: referenceWeekOccupiedHours(UsageType.SINGLE_FAMILY_HOUSE),
       heatingSetpointC: RESIDENTIAL_SETPOINTS.heating.comfort, coolingSetpointC: RESIDENTIAL_SETPOINTS.cooling.comfort });
     if (cooling !== 'UNCOOLED' && cooling !== 'COOLED') throw new Error('Th-C season requires an explicit UNCOOLED or COOLED group (i_clim).');
     this.cooling = cooling;

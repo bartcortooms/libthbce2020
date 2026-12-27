@@ -22,7 +22,7 @@ function library (given) {
   const heating = history(j, given.j_debut_ch_1, given.j_fin_ch_1, given.Aut_ch_pro_1)
   const cooling = history(j, given.j_debut_fr_1, given.j_fin_fr_1, given.Aut_fr_pro_1)
   if (!heating || !cooling) return undefined
-  const season = new SeasonAuthorizationThB({ areaM2: 100, heatingSetpointC: 19, coolingSetpointC: 26, nbHOccRef: 100 })
+  const season = new SeasonAuthorizationThB({ areaM2: 100, heatingSetpointC: 19, coolingSetpointC: 26, nbHOccRef: 100, runningMeanC: Array(365).fill(0) })
   const sorted = (days, today) => new Map([...days.set(j, today)].sort(([a], [b]) => a - b))
   season.autChByDay = sorted(heating, given.Aut_ch_pro)
   season.autFrByDay = sorted(cooling, given.Aut_fr_pro)
