@@ -15,7 +15,7 @@ import {
   variantsOf
 } from './house-list.ts'
 import { forget } from './history.ts'
-import { merged } from './merge.ts'
+import { isUnwritten, merged, sharesAll, viewOf } from './merge.ts'
 import { isDeclaration, isDescribed } from './house-kind.ts'
 import { dropYear, keepYear } from './kept-year.ts'
 import { draw, firstHouse, opening, state } from './store.ts'
@@ -174,8 +174,12 @@ export function renumbered(houses: House[], shownId: number) {
 }
 
 // ---- The list
-/** What this tab last read or wrote of each house: only what differs from it is written, so that two tabs can both write. */
-const known = new Map<number, string>()
+/**
+ * What this tab last read or wrote of each house, and what it had on screen of it then: only what differs from it is
+ * written, so that two tabs can both write.
+ */
+const known = new Map<number, { item: Written; view: string }>()
+const learn = (item: Written, view = viewOf(item)) => known.set(item.id, { item, view })
 /** The list as this tab last saw it. */
 let seen: string | null = null
 /** On the list no house says what was on screen: that is of a tab. */
@@ -193,15 +197,16 @@ const readAll = (list: readonly Written[]) =>
       return []
     }
   })
-/** When a house was last looked at is no change to it. */
-const textOf = (item: Written) => JSON.stringify({ ...item, used: undefined })
-const textOfHouse = (house: House) => textOf(listed(house))
+const isNew = (item: Written) => {
+  const last = known.get(item.id)
+  return isUnwritten(item, last?.item, last?.view)
+}
 /** Writes what changed on the list in this tab. Throws when the browser does not take it. */
 function keepList(houses: readonly House[]) {
-  const now = new Map(houses.map(house => [house.id, listed(house)])),
-    text = new Map([...now].map(([id, item]) => [id, textOf(item)])),
-    changed = [...now.values()].filter(({ id }) => known.get(id) !== text.get(id)),
-    gone = [...known.keys()].filter(id => !now.has(id))
+  const now = houses.map(listed),
+    changed = now.filter(isNew),
+    here = new Set(now.map(({ id }) => id)),
+    gone = [...known.keys()].filter(id => !here.has(id))
   if (!changed.length && !gone.length) return
   const mine = new Set([...changed.map(({ id }) => id), ...gone]),
     rest = onShelf().filter(({ id }) => !mine.has(id)),
@@ -209,8 +214,8 @@ function keepList(houses: readonly House[]) {
   if (next.houses.length) makeRoom(shelf, JSON.stringify(next))
   else localStorage.removeItem(shelf)
   seen = localStorage.getItem(shelf)
-  known.clear()
-  for (const [id, item] of text) known.set(id, item)
+  for (const id of gone) known.delete(id)
+  for (const item of changed) learn(item)
 }
 /** When there is no room left, the houses that were removed go first, the oldest before the others. */
 function makeRoom(place: string, text: string) {
@@ -264,13 +269,17 @@ function follow() {
     const list = onShelf(),
       there = new Set(list.map(({ id }) => id)),
       gone = [...known.keys()].filter(id => !there.has(id)),
-      houses = readAll(list).filter(house => known.get(house.id) !== textOfHouse(house)),
+      houses = readAll(list).filter(house => {
+        const last = known.get(house.id)?.item,
+          item = listed(house)
+        return !last || !sharesAll(last, item) || viewOf(last) !== viewOf(item)
+      }),
       others = houses.filter(({ id }) => id !== state.house),
       away = gone.filter(id => id !== state.house),
       theirs = houses.find(({ id }) => id === state.house)
     takeIn(others, away)
     for (const id of away) known.delete(id)
-    for (const house of others) known.set(house.id, textOfHouse(house))
+    for (const house of others) learn(listed(house))
     if (others.length || away.length) forget([...others.map(({ id }) => id), ...away])
     if (theirs) join(theirs)
     // It is written again as soon as it is changed here.
@@ -282,11 +291,12 @@ function follow() {
 }
 function join(theirs: House) {
   const before = known.get(theirs.id),
-    base = before === undefined ? undefined : read(JSON.parse(before) as Written),
+    base = before && read(before.item),
     mine = openHouses().find(({ id }) => id === theirs.id)!,
     house = merged(base, mine, theirs)
-  known.set(theirs.id, textOfHouse(theirs))
-  if (textOfHouse(house) === textOfHouse(mine)) return
+  // What the other tab has on screen changes nothing here.
+  learn(listed(theirs), before?.view ?? '')
+  if (sharesAll(listed(house), listed(mine))) return
   show(house)
   state.told = { what: 'elsewhere' }
 }
@@ -314,7 +324,7 @@ function keep(): Pick<typeof state, 'unkept' | 'unsafe'> {
     /* the way back is there for as long as this tab */
   }
   // On the list a house is safe. The example has no place there.
-  const loose = list ? [] : own.filter(house => known.get(house.id) !== textOfHouse(house) && holdsWork(house)),
+  const loose = list ? [] : own.filter(house => isNew(listed(house)) && holdsWork(house)),
     unsafe = loose.map(({ id }) => id)
   try {
     // Nothing to find again: the page opens as it does for anybody.
@@ -393,7 +403,7 @@ export function keepOnLeaving() {
 function restoreList() {
   try {
     const houses = readAll(onShelf())
-    for (const house of houses) known.set(house.id, textOfHouse(house))
+    for (const house of houses) learn(listed(house))
     seen = localStorage.getItem(shelf)
     takeIn(houses)
     readBin()

@@ -33,6 +33,7 @@ Each version says what it changes in **calculated results** and in **declaration
 - **DH of flats with a hot water loop in a study file.** `importRseeSummer` reads a loop between shared tanks and the homes, also when it serves several buildings. It refused them before. Cep stays refused. (AMB-195)
 - **Homes with different heat pump water heaters in a study file**, or with another number of tanks than homes, are read for DH, Cep and Cep,nr. They were refused before. On extracted air they still are for Cep. (AMB-193)
 - **Radiators of a gas boiler with other controls** are calculated: a constant departure or one that follows the outdoor temperature, a constant or variable flow, each kind of pump, and a boiler that follows the temperature of the radiators. Only a constant return, an intermittent flow and a constant boiler temperature were possible before. It changes no result that existed. ([the guide](docs/variable-flow.md#the-same-controls-with-a-gas-boiler), AMB-190)
+- **Taller buildings in a study file** are read, up to a middle of 50 m above the ground, and at any height when air cannot cross the homes. A zone that reached 15 m was refused before. (AMB-196, part of [#259](https://github.com/bartcortooms/libthbce2020/issues/259))
 - **Several ventilation units or different outlets in a study file** of several homes are read, for DH, Cep and Cep,nr. They were refused before. A water heater on extracted air beside them is still refused for Cep. (AMB-189, part of [#262](https://github.com/bartcortooms/libthbce2020/issues/262))
 
 ### Declarations and interface
@@ -85,7 +86,7 @@ In the Atelier:
 - **Houses that were removed** stand at the end of the list for 30 days and can be put back. No house leaves the list by itself any more.
 - Opening the form for a new house and leaving it without an answer makes no house.
 - The list only says that a house is kept in the browser when it is. Else the house says so itself, and **Save** begins with the file.
-- When a house is open in two tabs, each keeps the variants that the other added. A change made in the other tab is announced, with the way back.
+- When a house is open in two tabs, each keeps the variants that the other added. A change made in the other tab is announced, with the way back. What a tab has on screen stays its own: two tabs that look at two variants no longer write over each other, and a change in no variant is not taken away by the other tab.
 - **Atelier:** several hourly series can stand under each other over the same year. The buttons for them are above the year now. Point at an hour and it is marked in every band, with all values together.
 
 ## 0.9.0

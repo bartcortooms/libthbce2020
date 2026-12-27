@@ -2195,7 +2195,7 @@ describe('What a study asks and what stops its figures', () => {
       [/<Is_Traversant>[^<]*<\/Is_Traversant>/g, '', /si les logements ont des fenêtres sur plusieurs côtés/],
       [/<Delta_trav_surv>[^<]*<\/Delta_trav_surv>/g, '', /si les logements ont des fenêtres sur plusieurs côtés/],
       [/<NB_logement>[^<]*<\/NB_logement>/g, '', /combien de logements/],
-      [/<Hauteur_Zone>[^<]*</g, '<Hauteur_Zone>18<', /15 m de haut ou plus/]
+      [/<Hauteur_Zone>[^<]*</g, '<Hauteur_Zone>101<', /à plus de 50 m du sol/]
     ]) {
       expect(file.match(from), String(from)).not.toBeNull()
       const message = await refusal(file.replace(from, to))

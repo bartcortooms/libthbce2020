@@ -39,7 +39,7 @@ console.log(report.fileResults?.bbio, result.bbio.value)
 | `CHOOSE_A_BUILDING` | Several buildings and no `building` option |
 | `NOT_A_HOUSE` | Another use than housing |
 | `SEVERAL_ZONES`, `SEVERAL_GROUPS` | More than one zone or group |
-| `UNSUPPORTED_ELEMENT` | A solarised buffer space, an overseas department, a zone at 15 m or more, or an unknown surface type |
+| `UNSUPPORTED_ELEMENT` | A solarised buffer space, an overseas department, a zone with its middle more than 50 m above the ground that air can cross, or an unknown surface type |
 
 **A row of houses** is often written as one zone and one group with several dwellings. It is imported as a whole: the results are those of all the homes together, and one home cannot be taken out of it. The number of homes stands in `report.building.dwellings`. It sets the occupancy, with their mean area (Annexe III Eq. 32).
 
@@ -62,6 +62,7 @@ DH, Cep and Cep,nr stand in other parts of the results than Bbio. They are taken
 | Department | Kept. It gives the climate zone |
 | Altitude | Approximated: the file holds a class. The declaration uses 100, 500 or 900 m |
 | Habitable area, volume, daily inertia, hygiene airflow of Th-B, opening height, zone height | Kept |
+| Height of the zone above the ground | Kept. With half the zone height it chooses the wind pressure of Tableau 23: up to 15 m, or from 15 to 50 m ([AMB-196](choices-envelope.md)) |
 | Q4Pa-surf | Kept. A value measured by sampling is multiplied by 1.2, as §5.6.3.3.3 prescribes. A value marked as a default, or as measured before remaining works, is kept as entered and reported |
 | Winter cross-ventilation flag | The method fixes a house as cross-ventilated (Tableau 22). A file which says otherwise is reported and carried as the method says |
 | Walls, roofs, floors | Kept: area, orientation, tilt, U and both solar factors. A slab on ground keeps the equivalent U the tool computed |
