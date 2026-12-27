@@ -140,6 +140,8 @@ We compared 27 values of DH, from 12 studies, with their files on 27 December 20
 
 Eight more values belong to a row of houses in four thermal groups, in two editions of one file. They were not used to find the rules for windows. As published all eight are 5 to 9 % higher here. With the two rules for the sun four are within 3 %, and with those for windows too all eight are within 2 %.
 
+Two flats in one zone, from a study that none of these rules were found with, give two more values. As published they are 20 and 30 % higher here. With the two rules for the sun they are 2 and 5 % lower, and with those for windows too they are within 3 %.
+
 Two of the other four are the buildings of the study with automatic Venetian blinds. In several of these studies the settings of the automatic shutters are assumed.
 
 **In real studies two rules explain the difference in DH.** The DH of 29 results in six development studies, houses and flats, was compared with the one in their files. As published, it is 3 to 19 % higher here in four studies, within 3 % in one and 5 to 7 % lower in one. With the [hypotheses](comfort-comparison.md) for the sun on walls and thermal bridges together (`hypotheses:opaque-sun+bridge-sun`), all 29 are within 7 % and 20 within 2 %. The first rule lowers DH in every house. The second raises it, and applies only to bridges that a file describes without an orientation. Automatic shutters of the houses use assumed settings.
