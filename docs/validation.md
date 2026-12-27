@@ -138,7 +138,7 @@ We compared 27 values of DH, from 12 studies, with their files on 27 December 20
 | With the two rules for the sun | 15 | 18 |
 | With those and the two for windows | 18 | 23 |
 
-Eight more values belong to a row of houses in four thermal groups, in two editions of one file. They were not used to find the rules for windows. As published all eight are 4 to 9 % higher here. With the two rules for the sun four are within 3 %, and with those for windows too all eight are within 2 %.
+Eight more values belong to a row of houses in four thermal groups, in two editions of one file. They were not used to find the rules for windows. As published all eight are 5 to 9 % higher here. With the two rules for the sun four are within 3 %, and with those for windows too all eight are within 2 %.
 
 Two of the other four are the buildings of the study with automatic Venetian blinds. In several of these studies the settings of the automatic shutters are assumed.
 
