@@ -231,6 +231,11 @@ export interface BuildingPhotovoltaicInstallation {
   readonly gridConnection: 'GRID_CONNECTED';
   /** J 2014: only installations in the building permit. */
   readonly buildingPermit: 'IN_BUILDING_PERMIT';
+  /**
+   * How many homes the building has. Required from 2 homes up (AMB-224): the fields are those of the whole building, and each
+   * hour of theirs is set against the electricity of all its homes. In a building of two zones, count the homes of both.
+   */
+  readonly homes?: number;
   readonly fields: readonly PhotovoltaicField[];
 }
 
@@ -335,7 +340,11 @@ function structuralIssues(value: unknown): { stray: PhotovoltaicDeclarationError
   const issues: Issues = { stray: [], missing: [] };
   const scope: PhotovoltaicDeclarationError[] = [];
   if (!isRecord(value)) return { stray: [], scope: [], missing: [refuse('', 'MISSING_INPUT', 'Supply the building photovoltaic installation.')] };
-  closedKeys('', value, INSTALLATION_KEYS, 'photovoltaic installation', issues);
+  const { homes, ...required } = value;
+  if (homes !== undefined && !(Number.isInteger(homes) && (homes as number) >= 1)) {
+    issues.missing.push(refuse('.homes', 'INVALID_DECLARATION', 'Give the number of homes of the building, from 1 up.'));
+  }
+  closedKeys('', required, INSTALLATION_KEYS, 'photovoltaic installation', issues);
   if (value.kind !== undefined && value.kind !== 'BUILDING_PHOTOVOLTAIC') {
     scope.push(refuse('.kind', 'INVALID_DECLARATION', 'Declare kind BUILDING_PHOTOVOLTAIC.'));
   }

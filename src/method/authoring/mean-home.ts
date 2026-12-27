@@ -11,6 +11,7 @@ import { requireInput } from '../composition/consumer-input.js';
 import { homeUsage } from '../core/building/one-home.js';
 import { UsageType } from '../core/building/types.js';
 import type { ComponentKind } from '../composition/components.js';
+import type { BuildingPhotovoltaicComponent } from '../composition/installation-graph.js';
 import type { ResidentialBuildingDeclaration } from './residential-evaluation-types.js';
 
 type Mutable<T> = { -readonly [K in keyof T]: T[K] };
@@ -60,22 +61,39 @@ interface SharedPlantOwners {
 }
 interface SharedCircuit { readonly intergroup?: { readonly kind: string; readonly homes?: number } }
 
+/** Where a declaration says how many homes a boiler and its pipes serve. */
+function homesOfPlant({ installation, hydraulic, hotWater }: SharedPlantOwners) {
+  const loop = hotWater?.declaration?.primaryNetwork;
+  return [
+    [installation?.homes, 'installation.homes'], [installation?.hydraulic?.intergroup?.homes, 'installation.hydraulic.intergroup.homes'],
+    [hydraulic?.intergroup?.homes, 'hydraulic.intergroup.homes'], [loop === undefined || loop === 'NONE' ? undefined : loop.homes, 'hotWater.declaration.primaryNetwork.homes']
+  ] as const;
+}
+
 /**
  * AMB-218: a shared boiler and its pipes are declared whole, for all homes of the building. The mean home gets an equal part of them.
  * AMB-220: with a boiler of two zones, `onPlant` is the number of homes of both. The pipes then serve both or this zone alone.
  */
-export function requireSharedPlantOfBuilding(homes: number, components: readonly PlacedDeclaration[], onPlant = homes): void {
+export function requireSharedPlantOfBuilding(homes: number, components: readonly PlacedDeclaration[], { onPlant = homes, onPanels = homes }: HomesOfBothZones = {}): void {
   for (const { path, component } of components) {
-    const { installation, hydraulic, hotWater } = component as SharedPlantOwners, loop = hotWater?.declaration?.primaryNetwork;
-    const declared = [
-      [installation?.homes, 'installation.homes'], [installation?.hydraulic?.intergroup?.homes, 'installation.hydraulic.intergroup.homes'],
-      [hydraulic?.intergroup?.homes, 'hydraulic.intergroup.homes'], [loop === undefined || loop === 'NONE' ? undefined : loop.homes, 'hotWater.declaration.primaryNetwork.homes']
-    ] as const;
-    for (const [found, field] of declared) {
+    if (component.kind === 'BUILDING_PHOTOVOLTAIC') {
+      requirePanelsOfBuilding(path, component as BuildingPhotovoltaicComponent, onPanels);
+      continue;
+    }
+    for (const [found, field] of homesOfPlant(component as SharedPlantOwners)) {
       requireInput(found === undefined || found === onPlant || (found === homes && field !== 'installation.homes'), 'INVALID_DECLARATION', [`${path}.${field}`],
         `The building has ${onPlant} ${onPlant === 1 ? 'home' : 'homes'}. Give the same number here: what other homes ask of a shared plant is not known.`);
     }
   }
+}
+
+/** The homes of both zones of a building, where they share a boiler (AMB-220) or the panels (AMB-224). */
+export interface HomesOfBothZones { readonly onPlant?: number; readonly onPanels?: number }
+
+/** AMB-224: the panels are those of the whole building, so the number of homes that use them must be known. */
+function requirePanelsOfBuilding(path: string, { installation: { homes } }: BuildingPhotovoltaicComponent, wanted: number): void {
+  requireInput(homes === undefined ? wanted === 1 : homes === wanted, homes === undefined ? 'MISSING_INPUT' : 'INVALID_DECLARATION', [`${path}.installation.homes`],
+    `The building has ${wanted} ${wanted === 1 ? 'home' : 'homes'}. Give this number for its solar panels: they serve all of them.`);
 }
 
 interface PlacedDeclaration { readonly path: string; readonly component: { readonly kind: ComponentKind } }
