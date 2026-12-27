@@ -10,7 +10,7 @@ import { prepareDhMiEcsDemand, type DhMiEcsDemandEmitter, type DhEcsColdWaterHou
 import { calculateDhStorageSecondaryDistributionHour, type DhRecoveredWaterHeat,
   resolveEcsHeatedPipeLength, type EcsHeatedLengthContext } from '../core/thermal-model/dh-domestic-hot-water.js';
 import { isAtPlace, prepareTankPlace, tankAmbientConvention, type TankPlace } from '../core/thermal-model/tank-place.js';
-import { prepareHotWaterLoop, type LoopedSecondaryHour, type LoopedTankSecondaryDeclaration } from '../core/thermal-model/hot-water-loop.js';
+import { prepareHotWaterLoop, type LoopedSecondaryHour, type LoopedTankSecondaryDeclaration, type TankRefilledCold } from '../core/thermal-model/hot-water-loop.js';
 import { prepareThermodynamicWaterHeaterStorage, type ThermodynamicWaterHeaterStorageSystem,
   type IndirectHpStorageCheckpoint } from '../core/thermal-model/dh-indirect-hp-storage.js';
 import { prepareThermodynamicWaterHeaterGenerator, calculateThermodynamicWaterHeaterHour,
@@ -131,14 +131,14 @@ export function resolveThermodynamicWaterHeaterCondenser(system: Pick<Thermodyna
 /** One tank with its machine. The demand and the pipes are those of `part`, and each of its equal tanks gets the same share (Eq. 1952). */
 export function prepareThermodynamicWaterHeaterHour(
   system: ThermodynamicWaterHeaterSystem, mode: 'TH_C' | 'TH_D',
-  context?: EcsHeatedLengthContext, hypothesis?: 'OWN_HYPOTHESIS:TANK_ROOM_20C',
+  context?: EcsHeatedLengthContext, hypothesis?: 'OWN_HYPOTHESIS:TANK_ROOM_20C' | TankRefilledCold,
   { tanksPerHome = 1, servesOutlets }: Pick<WaterHeaterEquipment, 'tanksPerHome' | 'servesOutlets'> = {},
 ) {
   if (mode !== 'TH_C' && mode !== 'TH_D') {
     throw new Error('Thermodynamic water heater requires TH_C or TH_D mode.');
   }
-  const compareAmbient = hypothesis === 'OWN_HYPOTHESIS:TANK_ROOM_20C';
-  if (hypothesis !== undefined && (!compareAmbient || mode !== 'TH_D')) {
+  const compareAmbient = hypothesis === 'OWN_HYPOTHESIS:TANK_ROOM_20C', refilledCold = hypothesis === 'OWN_HYPOTHESIS:TANK_REFILLED_COLD' ? hypothesis : undefined;
+  if (hypothesis !== undefined && refilledCold === undefined && (!compareAmbient || mode !== 'TH_D')) {
     throw new Error('CET tank ambient comparison requires TH_D mode and OWN_HYPOTHESIS:TANK_ROOM_20C.');
   }
   if (!system || system.kind !== 'SINGLE_HOUSE_EXTERIOR_AIR_THERMODYNAMIC_WATER_HEATER') {
@@ -183,7 +183,7 @@ export function prepareThermodynamicWaterHeaterHour(
   if (system.tank.maximumTemperature < celsiusToKelvin(celsius(FIRST_WATER_C))) {
     throw new Error('Thermodynamic water heater product maximum cannot be below the prescribed 50°C initial water.');
   }
-  const loop = prepareHotWaterLoop(system.secondary.primaryNetwork, secondary.distributionTemperature);
+  const loop = prepareHotWaterLoop(system.secondary.primaryNetwork, secondary.distributionTemperature, refilledCold);
   const condenser = resolveThermodynamicWaterHeaterCondenser(system);
   const setpoint = celsiusToKelvin(celsius(THERMODYNAMIC_WATER_HEATER_SETPOINT_C));
   const owner = Object.freeze({ assemblyId: tank.assemblyId, tankId: tank.tankId, groupId: tank.groupId,

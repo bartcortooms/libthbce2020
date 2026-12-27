@@ -1,3 +1,4 @@
+import type { EnergyComparisonBasis } from '../simulation/energy-comparison.js';
 import type { BbioComparisonBasis, BbioComparisonProfile } from '../simulation/bbio-comparison.js';
 import type { ResidentialDhManualLogComplementaryAnnualInput } from '../simulation/annual-dh.js';
 import type { ResidentialManualLogComplementaryThCAnnualInput } from '../simulation/annual-thc.js';
@@ -340,8 +341,12 @@ export interface ResidentialDhValue {
   installedAirToAirHeatPump?: NonNullable<AirToAirDhResult['installedAirToAirHeatPump']>;
 }
 export type ResidentialThCValue = (ResidentialThCAnnualResult | ResidentialSharedThCAnnualResult) &
-  { executedEquipment: ResidentialEquipment };
+  { executedEquipment: ResidentialEquipment;
+    /** Only when the year of the equipment used our own hypotheses in place of published rules. */
+    comparison?: EnergyComparisonBasis };
 export interface ResidentialCepValue {
+  /** Only when the year of the equipment used our own hypotheses in place of published rules. */
+  comparison?: EnergyComparisonBasis;
   pairedIndependentAirConditioner?: { thc: NonNullable<ResidentialThCAnnualResult['executedCooledGroup']>;
     dhCooling: DhInstalledDeclaredCoolingOnlyService; thDRole: 'DECLARATION_ONLY_AC_DISABLED' };
   pairedHeatingOnlyAirWater?: { thc: NonNullable<ResidentialThCAnnualResult['executedHeatingOnlyAirWater']>;

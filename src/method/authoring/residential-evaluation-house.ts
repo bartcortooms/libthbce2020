@@ -660,6 +660,7 @@ export function residentialCepCommon<F, R, C>(request: Pick<ResidentialHouseRequ
   conversion: { readonly referenceSurface: ResidentialCepValue['referenceSurface']; readonly physicalFinal: F;
     readonly regulatoryFinal: R; readonly coolingForfait: C }, dh: ResidentialDhValue, physical: ResidentialThCValue) {
   return { unit: 'kWhep/m²/year' as const,
+    ...(physical.comparison === undefined ? {} : { comparison: globalThis.structuredClone(physical.comparison) }),
     edition: { id: admission.edition, permitDepositDate: request.permitDepositDate,
       applicability: admission.cep.applicability, category: admission.cep.constraint.category },
     ...(!uses2026Envelope(admission.edition) ? {} : { thermalInputRoute: globalThis.structuredClone(admission.cep.thermalInputRoute) }),

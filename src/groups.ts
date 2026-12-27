@@ -50,6 +50,7 @@ const once: readonly (readonly [path: string, of: (study: StudyDeclaration) => u
   ['building.zones[0].groups[0]', study => [groupOf(study).heatingSetpoint, groupOf(study).coolingSetpoint], 'A zone has one pair of setpoints.'],
   ['installation.house.dh', study => [summerOf(study).siteAltitude, summerOf(study).floorAboveGround, summerOf(study).windExposure, summerOf(study).comfortProfile],
     'A zone has one altitude, one floor height, one exposure to wind and one way of calculating.'],
+  ['installation.house.thc.comparisonProfile', ({ installation }) => (installation.house as { thc?: { comparisonProfile?: unknown } }).thc?.comparisonProfile, 'A zone has one way of calculating.'],
   ['permitDepositDate', study => [study.permitDepositDate, study.cep?.edition], 'The groups have one permit and one edition of the regulation.']
 ]
 

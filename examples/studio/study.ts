@@ -28,7 +28,7 @@ import { go, shown, state } from './store.ts'
 import { headlineOf, meaningOf, pointsOf, printed, titleOf, titleOfParts } from './study-figures.ts'
 import { inView, partShown, sizeOfPart, twoPartsWords } from './study-parts.ts'
 import { bothParts, partNames, partOfStudy, printedParts } from './two-parts.ts'
-import { applies, lacksShutters, otherAssumption, rulesFor } from './other-assumption.ts'
+import { lacksShutters, otherAssumption, rulesFor } from './other-assumption.ts'
 import { listed, otherwise, reasonsFor } from './study-notes.ts'
 import { hasNews, questionsOf, standingOf, supposes } from './study-read.ts'
 import { directionOf, drawUnfolded, unfold } from './unfolded.ts'
@@ -480,7 +480,7 @@ function whyTwo(study: OpenedStudy, file: RseeFileResults) {
     ),
     fig === 'bbio' ? fold('by-need', L('Besoin par besoin', 'Need by need'), () => comparison(study)) : null,
     // The two figures of the example come from one calculation, so an assumption explains nothing there.
-    study.example || lacksPart() || !applies(fig)
+    study.example || lacksPart() || !rulesFor(fig, inView(study)).length
       ? null
       : fold(
           'other-' + fig + (partShown() ?? ''),

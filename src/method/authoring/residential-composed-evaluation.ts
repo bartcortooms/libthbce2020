@@ -16,6 +16,7 @@ import { compileInstallationGraph, placeInstallationDh, placeInstallationThC, re
 import { convertResidentialCarrierCep, type CarrierCepConversion, type ResidentialFuelAnnualEnergy } from '../indicators/cep/residential-carrier-cep.js';
 import type { GroupInZone, GroupYear } from '../simulation/shared-zone-dh.js';
 import { groupDhYear, simulateResidentialDhInstallation, type ResidentialDhInstallationInput } from '../simulation/annual-dh.js';
+import { energyComparisonBasis } from '../simulation/energy-comparison.js';
 import { residentialThCYear, simulateResidentialThC, type ResidentialThCAnnualInput } from '../simulation/annual-thc.js';
 import type { FlatsOfZone } from '../simulation/energy-hour.js';
 import { UsageType, type Building } from '../core/building/types.js';
@@ -629,7 +630,8 @@ export async function evaluateComposedResidential(request: ResidentialComposedEv
     const value = groupOfZone === undefined ? diagnostics.run(() => simulateResidentialThC(input, observations.thc))
       : await groupOfZone.thc({ year: residentialThCYear(input, { retainHourly: false, ...observations.thc, adultsOfZonePerM2: groupOfZone.adultsPerM2, flatsOfZone: groupOfZone.flats }) as GroupYear<ThCYearResult>,
         endAir: ({ finalCheckpoint }) => finalCheckpoint.state.thermal.air, within: body => diagnostics.run(body) });
-    return { ...value, executedEquipment: globalThis.structuredClone(equipment) };
+    return { ...value, executedEquipment: globalThis.structuredClone(equipment),
+      ...(input.comparisonProfile === undefined ? {} : { comparison: energyComparisonBasis(input.comparisonProfile) }) };
   });
   if (request.requestedIndicators.includes('FINAL_ENERGY')) result.finalEnergy = physicalOutcome;
 

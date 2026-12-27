@@ -11,6 +11,7 @@ import type { HumidityAwareAirState } from '../core/ventilation/air-state.js';
 import type { DhInstalledVentilation } from '../core/ventilation/dh-supply-flow.js';
 import { prepareExtractedAir, type ExtractedAirHour } from '../core/ventilation/extracted-air.js';
 import { type Celsius, kelvin, kelvinToCelsius, watts, wattHours, type Kelvin, type WattHours } from '../utils/units.js';
+import type { TankRefilledCold } from '../core/thermal-model/hot-water-loop.js';
 import { prepareThermodynamicWaterHeaterHour, type OtherWaterHeater, type ThermodynamicWaterHeaterHourInput,
   type ThermodynamicWaterHeaterSystem } from './thermodynamic-water-heater-tank-hour.js';
 
@@ -241,7 +242,7 @@ const firstPipes = (prepared: PreparedWaterHeater, meanAirTemperature: Kelvin, d
   hour: 1, groupId: prepared.groupId, meanAirTemperature, drawOccurred, previousDraw: { endHour: 0, occurred: drawOccurred } }).recoveredForNextHour;
 
 export function prepareWaterHeatersHour(system: ThermodynamicWaterHeaterSystem, mode: 'TH_C' | 'TH_D',
-  context?: EcsHeatedLengthContext, hypothesis?: 'OWN_HYPOTHESIS:TANK_ROOM_20C') {
+  context?: EcsHeatedLengthContext, hypothesis?: 'OWN_HYPOTHESIS:TANK_ROOM_20C' | TankRefilledCold) {
   const issue = waterHeatersIssue(system);
   if (issue !== undefined) throw new Error(`thermodynamicWaterHeater${issue.at}: ${issue.message}`);
   const declared = [system, ...system.others ?? []];
