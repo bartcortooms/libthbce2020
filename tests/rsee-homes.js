@@ -154,3 +154,19 @@ export function heatedByGas(count = 1, { usage = 1, boiler = {}, apart = false, 
   return replaced(xml, '</Distribution_Intergroupe_Chaud_Collection>', '</Distribution_Intergroupe_Chaud_Collection><Distribution_Intergroupe_ECS_Collection><Distribution_Intergroupe_ECS>' +
     `${leaves({ Index: 3, Type_Reseau_Intergroupe_ECS: 0, l_vc_prim_bcl_e: 0, Id_Gen: 7 })}</Distribution_Intergroupe_ECS></Distribution_Intergroupe_ECS_Collection>`)
 }
+
+/** Flats of 100 m² with electric heaters and a water heater each, which the file ties to their taps. Without `crossed` they have openings on one side only. */
+export function tied(count, { crossed = true, ...options } = {}) {
+  let xml = replaced(study(count, { usage: 2, ...options }), /<delta_lvc>/g, '<Id_Dist_Primaire>1</Id_Dist_Primaire><delta_lvc>')
+  if (!crossed) xml = replaced(replaced(xml, '<Is_Traversant>1<', '<Is_Traversant>0<'), '<Delta_trav_surv>1<', '<Delta_trav_surv>0<')
+  return replaced(xml, '<Distribution_Intergroupe_Chaud_Collection>', '<Distribution_Intergroupe_ECS_Collection><Distribution_Intergroupe_ECS>' +
+    `${leaves({ Index: 1, Type_Reseau_Intergroupe_ECS: 0, Id_Gen: 20 })}</Distribution_Intergroupe_ECS></Distribution_Intergroupe_ECS_Collection><Distribution_Intergroupe_Chaud_Collection>`)
+}
+/** Two such files as one building with a zone from each. The generations and networks of the second get numbers of their own. */
+export function joined(first, second) {
+  const inside = (xml, name) => xml.match(new RegExp(`<${name}>(.*)</${name}>`, 's'))[1]
+  const own = replaced(second, /<Generation><Index>\d+<|<Distribution_Intergroupe_(?:Chaud|ECS)><Index>\d+<|<(?:Id_Gen|Id_Dist_1re|Id_Dist_Primaire)>\d+</g, text => text.replace(/\d+(?=<$)/, number => String(100 + Number(number))))
+  const collections = ['Generation_Collection', 'Distribution_Intergroupe_Chaud_Collection', 'Distribution_Intergroupe_ECS_Collection']
+  const xml = collections.reduce((text, name) => replaced(text, `</${name}>`, () => inside(own, name) + `</${name}>`), first)
+  return replaced(xml, '</Zone_Collection>', () => replaced(inside(own, 'Zone_Collection'), '<Zone><Index>1<', '<Zone><Index>2<') + '</Zone_Collection>')
+}

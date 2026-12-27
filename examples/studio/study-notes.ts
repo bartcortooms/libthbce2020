@@ -84,7 +84,7 @@ const read: Partial<Record<Code, string>> = {
   TANKS_OUTSIDE:
     'Les ballons communs sont hors du volume chauffé. Ni eux ni ce qui les chauffe ne réchauffent les logements : le DH n’en dépend pas (annexe III, § 9.14.3.2.6).',
   LOOP_OF_BUILDINGS:
-    'La boucle d’eau chaude dessert plusieurs bâtiments. Celui-ci en a sa part selon la surface (annexe III, éq. 1737).',
+    'La boucle d’eau chaude dessert plusieurs bâtiments ou zones. Celui-ci en a sa part selon la surface (annexe III, éq. 1737).',
   TANKS_AND_HOMES:
     'Le nombre de ballons identiques n’est pas celui des logements qu’ils servent. Chaque ballon reçoit une part égale de leur eau chaude (annexe III, éq. 1952).',
   MEAN_HOME:
@@ -113,6 +113,8 @@ const read: Partial<Record<Code, string>> = {
     'Le fichier rattache le générateur de l’émetteur électrique à un autre bâtiment. Celui-ci en reçoit un à lui, avec toute la puissance du générateur partagé.',
   HEATERS_JOINED:
     'Le fichier donne plusieurs générateurs aux radiateurs électriques, par exemple un pour les salles de bains. Nous en calculons un seul, avec la somme des puissances. L’écart ne vient que des heures où l’un d’eux est trop faible.',
+  ZONES_SHARE_HEATERS:
+    'Les radiateurs électriques des deux zones ont un générateur commun. Chaque zone a sa part de la puissance selon la surface. S’il reste raccordé toute l’année, les deux zones ont la même saison de chauffage (annexe III, éq. 839 et 840).',
   CAR_PARK_VENTILATION:
     'Un parking ventilé. Ses ventilateurs suivent le § 10.3 de l’annexe III tel qu’il est imprimé, sans comparaison avec une vraie étude.',
   CAR_PARK_DETECTION:
@@ -214,7 +216,7 @@ const lines: Record<string, ((study: OpenedStudy) => Line) | undefined> = {
     L('sans effet sur le DH', 'no effect on DH')
   ],
   LOOP_OF_BUILDINGS: () => [
-    L('Boucle d’eau chaude de plusieurs bâtiments', 'Hot-water loop of several buildings'),
+    L('Boucle d’eau chaude de plusieurs bâtiments ou zones', 'Hot-water loop of several buildings or zones'),
     L('partagée selon la surface', 'shared by floor area')
   ],
   TANKS_AND_HOMES: () => [
@@ -297,6 +299,10 @@ const lines: Record<string, ((study: OpenedStudy) => Line) | undefined> = {
     L('Générateurs des radiateurs électriques', 'Generators of the electric heaters'),
     L('un seul, avec la somme des puissances', 'one, with the sum of the powers')
   ],
+  ZONES_SHARE_HEATERS: () => [
+    L('Radiateurs électriques communs aux deux zones', 'Electric heaters shared by both zones'),
+    L('puissance partagée selon la surface', 'power shared by floor area')
+  ],
   CAR_PARK_VENTILATION: () => [
     L('Ventilateurs du parking', 'Fans of the car park'),
     L('calcul jamais comparé à une étude', 'calculation never compared with a study')
@@ -370,6 +376,7 @@ const onlyCep = new Set<string>([
   'AUXILIARY_STATUS',
   'SHARED_ELECTRIC_GENERATOR',
   'HEATERS_JOINED',
+  'ZONES_SHARE_HEATERS',
   'CAR_PARK_VENTILATION',
   'CAR_PARK_DETECTION',
   'LIGHTING_POWER'
@@ -386,8 +393,22 @@ const why: Partial<Record<Code, () => Line>> = {
   TWO_ZONES: () => [
     L('un bâtiment en deux zones', 'a building in two zones'),
     L(
-      'Le fichier décrit ce bâtiment en deux zones. Nous savons calculer son Bbio, mais nous ne lisons pas encore les équipements de chaque zone.',
-      'The file describes this building as two zones. We can calculate its Bbio, but we do not read the equipment of each zone yet.'
+      'Le fichier décrit ce bâtiment en deux zones. Nous savons calculer son Bbio, mais cette page ne montre pas encore le DH et le Cep de chaque zone.',
+      'The file describes this building as two zones. We can calculate its Bbio, but this page does not show the DH and Cep of each zone yet.'
+    )
+  ],
+  ZONES_SHARE_GENERATION: () => [
+    L('un équipement commun aux deux zones', 'equipment shared by both zones'),
+    L(
+      'Un ballon, une chaudière ou une autre machine dans le volume chauffé sert les deux zones du bâtiment. Ses pertes dépendent des deux à la fois, et nous calculons chaque zone à part.',
+      'A tank, a boiler or another machine among the heated rooms serves both zones of the building. Its losses depend on both together, and we calculate each zone by itself.'
+    )
+  ],
+  ZONES_SHARE_PLANT: () => [
+    L('une production commune aux deux zones', 'a plant shared by both zones'),
+    L(
+      'Un ballon, une chaudière ou une pompe à chaleur sert les deux zones du bâtiment. Nous calculons chaque zone à part, avec ses propres équipements.',
+      'A tank, a boiler or a heat pump serves both zones of the building. We calculate each zone by itself, with its own equipment.'
     )
   ],
   PROTECTION: () => [

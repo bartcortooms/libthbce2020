@@ -37,12 +37,22 @@ export type ThCGroupCooling = 'UNCOOLED' | 'COOLED';
  * Uniform0 uses Eq841; for one group uniform1 reduces Eqs839/840 to the same own-to-effective
  * identity. Mixed connection values are unsupported, including an ECS-only permanent owner.
  */
+/**
+ * AMB-206: what a zone knows of the other zones on one generation which is always connected to its networks (§8.4 Eqs. 839 and 840), by UTC day.
+ * Heating is then in season for all of them as long as it is for one.
+ */
+export interface SharedGenerationSeason {
+  /** Whether another zone is in its own heating season on that day. */
+  readonly others: readonly boolean[];
+  /** Receives the own heating season of this zone, day by day. */
+  readonly own: boolean[];
+}
 export class ResidentialThCSeason extends SeasonAuthorizationThB {
   private readonly history: ThCCompletedSeasonHour[] = [];
   private readonly effectiveByUtcDay: boolean[] = [];
   private readonly effectiveCoolingByUtcDay: boolean[] = [];
   private readonly cooling: ThCGroupCooling;
-  constructor(areaM2: number, history: readonly ThCCompletedSeasonHour[], endHour: number, cooling: ThCGroupCooling) {
+  constructor(areaM2: number, history: readonly ThCCompletedSeasonHour[], endHour: number, cooling: ThCGroupCooling, private readonly shared?: SharedGenerationSeason) {
     super({ areaM2, nbHOccRef: referenceWeekOccupiedHours(UsageType.SINGLE_FAMILY_HOUSE),
       heatingSetpointC: RESIDENTIAL_SETPOINTS.heating.comfort, coolingSetpointC: RESIDENTIAL_SETPOINTS.cooling.comfort });
     if (cooling !== 'UNCOOLED' && cooling !== 'COOLED') throw new Error('Th-C season requires an explicit UNCOOLED or COOLED group (i_clim).');
@@ -54,11 +64,11 @@ export class ResidentialThCSeason extends SeasonAuthorizationThB {
   /** ✅ §4.6.3.2 (A 3053): i_clim = 0 gives Aut_fr,pro = 0 all year; i_clim = 1 runs Eqs87–90. */
   protected override usesCoolingSeason() { return this.cooling === 'COOLED'; }
   protected override getHourSetpoints(iteration: number) { return residentialThCScenario(iteration); }
-  /** §8.4 Eqs839–841 under admitted uniform connections, evaluated at UTC daystart. */
+  /** §8.4 Eqs839–841 under admitted uniform connections, evaluated at UTC daystart. A generation of two zones adds the season of the other (AMB-206). */
   effectiveForNextHour(): { utcDay: number; authorized: boolean } {
     const iteration = this.history.length;
     const dayIndex = Math.floor(iteration / 24);
-    const authorized = iteration % 24 === 0 ? this.getAuthorization().heatingAuthorized : this.effectiveByUtcDay[dayIndex];
+    const authorized = iteration % 24 === 0 ? this.getAuthorization().heatingAuthorized || this.shared?.others[dayIndex] === true : this.effectiveByUtcDay[dayIndex];
     if (typeof authorized !== 'boolean') throw new Error('Th-C effective-season daily history is incomplete.');
     return { utcDay: dayIndex + 1, authorized };
   }
@@ -106,7 +116,8 @@ export class ResidentialThCSeason extends SeasonAuthorizationThB {
       throw new Error('Th-C uncooled season history cannot carry a cooling need (i_clim = 0).');
     }
     if (record.iteration % 24 === 0) {
-      this.effectiveByUtcDay.push(this.getAuthorization().heatingAuthorized);
+      if (this.shared !== undefined) this.shared.own[record.iteration / 24] = this.getAuthorization().heatingAuthorized;
+      this.effectiveByUtcDay.push(this.effectiveForNextHour().authorized);
       if (this.cooling === 'COOLED') this.effectiveCoolingByUtcDay.push(this.getAuthorization().coolingAuthorized);
     }
     const { qReqGenFrWh: _cooling, ...heatingRecord } = record;

@@ -53,6 +53,8 @@ export interface RseeInventory {
 }
 
 /** What the exporting tool itself computed for the same building, as displayed in the file. */
+export interface RseeZoneResults { /** Zone/Index in the file. */ readonly index?: string, readonly dh?: number, readonly dhMax?: number }
+
 export interface RseeFileResults {
   readonly referenceSurfaceM2?: number
   readonly bbio?: number
@@ -60,6 +62,8 @@ export interface RseeFileResults {
   /** Summer discomfort in °C·h, of the one group of the building. Absent when the file prints several groups. */
   readonly dh?: number
   readonly dhMax?: number
+  /** The same of each zone, in the order of the file, when the building has several with one group each. */
+  readonly zones?: readonly RseeZoneResults[]
   /** Primary energy in kWhep per m² of reference surface, and its non-renewable part. */
   readonly cep?: number
   readonly cepMax?: number
@@ -354,11 +358,12 @@ function sameBuilding(collection: XmlNode | undefined, name: string, index: stri
 /** Cep, Cep,nr and DH as printed. DH belongs to a group: with several there is no single figure for the building. */
 function otherFigures(output: Output, index: string | undefined): RseeFileResults {
   const energy = sameBuilding(output.c, 'Sortie_Batiment_C', index), summer = sameBuilding(output.d, 'Sortie_Batiment_D', index)
-  const groups = outputChildren(summer && outputChild(summer, 'Sortie_Zone_D_Collection'), 'Sortie_Zone_D')
-    .flatMap(zone => outputChildren(outputChild(zone, 'Sortie_Groupe_D_Collection'), 'Sortie_Groupe_D'))
-  const group = groups.length === 1 ? groups[0] : undefined
+  const printed = outputChildren(summer && outputChild(summer, 'Sortie_Zone_D_Collection'), 'Sortie_Zone_D')
+  const groups = printed.map(zone => outputChildren(outputChild(zone, 'Sortie_Groupe_D_Collection'), 'Sortie_Groupe_D'))
+  const comfortOf = (group: XmlNode) => defined({ dh: plain(group, 'O_NbDegresHeures'), dhMax: plain(group, 'O_NbDegresHeures_max') })
+  const alone = groups.flat().length === 1 ? comfortOf(groups.flat()[0]!) : {}
   return defined({
-    dh: group && plain(group, 'O_NbDegresHeures'), dhMax: group && plain(group, 'O_NbDegresHeures_max'),
+    ...alone, zones: groups.length > 1 && groups.every(own => own.length === 1) ? groups.map(([group], i) => defined({ index: outputText(printed[i]!, 'Index'), ...comfortOf(group!) })) : undefined,
     cep: energy && plain(energy, 'O_Cep_annuel'), cepMax: energy && plain(energy, 'O_Cep_Max'),
     cepNr: energy && plain(energy, 'O_Cep_nr_annuel'), cepNrMax: energy && plain(energy, 'O_Cep_nr_Max')
   })

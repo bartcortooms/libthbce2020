@@ -29,7 +29,8 @@ export function powerOf(records: Records, generation: XmlNode) {
 type Read = NonNullable<ReturnType<typeof emissionOf>>
 type Kind = Read['emission'] & { readonly convectionCategory: 'AIR_HEATING' | 'WALL_RADIANT', readonly presenceDetection: 'NONE' | 'ROOM_BY_ROOM' }
 type Emission = Kind & { readonly otherHeaters?: readonly (Kind & { readonly servedAreaRatio: number })[] }
-interface Plant { readonly emission: Emission, /** Of one home, W. */ readonly power: number, readonly heating: XmlNode, readonly water: readonly XmlNode[] }
+interface Plant { readonly emission: Emission, /** Of one home, W. */ readonly power: number, readonly heating: XmlNode, readonly water: readonly XmlNode[]
+  /** Of heaters that also heat the other zone. */ readonly generationId?: string }
 
 /** The first two rows of Tableau 85 with heat: convectors and other heaters of air, and wall heaters that radiate. */
 const convection = { 1: 'AIR_HEATING', 2: 'WALL_RADIANT' } as const
@@ -53,7 +54,7 @@ function sharedEmission(records: Records, emitters: readonly XmlNode[]): Emissio
   return main && { ...main.kind, ...(others.length ? { otherHeaters: others.map(({ kind, share }) => ({ servedAreaRatio: share, ...kind })) } : {}) }
 }
 
-function plantOf({ records, approximated, blockers, homes }: Reading): Plant | undefined {
+function plantOf({ records, approximated, blockers, homes, sharing }: Reading): Plant | undefined {
   const index = records.number(records.building, 'Index'), all = records.list(records.input, 'Generation_Collection', 'Generation')
   const own = all.filter(item => index !== undefined && records.number(item, 'Id_Bat') === index)
   const emitters = records.list(records.group, 'Emetteur_Collection', 'Emetteur')
@@ -67,14 +68,16 @@ function plantOf({ records, approximated, blockers, homes }: Reading): Plant | u
       own.some(item => !water.includes(item) && !generations.includes(item))) return void blockers.add('HEATING_SYSTEM')
   if (generations.some(item => !own.includes(item))) approximated.add('SHARED_ELECTRIC_GENERATOR')
   if (!alike(generations)) approximated.add('HEATERS_JOINED')
-  const total = powers.reduce<number>((sum, power) => sum + power!, 0)
-  return { emission, power: 1000 * total / homes, heating: generations[0]!, water }
+  const shared = generations.filter(item => sharing?.generations.has(item!)), partOf = (item: XmlNode | undefined) => shared.includes(item!) ? sharing!.part : 1
+  if (shared.length) approximated.add('ZONES_SHARE_HEATERS')
+  const total = powers.reduce<number>((sum, power, i) => sum + power! * partOf(generations[i]), 0)
+  return { emission, power: 1000 * total / homes, heating: generations[0]!, water, ...(shared.length ? { generationId: sharing!.generationId } : {}) }
 }
 
-function heatersOf({ mapped }: Reading, { emission, power }: Plant, { id, groupId }: Names) {
+function heatersOf({ mapped }: Reading, { emission, power, generationId }: Plant, { id, groupId }: Names) {
   mapped.add('ELECTRIC_HEATERS')
   if ([emission, ...emission.otherHeaters ?? []].some(kind => kind.presenceDetection !== 'NONE')) mapped.add('PRESENCE_DETECTION')
-  const generator = { kind: 'DIRECT_JOULE', generatorId: id + '-heater', generationId: id + '-heating-generation', groupId, service: 'HEATING', nominalPower: power }
+  const generator = { kind: 'DIRECT_JOULE', generatorId: id + '-heater', generationId: generationId ?? id + '-heating-generation', groupId, service: 'HEATING', nominalPower: power }
   return {
     id: 'heating', kind: 'DIRECT_JOULE_HEATING', distribution: 'FICTITIOUS_LOSSLESS_ID_TYPE_0', generator,
     emitter: { kind: 'CONVENTIONAL_SINGLE_JOULE', ...emission, servedAreaRatio: 1, servedEnergyRatio: 1, localFans: 'NONE', backLoss: 'NONE' },

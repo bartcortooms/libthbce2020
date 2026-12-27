@@ -46,7 +46,7 @@ const wording = {
   MEAN_HOME: 'Several homes described together. They are calculated as their mean home: DH and the consumption per m² are those of the building (AMB-177 for houses, AMB-180 for flats).',
   TANKS_AND_HOMES: 'The number of equal tanks is not that of the homes on them. Each tank gets an equal part of their hot water (Annexe III Eq. 1952, AMB-193).',
   TANKS_OUTSIDE: 'The shared tanks stand outside the heated volume. They and what heats them warm no room, so DH does not depend on them (Annexe III §9.14.3.2.6).',
-  LOOP_OF_BUILDINGS: 'The hot-water loop serves several buildings. This one has its part by floor area (Annexe III Eq. 1737).',
+  LOOP_OF_BUILDINGS: 'The hot-water loop serves several buildings or zones. This one has its part by floor area (Annexe III Eq. 1737).',
   HEATING_REPRESENTED: 'Heating is represented by one electric emitter for the whole house. Heating is never authorised in the adaptive comfort period (Annexe III §4.6.3), and DH is only counted there (§13.5).',
   HOT_WATER_REPRESENTED: 'The machine which heats the water is represented by an outdoor-air one which holds the stored water at 55 °C day and night. DH depends on the heat the tanks and the pipes lose indoors, which come from the file.',
   RADIATORS_REPRESENTED: 'The radiators of the boiler are represented by ones with water at 40 °C, without pipes and pump. Heating is never authorised in the adaptive comfort period (Annexe III §4.6.3), and DH is only counted there (§13.5).',
@@ -58,7 +58,8 @@ const wording = {
   PEAK_DURATION: 'The time spent at the high airflow is not in the file. It is 14 h a week, the default of Annexe III Tableau 57.',
   SHUTTER_SOLAR_FACTORS: 'The file has one set of solar factors for a bay with its shutter closed. It is used for winter and for summer conditions.',
   // No DH.
-  TWO_ZONES: 'The building is described as two zones. Its Bbio is calculated, but the equipment of each zone is not read yet, and DH belongs to each zone.',
+  TWO_ZONES: 'The building is described as two zones. Its Bbio is calculated, but DH belongs to each zone, so one study cannot hold it. importRseeZones reads each zone with its equipment (AMB-206).',
+  ZONES_SHARE_GENERATION: 'A tank, a boiler or another machine among the heated rooms serves both zones of the building. What it loses there depends on the use of both, so neither zone can be calculated by itself (AMB-206).',
   AUTOMATIC_SETTINGS: 'Automatic shutters or blinds without the settings of their control. Annexe III Tableau 33 gives no conventional value. Pass automaticProtection to calculate them.',
   PROTECTION: 'Bays with a protection which is not carried: a Venetian blind, a second protection, slats, or a type which is not recognised.',
   MANUAL_ROLLER_BLIND: 'Roller blinds operated by hand. This library calculates only automatic ones in Th-D.',
@@ -94,7 +95,8 @@ function twoZones() {
 }
 
 /** What the envelope import already says and what stands in the way of a DH. */
-function envelopeBlockers({ declaration, report }: RseeImport, blockers: Lines) {
+function envelopeBlockers({ declaration, report }: RseeImport, blockers: Lines, sharing?: Sharing) {
+  if (sharing?.inside) blockers.add('ZONES_SHARE_GENERATION')
   const lines = new Map([...report.approximated, ...report.dropped].map(line => [line.code, line.count]))
   if (lines.has('AUTOMATIC_PROTECTION')) blockers.add('AUTOMATIC_SETTINGS', lines.get('AUTOMATIC_PROTECTION'))
   for (const code of ['VENETIAN_BLIND', 'SECOND_PROTECTION', 'SLAT_MATRICES', 'UNKNOWN_PROTECTION']) {
@@ -384,18 +386,26 @@ const seed = (kelvin: number) => ({ air: kelvin, resolution: kelvin, mass: kelvi
  */
 export function importRseeSummer(xml: string, options: RseeImportOptions = {}): RseeSummerImport {
   const envelope = importRsee(xml, options)
-  return inTwoZones(envelope) ? { envelope, mapped: [], approximated: [], blockers: twoZones() } : equipmentBeside(envelope, xml)
+  if (inTwoZones(envelope)) return { envelope, mapped: [], approximated: [], blockers: twoZones() }
+  const ledger = new Ledger(), source = readStudy(xml, ledger), node = source.buildings[envelope.report.building.position]!, zone = zonesOf(ledger, node)[0]!
+  return equipmentBeside(envelope, { records: new Records(source.input, node, zone, groupsOf(ledger, zone)[0]!), permitDate: permitDate(ledger, source.simulation) })
 }
 
-function equipmentBeside(envelope: RseeImport, xml: string): RseeSummerImport {
-  const ledger = new Ledger(), source = readStudy(xml, ledger), node = source.buildings[envelope.report.building.position]!
-  const zone = zonesOf(ledger, node)[0]!, group = groupsOf(ledger, zone)[0]!
+/** @internal The records of one zone, and what it shares with the other zone of its building (AMB-206). */
+export interface Place { readonly records: Records, readonly permitDate: string, readonly sharing?: Sharing }
+/** @internal The generations behind both zones, and the part of this one in the floor area behind them (Annexe III Eq. 988). */
+export interface Sharing { readonly generations: ReadonlySet<XmlNode>, readonly part: number, readonly generationId: string
+  /** Whether they hold more than electric heaters, and whether they then stand among the heated rooms. */
+  readonly more: boolean, readonly inside: boolean }
+
+/** @internal */
+export function equipmentBeside(envelope: RseeImport, { records, permitDate, sharing }: Place): RseeSummerImport {
   const mapped = new Lines(), approximated = new Lines(), blockers = new Lines()
   const { id } = envelope.declaration, thermal = envelope.declaration.building.zones[0]!.groups[0]!, groupId = thermal.id
   const homes = envelope.report.building.dwellings
-  const reading: Reading = { records: new Records(source.input, node, zone, group), mapped, approximated, blockers, homes, shab: thermal.area / homes, flats: isFlats(envelope) }
+  const reading: Reading = { records, mapped, approximated, blockers, homes, shab: thermal.area / homes, flats: isFlats(envelope) }
   if (homes > 1) approximated.add('MEAN_HOME', homes)
-  envelopeBlockers(envelope, blockers)
+  envelopeBlockers(envelope, blockers, sharing)
   const ventilation = ventilationOf(reading, id, groupId), hotWater = hotWaterOf(reading, id, groupId)
   const inertia = inertiaOf(reading, { inertiaClass: thermal.inertiaClass, ...(thermal.customInertia ? { customInertia: thermal.customInertia } : {}) })
   const building = buildingFor(envelope, approximated)
@@ -410,7 +420,7 @@ function equipmentBeside(envelope: RseeImport, xml: string): RseeSummerImport {
   const equipment = { ...(hotWater.boiler ? { heating: 'GAS_CONDENSING', domesticHotWater: 'INSTANTANEOUS_GAS_BOILER' } : { heating: 'DIRECT_JOULE', domesticHotWater: 'HEAT_PUMP_STORAGE' }), ventilation: labelOf(ventilation), cooling: isCooled ? 'INDEPENDENT_COOLING_ONLY' : 'NONE', ceilingFans: 'NONE' }
   const origin = 'RSEE thermal input, engine version ' + envelope.report.engineVersion
   const declaration = {
-    id, building, bbio: envelope.declaration.bbio, permitDepositDate: permitDate(ledger, source.simulation),
+    id, building, bbio: envelope.declaration.bbio, permitDepositDate: permitDate,
     actualEquipment: { ...equipment, heating: 'OTHER', ...(hotWater.boiler ? {} : { domesticHotWater: 'OTHER' }), ...(isCooled ? { cooling: 'OTHER' } : {}) },
     scenario: { kind: 'REFERENCE_EQUIPMENT', id: id + '-summer', equipment, deviations: [
       { service: 'heating', reason: wording[heatedBy] }, ...(hotWater.boiler ? [] : [{ service: 'domesticHotWater', reason: wording.HOT_WATER_REPRESENTED }]),
@@ -436,7 +446,8 @@ function equipmentBeside(envelope: RseeImport, xml: string): RseeSummerImport {
 }
 
 /** The date in the file, or the first day of the regulation. Without limits in the study, it changes no result. */
-function permitDate(ledger: Ledger, simulation: XmlNode): string {
+/** @internal */
+export function permitDate(ledger: Ledger, simulation: XmlNode): string {
   const written = ledger.text(simulation, 'Date_depot_PC') ?? ''
   return /^\d{4}-\d\d-\d\d$/.test(written) && !Number.isNaN(Date.parse(written)) ? written : '2022-01-01'
 }

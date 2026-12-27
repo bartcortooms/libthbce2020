@@ -1,7 +1,7 @@
 // What the readers of the heating and hot water of a study file share: the codes of the report, and the parts that every installation has.
 import { NoteLines, Records } from './rsee-records.js'
 import type { XmlNode } from './rsee-xml.js'
-import type { RseeSummerCode } from './rsee-summer.js'
+import type { RseeSummerCode, Sharing } from './rsee-summer.js'
 import type { Building } from './method/core/building/types.js'
 
 export type RseeEnergyCode = keyof typeof wording
@@ -31,6 +31,7 @@ export const wording = {
   AUXILIARY_STATUS: 'Status 0 of the auxiliary power of the heat pump is read as a certified value (Annexe III §8.23.3.6.1), although one nomenclature table gives 0 for the default (AMB-090).',
   SHARED_ELECTRIC_GENERATOR: 'The electric emitter has a generation which the file attaches to another building. An electric generator consumes what it supplies (Annexe III Eqs. 1065 to 1070), so the house gets one of its own, with the whole power of the shared one.',
   HEATERS_JOINED: 'Electric heaters with several generations, such as one for the bathrooms. They are calculated as one with the sum of the powers. The result differs only in hours when one of them is too weak (AMB-205).',
+  ZONES_SHARE_HEATERS: 'The electric heaters of both zones of the building have one generation. Each zone gets a part of its power by floor area, which counts only in hours when the heaters are too weak. When the file says that the generation is always connected, both zones have the same heating season (Annexe III Eqs. 839 and 840, AMB-206).',
   CAR_PARK_DETECTION: 'Hours of presence detection in a car park. They are assumed to be pairs of a first and a last hour, as the text writes such hours (Annexe III p. 1331, AMB-091). The file does not say so, and results printed in such files look like those of detection at every hour. The light of the car park, and so Cep, can be higher here.',
   CAR_PARK_VENTILATION: 'A ventilated car park. Its fans follow Annexe III §10.3 as printed, but no real study with one has been set beside the result.',
   LIGHTING_POWER: 'The file writes a lighting power which is not the 1 W/m² that this library uses for a dwelling in every mode (Annexe III §7.1.3). The lighting is that of the method.',
@@ -47,6 +48,7 @@ export const wording = {
   EXTRACTED_AIR_UNITS: 'A water heater on extracted air in a building with several ventilation units, or with one whose ducts differ in class or insulation. How far the machine can cool the air depends on its own unit, and the mean of the homes does not follow it (AMB-189).',
   EXTRACTED_AIR_SHARED: 'Water heaters of several sorts on extracted air, or another number of them than homes. The text divides that air over the equal machines of one tank only (Annexe III Eq. 1453, AMB-193).',
   TANK_CONTROL: 'Hot-water tank control or electric element with missing values, or a setpoint other than 55 °C.',
+  ZONES_SHARE_PLANT: 'A tank, a boiler or a heat pump serves both zones of the building. Its hours depend on the needs of both together, and each zone is calculated by itself (AMB-206). Only electric heaters can be shared.',
   HOT_WATER_NETWORK: 'A hot-water loop, or another network that several homes or groups share. It is read for DH only.',
   ELECTRICITY_PRODUCTION: 'Solar panels or other local production of electricity.',
   SHARED_SERVICES: 'An escalator. Its electricity goes to every zone it serves (Annexe III §10.2). This library does not calculate it.',
@@ -58,7 +60,7 @@ export const wording = {
 
 export class Lines extends NoteLines<RseeEnergyCode> { constructor() { super(wording) } }
 
-export interface Reading { readonly records: Records, readonly mapped: Lines, readonly approximated: Lines, readonly blockers: Lines, /** Homes described together. */ readonly homes: number }
+export interface Reading { readonly records: Records, readonly mapped: Lines, readonly approximated: Lines, readonly blockers: Lines, /** Homes described together. */ readonly homes: number, /** What the zone shares with the other one of its building. */ readonly sharing?: Sharing }
 export interface Names { readonly id: string, readonly buildingId: string, readonly zoneId: string, readonly groupId: string, readonly generationId: string, readonly generatorId: string }
 
 export const file = 'RSEE thermal input'
