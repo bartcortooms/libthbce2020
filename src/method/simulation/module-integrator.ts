@@ -1474,7 +1474,8 @@ export class ModuleIntegrator {
               }
               if (gpm.thermalState !== undefined) pendingAutoByBay.set(window, gpm.thermalState);
               rprot = gpm.rprot;
-              jour = gpm.jour;
+              // The second protection belongs to the share of people (Eq. 234), who go by the light (AMB-219).
+              jour = gpm.derogationJour;
               autoGpmShares = {
                 partGpm: gpm.partGpm,
                 derogShare: gpm.rprotDerogationShare,
