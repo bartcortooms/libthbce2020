@@ -100,7 +100,7 @@ The example has two attached houses. The first extracts 180 m³/h and the second
   ```
 
   In the example it is 216.8 kWh/m². Each group has its own part in its report: 207.5 and 226.0. Alone they would have 260.4 and 174.6. Together the first heats less air from outside, because it takes in air of the second, and the second heats more.
-- What the groups can have together for their consumption: electric heaters, lifts and car parks. A tank, boiler or heat pump for several groups, and solar panels, are refused for Cep.
+- What the groups can have together for their consumption: electric heaters, lifts, car parks, and one [boiler](#one-boiler-for-the-building) or [heat pump](#one-heat-pump-for-the-building) for all flats. Describe it in the same words in each study, with the flats of all groups as `homes`. Pipes and a loop for all of them say the same number. Another common plant and solar panels are refused for Cep.
 - **A study of a group is not a building of its own.** Take the Bbio from a study of the whole envelope with all its groups.
 - What the zone has once must be the same in each study: its id, height, permeability, setpoints, exposure to wind and permit date.
 - `hall: { groupId }` names a group that is itself the hall. `houses: [1, 3]` says how many houses each study stands for, when it is a mean house. Flats give their number in their own study.

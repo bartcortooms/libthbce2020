@@ -55,6 +55,28 @@ const AT_REST: ZoneOnPlantHour = Object.freeze({
   heatingWh: 0, networkMeanC: -50, designMeanC: -50, relaunch: false, heatingAuthorized: false, drawnWh: 0, hotWaterWh: 0
 });
 
+/** Several zones or groups in one hour, as the plant and the common pipes see them: their heat and water add up, and the warmest and the longest decide. */
+function hourTogether(all: readonly ZoneOnPlantHour[]): ZoneOnPlantHour {
+  const [first, ...more] = all;
+  if (first === undefined) return AT_REST;
+  if (more.length === 0) return first;
+  const sum = (of: (one: ZoneOnPlantHour) => number) => all.reduce((total, one) => total + of(one), 0), most = (of: (one: ZoneOnPlantHour) => number) => Math.max(...all.map(of));
+  const flowM3PerHour = sum(({ circuit }) => circuit.flowM3PerHour), departureC = most(({ circuit }) => circuit.departureC);
+  return {
+    circuit: { askedWh: sum(({ circuit }) => circuit.askedWh), lossModulation: most(({ circuit }) => circuit.lossModulation), flowM3PerHour,
+      nominalFlowM3PerHour: sum(({ circuit }) => circuit.nominalFlowM3PerHour), residualFlowM3PerHour: sum(({ circuit }) => circuit.residualFlowM3PerHour), departureC,
+      // Eq. 906: the waters mix by their flows.
+      returnC: flowM3PerHour === 0 ? most(({ circuit }) => circuit.returnC) : sum(({ circuit }) => circuit.flowM3PerHour * circuit.returnC) / flowM3PerHour },
+    heatingWh: sum(({ heatingWh }) => heatingWh), networkMeanC: most(({ networkMeanC }) => networkMeanC), designMeanC: most(({ designMeanC }) => designMeanC),
+    relaunch: all.some(({ relaunch }) => relaunch), heatingAuthorized: all.some(({ heatingAuthorized }) => heatingAuthorized),
+    drawnWh: sum(({ drawnWh }) => drawnWh), hotWaterWh: sum(({ hotWaterWh }) => hotWaterWh)
+  };
+}
+/** The years of all others on the plant as one, or nothing while they are not known (AMB-233). */
+export function togetherOnPlant(years: readonly (readonly ZoneOnPlantHour[])[]): readonly ZoneOnPlantHour[] {
+  return years.length === 1 ? years[0]! : (years[0] ?? []).map((_, i) => hourTogether(years.map(year => year[i]!)));
+}
+
 export const besideInHour = (zone: ZoneOnPlant | undefined, endHour: number, carry: OthersCarry = NO_CARRY): PlantBeside | undefined =>
   zone && { zone, other: zone.other[endHour - 1] ?? AT_REST, carry };
 

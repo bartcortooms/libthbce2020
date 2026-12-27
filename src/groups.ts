@@ -1,10 +1,12 @@
-import { simulateBeside, version, type SimulationOptions } from './simulate.js'
+import { simulateBeside, version, type OtherZone, type SimulationOptions } from './simulate.js'
 import { declaration, planOf, type Study } from './study.js'
-import { HouseInputError } from './input.js'
+import { check, checkPlant, checkSettle, figureLimitsWh, generationsOf, GROUPS, haveOnePlant, homesOnPlant, isPlantKind, MODES, same, sameYears, type Mode, type SettleOption, type Told } from './common-plant.js'
 import type { StudyDeclaration } from './house.js'
 import type { Indicator, Report } from './report.js'
-import { generationsOf, needsYear, together, usesOf, type BuildingMeasure } from './zones.js'
+import type { Progress } from './recording.js'
+import { needsComfort, needsYear, together, usesOf, type BuildingMeasure } from './zones.js'
 import type { GroupOfZone, YearTogether } from './method/authoring/residential-composed-evaluation.js'
+import { togetherOnPlant, type ZoneOnPlant } from './method/core/thermal-model/zones-on-one-plant.js'
 import { UsageType } from './method/core/building/types.js'
 import { OccupancyCalculator } from './method/core/internal-gains/occupancy-calculator.js'
 import { ConsumerInputError } from './method/composition/consumer-input.js'
@@ -12,7 +14,7 @@ import { ALL_HYPOTHESES } from './method/simulation/dh-comparison.js'
 import { runGroupsOfZone, type GroupInZone } from './method/simulation/shared-zone-dh.js'
 import { withInvariantViolationScope } from './method/validation/invariants/invariant-violation-log.js'
 
-export interface GroupsOptions extends Omit<SimulationOptions, 'onIndicator' | 'heatBudget' | 'heatBudgetDays'> {
+export interface GroupsOptions extends Omit<SimulationOptions, 'onIndicator' | 'heatBudget' | 'heatBudgetDays'>, SettleOption {
   /** The group that is itself the hall of the homes (Annexe III p. 133). Without one, a hall without walls or volume mixes the air. */
   readonly hall?: { readonly groupId: string }
   /** The number of houses that each study stands for, in the same order, when it is a mean house. Flats say it themselves. */
@@ -32,11 +34,6 @@ export interface GroupsReport extends Pick<Report, 'version' | 'climate'> {
   readonly cepNr?: BuildingMeasure<'kWhep/m²/year'>
 }
 
-function check(condition: unknown, path: string, message: string): asserts condition {
-  if (!condition) throw new HouseInputError([{ code: 'INVALID_DECLARATION', path, message }])
-}
-
-const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
 const zoneOf = ({ building }: StudyDeclaration) => building.zones[0]!
 const groupOf = (study: StudyDeclaration) => zoneOf(study).groups[0]!
 type SummerPlace = { readonly siteAltitude?: unknown, readonly floorAboveGround?: unknown, readonly windExposure?: unknown, readonly comfortProfile?: unknown }
@@ -140,22 +137,28 @@ class Meeting<Result> {
 }
 
 const ELECTRIC = 'DIRECT_JOULE_HEATING', connectionOf = (study: StudyDeclaration) => usesOf(study)?.seasonalNetworkConnections?.connection
-/** Checks what the groups share for their consumption, and gives for each the groups that share its heating season (Annexe III Eqs. 839 and 840). */
-function besideInSeason(declared: readonly StudyDeclaration[]): readonly (readonly number[])[] {
-  const generations = declared.map(generationsOf), [first] = declared as [StudyDeclaration], uses = 'installation.house.thc.installedUses'
+/** What the groups share for their consumption: for each those that share its heating season (Annexe III Eqs. 839 and 840), and whether one boiler or heat pump serves all. */
+interface Shared { readonly seasons: readonly (readonly number[])[], readonly plant: boolean }
+function sharedBy(declared: readonly StudyDeclaration[], count: number): Shared {
+  const generations = declared.map(generationsOf), [first] = declared as [StudyDeclaration], uses = 'installation.house.thc.installedUses', plant = haveOnePlant(declared)
   declared.forEach((study, i) => {
     const at = `groups[${i}]`, [own, one] = [usesOf(study)?.installedUses, usesOf(first)?.installedUses]
     check(!study.installation.components.some(({ kind }) => kind === 'BUILDING_PHOTOVOLTAIC'), `${at}.installation.services.LOCAL_PRODUCTION`, 'Solar panels are not calculated with several groups yet.')
     check(same(own?.carParks, one?.carParks), `${at}.${uses}.carParks`, 'All groups name the same car parks. Each carries its part by floor area.')
     check(same(own?.lifts, one?.lifts), `${at}.${uses}.lifts`, 'All groups name all lifts of the building. Each carries its part.')
   })
-  return declared.map((study, i) => declared.flatMap((other, k) => {
+  const seasons = declared.map((study, i) => declared.flatMap((other, k) => {
     const shared = k === i ? [] : [...generations[i]!].filter(([id]) => generations[k]!.has(id))
-    check(shared.every(([id, kind]) => kind === ELECTRIC && generations[k]!.get(id) === ELECTRIC), `groups[${i}].installation.components`,
-      'The groups of a zone can share electric heaters. Their consumption with another common plant is not calculated yet (AMB-233).')
+    check(shared.every(([id, kind]) => (kind === ELECTRIC || (plant && isPlantKind(kind))) && generations[k]!.get(id) === kind), `groups[${i}].installation.components`,
+      'The groups of a zone can share electric heaters, or one gas boiler or heat pump on outdoor air that heats the rooms and the water of all. Another common plant is not calculated yet (AMB-233).')
     check(!shared.length || connectionOf(study) === connectionOf(other), `groups[${i}].installation.house.thc.seasonalNetworkConnections`, 'A generation that serves several groups has one connection to its networks.')
     return shared.length && connectionOf(study) === 'PERMANENT' ? [k] : []
   }))
+  if (plant) {
+    check(zoneOf(first).usage === UsageType.COLLECTIVE_HOUSING, 'groups[0].building.zones[0].usage', 'One boiler or heat pump for several groups is calculated for flats only.')
+    checkPlant(declared, count, GROUPS)
+  }
+  return { seasons, plant }
 }
 
 /** Of the ceilings, only that of DH belongs to a group (Annexe III p. 1379). The others are those of the building. */
@@ -163,31 +166,90 @@ const onlyDhLimit = ({ limits: { dh }, ...report }: Report): Report => ({ ...rep
 
 const calculated: readonly Indicator[] = ['dh', 'finalEnergy', 'cep', 'cepNr']
 
+interface ZoneOfGroups {
+  readonly studies: readonly Study[]
+  readonly declared: readonly StudyDeclaration[]
+  readonly ids: readonly string[]
+  readonly homes: readonly number[]
+  readonly areas: readonly number[]
+  readonly hallGroupId?: string
+}
+type Asked = SimulationOptions & { readonly indicators: readonly Indicator[] }
+/** What a group has beside the others in one round of years. */
+type BesideOthers = (i: number) => Pick<OtherZone, 'season' | 'plant'>
+
+/** One year of all groups side by side. */
+async function yearOfAll({ studies, declared, ids, homes, areas, hallGroupId }: ZoneOfGroups, asked: Asked, beside: BesideOthers): Promise<Report[]> {
+  const { onProgress, ...each } = asked, count = total(homes), averageDwellingArea = meanHomeArea(declared, homes), adultsPerM2 = OccupancyCalculator.calculateDensity(zoneOf(declared[0]!).usage, total(areas), averageDwellingArea, count, declared.length)
+  const dh = new Meeting<ResultOf<'dh'>>('Th-D', ids, homes, hallGroupId), thc = new Meeting<ResultOf<'thc'>>('Th-C', ids, homes, hallGroupId)
+  const flats = needsYear(asked.indicators) ? { flats: { numberOfDwellings: count, averageDwellingArea } } : {}
+  return Promise.all(studies.map(async (study, i) => {
+    try {
+      // All are in the same hour, so the first tells how far they are.
+      return await simulateBeside(study, i === 0 && onProgress !== undefined ? asked : each, { ...beside(i), group: { adultsPerM2, ...flats, dh: dh.join(i), thc: thc.join(i) } })
+    } finally { dh.left(i); thc.left(i) }
+  }))
+}
+
+/** The own season of a day is known before that day starts, so the years need not be repeated for it (AMB-233). */
+function seasonsTogether(besides: readonly (readonly number[])[]) {
+  const own: boolean[][] = besides.map(() => [])
+  return { own, of: (i: number) => besides[i]!.length ? { season: { own: own[i]!, others: (day: number) => besides[i]!.some(k => own[k]![day] === true) } } : {} }
+}
+
+/** Years of all groups: after so many the figures are enough for the hours too, and after so many it is an error. */
+const ROUNDS_FOR_HOURS = 8, ROUNDS = 20
+/**
+ * Groups on one boiler or heat pump (AMB-233). All run side by side, beside the last year of the others on the plant. When a year of all is like the one before it,
+ * it was calculated beside the right hours, and is the result. If a group cannot be calculated, the reports say why.
+ */
+async function yearsOnPlant(zone: ZoneOfGroups, seasons: Shared['seasons'], asked: Asked, settle: SettleOption['settle']): Promise<Report[]> {
+  const { homes, areas } = zone, { indicators, onProgress, ...recorded } = asked, modes = MODES.filter(mode => mode === 'dh' ? needsComfort(indicators) : needsYear(indicators))
+  const limitsWh = figureLimitsWh(areas), forHours = (settle ?? (asked.hours === undefined ? 'FIGURES' : 'HOURS')) === 'HOURS', besides = (i: number, all: readonly Told[]) => all.filter((_, k) => k !== i)
+  let told: readonly Told[] = homes.map(() => ({ dh: [], thc: [], season: [], uses: [] }))
+  for (let round = 0; round < ROUNDS; round++) {
+    const season = seasonsTogether(seasons), plants = homes.map((count, i) => {
+      const plant = (mode: Mode): ZoneOnPlant => ({ homes: count, homesTogether: total(homes), areaShare: areas[i]! / total(areas), other: togetherOnPlant(besides(i, told).map(year => year[mode])), own: [] })
+      return { dh: plant('dh'), thc: plant('thc') }
+    })
+    // The first year is only a start, so it needs no more than what the others ask for.
+    // Each of the first two years counts for half. More of them are not announced: the last then takes longer.
+    const announce = round < 2 && onProgress && (({ mode, completed, total: all }: Progress) => onProgress({ mode, completed: Math.floor((round * all + completed) / 2), total: all }))
+    const wanted: Asked = { ...(round === 0 ? { indicators: modes.map(mode => mode === 'dh' ? 'dh' : 'finalEnergy') } : { ...recorded, indicators }), ...(announce && { onProgress: announce }) }
+    const reports = await yearOfAll(zone, wanted, i => ({ ...season.of(i), plant: plants[i]! }))
+    const now: readonly Told[] = plants.map(({ dh, thc }, i) => ({ dh: dh.own, thc: thc.own, season: season.own[i]!, uses: [] })), before = told
+    if (now.some(year => modes.some(mode => year[mode].length !== 8760))) return round > 0 ? reports : yearOfAll(zone, asked, i => ({ ...season.of(i), plant: plants[i]! }))
+    if (round > 0 && sameYears(now.map((year, i) => ({ now: year, before: before[i]!, beside: besides(i, now) })), modes, forHours && round < ROUNDS_FOR_HOURS ? undefined : limitsWh)) return reports
+    told = now
+  }
+  throw new Error('The groups on one plant do not settle: each year of one group changes that of the others.')
+}
+
+function reportsOf(zone: ZoneOfGroups, asked: Asked, settle: SettleOption['settle']): Promise<Report[]> {
+  const { studies, declared, homes } = zone, count = total(homes)
+  if (studies.length === 1) return Promise.all(studies.map(study => simulateBeside(study, asked)))
+  // For DH alone each study may still describe the part of the plant that serves its own homes (AMB-231).
+  const whole = declared.every(study => homesOnPlant(study) === count) && haveOnePlant(declared)
+  const { seasons, plant } = needsYear(asked.indicators) || whole ? sharedBy(declared, count) : { seasons: declared.map(() => []), plant: false }
+  if (plant) return yearsOnPlant(zone, seasons, asked, settle)
+  return yearOfAll(zone, asked, seasonsTogether(seasons).of)
+}
+
 /**
  * Calculate the thermal groups of a zone of homes, from one study for each group: the summer comfort of each, and the consumption of all together. Air passes
  * between them in every hour, through the hall (Annexe III pp. 133 and 134). Each study declares its group as the only one of the zone, with its own
  * homes and the equipment of its mean home. Without `indicators`, only DH is calculated. Bbio is that of the whole zone, in a study of its own.
  */
-export async function simulateGroups(studies: readonly Study[], { hall, houses, ...options }: GroupsOptions = {}): Promise<GroupsReport> {
+export async function simulateGroups(studies: readonly Study[], { hall, houses, settle, ...options }: GroupsOptions = {}): Promise<GroupsReport> {
   const { indicators = ['dh'] } = options
   check(Array.isArray(indicators) && indicators.length > 0 && new Set(indicators).size === indicators.length && indicators.every(key => calculated.includes(key)), 'indicators',
     'Select from dh, finalEnergy, cep and cepNr. Bbio is that of the whole zone. Take it from the study of the envelope, which holds all its groups.')
+  checkSettle(settle)
   const declared = declarationsOf(studies), ids = declared.map(study => groupOf(study).id), homes = homesOf(declared, houses)
   check(hall === undefined || (studies.length > 1 && ids.includes(hall.groupId)), 'hall.groupId', 'The hall is one of at least two groups of the zone.')
-  const areas = declared.map((study, i) => groupOf(study).area as number * (houses === undefined ? 1 : homes[i]!)), count = total(homes)
-  const areaM2 = total(areas), meanAreaM2 = meanHomeArea(declared, homes), adultsPerM2 = OccupancyCalculator.calculateDensity(zoneOf(declared[0]!).usage, areaM2, meanAreaM2, count, declared.length)
-  const alone = studies.length === 1, year = needsYear(indicators), dh = new Meeting<ResultOf<'dh'>>('Th-D', ids, homes, hall?.groupId), thc = new Meeting<ResultOf<'thc'>>('Th-C', ids, homes, hall?.groupId)
-  const beside = !alone && year ? besideInSeason(declared) : [], seasons: boolean[][] = declared.map(() => [])
-  // The own season of a day is known before that day starts, so the years need not be repeated (AMB-233).
-  const season = (i: number) => beside[i]?.length ? { season: { own: seasons[i]!, others: (day: number) => beside[i]!.some(k => seasons[k]![day] === true) } } : {}
-  const flats = year ? { flats: { numberOfDwellings: count, averageDwellingArea: meanAreaM2 } } : {}
-  const groups = await Promise.all(studies.map(async (study, i) => {
-    try {
-      return onlyDhLimit(await simulateBeside(study, { ...options, indicators }, alone ? {} : { ...season(i), group: { adultsPerM2, ...flats, dh: dh.join(i), thc: thc.join(i) } }))
-    } finally { dh.left(i); thc.left(i) }
-  }))
+  const areas = declared.map((study, i) => groupOf(study).area as number * (houses === undefined ? 1 : homes[i]!)), parts = areas.map(area => area / total(areas))
+  const zone: ZoneOfGroups = { studies, declared, ids, homes, areas, ...(hall && { hallGroupId: hall.groupId }) }, groups = await reportsOf(zone, { ...options, indicators }, settle)
   // The final energy of a group is that of its mean home (AMB-180). Cep is an amount for each m² (Annexe III Eqs. 2412 to 2426).
-  const whole = { finalEnergy: together(groups.map(group => group.finalEnergy), homes), cep: together(groups.map(group => group.cep), areas.map(area => area / areaM2)),
-    cepNr: together(groups.map(group => group.cepNr), areas.map(area => area / areaM2)) }
-  return { version, climate: groups[0]!.climate, areaM2, homes: count, groups, ...Object.fromEntries(Object.entries(whole).filter(([, measure]) => measure !== undefined)) }
+  const whole = { finalEnergy: together(groups.map(group => group.finalEnergy), homes), cep: together(groups.map(group => group.cep), parts), cepNr: together(groups.map(group => group.cepNr), parts) }
+  return { version, climate: groups[0]!.climate, areaM2: total(areas), homes: total(homes), groups: groups.map(onlyDhLimit), ...Object.fromEntries(Object.entries(whole).filter(([, measure]) => measure !== undefined)) }
 }
