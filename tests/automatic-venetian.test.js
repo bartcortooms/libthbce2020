@@ -80,7 +80,7 @@ describe('slats that follow the sun', () => {
 })
 
 /** The invented weather is calm, so the blind of the year goes up from 3 m/s. */
-const calm = { ...limits, vventlimAutoMs: 3 }
+const calm = { eclimAutoLux: 20000, vventlimAutoMs: 3 }
 /** Figure 46 and, for people at home, Figure 41. Bright means 15,000 lux for them. */
 function expected (season, occupied, lux, wind, adaptive) {
   const night = lux === 0, bright = lux >= 15000
@@ -103,7 +103,7 @@ describe('a year with an automatic Venetian blind', () => {
       const season = group.heatingAuthorized ? 'winter' : group.coolingAuthorized ? 'summer' : 'mid', wind = 0.9 * weather.windMs
       expect(rprot, 'hour ' + hour).toBeCloseTo(expected(season, group.occupied, lux, wind, false), 10)
       if (wind >= calm.vventlimAutoMs) seen.wind++
-      if (rprot === 0.5) seen.half++
+      if (season === 'mid' && lux >= calm.eclimAutoLux && wind < calm.vventlimAutoMs) seen.half++
       if (!(sun > 1) || rprot < 0.4) continue
       // The bare glass lets 0.45 through (Eq. 219).
       const share = (fs1W / areaM2 / sun - (1 - rprot) * 0.45) / rprot

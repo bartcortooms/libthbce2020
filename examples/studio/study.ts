@@ -224,9 +224,13 @@ export const isOurs = (fig: Figure) => {
 function missing(study: OpenedStudy, fig: Exclude<Figure, 'bbio'>) {
   const name = names()[fig].short,
     reasons = reasonsFor(study, fig),
-    { pending, permit } = questionsOf(study),
+    { pending, warmth, permit } = questionsOf(study),
     questions = [
-      pending ? L('les réglages des volets automatiques', 'the settings of the automatic shutters') : '',
+      !pending
+        ? ''
+        : warmth
+          ? L('les réglages des volets automatiques', 'the settings of the automatic shutters')
+          : L('les réglages des stores vénitiens automatiques', 'the settings of the automatic Venetian blinds'),
       permit && fig === 'cep' && !study.permit ? L('la date du permis', 'the date of the permit') : ''
     ].filter(Boolean)
   return [

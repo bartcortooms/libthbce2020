@@ -2071,6 +2071,32 @@ describe('What a study asks and what stops its figures', () => {
     expect(asksOf(after)).toMatchObject({ shutters: 1, pending: 0 })
     expect(otherwise(after).find(({ code }) => code === 'AUTOMATIC_SETTINGS_SUPPLIED').how).toMatch(/26/)
   })
+  it('asks an automatic Venetian blind for its light and wind only, and never supposes the wind', () => {
+    const table = columns => Array(7).fill(Array(columns).fill('0.1').join(' ')).join(' ;'),
+      slats = kind => `<M_${kind}_Sw_BC>${table(24)}</M_${kind}_Sw_BC><M_${kind}_Sw_E>${table(24)}</M_${kind}_Sw_E>`,
+      blind = (code, tables) =>
+        whole
+          .replace(/<M_suntracking_Sw_BC>.*?<\/M_fixe_Sw_BC>/, tables)
+          .replace('<Choix_PM_GPM>2<', `<Choix_PM_GPM>${code}<`),
+      stays = blind(9, slats('fixe') + `<M_fixe_Tl_BC>${table(15)}</M_fixe_Tl_BC><M_fixe_Tl_E>${table(15)}</M_fixe_Tl_E>`),
+      follows = blind(7, slats('suntracking') + `<M_suntracking_Tl_BCE>${table(15)}</M_suntracking_Tl_BCE>`)
+    for (const [xml, leftOut] of [
+      [stays, 0],
+      [follows, 1]
+    ]) {
+      const before = opened(xml),
+        calm = opened(xml, { settings: assumedShutters }),
+        after = opened(xml, { settings: { ...assumedShutters, vventlimAutoMs: 8 } })
+      expect(figures(before)).toEqual(['ready', 'asks', 'asks'])
+      expect(asksOf(before)).toMatchObject({ pending: 1, leftOut, warmth: false, venetian: true, wind: true })
+      expect(asksOf(calm)).toMatchObject({ pending: 1, wind: true })
+      expect(figures(after)).toEqual(['ready', 'ready', 'ready'])
+      expect(asksOf(after)).toMatchObject({ shutters: 1, pending: 0, warmth: false })
+      const { how } = otherwise(after).find(({ code }) => code === 'AUTOMATIC_SETTINGS_SUPPLIED')
+      expect(how).toMatch(/8 m\/s/)
+      expect(how).not.toMatch(/°C/)
+    }
+  })
   it('asks for the date of the permit only where the file has none', () => {
     const xml = whole.replace(/<Date_depot_PC>.*?<\/Date_depot_PC>/, ''),
       before = opened(xml)
