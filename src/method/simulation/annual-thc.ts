@@ -1,4 +1,5 @@
 import { requireHourlyColdWaterTemperature } from '../core/climate/weather-source-boundary.js';
+import { tankOfHome } from './homes-on-heat-pump.js';
 import { recordEnergyHour, type EnergyTrace } from './energy-hour.js';
 import { prepareAirWaterHeatingTrace } from './air-water-heating-hour.js';
 export type { AirWaterHeatingHour, EnergyHour, EnergyService, EnergyTrace, StorageHour } from './energy-hour.js';
@@ -1802,7 +1803,7 @@ function simulateDirectResidentialThC(input: DirectFamilyThCAnnualInput, trace?:
 }
 function sharedRecovery(previous: ResidentialSharedThCState) {
   const hydraulic = previous.connected.heating.recoveredHydraulicHeat;
-  const tank = previous.connected.storage.tank.recoveredForNextHour;
+  const tank = tankOfHome(previous.connected.storage).recoveredForNextHour;
   const secondary = previous.connected.storage.secondaryRecoveredForNextHour;
   const cold = recoveredFromColdPipes(previous.connected.storage);
   return { convective: hydraulic.convective + tank.convective + secondary.convective + cold.convective,
@@ -1812,7 +1813,7 @@ function sharedPeriod(startHour: number, previous: ResidentialSharedThCState, wi
   const electric = previous.connected.electric;
   const period = beginPeriodFromOpening(startHour, electric === undefined ? previous.connected.heating.generationCarry
     : wattHours(previous.connected.heating.generationCarry + electric.remainingEnergy),
-    previous.connected.storage.tank.unservedDrawCarry, sharedRecovery(previous), true);
+    tankOfHome(previous.connected.storage).unservedDrawCarry, sharedRecovery(previous), true);
   if (electric !== undefined) period.electricEmitter = { fresh: wattHours(0), supplied: wattHours(0), consumed: wattHours(0) };
   const fanPeriod = withFan ? { ...period, ceilingFan: { motorElectricity: wattHours(0), recoveredHeat: wattHours(0) } } : period;
   return withBackup ? { ...fanPeriod, heatingBackup: { requested: wattHours(0), supplied: wattHours(0),
@@ -1842,7 +1843,7 @@ function simulateSharedResidentialThC(input: ResidentialSharedThCAnnualInput, tr
     if (error instanceof ThCCooledGroupDeclarationError) throw new ResidentialThCAnnualInputError([...error.inputPaths], error.message);
     throw error;
   }
-  const grossEcsDemand = prepareDhMiEcsDemand(input.sharedSystem.emitter);
+  const start = sequence.checkpoint().state, grossEcsDemand = prepareDhMiEcsDemand(input.sharedSystem.emitter);
   const airWater = trace?.onHour === undefined ? undefined
     : prepareAirWaterHeatingTrace(input.sharedSystem.heatPump.heating, input.hydraulic.flowControl);
   const hourly: ResidentialThCHour[] = [];
@@ -1853,9 +1854,9 @@ function simulateSharedResidentialThC(input: ResidentialSharedThCAnnualInput, tr
   const backupSelected = input.sharedSystem.heatingBackup !== undefined;
   const tankBackupPeriod = (period: ThCPeriodEnergy): ThCPeriodEnergy => input.sharedSystem.storage.productionType === 0 ? period :
     { ...period, integratedTankBackup: { requested: wattHours(0), supplied: wattHours(0), consumed: wattHours(0), saturatedHours: 0 } };
-  const annual = withCooling(tankBackupPeriod(withPhotovoltaic(sharedPeriod(1, input.initialCheckpoint.state, backupSelected, fanSelected), pvSelected)),
-    input.initialCheckpoint.state, false);
-  let previous = input.initialCheckpoint.state;
+  const annual = withCooling(tankBackupPeriod(withPhotovoltaic(sharedPeriod(1, start, backupSelected, fanSelected), pvSelected)),
+    start, false);
+  let previous = start;
   for (let endHour = 1; endHour <= 8760; endHour++) {
     const month = months[endHour - 1];
     if (monthly.length !== month) {
@@ -1874,7 +1875,7 @@ function simulateSharedResidentialThC(input: ResidentialSharedThCAnnualInput, tr
     if ((cooledGroup === undefined) !== (cooled === undefined)) throw new Error('Shared Th-C cooled group hour must follow the declared cooled group.');
     const coolingRow = cooledGroup === undefined ? undefined : coolingHourLedger(cooledGroup);
     // REQ-089: the cooling post is the cooler's Eq1327 Pabs_LR × Rdim (compressor + cycling + its Waux0).
-    const sharedHour = { ...sharedUses(endHour - 1), ...pipesOfBuilding({}, connected.heatingDemand.network) };
+    const sharedHour = { ...sharedUses(endHour - 1), ...pipesOfBuilding(connected.secondary, connected.heatingDemand.network) };
     const electricity: ThCElectricityUses = withSharedUses({ ...result.electricity,
       cooling: coolingRow === undefined ? wattHours(0) : coolingRow.consumed, occupantMobility: wattHours(0) }, sharedHour);
     const weatherHour = input.weather.data.getHour(endHour - 1);

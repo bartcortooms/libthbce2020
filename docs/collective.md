@@ -167,6 +167,23 @@ A study of one zone alone then has no DH or Cep, because it does not say what th
 
 Each zone changes the heat that the other needs, so their years are calculated in turns. For the figures this ends as soon as no printed one can change. With `hours`, it goes on until the hours of both agree, which takes longer. If you want hours only for a picture, `settle: 'FIGURES'` is quicker.
 
+## One heat pump for the building
+
+A `SHARED_AIR_WATER_HEAT_PUMP` is that of one flat, unless `system.homes` says otherwise. Then the machines, their tanks and the electric backups are those of the building. The emitter and the circuit in `hydraulic` stay those of one flat.
+
+```js
+const { system, hydraulic, start } = heatPump // SHARED_AIR_WATER_HEAT_PUMP
+system.homes = 20
+system.heatPump.heating.identicalMachines = 2 // the powers are those of one machine
+system.tanks = 3 // equal tanks. `system.storage` describes one of them
+system.storage.volume = 1000
+system.secondary.primaryNetwork = { kind: 'LOOP', homes: 20 /* as for the boiler */ }
+hydraulic.intergroup = { kind: 'SHARED_PIPES', homes: 20 /* as for the boiler */ }
+delete start.thc.connected.storage // the method gives the start of the tanks
+```
+
+The pipes and the loop have the same fields as [with a boiler](#one-boiler-for-the-building). In the hours, all energies are for one flat. The powers of the machine and the temperatures of the tank are those of the real machine and tank. [AMB-226](choices-equipment.md) names the equations and the limits: only machines on outdoor air that do not cool, and one zone.
+
 ## Solar panels
 
 Panels on the roof serve the whole building. Describe them as they are, and give the number of flats as `homes`:

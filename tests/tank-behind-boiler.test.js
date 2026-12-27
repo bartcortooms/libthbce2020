@@ -2,6 +2,7 @@
 import { beforeAll, describe, expect, it } from 'vitest'
 import { compile, compileDeclaration, declaration, exampleCombi, simulate, simulateZones, siteOf, teachingClimate } from 'libthbce2020'
 import { flatsOf } from './flats-fixture.js'
+import { tankByHand } from './tank-by-hand.js'
 
 const near = (found, wanted, name, precision = 1e-9) => expect(Math.abs(found - wanted), name).toBeLessThanOrEqual(precision * Math.max(1, Math.abs(wanted)))
 const climate = teachingClimate(siteOf(exampleCombi()))
@@ -55,48 +56,12 @@ describe.each([
     hours = report.hours.energy
   }, 60000)
 
-  /** The tank by the equations of §9.9 and §9.14, from the draws of each hour. */
-  function* byHand() {
-    const zone = 1.163 * tank.volume / 4, ua = tank.standingLossCoefficient, average = values => values.reduce((sum, value) => sum + value, 0) / values.length
-    /** Eq. 1778: water that is warmer than the water above it mixes with it. */
-    const mix = values => values.reduce((blocks, value) => {
-      blocks.push([value])
-      while (blocks.length > 1 && average(blocks.at(-2)) > average(blocks.at(-1))) blocks.push([...blocks.splice(-2).flat()])
-      return blocks
-    }, []).flatMap(block => block.map(() => average(block)))
-    let water = [50, 50, 50, 50], older = 50, lossBefore, left = 0
-    for (const [i, hour] of hours.entries()) {
-      const airC = hour.heatingAuthorized ? 20 : 23, cold = climate.hour('Th-BC', i).coldWaterC, loss = water.map(t => ua / 4 * (t - airC))
-      lossBefore ??= loss[2]
-      // Eq. 1951: the loop comes back at 48 °C with a flow that cools by 5 K.
-      const lost = network === loop ? homes * (hour.hotWaterLoop.insideLossWh + hour.hotWaterLoop.outsideLossWh) : 0, fresh = homes * hour.services.ecs.freshWh
-      const drawn = (fresh - lost) / (53 - cold), round = lost / 5, entering = round ? (drawn * cold + round * 48) / (drawn + round) : cold
-      const start = water, asked = fresh + left
-      left = asked
-      for (let pass = 0; pass < 4 && left > 0 && water[3] > 53; pass++) {
-        const given = Math.min(left, zone * (water[3] - entering)), part = given / (zone * (water[3] - entering)), from = water
-        water = mix(from.map((t, z) => t + part * ((z ? from[z - 1] : entering) - t)))
-        left -= given
-      }
-      // Eqs. 1813 to 1815, with a hysteresis of 4 K.
-      const on = (asked > left || start[2] < 51 || (start[2] < 55 && older < start[2])) && start[2] < 55 + lossBefore / zone
-      const request = on ? water.reduce((sum, t) => sum + zone * (55 - t), 0) + ua * (average(start) - airC) : 0
-      // Six W/K for each litre, and at most the power of the boiler.
-      const boilerC = (start[0] + water[0]) / 2 + Math.min(request, 30000) / (6 * tank.volume)
-      yield { hour, start, asked, left, request, boilerC, loss: ua * (average(start) - airC) }
-      const supplied = homes * hour.storage.baseChargeWh
-      water = mix(water.map((t, z) => t - loss[z] / zone + (z ? 0 : supplied / zone)))
-      // A tank that got all it asked is at 55 °C, and not a rounding below it.
-      if (request > 0 && Math.abs(supplied - request) < 1e-6) water = [55, 55, 55, 55]
-      older = start[2]
-      lossBefore = loss[2]
-      hour.storage.zoneTemperaturesC.forEach((t, z) => near(t, water[z], `zone ${z + 1} in hour ${i}`, 1e-8))
-    }
-  }
+  const byHand = () => tankByHand({ hours, coldC: i => climate.hour('Th-BC', i).coldWaterC, tank, homes })
 
   it('follows the equations in every hour of the year', () => {
     let charged = 0
-    for (const { hour, asked, left, request, loss } of byHand()) {
+    for (const { i, hour, asked, left, request, loss, water } of byHand()) {
+      hour.storage.zoneTemperaturesC.forEach((t, z) => near(t, water[z], `zone ${z + 1} in hour ${i}`, 1e-8))
       expect(hour.storage.kind).toBe('SHARED_GAS_BOILER')
       near(homes * hour.services.ecs.requestedWh, asked, 'asked', 1e-8)
       near(homes * hour.services.ecs.remainingWh, left, 'left', 1e-8)
@@ -112,8 +77,10 @@ describe.each([
 
   it('has the boiler work at the temperature of the exchanger', () => {
     let compared = 0
-    for (const { hour, request, boilerC } of byHand()) {
+    for (const { hour, request, coilC } of byHand()) {
       if (hour.heatingAuthorized || request === 0) continue
+      // Six W/K for each litre, and at most the power of the boiler.
+      const boilerC = coilC + Math.min(request, 30000) / (6 * tank.volume)
       compared++
       // Eqs. 1078 to 1098 for a boiler that only makes hot water.
       const nominal = full.percent + full.slope * (70 - boilerC), low = part.percent + part.slope * (part.testC - boilerC), most = 30000 * nominal / full.percent, less = 9000 * low / part.percent

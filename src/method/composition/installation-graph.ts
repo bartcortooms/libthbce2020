@@ -159,7 +159,10 @@ export interface SharedAirWaterHeatPumpComponent {
   readonly unheatedBufferFactor: number;
   /** Each mode's start is required exactly when the house declares that mode. */
   readonly start: {
-    readonly thc?: Pick<ResidentialSharedThCState, 'connected' | 'undersizedHours'>;
+    readonly thc?: Pick<ResidentialSharedThCState, 'undersizedHours'> & {
+      /** The tanks start by convention, so `storage` may be left out. */
+      readonly connected: Omit<ResidentialSharedThCState['connected'], 'storage'> & Partial<Pick<ResidentialSharedThCState['connected'], 'storage'>>;
+    };
     readonly dh?: SharedHpThDUnderfloorPredecessor;
   };
 }
