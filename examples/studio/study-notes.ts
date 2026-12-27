@@ -55,7 +55,7 @@ const read: Partial<Record<Code, string>> = {
     'Un émetteur électrique avec son propre générateur, pour sa part de la surface (annexe III, § 8.1.3.2).',
   ELECTRIC_HEATERS: 'Radiateurs électriques : variations spatiale et temporelle, et puissance (annexe III, § 8.1).',
   PRESENCE_DETECTION:
-    'Radiateurs électriques avec détection de présence dans chaque pièce : 0,15 K de moins dans la consigne (annexe III, tableau 81 et éq. 799).',
+    'Radiateurs électriques avec détection de présence pièce par pièce : 0,15 K de moins dans la consigne, pour leur part de la surface (annexe III, tableau 81 et éq. 799).',
   AIR_UNITS:
     'Pompe à chaleur air/air réversible et ses unités intérieures : performance en chaud et en froid, limites, compresseur et auxiliaires (annexe III, § 8.23).',
   WOOD_STOVE:
@@ -111,6 +111,8 @@ const read: Partial<Record<Code, string>> = {
     'Le statut 0 de la puissance des auxiliaires de la pompe à chaleur est lu comme une valeur certifiée (annexe III, § 8.23.3.6.1), alors qu’un tableau de nomenclature donne 0 pour le défaut.',
   SHARED_ELECTRIC_GENERATOR:
     'Le fichier rattache le générateur de l’émetteur électrique à un autre bâtiment. Celui-ci en reçoit un à lui, avec toute la puissance du générateur partagé.',
+  HEATERS_JOINED:
+    'Le fichier donne plusieurs générateurs aux radiateurs électriques, par exemple un pour les salles de bains. Nous en calculons un seul, avec la somme des puissances. L’écart ne vient que des heures où l’un d’eux est trop faible.',
   CAR_PARK_VENTILATION:
     'Un parking ventilé. Ses ventilateurs suivent le § 10.3 de l’annexe III tel qu’il est imprimé, sans comparaison avec une vraie étude.',
   CAR_PARK_DETECTION:
@@ -291,6 +293,10 @@ const lines: Record<string, ((study: OpenedStudy) => Line) | undefined> = {
     L('Chauffage électrique partagé dans le fichier', 'Electric heating shared in the file'),
     L('un générateur propre à ce bâtiment', 'a generator of its own for this building')
   ],
+  HEATERS_JOINED: () => [
+    L('Générateurs des radiateurs électriques', 'Generators of the electric heaters'),
+    L('un seul, avec la somme des puissances', 'one, with the sum of the powers')
+  ],
   CAR_PARK_VENTILATION: () => [
     L('Ventilateurs du parking', 'Fans of the car park'),
     L('calcul jamais comparé à une étude', 'calculation never compared with a study')
@@ -363,6 +369,7 @@ const onlyCep = new Set<string>([
   'WATER_LAW',
   'AUXILIARY_STATUS',
   'SHARED_ELECTRIC_GENERATOR',
+  'HEATERS_JOINED',
   'CAR_PARK_VENTILATION',
   'CAR_PARK_DETECTION',
   'LIGHTING_POWER'
@@ -630,8 +637,8 @@ const isWhole = (machines: readonly Machine[]) =>
 const asWritten: Record<string, () => string> = {
   HEATING_EMITTERS: () =>
     L(
-      'Les radiateurs, les unités intérieures ou le poêle ont des valeurs absentes ou laissées à un défaut, diffèrent entre eux, ou ont une autre forme que celle que nous savons lire.',
-      'The heaters, indoor units or stove have values that are missing or left at a default, differ from each other, or have another form than the one we can read.'
+      'Les radiateurs, les unités intérieures ou le poêle ont des valeurs absentes ou laissées à un défaut, ou ont une autre forme que celle que nous savons lire.',
+      'The heaters, indoor units or stove have values that are missing or left at a default, or have another form than the one we can read.'
     ),
   HEATING_SYSTEM: () =>
     L(

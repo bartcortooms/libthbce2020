@@ -47,6 +47,12 @@ export interface DhSingleJouleEmitterInput {
   readonly presenceDetection: DhPresenceDetection;
   readonly localFans: 'NONE';
   readonly backLoss: 'NONE';
+  /** AMB-205: heaters of other kinds in other rooms, on the same generator. The heaters above serve the rest of the floor. */
+  readonly otherHeaters?: readonly OtherElectricHeaters[];
+}
+export interface OtherElectricHeaters extends Pick<DhSingleJouleEmitterInput, 'convectionCategory' | 'spatialClass' | 'ceilingBand' | 'temporalControl' | 'presenceDetection'> {
+  /** Their part of the floor area of the group, above 0 and below 1. */
+  readonly servedAreaRatio: number;
 }
 
 /** REQ-066: one full-share water floor; the control status and back boundary are authored. */
@@ -279,7 +285,7 @@ const CEILING_COLUMNS: Readonly<Record<DhEmitterCeilingBand, number>> = {
  * An explicit sole full-share emitter has effective share 1. No room mapping,
  * custom control, partial service, fan or back-loss model is inferred.
  */
-export function resolveDhSingleJouleEmitter(input: DhSingleJouleEmitterInput): DhSingleJouleEmitter {
+function resolveOneKindOfHeaters(input: DhSingleJouleEmitterInput): DhSingleJouleEmitter {
   if (input === undefined || input === null || input.kind !== 'CONVENTIONAL_SINGLE_JOULE') {
     throw new Error('DH heating requires an explicit CONVENTIONAL_SINGLE_JOULE emitter declaration.');
   }
@@ -310,6 +316,29 @@ export function resolveDhSingleJouleEmitter(input: DhSingleJouleEmitterInput): D
     presenceCorrection: kelvinDifference(PRESENCE_CORRECTION_K[input.presenceDetection]),
     backLossFraction: 0,
   };
+}
+
+/**
+ * Electric heaters of one kind, or of several in different rooms (§8.1.3.2, Eqs. 796–799, AMB-205). The equivalent emitter
+ * weighs each kind by its share of the floor. All have one generator, so Eq. 810 splits the need without a trace.
+ */
+export function resolveDhSingleJouleEmitter(input: DhSingleJouleEmitterInput): DhSingleJouleEmitter {
+  const { otherHeaters, ...main } = input ?? {};
+  if (otherHeaters === undefined) return resolveOneKindOfHeaters(input);
+  if (!Array.isArray(otherHeaters) || otherHeaters.length === 0) throw new Error('Other electric heaters must be a list of at least one kind.');
+  const kinds = otherHeaters.map((heaters: OtherElectricHeaters) => {
+    requireKeys(heaters, ['servedAreaRatio', 'convectionCategory', 'spatialClass', 'ceilingBand', 'temporalControl', 'presenceDetection'], 'other electric heaters');
+    const { servedAreaRatio: share, ...kind } = heaters;
+    if (!Number.isFinite(share) || share <= 0 || share >= 1) throw new Error('Other electric heaters serve more than 0 and less than 1 of the floor.');
+    return { share, emitter: resolveOneKindOfHeaters({ ...main, ...kind } as DhSingleJouleEmitterInput) };
+  });
+  const rest = 1 - kinds.reduce((sum, { share }) => sum + share, 0);
+  if (rest <= 0) throw new Error('Other electric heaters must leave a part of the floor to the first heaters.');
+  kinds.unshift({ share: rest, emitter: resolveOneKindOfHeaters(main as DhSingleJouleEmitterInput) });
+  const weigh = (of: (emitter: DhSingleJouleEmitter) => number) => kinds.reduce((sum, { share, emitter }) => sum + share * of(emitter), 0);
+  return { convectiveFraction: weigh(emitter => emitter.convectiveFraction), sensorAirFraction: 0.5,
+    spatialVariation: kelvinDifference(weigh(emitter => emitter.spatialVariation)), temporalVariation: kelvinDifference(weigh(emitter => emitter.temporalVariation)),
+    presenceCorrection: kelvinDifference(weigh(emitter => emitter.presenceCorrection)), backLossFraction: 0 };
 }
 
 /** Tableau 87 heating rows: whether the regulator/emitter pair allows a total shutoff of the emission.
