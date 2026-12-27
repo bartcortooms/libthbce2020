@@ -128,7 +128,7 @@ export function withoutSettings(study: OpenedStudy) {
 const Step = ({ study }: { study: OpenedStudy }) => {
   const [typed, type] = useState<Typed>({}),
     [message, tell] = useState(''),
-    { shutters, warmth, venetian, wind, permit } = questionsOf(study),
+    { shutters, leftOut, warmth, venetian, wind, permit } = questionsOf(study),
     open = isOpen(study),
     asks = shutters > 0 || permit,
     indoors =
@@ -227,8 +227,10 @@ const Step = ({ study }: { study: OpenedStudy }) => {
         ? h(
             'small',
             L(
-              'Nous n’avons pas de valeur à supposer pour le vent. Sans elle, les stores extérieurs restent calculés comme sans ces réglages.',
-              'We have no value to assume for the wind. Without it, outdoor blinds stay calculated as without these settings.'
+              'Nous n’avons pas de valeur à supposer pour le vent. Sans elle, les stores extérieurs ' +
+                (leftOut ? 'ne comptent pas.' : 'restent calculés comme des stores manuels.'),
+              'We have no value to assume for the wind. Without it, outdoor blinds ' +
+                (leftOut ? 'do not count.' : 'stay calculated as worked by hand.')
             )
           )
         : null,
