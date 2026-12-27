@@ -97,7 +97,7 @@ The example has two attached houses. The first extracts 180 m³/h and the second
 - What the zone has once must be the same in each study: its id, height, permeability, setpoints, exposure to wind and permit date.
 - `hall: { groupId }` names a group that is itself the hall. `houses: [1, 3]` says how many houses each study stands for, when it is a mean house. Flats give their number in their own study.
 - Each group has its own DH and ceiling. There is no DH of the zone.
-- Sunlit spaces and a zone with several groups beside another zone are not calculated here.
+- Sunlit spaces are not calculated here. Two zones do not exchange air: calculate the groups of one zone at a time.
 
 ## One boiler for the building
 
