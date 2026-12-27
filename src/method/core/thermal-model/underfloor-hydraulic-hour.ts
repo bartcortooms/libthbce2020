@@ -96,6 +96,11 @@ export interface RadiatorGroupNetwork {
  */
 export interface HydronicRadiatorHydraulicCircuit extends Omit<UnderfloorHydraulicCircuit, 'feeder'> {
   readonly network: RadiatorGroupNetwork;
+  /**
+   * For the mean home of homes that have the same circuit and radiators for unequal parts of the floor (AMB-208): the heat that each
+   * asks of its water, as a ratio to that of the mean home. Only the pump of variable speed depends on it (Eq. 862).
+   */
+  readonly homeFlows?: readonly number[];
 }
 /** The type-1 group circuit of the shared air/water heat pump: floor feeders or a radiator network. */
 export type SharedHpGroupHydraulicCircuit = UnderfloorHydraulicCircuit | HydronicRadiatorHydraulicCircuit;
@@ -196,7 +201,7 @@ export function resolveSiteHeatingCircuit(
 export const HYDRONIC_RADIATOR_CIRCUIT_KEYS: readonly (keyof HydronicRadiatorHydraulicCircuit)[] = Object.freeze([
   'groupId', 'groupCircuitId', 'intergroupId', 'generationId', 'groupType', 'intergroupType', 'function',
   'flowControl', 'temperatureControl', 'nominalEmitterDropK', 'nominalFlowM3PerHour', 'residualFlowM3PerHour',
-  'pumpControl', 'groupPumpPowerW', 'network', 'intergroup']);
+  'pumpControl', 'groupPumpPowerW', 'network', 'intergroup', 'homeFlows']);
 /**
  * @source 🔧 Engineering closed six-key whole-network declaration (REQ-096). Annexe III §8.8 Table97
  * (A20242–20243, A20251–20252) names heated/unheated lengths and linear loss coefficients with no
@@ -241,8 +246,8 @@ export function calculateHydronicRadiatorHydraulicHour(circuit: HydronicRadiator
       throw new Error(`Radiator network ${name} must be declared finite and nonnegative (§8.8 Table 97 prints no default).`);
     }
   }
-  const { network: _network, ...shared } = circuit;
-  return calculateUnderfloorHydraulicHour({ ...shared, feeder: operands }, hour);
+  const { network: _network, homeFlows, ...shared } = circuit;
+  return calculateUnderfloorHydraulicHour({ ...shared, feeder: operands }, hour, homeFlows);
 }
 
 /**
@@ -297,8 +302,37 @@ export function validResidualFlow(minimum: unknown, nominal: unknown): boolean {
     typeof nominal === 'number' && Number.isFinite(nominal) && nominal > 0 && minimum <= nominal;
 }
 
+/** ✅ §8.7.3.3.2.7 Eq862 and its line for id_circ = 3: Mod_circ of a pump of variable speed, before Mod_pertes. */
+function variablePumpModulation({ pumpControl, nominalFlowM3PerHour }: UnderfloorHydraulicCircuit, on: boolean, effectiveFlowM3PerHour: number, homeFlows: readonly number[]): number {
+  const constantPressure = pumpControl === 'VARIABLE_CONSTANT_PRESSURE', law = constantPressure ? 'Eq862' : 'id_circ=3 reduced-pressure law';
+  const each = homeFlows.map(size => {
+    const ratio = size * effectiveFlowM3PerHour / nominalFlowM3PerHour, modulation = (constantPressure ? ratio : .5 * ratio + .5 * ratio * ratio) ** (2 / 3);
+    if (on) {
+      // An operating hour has q_eff > 0, so both are finite and > 0; an overflow/underflow would misstate pump energy.
+      const operands = { effectiveFlowM3PerHour, nominalFlowM3PerHour, size };
+      derived(ratio, `${law} circulator flow ratio q_eff/q_nom`, operands, 'POSITIVE');
+      derived(modulation, `${law} circulator modulation Mod_circ`, operands, 'POSITIVE');
+    }
+    return modulation;
+  });
+  return each.reduce((sum, modulation) => sum + modulation, 0) / each.length;
+}
+
+const ONE_HOME: readonly number[] = Object.freeze([1]);
+/** AMB-208: the water of each home as a ratio to that of the mean home. Its temperature is the same in every home only when the flow follows the demand all the way. */
+function requireHomeFlows(circuit: UnderfloorHydraulicCircuit, homeFlows: readonly number[]): void {
+  if (!Array.isArray(homeFlows) || !homeFlows.length || !homeFlows.every(size => Number.isFinite(size) && size > 0) ||
+      Math.abs(homeFlows.reduce((sum, size) => sum + size, 0) / homeFlows.length - 1) > 1e-9) {
+    throw new Error('homeFlows needs one positive ratio for each home, with a mean of 1.');
+  }
+  if (circuit.flowControl !== 'VARIABLE' || circuit.residualFlowM3PerHour !== 0) {
+    throw new Error('homeFlows needs a variable flow without a residual flow (Eq. 855). Otherwise the water of the homes differs in temperature.');
+  }
+}
+
 /** @source ✅ Annexe III §§8.7–8.9, Eqs851/854–862/871/874–880; Table100. */
-export function calculateUnderfloorHydraulicHour(circuit: UnderfloorHydraulicCircuit, hour: UnderfloorHydraulicHourInput) {
+export function calculateUnderfloorHydraulicHour(circuit: UnderfloorHydraulicCircuit, hour: UnderfloorHydraulicHourInput, homeFlows = ONE_HOME) {
+  if (homeFlows !== ONE_HOME) requireHomeFlows(circuit, homeFlows);
   if (!circuit?.groupId?.trim() || !circuit.groupCircuitId?.trim() || !circuit.intergroupId?.trim() ||
       !circuit.generationId?.trim() || new Set([circuit.groupCircuitId, circuit.intergroupId, circuit.generationId]).size !== 3 ||
       circuit.groupType !== 1 || circuit.intergroupType !== 1 || circuit.function !== 'HEATING' ||
@@ -413,21 +447,9 @@ export function calculateUnderfloorHydraulicHour(circuit: UnderfloorHydraulicCir
       pumpModulation = 0; break;
     case 'CONSTANT_SPEED': pumpModulation = lossModulation; break;
     case 'VARIABLE_CONSTANT_PRESSURE':
-    case 'VARIABLE_REDUCED_PRESSURE': {
+    case 'VARIABLE_REDUCED_PRESSURE':
       if (circuit.flowControl !== 'VARIABLE') throw new Error('Variable pump requires variable hydraulic flow.');
-      const ratio = effectiveFlow / circuit.nominalFlowM3PerHour;
-      pumpModulation = lossModulation * (circuit.pumpControl === 'VARIABLE_CONSTANT_PRESSURE'
-        ? ratio ** (2 / 3) : (.5 * ratio + .5 * ratio * ratio) ** (2 / 3));
-      if (on) {
-        // ✅ §8.7.3.3.2.7 Eq862 (and the reduced-pressure law): an operating hour has q_eff > 0,
-        // so the ratio and Mod_circ are finite and > 0; an overflow/underflow would misstate pump energy.
-        const operands = { effectiveFlowM3PerHour: effectiveFlow, nominalFlowM3PerHour: circuit.nominalFlowM3PerHour };
-        const law = circuit.pumpControl === 'VARIABLE_CONSTANT_PRESSURE' ? 'Eq862' : 'id_circ=3 reduced-pressure law';
-        derived(ratio, `${law} circulator flow ratio q_eff/q_nom`, operands, 'POSITIVE');
-        derived(pumpModulation, `${law} circulator modulation Mod_circ`, { ...operands, lossModulation }, 'POSITIVE');
-      }
-      break;
-    }
+      pumpModulation = lossModulation * variablePumpModulation(circuit, on, effectiveFlow, homeFlows); break;
     default: throw new Error('Hydraulic pump-control branch must be explicit.');
   }
   const meanWaterC = (departure + returnC) / 2;
