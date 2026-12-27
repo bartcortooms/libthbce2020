@@ -15,7 +15,7 @@ import { fold } from './controls.ts'
 import { L, fixed, n } from './i18n.ts'
 import { refusedValue } from './messages.ts'
 import { onScreen } from './house-list.ts'
-import { state, replace } from './store.ts'
+import { describe, state } from './store.ts'
 import { isExpanded, prepare } from './compile.ts'
 import { computed } from './figures.ts'
 import { noteWords } from './study-notes.ts'
@@ -529,7 +529,10 @@ export const readFrom = (name: string, study: OpenedStudy) => [
   L(' : ', ': ') + studySize(study) + '.'
 ]
 
-/** Puts another building of the same file on screen, with the answers so far, or the same one with others. Throws what the file refuses. */
+/**
+ * Puts another building of the same file on screen, with the answers so far, or the same one with others. A climate that is
+ * tried stays a change: the house it is compared with gets the same answers. Throws what the file refuses.
+ */
 export function takeBuilding(position: number, supplied?: Supplied) {
   const house = onScreen()
   try {
@@ -537,8 +540,9 @@ export function takeBuilding(position: number, supplied?: Supplied) {
   } catch (error) {
     throw new Error(reason(error as Error), { cause: error })
   }
+  const { json } = house.study
   house.content = contentOf(house.study)
-  replace({ ...state.inputs, example: 'custom', json: house.study.json }, undefined, { files: state.files })
+  describe(inputs => ({ ...inputs, example: 'custom', json }))
 }
 interface Buildings {
   study: OpenedStudy

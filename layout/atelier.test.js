@@ -1535,6 +1535,46 @@ describe('A study that the visitor received', () => {
         await close()
       }
     )
+  it(
+    'keeps the climate that is tried a change, whatever is answered about the study',
+    { timeout: 180000 },
+    async () => {
+      const { page, errors, close } = await visit(widths[2])
+      const changes = page.locator('.changes li'),
+        warmer = [expect.stringMatching(/^Climat Aujourd’hui → France à \+2,7 °C/)],
+        lot = syntheticRsee({ full: true, buildings: [0, 1].map(() => ({ exact: true, energy: true })) }),
+        answer = async tab => {
+          await page.locator('#tab-' + tab).click()
+          await page.locator('[data-key="to-answer"]').click()
+          if (tab === 'dh') await page.locator('[name="tophLimHighC"]').fill('27')
+          await page.locator('#sheet [data-key="go-on"]').click()
+        }
+      for (const [name, xml, act] of [
+        ['volets.xml', asking.buffer, () => answer('dh')],
+        ['permis.xml', syntheticRsee(equipped).replace(/<Date_depot_PC>.*?<\/Date_depot_PC>/, ''), () => answer('cep')],
+        ['lot.xml', lot, () => page.locator('#aside [data-key="building"]').selectOption('1')]
+      ]) {
+        await toFiles(page)
+        await page.locator('#open-file').setInputFiles({ ...study(name), buffer: Buffer.from(xml) })
+        if (name === 'lot.xml') await page.locator('.choices button').first().click()
+        await past(page)
+        await calculated(page)
+        await choose(page, 'future', 2)
+        expect(await changes.allInnerTexts(), name).toEqual(warmer)
+        await act()
+        await past(page)
+        await calculated(page)
+        expect(await changes.allInnerTexts(), name + ', answered').toEqual(warmer)
+        // It can still be taken back, to the weather of today with the answer.
+        await changes.locator('button').first().click()
+        await calculated(page)
+        expect(await changes.count(), name + ', taken back').toBe(0)
+        expect(await page.locator('[data-key="to-answer"]').count(), name).toBe(0)
+      }
+      expect(errors).toEqual([])
+      await close()
+    }
+  )
   it('shows what an air conditioner uses, and no allowance for the summer', { timeout: 90000 }, async () => {
     const { page, errors, close } = await visit(widths[2])
     await toFiles(page)
