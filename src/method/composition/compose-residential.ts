@@ -21,6 +21,7 @@ import type { ResidentialEquipment } from '../authoring/residential-evaluation-t
 import { componentDefinition, isCeilingFanComponent, isPhotovoltaicComponent, isVentilationComponent, requireCeilingFanAdmission,
   requireComposition, requireDeclaredStartRecords, requireDeclaredThcStartKeys, requireVentilationAdmission,
   type ComponentDefinition, type ComponentKind, type GroupContext } from './components.js';
+import { equipmentOfBoiler } from '../simulation/shared-gas-radiator-heating.js';
 import { isDhComparisonProfile, unknownComfortProfile } from '../simulation/dh-comparison.js';
 import { COMPONENT_INSTALLED_USES, DH_HOUSE_KEYS, THC_HOUSE_CHECKPOINT_KEYS, THC_HOUSE_KEYS, THC_HOUSE_STATE_KEYS, type GroupService,
   type InstallationComponent, type InstallationService, type OptionalService, type ResidentialHouseDhDeclarations,
@@ -250,9 +251,11 @@ export function compileInstallationGraph(raw: unknown, group: GroupContext): Ins
       'LOCAL_PRODUCTION names a building photovoltaic component.');
   }
   const ventilationLabel = ventilation.definition.label.ventilation!;
-  const heatingLabel = componentDefinition(peers.HEATING, 'installation.services.HEATING').label.heating;
+  const combi = peers.HEATING.kind === 'NATURAL_GAS_CONDENSING_COMBI_BOILER' ? equipmentOfBoiler(peers.HEATING.installation) : undefined;
+  const heatingLabel = combi !== undefined ? combi.heating : componentDefinition(peers.HEATING, 'installation.services.HEATING').label.heating;
   const hotWater = peers.DOMESTIC_HOT_WATER;
   const hotWaterLabel = hotWater.kind === 'DIRECT_JOULE_TANK_HOT_WATER' && hotWater.system.kind === 'SINGLE_HOUSE_SOLAR_TANK' ? 'SOLAR_STORAGE'
+    : hotWater.kind === 'NATURAL_GAS_CONDENSING_COMBI_BOILER' ? equipmentOfBoiler(hotWater.installation).domesticHotWater
     : componentDefinition(hotWater, 'installation.services.DOMESTIC_HOT_WATER').label.domesticHotWater;
   requireComposition(heatingLabel !== undefined && hotWaterLabel !== undefined, 'UNSUPPORTED_COMPOSITION', ['installation.services'],
     'Each bound component declares the equipment label it executes.');

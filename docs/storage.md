@@ -36,7 +36,7 @@ Expect a residual close to zero apart from rounding. A negative standing loss me
 
 | Hourly fields | Interpretation |
 | --- | --- |
-| `kind` | `DIRECT_JOULE`, `SOLAR`, `THERMODYNAMIC_WATER_HEATER` or `SHARED_HEAT_PUMP`. Instantaneous systems omit `storage`. |
+| `kind` | `DIRECT_JOULE`, `SOLAR`, `THERMODYNAMIC_WATER_HEATER`, `SHARED_HEAT_PUMP` or `SHARED_GAS_BOILER`. Instantaneous systems omit `storage`. |
 | `baseControlActive`, `backupControlActive` | Programme and thermostat decisions. An active controller can still request zero heat. |
 | `controllerRequestWh`, `unservedChargeWh` | Combined generator requests and charging shortfalls for that hour. A backup can cover a shortfall at the main source even when the sum of shortfalls is positive. Only heat actually injected enters the cylinder balance. Only unserved draws carry into the next draw request. |
 | `baseChargeWh`, `backupChargeWh`, `suppliedChargeWh` | Heat injected by each source and their total. Add the sources once. A direct electric cylinder's main element is its base. Backup fields appear only for an integrated cylinder backup, including hours when it supplies zero. |
@@ -73,7 +73,7 @@ const primaryNetwork = {
 | `insideLossWh`, `outsideLossWh` | The heat lost in the heated rooms and outside them. Both are already in the loss of the pipes (`ecsPipeLossWh`). |
 | `pumpWh` | The electricity of the pump, already in `distributionAuxiliary`. |
 
-A gas boiler that [heats a whole building](collective.md#one-boiler-for-the-building) without a tank can have the same loop, in `hotWater.declaration.primaryNetwork`.
+A gas boiler that [heats a whole building](collective.md#one-boiler-for-the-building) can have the same loop, with or without a tank, in `hotWater.declaration.primaryNetwork`.
 
 The method does not say how much water goes round. [AMB-195](choices-equipment.md) says what the library takes and what it does not calculate.
 

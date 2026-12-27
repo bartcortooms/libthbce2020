@@ -54,8 +54,8 @@ const boilerOf = ({ installation }: StudyDeclaration) => installation.components
 
 /** What both zones say in the same words about their boiler. The circuits and the radiators in the flats are their own. */
 function boilerWords(boiler: Boiler) {
-  const { generator, homes, ecsOperatingWaterC, unheatedBufferFactor, generationControl } = boiler.installation
-  return { 'installation.generator': { ...generator, groupId: undefined }, 'installation.homes': homes, 'installation.ecsOperatingWaterC': ecsOperatingWaterC,
+  const { generator, homes, tank, ecsOperatingWaterC, unheatedBufferFactor, generationControl } = boiler.installation
+  return { 'installation.generator': { ...generator, groupId: undefined }, 'installation.homes': homes, 'installation.tank': tank, 'installation.ecsOperatingWaterC': ecsOperatingWaterC,
     'installation.unheatedBufferFactor': unheatedBufferFactor, 'installation.generationControl': { ...generationControl, distributionMaximumC: undefined } }
 }
 
@@ -82,7 +82,7 @@ interface Shared { readonly season: boolean, readonly boiler: boolean }
 function sharedBy([first, second]: readonly [StudyDeclaration, StudyDeclaration]): Shared {
   const own = generationsOf(first), shared = [...generationsOf(second)].filter(([id]) => own.has(id)), [one, other] = [first, second].map(usesOf)
   check(shared.every(([id, kind]) => (kind === 'DIRECT_JOULE_HEATING' || kind === BOILER) && own.get(id) === kind), 'zones[1].installation.components',
-    'Two zones can share electric heaters, or one gas boiler that heats the rooms and the water without a tank. Other common plants are not calculated yet (AMB-206).')
+    'Two zones can share electric heaters, or one gas boiler that heats the rooms and the water. Other common plants are not calculated yet (AMB-206).')
   const boiler = shared.some(([, kind]) => kind === BOILER)
   if (boiler) checkBoiler([first, second])
   if (!one || !other) return { season: false, boiler }
