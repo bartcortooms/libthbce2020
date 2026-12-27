@@ -94,7 +94,7 @@ export type CompressorControl =
         readonly copRatioAtMinimum: number } | { readonly status: 'SOURCE_DEFAULT' } };
 
 /** Axes, pivot and cap shared by every printed matrix, whatever the mode. */
-interface MatrixSpecBase {
+export interface MatrixSpecBase {
   readonly label: string;
   readonly figure: string;
   readonly upstreamC: readonly number[];
@@ -454,14 +454,20 @@ function measuredCells(spec: MatrixSpecBase, performance: Record<string, unknown
   return { power, useful: raw.map((row, i) => row.map((value, j) => value === undefined ? undefined : value * (status[i][j] === 'JUSTIFIED' ? 0.9 : 1))),
     cellProvenance: status.map(row => row.map(value => value ?? 'SOURCE_DERIVED' as const)) };
 }
+/** The whole table of an electric machine from its measured part: rows are the downstream temperatures, and each ratio is to the pivot. */
+export function completeMeasuredCop(spec: MatrixSpecBase, performance: object,
+  ratios: Pick<HeatingMatrixSpec['defaults'], 'copDownstream' | 'copUpstream' | 'powerDownstream' | 'powerUpstream'>) {
+  const { power, useful, cellProvenance } = measuredCells(spec, performance as Record<string, unknown>, 'cop');
+  return { usefulCop: completeCells(spec, useful, ratios.copDownstream, ratios.copUpstream),
+    absorbedPowerW: completeCells(spec, power, ratios.powerDownstream, ratios.powerUpstream) as Watts[][], cellProvenance };
+}
 const isMeasuredCells = (performance: unknown): performance is Record<string, unknown> =>
   performance !== null && typeof performance === 'object' && (performance as { kind?: unknown }).kind === 'MEASURED_CELLS';
 
 function completeHeating(spec: HeatingMatrixSpec, performance: Record<string, unknown>): PreparedHeatingMatrix {
   requireSmallMachine(spec, performance.nominalHeatingPowerAt7W as Watts);
-  const { power, useful, cellProvenance } = measuredCells(spec, performance, 'cop'), { copDownstream, copUpstream, powerDownstream, powerUpstream } = spec.defaults;
-  const usefulCop = completeCells(spec, useful, copDownstream, copUpstream);
-  return { cop: usefulCop, usefulCop, absorbedPowerW: completeCells(spec, power, powerDownstream, powerUpstream) as Watts[][], cellProvenance, inputPerformanceKind: 'MEASURED_CELLS' };
+  const table = completeMeasuredCop(spec, performance, spec.defaults);
+  return { ...table, cop: table.usefulCop, inputPerformanceKind: 'MEASURED_CELLS' };
 }
 function completeCooling(spec: CoolingMatrixSpec, performance: Record<string, unknown>): PreparedCoolingMatrix {
   const { power, useful, cellProvenance } = measuredCells(spec, performance, 'eer'), { eerDownstream, eerUpstream, powerDownstream, powerUpstream } = spec.defaults;

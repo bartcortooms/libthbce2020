@@ -1,8 +1,9 @@
 // AMB-089: radiators on a shared heat pump with one electric emitter in the other rooms.
 import { beforeAll, describe, expect, it } from 'vitest'
-import { compile, exampleHouse, simulate, siteOf, teachingClimate } from 'libthbce2020'
+import { compile, compileDeclaration, declaration, exampleHouse, simulate, simulateZones, siteOf, teachingClimate } from 'libthbce2020'
 import { resolveRadiatorsWithElectricEmission, shareGroupHeating } from '../dist/method/core/thermal-model/dh-heating-emission.js'
 import { advanceElectricEmitter, electricEmitterStart } from '../dist/method/simulation/electric-emitter-hour.js'
+import { flatsOf, pumpIn, zonesOnOneHeatPump } from './flats-fixture.js'
 
 const towelRail = {
   convectionCategory: 'CEILING_OR_INFRARED', spatialClass: 'B3', ceilingBand: 'BELOW_4',
@@ -116,6 +117,56 @@ describe('a year with the electric emitter', () => {
     expect(dh.status).toBe('computed')
     expect(cep.status).toBe('computed')
   }, 60000)
+})
+
+describe('flats with towel rails, on one heat pump (AMB-226)', () => {
+  const climate = teachingClimate(siteOf(house({}))), base = declaration(compile(house({}), climate))
+  const plant = (pump, count) => { pump.system.tanks = count; pump.system.heatPump.heating.identicalMachines = count }
+
+  it('have the year of flats that each have the same heat pump', async () => {
+    const [own, shared] = [flatsOf(base, 4), flatsOf(base, 4)]
+    for (const study of [own, shared]) delete pumpIn(study).start.thc.connected.storage
+    pumpIn(shared).system.homes = 4
+    plant(pumpIn(shared), 4)
+    const [apart, together] = await Promise.all([own, shared].map(study => simulate(compileDeclaration(study, climate), { indicators: ['dh', 'cep', 'finalEnergy'] })))
+    for (const key of ['dh', 'cep', 'finalEnergy']) expect(together[key].value, key).toBeCloseTo(apart[key].value, 8)
+  }, 60000)
+
+  // 7 % of the floor of the first zone and 30 % of that of the second, whose flats are half as large again.
+  it('can be two zones: the rails of each zone are its own, and the machine shares what the radiators ask', async () => {
+    const counts = [2, 3], year = async power => {
+      const studies = zonesOnOneHeatPump(base, { counts, sizes: [1, 1.5], change: (pump, i) => {
+        plant(pump, 2)
+        const { electric } = pump.emitter
+        electric.servedAreaRatio = [0.07, 0.3][i]
+        electric.generator.nominalPower = power
+        for (const owner of [electric.generator, pump.start.thc.connected.electric]) owner.generationId = `rails of zone ${i}`
+      } })
+      const { zones } = await simulateZones(studies.map(study => compileDeclaration(study, climate)), { indicators: ['finalEnergy'], hours: 'all' })
+      for (const { finalEnergy } of zones) expect(finalEnergy).toMatchObject({ status: 'computed' })
+      return zones.map(({ hours }) => hours.energy)
+    }
+    const strong = await year(5000)
+    let compared = 0
+    strong[0].forEach((first, hour) => {
+      const pair = [first, strong[1][hour]], asked = pair.map((row, i) => counts[i] * row.airWater.requestedWh), used = pair.map((row, i) => counts[i] * row.airWater.consumedWh)
+      pair.forEach((row, i) => {
+        expect(Math.abs(row.electricEmitter.freshWh - [0.07, 0.3][i] * row.heatingNeed.emitterRequestWh)).toBeLessThan(1e-9)
+        expect(Math.abs(row.electricityWh.heating - row.airWater.consumedWh - row.electricEmitter.consumedWh)).toBeLessThan(1e-8)
+      })
+      if (asked[0] === 0 || asked[1] === 0) return
+      compared++
+      expect(Math.abs(used[0] - (used[0] + used[1]) * asked[0] / (asked[0] + asked[1])), `hour ${hour}`).toBeLessThan(1e-3)
+    })
+    expect(compared).toBeGreaterThan(1000)
+    // What rails of 100 W cannot give in an hour waits for them, and is not asked of the heat pump.
+    const weak = await year(100), most = rows => rows.reduce((peak, row) => Math.max(peak, row.electricEmitter.suppliedWh), 0)
+    for (const i of [0, 1]) {
+      expect(most(weak[i])).toBeCloseTo(100, 9)
+      expect(most(strong[i])).toBeGreaterThan(150)
+      expect(total(weak[i], row => row.airWater.requestedWh)).toBeCloseTo(total(strong[i], row => row.airWater.requestedWh), 4)
+    }
+  }, 120000)
 })
 
 describe('a declaration that cannot be calculated', () => {
