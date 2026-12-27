@@ -81,7 +81,7 @@ if (energy.every(group => group.declaration)) {
 }
 ```
 
-Each group may have its own heaters and water heaters. Electric heaters may also be common, and so may the gas boilers or heat pumps that `importRseeZones` reads for two zones, with their pipes and loop. A plant that serves some groups and not all, or that is common to houses, is a blocker (`ZONES_SHARE_PLANT`). So are solar panels (`ELECTRICITY_PRODUCTION`) and a second zone in the building (`GROUPS_IN_TWO_ZONES`). DH stays in all these cases when `groups` has it.
+Each group may have its own heaters and water heaters. Electric heaters may also be common, and so may the gas boilers or heat pumps that `importRseeZones` reads for two zones, with their pipes and loop. When the file counts one tank with its machine for each house, every house gets its own ([AMB-234](choices-equipment.md)). A plant that serves some groups and not all, or another common plant of houses, is a blocker (`ZONES_SHARE_PLANT`). So are solar panels (`ELECTRICITY_PRODUCTION`) and a second zone in the building (`GROUPS_IN_TWO_ZONES`). DH stays in all these cases when `groups` has it.
 
 ### Two zones of flats
 
