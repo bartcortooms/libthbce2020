@@ -6,6 +6,7 @@ import type { Figure } from './types.ts'
 interface Zone {
   usage?: number
   dwellingInfo?: { numberOfDwellings?: number }
+  groups?: readonly { id: string }[]
 }
 const zonesOf = (house: unknown) => (house as { building?: { zones?: readonly Zone[] } } | undefined)?.building?.zones
 /** The flats of a declaration of collective housing. Undefined for a house, or for a row of them. */
@@ -15,8 +16,24 @@ export const flatsOf = (house: unknown): number | undefined => {
     ? zones.reduce((sum, { dwellingInfo }) => sum + (dwellingInfo?.numberOfDwellings ?? 1), 0)
     : undefined
 }
-/** Whether a building is calculated in two parts, each with its own temperatures (AMB-197). Only its Bbio is. */
-export const inTwoParts = (house: unknown) => (zonesOf(house)?.length ?? 1) > 1
+/** How many groups share the air of one zone, when a building has such a zone (AMB-215). Otherwise undefined. */
+export const groupsIn = (house: unknown) => {
+  const counts = zonesOf(house)?.map(({ groups }) => groups?.length ?? 1) ?? []
+  return counts.some(count => count > 1) ? counts.reduce((sum, count) => sum + count, 0) : undefined
+}
+/** Whether a building is calculated in parts, each with its own temperatures: two zones (AMB-197) or several groups. Only its Bbio is. */
+export const inTwoParts = (house: unknown) => (zonesOf(house)?.length ?? 1) > 1 || groupsIn(house) !== undefined
+/** What a part is called. The hours do not keep the groups in the order of the study. */
+export const partName = (house: unknown, groupId: string) => {
+  const zones = zonesOf(house) ?? [],
+    zone = zones.findIndex(({ groups }) => groups?.some(({ id }) => id === groupId)),
+    groups = zones[zone]?.groups ?? [],
+    group = groups.findIndex(({ id }) => id === groupId) + 1
+  return [
+    ...(zones.length > 1 ? [`Zone ${zone + 1}`] : []),
+    ...(groups.length > 1 ? [L(`Groupe ${group}`, `Group ${group}`)] : [])
+  ].join(', ')
+}
 
 /** What a declaration says of the uses outside the homes, of which each home carries a part. */
 interface SharedUses {

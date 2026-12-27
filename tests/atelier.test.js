@@ -111,8 +111,16 @@ import { curvesOf, series, tooHot } from '../examples/studio/curves.ts'
 import { howFar, standOf } from '../examples/studio/estimate.ts'
 import { ceilingOn, figuresOf, indicators, tightest } from '../examples/studio/figures.ts'
 import { exampleFile } from '../examples/studio/example-file.ts'
-import { buildingName, openStudy, statement, studySize, withResults, writeStudy } from '../examples/studio/rsee.ts'
-import { flatsOf, hasCarPark, hasLift, shownIn, wholeOf } from '../examples/studio/home-words.ts'
+import {
+  buildingName,
+  homesTogether,
+  openStudy,
+  statement,
+  studySize,
+  withResults,
+  writeStudy
+} from '../examples/studio/rsee.ts'
+import { flatsOf, hasCarPark, hasLift, inTwoParts, partName, shownIn, wholeOf } from '../examples/studio/home-words.ts'
 import { cooled, extracted, study as homesFile, heatedByGas, twoWaterHeaters, withStove } from './rsee-homes.js'
 import { hasWords, otherwise, reasonsFor } from '../examples/studio/study-notes.ts'
 import { withoutSettings } from '../examples/studio/study-step.ts'
@@ -133,7 +141,7 @@ import { recognise, refuseBinary } from '../examples/studio/recognise.ts'
 import { yearsOf } from '../examples/studio/workbook.ts'
 import { checkYear, modeOf, plainCsv } from '../examples/studio/weather-file.ts'
 import { fileNameOf } from '../examples/studio/houses.ts'
-import { syntheticRsee, zonedFlats } from './rsee-fixture.js'
+import { groupedFlats, syntheticRsee, zonedFlats } from './rsee-fixture.js'
 import { effectOf, levers, orderOf } from '../examples/studio/effects.ts'
 import { packYears } from '../examples/weather/pack.js'
 import { dismiss, figuresFor, remember, want } from '../examples/studio/results.ts'
@@ -2059,7 +2067,10 @@ describe('What a study asks and what stops its figures', () => {
   it('says why a study does not open when its windows air over more than 15 m, and never calls it ready', () => {
     const height = metres => whole.replace(/<Httf>[\d.]+</, `<Httf>${metres}<`)
     expect(figures(opened(height(15)))).toEqual(['ready', 'ready', 'ready'])
-    expect(inspectRsee(height(15.5)).buildings[0]).toMatchObject({ importable: false, refusal: { code: 'UNSUPPORTED_ELEMENT' } })
+    expect(inspectRsee(height(15.5)).buildings[0]).toMatchObject({
+      importable: false,
+      refusal: { code: 'UNSUPPORTED_ELEMENT' }
+    })
     expect(() => opened(height(15.5))).toThrow(/Httf/)
   })
   it('asks for the settings of automatic shutters, and counts on them only once they are given', () => {
@@ -2080,7 +2091,10 @@ describe('What a study asks and what stops its figures', () => {
         whole
           .replace(/<M_suntracking_Sw_BC>.*?<\/M_fixe_Sw_BC>/, tables)
           .replace('<Choix_PM_GPM>2<', `<Choix_PM_GPM>${code}<`),
-      stays = blind(9, slats('fixe') + `<M_fixe_Tl_BC>${table(15)}</M_fixe_Tl_BC><M_fixe_Tl_E>${table(15)}</M_fixe_Tl_E>`),
+      stays = blind(
+        9,
+        slats('fixe') + `<M_fixe_Tl_BC>${table(15)}</M_fixe_Tl_BC><M_fixe_Tl_E>${table(15)}</M_fixe_Tl_E>`
+      ),
       follows = blind(7, slats('suntracking') + `<M_suntracking_Tl_BCE>${table(15)}</M_suntracking_Tl_BCE>`)
     for (const [xml, leftOut] of [
       [stays, 0],
@@ -2297,6 +2311,39 @@ describe('What a study asks and what stops its figures', () => {
     )
     expect(await refusal(holding(first, second, second))).toMatch(/plusieurs zones.*Il lit aussi deux zones/)
   }, 60000)
+  it('opens flats in several groups of one zone for their Bbio, and calls each part by its place in the file', async () => {
+    const { whole, grouped, usual, marked, large } = groupedFlats(),
+      textOf = node =>
+        Array.isArray(node) ? node.map(textOf).join('') : node?.props ? textOf(node.props.children) : (node ?? ''),
+      study = opened(whole),
+      { declaration } = study.last,
+      [zone] = declaration.building.zones
+    expect(figures(study)).toEqual(['ready', 'blocked', 'blocked'])
+    expect(studySize(study)).toMatch(/^350 m², 7 logements, zone/)
+    expect(inTwoParts(declaration)).toBe(true)
+    expect(inTwoParts(opened(grouped([usual])).last.declaration)).toBe(false)
+    expect(inBoth(() => partName(declaration, zone.groups[1].id))).toEqual(['Groupe 2', 'Group 2'])
+    expect(partName(opened(zonedFlats().whole).last.declaration, 'rsee-building-1-2-group')).toBe('Zone 2')
+    expect(inBoth(() => reasonsFor(study, 'dh')[0].long)).toEqual([
+      expect.stringMatching(/en plusieurs groupes/),
+      expect.stringMatching(/as several groups/)
+    ])
+    // Air crosses all of them or none: that is no reason for the parts.
+    expect(
+      inBoth(() => {
+        vi.stubGlobal('Node', class {})
+        return textOf(homesTogether(study, 'bbio', true))
+      })
+    ).toEqual([
+      expect.stringMatching(/calculé en 3 groupes, chacun avec ses températures\.[^]*moyenne\.$/),
+      expect.stringMatching(/calculated in 3 groups, each with its own temperatures\.[^]*mean\.$/)
+    ])
+    const refusal = xml => openStudy(xml, () => {}).catch(error => error.message)
+    expect(await refusal(grouped([marked(usual), marked(large)]))).toMatch(/plusieurs groupes comme le hall/)
+    expect(await refusal(grouped([usual, large.replace('<Q4PaSurf>0.6<', '<Q4PaSurf>0.7<')]))).toMatch(
+      /plusieurs valeurs de l’étanchéité/
+    )
+  })
   it('refuses what is no housing, and flats that it cannot read, in plain words', async () => {
     const file = homesFile(8, { usage: 2 }),
       refusal = xml =>
