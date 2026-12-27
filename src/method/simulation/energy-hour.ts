@@ -122,6 +122,8 @@ export interface EnergyHour {
   readonly carParks?: { readonly lightingWh: number; readonly ventilationWh: number };
   /** The light of halls and stairs, already inside the lighting of `electricityWh`. Only for flats. */
   readonly commonParts?: { readonly lightingWh: number };
+  /** The home's share of the lifts, which is the whole mobility of `electricityWh`. */
+  readonly lifts?: { readonly liftsWh: number };
   readonly electricEmitter?: EnergyService & { readonly consumedWh: number };
   /** The air unit beside electric heaters, already inside `services.heating` and `electricityWh.heating`. */
   readonly airUnit?: EnergyService & { readonly consumedWh: number };
@@ -232,6 +234,12 @@ const loopOf = ({ hotWaterLoop }: ResidentialThCHour) => hotWaterLoop === undefi
 const groundOf = (storage: { readonly groundSource?: GroundSourceHour } | undefined) =>
   storage?.groundSource === undefined ? {} : { groundSource: { ...storage.groundSource } };
 
+/** What the home uses in the shared parts of its building or project. */
+const sharedOf = ({ carParks, commonParts, lifts }: ResidentialThCHour): Pick<EnergyHour, 'carParks' | 'commonParts' | 'lifts'> => ({
+  ...(carParks === undefined ? {} : { carParks: { ...carParks } }),
+  ...(commonParts === undefined ? {} : { commonParts: { ...commonParts } }),
+  ...(lifts === undefined ? {} : { lifts: { ...lifts } }),
+});
 /** Called after both period ledgers have used the original hour. A sink receives only new objects and scalars. */
 export function recordEnergyHour(
   trace: EnergyTrace | undefined,
@@ -287,8 +295,7 @@ export function recordEnergyHour(
     ...airUnitHour(row),
     ...(gas === undefined ? {} : { gasWaterHeater:
       gasWaterHeaterHour(gas.generation, gas.injectedGenerationRecovery, gas.producedGenerationRecovery) }),
-    ...(row.carParks === undefined ? {} : { carParks: { ...row.carParks } }),
-    ...(row.commonParts === undefined ? {} : { commonParts: { ...row.commonParts } }),
+    ...sharedOf(row),
     electricityWh: { ...row.electricity },
     importedWh: { ...(pv === undefined ? row.electricity : pv.imported) },
     ...(row.gas === undefined ? {} : { gasWh: { ...row.gas.consumed } }),

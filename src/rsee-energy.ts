@@ -10,7 +10,9 @@
 import { readStudy, groupsOf, zonesOf } from './rsee.js'
 import { Ledger } from './rsee-account.js'
 import { carParksOf } from './rsee-car-park.js'
+import { liftsOf } from './rsee-lifts.js'
 import type { CarParkInstallation } from './method/core/car-park.js'
+import { prepareLifts, type LiftInstallation } from './method/core/lifts.js'
 import { Records } from './rsee-records.js'
 import { alike, wholeFloor } from './rsee-row.js'
 import { meanHome } from './method/authoring/mean-home.js'
@@ -244,12 +246,28 @@ function backupOf({ records, mapped, blockers }: Reading, { backup, machine }: P
 /** What has no place in the installation but would change the Cep. */
 function surroundings({ records, approximated, blockers }: Reading) {
   if ([records.input, records.building].some(node => records.any(node, 'PV_install_Collection'))) blockers.add('ELECTRICITY_PRODUCTION')
-  if (records.any(records.building, 'Ascenseur_Collection', 'Escalator_Collection')) blockers.add('SHARED_SERVICES')
+  if (records.any(records.building, 'Escalator_Collection')) blockers.add('SHARED_SERVICES')
   const links = records.list(records.group, 'Emetteur_ECS_Collection', 'Emetteur_ECS').map(item => records.number(records.child(item, 'Distribution_Groupe_ECS'), 'Id_Dist_Primaire'))
   const branches = records.list(records.input, 'Distribution_Intergroupe_ECS_Collection', 'Distribution_Intergroupe_ECS').filter(item => links.includes(records.number(item, 'Index') ?? Number.NaN))
   if (branches.some(item => !records.off(item, 'Type_Reseau_Intergroupe_ECS'))) blockers.add('HOT_WATER_NETWORK')
   const lamps = records.list(records.group, 'Eclairage_Collection', 'Eclairage')
   if (lamps.some(item => (records.number(item, 'Pecl_tot') ?? 1) !== 1)) approximated.add('LIGHTING_POWER')
+}
+
+/** What the building shares with others: the car parks of the project, and the lifts of the building. */
+interface Shared { readonly carParks?: CarParkInstallation, readonly lifts?: LiftInstallation }
+
+/** The lifts of a building of flats. The method has no trips for a house, and none below two floors (AMB-203). */
+function sharedLifts({ records, mapped, blockers }: Reading, { usage, id, dwellingInfo }: SummerStudy['building']['zones'][number]): LiftInstallation | undefined {
+  const index = records.number(records.zone, 'Index') ?? 1
+  const found = liftsOf(records, new Map(dwellingInfo ? [[index, { id, numberOfDwellings: dwellingInfo.numberOfDwellings, averageDwellingArea: dwellingInfo.averageDwellingArea }]] : []))
+  if (found === 'NONE') return undefined
+  try {
+    if (!found || usage !== 2) throw new Error('not calculated')
+    prepareLifts(found, id)
+  } catch { return void blockers.add('LIFT_VALUES') }
+  mapped.add('LIFTS')
+  return found
 }
 
 /** The car parks which the house shares with the project. */
@@ -287,7 +305,7 @@ function startsOf(component: SharedPump, study: SummerStudy, { groupId, generati
   return { thc: { connected: prepared.initialCheckpoint(ambient, heating as never, component.emitter), undersizedHours: { heating: 0, ecs: 0 } }, dh: heating }
 }
 
-function houseOf(study: SummerStudy, programme: { kind: string, connection: string }, state: object, { id, buildingId, groupId }: Names, carParks?: CarParkInstallation) {
+function houseOf(study: SummerStudy, programme: { kind: string, connection: string }, state: object, { id, buildingId, groupId }: Names, { carParks, lifts }: Shared) {
   const { dh } = study.installation.house, configurationId = id + '-year', source = file
   const bayIds = dh.bayOpenings === 'NONE' ? [] : dh.bayOpenings.bayIds
   return { dh, thc: {
@@ -296,7 +314,7 @@ function houseOf(study: SummerStudy, programme: { kind: string, connection: stri
     bayOpenings: dh.bayOpenings === 'NONE' ? 'NONE' : Object.fromEntries(Object.entries(dh.bayOpenings).filter(([key]) => key !== 'initialTemperatureOnlyRatios')),
     heatingProgramming: { kind: programme.kind, exteriorBaseTemperature: { kind: 'SOURCE_DEPARTMENT_ALTITUDE' } },
     heatingScenarioTail: { selectors: [0, 0, 0, 0, 0, 1], provenance: { source: 'Conventional schedule after the end of the year', id: id + '-tail' } },
-    installedUses: { parkingLighting: carParks ? 'CAR_PARK' : 'NONE', commonAreaLighting: study.building.zones[0]!.usage === 2 ? 'HALLS_AND_STAIRS' : 'NONE', parkingVentilation: carParks && ventilated(carParks) ? 'CAR_PARK' : 'NONE', ...(carParks ? { carParks } : {}), occupantMobility: 'NONE', ecsCirculation: 'NONE', electricalStorage: 'NONE' },
+    installedUses: { parkingLighting: carParks ? 'CAR_PARK' : 'NONE', commonAreaLighting: study.building.zones[0]!.usage === 2 ? 'HALLS_AND_STAIRS' : 'NONE', parkingVentilation: carParks && ventilated(carParks) ? 'CAR_PARK' : 'NONE', ...(carParks ? { carParks } : {}), occupantMobility: lifts ? 'LIFTS' : 'NONE', ...(lifts ? { lifts } : {}), ecsCirculation: 'NONE', electricalStorage: 'NONE' },
     initialCheckpoint: { kind: 'CALLER_AUTHORED_START', origin: { id: id + '-start', description: 'Importer default: 19 °C indoors with the windows closed' }, seasonHistory: [],
       state: { configurationId, buildingId, groupId, endHour: 0, thermal: roomsAtStart, humidity: 0.006, operativeTemperature: 292.15,
         openingStates: bayIds.map(bayId => ({ groupId, bayId, endHour: 0, interval: { lower: 0, upper: 0 } })),
@@ -353,7 +371,7 @@ function installationOf(reading: Reading, names: Names, hotWater: HotWater, cool
 }
 
 /** The Th-D study with its real installation, and what Cep asks for beside it. */
-function studyFrom(summer: SummerStudy, installed: Installed, permit: { date: string, edition: string }, names: Names, carParks?: CarParkInstallation): StudyDeclaration {
+function studyFrom(summer: SummerStudy, installed: Installed, permit: { date: string, edition: string }, names: Names, shared: Shared): StudyDeclaration {
   const { components, state = {} } = installed.start(summer)
   const ventilation = summer.installation.components.find(item => item.id === 'ventilation') as { readonly id: string, readonly kind?: string } | undefined
   return {
@@ -362,7 +380,7 @@ function studyFrom(summer: SummerStudy, installed: Installed, permit: { date: st
       ...installed.described.map((what, i) => ({ inputPath: `installation.components[${i}]`, basis: 'SOURCE_DECLARATION', source: file, description: what + ' as declared in the study file. See the import report for the conventions.' })),
       { inputPath: 'installation.house.thc.initialCheckpoint', basis: 'CALLER_ASSUMPTION', source: 'Importer default', description: 'State of the house and its equipment at the end of hour zero.' }],
     cep: { edition: permit.edition, partId: names.buildingId, applicability: 'ORDINARY_NEW_METROPOLITAN_RESIDENTIAL_FULL_R172_4', constraint: { basis: 'CHAPTER_V_ESTABLISHED', category: 1 } },
-    installation: { house: houseOf(summer, installed.programme, state, names, carParks), components: [...components, ventilation],
+    installation: { house: houseOf(summer, installed.programme, state, names, shared), components: [...components, ventilation],
       services: { ...installed.services, VENTILATION: 'ventilation' } }
   } as unknown as StudyDeclaration
 }
@@ -382,16 +400,16 @@ export function importRseeEnergy(xml: string, options: RseeEnergyOptions = {}): 
   const reading: Reading = { records: new Records(source.input, node, zoneNode, groupsOf(ledger, zoneNode)[0]!), mapped, approximated, blockers, homes: summer.envelope.report.building.dwellings }
   const permit = editionOf(ledger.text(source.simulation, 'Date_depot_PC'), permitDepositDate, blockers)
   surroundings(reading)
-  const carParks = sharedCarParks(reading)
   const study = summer.declaration as unknown as SummerStudy | undefined
   const { id, building } = summer.envelope.declaration
+  const carParks = sharedCarParks(reading), lifts = sharedLifts(reading, building.zones[0]! as SummerStudy['building']['zones'][number])
   const names: Names = { id, buildingId: building.id, zoneId: building.zones[0]!.id, groupId: building.zones[0]!.groups[0]!.id, generationId: id + '-generation', generatorId: id + '-heat-pump' }
   // A house blocked in Th-D still gets the reasons of its heating.
   const hotWater = study?.installation.components.find(item => item.id === 'hot-water') as HotWater | undefined ?? { system: { tank: {} } }
   const installed = installationOf(reading, names, hotWater, building.zones[0]!.isCooled)
   let declaration: StudyDeclaration | undefined
   if (study && installed && permit && !blockers.list().length) {
-    try { declaration = studyFrom(study, installed, permit, names, carParks) } catch { blockers.add('EQUIPMENT_VALUES') }
+    try { declaration = studyFrom(study, installed, permit, names, { ...(carParks ? { carParks } : {}), ...(lifts ? { lifts } : {}) }) } catch { blockers.add('EQUIPMENT_VALUES') }
   }
   const own = (notes: readonly RseeSummerNote[]) => notes.filter(note => !represented.includes(note.code))
   return { summer, mapped: [...summer.mapped, ...mapped.list()], approximated: [...own(summer.approximated), ...approximated.list()],

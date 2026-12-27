@@ -64,6 +64,8 @@ const read: Partial<Record<Code, string>> = {
     'Chauffe-eau thermodynamique sur air extérieur ou extrait : performance, limites et auxiliaires (annexe III, § 8.23).',
   HEATING_BACKUP: 'Appoint électrique du chauffage, après la pompe à chaleur (annexe III, § 8.18).',
   TANK: 'Stockage d’eau chaude : thermostat, heures de fonctionnement et résistance électrique s’il en a une (annexe III, § 9.14).',
+  LIFTS:
+    'Les ascenseurs du bâtiment : type, charge, vitesse, course, étages, équilibrage et veille. Leur électricité compte dans le Cep (annexe III, § 10.1).',
   CAR_PARK:
     'Parkings du projet : leur éclairage, et leurs ventilateurs s’ils en ont. Le bâtiment en porte sa part selon la surface (annexe III, § 10.3 et 10.4).',
   // Carried with a stated reading or convention.
@@ -564,10 +566,17 @@ const why: Partial<Record<Code, () => Line>> = {
     )
   ],
   SHARED_SERVICES: () => [
-    L('un ascenseur ou un escalier mécanique', 'a lift or an escalator'),
+    L('un escalier mécanique', 'an escalator'),
     L(
-      'Un ascenseur ou un escalier mécanique, dont l’électricité compte dans le Cep.',
-      'A lift or an escalator, whose electricity counts in Cep.'
+      'Un escalier mécanique, dont l’électricité compte dans le Cep. Nous ne le calculons pas.',
+      'An escalator, whose electricity counts in Cep. We do not calculate it.'
+    )
+  ],
+  LIFT_VALUES: () => [
+    L('un ascenseur', 'a lift'),
+    L(
+      'Un ascenseur dont des valeurs manquent ou ne sont pas reconnues, ou que la méthode ne chiffre pas : dans une maison, ou entre deux niveaux seulement.',
+      'A lift with values that are missing or not recognised, or for which the method has no numbers: in a house, or between two levels only.'
     )
   ],
   CAR_PARK_VALUES: () => [

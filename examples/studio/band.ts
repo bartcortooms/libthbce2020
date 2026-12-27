@@ -56,7 +56,7 @@ export function reading(fig: Figure, layer: string, run: Run): Reading {
           L('achats pour cet usage, jusqu’à ', 'bought for this use, up to ') + n(max, 0) + ' Wh'
         ]
       ],
-      name: useNames()[use]
+      name: useNames(run.house)[use]
     }
   }
   if (layer) {
@@ -205,7 +205,7 @@ export function layersOf(fig: Figure, run: Run): [key: string, name: string][] {
           .filter(use =>
             ['grid.', 'gas.', 'wood.'].some(carrier => curves.energy![(carrier + use) as `${Carrier}.${Use}`])
           )
-          .map((use): [string, string] => ['use.' + use, useNames()[use]])
+          .map((use): [string, string] => ['use.' + use, useNames(run.house)[use]])
       : []),
     ...list
   ]

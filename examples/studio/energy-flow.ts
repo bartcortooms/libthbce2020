@@ -5,6 +5,7 @@ import { palette } from './color.ts'
 import { waterHeatersOf } from './curves.ts'
 import { carriers, useNames, maker } from './energy.ts'
 import { formerSize } from './flow.ts'
+import { hasLift } from './home-words.ts'
 import { spread, text } from './tools.ts'
 import { ofWidth, phone, roomFor, within } from './screen.ts'
 import type { Flows } from './energy.ts'
@@ -130,7 +131,7 @@ export function energyPicture({ W, run, flows: f, full, before, narrow }: Energy
 
   // Left: each source with what it feeds. The order keeps the bands to the machine above those that go straight to a use.
   const names = sourceNames(narrow),
-    fed = useNames(),
+    fed = useNames(run.house),
     sources: Origin[] = []
   if (f.air >= u / 2)
     sources.push({
@@ -258,7 +259,11 @@ export function energyPicture({ W, run, flows: f, full, before, narrow }: Energy
       ...direct.map(use => [
         use,
         use === 'cooling' ? L('Climatisation', 'Air conditioning') : fed[use],
-        { cooling: L('Clim', 'AC'), light: L('Lumière', 'Light'), fans: L('Ventil.', 'Fans') }[use],
+        {
+          cooling: L('Clim', 'AC'),
+          light: L('Lumière', 'Light'),
+          fans: hasLift(run.house) ? L('Vent., asc.', 'Fans, lift') : L('Ventil.', 'Fans')
+        }[use],
         f.used[use],
         inks[use]
       ]),

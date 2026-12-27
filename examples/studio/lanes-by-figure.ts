@@ -3,6 +3,7 @@ import { L, n } from './i18n.ts'
 import { palette } from './color.ts'
 import { tooHot, uses } from './curves.ts'
 import { useNames } from './energy.ts'
+import { hasLift } from './home-words.ts'
 import type { Lane } from './lanes.ts'
 import type { Carrier, EnergyCurves, EnergyRun, NeedCurves, Series, SummerCurves, Use } from './types.ts'
 
@@ -128,7 +129,7 @@ const buys = (energy: EnergyCurves, use: Use) => {
 export function energyLanes(run: EnergyRun, before: EnergyRun | undefined, narrow: boolean, ofPump: boolean): Lane[] {
   const s = run.curves.energy,
     b = before?.curves.energy,
-    names = useNames(),
+    names = useNames(run.house),
     spent = (r: number) =>
       (['grid.', 'sun.', 'gas.', 'wood.'] as const).reduce(
         (acc, carrier) => acc + (s[(carrier + 'heating') as `${Carrier}.heating`]?.[r] ?? 0),
@@ -149,7 +150,7 @@ export function energyLanes(run: EnergyRun, before: EnergyRun | undefined, narro
                 water: L('eau', 'water'),
                 cooling: L('froid', 'cooling'),
                 light: L('lumière', 'light'),
-                fans: L('ventil.', 'fans')
+                fans: hasLift(run.house) ? L('vent., asc.', 'fans, lift') : L('ventil.', 'fans')
               }[use]
             : names[use].toLowerCase(),
           v: buys(s, use)!,

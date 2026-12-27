@@ -191,6 +191,8 @@ export interface ResidentialCarrierCepInput {
   readonly groupCooled: boolean;
   /** An installed component owns a real hydraulic network whose pump books distributionAuxiliary. */
   readonly hydraulicDistribution: boolean;
+  /** The building has lifts, whose electricity is occupantMobility. */
+  readonly lifts?: boolean;
   readonly referenceSurface: RegulatoryReferenceSurface;
   readonly rawGroupDh: number;
   readonly climateZone: ClimateZone;
@@ -410,10 +412,10 @@ export function convertResidentialCarrierCep(input: ResidentialCarrierCepInput):
     ['physical.annual.electricity', 'physical.annual.photovoltaic'],
     'Imported posts plus the regulatory self-consumed share must reconcile with consumption.');
   }
-  // REQ-090: only a cooled group books a physical cooling post; mobility is never installed here.
+  // REQ-090: only a cooled group books a physical cooling post, and only lifts book mobility.
   requireInput((input.groupCooled || (electricConsumed.cooling === 0 && electricImported.cooling === 0)) &&
-    electricConsumed.occupantMobility === 0 && electricImported.occupantMobility === 0,
-  ['physical.annual.electricity'], 'Only a cooled group books physical cooling; occupant mobility is zero.');
+    (input.lifts === true || (electricConsumed.occupantMobility === 0 && electricImported.occupantMobility === 0)),
+  ['physical.annual.electricity'], 'Only a cooled group books physical cooling, and only lifts book occupant mobility.');
   // REQ-098: a pump post exists only where a component owns a real hydraulic network (Eqs873/920 fictitious network otherwise).
   requireInput(input.hydraulicDistribution || (electricConsumed.distributionAuxiliary === 0 && electricImported.distributionAuxiliary === 0),
     ['physical.annual.electricity.distributionAuxiliary'], 'Without a real hydraulic network the distribution auxiliary is zero.');

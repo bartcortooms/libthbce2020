@@ -18,6 +18,7 @@ export const wording = {
   HEATING_BACKUP: 'Electric backup of the heating, after the heat pump (Annexe III §8.18).',
   TANK: 'Hot-water storage with its thermostat, its hours of operation and its electric element when it has one (Annexe III §9.14).',
   CAR_PARK: 'The car parks of the project: their light, and their fans when they have any. The house carries its part by floor area (Annexe III §§10.3 and 10.4, AMB-091 and AMB-092).',
+  LIFTS: 'The lifts of the building: kind, load, speed, height, floors, balance and standby. The building carries their electricity (Annexe III §10.1, AMB-202 to AMB-204).',
   AIR_UNITS: 'A reversible air-to-air machine in each home with its indoor units: its performance for heating and cooling, limits, compressor and auxiliaries (Annexe III §8.23).',
   WOOD_STOVE: 'A wood stove with a thermostat, and electric heaters in the rooms around it and in the bathrooms: their parts of the floor, shares of the heat and powers, and the efficiency and auxiliaries of the stove (Annexe III §§8.2.4.1 and 8.22, AMB-201).',
   // Carried with a stated reading or convention.
@@ -47,7 +48,8 @@ export const wording = {
   TANK_CONTROL: 'Hot-water tank control or electric element with missing values, or a setpoint other than 55 °C.',
   HOT_WATER_NETWORK: 'A hot-water loop, or another network that several homes or groups share. It is read for DH only.',
   ELECTRICITY_PRODUCTION: 'Solar panels or other local production of electricity.',
-  SHARED_SERVICES: 'A lift or an escalator. Its electricity goes to every zone it serves (Annexe III §§10.1 and 10.2). This library does not calculate it.',
+  SHARED_SERVICES: 'An escalator. Its electricity goes to every zone it serves (Annexe III §10.2). This library does not calculate it.',
+  LIFT_VALUES: 'A lift with values which are missing or not recognised, or one for which the method has no numbers: in a house, or between two levels only (Annexe III §10.1).',
   CAR_PARK_VALUES: 'A car park with values which are missing or not recognised.',
   PROJECT_AREAS: 'The project has a car park, which its zones share by floor area, and the area or the use of a zone is missing.',
   EQUIPMENT_VALUES: 'Equipment values which this library refuses together.'

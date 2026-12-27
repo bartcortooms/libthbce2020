@@ -14,8 +14,13 @@ function weekCounts(dayOfYear: number): boolean {
   return week === undefined || week.month !== 12 || week.weekOfMonth !== 4
 }
 
+/** Eq. 31, Uk: how much people of flats move about in one hour of the UTC year. The lifts follow it too (§10.1). */
+export function movementOfOccupants(iteration: number): number {
+  const { dayOfYear, dayOfWeek, hourOfDay } = scenarioTime(iteration)
+  return weekCounts(dayOfYear) ? (dayOfWeek < 5 ? WEEKDAY : WEEKEND)[hourOfDay]! : 0
+}
+
 /** Eqs. 792 and 793. Wh in one hour of the UTC year for flats with this reference area. */
 export function commonPartsLight(referenceAreaM2: number, iteration: number): number {
-  const { dayOfYear, dayOfWeek, hourOfDay } = scenarioTime(iteration)
-  return weekCounts(dayOfYear) ? POWER_W_PER_M2 * referenceAreaM2 * (dayOfWeek < 5 ? WEEKDAY : WEEKEND)[hourOfDay]! : 0
+  return POWER_W_PER_M2 * referenceAreaM2 * movementOfOccupants(iteration)
 }
