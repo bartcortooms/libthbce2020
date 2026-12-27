@@ -2463,10 +2463,17 @@ describe('The plan of the visitor’s house', () => {
           isPhone(size[0]) ? 2 : 1
         )
         expect(await page.locator('.planGarage.guess').count()).toBe(1)
-        expect(await value(page)).not.toBe(figure)
         await page.locator('#plan-garage-height').fill('3,2')
         await page.locator('#plan-garage-height').press('Enter')
         expect(await page.locator('.planSide .bad').innerText()).toMatch(/étage|upper floor/)
+        // The assumed garage moves Bbio by less than the page shows. One along 4 m of the wall moves it by 0.4.
+        await page.locator('#plan-garage-w').fill('4')
+        await page.locator('#plan-garage-w').press('Enter')
+        await calculated(page)
+        expect(await value(page)).not.toBe(figure)
+        await part('undo').click()
+        await calculated(page)
+        expect(await page.locator('.planGarage.guess').count()).toBe(1)
         // A plan sounds no surer than the short questions.
         expect(await page.locator('h1').innerText()).toMatch(/^(Trop tôt pour dire|Too early to say) /)
         await part('done').click()

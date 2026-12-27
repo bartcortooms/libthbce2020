@@ -1493,8 +1493,9 @@ describe('Atelier pictures add up to the figure beside them', () => {
     { timeout: 60000 },
     async () => {
       const said = []
-      for (const inertia of [3, 5]) {
-        const from = { ...defaults, inertia },
+      // The second house is very heavy and stands where summers are cooler.
+      for (const own of [{}, { inertia: 5, zone: 'H1a' }]) {
+        const from = { ...defaults, ...own },
           a = await yearOf(from),
           b = await yearOf({ ...from, bay: 16 })
         said.push([
@@ -1508,6 +1509,25 @@ describe('Atelier pictures add up to the figure beside them', () => {
       ])
     }
   )
+
+  it('names no winner between heating and cooling where light turns Bbio the other way', { timeout: 60000 }, async () => {
+    const from = { ...defaults, inertia: 5, zone: 'H1b' },
+      a = await yearOf(from),
+      b = await yearOf({ ...from, bay: 14 }),
+      { heatingNeeds, coolingNeeds } = b.report.bbio.detail.components,
+      before = a.report.bbio.detail.components
+    // The two needs together rise, and Bbio falls.
+    expect(heatingNeeds + coolingNeeds).toBeGreaterThan(before.heatingNeeds + before.coolingNeeds)
+    expect(b.report.bbio.value).toBeLessThan(a.report.bbio.value)
+    for (const [one, other] of [
+      [a, b],
+      [b, a]
+    ]) {
+      const [text] = words(() => lessonFor('bay', 'bbio', one, other).why(one, other))
+      expect(text).toContain('se compensent presque')
+      expect(text).not.toContain('l’emporte')
+    }
+  })
 
   it('an answer does not leave a surprise or a contradiction unexplained', { timeout: 120000 }, async () => {
     // The 8,760 records of a year are large: only its curves and its report are kept.

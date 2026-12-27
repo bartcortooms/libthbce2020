@@ -384,7 +384,7 @@ Another choice of the same setting takes the place of the first, and both are co
 
 | Setting | Figure | What the answer teaches |
 | --- | --- | --- |
-| Large window | Bbio | Winter sun saves heating and adds cooling. Which one wins depends on the house: Bbio rises in the plain box of 76 m² and falls in a very heavy one |
+| Large window | Bbio | Winter sun saves heating and adds cooling. Which one wins depends on the house: Bbio rises in the plain box of 76 m² and falls in a very heavy one. Where heating and cooling nearly cancel, neither is said to win |
 | | Cep | Bbio counts a need for cooling that a house without air conditioning does not buy, so Bbio and Cep can go opposite ways |
 | Walls, roof | Bbio | The part loses less, but the other losses stay, so the need falls by a smaller share |
 | Glazing, airtightness | Bbio | Losses through windows or with the air |
