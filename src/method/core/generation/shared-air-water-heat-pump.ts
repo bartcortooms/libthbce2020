@@ -5,13 +5,13 @@ import {
   type AirWaterHeatPumpProduct, type AirWaterHeatPumpInput, type PreparedAirWaterHeatPump, type AirWaterHeatPumpHourRequest,
 } from './air-water-heat-pump.js';
 import {
-  ECS_AIR_C, ECS_WATER_C, prepareAirWaterEcsMatrix, interpolateEcs, ecsOutsideLimits,
-  type AirWaterHeatPumpEcsProduct, type AirWaterHeatPumpEcsInput, type AirWaterHeatPumpEcsMeasuredPivotProduct,
+  ECS_AIR_C, ECS_WATER_C, completeAirWaterEcsMatrix, prepareAirWaterEcsMatrix, interpolateEcs, ecsOutsideLimits,
+  type AirWaterHeatPumpEcsProduct, type AirWaterHeatPumpEcsInput, type AirWaterHeatPumpEcsMeasuredPivotProduct, type AirWaterHeatPumpEcsMeasuredCellsProduct,
   type PreparedAirWaterHeatPumpEcsProduct, type PreparedEcsMatrix,
 } from './air-water-ecs-matrix.js';
 
 export type { AirWaterHeatPumpEcsProduct, EcsOperatingLimits, AirWaterHeatPumpEcsConventionalProduct,
-  AirWaterHeatPumpEcsInput, AirWaterHeatPumpEcsMeasuredPivotProduct, PreparedAirWaterHeatPumpEcsProduct } from './air-water-ecs-matrix.js';
+  AirWaterHeatPumpEcsInput, AirWaterHeatPumpEcsMeasuredPivotProduct, AirWaterHeatPumpEcsMeasuredCellsProduct, PreparedAirWaterHeatPumpEcsProduct } from './air-water-ecs-matrix.js';
 const preparedBrand: unique symbol = Symbol('prepared-shared-air-water-heat-pump');
 
 /** One physical machine with two service-specific complete measured modes. */
@@ -26,7 +26,7 @@ export interface SharedAirWaterHeatPumpProduct {
 /** The two service modes select their measured or conventional pivots independently. */
 export interface SharedAirWaterHeatPumpInput extends Omit<SharedAirWaterHeatPumpProduct, 'heating' | 'ecs'> {
   readonly heating: AirWaterHeatPumpInput;
-  readonly ecs: AirWaterHeatPumpEcsInput | AirWaterHeatPumpEcsMeasuredPivotProduct;
+  readonly ecs: AirWaterHeatPumpEcsInput | AirWaterHeatPumpEcsMeasuredPivotProduct | AirWaterHeatPumpEcsMeasuredCellsProduct;
 }
 
 /** Raw installed heating election; generic shared preparation still consumes numeric inputs. */
@@ -96,9 +96,13 @@ export function prepareSharedAirWaterHeatPump(product: SharedAirWaterHeatPumpInp
   for (const key of ['generatorId', 'generationId', 'groupId'] as const) {
     if (product[key] !== heating[key]) throw new Error(`Shared air/water heat pump ${key} must match heating mode.`);
   }
-  return assembleSharedHeatPump(product, heating, ECS_AIR_C,
-    prepareAirWaterEcsMatrix(product.ecs, 'Shared air/water heat pump', { admitMeasuredPivot: true }));
+  const { ecs } = product, label = 'Shared air/water heat pump';
+  return assembleSharedHeatPump(product, heating, ECS_AIR_C, hasMeasuredCells(ecs)
+    ? completeAirWaterEcsMatrix(ecs, label) : prepareAirWaterEcsMatrix(ecs, label, { admitMeasuredPivot: true }));
 }
+
+const hasMeasuredCells = (ecs: SharedAirWaterHeatPumpInput['ecs']): ecs is AirWaterHeatPumpEcsMeasuredCellsProduct =>
+  'performance' in ecs && ecs.performance?.kind === 'MEASURED_CELLS';
 
 /** One machine from its two completed modes. `upstreamC` are the columns of its hot-water table: air, or the ground. */
 export function assembleSharedHeatPump(product: Pick<PreparedSharedAirWaterHeatPump, 'kind' | 'generatorId' | 'generationId' | 'groupId'> &
