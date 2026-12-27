@@ -86,7 +86,7 @@ if (zones.every(zone => zone.declaration)) {
 }
 ```
 
-Three more codes can come up. Electric heaters of one generation may heat both zones (`ZONES_SHARE_HEATERS`). A tank, a boiler or a heat pump of both zones blocks Cep (`ZONES_SHARE_PLANT`), and also DH when it stands in the heated volume (`ZONES_SHARE_GENERATION`). Shared tanks outside it, with a hot-water loop, leave DH to calculate. `fileResults.zones` has the DH that the file prints for each zone, with its `Index`. The [Atelier](#in-the-atelier) shows both DH.
+Three more codes can come up. Electric heaters of one generation may heat both zones (`ZONES_SHARE_HEATERS`). Gas boilers outside the heated volume with a tank may serve both as well ([AMB-223](choices-equipment.md)). Another tank, boiler or heat pump of both zones blocks Cep (`ZONES_SHARE_PLANT`), and also DH when it stands in the heated volume (`ZONES_SHARE_GENERATION`). Shared tanks outside it, with a hot-water loop, leave DH to calculate. `fileResults.zones` has the DH that the file prints for each zone, with its `Index`. The [Atelier](#in-the-atelier) shows both DH.
 
 The report has four lists of notes (`mapped`, `approximated`, `dropped`, `defaults`), each with a stable `code`, an English `message`, a `count` when it concerns elements and an `effect` on the Th-B results. It also has `unrecognised`, `coverage` and `verdict`, described under [What the report guarantees](#what-the-report-guarantees). `fileResults` holds the tool's own Bbio, DH, Cep and Cep,nr with their ceilings, annual and monthly needs and loss coefficients. `rseeResults(xml)` reads them from a separate result file.
 
@@ -246,10 +246,11 @@ The blockers are: a building in two zones (`TWO_ZONES`), several groups in one z
 
 ## Import the installation, for Cep
 
-`importRseeEnergy(xml, options)` reads the same house once more, with its heating and hot water. It carries five kinds of installation. They are the same in every home, but heat pump water heaters may differ (AMB-193):
+`importRseeEnergy(xml, options)` reads the same house once more, with its heating and hot water. It carries six kinds of installation. What stands in the homes is the same in each, but heat pump water heaters may differ (AMB-193):
 
 - an air/water heat pump on outdoor air which heats radiators and the hot-water tank, alone or beside [one electric emitter](choices-equipment.md) in other rooms (AMB-089);
 - a gas condensing boiler in each home which heats radiators and the hot water without a tank (AMB-192);
+- gas condensing boilers outside the heated volume that heat the radiators of a whole building and a tank for its hot water (AMB-223);
 - electric heaters, with heat pump water heaters on outdoor or [extracted air](extract-water.md) (AMB-184);
 - a reversible air-to-air machine for heating and cooling, with units in every room or electric heaters in the bathrooms, and the same kinds of water heater (AMB-186);
 - a wood stove with a thermostat in one house, with electric heaters in the other rooms and the bathrooms, and a heat pump water heater (AMB-201).
@@ -263,6 +264,7 @@ The options are those of `importRsee`, and `permitDepositDate` for a file which 
 | Heat pump | Kept: the measured points and their status, or the declared or default pivot (§8.23.3), operating limits, compressor and auxiliaries |
 | Radiators and their circuit | Kept: share of the floor, variation, water law, flow, pump, pipes. In a row every home has its own, and they are equal but for the part of the floor. Each home can have its own electric heater too ([AMB-208](choices-equipment.md)). A pump of variable speed in a circuit of constant flow counts as one of constant speed, as the note above Eq. 862 says |
 | Gas boiler | Kept as for [DH](#import-what-summer-comfort-depends-on): powers, efficiencies, loss at rest and auxiliaries. It follows the temperature of its radiators. Refused: an electric emitter beside the radiators, a constant boiler temperature |
+| Gas boilers for the whole building | Kept: their number, powers, efficiencies, loss at rest and auxiliaries, the tanks, the shared heating pipes and the hot-water loop. They must be equal, condense and stand outside the heated volume. Without a named space around them they stand outdoors (`OUTDOOR_PLANT`). Refused: boilers that do not condense or burn another fuel, boilers in the heated volume, a shared boiler without a tank, a second source for the tank ([AMB-223](choices-equipment.md)) |
 | Circuit of the radiators of all homes in one record | Divided by the number of homes ([AMB-192](choices-equipment.md) for a gas boiler, [AMB-199](choices-equipment.md) for a heat pump). So is the power of one electric emitter which all homes have beside the radiators of their heat pumps |
 | Emitter class for the start-up of the heat pump | As entered: 2 for radiators, or 3, the default of a water circuit (Tableau 216, [AMB-178](choices-equipment.md)) |
 | Electric emitter | Kept for one house, with its own generator. In a row it is refused. When the file attaches that generator to another building, the house gets one with the same power |
@@ -282,7 +284,7 @@ The options are those of `importRsee`, and `permitDepositDate` for a file which 
 | Lifts | Kept: kind, load, speed, height, floors, balance and standby (§10.1, [AMB-202 to AMB-204](choices-equipment.md)). When the file says that the standby is not known, the numbers beside it are not used. Refused: a lift in a house or between two levels only |
 | Car parks of the project | Kept: places, levels, use, power of the light, hours of presence detection, fans (§§10.3 and 10.4, AMB-091 and AMB-092). Hours of detection for a part of the day are named as assumed: files print less light than such hours give. The house carries the part of its floor area in that of all zones of the project |
 
-The blockers are those of `importRseeSummer` and: `PERMIT_DATE`, `LATER_ENVELOPE` (a permit from May 2026), `AIR_CONDITIONED` (cooling other than by such units), `HEATING_SYSTEM`, `HEATING_EMITTERS`, `HEATING_CIRCUIT`, `HEATING_PROGRAMME`, `HEAT_PUMP_VALUES`, `WATER_HEATER_VALUES`, `EXTRACTED_AIR_UNITS`, `TANK_CONTROL`, `HOT_WATER_NETWORK`, `ELECTRICITY_PRODUCTION`, `SHARED_SERVICES`, `LIFT_VALUES`, `CAR_PARK_VALUES`, `PROJECT_AREAS` and `EQUIPMENT_VALUES`.
+The blockers are those of `importRseeSummer` and: `PERMIT_DATE`, `LATER_ENVELOPE` (a permit from May 2026), `AIR_CONDITIONED` (cooling other than by such units), `HEATING_SYSTEM`, `HEATING_EMITTERS`, `HEATING_CIRCUIT`, `HEATING_PROGRAMME`, `HEAT_PUMP_VALUES`, `WATER_HEATER_VALUES`, `EXTRACTED_AIR_UNITS`, `SHARED_BOILER_VALUES`, `TANK_CONTROL`, `HOT_WATER_NETWORK`, `ELECTRICITY_PRODUCTION`, `SHARED_SERVICES`, `LIFT_VALUES`, `CAR_PARK_VALUES`, `PROJECT_AREAS` and `EQUIPMENT_VALUES`.
 
 **What the project shares.** The method spreads the light and the fans of a car park over every zone of the project by floor area. The file must therefore give the use and the area of each zone, also of the buildings which are not imported. When one is missing, every house of the project gets the blocker `PROJECT_AREAS`. Escalators are not calculated: a building with one gets `SHARED_SERVICES`. No real study with a ventilated car park has been set beside the result, and the report says so for such a file.
 
