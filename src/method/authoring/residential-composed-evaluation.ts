@@ -26,7 +26,7 @@ import { admitResidentialCep, authorResidentialBuilding, prepareResidentialBbio,
   requireRegulatoryScreening, requireResidentialPhotovoltaicLedger, requireSameResidentialCepGroup, requireSiteBaseTemperatureOperand,
   requireTable96Applicability, residentialCepCommon, residentialCepReferenceSurface, residentialDhValueParts, residentialEvaluationDraft,
   sameDeclaration, selectedEquipment } from './residential-evaluation-house.js';
-import { meanHome, requireEquipmentOfHome } from './mean-home.js';
+import { meanHome, requireEquipmentOfHome, requireSharedPlantOfBuilding } from './mean-home.js';
 import { combinationSignature, residentialCombination, traceResidentialResult, type ComponentDependency } from './residential-evaluation-trace.js';
 import type { ResidentialCepValue, ResidentialComposedEvaluationRequest, ResidentialDhValue, ResidentialEngineIdentity, ResidentialEquipment,
   ResidentialEvaluationResult, ResidentialEvaluationWeather,
@@ -112,11 +112,12 @@ function requireExecutedEquipment(request: ResidentialComposedEvaluationRequest,
 }
 
 /** Both modes require a home whose cooling flag and usage agree with its installation. */
-function requireComposedHome(building: Building, graph: InstallationGraphStage): void {
+function requireComposedHome(building: Building, whole: Building, graph: InstallationGraphStage): void {
   requireInput(building.zones[0].isCooled === graph.groupCooled,
     'EQUIPMENT_SCENARIO_MISMATCH', ['building.zones[0]', 'installation.components'],
     'The home is cooled exactly when a component cools it.');
   requireEquipmentOfHome(building.zones[0].usage, graph.components);
+  requireSharedPlantOfBuilding(whole.zones[0].dwellingInfo?.numberOfDwellings ?? 1, graph.components);
 }
 
 /** The lifts count the flats of the whole building, which the calculation of the mean flat no longer has. */
@@ -497,7 +498,7 @@ export function prepareEvaluation(request: ResidentialComposedEvaluationRequest)
     requireFixedSfDuration(declarations.system, `${graph.ventilationPath}.system`);
     requireRegulatoryScreening(declarations.windExposure, 'installation.house.dh.windExposure');
     const building = getHome();
-    requireComposedHome(building, graph);
+    requireComposedHome(building, getBuilding(), graph);
     requireModeProtectionSupport(building, 'Th-D');
     if (declarations.comfortProfile !== undefined) {
       const profilePath = 'installation.house.dh.comfortProfile';
@@ -526,7 +527,7 @@ export function prepareEvaluation(request: ResidentialComposedEvaluationRequest)
     requireSiteBaseTemperatureOperand(thc.heatingProgramming?.exteriorBaseTemperature, request.building.location, thc.siteAltitude,
       'installation.house.thc.heatingProgramming.exteriorBaseTemperature', 'installation.house.thc.siteAltitude');
     const building = getHome();
-    requireComposedHome(building, graph);
+    requireComposedHome(building, getBuilding(), graph);
     requireLiftsOfBuilding(getBuilding(), thc.installedUses);
     requireModeProtectionSupport(building, 'Th-C');
     return { thc, equipment, building };

@@ -112,7 +112,7 @@ export function calculateSharedHpThDUnderfloorDemandHour(input: SharedHpThDUnder
     seasonUngatedGeneratorEntryNeed: electricHistoryNeed === undefined ? historyNetwork.generationFreshRequest
       : wattHours(historyNetwork.generationFreshRequest + electricHistoryNeed),
     requestedHeatingIncludingCarry,
-    distributionAuxiliaryElectricity: physicalNetwork.groupPumpElectricity,
+    distributionAuxiliaryElectricity: physicalNetwork.distributionElectricity,
     ...(physical.groundCooling === undefined ? {} : { groundCooling: physical.groundCooling }),
     nextHeatingStateBeforeGeneration: Object.freeze({ groupId: thermal.groupId,
       generationId: hydraulic.generationId, endHour: thermal.endHour,

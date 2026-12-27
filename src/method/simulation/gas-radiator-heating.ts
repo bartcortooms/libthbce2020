@@ -52,8 +52,7 @@ export function prepareGasRadiatorHeating(input: GasRadiatorHeatingInstallation,
       !installation.basis?.trim() || generator?.groupId !== groupId || hydraulic?.groupId !== groupId ||
       hydraulic.generationId !== generator.generationId || emitter?.kind !== 'SINGLE_HYDRONIC_RADIATOR' ||
       !Number.isFinite(installation.unheatedBufferFactor) || installation.unheatedBufferFactor < 0 ||
-      installation.unheatedBufferFactor > 1 || !hydraulic.temperatureControl ||
-      hydraulic.intergroup?.kind !== 'NO_PHYSICAL_BRANCH' || !hydraulic.network) {
+      installation.unheatedBufferFactor > 1 || !hydraulic.temperatureControl || !hydraulic.network) {
     throw new Error('Gas heating requires one attributed radiator installation with its own circuit and temperature law.');
   }
   requireSharedHpHydronicPairing(emitter, hydraulic);

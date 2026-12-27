@@ -1,9 +1,9 @@
 /**
- * AMB-195: a hot water loop between the shared tanks of a building and the pipes in its homes (Annexe III §9.8.3.2, pp. 1078–1081).
- * A pump keeps the water going round, so the loop loses heat in every hour and the tanks make up for it.
+ * AMB-195: a hot water loop between the shared tanks or the shared boiler of a building and the pipes in its homes (Annexe III §9.8.3.2,
+ * pp. 1078–1081). A pump keeps the water going round, so the loop loses heat in every hour and the tanks or the boiler make up for it.
  */
 import { celsius, watts, wattHours, type Celsius, type Length } from '../../utils/units.js';
-import type { DhRecoveredWaterHeat } from './dh-domestic-hot-water.js';
+import { calculateDhDomesticHotWaterHour, type DhDomesticHotWaterHourInput, type DhDomesticHotWaterHourResult, type DhDomesticHotWaterInput, type DhRecoveredWaterHeat } from './dh-domestic-hot-water.js';
 import type { TankSecondaryDeclaration, TankSecondaryHour } from './tank-place.js';
 
 /** The whole loop, as it stands in the building. The calculation divides it by `homes`. */
@@ -62,21 +62,34 @@ export function prepareHotWaterLoop(network: 'NONE' | HotWaterLoop, departureC: 
   const meanC = departureC - RETURN_DROP_K / 2; // Eq. 1743
   const inside = linearLossWPerMK * heatedLength * (meanC - AROUND_C) / homes; // Eq. 1744
   const recovered: DhRecoveredWaterHeat = Object.freeze({ convective: watts(EACH_RECOVERED * inside), radiative: watts(EACH_RECOVERED * inside) });
+  /** Adds the loop to the hour of the pipes in the homes. */
+  const addTo = <T extends TankSecondaryHour>(pipes: T, outdoorC: Celsius): T & { readonly loop: HotWaterLoopHour } => {
+    const outside = linearLossWPerMK * outsideLength * (meanC - (AROUND_C + b * (outdoorC - AROUND_C))) / homes, lost = inside + outside; // Eq. 1745
+    const add = (key: 'convective' | 'radiative') => watts(pipes.recoveredForNextHour[key] + recovered[key]);
+    return { ...pipes, pipeLoss: wattHours(pipes.pipeLoss + lost), unrecoveredLoss: wattHours(pipes.unrecoveredLoss + lost - 2 * EACH_RECOVERED * inside),
+      recoveredForNextHour: { convective: add('convective'), radiative: add('radiative') }, loop: { insideLossWh: inside, outsideLossWh: outside, pumpWh: pumpPowerW / homes } };
+  };
   return Object.freeze({
-    recovered,
-    /** Adds the loop to the hour of the pipes in the homes, and gives the temperature of the water that enters the tank. */
+    recovered, addTo,
+    /** The same, and the temperature of the water that enters the tank. */
     withLoop(pipes: TankSecondaryHour, drawnWh: number, coldC: Celsius, outdoorC: Celsius): { readonly secondary: LoopedSecondaryHour; readonly enteringC: Celsius } {
-      const outside = linearLossWPerMK * outsideLength * (meanC - (AROUND_C + b * (outdoorC - AROUND_C))) / homes, lost = inside + outside;
-      const add = (key: 'convective' | 'radiative') => watts(pipes.recoveredForNextHour[key] + recovered[key]);
+      const secondary = addTo(pipes, outdoorC), lost = secondary.loop.insideLossWh + secondary.loop.outsideLossWh;
       // Eq. 1951. No page gives the flow of the loop. This one cools by 5 K when it loses the heat of the hour.
       const cold = (drawnWh + pipes.pipeLoss) / (departureC - coldC), round = lost / RETURN_DROP_K;
       return {
         enteringC: round > 0 ? celsius((cold * coldC + round * (departureC - RETURN_DROP_K)) / (cold + round)) : coldC,
-        secondary: { ...pipes, pipeLoss: wattHours(pipes.pipeLoss + lost), unrecoveredLoss: wattHours(pipes.unrecoveredLoss + lost - 2 * EACH_RECOVERED * inside),
-          recoveredForNextHour: { convective: add('convective'), radiative: add('radiative') }, loop: { insideLossWh: inside, outsideLossWh: outside, pumpWh: pumpPowerW / homes } }
+        secondary
       };
     }
   });
+}
+
+/** The pipes of hot water that is made at the moment of use, with a loop where a boiler serves several homes. */
+export function prepareInstantaneousPipes(system: DhDomesticHotWaterInput): (hour: DhDomesticHotWaterHourInput, outdoorC: Celsius) => DhDomesticHotWaterHourResult & { readonly loop?: HotWaterLoopHour } {
+  const { primaryNetwork } = system;
+  if (primaryNetwork === 'NONE' || system.kind !== 'SINGLE_DWELLING_INSTANTANEOUS_SHARED_GAS') return hour => calculateDhDomesticHotWaterHour(system, hour);
+  const loop = prepareHotWaterLoop(primaryNetwork, system.distributionTemperature)!, pipes = { ...system, primaryNetwork: 'NONE' as const };
+  return (hour, outdoorC) => loop.addTo(calculateDhDomesticHotWaterHour(pipes, hour), outdoorC);
 }
 
 /** The sum of the loops of several sorts of water heaters. */
@@ -87,11 +100,12 @@ export function loopsTogether(hours: readonly LoopedSecondaryHour[]): { readonly
 }
 
 interface LoopedSystem { readonly secondary?: { readonly primaryNetwork?: unknown }; readonly others?: readonly LoopedSystem[] }
+const boilerLoop = (component: object): boolean => typeof (component as { hotWater?: { declaration?: { primaryNetwork?: unknown } } }).hotWater?.declaration?.primaryNetwork === 'object';
 const loopsOf = (system: LoopedSystem | undefined): string[] => system === undefined ? [] : [system, ...Array.isArray(system.others) ? system.others : []]
   .flatMap((heater, i) => typeof heater?.secondary?.primaryNetwork === 'object' ? [(i === 0 ? '' : `.others[${i - 1}]`) + '.secondary.primaryNetwork'] : []);
 
 /** Whether a component has a loop, and so a pump of its own. */
-export const hasHotWaterLoop = (component: object): boolean => loopsOf((component as { system?: LoopedSystem }).system).length > 0;
+export const hasHotWaterLoop = (component: object): boolean => loopsOf((component as { system?: LoopedSystem }).system).length > 0 || boilerLoop(component);
 
 /** What a report says about each loop. */
 export const hotWaterLoopStatements = (components: readonly object[]) => components.flatMap((component, i) => loopsOf((component as { system?: LoopedSystem }).system).map(path => ({

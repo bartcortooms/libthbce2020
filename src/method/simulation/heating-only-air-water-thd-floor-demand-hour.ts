@@ -97,7 +97,7 @@ export function calculateHeatingOnlyAirWaterThDFloorDemandHour(input: HeatingOnl
     emission: physical, heating: physical.thermal, network: physicalNetwork,
     requiredHpEmitterTypology,
     seasonUngatedGeneratorEntryNeed: historyNetwork.generationFreshRequest,
-    distributionAuxiliaryElectricity: physicalNetwork.groupPumpElectricity,
+    distributionAuxiliaryElectricity: physicalNetwork.distributionElectricity,
     nextHeatingStateBeforeGeneration: Object.freeze({ groupId: thermal.groupId,
       generationId: hydraulic.generationId, endHour: thermal.endHour,
       recoveredHydraulicHeat: physicalNetwork.recoveredForNextHour }),
