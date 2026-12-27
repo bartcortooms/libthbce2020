@@ -28,6 +28,7 @@ Each version says what it changes in **calculated results** and in **declaration
 - **Ceiling fans in flats** are calculated in DH and Cep. The library refused them before. It changes no result that existed. (AMB-229)
 - **DH of groups that share tanks behind a hot water loop in a study file.** It was refused when the part of a group was no whole number of tanks. It changes no result that existed. (AMB-231)
 - **Several measured points for the hot water of a heat pump** that also heats the rooms, up to the whole table. It took one point or all 35 before. It changes no result that existed. ([the guide](docs/collective.md#several-measured-points), part of [#326](https://github.com/bartcortooms/libthbce2020/issues/326))
+- **Hot-water taps that count another number of homes than the building in a study file** are read. Each record of taps keeps its own number, as in Annexe III Eqs. 1687–1691. DH and Cep were refused before. It changes no result that existed. (AMB-187)
 - **More shared heat pumps in a study file.** `importRseeEnergy` and `importRseeZones` read several measured points for hot water and electric towel rails beside the radiators. `importRseeZones` also reads heat pumps with their tank among the heated rooms of two zones. They were refused before. It changes no result that existed. (AMB-228, AMB-231)
 - **Outlets with and without a technical assessment in one group of a study file.** Each keeps its own overrun coefficient. They were refused before. It changes no result that existed. (AMB-198)
 - **Ceiling fans in a study file** are read for DH and Cep. They were refused before. It changes no result that existed. (AMB-229)
@@ -40,6 +41,8 @@ Each version says what it changes in **calculated results** and in **declaration
 
 ### Declarations and interface
 
+- `closestToOfficialResults(study)` calculates Bbio and DH with the rules that official results seem to follow where they differ from the text. The published method stays the default. ([the list](docs/official-results.md))
+- The comfort profile `hypotheses:opaque-sun+bridge-sun+windows+fans` and the Bbio profile `hypotheses:windows-all-year+bridge-sun+air-between-storeys` are new.
 - A `CEILING_FAN_ENSEMBLE` may have `usage: 'COLLECTIVE_HOUSING'`, with `homes`: the number of flats whose fans and rooms it declares together.
 - `partOfTanks` of a water heater says that its tanks also serve another group or zone. `tanksPerHome` is then the part of this one, and need not add up to whole tanks.
 - `ecs.performance` of a `SHARED_AIR_OUTDOOR_WATER` heat pump can have the kind `MEASURED_CELLS`.

@@ -185,7 +185,8 @@ describe('flats with the same equipment', () => {
     expect(taps(shared('<delta_lvc>0<', '<delta_lvc>1<')).secondary.heatedPipeLength).toBeCloseTo(7.5, 12)
     const useful = importRseeSummer(replaced(replaced(row(2, 2), /<delta_lvc>0</g, '<delta_lvc>1<'), '<SU>0<', '<SU>230<'))
     expect(taps(useful).secondary.heatedPipeLength).toBeCloseTo(8.625, 12)
-    expect(codes(shared('<nb_lgt_gr_em_e>2<', '<nb_lgt_gr_em_e>1<').blockers)).toEqual(['HOT_WATER_VALUES'])
+    expect(codes(shared('<nb_lgt_gr_em_e>2<', '<nb_lgt_gr_em_e>1<').blockers)).toEqual([])
+    expect(codes(shared('<nb_lgt_gr_em_e>2<', '<nb_lgt_gr_em_e>1.5<').blockers)).toEqual(['HOT_WATER_VALUES'])
   })
 
   it('may have one flow all day, whatever the division by the number of flats leaves in the last digit', async () => {

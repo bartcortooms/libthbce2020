@@ -11,8 +11,8 @@ import type { ResidentialComposedEvaluationRequest as Request, ResidentialUnsupp
   from './method/authoring/residential-evaluation-types.js'
 import { authorResidentialBuilding, prepareResidentialBbio, requireScenario } from './method/authoring/residential-evaluation-house.js'
 import { prepareEvaluation, type EvaluationPlan } from './method/authoring/residential-composed-evaluation.js'
-import { isBbioComparisonProfile, unknownBbioProfile, type BbioComparisonProfile, type BbioProfile } from './method/simulation/bbio-comparison.js'
-import { isDhComparisonProfile, unknownComfortProfile, type ComfortProfile } from './method/simulation/dh-comparison.js'
+import { CLOSEST_BBIO_PROFILE, isBbioComparisonProfile, unknownBbioProfile, type BbioComparisonProfile, type BbioProfile } from './method/simulation/bbio-comparison.js'
+import { CLOSEST_COMFORT_PROFILE, isDhComparisonProfile, unknownComfortProfile, type ComfortProfile } from './method/simulation/dh-comparison.js'
 import { NO_FANS_WITH_GROUND_COOLING } from './method/core/generation/ground-cooling.js'
 import { kilogramsPerKilogram } from './method/utils/units.js'
 import { HouseInputError, type InputIssue, invalid, issues, guarded, snapshot, requireKeys, rejectAuthoring } from './input.js'
@@ -222,7 +222,7 @@ export function withComfortProfile(study: Study, profile: ComfortProfile): Study
 }
 
 /**
- * Change one or two rules of Bbio, to see how much depends on them. Any profile but 'published' uses our own hypotheses,
+ * Change one or more rules of Bbio, to see how much depends on them. Any profile but 'published' uses our own hypotheses,
  * which are not in the published method and prove nothing about any other tool. DH and Cep keep their calculation.
  */
 export function withBbioProfile(study: Study, profile: BbioProfile): Study {
@@ -238,6 +238,16 @@ export function withBbioProfile(study: Study, profile: BbioProfile): Study {
     ? undefined : { derived: study.derived, provenance: study.provenance }
   const request = structuredClone(state.request)
   return guarded(() => prepareHouse({ ...request, bbio: chooseBbioRule(request.bbio, profile) }, study.climate, information))
+}
+
+/**
+ * The same study with the rules that bring Bbio and DH closest to the study files we compared, as far as we know them.
+ * It is a guess about those results, made of our own hypotheses. The published method stays the reference. Cep and Cep,nr change only
+ * through the cooling that a high DH adds. A study without equipment has no DH, so only its Bbio changes.
+ */
+export function closestToOfficialResults(study: Study): Study {
+  const bbio = withBbioProfile(study, CLOSEST_BBIO_PROFILE)
+  return planOf(bbio).kind === 'house' ? withComfortProfile(bbio, CLOSEST_COMFORT_PROFILE) : bbio
 }
 
 function chooseBbioRule<Bbio extends { comparisonProfile?: BbioComparisonProfile }>(bbio: Bbio | undefined, profile: BbioProfile): Bbio {

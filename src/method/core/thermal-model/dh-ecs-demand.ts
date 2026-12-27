@@ -40,6 +40,8 @@ export interface EcsOutletsOfHomes extends EcsOutlets {
 export interface MeanHomeEcsEmitter extends EcsEmitterOwner {
   readonly kind: 'MEAN_HOME_ECS_EMITTER';
   readonly outlets: readonly EcsOutletsOfHomes[];
+  /** The homes of the group, when the numbers on its outlets add up to another: a home can have several. By default their sum (AMB-187). */
+  readonly groupHomes?: number;
 }
 export type DhMiEcsDemandEmitter = FullShareEcsEmitter | MeanHomeEcsEmitter;
 
@@ -155,12 +157,13 @@ const AREA_SHARE_TOLERANCE = 1e-4;
  * mean home draws the sum of their weeks divided by the number of homes (AMB-187). With `served`, only the outlets with these
  * places in the list count, still divided by all homes: the part of one of several water heaters (AMB-193).
  */
-function meanWeekOf({ usage, groupArea, outlets }: MeanHomeEcsEmitter, served?: readonly number[]) {
+function meanWeekOf({ usage, groupArea, outlets, groupHomes }: MeanHomeEcsEmitter, served?: readonly number[]) {
   if (!Array.isArray(outlets) || !outlets.length ||
       outlets.some(({ homes, areaShare }) => !Number.isInteger(homes) || homes < 1 || !Number.isFinite(areaShare) || areaShare <= 0)) {
     throw new Error('A mean home needs its kinds of outlets, each with a number of homes and a positive part of the floor.');
   }
-  const homes = outlets.reduce((sum, item) => sum + item.homes, 0), whole = outlets.reduce((sum, item) => sum + item.areaShare, 0);
+  if (groupHomes !== undefined && (!Number.isInteger(groupHomes) || groupHomes < 1)) throw new Error('The number of homes of the group must be a positive whole number.');
+  const homes = groupHomes ?? outlets.reduce((sum, item) => sum + item.homes, 0), whole = outlets.reduce((sum, item) => sum + item.areaShare, 0);
   if (Math.abs(whole - 1) > AREA_SHARE_TOLERANCE) throw new Error('The parts of the floor of all outlets must add up to 1 (Annexe III Eq. 1673).');
   const counted = served === undefined ? outlets : outlets.filter((_, place) => served.includes(place));
   if (!counted.length) throw new Error('A water heater must serve at least one kind of outlets of the mean home.');

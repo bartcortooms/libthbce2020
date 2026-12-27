@@ -59,7 +59,7 @@ const refusals = {
       'Ce fichier contient une seule heure calculée, pas une maison.',
       'This file holds one calculated hour, not a house.'
     ),
-  large: () => L('Ce fichier dépasse 2 Mio, la taille maximale.', 'This file exceeds the 2 MiB limit.'),
+  large: () => L('Ce fichier dépasse 20 Mio, la taille maximale.', 'This file exceeds the 20 MiB limit.'),
   setting: () =>
     L(
       'Ce fichier de l’Atelier contient un réglage que cette version ne connaît pas.',
