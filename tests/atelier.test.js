@@ -2225,7 +2225,7 @@ describe('What a study asks and what stops its figures', () => {
       'Fans and pumps'
     ])
     expect([hasLift(declaration), hasCarPark(declaration)]).toEqual([true, false])
-    const parked = structuredClone(declaration)
+    const parked = globalThis.structuredClone(declaration)
     parked.installation.house.thc.installedUses.parkingLighting = 'CAR_PARK'
     expect(hasCarPark(parked)).toBe(true)
     expect(reasonsFor(opened(withLift.replace('<Netage>3<', '<Netage>1<')), 'cep')[0].long).toMatch(

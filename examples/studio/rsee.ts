@@ -1,6 +1,6 @@
 // Open a study exported by an RE2020 tool (RSEE, XML). The file is read on this device, one
 // house of it becomes a declaration, and the import report says what was kept.
-import { flatsOf, inTwoParts } from './home-words.ts'
+import { flatsOf, hasLift, inTwoParts } from './home-words.ts'
 import {
   bioclimaticDeclaration,
   exportRsee,
@@ -522,10 +522,15 @@ function drawnFor(study: OpenedStudy, fig: Figure) {
     L(` Les kWh de l’image sont ceux ${each}`, ` The kWh of the picture are those ${each}`) +
     (flats === undefined
       ? '.'
-      : L(
-          ', avec sa part de l’éclairage des halls et des escaliers.',
-          ', with its share of the light of halls and stairs.'
-        ))
+      : hasLift(study.equipment.declaration)
+        ? L(
+            ', avec sa part de l’ascenseur et de l’éclairage des halls et des escaliers.',
+            ', with its share of the lift and of the light of halls and stairs.'
+          )
+        : L(
+            ', avec sa part de l’éclairage des halls et des escaliers.',
+            ', with its share of the light of halls and stairs.'
+          ))
   )
 }
 /** Said beside the figures of a study when they are not those of one home. `drawn` is whether a picture of ours stands there. */
