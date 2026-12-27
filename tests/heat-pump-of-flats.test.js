@@ -4,7 +4,8 @@ import { compile, compileDeclaration, declaration, exampleGroundSource, exampleH
 import { calculateSharedAirWaterHeatPumpHour, prepareSharedAirWaterHeatPump, sampleSharedEcsFullLoadPoint } from '../dist/method/core/generation/shared-air-water-heat-pump.js'
 import { homesOnHeatPumpIssue, prepareHomesOnHeatPump } from '../dist/method/simulation/homes-on-heat-pump.js'
 import { prepareResidentialSharedHpStorageHour } from '../dist/method/simulation/residential-shared-hp-storage-hour.js'
-import { flatsOf } from './flats-fixture.js'
+import { calculateSharedBoilersHour, partOfBoilerHour, prepareSharedNaturalGasCondensingBoiler } from '../dist/method/core/generation/shared-natural-gas-condensing-boiler.js'
+import { addBoilerBehind, flatsOf } from './flats-fixture.js'
 import { tankByHand } from './tank-by-hand.js'
 
 const near = (found, wanted, name, precision = 1e-9) => expect(Math.abs(found - wanted), name).toBeLessThanOrEqual(precision * Math.max(1, Math.abs(wanted)))
@@ -163,6 +164,19 @@ describe('the part of a home in an hour', () => {
     const total = parts.ecs + parts.heating, ofMachine = path => path.startsWith('.ecs.') || path === '.electricity.ecsEnergy' ? parts.ecs
       : path.startsWith('.heating.') || path === '.electricity.heatingEnergy' ? parts.heating : path === '.commonIdleAuxiliaryEnergy' ? parts.area : total
     expect(wrongly(home.machine, hour.machine, ofMachine)).toEqual([])
+  })
+  it('is taken of every energy of the boiler behind it', () => {
+    const house = declaration(compile(exampleHouse('air-water'), climate)), pump = pumpOf(house)
+    addBoilerBehind(pump)
+    const boiler = prepareSharedNaturalGasCondensingBoiler(pump.system.boilerBackup.generator), { generatorId, generationId, groupId } = boiler, owner = { generatorId, generationId, groupId }
+    const rested = { suppliedEnergy: 0, waterTemperatureC: 20, runtimeRatio: 0 }, asks = { requestedEnergyIncludingCarry: 3000, waterTemperatureC: 50 }
+    const whole = calculateSharedBoilersHour(boiler, { ...owner, endHour: 1, heatingEnabled: true, ecsEnabled: true, ambientTemperatureC: 20, ecs: asks, heating: asks, previous: { ...owner, endHour: 0, ecs: rested, heating: rested } })
+    // Eq. 2362: its own heat for the rooms goes by floor area. Its power is not used.
+    const ofBoiler = path => path.startsWith('.ecs.') ? parts.ecs : path.startsWith('.heating.') ? parts.heating : path === '.componentAmbientEnergy' ? parts.area : parts.ecs + parts.heating
+    const share = (hour, change = {}) => wrongly(given => partOfBoilerHour(given, parts), { ...hour, ...change }, ofBoiler).filter(([path]) => !/Power$|[sS]tate\.|availableHeatingFraction|correctedEfficiencies|loadingRatio|availableEnergy|maximumEnergy/.test(path))
+    expect(share(whole)).toEqual([])
+    expect(share(whole, { fanWh: 3 })).toEqual([['.fanWh', 1]])
+    expect(share(whole, { ecs: { ...whole.ecs, pilot: { gasWh: 3 } } })).toEqual([['.ecs.pilot.gasWh', 1]])
   })
   it('would be missed in a new field with another name', () => {
     expect(wrongly(home.backup, { ...hour.heatingBackup, fanWh: 3 }, () => parts.heating)).toEqual([['.fanWh', 1]])

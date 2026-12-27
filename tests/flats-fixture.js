@@ -49,6 +49,20 @@ export function flatsOf (house, count) {
 export const boilerIn = ({ installation }) => installation.components.find(({ kind }) => kind === 'NATURAL_GAS_CONDENSING_COMBI_BOILER')
 export const pumpIn = ({ installation }) => installation.components.find(({ kind }) => kind === 'SHARED_AIR_WATER_HEAT_PUMP')
 
+const certified = valuePercentPCS => ({ status: 'CERTIFIED', valuePercentPCS, source: 'test' }), measured = value => ({ status: 'MEASURED', value, source: 'test' })
+/** A gas boiler of 20 kW, or `count` of them, behind the heat pump: it warms the upper half of the tank, and the rooms. */
+export function addBoilerBehind (pump, count = 1) {
+  const { generationId, groupId } = pump.system.heatPump, storage = { ...pump.system.storage }, generatorId = 'boiler', source = 'test', basis = 'REFERENCE_EQUIPMENT'
+  delete storage.source
+  delete storage.basis
+  const location = storage.position.kind === 'HEATED_VOLUME' ? 'HEATED_VOLUME' : 'UNHEATED'
+  pump.system.boilerBackup = { heatingPriority: { heatPump: 1, backup: 2 }, generator: { kind: 'NATURAL_GAS_CONDENSING_BOILER', technology: 'CONDENSING', fuel: 'NATURAL_GAS',
+    service: 'HEATING_AND_ECS', count, location, wallLossCategory: 2, generatorId, generationId, groupId, productId: 'test', source, basis, nominalPower: 20000, intermediatePower: 6000,
+    nominalEfficiency: certified(87), intermediateEfficiency: certified(95), standbyLoss: measured(200), standbyAuxiliary: measured(10), intermediateAuxiliary: measured(40), nominalAuxiliary: measured(90) } }
+  pump.system.storage = { ...storage, kind: 'INDIRECT_SHARED_HP_ECS_TANK_WITH_BOILER_BACKUP', productionType: 1, backup: { kind: 'TANK_BACKUP_BY_BOILER', generatorId, zone: 3, sensorZone: 4,
+    chargeExchanger: { kind: 'SOURCE_CONVENTIONAL_6V', relativeHeight: 0 }, programming: 'PERMANENT', hysteresis: { status: 'SOURCE_DEFAULT_2K' }, heatedFraction: { status: 'SOURCE_DEFAULT_HALF' }, source, basis } }
+}
+
 /**
  * Two zones of flats, from one house: air crosses the flats of the first and not those of the second. `sizes` makes the flats of a zone
  * larger, with the same radiators. `outletsOf` finds the hot water outlets, whose area then grows too. `change` gets the study and its number.

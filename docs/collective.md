@@ -186,6 +186,30 @@ The pipes and the loop have the same fields as [with a boiler](#one-boiler-for-t
 
 It can also serve [two zones](#for-two-zones), as a boiler does. Describe the heat pump, its tanks and its electric backup in the same words in both studies, with the flats of both zones as `system.homes`.
 
+### With a gas boiler behind it
+
+A gas boiler can give what the heat pump cannot, for the tank and for the rooms. The tank names it as its second heater, and `system.boilerBackup` describes it. This works for a house too.
+
+```js
+const { generationId, groupId } = system.heatPump
+system.boilerBackup = {
+  heatingPriority: { heatPump: 1, backup: 2 }, // the heat pump first
+  // The fields of the boiler of a NATURAL_GAS_CONDENSING_COMBI_BOILER. `count` equal boilers have the powers of one.
+  generator: { ...boiler, generatorId: 'boiler', generationId, groupId, count: 1, location: 'HEATED_VOLUME' }
+}
+Object.assign(system.storage, {
+  kind: 'INDIRECT_SHARED_HP_ECS_TANK_WITH_BOILER_BACKUP', productionType: 1,
+  backup: {
+    kind: 'TANK_BACKUP_BY_BOILER', generatorId: 'boiler', zone: 3, sensorZone: 4,
+    chargeExchanger: { kind: 'SOURCE_CONVENTIONAL_6V', relativeHeight: 0.2 },
+    programming: 'PERMANENT', hysteresis: { status: 'SOURCE_DEFAULT_2K' },
+    heatedFraction: { status: 'SOURCE_DEFAULT_HALF' }, source: 'plan', basis: 'ACTUAL_DECLARATION'
+  }
+})
+```
+
+Zone 1 is the bottom of the tank and zone 4 its top. This boiler warms the upper half. The hours have its gas in `gasWh`, and its heat for the tank in `storage.backupChargeWh`. The periods have `boilerBackup`, with its heat, losses and electricity, and `boilerBackupGas`. All are for one flat. [AMB-227](choices-equipment.md) names the equations, the doubts with their size, and what is refused.
+
 ## Solar panels
 
 Panels on the roof serve the whole building. Describe them as they are, and give the number of flats as `homes`:
