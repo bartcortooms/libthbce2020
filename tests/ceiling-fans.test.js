@@ -8,6 +8,7 @@ import { refusal as unavailable } from '../examples/studio/equipment.ts'
 import { declare, defaults } from '../examples/studio/model.ts'
 import { scenarioTime } from '../dist/method/core/calendar/conventional-calendar.js'
 import { prepareDhCeilingFanEnsemble } from '../dist/method/core/thermal-model/dh-ceiling-fan-ensemble.js'
+import { flatsOf, pumpIn } from './flats-fixture.js'
 
 const source = 'invented', kelvin = celsius => celsius + 273.15
 
@@ -197,4 +198,54 @@ describe('a year with fans in several rooms', () => {
     expect(six[1]).toBeLessThan(none[1])
     expect(six[2]).toBeGreaterThan(0)
   }, 60000)
+})
+
+describe('the fans of flats (AMB-229)', () => {
+  const climate = climateOf(exampleHouse('electric'))
+  const fanIn = ({ installation }) => installation.components.find(({ kind }) => kind === 'CEILING_FAN_ENSEMBLE').fan
+  /** `homes` flats like this house. Each has a fan in its living room, or two flats share three fans in their living rooms. */
+  function flats (homes, kind = 'electric', change = () => {}) {
+    const study = flatsOf(declaration(compile(withFans(exampleHouse(kind), ensemble({ day })), climate)), homes), fan = fanIn(study), [type] = fan.types, [living] = type.servedRooms
+    fan.homes = homes
+    type.count = homes
+    type.servedRooms = Array.from({ length: homes }, (_, i) => ({ ...living, id: `living-${i}` }))
+    change(fan, study)
+    return compileDeclaration(study, climate)
+  }
+  const dhOf = async study => (await simulate(study, { indicators: ['dh'] })).dh.value
+
+  it('gives three flats the DH and Cep of one', async () => {
+    const bare = compileDeclaration(flatsOf(declaration(compile(exampleHouse('electric'), climate)), 3), climate)
+    const [one, three, without] = await Promise.all([flats(1), flats(3), bare].map(study => simulate(study, { indicators: ['dh', 'cep'] })))
+    expect([one.dh, one.cep, three.dh, three.cep].map(({ status }) => status)).toEqual(Array(4).fill('computed'))
+    expect(three.dh.value).toBeCloseTo(one.dh.value, 6)
+    expect(three.cep.value).toBeCloseTo(one.cep.value, 8)
+    expect(three.dh.value).toBeLessThan(without.dh.value)
+  }, 60000)
+
+  it('calculates another number of fans than of flats, and a heat pump for all of them', async () => {
+    const [two, three] = await Promise.all([2, 3].map(count => dhOf(flats(2, 'electric', ({ types: [type] }) => { type.count = count }))))
+    expect(three).toBeLessThan(two)
+    const shared = flats(3, 'air-water', (_, study) => {
+      const pump = pumpIn(study)
+      Object.assign(pump.system, { homes: 3, tanks: 3 })
+      pump.system.heatPump.heating.identicalMachines = 3
+      delete pump.start.thc.connected.storage
+    })
+    expect(await dhOf(shared)).toBeCloseTo(await dhOf(flats(1, 'air-water')), 3)
+  }, 60000)
+
+  it.each([
+    ['another number of homes', fan => { fan.homes = 2 }, /This zone has 3 homes/],
+    ['no number of homes', fan => { delete fan.homes }, /number of flats/],
+    ['the usage of a house', fan => { fan.usage = fan.types[0].usage = 'INDIVIDUAL_HOUSE'; delete fan.homes; fan.types[0].count = fan.types[0].servedRooms.length = 1 }, /usage/],
+    // Table 257: living rooms with fans must stay below 54 % of a flat, where a house has 60 %.
+    ['rooms of 55 % of the area', (fan, study) => { for (const room of fan.types[0].servedRooms) room.area = 0.55 * study.building.zones[0].groups[0].area / 3; fan.types[0].count = 12 }, /p\. 997/]
+  ])('refuses %s', async (_, change, message) => {
+    const { dh, cep } = await simulate(flats(3, 'electric', change), { indicators: ['dh', 'cep'] })
+    for (const found of [dh, cep]) {
+      expect(found.status).toBe('unsupported')
+      expect(found.reasons[0].message).toMatch(message)
+    }
+  })
 })

@@ -27,12 +27,14 @@ Each version says what it changes in **calculated results** and in **declaration
 - **The exchange area of the two-week storage in a study file** follows its class, as the Th-Bat rules say, when the file writes another one beside it. The number in the file was used before. DH of such a study is lower when that number is the daily area, because the storage then did nothing. (AMB-099)
 - **Several measured points for the hot water of a heat pump** that also heats the rooms, up to the whole table. It took one point or all 35 before. It changes no result that existed. ([the guide](docs/collective.md#several-measured-points), part of [#326](https://github.com/bartcortooms/libthbce2020/issues/326))
 - **DH of groups that share tanks behind a hot water loop in a study file.** It was refused when the part of a group was no whole number of tanks. It changes no result that existed. (AMB-231)
+- **Ceiling fans in flats** are calculated in DH and Cep. The library refused them before. It changes no result that existed. (AMB-229)
 - Bbio, DH and Cep take less time, with the same results.
 
 ### Declarations and interface
 
 - `ecs.performance` of a `SHARED_AIR_OUTDOOR_WATER` heat pump can have the kind `MEASURED_CELLS`.
 - `partOfTanks` of a water heater says that its tanks also serve another group or zone. `tanksPerHome` is then the part of this one, and need not add up to whole tanks.
+- A `CEILING_FAN_ENSEMBLE` may have `usage: 'COLLECTIVE_HOUSING'`, with `homes`: the number of flats whose fans and rooms it declares together.
 - `simulateGroups` and `exampleGroups` are new. The hours of DH have `otherGroups` and the heat account has the line `other-groups`, in such a zone only.
 - A `SHARED_AIR_WATER_HEAT_PUMP` can have `system.homes` and `system.tanks`, and may leave out `start.thc.connected.storage`. An unknown field in its `system` is now refused. It was ignored before.
 - The `system` of a `SHARED_AIR_WATER_HEAT_PUMP` can have a `boilerBackup`, and its tank the kind `INDIRECT_SHARED_HP_ECS_TANK_WITH_BOILER_BACKUP`. The months and the year then have `boilerBackup` and `boilerBackupGas`.

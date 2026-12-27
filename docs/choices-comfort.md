@@ -219,6 +219,10 @@ A home can have [ventilation that only blows air in](ventilation.md#air-that-is-
   - *How many rooms.* The rooms with fans must cover less than 60 % of the floor area by day and less than 40 % by night (Table 257 and p. 997). The tests use the area after the limit of 15 m² per fan and print « < », so exactly 40 % is refused. The specification reads both points otherwise, in [`which-share-is-tested` and `fans-in-every-occupied-room`](../spec/components/ceiling-fans.yaml).
   - *One fan per room.* The declaration needs at least as many fans as rooms, since only rooms in which fans are installed count (p. 996).
   - *Which houses.* §8.32 asks for a group without air conditioning in that calculation (p. 993) and says nothing on heating or hot water. Fans in several rooms are therefore admitted wherever a single fan is. A house with a pellet or log stove, a towel radiator beside panels, a cooled heat pump that also makes hot water, or a heat pump that only heats a floor still has no fans at all. That is a limit of this library, not of the text.
+- **AMB-229 · Fans of flats** (§8.32.3.2.3, Table 257 and pp. 989–997). The method describes the fans of a whole group. This library calculates the mean flat (AMB-180), so the fans of all flats and their rooms are declared together, with `homes`, the number of flats. The mean flat has an equal part of their electricity and heat.
+  - The share of the floor area with fans and the speed of the air are those of the group. They do not change when the group is divided by its flats, and a flat need not have a whole number of fans.
+  - Table 257 gives flats 54 % of the area by day and 36 % at night, where a house has 60 and 40 %. The tests of p. 997 use them.
+  - The test cases of the specification for a group of flats are calculated whole and as one of three flats.
 
 ## Annual energy and hot water
 
