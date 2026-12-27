@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { compileDeclaration, importRsee, importRseeSummer, simulate, siteOf, teachingClimate } from 'libthbce2020'
 import { calculateDhThermalBridgeRadiationByGroup } from '../dist/method/core/solar/thermal-bridge-radiation.js'
+import { calculateExteriorInletFlow } from '../dist/method/core/ventilation/exterior-inlet.js'
 import { syntheticRsee } from './rsee-fixture.js'
 
 const xml = syntheticRsee({ buildings: [{ exact: true, summer: true }] })
@@ -46,9 +47,79 @@ describe('reading what DH depends on from a study file', () => {
     expect(tank(1)).toMatchObject({ standingLossStatus: 'JUSTIFIED', standingLossCoefficient: 3 })
   })
 
+  it('reads self-regulating air inlets with their two modules (AMB-200)', async () => {
+    const regulating = (...second) => { let i = 0; return xml.replace(/<Type_entree_air>0<\/Type_entree_air><Module>(\d+)<\/Module>/g, (_, module) =>
+      `<Type_entree_air>1</Type_entree_air><Module>0</Module><Delta_P1_AR>${second[2] ?? 20}</Delta_P1_AR><Delta_P2_AR>100</Delta_P2_AR><Module_1>${module}</Module_1><Module_2>${second[i++]}</Module_2>`) }
+    const found = importRseeSummer(regulating(10, 14)), inlets = component(found.declaration, 'ventilation').airInlets
+    // 20 + 30 and 10 + 14 m³/h.
+    expect(inlets).toMatchObject({ kind: 'pressure-regulating-exterior', module: 50, highPressureModule: 24, lowerThresholdPa: 20, upperThresholdPa: 100, reverseFlowFactor: 1 })
+    // Eq. 141 with Cd = 0.68 and 1.2 kg/m³: 0.9994 m³/h at 20 Pa for each unit of a module, and √5 times that at 100 Pa.
+    const flow = pressure => calculateExteriorInletFlow({ ...inlets, zoneHeight: 2.5 }, pressure), unit = 0.68 * Math.sqrt(2 / 1.2) * 1e-4 * Math.sqrt(10) * 3600
+    expect(flow(20)).toBeCloseTo(50 * unit, 10)
+    expect(flow(60)).toBeCloseTo((50 + 24 * Math.sqrt(5)) / 2 * unit, 10)
+    // With M′ = M and no regulation below any pressure that occurs, such inlets are fixed ones.
+    const [regulated, plain] = [await run(importRseeSummer(regulating(20, 30, 90)).declaration), await run(declaration)]
+    expect(regulated.dh.status).toBe('computed')
+    expect(regulated.dh.value).toBeCloseTo(plain.dh.value, 10)
+    // 20 × √(20/100) = 8.94, so with 8 the flow would fall. And one fixed inlet beside a regulating one.
+    for (const refused of [regulating(8, 14), xml.replace('<Type_entree_air>0<', '<Type_entree_air>1<')]) {
+      expect(codes(importRseeSummer(refused).blockers)).toEqual(['AIR_INLET_TYPE'])
+    }
+  }, 60000)
+
+  it('takes an unknown code of the annual inertia only beside the capacity of the sequential one (Eq. 316, AMB-209)', () => {
+    const coded = (cms, cma, annual = 2, sequential = 3) => importRseeSummer(xml.replace('<Cms_surf>0<', `<Cms_surf>${cms}<`).replace('<Cma_surf>300<', `<Cma_surf>${cma}<`)
+      .replace('<Type_Inertie_Annuelle>0<', `<Type_Inertie_Annuelle>${annual}<`).replace('<Type_Inertie_Sequentielle>3<', `<Type_Inertie_Sequentielle>${sequential}<`))
+    // Class 3 has 250 kJ/(K·m²) in Tableau 54.
+    const [known, unknown] = [coded(250, 250, 1), coded(250, 250)]
+    expect([codes(known.blockers), codes(unknown.blockers)]).toEqual([[], []])
+    expect(unknown.declaration).toEqual(known.declaration)
+    expect(codes(unknown.approximated)).toContain('ANNUAL_INERTIA_CODE')
+    expect(codes(known.approximated)).not.toContain('ANNUAL_INERTIA_CODE')
+    // Two capacities, two equal ones that are not those of the class, and another unknown code.
+    for (const other of [coded(250, 300), coded(300, 300), coded(250, 250, 3)]) expect(codes(other.blockers)).toEqual(['INERTIA_VALUES'])
+    expect(codes(coded(300, 300, 2, 0).blockers)).toEqual([])
+  })
+
+  it('takes that code too where the sequential class adds nothing to the daily capacity (Tableau 54, AMB-209)', () => {
+    // The daily capacity is entered: 165 kJ/(K·m²).
+    const coded = (sequential, capacity, annual = 2) => importRseeSummer(xml.replace('<Type_Inertie_Sequentielle>3<', `<Type_Inertie_Sequentielle>${sequential}<`)
+      .replace('<Cms_surf>0<', `<Cms_surf>${capacity}<`).replace('<Type_Inertie_Annuelle>0<', `<Type_Inertie_Annuelle>${annual}<`).replace('<Cma_surf>300<', `<Cma_surf>${capacity}<`))
+    for (const sequential of [1, 2]) {
+      const [known, unknown] = [coded(sequential, 165, 1), coded(sequential, 165)]
+      expect(unknown.blockers).toEqual([])
+      expect(unknown.declaration).toEqual(known.declaration)
+      expect(codes(unknown.approximated)).toContain('ANNUAL_INERTIA_CODE')
+      expect(codes(coded(sequential, 200).blockers)).toEqual(['INERTIA_VALUES'])
+    }
+  })
+
+  it('says when the exchange area is not that of the sequential class (Th-Bat rules, Tableaux 89 and 110)', () => {
+    const notes = (sequential, area, dailyCapacity = 165) => {
+      const { blockers, approximated } = importRseeSummer(xml.replace('<Type_Inertie_Sequentielle>3<', `<Type_Inertie_Sequentielle>${sequential}<`)
+        .replace('<Ams_surf>2<', `<Ams_surf>${area}<`).replace('<Cmq_surf>165<', `<Cmq_surf>${dailyCapacity}<`))
+      expect(blockers).toEqual([])
+      return codes(approximated).filter(code => code.startsWith('SEQUENTIAL_'))
+    }
+    // Light has 2 m²/m², medium 2.5 and heavy 3. The daily area is 2.5.
+    expect([notes(3, 2), notes(4, 2.5), notes(5, 3)]).toEqual([[], [], []])
+    expect(notes(3, 1.5)).toEqual(['SEQUENTIAL_AREA'])
+    expect([notes(3, 2.5), notes(5, 2.5)]).toEqual([['SEQUENTIAL_STORAGE_IDLE'], ['SEQUENTIAL_STORAGE_IDLE']])
+    // Without capacity beyond the daily one the area has no effect, and an entered capacity has no area of its class.
+    expect([notes(3, 2.5, 260), notes(2, 1)]).toEqual([[], []])
+  })
+
+  it('reads roller blinds worked by hand, as they are (AMB-210)', async () => {
+    const blinds = importRseeSummer(xml.replace('<Choix_PM_GPM>3<', '<Choix_PM_GPM>5<'))
+    expect(blinds.blockers).toEqual([])
+    const bays = blinds.declaration.building.envelope.windows.filter(bay => bay.pmType === 'store_enroulable')
+    expect(bays).not.toEqual([])
+    for (const bay of bays) expect(bay).toMatchObject({ gpmControl: 'manual', pmMotorized: false })
+    expect((await run(blinds.declaration)).dh.status).toBe('computed')
+  }, 60000)
+
   it('gives no study when the file leaves something open or the library cannot calculate it', () => {
     expect(blockedBy('<Choix_PM_GPM>2<', '<Choix_PM_GPM>1<')).toEqual(['AUTOMATIC_SETTINGS'])
-    expect(blockedBy('<Choix_PM_GPM>3<', '<Choix_PM_GPM>5<')).toEqual(['MANUAL_ROLLER_BLIND'])
     expect(blockedBy('<PM2>0<', '<PM2>1<')).toContain('PROTECTION')
     expect(blockedBy('<Has_Gestion_Auto_Ouverture>0<', '<Has_Gestion_Auto_Ouverture>1<')).toEqual(['AUTOMATIC_OPENING'])
     expect(blockedBy('<Type_Ventilation_Mecanique>0<', '<Type_Ventilation_Mecanique>1<')).toEqual(['VENTILATION_SYSTEM'])

@@ -30,6 +30,24 @@ describe('minimum flow on a running heating circuit · Table 95 and Eqs 854–86
     expect(row.groupPumpElectricity).toBeCloseTo(6, 12) // 24 W × (1/8)^(2/3) × 1 h
   })
 
+  it('gives the mean home the mean pump of homes that ask for unequal amounts of heat (Eq. 862, AMB-208)', () => {
+    // Two homes with 1.6 and 0.4 times the heat of their mean, so 0.2 and 0.05 m³/h beside a nominal 1 m³/h.
+    const pair = pumpControl => radiatorHour({ ...radiators(0), pumpControl, homeFlows: [1.6, 0.4] }, hour)
+    const each = (pumpControl, size) => radiatorHour({ ...radiators(0), pumpControl }, { ...hour, emitterWaterRequest: size * hour.emitterWaterRequest })
+    expect(pair('VARIABLE_CONSTANT_PRESSURE').groupPumpElectricity).toBeCloseTo(24 * (0.2 ** (2 / 3) + 0.05 ** (2 / 3)) / 2, 12)
+    // Reduced pressure: 0.5 × 0.2 + 0.5 × 0.2² = 0.12 and 0.5 × 0.05 + 0.5 × 0.05² = 0.02625.
+    expect(pair('VARIABLE_REDUCED_PRESSURE').groupPumpElectricity).toBeCloseTo(24 * (0.12 ** (2 / 3) + 0.02625 ** (2 / 3)) / 2, 12)
+    for (const control of ['VARIABLE_CONSTANT_PRESSURE', 'VARIABLE_REDUCED_PRESSURE', 'CONSTANT_SPEED']) {
+      const [large, small, mean] = [each(control, 1.6), each(control, 0.4), pair(control)]
+      for (const [name, value] of Object.entries(mean)) if (typeof value === 'number') expect(value, control + ' ' + name).toBeCloseTo((large[name] + small[name]) / 2, 9)
+    }
+  })
+
+  it('refuses unequal homes where their water differs in temperature, and ratios without a mean of 1', () => {
+    expect(() => radiatorHour({ ...radiators(0.5), homeFlows: [1.6, 0.4] }, hour)).toThrow(/without a residual flow/)
+    for (const homeFlows of [[1.6, 0.5], [2, 0], []]) expect(() => radiatorHour({ ...radiators(0), homeFlows }, hour)).toThrow(/mean of 1/)
+  })
+
   it('uses a larger minimum at light load and keeps the requested quantity distinct', () => {
     const row = radiatorHour(radiators(0.5), hour)
     expect(row.requiredFlowM3PerHour).toBeCloseTo(0.125, 12)

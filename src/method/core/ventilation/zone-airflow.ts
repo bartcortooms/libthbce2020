@@ -21,6 +21,7 @@ import {
   InfiltrationMechanicalTerms,
   permeabilityFlow,
   DEFECT_HEIGHT_CAP_NO_VERTICAL_TRANSFER_M,
+  DEFECT_HEIGHT_CAP_VERTICAL_TRANSFER_M,
   DEFECT_LOW_HEIGHT_FRACTION,
   DEFECT_HIGH_HEIGHT_FRACTION,
 } from './infiltration-calculator.js';
@@ -750,6 +751,14 @@ function locateRoot(balance: (pibPa: number) => number, low: number, high: numbe
   return [a, b];
 }
 
+/** The leaks and the inlets of a zone are counted from one zone height (§5.6.3.2.2 and §5.6.3.3.1). */
+function matchesInletHeight(heights: GroupInfiltrationGeometry['heights'] | undefined, zoneHeight: number): boolean {
+  if (!heights) return false;
+  const cap = heights.deltaPermeaVerticale === 1 ? DEFECT_HEIGHT_CAP_VERTICAL_TRANSFER_M : DEFECT_HEIGHT_CAP_NO_VERTICAL_TRANSFER_M;
+  const height = Math.min(zoneHeight, cap);
+  return heights.roof === height && heights.low === DEFECT_LOW_HEIGHT_FRACTION * height && heights.high === DEFECT_HIGH_HEIGHT_FRACTION * height;
+}
+
 /**
  * Eqs135–137,151,156/157,161,167–170. A single root preserves nonzero
  * group residuals, whose opposites are the inter-group Hall exchanges.
@@ -808,13 +817,9 @@ export function solveZoneAirflow(input: ZoneAirflowInput, comparison?: DhCompari
     }
   }
   if (airInlets !== 'none') {
-    const cappedHeight = Math.min(getRawValue(airInlets.zoneHeight), DEFECT_HEIGHT_CAP_NO_VERTICAL_TRANSFER_M);
-    if (input.groups.some(group => {
-      const heights = group?.geometry?.heights;
-      return !heights || heights.deltaPermeaVerticale !== 0 || heights.roof !== cappedHeight ||
-        heights.low !== DEFECT_LOW_HEIGHT_FRACTION * cappedHeight || heights.high !== DEFECT_HIGH_HEIGHT_FRACTION * cappedHeight;
-    })) {
-      throw new Error('Exterior inlet zoneHeight must match residential leakage geometry with no vertical transfer.');
+    const zoneHeight = getRawValue(airInlets.zoneHeight);
+    if (input.groups.some(group => !matchesInletHeight(group?.geometry?.heights, zoneHeight))) {
+      throw new Error('Exterior inlet zoneHeight must match the heights of the residential leakage geometry.');
     }
   }
   requireZoneMoistAir(input.externalAir, 'external');
@@ -953,7 +958,8 @@ export function solveZoneAirflow(input: ZoneAirflowInput, comparison?: DhCompari
     // A single inlet declaration is evaluated as four quarter shares below.
     const inlets = airInlets === 'none' || ownInlets?.kind === 'none' || ownRegulatingInlets?.kind === 'none'
       ? [] : defects.filter(defect => defect.id !== 'roof').map(defect => {
-      const heightM = FIXED_INLET_HEIGHT_FRACTION * h.roof;
+      // P. 149: one height without air between storeys, and otherwise a quarter and three quarters, as for the leaks (p. 152).
+      const heightM = h.deltaPermeaVerticale === 1 ? defect.height : FIXED_INLET_HEIGHT_FRACTION * h.roof;
       const neutralPressure = 0.5 * defect.cp * rhoExt * wind * wind - GRAVITY * heightM * (rhoExt - rhoInt);
       if ((fixedCoefficients !== undefined || regulatingCoefficients !== undefined) && !Number.isFinite(neutralPressure)) {
         throw new Error('Grouped exterior inlet neutral pressure is not finitely representable.');

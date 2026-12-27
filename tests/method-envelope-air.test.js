@@ -57,6 +57,14 @@ describe('infiltration (AIII §5.6, pp. 143–154)', () => {
     expect(air.resolveDefectHeights(1, 5)).toMatchObject({ low: 0.75, high: 2.25, roof: 3 })
   })
 
+  it('counts up to 15 m in a dwelling from 3 m, only under our own hypothesis (pp. 146, 149 and 152)', () => {
+    const heights = zone => air.resolveDefectHeights(2, zone, 'OWN_HYPOTHESIS:AIR_BETWEEN_STOREYS')
+    expect(heights(2.8)).toEqual(air.resolveDefectHeights(2, 2.8))
+    expect(heights(3)).toMatchObject({ deltaPermeaVerticale: 1, low: 0.75, high: 2.25, roof: 3 })
+    expect(heights(10)).toMatchObject({ deltaPermeaVerticale: 1, low: 2.5, high: 7.5, roof: 10 })
+    expect(heights(24)).toMatchObject({ low: 3.75, high: 11.25, roof: 15 })
+  })
+
   it('counts a surface within 30° of the vertical as a façade and a flatter one as a roof', () => {
     expect([90, 75, 61, 59, 30, 0].map(tilt => air.classifyLossSurface(tilt, 'surface'))).toEqual(['facade', 'facade', 'facade', 'roof', 'roof', 'roof'])
   })
@@ -227,6 +235,28 @@ describe('shutters and blinds of a dwelling (AIII §5.9, pp. 180–218)', () => 
     expect([hot(true, 5000, 0).rprotUnoccupiedShare, hot(false, 5000, 0).rprotUnoccupiedShare]).toEqual([0.8, 0.7])
     // Not hot the day before: the ordinary summer column.
     expect(hot(true, 5000, 0, true, 26).rprotUnoccupiedShare).toBe(0.2)
+  })
+
+  it('does so for a roller blind too, with 50 % at night and the wind of eqs. 192 and 193 (Th-D)', () => {
+    const blind = (pmMotorized, etpLux, ioccGpm, { wind = 3, storeIsExterior = true, day = 27, adaptiveComfortPeriod = true } = {}) => computeDhManualShutterRprot({
+      mode: 'TH_D', usage: 1, pmType: 'store_enroulable', gpmControl: 'manual', pmMotorized, hasSecondPM: false, etpLux, ioccGpm, saisonGpm: 'summer', adaptiveComfortPeriod,
+      previousDayMaxOperativeC: day, storeIsExterior, windSpeedMs: wind })
+    // Figure 38 after a hot day: fully down at 30 klux with a motor and at 40 without. Table 34 raises the start to 80 and 70 %.
+    expect(blind(true, 6000, 1).rprotOccupiedShare).toBeCloseTo(0.8 + 0.2 * 6 / 30, 12)
+    expect(blind(false, 6000, 1).rprotOccupiedShare).toBeCloseTo(0.7 + 0.3 * 6 / 40, 12)
+    expect([blind(true, 6000, 0).rprotUnoccupiedShare, blind(false, 6000, 0).rprotUnoccupiedShare]).toEqual([0.8, 0.7])
+    // At night 50 %, more than the 10 and 20 % of Figure 38.
+    expect(blind(false, 0, 1)).toMatchObject({ rprotOccupiedShare: 0.5, rprotUnoccupiedShare: 0.5, rprot: 0.5 })
+    expect(blind(false, 0, -1).rprot).toBe(0.5)
+    // Outside the adaptive period, or after a cooler day, Figure 38 alone.
+    expect(blind(false, 0, 1, { adaptiveComfortPeriod: false })).toMatchObject({ rprotOccupiedShare: 0.1, rprotUnoccupiedShare: 0.2 })
+    expect(blind(false, 6000, 1, { day: 26 }).rprotOccupiedShare).toBeCloseTo(0.15 + 0.85 * 6 / 60, 12)
+    // From 10 m/s people at home raise it, when it hangs outside.
+    expect([blind(true, 6000, 1, { wind: 10 }).rprot, blind(true, 6000, 1, { wind: 9.99 }).rprot > 0]).toEqual([0, true])
+    expect(blind(true, 6000, 1, { wind: 10, storeIsExterior: false }).rprot).toBe(blind(true, 6000, 1).rprot)
+    expect(blind(true, 6000, 0, { wind: 10 }).rprot).toBe(0.8)
+    expect(() => blind(true, 6000, 1, { wind: Number.NaN })).toThrow(/wind/)
+    expect(() => blind(true, 6000, 1, { storeIsExterior: null })).toThrow(/Prot_ext/)
   })
 })
 

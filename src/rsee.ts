@@ -8,6 +8,7 @@
 // remembers what was read. What the import of a file did not read is then either known and
 // unused, with a reason, or reported as unrecognised. Do not reach into a node's children here.
 import { inclinedBayU } from './method/core/building/inclined-bay-u.js'
+import { carryVenetian, venetianControl, workedByHand } from './rsee-venetian.js'
 import { createStandardCollectiveDwellingInfo } from './method/core/internal-gains/collective-scenario.js'
 import { squareMeters } from './method/utils/units.js'
 import { climateZoneFor, type BioclimaticDeclaration } from './house.js'
@@ -53,6 +54,8 @@ export interface RseeInventory {
 }
 
 /** What the exporting tool itself computed for the same building, as displayed in the file. */
+export interface RseeZoneResults { /** Zone/Index in the file. */ readonly index?: string, readonly dh?: number, readonly dhMax?: number }
+
 export interface RseeFileResults {
   readonly referenceSurfaceM2?: number
   readonly bbio?: number
@@ -60,6 +63,8 @@ export interface RseeFileResults {
   /** Summer discomfort in °C·h, of the one group of the building. Absent when the file prints several groups. */
   readonly dh?: number
   readonly dhMax?: number
+  /** The same of each zone, in the order of the file, when the building has several with one group each. */
+  readonly zones?: readonly RseeZoneResults[]
   /** Primary energy in kWhep per m² of reference surface, and its non-renewable part. */
   readonly cep?: number
   readonly cepMax?: number
@@ -73,7 +78,7 @@ export interface RseeFileResults {
     readonly heatingKWhM2?: readonly number[], readonly coolingKWhM2?: readonly number[],
     readonly lightingKWhM2?: readonly number[], readonly bbio?: readonly number[]
   }
-  /** Winter loss coefficients of the zone in W/K, when the file prints them. */
+  /** Winter loss coefficients of the one zone in W/K, when the file prints them. */
   readonly lossesWK?: { readonly opaque?: number, readonly bays?: number, readonly bridges?: number,
     readonly ventilation?: number, readonly infiltration?: number }
 }
@@ -108,7 +113,7 @@ export interface RseeImport {
 }
 
 /**
- * Settings of the controller of automatically managed shutters and roller blinds (Annexe III
+ * Settings of the controller of automatically managed shutters and blinds (Annexe III
  * §5.9.2, Tableau 33). The method gives them no conventional value: they describe the installed device.
  */
 export interface RseeAutomaticProtection {
@@ -118,7 +123,7 @@ export interface RseeAutomaticProtection {
   tophLimHighC: number
   /** Toph-1limb_auto: operative temperature of the previous hour, in °C, below which the cool columns apply. */
   tophLimLowC: number
-  /** Vventlim_auto: wind speed, in m/s, from which an exterior roller blind is raised. Shutters have no wind rule. */
+  /** Vventlim_auto: wind speed, in m/s, from which an exterior roller or Venetian blind is raised. Shutters have no wind rule. */
   vventlimAutoMs?: number
 }
 
@@ -281,15 +286,17 @@ function describe(ledger: Ledger, building: XmlNode, position: number): RseeBuil
   const zones = zonesOf(ledger, building)
   const groups = zones.flatMap(zone => groupsOf(ledger, zone))
   const usages = zones.map(zone => optionalOf(ledger, zone, 'Usage') ?? NaN)
-  const dwellings = zones.reduce((sum, zone) => sum + (optionalOf(ledger, zone, 'NB_logement') ?? 0), 0)
+  const homes = zones.map(zone => optionalOf(ledger, zone, 'NB_logement') ?? 0), dwellings = homes.reduce((sum, count) => sum + count, 0)
   const shabM2 = groups.reduce((sum, group) => sum + (optionalOf(ledger, group, 'SHAB') ?? 0), 0)
   const label = 'Building ' + (position + 1)
   const refusal: RseeBuilding['refusal'] =
     usages.some(usage => usage !== 1 && usage !== 2) ? { code: 'NOT_A_HOUSE', message: label + ' has usage ' + usages.join(', ') +
       '. Only housing is imported: single-family houses (usage 1) and flats (usage 2).' }
-      : zones.length !== 1 ? { code: 'SEVERAL_ZONES', message: label + ' has ' + zones.length + ' zones. One zone is imported.' }
-        : groups.length !== 1 ? { code: 'SEVERAL_GROUPS', message: label + ' has ' + groups.length + ' thermal groups. One group is imported.' }
-          : !Number.isInteger(dwellings) || dwellings < 1 ? { code: 'INVALID_FILE', message: label +
+      : zones.length !== 1 && !(zones.length === 2 && usages.every(usage => usage === 2)) ? { code: 'SEVERAL_ZONES', message: label + ' has ' + zones.length +
+        ' zones. One zone is imported, or two zones of flats.' }
+        : zones.some(zone => groupsOf(ledger, zone).length !== 1) ? { code: 'SEVERAL_GROUPS', message: label + ' has ' + groups.length + ' thermal groups' +
+          (zones.length > 1 ? ' in ' + zones.length + ' zones' : '') + '. One group is imported in each zone.' }
+          : homes.some(count => !Number.isInteger(count) || count < 1) ? { code: 'INVALID_FILE', message: label +
             ' does not say how many dwellings it has (Zone/NB_logement), which its occupancy depends on.' }
             : undefined
   return { position, usages, zones: zones.length, groups: groups.length, dwellings, shabM2,
@@ -352,18 +359,19 @@ function sameBuilding(collection: XmlNode | undefined, name: string, index: stri
 /** Cep, Cep,nr and DH as printed. DH belongs to a group: with several there is no single figure for the building. */
 function otherFigures(output: Output, index: string | undefined): RseeFileResults {
   const energy = sameBuilding(output.c, 'Sortie_Batiment_C', index), summer = sameBuilding(output.d, 'Sortie_Batiment_D', index)
-  const groups = outputChildren(summer && outputChild(summer, 'Sortie_Zone_D_Collection'), 'Sortie_Zone_D')
-    .flatMap(zone => outputChildren(outputChild(zone, 'Sortie_Groupe_D_Collection'), 'Sortie_Groupe_D'))
-  const group = groups.length === 1 ? groups[0] : undefined
+  const printed = outputChildren(summer && outputChild(summer, 'Sortie_Zone_D_Collection'), 'Sortie_Zone_D')
+  const groups = printed.map(zone => outputChildren(outputChild(zone, 'Sortie_Groupe_D_Collection'), 'Sortie_Groupe_D'))
+  const comfortOf = (group: XmlNode) => defined({ dh: plain(group, 'O_NbDegresHeures'), dhMax: plain(group, 'O_NbDegresHeures_max') })
+  const alone = groups.flat().length === 1 ? comfortOf(groups.flat()[0]!) : {}
   return defined({
-    dh: group && plain(group, 'O_NbDegresHeures'), dhMax: group && plain(group, 'O_NbDegresHeures_max'),
+    ...alone, zones: groups.length > 1 && groups.every(own => own.length === 1) ? groups.map(([group], i) => defined({ index: outputText(printed[i]!, 'Index'), ...comfortOf(group!) })) : undefined,
     cep: energy && plain(energy, 'O_Cep_annuel'), cepMax: energy && plain(energy, 'O_Cep_Max'),
     cepNr: energy && plain(energy, 'O_Cep_nr_annuel'), cepNrMax: energy && plain(energy, 'O_Cep_nr_Max')
   })
 }
 
 function results(output: Output, node: XmlNode): RseeFileResults {
-  const zone = outputChildren(outputChild(node, 'Sortie_Zone_B_Collection'), 'Sortie_Zone_B')[0]
+  const printed = outputChildren(outputChild(node, 'Sortie_Zone_B_Collection'), 'Sortie_Zone_B'), zone = printed.length === 1 ? printed[0] : undefined
   const months = defined({ heatingKWhM2: monthly(node, 'O_B_Ch_mois'), coolingKWhM2: monthly(node, 'O_B_Fr_mois'),
     lightingKWhM2: monthly(node, 'O_B_Ecl_mois'), bbio: monthly(node, 'O_Bbio_pts_mois') })
   const losses = zone ? defined({ opaque: plain(zone, 'H_Th_op'), bays: plain(zone, 'Hg_es_hiver'),
@@ -444,24 +452,19 @@ export function importRsee(xml: string, options: RseeImportOptions = {}): RseeIm
 }
 
 function importBuilding(source: Source, ledger: Ledger, summary: RseeBuilding, options: RseeImportOptions = {}): RseeImport {
-  const { position, dwellings } = summary, count = source.buildings.length
+  const { position, dwellings } = summary, count = source.buildings.length, flats = summary.usages[0] === 2
   const mapped = new Notes(), approximated = new Notes(), dropped = new Notes(), defaults = new Notes()
   const supplied = options.automaticProtection
   if (supplied !== undefined && !controller(supplied.eclimAutoLux, supplied.tophLimHighC, supplied.tophLimLowC, supplied.vventlimAutoMs)) {
     throw new RangeError('automaticProtection needs an illuminance of 0 lux or more, two finite temperature limits with the high one not below the low one and, when given, a wind speed of 0 m/s or more.')
   }
   const node = source.buildings[position]!
-  const zone = zonesOf(ledger, node)[0]!
-  const group = groupsOf(ledger, zone)[0]!
   const number = (item: XmlNode, name: string, where: string) => numberOf(ledger, item, name, where)
   const optional = (item: XmlNode, name: string) => optionalOf(ledger, item, name)
-  const choice = (item: XmlNode, name: string, allowed: readonly number[], where?: string) => choiceOf(ledger, item, name, allowed, where)
   const child = (item: XmlNode, name: string) => ledger.child(item, name)
   const childrenOf = (item: XmlNode | undefined, name: string) => ledger.children(item, name)
   const textOf = (item: XmlNode, name: string) => ledger.text(item, name)
   const id = options.id ?? 'rsee-building-' + (position + 1)
-  const groupId = id + '-group', zoneId = id + '-zone'
-  const G = 'Groupe'
 
   // Site. The file gives a department and an altitude class, nothing else.
   const departmentCode = department(ledger, source.simulation)
@@ -479,53 +482,6 @@ function importBuilding(source: Source, ledger: Ledger, summary: RseeBuilding, o
     defaults.add('COORDINATES', 'No coordinates in the file. Used ' + station[1] + '°, ' + station[2] + '° (' + station[0] + ', the station of zone ' +
       climateZone + ') and UTC+1. They place the sun of a teaching climate only.')
   }
-
-  // Zone and group.
-  const shab = number(group, 'SHAB', G)
-  if (!(shab > 0)) refuse('UNSUPPORTED_ELEMENT', 'Groupe/SHAB must be positive.')
-  const volume = number(group, 'V', G)
-  const inertiaClass = number(child(group, 'Inertie') ?? group, 'Type_Inertie_Quotidienne', 'Inertie')
-  if (!Number.isInteger(inertiaClass) || inertiaClass < 0 || inertiaClass > 5) {
-    refuse('UNSUPPORTED_ELEMENT', 'Inertie/Type_Inertie_Quotidienne ' + inertiaClass + ' is outside 0…5.')
-  }
-  const inertia = child(group, 'Inertie')!
-  const permeability = child(group, 'Permeabilite') ?? group
-  const enteredQ4 = number(permeability, 'Q4PaSurf', 'Permeabilite')
-  // Annexe III §5.6.3.3.3: a permeability measured by sampling is multiplied by 1.2. The flag reads
-  // the other way round: 0 is a measurement by sampling, 1 a measurement on the building itself.
-  const sampled = choice(permeability, 'id_echantillonnage_permea', [0, 1]) === 0
-  const q4 = sampled ? enteredQ4 * 1.2 : enteredQ4
-  const hygieneFlow = number(group, 'Qv_occ_BBIO', G)
-  const httf = number(group, 'Httf', G)
-  const zoneHeight = number(zone, 'Hauteur_Zone', 'Zone')
-  const zoneBase = optional(zone, 'Hauteur') ?? 0
-  const cooled = choice(group, 'Is_Climatise', [0, 1]) === 1
-  // Tableau 22 fixes a single-family house as through-ventilated in winter, and leaves flats to the project.
-  const flats = summary.usages[0] === 2, crossing = choice(zone, 'Is_Traversant', [0, 1], flats ? 'Zone' : undefined)
-  if (flats && crossing === undefined) refuse('INVALID_FILE', 'Zone/Is_Traversant is not 0 or 1. Flats need it (Annexe III Tableau 22).')
-  const airing = flats ? airingOf(ledger, group) : undefined
-  const winterTraversant = !flats || crossing === 1, pressureHeightBand = windBandOf(zoneBase, zoneHeight, winterTraversant)
-  if (!flats && crossing === 0) {
-    approximated.add('WINTER_TRAVERSANCE', 'The file declares the zone as not through-ventilated in winter. The method fixes a single-family house as through-ventilated (Annexe III Tableau 22), which is what the declaration carries.')
-  }
-  if (sampled) {
-    mapped.add('PERMEABILITY_SAMPLING', 'Airtightness measured by sampling: the entered Q4Pa-surf of ' + enteredQ4 +
-      ' m³/(h·m²) is multiplied by 1.2, as the method does (Annexe III §5.6.3.3.3).')
-  }
-  mapped.add('GROUP', 'Habitable area ' + shab + ' m², volume ' + volume + ' m³, daily inertia ' +
-    (inertiaClass === 0 ? 'entered as Amq/Cmq' : 'class ' + inertiaClass) + ', airtightness Q4Pa-surf ' + Number(q4.toFixed(4)) +
-    ' m³/(h·m²), conventional hygiene airflow ' + hygieneFlow + ' m³/h, opening height ' + httf + ' m, zone height ' + zoneHeight + ' m.')
-  if (dwellings > 1) {
-    mapped.add('SEVERAL_DWELLINGS', dwellings + ' homes described together, as one zone and one group. They are calculated together: the results are those of the whole, not of one home. ' +
-      'Occupancy follows from the number of homes and their mean area, ' + Number((shab / dwellings).toFixed(1)) + ' m² (Annexe III ' +
-      (flats ? 'Eqs. 33 to 36, with a tenth of the area for circulation' : 'Eq. 32') + ').', dwellings)
-  }
-  if (flats) {
-    mapped.add('FLATS', 'Collective housing. Whether its homes have openings on several sides is taken from the file, because the method does not fix it for flats: ' +
-      (crossing ? 'yes' : 'no') + ' for the air leaks in winter (Annexe III Tableau 22) and ' + (airing ? 'yes' : 'no') + ' for airing through the windows (Tableau 43).')
-  }
-  if (zoneBase !== 0) mapped.add('ZONE_BASE_HEIGHT', 'Height of the zone above ground (Zone/Hauteur ' + zoneBase +
-    ' m). It only counts in the choice of the wind pressure, by the height of the middle of the zone (Annexe III Tableau 23, AMB-196). For the rest it is a common offset with no effect on a single group.')
 
   // Unheated spaces: a static reduction factor b on the surfaces which face them.
   const buffers = new Map<number, number>()
@@ -549,6 +505,174 @@ function importBuilding(source: Source, ledger: Ledger, summary: RseeBuilding, o
     if (b === undefined) refuse('INVALID_FILE', where + ' names buffer space ' + index + ', which the building does not declare.')
     return { id: index, b }
   }
+
+  const envelope: Envelope = { walls: [], windows: [], floors: [], roofs: [], linearThermalBridges: [], pointThermalBridges: [],
+    windExposure: 'average' } as unknown as Envelope
+  const origin = 'RSEE thermal input, engine version ' + source.version + ', building ' + (position + 1) + ' of ' + count
+  const zones = importZones(zonesOf(ledger, node), { ledger, mapped, approximated, dropped, supplied, bufferOf, envelope, flats, origin, id })
+
+  dropped.add('BBIO_CEILING', 'The Bbio ceiling is not recomputed. The file\'s own Bbio_max is shown when present.')
+  dropped.add('LIFE_CYCLE', 'The project administration and the life-cycle (carbon) part of the study. They lie outside the thermal input and are not examined.')
+
+  const initial = options.initial ?? initialDefault
+  if (!options.initial) {
+    defaults.add('INITIAL_STATE', 'No starting state in the file. The thermal mass starts at ' + initial.massC + ' °C and the indoor air holds ' +
+      initial.humidityKgPerKg * 1000 + ' g of water per kg, at the end of hour zero.')
+  }
+
+  const building = {
+    id: id + '-part', name: id,
+    location: { climateZone, altitude, latitude: site.latitude, longitude: site.longitude, timeZone, department: departmentCode },
+    noiseZone: { kind: 'per-bay' },
+    regulatoryReferenceSurface: { value: zones.reduce((sum, { shab }) => sum + shab, 0), basis: 'SHAB', scope: { kind: 'whole-building' },
+      provenance: { source: origin, sourceField: 'Groupe/SHAB' } },
+    zones: zones.map(({ zone }) => zone), envelope
+  } as unknown as Building
+
+  const declaration: BioclimaticDeclaration = {
+    id, building,
+    assumptions: [
+      { inputPath: 'building', basis: 'SOURCE_DECLARATION', source: origin,
+        description: 'Envelope, group and site operands read from the study file. See the import report for what was approximated or dropped.' },
+      { inputPath: 'building.location', basis: 'CALLER_ASSUMPTION',
+        source: options.site ? 'Coordinates supplied to the importer' : 'Importer default: conventional station of the climate zone',
+        description: 'Latitude, longitude and time zone are not in the study file. Altitude is the correction height of the file\'s altitude class.' },
+      ...(approximated.has('AUTOMATIC_SETTINGS_SUPPLIED') ? [{ inputPath: 'building.envelope.windows', basis: 'CALLER_ASSUMPTION',
+        source: 'Controller settings supplied to the importer',
+        description: 'Illuminance and temperature limits of automatically managed protections. The study file does not hold them and the method gives them no conventional value.' }] : []),
+      { inputPath: 'bbio.initialization.fixed.mass', basis: 'CALLER_ASSUMPTION',
+        source: options.initial ? 'Starting state supplied to the importer' : 'Importer default', description: 'Initial Th-B condition at the end of hour zero.' },
+      ...zones.map((_, i) => ({ inputPath: `bbio.initialHumidity[${i}].humidity`, basis: 'CALLER_ASSUMPTION',
+        source: options.initial ? 'Starting state supplied to the importer' : 'Importer default', description: 'Initial Th-B condition at the end of hour zero.' }))
+    ],
+    bbio: { initialization: { mode: 'fixed', fixed: { air: 'setpoint', mass: initial.massC } },
+      initialHumidity: zones.map(({ groupId }) => ({ groupId, endHour: 0, humidity: initial.humidityKgPerKg })) }
+  } as unknown as BioclimaticDeclaration
+
+  const fileResults = resultsOf(source.results, textOf(node, 'Index'), position)
+  // Everything of this building's thermal input which the import above did not ask for.
+  const { unrecognised, coverage } = ledger.audit(source.input, new Set(source.buildings.filter(item => item !== node)), { approximated, dropped }, flats)
+  const lists = { mapped: mapped.list(), approximated: approximated.list(), dropped: dropped.list(), defaults: defaults.list(), unrecognised }
+  return { declaration, report: { engineVersion: source.version, building: { position, of: count, dwellings, usage: flats ? 2 : 1 }, ...lists, coverage,
+    verdict: verdict(lists, { climateZone, altitudeM: altitude }), ...(fileResults ? { fileResults } : {}) } }
+}
+
+interface ZoneContext {
+  readonly ledger: Ledger, readonly mapped: Notes, readonly approximated: Notes, readonly dropped: Notes
+  readonly supplied: RseeAutomaticProtection | undefined
+  /** The unheated space that a surface faces. */
+  readonly bufferOf: (item: XmlNode, where: string) => { id: number, b: number } | undefined
+  /** Receives the surfaces of every zone. */
+  readonly envelope: Envelope
+  readonly flats: boolean
+  readonly origin: string
+  /** The identifiers of the zone start with it. */
+  readonly id: string
+}
+
+/** The one zone of a building, or its two zones of flats (AMB-197). Their surfaces go to the envelope of the building. */
+function importZones(nodes: readonly XmlNode[], context: ZoneContext) {
+  const { ledger, mapped, id } = context, several = nodes.length > 1
+  if (several) {
+    mapped.add('TWO_ZONES', 'The building is described as two zones. The Th-B calculation gives each its own temperatures, air and seasons, because nothing in it joins them (AMB-197). ' +
+      'Bbio of the building is the sum of their needs over the whole living area.')
+  }
+  const zones = nodes.map((node, i) => {
+    const own = { ...context, id: i === 0 ? id : id + '-' + (i + 1) }, group = groupsOf(ledger, node)[0]!
+    const zone = importZone(node, group, own, several ? 'Zone ' + (i + 1) + ': ' : '')
+    importSurfaces(group, zone.groupId, own)
+    return zone
+  })
+  if (several && zones[0]!.crossing === zones[1]!.crossing) {
+    refuse('SEVERAL_ZONES', 'Both zones have the same Zone/Is_Traversant. The method puts flats in two zones only when air can cross one and not the other in winter (Annexe III pp. 69 and 143).')
+  }
+  return zones
+}
+
+/** One zone with its one group. `label` starts what the report says of it, and is empty for the only zone. */
+function importZone(zone: XmlNode, group: XmlNode, { ledger, mapped, approximated, flats, origin, id }: ZoneContext, label: string) {
+  const dwellings = optionalOf(ledger, zone, 'NB_logement')!
+  const number = (item: XmlNode, name: string, where: string) => numberOf(ledger, item, name, where)
+  const optional = (item: XmlNode, name: string) => optionalOf(ledger, item, name)
+  const choice = (item: XmlNode, name: string, allowed: readonly number[], where?: string) => choiceOf(ledger, item, name, allowed, where)
+  const child = (item: XmlNode, name: string) => ledger.child(item, name)
+  const groupId = id + '-group', zoneId = id + '-zone'
+  const G = 'Groupe'
+
+  const shab = number(group, 'SHAB', G)
+  if (!(shab > 0)) refuse('UNSUPPORTED_ELEMENT', 'Groupe/SHAB must be positive.')
+  const volume = number(group, 'V', G)
+  const inertiaClass = number(child(group, 'Inertie') ?? group, 'Type_Inertie_Quotidienne', 'Inertie')
+  if (!Number.isInteger(inertiaClass) || inertiaClass < 0 || inertiaClass > 5) {
+    refuse('UNSUPPORTED_ELEMENT', 'Inertie/Type_Inertie_Quotidienne ' + inertiaClass + ' is outside 0…5.')
+  }
+  const inertia = child(group, 'Inertie')!
+  const permeability = child(group, 'Permeabilite') ?? group
+  const enteredQ4 = number(permeability, 'Q4PaSurf', 'Permeabilite')
+  // Annexe III §5.6.3.3.3: a permeability measured by sampling is multiplied by 1.2. The flag reads
+  // the other way round: 0 is a measurement by sampling, 1 a measurement on the building itself.
+  const sampled = choice(permeability, 'id_echantillonnage_permea', [0, 1]) === 0
+  const q4 = sampled ? enteredQ4 * 1.2 : enteredQ4
+  const hygieneFlow = number(group, 'Qv_occ_BBIO', G)
+  const httf = number(group, 'Httf', G)
+  if (!(httf >= 0 && httf <= 15)) refuse('UNSUPPORTED_ELEMENT', 'Groupe/Httf is ' + httf + ' m. The height of the open windows goes from 0 to 15 m (Annexe III §5.13.3.2.3, p. 257).')
+  const zoneHeight = number(zone, 'Hauteur_Zone', 'Zone')
+  const zoneBase = optional(zone, 'Hauteur') ?? 0
+  const cooled = choice(group, 'Is_Climatise', [0, 1]) === 1
+  // Tableau 22 fixes a single-family house as through-ventilated in winter, and leaves flats to the project.
+  const crossing = choice(zone, 'Is_Traversant', [0, 1], flats ? 'Zone' : undefined)
+  if (flats && crossing === undefined) refuse('INVALID_FILE', 'Zone/Is_Traversant is not 0 or 1. Flats need it (Annexe III Tableau 22).')
+  const airing = flats ? airingOf(ledger, group) : undefined
+  // §5.6.3.1.3: air crosses a zone of flats in winter when it can cross them in summer and there is a gap under their inner doors.
+  if (crossing === 1 && airing === false) refuse('INVALID_FILE', 'Zone/Is_Traversant is 1 and Groupe/Delta_trav_surv is 0. Air cannot cross these flats in winter and not in summer (Annexe III §5.6.3.1.3, p. 143).')
+  const winterTraversant = !flats || crossing === 1, pressureHeightBand = windBandOf(zoneBase, zoneHeight, winterTraversant)
+  if (!flats && crossing === 0) {
+    approximated.add('WINTER_TRAVERSANCE', 'The file declares the zone as not through-ventilated in winter. The method fixes a single-family house as through-ventilated (Annexe III Tableau 22), which is what the declaration carries.')
+  }
+  if (sampled) {
+    mapped.append('PERMEABILITY_SAMPLING', label + 'Airtightness measured by sampling: the entered Q4Pa-surf of ' + enteredQ4 +
+      ' m³/(h·m²) is multiplied by 1.2, as the method does (Annexe III §5.6.3.3.3).')
+  }
+  mapped.append('GROUP', label + 'Habitable area ' + shab + ' m², volume ' + volume + ' m³, daily inertia ' +
+    (inertiaClass === 0 ? 'entered as Amq/Cmq' : 'class ' + inertiaClass) + ', airtightness Q4Pa-surf ' + Number(q4.toFixed(4)) +
+    ' m³/(h·m²), conventional hygiene airflow ' + hygieneFlow + ' m³/h, opening height ' + httf + ' m, zone height ' + zoneHeight + ' m.')
+  if (dwellings > 1) {
+    mapped.append('SEVERAL_DWELLINGS', label + dwellings + ' homes described together, as one zone and one group. They are calculated together: the results are those of the whole, not of one home. ' +
+      'Occupancy follows from the number of homes and their mean area, ' + Number((shab / dwellings).toFixed(1)) + ' m² (Annexe III ' +
+      (flats ? 'Eqs. 33 to 36, with a tenth of the area for circulation' : 'Eq. 32') + ').', dwellings)
+  }
+  if (flats) {
+    mapped.append('FLATS', label + 'Collective housing. Whether its homes have openings on several sides is taken from the file, because the method does not fix it for flats: ' +
+      (crossing ? 'yes' : 'no') + ' for the air leaks in winter (Annexe III Tableau 22) and ' + (airing ? 'yes' : 'no') + ' for airing through the windows (Tableau 43).')
+  }
+  if (zoneBase !== 0) mapped.append('ZONE_BASE_HEIGHT', label + 'Height of the zone above ground (Zone/Hauteur ' + zoneBase +
+    ' m). It only counts in the choice of the wind pressure, by the height of the middle of the zone (Annexe III Tableau 23, AMB-196). For the rest it is a common offset with no effect on a single group.')
+
+  // With one group, its area is that of the building.
+  const reference = label ? { regulatoryReferenceSurface: { value: shab, basis: 'SHAB', provenance: { source: origin, sourceField: 'Groupe/SHAB' } } } : {}
+  return { shab, groupId, crossing, zone: {
+    id: zoneId, name: dwellings > 1 ? 'Dwellings' : 'Dwelling', usage: flats ? 2 : 1, isHeated: true, isCooled: cooled, effectiveQ4PaSurf: q4,
+    infiltrationGeometry: { hZone: zoneHeight, pressureHeightBand, winterTraversant },
+    dwellingInfo: flats ? createStandardCollectiveDwellingInfo(squareMeters(shab), dwellings) : { numberOfDwellings: dwellings, averageDwellingArea: shab / dwellings },
+    groups: [{
+      id: groupId, name: dwellings > 1 ? 'Heated dwellings' : 'Heated dwelling', zoneId, area: shab, ...reference, volume, inertiaClass,
+      // The conventional dwelling setpoints of Th-B, as the compact declarations author them.
+      heatingSetpoint: 19, coolingSetpoint: 26, ...(airing === undefined ? {} : { surventilationTraversant: airing }),
+      ...(inertiaClass === 0 ? { customInertia: { Amq_surf: number(inertia, 'Amq_surf', 'Inertie'), Cmq_surf: number(inertia, 'Cmq_surf', 'Inertie') } } : {}),
+      openingStackHeight: { kind: 'OFFICIAL_INPUT_FILE', enteredHttf: httf },
+      residentialBbioVentilationSystems: [{ systemId: id + '-conventional', groupId, hygieneFlow }]
+    }]
+  } }
+}
+
+/** The walls, roofs, floors, bays and thermal bridges of a group. */
+function importSurfaces(group: XmlNode, groupId: string, { ledger, mapped, approximated, dropped, supplied, bufferOf, envelope, id }: ZoneContext) {
+  const number = (item: XmlNode, name: string, where: string) => numberOf(ledger, item, name, where)
+  const optional = (item: XmlNode, name: string) => optionalOf(ledger, item, name)
+  const choice = (item: XmlNode, name: string, allowed: readonly number[], where?: string) => choiceOf(ledger, item, name, allowed, where)
+  const child = (item: XmlNode, name: string) => ledger.child(item, name)
+  const childrenOf = (item: XmlNode | undefined, name: string) => ledger.children(item, name)
+  const textOf = (item: XmlNode, name: string) => ledger.text(item, name)
 
   /**
    * The masks of a surface. `sunlit` is false for a surface which receives no sun in the method (it
@@ -591,8 +715,6 @@ function importBuilding(source: Source, ledger: Ledger, summary: RseeBuilding, o
   }
 
   // Opaque surfaces: declared U, declared solar factors, orientation and tilt as written.
-  const envelope: Envelope = { walls: [], windows: [], floors: [], roofs: [], linearThermalBridges: [], pointThermalBridges: [],
-    windExposure: 'average' } as unknown as Envelope
   const surfaces = childrenOf(child(group, 'Paroi_opaque_Collection'), 'Paroi_Opaque')
   let buffered = 0
   surfaces.forEach((item, i) => {
@@ -626,7 +748,35 @@ function importBuilding(source: Source, ledger: Ledger, summary: RseeBuilding, o
 
   // Bays.
   const bays = childrenOf(child(group, 'Baie_Collection'), 'Baie')
-  let protectedBays = 0, automaticBays = 0, nearCount = 0, windows = 0
+  let protectedBays = 0, automaticBays = 0, venetianBays = 0, automaticVenetianBays = 0, nearCount = 0, windows = 0
+  const settingsSupplied = () => approximated.add('AUTOMATIC_SETTINGS_SUPPLIED', 'Automatically managed shutters or blinds: the file holds no controller settings. Those supplied to the importer are used: ' +
+    supplied!.eclimAutoLux + ' lux, ' + supplied!.tophLimHighC + ' °C and ' + supplied!.tophLimLowC + ' °C' + (supplied!.vventlimAutoMs === undefined ? '' : ', and ' + supplied!.vventlimAutoMs + ' m/s of wind for blinds outside') +
+    '. A Venetian blind does not use the temperatures.', 1)
+  const settingsMissing = () => approximated.add('AUTOMATIC_PROTECTION', 'Automatically managed shutters or blinds without usable controller settings: the method gives their limits for light, temperature and wind no conventional value (Annexe III Tableau 33) and the file does not hold them. Carried as manual motorised protections. Pass automaticProtection to compute them as automatic.', 1)
+  const ownMatrix = () => approximated.add('AUTOMATIC_MATRIX', 'Automatically managed shutters or blinds with their own closure matrix in the file: the conventional matrix of Annexe III Figure 44, or Figure 46 for a Venetian blind, is used instead.', 1)
+  /** A Venetian blind (AMB-211, AMB-212). `usable`: the window is vertical and the class of the passage of air is known. */
+  const venetian = (item: XmlNode, where: string, code: number, usable: boolean, { uValueWithPM, ...common }: { hasSecondPM: false, pmAirPassageClass: number, uValueWithPM: () => number }) => {
+    const exterior = choice(item, 'Prot_Ext', [0, 1], where) === 1
+    const light = code === workedByHand ? undefined : optional(item, 'Eclim_Auto'), wind = code === workedByHand ? undefined : optional(item, 'Vvent_Lim_Auto')
+    const clock = code === workedByHand ? undefined : choice(item, 'Type_Horl', [0, 1, 2])
+    const control = venetianControl({ eclimAutoLux: light ?? supplied?.eclimAutoLux, vventlimAutoMs: wind ?? supplied?.vventlimAutoMs }, clock,
+      clock === 2 ? daySchedule(textOf(item, 'M_Horl_Jour')) : undefined, exterior)
+    const carried = usable ? carryVenetian(code, control, name => textOf(item, name)) : { kind: 'NO_SLATS' as const }
+    if (!('slats' in carried)) {
+      // The whole blind is left out by this line, its tables with it.
+      for (const name of slatMatrices) textOf(item, name)
+      if (carried.kind === 'NO_SLATS') dropped.add('VENETIAN_SLATS', 'Venetian blinds whose tables of slats are missing, empty or impossible, or on a bay that is not vertical, where the method has no such blind (Annexe III p. 234). These bays are carried without protection.', 1)
+      else dropped.add('VENETIAN_BLIND', 'Automatic Venetian blinds whose slats follow the sun, without the settings of their control. The file holds no slats at 45° to carry them as worked by hand, so these windows have no blind and more sun enters. The cooling need comes out too high. Pass automaticProtection to compute them.', 1)
+      return {}
+    }
+    if (carried.kind === 'WAITS_BY_HAND') approximated.add('VENETIAN_SETTINGS', 'Automatic Venetian blinds without usable settings of their control: the method gives the limits for light and wind no conventional value (Annexe III Tableau 33) and the file does not hold them. Carried as blinds worked by hand, with slats at 45°. Pass automaticProtection to compute them as automatic.', 1)
+    if (carried.kind === 'AUTOMATIC') {
+      automaticVenetianBays++
+      if (light === undefined || (exterior && wind === undefined)) settingsSupplied()
+      if ((textOf(item, 'M_Rprot1_Auto_SV') ?? '').trim()) ownMatrix()
+    } else venetianBays++
+    return { pmType: 'store_venitien', ...carried.management, ...common, pmStoreIsExterior: exterior, uValueWithPM: uValueWithPM(), ...carried.slats }
+  }
   bays.forEach((item, i) => {
     const where = 'Baie[' + (i + 1) + ']'
     const read = (name: string) => number(item, name, where)
@@ -664,15 +814,15 @@ function importBuilding(source: Source, ledger: Ledger, summary: RseeBuilding, o
     nearMasks.push(...sides as never[])
     nearCount += nearMasks.length
 
-    // Mobile protection. Choix_PM_GPM: 0 none, 1–3 shutter, 4–6 roller blind, 7–9 Venetian blind;
-    // within each family automatic, manual, manual motorised (Annexe III §5.9.2, §5.9.3.2.5).
+    // Mobile protection. Choix_PM_GPM: 0 none, 1–3 shutter, 4–6 roller blind, both automatic, manual, manual motorised (Annexe III §5.9.2, §5.9.3.2.5).
+    // 7–9 Venetian blind: automatic with slats that follow the sun, manual, automatic with slats fixed at 45° (type-GPM-sv, p. 182).
     const protectionKind = read('Choix_PM_GPM')
     const airClass = read('Typo_Permea_PM')
     let protection = {}
     let suppliedSettings = false
-    if (protectionKind >= 7 && protectionKind <= 9) {
-      dropped.add('VENETIAN_BLIND', 'Venetian blinds: their slat optics are not in the file. These bays are carried without protection.', 1)
-    } else if (protectionKind >= 1 && protectionKind <= 6 && Number.isInteger(protectionKind) && Number.isInteger(airClass) && airClass >= 0 && airClass <= 4) {
+    if (protectionKind >= 7 && protectionKind <= 9) protection = venetian(item, where, protectionKind, beta === 90 && [0, 1, 2, 3, 4].includes(airClass), {
+      hasSecondPM: false, pmAirPassageClass: airClass, uValueWithPM: () => inclinedBayU(read('Uap_Vert'), read('Uap_Horiz'), beta) })
+    else if (protectionKind >= 1 && protectionKind <= 6 && Number.isInteger(protectionKind) && Number.isInteger(airClass) && airClass >= 0 && airClass <= 4) {
       const family = protectionKind <= 3 ? 'volet' : 'store_enroulable'
       const mode = (protectionKind - 1) % 3
       const exterior = choice(item, 'Prot_Ext', [0, 1], where) === 1
@@ -695,15 +845,14 @@ function importBuilding(source: Source, ledger: Ledger, summary: RseeBuilding, o
             gpmAutoController: { eclimAutoLux: settings.eclimAutoLux, tophLimHighC: settings.tophLimHighC, tophLimLowC: settings.tophLimLowC,
               ...(wind === undefined ? {} : { vventlimAutoMs: wind }) } }
           if ((textOf(item, 'M_Rprot1_Auto') ?? '').trim()) {
-            approximated.add('AUTOMATIC_MATRIX', 'Automatically managed shutters or blinds with their own closure matrix in the file: the conventional matrix of Annexe III Figure 44 is used instead.', 1)
+            ownMatrix()
           }
         } else {
-          approximated.add('AUTOMATIC_PROTECTION', 'Automatically managed shutters or blinds without usable controller settings: the method gives the illuminance and temperature limits no conventional value (Annexe III Tableau 33) and the file does not hold them. Carried as manual motorised protections. Pass automaticProtection to compute them as automatic.', 1)
+          settingsMissing()
         }
       }
       if (suppliedSettings) {
-        approximated.add('AUTOMATIC_SETTINGS_SUPPLIED', 'Automatically managed shutters or blinds: the file holds no controller settings. Those supplied to the importer are used: ' +
-          supplied!.eclimAutoLux + ' lux, ' + supplied!.tophLimHighC + ' °C and ' + supplied!.tophLimLowC + ' °C.', 1)
+        settingsSupplied()
       }
       protectedBays++
       protection = {
@@ -720,9 +869,6 @@ function importBuilding(source: Source, ledger: Ledger, summary: RseeBuilding, o
       dropped.add('UNKNOWN_PROTECTION', 'Mobile protections with an unrecognised type or air-passage class. These bays are carried without protection.', 1)
     }
     if (choice(item, 'PM2', [0, 1]) === 1) dropped.add('SECOND_PROTECTION', 'A second mobile protection on the same bay.', 1)
-    if (protectionKind >= 7 && slatMatrices.map(name => textOf(item, name)).some(text => /[1-9]/.test(text ?? ''))) {
-      dropped.add('SLAT_MATRICES', 'Angle-dependent solar and light matrices of the slats of Venetian blinds.', 1)
-    }
     const openable = choice(item, 'Baie_ouvrable', [0, 1], where) === 1
     const written = read('Rouv_Max'), openShare = openable ? openShareOf(ledger, approximated, item) ?? written : 0
     if (choice(item, 'Has_Gestion_Auto_Ouverture', [0, 1]) === 1) {
@@ -744,6 +890,8 @@ function importBuilding(source: Source, ledger: Ledger, summary: RseeBuilding, o
   mapped.add('BAYS', 'Bays with their area, orientation, tilt, U-value (Annexe III Eq. 207 between 30° and 60°), winter and summer solar factors, light transmission, openable share and noise class.', windows)
   if (protectedBays) mapped.add('PROTECTIONS', 'Shutters and roller blinds: closed U-value, solar factors, light transmission and air-passage class.', protectedBays)
   if (automaticBays) mapped.add('AUTOMATIC_PROTECTIONS', 'Automatic management of shutters and roller blinds: clock type, presence detector of the manual override and controller settings, with the conventional closure matrix of Annexe III Figure 44.', automaticBays)
+  if (automaticVenetianBays) mapped.add('AUTOMATIC_VENETIAN_BLINDS', 'Automatic Venetian blinds: closed U-value, air-passage class, clock and limits for light and wind with the closure matrix of Annexe III Figure 46, and the solar and light factors of slats that follow the sun or stand at 45° for Bbio and Cep, and of closed slats for DH (§5.9.3.4.3.1 and §5.10.3.6.2).', automaticVenetianBays)
+  if (venetianBays) mapped.add('VENETIAN_BLINDS', 'Venetian blinds worked by hand: closed U-value, air-passage class, and the solar and light factors of slats at 45° for Bbio and Cep and of closed slats for DH (Annexe III §5.10.3.6.2).', venetianBays)
   if (nearCount) mapped.add('NEAR_MASKS', 'Overhangs and side fins of the bays.', nearCount)
 
   // Linear thermal bridges.
@@ -773,63 +921,4 @@ function importBuilding(source: Source, ledger: Ledger, summary: RseeBuilding, o
     }
   })
   mapped.add('BRIDGES', 'Linear thermal bridges with their length, ψ, solar factors and, when given, orientation and tilt.', bridges.length)
-
-  dropped.add('BBIO_CEILING', 'The Bbio ceiling is not recomputed. The file\'s own Bbio_max is shown when present.')
-  dropped.add('LIFE_CYCLE', 'The project administration and the life-cycle (carbon) part of the study. They lie outside the thermal input and are not examined.')
-
-  const initial = options.initial ?? initialDefault
-  if (!options.initial) {
-    defaults.add('INITIAL_STATE', 'No starting state in the file. The thermal mass starts at ' + initial.massC + ' °C and the indoor air holds ' +
-      initial.humidityKgPerKg * 1000 + ' g of water per kg, at the end of hour zero.')
-  }
-
-  const origin = 'RSEE thermal input, engine version ' + source.version + ', building ' + (position + 1) + ' of ' + count
-  const building = {
-    id: id + '-part', name: id,
-    location: { climateZone, altitude, latitude: site.latitude, longitude: site.longitude, timeZone, department: departmentCode },
-    noiseZone: { kind: 'per-bay' },
-    regulatoryReferenceSurface: { value: shab, basis: 'SHAB', scope: { kind: 'whole-building' },
-      provenance: { source: origin, sourceField: 'Groupe/SHAB' } },
-    zones: [{
-      id: zoneId, name: dwellings > 1 ? 'Dwellings' : 'Dwelling', usage: flats ? 2 : 1, isHeated: true, isCooled: cooled, effectiveQ4PaSurf: q4,
-      infiltrationGeometry: { hZone: zoneHeight, pressureHeightBand, winterTraversant },
-      dwellingInfo: flats ? createStandardCollectiveDwellingInfo(squareMeters(shab), dwellings) : { numberOfDwellings: dwellings, averageDwellingArea: shab / dwellings },
-      groups: [{
-        id: groupId, name: dwellings > 1 ? 'Heated dwellings' : 'Heated dwelling', zoneId, area: shab, volume, inertiaClass,
-        // The conventional dwelling setpoints of Th-B, as the compact declarations author them.
-        heatingSetpoint: 19, coolingSetpoint: 26, ...(airing === undefined ? {} : { surventilationTraversant: airing }),
-        ...(inertiaClass === 0 ? { customInertia: { Amq_surf: number(inertia, 'Amq_surf', 'Inertie'), Cmq_surf: number(inertia, 'Cmq_surf', 'Inertie') } } : {}),
-        openingStackHeight: { kind: 'OFFICIAL_INPUT_FILE', enteredHttf: httf },
-        residentialBbioVentilationSystems: [{ systemId: id + '-conventional', groupId, hygieneFlow }]
-      }]
-    }],
-    envelope
-  } as unknown as Building
-
-  const declaration: BioclimaticDeclaration = {
-    id, building,
-    assumptions: [
-      { inputPath: 'building', basis: 'SOURCE_DECLARATION', source: origin,
-        description: 'Envelope, group and site operands read from the study file. See the import report for what was approximated or dropped.' },
-      { inputPath: 'building.location', basis: 'CALLER_ASSUMPTION',
-        source: options.site ? 'Coordinates supplied to the importer' : 'Importer default: conventional station of the climate zone',
-        description: 'Latitude, longitude and time zone are not in the study file. Altitude is the correction height of the file\'s altitude class.' },
-      ...(approximated.has('AUTOMATIC_SETTINGS_SUPPLIED') ? [{ inputPath: 'building.envelope.windows', basis: 'CALLER_ASSUMPTION',
-        source: 'Controller settings supplied to the importer',
-        description: 'Illuminance and temperature limits of automatically managed protections. The study file does not hold them and the method gives them no conventional value.' }] : []),
-      { inputPath: 'bbio.initialization.fixed.mass', basis: 'CALLER_ASSUMPTION',
-        source: options.initial ? 'Starting state supplied to the importer' : 'Importer default', description: 'Initial Th-B condition at the end of hour zero.' },
-      { inputPath: 'bbio.initialHumidity[0].humidity', basis: 'CALLER_ASSUMPTION',
-        source: options.initial ? 'Starting state supplied to the importer' : 'Importer default', description: 'Initial Th-B condition at the end of hour zero.' }
-    ],
-    bbio: { initialization: { mode: 'fixed', fixed: { air: 'setpoint', mass: initial.massC } },
-      initialHumidity: [{ groupId, endHour: 0, humidity: initial.humidityKgPerKg }] }
-  } as unknown as BioclimaticDeclaration
-
-  const fileResults = resultsOf(source.results, textOf(node, 'Index'), position)
-  // Everything of this building's thermal input which the import above did not ask for.
-  const { unrecognised, coverage } = ledger.audit(source.input, new Set(source.buildings.filter(item => item !== node)), { approximated, dropped }, flats)
-  const lists = { mapped: mapped.list(), approximated: approximated.list(), dropped: dropped.list(), defaults: defaults.list(), unrecognised }
-  return { declaration, report: { engineVersion: source.version, building: { position, of: count, dwellings, usage: flats ? 2 : 1 }, ...lists, coverage,
-    verdict: verdict(lists, { climateZone, altitudeM: altitude }), ...(fileResults ? { fileResults } : {}) } }
 }

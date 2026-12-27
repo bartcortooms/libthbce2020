@@ -68,6 +68,19 @@ export function twoWaterHeaters({ first = outdoor, second = outdoor } = {}) {
   const large = replaced(replaced(waterOf(1, second), '<Index>20<', '<Index>21<'), '<V_tot>180<', '<V_tot>270<'), small = replaced(waterOf(2, first), '<V_tot>180<', '<V_tot>150<')
   return replaced(xml, /<Generation><Index>20<.*?<\/Generation>/s, () => small + large)
 }
+const loopOf = (changes = {}) => `<Distribution_Intergroupe_ECS>${leaves({ Index: 1, Type_Reseau_Intergroupe_ECS: 1, l_vc_prim_bcl_e: 60, l_hvc_prim_bcl_e: 10, l_vc_prim_trac_e: 5, l_hvc_prim_trac_e: 5,
+  u_prim_e: 0.2, Is_Rechauf_Bcl_e: 0, type_gest_circ_e: 0, p_circ_prim_e: 40, Id_Gen: 20, ...changes })}</Distribution_Intergroupe_ECS>`
+/** Four flats of 100 m² on one loop and two shared tanks of 180 L, which gas heats outside the heated volume. */
+export function looped({ changes, outside = true, gas = outside } = {}) {
+  let xml = replaced(study(4, { usage: 2 }), '<Distribution_Intergroupe_Chaud_Collection>',
+    `<Distribution_Intergroupe_ECS_Collection>${loopOf(changes)}</Distribution_Intergroupe_ECS_Collection><Distribution_Intergroupe_Chaud_Collection>`)
+  xml = replaced(xml, /<delta_lvc>/g, '<Id_Dist_Primaire>1</Id_Dist_Primaire><delta_lvc>')
+  return replaced(xml, /<Generation><Index>20<.*?<\/Generation>/s, text => {
+    let own = replaced(text, '<nb_assembl>4<', '<nb_assembl>2<')
+    if (outside) own = replaced(own, '<Pos_Gen>1<', '<Pos_Gen>0<')
+    return gas ? replaced(own, /Source_Ballon_Base_Thermodynamique_Elec>/g, 'Source_Ballon_Base_Combustion>') : own
+  })
+}
 export const component = (declaration, id) => declaration.installation.components.find(item => item.id === id)
 export const run = declaration => simulate(compileDeclaration(declaration, teachingClimate(siteOf(declaration))), { indicators: ['dh', 'finalEnergy', 'cep', 'cepNr'], hours: 'all' })
 
@@ -107,6 +120,21 @@ export function cooled(count = 1, { bathrooms = true, apart = false, usage = 1 }
     machineBranches.map(cold).join('') + '</Distribution_Intergroupe_Froid_Collection>')
 }
 
+/** One emitter of a wood stove with a thermostat (Annexe III Tableaux 83, 85 and 88), on one level or two. */
+const stovePart = (index, share, energy, levels) => `<Emetteur>${leaves({ Index: index, Name: 'MARKER-stove', Is_emetteur_chaud: 1, Is_emetteur_froid: 0, Typologie_Emetteur_Chaud: 6, Pem_conv_ch: 0.5,
+  Classe_Variation_Spatiale_Chaud: 6, Nombre_niveaux_desservis: levels - 1, Delta_Temp_vs_ch: levels === 2 ? 1.4 : 0.9, Statut_Variation_Temporelle_Chaud: 3, Regulation_Poele_Ou_Insert: 0, Delta_Temp_vt_ch: 2,
+  Rat_s_ch: share, Rat_t_ch: energy })}<Distribution_Groupe_Chaud>${leaves({ Type_2nd: 0, Id_Dist_1re: 1 })}</Distribution_Groupe_Chaud></Emetteur>`
+/**
+ * A house of 100 m² with a wood stove of 6 kW: 50 m² of day rooms around it, 40 m² of other rooms where electric heaters give half the heat, and bathrooms of 10 m².
+ * `levels` are those that the file gives the stove in the day rooms and in the other rooms.
+ */
+export function withStove({ levels = [1, 1], machine = {}, homes = 1, water } = {}) {
+  const emitters = stovePart(1, 0.5, 1, levels[0]) + stovePart(2, 0.4, 0.5, levels[1]) + heater(3, 0.4, 2).replace('<Rat_t_ch>1<', '<Rat_t_ch>0.5<') + heater(4, 0.1, 3)
+  const stove = `<Generation>${leaves({ Index: 11, Id_Bat: 1, Pos_Gen: 1, Type_Priorite: 1, Idraccord_Reseau_Gen: 0, Type_Gestion_Chaud_Gen: 2 })}<Generateur_Collection><Generateur_Poele_Insert>` +
+    `${leaves({ Index: 1, Name: 'MARKER-stove', Rdim: 1, Pngen: 6, Eta_H_sys_N: 80, Pauxvent: 60, TypeCombustibleBois: 1, ...machine })}</Generateur_Poele_Insert></Generateur_Collection></Generation>`
+  return study(homes, { water, equipment: { emitters, generations: stove + heatersOf(12, 1, 4) + heatersOf(13, 1, 1), branches: branchOf(1, 11) + branchOf(2, 12) + branchOf(3, 13) } })
+}
+
 /** One gas condensing boiler in each home, for heating and hot water without a tank. Efficiencies on the lower heating value. */
 export const gasBoiler = { Generateur: 0, Ventilation: 1, Combustible_Gaz: 0, Id_Fou_Gen_1: 4, Pn_gen: 24, Valeur_Certifiee_Defaut_R_pn: 3, R_pn: 97.68, Pint: 7.2,
   Valeur_Certifiee_Defaut_R_Pint: 1, R_Pint: 107.67, Valeur_Mesuree_Defaut_Q_po_30: 1, Q_po_30: 40, Q_veille: 3, Valeur_Mesuree_Defaut_Q_aux_nom: 1, Q_aux_nom: 45, Is_Cogeneration: 0 }
@@ -125,4 +153,20 @@ export function heatedByGas(count = 1, { usage = 1, boiler = {}, apart = false, 
   xml = replaced(xml, /<d_int_2nd_e>/g, '<Id_Dist_Primaire>3</Id_Dist_Primaire><d_int_2nd_e>')
   return replaced(xml, '</Distribution_Intergroupe_Chaud_Collection>', '</Distribution_Intergroupe_Chaud_Collection><Distribution_Intergroupe_ECS_Collection><Distribution_Intergroupe_ECS>' +
     `${leaves({ Index: 3, Type_Reseau_Intergroupe_ECS: 0, l_vc_prim_bcl_e: 0, Id_Gen: 7 })}</Distribution_Intergroupe_ECS></Distribution_Intergroupe_ECS_Collection>`)
+}
+
+/** Flats of 100 m² with electric heaters and a water heater each, which the file ties to their taps. Without `crossed` they have openings on one side only. */
+export function tied(count, { crossed = true, ...options } = {}) {
+  let xml = replaced(study(count, { usage: 2, ...options }), /<delta_lvc>/g, '<Id_Dist_Primaire>1</Id_Dist_Primaire><delta_lvc>')
+  if (!crossed) xml = replaced(replaced(xml, '<Is_Traversant>1<', '<Is_Traversant>0<'), '<Delta_trav_surv>1<', '<Delta_trav_surv>0<')
+  return replaced(xml, '<Distribution_Intergroupe_Chaud_Collection>', '<Distribution_Intergroupe_ECS_Collection><Distribution_Intergroupe_ECS>' +
+    `${leaves({ Index: 1, Type_Reseau_Intergroupe_ECS: 0, Id_Gen: 20 })}</Distribution_Intergroupe_ECS></Distribution_Intergroupe_ECS_Collection><Distribution_Intergroupe_Chaud_Collection>`)
+}
+/** Two such files as one building with a zone from each. The generations and networks of the second get numbers of their own. */
+export function joined(first, second) {
+  const inside = (xml, name) => xml.match(new RegExp(`<${name}>(.*)</${name}>`, 's'))[1]
+  const own = replaced(second, /<Generation><Index>\d+<|<Distribution_Intergroupe_(?:Chaud|ECS)><Index>\d+<|<(?:Id_Gen|Id_Dist_1re|Id_Dist_Primaire)>\d+</g, text => text.replace(/\d+(?=<$)/, number => String(100 + Number(number))))
+  const collections = ['Generation_Collection', 'Distribution_Intergroupe_Chaud_Collection', 'Distribution_Intergroupe_ECS_Collection']
+  const xml = collections.reduce((text, name) => replaced(text, `</${name}>`, () => inside(own, name) + `</${name}>`), first)
+  return replaced(xml, '</Zone_Collection>', () => replaced(inside(own, 'Zone_Collection'), '<Zone><Index>1<', '<Zone><Index>2<') + '</Zone_Collection>')
 }

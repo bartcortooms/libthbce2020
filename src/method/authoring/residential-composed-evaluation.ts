@@ -17,6 +17,7 @@ import { convertResidentialCarrierCep, type CarrierCepConversion, type Residenti
 import { simulateResidentialDhInstallation, type ResidentialDhInstallationInput } from '../simulation/annual-dh.js';
 import { simulateResidentialThC, type ResidentialThCAnnualInput } from '../simulation/annual-thc.js';
 import { UsageType, type Building } from '../core/building/types.js';
+import { hasVenetianControl } from '../core/solar/shutter-support.js';
 import { buildingSiteIssue } from '../core/building/building.js';
 import { assessResidentialPlanarBridgeInputs, composedHeatingFloor } from './residential-later-cep-admission.js';
 import { admitResidentialCep, authorResidentialBuilding, prepareResidentialBbio, ConsumerInputError, evaluateResidentialBbio, evaluateResidentialLimits,
@@ -118,18 +119,25 @@ function requireComposedHome(building: Building, graph: InstallationGraphStage):
   requireEquipmentOfHome(building.zones[0].usage, graph.components);
 }
 
+/** The lifts count the flats of the whole building, which the calculation of the mean flat no longer has. */
+function requireLiftsOfBuilding({ zones: [zone] }: Building, uses: ResidentialThCAnnualInput['installedUses']): void {
+  const flats = uses?.lifts?.zones?.find?.(({ id }) => id === zone.id)?.numberOfDwellings;
+  requireInput(flats === undefined || flats === zone.dwellingInfo?.numberOfDwellings, 'INVALID_DECLARATION',
+    ['installation.house.thc.installedUses.lifts.zones', 'building.zones[0].dwellingInfo.numberOfDwellings'], 'The number of flats is the same in the lifts and in the zone.');
+}
+
 /** REQ-024: c45° B/C and e90° D Venetian products are independently declared. */
 function requireModeProtectionSupport(building: Building, mode: 'Th-C' | 'Th-D'): void {
   for (const [index, bay] of building.envelope.windows.entries()) {
     if (bay.pmType !== 'store_venitien') continue;
     const path = `building.envelope.windows[${index}]`;
-    requireInput(bay.gpmControl === 'manual' && bay.hasSecondPM === false && bay.inclination === 90,
+    requireInput(hasVenetianControl(bay) && bay.hasSecondPM === false && bay.inclination === 90,
       'UNSUPPORTED_RESIDENTIAL_SCOPE', [`${path}.gpmControl`, `${path}.hasSecondPM`, `${path}.inclination`],
-      `${mode} Venetian supports residential manual PM1 on a vertical bay, with explicit PM2 absence.`);
+      `${mode} Venetian is calculated for homes on a vertical bay, by hand or with a clock and the limits of its control, with explicit PM2 absence.`);
     requireInput(bay.baySolar?.exposure === 'EXTERIOR_AIR' && bay.nonSolarizedBuffer === undefined &&
       !building.solarizedBuffers?.some(buffer => buffer.interfaceIds.includes(bay.id)),
       'UNSUPPORTED_RESIDENTIAL_SCOPE', [`${path}.baySolar.exposure`, `${path}.nonSolarizedBuffer`, 'building.solarizedBuffers'],
-      `${mode} manual Venetian supports actual exterior-air bays; buffer-facing optics remain separate.`);
+      `${mode} Venetian supports actual exterior-air bays; buffer-facing optics remain separate.`);
     const productKey = mode === 'Th-C' ? 'manualVenetianOpticsThC' : 'manualVenetianOpticsThD';
     requireInput(bay[productKey] !== undefined, 'MISSING_INPUT', [`${path}.${productKey}`],
       `Declare actual ${mode} directional solar/luminous products separately; another mode's products are never substituted.`);
@@ -493,7 +501,7 @@ export function prepareEvaluation(request: ResidentialComposedEvaluationRequest)
     requireModeProtectionSupport(building, 'Th-D');
     if (declarations.comfortProfile !== undefined) {
       const profilePath = 'installation.house.dh.comfortProfile';
-      const issue = unsupportedComparisonSurface(building);
+      const issue = unsupportedComparisonSurface(building, declarations.comfortProfile);
       if (issue !== undefined) throw new ConsumerInputError({ code: 'UNSUPPORTED_RESIDENTIAL_SCOPE',
         inputPaths: [profilePath, 'building.envelope'], message: issue });
       if (declarations.comfortProfile === ALL_HYPOTHESES) {
@@ -519,6 +527,7 @@ export function prepareEvaluation(request: ResidentialComposedEvaluationRequest)
       'installation.house.thc.heatingProgramming.exteriorBaseTemperature', 'installation.house.thc.siteAltitude');
     const building = getHome();
     requireComposedHome(building, graph);
+    requireLiftsOfBuilding(getBuilding(), thc.installedUses);
     requireModeProtectionSupport(building, 'Th-C');
     return { thc, equipment, building };
   });
@@ -638,7 +647,7 @@ export async function evaluateComposedResidential(request: ResidentialComposedEv
         const conversion = convertResidentialCarrierCep({ consumedCarriers: graph.consumedCarriers,
           annualElectricity: physical.annual.electricity,
           ...(naturalGas === undefined ? {} : { naturalGas }), ...(wood === undefined ? {} : { wood }),
-          groupCooled: graph.groupCooled, hydraulicDistribution: graph.hydraulicDistribution, referenceSurface,
+          groupCooled: graph.groupCooled, hydraulicDistribution: graph.hydraulicDistribution, lifts: physical.installedUses.lifts !== undefined, referenceSurface,
           rawGroupDh: dh.degreeHours, climateZone: building.location.climateZone, altitude: building.location.altitude,
           localElectricityProduction: annualPhotovoltaic === undefined ? { kind: 'NONE' } : { kind: 'PHOTOVOLTAIC', annual: annualPhotovoltaic } });
         return cepValues(conversion, residentialCepCommon(request, admission, conversion, dh, physical), graph, dh, physical);

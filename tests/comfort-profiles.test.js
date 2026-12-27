@@ -7,6 +7,7 @@ import { calculateDhThermalBridgeRadiationByGroup } from '../dist/method/core/so
 
 const solarOnly = 'hypotheses:opaque-sun+bridge-sun'
 const every = solarOnly + '+vent-air+tank-room'
+const air = 'hypotheses:air-between-storeys', airAndSun = solarOnly + '+air-between-storeys'
 
 function model(system) {
   const input = exampleHouse(system)
@@ -17,7 +18,7 @@ describe('summer comparison profiles', () => {
   it('refuses a former profile name and lists the present ones', () => {
     const study = model('electric')
     for (const former of ['2025.E1.0.0', '2025.E1.0.0:opaque', '2025.E1.0.0:solar']) {
-      const list = `Unknown comfort profile "${former}". Choose one of: published, hypotheses:opaque-sun, ${solarOnly}, ${every}.`
+      const list = `Unknown comfort profile "${former}". Choose one of: published, hypotheses:opaque-sun, ${solarOnly}, ${every}, ${air}, ${airAndSun}.`
       expect(() => withComfortProfile(study, former)).toThrow(list)
       const saved = declaration(study)
       saved.installation.house.dh.comfortProfile = former
@@ -93,6 +94,22 @@ describe('summer comparison profiles', () => {
     const shell = exampleShell()
     expect(() => withComfortProfile(compile(shell, teachingClimate(siteOf(shell))), every)).toThrow(/house/)
   })
+
+  it('lets air move between storeys, alone or with the two rules for the sun', async () => {
+    const saved = declaration(model('electric')), noon = 4811
+    saved.building.zones[0].infiltrationGeometry.hZone = 8
+    const study = compileDeclaration(saved, model('electric').climate)
+    const run = profile => simulate(withComfortProfile(study, profile), { indicators: ['dh'], hours: [noon] })
+    const [published, storeys, sun, both] = await Promise.all(['published', air, solarOnly, airAndSun].map(run))
+    const ids = report => report.dh.detail.calculationBasis.rules?.map(rule => rule.id)
+    expect([published, storeys, both].map(ids)).toEqual([undefined, ['AIR_BETWEEN_STOREYS'], ['OPAQUE_WINTER_FACTOR', 'BRIDGE_HORIZONTAL_SUN', 'AIR_BETWEEN_STOREYS']])
+    const solar = report => report.hours.comfort[0].solar
+    // The rule for the air leaves the sun as it is.
+    expect(solar(storeys)).toEqual(solar(published))
+    expect(solar(both)).toEqual(solar(sun))
+    expect(storeys.dh.value).not.toBe(published.dh.value)
+    expect(both.dh.value).not.toBe(sun.dh.value)
+  }, 30000)
 
   it('reports an unsupported full ventilation profile before running the year', () => {
     const source = model('electric')

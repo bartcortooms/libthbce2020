@@ -157,6 +157,14 @@ export function requireExteriorAirBaySolarProperties(
   context: string
 ): ExteriorAirBaySolarProperties {
   const sourceContext = requireContext(context);
+  const checked = requireExteriorExposure(properties, sourceContext);
+  validateAzimuthalMasks(checked.azimuthalMasks, sourceContext);
+  validateNearMasks(checked.nearMasks, sourceContext);
+  return checked;
+}
+
+/** All that Eqs. 219–221 need of a bay: their irradiance is already behind its masks. */
+function requireExteriorExposure(properties: ExteriorAirBaySolarProperties | undefined, sourceContext: string): ExteriorAirBaySolarProperties {
   if (properties === undefined) {
     throw new SwComponentInputError(
       'MISSING_BAY_SOLAR',
@@ -172,8 +180,6 @@ export function requireExteriorAirBaySolarProperties(
         `b_solaire=${String(properties.bSolar)}.`
     );
   }
-  validateAzimuthalMasks(properties.azimuthalMasks, sourceContext);
-  validateNearMasks(properties.nearMasks, sourceContext);
   return properties;
 }
 
@@ -223,7 +229,7 @@ export function computeUnprotectedBbioSolarGains(
   context: string
 ): UnprotectedBbioSolarGains {
   const sourceContext = requireContext(context);
-  const baySolar = requireExteriorAirBaySolarProperties(input.baySolar, sourceContext);
+  const baySolar = requireExteriorExposure(input.baySolar, sourceContext);
   const components = checkComponents(input.components, sourceContext);
 
   if (!Number.isFinite(input.area) || input.area <= 0) {
@@ -276,7 +282,7 @@ export function computeProtectedBbioSolarGains(
   context: string
 ): UnprotectedBbioSolarGains {
   const sourceContext = requireContext(context);
-  const baySolar = requireExteriorAirBaySolarProperties(input.baySolar, sourceContext);
+  const baySolar = requireExteriorExposure(input.baySolar, sourceContext);
   const bare = checkComponents(input.bareComponents, `${sourceContext} bare components`);
   const protectedComponents = checkComponents(
     input.protectedComponents,

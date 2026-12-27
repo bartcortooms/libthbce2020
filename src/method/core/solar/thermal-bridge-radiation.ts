@@ -5,7 +5,7 @@ import type { LinearThermalBridge } from '../building/types.js';
 import type { WeatherData as WeatherHour } from '../climate/types.js';
 import { calculateColdSkyFluxDensity } from '../climate/cold-sky-radiation.js';
 import type { WeatherSolarAngles } from '../climate/weather-solar-angles.js';
-import { calculateWeatherSurfaceIrradiance } from './surface-irradiance.js';
+import { fixedSurface, fixedSurfaceIrradiance, type FixedSurface } from './surface-irradiance.js';
 import { degrees, meters, radians, watts, wattsPerSquareMeterKelvin } from '../../utils/units.js';
 import type { Degrees, Hours, Meters, Watts } from '../../utils/units.js';
 import { calculateThroughSoilSolarFactor, type ThroughSoilSolarInput } from './through-soil-solar.js';
@@ -85,6 +85,8 @@ const CONVENTIONAL_GROUND_REFLECTANCE = 0.2;
 /** @source ✅ Annexe III §3.2.3 special bridge paragraph; REQ-041. */
 const VERTICAL_BRIDGE_MASK_WIDTH = meters(0.30);
 
+const HORIZONTAL_SURFACE = fixedSurface({ azimuth: 0, tilt: 0 });
+
 function requireRange(value: number, name: string, max: number, context: string): void {
   if (!Number.isFinite(value) || value < 0 || value > max) {
     throw new Error(
@@ -101,7 +103,7 @@ function requireRange(value: number, name: string, max: number, context: string)
 export function describeThermalBridgeRadiation(bridge: LinearThermalBridge): {
   radiation: ThermalBridgeRadiation;
   sfC: Meters;
-  surfaces: Array<{ length: Meters; azimuth: number; tilt: number }>;
+  surfaces: Array<FixedSurface & { length: Meters }>;
   bSolar: number;
   bSky: number;
 } {
@@ -166,8 +168,7 @@ export function describeThermalBridgeRadiation(bridge: LinearThermalBridge): {
       sfC,
       surfaces: [0, 90, 180, 270].map((alpha) => ({
         length: meters(bridge.length / 4),
-        azimuth: (((alpha + 180) % 360) * Math.PI) / 180,
-        tilt: Math.PI / 2,
+        ...fixedSurface({ azimuth: (((alpha + 180) % 360) * Math.PI) / 180, tilt: Math.PI / 2 }),
       })),
       bSolar: 1,
       bSky: 1,
@@ -255,14 +256,16 @@ export function describeThermalBridgeRadiation(bridge: LinearThermalBridge): {
     surfaces: [
       {
         length: bridge.length,
-        azimuth: (((radiation.annexAzimuth + 180) % 360) * Math.PI) / 180,
-        tilt: (radiation.inclination * Math.PI) / 180,
+        ...fixedSurface({ azimuth: (((radiation.annexAzimuth + 180) % 360) * Math.PI) / 180, tilt: (radiation.inclination * Math.PI) / 180 }),
       },
     ],
     bSolar,
     bSky,
   };
 }
+
+/** A year gives one that keeps the description of each bridge, which is the same every hour. */
+export type DescribeBridge = typeof describeThermalBridgeRadiation;
 
 /** REQ-032 / REQ-036: Eqs. 299–301/303/306, preserving signed cold sky. */
 export function calculateThermalBridgeRadiation(
@@ -282,9 +285,10 @@ function calculateBridgeRadiationForCondition(
   simulationTime: Hours,
   condition: 'c' | 'e',
   onHeadClearanceAssumption: ((bridgeId: string) => void) | undefined,
-  simplifiedBridgeHypothesis?: SimplifiedBridgeHypothesis
+  simplifiedBridgeHypothesis?: SimplifiedBridgeHypothesis,
+  describe = describeThermalBridgeRadiation
 ): ThermalBridgeRadiationGains {
-  const { radiation, sfC, surfaces, bSolar, bSky } = describeThermalBridgeRadiation(bridge);
+  const { radiation, sfC, surfaces, bSolar, bSky } = describe(bridge);
   let surfaceFactor = sfC;
   if (condition === 'e') {
     if ('planarSurface' in radiation || 'throughSoil' in radiation) {
@@ -304,14 +308,14 @@ function calculateBridgeRadiationForCondition(
   const horizontalHypothesis = simplifiedBridgeHypothesis === 'OWN_HYPOTHESIS:BRIDGE_SUN'
     && radiation.mode === 'SIMPLIFIED';
   const solarSurfaces = horizontalHypothesis
-    ? [{ length: bridge.length, azimuth: 0, tilt: 0 }]
+    ? [{ length: bridge.length, ...HORIZONTAL_SURFACE }]
     : surfaces;
   let solar = 0;
   let coldSky = 0;
   // Explicit non-solar-buffer zeros are source routing, not missing-data defaults.
   if (bSolar === 0 && bSky === 0) return { solar: watts(0), coldSky: watts(0) };
   for (const surface of solarSurfaces) {
-    const unmaskedIrradiance = calculateWeatherSurfaceIrradiance(
+    const unmaskedIrradiance = fixedSurfaceIrradiance(
       weather.directNormalRadiation,
       weather.diffuseHorizontalRadiation,
       solarAngles,
@@ -364,10 +368,11 @@ export function calculateThermalBridgeRadiationByGroup(
   solarAngles: WeatherSolarAngles,
   simulationTime: Hours,
   onHeadClearanceAssumption?: (bridgeId: string) => void,
-  simplifiedBridgeHypothesis?: SimplifiedBridgeHypothesis
+  simplifiedBridgeHypothesis?: SimplifiedBridgeHypothesis,
+  describe?: DescribeBridge
 ): Map<string, ThermalBridgeRadiationGains> {
   return calculateBridgeRadiationByGroupForCondition(bridges, groupIds, weather, solarAngles, simulationTime, 'c',
-    onHeadClearanceAssumption, simplifiedBridgeHypothesis);
+    onHeadClearanceAssumption, simplifiedBridgeHypothesis, describe);
 }
 
 /**
@@ -383,14 +388,15 @@ export function calculateDhThermalBridgeRadiationByGroup(
   simulationTime: Hours,
   adaptiveComfortPeriod: boolean,
   onHeadClearanceAssumption?: (bridgeId: string) => void,
-  simplifiedBridgeHypothesis?: SimplifiedBridgeHypothesis
+  simplifiedBridgeHypothesis?: SimplifiedBridgeHypothesis,
+  describe?: DescribeBridge
 ): Map<string, ThermalBridgeRadiationGains> {
   if (typeof adaptiveComfortPeriod !== 'boolean') throw new Error('Bridge radiation requires an explicit DH adaptive-comfort flag.');
   if (simplifiedBridgeHypothesis !== undefined && simplifiedBridgeHypothesis !== 'OWN_HYPOTHESIS:BRIDGE_SUN') {
     throw new Error('Unsupported Th-D simplified bridge hypothesis. Expected OWN_HYPOTHESIS:BRIDGE_SUN.');
   }
   return calculateBridgeRadiationByGroupForCondition(bridges, groupIds, weather, solarAngles, simulationTime,
-    adaptiveComfortPeriod ? 'e' : 'c', onHeadClearanceAssumption, simplifiedBridgeHypothesis);
+    adaptiveComfortPeriod ? 'e' : 'c', onHeadClearanceAssumption, simplifiedBridgeHypothesis, describe);
 }
 
 function calculateBridgeRadiationByGroupForCondition(
@@ -401,7 +407,8 @@ function calculateBridgeRadiationByGroupForCondition(
   simulationTime: Hours,
   condition: 'c' | 'e',
   onHeadClearanceAssumption: ((bridgeId: string) => void) | undefined,
-  simplifiedBridgeHypothesis?: SimplifiedBridgeHypothesis
+  simplifiedBridgeHypothesis?: SimplifiedBridgeHypothesis,
+  describe?: DescribeBridge
 ): Map<string, ThermalBridgeRadiationGains> {
   const result = new Map<string, ThermalBridgeRadiationGains>();
   for (const groupId of groupIds) result.set(groupId, { solar: watts(0), coldSky: watts(0) });
@@ -423,7 +430,7 @@ function calculateBridgeRadiationByGroupForCondition(
       );
     }
     const gains = calculateBridgeRadiationForCondition(bridge, weather, solarAngles, simulationTime,
-      condition, onHeadClearanceAssumption, simplifiedBridgeHypothesis);
+      condition, onHeadClearanceAssumption, simplifiedBridgeHypothesis, describe);
     const radiation = bridge.radiation;
     if (radiation?.mode === 'DETAILED' && radiation.exposure.kind === 'NON_SOLAR_BUFFER') {
       const { bufferId, bEtNs } = radiation.exposure;

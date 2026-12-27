@@ -3,7 +3,7 @@ import { type Building, type NoiseZone, type Window, type ProtectedPmAirPassageC
 import { HOURS_PER_YEAR, scenarioTime } from '../calendar/conventional-calendar.js';
 import { SimulationMode } from '../modes/types.js';
 import { orientationToRepositoryAzimuth } from '../solar/orientation-conventions.js';
-import { isSupportedShutter } from '../solar/shutter-support.js';
+import { isSupportedShutter, isSupportedVenetian } from '../solar/shutter-support.js';
 import { CVENT_LOCAL_WIND_CORRECTION } from '../solar/gpm-constants.js';
 import { type Kelvin, type MetersPerSecond, type SquareMeters, type CubicMetersPerHour,
   type KilogramsPerCubicMeter, celsius, kelvinToCelsius, squareMeters, cubicMetersPerHour } from '../../utils/units.js';
@@ -196,13 +196,11 @@ function prepareResidentialBayOpenings(building: Building, declaration: DhBayOpe
     let protection: PreparedBay['protection'] = 'NONE';
     if (bay.pmType !== undefined) {
       // REQ-024: actual mode-owned Venetian products; no cross-mode fallback.
-      const venetian = bay.pmType === 'store_venitien' && bay.inclination === 90 &&
-        !building.solarizedBuffers?.some(buffer => buffer.interfaceIds.includes(bay.id)) &&
-        (mode === SimulationMode.TH_C ? bay.manualVenetianOpticsThC !== undefined : bay.manualVenetianOpticsThD !== undefined);
-      if (declaration.kind !== 'MANUAL_WITH_PM1' || !(venetian ? bay.gpmControl === 'manual' : isSupportedShutter(bay))) {
+      const factors = mode === SimulationMode.TH_C ? 'manualVenetianOpticsThC' as const : 'manualVenetianOpticsThD' as const;
+      if (declaration.kind !== 'MANUAL_WITH_PM1' || !(isSupportedShutter(bay) || isSupportedVenetian(bay, building, factors))) {
         throw new Error(bay.pmType === 'store_venitien'
-          ? `${context} requires explicitly declared mode-owned manual Venetian PM1 products.`
-          : `${context} requires an explicitly declared manual volet PM1, or an automatic volet or roller blind.`);
+          ? `${context} requires a Venetian blind with a complete control and the factors declared for this calculation.`
+          : `${context} requires a completely declared volet or roller blind as PM1.`);
       }
       protection = Object.freeze({ kind: 'MANUAL_PM1',
         pmClass: parseProtectedPmAirPassageClass(bay.pmAirPassageClass, context) });

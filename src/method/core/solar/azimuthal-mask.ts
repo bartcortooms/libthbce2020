@@ -70,14 +70,21 @@ export function validateAzimuthalMasks(masks: readonly AzimuthalMask[], context:
  * the clockwise sector (half-open intervals); +180° wraps to sector 1.
  * Angles are normalized before indexing, without interpolation of horizons.
  */
-export function calculateAzimuthalMaskDirectFactor(input: {
+export function calculateAzimuthalMaskDirectFactor(input: AzimuthalMaskFactorInput): 0 | 1 {
+  validateAzimuthalMasks(input.masks, input.context);
+  return checkedAzimuthalMaskDirectFactor(input);
+}
+
+export interface AzimuthalMaskFactorInput {
   masks: readonly AzimuthalMask[];
   relativeSolarAzimuth: Radians;
   solarHeight: Radians;
   simulationTime: Hours;
   context: string;
-}): 0 | 1 {
-  validateAzimuthalMasks(input.masks, input.context);
+}
+
+/** The factor of masks that `validateAzimuthalMasks` has accepted. A year checks its masks once and asks for this every hour. */
+export function checkedAzimuthalMaskDirectFactor(input: AzimuthalMaskFactorInput): 0 | 1 {
   requireFinite(input.relativeSolarAzimuth, 'relativeSolarAzimuth', input.context);
   requireFinite(input.solarHeight, 'solarHeight', input.context);
   requireFinite(input.simulationTime, 'simulationTime', input.context);

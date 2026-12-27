@@ -1,7 +1,7 @@
 // The import of a study in words: what was read of the equipment, what was made otherwise or supposed, with its value,
 // and why a figure cannot be calculated. The codes are those of the library. A code without words here has its own message.
 import { L, n } from './i18n.ts'
-import { obstacles } from './study-read.ts'
+import { obstacles, questionsOf } from './study-read.ts'
 import type { RseeEnergyCode, RseeSummerCode } from '../../dist/index.js'
 import type { Figure, Machine, OpenedStudy } from './types.ts'
 
@@ -43,6 +43,8 @@ const read: Partial<Record<Code, string>> = {
   HOT_WATER_STORAGE: 'Stockage d’eau chaude : volume, coefficient de pertes et tuyaux dans le volume chauffé.',
   WATER_HEATERS_OF_HOMES:
     'Des chauffe-eau de plusieurs sortes, chacun pour ses logements. Chaque sorte est calculée avec ses robinets et ses tuyaux, et le bâtiment en a la somme.',
+  HOT_WATER_LOOP:
+    'Boucle d’eau chaude entre les ballons communs et les logements : longueur, pertes des tuyaux et pompe. Elle perd de la chaleur jour et nuit, et les logements récupèrent une partie de ce qu’elle perd dans le volume chauffé (annexe III, § 9.8.3.2).',
   GAS_BOILER:
     'Chaudière gaz à condensation de chaque logement, pour le chauffage et l’eau chaude : puissance, rendements, pertes à l’arrêt et auxiliaires (annexe III, § 8.19), avec les tuyaux d’eau chaude dans le volume chauffé.',
   HEAT_PUMP:
@@ -53,13 +55,17 @@ const read: Partial<Record<Code, string>> = {
     'Un émetteur électrique avec son propre générateur, pour sa part de la surface (annexe III, § 8.1.3.2).',
   ELECTRIC_HEATERS: 'Radiateurs électriques : variations spatiale et temporelle, et puissance (annexe III, § 8.1).',
   PRESENCE_DETECTION:
-    'Radiateurs électriques avec détection de présence dans chaque pièce : 0,15 K de moins dans la consigne (annexe III, tableau 81 et éq. 799).',
+    'Radiateurs électriques avec détection de présence pièce par pièce : 0,15 K de moins dans la consigne, pour leur part de la surface (annexe III, tableau 81 et éq. 799).',
   AIR_UNITS:
     'Pompe à chaleur air/air réversible et ses unités intérieures : performance en chaud et en froid, limites, compresseur et auxiliaires (annexe III, § 8.23).',
+  WOOD_STOVE:
+    'Poêle à bois avec thermostat, et radiateurs électriques dans les pièces autour et dans les salles de bains : parts de la surface et de la chaleur, puissances, rendement et auxiliaires du poêle (annexe III, § 8.2.4.1 et 8.22).',
   WATER_HEATER:
     'Chauffe-eau thermodynamique sur air extérieur ou extrait : performance, limites et auxiliaires (annexe III, § 8.23).',
   HEATING_BACKUP: 'Appoint électrique du chauffage, après la pompe à chaleur (annexe III, § 8.18).',
   TANK: 'Stockage d’eau chaude : thermostat, heures de fonctionnement et résistance électrique s’il en a une (annexe III, § 9.14).',
+  LIFTS:
+    'Les ascenseurs du bâtiment : type, charge, vitesse, course, étages, équilibrage et veille. Leur électricité compte dans le Cep (annexe III, § 10.1).',
   CAR_PARK:
     'Parkings du projet : leur éclairage, et leurs ventilateurs s’ils en ont. Le bâtiment en porte sa part selon la surface (annexe III, § 10.3 et 10.4).',
   // Carried with a stated reading or convention.
@@ -75,6 +81,10 @@ const read: Partial<Record<Code, string>> = {
     'Le fichier donne la part de surface des unités intérieures et des radiateurs électriques, mais ni leurs pièces ni le nombre d’unités. Chacun chauffe seul ses pièces, les radiateurs sont ceux des salles de bains, et une unité dessert au plus 100 m² (annexe III, § 8.2.3).',
   HOT_WATER_REPRESENTED:
     'Pour le DH, la machine qui chauffe l’eau est remplacée par une autre, sur air extérieur, qui garde l’eau stockée à 55 °C jour et nuit. Le DH dépend de la chaleur que perdent les ballons et les tuyaux, et leurs pertes viennent du fichier.',
+  TANKS_OUTSIDE:
+    'Les ballons communs sont hors du volume chauffé. Ni eux ni ce qui les chauffe ne réchauffent les logements : le DH n’en dépend pas (annexe III, § 9.14.3.2.6).',
+  LOOP_OF_BUILDINGS:
+    'La boucle d’eau chaude dessert plusieurs bâtiments ou zones. Celui-ci en a sa part selon la surface (annexe III, éq. 1737).',
   TANKS_AND_HOMES:
     'Le nombre de ballons identiques n’est pas celui des logements qu’ils servent. Chaque ballon reçoit une part égale de leur eau chaude (annexe III, éq. 1952).',
   MEAN_HOME:
@@ -85,8 +95,16 @@ const read: Partial<Record<Code, string>> = {
     'La température la plus basse de l’air extrait après le chauffe-eau est reprise telle quelle, même à 0 °C. Des conduits pour lesquels le fichier ne nomme pas de local non chauffé passent dehors.',
   VENTILATION_OF_MEAN_HOME:
     'Plusieurs caissons de ventilation, ou des réseaux qui diffèrent. Chaque logement reçoit la moyenne de leurs débits, de leurs fuites et de la puissance des ventilateurs. Ces valeurs sont les mêmes à chaque heure : les résultats sont donc ceux du bâtiment (annexe III, § 6.2 et 6.5).',
+  ANNUAL_INERTIA_CODE:
+    'Le fichier a pour l’inertie annuelle un code que l’annexe III (p. 313) ne connaît pas. Sa capacité est celle de l’inertie séquentielle, que le défaut reprend aussi : les deux lectures donnent la même valeur.',
+  SEQUENTIAL_AREA:
+    'Le fichier donne une classe d’inertie séquentielle avec une autre surface d’échange que celle des règles Th-Bat (tableaux 89 et 110). Nous prenons la surface du fichier.',
+  SEQUENTIAL_STORAGE_IDLE:
+    'Le fichier donne une classe d’inertie séquentielle avec une autre surface d’échange que celle des règles Th-Bat (tableaux 89 et 110). Nous prenons la surface du fichier. Elle est égale à celle de l’inertie quotidienne : le stockage de chaleur en plus de cette classe n’a alors aucun effet (annexe III, note sous l’éq. 329). Avec la surface des règles il en aurait un, et le DH serait en général plus bas.',
   LEAKAGE_CLASS:
     'La classe d’étanchéité des conduits est lue dans l’ordre du tableau 59 de l’annexe III : 0 à 3 pour A, B, C et le défaut. Le fichier n’explique pas ses codes.',
+  OVERRUN_LINE:
+    'Les bouches n’ont pas d’évaluation propre. Le code du coefficient de dépassement est lu dans l’ordre du tableau 58 de l’annexe III : 0 pour le défaut, 1,30, et 1 pour des bouches autoréglables certifiées, 1,15. Le fichier n’explique pas ses codes.',
   PEAK_DURATION:
     'La durée du grand débit de ventilation n’est pas dans le fichier. Elle est de 14 h par semaine, le défaut du tableau 57 de l’annexe III.',
   SHUTTER_SOLAR_FACTORS:
@@ -99,6 +117,10 @@ const read: Partial<Record<Code, string>> = {
     'Le statut 0 de la puissance des auxiliaires de la pompe à chaleur est lu comme une valeur certifiée (annexe III, § 8.23.3.6.1), alors qu’un tableau de nomenclature donne 0 pour le défaut.',
   SHARED_ELECTRIC_GENERATOR:
     'Le fichier rattache le générateur de l’émetteur électrique à un autre bâtiment. Celui-ci en reçoit un à lui, avec toute la puissance du générateur partagé.',
+  HEATERS_JOINED:
+    'Le fichier donne plusieurs générateurs aux radiateurs électriques, par exemple un pour les salles de bains. Nous en calculons un seul, avec la somme des puissances. L’écart ne vient que des heures où l’un d’eux est trop faible.',
+  ZONES_SHARE_HEATERS:
+    'Les radiateurs électriques des deux zones ont un générateur commun. Chaque zone a sa part de la puissance selon la surface. S’il reste raccordé toute l’année, les deux zones ont la même saison de chauffage (annexe III, éq. 839 et 840).',
   CAR_PARK_VENTILATION:
     'Un parking ventilé. Ses ventilateurs suivent le § 10.3 de l’annexe III tel qu’il est imprimé, sans comparaison avec une vraie étude.',
   CAR_PARK_DETECTION:
@@ -131,12 +153,26 @@ const lines: Record<string, ((study: OpenedStudy) => Line) | undefined> = {
     L('Volets automatiques', 'Automatic shutters'),
     L('calculés comme des volets manuels', 'calculated as worked by hand')
   ],
-  AUTOMATIC_SETTINGS_SUPPLIED: ({ settings }) => [
-    L('Volets automatiques', 'Automatic shutters'),
-    settings
-      ? `${n(settings.eclimAutoLux, 0)} lux, ${n(settings.tophLimHighC, 1)} °C, ${n(settings.tophLimLowC, 1)} °C`
-      : L('réglages donnés ici', 'settings given here')
+  VENETIAN_SETTINGS: () => [
+    L('Stores vénitiens automatiques', 'Automatic Venetian blinds'),
+    L('calculés comme des stores manuels', 'calculated as worked by hand')
   ],
+  AUTOMATIC_SETTINGS_SUPPLIED: study => {
+    const { settings } = study,
+      { warmth } = questionsOf(study)
+    return [
+      warmth
+        ? L('Volets automatiques', 'Automatic shutters')
+        : L('Stores vénitiens automatiques', 'Automatic Venetian blinds'),
+      settings
+        ? [
+            n(settings.eclimAutoLux, 0) + ' lux',
+            ...(warmth ? [n(settings.tophLimHighC, 1) + ' °C', n(settings.tophLimLowC, 1) + ' °C'] : []),
+            ...(settings.vventlimAutoMs === undefined ? [] : [n(settings.vventlimAutoMs, 1) + ' m/s'])
+          ].join(', ')
+        : L('réglages donnés ici', 'settings given here')
+    ]
+  },
   AUTOMATIC_MATRIX: () => [
     L('Horaires des volets automatiques', 'Hours of the automatic shutters'),
     L('ceux de la méthode, pas ceux du fichier', 'those of the method, not of the file')
@@ -179,13 +215,22 @@ const lines: Record<string, ((study: OpenedStudy) => Line) | undefined> = {
     L('Débords au-dessus des murs', 'Overhangs over the walls'),
     L('leur ombre n’est pas comptée', 'their shade is not counted')
   ],
-  VENETIAN_BLIND: () => [L('Stores vénitiens', 'Venetian blinds'), L('non comptés', 'not counted')],
+  VENETIAN_BLIND: () => [
+    L('Stores vénitiens automatiques', 'Automatic Venetian blinds'),
+    L(
+      'non comptés sans leurs réglages : le besoin de froid est trop élevé',
+      'not counted without their settings: the cooling need is too high'
+    )
+  ],
+  VENETIAN_SLATS: () => [
+    L('Stores vénitiens', 'Venetian blinds'),
+    L('non comptés : lames mal décrites ou fenêtre inclinée', 'not counted: slats badly described, or a sloping window')
+  ],
   UNKNOWN_PROTECTION: () => [
     L('Volets de type inconnu', 'Shutters of an unknown type'),
     L('non comptés', 'not counted')
   ],
   SECOND_PROTECTION: () => [L('Second volet ou store', 'Second shutter or blind'), L('non compté', 'not counted')],
-  SLAT_MATRICES: () => [L('Lames des stores', 'Slats of the blinds'), L('non comptées', 'not counted')],
   INITIAL_STATE: () => [
     L('Température de départ, le 1er janvier', 'Temperature at the start, on 1 January'),
     L('murs à 18 °C', 'walls at 18 °C')
@@ -194,6 +239,14 @@ const lines: Record<string, ((study: OpenedStudy) => Line) | undefined> = {
   HOT_WATER_REPRESENTED: () => [
     L('Eau chaude stockée, pour le DH', 'Stored hot water, for DH'),
     L('gardée à 55 °C jour et nuit', 'kept at 55 °C day and night')
+  ],
+  TANKS_OUTSIDE: () => [
+    L('Ballons communs hors du volume chauffé', 'Shared tanks outside the heated volume'),
+    L('sans effet sur le DH', 'no effect on DH')
+  ],
+  LOOP_OF_BUILDINGS: () => [
+    L('Boucle d’eau chaude de plusieurs bâtiments ou zones', 'Hot-water loop of several buildings or zones'),
+    L('partagée selon la surface', 'shared by floor area')
   ],
   TANKS_AND_HOMES: () => [
     L('Ballons et logements en nombres différents', 'Tanks and homes in different numbers'),
@@ -214,6 +267,13 @@ const lines: Record<string, ((study: OpenedStudy) => Line) | undefined> = {
       'not in the file: heaters assumed in the bathrooms, at most 100 m² for a unit'
     )
   ],
+  STOVE_LEVELS: () => [
+    L('Niveaux chauffés par le poêle', 'Levels heated by the stove'),
+    L(
+      'le fichier écrit un niveau à un endroit et deux à un autre : deux sont comptés, soit 1,4 °C de variation entre les pièces',
+      'the file writes one level in one place and two in another: two are counted, so 1.4 °C of variation between rooms'
+    )
+  ],
   CONDENSER: () => [
     L(
       'Échange entre la pompe à chaleur et l’eau du ballon',
@@ -232,9 +292,25 @@ const lines: Record<string, ((study: OpenedStudy) => Line) | undefined> = {
     L('Ventilations différentes', 'Different ventilation units'),
     L('moyenne de tous les logements', 'mean of all homes')
   ],
+  ANNUAL_INERTIA_CODE: () => [
+    L('Inertie annuelle', 'Annual inertia'),
+    L('même capacité que l’inertie séquentielle', 'same capacity as the sequential inertia')
+  ],
+  SEQUENTIAL_AREA: () => [
+    L('Inertie séquentielle', 'Sequential inertia'),
+    L('surface d’échange du fichier, autre que celle de sa classe', 'exchange area of the file, not that of its class')
+  ],
+  SEQUENTIAL_STORAGE_IDLE: () => [
+    L('Inertie séquentielle', 'Sequential inertia'),
+    L('sans effet, avec la surface d’échange du fichier', 'without effect, with the exchange area of the file')
+  ],
   LEAKAGE_CLASS: () => [
     L('Étanchéité des conduits de ventilation', 'Airtightness of the ventilation ducts'),
     L('code du fichier lu dans l’ordre A, B, C, défaut', 'code of the file read in the order A, B, C, default')
+  ],
+  OVERRUN_LINE: () => [
+    L('Dépassement du débit de ventilation', 'Excess of the ventilation airflow'),
+    L('code du fichier lu dans l’ordre du tableau 58', 'code of the file read in the order of Table 58')
   ],
   PEAK_DURATION: () => [
     L('Grand débit de ventilation', 'High ventilation airflow'),
@@ -259,6 +335,14 @@ const lines: Record<string, ((study: OpenedStudy) => Line) | undefined> = {
   SHARED_ELECTRIC_GENERATOR: () => [
     L('Chauffage électrique partagé dans le fichier', 'Electric heating shared in the file'),
     L('un générateur propre à ce bâtiment', 'a generator of its own for this building')
+  ],
+  HEATERS_JOINED: () => [
+    L('Générateurs des radiateurs électriques', 'Generators of the electric heaters'),
+    L('un seul, avec la somme des puissances', 'one, with the sum of the powers')
+  ],
+  ZONES_SHARE_HEATERS: () => [
+    L('Radiateurs électriques communs aux deux zones', 'Electric heaters shared by both zones'),
+    L('puissance partagée selon la surface', 'power shared by floor area')
   ],
   CAR_PARK_VENTILATION: () => [
     L('Ventilateurs du parking', 'Fans of the car park'),
@@ -288,7 +372,8 @@ export function otherwise(study: OpenedStudy): Otherwise[] {
       const [what, how] = lines[code]?.(study) ?? [message, '']
       return { code, what, how, figures }
     },
-    waits = (code: string) => code === 'AUTOMATIC_PROTECTION' && Boolean(equipment)
+    waits = (code: string) =>
+      ['AUTOMATIC_PROTECTION', 'VENETIAN_SETTINGS', 'VENETIAN_BLIND'].includes(code) && Boolean(equipment)
   return [
     ...differences
       .filter(item => !unknown.includes(item))
@@ -325,12 +410,15 @@ export function otherwise(study: OpenedStudy): Otherwise[] {
 }
 const onlyCep = new Set<string>([
   'AIR_UNIT_ROOMS',
+  'STOVE_LEVELS',
   'CONDENSER',
   'EXTRACTED_AIR_PATH',
   'CHARGE_EXCHANGER',
   'WATER_LAW',
   'AUXILIARY_STATUS',
   'SHARED_ELECTRIC_GENERATOR',
+  'HEATERS_JOINED',
+  'ZONES_SHARE_HEATERS',
   'CAR_PARK_VENTILATION',
   'CAR_PARK_DETECTION',
   'LIGHTING_POWER'
@@ -340,22 +428,36 @@ const onlyCep = new Set<string>([
 /** The installations that the library reads whole: see docs/rsee.md. */
 const wholePlant = () =>
   L(
-    'Pour le Cep d’une étude, nous savons calculer quatre installations. Une pompe à chaleur air/eau qui alimente des radiateurs et le ballon d’eau chaude, seule ou avec un radiateur électrique. Une chaudière gaz à condensation par logement, qui alimente des radiateurs et chauffe l’eau sans ballon. Des radiateurs électriques avec des chauffe-eau thermodynamiques, sur air extérieur ou extrait. Ou, avec ces mêmes chauffe-eau, une pompe à chaleur air/air réversible dans toutes les pièces, ou partout sauf dans les salles de bains, chauffées par des radiateurs électriques.',
-    'For the Cep of a study we can calculate four installations. An air-to-water heat pump that feeds radiators and the hot-water tank, alone or with one electric heater. One gas condensing boiler in each home, which feeds radiators and heats the water without a tank. Electric heaters with heat pump water heaters, on outdoor or extracted air. Or, with those same water heaters, a reversible air-to-air heat pump in every room, or in all but the bathrooms, which have electric heaters.'
+    'Pour le Cep d’une étude, nous savons calculer cinq installations. Une pompe à chaleur air/eau qui alimente des radiateurs et le ballon d’eau chaude, seule ou avec un radiateur électrique. Une chaudière gaz à condensation par logement, qui alimente des radiateurs et chauffe l’eau sans ballon. Des radiateurs électriques avec des chauffe-eau thermodynamiques, sur air extérieur ou extrait. Avec ces mêmes chauffe-eau, une pompe à chaleur air/air réversible dans toutes les pièces, ou partout sauf dans les salles de bains, chauffées par des radiateurs électriques. Ou, encore avec ces chauffe-eau, un poêle à bois avec thermostat dans une maison, aidé par des radiateurs électriques.',
+    'For the Cep of a study we can calculate five installations. An air-to-water heat pump that feeds radiators and the hot-water tank, alone or with one electric heater. One gas condensing boiler in each home, which feeds radiators and heats the water without a tank. Electric heaters with heat pump water heaters, on outdoor or extracted air. With those same water heaters, a reversible air-to-air heat pump in every room, or in all but the bathrooms, which have electric heaters. Or, again with those water heaters, a wood stove with a thermostat in a house, helped by electric heaters.'
   )
 const why: Partial<Record<Code, () => Line>> = {
+  TWO_ZONES: () => [
+    L('un bâtiment en deux zones', 'a building in two zones'),
+    L(
+      'Le fichier décrit ce bâtiment en deux zones. Nous savons calculer son Bbio, mais cette page ne montre pas encore le DH et le Cep de chaque zone.',
+      'The file describes this building as two zones. We can calculate its Bbio, but this page does not show the DH and Cep of each zone yet.'
+    )
+  ],
+  ZONES_SHARE_GENERATION: () => [
+    L('un équipement commun aux deux zones', 'equipment shared by both zones'),
+    L(
+      'Un ballon, une chaudière ou une autre machine dans le volume chauffé sert les deux zones du bâtiment. Ses pertes dépendent des deux à la fois, et nous calculons chaque zone à part.',
+      'A tank, a boiler or another machine among the heated rooms serves both zones of the building. Its losses depend on both together, and we calculate each zone by itself.'
+    )
+  ],
+  ZONES_SHARE_PLANT: () => [
+    L('une production commune aux deux zones', 'a plant shared by both zones'),
+    L(
+      'Un ballon, une chaudière ou une pompe à chaleur sert les deux zones du bâtiment. Nous calculons chaque zone à part, avec ses propres équipements.',
+      'A tank, a boiler or a heat pump serves both zones of the building. We calculate each zone by itself, with its own equipment.'
+    )
+  ],
   PROTECTION: () => [
     L('des volets ou stores non pris en charge', 'shutters or blinds that are not supported'),
     L(
-      'Store vénitien, seconde protection sur une même baie, lames ou type non reconnu : nous ne savons pas les calculer en été.',
-      'A Venetian blind, a second protection on one bay, slats or a type that is not recognised: we cannot calculate them in summer.'
-    )
-  ],
-  MANUAL_ROLLER_BLIND: () => [
-    L('des stores manuels', 'blinds worked by hand'),
-    L(
-      'Des stores enroulables manuels : pour l’été, nous ne calculons que les stores automatiques.',
-      'Roller blinds worked by hand: for summer we only calculate automatic ones.'
+      'Store vénitien aux lames mal décrites, seconde protection sur une même baie ou type non reconnu : nous ne savons pas les calculer en été.',
+      'A Venetian blind whose slats are badly described, a second protection on one bay or a type that is not recognised: we cannot calculate them in summer.'
     )
   ],
   AUTOMATIC_OPENING: () => [
@@ -406,31 +508,38 @@ const why: Partial<Record<Code, () => Line>> = {
     )
   ],
   OVERRUN_CODE: () => [
-    L('un code de la ventilation', 'a code of the ventilation'),
+    L('le dépassement du débit de ventilation', 'the excess of the ventilation airflow'),
     L(
-      'Le coefficient de dépassement de la ventilation est donné par un code dont le sens n’est pas établi.',
-      'The overrun coefficient of the ventilation is given by a code whose meaning is not established.'
+      'Le coefficient de dépassement de la ventilation est absent ou contredit son code, ou il n’est pas de même nature dans tous les logements.',
+      'The overrun coefficient of the ventilation is missing or contradicts its code, or it is not of the same kind in all homes.'
     )
   ],
   AIR_INLET_TYPE: () => [
     L('des entrées d’air non prises en charge', 'air inlets that are not supported'),
     L(
-      'Des entrées d’air qui ne sont pas fixes, ou dont les coefficients en débit inverse diffèrent.',
-      'Air inlets that are not fixed ones, or whose reverse-flow coefficients differ.'
+      'Des entrées d’air qui ne sont ni fixes ni autoréglables, dont les valeurs manquent ou se contredisent, ou de sortes différentes dans le même logement ou bâtiment.',
+      'Air inlets that are neither fixed nor self-regulating, whose values are missing or contradict each other, or of different sorts in the same home or building.'
     )
   ],
   INERTIA_VALUES: () => [
     L('l’inertie séquentielle ou annuelle', 'the sequential or annual inertia'),
     L(
-      'L’inertie séquentielle ou annuelle est absente, ou sa surface d’échange est nulle.',
-      'The sequential or annual inertia is missing, or its exchange area is zero.'
+      'L’inertie séquentielle ou annuelle est absente, sa surface d’échange est nulle, ou son code n’existe pas dans la méthode.',
+      'The sequential or annual inertia is missing, its exchange area is zero, or the method does not know its code.'
     )
   ],
   HOT_WATER_SYSTEM: () => [
     L('une production d’eau chaude non prise en charge', 'hot water that is not supported'),
     L(
-      'L’eau chaude ne vient ni de ballons thermodynamiques, chacun avec ses robinets, ni d’une chaudière gaz à condensation par logement, sans ballon, qui chauffe aussi le logement. Les ballons ou la chaudière doivent être dans le volume chauffé.',
-      'The hot water comes neither from heat-pump tanks, each with its own taps, nor from one gas condensing boiler for each home, without a tank, that also heats the home. The tanks or the boiler must be in the heated volume.'
+      'L’eau chaude ne vient ni de ballons thermodynamiques, chacun avec ses robinets, ni d’une boucle avec des ballons communs, ni d’une chaudière gaz à condensation par logement, sans ballon, qui chauffe aussi le logement. Sans boucle, les ballons ou la chaudière doivent être dans le volume chauffé.',
+      'The hot water comes neither from heat-pump tanks, each with its own taps, nor from a loop with shared tanks, nor from one gas condensing boiler for each home, without a tank, that also heats the home. Without a loop, the tanks or the boiler must be in the heated volume.'
+    )
+  ],
+  HOT_WATER_LOOP_VALUES: () => [
+    L('des valeurs de la boucle d’eau chaude', 'values of the hot-water loop'),
+    L(
+      'La longueur ou les pertes de la boucle manquent, un réchauffeur électrique la maintient en température, ou un autre réseau dessert les mêmes logements.',
+      'The length or the losses of the loop are missing, an electric heater keeps it warm, or another network serves the same homes.'
     )
   ],
   BOILER_VALUES: () => [
@@ -469,8 +578,8 @@ const why: Partial<Record<Code, () => Line>> = {
   HEATING_CIRCUIT: () => [
     L('le circuit de chauffage', 'the heating circuit'),
     L(
-      'Le circuit de chauffage dessert plusieurs groupes, ou ses valeurs manquent ou se contredisent.',
-      'The heating circuit serves several groups, or its values are missing or contradict each other.'
+      'Le circuit de chauffage dessert plusieurs groupes, ses valeurs manquent ou se contredisent, ou des logements de tailles différentes ont chacun un débit minimal.',
+      'The heating circuit serves several groups, its values are missing or contradict each other, or homes of different sizes each have a minimum flow.'
     )
   ],
   HEATING_PROGRAMME: () => [
@@ -506,8 +615,11 @@ const why: Partial<Record<Code, () => Line>> = {
     )
   ],
   HOT_WATER_NETWORK: () => [
-    L('un réseau d’eau chaude entre groupes', 'a hot-water network between groups'),
-    L('Un réseau d’eau chaude relie plusieurs groupes.', 'A hot-water network runs between groups.')
+    L('un réseau d’eau chaude commun', 'a shared hot-water network'),
+    L(
+      'L’eau chaude passe par une boucle ou un autre réseau commun. Nous ne le calculons pas encore pour le Cep d’une étude.',
+      'The hot water runs through a loop or another shared network. We do not calculate that yet for the Cep of a study.'
+    )
   ],
   ELECTRICITY_PRODUCTION: () => [
     L('la production d’électricité', 'the production of electricity'),
@@ -517,10 +629,17 @@ const why: Partial<Record<Code, () => Line>> = {
     )
   ],
   SHARED_SERVICES: () => [
-    L('un ascenseur ou un escalier mécanique', 'a lift or an escalator'),
+    L('un escalier mécanique', 'an escalator'),
     L(
-      'Un ascenseur ou un escalier mécanique, dont l’électricité compte dans le Cep.',
-      'A lift or an escalator, whose electricity counts in Cep.'
+      'Un escalier mécanique, dont l’électricité compte dans le Cep. Nous ne le calculons pas.',
+      'An escalator, whose electricity counts in Cep. We do not calculate it.'
+    )
+  ],
+  LIFT_VALUES: () => [
+    L('un ascenseur', 'a lift'),
+    L(
+      'Un ascenseur dont des valeurs manquent ou ne sont pas reconnues, ou que la méthode ne chiffre pas : dans une maison, ou entre deux niveaux seulement.',
+      'A lift with values that are missing or not recognised, or for which the method has no numbers: in a house, or between two levels only.'
     )
   ],
   CAR_PARK_VALUES: () => [
@@ -551,6 +670,7 @@ export const hasWords = (code: string) => code in read || code in lines || code 
 /** The machines that the import reads in some installation. */
 const readable: readonly Machine[] = [
   'joule',
+  'stove',
   'pump-air',
   'pump-both',
   'water-outdoor',
@@ -563,14 +683,18 @@ const isWhole = (machines: readonly Machine[]) =>
   (machines.length === 1 && machines[0] === 'combustion') ||
   (machines.every(machine => machine !== 'combustion' && readable.includes(machine)) &&
     (machines.includes('pump-both')
-      ? !machines.includes('pump-air') && !machines.some(machine => machine.startsWith('water-'))
+      ? !machines.includes('pump-air') &&
+        !machines.includes('stove') &&
+        !machines.some(machine => machine.startsWith('water-'))
       : machines.some(machine => machine.startsWith('water-')) &&
-        (machines.includes('pump-air') || machines.includes('joule'))))
+        (machines.includes('stove')
+          ? machines.includes('joule') && !machines.includes('pump-air')
+          : machines.includes('pump-air') || machines.includes('joule'))))
 const asWritten: Record<string, () => string> = {
   HEATING_EMITTERS: () =>
     L(
-      'Les radiateurs ou les unités intérieures ont des valeurs absentes ou laissées à un défaut, diffèrent entre eux, ou ont une autre forme que celle que nous savons lire.',
-      'The heaters or indoor units have values that are missing or left at a default, differ from each other, or have another form than the one we can read.'
+      'Les radiateurs, les unités intérieures ou le poêle ont des valeurs absentes ou laissées à un défaut, ou ont une autre forme que celle que nous savons lire.',
+      'The heaters, indoor units or stove have values that are missing or left at a default, or have another form than the one we can read.'
     ),
   HEATING_SYSTEM: () =>
     L(

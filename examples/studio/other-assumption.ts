@@ -1,0 +1,91 @@
+// A figure of ours once more, with another assumption: what the method leaves out, or counts otherwise, in our own
+// hypotheses (docs/comfort-comparison.md). It is calculated when its part of the page is opened, by a worker of its own.
+import { useEffect, useState } from 'preact/hooks'
+import { createWorker } from '../studio-worker-factory.ts'
+import { h, part } from './live.ts'
+import { L, fixed } from './i18n.ts'
+import { digits, names } from './figures.ts'
+import { signature } from './options.ts'
+import { request } from './worker.ts'
+import type { Answer, Inputs, OpenedStudy, WeatherFiles } from './types.ts'
+
+/** Cep has none: the year of the equipment has no choice of rules. */
+export type Assumed = 'bbio' | 'dh'
+/** Whether the other assumption can say anything here. Under 3 m of zone height the one for Bbio changes nothing. */
+export const applies = (fig: string, { last }: OpenedStudy): fig is Assumed =>
+  fig === 'dh' ||
+  (fig === 'bbio' && last.declaration.building.zones.some(({ infiltrationGeometry: air }) => (air?.hZone ?? 0) >= 3))
+
+/** What was found, also that there is nothing: some surfaces have no such rule. */
+const found = new Map<string, number | 'none'>()
+/** Gives the way to stop it. */
+function calculate(name: string, inputs: Inputs, files: WeatherFiles, fig: Assumed, then: () => void) {
+  let worker: Worker | undefined,
+    over = false
+  const end = (value?: number | 'none') => {
+    if (over) return
+    over = true
+    worker?.terminate()
+    if (value === undefined) return
+    found.set(name, value)
+    then()
+  }
+  request(inputs, files).then(
+    order => {
+      if (over) return
+      if (order.missing !== undefined) return end('none')
+      worker = createWorker()
+      worker.onerror = () => end('none')
+      worker.onmessage = ({ data }: MessageEvent<Answer>) =>
+        end(data.type === 'probe' ? (data.figures.values[fig] ?? 'none') : 'none')
+      const only = order.shell ? undefined : fig
+      worker.postMessage({ type: 'probe', house: order.house, fig: only, assumed: fig, ...order.weather })
+    },
+    () => end('none')
+  )
+  return () => end()
+}
+
+interface Asked {
+  name: string
+  inputs: Inputs
+  files: WeatherFiles
+  fig: Assumed
+  mine: number | undefined
+}
+const Other = ({ name, inputs, files, fig, mine }: Asked) => {
+  const [, again] = useState({}),
+    value = found.get(name),
+    { short } = names()[fig]
+  useEffect(() => (found.has(name) ? undefined : calculate(name, inputs, files, fig, () => again({}))), [name])
+  if (value === 'none')
+    return h(
+      'p',
+      L(
+        'Cette hypothèse ne se calcule pas pour ce bâtiment.',
+        'This assumption cannot be calculated for this building.'
+      )
+    )
+  const shown = (number: number | undefined) => (number === undefined ? '…' : fixed(number, digits[fig]))
+  return h(
+    'p',
+    { 'aria-live': 'polite' },
+    fig === 'bbio'
+      ? L(
+          'Dans la méthode, l’air ne passe pas d’un étage à l’autre d’un logement. Avec cette autre hypothèse, où il peut passer, ',
+          'In the method, air does not move from one storey of a home to another. With this other assumption, where it can, '
+        )
+      : L(
+          'Avec cette autre hypothèse, les murs et le toit gardent en été leur facteur solaire d’hiver, et les ponts thermiques sans orientation reçoivent le soleil d’une surface horizontale : ',
+          'With this other assumption, walls and roof keep their winter solar factor in summer, and thermal bridges without an orientation get the sun of a horizontal surface: '
+        ),
+    L(`notre ${short} est de `, `our ${short} is `),
+    h('b', shown(value)),
+    L(` au lieu de ${shown(mine)}.`, ` instead of ${shown(mine)}.`)
+  )
+}
+/** The sentence, for the house as it is on screen. `mine` is our published figure, once it is there. */
+export const otherAssumption = (inputs: Inputs, files: WeatherFiles, fig: Assumed, mine: number | undefined) => {
+  const name = fig + ' ' + signature(inputs, files)
+  return part(Other, { key: name, name, inputs, files, fig, mine })
+}

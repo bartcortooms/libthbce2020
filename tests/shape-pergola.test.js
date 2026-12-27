@@ -152,7 +152,11 @@ describe('a pergola above a window', () => {
     const shutter = { pmType: 'volet', uValueWithPM: 1, pmAirPassageClass: 4, gpmControl: 'manual', pmMotorized: false,
       protectedAssembledSolarFactors: { c: { sw1: 0.02, sw2: 0.03, sw3: 0 }, e: { sw1: 0.02, sw2: 0.03, sw3: 0 } }, protectedLightTransmission: { global: 0.01, diffuse: 0.005 } }
     const target = house(square, with_(pergola({ depthM: 2.1 })))
-    for (const type of Object.values(target.envelope.windowTypes)) Object.assign(type, shutter)
+    for (const type of Object.values(target.envelope.windowTypes)) {
+      // One of them has a Venetian blind.
+      for (const key of ['manualVenetianOptics', 'manualVenetianOpticsThC', 'manualVenetianOpticsThD', 'pmStoreIsExterior']) delete type[key]
+      Object.assign(type, shutter)
+    }
     const { protectedAssembledSolarFactors: { c, e }, protectedLightTransmission } = windowOf(declareShape(target, climate), 'living')
     expect(c.sw2).toBeCloseTo(0.03 * byHand.c, 12)
     expect(e.sw1).toBeCloseTo(0.02 * byHand.e, 12)

@@ -44,7 +44,8 @@ export interface HouseJunctionConstruction extends HouseDeclarationSource {
 export type HouseWindowProduct = Pick<Window, 'uValue' | 'assembledSolarFactors' | 'bareLight' | 'revealNearMask' |
   'aouvMaxFraction' | 'openingType' | 'pmType' | 'pmAirPassageClass' | 'gpmControl' |
   'gpmClockType' | 'gpmDaySchedule' | 'gpmAutoController' | 'pmDetecPres' | 'pmStoreIsExterior' |
-  'pmMotorized' | 'uValueWithPM' | 'protectedAssembledSolarFactors' | 'protectedLightTransmission'> & HouseDeclarationSource & {
+  'pmMotorized' | 'uValueWithPM' | 'protectedAssembledSolarFactors' | 'protectedLightTransmission' |
+  'manualVenetianOptics' | 'manualVenetianOpticsThC' | 'manualVenetianOpticsThD'> & HouseDeclarationSource & {
     hasSecondPM: false;
     /** Project/reference product selection is distinct from the attribution of modelling values. */
     productBasis: 'ACTUAL_DECLARATION' | 'REFERENCE_EQUIPMENT';

@@ -1,7 +1,7 @@
 // What the readers of the heating and hot water of a study file share: the codes of the report, and the parts that every installation has.
 import { NoteLines, Records } from './rsee-records.js'
 import type { XmlNode } from './rsee-xml.js'
-import type { RseeSummerCode } from './rsee-summer.js'
+import type { RseeSummerCode, Sharing } from './rsee-summer.js'
 import type { Building } from './method/core/building/types.js'
 
 export type RseeEnergyCode = keyof typeof wording
@@ -12,14 +12,17 @@ export const wording = {
   HEAT_PUMP: 'Air/water heat pump for heating and hot water, with its performance matrices, compressor and auxiliaries (Annexe III §8.23).',
   RADIATORS: 'Radiators with their spatial and temporal variation, water law, flow, pump and pipes (Annexe III §§8.1, 8.7 and 8.8).',
   ELECTRIC_HEATERS: 'Electric heaters with their spatial and temporal variation and their power (Annexe III §8.1).',
-  PRESENCE_DETECTION: 'Electric heaters that follow the presence of people in each room: 0.15 K less in the setpoint (Annexe III Tableau 81 and Eq. 799, AMB-183).',
+  PRESENCE_DETECTION: 'Electric heaters that follow the presence of people room by room: 0.15 K less in the setpoint of their part of the floor (Annexe III Tableau 81 and Eq. 799, AMB-183).',
   WATER_HEATER: 'Heat pump water heater on outdoor or extracted air, with its performance, limits and auxiliaries (Annexe III §8.23).',
   ELECTRIC_EMITTER: 'One electric emitter with its own generator, for its share of the floor area (Annexe III §8.1.3.2, AMB-089).',
   HEATING_BACKUP: 'Electric backup of the heating, after the heat pump (Annexe III §8.18).',
   TANK: 'Hot-water storage with its thermostat, its hours of operation and its electric element when it has one (Annexe III §9.14).',
   CAR_PARK: 'The car parks of the project: their light, and their fans when they have any. The house carries its part by floor area (Annexe III §§10.3 and 10.4, AMB-091 and AMB-092).',
+  LIFTS: 'The lifts of the building: kind, load, speed, height, floors, balance and standby. The building carries their electricity (Annexe III §10.1, AMB-202 to AMB-204).',
   AIR_UNITS: 'A reversible air-to-air machine in each home with its indoor units: its performance for heating and cooling, limits, compressor and auxiliaries (Annexe III §8.23).',
+  WOOD_STOVE: 'A wood stove with a thermostat, and electric heaters in the rooms around it and in the bathrooms: their parts of the floor, shares of the heat and powers, and the efficiency and auxiliaries of the stove (Annexe III §§8.2.4.1 and 8.22, AMB-201).',
   // Carried with a stated reading or convention.
+  STOVE_LEVELS: 'The file enters the stove twice, once as serving one level and once as serving two. One stove has one variation in space (Annexe III Tableau 83), so it is taken as serving two levels, with 1.4 K (AMB-201).',
   AIR_UNIT_ROOMS: 'The file gives the part of the floor of the air units and of the electric heaters, not the rooms or the number of units. Each gives all the heat of its own rooms (Annexe III §8.2.3), the heaters are taken as those of the bathrooms, and a unit serves at most 100 m² (AMB-186).',
   CONDENSER: 'The file does not describe the heat exchange between the heat pump and the water of the tank. It takes the conventional value of a water heater (AMB-063).',
   EXTRACTED_AIR_PATH: 'The lowest temperature of the extracted air behind the water heater is taken as written, also when it is 0 °C. Ducts for which the file names no unheated space run outdoors (AMB-184).',
@@ -27,15 +30,17 @@ export const wording = {
   WATER_LAW: 'The lowest departure temperature and the outdoor limit of the water law are not in the file. They are 20 °C and 15 °C, the defaults of Annexe III Tableau 95.',
   AUXILIARY_STATUS: 'Status 0 of the auxiliary power of the heat pump is read as a certified value (Annexe III §8.23.3.6.1), although one nomenclature table gives 0 for the default (AMB-090).',
   SHARED_ELECTRIC_GENERATOR: 'The electric emitter has a generation which the file attaches to another building. An electric generator consumes what it supplies (Annexe III Eqs. 1065 to 1070), so the house gets one of its own, with the whole power of the shared one.',
+  HEATERS_JOINED: 'Electric heaters with several generations, such as one for the bathrooms. They are calculated as one with the sum of the powers. The result differs only in hours when one of them is too weak (AMB-205).',
+  ZONES_SHARE_HEATERS: 'The electric heaters of both zones of the building have one generation. Each zone gets a part of its power by floor area, which counts only in hours when the heaters are too weak. When the file says that the generation is always connected, both zones have the same heating season (Annexe III Eqs. 839 and 840, AMB-206).',
   CAR_PARK_DETECTION: 'Hours of presence detection in a car park. They are assumed to be pairs of a first and a last hour, as the text writes such hours (Annexe III p. 1331, AMB-091). The file does not say so, and results printed in such files look like those of detection at every hour. The light of the car park, and so Cep, can be higher here.',
   CAR_PARK_VENTILATION: 'A ventilated car park. Its fans follow Annexe III §10.3 as printed, but no real study with one has been set beside the result.',
   LIGHTING_POWER: 'The file writes a lighting power which is not the 1 W/m² that this library uses for a dwelling in every mode (Annexe III §7.1.3). The lighting is that of the method.',
   // No Cep.
   PERMIT_DATE: 'The date of the building permit is missing, or before 2024. Cep needs the edition of the regulation. Pass permitDepositDate when the file holds none.',
   LATER_ENVELOPE: 'A permit from May 2026. The later rules ask how each U-value was established, and a study file does not say so.',
-  HEATING_SYSTEM: 'Heating or hot water other than one shared air/water heat pump on outdoor air, with at most one electric backup and one separate electric generator, or one gas condensing boiler in each home that also heats the water without a tank, or electric heaters or one reversible air-to-air machine in each home with heat pump water heaters.',
-  HEATING_EMITTERS: 'Emitters other than radiators on the heat pump or the boiler, with a heat pump also beside one electric wall emitter, or electric wall emitters which are the same everywhere. Or emitters whose values are missing or defaults, or radiators with presence detection.',
-  HEATING_CIRCUIT: 'A heating circuit with branches between groups, or with missing or contradicting values.',
+  HEATING_SYSTEM: 'Heating or hot water other than one shared air/water heat pump on outdoor air, with at most one electric backup and one separate electric generator, or one gas condensing boiler in each home that also heats the water without a tank, or electric heaters or one reversible air-to-air machine in each home with heat pump water heaters, or one wood stove in a house with electric heaters and a heat pump water heater.',
+  HEATING_EMITTERS: 'Emitters other than radiators on the heat pump or the boiler, with a heat pump also beside one electric wall emitter, or electric heaters that blow or radiate and together serve the whole floor. Or emitters whose values are missing or defaults, or radiators with presence detection. Or a wood stove without a thermostat, for more than 100 m², or with other shares than those of Annexe III page 533.',
+  HEATING_CIRCUIT: 'A heating circuit with branches between groups, or with missing or contradicting values. Or homes with their own radiators for unequal parts of the floor, on a variable flow with a minimum: the mean home does not follow that (AMB-208).',
   AIR_CONDITIONED: 'Air conditioning other than by indoor units without ducts, which are the same everywhere and share no room with a heater. Or units whose values are missing or defaults.',
   HEATING_PROGRAMME: 'A programme for heating or cooling, or a generation control which is not recognised.',
   HEAT_PUMP_VALUES: 'Performances, limits, compressor or auxiliaries of the heat pump which are missing or in a form which is not carried.',
@@ -43,9 +48,11 @@ export const wording = {
   EXTRACTED_AIR_UNITS: 'A water heater on extracted air in a building with several ventilation units, or with one whose ducts differ in class or insulation. How far the machine can cool the air depends on its own unit, and the mean of the homes does not follow it (AMB-189).',
   EXTRACTED_AIR_SHARED: 'Water heaters of several sorts on extracted air, or another number of them than homes. The text divides that air over the equal machines of one tank only (Annexe III Eq. 1453, AMB-193).',
   TANK_CONTROL: 'Hot-water tank control or electric element with missing values, or a setpoint other than 55 °C.',
-  HOT_WATER_NETWORK: 'A hot-water network between groups.',
+  ZONES_SHARE_PLANT: 'A tank, a boiler or a heat pump serves both zones of the building. Its hours depend on the needs of both together, and each zone is calculated by itself (AMB-206). Only electric heaters can be shared.',
+  HOT_WATER_NETWORK: 'A hot-water loop, or another network that several homes or groups share. It is read for DH only.',
   ELECTRICITY_PRODUCTION: 'Solar panels or other local production of electricity.',
-  SHARED_SERVICES: 'A lift or an escalator. Its electricity goes to every zone it serves (Annexe III §§10.1 and 10.2). This library does not calculate it.',
+  SHARED_SERVICES: 'An escalator. Its electricity goes to every zone it serves (Annexe III §10.2). This library does not calculate it.',
+  LIFT_VALUES: 'A lift with values which are missing or not recognised, or one for which the method has no numbers: in a house, or between two levels only (Annexe III §10.1).',
   CAR_PARK_VALUES: 'A car park with values which are missing or not recognised.',
   PROJECT_AREAS: 'The project has a car park, which its zones share by floor area, and the area or the use of a zone is missing.',
   EQUIPMENT_VALUES: 'Equipment values which this library refuses together.'
@@ -53,7 +60,7 @@ export const wording = {
 
 export class Lines extends NoteLines<RseeEnergyCode> { constructor() { super(wording) } }
 
-export interface Reading { readonly records: Records, readonly mapped: Lines, readonly approximated: Lines, readonly blockers: Lines, /** Homes described together. */ readonly homes: number }
+export interface Reading { readonly records: Records, readonly mapped: Lines, readonly approximated: Lines, readonly blockers: Lines, /** Homes described together. */ readonly homes: number, /** What the zone shares with the other one of its building. */ readonly sharing?: Sharing }
 export interface Names { readonly id: string, readonly buildingId: string, readonly zoneId: string, readonly groupId: string, readonly generationId: string, readonly generatorId: string }
 
 export const file = 'RSEE thermal input'
@@ -100,13 +107,13 @@ export function temporalControlOf(records: Records, emitter: XmlNode, side: 'Cha
   return status === 'CERTIFIED' ? { status, variationK: kelvin } : { status, measuredVariationK: kelvin }
 }
 
-/** What both emitters declare, or undefined when one value is missing or not carried. */
-export function emissionOf(records: Records, emitter: XmlNode, share = records.number(emitter, 'Rat_s_ch')) {
+/** What both emitters declare, or undefined when one value is missing or not carried. `energy` is the share of the heat of its rooms that it must give. */
+export function emissionOf(records: Records, emitter: XmlNode, share = records.number(emitter, 'Rat_s_ch'), energy = 1, typology = 2) {
   const spatialClass = spatialClasses[(records.number(emitter, 'Classe_Variation_Spatiale_Chaud') ?? 0) - 1]
   const temporalControl = temporalControlOf(records, emitter, 'Chaud')
   // Typology 2 is a wall emitter which radiates, with 0.70 of its heat by convection in Tableau 85. So are hot-water radiators.
-  if (records.number(emitter, 'Is_emetteur_chaud') !== 1 || records.number(emitter, 'Typologie_Emetteur_Chaud') !== 2 || !spatialClass || !temporalControl ||
-      !positive(share) || records.number(emitter, 'Rat_t_ch') !== 1 ||
+  if (records.number(emitter, 'Is_emetteur_chaud') !== 1 || records.number(emitter, 'Typologie_Emetteur_Chaud') !== typology || !spatialClass || !temporalControl ||
+      !positive(share) || records.number(emitter, 'Rat_t_ch') !== energy ||
       !records.off(emitter, 'Per_dos', 'Carac_Haut_Plafond', 'Is_emetteur_froid')) return undefined
   return { share, emission: { spatialClass, ceilingBand: 'BELOW_4' as const, temporalControl } }
 }

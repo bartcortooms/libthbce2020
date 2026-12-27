@@ -339,7 +339,8 @@ const directJouleHeating = defineComponent<DirectJouleHeatingComponent>()({
    */
   heatingFloor: (component, path) => ({ path: `${path}.emitter`,
     ordinarySlab: () => component.emitter?.kind === 'CONVENTIONAL_SINGLE_JOULE' &&
-      component.emitter.convectionCategory !== 'FLOOR_OR_LOW_TEMPERATURE_RADIANT' && component.emitter.spatialClass !== 'A' }),
+      [component.emitter, ...component.emitter.otherHeaters ?? []].every(heaters =>
+        heaters.convectionCategory !== 'FLOOR_OR_LOW_TEMPERATURE_RADIANT' && heaters.spatialClass !== 'A') }),
   validateDh: () => undefined,
   validateThc: (component, path) => requireServiceStart(component.start?.thc, component.generator, path),
   placeDh: component => ({ emitter: component.emitter, directJouleHeatingInstallation: { generator: component.generator, emitter: component.emitter, distribution: component.distribution } }),

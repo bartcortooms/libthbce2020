@@ -11,6 +11,7 @@ import { digits, names, tightest } from './figures.ts'
 import { fixed, L } from './i18n.ts'
 import { direction } from './lessons.ts'
 import { h } from './live.ts'
+import { declare } from './model.ts'
 import type { Figures, Judged, MakeUp, Setting } from './types.ts'
 
 export const known = (column: Column) => endsOf(column)[0]
@@ -176,6 +177,7 @@ interface Group {
 /** What the results are made of, in the order of the results. */
 export function makeUps(columns: Column[]): Group[] {
   const fine = { places: 1 },
+    named = useNames(columns[0] && declare(columns[0].inputs)),
     group = (key: string, title: string, unit: string, rows: (Row | undefined)[]) => ({
       ...{ key, title, unit },
       rows: rows.filter(row => row !== undefined)
@@ -195,7 +197,7 @@ export function makeUps(columns: Column[]): Group[] {
     ]),
     group('energy', L('L’énergie', 'The energy'), names().cep.unit, [
       ...uses.map(use =>
-        amounts(columns, 'use-' + use, useNames()[use], fine, ({ energy }) => energy && (energy[use] ?? 0))
+        amounts(columns, 'use-' + use, named[use], fine, ({ energy }) => energy && (energy[use] ?? 0))
       ),
       amounts(
         columns,

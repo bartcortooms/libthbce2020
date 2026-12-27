@@ -9,7 +9,7 @@ const { cases } = JSON.parse(readFileSync(new URL('../spec/vectors/running-seaso
 
 /** The library does not know the seasons of the group on this day, so they are written into it. Only the step from them to the seasons that really run is its own. */
 function library (given) {
-  const season = new ResidentialThCSeason(100, [], 0, given.i_clim === 1 ? 'COOLED' : 'UNCOOLED')
+  const season = new ResidentialThCSeason(100, [], 0, given.i_clim === 1 ? 'COOLED' : 'UNCOOLED', Array(8760).fill(0))
   Object.assign(season, { autCh: given.Aut_ch_pro, autFr: given.Aut_fr_pro })
   return {
     Aut_ch_eff: Number(season.effectiveForNextHour().authorized),

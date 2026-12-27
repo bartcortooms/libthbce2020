@@ -5,6 +5,7 @@ import { extractionsOf, supplyOf } from './extractions.js'
 import { record, type Recording } from './recording.js'
 import { evaluateComposedResidential } from './method/authoring/residential-composed-evaluation.js'
 import { evaluateResidentialBbio } from './method/authoring/residential-evaluation-house.js'
+import type { SharedGenerationSeason } from './method/simulation/thc-hourly-controls.js'
 import { UsageType } from './method/core/building/types.js'
 import { outsideTankStatements } from './method/core/thermal-model/tank-place.js'
 import { hotWaterLoopStatements } from './method/core/thermal-model/hot-water-loop.js'
@@ -67,6 +68,11 @@ function reportedVentilation({ dh, finalEnergy }: RawIndicators, request: Parame
  * Mutable temperatures, service balances and recordings are local to this invocation.
  */
 export async function simulate(study: Study, options: SimulationOptions = {}): Promise<Report> {
+  return simulateBeside(study, options)
+}
+
+/** @internal One year of a study. `sharedSeason` is there when its heaters also heat another zone (AMB-206). */
+export async function simulateBeside(study: Study, options: SimulationOptions, sharedSeason?: SharedGenerationSeason): Promise<Report> {
   const state = planOf(study)
   const requested = selection(study, options.indicators)
   if (options.ledger === true && !requested.includes('bbio') && !requested.includes('dh')) {
@@ -76,6 +82,7 @@ export async function simulate(study: Study, options: SimulationOptions = {}): P
   const { onIndicator } = options
   if (onIndicator !== undefined && typeof onIndicator !== 'function') throw new TypeError('onIndicator must be a function.')
   const { observations, finish } = record(options, requested)
+  if (sharedSeason) observations.thc = { ...observations.thc!, sharedSeason }
   if (onIndicator) observations.onOutcome = (which, { limits, ...results }) =>
     onIndicator(structuredClone({ limits, ...early({ [which]: results[which] }) }))
   const { id, climate } = study

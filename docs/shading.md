@@ -50,6 +50,8 @@ The [editable declaration](../src/shading.ts) adds the following fields to `shut
 
 Consider the south window. Its maximum open area is 6 × 0.4 = 2.4 m². With the shutter halfway down, Annexe III equation 239 limits that opening to 2.4 × (0.5 + 0.5 × 0.10) = **1.32 m²**. The window controls may request less. Closing a shutter can therefore also limit cooling by ventilation.
 
+A roller blind worked by hand is declared the same way, with `pmType: 'store_enroulable'` and `pmStoreIsExterior`. People at home raise a blind that hangs outside from 10 m/s of wind ([AMB-210](choices-envelope.md)).
+
 ## An automatic control
 
 An automatic control closes a shutter or a roller blind from the light on the window and the temperature of the room (Annexe III §5.9.3.4, Figure 44). Declare it on the window type. The library calculates it in Bbio, DH and Cep.
@@ -75,6 +77,23 @@ Object.assign(type, {
 **Limits that are never reached do not keep the shutter open.** In summer Figure 44 closes it by day to 75 % when nobody is at home, and at night to 50 % or more. Outside summer it is closed at night.
 
 **To follow a shutter by the hour**, ask for `hours` and read `hours.comfort`. Each row has `bays[i].shade.rprot`, the closed share of that window, and `previousDayMaxOperativeC`, the highest temperature in the rooms on the day before. From 26.5 °C that second value makes people close more (§5.9.3.6). It is a temperature indoors, not outdoors.
+
+## A Venetian blind
+
+A Venetian blind (`pmType: 'store_venitien'`) lets in sun by the angle of its slats, so it has a set of factors for each height of the sun in place of one for the covered window. Declare them three times, for Bbio, Cep and DH: `manualVenetianOptics`, `manualVenetianOpticsThC` and `manualVenetianOpticsThD`. The window must be vertical, without a fin, an overhang or a sunspace before it.
+
+- **By hand** (`gpmControl: 'manual'`): the slats stand at 45°, and closed in DH ([AMB-026](choices-envelope.md)).
+- **Automatic** (`gpmControl: 'auto'`): the control looks at the light and the wind, not at the temperature (Figure 46, [AMB-212](choices-envelope.md)). The slats stand at 45°, or follow the sun with factors of the kind `SUN_TRACKING_BAY`.
+
+```js
+Object.assign(type, {
+  pmType: 'store_venitien', pmStoreIsExterior: true,
+  gpmControl: 'auto', gpmClockType: 1,
+  gpmAutoController: { eclimAutoLux: 32000, vventlimAutoMs: 8 }
+})
+```
+
+Both limits have no default. The wind limit is for a blind outside. Leave out `pmMotorized`, `pmDetecPres` and the temperature limits: the method has no such inputs for this blind. The window `landing` of the [combined house](../examples/combined-house.json) is a complete example, with invented values.
 
 ## Isolate the insulating effect
 

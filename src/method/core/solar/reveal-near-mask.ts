@@ -12,7 +12,7 @@ import type {
   WindowEquivalentContourMasks,
   WindowRevealNearMask,
 } from '../building/types.js';
-import { calculateNearMaskFactors, EQ20_HEAD_CLEARANCE_ASSUMPTION, validateNearMasks, type NearMask } from './near-mask.js';
+import { checkedNearMaskFactors, EQ20_HEAD_CLEARANCE_ASSUMPTION, validateNearMasks, type NearMask } from './near-mask.js';
 import type { SurfaceIrradiance } from './types.js';
 import { meters, type Degrees, type Radians } from '../../utils/units.js';
 
@@ -143,16 +143,47 @@ export function equivalentContourMasks(input: WindowEquivalentContourMasks, cont
  * wider of the two shadows counts (Annexe III Eqs. 19 and 20) and the smaller of the two views of the sky (Eq. 21).
  * An obstacle reaches the glazing from its own depth and that of the reveal.
  */
-function edgeFactors(input: RevealNearMaskFactorInput, carrier: WindowEquivalentContourMasks, kind: NearMask['kind']): { direct: number; diffuse: number } {
-  const declared = equivalentContourMasks(carrier, input.context).filter(mask => mask.kind === kind);
-  const of = (masks: readonly NearMask[]) => calculateNearMaskFactors({ masks, inclination: input.inclination, relativeSolarAzimuth: input.relativeSolarAzimuth,
+function edgeFactors(input: RevealNearMaskFactorInput, { obstacles, reveal }: EdgeMasks): { direct: number; diffuse: number } {
+  const of = (masks: readonly NearMask[]) => checkedNearMaskFactors({ masks, inclination: input.inclination, relativeSolarAzimuth: input.relativeSolarAzimuth,
     solarHeight: input.solarHeight, context: input.context, onEngineeringAssumption: input.onEngineeringAssumption });
-  const { reveal } = carrier;
-  if (reveal === undefined) return of(declared);
-  const obstacle = of(declared.map(mask => mask.depth > 0 ? { ...mask, depth: meters(mask.depth + reveal.depth) } : mask));
-  const own = { depth: reveal.depth, clearance: meters(0), width: reveal.width };
-  const edge = of([kind === 'horizontal-head' ? { ...own, kind, height: reveal.height, engineeringAssumption: EQ20_HEAD_CLEARANCE_ASSUMPTION } : { ...own, kind }]);
+  const obstacle = of(obstacles);
+  if (reveal === undefined) return obstacle;
+  const edge = of(reveal);
   return { direct: Math.min(obstacle.direct, edge.direct), diffuse: Math.min(obstacle.diffuse, edge.diffuse) };
+}
+
+/** What stands on one edge of the bay: the obstacles, from the glazing, and the reveal when there is one. */
+interface EdgeMasks {
+  readonly obstacles: readonly NearMask[];
+  readonly reveal?: readonly NearMask[];
+}
+
+function edgeMasks(declared: readonly NearMask[], { reveal }: WindowEquivalentContourMasks, kind: NearMask['kind'], context: string): EdgeMasks {
+  const obstacles = declared.filter(mask => mask.kind === kind);
+  if (reveal === undefined) return { obstacles };
+  const deeper = obstacles.map(mask => mask.depth > 0 ? { ...mask, depth: meters(mask.depth + reveal.depth) } : mask);
+  const own = { depth: reveal.depth, clearance: meters(0), width: reveal.width };
+  const edge: NearMask[] = [kind === 'horizontal-head' ? { ...own, kind, height: reveal.height, engineeringAssumption: EQ20_HEAD_CLEARANCE_ASSUMPTION } : { ...own, kind }];
+  validateNearMasks(deeper, context);
+  validateNearMasks(edge, context);
+  return { obstacles: deeper, reveal: edge };
+}
+
+/** A checked declaration, with the masks of each edge. It holds for every hour of the bay. */
+export interface PreparedRevealNearMask {
+  readonly nearMask: WindowRevealNearMask;
+  readonly edges?: { readonly left: EdgeMasks; readonly right: EdgeMasks; readonly head: EdgeMasks };
+}
+
+export function prepareRevealNearMask(nearMask: WindowRevealNearMask, inclination: Degrees, context: string): PreparedRevealNearMask {
+  validateWindowRevealNearMask(nearMask, inclination, context);
+  if (nearMask.kind !== 'equivalent-contour-inclusive') return { nearMask };
+  const declared = equivalentContourMasks(nearMask, context);
+  return { nearMask, edges: {
+    left: edgeMasks(declared, nearMask, 'vertical-left', context),
+    right: edgeMasks(declared, nearMask, 'vertical-right', context),
+    head: edgeMasks(declared, nearMask, 'horizontal-head', context)
+  } };
 }
 
 /** REQ-028/033/041. A complete contour declaration excludes additional near masks. */
@@ -276,9 +307,10 @@ function normalizeSignedRadians(angle: number): number {
  * d_pg = d_pd = d_hg = d_hp = 0 and d_vg = d_vd = d_hm = depth.
  */
 export function calculateRevealNearMaskFactors(
-  input: RevealNearMaskFactorInput
+  input: RevealNearMaskFactorInput,
+  /** Of the same bay, when it is asked for more than one hour. */
+  prepared = prepareRevealNearMask(input.nearMask, input.inclination, input.context)
 ): RevealNearMaskFactors {
-  validateWindowRevealNearMask(input.nearMask, input.inclination, input.context);
   if (
     typeof input.relativeSolarAzimuth !== 'number' ||
     !Number.isFinite(input.relativeSolarAzimuth)
@@ -296,9 +328,10 @@ export function calculateRevealNearMaskFactors(
   }
   if (input.nearMask.kind === 'none') return IDENTITY_FACTORS;
   if (input.nearMask.kind === 'equivalent-contour-inclusive') {
-    const left = edgeFactors(input, input.nearMask, 'vertical-left');
-    const right = edgeFactors(input, input.nearMask, 'vertical-right');
-    const head = edgeFactors(input, input.nearMask, 'horizontal-head');
+    const edges = prepared.edges!;
+    const left = edgeFactors(input, edges.left);
+    const right = edgeFactors(input, edges.right);
+    const head = edgeFactors(input, edges.head);
     return { leftDirect: left.direct, rightDirect: right.direct, headDirect: head.direct,
       leftDiffuse: 1, rightDiffuse: 1, headDiffuse: head.diffuse,
       direct: left.direct * right.direct * head.direct, diffuse: head.diffuse, reflected: 1 };

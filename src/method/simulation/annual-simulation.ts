@@ -36,6 +36,7 @@ import {
 } from '../core/thermal-model/envelope-transmission-adapter.js';
 import type { SeasonalAuthorization } from '../core/seasonal/types.js';
 import { scenarioTime } from '../core/calendar/conventional-calendar.js';
+import { runningMeanByDay } from '../core/climate/running-mean.js';
 import { SeasonAuthorizationThB } from '../core/seasonal/season-authorization-thb.js';
 import {
   getThBCoolingSetpointForUsage,
@@ -49,6 +50,7 @@ import {
 import { saisonGpmFromSeasonType } from '../core/solar/gpm-control.js';
 import { ModuleIntegrator, type SolarGainResult } from './module-integrator.js';
 import { SharedZoneBbioRuntime } from './shared-zone-bbio.js';
+import { usesBbioRule } from './bbio-comparison.js';
 import { OrdinaryBbioMoistureRuntime, OrdinaryBbioHumidityInputError } from './ordinary-bbio-moisture.js';
 import { IndicativeAirflowAccumulator, captureGroupIndicativeAirflow,
   type GroupIndicativeAirflowObservation } from './indicative-airflow.js';
@@ -206,7 +208,7 @@ class BbioRun {
       if (initialHumidity !== undefined) {
         throw new OrdinaryBbioHumidityInputError('Selected Bbio owns its starts inside sharedZoneBbio.initialHumidity.');
       }
-      this.sharedZoneBbio = new SharedZoneBbioRuntime(building, sharedZoneBbio);
+      this.sharedZoneBbio = new SharedZoneBbioRuntime(building, sharedZoneBbio, usesBbioRule(config.comparisonProfile, 'AIR_BETWEEN_STOREYS'));
     } else {
       if (building.zones.some(zone => zone.groups.length > 1)) {
         throw new Error('Multiple thermal groups in one zone require an explicit sharedZoneBbio declaration.');
@@ -230,6 +232,7 @@ class BbioRun {
 
     // REQ-026: §4.6.1 defines the own season for each group; Bbio Eq. 91
     // makes effective authorization equal that SAME group's own authorization.
+    const runningMeanC = runningMeanByDay(this.config.climateData.data.map<number>(row => row.temperature), 0);
     for (const zone of this.config.building.zones) {
       const usage = requireConventionalScenarioUsage(zone.usage, `Zone '${zone.id}'`);
       const setpoints = getThBSeasonSetpointsForUsage(usage);
@@ -239,6 +242,7 @@ class BbioRun {
           heatingSetpointC: setpoints.heating, // REQ-004/012/039, AMB-008 unchanged
           coolingSetpointC: setpoints.cooling,
           nbHOccRef: referenceWeekOccupiedHours(usage),
+          runningMeanC,
         }));
       }
     }

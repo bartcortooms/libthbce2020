@@ -26,6 +26,7 @@ import { phone } from './screen.ts'
 import { onScreen } from './house-list.ts'
 import { go, shown, state } from './store.ts'
 import { headlineOf, meaningOf, pointsOf, printed, titleOf } from './study-figures.ts'
+import { applies, otherAssumption } from './other-assumption.ts'
 import { listed, otherwise, reasonsFor } from './study-notes.ts'
 import { hasNews, questionsOf, standingOf, supposes } from './study-read.ts'
 import { directionOf, drawUnfolded, unfold } from './unfolded.ts'
@@ -198,18 +199,7 @@ export const whosePicture = () => {
     L('Selon ', 'By '),
     h('b', L('notre calcul', 'our calculation')),
     state.fig === 'bbio' ? L(', même enveloppe', ', same envelope') : L(', à partir du fichier', ', from the file'),
-    study.settings
-      ? [
-          ', ',
-          toRead(
-            supposes(study)
-              ? L('réglages des volets supposés', 'shutter settings assumed')
-              : L('réglages des volets donnés ici', 'shutter settings given here'),
-            'link',
-            'supposed'
-          )
-        ]
-      : null
+    study.settings ? [', ', toRead(settingsWords(study), 'link', 'supposed')] : null
   )
 }
 
@@ -219,13 +209,28 @@ export const isOurs = (fig: Figure) => {
   const now = studyOnScreen()
   return !now || standingOf(now.study, fig) === 'ready'
 }
+/** The settings that our figure rests on: of shutters, or of Venetian blinds alone. */
+function settingsWords(study: OpenedStudy) {
+  const { warmth } = questionsOf(study)
+  if (supposes(study))
+    return warmth
+      ? L('réglages des volets supposés', 'shutter settings assumed')
+      : L('réglages des stores supposés', 'blind settings assumed')
+  return warmth
+    ? L('réglages des volets donnés ici', 'shutter settings given here')
+    : L('réglages des stores donnés ici', 'blind settings given here')
+}
 /** What stands in the way of our own figure, and the way to answer where the visitor can. */
 function missing(study: OpenedStudy, fig: Exclude<Figure, 'bbio'>) {
   const name = names()[fig].short,
     reasons = reasonsFor(study, fig),
-    { pending, permit } = questionsOf(study),
+    { pending, warmth, permit } = questionsOf(study),
     questions = [
-      pending ? L('les réglages des volets automatiques', 'the settings of the automatic shutters') : '',
+      !pending
+        ? ''
+        : warmth
+          ? L('les réglages des volets automatiques', 'the settings of the automatic shutters')
+          : L('les réglages des stores vénitiens automatiques', 'the settings of the automatic Venetian blinds'),
       permit && fig === 'cep' && !study.permit ? L('la date du permis', 'the date of the permit') : ''
     ].filter(Boolean)
   return [
@@ -287,7 +292,7 @@ const windowsOf = ({ sides, skylight }: Unfolded) => together([...sides.map(({ g
 function madeOf({ last }: OpenedStudy) {
   const { building } = last.declaration,
     net = unfold(last.declaration),
-    [zone] = building.zones
+    leaks = [...new Set(building.zones.map(zone => fixed(zone.effectiveQ4PaSurf, 2)))]
   if (!net) return null
   const its = ofExample(),
     home = wholeOf(last.declaration),
@@ -345,7 +350,7 @@ function madeOf({ last }: OpenedStudy) {
           'tr',
           h('th', { scope: 'row' }, L('Fuites d’air', 'Air leaks'), h('small', 'Q4Pa-surf, m³/(h·m²)')),
           h('td'),
-          h('td', h('b', fixed(zone.effectiveQ4PaSurf, 2))),
+          h('td', h('b', leaks.join(' · '))),
           h('td', fixed(example.q4, 2))
         )
       )
@@ -412,7 +417,19 @@ function whyTwo(study: OpenedStudy, file: RseeFileResults) {
         'Our figure does not check the study, and a difference does not say which of the two is right.'
       )
     ),
-    fig === 'bbio' ? fold('by-need', L('Besoin par besoin', 'Need by need'), () => comparison(study)) : null
+    fig === 'bbio' ? fold('by-need', L('Besoin par besoin', 'Need by need'), () => comparison(study)) : null,
+    // The two figures of the example come from one calculation, so an assumption explains nothing there.
+    study.example || !applies(fig, study)
+      ? null
+      : fold(
+          'other-' + fig,
+          L('Avec une autre hypothèse', 'With another assumption'),
+          () => {
+            const measure = ours(shown())?.report[fig]
+            return otherAssumption(state.inputs, state.files, fig, computed(measure) ? measure.value : undefined)
+          },
+          { late: true, hint: L('la nôtre', 'our own') }
+        )
   ]
 }
 /** Another building takes the answers that were given, and has the step before it only where that has something new. */

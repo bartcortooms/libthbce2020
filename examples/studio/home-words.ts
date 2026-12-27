@@ -7,11 +7,29 @@ interface Zone {
   usage?: number
   dwellingInfo?: { numberOfDwellings?: number }
 }
+const zonesOf = (house: unknown) => (house as { building?: { zones?: readonly Zone[] } } | undefined)?.building?.zones
 /** The flats of a declaration of collective housing. Undefined for a house, or for a row of them. */
 export const flatsOf = (house: unknown): number | undefined => {
-  const zone = (house as { building?: { zones?: readonly Zone[] } } | undefined)?.building?.zones?.[0]
-  return zone?.usage === 2 ? (zone.dwellingInfo?.numberOfDwellings ?? 1) : undefined
+  const zones = zonesOf(house)
+  return zones?.[0]?.usage === 2
+    ? zones.reduce((sum, { dwellingInfo }) => sum + (dwellingInfo?.numberOfDwellings ?? 1), 0)
+    : undefined
 }
+/** Whether a building is calculated in two parts, each with its own temperatures (AMB-197). Only its Bbio is. */
+export const inTwoParts = (house: unknown) => (zonesOf(house)?.length ?? 1) > 1
+
+/** What a declaration says of the uses outside the homes, of which each home carries a part. */
+interface SharedUses {
+  parkingLighting?: string
+  occupantMobility?: string
+}
+interface Installed {
+  installation?: { house?: { thc?: { installedUses?: SharedUses } } }
+}
+const sharedUses = (house: unknown) => (house as Installed | undefined)?.installation?.house?.thc?.installedUses
+export const hasCarPark = (house: unknown) => sharedUses(house)?.parkingLighting === 'CAR_PARK'
+/** Cep counts the lift of a block of flats. The page draws it with the fans and the pumps, and says so. */
+export const hasLift = (house: unknown) => sharedUses(house)?.occupantMobility === 'LIFTS'
 
 export interface HomeWords {
   the: string

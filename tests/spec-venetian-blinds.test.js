@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import { URL } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { figure34UsageParameters } from '../dist/method/core/solar/gpm-constants.js'
-import { computeAutoRprot, computeManualRprot, saisonGpmFromSeasonType } from '../dist/method/core/solar/gpm-control.js'
+import { computeAutoVenetianRprot, computeManualRprot, saisonGpmFromSeasonType } from '../dist/method/core/solar/gpm-control.js'
 import { CalculationMode } from '../dist/method/utils/constants.js'
 
 const cases = name => JSON.parse(readFileSync(new URL(`../spec/vectors/${name}.json`, import.meta.url), 'utf8'))
@@ -41,12 +41,24 @@ describe('how far venetian blinds are lowered', () => {
     })
   }
 
-  it('has no automatic control for these blinds', () => {
-    const { given: g } = all.find(item => item.id === 'automatic-on-a-bright-summer-day')
+  // The clock of the control is given as day or night. Set times that never hold make it night in any light.
+  const never = Object.fromEntries(['winter', 'mid', 'summer'].map(season => [season, { startHour: 2, endHour: 2 }]))
+  const automatic = g => {
     const { pocc: poccZ, pderog: pderogZ } = figure34UsageParameters(Number(g.Usage_number))
-    expect(() => computeAutoRprot({
-      pmType: 'store_venitien', detecPres: false, hasSecondPM: false, typeHorl: 0, etpLux: g.Etp_ev, ioccZone: true, saisonGpm: saisonGpmFromSeasonType(g.Saison_gr),
-      prevDayMaxOperativeC: g.Topj_1_max, prevHourOperativeC: 25, poccZ, pderogZ, eclimAutoLux: g.Eclim_auto_sv, tophLimHighC: 26, tophLimLowC: 24
-    })).toThrow(/unsupported/)
-  })
+    const found = computeAutoVenetianRprot({
+      ...(g.Jour_auto === 1 ? { typeHorl: 0 } : { typeHorl: 2, daySchedule: never, legalHour: 5 }),
+      etpLux: g.b_ecl_b * g.Etp_ev, ioccZone: g.i_occ_zone === 1, saisonGpm: saisonGpmFromSeasonType(g.Saison_gr), storeIsExterior: g.side === 'outside', windSpeedMs: g.V_ventc,
+      poccZ, pderogZ, eclimAutoLux: g.Eclim_auto_sv, vventlimAutoMs: g.Vventlim_auto_sv,
+      ...(g.calculation === 'Th-D' ? { adaptiveComfortPeriod: g.is_confort_adaptatif === 1 } : {})
+    })
+    return { partGPM: found.partGpm, Rprot1_partGPM: found.rprotDerogationShare, Rprot1_1_partGPM: found.rprotAutoShare }
+  }
+  const managed = all.filter(({ given, expect: wanted, readings }) => !readings && wanted !== 'refused' && given.management === 'automatic' && covered(given))
+  it('has cases for an automatic control', () => { expect(managed.length).toBeGreaterThan(5) })
+  for (const { id, given, expect: wanted } of managed) {
+    it(`agrees on ${id}`, () => {
+      const found = automatic(given)
+      for (const name of Object.keys(found)) expect(Math.abs(found[name] - wanted[name]), name).toBeLessThanOrEqual(absolute)
+    })
+  }
 })

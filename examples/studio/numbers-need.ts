@@ -1,5 +1,5 @@
 // The calculation behind the pictures of Bbio.
-import { wholeOf } from './home-words.ts'
+import { inTwoParts, wholeOf } from './home-words.ts'
 import { onCompass } from './own.ts'
 import { replayBbio } from '../../dist/index.js'
 import { useState } from 'preact/hooks'
@@ -611,34 +611,51 @@ function nodes(run: NeedRun, hour: number) {
   )
 }
 export function hourOfNeed(run: NeedRun, before: NeedRun | undefined, hour: number, record: HourRecord | undefined) {
-  const group = record?.bbio?.groups[0]
+  const groups = record?.bbio?.groups,
+    parts = inTwoParts(run.house),
+    each = (build: (group: BbioGroupHour) => Child) =>
+      recordOf(groups, () =>
+        groups!.map((group, i) => [parts ? h('h4', L(`Zone ${i + 1}`, `Zone ${i + 1}`)) : null, build(group)])
+      )
   return page(
     L(
       `Le besoin est l’écart entre la température que ${wholeOf(run.house).the} prendrait seul${wholeOf(run.house).e} et celle à tenir.`,
       `The need is the gap between the temperature ${wholeOf(run.house).the} would take on its own and the one to hold.`
     ),
     'even',
-    [steps(run, before, hour), nodes(run, hour)],
+    parts
+      ? [
+          points(
+            run,
+            before,
+            { from: hour, to: hour + 1 },
+            {
+              caption: L('Du besoin au Bbio, à cette heure', 'From the need to Bbio, at this hour'),
+              total: L('Cette heure', 'This hour')
+            }
+          )
+        ]
+      : [steps(run, before, hour), nodes(run, hour)],
     [
       fold(
         'equations',
         L('Les trois équations, avec leurs opérandes', 'The three equations, with their operands'),
         L('symboles de la méthode et résidus', 'symbols of the method and residuals'),
-        recordOf(group, () => balances(group!, record!.bbio!.outdoorC))
+        each(group => balances(group, record!.bbio!.outdoorC))
       ),
-      group && !group.bays?.length
+      groups && !groups.some(group => group.bays?.length)
         ? null
         : fold(
             'windows',
             L('Les fenêtres à cette heure', 'The windows this hour'),
             L('soleil, volets, ouverture', 'sun, shutters, opening'),
-            recordOf(group, () => windows(group!.bays))
+            each(group => windows(group.bays))
           ),
       fold(
         'replay',
         L('Et avec 1 000 W de plus pendant cette heure ?', 'And with 1,000 W more during this hour?'),
         L('ce qui réchauffe l’air, ce qui part dans la masse', 'what warms the air, what goes into the mass'),
-        recordOf(group, () => part(Replayed, { group: group! }))
+        each(group => part(Replayed, { group }))
       ),
       fullRecord(hour, record?.bbio, 'Th-B')
     ]

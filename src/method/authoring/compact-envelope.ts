@@ -1,5 +1,5 @@
 import { isRecord, named, positive, nonnegative, type NeedWithExpertReason } from './compact-input.js';
-import { requireShutterControl, shutterControlOf } from './compact-shutters.js';
+import { protectedFactorPaths, protectedFactorsOf, requireProtectedFactors, requireShutterControl, shutterControlOf } from './compact-shutters.js';
 import { captureOwnedField } from '../core/own-data.js';
 import { HouseGeometryError } from './residential-house-geometry.js';
 import { prepareResidentialHouse, type PreparedHouseAssembly, type HouseDeclarationSource, type ResidentialHousePreparationInput } from './residential-house.js';
@@ -275,7 +275,7 @@ function authorExternalShading(e: CompactEnvelope, need: (condition: boolean, in
       need(bay.protectedBasis === undefined, `${path}.protectedBasis`,
         'The bay\'s window type declares no protection, so there is no protected Sw or light basis to declare.');
     } else {
-      // The window-type check has already refused any protection but the manual volet and any second PM;
+      // The window-type check has already refused any protection but a volet or roller blind and any second PM;
       // the air-passage class stays whatever the type declares, as on every other protected bay (REQ-071).
       need(bay.protectedBasis === 'AVEC_SURPLOMBS', `${path}.protectedBasis`,
         'Declare protectedBasis: \'AVEC_SURPLOMBS\': the type\'s protected c/e Sw must be the product S^C/E_ws1..3 ' +
@@ -781,13 +781,13 @@ export function buildCompactEnvelope(selected: CompactEnvelopeInput, facts: Capt
       type.assembledSolarFactors?.e !== undefined && type.bareLight !== undefined && type.revealNearMask !== undefined &&
       nonnegative(type.aouvMaxFraction) && type.hasSecondPM === false, `envelope.windowTypes.${key}`,
     'Declare attributable bare c/e, light, reveal, thermal and opening data.');
-    if (type.pmType !== undefined) requireShutterControl(type, `envelope.windowTypes.${key}`, need);
-    if (type.pmType !== undefined) need(
-      type.uValueWithPM !== undefined &&
-      type.protectedAssembledSolarFactors?.c !== undefined && type.protectedAssembledSolarFactors?.e !== undefined &&
-      type.protectedLightTransmission !== undefined && type.pmAirPassageClass !== undefined,
-    `envelope.windowTypes.${key}`,
-    'A protected type needs independent protected c/e, light, U and control declarations.');
+    if (type.pmType !== undefined) {
+      const path = `envelope.windowTypes.${key}`;
+      requireShutterControl(type, path, need);
+      need(type.uValueWithPM !== undefined && type.pmAirPassageClass !== undefined, path,
+        'A protected type needs independent protected c/e, light, U and control declarations.');
+      requireProtectedFactors(type, path, need);
+    }
     if (type.assembledSolarFactors?.c) try { validateSwComponents(type.assembledSolarFactors.c, `Window type ${key} c`); }
       catch (error) { reasons.push({ inputPath: `envelope.windowTypes.${key}.assembledSolarFactors.c`, message: String(error) }); }
     if (type.assembledSolarFactors?.e) try { validateSwComponents(type.assembledSolarFactors.e, `Window type ${key} e`); }
@@ -886,8 +886,7 @@ export function buildCompactEnvelope(selected: CompactEnvelopeInput, facts: Capt
       aouvMaxFraction: type.aouvMaxFraction, openingType: type.openingType, hasSecondPM: type.hasSecondPM,
       ...(type.pmType === undefined ? {} : { pmType: type.pmType, pmAirPassageClass: type.pmAirPassageClass,
         ...shutterControlOf(type),
-        uValueWithPM: type.uValueWithPM, protectedAssembledSolarFactors: type.protectedAssembledSolarFactors,
-        protectedLightTransmission: type.protectedLightTransmission }), type: 'window' };
+        uValueWithPM: type.uValueWithPM, ...protectedFactorsOf(type) }), type: 'window' };
   });
   const walls = physical === undefined ? (Object.keys(placed) as FourFacades[]).map(facade => ({
     id: `${buildingId}-wall-${facade.toLowerCase()}`, name: `${facade} exterior wall`, groupId,
@@ -1124,8 +1123,7 @@ export function buildCompactEnvelope(selected: CompactEnvelopeInput, facts: Capt
       if (bay.bareLight?.kind === 'product-tlw') for (const field of ['bareLight.tlw', 'bareLight.integration'])
         source(`building.envelope.windows[${index}].${field}`, bay.id, reference);
       else source(`building.envelope.windows[${index}].bareLight`, bay.id, reference);
-      if (bay.pmType !== undefined) for (const field of ['uValueWithPM', 'protectedAssembledSolarFactors.c',
-        'protectedAssembledSolarFactors.e', 'protectedLightTransmission'])
+      if (bay.pmType !== undefined) for (const field of ['uValueWithPM', ...protectedFactorPaths(bay)])
         source(`building.envelope.windows[${index}].${field}`, bay.id, reference);
     }
     for (const [index, bridge] of bridges.entries()) {

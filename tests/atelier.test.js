@@ -6,6 +6,7 @@ import { deflateRawSync } from 'node:zlib'
 import { describe, expect, it, vi } from 'vitest'
 import {
   compile,
+  compileBioclimatic,
   declaration,
   exampleGroundCooling,
   exampleHouse,
@@ -110,10 +111,11 @@ import { curvesOf, series, tooHot } from '../examples/studio/curves.ts'
 import { howFar, standOf } from '../examples/studio/estimate.ts'
 import { ceilingOn, figuresOf, indicators, tightest } from '../examples/studio/figures.ts'
 import { exampleFile } from '../examples/studio/example-file.ts'
-import { buildingName, openStudy, statement, withResults, writeStudy } from '../examples/studio/rsee.ts'
-import { flatsOf, shownIn, wholeOf } from '../examples/studio/home-words.ts'
-import { cooled, extracted, study as homesFile, heatedByGas, twoWaterHeaters } from './rsee-homes.js'
+import { buildingName, openStudy, statement, studySize, withResults, writeStudy } from '../examples/studio/rsee.ts'
+import { flatsOf, hasCarPark, hasLift, shownIn, wholeOf } from '../examples/studio/home-words.ts'
+import { cooled, extracted, study as homesFile, heatedByGas, twoWaterHeaters, withStove } from './rsee-homes.js'
 import { hasWords, otherwise, reasonsFor } from '../examples/studio/study-notes.ts'
+import { withoutSettings } from '../examples/studio/study-step.ts'
 import {
   assumedShutters,
   hasNews,
@@ -131,11 +133,11 @@ import { recognise, refuseBinary } from '../examples/studio/recognise.ts'
 import { yearsOf } from '../examples/studio/workbook.ts'
 import { checkYear, modeOf, plainCsv } from '../examples/studio/weather-file.ts'
 import { fileNameOf } from '../examples/studio/houses.ts'
-import { syntheticRsee } from './rsee-fixture.js'
+import { syntheticRsee, zonedFlats } from './rsee-fixture.js'
 import { effectOf, levers, orderOf } from '../examples/studio/effects.ts'
 import { packYears } from '../examples/weather/pack.js'
 import { dismiss, figuresFor, remember, want } from '../examples/studio/results.ts'
-import { annual, flowsOf } from '../examples/studio/energy.ts'
+import { annual, flowsOf, useNames } from '../examples/studio/energy.ts'
 import { balance } from '../examples/studio/losses.ts'
 import { bbioAccount, ceilingOf, cepAccount, dhAccount, nodeAccount } from '../examples/studio/accounts.ts'
 import { lineName, monthsIn, pathNames, tally } from '../examples/studio/budget.ts'
@@ -689,8 +691,9 @@ describe('Atelier study files and links', () => {
     // DH and Cep of the second were taken again when the heating pipes came to follow the mean room temperature (AMB-161).
     // DH and Cep of all three were taken again for AMB-170: the search for the indoor pressure stops within 1e-9 Pa, at
     // other last digits. They moved by at most 0.000002. Searched to 1e-12 Pa, both versions agree to nine decimals.
+    // The Bbio of the first was taken again for AMB-036 and AMB-052.
     for (const [patch, bbio, dh, cep] of [
-      [{ system: 'shutters' }, 71.70331562983608, 804.9964548329486, 162.17802144339495],
+      [{ system: 'shutters' }, 71.93832383482035, 804.9964548329486, 162.17802144339495],
       [{ system: 'gas' }, 79.544429858592, 1338.2213388554355, 112.9526163088538],
       [{ example: 'attic', system: 'electric' }, 79.90397918469947, 1585.304266552678, 159.65611388869638]
     ]) {
@@ -706,26 +709,27 @@ describe('Atelier study files and links', () => {
   }
   // Each package once, in one of the four shapes, unrounded, from the version in which it was one setting. All 64 pairs
   // and the shell were compared in the same way when the settings were separated. DH and Cep were taken again for AMB-088.
-  // Those of the houses with a heating circuit were taken again for AMB-161. The other figures stayed the same.
+  // Those of the houses with a heating circuit were taken again for AMB-161, and every Bbio for AMB-036 and AMB-052,
+  // with the Cep of the two cooled houses. The other figures stayed the same.
   it.each([
-    ['rectangle', 'typical', 71.70331562983608, 812.2346513569823, 59.61514594712924, 59.61514594712924],
-    ['drawing', 'hygro', 80.24391574166357, 1003.5684189923027, 149.65555555682369, 149.65555555682369],
-    ['pitched', 'electric', 81.27834892209754, 1073.9039375442544, 177.27816170773153, 177.27816170773153],
-    ['attic', 'electric-pv', 73.09346362519673, 1009.2772590005977, 152.9200011121449, 152.9200011121449],
-    ['drawing', 'double-flow', 80.24391574166357, 1019.8494000551473, 158.79453352868984, 158.79453352868984],
-    ['pitched', 'air-air', 81.27834892209754, 1082.5224051149999, 115.32843956484916, 115.32843956484916],
-    ['attic', 'air-water', 73.09346362519673, 1014.6996108339154, 105.39438358864142, 105.39438358864142],
-    ['rectangle', 'variable-flow', 71.70331562983608, 831.0204903082864, 95.79551278519503, 95.79551278519503],
-    ['pitched', 'floor-cooling', 81.73396103384493, 1084.3512490204935, 119.65291765236954, 119.65291765236954],
-    ['attic', 'floor-cet', 73.59263655567507, 1011.259090583367, 95.11543632054618, 95.11543632054618],
+    ['rectangle', 'typical', 71.93832383482035, 812.2346513606834, 59.61514594769696, 59.61514594769696],
+    ['drawing', 'hygro', 80.24459612188109, 1003.5684190279845, 149.65555555731513, 149.65555555731513],
+    ['pitched', 'electric', 81.27612649202217, 1073.9039375646594, 177.27816171112974, 177.27816171112974],
+    ['attic', 'electric-pv', 73.09154045265336, 1009.2772589978931, 152.92000111212866, 152.92000111212866],
+    ['drawing', 'double-flow', 80.24459612188109, 1019.8494005914765, 158.79453353465604, 158.79453353465604],
+    ['pitched', 'air-air', 81.27612649202217, 1082.5224051096584, 117.13230696664755, 117.13230696664755],
+    ['attic', 'air-water', 73.09154045265336, 1014.6996108304775, 105.39438358556946, 105.39438358556946],
+    ['rectangle', 'variable-flow', 71.93832383482035, 831.0204903987908, 95.79551278594865, 95.79551278594865],
+    ['pitched', 'floor-cooling', 81.73268096521352, 1084.3512490341047, 121.33619934220982, 121.33619934220982],
+    ['attic', 'floor-cet', 73.59111239877608, 1011.2590905809265, 95.11543634268021, 95.11543634268021],
     // Taken again for AMB-170: the last digits of the pressure make the thermostat of the tank start an hour later or earlier.
-    ['rectangle', 'floor-pv', 71.70331562983608, 830.84747947859, 81.84205720607754, 81.84205720607754],
-    ['drawing', 'gas', 80.24391574166357, 999.80929775608, 120.8887641415318, 120.8887641415318],
+    ['rectangle', 'floor-pv', 71.93832383482035, 830.8474794770734, 81.84205720607754, 81.84205720607754],
+    ['drawing', 'gas', 80.24459612188109, 999.8092976543584, 120.88876414029902, 120.88876414029902],
     // Since 0.7.0 the boiler counts each hour at rest once (AMB-098).
-    ['attic', 'combi', 73.09346362519673, 995.7167765154534, 88.15351210459846, 88.15351210459846],
-    ['rectangle', 'gas-water', 71.70331562983608, 787.1148429891562, 141.68098888363977, 141.68098888363977],
-    ['drawing', 'logs', 80.24391574166357, 999.8092996405501, 169.24153159187844, 146.84869370015747],
-    ['pitched', 'pellet', 81.27834892209754, 1073.9040461953778, 156.09960138912916, 115.95525383729424]
+    ['attic', 'combi', 73.09154045265336, 995.716776484984, 88.15351210427734, 88.15351210427734],
+    ['rectangle', 'gas-water', 71.93832383482035, 787.114843010593, 141.68098888646742, 141.68098888646742],
+    ['drawing', 'logs', 80.24459612188109, 999.8092995829971, 169.24153159115883, 146.84869369945665],
+    ['pitched', 'pellet', 81.27612649202217, 1073.9040462193839, 156.09960138953008, 115.95525383767469]
   ])(
     'gives an old file of the house %s with the package %s the figures it had',
     { timeout: 60000 },
@@ -2052,6 +2056,12 @@ describe('What a study asks and what stops its figures', () => {
     expect(study.json).toContain('"scenario"')
     expect(() => prepare(JSON.parse(study.json), teachingClimate(siteOf(JSON.parse(study.json))))).not.toThrow()
   })
+  it('says why a study does not open when its windows air over more than 15 m, and never calls it ready', () => {
+    const height = metres => whole.replace(/<Httf>[\d.]+</, `<Httf>${metres}<`)
+    expect(figures(opened(height(15)))).toEqual(['ready', 'ready', 'ready'])
+    expect(inspectRsee(height(15.5)).buildings[0]).toMatchObject({ importable: false, refusal: { code: 'UNSUPPORTED_ELEMENT' } })
+    expect(() => opened(height(15.5))).toThrow(/Httf/)
+  })
   it('asks for the settings of automatic shutters, and counts on them only once they are given', () => {
     const xml = whole.replace('<Choix_PM_GPM>2<', '<Choix_PM_GPM>1<'),
       before = opened(xml)
@@ -2062,6 +2072,32 @@ describe('What a study asks and what stops its figures', () => {
     expect(figures(after)).toEqual(['ready', 'ready', 'ready'])
     expect(asksOf(after)).toMatchObject({ shutters: 1, pending: 0 })
     expect(otherwise(after).find(({ code }) => code === 'AUTOMATIC_SETTINGS_SUPPLIED').how).toMatch(/26/)
+  })
+  it('asks an automatic Venetian blind for its light and wind only, and never supposes the wind', () => {
+    const table = columns => Array(7).fill(Array(columns).fill('0.1').join(' ')).join(' ;'),
+      slats = kind => `<M_${kind}_Sw_BC>${table(24)}</M_${kind}_Sw_BC><M_${kind}_Sw_E>${table(24)}</M_${kind}_Sw_E>`,
+      blind = (code, tables) =>
+        whole
+          .replace(/<M_suntracking_Sw_BC>.*?<\/M_fixe_Sw_BC>/, tables)
+          .replace('<Choix_PM_GPM>2<', `<Choix_PM_GPM>${code}<`),
+      stays = blind(9, slats('fixe') + `<M_fixe_Tl_BC>${table(15)}</M_fixe_Tl_BC><M_fixe_Tl_E>${table(15)}</M_fixe_Tl_E>`),
+      follows = blind(7, slats('suntracking') + `<M_suntracking_Tl_BCE>${table(15)}</M_suntracking_Tl_BCE>`)
+    for (const [xml, leftOut] of [
+      [stays, 0],
+      [follows, 1]
+    ]) {
+      const before = opened(xml),
+        calm = opened(xml, { settings: assumedShutters }),
+        after = opened(xml, { settings: { ...assumedShutters, vventlimAutoMs: 8 } })
+      expect(figures(before)).toEqual(['ready', 'asks', 'asks'])
+      expect(asksOf(before)).toMatchObject({ pending: 1, leftOut, warmth: false, venetian: true, wind: true })
+      expect(asksOf(calm)).toMatchObject({ pending: 1, wind: true })
+      expect(figures(after)).toEqual(['ready', 'ready', 'ready'])
+      expect(asksOf(after)).toMatchObject({ shutters: 1, pending: 0, warmth: false })
+      const { how } = otherwise(after).find(({ code }) => code === 'AUTOMATIC_SETTINGS_SUPPLIED')
+      expect(how).toMatch(/8 m\/s/)
+      expect(how).not.toMatch(/°C/)
+    }
   })
   it('asks for the date of the permit only where the file has none', () => {
     const xml = whole.replace(/<Date_depot_PC>.*?<\/Date_depot_PC>/, ''),
@@ -2156,6 +2192,28 @@ describe('What a study asks and what stops its figures', () => {
     expect(long).toMatch(/Une chaudière gaz à condensation par logement/)
     expect(long).not.toMatch(/ne savons pas calculer une chaudière/)
   })
+  it('opens a house with a wood stove, and calls it a stove when something stops it', () => {
+    const ready = opened(withStove({ levels: [2, 1] }))
+    expect(figures(ready)).toEqual(['ready', 'ready', 'ready'])
+    expect(ready.equipment.machines).toEqual(['joule', 'stove', 'water-outdoor'])
+    expect(otherwise(ready).find(({ code }) => code === 'STOVE_LEVELS').figures).toEqual(['cep'])
+    const byHand = opened(withStove().replace('<Regulation_Poele_Ou_Insert>0<', '<Regulation_Poele_Ou_Insert>1<'))
+    expect(figures(byHand)).toEqual(['ready', 'ready', 'blocked'])
+    expect(reasonsFor(byHand, 'cep')[0].long).toMatch(/un poêle ou un insert.*une autre forme/)
+  })
+  it('promises no figure for the settings of the shutters when something else stops it', () => {
+    const automatic = file => opened(file.replaceAll('<Choix_PM_GPM>2<', '<Choix_PM_GPM>1<')),
+      summer = automatic(syntheticRsee({ buildings: [{ exact: true, summer: true }] }))
+    expect(withoutSettings(automatic(whole))).toMatch(/ne donne ni DH ni Cep\.$/)
+    // A no-break space stands before a French colon.
+    const [french, english] = inBoth(() => withoutSettings(summer).replace(/[\u00a0\u202f]/g, ' ')),
+      [{ short }] = reasonsFor(summer, 'cep')
+    expect(french).toContain('ne donne pas de DH. Même avec elles, il ne donne pas de Cep : ' + short)
+    expect(english).toContain('gives no DH. Even with them it gives no Cep: ')
+    expect(withoutSettings(automatic(syntheticRsee()))).toMatch(
+      /Même avec elles, notre calcul ne donne ni DH ni Cep\s: /
+    )
+  })
   it('opens homes with several sorts of water heaters, and speaks of them in the plural', () => {
     const study = opened(twoWaterHeaters())
     expect(figures(study)).toEqual(['ready', 'ready', 'ready'])
@@ -2185,6 +2243,60 @@ describe('What a study asks and what stops its figures', () => {
       expect.stringMatching(/· 8 flats$/)
     ])
   })
+  it('counts the lift and the car park of a block of flats, and names them', () => {
+    const fields = 'Index 1 H 9 Netage 3 C 1 Q 630 V 1 TechMac 0 Cp 0.5 ScVeille 0'.split(' '),
+      lift = fields.map((name, i) => (i % 2 ? '' : `<${name}>${fields[i + 1]}</${name}>`)).join(''),
+      withLift = homesFile(8, { usage: 2 }).replace(
+        '</Batiment>',
+        `<Ascenseur_Collection><Ascenseur>${lift}</Ascenseur></Ascenseur_Collection></Batiment>`
+      ),
+      { declaration } = opened(withLift).equipment
+    expect(figures(opened(withLift))).toEqual(['ready', 'ready', 'ready'])
+    expect(inBoth(() => useNames(declaration).fans)).toEqual([
+      'Ventilation, pompes et ascenseur',
+      'Fans, pumps and lift'
+    ])
+    expect(inBoth(() => useNames(opened(homesFile(8, { usage: 2 })).equipment.declaration).fans)).toEqual([
+      'Ventilation et pompes',
+      'Fans and pumps'
+    ])
+    expect([hasLift(declaration), hasCarPark(declaration)]).toEqual([true, false])
+    const parked = globalThis.structuredClone(declaration)
+    parked.installation.house.thc.installedUses.parkingLighting = 'CAR_PARK'
+    expect(hasCarPark(parked)).toBe(true)
+    expect(reasonsFor(opened(withLift.replace('<Netage>3<', '<Netage>1<')), 'cep')[0].long).toMatch(
+      /entre deux niveaux/
+    )
+  })
+  it('opens flats in two zones for their Bbio, and says that they are calculated in two parts', async () => {
+    const { whole, holding, first, second } = zonedFlats(),
+      study = opened(whole),
+      { declaration } = study.last
+    expect(figures(study)).toEqual(['ready', 'blocked', 'blocked'])
+    expect(flatsOf(declaration)).toBe(5)
+    expect(studySize(study)).toMatch(/^250 m², 5 logements, zone/)
+    expect(inBoth(() => reasonsFor(study, 'dh')[0].long)).toEqual([
+      expect.stringMatching(/en deux zones/),
+      expect.stringMatching(/as two zones/)
+    ])
+    const { hours } = await simulate(compileBioclimatic(declaration, teachingClimate(siteOf(declaration))), {
+        indicators: ['bbio'],
+        hours: 'all'
+      }),
+      { need } = curvesOf(hours),
+      hour = 500,
+      [a, b] = hours.bbio[hour].groups
+    expect(need.heating[hour]).toBeGreaterThan(0)
+    expect(need.heating[hour]).toBeCloseTo(a.heatingW + b.heatingW, 2)
+    // The two zones have 100 and 150 m².
+    expect(need.alone[hour]).toBeCloseTo(0.4 * a.freeOperativeC + 0.6 * b.freeOperativeC, 4)
+    const refusal = xml => openStudy(xml, () => {}).catch(error => error.message)
+    expect(await refusal(holding(second, second))).toMatch(/La méthode en fait une seule zone/)
+    expect(await refusal(holding(first.replace('<Delta_trav_surv>1<', '<Delta_trav_surv>0<'), second))).toMatch(
+      /en hiver, fenêtres fermées, mais pas en été/
+    )
+    expect(await refusal(holding(first, second, second))).toMatch(/plusieurs zones.*Il lit aussi deux zones/)
+  }, 60000)
   it('refuses what is no housing, and flats that it cannot read, in plain words', async () => {
     const file = homesFile(8, { usage: 2 }),
       refusal = xml =>
@@ -2197,7 +2309,8 @@ describe('What a study asks and what stops its figures', () => {
       [/<Is_Traversant>[^<]*<\/Is_Traversant>/g, '', /si les logements ont des fenêtres sur plusieurs côtés/],
       [/<Delta_trav_surv>[^<]*<\/Delta_trav_surv>/g, '', /si les logements ont des fenêtres sur plusieurs côtés/],
       [/<NB_logement>[^<]*<\/NB_logement>/g, '', /combien de logements/],
-      [/<Hauteur_Zone>[^<]*</g, '<Hauteur_Zone>101<', /à plus de 50 m du sol/]
+      [/<Hauteur_Zone>[^<]*</g, '<Hauteur_Zone>101<', /à plus de 50 m du sol/],
+      [/<Httf>[^<]*</g, '<Httf>15.5<', /elle va de 0 à 15 m/]
     ]) {
       expect(file.match(from), String(from)).not.toBeNull()
       const message = await refusal(file.replace(from, to))

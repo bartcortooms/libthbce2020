@@ -13,7 +13,7 @@ const { cases } = JSON.parse(readFileSync(new URL('../spec/vectors/season-runnin
  */
 function library (given) {
   const { j } = given
-  const season = new SeasonAuthorizationThB({ areaM2: given.A_gr, heatingSetpointC: 19, coolingSetpointC: 26, nbHOccRef: 100 })
+  const season = new SeasonAuthorizationThB({ areaM2: given.A_gr, heatingSetpointC: 19, coolingSetpointC: 26, nbHOccRef: 100, runningMeanC: Array(365).fill(0) })
   const permission = new Map(given.age.map((age, i) => [j - 1 - age, given.Aut_ch_pro[i]]))
   given.age.forEach((age, i) => {
     const hour = iterationAtLegalHourOfYear(24 * (j - 2 - age) + 9) + 5

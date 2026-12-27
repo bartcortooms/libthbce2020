@@ -144,3 +144,16 @@ export function syntheticRsee({ buildings = [{}], version = '2025.E1.0.0', depar
   return dialect ? '\uFEFF<?xml version="1.0" encoding="utf-8" standalone="yes"?>\r\n<?xml-stylesheet type="text/xsl" href="x.xsl"?>\r\n' +
     body.replaceAll('><', '>\r\n  <') + '\r\n' : '<?xml version="1.0" encoding="utf-8"?>' + body
 }
+
+/**
+ * A building of flats in two zones, and each zone as a building of its own. Air crosses the two flats of the first in
+ * winter. The three of the second have openings on one side, 1.5 times the surfaces, another height and more air leaks.
+ */
+export function zonedFlats(change = text => text) {
+  const file = syntheticRsee({ buildings: [{ usage: 2, dwellings: 2, exact: true }], full: true }), [first] = file.match(/<Zone>.*<\/Zone>/s)
+  const second = first.replace(/<(SHAB|V|Ak|Ab|Ll|Qv_occ_BBIO)>([\d.]+)</g, (_, name, value) => `<${name}>${1.5 * value}<`)
+    .replace('<NB_logement>2<', '<NB_logement>3<').replace('<Is_Traversant>1<', '<Is_Traversant>0<').replace('<Delta_trav_surv>1<', '<Delta_trav_surv>0<')
+    .replace('<Hauteur_Zone>2.6<', '<Hauteur_Zone>5.2<').replace('<Q4PaSurf>0.6<', '<Q4PaSurf>0.9<')
+  const holding = (...zones) => file.replace(first, () => zones.join(''))
+  return { whole: holding(first, change(second)), swapped: holding(second, first), alone: [holding(first), holding(second)], holding, first, second }
+}

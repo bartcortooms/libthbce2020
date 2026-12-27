@@ -22,7 +22,7 @@ import { type PairedJouleTowelEmitterInput } from '../core/thermal-model/dh-heat
 import { type Building } from '../core/building/types.js';
 import type { AnnualWeatherData } from '../core/climate/types.js';
 import { CalculationMode } from '../utils/constants.js';
-import { isSupportedShutter } from '../core/solar/shutter-support.js';
+import { isSupportedShutter, isSupportedVenetian } from '../core/solar/shutter-support.js';
 import { CVENT_LOCAL_WIND_CORRECTION } from '../core/solar/gpm-constants.js';
 import { saisonGpmFromSeasonType, type AutoGpmThermalState } from '../core/solar/gpm-control.js';
 import { calculateDhSingleFlowExtractionHour, type DhSingleFlowExtractionSystem } from '../core/ventilation/dh-single-flow.js';
@@ -69,7 +69,7 @@ import { ModuleIntegrator } from './module-integrator.js';
 import { calculateEq361SurfaceLossFactor } from './annual-simulation.js';
 import { ResidentialThCSeason, residentialThCScenario, calculateThCHeatingRelaunch, calculateThCCoolingRelaunch,
   THC_COOLING_RELAUNCH_SENTINEL_C, type ThCCompletedSeasonHour, resolveThCHeatingProgramming, type ThCHeatingProgrammingDeclaration,
-  type ThCCoolingProgramming } from './thc-hourly-controls.js';
+  type ThCCoolingProgramming, type SharedGenerationSeason } from './thc-hourly-controls.js';
 import { homeUsage, isOneHome } from '../core/building/one-home.js';
 import { requireResidentialDuctReferenceSurface } from '../core/ventilation/residential-duct-reference-surface.js';
 import { prepareResidentialSharedThCSequence,
@@ -984,7 +984,7 @@ function requireCheckpoint(input: DirectFamilyThCConfiguration, checkpoint: Resi
  * One MI / one group / fixed or assessed-hygro SF / independent direct-electric heating / instantaneous ECS.
  * The owner commits physical/controller/generation state only after a whole hour succeeds.
  */
-function prepareDirectResidentialThCSequence(input: DirectFamilyThCConfiguration, checkpoint: ResidentialThCCheckpoint) {
+function prepareDirectResidentialThCSequence(input: DirectFamilyThCConfiguration, checkpoint: ResidentialThCCheckpoint, sharedSeason?: SharedGenerationSeason) {
   captureThCSeasonalNetworkConnections(input, 'seasonalNetworkConnections');
   if ('manualLogHeatingInstallation' in input) {
     checkpoint = captureOwnData(checkpoint, 'initialCheckpoint');
@@ -1354,11 +1354,11 @@ function prepareDirectResidentialThCSequence(input: DirectFamilyThCConfiguration
     const venetian = bay.pmType === 'store_venitien';
     if (bay.hasSecondPM !== false || (bay.pmType !== undefined &&
         (bay.uValueWithPM === undefined ||
-          (venetian ? bay.gpmControl !== 'manual' || bay.inclination !== 90 || bay.baySolar?.exposure !== 'EXTERIOR_AIR' || bay.nonSolarizedBuffer !== undefined || building.solarizedBuffers?.some(buffer => buffer.interfaceIds.includes(bay.id)) || bay.manualVenetianOpticsThC === undefined
+          (venetian ? !isSupportedVenetian(bay, building, 'manualVenetianOpticsThC')
             : !isSupportedShutter(bay) || bay.protectedLightTransmission === undefined)))) {
       throw new Error(venetian
-        ? `Th-C bay '${bay.id}' requires separately declared c45° Venetian manual PM1 products and explicit PM2 absence.`
-        : `Th-C bay '${bay.id}' requires a manual volet, or a completely declared automatic volet or roller blind, with its PM1 products and explicit PM2 absence.`);
+        ? `Th-C bay '${bay.id}' requires a Venetian blind with a complete control on a vertical window to the outside air, its factors for Th-C and explicit PM2 absence.`
+        : `Th-C bay '${bay.id}' requires a completely declared volet or roller blind, with its PM1 products and explicit PM2 absence.`);
     }
   }
   requireCheckpoint(input, checkpoint, tank, cet);
@@ -1367,7 +1367,7 @@ function prepareDirectResidentialThCSequence(input: DirectFamilyThCConfiguration
   let checkpointKind = checkpoint.kind;
   const origin = { ...checkpoint.origin };
   const season = new ResidentialThCSeason(group.area, checkpoint.seasonHistory, state.endHour,
-    cooledInput === undefined ? 'UNCOOLED' : 'COOLED');
+    cooledInput === undefined ? 'UNCOOLED' : 'COOLED', input.weather.data.data.map(row => row.temperature), sharedSeason);
   if (state.endHour % 24 !== 0 && season.effectiveForNextHour().authorized !== state.effectiveHeating.authorized) {
     throw new Error('Th-C effective checkpoint contradicts its completed season history.');
   }
@@ -1402,6 +1402,8 @@ function prepareDirectResidentialThCSequence(input: DirectFamilyThCConfiguration
   const occupancyDensity = OccupancyCalculator.calculateDensity(zone.usage, zone.area,
     zone.dwellingInfo.averageDwellingArea, zone.dwellingInfo.numberOfDwellings, zone.groups.length);
   const schedule = new ResidentialSchedule();
+  // It keeps the opening of every bay from hour to hour, as the state does.
+  const openingGroup = prepareThCBayOpenings(building, input.bayOpenings, { endHour: state.endHour, states: state.openingStates });
   return {
     ...(tank?.standingLossProvenance === undefined ? {} : { standingLossProvenance: tank.standingLossProvenance }),
     heatedPipeLengthProvenance,
@@ -1447,7 +1449,6 @@ function prepareDirectResidentialThCSequence(input: DirectFamilyThCConfiguration
       const internal = internalResult.byGroup.get(group.id); const lighting = internalResult.lightingByGroup.get(group.id);
       const equipment = internalResult.equipmentByGroup.get(group.id);
       if (!solar || !internal || lighting === undefined || equipment === undefined) throw new Error('Th-C requires same-hour solar/internal/lighting producers.');
-      const openingGroup = prepareThCBayOpenings(building, input.bayOpenings, { endHour: state.endHour, states: state.openingStates });
       const openings = openingGroup?.advance({ groupId: group.id, endHour: hour,
         previousOperative: { endHour: state.endHour, temperature: state.operativeTemperature },
         previousAir: { endHour: state.endHour, temperature: state.thermal.air },
@@ -1743,12 +1744,13 @@ function prepareDirectResidentialThCSequence(input: DirectFamilyThCConfiguration
 type ResidentialThCSequenceFactory = {
   (input: ResidentialSharedThCConfiguration, checkpoint: ResidentialSharedThCCheckpoint):
     ReturnType<typeof prepareResidentialSharedThCSequence>;
-  (input: DirectFamilyThCConfiguration, checkpoint: ResidentialThCCheckpoint):
+  (input: DirectFamilyThCConfiguration, checkpoint: ResidentialThCCheckpoint, sharedSeason?: SharedGenerationSeason):
     ReturnType<typeof prepareDirectResidentialThCSequence>;
 };
 export const prepareResidentialThCSequence = ((
   input: DirectFamilyThCConfiguration | ResidentialSharedThCConfiguration,
   checkpoint: ResidentialThCCheckpoint | ResidentialSharedThCCheckpoint,
+  sharedSeason?: SharedGenerationSeason,
 ) => {
   captureThCSeasonalNetworkConnections(input, 'seasonalNetworkConnections');
   if (input && 'manualLogHeatingInstallation' in input) {
@@ -1771,5 +1773,5 @@ export const prepareResidentialThCSequence = ((
   if (input && 'sharedSystem' in input) {
     return prepareResidentialSharedThCSequence(input, checkpoint as ResidentialSharedThCCheckpoint);
   }
-  return prepareDirectResidentialThCSequence(input as DirectFamilyThCConfiguration, checkpoint as ResidentialThCCheckpoint);
+  return prepareDirectResidentialThCSequence(input as DirectFamilyThCConfiguration, checkpoint as ResidentialThCCheckpoint, sharedSeason);
 }) as ResidentialThCSequenceFactory;

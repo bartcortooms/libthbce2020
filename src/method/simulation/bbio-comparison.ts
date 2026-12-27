@@ -18,9 +18,18 @@ const bridgeHorizontalSun = {
   appliesTo: 'Thermal bridges declared without an orientation'
 } as const;
 
+/** Bbio and DH each have a rule of this name, with the same words. */
+export const airBetweenStoreys = {
+  id: 'AIR_BETWEEN_STOREYS', status: 'OWN_HYPOTHESIS',
+  changes: 'Air can move between the storeys of a home from 3 m of zone height, so leaks and air inlets stand at a quarter and three quarters of the zone height, counted up to 15 m.',
+  published: 'In homes no air moves between storeys. The heights are counted within the lowest 3 m of the zone.',
+  source: 'Annexe III §5.6.3.1.4, equation 138',
+  appliesTo: 'Heated zones of 3 m or more'
+} as const;
+
 /** One rule of ours for Bbio, beside the published rule it replaces. */
 export interface BbioHypothesis {
-  readonly id: 'WINDOWS_ALL_YEAR' | 'BRIDGE_HORIZONTAL_SUN';
+  readonly id: 'WINDOWS_ALL_YEAR' | 'BRIDGE_HORIZONTAL_SUN' | 'AIR_BETWEEN_STOREYS';
   readonly status: 'OWN_HYPOTHESIS';
   readonly changes: string;
   readonly published: string;
@@ -34,7 +43,8 @@ export interface BbioHypothesis {
 const rulesByProfile = {
   'hypotheses:windows-all-year': [windowsAllYear],
   'hypotheses:bridge-sun': [bridgeHorizontalSun],
-  'hypotheses:windows-all-year+bridge-sun': [windowsAllYear, bridgeHorizontalSun]
+  'hypotheses:windows-all-year+bridge-sun': [windowsAllYear, bridgeHorizontalSun],
+  'hypotheses:air-between-storeys': [airBetweenStoreys]
 } as const satisfies Record<string, readonly BbioHypothesis[]>;
 
 /** A comparison has the same physical declarations and weather as the published run. */

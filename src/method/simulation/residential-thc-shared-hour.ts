@@ -7,7 +7,7 @@ import { type Building } from '../core/building/types.js';
 import { captureSolarizedBufferData, SolarizedBufferInputError, type SolarizedBufferState } from '../core/building/solarized-buffer.js';
 import type { AnnualWeatherData } from '../core/climate/types.js';
 import { CalculationMode } from '../utils/constants.js';
-import { isSupportedShutter } from '../core/solar/shutter-support.js';
+import { isSupportedShutter, isSupportedVenetian } from '../core/solar/shutter-support.js';
 import { CVENT_LOCAL_WIND_CORRECTION } from '../core/solar/gpm-constants.js';
 import { saisonGpmFromSeasonType, type AutoGpmThermalState } from '../core/solar/gpm-control.js';
 import { calculateDhSingleFlowExtractionHour } from '../core/ventilation/dh-single-flow.js';
@@ -340,11 +340,11 @@ export function prepareResidentialSharedThCSequence(input: ResidentialSharedThCC
     const venetian = bay.pmType === 'store_venitien';
     if (bay.hasSecondPM !== false || (bay.pmType !== undefined &&
         (bay.uValueWithPM === undefined ||
-          (venetian ? bay.gpmControl !== 'manual' || bay.inclination !== 90 || bay.baySolar?.exposure !== 'EXTERIOR_AIR' || bay.nonSolarizedBuffer !== undefined || building.solarizedBuffers?.some(buffer => buffer.interfaceIds.includes(bay.id)) || bay.manualVenetianOpticsThC === undefined
+          (venetian ? !isSupportedVenetian(bay, building, 'manualVenetianOpticsThC')
             : !isSupportedShutter(bay) || bay.protectedLightTransmission === undefined)))) {
       throw new Error(venetian
-        ? `Shared Th-C bay '${bay.id}' requires separately declared c45° Venetian manual PM1 products and explicit PM2 absence.`
-        : `Shared Th-C bay '${bay.id}' requires a manual volet, or a completely declared automatic volet or roller blind, with its PM1 products and explicit PM2 absence.`);
+        ? `Shared Th-C bay '${bay.id}' requires a Venetian blind with a complete control on a vertical window to the outside air, its factors for Th-C and explicit PM2 absence.`
+        : `Shared Th-C bay '${bay.id}' requires a completely declared volet or roller blind, with its PM1 products and explicit PM2 absence.`);
     }
   }
   const prepared = prepareResidentialSharedHpConnectedHour(input.sharedSystem, { group, usage: zone.usage },
@@ -359,7 +359,7 @@ export function prepareResidentialSharedThCSequence(input: ResidentialSharedThCC
   const origin = { ...checkpoint.origin };
   // REQ-089 §4.6.3.2: a cooled group (i_clim = 1) runs the Th-B cooling recurrences; an uncooled one has Aut_fr,pro = 0.
   const season = new ResidentialThCSeason(group.area, checkpoint.seasonHistory, state.endHour,
-    cooledInput === undefined ? 'UNCOOLED' : 'COOLED');
+    cooledInput === undefined ? 'UNCOOLED' : 'COOLED', input.weather.data.data.map(row => row.temperature));
   if (state.endHour % 24 !== 0 && season.effectiveForNextHour().authorized !== state.effectiveHeating.authorized) {
     throw new Error('Shared Th-C effective checkpoint contradicts its season history.');
   }
@@ -395,6 +395,8 @@ export function prepareResidentialSharedThCSequence(input: ResidentialSharedThCC
   const occupancyDensity = OccupancyCalculator.calculateDensity(zone.usage, zone.area,
     zone.dwellingInfo.averageDwellingArea, zone.dwellingInfo.numberOfDwellings, zone.groups.length);
   const schedule = new ResidentialSchedule();
+  // It keeps the opening of every bay from hour to hour, as the state does.
+  const openingGroup = prepareThCBayOpenings(building, input.bayOpenings, { endHour: state.endHour, states: state.openingStates });
   return {
     chargeExchanger: prepared.chargeExchanger, temperatureConvention: prepared.temperatureConvention,
     heatedPipeLengthProvenance: prepared.heatedPipeLengthProvenance,
@@ -442,7 +444,6 @@ export function prepareResidentialSharedThCSequence(input: ResidentialSharedThCC
       const internal = internalResult.byGroup.get(group.id); const lighting = internalResult.lightingByGroup.get(group.id);
       const equipment = internalResult.equipmentByGroup.get(group.id);
       if (!solar || !internal || lighting === undefined || equipment === undefined) throw new Error('Shared Th-C requires same-hour solar/internal/lighting producers.');
-      const openingGroup = prepareThCBayOpenings(building, input.bayOpenings, { endHour: state.endHour, states: state.openingStates });
       const openings = openingGroup?.advance({ groupId: group.id, endHour: hour,
         previousOperative: { endHour: state.endHour, temperature: state.operativeTemperature },
         previousAir: { endHour: state.endHour, temperature: state.thermal.air },

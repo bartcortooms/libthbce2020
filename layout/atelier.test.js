@@ -1644,6 +1644,48 @@ describe('A study that the visitor received', () => {
           await close()
         }
       )
+  for (const size of [widths[0], widths[2]])
+    for (const language of ['fr', 'en'])
+      it(
+        `${size[0]} px, ${language}: calculates its Bbio and DH with another assumption when that part is opened`,
+        { timeout: 120000 },
+        async () => {
+          const { page, errors, close } = await visit(size, language)
+          // Two storeys: under 3 m of zone height the assumption for Bbio changes nothing.
+          await open(page, {
+            ...study('etages.xml', equipped),
+            buffer: Buffer.from(syntheticRsee(equipped).replace('<Hauteur_Zone>2.6<', '<Hauteur_Zone>5.6<'))
+          })
+          for (const [figure, printed] of [
+            ['bbio', /\d[.,]\d/],
+            ['dh', /\d/]
+          ]) {
+            await page.locator('#tab-' + figure).click()
+            await page.locator('.beside [data-key="why-two"]').click()
+            const title = page.locator(`[data-key="other-${figure}"]`),
+              said = title.locator('xpath=..').locator('.foldIn')
+            expect(await said.count()).toBe(0)
+            await title.click()
+            await page.waitForFunction(
+              fig =>
+                /\d/.test(
+                  document.querySelector(`[data-key="other-${fig}"]`).parentElement.querySelector('.foldIn b')
+                    ?.innerText
+                ),
+              figure
+            )
+            expect(await said.locator('b').innerText(), figure).toMatch(printed)
+            // Beside it stands the figure of our calculation, as over the picture.
+            const mine = (await page.locator('.studyLead .twoBar b').allTextContents())[1]
+            expect(await said.innerText()).toContain({ fr: 'au lieu de ', en: 'instead of ' }[language] + mine)
+            expect(await said.locator('b').innerText(), figure).not.toBe(mine)
+            await sound(page, figure)
+            if (isPhone(size[0])) await page.keyboard.press('Escape')
+          }
+          expect(errors).toEqual([])
+          await close()
+        }
+      )
   it('uses the answers for one house of a file for the next', { timeout: 120000 }, async () => {
     const { page, errors, close } = await visit(widths[2])
     const lot = {
@@ -1712,6 +1754,47 @@ describe('A study that the visitor received', () => {
         await close()
       }
     )
+  it(
+    'keeps the climate that is tried a change, whatever is answered about the study',
+    { timeout: 180000 },
+    async () => {
+      const { page, errors, close } = await visit(widths[2])
+      const changes = page.locator('.changes li'),
+        warmer = [expect.stringMatching(/^Climat Aujourd’hui → France à \+2,7 °C/)],
+        lot = syntheticRsee({ full: true, buildings: [0, 1].map(() => ({ exact: true, energy: true })) }),
+        answer = async tab => {
+          await page.locator('#tab-' + tab).click()
+          await page.locator('[data-key="to-answer"]').click()
+          if (tab === 'dh') await page.locator('[name="tophLimHighC"]').fill('27')
+          await page.locator('#sheet [data-key="go-on"]').click()
+        }
+      for (const [name, xml, act] of [
+        ['volets.xml', asking.buffer, () => answer('dh')],
+        ['permis.xml', syntheticRsee(equipped).replace(/<Date_depot_PC>.*?<\/Date_depot_PC>/, ''), () => answer('cep')],
+        ['lot.xml', lot, () => page.locator('#aside [data-key="building"]').selectOption('1')]
+      ]) {
+        await toFiles(page)
+        await page.locator('#open-file').setInputFiles({ ...study(name), buffer: Buffer.from(xml) })
+        if (name === 'lot.xml') await page.locator('.choices button').first().click()
+        await past(page)
+        await calculated(page)
+        await choose(page, 'future', 2)
+        expect(await changes.allInnerTexts(), name).toEqual(warmer)
+        if (await page.locator('#aside .back:visible').count()) await page.locator('#aside .back').first().click()
+        await act()
+        await past(page)
+        await calculated(page)
+        expect(await changes.allInnerTexts(), name + ', answered').toEqual(warmer)
+        // It can still be taken back, to the weather of today with the answer.
+        await changes.locator('button').first().click()
+        await calculated(page)
+        expect(await changes.count(), name + ', taken back').toBe(0)
+        expect(await page.locator('[data-key="to-answer"]').count(), name).toBe(0)
+      }
+      expect(errors).toEqual([])
+      await close()
+    }
+  )
   it('shows what an air conditioner uses, and no allowance for the summer', { timeout: 90000 }, async () => {
     const { page, errors, close } = await visit(widths[2])
     await toFiles(page)
@@ -3381,7 +3464,7 @@ describe('On a low screen', () => {
       await page.locator('[data-key="undo-wall"]').click()
       await calculated(page)
       expect(await page.locator('.changes li').count()).toBe(1)
-      const start = '46,9'
+      const start = '46,8'
       await page.locator('[data-key="undo-glass"]').click()
       await calculated(page)
       expect(await page.locator('.changes').count()).toBe(0)
@@ -4853,7 +4936,7 @@ describe('The year adding up', () => {
           .locator('.sumParts [data-tone="cooling"]')
           .evaluate(node => node.getBoundingClientRect().width)
         expect(cold).toBe(0)
-        expect(await page.locator('.sum > p').innerText()).toMatch(/^Du 1er janvier au .+ sur 46,9/)
+        expect(await page.locator('.sum > p').innerText()).toMatch(/^Du 1er janvier au .+ sur 46,8/)
         expect(await page.locator('#tab-bbio .standing').innerText()).toMatch(/^au \d+/)
         await page.waitForTimeout(900)
         const { picture, strip, bottom } = await page.evaluate(() => ({

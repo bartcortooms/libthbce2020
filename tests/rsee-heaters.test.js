@@ -1,7 +1,7 @@
 // AMB-184: electric heaters and a heat pump water heater in each home of a study file.
 import { describe, expect, it } from 'vitest'
 import { importRseeEnergy, importRseeSummer } from 'libthbce2020'
-import { codes, replaced, extracted, heatersOf, study, component, run, twoWaterHeaters } from './rsee-homes.js'
+import { branchOf, codes, emitterOf, replaced, extracted, heatersOf, study, component, run, twoWaterHeaters } from './rsee-homes.js'
 
 describe('electric heaters and a heat pump water heater of a study file', () => {
   const alone = importRseeEnergy(study())
@@ -83,10 +83,9 @@ describe('electric heaters and a heat pump water heater of a study file', () => 
       return codes(result.blockers)
     }
     expect(blocked('<detection_presence>1<', '<detection_presence>2<')).toEqual(['HEATING_EMITTERS'])
-    expect(blocked('<Typologie_Emetteur_Chaud>2<', '<Typologie_Emetteur_Chaud>1<')).toEqual(['HEATING_EMITTERS'])
+    expect(blocked('<Typologie_Emetteur_Chaud>2<', '<Typologie_Emetteur_Chaud>3<')).toEqual(['HEATING_EMITTERS'])
     expect(blocked('<Rat_s_ch>1<', '<Rat_s_ch>0.9<')).toEqual(['HEATING_EMITTERS'])
-    expect(blocked('<Delta_Temp_vt_ch>0.3<', '<Delta_Temp_vt_ch>0.4<', study(2, { apart: true }))).toEqual(['HEATING_EMITTERS'])
-    expect(blocked('<Pmax>4.5<', '<Pmax>5<', study(2, { apart: true }))).toEqual(['HEATING_SYSTEM'])
+    expect(blocked('<Type_Gestion_Chaud_Gen>2<', '<Type_Gestion_Chaud_Gen>1<', study(2, { apart: true }))).toEqual(['HEATING_SYSTEM'])
     expect(blocked('</Generation_Collection>', heatersOf(30, 1, 2) + '</Generation_Collection>')).toEqual(['HEATING_SYSTEM'])
     expect(blocked('<Sys_Thermo_Ecs>1<', '<Sys_Thermo_Ecs>3<')).toEqual(['HEATING_SYSTEM'])
     expect(blocked('<Fonctionnement_Compresseur>2<', '<Fonctionnement_Compresseur>1<')).toEqual(['WATER_HEATER_VALUES'])
@@ -150,7 +149,43 @@ describe('several sorts of water heaters in one group of a study file (AMB-193)'
     // Taps on no tank, a tank without taps, and pipes between groups.
     expect(blocked(twoWaterHeaters(), '<Id_Dist_Primaire>2<', '<Id_Dist_Primaire>3<')).toContain('HOT_WATER_SYSTEM')
     expect(blocked(twoWaterHeaters(), '<Id_Dist_Primaire>2<', '<Id_Dist_Primaire>1<')).toContain('HOT_WATER_SYSTEM')
-    expect(blocked(twoWaterHeaters(), '<Type_Reseau_Intergroupe_ECS>0</Type_Reseau_Intergroupe_ECS><Id_Gen>21<', '<Type_Reseau_Intergroupe_ECS>1</Type_Reseau_Intergroupe_ECS><Id_Gen>21<')).toEqual(['HOT_WATER_SYSTEM', 'HOT_WATER_NETWORK'])
+    expect(blocked(twoWaterHeaters(), '<Type_Reseau_Intergroupe_ECS>0</Type_Reseau_Intergroupe_ECS><Id_Gen>21<', '<Type_Reseau_Intergroupe_ECS>1</Type_Reseau_Intergroupe_ECS><Id_Gen>21<')).toEqual(['HOT_WATER_LOOP_VALUES', 'HOT_WATER_NETWORK'])
     expect(blocked(twoWaterHeaters({ second: extracted }))).toEqual(['EXTRACTED_AIR_SHARED'])
+  })
+})
+
+/** Radiant heaters that follow the presence of people on 90 % of the floor, and others in the bathroom, with one generation or their own. */
+const twoKinds = (changes, { apart = false, homes = 1 } = {}) => {
+  const bathroom = Object.entries(changes).reduce((text, [name, value]) => replaced(text, new RegExp(`<${name}>[^<]*<`), `<${name}>${value}<`), emitterOf(2, 0.1, apart ? 2 : 1))
+  return importRseeEnergy(study(homes, { usage: homes > 1 ? 2 : 1, equipment: { emitters: bathroom + emitterOf(1, 0.9, 1),
+    generations: apart ? heatersOf(1, 1, 4 * homes) + heatersOf(2, 1, 0.5 * homes) : heatersOf(1, 1, 4.5 * homes), branches: branchOf(1, 1) + (apart ? branchOf(2, 2) : '') } }))
+}
+const plain = { detection_presence: 0 }
+
+describe('electric heaters of two kinds in one home of a study file (AMB-205)', () => {
+  it('are carried with their part of the floor, the larger part first', () => {
+    const { declaration, blockers, approximated } = twoKinds({ ...plain, Typologie_Emetteur_Chaud: 1, Classe_Variation_Spatiale_Chaud: 5, Delta_Temp_vt_ch: 0.4 })
+    expect(blockers).toEqual([])
+    expect(codes(approximated)).not.toContain('HEATERS_JOINED')
+    expect(component(declaration, 'heating').emitter).toMatchObject({ convectionCategory: 'WALL_RADIANT', presenceDetection: 'ROOM_BY_ROOM', servedAreaRatio: 1,
+      otherHeaters: [{ servedAreaRatio: 0.1, convectionCategory: 'AIR_HEATING', spatialClass: 'C', temporalControl: { status: 'CERTIFIED', variationK: 0.4 }, presenceDetection: 'NONE' }] })
+  })
+
+  it('heat as the one emitter whose setpoint they have on average', async () => {
+    const [two, one] = [twoKinds({ ...plain, Delta_Temp_vt_ch: 0.8 }), importRseeEnergy(study())].map(({ declaration }) => declaration)
+    // Eqs. 798 to 800: 0.9 x (0.3 - 0.15) + 0.1 x 0.8 = 0.215 K above the setpoint, beside the 0.2 K of class B3.
+    Object.assign(component(one, 'heating').emitter, { presenceDetection: 'NONE', temporalControl: { status: 'CERTIFIED', variationK: 0.215 } })
+    const [found, wanted] = [await run(two), await run(one)].map(({ hours }) => hours.energy.map(({ usefulHeatingWh }) => usefulHeatingWh))
+    expect(Math.max(...wanted)).toBeGreaterThan(0)
+    expect(Math.max(...found.map((heat, hour) => Math.abs(heat - wanted[hour])))).toBeLessThan(1e-6)
+  }, 60000)
+
+  it('are one kind when only their records are apart, and one generator with the sum of the powers', () => {
+    const { declaration, blockers, approximated } = twoKinds({}, { apart: true, homes: 3 })
+    expect(blockers).toEqual([])
+    expect(codes(approximated)).toContain('HEATERS_JOINED')
+    const { emitter, generator } = component(declaration, 'heating')
+    expect(emitter).not.toHaveProperty('otherHeaters')
+    expect(generator.nominalPower).toBeCloseTo(4500, 9)
   })
 })

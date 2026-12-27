@@ -1,4 +1,13 @@
-import { explainBalance, explainComfort, loadClimate, simulate, siteOf, teachingClimate } from '../dist/index.js'
+import {
+  explainBalance,
+  explainComfort,
+  loadClimate,
+  simulate,
+  siteOf,
+  teachingClimate,
+  withBbioProfile,
+  withComfortProfile
+} from '../dist/index.js'
 import { prepare } from './studio/compile.ts'
 import { curvesOf } from './studio/curves.ts'
 import { figuresOf, indicators } from './studio/figures.ts'
@@ -36,6 +45,14 @@ async function climateFor(location: ClimateLocation, thBC: WorkerInput['weather'
   return lastClimate
 }
 
+/** The hypotheses that explain most in real studies, for each figure: docs/validation.md. */
+const assume = (study: ReturnType<typeof prepare>, fig: 'bbio' | 'dh' | undefined) =>
+  fig === 'bbio'
+    ? withBbioProfile(study, 'hypotheses:air-between-storeys')
+    : fig === 'dh'
+      ? withComfortProfile(study, 'hypotheses:opaque-sun+bridge-sun')
+      : study
+
 self.onmessage = async ({ data }: MessageEvent<Order>) => {
   try {
     if (data.type === 'day') {
@@ -49,7 +66,8 @@ self.onmessage = async ({ data }: MessageEvent<Order>) => {
     if (data.type === 'probe') {
       // An annual run of a candidate change: figures and ceilings only, no hourly records.
       const climate = await climateFor(siteOf(data.house), data.thBC, data.thD)
-      const report = await simulate(prepare(data.house, climate), data.fig ? { indicators: indicators[data.fig] } : {})
+      const study = assume(prepare(data.house, climate), data.assumed)
+      const report = await simulate(study, data.fig ? { indicators: indicators[data.fig] } : {})
       self.postMessage({
         type: 'probe',
         figures: data.parts ? { ...figuresOf(report), makeUp: makeUpOf(report) } : figuresOf(report)

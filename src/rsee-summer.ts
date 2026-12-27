@@ -8,10 +8,11 @@ import { importRsee, readStudy, groupsOf, zonesOf, type RseeImport, type RseeImp
 import { Ledger } from './rsee-account.js'
 import { NoteLines, Records } from './rsee-records.js'
 import { alike, wholeFloor } from './rsee-row.js'
-import { leakageClasses, meanExtract, usualPeakHours, type Extract } from './rsee-ventilation.js'
+import { leakageClasses, meanExtract, overrunOf, steady, usualPeakHours, type Extract } from './rsee-ventilation.js'
 import { boilerForSummer, boilerOf, boilerValues } from './rsee-boiler.js'
 import { generationsOf } from './rsee-equipment.js'
 import { generationsBehindTaps, pipesOf, tankComponent, tanksOf, type GroupTaps, type Taps } from './rsee-tanks.js'
+import { getDailyInertiaParameters } from './method/core/building/thermal-inertia.js'
 import { meanHome } from './method/authoring/mean-home.js'
 import type { ResidentialBuildingDeclaration } from './method/authoring/residential-evaluation-types.js'
 import type { XmlNode } from './rsee-xml.js'
@@ -40,33 +41,42 @@ const wording = {
   INERTIA: 'Daily, sequential and annual inertia (Annexe III §5.21.3.3).',
   HOT_WATER_STORAGE: 'Hot-water storage with its volume, its loss coefficient and the pipes in the heated volume.',
   WATER_HEATERS_OF_HOMES: 'Water heaters of several sorts, each for its own homes. Each sort is calculated with the taps and pipes on it, and the building has their sum (AMB-193).',
+  HOT_WATER_LOOP: 'Hot-water loop between shared tanks and the homes: its length, the loss of its pipes and its pump. It loses heat day and night, and the homes get a part of what it loses in the heated volume (Annexe III §9.8.3.2, AMB-195).',
   GAS_BOILER: 'Gas condensing boiler of each home for heating and hot water, with its power, efficiencies, loss at rest and auxiliaries (Annexe III §8.19), and the hot-water pipes in the heated volume. The home has no tank.',
   // Carried with a stated simplification.
   MEAN_HOME: 'Several homes described together. They are calculated as their mean home: DH and the consumption per m² are those of the building (AMB-177 for houses, AMB-180 for flats).',
   TANKS_AND_HOMES: 'The number of equal tanks is not that of the homes on them. Each tank gets an equal part of their hot water (Annexe III Eq. 1952, AMB-193).',
+  TANKS_OUTSIDE: 'The shared tanks stand outside the heated volume. They and what heats them warm no room, so DH does not depend on them (Annexe III §9.14.3.2.6).',
+  LOOP_OF_BUILDINGS: 'The hot-water loop serves several buildings or zones. This one has its part by floor area (Annexe III Eq. 1737).',
   HEATING_REPRESENTED: 'Heating is represented by one electric emitter for the whole house. Heating is never authorised in the adaptive comfort period (Annexe III §4.6.3), and DH is only counted there (§13.5).',
   HOT_WATER_REPRESENTED: 'The machine which heats the water is represented by an outdoor-air one which holds the stored water at 55 °C day and night. DH depends on the heat the tanks and the pipes lose indoors, which come from the file.',
   RADIATORS_REPRESENTED: 'The radiators of the boiler are represented by ones with water at 40 °C, without pipes and pump. Heating is never authorised in the adaptive comfort period (Annexe III §4.6.3), and DH is only counted there (§13.5).',
   BOILER_READING: 'The file writes the efficiencies of the boiler on the lower heating value. They are divided by 1.11 (Annexe III Tableau 116). It has no code for a condensing boiler that agrees with the text: an efficiency above 100 % at part load shows one (AMB-188).',
   COOLING_REPRESENTED: 'The air conditioning is switched off for DH, as the method asks (Annexe III §13.5.3.1). It is represented by a machine that never runs.',
   VENTILATION_OF_MEAN_HOME: 'Several ventilation units, or outlets which differ. Every home is given their mean airflow, duct leaks and fan power. These are the same in every hour, so the results are those of the building (AMB-189).',
+  ANNUAL_INERTIA_CODE: 'The file has a code for the annual inertia that Annexe III §5.21.3.3 (p. 313) does not know. It enters the same capacity as for the sequential inertia, so the default, which takes that one, and the entered value give the same (AMB-209).',
+  SEQUENTIAL_AREA: 'The file gives a class of sequential inertia with another exchange area than the Th-Bat rules have for that class (Tableaux 89 and 110). The area is used as written.',
+  SEQUENTIAL_STORAGE_IDLE: 'The file gives a class of sequential inertia with another exchange area than the Th-Bat rules have for that class (Tableaux 89 and 110). The area is used as written. It equals that of the daily inertia, so the extra heat storage of the class does nothing (note under Annexe III Eq. 329). With the area of the rules it would work, and DH would usually be lower.',
   LEAKAGE_CLASS: 'The leakage class of the ducts is read in the order of Annexe III Tableau 59: 0 to 3 for A, B, C and the default. The file does not document its codes.',
+  OVERRUN_LINE: 'The outlets have no evaluation of their own. The code of the overrun coefficient is read in the order of Annexe III Tableau 58: 0 for the default, 1.30, and 1 for certified self-regulating outlets, 1.15 (AMB-198). The file does not document its codes.',
   PEAK_DURATION: 'The time spent at the high airflow is not in the file. It is 14 h a week, the default of Annexe III Tableau 57.',
   SHUTTER_SOLAR_FACTORS: 'The file has one set of solar factors for a bay with its shutter closed. It is used for winter and for summer conditions.',
   // No DH.
+  TWO_ZONES: 'The building is described as two zones. Its Bbio is calculated, but DH belongs to each zone, so one study cannot hold it. importRseeZones reads each zone with its equipment (AMB-206).',
+  ZONES_SHARE_GENERATION: 'A tank, a boiler or another machine among the heated rooms serves both zones of the building. What it loses there depends on the use of both, so neither zone can be calculated by itself (AMB-206).',
   AUTOMATIC_SETTINGS: 'Automatic shutters or blinds without the settings of their control. Annexe III Tableau 33 gives no conventional value. Pass automaticProtection to calculate them.',
-  PROTECTION: 'Bays with a protection which is not carried: a Venetian blind, a second protection, slats, or a type which is not recognised.',
-  MANUAL_ROLLER_BLIND: 'Roller blinds operated by hand. This library calculates only automatic ones in Th-D.',
+  PROTECTION: 'Bays with a protection which is not carried: a Venetian blind without usable tables of its slats, a second protection, or a type which is not recognised.',
   AUTOMATIC_OPENING: 'Bays which open automatically.',
   CEILING_FANS: 'Ceiling fans.',
   UNRECOGNISED_CONTENT: 'The thermal input holds content which the importer does not recognise.',
   VENTILATION_SYSTEM: 'Ventilation which is not one mechanical extract system: double flow, natural or hybrid ventilation, window aeration, night overventilation or a ground heat exchanger.',
   VENTILATION_UNITS: 'Several ventilation units or outlets in one home. The evaluation of a humidity-controlled system does not say how to add another (AMB-155).',
   VENTILATION_VALUES: 'Ventilation airflows, fan powers or ducts which are missing or contradict each other.',
-  OVERRUN_CODE: 'The overrun coefficient of the ventilation is given by a code whose meaning is not established.',
-  AIR_INLET_TYPE: 'Air inlets other than fixed ones, or several with different reverse-flow coefficients.',
-  INERTIA_VALUES: 'Sequential or annual inertia which is missing, or stores heat through an exchange area of zero.',
-  HOT_WATER_SYSTEM: 'Hot water which does not come from heat-pump tanks in the heated volume, alone or with an electric element, each with its own taps, or from one gas condensing boiler there which also heats the home and has no tank.',
+  OVERRUN_CODE: 'The overrun coefficient of the ventilation is missing or contradicts its code, or the outlets of the homes stand in different lines of Annexe III Tableau 58.',
+  AIR_INLET_TYPE: 'Air inlets that are neither fixed nor self-regulating, whose values are missing or give a flow that falls with the pressure, or several that differ in more than their modules.',
+  INERTIA_VALUES: 'Sequential or annual inertia which is missing, stores heat through an exchange area of zero, or has a code that Annexe III §5.21.3.3 does not know beside another capacity than the sequential one.',
+  HOT_WATER_SYSTEM: 'Hot water which does not come from heat-pump tanks in the heated volume, alone or with an electric element, each with its own taps, or from tanks behind a hot-water loop, or from one gas condensing boiler there which also heats the home and has no tank.',
+  HOT_WATER_LOOP_VALUES: 'A hot-water loop with an electric heater in it, without a length or a loss of its pipes, or beside another network for the same homes.',
   BOILER_VALUES: 'Powers, efficiencies, losses or auxiliaries of the gas boiler which are missing or in a form which is not carried.',
   HOT_WATER_VALUES: 'Hot-water taps, pipes or a tank which are missing, contradict each other, or lie outside the heated volume.'
 } as const
@@ -79,16 +89,24 @@ export interface Reading { readonly records: Records, readonly mapped: Lines, re
 
 const isFlats = ({ report }: RseeImport) => report.building.usage === 2
 
+/** Whether only the Bbio of this building can be calculated, because it has two zones. */
+export const inTwoZones = ({ declaration }: RseeImport) => declaration.building.zones.length > 1
+function twoZones() {
+  const blockers = new Lines()
+  blockers.add('TWO_ZONES')
+  return blockers.list()
+}
+
 /** What the envelope import already says and what stands in the way of a DH. */
-function envelopeBlockers({ declaration, report }: RseeImport, blockers: Lines) {
+function envelopeBlockers({ report }: RseeImport, blockers: Lines, sharing?: Sharing) {
+  if (sharing?.inside) blockers.add('ZONES_SHARE_GENERATION')
   const lines = new Map([...report.approximated, ...report.dropped].map(line => [line.code, line.count]))
-  if (lines.has('AUTOMATIC_PROTECTION')) blockers.add('AUTOMATIC_SETTINGS', lines.get('AUTOMATIC_PROTECTION'))
-  for (const code of ['VENETIAN_BLIND', 'SECOND_PROTECTION', 'SLAT_MATRICES', 'UNKNOWN_PROTECTION']) {
+  for (const code of ['AUTOMATIC_PROTECTION', 'VENETIAN_SETTINGS', 'VENETIAN_BLIND']) {
+    if (lines.has(code)) blockers.add('AUTOMATIC_SETTINGS', lines.get(code))
+  }
+  for (const code of ['VENETIAN_SLATS', 'SECOND_PROTECTION', 'UNKNOWN_PROTECTION']) {
     if (lines.has(code)) blockers.add('PROTECTION')
   }
-  const manualBlinds = declaration.building.envelope.windows.filter(bay => bay.pmType === 'store_enroulable' && bay.gpmControl === 'manual').length
-  // An automatic blind without its settings is carried as a manual one and is already named above.
-  if (manualBlinds && !lines.has('AUTOMATIC_PROTECTION')) blockers.add('MANUAL_ROLLER_BLIND', manualBlinds)
   if (lines.has('AUTOMATIC_OPENING')) blockers.add('AUTOMATIC_OPENING', lines.get('AUTOMATIC_OPENING'))
   if (lines.has('CEILING_FANS')) blockers.add('CEILING_FANS')
   if (report.unrecognised.length) blockers.add('UNRECOGNISED_CONTENT', report.unrecognised.length)
@@ -118,7 +136,7 @@ function circuitsOf({ records, blockers, homes }: Reading) {
 /** One unit with one outlet for each home, or one for all of them. The fan is that of the whole building. */
 function extractOfOne(reading: Reading, mouth: XmlNode, system: XmlNode, part: number): Extract | undefined {
   const { records, homes } = reading, share = (value: number | undefined, factor: number) => value === undefined ? undefined : value * factor
-  const base = share(records.amount(mouth, 'Qv_rep_base'), part), peak = share(records.amount(mouth, 'Qv_rep_pointe'), part), overrun = records.amount(mouth, 'Cdep_Value')
+  const base = share(records.amount(mouth, 'Qv_rep_base'), part), peak = share(records.amount(mouth, 'Qv_rep_pointe'), part), overrun = overrunOf(records, mouth)?.factor
   const extractBaseW = share(records.amount(system, 'Pvent_base_rep'), 1 / homes), extractPeakW = share(records.amount(system, 'Pvent_pointe_rep'), 1 / homes)
   const leakageClass = leakageClasses[records.number(mouth, 'Classe_Etancheite') ?? -1], ducts = ductsOf(reading, mouth, part), declared = records.amount(system, 'Dugd') || undefined
   if (!base || !peak || base > peak || !leakageClass || !ducts || extractBaseW === undefined || extractPeakW === undefined) return undefined
@@ -131,8 +149,8 @@ function extractOf(reading: Reading) {
   if (!circuits) return undefined
   const { mouths, systems } = circuits, [mouth] = mouths, [system] = systems
   const simple = systems.length === 1 && (mouths.length === 1 || (mouths.length === homes && alike(mouths)))
-  // Tableau 58 has two printed coefficients and one « issu de l'évaluation ». Only the last can be an entered value.
-  if (mouths.some(item => records.number(item, 'Cdep') !== 2 || !records.amount(item, 'Cdep_Value'))) {
+  const overruns = mouths.map(item => overrunOf(records, item)), line = overruns[0]?.line
+  if (overruns.some(item => item === undefined || item.line !== line)) {
     blockers.add('OVERRUN_CODE')
     if (!simple) return undefined
   }
@@ -141,7 +159,9 @@ function extractOf(reading: Reading) {
   if (!simple) reading.approximated.add('VENTILATION_OF_MEAN_HOME', Math.max(mouths.length, systems.length))
   const varies = systems.some(item => records.amount(item, 'Pvent_base_rep') !== records.amount(item, 'Pvent_pointe_rep')) || mouths.some(item => records.amount(item, 'Qv_rep_base') !== records.amount(item, 'Qv_rep_pointe'))
   if (!extract.declaredHours && varies) reading.approximated.add('PEAK_DURATION')
-  return extract
+  if (line === undefined || line === 'EVALUATION') return { ...extract, line: 'EVALUATION' as const }
+  reading.approximated.add('OVERRUN_LINE', mouths.length)
+  return { ...steady(extract), line }
 }
 
 /**
@@ -164,20 +184,38 @@ function ductsOf({ records, shab, flats }: Reading, mouth: XmlNode, part: number
   return { kind: 'CONVENTIONAL_SINGLE_MOUTH', dwellingShab: shab, heatedVolumeLeakageRatio: { source: 'DECLARED', value: fraction } }
 }
 
+/** What the equipment list calls a ventilation: with an evaluation it follows humidity. */
+export const labelOf = (ventilation: { readonly kind?: string } | undefined) => ventilation?.kind === 'FIXED_SINGLE_FLOW_VENTILATION' ? 'FIXED_SINGLE_FLOW' : 'HYGRO_SINGLE_FLOW'
+
 const usageOf = ({ flats }: Reading) => flats ? 'COLLECTIVE_HOUSING' : 'INDIVIDUAL_HOUSE'
 
+/** Annexe III Table 21: a fixed inlet has a module M. A self-regulating one has M up to ΔP1 and M′ above ΔP2 (AMB-200). */
+function inletLawOf(records: Records, inlet: XmlNode) {
+  const type = records.number(inlet, 'Type_entree_air'), reverseFlowFactor = records.amount(inlet, 'R_f'), module = records.amount(inlet, type === 1 ? 'Module_1' : 'Module')
+  if (reverseFlowFactor === undefined || reverseFlowFactor > 1 || module === undefined) return undefined
+  if (type === 0) return { kind: 'fixed-exterior' as const, module, reverseFlowFactor }
+  const highPressureModule = records.amount(inlet, 'Module_2'), lowerThresholdPa = records.amount(inlet, 'Delta_P1_AR'), upperThresholdPa = records.amount(inlet, 'Delta_P2_AR')
+  // The curve may not go down (p. 148).
+  if (type !== 1 || !highPressureModule || lowerThresholdPa === undefined || upperThresholdPa === undefined || upperThresholdPa <= lowerThresholdPa ||
+      highPressureModule < module * Math.sqrt(lowerThresholdPa / upperThresholdPa)) return undefined
+  return { kind: 'pressure-regulating-exterior' as const, module, reverseFlowFactor, highPressureModule, lowerThresholdPa, upperThresholdPa }
+}
+
+/** The inlets of a home as one. Their flows add up when only the modules differ (Eqs. 141 to 146). */
 function inletsOf(reading: Reading, groupId: string) {
   const { records, mapped, blockers, homes } = reading
   const inlets = records.list(records.group, 'Entree_Air_Collection', 'Entree_Air')
   if (!inlets.length) return 'NONE'
-  const reverse = records.amount(inlets[0], 'R_f'), modules = inlets.map(item => records.amount(item, 'Module'))
-  if (reverse === undefined || reverse > 1 || inlets.some(item => records.number(item, 'Type_entree_air') !== 0 || records.number(item, 'R_f') !== reverse) ||
-      modules.includes(undefined)) {
+  const laws = inlets.map(item => inletLawOf(records, item)), [first] = laws
+  const shape = (law: typeof first) => JSON.stringify({ ...law, module: 0, highPressureModule: 0 })
+  if (!first || laws.some(law => !law || shape(law) !== shape(first))) {
     blockers.add('AIR_INLET_TYPE')
     return 'NONE'
   }
   mapped.add('AIR_INLETS', inlets.length)
-  return { kind: 'fixed-exterior', usage: usageOf(reading), groupId, module: modules.reduce<number>((sum, value) => sum + value!, 0) / homes, reverseFlowFactor: reverse }
+  const total = (moduleOf: (law: NonNullable<typeof first>) => number) => laws.reduce((sum, law) => sum + moduleOf(law!), 0) / homes
+  return { ...first, usage: usageOf(reading), groupId, module: total(law => law.module),
+    ...(first.kind === 'fixed-exterior' ? {} : { highPressureModule: total(law => law.highPressureModule ?? 0) }) }
 }
 
 const file = 'RSEE thermal input'
@@ -185,10 +223,17 @@ const file = 'RSEE thermal input'
 function ventilationOf(reading: Reading, id: string, groupId: string) {
   const { mapped, approximated } = reading, airInlets = inletsOf(reading, groupId), extract = extractOf(reading)
   if (!extract) return undefined
-  const { base, peak, overrun, fans, leakageClass, ducts, peakHoursPerWeek, declaredHours } = extract
+  const { base, peak, overrun, fans, leakageClass, ducts, peakHoursPerWeek, declaredHours, line } = extract
   mapped.add('VENTILATION')
   approximated.add('LEAKAGE_CLASS')
   const systemId = id + '-extract', assessmentId = id + '-assessment'
+  const extras = { mechanicalSupply: 'NONE', heatRecovery: 'NONE', exhaustAirRecovery: 'NONE', climaticWell: 'NONE', hydraulicWell: 'NONE',
+    mechanicalOverventilation: 'NONE', recirculation: 'NONE' }
+  if (line !== 'EVALUATION') {
+    return { id: 'ventilation', kind: 'FIXED_SINGLE_FLOW_VENTILATION', airInlets,
+      system: { kind: 'FIXED_RESIDENTIAL_SINGLE_FLOW_EXTRACTION', systemId, groupId, usage: usageOf(reading), fans: { ...fans, peakHoursPerWeek }, extras,
+        extract: { groupId, systemId, mouthId: systemId + '-mouth', usage: usageOf(reading), systemKind: 'SINGLE_FLOW', direction: 'EXTRACT', baseFlow: base, peakFlow: peak, overrun: line, leakageClass, ducts } } }
+  }
   return {
     id: 'ventilation', kind: 'ASSESSED_HYGRO_SINGLE_FLOW_VENTILATION',
     system: {
@@ -203,30 +248,54 @@ function ventilationOf(reading: Reading, id: string, groupId: string) {
         }
       },
       fans: { ...fans, peakHoursPerWeek },
-      extras: { mechanicalSupply: 'NONE', heatRecovery: 'NONE', exhaustAirRecovery: 'NONE', climaticWell: 'NONE', hydraulicWell: 'NONE',
-        mechanicalOverventilation: 'NONE', recirculation: 'NONE' }
+      extras
     },
     airInlets,
     assessedVentilationYear: { assessmentId, applicability: 'FULL_EVALUATED_YEAR', applicabilityReference: file, fanPowerReference: file,
-      inletCharacteristicReference: file, inletTopology: airInlets === 'NONE' ? 'NONE' : 'fixed-exterior' }
+      inletCharacteristicReference: file, inletTopology: airInlets === 'NONE' ? 'NONE' : airInlets.kind }
   }
 }
 
+/** Cms_surf of Annexe III Tableau 54 in kJ/(K·m²), for the classes with a value of their own. The class light has 260 in the Th-Bat rules (AMB-099). */
+const sequentialCapacity: Record<number, readonly number[]> = { 3: [250, 260], 4: [500], 5: [850] }
+/** Ams_surf of the Th-Bat rules, Tableaux 89 and 110, in m²/m². The classes without a line take that of the daily inertia. */
+const sequentialAreas: Record<number, number> = { 3: 2, 4: 2.5, 5: 3 }
+type DeclaredInertia = { readonly inertiaClass: number, readonly customInertia?: { readonly Amq_surf: number, readonly Cmq_surf: number } }
+type Daily = ReturnType<typeof getDailyInertiaParameters>
+const dailyOf = ({ inertiaClass, customInertia: own }: DeclaredInertia): Daily =>
+  getDailyInertiaParameters(inertiaClass, own && { amqSurf: own.Amq_surf, cmqSurf: own.Cmq_surf })
+/** AMB-209: whether both ways to read an unknown code of the annual inertia give one capacity, that of the sequential inertia (Eq. 316) and the entered one. */
+function sameCapacity(sequential: number | undefined, cms: number | undefined, cma: number | undefined, daily: Daily) {
+  if (!cma || cms !== cma) return false
+  // The classes 1 and 2 have the capacity of the daily inertia (Tableau 54).
+  if (sequential === 1 || sequential === 2) return cma === daily.cmqSurf
+  return sequential === 0 || (sequentialCapacity[sequential ?? -1] ?? []).includes(cma)
+}
+/** What to say of an exchange area that is not that of its class. Without extra capacity the area has no effect. */
+function areaNote(sequential: number, area: number, daily: Daily): RseeSummerCode | undefined {
+  const usual = sequentialAreas[sequential]
+  if (usual === undefined || area === usual || Math.max(...sequentialCapacity[sequential]!) <= daily.cmqSurf) return undefined
+  return area === daily.amqSurf ? 'SEQUENTIAL_STORAGE_IDLE' : 'SEQUENTIAL_AREA'
+}
+
 /** Annexe III §5.21.3.3: the file uses the selectors of Tableaux 53 and 54 and of the annual inertia. */
-function inertiaOf({ records, mapped, blockers, shab }: Reading, daily: object) {
-  const node = records.child(records.group, 'Inertie')
+function inertiaOf({ records, mapped, approximated, blockers, shab }: Reading, declared: DeclaredInertia) {
+  const node = records.child(records.group, 'Inertie'), daily = dailyOf(declared)
   const sequential = records.number(node, 'Type_Inertie_Sequentielle'), annual = records.number(node, 'Type_Inertie_Annuelle')
   const sequentialArea = records.amount(node, 'Ams_surf'), annualArea = records.amount(node, 'Ama_surf')
-  const cms = records.amount(node, 'Cms_surf'), cma = records.amount(node, 'Cma_surf')
-  if (sequential === undefined || ![0, 1, 2, 3, 4, 5].includes(sequential) || (annual !== 0 && annual !== 1) || !sequentialArea ||
+  const cms = records.amount(node, 'Cms_surf'), cma = records.amount(node, 'Cma_surf'), written = annual === 2 && sameCapacity(sequential, cms, cma, daily) ? 1 : annual
+  if (sequential === undefined || ![0, 1, 2, 3, 4, 5].includes(sequential) || (written !== 0 && written !== 1) || !sequentialArea ||
       // Without capacity of its own the annual node stores nothing, and its exchange area has no effect (Eqs. 316 and 332).
       annualArea === undefined || (annual === 0 && annualArea === 0) ||
       (sequential === 0 && !cms) || (annual === 0 && !cma)) {
     blockers.add('INERTIA_VALUES')
     return undefined
   }
+  if (annual === 2) approximated.add('ANNUAL_INERTIA_CODE')
+  const note = areaNote(sequential, sequentialArea, daily)
+  if (note) approximated.add(note)
   mapped.add('INERTIA')
-  return { daily, sequential: sequential === 0 ? { type: 0, capacityPerArea: cms } : { type: sequential },
+  return { daily: declared, sequential: sequential === 0 ? { type: 0, capacityPerArea: cms } : { type: sequential },
     annual: annual === 0 ? { type: 0, capacityPerArea: cma } : { type: 1 },
     sequentialExchangeAreaRatio: sequentialArea, annualExchangeAreaRatio: annualArea, area: shab }
 }
@@ -242,21 +311,21 @@ function homesOfTaps({ records, homes, flats }: Reading, emitters: readonly XmlN
 }
 
 /**
- * The length of all the pipes of one record. An entered length is that of each network of the record. The default is 6 m for 80 m²
+ * The length of all the pipes of one record. An entered length is multiplied by the number of networks of the record (p. 1071), which need not be that of its homes. The default is 6 m for 80 m²
  * of the useful area (Eq. 1729), which is the living area in a file without one. The file counts the other way round from the text:
  * delta_lvc is 1 for the default and 0 for an entered length (AMB-194).
  */
-function pipeLength({ records, homes, shab }: Reading, pipes: XmlNode | undefined, served: number, share: number) {
+function pipeLength({ records, homes, shab }: Reading, pipes: XmlNode | undefined, share: number) {
   const usual = records.number(pipes, 'delta_lvc'), length = records.amount(pipes, 'l_vc_2nd_e'), networks = records.number(pipes, 'nb_dist_2nd_e')
   if (usual === 1) return networks === 1 ? 6 * (records.amount(records.group, 'SU') || shab * homes) * share / 80 : undefined
-  return usual === 0 && length !== undefined && (networks === 1 || networks === served) ? length * networks : undefined
+  return usual === 0 && length !== undefined && networks !== undefined && Number.isInteger(networks) && networks > 0 ? length * networks : undefined
 }
 
 /** One record of taps with its pipes, for the homes that it serves. */
 function recordOfTaps(reading: Reading, emitter: XmlNode, served: number, areaShare: number): Taps | undefined {
   const { records } = reading, pipes = records.child(emitter, 'Distribution_Groupe_ECS'), part = (name: string) => records.amount(emitter, 'part_em_e_' + name) ?? 0
   const mixingShares = { ordinary: part('melangeurs'), economic: part('mitigeur_thermo'), timed: part('temporisateur') }
-  const length = pipeLength(reading, pipes, served, areaShare), diameterMm = records.amount(pipes, 'd_int_2nd_e'), applianceClass = appliances[records.number(emitter, 'app_ecs') ?? 0]
+  const length = pipeLength(reading, pipes, areaShare), diameterMm = records.amount(pipes, 'd_int_2nd_e'), applianceClass = appliances[records.number(emitter, 'app_ecs') ?? 0]
   if (!applianceClass || Math.abs(mixingShares.ordinary + mixingShares.economic + mixingShares.timed - 1) > 1e-9 || length === undefined || !diameterMm ||
       !records.off(pipes, 'l_hvc_2nd_e') || !records.off(emitter, 'Nb_douches_bains_relies')) return undefined
   return { homes: served, areaShare, length, diameterM: diameterMm / 1000, applianceClass, mixingShares }
@@ -344,14 +413,26 @@ const seed = (kelvin: number) => ({ air: kelvin, resolution: kelvin, mass: kelvi
  */
 export function importRseeSummer(xml: string, options: RseeImportOptions = {}): RseeSummerImport {
   const envelope = importRsee(xml, options)
-  const ledger = new Ledger(), source = readStudy(xml, ledger), node = source.buildings[envelope.report.building.position]!
-  const zone = zonesOf(ledger, node)[0]!, group = groupsOf(ledger, zone)[0]!
+  if (inTwoZones(envelope)) return { envelope, mapped: [], approximated: [], blockers: twoZones() }
+  const ledger = new Ledger(), source = readStudy(xml, ledger), node = source.buildings[envelope.report.building.position]!, zone = zonesOf(ledger, node)[0]!
+  return equipmentBeside(envelope, { records: new Records(source.input, node, zone, groupsOf(ledger, zone)[0]!), permitDate: permitDate(ledger, source.simulation) })
+}
+
+/** @internal The records of one zone, and what it shares with the other zone of its building (AMB-206). */
+export interface Place { readonly records: Records, readonly permitDate: string, readonly sharing?: Sharing }
+/** @internal The generations behind both zones, and the part of this one in the floor area behind them (Annexe III Eq. 988). */
+export interface Sharing { readonly generations: ReadonlySet<XmlNode>, readonly part: number, readonly generationId: string
+  /** Whether they hold more than electric heaters, and whether they then stand among the heated rooms. */
+  readonly more: boolean, readonly inside: boolean }
+
+/** @internal */
+export function equipmentBeside(envelope: RseeImport, { records, permitDate, sharing }: Place): RseeSummerImport {
   const mapped = new Lines(), approximated = new Lines(), blockers = new Lines()
   const { id } = envelope.declaration, thermal = envelope.declaration.building.zones[0]!.groups[0]!, groupId = thermal.id
   const homes = envelope.report.building.dwellings
-  const reading: Reading = { records: new Records(source.input, node, zone, group), mapped, approximated, blockers, homes, shab: thermal.area / homes, flats: isFlats(envelope) }
+  const reading: Reading = { records, mapped, approximated, blockers, homes, shab: thermal.area / homes, flats: isFlats(envelope) }
   if (homes > 1) approximated.add('MEAN_HOME', homes)
-  envelopeBlockers(envelope, blockers)
+  envelopeBlockers(envelope, blockers, sharing)
   const ventilation = ventilationOf(reading, id, groupId), hotWater = hotWaterOf(reading, id, groupId)
   const inertia = inertiaOf(reading, { inertiaClass: thermal.inertiaClass, ...(thermal.customInertia ? { customInertia: thermal.customInertia } : {}) })
   const building = buildingFor(envelope, approximated)
@@ -363,10 +444,10 @@ export function importRseeSummer(xml: string, options: RseeImportOptions = {}): 
   if (report.blockers.length) return report
 
   const openable = building.envelope.windows.filter(bay => (bay.aouvMaxFraction ?? 0) > 0), bayIds = openable.map(bay => bay.id)
-  const equipment = { ...(hotWater.boiler ? { heating: 'GAS_CONDENSING', domesticHotWater: 'INSTANTANEOUS_GAS_BOILER' } : { heating: 'DIRECT_JOULE', domesticHotWater: 'HEAT_PUMP_STORAGE' }), ventilation: 'HYGRO_SINGLE_FLOW', cooling: isCooled ? 'INDEPENDENT_COOLING_ONLY' : 'NONE', ceilingFans: 'NONE' }
+  const equipment = { ...(hotWater.boiler ? { heating: 'GAS_CONDENSING', domesticHotWater: 'INSTANTANEOUS_GAS_BOILER' } : { heating: 'DIRECT_JOULE', domesticHotWater: 'HEAT_PUMP_STORAGE' }), ventilation: labelOf(ventilation), cooling: isCooled ? 'INDEPENDENT_COOLING_ONLY' : 'NONE', ceilingFans: 'NONE' }
   const origin = 'RSEE thermal input, engine version ' + envelope.report.engineVersion
   const declaration = {
-    id, building, bbio: envelope.declaration.bbio, permitDepositDate: permitDate(ledger, source.simulation),
+    id, building, bbio: envelope.declaration.bbio, permitDepositDate: permitDate,
     actualEquipment: { ...equipment, heating: 'OTHER', ...(hotWater.boiler ? {} : { domesticHotWater: 'OTHER' }), ...(isCooled ? { cooling: 'OTHER' } : {}) },
     scenario: { kind: 'REFERENCE_EQUIPMENT', id: id + '-summer', equipment, deviations: [
       { service: 'heating', reason: wording[heatedBy] }, ...(hotWater.boiler ? [] : [{ service: 'domesticHotWater', reason: wording.HOT_WATER_REPRESENTED }]),
@@ -392,7 +473,8 @@ export function importRseeSummer(xml: string, options: RseeImportOptions = {}): 
 }
 
 /** The date in the file, or the first day of the regulation. Without limits in the study, it changes no result. */
-function permitDate(ledger: Ledger, simulation: XmlNode): string {
+/** @internal */
+export function permitDate(ledger: Ledger, simulation: XmlNode): string {
   const written = ledger.text(simulation, 'Date_depot_PC') ?? ''
   return /^\d{4}-\d\d-\d\d$/.test(written) && !Number.isNaN(Date.parse(written)) ? written : '2022-01-01'
 }

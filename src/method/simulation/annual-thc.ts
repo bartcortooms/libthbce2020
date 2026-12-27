@@ -58,6 +58,7 @@ import { captureDhCeilingFanEnsemble, isDhCeilingFanEnsemble, type DhCeilingFanI
 import { CarParkDeclarationError, prepareCarParks, type CarParkHour, type CarParkInstallation } from '../core/car-park.js';
 import type { HotWaterLoopHour } from '../core/thermal-model/hot-water-loop.js';
 import { commonPartsLight } from '../core/common-parts-light.js';
+import { LiftDeclarationError, prepareLifts, type LiftHour, type LiftInstallation } from '../core/lifts.js';
 import { UsageType } from '../core/building/types.js';
 import { addSolarPeriod, solarPeriodOfHour, type SolarWaterHeaterPeriod } from './solar-period.js';
 import { resolveBuildingRegulatoryReferenceSurface } from '../core/building/regulatory-reference-surface.js';
@@ -76,7 +77,9 @@ export interface ResidentialThCInstalledUses {
   /** §10.3: CAR_PARK exactly when one of `carParks` is ventilated. */
   readonly parkingVentilation: 'NONE' | 'CAR_PARK';
   readonly carParks?: CarParkInstallation;
-  readonly occupantMobility: 'NONE';
+  /** §10.1: LIFTS exactly when `lifts` describes the lifts of the building. Only for flats. */
+  readonly occupantMobility: 'NONE' | 'LIFTS';
+  readonly lifts?: LiftInstallation;
   readonly ecsCirculation: 'NONE';
   /** REQ-086/087: building-level grid-connected PV fields, declared in `photovoltaic`. */
   readonly localElectricityProduction: 'NONE' | 'PHOTOVOLTAIC';
@@ -385,6 +388,8 @@ export interface ThCPeriodEnergy {
   carParks?: CarParkHour;
   /** The light of halls and stairs, already inside the lighting post. Only for flats. */
   commonParts?: { readonly lightingWh: number };
+  /** The home's share of the lifts, which is the whole mobility post. */
+  lifts?: LiftHour;
   /** AMB-195: the hot water loop. Its losses are inside `ecsPipeLoss` and its pump inside the distribution post. */
   hotWaterLoop?: HotWaterLoopHour;
   /** REQ-089: present only for a cooled group; `electricity.consumed.cooling` equals its `consumed`. */
@@ -610,6 +615,8 @@ export interface ResidentialThCHour {
   readonly carParks?: CarParkHour;
   /** The light of halls and stairs, already inside `electricity.lighting`. Only for flats. */
   readonly commonParts?: { readonly lightingWh: number };
+  /** The home's share of the lifts, which is the whole of `electricity.occupantMobility`. */
+  readonly lifts?: LiftHour;
   /** AMB-195: present only with a hot water loop. */
   readonly hotWaterLoop?: HotWaterLoopHour;
   readonly heatingNeed: HeatingNeed;
@@ -657,7 +664,7 @@ export interface ResidentialThCHour {
 
 // ✅ Non-leap conventional weather-year months, independent of scenario weeks/DST.
 const monthHours = [744, 672, 744, 720, 744, 720, 744, 744, 720, 744, 720, 744] as const;
-const absentUses: readonly (keyof ResidentialThCInstalledUses)[] = ['occupantMobility', 'ecsCirculation', 'electricalStorage'];
+const absentUses: readonly (keyof ResidentialThCInstalledUses)[] = ['ecsCirculation', 'electricalStorage'];
 function requireProvenance(value: { readonly source: string; readonly id: string } | undefined, path: string) {
   requireInput(typeof value?.source === 'string' && value.source.trim().length > 0 &&
     typeof value.id === 'string' && value.id.trim().length > 0, [path], 'Th-C year requires named source and id provenance.');
@@ -741,24 +748,43 @@ function prepareCommonPartsLight({ installedUses, building }: DirectFamilyThCAnn
   const area = Number(resolveBuildingRegulatoryReferenceSurface(building).surface.value);
   return (iteration: number) => commonPartsLight(area, iteration);
 }
-interface SharedUsesHour { readonly carParks?: CarParkHour; readonly commonParts?: { readonly lightingWh: number }; readonly hotWaterLoop?: HotWaterLoopHour }
+/** §10.1: the home's share of the lifts of its building, or none. */
+function prepareHomeLifts({ installedUses, building }: DirectFamilyThCAnnualInput | ResidentialSharedThCAnnualInput) {
+  const { lifts, occupantMobility } = installedUses, zone = building.zones[0]!;
+  requireInput(occupantMobility === (lifts === undefined ? 'NONE' : 'LIFTS'), ['installedUses.occupantMobility', 'installedUses.lifts'],
+    'Th-C mobility selection requires exactly the declared lifts. Escalators are not calculated.');
+  if (lifts === undefined) return undefined;
+  requireInput(zone.usage === UsageType.COLLECTIVE_HOUSING, ['installedUses.lifts'], 'Table 310 has no trips for the lift of a house (§10.1).');
+  const own = globalThis.structuredClone(lifts), area = own.zones?.find(({ id }) => id === zone.id)?.averageDwellingArea;
+  requireInput(area === undefined || area === zone.dwellingInfo?.averageDwellingArea, ['installedUses.lifts.zones', 'building.zones[0].dwellingInfo.averageDwellingArea'],
+    'The mean area of the flats is the same in the lifts and in the zone.');
+  try { return prepareLifts(own, zone.id); }
+  catch (error) {
+    if (error instanceof LiftDeclarationError) throw new ResidentialThCAnnualInputError([`installedUses.lifts${error.inputPath}`], error.message);
+    throw error;
+  }
+}
+interface SharedUsesHour { readonly carParks?: CarParkHour; readonly lifts?: LiftHour; readonly commonParts?: { readonly lightingWh: number }; readonly hotWaterLoop?: HotWaterLoopHour }
 /** What a home uses in the shared parts of its building or project. */
 function prepareSharedUses(input: DirectFamilyThCAnnualInput | ResidentialSharedThCAnnualInput) {
-  const carParks = prepareHouseCarParks(input), light = prepareCommonPartsLight(input);
+  const carParks = prepareHouseCarParks(input), light = prepareCommonPartsLight(input), lifts = prepareHomeLifts(input);
   return (iteration: number): SharedUsesHour => ({ ...(carParks === undefined ? {} : { carParks: carParks.hour(iteration) }),
-    ...(light === undefined ? {} : { commonParts: { lightingWh: light(iteration) } }) });
+    ...(light === undefined ? {} : { commonParts: { lightingWh: light(iteration) } }),
+    ...(lifts === undefined ? {} : { lifts: lifts.hour(iteration) }) });
 }
-/** Eqs. 2510 and 2511: the light counts as lighting and the fans as ventilation. Eqs. 1750 and 2505: the pump of a hot water loop counts as distribution. */
-function withSharedUses(electricity: ThCElectricityUses, { carParks, commonParts, hotWaterLoop }: SharedUsesHour): ThCElectricityUses {
+/** Eqs. 2510 and 2511: the light counts as lighting and the fans as ventilation. The lifts are the whole mobility post. Eqs. 1750 and 2505: the pump of a hot water loop counts as distribution. */
+function withSharedUses(electricity: ThCElectricityUses, { carParks, commonParts, hotWaterLoop, lifts }: SharedUsesHour): ThCElectricityUses {
   const pumped = hotWaterLoop === undefined ? electricity : { ...electricity, distributionAuxiliary: wattHours(electricity.distributionAuxiliary + hotWaterLoop.pumpWh) };
-  const lit = commonParts === undefined ? pumped : { ...pumped, lighting: wattHours(pumped.lighting + commonParts.lightingWh) };
+  const moved = lifts === undefined ? pumped : { ...pumped, occupantMobility: wattHours(lifts.liftsWh) };
+  const lit = commonParts === undefined ? moved : { ...moved, lighting: wattHours(moved.lighting + commonParts.lightingWh) };
   return carParks === undefined ? lit : { ...lit, lighting: wattHours(lit.lighting + carParks.lightingWh),
     ventilationAuxiliary: wattHours(lit.ventilationAuxiliary + carParks.ventilationWh) };
 }
-function accumulateSharedUses(period: ThCPeriodEnergy, { carParks, commonParts, hotWaterLoop: loop }: SharedUsesHour): void {
+function accumulateSharedUses(period: ThCPeriodEnergy, { carParks, commonParts, lifts, hotWaterLoop: loop }: SharedUsesHour): void {
   if (loop !== undefined) period.hotWaterLoop = { insideLossWh: (period.hotWaterLoop?.insideLossWh ?? 0) + loop.insideLossWh,
     outsideLossWh: (period.hotWaterLoop?.outsideLossWh ?? 0) + loop.outsideLossWh, pumpWh: (period.hotWaterLoop?.pumpWh ?? 0) + loop.pumpWh };
   accumulateCarParks(period, carParks);
+  if (lifts !== undefined) period.lifts = { liftsWh: (period.lifts?.liftsWh ?? 0) + lifts.liftsWh };
   if (commonParts !== undefined) period.commonParts = { lightingWh: (period.commonParts?.lightingWh ?? 0) + commonParts.lightingWh };
 }
 function accumulateCarParks(period: ThCPeriodEnergy, hour: CarParkHour | undefined): void {
@@ -1508,7 +1534,7 @@ function simulateDirectResidentialThC(input: DirectFamilyThCAnnualInput, trace?:
   const fanEligible = ceilingFanEligibleInMode('Th-C', input.building.zones[0].isCooled);
   const fanOperation = fanEligible ? 'OFF_UNCOOLED_TH_C' as const : 'EXCLUDED_COOLED_TH_C' as const;
   let sequence: ReturnType<typeof prepareResidentialThCSequence>;
-  try { sequence = prepareResidentialThCSequence(input, input.initialCheckpoint); }
+  try { sequence = prepareResidentialThCSequence(input, input.initialCheckpoint, trace?.sharedSeason); }
   catch (error) {
     // REQ-089: cooled-group and cooled-checkpoint refusals keep their own paths.
     if (error instanceof ThCCooledGroupDeclarationError) throw new ResidentialThCAnnualInputError([...error.inputPaths], error.message);

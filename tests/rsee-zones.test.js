@@ -1,0 +1,117 @@
+// A building of flats which a study file describes as two zones (AMB-197).
+import { describe, expect, it } from 'vitest'
+import { compileBioclimatic, compileDeclaration, importRsee, importRseeEnergy, importRseeSummer, inspectRsee, simulate, siteOf, teachingClimate } from 'libthbce2020'
+import { syntheticRsee, zonedFlats } from './rsee-fixture.js'
+
+const { whole, swapped, alone, holding, first, second } = zonedFlats()
+const compiled = declaration => compileBioclimatic(declaration, teachingClimate(siteOf(declaration)))
+const bbioOf = async (xml, options) => {
+  const report = await simulate(compiled(importRsee(xml).declaration), { indicators: ['bbio'], ...options })
+  expect(report.bbio.status, JSON.stringify(report.bbio)).toBe('computed')
+  return report
+}
+const refusal = xml => {
+  const { importable, refusal: found } = inspectRsee(xml).buildings[0]
+  expect(importable).toBe(false)
+  expect(() => importRsee(xml)).toThrow(found.message)
+  return found
+}
+const issueOf = declaration => {
+  try { compiled(declaration) } catch (error) { return error.issues[0] }
+  throw new Error('Expected a refusal')
+}
+
+describe('two zones of flats in a study file', () => {
+  it('keeps the homes, the area and the surfaces of each zone', () => {
+    const { declaration: { building, bbio }, report } = importRsee(whole)
+    expect(report.building).toEqual({ position: 0, of: 1, dwellings: 5, usage: 2 })
+    expect(building.regulatoryReferenceSurface.value).toBe(250)
+    expect(building.zones.map(zone => [zone.dwellingInfo.numberOfDwellings, zone.groups[0].area, zone.infiltrationGeometry.winterTraversant,
+      zone.groups[0].surventilationTraversant, zone.infiltrationGeometry.hZone, zone.effectiveQ4PaSurf])).toEqual([[2, 100, true, true, 2.6, 0.6], [3, 150, false, false, 5.2, 0.9]])
+    const groups = building.zones.map(zone => zone.groups[0].id)
+    expect(new Set(groups).size).toBe(2)
+    expect(bbio.initialHumidity.map(item => item.groupId)).toEqual(groups)
+    const { walls, windows, roofs, floors, linearThermalBridges } = building.envelope, surfaces = [...walls, ...windows, ...roofs, ...floors]
+    expect(new Set(surfaces.map(item => item.id)).size).toBe(surfaces.length)
+    const areas = groups.map(id => surfaces.filter(item => item.groupId === id).reduce((sum, { area }) => sum + area, 0))
+    expect(areas[0]).toBeGreaterThan(0)
+    expect(areas[1]).toBeCloseTo(1.5 * areas[0], 9)
+    expect(linearThermalBridges.map(item => item.groupIds[0])).toEqual(groups.flatMap(id => [id, id, id]))
+    const said = code => report.mapped.find(note => note.code === code)
+    expect(said('TWO_ZONES').effect).toBe('none')
+    expect(said('SEVERAL_DWELLINGS')).toMatchObject({ count: 5, message: expect.stringMatching(/^Zone 1: 2 homes.* Zone 2: 3 homes/) })
+    expect(importRsee(alone[0]).report.mapped.map(note => note.code)).not.toContain('TWO_ZONES')
+  })
+
+  it('gives the building the needs of both zones over the whole area, each as it is alone', async () => {
+    const both = await bbioOf(whole, { hours: [12, 4000] }), parts = await Promise.all(alone.map(xml => bbioOf(xml, { hours: [12, 4000] })))
+    const [a, b] = parts.map(part => part.bbio.value)
+    expect(Math.abs(a - b)).toBeGreaterThan(1)
+    // Annexe III Eqs. 2377 and 2378: the needs are added and divided by the area, here 100 and 150 m².
+    expect(both.bbio.value).toBeCloseTo((100 * a + 150 * b) / 250, 9)
+    for (const need of ['heating', 'cooling', 'lighting']) {
+      expect(both.bbio.detail.annualEnergy[need]).toBeCloseTo(parts.reduce((sum, part) => sum + part.bbio.detail.annualEnergy[need], 0), 5)
+    }
+    // No hour of one zone knows the other.
+    for (const [i, row] of both.hours.bbio.entries()) for (const [zone, group] of row.groups.entries()) {
+      const own = parts[zone].hours.bbio[i].groups[0]
+      for (const key of ['heatingW', 'coolingW', 'freeOperativeC', 'heatingAuthorized', 'coolingAuthorized']) expect(group[key], key).toBe(own[key])
+      expect(group.end).toEqual(own.end)
+    }
+    expect((await bbioOf(swapped)).bbio.value).toBeCloseTo(both.bbio.value, 9)
+  }, 60000)
+
+  it('gives no DH or Cep, and prints no DH of the file for the whole', () => {
+    for (const read of [importRseeSummer, importRseeEnergy]) {
+      const result = read(whole)
+      expect(result.declaration).toBeUndefined()
+      expect(result.blockers.map(note => note.code)).toEqual(['TWO_ZONES'])
+    }
+    expect(importRsee(syntheticRsee()).report.fileResults.lossesWK).toBeDefined()
+    const results = whole.replace(/<Sortie_Zone_([BD])>.*?<\/Sortie_Zone_\1>/gs, '$&$&')
+    expect(importRsee(results).report.fileResults).toMatchObject({ bbioMax: 75, cep: 60 })
+    expect(importRsee(results).report.fileResults).not.toHaveProperty('dh')
+    expect(importRsee(results).report.fileResults.zones).toEqual([{ index: '1', dh: 600, dhMax: 1250 }, { index: '1', dh: 600, dhMax: 1250 }])
+    expect(importRsee(results).report.fileResults).not.toHaveProperty('lossesWK')
+  })
+
+  it('refuses two zones that air crosses in the same way, which are one zone in the text', () => {
+    expect(refusal(holding(second, second))).toMatchObject({ code: 'SEVERAL_ZONES', message: expect.stringMatching(/same Zone\/Is_Traversant/) })
+  })
+
+  it('refuses flats that air crosses in winter and not in summer, in one zone or in two', () => {
+    const contradictory = first.replace('<Delta_trav_surv>1<', '<Delta_trav_surv>0<')
+    for (const xml of [holding(contradictory), holding(contradictory, second), holding(second, contradictory)]) {
+      expect(refusal(xml)).toMatchObject({ code: 'INVALID_FILE', message: expect.stringMatching(/not in summer/) })
+    }
+    // The other way round is allowed: the inner doors have no gap under them.
+    expect(importRsee(holding(first.replace('<Is_Traversant>1<', '<Is_Traversant>0<'))).declaration.building.zones[0].groups[0].surventilationTraversant).toBe(true)
+  })
+
+  it('refuses other divisions of a building', () => {
+    expect(refusal(holding(first, second, second)).code).toBe('SEVERAL_ZONES')
+    expect(refusal(syntheticRsee({ buildings: [{ zones: 2 }] })).code).toBe('SEVERAL_ZONES')
+    expect(refusal(holding(first, second.replace(/<Groupe>.*<\/Groupe>/s, '$&$&'))).code).toBe('SEVERAL_GROUPS')
+    expect(refusal(holding(first, second.replace('<NB_logement>3<', '<NB_logement>0<'))).code).toBe('INVALID_FILE')
+  })
+})
+
+describe('a declaration with two zones', () => {
+  const { declaration } = importRsee(whole), changed = change => {
+    const copy = globalThis.structuredClone(declaration)
+    change(copy)
+    return copy
+  }
+  it('refuses zones that the text would join, and what depends on both', () => {
+    expect(issueOf(changed(({ building: { zones } }) => { zones[1].infiltrationGeometry.winterTraversant = true }))).toMatchObject({ path: 'building.zones' })
+    expect(issueOf(changed(({ building: { zones } }) => { for (const zone of zones) zone.usage = 1 }))).toMatchObject({ path: 'building.zones' })
+    expect(issueOf(changed(({ building }) => { building.solarizedBuffers = [{}] })).path).toMatch(/^building\.solarizedBuffers/)
+    expect(issueOf(changed(({ building: { zones } }) => { delete zones[1].isCooled }))).toMatchObject({ path: 'building.zones[1].isHeated' })
+  })
+  it('has no calculated ceiling, and is no study of DH or Cep', () => {
+    expect(issueOf({ ...declaration, bbioFiling: { permitDepositDate: '2025-01-01', applicability: 'ORDINARY_NEW_METROPOLITAN_RESIDENTIAL_FULL_R172_4', noiseBasis: undefined } }).message).toBeTruthy()
+    const study = importRseeSummer(syntheticRsee({ buildings: [{ summer: true, exact: true }] })).declaration
+    expect(study).toBeDefined()
+    expect(() => compileDeclaration({ ...study, building: { ...declaration.building } }, teachingClimate(siteOf(declaration)))).toThrow()
+  })
+})

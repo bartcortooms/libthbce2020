@@ -26,11 +26,12 @@ import { resolveGroupDailyInertia } from '../core/building/thermal-inertia.js';
 import type { AnnualWeatherData } from '../core/climate/types.js';
 import { SimulationMode } from '../core/modes/types.js';
 import { CalculationMode } from '../utils/constants.js';
-import { isSupportedShutter } from '../core/solar/shutter-support.js';
+import { isSupportedShutter, isSupportedVenetian } from '../core/solar/shutter-support.js';
 import { CVENT_LOCAL_WIND_CORRECTION } from '../core/solar/gpm-constants.js';
 import { saisonGpmFromSeasonType } from '../core/solar/gpm-control.js';
 import { DhOperativeDayMaximum, DH_FIRST_DAY_PREVIOUS_MAX_OPERATIVE_C } from '../core/solar/dh-manual-shutter.js';
 import { RCNetwork3Node } from '../core/thermal-model/rc-network.js';
+import { runningMeanByDay } from '../core/climate/running-mean.js';
 import { SeasonAuthorizationThD } from '../core/seasonal/season-authorization-thd.js';
 import { blowsAirIn, calculateBlowingHour, isInstalledVentilation, previousSupply, type DhBlowingHourResult, type DhBlowingSystem, type DhInstalledVentilation } from '../core/ventilation/dh-supply-flow.js';
 import { calculateDhSingleFlowExtractionHour, type DhSingleFlowExtractionSystem, type DhResidentialExtractionSystem, type DhSingleFlowExtractionHourResult } from '../core/ventilation/dh-single-flow.js';
@@ -83,7 +84,7 @@ import { ModuleIntegrator } from './module-integrator.js';
 import { calculateEq361SurfaceLossFactor } from './annual-simulation.js';
 import { prepareResidentialDhHourlyControls } from './dh-hourly-controls.js';
 import { ceilingFanEligibleInMode, prepareDhCoolingContext, type DhInstalledCoolingService } from './dh-cooling-context.js';
-import { ALL_HYPOTHESES, type DhComparisonProfile } from './dh-comparison.js';
+import { ALL_HYPOTHESES, usesDhRule, type DhComparisonProfile } from './dh-comparison.js';
 import {
   type Length, type Celsius, type Kelvin, type Watts, celsius, kelvin, celsiusToKelvin, kelvinToCelsius, metersPerSecond, watts, wattsPerKelvin, wattHours,
 } from '../utils/units.js';
@@ -1222,12 +1223,11 @@ function runResidentialDhUnscoped<S extends DhExtractionStartupState, V extends 
     const venetian = bay.pmType === 'store_venitien';
     if (bay.hasSecondPM === true ||
         (bay.pmType !== undefined && (bay.hasSecondPM !== false ||
-          (venetian ? bay.gpmControl !== 'manual' || bay.inclination !== 90 || bay.baySolar?.exposure !== 'EXTERIOR_AIR' || bay.nonSolarizedBuffer !== undefined ||
-            building.solarizedBuffers?.some(buffer => buffer.interfaceIds.includes(bay.id)) || bay.manualVenetianOpticsThD === undefined
+          (venetian ? !isSupportedVenetian(bay, building, 'manualVenetianOpticsThD')
             : !isSupportedShutter(bay))))) {
       throw new Error(venetian
-        ? `Annual DH protected bay '${bay.id}' requires separately declared E90° manual Venetian PM1 and explicit no PM2.`
-        : `Annual DH protected bay '${bay.id}' requires one manual volet, or one completely declared automatic volet or roller blind, and explicit no PM2.`);
+        ? `Annual DH protected bay '${bay.id}' requires a Venetian blind with a complete control on a vertical window to the outside air, its factors for Th-D and explicit no PM2.`
+        : `Annual DH protected bay '${bay.id}' requires one completely declared volet or roller blind, and explicit no PM2.`);
     }
   }
   // REQ-055/078: bounded shared composition reuses the same native DAY/manual law and first-OFF heat lag.
@@ -1278,9 +1278,11 @@ function runResidentialDhUnscoped<S extends DhExtractionStartupState, V extends 
   });
   const season = new SeasonAuthorizationThD({ topology: shared || heatingOnly !== undefined
     ? 'ISOLATED_SHARED_HP_HYDRONIC_GROUP' : 'ISOLATED_DIRECT_ELECTRIC_GROUP',
-    areaM2: group.area, nbHOccRef: controls.nbHOccRef, hourlyControls: controls.hourlyControls });
+    areaM2: group.area, nbHOccRef: controls.nbHOccRef, hourlyControls: controls.hourlyControls,
+    runningMeanC: runningMeanByDay(weather.data.map<number>(row => row.temperature), 0) });
   const integrator = new ModuleIntegrator(building, weather, undefined, CalculationMode.TH_D, comfortProfile);
-  const geometry = prepareInfiltrationGeometry(building, input.windExposure).get(group.id);
+  const geometry = prepareInfiltrationGeometry(building, input.windExposure,
+    usesDhRule(comfortProfile, 'AIR_BETWEEN_STOREYS') ? 'OWN_HYPOTHESIS:AIR_BETWEEN_STOREYS' : undefined).get(group.id);
   if (!geometry) throw new Error('Annual DH requires its own group infiltration geometry.');
   let airInlets: ZoneAirflowInput['airInlets'];
   if (input.airInlets === 'NONE') airInlets = 'none';

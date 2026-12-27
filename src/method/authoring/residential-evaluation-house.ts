@@ -70,34 +70,19 @@ export function requireFixedSfDuration(system: unknown, path: string): unknown {
 
 const services: readonly ResidentialEquipmentService[] = ['heating', 'ventilation', 'domesticHotWater', 'cooling', 'ceilingFans'];
 
-/**
- * Check collection and zone flags before constructing the building.
- * Each zone derives its area and volume from its groups.
- */
-export function authorResidentialBuilding(input: ResidentialBuildingDeclaration, sharedZoneBbio?: SharedZoneBbioInput): Building {
-  // REQ-101: reject the new outer/nested buffer accessors before structuredClone can invoke them.
-  let capturedBuffers: readonly SolarizedBufferDeclaration[] | undefined;
-  if (input !== null && typeof input === 'object') {
-    const descriptor = Object.getOwnPropertyDescriptor(input, 'solarizedBuffers');
-    if (descriptor !== undefined) {
-      if (!descriptor.enumerable || !Object.hasOwn(descriptor, 'value')) throw new SolarizedBufferInputError('building.solarizedBuffers requires enumerable own data.');
-      capturedBuffers = captureSolarizedBufferData<readonly SolarizedBufferDeclaration[]>(descriptor.value, 'building.solarizedBuffers');
-    }
-  }
-  requireInput(input !== null && typeof input === 'object' && Array.isArray(input.zones) && input.zones.length === 1,
-    'UNSUPPORTED_RESIDENTIAL_SCOPE', ['building.zones'], 'Exactly one residential source zone is supported.');
-  const zone = input.zones[0];
+/** Check the flags, the groups and the homes of one zone. */
+function requireResidentialZone(zone: ResidentialBuildingDeclaration['zones'][number], at: string, sharedZoneBbio: SharedZoneBbioInput | undefined): void {
   requireInput(zone != null && (zone.usage === UsageType.SINGLE_FAMILY_HOUSE || zone.usage === UsageType.COLLECTIVE_HOUSING) &&
     Array.isArray(zone.groups) && (sharedZoneBbio === undefined ? zone.groups.length === 1
       : sharedZoneBbio?.hall === 'NONE' ? zone.groups.length === 1
         : (sharedZoneBbio?.hall === 'FICTITIOUS' || sharedZoneBbio?.hall === 'REAL') && zone.groups.length >= 2),
-  'UNSUPPORTED_RESIDENTIAL_SCOPE', ['building.zones[0]'], 'Declare one residential group; an explicit Bbio sharedZoneBbio boundary requires NONE Hall for one group or FICTITIOUS/REAL Hall for two or more.');
+  'UNSUPPORTED_RESIDENTIAL_SCOPE', [at], 'Declare one residential group; an explicit Bbio sharedZoneBbio boundary requires NONE Hall for one group or FICTITIOUS/REAL Hall for two or more.');
   requireInput(typeof zone.isHeated === 'boolean' && typeof zone.isCooled === 'boolean',
-    'MISSING_INPUT', ['building.zones[0].isHeated', 'building.zones[0].isCooled'], 'Actual evaluated heating/cooling flags must be explicit.');
+    'MISSING_INPUT', [`${at}.isHeated`, `${at}.isCooled`], 'Actual evaluated heating/cooling flags must be explicit.');
   if (zone.usage === UsageType.SINGLE_FAMILY_HOUSE) {
     // AMB-006. Require both dwelling area and count for Eq. 32 before annual calculations.
     const dwellingInfo = zone.dwellingInfo;
-    const path = 'building.zones[0].dwellingInfo';
+    const path = `${at}.dwellingInfo`;
     requireInput(dwellingInfo !== undefined, 'MISSING_INPUT', [path],
       'Single-family occupancy requires explicit dwelling information.');
     requireInput(dwellingInfo !== null && typeof dwellingInfo === 'object' && !Array.isArray(dwellingInfo),
@@ -114,23 +99,60 @@ export function authorResidentialBuilding(input: ResidentialBuildingDeclaration,
       dwellingInfo.averageDwellingArea, dwellingInfo.numberOfDwellings, zone.groups.length); }
     catch (error) {
       throw new ConsumerInputError({ code: 'INVALID_DECLARATION',
-        inputPaths: [`${path}.averageDwellingArea`, `${path}.numberOfDwellings`, 'building.zones[0].groups'],
+        inputPaths: [`${path}.averageDwellingArea`, `${path}.numberOfDwellings`, `${at}.groups`],
         message: error instanceof Error ? error.message : String(error) });
     }
   }
+}
+
+/** Check that a zone which gives its own area or volume gives the sum of its groups. */
+function requireZoneTotals(zone: ResidentialBuildingDeclaration['zones'][number], at: string): void {
+  // Class-backed inputs are structurally admitted too. Check derived getters
+  // before cloning, because structuredClone and JSON omit prototype getters.
+  if ('area' in zone) requireInput(zone.area === zone.groups.reduce((sum, group) => sum + group.area, 0), 'INVALID_DECLARATION', [`${at}.area`], 'Zone area must equal the sum of its actual group areas.');
+  if ('volume' in zone) requireInput(zone.volume === zone.groups.reduce((sum, group) => sum + group.volume, 0), 'INVALID_DECLARATION', [`${at}.volume`], 'Zone volume must equal the sum of its actual group volumes.');
+}
+
+/**
+ * 📋 AMB-197: a building of flats can have a second zone in Th-B. No air, wall, mass or season of Th-B joins two zones.
+ * Each has one group, and the two differ in winter crossing (Annexe III §5.6.3.1.3 and FAQ RE2020-018).
+ */
+function requireSeparateZones({ zones, solarizedBuffers }: ResidentialBuildingDeclaration, sharedZoneBbio: SharedZoneBbioInput | undefined): void {
+  requireInput(!solarizedBuffers?.length, 'UNSUPPORTED_RESIDENTIAL_SCOPE', ['building.solarizedBuffers'],
+    'A sunlit buffer space beside two zones is not calculated, because its temperature depends on both.');
+  requireInput(sharedZoneBbio === undefined && zones.length === 2 && zones.every(zone => zone?.usage === UsageType.COLLECTIVE_HOUSING) &&
+    zones[0].infiltrationGeometry?.winterTraversant !== zones[1].infiltrationGeometry?.winterTraversant,
+  'UNSUPPORTED_RESIDENTIAL_SCOPE', ['building.zones'],
+  'Declare one residential zone. For Bbio, flats can have two zones of one group each: one crossing in winter and one not.');
+}
+
+/**
+ * Check collection and zone flags before constructing the building.
+ * Each zone derives its area and volume from its groups. Only a study of Bbio alone can have `severalZones`.
+ */
+export function authorResidentialBuilding(input: ResidentialBuildingDeclaration, sharedZoneBbio?: SharedZoneBbioInput, severalZones = false): Building {
+  // REQ-101: reject the new outer/nested buffer accessors before structuredClone can invoke them.
+  let capturedBuffers: readonly SolarizedBufferDeclaration[] | undefined;
+  if (input !== null && typeof input === 'object') {
+    const descriptor = Object.getOwnPropertyDescriptor(input, 'solarizedBuffers');
+    if (descriptor !== undefined) {
+      if (!descriptor.enumerable || !Object.hasOwn(descriptor, 'value')) throw new SolarizedBufferInputError('building.solarizedBuffers requires enumerable own data.');
+      capturedBuffers = captureSolarizedBufferData<readonly SolarizedBufferDeclaration[]>(descriptor.value, 'building.solarizedBuffers');
+    }
+  }
+  requireInput(input !== null && typeof input === 'object' && Array.isArray(input.zones) && (input.zones.length === 1 || severalZones && input.zones.length > 1),
+    'UNSUPPORTED_RESIDENTIAL_SCOPE', ['building.zones'], 'Exactly one residential source zone is supported.');
+  if (input.zones.length > 1) requireSeparateZones(input, sharedZoneBbio);
+  input.zones.forEach((zone, index) => requireResidentialZone(zone, `building.zones[${index}]`, sharedZoneBbio));
   for (const key of ['walls', 'windows', 'floors', 'roofs', 'linearThermalBridges', 'pointThermalBridges'] as const) {
     requireInput(Array.isArray(input.envelope?.[key]), 'MISSING_INPUT', [`building.envelope.${key}`], 'Envelope inventories must be explicit, including empty arrays.');
   }
-  // Class-backed inputs are structurally admitted too. Check derived getters
-  // before cloning, because structuredClone and JSON omit prototype getters.
-  if ('area' in zone) requireInput(zone.area === zone.groups.reduce((sum, group) => sum + group.area, 0), 'INVALID_DECLARATION', ['building.zones[0].area'], 'Zone area must equal the sum of its actual group areas.');
-  if ('volume' in zone) requireInput(zone.volume === zone.groups.reduce((sum, group) => sum + group.volume, 0), 'INVALID_DECLARATION', ['building.zones[0].volume'], 'Zone volume must equal the sum of its actual group volumes.');
+  input.zones.forEach((zone, index) => requireZoneTotals(zone, `building.zones[${index}]`));
   const copy = globalThis.structuredClone(capturedBuffers === undefined ? input : { ...input, solarizedBuffers: capturedBuffers }) as Building;
-  const { area: _area, volume: _volume, ...zoneFields } = copy.zones[0];
-  const hydratedZone = Object.assign(new ZoneImpl(zoneFields), zoneFields);
+  const zones = copy.zones.map(({ area: _area, volume: _volume, ...zoneFields }) => Object.assign(new ZoneImpl(zoneFields), zoneFields));
   const envelope = Object.assign(new EnvelopeImpl(copy.envelope, copy.id), copy.envelope);
   const { heatedFloorArea: _heated, usefulFloorArea: _useful, zones: _zones, envelope: _envelope, ...buildingFields } = copy;
-  return Object.assign(new BuildingImpl({ ...buildingFields, zones: [hydratedZone], envelope }), buildingFields);
+  return Object.assign(new BuildingImpl({ ...buildingFields, zones, envelope }), buildingFields);
 }
 
 export function requireScenario(request: ResidentialHouseRequest): void {
@@ -294,7 +316,7 @@ export function prepareResidentialBbio(request: Pick<ResidentialHouseRequest, 'b
         !building.solarizedBuffers?.some(buffer => buffer.interfaceIds.includes(bay.id)),
       'UNSUPPORTED_RESIDENTIAL_SCOPE', [`building.envelope.windows[${index}].baySolar.exposure`,
         `building.envelope.windows[${index}].nonSolarizedBuffer`, 'building.solarizedBuffers'],
-      'Manual Venetian Bbio supports actual exterior-air bays; buffer-facing optics remain separate.');
+      'Venetian Bbio supports actual exterior-air bays; buffer-facing optics remain separate.');
     }
     const { initialization, comparisonProfile } = request.bbio;
     requireInput(comparisonProfile === undefined || isBbioComparisonProfile(comparisonProfile),
@@ -304,9 +326,9 @@ export function prepareResidentialBbio(request: Pick<ResidentialHouseRequest, 'b
       Number.isFinite(initialization.fixed.mass),
     'INVALID_DECLARATION', ['bbio.initialization'], 'Only fixed initialization with explicit finite air and mass temperatures (or setpoint air) is supported.');
     if (initialization.fixed.air === 'setpoint') {
-      for (const [index, group] of building.zones[0].groups.entries()) {
+      for (const [zone, { groups }] of building.zones.entries()) for (const [index, group] of groups.entries()) {
         requireInput(Number.isFinite(group.heatingSetpoint) && group.heatingSetpoint !== 0,
-          'MISSING_INPUT', [`building.zones[0].groups[${index}].heatingSetpoint`],
+          'MISSING_INPUT', [`building.zones[${zone}].groups[${index}].heatingSetpoint`],
           'Setpoint initialization requires the explicit group heating setpoint consumed by the existing simulation.');
       }
     }

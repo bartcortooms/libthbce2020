@@ -1,6 +1,6 @@
 // Open a study exported by an RE2020 tool (RSEE, XML). The file is read on this device, one
 // house of it becomes a declaration, and the import report says what was kept.
-import { flatsOf } from './home-words.ts'
+import { flatsOf, hasLift, inTwoParts } from './home-words.ts'
 import {
   bioclimaticDeclaration,
   exportRsee,
@@ -15,7 +15,7 @@ import { fold } from './controls.ts'
 import { L, fixed, n } from './i18n.ts'
 import { refusedValue } from './messages.ts'
 import { onScreen } from './house-list.ts'
-import { state, replace } from './store.ts'
+import { describe, state } from './store.ts'
 import { isExpanded, prepare } from './compile.ts'
 import { computed } from './figures.ts'
 import { noteWords } from './study-notes.ts'
@@ -42,17 +42,32 @@ type Building = BioclimaticDeclaration['building']
 type Note = Pick<RseeNote, 'code' | 'count' | 'message'>
 type Effect = Pick<RseeNote, 'effect' | 'direction'>
 
+/** What is said of each zone, one after another. */
+const ofZones =
+  (words: (zone: Building['zones'][number]) => string) =>
+  ({ zones }: Building) =>
+    zones.map((zone, i) => (zones.length > 1 ? `Zone ${i + 1} : ` : '') + words(zone)).join(' ')
 // French wording of the library's report lines, by code. Values come from the declaration.
 const french: Record<string, ((building: Building) => string) | undefined> = {
   SITE: ({ location }) => `Département ${location.department}, donc zone climatique ${location.climateZone}.`,
-  GROUP: ({ zones: [zone] }) =>
-    `Surface habitable ${n(zone.groups[0].area, 2)} m², volume ${n(zone.groups[0].volume, 1)} m³, inertie quotidienne, perméabilité Q4Pa-surf ${n(zone.effectiveQ4PaSurf, 2)} m³/(h·m²), débit d’hygiène conventionnel, hauteur d’ouverture et hauteur de zone.`,
-  SEVERAL_DWELLINGS: ({ zones: [{ dwellingInfo, usage, groups }] }) =>
-    `${dwellingInfo!.numberOfDwellings} logements décrits ensemble, en une zone et un groupe. Ils sont calculés ensemble : les résultats sont ceux de l’ensemble et non d’un logement. L’occupation vient de leur nombre et de leur surface moyenne, ${n(groups[0].area / dwellingInfo!.numberOfDwellings, 1)} m² (annexe III, ${usage === 2 ? 'éq. 33 à 36, dont un dixième pour la circulation' : 'éq. 32'}).`,
-  FLATS: ({ zones: [{ groups, infiltrationGeometry }] }) =>
-    `Logements collectifs. Le fichier dit s’ils ont des ouvertures sur plusieurs côtés : ${infiltrationGeometry!.winterTraversant ? 'oui' : 'non'} en hiver, ${groups[0].surventilationTraversant ? 'oui' : 'non'} pour aérer en été. La méthode laisse ce choix à l’étude (annexe III, tableaux 22 et 43).`,
-  PERMEABILITY_SAMPLING: ({ zones: [zone] }) =>
-    `Perméabilité mesurée par échantillonnage : la valeur saisie est multipliée par 1,2, comme le fait la méthode (annexe III, § 5.6.3.3.3), soit ${n(zone.effectiveQ4PaSurf, 2)} m³/(h·m²).`,
+  TWO_ZONES: () =>
+    'Le bâtiment est décrit en deux zones. Le calcul Th-B donne à chacune ses températures, son air et ses saisons, car rien ne les relie (AMB-197). Le Bbio du bâtiment est la somme de leurs besoins sur toute la surface habitable.',
+  GROUP: ofZones(
+    zone =>
+      `Surface habitable ${n(zone.groups[0].area, 2)} m², volume ${n(zone.groups[0].volume, 1)} m³, inertie quotidienne, perméabilité Q4Pa-surf ${n(zone.effectiveQ4PaSurf, 2)} m³/(h·m²), débit d’hygiène conventionnel, hauteur d’ouverture et hauteur de zone.`
+  ),
+  SEVERAL_DWELLINGS: ofZones(
+    ({ dwellingInfo, usage, groups }) =>
+      `${dwellingInfo!.numberOfDwellings} logements décrits ensemble, en une zone et un groupe. Ils sont calculés ensemble : les résultats sont ceux de l’ensemble et non d’un logement. L’occupation vient de leur nombre et de leur surface moyenne, ${n(groups[0].area / dwellingInfo!.numberOfDwellings, 1)} m² (annexe III, ${usage === 2 ? 'éq. 33 à 36, dont un dixième pour la circulation' : 'éq. 32'}).`
+  ),
+  FLATS: ofZones(
+    ({ groups, infiltrationGeometry }) =>
+      `Logements collectifs. Le fichier dit s’ils ont des ouvertures sur plusieurs côtés : ${infiltrationGeometry!.winterTraversant ? 'oui' : 'non'} en hiver, ${groups[0].surventilationTraversant ? 'oui' : 'non'} pour aérer en été. La méthode laisse ce choix à l’étude (annexe III, tableaux 22 et 43).`
+  ),
+  PERMEABILITY_SAMPLING: ofZones(
+    zone =>
+      `Perméabilité mesurée par échantillonnage : la valeur saisie est multipliée par 1,2, comme le fait la méthode (annexe III, § 5.6.3.3.3), soit ${n(zone.effectiveQ4PaSurf, 2)} m³/(h·m²).`
+  ),
   FAR_MASKS: () => 'Masques lointains : les 36 hauteurs des secteurs de la figure 10 (annexe III).',
   OPAQUE: () =>
     'Murs, toitures et planchers : surface, orientation, inclinaison, U et facteurs solaires d’été et d’hiver. Un plancher sur terre-plein est porté par son U équivalent, comme dans le fichier.',
@@ -61,6 +76,10 @@ const french: Record<string, ((building: Building) => string) | undefined> = {
     'Baies : surface, orientation, inclinaison, U (annexe III, éq. 207 entre 30° et 60°), facteurs solaires d’hiver et d’été, transmission lumineuse, part ouvrable et classe de bruit.',
   PROTECTIONS: () =>
     'Volets et stores enroulables : U fermé, facteurs solaires, transmission lumineuse et classe de passage d’air.',
+  VENETIAN_BLINDS: () =>
+    'Stores vénitiens manuels : U fermé, classe de passage d’air, et facteurs solaires et lumineux des lames à 45° pour le Bbio et le Cep, et fermées pour le DH (annexe III, § 5.10.3.6.2).',
+  AUTOMATIC_VENETIAN_BLINDS: () =>
+    'Stores vénitiens automatiques : U fermé, classe de passage d’air, horloge et seuils de lumière et de vent, avec la matrice de fermeture de la figure 46 (annexe III), et facteurs solaires et lumineux des lames qui suivent le soleil ou restent à 45° pour le Bbio et le Cep, et fermées pour le DH (§ 5.9.3.4.3.1 et 5.10.3.6.2).',
   AUTOMATIC_PROTECTIONS: () =>
     'Gestion automatique des volets et stores enroulables : type d’horloge, détecteur de présence de la dérogation manuelle et réglages de l’automate, avec la matrice de fermeture conventionnelle (annexe III, figure 44).',
   NEAR_MASKS: () => 'Débords et joues des baies.',
@@ -81,9 +100,11 @@ const french: Record<string, ((building: Building) => string) | undefined> = {
   BUFFER_BAY: () =>
     'Baies donnant sur un local non chauffé : portées comme une paroi U × A × b, sans soleil, lumière, volet ni ouverture.',
   AUTOMATIC_PROTECTION: () =>
-    'Volets ou stores à gestion automatique sans réglages d’automate utilisables : la méthode ne donne pas de valeur conventionnelle aux seuils d’éclairement et de température (annexe III, tableau 33) et le fichier ne les contient pas. Portés comme des protections manuelles motorisées.',
+    'Volets ou stores à gestion automatique sans réglages d’automate utilisables : la méthode ne donne pas de valeur conventionnelle à leurs seuils de lumière, de température et de vent (annexe III, tableau 33) et le fichier ne les contient pas. Portés comme des protections manuelles motorisées.',
+  VENETIAN_SETTINGS: () =>
+    'Stores vénitiens automatiques sans réglages utilisables : la méthode ne donne pas de valeur conventionnelle à leurs seuils de lumière et de vent (annexe III, tableau 33) et le fichier ne les contient pas. Portés comme des stores manuels, lames à 45°.',
   AUTOMATIC_MATRIX: () =>
-    'Volets ou stores à gestion automatique dont le fichier donne sa propre matrice de fermeture : la matrice conventionnelle (annexe III, figure 44) est utilisée à la place.',
+    'Volets ou stores à gestion automatique dont le fichier donne sa propre matrice de fermeture : la matrice conventionnelle (annexe III, figure 44, ou 46 pour un store vénitien) est utilisée à la place.',
   AUTOMATIC_OPENING: () => 'Baies à ouverture automatique : portées comme des baies ouvertes par les occupants.',
   ZONE_BASE_HEIGHT: () =>
     'Hauteur de la zone au-dessus du sol. Elle ne compte que dans le choix de la pression du vent, par la hauteur du milieu de la zone (annexe III, tableau 23). Pour le reste, c’est un décalage commun, sans effet sur un groupe unique.',
@@ -113,11 +134,12 @@ const french: Record<string, ((building: Building) => string) | undefined> = {
   FAR_VERTICAL_MASK: () =>
     'Masques lointains verticaux (un bâtiment en vis-à-vis, par sa distance et sa hauteur). Ces parois reçoivent plus de soleil.',
   VENETIAN_BLIND: () =>
-    'Stores vénitiens : l’optique des lames n’est pas dans le fichier. Ces baies sont portées sans protection.',
+    'Stores vénitiens automatiques dont les lames suivent le soleil, sans les réglages de leur commande. Le fichier ne décrit pas de lames à 45° pour les porter comme des stores manuels : ces fenêtres n’ont donc pas de store et plus de soleil entre. Le besoin de froid est trop élevé.',
+  VENETIAN_SLATS: () =>
+    'Stores vénitiens dont les tableaux de lames manquent, sont vides ou impossibles, ou sur une baie non verticale, où la méthode n’a pas de tel store (annexe III, p. 234). Ces baies sont portées sans protection.',
   UNKNOWN_PROTECTION: () =>
     'Protections mobiles de type ou de classe de passage d’air non reconnus. Ces baies sont portées sans protection.',
   SECOND_PROTECTION: () => 'Seconde protection mobile sur une même baie.',
-  SLAT_MATRICES: () => 'Matrices solaires et lumineuses des lames de stores vénitiens.',
   EQUIPMENT: () =>
     'Tous les équipements : générateurs, distribution, émetteurs, eau chaude, caissons et conduits de ventilation, photovoltaïque, ascenseurs, parkings. Le Bbio se calcule avec la ventilation et l’émetteur conventionnels de la méthode (annexe III, § 6.1.3 et § 8.1.3.1.1). Ce qui sert au DH et au Cep est lu à part.',
   ARTIFICIAL_LIGHTING: () => 'Les fiches d’éclairage : Th-B utilise l’éclairage conventionnel du logement.',
@@ -134,8 +156,8 @@ const french: Record<string, ((building: Building) => string) | undefined> = {
 
 const only = () =>
   L(
-    'L’Atelier ne sait lire que des maisons ou des logements collectifs décrits en une seule zone et un seul groupe.',
-    'The Atelier can only read houses or flats that are described as a single zone and a single group.'
+    'L’Atelier sait lire une maison ou des logements collectifs décrits en une seule zone, avec un seul groupe. Il lit aussi deux zones de logements collectifs, si l’air traverse les logements d’une seule en hiver.',
+    'The Atelier can read a house or flats that are described as a single zone, with a single group. It also reads two zones of flats, if air crosses the flats of only one of them in winter.'
   )
 type Refusal = () => [short: string, sentence: string]
 /** Why a building of a study cannot be opened: in a few words beside its row, and as the first sentence of a refusal. */
@@ -161,6 +183,26 @@ const refusals: Record<string, Refusal | undefined> = {
 }
 /** The refusals that the library only tells apart in their message. Nothing else of the file is wrong. */
 const byMessage: [test: RegExp, words: Refusal][] = [
+  [
+    /Both zones have the same/,
+    () => [
+      L('deux zones semblables', 'two zones of the same kind'),
+      L(
+        'Le fichier partage ces logements en deux zones que l’air traverse de la même façon. La méthode en fait une seule zone, et nous ne savons pas encore les réunir.',
+        'The file divides these flats into two zones that air crosses in the same way. The method makes one zone of them, and we cannot join them yet.'
+      )
+    ]
+  ],
+  [
+    /Is_Traversant is 1 and Groupe\/Delta_trav_surv is 0/,
+    () => [
+      L('ouvertures des logements contradictoires', 'openings of the flats contradict each other'),
+      L(
+        'Le fichier dit que l’air traverse ces logements en hiver, fenêtres fermées, mais pas en été, fenêtres ouvertes. La méthode ne permet pas les deux ensemble.',
+        'The file says that air crosses these flats in winter, with the windows shut, but not in summer, with the windows open. The method does not allow both together.'
+      )
+    ]
+  ],
   [
     /NB_logement/,
     () => [
@@ -192,6 +234,16 @@ const byMessage: [test: RegExp, words: Refusal][] = [
     ]
   ],
   [
+    /Groupe\/Httf/,
+    () => [
+      L('hauteur d’aération hors limites', 'airing height out of range'),
+      L(
+        'Le fichier donne pour l’aération par les fenêtres une hauteur que la méthode n’admet pas : elle va de 0 à 15 m, du bas de l’ouverture la plus basse au haut de la plus haute.',
+        'The file gives a height for airing through the windows that the method does not allow: it goes from 0 to 15 m, from the bottom of the lowest opening to the top of the highest.'
+      )
+    ]
+  ],
+  [
     /Espace_Tampon_Solarise/,
     () => [
       L('véranda ou autre espace vitré non chauffé', 'veranda or other glazed unheated space'),
@@ -203,13 +255,13 @@ const byMessage: [test: RegExp, words: Refusal][] = [
   ]
 ]
 const refusalOf = (code: string | undefined, message = '') =>
-  refusals[code ?? '']?.() ?? byMessage.find(([test]) => test.test(message))?.[1]()
+  (byMessage.find(([test]) => test.test(message))?.[1] ?? refusals[code ?? ''])?.()
 export const whyNot = (building: RseeBuilding) =>
   refusalOf(building.refusal?.code, building.refusal?.message)?.[0] ?? building.refusal?.message ?? ''
 /** An import error in the language of the page. */
 function reason(error: Error & { code?: string }) {
   const known = refusalOf(error.code, error.message)
-  if (known) return known[1] + (refusals[error.code!] ? ' ' + only() : '')
+  if (known) return known[1] + (known[1] === refusals[error.code!]?.()[1] ? ' ' + only() : '')
   if (error.code === 'NOT_A_STUDY')
     return L(
       'Ce fichier .xml ne contient pas les données thermiques d’une étude RE2020.',
@@ -459,31 +511,43 @@ export const reasonOfWeather = ({ last, example }: OpenedStudy) =>
     : statement(last.report, ownWeather(), inFuture())
 export const readTitle = () => L('Ce qui a été lu dans l’étude', 'What was read from the study')
 /** Homes which a study describes together, and so 1 for one house. */
-const homesIn = ({ last }: OpenedStudy) => last.declaration.building.zones[0].dwellingInfo?.numberOfDwellings ?? 1
+const homesIn = ({ last }: OpenedStudy) =>
+  last.declaration.building.zones.reduce((sum, { dwellingInfo }) => sum + (dwellingInfo?.numberOfDwellings ?? 1), 0)
+const areaOf = ({ last }: OpenedStudy) =>
+  last.declaration.building.zones.reduce((sum, { groups }) => sum + groups[0].area, 0)
 /** Of what the kWh or the temperatures of our picture are. The three figures are those of the whole. */
 function drawnFor(study: OpenedStudy, fig: Figure) {
-  const { zones } = study.last.declaration.building,
-    flats = flatsOf(study.last.declaration),
+  const flats = flatsOf(study.last.declaration),
     each =
       (flats === undefined
         ? L('d’un logement moyen de ', 'of an average home of ')
         : L('d’un logement moyen de ', 'of an average flat of ')) +
-      n(zones[0].groups[0].area / homesIn(study), 0) +
+      n(areaOf(study) / homesIn(study), 0) +
       ' m²'
   if (fig === 'bbio' || !study.equipment?.declaration)
     return flats === undefined
       ? L(' Les kWh de l’image sont ceux de l’ensemble.', ' The kWh of the picture are those of the whole.')
-      : L(' Les kWh de l’image aussi.', ' So are the kWh of the picture.')
+      : inTwoParts(study.last.declaration)
+        ? L(
+            ' Les kWh de l’image aussi. Le bâtiment est calculé en deux parties, car l’air traverse les logements de l’une et non ceux de l’autre. Les températures de l’image sont leur moyenne.',
+            ' So are the kWh of the picture. The building is calculated in two parts, because air crosses the flats of one and not those of the other. The temperatures of the picture are their mean.'
+          )
+        : L(' Les kWh de l’image aussi.', ' So are the kWh of the picture.')
   if (fig === 'dh')
     return L(` Les températures de l’image sont celles ${each}.`, ` The temperatures of the picture are those ${each}.`)
   return (
     L(` Les kWh de l’image sont ceux ${each}`, ` The kWh of the picture are those ${each}`) +
     (flats === undefined
       ? '.'
-      : L(
-          ', avec sa part de l’éclairage des halls et des escaliers.',
-          ', with its share of the light of halls and stairs.'
-        ))
+      : hasLift(study.equipment.declaration)
+        ? L(
+            ', avec sa part de l’ascenseur et de l’éclairage des halls et des escaliers.',
+            ', with its share of the lift and of the light of halls and stairs.'
+          )
+        : L(
+            ', avec sa part de l’éclairage des halls et des escaliers.',
+            ', with its share of the light of halls and stairs.'
+          ))
   )
 }
 /** Said beside the figures of a study when they are not those of one home. `drawn` is whether a picture of ours stands there. */
@@ -510,11 +574,11 @@ export const homesTogether = (study: OpenedStudy, fig: Figure, drawn: boolean) =
 }
 /** The size and zone of a study, which name it better than its file does. */
 export const studySize = (study: OpenedStudy) => {
-  const { location, zones } = study.last.declaration.building,
+  const { location } = study.last.declaration.building,
     count = homesIn(study),
     flats = flatsOf(study.last.declaration) !== undefined
   return (
-    n(zones[0].groups[0].area, 0) +
+    n(areaOf(study), 0) +
     ' m²' +
     (count > 1 ? L(`, ${count} logements`, `, ${count} ${flats ? 'flats' : 'homes'}`) : '') +
     ', zone ' +
@@ -529,7 +593,10 @@ export const readFrom = (name: string, study: OpenedStudy) => [
   L(' : ', ': ') + studySize(study) + '.'
 ]
 
-/** Puts another building of the same file on screen, with the answers so far, or the same one with others. Throws what the file refuses. */
+/**
+ * Puts another building of the same file on screen, with the answers so far, or the same one with others. A climate that is
+ * tried stays a change: the house it is compared with gets the same answers. Throws what the file refuses.
+ */
 export function takeBuilding(position: number, supplied?: Supplied) {
   const house = onScreen()
   try {
@@ -537,8 +604,9 @@ export function takeBuilding(position: number, supplied?: Supplied) {
   } catch (error) {
     throw new Error(reason(error as Error), { cause: error })
   }
+  const { json } = house.study
   house.content = contentOf(house.study)
-  replace({ ...state.inputs, example: 'custom', json: house.study.json }, undefined, { files: state.files })
+  describe(inputs => ({ ...inputs, example: 'custom', json }))
 }
 interface Buildings {
   study: OpenedStudy

@@ -5,20 +5,20 @@ import { requireCollectiveDwellingAreaFraction } from '../core/internal-gains/co
 import type { EngineeringAssumptionReport, NodeTemperatures, SimulationResults } from './types.js';
 import type { BbioBayHour } from './bbio-hour.js';
 import { usesBbioRule, type BbioComparisonProfile } from './bbio-comparison.js';
-import { resolveDhCalculationBasis, calculateDhOpaqueSolarGainForBasis,
+import { resolveDhCalculationBasis, usesDhRule, calculateDhOpaqueSolarGainForBasis,
   type DhCalculationBasis, type DhComparisonProfile } from './dh-comparison.js';
 import {
   bureauxDaylitAreaRatio, bureauxLightingBaseWPerM2,
   bureauxLightingControlledWPerM2, validateBureauxLighting,
   type BureauxLightingInput,
 } from '../core/lighting/bureaux-lighting.js';
-import { applyNearMaskFactors, calculateNearMaskFactors, validateNearMaskBayGeometry, EQ20_HEAD_CLEARANCE_ASSUMPTION, EQ20_HEAD_CLEARANCE_WARNING } from '../core/solar/near-mask.js';
-import { calculateAzimuthalMaskDirectFactor, applyAzimuthalMaskDirectFactor, validateAzimuthalMasks, type AzimuthalMask } from '../core/solar/azimuthal-mask.js';
+import { validateNearMaskBayGeometry, EQ20_HEAD_CLEARANCE_ASSUMPTION, EQ20_HEAD_CLEARANCE_WARNING } from '../core/solar/near-mask.js';
+import { validateAzimuthalMasks, type AzimuthalMask } from '../core/solar/azimuthal-mask.js';
 import { hours } from '../utils/units.js';
-import { calculateThermalBridgeRadiationByGroup, calculateDhThermalBridgeRadiationByGroup } from '../core/solar/thermal-bridge-radiation.js';
+import { calculateThermalBridgeRadiationByGroup, calculateDhThermalBridgeRadiationByGroup, describeThermalBridgeRadiation, type DescribeBridge } from '../core/solar/thermal-bridge-radiation.js';
 import { SimulationMode } from '../core/modes/types.js';
 import { computeDhManualShutterRprot } from '../core/solar/dh-manual-shutter.js';
-import { isSupportedShutter } from '../core/solar/shutter-support.js';
+import { hasVenetianControl, isSupportedShutter } from '../core/solar/shutter-support.js';
 import type { DhAdaptiveComfortHour } from '../indicators/dh/comfort-inputs.js';
 /**
  * Module integration for annual simulation
@@ -46,20 +46,17 @@ import type { SolarizedBufferGroupHour, SolarizedBufferPlaneHour, SolarizedBuffe
 import { thermalReductionFactor } from '../core/thermal-model/envelope-transmission.js';
 import { Building, Orientation, Window, Zone, UsageType } from '../core/building/types.js';
 import { resolveNonSolarizedBufferBay, type NonSolarizedBufferBayBoundary } from '../core/building/non-solarized-buffer-bay.js';
-import type { EnvelopeOrientation, Floor, Roof, Wall } from '../core/building/types.js';
+import type { EnvelopeOrientation, Floor, LinearThermalBridge, Roof, Wall } from '../core/building/types.js';
 import { scenarioTime } from '../core/calendar/conventional-calendar.js';
 import { RegulatoryReferenceSurfaceError, resolveBuildingRegulatoryReferenceSurface } from '../core/building/regulatory-reference-surface.js';
 import { ThermalGroup } from '../core/types.js';
 import { WeatherData as WeatherHour, AnnualWeatherData } from '../core/climate/types.js';
 import { calculateColdSkyFluxDensity } from '../core/climate/cold-sky-radiation.js';
 import { requireWeatherSolarAngles } from '../core/climate/weather-solar-angles.js';
+import type { SurfaceIrradiance, WindowSolarGains } from '../core/solar/index.js';
+import { fixedSurface, type FixedSurface } from '../core/solar/surface-irradiance.js';
+import { maskFactors, prepareMaskedSurface, receivedBehindMasks, type MaskedSurface } from '../core/solar/masked-surface.js';
 import {
-  SolarCalculator,
-  WindowSolarGains,
-} from '../core/solar/index.js';
-import {
-  applyRevealNearMaskFactors,
-  calculateRevealNearMaskFactors,
   validateWindowRevealAndBareBayGeometry,
   validateWindowRevealNearMask,
   validateEquivalentContourMaskOwnership,
@@ -71,11 +68,12 @@ import {
   requireBbioSwComponents,
   requireDhSwComponents,
   requireExteriorAirBaySolarProperties,
+  type ExteriorAirBaySolarProperties,
+  type SwComponents,
 } from '../core/solar/sw-components.js';
 import {
   orientationKey,
   orientationToRepositoryAzimuth,
-  repositoryRadiansToAnnexRadians,
 } from '../core/solar/orientation-conventions.js';
 import type { ProductWindowData } from '../core/solar/product-types.js';
 import { getSolarDistributionCoefficients } from '../core/solar/solar-distribution-integration.js';
@@ -129,6 +127,7 @@ import {
 import { resolveSurventilationTraversant } from '../core/ventilation/surventilation-traversance.js';
 import {
   prepareInfiltrationGeometry,
+  type AirBetweenStoreys,
   solveGroupInfiltration,
   type GroupInfiltrationGeometry,
   type InfiltrationMechanicalTerms,
@@ -160,6 +159,7 @@ import {
 import {
   computeManualRprot,
   computeAutoRprot,
+  computeAutoVenetianRprot,
   resolveSaisonKey,
   IoccGpm,
   SaisonGpm,
@@ -205,7 +205,7 @@ import {
   resolveNonVenetianProtectedLightTransmissions,
 } from '../core/lighting/einat.js';
 import { deriveIlluminance } from '../core/climate/illuminance-derivation.js';
-import { prepareManualVenetianOptics, prepareManualVenetianThDOptics, manualVenetianProfileDegrees, resolveManualVenetianOptics } from '../core/solar/manual-venetian-optics.js';
+import { prepareManualVenetianOptics, prepareManualVenetianThDOptics, prepareSunTrackingOptics, manualVenetianProfileDegrees, resolveManualVenetianOptics, resolveSunTrackingOptics, slatProfileDegrees } from '../core/solar/manual-venetian-optics.js';
 import {
   calculateOpaqueSurfaceColdSkyGain,
   calculateOpaqueSurfaceSolarGain,
@@ -228,8 +228,8 @@ import {
   watts,
   Watts,
 } from '../utils/units.js';
-import type { WattsPerKelvin, CubicMetersPerHour, SquareMeters } from '../utils/units.js';
-import { opaqueUValueAtRealInclination } from '../core/thermal-model/envelope-transmission-adapter.js';
+import type { WattsPerKelvin, WattsPerSquareMeterKelvin, CubicMetersPerHour, SquareMeters } from '../utils/units.js';
+import { opaqueUValueAtRealInclination, type OpaqueSurfaceKind } from '../core/thermal-model/envelope-transmission-adapter.js';
 
 export interface IntegratedHourlyInputs {
   hour: number;
@@ -278,9 +278,9 @@ export interface BbioBaySolarTrace {
   readonly bayIndex: number;
   readonly bayId: string;
   /** Actual corrected direct/diffuse/reflected/total plane irradiance, W/m². */
-  readonly irradianceWPerM2: Readonly<ReturnType<SolarCalculator['getWeatherSurfaceIrradiance']>>;
+  readonly irradianceWPerM2: Readonly<SurfaceIrradiance>;
   /** Actual corrected direct/diffuse/reflected/total plane illuminance, lux. */
-  readonly illuminanceLux: Readonly<ReturnType<SolarCalculator['getWeatherSurfaceIlluminance']>>;
+  readonly illuminanceLux: Readonly<SurfaceIrradiance>;
   readonly controller: Readonly<{
     /** Eq.176 Etp** in lux, after the actual masks. */
     etpLux: number;
@@ -382,21 +382,48 @@ function daylightIlluminance(weather: WeatherHour, hour: number) {
   return { direct, diffuse };
 }
 
+/** The leaks of a comparison that lets air move between storeys. The published method has no such rule for homes. */
+function airHypothesis(bbio: BbioComparisonProfile | undefined, comfort: DhComparisonProfile | undefined): AirBetweenStoreys | undefined {
+  return usesBbioRule(bbio, 'AIR_BETWEEN_STOREYS') || usesDhRule(comfort, 'AIR_BETWEEN_STOREYS') ? 'OWN_HYPOTHESIS:AIR_BETWEEN_STOREYS' : undefined;
+}
+
+/** What a bay keeps all year. Behind a buffer that is not solarized it receives no sun and has no optical input. */
+interface FixedBay {
+  readonly context: string;
+  readonly surface: FixedSurface;
+  readonly uAp: ReturnType<typeof declaredBayUValue> | undefined;
+  readonly inSun?: MaskedSurface;
+  readonly optics?: { readonly baySolar: ExteriorAirBaySolarProperties; readonly components: SwComponents; readonly protectedComponents?: SwComponents };
+}
+
+/** An opaque surface with one of the two ways to declare its exposure. */
+interface OpaqueInSun {
+  readonly declared: Wall | Roof | Floor;
+  readonly context: string;
+  readonly declaredEffective: DeclaredEffectiveOpaqueBoundary | undefined;
+  readonly physicalSolar: ExteriorOpaqueSolarProperties;
+  readonly uKBeta: WattsPerSquareMeterKelvin;
+  readonly inSun: MaskedSurface;
+}
+
+interface GroupSurfaces {
+  readonly windows: readonly Window[];
+  readonly opaque: readonly OpaqueInSun[];
+  readonly sunToNodes: ReturnType<typeof getSolarDistributionCoefficients>;
+}
+
+type NaturalOpeningInputs = ReturnType<ModuleIntegrator['readNaturalOpeningInputs']>;
+
 export class ModuleIntegrator {
-  private solarCalculator: SolarCalculator;
   /** REQ-023: hour-independent §5.6 leakage description per group. */
   private infiltrationGeometryByGroup: Map<string, GroupInfiltrationGeometry>;
   private readonly envelopePermeability: EnvelopePermeabilityReport;
   private hasWarnedAboutVentOverrides: boolean = false;
   private hasWarnedAboutInfiltrationMechanicalTerms: boolean = false;
-  private readonly bayContexts = new Map<Window, string>();
   private surventilationInputsByGroup: ReadonlyMap<ThermalGroup, { traversant: boolean; httf: number }>;
-  // Resolve once in the constructor so malformed/unsupported initial
-  // declarations fail before annual simulation starts. Re-resolve at each
-  // transactional solar pass as well: Building is mutable at runtime and a
-  // stale cache must not hide a changed TLw/orientation/inclination/nested
-  // integration declaration.
-  private bareLightTransmissionsByWindow: ReadonlyMap<
+  // Resolved in the constructor, so a malformed declaration fails before the year starts. The building of a run is
+  // its own and does not change, so what follows from it alone is worked out once.
+  private readonly bareLightTransmissionsByWindow: ReadonlyMap<
     Window,
     IntegratedBareBayLightTransmissions
   >;
@@ -439,28 +466,39 @@ export class ModuleIntegrator {
   // AMB-043: preserve evidence per run even when warnings are not collected.
   private readonly eq20AssumptionComponents = new Set<string>();
 
-  // Reuse a single near-mask recorder per bay or opaque surface throughout the run.
-  private readonly eq20Recorders = new Map<object, () => void>();
+  // What each bay, surface, bridge and group keeps all year, by the declaration that it comes from.
+  private readonly fixedBays = new Map<Window, FixedBay>();
+  private readonly surfacesInSun = new Map<object, MaskedSurface>();
+  private readonly groupSurfaces = new Map<ThermalGroup, GroupSurfaces>();
+  private readonly bridgeDescriptions = new Map<LinearThermalBridge, ReturnType<DescribeBridge>>();
+  private readonly summerSlats = new Map<object, ReturnType<typeof prepareManualVenetianThDOptics>>();
+  private readonly slatCoefficients = new Map<object, ReturnType<typeof prepareManualVenetianOptics>>();
+  private readonly sunTrackingSlats = new Map<object, ReturnType<typeof prepareSunTrackingOptics>>();
+  private bufferedBays: ReadonlyMap<Window, NonSolarizedBufferBayBoundary> | undefined;
+  private naturalOpeningInputs: NaturalOpeningInputs | undefined;
+  private dhProtectionsChecked = false;
+
+  private preparedOnce<Declared extends object, Prepared>(kept: Map<Declared, Prepared>, declared: Declared, prepare: () => Prepared): Prepared {
+    let prepared = kept.get(declared);
+    if (prepared === undefined) {
+      prepared = prepare();
+      kept.set(declared, prepared);
+    }
+    return prepared;
+  }
+
   private readonly recordBridgeAssumption = (bridgeId: string): void =>
     this.recordEq20Assumption(`Linear bridge ${bridgeId}`);
+
+  /** Beside a solarized buffer a bridge has the factors of the hour, so only a declared bridge keeps its description. */
+  private readonly describeBridge = (bridge: LinearThermalBridge): ReturnType<DescribeBridge> =>
+    this.solarizedBufferRuntime.ownsInterface(bridge.id) ? describeThermalBridgeRadiation(bridge)
+      : this.preparedOnce(this.bridgeDescriptions, bridge, () => describeThermalBridgeRadiation(bridge));
 
   private recordEq20Assumption(component: string): void {
     const firstUse = this.eq20AssumptionComponents.size === 0;
     this.eq20AssumptionComponents.add(component);
     if (firstUse) logger.warn(EQ20_HEAD_CLEARANCE_WARNING, { buildingId: this.building.id, component });
-  }
-
-  /**
-   * The callback that records the AMB-043 assumption under `label` for the
-   * authored bay or surface `owner`. A component keeps its label for the run.
-   */
-  private eq20RecorderFor(owner: object, label: string): () => void {
-    let recorder = this.eq20Recorders.get(owner);
-    if (recorder === undefined) {
-      recorder = () => this.recordEq20Assumption(label);
-      this.eq20Recorders.set(owner, recorder);
-    }
-    return recorder;
   }
 
   getEngineeringAssumptions(): readonly EngineeringAssumptionReport[] {
@@ -540,13 +578,6 @@ export class ModuleIntegrator {
       );
     }
 
-    // Initialize solar calculators
-    this.solarCalculator = new SolarCalculator(
-      building.location.latitude,
-      building.location.longitude,
-      1 // UTC+1 for France
-    );
-
     // REQ-023: explicit effective Q4 is shared within each zone (Table 21).
     // Prepare the Eq.150/Table29 geometry once; missing active inputs fail
     // before a year starts. Screening remains conventionally Normal.
@@ -557,7 +588,7 @@ export class ModuleIntegrator {
           '(actual hZone, winterTraversant and the active pressureHeightBand); ceiling height cannot supply h_moy.');
       }
     }
-    this.infiltrationGeometryByGroup = prepareInfiltrationGeometry(building, 'average');
+    this.infiltrationGeometryByGroup = prepareInfiltrationGeometry(building, 'average', airHypothesis(bbioProfile, comfortProfile));
     const permeabilityOwners = new Set(building.zones.flatMap(zone => zone.groups.map(group => group.id)));
     const unknownPermeabilityOwner = [...building.envelope.walls, ...building.envelope.windows, ...building.envelope.roofs]
       .some(component => !permeabilityOwners.has(component.groupId));
@@ -699,22 +730,18 @@ export class ModuleIntegrator {
     for (const prepared of this.solarizedBufferRuntime.prepared) {
       const planes = prepared.declaration.planes.map(plane => {
         const context = `Buffer '${prepared.declaration.id}', plane '${plane.id}', hour ${hour}`;
-        const surface = { azimuth: plane.azimuthDegrees * Math.PI / 180, tilt: plane.inclinationDegrees * Math.PI / 180 };
-        const alpha = repositoryRadiansToAnnexRadians(surface.azimuth);
-        const relativeSolarAzimuth = radians(angles.psi - alpha);
-        const reveal = calculateRevealNearMaskFactors({ nearMask: plane.environment.revealNearMask, inclination: degrees(plane.inclinationDegrees),
-          relativeSolarAzimuth, solarHeight: angles.gamma, context,
-          onEngineeringAssumption: this.eq20RecorderFor(plane, `Buffer plane ${plane.id}`) });
-        const solar = requireExteriorAirBaySolarProperties(plane.environment.baySolar, context);
-        validateNearMaskBayGeometry(solar.nearMasks, plane.environment.bareLight, plane.environment.revealNearMask, context);
-        const horizon = calculateAzimuthalMaskDirectFactor({ masks: solar.azimuthalMasks, relativeSolarAzimuth,
-          solarHeight: angles.gamma, simulationTime: hours(hour), context });
-        const near = calculateNearMaskFactors({ masks: solar.nearMasks, inclination: degrees(plane.inclinationDegrees), relativeSolarAzimuth,
-          solarHeight: angles.gamma, context, onEngineeringAssumption: this.eq20RecorderFor(plane, `Buffer plane ${plane.id}`) });
-        const irradiance = applyNearMaskFactors(applyAzimuthalMaskDirectFactor(applyRevealNearMaskFactors(
-          this.solarCalculator.getWeatherSurfaceIrradiance(weather.directNormalRadiation, weather.diffuseHorizontalRadiation, angles, surface, .2), reveal, context), horizon, context), near, context);
-        const illuminance = applyNearMaskFactors(applyAzimuthalMaskDirectFactor(applyRevealNearMaskFactors(
-          this.solarCalculator.getWeatherSurfaceIlluminance(directLux, diffuseLux, angles, surface, .2), reveal, context), horizon, context), near, context);
+        const { baySolar, bareLight, revealNearMask } = plane.environment;
+        const inSun = this.preparedOnce(this.surfacesInSun, plane, () => {
+          const solar = requireExteriorAirBaySolarProperties(baySolar, context);
+          validateNearMaskBayGeometry(solar.nearMasks, bareLight, revealNearMask, context);
+          return prepareMaskedSurface({ inclination: degrees(plane.inclinationDegrees), reveal: revealNearMask,
+            surface: { azimuth: plane.azimuthDegrees * Math.PI / 180, tilt: plane.inclinationDegrees * Math.PI / 180 },
+            azimuthalMasks: solar.azimuthalMasks, nearMasks: solar.nearMasks,
+            onHeadClearance: () => this.recordEq20Assumption(`Buffer plane ${plane.id}`) }, context);
+        });
+        const factors = maskFactors(inSun, angles, hours(hour), context);
+        const irradiance = receivedBehindMasks(weather.directNormalRadiation, weather.diffuseHorizontalRadiation, angles, inSun, factors, context);
+        const illuminance = receivedBehindMasks(directLux, diffuseLux, angles, inSun, factors, context);
         return { planeId: plane.id, directWattsPerM2: irradiance.direct, diffuseWattsPerM2: irradiance.diffuse,
           reflectedWattsPerM2: irradiance.reflected, illuminanceLux: illuminance.total };
       });
@@ -738,17 +765,12 @@ export class ModuleIntegrator {
 
   /** Names a bay in the messages about its declaration, which is the same at every hour. */
   private bayContext(window: Window, groupId: string): string {
-    let context = this.bayContexts.get(window);
-    if (context === undefined) {
-      context = `Building '${this.building.id}', group '${groupId}', bay '${window.id}', ` +
-        `mode ${this.mode === CalculationMode.TH_B ? 'Th-B' : this.mode === CalculationMode.TH_D ? 'Th-D' : 'Th-C'}`;
-      this.bayContexts.set(window, context);
-    }
-    return context;
+    return `Building '${this.building.id}', group '${groupId}', bay '${window.id}', ` +
+      `mode ${this.mode === CalculationMode.TH_B ? 'Th-B' : this.mode === CalculationMode.TH_D ? 'Th-D' : 'Th-C'}`;
   }
 
   private resolveBufferedBays(): ReadonlyMap<Window, NonSolarizedBufferBayBoundary> {
-    return resolveNonSolarizedBufferBays(this.building, this.mode,
+    return this.bufferedBays ??= resolveNonSolarizedBufferBays(this.building, this.mode,
       id => this.solarizedBufferRuntime.ownsInterface(id));
   }
 
@@ -843,6 +865,205 @@ export class ModuleIntegrator {
     }
   }
 
+  /** The first hour of a Th-D year refuses a mobile protection that it cannot calculate. */
+  private checkDhProtections(): void {
+    if (this.dhProtectionsChecked) return;
+    for (const window of this.building.envelope.windows) {
+      if (window.pmType === undefined && window.hasSecondPM !== true) continue;
+      const zone = this.building.zones.find(candidate => candidate.groups.some(group => group.id === window.groupId));
+      const context = `Bay '${window.id}': Th-D solar mobile-protection`;
+      const venetian = window.pmType === 'store_venitien';
+      if ((zone?.usage !== UsageType.SINGLE_FAMILY_HOUSE && zone?.usage !== UsageType.COLLECTIVE_HOUSING) ||
+          window.hasSecondPM !== false || !(venetian ? hasVenetianControl(window) : isSupportedShutter(window))) {
+        throw new Error(`${context} supports only a residential volet or roller blind, or a Venetian blind, with a complete control, as PM1, with explicit no PM2.`);
+      }
+      requireBayOpeningFraction(window.aouvMaxFraction, context);
+      validateProtectedPmAirPassageDeclaration(window, context);
+      requireDhSwComponents(window.assembledSolarFactors, context);
+      if (venetian) {
+        this.checkDhVenetian(window, context);
+      } else {
+        requireDhSwComponents(window.protectedAssembledSolarFactors, `${context} with PM1 in place`);
+        if (window.protectedLightTransmission === undefined) throw new Error(`${context} requires explicit integrated protected luminous pair.`);
+        resolveNonVenetianProtectedLightTransmissions(window.protectedLightTransmission, context);
+      }
+      if (window.uValueWithPM === undefined) throw new Error(`${context} requires explicit assembled Uap (uValueWithPM).`);
+      declaredBayUValue(window.uValueWithPM, context);
+    }
+    for (const window of this.resolveBufferedBays().keys()) {
+      if (window.pmType !== undefined) throw new Error(`Bay '${window.id}': Th-D manual shutters require exterior-air exposure.`);
+    }
+    this.dhProtectionsChecked = true;
+  }
+
+  private checkDhVenetian(window: Window, context: string): void {
+    if (window.inclination !== 90 || window.baySolar?.exposure !== 'EXTERIOR_AIR' || window.nonSolarizedBuffer !== undefined ||
+        this.building.solarizedBuffers?.some(buffer => buffer.interfaceIds.includes(window.id))) {
+      throw new Error(`${context}: a Venetian blind requires a vertical actual exterior-air bay, excluding buffer interfaces.`);
+    }
+    if (window.manualVenetianOpticsThD === undefined) throw new Error(`${context} requires separately declared assembled E90° products.`);
+    prepareManualVenetianThDOptics(window.manualVenetianOpticsThD);
+  }
+
+  /** A protected bay needs a second protection excluded and every value that its closed part uses. */
+  private checkProtectedBay(window: Window, buffer: NonSolarizedBufferBayBoundary | undefined, context: string): void {
+    if ((this.mode === CalculationMode.TH_B || window.pmType === 'store_venitien') && window.pmType !== undefined) {
+      if (window.hasSecondPM !== false) {
+        throw new Error(
+          `${context}: supported PM1 runtime requires hasSecondPM=false explicitly; ` +
+            'PM2 has separate Eq. 234 luminous semantics.'
+        );
+      }
+      if (window.uValueWithPM === undefined) {
+        throw new Error(
+          `${context}: protected PM1 requires explicit assembled Uap (uValueWithPM) ` +
+            'for Eqs. 210 and 222; product/scalar fallbacks are not accepted.'
+        );
+      }
+      if (buffer === undefined && window.pmType !== 'store_venitien' && window.protectedLightTransmission === undefined) {
+        throw new Error(
+          `${context}: protected PM1 requires explicit integrated Tli_ap/Tlid_ap ` +
+            'bay pair, including when the current Rprot is zero.'
+        );
+      }
+      if (window.protectedLightTransmission !== undefined) {
+        resolveNonVenetianProtectedLightTransmissions(
+          window.protectedLightTransmission,
+          `${context} protected luminous pair`
+        );
+      }
+      if (window.pmType === 'store_enroulable' && typeof window.pmStoreIsExterior !== 'boolean') {
+        throw new Error(
+          `${context}: store enroulable requires explicit Prot_ext (pmStoreIsExterior) ` +
+            'for its source-defined wind branch.'
+        );
+      }
+    }
+  }
+
+  /** Uap, the U-value of the bay with its protection closed, for the Ftvc and the Hges of Eqs. 210 and 222. */
+  private protectedUValue(window: Window) {
+    const rawWindowUap = window.uValueWithPM;
+    const rawProductUap = (window as WindowWithProduct).product?.uValueWithPM;
+    // Validate each authored source before comparing them. Comparing raw
+    // values first lets NaN poison the tolerance and silently lose an
+    // explicitly invalid product value to a valid window value.
+    const windowUap =
+      rawWindowUap === undefined
+        ? undefined
+        : declaredBayUValue(rawWindowUap, `Window ${window.id} window-source Uap`);
+    const productUap =
+      rawProductUap === undefined
+        ? undefined
+        : declaredBayUValue(rawProductUap, `Window ${window.id} product-source Uap`);
+    if (windowUap !== undefined && productUap !== undefined) {
+      const sourceTolerance =
+        Number.EPSILON * Math.max(1, Math.abs(windowUap), Math.abs(productUap));
+      if (Math.abs(windowUap - productUap) > sourceTolerance) {
+        throw new Error(
+          `Window ${window.id} declares conflicting assembled Uap values: ` +
+            `window=${windowUap}, product=${productUap}. Keep one authoritative value.`
+        );
+      }
+    }
+    return windowUap !== undefined ? windowUap : productUap;
+  }
+
+  private fixedBay(window: Window, groupId: string, buffer: NonSolarizedBufferBayBoundary | undefined): FixedBay {
+    return this.preparedOnce(this.fixedBays, window, () => {
+      const context = this.bayContext(window, groupId);
+      this.checkProtectedBay(window, buffer, context);
+      const surface = fixedSurface({ azimuth: (this.orientationToAzimuth(window.orientation) * Math.PI) / 180, tilt: (window.inclination * Math.PI) / 180 });
+      const bay = { context, surface, uAp: this.protectedUValue(window) };
+      if (buffer !== undefined) return bay;
+      if (window.revealNearMask === undefined || window.bareLight === undefined) {
+        throw new Error(`${context}: exterior bay requires revealNearMask and bareLight.`);
+      }
+      // REQ-040: the same source mask acts on both shortwave streams.
+      const baySolar = requireExteriorAirBaySolarProperties(window.baySolar, context), { azimuthalMasks, nearMasks } = baySolar;
+      this.validateHorizonOrientation(window.orientation, azimuthalMasks, `Window '${window.id}'`);
+      validateNearMaskBayGeometry(nearMasks, window.bareLight, window.revealNearMask, context);
+      // REQ-060: Th-C consumes explicit c-condition products, like Th-B (Eq223).
+      const factorsOf = this.mode === CalculationMode.TH_D ? requireDhSwComponents : requireBbioSwComponents;
+      return { ...bay,
+        inSun: prepareMaskedSurface({ surface, inclination: window.inclination, reveal: window.revealNearMask, azimuthalMasks, nearMasks,
+          onHeadClearance: () => this.recordEq20Assumption(`Bay ${window.id}`) }, context),
+        optics: { baySolar, components: factorsOf(window.assembledSolarFactors, context),
+          ...(window.pmType === undefined || window.pmType === 'store_venitien' ? {}
+            : { protectedComponents: factorsOf(window.protectedAssembledSolarFactors, `${context} with PM1 in place`) }) } };
+    });
+  }
+
+  private surfacesOf(group: ThermalGroup): GroupSurfaces {
+    return this.preparedOnce(this.groupSurfaces, group, () => {
+      const { windows, walls, roofs, floors } = this.building.envelope;
+      const own = <Surface extends { groupId: string }>(surfaces: readonly Surface[]) => surfaces.filter(surface => surface.groupId === group.id);
+      return {
+        windows: own(windows),
+        // The kind fixes Incl_k for the §5.17.3.4 U_k,β of Eq. 297 (REQ-038), so it is never inferred from optional keys.
+        opaque: [
+          ...own(walls).map(wall => this.opaqueInSun(wall, 'Wall')),
+          ...own(roofs).map(roof => this.opaqueInSun(roof, 'Roof')),
+          ...own(floors).filter(floor => floor.declaredEffectiveBoundary !== undefined).map(floor => this.opaqueInSun(floor, 'Floor'))
+        ].filter(surface => surface !== undefined),
+        // REQ-018: Eqs. 346, 351 and 352. Abaies takes the bays of this group only (Annexe III §5.21 Tableau 52).
+        sunToNodes: getSolarDistributionCoefficients(this.building, group)
+      };
+    });
+  }
+
+  /**
+   * An opaque surface that the sun and the sky can reach. The colour class and the exposure must be declared: a missing one
+   * fails at the first hour, even at night. A surface that is explicitly not exposed takes no part in the hours.
+   */
+  private opaqueInSun(declared: Wall | Roof | Floor, kind: OpaqueSurfaceKind): OpaqueInSun | undefined {
+    const context = `${kind} ${declared.id}`;
+    const authoredSolar = 'opaqueSolar' in declared ? declared.opaqueSolar : undefined;
+    const declaredEffective = resolveDeclaredEffectiveOpaqueBoundary({
+      declaredEffectiveBoundary: declared.declaredEffectiveBoundary,
+      opaqueSolar: authoredSolar,
+      bFactor: declared.bFactor,
+      atticBFactor: 'atticBFactor' in declared ? declared.atticBFactor : undefined,
+      context,
+    });
+    // Eq. 297 « Qer* · U_k_β / h_e » consumes the §5.17.3.4 U_k,β, the same
+    // value Eq. 295 uses (REQ-038); Formula 259 keeps the declared
+    // Th-Bat U_p (Annexe IV §4.3.1.3.1 « déterminée selon le §4.3.1.2 »).
+    const uKBeta = wattsPerSquareMeterKelvin(opaqueUValueAtRealInclination(declared, kind));
+    if (declaredEffective === undefined) {
+      if (this.solarizedBufferRuntime.ownsInterface(declared.id)) {
+        throw new Error(`${context}: solarized opaque interfaces require explicit Table48 declared-effective physical factors.`);
+      }
+      if (authoredSolar === undefined) {
+        throw new Error(
+          `${context} requires an explicit opaqueSolar exposure declaration for REQ-032. ` +
+            `Exterior surfaces need either Table 48 declared factors or a Table 66 color class, plus b_solaire; ` +
+            `non-exposed surfaces need an explicit reason.`
+        );
+      }
+      if (authoredSolar.exposure === 'NOT_EXPOSED') {
+        calculateOpaqueSurfaceColdSkyGain({ area: declared.area, uKBeta, coldSkyFluxDensity: wattsPerSquareMeter(0), exposure: authoredSolar, context });
+        return undefined;
+      }
+      if ('isInterior' in declared && declared.isInterior) {
+        throw new Error(`${context} cannot be both isInterior and opaqueSolar.exposure='EXTERIOR'.`);
+      }
+      if ('underAttic' in declared && declared.underAttic) {
+        throw new Error(`${context} cannot be both underAttic and opaqueSolar.exposure='EXTERIOR'.`);
+      }
+    }
+    if (declared.orientation === undefined) {
+      throw new Error(`${context} requires a valid orientation for opaque-surface solar gains.`);
+    }
+    const solar = declaredEffective ?? authoredSolar as ExteriorOpaqueSolarProperties;
+    this.validateHorizonOrientation(declared.orientation, solar.azimuthalMasks, context);
+    const tilt = ('inclination' in declared && kind !== 'Floor' ? declared.inclination : 180) * Math.PI / 180;
+    return { declared, context, declaredEffective, physicalSolar: authoredSolar as ExteriorOpaqueSolarProperties, uKBeta,
+      inSun: prepareMaskedSurface({ surface: { azimuth: (this.orientationToAzimuth(declared.orientation) * Math.PI) / 180, tilt },
+        inclination: degrees(tilt * 180 / Math.PI), azimuthalMasks: solar.azimuthalMasks, nearMasks: solar.nearMasks,
+        onHeadClearance: () => this.recordEq20Assumption(context) }, context) };
+  }
+
   /**
    * Calculate all solar gains for current hour
    *
@@ -894,42 +1115,11 @@ export class ModuleIntegrator {
           dhClimate?.endHour !== hour + 1 || typeof dhClimate.adaptiveComfortPeriod !== 'boolean') {
         throw new Error(`Th-D solar hour ${hour} requires a same-hour DH adaptive-comfort climate record.`);
       }
-      for (const window of this.building.envelope.windows) {
-        if (window.pmType === undefined && window.hasSecondPM !== true) continue;
-        const zone = this.building.zones.find(candidate => candidate.groups.some(group => group.id === window.groupId));
-        const context = `Bay '${window.id}': Th-D solar mobile-protection`;
-        const venetian = window.pmType === 'store_venitien';
-        if ((zone?.usage !== UsageType.SINGLE_FAMILY_HOUSE && zone?.usage !== UsageType.COLLECTIVE_HOUSING) ||
-            window.hasSecondPM !== false || !(venetian ? window.gpmControl === 'manual' : isSupportedShutter(window))) {
-          throw new Error(`${context} supports only a residential manual volet or Venetian PM1, or an automatic volet or roller blind, with explicit no PM2.`);
-        }
-        requireBayOpeningFraction(window.aouvMaxFraction, context);
-        validateProtectedPmAirPassageDeclaration(window, context);
-        requireDhSwComponents(window.assembledSolarFactors, context);
-        if (venetian) {
-          if (window.inclination !== 90 || window.baySolar?.exposure !== 'EXTERIOR_AIR' || window.nonSolarizedBuffer !== undefined ||
-              this.building.solarizedBuffers?.some(buffer => buffer.interfaceIds.includes(window.id))) {
-            throw new Error(`${context}: manual Venetian requires a vertical actual exterior-air bay, excluding buffer interfaces.`);
-          }
-          if (window.manualVenetianOpticsThD === undefined) throw new Error(`${context} requires separately declared assembled E90° products.`);
-          prepareManualVenetianThDOptics(window.manualVenetianOpticsThD);
-        } else {
-          requireDhSwComponents(window.protectedAssembledSolarFactors, `${context} with PM1 in place`);
-          if (window.protectedLightTransmission === undefined) throw new Error(`${context} requires explicit integrated protected luminous pair.`);
-          resolveNonVenetianProtectedLightTransmissions(window.protectedLightTransmission, context);
-        }
-        if (window.uValueWithPM === undefined) throw new Error(`${context} requires explicit assembled Uap (uValueWithPM).`);
-        declaredBayUValue(window.uValueWithPM, context);
-      }
+      this.checkDhProtections();
     } else if (dhClimate !== undefined) {
       throw new Error('DH adaptive-comfort climate is only valid for a Th-D solar calculation.');
     }
     const bufferedBays = this.resolveBufferedBays();
-    if (this.mode === CalculationMode.TH_D) {
-      for (const window of bufferedBays.keys()) {
-        if (window.pmType !== undefined) throw new Error(`Bay '${window.id}': Th-D manual shutters require exterior-air exposure.`);
-      }
-    }
     const pendingResidentialDaylight = new Map<string, number>();
     const pendingBureauxLighting = new Map<string, number>();
 
@@ -959,11 +1149,12 @@ export class ModuleIntegrator {
       ? calculateDhThermalBridgeRadiationByGroup(
           ...bridgeArguments, dhClimate!.adaptiveComfortPeriod, this.recordBridgeAssumption,
           this.dhCalculationBasis.kind === 'OWN_HYPOTHESES' &&
-          this.dhCalculationBasis.rules.some(rule => rule.id === 'BRIDGE_HORIZONTAL_SUN')
-            ? 'OWN_HYPOTHESIS:BRIDGE_SUN' : undefined
+          usesDhRule(this.dhCalculationBasis.profile, 'BRIDGE_HORIZONTAL_SUN')
+            ? 'OWN_HYPOTHESIS:BRIDGE_SUN' : undefined,
+          this.describeBridge
         )
       : calculateThermalBridgeRadiationByGroup(...bridgeArguments, this.recordBridgeAssumption,
-          usesBbioRule(this.bbioProfile, 'BRIDGE_HORIZONTAL_SUN') ? 'OWN_HYPOTHESIS:BRIDGE_SUN' : undefined);
+          usesBbioRule(this.bbioProfile, 'BRIDGE_HORIZONTAL_SUN') ? 'OWN_HYPOTHESIS:BRIDGE_SUN' : undefined, this.describeBridge);
 
     // WeatherData requires both radiation fields. Validate them before any
     // consumer (including the daylight derivation) so a malformed record
@@ -976,9 +1167,6 @@ export class ModuleIntegrator {
     if (!Number.isFinite(diffuseRadiation) || diffuseRadiation < 0) {
       throw new Error(`Invalid diffuse radiation at hour ${hour}: ${String(diffuseRadiation)}`);
     }
-
-    this.bareLightTransmissionsByWindow = this.resolveBareLightTransmissionsByWindow(this.building);
-    this.validateRevealNearMasksByWindow(this.building);
 
     const pendingProtectedRprot = new Map<Window, { readonly groupId: string; readonly rprot: number }>();
     const pendingHgesOverrideByGroup = new Map<string, WattsPerKelvin>();
@@ -1030,9 +1218,7 @@ export class ModuleIntegrator {
         let groupFlt3 = 0;
 
         // Get windows for this group from building envelope
-        const groupWindows = this.building.envelope.windows.filter(
-          (window) => window.groupId === group.id
-        );
+        const { windows: groupWindows, opaque: groupOpaqueSurfaces, sunToNodes } = this.surfacesOf(group);
         const bays: PendingBay[] | undefined = diagnostics?.observeBays === true ? [] : undefined;
 
         // Calculate gains for each window in the group
@@ -1049,111 +1235,24 @@ export class ModuleIntegrator {
         );
         let groupHasUap = false; // Override only attached when a window declares uValueWithPM
         for (const window of groupWindows) {
-          // Calculate surface irradiance
-          // Convert orientation to azimuth in radians
-          const azimuthDegrees = this.orientationToAzimuth(window.orientation);
-          const surface = {
-            azimuth: (azimuthDegrees * Math.PI) / 180, // Convert to radians
-            tilt: (window.inclination * Math.PI) / 180, // Convert to radians
-          };
-
-          const thBSolarContext =
-            `Building '${this.building.id}', group '${group.id}', bay '${window.id}', ` +
-            `mode ${this.mode === CalculationMode.TH_B ? 'Th-B' : this.mode === CalculationMode.TH_D ? 'Th-D' : 'Th-C'}, hour ${hour}`;
-          const bayContext = this.bayContext(window, group.id);
           const buffer = bufferedBays.get(window);
+          const bay = this.fixedBay(window, group.id, buffer);
+          const bayContext = bay.context;
+          const thBSolarContext = `${bayContext}, hour ${hour}`;
           const solarizedBuffer = this.solarizedBufferRuntime.resultForInterface(window.id, hour + 1);
-          let irradiance: ReturnType<SolarCalculator['getWeatherSurfaceIrradiance']>;
-          let illuminance: ReturnType<SolarCalculator['getWeatherSurfaceIlluminance']>;
-          if (buffer !== undefined) {
+          let irradiance: SurfaceIrradiance;
+          let illuminance: SurfaceIrradiance;
+          if (bay.inSun === undefined) {
             // ✅ Eqs.112/113: incident streams after the non-solarized buffer.
             // No exterior mask or optical input is fabricated for this zero branch.
             irradiance = { direct: 0, diffuse: 0, reflected: 0, total: 0 };
             illuminance = { direct: 0, diffuse: 0, reflected: 0, total: 0 };
           } else {
-            if (window.revealNearMask === undefined || window.bareLight === undefined) {
-              throw new Error(`${thBSolarContext}: exterior bay requires revealNearMask and bareLight.`);
-            }
-            const unmaskedIrradiance = this.solarCalculator.getWeatherSurfaceIrradiance(
-              directRadiation,
-              diffuseRadiation,
-              weatherSolarAngles,
-              surface,
-              0.2 // ground reflectance
-            );
-
-            // Validate irradiance result
-            if (
-              !unmaskedIrradiance ||
-              !isFinite(unmaskedIrradiance.total) ||
-              unmaskedIrradiance.total < 0
-            ) {
-              throw new Error(
-                `Invalid irradiance for window ${window.id} at hour ${hour}: ` +
-                  `${JSON.stringify(unmaskedIrradiance)}. The group bay transmission cannot be assembled ` +
-                  'from a partial window set.'
-              );
-            }
-
-            // REQ-028 / REQ-024: Erp*/Efp*/ERrp* on the baie plane (Eq. 12–16,
-            // alb_ecl = 0.2) — feeds both the GPM shading law (Etp**) and the
-            // luminous fluxes FIt1/2/3 of the Einat chain.
-            const unmaskedIlluminance = this.solarCalculator.getWeatherSurfaceIlluminance(
-              eDnLux,
-              eDiLux,
-              weatherSolarAngles,
-              surface,
-              0.2
-            );
-            // REQ-033 / REQ-034: reveal geometry consumes the same official
-            // Gamma/Psi pair as both incident streams. Convert component alpha
-            // to the Annex south-origin convention before forming phi.
-            const annexSurfaceAzimuth = repositoryRadiansToAnnexRadians(surface.azimuth);
-            const revealFactors = calculateRevealNearMaskFactors({
-              nearMask: window.revealNearMask,
-              inclination: window.inclination,
-              relativeSolarAzimuth: radians(weatherSolarAngles.psi - annexSurfaceAzimuth),
-              solarHeight: weatherSolarAngles.gamma,
-              onEngineeringAssumption: this.eq20RecorderFor(window, `Bay ${window.id}`),
-              context:
-                `Building '${this.building.id}', group '${group.id}', bay '${window.id}', ` +
-                `hour ${hour}`,
-            });
-            const nearMaskedIrradiance = applyRevealNearMaskFactors(
-              unmaskedIrradiance,
-              revealFactors,
-              `Window '${window.id}' irradiance at hour ${hour}`
-            );
-            const nearMaskedIlluminance = applyRevealNearMaskFactors(
-              unmaskedIlluminance,
-              revealFactors,
-              `Window '${window.id}' illuminance at hour ${hour}`
-            );
-            // REQ-040: the same source mask acts on both shortwave streams.
-            const baySolar = requireExteriorAirBaySolarProperties(window.baySolar, bayContext);
-            this.validateHorizonOrientation(window.orientation, baySolar.azimuthalMasks, `Window '${window.id}'`);
-            const horizonFactor = calculateAzimuthalMaskDirectFactor({
-              masks: baySolar.azimuthalMasks,
-              relativeSolarAzimuth: radians(weatherSolarAngles.psi - annexSurfaceAzimuth),
-              solarHeight: weatherSolarAngles.gamma,
-              simulationTime: hours(hour),
-              context: `Window '${window.id}' at hour ${hour}`,
-            });
-            validateNearMaskBayGeometry(baySolar.nearMasks, window.bareLight, window.revealNearMask, thBSolarContext);
-            const obstacleFactors = calculateNearMaskFactors({
-              masks: baySolar.nearMasks,
-              inclination: window.inclination,
-              solarHeight: weatherSolarAngles.gamma,
-              onEngineeringAssumption: this.eq20RecorderFor(window, `Bay ${window.id}`),
-              relativeSolarAzimuth: radians(weatherSolarAngles.psi - annexSurfaceAzimuth),
-              context: thBSolarContext,
-            });
-            irradiance = applyNearMaskFactors(
-              applyAzimuthalMaskDirectFactor(nearMaskedIrradiance, horizonFactor, thBSolarContext),
-              obstacleFactors, thBSolarContext);
-            illuminance = applyNearMaskFactors(
-              applyAzimuthalMaskDirectFactor(nearMaskedIlluminance, horizonFactor, thBSolarContext),
-              obstacleFactors, thBSolarContext);
+            // REQ-028 / REQ-033 / REQ-034 / REQ-040: Eqs. 12–25 with the official Gamma/Psi pair. The irradiance feeds
+            // the gains; the illuminance feeds the shading law (Etp**) and the luminous fluxes FIt1/2/3 of the Einat chain.
+            const factors = maskFactors(bay.inSun, weatherSolarAngles, hours(hour), thBSolarContext);
+            irradiance = receivedBehindMasks(directRadiation, diffuseRadiation, weatherSolarAngles, bay.inSun, factors, thBSolarContext);
+            illuminance = receivedBehindMasks(eDnLux, eDiLux, weatherSolarAngles, bay.inSun, factors, thBSolarContext);
             if (solarizedBuffer !== undefined) {
               irradiance = { direct: irradiance.direct * solarizedBuffer.solarFactor, diffuse: irradiance.diffuse * solarizedBuffer.solarFactor,
                 reflected: irradiance.reflected * solarizedBuffer.solarFactor, total: irradiance.total * solarizedBuffer.solarFactor };
@@ -1163,8 +1262,8 @@ export class ModuleIntegrator {
           }
           let venetianOptics: ReturnType<typeof resolveManualVenetianOptics> | undefined;
           if (window.pmType === 'store_venitien') {
-            if (window.gpmControl !== 'manual' || window.hasSecondPM !== false || window.inclination !== 90) {
-              throw new Error(`${thBSolarContext}: manual Venetian annual optics require residential manual PM1, explicit PM2=false and a vertical bay; automatic remains unsupported.`);
+            if (!hasVenetianControl(window) || window.hasSecondPM !== false || window.inclination !== 90) {
+              throw new Error(`${thBSolarContext}: a Venetian blind requires a complete control (by hand, or automatic with its clock and the limits that Table 33 gives no value for), explicit PM2=false and a vertical bay.`);
             }
             if (window.baySolar?.exposure !== 'EXTERIOR_AIR' || window.nonSolarizedBuffer !== undefined ||
                 this.building.solarizedBuffers?.some(buffer => buffer.interfaceIds.includes(window.id))) {
@@ -1176,18 +1275,25 @@ export class ModuleIntegrator {
             let contourIntegration: 'INCLUDED' | 'SEPARATE_HOURLY';
             if (this.mode === CalculationMode.TH_D) {
               if (window.manualVenetianOpticsThD === undefined) throw new Error(`${thBSolarContext}: manual Venetian requires separately declared E90° products.`);
-              venetianOptics = prepareManualVenetianThDOptics(window.manualVenetianOpticsThD);
+              const summer = window.manualVenetianOpticsThD;
+              venetianOptics = this.preparedOnce(this.summerSlats, summer, () => prepareManualVenetianThDOptics(summer));
               contourIntegration = window.manualVenetianOpticsThD.contourIntegration;
             } else {
               const modeProducts = this.mode === CalculationMode.TH_B ? window.manualVenetianOptics : window.manualVenetianOpticsThC;
               if (modeProducts === undefined) throw new Error(`${thBSolarContext}: manual Venetian requires complete directional solar/luminous products declared for this mode.`);
-              const declared = prepareManualVenetianOptics(modeProducts);
               contourIntegration = modeProducts.contourIntegration;
-              const bayAzimuth = repositoryRadiansToAnnexRadians(surface.azimuth);
-              // ✅ Eqs12–16: inactive direct streams have no angular contribution.
-              const profile = irradiance.direct > 0 || illuminance.direct > 0
-                ? manualVenetianProfileDegrees(weatherSolarAngles.gamma, weatherSolarAngles.psi, bayAzimuth) : 0;
-              venetianOptics = resolveManualVenetianOptics(declared, profile);
+              const bayAzimuth = bay.surface.annexAzimuth;
+              if (modeProducts.kind === 'SUN_TRACKING_BAY') {
+                if (window.gpmControl !== 'auto') throw new Error(`${thBSolarContext}: slats that follow the sun belong to an automatic Venetian blind (p. 234).`);
+                venetianOptics = resolveSunTrackingOptics(this.preparedOnce(this.sunTrackingSlats, modeProducts, () => prepareSunTrackingOptics(modeProducts)),
+                  slatProfileDegrees(weatherSolarAngles.gamma, weatherSolarAngles.psi, bayAzimuth));
+              } else {
+                // ✅ Eqs12–16: inactive direct streams have no angular contribution.
+                const profile = irradiance.direct > 0 || illuminance.direct > 0
+                  ? manualVenetianProfileDegrees(weatherSolarAngles.gamma, weatherSolarAngles.psi, bayAzimuth) : 0;
+                venetianOptics = resolveManualVenetianOptics(
+                  this.preparedOnce(this.slatCoefficients, modeProducts, () => prepareManualVenetianOptics(modeProducts)), profile);
+              }
             }
             if (contourIntegration === 'INCLUDED' &&
                 (window.revealNearMask?.kind !== 'none' || window.baySolar?.nearMasks.some(mask => mask.depth > 0))) {
@@ -1195,38 +1301,6 @@ export class ModuleIntegrator {
             }
           } else if (window.manualVenetianOptics !== undefined || window.manualVenetianOpticsThC !== undefined || window.manualVenetianOpticsThD !== undefined) {
             throw new Error(`${thBSolarContext}: manualVenetianOptics belongs only to a Venetian bay.`);
-          }
-          if ((this.mode === CalculationMode.TH_B || venetianOptics !== undefined) && window.pmType !== undefined) {
-            if (window.hasSecondPM !== false) {
-              throw new Error(
-                `${thBSolarContext}: supported PM1 runtime requires hasSecondPM=false explicitly; ` +
-                  'PM2 has separate Eq. 234 luminous semantics.'
-              );
-            }
-            if (window.uValueWithPM === undefined) {
-              throw new Error(
-                `${thBSolarContext}: protected PM1 requires explicit assembled Uap (uValueWithPM) ` +
-                  'for Eqs. 210 and 222; product/scalar fallbacks are not accepted.'
-              );
-            }
-            if (buffer === undefined && window.pmType !== 'store_venitien' && window.protectedLightTransmission === undefined) {
-              throw new Error(
-                `${thBSolarContext}: protected PM1 requires explicit integrated Tli_ap/Tlid_ap ` +
-                  'bay pair, including when the current Rprot is zero.'
-              );
-            }
-            if (window.protectedLightTransmission !== undefined) {
-              resolveNonVenetianProtectedLightTransmissions(
-                window.protectedLightTransmission,
-                `${thBSolarContext} protected luminous pair`
-              );
-            }
-            if (window.pmType === 'store_enroulable' && typeof window.pmStoreIsExterior !== 'boolean') {
-              throw new Error(
-                `${thBSolarContext}: store enroulable requires explicit Prot_ext (pmStoreIsExterior) ` +
-                  'for its source-defined wind branch.'
-              );
-            }
           }
 
           // Calculate window solar gains
@@ -1273,7 +1347,7 @@ export class ModuleIntegrator {
               );
             }
             if (window.gpmControl === 'auto' && (
-              window.gpmAutoController === undefined || typeof window.pmDetecPres !== 'boolean' ||
+              window.gpmAutoController === undefined || (window.pmType !== 'store_venitien' && typeof window.pmDetecPres !== 'boolean') ||
               typeof window.hasSecondPM !== 'boolean'
             )) {
               throw new Error(`${thBSolarContext}: automatic management requires authored gpmAutoController thresholds and explicit pmDetecPres/hasSecondPM; Table 33 supplies no device defaults.`);
@@ -1340,7 +1414,8 @@ export class ModuleIntegrator {
                 const previousDayMax = this.requireDhPrevDayMax(hour, group.id, thBSolarContext);
                 gpm = computeDhManualShutterRprot({
                   mode: SimulationMode.TH_D, usage: zone.usage as UsageType.SINGLE_FAMILY_HOUSE | UsageType.COLLECTIVE_HOUSING,
-                  pmType: 'volet', gpmControl: 'manual', pmMotorized: window.pmMotorized!, hasSecondPM: false,
+                  pmType: window.pmType, gpmControl: 'manual', pmMotorized: window.pmMotorized!, hasSecondPM: false,
+                  storeIsExterior: window.pmStoreIsExterior, windSpeedMs: vventC,
                   etpLux, ioccGpm, saisonGpm,
                   adaptiveComfortPeriod: dhClimate!.adaptiveComfortPeriod,
                   previousDayMaxOperativeC: celsius(previousDayMax) });
@@ -1354,7 +1429,12 @@ export class ModuleIntegrator {
               const pderogZ = figure34.pderog;
               let gpm: AutoGpmResult;
               try {
-                gpm = computeAutoRprot({
+                gpm = window.pmType === 'store_venitien' ? { ...computeAutoVenetianRprot({
+                  typeHorl: window.gpmClockType!, daySchedule: window.gpmDaySchedule, legalHour: hourOfDay,
+                  etpLux, ioccZone: ioccGpm === 1, saisonGpm, storeIsExterior: window.pmStoreIsExterior!, windSpeedMs: vventC, poccZ, pderogZ,
+                  eclimAutoLux: window.gpmAutoController!.eclimAutoLux, vventlimAutoMs: window.gpmAutoController!.vventlimAutoMs,
+                  ...(this.mode === CalculationMode.TH_D ? { adaptiveComfortPeriod: dhClimate!.adaptiveComfortPeriod } : {}),
+                }), thermalState: undefined } : computeAutoRprot({
                   pmType: window.pmType,
                   detecPres: window.pmDetecPres!,
                   hasSecondPM: window.hasSecondPM!,
@@ -1381,8 +1461,8 @@ export class ModuleIntegrator {
                   poccZ,
                   pderogZ,
                   eclimAutoLux: window.gpmAutoController!.eclimAutoLux,
-                  tophLimHighC: window.gpmAutoController!.tophLimHighC,
-                  tophLimLowC: window.gpmAutoController!.tophLimLowC,
+                  tophLimHighC: window.gpmAutoController!.tophLimHighC!,
+                  tophLimLowC: window.gpmAutoController!.tophLimLowC!,
                   vventlimAutoMs: window.gpmAutoController!.vventlimAutoMs,
                   previousThermalState: previousAutoByBay.get(window),
                 });
@@ -1541,10 +1621,7 @@ export class ModuleIntegrator {
             gains = { Fs1: watts(0), Fs2: watts(0), Fs3: watts(0), total: watts(0) };
           } else {
             // REQ-060: Th-C consumes explicit c-condition products, like Th-B (Eq223).
-            const components = this.mode === CalculationMode.TH_D
-              ? requireDhSwComponents(window.assembledSolarFactors, bayContext)
-              : requireBbioSwComponents(window.assembledSolarFactors, bayContext);
-            const baySolar = requireExteriorAirBaySolarProperties(window.baySolar, bayContext);
+            const { components, protectedComponents, baySolar } = bay.optics!;
             if (venetianOptics !== undefined) {
               // ✅ Eqs219–221: distinct direct/diffuse/reflected protected factors;
               // the actual incident streams above already carry each mask once.
@@ -1573,9 +1650,7 @@ export class ModuleIntegrator {
                     area: window.area,
                     incidentSolar: wattsPerSquareMeter(irradiance.total),
                     bareComponents: components,
-                    protectedComponents: this.mode === CalculationMode.TH_D
-                      ? requireDhSwComponents(window.protectedAssembledSolarFactors, `${bayContext} with PM1 in place`)
-                      : requireBbioSwComponents(window.protectedAssembledSolarFactors, `${bayContext} with PM1 in place`),
+                    protectedComponents: protectedComponents!,
                     rprot,
                     baySolar,
                     solarLossFactor: TH_BCE_SOLAR_LOSS_FACTOR,
@@ -1617,32 +1692,7 @@ export class ModuleIntegrator {
           groupFs3 += getRawValue(gains.Fs3);
           groupGlazingArea += window.area;
 
-          // Resolve Uap (U-value with PM in place) when declared — used by
-          // both the Ftvc scaling and the Hges override below.
-          const rawWindowUap = window.uValueWithPM;
-          const rawProductUap = product?.uValueWithPM;
-          // Validate each authored source before comparing them. Comparing raw
-          // values first lets NaN poison the tolerance and silently lose an
-          // explicitly invalid product value to a valid window value.
-          const windowUap =
-            rawWindowUap === undefined
-              ? undefined
-              : declaredBayUValue(rawWindowUap, `Window ${window.id} window-source Uap`);
-          const productUap =
-            rawProductUap === undefined
-              ? undefined
-              : declaredBayUValue(rawProductUap, `Window ${window.id} product-source Uap`);
-          if (windowUap !== undefined && productUap !== undefined) {
-            const sourceTolerance =
-              Number.EPSILON * Math.max(1, Math.abs(windowUap), Math.abs(productUap));
-            if (Math.abs(windowUap - productUap) > sourceTolerance) {
-              throw new Error(
-                `Window ${window.id} declares conflicting assembled Uap values: ` +
-                  `window=${windowUap}, product=${productUap}. Keep one authoritative value.`
-              );
-            }
-          }
-          const uAp = windowUap !== undefined ? windowUap : productUap;
+          const { uAp } = bay;
 
           // Eq. 222 consumes the shared Eq. 17 Qer* owner. Eq. 17 has no
           // day/night gate: the same signed sky exchange applies at every
@@ -1650,7 +1700,7 @@ export class ModuleIntegrator {
           const qerStar = calculateColdSkyFluxDensity({
             skyTemperature: weather.skyTemperature,
             exteriorTemperature: weather.temperature,
-            inclination: radians(surface.tilt),
+            inclination: radians(bay.surface.tilt),
             context: `for window ${window.id} at hour ${hour}`,
           });
 
@@ -1744,28 +1794,6 @@ export class ModuleIntegrator {
         // ------------------------------------------------------------
         // REQ-032: opaque-surface solar gains (Eq. 288-292)
         // ------------------------------------------------------------
-        // The color class and exposure are calculation-critical inputs. Every
-        // wall/roof is classified explicitly; missing declarations fail even
-        // at zero irradiance so a night start cannot hide incomplete data.
-        // The kind is carried explicitly: it fixes Incl_k for the §5.17.3.4
-        // U_k,β of Eq. 297 (REQ-038) and must not be inferred from optional keys.
-        const groupOpaqueSurfaces: Array<
-          { kind: 'Wall'; surface: Wall }
-          | { kind: 'Roof'; surface: Roof }
-          | { kind: 'Floor'; surface: Floor }
-        > = [
-          ...this.building.envelope.walls
-            .filter((wall) => wall.groupId === group.id)
-            .map((surface) => ({ kind: 'Wall' as const, surface })),
-          ...this.building.envelope.roofs
-            .filter((roof) => roof.groupId === group.id)
-            .map((surface) => ({ kind: 'Roof' as const, surface })),
-          ...this.building.envelope.floors
-            .filter((floor) =>
-              floor.groupId === group.id && floor.declaredEffectiveBoundary !== undefined
-            )
-            .map((surface) => ({ kind: 'Floor' as const, surface })),
-        ];
         const directOpaqueRadiation = getRawValue(weather.directNormalRadiation);
         const diffuseOpaqueRadiation = getRawValue(weather.diffuseHorizontalRadiation);
         if (!Number.isFinite(directOpaqueRadiation) || directOpaqueRadiation < 0) {
@@ -1781,116 +1809,31 @@ export class ModuleIntegrator {
           );
         }
 
-        for (const { kind: surfaceKind, surface: surfaceComponent } of groupOpaqueSurfaces) {
-          const context = `${surfaceKind} ${surfaceComponent.id}`;
-          const declaredEffective = resolveDeclaredEffectiveOpaqueBoundary({
-            declaredEffectiveBoundary: surfaceComponent.declaredEffectiveBoundary,
-            opaqueSolar: 'opaqueSolar' in surfaceComponent ? surfaceComponent.opaqueSolar : undefined,
-            bFactor: surfaceComponent.bFactor,
-            atticBFactor: 'atticBFactor' in surfaceComponent ? surfaceComponent.atticBFactor : undefined,
-            context,
-          });
-          let solar: DeclaredEffectiveOpaqueBoundary | ExteriorOpaqueSolarProperties;
-          // Eq. 297 « Qer* · U_k_β / h_e » consumes the §5.17.3.4 U_k,β, the same
-          // value Eq. 295 uses (REQ-038); Formula 259 below keeps the declared
-          // Th-Bat U_p (Annexe IV §4.3.1.3.1 « déterminée selon le §4.3.1.2 »).
-          const uKBetaForColdSky = wattsPerSquareMeterKelvin(
-            opaqueUValueAtRealInclination(surfaceComponent, surfaceKind)
-          );
-          const bufferResult = this.solarizedBufferRuntime.resultForInterface(surfaceComponent.id, hour + 1);
-          if (bufferResult !== undefined && declaredEffective === undefined) throw new Error(`${context}: solarized opaque interfaces require explicit Table48 declared-effective physical factors.`);
-          if (declaredEffective !== undefined) {
-            solar = bufferResult === undefined ? declaredEffective : { ...declaredEffective, bTherm: bufferResult.thermalFactor, bSolar: opaqueSolarReductionFactor(bufferResult.solarFactor, context), bVoute: opaqueColdSkyReductionFactor(0, context) };
-          } else {
-            const physicalSolar = 'opaqueSolar' in surfaceComponent
-              ? surfaceComponent.opaqueSolar
-              : undefined;
-            if (physicalSolar === undefined) {
-              throw new Error(
-                `${context} requires an explicit opaqueSolar exposure declaration for REQ-032. ` +
-                  `Exterior surfaces need either Table 48 declared factors or a Table 66 color class, plus b_solaire; ` +
-                  `non-exposed surfaces need an explicit reason.`
-              );
-            }
-            if (physicalSolar.exposure === 'NOT_EXPOSED') {
-              groupOpaqueColdSkyGain += getRawValue(
-                calculateOpaqueSurfaceColdSkyGain({
-                  area: surfaceComponent.area,
-                  uKBeta: uKBetaForColdSky,
-                  coldSkyFluxDensity: wattsPerSquareMeter(0),
-                  exposure: physicalSolar,
-                  context,
-                })
-              );
-              continue;
-            }
-            if ('isInterior' in surfaceComponent && surfaceComponent.isInterior) {
-              throw new Error(
-                `${context} cannot be both isInterior and opaqueSolar.exposure='EXTERIOR'.`
-              );
-            }
-            if ('underAttic' in surfaceComponent && surfaceComponent.underAttic) {
-              throw new Error(
-                `${context} cannot be both underAttic and opaqueSolar.exposure='EXTERIOR'.`
-              );
-            }
-            solar = physicalSolar;
-          }
-          if (surfaceComponent.orientation === undefined) {
-            throw new Error(
-              `${context} requires a valid orientation for opaque-surface solar gains.`
-            );
-          }
-
-          const surface = {
-            azimuth: (this.orientationToAzimuth(surfaceComponent.orientation) * Math.PI) / 180,
-            tilt: (getRawValue(
-              surfaceKind === 'Floor' ? degrees(180) : surfaceComponent.inclination
-            ) * Math.PI) / 180,
-          };
+        for (const { declared, context, declaredEffective, physicalSolar, uKBeta, inSun } of groupOpaqueSurfaces) {
+          const bufferResult = this.solarizedBufferRuntime.resultForInterface(declared.id, hour + 1);
+          const solar = declaredEffective === undefined ? physicalSolar
+            : bufferResult === undefined ? declaredEffective
+              : { ...declaredEffective, bTherm: bufferResult.thermalFactor, bSolar: opaqueSolarReductionFactor(bufferResult.solarFactor, context), bVoute: opaqueColdSkyReductionFactor(0, context) };
           const opaqueQerStar = calculateColdSkyFluxDensity({
             skyTemperature: weather.skyTemperature,
             exteriorTemperature: weather.temperature,
-            inclination: radians(surface.tilt),
-            context: `for ${context} at hour ${hour}`,
+            inclination: radians(inSun.surface.tilt),
+            context,
           });
           groupOpaqueColdSkyGain += getRawValue(
             calculateOpaqueSurfaceColdSkyGain({
-              area: surfaceComponent.area,
-              uKBeta: uKBetaForColdSky,
+              area: declared.area,
+              uKBeta,
               coldSkyFluxDensity: opaqueQerStar,
               exposure: solar,
               context,
             })
           );
-          const unmaskedOpaqueIrradiance = this.solarCalculator.getWeatherSurfaceIrradiance(
-            directOpaqueRadiation,
-            diffuseOpaqueRadiation,
-            weatherSolarAngles,
-            surface,
-            0.2
-          );
-          this.validateHorizonOrientation(surfaceComponent.orientation, solar.azimuthalMasks, context);
-          const horizonMaskedOpaqueIrradiance = applyAzimuthalMaskDirectFactor(unmaskedOpaqueIrradiance,
-            calculateAzimuthalMaskDirectFactor({
-              masks: solar.azimuthalMasks,
-              relativeSolarAzimuth: radians(weatherSolarAngles.psi - repositoryRadiansToAnnexRadians(surface.azimuth)),
-              solarHeight: weatherSolarAngles.gamma,
-              simulationTime: hours(hour),
-              context,
-            }), context);
-          const irradiance = applyNearMaskFactors(horizonMaskedOpaqueIrradiance,
-            calculateNearMaskFactors({
-              masks: solar.nearMasks,
-              solarHeight: weatherSolarAngles.gamma,
-              onEngineeringAssumption: this.eq20RecorderFor(surfaceComponent, context),
-              inclination: degrees(surface.tilt * 180 / Math.PI),
-              relativeSolarAzimuth: radians(weatherSolarAngles.psi - repositoryRadiansToAnnexRadians(surface.azimuth)),
-              context,
-            }), context);
+          const irradiance = receivedBehindMasks(directOpaqueRadiation, diffuseOpaqueRadiation, weatherSolarAngles, inSun,
+            maskFactors(inSun, weatherSolarAngles, hours(hour), context), context);
           const opaqueSolarInput = {
-              area: surfaceComponent.area,
-              uKBeta: surfaceComponent.uValue,
+              area: declared.area,
+              uKBeta: declared.uValue,
               irradiance: wattsPerSquareMeter(irradiance.total),
               solar,
               simulationTime: hours(hour),
@@ -1997,10 +1940,7 @@ export class ModuleIntegrator {
         // The building is passed whole and the integration selects this
         // group's bays by their declared groupId (Annexe III §5.21 Tableau 52
         // Abaies is group-scoped).
-        const solarDistribution = getSolarDistributionCoefficients(this.building, group);
-        const fsa = solarDistribution.fsa;
-        const frsd = solarDistribution.frsd;
-        const frmd = solarDistribution.frmd;
+        const { fsa, frsd, frmd } = sunToNodes;
         // The three solar fractions must conserve the full gain.
         const fractionSum = fsa + frsd + frmd;
         if (!Number.isFinite(fractionSum) || Math.abs(fractionSum - 1.0) > 0.0001) {
@@ -2557,7 +2497,11 @@ export class ModuleIntegrator {
   }
 
   /** REQ-027 / AMB-023/025: validate the complete bay inventory before history advances. */
-  private prepareNaturalOpeningInputs() {
+  private prepareNaturalOpeningInputs(): NaturalOpeningInputs {
+    return this.naturalOpeningInputs ??= this.readNaturalOpeningInputs();
+  }
+
+  private readNaturalOpeningInputs() {
     const bufferedBays = this.resolveBufferedBays();
     const noiseByBay = resolveBayOpeningNoiseExposure(this.building);
     // REQ-027 / AMB-025: validate every bay before any group can advance
@@ -2578,7 +2522,7 @@ export class ModuleIntegrator {
   private calculateGroupNaturalOpening(
     hour: number, weather: WeatherHour, zone: Zone, group: ThermalGroup, groupTemp: NodeTemperatures,
     seasonalAuthorization: { heatingAuthorized: boolean; coolingAuthorized: boolean },
-    inputs: ReturnType<ModuleIntegrator['prepareNaturalOpeningInputs']>, collectControlTrace: boolean,
+    inputs: NaturalOpeningInputs, collectControlTrace: boolean,
     history: 'NO_OPENING_HISTORY' | 'FIRST_SOURCE_TRANSITION' | 'OWNED_PREDECESSOR',
     ordinaryHistory?: {
       previous: { hour: number; ratio: number } | undefined;

@@ -38,7 +38,7 @@ console.log(report.fileResults?.bbio, result.bbio.value)
 | `UNSUPPORTED_VERSION` | Not an RE2020 engine input, for example an RT2012 study |
 | `CHOOSE_A_BUILDING` | Several buildings and no `building` option |
 | `NOT_A_HOUSE` | Another use than housing |
-| `SEVERAL_ZONES`, `SEVERAL_GROUPS` | More than one zone or group |
+| `SEVERAL_ZONES`, `SEVERAL_GROUPS` | More than one zone, other than [two zones of flats](#two-zones-of-flats), or more than one group in a zone |
 | `UNSUPPORTED_ELEMENT` | A solarised buffer space, an overseas department, a zone with its middle more than 50 m above the ground that air can cross, or an unknown surface type |
 
 **A row of houses** is often written as one zone and one group with several dwellings. It is imported as a whole: the results are those of all the homes together, and one home cannot be taken out of it. The number of homes stands in `report.building.dwellings`. It sets the occupancy, with their mean area (Annexe III Eq. 32).
@@ -49,11 +49,29 @@ console.log(report.fileResults?.bbio, result.bbio.value)
 - Whether air can cross the homes in winter is taken from `Zone/Is_Traversant`. The method fixes it for a house only (Tableau 22, p. 143).
 - Whether the homes have windows on several sides is taken from `Groupe/Delta_trav_surv` (Tableau 43, p. 265).
 
-A file without one of these two values is refused. The other two imports take the same flats [for DH and Cep](#import-what-summer-comfort-depends-on). [The Atelier](#in-the-atelier) opens them too.
+A file without one of these two values is refused. So is one in which air crosses the flats in winter but not in summer, which the text does not allow (p. 143). The other two imports take the same flats [for DH and Cep](#import-what-summer-comfort-depends-on). [The Atelier](#in-the-atelier) opens them too.
+
+### Two zones of flats
+
+A building with flats that air crosses and flats that it does not is described as two zones. `importRsee` takes them when each has one group. The declaration then has two `zones`, and Bbio adds the needs of both over the whole living area, because nothing in Th-B joins two zones ([AMB-197](choices-envelope.md)). `needsOutputs.zones` of the result has each zone apart. `fileResults` has the Bbio and the ceiling of the whole building, and no loss coefficients, which the file prints for each zone.
+
+Two zones that air crosses in the same way are refused. One study cannot hold two DH, so `importRseeSummer` and `importRseeEnergy` give no declaration for two zones, with the blocker `TWO_ZONES`. `importRseeZones` reads each zone with its equipment, as if it were a building of its own. Its result has the `envelope` of the building, and in `zones` what `importRseeEnergy` gives for one building: the study for DH in `summer.declaration`, the study with the real installation in `declaration`, and the notes and blockers of that zone. `simulateZones` calculates them together ([AMB-206](choices-envelope.md)):
+
+```js
+const { envelope, zones } = importRseeZones(xml, { building: 0 })
+if (zones.every(zone => zone.declaration)) {
+  const climate = teachingClimate(siteOf(envelope.declaration))
+  const report = await simulateZones(zones.map(zone => compileDeclaration(zone.declaration, climate)))
+  report.zones.map(zone => zone.dh.value) // one DH for each zone
+  report.cep.value // the building
+}
+```
+
+Three more codes can come up. Electric heaters of one generation may heat both zones (`ZONES_SHARE_HEATERS`). A tank, a boiler or a heat pump of both zones blocks Cep (`ZONES_SHARE_PLANT`), and also DH when it stands in the heated volume (`ZONES_SHARE_GENERATION`). Shared tanks outside it, with a hot-water loop, leave DH to calculate. `fileResults.zones` has the DH that the file prints for each zone, with its `Index`. The page does not show two zones yet.
 
 The report has four lists of notes (`mapped`, `approximated`, `dropped`, `defaults`), each with a stable `code`, an English `message`, a `count` when it concerns elements and an `effect` on the Th-B results. It also has `unrecognised`, `coverage` and `verdict`, described under [What the report guarantees](#what-the-report-guarantees). `fileResults` holds the tool's own Bbio, DH, Cep and Cep,nr with their ceilings, annual and monthly needs and loss coefficients. `rseeResults(xml)` reads them from a separate result file.
 
-DH, Cep and Cep,nr stand in other parts of the results than Bbio. They are taken only from the record with the `Index` of the same building, and DH only when the building has one group, because it belongs to a group. A figure that cannot be placed is absent. The names of these fields (`O_NbDegresHeures`, `O_Cep_annuel`, `O_Cep_nr_annuel` and their ceilings) follow a [public reader of these files](https://github.com/Alliages/lecteur_RSEE). We have not checked them against an official schema or a real study.
+DH, Cep and Cep,nr stand in other parts of the results than Bbio. They are taken only from the record with the `Index` of the same building, and one DH only when the building has one group, because it belongs to a group. The DH of several zones are in `fileResults.zones`. A figure that cannot be placed is absent. The names of these fields (`O_NbDegresHeures`, `O_Cep_annuel`, `O_Cep_nr_annuel` and their ceilings) follow a [public reader of these files](https://github.com/Alliages/lecteur_RSEE). We have not checked them against an official schema or a real study.
 
 ## What is kept
 
@@ -61,7 +79,7 @@ DH, Cep and Cep,nr stand in other parts of the results than Bbio. They are taken
 | --- | --- |
 | Department | Kept. It gives the climate zone |
 | Altitude | Approximated: the file holds a class. The declaration uses 100, 500 or 900 m |
-| Habitable area, volume, daily inertia, hygiene airflow of Th-B, opening height, zone height | Kept |
+| Habitable area, volume, daily inertia, hygiene airflow of Th-B, opening height, zone height | Kept. An opening height above 15 m is refused, because the method has none (p. 257) |
 | Height of the zone above the ground | Kept. With half the zone height it chooses the wind pressure of Tableau 23: up to 15 m, or from 15 to 50 m ([AMB-196](choices-envelope.md)) |
 | Q4Pa-surf | Kept. A value measured by sampling is multiplied by 1.2, as §5.6.3.3.3 prescribes. A value marked as a default, or as measured before remaining works, is kept as entered and reported |
 | Winter cross-ventilation flag | The method fixes a house as cross-ventilated (Tableau 22). A file which says otherwise is reported and carried as the method says |
@@ -75,7 +93,10 @@ DH, Cep and Cep,nr stand in other parts of the results than Bbio. They are taken
 | Linear thermal bridges | Kept: length, ψ, solar factors, and orientation when given |
 | Bays to an unheated space | Approximated as a loss surface U × A × b |
 | Green roofs and walls, automatic window opening | Approximated: ordinary solar factor all year, opening by the occupants |
-| Venetian blinds with their slat matrices, a second protection | Dropped. The bay is carried without that protection. Many files fill the slat matrices for every bay. They describe nothing on a bay without such a blind (Tableau 35 and §5.10), and are then listed as unused |
+| Venetian blinds worked by hand | Kept: closed U, air-passage class, inside or outside, and the solar and light factors of the slats, at 45° for Bbio and Cep and closed for DH ([AMB-211](choices-envelope.md)). Without usable tables, or in a window that is not vertical, the blind is dropped |
+| Automatic Venetian blinds | Kept with the light and wind limits of their control, from the file or supplied, and with slats that follow the sun or stand at 45° ([AMB-212](choices-envelope.md)). Without the limits they are treated like [automatic shutters](#automatic-shutters) without settings |
+| Tables of slats on other bays | Unused. Many files fill them for every bay. They describe nothing on a bay without such a blind (Tableau 35 and §5.10) |
+| A second protection | Dropped. The bay is carried without it |
 | Deciduous and vertical distant masks, overhangs and fins on a wall, roof or bridge | Dropped. The surface receives more sun |
 | Masks on an element facing an unheated space or on a bridge without orientation | Dropped. The method gives such an element no sun (§5.18.3) |
 | Air inlets | Left out of Bbio, as for a described house ([AMB-165](choices-envelope.md)). They count in DH and Cep. The reading is ours: an engine which keeps them in Bbio finds a higher heating need |
@@ -121,9 +142,11 @@ The class follows from what the method and this calculation consume. When that c
 | Direction known | Here, against the file's engine |
 | --- | --- |
 | `AUTOMATIC_PROTECTION`: automatic shutters carried as manual | Heating higher, cooling higher |
+| `VENETIAN_SETTINGS`: automatic Venetian blinds carried as worked by hand | Heating higher, cooling higher |
+| `VENETIAN_BLIND`: automatic Venetian blinds left out until their settings are supplied, because the file has no slats at 45° | Cooling higher |
 | `DECIDUOUS_MASK`, `FAR_VERTICAL_MASK`, `OPAQUE_NEAR_MASK`: masks left out | Heating lower, cooling higher |
 
-Direction unknown: green surfaces, bays facing an unheated space, supplied controller settings, a closure matrix written in the file, automatic window opening, venetian blinds, a second or unknown protection, slat matrices of a Venetian blind, ceiling fans, an airtightness marked as default or as measured before remaining works (`PERMEABILITY_FLAGS`), an opening ratio marked as a default (`OPENING_RATIO_DEFAULT`), bays of rooms with passing occupancy (`PASSING_ROOM_BAY`) and the starting state (`INITIAL_STATE`).
+Direction unknown: green surfaces, bays facing an unheated space, supplied controller settings, a closure matrix written in the file, automatic window opening, Venetian blinds whose slats cannot be read (`VENETIAN_SLATS`), a second or unknown protection, ceiling fans, an airtightness marked as default or as measured before remaining works (`PERMEABILITY_FLAGS`), an opening ratio marked as a default (`OPENING_RATIO_DEFAULT`), bays of rooms with passing occupancy (`PASSING_ROOM_BAY`) and the starting state (`INITIAL_STATE`).
 
 ### The verdict
 
@@ -161,6 +184,8 @@ const { declaration, report } = importRsee(xml, { building: house.position,
 
 Settings written in the file take precedence over supplied ones. A closure matrix written in the file (`M_Rprot1_Auto`) is not read: Figure 44 is used and the bay is reported under `AUTOMATIC_MATRIX`. An exterior roller blind also needs `vventlimAutoMs`. A shutter has no wind rule (§5.9.3.4.1.1).
 
+**A Venetian blind** uses the light limit and, outside, the wind limit. Its control does not look at the temperature, and it has its own matrix (Figure 46, `M_Rprot1_Auto_SV` in a file). Without the settings it is carried as a blind worked by hand with slats at 45° (`VENETIAN_SETTINGS`). A file can describe slats that follow the sun and none at 45°. Then the blind is left out until the settings are there (`VENETIAN_BLIND`).
+
 Between its two temperature limits a controller keeps the column of the limit the temperature last crossed (§5.9.3.2.8, Figure 31). The calculation carries that branch from hour to hour, also when occupancy, season or daylight change the row of the matrix. In the first hour of the year the room counts as cool. These readings are AMB-083 and AMB-086 in [choices-envelope.md](choices-envelope.md).
 
 ## Import what summer comfort depends on
@@ -179,15 +204,17 @@ if (declaration) {
 | Element | Treatment |
 | --- | --- |
 | Several homes described together | Calculated as their mean home when all have the same equipment, water heaters aside ([AMB-177](choices-equipment.md) for houses, [AMB-180](choices-equipment.md) for flats). DH, Cep and the use per m² are those of the building. Homes may differ in floor area, taps and hot-water pipes, which are averaged exactly ([AMB-187](choices-equipment.md)) |
-| Mechanical extraction | Kept, with any number of units and outlets in a group of several homes. When they differ, every home has their mean, which gives the results of the building exactly ([AMB-189](choices-comfort.md)): airflows, overrun coefficient of the technical assessment (Tableau 58), duct area and share of leakage, fan powers |
+| Mechanical extraction | Kept, with any number of units and outlets in a group of several homes. When they differ, every home has their mean, which gives the results of the building exactly ([AMB-189](choices-comfort.md)): airflows, overrun coefficient (Tableau 58), duct area and share of leakage, fan powers |
 | Flats | The rules for flats apply: [what differs from a house](collective.md#summer-comfort-and-energy-of-equal-flats). Ducts left at the default have 0.05 m² for each m³/h of the peak flow (Eq. 424). One record of taps may serve all flats |
+| Outlets without a technical assessment | Kept, with the printed coefficient of Tableau 58: 1.30 for code 0 and 1.15 for code 1 ([AMB-198](choices-comfort.md)). The file does not document these codes, so the note `OVERRUN_LINE` names the reading |
 | Hours at the high airflow | 14 a week, the default of Tableau 57, when the file gives none |
 | Leakage class of the ducts | Read in the order of Tableau 59: 0 to 3 for A, B, C and the default. The file does not document its codes |
-| Fixed air inlets | Kept: the modules are added together |
-| Sequential and annual inertia | Kept. An annual exchange area of zero is accepted when the annual class adds no capacity (Eqs. 316 and 332) |
+| Air inlets | Fixed or self-regulating ([AMB-200](choices-comfort.md)). Kept: the modules are added together |
+| Sequential and annual inertia | Kept. An annual exchange area of zero is accepted when the annual class adds no capacity (Eqs. 316 and 332). An unknown code 2 for the annual inertia is accepted when it cannot matter ([AMB-209](choices-envelope.md)). A sequential class may come with another exchange area than the Th-Bat rules give it (Tableaux 89 and 110). The area is then used as written, and `SEQUENTIAL_AREA` says that DH is less certain. When that area equals the daily one, the extra storage of the class does nothing, and the note is `SEQUENTIAL_STORAGE_IDLE` |
 | Type of bath or shower | Kept: showers only, an ordinary bath or a large one (§9.3) |
 | Several sorts of heat-pump tanks, or another number of equal tanks than homes | Kept: each sort with the taps and pipes on it (`WATER_HEATERS_OF_HOMES`). Equal tanks share the hot water of their homes equally (`TANKS_AND_HOMES`). The file must link every record of taps to its generation ([AMB-193](choices-equipment.md)) |
-| Hot-water tank and pipes in the heated volume | Kept: volume, loss coefficient by its status (§9.9.3, Eqs. 1766 to 1768), pipe length and diameter. The file marks an entered length by 0 and the default by 1, the other way round from the text (AMB-194). The default is 6 m for 80 m² of useful area, or of living area in a file without one (Eq. 1729) |
+| Hot-water tank and pipes in the heated volume | Kept: volume, loss coefficient by its status (§9.9.3, Eqs. 1766 to 1768), pipe length, times the number of networks, and diameter. The file marks an entered length by 0 and the default by 1, the other way round from the text (AMB-194). The default is 6 m for 80 m² of useful area, or of living area in a file without one (Eq. 1729) |
+| Hot-water loop between shared tanks and the homes | Kept for DH: length, loss and pump (`HOT_WATER_LOOP`). Tanks outside the heated volume warm no room, so any source may heat them (`TANKS_OUTSIDE`). A loop of several buildings is shared by floor area (`LOOP_OF_BUILDINGS`). Tanks inside need a heat pump, and serve one building ([AMB-195](choices-equipment.md)) |
 | Gas boiler for heating and hot water, without a tank | Kept when each home has the same one, condensing, in the heated volume: power, efficiencies, loss at rest and auxiliaries ([AMB-188](choices-equipment.md)). What it loses for hot water warms the home |
 | Shutters | The one set of solar factors in the file is used for winter and summer conditions |
 | **Heating** | **Represented** by one electric emitter, or beside a gas boiler by radiators at 40 °C without pipes. Heating is never authorised in the adaptive comfort period, and DH is only counted there |
@@ -196,16 +223,17 @@ if (declaration) {
 
 The represented services are `OTHER` in `actualEquipment` and are listed under `deviations` of the scenario. The declaration has no Th-C part, so asking it for Cep gives no figure.
 
-The blockers are: automatic shutters without their settings (`AUTOMATIC_SETTINGS`), other protections (`PROTECTION`, `MANUAL_ROLLER_BLIND`), `AUTOMATIC_OPENING`, `CEILING_FANS`, `UNRECOGNISED_CONTENT`, ventilation outside the table above (`VENTILATION_SYSTEM` for another kind, `VENTILATION_UNITS` for several units or outlets in one home, `VENTILATION_VALUES`, `OVERRUN_CODE`, `AIR_INLET_TYPE`), `INERTIA_VALUES`, and hot water which does not come from heat-pump tanks, each with its own taps, or one gas condensing boiler for each home, in the heated volume (`HOT_WATER_SYSTEM`, `HOT_WATER_VALUES`, `BOILER_VALUES`). What `importRsee` refuses is refused here too.
+The blockers are: a building in two zones (`TWO_ZONES`), equipment that both zones share (`ZONES_SHARE_GENERATION`), automatic shutters without their settings (`AUTOMATIC_SETTINGS`), other protections (`PROTECTION`), `AUTOMATIC_OPENING`, `CEILING_FANS`, `UNRECOGNISED_CONTENT`, ventilation outside the table above (`VENTILATION_SYSTEM` for another kind, `VENTILATION_UNITS` for several units or outlets in one home, `VENTILATION_VALUES`, `OVERRUN_CODE`, `AIR_INLET_TYPE`), `INERTIA_VALUES`, and hot water which does not come from heat-pump tanks, each with its own taps, a loop with shared tanks, or one gas condensing boiler for each home (`HOT_WATER_SYSTEM`, `HOT_WATER_VALUES`, `HOT_WATER_LOOP_VALUES`, `BOILER_VALUES`). What `importRsee` refuses is refused here too.
 
 ## Import the installation, for Cep
 
-`importRseeEnergy(xml, options)` reads the same house once more, with its heating and hot water. It carries four kinds of installation. They are the same in every home, but heat pump water heaters may differ (AMB-193):
+`importRseeEnergy(xml, options)` reads the same house once more, with its heating and hot water. It carries five kinds of installation. They are the same in every home, but heat pump water heaters may differ (AMB-193):
 
 - an air/water heat pump on outdoor air which heats radiators and the hot-water tank, alone or beside [one electric emitter](choices-equipment.md) in other rooms (AMB-089);
 - a gas condensing boiler in each home which heats radiators and the hot water without a tank (AMB-192);
 - electric heaters, with heat pump water heaters on outdoor or [extracted air](extract-water.md) (AMB-184);
-- a reversible air-to-air machine for heating and cooling, with units in every room or electric heaters in the bathrooms, and the same kinds of water heater (AMB-186).
+- a reversible air-to-air machine for heating and cooling, with units in every room or electric heaters in the bathrooms, and the same kinds of water heater (AMB-186);
+- a wood stove with a thermostat in one house, with electric heaters in the other rooms and the bathrooms, and a heat pump water heater (AMB-201).
 
 Its `declaration` gives DH, final energy, Cep and Cep,nr. As above, a house with a blocker has no `declaration`, and so no Cep. Nothing is represented by another system.
 
@@ -214,12 +242,13 @@ The options are those of `importRsee`, and `permitDepositDate` for a file which 
 | Element | Treatment |
 | --- | --- |
 | Heat pump | Kept: the measured points and their status, or the declared or default pivot (§8.23.3), operating limits, compressor and auxiliaries |
-| Radiators and their circuit | Kept: share of the floor, variation, water law, flow, pump, pipes. In a row every home has its own, and they are equal. A pump of variable speed in a circuit of constant flow counts as one of constant speed, as the note above Eq. 862 says |
+| Radiators and their circuit | Kept: share of the floor, variation, water law, flow, pump, pipes. In a row every home has its own, and they are equal but for the part of the floor. Each home can have its own electric heater too ([AMB-208](choices-equipment.md)). A pump of variable speed in a circuit of constant flow counts as one of constant speed, as the note above Eq. 862 says |
 | Gas boiler | Kept as for [DH](#import-what-summer-comfort-depends-on): powers, efficiencies, loss at rest and auxiliaries. It follows the temperature of its radiators. Refused: an electric emitter beside the radiators, a constant boiler temperature |
-| Circuit of the radiators of all homes in one record | Divided by the number of homes, for a gas boiler ([AMB-192](choices-equipment.md)) |
+| Circuit of the radiators of all homes in one record | Divided by the number of homes ([AMB-192](choices-equipment.md) for a gas boiler, [AMB-199](choices-equipment.md) for a heat pump). So is the power of one electric emitter which all homes have beside the radiators of their heat pumps |
 | Emitter class for the start-up of the heat pump | As entered: 2 for radiators, or 3, the default of a water circuit (Tableau 216, [AMB-178](choices-equipment.md)) |
 | Electric emitter | Kept for one house, with its own generator. In a row it is refused. When the file attaches that generator to another building, the house gets one with the same power |
-| Electric heaters without a heat pump for the heating | Kept: variation, power and presence detection in each room (AMB-183). Heaters of different kinds in one home are refused |
+| Electric heaters without a heat pump for the heating | Kept: variation, power and presence detection room by room (AMB-183). Heaters of different kinds each count for their part of the floor. Several generations are calculated as one ([AMB-205](choices-equipment.md)) |
+| Wood stove | Kept: power, efficiency and fan, with the shares of page 533 for the stove and the electric heaters. A stove that is written with one level and with two counts as serving two. Refused: a stove regulated by hand, one that stores heat, more than 100 m² without the bathrooms ([AMB-201](choices-equipment.md)) |
 | Air-to-air machine | Kept: the measured part of its two tables or the pivots, limits, compressor, auxiliaries, and the programme for cooling. Refused: units with ducts, a machine for several homes, a machine that only heats or only cools |
 | Indoor units | Kept: variation in space and time, and their part of the floor. Each gives all the heat of its rooms. Units that share a room with a heater are refused ([AMB-114](choices-equipment.md)) |
 | Heat pump water heater | Kept: one measured point, or the declared or default pivot (§8.23.3), operating limits and auxiliaries. A machine with more measured points, with a compressor of variable speed or with ducts of its own fan is refused |
@@ -231,17 +260,18 @@ The options are those of `importRsee`, and `permitDepositDate` for a file which 
 | Lowest departure temperature and outdoor limit of the water law | Not in the file. They are the defaults of Tableau 95 |
 | Status of the auxiliary power | 0 is read as certified (AMB-090) |
 | Lighting | That of the method for a dwelling, 1 W/m², whatever the file writes |
+| Lifts | Kept: kind, load, speed, height, floors, balance and standby (§10.1, [AMB-202 to AMB-204](choices-equipment.md)). When the file says that the standby is not known, the numbers beside it are not used. Refused: a lift in a house or between two levels only |
 | Car parks of the project | Kept: places, levels, use, power of the light, hours of presence detection, fans (§§10.3 and 10.4, AMB-091 and AMB-092). Hours of detection for a part of the day are named as assumed: files print less light than such hours give. The house carries the part of its floor area in that of all zones of the project |
 
-The blockers are those of `importRseeSummer` and: `PERMIT_DATE`, `LATER_ENVELOPE` (a permit from May 2026), `AIR_CONDITIONED` (cooling other than by such units), `HEATING_SYSTEM`, `HEATING_EMITTERS`, `HEATING_CIRCUIT`, `HEATING_PROGRAMME`, `HEAT_PUMP_VALUES`, `WATER_HEATER_VALUES`, `EXTRACTED_AIR_UNITS`, `EXTRACTED_AIR_SHARED`, `TANK_CONTROL`, `HOT_WATER_NETWORK`, `ELECTRICITY_PRODUCTION`, `SHARED_SERVICES`, `CAR_PARK_VALUES`, `PROJECT_AREAS` and `EQUIPMENT_VALUES`.
+The blockers are those of `importRseeSummer` and: `PERMIT_DATE`, `LATER_ENVELOPE` (a permit from May 2026), `AIR_CONDITIONED` (cooling other than by such units), `HEATING_SYSTEM`, `HEATING_EMITTERS`, `HEATING_CIRCUIT`, `HEATING_PROGRAMME`, `HEAT_PUMP_VALUES`, `WATER_HEATER_VALUES`, `EXTRACTED_AIR_UNITS`, `EXTRACTED_AIR_SHARED`, `TANK_CONTROL`, `HOT_WATER_NETWORK`, `ELECTRICITY_PRODUCTION`, `SHARED_SERVICES`, `LIFT_VALUES`, `CAR_PARK_VALUES`, `PROJECT_AREAS` and `EQUIPMENT_VALUES`.
 
-**What the project shares.** The method spreads the light and the fans of a car park over every zone of the project by floor area. The file must therefore give the use and the area of each zone, also of the buildings which are not imported. When one is missing, every house of the project gets the blocker `PROJECT_AREAS`. Lifts and escalators are not calculated: a house in a building with one gets `SHARED_SERVICES`. No real study with a ventilated car park has been set beside the result, and the report says so for such a file.
+**What the project shares.** The method spreads the light and the fans of a car park over every zone of the project by floor area. The file must therefore give the use and the area of each zone, also of the buildings which are not imported. When one is missing, every house of the project gets the blocker `PROJECT_AREAS`. Escalators are not calculated: a building with one gets `SHARED_SERVICES`. No real study with a ventilated car park has been set beside the result, and the report says so for such a file.
 
 ## In the Atelier
 
 **Ouvrir une étude RE2020 · Open an RE2020 study**, behind the arrow beside the houses, says which file to ask for, and offers an example study to who does not have one. The file can also be dropped anywhere on the page. It is read in the browser and is not uploaded. When it holds several importable houses the page asks which one to open. For a row of houses described together, it says how many homes there are and that every figure is that of the whole.
 
-**A block of flats** opens the same way when the import takes it. Beside each figure the page says “Un bâtiment de N logements · A building of N flats”, and that the figure is not that of one flat. Bbio is calculated for the whole building, and so are the kWh of its picture. The temperatures of DH and the kWh of Cep are those of the average flat: the area of the building divided by the number of flats. Its Cep has a share of the light of halls and stairs, and of the car park if the file has one. The ceilings are those of the file. Where the page explains the heating of Cep beside the need of Bbio, that need is brought to one flat. A building that is refused says why in plain words: it is no housing, it has several zones or groups, it is 15 m high or more, or the file does not say how many flats there are or whether air can cross them. The envelope of flats cannot be [written as an RSEE](#write-a-house-as-an-rsee), so the page does not offer it.
+**A block of flats** opens the same way when the import takes it. Beside each figure the page says “Un bâtiment de N logements · A building of N flats”, and that the figure is not that of one flat. Bbio is calculated for the whole building, and so are the kWh of its picture. The temperatures of DH and the kWh of Cep are those of the average flat: the area of the building divided by the number of flats. Its Cep has a share of the light of halls and stairs, and of the car park and the lifts if the file has them. The page draws the lift with the fans and the pumps, and names it there. The ceilings are those of the file. Of [two zones](#two-zones-of-flats) only Bbio is calculated. The page says that it is calculated in two parts. The kWh of its pictures are those of both and the temperatures their mean, by floor area. An hour has the equations of each zone, and no picture of the three temperatures. Where the page explains the heating of Cep beside the need of Bbio, that need is brought to one flat. A building that is refused says why in plain words: it is no housing, it has several groups in a zone or other zones than the two above, its middle is more than 50 m above the ground, or the file does not say how many flats there are or whether air can cross them. The envelope of flats cannot be [written as an RSEE](#write-a-house-as-an-rsee), so the page does not offer it.
 
 **Ce qui a été lu dans l’étude · What was read from the study** comes next, over the page. It says for each of the three figures whether the page can calculate its own, or what is not supported, by the name of the machines that the file describes. Then it asks for what the visitor can supply, and lists what is assumed or calculated otherwise than in the study, each with its value and the figures it touches: four lines in sight, the others and the whole report of the import behind a click. A file with nothing to ask or to report goes straight to its figures. One can go on without an answer, and the same sheet opens again from the page of the study.
 
@@ -260,6 +290,8 @@ The page keeps two sources apart and names each of them:
 - **Our calculation of the same house.** In each tab it stands under the figure of the study, on the same scale. The ceiling is drawn on the bar of the study only. The pictures, the year under them and the calculation behind them are ours, the same as for a house of the Atelier. DH and Cep use the equipment that [the import](#import-the-installation-for-cep) could read. When it cannot be calculated, the tab keeps the figures of the study and says precisely what is missing, without a picture of anything else.
 
 **Pourquoi deux Bbio ? · Why two Bbio figures?**, and the same for DH and Cep, gives the reasons for a difference: the weather year, what was read otherwise, and an independent calculation with [known differences](validation.md). Neither figure checks the other. With the Atelier's built-in weather the page says that they are not to be compared yet. With a file of the visitor it says, on the condition that this is the conventional year of the zone, either that a difference is a difference between the two calculations, or how many things are computed differently.
+
+**Avec une autre hypothèse · With another assumption**, under those reasons, gives our figure once more under [our own hypotheses](comfort-comparison.md), beside the published one. For Bbio, air can then move between the storeys of a home. It is not offered where every zone is lower than 3 m, because nothing would change. For DH these are the two rules for the sun on walls and thermal bridges. They are the ones that explain most in [the studies compared](validation.md#air-between-storeys). The page does not say whether the figure comes nearer to that of the study. It is calculated when that part is opened. There is none for Cep.
 
 The file holds surfaces and no plan. The house is therefore drawn unfolded: roof, four walls with their windows, and floor, with every area to scale. A wall goes to the nearest of four sides, which follow the direction of most walls. The proportions of a wall and the place of a window are not known. A door or window to an unheated space counts as wall, as in the heat budget, and the table gives its area. The table beside the picture gives areas and mean U-values next to those of the example house. In the heat picture a symbol stands for the house, or for the block of flats. It is the same for every house and for every block, and shows no size, side, number of storeys or of windows.
 
@@ -310,7 +342,7 @@ node benchmarks/rsee.js path/to/weather path/to/study.xml path/to/case-directory
 
 For ordinary houses without automatic shutters the two calculations are close. The importer and its defaults were not adjusted to that comparison. Four causes are isolated, and in each this library follows the printed text:
 
-- **A tall heated zone** loses less air here, because the text gives housing no air transfer between storeys ([#64](https://github.com/bartcortooms/libthbce2020/issues/64)).
+- **A tall heated zone** loses less air here, because the text gives housing no air transfer between storeys ([#64](https://github.com/bartcortooms/libthbce2020/issues/64)). [A comparison](comfort-comparison.md#the-same-for-bbio) shows how much.
 - **A pitched roof** lets more air through here, because the roof pressure column does not follow the slope ([#65](https://github.com/bartcortooms/libthbce2020/issues/65)). It is infiltration, not radiation.
 - **Thermal bridges without an orientation** receive less sun here, so cooling is lower ([#66](https://github.com/bartcortooms/libthbce2020/issues/66)).
 - **Windows stay shut outside the cooling season**, so cooling is higher in spring ([#67](https://github.com/bartcortooms/libthbce2020/issues/67)).
