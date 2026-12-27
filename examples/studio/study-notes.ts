@@ -201,13 +201,22 @@ const lines: Record<string, ((study: OpenedStudy) => Line) | undefined> = {
     L('Débords au-dessus des murs', 'Overhangs over the walls'),
     L('leur ombre n’est pas comptée', 'their shade is not counted')
   ],
-  VENETIAN_BLIND: () => [L('Stores vénitiens', 'Venetian blinds'), L('non comptés', 'not counted')],
+  VENETIAN_BLIND: () => [
+    L('Stores vénitiens automatiques', 'Automatic Venetian blinds'),
+    L(
+      'dans le fichier, mais nous ne les comptons pas encore : le besoin de froid est trop élevé',
+      'in the file, but we do not count them yet: the cooling need is too high'
+    )
+  ],
+  VENETIAN_SLATS: () => [
+    L('Stores vénitiens manuels', 'Venetian blinds worked by hand'),
+    L('non comptés : lames mal décrites ou fenêtre inclinée', 'not counted: slats badly described, or a sloping window')
+  ],
   UNKNOWN_PROTECTION: () => [
     L('Volets de type inconnu', 'Shutters of an unknown type'),
     L('non comptés', 'not counted')
   ],
   SECOND_PROTECTION: () => [L('Second volet ou store', 'Second shutter or blind'), L('non compté', 'not counted')],
-  SLAT_MATRICES: () => [L('Lames des stores', 'Slats of the blinds'), L('non comptées', 'not counted')],
   INITIAL_STATE: () => [
     L('Température de départ, le 1er janvier', 'Temperature at the start, on 1 January'),
     L('murs à 18 °C', 'walls at 18 °C')
@@ -432,8 +441,8 @@ const why: Partial<Record<Code, () => Line>> = {
   PROTECTION: () => [
     L('des volets ou stores non pris en charge', 'shutters or blinds that are not supported'),
     L(
-      'Store vénitien, seconde protection sur une même baie, lames ou type non reconnu : nous ne savons pas les calculer en été.',
-      'A Venetian blind, a second protection on one bay, slats or a type that is not recognised: we cannot calculate them in summer.'
+      'Store vénitien automatique ou aux lames mal décrites, seconde protection sur une même baie ou type non reconnu : nous ne savons pas les calculer en été.',
+      'A Venetian blind that is automatic or whose slats are badly described, a second protection on one bay or a type that is not recognised: we cannot calculate them in summer.'
     )
   ],
   AUTOMATIC_OPENING: () => [

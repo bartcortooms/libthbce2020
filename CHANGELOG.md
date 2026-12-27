@@ -48,11 +48,13 @@ Each version says what it changes in **calculated results** and in **declaration
 - **Any whole number of hot-water networks in a study file** is read, and multiplies the entered length. Only one, or one for each home, was read before. (AMB-194)
 - **The code 2 for the annual inertia in a study file** is read when both capacities are equal, so that its meaning cannot matter. It was refused before. (AMB-209)
 - **Roller blinds worked by hand** are calculated in DH and Cep, also from a study file. Only Bbio was possible before. No result that existed changes. (AMB-210)
+- **Venetian blinds worked by hand in a study file** are read with the tables of their slats, for Bbio, DH and Cep. `importRsee` left them out and said that the tables were not in the file. The cooling need of such a study goes down. (AMB-211)
 
 ### Declarations and interface
 
 - `hydraulic.homeFlows` on the circuit of radiators gives homes with unequal parts of the floor their own share of the water. `importRseeSummer` and `importRseeEnergy` have a new note, `ANNUAL_INERTIA_CODE`. It also covers the sequential classes that add nothing to the daily capacity.
 - `importRseeSummer` and `importRseeEnergy` have two new notes, `SEQUENTIAL_AREA` and `SEQUENTIAL_STORAGE_IDLE`, for a class of sequential inertia with another exchange area than the Th-Bat rules give it. Results do not change.
+- `importRsee` has a new line, `VENETIAN_BLINDS`, for Venetian blinds that it reads, and `VENETIAN_SLATS` for manual ones whose slats it cannot use. `VENETIAN_BLIND` is now for automatic ones only. They are still left out, and the note says that cooling then comes out too high. `SLAT_MATRICES` is gone.
 - `importRseeSummer` no longer has the blocker `MANUAL_ROLLER_BLIND`.
 - `importRsee` refuses an opening height outside 0 to 15 m. It gave a declaration that no calculation accepted.
 - `installedUses.occupantMobility` can be `LIFTS`, with the lifts in `installedUses.lifts`. The hourly and annual results have `lifts.liftsWh`. `importRseeEnergy` has a new note, `LIFTS`, and a new blocker, `LIFT_VALUES`. `SHARED_SERVICES` is now for escalators.

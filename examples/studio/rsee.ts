@@ -76,6 +76,8 @@ const french: Record<string, ((building: Building) => string) | undefined> = {
     'Baies : surface, orientation, inclinaison, U (annexe III, éq. 207 entre 30° et 60°), facteurs solaires d’hiver et d’été, transmission lumineuse, part ouvrable et classe de bruit.',
   PROTECTIONS: () =>
     'Volets et stores enroulables : U fermé, facteurs solaires, transmission lumineuse et classe de passage d’air.',
+  VENETIAN_BLINDS: () =>
+    'Stores vénitiens manuels : U fermé, classe de passage d’air, et facteurs solaires et lumineux des lames à 45° pour le Bbio et le Cep, et fermées pour le DH (annexe III, § 5.10.3.6.2).',
   AUTOMATIC_PROTECTIONS: () =>
     'Gestion automatique des volets et stores enroulables : type d’horloge, détecteur de présence de la dérogation manuelle et réglages de l’automate, avec la matrice de fermeture conventionnelle (annexe III, figure 44).',
   NEAR_MASKS: () => 'Débords et joues des baies.',
@@ -128,11 +130,12 @@ const french: Record<string, ((building: Building) => string) | undefined> = {
   FAR_VERTICAL_MASK: () =>
     'Masques lointains verticaux (un bâtiment en vis-à-vis, par sa distance et sa hauteur). Ces parois reçoivent plus de soleil.',
   VENETIAN_BLIND: () =>
-    'Stores vénitiens : l’optique des lames n’est pas dans le fichier. Ces baies sont portées sans protection.',
+    'Stores vénitiens automatiques. Ils sont dans le fichier, avec leurs lames, mais nous ne calculons pas encore leur commande. Nous les laissons de côté : ces fenêtres n’ont pas de store et plus de soleil entre. Le besoin de froid est donc trop élevé.',
+  VENETIAN_SLATS: () =>
+    'Stores vénitiens manuels dont les tableaux de lames manquent, sont vides ou impossibles, ou sur une baie non verticale, où la méthode n’a pas de tel store (annexe III, p. 234). Ces baies sont portées sans protection.',
   UNKNOWN_PROTECTION: () =>
     'Protections mobiles de type ou de classe de passage d’air non reconnus. Ces baies sont portées sans protection.',
   SECOND_PROTECTION: () => 'Seconde protection mobile sur une même baie.',
-  SLAT_MATRICES: () => 'Matrices solaires et lumineuses des lames de stores vénitiens.',
   EQUIPMENT: () =>
     'Tous les équipements : générateurs, distribution, émetteurs, eau chaude, caissons et conduits de ventilation, photovoltaïque, ascenseurs, parkings. Le Bbio se calcule avec la ventilation et l’émetteur conventionnels de la méthode (annexe III, § 6.1.3 et § 8.1.3.1.1). Ce qui sert au DH et au Cep est lu à part.',
   ARTIFICIAL_LIGHTING: () => 'Les fiches d’éclairage : Th-B utilise l’éclairage conventionnel du logement.',
