@@ -38,7 +38,7 @@ console.log(report.fileResults?.bbio, result.bbio.value)
 | `UNSUPPORTED_VERSION` | Not an RE2020 engine input, for example an RT2012 study |
 | `CHOOSE_A_BUILDING` | Several buildings and no `building` option |
 | `NOT_A_HOUSE` | Another use than housing |
-| `SEVERAL_ZONES`, `SEVERAL_GROUPS` | More than one zone, other than [two zones of flats](#two-zones-of-flats), or two zones of which one has [several groups](#several-groups-in-one-zone) |
+| `SEVERAL_ZONES` | More than one zone, other than [two zones of flats](#two-zones-of-flats) |
 | `UNSUPPORTED_ELEMENT` | A solarised buffer space, an overseas department, a zone with its middle more than 50 m above the ground that air can cross, or an unknown surface type |
 
 **A row of houses** is often written as one zone with several dwellings, in one group or in several. It is imported as a whole: the results are those of all the homes together, and one home cannot be taken out of it. The number of homes stands in `report.building.dwellings`. It sets the occupancy, with their mean area (Annexe III Eq. 32).
@@ -61,7 +61,7 @@ A group is a part of the building with its own temperatures. A zone can have sev
 
 ### Two zones of flats
 
-A building with flats that air crosses and flats that it does not is described as two zones. `importRsee` takes them when each has one group. The declaration then has two `zones`, and Bbio adds the needs of both over the whole living area, because nothing in Th-B joins two zones ([AMB-197](choices-envelope.md)). `needsOutputs.zones` of the result has each zone apart. `fileResults` has the Bbio and the ceiling of the whole building, and no loss coefficients, which the file prints for each zone.
+A building with flats that air crosses and flats that it does not is described as two zones. `importRsee` takes them. The declaration then has two `zones`, and Bbio adds the needs of both over the whole living area, because nothing in Th-B joins two zones ([AMB-197](choices-envelope.md)). `needsOutputs.zones` of the result has each zone apart. Each zone can have [several groups](#several-groups-in-one-zone). `bbio.sharedZoneBbio` is then a list with an entry for each such zone, and `bbio.initialHumidity` holds the groups of the other zone. `fileResults` has the Bbio and the ceiling of the whole building, and no loss coefficients, which the file prints for each zone.
 
 Two zones that air crosses in the same way are refused. One study cannot hold two DH, so `importRseeSummer` and `importRseeEnergy` give no declaration for two zones, with the blocker `TWO_ZONES`. `importRseeZones` reads each zone with its equipment, as if it were a building of its own. Its result has the `envelope` of the building, and in `zones` what `importRseeEnergy` gives for one building: the study for DH in `summer.declaration`, the study with the real installation in `declaration`, and the notes and blockers of that zone. `simulateZones` calculates them together ([AMB-206](choices-envelope.md)):
 
