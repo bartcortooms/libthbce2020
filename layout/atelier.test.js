@@ -995,7 +995,10 @@ describe('The visitor’s own weather', () => {
   })
 })
 
-/** What the page of December 2026 wrote in a browser, in files and in links, with the figures that it showed for them. */
+/**
+ * What the page of December 2026 wrote in a browser, in files and in links, with the figures that it showed for them.
+ * The figures were taken again for AMB-217: windows open over 1 °C.
+ */
 const earlier = JSON.parse(await readFile(new URL('../tests/old-page.json', import.meta.url), 'utf8'))
 /** Opens the page in a browser that holds this already. */
 async function comeBack(size, stored, language = 'fr') {
@@ -3466,7 +3469,7 @@ describe('On a low screen', () => {
       await page.locator('[data-key="undo-wall"]').click()
       await calculated(page)
       expect(await page.locator('.changes li').count()).toBe(1)
-      const start = '46,8'
+      const start = '47,1'
       await page.locator('[data-key="undo-glass"]').click()
       await calculated(page)
       expect(await page.locator('.changes').count()).toBe(0)
@@ -4938,7 +4941,7 @@ describe('The year adding up', () => {
           .locator('.sumParts [data-tone="cooling"]')
           .evaluate(node => node.getBoundingClientRect().width)
         expect(cold).toBe(0)
-        expect(await page.locator('.sum > p').innerText()).toMatch(/^Du 1er janvier au .+ sur 46,8/)
+        expect(await page.locator('.sum > p').innerText()).toMatch(/^Du 1er janvier au .+ sur 47,1/)
         expect(await page.locator('#tab-bbio .standing').innerText()).toMatch(/^au \d+/)
         await page.waitForTimeout(900)
         const { picture, strip, bottom } = await page.evaluate(() => ({
