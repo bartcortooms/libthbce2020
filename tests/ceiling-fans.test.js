@@ -1,8 +1,8 @@
 // Ceiling fans in several rooms (Annexe III §8.32, AMB-106).
 import { describe, expect, it } from 'vitest'
 import {
-  compile, compileDeclaration, compileShape, declaration, exampleAttic, exampleCombi, exampleDrawing, exampleFloorCet, exampleFloorCooling, exampleGasWater, exampleHouse, exampleLogs, examplePitched,
-  exampleShading, exampleVariableFlow, simulate, siteOf, teachingClimate, tryCompile
+  bbioProfileOf, closestToOfficialResults, compile, compileDeclaration, compileShape, declaration, exampleAttic, exampleCombi, exampleDrawing, exampleFloorCet, exampleFloorCooling, exampleGasWater, exampleHouse, exampleLogs, examplePitched,
+  exampleShading, exampleShell, exampleVariableFlow, simulate, siteOf, teachingClimate, tryCompile, withComfortProfile
 } from '../dist/index.js'
 import { refusal as unavailable } from '../examples/studio/equipment.ts'
 import { declare, defaults } from '../examples/studio/model.ts'
@@ -247,5 +247,36 @@ describe('the fans of flats (AMB-229)', () => {
       expect(found.status).toBe('unsupported')
       expect(found.reasons[0].message).toMatch(message)
     }
+  })
+})
+
+describe('the closest calculation to official results', () => {
+  const run = study => simulate(study, { indicators: ['bbio', 'dh'], hours: 'all' })
+  const prepared = input => compile(input, climateOf(input))
+
+  it('starts fans at the same temperature after hot days, and names every rule', async () => {
+    const input = withFans(exampleHouse('electric'), { ceilingFan: single }), study = prepared(input)
+    const windowsOnly = withComfortProfile(study, 'hypotheses:opaque-sun+bridge-sun+windows')
+    const [before, closest] = await Promise.all([windowsOnly, closestToOfficialResults(study)].map(run))
+    expect(closest.dh.detail.calculationBasis.rules.map(rule => rule.id)).toEqual(
+      ['OPAQUE_WINTER_FACTOR', 'BRIDGE_HORIZONTAL_SUN', 'WINDOWS_AT_SETPOINT', 'WINDOWS_FOLLOW_NIGHT', 'FANS_AT_SETPOINT'])
+    expect(closest.bbio.detail.comparison.rules.map(rule => rule.id)).toEqual(['WINDOWS_ALL_YEAR', 'BRIDGE_HORIZONTAL_SUN', 'AIR_BETWEEN_STOREYS'])
+    // Eq. 1646 with a setpoint of 26 °C: a fan that was off starts at 27 °C, and with the published rule 1 °C above the limit of the day.
+    const on = report => report.hours.comfort.map(hour => hour.correctedComfortC > hour.rawComfortC + 1e-6)
+    const starts = report => on(report).filter((now, i, all) => now && !all[i - 1])
+    expect(starts(closest).length).toBeGreaterThan(starts(before).length)
+    expect(closest.dh.value).toBeLessThan(before.dh.value)
+  }, 60000)
+
+  it('changes nothing for a house without fans beside the rules for sun and windows', async () => {
+    const study = prepared(exampleHouse('electric'))
+    const [before, closest] = await Promise.all([withComfortProfile(study, 'hypotheses:opaque-sun+bridge-sun+windows'), closestToOfficialResults(study)]
+      .map(each => simulate(each, { indicators: ['dh'] })))
+    expect(closest.dh.value).toBe(before.dh.value)
+  }, 60000)
+
+  it('changes the Bbio alone where there is no equipment', async () => {
+    const report = await simulate(closestToOfficialResults(prepared(exampleShell())), { indicators: ['bbio'] })
+    expect(bbioProfileOf(report)).toBe('hypotheses:windows-all-year+bridge-sun+air-between-storeys')
   })
 })

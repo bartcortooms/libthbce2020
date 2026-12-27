@@ -1,0 +1,62 @@
+# Where official results differ from the text
+
+The calculation of this library follows the published text. In some places the results in real study files, which certified software wrote, point to another rule. This page lists those places. It says what the text says, what the results suggest, and how sure we are.
+
+**These are our conclusions from results.** We have not seen the code of the official engine. A difference can be a mistake there, a choice that was made on purpose and never reached the text, or a passage that we read wrongly. Results alone cannot tell which.
+
+## The rules with the most support
+
+| Subject | The text, and this library | What official results suggest | How sure | Effect on our example house |
+| --- | --- | --- | --- | --- |
+| Air between the storeys of a home. §5.6.3.1.4, Eq. 138 | None, however tall the zone | Some, from about 3 m of zone height | High. It explains nearly all of the difference in heating of the Bbio | None: it has one storey. In 47 real buildings our heating was 1 to 19 % too low |
+| Windows opened by hand, Bbio. §5.13.3.1.2, Eq. 244 | Only on days in the cooling season | All year | High | Bbio 2.6 points lower |
+| Sun on thermal bridges without an orientation. §5.18.3, Eq. 298 | Spread over four vertical directions | As on a horizontal surface | High | Bbio 2.4 points higher, DH 4 % higher |
+| Sun on walls and roof, DH. §5.17.3.3, Eqs. 289–292 | Summer solar factor in the adaptive comfort period | Winter solar factor all year | High | DH 7 % lower |
+| Windows opened by hand, DH. §5.13.3.1, Eqs. 242 and 243 | They open at a higher temperature after hot days. At night they keep their position | The same temperature all summer, also at night | Medium. Most studies come closer, one block of flats moves away | DH 0.5 % higher. In other homes it can be lower |
+| Ceiling fans, DH. §8.32.3.2.4, Eqs. 1646 and 1647 | They start at a higher temperature after hot days | The same temperature all summer | Medium. It fits well, in one building | DH 4 % lower, with one fan |
+
+The last two look alike. In both, the comfort limit that rises after hot days seems to be used to count the discomfort and not to control the equipment.
+
+The effects are for the electric example house with the teaching climate. They do not add up exactly.
+
+[Validation](validation.md#known-differences-from-the-regulatory-engine) has the full list, with smaller differences and those where we see that results differ and do not know the rule, such as solar panels and small shared heat pumps.
+
+## Calculate with these rules
+
+`closestToOfficialResults(study)` gives the same study with all six rules. The published method stays the default.
+
+```js
+import { closestToOfficialResults, compile, exampleHouse, simulate, siteOf, teachingClimate } from 'libthbce2020'
+
+const house = exampleHouse('electric')
+const study = compile(house, teachingClimate(siteOf(house)))
+const published = await simulate(study)
+const closest = await simulate(closestToOfficialResults(study))
+```
+
+- **Bbio** takes the first three rules and **DH** the last four, so the bridges are in both. The report names every rule it used.
+- **Cep** changes only through the cooling that a high DH adds. The year of the equipment follows the text. Air between storeys would raise its heating, but in [a trial](validation.md#air-between-storeys) that did not bring Cep closer.
+- It is an estimate, and never proof of compliance.
+- It is made of [the comparison profiles](comfort-comparison.md) and refuses what they refuse, such as vegetated walls.
+
+## How close it comes
+
+### Bbio
+
+We compared 59 buildings of 20 studies with their files on 27 December 2026. The [studies kept aside](validation.md#studies-kept-aside) are not among them. Several editions of one building count more than once.
+
+| 34 buildings of 15 studies | Within 1 % | Within 2 % | Within 5 % |
+| --- | ---: | ---: | ---: |
+| Published | 4 | 10 | 20 |
+| Air between storeys alone | 10 | 23 | 30 |
+| All three rules | 27 | 27 | 30 |
+
+Seven of these buildings, of five studies, came after the rules were written down. All seven are within 0.6 % with the three rules, and two of them are within 2 % as published.
+
+**It does not work where a file leaves out the settings of automatic shutters.** These are the other 25 buildings, of five studies. The import then calculates the shutters as if people worked them. With the three rules Bbio is 5 to 14 % too high in all of them. As published, three are within 2 %, because two differences partly cancel out.
+
+### DH
+
+With the rules for the sun and for windows, 18 of 27 values are within 3 % of their file and 23 within 5 %. As published these are 4 and 9. [Validation](validation.md#summer-comfort) has the details, and [the block of flats](validation.md#a-block-of-flats-predicted-first) with ceiling fans.
+
+Many of these studies helped to find the rules, so the counts for DH show how well the rules describe them and not how well they predict another study. The next new studies can test that: the prediction is made with these rules before their results are read.

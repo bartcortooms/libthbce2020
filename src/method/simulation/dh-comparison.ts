@@ -60,6 +60,13 @@ const hypotheses = {
     published: 'The figure holds in the hours 8 to 22. The library then keeps the last position until the morning (AMB-042).',
     source: 'Annexe III §5.13.3.1, figure 62',
     appliesTo: 'Windows that open'
+  },
+  FANS_AT_SETPOINT: {
+    id: 'FANS_AT_SETPOINT', status: 'OWN_HYPOTHESIS',
+    changes: 'The temperatures at which a ceiling fan starts, speeds up and stops stay those of the cooling setpoint, also after hot days.',
+    published: 'They rise with the comfort limit, by what it is above the cooling setpoint.',
+    source: 'Annexe III §8.32.3.2.4, equations 1646 and 1647',
+    appliesTo: 'Ceiling fans worked by hand or by a thermostat'
   }
 } as const;
 
@@ -88,12 +95,16 @@ const rulesByProfile = {
   'hypotheses:air-between-storeys': [hypotheses.AIR_BETWEEN_STOREYS],
   'hypotheses:opaque-sun+bridge-sun+air-between-storeys': [...solar, hypotheses.AIR_BETWEEN_STOREYS],
   'hypotheses:windows': windows,
-  'hypotheses:opaque-sun+bridge-sun+windows': [...solar, ...windows]
+  'hypotheses:opaque-sun+bridge-sun+windows': [...solar, ...windows],
+  'hypotheses:opaque-sun+bridge-sun+windows+fans': [...solar, ...windows, hypotheses.FANS_AT_SETPOINT]
 } as const satisfies Record<string, readonly ComfortHypothesis[]>;
 
 /** A comparison has the same physical declarations and weather as the published run. */
 export type DhComparisonProfile = keyof typeof rulesByProfile;
 export type ComfortProfile = 'published' | DhComparisonProfile;
+
+/** The rules that bring DH closest to the study files compared: see docs/validation.md. */
+export const CLOSEST_COMFORT_PROFILE = 'hypotheses:opaque-sun+bridge-sun+windows+fans' satisfies DhComparisonProfile;
 
 export const ALL_HYPOTHESES = 'hypotheses:opaque-sun+bridge-sun+vent-air+tank-room' satisfies DhComparisonProfile;
 

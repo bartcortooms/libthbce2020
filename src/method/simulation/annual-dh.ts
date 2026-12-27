@@ -928,6 +928,7 @@ function* residentialDhYear<S extends DhExtractionStartupState, V extends { pres
   const oneHome = isOneHome(actualZone);
   // Only the profile with every hypothesis varies mechanical masses and CET tank ambient.
   const allHypotheses = comfortProfile === ALL_HYPOTHESES;
+  const fansAtSetpoint = usesDhRule(comfortProfile, 'FANS_AT_SETPOINT');
   if (allHypotheses) {
     if (actualZone.usage !== UsageType.SINGLE_FAMILY_HOUSE || system.usage !== 'INDIVIDUAL_HOUSE') {
       throw new Error('The comfortProfile with every hypothesis requires an individual house. Collective housing is unsupported.');
@@ -1820,7 +1821,7 @@ function* residentialDhYear<S extends DhExtractionStartupState, V extends { pres
         adaptivePeriod: forcing.control.adaptivePeriod, zoneOccupied: forcing.control.zoneOccupied,
         legalHour: scenarioTime(iteration).hourOfDay,
         occupiedCoolingSetpoint: forcing.control.occupiedCoolingSetpointKelvin,
-        rawComfortLimit: forcing.control.rawComfortTemperatureKelvin,
+        rawComfortLimit: fansAtSetpoint ? forcing.control.occupiedCoolingSetpointKelvin : forcing.control.rawComfortTemperatureKelvin,
         previousEndpoint: { groupId: group.id, endHour: iteration, operativeTemperature: previousOperative,
           airTemperature: state.air, radiantTemperature: radiant }, previousState: previousFanState });
       ceilingFan = { ...produced, rawComfortTemperature: forcing.control.rawComfortTemperatureKelvin,
@@ -1835,7 +1836,7 @@ function* residentialDhYear<S extends DhExtractionStartupState, V extends { pres
       const produced = fanEnsemble.evaluate({ endHour: iteration + 1, groupId: group.id,
         adaptivePeriod: forcing.control.adaptivePeriod, zoneOccupied: forcing.control.zoneOccupied,
         legalHour: scenarioTime(iteration).hourOfDay, occupiedCoolingSetpoint: forcing.control.occupiedCoolingSetpointKelvin,
-        rawComfortLimit: forcing.control.rawComfortTemperatureKelvin, previousState: previousEnsembleState,
+        rawComfortLimit: fansAtSetpoint ? forcing.control.occupiedCoolingSetpointKelvin : forcing.control.rawComfortTemperatureKelvin, previousState: previousEnsembleState,
         previousEndpoint: { groupId: group.id, endHour: iteration, operativeTemperature: previousOperative,
           airTemperature: state.air, radiantTemperature: radiant } });
       ceilingFanEnsemble = { ...produced, injectedTypeHeat: previousEnsembleHeat,

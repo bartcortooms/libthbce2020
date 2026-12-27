@@ -44,12 +44,16 @@ const rulesByProfile = {
   'hypotheses:windows-all-year': [windowsAllYear],
   'hypotheses:bridge-sun': [bridgeHorizontalSun],
   'hypotheses:windows-all-year+bridge-sun': [windowsAllYear, bridgeHorizontalSun],
-  'hypotheses:air-between-storeys': [airBetweenStoreys]
+  'hypotheses:air-between-storeys': [airBetweenStoreys],
+  'hypotheses:windows-all-year+bridge-sun+air-between-storeys': [windowsAllYear, bridgeHorizontalSun, airBetweenStoreys]
 } as const satisfies Record<string, readonly BbioHypothesis[]>;
 
 /** A comparison has the same physical declarations and weather as the published run. */
 export type BbioComparisonProfile = keyof typeof rulesByProfile;
 export type BbioProfile = 'published' | BbioComparisonProfile;
+
+/** The rules that bring Bbio closest to the study files compared: see docs/validation.md. */
+export const CLOSEST_BBIO_PROFILE = 'hypotheses:windows-all-year+bridge-sun+air-between-storeys' satisfies BbioComparisonProfile;
 
 /** What a comparison reports beside its result. A published run has none. */
 export interface BbioComparisonBasis {
