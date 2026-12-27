@@ -4,7 +4,7 @@ import { URL } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { AIR_AIR_HEATING_MATRIX } from '../dist/method/core/generation/air-to-air-heat-pump.js'
 import { AIR_WATER_HEATING_MATRIX } from '../dist/method/core/generation/air-water-heat-pump.js'
-import { ECS_AIR_C, ECS_EXTRACTED_AIR_C, ECS_WATER_C, prepareAirWaterEcsMatrix, prepareExtractedAirEcsMatrix } from '../dist/method/core/generation/air-water-ecs-matrix.js'
+import { ECS_AIR_C, ECS_EXTRACTED_AIR_C, ECS_WATER_C, completeAirWaterEcsMatrix, prepareAirWaterEcsMatrix, prepareExtractedAirEcsMatrix } from '../dist/method/core/generation/air-water-ecs-matrix.js'
 import { prepareAirWaterHeatingMatrix, prepareHeatingMatrix } from '../dist/method/core/generation/heating-thermodynamic-matrix.js'
 
 const { absolute, cases } = JSON.parse(readFileSync(new URL('../spec/vectors/heat-pump-performance-table.json', import.meta.url), 'utf8'))
@@ -14,6 +14,9 @@ const FIRST_WATER = [32.5, 42.5, 51, 23.5, 60]
 const FIRST_AIR = [7, -7, 2, 20, -15]
 // The rooms of Tableau 153.
 const FIRST_ROOM = [20, 15, 25, 10, 5]
+// Tableau 177, for hot water.
+const FIRST_TAP = [45, 35, 25, 55, 15, 65, 5]
+const FIRST_TAP_AIR = [7, 2, 20, -7, 35]
 const LARGE = 100
 
 const AXES = {
@@ -33,12 +36,11 @@ const isFull = g => g.M_aval === g.theta_aval.length && g.M_amont === 5
 const isHeating = g => g.Sys_Thermo.startsWith('heating')
 const provenance = { source: 'invented', basis: 'invented' }
 
-/** What the library can take: the whole table or the pivot alone, and any printed selection for heating. On extracted air it takes the pivot only. */
+/** What the library can take: the whole table, the pivot alone, or any printed selection. On extracted air it takes the pivot only. */
 function isKnown (g) {
   if (!(g.Sys_Thermo in AXES)) return false
   if (g.Sys_Thermo === 'dhw-extract') return g.Statut_donnees === 'none'
-  if (g.Statut_donnees === 'none' || isFull(g) || isHeating(g)) return true
-  return g.Sys_Thermo === 'dhw-outdoor' && g.M_aval === 1 && g.M_amont === 1
+  return true
 }
 
 /** The library has the heat at the pivot as an input. Here it is the one the specification finds. */
@@ -59,7 +61,12 @@ function tablesOf (g, heat) {
     return prepareHeating(g, { [matrix.upstreamAxisKey]: upstream, [matrix.downstreamAxisKey]: downstream, ...full })
   }
   if (g.Sys_Thermo === 'dhw-outdoor') {
-    const { cop, absorbedPowerW, performanceStatus } = cells(g, [45], [7], upstream)
+    const rows = downstream.filter(t => FIRST_TAP.slice(0, g.M_aval).includes(t)), columns = upstream.filter(t => FIRST_TAP_AIR.slice(0, g.M_amont).includes(t))
+    const measured = cells(g, rows, columns, upstream), { cop, absorbedPowerW, performanceStatus } = measured
+    if (g.M_aval !== 1 || g.M_amont !== 1) {
+      return completeAirWaterEcsMatrix({ kind: 'AIR_OUTDOOR_WATER_ECS', service: 'ECS', limits: { selector: 'NONE' },
+        performance: { kind: 'MEASURED_CELLS', airTemperaturesC: columns, downstreamWaterTemperaturesC: rows, ...measured } }, 'spec')
+    }
     return prepareWater({ performance: { kind: 'MEASURED_PIVOT', status: performanceStatus[0][0], copPivot: cop[0][0], absorbedPowerPivotW: absorbedPowerW[0][0] } })
   }
   // The library wants the chosen rows and columns in the order of the table.
