@@ -52,7 +52,7 @@ Look for `REQ-xxx` in the relevant module to see the physical operands, units an
 | Subject | Treatment in the library |
 | --- | --- |
 | Boiler standby | The default standby loss of a condensing boiler uses the documented [2012 correlation](gas-water.md). The printed 2020 expression (Eq. 1074) gives implausible losses. Measured values are required outside the selected scope. |
-| Restart of a heat pump | The heat and the electricity of a restart remain in the total, also those of an electric backup (AMB-081). |
+| Restart of a heat pump | A second heater behind it rests, as the text says. A heat pump that heats alone works, and its heat and electricity count (AMB-081). |
 | Boiler for heating and hot water | Each hour at rest counts once (AMB-098). The efficiency is at most 100 % of the higher heating value (AMB-100). |
 | Pump of a ground source | The share of heating in its electricity is printed as that of cooling (AMB-135). |
 | Floor cooled with the ground | Slips in units, signs and names of §8.31 are corrected by the balance of heat, and the set temperature is 26 °C, not the 28 °C of p. 978 (AMB-138). |

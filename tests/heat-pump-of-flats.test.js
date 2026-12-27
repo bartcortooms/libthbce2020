@@ -5,6 +5,7 @@ import { calculateSharedAirWaterHeatPumpHour, prepareSharedAirWaterHeatPump, sam
 import { homesOnHeatPumpIssue, prepareHomesOnHeatPump } from '../dist/method/simulation/homes-on-heat-pump.js'
 import { prepareResidentialSharedHpStorageHour } from '../dist/method/simulation/residential-shared-hp-storage-hour.js'
 import { calculateSharedBoilersHour, partOfBoilerHour, prepareSharedNaturalGasCondensingBoiler } from '../dist/method/core/generation/shared-natural-gas-condensing-boiler.js'
+import { residentialThCScenario } from '../dist/method/simulation/thc-hourly-controls.js'
 import { addBoilerBehind, flatsOf } from './flats-fixture.js'
 import { tankByHand } from './tank-by-hand.js'
 
@@ -60,6 +61,26 @@ describe('equal flats', () => {
   it('may leave out the start of the tanks, which the method gives', async () => {
     const [given, left] = [await simulate(flats()), await simulate(flats(pump => { delete pump.start.thc.connected.storage }))]
     expect([left.dh.value, left.cep.value]).toEqual([given.dh.value, given.cep.value])
+  }, 60000)
+})
+
+describe('the electric backup of the rooms', () => {
+  it('rests while the heating restarts, and is asked for the missing heat in the next hour (p. 670)', async () => {
+    const { hours } = await simulate(flats(pump => { withBackups(pump); delete pump.start.thc.connected.storage }), { hours: 'all' })
+    const wrong = [], seen = { rests: 0, works: 0 }
+    for (const [i, { heatingAuthorized, heatingTargetC, airWater, services: { heating } }] of hours.energy.entries()) {
+      const missing = airWater.remainingWh, given = heating.suppliedWh - airWater.suppliedWh
+      if (!heatingAuthorized || missing < 1e-6) continue
+      // Nobody is home, and the comfort temperature is asked all the same.
+      const restarts = heatingTargetC > residentialThCScenario(i).heating + 2.5
+      if (Math.abs(given - (restarts ? 0 : Math.min(missing, 2000))) > 1e-6 || Math.abs(heating.remainingWh - (missing - given)) > 1e-6) wrong.push(i)
+      const next = hours.energy[i + 1]
+      if (restarts && Math.abs(next.services.heating.requestedWh - next.services.heating.freshWh - missing) > 1e-6) wrong.push(i)
+      seen[restarts ? 'rests' : 'works']++
+    }
+    expect(wrong).toEqual([])
+    expect(seen.rests).toBeGreaterThan(20)
+    expect(seen.works).toBeGreaterThan(100)
   }, 60000)
 })
 

@@ -26,7 +26,7 @@ export interface SharedHpHeatingDemand {
   readonly endHour: number;
   readonly requiredHpEmitterTypology: 1 | 2 | 3;
   readonly heating: { readonly meanTemperatures: { readonly air: Kelvin } };
-  readonly network: { readonly generationFreshRequest: WattHours };
+  readonly network: { readonly generationFreshRequest: WattHours; readonly relaunch: boolean };
   readonly temperature: { readonly operatingWaterC: Celsius };
   readonly requestedHeatingIncludingCarry: WattHours;
   readonly distributionAuxiliaryElectricity: WattHours;
@@ -247,13 +247,15 @@ export function prepareResidentialSharedHpStorageHour(system: ResidentialSharedH
         service: 'HEATING', requestedEnergyIncludingCarry: asked.heatingWh,
         operatingWaterC: heatingOperatingWaterC, authorized: plantHeats },
     });
+    // P. 670: while the heating of a group restarts, the second heater rests for the rooms, and what is missing is asked again (AMB-081).
+    const restarting = input.heatingDemand.network.relaunch || beside?.other.relaunch === true;
     // REQ-093 ETAPE 4 (A:23818–23874): the tank sub-assembly and the heat pump (capacity 1 − R_fonct_ecs) above,
     // then the backup on the heat pump's remainder. Eq1034: only the last generator's Q_rest is carried.
     const wholeBackup = backup === undefined ? undefined : calculateSharedHpJouleHeatingBackupHour(backup, {
       endHour: input.endHour, heatPumpRemainder: wholeMachine.heating.remainingEnergy,
-      heatingAuthorized: plantHeats });
+      heatingAuthorized: plantHeats, restarting });
     const boilerHour = boiler?.hour({ endHour: input.endHour, previous: input.previous.boiler, ambient, heatingEnabled: plantHeats,
-      heatingLeftWh: wholeMachine.heating.remainingEnergy, heatingWaterC: heatingOperatingWaterC });
+      heatingLeftWh: restarting ? 0 : wholeMachine.heating.remainingEnergy, heatingWaterC: heatingOperatingWaterC });
     // Dividing by the number of tanks may not leave a tank a rounding short of what it asked.
     const charge = wholeMachine.ecs.remainingEnergy > 0 ? wattHours(Math.min(wholeMachine.ecs.suppliedEnergy / tanks, plan.currentControllerChargeRequest)) : plan.currentControllerChargeRequest;
     const wholeTank = tanks === 1 ? storage.finishHour(plan, wholeMachine.ecs.suppliedEnergy, wholeMachine.ecs.remainingEnergy, boilerHour?.heatOfTank)
@@ -266,9 +268,9 @@ export function prepareResidentialSharedHpStorageHour(system: ResidentialSharedH
     const second = heatingBackup ?? (gas === undefined ? undefined : { ...gas.generation.heating, consumedEnergy: gas.generation.heating.auxiliaryEnergy });
     const heatingSupplied = second === undefined ? machine.heating.suppliedEnergy
       : wattHours(machine.heating.suppliedEnergy + second.suppliedEnergy);
-    const heatingCarry = second === undefined ? machine.heating.remainingEnergy : second.remainingEnergy;
+    const heatingCarry = second === undefined || restarting ? machine.heating.remainingEnergy : second.remainingEnergy;
     // ✅ Eq1056 / Tableau 113: the generation's Q_cef(1;50) is the sum over its generators.
-    // 🔧 AMB-081: electricity in restart hours counts for the heat pump and for its backup. AMB-227 does the same for gas.
+    // 🔧 AMB-081: electricity of the heat pump counts in restart hours too, also where it is the only heater.
     const heatingElectricity = second === undefined ? machine.heating.consumedEnergy
       : wattHours(machine.heating.consumedEnergy + second.consumedEnergy);
     // The pump of the ground belongs to the machine and is booked with its two services (§8.17.3.7, Eq. 1055).
@@ -281,7 +283,7 @@ export function prepareResidentialSharedHpStorageHour(system: ResidentialSharedH
     const checkpoint: ResidentialSharedHpStorageCheckpoint = Object.freeze({ endHour: input.endHour,
       tank: tank.checkpoint, ...(home === undefined ? {} : { home: home.checkpoint(tank.checkpoint) }),
       ...(beside === undefined || asked.parts === undefined ? {} : { othersCarry: { hotWaterWh: 0, // What is left of the hot water stays with the tanks (Eq. 1953).
-        heatingWh: (wholeBackup ?? gas?.whole.heating ?? wholeMachine.heating).remainingEnergy * (1 - beside.zone.homes * asked.parts.heating) } }),
+        heatingWh: (restarting ? wholeMachine.heating : wholeBackup ?? gas?.whole.heating ?? wholeMachine.heating).remainingEnergy * (1 - beside.zone.homes * asked.parts.heating) } }),
       secondaryRecoveredForNextHour: secondaryHour.recoveredForNextHour,
       ...(groundSource === undefined ? {} : { ground: groundSource.state }), ...(gas === undefined ? {} : { boiler: gas.state }) });
     return Object.freeze({ endHour: input.endHour, groupId: storage.groupId, generationId: storage.generationId,
