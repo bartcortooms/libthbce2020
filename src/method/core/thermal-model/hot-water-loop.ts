@@ -27,6 +27,8 @@ export type LoopedTankSecondaryDeclaration = Omit<TankSecondaryDeclaration, 'pri
 
 /** One hour of the loop, for the mean home. The losses are also in `pipeLoss`. */
 export interface HotWaterLoopHour { readonly insideLossWh: number; readonly outsideLossWh: number; readonly pumpWh: number }
+/** What the loop loses in this hour, for the mean home. */
+export const loopLossOf = ({ loop }: { readonly pipeLoss: number; readonly loop?: HotWaterLoopHour }): number => loop === undefined ? 0 : loop.insideLossWh + loop.outsideLossWh;
 export type LoopedSecondaryHour = TankSecondaryHour & { readonly loop?: HotWaterLoopHour };
 
 /** The parts of one home in a loop: of the heat asked behind it and of the floor area. */
@@ -38,6 +40,15 @@ const AROUND_C = 20; // Eq. 1745 and p. 1079
 const LOWEST_DEPARTURE_C = 50;
 /** Half of the 60 % that the rooms get back goes to the air and half to the surfaces (Table 324 and Eq. 2364). */
 const EACH_RECOVERED = 0.3;
+
+/**
+ * Eq. 1951: the water that enters the tank, when what comes back from a loop mixes with the cold water that replaces the draws. No page gives
+ * the flow of the loop. This one cools by 5 K when it loses the heat of the hour.
+ */
+export function waterEnteringTank({ drawnWh, lostWh, departureC, coldC }: { readonly drawnWh: number; readonly lostWh: number; readonly departureC: number; readonly coldC: Celsius }): Celsius {
+  const cold = drawnWh / (departureC - coldC), round = lostWh / RETURN_DROP_K;
+  return round > 0 ? celsius((cold * coldC + round * (departureC - RETURN_DROP_K)) / (cold + round)) : coldC;
+}
 
 const KEYS = ['kind', 'homes', 'heatedLength', 'outsideLength', 'linearLossWPerMK', 'bufferThermalCoefficient', 'pumpPowerW'] as const;
 
@@ -78,12 +89,7 @@ export function prepareHotWaterLoop(network: 'NONE' | HotWaterLoop, departureC: 
     /** The same, and the temperature of the water that enters the tank. */
     withLoop(pipes: TankSecondaryHour, drawnWh: number, coldC: Celsius, outdoorC: Celsius): { readonly secondary: LoopedSecondaryHour; readonly enteringC: Celsius } {
       const secondary = addTo(pipes, outdoorC), lost = secondary.loop.insideLossWh + secondary.loop.outsideLossWh;
-      // Eq. 1951. No page gives the flow of the loop. This one cools by 5 K when it loses the heat of the hour.
-      const cold = (drawnWh + pipes.pipeLoss) / (departureC - coldC), round = lost / RETURN_DROP_K;
-      return {
-        enteringC: round > 0 ? celsius((cold * coldC + round * (departureC - RETURN_DROP_K)) / (cold + round)) : coldC,
-        secondary
-      };
+      return { enteringC: waterEnteringTank({ drawnWh: drawnWh + pipes.pipeLoss, lostWh: lost, departureC, coldC }), secondary };
     }
   });
 }
