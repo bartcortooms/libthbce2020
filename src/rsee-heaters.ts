@@ -1,6 +1,6 @@
 // Electric heaters and a heat pump water heater of a study file, for Th-C (AMB-184).
 //
-// Every home has the same heaters. They may be written once for all homes or once for each. The water heaters can differ (AMB-193): each is the tank
+// The heaters may be written once for all homes or once for each, and differ from room to room (AMB-205). The water heaters can differ (AMB-193): each is the tank
 // that the Th-D import has read, with the machine, the control and the electric element that Th-D only represents.
 import { alike, wholeFloor } from './rsee-row.js'
 import type { XmlNode } from './rsee-xml.js'
@@ -26,39 +26,58 @@ export function powerOf(records: Records, generation: XmlNode) {
   return tanksOf(records, generation).length || power === 0 ? undefined : power
 }
 
-type Emission = NonNullable<ReturnType<typeof emissionOf>>['emission'] & { readonly presenceDetection: 'NONE' | 'ROOM_BY_ROOM' }
+type Read = NonNullable<ReturnType<typeof emissionOf>>
+type Kind = Read['emission'] & { readonly convectionCategory: 'AIR_HEATING' | 'WALL_RADIANT', readonly presenceDetection: 'NONE' | 'ROOM_BY_ROOM' }
+type Emission = Kind & { readonly otherHeaters?: readonly (Kind & { readonly servedAreaRatio: number })[] }
 interface Plant { readonly emission: Emission, /** Of one home, W. */ readonly power: number, readonly heating: XmlNode, readonly water: readonly XmlNode[] }
 
-/** What the heaters of the whole floor have in common: one record for all homes, or one for each. */
-function sharedEmission(records: Records, emitters: readonly XmlNode[], homes: number): Emission | undefined {
-  if ((emitters.length !== 1 && emitters.length !== homes) || !alike(emitters, 'Id_Dist_1re') || !wholeFloor(emitters.map(item => records.number(item, 'Rat_s_ch')))) return undefined
-  const read = emissionOf(records, emitters[0]!, 1), presenceDetection = (['NONE', 'ROOM_BY_ROOM'] as const)[records.number(emitters[0], 'detection_presence') ?? 0]
-  return read && presenceDetection && { ...read.emission, presenceDetection }
+/** The first two rows of Tableau 85 with heat: convectors and other heaters of air, and wall heaters that radiate. */
+const convection = { 1: 'AIR_HEATING', 2: 'WALL_RADIANT' } as const
+function kindOf(records: Records, emitter: XmlNode): (Kind & { readonly servedAreaRatio: number }) | undefined {
+  const typology = records.number(emitter, 'Typologie_Emetteur_Chaud') as 1 | 2, convectionCategory = convection[typology]
+  const read = convectionCategory && emissionOf(records, emitter, undefined, 1, typology)
+  const presenceDetection = (['NONE', 'ROOM_BY_ROOM'] as const)[records.number(emitter, 'detection_presence') ?? 0]
+  return read && presenceDetection && { servedAreaRatio: read.share!, convectionCategory, ...read.emission, presenceDetection }
+}
+/** The heaters of the whole floor by kind, the kind with the most floor first (AMB-205). The homes may have their records apart. */
+function sharedEmission(records: Records, emitters: readonly XmlNode[]): Emission | undefined {
+  if (!wholeFloor(emitters.map(item => records.number(item, 'Rat_s_ch')))) return undefined
+  const kinds = new Map<string, { readonly kind: Kind, readonly share: number }>()
+  for (const emitter of emitters) {
+    const found = kindOf(records, emitter)
+    if (!found) return undefined
+    const { servedAreaRatio, ...kind } = found, key = JSON.stringify(kind)
+    kinds.set(key, { kind, share: servedAreaRatio + (kinds.get(key)?.share ?? 0) })
+  }
+  const [main, ...others] = [...kinds.values()].sort((a, b) => b.share - a.share)
+  return main && { ...main.kind, ...(others.length ? { otherHeaters: others.map(({ kind, share }) => ({ servedAreaRatio: share, ...kind })) } : {}) }
 }
 
 function plantOf({ records, approximated, blockers, homes }: Reading): Plant | undefined {
   const index = records.number(records.building, 'Index'), all = records.list(records.input, 'Generation_Collection', 'Generation')
   const own = all.filter(item => index !== undefined && records.number(item, 'Id_Bat') === index)
   const emitters = records.list(records.group, 'Emetteur_Collection', 'Emetteur')
-  const emission = sharedEmission(records, emitters, homes)
+  const emission = sharedEmission(records, emitters)
   if (!emission) return void blockers.add('HEATING_EMITTERS')
   // A project may write one electric generation for the emitters of several buildings.
   const found = emitters.map(item => generationOf(records, item, all)), generations = [...new Set(found)].filter(item => item !== undefined)
+  const programmesAlike = ['Type_Gestion_Chaud_Gen', 'Idraccord_Reseau_Gen'].every(name => new Set(generations.map(item => records.number(item, name))).size === 1)
   const powers = generations.map(item => powerOf(records, item)), water = own.filter(item => tanksOf(records, item).length > 0)
-  if (found.includes(undefined) || powers.includes(undefined) || (generations.length !== 1 && !alike(generations)) || !water.length ||
+  if (found.includes(undefined) || powers.includes(undefined) || !programmesAlike || !water.length ||
       own.some(item => !water.includes(item) && !generations.includes(item))) return void blockers.add('HEATING_SYSTEM')
   if (generations.some(item => !own.includes(item))) approximated.add('SHARED_ELECTRIC_GENERATOR')
+  if (!alike(generations)) approximated.add('HEATERS_JOINED')
   const total = powers.reduce<number>((sum, power) => sum + power!, 0)
   return { emission, power: 1000 * total / homes, heating: generations[0]!, water }
 }
 
 function heatersOf({ mapped }: Reading, { emission, power }: Plant, { id, groupId }: Names) {
   mapped.add('ELECTRIC_HEATERS')
-  if (emission.presenceDetection !== 'NONE') mapped.add('PRESENCE_DETECTION')
+  if ([emission, ...emission.otherHeaters ?? []].some(kind => kind.presenceDetection !== 'NONE')) mapped.add('PRESENCE_DETECTION')
   const generator = { kind: 'DIRECT_JOULE', generatorId: id + '-heater', generationId: id + '-heating-generation', groupId, service: 'HEATING', nominalPower: power }
   return {
     id: 'heating', kind: 'DIRECT_JOULE_HEATING', distribution: 'FICTITIOUS_LOSSLESS_ID_TYPE_0', generator,
-    emitter: { kind: 'CONVENTIONAL_SINGLE_JOULE', convectionCategory: 'WALL_RADIANT', ...emission, servedAreaRatio: 1, servedEnergyRatio: 1, localFans: 'NONE', backLoss: 'NONE' },
+    emitter: { kind: 'CONVENTIONAL_SINGLE_JOULE', ...emission, servedAreaRatio: 1, servedEnergyRatio: 1, localFans: 'NONE', backLoss: 'NONE' },
     start: { thc: { carry: { ...generator, remainingEnergy: 0 }, undersizedHours: 0 } }
   }
 }

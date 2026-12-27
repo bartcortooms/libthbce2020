@@ -166,7 +166,7 @@ function sameEquivalent (found, wanted) {
   for (const name of names) near(found[RESULTS[name]], wanted[name], name)
 }
 
-// The library has no general group of emitters, presence detection only for electric heaters that serve the whole group, no justified
+// The library has no general group of emitters, presence detection only for electric heaters without another appliance, no justified
 // variation in space, and a stove only beside electric heaters. It is not compared with cases that need them.
 describe('one equivalent heating emitter for a group', () => {
   const chosen = cases.filter(item => !item.readings)
@@ -192,6 +192,24 @@ describe('one equivalent heating emitter for a group', () => {
   })
   it.each(alone)('agrees on the whole of $id', ({ given, expect: wanted }) => {
     sameEquivalent(resolveDhSingleHeatingEmitter(declaration(emittersOf(given)[0])), wanted)
+  })
+
+  // AMB-205: electric heaters of several kinds, each in its own rooms.
+  const heaters = calculated.filter(({ given }) => {
+    const all = emittersOf(given)
+    return all.length > 1 && all.every(e => e.appliance === 'joule' && e.Rat_t_ch === 1 && declaration(e)) && Math.abs(all.reduce((sum, e) => sum + e.Rat_s_ch, 0) - 1) < 1e-9
+  })
+  it('has cases with several kinds of electric heaters', () => expect(heaters.length).toBeGreaterThan(0))
+  it.each(heaters)('agrees on the electric heaters of $id', ({ given, expect: wanted }) => {
+    const [main, ...others] = emittersOf(given)
+    const otherHeaters = others.map(e => ({ servedAreaRatio: e.Rat_s_ch, convectionCategory: CONVECTION[e.convection], ...shared(e), presenceDetection: PRESENCE[e.Id_detection_presence] }))
+    sameEquivalent(resolveDhSingleHeatingEmitter({ ...declaration(main), otherHeaters }), wanted)
+  })
+  it('refuses electric heaters that leave no floor to the first kind', () => {
+    const [main] = emittersOf(heaters[0].given), kind = { convectionCategory: 'WALL_RADIANT', ...shared(main), presenceDetection: 'NONE' }
+    for (const parts of [[1], [0], [0.5, 0.5]]) {
+      expect(() => resolveDhSingleHeatingEmitter({ ...declaration(main), otherHeaters: parts.map(servedAreaRatio => ({ servedAreaRatio, ...kind })) })).toThrow()
+    }
   })
 
   it.each(Object.keys(SEVERAL))('agrees on %s', id => {
