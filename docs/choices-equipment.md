@@ -354,3 +354,8 @@ The [kit for one home](solar-water.md) with an electric element in its tank. Pag
   - *Two zones.* The same fraction of every use in the building is covered (Eq. 2536), so each zone gets its part by what it uses in that hour. `simulateZones` takes the use of the other zone from its year. What a zone uses does not depend on the panels.
   - *An hour in which nobody uses electricity* has all of it exported. The text gives no part for each zone, and the library takes the floor area. Cep does not depend on it.
   - *Limits.* Panels on the ground or on another building, which the project shares out (Eq. 2525), are not calculated.
+- **AMB-225 · Solar panels of a study file** (§§12.3 and 12.4). `importRseeEnergy` and `importRseeZones` read the panels on a building, with one kind of panel behind each inverter. The file format describes its codes nowhere, so the library reads them like this:
+  - *Kind of cells and space behind the panels.* The codes count from 0 in the order of the text (pp. 1349 and 1351).
+  - *Status of the values.* It counts up from the default: 0 default, 1 declared, 2 justified. Boilers and tanks do the same (AMB-185). *Doubt: medium.* With another order, the power of the panels would change by the margin that the text puts on a declared value.
+  - *Status 3* would then be certified, and the values would count as they are entered. The library refuses it for now, because a wrong reading would make the panels too good.
+  - *Limits.* Refused too: a measured efficiency curve of the inverter, because the file does not say at which loads, obstacles around the panels, panels that the project shares out (Eq. 2525), and those of a row of houses.
