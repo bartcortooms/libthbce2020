@@ -65,7 +65,7 @@ export class ResidentialThCSeason extends SeasonAuthorizationThB {
   /** ✅ §4.6.3.2 (A 3053): i_clim = 0 gives Aut_fr,pro = 0 all year; i_clim = 1 runs Eqs87–90. */
   protected override usesCoolingSeason() { return this.cooling === 'COOLED'; }
   protected override getHourSetpoints(iteration: number) { return residentialThCScenario(iteration); }
-  /** §8.4 Eqs839–841 under admitted uniform connections, evaluated at UTC daystart. A generation of two zones adds the season of the other (AMB-206). */
+  /** §8.4 Eqs839–841 under admitted uniform connections, evaluated at UTC daystart, so on the own season of the day before (AMB-207). A generation of two zones adds the season of the other (AMB-206). */
   effectiveForNextHour(): { utcDay: number; authorized: boolean } {
     const iteration = this.history.length;
     const dayIndex = Math.floor(iteration / 24);

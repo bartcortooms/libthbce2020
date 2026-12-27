@@ -76,7 +76,7 @@ Each row is a place where this library is known or suspected to compute differen
 | Room around the tank of a heat-pump water heater, §8.17.3.5.8, Eq. 1770 | Takes 23 °C, as printed | Cep: slightly lower here | Isolated, [#75](https://github.com/bartcortooms/libthbce2020/issues/75) |
 | Photovoltaic production, Eqs. 2366–2374 | As printed | Production: slightly higher here | Open, [#76](https://github.com/bartcortooms/libthbce2020/issues/76) |
 | Small shared heat pumps with backup, §8 | As printed | Cep: lower here | Open, [#77](https://github.com/bartcortooms/libthbce2020/issues/77) |
-| First day of the heating season, §8.4.3 | As printed | October heating: slightly lower here | Likely, [#78](https://github.com/bartcortooms/libthbce2020/issues/78) |
+| First day of the heating season, §8.4.3 | As printed: the equipment follows at the start of the next day ([AMB-207](choices-comfort.md)) | October heating: slightly lower here | Likely, [#78](https://github.com/bartcortooms/libthbce2020/issues/78) |
 
 The cold delivered by an air conditioner is well above the cooling need in the Bbio. That is not a row of this table: the two calculations prescribe different conditions, and [Following a Th-C hour](energy.md#why-is-more-cold-delivered-than-the-bbio-asks-for) shows what each of them adds.
 
