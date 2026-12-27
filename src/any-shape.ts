@@ -1129,7 +1129,7 @@ const atticOf = (attic: NonNullable<ShapeEnvelope['attic']>, aiuArea: number, au
   id: 'unheated-attic', source: attic.source, solarized: false, dhwHeatRejection: 0, method: 'DEFAULT_TABLE', selector: tableOf(attic, aiuArea, aueArea)
 })
 
-type Route = Extract<NonNullable<StudyDeclaration['cep']>, { thermalInputRoute?: unknown }>['thermalInputRoute']
+type Route = Extract<NonNullable<NonNullable<StudyDeclaration['cep']>['thermalInputRoute']>, { groundFloorUe: unknown }> | undefined
 
 /** The walls of the real outline take the place of the four of the rectangle. A party wall is not among them (Annexe IV §1.3.3). */
 function placeWalls(target: StudyDeclaration, house: ShapedHouse, { faces, bays, behindAttic, behindGarage, inEarth }: Dimensions) {
@@ -1454,7 +1454,7 @@ export function declareShape(input: ShapedHouse, climate: Climate, options: Shap
   const host = hostOf(house, dimensions)
   placeTank(host, house.shape.garage && (() => garageTable(house, dimensions, house.id)))
   const target = declaration(compile(host, climate))
-  const route = target.cep && 'thermalInputRoute' in target.cep ? target.cep.thermalInputRoute : undefined
+  const written = target.cep?.thermalInputRoute, route = written && 'groundFloorUe' in written ? written : undefined
   placeWalls(target, house, dimensions)
   placeWindows(target, house, dimensions, route, options)
   placeInsideCorners(target, house, dimensions)

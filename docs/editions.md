@@ -68,6 +68,15 @@ For a single dwelling, `limits.maxima` opts into all four limits. It requires th
 - **Ceiling height.** From July 2026, provide the habitable-area-weighted mean (`SREF_WEIGHTED_HABITABLE_MEAN`) or an explicitly uniform height over that area (`UNIFORM_HABITABLE_CEILING_HEIGHT`), with `meters` and `source`. A group height or ridge height cannot establish this value. In the 76 m² lesson, changing the uniform height from 2.5 to 2.9 m increases the July Bbio maximum by 10.08 points, Cep by 6 and Cep,nr by 4.4 kWhep/(m²·year). Changing the physical dimensions can also affect the simulated needs.
 - **Cooling and DH.** Category 2 requires installed cooling, H2d or H3, altitude strictly below 400 m, and BR2 or BR3 exposure. Where all four hold, the caller must establish the actual category. In other supported cases only category 1 is possible and the compact limits block is optional. The single-house DH maximum is 1,250 °C·h in category 1 and 1,850 °C·h in category 2. The classification retains the installed cooling even though [Th-D](comfort.md) disables cooling while evaluating discomfort.
 - **Envelope attribution.** GTM and Rivaton use the 29 April 2026 Th-Bat assembled-envelope declarations, including the selected ground-floor calculation and its inputs. Both earlier editions require numeric soil conductivity in W/(m·K). It cannot use the later route’s explicit `SOURCE_NO_SOIL_INFORMATION` selection. Ordinary declarations before May 2026 omit `cep.thermalInputRoute`. If a thermal bridge uses a calculated planar solar factor or the explicit small-junction exclusion, that field still carries the association with its actual exterior wall for the independent Cep ownership check. A result before May 2026 does not report a later-edition envelope audit.
+- **Finished values, not checked.** A declaration from another source, such as a study file, has only finished U-values, thermal bridges, solar factors and inertia. It does not say which edition of the Th-Bat rules they follow. For a permit from May 2026 you can take them as given. Name where they come from:
+
+  ```js
+  study.cep.thermalInputRoute = {
+    kind: 'FINISHED_VALUES_NOT_CHECKED_2026', appliesToPartId: study.building.id, source: 'Values of the study file'
+  }
+  ```
+
+  Cep is then calculated with these values, and its report repeats this statement in `cep.detail.thermalInputRoute`. The library judges none of them ([AMB-232](choices-envelope.md)). Without the statement, or with a part of the other declarations beside it, Cep is refused. A permit before May 2026 may not have it.
 
 ## What changed at the start of 2025?
 

@@ -131,7 +131,7 @@
   },
   "src/method/authoring/residential-evaluation-house.ts": {
     "complexity": {
-      "count": 4
+      "count": 3
     }
   },
   "src/method/authoring/residential-house-geometry.ts": {

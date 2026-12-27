@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { compile, declaration, simulate, residentialEdition, exampleDrawing, exampleHouse, siteOf, teachingClimate, tryCompile } from 'libthbce2020'
+import { compile, compileDeclaration, declaration, importRseeEnergy, simulate, residentialEdition, exampleDrawing, exampleHouse, siteOf, teachingClimate, tryCompile } from 'libthbce2020'
 import { calculateResidentialMiMaximaRaw } from '../dist/method/core/regulatory/calculators/residential-mi-maxima-raw.js'
 import { planOf } from '../dist/study.js'
 import { admitResidentialCep, evaluateResidentialLimits } from '../dist/method/authoring/residential-evaluation-house.js'
 import { assessResidentialPlanarBridgeInputs, composedHeatingFloor } from '../dist/method/authoring/residential-later-cep-admission.js'
 import { residentialAssumptionWarnings } from '../dist/method/authoring/residential-assumption-paths.js'
+import { syntheticRsee } from './rsee-fixture.js'
 
 const weather = teachingClimate(siteOf(exampleHouse('electric')))
 
@@ -259,5 +260,36 @@ describe('compact filing editions', () => {
     const input = exampleHouse('electric')
     edit(input)
     refused(input, path)
+  })
+})
+
+// AMB-232. A study file has finished values only. The marks of March 2026 in Annexe III change no equation for homes.
+describe('finished values with a permit from May 2026', () => {
+  const kind = 'FINISHED_VALUES_NOT_CHECKED_2026', source = 'Values of an invented study file'
+  const study = (date, edition, route) => {
+    const { declaration: copy } = importRseeEnergy(syntheticRsee({ buildings: [{ exact: true, energy: true }] }))
+    copy.permitDepositDate = date
+    copy.cep = { ...copy.cep, edition, ...(route ? { thermalInputRoute: { kind, appliesToPartId: copy.building.id, source, ...route } } : {}) }
+    return copy
+  }
+  const cepOf = async declared => (await simulate(compileDeclaration(declared, teachingClimate(siteOf(declared))), { indicators: ['cep'] })).cep
+
+  it('gives the Cep of the day before, and says that nobody checked the values', async () => {
+    const april = await cepOf(study('2026-04-30', 'RETEX_2024')), may = await cepOf(study('2026-05-01', 'GTM_2026', {}))
+    expect(may.status).toBe('computed')
+    expect(may.value).toBe(april.value)
+    expect(may.detail.thermalInputRoute).toEqual({ kind, appliesToPartId: expect.any(String), source })
+    expect(april.detail).not.toHaveProperty('thermalInputRoute')
+  }, 60000)
+
+  it.each([
+    ['without the statement', '2026-05-01', 'GTM_2026', undefined, /assembled-envelope route/],
+    ['without a source', '2026-07-01', 'RIVATON_2026', { source: ' ' }, /where the finished values come from/],
+    ['for another part', '2026-07-01', 'RIVATON_2026', { appliesToPartId: 'elsewhere' }, /same evaluated building part/],
+    ['with a piece of the other route', '2026-07-01', 'RIVATON_2026', { groundFloorUe: [] }, /only a kind, a part and a source/],
+    ['with an older permit', '2026-04-30', 'RETEX_2024', {}, /need a permit from 1 May 2026/]
+  ])('refuses Cep %s', (name, date, edition, route, reason) => {
+    const request = { ...study(date, edition, route), requestedIndicators: ['CEP'] }
+    expect(() => admitResidentialCep(request, request.building, false, undefined)).toThrow(reason)
   })
 })
