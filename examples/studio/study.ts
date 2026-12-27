@@ -26,6 +26,7 @@ import { phone } from './screen.ts'
 import { onScreen } from './house-list.ts'
 import { go, shown, state } from './store.ts'
 import { headlineOf, meaningOf, pointsOf, printed, titleOf } from './study-figures.ts'
+import { applies, otherAssumption } from './other-assumption.ts'
 import { listed, otherwise, reasonsFor } from './study-notes.ts'
 import { hasNews, questionsOf, standingOf, supposes } from './study-read.ts'
 import { directionOf, drawUnfolded, unfold } from './unfolded.ts'
@@ -412,7 +413,19 @@ function whyTwo(study: OpenedStudy, file: RseeFileResults) {
         'Our figure does not check the study, and a difference does not say which of the two is right.'
       )
     ),
-    fig === 'bbio' ? fold('by-need', L('Besoin par besoin', 'Need by need'), () => comparison(study)) : null
+    fig === 'bbio' ? fold('by-need', L('Besoin par besoin', 'Need by need'), () => comparison(study)) : null,
+    // The two figures of the example come from one calculation, so an assumption explains nothing there.
+    study.example || !applies(fig, study)
+      ? null
+      : fold(
+          'other-' + fig,
+          L('Avec une autre hypothèse', 'With another assumption'),
+          () => {
+            const measure = ours(shown())?.report[fig]
+            return otherAssumption(state.inputs, state.files, fig, computed(measure) ? measure.value : undefined)
+          },
+          { late: true, hint: L('la nôtre', 'our own') }
+        )
   ]
 }
 /** Another building takes the answers that were given, and has the step before it only where that has something new. */

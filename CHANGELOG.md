@@ -85,6 +85,7 @@ Each version says what it changes in **calculated results** and in **declaration
 - `importRsee` no longer throws `SEVERAL_DWELLINGS`. That code is now a line of the report, and `report.building.dwellings` gives the number of homes. A building without a usable number is refused with `INVALID_FILE`.
 - The report of an import says that air inlets are left out of Bbio as our reading, and no longer that their effect is unknown (AMB-165, [#263](https://github.com/bartcortooms/libthbce2020/issues/263)). A file with nothing else to report is now `complete`.
 - The report names the slat matrices of a Venetian blind only on a bay which has one. Many files fill them for every bay.
+- In the Atelier, **Avec une autre hypothèse · With another assumption** gives the Bbio or DH of a study once more under our own hypotheses, beside our published figure. ([the guide](docs/rsee.md#in-the-atelier))
 - In the Atelier, a study of several homes says how many there are, and that every figure is that of the whole.
 - `importRseeSummer` and `importRseeEnergy` have a separate blocker for several ventilation units or outlets, `VENTILATION_UNITS`. `VENTILATION_SYSTEM` is now only another kind of ventilation. ([#262](https://github.com/bartcortooms/libthbce2020/issues/262))
 - `inspectRsee` calls a building importable only when `importRsee` can import it. Before, it offered a building of 15 m or more, or one with a wall to a sunspace, and `importRsee` then refused it.
