@@ -1,5 +1,5 @@
-// A figure of ours once more, with another assumption: what the method leaves out, or counts otherwise, in our own
-// hypotheses (docs/comfort-comparison.md). It is calculated when its part of the page is opened, by a worker of its own.
+// A figure of ours once more, with the rules that official results seem to follow where they differ from the published text.
+// They are our own hypotheses (docs/comfort-comparison.md), and the published figure stays the first. It is calculated when its part of the page is opened, by a worker of its own.
 import { useEffect, useState } from 'preact/hooks'
 import { createWorker } from '../studio-worker-factory.ts'
 import { h, part } from './live.ts'
@@ -11,10 +11,70 @@ import type { Answer, Figures, Inputs, OpenedStudy, Part, WeatherFiles } from '.
 
 /** Cep has none: the year of the equipment has no choice of rules. */
 export type Assumed = 'bbio' | 'dh'
-/** Whether the other assumption can say anything here. Under 3 m of zone height the one for Bbio changes nothing. */
-export const applies = (fig: string, { last }: OpenedStudy): fig is Assumed =>
-  fig === 'dh' ||
-  (fig === 'bbio' && last.declaration.building.zones.some(({ infiltrationGeometry: air }) => (air?.hZone ?? 0) >= 3))
+/** Whether this can say anything here: not for Cep. */
+export const applies = (fig: string): fig is Assumed => fig === 'dh' || fig === 'bbio'
+
+const hasFans = ({ equipment, parts = [] }: OpenedStudy) =>
+  [equipment, ...parts.map(part => part.equipment)].some(each =>
+    each?.declaration?.installation.components.some(({ kind }) => kind.startsWith('CEILING_FAN'))
+  )
+/** The rules that change something in this building, each with what the text says. */
+export function rulesFor(fig: Assumed, study: OpenedStudy): readonly string[] {
+  const { zones, envelope } = study.last.declaration.building,
+    rule = (there: boolean, words: string) => (there ? [words] : []),
+    opens = envelope.windows.length > 0,
+    bridges = envelope.linearThermalBridges.some(({ radiation }) => radiation?.mode === 'SIMPLIFIED')
+  const sun = rule(
+    bridges,
+    L(
+      'Les ponts thermiques sans orientation reçoivent le soleil d’une surface horizontale. Le texte les répartit entre quatre façades.',
+      'Thermal bridges without an orientation get the sun of a horizontal surface. The text spreads them over four façades.'
+    )
+  )
+  if (fig === 'bbio')
+    return [
+      ...rule(
+        zones.some(({ infiltrationGeometry: air }) => (air?.hZone ?? 0) >= 3),
+        L(
+          'L’air passe d’un étage à l’autre d’un logement. Dans le texte, il ne passe pas.',
+          'Air moves from one storey of a home to another. In the text it does not.'
+        )
+      ),
+      ...rule(
+        opens,
+        L(
+          'Les fenêtres peuvent s’ouvrir toute l’année contre la chaleur. Dans le texte, seulement en saison de refroidissement.',
+          'Windows can be opened against the heat all year. In the text, only in the cooling season.'
+        )
+      ),
+      ...sun
+    ]
+  return [
+    L(
+      'Les murs et le toit gardent en été leur facteur solaire d’hiver. Le texte leur donne celui d’été.',
+      'Walls and roof keep their winter solar factor in summer. The text gives them that of summer.'
+    ),
+    ...sun,
+    ...rule(
+      opens,
+      L(
+        'Les fenêtres s’ouvrent à la même température après des jours chauds, la nuit aussi. Dans le texte, cette température monte.',
+        'Windows open at the same temperature after hot days, also at night. In the text that temperature rises.'
+      )
+    ),
+    ...rule(
+      hasFans(study),
+      L(
+        'Les brasseurs d’air démarrent à la même température après des jours chauds. Dans le texte, elle monte aussi.',
+        'Ceiling fans start at the same temperature after hot days. In the text it rises as well.'
+      )
+    )
+  ]
+}
+
+/** Without the settings of automatic shutters no rule brings Bbio close (docs/official-results.md). */
+export const lacksShutters = (fig: Assumed, { last }: OpenedStudy) =>
+  fig === 'bbio' && last.report.approximated.some(({ code }) => code === 'AUTOMATIC_PROTECTION')
 
 /** What was found, also that there is nothing: some surfaces have no such rule. */
 const found = new Map<string, number | 'none'>()
@@ -22,7 +82,10 @@ const found = new Map<string, number | 'none'>()
 export const figureHere = ({ values, dhOf }: Figures, fig: Assumed, part: Part | undefined) =>
   part !== undefined && fig === 'dh' && dhOf ? dhOf[part] : values[fig]
 /** Gives the way to stop it. */
-function calculate({ name, inputs, files, fig, part: own }: Omit<Asked, 'mine'>, then: () => void) {
+function calculate(
+  { name, inputs, files, fig, part: own }: Omit<Asked, 'mine' | 'rules' | 'unsure'>,
+  then: () => void
+) {
   let worker: Worker | undefined,
     over = false
   const end = (value?: number | 'none') => {
@@ -57,8 +120,10 @@ interface Asked {
   fig: Assumed
   mine: number | undefined
   part?: Part | undefined
+  rules: readonly string[]
+  unsure: boolean
 }
-const Other = ({ name, inputs, files, fig, mine, part }: Asked) => {
+const Other = ({ name, inputs, files, fig, mine, part, rules, unsure }: Asked) => {
   const [, again] = useState({}),
     value = found.get(name),
     { short } = names()[fig]
@@ -70,27 +135,40 @@ const Other = ({ name, inputs, files, fig, mine, part }: Asked) => {
     return h(
       'p',
       L(
-        `Cette hypothèse ne se calcule pas pour ${part === undefined ? 'ce bâtiment' : 'cette partie'}.`,
-        `This assumption cannot be calculated for this ${part === undefined ? 'building' : 'part'}.`
+        `Ce calcul n’est pas possible pour ${part === undefined ? 'ce bâtiment' : 'cette partie'}.`,
+        `This calculation is not possible for this ${part === undefined ? 'building' : 'part'}.`
       )
     )
   const shown = (number: number | undefined) => (number === undefined ? '…' : fixed(number, digits[fig]))
-  return h(
-    'p',
-    { 'aria-live': 'polite' },
-    fig === 'bbio'
-      ? L(
-          'Dans la méthode, l’air ne passe pas d’un étage à l’autre d’un logement. Avec cette autre hypothèse, où il peut passer, ',
-          'In the method, air does not move from one storey of a home to another. With this other assumption, where it can, '
+  return [
+    h(
+      'p',
+      { 'aria-live': 'polite' },
+      L(
+        `D’après les études que nous avons comparées, le calcul officiel semble s’écarter du texte publié sur quelques règles. En les suivant, notre ${short} est de `,
+        `In the studies that we compared, the official calculation seems to depart from the published text on a few rules. With those, our ${short} is `
+      ),
+      h('b', shown(value)),
+      mine === undefined ? '.' : L(` au lieu de ${shown(mine)}.`, ` instead of ${shown(mine)}.`)
+    ),
+    h('ul.reasons', ...rules.map(words => h('li', words))),
+    unsure
+      ? h(
+          'p',
+          L(
+            'Le fichier ne donne pas les réglages des volets automatiques. Ici, l’estimation peut donc s’éloigner de l’étude.',
+            'The file does not give the settings of the automatic shutters. The estimate can be further from the study here.'
+          )
         )
-      : L(
-          'Avec cette autre hypothèse, les murs et le toit gardent en été leur facteur solaire d’hiver, les ponts thermiques sans orientation reçoivent le soleil d’une surface horizontale, et les fenêtres s’ouvrent à la même température après des jours chauds, la nuit aussi : ',
-          'With this other assumption, walls and roof keep their winter solar factor in summer, thermal bridges without an orientation get the sun of a horizontal surface, and windows open at the same temperature after hot days, also at night: '
-        ),
-    L(`notre ${short} est de `, `our ${short} is `),
-    h('b', shown(value)),
-    L(` au lieu de ${shown(mine)}.`, ` instead of ${shown(mine)}.`)
-  )
+      : null,
+    h(
+      'p',
+      L(
+        'C’est notre estimation, et non un résultat officiel. Notre calcul principal suit le texte.',
+        'This is our estimate, and not an official result. Our main calculation follows the text.'
+      )
+    )
+  ]
 }
 /** The sentence, for the house as it is on screen. `mine` is our published figure, once it is there, and `part` the part of a
  * building in two parts that it is of. */

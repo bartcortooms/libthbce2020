@@ -1,12 +1,11 @@
 import {
+  closestToOfficialResults,
   explainBalance,
   explainComfort,
   loadClimate,
   simulate,
   siteOf,
-  teachingClimate,
-  withBbioProfile,
-  withComfortProfile
+  teachingClimate
 } from '../dist/index.js'
 import { prepare } from './studio/compile.ts'
 import { isTwoParts } from './studio/two-parts.ts'
@@ -51,13 +50,9 @@ async function climateFor(location: ClimateLocation, thBC: WorkerInput['weather'
   return lastClimate
 }
 
-/** The hypotheses that explain most in real studies, for each figure: docs/validation.md. */
+/** The rules that come closest to official results, as far as we know them: docs/validation.md. */
 const assume = (study: ReturnType<typeof prepare>, fig: 'bbio' | 'dh' | undefined) =>
-  fig === 'bbio'
-    ? withBbioProfile(study, 'hypotheses:air-between-storeys')
-    : fig === 'dh'
-      ? withComfortProfile(study, 'hypotheses:opaque-sun+bridge-sun+windows')
-      : study
+  fig === undefined ? study : closestToOfficialResults(study)
 
 type Made = Pick<Run, 'shell' | 'report' | 'curves' | 'parts'>
 /** The year goes to the page. Its curves are handed over and not copied. */
