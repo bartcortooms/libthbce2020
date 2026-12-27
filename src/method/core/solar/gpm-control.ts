@@ -194,6 +194,7 @@ function clamp01(v: number): number {
  * - Jour per §5.9.3.2.7.1: type_horl=0 ⇒ Jour=true always; type_horl=1
  *   (crepuscular clock) ⇒ Jour ⇔ Etp** ≠ 0 (Eq. 182); type_horl=2
  *   (personalized) uses the authored M_horl_jour matrix; Hleg is the end of the hour (AMB-158).
+ *   🔧 AMB-219: this clock is for the automatic share. The derogation share has day and night from the light, as Eq. 183.
  * - Wind (exterior stores enroulables only): the
  *   derogation share is raised at Vvent,c ≥ Vventlim_manu_se (10 m/s
  *   conventional, occupation branch); the automatic share is raised at
@@ -271,8 +272,10 @@ export interface AutoGpmThermalState {
 }
 
 export interface AutoGpmResult {
-  /** Jour per §5.9.3.2.7.1 (horloge) */
+  /** Jour per §5.9.3.2.7.1 (horloge), for the automatic share */
   jour: boolean;
+  /** 🔧 AMB-219. Jour of the manual-derogation share: light on the window, Eqs. 183 and 185. That share exists in occupied hours only. */
+  derogationJour: boolean;
   /** Rprot1_partGPM,b — the manual-derogation share */
   rprotDerogationShare: number;
   /** Rprot1_1−partGPM,b — the automatic-matrix share */
@@ -482,6 +485,7 @@ export function computeAutoRprot(inputs: AutoGpmInputs): AutoGpmResult {
   const thermalState: AutoGpmThermalState | undefined = limb === undefined ? undefined : { situation, controller, limb };
 
   const hotDay = isHotAdaptiveDay(adaptiveComfortPeriod, prevDayMaxOperativeC);
+  const derogationJour = computeJourManual(1, etpLux);
   // ---- Derogation share (occupation only): manual law, DEROGATION rows ----
   let rprotDerogationShare = 0;
   if (ioccZone) {
@@ -496,7 +500,7 @@ export function computeAutoRprot(inputs: AutoGpmInputs): AutoGpmResult {
 
     if (derogWindLimited) {
       rprotDerogationShare = 0;
-    } else if (jour) {
+    } else if (derogationJour) {
       // The summer derogation row needs Topj−1_max. Figure 31's hourly
       // history cannot replace this separate daily input (§5.9.3.2.1).
       if (saisonGpm === 'summer' && !Number.isFinite(prevDayMaxOperativeC)) {
@@ -523,6 +527,7 @@ export function computeAutoRprot(inputs: AutoGpmInputs): AutoGpmResult {
 
   return {
     jour,
+    derogationJour,
     rprotDerogationShare: derogShare,
     rprotAutoShare: autoShare,
     partGpm,
@@ -602,22 +607,23 @@ function requireAutoVenetianInputs(input: AutoVenetianInputs): void {
 
 /**
  * ✅ §5.9.3.4.3.1, Eqs. 194 and 195 with Figure 46, homes: the automatic Venetian blind, slats that follow the sun or stand at 45° alike.
- * 🔧 AMB-212: the figure has its light limit in an empty zone too, the overruled share follows Figure 41 with the clock of the control,
- * and Table 34 changes that share alone.
+ * 🔧 AMB-212: the figure has its light limit in an empty zone too, the overruled share follows Figure 41,
+ * and Table 34 changes that share alone. 🔧 AMB-219: day and night of that share come from the light, those of the rest from the clock.
  */
 export function computeAutoVenetianRprot(input: AutoVenetianInputs): Omit<AutoGpmResult, 'thermalState'> {
   requireAutoVenetianInputs(input);
   const { etpLux, ioccZone, saisonGpm, storeIsExterior } = input;
   const jour = computeJourAuto(input.typeHorl, etpLux, input);
+  const derogationJour = computeJourManual(1, etpLux);
   const cell = AUTO_RES_VENITIEN[ioccZone ? 'occ' : 'inocc'][saisonGpm];
   // Figure 46 does not look at the temperature: both columns of the container are equal.
   const { high } = jour ? cell.day[etpLux >= input.eclimAutoLux ? 'etpAbove' : 'etpBelow'] : cell.night;
   const raisedFrom = (limit: number) => storeIsExterior && input.windSpeedMs! >= limit;
   const rprotAutoShare = raisedFrom(input.vventlimAutoMs!) ? 0 : high;
   const rprotDerogationShare = !ioccZone || raisedFrom(VVENTLIM_MANU_SV_MS) ? 0
-    : venetianShareOfPeople(saisonGpm, jour, etpLux, input.adaptiveComfortPeriod === true);
+    : venetianShareOfPeople(saisonGpm, derogationJour, etpLux, input.adaptiveComfortPeriod === true);
   const partGpm = ioccZone ? input.poccZ * input.pderogZ : 0;
-  return { jour, rprotDerogationShare, rprotAutoShare, partGpm, rprot: partGpm * rprotDerogationShare + (1 - partGpm) * rprotAutoShare };
+  return { jour, derogationJour, rprotDerogationShare, rprotAutoShare, partGpm, rprot: partGpm * rprotDerogationShare + (1 - partGpm) * rprotAutoShare };
 }
 
 /** REQ-024 / AMB-026. Manual Venetian blind closure under Annex III §5.9. */

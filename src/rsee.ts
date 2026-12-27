@@ -56,6 +56,9 @@ export interface RseeInventory {
 /** What the exporting tool itself computed for the same building, as displayed in the file. */
 export interface RseeZoneResults { /** Zone/Index in the file. */ readonly index?: string, readonly dh?: number, readonly dhMax?: number }
 
+/** `index` is Groupe/Index in the file, and `zone` the position of its zone. */
+export interface RseeGroupResults { readonly zone: number, readonly index?: string, readonly dh?: number, readonly dhMax?: number }
+
 export interface RseeFileResults {
   readonly referenceSurfaceM2?: number
   readonly bbio?: number
@@ -65,6 +68,8 @@ export interface RseeFileResults {
   readonly dhMax?: number
   /** The same of each zone, in the order of the file, when the building has several with one group each. */
   readonly zones?: readonly RseeZoneResults[]
+  /** The same of every group, zone by zone in the order of the file, when a zone has several. */
+  readonly groups?: readonly RseeGroupResults[]
   /** Primary energy in kWhep per m² of reference surface, and its non-renewable part. */
   readonly cep?: number
   readonly cepMax?: number
@@ -364,6 +369,7 @@ function otherFigures(output: Output, index: string | undefined): RseeFileResult
   const alone = groups.flat().length === 1 ? comfortOf(groups.flat()[0]!) : {}
   return defined({
     ...alone, zones: groups.length > 1 && groups.every(own => own.length === 1) ? groups.map(([group], i) => defined({ index: outputText(printed[i]!, 'Index'), ...comfortOf(group!) })) : undefined,
+    groups: groups.some(own => own.length > 1) ? groups.flatMap((own, zone) => own.map(group => defined({ zone, index: outputText(group, 'Index'), ...comfortOf(group) }))) : undefined,
     cep: energy && plain(energy, 'O_Cep_annuel'), cepMax: energy && plain(energy, 'O_Cep_Max'),
     cepNr: energy && plain(energy, 'O_Cep_nr_annuel'), cepNrMax: energy && plain(energy, 'O_Cep_nr_Max')
   })
@@ -685,7 +691,7 @@ function importZone(zone: XmlNode, nodes: readonly XmlNode[], context: ZoneConte
     { label: several ? (name ? name + ', group ' : 'Group ') + (g + 1) + ': ' : prefix, several, zoneHeight, homes: dwellings > 1 }))
   const shab = groups.reduce((sum, { group }) => sum + group.area, 0), [{ q4 }] = groups as [ImportedGroup]
   if (groups.some(own => own.q4 !== q4)) {
-    refuse('INVALID_FILE', prefix + 'The groups of one zone have different values of Permeabilite/Q4PaSurf. The air leaks are those of the zone, so it has one value (Annexe III p. 128).')
+    refuse('INVALID_FILE', prefix + 'The groups of one zone have different values of airtightness (Permeabilite/Q4PaSurf, times 1.2 for a measurement by sampling). The air leaks are those of the zone, so it has one value (Annexe III p. 128).')
   }
   const crossing = crossingOf(zone, groups, context)
   const winterTraversant = !flats || crossing === 1, pressureHeightBand = windBandOf(zoneBase, zoneHeight, winterTraversant)
