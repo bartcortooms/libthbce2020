@@ -1,4 +1,5 @@
 // What the readers of the heating and hot water of a study file share: the codes of the report, and the parts that every installation has.
+import { laterPermit } from './rsee.js'
 import { NoteLines, Records } from './rsee-records.js'
 import type { XmlNode } from './rsee-xml.js'
 import type { RseeSummerCode, Sharing } from './rsee-summer.js'
@@ -44,10 +45,10 @@ export const wording = {
   OUTDOOR_PLANT: 'The shared boilers, a tank, or pipes outside the heated volume, for which the file names no unheated space. They are taken to stand outdoors (AMB-223).',
   CAR_PARK_DETECTION: 'Hours of presence detection in a car park. They are assumed to be pairs of a first and a last hour, as the text writes such hours (Annexe III p. 1331, AMB-091). The file does not say so, and results printed in such files look like those of detection at every hour. The light of the car park, and so Cep, can be higher here.',
   CAR_PARK_VENTILATION: 'A ventilated car park. Its fans follow Annexe III §10.3 as printed, but no real study with one has been set beside the result.',
+  LATER_PERMIT: laterPermit,
   LIGHTING_POWER: 'The file writes a lighting power which is not the 1 W/m² that this library uses for a dwelling in every mode (Annexe III §7.1.3). The lighting is that of the method.',
   // No Cep.
   PERMIT_DATE: 'The date of the building permit is missing, or before 2024. Cep needs the edition of the regulation. Pass permitDepositDate when the file holds none.',
-  LATER_ENVELOPE: 'A permit from May 2026. The later rules ask how each U-value was established, and a study file does not say so.',
   HEATING_SYSTEM: 'Heating or hot water other than one shared air/water heat pump on outdoor air, with at most one electric backup and one separate electric generator, or one gas condensing boiler in each home that also heats the water without a tank, or electric heaters or one reversible air-to-air machine in each home with heat pump water heaters, or gas condensing boilers outside the heated volume that heat a whole building and a tank for its hot water, or heat pumps on outdoor air that do so, alone, with electric backups, or with gas condensing boilers behind them outside the heated volume, or one wood stove in a house with electric heaters and a heat pump water heater.',
   HEATING_EMITTERS: 'Emitters other than radiators on the heat pump or the boiler, with a heat pump also beside one electric wall emitter, or electric heaters that blow or radiate and together serve the whole floor. Or emitters whose values are missing or defaults, or radiators with presence detection. Or a wood stove without a thermostat, for more than 100 m², or with other shares than those of Annexe III page 533.',
   HEATING_CIRCUIT: 'A heating circuit with branches between groups, or with missing or contradicting values. Or homes with their own radiators for unequal parts of the floor, on a variable flow with a minimum: the mean home does not follow that (AMB-208).',

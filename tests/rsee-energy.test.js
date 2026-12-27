@@ -41,9 +41,25 @@ describe('reading the installation of a study file', () => {
     expect(JSON.stringify(declaration)).not.toContain('MARKER')
   })
 
+  // AMB-232: from 1 May 2026 the values are taken as given, and the report says once that nobody checked them.
+  it('takes the finished values of a permit from May 2026 as they stand, and says so', async () => {
+    const dated = date => changed('<Date_depot_PC>2025-02-01<', '<Date_depot_PC>' + date + '<')
+    const said = ({ summer, approximated: beside }) => [...codes(summer.envelope.report.approximated), ...codes(beside)].filter(code => code === 'LATER_PERMIT')
+    const april = dated('2026-04-30'), may = dated('2026-05-01'), july = dated('2026-07-01')
+    const given = importRseeEnergy(xml.replace('<Date_depot_PC>2025-02-01</Date_depot_PC>', ''), { permitDepositDate: '2026-07-01' })
+    expect([april, may, july, given].map(said)).toEqual([[], ['LATER_PERMIT'], ['LATER_PERMIT'], ['LATER_PERMIT']])
+    expect([may, july, given].map(({ declaration: study }) => study.cep)).toMatchObject(['GTM_2026', 'RIVATON_2026', 'RIVATON_2026'].map(edition => (
+      { edition, thermalInputRoute: { kind: 'FINISHED_VALUES_NOT_CHECKED_2026', appliesToPartId: may.declaration.building.id } })))
+    expect(april.declaration.cep).not.toHaveProperty('thermalInputRoute')
+    // The values are the same and no rule for homes changed, so neither did what the file is compared with.
+    expect(july.summer.envelope.report.verdict).toEqual(april.summer.envelope.report.verdict)
+    const [before, after] = [await run(april.declaration, ['cep']), await run(july.declaration, ['cep'])]
+    expect(after.cep.status).toBe('computed')
+    expect(after.cep.value).toBe(before.cep.value)
+  }, 60000)
+
   it('gives no study when the file holds something which is not carried', () => {
     expect(blockedBy('<Date_depot_PC>2025-02-01<', '<Date_depot_PC><')).toEqual(['PERMIT_DATE'])
-    expect(blockedBy('<Date_depot_PC>2025-02-01<', '<Date_depot_PC>2026-06-01<')).toEqual(['LATER_ENVELOPE'])
     expect(blockedBy('<detection_presence>0<', '<detection_presence>1<')).toEqual(['HEATING_EMITTERS'])
     expect(blockedBy('<Rat_s_ch>0.1<', '<Rat_s_ch>0.2<')).toEqual(['HEATING_EMITTERS'])
     expect(blockedBy('<Lvc_Prim>0<', '<Lvc_Prim>5<')).toEqual(['HEATING_SYSTEM'])

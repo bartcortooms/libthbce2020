@@ -259,7 +259,7 @@ The blockers are: a building in two zones (`TWO_ZONES`), several groups in one z
 
 Its `declaration` gives DH, final energy, Cep and Cep,nr. As above, a house with a blocker has no `declaration`, and so no Cep. Nothing is represented by another system.
 
-The options are those of `importRsee`, and `permitDepositDate` for a file which holds no permit date.
+The options are those of `importRsee`, and `permitDepositDate` for a file which holds no permit date. For a permit from May 2026 the U-values, thermal bridges and inertia are taken as they stand ([AMB-232](choices-envelope.md)). A file does not say which edition of the Th-Bat rules they follow, so the note `LATER_PERMIT` says that nobody checked it. `importRsee` gives this note, because it concerns Bbio and DH too.
 
 | Element | Treatment |
 | --- | --- |
@@ -288,7 +288,7 @@ The options are those of `importRsee`, and `permitDepositDate` for a file which 
 | Solar panels on the building | Kept: number, kind of cells, power, temperature values, area, tilt and direction, and the efficiency and power of the inverter. Their electricity goes to all homes of the building, or of both zones (chapter 12, [AMB-224 and AMB-225](choices-equipment.md)). Refused: panels that the project shares out among its buildings, panels on a row of houses, obstacles around them, several sorts behind one inverter, a measured efficiency curve, and values with status 3 |
 | Car parks of the project | Kept: places, levels, use, power of the light, hours of presence detection, fans (§§10.3 and 10.4, AMB-091 and AMB-092). Hours of detection for a part of the day are named as assumed: files print less light than such hours give. The house carries the part of its floor area in that of all zones of the project |
 
-The blockers are those of `importRseeSummer` and: `PERMIT_DATE`, `LATER_ENVELOPE` (a permit from May 2026), `AIR_CONDITIONED` (cooling other than by such units), `HEATING_SYSTEM`, `HEATING_EMITTERS`, `HEATING_CIRCUIT`, `HEATING_PROGRAMME`, `HEAT_PUMP_VALUES`, `WATER_HEATER_VALUES`, `EXTRACTED_AIR_UNITS`, `SHARED_BOILER_VALUES`, `TANK_CONTROL`, `HOT_WATER_NETWORK`, `ELECTRICITY_PRODUCTION` (panels of several buildings or of a row of houses), `SOLAR_PANEL_VALUES`, `SHARED_SERVICES`, `LIFT_VALUES`, `CAR_PARK_VALUES`, `PROJECT_AREAS` and `EQUIPMENT_VALUES`.
+The blockers are those of `importRseeSummer` and: `PERMIT_DATE`, `AIR_CONDITIONED` (cooling other than by such units), `HEATING_SYSTEM`, `HEATING_EMITTERS`, `HEATING_CIRCUIT`, `HEATING_PROGRAMME`, `HEAT_PUMP_VALUES`, `WATER_HEATER_VALUES`, `EXTRACTED_AIR_UNITS`, `SHARED_BOILER_VALUES`, `TANK_CONTROL`, `HOT_WATER_NETWORK`, `ELECTRICITY_PRODUCTION` (panels of several buildings or of a row of houses), `SOLAR_PANEL_VALUES`, `SHARED_SERVICES`, `LIFT_VALUES`, `CAR_PARK_VALUES`, `PROJECT_AREAS` and `EQUIPMENT_VALUES`.
 
 **What the project shares.** The method spreads the light and the fans of a car park over every zone of the project by floor area. The file must therefore give the use and the area of each zone, also of the buildings which are not imported. When one is missing, every house of the project gets the blocker `PROJECT_AREAS`. Escalators are not calculated: a building with one gets `SHARED_SERVICES`. No real study with a ventilated car park has been set beside the result, and the report says so for such a file.
 

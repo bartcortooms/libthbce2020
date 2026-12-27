@@ -116,6 +116,8 @@ const read: Partial<Record<Code, string>> = {
     'Le fichier a pour l’inertie annuelle un code que l’annexe III (p. 313) ne connaît pas. Sa capacité est celle de l’inertie séquentielle, que le défaut reprend aussi : les deux lectures donnent la même valeur.',
   SEQUENTIAL_AREA:
     'Le fichier donne une classe d’inertie séquentielle avec une autre surface d’échange que celle des règles Th-Bat (tableaux 89 et 110). Dans ces règles, la classe détermine la surface : nous prenons celle-ci, et non celle du fichier.',
+  LATER_PERMIT:
+    'Le permis est postérieur au 30 avril 2026. Les valeurs U, les ponts thermiques et l’inertie sont pris tels quels : le fichier ne dit pas s’ils suivent les règles Th-Bat du 29 avril 2026, et nous ne l’avons pas vérifié.',
   LEAKAGE_CLASS:
     'La classe d’étanchéité des conduits est lue dans l’ordre du tableau 59 de l’annexe III : 0 à 3 pour A, B, C et le défaut. Le fichier n’explique pas ses codes.',
   OVERRUN_LINE:
@@ -353,6 +355,13 @@ const lines: Record<string, ((study: OpenedStudy) => Line) | undefined> = {
     L('Inertie séquentielle', 'Sequential inertia'),
     L('surface d’échange de sa classe, et non celle du fichier', 'exchange area of its class, not that of the file')
   ],
+  LATER_PERMIT: () => [
+    L('Valeurs U, ponts thermiques et inertie', 'U-values, thermal bridges and inertia'),
+    L(
+      'pris tels quels : le fichier ne dit pas s’ils suivent les règles Th-Bat du 29 avril 2026, et nous ne l’avons pas vérifié',
+      'taken as they stand: the file does not say whether they follow the Th-Bat rules of 29 April 2026, and we have not checked it'
+    )
+  ],
   LEAKAGE_CLASS: () => [
     L('Étanchéité des conduits de ventilation', 'Airtightness of the ventilation ducts'),
     L('code du fichier lu dans l’ordre A, B, C, défaut', 'code of the file read in the order A, B, C, default')
@@ -412,6 +421,11 @@ const lines: Record<string, ((study: OpenedStudy) => Line) | undefined> = {
 }
 /** These change no figure that can be calculated: they stay in the whole report. */
 const silent = new Set(['HEATING_REPRESENTED', 'COOLING_REPRESENTED'])
+/** What every figure rests on, whether the file gives the date of the permit or the visitor. It is said once. */
+const laterPermit = ({ last, equipment }: OpenedStudy) =>
+  [...last.report.approximated, ...(equipment?.approximated ?? [])]
+    .filter(({ code }) => code === 'LATER_PERMIT')
+    .slice(0, 1)
 export interface Otherwise {
   code: string
   what: string
@@ -431,7 +445,7 @@ function ofEquipment(study: OpenedStudy): Otherwise[] {
   if (obstacles(study, 'dh').length) return []
   if (!study.parts)
     return (study.equipment?.approximated ?? [])
-      .filter(({ code }) => !silent.has(code))
+      .filter(({ code }) => !silent.has(code) && code !== 'LATER_PERMIT')
       .map(item => worded(study)(item, onlyCep.has(item.code) ? ['cep'] : ['dh', 'cep']))
   const [first, second] = bothParts.map(part => ofEquipment(partOfStudy(study, part))),
     among = (list: Otherwise[], { code, how }: Otherwise) => list.some(item => item.code === code && item.how === how),
@@ -448,6 +462,7 @@ export function otherwise(study: OpenedStudy): Otherwise[] {
     waits = (code: string) =>
       ['AUTOMATIC_PROTECTION', 'VENETIAN_SETTINGS', 'VENETIAN_BLIND'].includes(code) && Boolean(equipment)
   return [
+    ...laterPermit(study).map(item => say(item, ['bbio', 'dh', 'cep'])),
     ...differences
       .filter(item => !unknown.includes(item))
       // DH and Cep have the inlets, and are not calculated with shutters worked by hand in the place of automatic ones.
@@ -679,13 +694,6 @@ const why: Partial<Record<Code, () => Line>> = {
     L(
       'La date du permis écrite dans le fichier n’est pas lisible, ou elle est antérieure à 2024. Nous n’avons les règles du Cep que depuis 2024.',
       'The date of the permit in the file cannot be read, or is before 2024. We only have the rules of Cep since 2024.'
-    )
-  ],
-  LATER_ENVELOPE: () => [
-    L('l’origine des valeurs U', 'the origin of the U-values'),
-    L(
-      'Le permis est de mai 2026 ou après. Les règles demandent alors comment chaque valeur U a été établie, et le fichier ne le dit pas.',
-      'The permit is from May 2026 or later. The rules then ask how each U-value was established, and the file does not say so.'
     )
   ],
   HEATING_SYSTEM: () => [L('un chauffage non pris en charge', 'heating that is not supported'), wholePlant()],

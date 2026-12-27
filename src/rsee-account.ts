@@ -34,6 +34,8 @@ export const effects = {
   PERMEABILITY_SAMPLING: none,
   // §3.1.3.4 corrects the weather by altitude class, to the height the declaration carries.
   ALTITUDE_CLASS: none,
+  // AMB-232: the values are those of the file, so the file's engine used the same.
+  LATER_PERMIT: none,
   // AMB-191: the 36 heights are those of the sectors of Figure 10.
   FAR_MASKS: none,
   // Eqs. 291–292 use the vegetated solar factor during the vegetation period. Its sign against the ordinary one is the file's.

@@ -2143,6 +2143,20 @@ describe('What a study asks and what stops its figures', () => {
     expect(figures(before)).toEqual(['ready', 'ready', 'asks'])
     expect(figures(opened(xml, { permit: '2025-01-01' }))).toEqual(['ready', 'ready', 'ready'])
   })
+  it('says once of a permit from May 2026 that the values are taken as they stand', () => {
+    const dated = whole.replace(/(<Date_depot_PC>).*?(<)/, '$12026-07-01$2'),
+      none = whole.replace(/<Date_depot_PC>.*?<\/Date_depot_PC>/, ''),
+      said = study => otherwise(study).filter(({ code }) => code === 'LATER_PERMIT')
+    for (const study of [opened(dated), opened(none, { permit: '2026-07-01' })]) {
+      expect(figures(study)).toEqual(['ready', 'ready', 'ready'])
+      const [[french], [english]] = inBoth(() => said(study))
+      expect(french.figures).toEqual(['bbio', 'dh', 'cep'])
+      expect(french.how).toMatch(/pas vérifié/)
+      expect(english.how).toMatch(/not checked/)
+      expect(said(study)).toHaveLength(1)
+    }
+    expect(said(opened(whole))).toEqual([])
+  })
   it('names what stops a figure, in both languages, and asks nothing that would not help', () => {
     const study = opened(syntheticRsee({ buildings: [{ exact: true, summer: true }] }))
     expect(standingOf(study, 'dh')).toBe('ready')

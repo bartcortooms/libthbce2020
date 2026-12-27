@@ -7,7 +7,7 @@
 // It starts from the Th-D study of `importRseeSummer` and puts the real heating and hot water in the place
 // of its representations. Nothing is represented here: what is not read or not calculated is a blocker with
 // a code, and a blocked house gets no declaration, so it can have no Cep.
-import { readStudy, groupsOf, zonesOf } from './rsee.js'
+import { isLaterPermit, readStudy, groupsOf, zonesOf } from './rsee.js'
 import { Ledger } from './rsee-account.js'
 import { panelsOf } from './rsee-panels.js'
 import type { BuildingPhotovoltaicInstallation } from './method/core/generation/photovoltaic-field.js'
@@ -35,7 +35,7 @@ import { hasStove, stoveAndWaterOf } from './rsee-stove.js'
 import { dividedInto, importRseeSummer, isFlats, labelOf, type RseeSummerCode, type RseeSummerImport, type RseeSummerNote, type Sharing } from './rsee-summer.js'
 import type { StudyDeclaration } from './house.js'
 import type { CeilingFanEnsembleComponent, SharedAirWaterHeatPumpComponent } from './method/composition/installation-graph.js'
-import { isPermitDate, residentialEdition, uses2026Envelope } from './method/core/regulatory/residential-edition.js'
+import { isPermitDate, residentialEdition } from './method/core/regulatory/residential-edition.js'
 import { hydronicMember, type RadiatorsWithElectricEmitterInput, type DhSingleHydronicRadiatorEmitterInput } from './method/core/thermal-model/dh-heating-emission.js'
 import { indirectHpStorageAmbient } from './method/core/thermal-model/dh-indirect-hp-storage.js'
 import { resolveSiteHeatingCircuit } from './method/core/thermal-model/underfloor-hydraulic-hour.js'
@@ -280,7 +280,7 @@ const ventilated = ({ parks }: CarParkInstallation) => parks.some(park => park.v
 function editionOf(written: string | undefined, given: string | undefined, blockers: Lines) {
   const date = isPermitDate(written) ? written : given, edition = residentialEdition(date)
   if (!edition) return void blockers.add('PERMIT_DATE')
-  return uses2026Envelope(edition) ? void blockers.add('LATER_ENVELOPE') : { date: date as string, edition }
+  return { date: date as string, edition }
 }
 
 type PumpParts = Pick<SharedAirWaterHeatPumpComponent, 'system' | 'emitter' | 'hydraulic'>
@@ -422,7 +422,8 @@ function studyFrom(summer: SummerStudy, installed: Installed, permit: { date: st
     assumptions: [...summer.assumptions.filter(item => item.inputPath !== 'installation.components'),
       ...installed.described.map((what, i) => ({ inputPath: `installation.components[${i}]`, basis: 'SOURCE_DECLARATION', source: file, description: what + ' as declared in the study file. See the import report for the conventions.' })),
       { inputPath: 'installation.house.thc.initialCheckpoint', basis: 'CALLER_ASSUMPTION', source: 'Importer default', description: 'State of the house and its equipment at the end of hour zero.' }],
-    cep: { edition: permit.edition, partId: names.buildingId, applicability: 'ORDINARY_NEW_METROPOLITAN_RESIDENTIAL_FULL_R172_4', constraint: { basis: 'CHAPTER_V_ESTABLISHED', category: 1 } },
+    cep: { edition: permit.edition, partId: names.buildingId, applicability: 'ORDINARY_NEW_METROPOLITAN_RESIDENTIAL_FULL_R172_4', constraint: { basis: 'CHAPTER_V_ESTABLISHED', category: 1 },
+      ...(isLaterPermit(permit.date) ? { thermalInputRoute: { kind: 'FINISHED_VALUES_NOT_CHECKED_2026', appliesToPartId: names.buildingId, source: 'Values of the study file' } } : {}) },
     installation: { house: houseOf(summer, installed.programme, state, names, shared), components: [...components, ventilation, ...fans.components, ...(shared.panels ? [{ id: 'panels', kind: 'BUILDING_PHOTOVOLTAIC', installation: shared.panels }] : [])],
       services: { ...installed.services, VENTILATION: 'ventilation', ...fans.services, ...(shared.panels ? { LOCAL_PRODUCTION: 'panels' } : {}) } }
   } as unknown as StudyDeclaration
@@ -449,12 +450,18 @@ export interface EnergyPlace { readonly records: Records, readonly zones: Readon
 /** @internal The date in the file, and the one that the caller gives when it has none. */
 export const permitOf = (ledger: Ledger, simulation: XmlNode, given?: string) => ({ written: ledger.text(simulation, 'Date_depot_PC'), given })
 
+/** The envelope says it of a date in the file, for Bbio and DH too. This is for a date that the caller gave. */
+function noteLaterPermit(permit: { date: string } | undefined, { envelope }: RseeSummerImport, approximated: Lines) {
+  if (isLaterPermit(permit?.date) && !envelope.report.approximated.some(({ code }) => code === 'LATER_PERMIT')) approximated.add('LATER_PERMIT')
+}
+
 /** @internal What a study with its real installation adds to that of Th-D, for one zone. */
 export function energyBeside(summer: RseeSummerImport, { records, zones, sharing }: EnergyPlace, { written, given }: ReturnType<typeof permitOf>): RseeEnergyImport {
   const mapped = new Lines(), approximated = new Lines(), blockers = new Lines()
   const reading: Reading = { records, mapped, approximated, blockers, homes: summer.envelope.report.building.dwellings, flats: isFlats(summer.envelope),
     area: summer.envelope.declaration.building.zones[0]!.groups[0]!.area, ...(sharing ? { sharing } : {}) }
   const permit = editionOf(written, given, blockers)
+  noteLaterPermit(permit, summer, approximated)
   const { isCooled } = summer.envelope.declaration.building.zones[0]!, shared = isCooled ? undefined : plantOfBuilding(records, reading.homes, sharing)
   surroundings(reading, shared !== undefined)
   const study = summer.declaration as unknown as SummerStudy | undefined
