@@ -1467,6 +1467,48 @@ describe('A study that the visitor received', () => {
           await close()
         }
       )
+  for (const size of [widths[0], widths[2]])
+    for (const language of ['fr', 'en'])
+      it(
+        `${size[0]} px, ${language}: calculates its Bbio and DH with another assumption when that part is opened`,
+        { timeout: 120000 },
+        async () => {
+          const { page, errors, close } = await visit(size, language)
+          // Two storeys: under 3 m of zone height the assumption for Bbio changes nothing.
+          await open(page, {
+            ...study('etages.xml', equipped),
+            buffer: Buffer.from(syntheticRsee(equipped).replace('<Hauteur_Zone>2.6<', '<Hauteur_Zone>5.6<'))
+          })
+          for (const [figure, printed] of [
+            ['bbio', /\d[.,]\d/],
+            ['dh', /\d/]
+          ]) {
+            await page.locator('#tab-' + figure).click()
+            await page.locator('.beside [data-key="why-two"]').click()
+            const title = page.locator(`[data-key="other-${figure}"]`),
+              said = title.locator('xpath=..').locator('.foldIn')
+            expect(await said.count()).toBe(0)
+            await title.click()
+            await page.waitForFunction(
+              fig =>
+                /\d/.test(
+                  document.querySelector(`[data-key="other-${fig}"]`).parentElement.querySelector('.foldIn b')
+                    ?.innerText
+                ),
+              figure
+            )
+            expect(await said.locator('b').innerText(), figure).toMatch(printed)
+            // Beside it stands the figure of our calculation, as over the picture.
+            const mine = (await page.locator('.studyLead .twoBar b').allTextContents())[1]
+            expect(await said.innerText()).toContain({ fr: 'au lieu de ', en: 'instead of ' }[language] + mine)
+            expect(await said.locator('b').innerText(), figure).not.toBe(mine)
+            await sound(page, figure)
+            if (isPhone(size[0])) await page.keyboard.press('Escape')
+          }
+          expect(errors).toEqual([])
+          await close()
+        }
+      )
   it('uses the answers for one house of a file for the next', { timeout: 120000 }, async () => {
     const { page, errors, close } = await visit(widths[2])
     const lot = {

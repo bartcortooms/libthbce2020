@@ -293,7 +293,14 @@ export type Request = WorkerInput | { missing: string; house?: undefined; shell?
 export type Order =
   | ({ type: 'run'; run: number; house: Declared } & WorkerInput['weather'])
   | { type: 'day'; run: number; day: number }
-  | ({ type: 'probe'; house: Declared; fig?: Figure | undefined; parts?: boolean | undefined } & WorkerInput['weather'])
+  | ({
+      type: 'probe'
+      house: Declared
+      fig?: Figure | undefined
+      parts?: boolean | undefined
+      /** With our own hypotheses for this figure: see other-assumption.ts. */
+      assumed?: 'bbio' | 'dh' | undefined
+    } & WorkerInput['weather'])
 /** What the worker answers. `run` is that of the order. */
 export type Answer = { run?: number | undefined } & (
   | ({ type: 'progress' } & Progress)
