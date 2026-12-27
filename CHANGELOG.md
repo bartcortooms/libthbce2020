@@ -40,9 +40,11 @@ Each version says what it changes in **calculated results** and in **declaration
 - **Several ventilation units or different outlets in a study file** of several homes are read, for DH, Cep and Cep,nr. They were refused before. A water heater on extracted air beside them is still refused for Cep. (AMB-189, part of [#262](https://github.com/bartcortooms/libthbce2020/issues/262))
 - **Flats in two zones in a study file** can be opened for Bbio when air crosses the flats of one zone and not those of the other, with one group in each. They were refused before. Flats that a file says air crosses in winter but not in summer are now refused with the reason. Their calculation failed before. (AMB-197)
 - **Cep of houses with a wood stove in a study file.** `importRseeEnergy` reads one stove with a thermostat, the electric heaters beside it and a heat pump water heater. It refused them before. (AMB-201)
+- **Lifts in a building of flats** are calculated in Cep and Cep,nr. A declaration had no place for one, so the Cep of such a building was too low without a warning. `importRseeEnergy` reads the lifts of a study file and refused them before. It changes no result that existed. ([the guide](docs/collective.md#summer-comfort-and-energy-of-equal-flats), AMB-202 to AMB-204)
 
 ### Declarations and interface
 
+- `installedUses.occupantMobility` can be `LIFTS`, with the lifts in `installedUses.lifts`. The hourly and annual results have `lifts.liftsWh`. `importRseeEnergy` has a new note, `LIFTS`, and a new blocker, `LIFT_VALUES`. `SHARED_SERVICES` is now for escalators.
 - `compileBioclimatic` takes a building of flats with two `zones` of one group each, one crossing in winter and one not. `importRsee` has a new note, `TWO_ZONES`, which is also a new blocker of `importRseeSummer` and `importRseeEnergy`. ([the guide](docs/rsee.md#two-zones-of-flats))
 - `importRseeSummer` has a new note, `OVERRUN_LINE`. `OVERRUN_CODE` is now for a coefficient that is missing or contradicts its code, and for homes with different sorts of outlets.
 - **The comfort profiles for the sun on walls and bridges take flats** in one zone. `withComfortProfile` refused them before. The profile for bridges now keeps their summer solar factor, so its DH is higher. No published result changes. ([the guide](docs/comfort-comparison.md))

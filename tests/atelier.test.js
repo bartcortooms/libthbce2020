@@ -112,7 +112,7 @@ import { howFar, standOf } from '../examples/studio/estimate.ts'
 import { ceilingOn, figuresOf, indicators, tightest } from '../examples/studio/figures.ts'
 import { exampleFile } from '../examples/studio/example-file.ts'
 import { buildingName, openStudy, statement, studySize, withResults, writeStudy } from '../examples/studio/rsee.ts'
-import { flatsOf, shownIn, wholeOf } from '../examples/studio/home-words.ts'
+import { flatsOf, hasCarPark, hasLift, shownIn, wholeOf } from '../examples/studio/home-words.ts'
 import { cooled, extracted, study as homesFile, heatedByGas, twoWaterHeaters, withStove } from './rsee-homes.js'
 import { hasWords, otherwise, reasonsFor } from '../examples/studio/study-notes.ts'
 import { withoutSettings } from '../examples/studio/study-step.ts'
@@ -137,7 +137,7 @@ import { syntheticRsee, zonedFlats } from './rsee-fixture.js'
 import { effectOf, levers, orderOf } from '../examples/studio/effects.ts'
 import { packYears } from '../examples/weather/pack.js'
 import { dismiss, figuresFor, remember, want } from '../examples/studio/results.ts'
-import { annual, flowsOf } from '../examples/studio/energy.ts'
+import { annual, flowsOf, useNames } from '../examples/studio/energy.ts'
 import { balance } from '../examples/studio/losses.ts'
 import { bbioAccount, ceilingOf, cepAccount, dhAccount, nodeAccount } from '../examples/studio/accounts.ts'
 import { lineName, monthsIn, pathNames, tally } from '../examples/studio/budget.ts'
@@ -2206,6 +2206,31 @@ describe('What a study asks and what stops its figures', () => {
       expect.stringMatching(/· 8 logements$/),
       expect.stringMatching(/· 8 flats$/)
     ])
+  })
+  it('counts the lift and the car park of a block of flats, and names them', () => {
+    const fields = 'Index 1 H 9 Netage 3 C 1 Q 630 V 1 TechMac 0 Cp 0.5 ScVeille 0'.split(' '),
+      lift = fields.map((name, i) => (i % 2 ? '' : `<${name}>${fields[i + 1]}</${name}>`)).join(''),
+      withLift = homesFile(8, { usage: 2 }).replace(
+        '</Batiment>',
+        `<Ascenseur_Collection><Ascenseur>${lift}</Ascenseur></Ascenseur_Collection></Batiment>`
+      ),
+      { declaration } = opened(withLift).equipment
+    expect(figures(opened(withLift))).toEqual(['ready', 'ready', 'ready'])
+    expect(inBoth(() => useNames(declaration).fans)).toEqual([
+      'Ventilation, pompes et ascenseur',
+      'Fans, pumps and lift'
+    ])
+    expect(inBoth(() => useNames(opened(homesFile(8, { usage: 2 })).equipment.declaration).fans)).toEqual([
+      'Ventilation et pompes',
+      'Fans and pumps'
+    ])
+    expect([hasLift(declaration), hasCarPark(declaration)]).toEqual([true, false])
+    const parked = globalThis.structuredClone(declaration)
+    parked.installation.house.thc.installedUses.parkingLighting = 'CAR_PARK'
+    expect(hasCarPark(parked)).toBe(true)
+    expect(reasonsFor(opened(withLift.replace('<Netage>3<', '<Netage>1<')), 'cep')[0].long).toMatch(
+      /entre deux niveaux/
+    )
   })
   it('opens flats in two zones for their Bbio, and says that they are calculated in two parts', async () => {
     const { whole, holding, first, second } = zonedFlats(),

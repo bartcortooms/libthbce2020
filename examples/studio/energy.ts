@@ -1,5 +1,6 @@
 // Where the energy of a house comes from and where it goes, for a year or for one hour, whatever its equipment.
 // Everything is in Wh. What is taken from the air or the ground and what is lost are differences between calculated quantities.
+import { hasLift } from './home-words.ts'
 import { L } from './i18n.ts'
 import { uses, waterHeatersOf } from './curves.ts'
 import { rowsIn, sum, sumOfMonths } from './tools.ts'
@@ -7,12 +8,15 @@ import type { Part } from './budget.ts'
 import type { Carrier, EnergyCurves, EnergyRun, HeatRun, Run, Series, Use } from './types.ts'
 
 export const carriers: Carrier[] = ['grid', 'sun', 'gas', 'wood']
-export const useNames = (): Record<Use, string> => ({
+/** The uses of the energy of this house. */
+export const useNames = (house?: unknown): Record<Use, string> => ({
   heating: L('Chauffage', 'Heating'),
   water: L('Eau chaude', 'Hot water'),
   cooling: L('Froid', 'Cooling'),
   light: L('Éclairage', 'Lighting'),
-  fans: L('Ventilation et pompes', 'Fans and pumps')
+  fans: hasLift(house)
+    ? L('Ventilation, pompes et ascenseur', 'Fans, pumps and lift')
+    : L('Ventilation et pompes', 'Fans and pumps')
 })
 
 /** The curves that the flows are read from. */

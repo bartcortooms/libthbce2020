@@ -1,5 +1,5 @@
 // The calculation behind the pictures of Cep.
-import { flatsOf, wholeOf } from './home-words.ts'
+import { flatsOf, hasCarPark, wholeOf } from './home-words.ts'
 import { h } from './live.ts'
 import { L, n, fixed, signed, percent, p, upper } from './i18n.ts'
 import { state } from './store.ts'
@@ -64,8 +64,7 @@ function useHeadings({
 /** What is bought, per square metre, times the factor of its energy. */
 /** The light outside the flats that their Cep counts too. */
 function sharedLight(house: unknown) {
-  const { installation } = house as { installation?: { installedUses?: { parkingLighting?: string } } }
-  return installation?.installedUses?.parkingLighting === 'CAR_PARK'
+  return hasCarPark(house)
     ? L('avec les halls, les escaliers et le parking', 'with halls, stairs and the car park')
     : L('avec les halls et les escaliers', 'with halls and stairs')
 }
@@ -78,7 +77,7 @@ function purchases(
   const now = cepAccount(run, span),
     old = before && cepAccount(before, span),
     hour = span && !span.months && span.to - span.from === 1,
-    names = { ...useNames(), allowance: L('Forfait d’été', 'Summer allowance') },
+    names = { ...useNames(run.house), allowance: L('Forfait d’été', 'Summer allowance') },
     carriers = carrierNames(),
     shared = flatsOf(run.house) !== undefined && sharedLight(run.house)
   const both = now.apart || old?.apart,

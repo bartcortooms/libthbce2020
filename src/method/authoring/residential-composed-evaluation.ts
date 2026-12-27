@@ -118,6 +118,13 @@ function requireComposedHome(building: Building, graph: InstallationGraphStage):
   requireEquipmentOfHome(building.zones[0].usage, graph.components);
 }
 
+/** The lifts count the flats of the whole building, which the calculation of the mean flat no longer has. */
+function requireLiftsOfBuilding({ zones: [zone] }: Building, uses: ResidentialThCAnnualInput['installedUses']): void {
+  const flats = uses?.lifts?.zones?.find?.(({ id }) => id === zone.id)?.numberOfDwellings;
+  requireInput(flats === undefined || flats === zone.dwellingInfo?.numberOfDwellings, 'INVALID_DECLARATION',
+    ['installation.house.thc.installedUses.lifts.zones', 'building.zones[0].dwellingInfo.numberOfDwellings'], 'The number of flats is the same in the lifts and in the zone.');
+}
+
 /** REQ-024: c45° B/C and e90° D Venetian products are independently declared. */
 function requireModeProtectionSupport(building: Building, mode: 'Th-C' | 'Th-D'): void {
   for (const [index, bay] of building.envelope.windows.entries()) {
@@ -519,6 +526,7 @@ export function prepareEvaluation(request: ResidentialComposedEvaluationRequest)
       'installation.house.thc.heatingProgramming.exteriorBaseTemperature', 'installation.house.thc.siteAltitude');
     const building = getHome();
     requireComposedHome(building, graph);
+    requireLiftsOfBuilding(getBuilding(), thc.installedUses);
     requireModeProtectionSupport(building, 'Th-C');
     return { thc, equipment, building };
   });
@@ -638,7 +646,7 @@ export async function evaluateComposedResidential(request: ResidentialComposedEv
         const conversion = convertResidentialCarrierCep({ consumedCarriers: graph.consumedCarriers,
           annualElectricity: physical.annual.electricity,
           ...(naturalGas === undefined ? {} : { naturalGas }), ...(wood === undefined ? {} : { wood }),
-          groupCooled: graph.groupCooled, hydraulicDistribution: graph.hydraulicDistribution, referenceSurface,
+          groupCooled: graph.groupCooled, hydraulicDistribution: graph.hydraulicDistribution, lifts: physical.installedUses.lifts !== undefined, referenceSurface,
           rawGroupDh: dh.degreeHours, climateZone: building.location.climateZone, altitude: building.location.altitude,
           localElectricityProduction: annualPhotovoltaic === undefined ? { kind: 'NONE' } : { kind: 'PHOTOVOLTAIC', annual: annualPhotovoltaic } });
         return cepValues(conversion, residentialCepCommon(request, admission, conversion, dh, physical), graph, dh, physical);

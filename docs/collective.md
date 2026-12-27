@@ -63,4 +63,15 @@ A flat is not a small house. These rules of the text differ:
 
 With all of them set aside, a flat and a house of the same size give the same heating and, but for the heat of the water tank, the same DH. A [test](../tests/flats.test.js) checks this.
 
-A lift has no place in a declaration. The Cep of a building with one is too low.
+A building with lifts has `installedUses.occupantMobility: 'LIFTS'` and describes them in `installedUses.lifts`. Without a lift it is `NONE`. A lift goes in the Cep of the flats that it serves (§10.1, [AMB-202 and AMB-203](choices-equipment.md)):
+
+```js
+installedUses.occupantMobility = 'LIFTS'
+installedUses.lifts = {
+  // The number of flats and their mean area are those of the dwellingInfo of the zone.
+  zones: [{ id: zone.id, numberOfDwellings: 12, averageDwellingArea: 54 }],
+  lifts: [{ id: 'lift', kind: 'GEARLESS', zones: [zone.id], loadKg: 630, speedMPerS: 1, travelM: 11.2, floors: 4, balance: 'DEFAULT', standby: 'DEFAULT' }]
+}
+```
+
+The electricity has two parts. In motion it follows the trips, and so the number of people. Standing still a lift with the default standby takes about 250 W day and night, which is over 2,000 kWh a year. In a small building that is most of it. A lift shared with other zones of flats needs them in `zones` too. The report gives the part of one flat in `annual.lifts.liftsWh`, and the hours in `lifts.liftsWh`. Escalators, lifts in a house and lifts between two levels only are not calculated.
