@@ -36,6 +36,7 @@ import {
 } from '../core/thermal-model/envelope-transmission-adapter.js';
 import type { SeasonalAuthorization } from '../core/seasonal/types.js';
 import { scenarioTime } from '../core/calendar/conventional-calendar.js';
+import { runningMeanByDay } from '../core/climate/running-mean.js';
 import { SeasonAuthorizationThB } from '../core/seasonal/season-authorization-thb.js';
 import {
   getThBCoolingSetpointForUsage,
@@ -230,6 +231,7 @@ class BbioRun {
 
     // REQ-026: §4.6.1 defines the own season for each group; Bbio Eq. 91
     // makes effective authorization equal that SAME group's own authorization.
+    const runningMeanC = runningMeanByDay(this.config.climateData.data.map(row => row.temperature), 0);
     for (const zone of this.config.building.zones) {
       const usage = requireConventionalScenarioUsage(zone.usage, `Zone '${zone.id}'`);
       const setpoints = getThBSeasonSetpointsForUsage(usage);
@@ -239,6 +241,7 @@ class BbioRun {
           heatingSetpointC: setpoints.heating, // REQ-004/012/039, AMB-008 unchanged
           coolingSetpointC: setpoints.cooling,
           nbHOccRef: referenceWeekOccupiedHours(usage),
+          runningMeanC,
         }));
       }
     }

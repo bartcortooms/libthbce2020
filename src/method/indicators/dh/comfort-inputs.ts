@@ -2,6 +2,7 @@ import { UsageType } from '../../core/building/types.js';
 import { HOURS_PER_DAY, HOURS_PER_YEAR, scenarioTime } from '../../core/calendar/conventional-calendar.js';
 import { SimulationMode } from '../../core/modes/types.js';
 import { celsius, celsiusToKelvin, kelvin, kelvinToCelsius, type Kelvin } from '../../utils/units.js';
+import { runningMeanByDay } from '../../core/climate/running-mean.js';
 import type { GroupDhHour } from './group-dh.js';
 
 /** A genuine Th-D weather record, after the site's altitude correction. */
@@ -107,30 +108,12 @@ export function calculateDhAdaptiveComfortClimate(
     validateTemperature(hour.outdoorTemperature, 'outdoorTemperature', index + 1);
   }
 
-  /** @source ✅ §4.5.3.2.1: θrm(j=1)=0°C; each following UTC day uses 0.8/0.2. */
-  let rollingTemperature = celsiusToKelvin(celsius(0));
+  const dailyTemperatures = runningMeanByDay(input.hourlyWeather.map(({ outdoorTemperature }) => outdoorTemperature), celsiusToKelvin(celsius(0)));
   /** @source ✅ §3.1.3.7: inclusive θrm >=16°C search. */
   const adaptiveBoundary = celsiusToKelvin(celsius(16));
-  const dailyTemperatures: Kelvin[] = [];
   let firstAdaptiveUtcDay: number | undefined;
   let lastAdaptiveUtcDay: number | undefined;
-  for (let dayIndex = 0; dayIndex < HOURS_PER_YEAR / HOURS_PER_DAY; dayIndex += 1) {
-    if (dayIndex > 0) {
-      // The incremental mean keeps Kelvin units and avoids a large absolute-temperature sum.
-      let previousDayMean = input.hourlyWeather[(dayIndex - 1) * HOURS_PER_DAY].outdoorTemperature;
-      for (let hourIndex = 1; hourIndex < HOURS_PER_DAY; hourIndex += 1) {
-        const temperature =
-          input.hourlyWeather[(dayIndex - 1) * HOURS_PER_DAY + hourIndex].outdoorTemperature;
-        previousDayMean = kelvin(
-          previousDayMean + (temperature - previousDayMean) / (hourIndex + 1)
-        );
-      }
-      // Algebraically 0.8 θrm(j−1) + 0.2 θei,moy(j), in Kelvin.
-      rollingTemperature = kelvin(
-        rollingTemperature + 0.2 * (previousDayMean - rollingTemperature)
-      );
-    }
-    dailyTemperatures.push(rollingTemperature);
+  for (const [dayIndex, rollingTemperature] of dailyTemperatures.entries()) {
     if (rollingTemperature >= adaptiveBoundary) {
       if (firstAdaptiveUtcDay === undefined) firstAdaptiveUtcDay = dayIndex + 1;
       lastAdaptiveUtcDay = dayIndex + 1;

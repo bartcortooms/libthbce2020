@@ -359,7 +359,7 @@ export function prepareResidentialSharedThCSequence(input: ResidentialSharedThCC
   const origin = { ...checkpoint.origin };
   // REQ-089 §4.6.3.2: a cooled group (i_clim = 1) runs the Th-B cooling recurrences; an uncooled one has Aut_fr,pro = 0.
   const season = new ResidentialThCSeason(group.area, checkpoint.seasonHistory, state.endHour,
-    cooledInput === undefined ? 'UNCOOLED' : 'COOLED');
+    cooledInput === undefined ? 'UNCOOLED' : 'COOLED', input.weather.data.data.map(row => row.temperature));
   if (state.endHour % 24 !== 0 && season.effectiveForNextHour().authorized !== state.effectiveHeating.authorized) {
     throw new Error('Shared Th-C effective checkpoint contradicts its season history.');
   }

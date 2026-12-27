@@ -31,6 +31,7 @@ import { CVENT_LOCAL_WIND_CORRECTION } from '../core/solar/gpm-constants.js';
 import { saisonGpmFromSeasonType } from '../core/solar/gpm-control.js';
 import { DhOperativeDayMaximum, DH_FIRST_DAY_PREVIOUS_MAX_OPERATIVE_C } from '../core/solar/dh-manual-shutter.js';
 import { RCNetwork3Node } from '../core/thermal-model/rc-network.js';
+import { runningMeanByDay } from '../core/climate/running-mean.js';
 import { SeasonAuthorizationThD } from '../core/seasonal/season-authorization-thd.js';
 import { blowsAirIn, calculateBlowingHour, isInstalledVentilation, previousSupply, type DhBlowingHourResult, type DhBlowingSystem, type DhInstalledVentilation } from '../core/ventilation/dh-supply-flow.js';
 import { calculateDhSingleFlowExtractionHour, type DhSingleFlowExtractionSystem, type DhResidentialExtractionSystem, type DhSingleFlowExtractionHourResult } from '../core/ventilation/dh-single-flow.js';
@@ -1278,7 +1279,8 @@ function runResidentialDhUnscoped<S extends DhExtractionStartupState, V extends 
   });
   const season = new SeasonAuthorizationThD({ topology: shared || heatingOnly !== undefined
     ? 'ISOLATED_SHARED_HP_HYDRONIC_GROUP' : 'ISOLATED_DIRECT_ELECTRIC_GROUP',
-    areaM2: group.area, nbHOccRef: controls.nbHOccRef, hourlyControls: controls.hourlyControls });
+    areaM2: group.area, nbHOccRef: controls.nbHOccRef, hourlyControls: controls.hourlyControls,
+    runningMeanC: runningMeanByDay(weather.data.map(row => row.temperature), 0) });
   const integrator = new ModuleIntegrator(building, weather, undefined, CalculationMode.TH_D, comfortProfile);
   const geometry = prepareInfiltrationGeometry(building, input.windExposure).get(group.id);
   if (!geometry) throw new Error('Annual DH requires its own group infiltration geometry.');

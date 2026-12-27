@@ -16,6 +16,8 @@ export interface DhSeasonConfiguration {
   readonly areaM2: number;
   readonly nbHOccRef: number;
   readonly hourlyControls: readonly DhSeasonHourControl[];
+  /** θrm of each UTC day in °C (Eq. 57). */
+  readonly runningMeanC: readonly number[];
 }
 
 export type DhSeasonHourInput = Omit<SeasonHourInput, 'qSysFrWh'>;
@@ -51,7 +53,7 @@ export class SeasonAuthorizationThD extends SeasonAuthorizationThB {
       return { ...control };
     });
     super({
-      areaM2: config.areaM2, nbHOccRef: config.nbHOccRef,
+      areaM2: config.areaM2, nbHOccRef: config.nbHOccRef, runningMeanC: config.runningMeanC,
       heatingSetpointC: controls[0].heatingSetpointC,
       coolingSetpointC: controls[0].coolingSetpointC,
     });

@@ -30,13 +30,10 @@
  * Discomfort inputs (§4.5 Indicateurs de confort):
  * - cold: Δθop_inc_cons,ch(h) = occupation × max(0, θiich − θop,moy(0;0))
  *   (Eq. 56/60 — against the heating setpoint);
- * - hot: the setpoint indicator the MG_dh,fr recurrences print (Eq. 82–84),
- *   Δθop_inc_cons,fr(h) = i_inconf_cons,fr × (i_inconf_cons,ch + 1)/2
- *   × |θiifr(h) − θop,moy(0;0)| (§4.5.3.3, second line of Eq. 60).
- *   AMB-052 follows the recurrences where they conflict with the category-1
- *   indicator in Tables 9 and 10. The cold indicator of §4.5.3.1 makes the
- *   factor ½ in occupied hot hours and 0 in unoccupied hours (AMB-036).
- *   Only the category limits of Eq. 58 need the outdoor sliding mean θrm (Eq. 57).
+ * - hot: the gap that Tables 9 and 10 choose for category 1 (AMB-052),
+ *   Δθop_inc_C1,fr(h) = occupation × max(0, θop,moy(0;0) − MAX(θiifr; 0.33·θrm + 20.8))
+ *   (Eqs. 58 and 61). The whole gap counts: AMB-036 reads the cold indicator in
+ *   the factor of Eq. 61 as a copy. θrm is the outdoor running mean of Eq. 57.
  *
  * θop,moy(0;0) is the ZERO-SYSTEM-POWER operative temperature — the dynamic
  * behavior line's free-evolution sensed temperature θsd_0(h) (REQ-015),
@@ -117,6 +114,7 @@ export class SeasonAuthorizationThB {
   private readonly heatingSetpointC: number;
   private readonly coolingSetpointC: number;
   private readonly nbHOccRef: number;
+  private readonly runningMeanC: readonly number[];
 
   // Hourly history (index = UTC iteration 0 … 8759)
   private dhCh: number[] = [];
@@ -156,6 +154,8 @@ export class SeasonAuthorizationThB {
     coolingSetpointC: number;
     /** Nb_h_occ_ref: occupied hours of a reference week (Eq. 66) */
     nbHOccRef: number;
+    /** θrm of each UTC day (Eq. 57), from `runningMeanByDay` */
+    runningMeanC: readonly number[];
   }) {
     for (const name of ['areaM2', 'nbHOccRef', 'heatingSetpointC', 'coolingSetpointC'] as const) {
       requireFiniteInput(cfg[name], name);
@@ -170,6 +170,8 @@ export class SeasonAuthorizationThB {
     this.heatingSetpointC = cfg.heatingSetpointC;
     this.coolingSetpointC = cfg.coolingSetpointC;
     this.nbHOccRef = cfg.nbHOccRef;
+    if (!Array.isArray(cfg.runningMeanC)) throw new Error('SeasonAuthorizationThB: runningMeanC must give θrm for each UTC day.');
+    this.runningMeanC = cfg.runningMeanC;
   }
 
   getAuthorization(): SeasonalAuthorization {
@@ -291,32 +293,7 @@ export class SeasonAuthorizationThB {
     this.iocc[absHour] = occ;
     this.dhCh[absHour] =
       occ * Math.max(0, setpoints.heating - input.thetaOpZeroPowerC); // Eq. 60
-    // 🔧 AMB-052. The start sums in Eqs. 82–84 print
-    // Δθop_inc_cons,fr, the excess over the cooling setpoint θiifr(h), while
-    // Tableau 9/10 route Cat_amb = 1 to Δθop_inc_C1,fr, whose limit
-    // MAX(θiifr; 0.33·θrm + 20.8) is never lower. Use the recurrences.
-    // The two readings agree while θrm ≤ 15.8 °C.
-    //
-    // AMB-036. Each hot term in Eqs. 60 and 61 carries the cold indicator
-    // factor (i_inconf_cons,ch + 1)/2
-    // with i_inconf_cons,ch per §4.5.3.1 / Tableau 7: 1 (occupied,
-    // θop,moy(0;0) < θiich), 0 (occupied, not cold), −1 (unoccupied). An
-    // occupied hot hour is never cold (θop > θiifr ≥ θiich), so its excess
-    // counts one half; an unoccupied hour counts 0.
-    // i_inconf_cons,fr × |θiifr − θop,moy(0;0)| reduces to
-    // occ × max(0, θop,moy(0;0) − θiifr): the §4.5.3.2.2 indicator is 1 exactly
-    // when occupied and the excess is positive, and its −1 unoccupied branch is
-    // zeroed by the cold factor. The ½ is as printed. AMB-036 says why
-    // it is not read as a copying error. ✅
-    const iInconfConsCh = input.occupied
-      ? input.thetaOpZeroPowerC < setpoints.heating
-        ? 1
-        : 0
-      : -1; // Eq. 56
-    this.dhFr[absHour] =
-      ((iInconfConsCh + 1) / 2) *
-      occ *
-      Math.max(0, input.thetaOpZeroPowerC - setpoints.cooling); // Eq. 60, Δθop_inc_cons,fr
+    this.dhFr[absHour] = occ * Math.max(0, input.thetaOpZeroPowerC - this.hotLimit(absHour, setpoints.cooling));
 
     this.qCh[absHour] = input.qSysChWh;
     this.qFr[absHour] = input.qSysFrWh;
@@ -335,6 +312,13 @@ export class SeasonAuthorizationThB {
   }
 
   // --- helpers -----------------------------------------------------------
+
+  /** 🔧 AMB-052: θop_inc_max_C1 of Eq. 58, with θiifr(h) of this hour and θrm of its UTC day. */
+  private hotLimit(iteration: number, coolingSetpointC: number): number {
+    const mean = this.runningMeanC[Math.floor(iteration / HOURS_PER_DAY)];
+    if (mean === undefined || !Number.isFinite(mean)) throw new Error('SeasonAuthorizationThB: runningMeanC lacks the UTC day of this hour.');
+    return Math.max(coolingSetpointC, 0.33 * mean + 18.8 + 2);
+  }
 
   /** Sum of arr over absolute hours [from, to) */
   private sum(arr: number[], from: number, to: number): number {
@@ -435,7 +419,7 @@ export class SeasonAuthorizationThB {
 
   /**
    * MG_dh,fr (Eq. 82-84): sliding SUM of the hot-discomfort degree-hours
-   * Δθop_inc_cons,fr (AMB-052), evaluated from day 8 until day 183
+   * Δθop_inc_C1,fr (AMB-052), evaluated from day 8 until day 183
    * (excluded), window growing from 1 day to 4 weeks then sliding.
    */
   private updateMgDhFr(j: number): void {
