@@ -7,7 +7,8 @@ import { L, fixed } from './i18n.ts'
 import { digits, names } from './figures.ts'
 import { signature } from './options.ts'
 import { request } from './worker.ts'
-import type { Answer, Inputs, OpenedStudy, WeatherFiles } from './types.ts'
+import { isTwoParts } from './two-parts.ts'
+import type { Answer, Inputs, OpenedStudy, Part, WeatherFiles } from './types.ts'
 
 /** Cep has none: the year of the equipment has no choice of rules. */
 export type Assumed = 'bbio' | 'dh'
@@ -19,7 +20,7 @@ export const applies = (fig: string, { last }: OpenedStudy): fig is Assumed =>
 /** What was found, also that there is nothing: some surfaces have no such rule. */
 const found = new Map<string, number | 'none'>()
 /** Gives the way to stop it. */
-function calculate(name: string, inputs: Inputs, files: WeatherFiles, fig: Assumed, then: () => void) {
+function calculate({ name, inputs, files, fig, part: own }: Omit<Asked, 'mine'>, then: () => void) {
   let worker: Worker | undefined,
     over = false
   const end = (value?: number | 'none') => {
@@ -38,8 +39,10 @@ function calculate(name: string, inputs: Inputs, files: WeatherFiles, fig: Assum
       worker.onerror = () => end('none')
       worker.onmessage = ({ data }: MessageEvent<Answer>) =>
         end(data.type === 'probe' ? (data.figures.values[fig] ?? 'none') : 'none')
-      const only = order.shell ? undefined : fig
-      worker.postMessage({ type: 'probe', house: order.house, fig: only, assumed: fig, ...order.weather })
+      const only = order.shell ? undefined : fig,
+        // Of a building in two parts DH is that of one, which is a building of its own for this.
+        alone = own !== undefined && isTwoParts(order.house) ? order.house.parts[own] : undefined
+      worker.postMessage({ type: 'probe', house: alone ?? order.house, fig: only, assumed: fig, ...order.weather })
     },
     () => end('none')
   )
@@ -52,18 +55,22 @@ interface Asked {
   files: WeatherFiles
   fig: Assumed
   mine: number | undefined
+  part?: Part | undefined
 }
-const Other = ({ name, inputs, files, fig, mine }: Asked) => {
+const Other = ({ name, inputs, files, fig, mine, part }: Asked) => {
   const [, again] = useState({}),
     value = found.get(name),
     { short } = names()[fig]
-  useEffect(() => (found.has(name) ? undefined : calculate(name, inputs, files, fig, () => again({}))), [name])
+  useEffect(
+    () => (found.has(name) ? undefined : calculate({ name, inputs, files, fig, part }, () => again({}))),
+    [name]
+  )
   if (value === 'none')
     return h(
       'p',
       L(
-        'Cette hypothèse ne se calcule pas pour ce bâtiment.',
-        'This assumption cannot be calculated for this building.'
+        `Cette hypothèse ne se calcule pas pour ${part === undefined ? 'ce bâtiment' : 'cette partie'}.`,
+        `This assumption cannot be calculated for this ${part === undefined ? 'building' : 'part'}.`
       )
     )
   const shown = (number: number | undefined) => (number === undefined ? '…' : fixed(number, digits[fig]))
@@ -84,8 +91,10 @@ const Other = ({ name, inputs, files, fig, mine }: Asked) => {
     L(` au lieu de ${shown(mine)}.`, ` instead of ${shown(mine)}.`)
   )
 }
-/** The sentence, for the house as it is on screen. `mine` is our published figure, once it is there. */
-export const otherAssumption = (inputs: Inputs, files: WeatherFiles, fig: Assumed, mine: number | undefined) => {
-  const name = fig + ' ' + signature(inputs, files)
-  return part(Other, { key: name, name, inputs, files, fig, mine })
+/** The sentence, for the house as it is on screen. `mine` is our published figure, once it is there, and `part` the part of a
+ * building in two parts that it is of. */
+export const otherAssumption = (asked: Omit<Asked, 'name'>) => {
+  const { inputs, files, fig, part: own } = asked,
+    name = fig + (own ?? '') + ' ' + signature(inputs, files)
+  return part(Other, { ...asked, key: name, name })
 }

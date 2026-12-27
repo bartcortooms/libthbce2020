@@ -914,6 +914,8 @@ p.account { font-size: var(--t-small); color: var(--soft); margin-bottom: 10px; 
 @media (min-width: 960px) { .studyLead ~ .stageHead > div:has(> .ours) { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 16px; } }
 .twoBar { display: grid; grid-template-columns: 104px minmax(0, 1fr) 46px 84px; align-items: center; gap: 0 10px; min-height: 30px; font-size: var(--t-small); }
 .twoBar > b { text-align: right; font-size: var(--t-head); } .twoBar > small { color: var(--faint); font-size: var(--t-mark); white-space: nowrap; }
+.twoOver { margin-top: 5px; font-size: var(--t-small); color: var(--soft); } .twoOver b { color: var(--ink); font-weight: 600; } .twoOver:first-child { margin-top: 0; }
+.partSwitch { margin-top: 10px; } .studyOnly.ofPart { padding-top: 4px; }
 .twoTrack { position: relative; height: 16px; } .twoValue { display: flex; height: 100%; transition: width .5s; } .twoValue i { height: 100%; }
 .twoLimit { position: absolute; top: -4px; bottom: -4px; width: 2px; margin-left: -1px; background: var(--ink); }
 .besideKeys { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; margin: 3px 0 0 114px; font-size: var(--t-mark); color: var(--soft); }
@@ -1051,7 +1053,7 @@ p.account { font-size: var(--t-small); color: var(--soft); margin-bottom: 10px; 
   .layers { margin-top: 12px; }
   .layers, .context { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: -14px; padding-inline: 14px; overscroll-behavior-x: contain; } .layers > *, .context > * { flex: none; white-space: nowrap; }
   #foot { padding-inline: 14px; }
-  .tab { padding-bottom: 6px; } .tab .max { font-size: var(--t-mark); color: var(--soft); margin-top: 4px; white-space: nowrap; }
+  .tab { padding-bottom: 6px; } .tabName small span { font-weight: 400; font-size: var(--t-mark); color: var(--soft); white-space: nowrap; } .tab .max { font-size: var(--t-mark); color: var(--soft); margin-top: 4px; white-space: nowrap; }
   #image .fold + .fold { margin-top: 0; border-top: 0; }
   /* The year waits behind one line, like all that unfolds. */
   .yearLine { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; width: 100%; min-height: 44px; padding: 12px 0; text-align: left; font-size: var(--t-text); color: var(--accent); }

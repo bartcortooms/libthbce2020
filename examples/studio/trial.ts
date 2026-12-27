@@ -3,7 +3,7 @@
 import { el } from './dom.ts'
 import { h } from './live.ts'
 import { L, fixed, rich } from './i18n.ts'
-import { canVary, go, stale, state, yearBefore } from './store.ts'
+import { canVary, forFigure, go, stale, state, yearBefore } from './store.ts'
 import { canStandAlone, correct, houseItself, setApart } from './variant-acts.ts'
 import { changesBetween } from './changes.ts'
 import { isExample } from './example-house.ts'
@@ -36,8 +36,8 @@ function pairOf({ from, to, stage }: Trial, fig: Figure): (Figures | undefined)[
   const { files } = state,
     known = (run: Run | undefined) => run && figuresOf(run.report)
   return [
-    endsFor(from, files, fig, known(yearBefore())),
-    endsFor(to, files, fig, stage === 'done' && !stale() ? known(state.run) : undefined)
+    endsFor(from, files, fig, known(forFigure(yearBefore()))),
+    endsFor(to, files, fig, stage === 'done' && !stale() ? known(forFigure(state.run)) : undefined)
   ]
 }
 const verdictOf = (fig: Figure, way: number) => {
@@ -111,8 +111,8 @@ const panel = (trial: Trial, ...inside: Child[]) =>
 
 /** The two years of the trial, once both are there. */
 const landed = ({ stage }: Trial): [Run, Run] | undefined => {
-  const { run } = state,
-    before = yearBefore()
+  const run = forFigure(state.run),
+    before = forFigure(yearBefore())
   return stage === 'done' && !stale() && before && run && before !== run ? [before, run] : undefined
 }
 /** The figure before and after as a title, or what stands in its place. */

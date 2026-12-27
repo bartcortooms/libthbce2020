@@ -8,7 +8,8 @@ import { withGlass } from './glazing.ts'
 import { plain } from './messages.ts'
 import { decide, decisions } from './own.ts'
 import type { Decision } from './own.ts'
-import { figuresFor, resume } from './results.ts'
+import { knownFor, lookWith, resume } from './results.ts'
+import { firstOfStudy, highest, yearOfPart } from './two-parts.ts'
 import { firstOf, isChanged, mostVariants, newId } from './variants.ts'
 import { compute, fetchDay, halt, listen, recall, recordAt } from './worker.ts'
 import type { Part } from './worker.ts'
@@ -21,11 +22,13 @@ import type {
   Run,
   Setting,
   State,
+  Part as BuildingPart,
   Trial,
   Version,
   View,
   WeatherFiles,
-  Figure
+  Figure,
+  Figures
 } from './types.ts'
 
 /** What is on screen: the figure, how close, which period or hour, and what lies open beside it. */
@@ -42,6 +45,7 @@ export const opening: Readonly<View> = Object.freeze({
   describing: false,
   drawing: false,
   comparing: false,
+  part: undefined,
   sheet: ''
 })
 /** The house of the first visit: an example, to change at will. */
@@ -94,16 +98,38 @@ export const draw = () => emit('draw')
 
 /** The year of the house that this one is compared with, once both are there. */
 export const yearBefore = () => (state.run ? state.start?.run : undefined)
+/** The part of a building in two parts whose summer is shown. */
+export function partHere(): BuildingPart {
+  if (state.part !== undefined) return state.part
+  const study = state.houses.find(({ id }) => id === state.house)?.study,
+    run = yearBefore() ?? state.run
+  return (
+    (study?.parts && study.json === state.inputs.json ? firstOfStudy(study) : undefined) ??
+    highest(run?.parts?.map(part => valueOf(part?.report.dh))) ??
+    0
+  )
+}
+const valueOf = (measure: { status: string; value?: number } | undefined) => measure?.value
+/** A year as the figure on screen takes it: the DH of a building in two parts is that of the part that is shown. */
+export const forFigure = <Year extends Run | undefined>(run: Year) =>
+  (run?.parts && state.fig === 'dh' ? yearOfPart(run, partHere()) : run) as Year
 /** The house whose picture is shown, and the one it is compared with. */
-export const shown = () => (state.side === 'before' ? yearBefore() : undefined) ?? state.run
-export const reference = () => (state.side === 'before' || yearBefore() === state.run ? undefined : yearBefore())
+export const shown = () => forFigure((state.side === 'before' ? yearBefore() : undefined) ?? state.run)
+export const reference = () =>
+  state.side === 'before' || yearBefore() === state.run ? undefined : forFigure(yearBefore())
+// What is listed beside the picture is of the same part. The table of the variants has the highest DH.
+lookWith(figures =>
+  figures?.dhOf && state.fig === 'dh' && !state.comparing
+    ? ({ ...figures, values: { ...figures.values, dh: figures.dhOf[partHere()] } } as Figures)
+    : figures
+)
 /**
  * The figures of the next house, when they are known before its year is calculated again: the tabs show them while the
  * picture is still that of the house before. With `fig` it is enough that this one is known: Bbio comes first, then DH.
  */
 export function ahead(fig?: Figure) {
   if (!state.busy || !state.run) return
-  const figures = figuresFor(state.inputs, state.files, fig)
+  const figures = knownFor(state.inputs, state.files, fig)
   return figures?.values[fig ?? 'bbio'] === undefined ? undefined : figures
 }
 export const changes = () => {
