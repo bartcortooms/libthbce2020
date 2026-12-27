@@ -3,7 +3,7 @@ import { planOf, type Study } from './study.js'
 import { early, indicators, measures, type EarlyReport, type Indicator, type Report, type RawIndicators } from './report.js'
 import { extractionsOf, supplyOf } from './extractions.js'
 import { record, type Recording } from './recording.js'
-import { evaluateComposedResidential, prepareEvaluation, type EvaluationPlan, type Observations } from './method/authoring/residential-composed-evaluation.js'
+import { evaluateComposedResidential, prepareEvaluation, type EvaluationPlan, type GroupOfZone, type Observations } from './method/authoring/residential-composed-evaluation.js'
 import { evaluateResidentialBbio } from './method/authoring/residential-evaluation-house.js'
 import type { SharedGenerationSeason } from './method/simulation/thc-hourly-controls.js'
 import type { ZoneOnPlant } from './method/core/thermal-model/zones-on-one-plant.js'
@@ -72,23 +72,26 @@ export async function simulate(study: Study, options: SimulationOptions = {}): P
   return simulateBeside(study, options)
 }
 
-/** @internal What a zone shares with the other zone of its building. */
+/** @internal What a zone shares with the other zone of its building, or a group with the others of its zone. */
 export interface OtherZone {
   /** Its generation also heats the other zone and is always connected (AMB-206). */
   readonly season?: SharedGenerationSeason
   /** Its boiler also serves the other zone (AMB-220), in the year of DH and in that of the consumption. */
   readonly plant?: { readonly dh: ZoneOnPlant, readonly thc: ZoneOnPlant }
+  /** Its zone has other groups, which share its air (AMB-230). */
+  readonly group?: GroupOfZone
 }
 
-function joinZone(observations: Observations, { season, plant }: OtherZone): void {
+function joinZone(observations: Observations, { season, plant, group }: OtherZone): void {
   if (season || plant) observations.thc = { ...observations.thc!, ...(season && { sharedSeason: season }), ...(plant && { plant: plant.thc }) }
   if (plant) observations.dh = { ...observations.dh!, plant: plant.dh }
+  if (group) observations.groupOfZone = group
 }
 /** A study alone refuses a boiler of more homes than its own. */
 const planBeside = ({ plan }: { readonly plan: EvaluationPlan }, request: Parameters<typeof prepareEvaluation>[0], { plant }: OtherZone) =>
   plant ? prepareEvaluation(request, plant.thc.homesTogether) : plan
 
-/** @internal One year of a study, of a zone beside another if `shared` is there. */
+/** @internal One year of a study, of a zone or a group beside another if `shared` is there. */
 export async function simulateBeside(study: Study, options: SimulationOptions, shared: OtherZone = {}): Promise<Report> {
   const state = planOf(study)
   const requested = selection(study, options.indicators)

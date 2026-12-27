@@ -76,6 +76,29 @@ installedUses.lifts = {
 
 The electricity has two parts. In motion it follows the trips, and so the number of people. Standing still a lift with the default standby takes about 250 W day and night, which is over 2,000 kWh a year. In a small building that is most of it. A lift shared with other zones of flats needs them in `zones` too. The report gives the part of one flat in `annual.lifts.liftsWh`, and the hours in `lifts.liftsWh`. Escalators, lifts in a house and lifts between two levels only are not calculated.
 
+## Summer comfort of groups that share their air
+
+Homes that differ in mass, sun or ventilation belong in several thermal groups. The groups of one zone share its air: what one draws in less than it extracts comes from the others. Give one study for each group, with the group as the only one of the zone, its own homes and the equipment of its mean home. `simulateGroups` runs their years together ([AMB-230](choices-equipment.md)):
+
+```js
+import { compileDeclaration, exampleGroups, simulateGroups, siteOf, teachingClimate } from 'libthbce2020'
+
+const studies = exampleGroups(), weather = teachingClimate(siteOf(studies[0]))
+const { groups } = await simulateGroups(studies.map(study => compileDeclaration(study, weather)), { hours: [5000] })
+for (const { dh, hours } of groups) {
+  if (dh.status !== 'computed') throw new Error(JSON.stringify(dh))
+  console.log(Math.round(dh.value), hours.comfort[0].otherGroups)
+}
+```
+
+The example has two attached houses. The first extracts 180 m³/h and the second, which is lighter and has more sun, 60. Alone they have 1685 and 3156 °C·h. Together the first takes in warm air of the second and has 1758. The second draws more air from outside and has 3039.
+
+- **A study of a group is not a building of its own.** Its Bbio and Cep mean nothing. Take the Bbio from a study of the whole envelope with all its groups. Cep is not calculated for such homes.
+- What the zone has once must be the same in each study: its id, height, permeability, setpoints, exposure to wind and permit date.
+- `hall: { groupId }` names a group that is itself the hall. `houses: [1, 3]` says how many houses each study stands for, when it is a mean house. Flats give their number in their own study.
+- Each group has its own DH and ceiling. There is no DH of the zone.
+- Sunlit spaces and a zone with several groups beside another zone are not calculated here.
+
 ## One boiler for the building
 
 The boiler of the installation is that of one flat, unless it says otherwise. Give `homes`, and it is one machine for all of them. Declare the boiler, the pipes between it and the flats, and the loop for hot water as they stand in the building. The circuit in `hydraulic` stays that of one flat.
