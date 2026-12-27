@@ -199,7 +199,7 @@ function seasonsTogether(besides: readonly (readonly number[])[]) {
 }
 
 /** Years of all groups: after so many the figures are enough for the hours too, and after so many it is an error. */
-const ROUNDS_FOR_HOURS = 8, ROUNDS = 20
+const ROUNDS_FOR_HOURS = 8, ROUNDS = 40
 /**
  * Groups on one boiler or heat pump (AMB-233). All run side by side, beside the last year of the others on the plant. When a year of all is like the one before it,
  * it was calculated beside the right hours, and is the result. If a group cannot be calculated, the reports say why.

@@ -6,6 +6,7 @@ Each version says what it changes in **calculated results** and in **declaration
 
 ### Calculated results
 
+- **Two zones of flats with a plant each and one generation of electric heaters, in a study file**, keep both plants. `importRseeZones` read them as one plant for all flats, with the machines of only one zone.
 - **The backup of a heat pump rests while the heating restarts after an absence**, as p. 670 says. This holds for an electric heater and for a gas boiler, and what is missing is asked again in the next hour. Before, the backup worked in those hours. Cep changes by less than 0.1 % in our example house. (AMB-081, [#77](https://github.com/bartcortooms/libthbce2020/issues/77))
 - **Several sorts of heat pump water heaters on extracted air**, or another number of them than homes, are calculated in DH and Cep. They were refused before. Every machine gets all the air of its ventilation unit, as Eq. 1453 is printed. (AMB-213)
 - **Flats with one equal water heater each on the extracted air of one ventilation unit in a study file.** Each machine now gets all the air of that unit. Before, it had the air of one flat. Cep and Cep,nr go down where that air was the limit: in four invented flats from 88.8 to 86.1, and from 99.1 to 86.1 when the machine may not cool the air below 8 °C. The same air can give its heat more than once, so Cep may be a little too favourable. The note `EXTRACTED_AIR_SHARED` says so. Houses keep their results. (AMB-213)

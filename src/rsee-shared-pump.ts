@@ -5,7 +5,8 @@ import { backupControlOf, file, heaterName, positive, tankControlOf, tanksOf, ty
 import { machineOf, onOutdoorAir, wallsOf } from './rsee-heat-pump.js'
 import type { Records } from './rsee-records.js'
 import { gasCondensing } from './rsee-shared-boiler.js'
-import { emittersBySort, factorOf, generationBehind, loopOf, sharedPipesOf } from './rsee-shared-plant.js'
+import { emittersBySort, factorOf, generationBehind, loopOf, sharedPipesOf, sharingBy } from './rsee-shared-plant.js'
+import type { Sharing } from './rsee-summer.js'
 import type { XmlNode } from './rsee-xml.js'
 
 /** One generation with its equal heat pumps, its equal tanks and the second heater, if there is one. */
@@ -48,9 +49,9 @@ function machineAndTank(records: Records, generation: XmlNode) {
 
 /**
  * The heat pumps, when they and what stands behind them are all that heats the building and its water. A machine with a tank for each home is not
- * one of these (AMB-199). `homes` are those of the building, and `together` says that they stand in two zones.
+ * one of these (AMB-199). `homes` are those of the zone, and `sharing` is what it has together with the other one.
  */
-export function sharedPumpOf(records: Records, homes: number, together: boolean): SharedPump | undefined {
+export function sharedPumpOf(records: Records, homes: number, sharing: Sharing | undefined): SharedPump | undefined {
   const generation = generationBehind(records, emittersBySort(records).electric), main = generation && machineAndTank(records, generation)
   if (!generation || !main) return undefined
   const { machine, tank } = main, second = secondOf(records, tank), heater = heaterOf(records, generation), tanks = numberOf(records, tank, 'nb_assembl'), machines = numberOf(records, machine, 'Rdim')
@@ -58,7 +59,7 @@ export function sharedPumpOf(records: Records, homes: number, together: boolean)
   if (!second || !heater || !tanks || !machines || (!outside && position !== 1)) return undefined
   // Beside a boiler the calculation has no electric heater for the rooms. Among the rooms, DH would need the losses of the boiler (AMB-228).
   if (boiler) return heater === 'NONE' && outside ? { generation, machine, tank, count: machines * tanks, tanks, outside, boiler } : undefined
-  if (!outside && !together && machines === 1 && tanks === homes) return undefined
+  if (!outside && machines === 1 && tanks === homes && !sharingBy(generation, sharing)?.more) return undefined
   // Each of the equal assemblies has its own machines (Eq. 1960).
   return { generation, machine, tank, count: machines * tanks, tanks, outside, ...(heater === 'NONE' ? {} : { heater }) }
 }
@@ -118,7 +119,7 @@ function aroundOf(reading: Reading, { generation, tank, outside }: SharedPump, r
 
 /** The plant with its tanks, pipes and loop as `system` of a heat pump, or undefined after naming what is missing. The pipes in the homes are those of the Th-D study. */
 export function sharedPumpForYear(reading: Reading, names: Names, shared: SharedPump, radiators: XmlNode, hotWater: HotWater) {
-  const { mapped, approximated, sharing } = reading, { machine, tank, tanks, count } = shared
+  const { mapped, approximated } = reading, { generation, machine, tank, tanks, count } = shared, sharing = sharingBy(generation, reading.sharing)
   const plantId = sharing?.generationId ?? names.id + '-generation', owner = { groupId: names.groupId, generationId: plantId }, ids = { ...owner, plantId }, generatorId = plantId + '-heat-pump'
   const heatPump = machineOf(reading, machine, { ...owner, generatorId }, count), control = tankControlOf(reading, tank, plantId, shared.boiler !== undefined)
   const around = aroundOf(reading, shared, radiators)
