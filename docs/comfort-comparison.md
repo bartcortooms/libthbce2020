@@ -2,7 +2,7 @@
 
 A Th-D run has two independent choices. The **weather** supplies the outdoor year. The **comfort profile** selects the calculation made with that year. To isolate one choice, keep the other fixed. The default profile, `published`, follows the published method and documented interpretations.
 
-The other three are off unless you ask for them. **Their rules are our own hypotheses.** They are not in the published method. They show how much a summer result depends on a few assumptions, and prove nothing about how any other tool calculates. None certifies a design.
+The others are off unless you ask for them. **Their rules are our own hypotheses.** They are not in the published method. They show how much a summer result depends on a few assumptions, and prove nothing about how any other tool calculates. None certifies a design.
 
 ## Run a pair
 
@@ -44,7 +44,7 @@ node bin/study.js --example air-air --only dh --comfort-profile hypotheses:opaqu
 
 ## Read the profiles in order
 
-The words after the colon name what changes. Each row keeps the rules of the row above and adds its own. Keep the same profile across designs in a [shortlist](choices.md).
+The words after the colon name what changes. The first three hypothesis profiles each keep the rules of the row above and add their own. Keep the same profile across designs in a [shortlist](choices.md).
 
 | Profile | Rules it uses |
 | --- | --- |
@@ -52,6 +52,8 @@ The words after the colon name what changes. Each row keeps the rules of the row
 | `hypotheses:opaque-sun` | `OPAQUE_WINTER_FACTOR` |
 | `hypotheses:opaque-sun+bridge-sun` | Adds `BRIDGE_HORIZONTAL_SUN` |
 | `hypotheses:opaque-sun+bridge-sun+vent-air+tank-room` | Adds `DOUBLE_FLOW_AIR_MASS`, `EXTRACT_AIR_DENSITY` and `TANK_ROOM_20C` |
+| `hypotheses:air-between-storeys` | `AIR_BETWEEN_STOREYS` alone |
+| `hypotheses:opaque-sun+bridge-sun+air-between-storeys` | The two rules for the sun and `AIR_BETWEEN_STOREYS` |
 
 ## The rules, one by one
 
@@ -64,13 +66,14 @@ Every rule below is our own hypothesis. A rule changes nothing in a house withou
 | `DOUBLE_FLOW_AIR_MASS` | The pressure balance takes the signed group masses of §6.3, Eqs. 429 and 451, with dry air referenced to 20 °C and the previous supply and room states. | The pressure balance converts volumes with densities that depend on humidity. §5.6, Eqs. 131–133 and 154–157 | Fixed double flow |
 | `EXTRACT_AIR_DENSITY` | The extracted volume is converted with the temperature factor of Eq. 132 alone, referenced to 19 °C. | The density also depends on humidity. §5.6, Eqs. 131–133 and 154–157 | Fixed single-flow extraction |
 | `TANK_ROOM_20C` | The room around the tank is at 20 °C, at startup and for the tank loss of Eq. 1770. | The room is at 23 °C for equipment that heats water only, §8.17.3.5.8. We extend this convention to Th-D (AMB-062). | A dedicated outdoor-air heat-pump water heater |
+| `AIR_BETWEEN_STOREYS` | Air can move between the storeys of a home from 3 m of zone height. Leaks and air inlets then stand at a quarter and three quarters of the zone height, counted up to 15 m. | In homes no air moves between storeys, and the heights are counted within the lowest 3 m. §5.6.3.1.4, Eq. 138, with pp. 149 and 152 | Heated zones of 3 m or more |
 
 What stays as published:
 
-- **Homes.** The first two hypothesis profiles take houses and flats in one zone. The last takes individual houses only.
-- **Opaque surfaces.** The validation of inputs, the solar exposure and the cold-sky calculation. The hypotheses do not cover vegetated surfaces, and a house with one is refused.
+- **Homes.** The profiles take houses and flats in one zone, except the one with `vent-air` and `tank-room`, which takes individual houses only.
+- **Opaque surfaces.** The validation of inputs, the solar exposure and the cold-sky calculation. The rule for opaque surfaces does not cover vegetated ones, and a profile with that rule refuses a house with one.
 - **Bridges.** The cold-sky term of a simplified bridge stays zero. Horizontal incidence gives no ground-reflected term. Detailed bridges keep their declared orientations, masks and seasonal factors.
-- **Air.** The model still solves the pressure balance. Leakage, weather, the heat capacity of moist air, window opening and the moisture balance remain active. For an extracted volume rate Q in m³/h, the signed rate in kg/s is `−Q × 1.2 × 292 / (273 + Tprevious) / 3600`. The last profile requires a fixed ventilation system.
+- **Air.** The model still solves the pressure balance. Leakage, weather, the heat capacity of moist air, window opening and the moisture balance remain active. For an extracted volume rate Q in m³/h, the signed rate in kg/s is `−Q × 1.2 × 292 / (273 + Tprevious) / 3600`. The profile with `vent-air` requires a fixed ventilation system.
 - **Hot water.** The method also mentions 20 °C in §9.22.3.2.2, as a laboratory condition. It supplies no rule for annual operation.
 
 ## The same for Bbio
@@ -83,13 +86,17 @@ What stays as published:
 | `hypotheses:windows-all-year` | `WINDOWS_ALL_YEAR` |
 | `hypotheses:bridge-sun` | `BRIDGE_HORIZONTAL_SUN` |
 | `hypotheses:windows-all-year+bridge-sun` | Both |
+| `hypotheses:air-between-storeys` | `AIR_BETWEEN_STOREYS` |
 
 | Our hypothesis | What it changes | What the published method says | Applies to |
 | --- | --- | --- | --- |
 | `WINDOWS_ALL_YEAR` | Windows that open by hand can be opened all year to cool the house. The limits on outdoor and indoor temperature, noise and occupancy stay, with those of the heating season in that season. | They stay shut on every day without the authorisation to cool. §5.13.3.1.2, Eq. 244 | Windows that open |
 | `BRIDGE_HORIZONTAL_SUN` | The whole length receives the sun that falls on a horizontal surface. Bbio takes the winter solar factor all year, as published. | The length is shared equally between four vertical bridges facing the four cardinal directions. §5.18.3, Eq. 298 | Simplified linear bridges |
+| `AIR_BETWEEN_STOREYS` | The same rule as for DH, [above](#the-rules-one-by-one). | In homes no air moves between storeys. §5.6.3.1.4, Eq. 138 | Heated zones of 3 m or more |
 
 A house can be hotter than the air outside on a spring day before the cooling season, with its windows shut. The first rule shows how much of its Bbio depends on that. The second gives the bridges more sun when it is high, so usually more cooling and less heating. DH and Cep keep their calculation. The two effects do not add up exactly: run both together too.
+
+The third rule shows how much heating depends on the height of the zone. Warm air rises, leaves through the upper leaks and draws cold air in below, the more so the taller the zone. There is no such comparison for Cep. The rule would have to run through the year of the equipment as well, which has no choice of rules yet.
 
 ```sh
 node bin/study.js --example shell --only bbio

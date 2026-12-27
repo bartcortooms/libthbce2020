@@ -500,7 +500,7 @@ export function prepareEvaluation(request: ResidentialComposedEvaluationRequest)
     requireModeProtectionSupport(building, 'Th-D');
     if (declarations.comfortProfile !== undefined) {
       const profilePath = 'installation.house.dh.comfortProfile';
-      const issue = unsupportedComparisonSurface(building);
+      const issue = unsupportedComparisonSurface(building, declarations.comfortProfile);
       if (issue !== undefined) throw new ConsumerInputError({ code: 'UNSUPPORTED_RESIDENTIAL_SCOPE',
         inputPaths: [profilePath, 'building.envelope'], message: issue });
       if (declarations.comfortProfile === ALL_HYPOTHESES) {

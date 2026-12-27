@@ -57,6 +57,14 @@ describe('infiltration (AIII §5.6, pp. 143–154)', () => {
     expect(air.resolveDefectHeights(1, 5)).toMatchObject({ low: 0.75, high: 2.25, roof: 3 })
   })
 
+  it('counts up to 15 m in a dwelling from 3 m, only under our own hypothesis (pp. 146, 149 and 152)', () => {
+    const heights = zone => air.resolveDefectHeights(2, zone, 'OWN_HYPOTHESIS:AIR_BETWEEN_STOREYS')
+    expect(heights(2.8)).toEqual(air.resolveDefectHeights(2, 2.8))
+    expect(heights(3)).toMatchObject({ deltaPermeaVerticale: 1, low: 0.75, high: 2.25, roof: 3 })
+    expect(heights(10)).toMatchObject({ deltaPermeaVerticale: 1, low: 2.5, high: 7.5, roof: 10 })
+    expect(heights(24)).toMatchObject({ low: 3.75, high: 11.25, roof: 15 })
+  })
+
   it('counts a surface within 30° of the vertical as a façade and a flatter one as a roof', () => {
     expect([90, 75, 61, 59, 30, 0].map(tilt => air.classifyLossSurface(tilt, 'surface'))).toEqual(['facade', 'facade', 'facade', 'roof', 'roof', 'roof'])
   })

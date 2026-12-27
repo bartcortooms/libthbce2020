@@ -50,6 +50,7 @@ import {
 import { saisonGpmFromSeasonType } from '../core/solar/gpm-control.js';
 import { ModuleIntegrator, type SolarGainResult } from './module-integrator.js';
 import { SharedZoneBbioRuntime } from './shared-zone-bbio.js';
+import { usesBbioRule } from './bbio-comparison.js';
 import { OrdinaryBbioMoistureRuntime, OrdinaryBbioHumidityInputError } from './ordinary-bbio-moisture.js';
 import { IndicativeAirflowAccumulator, captureGroupIndicativeAirflow,
   type GroupIndicativeAirflowObservation } from './indicative-airflow.js';
@@ -207,7 +208,7 @@ class BbioRun {
       if (initialHumidity !== undefined) {
         throw new OrdinaryBbioHumidityInputError('Selected Bbio owns its starts inside sharedZoneBbio.initialHumidity.');
       }
-      this.sharedZoneBbio = new SharedZoneBbioRuntime(building, sharedZoneBbio);
+      this.sharedZoneBbio = new SharedZoneBbioRuntime(building, sharedZoneBbio, usesBbioRule(config.comparisonProfile, 'AIR_BETWEEN_STOREYS'));
     } else {
       if (building.zones.some(zone => zone.groups.length > 1)) {
         throw new Error('Multiple thermal groups in one zone require an explicit sharedZoneBbio declaration.');

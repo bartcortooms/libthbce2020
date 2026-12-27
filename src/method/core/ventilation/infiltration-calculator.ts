@@ -418,15 +418,18 @@ export function distributeGroupDefectCoefficients(
 // §5.6.3.1.4 and §5.6.3.3.1 — defect heights
 // ---------------------------------------------------------------------------
 
+/** Our own hypothesis, for a comparison only: a home is treated like any other use in Eq. 138. */
+export type AirBetweenStoreys = 'OWN_HYPOTHESIS:AIR_BETWEEN_STOREYS';
+
 /**
  * §5.6.3.1.4: « Si i_hebergement = 1 (usage d'habitation ou d'hébergement)
  * ou h_zone < 3 (m), alors δ_permea_verticale = 0 […] Sinon
  * δ_permea_verticale = 1 ». i_hebergement = 1 for usages 1 and 2 (§4.1.3.2
  * Tableau 4), so housing is δ = 0 at every h_zone, including heights ≥ 3 m.
  */
-export function resolveVerticalPermeabilityIndicator(usage: UsageType, zoneHeightM: number): 0 | 1 {
-  const isHebergement =
-    usage === UsageType.SINGLE_FAMILY_HOUSE || usage === UsageType.COLLECTIVE_HOUSING;
+export function resolveVerticalPermeabilityIndicator(usage: UsageType, zoneHeightM: number, hypothesis?: AirBetweenStoreys): 0 | 1 {
+  const isHebergement = hypothesis === undefined &&
+    (usage === UsageType.SINGLE_FAMILY_HOUSE || usage === UsageType.COLLECTIVE_HOUSING);
   return isHebergement || zoneHeightM < DEFECT_HEIGHT_CAP_NO_VERTICAL_TRANSFER_M ? 0 : 1;
 }
 
@@ -440,13 +443,13 @@ export function resolveVerticalPermeabilityIndicator(usage: UsageType, zoneHeigh
  * omitted: P_ib holds at the floor of the zone, so heights start there
  * (AMB-170). For a single group the offset would only move P_ib.
  */
-export function resolveDefectHeights(usage: UsageType, zoneHeightM: number): DefectHeights {
+export function resolveDefectHeights(usage: UsageType, zoneHeightM: number, hypothesis?: AirBetweenStoreys): DefectHeights {
   if (!Number.isFinite(zoneHeightM) || zoneHeightM <= 0) {
     throw new Error(
       `Defect heights (§5.6.3.3.1) require a finite positive h_zone; received ${zoneHeightM}.`
     );
   }
-  const deltaPermeaVerticale = resolveVerticalPermeabilityIndicator(usage, zoneHeightM);
+  const deltaPermeaVerticale = resolveVerticalPermeabilityIndicator(usage, zoneHeightM, hypothesis);
   const cap =
     deltaPermeaVerticale === 1
       ? DEFECT_HEIGHT_CAP_VERTICAL_TRANSFER_M
@@ -560,7 +563,8 @@ function requireGroupHeight(group: ThermalGroup): number {
  */
 export function prepareInfiltrationGeometry(
   building: Building,
-  declaration: InfiltrationScreeningDeclaration
+  declaration: InfiltrationScreeningDeclaration,
+  hypothesis?: AirBetweenStoreys
 ): Map<string, GroupInfiltrationGeometry> {
   const screening = resolveRegulatoryInfiltrationScreening(declaration);
   const exposure = screening.exposure;
@@ -618,7 +622,7 @@ export function prepareInfiltrationGeometry(
         facadeRatio,
         roofRatio,
         coefficients,
-        heights: resolveDefectHeights(zone.usage, zoneHeightM),
+        heights: resolveDefectHeights(zone.usage, zoneHeightM, hypothesis),
         pressureCoefficients: explicitGeometry === undefined
           ? resolveLowRisePressureCoefficients(exposure, zoneHeightM)
           : resolveInfiltrationPressureCoefficients(exposure, winterTraversant, explicitGeometry.pressureHeightBand),

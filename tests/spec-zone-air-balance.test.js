@@ -86,7 +86,6 @@ function solve (g) {
 function outsideTheLibrary (g) {
   if (inlets(g) !== 'none') {
     if (g.T_AN.some(temperature => temperature !== g.theta_ext)) return 'inlets behind a buffer space'
-    if (g.delta_permea_verticale === 1) return 'inlets in a zone with vertical air transfer'
   }
   return g.h_zone === 0 ? 'a zone of height zero' : undefined
 }

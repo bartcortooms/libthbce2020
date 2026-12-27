@@ -1,4 +1,5 @@
 import { type Building, UsageType } from '../core/building/types.js';
+import { airBetweenStoreys } from './bbio-comparison.js';
 import { CalculationMode } from '../utils/constants.js';
 import {
   calculateDhOpaqueSurfaceSolarGain, calculateOpaqueSurfaceSolarGain,
@@ -44,7 +45,8 @@ const hypotheses = {
     published: 'The room is at 23 °C for equipment that heats water only. The library extends this convention to Th-D (AMB-062).',
     source: 'Annexe III §8.17.3.5.8',
     appliesTo: 'A separate heat-pump water heater on outdoor air'
-  }
+  },
+  AIR_BETWEEN_STOREYS: airBetweenStoreys
 } as const;
 
 /** One rule of ours, beside the published rule it replaces. */
@@ -62,12 +64,14 @@ export interface ComfortHypothesis {
 const opaque = [hypotheses.OPAQUE_WINTER_FACTOR];
 const solar = [...opaque, hypotheses.BRIDGE_HORIZONTAL_SUN];
 
-/** The words after the colon name what changes. Each profile adds to the one before it. */
+/** The words after the colon name what changes. The first three each add to the one before. */
 const rulesByProfile = {
   'hypotheses:opaque-sun': opaque,
   'hypotheses:opaque-sun+bridge-sun': solar,
   'hypotheses:opaque-sun+bridge-sun+vent-air+tank-room':
-    [...solar, hypotheses.DOUBLE_FLOW_AIR_MASS, hypotheses.EXTRACT_AIR_DENSITY, hypotheses.TANK_ROOM_20C]
+    [...solar, hypotheses.DOUBLE_FLOW_AIR_MASS, hypotheses.EXTRACT_AIR_DENSITY, hypotheses.TANK_ROOM_20C],
+  'hypotheses:air-between-storeys': [hypotheses.AIR_BETWEEN_STOREYS],
+  'hypotheses:opaque-sun+bridge-sun+air-between-storeys': [...solar, hypotheses.AIR_BETWEEN_STOREYS]
 } as const satisfies Record<string, readonly ComfortHypothesis[]>;
 
 /** A comparison has the same physical declarations and weather as the published run. */
@@ -91,8 +95,14 @@ export type DhCalculationBasis =
   | { readonly kind: 'OWN_HYPOTHESES'; readonly profile: DhComparisonProfile;
       readonly rules: readonly ComfortHypothesis[] };
 
+/** Whether a profile takes one of our rules. The published method takes none. */
+export function usesDhRule(profile: DhComparisonProfile | undefined, id: ComfortHypothesis['id']): boolean {
+  return profile !== undefined && rulesByProfile[profile].some(rule => rule.id === id);
+}
+
 /** Shared preflight and runtime boundary for the shortwave hypotheses. */
-export function unsupportedComparisonSurface(building: Building): string | undefined {
+export function unsupportedComparisonSurface(building: Building, profile: DhComparisonProfile): string | undefined {
+  if (!usesDhRule(profile, 'OPAQUE_WINTER_FACTOR')) return undefined;
   for (const surface of [...building.envelope.walls, ...building.envelope.roofs, ...building.envelope.floors]) {
     if (surface.declaredEffectiveBoundary?.factorSource === 'VEGETATED' ||
         ('opaqueSolar' in surface && surface.opaqueSolar?.exposure === 'EXTERIOR' && surface.opaqueSolar.factorSource === 'VEGETATED')) {
@@ -103,7 +113,7 @@ export function unsupportedComparisonSurface(building: Building): string | undef
 
 /**
  * Hypotheses are written for homes in one zone. The first two profiles isolate the sun on opaque
- * surfaces and bridges, before any change to ventilation or hot water. The last is for houses only.
+ * surfaces and bridges, before any change to ventilation or hot water. The third is for houses only.
  */
 export function resolveDhCalculationBasis(
   profile: DhComparisonProfile | undefined, building: Building, mode: CalculationMode
@@ -114,7 +124,7 @@ export function resolveDhCalculationBasis(
       ![UsageType.SINGLE_FAMILY_HOUSE, UsageType.COLLECTIVE_HOUSING].includes(building.zones[0].usage)) {
     throw new Error('Th-D comparison requires homes in a single zone.');
   }
-  const issue = unsupportedComparisonSurface(building);
+  const issue = unsupportedComparisonSurface(building, profile);
   if (issue !== undefined) throw new Error(issue);
   // The reader of a report owns it, so it gets a copy of the rules.
   return { kind: 'OWN_HYPOTHESES', profile, rules: structuredClone(rulesByProfile[profile]) };
@@ -125,7 +135,7 @@ export function calculateDhOpaqueSolarGainForBasis(
   input: OpaqueSurfaceSolarGainInput, adaptiveComfortPeriod: boolean, basis: DhCalculationBasis
 ) {
   const published = calculateDhOpaqueSurfaceSolarGain(input, adaptiveComfortPeriod);
-  if (basis.kind === 'PUBLISHED_METHOD') return published;
+  if (basis.kind === 'PUBLISHED_METHOD' || !usesDhRule(basis.profile, 'OPAQUE_WINTER_FACTOR')) return published;
   // Check again at evaluation: a caller may have changed a surface after construction.
   if (input.solar.factorSource === 'VEGETATED') {
     throw new Error(`${input.context}: The opaque solar hypothesis does not cover VEGETATED surfaces.`);

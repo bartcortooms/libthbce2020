@@ -165,7 +165,7 @@ export class SharedZoneBbioRuntime {
   private signedMixingResidualWh = 0;
   private absoluteMixingResidualWh = 0;
 
-  constructor(building: Building, input: SharedZoneBbioInput) {
+  constructor(building: Building, input: SharedZoneBbioInput, airBetweenStoreys = false) {
     requireSharedInput(input !== null && typeof input === 'object' && (input.hall === 'FICTITIOUS' || input.hall === 'NONE' || input.hall === 'REAL'),
       'requires explicit FICTITIOUS, NONE or REAL Hall.');
     requireSharedInput(Object.keys(input).every(key => ['zoneId', 'hall', 'hallGroupId', 'hallVentilationSystems', 'airInlets', 'floorAboveGround', 'initialHumidity'].includes(key)),
@@ -395,7 +395,7 @@ export class SharedZoneBbioRuntime {
     // area definition: retain unreduced inner areas once, never buffer outer
     // planes or b-scaled areas. Eqs135–137/161/171 keep outdoor defect donors;
     // neither buffer temperature nor Eq122 buffer airflow is a group stream.
-    this.geometry = prepareInfiltrationGeometry(building, 'average');
+    this.geometry = prepareInfiltrationGeometry(building, 'average', airBetweenStoreys ? 'OWN_HYPOTHESIS:AIR_BETWEEN_STOREYS' : undefined);
   }
 
   beginHour(iteration: number, weather: WeatherData, temperatures: ReadonlyMap<string, NodeTemperatures>, collectControlTrace: boolean,

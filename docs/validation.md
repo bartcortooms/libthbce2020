@@ -56,7 +56,9 @@ The files hold 26 buildings. Two projects are there twice, so 21 are different. 
 | Cep (14) and its non-renewable part | 14, all within 3 % | 0 | 0 |
 
 - **The Cep holds**, for the two projects that open. In the 12 rows of houses of `rset-m` it is within 0.4 %.
-- **The Bbio of `rset-q` and the DH of `rset-y` do not.** The cause is not known yet. These two studies are now used to look for it, so they are no longer kept aside.
+- **The Bbio of `rset-q` does not.** The cause was found afterwards: the text gives homes no [air transfer between storeys](#air-between-storeys). These are flats in one tall zone. With our own hypothesis that air can move, both buildings are within 1 %. The text is explicit, so the calculation stays, and this remains a known difference.
+- **The DH of `rset-y` does not, and the cause is still open.** Its file gives a class of slow heat storage for summer (sequential inertia) together with an exchange area that belongs to another class in the Th-Bat rules. Calculated as printed, the extra storage then does nothing. With the area of the rules, DH comes close in the zones that air does not cross, and falls too low in the others. So this points the right way but does not explain everything.
+- **These two studies are now used to look for causes**, so they are no longer kept aside.
 - **What does not open:** a building beside a sunlit buffer space (`rset-i`), windows higher than the text allows (`rset-v`), and two buildings of `rset-q` with several groups in one zone. `rset-h` opens for Bbio only, and `rset-y` not for Cep.
 - **Assumed:** the permit date for every Cep, and the settings of the automatic shutters for three buildings of `rset-m`.
 
@@ -74,7 +76,7 @@ Each row is a place where this library is known or suspected to compute differen
 
 | Where | What this library does | Results affected | State |
 | --- | --- | --- | --- |
-| Air transfer between storeys, §5.6.3.1.4, Eq. 138 | Gives housing no vertical air transfer at any zone height, as printed. `resolveVerticalPermeabilityIndicator` in [infiltration-calculator.ts](../src/method/core/ventilation/infiltration-calculator.ts) | Heating need of a tall zone: lower here | Isolated, [#64](https://github.com/bartcortooms/libthbce2020/issues/64) |
+| Air transfer between storeys, §5.6.3.1.4, Eq. 138 | Gives housing no vertical air transfer at any zone height, as printed. `resolveVerticalPermeabilityIndicator` in [infiltration-calculator.ts](../src/method/core/ventilation/infiltration-calculator.ts) | Heating need of a tall zone: lower here | Isolated. It explains nearly all of the heating difference in the Bbio of the studies compared, [in counts below](#air-between-storeys). The effect can be seen with [`withBbioProfile`](comfort-comparison.md#the-same-for-bbio) and [`withComfortProfile`](comfort-comparison.md), [#64](https://github.com/bartcortooms/libthbce2020/issues/64) |
 | Roof pressure coefficient, §5.6.3.1.3, Table 23 | Uses the conventional roof column whatever the slope. `TABLE_23_PRESSURE_COEFFICIENTS_H_MOY_BELOW_15_M` in the same file | Heating need under a pitched roof: higher here | Isolated, [#65](https://github.com/bartcortooms/libthbce2020/issues/65) |
 | Sun on simplified thermal bridges, §5.18.3, Eq. 298 | Splits the length into four vertical quarters. [thermal-bridge-radiation.ts](../src/method/core/solar/thermal-bridge-radiation.ts) | Cooling need and DH: lower here | Isolated in Th-B, less complete in Th-D. The effect can be seen with [`withBbioProfile`](comfort-comparison.md#the-same-for-bbio) and [`withComfortProfile`](comfort-comparison.md), [#66](https://github.com/bartcortooms/libthbce2020/issues/66) |
 | Window opening outside the cooling season, §5.13.3.1.2, Eq. 244 | Keeps manual windows closed whenever cooling is not authorised, as printed. The house can then overheat in spring and autumn without any cooling being counted. `computeModExtManualThB` in [bay-opening.ts](../src/method/core/ventilation/bay-opening.ts) | Cooling need in spring: higher here | Isolated for spring. The effect of the rule can be seen with [`withBbioProfile`](comfort-comparison.md#the-same-for-bbio), [#67](https://github.com/bartcortooms/libthbce2020/issues/67) |
@@ -109,6 +111,17 @@ In these three places the library does what a printed rule says, or takes one of
 | Heat recovery in frost, §6.3.3.4.6.4, Eqs. 506 and 509–511 | A unit without frost protection recovers heat at any outdoor temperature. The library skips the section, because its title names only units with protection. [dh-double-flow.ts](../src/method/core/ventilation/dh-double-flow.ts) | A sentence inside the section says that such a unit bypasses its exchanger when there is a risk of frost | Balanced ventilation with an efficient exchanger. In our example house with a certified efficiency of 85 %, the Cep would be 18 % higher with the bypass (159.5 instead of 135.1, teaching climate). With the 50 % that the example uses, it would not change. [#126](https://github.com/bartcortooms/libthbce2020/issues/126) |
 | Heat recovery with unequal flows, §6.3.3.4.6.5, Eqs. 512 and 513 | Applies one efficiency to both air streams, whatever their flows. Same file | The fresh air can gain more heat than the stale air contains | Units that supply more air than they extract, by more than 1 / efficiency. Heating and Cep may be too low. [#127](https://github.com/bartcortooms/libthbce2020/issues/127) |
 | Water heater on extracted air, §§8.23 and 8.26, Eqs. 1291 and 1298–1301 | When the air limits the heat, the electricity of full load stays whole. [ecs-only-air-heat-pump.ts](../src/method/core/generation/ecs-only-air-heat-pump.ts) | A machine that takes less heat from the air also uses less electricity. The equations of 2012 let it fall too ([AMB-174](choices-equipment.md#water-heater-on-extracted-air)) | Machines with little air or a high lowest temperature behind them. In our example the Cep is 0.1 % higher, and 5 % with a lowest temperature of 10 °C. [#261](https://github.com/bartcortooms/libthbce2020/issues/261) |
+
+### Air between storeys
+
+Equation 138 gives homes no air transfer between storeys, however tall the zone. We compared 47 buildings of 16 studies with their files, among them `rset-q` and `rset-y`. All have a heated zone taller than 3 m.
+
+- **Heating in the Bbio** is lower here in all 47, by 1 to 19 %. With our [hypothesis](comfort-comparison.md#the-same-for-bbio) that air can move between storeys, 44 are within 2 %. The other three are the tallest, above 20 m, and stay 4 to 5 % lower.
+- **The Bbio** is within 2 % in 24 buildings as published and in 37 with the hypothesis. It gets worse in some. In one study the cooling need is already too high here, and the lower heating need hid part of that.
+- **DH** hardly changes. With the two rules for the sun, adding this one brings about as many values closer as it moves away.
+- **Cep** gets a little worse on average in a trial outside the library. Something else in the year of the equipment may then work the other way. We do not know what.
+
+The calculation stays as published, because the text is explicit.
 
 ## Summer comfort
 
