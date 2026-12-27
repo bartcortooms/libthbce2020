@@ -45,6 +45,8 @@ export { explain, explainBalance, explainComfort, type Explanation } from './exp
 export { compare, comfortProfileOf, bbioProfileOf, distancesToMaxima, type Change, type Comparison } from './comparison.js'
 export { exampleBbioParts, simulateBbioParts, type BbioPartDeclaration, type BbioPartsDeclaration, type BbioPartsReport } from './parts.js'
 export { simulateZones, type BuildingMeasure, type ZonesOptions, type ZonesReport } from './zones.js'
+export { simulateGroups, type GroupsOptions, type GroupsReport } from './groups.js'
+export { exampleGroups } from './groups-example.js'
 export { exampleFloorCooling } from './floor-cooling.js'
 export { exampleGroundCooling, exampleGroundSource } from './ground-source.js'
 export { examplePitched, exampleAttic } from './pitched.js'
@@ -64,10 +66,11 @@ export type { SolarWaterHeaterPeriod } from './method/simulation/solar-period.js
 export { exampleShading } from './shading.js'
 export { exportRsee, RseeExportError, type RseeExport, type RseeExportNote } from './rsee-export.js'
 export { importRsee, inspectRsee, rseeResults, RseeImportError, type RseeImport, type RseeImportOptions, type RseeAutomaticProtection, type RseeImportReport,
-  type RseeNote, type RseeFileResults, type RseeInventory, type RseeBuilding, type RseeRefusal, type RseeEffect, type RseeDirection, type RseeNeed,
+  type RseeNote, type RseeFileResults, type RseeGroupResults, type RseeInventory, type RseeBuilding, type RseeRefusal, type RseeEffect, type RseeDirection, type RseeNeed,
   type RseeUnrecognised, type RseeCoverage, type RseeVerdict, type RseeDifference } from './rsee.js'
 export { importRseeSummer, type RseeSummerImport, type RseeSummerNote, type RseeSummerCode } from './rsee-summer.js'
 export { importRseeEnergy, type RseeEnergyImport, type RseeEnergyOptions, type RseeEnergyNote, type RseeEnergyCode } from './rsee-energy.js'
 export { importRseeZones, type RseeZonesImport } from './rsee-zones.js'
+export { importRseeGroups, type RseeGroupsImport, type RseeZoneOfGroups } from './rsee-groups.js'
 export type { CarPark, CarParkFanSpeed, CarParkHours, CarParkInstallation, CarParkUse } from './method/core/car-park.js'
 export type { Lift, LiftInstallation, LiftKind, LiftStandbyStep, LiftZone } from './method/core/lifts.js'

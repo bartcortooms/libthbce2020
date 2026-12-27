@@ -28,6 +28,7 @@ const south = 0
 
 describe('one hour of the control, worked out by hand', () => {
   // A house with people in it: they work 0.5 × 0.25 of the windows (Figure 34). A bright summer afternoon.
+  const lateDay = Object.fromEntries(['winter', 'mid', 'summer'].map(season => [season, { startHour: 10, endHour: 20 }]))
   const hour = { typeHorl: 1, etpLux: 40000, ioccZone: true, saisonGpm: 'summer', storeIsExterior: true, windSpeedMs: 2, poccZ: 0.5, pderogZ: 0.25, ...limits }
   it.each([
     // The control: down on every summer day (Figure 46). By hand 0.7 (Figure 41).
@@ -50,8 +51,11 @@ describe('one hour of the control, worked out by hand', () => {
     // Table 34 (p. 218): 0.9 for people at home in bright light by day. It leaves the control alone.
     ['the adaptive period of Th-D', { adaptiveComfortPeriod: true }, 0.125 * 0.9 + 0.875],
     ['the adaptive period of Th-D, below 15,000 lux', { adaptiveComfortPeriod: true, etpLux: 14999 }, 0.125 * 0.2 + 0.875],
-    // Without a clock it is always day (p. 193).
-    ['darkness without a clock', { typeHorl: 0, etpLux: 0 }, 0.125 * 0.2 + 0.875]
+    // Without a clock it is always day for the control (Eq. 184). People go by the light: night, 0.8 (Eq. 185, AMB-219).
+    ['darkness without a clock', { typeHorl: 0, etpLux: 0 }, 0.125 * 0.8 + 0.875],
+    ['darkness without a clock, nobody at home', { typeHorl: 0, etpLux: 0, ioccZone: false }, 1],
+    // The clock says night in bright light: 0.5 for the control, and for people the day, 0.7.
+    ['daylight in the night of the clock', { typeHorl: 2, daySchedule: lateDay, legalHour: 8 }, 0.125 * 0.7 + 0.875 * 0.5]
   ])('%s', (_name, change, expected) => expect(computeAutoVenetianRprot({ ...hour, ...change }).rprot).toBeCloseTo(expected, 12))
 
   it('asks for the limits of the control, and for the wind only outside', () => {

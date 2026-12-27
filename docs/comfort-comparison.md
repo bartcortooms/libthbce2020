@@ -54,6 +54,8 @@ The words after the colon name what changes. The first three hypothesis profiles
 | `hypotheses:opaque-sun+bridge-sun+vent-air+tank-room` | Adds `DOUBLE_FLOW_AIR_MASS`, `EXTRACT_AIR_DENSITY` and `TANK_ROOM_20C` |
 | `hypotheses:air-between-storeys` | `AIR_BETWEEN_STOREYS` alone |
 | `hypotheses:opaque-sun+bridge-sun+air-between-storeys` | The two rules for the sun and `AIR_BETWEEN_STOREYS` |
+| `hypotheses:windows` | `WINDOWS_AT_SETPOINT` and `WINDOWS_FOLLOW_NIGHT` |
+| `hypotheses:opaque-sun+bridge-sun+windows` | The two rules for the sun and the two for windows. The [Atelier](studio.md) shows this one for DH |
 
 ## The rules, one by one
 
@@ -67,6 +69,10 @@ Every rule below is our own hypothesis. A rule changes nothing in a house withou
 | `EXTRACT_AIR_DENSITY` | The extracted volume is converted with the temperature factor of Eq. 132 alone, referenced to 19 °C. | The density also depends on humidity. §5.6, Eqs. 131–133 and 154–157 | Fixed single-flow extraction |
 | `TANK_ROOM_20C` | The room around the tank is at 20 °C, at startup and for the tank loss of Eq. 1770. | The room is at 23 °C for equipment that heats water only, §8.17.3.5.8. We extend this convention to Th-D (AMB-062). | A dedicated outdoor-air heat-pump water heater |
 | `AIR_BETWEEN_STOREYS` | Air can move between the storeys of a home from 3 m of zone height. Leaks and air inlets then stand at a quarter and three quarters of the zone height, counted up to 15 m. | In homes no air moves between storeys, and the heights are counted within the lowest 3 m. §5.6.3.1.4, Eq. 138, with pp. 149 and 152 | Heated zones of 3 m or more |
+| `WINDOWS_AT_SETPOINT` | Windows open and shut at the indoor temperatures of the cooling setpoint, also after hot days. | These temperatures rise with the comfort limit. §5.13.3.1, Eqs. 242 and 243, and §13.5.3.4, Eq. 2546 (AMB-048) | Windows that open |
+| `WINDOWS_FOLLOW_NIGHT` | At night, people at home open and shut windows by the indoor temperature, by the same Figure 62 as in the day. | The figure holds in the hours 8 to 22. The library then keeps the last position until the morning (AMB-042). | Windows that open |
+
+The two rules for windows can lower or raise DH. Windows open earlier on hot days, but they also shut at night once the room is cool, where the published calculation leaves them open after a hot evening.
 
 What stays as published:
 

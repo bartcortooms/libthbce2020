@@ -53,12 +53,19 @@ describe('how far venetian blinds are lowered', () => {
     })
     return { partGPM: found.partGpm, Rprot1_partGPM: found.rprotDerogationShare, Rprot1_1_partGPM: found.rprotAutoShare }
   }
-  const managed = all.filter(({ given, expect: wanted, readings }) => !readings && wanted !== 'refused' && given.management === 'automatic' && covered(given))
+  /**
+   * AMB-219: where people overrule the control, the library takes night from the light (`the-light`), and the specification from the clock.
+   * The two differ in the dark while the clock says day, and in daylight while it says night.
+   */
+  const byLight = readings => !readings || (Object.keys(readings).length === 1 && readings['day-of-an-overruled-window'] === 'the-light')
+  const differs = g => g.i_occ_zone === 1 && (g.b_ecl_b * g.Etp_ev > 0) !== (g.Jour_auto === 1)
+  const managed = all.filter(({ given, expect: wanted, readings }) => byLight(readings) && wanted !== 'refused' && given.management === 'automatic' && covered(given))
   it('has cases for an automatic control', () => { expect(managed.length).toBeGreaterThan(5) })
-  for (const { id, given, expect: wanted } of managed) {
+  it('has a case in which light and clock disagree', () => { expect(managed.some(({ given, readings }) => readings && differs(given))).toBe(true) })
+  for (const { id, given, expect: wanted, readings } of managed) {
     it(`agrees on ${id}`, () => {
-      const found = automatic(given)
-      for (const name of Object.keys(found)) expect(Math.abs(found[name] - wanted[name]), name).toBeLessThanOrEqual(absolute)
+      const found = automatic(given), other = !readings && differs(given) ? ['Rprot1_partGPM'] : []
+      for (const name of Object.keys(found).filter(key => !other.includes(key))) expect(Math.abs(found[name] - wanted[name]), name).toBeLessThanOrEqual(absolute)
     })
   }
 })

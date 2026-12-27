@@ -541,7 +541,9 @@ export class ModuleIntegrator {
     private mode: CalculationMode = CalculationMode.TH_B,
     comfortProfile?: DhComparisonProfile,
     /** Our own hypotheses for a Bbio comparison. Absent in the published method. */
-    private readonly bbioProfile?: BbioComparisonProfile
+    private readonly bbioProfile?: BbioComparisonProfile,
+    /** Adults per m² of a zone of homes, when the building here has only one of its groups. */
+    private readonly adultsOfZonePerM2?: number
   ) {
     // REQ-024: a buffer interface can retain EXTERIOR_AIR metadata; actual owner controls this exclusion.
     for (const bay of building.envelope.windows) {
@@ -1474,7 +1476,8 @@ export class ModuleIntegrator {
               }
               if (gpm.thermalState !== undefined) pendingAutoByBay.set(window, gpm.thermalState);
               rprot = gpm.rprot;
-              jour = gpm.jour;
+              // The second protection belongs to the share of people (Eq. 234), who go by the light (AMB-219).
+              jour = gpm.derogationJour;
               autoGpmShares = {
                 partGpm: gpm.partGpm,
                 derogShare: gpm.rprotDerogationShare,
@@ -2297,7 +2300,7 @@ export class ModuleIntegrator {
           throw new Error(`Zone '${zone.id}' requires explicit positive integer dwellingInfo.numberOfDwellings for occupancy.`);
         }
       }
-      const occupancyDensity = OccupancyCalculator.calculateDensity(
+      const occupancyDensity = this.adultsOfZonePerM2 ?? OccupancyCalculator.calculateDensity(
         zone.usage,
         zone.area,
         dwellingInfo.averageDwellingArea,
