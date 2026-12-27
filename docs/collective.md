@@ -75,3 +75,37 @@ installedUses.lifts = {
 ```
 
 The electricity has two parts. In motion it follows the trips, and so the number of people. Standing still a lift with the default standby takes about 250 W day and night, which is over 2,000 kWh a year. In a small building that is most of it. A lift shared with other zones of flats needs them in `zones` too. The report gives the part of one flat in `annual.lifts.liftsWh`, and the hours in `lifts.liftsWh`. Escalators, lifts in a house and lifts between two levels only are not calculated.
+
+## One boiler for the building
+
+The boiler of the installation is that of one flat, unless it says otherwise. Give `homes`, and it is one machine for all of them. Declare the boiler, the pipes between it and the flats, and the loop for hot water as they stand in the building. The circuit in `hydraulic` stays that of one flat.
+
+```js
+const { installation, hotWater } = boiler // NATURAL_GAS_CONDENSING_COMBI_BOILER
+installation.homes = 20
+installation.generator.nominalPower = 80000
+installation.generator.location = 'UNHEATED' // a boiler room outside the heated volume
+installation.unheatedBufferFactor = 0.8
+
+installation.hydraulic.intergroup = {
+  kind: 'SHARED_PIPES', homes: 20,
+  // Supply and return together, in metres: in the heated volume, and in the cellar.
+  heatedLengthM: 150, heatedLinearUWattsPerMK: 0.2,
+  unheatedLengthM: 40, unheatedLinearUWattsPerMK: 0.2,
+  bufferThermalCoefficient: 0.8,
+  pumpControl: 'CONSTANT_SPEED', pumpPowerW: 120
+}
+hotWater.declaration.primaryNetwork = {
+  kind: 'LOOP', homes: 20, heatedLength: 120, outsideLength: 10,
+  linearLossWPerMK: 0.2, bufferThermalCoefficient: 0.8, pumpPowerW: 50
+}
+```
+
+With water of 40 °C these heating pipes lose 0.2 × 150 × (40 − 20) = 600 W in the heated volume while all circuits run. That is 30 W for each flat, and the rooms get 60 % of it back. The pipes in the cellar warm nothing. Each hour and each period has `sharedHeatingPipes`, for one flat:
+
+| Field | Meaning |
+| --- | --- |
+| `insideLossWh`, `outsideLossWh` | The heat that the pipes lose in the heated volume and outside it. The boiler gives both on top of the need of the flat. |
+| `pumpWh` | The electricity of their pump, already in `distributionAuxiliary`. |
+
+The loop reports itself in [`hotWaterLoop`](storage.md). [AMB-218](choices-equipment.md) names the equations, and one doubt about how long the pipes stay warm. A boiler that heats a tank, and a boiler for more than one zone or building, are not calculated yet.
