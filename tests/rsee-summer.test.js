@@ -81,6 +81,34 @@ describe('reading what DH depends on from a study file', () => {
     expect(codes(coded(300, 300, 2, 0).blockers)).toEqual([])
   })
 
+  it('takes that code too where the sequential class adds nothing to the daily capacity (Tableau 54, AMB-209)', () => {
+    // The daily capacity is entered: 165 kJ/(K·m²).
+    const coded = (sequential, capacity, annual = 2) => importRseeSummer(xml.replace('<Type_Inertie_Sequentielle>3<', `<Type_Inertie_Sequentielle>${sequential}<`)
+      .replace('<Cms_surf>0<', `<Cms_surf>${capacity}<`).replace('<Type_Inertie_Annuelle>0<', `<Type_Inertie_Annuelle>${annual}<`).replace('<Cma_surf>300<', `<Cma_surf>${capacity}<`))
+    for (const sequential of [1, 2]) {
+      const [known, unknown] = [coded(sequential, 165, 1), coded(sequential, 165)]
+      expect(unknown.blockers).toEqual([])
+      expect(unknown.declaration).toEqual(known.declaration)
+      expect(codes(unknown.approximated)).toContain('ANNUAL_INERTIA_CODE')
+      expect(codes(coded(sequential, 200).blockers)).toEqual(['INERTIA_VALUES'])
+    }
+  })
+
+  it('says when the exchange area is not that of the sequential class (Th-Bat rules, Tableaux 89 and 110)', () => {
+    const notes = (sequential, area, dailyCapacity = 165) => {
+      const { blockers, approximated } = importRseeSummer(xml.replace('<Type_Inertie_Sequentielle>3<', `<Type_Inertie_Sequentielle>${sequential}<`)
+        .replace('<Ams_surf>2<', `<Ams_surf>${area}<`).replace('<Cmq_surf>165<', `<Cmq_surf>${dailyCapacity}<`))
+      expect(blockers).toEqual([])
+      return codes(approximated).filter(code => code.startsWith('SEQUENTIAL_'))
+    }
+    // Light has 2 m²/m², medium 2.5 and heavy 3. The daily area is 2.5.
+    expect([notes(3, 2), notes(4, 2.5), notes(5, 3)]).toEqual([[], [], []])
+    expect(notes(3, 1.5)).toEqual(['SEQUENTIAL_AREA'])
+    expect([notes(3, 2.5), notes(5, 2.5)]).toEqual([['SEQUENTIAL_STORAGE_IDLE'], ['SEQUENTIAL_STORAGE_IDLE']])
+    // Without capacity beyond the daily one the area has no effect, and an entered capacity has no area of its class.
+    expect([notes(3, 2.5, 260), notes(2, 1)]).toEqual([[], []])
+  })
+
   it('reads roller blinds worked by hand, as they are (AMB-210)', async () => {
     const blinds = importRseeSummer(xml.replace('<Choix_PM_GPM>3<', '<Choix_PM_GPM>5<'))
     expect(blinds.blockers).toEqual([])

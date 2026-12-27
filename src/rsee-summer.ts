@@ -12,6 +12,7 @@ import { leakageClasses, meanExtract, overrunOf, steady, usualPeakHours, type Ex
 import { boilerForSummer, boilerOf, boilerValues } from './rsee-boiler.js'
 import { generationsOf } from './rsee-equipment.js'
 import { generationsBehindTaps, pipesOf, tankComponent, tanksOf, type GroupTaps, type Taps } from './rsee-tanks.js'
+import { getDailyInertiaParameters } from './method/core/building/thermal-inertia.js'
 import { meanHome } from './method/authoring/mean-home.js'
 import type { ResidentialBuildingDeclaration } from './method/authoring/residential-evaluation-types.js'
 import type { XmlNode } from './rsee-xml.js'
@@ -54,6 +55,8 @@ const wording = {
   COOLING_REPRESENTED: 'The air conditioning is switched off for DH, as the method asks (Annexe III §13.5.3.1). It is represented by a machine that never runs.',
   VENTILATION_OF_MEAN_HOME: 'Several ventilation units, or outlets which differ. Every home is given their mean airflow, duct leaks and fan power. These are the same in every hour, so the results are those of the building (AMB-189).',
   ANNUAL_INERTIA_CODE: 'The file has a code for the annual inertia that Annexe III §5.21.3.3 (p. 313) does not know. It enters the same capacity as for the sequential inertia, so the default, which takes that one, and the entered value give the same (AMB-209).',
+  SEQUENTIAL_AREA: 'The file gives a class of sequential inertia with another exchange area than the Th-Bat rules have for that class (Tableaux 89 and 110). The area is used as written.',
+  SEQUENTIAL_STORAGE_IDLE: 'The file gives a class of sequential inertia with another exchange area than the Th-Bat rules have for that class (Tableaux 89 and 110). The area is used as written. It equals that of the daily inertia, so the extra heat storage of the class does nothing (note under Annexe III Eq. 329). With the area of the rules it would work, and DH would usually be lower.',
   LEAKAGE_CLASS: 'The leakage class of the ducts is read in the order of Annexe III Tableau 59: 0 to 3 for A, B, C and the default. The file does not document its codes.',
   OVERRUN_LINE: 'The outlets have no evaluation of their own. The code of the overrun coefficient is read in the order of Annexe III Tableau 58: 0 for the default, 1.30, and 1 for certified self-regulating outlets, 1.15 (AMB-198). The file does not document its codes.',
   PEAK_DURATION: 'The time spent at the high airflow is not in the file. It is 14 h a week, the default of Annexe III Tableau 57.',
@@ -251,18 +254,34 @@ function ventilationOf(reading: Reading, id: string, groupId: string) {
   }
 }
 
-/** Cms_surf of Annexe III Tableau 54 in kJ/(K·m²), for the classes with a value of their own. */
-const sequentialCapacity: Record<number, number> = { 3: 250, 4: 500, 5: 850 }
+/** Cms_surf of Annexe III Tableau 54 in kJ/(K·m²), for the classes with a value of their own. The class light has 260 in the Th-Bat rules (AMB-099). */
+const sequentialCapacity: Record<number, readonly number[]> = { 3: [250, 260], 4: [500], 5: [850] }
+/** Ams_surf of the Th-Bat rules, Tableaux 89 and 110, in m²/m². The classes without a line take that of the daily inertia. */
+const sequentialAreas: Record<number, number> = { 3: 2, 4: 2.5, 5: 3 }
+type DeclaredInertia = { readonly inertiaClass: number, readonly customInertia?: { readonly Amq_surf: number, readonly Cmq_surf: number } }
+type Daily = ReturnType<typeof getDailyInertiaParameters>
+const dailyOf = ({ inertiaClass, customInertia: own }: DeclaredInertia): Daily =>
+  getDailyInertiaParameters(inertiaClass, own && { amqSurf: own.Amq_surf, cmqSurf: own.Cmq_surf })
 /** AMB-209: whether both ways to read an unknown code of the annual inertia give one capacity, that of the sequential inertia (Eq. 316) and the entered one. */
-const sameCapacity = (sequential: number | undefined, cms: number | undefined, cma: number | undefined) =>
-  cma !== undefined && cma > 0 && cms === cma && (sequential === 0 || sequentialCapacity[sequential ?? -1] === cma)
+function sameCapacity(sequential: number | undefined, cms: number | undefined, cma: number | undefined, daily: Daily) {
+  if (!cma || cms !== cma) return false
+  // The classes 1 and 2 have the capacity of the daily inertia (Tableau 54).
+  if (sequential === 1 || sequential === 2) return cma === daily.cmqSurf
+  return sequential === 0 || (sequentialCapacity[sequential ?? -1] ?? []).includes(cma)
+}
+/** What to say of an exchange area that is not that of its class. Without extra capacity the area has no effect. */
+function areaNote(sequential: number, area: number, daily: Daily): RseeSummerCode | undefined {
+  const usual = sequentialAreas[sequential]
+  if (usual === undefined || area === usual || Math.max(...sequentialCapacity[sequential]!) <= daily.cmqSurf) return undefined
+  return area === daily.amqSurf ? 'SEQUENTIAL_STORAGE_IDLE' : 'SEQUENTIAL_AREA'
+}
 
 /** Annexe III §5.21.3.3: the file uses the selectors of Tableaux 53 and 54 and of the annual inertia. */
-function inertiaOf({ records, mapped, approximated, blockers, shab }: Reading, daily: object) {
-  const node = records.child(records.group, 'Inertie')
+function inertiaOf({ records, mapped, approximated, blockers, shab }: Reading, declared: DeclaredInertia) {
+  const node = records.child(records.group, 'Inertie'), daily = dailyOf(declared)
   const sequential = records.number(node, 'Type_Inertie_Sequentielle'), annual = records.number(node, 'Type_Inertie_Annuelle')
   const sequentialArea = records.amount(node, 'Ams_surf'), annualArea = records.amount(node, 'Ama_surf')
-  const cms = records.amount(node, 'Cms_surf'), cma = records.amount(node, 'Cma_surf'), written = annual === 2 && sameCapacity(sequential, cms, cma) ? 1 : annual
+  const cms = records.amount(node, 'Cms_surf'), cma = records.amount(node, 'Cma_surf'), written = annual === 2 && sameCapacity(sequential, cms, cma, daily) ? 1 : annual
   if (sequential === undefined || ![0, 1, 2, 3, 4, 5].includes(sequential) || (written !== 0 && written !== 1) || !sequentialArea ||
       // Without capacity of its own the annual node stores nothing, and its exchange area has no effect (Eqs. 316 and 332).
       annualArea === undefined || (annual === 0 && annualArea === 0) ||
@@ -271,8 +290,10 @@ function inertiaOf({ records, mapped, approximated, blockers, shab }: Reading, d
     return undefined
   }
   if (annual === 2) approximated.add('ANNUAL_INERTIA_CODE')
+  const note = areaNote(sequential, sequentialArea, daily)
+  if (note) approximated.add(note)
   mapped.add('INERTIA')
-  return { daily, sequential: sequential === 0 ? { type: 0, capacityPerArea: cms } : { type: sequential },
+  return { daily: declared, sequential: sequential === 0 ? { type: 0, capacityPerArea: cms } : { type: sequential },
     annual: annual === 0 ? { type: 0, capacityPerArea: cma } : { type: 1 },
     sequentialExchangeAreaRatio: sequentialArea, annualExchangeAreaRatio: annualArea, area: shab }
 }
