@@ -1,6 +1,7 @@
 // AMB-225: the solar panels on a building in a study file. The files are invented.
 import { describe, expect, it } from 'vitest'
 import { compileDeclaration, importRseeEnergy, importRseeZones, simulate, simulateZones, siteOf, teachingClimate } from 'libthbce2020'
+import { photovoltaicCalculationValues } from '../dist/method/core/generation/photovoltaic-field.js'
 import { codes, component, onOneBoiler, replaced, sharedGas, withPanels } from './rsee-homes.js'
 
 const imported = given => { const found = importRseeEnergy(withPanels(sharedGas(4), given)); expect(codes(found.blockers)).toEqual([]); return found }
@@ -34,13 +35,27 @@ describe('the solar panels of a building', () => {
     expect(field({ panel: { Type_Confinement: 1 } }).rearConfinement).toBe('CONFINED_BACK')
     expect(field({ panel: { Type_Confinement: 2 } }).rearConfinement).toBe('OTHER')
     expect(field({ panel: { Valeur_Declaree_Defaut: 2 } }).peakPower.status).toBe('JUSTIFIED')
+    expect(field({ panel: { Valeur_Declaree_Defaut: 3 } })).toMatchObject({ peakPower: { status: 'CERTIFIED', valueW: 400 }, temperatureCoefficient: { status: 'CERTIFIED', perKelvin: 0.0035 }, noct: { status: 'CERTIFIED', valueC: 45 } })
     // A default takes nothing that the file writes beside it.
     expect(field({ panel: { Valeur_Declaree_Defaut: 0 } })).toMatchObject({ peakPower: { status: 'SOURCE_DEFAULT', valueW: 400 }, temperatureCoefficient: { status: 'SOURCE_DEFAULT' }, noct: { status: 'SOURCE_DEFAULT' } })
     expect(field({ inverter: { Type_CourbeRend: 0, Valeur_Declaree_Defaut_Pac_Onduleur: 2 } }).inverter).toMatchObject({ efficiency: { kind: 'NO_INFORMATION' }, acNominalPower: { kind: 'SOURCE_DEFAULT' } })
   })
 
+  // P. 1349, by hand: 400 W, 0.0035 per kelvin and 45 °C. The least values are 0.00425 per kelvin and 40 °C.
+  it.each([
+    [3, 400, 0.0035, 45], // Certified: as entered.
+    [2, 360, 0.00385, 49.5], // Justified: 0.9, 1.1 and 1.1.
+    [1, 320, 0.00425, 54], // Declared: 0.8 and 1.2, with 0.0042 below the least value.
+    [0, 320, 0.0051, 48] // Default: 0.8, and 1.2 times the least values.
+  ])('count with the margin of their status: %i', (status, peak, perKelvin, noct) => {
+    const [field] = component(imported({ panel: { Valeur_Declaree_Defaut: status } }).declaration, 'panels').installation.fields, { peakPowerW, temperatureCoefficientPerK, noctC } = photovoltaicCalculationValues(field)
+    expect(peakPowerW).toBeCloseTo(peak, 9)
+    expect(temperatureCoefficientPerK).toBeCloseTo(perKelvin, 9)
+    expect(noctC).toBeCloseTo(noct, 9)
+  })
+
   it('are refused in a form that is not carried', () => {
-    for (const given of [{ panel: { Valeur_Declaree_Defaut: 3 } }, { inverter: { Type_CourbeRend: 2 } }, { panel: { Pc: 0 } }, { panel: { Alpha: '' } }, { panel: { Type_Techno_Capteur: 9 } },
+    for (const given of [{ panel: { Valeur_Declaree_Defaut: 4 } }, { inverter: { Type_CourbeRend: 2 } }, { panel: { Pc: 0 } }, { panel: { Alpha: '' } }, { panel: { Type_Techno_Capteur: 9 } },
       { inverter: { Valeur_Declaree_Defaut_Pac_Onduleur: 0 } }, { inside: '<Masque_Lointain_Azimutal><Index>1</Index></Masque_Lointain_Azimutal>' }]) {
       expect(blockersOf(given), JSON.stringify(given)).toEqual(['SOLAR_PANEL_VALUES'])
     }
