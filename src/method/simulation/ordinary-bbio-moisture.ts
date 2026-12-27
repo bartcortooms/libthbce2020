@@ -1,5 +1,5 @@
 /** Ordinary residential Th-B: owned Table89 predecessor, Eq132, then no-coil Eq834. */
-import { type Building, UsageType } from '../core/building/types.js';
+import { UsageType, type Zone } from '../core/building/types.js';
 import type { ThermalGroup } from '../core/types.js';
 import { calculateBbioMoistureHour, type BbioMoisturePrevious,
   type BbioMoistureHourResult, type DhMoistureInlet } from '../core/thermal-model/dh-moisture.js';
@@ -27,8 +27,8 @@ export class OrdinaryBbioHumidityInputError extends Error {
 }
 
 /** Validate declarations before weather/model work; return detached owned predecessors. */
-export function requireOrdinaryBbioInitialHumidity(building: Building, input: BbioInitialHumidity | undefined): Map<string, BbioMoisturePrevious> {
-  const owners = building.zones.flatMap(zone => zone.groups.map(group => group.id));
+export function requireOrdinaryBbioInitialHumidity(zones: readonly Zone[], input: BbioInitialHumidity | undefined): Map<string, BbioMoisturePrevious> {
+  const owners = zones.flatMap(zone => zone.groups.map(group => group.id));
   const ids = new Set(owners);
   if (ids.size !== owners.length || owners.length === 0 ||
       owners.some(id => typeof id !== 'string' || id.trim().length === 0)) {
@@ -62,9 +62,9 @@ export class OrdinaryBbioMoistureRuntime {
   private pending: { iteration: number; previous: ReadonlyMap<string, GroupAirEndpoint>;
     successors: Map<string, BbioMoistureHourResult> } | undefined;
 
-  constructor(building: Building, input: BbioInitialHumidity | undefined) {
-    this.humidity = requireOrdinaryBbioInitialHumidity(building, input);
-    for (const zone of building.zones) {
+  constructor(zones: readonly Zone[], input: BbioInitialHumidity | undefined) {
+    this.humidity = requireOrdinaryBbioInitialHumidity(zones, input);
+    for (const zone of zones) {
       if (zone.usage !== UsageType.SINGLE_FAMILY_HOUSE && zone.usage !== UsageType.COLLECTIVE_HOUSING) {
         throw new OrdinaryBbioHumidityInputError('Ordinary residential Bbio moisture requires actual MI/LC scenario owners.');
       }

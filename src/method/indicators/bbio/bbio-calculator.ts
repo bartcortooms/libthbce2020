@@ -40,6 +40,7 @@ import {
 } from './types.js';
 
 import { SimulationResults } from '../../simulation/types.js';
+import { sharedZonesOf } from '../../simulation/shared-zone-bbio.js';
 import { normalizeBbioNeeds } from '../../simulation/bbio-needs.js';
 import { BuildingPartsBbioInputError, preflightBuildingPartsBbio } from '../../simulation/building-parts-bbio-preflight.js';
 import type { BuildingPartsBbioInput } from '../../simulation/building-parts-bbio.js';
@@ -149,10 +150,8 @@ export class BbioCalculator {
     // Monthly points use month-local operands; annual values sum those months.
     const selected = simulationResults.config.sharedZoneBbio;
     const needsOutputs = normalizeBbioNeeds(simulationResults.bbioNeeds, building,
-      { sharedZoneBbio: selected === undefined ? undefined : {
-        zoneId: selected.zoneId, hall: selected.hall,
-        ...(selected.hallGroupId === undefined ? {} : { hallGroupId: selected.hallGroupId }),
-      } });
+      { sharedZoneBbio: selected === undefined ? undefined : sharedZonesOf(selected).map(({ zoneId, hall, hallGroupId }) =>
+        ({ zoneId, hall, ...(hallGroupId === undefined ? {} : { hallGroupId }) })) });
     const annual = needsOutputs.building.annual;
     if (!withinReconciliationTolerance(annual.energyWh.heating, annualHeatingEnergy) ||
         !withinReconciliationTolerance(annual.energyWh.cooling, annualCoolingEnergy)) {
