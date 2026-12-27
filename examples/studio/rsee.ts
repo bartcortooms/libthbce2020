@@ -1,7 +1,7 @@
 // Open a study exported by an RE2020 tool (RSEE, XML). The file is read on this device, one
 // house of it becomes a declaration, and the import report says what was kept.
 import { flatsOf, groupsIn, hasLift, inTwoParts } from './home-words.ts'
-import { hasTwoZones, nearestOf, printedParts } from './two-parts.ts'
+import { nearestOf, printedParts } from './two-parts.ts'
 import {
   bioclimaticDeclaration,
   exportRsee,
@@ -606,12 +606,14 @@ export const homesTogether = (study: OpenedStudy, fig: Figure, drawn: boolean) =
         )
       : [
           h('b', L(`Un bâtiment de ${count} logements.`, `A building of ${count} flats.`)),
-          // Of a building in two zones DH has a figure for each.
-          hasTwoZones(study.last.declaration)
-            ? L(
-                ' Ce chiffre est celui du bâtiment entier, et non celui de votre logement.',
-                ' This figure is that of the whole building, not that of your flat.'
-              )
+          // Each part of a building has a DH of its own.
+          inTwoParts(study.last.declaration)
+            ? fig === 'dh'
+              ? null
+              : L(
+                  ' Ce chiffre est celui du bâtiment entier, et non celui de votre logement.',
+                  ' This figure is that of the whole building, not that of your flat.'
+                )
             : L(
                 ' Chaque chiffre est celui du bâtiment entier, et non celui de votre logement.',
                 ' Every figure is that of the whole building, not that of your flat.'

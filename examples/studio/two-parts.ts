@@ -26,9 +26,9 @@ export const partNames = (part: Part) =>
         the: L('la partie non traversante', 'the part that is not cross-ventilated'),
         of: L('de la partie non traversante', 'of the part that is not cross-ventilated')
       }
-/** Two zones, one that air crosses and one that it does not. Several groups in one zone are something else. */
-export const hasTwoZones = ({ building: { zones } }: Pick<BioclimaticDeclaration, 'building'>) =>
-  zones.length === bothParts.length
+/** Two zones that each have one DH: one that air crosses and one that it does not. With several groups each group has a DH. */
+export const hasTwoParts = ({ building: { zones } }: Pick<BioclimaticDeclaration, 'building'>) =>
+  zones.length === bothParts.length && zones.every(({ groups }) => groups.length === 1)
 export const isTwoParts = (house: unknown): house is TwoParts => Array.isArray((house as Partial<TwoParts>)?.parts)
 export const isCrossed = ({ building: { zones } }: Pick<BioclimaticDeclaration, 'building'>) =>
   zones[0].infiltrationGeometry?.winterTraversant === true

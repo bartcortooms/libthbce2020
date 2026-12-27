@@ -24,6 +24,7 @@ import {
   yearOfPart
 } from '../examples/studio/two-parts.ts'
 import { yearOfParts } from '../examples/studio/two-parts-year.ts'
+import { zonedFlats } from './rsee-fixture.js'
 import { automatic, flatsInTwoParts, unventilated } from './rsee-homes.js'
 
 const inBoth = say =>
@@ -158,6 +159,15 @@ describe('A study of flats in two parts', () => {
     expect(JSON.parse(after.json).parts.every(Boolean)).toBe(true)
     const rows = otherwise(after).filter(({ code }) => code === 'AUTOMATIC_SETTINGS_SUPPLIED')
     expect(rows).toHaveLength(1)
+  })
+  it('gives no part a DH where a zone has several groups, each with its own', () => {
+    const { holding, first, second } = zonedFlats(),
+      xml = holding(first, second.replace(/<Groupe>.*<\/Groupe>/s, '$&$&')),
+      study = readHouse(xml, inspectRsee(xml).buildings, 0)
+    expect(study.parts).toBeUndefined()
+    expect(isTwoParts(JSON.parse(study.json))).toBe(false)
+    expect(study.equipment.blocked.dh.map(({ code }) => code)).toEqual(['SEVERAL_GROUPS'])
+    expect(reasonsFor(study, 'dh').map(({ short }) => short)).toEqual(['des logements en plusieurs groupes'])
   })
   it('gives every reason once, and none that the page has overcome', () => {
     const study = opened(),

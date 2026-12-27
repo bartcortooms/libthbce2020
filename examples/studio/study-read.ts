@@ -2,7 +2,7 @@
 // to supply, and what stands in the way of a figure. Nothing here is drawn.
 import { importRsee, importRseeEnergy, importRseeZones, siteOf, teachingClimate } from '../../dist/index.js'
 import { prepare } from './compile.ts'
-import { hasTwoZones, isCrossed } from './two-parts.ts'
+import { hasTwoParts, isCrossed } from './two-parts.ts'
 import type { RseeBuilding, RseeEnergyNote, RseeEnergyOptions, StudyDeclaration } from '../../dist/index.js'
 import type { TwoParts } from './two-parts.ts'
 import type { Declared, Figure, Machine, OpenedStudy, StudyEquipment, Supplied } from './types.ts'
@@ -152,8 +152,9 @@ export function readHouse(
       ...(permit ? { permitDepositDate: permit } : {})
     },
     last = calculable(importRsee(text, options)),
-    parts = hasTwoZones(last.declaration) ? partsOf(text, position, options) : undefined,
-    equipment = parts ? together(parts) : equipmentOf(text, position, importRseeEnergy(text, options)),
+    zones = last.declaration.building.zones.length > 1 ? partsOf(text, position, options) : undefined,
+    parts = hasTwoParts(last.declaration) ? zones : undefined,
+    equipment = zones ? together(zones) : equipmentOf(text, position, importRseeEnergy(text, options)),
     study = {
       ...{ text, buildings, position, last, equipment, answer, json: jsonOf({ last, equipment, parts }) },
       ...(parts ? { parts } : {})
