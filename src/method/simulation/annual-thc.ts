@@ -774,7 +774,8 @@ function prepareHomeLifts({ installedUses, building }: DirectFamilyThCAnnualInpu
   if (lifts === undefined) return undefined;
   requireInput(zone.usage === UsageType.COLLECTIVE_HOUSING, ['installedUses.lifts'], 'Table 310 has no trips for the lift of a house (§10.1).');
   const own = globalThis.structuredClone(lifts), area = own.zones?.find(({ id }) => id === zone.id)?.averageDwellingArea;
-  requireInput(area === undefined || area === flats?.averageDwellingArea, ['installedUses.lifts.zones', 'building.zones[0].dwellingInfo.averageDwellingArea'],
+  // Equal but for rounding: the area can be a mean over groups.
+  requireInput(area === undefined || Math.abs(area - (flats?.averageDwellingArea ?? Number.NaN)) <= 1e-9 * area, ['installedUses.lifts.zones', 'building.zones[0].dwellingInfo.averageDwellingArea'],
     'The mean area of the flats is the same in the lifts and in the zone.');
   try { return prepareLifts(own, zone.id); }
   catch (error) {

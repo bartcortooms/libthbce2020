@@ -27,7 +27,7 @@ import { airUnitsOf } from './rsee-air-units.js'
 import { boilerForYear, boilerOf, type Boiler, type SummerBoiler } from './rsee-boiler.js'
 import { fansBeside, placed } from './rsee-fans.js'
 import { machineOf, onOutdoorAir, wallsOf } from './rsee-heat-pump.js'
-import { emittersBySort } from './rsee-shared-plant.js'
+import { emittersBySort, sharingBy } from './rsee-shared-plant.js'
 import { heatersAndWaterOf, powerOf } from './rsee-heaters.js'
 import { describedBoiler, sharedBoilerForYear, sharedBoilerOf, type SharedBoiler } from './rsee-shared-boiler.js'
 import { describedPump, sharedPumpForYear, sharedPumpOf, type SharedPump } from './rsee-shared-pump.js'
@@ -385,9 +385,16 @@ function pumpOfBuilding(reading: Reading, names: Names, shared: SharedPump, hotW
     described: [describedPump], start: study => ({ components: [{ ...component, start: startsOf(component as unknown as PumpParts, study, own) }] }) }
 }
 
+/** Whether both zones share something that is not read: another plant than the one of the building, or heaters beside a plant for each home. */
+function sharesUnread(shared: SharedPlant | undefined, sharing: Sharing | undefined, installed: Installed | undefined) {
+  const own = (shared?.boiler ?? shared?.pump)?.generation
+  if (!sharing || (own && sharingBy(own, sharing))) return false
+  return sharing.more || (!shared && sharing.generations.size > 0 && installed !== undefined && installed.equipment.heating !== 'DIRECT_JOULE')
+}
+
 /** The plant of a whole building, when that is what the file describes. */
 const plantOfBuilding = (records: Records, homes: number, sharing: Sharing | undefined): SharedPlant | undefined => {
-  const boiler = sharedBoilerOf(records), pump = boiler ? undefined : sharedPumpOf(records, sharing?.homes ?? homes, sharing?.more === true)
+  const boiler = sharedBoilerOf(records), pump = boiler ? undefined : sharedPumpOf(records, homes, sharing)
   return boiler ? { boiler } : pump && { pump }
 }
 interface SharedPlant { readonly boiler?: SharedBoiler, readonly pump?: SharedPump }
@@ -472,7 +479,7 @@ export function energyBeside(summer: RseeSummerImport, { records, zones, sharing
   const hotWater = study?.installation.components.find(item => item.id === 'hot-water') as HotWater | undefined ?? { system: { tank: {} } }
   const installed = installationOf(reading, names, hotWater, isCooled, shared)
   // Heaters alone can serve both zones, and only where nothing else heats the rooms. So can the boilers or heat pumps of the whole building.
-  if (!shared && (sharing?.more || (sharing?.generations.size && installed && installed.equipment.heating !== 'DIRECT_JOULE'))) blockers.add('ZONES_SHARE_PLANT')
+  if (sharesUnread(shared, sharing, installed)) blockers.add('ZONES_SHARE_PLANT')
   let declaration: StudyDeclaration | undefined
   if (study && installed && permit && !blockers.list().length) {
     try { declaration = studyFrom(study, installed, permit, names, beside) } catch { blockers.add('EQUIPMENT_VALUES') }
