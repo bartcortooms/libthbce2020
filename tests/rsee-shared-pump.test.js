@@ -1,7 +1,7 @@
 // AMB-228: the heat pumps of a whole building in a study file, alone or with a second heater behind them. The files are invented.
 import { describe, expect, it } from 'vitest'
 import { compileDeclaration, importRsee, importRseeEnergy, importRseeZones, simulate, simulateZones, siteOf, teachingClimate } from 'libthbce2020'
-import { codes, component, onOneBoiler, replaced, sharedPump } from './rsee-homes.js'
+import { codes, component, onOneBoiler, replaced, sharedPump, table } from './rsee-homes.js'
 
 const imported = (...given) => { const found = importRseeEnergy(sharedPump(...given)); expect(codes(found.blockers)).toEqual([]); return found }
 const pumpOf = declaration => component(declaration, 'heat-pump')
@@ -91,6 +91,26 @@ describe('the heat pumps of a building', () => {
     expect(blockersOf({ machine: { Statut_Fonct_Part_Ch: 2 } })).toEqual(['HEAT_PUMP_VALUES'])
   })
 
+  it('keep several measured points for hot water', () => {
+    // Water of 35 and 45 °C and air of 2 and 7 °C. The matrices have rows from 5 to 65 °C and columns from -7 to 35 °C.
+    const given = values => table(7, 5, ...[[3, 1], [3, 2], [4, 1], [4, 2]].map((place, i) => [...place, values[i]]))
+    const machine = { Theta_Aval_Air_Eau_Ecs: 2, Theta_Amont_Air_Eau_Ecs: 2, Performance_Ecs: given([3.9, 4.6, 3.1, 3.8]), Pabs_Ecs: given([2.6, 2.8, 3, 3.2]), COR_Ecs: given([1, 1, 1, 2]) }
+    const { ecs } = pumpOf(imported(4, { machine }).declaration).system.heatPump
+    expect(ecs.performance).toEqual({ kind: 'MEASURED_CELLS', airTemperaturesC: [2, 7], downstreamWaterTemperaturesC: [35, 45], cop: [[3.9, 4.6], [3.1, 3.8]],
+      absorbedPowerW: [[2600, 2800], [3000, 3200]], performanceStatus: [['CERTIFIED', 'CERTIFIED'], ['CERTIFIED', 'JUSTIFIED']] })
+    expect(blockersOf({ machine: { ...machine, Pabs_Ecs: given([2.6, 0, 3, 3.2]) } })).toEqual(['HEAT_PUMP_VALUES'])
+  })
+
+  it('may have electric towel rails beside the radiators', async () => {
+    const { declaration, mapped } = imported(4, { rails: 0.08 }), { emitter } = pumpOf(declaration)
+    expect(codes(mapped)).toContain('ELECTRIC_EMITTER')
+    // 2 kW for four flats.
+    expect(emitter).toMatchObject({ kind: 'HYDRONIC_RADIATORS_AND_ELECTRIC_EMITTER', electric: { servedAreaRatio: expect.closeTo(0.08, 12), generator: { nominalPower: 500 } } })
+    expect((await simulate(compiled(declaration), { indicators: ['cep'] })).cep.status).toBe('computed')
+    // Rails on the generation of the heat pump, or a third generation that heats nothing.
+    expect(codes(importRseeEnergy(replaced(sharedPump(4, { rails: 0.08 }), '<Id_Gen>8<', '<Id_Gen>7<')).blockers)).toContain('HEATING_SYSTEM')
+  }, 60000)
+
   it('may stand among the rooms of one zone', () => {
     const { declaration } = imported(4, { generation: { Pos_Gen: 1, Id_Et: 0 } })
     expect(pumpOf(declaration).system.storage.position).toEqual({ kind: 'HEATED_VOLUME' })
@@ -105,6 +125,23 @@ it('one plant heats two zones', async () => {
   expect(systems[0].storage.tankId).toBe(systems[1].storage.tankId)
   const climate = teachingClimate(siteOf(zones[0].declaration)), report = await simulateZones(zones.map(zone => compileDeclaration(zone.declaration, climate)), { indicators: ['cep', 'finalEnergy'] })
   expect(report.cep.status).toBe('computed')
+}, 240000)
+
+it('one plant among the rooms heats two zones, each with its own towel rails', async () => {
+  const inside = { generation: { Pos_Gen: 1, Id_Et: 0 } }
+  const { zones } = importRseeZones(onOneBoiler(sharedPump(2, { ...inside, rails: 0.08 }), sharedPump(3, { ...inside, rails: 0.12, crossed: false })))
+  for (const { blockers } of zones) expect(codes(blockers)).toEqual([])
+  const emitters = zones.map(zone => pumpOf(zone.declaration).emitter)
+  expect(emitters.map(({ electric }) => electric.servedAreaRatio)).toEqual([expect.closeTo(0.08, 12), expect.closeTo(0.12, 12)])
+  expect(new Set(emitters.map(({ electric }) => electric.generator.generationId)).size).toBe(2)
+  const climate = teachingClimate(siteOf(zones[0].declaration)), compiledZones = zones.map(zone => compileDeclaration(zone.declaration, climate))
+  const report = await simulateZones(compiledZones, { indicators: ['dh', 'cep'] })
+  expect(report.cep.status).toBe('computed')
+  // For DH alone each zone has its part of the tank by floor area, kept warm by another machine.
+  for (const [i, { summer }] of zones.entries()) {
+    const alone = await simulate(compileDeclaration(summer.declaration, climate), { indicators: ['dh'] })
+    globalThis.console.log('DH', JSON.stringify(alone.dh).slice(0, 600), report.zones[i].dh.value)
+  }
 }, 240000)
 
 it('the only group of a zone may be marked as its hall', () => {

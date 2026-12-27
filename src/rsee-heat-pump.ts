@@ -18,6 +18,10 @@ export function onOutdoorAir(records: Records, generation: XmlNode, machine: Xml
 const waterC = [23.5, 32.5, 42.5, 51, 60], airC = [-15, -7, 2, 7, 20]
 const waterRows = [[1], [1, 2], [1, 2, 3], [0, 1, 2, 3], [0, 1, 2, 3, 4]], airColumns = [[3], [1, 3], [1, 2, 3], [1, 2, 3, 4], [0, 1, 2, 3, 4]]
 
+type Cell = ReturnType<ReturnType<typeof tables>>
+const valuesOf = (cells: readonly (readonly Cell[])[]) => ({ cop: cells.map(row => row.map(item => item!.cop)), absorbedPowerW: cells.map(row => row.map(item => item!.watts)),
+  performanceStatus: cells.map(row => row.map(item => item!.status)) })
+
 function heatingPerformance(records: Records, machine: XmlNode): object | undefined {
   if (records.number(machine, 'Statut_Donnee_Ch') === 2) {
     const performance = pivotOf(records, machine, '_Ch')
@@ -29,21 +33,26 @@ function heatingPerformance(records: Records, machine: XmlNode): object | undefi
   const cell = tables(records, machine, '_Ch'), cells = rows.map(row => columns.map(column => cell(row, column)))
   const pivot = cell(1, 3)
   if (!pivot || cells.flat().includes(undefined)) return undefined
-  const values = { meanWaterTemperaturesC: rows.map(row => waterC[row]), airTemperaturesC: columns.map(column => airC[column]),
-    cop: cells.map(row => row.map(item => item!.cop)), absorbedPowerW: cells.map(row => row.map(item => item!.watts)),
-    performanceStatus: cells.map(row => row.map(item => item!.status)) }
+  const values = { meanWaterTemperaturesC: rows.map(row => waterC[row]), airTemperaturesC: columns.map(column => airC[column]), ...valuesOf(cells) }
   if (rows.length === 5 && columns.length === 5) return values
   return { performance: { kind: 'SOURCE_COMPLETE_MEASURED_HEATING', downstreamSelectionCount: rows.length, upstreamSelectionCount: columns.length, ...values,
     nominalHeatingPowerAt7W: pivot.cop * pivot.watts, measurementProvenance: { source: file, basis: 'Values and statuses as written in the study file' } } }
 }
 
-/** Hot water: the one measured pair at the pivot, 7 °C outdoors and 45 °C water, or no measurement at all. */
+// The same for hot water (Tableau 177), with rows from 5 to 65 °C of water and columns of -7, 2, 7, 20 and 35 °C of air.
+const tapC = [5, 15, 25, 35, 45, 55, 65], tapAirC = [-7, 2, 7, 20, 35]
+const tapRows = [[4], [3, 4], [2, 3, 4], [2, 3, 4, 5], [1, 2, 3, 4, 5], [1, 2, 3, 4, 5, 6], [0, 1, 2, 3, 4, 5, 6]], tapColumns = [[2], [1, 2], [1, 2, 3], [0, 1, 2, 3], [0, 1, 2, 3, 4]]
+
+/** Hot water: the measured points, or no measurement at all. */
 function waterPerformance(records: Records, machine: XmlNode) {
   const status = records.number(machine, 'Statut_Donnee_Ecs')
   if (status === 2) return pivotOf(records, machine, '_Ecs')
-  const pivot = tables(records, machine, '_Ecs')(4, 2)
-  if (status !== 1 || !pivot || records.number(machine, 'Theta_Aval_Air_Eau_Ecs') !== 1 || records.number(machine, 'Theta_Amont_Air_Eau_Ecs') !== 1) return undefined
-  return { kind: 'MEASURED_PIVOT', status: pivot.status, copPivot: pivot.cop, absorbedPowerPivotW: pivot.watts }
+  const rows = tapRows[(records.number(machine, 'Theta_Aval_Air_Eau_Ecs') ?? 0) - 1], columns = tapColumns[(records.number(machine, 'Theta_Amont_Air_Eau_Ecs') ?? 0) - 1]
+  if (status !== 1 || !rows || !columns) return undefined
+  const cell = tables(records, machine, '_Ecs'), cells = rows.map(row => columns.map(column => cell(row, column))), [[first]] = cells as [[ReturnType<typeof cell>]]
+  if (cells.flat().includes(undefined)) return undefined
+  if (rows.length === 1 && columns.length === 1) return { kind: 'MEASURED_PIVOT', status: first!.status, copPivot: first!.cop, absorbedPowerPivotW: first!.watts }
+  return { kind: 'MEASURED_CELLS', downstreamWaterTemperaturesC: rows.map(row => tapC[row]), airTemperaturesC: columns.map(column => tapAirC[column]), ...valuesOf(cells) }
 }
 
 /** The heat pump of a study file, or `count` equal ones. The powers are those of one. */

@@ -6,6 +6,7 @@ import { powerOf } from './rsee-heaters.js'
 import { energyBeside, permitOf, type EnergyPlace, type RseeEnergyImport, type RseeEnergyOptions } from './rsee-energy.js'
 import { Records } from './rsee-records.js'
 import { dividedInto, equipmentBeside, permitDate, type Sharing } from './rsee-summer.js'
+import { onlyHeatPump } from './rsee-tanks.js'
 import type { BioclimaticDeclaration } from './house.js'
 import type { XmlNode } from './rsee-xml.js'
 
@@ -43,10 +44,11 @@ function placesOf(input: XmlNode, building: XmlNode, zones: readonly XmlNode[], 
   const loose = (item: XmlNode) => index !== undefined && records!.number(item, 'Id_Bat') === index && !reachedBy(item).includes(true) && !servesOther(item)
   const both = generations.filter(item => zones.length > 1 && (loose(item) || !reachedBy(item).includes(false)))
   const machines = both.filter(item => powerOf(records!, item) === undefined), areas = whole.map(own => own.number(own.group, 'SHAB') ?? Number.NaN)
+  const inside = machines.filter(item => records!.number(item, 'Pos_Gen') !== 0)
   return zones.map((zone, i) => {
     const others = generations.filter(item => !reachedBy(item)[i] && !both.includes(item) && (reachedBy(item).includes(true) || servesOther(item)))
     const sharing: Sharing = { generations: new Set(both), part: areas[i]! / areas.reduce((sum, area) => sum + area, 0), generationId: id + '-shared-heating-generation', building, homes,
-      more: machines.length > 0, inside: machines.some(item => records!.number(item, 'Pos_Gen') !== 0) }
+      more: machines.length > 0, inside, divisible: inside.every(item => !loose(item) && onlyHeatPump(records!, item)) }
     return { records: new Records(without(input, 'Generation_Collection', item => !others.includes(item)), without(building, 'Zone_Collection', item => item === zone), zone, whole[i]!.group),
       ...(both.length ? { sharing } : {}) }
   })

@@ -47,7 +47,7 @@ const wording = {
   MEAN_HOME: 'Several homes described together. They are calculated as their mean home: DH and the consumption per m² are those of all of them (AMB-177 for houses, AMB-180 for flats).',
   TANKS_AND_HOMES: 'The number of equal tanks is not that of the homes on them. Each tank gets an equal part of their hot water (Annexe III Eq. 1952, AMB-193).',
   TANKS_OUTSIDE: 'The shared tanks stand outside the heated volume. They and what heats them warm no room, so DH does not depend on them (Annexe III §9.14.3.2.6).',
-  TANKS_OF_GROUPS: 'Hot-water tanks serve several groups. Each group has a part of them by floor area, with its own hot water (Annexe III Eqs. 988 and 2362, AMB-231).',
+  TANKS_OF_GROUPS: 'Hot-water tanks serve several groups or both zones. Each has a part of them by floor area, with its own hot water (Annexe III Eqs. 988 and 2362, AMB-231).',
   LOOP_OF_BUILDINGS: 'The hot-water loop serves several buildings, zones or groups. This one has its part by floor area (Annexe III Eq. 1737).',
   HEATING_REPRESENTED: 'Heating is represented by one electric emitter for the whole house. Heating is never authorised in the adaptive comfort period (Annexe III §4.6.3), and DH is only counted there (§13.5).',
   HOT_WATER_REPRESENTED: 'The machine which heats the water is represented by an outdoor-air one which holds the stored water at 55 °C day and night. DH depends on the heat the tanks and the pipes lose indoors, which come from the file.',
@@ -64,7 +64,7 @@ const wording = {
   // No DH.
   TWO_ZONES: 'The building is described as two zones. Its Bbio is calculated, but DH belongs to each zone, so one study cannot hold it. importRseeZones reads each zone with its equipment (AMB-206).',
   SEVERAL_GROUPS: 'The homes are described as several groups of one zone, each with its own temperatures. Their Bbio is calculated. DH belongs to each group, so one study cannot hold it. importRseeGroups reads each group with its equipment (AMB-230).',
-  ZONES_SHARE_GENERATION: 'A tank, a boiler or another machine among the heated rooms serves both zones of the building. What it loses there depends on the use of both, so neither zone can be calculated by itself (AMB-206).',
+  ZONES_SHARE_GENERATION: 'A boiler, or another machine than a heat pump with a tank, stands among the heated rooms and serves both zones of the building. What it loses there depends on the use of both, so neither zone can be calculated by itself (AMB-206).',
   SHARED_GENERATION_ELSEWHERE: 'A tank, a boiler or another machine among the heated rooms serves this zone and another one. What it loses there depends on the use of both, so this zone cannot be calculated by itself.',
   HOMES_OF_GROUPS: 'The file does not say how many homes are in each group: the homes on the hot-water taps of the groups are missing or do not add up to those of the building. The groups share their air, so none of them has a DH.',
   AUTOMATIC_SETTINGS: 'Automatic shutters or blinds without the settings of their control. Annexe III Tableau 33 gives no conventional value. Pass automaticProtection to calculate them.',
@@ -106,8 +106,7 @@ export function dividedInto({ declaration }: RseeImport): readonly RseeSummerNot
 }
 
 /** What the envelope import already says and what stands in the way of a DH. */
-function envelopeBlockers({ report }: RseeImport, blockers: Lines, sharing?: Sharing) {
-  if (sharing?.inside) blockers.add('ZONES_SHARE_GENERATION')
+function envelopeBlockers({ report }: RseeImport, blockers: Lines) {
   const lines = new Map([...report.approximated, ...report.dropped].map(line => [line.code, line.count]))
   for (const code of ['AUTOMATIC_PROTECTION', 'VENETIAN_SETTINGS', 'VENETIAN_BLIND']) {
     if (lines.has(code)) blockers.add('AUTOMATIC_SETTINGS', lines.get(code))
@@ -431,17 +430,25 @@ export interface Place { readonly records: Records, readonly permitDate: string,
 export interface Sharing { readonly generations: ReadonlySet<XmlNode>, readonly part: number, readonly generationId: string
   /** The building with both zones, and all its homes. */
   readonly building: XmlNode, readonly homes: number
-  /** Whether they hold more than electric heaters, and whether they then stand among the heated rooms. */
-  readonly more: boolean, readonly inside: boolean }
+  /** Whether they hold more than electric heaters, and those that do and stand among the heated rooms. */
+  readonly more: boolean, readonly inside: readonly XmlNode[]
+  /** Whether each of those is a heat pump with the tank of both zones. */ readonly divisible: boolean }
+
+/** The part of a zone in the tanks among the rooms of both (AMB-231). The losses of a boiler there are not divided. */
+function partInZones(blockers: Lines, sharing: Sharing | undefined): Reading['partOf'] {
+  if (!sharing?.inside.length) return undefined
+  if (!sharing.divisible) blockers.add('ZONES_SHARE_GENERATION')
+  return item => sharing.inside.includes(item) ? sharing.part : 1
+}
 
 /** @internal */
 export function equipmentBeside(envelope: RseeImport, { records, permitDate, sharing, partOf }: Place): RseeSummerImport {
   const mapped = new Lines(), approximated = new Lines(), blockers = new Lines()
   const { id } = envelope.declaration, thermal = envelope.declaration.building.zones[0]!.groups[0]!, groupId = thermal.id
   const homes = envelope.report.building.dwellings
-  const reading: Reading = { records, mapped, approximated, blockers, homes, shab: thermal.area / homes, flats: isFlats(envelope), partOf }
+  const reading: Reading = { records, mapped, approximated, blockers, homes, shab: thermal.area / homes, flats: isFlats(envelope), partOf: partOf ?? partInZones(blockers, sharing) }
   if (homes > 1) approximated.add('MEAN_HOME', homes)
-  envelopeBlockers(envelope, blockers, sharing)
+  envelopeBlockers(envelope, blockers)
   const ventilation = ventilationOf(reading, id, groupId), hotWater = hotWaterOf(reading, id, groupId)
   const inertia = inertiaOf(reading, { inertiaClass: thermal.inertiaClass, ...(thermal.customInertia ? { customInertia: thermal.customInertia } : {}) })
   const building = buildingFor(envelope, approximated)

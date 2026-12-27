@@ -42,6 +42,13 @@ function carried(records: Records, generation: XmlNode, tank: XmlNode) {
     records.number(tank, 'Id_Fou_Sto') === 3 && Number.isInteger(count) && count >= 1 && records.number(generation, 'Pos_Gen') === 1
 }
 
+/** Whether nothing but heat pumps and electric heaters warms this generation with its one tank. What they lose is that of the tank. */
+export function onlyHeatPump(records: Records, generation: XmlNode) {
+  const [tank, ...others] = records.list(generation, 'Production_Stockage_ECS_Collection', 'Production_Stockage'), inside = (node: XmlNode | undefined, name: string) => records.child(node, name)?.children ?? []
+  return !!tank && !others.length && carried(records, generation, tank) &&
+    [...inside(tank, 'Source_Ballon_Appoint_Collection'), ...inside(generation, 'Generateur_Collection')].every(item => item.name.endsWith('_Effet_Joule'))
+}
+
 /** The hot-water tanks behind a loop. Outside the heated volume they warm no room, so what heats them does not count for DH. */
 function tanksBehind({ records, blockers, approximated, partOf }: Reading, loop: StudyLoop, taps: number): Tanks | undefined {
   const { generation } = loop, [tank, ...others] = records.list(generation, 'Production_Stockage_ECS_Collection', 'Production_Stockage'), count = records.number(tank, 'nb_assembl') ?? 0
