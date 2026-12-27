@@ -314,6 +314,7 @@ export function recordEnergyHour(
     ...(row.gas === undefined ? {} : { gasWh: { ...row.gas.consumed } }),
     ...(row.standaloneGas === undefined ? {} : { gasWh: { ...row.standaloneGas.consumed } }),
     ...(row.sharedGas === undefined ? {} : { gasWh: { ...row.sharedGas.consumed } }),
+    ...(row.boilerBackup === undefined ? {} : { gasWh: { heating: row.boilerBackup.heating.gasEnergy, ecs: row.boilerBackup.ecs.gasEnergy } }),
     ...(row.wood === undefined ? {} : { woodWh: { ...row.wood.consumed } }),
     ...(pv === undefined ? {} : { photovoltaic: {
       productionWh: pv.production,

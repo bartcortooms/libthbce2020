@@ -76,10 +76,12 @@ function boilerWords(boiler: Boiler) {
 }
 
 /** The same for a heat pump (AMB-226). */
-function pumpWords({ system: { heatPump, storage, heatingBackup, homes, tanks, secondary } }: Pump) {
+function pumpWords({ system: { heatPump, storage, heatingBackup, boilerBackup, homes, tanks, secondary } }: Pump) {
   const { heating, ecs, ...machine } = heatPump
   return { 'system.heatPump': { ...machine, groupId: undefined, heating: { ...heating, groupId: undefined }, ecs }, 'system.storage': { ...storage, groupId: undefined }, 'system.homes': homes,
-    'system.tanks': tanks, 'system.heatingBackup': heatingBackup && { ...heatingBackup, groupId: undefined }, 'system.secondary.distributionTemperature': secondary.distributionTemperature }
+    'system.tanks': tanks, 'system.heatingBackup': heatingBackup && { ...heatingBackup, groupId: undefined }, 
+    'system.boilerBackup': boilerBackup && { ...boilerBackup, generator: { ...boilerBackup.generator, groupId: undefined } },
+    'system.secondary.distributionTemperature': secondary.distributionTemperature }
 }
 /** The words, the homes, the heating pipes and the loop of a common plant. */
 const sharedPartsOf = (plant: Plant) => plant.kind === BOILER

@@ -1,5 +1,6 @@
 import { requireHourlyColdWaterTemperature } from '../core/climate/weather-source-boundary.js';
 import { tankOfHome } from './homes-on-heat-pump.js';
+import { addBoilerBackup, beginBoilerBackup, recoveredFromBoiler, type BoilerBackupPeriod } from './boiler-behind-heat-pump.js';
 import { recordEnergyHour, type EnergyTrace } from './energy-hour.js';
 import { prepareAirWaterHeatingTrace } from './air-water-heating-hour.js';
 export type { AirWaterHeatingHour, EnergyHour, EnergyService, EnergyTrace, StorageHour } from './energy-hour.js';
@@ -400,11 +401,14 @@ export interface ThCPeriodEnergy {
   cooling?: ThCCoolingPeriod;
   /** REQ-093: physical backup ledger plus the source-counted account whose `consumed` is inside `heating`. */
   heatingBackup?: SharedHeatingBackupPeriod;
+  /** AMB-227: the gas boiler behind the heat pump, with its gas in `boilerBackupGas`. */
+  boilerBackup?: BoilerBackupPeriod['details'];
+  boilerBackupGas?: BoilerBackupPeriod['gas'];
   /** AMB-089: heat asked of and supplied by the electric emitter beside the radiators; `consumed` is inside `heating`. */
   electricEmitter?: { fresh: WattHours; supplied: WattHours; consumed: WattHours };
   /** AMB-115: the electric heaters beside an air unit, already inside the heating service. The unit has `airToAirHeatPump`. */
   electricHeaters?: AirUnitHeatersPeriod;
-  /** REQ-094: integrated Joule backup; consumed is included once in ECS electricity. */
+  /** REQ-094: the second heater in the tank. `consumed` is electricity and is included once in ECS electricity. For a boiler it is that of its fan and pump. */
   integratedTankBackup?: { requested: WattHours; supplied: WattHours; consumed: WattHours; saturatedHours: number };
   /** Only with a solar water heater. The pump and the element are inside `electricity.consumed.ecs`. */
   solarWaterHeater?: SolarWaterHeaterPeriod;
@@ -655,6 +659,8 @@ export interface ResidentialThCHour {
   readonly cooling?: ThCCoolingHourLedger;
   /** REQ-093: present only with a declared shared-generation Joule heating backup. */
   readonly heatingBackup?: SharedHeatingBackupHourLedger;
+  /** AMB-227: the gas boiler behind the heat pump. */
+  readonly boilerBackup?: NonNullable<ReturnType<ReturnType<typeof prepareResidentialSharedThCSequence>['advance']>['connected']['boilerBackup']>;
   readonly solarWaterHeater?: Readonly<SolarWaterHeaterPeriod>;
   readonly integratedTankBackup?: { requested: WattHours; supplied: WattHours; consumed: WattHours; remaining: WattHours };
   /** AMB-089: present only with an electric emitter beside the radiators. */
@@ -1268,6 +1274,7 @@ function accumulate(period: ThCPeriodEnergy, row: ResidentialThCHour) {
     if (row.integratedTankBackup.remaining > 0) period.integratedTankBackup.saturatedHours++;
   } else if (period.integratedTankBackup !== undefined) throw new Error('Th-C hour requires the declared integrated tank backup.');
   addSolarPeriod(period, row.solarWaterHeater);
+  addBoilerBackup(period, row.boilerBackup);
   accumulateElectricEmitter(period, row);
   accumulateAirUnitHeaters(period, row);
   if (period.heatingBackup !== undefined && row.heatingBackup !== undefined) {
@@ -1805,18 +1812,22 @@ function sharedRecovery(previous: ResidentialSharedThCState) {
   const hydraulic = previous.connected.heating.recoveredHydraulicHeat;
   const tank = tankOfHome(previous.connected.storage).recoveredForNextHour;
   const secondary = previous.connected.storage.secondaryRecoveredForNextHour;
-  const cold = recoveredFromColdPipes(previous.connected.storage);
-  return { convective: hydraulic.convective + tank.convective + secondary.convective + cold.convective,
-    radiative: hydraulic.radiative + tank.radiative + secondary.radiative + cold.radiative };
+  const cold = recoveredFromColdPipes(previous.connected.storage), boiler = recoveredFromBoiler(previous.connected.storage);
+  return { convective: hydraulic.convective + tank.convective + secondary.convective + cold.convective + boiler.convective,
+    radiative: hydraulic.radiative + tank.radiative + secondary.radiative + cold.radiative + boiler.radiative };
 }
-function sharedPeriod(startHour: number, previous: ResidentialSharedThCState, withBackup: boolean, withFan: boolean): ThCPeriodEnergy {
+function sharedPeriod(startHour: number, previous: ResidentialSharedThCState, { heatingBackup, boilerBackup }: ResidentialSharedThCAnnualInput['sharedSystem'], withFan: boolean): ThCPeriodEnergy {
   const electric = previous.connected.electric;
   const period = beginPeriodFromOpening(startHour, electric === undefined ? previous.connected.heating.generationCarry
     : wattHours(previous.connected.heating.generationCarry + electric.remainingEnergy),
     tankOfHome(previous.connected.storage).unservedDrawCarry, sharedRecovery(previous), true);
   if (electric !== undefined) period.electricEmitter = { fresh: wattHours(0), supplied: wattHours(0), consumed: wattHours(0) };
   const fanPeriod = withFan ? { ...period, ceilingFan: { motorElectricity: wattHours(0), recoveredHeat: wattHours(0) } } : period;
-  return withBackup ? { ...fanPeriod, heatingBackup: { requested: wattHours(0), supplied: wattHours(0),
+  if (boilerBackup !== undefined) {
+    const { gas, details } = beginBoilerBackup();
+    return { ...fanPeriod, boilerBackup: details, boilerBackupGas: gas };
+  }
+  return heatingBackup !== undefined ? { ...fanPeriod, heatingBackup: { requested: wattHours(0), supplied: wattHours(0),
     consumed: wattHours(0),
     calledHours: 0, saturatedHours: 0 } } : fanPeriod;
 }
@@ -1851,16 +1862,15 @@ function simulateSharedResidentialThC(input: ResidentialSharedThCAnnualInput, tr
   const monthly: Array<ThCPeriodEnergy & { month: number }> = [];
   const photovoltaic = preparePhotovoltaic(input), sharedUses = prepareSharedUses(input);
   const pvSelected = photovoltaic !== undefined;
-  const backupSelected = input.sharedSystem.heatingBackup !== undefined;
   const tankBackupPeriod = (period: ThCPeriodEnergy): ThCPeriodEnergy => input.sharedSystem.storage.productionType === 0 ? period :
     { ...period, integratedTankBackup: { requested: wattHours(0), supplied: wattHours(0), consumed: wattHours(0), saturatedHours: 0 } };
-  const annual = withCooling(tankBackupPeriod(withPhotovoltaic(sharedPeriod(1, start, backupSelected, fanSelected), pvSelected)),
+  const annual = withCooling(tankBackupPeriod(withPhotovoltaic(sharedPeriod(1, start, input.sharedSystem, fanSelected), pvSelected)),
     start, false);
   let previous = start;
   for (let endHour = 1; endHour <= 8760; endHour++) {
     const month = months[endHour - 1];
     if (monthly.length !== month) {
-      monthly.push({ ...withCooling(tankBackupPeriod(withPhotovoltaic(sharedPeriod(endHour, previous, backupSelected, fanSelected), pvSelected)),
+      monthly.push({ ...withCooling(tankBackupPeriod(withPhotovoltaic(sharedPeriod(endHour, previous, input.sharedSystem, fanSelected), pvSelected)),
         previous, false), month });
     }
     const heatingScenarioLookahead = Array.from({ length: 7 }, (_, offset) => {
@@ -1916,6 +1926,7 @@ function simulateSharedResidentialThC(input: ResidentialSharedThCAnnualInput, tr
         requested: connected.heatingBackup.called ? connected.heatingBackup.requestedEnergy : wattHours(0),
         supplied: connected.heatingBackup.suppliedEnergy, consumed: connected.heatingBackup.consumedEnergy,
         remaining: connected.heatingBackup.remainingEnergy, loadingRatio: connected.heatingBackup.loadingRatio } }),
+      ...(connected.boilerBackup === undefined ? {} : { boilerBackup: connected.boilerBackup }),
       ...(connected.electricEmitter === undefined ? {} : { electricEmitter: { fresh: connected.electricEmitter.fresh,
         requested: connected.electricEmitter.requested, supplied: connected.electricEmitter.supplied,
         consumed: connected.electricEmitter.consumed, remaining: connected.electricEmitter.remaining } }),
@@ -1966,6 +1977,7 @@ function simulateSharedResidentialThC(input: ResidentialSharedThCAnnualInput, tr
       heatPump: globalThis.structuredClone(input.sharedSystem.heatPump),
       ...(input.sharedSystem.heatingBackup === undefined ? {}
         : { heatingBackup: globalThis.structuredClone(input.sharedSystem.heatingBackup) }),
+      ...(input.sharedSystem.boilerBackup === undefined ? {} : { boilerBackup: globalThis.structuredClone(input.sharedSystem.boilerBackup) }),
       heatingEmitter: globalThis.structuredClone(input.emitter),
       hydraulic: globalThis.structuredClone(input.hydraulic),
       generationControl: globalThis.structuredClone(input.generationControl),

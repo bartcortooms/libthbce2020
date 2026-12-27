@@ -4,6 +4,7 @@
  * tank, whose integrated-condenser θaval correction belongs to its generator hour.
  */
 import { prepareIntegratedTankJouleBackup, type IntegratedTankJouleBackup } from './indirect-tank-joule-backup.js';
+import { prepareTankBoilerBackup, type TankBackupHeat, type TankBoilerBackup } from './tank-boiler-backup.js';
 import { scenarioTime } from '../calendar/conventional-calendar.js';
 import { type Celsius, type Kelvin, type WattHours, type Watts, type WattsPerKelvin,
   celsius, celsiusToKelvin, kelvin, kelvinToCelsius, wattHours, watts, wattsPerKelvin } from '../../utils/units.js';
@@ -123,11 +124,16 @@ interface IndirectHpStorageBase extends IndirectHpStorageOwner {
 export type StandingLossDeclaration =
   { readonly standingLossStatus: 'CERTIFIED' | 'JUSTIFIED'; readonly standingLossCoefficient: WattsPerKelvin } |
   { readonly standingLossStatus: 'SOURCE_DEFAULT_OTHER_TANK'; readonly standingLossCoefficient?: never };
-export type IndirectHpStorageSystem = (IndirectHpStorageBase | (Omit<IndirectHpStorageBase, 'kind' | 'productionType' | 'backup'> & {
+export type IndirectHpStorageSystem = (IndirectHpStorageBase | (Omit<IndirectHpStorageBase, 'kind' | 'productionType' | 'backup'> & ({
   readonly kind: 'INDIRECT_SHARED_HP_ECS_TANK_WITH_INTEGRATED_JOULE';
   readonly productionType: 1;
   readonly backup: IntegratedTankJouleBackup;
-})) & StandingLossDeclaration;
+} | {
+  /** AMB-227: the boiler of `boilerBackup` also warms the tank. */
+  readonly kind: 'INDIRECT_SHARED_HP_ECS_TANK_WITH_BOILER_BACKUP';
+  readonly productionType: 1;
+  readonly backup: TankBoilerBackup;
+}))) & StandingLossDeclaration;
 /**
  * REQ-082: the integrated tank of an exterior-air thermodynamic water heater (CET).
  * §9.22.1 models it as « un ballon de stockage avec ses propres paramètres, et le générateur
@@ -322,7 +328,8 @@ export function resolveIndirectHpStandingLoss(system: StandingLossDeclaration & 
 /** An indirect tank requires declared product data and explicit backup configuration. */
 export function prepareIndirectHpStorage(system: IndirectHpStorageSystem) {
   if (!system || !((system.kind === 'BASE_ONLY_INDIRECT_SHARED_HP_ECS_TANK' && system.productionType === 0 && system.backup === 'NONE') ||
-      (system.kind === 'INDIRECT_SHARED_HP_ECS_TANK_WITH_INTEGRATED_JOULE' && system.productionType === 1 && typeof system.backup === 'object')) ||
+      ((system.kind === 'INDIRECT_SHARED_HP_ECS_TANK_WITH_INTEGRATED_JOULE' || system.kind === 'INDIRECT_SHARED_HP_ECS_TANK_WITH_BOILER_BACKUP') &&
+        system.productionType === 1 && typeof system.backup === 'object')) ||
       system.storageService !== 'ECS_ONLY' ||
       system.connection !== 'LOWER_INDIRECT_CHARGE_EXCHANGER') {
     throw new Error('Indirect HP storage supports explicit type0 or type1 ECS-only lower-exchanger assemblies.');
@@ -348,7 +355,7 @@ export function prepareIndirectHpStorage(system: IndirectHpStorageSystem) {
   const chargeUa = chargeExchanger.effectiveUa;
   const storage = prepareBaseOnlyEcsStorage(system, chargeExchanger.relativeHeight,
     { label: SHARED_LABEL, height: 'base coil relative height', heightRange: 'coil height' },
-    system.productionType === 1 ? prepareIntegratedTankJouleBackup(system.backup, system.generatorId) : null);
+    system.productionType === 1 ? preparedBackupOf(system) : null);
   return Object.freeze({ ...storage.common, chargeTransferCoefficient: wattsPerKelvin(chargeUa),
     chargeExchanger, temperatureConvention: SHARED_CHARGE_TEMPERATURE_CONVENTION,
     chargeTemperature: (plan: IndirectHpStoragePlan, fullLoadPowerPerMachine: Watts, identicalMachines: number) => {
@@ -370,7 +377,14 @@ export function prepareIndirectHpStorage(system: IndirectHpStorageSystem) {
     initialCheckpoint: storage.initialCheckpoint,
     planHour: storage.planHour as (input: IndirectHpStoragePlanInput) => IndirectHpStoragePlan,
     finishHour: storage.finishHour as (plan: IndirectHpStoragePlan, suppliedBaseHeat: WattHours,
-      unservedGeneratorCharge: WattHours) => ReturnType<typeof storage.finishHour> });
+      unservedGeneratorCharge: WattHours, heatOfBoiler?: TankBackupHeat) => ReturnType<typeof storage.finishHour> });
+}
+
+/** The second heater of a tank, with its own exchanger if that is a boiler. */
+function preparedBackupOf(system: Extract<IndirectHpStorageSystem, { productionType: 1 }>) {
+  if (system.kind === 'INDIRECT_SHARED_HP_ECS_TANK_WITH_INTEGRATED_JOULE') return prepareIntegratedTankJouleBackup(system.backup, system.generatorId);
+  const { effectiveUa, relativeHeight } = resolveSharedChargeExchanger(system.backup.chargeExchanger, system.volume);
+  return Object.freeze({ ...prepareTankBoilerBackup(system.backup, system.generatorId), effectiveUa, relativeHeight });
 }
 
 /** REQ-082: a CET tank plan carries no θaval; AMB-063's condenser correction needs the generator's Pmax. */
@@ -442,7 +456,7 @@ export function programmingAllows(programming: 'PERMANENT' | 'NIGHT_ONLY' | 'DAY
 /** Shared four-zone physics; each actual generator hour owns its distinct charge correction. */
 function prepareBaseOnlyEcsStorage(system: BaseOnlyEcsStorageCore, declaredRelativeHeight: number,
   labels: { readonly label: string; readonly height: string; readonly heightRange: string },
-  backup: ReturnType<typeof prepareIntegratedTankJouleBackup> | null) {
+  backup: ReturnType<typeof prepareIntegratedTankJouleBackup> | ReturnType<typeof preparedBackupOf> | null) {
   const { label } = labels;
   const { finite, nonnegative, positive, requireTemperature, fourTemperatures, identity, mixAndCap } = storageChecks(label);
   for (const key of ['assemblyId', 'tankId', 'groupId', 'generationId', 'generatorId'] as const) {
@@ -529,6 +543,24 @@ function prepareBaseOnlyEcsStorage(system: BaseOnlyEcsStorageCore, declaredRelat
       origin: 'CONVENTIONAL_START' as const });
   };
 
+  /**
+   * ✅ §9.9 Eqs. 1781–1785: the mean of the temperatures before the hour and after the draws, over the height of an exchanger from the bottom
+   * of its zone up. A height of 0 is the case of an exchanger in one zone, never a missing one.
+   */
+  const exchangerView = (before: DhStorageTemperatures, after: DhStorageTemperatures, zone: 1 | 2 | 3 | 4, height: number): number => {
+    if (height === 0) return finite((before[zone - 1]! + after[zone - 1]!) / 2, 'zone1-only exchanger view'); // Eq1783.
+    const bottomOf = (z: number) => backup === null ? z / ZONES : zoneVolumes.slice(0, z).reduce((a, b) => a + b, 0) / volume;
+    const from = bottomOf(zone - 1);
+    let weighted = 0; let weight = 0;
+    for (let z = zone - 1; z < ZONES; z++) {
+      const bottom = bottomOf(z), top = backup === null ? (z + 1) / ZONES : bottom + zoneVolumes[z]! / volume;
+      const overlap = Math.max(0, Math.min(from + height, top) - bottom);
+      weighted += overlap * (before[z]! + after[z]!) / 2;
+      weight += overlap;
+    }
+    return finite(weighted / positive(weight, 'charge coil span'), 'exchanger-view temperature');
+  };
+
   /** Plan draw and thermostat before dispatch. No supplied heat can rescue this hour’s previous draw. */
   const planHour = (input: IndirectHpStoragePlanInput): ThermodynamicWaterHeaterStoragePlan => {
     identity(input, owner); identity(input.previous, owner);
@@ -598,22 +630,7 @@ function prepareBaseOnlyEcsStorage(system: BaseOnlyEcsStorageCore, declaredRelat
     const controllerRequest = active ? Math.max(0,
       (backup === null ? zoneCapacity * temperatures.reduce((sum, t) => sum + setpoint - t, 0) :
         temperatures.reduce((sum, t, z) => sum + capacities[z] * (setpoint - t), 0)) + standingLoss * TIMESTEP_HOURS) : 0;
-    // ✅ §9.9 Eqs1783–1785: spatial coil-height weighting of preceding/post-draw temporal means.
-    // hrel=0 is the source's zone1-only branch, never a missing-coil fallback.
-    let view: number;
-    if (relativeHeight === 0) {
-      view = finite((previous[0] + temperatures[0]) / 2, 'zone1-only exchanger view'); // Eq1783.
-    } else {
-      let weighted = 0; let weight = 0;
-      for (let z = 0; z < ZONES; z++) {
-        const bottom = backup === null ? z / ZONES : zoneVolumes.slice(0, z).reduce((a, b) => a + b, 0) / volume;
-        const top = backup === null ? (z + 1) / ZONES : bottom + zoneVolumes[z] / volume;
-        const overlap = Math.max(0, Math.min(relativeHeight, top) - bottom);
-        weighted += overlap * (previous[z] + temperatures[z]) / 2;
-        weight += overlap;
-      }
-      view = finite(weighted / positive(weight, 'charge coil span'), 'exchanger-view temperature');
-    }
+    const view = exchangerView(previous, temperatures, 1, relativeHeight);
     // The immutable plan owns the uncorrected view/request; the actual generator hour samples its own capacity.
     const predecessor = Object.freeze({ ...input.previous, temperatures: previous,
       recoveredForNextHour: Object.freeze({ ...input.previous.recoveredForNextHour }) });
@@ -636,7 +653,21 @@ function prepareBaseOnlyEcsStorage(system: BaseOnlyEcsStorageCore, declaredRelat
     if (!authoredPlans.has(plan)) throw new Error(`${label} requires its prepared owned draw/controller plan.`);
     identity(plan.owner, owner);
   };
-  const finishHour = (plan: ThermodynamicWaterHeaterStoragePlan, suppliedBaseHeat: WattHours, unservedGeneratorCharge: WattHours) => {
+  /** An element gives what it can. The boiler is asked, and works at the temperature that its exchanger needs (AMB-227). */
+  const heatOfBackup = (plan: ThermodynamicWaterHeaterStoragePlan, requestedWh: number, heatOfBoiler: TankBackupHeat | undefined) => {
+    if (backup === null || backup.kind === 'INTEGRATED_TANK_JOULE_BACKUP') {
+      // REQ-094 Eqs1065–1070: one Joule element, efficiency1, no auxiliary, one-hour Pmax.
+      const suppliedWh = Math.min(requestedWh, backup?.nominalPowerW ?? 0);
+      return { suppliedWh, electricityWh: suppliedWh };
+    }
+    if (heatOfBoiler === undefined) throw new Error(`${label} needs the boiler that warms this tank.`);
+    const viewK = exchangerView(plan.previousTemperatures, plan.postDrawTemperatures, backup.zone, backup.relativeHeight), { effectiveUa } = backup;
+    return heatOfBoiler({ requestedWh, waterC: powerW => kelvinToCelsius(kelvin(viewK + Math.min(requestedWh, powerW) / effectiveUa)) });
+  };
+  /** A tank that got all it asked is at 55 °C. A rounding below it would keep the boiler ready for an hour (AMB-227). */
+  const withoutRounding = (temperatures: DhStorageTemperatures, setpoint: Kelvin): DhStorageTemperatures => backup?.kind !== 'TANK_BACKUP_BY_BOILER' ? temperatures
+    : fourTemperatures(temperatures.map(t => Math.abs(t - setpoint) < 1e-9 ? setpoint : t));
+  const finishHour = (plan: ThermodynamicWaterHeaterStoragePlan, suppliedBaseHeat: WattHours, unservedGeneratorCharge: WattHours, heatOfBoiler?: TankBackupHeat) => {
     if (!authoredPlans.has(plan)) throw new Error(`${label} finish requires its prepared owned draw/controller plan.`);
     identity(plan.owner, owner);
     if (!Number.isSafeInteger(plan.endHour) || plan.previous.endHour !== plan.endHour - 1) {
@@ -661,8 +692,7 @@ function prepareBaseOnlyEcsStorage(system: BaseOnlyEcsStorageCore, declaredRelat
     const fullyRestored = backup === null && plan.currentControllerChargeRequest > 0 &&
       supplied === plan.currentControllerChargeRequest && generatorUnservedCharge === 0 &&
       mixedBase.wholeTankMixed && mixedBase.capRemoved === 0 && maximum >= setpoint;
-    const baseFinal = fullyRestored ? { ...mixedBase,
-      temperatures: fourTemperatures([setpoint, setpoint, setpoint, setpoint]) } : mixedBase;
+    const baseFinal = { ...mixedBase, temperatures: fullyRestored ? fourTemperatures([setpoint, setpoint, setpoint, setpoint]) : withoutRounding(mixedBase.temperatures, setpoint) };
     let final = baseFinal;
     let integratedBackup: { controller: { programmingEligible: boolean; eq1813: boolean; active: boolean };
       requestedEnergy: WattHours; suppliedEnergy: WattHours; consumedEnergy: WattHours; remainingEnergy: WattHours } | undefined;
@@ -677,11 +707,11 @@ function prepareBaseOnlyEcsStorage(system: BaseOnlyEcsStorageCore, declaredRelat
       // AMB-065 option X: post-base deficit, without a second standing-loss request term.
       const request = fp && eq1813 ? Math.max(0, baseFinal.temperatures.reduce((sum, t, z) =>
         sum + (z >= backup.zone - 1 ? capacities[z] * (setpoint - t) : 0), 0)) : 0;
-      // REQ-094 Eqs1065–1070: one Joule element, efficiency1, no auxiliary, one-hour Pmax.
-      const suppliedBackup = Math.min(request, backup.nominalPowerW);
-      final = mix(baseFinal.temperatures.map((t, z) => t + (z === backup.zone - 1 ? suppliedBackup / capacities[z] : 0)));
+      const { suppliedWh: suppliedBackup, electricityWh } = heatOfBackup(plan, request, heatOfBoiler);
+      const heatedByBackup = mix(baseFinal.temperatures.map((t, z) => t + (z === backup.zone - 1 ? suppliedBackup / capacities[z] : 0)));
+      final = { ...heatedByBackup, temperatures: withoutRounding(heatedByBackup.temperatures, setpoint) };
       integratedBackup = Object.freeze({ controller: Object.freeze({ programmingEligible: fp, eq1813, active: fp && eq1813 }),
-        requestedEnergy: wattHours(request), suppliedEnergy: wattHours(suppliedBackup), consumedEnergy: wattHours(suppliedBackup),
+        requestedEnergy: wattHours(request), suppliedEnergy: wattHours(suppliedBackup), consumedEnergy: wattHours(electricityWh),
         remainingEnergy: wattHours(request - suppliedBackup) });
     }
     const capRemoved = finite(plan.capRemovedDuringDraw + baseFinal.capRemoved + (backup === null ? 0 : final.capRemoved), 'total cap sink');

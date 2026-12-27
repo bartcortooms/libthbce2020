@@ -18,7 +18,7 @@ import type { ResidentialDhInstallationInput } from '../simulation/annual-dh.js'
 import type { ResidentialThCAnnualInput } from '../simulation/annual-thc.js';
 import { captureThCSeasonalNetworkConnections, ThCSeasonalNetworkInputError } from '../simulation/thc-seasonal-network-scope.js';
 import type { ResidentialEquipment } from '../authoring/residential-evaluation-types.js';
-import { componentDefinition, isCeilingFanComponent, isPhotovoltaicComponent, isVentilationComponent, requireCeilingFanAdmission,
+import { componentDefinition, fuelPostsOf, isCeilingFanComponent, isPhotovoltaicComponent, isVentilationComponent, requireCeilingFanAdmission,
   requireComposition, requireDeclaredStartRecords, requireDeclaredThcStartKeys, requireVentilationAdmission,
   type ComponentDefinition, type ComponentKind, type GroupContext } from './components.js';
 import { equipmentOfBoiler } from '../simulation/shared-gas-radiator-heating.js';
@@ -264,13 +264,13 @@ export function compileInstallationGraph(raw: unknown, group: GroupContext): Ins
   const coolingLabel = cooled ? componentDefinition(byId.get(services.COOLING!)!.component, 'installation.services.COOLING').label.cooling : 'NONE';
   requireComposition(coolingLabel !== undefined, 'UNSUPPORTED_COMPOSITION', ['installation.services.COOLING'],
     'The cooling component declares the equipment label it executes.');
-  const fuelPosts: Partial<Record<FuelCarrier, DeclaredFuelPosts>> = {};
+  const fuelPosts: Partial<Record<FuelCarrier, DeclaredFuelPosts>> = {}, burning = placed.map(item => ({ path: item.path, posts: fuelPostsOf(item) }));
   for (const carrier of ['NATURAL_GAS', 'WOOD'] as const) {
     // A component that does not burn this carrier declares no posts for it.
-    const declared = new Set(placed.flatMap(({ definition }) => definition.fuelPosts[carrier] ?? []));
+    const declared = new Set(burning.flatMap(({ posts }) => posts[carrier] ?? []));
     const [first, ...rest] = FUEL_POSTS.filter(post => declared.has(post));
     if (first !== undefined) fuelPosts[carrier] = [first, ...rest];
-    const producers = placed.filter(({ definition }) => definition.fuelPosts[carrier] !== undefined);
+    const producers = burning.filter(({ posts }) => posts[carrier] !== undefined);
     // The engines book one producer per carrier; two producers' ledgers would need a summing rule no engine has.
     requireComposition(producers.length <= 1 && (producers.length === 1) === (first !== undefined), 'UNSUPPORTED_COMPOSITION',
       producers.length > 1 ? producers.map(({ path }) => path) : ['installation.components'],

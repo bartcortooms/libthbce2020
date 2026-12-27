@@ -16,6 +16,7 @@ import { calculateSharedHpJouleHeatingBackupHour, prepareSharedHpJouleHeatingBac
 import { loopLossOf, prepareHotWaterLoop, type HotWaterLoop, type LoopedSecondaryHour } from '../core/thermal-model/hot-water-loop.js';
 import type { OthersCarry, PlantBeside } from '../core/thermal-model/zones-on-one-plant.js';
 import { askedOfHeatPump, enteringWithBoth, prepareHomesOnHeatPump, tankOfHome, type HomesOnHeatPump, type TankOfHome } from './homes-on-heat-pump.js';
+import { prepareBoilerBehindHeatPump, type BoilerBehindHeatPump, type BoilerBehindHeatPumpState } from './boiler-behind-heat-pump.js';
 import { type Celsius, type Kelvin, type WattHours, celsius, celsiusToKelvin, watts, wattHours } from '../utils/units.js';
 
 /** Heating demand from the emitter and network before compressor dispatch. */
@@ -43,6 +44,8 @@ export interface ResidentialSharedHpStorageSystem extends HomesOnHeatPump {
   readonly heatPump: SharedHeatPumpDeclaration;
   /** REQ-093: optional direct Joule heating backup, called after the heat pump in the §8.17 cascade. */
   readonly heatingBackup?: SharedHpJouleHeatingBackupDeclaration;
+  /** AMB-227: a gas boiler that warms the tank and the rooms after the heat pump. The tank then has TANK_BACKUP_BY_BOILER as its second heater. */
+  readonly boilerBackup?: BoilerBehindHeatPump;
 }
 
 export interface ResidentialSharedHpStorageCheckpoint {
@@ -57,6 +60,8 @@ export interface ResidentialSharedHpStorageCheckpoint {
   readonly secondaryRecoveredForNextHour: DhRecoveredWaterHeat;
   /** Only with a machine on the ground: the heat it exchanged in this hour changes the temperature of the next one. */
   readonly ground?: GroundSourceState;
+  /** Only with a gas boiler behind the heat pump (AMB-227). */
+  readonly boiler?: BoilerBehindHeatPumpState;
 }
 
 export interface ResidentialSharedHpStorageHourInput {
@@ -120,6 +125,7 @@ export function prepareResidentialSharedHpStorageHour(system: ResidentialSharedH
     throw new Error('REQ-094 tank ECS backup and REQ-093 heating backup require distinct generator identities; Joule generators are not mixed-service.');
   }
   const storage = prepareIndirectHpStorage(system.storage), shared = prepareHomesOnHeatPump(system), { homes, tanks } = shared ?? { homes: 1, tanks: 1 };
+  const boiler = prepareBoilerBehindHeatPump(system, tanks);
   const { machine: heatPump, ground, cooling, typology } = prepareSharedHeatPump(system.heatPump, heatingContext);
   const machinePowerW = cooling === undefined ? 0 : nominalHeatingPower(heatPump);
   const emitter = prepareDhMiEcsDemand(system.emitter);
@@ -152,7 +158,7 @@ export function prepareResidentialSharedHpStorageHour(system: ResidentialSharedH
     return Object.freeze({ endHour: 0, tank, ...(shared === undefined ? {} : { home: shared.ofHome(shared.equal).checkpoint(tank) }),
       // A loop is warm before the first hour too (AMB-195).
       secondaryRecoveredForNextHour: loop?.recovered ?? Object.freeze({ convective: watts(0), radiative: watts(0) }),
-      ...(ground === undefined ? {} : { ground: ground.initialState }) });
+      ...(ground === undefined ? {} : { ground: ground.initialState }), ...(boiler === undefined ? {} : { boiler: boiler.start(firstAmbient) }) });
   };
   /** The pipes in the home with its part of a loop, and the water that enters the tanks. */
   const withLoops = (pipes: ReturnType<typeof calculateDhStorageSecondaryDistributionHour>, drawnWh: number,
@@ -245,35 +251,41 @@ export function prepareResidentialSharedHpStorageHour(system: ResidentialSharedH
     const wholeBackup = backup === undefined ? undefined : calculateSharedHpJouleHeatingBackupHour(backup, {
       endHour: input.endHour, heatPumpRemainder: wholeMachine.heating.remainingEnergy,
       heatingAuthorized: plantHeats });
-    // From here on, the part of one home.
-    const machine = home === undefined ? wholeMachine : home.machine(wholeMachine);
-    const heatingBackup = home === undefined || wholeBackup === undefined ? wholeBackup : home.backup(wholeBackup);
-    const heatingSupplied = heatingBackup === undefined ? machine.heating.suppliedEnergy
-      : wattHours(machine.heating.suppliedEnergy + heatingBackup.suppliedEnergy);
-    const heatingCarry = heatingBackup === undefined ? machine.heating.remainingEnergy : heatingBackup.remainingEnergy;
-    // ✅ Eq1056 / Tableau 113: the generation's Q_cef(1;50) is the sum over its generators.
-    // 🔧 AMB-081: electricity in restart hours counts for the heat pump and for its backup.
-    const heatingElectricity = heatingBackup === undefined ? machine.heating.consumedEnergy
-      : wattHours(machine.heating.consumedEnergy + heatingBackup.consumedEnergy);
-    // The pump of the ground belongs to the machine and is booked with its two services (§8.17.3.7, Eq. 1055).
-    const groundSource = groundHour?.finish(machine, input.heatingDemand.groundCooling);
+    const boilerHour = boiler?.hour({ endHour: input.endHour, previous: input.previous.boiler, ambient, heatingEnabled: plantHeats,
+      heatingLeftWh: wholeMachine.heating.remainingEnergy, heatingWaterC: heatingOperatingWaterC });
     // Dividing by the number of tanks may not leave a tank a rounding short of what it asked.
     const charge = wholeMachine.ecs.remainingEnergy > 0 ? wattHours(Math.min(wholeMachine.ecs.suppliedEnergy / tanks, plan.currentControllerChargeRequest)) : plan.currentControllerChargeRequest;
-    const wholeTank = tanks === 1 ? storage.finishHour(plan, wholeMachine.ecs.suppliedEnergy, wholeMachine.ecs.remainingEnergy)
-      : storage.finishHour(plan, charge, wattHours(plan.currentControllerChargeRequest - charge));
+    const wholeTank = tanks === 1 ? storage.finishHour(plan, wholeMachine.ecs.suppliedEnergy, wholeMachine.ecs.remainingEnergy, boilerHour?.heatOfTank)
+      : storage.finishHour(plan, charge, wattHours(plan.currentControllerChargeRequest - charge), boilerHour?.heatOfTank);
+    // The tank has asked the boiler by now. From here on, the part of one home.
+    const gas = boilerHour?.finish(home === undefined ? undefined : asked.parts);
+    const machine = home === undefined ? wholeMachine : home.machine(wholeMachine);
+    const heatingBackup = home === undefined || wholeBackup === undefined ? wholeBackup : home.backup(wholeBackup);
+    // The second heater of the rooms: electric, or the boiler, whose electricity is that of its fans and pumps.
+    const second = heatingBackup ?? (gas === undefined ? undefined : { ...gas.generation.heating, consumedEnergy: gas.generation.heating.auxiliaryEnergy });
+    const heatingSupplied = second === undefined ? machine.heating.suppliedEnergy
+      : wattHours(machine.heating.suppliedEnergy + second.suppliedEnergy);
+    const heatingCarry = second === undefined ? machine.heating.remainingEnergy : second.remainingEnergy;
+    // ✅ Eq1056 / Tableau 113: the generation's Q_cef(1;50) is the sum over its generators.
+    // 🔧 AMB-081: electricity in restart hours counts for the heat pump and for its backup. AMB-227 does the same for gas.
+    const heatingElectricity = second === undefined ? machine.heating.consumedEnergy
+      : wattHours(machine.heating.consumedEnergy + second.consumedEnergy);
+    // The pump of the ground belongs to the machine and is booked with its two services (§8.17.3.7, Eq. 1055).
+    const groundSource = groundHour?.finish(machine, input.heatingDemand.groundCooling);
     const tank = home === undefined ? wholeTank : home.tank(wholeTank), ofTank = (energy: WattHours) => home === undefined ? energy : home.ofTank(energy);
-    const previousRecovery = recovered(tankOfHome(input.previous).recoveredForNextHour,
-      input.previous.secondaryRecoveredForNextHour);
-    const nextRecovery = recovered(tank.recoveredForNextHour, secondaryHour.recoveredForNextHour);
+    const previousWater = recovered(tankOfHome(input.previous).recoveredForNextHour, input.previous.secondaryRecoveredForNextHour);
+    const previousRecovery = input.previous.boiler === undefined ? previousWater : recovered(previousWater, input.previous.boiler.recoveredForNextHour);
+    const pipesAndTank = recovered(tank.recoveredForNextHour, secondaryHour.recoveredForNextHour);
+    const nextRecovery = gas === undefined ? pipesAndTank : recovered(pipesAndTank, gas.state.recoveredForNextHour);
     const checkpoint: ResidentialSharedHpStorageCheckpoint = Object.freeze({ endHour: input.endHour,
       tank: tank.checkpoint, ...(home === undefined ? {} : { home: home.checkpoint(tank.checkpoint) }),
       ...(beside === undefined || asked.parts === undefined ? {} : { othersCarry: { hotWaterWh: 0, // What is left of the hot water stays with the tanks (Eq. 1953).
-        heatingWh: (wholeBackup ?? wholeMachine.heating).remainingEnergy * (1 - beside.zone.homes * asked.parts.heating) } }),
+        heatingWh: (wholeBackup ?? gas?.whole.heating ?? wholeMachine.heating).remainingEnergy * (1 - beside.zone.homes * asked.parts.heating) } }),
       secondaryRecoveredForNextHour: secondaryHour.recoveredForNextHour,
-      ...(groundSource === undefined ? {} : { ground: groundSource.state }) });
+      ...(groundSource === undefined ? {} : { ground: groundSource.state }), ...(gas === undefined ? {} : { boiler: gas.state }) });
     return Object.freeze({ endHour: input.endHour, groupId: storage.groupId, generationId: storage.generationId,
       generatorId: storage.generatorId, assemblyId: storage.assemblyId,
-      ambient, demand, secondary: secondaryHour, plan, uncorrectedEcsPoint, chargeTemperature, machine, ...(heatingBackup === undefined ? {} : { heatingBackup }),
+      ambient, demand, secondary: secondaryHour, plan, uncorrectedEcsPoint, chargeTemperature, machine, ...(heatingBackup === undefined ? {} : { heatingBackup }), ...(gas === undefined ? {} : { boilerBackup: gas.generation }),
       ...(groundSource === undefined ? {} : { groundSource: groundSource.hour }), tank, checkpoint, injectedPreviousRecovery: previousRecovery, recoveredForNextHour: nextRecovery,
       electricity: Object.freeze({ heating: withGroundPump(heatingElectricity, groundSource?.hour.pumpHeatingWh),
         ecs: withGroundPump(tank.integratedBackup === undefined ? machine.ecs.consumedEnergy
