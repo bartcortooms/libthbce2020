@@ -86,6 +86,8 @@ describe.each([
       yield { hour, start, asked, left, request, boilerC, loss: ua * (average(start) - airC) }
       const supplied = homes * hour.storage.baseChargeWh
       water = mix(water.map((t, z) => t - loss[z] / zone + (z ? 0 : supplied / zone)))
+      // A tank that got all it asked is at 55 °C, and not a rounding below it.
+      if (request > 0 && Math.abs(supplied - request) < 1e-6) water = [55, 55, 55, 55]
       older = start[2]
       lossBefore = loss[2]
       hour.storage.zoneTemperaturesC.forEach((t, z) => near(t, water[z], `zone ${z + 1} in hour ${i}`, 1e-8))

@@ -153,6 +153,12 @@ export function advanceSharedGasRadiatorGeneration({ boiler, tank, installation 
       hotWaterWh: tank === undefined ? whole.ecs.remainingEnergy * (1 - zoneParts.ecs) : 0 } }) } };
 }
 
+/** One service of a home in the hour: the hot water is what its taps got, from the boiler or from the tank. */
+export function serviceOfBoiler({ generation, hotWater }: ReturnType<typeof advanceSharedGasRadiatorGeneration>, service: 'heating' | 'ecs') {
+  const own = generation[service];
+  return { ...own, ...(service === 'ecs' ? hotWater : {}), consumedEnergy: own.auxiliaryEnergy };
+}
+
 /** What this zone asks of the plant in one hour, for the calculation of the other (AMB-220). */
 export function zoneOnPlantHour({ network, designMeanC, heatingAuthorized, drawnWh, water }: {
   readonly network: ReturnType<typeof calculateSharedHpGroupHydraulicHour>; readonly designMeanC: number; readonly heatingAuthorized: boolean;

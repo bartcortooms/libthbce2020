@@ -7,7 +7,7 @@ import { assessBuildingPhotovoltaicInstallation, type BuildingPhotovoltaicInstal
 import { prepareStandaloneGasHotWater, standaloneGasHotWaterHour, standaloneGasGenerationAmbient, requireStandaloneGasHotWaterCheckpoint,
   type StandaloneGasHotWaterInstallation, type StandaloneGasHotWaterCheckpoint } from './standalone-gas-hot-water.js';
 import { besideInHour, type ZoneOnPlant } from '../core/thermal-model/zones-on-one-plant.js';
-import { prepareSharedGasRadiatorHeating, sharedGasGenerationAmbient, advanceSharedGasRadiatorGeneration, requireSharedGasHeatingCheckpoint, zoneOnPlantHour, type PlantMemory, type SharedGasRadiatorHeatingInstallation, type SharedGasHeatingCheckpoint } from './shared-gas-radiator-heating.js';
+import { prepareSharedGasRadiatorHeating, sharedGasGenerationAmbient, advanceSharedGasRadiatorGeneration, requireSharedGasHeatingCheckpoint, serviceOfBoiler, zoneOnPlantHour, type PlantMemory, type SharedGasRadiatorHeatingInstallation, type SharedGasHeatingCheckpoint } from './shared-gas-radiator-heating.js';
 import { captureSolarizedBufferData, SolarizedBufferInputError } from '../core/building/solarized-buffer.js';
 import type { SolarizedBufferState } from '../core/building/solarized-buffer.js';
 import { preparePelletComplementaryHeating, calculatePelletComplementaryHeatingHour, requirePelletHeatingCheckpoint, type PelletComplementaryHeatingInstallation, type PelletHeatingCheckpoint } from './pellet-complementary-heating.js';
@@ -1597,7 +1597,7 @@ function prepareDirectResidentialThCSequence(input: DirectFamilyThCConfiguration
         // Its undelivered request remains explicit; it is never injected into room heat.
         // Eq1117: generic consumedEnergy remains heating ELECTRICITY; fuel stays gasHour.gasEnergy.
         if (service === 'ecs' && standaloneGasStep !== undefined) return { ...standaloneGasStep.generation, consumedEnergy: standaloneGasStep.generation.auxiliaryEnergy, authorized };
-        if (sharedGasStep !== undefined) return { ...sharedGasStep.generation[service], ...(service === 'ecs' ? sharedGasStep.hotWater : {}), consumedEnergy: sharedGasStep.generation[service].auxiliaryEnergy, authorized };
+        if (sharedGasStep !== undefined) return { ...serviceOfBoiler(sharedGasStep, service), authorized };
         if (service === 'heating' && manualLogHeating !== undefined) return { ...manualLogHeating.stove.generation,
           consumedEnergy: manualLogHeating.stove.generation.auxiliaryEnergy, authorized };
         if (service === 'heating' && pelletHeating !== undefined) return { ...pelletHeating.stove.generation,
