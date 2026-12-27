@@ -208,12 +208,13 @@ The blockers are: a building in two zones (`TWO_ZONES`), automatic shutters with
 
 ## Import the installation, for Cep
 
-`importRseeEnergy(xml, options)` reads the same house once more, with its heating and hot water. It carries four kinds of installation. They are the same in every home, but heat pump water heaters may differ (AMB-193):
+`importRseeEnergy(xml, options)` reads the same house once more, with its heating and hot water. It carries five kinds of installation. They are the same in every home, but heat pump water heaters may differ (AMB-193):
 
 - an air/water heat pump on outdoor air which heats radiators and the hot-water tank, alone or beside [one electric emitter](choices-equipment.md) in other rooms (AMB-089);
 - a gas condensing boiler in each home which heats radiators and the hot water without a tank (AMB-192);
 - electric heaters, with heat pump water heaters on outdoor or [extracted air](extract-water.md) (AMB-184);
-- a reversible air-to-air machine for heating and cooling, with units in every room or electric heaters in the bathrooms, and the same kinds of water heater (AMB-186).
+- a reversible air-to-air machine for heating and cooling, with units in every room or electric heaters in the bathrooms, and the same kinds of water heater (AMB-186);
+- a wood stove with a thermostat in one house, with electric heaters in the other rooms and the bathrooms, and a heat pump water heater (AMB-201).
 
 Its `declaration` gives DH, final energy, Cep and Cep,nr. As above, a house with a blocker has no `declaration`, and so no Cep. Nothing is represented by another system.
 
@@ -228,6 +229,7 @@ The options are those of `importRsee`, and `permitDepositDate` for a file which 
 | Emitter class for the start-up of the heat pump | As entered: 2 for radiators, or 3, the default of a water circuit (Tableau 216, [AMB-178](choices-equipment.md)) |
 | Electric emitter | Kept for one house, with its own generator. In a row it is refused. When the file attaches that generator to another building, the house gets one with the same power |
 | Electric heaters without a heat pump for the heating | Kept: variation, power and presence detection in each room (AMB-183). Heaters of different kinds in one home are refused |
+| Wood stove | Kept: power, efficiency and fan, with the shares of page 533 for the stove and the electric heaters. A stove that is written with one level and with two counts as serving two. Refused: a stove regulated by hand, one that stores heat, more than 100 m² without the bathrooms ([AMB-201](choices-equipment.md)) |
 | Air-to-air machine | Kept: the measured part of its two tables or the pivots, limits, compressor, auxiliaries, and the programme for cooling. Refused: units with ducts, a machine for several homes, a machine that only heats or only cools |
 | Indoor units | Kept: variation in space and time, and their part of the floor. Each gives all the heat of its rooms. Units that share a room with a heater are refused ([AMB-114](choices-equipment.md)) |
 | Heat pump water heater | Kept: one measured point, or the declared or default pivot (§8.23.3), operating limits and auxiliaries. A machine with more measured points, with a compressor of variable speed or with ducts of its own fan is refused |

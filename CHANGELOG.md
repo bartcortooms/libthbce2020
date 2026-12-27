@@ -39,6 +39,7 @@ Each version says what it changes in **calculated results** and in **declaration
 - **Taller buildings in a study file** are read, up to a middle of 50 m above the ground, and at any height when air cannot cross the homes. A zone that reached 15 m was refused before. (AMB-196, part of [#259](https://github.com/bartcortooms/libthbce2020/issues/259))
 - **Several ventilation units or different outlets in a study file** of several homes are read, for DH, Cep and Cep,nr. They were refused before. A water heater on extracted air beside them is still refused for Cep. (AMB-189, part of [#262](https://github.com/bartcortooms/libthbce2020/issues/262))
 - **Flats in two zones in a study file** can be opened for Bbio when air crosses the flats of one zone and not those of the other, with one group in each. They were refused before. Flats that a file says air crosses in winter but not in summer are now refused with the reason. Their calculation failed before. (AMB-197)
+- **Cep of houses with a wood stove in a study file.** `importRseeEnergy` reads one stove with a thermostat, the electric heaters beside it and a heat pump water heater. It refused them before. (AMB-201)
 
 ### Declarations and interface
 

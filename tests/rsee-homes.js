@@ -120,6 +120,21 @@ export function cooled(count = 1, { bathrooms = true, apart = false, usage = 1 }
     machineBranches.map(cold).join('') + '</Distribution_Intergroupe_Froid_Collection>')
 }
 
+/** One emitter of a wood stove with a thermostat (Annexe III Tableaux 83, 85 and 88), on one level or two. */
+const stovePart = (index, share, energy, levels) => `<Emetteur>${leaves({ Index: index, Name: 'MARKER-stove', Is_emetteur_chaud: 1, Is_emetteur_froid: 0, Typologie_Emetteur_Chaud: 6, Pem_conv_ch: 0.5,
+  Classe_Variation_Spatiale_Chaud: 6, Nombre_niveaux_desservis: levels - 1, Delta_Temp_vs_ch: levels === 2 ? 1.4 : 0.9, Statut_Variation_Temporelle_Chaud: 3, Regulation_Poele_Ou_Insert: 0, Delta_Temp_vt_ch: 2,
+  Rat_s_ch: share, Rat_t_ch: energy })}<Distribution_Groupe_Chaud>${leaves({ Type_2nd: 0, Id_Dist_1re: 1 })}</Distribution_Groupe_Chaud></Emetteur>`
+/**
+ * A house of 100 m² with a wood stove of 6 kW: 50 m² of day rooms around it, 40 m² of other rooms where electric heaters give half the heat, and bathrooms of 10 m².
+ * `levels` are those that the file gives the stove in the day rooms and in the other rooms.
+ */
+export function withStove({ levels = [1, 1], machine = {}, homes = 1, water } = {}) {
+  const emitters = stovePart(1, 0.5, 1, levels[0]) + stovePart(2, 0.4, 0.5, levels[1]) + heater(3, 0.4, 2).replace('<Rat_t_ch>1<', '<Rat_t_ch>0.5<') + heater(4, 0.1, 3)
+  const stove = `<Generation>${leaves({ Index: 11, Id_Bat: 1, Pos_Gen: 1, Type_Priorite: 1, Idraccord_Reseau_Gen: 0, Type_Gestion_Chaud_Gen: 2 })}<Generateur_Collection><Generateur_Poele_Insert>` +
+    `${leaves({ Index: 1, Name: 'MARKER-stove', Rdim: 1, Pngen: 6, Eta_H_sys_N: 80, Pauxvent: 60, TypeCombustibleBois: 1, ...machine })}</Generateur_Poele_Insert></Generateur_Collection></Generation>`
+  return study(homes, { water, equipment: { emitters, generations: stove + heatersOf(12, 1, 4) + heatersOf(13, 1, 1), branches: branchOf(1, 11) + branchOf(2, 12) + branchOf(3, 13) } })
+}
+
 /** One gas condensing boiler in each home, for heating and hot water without a tank. Efficiencies on the lower heating value. */
 export const gasBoiler = { Generateur: 0, Ventilation: 1, Combustible_Gaz: 0, Id_Fou_Gen_1: 4, Pn_gen: 24, Valeur_Certifiee_Defaut_R_pn: 3, R_pn: 97.68, Pint: 7.2,
   Valeur_Certifiee_Defaut_R_Pint: 1, R_Pint: 107.67, Valeur_Mesuree_Defaut_Q_po_30: 1, Q_po_30: 40, Q_veille: 3, Valeur_Mesuree_Defaut_Q_aux_nom: 1, Q_aux_nom: 45, Is_Cogeneration: 0 }
