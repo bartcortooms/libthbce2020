@@ -15,7 +15,7 @@ import { DaylightAutonomyCounters, DaylightAccessRates } from '../core/lighting/
 import type { LedgerEmitter } from './ledger/energy-ledger.js';
 import type { EnvelopePermeabilityReport, WinterEnvelopeLossReport, ZoneLinearBridgeLengthRecap, ZoneEnvelopeSurfaceRecap } from './winter-envelope-losses.js';
 import type { BbioBaySolarTrace } from './module-integrator.js';
-import type { SharedZoneBbioInput, SharedZoneBbioHourResult, SharedZoneBbioResult } from './shared-zone-bbio.js';
+import type { SharedZoneBbioDeclaration, SharedZoneBbioHourResult, SharedZoneBbioResult } from './shared-zone-bbio.js';
 import type { IndicativeAirflowReport } from './indicative-airflow.js';
 import type { BbioInitialHumidity, OrdinaryBbioMoistureResult } from './ordinary-bbio-moisture.js';
 
@@ -31,7 +31,7 @@ export interface SimulationConfig {
   /** Ordinary residential Th-B requires every actual group's explicit endHour0 water. */
   initialHumidity?: BbioInitialHumidity;
   /** AMB-039 selected topology; AMB-078 only for FICTITIOUS Hall. Own starts remain inside this declaration. */
-  sharedZoneBbio?: SharedZoneBbioInput;
+  sharedZoneBbio?: SharedZoneBbioDeclaration;
   /** Our own hypothesis in place of a published rule. Absent for the published method. */
   comparisonProfile?: BbioComparisonProfile;
   /** Called synchronously after a completed hour, independently of retention. */
@@ -89,7 +89,7 @@ export interface HourlyResults {
   /** Same physical hour's actual bay operands; emitted only after its complete solar pass succeeds. */
   baySolarTrace?: readonly BbioBaySolarTrace[];
   /** Actual moist-route pressure/transport/moisture (absent Hall for a singleton), retained only with saveHourly. */
-  sharedZoneBbio?: SharedZoneBbioHourResult;
+  sharedZoneBbio?: SharedZoneBbioHourResult | readonly SharedZoneBbioHourResult[];
 }
 
 /** Actual Table 42 / Eq. 240 result for an eligible bay, before and after its PM cap. */
@@ -230,7 +230,7 @@ export interface SimulationResults {
   /** Actual engineering-assumption use, retained even when logging is quiet; not a complete inventory. */
   engineeringAssumptions: readonly EngineeringAssumptionReport[];
   /** Actual shared-zone moisture successors, needs and conditional mixing summary, without an hourly trace allocation. */
-  sharedZoneBbio?: SharedZoneBbioResult;
+  sharedZoneBbio?: SharedZoneBbioResult | readonly SharedZoneBbioResult[];
   /** Detached actual ordinary Th-B water successors; no normative startup or accuracy claim. */
   ordinaryBbioMoisture?: OrdinaryBbioMoistureResult;
   config: SimulationConfig;
