@@ -7,7 +7,7 @@ import { wholeFloor } from './rsee-row.js'
 import type { XmlNode } from './rsee-xml.js'
 import type { Records } from './rsee-records.js'
 import { emissionOf, file, generationOf, generationsOf, positive, programmeOf, tanksOf, type HotWater, type Installed, type Names, type Reading } from './rsee-equipment.js'
-import { connectedAlike, powerOf, startOf, waterHeatersOf, waterWords } from './rsee-heaters.js'
+import { powerOf, startOf, waterHeatersOf, waterWords } from './rsee-heaters.js'
 import { meanHome } from './method/authoring/mean-home.js'
 import type { PelletStoveWithElectricComplementComponent } from './method/composition/installation-graph.js'
 
@@ -107,12 +107,11 @@ function stoveOf(emitters: Emitters, plant: Plant, { id, groupId }: Names, areaM
 
 /** The stove, the electric heaters and the water heater of a house, or undefined after naming what is in the way. */
 export function stoveAndWaterOf(reading: Reading, names: Names, hotWater: HotWater): Installed | undefined {
-  const { records, mapped, blockers } = reading, emitters = emittersOf(reading)
+  const { mapped, blockers } = reading, emitters = emittersOf(reading)
   if (!emitters) return undefined
   const plant = plantOf(reading, emitters.nodes)
   if (!plant) return void blockers.add('HEATING_SYSTEM')
   const water = waterHeatersOf(reading, plant.water, names, hotWater), programme = programmeOf(reading, plant.stove)
-  if (!connectedAlike(records, plant.stove, plant.water)) return void blockers.add('HEATING_PROGRAMME')
   if (!water || !programme) return undefined
   mapped.add('WOOD_STOVE')
   return { programme, equipment: { heating: 'PELLET_COMPLEMENTARY_ELECTRIC', domesticHotWater: 'HEAT_PUMP_STORAGE' }, services: { HEATING: 'heating', DOMESTIC_HOT_WATER: 'hot-water' },

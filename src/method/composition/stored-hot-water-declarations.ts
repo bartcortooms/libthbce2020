@@ -55,14 +55,28 @@ function airSourceReason(generator: Record<string, unknown>, prefix: string): Re
     inputPaths: [`${at}.extractedAir${issue.field}`], message: issue.message };
 }
 
+/** AMB-213: the unit that feeds the machines, when the ventilation of the mean home is the sum of several. */
+function ownUnitIssue(value: unknown, systemId: unknown): { field: string; message: string } | undefined {
+  if (systemId !== undefined) return { field: '.ownUnit', message: 'Name one of the extraction systems with systemId, or describe one unit of the mean home with ownUnit.' };
+  if (value === null || typeof value !== 'object' || Array.isArray(value)) return { field: '.ownUnit', message: 'Describe the unit with its air, ducts and fan, or leave this out.' };
+  const unit = value as Record<string, unknown>, positive = (key: string) => typeof unit[key] === 'number' && Number.isFinite(unit[key]) && (unit[key] as number) >= 0;
+  if (typeof unit.unitId !== 'string' || !unit.unitId.trim()) return { field: '.ownUnit.unitId', message: 'Give the unit a name.' };
+  const wrong = ['roomsM3PerHour', 'fanM3PerHour', 'outsideDuctAreaM2', 'fanW'].find(key => !positive(key));
+  if (wrong !== undefined) return { field: `.ownUnit.${wrong}`, message: 'Give the value of this unit divided by the number of all homes.' };
+  return Number(unit.roomsM3PerHour) > 0 && Number(unit.fanM3PerHour) >= Number(unit.roomsM3PerHour) ? undefined
+    : { field: '.ownUnit.fanM3PerHour', message: 'The fan moves the air of the rooms and the leaks of the ducts.' };
+}
+
 /** The first field of the native record that is missing, unknown or out of range. */
 function extractedAirFieldIssue(value: unknown): { field: string; message: string } | undefined {
   if (value === null || typeof value !== 'object' || Array.isArray(value)) return { field: '', message: 'Declare the ducts and the lowest outlet temperature of the extracted air.' };
-  const { systemId, outsideDuctResistanceM2KPerW: resistance, ductAmbientReductionFactor: b, lowestOutletC: lowest } = value as Record<string, unknown>;
+  const { systemId, ownUnit, outsideDuctResistanceM2KPerW: resistance, ductAmbientReductionFactor: b, lowestOutletC: lowest } = value as Record<string, unknown>;
   const within = (number: unknown, low: number, high: number) => typeof number === 'number' && Number.isFinite(number) && number >= low && number <= high;
-  const unknown = Object.keys(value).find(key => !['systemId', 'outsideDuctResistanceM2KPerW', 'ductAmbientReductionFactor', 'lowestOutletC'].includes(key));
+  const unknown = Object.keys(value).find(key => !['systemId', 'ownUnit', 'outsideDuctResistanceM2KPerW', 'ductAmbientReductionFactor', 'lowestOutletC'].includes(key));
   if (unknown !== undefined) return { field: `.${unknown}`, message: 'Unknown field of the extracted air.' };
   if (systemId !== undefined && (typeof systemId !== 'string' || !systemId.trim())) return { field: '.systemId', message: 'Name an extraction system, or leave this out.' };
+  const unit = ownUnit === undefined ? undefined : ownUnitIssue(ownUnit, systemId);
+  if (unit !== undefined) return unit;
   if (!within(resistance, 0, Number.MAX_VALUE)) return { field: '.outsideDuctResistanceM2KPerW', message: 'Give the thermal resistance of the ducts outside the heated volume, m²·K/W.' };
   if (!within(b, 0, 1)) return { field: '.ductAmbientReductionFactor', message: 'Give b of the space around those ducts, from 0 to 1.' };
   if (lowest !== 'NONE' && !within(lowest, -50, 100)) return { field: '.lowestOutletC', message: 'Give the lowest temperature of the air behind the machine, or NONE.' };

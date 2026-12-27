@@ -626,9 +626,9 @@ const directJouleTankHotWater = defineComponent<DirectJouleTankHotWaterComponent
 
 /** AMB-172. A water heater on extracted air needs a ventilation that extracts, and one of its systems by name if there are several. */
 function requireExtractionForWaterHeater({ system }: ThermodynamicWaterHeaterComponent, { VENTILATION: ventilation }: Peers): void {
-  const source = system.generator.extractedAir;
-  if (source === undefined || !('system' in ventilation)) return;
-  const issue = extractedAirIssue(ventilation.system as Parameters<typeof extractedAirIssue>[0], source.systemId);
+  if (!('system' in ventilation)) return;
+  const sources = [system, ...system.others ?? []].flatMap(({ generator }) => generator.extractedAir ?? []);
+  const issue = sources.map(source => extractedAirIssue(ventilation.system as Parameters<typeof extractedAirIssue>[0], source)).find(found => found !== undefined);
   if (issue === undefined) return;
   const refusedVentilation = issue.at === 'ventilation';
   requireComposition(false, refusedVentilation ? 'UNSUPPORTED_COMPOSITION' : 'INVALID_DECLARATION',

@@ -91,6 +91,8 @@ const read: Partial<Record<Code, string>> = {
     'Plusieurs logements décrits ensemble. Un logement moyen est calculé : son DH et ses consommations par m² sont ceux de l’ensemble.',
   CONDENSER:
     'Le fichier ne décrit pas l’échange entre la pompe à chaleur et l’eau du ballon. Il a la valeur conventionnelle d’un chauffe-eau.',
+  EXTRACTED_AIR_SHARED:
+    'Chaque chauffe-eau sur air extrait reçoit une part égale de l’air de son caisson de ventilation. La méthode ne prévoit ce partage que pour des machines identiques (annexe III, éq. 1453) : le Cep est ici moins certain.',
   EXTRACTED_AIR_PATH:
     'La température la plus basse de l’air extrait après le chauffe-eau est reprise telle quelle, même à 0 °C. Des conduits pour lesquels le fichier ne nomme pas de local non chauffé passent dehors.',
   VENTILATION_OF_MEAN_HOME:
@@ -281,6 +283,13 @@ const lines: Record<string, ((study: OpenedStudy) => Line) | undefined> = {
     ),
     L('valeur conventionnelle d’un chauffe-eau', 'conventional value of a water heater')
   ],
+  EXTRACTED_AIR_SHARED: () => [
+    L('Partage de l’air extrait', 'Division of the extracted air'),
+    L(
+      'une part égale pour chaque chauffe-eau, le Cep est moins certain',
+      'an equal part for each water heater, Cep is less certain'
+    )
+  ],
   EXTRACTED_AIR_PATH: () => [
     L('Air extrait du chauffe-eau', 'Extracted air of the water heater'),
     L(
@@ -412,6 +421,7 @@ const onlyCep = new Set<string>([
   'AIR_UNIT_ROOMS',
   'STOVE_LEVELS',
   'CONDENSER',
+  'EXTRACTED_AIR_SHARED',
   'EXTRACTED_AIR_PATH',
   'CHARGE_EXCHANGER',
   'WATER_LAW',
@@ -494,10 +504,10 @@ const why: Partial<Record<Code, () => Line>> = {
     )
   ],
   EXTRACTED_AIR_UNITS: () => [
-    L('un chauffe-eau sur des ventilations différentes', 'a water heater on different ventilation units'),
+    L('un chauffe-eau sur des conduits d’air différents', 'a water heater on different air ducts'),
     L(
-      'Le chauffe-eau prend la chaleur de l’air extrait, et le bâtiment a plusieurs caissons de ventilation ou des conduits différents. Chaque machine dépend du débit de son propre caisson : une moyenne ne suffit pas.',
-      'The water heater takes heat from the extracted air, and the building has several ventilation units or different ducts. Each machine depends on the airflow of its own unit, so a mean is not enough.'
+      'Le chauffe-eau prend la chaleur de l’air extrait, et les conduits de son caisson de ventilation n’ont pas tous la même étanchéité ou la même isolation. Une moyenne ne suffit pas.',
+      'The water heater takes heat from the extracted air, and the ducts of its ventilation unit differ in airtightness or insulation. A mean is not enough.'
     )
   ],
   VENTILATION_VALUES: () => [
@@ -598,13 +608,6 @@ const why: Partial<Record<Code, () => Line>> = {
     L(
       'Performance, limites, compresseur, auxiliaires ou air du chauffe-eau thermodynamique absents, ou écrits sous une forme non prise en charge.',
       'Performance, limits, compressor, auxiliaries or air of the heat pump water heater that are missing or written in a form that is not supported.'
-    )
-  ],
-  EXTRACTED_AIR_SHARED: () => [
-    L('le partage de l’air extrait entre les chauffe-eau', 'how the water heaters share the extracted air'),
-    L(
-      'Des chauffe-eau de plusieurs sortes sur air extrait, ou pas un par logement. La méthode ne partage cet air qu’entre des chauffe-eau identiques.',
-      'Water heaters of several sorts on extracted air, or not one for each home. The method shares that air only between equal water heaters.'
     )
   ],
   TANK_CONTROL: () => [

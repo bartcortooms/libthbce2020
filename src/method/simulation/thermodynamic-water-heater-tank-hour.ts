@@ -15,9 +15,7 @@ import { prepareThermodynamicWaterHeaterStorage, type ThermodynamicWaterHeaterSt
   type IndirectHpStorageCheckpoint } from '../core/thermal-model/dh-indirect-hp-storage.js';
 import { prepareThermodynamicWaterHeaterGenerator, calculateThermodynamicWaterHeaterHour,
   type ThermodynamicWaterHeaterGenerator } from '../core/generation/ecs-only-air-heat-pump.js';
-import { prepareExtractedAir, type ExtractedAirHour } from '../core/ventilation/extracted-air.js';
-import type { DhInstalledVentilation } from '../core/ventilation/dh-supply-flow.js';
-import type { HumidityAwareAirState } from '../core/ventilation/air-state.js';
+import { type ExtractedAirHour } from '../core/ventilation/extracted-air.js';
 import { type Celsius, type Kelvin, type WattsPerKelvin, celsius, celsiusToKelvin, watts, wattHours,
   wattsPerKelvin } from '../utils/units.js';
 
@@ -86,17 +84,6 @@ export interface ThermodynamicWaterHeaterHourInput {
   readonly outdoorAirC: Celsius;
   /** AMB-171: the air behind the fan of the extraction, for a machine that takes that air. */
   readonly extractedAir?: ExtractedAirHour;
-}
-
-/**
- * AMB-171. The extracted air of each hour, for a water heater that takes it, and nothing for any other. `rooms` is the air of the
- * rooms at the end of the hour before (Eqs. 648, 649 and 654).
- */
-export function prepareExtractedAirOf(system: ThermodynamicWaterHeaterSystem | undefined, ventilation: DhInstalledVentilation) {
-  const source = system?.generator.extractedAir;
-  const airOf = source === undefined ? undefined : prepareExtractedAir(ventilation, source);
-  return (rooms: HumidityAwareAirState<'internal'>, outdoorC: Celsius): { extractedAir?: ExtractedAirHour } => airOf === undefined ? {}
-    : { extractedAir: airOf({ roomC: rooms.temperature, roomDensityKgPerM3: rooms.density, outdoorC }) };
 }
 
 /** ✅ Eq1948 ECS-only setpoint. */

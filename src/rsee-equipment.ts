@@ -26,6 +26,7 @@ export const wording = {
   AIR_UNIT_ROOMS: 'The file gives the part of the floor of the air units and of the electric heaters, not the rooms or the number of units. Each gives all the heat of its own rooms (Annexe III §8.2.3), the heaters are taken as those of the bathrooms, and a unit serves at most 100 m² (AMB-186).',
   CONDENSER: 'The file does not describe the heat exchange between the heat pump and the water of the tank. It takes the conventional value of a water heater (AMB-063).',
   EXTRACTED_AIR_PATH: 'The lowest temperature of the extracted air behind the water heater is taken as written, also when it is 0 °C. Ducts for which the file names no unheated space run outdoors (AMB-184).',
+  EXTRACTED_AIR_SHARED: 'Water heaters on extracted air that are not one equal machine for each home on the only ventilation unit. Each machine gets an equal part of the air of its unit. The text divides that air over the equal machines of one generator (Annexe III Eq. 1453) and says nothing of several, so Cep is less certain here (AMB-213).',
   CHARGE_EXCHANGER: 'The file does not describe the exchanger between the heat pump and the tank. It is 6 W/K per litre of tank (AMB-060).',
   WATER_LAW: 'The lowest departure temperature and the outdoor limit of the water law are not in the file. They are 20 °C and 15 °C, the defaults of Annexe III Tableau 95.',
   AUXILIARY_STATUS: 'Status 0 of the auxiliary power of the heat pump is read as a certified value (Annexe III §8.23.3.6.1), although one nomenclature table gives 0 for the default (AMB-090).',
@@ -45,8 +46,7 @@ export const wording = {
   HEATING_PROGRAMME: 'A programme for heating or cooling, or a generation control which is not recognised.',
   HEAT_PUMP_VALUES: 'Performances, limits, compressor or auxiliaries of the heat pump which are missing or in a form which is not carried.',
   WATER_HEATER_VALUES: 'Performance, limits, compressor, auxiliaries or air of the heat pump water heater which are missing or in a form which is not carried.',
-  EXTRACTED_AIR_UNITS: 'A water heater on extracted air in a building with several ventilation units, or with one whose ducts differ in class or insulation. How far the machine can cool the air depends on its own unit, and the mean of the homes does not follow it (AMB-189).',
-  EXTRACTED_AIR_SHARED: 'Water heaters of several sorts on extracted air, or another number of them than homes. The text divides that air over the equal machines of one tank only (Annexe III Eq. 1453, AMB-193).',
+  EXTRACTED_AIR_UNITS: 'A water heater on extracted air from a ventilation unit whose ducts differ in class or insulation. What the air loses on its way to the machine depends on both, and a mean does not follow it (AMB-189).',
   TANK_CONTROL: 'Hot-water tank control or electric element with missing values, or a setpoint other than 55 °C.',
   ZONES_SHARE_PLANT: 'A tank, a boiler or a heat pump serves both zones of the building. Its hours depend on the needs of both together, and each zone is calculated by itself (AMB-206). Only electric heaters can be shared.',
   HOT_WATER_NETWORK: 'A hot-water loop, or another network that several homes or groups share. It is read for DH only.',
@@ -60,7 +60,7 @@ export const wording = {
 
 export class Lines extends NoteLines<RseeEnergyCode> { constructor() { super(wording) } }
 
-export interface Reading { readonly records: Records, readonly mapped: Lines, readonly approximated: Lines, readonly blockers: Lines, /** Homes described together. */ readonly homes: number, /** What the zone shares with the other one of its building. */ readonly sharing?: Sharing }
+export interface Reading { readonly records: Records, readonly mapped: Lines, readonly approximated: Lines, readonly blockers: Lines, /** Homes described together. */ readonly homes: number, /** Whether they are flats. */ readonly flats: boolean, /** The living area of all of them, m². */ readonly area: number, /** What the zone shares with the other one of its building. */ readonly sharing?: Sharing }
 export interface Names { readonly id: string, readonly buildingId: string, readonly zoneId: string, readonly groupId: string, readonly generationId: string, readonly generatorId: string }
 
 export const file = 'RSEE thermal input'
@@ -202,7 +202,7 @@ export function tankControlOf({ records, mapped, blockers }: Reading, tank: XmlN
   return { element, maximumTemperature: maximum + 273.15, relativeHeight, controller: { baseSensorZone: sensor, programming, hysteresis } }
 }
 
-/** Type_Pgrm_Ch of Annexe III Tableau 92, and Idraccord_Reseau_Gen of §8.4.2. */
+/** Type_Pgrm_Ch of Annexe III Tableau 92, and Idraccord_Reseau_Gen of §8.4.2, for what heats the rooms. That of the water heaters has no effect (AMB-214). */
 export function programmeOf({ records, blockers }: Reading, generation: XmlNode) {
   const kind = ['FIXED_CLOCK', 'CLOCK_WITH_ROOM_CONTROL', 'OPTIMIZER'][(records.number(records.group, 'Type_Pgrm_Ch') ?? 0) - 1]
   const connection = ['ISOLATABLE', 'PERMANENT'][records.number(generation, 'Idraccord_Reseau_Gen') ?? 0]

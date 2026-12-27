@@ -59,8 +59,8 @@ import { prepareResidentialSharedHpStorageHour, recoveredFromColdPipes,
   type ResidentialSharedHpStorageSystem, type ResidentialSharedHpStorageCheckpoint } from './residential-shared-hp-storage-hour.js';
 import { prepareDhDirectJouleTankHour,
   type DhDirectJouleTankSystem, type DhDirectJouleTankCheckpoint } from './dh-direct-joule-tank-hour.js';
-import { prepareExtractedAirOf, type ThermodynamicWaterHeaterSystem } from './thermodynamic-water-heater-tank-hour.js';
-import { prepareWaterHeatersHour, tanksOfCheckpoint } from './water-heaters-hour.js';
+import { type ThermodynamicWaterHeaterSystem } from './thermodynamic-water-heater-tank-hour.js';
+import { prepareExtractedAirOf, prepareWaterHeatersHour, tanksOfCheckpoint } from './water-heaters-hour.js';
 import type { IndirectHpStorageCheckpoint } from '../core/thermal-model/dh-indirect-hp-storage.js';
 import { calculateSharedHpThDUnderfloorDemandHour,
   type SharedHpThDUnderfloorPredecessor } from './residential-shared-hp-thd-demand-hour.js';

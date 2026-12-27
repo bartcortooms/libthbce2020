@@ -110,12 +110,31 @@ describe('homes with different ventilation units', () => {
     expect(extract.peakFlow).toBe(extract.baseFlow)
   })
 
+  it.each([['houses', 1, 80], ['flats', 2, 160]])('feed a water heater with the air of its own unit: %s', async (_, usage, pascal) => {
+    const { declaration, blockers, approximated } = importRseeEnergy(two(usage, { water: extracted }))
+    expect(blockers).toEqual([])
+    expect(codes(approximated)).toContain('EXTRACTED_AIR_SHARED')
+    const { ownUnit, ...ducts } = component(declaration, 'hot-water').system.generator.extractedAir
+    expect(ducts).toEqual({ outsideDuctResistanceM2KPerW: 0.6, ductAmbientReductionFactor: 1, lowestOutletC: 3 })
+    // Unit A for two homes: 70 · 1.15 = 80.5 m³/h and its leaks, a quarter of them inside. Ducts outside: 5 · 0.75 m². Fan: 2280 / 168 W.
+    const leaks = 3600 * 0.027e-3 * 5 * pascal ** 0.667
+    const expected = { roomsM3PerHour: (80.5 + leaks / 4) / 2, fanM3PerHour: (80.5 + leaks) / 2, outsideDuctAreaM2: 1.875, fanW: 2280 / 168 / 2 }
+    expect(ownUnit.unitId).toBe('extraction-1')
+    for (const [name, value] of Object.entries(expected)) expect(ownUnit[name], name).toBeCloseTo(value, 10)
+    // The same in every hour as with both units declared and the first one named.
+    const units = apart(declaration), { extractedAir } = component(units, 'hot-water').system.generator
+    delete extractedAir.ownUnit
+    extractedAir.systemId = component(units, 'ventilation').system.systemId
+    const [mean, named] = [await run(declaration), await run(units)]
+    expect(mean.cep.status).toBe('computed')
+    expect(mean.cep.value).toBeCloseTo(named.cep.value, 6)
+    expect(mean.hours.energy[4000].storage.extractedAir.temperatureC).toBeCloseTo(named.hours.energy[4000].storage.extractedAir.temperatureC, 6)
+  }, 120000)
+
   it('are refused where the mean does not hold or the file does not say enough', () => {
     const blockersOf = (xml, read = importRseeSummer) => { const { declaration, blockers } = read(xml); expect(declaration).toBeUndefined(); return codes(blockers) }
     const fans = [fanOf(unitA, 1), fanOf(unitB, 2)]
-    // A water heater on extracted air feels the flow of its own unit. DH does not depend on that machine.
-    expect(blockersOf(two(1, { water: extracted }), importRseeEnergy)).toEqual(['EXTRACTED_AIR_UNITS'])
-    expect(importRseeSummer(two(1, { water: extracted })).blockers).toEqual([])
+    // The air of a machine depends on the ducts of its unit, which do not add up here.
     const shared = (...changes) => ventilated(study(2, { water: extracted }), [outletOf(unitA, 1), outletOf({ ...unitB, leaks: 'A', ...changes[0] }, 2, 1, changes[1])], [fanOf(unitA, 1)])
     expect(importRseeEnergy(shared()).blockers).toEqual([])
     expect(blockersOf(shared({ leaks: 'B' }), importRseeEnergy)).toEqual(['EXTRACTED_AIR_UNITS'])

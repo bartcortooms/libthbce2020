@@ -87,7 +87,8 @@ export interface Reading { readonly records: Records, readonly mapped: Lines, re
   /** Homes described together, and the mean floor area of one. */
   readonly homes: number, readonly shab: number, readonly flats: boolean }
 
-const isFlats = ({ report }: RseeImport) => report.building.usage === 2
+/** @internal */
+export const isFlats = ({ report }: RseeImport) => report.building.usage === 2
 
 /** Whether only the Bbio of this building can be calculated, because it has two zones. */
 export const inTwoZones = ({ declaration }: RseeImport) => declaration.building.zones.length > 1
