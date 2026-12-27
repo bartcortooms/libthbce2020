@@ -108,4 +108,14 @@ With water of 40 °C these heating pipes lose 0.2 × 150 × (40 − 20) = 600 W 
 | `insideLossWh`, `outsideLossWh` | The heat that the pipes lose in the heated volume and outside it. The boiler gives both on top of the need of the flat. |
 | `pumpWh` | The electricity of their pump, already in `distributionAuxiliary`. |
 
-The loop reports itself in [`hotWaterLoop`](storage.md). [AMB-218](choices-equipment.md) names the equations, and one doubt about how long the pipes stay warm. A boiler that heats a tank, and a boiler for more than one zone or building, are not calculated yet.
+The loop reports itself in [`hotWaterLoop`](storage.md). [AMB-218](choices-equipment.md) names the equations, and one doubt about how long the pipes stay warm. A boiler that heats a tank, and a boiler for more than one building, are not calculated yet.
+
+### For two zones
+
+A building with flats that air crosses in winter and flats that it does not is [two zones](rsee.md#two-zones-of-flats), with a study for each. One boiler can serve both. Describe it in the same words in both studies, with the same `generationId`, and give the flats of both zones as `homes`. Do the same for pipes that both zones share. Pipes for one zone have its own number of flats.
+
+```js
+const report = await simulateZones([first, second])
+```
+
+A study of one zone alone then has no DH or Cep, because it does not say what the other zone asks of the boiler. [AMB-220](choices-equipment.md) says how the zones share it.

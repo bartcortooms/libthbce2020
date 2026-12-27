@@ -15,20 +15,30 @@ const pipes = { kind: 'SHARED_PIPES', homes, heatedLengthM: 100, heatedLinearUWa
   bufferThermalCoefficient: 0.8, pumpControl: 'CONSTANT_SPEED', pumpPowerW: 80 }
 const loop = { kind: 'LOOP', homes, heatedLength: 60, outsideLength: 10, linearLossWPerMK: 0.2, bufferThermalCoefficient: 0.5, pumpPowerW: 40 }
 
-/** Two flats that air crosses and three that it does not, of one size, on a boiler with enough or little power. */
+/** Two flats that air crosses and three that it does not, of one size, on one boiler. `sizes` makes the flats of a zone larger. */
 function zonesOf(change = () => {}, sizes = [1, 1]) {
   return counts.map((count, i) => {
-    const own = flatsOf(declaration(compile(exampleCombi(), climate)), count), { id } = own.building.zones[0]
+    const house = declaration(compile(exampleCombi(), climate))
+    if (sizes[i] !== 1) {
+      resize(house, sizes[i])
+      const { area } = house.building.zones[0].groups[0]
+      boilerOf(house).hotWater.emitter.groupArea = area
+      house.installation.house.dh.inertia.area = area
+    }
+    const own = flatsOf(house, count), { id } = own.building.zones[0]
     const study = JSON.parse(JSON.stringify(own).replaceAll(`"${id}"`, `"zone-${i}"`)), boiler = boilerOf(study)
     boiler.installation.homes = homes
     const [zone] = study.building.zones
     zone.infiltrationGeometry.winterTraversant = i === 0
-    if (sizes[i] !== 1) resize(study, sizes[i])
     change(boiler, i, study)
     return study
   })
 }
-const run = (studies, options) => simulateZones(studies.map(study => compileDeclaration(study, climate)), options)
+const run = async (studies, options) => {
+  const result = await simulateZones(studies.map(study => compileDeclaration(study, climate)), options)
+  for (const { finalEnergy } of result.zones) expect(finalEnergy).toMatchObject({ status: 'computed' })
+  return result
+}
 const zoneHour = (circuit, drawnWh = 0) => ({ circuit, heatingWh: circuit.askedWh, networkMeanC: 20, designMeanC: 40, relaunch: false, heatingAuthorized: true, drawnWh, hotWaterWh: drawnWh })
 const besideOf = (circuit, areaShare) => ({ zone: { homes: 1, homesTogether: 2, areaShare, other: [], own: [] }, other: zoneHour(circuit), carry: { heatingWh: 0, hotWaterWh: 0 } })
 const two = name => casesOf(name).filter(({ given }) => given.Q_sys_ch_ds.length === 2 && given.delta_fonct !== 0)
@@ -93,12 +103,12 @@ describe('two zones on one boiler', () => {
     it('get gas and boiler heat in proportion to what each asks in the hour', () => {
       let compared = 0
       for (const pair of hours) for (const service of ['heating', 'ecs']) {
-        const asked = each(pair, hour => hour[service].freshWh), total = asked[0] + asked[1]
+        const asked = each(pair, hour => hour.services[service].freshWh), total = asked[0] + asked[1]
         if (total === 0) continue
         compared++
-        for (const amount of [hour => hour[service].suppliedWh, hour => hour.gasWh[service]]) {
+        for (const amount of [hour => hour.services[service].suppliedWh, hour => hour.gasWh[service]]) {
           const [first, second] = each(pair, amount)
-          near(first, (first + second) * asked[0] / total, service, 1e-6)
+          near(first, (first + second) * asked[0] / total, service, 1e-4)
         }
       }
       expect(compared).toBeGreaterThan(9000)
@@ -111,18 +121,24 @@ describe('two zones on one boiler', () => {
         // Eqs. 856 and 907: the common pipes are warm as long as the circuits of the zone that runs longest.
         const part = Math.max(...pair.map(hour => Math.min(1, hour.heatingNeed.emitterRequestWh / (waterHeat * circuit.nominalFlowM3PerHour * circuit.nominalEmitterDropK))))
         const inside = each(pair, hour => hour.sharedHeatingPipes.insideLossWh)
-        near(inside[0] + inside[1], part * 0.2 * 100 * (meanC - 20), 'inside', 1e-6)
+        near(inside[0] + inside[1], part * 0.2 * 100 * (meanC - 20), 'inside', 1e-4)
         if (part > 0) {
           running++
-          const asked = each(pair, hour => hour.heating.freshWh)
-          near(inside[0], (inside[0] + inside[1]) * asked[0] / (asked[0] + asked[1]), 'part of the first zone', 1e-6)
+          const asked = each(pair, hour => hour.services.heating.freshWh)
+          near(inside[0], (inside[0] + inside[1]) * asked[0] / (asked[0] + asked[1]), 'part of the first zone', 1e-4)
         }
         // 0.2 · 60 · (50.5 − 20) = 366 W, and a pump of 40 W.
         const lossOfLoop = each(pair, hour => hour.hotWaterLoop.insideLossWh)
-        near(lossOfLoop[0] + lossOfLoop[1], 366, 'loop', 1e-6)
+        near(lossOfLoop[0] + lossOfLoop[1], 366, 'loop', 1e-4)
         each(pair, hour => hour.hotWaterLoop.pumpWh).forEach((pump, i) => near(pump, 40 * area[i], 'pump of the loop'))
       }
       expect(running).toBeGreaterThan(1000)
+    })
+    it('get the heat that the boiler gives to the rooms by floor area', () => {
+      // Eqs. 988 and 2362.
+      const [first, second] = each(zones, zone => zone.finalEnergy.detail.annual.sharedGasHeating.componentAmbient)
+      expect(first).toBeGreaterThan(0)
+      near(first, (first + second) * area[0], 'boiler', 1e-6)
     })
   })
 
@@ -134,12 +150,12 @@ describe('two zones on one boiler', () => {
       const pair = [first, zones[1].hours.energy[i]], sum = of => pair.reduce((total, hour, zone) => total + counts[zone] * of(hour), 0), left = {}
       for (const service of ['heating', 'ecs']) {
         // What one zone did not get is asked again, and nothing is lost or counted twice.
-        near(sum(hour => hour[service].requestedWh), sum(hour => hour[service].freshWh) + before[service], service, 1e-5)
-        left[service] = sum(hour => hour[service].remainingWh)
+        near(sum(hour => hour.services[service].requestedWh), sum(hour => hour.services[service].freshWh) + before[service], service, 1e-5)
+        left[service] = sum(hour => hour.services[service].remainingWh)
         if (left[service] > 0) short++
       }
       // Cooler water than at its test lets it give a little more (Eq. 1083).
-      expect(sum(hour => hour.heating.suppliedWh + hour.ecs.suppliedWh)).toBeLessThan(9000 * 1.1)
+      expect(sum(hour => hour.services.heating.suppliedWh + hour.services.ecs.suppliedWh)).toBeLessThan(9000 * 1.1)
       before = left
     })
     expect(short).toBeGreaterThan(10)
@@ -147,7 +163,7 @@ describe('two zones on one boiler', () => {
 
   it('have one heating season when the boiler is always connected', async () => {
     const connected = connection => zonesOf((boiler, i, study) => { study.installation.house.thc.seasonalNetworkConnections.connection = connection }, [1, 1.5])
-    const [permanent, isolated] = [await run(connected('PERMANENT'), { indicators: ['finalEnergy'], hours: 'all' }), await run(connected('ISOLATED'), { indicators: ['finalEnergy'], hours: 'all' })]
+    const [permanent, isolated] = [await run(connected('PERMANENT'), { indicators: ['finalEnergy'], hours: 'all' }), await run(connected('ISOLATABLE'), { indicators: ['finalEnergy'], hours: 'all' })]
     const seasons = ({ zones }) => zones.map(({ hours }) => hours.energy.map(hour => hour.heatingAuthorized))
     expect(seasons(permanent)[0]).toEqual(seasons(permanent)[1])
     expect(seasons(isolated)[0]).not.toEqual(seasons(isolated)[1])

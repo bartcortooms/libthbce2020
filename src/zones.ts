@@ -149,7 +149,7 @@ const settled = (one: Told, other: Told) => same(one.season, other.season) && MO
 
 /**
  * Two zones on one boiler (AMB-220). What a zone asks depends on the other only through the heat that pipes and boiler lose among the rooms,
- * so a few rounds are enough: each runs with the last year of the other, until neither changes. Undefined if a zone cannot be calculated.
+ * so a few rounds are enough: each runs with the last year of the other, until neither changes. If a zone cannot be calculated, the full run says why.
  */
 async function yearsOnBoiler(studies: readonly Study[], declarations: readonly StudyDeclaration[], indicators: readonly Indicator[] | undefined, season: boolean) {
   const homes = declarations.map(flatsOf), areas = declarations.map(areaOf), told: Told[] = studies.map(() => ({ dh: [], thc: [], season: [] }))

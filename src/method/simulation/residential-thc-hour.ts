@@ -7,7 +7,7 @@ import { assessBuildingPhotovoltaicInstallation, type BuildingPhotovoltaicInstal
 import { prepareStandaloneGasHotWater, standaloneGasHotWaterHour, standaloneGasGenerationAmbient, requireStandaloneGasHotWaterCheckpoint,
   type StandaloneGasHotWaterInstallation, type StandaloneGasHotWaterCheckpoint } from './standalone-gas-hot-water.js';
 import { besideInHour, type ZoneOnPlant } from '../core/thermal-model/zones-on-one-plant.js';
-import { prepareSharedGasRadiatorHeating, sharedGasGenerationAmbient, advanceSharedGasRadiatorGeneration, requireSharedGasHeatingCheckpoint, zoneOnPlantHour, type SharedGasRadiatorHeatingInstallation, type SharedGasHeatingCheckpoint } from './shared-gas-radiator-heating.js';
+import { prepareSharedGasRadiatorHeating, sharedGasGenerationAmbient, advanceSharedGasRadiatorGeneration, requireSharedGasHeatingCheckpoint, zoneOnPlantHour, type WithOthersCarry, type SharedGasRadiatorHeatingInstallation, type SharedGasHeatingCheckpoint } from './shared-gas-radiator-heating.js';
 import { captureSolarizedBufferData, SolarizedBufferInputError } from '../core/building/solarized-buffer.js';
 import type { SolarizedBufferState } from '../core/building/solarized-buffer.js';
 import { preparePelletComplementaryHeating, calculatePelletComplementaryHeatingHour, requirePelletHeatingCheckpoint, type PelletComplementaryHeatingInstallation, type PelletHeatingCheckpoint } from './pellet-complementary-heating.js';
@@ -807,7 +807,7 @@ export interface ResidentialThCState {
   readonly electricHeaters?: AirUnitHeatersState;
   /** REQ-098: own hydraulic predecessor; finite carry remains exclusively carry.heating. */
   readonly gasHeating?: GasHeatingCheckpoint;
-  readonly sharedGasHeating?: SharedGasHeatingCheckpoint;
+  readonly sharedGasHeating?: SharedGasHeatingCheckpoint & WithOthersCarry;
   readonly standaloneGasHotWater?: StandaloneGasHotWaterCheckpoint;
   /** REQ-100: all three actual stocks; stove must match identified carry.heating exactly. */
   readonly pelletHeating?: PelletHeatingCheckpoint;

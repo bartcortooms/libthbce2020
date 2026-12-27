@@ -15,7 +15,7 @@ import { comfortLedgerHour, type ComfortHeatSources } from './ledger/comfort-led
 import type { DirectJouleGenerator } from '../core/generation/direct-joule.js';
 import { prepareDhMiEcsDemand } from '../core/thermal-model/dh-ecs-demand.js';
 import { besideInHour } from '../core/thermal-model/zones-on-one-plant.js';
-import { prepareSharedGasRadiatorHeating, sharedGasGenerationAmbient, advanceSharedGasRadiatorGeneration, requireSharedGasHeatingCheckpoint, zoneOnPlantHour, type SharedGasRadiatorHeatingInstallation, type SharedGasDhHeatingCheckpoint } from './shared-gas-radiator-heating.js';
+import { prepareSharedGasRadiatorHeating, sharedGasGenerationAmbient, advanceSharedGasRadiatorGeneration, requireSharedGasHeatingCheckpoint, zoneOnPlantHour, type WithOthersCarry, type SharedGasRadiatorHeatingInstallation, type SharedGasDhHeatingCheckpoint } from './shared-gas-radiator-heating.js';
 import { preparePelletComplementaryHeating, requirePelletHeatingCheckpoint, calculatePelletComplementaryHeatingHour, type PelletComplementaryHeatingInstallation, type PelletHeatingCheckpoint } from './pellet-complementary-heating.js';
 import { prepareGasRadiatorHeating, gasHeatingAmbient, advanceGasRadiatorGeneration, captureHouseCeilingFans, type HouseCeilingFans, requireGasHeatingCheckpoint, type GasRadiatorHeatingInstallation, type GasDhHeatingCheckpoint } from './gas-radiator-heating.js';
 import { resolveHeatingOnlyAirWaterInstallation, prepareHeatingOnlyAirWaterInstallation, sameHeatingOnlyEmitterDeclaration, calculateHeatingOnlyAirWaterThDFloorDemandHour, type HeatingOnlyAirWaterInstallation, type HeatingOnlyAirWaterInstallationDeclaration, type HeatingOnlyAirWaterRadiatorInstallation, type HeatingOnlyAirWaterRadiatorInstallationDeclaration, type HeatingOnlyAirWaterHydronicInstallation, type HeatingOnlyAirWaterHydronicInstallationDeclaration, type HeatingOnlyAirWaterThDFloorPredecessor } from './heating-only-air-water-thd-floor-demand-hour.js';
@@ -1361,7 +1361,7 @@ function runResidentialDhUnscoped<S extends DhExtractionStartupState, V extends 
     additional: { sequential: DhAdditionalInertiaStepInput; annual: DhAdditionalInertiaStepInput },
     ceilingFanHeat: Watts | undefined, sharedPrevious: SharedHpDhCheckpoint | undefined,
     directPrevious: DhDirectJouleTankCheckpoint | undefined, cetPrevious: IndirectHpStorageCheckpoint | undefined,
-    heatingOnlyPrevious: HeatingOnlyAirWaterThDFloorPredecessor | undefined, gasPrevious: GasDhHeatingCheckpoint | undefined, sharedGasPrevious: SharedGasDhHeatingCheckpoint | undefined, standaloneGasPrevious: StandaloneGasDhHotWaterCheckpoint | undefined, pelletPrevious: PelletHeatingCheckpoint | undefined, manualLogPrevious: ManualLogHeatingCheckpoint | undefined, executeFiniteGeneration: boolean) => {
+    heatingOnlyPrevious: HeatingOnlyAirWaterThDFloorPredecessor | undefined, gasPrevious: GasDhHeatingCheckpoint | undefined, sharedGasPrevious: SharedGasDhHeatingCheckpoint & WithOthersCarry | undefined, standaloneGasPrevious: StandaloneGasDhHotWaterCheckpoint | undefined, pelletPrevious: PelletHeatingCheckpoint | undefined, manualLogPrevious: ManualLogHeatingCheckpoint | undefined, executeFiniteGeneration: boolean) => {
     const hour = forcing.iteration + 1;
     const externalAir = createWeatherExternalAirState(forcing.climate);
     const previousAir = createInternalAirState(kelvinToCelsius(previous.air), previous.groupHumidity);
@@ -1524,7 +1524,7 @@ function runResidentialDhUnscoped<S extends DhExtractionStartupState, V extends 
     // AMB-164: one boiler, so one count for heating and hot water.
     const sharedGasCount = sharedGasStep === undefined ? 0 : countUndersizedHours(sharedGasPrevious!.undersizedHours,
       [sharedGasStep.generation.heating.remainingEnergy, sharedGasStep.generation.ecs.remainingEnergy], false);
-    const nextSharedGasHeatingCheckpoint: SharedGasDhHeatingCheckpoint | undefined = sharedGasStep === undefined || gasDemand === undefined ? undefined : {
+    const nextSharedGasHeatingCheckpoint: SharedGasDhHeatingCheckpoint & WithOthersCarry | undefined = sharedGasStep === undefined || gasDemand === undefined ? undefined : {
       ...sharedGasStep.nextState,
       hydraulic: { ...gasDemand.nextHeatingStateBeforeGeneration, generationCarry: sharedGasStep.generation.heating.remainingEnergy },
       undersizedHours: sharedGasCount,
@@ -1700,7 +1700,7 @@ function runResidentialDhUnscoped<S extends DhExtractionStartupState, V extends 
   let cetCheckpoint = initialCetCheckpoint;
   let heatingOnlyCheckpoint = initialHeatingOnlyCheckpoint;
   let gasHeatingCheckpoint = initialGasHeatingCheckpoint;
-  let sharedGasHeatingCheckpoint = initialSharedGasHeatingCheckpoint;
+  let sharedGasHeatingCheckpoint: SharedGasDhHeatingCheckpoint & WithOthersCarry | undefined = initialSharedGasHeatingCheckpoint;
   let standaloneGasHotWaterCheckpoint = initialStandaloneGasHotWaterCheckpoint;
   let manualLogHeatingCheckpoint = initialManualLogHeatingCheckpoint;
   let pelletHeatingCheckpoint = initialPelletHeatingCheckpoint;

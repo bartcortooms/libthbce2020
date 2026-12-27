@@ -23,9 +23,9 @@ export interface SharedGasRadiatorHeatingInstallation extends Omit<GasRadiatorHe
 export interface SharedGasHeatingCheckpoint {
   readonly boiler: SharedNaturalGasCondensingBoilerState;
   readonly recoveredGenerationHeat: { readonly convective: WattHours; readonly radiative: WattHours };
-  /** AMB-220: with two zones on the boiler, what the other still has to get. */
-  readonly othersCarry?: OthersCarry;
 }
+/** AMB-220: the state between two hours. With two zones on the boiler it has what the other still has to get. No declaration has this. */
+export interface WithOthersCarry { readonly othersCarry?: OthersCarry }
 export interface SharedGasDhHeatingCheckpoint extends SharedGasHeatingCheckpoint {
   readonly hydraulic: SharedHpThDUnderfloorPredecessor;
   readonly undersizedHours: number;
