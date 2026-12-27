@@ -35,7 +35,7 @@ if (months.length) {
 }
 ```
 
-With this invented teaching year, July has about 1,414.61 °C·h. The largest excess over the corrected threshold is 9.90 K at UTC index 4936. The longest spell runs from indices 4815 through 4878 inclusive, 64 consecutive hours with a combined 339.61 °C·h. Compare `detail.hours.comfort` at the beginning and end of that spell to see the effect of stored heat.
+With this invented teaching year, July has about 1,416.74 °C·h. The largest excess over the corrected threshold is 9.90 K at UTC index 4936. The longest spell runs from indices 4815 through 4878 inclusive, 64 consecutive hours with a combined 339.61 °C·h. Compare `detail.hours.comfort` at the beginning and end of that spell to see the effect of stored heat.
 
 Each `month.comfort` summary uses every hour of that UTC month, even when only a few rows are recorded. The three counters include equality with the threshold, one degree above it and two degrees above it. A zero contribution ends a spell, including at the threshold itself. Runs split at month boundaries. Equal peaks or durations keep the earliest occurrence. Both `peak` and `longestEpisode` are null if there was no positive contribution. A study without a reported DH result omits the summary.
 

@@ -42,6 +42,18 @@ const cold = (a: NeedRun, b: NeedRun) => from(needs(a).coolingNeeds, needs(b).co
 /** Which way the needs went: 1 is more. */
 const warmer = (a: NeedRun, b: NeedRun) => Math.sign(needs(b).heatingNeeds - needs(a).heatingNeeds)
 const cooler = (a: NeedRun, b: NeedRun) => Math.sign(needs(b).coolingNeeds - needs(a).coolingNeeds)
+/** Where heating and cooling nearly cancel, light can turn Bbio the other way or keep it still. Then neither of them wins. */
+const nearlyEven = (a: NeedRun, b: NeedRun) => {
+  const [before, after] = [needs(a), needs(b)],
+    both = 2 * (after.heatingNeeds - before.heatingNeeds + after.coolingNeeds - before.coolingNeeds),
+    light = 5 * (after.lightingNeeds - before.lightingNeeds),
+    [was, is] = [value(a, 'bbio'), value(b, 'bbio')]
+  if (visible('bbio', is - was) * both > 0) return
+  return L(
+    `**Dans cette maison, ils se compensent presque** : ${signed(both, 1)} point ensemble, et ${signed(light, 1)} pour l’éclairage. Le Bbio ${same(a, b, 'bbio') ? 'ne bouge presque pas' : 'passe ' + from(was, is, 1)}.`,
+    `**In this house they nearly cancel**: ${signed(both, 1)} points together, and ${signed(light, 1)} for lighting. Bbio ${same(a, b, 'bbio') ? 'hardly moves' : 'goes ' + from(was, is, 1)}.`
+  )
+}
 
 /** Cep in two parts: what is bought, and the allowance that a house without air conditioning gets for a hot summer. */
 export const cepParts = ({ report }: EnergyRun) => {
@@ -104,13 +116,17 @@ export const lessons = (): Lesson[] => [
               `Less winter sun comes in, so more heating is needed: ${n(needs(b).heatingNeeds, 1)} kWh/m² instead of ${n(needs(a).heatingNeeds, 1)}. In summer the house heats up less: the cooling needed goes ${cold(a, b)}.`
             )) +
         L(' Les deux comptent double. ', ' Both count double. ') +
-        (larger
-          ? rises
-            ? L('**Dans cette maison, le froid en plus l’emporte.**', '**In this house the extra cooling wins.**')
-            : L('**Dans cette maison, le chauffage en moins l’emporte.**', '**In this house the saved heating wins.**')
-          : rises
-            ? L('**Dans cette maison, le chauffage en plus l’emporte.**', '**In this house the extra heating wins.**')
-            : L('**Dans cette maison, le froid en moins l’emporte.**', '**In this house the saved cooling wins.**'))
+        (nearlyEven(a, b) ??
+          (larger
+            ? rises
+              ? L('**Dans cette maison, le froid en plus l’emporte.**', '**In this house the extra cooling wins.**')
+              : L(
+                  '**Dans cette maison, le chauffage en moins l’emporte.**',
+                  '**In this house the saved heating wins.**'
+                )
+            : rises
+              ? L('**Dans cette maison, le chauffage en plus l’emporte.**', '**In this house the extra heating wins.**')
+              : L('**Dans cette maison, le froid en moins l’emporte.**', '**In this house the saved cooling wins.**')))
       )
     },
     look: [L('Voir l’été seul', 'See summer alone'), { near: 0, period: 'summer' }]

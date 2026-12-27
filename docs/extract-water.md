@@ -24,13 +24,13 @@ for (const house of [extracted, outdoor]) {
 }
 ```
 
-In the synthetic year, with Bbio at 109.29 points for all three:
+In the synthetic year, with Bbio at 109.66 points for all three:
 
 | Hot water | Electricity for hot water (kWh) | Cep and Cep,nr (kWhep/m²) | DH (°C·h) |
 | --- | ---: | ---: | ---: |
-| Electric tank of 200 L (`electric`) | 1,860.0 | 183.7 | 1,743 |
-| Heat pump on outdoor air | 952.0 | 154.6 | 1,763 |
-| The same heat pump on extracted air | 832.6 | 151.0 | 1,763 |
+| Electric tank of 200 L (`electric`) | 1,859.8 | 183.6 | 1,748 |
+| Heat pump on outdoor air | 951.9 | 154.3 | 1,768 |
+| The same heat pump on extracted air | 832.2 | 150.7 | 1,768 |
 
 The outdoor air of this year is 13.0 °C on average, and the extracted air 19.8 °C when it reaches the machine.
 
@@ -72,6 +72,6 @@ Extraction can have a fixed flow or be controlled by humidity. `compile` refuses
 
 - **Humidity.** Water that condenses from the extracted air gives heat too, and ice on the cold side costs electricity. The method calculates neither.
 - **The flow.** The machine changes nothing in the ventilation of the house.
-- **Electricity at the limit.** When the air limits the heat, the machine still counts as working at full power. A real one would probably use less. In the example the Cep would be 150.8 instead of 151.0. With `lowestOutletC` at 10 °C it would be 150.7 instead of 158.2.
+- **Electricity at the limit.** When the air limits the heat, the machine still counts as working at full power. A real one would probably use less. In the example the Cep would be 150.5 instead of 150.7. With `lowestOutletC` at 10 °C it would be 150.4 instead of 157.9.
 
 [AMB-171 to AMB-176](choices-equipment.md#water-heater-on-extracted-air) give the readings with their pages and how sure we are.

@@ -42,6 +42,9 @@ export const DELTA_CONF_ADAPT_THB_C = 0;
 export const THETA_EI_SEUIL_BAS_C = 10;
 export const THETA_EI_SEUIL_HAUT_C = 18;
 
+/** 🔧 AMB-217: a window opens over 1 °C, as in Figure 62. Eqs. 242 and 243 print 2 °C, the start of closing. */
+export const OPENING_WIDTH_C = 1;
+
 function requireFiniteNonNegative(name: string, value: number): void {
   if (!Number.isFinite(value) || value < 0) {
     throw new Error(
@@ -128,8 +131,8 @@ export function computeModExtManualThB(
  * Rouv_θop_man(h) — Figure 62 hysteresis on θop(h−1), Th-B rules.
  *
  * Thresholds (Eq. 242/243): θouv2 = θiifr + Δθconf_adapt ∓ 1 °C (−1 hors
- * saison de chauffage, +1 en saison de chauffage); θouv1 = θfer1 = θouv2 − 2;
- * θfer2 = θouv2 − 3.
+ * saison de chauffage, +1 en saison de chauffage); θfer1 = θouv2 − 2;
+ * θfer2 = θouv2 − 3. AMB-217: θouv1 = θouv2 − 1, as Figure 62 draws it.
  *
  * Figure 62 branches: the opening (rising) branch ramps 0→1 between θouv1
  * and θouv2 and acts as a FLOOR; the closing (falling) branch ramps 1→0
@@ -163,7 +166,7 @@ export function computeRouvThetaOpManualThB(params: {
   const thetaOuv2 = isHeatingSeasonWithoutCooling
     ? thetaIifrC + DELTA_CONF_ADAPT_THB_C + 1 // Eq. 243
     : thetaIifrC + DELTA_CONF_ADAPT_THB_C - 1; // Eq. 242
-  const thetaOuv1 = thetaOuv2 - 2;
+  const thetaOuv1 = thetaOuv2 - OPENING_WIDTH_C;
   const thetaFer1 = thetaOuv2 - 2;
   const thetaFer2 = thetaOuv2 - 3;
 

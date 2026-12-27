@@ -18,15 +18,15 @@ for (const design of [exampleHouse('electric'), house]) {
 
 | Annual result on the synthetic climate | Electric panels | Panels and manual logs |
 | --- | ---: | ---: |
-| Bbio, points | 109.29 | 109.29 |
-| DH, °C·h | 1,743.04 | 1,743.04 |
-| Electricity imported, kWh | 5,744.45 | 4,672.71 |
-| Wood imported, kWh | 0 | 1,665.07 |
-| Total imported final energy, kWh | 5,744.45 | 6,337.79 |
-| Cep, kWh of primary energy per m² | 183.75 | 173.22 |
-| Cep,nr, kWh of non-renewable primary energy per m² | 183.75 | 151.31 |
+| Bbio, points | 109.66 | 109.66 |
+| DH, °C·h | 1,747.71 | 1,747.71 |
+| Electricity imported, kWh | 5,741.16 | 4,666.28 |
+| Wood imported, kWh | 0 | 1,660.92 |
+| Total imported final energy, kWh | 5,741.16 | 6,327.20 |
+| Cep, kWh of primary energy per m² | 183.65 | 172.97 |
+| Cep,nr, kWh of non-renewable primary energy per m² | 183.65 | 151.12 |
 
-**Why do purchases rise while Cep falls?** The stove burns more fuel than the heat it supplies. The example buys about 1,072 kWh less electricity and adds 1,665 kWh of wood. The [primary energy calculation](energy.md) weights electricity by 2.3 and wood by 1 for Cep, with wood contributing zero to Cep,nr. The difference between the two indicators here is 1,665.07 / 76 ≈ 21.91 kWh/m². The two houses have the same conventional Th-B needs. Their DH values coincide in this run.
+**Why do purchases rise while Cep falls?** The stove burns more fuel than the heat it supplies. The example buys about 1,075 kWh less electricity and adds 1,661 kWh of wood. The [primary energy calculation](energy.md) weights electricity by 2.3 and wood by 1 for Cep, with wood contributing zero to Cep,nr. The difference between the two indicators here is 1,660.92 / 76 ≈ 21.85 kWh/m². The two houses have the same conventional Th-B needs. Their DH values coincide in this run.
 
 ## Reproduce one hour by hand
 

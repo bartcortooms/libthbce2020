@@ -40,7 +40,7 @@ This comparison changes three controls together. Both examples use the same synt
 | Circulator | Constant speed | Variable speed at constant differential pressure |
 | Water temperature | Fixed return at 37.5 °C | Departure varies with outdoor temperature |
 
-With the invented weather, annual electricity falls from about 3,614 to 3,367 kWh. Cep falls from 119.26 to 111.79 kWhep/m². To isolate one change, copy the baseline and replace only `installation.hydraulic.temperatureControl` with that of the variable example. Compile again using the same climate. Compare the operating temperatures, heating electricity and distribution auxiliaries separately. A difference for this example is no forecast for another house.
+With the invented weather, annual electricity falls from about 3,608 to 3,363 kWh. Cep falls from 119.10 to 111.66 kWhep/m². To isolate one change, copy the baseline and replace only `installation.hydraulic.temperatureControl` with that of the variable example. Compile again using the same climate. Compare the operating temperatures, heating electricity and distribution auxiliaries separately. A difference for this example is no forecast for another house.
 
 ## Reconstruct the first interval
 

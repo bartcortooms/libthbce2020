@@ -33,14 +33,14 @@ for (const house of houses) {
 console.table(rows)
 ```
 
-The synthetic year gives these results. Both houses score **109.29 Bbio points**. The identical envelope and conventional Th-B ventilation keep that comparison fixed.
+The synthetic year gives these results. Both houses score **109.66 Bbio points**. The identical envelope and conventional Th-B ventilation keep that comparison fixed.
 
 | House | Hot-water gas (kWh) | Total gas (kWh) | Total electricity (kWh) | Final energy (kWh) | Cep and Cep,nr (kWhep/m²) |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Combi | 1,503.26 | 5,385.19 | 520.56 | 5,905.74 | 96.51 |
-| Electric panels and dedicated heater | 2,462.77 | 2,462.77 | 3,945.35 | 6,408.12 | 161.70 |
+| Combi | 1,503.07 | 5,380.04 | 520.52 | 5,900.56 | 96.44 |
+| Electric panels and dedicated heater | 2,462.52 | 2,462.52 | 3,942.44 | 6,404.96 | 161.61 |
 
-The combi burns about 3,882 kWh of gas for space heating. The dedicated heater uses about 960 kWh more gas for hot water, even though its house buys much less gas overall. The two houses have different emitters and heat gains, so this is a comparison of complete installations.
+The combi burns about 3,877 kWh of gas for space heating. The dedicated heater uses about 959 kWh more gas for hot water, even though its house buys much less gas overall. The two houses have different emitters and heat gains, so this is a comparison of complete installations.
 
 The annual service records use Wh. Divide by 1,000 once. Water heat measures what the generator supplied, including pipe losses. The water electricity column measures its auxiliaries. The radiator pump has its own `electricity.consumed.distributionAuxiliary` entry. The [energy guide](energy.md) explains how to follow a request across hours.
 
@@ -67,7 +67,7 @@ Suppose the heater supplies **1,050 Wh** in one hour. Its runtime fraction is 1,
 
 The isolated connection affects the idle calculation. A second consecutive idle hour uses zero gas and 1.5 Wh of electricity. The example explicitly enters the 28 W fan and 1.5 W standby electronics as classroom assumptions.
 
-Try this check on the annual results. Read `annual.standaloneGasHotWater.activeHours` and `.supplied`. The dedicated heater supplies 1,227.14 kWh over 2,506 hours with draws. That is only 58.44 equivalent hours at full power. Multiplying the remaining 2,447.56 hours by the unrounded standby value gives **994.95 kWh** of gas during draw hours, about 40% of its annual gas use. A further 1,460.88 kWh supplies the useful output at 84% efficiency and 6.94 kWh covers idle hours.
+Try this check on the annual results. Read `annual.standaloneGasHotWater.activeHours` and `.supplied`. The dedicated heater supplies 1,226.93 kWh over 2,506 hours with draws. That is only 58.43 equivalent hours at full power. Multiplying the remaining 2,447.57 hours by the unrounded standby value gives **994.95 kWh** of gas during draw hours, about 40% of its annual gas use. A further 1,460.63 kWh supplies the useful output at 84% efficiency and 6.94 kWh covers idle hours.
 
 ## Follow one draw into the room
 

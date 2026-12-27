@@ -374,7 +374,7 @@ For ordinary houses without automatic shutters the two calculations are close. T
 - **Thermal bridges without an orientation** receive less sun here, so cooling is lower ([#66](https://github.com/bartcortooms/libthbce2020/issues/66)).
 - **Windows stay shut outside the cooling season**, so cooling is higher in spring ([#67](https://github.com/bartcortooms/libthbce2020/issues/67)).
 
-The day on which cooling starts ([#68](https://github.com/bartcortooms/libthbce2020/issues/68)) and part of the spring cooling of houses with openable windows ([#69](https://github.com/bartcortooms/libthbce2020/issues/69)) are still open.
+In a house with openable windows Bbio can count more cooling in spring than the file. The text keeps the windows shut before the cooling season, so the house gets warm and that season starts earlier ([known differences](validation.md#known-differences-from-the-regulatory-engine)).
 
 ### Rows of houses
 
