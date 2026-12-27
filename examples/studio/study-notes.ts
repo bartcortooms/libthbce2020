@@ -249,9 +249,15 @@ const lines: Record<string, ((study: OpenedStudy) => Line) | undefined> = {
     L('Ballons communs hors du volume chauffé', 'Shared tanks outside the heated volume'),
     L('sans effet sur le DH', 'no effect on DH')
   ],
-  TANKS_OF_GROUPS: () => [L('Ballons de plusieurs groupes', 'Tanks of several groups'), L('partagés selon la surface', 'shared by floor area')],
+  TANKS_OF_GROUPS: () => [
+    L('Ballons de plusieurs groupes', 'Tanks of several groups'),
+    L('partagés selon la surface', 'shared by floor area')
+  ],
   LOOP_OF_BUILDINGS: () => [
-    L('Boucle d’eau chaude de plusieurs bâtiments, zones ou groupes', 'Hot-water loop of several buildings, zones or groups'),
+    L(
+      'Boucle d’eau chaude de plusieurs bâtiments, zones ou groupes',
+      'Hot-water loop of several buildings, zones or groups'
+    ),
     L('partagée selon la surface', 'shared by floor area')
   ],
   TANKS_AND_HOMES: () => [
