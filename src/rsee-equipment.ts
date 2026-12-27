@@ -21,6 +21,8 @@ export const wording = {
   TANK: 'Hot-water storage with its thermostat, its hours of operation and its electric element when it has one (Annexe III §9.14).',
   CAR_PARK: 'The car parks of the project: their light, and their fans when they have any. The house carries its part by floor area (Annexe III §§10.3 and 10.4, AMB-091 and AMB-092).',
   SOLAR_PANELS: 'The solar panels on the building with their inverters: number, power, temperature values, tilt and direction. Their electricity goes to all homes of the building (Annexe III chapter 12, AMB-224 and AMB-225).',
+  SHARED_HEAT_PUMP: 'Heat pumps on outdoor air for the radiators of a whole building and a tank for its hot water: their number, performance, operating limits, compressor and auxiliaries (Annexe III §§8.23 and 9.14, AMB-226 and AMB-228).',
+  BOILER_BEHIND_PUMP: 'Gas condensing boilers behind the heat pumps, for the tank and for the radiators: their number, power, efficiencies, loss at rest and auxiliaries (Annexe III §§8.19 and 9.14, AMB-227 and AMB-228).',
   LIFTS: 'The lifts of the building: kind, load, speed, height, floors, balance and standby. The building carries their electricity (Annexe III §10.1, AMB-202 to AMB-204).',
   AIR_UNITS: 'A reversible air-to-air machine in each home with its indoor units: its performance for heating and cooling, limits, compressor and auxiliaries (Annexe III §8.23).',
   WOOD_STOVE: 'A wood stove with a thermostat, and electric heaters in the rooms around it and in the bathrooms: their parts of the floor, shares of the heat and powers, and the efficiency and auxiliaries of the stove (Annexe III §§8.2.4.1 and 8.22, AMB-201).',
@@ -37,15 +39,16 @@ export const wording = {
   HEATERS_JOINED: 'Electric heaters with several generations, such as one for the bathrooms. They are calculated as one with the sum of the powers. The result differs only in hours when one of them is too weak (AMB-205).',
   ZONES_SHARE_HEATERS: 'The electric heaters of both zones of the building have one generation. Each zone gets a part of its power by floor area, which counts only in hours when the heaters are too weak. When the file says that the generation is always connected, both zones have the same heating season (Annexe III Eqs. 839 and 840, AMB-206).',
   SHARED_BOILER_READING: 'The file writes the efficiencies of the boilers on the lower heating value. They are divided by 1.11 (Annexe III Tableau 116). More than 100 % at part load shows that the boilers condense. The lowest water temperature in the file is not used, because the text fixes it (AMB-223).',
+  HEATER_ORDER: 'The file gives the heat pumps and the boilers behind them the same order for the rooms. The method calls one after the other. The heat pumps come first, because the file names them as the main heater of the tank and the boilers as its backup (Annexe III Tableau 291, AMB-228).',
   SOLAR_PANEL_READING: 'The file gives the kind of cells, the status of the values and the space behind solar panels as codes. They are read in the order of the text, and the status counts up from the default (AMB-225).',
-  OUTDOOR_PLANT: 'The boilers, or pipes outside the heated volume, for which the file names no unheated space. They are taken to stand outdoors (AMB-223).',
+  OUTDOOR_PLANT: 'The shared boilers, a tank, or pipes outside the heated volume, for which the file names no unheated space. They are taken to stand outdoors (AMB-223).',
   CAR_PARK_DETECTION: 'Hours of presence detection in a car park. They are assumed to be pairs of a first and a last hour, as the text writes such hours (Annexe III p. 1331, AMB-091). The file does not say so, and results printed in such files look like those of detection at every hour. The light of the car park, and so Cep, can be higher here.',
   CAR_PARK_VENTILATION: 'A ventilated car park. Its fans follow Annexe III §10.3 as printed, but no real study with one has been set beside the result.',
   LIGHTING_POWER: 'The file writes a lighting power which is not the 1 W/m² that this library uses for a dwelling in every mode (Annexe III §7.1.3). The lighting is that of the method.',
   // No Cep.
   PERMIT_DATE: 'The date of the building permit is missing, or before 2024. Cep needs the edition of the regulation. Pass permitDepositDate when the file holds none.',
   LATER_ENVELOPE: 'A permit from May 2026. The later rules ask how each U-value was established, and a study file does not say so.',
-  HEATING_SYSTEM: 'Heating or hot water other than one shared air/water heat pump on outdoor air, with at most one electric backup and one separate electric generator, or one gas condensing boiler in each home that also heats the water without a tank, or electric heaters or one reversible air-to-air machine in each home with heat pump water heaters, or gas condensing boilers outside the heated volume that heat a whole building and a tank for its hot water, or one wood stove in a house with electric heaters and a heat pump water heater.',
+  HEATING_SYSTEM: 'Heating or hot water other than one shared air/water heat pump on outdoor air, with at most one electric backup and one separate electric generator, or one gas condensing boiler in each home that also heats the water without a tank, or electric heaters or one reversible air-to-air machine in each home with heat pump water heaters, or gas condensing boilers outside the heated volume that heat a whole building and a tank for its hot water, or heat pumps on outdoor air that do so, alone, with electric backups, or with gas condensing boilers behind them outside the heated volume, or one wood stove in a house with electric heaters and a heat pump water heater.',
   HEATING_EMITTERS: 'Emitters other than radiators on the heat pump or the boiler, with a heat pump also beside one electric wall emitter, or electric heaters that blow or radiate and together serve the whole floor. Or emitters whose values are missing or defaults, or radiators with presence detection. Or a wood stove without a thermostat, for more than 100 m², or with other shares than those of Annexe III page 533.',
   HEATING_CIRCUIT: 'A heating circuit with branches between groups, or with missing or contradicting values. Or homes with their own radiators for unequal parts of the floor, on a variable flow with a minimum: the mean home does not follow that (AMB-208).',
   AIR_CONDITIONED: 'Air conditioning other than by indoor units without ducts, which are the same everywhere and share no room with a heater. Or units whose values are missing or defaults.',
@@ -53,10 +56,10 @@ export const wording = {
   HEAT_PUMP_VALUES: 'Performances, limits, compressor or auxiliaries of the heat pump which are missing or in a form which is not carried.',
   WATER_HEATER_VALUES: 'Performance, limits, compressor, auxiliaries or air of the heat pump water heater which are missing or in a form which is not carried.',
   EXTRACTED_AIR_UNITS: 'A water heater on extracted air from a ventilation unit whose ducts differ in class or insulation. What the air loses on its way to the machine depends on both, and a mean does not follow it (AMB-189).',
-  SHARED_BOILER_VALUES: 'Values of the shared gas boilers, of their pipes or of their hot-water loop which are missing or in a form which is not carried, or pipes that also serve another building.',
+  SHARED_BOILER_VALUES: 'Values of the shared gas boilers or heat pumps, of their pipes or of their hot-water loop which are missing or in a form which is not carried, or pipes that also serve another building.',
   TANK_CONTROL: 'Hot-water tank control or electric element with missing values, or a setpoint other than 55 °C.',
-  ZONES_SHARE_PLANT: 'A tank, a boiler or a heat pump serves both zones of the building. Its hours depend on the needs of both together (AMB-206). Only electric heaters, and gas boilers outside the heated volume with a tank, are read for two zones.',
-  HOT_WATER_NETWORK: 'A hot-water loop, or another network that several homes or groups share. It is read for DH, and for Cep only behind gas boilers for the whole building.',
+  ZONES_SHARE_PLANT: 'A tank, a boiler or a heat pump serves both zones of the building. Its hours depend on the needs of both together (AMB-206). Only electric heaters are read for two zones, and gas boilers or heat pumps outside the heated volume with a tank for the whole building.',
+  HOT_WATER_NETWORK: 'A hot-water loop, or another network that several homes or groups share. It is read for DH, and for Cep only behind gas boilers or heat pumps for the whole building.',
   ELECTRICITY_PRODUCTION: 'Solar panels that the project shares out among its buildings (Annexe III Eq. 2525), or those of a row of houses.',
   SOLAR_PANEL_VALUES: 'Solar panels with missing values, with values in a form which is not carried, with obstacles around them, or several sorts of panels behind one inverter.',
   SHARED_SERVICES: 'An escalator. Its electricity goes to every zone it serves (Annexe III §10.2). This library does not calculate it.',
@@ -161,8 +164,10 @@ export function limitsOf(records: Records, machine: XmlNode, mode: Mode) {
 /** Annexe III §8.23.3.6.3: on and off, or continuous down to a lowest load. `declared` names the field which says that the file gives it. */
 export function compressorIn(records: Records, machine: XmlNode, mode: '_Ch' | '_Fr', declared: string, typologies: readonly number[]) {
   const emitterTypology = records.number(machine, 'Typo_Emetteur' + mode)
-  if (records.number(machine, declared) !== 1 || emitterTypology === undefined || !typologies.includes(emitterTypology)) return undefined
-  const kind = records.number(machine, 'Fonctionnement_Compresseur' + mode), status = records.number(machine, 'Statut_Fonctionnement_Continu' + mode)
+  const known = records.number(machine, declared), kind = records.number(machine, 'Fonctionnement_Compresseur' + mode)
+  // 2 is the default (p. 1451). On and off has no value of its own, so nothing is missing then. For a compressor of variable speed the text does not say what holds.
+  if ((known !== 1 && (known !== 2 || kind !== 2)) || emitterTypology === undefined || !typologies.includes(emitterTypology)) return undefined
+  const status = records.number(machine, 'Statut_Fonctionnement_Continu' + mode)
   if (kind === 2) return { kind: 'ON_OFF', emitterTypology }
   if (kind === 1 && status === 2) return { kind: 'VARIABLE', emitterTypology, continuous: { status: 'SOURCE_DEFAULT' } }
   const lowest = records.number(machine, 'LRcontmin' + mode), ratio = records.number(machine, 'CCP_LRcontmin' + mode)
@@ -187,25 +192,30 @@ export function hysteresisOf(records: Records, tank: XmlNode, name: 'Base' | 'Ap
   return status === 1 && kelvin !== undefined ? { status: 'ENTERED', kelvin } : undefined
 }
 
-export function elementOf(records: Records, tank: XmlNode, id: string) {
-  const elements = records.child(tank, 'Source_Ballon_Appoint_Collection')?.children ?? [], element = elements[0]
-  const power = records.number(element, 'Pmax'), zones = [records.number(tank, 'z_appoint'), records.number(tank, 'z_reg_appoint')]
+/** Where the second heater of a tank stands, and its thermostat and hours. */
+export function backupControlOf(records: Records, tank: XmlNode) {
+  const zones = [records.number(tank, 'z_appoint'), records.number(tank, 'z_reg_appoint')]
   const relativeHeight = records.amount(tank, 'hech_appoint'), programming = programmes[records.number(tank, 'type_gest_th_appoint') ?? -1]
   const hysteresis = hysteresisOf(records, tank, 'Appoint'), fraction = records.number(tank, 'f_aux')
   const heatedFraction = records.number(tank, 'Statut_faux') === 2 ? { status: 'SOURCE_DEFAULT_HALF' } : { status: 'ENTERED', fraction }
-  if (elements.length !== 1 || element!.name !== 'Source_Ballon_Appoint_Effet_Joule' || records.number(element, 'Rdim') !== 1 || !positive(power) ||
-      !zones.every(zone) || relativeHeight === undefined || !programming || !hysteresis || !positive(fraction)) return undefined
-  return { kind: 'INTEGRATED_TANK_JOULE_BACKUP', generatorId: id + '-tank-element', nominalPowerW: 1000 * power, identicalGenerators: 1, zone: zones[0], sensorZone: zones[1],
-    relativeHeight, programming, hysteresis, heatedFraction, source: file, basis: 'ACTUAL_DECLARATION' }
+  if (!zones.every(zone) || relativeHeight === undefined || !programming || !hysteresis || !positive(fraction)) return undefined
+  return { zone: zones[0], sensorZone: zones[1], relativeHeight, programming, hysteresis, heatedFraction, source: file, basis: 'ACTUAL_DECLARATION' }
 }
 
-/** How the tank is warmed: its thermostat, its hours and the electric element when it has one. */
-export function tankControlOf({ records, mapped, blockers }: Reading, tank: XmlNode, id: string) {
+export function elementOf(records: Records, tank: XmlNode, id: string) {
+  const elements = records.child(tank, 'Source_Ballon_Appoint_Collection')?.children ?? [], element = elements[0]
+  const power = records.number(element, 'Pmax'), control = backupControlOf(records, tank)
+  if (elements.length !== 1 || element!.name !== 'Source_Ballon_Appoint_Effet_Joule' || records.number(element, 'Rdim') !== 1 || !positive(power) || !control) return undefined
+  return { kind: 'INTEGRATED_TANK_JOULE_BACKUP', generatorId: id + '-tank-element', nominalPowerW: 1000 * power, identicalGenerators: 1, ...control }
+}
+
+/** How the tank is warmed: its thermostat, its hours and the electric element when it has one. With `boiler`, its second heater is one that the caller reads. */
+export function tankControlOf({ records, mapped, blockers }: Reading, tank: XmlNode, id: string, boiler = false) {
   const type = records.number(tank, 'Type_prod_stockage'), maximum = records.number(tank, 'Theta_Max'), relativeHeight = records.amount(tank, 'hech_base')
   const programming = programmes[records.number(tank, 'type_gest_th_base') ?? -1], hysteresis = hysteresisOf(records, tank, 'Base'), sensor = records.number(tank, 'z_reg_base')
-  const element = type === 1 ? elementOf(records, tank, id) : undefined
+  const element = type === 1 && !boiler ? elementOf(records, tank, id) : undefined
   if (records.number(tank, 'Theta_Cons') !== 55 || !positive(maximum) || relativeHeight === undefined || !programming || !hysteresis || !zone(sensor) ||
-      (type === 1 && !element)) return void blockers.add('TANK_CONTROL')
+      (type === 1 && !boiler && !element)) return void blockers.add('TANK_CONTROL')
   mapped.add('TANK')
   return { element, maximumTemperature: maximum + 273.15, relativeHeight, controller: { baseSensorZone: sensor, programming, hysteresis } }
 }

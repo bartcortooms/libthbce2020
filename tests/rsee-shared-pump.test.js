@@ -1,0 +1,115 @@
+// AMB-228: the heat pumps of a whole building in a study file, alone or with a second heater behind them. The files are invented.
+import { describe, expect, it } from 'vitest'
+import { compileDeclaration, importRsee, importRseeEnergy, importRseeZones, simulate, simulateZones, siteOf, teachingClimate } from 'libthbce2020'
+import { codes, component, onOneBoiler, replaced, sharedPump } from './rsee-homes.js'
+
+const imported = (...given) => { const found = importRseeEnergy(sharedPump(...given)); expect(codes(found.blockers)).toEqual([]); return found }
+const pumpOf = declaration => component(declaration, 'heat-pump')
+const blockersOf = (given, count = 4) => codes(importRseeEnergy(sharedPump(count, given)).blockers)
+const compiled = declaration => compileDeclaration(declaration, teachingClimate(siteOf(declaration)))
+const year = { indicators: ['dh', 'finalEnergy', 'cep'] }
+
+describe('the heat pumps of a building', () => {
+  it('are read with their tank, pipes and loop as they stand', () => {
+    const { declaration, mapped, approximated } = imported()
+    expect(codes(mapped)).toEqual(expect.arrayContaining(['SHARED_HEAT_PUMP', 'SHARED_HEATING_PIPES', 'HOT_WATER_LOOP', 'TANK', 'RADIATORS']))
+    expect(mapped.find(note => note.code === 'SHARED_HEAT_PUMP').count).toBe(2)
+    for (const code of ['HEATER_ORDER', 'SHARED_BOILER_READING', 'OUTDOOR_PLANT', 'HOT_WATER_REPRESENTED']) expect(codes(approximated)).not.toContain(code)
+    const { system, hydraulic } = pumpOf(declaration)
+    expect(system).toMatchObject({ homes: 4, heatPump: { kind: 'SHARED_AIR_OUTDOOR_WATER',
+      heating: { identicalMachines: 2, limits: { selector: 'EITHER', minimumOutdoorAirC: -18, maximumDepartureWaterC: 62 },
+        performance: { cop: [[4.2]], absorbedPowerW: [[3000]], nominalHeatingPowerAt7W: 12600 } },
+      ecs: { performance: { copPivot: 3.8, absorbedPowerPivotW: 3200 } } },
+    storage: { kind: 'BASE_ONLY_INDIRECT_SHARED_HP_ECS_TANK', volume: 800, standingLossStatus: 'CERTIFIED', standingLossCoefficient: 3.2, maximumTemperature: 368.15,
+      position: { kind: 'OUTSIDE_HEATED_VOLUME', bufferThermalCoefficient: 0.8 }, chargeExchanger: { relativeHeight: 0.7 }, controller: { baseSensorZone: 2, programming: 'PERMANENT' } },
+    secondary: { heatedPipeLength: 8, primaryNetwork: { kind: 'LOOP', homes: 4, heatedLength: 60, outsideLength: 10, bufferThermalCoefficient: 0.8, pumpPowerW: 40 } } })
+    for (const field of ['tanks', 'boilerBackup', 'heatingBackup']) expect(system).not.toHaveProperty(field)
+    expect(hydraulic).toMatchObject({ nominalFlowM3PerHour: 0.3, intergroup: { kind: 'SHARED_PIPES', homes: 4, heatedLengthM: 80, unheatedLengthM: 10, pumpPowerW: 60 } })
+    expect(declaration.actualEquipment).toMatchObject({ heating: 'HEAT_PUMP_DOUBLE_SERVICE', domesticHotWater: 'HEAT_PUMP_DOUBLE_SERVICE' })
+  })
+
+  it('may have electric backups for the tank and the rooms', async () => {
+    const { declaration, mapped } = imported(4, { backup: 'element', heaters: true }), { storage, heatingBackup } = pumpOf(declaration).system
+    expect(codes(mapped)).toContain('HEATING_BACKUP')
+    // Two heaters of 5 kW.
+    expect(heatingBackup).toMatchObject({ nominalPowerW: 10000, heatingPriority: { heatPump: 1, backup: 2 } })
+    expect(storage).toMatchObject({ kind: 'INDIRECT_SHARED_HP_ECS_TANK_WITH_INTEGRATED_JOULE', backup: { nominalPowerW: 4000, zone: 3, sensorZone: 4, hysteresis: { kelvin: 3 } } })
+    expect((await simulate(compiled(declaration), { indicators: ['cep'] })).cep.status).toBe('computed')
+  }, 60000)
+
+  it('may have gas boilers behind them', async () => {
+    const { declaration, summer, mapped, approximated } = imported(4, { backup: 'boiler' }), { storage, boilerBackup } = pumpOf(declaration).system
+    expect(mapped.find(note => note.code === 'BOILER_BEHIND_PUMP').count).toBe(2)
+    expect(codes(approximated)).toContain('SHARED_BOILER_READING')
+    expect(codes(approximated)).not.toContain('HEATER_ORDER')
+    // 93.24 / 1.11 = 84 and 107.67 / 1.11 = 97 (Tableau 116).
+    expect(boilerBackup).toMatchObject({ heatingPriority: { heatPump: 1, backup: 2 }, generator: { technology: 'CONDENSING', count: 2, location: 'UNHEATED', nominalPower: 30000, intermediatePower: 9000,
+      nominalEfficiency: { status: 'CERTIFIED', valuePercentPCS: expect.closeTo(84, 10) }, intermediateEfficiency: { valuePercentPCS: expect.closeTo(97, 10) }, standbyLoss: { value: 40 } } })
+    expect(storage).toMatchObject({ kind: 'INDIRECT_SHARED_HP_ECS_TANK_WITH_BOILER_BACKUP',
+      backup: { generatorId: boilerBackup.generator.generatorId, zone: 1, sensorZone: 1, chargeExchanger: { relativeHeight: 0.3 }, hysteresis: { kelvin: 3 }, heatedFraction: { fraction: 0.5 } } })
+    const report = await simulate(compiled(declaration), year)
+    expect(report.cep.status).toBe('computed')
+    expect(report.finalEnergy.detail.gasKWh).toBeGreaterThan(0)
+    // The plant stands outside, so what heats the water does not count for DH.
+    expect(report.dh.value).toBeCloseTo((await simulate(compiled(summer.declaration), { indicators: ['dh'] })).dh.value, 3)
+  }, 90000)
+
+  it('come first when the file gives both heaters one number', () => {
+    const { declaration, approximated } = imported(4, { backup: 'boiler', boiler: { Idpriorite_Ch: 1 } })
+    expect(codes(approximated)).toContain('HEATER_ORDER')
+    expect(pumpOf(declaration).system.boilerBackup.heatingPriority).toEqual({ heatPump: 1, backup: 2 })
+    expect(blockersOf({ backup: 'boiler', machine: { Idpriorite_Ch: 2 }, boiler: { Idpriorite_Ch: 1 } })).toEqual(['HEATING_SYSTEM'])
+    expect(blockersOf({ heaters: true, heater: { Idpriorite_Ch: 1 } })).toEqual(['HEATING_SYSTEM'])
+  })
+
+  it('stand once at each of several tanks', () => {
+    // Two assemblies, each a tank with two heat pumps and two boilers (Eq. 1960).
+    const { system } = pumpOf(imported(4, { backup: 'boiler', tank: { nb_assembl: 2 } }).declaration)
+    expect([system.tanks, system.heatPump.heating.identicalMachines, system.boilerBackup.generator.count]).toEqual([2, 4, 4])
+  })
+
+  it('are refused when they are another plant', () => {
+    const boiler = 'boiler'
+    // Pellets, a boiler that does not condense or gives only hot water, a second tank, a boiler among the rooms, an electric heater beside it, a machine on the ground, and without priority
+    for (const given of [{ backup: boiler, boiler: { Generateur: 6 } }, { backup: boiler, boiler: { R_Pint: 95 } }, { backup: boiler, boiler: { Id_Fou_Gen_1: 3 } }, { backup: boiler, tank: { Type_prod_stockage: 2 } },
+      { backup: boiler, heaters: true }, { source: { Id_Fl_Amont: 1 } }, { machine: { Sys_Thermo_ds: 2 } }, { generation: { Type_Priorite: 1 } }]) {
+      expect(blockersOf(given), JSON.stringify(given)).toContain('HEATING_SYSTEM')
+    }
+    expect(blockersOf({ backup: boiler, generation: { Pos_Gen: 1, Id_Et: 0 } })).toContain('HEATING_SYSTEM')
+  })
+  it('are refused when a value is missing or not carried', () => {
+    for (const [given, code] of [[{ machine: { Statut_Donnee_Ch: 0 } }, 'HEAT_PUMP_VALUES'], [{ machine: { Theta_Aval_Air_Eau_Ecs: 7 } }, 'HEAT_PUMP_VALUES'], [{ backup: 'boiler', boiler: { Pn_gen: 0 } }, 'SHARED_BOILER_VALUES'],
+      [{ tank: { Pw_circ_prim_ECS: 150 } }, 'SHARED_BOILER_VALUES'], [{ generation: { Id_Et: 99 } }, 'SHARED_BOILER_VALUES'], [{ backup: 'boiler', tank: { z_reg_appoint: 0 } }, 'TANK_CONTROL'], [{ tank: { Theta_Cons: 60 } }, 'TANK_CONTROL'],
+      [{ generation: { Type_Gestion_Chaud_Gen: 1 } }, 'HEATING_PROGRAMME'], [{ backup: 'boiler', tank: { hech_appoint: 0.9, z_appoint: 3 } }, 'EQUIPMENT_VALUES']]) {
+      expect(blockersOf(given), JSON.stringify(given)).toEqual([code])
+    }
+  })
+
+  it('may leave the part load at its default when they only run on and off', () => {
+    const { heating } = pumpOf(imported(4, { machine: { Statut_Fonct_Part_Ch: 2, Fonctionnement_Compresseur_Ch: 2 } }).declaration).system.heatPump
+    expect(heating.compressor).toMatchObject({ kind: 'ON_OFF' })
+    expect(blockersOf({ machine: { Statut_Fonct_Part_Ch: 2 } })).toEqual(['HEAT_PUMP_VALUES'])
+  })
+
+  it('may stand among the rooms of one zone', () => {
+    const { declaration } = imported(4, { generation: { Pos_Gen: 1, Id_Et: 0 } })
+    expect(pumpOf(declaration).system.storage.position).toEqual({ kind: 'HEATED_VOLUME' })
+  })
+})
+
+it('one plant heats two zones', async () => {
+  const { zones } = importRseeZones(onOneBoiler(sharedPump(2, { backup: 'boiler', boiler: { Idpriorite_Ch: 1 } }), sharedPump(3, { crossed: false })))
+  for (const { blockers } of zones) expect(codes(blockers)).toEqual([])
+  const systems = zones.map(zone => pumpOf(zone.declaration).system)
+  for (const { homes, secondary } of systems) expect([homes, secondary.primaryNetwork.homes]).toEqual([5, 5])
+  expect(systems[0].storage.tankId).toBe(systems[1].storage.tankId)
+  const climate = teachingClimate(siteOf(zones[0].declaration)), report = await simulateZones(zones.map(zone => compileDeclaration(zone.declaration, climate)), { indicators: ['cep', 'finalEnergy'] })
+  expect(report.cep.status).toBe('computed')
+}, 240000)
+
+it('the only group of a zone may be marked as its hall', () => {
+  const marked = importRsee(replaced(sharedPump(), '<Is_Hall>0<', '<Is_Hall>1<')).report
+  expect(marked.unrecognised).toEqual(importRsee(sharedPump()).report.unrecognised)
+  const unknown = importRsee(replaced(sharedPump(), '<Is_Hall>0<', '<Is_Hall>2<')).report
+  expect(unknown.unrecognised.map(item => item.name)).toContain('Groupe/Is_Hall=2')
+})

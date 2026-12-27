@@ -86,7 +86,7 @@ if (zones.every(zone => zone.declaration)) {
 }
 ```
 
-Three more codes can come up. Electric heaters of one generation may heat both zones (`ZONES_SHARE_HEATERS`). Gas boilers outside the heated volume with a tank may serve both as well ([AMB-223](choices-equipment.md)). Another tank, boiler or heat pump of both zones blocks Cep (`ZONES_SHARE_PLANT`), and also DH when it stands in the heated volume (`ZONES_SHARE_GENERATION`). Shared tanks outside it, with a hot-water loop, leave DH to calculate. `fileResults.zones` has the DH that the file prints for each zone, with its `Index`. The [Atelier](#in-the-atelier) shows both DH.
+Three more codes can come up. Electric heaters of one generation may heat both zones (`ZONES_SHARE_HEATERS`). Gas boilers or heat pumps outside the heated volume with a tank may serve both as well ([AMB-223 and AMB-228](choices-equipment.md)). Another tank, boiler or heat pump of both zones blocks Cep (`ZONES_SHARE_PLANT`), and also DH when it stands in the heated volume (`ZONES_SHARE_GENERATION`). Shared tanks outside it, with a hot-water loop, leave DH to calculate. `fileResults.zones` has the DH that the file prints for each zone, with its `Index`. The [Atelier](#in-the-atelier) shows both DH.
 
 The report has four lists of notes (`mapped`, `approximated`, `dropped`, `defaults`), each with a stable `code`, an English `message`, a `count` when it concerns elements and an `effect` on the Th-B results. It also has `unrecognised`, `coverage` and `verdict`, described under [What the report guarantees](#what-the-report-guarantees). `fileResults` holds the tool's own Bbio, DH, Cep and Cep,nr with their ceilings, annual and monthly needs and loss coefficients. `rseeResults(xml)` reads them from a separate result file.
 
@@ -246,11 +246,12 @@ The blockers are: a building in two zones (`TWO_ZONES`), several groups in one z
 
 ## Import the installation, for Cep
 
-`importRseeEnergy(xml, options)` reads the same house once more, with its heating and hot water. It carries six kinds of installation. What stands in the homes is the same in each, but heat pump water heaters may differ (AMB-193):
+`importRseeEnergy(xml, options)` reads the same house once more, with its heating and hot water. It carries seven kinds of installation. What stands in the homes is the same in each, but heat pump water heaters may differ (AMB-193):
 
 - an air/water heat pump on outdoor air which heats radiators and the hot-water tank, alone or beside [one electric emitter](choices-equipment.md) in other rooms (AMB-089);
 - a gas condensing boiler in each home which heats radiators and the hot water without a tank (AMB-192);
 - gas condensing boilers outside the heated volume that heat the radiators of a whole building and a tank for its hot water (AMB-223);
+- heat pumps on outdoor air that heat the radiators of a whole building and a tank for its hot water: alone, with electric backups, or with gas condensing boilers behind them (AMB-228);
 - electric heaters, with heat pump water heaters on outdoor or [extracted air](extract-water.md) (AMB-184);
 - a reversible air-to-air machine for heating and cooling, with units in every room or electric heaters in the bathrooms, and the same kinds of water heater (AMB-186);
 - a wood stove with a thermostat in one house, with electric heaters in the other rooms and the bathrooms, and a heat pump water heater (AMB-201).
@@ -265,6 +266,7 @@ The options are those of `importRsee`, and `permitDepositDate` for a file which 
 | Radiators and their circuit | Kept: share of the floor, variation, water law, flow, pump, pipes. In a row every home has its own, and they are equal but for the part of the floor. Each home can have its own electric heater too ([AMB-208](choices-equipment.md)). A pump of variable speed in a circuit of constant flow counts as one of constant speed, as the note above Eq. 862 says |
 | Gas boiler | Kept as for [DH](#import-what-summer-comfort-depends-on): powers, efficiencies, loss at rest and auxiliaries. It follows the temperature of its radiators. Refused: an electric emitter beside the radiators, a constant boiler temperature |
 | Gas boilers for the whole building | Kept: their number, powers, efficiencies, loss at rest and auxiliaries, the tanks, the shared heating pipes and the hot-water loop. They must be equal, condense and stand outside the heated volume. Without a named space around them they stand outdoors (`OUTDOOR_PLANT`). Refused: boilers that do not condense or burn another fuel, boilers in the heated volume, a shared boiler without a tank, a second source for the tank ([AMB-223](choices-equipment.md)) |
+| Heat pumps for the whole building | Kept: their number, performance, limits, compressor and auxiliaries, the tanks, the shared heating pipes and the hot-water loop. An electric backup may heat the tank, the rooms or both. Gas condensing boilers may heat both. When the file gives them the same order as the heat pumps, the heat pumps come first (`HEATER_ORDER`). Refused: boilers behind heat pumps in the heated volume, a second tank for the boilers, boilers before the heat pumps, several measured points for hot water, a constant water temperature ([AMB-228](choices-equipment.md)) |
 | Circuit of the radiators of all homes in one record | Divided by the number of homes ([AMB-192](choices-equipment.md) for a gas boiler, [AMB-199](choices-equipment.md) for a heat pump). So is the power of one electric emitter which all homes have beside the radiators of their heat pumps |
 | Emitter class for the start-up of the heat pump | As entered: 2 for radiators, or 3, the default of a water circuit (Tableau 216, [AMB-178](choices-equipment.md)) |
 | Electric emitter | Kept for one house, with its own generator. In a row it is refused. When the file attaches that generator to another building, the house gets one with the same power |

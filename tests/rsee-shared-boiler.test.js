@@ -9,15 +9,16 @@ const near = (found, wanted, name) => expect(Math.abs(found - wanted), name).toB
 
 describe('the gas boilers of a building', () => {
   it('are read with their tanks, pipes and loop as they stand', () => {
+    // Two tanks, each with its two boilers (Eq. 1960).
     const { declaration, mapped, approximated } = imported()
     expect(codes(mapped)).toEqual(expect.arrayContaining(['SHARED_GAS_BOILER', 'SHARED_HEATING_PIPES', 'HOT_WATER_LOOP', 'TANK', 'RADIATORS']))
-    expect(mapped.find(note => note.code === 'SHARED_GAS_BOILER').count).toBe(2)
+    expect(mapped.find(note => note.code === 'SHARED_GAS_BOILER').count).toBe(4)
     expect(codes(approximated)).toContain('SHARED_BOILER_READING')
     for (const code of ['OUTDOOR_PLANT', 'HOT_WATER_REPRESENTED']) expect(codes(approximated)).not.toContain(code)
     const { installation, hotWater } = component(declaration, 'boiler')
     // 93.24 / 1.11 = 84 and 107.67 / 1.11 = 97 (Tableau 116).
     expect(installation).toMatchObject({ homes: 4, unheatedBufferFactor: 0.8,
-      generator: { kind: 'NATURAL_GAS_CONDENSING_BOILER', technology: 'CONDENSING', count: 2, location: 'UNHEATED', nominalPower: 30000, intermediatePower: 9000,
+      generator: { kind: 'NATURAL_GAS_CONDENSING_BOILER', technology: 'CONDENSING', count: 4, location: 'UNHEATED', nominalPower: 30000, intermediatePower: 9000,
         nominalEfficiency: { valuePercentPCS: expect.closeTo(84, 10) }, intermediateEfficiency: { valuePercentPCS: expect.closeTo(97, 10) } },
       tank: { count: 2, volume: 300, standingLossStatus: 'CERTIFIED', standingLossCoefficient: 1.8, maximumTemperature: 368.15, controller: { baseSensorZone: 3, programming: 'PERMANENT' } },
       hydraulic: { nominalFlowM3PerHour: 0.3, intergroup: { kind: 'SHARED_PIPES', homes: 4, heatedLengthM: 80, heatedLinearUWattsPerMK: 0.2, unheatedLengthM: 10, unheatedLinearUWattsPerMK: 0.25,
@@ -36,7 +37,7 @@ describe('the gas boilers of a building', () => {
   }, 60000)
 
   it('may be a single one', () => {
-    const { declaration } = imported(4, { boiler: { Rdim: 1 } })
+    const { declaration } = imported(4, { boiler: { Rdim: 1 }, tank: { nb_assembl: 1 } })
     expect(component(declaration, 'boiler').installation.generator).toMatchObject({ kind: 'NATURAL_GAS_CONDENSING_BOILER', technology: 'CONDENSING', count: 1 })
     expect(declaration.actualEquipment.heating).toBe('GAS_CONDENSING')
   })
