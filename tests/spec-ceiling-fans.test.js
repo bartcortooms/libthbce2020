@@ -52,26 +52,30 @@ function run (g, i, hour) {
   return prepare(g, i).evaluate({ ...hourOf(g, hour, nudge), previousState: stateOf(g, i, 'type', hour) })
 }
 
-/** All types together, as a house declares them (AMB-106). The area of a type is divided over as many rooms as it has fans. */
-function together (g) {
+/**
+ * All types together, as a house declares them (AMB-106). The area of a type is divided over as many rooms as it has fans.
+ * The group of the specification is a building of `homes` flats, and the library calculates one of them (AMB-229).
+ */
+function together (g, homes = 1) {
+  const usage = USAGES[g.Usage_number]
   const declaration = { source: 'invented', roomSource: 'invented', basis: 'REFERENCE_EQUIPMENT' }
   const types = g.N_br_p.map((count, i) => ({
-    kind: 'RESIDENTIAL_CEILING_FAN', fanTypeId: `type-${i}`, groupId: 'group', count, mounting: 'CEILING_FIXED', usage: 'INDIVIDUAL_HOUSE', period: PERIODS[g.Us_p[i]], control: 'MANUAL',
+    kind: 'RESIDENTIAL_CEILING_FAN', fanTypeId: `type-${i}`, groupId: 'group', count, mounting: 'CEILING_FIXED', usage, period: PERIODS[g.Us_p[i]], control: 'MANUAL',
     servedRooms: Array.from({ length: count }, (_, n) => ({
       id: `room-${i}-${n}`, groupId: 'group', activity: PERIODS[g.Us_p[i]], area: g.Rat_br_p_fourni[i] * g.A_gr / count, ceilingHeight: 2.5 })),
     maxFlow: g.Qv_air_br_p_max[i], maxPower: g.P_elec_br_p_max[i],
     flowStatus: g.type_Qv_air_br_p_max[i].toUpperCase(), powerStatus: g.type_P_elec_br_p_max[i].toUpperCase(), declaration
   }))
   const found = prepareDhCeilingFanEnsemble({
-    kind: 'RESIDENTIAL_DAY_NIGHT_FAN_ENSEMBLE', ensembleId: 'fans', groupId: 'group', usage: 'INDIVIDUAL_HOUSE',
+    kind: 'RESIDENTIAL_DAY_NIGHT_FAN_ENSEMBLE', ensembleId: 'fans', groupId: 'group', usage, ...(usage === 'COLLECTIVE_HOUSING' ? { homes } : {}),
     ownership: { kind: 'DISJOINT_ENCLOSED_ROOMS_DISTINCT_TYPES', source: 'invented' }, types
-  }, { groupId: 'group', area: g.A_gr, volume: g.Vol, airConditioned: false }).evaluate({
+  }, { groupId: 'group', area: g.A_gr / homes, volume: g.Vol / homes, airConditioned: false }).evaluate({
     ...hourOf(g, g.Hleg),
     previousState: { ensembleId: 'fans', groupId: 'group', endHour: endOf(g.Hleg) - 1, types: types.map(({ fanTypeId }, i) => stateOf(g, i, fanTypeId, g.Hleg)) }
   })
   return {
     position: found.types.map(type => SETTINGS.indexOf(type.state.setting)), Qv_air_br_p: found.types.map(type => type.individualFlow),
-    dtheta_op_BA: found.comfortCorrection, W_abs_BA: found.electricity, phi_th_BA_vc: found.recoveredForNextHour
+    dtheta_op_BA: found.comfortCorrection, W_abs_BA: found.electricity * homes, phi_th_BA_vc: found.recoveredForNextHour * homes
   }
 }
 
@@ -111,13 +115,15 @@ describe('the ceiling fans of a group', () => {
   }
 
   // A house without fans declares none.
-  const declarable = usual.filter(({ given: g }) => g.N_br_p.length > 0 && g.Usage_number === '1' && g.is_climatise_gr === 0 && g.mode_gestion_br_p.every(mode => mode === 'manual') && !g.Us_p.includes('day-and-night'))
-  it('compares enough cases with the fans of a house together', () => {
+  const declarable = usual.filter(({ given: g }) => g.N_br_p.length > 0 && g.is_climatise_gr === 0 && g.mode_gestion_br_p.every(mode => mode === 'manual') && !g.Us_p.includes('day-and-night'))
+  it('compares enough cases with the fans of a house or flats together', () => {
+    expect(declarable.filter(({ given }) => given.Usage_number === '2').length).toBeGreaterThan(0)
     expect(declarable.length).toBeGreaterThan(40)
     expect(declarable.filter(({ given }) => given.N_br_p.length > 1).length).toBeGreaterThan(4)
   })
   for (const { id, given, expect: wanted } of declarable) {
     it(`agrees on ${id} with the fans together in several rooms`, () => compare(together(given), wanted))
+    if (given.Usage_number === '2') it(`agrees on ${id} with one of three flats`, () => compare(together(given, 3), wanted))
   }
 
   for (const { id, given } of homes.filter(item => complete(item.given))) {

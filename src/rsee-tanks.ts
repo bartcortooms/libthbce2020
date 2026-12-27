@@ -13,7 +13,7 @@ export interface Taps { readonly homes: number, readonly areaShare: number, read
 export interface GroupTaps { readonly records: readonly Taps[], readonly emitter: object, readonly meanEmitter: object }
 
 /** One sort of tank: its record, how many equal ones there are, and the places of the taps that it serves. */
-interface Tank { readonly values: object, readonly count: number, readonly serves: readonly number[] }
+interface Tank { readonly values: object, readonly count: number, /** The tanks also serve other homes, and `count` is the part of these. */ readonly part?: true, readonly serves: readonly number[] }
 export interface Tanks { readonly sorts: readonly Tank[], /** One tank for each home, all the same. */ readonly usual: boolean
   /** The hot water goes round in a loop, and the tanks may stand outside the heated volume (AMB-195). */ readonly loop?: StudyLoop, readonly outside?: boolean }
 
@@ -42,6 +42,13 @@ function carried(records: Records, generation: XmlNode, tank: XmlNode) {
     records.number(tank, 'Id_Fou_Sto') === 3 && Number.isInteger(count) && count >= 1 && records.number(generation, 'Pos_Gen') === 1
 }
 
+/** Whether nothing but heat pumps and electric heaters warms this generation with its one tank. What they lose is that of the tank. */
+export function onlyHeatPump(records: Records, generation: XmlNode) {
+  const [tank, ...others] = records.list(generation, 'Production_Stockage_ECS_Collection', 'Production_Stockage'), inside = (node: XmlNode | undefined, name: string) => records.child(node, name)?.children ?? []
+  return !!tank && !others.length && carried(records, generation, tank) &&
+    [...inside(tank, 'Source_Ballon_Appoint_Collection'), ...inside(generation, 'Generateur_Collection')].every(item => item.name.endsWith('_Effet_Joule'))
+}
+
 /** The hot-water tanks behind a loop. Outside the heated volume they warm no room, so what heats them does not count for DH. */
 function tanksBehind({ records, blockers, approximated, partOf }: Reading, loop: StudyLoop, taps: number): Tanks | undefined {
   const { generation } = loop, [tank, ...others] = records.list(generation, 'Production_Stockage_ECS_Collection', 'Production_Stockage'), count = records.number(tank, 'nb_assembl') ?? 0
@@ -52,7 +59,7 @@ function tanksBehind({ records, blockers, approximated, partOf }: Reading, loop:
   if (!values) return void blockers.add('HOT_WATER_VALUES')
   const part = outside ? 1 : partOf?.(generation) ?? 1
   if (part < 1) approximated.add('TANKS_OF_GROUPS')
-  return { usual: false, loop, outside, sorts: [{ values, count: count * part, serves: Array.from({ length: taps }, (_, place) => place) }] }
+  return { usual: false, loop, outside, sorts: [{ values, count: count * part, ...(part < 1 ? { part: true } : {}), serves: Array.from({ length: taps }, (_, place) => place) }] }
 }
 
 /**
@@ -72,7 +79,7 @@ export function tanksOf(reading: Reading): Tanks | undefined {
   const values = found.map(({ tank }) => tankValues(records, tank))
   if (values.includes(undefined)) return void blockers.add('HOT_WATER_VALUES')
   if (shared) approximated.add('TANKS_OF_GROUPS', parts.filter(part => part < 1).length)
-  return { usual, sorts: found.map(({ count }, i) => ({ values: values[i]!, count: count * parts[i]!, serves: serves[i]! })) }
+  return { usual, sorts: found.map(({ count }, i) => ({ values: values[i]!, count: count * parts[i]!, ...(parts[i]! < 1 ? { part: true } : {}), serves: serves[i]! })) }
 }
 
 /** The names of one sort. The first keeps those of a single tank. */
@@ -130,7 +137,7 @@ export function tankComponent(reading: { mapped: Lines, approximated: Lines, hom
   const represented = (sort: Tank, i: number) => sortOf(sort.values, servedBy(sort), homes, homesOn(sort) / sort.count, nameOfSort(id, i), groupId)
   const [first, ...others] = sorts.map((sort, i) => ({
     ...(loop ? onLoop(represented(sort, i), loop, homes, outside) : represented(sort, i)),
-    ...(usual ? {} : { tanksPerHome: sort.count / homes }), ...(several ? { servesOutlets: sort.serves } : {})
+    ...(usual ? {} : { tanksPerHome: sort.count / homes, ...(sort.part ? { partOfTanks: sort.part } : {}) }), ...(several ? { servesOutlets: sort.serves } : {})
   }))
   return {
     id: 'hot-water', kind: 'THERMODYNAMIC_WATER_HEATER', start: {},

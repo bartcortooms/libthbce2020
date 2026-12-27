@@ -66,6 +66,7 @@ export const wording = {
   LIFT_VALUES: 'A lift with values which are missing or not recognised, or one for which the method has no numbers: in a house, or between two levels only (Annexe III §10.1).',
   CAR_PARK_VALUES: 'A car park with values which are missing or not recognised.',
   PROJECT_AREAS: 'The project has a car park, which its zones share by floor area, and the area or the use of a zone is missing.',
+  FANS_BESIDE_HEATING: 'Ceiling fans beside a stove or another heating with which this library does not calculate them (AMB-106).',
   EQUIPMENT_VALUES: 'Equipment values which this library refuses together.'
 } as const
 

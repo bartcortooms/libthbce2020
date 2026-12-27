@@ -8,9 +8,10 @@ import { importRsee, readStudy, groupsOf, zonesOf, type RseeImport, type RseeImp
 import { Ledger } from './rsee-account.js'
 import { NoteLines, Records } from './rsee-records.js'
 import { alike, wholeFloor } from './rsee-row.js'
-import { leakageClasses, meanExtract, overrunOf, steady, usualPeakHours, type Extract } from './rsee-ventilation.js'
+import { leakageClasses, lineOfAll, meanExtract, overrunOf, steady, usualPeakHours, type Extract } from './rsee-ventilation.js'
 import { boilerForSummer, boilerOf, boilerValues } from './rsee-boiler.js'
 import { generationsOf } from './rsee-equipment.js'
+import { fansOf, placed } from './rsee-fans.js'
 import { generationsBehindTaps, pipesOf, tankComponent, tanksOf, type GroupTaps, type Taps } from './rsee-tanks.js'
 import { getDailyInertiaParameters } from './method/core/building/thermal-inertia.js'
 import { meanHome } from './method/authoring/mean-home.js'
@@ -43,11 +44,12 @@ const wording = {
   WATER_HEATERS_OF_HOMES: 'Water heaters of several sorts, each for its own homes. Each sort is calculated with the taps and pipes on it, and the building has their sum (AMB-193).',
   HOT_WATER_LOOP: 'Hot-water loop between shared tanks and the homes: its length, the loss of its pipes and its pump. It loses heat day and night, and the homes get a part of what it loses in the heated volume (Annexe III §9.8.3.2, AMB-195).',
   GAS_BOILER: 'Gas condensing boiler of each home for heating and hot water, with its power, efficiencies, loss at rest and auxiliaries (Annexe III §8.19), and the hot-water pipes in the heated volume. The home has no tank.',
+  CEILING_FANS_READ: 'Ceiling fans worked by hand, with their number, airflow, power and the part of the floor area that they serve (Annexe III §8.32, AMB-229).',
   // Carried with a stated simplification.
   MEAN_HOME: 'Several homes described together. They are calculated as their mean home: DH and the consumption per m² are those of all of them (AMB-177 for houses, AMB-180 for flats).',
   TANKS_AND_HOMES: 'The number of equal tanks is not that of the homes on them. Each tank gets an equal part of their hot water (Annexe III Eq. 1952, AMB-193).',
   TANKS_OUTSIDE: 'The shared tanks stand outside the heated volume. They and what heats them warm no room, so DH does not depend on them (Annexe III §9.14.3.2.6).',
-  TANKS_OF_GROUPS: 'Hot-water tanks serve several groups. Each group has a part of them by floor area, with its own hot water (Annexe III Eqs. 988 and 2362, AMB-231).',
+  TANKS_OF_GROUPS: 'Hot-water tanks serve several groups or both zones. Each has a part of them by floor area, with its own hot water (Annexe III Eqs. 988 and 2362, AMB-231).',
   LOOP_OF_BUILDINGS: 'The hot-water loop serves several buildings, zones or groups. This one has its part by floor area (Annexe III Eq. 1737).',
   HEATING_REPRESENTED: 'Heating is represented by one electric emitter for the whole house. Heating is never authorised in the adaptive comfort period (Annexe III §4.6.3), and DH is only counted there (§13.5).',
   HOT_WATER_REPRESENTED: 'The machine which heats the water is represented by an outdoor-air one which holds the stored water at 55 °C day and night. DH depends on the heat the tanks and the pipes lose indoors, which come from the file.',
@@ -58,24 +60,25 @@ const wording = {
   ANNUAL_INERTIA_CODE: 'The file has a code for the annual inertia that Annexe III §5.21.3.3 (p. 313) does not know. It enters the same capacity as for the sequential inertia, so the default, which takes that one, and the entered value give the same (AMB-209).',
   SEQUENTIAL_AREA: 'The file gives a class of sequential inertia with another exchange area than the Th-Bat rules have for that class (Tableaux 89 and 110). In those rules the class decides the area, so that one is used and not the number in the file (AMB-099).',
   LEAKAGE_CLASS: 'The leakage class of the ducts is read in the order of Annexe III Tableau 59: 0 to 3 for A, B, C and the default. The file does not document its codes.',
-  OVERRUN_LINE: 'The outlets have no evaluation of their own. The code of the overrun coefficient is read in the order of Annexe III Tableau 58: 0 for the default, 1.30, and 1 for certified self-regulating outlets, 1.15 (AMB-198). The file does not document its codes.',
+  OVERRUN_LINE: 'Outlets without an evaluation of their own. When others have one, each outlet keeps its own coefficient, weighed by its airflow. The code of the overrun coefficient is read in the order of Annexe III Tableau 58: 0 for the default, 1.30, and 1 for certified self-regulating outlets, 1.15 (AMB-198). The file does not document its codes.',
   PEAK_DURATION: 'The time spent at the high airflow is not in the file. It is 14 h a week, the default of Annexe III Tableau 57.',
+  CEILING_FAN_CODES: 'The control of the ceiling fans and the status of their airflow and power are codes that the file does not document. They are read from 0 up in the order of Annexe III §8.32: 0 is worked by hand, and 0 to 2 are certified, justified and declared values. The rooms with fans are taken as high as the group on average (AMB-229).',
   SHUTTER_SOLAR_FACTORS: 'The file has one set of solar factors for a bay with its shutter closed. It is used for winter and for summer conditions.',
   // No DH.
   TWO_ZONES: 'The building is described as two zones. Its Bbio is calculated, but DH belongs to each zone, so one study cannot hold it. importRseeZones reads each zone with its equipment (AMB-206).',
   SEVERAL_GROUPS: 'The homes are described as several groups of one zone, each with its own temperatures. Their Bbio is calculated. DH belongs to each group, so one study cannot hold it. importRseeGroups reads each group with its equipment (AMB-230).',
-  ZONES_SHARE_GENERATION: 'A tank, a boiler or another machine among the heated rooms serves both zones of the building. What it loses there depends on the use of both, so neither zone can be calculated by itself (AMB-206).',
+  ZONES_SHARE_GENERATION: 'A boiler, or another machine than a heat pump with a tank, stands among the heated rooms and serves both zones of the building. What it loses there depends on the use of both, so neither zone can be calculated by itself (AMB-206).',
   SHARED_GENERATION_ELSEWHERE: 'A tank, a boiler or another machine among the heated rooms serves this zone and another one. What it loses there depends on the use of both, so this zone cannot be calculated by itself.',
   HOMES_OF_GROUPS: 'The file does not say how many homes are in each group: the homes on the hot-water taps of the groups are missing or do not add up to those of the building. The groups share their air, so none of them has a DH.',
   AUTOMATIC_SETTINGS: 'Automatic shutters or blinds without the settings of their control. Annexe III Tableau 33 gives no conventional value. Pass automaticProtection to calculate them.',
   PROTECTION: 'Bays with a protection which is not carried: a Venetian blind without usable tables of its slats, a second protection, or a type which is not recognised.',
   AUTOMATIC_OPENING: 'Bays which open automatically.',
-  CEILING_FANS: 'Ceiling fans.',
+  CEILING_FANS: 'Ceiling fans that this calculation does not take: with an automatic control, for day and night together, in rooms of 3 m high or more or in more than the part of the floor area in use, beside air conditioning, or with missing values (Annexe III §8.32).',
   UNRECOGNISED_CONTENT: 'The thermal input holds content which the importer does not recognise.',
   VENTILATION_SYSTEM: 'Ventilation which is not one mechanical extract system: double flow, natural or hybrid ventilation, window aeration, night overventilation or a ground heat exchanger.',
   VENTILATION_UNITS: 'Several ventilation units or outlets in one home. The evaluation of a humidity-controlled system does not say how to add another (AMB-155).',
   VENTILATION_VALUES: 'Ventilation airflows, fan powers or ducts which are missing or contradict each other.',
-  OVERRUN_CODE: 'The overrun coefficient of the ventilation is missing or contradicts its code, or the outlets of the homes stand in different lines of Annexe III Tableau 58.',
+  OVERRUN_CODE: 'The overrun coefficient of the ventilation is missing or contradicts its code, or default and certified self-regulating outlets of Annexe III Tableau 58 stand together without any that has an evaluation.',
   AIR_INLET_TYPE: 'Air inlets that are neither fixed nor self-regulating, whose values are missing or give a flow that falls with the pressure, or several that differ in more than their modules.',
   INERTIA_VALUES: 'Sequential or annual inertia which is missing, stores heat through an exchange area of zero, or has a code that Annexe III §5.21.3.3 does not know beside another capacity than the sequential one.',
   HOT_WATER_SYSTEM: 'Hot water which does not come from heat-pump tanks in the heated volume, alone or with an electric element, each with its own taps, or from tanks behind a hot-water loop, or from one gas condensing boiler there which also heats the home and has no tank.',
@@ -106,8 +109,7 @@ export function dividedInto({ declaration }: RseeImport): readonly RseeSummerNot
 }
 
 /** What the envelope import already says and what stands in the way of a DH. */
-function envelopeBlockers({ report }: RseeImport, blockers: Lines, sharing?: Sharing) {
-  if (sharing?.inside) blockers.add('ZONES_SHARE_GENERATION')
+function envelopeBlockers({ report }: RseeImport, blockers: Lines) {
   const lines = new Map([...report.approximated, ...report.dropped].map(line => [line.code, line.count]))
   for (const code of ['AUTOMATIC_PROTECTION', 'VENETIAN_SETTINGS', 'VENETIAN_BLIND']) {
     if (lines.has(code)) blockers.add('AUTOMATIC_SETTINGS', lines.get(code))
@@ -116,7 +118,6 @@ function envelopeBlockers({ report }: RseeImport, blockers: Lines, sharing?: Sha
     if (lines.has(code)) blockers.add('PROTECTION')
   }
   if (lines.has('AUTOMATIC_OPENING')) blockers.add('AUTOMATIC_OPENING', lines.get('AUTOMATIC_OPENING'))
-  if (lines.has('CEILING_FANS')) blockers.add('CEILING_FANS')
   if (report.unrecognised.length) blockers.add('UNRECOGNISED_CONTENT', report.unrecognised.length)
 }
 
@@ -157,8 +158,9 @@ function extractOf(reading: Reading) {
   if (!circuits) return undefined
   const { mouths, systems } = circuits, [mouth] = mouths, [system] = systems
   const simple = systems.length === 1 && (mouths.length === 1 || (mouths.length === homes && alike(mouths)))
-  const overruns = mouths.map(item => overrunOf(records, item)), line = overruns[0]?.line
-  if (overruns.some(item => item === undefined || item.line !== line)) {
+  const overruns = mouths.map(item => overrunOf(records, item)), line = lineOfAll(overruns)
+  const printed = overruns.filter(item => item && item.line !== 'EVALUATION').length
+  if (!line) {
     blockers.add('OVERRUN_CODE')
     if (!simple) return undefined
   }
@@ -167,8 +169,8 @@ function extractOf(reading: Reading) {
   if (!simple) reading.approximated.add('VENTILATION_OF_MEAN_HOME', Math.max(mouths.length, systems.length))
   const varies = systems.some(item => records.amount(item, 'Pvent_base_rep') !== records.amount(item, 'Pvent_pointe_rep')) || mouths.some(item => records.amount(item, 'Qv_rep_base') !== records.amount(item, 'Qv_rep_pointe'))
   if (!extract.declaredHours && varies) reading.approximated.add('PEAK_DURATION')
+  if (printed) reading.approximated.add('OVERRUN_LINE', printed)
   if (line === undefined || line === 'EVALUATION') return { ...extract, line: 'EVALUATION' as const }
-  reading.approximated.add('OVERRUN_LINE', mouths.length)
   return { ...steady(extract), line }
 }
 
@@ -431,29 +433,37 @@ export interface Place { readonly records: Records, readonly permitDate: string,
 export interface Sharing { readonly generations: ReadonlySet<XmlNode>, readonly part: number, readonly generationId: string
   /** The building with both zones, and all its homes. */
   readonly building: XmlNode, readonly homes: number
-  /** Whether they hold more than electric heaters, and whether they then stand among the heated rooms. */
-  readonly more: boolean, readonly inside: boolean }
+  /** Whether they hold more than electric heaters, and those that do and stand among the heated rooms. */
+  readonly more: boolean, readonly inside: readonly XmlNode[]
+  /** Whether each of those is a heat pump with the tank of both zones. */ readonly divisible: boolean }
+
+/** The part of a zone in the tanks among the rooms of both (AMB-231). The losses of a boiler there are not divided. */
+function partInZones(blockers: Lines, sharing: Sharing | undefined): Reading['partOf'] {
+  if (!sharing?.inside.length) return undefined
+  if (!sharing.divisible) blockers.add('ZONES_SHARE_GENERATION')
+  return item => sharing.inside.includes(item) ? sharing.part : 1
+}
 
 /** @internal */
 export function equipmentBeside(envelope: RseeImport, { records, permitDate, sharing, partOf }: Place): RseeSummerImport {
   const mapped = new Lines(), approximated = new Lines(), blockers = new Lines()
   const { id } = envelope.declaration, thermal = envelope.declaration.building.zones[0]!.groups[0]!, groupId = thermal.id
   const homes = envelope.report.building.dwellings
-  const reading: Reading = { records, mapped, approximated, blockers, homes, shab: thermal.area / homes, flats: isFlats(envelope), partOf }
+  const reading: Reading = { records, mapped, approximated, blockers, homes, shab: thermal.area / homes, flats: isFlats(envelope), partOf: partOf ?? partInZones(blockers, sharing) }
   if (homes > 1) approximated.add('MEAN_HOME', homes)
-  envelopeBlockers(envelope, blockers, sharing)
+  envelopeBlockers(envelope, blockers)
   const ventilation = ventilationOf(reading, id, groupId), hotWater = hotWaterOf(reading, id, groupId)
   const inertia = inertiaOf(reading, { inertiaClass: thermal.inertiaClass, ...(thermal.customInertia ? { customInertia: thermal.customInertia } : {}) })
-  const building = buildingFor(envelope, approximated)
+  const building = buildingFor(envelope, approximated), { id: zoneId, isCooled } = envelope.declaration.building.zones[0]!
+  const fans = placed(fansOf(reading, id, { groupId, area: reading.shab, volume: thermal.volume / homes }, isCooled))
   const heatedBy = hotWater.boiler ? 'RADIATORS_REPRESENTED' : 'HEATING_REPRESENTED'
   approximated.add(heatedBy)
-  const { id: zoneId, isCooled } = envelope.declaration.building.zones[0]!
   if (isCooled) approximated.add('COOLING_REPRESENTED')
   const report = { envelope, mapped: mapped.list(), approximated: approximated.list(), blockers: blockers.list() }
   if (report.blockers.length) return report
 
   const openable = building.envelope.windows.filter(bay => (bay.aouvMaxFraction ?? 0) > 0), bayIds = openable.map(bay => bay.id)
-  const equipment = { ...(hotWater.boiler ? { heating: 'GAS_CONDENSING', domesticHotWater: 'INSTANTANEOUS_GAS_BOILER' } : { heating: 'DIRECT_JOULE', domesticHotWater: 'HEAT_PUMP_STORAGE' }), ventilation: labelOf(ventilation), cooling: isCooled ? 'INDEPENDENT_COOLING_ONLY' : 'NONE', ceilingFans: 'NONE' }
+  const equipment = { ...(hotWater.boiler ? { heating: 'GAS_CONDENSING', domesticHotWater: 'INSTANTANEOUS_GAS_BOILER' } : { heating: 'DIRECT_JOULE', domesticHotWater: 'HEAT_PUMP_STORAGE' }), ventilation: labelOf(ventilation), cooling: isCooled ? 'INDEPENDENT_COOLING_ONLY' : 'NONE', ceilingFans: fans.label }
   const origin = 'RSEE thermal input, engine version ' + envelope.report.engineVersion
   const declaration = {
     id, building, bbio: envelope.declaration.bbio, permitDepositDate: permitDate,
@@ -474,8 +484,8 @@ export function equipmentBeside(envelope: RseeImport, { records, permitDate, sha
           hygienicWindowAeration: 'NONE', initialTemperatureOnlyRatios: bayIds.map(bayId => ({ bayId, ratio: 0 })) },
         numericalStartupSeeds: [seed(288.15), seed(298.15)]
       } },
-      components: [...(hotWater.boiler ? [] : [heatingOf(id, groupId)]), hotWater.component, ventilation, ...(isCooled ? [coolingOf(id, zoneId, groupId, reading.shab)] : [])],
-      services: { ...(hotWater.boiler ? { HEATING: 'boiler', DOMESTIC_HOT_WATER: 'boiler' } : { HEATING: 'heating', DOMESTIC_HOT_WATER: 'hot-water' }), VENTILATION: 'ventilation', ...(isCooled ? { COOLING: 'cooling' } : {}) }
+      components: [...(hotWater.boiler ? [] : [heatingOf(id, groupId)]), hotWater.component, ventilation, ...(isCooled ? [coolingOf(id, zoneId, groupId, reading.shab)] : []), ...fans.components],
+      services: { ...(hotWater.boiler ? { HEATING: 'boiler', DOMESTIC_HOT_WATER: 'boiler' } : { HEATING: 'heating', DOMESTIC_HOT_WATER: 'hot-water' }), VENTILATION: 'ventilation', ...(isCooled ? { COOLING: 'cooling' } : {}), ...fans.services }
     }
   } as unknown as StudyDeclaration
   return { ...report, declaration }

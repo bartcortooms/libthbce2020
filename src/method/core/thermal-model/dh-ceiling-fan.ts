@@ -47,6 +47,8 @@ export interface DhCeilingFanGeometry {
   readonly groupId: string;
   readonly area: Area;
   readonly volume: Volume;
+  /** AMB-229: the area and volume are those of the mean home, and the fans and their rooms are those of this number of homes. */
+  readonly homes?: number;
   readonly airConditioned: false;
 }
 export interface DhCeilingFanState {
@@ -191,8 +193,9 @@ function captureCeilingFanInstallation(system: DhCeilingFanSystem, geometry: Omi
     }
     else if ('absoluteTrigger' in system) throw new Error('Thermostat DH fan does not use a separate absolute trigger.');
   } else throw new Error('DH fan requires an explicit MANUAL, THERMOSTAT or FULLY_AUTOMATIC control.');
-  const area = positive(geometry.area, 'group area');
-  const volume = positive(geometry.volume, 'group volume');
+  const homes = positive(geometry.homes ?? 1, 'number of homes');
+  const area = positive(geometry.area, 'group area') * homes;
+  const volume = positive(geometry.volume, 'group volume') * homes;
   const servedArea = fanRoomArea(system);
   if (servedArea > area) throw new Error('DH ceiling fan served room cannot exceed its group area.');
   const activityRatio = fanActivityRatio(system.usage, period);
@@ -208,7 +211,7 @@ function captureCeilingFanInstallation(system: DhCeilingFanSystem, geometry: Omi
   const maximumTypeFlow = positive(count * correctedMaximumFlow, 'maximum ensemble flow');
   nonnegative(count * correctedMaximumPower, 'maximum ensemble power');
   positive(maximumTypeFlow / coveredVolume * .0032, 'maximum air speed');
-  return { fanTypeId, groupId, count, period, control, stopDrop, maximumRise, startRise,
+  return { fanTypeId, groupId, count, homes, period, control, stopDrop, maximumRise, startRise,
     absoluteTriggerC, coverage, activityRatio, correctedMaximumFlow, correctedMaximumPower,
     intermediateFlow, coveredVolume };
 }
@@ -224,7 +227,7 @@ export function prepareDhCeilingFan(system: DhCeilingFanSystem, geometry: DhCeil
   if (!geometry || geometry.airConditioned !== false) {
     throw new Error('DH ceiling fan operation requires an explicitly effective non-air-conditioned group.');
   }
-  const { fanTypeId, groupId, count, period, control, stopDrop, maximumRise, startRise,
+  const { fanTypeId, groupId, count, homes, period, control, stopDrop, maximumRise, startRise,
     absoluteTriggerC, coverage, activityRatio, correctedMaximumFlow, correctedMaximumPower,
     intermediateFlow, coveredVolume } = captureCeilingFanInstallation(system, geometry);
   const initialState: DhCeilingFanState = Object.freeze({ fanTypeId, groupId, endHour: 0, setting: 'UNINITIALIZED' });
@@ -305,9 +308,9 @@ export function prepareDhCeilingFan(system: DhCeilingFanSystem, geometry: DhCeil
     const individualPower = watts(setting === 'OFF' ? 0 : correctedMaximumPower * (setting === 'MAX' ? 1 : .6));
     // REQ-055 / AMB-050: source Eq1656 total flow; contextual ensemble
     // electricity/heat. Do not apply count again in the next-hour consumer.
-    const flow = cubicMetersPerHour(count * individualFlow);
-    const power = watts(count * individualPower);
-    const speed = metersPerSecond(nonnegative(flow / coveredVolume * .0032, 'selected air speed'));
+    const flow = cubicMetersPerHour(count * individualFlow / homes);
+    const power = watts(count * individualPower / homes);
+    const speed = metersPerSecond(nonnegative(count * individualFlow / coveredVolume * .0032, 'selected air speed'));
     // ✅ Eqs1656–1660 use prior physical radiant-minus-air endpoints. Preserve
     // the signed empirical expression; it is a sensation change, not cooling.
     const d = radiant - air;

@@ -62,6 +62,7 @@ import type { HotWaterLoopHour } from '../core/thermal-model/hot-water-loop.js';
 import type { SharedHeatingPipesHour } from '../core/thermal-model/shared-heating-pipes.js';
 import { commonPartsLight } from '../core/common-parts-light.js';
 import { LiftDeclarationError, prepareLifts, type LiftHour, type LiftInstallation } from '../core/lifts.js';
+import { homeUsage } from '../core/building/one-home.js';
 import { UsageType } from '../core/building/types.js';
 import { addSolarPeriod, solarPeriodOfHour, type SolarWaterHeaterPeriod } from './solar-period.js';
 import { resolveBuildingRegulatoryReferenceSurface } from '../core/building/regulatory-reference-surface.js';
@@ -1332,8 +1333,9 @@ function validateInstalledCeilingFan(input: DirectFamilyThCAnnualInput | Residen
     ['installedUses.ceilingFans', 'ceilingFan'], 'Th-C fan selection requires exactly its actual installed product declaration.');
   if (input.ceilingFan !== undefined) {
     const zone = input.building.zones[0]; const group = zone?.groups[0];
-    requireInput(zone !== undefined && typeof zone.isCooled === 'boolean' && zone.usage === UsageType.SINGLE_FAMILY_HOUSE && group !== undefined,
-    ['building.zones[0]', 'ceilingFan'], 'Th-C ceiling-fan source gate supports one actual individual-house group.');
+    requireInput(zone !== undefined && typeof zone.isCooled === 'boolean' && group !== undefined,
+    ['building.zones[0]', 'ceilingFan'], 'Th-C ceiling fans need the one group that they serve.');
+    const usage = homeUsage(zone);
     if (isDhCeilingFanEnsemble(input.ceilingFan)) {
       let captured: DhCeilingFanEnsemble;
       // Check the ensemble’s own data before reading usage or diagnostic fields.
@@ -1341,9 +1343,10 @@ function validateInstalledCeilingFan(input: DirectFamilyThCAnnualInput | Residen
       catch (error) { throw new ResidentialThCAnnualInputError(
         [error instanceof Error && 'inputPath' in error ? String(error.inputPath) : 'ceilingFan'],
         error instanceof Error ? error.message : String(error)); }
+      requireInput(captured.usage === usage, ['building.zones[0]', 'ceilingFan'], 'Th-C zone and ceiling-fan usage must agree.');
       return { selected: fanSelected, ensemble: captured };
     }
-    requireInput(input.ceilingFan?.usage === 'INDIVIDUAL_HOUSE', ['building.zones[0]', 'ceilingFan'],
+    requireInput(input.ceilingFan?.usage === 'INDIVIDUAL_HOUSE' && usage === 'INDIVIDUAL_HOUSE', ['building.zones[0]', 'ceilingFan'],
       'Th-C ceiling-fan source gate supports one actual individual-house group.');
     try {
       if (zone.isCooled && (input.ceilingFan.count !== 1 || input.ceilingFan.period !== 'DAY' ||

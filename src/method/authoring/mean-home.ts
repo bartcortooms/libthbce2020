@@ -11,7 +11,7 @@ import { requireInput } from '../composition/consumer-input.js';
 import { homeUsage } from '../core/building/one-home.js';
 import { UsageType } from '../core/building/types.js';
 import type { ComponentKind } from '../composition/components.js';
-import type { BuildingPhotovoltaicComponent } from '../composition/installation-graph.js';
+import type { BuildingPhotovoltaicComponent, CeilingFanEnsembleComponent } from '../composition/installation-graph.js';
 import type { ResidentialBuildingDeclaration } from './residential-evaluation-types.js';
 
 type Mutable<T> = { -readonly [K in keyof T]: T[K] };
@@ -50,8 +50,7 @@ export function meanHome<T extends ResidentialBuildingDeclaration>(building: T):
 const HOUSE_ONLY: Partial<Record<ComponentKind, string>> = {
   PELLET_STOVE_WITH_ELECTRIC_COMPLEMENT: 'A stove as main heating is for houses (§8.2.4).',
   MANUAL_LOG_STOVE_WITH_ELECTRIC_PRINCIPAL: 'A stove as main heating is for houses (§8.2.4).',
-  CEILING_FAN: 'Ceiling fans in flats have other hours of use, and this library does not calculate them yet.',
-  CEILING_FAN_ENSEMBLE: 'Ceiling fans in flats have other hours of use, and this library does not calculate them yet.',
+  CEILING_FAN: 'Declare the ceiling fans of flats as a CEILING_FAN_ENSEMBLE, with the number of homes.',
 };
 
 interface SharedPlantOwners {
@@ -82,6 +81,11 @@ export function requireSharedPlantOfBuilding(homes: number, components: readonly
       requirePanelsOfBuilding(path, component as BuildingPhotovoltaicComponent, onPanels);
       continue;
     }
+    if (component.kind === 'CEILING_FAN_ENSEMBLE') {
+      const { fan } = component as CeilingFanEnsembleComponent;
+      requireInput(fan.usage === 'INDIVIDUAL_HOUSE' || fan.homes === homes, 'INVALID_DECLARATION', [`${path}.fan.homes`], `This zone has ${homes} ${homes === 1 ? 'home' : 'homes'}. Give the same number for its ceiling fans.`);
+      continue;
+    }
     for (const [found, field] of homesOfPlant(component as SharedPlantOwners)) {
       requireInput(found === undefined || found === onPlant || (found === homes && field !== 'installation.homes' && field !== 'system.homes'), 'INVALID_DECLARATION', [`${path}.${field}`],
         `The building has ${onPlant} ${onPlant === 1 ? 'home' : 'homes'}. Give the same number here: what other homes ask of a shared plant is not known.`);
@@ -104,6 +108,7 @@ interface UsageOwners {
   readonly hotWater?: { readonly emitter?: { readonly usage?: unknown } };
   readonly system?: { readonly kind?: string; readonly usage?: unknown; readonly emitter?: { readonly usage?: unknown } };
   readonly airInlets?: 'NONE' | { readonly usage?: unknown };
+  readonly fan?: { readonly usage?: unknown };
 }
 
 /** The hot-water outlets, the ventilation and its air inlets say whether they are in a house or a flat. They must agree with the zone. */
@@ -112,7 +117,7 @@ export function requireEquipmentOfHome(usage: UsageType, components: readonly Pl
   for (const { path, component } of components) {
     const refused = flats ? HOUSE_ONLY[component.kind] : undefined;
     requireInput(refused === undefined, 'UNSUPPORTED_RESIDENTIAL_SCOPE', [path], refused ?? '');
-    const { emitter, hotWater, system, airInlets } = component as UsageOwners;
+    const { emitter, hotWater, system, airInlets, fan } = component as UsageOwners;
     requireInput(!flats || system?.kind !== 'SINGLE_HOUSE_SOLAR_TANK', 'UNSUPPORTED_RESIDENTIAL_SCOPE', [`${path}.system`],
       'This library does not calculate a solar water heater for flats yet.');
     const outlets = [[emitter?.usage, 'emitter'], [hotWater?.emitter?.usage, 'hotWater.emitter'], [system?.emitter?.usage, 'system.emitter']] as const;
@@ -120,6 +125,7 @@ export function requireEquipmentOfHome(usage: UsageType, components: readonly Pl
       requireInput(found === undefined || found === usage, 'INVALID_DECLARATION', [`${path}.${field}.usage`],
         `The hot-water outlets need the usage of their zone, ${usage}.`);
     }
+    requireInput(fan === undefined || fan.usage === name, 'INVALID_DECLARATION', [`${path}.fan.usage`], `Ceiling fans need the usage of their zone, ${name}.`);
     const air = [[system?.usage, 'system'], [airInlets === 'NONE' ? undefined : airInlets?.usage, 'airInlets']] as const;
     for (const [found, field] of air) {
       requireInput(found === undefined || found === name, 'INVALID_DECLARATION', [`${path}.${field}.usage`],

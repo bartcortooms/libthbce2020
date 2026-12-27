@@ -9,8 +9,9 @@ export interface DhFanDeclaration {
   readonly roomSource: string;
   readonly basis: 'ACTUAL_DECLARATION' | 'REFERENCE_EQUIPMENT';
 }
+type FanUsage = DhCeilingFanSystem['usage'];
 export type DhEnsembleRoomFan = DhCeilingFanSystem & {
-  readonly usage: 'INDIVIDUAL_HOUSE'; readonly control: 'MANUAL'; readonly period: 'DAY' | 'NIGHT';
+  readonly control: 'MANUAL'; readonly period: 'DAY' | 'NIGHT';
   readonly servedRooms: readonly DhFanRoom[];
   readonly declaration: DhFanDeclaration;
 };
@@ -18,7 +19,9 @@ export interface DhCeilingFanEnsemble {
   readonly kind: 'RESIDENTIAL_DAY_NIGHT_FAN_ENSEMBLE';
   readonly ensembleId: string;
   readonly groupId: string;
-  readonly usage: 'INDIVIDUAL_HOUSE';
+  readonly usage: FanUsage;
+  /** AMB-229: the flats whose fans and rooms are declared here together. The mean home has an equal part of them. A house has none. */
+  readonly homes?: number;
   /** Actual installation attestation, not an inference from distinct IDs.
    * All room areas are useful-area subsets on the same basis as geometry.area. */
   readonly ownership: { readonly kind: 'DISJOINT_ENCLOSED_ROOMS_DISTINCT_TYPES'; readonly source: string };
@@ -95,7 +98,7 @@ function captureFanRoom(value: unknown, period: 'DAY' | 'NIGHT', groupId: string
   return Object.freeze({ activity: period, id: named(room.id, `${path}.id`), groupId, area: squareMeters(numeric(room.area, `${path}.area`)),
     ceilingHeight: meters(numeric(room.ceilingHeight, `${path}.ceilingHeight`)) });
 }
-function captureRoomFan(value: unknown, geometry: Omit<DhCeilingFanGeometry, 'airConditioned'>, path: string): DhEnsembleRoomFan {
+function captureRoomFan(value: unknown, geometry: Omit<DhCeilingFanGeometry, 'airConditioned'>, usage: FanUsage, path: string): DhEnsembleRoomFan {
   const fan = captureFanEnsembleRecord(value, ['kind', 'fanTypeId', 'groupId', 'count', 'mounting', 'usage',
     'servedRooms', 'maxFlow', 'maxPower', 'flowStatus', 'powerStatus', 'period', 'control', 'declaration'], path);
   if (fan.kind !== 'RESIDENTIAL_CEILING_FAN') fail(`${path}.kind`, 'Declare an actual ceiling-fan type.');
@@ -103,14 +106,14 @@ function captureRoomFan(value: unknown, geometry: Omit<DhCeilingFanGeometry, 'ai
   const period: 'DAY' | 'NIGHT' = fan.period === 'DAY' || fan.period === 'NIGHT' ? fan.period : fail(`${path}.period`, 'This type serves DAY or NIGHT activity.');
   if (fan.control !== 'MANUAL') fail(`${path}.control`, 'This ensemble requires actual MANUAL type control.');
   if (fan.mounting !== 'CEILING_FIXED') fail(`${path}.mounting`, 'Declare actual ceiling-fixed installation.');
-  if (fan.usage !== 'INDIVIDUAL_HOUSE') fail(`${path}.usage`, 'This ensemble supports individual housing.');
+  if (fan.usage !== usage) fail(`${path}.usage`, 'Every type has the usage of its ensemble.');
   const count = numeric(fan.count, `${path}.count`);
   if (!Number.isSafeInteger(count)) fail(`${path}.count`, 'Declare a positive integer actual device count.');
   const servedRooms = Object.freeze(captureFanEnsembleList(fan.servedRooms, `${path}.servedRooms`)
     .map((room, index) => captureFanRoom(room, period, geometry.groupId, `${path}.servedRooms[${index}]`)));
   const declaration = captureFanEnsembleRecord(fan.declaration, ['source', 'roomSource', 'basis'], `${path}.declaration`);
   const snapshot = { kind: 'RESIDENTIAL_CEILING_FAN' as const, fanTypeId: named(fan.fanTypeId, `${path}.fanTypeId`),
-    groupId: geometry.groupId, count, mounting: 'CEILING_FIXED' as const, usage: 'INDIVIDUAL_HOUSE' as const,
+    groupId: geometry.groupId, count, mounting: 'CEILING_FIXED' as const, usage,
     period, control: 'MANUAL' as const, servedRooms,
     maxFlow: cubicMetersPerHour(numeric(fan.maxFlow, `${path}.maxFlow`)), maxPower: watts(numeric(fan.maxPower, `${path}.maxPower`, true)),
     flowStatus: status(fan.flowStatus, `${path}.flowStatus`), powerStatus: status(fan.powerStatus, `${path}.powerStatus`),
@@ -135,7 +138,7 @@ export function isDhCeilingFanEnsemble(value: unknown): value is DhCeilingFanEns
 }
 
 /** Each type and each room counts once, and the rooms of all types together obey the test of p. 997. */
-function requireDistinctCoverage(types: readonly DhEnsembleRoomFan[], area: number, path: string, typePaths: readonly string[]): void {
+function requireDistinctCoverage(types: readonly DhEnsembleRoomFan[], usage: FanUsage, area: number, path: string, typePaths: readonly string[]): void {
   const typeIds = new Set<string>(), roomIds = new Set<string>();
   types.forEach((type, index) => {
     if (typeIds.has(type.fanTypeId)) fail(`${typePaths[index]}.fanTypeId`, 'Actual types require distinct identities. Fans of one type form one entry with all their rooms (§8.32.1, p. 989).');
@@ -154,30 +157,39 @@ function requireDistinctCoverage(types: readonly DhEnsembleRoomFan[], area: numb
   for (const period of ['DAY', 'NIGHT'] as const) {
     const coverage = types.filter(type => type.period === period)
       .reduce((sum, type) => sum + Math.min(15 * type.count, roomArea(type)), 0) / area;
-    const ratio = fanActivityRatio('INDIVIDUAL_HOUSE', period);
+    const ratio = fanActivityRatio(usage, period);
     if (coverage >= ratio) fail(path, fanCoverageRefusal(period, coverage, ratio));
   }
+}
+
+function capturedHomes(value: unknown, usage: FanUsage, path: string): number {
+  if (usage === 'INDIVIDUAL_HOUSE') return value === undefined ? 1 : fail(path, 'Only the fans of flats are declared for several homes together. Leave this out for a house.');
+  if (!Number.isSafeInteger(value) || (value as number) < 1) fail(path, 'Give the number of flats whose fans and rooms are declared here together.');
+  return value as number;
 }
 
 /**
  * @source ✅ §8.32.1, §8.32.3.2.3/Table257: actual rooms/types and strict activity sums.
  * `typePaths` names the types as their author declared them, for the refusals.
  */
-export function captureDhCeilingFanEnsemble(value: unknown, geometry: Omit<DhCeilingFanGeometry, 'airConditioned'>,
+export function captureDhCeilingFanEnsemble(value: unknown, home: Omit<DhCeilingFanGeometry, 'airConditioned'>,
   path = 'ceilingFan', typePaths?: readonly string[]): DhCeilingFanEnsemble {
-  const ensemble = captureFanEnsembleRecord(value, ['kind', 'ensembleId', 'groupId', 'usage', 'ownership', 'types'], path);
+  const ensemble = captureFanEnsembleRecord(value, ['kind', 'ensembleId', 'groupId', 'usage', 'ownership', 'types'], path, ['homes']);
   if (ensemble.kind !== 'RESIDENTIAL_DAY_NIGHT_FAN_ENSEMBLE') fail(`${path}.kind`, 'Declare the separate DAY/NIGHT ensemble.');
-  if (ensemble.groupId !== geometry.groupId) fail(`${path}.groupId`, 'Ensemble must belong to the actual physical group.');
-  if (ensemble.usage !== 'INDIVIDUAL_HOUSE') fail(`${path}.usage`, 'This ensemble requires individual housing.');
+  if (ensemble.groupId !== home.groupId) fail(`${path}.groupId`, 'Ensemble must belong to the actual physical group.');
+  const usage: FanUsage = ensemble.usage === 'INDIVIDUAL_HOUSE' || ensemble.usage === 'COLLECTIVE_HOUSING' ? ensemble.usage
+    : fail(`${path}.usage`, 'Declare INDIVIDUAL_HOUSE or COLLECTIVE_HOUSING.');
+  const homes = capturedHomes(ensemble.homes, usage, `${path}.homes`);
+  const geometry = { ...home, homes };
   const ownership = captureFanEnsembleRecord(ensemble.ownership, ['kind', 'source'], `${path}.ownership`);
   if (ownership.kind !== 'DISJOINT_ENCLOSED_ROOMS_DISTINCT_TYPES') fail(`${path}.ownership.kind`,
     'Attest actual disjoint enclosed rooms and distinct actual types with common control within each type; IDs alone do not prove it.');
   const declared = captureFanEnsembleList(ensemble.types, `${path}.types`);
   const paths = typePaths === undefined ? declared.map((_, index) => `${path}.types[${index}]`) : typePaths;
-  const types = Object.freeze(declared.map((type, index) => captureRoomFan(type, geometry, paths[index])));
-  requireDistinctCoverage(types, geometry.area, path, paths);
+  const types = Object.freeze(declared.map((type, index) => captureRoomFan(type, geometry, usage, paths[index])));
+  requireDistinctCoverage(types, usage, geometry.area * homes, path, paths);
   return Object.freeze({ kind: 'RESIDENTIAL_DAY_NIGHT_FAN_ENSEMBLE', ensembleId: named(ensemble.ensembleId, `${path}.ensembleId`),
-    groupId: geometry.groupId, usage: 'INDIVIDUAL_HOUSE', ownership: Object.freeze({
+    groupId: geometry.groupId, usage, ...(usage === 'COLLECTIVE_HOUSING' ? { homes } : {}), ownership: Object.freeze({
       kind: 'DISJOINT_ENCLOSED_ROOMS_DISTINCT_TYPES', source: named(ownership.source, `${path}.ownership.source`) }), types });
 }
 
@@ -189,7 +201,7 @@ export function captureDhCeilingFanEnsemble(value: unknown, geometry: Omit<DhCei
 export function prepareDhCeilingFanEnsemble(system: DhCeilingFanEnsemble, geometry: DhCeilingFanGeometry) {
   if (geometry.airConditioned !== false) fail('ceilingFan', 'Ensemble operation requires an effective non-cooled MI group.');
   const captured = captureDhCeilingFanEnsemble(system, geometry);
-  const types = captured.types.map(type => ({ period: type.period, fan: prepareDhCeilingFan(type, geometry) }));
+  const types = captured.types.map(type => ({ period: type.period, fan: prepareDhCeilingFan(type, { ...geometry, homes: captured.homes ?? 1 }) }));
   const initialState: DhCeilingFanEnsembleState = Object.freeze({ ensembleId: captured.ensembleId, groupId: captured.groupId,
     endHour: 0, types: Object.freeze(types.map(({ fan }) => fan.initialState)) });
   const sourceForcesOff = (input: DhCeilingFanGates) => types.every(({ fan }) => fan.sourceForcesOff(input));

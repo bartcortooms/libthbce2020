@@ -78,12 +78,19 @@ describe('what two zones share', () => {
   }, 60000)
 
   const tankOfBoth = replaced(replaced(whole, /(<Distribution_Intergroupe_ECS><Index>101<.*?<Id_Gen>)120</s, '$120<'), /<Generation><Index>120<.*?<\/Generation>/s, '')
-  it('refuses a tank of both zones in the heated volume', () => {
-    for (const { summer, blockers, declaration } of importRseeZones(tankOfBoth).zones) {
-      expect(codes(summer.blockers)).toContain('ZONES_SHARE_GENERATION')
-      expect(codes(blockers)).toContain('ZONES_SHARE_PLANT')
+  it('gives each zone its part of a tank of both in the heated volume, for DH', () => {
+    const { zones } = importRseeZones(tankOfBoth), waters = zones.map(({ summer }) => summer.declaration.installation.components.find(item => item.id === 'hot-water').system)
+    // Two tanks for five flats, by area: 2/5 of them for each flat, as all flats are alike.
+    for (const { tanksPerHome } of waters) expect(tanksPerHome).toBeCloseTo(2 / 5, 12)
+    for (const { summer, blockers, declaration } of zones) {
+      expect(codes(summer.approximated)).toContain('TANKS_OF_GROUPS')
+      expect(codes(blockers)).toEqual(['ZONES_SHARE_PLANT'])
       expect(declaration).toBeUndefined()
     }
+  })
+  it('refuses a tank of both zones there when something is burnt for it', () => {
+    const burnt = replaced(tankOfBoth, /Source_Ballon_Appoint_Effet_Joule>/g, 'Source_Ballon_Appoint_Combustion>')
+    for (const { summer } of importRseeZones(burnt).zones) expect(codes(summer.blockers)).toContain('ZONES_SHARE_GENERATION')
   })
   it('gives each zone its part of a loop on tanks outside, for DH', () => {
     const loop = { Index: 1, Type_Reseau_Intergroupe_ECS: 1, l_vc_prim_bcl_e: 60, l_hvc_prim_bcl_e: 10, u_prim_e: 0.2, p_circ_prim_e: 40, Id_Gen: 20 }

@@ -85,7 +85,7 @@ export const component = (declaration, id) => declaration.installation.component
 export const run = declaration => simulate(compileDeclaration(declaration, teachingClimate(siteOf(declaration))), { indicators: ['dh', 'finalEnergy', 'cep', 'cepNr'], hours: 'all' })
 
 /** A table of `rows` by `columns` with these values, written as [row, column, value] from zero. */
-const table = (rows, columns, ...values) => Array.from({ length: rows }, (_, i) => Array.from({ length: columns }, (_, j) => values.find(([row, column]) => row === i && column === j)?.[2] ?? 0).join(' ')).join(' ;')
+export const table = (rows, columns, ...values) => Array.from({ length: rows }, (_, i) => Array.from({ length: columns }, (_, j) => values.find(([row, column]) => row === i && column === j)?.[2] ?? 0).join(' ')).join(' ;')
 
 const unitOf = (index, heating, cooling, branch) => `<Emetteur>${leaves({ Index: index, Name: 'MARKER-unit', Is_emetteur_chaud: 1, Is_emetteur_froid: 1, Per_dos: 0, Carac_Haut_Plafond: 0,
   Typologie_Emetteur_Chaud: 1, Classe_Variation_Spatiale_Chaud: 3, Statut_Variation_Temporelle_Chaud: 0, Delta_Temp_vt_ch: 0.5, detection_presence: 0, Rat_s_ch: heating, Rat_t_ch: 1,
@@ -175,9 +175,10 @@ const pumpRecord = { Index: 1, Name: 'MARKER-pump', Rdim: 2, Id_Source_Amont: 1,
 const behind = { boiler: { Type_prod_stockage: 1, z_appoint: 1, z_reg_appoint: 1, hech_appoint: 0.3 }, element: { Type_prod_stockage: 1, z_appoint: 3, z_reg_appoint: 4, hech_appoint: 0.1 } }
 /**
  * Two heat pumps of 3 kW electric with one tank of 800 L in place of the boilers of `sharedGas`. `backup` puts something behind them: 'boiler' two gas boilers of 30 kW,
- * and 'element' an electric element of 4 kW in the tank. `heaters` are two electric heaters of 5 kW for the rooms.
+ * and 'element' an electric element of 4 kW in the tank. `heaters` are two electric heaters of 5 kW for the rooms. `rails` is the part of the floor with
+ * electric towel rails instead of radiators, of 0.5 kW in each flat, on a generation of their own.
  */
-export function sharedPump(count = 4, { backup, heaters, machine = {}, boiler = {}, tank = {}, heater = {}, source = {}, ...others } = {}) {
+export function sharedPump(count = 4, { backup, heaters, rails, machine = {}, boiler = {}, tank = {}, heater: more = {}, source = {}, ...others } = {}) {
   const second = { Statut_faux: 1, f_aux: 0.5, type_gest_th_appoint: 0, Statut_Delta_Theta_Appoint: 1, Delta_Theta_appoint: 3, ...behind[backup] }
   let xml = sharedGas(count, { ...others, tank: { nb_assembl: 1, V_tot: 800, UA_S: 3.2, hech_base: 0.7, z_reg_base: 2, ...second, ...tank } })
   const gas = /<Source_Ballon_Base_Combustion>(.*?)<\/Source_Ballon_Base_Combustion>/s, [, record] = xml.match(gas), name = 'Source_Ballon_Base_Thermodynamique_Elec_DoubleService'
@@ -186,7 +187,11 @@ export function sharedPump(count = 4, { backup, heaters, machine = {}, boiler = 
     text.replace(new RegExp(`<${field}>.*?</${field}>|$`), leaves({ [field]: value })), record) + '</Source_Ballon_Appoint_Combustion>'
   const element = `<Source_Ballon_Appoint_Effet_Joule>${leaves({ Index: 2, Rdim: 1, Pmax: 4, Id_Fou_Gen: 3 })}</Source_Ballon_Appoint_Effet_Joule>`
   if (backup) xml = replaced(xml, '</Source_Ballon_Appoint_Collection>', (backup === 'boiler' ? boilers : element) + '</Source_Ballon_Appoint_Collection>')
-  if (heaters) xml = replaced(xml, '<Generateur_Collection>', `<Generateur_Collection><Generateur_Effet_Joule>${leaves({ Index: 3, Rdim: 2, Pmax: 5, Id_Fou_Gen: 1, Idpriorite_Ch: 2, ...heater })}</Generateur_Effet_Joule>`)
+  if (heaters) xml = replaced(xml, '<Generateur_Collection>', `<Generateur_Collection><Generateur_Effet_Joule>${leaves({ Index: 3, Rdim: 2, Pmax: 5, Id_Fou_Gen: 1, Idpriorite_Ch: 2, ...more })}</Generateur_Effet_Joule>`)
+  if (rails) {
+    xml = replaced(replaced(xml, '<Rat_s_ch>1<', `<Rat_s_ch>${1 - rails}<`), '</Emetteur_Collection>', heater(2, rails, 2) + '</Emetteur_Collection>')
+    xml = replaced(replaced(xml, '</Generation_Collection>', heatersOf(8, 1, 0.5 * count) + '</Generation_Collection>'), '</Distribution_Intergroupe_Chaud_Collection>', branchOf(2, 8) + '</Distribution_Intergroupe_Chaud_Collection>')
+  }
   return replaced(xml, '</Production_Stockage_ECS_Collection>', '</Production_Stockage_ECS_Collection><Source_Amont_Collection><Source_Amont>' +
     `${leaves({ Index: 1, Id_Fl_Amont: 2, Source_Amont_Air: 1, ...source })}</Source_Amont></Source_Amont_Collection>`)
 }

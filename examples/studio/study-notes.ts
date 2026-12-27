@@ -41,6 +41,8 @@ const read: Partial<Record<Code, string>> = {
     'Ventilation par extraction : débits, coefficient de dépassement de son avis technique (annexe III, tableau 58) et conduits.',
   AIR_INLETS: 'Entrées d’air : module total et coefficient en débit inverse (annexe III, éq. 141 et 146).',
   INERTIA: 'Inerties quotidienne, séquentielle et annuelle (annexe III, § 5.21.3.3).',
+  CEILING_FANS_READ:
+    'Brasseurs d’air réglés à la main : nombre, débit, puissance et part de la surface qu’ils couvrent (annexe III, § 8.32).',
   HOT_WATER_STORAGE: 'Stockage d’eau chaude : volume, coefficient de pertes et tuyaux dans le volume chauffé.',
   WATER_HEATERS_OF_HOMES:
     'Des chauffe-eau de plusieurs sortes, chacun pour ses logements. Chaque sorte est calculée avec ses robinets et ses tuyaux, et le bâtiment en a la somme.',
@@ -95,7 +97,7 @@ const read: Partial<Record<Code, string>> = {
   TANKS_OUTSIDE:
     'Les ballons communs sont hors du volume chauffé. Ni eux ni ce qui les chauffe ne réchauffent les logements : le DH n’en dépend pas (annexe III, § 9.14.3.2.6).',
   TANKS_OF_GROUPS:
-    'Des ballons d’eau chaude servent plusieurs groupes. Chaque groupe en a une part selon sa surface, avec sa propre eau chaude (annexe III, éq. 988 et 2362).',
+    'Des ballons d’eau chaude servent plusieurs groupes ou les deux zones. Chacun en a une part selon sa surface, avec sa propre eau chaude (annexe III, éq. 988 et 2362).',
   LOOP_OF_BUILDINGS:
     'La boucle d’eau chaude dessert plusieurs bâtiments, zones ou groupes. Celui-ci en a sa part selon la surface (annexe III, éq. 1737).',
   TANKS_AND_HOMES:
@@ -117,9 +119,11 @@ const read: Partial<Record<Code, string>> = {
   LEAKAGE_CLASS:
     'La classe d’étanchéité des conduits est lue dans l’ordre du tableau 59 de l’annexe III : 0 à 3 pour A, B, C et le défaut. Le fichier n’explique pas ses codes.',
   OVERRUN_LINE:
-    'Les bouches n’ont pas d’évaluation propre. Le code du coefficient de dépassement est lu dans l’ordre du tableau 58 de l’annexe III : 0 pour le défaut, 1,30, et 1 pour des bouches autoréglables certifiées, 1,15. Le fichier n’explique pas ses codes.',
+    'Des bouches n’ont pas d’évaluation propre. Si d’autres en ont une, chaque bouche garde son coefficient, pondéré par son débit. Le code du coefficient de dépassement est lu dans l’ordre du tableau 58 de l’annexe III : 0 pour le défaut, 1,30, et 1 pour des bouches autoréglables certifiées, 1,15. Le fichier n’explique pas ses codes.',
   PEAK_DURATION:
     'La durée du grand débit de ventilation n’est pas dans le fichier. Elle est de 14 h par semaine, le défaut du tableau 57 de l’annexe III.',
+  CEILING_FAN_CODES:
+    'Le fichier n’explique pas ses codes pour le réglage des brasseurs d’air et pour le statut de leur débit et de leur puissance. Ils sont lus à partir de 0, dans l’ordre du § 8.32 de l’annexe III : 0 pour un réglage à la main, et de 0 à 2 pour des valeurs certifiées, justifiées et déclarées. La hauteur des pièces concernées est la moyenne du groupe.',
   SHUTTER_SOLAR_FACTORS:
     'Le fichier donne un seul jeu de facteurs solaires pour une baie volet fermé. Il sert en hiver et en été.',
   CHARGE_EXCHANGER:
@@ -218,7 +222,7 @@ const lines: Record<string, ((study: OpenedStudy) => Line) | undefined> = {
     L('Entrées d’air des fenêtres', 'Air inlets'),
     L('non comptées dans le Bbio', 'not counted in Bbio')
   ],
-  CEILING_FANS: () => [L('Brasseurs d’air', 'Ceiling fans'), L('non comptés', 'not counted')],
+  CEILING_FANS: () => [L('Brasseurs d’air', 'Ceiling fans'), L('non comptés dans le Bbio', 'not counted in the Bbio')],
   DECIDUOUS_MASK: () => [L('Arbres devant le bâtiment', 'Trees before the building'), L('non comptés', 'not counted')],
   FAR_VERTICAL_MASK: () => [
     L('Bâtiment en face', 'Building opposite'),
@@ -258,7 +262,7 @@ const lines: Record<string, ((study: OpenedStudy) => Line) | undefined> = {
     L('sans effet sur le DH', 'no effect on DH')
   ],
   TANKS_OF_GROUPS: () => [
-    L('Ballons de plusieurs groupes', 'Tanks of several groups'),
+    L('Ballons de plusieurs groupes ou zones', 'Tanks of several groups or zones'),
     L('partagés selon la surface', 'shared by floor area')
   ],
   LOOP_OF_BUILDINGS: () => [
@@ -360,6 +364,13 @@ const lines: Record<string, ((study: OpenedStudy) => Line) | undefined> = {
   PEAK_DURATION: () => [
     L('Grand débit de ventilation', 'High ventilation airflow'),
     L('14 h par semaine, défaut de la méthode', '14 h a week, default of the method')
+  ],
+  CEILING_FAN_CODES: () => [
+    L('Brasseurs d’air', 'Ceiling fans'),
+    L(
+      'codes du fichier lus dans l’ordre du texte, hauteur moyenne des pièces',
+      'codes of the file read in the order of the text, mean height of the rooms'
+    )
   ],
   SHUTTER_SOLAR_FACTORS: () => [
     L('Soleil à travers un volet fermé', 'Sun through a closed shutter'),
@@ -482,6 +493,7 @@ const onlyCep = new Set<string>([
   'ZONES_SHARE_HEATERS',
   'SHARED_BOILER_READING',
   'HEATER_ORDER',
+  'CEILING_FAN_CODES',
   'SOLAR_PANEL_READING',
   'OUTDOOR_PLANT',
   'CAR_PARK_VENTILATION',
@@ -528,15 +540,15 @@ const why: Partial<Record<Code, () => Line>> = {
   ZONES_SHARE_GENERATION: () => [
     L('un équipement commun aux deux zones', 'equipment shared by both zones'),
     L(
-      'Un ballon, une chaudière ou une autre machine dans le volume chauffé sert les deux zones du bâtiment. Ses pertes dépendent des deux à la fois, et nous calculons chaque zone à part.',
-      'A tank, a boiler or another machine among the heated rooms serves both zones of the building. Its losses depend on both together, and we calculate each zone by itself.'
+      'Une chaudière, ou une autre machine qu’une pompe à chaleur avec un ballon, sert les deux zones du bâtiment dans le volume chauffé. Ses pertes dépendent des deux à la fois, et nous calculons chaque zone à part.',
+      'A boiler, or another machine than a heat pump with a tank, serves both zones of the building from among the heated rooms. Its losses depend on both together, and we calculate each zone by itself.'
     )
   ],
   ZONES_SHARE_PLANT: () => [
     L('une production commune aux deux zones', 'a plant shared by both zones'),
     L(
-      'Un ballon, une chaudière ou une pompe à chaleur sert les deux zones du bâtiment. Nous ne savons calculer que des chaudières gaz à condensation ou des pompes à chaleur sur air extérieur, hors du volume chauffé et avec un ballon.',
-      'A tank, a boiler or a heat pump serves both zones of the building. We can only calculate gas condensing boilers or heat pumps on outdoor air, outside the heated volume and with a tank.'
+      'Un ballon, une chaudière ou une pompe à chaleur sert les deux zones du bâtiment. Nous ne savons calculer que des chaudières gaz à condensation hors du volume chauffé, ou des pompes à chaleur sur air extérieur, avec un ballon.',
+      'A tank, a boiler or a heat pump serves both zones of the building. We can only calculate gas condensing boilers outside the heated volume, or heat pumps on outdoor air, with a tank.'
     )
   ],
   PROTECTION: () => [
@@ -557,7 +569,20 @@ const why: Partial<Record<Code, () => Line>> = {
       'We can calculate indoor units without ducts, all alike, which share no room with a heater. Those of the file are different, or values are missing or left at a default.'
     )
   ],
-  CEILING_FANS: () => [L('des brasseurs d’air', 'ceiling fans'), L('Des brasseurs d’air.', 'Ceiling fans.')],
+  CEILING_FANS: () => [
+    L('des brasseurs d’air non pris en charge', 'ceiling fans that are not supported'),
+    L(
+      'Nous ne savons calculer que des brasseurs d’air réglés à la main, pour le jour ou pour la nuit, sans climatisation et dans des pièces de moins de 3 m de haut. Ceux du fichier sont autres, couvrent trop de surface, ou une valeur manque.',
+      'We can only calculate ceiling fans worked by hand, for the day or for the night, without air conditioning and in rooms less than 3 m high. Those of the file are different, cover too much of the floor, or a value is missing.'
+    )
+  ],
+  FANS_BESIDE_HEATING: () => [
+    L('des brasseurs d’air avec ce chauffage', 'ceiling fans with this heating'),
+    L(
+      'Nous ne savons pas encore calculer des brasseurs d’air avec ce chauffage, par exemple un poêle.',
+      'We cannot calculate ceiling fans with this heating yet, for example a stove.'
+    )
+  ],
   UNRECOGNISED_CONTENT: () => [
     L('du contenu non reconnu', 'content that is not recognised'),
     L(
@@ -596,8 +621,8 @@ const why: Partial<Record<Code, () => Line>> = {
   OVERRUN_CODE: () => [
     L('le dépassement du débit de ventilation', 'the excess of the ventilation airflow'),
     L(
-      'Le coefficient de dépassement de la ventilation est absent ou contredit son code, ou il n’est pas de même nature dans tous les logements.',
-      'The overrun coefficient of the ventilation is missing or contradicts its code, or it is not of the same kind in all homes.'
+      'Le coefficient de dépassement de la ventilation est absent ou contredit son code, ou des bouches par défaut et des bouches autoréglables certifiées sont mêlées sans aucune bouche évaluée.',
+      'The overrun coefficient of the ventilation is missing or contradicts its code, or default and certified self-regulating outlets stand together without any outlet that has an evaluation.'
     )
   ],
   AIR_INLET_TYPE: () => [
