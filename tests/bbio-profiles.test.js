@@ -45,6 +45,23 @@ describe('the Bbio comparison', () => {
     expect(gains('OWN_HYPOTHESIS:BRIDGE_SUN')).toBeCloseTo(10 * 0.01 * 400, 10)
   })
 
+  it('lets air move between storeys from 3 m of zone height', async () => {
+    const storeys = 'hypotheses:air-between-storeys'
+    const pair = async height => {
+      const saved = bioclimaticDeclaration(prepare(exampleShell()))
+      saved.building.zones[0].infiltrationGeometry.hZone = height
+      const study = compileBioclimatic(saved, prepare(exampleShell()).climate)
+      const [published, compared] = await Promise.all([study, withBbioProfile(study, storeys)].map(each => bbioOf(each)))
+      expect(compared.bbio.detail.comparison.rules.map(rule => rule.id)).toEqual(['AIR_BETWEEN_STOREYS'])
+      return [published, compared].map(report => report.bbio.detail.components)
+    }
+    const [low, lowCompared] = await pair(2.9), [tall, tallCompared] = await pair(8)
+    expect(lowCompared).toEqual(low)
+    // Warm air leaves through the upper leaks and cold air enters below, so a tall zone needs more heat.
+    expect(tallCompared.heatingNeeds).toBeGreaterThan(tall.heatingNeeds)
+    expect(tallCompared.lightingNeeds).toBe(tall.lightingNeeds)
+  })
+
   it('is named with its result, its explanation and a comparison', async () => {
     const study = prepare(exampleShell())
     const published = await bbioOf(study), compared = await bbioOf(withBbioProfile(study, windows))
@@ -66,7 +83,7 @@ describe('the Bbio comparison', () => {
 
   it('refuses an unknown name, chosen or saved', () => {
     const study = prepare(exampleShell())
-    expect(() => withBbioProfile(study, 'windows')).toThrow(`Choose one of: published, ${windows}, ${bridges}, ${windows}+bridge-sun.`)
+    expect(() => withBbioProfile(study, 'windows')).toThrow(`Choose one of: published, ${windows}, ${bridges}, ${windows}+bridge-sun, hypotheses:air-between-storeys.`)
     const saved = bioclimaticDeclaration(study)
     saved.bbio.comparisonProfile = 'windows'
     expect(() => compileBioclimatic(saved, study.climate)).toThrow(/bbio\.comparisonProfile/)

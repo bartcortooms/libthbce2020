@@ -84,7 +84,7 @@ import { ModuleIntegrator } from './module-integrator.js';
 import { calculateEq361SurfaceLossFactor } from './annual-simulation.js';
 import { prepareResidentialDhHourlyControls } from './dh-hourly-controls.js';
 import { ceilingFanEligibleInMode, prepareDhCoolingContext, type DhInstalledCoolingService } from './dh-cooling-context.js';
-import { ALL_HYPOTHESES, type DhComparisonProfile } from './dh-comparison.js';
+import { ALL_HYPOTHESES, usesDhRule, type DhComparisonProfile } from './dh-comparison.js';
 import {
   type Length, type Celsius, type Kelvin, type Watts, celsius, kelvin, celsiusToKelvin, kelvinToCelsius, metersPerSecond, watts, wattsPerKelvin, wattHours,
 } from '../utils/units.js';
@@ -1282,7 +1282,8 @@ function runResidentialDhUnscoped<S extends DhExtractionStartupState, V extends 
     areaM2: group.area, nbHOccRef: controls.nbHOccRef, hourlyControls: controls.hourlyControls,
     runningMeanC: runningMeanByDay(weather.data.map<number>(row => row.temperature), 0) });
   const integrator = new ModuleIntegrator(building, weather, undefined, CalculationMode.TH_D, comfortProfile);
-  const geometry = prepareInfiltrationGeometry(building, input.windExposure).get(group.id);
+  const geometry = prepareInfiltrationGeometry(building, input.windExposure,
+    usesDhRule(comfortProfile, 'AIR_BETWEEN_STOREYS') ? 'OWN_HYPOTHESIS:AIR_BETWEEN_STOREYS' : undefined).get(group.id);
   if (!geometry) throw new Error('Annual DH requires its own group infiltration geometry.');
   let airInlets: ZoneAirflowInput['airInlets'];
   if (input.airInlets === 'NONE') airInlets = 'none';

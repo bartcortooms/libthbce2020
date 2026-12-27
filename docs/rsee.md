@@ -333,7 +333,7 @@ node benchmarks/rsee.js path/to/weather path/to/study.xml path/to/case-directory
 
 For ordinary houses without automatic shutters the two calculations are close. The importer and its defaults were not adjusted to that comparison. Four causes are isolated, and in each this library follows the printed text:
 
-- **A tall heated zone** loses less air here, because the text gives housing no air transfer between storeys ([#64](https://github.com/bartcortooms/libthbce2020/issues/64)).
+- **A tall heated zone** loses less air here, because the text gives housing no air transfer between storeys ([#64](https://github.com/bartcortooms/libthbce2020/issues/64)). [A comparison](comfort-comparison.md#the-same-for-bbio) shows how much.
 - **A pitched roof** lets more air through here, because the roof pressure column does not follow the slope ([#65](https://github.com/bartcortooms/libthbce2020/issues/65)). It is infiltration, not radiation.
 - **Thermal bridges without an orientation** receive less sun here, so cooling is lower ([#66](https://github.com/bartcortooms/libthbce2020/issues/66)).
 - **Windows stay shut outside the cooling season**, so cooling is higher in spring ([#67](https://github.com/bartcortooms/libthbce2020/issues/67)).

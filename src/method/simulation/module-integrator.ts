@@ -5,7 +5,7 @@ import { requireCollectiveDwellingAreaFraction } from '../core/internal-gains/co
 import type { EngineeringAssumptionReport, NodeTemperatures, SimulationResults } from './types.js';
 import type { BbioBayHour } from './bbio-hour.js';
 import { usesBbioRule, type BbioComparisonProfile } from './bbio-comparison.js';
-import { resolveDhCalculationBasis, calculateDhOpaqueSolarGainForBasis,
+import { resolveDhCalculationBasis, usesDhRule, calculateDhOpaqueSolarGainForBasis,
   type DhCalculationBasis, type DhComparisonProfile } from './dh-comparison.js';
 import {
   bureauxDaylitAreaRatio, bureauxLightingBaseWPerM2,
@@ -129,6 +129,7 @@ import {
 import { resolveSurventilationTraversant } from '../core/ventilation/surventilation-traversance.js';
 import {
   prepareInfiltrationGeometry,
+  type AirBetweenStoreys,
   solveGroupInfiltration,
   type GroupInfiltrationGeometry,
   type InfiltrationMechanicalTerms,
@@ -382,6 +383,11 @@ function daylightIlluminance(weather: WeatherHour, hour: number) {
   return { direct, diffuse };
 }
 
+/** The leaks of a comparison that lets air move between storeys. The published method has no such rule for homes. */
+function airHypothesis(bbio: BbioComparisonProfile | undefined, comfort: DhComparisonProfile | undefined): AirBetweenStoreys | undefined {
+  return usesBbioRule(bbio, 'AIR_BETWEEN_STOREYS') || usesDhRule(comfort, 'AIR_BETWEEN_STOREYS') ? 'OWN_HYPOTHESIS:AIR_BETWEEN_STOREYS' : undefined;
+}
+
 export class ModuleIntegrator {
   private solarCalculator: SolarCalculator;
   /** REQ-023: hour-independent §5.6 leakage description per group. */
@@ -557,7 +563,7 @@ export class ModuleIntegrator {
           '(actual hZone, winterTraversant and the active pressureHeightBand); ceiling height cannot supply h_moy.');
       }
     }
-    this.infiltrationGeometryByGroup = prepareInfiltrationGeometry(building, 'average');
+    this.infiltrationGeometryByGroup = prepareInfiltrationGeometry(building, 'average', airHypothesis(bbioProfile, comfortProfile));
     const permeabilityOwners = new Set(building.zones.flatMap(zone => zone.groups.map(group => group.id)));
     const unknownPermeabilityOwner = [...building.envelope.walls, ...building.envelope.windows, ...building.envelope.roofs]
       .some(component => !permeabilityOwners.has(component.groupId));
@@ -959,7 +965,7 @@ export class ModuleIntegrator {
       ? calculateDhThermalBridgeRadiationByGroup(
           ...bridgeArguments, dhClimate!.adaptiveComfortPeriod, this.recordBridgeAssumption,
           this.dhCalculationBasis.kind === 'OWN_HYPOTHESES' &&
-          this.dhCalculationBasis.rules.some(rule => rule.id === 'BRIDGE_HORIZONTAL_SUN')
+          usesDhRule(this.dhCalculationBasis.profile, 'BRIDGE_HORIZONTAL_SUN')
             ? 'OWN_HYPOTHESIS:BRIDGE_SUN' : undefined
         )
       : calculateThermalBridgeRadiationByGroup(...bridgeArguments, this.recordBridgeAssumption,
