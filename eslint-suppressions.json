@@ -499,11 +499,6 @@
       "count": 5
     }
   },
-  "src/method/simulation/bbio-needs.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/method/simulation/building-parts-bbio-preflight.ts": {
     "complexity": {
       "count": 2

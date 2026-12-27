@@ -18,7 +18,7 @@ import { child as outputChild, childrenOf as outputChildren, parseXml, sliceElem
 export type { RseeCoverage, RseeDifference, RseeDirection, RseeEffect, RseeNeed, RseeNote, RseeUnrecognised, RseeVerdict } from './rsee-account.js'
 
 export type RseeRefusal = 'NOT_A_STUDY' | 'UNSUPPORTED_VERSION' | 'CHOOSE_A_BUILDING' | 'NOT_A_HOUSE' | 'SEVERAL_ZONES' |
-  'SEVERAL_GROUPS' | 'UNSUPPORTED_ELEMENT' | 'INVALID_FILE'
+  'UNSUPPORTED_ELEMENT' | 'INVALID_FILE'
 
 /** The file cannot be imported. `code` is stable; `message` explains in English. */
 export class RseeImportError extends Error {
