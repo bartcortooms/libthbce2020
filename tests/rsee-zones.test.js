@@ -75,8 +75,9 @@ describe('two zones of flats in a study file', () => {
     expect(importRsee(results).report.fileResults).not.toHaveProperty('lossesWK')
   })
 
-  it('refuses two zones that air crosses in the same way, which are one zone in the text', () => {
-    expect(refusal(holding(second, second))).toMatchObject({ code: 'SEVERAL_ZONES', message: expect.stringMatching(/same Zone\/Is_Traversant/) })
+  it('refuses two zones that air crosses in the same way and that have another height', () => {
+    const higher = second.replace(/<Hauteur_Zone>[\d.]+</, '<Hauteur_Zone>9<')
+    expect(refusal(holding(second, higher))).toMatchObject({ code: 'SEVERAL_ZONES', message: expect.stringMatching(/same Zone\/Is_Traversant/) })
   })
 
   it('refuses flats that air crosses in winter and not in summer, in one zone or in two', () => {

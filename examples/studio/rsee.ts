@@ -54,6 +54,8 @@ const french: Record<string, ((building: Building) => string) | undefined> = {
   SITE: ({ location }) => `Département ${location.department}, donc zone climatique ${location.climateZone}.`,
   TWO_ZONES: () =>
     'Le bâtiment est décrit en deux zones. Le calcul Th-B donne à chacune ses températures, son air et ses saisons, car rien ne les relie (AMB-197). Le Bbio du bâtiment est la somme de leurs besoins sur toute la surface habitable.',
+  ZONES_JOINED: () =>
+    'Le fichier décrit deux zones que l’air traverse de la même façon. La méthode ne met des logements collectifs en deux zones que si l’air peut traverser l’une et pas l’autre en hiver (annexe III, p. 69 et 143). Elles sont donc calculées comme les groupes d’une seule zone, qui partagent leur air. Les résultats du fichier ne le font pas : un petit écart est attendu (AMB-235).',
   GROUP: ofZones(({ groups, ...zone }) =>
     groups
       .map(
