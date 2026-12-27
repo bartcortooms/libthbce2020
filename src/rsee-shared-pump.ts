@@ -38,21 +38,29 @@ function heaterOf(records: Records, generation: XmlNode): 'NONE' | XmlNode | und
   return found.length === 1 && heater.name === heaterName && numberOf(records, heater, 'Rdim') && records.number(heater, 'Id_Fou_Gen') === 1 && positive(records.number(heater, 'Pmax')) ? heater : undefined
 }
 
+/** The heat pump on outdoor air and the one sort of tank that it warms, when nothing else in the generation does. */
+function machineAndTank(records: Records, generation: XmlNode) {
+  const found = tanksOf(records, generation), [tank] = found, sources = childrenOf(records, tank, 'Source_Ballon_Base_Collection'), [machine] = sources
+  if (found.length !== 1 || !tank || sources.length !== 1 || !machine || !onOutdoorAir(records, generation, machine)) return undefined
+  // Hot water first, and the tank for hot water alone.
+  return records.number(generation, 'Type_Priorite') === 2 && records.number(tank, 'Id_Fou_Sto') === 3 ? { tank, machine } : undefined
+}
+
 /**
  * The heat pumps, when they and what stands behind them are all that heats the building and its water. A machine with a tank for each home is not
  * one of these (AMB-199). `homes` are those of the building, and `together` says that they stand in two zones.
  */
 export function sharedPumpOf(records: Records, homes: number, together: boolean): SharedPump | undefined {
-  const generation = generationBehind(records), found = tanksOf(records, generation), [tank] = found, sources = childrenOf(records, tank, 'Source_Ballon_Base_Collection'), [machine] = sources
-  if (!generation || found.length !== 1 || !tank || sources.length !== 1 || !machine || !onOutdoorAir(records, generation, machine)) return undefined
-  const second = secondOf(records, tank), heater = heaterOf(records, generation), tanks = numberOf(records, tank, 'nb_assembl'), machines = numberOf(records, machine, 'Rdim'), position = records.number(generation, 'Pos_Gen')
-  const boiler = typeof second === 'object' ? second : undefined, outside = position === 0
-  if (!second || !heater || !tanks || !machines || records.number(generation, 'Type_Priorite') !== 2 || records.number(tank, 'Id_Fou_Sto') !== 3 || (!outside && position !== 1)) return undefined
+  const generation = generationBehind(records), main = generation && machineAndTank(records, generation)
+  if (!generation || !main) return undefined
+  const { machine, tank } = main, second = secondOf(records, tank), heater = heaterOf(records, generation), tanks = numberOf(records, tank, 'nb_assembl'), machines = numberOf(records, machine, 'Rdim')
+  const position = records.number(generation, 'Pos_Gen'), boiler = typeof second === 'object' ? second : undefined, outside = position === 0
+  if (!second || !heater || !tanks || !machines || (!outside && position !== 1)) return undefined
   // Beside a boiler the calculation has no electric heater for the rooms. Among the rooms, DH would need the losses of the boiler (AMB-228).
-  if (boiler && (heater !== 'NONE' || !outside)) return undefined
-  if (!boiler && !outside && !together && machines === 1 && tanks === homes) return undefined
+  if (boiler) return heater === 'NONE' && outside ? { generation, machine, tank, count: machines * tanks, tanks, outside, boiler } : undefined
+  if (!outside && !together && machines === 1 && tanks === homes) return undefined
   // Each of the equal assemblies has its own machines (Eq. 1960).
-  return { generation, machine, tank, count: machines * tanks, tanks, outside, ...(boiler ? { boiler } : {}), ...(heater === 'NONE' ? {} : { heater }) }
+  return { generation, machine, tank, count: machines * tanks, tanks, outside, ...(heater === 'NONE' ? {} : { heater }) }
 }
 
 /** Both heaters of the rooms in their order. For equal numbers the heat pump, as the main heater of the tank, comes first (AMB-228). */
@@ -101,22 +109,30 @@ function kindOfTank(element: object | undefined, boiler: object | undefined) {
   return element ? { kind: 'INDIRECT_SHARED_HP_ECS_TANK_WITH_INTEGRATED_JOULE', productionType: 1, backup: element } : { kind: 'BASE_ONLY_INDIRECT_SHARED_HP_ECS_TANK', productionType: 0, backup: 'NONE' }
 }
 
+/** What the plant has beside its heaters: the space around it, its pipes and its loop. */
+function aroundOf(reading: Reading, { generation, tank, outside }: SharedPump, radiators: XmlNode) {
+  const pipes = sharedPipesOf(reading, radiators, generation), primaryNetwork = loopOf(reading), factor = outside ? factorOf(reading, generation) : 1
+  if (pipes === undefined || primaryNetwork === undefined || factor === undefined || !plainTank(reading.records, tank)) return void reading.blockers.add('SHARED_BOILER_VALUES')
+  return { pipes, primaryNetwork, position: outside ? { kind: 'OUTSIDE_HEATED_VOLUME', bufferThermalCoefficient: factor } : { kind: 'HEATED_VOLUME' } }
+}
+
 /** The plant with its tanks, pipes and loop as `system` of a heat pump, or undefined after naming what is missing. The pipes in the homes are those of the Th-D study. */
 export function sharedPumpForYear(reading: Reading, names: Names, shared: SharedPump, radiators: XmlNode, hotWater: HotWater) {
-  const { records, mapped, approximated, blockers, sharing } = reading, { generation, machine, tank, tanks, count, outside } = shared
+  const { mapped, approximated, sharing } = reading, { machine, tank, tanks, count } = shared
   const plantId = sharing?.generationId ?? names.id + '-generation', owner = { groupId: names.groupId, generationId: plantId }, ids = { ...owner, plantId }, generatorId = plantId + '-heat-pump'
   const heatPump = machineOf(reading, machine, { ...owner, generatorId }, count), control = tankControlOf(reading, tank, plantId, shared.boiler !== undefined)
-  const pipes = sharedPipesOf(reading, radiators, generation), primaryNetwork = loopOf(reading), factor = outside ? factorOf(reading, generation) : 1
-  if (pipes === undefined || primaryNetwork === undefined || factor === undefined || !plainTank(records, tank)) return void blockers.add('SHARED_BOILER_VALUES')
+  const around = aroundOf(reading, shared, radiators)
+  if (!around) return undefined
   const boilers = shared.boiler ? boilersOf(reading, shared, ids) : { boilerBackup: undefined, backup: undefined }, heaters = heatersOf(reading, shared, ids), { secondary, emitter } = hotWater.system
   // Without its hot water, Th-D has said why.
   if (!heatPump || !control || !boilers || !heaters || !secondary || !emitter) return undefined
+  const { pipes, primaryNetwork, position } = around
   mapped.add('SHARED_HEAT_PUMP', count)
   if (pipes !== 'NONE') mapped.add('SHARED_HEATING_PIPES')
   approximated.add('CHARGE_EXCHANGER')
   const homes = sharing?.homes ?? reading.homes, assemblyId = plantId + '-tank-assembly', { boilerBackup, backup } = boilers
   const storage = {
-    ...kindOfTank(control.element, backup), storageService: 'ECS_ONLY', position: outside ? { kind: 'OUTSIDE_HEATED_VOLUME', bufferThermalCoefficient: factor } : { kind: 'HEATED_VOLUME' },
+    ...kindOfTank(control.element, backup), storageService: 'ECS_ONLY', position,
     connection: 'LOWER_INDIRECT_CHARGE_EXCHANGER', maximumTemperature: control.maximumTemperature, ...wallsOf(hotWater.system.tank),
     chargeExchanger: { kind: 'SOURCE_CONVENTIONAL_6V', relativeHeight: control.relativeHeight }, controller: control.controller, assemblyId, tankId: plantId + '-tank', ...owner, generatorId
   }

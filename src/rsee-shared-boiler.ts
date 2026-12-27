@@ -26,7 +26,8 @@ export function sharedBoilerOf(records: Records): SharedBoiler | undefined {
   // Pos_Gen 0: outside the heated volume.
   const expected: readonly [XmlNode, string, number][] = [[generation, 'Pos_Gen', 0], [tank, 'Type_prod_stockage', 0], [tank, 'Id_Fou_Sto', 3]]
   if (!gasCondensing(records, record) || !expected.every(([node, name, value]) => records.number(node, name) === value)) return undefined
-  const count = records.number(record, 'Rdim')!
+  // Each of the equal assemblies of a tank has its own boilers (Eq. 1960, AMB-228).
+  const count = records.number(record, 'Rdim')! * (records.number(tank, 'nb_assembl') ?? 1)
   return { generation, record, tank, count }
 }
 
