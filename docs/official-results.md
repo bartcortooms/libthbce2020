@@ -16,13 +16,23 @@ The calculation of this library follows the published text. In some places the r
 | Light of halls and stairs in flats, Cep. §7.2, Eqs. 791–794, and Eq. 2510 | Counted as lighting: about 1.15 kWh for each m² and year | Not counted | High. The files print the light of car parks with the lifts. What they print as lighting leaves no room for halls and stairs in any block of flats we compared | None: it is a house |
 | Air between the storeys of a home, Cep. Eq. 138 | None, as for Bbio | The same as for Bbio | Medium. Heating comes closer in most studies and moves away in a few | None: it has one storey |
 | Tanks behind a hot water loop, Cep. §9.14, Eq. 1951 | What comes back from the loop mixes with the cold water before both enter the tank | Only the cold water enters. The heat that the loop loses counts as before | Medium. It explains the electricity for hot water in one block of flats, the only one with such a loop that we compared | None: it has no loop |
+| Heat pump on outdoor air with unknown performance, Cep. §8.23.3.3.1.3, Table 151 | At −7 °C, a machine below 100 kW has 0.50 of its COP at 7 °C. A larger one has 0.60 | 0.60 for a small machine too | Medium. It fits closely, for one machine in two sizes | None: it is electric. Only homes without measured values for their heat pump are concerned |
 | Ceiling fans, DH. §8.32.3.2.4, Eqs. 1646 and 1647 | They start at a higher temperature after hot days | The same temperature all summer | Medium. It fits well, in one building | DH 4 % lower, with one fan |
 
 The rules for windows and fans in DH look alike. In both, the comfort limit that rises after hot days seems to be used to count the discomfort and not to control the equipment.
 
 The effects are for the electric example house with the teaching climate. They do not add up exactly.
 
-[Validation](validation.md#known-differences-from-the-regulatory-engine) has the full list, with smaller differences and those where we see that results differ and do not know the rule, such as solar panels and small shared heat pumps.
+[Validation](validation.md#known-differences-from-the-regulatory-engine) has the full list, with smaller differences and those where we see that results differ and do not know the rule.
+
+### Solar panels
+
+Official results have about 1 to 2 % less electricity from panels than this library. Two rules together explain it to within about 0.3 % of the year, for each status of the values and with and without an effect of temperature. We offer no calculation with them, because Cep only counts the part that the building uses itself and hardly changes.
+
+| Subject | The text, and this library | What official results suggest | How sure |
+| --- | --- | --- | --- |
+| Efficiency of an inverter without a known curve. §12.4.3, case 1 | It rises in a straight line to 90 % at a load of 20 %, and stays there | It is read at the loads that the text lists for a measured curve (5, 10, 25, 50, 75 and 100 %), with straight lines between them. That gives less between 10 and 25 % of load | High |
+| Heat that the panel sends to the sky. §12.3.3.1, Eqs. 2369 and 2370 | It depends on the cosine of the tilt in degrees | As if the number of degrees were an angle in radians. The panels then cool less, and give less in warm hours | Medium. Every panel that we could compare has the same tilt |
 
 ## Calculate with these rules
 

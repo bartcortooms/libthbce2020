@@ -10,7 +10,8 @@
  * - A:23337 storage forces the cascade and « le sous-assemblage avec ballon(s) se placent en premier générateur
  *   invoqué »; A:22672 id_priorite_ch is an integer index, minimum 1.
  * - §8.17.3.5.6 (A:23132–23133; original JORF:27087–27088) leaves the heat and the consumption of the highest
- *   heating-priority generator out of the account during relaunch. AMB-081: not followed, since that heat warms the house.
+ *   heating-priority generator out of the account during relaunch. The backup rests then, and what it would give is asked again in
+ *   the next hour (AMB-081).
  * - ETAPE 4 (A:23810–23874): off-season « Les générateurs sont désactivés »; in season each generator of G_ch in
  *   ascending index order (« premier indicateur supérieur ») is called with R_pui_dispo = 1 − R_fonct_ecs and the
  *   remainder moves on (« Report de puissance »). ETAPE 5 Eq1034 (A:23877–23881): only « l'énergie restant à
@@ -213,6 +214,8 @@ export interface SharedHpJouleHeatingBackupHourRequest {
   readonly heatPumpRemainder: WattHours;
   /** Aut_ch^gen for this hour; the same flag that authorizes the heat pump's heating. */
   readonly heatingAuthorized: boolean;
+  /** `idrelance_ch` of the generation (Eq. 1005): the last heater of the cascade does not count then (p. 670, AMB-081). */
+  readonly restarting: boolean;
 }
 
 /**
@@ -225,15 +228,16 @@ export function calculateSharedHpJouleHeatingBackupHour(prepared: PreparedShared
   if (!prepared?.generator || prepared.generator.kind !== 'DIRECT_JOULE' || !request) {
     throw new Error(`${LABEL} hour requires a prepared backup and an explicit request.`);
   }
-  if (typeof request.heatingAuthorized !== 'boolean') {
-    throw new Error(`${LABEL} hour requires the explicit generation heating authorization.`);
+  if (typeof request.heatingAuthorized !== 'boolean' || typeof request.restarting !== 'boolean') {
+    throw new Error(`${LABEL} hour requires the explicit generation heating authorization and restart.`);
   }
   const remainder = request.heatPumpRemainder;
   if (!Number.isFinite(remainder) || remainder < 0) {
     throw new Error(`${LABEL} heat-pump remainder must be finite and nonnegative (Wh); received ${remainder}.`);
   }
   const generator = prepared.generator;
-  if (!request.heatingAuthorized) {
+  if (!request.heatingAuthorized || request.restarting) {
+    // ✅ P. 670: the backup rests while the heating restarts.
     // ✅ A:23818 « Hors saison de fonctionnement … Les générateurs sont désactivés pour le poste considéré ».
     // Not called: the kernel on a zero request only supplies the generator's source constants (Eqs1065/1070).
     const constants = calculateDirectJouleHour(generator, { generatorId: generator.generatorId,

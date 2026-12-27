@@ -1561,7 +1561,7 @@ function prepareDirectResidentialThCSequence(input: DirectFamilyThCConfiguration
       // REQ-093: each exclusively-heating generator owns a full hour; only the final remainder carries.
       const backupHour = heatingBackup === undefined || waterGeneration === undefined ? undefined
         : calculateSharedHpJouleHeatingBackupHour(heatingBackup, { endHour: hour,
-          heatPumpRemainder: waterGeneration.remainingEnergy, heatingAuthorized: effectiveHeating.authorized });
+          heatPumpRemainder: waterGeneration.remainingEnergy, heatingAuthorized: effectiveHeating.authorized, restarting: relaunch.active });
       const heatingCascade = backupHour === undefined || waterGeneration === undefined ? undefined : {
         generationId: waterGeneration.generationId, groupId: group.id, endHour: hour,
         requestedEnergy: waterGeneration.requestedEnergy,
