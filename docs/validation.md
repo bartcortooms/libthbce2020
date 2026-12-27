@@ -124,6 +124,8 @@ Equation 138 gives homes no air transfer between storeys, however tall the zone.
 - **DH** hardly changes. With the two rules for the sun, adding this one brings about as many values closer as it moves away.
 - **Cep** gets a little worse on average in a trial outside the library. Two differences partly cancel out in the studies compared. Our heating is a little low by Eq. 138, by 1 to 7 % in the year of the equipment. And we count the light of halls and stairs in flats, about 1.15 kWh of electricity per m² and year, as the text prescribes (Eqs. 791, 792 and 2510). The files print none, in nine blocks of flats of three studies. So a close Cep does not show that each use is right.
 
+Seven more files came later, of five projects that did not help to find this hypothesis. As published, heating is 4 to 13 % lower here. With the hypothesis it is within 2 % in all seven. The Bbio is then within 2.2 % in six. In the seventh it is 4 % higher, because the cooling need is too high here.
+
 The calculation stays as published, because the text is explicit.
 
 ## Summer comfort
@@ -140,9 +142,17 @@ We compared 27 values of DH, from 12 studies, with their files on 27 December 20
 
 Eight more values belong to a row of houses in four thermal groups, in two editions of one file. They were not used to find the rules for windows. As published all eight are 5 to 9 % higher here. With the two rules for the sun four are within 3 %, and with those for windows too all eight are within 2 %.
 
-Two flats in one zone, from a study that none of these rules were found with, give two more values. As published they are 20 and 30 % higher here. With the two rules for the sun they are 2 and 5 % lower, and with those for windows too they are within 3 %.
+Two later projects did not help to find any of these rules. They give four more values: two flats in one zone, and two editions of a block of flats.
 
-Two of the other four are the buildings of the study with automatic Venetian blinds. In several of these studies the settings of the automatic shutters are assumed.
+| Calculation | Two flats | Block of flats, two editions |
+| --- | --- | --- |
+| Published | 20 and 30 % higher here | 11 % higher in both |
+| With the two rules for the sun | 2 and 5 % lower | within 1 % in both |
+| With those and the two for windows | within 3 % in both | 3 and 6 % higher |
+
+So the rules for the sun hold in these files as well. The rules for windows bring the two flats closer and move the block of flats away, so they are less certain than the table above suggests.
+
+Of the 27 values, four stay further than 5 % from their file with all four rules. Two of them are the buildings of the study with automatic Venetian blinds. In several of these studies the settings of the automatic shutters are assumed.
 
 **In real studies two rules explain the difference in DH.** The DH of 29 results in six development studies, houses and flats, was compared with the one in their files. As published, it is 3 to 19 % higher here in four studies, within 3 % in one and 5 to 7 % lower in one. With the [hypotheses](comfort-comparison.md) for the sun on walls and thermal bridges together (`hypotheses:opaque-sun+bridge-sun`), all 29 are within 7 % and 20 within 2 %. The first rule lowers DH in every house. The second raises it, and applies only to bridges that a file describes without an orientation. Automatic shutters of the houses use assumed settings.
 
