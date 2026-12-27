@@ -2289,10 +2289,23 @@ describe('What a study asks and what stops its figures', () => {
     expect(figures(study)).toEqual(['ready', 'blocked', 'blocked'])
     expect(flatsOf(declaration)).toBe(5)
     expect(studySize(study)).toMatch(/^250 m², 5 logements, zone/)
-    expect(inBoth(() => reasonsFor(study, 'dh')[0].long)).toEqual([
-      expect.stringMatching(/en deux zones/),
-      expect.stringMatching(/as two zones/)
-    ])
+    // Its parts have no equipment in this file, which is said as of any other building.
+    expect(reasonsFor(study, 'dh').length).toBeGreaterThan(0)
+    expect(reasonsFor(study, 'dh').some(({ long }) => /zones/.test(long))).toBe(false)
+    // An earlier version of the page kept such a study without its parts.
+    expect(
+      inBoth(
+        () =>
+          reasonsFor(
+            {
+              ...study,
+              parts: undefined,
+              equipment: { ...study.equipment, blocked: { dh: [{ code: 'TWO_ZONES' }], cep: [] } }
+            },
+            'dh'
+          )[0].long
+      )
+    ).toEqual([expect.stringMatching(/Ouvrez de nouveau son fichier/), expect.stringMatching(/Open its file again/)])
     const { hours } = await simulate(compileBioclimatic(declaration, teachingClimate(siteOf(declaration))), {
         indicators: ['bbio'],
         hours: 'all'

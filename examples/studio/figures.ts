@@ -90,6 +90,14 @@ export function figuresOf(report: AnnualReport | EarlyReport): Figures {
     }
   return { values, limits, over }
 }
+/** The same of a year that was calculated. A building in two parts has the DH of each beside the highest. */
+export const figuresOfRun = ({ report, parts, whole }: Pick<Run, 'report' | 'parts' | 'whole'>): Figures =>
+  whole
+    ? figuresOfRun(whole)
+    : {
+        ...figuresOf(report),
+        ...(parts ? { dhOf: parts.map(part => (computed(part?.report.dh) ? part.report.dh.value : undefined)) } : {})
+      }
 /** Which ceilings judge a house, and which of them it is above. */
 export function verdict(item: Figures) {
   const judged = ([...mains, 'cepNr'] as const).filter(key => item.limits[key] !== undefined)

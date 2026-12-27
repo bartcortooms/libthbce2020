@@ -9,23 +9,29 @@ import {
   withComfortProfile
 } from '../dist/index.js'
 import { prepare } from './studio/compile.ts'
+import { isTwoParts } from './studio/two-parts.ts'
+import { yearOfParts } from './studio/two-parts-year.ts'
 import { curvesOf } from './studio/curves.ts'
-import { figuresOf, indicators } from './studio/figures.ts'
+import { figuresOf, figuresOfRun, indicators, mains } from './studio/figures.ts'
 import { makeUpOf } from './studio/make-up.ts'
 import { legal } from './studio/tools.ts'
-import type { Climate, ClimateInput, ClimateCsv, ClimateLocation, HourlyResults } from '../dist/index.js'
-import type { HourRecord, Order, Series, WorkerInput } from './studio/types.ts'
+import type { Climate, ClimateInput, ClimateCsv, ClimateLocation, HourlyResults, Progress } from '../dist/index.js'
+import type { Curves, Figures, HourRecord, Order, Part, Run, Series, WorkerInput } from './studio/types.ts'
 
 /** The page speaks of legal days, the library counts in UTC. */
 const legalDays = Array.from({ length: 8760 }, (_, hour) => legal(hour)[0])
 
 // The full devices and heat balances stay here and are served one UTC day at a time.
 let hours: HourlyResults | undefined
+/** The summer of each part of a building in two parts. */
+let summers: Awaited<ReturnType<typeof yearOfParts>>['summers'] = []
 
-function observe(hour: number): HourRecord {
-  const bbio = hours!.bbio[hour],
-    comfort = hours!.comfort[hour],
-    energy = hours!.energy[hour]
+function observe(hour: number, part?: Part): HourRecord {
+  const own: Pick<HourlyResults, 'bbio' | 'comfort' | 'energy'> =
+      part === undefined ? hours! : { bbio: [], comfort: summers[part] ?? [], energy: [] },
+    bbio = own.bbio[hour],
+    comfort = own.comfort[hour],
+    energy = own.energy[hour]
   return {
     hour,
     bbio,
@@ -53,19 +59,41 @@ const assume = (study: ReturnType<typeof prepare>, fig: 'bbio' | 'dh' | undefine
       ? withComfortProfile(study, 'hypotheses:opaque-sun+bridge-sun')
       : study
 
+type Made = Pick<Run, 'shell' | 'report' | 'curves' | 'parts'>
+/** The year goes to the page. Its curves are handed over and not copied. */
+const send = (run: number, year: Made) =>
+  self.postMessage(
+    { type: 'result', run, ...year },
+    // `self` is typed as a window. In a worker the second argument is the list of what is handed over.
+    [year.curves, ...(year.parts ?? []).map(part => part?.curves ?? {})].flatMap(curves =>
+      Object.values(curves as Curves).flatMap(mode =>
+        Object.values(mode as Record<string, Series>).map(values => values.buffer)
+      )
+    ) as WindowPostMessageOptions
+  )
+
 self.onmessage = async ({ data }: MessageEvent<Order>) => {
   try {
     if (data.type === 'day') {
       const day = data.day
       if (!Number.isInteger(day) || day < 0 || day > 364 || !hours) throw new RangeError('Select a completed day.')
       const rows = []
-      for (let hour = day * 24; hour < day * 24 + 24; hour++) rows.push(observe(hour))
-      self.postMessage({ type: 'day', day, run: data.run, rows })
+      for (let hour = day * 24; hour < day * 24 + 24; hour++) rows.push(observe(hour, data.part))
+      self.postMessage({ type: 'day', day, part: data.part, run: data.run, rows })
       return
     }
     if (data.type === 'probe') {
       // An annual run of a candidate change: figures and ceilings only, no hourly records.
       const climate = await climateFor(siteOf(data.house), data.thBC, data.thD)
+      if (isTwoParts(data.house)) {
+        const { report, parts } = await yearOfParts(data.house, climate, {
+            figs: data.fig ? [data.fig] : mains,
+            assume: study => assume(study, data.assumed)
+          }),
+          figures = figuresOfRun({ report, parts })
+        self.postMessage({ type: 'probe', figures: data.parts ? { ...figures, makeUp: makeUpOf(report) } : figures })
+        return
+      }
       const study = assume(prepare(data.house, climate), data.assumed)
       const report = await simulate(study, data.fig ? { indicators: indicators[data.fig] } : {})
       self.postMessage({
@@ -77,27 +105,30 @@ self.onmessage = async ({ data }: MessageEvent<Order>) => {
     if (data.type !== 'run') throw new TypeError('Expected a run, a day or a probe request.')
     const { house, thBC, thD } = data
     const climate = await climateFor(siteOf(house), thBC, thD)
+    const early = (figures: Figures) => self.postMessage({ type: 'early', run: data.run, figures }),
+      onProgress = (progress: Progress) => self.postMessage({ type: 'progress', run: data.run, ...progress })
+    if (isTwoParts(house)) {
+      const year = await yearOfParts(house, climate, {
+        figs: mains,
+        days: legalDays,
+        progress: onProgress,
+        early: report => early(figuresOf(report))
+      })
+      hours = year.hours
+      summers = year.summers
+      return send(data.run, { shell: false, report: year.report, curves: curvesOf(hours!), parts: year.parts })
+    }
     const study = prepare(house, climate)
     const { hours: rows, ...report } = await simulate(study, {
       hours: 'all',
       heatBudget: true,
       heatBudgetDays: legalDays,
-      onIndicator(early) {
-        self.postMessage({ type: 'early', run: data.run, figures: figuresOf(early) })
-      },
-      onProgress(progress) {
-        self.postMessage({ type: 'progress', run: data.run, ...progress })
-      }
+      onIndicator: report => early(figuresOf(report)),
+      onProgress
     })
     hours = rows
-    const curves = curvesOf(rows)
-    self.postMessage(
-      { type: 'result', run: data.run, shell: study.kind === 'bioclimatic', report, curves },
-      // `self` is typed as a window. In a worker the second argument is the list of what is handed over.
-      Object.values(curves).flatMap(mode =>
-        Object.values(mode as Record<string, Series>).map(values => values.buffer)
-      ) as WindowPostMessageOptions
-    )
+    summers = []
+    send(data.run, { shell: study.kind === 'bioclimatic', report, curves: curvesOf(rows) })
   } catch (error) {
     self.postMessage({
       type: 'error',

@@ -4,7 +4,7 @@ import { isShell } from '../../dist/index.js'
 import { createWorker } from '../studio-worker-factory.ts'
 import { isExpanded } from './compile.ts'
 import { declare, siteOfDeclaration } from './model.ts'
-import { figuresOf } from './figures.ts'
+import { figuresOfRun } from './figures.ts'
 import { makeUpOf } from './make-up.ts'
 import { remember } from './results.ts'
 import { spareWorkers } from './screen.ts'
@@ -12,7 +12,17 @@ import { L } from './i18n.ts'
 import { openYears } from './weather.ts'
 import { plainCsv, sourceOf } from './weather-file.ts'
 import { whole } from './whole.ts'
-import type { Answer, Figure, HourRecord, Inputs, Request, Run, Site, WeatherFiles } from './types.ts'
+import type {
+  Answer,
+  Figure,
+  HourRecord,
+  Inputs,
+  Part as BuildingPart,
+  Request,
+  Run,
+  Site,
+  WeatherFiles
+} from './types.ts'
 import type { DesignInput, Progress } from '../../dist/index.js'
 
 /** What the page is told of a calculation, besides its result. */
@@ -53,8 +63,10 @@ let worker: Worker | undefined,
   held: Run | undefined,
   job: Job | undefined,
   wanted: Wanted | undefined
-const days = new Map<number, HourRecord[]>(),
-  pending = new Set<number>()
+/** By day and, where a building has two parts, by the part that they are of. */
+const days = new Map<string, HourRecord[]>(),
+  pending = new Set<string>(),
+  keyOf = (day: number, part: BuildingPart | undefined) => day + '.' + (part ?? '')
 // Years stay in memory, so going back to one is immediate. Each takes some 3 MB. The first is the one looked at last.
 const recent: { name: string; run: Run }[] = []
 const most = () => (spareWorkers() > 1 ? 20 : 10)
@@ -130,10 +142,10 @@ function engine(): Worker {
       job = undefined
       if (silent) held = target
       else {
-        held = { ...made, shell: data.shell, report: data.report, curves: data.curves }
+        held = { ...made, shell: data.shell, report: data.report, curves: data.curves, parts: data.parts }
         const name = nameOf(held.inputs)
         if (name) put(name, held)
-        remember(held.inputs, { ...figuresOf(held.report), makeUp: makeUpOf(held.report) }, held.files)
+        remember(held.inputs, { ...figuresOfRun(held), makeUp: makeUpOf(held.report) }, held.files)
       }
       days.clear()
       pending.clear()
@@ -142,8 +154,9 @@ function engine(): Worker {
       order.then(held!)
     }
     if (data.type === 'day') {
-      pending.delete(data.day)
-      days.set(data.day, data.rows)
+      const key = keyOf(data.day, data.part)
+      pending.delete(key)
+      days.set(key, data.rows)
       tell.day()
     }
   }
@@ -229,13 +242,15 @@ export async function compute(inputs: Inputs, files: WeatherFiles, then: (run: R
 
 // ---- The full record of one hour, fetched by day
 export const recordAt = (run: Run | undefined, hour: number) =>
-  held && held === run ? days.get(Math.floor(hour / 24))?.[hour % 24] : undefined
+  run && held === (run.whole ?? run) ? days.get(keyOf(Math.floor(hour / 24), run.part))?.[hour % 24] : undefined
 export function fetchDay(run: Run, day: number) {
   if (job) return
-  if (held !== run) return hold(run)
-  if (days.has(day) || pending.has(day)) return
-  pending.add(day)
-  engine().postMessage({ type: 'day', day, run: number })
+  const { whole: year = run, part } = run,
+    key = keyOf(day, part)
+  if (held !== year) return hold(year)
+  if (days.has(key) || pending.has(key)) return
+  pending.add(key)
+  engine().postMessage({ type: 'day', day, part, run: number })
 }
 /** Another house was calculated since: this one runs again, unseen, for the sake of its records. */
 async function hold(run: Run) {
