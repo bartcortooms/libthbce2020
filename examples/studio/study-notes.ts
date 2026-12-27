@@ -69,6 +69,8 @@ const read: Partial<Record<Code, string>> = {
     'Chauffe-eau thermodynamique sur air extérieur ou extrait : performance, limites et auxiliaires (annexe III, § 8.23).',
   HEATING_BACKUP: 'Appoint électrique du chauffage, après la pompe à chaleur (annexe III, § 8.18).',
   TANK: 'Stockage d’eau chaude : thermostat, heures de fonctionnement et résistance électrique s’il en a une (annexe III, § 9.14).',
+  SOLAR_PANELS:
+    'Panneaux solaires du bâtiment et leurs onduleurs : nombre, puissance, effet de la température, inclinaison et orientation. Leur électricité va à tous les logements du bâtiment (annexe III, chapitre 12).',
   LIFTS:
     'Les ascenseurs du bâtiment : type, charge, vitesse, course, étages, équilibrage et veille. Leur électricité compte dans le Cep (annexe III, § 10.1).',
   CAR_PARK:
@@ -278,6 +280,10 @@ const lines: Record<string, ((study: OpenedStudy) => Line) | undefined> = {
     L('Rendements des chaudières communes', 'Efficiencies of the shared boilers'),
     L('divisés par 1,11 pour compter toute l’énergie du gaz', 'divided by 1.11 to count all the energy of the gas')
   ],
+  SOLAR_PANEL_READING: () => [
+    L('Codes des panneaux solaires', 'Codes of the solar panels'),
+    L('lus dans l’ordre de la méthode', 'read in the order of the method')
+  ],
   OUTDOOR_PLANT: () => [
     L('Chaudières ou tuyaux hors du volume chauffé', 'Boilers or pipes outside the heated volume'),
     L(
@@ -464,6 +470,7 @@ const onlyCep = new Set<string>([
   'HEATERS_JOINED',
   'ZONES_SHARE_HEATERS',
   'SHARED_BOILER_READING',
+  'SOLAR_PANEL_READING',
   'OUTDOOR_PLANT',
   'CAR_PARK_VENTILATION',
   'CAR_PARK_DETECTION',
@@ -691,8 +698,15 @@ const why: Partial<Record<Code, () => Line>> = {
   ELECTRICITY_PRODUCTION: () => [
     L('la production d’électricité', 'the production of electricity'),
     L(
-      'Des panneaux solaires ou une autre production sur place, que nous ne lisons pas encore dans une étude.',
-      'Solar panels or another local production, which we do not read from a study yet.'
+      'Des panneaux solaires communs à plusieurs bâtiments, ou ceux d’une rangée de maisons. Nous ne savons pas encore partager leur production.',
+      'Solar panels that several buildings share, or those of a row of houses. We cannot share out what they make yet.'
+    )
+  ],
+  SOLAR_PANEL_VALUES: () => [
+    L('les panneaux solaires', 'the solar panels'),
+    L(
+      'Une valeur des panneaux ou de leur onduleur manque dans le fichier, ou est donnée sous une forme que nous ne lisons pas.',
+      'A value of the panels or of their inverter is missing in the file, or given in a form that we do not read.'
     )
   ],
   SHARED_SERVICES: () => [

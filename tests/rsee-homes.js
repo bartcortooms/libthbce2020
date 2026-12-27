@@ -222,3 +222,11 @@ export function flatsInTwoParts({ dh = [[1046, 1250], [1186, 1250]], change = [t
 export const automatic = xml => replaced(xml, /<Choix_PM_GPM>2</g, '<Choix_PM_GPM>1<')
 /** The file says nothing of how the air of a zone is extracted: its summer cannot be calculated. */
 export const unventilated = xml => replaced(xml, /<Bouche_Conduit>.*?<\/Bouche_Conduit>/gs, '')
+
+/** Solar panels on the building: 40 of 400 W behind one inverter of 12 kW. `more` are other inverters. */
+export function withPanels(xml, { inverter = {}, panel = {}, inside = '', more = '' } = {}) {
+  const collection = `<PV_install_Collection><PV_install><Index>1</Index><Onduleur_PV_Collection><Onduleur_PV>${leaves({ Index: 1, Type_CourbeRend: 1, n_EU: 0.97, ValeurRefCourbe: '0 0 0 0 0 0 0', Valeur_Declaree_Defaut_Pac_Onduleur: 1, Pac_Onduleur: 12000, ...inverter })}` +
+    `<Capteur_PV_Collection><Capteur_PV>${leaves({ Index: 1, Nb_capteurs_PV: 40, Type_Techno_Capteur: 0, Valeur_Declaree_Defaut: 1, Pc: 400, Mu: 0.0035, NOCT: 45, Type_Confinement: 0, Alpha: 90, Beta: 10, S: 1.9, ...panel })}` +
+    `<Masque_Collection>${inside}</Masque_Collection></Capteur_PV></Capteur_PV_Collection></Onduleur_PV>${more}</Onduleur_PV_Collection></PV_install></PV_install_Collection>`
+  return replaced(xml, '</Batiment>', collection + '</Batiment>')
+}
