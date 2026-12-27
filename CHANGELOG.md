@@ -84,7 +84,7 @@ In the Atelier:
 - **Houses that were removed** stand at the end of the list for 30 days and can be put back. No house leaves the list by itself any more.
 - Opening the form for a new house and leaving it without an answer makes no house.
 - The list only says that a house is kept in the browser when it is. Else the house says so itself, and **Save** begins with the file.
-- When a house is open in two tabs, each keeps the variants that the other added. A change made in the other tab is announced, with the way back.
+- When a house is open in two tabs, each keeps the variants that the other added. A change made in the other tab is announced, with the way back. What a tab has on screen stays its own: two tabs that look at two variants no longer write over each other, and a change in no variant is not taken away by the other tab.
 - **Atelier:** several hourly series can stand under each other over the same year. The buttons for them are above the year now. Point at an hour and it is marked in every band, with all values together.
 
 ## 0.9.0
