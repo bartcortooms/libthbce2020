@@ -72,6 +72,11 @@ function usable(declaration: StudyDeclaration | undefined) {
     return
   }
 }
+/** The envelope that every figure rests on. A value that only the calculation refuses is told before the study opens. */
+function calculable(last: OpenedStudy['last']) {
+  prepare(last.declaration, teachingClimate(siteOf(last.declaration)))
+  return last
+}
 const refused: RseeEnergyNote = {
   code: 'EQUIPMENT_VALUES',
   message: 'Equipment values which this library refuses together.'
@@ -115,7 +120,7 @@ export function readHouse(
       ...(settings ? { automaticProtection: settings } : {}),
       ...(permit ? { permitDepositDate: permit } : {})
     },
-    last = importRsee(text, options),
+    last = calculable(importRsee(text, options)),
     equipment = equipmentOf(text, position, importRseeEnergy(text, options)),
     study = { text, buildings, position, last, equipment, answer, json: jsonOf({ last, equipment }) },
     automatic = shuttersOf(last)

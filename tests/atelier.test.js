@@ -2054,6 +2054,16 @@ describe('What a study asks and what stops its figures', () => {
     expect(study.json).toContain('"scenario"')
     expect(() => prepare(JSON.parse(study.json), teachingClimate(siteOf(JSON.parse(study.json))))).not.toThrow()
   })
+  it('says why a study does not open when its windows air over more than 15 m, and never calls it ready', async () => {
+    const height = metres => whole.replace(/<Httf>[\d.]+</, `<Httf>${metres}<`)
+    expect(figures(opened(height(15)))).toEqual(['ready', 'ready', 'ready'])
+    expect(inspectRsee(height(15.5)).buildings[0]).toMatchObject({ importable: false, refusal: { code: 'UNSUPPORTED_ELEMENT' } })
+    expect(() => opened(height(15.5))).toThrow(/Httf/)
+    for (const [language, words] of [['en', /it goes from 0 to 15 m/], ['fr', /elle va de 0 à 15 m/]]) {
+      setLanguage(language)
+      await expect(openStudy(height(15.5), () => {})).rejects.toThrow(words)
+    }
+  })
   it('asks for the settings of automatic shutters, and counts on them only once they are given', () => {
     const xml = whole.replace('<Choix_PM_GPM>2<', '<Choix_PM_GPM>1<'),
       before = opened(xml)

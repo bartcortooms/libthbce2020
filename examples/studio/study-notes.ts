@@ -95,6 +95,8 @@ const read: Partial<Record<Code, string>> = {
     'La température la plus basse de l’air extrait après le chauffe-eau est reprise telle quelle, même à 0 °C. Des conduits pour lesquels le fichier ne nomme pas de local non chauffé passent dehors.',
   VENTILATION_OF_MEAN_HOME:
     'Plusieurs caissons de ventilation, ou des réseaux qui diffèrent. Chaque logement reçoit la moyenne de leurs débits, de leurs fuites et de la puissance des ventilateurs. Ces valeurs sont les mêmes à chaque heure : les résultats sont donc ceux du bâtiment (annexe III, § 6.2 et 6.5).',
+  ANNUAL_INERTIA_CODE:
+    'Le fichier a pour l’inertie annuelle un code que l’annexe III (p. 313) ne connaît pas. Sa capacité est celle de l’inertie séquentielle, que le défaut reprend aussi : les deux lectures donnent la même valeur.',
   LEAKAGE_CLASS:
     'La classe d’étanchéité des conduits est lue dans l’ordre du tableau 59 de l’annexe III : 0 à 3 pour A, B, C et le défaut. Le fichier n’explique pas ses codes.',
   OVERRUN_LINE:
@@ -262,6 +264,10 @@ const lines: Record<string, ((study: OpenedStudy) => Line) | undefined> = {
   VENTILATION_OF_MEAN_HOME: () => [
     L('Ventilations différentes', 'Different ventilation units'),
     L('moyenne de tous les logements', 'mean of all homes')
+  ],
+  ANNUAL_INERTIA_CODE: () => [
+    L('Inertie annuelle', 'Annual inertia'),
+    L('même capacité que l’inertie séquentielle', 'same capacity as the sequential inertia')
   ],
   LEAKAGE_CLASS: () => [
     L('Étanchéité des conduits de ventilation', 'Airtightness of the ventilation ducts'),
@@ -489,8 +495,8 @@ const why: Partial<Record<Code, () => Line>> = {
   INERTIA_VALUES: () => [
     L('l’inertie séquentielle ou annuelle', 'the sequential or annual inertia'),
     L(
-      'L’inertie séquentielle ou annuelle est absente, ou sa surface d’échange est nulle.',
-      'The sequential or annual inertia is missing, or its exchange area is zero.'
+      'L’inertie séquentielle ou annuelle est absente, sa surface d’échange est nulle, ou son code n’existe pas dans la méthode.',
+      'The sequential or annual inertia is missing, its exchange area is zero, or the method does not know its code.'
     )
   ],
   HOT_WATER_SYSTEM: () => [
@@ -543,8 +549,8 @@ const why: Partial<Record<Code, () => Line>> = {
   HEATING_CIRCUIT: () => [
     L('le circuit de chauffage', 'the heating circuit'),
     L(
-      'Le circuit de chauffage dessert plusieurs groupes, ou ses valeurs manquent ou se contredisent.',
-      'The heating circuit serves several groups, or its values are missing or contradict each other.'
+      'Le circuit de chauffage dessert plusieurs groupes, ses valeurs manquent ou se contredisent, ou des logements de tailles différentes ont chacun un débit minimal.',
+      'The heating circuit serves several groups, its values are missing or contradict each other, or homes of different sizes each have a minimum flow.'
     )
   ],
   HEATING_PROGRAMME: () => [

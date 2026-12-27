@@ -227,6 +227,16 @@ const byMessage: [test: RegExp, words: Refusal][] = [
     ]
   ],
   [
+    /Groupe\/Httf/,
+    () => [
+      L('hauteur d’aération hors limites', 'airing height out of range'),
+      L(
+        'Le fichier donne pour l’aération par les fenêtres une hauteur que la méthode n’admet pas : elle va de 0 à 15 m, du bas de l’ouverture la plus basse au haut de la plus haute.',
+        'The file gives a height for airing through the windows that the method does not allow: it goes from 0 to 15 m, from the bottom of the lowest opening to the top of the highest.'
+      )
+    ]
+  ],
+  [
     /Espace_Tampon_Solarise/,
     () => [
       L('véranda ou autre espace vitré non chauffé', 'veranda or other glazed unheated space'),
