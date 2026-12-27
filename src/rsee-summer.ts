@@ -64,7 +64,7 @@ const wording = {
   VENTILATION_UNITS: 'Several ventilation units or outlets in one home. The evaluation of a humidity-controlled system does not say how to add another (AMB-155).',
   VENTILATION_VALUES: 'Ventilation airflows, fan powers or ducts which are missing or contradict each other.',
   OVERRUN_CODE: 'The overrun coefficient of the ventilation is given by a code whose meaning is not established.',
-  AIR_INLET_TYPE: 'Air inlets other than fixed ones, or several with different reverse-flow coefficients.',
+  AIR_INLET_TYPE: 'Air inlets that are neither fixed nor self-regulating, whose values are missing or give a flow that falls with the pressure, or several that differ in more than their modules.',
   INERTIA_VALUES: 'Sequential or annual inertia which is missing, or stores heat through an exchange area of zero.',
   HOT_WATER_SYSTEM: 'Hot water which does not come from heat-pump tanks in the heated volume, alone or with an electric element, each with its own taps, or from one gas condensing boiler there which also heats the home and has no tank.',
   BOILER_VALUES: 'Powers, efficiencies, losses or auxiliaries of the gas boiler which are missing or in a form which is not carried.',
@@ -166,18 +166,33 @@ function ductsOf({ records, shab, flats }: Reading, mouth: XmlNode, part: number
 
 const usageOf = ({ flats }: Reading) => flats ? 'COLLECTIVE_HOUSING' : 'INDIVIDUAL_HOUSE'
 
+/** Annexe III Table 21: a fixed inlet has a module M. A self-regulating one has M up to ΔP1 and M′ above ΔP2 (AMB-200). */
+function inletLawOf(records: Records, inlet: XmlNode) {
+  const type = records.number(inlet, 'Type_entree_air'), reverseFlowFactor = records.amount(inlet, 'R_f'), module = records.amount(inlet, type === 1 ? 'Module_1' : 'Module')
+  if (reverseFlowFactor === undefined || reverseFlowFactor > 1 || module === undefined) return undefined
+  if (type === 0) return { kind: 'fixed-exterior' as const, module, reverseFlowFactor }
+  const highPressureModule = records.amount(inlet, 'Module_2'), lowerThresholdPa = records.amount(inlet, 'Delta_P1_AR'), upperThresholdPa = records.amount(inlet, 'Delta_P2_AR')
+  // The curve may not go down (p. 148).
+  if (type !== 1 || !highPressureModule || lowerThresholdPa === undefined || upperThresholdPa === undefined || upperThresholdPa <= lowerThresholdPa ||
+      highPressureModule < module * Math.sqrt(lowerThresholdPa / upperThresholdPa)) return undefined
+  return { kind: 'pressure-regulating-exterior' as const, module, reverseFlowFactor, highPressureModule, lowerThresholdPa, upperThresholdPa }
+}
+
+/** The inlets of a home as one. Their flows add up when only the modules differ (Eqs. 141 to 146). */
 function inletsOf(reading: Reading, groupId: string) {
   const { records, mapped, blockers, homes } = reading
   const inlets = records.list(records.group, 'Entree_Air_Collection', 'Entree_Air')
   if (!inlets.length) return 'NONE'
-  const reverse = records.amount(inlets[0], 'R_f'), modules = inlets.map(item => records.amount(item, 'Module'))
-  if (reverse === undefined || reverse > 1 || inlets.some(item => records.number(item, 'Type_entree_air') !== 0 || records.number(item, 'R_f') !== reverse) ||
-      modules.includes(undefined)) {
+  const laws = inlets.map(item => inletLawOf(records, item)), [first] = laws
+  const shape = (law: typeof first) => JSON.stringify({ ...law, module: 0, highPressureModule: 0 })
+  if (!first || laws.some(law => !law || shape(law) !== shape(first))) {
     blockers.add('AIR_INLET_TYPE')
     return 'NONE'
   }
   mapped.add('AIR_INLETS', inlets.length)
-  return { kind: 'fixed-exterior', usage: usageOf(reading), groupId, module: modules.reduce<number>((sum, value) => sum + value!, 0) / homes, reverseFlowFactor: reverse }
+  const total = (moduleOf: (law: NonNullable<typeof first>) => number) => laws.reduce((sum, law) => sum + moduleOf(law!), 0) / homes
+  return { ...first, usage: usageOf(reading), groupId, module: total(law => law.module),
+    ...(first.kind === 'fixed-exterior' ? {} : { highPressureModule: total(law => law.highPressureModule ?? 0) }) }
 }
 
 const file = 'RSEE thermal input'
@@ -208,7 +223,7 @@ function ventilationOf(reading: Reading, id: string, groupId: string) {
     },
     airInlets,
     assessedVentilationYear: { assessmentId, applicability: 'FULL_EVALUATED_YEAR', applicabilityReference: file, fanPowerReference: file,
-      inletCharacteristicReference: file, inletTopology: airInlets === 'NONE' ? 'NONE' : 'fixed-exterior' }
+      inletCharacteristicReference: file, inletTopology: airInlets === 'NONE' ? 'NONE' : airInlets.kind }
   }
 }
 

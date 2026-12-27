@@ -415,8 +415,8 @@ const why: Partial<Record<Code, () => Line>> = {
   AIR_INLET_TYPE: () => [
     L('des entrées d’air non prises en charge', 'air inlets that are not supported'),
     L(
-      'Des entrées d’air qui ne sont pas fixes, ou dont les coefficients en débit inverse diffèrent.',
-      'Air inlets that are not fixed ones, or whose reverse-flow coefficients differ.'
+      'Des entrées d’air qui ne sont ni fixes ni autoréglables, dont les valeurs manquent ou se contredisent, ou de sortes différentes dans le même logement ou bâtiment.',
+      'Air inlets that are neither fixed nor self-regulating, whose values are missing or contradict each other, or of different sorts in the same home or building.'
     )
   ],
   INERTIA_VALUES: () => [
