@@ -1228,7 +1228,7 @@ function runResidentialDhUnscoped<S extends DhExtractionStartupState, V extends 
             : !isSupportedShutter(bay))))) {
       throw new Error(venetian
         ? `Annual DH protected bay '${bay.id}' requires separately declared E90° manual Venetian PM1 and explicit no PM2.`
-        : `Annual DH protected bay '${bay.id}' requires one manual volet, or one completely declared automatic volet or roller blind, and explicit no PM2.`);
+        : `Annual DH protected bay '${bay.id}' requires one completely declared volet or roller blind, and explicit no PM2.`);
     }
   }
   // REQ-055/078: bounded shared composition reuses the same native DAY/manual law and first-OFF heat lag.

@@ -47,10 +47,12 @@ Each version says what it changes in **calculated results** and in **declaration
 - **Homes with their own radiators and electric heater in a study file** are read for Cep, also when they have unequal parts of the floor. They were refused before. The Cep of homes with radiators for unequal parts of the floor and a pump of variable speed changes a little, because the pump is now the mean of theirs. With a minimum flow such homes are now refused. (AMB-208)
 - **Any whole number of hot-water networks in a study file** is read, and multiplies the entered length. Only one, or one for each home, was read before. (AMB-194)
 - **The code 2 for the annual inertia in a study file** is read when both capacities are equal, so that its meaning cannot matter. It was refused before. (AMB-209)
+- **Roller blinds worked by hand** are calculated in DH and Cep, also from a study file. Only Bbio was possible before. No result that existed changes. (AMB-210)
 
 ### Declarations and interface
 
 - `hydraulic.homeFlows` on the circuit of radiators gives homes with unequal parts of the floor their own share of the water. `importRseeSummer` and `importRseeEnergy` have a new note, `ANNUAL_INERTIA_CODE`.
+- `importRseeSummer` no longer has the blocker `MANUAL_ROLLER_BLIND`.
 - `importRsee` refuses an opening height outside 0 to 15 m. It gave a declaration that no calculation accepted.
 - `installedUses.occupantMobility` can be `LIFTS`, with the lifts in `installedUses.lifts`. The hourly and annual results have `lifts.liftsWh`. `importRseeEnergy` has a new note, `LIFTS`, and a new blocker, `LIFT_VALUES`. `SHARED_SERVICES` is now for escalators.
 - `compileBioclimatic` takes a building of flats with two `zones` of one group each, one crossing in winter and one not. `importRsee` has a new note, `TWO_ZONES`, which is also a new blocker of `importRseeSummer` and `importRseeEnergy`. ([the guide](docs/rsee.md#two-zones-of-flats))

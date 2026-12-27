@@ -1358,7 +1358,7 @@ function prepareDirectResidentialThCSequence(input: DirectFamilyThCConfiguration
             : !isSupportedShutter(bay) || bay.protectedLightTransmission === undefined)))) {
       throw new Error(venetian
         ? `Th-C bay '${bay.id}' requires separately declared c45° Venetian manual PM1 products and explicit PM2 absence.`
-        : `Th-C bay '${bay.id}' requires a manual volet, or a completely declared automatic volet or roller blind, with its PM1 products and explicit PM2 absence.`);
+        : `Th-C bay '${bay.id}' requires a completely declared volet or roller blind, with its PM1 products and explicit PM2 absence.`);
     }
   }
   requireCheckpoint(input, checkpoint, tank, cet);

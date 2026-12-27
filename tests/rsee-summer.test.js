@@ -81,9 +81,17 @@ describe('reading what DH depends on from a study file', () => {
     expect(codes(coded(300, 300, 2, 0).blockers)).toEqual([])
   })
 
+  it('reads roller blinds worked by hand, as they are (AMB-210)', async () => {
+    const blinds = importRseeSummer(xml.replace('<Choix_PM_GPM>3<', '<Choix_PM_GPM>5<'))
+    expect(blinds.blockers).toEqual([])
+    const bays = blinds.declaration.building.envelope.windows.filter(bay => bay.pmType === 'store_enroulable')
+    expect(bays).not.toEqual([])
+    for (const bay of bays) expect(bay).toMatchObject({ gpmControl: 'manual', pmMotorized: false })
+    expect((await run(blinds.declaration)).dh.status).toBe('computed')
+  }, 60000)
+
   it('gives no study when the file leaves something open or the library cannot calculate it', () => {
     expect(blockedBy('<Choix_PM_GPM>2<', '<Choix_PM_GPM>1<')).toEqual(['AUTOMATIC_SETTINGS'])
-    expect(blockedBy('<Choix_PM_GPM>3<', '<Choix_PM_GPM>5<')).toEqual(['MANUAL_ROLLER_BLIND'])
     expect(blockedBy('<PM2>0<', '<PM2>1<')).toContain('PROTECTION')
     expect(blockedBy('<Has_Gestion_Auto_Ouverture>0<', '<Has_Gestion_Auto_Ouverture>1<')).toEqual(['AUTOMATIC_OPENING'])
     expect(blockedBy('<Type_Ventilation_Mecanique>0<', '<Type_Ventilation_Mecanique>1<')).toEqual(['VENTILATION_SYSTEM'])

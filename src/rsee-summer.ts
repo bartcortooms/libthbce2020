@@ -63,7 +63,6 @@ const wording = {
   ZONES_SHARE_GENERATION: 'A tank, a boiler or another machine among the heated rooms serves both zones of the building. What it loses there depends on the use of both, so neither zone can be calculated by itself (AMB-206).',
   AUTOMATIC_SETTINGS: 'Automatic shutters or blinds without the settings of their control. Annexe III Tableau 33 gives no conventional value. Pass automaticProtection to calculate them.',
   PROTECTION: 'Bays with a protection which is not carried: a Venetian blind, a second protection, slats, or a type which is not recognised.',
-  MANUAL_ROLLER_BLIND: 'Roller blinds operated by hand. This library calculates only automatic ones in Th-D.',
   AUTOMATIC_OPENING: 'Bays which open automatically.',
   CEILING_FANS: 'Ceiling fans.',
   UNRECOGNISED_CONTENT: 'The thermal input holds content which the importer does not recognise.',
@@ -96,16 +95,13 @@ function twoZones() {
 }
 
 /** What the envelope import already says and what stands in the way of a DH. */
-function envelopeBlockers({ declaration, report }: RseeImport, blockers: Lines, sharing?: Sharing) {
+function envelopeBlockers({ report }: RseeImport, blockers: Lines, sharing?: Sharing) {
   if (sharing?.inside) blockers.add('ZONES_SHARE_GENERATION')
   const lines = new Map([...report.approximated, ...report.dropped].map(line => [line.code, line.count]))
   if (lines.has('AUTOMATIC_PROTECTION')) blockers.add('AUTOMATIC_SETTINGS', lines.get('AUTOMATIC_PROTECTION'))
   for (const code of ['VENETIAN_BLIND', 'SECOND_PROTECTION', 'SLAT_MATRICES', 'UNKNOWN_PROTECTION']) {
     if (lines.has(code)) blockers.add('PROTECTION')
   }
-  const manualBlinds = declaration.building.envelope.windows.filter(bay => bay.pmType === 'store_enroulable' && bay.gpmControl === 'manual').length
-  // An automatic blind without its settings is carried as a manual one and is already named above.
-  if (manualBlinds && !lines.has('AUTOMATIC_PROTECTION')) blockers.add('MANUAL_ROLLER_BLIND', manualBlinds)
   if (lines.has('AUTOMATIC_OPENING')) blockers.add('AUTOMATIC_OPENING', lines.get('AUTOMATIC_OPENING'))
   if (lines.has('CEILING_FANS')) blockers.add('CEILING_FANS')
   if (report.unrecognised.length) blockers.add('UNRECOGNISED_CONTENT', report.unrecognised.length)

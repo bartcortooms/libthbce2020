@@ -296,7 +296,7 @@ function assessEquivalentMaskBay(window: Window, index: number,
   const protectedBay = window.pmType !== undefined;
   if (protectedBay && (!isSupportedShutter(window) || window.hasSecondPM !== false)) {
     return boundary([`${path}.pmType`],
-      'Under equivalent masks only a manual volet, or a completely declared automatic volet or roller blind, without a second protection is admitted (Tableaux 39/52 row 1, Formules 177/179, 212/213).');
+      'Under equivalent masks only a completely declared volet or roller blind without a second protection is admitted (Tableaux 39/52 row 1, Formules 177/179, 212/213).');
   }
   try {
     const context = `Later Cep window ${window.id}`;
@@ -914,7 +914,7 @@ export function assessLaterCepEnvelope(request: ResidentialHouseRequest, heating
       if (!isSupportedShutter(window) || window.hasSecondPM === true ||
           window.uValueWithPM === undefined || window.protectedAssembledSolarFactors?.c === undefined ||
           window.protectedAssembledSolarFactors.e === undefined || window.protectedLightTransmission === undefined) {
-        return boundary([path], 'Only the manual volet, or the automatic volet or roller blind, with complete authored protected assembled inputs was audited.');
+        return boundary([path], 'Only a volet or roller blind with complete authored protected assembled inputs was audited.');
       }
       for (const field of ['uValueWithPM', 'protectedAssembledSolarFactors.c',
         'protectedAssembledSolarFactors.e', 'protectedLightTransmission']) {

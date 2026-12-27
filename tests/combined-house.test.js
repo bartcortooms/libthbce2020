@@ -124,6 +124,14 @@ const automaticShutters = ({ envelope }) => {
       gpmControl: 'auto', gpmClockType: 1, pmDetecPres: false, gpmAutoController: { eclimAutoLux: 32000, tophLimHighC: 25, tophLimLowC: 24 } })
   }
 }
+/** A roller blind outside every window, worked by hand without a motor. */
+const manualBlinds = found => {
+  automaticShutters(found)
+  for (const type of Object.values(found.envelope.windowTypes)) {
+    for (const key of ['gpmClockType', 'pmDetecPres', 'gpmAutoController', 'gpmDaySchedule']) delete type[key]
+    Object.assign(type, { pmType: 'store_enroulable', pmStoreIsExterior: true, gpmControl: 'manual', pmMotorized: false })
+  }
+}
 
 /** The water heater in the garage, with 2 m of pipe up to the rooms. */
 const tankInGarage = target => {
@@ -201,6 +209,8 @@ const variants = [
   { name: 'a bedroom that is open up to the slopes', edits: [openBedroom] },
   { name: 'a bedroom that is open up to the slopes, with a sunspace below and automatic shutters', edits: [sunspace, openBedroom, automaticShutters] },
   { name: 'automatic shutters on every window', edits: [automaticShutters] },
+  { name: 'roller blinds worked by hand on every window', edits: [manualBlinds] },
+  { name: 'roller blinds worked by hand, also behind a sunspace', edits: [sunspace, manualBlinds] },
   { name: 'automatic shutters, also behind a sunspace', edits: [sunspace, automaticShutters] },
   { name: 'automatic shutters with an air unit and electric heaters', edits: [airUnit, automaticShutters] },
   { name: 'an air unit in every main room and a heater in the bathroom', edits: [unitsInEveryRoom] },

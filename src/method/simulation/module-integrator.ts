@@ -901,7 +901,7 @@ export class ModuleIntegrator {
         const venetian = window.pmType === 'store_venitien';
         if ((zone?.usage !== UsageType.SINGLE_FAMILY_HOUSE && zone?.usage !== UsageType.COLLECTIVE_HOUSING) ||
             window.hasSecondPM !== false || !(venetian ? window.gpmControl === 'manual' : isSupportedShutter(window))) {
-          throw new Error(`${context} supports only a residential manual volet or Venetian PM1, or an automatic volet or roller blind, with explicit no PM2.`);
+          throw new Error(`${context} supports only a residential volet or roller blind, or a manual Venetian blind, as PM1, with explicit no PM2.`);
         }
         requireBayOpeningFraction(window.aouvMaxFraction, context);
         validateProtectedPmAirPassageDeclaration(window, context);
@@ -1340,7 +1340,8 @@ export class ModuleIntegrator {
                 const previousDayMax = this.requireDhPrevDayMax(hour, group.id, thBSolarContext);
                 gpm = computeDhManualShutterRprot({
                   mode: SimulationMode.TH_D, usage: zone.usage as UsageType.SINGLE_FAMILY_HOUSE | UsageType.COLLECTIVE_HOUSING,
-                  pmType: 'volet', gpmControl: 'manual', pmMotorized: window.pmMotorized!, hasSecondPM: false,
+                  pmType: window.pmType, gpmControl: 'manual', pmMotorized: window.pmMotorized!, hasSecondPM: false,
+                  storeIsExterior: window.pmStoreIsExterior, windSpeedMs: vventC,
                   etpLux, ioccGpm, saisonGpm,
                   adaptiveComfortPeriod: dhClimate!.adaptiveComfortPeriod,
                   previousDayMaxOperativeC: celsius(previousDayMax) });

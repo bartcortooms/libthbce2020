@@ -173,7 +173,7 @@ export interface CompactEquivalentHeadBay {
   /** The type's c/e Sw were assembled on the « avec surplombs » rows (Fbati = Friv = 1). */
   swBasis: 'AVEC_SURPLOMBS';
   /**
-   * REQ-071. This field is required only for a bay type with a manual shutter.
+   * REQ-071. This field is required only for a bay type with a shutter or roller blind.
    * ✅ Annexe IV Formules 177/179 (A4:5452/5471) and 212/213 (A4:6020–6021) apply to the protected part the
    * same Fbati (§3.3.2.3.2 A4:5652–5664; §3.3.3.2.2 A4:6155–6167, « englobant l'impact du contour ») and
    * Friv (Tableau 39 A4:5945 / Tableau 52 A4:6391, « … et/ou avec protection mobile extérieure en place

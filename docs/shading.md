@@ -50,6 +50,8 @@ The [editable declaration](../src/shading.ts) adds the following fields to `shut
 
 Consider the south window. Its maximum open area is 6 × 0.4 = 2.4 m². With the shutter halfway down, Annexe III equation 239 limits that opening to 2.4 × (0.5 + 0.5 × 0.10) = **1.32 m²**. The window controls may request less. Closing a shutter can therefore also limit cooling by ventilation.
 
+A roller blind worked by hand is declared the same way, with `pmType: 'store_enroulable'` and `pmStoreIsExterior`. People at home raise a blind that hangs outside from 10 m/s of wind ([AMB-210](choices-envelope.md)).
+
 ## An automatic control
 
 An automatic control closes a shutter or a roller blind from the light on the window and the temperature of the room (Annexe III §5.9.3.4, Figure 44). Declare it on the window type. The library calculates it in Bbio, DH and Cep.

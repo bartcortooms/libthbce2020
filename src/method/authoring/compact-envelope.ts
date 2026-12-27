@@ -275,7 +275,7 @@ function authorExternalShading(e: CompactEnvelope, need: (condition: boolean, in
       need(bay.protectedBasis === undefined, `${path}.protectedBasis`,
         'The bay\'s window type declares no protection, so there is no protected Sw or light basis to declare.');
     } else {
-      // The window-type check has already refused any protection but the manual volet and any second PM;
+      // The window-type check has already refused any protection but a volet or roller blind and any second PM;
       // the air-passage class stays whatever the type declares, as on every other protected bay (REQ-071).
       need(bay.protectedBasis === 'AVEC_SURPLOMBS', `${path}.protectedBasis`,
         'Declare protectedBasis: \'AVEC_SURPLOMBS\': the type\'s protected c/e Sw must be the product S^C/E_ws1..3 ' +
