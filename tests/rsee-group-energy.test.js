@@ -73,6 +73,27 @@ describe('one plant for the groups of a study file', () => {
   }, 240000)
 })
 
+describe('a tank with its machine for each house, counted in one generation (AMB-234)', () => {
+  const houses = xml => replaced(replaced(xml, '<Usage>2<', '<Usage>1<'), /<nb_lgt_gr_em_e>1<\/nb_lgt_gr_em_e>/g, '')
+  const counted = tanks => houses(together(tied(2), airy(tied(1)), { tanks }))
+
+  it('is the equipment that each house has when the file gives it its own generation', async () => {
+    const zone = only(counted(3)), apart = only(houses(together(tied(2), airy(tied(1)))))
+    expect(zone.options).toEqual({ houses: [2, 1] })
+    zone.energy.forEach(({ declaration, approximated }, i) => {
+      expect(declaration.installation).toEqual(apart.energy[i].declaration.installation)
+      expect(codes(approximated)).toContain('MACHINES_OF_HOUSES')
+      expect(codes(approximated)).not.toContain('TANKS_OF_GROUPS')
+    })
+    expect((await run(zone)).cep.value).toBe((await run(apart)).cep.value)
+  }, 120000)
+
+  it('leaves the study for DH alone with its part by floor area, and needs one for each house', () => {
+    for (const { approximated } of only(counted(3)).groups) expect(codes(approximated)).toContain('TANKS_OF_GROUPS')
+    for (const found of blockersOf(counted(2))) expect(found).toContain('ZONES_SHARE_PLANT')
+  })
+})
+
 describe('what stands in the way of Cep', () => {
   it('is named, and DH stays', () => {
     const panelled = importRseeGroups(withPanels(together(tied(2), tied(1)))).zones[0]
