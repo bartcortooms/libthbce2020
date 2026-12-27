@@ -1,4 +1,4 @@
-// The Th-C part of a study file, for four kinds of installation: radiators on an air/water heat pump which
+// The Th-C part of a study file. The kinds of installation are radiators on an air/water heat pump which
 // also heats the hot-water tank, alone or beside one electric emitter with its own generator (AMB-089),
 // radiators on a gas boiler which also heats the water without a tank (rsee-boiler.ts), electric heaters with
 // a heat pump water heater (rsee-heaters.ts), and a reversible air-to-air machine with such a water heater
@@ -21,13 +21,14 @@ import { meanHome } from './method/authoring/mean-home.js'
 import type { XmlNode } from './rsee-xml.js'
 import type { RseeImportOptions } from './rsee.js'
 import {
-  auxiliariesOf, compressorIn, emissionOf, file, generationOf, generationsOf, heatersOf, Lines, limitsOf, pipesOf, pivotOf, positive, programmeOf, roomsAtStart, tables,
-  tankControlOf, tanksOf, type HotWater, type Installed, type Names, type Reading, type RseeEnergyNote, type SummerStudy
+  emissionOf, file, generationOf, generationsOf, heatersOf, Lines, pipesOf, positive, programmeOf, roomsAtStart, tankControlOf, tanksOf, type HotWater, type Installed, type Names, type Reading, type RseeEnergyNote, type SummerStudy
 } from './rsee-equipment.js'
 import { airUnitsOf } from './rsee-air-units.js'
 import { boilerForYear, boilerOf, type Boiler, type SummerBoiler } from './rsee-boiler.js'
+import { machineOf, onOutdoorAir, wallsOf } from './rsee-heat-pump.js'
 import { heatersAndWaterOf, powerOf } from './rsee-heaters.js'
 import { describedBoiler, sharedBoilerForYear, sharedBoilerOf, type SharedBoiler } from './rsee-shared-boiler.js'
+import { describedPump, sharedPumpForYear, sharedPumpOf, type SharedPump } from './rsee-shared-pump.js'
 import { hasStove, stoveAndWaterOf } from './rsee-stove.js'
 import { dividedInto, importRseeSummer, isFlats, labelOf, type RseeSummerCode, type RseeSummerImport, type RseeSummerNote, type Sharing } from './rsee-summer.js'
 import type { StudyDeclaration } from './house.js'
@@ -65,17 +66,12 @@ interface Plant {
   readonly electric?: { readonly emitter: XmlNode, readonly power: number }
 }
 
-const sharedPump = 'Source_Ballon_Base_Thermodynamique_Elec_DoubleService'
-
 /** The shared heat pump on outdoor air with its tank, when that is what the generation holds. */
 function pumpOf(records: Records, generation: XmlNode | undefined, homes: number) {
   const tanks = tanksOf(records, generation), sources = records.child(tanks[0], 'Source_Ballon_Base_Collection')?.children ?? []
-  const machine = sources[0], upstream = records.number(machine, 'Id_Source_Amont')
-  const air = records.list(generation, 'Source_Amont_Collection', 'Source_Amont').find(item => upstream !== undefined && records.number(item, 'Index') === upstream)
-  const heaters = heatersOf(records, generation, homes)
-  if (!generation || tanks.length !== 1 || sources.length !== 1 || machine!.name !== sharedPump || !heaters || heaters.length > 1 ||
-      records.number(machine, 'Rdim') !== 1 || records.number(machine, 'Sys_Thermo_ds') !== 1 || records.number(air, 'Id_Fl_Amont') !== 2 ||
-      records.number(air, 'Source_Amont_Air') !== 1 || records.number(generation, 'Type_Priorite') !== 2 || records.number(generation, 'Pos_Gen') !== 1) return undefined
+  const machine = sources[0], heaters = heatersOf(records, generation, homes)
+  if (!generation || tanks.length !== 1 || sources.length !== 1 || !onOutdoorAir(records, generation, machine!) || !heaters || heaters.length > 1 ||
+      records.number(machine, 'Rdim') !== 1 || records.number(generation, 'Type_Priorite') !== 2 || records.number(generation, 'Pos_Gen') !== 1) return undefined
   return { tank: tanks[0]!, machine: machine!, ...(heaters[0] ? { backup: heaters[0] } : {}) }
 }
 
@@ -189,63 +185,17 @@ function circuitOf(reading: Reading, circuit: XmlNode, { id, groupId, generation
   return { hydraulic, unheatedBufferFactor: space, generationControl: { kind: 'NETWORK_FOLLOWING', distributionMaximumC: highest, generatorMaximumC: highest } }
 }
 
-// The rows and columns filled for each count of declared temperatures (Annexe III Tableau 150), in matrices
-// whose rows are 23.5, 32.5, 42.5, 51 and 60 °C of water and whose columns are -15, -7, 2, 7 and 20 °C of air.
-const waterC = [23.5, 32.5, 42.5, 51, 60], airC = [-15, -7, 2, 7, 20]
-const waterRows = [[1], [1, 2], [1, 2, 3], [0, 1, 2, 3], [0, 1, 2, 3, 4]], airColumns = [[3], [1, 3], [1, 2, 3], [1, 2, 3, 4], [0, 1, 2, 3, 4]]
-
-function heatingPerformance(records: Records, machine: XmlNode): object | undefined {
-  if (records.number(machine, 'Statut_Donnee_Ch') === 2) {
-    const performance = pivotOf(records, machine, '_Ch')
-    // 2.8 is the default COP at the pivot, Eq. 1238.
-    return performance && { performance: { ...performance, nominalHeatingPowerAt7W: performance.absorbedPowerPivotW * (performance.declaredCopPivot ?? 2.8) } }
-  }
-  const rows = waterRows[(records.number(machine, 'Theta_Aval_Air_Eau_Ch') ?? 0) - 1], columns = airColumns[(records.number(machine, 'Theta_Amont_Air_Eau_Ch') ?? 0) - 1]
-  if (records.number(machine, 'Statut_Donnee_Ch') !== 1 || !rows || !columns) return undefined
-  const cell = tables(records, machine, '_Ch'), cells = rows.map(row => columns.map(column => cell(row, column)))
-  const pivot = cell(1, 3)
-  if (!pivot || cells.flat().includes(undefined)) return undefined
-  const values = { meanWaterTemperaturesC: rows.map(row => waterC[row]), airTemperaturesC: columns.map(column => airC[column]),
-    cop: cells.map(row => row.map(item => item!.cop)), absorbedPowerW: cells.map(row => row.map(item => item!.watts)),
-    performanceStatus: cells.map(row => row.map(item => item!.status)) }
-  if (rows.length === 5 && columns.length === 5) return values
-  return { performance: { kind: 'SOURCE_COMPLETE_MEASURED_HEATING', downstreamSelectionCount: rows.length, upstreamSelectionCount: columns.length, ...values,
-    nominalHeatingPowerAt7W: pivot.cop * pivot.watts, measurementProvenance: { source: file, basis: 'Values and statuses as written in the study file' } } }
-}
-
-/** Hot water: the one measured pair at the pivot, 7 °C outdoors and 45 °C water, or no measurement at all. */
-function waterPerformance(records: Records, machine: XmlNode) {
-  const status = records.number(machine, 'Statut_Donnee_Ecs')
-  if (status === 2) return pivotOf(records, machine, '_Ecs')
-  const pivot = tables(records, machine, '_Ecs')(4, 2)
-  if (status !== 1 || !pivot || records.number(machine, 'Theta_Aval_Air_Eau_Ecs') !== 1 || records.number(machine, 'Theta_Amont_Air_Eau_Ecs') !== 1) return undefined
-  return { kind: 'MEASURED_PIVOT', status: pivot.status, copPivot: pivot.cop, absorbedPowerPivotW: pivot.watts }
-}
-
-function machineOf(reading: Reading, { machine }: Plant, { groupId, generationId, generatorId }: Names) {
-  // Tableau 216: 2 is the typology of radiators and 3 the default for a water circuit. The file decides.
-  const { records, mapped, blockers } = reading, owner = { groupId, generationId, generatorId }
-  const heating = heatingPerformance(records, machine), water = waterPerformance(records, machine), compressor = compressorIn(records, machine, '_Ch', 'Statut_Fonct_Part_Ch', [2, 3])
-  const limits = limitsOf(records, machine, '_Ch'), waterLimits = limitsOf(records, machine, '_Ecs'), idleRatio = auxiliariesOf(reading, machine, '_Ch')
-  if (!heating || !water || !compressor || !limits || !waterLimits || !idleRatio) return void blockers.add('HEAT_PUMP_VALUES')
-  mapped.add('HEAT_PUMP')
-  return { kind: 'SHARED_AIR_OUTDOOR_WATER', ...owner,
-    heating: { kind: 'AIR_OUTDOOR_WATER_HEATING', ...owner, service: 'HEATING', identicalMachines: 1, compressor, limits, idleRatio, ...heating },
-    ecs: { kind: 'AIR_OUTDOOR_WATER_ECS', service: 'ECS', limits: waterLimits, performance: water } }
-}
-
 /** The tank of the Th-D study with the control and the element which that study does not need. */
 function tankOf(reading: Reading, { tank }: Plant, names: Names, carried: Record<string, unknown>) {
   const control = tankControlOf(reading, tank, names.id)
   if (!control) return undefined
   reading.approximated.add('CHARGE_EXCHANGER')
   const { element, maximumTemperature, relativeHeight, controller } = control
-  const { volume, standingLossStatus, standingLossCoefficient, assemblyId, tankId } = carried
+  const { assemblyId, tankId } = carried
   return {
     ...(element ? { kind: 'INDIRECT_SHARED_HP_ECS_TANK_WITH_INTEGRATED_JOULE', productionType: 1, backup: element }
       : { kind: 'BASE_ONLY_INDIRECT_SHARED_HP_ECS_TANK', productionType: 0, backup: 'NONE' }),
-    storageService: 'ECS_ONLY', position: { kind: 'HEATED_VOLUME' }, connection: 'LOWER_INDIRECT_CHARGE_EXCHANGER', volume, maximumTemperature,
-    standingLossStatus, ...(standingLossCoefficient === undefined ? {} : { standingLossCoefficient }),
+    storageService: 'ECS_ONLY', position: { kind: 'HEATED_VOLUME' }, connection: 'LOWER_INDIRECT_CHARGE_EXCHANGER', maximumTemperature, ...wallsOf(carried),
     chargeExchanger: { kind: 'SOURCE_CONVENTIONAL_6V', relativeHeight }, controller,
     assemblyId, tankId, groupId: names.groupId, generationId: names.generationId, generatorId: names.generatorId
   }
@@ -261,7 +211,7 @@ function backupOf({ records, mapped, blockers }: Reading, { backup, machine }: P
     identicalGenerators: 1, generationManagement: 'CASCADE', heatingPriority: { heatPump, backup: own }, source: file, basis: 'ACTUAL_DECLARATION' }
 }
 
-/** What has no place in the installation but would change the Cep. Boilers for the whole building bring their own hot-water loop. */
+/** What has no place in the installation but would change the Cep. A plant for the whole building brings its own hot-water loop. */
 function surroundings({ records, approximated, blockers }: Reading, shared: boolean) {
   if (records.any(records.building, 'Escalator_Collection')) blockers.add('SHARED_SERVICES')
   const links = records.list(records.group, 'Emetteur_ECS_Collection', 'Emetteur_ECS').map(item => records.number(records.child(item, 'Distribution_Groupe_ECS'), 'Id_Dist_Primaire'))
@@ -318,17 +268,20 @@ function editionOf(written: string | undefined, given: string | undefined, block
   return uses2026Envelope(edition) ? void blockers.add('LATER_ENVELOPE') : { date: date as string, edition }
 }
 
-type SharedPump = Pick<SharedAirWaterHeatPumpComponent, 'system' | 'emitter' | 'hydraulic'>
+type PumpParts = Pick<SharedAirWaterHeatPumpComponent, 'system' | 'emitter' | 'hydraulic'>
 
 /** The state at the start: water in the pipes at 20 °C. */
-function startsOf(component: SharedPump, study: SummerStudy, { groupId, generationId }: Names) {
+function startsOf(component: PumpParts, study: SummerStudy, { groupId, generationId }: Names) {
   const heating = { groupId, generationId, endHour: 0, thermal: roomsAtStart, recoveredHydraulicHeat: { convective: 0, radiative: 0 }, generationCarry: 0, operatingWaterC: 20 }
   const { location } = study.building, home = meanHome(study.building).zones[0]!, group = home.groups[0]!
   const { circuit } = resolveSiteHeatingCircuit(component.hydraulic, location, location.altitude)
   const prepared = prepareResidentialSharedHpConnectedHour(component.system, { group, usage: home.usage },
     { groupId, generationId, emitter: hydronicMember(component.emitter), hydraulic: circuit })
   const ambient = indirectHpStorageAmbient(component.system.storage, { heatingAuthorized: true, coolingAuthorized: false, outdoorAirC: 0 as never })
-  return { thc: { connected: prepared.initialCheckpoint(ambient, heating as never, component.emitter), undersizedHours: { heating: 0, ecs: 0 } }, dh: heating }
+  const { storage, ...connected } = prepared.initialCheckpoint(ambient, heating as never, component.emitter)
+  // The air around a tank outside the rooms follows the weather of the first hour. The method fills it in.
+  const started = component.system.storage.position.kind === 'HEATED_VOLUME' ? { ...connected, storage } : connected
+  return { thc: { connected: started, undersizedHours: { heating: 0, ecs: 0 } }, dh: heating }
 }
 
 function houseOf(study: SummerStudy, programme: { kind: string, connection: string }, state: object, { id, buildingId, groupId }: Names, { carParks, lifts }: Shared) {
@@ -349,12 +302,12 @@ function houseOf(study: SummerStudy, programme: { kind: string, connection: stri
 }
 
 /** The shared heat pump with its radiators as one component, or undefined after naming what is in the way. */
-function sharedPumpOf(reading: Reading, names: Names, hotWater: HotWater): Installed | undefined {
+function pumpOfHomes(reading: Reading, names: Names, hotWater: HotWater): Installed | undefined {
   // One such machine and its tank for each home (AMB-193 is for tanks with a machine of their own).
   if (hotWater.system.tanksPerHome !== undefined) return void reading.blockers.add('HEATING_SYSTEM')
   const plant = plantOf(reading)
   if (!plant) return undefined
-  const emitter = emittersOf(reading, plant, names), circuit = circuitOf(reading, plant.circuit, names, plant.described, homeFlowsOf(plant.served)), heatPump = machineOf(reading, plant, names)
+  const emitter = emittersOf(reading, plant, names), circuit = circuitOf(reading, plant.circuit, names, plant.described, homeFlowsOf(plant.served)), heatPump = machineOf(reading, plant.machine, names)
   const storage = tankOf(reading, plant, names, hotWater.system.tank), heatingBackup = backupOf(reading, plant, names), programme = programmeOf(reading, plant.generation)
   if (!emitter || !circuit || !heatPump || !storage || !programme) return undefined
   const component = {
@@ -365,7 +318,7 @@ function sharedPumpOf(reading: Reading, names: Names, hotWater: HotWater): Insta
   }
   return { programme, equipment: { heating: 'HEAT_PUMP_DOUBLE_SERVICE', domesticHotWater: 'HEAT_PUMP_DOUBLE_SERVICE' },
     services: { HEATING: component.id, DOMESTIC_HOT_WATER: component.id }, described: ['Heat pump, emitters, circuit and tank'],
-    start: study => ({ components: [{ ...component, start: startsOf(component as unknown as SharedPump, study, names) }] }) }
+    start: study => ({ components: [{ ...component, start: startsOf(component as unknown as PumpParts, study, names) }] }) }
 }
 
 /** The gas boiler of each home with its radiators, or undefined after naming what is in the way. The boiler and the hot water are those of the Th-D study. */
@@ -381,7 +334,7 @@ function gasBoilerOf(reading: Reading, names: Names, { generation }: Boiler): In
   return { programme, equipment: { heating: 'GAS_CONDENSING', domesticHotWater: 'INSTANTANEOUS_GAS_BOILER' }, services: { HEATING: 'boiler', DOMESTIC_HOT_WATER: 'boiler' },
     described: ['Gas boiler, radiators and their circuit, and hot water'],
     start: study => {
-      const { location } = study.building, { circuit: hydraulic } = resolveSiteHeatingCircuit(circuit.hydraulic as unknown as SharedPump['hydraulic'], location, location.altitude)
+      const { location } = study.building, { circuit: hydraulic } = resolveSiteHeatingCircuit(circuit.hydraulic as unknown as PumpParts['hydraulic'], location, location.altitude)
       const boiler = study.installation.components.find(item => item.id === 'boiler') as SummerBoiler
       return { components: [boilerForYear(boiler, { ...circuit, emitter, hydraulic })], state: { recoveredWaterHeat: { convective: 0, radiative: 0 }, previousWaterDraw: false } }
     } }
@@ -397,19 +350,40 @@ function sharedGasBoilerOf(reading: Reading, names: Names, shared: SharedBoiler,
   return { programme, equipment: { heating: 'GAS_CONDENSING', domesticHotWater: 'GAS_BOILER_STORAGE' }, services: { HEATING: 'boiler', DOMESTIC_HOT_WATER: 'boiler' },
     described: [describedBoiler],
     start: study => {
-      const { location } = study.building, { circuit: hydraulic } = resolveSiteHeatingCircuit(circuit.hydraulic as unknown as SharedPump['hydraulic'], location, location.altitude)
+      const { location } = study.building, { circuit: hydraulic } = resolveSiteHeatingCircuit(circuit.hydraulic as unknown as PumpParts['hydraulic'], location, location.altitude)
       return { components: [plant.build({ ...circuit, emitter, hydraulic, unheatedLengthM: circuit.hydraulic.network.unheatedLengthM })], state: { recoveredWaterHeat: { convective: 0, radiative: 0 }, previousWaterDraw: false } }
     } }
 }
 
+/** The heat pumps of the building, with the radiators of the homes and the tank, or undefined after naming what is in the way. */
+function pumpOfBuilding(reading: Reading, names: Names, shared: SharedPump, hotWater: HotWater): Installed | undefined {
+  const { records, blockers, homes } = reading, emitters = records.list(records.group, 'Emetteur_Collection', 'Emetteur'), [radiators] = emitters
+  if (!radiators || (emitters.length !== 1 && emitters.length !== homes) || !alike(emitters) || records.number(pipesOf(records, radiators), 'Type_2nd') !== 1) return void blockers.add('HEATING_EMITTERS')
+  const plant = sharedPumpForYear(reading, names, shared, radiators, hotWater), programme = programmeOf(reading, shared.generation), emitter = emittersOf(reading, { radiators }, names)
+  const own = plant && { ...names, generationId: plant.generationId }, circuit = own && circuitOf(reading, pipesOf(records, radiators)!, own, homes / emitters.length)
+  if (!plant || !own || !emitter || !circuit || !programme) return undefined
+  const hydraulic = plant.pipes === 'NONE' ? circuit.hydraulic : { ...circuit.hydraulic, intergroup: plant.pipes }
+  const component = { id: 'heat-pump', kind: 'SHARED_AIR_WATER_HEAT_PUMP', system: plant.system, emitter, distribution: 'DECLARED_TYPE1_RADIATOR_HYDRAULIC', ...circuit, hydraulic }
+  return { programme, equipment: { heating: 'HEAT_PUMP_DOUBLE_SERVICE', domesticHotWater: 'HEAT_PUMP_DOUBLE_SERVICE' }, services: { HEATING: component.id, DOMESTIC_HOT_WATER: component.id },
+    described: [describedPump], start: study => ({ components: [{ ...component, start: startsOf(component as unknown as PumpParts, study, own) }] }) }
+}
+
+/** The plant of a whole building, when that is what the file describes. */
+const plantOfBuilding = (records: Records, homes: number, sharing: Sharing | undefined): SharedPlant | undefined => {
+  const boiler = sharedBoilerOf(records), pump = boiler ? undefined : sharedPumpOf(records, sharing?.homes ?? homes, sharing?.more === true)
+  return boiler ? { boiler } : pump && { pump }
+}
+interface SharedPlant { readonly boiler?: SharedBoiler, readonly pump?: SharedPump }
+
 /** A home with air conditioning needs a machine that cools. A gas boiler that heats the water too has radiators. A wood stove has electric heaters beside it. Else hydraulic emitters go with the shared heat pump, and without any the heating is electric. */
-function installationOf(reading: Reading, names: Names, hotWater: HotWater, cooled: boolean, shared: SharedBoiler | undefined) {
+function installationOf(reading: Reading, names: Names, hotWater: HotWater, cooled: boolean, shared: SharedPlant | undefined) {
   if (cooled) return airUnitsOf(reading, names, hotWater)
   const { records, homes } = reading, emitters = records.list(records.group, 'Emetteur_Collection', 'Emetteur'), boiler = boilerOf(records, generationsOf(records), homes)
   if (boiler) return gasBoilerOf(reading, names, boiler)
-  if (shared) return sharedGasBoilerOf(reading, names, shared, hotWater)
+  if (shared?.boiler) return sharedGasBoilerOf(reading, names, shared.boiler, hotWater)
+  if (shared?.pump) return pumpOfBuilding(reading, names, shared.pump, hotWater)
   if (hasStove(records)) return stoveAndWaterOf(reading, names, hotWater)
-  return emitters.some(item => records.number(pipesOf(records, item), 'Type_2nd')) ? sharedPumpOf(reading, names, hotWater) : heatersAndWaterOf(reading, names, hotWater)
+  return emitters.some(item => records.number(pipesOf(records, item), 'Type_2nd')) ? pumpOfHomes(reading, names, hotWater) : heatersAndWaterOf(reading, names, hotWater)
 }
 
 /** The Th-D study with its real installation, and what Cep asks for beside it. */
@@ -454,7 +428,7 @@ export function energyBeside(summer: RseeSummerImport, { records, zones, sharing
   const reading: Reading = { records, mapped, approximated, blockers, homes: summer.envelope.report.building.dwellings, flats: isFlats(summer.envelope),
     area: summer.envelope.declaration.building.zones[0]!.groups[0]!.area, ...(sharing ? { sharing } : {}) }
   const permit = editionOf(written, given, blockers)
-  const { isCooled } = summer.envelope.declaration.building.zones[0]!, shared = isCooled ? undefined : sharedBoilerOf(records)
+  const { isCooled } = summer.envelope.declaration.building.zones[0]!, shared = isCooled ? undefined : plantOfBuilding(records, reading.homes, sharing)
   surroundings(reading, shared !== undefined)
   const study = summer.declaration as unknown as SummerStudy | undefined
   const { id, building } = summer.envelope.declaration
@@ -463,7 +437,7 @@ export function energyBeside(summer: RseeSummerImport, { records, zones, sharing
   // A house blocked in Th-D still gets the reasons of its heating.
   const hotWater = study?.installation.components.find(item => item.id === 'hot-water') as HotWater | undefined ?? { system: { tank: {} } }
   const installed = installationOf(reading, names, hotWater, isCooled, shared)
-  // Heaters alone can serve both zones, and only where nothing else heats the rooms. So can the gas boilers of the whole building.
+  // Heaters alone can serve both zones, and only where nothing else heats the rooms. So can the boilers or heat pumps of the whole building.
   if (!shared && (sharing?.more || (sharing?.generations.size && installed && installed.equipment.heating !== 'DIRECT_JOULE'))) blockers.add('ZONES_SHARE_PLANT')
   let declaration: StudyDeclaration | undefined
   if (study && installed && permit && !blockers.list().length) {
