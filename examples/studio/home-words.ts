@@ -7,11 +7,16 @@ interface Zone {
   usage?: number
   dwellingInfo?: { numberOfDwellings?: number }
 }
+const zonesOf = (house: unknown) => (house as { building?: { zones?: readonly Zone[] } } | undefined)?.building?.zones
 /** The flats of a declaration of collective housing. Undefined for a house, or for a row of them. */
 export const flatsOf = (house: unknown): number | undefined => {
-  const zone = (house as { building?: { zones?: readonly Zone[] } } | undefined)?.building?.zones?.[0]
-  return zone?.usage === 2 ? (zone.dwellingInfo?.numberOfDwellings ?? 1) : undefined
+  const zones = zonesOf(house)
+  return zones?.[0]?.usage === 2
+    ? zones.reduce((sum, { dwellingInfo }) => sum + (dwellingInfo?.numberOfDwellings ?? 1), 0)
+    : undefined
 }
+/** Whether a building is calculated in two parts, each with its own temperatures (AMB-197). Only its Bbio is. */
+export const inTwoParts = (house: unknown) => (zonesOf(house)?.length ?? 1) > 1
 
 export interface HomeWords {
   the: string

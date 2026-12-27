@@ -40,16 +40,25 @@ export const byUse = (record: Posts | undefined, use: Use) =>
 export function curvesOf({ bbio, comfort, energy }: Pick<HourlyResults, 'bbio' | 'comfort' | 'energy'>): Curves {
   const out: Curves = {}
   if (bbio.length) {
-    const g = (row: BbioHour) => row.groups[0],
-      b = (read: (group: BbioGroupHour) => number) => curve(bbio, row => read(g(row)))
+    // Of a building in two parts, the heat of both is added. Its temperatures are the mean of the parts by floor area.
+    type Read = (group: BbioGroupHour) => number
+    const over = ({ groups }: BbioHour, read: Read) => groups.reduce((total, group) => total + read(group), 0),
+      b = (read: Read) => curve(bbio, row => over(row, read)),
+      mean = (read: Read) =>
+        curve(bbio, row =>
+          row.groups.length === 1
+            ? read(row.groups[0])
+            : over(row, group => group.areaM2 * read(group)) / over(row, group => group.areaM2)
+        ),
+      any = (read: (group: BbioGroupHour) => boolean) => curve(bbio, row => (row.groups.some(read) ? 1 : 0))
     out.need = {
       out: curve(bbio, row => row.outdoorC),
-      held: b(r => r.mean.operativeC),
-      alone: b(r => r.freeOperativeC),
-      air: b(r => r.mean.airC),
-      surface: b(r => r.mean.surfaceC),
-      mass: b(r => r.mean.massC),
-      massBefore: b(r => r.previousMassC),
+      held: mean(r => r.mean.operativeC),
+      alone: mean(r => r.freeOperativeC),
+      air: mean(r => r.mean.airC),
+      surface: mean(r => r.mean.surfaceC),
+      mass: mean(r => r.mean.massC),
+      massBefore: mean(r => r.previousMassC),
       heating: b(r => r.heatingW),
       cooling: b(r => r.coolingW),
       light: b(r => r.lightingW),
@@ -76,12 +85,12 @@ export function curvesOf({ bbio, comfort, energy }: Pick<HourlyResults, 'bbio' |
       intoAir: b(r => r.inputs.airW),
       intoSurface: b(r => r.inputs.surfaceW),
       intoMass: b(r => r.inputs.massW),
-      heatTo: b(r => r.heatingSetpointC),
-      coolTo: b(r => r.coolingSetpointC),
-      heatOn: b(r => (r.heatingAuthorized ? 1 : 0)),
-      coolOn: b(r => (r.coolingAuthorized ? 1 : 0)),
+      heatTo: mean(r => r.heatingSetpointC),
+      coolTo: mean(r => r.coolingSetpointC),
+      heatOn: any(r => r.heatingAuthorized),
+      coolOn: any(r => r.coolingAuthorized),
       opening: b(r => r.bays.reduce((area, bay) => area + (bay.opening?.actualM2 ?? 0), 0)),
-      shut: b(r => shutOf(r.bays))
+      shut: curve(bbio, row => shutOf(row.groups.flatMap(group => group.bays)))
     }
   }
   if (comfort.length)

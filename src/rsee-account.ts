@@ -28,7 +28,7 @@ const known = (direction: RseeDirection): Classified => ({ effect: 'direction-kn
 // numbers are those of Annexe III. A code missing here does not compile.
 export const effects = {
   // Read and carried as written.
-  SITE: none, GROUP: none, SEVERAL_DWELLINGS: none, FLATS: none, OPAQUE: none, BUFFER_SURFACES: none, BAYS: none, PROTECTIONS: none, AUTOMATIC_PROTECTIONS: none,
+  SITE: none, TWO_ZONES: none, GROUP: none, SEVERAL_DWELLINGS: none, FLATS: none, OPAQUE: none, BUFFER_SURFACES: none, BAYS: none, PROTECTIONS: none, AUTOMATIC_PROTECTIONS: none,
   NEAR_MASKS: none, BRIDGES: none,
   // §5.6.3.3.3: the engine multiplies a permeability measured by sampling by 1.2, as the import does.
   PERMEABILITY_SAMPLING: none,
@@ -136,6 +136,13 @@ export class Notes {
     if (line) line.count += count ?? 0
     else this.lines.set(code, line = { count: count ?? 0, counted: count !== undefined, message, fields: new Set() })
     if (field) line.fields.add(field)
+  }
+
+  /** What every zone says for itself, one after another in the same line. */
+  append(code: RseeCode, message: string, count?: number) {
+    const line = this.lines.get(code)
+    if (line) line.message += ' ' + message
+    this.add(code, message, count)
   }
 
   has(code: RseeCode) { return this.lines.has(code) }

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { compileDeclaration, importRsee, importRseeSummer, simulate, siteOf, teachingClimate } from 'libthbce2020'
 import { calculateDhThermalBridgeRadiationByGroup } from '../dist/method/core/solar/thermal-bridge-radiation.js'
+import { calculateExteriorInletFlow } from '../dist/method/core/ventilation/exterior-inlet.js'
 import { syntheticRsee } from './rsee-fixture.js'
 
 const xml = syntheticRsee({ buildings: [{ exact: true, summer: true }] })
@@ -45,6 +46,26 @@ describe('reading what DH depends on from a study file', () => {
     expect(tank(0)).not.toHaveProperty('standingLossCoefficient')
     expect(tank(1)).toMatchObject({ standingLossStatus: 'JUSTIFIED', standingLossCoefficient: 3 })
   })
+
+  it('reads self-regulating air inlets with their two modules (AMB-200)', async () => {
+    const regulating = (...second) => { let i = 0; return xml.replace(/<Type_entree_air>0<\/Type_entree_air><Module>(\d+)<\/Module>/g, (_, module) =>
+      `<Type_entree_air>1</Type_entree_air><Module>0</Module><Delta_P1_AR>${second[2] ?? 20}</Delta_P1_AR><Delta_P2_AR>100</Delta_P2_AR><Module_1>${module}</Module_1><Module_2>${second[i++]}</Module_2>`) }
+    const found = importRseeSummer(regulating(10, 14)), inlets = component(found.declaration, 'ventilation').airInlets
+    // 20 + 30 and 10 + 14 m³/h.
+    expect(inlets).toMatchObject({ kind: 'pressure-regulating-exterior', module: 50, highPressureModule: 24, lowerThresholdPa: 20, upperThresholdPa: 100, reverseFlowFactor: 1 })
+    // Eq. 141 with Cd = 0.68 and 1.2 kg/m³: 0.9994 m³/h at 20 Pa for each unit of a module, and √5 times that at 100 Pa.
+    const flow = pressure => calculateExteriorInletFlow({ ...inlets, zoneHeight: 2.5 }, pressure), unit = 0.68 * Math.sqrt(2 / 1.2) * 1e-4 * Math.sqrt(10) * 3600
+    expect(flow(20)).toBeCloseTo(50 * unit, 10)
+    expect(flow(60)).toBeCloseTo((50 + 24 * Math.sqrt(5)) / 2 * unit, 10)
+    // With M′ = M and no regulation below any pressure that occurs, such inlets are fixed ones.
+    const [regulated, plain] = [await run(importRseeSummer(regulating(20, 30, 90)).declaration), await run(declaration)]
+    expect(regulated.dh.status).toBe('computed')
+    expect(regulated.dh.value).toBeCloseTo(plain.dh.value, 10)
+    // 20 × √(20/100) = 8.94, so with 8 the flow would fall. And one fixed inlet beside a regulating one.
+    for (const refused of [regulating(8, 14), xml.replace('<Type_entree_air>0<', '<Type_entree_air>1<')]) {
+      expect(codes(importRseeSummer(refused).blockers)).toEqual(['AIR_INLET_TYPE'])
+    }
+  }, 60000)
 
   it('gives no study when the file leaves something open or the library cannot calculate it', () => {
     expect(blockedBy('<Choix_PM_GPM>2<', '<Choix_PM_GPM>1<')).toEqual(['AUTOMATIC_SETTINGS'])

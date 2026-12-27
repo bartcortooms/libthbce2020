@@ -93,6 +93,8 @@ const read: Partial<Record<Code, string>> = {
     'Plusieurs caissons de ventilation, ou des réseaux qui diffèrent. Chaque logement reçoit la moyenne de leurs débits, de leurs fuites et de la puissance des ventilateurs. Ces valeurs sont les mêmes à chaque heure : les résultats sont donc ceux du bâtiment (annexe III, § 6.2 et 6.5).',
   LEAKAGE_CLASS:
     'La classe d’étanchéité des conduits est lue dans l’ordre du tableau 59 de l’annexe III : 0 à 3 pour A, B, C et le défaut. Le fichier n’explique pas ses codes.',
+  OVERRUN_LINE:
+    'Les bouches n’ont pas d’évaluation propre. Le code du coefficient de dépassement est lu dans l’ordre du tableau 58 de l’annexe III : 0 pour le défaut, 1,30, et 1 pour des bouches autoréglables certifiées, 1,15. Le fichier n’explique pas ses codes.',
   PEAK_DURATION:
     'La durée du grand débit de ventilation n’est pas dans le fichier. Elle est de 14 h par semaine, le défaut du tableau 57 de l’annexe III.',
   SHUTTER_SOLAR_FACTORS:
@@ -250,6 +252,10 @@ const lines: Record<string, ((study: OpenedStudy) => Line) | undefined> = {
     L('Étanchéité des conduits de ventilation', 'Airtightness of the ventilation ducts'),
     L('code du fichier lu dans l’ordre A, B, C, défaut', 'code of the file read in the order A, B, C, default')
   ],
+  OVERRUN_LINE: () => [
+    L('Dépassement du débit de ventilation', 'Excess of the ventilation airflow'),
+    L('code du fichier lu dans l’ordre du tableau 58', 'code of the file read in the order of Table 58')
+  ],
   PEAK_DURATION: () => [
     L('Grand débit de ventilation', 'High ventilation airflow'),
     L('14 h par semaine, défaut de la méthode', '14 h a week, default of the method')
@@ -358,6 +364,13 @@ const wholePlant = () =>
     'For the Cep of a study we can calculate four installations. An air-to-water heat pump that feeds radiators and the hot-water tank, alone or with one electric heater. One gas condensing boiler in each home, which feeds radiators and heats the water without a tank. Electric heaters with heat pump water heaters, on outdoor or extracted air. Or, with those same water heaters, a reversible air-to-air heat pump in every room, or in all but the bathrooms, which have electric heaters.'
   )
 const why: Partial<Record<Code, () => Line>> = {
+  TWO_ZONES: () => [
+    L('un bâtiment en deux zones', 'a building in two zones'),
+    L(
+      'Le fichier décrit ce bâtiment en deux zones. Nous savons calculer son Bbio, mais nous ne lisons pas encore les équipements de chaque zone.',
+      'The file describes this building as two zones. We can calculate its Bbio, but we do not read the equipment of each zone yet.'
+    )
+  ],
   PROTECTION: () => [
     L('des volets ou stores non pris en charge', 'shutters or blinds that are not supported'),
     L(
@@ -420,17 +433,17 @@ const why: Partial<Record<Code, () => Line>> = {
     )
   ],
   OVERRUN_CODE: () => [
-    L('un code de la ventilation', 'a code of the ventilation'),
+    L('le dépassement du débit de ventilation', 'the excess of the ventilation airflow'),
     L(
-      'Le coefficient de dépassement de la ventilation est donné par un code dont le sens n’est pas établi.',
-      'The overrun coefficient of the ventilation is given by a code whose meaning is not established.'
+      'Le coefficient de dépassement de la ventilation est absent ou contredit son code, ou il n’est pas de même nature dans tous les logements.',
+      'The overrun coefficient of the ventilation is missing or contradicts its code, or it is not of the same kind in all homes.'
     )
   ],
   AIR_INLET_TYPE: () => [
     L('des entrées d’air non prises en charge', 'air inlets that are not supported'),
     L(
-      'Des entrées d’air qui ne sont pas fixes, ou dont les coefficients en débit inverse diffèrent.',
-      'Air inlets that are not fixed ones, or whose reverse-flow coefficients differ.'
+      'Des entrées d’air qui ne sont ni fixes ni autoréglables, dont les valeurs manquent ou se contredisent, ou de sortes différentes dans le même logement ou bâtiment.',
+      'Air inlets that are neither fixed nor self-regulating, whose values are missing or contradict each other, or of different sorts in the same home or building.'
     )
   ],
   INERTIA_VALUES: () => [

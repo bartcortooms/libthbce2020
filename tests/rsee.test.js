@@ -189,7 +189,7 @@ describe('reading an RE2020 study file', () => {
   it('imports flats written as one zone and one group, with what the method leaves to the project', async () => {
     const flats = (winter = 1, airing = 1) => importRsee(syntheticRsee({ buildings: [{ exact: true, usage: 2, dwellings: 2 }] })
       .replace('<Is_Traversant>1<', `<Is_Traversant>${winter}<`).replace('<Delta_trav_surv>1<', `<Delta_trav_surv>${airing}<`))
-    const { declaration, report } = flats(1, 0), [zone] = declaration.building.zones
+    const { declaration, report } = flats(0, 1), [zone] = declaration.building.zones
     expect(report.building).toMatchObject({ dwellings: 2, usage: 2 })
     // Tableau 43 leaves the summer cross-ventilation of flats to the project: it is an operand, and not one of the fields left out.
     const left = report.dropped.find(note => note.code === 'NOT_AN_OPERAND')
@@ -199,7 +199,7 @@ describe('reading an RE2020 study file', () => {
     expect([report.verdict.differences, report.unrecognised]).toEqual([[], []])
     // Eqs. 33 and 34: 90 % of 100 m² is the dwelling local, shared by two homes.
     expect(zone).toMatchObject({ usage: 2, dwellingInfo: { numberOfDwellings: 2, averageDwellingArea: 45, dwellingAreaFraction: 0.9 },
-      infiltrationGeometry: { winterTraversant: true }, groups: [{ surventilationTraversant: false }] })
+      infiltrationGeometry: { winterTraversant: false }, groups: [{ surventilationTraversant: true }] })
     const heating = async study => {
       const result = await simulate(compileBioclimatic(study.declaration, teachingClimate(siteOf(study.declaration))), { indicators: ['bbio'] })
       expect(result.bbio.status).toBe('computed')

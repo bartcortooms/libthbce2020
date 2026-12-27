@@ -287,7 +287,7 @@ const windowsOf = ({ sides, skylight }: Unfolded) => together([...sides.map(({ g
 function madeOf({ last }: OpenedStudy) {
   const { building } = last.declaration,
     net = unfold(last.declaration),
-    [zone] = building.zones
+    leaks = [...new Set(building.zones.map(zone => fixed(zone.effectiveQ4PaSurf, 2)))]
   if (!net) return null
   const its = ofExample(),
     home = wholeOf(last.declaration),
@@ -345,7 +345,7 @@ function madeOf({ last }: OpenedStudy) {
           'tr',
           h('th', { scope: 'row' }, L('Fuites d’air', 'Air leaks'), h('small', 'Q4Pa-surf, m³/(h·m²)')),
           h('td'),
-          h('td', h('b', fixed(zone.effectiveQ4PaSurf, 2))),
+          h('td', h('b', leaks.join(' · '))),
           h('td', fixed(example.q4, 2))
         )
       )

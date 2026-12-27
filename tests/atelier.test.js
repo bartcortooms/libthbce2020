@@ -6,6 +6,7 @@ import { deflateRawSync } from 'node:zlib'
 import { describe, expect, it, vi } from 'vitest'
 import {
   compile,
+  compileBioclimatic,
   declaration,
   exampleGroundCooling,
   exampleHouse,
@@ -110,7 +111,7 @@ import { curvesOf, series, tooHot } from '../examples/studio/curves.ts'
 import { howFar, standOf } from '../examples/studio/estimate.ts'
 import { ceilingOn, figuresOf, indicators, tightest } from '../examples/studio/figures.ts'
 import { exampleFile } from '../examples/studio/example-file.ts'
-import { buildingName, openStudy, statement, withResults, writeStudy } from '../examples/studio/rsee.ts'
+import { buildingName, openStudy, statement, studySize, withResults, writeStudy } from '../examples/studio/rsee.ts'
 import { flatsOf, shownIn, wholeOf } from '../examples/studio/home-words.ts'
 import { cooled, extracted, study as homesFile, heatedByGas, twoWaterHeaters } from './rsee-homes.js'
 import { hasWords, otherwise, reasonsFor } from '../examples/studio/study-notes.ts'
@@ -131,7 +132,7 @@ import { recognise, refuseBinary } from '../examples/studio/recognise.ts'
 import { yearsOf } from '../examples/studio/workbook.ts'
 import { checkYear, modeOf, plainCsv } from '../examples/studio/weather-file.ts'
 import { fileNameOf } from '../examples/studio/houses.ts'
-import { syntheticRsee } from './rsee-fixture.js'
+import { syntheticRsee, zonedFlats } from './rsee-fixture.js'
 import { effectOf, levers, orderOf } from '../examples/studio/effects.ts'
 import { packYears } from '../examples/weather/pack.js'
 import { dismiss, figuresFor, remember, want } from '../examples/studio/results.ts'
@@ -2183,6 +2184,35 @@ describe('What a study asks and what stops its figures', () => {
       expect.stringMatching(/· 8 flats$/)
     ])
   })
+  it('opens flats in two zones for their Bbio, and says that they are calculated in two parts', async () => {
+    const { whole, holding, first, second } = zonedFlats(),
+      study = opened(whole),
+      { declaration } = study.last
+    expect(figures(study)).toEqual(['ready', 'blocked', 'blocked'])
+    expect(flatsOf(declaration)).toBe(5)
+    expect(studySize(study)).toMatch(/^250 m², 5 logements, zone/)
+    expect(inBoth(() => reasonsFor(study, 'dh')[0].long)).toEqual([
+      expect.stringMatching(/en deux zones/),
+      expect.stringMatching(/as two zones/)
+    ])
+    const { hours } = await simulate(compileBioclimatic(declaration, teachingClimate(siteOf(declaration))), {
+        indicators: ['bbio'],
+        hours: 'all'
+      }),
+      { need } = curvesOf(hours),
+      hour = 500,
+      [a, b] = hours.bbio[hour].groups
+    expect(need.heating[hour]).toBeGreaterThan(0)
+    expect(need.heating[hour]).toBeCloseTo(a.heatingW + b.heatingW, 2)
+    // The two zones have 100 and 150 m².
+    expect(need.alone[hour]).toBeCloseTo(0.4 * a.freeOperativeC + 0.6 * b.freeOperativeC, 4)
+    const refusal = xml => openStudy(xml, () => {}).catch(error => error.message)
+    expect(await refusal(holding(second, second))).toMatch(/La méthode en fait une seule zone/)
+    expect(await refusal(holding(first.replace('<Delta_trav_surv>1<', '<Delta_trav_surv>0<'), second))).toMatch(
+      /en hiver, fenêtres fermées, mais pas en été/
+    )
+    expect(await refusal(holding(first, second, second))).toMatch(/plusieurs zones.*Il lit aussi deux zones/)
+  }, 60000)
   it('refuses what is no housing, and flats that it cannot read, in plain words', async () => {
     const file = homesFile(8, { usage: 2 }),
       refusal = xml =>
