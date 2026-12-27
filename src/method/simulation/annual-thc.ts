@@ -72,10 +72,10 @@ import { calculatePhotovoltaicFieldHour, prepareBuildingPhotovoltaic, Photovolta
 import { accumulatePhotovoltaicPeriod, beginPhotovoltaicPeriod, calculateBuildingSelfConsumptionHour, photovoltaicAnnualRates, shareOfPanels,
   type PhotovoltaicBalanceHour, type PhotovoltaicPeriod, type ZoneOnPanels } from './photovoltaic-self-consumption.js';
 
-/** Installed uses outside the admitted model must be expressly absent. */
 /** What a sequence gives for one hour. */
 type HourOf<Prepare extends (...given: never) => { advance: (...given: never) => Generator<unknown, unknown, never> }> =
   ReturnType<ReturnType<Prepare>['advance']> extends Generator<unknown, infer Hour, never> ? Hour : never;
+/** Installed uses outside the admitted model must be expressly absent. */
 export interface ResidentialThCInstalledUses {
   readonly ceilingFans: 'NONE' | 'CEILING_FAN';
   /** §10.4: CAR_PARK exactly when `carParks` describes the car parks of the project. */
