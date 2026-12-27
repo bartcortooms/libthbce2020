@@ -170,3 +170,18 @@ export function joined(first, second) {
   const xml = collections.reduce((text, name) => replaced(text, `</${name}>`, () => inside(own, name) + `</${name}>`), first)
   return replaced(xml, '</Zone_Collection>', () => replaced(inside(own, 'Zone_Collection'), '<Zone><Index>1<', '<Zone><Index>2<') + '</Zone_Collection>')
 }
+/**
+ * Five invented flats in two zones: air crosses the two of the first, 200 m², and not the three of the second, 300 m².
+ * `dh` are the DH that the file prints for the zones, each with its ceiling. `change` alters the description of a zone.
+ */
+export function flatsInTwoParts({ dh = [[1046, 1250], [1186, 1250]], change = [text => text, text => text], results = {} } = {}) {
+  const summer = dh.map(([value, max], i) => `<Sortie_Zone_D><Index>${i + 1}</Index><Sortie_Groupe_D_Collection><Sortie_Groupe_D>${leaves({ Index: 1,
+    ...(value === undefined ? {} : { O_NbDegresHeures: value }), ...(max === undefined ? {} : { O_NbDegresHeures_max: max }) })}</Sortie_Groupe_D></Sortie_Groupe_D_Collection></Sortie_Zone_D>`).join('')
+  return replaced(joined(change[0](tied(2)), change[1](tied(3, { crossed: false }))), '</Sortie_Projet>', () => '<Sortie_Batiment_C_Collection><Sortie_Batiment_C>' +
+    `${leaves({ Index: 1, O_Cep_annuel: 60, O_Cep_Max: 85, O_Cep_nr_annuel: 60, O_Cep_nr_Max: 70, ...results })}</Sortie_Batiment_C></Sortie_Batiment_C_Collection>` +
+    `<Sortie_Batiment_D_Collection><Sortie_Batiment_D><Index>1</Index><Sortie_Zone_D_Collection>${summer}</Sortie_Zone_D_Collection></Sortie_Batiment_D></Sortie_Batiment_D_Collection></Sortie_Projet>`)
+}
+/** The shutters of a zone close by themselves, and the file does not say when. */
+export const automatic = xml => replaced(xml, /<Choix_PM_GPM>2</g, '<Choix_PM_GPM>1<')
+/** The file says nothing of how the air of a zone is extracted: its summer cannot be calculated. */
+export const unventilated = xml => replaced(xml, /<Bouche_Conduit>.*?<\/Bouche_Conduit>/gs, '')

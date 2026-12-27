@@ -8,6 +8,7 @@ import { h, part, named } from './live.ts'
 import { fold } from './controls.ts'
 import { L } from './i18n.ts'
 import { markSaved, onScreen, openHouses } from './house-list.ts'
+import { isTwoParts } from './two-parts.ts'
 import { state, go, shown, yearBefore } from './store.ts'
 import { declare } from './model.ts'
 import { exportNotes, writeStudy } from './rsee.ts'
@@ -16,6 +17,7 @@ import { touch } from './screen.ts'
 import { linkOf, shareable, snapshot } from './studies.ts'
 import type { Child } from './dom.ts'
 import type { HeatBudget, Report } from '../../dist/index.js'
+import type { Run } from './types.ts'
 
 /** The results without the daily sums of the heat budget, which only the choice of days needs and which weigh the most. */
 function withoutDays(report: object) {
@@ -166,10 +168,15 @@ export function saveSheet() {
       [
         present.study
           ? named(
-              L(
-                'Pour rouvrir l’enveloppe ici plus tard, sans ses équipements. Les résultats de l’étude n’y sont pas : gardez aussi {}.',
-                'To open the envelope here again later, without its equipment. The results of the study are not in it: keep {} too.'
-              ),
+              equipped
+                ? L(
+                    `Pour rouvrir ${home} ici plus tard. Les résultats de l’étude n’y sont pas : gardez aussi {}.`,
+                    `To open ${home} here again later. The results of the study are not in it: keep {} too.`
+                  )
+                : L(
+                    'Pour rouvrir l’enveloppe ici plus tard, sans ses équipements. Les résultats de l’étude n’y sont pas : gardez aussi {}.',
+                    'To open the envelope here again later, without its equipment. The results of the study are not in it: keep {} too.'
+                  ),
               house.name
             )
           : L(
@@ -208,6 +215,8 @@ export function saveSheet() {
 
   const resultsTitle = L('Les résultats de l’année', 'The results of the year')
   const { of, this: home } = wholeOf(declared),
+    // A study is saved with the equipment that was read of it.
+    equipped = isTwoParts(declared) || 'installation' in (declared as object),
     declarationTitle = L(`La déclaration ${of}`, `The declaration ${of}`)
   const waiting = () => !shown() || state.busy
   const data = [
@@ -223,12 +232,15 @@ export function saveSheet() {
           save,
           resultsTitle,
           () => {
-            const run = shown()!,
+            const here = shown()!,
+              // The file has the whole building, whichever of its parts is on screen.
+              run = here.whole ?? here,
               before = yearBefore() && yearBefore() !== run ? yearBefore() : undefined,
               name = base + L('-resultats', '-results') + '.json'
             download(name, {
               house: run.house,
               report: withoutDays(run.report),
+              ...(run.parts ? { parts: run.parts.map(part => part && withoutDays(part.report as Run['report'])) } : {}),
               ...(before
                 ? {
                     reference: { house: before.house, report: withoutDays(before.report) },

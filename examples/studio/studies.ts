@@ -6,12 +6,13 @@ import { packages } from './packages.ts'
 import { equipmentKeys, isEquipment, refusal, sizeRange, sizes } from './equipment.ts'
 import { zones, climates } from './weather.ts'
 import { read, write } from './own.ts'
-import { state } from './store.ts'
+import { partHere, state } from './store.ts'
+import { isTwoParts } from './two-parts.ts'
 import { isDrawn } from './time.ts'
 import { isRange, lengthOf } from './tools.ts'
 import { isDeclaration, isDescribed } from './house-kind.ts'
 import { applied, differenceOf, firstOf, fitted, settled } from './variants.ts'
-import type { Figure, Inputs, Near, NumberSetting, Patch, Period, Setting, State, Variant } from './types.ts'
+import type { Figure, Inputs, Near, NumberSetting, Part, Patch, Period, Setting, State, Variant } from './types.ts'
 
 const format = 'atelier-thbce/2',
   oldFormat = 'atelier-thbce/1'
@@ -33,6 +34,8 @@ export interface Study {
   variants?: WrittenVariant[]
   /** Which of them is `current`, from 0. */
   variant?: number
+  /** Of a building in two parts: the part whose summer is on screen. */
+  part?: Part | undefined
 }
 export type WrittenVariant = Omit<Variant, 'id' | 'files'>
 const figures: Figure[] = ['bbio', 'dh', 'cep']
@@ -246,7 +249,7 @@ function readVariants(value: Study, house: Inputs, fromLink: boolean): Pick<Stud
 /** A saved study, checked. The first format is still read: its values are kept, its view becomes the nearest one. */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- from a file or a link: this is where it is checked
 export function readStudy(value: any, fromLink: boolean): Study {
-  let place: Pick<Study, 'figure' | 'near' | 'hour' | 'period'>
+  let place: Pick<Study, 'figure' | 'near' | 'hour' | 'period' | 'part'>
   if (value?.format === oldFormat) {
     exact(value, ['format', 'current', 'reference', 'view', 'hour', 'language', 'level'])
     check(Object.hasOwn(oldViews, value.view) && [1, 2, 3].includes(value.level) && inYear(value.hour))
@@ -254,23 +257,26 @@ export function readStudy(value: any, fromLink: boolean): Study {
     place = { figure, near, hour: near ? value.hour : null }
   } else {
     const has = (key: string) => (value && Object.hasOwn(value, key) ? [key] : []),
-      part = has('period')
+      period = has('period'),
+      part = has('part')
     exact(value, [
       ...['format', 'current', 'reference', 'figure', 'near', 'hour', 'language'],
-      ...[...part, ...has('variants'), ...has('variant')]
+      ...[...period, ...part, ...has('variants'), ...has('variant')]
     ])
     check(
       value.format === format &&
         figures.includes(value.figure) &&
         [0, 1, 2].includes(value.near) &&
         (value.hour === null || inYear(value.hour)) &&
-        (!part.length || placed(value as { near: Near; hour: number | null; period: unknown }))
+        (!part.length || [0, 1].includes(value.part)) &&
+        (!period.length || placed(value as { near: Near; hour: number | null; period: unknown }))
     )
     place = {
       figure: value.figure,
       near: value.near,
       hour: value.hour,
-      ...(part.length ? { period: value.period } : {})
+      ...(period.length ? { period: value.period } : {}),
+      ...(part.length ? { part: value.part } : {})
     }
   }
   check(['fr', 'en'].includes(value.language))
@@ -301,12 +307,14 @@ const writtenVariants = ({
 const presentHouse = () => ({
   ...state,
   start: state.variants?.length ? firstOf(state) : state.start,
+  // Without its study the page could not find again which part it had taken.
+  part: isTwoParts(declare(state.inputs)) ? partHere() : undefined,
   variants: settled(state).variants
 })
 export function snapshot(
   forLink: boolean,
   session: Pick<State, 'inputs' | 'start' | 'fig' | 'near' | 'hour'> &
-    Partial<Pick<State, 'variants' | 'variant'>> & { period?: Period } = presentHouse()
+    Partial<Pick<State, 'variants' | 'variant' | 'part'>> & { period?: Period } = presentHouse()
 ): Study {
   const study: Study = {
     format,
@@ -316,6 +324,7 @@ export function snapshot(
     near: session.near,
     hour: session.hour ?? null,
     ...periodOf(session),
+    ...(session.part === undefined ? {} : { part: session.part }),
     language: language(),
     ...writtenVariants(session)
   }

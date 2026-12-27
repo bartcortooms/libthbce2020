@@ -16,7 +16,7 @@ import { beforeAfter, beforeNote } from './before-after.ts'
 import { changeOver } from './changed.ts'
 import { caveats } from './changes.ts'
 import { drawnEnd } from './ends.ts'
-import { asOne, available, figuresOf, judges, mains, names, tightest } from './figures.ts'
+import { asOne, available, computed, figuresOf, judges, mains, names, tightest } from './figures.ts'
 import { jumps } from './jumps.ts'
 import { threeDays } from './picture-days.ts'
 import { oneHour } from './picture-hour.ts'
@@ -31,7 +31,8 @@ import { endReplay } from './replay.ts'
 import { breadth, footOfScreen, isNarrow, phone, touch, within } from './screen.ts'
 import { fold } from './controls.ts'
 import { detailsUnder, uncounted } from './head.ts'
-import { isOurs, studyLead, studyOnScreen, studyPicture, whosePicture } from './study.ts'
+import { isOurs, lacksPart, partPicture, studyLead, studyOnScreen, studyPicture, whosePicture } from './study.ts'
+import { partSwitch } from './study-parts.ts'
 import { adds } from './sum.ts'
 import { answerOver, changedHere } from './trial.ts'
 import { movedNote } from './uncounted.ts'
@@ -40,9 +41,33 @@ import { renderYear } from './year.ts'
 import type { Unavailable } from './reasons.ts'
 import type { Run, ShownRun } from './types.ts'
 
+/** The Cep of a building in two parts is of both together, and the pictures are of one. */
+const withoutPicture = ({ report }: Run) =>
+  h(
+    'div.absent',
+    h(
+      'h2',
+      computed(report.cep)
+        ? L('Pas encore d’image de ce Cep', 'No picture of this Cep yet')
+        : L('Cep : pas calculé pour ce bâtiment', 'Cep: not calculated for this building')
+    ),
+    h(
+      'p',
+      computed(report.cep)
+        ? L(
+            'Il est celui des deux parties ensemble. Cette page ne montre pas encore d’où il vient, ni ses heures.',
+            'It is that of both parts together. This page does not show where it comes from yet, nor its hours.'
+          )
+        : L(
+            'Nous ne pouvons pas calculer ensemble l’énergie de ses deux parties.',
+            'We cannot calculate the energy of its two parts together.'
+          )
+    )
+  )
 /** What stands in the place of a picture that cannot be drawn. */
 function absent(run: Run) {
   const { name } = names()[state.fig]
+  if (run.parts && state.fig === 'cep') return withoutPicture(run)
   return h(
     'div.absent',
     h('h2', name + L(' : pas calculé pour ', ': not calculated for ') + wholeOf(run.house).this),
@@ -158,7 +183,7 @@ function showCalculation(root: HTMLElement) {
     sum = root.querySelector('.sum') ?? root.querySelector('.adds')
   renderNumbers()
   for (const node of root.children)
-    (node as HTMLElement).hidden = !node.matches('.stageTop, .trial, .changeOver, .studyLead')
+    (node as HTMLElement).hidden = !node.matches('.stageTop, .trial, .changeOver, .studyLead, .partSwitch')
   const title = h('h2', L('Le calcul du ', 'How ') + names()[fig].short + L('', ' is calculated')),
     how = h('p')
   root.append(...([h('header.stageHead.ofCalc', h('div', title, how, notes)), sum, accounts].filter(Boolean) as Node[]))
@@ -184,6 +209,7 @@ function firstYear(root: HTMLElement) {
     root,
     houseTabs() && topRow(),
     studyLead(),
+    partSwitch(),
     h(
       'div.absent.first',
       h(
@@ -242,6 +268,12 @@ function drawStage() {
     steady(root)
     return renderYear()
   }
+  if (study && lacksPart()) {
+    leave()
+    fill(root, topRow(), studyLead(), partSwitch(), partPicture())
+    steady(root)
+    return renderYear()
+  }
   if (state.broken !== undefined) {
     leave()
     root.style.minHeight = ''
@@ -256,7 +288,7 @@ function drawStage() {
   }
   if (!available(run, state.fig)) {
     leave()
-    fill(root, topRow(), ...drawn(answerOver()), changeOver(), studyLead(), absent(run))
+    fill(root, topRow(), ...drawn(answerOver()), changeOver(), studyLead(), partSwitch(), absent(run))
     fitTabs()
     return renderYear(run)
   }
@@ -296,7 +328,8 @@ const topRow = () =>
     h(
       'div.stageSwitches',
       ...drawn(phone() || state.describing || state.comparing || canVary() ? null : beforeAfter()),
-      viewSwitch()
+      // The Cep of a building in two parts has neither a picture nor a calculation to follow.
+      state.fig === 'cep' && shown()?.parts ? null : viewSwitch()
     )
   )
 /** A variant that does not go with the house any more: why, and the two ways on. It is kept as it is. */
@@ -363,6 +396,7 @@ function stand(run: Run, other: Run | undefined, study: unknown, parts: Node[]) 
     ...drawn(answer),
     changeOver(),
     studyLead(),
+    partSwitch(),
     parts,
     state.near ? adds(run as ShownRun) : null,
     under.length ? h('p.caveat', under.join(' ')) : null

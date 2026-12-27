@@ -2,8 +2,9 @@
 // and why a figure cannot be calculated. The codes are those of the library. A code without words here has its own message.
 import { L, n } from './i18n.ts'
 import { obstacles, questionsOf } from './study-read.ts'
+import { bothParts, partNames, partOfStudy } from './two-parts.ts'
 import type { RseeEnergyCode, RseeSummerCode } from '../../dist/index.js'
-import type { Figure, Machine, OpenedStudy } from './types.ts'
+import type { Figure, Machine, OpenedStudy, Part } from './types.ts'
 
 type Code = RseeEnergyCode | RseeSummerCode
 type Said = { readonly code: string; readonly message: string; readonly count?: number }
@@ -100,9 +101,7 @@ const read: Partial<Record<Code, string>> = {
   ANNUAL_INERTIA_CODE:
     'Le fichier a pour l’inertie annuelle un code que l’annexe III (p. 313) ne connaît pas. Sa capacité est celle de l’inertie séquentielle, que le défaut reprend aussi : les deux lectures donnent la même valeur.',
   SEQUENTIAL_AREA:
-    'Le fichier donne une classe d’inertie séquentielle avec une autre surface d’échange que celle des règles Th-Bat (tableaux 89 et 110). Nous prenons la surface du fichier.',
-  SEQUENTIAL_STORAGE_IDLE:
-    'Le fichier donne une classe d’inertie séquentielle avec une autre surface d’échange que celle des règles Th-Bat (tableaux 89 et 110). Nous prenons la surface du fichier. Elle est égale à celle de l’inertie quotidienne : le stockage de chaleur en plus de cette classe n’a alors aucun effet (annexe III, note sous l’éq. 329). Avec la surface des règles il en aurait un, et le DH serait en général plus bas.',
+    'Le fichier donne une classe d’inertie séquentielle avec une autre surface d’échange que celle des règles Th-Bat (tableaux 89 et 110). Dans ces règles, la classe détermine la surface : nous prenons celle-ci, et non celle du fichier.',
   LEAKAGE_CLASS:
     'La classe d’étanchéité des conduits est lue dans l’ordre du tableau 59 de l’annexe III : 0 à 3 pour A, B, C et le défaut. Le fichier n’explique pas ses codes.',
   OVERRUN_LINE:
@@ -307,11 +306,7 @@ const lines: Record<string, ((study: OpenedStudy) => Line) | undefined> = {
   ],
   SEQUENTIAL_AREA: () => [
     L('Inertie séquentielle', 'Sequential inertia'),
-    L('surface d’échange du fichier, autre que celle de sa classe', 'exchange area of the file, not that of its class')
-  ],
-  SEQUENTIAL_STORAGE_IDLE: () => [
-    L('Inertie séquentielle', 'Sequential inertia'),
-    L('sans effet, avec la surface d’échange du fichier', 'without effect, with the exchange area of the file')
+    L('surface d’échange de sa classe, et non celle du fichier', 'exchange area of its class, not that of the file')
   ],
   LEAKAGE_CLASS: () => [
     L('Étanchéité des conduits de ventilation', 'Airtightness of the ventilation ducts'),
@@ -372,22 +367,39 @@ export interface Otherwise {
   /** The figures of our own that rest on it. */
   figures: Figure[]
 }
+const worded =
+  (study: OpenedStudy) =>
+  ({ code, message }: Said, figures: Figure[]): Otherwise => {
+    const [what, how] = lines[code]?.(study) ?? [message, '']
+    return { code, what, how, figures }
+  }
+/** The same of the equipment alone. What only holds for one part of a building says which. */
+function ofEquipment(study: OpenedStudy): Otherwise[] {
+  // Of a part without a DH nothing is calculated here.
+  if (obstacles(study, 'dh').length) return []
+  if (!study.parts)
+    return (study.equipment?.approximated ?? [])
+      .filter(({ code }) => !silent.has(code))
+      .map(item => worded(study)(item, onlyCep.has(item.code) ? ['cep'] : ['dh', 'cep']))
+  const [first, second] = bothParts.map(part => ofEquipment(partOfStudy(study, part))),
+    among = (list: Otherwise[], { code, how }: Otherwise) => list.some(item => item.code === code && item.how === how),
+    alone = (list: Otherwise[], other: Otherwise[], part: Part) =>
+      list.filter(item => !among(other, item)).map(item => ({ ...item, what: `${item.what} (${partNames(part).the})` }))
+  return [...first.filter(item => among(second, item)), ...alone(first, second, 0), ...alone(second, first, 1)]
+}
 /** Everything that is calculated otherwise than the file has it, or that it does not say. */
 export function otherwise(study: OpenedStudy): Otherwise[] {
   const { last, equipment, permit } = study,
     { differences, assumed } = last.report.verdict,
     unknown = differences.filter(({ code }) => code.startsWith('UNRECOGNISED_')),
-    worded = ({ code, message }: Said, figures: Figure[]) => {
-      const [what, how] = lines[code]?.(study) ?? [message, '']
-      return { code, what, how, figures }
-    },
+    say = worded(study),
     waits = (code: string) =>
       ['AUTOMATIC_PROTECTION', 'VENETIAN_SETTINGS', 'VENETIAN_BLIND'].includes(code) && Boolean(equipment)
   return [
     ...differences
       .filter(item => !unknown.includes(item))
       // DH and Cep have the inlets, and are not calculated with shutters worked by hand in the place of automatic ones.
-      .map(item => worded(item, item.code === 'AIR_INLETS' || waits(item.code) ? ['bbio'] : ['bbio', 'dh', 'cep'])),
+      .map(item => say(item, item.code === 'AIR_INLETS' || waits(item.code) ? ['bbio'] : ['bbio', 'dh', 'cep'])),
     ...(unknown.length
       ? [
           {
@@ -411,10 +423,8 @@ export function otherwise(study: OpenedStudy): Otherwise[] {
           }
         ]
       : []),
-    ...(equipment?.approximated ?? [])
-      .filter(({ code }) => !silent.has(code))
-      .map(item => worded(item, onlyCep.has(item.code) ? ['cep'] : ['dh', 'cep'])),
-    ...assumed.map(item => worded(item, ['bbio', 'dh', 'cep']))
+    ...ofEquipment(study),
+    ...assumed.map(item => say(item, ['bbio', 'dh', 'cep']))
   ]
 }
 const onlyCep = new Set<string>([
@@ -445,8 +455,8 @@ const why: Partial<Record<Code, () => Line>> = {
   TWO_ZONES: () => [
     L('un bâtiment en deux zones', 'a building in two zones'),
     L(
-      'Le fichier décrit ce bâtiment en deux zones. Nous savons calculer son Bbio, mais cette page ne montre pas encore le DH et le Cep de chaque zone.',
-      'The file describes this building as two zones. We can calculate its Bbio, but this page does not show the DH and Cep of each zone yet.'
+      'Cette étude a été ouverte avec une version de la page qui ne calculait que le Bbio d’un bâtiment en deux zones. Ouvrez de nouveau son fichier.',
+      'This study was opened with a version of the page that only calculated the Bbio of a building in two zones. Open its file again.'
     )
   ],
   SEVERAL_GROUPS: () => [
@@ -729,6 +739,10 @@ export function reasonsFor(study: OpenedStudy, fig: Exclude<Figure, 'bbio'>): Re
         )
       }
     ]
+  if (study.parts) {
+    const all = bothParts.flatMap(part => reasonsFor(partOfStudy(study, part), fig))
+    return all.filter(({ long }, i) => all.findIndex(item => item.long === long) === i)
+  }
   const found = obstacles(study, fig),
     known = machinesIn(study)
   return found.map(({ code, message }) => {

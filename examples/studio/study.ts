@@ -25,7 +25,9 @@ import {
 import { phone } from './screen.ts'
 import { onScreen } from './house-list.ts'
 import { go, shown, state } from './store.ts'
-import { headlineOf, meaningOf, pointsOf, printed, titleOf } from './study-figures.ts'
+import { headlineOf, meaningOf, pointsOf, printed, titleOf, titleOfParts } from './study-figures.ts'
+import { inView, partShown, sizeOfPart, twoPartsWords } from './study-parts.ts'
+import { bothParts, partNames, partOfStudy, printedParts } from './two-parts.ts'
 import { applies, otherAssumption } from './other-assumption.ts'
 import { listed, otherwise, reasonsFor } from './study-notes.ts'
 import { hasNews, questionsOf, standingOf, supposes } from './study-read.ts'
@@ -33,7 +35,7 @@ import { directionOf, drawUnfolded, unfold } from './unfolded.ts'
 import type { RseeFileResults } from '../../dist/index.js'
 import type { Colour } from './color.ts'
 import type { Child } from './dom.ts'
-import type { Figure, Judged, OpenedStudy, Run } from './types.ts'
+import type { Figure, Judged, OpenedStudy, Part, Run } from './types.ts'
 import type { Surface, Unfolded } from './unfolded.ts'
 
 /** The study on screen with what its file says, or nothing when another house is there. */
@@ -44,7 +46,7 @@ export function studyOnScreen(): { study: OpenedStudy; file: RseeFileResults } |
 }
 export const studyTitle = () => {
   const now = studyOnScreen()
-  return now && headlineOf(now.file)
+  return now && headlineOf(now.file, printedParts(now.study))
 }
 const button = (words: string, act: () => void, kind = 'link', key?: string) =>
   h('button', { type: 'button', class: kind, 'data-key': key, onclick: act }, words)
@@ -56,6 +58,8 @@ const needs = (): [Colour, string][] => [
   ['sun', L('éclairage', 'lighting')]
 ]
 interface Bar {
+  /** What this bar and the next are of, where that is not the same for all. */
+  over?: Child
   name: string
   value: number | undefined
   /** Said in the place of a value that is not there. */
@@ -70,9 +74,9 @@ function bars(list: Bar[], tones: [Colour, string][] = []) {
     at = (value: number) => (100 * value) / top + '%'
   return h(
     'div.twoBars',
-    list.map(({ name, value, none, parts, limit, digits }) => {
+    list.map(({ over, name, value, none, parts, limit, digits }) => {
       const sum = parts?.reduce((acc, part) => acc + part, 0) ?? 0
-      return h(
+      const bar = h(
         'div.twoBar',
         h('span', name),
         h(
@@ -97,6 +101,7 @@ function bars(list: Bar[], tones: [Colour, string][] = []) {
         h('b', value === undefined ? (none ?? '–') : fixed(value, digits)),
         h('small', limit === undefined ? '' : L(`plafond ${n(limit, digits)}`, `ceiling ${n(limit, digits)}`))
       )
+      return over ? [h('p.twoOver', over), bar] : bar
     })
   )
 }
@@ -106,6 +111,25 @@ const ours = (run: Run | undefined) => (run && isStudy(run.inputs) ? run : undef
 function toWhy() {
   if (phone()) go({ sheet: 'house', panel: '' })
   setTimeout(() => document.getElementById('why-two')?.scrollIntoView({ block: 'start', behavior: 'instant' }), 60)
+}
+/** The DH of each part of a building in two: that of the study, then ours. */
+function barsOfParts(study: OpenedStudy, alone: boolean): Bar[] {
+  const run = ours(shown()),
+    years = (run?.whole ?? run)?.parts
+  return printedParts(study).flatMap(({ value, limit }, i) => {
+    const part = bothParts[i],
+      measure = years?.[part]?.report.dh,
+      late = !run && !state.error && standingOf(partOfStudy(study, part), 'dh') === 'ready',
+      own: Bar = {
+        name: L('Notre calcul', 'Our calculation'),
+        value: computed(measure) ? measure.value : undefined,
+        none: late ? '…' : '–',
+        digits: digits.dh
+      },
+      theirs: Bar = { name: L('L’étude', 'The study'), value, limit, digits: digits.dh },
+      [first, ...rest] = value === undefined && !alone ? [own] : alone ? [theirs] : [theirs, own]
+    return [{ ...first, over: [h('b', partNames(part).title), ' ', sizeOfPart(study, part)] }, ...rest]
+  })
 }
 /** The bars of a figure: that of the study, then ours. A ceiling is only drawn on the bar that it was printed with. */
 function barsOf(fig: Figure, file: RseeFileResults, alone = false): [Bar[], [Colour, string][]] {
@@ -157,8 +181,8 @@ function barsOf(fig: Figure, file: RseeFileResults, alone = false): [Bar[], [Col
 }
 /** The figure that the file prints. Some print Cep,nr alone. */
 const printedOf = (fig: Figure, file: RseeFileResults) => file[fig] ?? (fig === 'cep' ? file.cepNr : undefined)
-function twoOf(fig: Figure, file: RseeFileResults) {
-  const [list, tones] = barsOf(fig, file)
+function twoOf(fig: Figure, { study, file }: { study: OpenedStudy; file: RseeFileResults }) {
+  const [list, tones] = fig === 'dh' && study.parts ? [barsOfParts(study, false), []] : barsOf(fig, file)
   return h(
     'div.beside',
     bars(list, tones),
@@ -172,6 +196,24 @@ function twoOf(fig: Figure, file: RseeFileResults) {
   )
 }
 
+const titleHere = (fig: Figure, { study, file }: { study: OpenedStudy; file: RseeFileResults }) =>
+  fig === 'dh' && study.parts ? titleOfParts(printedParts(study), bothParts.map(partNames)) : titleOf(fig, file)
+/** What the figures are of, where that is not one home. */
+const whoseFigures = (study: OpenedStudy, fig: Figure, drawn: boolean) =>
+  fig === 'dh' && study.parts
+    ? h('p.homes', twoPartsWords(study))
+    : homesTogether(study, fig, drawn && !(fig === 'cep' && study.parts))
+/** The part whose DH we cannot calculate, while that of the other is there. */
+function withoutPart(study: OpenedStudy) {
+  const now = partShown(),
+    none = bothParts.find(part => study.parts && standingOf(partOfStudy(study, part), 'dh') !== 'ready')
+  if (now === undefined || none === undefined) return null
+  return h(
+    'p.homes',
+    L('Notre calcul ne donne pas le DH ', 'Our calculation gives no DH ') + partNames(none).of + '. ',
+    now === none ? null : button(L('Voir pourquoi', 'See why'), () => go({ part: none }), 'link', 'why-no-part')
+  )
+}
 /** Over the picture of a figure: what the study says, and our calculation of it. */
 export function studyLead() {
   const now = studyOnScreen(),
@@ -182,11 +224,12 @@ export function studyLead() {
       'section.studyLead',
       h(
         'div.studySays',
-        h('h2', titleOf(fig, now.file)),
+        h('h2', titleHere(fig, now)),
         h('p', meaningOf(fig, now.file)),
-        homesTogether(now.study, fig, isOurs(fig))
+        whoseFigures(now.study, fig, isOurs(fig)),
+        fig === 'dh' ? withoutPart(now.study) : null
       ),
-      twoOf(fig, now.file)
+      twoOf(fig, now)
     )
   )
 }
@@ -209,6 +252,14 @@ export const isOurs = (fig: Figure) => {
   const now = studyOnScreen()
   return !now || standingOf(now.study, fig) === 'ready'
 }
+/** Whether the picture has nothing to show: the other part has its DH, and the chosen one has not. */
+export const lacksPart = () => {
+  const now = studyOnScreen()
+  return Boolean(now) && partShown() !== undefined && standingOf(inView(now!.study), 'dh') !== 'ready'
+}
+/** In the place of its picture: why. */
+export const partPicture = () =>
+  h('section.studyOnly.ofPart', missing(inView(studyOnScreen()!.study), 'dh', partShown()))
 /** The settings that our figure rests on: of shutters, or of Venetian blinds alone. */
 function settingsWords(study: OpenedStudy) {
   const { warmth } = questionsOf(study)
@@ -221,7 +272,7 @@ function settingsWords(study: OpenedStudy) {
     : L('réglages des stores donnés ici', 'blind settings given here')
 }
 /** What stands in the way of our own figure, and the way to answer where the visitor can. */
-function missing(study: OpenedStudy, fig: Exclude<Figure, 'bbio'>) {
+function missing(study: OpenedStudy, fig: Exclude<Figure, 'bbio'>, part?: Part) {
   const name = names()[fig].short,
     reasons = reasonsFor(study, fig),
     { pending, warmth, permit } = questionsOf(study),
@@ -234,7 +285,12 @@ function missing(study: OpenedStudy, fig: Exclude<Figure, 'bbio'>) {
       permit && fig === 'cep' && !study.permit ? L('la date du permis', 'the date of the permit') : ''
     ].filter(Boolean)
   return [
-    h('h3', L(`Notre calcul ne donne pas de ${name}`, `Our calculation gives no ${name}`)),
+    h(
+      'h3',
+      part === undefined
+        ? L(`Notre calcul ne donne pas de ${name}`, `Our calculation gives no ${name}`)
+        : L('Notre calcul ne donne pas le DH ', 'Our calculation gives no DH ') + partNames(part).of
+    ),
     h(
       'ul.reasons',
       reasons.map(({ long }) => h('li', long)),
@@ -260,11 +316,11 @@ export function studyPicture(fig: Exclude<Figure, 'bbio'>) {
     printedHere = values[fig] !== undefined || (fig === 'cep' && values.cepNr !== undefined)
   return h(
     'section.studyOnly',
-    h('h2', titleOf(fig, file)),
+    h('h2', titleHere(fig, { study, file })),
     h('p', meaningOf(fig, file)),
-    homesTogether(study, fig, false),
+    whoseFigures(study, fig, false),
     printedHere
-      ? bars(barsOf(fig, file, true)[0])
+      ? bars(fig === 'dh' && study.parts ? barsOfParts(study, true) : barsOf(fig, file, true)[0])
       : h(
           'p',
           L(
@@ -383,7 +439,12 @@ function whyTwo(study: OpenedStudy, file: RseeFileResults) {
       )
     ]
   return [
-    h('h3#why-two', L(`Pourquoi deux ${short} ?`, `Why two ${short} figures?`)),
+    h(
+      'h3#why-two',
+      partShown() === undefined
+        ? L(`Pourquoi deux ${short} ?`, `Why two ${short} figures?`)
+        : L('Pourquoi deux chiffres pour chaque partie ?', 'Why two figures for each part?')
+    ),
     h(
       'ul.reasons',
       h('li', h('b', L('La météo. ', 'The weather. ')), reasonOfWeather(study)),
@@ -419,14 +480,17 @@ function whyTwo(study: OpenedStudy, file: RseeFileResults) {
     ),
     fig === 'bbio' ? fold('by-need', L('Besoin par besoin', 'Need by need'), () => comparison(study)) : null,
     // The two figures of the example come from one calculation, so an assumption explains nothing there.
-    study.example || !applies(fig, study)
+    study.example || lacksPart() || !applies(fig, inView(study))
       ? null
       : fold(
-          'other-' + fig,
+          'other-' + fig + (partShown() ?? ''),
           L('Avec une autre hypothèse', 'With another assumption'),
           () => {
             const measure = ours(shown())?.report[fig]
-            return otherAssumption(state.inputs, state.files, fig, computed(measure) ? measure.value : undefined)
+            return otherAssumption({
+              ...{ inputs: state.inputs, files: state.files, fig, part: partShown() },
+              mine: computed(measure) ? measure.value : undefined
+            })
           },
           { late: true, hint: L('la nôtre', 'our own') }
         )
