@@ -1545,7 +1545,7 @@ function simulateDirectResidentialThC(input: DirectFamilyThCAnnualInput, trace?:
   const fanEligible = ceilingFanEligibleInMode('Th-C', input.building.zones[0].isCooled);
   const fanOperation = fanEligible ? 'OFF_UNCOOLED_TH_C' as const : 'EXCLUDED_COOLED_TH_C' as const;
   let sequence: ReturnType<typeof prepareResidentialThCSequence>;
-  try { sequence = prepareResidentialThCSequence(input, input.initialCheckpoint, trace?.sharedSeason); }
+  try { sequence = prepareResidentialThCSequence(input, input.initialCheckpoint, trace?.sharedSeason, trace?.plant); }
   catch (error) {
     // REQ-089: cooled-group and cooled-checkpoint refusals keep their own paths.
     if (error instanceof ThCCooledGroupDeclarationError) throw new ResidentialThCAnnualInputError([...error.inputPaths], error.message);
