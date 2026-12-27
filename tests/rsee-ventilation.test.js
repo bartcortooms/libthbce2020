@@ -114,13 +114,15 @@ describe('homes with different ventilation units', () => {
     const { declaration, blockers, approximated } = importRseeEnergy(two(usage, { water: extracted }))
     expect(blockers).toEqual([])
     expect(codes(approximated)).toContain('EXTRACTED_AIR_SHARED')
-    const { ownUnit, ...ducts } = component(declaration, 'hot-water').system.generator.extractedAir
+    const { ownUnit, timesMeanHome, ...ducts } = component(declaration, 'hot-water').system.generator.extractedAir
     expect(ducts).toEqual({ outsideDuctResistanceM2KPerW: 0.6, ductAmbientReductionFactor: 1, lowestOutletC: 3 })
     // Unit A for two homes: 70 · 1.15 = 80.5 m³/h and its leaks, a quarter of them inside. Ducts outside: 5 · 0.75 m². Fan: 2280 / 168 W.
     const leaks = 3600 * 0.027e-3 * 5 * pascal ** 0.667
     const expected = { roomsM3PerHour: (80.5 + leaks / 4) / 2, fanM3PerHour: (80.5 + leaks) / 2, outsideDuctAreaM2: 1.875, fanW: 2280 / 168 / 2 }
     expect(ownUnit.unitId).toBe('extraction-1')
     for (const [name, value] of Object.entries(expected)) expect(ownUnit[name], name).toBeCloseTo(value, 10)
+    // Its values are divided by two homes, and the machine gets the whole unit, 1.15 · 70 m³/h and the leaks.
+    expect(timesMeanHome).toBe(2)
     // The same in every hour as with both units declared and the first one named.
     const units = apart(declaration), { extractedAir } = component(units, 'hot-water').system.generator
     delete extractedAir.ownUnit
@@ -130,6 +132,17 @@ describe('homes with different ventilation units', () => {
     expect(mean.cep.value).toBeCloseTo(named.cep.value, 6)
     expect(mean.hours.energy[4000].storage.extractedAir.temperatureC).toBeCloseTo(named.hours.energy[4000].storage.extractedAir.temperatureC, 6)
   }, 120000)
+
+  it('feed a water heater with the unit of one house, also when a record holds several houses', () => {
+    const timesOf = (usage, outlets, homes) => component(importRseeEnergy(ventilated(study(homes, { usage, water: extracted }), outlets, [fanOf(unitA, 1), fanOf(unitB, 2)])).declaration, 'hot-water').system.generator.extractedAir.timesMeanHome
+    // Three of four houses have an outlet on the record of unit 1: it stands for three units, each with 4 / 3 of what the mean home has of it.
+    const each = [outletOf(unitA, 1), outletOf(unitA, 2, 1), outletOf(unitA, 3, 1), outletOf(unitB, 4, 2)]
+    expect(timesOf(1, each, 4)).toBeCloseTo(4 / 3, 12)
+    // One outlet for all houses of a record: its part of the normal flow, 60 of 150 m³/h, counts them.
+    expect(timesOf(1, [outletOf(unitA, 1), outletOf(unitB, 2)], 4)).toBeCloseTo(150 / 60, 12)
+    // Flats have one unit for all homes on it, whatever their number.
+    expect(timesOf(2, each, 4)).toBe(4)
+  })
 
   it('are refused where the mean does not hold or the file does not say enough', () => {
     const blockersOf = (xml, read = importRseeSummer) => { const { declaration, blockers } = read(xml); expect(declaration).toBeUndefined(); return codes(blockers) }

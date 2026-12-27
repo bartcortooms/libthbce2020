@@ -15,7 +15,7 @@ import { comfortLedgerHour, type ComfortHeatSources } from './ledger/comfort-led
 import type { DirectJouleGenerator } from '../core/generation/direct-joule.js';
 import { prepareDhMiEcsDemand } from '../core/thermal-model/dh-ecs-demand.js';
 import { besideInHour } from '../core/thermal-model/zones-on-one-plant.js';
-import { prepareSharedGasRadiatorHeating, sharedGasGenerationAmbient, advanceSharedGasRadiatorGeneration, requireSharedGasHeatingCheckpoint, zoneOnPlantHour, type WithOthersCarry, type SharedGasRadiatorHeatingInstallation, type SharedGasDhHeatingCheckpoint } from './shared-gas-radiator-heating.js';
+import { prepareSharedGasRadiatorHeating, sharedGasGenerationAmbient, advanceSharedGasRadiatorGeneration, requireSharedGasHeatingCheckpoint, zoneOnPlantHour, type PlantMemory, type SharedGasRadiatorHeatingInstallation, type SharedGasDhHeatingCheckpoint } from './shared-gas-radiator-heating.js';
 import { preparePelletComplementaryHeating, requirePelletHeatingCheckpoint, calculatePelletComplementaryHeatingHour, type PelletComplementaryHeatingInstallation, type PelletHeatingCheckpoint } from './pellet-complementary-heating.js';
 import { prepareGasRadiatorHeating, gasHeatingAmbient, advanceGasRadiatorGeneration, captureHouseCeilingFans, type HouseCeilingFans, requireGasHeatingCheckpoint, type GasRadiatorHeatingInstallation, type GasDhHeatingCheckpoint } from './gas-radiator-heating.js';
 import { resolveHeatingOnlyAirWaterInstallation, prepareHeatingOnlyAirWaterInstallation, sameHeatingOnlyEmitterDeclaration, calculateHeatingOnlyAirWaterThDFloorDemandHour, type HeatingOnlyAirWaterInstallation, type HeatingOnlyAirWaterInstallationDeclaration, type HeatingOnlyAirWaterRadiatorInstallation, type HeatingOnlyAirWaterRadiatorInstallationDeclaration, type HeatingOnlyAirWaterHydronicInstallation, type HeatingOnlyAirWaterHydronicInstallationDeclaration, type HeatingOnlyAirWaterThDFloorPredecessor } from './heating-only-air-water-thd-floor-demand-hour.js';
@@ -47,7 +47,7 @@ import { VENTILATION_CONSTANTS } from '../core/ventilation/types.js';
 import { prepareDhCeilingFan } from '../core/thermal-model/dh-ceiling-fan.js';
 import { isDhCeilingFanEnsemble, prepareDhCeilingFanEnsemble, type DhCeilingFanInstallation } from '../core/thermal-model/dh-ceiling-fan-ensemble.js';
 import { calculateDhMoistureHour } from '../core/thermal-model/dh-moisture.js';
-import { prepareInstantaneousPipes } from '../core/thermal-model/hot-water-loop.js';
+import { loopLossOf, prepareInstantaneousPipes } from '../core/thermal-model/hot-water-loop.js';
 import { getResidentialDhWaterDraw,
   calculateDhStorageSecondaryDistributionHour, resolveEcsHeatedPipeLength, type DhDomesticHotWaterDeclaration, type DhRecoveredWaterHeat } from '../core/thermal-model/dh-domestic-hot-water.js';
 import { prepareAirToAirHeatPump, type AirToAirHeatPumpGenerator } from '../core/generation/air-to-air-heat-pump.js';
@@ -1403,7 +1403,7 @@ function* residentialDhYear<S extends DhExtractionStartupState, V extends { pres
     additional: { sequential: DhAdditionalInertiaStepInput; annual: DhAdditionalInertiaStepInput },
     ceilingFanHeat: Watts | undefined, sharedPrevious: SharedHpDhCheckpoint | undefined,
     directPrevious: DhDirectJouleTankCheckpoint | undefined, cetPrevious: IndirectHpStorageCheckpoint | undefined,
-    heatingOnlyPrevious: HeatingOnlyAirWaterThDFloorPredecessor | undefined, gasPrevious: GasDhHeatingCheckpoint | undefined, sharedGasPrevious: SharedGasDhHeatingCheckpoint & WithOthersCarry | undefined, standaloneGasPrevious: StandaloneGasDhHotWaterCheckpoint | undefined, pelletPrevious: PelletHeatingCheckpoint | undefined, manualLogPrevious: ManualLogHeatingCheckpoint | undefined, executeFiniteGeneration: boolean) => {
+    heatingOnlyPrevious: HeatingOnlyAirWaterThDFloorPredecessor | undefined, gasPrevious: GasDhHeatingCheckpoint | undefined, sharedGasPrevious: SharedGasDhHeatingCheckpoint & PlantMemory | undefined, standaloneGasPrevious: StandaloneGasDhHotWaterCheckpoint | undefined, pelletPrevious: PelletHeatingCheckpoint | undefined, manualLogPrevious: ManualLogHeatingCheckpoint | undefined, executeFiniteGeneration: boolean) => {
     const flow = pressure.groups[0];
     const inlets = [
       ...ventilationDriver.supplyInlets(ventilation, flow.supplyMassFlow),
@@ -1541,23 +1541,23 @@ function* residentialDhYear<S extends DhExtractionStartupState, V extends { pres
         hour, groupId: group.id, meanAirTemperature: heating.thermal.meanTemperatures.air,
         drawOccurred: forcing.waterDraw, previousDraw: { endHour: hour - 1, occurred: previousWaterDraw } }, forcing.climate.temperature, sharedGasDraw?.energyDemand, beside);
     const plantHeats = forcing.heatingAuthorized || beside?.other.heatingAuthorized === true;
-    const sharedGasStep = sharedGasPrepared === undefined || gasDemand === undefined || !executeFiniteGeneration ? undefined : advanceSharedGasRadiatorGeneration(sharedGasPrepared.boiler, {
-      generatorId: sharedGasPrepared.boiler.generatorId, generationId: sharedGasPrepared.boiler.generationId, groupId: group.id, endHour: hour,
-      heatingEnabled: plantHeats, ecsEnabled: true, fresh: { heatingWh: gasDemand.network.generationFreshRequest, hotWaterWh: sharedGasDraw!.energyDemand + domesticHotWater.pipeLoss },
+    const sharedGasStep = sharedGasPrepared === undefined || gasDemand === undefined || !executeFiniteGeneration ? undefined : advanceSharedGasRadiatorGeneration(sharedGasPrepared, {
+      endHour: hour, heatingEnabled: plantHeats, ecsEnabled: true, fresh: { heatingWh: gasDemand.network.generationFreshRequest, hotWaterWh: sharedGasDraw!.energyDemand + domesticHotWater.pipeLoss,
+        loopLossWh: loopLossOf(domesticHotWater) },
       ambientTemperatureC: sharedGasGenerationAmbient(sharedGasPrepared.installation, plantHeats, forcing.climate.temperature),
       heating: { requestedEnergyIncludingCarry: gasDemand.requestedHeatingIncludingCarry, waterTemperatureC: gasDemand.temperature.operatingWaterC },
-      ecs: { requestedEnergyIncludingCarry: wattHours(sharedGasDraw!.energyDemand + domesticHotWater.pipeLoss + sharedGasPrevious!.ecsRemainingEnergy), waterTemperatureC: sharedGasPrepared.installation.ecsOperatingWaterC },
-    }, sharedGasPrevious!, sharedGasPrepared.installation.homes, beside);
+      hotWaterCarryWh: sharedGasPrevious!.ecsRemainingEnergy, coldC: celsius(forcing.coldWaterTemperature), departureC: sharedGasInput!.domesticHotWater.distributionTemperature,
+    }, sharedGasPrevious!, beside);
     if (beside !== undefined && sharedGasStep !== undefined) beside.zone.own[hour - 1] = zoneOnPlantHour({ network: gasDemand!.network,
       designMeanC: radiatorInstallation!.generationControl.distributionMaximumC, heatingAuthorized: forcing.heatingAuthorized, drawnWh: sharedGasDraw!.energyDemand, water: domesticHotWater }, beside.zone.homes);
-    // AMB-164: one boiler, so one count for heating and hot water.
+    // AMB-164: one boiler, so one count for heating and hot water. A tank judges its own water.
     const sharedGasCount = sharedGasStep === undefined ? 0 : countUndersizedHours(sharedGasPrevious!.undersizedHours,
-      [sharedGasStep.generation.heating.remainingEnergy, sharedGasStep.generation.ecs.remainingEnergy], false);
-    const nextSharedGasHeatingCheckpoint: SharedGasDhHeatingCheckpoint & WithOthersCarry | undefined = sharedGasStep === undefined || gasDemand === undefined ? undefined : {
+      [sharedGasStep.generation.heating.remainingEnergy, sharedGasStep.storage === undefined ? sharedGasStep.hotWater.remainingEnergy : 0], false);
+    const nextSharedGasHeatingCheckpoint: SharedGasDhHeatingCheckpoint & PlantMemory | undefined = sharedGasStep === undefined || gasDemand === undefined ? undefined : {
       ...sharedGasStep.nextState,
       hydraulic: { ...gasDemand.nextHeatingStateBeforeGeneration, generationCarry: sharedGasStep.generation.heating.remainingEnergy },
       undersizedHours: sharedGasCount,
-      ecsRemainingEnergy: sharedGasStep.generation.ecs.remainingEnergy,
+      ecsRemainingEnergy: sharedGasStep.hotWater.remainingEnergy,
       ecsUndersizedHours: sharedGasCount,
       startupConvention: 'CALLER_AUTHORED_MODE_OWNED',
     };
@@ -1734,7 +1734,7 @@ function* residentialDhYear<S extends DhExtractionStartupState, V extends { pres
   let cetCheckpoint = initialCetCheckpoint;
   let heatingOnlyCheckpoint = initialHeatingOnlyCheckpoint;
   let gasHeatingCheckpoint = initialGasHeatingCheckpoint;
-  let sharedGasHeatingCheckpoint: SharedGasDhHeatingCheckpoint & WithOthersCarry | undefined = initialSharedGasHeatingCheckpoint;
+  let sharedGasHeatingCheckpoint: SharedGasDhHeatingCheckpoint & PlantMemory | undefined = initialSharedGasHeatingCheckpoint;
   let standaloneGasHotWaterCheckpoint = initialStandaloneGasHotWaterCheckpoint;
   let manualLogHeatingCheckpoint = initialManualLogHeatingCheckpoint;
   let pelletHeatingCheckpoint = initialPelletHeatingCheckpoint;

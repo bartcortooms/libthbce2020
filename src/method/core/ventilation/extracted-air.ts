@@ -11,6 +11,11 @@ export interface ExtractedAirSource {
   readonly systemId?: string;
   /** AMB-213: for a mean home whose ventilation is the sum of several units, the unit that feeds the water heater. Not with `systemId`. */
   readonly ownUnit?: ExtractionUnitOfHomes;
+  /**
+   * AMB-213: the whole air of the unit as a multiple of its air for the mean home, at least 1. One unit for a building of flats has the number
+   * of all its homes here. Leave it out when each home has a unit of its own and all of them are the same.
+   */
+  readonly timesMeanHome?: number;
   /** `R_rep` (Eq. 650), thermal resistance of the ducts outside the heated volume, m²·K/W. */
   readonly outsideDuctResistanceM2KPerW: number;
   /** `b` of the space around those ducts (Eq. 649): 1 outdoors, 0 as warm as the rooms. */
@@ -96,25 +101,16 @@ function ownUnitIssue(system: DhResidentialExtractionSystem, ownUnit: Extraction
   return larger === undefined ? undefined : { at: 'ownUnit' as const, message: `The unit ${ownUnit.unitId} is a part of the ventilation, and its ${larger} is larger than that of the whole.` };
 }
 
-/** One function per year, because the flows and the fan are weekly means (Eqs. 403 and 641). */
+/**
+ * The air of the whole unit, which every machine on it gets (AMB-213): Eq. 1453 (p. 929) divides it by `Rdim` only, the equal machines of one
+ * generator, and here a generator has one. One function per year, because the flows and the fan are weekly means (Eqs. 403 and 641).
+ */
 export function prepareExtractedAir(system: DhInstalledVentilation, source: ExtractedAirSource): (conditions: ExtractedAirConditions) => ExtractedAirHour {
   const issue = extractedAirIssue(system, source);
   if (issue !== undefined) throw new Error(issue.message);
-  const path = source.ownUnit ?? extractionPathOf(system as DhResidentialExtractionSystem, source);
-  return conditions => calculateExtractedAir(path, source, conditions);
-}
-
-/** The unit that a machine takes its air from. Two machines with the same answer share its air. */
-export const extractionFeeding = ({ systemId, ownUnit }: ExtractedAirSource) => ownUnit?.unitId ?? systemId ?? '';
-
-/**
- * AMB-213. How the machines on one extraction share its air: an equal part for each, as Eq. 1453 (p. 929) divides it by the number of equal
- * machines. This is the only place that knows the rule. `perHome` is the number of machines of each sort for each home. The result
- * is the air of one machine of each sort, as a part of the air of the mean home.
- */
-export function partsOfExtractedAir(perHome: readonly number[]): readonly number[] {
-  const all = perHome.reduce((sum, machines) => sum + machines, 0);
-  return perHome.map(() => 1 / all);
+  const home = source.ownUnit ?? extractionPathOf(system as DhResidentialExtractionSystem, source), { timesMeanHome: times = 1 } = source;
+  const unit = { roomsM3PerHour: times * home.roomsM3PerHour, fanM3PerHour: times * home.fanM3PerHour, outsideDuctAreaM2: times * home.outsideDuctAreaM2, fanW: times * home.fanW };
+  return conditions => calculateExtractedAir(unit, source, conditions);
 }
 
 /**
