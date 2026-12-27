@@ -1,4 +1,5 @@
 import type { ZoneOnPlant } from '../core/thermal-model/zones-on-one-plant.js';
+import type { ZoneOnPanels } from './photovoltaic-self-consumption.js';
 import type { SharedGenerationSeason } from './thc-hourly-controls.js';
 import type { HotWaterLoopHour } from '../core/thermal-model/hot-water-loop.js';
 import type { SharedHeatingPipesHour } from '../core/thermal-model/shared-heating-pipes.js';
@@ -160,6 +161,8 @@ export interface EnergyTrace {
   readonly sharedSeason?: SharedGenerationSeason;
   /** AMB-220: the boiler also serves another zone. */
   readonly plant?: ZoneOnPlant;
+  /** AMB-224: the panels of the building also serve another zone. */
+  readonly panels?: ZoneOnPanels;
 }
 
 function service(ledger: ResidentialThCHour['services']['heating']): EnergyService {

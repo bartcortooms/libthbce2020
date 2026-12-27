@@ -27,7 +27,7 @@ import { admitResidentialCep, authorResidentialBuilding, prepareResidentialBbio,
   requireRegulatoryScreening, requireResidentialPhotovoltaicLedger, requireSameResidentialCepGroup, requireSiteBaseTemperatureOperand,
   requireTable96Applicability, residentialCepCommon, residentialCepReferenceSurface, residentialDhValueParts, residentialEvaluationDraft,
   sameDeclaration, selectedEquipment } from './residential-evaluation-house.js';
-import { meanHome, requireEquipmentOfHome, requireSharedPlantOfBuilding } from './mean-home.js';
+import { meanHome, requireEquipmentOfHome, requireSharedPlantOfBuilding, type HomesOfBothZones } from './mean-home.js';
 import { combinationSignature, residentialCombination, traceResidentialResult, type ComponentDependency } from './residential-evaluation-trace.js';
 import type { ResidentialCepValue, ResidentialComposedEvaluationRequest, ResidentialDhValue, ResidentialEngineIdentity, ResidentialEquipment,
   ResidentialEvaluationResult, ResidentialEvaluationWeather,
@@ -113,12 +113,12 @@ function requireExecutedEquipment(request: ResidentialComposedEvaluationRequest,
 }
 
 /** Both modes require a home whose cooling flag and usage agree with its installation. */
-function requireComposedHome(building: Building, whole: Building, graph: InstallationGraphStage, homesOnPlant?: number): void {
+function requireComposedHome(building: Building, whole: Building, graph: InstallationGraphStage, homesOfBoth?: HomesOfBothZones): void {
   requireInput(building.zones[0].isCooled === graph.groupCooled,
     'EQUIPMENT_SCENARIO_MISMATCH', ['building.zones[0]', 'installation.components'],
     'The home is cooled exactly when a component cools it.');
   requireEquipmentOfHome(building.zones[0].usage, graph.components);
-  requireSharedPlantOfBuilding(whole.zones[0].dwellingInfo?.numberOfDwellings ?? 1, graph.components, homesOnPlant);
+  requireSharedPlantOfBuilding(whole.zones[0].dwellingInfo?.numberOfDwellings ?? 1, graph.components, homesOfBoth);
 }
 
 /** The lifts count the flats of the whole building, which the calculation of the mean flat no longer has. */
@@ -472,8 +472,8 @@ export interface EvaluationPlan {
   thc: ReturnType<typeof stage<PreparedThC>>;
 }
 
-/** `homesOnPlant`: the homes of two zones that share a boiler (AMB-220). */
-export function prepareEvaluation(request: ResidentialComposedEvaluationRequest, homesOnPlant?: number): EvaluationPlan {
+/** `homesOfBoth`: the homes of two zones that share a boiler (AMB-220) or solar panels (AMB-224). */
+export function prepareEvaluation(request: ResidentialComposedEvaluationRequest, homesOfBoth?: HomesOfBothZones): EvaluationPlan {
   const buildingStage = stage(() => {
     requirePlainInstallationData(request.building, 'building');
     requireBuildingSite(request.building?.location);
@@ -500,7 +500,7 @@ export function prepareEvaluation(request: ResidentialComposedEvaluationRequest,
     requireFixedSfDuration(declarations.system, `${graph.ventilationPath}.system`);
     requireRegulatoryScreening(declarations.windExposure, 'installation.house.dh.windExposure');
     const building = getHome();
-    requireComposedHome(building, getBuilding(), graph, homesOnPlant);
+    requireComposedHome(building, getBuilding(), graph, homesOfBoth);
     requireModeProtectionSupport(building, 'Th-D');
     if (declarations.comfortProfile !== undefined) {
       const profilePath = 'installation.house.dh.comfortProfile';
@@ -529,7 +529,7 @@ export function prepareEvaluation(request: ResidentialComposedEvaluationRequest,
     requireSiteBaseTemperatureOperand(thc.heatingProgramming?.exteriorBaseTemperature, request.building.location, thc.siteAltitude,
       'installation.house.thc.heatingProgramming.exteriorBaseTemperature', 'installation.house.thc.siteAltitude');
     const building = getHome();
-    requireComposedHome(building, getBuilding(), graph, homesOnPlant);
+    requireComposedHome(building, getBuilding(), graph, homesOfBoth);
     requireLiftsOfBuilding(getBuilding(), thc.installedUses);
     requireModeProtectionSupport(building, 'Th-C');
     return { thc, equipment, building };
