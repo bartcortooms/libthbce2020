@@ -28,14 +28,17 @@ interface PartsYear {
 type Years = (Report | undefined)[]
 type Amounts = Pick<AnnualReport, 'cep' | 'cepNr' | 'finalEnergy'>
 
-/** Both parts with their equipment at once. Cep needs the summer of each, so that comes with it. */
-async function withCep(
+/** Both parts at once, which a boiler for both needs, also for DH alone. Cep needs the summer of each, so that comes with it. */
+async function together(
   parts: readonly Study[],
+  cepToo: boolean,
   { days, progress }: Asked
-): Promise<{ years: Years; amounts: Amounts }> {
+): Promise<{ years: Years; amounts: Amounts | undefined }> {
   const done = { bbio: 0, dh: 0, thc: 0 },
     { zones, cep, cepNr, finalEnergy } = await simulateZones(parts, {
-      indicators: ['dh', 'finalEnergy', 'cep', 'cepNr'],
+      indicators: cepToo ? ['dh', 'finalEnergy', 'cep', 'cepNr'] : ['dh'],
+      // The page prints figures. Its curves of the summer do not need more than those.
+      settle: 'FIGURES',
       ...(days ? { hours: 'all' as const } : {}),
       // Heaters that both parts share take some rounds more: the last of the two years then lasts longer.
       onProgress({ mode, completed, total }) {
@@ -48,7 +51,7 @@ async function withCep(
     detail = computed(first) ? { edition: first.detail.edition } : {}
   return {
     years: [...zones],
-    amounts: { cep: { ...cep, detail }, cepNr, finalEnergy } as unknown as Amounts
+    amounts: cepToo ? ({ cep: { ...cep, detail }, cepNr, finalEnergy } as unknown as Amounts) : undefined
   }
 }
 async function summersOf(parts: readonly (Study | undefined)[], { days, progress }: Asked): Promise<Years> {
@@ -81,10 +84,11 @@ function partYear(year: Report | undefined): PartYear | undefined {
 
 export async function yearOfParts(house: TwoParts, climate: Climate, asked: Asked): Promise<PartsYear> {
   const { figs, days, assume = (study: Study) => study, progress, early } = asked,
+    cepToo = figs.includes('cep') && house.parts.every(part => part?.cep),
     { whole, parts: read } = prepareParts(house, climate),
     parts = read.map(part => part && assume(part)),
     installed = parts.filter(part => part !== undefined),
-    { hours, ...first } = await simulate(assume(whole), {
+    { hours, ...first } = await simulate(figs.includes('bbio') ? assume(whole) : whole, {
       indicators: ['bbio'],
       ...(days ? { hours: 'all' as const, heatBudget: true, heatBudgetDays: days } : {}),
       ...(progress ? { onProgress: progress } : {})
@@ -92,9 +96,9 @@ export async function yearOfParts(house: TwoParts, climate: Climate, asked: Aske
     report = first as AnnualReport
   early?.(report)
   let years: Years | undefined
-  if (figs.includes('cep') && house.parts.every(part => part?.cep))
+  if (figs.some(fig => fig !== 'bbio') && installed.length === parts.length)
     try {
-      const { years: both, amounts } = await withCep(installed, asked)
+      const { years: both, amounts } = await together(installed, cepToo, asked)
       years = both
       Object.assign(report, amounts)
     } catch (error) {
