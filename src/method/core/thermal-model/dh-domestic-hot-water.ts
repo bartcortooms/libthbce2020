@@ -21,7 +21,7 @@ export interface DhDomesticHotWaterInput {
   readonly identicalNetworks: number;
   readonly distributionTemperature: Celsius;
   readonly outsidePipe: 'NONE';
-  /** A loop of the building only behind a gas boiler that heats several homes (AMB-195 and AMB-218). */
+  /** A loop of the building behind a gas boiler that heats several homes (AMB-195 and AMB-218). */
   readonly primaryNetwork: 'NONE' | HotWaterLoop;
   readonly storage: 'NONE';
   readonly greywaterRecovery: 'NONE';

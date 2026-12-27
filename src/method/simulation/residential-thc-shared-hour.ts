@@ -183,6 +183,16 @@ function sameStorageCheckpointData(left: unknown, right: unknown): boolean {
   return keys.length === expectedKeys.length && keys.every((key, index) => key === expectedKeys[index] &&
     sameStorageCheckpointData(actual[key], expected[key]));
 }
+const firstAmbientOf = ({ sharedSystem, weather }: ResidentialSharedThCConfiguration, heatingAuthorized: boolean): Kelvin =>
+  indirectHpStorageAmbient(sharedSystem.storage, { heatingAuthorized, coolingAuthorized: false, outdoorAirC: weather.data.getHour(0).temperature });
+/** AMB-226: the tanks start by convention, so a start may leave them out. Whoever declares them has to give that same start. */
+function withStartedTanks(input: ResidentialSharedThCConfiguration, checkpoint: ResidentialSharedThCCheckpoint,
+  prepared: ReturnType<typeof prepareResidentialSharedHpConnectedHour>): ResidentialSharedThCCheckpoint {
+  const state = checkpoint?.state, connected = state?.connected;
+  if (!connected?.heating || connected.storage !== undefined || state.endHour !== 0) return checkpoint;
+  const { storage } = prepared.initialCheckpoint(firstAmbientOf(input, state.effectiveHeating?.authorized === true), connected.heating, input.emitter);
+  return { ...checkpoint, state: { ...state, connected: { ...connected, storage } } };
+}
 function validateCheckpoint(input: ResidentialSharedThCConfiguration, checkpoint: ResidentialSharedThCCheckpoint,
   prepared: ReturnType<typeof prepareResidentialSharedHpConnectedHour>): void {
   const groupId = input.building.zones[0].groups[0].id;
@@ -232,12 +242,9 @@ function validateCheckpoint(input: ResidentialSharedThCConfiguration, checkpoint
         state.shutterHistory.previousMaximumC !== 0 || state.shutterHistory.currentMaximumC !== 'EMPTY') {
       throw new Error('Shared Th-C year-start control resets must be source0 with authorized heating.');
     }
-    const firstOutdoor = input.weather.data.getHour(0).temperature;
     // ✅ Eq839 (A 19362–19367): Aut_fr^gen = MAX(id_desservi_fr^gen,gr · i_clim^gr · Aut_fr,pro^gr). The heat pump's
     // generation serves no group in cooling (an independent cooler does, REQ-105), so its Aut_fr^gen is 0 every day.
-    const ambient = indirectHpStorageAmbient(input.sharedSystem.storage,
-      { heatingAuthorized: state.effectiveHeating.authorized, coolingAuthorized: false, outdoorAirC: firstOutdoor });
-    const expected = prepared.initialCheckpoint(ambient, state.connected.heating, input.emitter);
+    const expected = prepared.initialCheckpoint(firstAmbientOf(input, state.effectiveHeating.authorized), state.connected.heating, input.emitter);
     if (!sameStorageCheckpointData(state.connected.electric, expected.electric)) {
       throw new Error('Shared Th-C starts the generation of an electric emitter beside the radiators with nothing left to supply.');
     }
@@ -353,6 +360,7 @@ export function prepareResidentialSharedThCSequence(input: ResidentialSharedThCC
       input.generationControl?.distributionMaximumC === undefined) {
     throw new Error('Shared Th-C hydraulic and generation must belong to one installed machine.');
   }
+  checkpoint = withStartedTanks(input, checkpoint, prepared);
   validateCheckpoint(input, checkpoint, prepared);
   let state = globalThis.structuredClone(checkpoint.state);
   let checkpointKind = checkpoint.kind;

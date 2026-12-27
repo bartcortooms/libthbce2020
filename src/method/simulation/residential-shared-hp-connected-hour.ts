@@ -5,6 +5,7 @@ import { calculateResidentialUnderfloorHeatingDemandHour,
 import type { EcsHeatedLengthContext } from '../core/thermal-model/dh-domestic-hot-water.js';
 import { prepareResidentialSharedHpStorageHour, type ResidentialSharedHpStorageSystem,
   recoveredFromColdPipes, type ResidentialSharedHpStorageHourInput, type ResidentialSharedHpStorageCheckpoint } from './residential-shared-hp-storage-hour.js';
+import { tankOfHome } from './homes-on-heat-pump.js';
 import { resolveThCDailyInertia } from '../core/thermal-model/thc-heating-step.js';
 import { deriveInternalGainRoutingGeometry, routeInternalRadiativeGains } from '../core/internal-gains/internal-gain-routing.js';
 import { advanceElectricEmitter, electricEmitterStart, type ElectricEmitterPredecessor } from './electric-emitter-hour.js';
@@ -36,7 +37,7 @@ export interface ResidentialSharedHpConnectedHourInput extends
 
 /** Combine signed tank and secondary recovery separately from nonnegative hydraulic recovery. */
 function storageRecovery(checkpoint: ResidentialSharedHpStorageCheckpoint): { convective: Watts; radiative: Watts } {
-  const tank = checkpoint.tank.recoveredForNextHour;
+  const tank = tankOfHome(checkpoint).recoveredForNextHour;
   const secondary = checkpoint.secondaryRecoveredForNextHour;
   if (![tank?.convective, tank?.radiative, secondary?.convective, secondary?.radiative].every(Number.isFinite)) {
     throw new Error('Connected shared HP hour requires finite prior tank and secondary recovery.');

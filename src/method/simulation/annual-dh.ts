@@ -58,6 +58,7 @@ import { calculateDhSingleEmitterHeatingStep, type DhSingleEmitterHeatingStepInp
 import { resolveSiteHeatingCircuit, type SharedHpGroupHydraulicCircuitDeclaration } from '../core/thermal-model/underfloor-hydraulic-hour.js';
 import { type HydraulicHeatingGenerationControl } from '../core/generation/hydraulic-heating-temperature.js';
 import { indirectHpStorageAmbient } from '../core/thermal-model/dh-indirect-hp-storage.js';
+import { tankOfHome } from './homes-on-heat-pump.js';
 import { prepareResidentialSharedHpStorageHour, recoveredFromColdPipes,
   type ResidentialSharedHpStorageSystem, type ResidentialSharedHpStorageCheckpoint } from './residential-shared-hp-storage-hour.js';
 import { prepareDhDirectJouleTankHour,
@@ -1697,9 +1698,9 @@ function* residentialDhYear<S extends DhExtractionStartupState, V extends { pres
   // The indirect-tank branch instead consumes its declared hour0 stored state;
   // both branches freeze these recovery predecessors across startup trials.
   const initialRecovery = (state: S): DhRecoveredWaterHeat => shared ? {
-    convective: watts(initialSharedCheckpoint!.storage.tank.recoveredForNextHour.convective +
+    convective: watts(tankOfHome(initialSharedCheckpoint!.storage).recoveredForNextHour.convective +
       initialSharedCheckpoint!.storage.secondaryRecoveredForNextHour.convective),
-    radiative: watts(initialSharedCheckpoint!.storage.tank.recoveredForNextHour.radiative +
+    radiative: watts(tankOfHome(initialSharedCheckpoint!.storage).recoveredForNextHour.radiative +
       initialSharedCheckpoint!.storage.secondaryRecoveredForNextHour.radiative),
   } : directTank ? (() => {
     const secondary = calculateDhStorageSecondaryDistributionHour(directAssembly!.preparedSecondary, {
