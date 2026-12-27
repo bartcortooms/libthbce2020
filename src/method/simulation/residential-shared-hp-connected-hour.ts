@@ -5,6 +5,7 @@ import { calculateResidentialUnderfloorHeatingDemandHour,
 import type { EcsHeatedLengthContext } from '../core/thermal-model/dh-domestic-hot-water.js';
 import { prepareResidentialSharedHpStorageHour, type ResidentialSharedHpStorageSystem,
   recoveredFromColdPipes, type ResidentialSharedHpStorageHourInput, type ResidentialSharedHpStorageCheckpoint } from './residential-shared-hp-storage-hour.js';
+import { recoveredFromBoiler } from './boiler-behind-heat-pump.js';
 import { tankOfHome } from './homes-on-heat-pump.js';
 import { resolveThCDailyInertia } from '../core/thermal-model/thc-heating-step.js';
 import { deriveInternalGainRoutingGeometry, routeInternalRadiativeGains } from '../core/internal-gains/internal-gain-routing.js';
@@ -42,9 +43,9 @@ function storageRecovery(checkpoint: ResidentialSharedHpStorageCheckpoint): { co
   if (![tank?.convective, tank?.radiative, secondary?.convective, secondary?.radiative].every(Number.isFinite)) {
     throw new Error('Connected shared HP hour requires finite prior tank and secondary recovery.');
   }
-  const cold = recoveredFromColdPipes(checkpoint);
-  const convective = tank.convective + secondary.convective + cold.convective;
-  const radiative = tank.radiative + secondary.radiative + cold.radiative;
+  const cold = recoveredFromColdPipes(checkpoint), boiler = recoveredFromBoiler(checkpoint);
+  const convective = tank.convective + secondary.convective + cold.convective + boiler.convective;
+  const radiative = tank.radiative + secondary.radiative + cold.radiative + boiler.radiative;
   if (!Number.isFinite(convective) || !Number.isFinite(radiative)) {
     throw new Error('Connected shared HP hour combined prior storage recovery must remain finite.');
   }

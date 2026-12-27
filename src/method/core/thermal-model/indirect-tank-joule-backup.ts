@@ -21,6 +21,8 @@ function closed(value: unknown, keys: readonly string[], path: string): asserts 
   for (const key of Object.keys(value)) if (!keys.includes(key)) throw new Error(`${path}.${key} is not declarable; setpoints are fixed at55°C (Eq1948).`);
   for (const key of keys) if (!Object.hasOwn(value, key)) throw new Error(`${path}.${key} is required.`);
 }
+/** The place and the thermostat of a second heater in a tank, whatever its energy. */
+export type TankBackupControl = Pick<IntegratedTankJouleBackup, 'generatorId' | 'zone' | 'sensorZone' | 'programming' | 'hysteresis' | 'heatedFraction' | 'source' | 'basis'>;
 /** ✅ Table281 and Table285 require entered/elected status, not an implicit fallback. */
 export function prepareIntegratedTankJouleBackup(value: IntegratedTankJouleBackup, baseGeneratorId: string) {
   closed(value, ['kind', 'generatorId', 'nominalPowerW', 'identicalGenerators', 'zone', 'sensorZone',
@@ -28,13 +30,19 @@ export function prepareIntegratedTankJouleBackup(value: IntegratedTankJouleBacku
   if (value.kind !== 'INTEGRATED_TANK_JOULE_BACKUP' || value.identicalGenerators !== 1) {
     throw new Error('Integrated tank Joule backup requires its explicit kind and Rdim=1 (Eqs1066–1067).');
   }
+  if (!Number.isFinite(value.nominalPowerW) || value.nominalPowerW <= 0 ||
+      !Number.isFinite(value.relativeHeight) || value.relativeHeight < 0 || value.relativeHeight > 1) {
+    throw new Error('Integrated tank backup requires positive power, height in[0,1] and zones1..4.');
+  }
+  return Object.freeze({ ...value, ...prepareTankBackupControl(value, baseGeneratorId) });
+}
+/** ✅ Eqs. 1812 and 1813, and Tables 281 and 285: checks the place and the thermostat, and takes the values that a source gives. */
+export function prepareTankBackupControl(value: TankBackupControl, baseGeneratorId: string) {
   if (![value.generatorId, value.source].every(v => typeof v === 'string' && v.trim().length > 0) ||
       value.generatorId === baseGeneratorId || !['ACTUAL_DECLARATION', 'REFERENCE_EQUIPMENT'].includes(value.basis)) {
     throw new Error('Integrated tank backup requires distinct generator identity and explicit source/basis.');
   }
-  if (!Number.isFinite(value.nominalPowerW) || value.nominalPowerW <= 0 ||
-      !Number.isFinite(value.relativeHeight) || value.relativeHeight < 0 || value.relativeHeight > 1 ||
-      ![value.zone, value.sensorZone].every(z => Number.isInteger(z) && z >= 1 && z <= 4)) {
+  if (![value.zone, value.sensorZone].every(z => Number.isInteger(z) && z >= 1 && z <= 4)) {
     throw new Error('Integrated tank backup requires positive power, height in[0,1] and zones1..4.');
   }
   if (!['PERMANENT', 'NIGHT_ONLY', 'DAY_ONLY'].includes(value.programming)) {
@@ -51,5 +59,5 @@ export function prepareIntegratedTankJouleBackup(value: IntegratedTankJouleBacku
   // ✅ A:40333 explicitly prescribes0.5 only when statut_faux=2 is elected.
   const fraction = f.status === 'ENTERED' ? f.fraction : .5;
   if (!Number.isFinite(fraction) || fraction <= 0 || fraction >= 1) throw new Error('Integrated tank backup requires0<f_aux<1: four positive zone volumes.');
-  return Object.freeze({ ...value, hysteresis: Object.freeze({ ...h }), heatedFraction: Object.freeze({ ...f }), hysteresisK, fraction });
+  return Object.freeze({ hysteresis: Object.freeze({ ...h }), heatedFraction: Object.freeze({ ...f }), hysteresisK, fraction });
 }

@@ -49,3 +49,40 @@ describe('the temperature of the tank at the exchanger', () => {
     expect(Math.abs(plan(item).exchangerViewC - wanted)).toBeLessThanOrEqual(absolute * Math.max(1, Math.abs(wanted)))
   })
 })
+
+// AMB-227: the exchanger of a boiler as second heater, from any zone up. Its upper two zones may be smaller. Only hours without a draw can be compared.
+const second = cases.filter(item => {
+  const { given } = item
+  return !item.readings && given.V_1 === given.V_2 && given.V_3 === given.V_4 && before(given).every((theta, zone, all) => theta === after(given)[zone] && (zone === 0 || all[zone - 1] <= theta))
+})
+const behindBoiler = ({ given }) => {
+  const volume = 2 * (given.V_1 + given.V_3)
+  const tank = prepareIndirectHpStorage({
+    ...owner, kind: 'INDIRECT_SHARED_HP_ECS_TANK_WITH_BOILER_BACKUP', productionType: 1, storageService: 'ECS_ONLY',
+    connection: 'LOWER_INDIRECT_CHARGE_EXCHANGER', volume, maximumTemperature: kelvin(100),
+    standingLossStatus: 'CERTIFIED', standingLossCoefficient: 1.5, position: { kind: 'HEATED_VOLUME' }, chargeExchanger: { kind: 'SOURCE_CONVENTIONAL_6V', relativeHeight: 0 },
+    controller: { baseSensorZone: 1, programming: 'PERMANENT', hysteresis: { status: 'SOURCE_DEFAULT_2K' } },
+    backup: { kind: 'TANK_BACKUP_BY_BOILER', generatorId: 'boiler', zone: given.z_ech, sensorZone: 4, chargeExchanger: { kind: 'SOURCE_CONVENTIONAL_6V', relativeHeight: given.hrel_ech },
+      programming: 'PERMANENT', hysteresis: { status: 'SOURCE_DEFAULT_2K' }, heatedFraction: { status: 'ENTERED', fraction: 2 * given.V_3 / volume }, source: 'test', basis: 'ACTUAL_DECLARATION' }
+  })
+  const hour = tank.planHour({ ...owner, endHour: 1, ambient: kelvin(20), enteringWater: kelvin(cold), downstreamTarget: kelvin(53), drawOccurred: false, freshDrawRequest: 0,
+    previous: { ...tank.initialCheckpoint(kelvin(20)), temperatures: before(given).map(kelvin) } })
+  let view
+  tank.finishHour(hour, 0, hour.currentControllerChargeRequest, ({ requestedWh, waterC }) => {
+    view = waterC(0)
+    return { suppliedWh: requestedWh, electricityWh: 0 }
+  })
+  return view
+}
+describe('the temperature of the tank at the exchanger of its second heater', () => {
+  const allowed = second.filter(item => item.expect !== 'refused')
+  it.each(allowed)('agrees on $id', item => {
+    const wanted = item.expect.theta_b_moy_ech
+    expect(Math.abs(behindBoiler(item) - wanted)).toBeLessThanOrEqual(absolute * Math.max(1, Math.abs(wanted)))
+  })
+  it('compares other zones than the lowest, and high exchangers', () => {
+    expect(allowed.filter(({ given }) => given.z_ech > 1).length).toBeGreaterThan(5)
+    expect(allowed.filter(({ given }) => given.z_ech > 1 && given.hrel_ech > 0).length).toBeGreaterThan(1)
+  })
+  it.each(second.filter(item => item.expect === 'refused'))('$id', item => expect(() => behindBoiler(item)).toThrow())
+})

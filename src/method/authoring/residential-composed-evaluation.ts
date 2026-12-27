@@ -7,7 +7,7 @@ import { ALL_HYPOTHESES, unsupportedComparisonSurface } from '../simulation/dh-c
 import type { ComfortRecording } from '../simulation/annual-dh.js';
 import type { EnergyTrace } from '../simulation/annual-thc.js';
 import { SimulationDiagnostics } from '../validation/invariants/invariant-violation-log.js';
-import { InstallationCompositionError, isCeilingFanComponent } from '../composition/components.js';
+import { fuelPostsOf, InstallationCompositionError, isCeilingFanComponent } from '../composition/components.js';
 import type { AirToAirHeatPumpComponent, DirectJouleTankHotWaterComponent, HeatingOnlyAirWaterHeatPumpComponent, PairedJouleTowelHeatingComponent,
   ReversibleAirToAirHeatPumpComponent, ThermodynamicWaterHeaterComponent } from '../composition/installation-graph.js';
 import type { DhInstalledDeclaredCoolingOnlyService, DhInstalledReversibleAirToAirHpCooling } from '../simulation/dh-cooling-context.js';
@@ -203,7 +203,7 @@ function cepValues(conversion: CarrierCepConversion,
       ...independentCoolerPairing(graph, dh, physical) }, conversion);
   }
   const fuel = gas !== undefined ? 'naturalGas' : 'wood';
-  const fuelComponents = graph.components.filter(({ definition }) => definition.fuelPosts[gas !== undefined ? 'NATURAL_GAS' : 'WOOD'] !== undefined)
+  const fuelComponents = graph.components.filter(item => fuelPostsOf(item)[gas !== undefined ? 'NATURAL_GAS' : 'WOOD'] !== undefined)
     .map(({ path }) => path);
   const echoed = graph.components.filter(({ definition }) => definition.echo !== undefined && !isStoredHotWaterEcho(definition.echo));
   // A separate stored hot-water component is corroborated beside the gas boiler or stove too.
@@ -254,6 +254,9 @@ function cepValues(conversion: CarrierCepConversion,
       return carrierPair({ ...shared, pairedPelletHeating: { thc: globalThis.structuredClone(thc), dh: globalThis.structuredClone(installed) }, ...stored }, conversion);
     }
     case 'pairedSharedSystem':
+      // AMB-227: the heat pump with a gas boiler behind it. The pairing compares the boiler of both results.
+      if (fuelComponents.includes(path)) return carrierPair({ ...shared, ...electricPairing(graph, dh, physical), ...independentCoolerPairing(graph, dh, physical) }, conversion);
+      throw noFuelExpected(path);
     case 'pairedAirToAirHeatPump':
     case 'pairedReversibleAirToAirHeatPump':
     case 'pairedJouleHeating':
@@ -261,10 +264,11 @@ function cepValues(conversion: CarrierCepConversion,
     case 'pairedDirectJouleTank':
     case 'pairedThermodynamicWaterHeater':
       // An all-electric component cannot corroborate an unexplained fuel ledger.
-      throw new ConsumerInputError({ code: 'CEP_INPUT_MISMATCH', inputPaths: [path],
-        message: 'An all-electric component consumes no fuel; a fuel ledger beside it has no Cep shape.' });
+      throw noFuelExpected(path);
   }
 }
+const noFuelExpected = (path: string) => new ConsumerInputError({ code: 'CEP_INPUT_MISMATCH', inputPaths: [path],
+  message: 'An all-electric component consumes no fuel; a fuel ledger beside it has no Cep shape.' });
 
 /**
  * REQ-088/089/106. Th-C runs the independent cooler as the group's generator.
@@ -371,6 +375,7 @@ function electricPairing(graph: InstallationGraphStage, dh: ResidentialDhValue, 
   requireInput(installed.kind === system.kind && installed.assemblyId === system.storage.assemblyId &&
     installed.generationId === system.storage.generationId &&
     sameDeclaration(thc.heatPump, system.heatPump) && sameDeclaration(thc.heatingBackup, system.heatingBackup) &&
+    sameDeclaration(thc.boilerBackup, system.boilerBackup) &&
     sameDeclaration(thc.storage, system.storage) && sameDeclaration(thc.secondary, system.secondary) &&
     sameDeclaration(thc.ecsEmitter, system.emitter) && sameDeclaration(thc.heatingEmitter, component.emitter) &&
     sameDeclaration(thc.hydraulic, component.hydraulic) && sameDeclaration(thc.generationControl, component.generationControl),

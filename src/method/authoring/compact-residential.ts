@@ -111,7 +111,7 @@ export type HpTechnical = {
 export type CompactSharedTankBackup = Omit<IntegratedTankJouleBackup, 'kind' | 'generatorId' | 'identicalGenerators'>;
 type TankOwnerKeys = 'assemblyId' | 'tankId' | 'groupId' | 'generationId' | 'generatorId';
 type TankTechnical = RemoveOwner<Extract<IndirectHpStorageSystem, { productionType: 0 }>, TankOwnerKeys> |
-  (RemoveOwner<Extract<IndirectHpStorageSystem, { productionType: 1 }>, TankOwnerKeys | 'backup'> & { backup: CompactSharedTankBackup });
+  (RemoveOwner<Extract<IndirectHpStorageSystem, { kind: 'INDIRECT_SHARED_HP_ECS_TANK_WITH_INTEGRATED_JOULE' }>, TankOwnerKeys | 'backup'> & { backup: CompactSharedTankBackup });
 type SecondaryTechnical = Omit<DhStorageSecondaryDistributionDeclaration, 'groupId' | 'networkId' | 'storageAssemblyId'>;
 type TankSecondaryTechnical = Omit<TankSecondaryDeclaration, 'groupId' | 'networkId' | 'storageAssemblyId'>;
 type EcsEmitterTechnical = Omit<FullShareEcsEmitter, 'emitterId' | 'groupId' | 'generationId' | 'secondaryNetworkId' | 'groupArea' | 'usage'>;

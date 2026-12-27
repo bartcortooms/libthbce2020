@@ -11,20 +11,19 @@ const kelvin = celsius => celsius + 273.15
 const owner = { assemblyId: 'assembly', tankId: 'tank', groupId: 'group', generationId: 'generation', generatorId: 'generator' }
 
 /** One hour of a tank that hardly loses heat, whose main heater gives nothing. A draw is a trace of water: only whether there is one matters here. */
-const evaluate = given => {
+const evaluate = (given, byBoiler = false) => {
   const volume = zones(given, 'V_#').reduce((sum, part) => sum + part)
+  const control = { zone: given.z_ap, sensorZone: given.z_reg_ap, programming: { permanent: 'PERMANENT', night: 'NIGHT_ONLY', day: 'DAY_ONLY' }[given.type_gest_ap],
+    hysteresis: given.Statut_dtheta === 'default' ? { status: 'SOURCE_DEFAULT_2K' } : { status: 'ENTERED', kelvin: given.dtheta_ap },
+    heatedFraction: { status: 'ENTERED', fraction: (given.V_3 + given.V_4) / volume }, source: 'test', basis: 'ACTUAL_DECLARATION' }
   const tank = prepareIndirectHpStorage({
-    ...owner, kind: 'INDIRECT_SHARED_HP_ECS_TANK_WITH_INTEGRATED_JOULE', productionType: 1, storageService: 'ECS_ONLY',
+    ...owner, kind: byBoiler ? 'INDIRECT_SHARED_HP_ECS_TANK_WITH_BOILER_BACKUP' : 'INDIRECT_SHARED_HP_ECS_TANK_WITH_INTEGRATED_JOULE', productionType: 1, storageService: 'ECS_ONLY',
     connection: 'LOWER_INDIRECT_CHARGE_EXCHANGER', volume, maximumTemperature: kelvin(100),
     standingLossStatus: 'CERTIFIED', standingLossCoefficient: 1e-12, position: { kind: 'HEATED_VOLUME' },
     chargeExchanger: { kind: 'SOURCE_CONVENTIONAL_6V', relativeHeight: 0 },
     controller: { baseSensorZone: 1, programming: 'PERMANENT', hysteresis: { status: 'SOURCE_DEFAULT_2K' } },
-    backup: {
-      kind: 'INTEGRATED_TANK_JOULE_BACKUP', generatorId: 'element', nominalPowerW: 1e6, identicalGenerators: 1, zone: given.z_ap, sensorZone: given.z_reg_ap, relativeHeight: 0,
-      programming: { permanent: 'PERMANENT', night: 'NIGHT_ONLY', day: 'DAY_ONLY' }[given.type_gest_ap],
-      hysteresis: given.Statut_dtheta === 'default' ? { status: 'SOURCE_DEFAULT_2K' } : { status: 'ENTERED', kelvin: given.dtheta_ap },
-      heatedFraction: { status: 'ENTERED', fraction: (given.V_3 + given.V_4) / volume }, source: 'test', basis: 'ACTUAL_DECLARATION'
-    }
+    backup: byBoiler ? { ...control, kind: 'TANK_BACKUP_BY_BOILER', generatorId: 'boiler', chargeExchanger: { kind: 'SOURCE_CONVENTIONAL_6V', relativeHeight: 0 } }
+      : { ...control, kind: 'INTEGRATED_TANK_JOULE_BACKUP', generatorId: 'element', nominalPowerW: 1e6, identicalGenerators: 1, relativeHeight: 0 }
   })
   const endHour = 24 + given.hleg
   const plan = tank.planHour({
@@ -32,7 +31,8 @@ const evaluate = given => {
     freshDrawRequest: given.V_p_h > 0 ? 1e-9 : 0,
     previous: { ...tank.initialCheckpoint(kelvin(20)), endHour: endHour - 1, temperatures: before(given).map(kelvin), olderBackupSensorTemperature: kelvin(given.theta_reg_1) }
   })
-  return tank.finishHour(plan, 0, plan.currentControllerChargeRequest).integratedBackup
+  // A boiler that gives what it is asked.
+  return tank.finishHour(plan, 0, plan.currentControllerChargeRequest, byBoiler ? ({ requestedWh }) => ({ suppliedWh: requestedWh, electricityWh: 0 }) : undefined).integratedBackup
 }
 
 // The library takes only a tank as an hour leaves it, with two equal lower and two equal upper zones.
@@ -44,15 +44,15 @@ const possible = cases.filter(item => {
 // It calculates the temperatures after the base itself, so the heat is compared where the base changes nothing.
 const still = possible.filter(({ given }) => given.V_p_h === 0 && zones(given, 'theta_b#_base').every((theta, zone) => theta === before(given)[zone]))
 
-describe('the thermostat of a backup heater inside a tank', () => {
+describe.each([['element', false], ['boiler', true]])('the thermostat of a backup heater inside a tank, %s', (_, byBoiler) => {
   it.each(possible)('decides: $id', ({ given, expect: wanted }) => {
-    const { controller } = evaluate(given)
+    const { controller } = evaluate(given, byBoiler)
     expect(controller.programmingEligible).toBe(wanted.f_p === 1)
     expect(controller.active).toBe(wanted.i_active_ap === 1)
   })
 
   it.each(still)('asks: $id', ({ given, expect: wanted }) => {
-    expect(Math.abs(evaluate(given).requestedEnergy - wanted.Q_req_sto_ap)).toBeLessThanOrEqual(absolute * Math.max(1, wanted.Q_req_sto_ap))
+    expect(Math.abs(evaluate(given, byBoiler).requestedEnergy - wanted.Q_req_sto_ap)).toBeLessThanOrEqual(absolute * Math.max(1, wanted.Q_req_sto_ap))
   })
 
   it('compares enough cases of both kinds', () => {

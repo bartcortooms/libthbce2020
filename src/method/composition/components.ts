@@ -47,6 +47,7 @@ import { nonDuctedAirServedAreaSumIssue } from '../core/thermal-model/dh-heating
 import { requireIndependentCoolerDeclaration, requireIndependentCoolerProduct } from './independent-cooler-declarations.js';
 import { extractedAirIssue } from '../core/ventilation/extracted-air.js';
 import { hotWaterLoopIssue } from '../core/thermal-model/hot-water-loop.js';
+import { boilerBehindHeatPumpIssue } from '../simulation/boiler-behind-heat-pump.js';
 import { homesOnHeatPumpIssue } from '../simulation/homes-on-heat-pump.js';
 import { eachWaterHeater, waterHeatersIssue } from '../simulation/water-heaters-hour.js';
 import { assessThermodynamicWaterHeaterDeclaration, requireJouleTankLoss } from './stored-hot-water-declarations.js';
@@ -184,6 +185,8 @@ export interface ComponentDefinition<C extends InstallationComponent> {
    * Electricity is consumed by every installation (lighting, ventilation, auxiliaries) and needs no declaration.
    */
   readonly fuelPosts: Readonly<Partial<Record<FuelCarrier, DeclaredFuelPosts>>>;
+  /** The same for one component, where not every component of this kind burns something. */
+  readonly fuelPostsOf?: (component: C) => Readonly<Partial<Record<FuelCarrier, DeclaredFuelPosts>>>;
   /** Per non-electric carrier it consumes, the Th-C annual ledger the engine books it under. */
   readonly hydraulicDistribution: boolean;
   /** Whether the kind cools the group; exactly such a kind may serve COOLING, and binding it cools the group. */
@@ -869,7 +872,7 @@ function requireSharedHpMachine(component: SharedHpComponent, group: GroupContex
     'REQ-096 admits radiators on the double-service heat pump only; the reversible REQ-074 link stays with the floor that also cools.');
   const storage = component.system.storage;
   requireComposition(((storage?.kind === 'BASE_ONLY_INDIRECT_SHARED_HP_ECS_TANK' && storage.productionType === 0 && storage.backup === 'NONE') ||
-    (storage?.kind === 'INDIRECT_SHARED_HP_ECS_TANK_WITH_INTEGRATED_JOULE' && storage.productionType === 1 &&
+    ((storage?.kind === 'INDIRECT_SHARED_HP_ECS_TANK_WITH_INTEGRATED_JOULE' || storage?.kind === 'INDIRECT_SHARED_HP_ECS_TANK_WITH_BOILER_BACKUP') && storage.productionType === 1 &&
       typeof storage.backup === 'object')) && storage.storageService === 'ECS_ONLY' &&
     storage.connection === 'LOWER_INDIRECT_CHARGE_EXCHANGER', 'UNSUPPORTED_COMPOSITION', [`${path}.system.storage`],
   'Only explicit type0/type1 ECS-only lower-exchanger tanks are admitted (REQ-094).');
@@ -883,12 +886,14 @@ function requireSharedHpMachine(component: SharedHpComponent, group: GroupContex
   requireHomesOnHeatPump(component, path, reversible);
   requireIntegratedTankDeclaration(storage, `${path}.system.storage`);
   requireSharedHeatingBackupDeclaration(component.system, `${path}.system`);
+  const behind = boilerBehindHeatPumpIssue(component.system);
+  requireComposition(behind === undefined, 'INVALID_DECLARATION', [`${path}.system.${behind?.at}`], behind?.message ?? '');
   refuseMisplacedHeatingTypology(component.system.heatPump.ecs, `${path}.system.heatPump.ecs`);
   requireComposition(Number.isFinite(component.unheatedBufferFactor) && component.unheatedBufferFactor >= 0 &&
     component.unheatedBufferFactor <= 1, 'INVALID_DECLARATION', [`${path}.unheatedBufferFactor`],
   'The group circuit\'s unheated-buffer factor b lies in [0, 1].');
 }
-const SHARED_HP_SYSTEM_KEYS = ['kind', 'homes', 'tanks', 'emitter', 'secondary', 'storage', 'heatPump', 'heatingBackup'];
+const SHARED_HP_SYSTEM_KEYS = ['kind', 'homes', 'tanks', 'emitter', 'secondary', 'storage', 'heatPump', 'heatingBackup', 'boilerBackup'];
 /** AMB-226 and AMB-195: the homes, the equal tanks and the loop behind them. */
 function requireHomesOnHeatPump({ system }: SharedHpComponent, path: string, reversible: boolean): void {
   const stray = Object.keys(system).filter(key => !SHARED_HP_SYSTEM_KEYS.includes(key));
@@ -917,6 +922,7 @@ const sharedAirWaterHeatPump = defineComponent<SharedAirWaterHeatPumpComponent>(
   services: ['HEATING', 'DOMESTIC_HOT_WATER'],
   label: { heating: 'HEAT_PUMP_DOUBLE_SERVICE', domesticHotWater: 'HEAT_PUMP_DOUBLE_SERVICE' },
   fuelPosts: {},
+  fuelPostsOf: component => component.system?.boilerBackup === undefined ? {} : { NATURAL_GAS: ['heating', 'ecs'] },
   /** ✅ §8.7.3.3.2: the floor or radiators sit on a real type-1 group network with its circulator (REQ-066/096). */
   hydraulicDistribution: true,
   coolsGroup: false,
@@ -1821,6 +1827,9 @@ const definitions: { readonly [K in ComponentKind]: ComponentDefinition<Extract<
   BUILDING_PHOTOVOLTAIC: buildingPhotovoltaic,
 };
 
+/** What this component burns, and for which posts of the Cep. */
+export const fuelPostsOf = ({ component, definition }: { readonly component: InstallationComponent; readonly definition: ComponentDefinition<InstallationComponent> }) =>
+  definition.fuelPostsOf?.(component) ?? definition.fuelPosts;
 export function componentDefinition(component: InstallationComponent, path: string): ComponentDefinition<InstallationComponent> {
   requireComposition(component !== null && typeof component === 'object' && typeof component.kind === 'string' &&
     Object.hasOwn(definitions, component.kind),
