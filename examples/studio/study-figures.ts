@@ -3,6 +3,7 @@
 import { L, n, upper } from './i18n.ts'
 import { allowanceFrom, digits } from './figures.ts'
 import type { RseeFileResults } from '../../dist/index.js'
+import type { Printed } from './two-parts.ts'
 import type { Figure, Figures, Judged } from './types.ts'
 
 const judged: readonly Judged[] = ['bbio', 'dh', 'cep', 'cepNr']
@@ -32,19 +33,26 @@ export const hasFigures = (file: RseeFileResults | undefined) => judged.some(key
 
 const listed = (words: string[]) =>
   words.length < 2 ? words.join('') : words.slice(0, -1).join(', ') + L(' et ', ' and ') + words.at(-1)
-/** One sentence on every figure of the study that has a ceiling, or on what is missing. */
-export function headlineOf(file: RseeFileResults) {
+const stands = ({ value, limit }: Printed) =>
+  value === undefined || limit === undefined ? undefined : placeOf(value, limit)
+/**
+ * One sentence on every figure of the study that has a ceiling, or on what is missing. `parts` are the DH of a building in
+ * two parts, of which `file` has the one closest to its ceiling.
+ */
+export function headlineOf(file: RseeFileResults, parts: readonly Printed[] = []) {
   const { values, limits } = printed(file),
+    apart = parts.length > 0 && (stands(parts[0]) !== stands(parts[1]) || stands(parts[0]) === undefined),
+    nameOf = (key: Judged) => (key === 'dh' && apart ? L('le DH d’une partie', 'the DH of one part') : shortNames[key]),
     here = judged.filter(key => values[key] !== undefined),
     known = here.filter(key => limits[key] !== undefined)
   if (!here.length) return L('Cette étude ne contient pas de résultats', 'This study holds no results')
   if (!known.length)
     return L(
-      `L’étude donne ${listed(here.map(key => shortNames[key]))}, sans plafond`,
-      `The study gives ${listed(here.map(key => shortNames[key]))}, without a ceiling`
+      `L’étude donne ${listed(here.map(nameOf))}, sans plafond`,
+      `The study gives ${listed(here.map(nameOf))}, without a ceiling`
     )
   const words = (['above', 'at', 'under'] as const).flatMap(place => {
-    const found = known.filter(key => placeOf(values[key]!, limits[key]!) === place).map(key => shortNames[key]),
+    const found = known.filter(key => placeOf(values[key]!, limits[key]!) === place).map(nameOf),
       several = found.length > 1
     if (!found.length) return []
     const verb = {
@@ -78,6 +86,46 @@ export function titleOf(fig: Figure, file: RseeFileResults) {
   return own.length
     ? own.map(say).join('. ')
     : L(`Pas de ${shortNames[fig]} dans ce fichier`, `No ${shortNames[fig]} in this file`)
+}
+/** Where two figures stand that each have a ceiling. */
+function placesOf([a, b]: readonly Printed[]) {
+  const [first, second] = [stands(a), stands(b)],
+    one = a.limit === b.limit
+  if (first !== second)
+    return first === 'above' || second === 'above'
+      ? L('un seul dépasse son plafond', 'only one exceeds its ceiling')
+      : L('aucun ne dépasse son plafond', 'neither exceeds its ceiling')
+  if (first === 'at') return L('tous deux au niveau du plafond', 'both level with the ceiling')
+  if (first === 'under')
+    return one
+      ? L('tous deux sous le plafond', 'both under the ceiling')
+      : L('tous deux sous leur plafond', 'both under their ceilings')
+  return one
+    ? L('tous deux au-dessus du plafond', 'both above the ceiling')
+    : L('tous deux au-dessus de leur plafond', 'both above their ceilings')
+}
+/** The title of DH for a building in two parts. `names` are those of the parts. */
+export function titleOfParts(parts: readonly Printed[], names: readonly { of: string }[]) {
+  const at = parts.findIndex(({ value }) => value !== undefined),
+    figure = ({ value }: Printed) => n(value!, digits.dh),
+    colon = L('\u00a0: ', ': ')
+  if (at < 0) return titleOf('dh', {})
+  if (parts.some(({ value }) => value === undefined)) {
+    const { value, limit } = parts[at],
+      one = `DH ${names[at].of} ${figure(parts[at])}`
+    return limit === undefined
+      ? one + L(', sans plafond dans le fichier', ', no ceiling in the file')
+      : one + colon + standingOf('dh', value!, limit)
+  }
+  const both = 'DH ' + parts.map(figure).join(L(' et ', ' and ')),
+    known = parts.filter(({ limit }) => limit !== undefined).length
+  if (known === parts.length) return both + colon + placesOf(parts)
+  return (
+    both +
+    (known
+      ? L(', un seul plafond dans le fichier', ', only one ceiling in the file')
+      : L(', sans plafond dans le fichier', ', no ceiling in the file'))
+  )
 }
 /** What the figure means, for someone who sees it for the first time. */
 export function meaningOf(fig: Figure, file: RseeFileResults) {

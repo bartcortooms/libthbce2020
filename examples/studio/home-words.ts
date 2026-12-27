@@ -1,7 +1,8 @@
 // What the page calls the home on screen. It is a house, or a block of flats from a study. The Bbio of a block is
 // calculated for the building at once, DH and Cep for its average flat (AMB-180): so the pictures do not show the same.
+import { partNames } from './two-parts.ts'
 import { L } from './i18n.ts'
-import type { Figure } from './types.ts'
+import type { Figure, Part } from './types.ts'
 
 interface Zone {
   usage?: number
@@ -15,7 +16,7 @@ export const flatsOf = (house: unknown): number | undefined => {
     ? zones.reduce((sum, { dwellingInfo }) => sum + (dwellingInfo?.numberOfDwellings ?? 1), 0)
     : undefined
 }
-/** Whether a building is calculated in two parts, each with its own temperatures (AMB-197). Only its Bbio is. */
+/** Whether a building is calculated in two parts, each with its own temperatures (AMB-197 and AMB-206). */
 export const inTwoParts = (house: unknown) => (zonesOf(house)?.length ?? 1) > 1
 
 /** What a declaration says of the uses outside the homes, of which each home carries a part. */
@@ -74,8 +75,21 @@ const flat = (): HomeWords => ({
   e: '',
   before: L('avant le changement', 'before the change')
 })
-/** The whole, which the three figures judge. */
-export const wholeOf = (declared: unknown) => (flatsOf(declared) === undefined ? house() : building())
+const onePart = (part: Part): HomeWords => ({
+  the: partNames(part).the,
+  of: partNames(part).of,
+  inside: L('dans ', 'in ') + partNames(part).the,
+  this: L('cette partie', 'this part'),
+  it: L('elle', 'it'),
+  held: L('la', 'it'),
+  e: 'e',
+  before: L('avant le changement', 'before the change')
+})
+/** The whole, which the three figures judge. Of a building in two parts DH judges each. */
+export const wholeOf = (declared: unknown) => {
+  const { part } = (declared ?? {}) as { part?: Part }
+  return part !== undefined ? onePart(part) : flatsOf(declared) === undefined ? house() : building()
+}
 /** What the kWh and the temperatures of a picture belong to. */
 export const shownIn = (declared: unknown, fig: Figure) =>
   fig === 'bbio' || flatsOf(declared) === undefined ? wholeOf(declared) : flat()

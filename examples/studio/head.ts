@@ -11,7 +11,18 @@ import { onScreen } from './house-list.ts'
 import { canUndo, undo, undoWords } from './history.ts'
 import { state, ahead, go, shown, reference, draw, emit, yearBefore } from './store.ts'
 import { phone } from './screen.ts'
-import { figuresOf, mains, names, digits, visible, tightest, asOne, verdict, allowanceFrom } from './figures.ts'
+import {
+  figuresOf,
+  figuresOfRun,
+  mains,
+  names,
+  digits,
+  visible,
+  tightest,
+  asOne,
+  verdict,
+  allowanceFrom
+} from './figures.ts'
 import { figuresFor } from './results.ts'
 import { between, bothEnds, drawnEnd, endsFor } from './ends.ts'
 import { distancesToMaxima, type Report } from '../../dist/index.js'
@@ -19,6 +30,7 @@ import { balance } from './losses.ts'
 import { periods } from './budget.ts'
 import { climateShort } from './climates.ts'
 import { ofStudy } from './rsee.ts'
+import { nearestPart } from './study-parts.ts'
 import { studyTitle } from './study.ts'
 import { hasFigures, printed } from './study-figures.ts'
 import { houseSwitch } from './houses.ts'
@@ -166,7 +178,7 @@ const current = (fig?: Figure) => {
   // Nothing is said with the figures of the house while a variant without a calculation is looked at.
   if (state.broken !== undefined) return
   const run = shown()
-  return ahead(fig) ?? (run ? figuresOf(run.report) : figuresFor(state.inputs, state.files, fig))
+  return ahead(fig) ?? (run ? figuresOfRun(run) : figuresFor(state.inputs, state.files, fig))
 }
 /** The house that the figures belong to. With `fig` this one alone: a tab can be ahead of the others. */
 const house = (fig?: Figure) => (ahead(fig) ? state : (shown() ?? state))
@@ -547,7 +559,24 @@ function gauge(key: Figure, ends: Figures[], before: Figures | undefined, stand:
 /** What a figure is judged. While the figures are old it gives its place to why they are pale. */
 const say = (cls: string, ...inside: Child[]) =>
   h('span.standing', { class: cls }, inside, h('span.again', L('Calcul en cours…', 'Calculating…')))
+/** The DH of a building in two parts is that of one of them, which is named. */
+function ofOnePart(near: NonNullable<ReturnType<typeof nearestPart>>) {
+  const { words, limit, over } = near
+  return say(
+    over ? 'over' : '',
+    words,
+    limit === undefined
+      ? L('Sans plafond ici', 'No ceiling here')
+      : over
+        ? [h('b', L('Dépasse ', 'Exceeds ')), L('le plafond de ', 'the ceiling of ') + n(limit, digits.dh)]
+        : L('Plafond de ', 'Ceiling of ') + n(limit, digits.dh)
+  )
+}
 function standing(key: Figure, ends: Figures[], stand: Stand | undefined) {
+  const part = key === 'dh' ? nearestPart(shown()) : undefined
+  return part ? ofOnePart(part) : judgedBy(key, ends, stand)
+}
+function judgedBy(key: Figure, ends: Figures[], stand: Stand | undefined) {
   const [item] = ends,
     [near, high = near] = ranked(key, ends),
     { key: by, limit, over } = near,
@@ -614,6 +643,11 @@ const ceiling = (key: Figure, ends: Figures[]) => {
       : (apart ? `Cep,nr ${between(ends, by)} ` + L('sur ', 'of ') : L('plafond ', 'ceiling ')) + n(limit, digits[by])
   )
 }
+/** On a phone there is no room for more than the name of the part, beside that of the figure. */
+const partOfTab = () => {
+  const near = nearestPart(shown())
+  return near ? h('span', { 'aria-hidden': 'true' }, ' ' + near.short) : null
+}
 /** Why a tab has no figure. */
 const missingWords = (study: boolean, run: Run | undefined, item: Figures | undefined) =>
   study
@@ -637,7 +671,7 @@ function inTab(key: Figure, file: Figures | undefined) {
     whole: ends.filter(end => end !== undefined),
     stands: item && estimated(item, key),
     // A range that the house started from has no one mark: the trial gives it.
-    before: from && bothEnds(from.inputs).length < 2 ? figuresOf(from.report) : undefined
+    before: from && bothEnds(from.inputs).length < 2 ? figuresOfRun(from) : undefined
   }
 }
 export function renderTabs() {
@@ -688,7 +722,7 @@ export function renderTabs() {
         { title: meta[named].name },
         phone() && key === 'cep' ? L('Énergie', 'Energy') : meta[key].name,
         ' ',
-        h('small', short)
+        h('small', short, phone() && key === 'dh' ? partOfTab() : null)
       )
       const stand = item && stands?.find(found => found.key === tightest(item, key).key)?.stand
       if (value === undefined) return tab(key, label, h('span.standing', missingWords(study, run, item)))

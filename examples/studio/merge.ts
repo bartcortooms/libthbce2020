@@ -57,7 +57,16 @@ const contentOf = ({ given, set, own }: Variant) => text([given, set, own])
 /** What the visitor chose about a study, without the file itself: a list never has that. */
 const chosenOf = ({ study }: House) =>
   study &&
-  text([study.buildings, study.position, study.settings, study.permit, study.last, study.equipment, study.example])
+  text([
+    study.buildings,
+    study.position,
+    study.settings,
+    study.permit,
+    study.last,
+    study.equipment,
+    study.parts,
+    study.example
+  ])
 const orderOf = (house: House | undefined) => (house?.variants ?? []).map(({ id }) => id)
 
 /**

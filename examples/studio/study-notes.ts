@@ -2,8 +2,9 @@
 // and why a figure cannot be calculated. The codes are those of the library. A code without words here has its own message.
 import { L, n } from './i18n.ts'
 import { obstacles, questionsOf } from './study-read.ts'
+import { bothParts, partNames, partOfStudy } from './two-parts.ts'
 import type { RseeEnergyCode, RseeSummerCode } from '../../dist/index.js'
-import type { Figure, Machine, OpenedStudy } from './types.ts'
+import type { Figure, Machine, OpenedStudy, Part } from './types.ts'
 
 type Code = RseeEnergyCode | RseeSummerCode
 type Said = { readonly code: string; readonly message: string; readonly count?: number }
@@ -363,22 +364,39 @@ export interface Otherwise {
   /** The figures of our own that rest on it. */
   figures: Figure[]
 }
+const worded =
+  (study: OpenedStudy) =>
+  ({ code, message }: Said, figures: Figure[]): Otherwise => {
+    const [what, how] = lines[code]?.(study) ?? [message, '']
+    return { code, what, how, figures }
+  }
+/** The same of the equipment alone. What only holds for one part of a building says which. */
+function ofEquipment(study: OpenedStudy): Otherwise[] {
+  // Of a part without a DH nothing is calculated here.
+  if (obstacles(study, 'dh').length) return []
+  if (!study.parts)
+    return (study.equipment?.approximated ?? [])
+      .filter(({ code }) => !silent.has(code))
+      .map(item => worded(study)(item, onlyCep.has(item.code) ? ['cep'] : ['dh', 'cep']))
+  const [first, second] = bothParts.map(part => ofEquipment(partOfStudy(study, part))),
+    among = (list: Otherwise[], { code, how }: Otherwise) => list.some(item => item.code === code && item.how === how),
+    alone = (list: Otherwise[], other: Otherwise[], part: Part) =>
+      list.filter(item => !among(other, item)).map(item => ({ ...item, what: `${item.what} (${partNames(part).the})` }))
+  return [...first.filter(item => among(second, item)), ...alone(first, second, 0), ...alone(second, first, 1)]
+}
 /** Everything that is calculated otherwise than the file has it, or that it does not say. */
 export function otherwise(study: OpenedStudy): Otherwise[] {
   const { last, equipment, permit } = study,
     { differences, assumed } = last.report.verdict,
     unknown = differences.filter(({ code }) => code.startsWith('UNRECOGNISED_')),
-    worded = ({ code, message }: Said, figures: Figure[]) => {
-      const [what, how] = lines[code]?.(study) ?? [message, '']
-      return { code, what, how, figures }
-    },
+    say = worded(study),
     waits = (code: string) =>
       ['AUTOMATIC_PROTECTION', 'VENETIAN_SETTINGS', 'VENETIAN_BLIND'].includes(code) && Boolean(equipment)
   return [
     ...differences
       .filter(item => !unknown.includes(item))
       // DH and Cep have the inlets, and are not calculated with shutters worked by hand in the place of automatic ones.
-      .map(item => worded(item, item.code === 'AIR_INLETS' || waits(item.code) ? ['bbio'] : ['bbio', 'dh', 'cep'])),
+      .map(item => say(item, item.code === 'AIR_INLETS' || waits(item.code) ? ['bbio'] : ['bbio', 'dh', 'cep'])),
     ...(unknown.length
       ? [
           {
@@ -402,10 +420,8 @@ export function otherwise(study: OpenedStudy): Otherwise[] {
           }
         ]
       : []),
-    ...(equipment?.approximated ?? [])
-      .filter(({ code }) => !silent.has(code))
-      .map(item => worded(item, onlyCep.has(item.code) ? ['cep'] : ['dh', 'cep'])),
-    ...assumed.map(item => worded(item, ['bbio', 'dh', 'cep']))
+    ...ofEquipment(study),
+    ...assumed.map(item => say(item, ['bbio', 'dh', 'cep']))
   ]
 }
 const onlyCep = new Set<string>([
@@ -435,8 +451,8 @@ const why: Partial<Record<Code, () => Line>> = {
   TWO_ZONES: () => [
     L('un bâtiment en deux zones', 'a building in two zones'),
     L(
-      'Le fichier décrit ce bâtiment en deux zones. Nous savons calculer son Bbio, mais cette page ne montre pas encore le DH et le Cep de chaque zone.',
-      'The file describes this building as two zones. We can calculate its Bbio, but this page does not show the DH and Cep of each zone yet.'
+      'Cette étude a été ouverte avec une version de la page qui ne calculait que le Bbio d’un bâtiment en deux zones. Ouvrez de nouveau son fichier.',
+      'This study was opened with a version of the page that only calculated the Bbio of a building in two zones. Open its file again.'
     )
   ],
   ZONES_SHARE_GENERATION: () => [
@@ -719,6 +735,10 @@ export function reasonsFor(study: OpenedStudy, fig: Exclude<Figure, 'bbio'>): Re
         )
       }
     ]
+  if (study.parts) {
+    const all = bothParts.flatMap(part => reasonsFor(partOfStudy(study, part), fig))
+    return all.filter(({ long }, i) => all.findIndex(item => item.long === long) === i)
+  }
   const found = obstacles(study, fig),
     known = machinesIn(study)
   return found.map(({ code, message }) => {

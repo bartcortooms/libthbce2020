@@ -10,7 +10,7 @@ import { undecided } from '../examples/studio/own-range.ts'
 import { compared, write } from '../examples/studio/own.ts'
 import { snapshot } from '../examples/studio/studies.ts'
 import { rowOf } from '../examples/studio/tools.ts'
-import { cooled, study as homesFile } from '../tests/rsee-homes.js'
+import { cooled, flatsInTwoParts, study as homesFile, unventilated } from '../tests/rsee-homes.js'
 import { syntheticRsee } from '../tests/rsee-fixture.js'
 import { box, compass, home, opening, ring, room, zip } from '../tests/sweet-home-fixture.js'
 
@@ -1579,6 +1579,86 @@ describe('A study that the visitor received', () => {
     // The way back to what was read of the file.
     await page.locator('[data-key="to-report"]').click()
     expect(await page.locator('#sheet h2, #sheet h1').first().innerText()).toBe('Ce qui a été lu dans l’étude')
+    expect(errors).toEqual([])
+    await close()
+  })
+  const flats = options => ({
+    name: 'immeuble.xml',
+    mimeType: 'text/xml',
+    buffer: Buffer.from(flatsInTwoParts(options))
+  })
+  const isChosen = (page, part) => page.locator(`[data-key="part-${part}"]`).getAttribute('aria-pressed')
+  for (const size of [widths[0], widths[2]])
+    for (const language of ['fr', 'en'])
+      it(`${size[0]} px, ${language}: shows the DH of each part of a building`, { timeout: 180000 }, async () => {
+        const { page, errors, close } = await visit(size, language)
+        await open(page, flats())
+        await sound(page, 'bbio')
+        expect(await page.locator('.partSwitch').count()).toBe(0)
+        await page.locator('#tab-dh').click()
+        const says = {
+          fr: /^DH 1\s046 et 1\s186\s: tous deux sous le plafond$/,
+          en: /^DH 1,046 and 1,186: both under the ceiling$/
+        }
+        expect(await page.locator('.studyLead h2').innerText()).toMatch(says[language])
+        // The study and our calculation, for each part.
+        expect(await page.locator('.twoBar').count()).toBe(4)
+        expect(await page.locator('.twoOver').count()).toBe(2)
+        const own = async () => page.locator('.twoBar > b').allInnerTexts(),
+          [, first, , second] = await own(),
+          value = () => page.locator('#value-dh').innerText()
+        expect([first, second].every(text => /\d/.test(text))).toBe(true)
+        // The part closest to its ceiling comes first, and stays the one at the side.
+        expect(await isChosen(page, 1)).toBe('true')
+        expect(await value()).toMatch(/^1\D186$/)
+        const title = page.locator('.stageHead h2').first(),
+          before = await title.innerText()
+        await sound(page, 'dh')
+        await page.locator('[data-key="part-0"]').click()
+        expect(await isChosen(page, 0)).toBe('true')
+        expect(await title.innerText()).not.toBe(before)
+        expect(await value()).toMatch(/^1\D186$/)
+        await sound(page, 'dh of the other part')
+        // The calculation is that of the chosen part, and the switch stays over it.
+        const digits = text => text.replace(/\D/g, '')
+        await view(page, 'calc')
+        expect(digits(await page.locator('#numbers').innerText())).toContain(digits(first))
+        await page.locator('[data-key="part-1"]').click()
+        expect(digits(await page.locator('#numbers').innerText())).toContain(digits(second))
+        await sound(page, 'calculation of dh')
+        await view(page, 'image')
+        // Cep is of both together.
+        await page.locator('#tab-cep').click()
+        expect(await page.locator('.twoBar').count()).toBeGreaterThan(1)
+        expect((await own()).at(-1)).toMatch(/\d/)
+        expect(await page.locator('.absent h2').innerText()).toMatch(
+          { fr: /Pas encore d’image/, en: /No picture/ }[language]
+        )
+        await sound(page, 'cep')
+        await page.locator('#tab-dh').click()
+        await page.locator('[data-key="part-0"]').click()
+        // It is still there after a reload.
+        await page.waitForTimeout(1200)
+        await page.reload()
+        await calculated(page)
+        expect(await isChosen(page, 0)).toBe('true')
+        expect((await own())[1]).toBe(first)
+        expect(errors).toEqual([])
+        await close()
+      })
+  it('shows the one part that can be calculated, and why the other cannot', { timeout: 120000 }, async () => {
+    const { page, errors, close } = await visit(widths[2])
+    await open(page, flats({ change: [text => text, unventilated] }))
+    await page.locator('#tab-dh').click()
+    expect(await isChosen(page, 0)).toBe('true')
+    expect(await page.locator('.stageHead h2').count()).toBeGreaterThan(0)
+    await page.locator('[data-key="why-no-part"]').click()
+    expect(await isChosen(page, 1)).toBe('true')
+    expect(await page.locator('.ofPart h3').innerText()).toBe(
+      'Notre calcul ne donne pas le DH de la partie non traversante'
+    )
+    expect(await page.locator('.ofPart .reasons li').count()).toBeGreaterThan(0)
+    await sound(page, 'part without a calculation')
     expect(errors).toEqual([])
     await close()
   })

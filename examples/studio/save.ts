@@ -16,6 +16,7 @@ import { touch } from './screen.ts'
 import { linkOf, shareable, snapshot } from './studies.ts'
 import type { Child } from './dom.ts'
 import type { HeatBudget, Report } from '../../dist/index.js'
+import type { Run } from './types.ts'
 
 /** The results without the daily sums of the heat budget, which only the choice of days needs and which weigh the most. */
 function withoutDays(report: object) {
@@ -223,12 +224,15 @@ export function saveSheet() {
           save,
           resultsTitle,
           () => {
-            const run = shown()!,
+            const here = shown()!,
+              // The file has the whole building, whichever of its parts is on screen.
+              run = here.whole ?? here,
               before = yearBefore() && yearBefore() !== run ? yearBefore() : undefined,
               name = base + L('-resultats', '-results') + '.json'
             download(name, {
               house: run.house,
               report: withoutDays(run.report),
+              ...(run.parts ? { parts: run.parts.map(part => part && withoutDays(part.report as Run['report'])) } : {}),
               ...(before
                 ? {
                     reference: { house: before.house, report: withoutDays(before.report) },

@@ -1,8 +1,10 @@
 // What a study file gives of one of its houses: the envelope, the equipment that DH and Cep need, what the visitor has
 // to supply, and what stands in the way of a figure. Nothing here is drawn.
-import { importRsee, importRseeEnergy, siteOf, teachingClimate } from '../../dist/index.js'
+import { importRsee, importRseeEnergy, importRseeZones, siteOf, teachingClimate } from '../../dist/index.js'
 import { prepare } from './compile.ts'
-import type { RseeBuilding, RseeEnergyNote, StudyDeclaration } from '../../dist/index.js'
+import { hasTwoZones, isCrossed } from './two-parts.ts'
+import type { RseeBuilding, RseeEnergyNote, RseeEnergyOptions, StudyDeclaration } from '../../dist/index.js'
+import type { TwoParts } from './two-parts.ts'
 import type { Declared, Figure, Machine, OpenedStudy, StudyEquipment, Supplied } from './types.ts'
 
 /** Found by matching a daylight figure printed in real files: see docs/rsee.md. The page names them as an assumption. */
@@ -104,8 +106,37 @@ function equipmentOf(text: string, position: number, energy: ReturnType<typeof i
     dated
   }
 }
-export const jsonOf = ({ last, equipment }: Pick<OpenedStudy, 'last' | 'equipment'>) =>
-  JSON.stringify((equipment?.declaration ?? last.declaration) satisfies Declared, null, 1)
+export function jsonOf({ last, equipment, parts }: Pick<OpenedStudy, 'last' | 'equipment' | 'parts'>) {
+  const own = parts?.map(part => part.equipment.declaration ?? null)
+  // It holds the building and each of its parts, so it is written without room between the lines.
+  return own?.some(Boolean)
+    ? JSON.stringify({ ...last.declaration, parts: own } satisfies TwoParts)
+    : JSON.stringify((equipment?.declaration ?? last.declaration) satisfies Declared, null, 1)
+}
+
+// ---- A building in two parts
+/** Each part with its equipment. The one that air crosses comes first, whatever the order of the file. */
+const partsOf = (text: string, position: number, options: RseeEnergyOptions) =>
+  importRseeZones(text, options)
+    .zones.map(zone => ({ last: zone.summer.envelope, equipment: equipmentOf(text, position, zone) }))
+    .toSorted((a, b) => Number(isCrossed(b.last.declaration)) - Number(isCrossed(a.last.declaration)))
+const once = (notes: readonly RseeEnergyNote[]) =>
+  notes.filter(({ code }, i) => notes.findIndex(item => item.code === code) === i)
+/** What holds for both parts together. One with a DH is enough to show it, and Cep needs both. */
+function together(parts: NonNullable<OpenedStudy['parts']>): StudyEquipment {
+  const [{ equipment: first }] = parts,
+    all = parts.map(({ equipment }) => equipment),
+    dh = all.map(({ blocked }) => blocked.dh),
+    open = dh.find(list => !list.length) ?? dh.find(list => list.every(({ code }) => asked(code, first.dated)))
+  return {
+    declaration: undefined,
+    blocked: { dh: open ?? once(dh.flat()), cep: once(all.flatMap(({ blocked }) => blocked.cep)) },
+    mapped: once(all.flatMap(({ mapped }) => mapped)),
+    approximated: once(all.flatMap(({ approximated }) => approximated)),
+    machines: first.machines,
+    dated: first.dated
+  }
+}
 
 /** One building of a study file, with what the visitor supplied. Throws when it cannot be read. */
 export function readHouse(
@@ -121,8 +152,12 @@ export function readHouse(
       ...(permit ? { permitDepositDate: permit } : {})
     },
     last = calculable(importRsee(text, options)),
-    equipment = equipmentOf(text, position, importRseeEnergy(text, options)),
-    study = { text, buildings, position, last, equipment, answer, json: jsonOf({ last, equipment }) },
+    parts = hasTwoZones(last.declaration) ? partsOf(text, position, options) : undefined,
+    equipment = parts ? together(parts) : equipmentOf(text, position, importRseeEnergy(text, options)),
+    study = {
+      ...{ text, buildings, position, last, equipment, answer, json: jsonOf({ last, equipment, parts }) },
+      ...(parts ? { parts } : {})
+    },
     automatic = shuttersOf(last)
   // An answer that was given for another house of the file is only named where this one rests on it.
   return {
@@ -209,7 +244,8 @@ export const isOpen = (study: OpenedStudy) => {
 export const hasToTell = (study: OpenedStudy) =>
   isOpen(study) ||
   (['dh', 'cep'] as const).some(fig => standingOf(study, fig) !== 'ready') ||
-  study.last.report.verdict.differences.length > 0
+  study.last.report.verdict.differences.length > 0 ||
+  Boolean(study.parts?.some(({ equipment }) => equipment.blocked.dh.length))
 /** Whether the shutters are calculated with the settings that the page supposes. */
 export const supposes = ({ settings }: OpenedStudy) =>
   Boolean(settings) &&
