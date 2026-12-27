@@ -2,6 +2,7 @@
 // The rules come from Annexe III §§4.5–4.6 (consolidated edition, pp. 75–94), not from src/. Each expected day is worked out
 // beside its sequence from table 8: 40 °C·h to start, a mean of 2 Wh/m² to stop, one restart. Setpoints are 19 and 26 °C.
 import { describe, expect, it } from 'vitest'
+import { runningMeanByDay } from '../dist/method/core/climate/running-mean.js'
 import { SeasonAuthorizationThB } from '../dist/method/core/seasonal/season-authorization-thb.js'
 import { SeasonAuthorizationThD } from '../dist/method/core/seasonal/season-authorization-thd.js'
 
@@ -12,8 +13,9 @@ const comfortable = () => 21
 const none = () => 0
 
 /** Run a year. Temperature is the operative temperature without heating or cooling, needs are in Wh/m². */
-function year ({ temperature = comfortable, heating = none, cooling = none, occupied = () => true, area = 100 }) {
-  const seasons = new SeasonAuthorizationThB({ areaM2: area, heatingSetpointC: 19, coolingSetpointC: 26, nbHOccRef: 168 })
+function year ({ temperature = comfortable, heating = none, cooling = none, occupied = () => true, area = 100, runningMean = () => 0 }) {
+  const seasons = new SeasonAuthorizationThB({ areaM2: area, heatingSetpointC: 19, coolingSetpointC: 26, nbHOccRef: 168,
+    runningMeanC: Array.from({ length: 365 }, (_, i) => runningMean(i + 1)) })
   const types = Array.from({ length: HOURS }, (_, iteration) => seasons.pushHour({
     iteration, occupied: occupied(iteration), thetaOpZeroPowerC: temperature(iteration), qSysChWh: heating(iteration) * area, qSysFrWh: cooling(iteration) * area
   }).seasonType)
@@ -73,19 +75,51 @@ describe('heating season (§4.6.3, eqs. 76 to 81)', () => {
   })
 })
 
+describe('the running mean of the outdoor temperature (eq. 57)', () => {
+  it('starts at 0 °C and takes a fifth of the day before', () => {
+    // Days of 10, 20 and 5 °C on average: 0, then 0.2 × 10 = 2, 0.8 × 2 + 0.2 × 20 = 5.6 and 0.8 × 5.6 + 0.2 × 5 = 5.48.
+    const hours = [10, 20, 5, 0].flatMap(mean => Array.from({ length: 24 }, (_, i) => mean + (i % 2 ? 3 : -3)))
+    const means = runningMeanByDay(hours, 0)
+    expect(means).toHaveLength(4)
+    for (const [i, wanted] of [0, 2, 5.6, 5.48].entries()) expect(means[i]).toBeCloseTo(wanted, 12)
+  })
+})
+
 describe('cooling season (§4.6.3, eqs. 87 to 90)', () => {
   it('is always on from day 183 to day 245, and stops from day 246 for lack of need', () => {
     expect(year({})).toMatchObject({ coolingStartDay: 183, coolingEndDay: 246 })
   })
 
-  // A constant excess x from the first day. Eq. 60 multiplies a hot hour by (i + 1)/2 with i = 0, hence one half: see AMB-036
-  // in the documentation. After n days from 9h on day 7 the sum is 12 n x, for the same threshold as heating.
+  // A constant excess x from the first day, in cool weather. The whole of it counts: see AMB-036 in the documentation.
+  // After n days from 9h on day 7 the sum is 24 n x, for the same threshold as heating.
   it.each([
-    [0.5, 11], // 6 n ≥ 20: n = 4
-    [0.2, 16], // 2.4 n ≥ 20: n = 9. A threshold of 45 would give 10.
-    [0.1, 183] // 1.2 n never catches up: the fixed date applies
+    [0.5, 9], // 12 n ≥ 20: n = 2
+    [0.1, 16], // 2.4 n ≥ 20: n = 9. A threshold of 45 would give 10.
+    [0.05, 183] // 1.2 n never catches up: the fixed date applies
   ])('starts after an excess of %d °C: day %i', (excess, expected) => {
     expect(year({ temperature: () => 26 + excess }).coolingStartDay).toBe(expected)
+  })
+
+  // Eq. 58 for category 1, which tables 9 and 10 give to every use: 0.33 θrm + 20.8 °C, and at least 26 (AMB-052).
+  // At θrm = 20 the limit is 27.4 °C, and at 15.7 it would be 25.98.
+  it.each([
+    [27.9, 20, 9], // 0.5 above the limit: 12 n ≥ 20, n = 2
+    [27.5, 20, 16], // 0.1 above it: n = 9. The setpoint would give 1.5, and day 8.
+    [27.3, 20, 183], // under the limit, though 1.3 above the setpoint
+    [26.1, 15.7, 16] // 0.1 above the setpoint, which is the higher of the two
+  ])('counts what is above the limit of category 1: at %d °C with a running mean of %d °C, day %i', (temperature, mean, expected) => {
+    expect(year({ temperature: () => temperature, runningMean: () => mean }).coolingStartDay).toBe(expected)
+  })
+  it('takes the running mean of the weather day, which begins at 1h legal time in winter', () => {
+    // 28 °C in the rooms. The mean is 30 on day 7, with a limit of 30.7, and 0 from day 8. At 9h on day 8 only the 8 hours of
+    // that day count: 8 × 2 = 16 of the 20 °C·h. On day 9 it is 64.
+    expect(year({ temperature: () => 28, runningMean: d => d <= 7 ? 30 : 0 }).coolingStartDay).toBe(9)
+  })
+  it('counts warmth only while someone is home (eq. 61)', () => {
+    // Occupied 12 h a day, 0.5 °C too warm: 6 n ≥ 20, so n = 4.
+    const occupied = iteration => iteration % 24 < 12
+    expect(year({ temperature: () => 26.5, occupied }).coolingStartDay).toBe(11)
+    expect(year({ temperature: iteration => iteration % 24 < 12 ? 21 : 40, occupied }).coolingStartDay).toBe(183)
   })
 
   it('stops for good when the mean need of four weeks is 2 Wh/m² or less (eq. 90)', () => {
@@ -100,7 +134,7 @@ describe('cooling season (§4.6.3, eqs. 87 to 90)', () => {
 describe('season type (table 11)', () => {
   it('is 1 cooling, 2 neither, 3 heating and 4 both', () => {
     const { types } = year({ temperature: () => 27, heating: () => 10, cooling: () => 10 })
-    // Heating by convention in January; both once 12 n ≥ 20, on day 9; cooling alone from day 183.
+    // Heating by convention in January; both once 24 n ≥ 20, on day 8; cooling alone from day 183.
     expect([types[0], types[24 * 9], types[24 * 200]]).toEqual([3, 4, 1])
     expect(year({}).types[24 * 100]).toBe(2)
   })
@@ -110,7 +144,7 @@ describe('cooling season in Th-D (§4.6.3.2, eqs. 87 to 90, AMB-088)', () => {
   /** A year of a group that is never cooled. `period` says which days, on the weather clock, lie in the adaptive comfort period. */
   function summer ({ temperature = comfortable, period = () => false }) {
     const hourlyControls = Array.from({ length: HOURS }, (_, iteration) => ({ adaptivePeriod: period(day(iteration)), heatingSetpointC: 19, coolingSetpointC: 26 }))
-    const seasons = new SeasonAuthorizationThD({ topology: 'ISOLATED_DIRECT_ELECTRIC_GROUP', areaM2: 100, nbHOccRef: 168, hourlyControls })
+    const seasons = new SeasonAuthorizationThD({ topology: 'ISOLATED_DIRECT_ELECTRIC_GROUP', areaM2: 100, nbHOccRef: 168, hourlyControls, runningMeanC: Array(365).fill(0) })
     const types = Array.from({ length: HOURS }, (_, iteration) => seasons.pushHour({ iteration, occupied: true, thetaOpZeroPowerC: temperature(iteration), qSysChWh: 0 }).seasonType)
     return { ...seasons.getSeasonDates(), types }
   }
@@ -128,10 +162,10 @@ describe('cooling season in Th-D (§4.6.3.2, eqs. 87 to 90, AMB-088)', () => {
     expect(summer({})).toMatchObject({ coolingStartDay: 183, coolingEndDay: 246 })
   })
 
-  // The warm sum of eq. 88: an excess of 0.5 °C gives 6 °C·h a day, and 20 on the fourth. As in Th-B above.
+  // The warm sum of eq. 88. As in Th-B above.
   it('opens on the warm sum or in the period, whichever comes first', () => {
-    const warm = from => iteration => day(iteration) >= from ? 26.5 : 21
-    // From day 100, at 1h legal time: the sum at 9h is 6 (n + 8/24), with n whole days before. The threshold is
+    const warm = from => iteration => day(iteration) >= from ? 26.25 : 21
+    // From day 100, at 1h legal time, 0.25 °C too warm: the sum at 9h is 6 (n + 8/24), with n whole days before. The threshold is
     // 40 × max(0.5; 1) = 40 after four weeks, so n = 7.
     expect(summer({ temperature: warm(100) }).coolingStartDay).toBe(107)
     expect(summer({ temperature: warm(100), period: between(104, 200) }).coolingStartDay).toBe(104)
@@ -154,7 +188,7 @@ describe('cooling season in Th-D (§4.6.3.2, eqs. 87 to 90, AMB-088)', () => {
 
   it('takes no need for cooling: nothing is cooled in Th-D (§13.5.3.1)', () => {
     const hourlyControls = Array(HOURS).fill({ adaptivePeriod: true, heatingSetpointC: 19, coolingSetpointC: 26 })
-    const seasons = new SeasonAuthorizationThD({ topology: 'ISOLATED_DIRECT_ELECTRIC_GROUP', areaM2: 100, nbHOccRef: 168, hourlyControls })
+    const seasons = new SeasonAuthorizationThD({ topology: 'ISOLATED_DIRECT_ELECTRIC_GROUP', areaM2: 100, nbHOccRef: 168, hourlyControls, runningMeanC: Array(365).fill(0) })
     expect(() => seasons.pushHour({ iteration: 0, occupied: true, thetaOpZeroPowerC: 30, qSysChWh: 0, qSysFrWh: 1 })).toThrow('active cooling is disabled')
   })
 })

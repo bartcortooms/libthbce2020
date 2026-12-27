@@ -1280,7 +1280,7 @@ function runResidentialDhUnscoped<S extends DhExtractionStartupState, V extends 
   const season = new SeasonAuthorizationThD({ topology: shared || heatingOnly !== undefined
     ? 'ISOLATED_SHARED_HP_HYDRONIC_GROUP' : 'ISOLATED_DIRECT_ELECTRIC_GROUP',
     areaM2: group.area, nbHOccRef: controls.nbHOccRef, hourlyControls: controls.hourlyControls,
-    runningMeanC: runningMeanByDay(weather.data.map(row => row.temperature), 0) });
+    runningMeanC: runningMeanByDay(weather.data.map<number>(row => row.temperature), 0) });
   const integrator = new ModuleIntegrator(building, weather, undefined, CalculationMode.TH_D, comfortProfile);
   const geometry = prepareInfiltrationGeometry(building, input.windExposure).get(group.id);
   if (!geometry) throw new Error('Annual DH requires its own group infiltration geometry.');

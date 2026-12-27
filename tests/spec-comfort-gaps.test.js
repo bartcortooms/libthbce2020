@@ -9,7 +9,7 @@ const { cases } = JSON.parse(readFileSync(new URL('../spec/vectors/comfort-gaps.
 
 /** The sums of the library on a day whose only hour is that of the case. It has no function that gives the gap of one hour. */
 function sumsOf (day, given) {
-  const season = new SeasonAuthorizationThB({ areaM2: 100, heatingSetpointC: given.theta_iich, coolingSetpointC: given.theta_iifr, nbHOccRef: 100 })
+  const season = new SeasonAuthorizationThB({ areaM2: 100, heatingSetpointC: given.theta_iich, coolingSetpointC: given.theta_iifr, nbHOccRef: 100, runningMeanC: Array(365).fill(given.theta_rm) })
   const hour = (iteration, occupied, thetaOpZeroPowerC) => season.pushHour({ iteration, occupied, thetaOpZeroPowerC, qSysChWh: 0, qSysFrWh: 0 })
   // The library starts the sum of the cold gaps once it has stopped the heating in summer.
   if (day > 200) hour(iterationAtLegalHourOfYear(24 * 199 + 9) - 1, false, given.theta_iich)
@@ -22,11 +22,12 @@ describe('the gaps of a group in an hour', () => {
     it(`agrees on the cold gap of ${id}`, () => {
       expect(sumsOf(253, given).mgDhCh).toBeCloseTo(wanted.dtheta_op_inc_cons_ch, 9)
     })
-    // Both keep the factor that Eq. 61 prints, which is a half unless the hour is cold too. The cases with a reading count the whole gap.
-    it(`${readings ? 'counts half of' : 'agrees on'} the warm gap of ${id}`, () => {
-      const factor = readings ? 0.5 : 1
-      expect(sumsOf(8, given).mgDhFr).toBeCloseTo(factor * wanted.dtheta_op_inc_cons_fr, 9)
+    // The library takes the gap of category 1 (AMB-052), and the whole of it (AMB-036), as the cases with a reading do.
+    // The others keep the half that Eq. 61 prints.
+    it(`${readings ? 'agrees on' : 'counts the whole of'} the warm gap of ${id}`, () => {
+      const factor = readings ? 1 : 2
+      expect(sumsOf(8, given).mgDhFr).toBeCloseTo(factor * wanted.dtheta_op_inc_C1_fr, 9)
     })
   }
-  // The library does not calculate the gaps above the limits of the three categories.
+  // The library does not calculate the gaps above the setpoint and above the limits of the other two categories.
 })

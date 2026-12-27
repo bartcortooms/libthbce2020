@@ -231,7 +231,7 @@ class BbioRun {
 
     // REQ-026: §4.6.1 defines the own season for each group; Bbio Eq. 91
     // makes effective authorization equal that SAME group's own authorization.
-    const runningMeanC = runningMeanByDay(this.config.climateData.data.map(row => row.temperature), 0);
+    const runningMeanC = runningMeanByDay(this.config.climateData.data.map<number>(row => row.temperature), 0);
     for (const zone of this.config.building.zones) {
       const usage = requireConventionalScenarioUsage(zone.usage, `Zone '${zone.id}'`);
       const setpoints = getThBSeasonSetpointsForUsage(usage);
