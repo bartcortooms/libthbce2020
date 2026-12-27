@@ -14,7 +14,8 @@ import { calculateDhSingleFlowExtractionHour } from '../core/ventilation/dh-sing
 import { blowsAirIn, calculateBlowingHour, isInstalledVentilation, requirePreviousSupply, type DhInstalledVentilation, type PreviousSupply } from '../core/ventilation/dh-supply-flow.js';
 import { createInternalAirState, createWeatherExternalAirState } from '../core/ventilation/air-state.js';
 import { prepareInfiltrationGeometry, type InfiltrationScreeningDeclaration } from '../core/ventilation/infiltration-calculator.js';
-import { solveZoneAirflow, type ZoneAirflowInput } from '../core/ventilation/zone-airflow.js';
+import type { ZoneAirflowInput } from '../core/ventilation/zone-airflow.js';
+import { exchangeWithGroups, type AirBalanceRequest, type AirOfHour } from './shared-zone-dh.js';
 import { validateExteriorAirInlets, type ExteriorAirInletsDeclaration } from '../core/ventilation/exterior-inlet.js';
 import { prepareThCBayOpenings, type DhBayOpeningsDeclaration } from '../core/ventilation/dh-bay-opening.js';
 import type { DhBayOpeningState } from '../core/ventilation/dh-bay-opening-control.js';
@@ -39,9 +40,10 @@ import { type Length, type Celsius, type Kelvin, type KilogramsPerKilogram,
   celsius, celsiusToKelvin, kelvinToCelsius, metersPerSecond, watts, wattsPerKelvin, wattHours } from '../utils/units.js';
 import { ModuleIntegrator } from './module-integrator.js';
 import { calculateEq361SurfaceLossFactor } from './annual-simulation.js';
-import { besideInHour, type ZoneOnPlant } from '../core/thermal-model/zones-on-one-plant.js';
+import { besideInHour } from '../core/thermal-model/zones-on-one-plant.js';
+import type { BesideInYear } from './energy-hour.js';
 import { zoneOnPlantHour } from './shared-gas-radiator-heating.js';
-import { ResidentialThCSeason, type SharedGenerationSeason, residentialThCScenario, calculateThCHeatingRelaunch,
+import { ResidentialThCSeason, residentialThCScenario, calculateThCHeatingRelaunch,
   type ThCCompletedSeasonHour, resolveThCHeatingProgramming, type ThCHeatingProgrammingDeclaration } from './thc-hourly-controls.js';
 import { assessAirToAirCoolingDeclaration, calculateAirToAirCoolingHour, prepareAirToAirCooling,
   type AirToAirCoolingGenerator } from '../core/generation/air-to-air-cooling.js';
@@ -274,7 +276,7 @@ function electricEmitterBelongs({ emitter, sharedSystem }: ResidentialSharedThCC
 
 /** ✅ Annexe III §§4.6,5.21,6.5,8.1,8.4–8.9,8.17,9.6–9.14,11.1; REQ-068. */
 export function prepareResidentialSharedThCSequence(input: ResidentialSharedThCConfiguration,
-  checkpoint: ResidentialSharedThCCheckpoint, sharedSeason?: SharedGenerationSeason, plant?: ZoneOnPlant) {
+  checkpoint: ResidentialSharedThCCheckpoint, { sharedSeason, plant, adultsOfZonePerM2 }: BesideInYear = {}) {
   captureThCSeasonalNetworkConnections(input, 'seasonalNetworkConnections');
   // REQ-101: native callers own the selected history prefix before validation or cloning.
   if (input && input.building && 'solarizedBuffers' in input.building) {
@@ -381,7 +383,7 @@ export function prepareResidentialSharedThCSequence(input: ResidentialSharedThCC
   const cooler = cooledInput === undefined ? undefined : prepareAirToAirCooling(cooledInput.coolingGenerator);
   const inertiaDeclaration = { ...group, area: group.area };
   const inertia = resolveThCDailyInertia(inertiaDeclaration);
-  const integrator = new ModuleIntegrator(building, input.weather.data, undefined, CalculationMode.TH_C);
+  const integrator = new ModuleIntegrator(building, input.weather.data, undefined, CalculationMode.TH_C, undefined, undefined, adultsOfZonePerM2);
   const automaticShutters = building.envelope.windows.some(bay => bay.gpmControl === 'auto');
   if (state.endHour > 0 && state.shutterBranches !== undefined) integrator.restoreAutomaticShutterBranches(state.endHour, state.shutterBranches);
   if (integrator.hasSolarizedBuffers()) {
@@ -402,7 +404,7 @@ export function prepareResidentialSharedThCSequence(input: ResidentialSharedThCC
   const transmission = HeatTransferCalculator.calculateExternalHeatTransfer(
     buildGroupEnvelopeTransmission(building.envelope, group.id, new Set([group.id]), building.id));
   const initialMassSource = HeatTransferCalculator.calculateExteriorMassSource(wattsPerKelvin(transmission.HTH_k + transmission.HTH_pt), inertia.Hgmqs);
-  const occupancyDensity = OccupancyCalculator.calculateDensity(zone.usage, zone.area,
+  const occupancyDensity = adultsOfZonePerM2 ?? OccupancyCalculator.calculateDensity(zone.usage, zone.area,
     zone.dwellingInfo.averageDwellingArea, zone.dwellingInfo.numberOfDwellings, zone.groups.length);
   const schedule = new ResidentialSchedule();
   // It keeps the opening of every bay from hour to hour, as the state does.
@@ -417,7 +419,8 @@ export function prepareResidentialSharedThCSequence(input: ResidentialSharedThCC
     checkpoint(): ResidentialSharedThCCheckpoint {
       return { kind: checkpointKind, origin: { ...origin }, state: globalThis.structuredClone(state), seasonHistory: season.checkpoint() };
     },
-    advance(request: { readonly endHour: number; readonly heatingScenarioLookahead: readonly (-1 | 0 | 1)[] }) {
+    /** One hour. It stops at the balance of the air of the zone, and goes on with the answer. */
+    *advance(request: { readonly endHour: number; readonly heatingScenarioLookahead: readonly (-1 | 0 | 1)[] }) {
       const hour = request.endHour; const iteration = hour - 1;
       if (!Number.isSafeInteger(hour) || hour !== state.endHour + 1 || hour > 8760) {
         throw new Error('Shared Th-C hour must immediately follow its checkpoint.');
@@ -474,17 +477,20 @@ export function prepareResidentialSharedThCSequence(input: ResidentialSharedThCC
           heatingAuthorized: effectiveHeating.authorized })
         : calculateDhSingleFlowExtractionHour(input.system, { hour, groupId: group.id,
           previousGroup: { endHour: state.endHour, air: previousAir } });
-      const pressure = solveZoneAirflow({ solvePurpose: 'INSTALLED_C_D', zoneId: zone.id, hour, hall: 'fictitious', airInlets,
+      const balance: AirOfHour = yield { comparisonMassFlows: undefined, zone: { solvePurpose: 'INSTALLED_C_D', zoneId: zone.id, hour, hall: 'fictitious', airInlets,
         siteAltitude: input.siteAltitude, floorAboveGround: input.floorAboveGround, externalAir,
         windSpeed: metersPerSecond(CVENT_LOCAL_WIND_CORRECTION * climate.windSpeed),
-        groups: [{ geometry, previous: { groupId: group.id, endHour: state.endHour, air: previousAir }, mechanical: ventilation.pressureMechanical }] });
+        groups: [{ geometry, previous: { groupId: group.id, endHour: state.endHour, air: previousAir }, mechanical: ventilation.pressureMechanical }] } } satisfies AirBalanceRequest;
+      const { pressure, fromGroups } = balance;
       const flow = pressure.groups[0];
       // §5.6 Eqs156–157 pressure-group moist mass, never DF network dry-density diagnostics.
       const inlets = [...('supplyAir' in ventilation ? [{ id: 'mechanical-supply',
         massFlowKgPerS: flow.supplyMassFlow, air: ventilation.supplyAir }] : []),
         ...flow.components.filter(part => part.massFlow > 0).map(part => ({ id: part.id, massFlowKgPerS: part.massFlow, air: externalAir })),
         ...flow.passiveInlets.filter(part => part.massFlow > 0).map(part => ({ id: `passive-${part.id}`, massFlowKgPerS: part.massFlow, air: externalAir })),
-        ...(openings === undefined ? [] : [{ id: 'manual-bay-opening', massFlowKgPerS: openings.massFlowKgPerS, air: externalAir }])];
+        ...(openings === undefined ? [] : [{ id: 'manual-bay-opening', massFlowKgPerS: openings.massFlowKgPerS, air: externalAir }]),
+        // Eqs. 130 and 174: air of other groups of the zone, through the Hall.
+        ...(fromGroups ?? [])];
       let heatCapacityFlow = 0;
       let enteringAirCorrectionW = 0;
       for (const inlet of inlets) {
@@ -500,8 +506,8 @@ export function prepareResidentialSharedThCSequence(input: ResidentialSharedThCC
         eq361SurfaceLossFactor: calculateEq361SurfaceLossFactor(solar.glazingArea, Hges, context), context };
       const routed = routeInternalRadiativeGains({ ...routing, radiativeZonePower: internal.radiative });
       // REQ-051/052: exterior-reference correction enters once, before hydraulic demand.
-      // Keep the original SF expression exactly; its inlets all retain exterior temperature.
-      const baseFluxesBeforeStorageRecovery = { φi: watts('supplyAir' in ventilation
+      // Keep the original SF expression exactly when all its inlets retain exterior temperature.
+      const baseFluxesBeforeStorageRecovery = { φi: watts('supplyAir' in ventilation || fromGroups !== undefined
         ? solar.direct + internal.convective + enteringAirCorrectionW : solar.direct + internal.convective),
         φs: watts(solar.diffuseShortwave + routed.surfaceRadiativePower),
         φmq: watts(solar.diffuseLongwave + routed.massRadiativePower),
@@ -569,7 +575,7 @@ export function prepareResidentialSharedThCSequence(input: ResidentialSharedThCC
       state = completeSuccessor;
       checkpointKind = 'CALCULATED_SUCCESSOR';
       return { endHour: hour, conditionalOrigin: { ...origin }, ownSeason, effectiveHeating, relaunch,
-        connected, heating, moisture, solar, openings, ventilation, airflow: flow,
+        connected, heating, moisture, solar, openings, ventilation, airflow: flow, ...(fromGroups === undefined ? {} : { otherGroups: exchangeWithGroups(flow.hallMassFlow, fromGroups) }),
         ...(cooledClosing === undefined ? {} : { cooledGroup: cooledClosing.cooledGroup }),
         heatCapacityFlow, pressureResidualKgPerS: pressure.massBalanceResidual,
         ...('supplyAir' in ventilation ? { enteringAirCorrectionW, physicalAirInlets: inlets } : {}),

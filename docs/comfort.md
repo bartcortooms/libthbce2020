@@ -169,7 +169,7 @@ A line that is exactly zero is left out. The residual is always there. The lines
 - `aggregate` stays a total. The sunlight absorbed by the opaque envelope, that absorbed by the thermal bridges, and their losses to the cold sky each have one line. The solver uses only their sums.
 - Solar gains through the glazing are given by the node they reach and not by window. Read `bays` for each window. Internal gains do not separate occupants, appliances and lighting.
 - `air-inlets` and `infiltration` hold all the air drawn in by an extraction system. Only balanced ventilation has a `mechanical-supply` line. Air that leaves has no line: the entering air carries the exchange (Eqs. 333–335).
-- `other-groups` is the air that comes from [other groups of the zone](collective.md#summer-comfort-of-groups-that-share-their-air). `otherGroups` in the hourly record gives its mass and its temperature.
+- `other-groups` is the air that comes from [other groups of the zone](collective.md#groups-that-share-their-air). `otherGroups` in the hourly record gives its mass and its temperature.
 - Heat recovered from hot water, a boiler, its pipes or a ceiling fan was released during the preceding hour. The `*-radiative-bay-loss` lines are the parts of radiant heat that leave through the glazing before warming the room ([AMB-040](choices-envelope.md)).
 
 `hours.ledger` keeps the [Th-B lines](bbio.md) and nothing from this calculation. The two describe different years, so do not add them. The ledger only reads the solver: results are identical without it. Selecting every hour of the year gives several hundred thousand lines.

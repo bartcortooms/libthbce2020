@@ -14,9 +14,10 @@ import type { DhInstalledDeclaredCoolingOnlyService, DhInstalledReversibleAirToA
 import { compileInstallationGraph, placeInstallationDh, placeInstallationThC, readHouseSection, requirePlainInstallationData,
   type CompiledDh, type CompiledThC, type InstallationGraphStage } from '../composition/compose-residential.js';
 import { convertResidentialCarrierCep, type CarrierCepConversion, type ResidentialFuelAnnualEnergy } from '../indicators/cep/residential-carrier-cep.js';
-import type { DhYear, GroupInZone } from '../simulation/shared-zone-dh.js';
+import type { GroupInZone, GroupYear } from '../simulation/shared-zone-dh.js';
 import { groupDhYear, simulateResidentialDhInstallation, type ResidentialDhInstallationInput } from '../simulation/annual-dh.js';
-import { simulateResidentialThC, type ResidentialThCAnnualInput } from '../simulation/annual-thc.js';
+import { residentialThCYear, simulateResidentialThC, type ResidentialThCAnnualInput } from '../simulation/annual-thc.js';
+import type { FlatsOfZone } from '../simulation/energy-hour.js';
 import { UsageType, type Building } from '../core/building/types.js';
 import { hasVenetianControl } from '../core/solar/shutter-support.js';
 import { buildingSiteIssue } from '../core/building/building.js';
@@ -122,9 +123,9 @@ function requireComposedHome(building: Building, whole: Building, graph: Install
 }
 
 /** The lifts count the flats of the whole building, which the calculation of the mean flat no longer has. */
-function requireLiftsOfBuilding({ zones: [zone] }: Building, uses: ResidentialThCAnnualInput['installedUses']): void {
+function requireLiftsOfBuilding({ zones: [zone] }: Building, uses: ResidentialThCAnnualInput['installedUses'], flatsOfZone?: FlatsOfZone): void {
   const flats = uses?.lifts?.zones?.find?.(({ id }) => id === zone.id)?.numberOfDwellings;
-  requireInput(flats === undefined || flats === zone.dwellingInfo?.numberOfDwellings, 'INVALID_DECLARATION',
+  requireInput(flats === undefined || flats === (flatsOfZone ?? zone.dwellingInfo)?.numberOfDwellings, 'INVALID_DECLARATION',
     ['installation.house.thc.installedUses.lifts.zones', 'building.zones[0].dwellingInfo.numberOfDwellings'], 'The number of flats is the same in the lifts and in the zone.');
 }
 
@@ -477,8 +478,8 @@ export interface EvaluationPlan {
   thc: ReturnType<typeof stage<PreparedThC>>;
 }
 
-/** `homesOfBoth`: the homes of two zones that share a boiler (AMB-220) or solar panels (AMB-224). */
-export function prepareEvaluation(request: ResidentialComposedEvaluationRequest, homesOfBoth?: HomesOfBothZones): EvaluationPlan {
+/** `homesOfBoth`: the homes of two zones that share a boiler (AMB-220) or solar panels (AMB-224). `flatsOfZone`: those of all groups of the zone (AMB-233). */
+export function prepareEvaluation(request: ResidentialComposedEvaluationRequest, homesOfBoth?: HomesOfBothZones, flatsOfZone?: FlatsOfZone): EvaluationPlan {
   const buildingStage = stage(() => {
     requirePlainInstallationData(request.building, 'building');
     requireBuildingSite(request.building?.location);
@@ -535,7 +536,7 @@ export function prepareEvaluation(request: ResidentialComposedEvaluationRequest,
       'installation.house.thc.heatingProgramming.exteriorBaseTemperature', 'installation.house.thc.siteAltitude');
     const building = getHome();
     requireComposedHome(building, getBuilding(), graph, homesOfBoth);
-    requireLiftsOfBuilding(getBuilding(), thc.installedUses);
+    requireLiftsOfBuilding(getBuilding(), thc.installedUses, flatsOfZone);
     requireModeProtectionSupport(building, 'Th-C');
     return { thc, equipment, building };
   });
@@ -543,11 +544,17 @@ export function prepareEvaluation(request: ResidentialComposedEvaluationRequest,
 }
 
 type DhYearResult = ReturnType<typeof simulateResidentialDhInstallation>;
+type ThCYearResult = ReturnType<typeof simulateResidentialThC>;
+/** Runs the year of a group beside those of the others, and gives its result when all have ended. */
+export type YearTogether<Result> = (member: Omit<GroupInZone<Result>, 'groupId' | 'homes'>) => Promise<Result>;
 /** One group among the others of its zone: the years of all of them run together, hour by hour. */
 export interface GroupOfZone {
   /** Adults per m² of the whole zone (Eqs. 32 to 36). */
   readonly adultsPerM2: number;
-  readonly run: (year: DhYear<DhYearResult>, within: GroupInZone<DhYearResult>['within']) => Promise<DhYearResult>;
+  /** The flats of the whole zone, which its lifts serve. */
+  readonly flats?: FlatsOfZone;
+  readonly dh: YearTogether<DhYearResult>;
+  readonly thc: YearTogether<ThCYearResult>;
 }
 
 export interface Observations {
@@ -599,7 +606,7 @@ export async function evaluateComposedResidential(request: ResidentialComposedEv
     const input = { ...globalThis.structuredClone(declarations), building, weather: year } as ResidentialDhInstallationInput;
     const { groupOfZone, dh: recording } = observations;
     const value = groupOfZone === undefined ? diagnostics.run(() => simulateResidentialDhInstallation(input, recording))
-      : await groupOfZone.run(groupDhYear(input, recording, groupOfZone.adultsPerM2), body => diagnostics.run(body));
+      : await groupOfZone.dh({ year: groupDhYear(input, recording, groupOfZone.adultsPerM2), endAir: ({ finalState }) => finalState.air, within: body => diagnostics.run(body) });
     const parts = residentialDhValueParts(value, equipment, year);
     // REQ-078. Include the fan declaration used for DH.
     const fan = graph.peers.CEILING_FANS;
@@ -613,12 +620,15 @@ export async function evaluateComposedResidential(request: ResidentialComposedEv
   }
 
   let physicalOutcome: ResidentialOutcome<ResidentialThCValue> | undefined;
-  if (request.requestedIndicators.includes('FINAL_ENERGY') || needsCepDependencies) physicalOutcome = await outcome<ResidentialThCValue>(() => {
+  if (request.requestedIndicators.includes('FINAL_ENERGY') || needsCepDependencies) physicalOutcome = await outcome<ResidentialThCValue>(async () => {
     const { thc, equipment, building } = required(plan.thc);
     const year = enterYear('thc', () => preparedWeather(request, weather, 'thc'));
     requireInput(year.coldWaterTemperatureSource === 'EXPLICIT_HOURLY', 'WEATHER_MISMATCH', ['weather.thc'],
       'Th-C ECS requires genuine hourly Teau provenance, not a Bbio weather cast.');
-    const value = diagnostics.run(() => simulateResidentialThC({ ...globalThis.structuredClone(thc), building, weather: year } as ResidentialThCAnnualInput, observations.thc));
+    const input = { ...globalThis.structuredClone(thc), building, weather: year } as ResidentialThCAnnualInput, { groupOfZone } = observations;
+    const value = groupOfZone === undefined ? diagnostics.run(() => simulateResidentialThC(input, observations.thc))
+      : await groupOfZone.thc({ year: residentialThCYear(input, { retainHourly: false, ...observations.thc, adultsOfZonePerM2: groupOfZone.adultsPerM2, flatsOfZone: groupOfZone.flats }) as GroupYear<ThCYearResult>,
+        endAir: ({ finalCheckpoint }) => finalCheckpoint.state.thermal.air, within: body => diagnostics.run(body) });
     return { ...value, executedEquipment: globalThis.structuredClone(equipment) };
   });
   if (request.requestedIndicators.includes('FINAL_ENERGY')) result.finalEnergy = physicalOutcome;
