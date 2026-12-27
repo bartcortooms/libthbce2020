@@ -124,7 +124,7 @@ Equation 138 gives homes no air transfer between storeys, however tall the zone.
 - **DH** hardly changes. With the two rules for the sun, adding this one brings about as many values closer as it moves away.
 - **Cep** gets a little worse on average in a trial outside the library. Two differences partly cancel out in the studies compared. Our heating is a little low by Eq. 138, by 1 to 7 % in the year of the equipment. And we count the light of halls and stairs in flats, about 1.15 kWh of electricity per m² and year, as the text prescribes (Eqs. 791, 792 and 2510). The files print none, in nine blocks of flats of three studies. So a close Cep does not show that each use is right.
 
-Six more files came later, of five projects that did not help to find this hypothesis. As published, heating is 4 to 13 % lower here. With the hypothesis it is within 2 % in all six. The Bbio is then within 2.2 % in five. In the sixth it is 4 % higher, because the cooling need is too high here.
+Seven more files came later, of five projects that did not help to find this hypothesis. As published, heating is 4 to 13 % lower here. With the hypothesis it is within 2 % in all seven. The Bbio is then within 2.2 % in six. In the seventh it is 4 % higher, because the cooling need is too high here.
 
 The calculation stays as published, because the text is explicit.
 
