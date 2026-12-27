@@ -6,9 +6,9 @@ import type { XmlNode } from './rsee-xml.js'
 
 /** In the order of p. 1349. */
 const technologies = ['MONOCRYSTALLINE_SILICON', 'MULTICRYSTALLINE_SILICON', 'CDTE', 'CIS', 'AMORPHOUS_SILICON', 'OTHER']
-/** Valeur_Declaree_Defaut, which counts up from the default as it does for boilers and tanks. Code 3 would be certified, and is refused for now (AMB-225). */
-const statuses = ['SOURCE_DEFAULT', 'DECLARED', 'JUSTIFIED']
-/** Type_Confinement, in the order of p. 1351. */
+/** Valeur_Declaree_Defaut, as Tableau 418 (p. 1819) gives its codes for the panels of a water heater (AMB-225). */
+const statuses = ['SOURCE_DEFAULT', 'DECLARED', 'JUSTIFIED', 'CERTIFIED']
+/** Type_Confinement, in the order of p. 1351 and with the codes of p. 1820. */
 const backs = ['FREE_BACK', 'CONFINED_BACK', 'OTHER']
 
 const coded = (records: Records, node: XmlNode, name: string, values: readonly string[]) => values[records.number(node, name) ?? -1]
