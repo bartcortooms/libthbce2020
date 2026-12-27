@@ -691,7 +691,7 @@ function importZone(zone: XmlNode, nodes: readonly XmlNode[], context: ZoneConte
     { label: several ? (name ? name + ', group ' : 'Group ') + (g + 1) + ': ' : prefix, several, zoneHeight, homes: dwellings > 1 }))
   const shab = groups.reduce((sum, { group }) => sum + group.area, 0), [{ q4 }] = groups as [ImportedGroup]
   if (groups.some(own => own.q4 !== q4)) {
-    refuse('INVALID_FILE', prefix + 'The groups of one zone have different values of Permeabilite/Q4PaSurf. The air leaks are those of the zone, so it has one value (Annexe III p. 128).')
+    refuse('INVALID_FILE', prefix + 'The groups of one zone have different values of airtightness (Permeabilite/Q4PaSurf, times 1.2 for a measurement by sampling). The air leaks are those of the zone, so it has one value (Annexe III p. 128).')
   }
   const crossing = crossingOf(zone, groups, context)
   const winterTraversant = !flats || crossing === 1, pressureHeightBand = windBandOf(zoneBase, zoneHeight, winterTraversant)
