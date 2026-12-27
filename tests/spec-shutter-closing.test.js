@@ -48,17 +48,29 @@ function closing (g) {
   }
 }
 
+/**
+ * AMB-219: where people overrule an automatic control, the library takes night from the light (`the-light`), and the specification from the clock.
+ * The two differ in the dark while the clock says day, and in daylight while it says night.
+ */
+const byLight = readings => !readings || (Object.keys(readings).length === 1 && readings['day-of-an-overruled-window'] === 'the-light')
+const differs = g => g.management === 'automatic' && g.i_occ_zone === 1 && (g.b_ecl_b * g.Etp_ev > 0) !== (g.Jour_auto === 1)
+
 describe('how far shutters and roller blinds are closed', () => {
   const { absolute, cases: all } = cases('shutter-closing')
-  // The library follows the chosen readings where it has the tables.
-  for (const { id, given, expect: wanted } of all.filter(item => !item.readings)) {
+  // The library follows the chosen readings where it has the tables, but for the one above.
+  for (const { id, given, expect: wanted, readings } of all.filter(item => byLight(item.readings))) {
     if (wanted === 'refused') continue
     if (!covered(given)) continue
     it(`agrees on ${id}`, () => {
       const found = closing(given)
-      for (const name of Object.keys(found).filter(key => key in wanted)) expect(Math.abs(found[name] - wanted[name]), name).toBeLessThanOrEqual(absolute)
+      const other = !readings && differs(given) ? ['Rprot1_partGPM'] : []
+      for (const name of Object.keys(found).filter(key => key in wanted && !other.includes(key))) expect(Math.abs(found[name] - wanted[name]), name).toBeLessThanOrEqual(absolute)
     })
   }
+
+  it('has cases in which light and clock disagree', () => {
+    expect(all.filter(({ given, expect: wanted, readings }) => readings && byLight(readings) && wanted !== 'refused' && covered(given) && differs(given)).length).toBeGreaterThan(2)
+  })
 
   for (const id of ['refused-negative-light', 'refused-negative-wind']) {
     it(`refuses ${id}`, () => {

@@ -66,8 +66,9 @@ describe('two zones on one boiler', () => {
     boiler.installation.homes = homes
     piped(boiler)
     const one = await simulate(compileDeclaration(whole, climate)), both = await run(zonesOf(piped), { settle: 'HOURS' })
-    for (const zone of both.zones) for (const key of ['dh', 'cep', 'cepNr', 'finalEnergy']) near(zone[key].value, one[key].value, key, 1e-7)
-    near(both.cep.value, one.cep.value, 'building', 1e-7)
+    // Windows make differences of rounding grow in spring and autumn (AMB-217). DH does not notice, and the year of the equipment hardly.
+    for (const zone of both.zones) for (const key of ['dh', 'cep', 'cepNr', 'finalEnergy']) near(zone[key].value, one[key].value, key, key === 'dh' ? 1e-7 : 1e-5)
+    near(both.cep.value, one.cep.value, 'building', 1e-5)
   }, 120000)
 
   // The flats of the second zone are half as large again, with the same radiators.

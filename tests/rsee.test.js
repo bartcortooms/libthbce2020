@@ -501,10 +501,11 @@ describe('reading an RE2020 study file', () => {
       const override = lux === 0 ? 0.8 : 0.1 + 0.9 * Math.min(lux, 100000) / 100000
       expect(rprot).toBeCloseTo(occupied ? 0.125 * override + 0.875 * (lux === 0 ? 1 : 0) : lux === 0 ? 1 : 0, 10)
     }
-    // Without a day and night distinction (§5.9.3.2.7.1, type_horl 0) every hour is a day hour.
+    // Without a day and night distinction (§5.9.3.2.7.1, type_horl 0) every hour is a day hour for the control. The override
+    // still has its night, 80 % (Figure 35, AMB-219).
     for (const { occupied, lux, rprot } of closures(await run(0, winter))) {
       if (!occupied) expect(rprot).toBe(0)
-      else if (lux === 0) expect(rprot).toBeCloseTo(0.125 * 0.1, 10)
+      else if (lux === 0) expect(rprot).toBeCloseTo(0.125 * 0.8, 10)
     }
     // Summer, Figure 44: by day an empty house is 75 % closed below the low limit and fully closed
     // above the high one; at night an occupied one is 90 % and 50 % closed. Between the limits the

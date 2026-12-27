@@ -57,7 +57,18 @@ A group is a part of the building with its own temperatures. A zone can have sev
 
 - **The air is shared.** The zone has one indoor pressure, and air passes from group to group through a Hall ([collective housing](collective.md#where-the-engineering-assumptions-enter)). The file may mark one group as that Hall (`Groupe/Is_Hall` 1). The import then uses it and says so in the note `HALL_GROUP`, because the text means a circulation space and the mark on homes may be a mistake ([AMB-215](choices-envelope.md)). Without a mark the Hall has no volume.
 - **Occupants and airtightness are those of the zone.** The mean home is that of all groups together. A file is refused when the groups have different values of Q4Pa-surf, or when two of them are marked as the Hall.
-- **DH and Cep are not read yet.** DH belongs to each group. `importRseeSummer`, `importRseeEnergy` and `importRseeZones` give the envelope and the blocker `SEVERAL_GROUPS`.
+- **Each group has its own DH.** `importRseeGroups` reads each with its equipment, as if it were a building of its own. `simulateGroups` then runs them together, because they share their air ([the guide](collective.md#summer-comfort-of-groups-that-share-their-air), [AMB-230](choices-equipment.md)). `importRseeSummer`, `importRseeEnergy` and `importRseeZones` give the envelope and the blocker `SEVERAL_GROUPS`. Cep is not read.
+
+```js
+const { envelope, zones: [{ groups, options }] } = importRseeGroups(xml)
+if (groups.every(group => group.declaration)) {
+  const climate = teachingClimate(siteOf(envelope.declaration))
+  const report = await simulateGroups(groups.map(group => compileDeclaration(group.declaration, climate)), options)
+  report.groups.map(group => group.dh.value) // one DH for each group
+}
+```
+
+Each group has the notes and blockers of `importRseeSummer`. When one has a blocker, none has a DH. The number of homes of a group is that of its hot-water taps. When they do not add up to the homes of the zone, all groups have the blocker `HOMES_OF_GROUPS`. Tanks of several groups are shared by floor area ([AMB-231](choices-equipment.md)), and the fan of a common extract unit by airflow. A machine among the heated rooms that serves another zone too is a blocker (`SHARED_GENERATION_ELSEWHERE`). With two zones, give the groups of one zone at a time to `simulateGroups`: two zones do not exchange air. `fileResults.groups` has the DH that the file prints for each group.
 
 ### Two zones of flats
 
@@ -307,7 +318,7 @@ The page keeps two sources apart and names each of them:
 
 **Pourquoi deux Bbio ? · Why two Bbio figures?**, and the same for DH and Cep, gives the reasons for a difference: the weather year, what was read otherwise, and an independent calculation with [known differences](validation.md). Neither figure checks the other. With the Atelier's built-in weather the page says that they are not to be compared yet. With a file of the visitor it says, on the condition that this is the conventional year of the zone, either that a difference is a difference between the two calculations, or how many things are computed differently.
 
-**Avec une autre hypothèse · With another assumption**, under those reasons, gives our figure once more under [our own hypotheses](comfort-comparison.md), beside the published one. For Bbio, air can then move between the storeys of a home. It is not offered where every zone is lower than 3 m, because nothing would change. For DH these are the two rules for the sun on walls and thermal bridges. They are the ones that explain most in [the studies compared](validation.md#air-between-storeys). The page does not say whether the figure comes nearer to that of the study. It is calculated when that part is opened. There is none for Cep.
+**Avec une autre hypothèse · With another assumption**, under those reasons, gives our figure once more under [our own hypotheses](comfort-comparison.md), beside the published one. For Bbio, air can then move between the storeys of a home. It is not offered where every zone is lower than 3 m, because nothing would change. For DH these are the two rules for the sun on walls and thermal bridges, and the two for the windows that people open. They are the ones that explain most in [the studies compared](validation.md#summer-comfort). The page does not say whether the figure comes nearer to that of the study. It is calculated when that part is opened. There is none for Cep.
 
 The file holds surfaces and no plan. The house is therefore drawn unfolded: roof, four walls with their windows, and floor, with every area to scale. A wall goes to the nearest of four sides, which follow the direction of most walls. The proportions of a wall and the place of a window are not known. A door or window to an unheated space counts as wall, as in the heat budget, and the table gives its area. The table beside the picture gives areas and mean U-values next to those of the example house. In the heat picture a symbol stands for the house, or for the block of flats. It is the same for every house and for every block, and shows no size, side, number of storeys or of windows.
 
@@ -363,7 +374,7 @@ For ordinary houses without automatic shutters the two calculations are close. T
 - **Thermal bridges without an orientation** receive less sun here, so cooling is lower ([#66](https://github.com/bartcortooms/libthbce2020/issues/66)).
 - **Windows stay shut outside the cooling season**, so cooling is higher in spring ([#67](https://github.com/bartcortooms/libthbce2020/issues/67)).
 
-The day on which cooling starts ([#68](https://github.com/bartcortooms/libthbce2020/issues/68)) and part of the spring cooling of houses with openable windows ([#69](https://github.com/bartcortooms/libthbce2020/issues/69)) are still open.
+In a house with openable windows Bbio can count more cooling in spring than the file. The text keeps the windows shut before the cooling season, so the house gets warm and that season starts earlier ([known differences](validation.md#known-differences-from-the-regulatory-engine)).
 
 ### Rows of houses
 

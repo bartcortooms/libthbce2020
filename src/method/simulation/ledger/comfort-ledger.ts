@@ -43,7 +43,7 @@ export type ComfortLedgerComponent =
   // shares of radiant gains taken by the glazing before they reach a node
   | 'internal-gain-radiative-bay-loss' | 'recovery-radiative-bay-loss' | 'system-radiative-bay-loss'
   // air, by the path through which it enters
-  | 'mechanical-supply' | 'air-inlets' | 'infiltration' | 'window-airing'
+  | 'mechanical-supply' | 'air-inlets' | 'infiltration' | 'window-airing' | 'other-groups'
   // transmission
   | 'window' | 'wall' | 'roof' | 'floor' | 'vr-box' | 'thermal-bridge'
   // state and closure
@@ -62,7 +62,7 @@ export interface ComfortLedgerRecording {
   readonly emit: (entry: ComfortLedgerEntry) => void;
 }
 
-export type ComfortAirPath = 'mechanical-supply' | 'air-inlets' | 'infiltration' | 'window-airing';
+export type ComfortAirPath = 'mechanical-supply' | 'air-inlets' | 'infiltration' | 'window-airing' | 'other-groups';
 
 interface Heat {
   readonly convective: number;
@@ -111,6 +111,7 @@ const airPaths: readonly (readonly [ComfortAirPath, string])[] = [
   ['air-inlets', 'Annexe III §5.21.3.5 Eqs. 333–335 for the outdoor air inlets of §5.6'],
   ['infiltration', 'Annexe III §5.21.3.5 Eqs. 333–335 for the envelope leakage of §5.6'],
   ['window-airing', 'Annexe III §5.21.3.5 Eqs. 333–335 for the opened windows of §5.13.3.3 Eqs. 255–256'],
+  ['other-groups', 'Annexe III §5.21.3.5 Eqs. 333–335 for the air of other groups, through the Hall of §5.5.3.2 (Eqs. 130 and 174)'],
 ];
 
 export function comfortLedgerHour(input: ComfortLedgerHour): ComfortLedgerEntry[] {

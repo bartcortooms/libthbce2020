@@ -14,13 +14,13 @@ console.log(report.cep.value)
 console.table(report.finalEnergy.detail.monthly.map(({ month, solarWaterHeater }) => ({ month, ...solarWaterHeater })))
 ```
 
-In the synthetic year, with Bbio at 109.29 points for all three:
+In the synthetic year, with Bbio at 109.66 points for all three:
 
 | Hot water | Electricity for hot water (kWh) | Cep and Cep,nr (kWhep/m²) | DH (°C·h) |
 | --- | ---: | ---: | ---: |
-| Electric tank of 200 L (`electric`) | 1,860.0 | 183.7 | 1,743 |
-| The tank of the kit and its element, without collectors | 1,348.3 | 172.4 | 1,703 |
-| The kit with 4 m² of collectors | 193.7 | 134.4 | 1,776 |
+| Electric tank of 200 L (`electric`) | 1,859.8 | 183.6 | 1,748 |
+| The tank of the kit and its element, without collectors | 1,348.1 | 172.0 | 1,707 |
+| The kit with 4 m² of collectors | 193.7 | 134.3 | 1,781 |
 
 A part of the gain comes from the tank itself, which loses less heat than the electric tank with its default loss. The collectors take the rest. DH rises with them, because a tank at 80 °C in the heated volume warms the house in summer.
 
@@ -31,11 +31,11 @@ Every month and the year have a `solarWaterHeater` record in `finalEnergy.detail
 | Field | Meaning | kWh |
 | --- | --- | ---: |
 | `sunlightWh` | Sunlight on all the collectors, after shading | 6,347.8 |
-| `sunHeatWh` | Heat of the loop into the tank, with half of the pump's | 2,000.1 |
+| `sunHeatWh` | Heat of the loop into the tank, with half of the pump's | 2,000.0 |
 | `backupHeatWh` | Heat of the element, which is also its electricity | 133.3 |
 | `pumpWh` | Electricity of the pump | 60.4 |
-| `drawnWh` | Heat taken out for the taps and their pipes | 1,227.1 |
-| `tankLossWh` | Heat the tank lost to the air around it | 744.5 |
+| `drawnWh` | Heat taken out for the taps and their pipes | 1,226.9 |
+| `tankLossWh` | Heat the tank lost to the air around it | 744.6 |
 | `aboveMaximumWh` | Heat above the highest temperature of the tank | 163.4 |
 | `storedChangeWh` | Heat in the tank at the end less that at the start | −1.6 |
 

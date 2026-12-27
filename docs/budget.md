@@ -35,7 +35,7 @@ Days are added up apart from the months, so asking for them changes no other num
 
 ## Close the balance
 
-In the electric teaching case, the thermal nodes have about 8,911 kWh of produced gains and 2,190 kWh of conventional heating. Count 9,481 kWh of losses, 1,621 kWh removed by cooling and −1.67 kWh stored in the mass over the year. A negative storage term means that the mass ended cooler. The unrounded balance closes to within a millionth of a kWh. The small residual accumulates floating-point error across timesteps.
+In the electric teaching case, the thermal nodes have about 8,911 kWh of produced gains and 2,193 kWh of conventional heating. Count 9,467 kWh of losses, 1,635 kWh removed by cooling and 1.81 kWh stored in the mass over the year. A negative storage term would mean that the mass ended cooler. The unrounded balance closes to within a millionth of a kWh. The small residual accumulates floating-point error across timesteps.
 
 The 136 kWh of lighting electricity is a separate Bbio need. Its recovered heat is already included in internal gains. Adding lighting again would break conservation. These are conventional needs. The actual electric house has no air conditioner.
 
