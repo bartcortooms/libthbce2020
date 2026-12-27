@@ -2257,7 +2257,10 @@ describe('What a study asks and what stops its figures', () => {
     expect(otherwise(study).map(({ code }) => code)).toContain('TANKS_AND_HOMES')
     const mixed = opened(twoWaterHeaters({ second: extracted }))
     expect(figures(mixed)).toEqual(['ready', 'ready', 'ready'])
-    expect(otherwise(mixed).find(({ code }) => code === 'EXTRACTED_AIR_SHARED').figures).toEqual(['cep'])
+    // One machine on the unit has its air alone. With more, the same air can give its heat more than once.
+    const sharedAir = study => otherwise(study).find(({ code }) => code === 'EXTRACTED_AIR_SHARED')
+    expect(sharedAir(mixed)).toBeUndefined()
+    expect(sharedAir(opened(twoWaterHeaters({ first: extracted, second: extracted }))).figures).toEqual(['cep'])
     const named = tanks => inBoth(() => series(undefined, tanks).cep.find(([key]) => key === 'energy.tank')[1])
     expect(named([{}, {}])).toEqual(['Température haute des ballons', 'Temperature at the top of the tanks'])
     expect(named()).toEqual(['Température haute du ballon', 'Temperature at the top of the tank'])

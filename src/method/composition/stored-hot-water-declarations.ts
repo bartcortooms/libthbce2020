@@ -70,13 +70,14 @@ function ownUnitIssue(value: unknown, systemId: unknown): { field: string; messa
 /** The first field of the native record that is missing, unknown or out of range. */
 function extractedAirFieldIssue(value: unknown): { field: string; message: string } | undefined {
   if (value === null || typeof value !== 'object' || Array.isArray(value)) return { field: '', message: 'Declare the ducts and the lowest outlet temperature of the extracted air.' };
-  const { systemId, ownUnit, outsideDuctResistanceM2KPerW: resistance, ductAmbientReductionFactor: b, lowestOutletC: lowest } = value as Record<string, unknown>;
+  const { systemId, ownUnit, timesMeanHome, outsideDuctResistanceM2KPerW: resistance, ductAmbientReductionFactor: b, lowestOutletC: lowest } = value as Record<string, unknown>;
   const within = (number: unknown, low: number, high: number) => typeof number === 'number' && Number.isFinite(number) && number >= low && number <= high;
-  const unknown = Object.keys(value).find(key => !['systemId', 'ownUnit', 'outsideDuctResistanceM2KPerW', 'ductAmbientReductionFactor', 'lowestOutletC'].includes(key));
+  const unknown = Object.keys(value).find(key => !['systemId', 'ownUnit', 'timesMeanHome', 'outsideDuctResistanceM2KPerW', 'ductAmbientReductionFactor', 'lowestOutletC'].includes(key));
   if (unknown !== undefined) return { field: `.${unknown}`, message: 'Unknown field of the extracted air.' };
   if (systemId !== undefined && (typeof systemId !== 'string' || !systemId.trim())) return { field: '.systemId', message: 'Name an extraction system, or leave this out.' };
   const unit = ownUnit === undefined ? undefined : ownUnitIssue(ownUnit, systemId);
   if (unit !== undefined) return unit;
+  if (timesMeanHome !== undefined && !within(timesMeanHome, 1, Number.MAX_VALUE)) return { field: '.timesMeanHome', message: 'Give the whole air of the unit divided by its air for the mean home: the number of homes when one unit serves them all. Or leave this out for 1.' };
   if (!within(resistance, 0, Number.MAX_VALUE)) return { field: '.outsideDuctResistanceM2KPerW', message: 'Give the thermal resistance of the ducts outside the heated volume, m²·K/W.' };
   if (!within(b, 0, 1)) return { field: '.ductAmbientReductionFactor', message: 'Give b of the space around those ducts, from 0 to 1.' };
   if (lowest !== 'NONE' && !within(lowest, -50, 100)) return { field: '.lowestOutletC', message: 'Give the lowest temperature of the air behind the machine, or NONE.' };

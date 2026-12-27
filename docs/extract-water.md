@@ -66,7 +66,7 @@ Extraction can have a fixed flow or be controlled by humidity. `compile` refuses
 - a machine with fan power of its own (`DUCTED`);
 - more than the one pair of COP and power: a whole table of measurements is not read for this machine.
 
-`importRseeEnergy` [reads such a machine](rsee.md#import-the-installation-for-cep) from an RSEE file, with electric heaters in the same homes. In a building with several of them, machines on the same ventilation unit get equal parts of its air. The method does not settle this ([AMB-213](choices-equipment.md#water-heater-on-extracted-air)).
+`importRseeEnergy` [reads such a machine](rsee.md#import-the-installation-for-cep) from an RSEE file, with electric heaters in the same homes. In a building with several of them, each machine gets all the air of its ventilation unit, also when several stand on one unit. That is how the equation is printed. The same air can then give its heat more than once, so Cep may be a little too favourable ([AMB-213](choices-equipment.md#water-heater-on-extracted-air)).
 
 ## What the method leaves out
 
