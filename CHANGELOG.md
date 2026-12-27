@@ -6,7 +6,8 @@ Each version says what it changes in **calculated results** and in **declaration
 
 ### Calculated results
 
-- **Several sorts of heat pump water heaters on extracted air**, or another number of them than homes, are calculated in DH and Cep. They were refused before. Every machine gets an equal part of the air of its ventilation unit. The text does not say how different machines share it, so Cep is less certain here. It changes no result that existed. (AMB-213)
+- **Several sorts of heat pump water heaters on extracted air**, or another number of them than homes, are calculated in DH and Cep. They were refused before. Every machine gets all the air of its ventilation unit, as Eq. 1453 is printed. (AMB-213)
+- **Flats with one equal water heater each on the extracted air of one ventilation unit in a study file.** Each machine now gets all the air of that unit. Before, it had the air of one flat. Cep and Cep,nr go down where that air was the limit: in four invented flats from 88.8 to 86.1, and from 99.1 to 86.1 when the machine may not cool the air below 8 °C. The same air can give its heat more than once, so Cep may be a little too favourable. The note `EXTRACTED_AIR_SHARED` says so. Houses keep their results. (AMB-213)
 - **Cep of homes with such water heaters in a study file.** `importRseeEnergy` reads them, also beside other ventilation units: a machine takes the air of its own unit. It refused both before. (AMB-213, part of [#262](https://github.com/bartcortooms/libthbce2020/issues/262))
 - **Heating and water heaters with another connection to the pipes in a study file** are read. Only the connection of what heats the rooms has an effect. They were refused before. (AMB-214)
 - **Homes in several thermal groups of one zone in a study file** can be opened for Bbio. `importRsee` reads each group with its own temperatures, and the groups share the air of the zone. A group that the file marks as the Hall is used as such. They were refused before. So are two zones of flats of which one or both have several groups. DH and Cep of such homes are not read yet. (AMB-197, AMB-215, part of [#259](https://github.com/bartcortooms/libthbce2020/issues/259))
@@ -17,6 +18,7 @@ Each version says what it changes in **calculated results** and in **declaration
 - `importRsee` has two new notes, `SEVERAL_GROUPS` and `HALL_GROUP`. `SEVERAL_GROUPS` is also a new blocker of `importRseeSummer`, `importRseeEnergy` and `importRseeZones`. It is no refusal any more. A zone without a group gives `INVALID_FILE`.
 - `bbio.sharedZoneBbio` can be a list, with one entry for each zone of flats that has several groups. The result then has a list too. One entry without a list still works.
 - `extractedAir.ownUnit` in a full declaration describes the ventilation unit that feeds a water heater, when the ventilation is the sum of several units.
+- `extractedAir.timesMeanHome` in a full declaration is the whole air of the unit as a multiple of its air for the mean home: the number of homes when one unit serves them all. Without it the multiple is 1.
 - The code `EXTRACTED_AIR_SHARED` of `importRseeEnergy` is now a note in `approximated` and no longer a reason in `blockers`. `EXTRACTED_AIR_UNITS` stays for a unit whose own ducts differ in class or insulation.
 
 ## 0.10.0

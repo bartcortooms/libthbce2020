@@ -59,7 +59,7 @@ Look for `REQ-xxx` in the relevant module to see the physical operands, units an
 | Two-week heat storage | Class light takes the 260 of the Th-Bat rules (AMB-099). |
 | Opening height | Ordinary studies use the general rule. A submitted-file diagnostic can retain the entered height even when the file's category disagrees. |
 
-Two rules on heat recovery are followed although their result is [doubtful](validation.md#rules-followed-as-printed-with-a-doubtful-result).
+Two rules on heat recovery and two on water heaters on extracted air are followed although their result is [doubtful](validation.md#rules-followed-as-printed-with-a-doubtful-result).
 
 The [validation notes](validation.md#known-differences-from-the-regulatory-engine) list every known or suspected difference, where it lives in the code and what it changes, and describe the limits of the external evidence. Input and weather data used for private comparisons are excluded from the software.
 
