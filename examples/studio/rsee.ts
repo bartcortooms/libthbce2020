@@ -168,8 +168,8 @@ const french: Record<string, ((building: Building) => string) | undefined> = {
 
 const only = () =>
   L(
-    'L’Atelier sait lire une maison ou des logements collectifs décrits en une seule zone, avec un seul groupe. Il lit aussi deux zones de logements collectifs, si l’air traverse les logements d’une seule en hiver.',
-    'The Atelier can read a house or flats that are described as a single zone, with a single group. It also reads two zones of flats, if air crosses the flats of only one of them in winter.'
+    'L’Atelier sait lire une maison ou des logements collectifs décrits en une seule zone. Il lit aussi deux zones de logements collectifs, si l’air traverse les logements d’une seule en hiver et si chacune a un seul groupe.',
+    'The Atelier can read a house or flats that are described as a single zone. It also reads two zones of flats, if air crosses the flats of only one of them in winter and each has a single group.'
   )
 type Refusal = () => [short: string, sentence: string]
 /** Why a building of a study cannot be opened: in a few words beside its row, and as the first sentence of a refusal. */
