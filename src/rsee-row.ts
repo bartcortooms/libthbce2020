@@ -14,6 +14,6 @@ const written = (node: XmlNode, besides?: string): string => node.children.lengt
 /** Whether the records say the same of every home. `besides` names a link that the caller follows itself. */
 export const alike = (records: readonly XmlNode[], besides?: string) => records.every(record => written(record, besides) === written(records[0]!, besides))
 
-/** Whether the parts of the floor make up the whole. The files round them at the sixth or seventh digit. */
+/** Whether the parts of the floor make up the whole. Some files round each part at the fourth digit, so many parts can miss it by more. */
 export const wholeFloor = (shares: readonly (number | undefined)[]) =>
-  shares.every(share => share !== undefined && share > 0) && Math.abs(shares.reduce<number>((sum, share) => sum + share!, 0) - 1) <= 1e-4
+  shares.every(share => share !== undefined && share > 0) && Math.abs(shares.reduce<number>((sum, share) => sum + share!, 0) - 1) <= Math.max(1e-4, 5e-5 * shares.length)

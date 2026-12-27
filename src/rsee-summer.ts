@@ -40,10 +40,13 @@ const wording = {
   INERTIA: 'Daily, sequential and annual inertia (Annexe III §5.21.3.3).',
   HOT_WATER_STORAGE: 'Hot-water storage with its volume, its loss coefficient and the pipes in the heated volume.',
   WATER_HEATERS_OF_HOMES: 'Water heaters of several sorts, each for its own homes. Each sort is calculated with the taps and pipes on it, and the building has their sum (AMB-193).',
+  HOT_WATER_LOOP: 'Hot-water loop between shared tanks and the homes: its length, the loss of its pipes and its pump. It loses heat day and night, and the homes get a part of what it loses in the heated volume (Annexe III §9.8.3.2, AMB-195).',
   GAS_BOILER: 'Gas condensing boiler of each home for heating and hot water, with its power, efficiencies, loss at rest and auxiliaries (Annexe III §8.19), and the hot-water pipes in the heated volume. The home has no tank.',
   // Carried with a stated simplification.
   MEAN_HOME: 'Several homes described together. They are calculated as their mean home: DH and the consumption per m² are those of the building (AMB-177 for houses, AMB-180 for flats).',
   TANKS_AND_HOMES: 'The number of equal tanks is not that of the homes on them. Each tank gets an equal part of their hot water (Annexe III Eq. 1952, AMB-193).',
+  TANKS_OUTSIDE: 'The shared tanks stand outside the heated volume. They and what heats them warm no room, so DH does not depend on them (Annexe III §9.14.3.2.6).',
+  LOOP_OF_BUILDINGS: 'The hot-water loop serves several buildings. This one has its part by floor area (Annexe III Eq. 1737).',
   HEATING_REPRESENTED: 'Heating is represented by one electric emitter for the whole house. Heating is never authorised in the adaptive comfort period (Annexe III §4.6.3), and DH is only counted there (§13.5).',
   HOT_WATER_REPRESENTED: 'The machine which heats the water is represented by an outdoor-air one which holds the stored water at 55 °C day and night. DH depends on the heat the tanks and the pipes lose indoors, which come from the file.',
   RADIATORS_REPRESENTED: 'The radiators of the boiler are represented by ones with water at 40 °C, without pipes and pump. Heating is never authorised in the adaptive comfort period (Annexe III §4.6.3), and DH is only counted there (§13.5).',
@@ -66,7 +69,8 @@ const wording = {
   OVERRUN_CODE: 'The overrun coefficient of the ventilation is given by a code whose meaning is not established.',
   AIR_INLET_TYPE: 'Air inlets other than fixed ones, or several with different reverse-flow coefficients.',
   INERTIA_VALUES: 'Sequential or annual inertia which is missing, or stores heat through an exchange area of zero.',
-  HOT_WATER_SYSTEM: 'Hot water which does not come from heat-pump tanks in the heated volume, alone or with an electric element, each with its own taps, or from one gas condensing boiler there which also heats the home and has no tank.',
+  HOT_WATER_SYSTEM: 'Hot water which does not come from heat-pump tanks in the heated volume, alone or with an electric element, each with its own taps, or from tanks behind a hot-water loop, or from one gas condensing boiler there which also heats the home and has no tank.',
+  HOT_WATER_LOOP_VALUES: 'A hot-water loop with an electric heater in it, without a length or a loss of its pipes, or beside another network for the same homes.',
   BOILER_VALUES: 'Powers, efficiencies, losses or auxiliaries of the gas boiler which are missing or in a form which is not carried.',
   HOT_WATER_VALUES: 'Hot-water taps, pipes or a tank which are missing, contradict each other, or lie outside the heated volume.'
 } as const
