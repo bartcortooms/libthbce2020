@@ -4,7 +4,7 @@ import { prepareManualVenetianOptics, prepareManualVenetianThDOptics, type Manua
 /** The factors of one blind for the three calculations, as a declared window has them. */
 export interface SlatFactors { readonly manualVenetianOptics: ManualVenetianOptics, readonly manualVenetianOpticsThC: ManualVenetianOptics, readonly manualVenetianOpticsThD: ManualVenetianThDOptics }
 
-/** The rows go from 90°, closed, to 0°, horizontal, by 15°. Those of slats turned the other way may follow (Annexe III pp. 235 and 236). */
+/** AMB-211. The rows go from 90°, closed, to 0°, horizontal, by 15°. Those of slats turned the other way may follow (Annexe III pp. 235 and 236). */
 const closed = 0, halfOpen = 3, shortest = 7
 /** Six heights of the sun, 0° to 75°, then diffuse and reflected light. Solar: Sw1, Sw2 and Sw3 for each. Light: global and diffuse, but one value for diffuse light. */
 const solarColumns = 24, lightColumns = 15
