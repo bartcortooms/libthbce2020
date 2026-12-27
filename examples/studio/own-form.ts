@@ -18,6 +18,8 @@ import { fold } from './controls.ts'
 import { L, language, n, upper } from './i18n.ts'
 import { abandon, accept, adopt, isBlank, onScreen } from './house-list.ts'
 import { describe, draw, fromHere, go, state } from './store.ts'
+import { correctHouse, described as close, variantHere, variantsNow, varyPlan } from './variant-acts.ts'
+import { titleOf } from './variants.ts'
 import { palette } from './color.ts'
 import { standHouse } from './standing.ts'
 import { departments } from './departments.ts'
@@ -81,8 +83,10 @@ import { isDescribed } from './house-kind.ts'
 import type { Inputs, Shutters } from './types.ts'
 
 /** The questions of the house on screen again. */
+/** The description: to correct the house, or for the example, which stays what it is, to try another plan. */
 export function openMine() {
-  go({ describing: true, drawing: false, panel: '', sheet: '' })
+  if (isExample(state.inputs)) varyPlan()
+  else correctHouse()
   scrollTo(0, 0)
 }
 
@@ -938,6 +942,31 @@ export const greyWords = (described: Described) =>
   Object.values(describedMassing(described).guess ?? {}).some(what => (typeof what === 'boolean' ? what : what.size))
     ? h('p.greyWords', L('En gris : supposé.', 'In grey: assumed.'))
     : null
+/** What a change here reaches: the house with all its variants, or one variant. */
+function reachOf() {
+  const here = variantHere()
+  if (here)
+    return h(
+      'p.ofVariant',
+      L('Ce que vous changez ici ne vaut que pour « ', 'What you change here holds for “') +
+        (here.given ?? titleOf(state.start!.inputs, state.inputs)) +
+        L(' ». La maison reste comme elle est.', '” only. The house stays as it is.')
+    )
+  const count = variantsNow().length
+  if (!count) return null
+  return h(
+    'p.ofVariant',
+    count > 1
+      ? L(
+          `Vous corrigez la maison elle-même. Ses ${count} variantes suivent.`,
+          `You are correcting the house itself. Its ${count} variants follow.`
+        )
+      : L(
+          'Vous corrigez la maison elle-même. Sa variante suit.',
+          'You are correcting the house itself. Its variant follows.'
+        )
+  )
+}
 /** One element that stays, made when it is first asked for: the tests read this file without a page. */
 let form: HTMLElement | undefined
 /** The questions, in the place of the picture. */
@@ -956,6 +985,7 @@ export function renderForm(root: HTMLElement) {
         'data-key': 'described',
         onclick: () => {
           accept()
+          close()
           go({ describing: false, sheet: '' })
           scrollTo(0, 0)
         }
@@ -970,7 +1000,11 @@ export function renderForm(root: HTMLElement) {
         'h2',
         isExample(inputs)
           ? L('La maison d’exemple', 'The example house')
-          : L('Décrire votre maison', 'Describe your house')
+          : isBlank(onScreen())
+            ? L('Décrire votre maison', 'Describe your house')
+            : state.variant === undefined
+              ? L('Corriger la maison', 'Correct the house')
+              : L('Plan et fenêtres de la variante', 'Plan and windows of the variant')
       ),
       h(
         'p',
@@ -986,15 +1020,7 @@ export function renderForm(root: HTMLElement) {
         ' ',
         isEstimate(inputs) || !isExample(inputs) ? h('span.assumedCount', assumedWords(inputs) + '.') : null
       ),
-      state.variant === undefined
-        ? null
-        : h(
-            'p.ofVariant',
-            L(
-              'Une variante est à l’écran : ce que vous changez ici ne vaut que pour elle.',
-              'A variant is on screen: what you change here holds for that one only.'
-            )
-          ),
+      reachOf(),
       isBlank(onScreen())
         ? h(
             'button.link',
@@ -1073,14 +1099,21 @@ export function renderForm(root: HTMLElement) {
   )
   if (!form.isConnected) root.replaceChildren(form)
 }
-/** Over the settings of the example: the way to its plan and its questions. */
-export const exampleActs = () =>
+/** Over the settings of a house with a plan: another one, or other windows, are a change to try like the others. */
+export const planActs = () =>
   h(
     'p.exampleActs',
     h(
       'button.second',
-      { type: 'button', 'data-key': 'example-plan', onclick: openMine },
-      L('Changer son plan', 'Change its plan')
+      {
+        type: 'button',
+        'data-key': 'vary-plan',
+        onclick: () => {
+          varyPlan()
+          scrollTo(0, 0)
+        }
+      },
+      L('Plan et fenêtres', 'Plan and windows')
     )
   )
 /** In the list of settings: how far what is still assumed can take the figure. */

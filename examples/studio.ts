@@ -10,6 +10,7 @@ import { rememberKept } from './studio/kept-year.ts'
 import { embed } from './studio/results.ts'
 import { onPhoneChange, phone } from './studio/screen.ts'
 import { catchDrops, restoreFromLink } from './studio/open.ts'
+import { fillTabs } from './studio/variant-bar.ts'
 import { keepLater, keepOnLeaving, restoreSession } from './studio/session.ts'
 import { renderTop, renderVerdict, renderTabs } from './studio/head.ts'
 import { renderToast } from './studio/houses.ts'
@@ -92,6 +93,7 @@ function figuresSoon() {
     safely('aside', renderSide)
     // The range of what is still to be decided stands with the questions, and the table fills as its years come.
     if (state.describing || state.comparing) safely('image', renderStage)
+    else safely('image', fillTabs)
   }, 200)
 }
 on('figures', figuresSoon)
@@ -118,10 +120,10 @@ onLookChange(() => {
 })
 addEventListener('hashchange', restoreFromLink)
 catchDrops()
-/** What lies open over the page closes on a click elsewhere or with Escape. On a phone all but what the houses offer opens inside the page. */
+/** What lies open over the page closes on a click elsewhere or with Escape. On a phone all but a menu opens inside the page. */
 const closeDetails = (except?: EventTarget | null) =>
-  document.querySelectorAll('#verdict .pop[open], #image .pop[open]').forEach(node => {
-    if ((phone() && !node.matches('.houseActs')) || node.contains(except as Node)) return
+  document.querySelectorAll('#verdict .pop[open], #image .pop[open], #aside .menuBox[open]').forEach(node => {
+    if ((phone() && !node.matches('.houseActs, .menuBox')) || node.contains(except as Node)) return
     const held = node.contains(document.activeElement)
     ;(node as HTMLDetailsElement).open = false
     // Closed from the keyboard, it hands the focus back to its own button.

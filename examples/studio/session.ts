@@ -3,23 +3,13 @@
 // written. When the storage is full or refused the page works without it, and says what a reload would lose.
 import { changesBetween } from './changes.ts'
 import { isExample } from './example-house.ts'
-import {
-  firstMark,
-  follow as show,
-  holdsWork,
-  isBlank,
-  newId,
-  openHouses,
-  reopen,
-  takeIn,
-  variantsOf
-} from './house-list.ts'
+import { firstMark, follow as show, holdsWork, isBlank, openHouses, reopen, takeIn, variantsOf } from './house-list.ts'
 import { forget } from './history.ts'
 import { isUnwritten, merged, sharesAll, viewOf } from './merge.ts'
 import { isDeclaration, isDescribed } from './house-kind.ts'
 import { dropYear, keepYear } from './kept-year.ts'
-import { draw, firstHouse, opening, state } from './store.ts'
-import { firstOf } from './variants.ts'
+import { draw, firstHouse, opening, stale, state } from './store.ts'
+import { firstOf, gathered, newId } from './variants.ts'
 import { contentOf } from './rsee.ts'
 import { jsonOf } from './study-read.ts'
 import { untouched } from './houses.ts'
@@ -133,14 +123,14 @@ function read(written: Written): House {
       start: first,
       ...numbered(variantsOf(found), written)
     }
-  if (!tried) return house
+  if (!tried) return gathered(house)
   const from = readStudy(tried.on, false).current,
     earlier = first && changesBetween(first.inputs, from).length ? first : undefined
-  return {
+  return gathered({
     ...house,
     start: { inputs: from, files: {} },
     trial: { setting: tried.setting, stage: 'run', from, to: current, earlier }
-  }
+  })
 }
 /**
  * The houses of a tab of an earlier version of the page: that of the visitor was number 1 there, and those that it had
@@ -349,8 +339,8 @@ function keep(): Pick<typeof state, 'unkept' | 'unsafe'> {
       dropYear()
       sessionStorage.setItem(key, text)
     }
-    // A house on trial comes back as a question, on the house before it.
-    void keepYear(state.run)
+    // While the next year is on its way, the one on screen is that of the house before.
+    if (!stale()) void keepYear(state.run)
     return { unkept: unsafe.length ? 'tab' : '', unsafe }
   } catch {
     // An older copy would bring back a house that has changed since.
@@ -364,11 +354,8 @@ function keep(): Pick<typeof state, 'unkept' | 'unsafe'> {
     return { unkept: unsafe.length ? 'all' : '', unsafe }
   }
 }
-/** The year of a change is on its way. The change is in no house yet, so what another tab wrote waits for it. */
-const waits = () => state.busy && state.trial?.stage === 'run'
 /** Nothing is lost without a word: see the note in houses.ts. */
 function keepOrSay() {
-  if (waits()) return keepLater()
   const { unkept, unsafe } = keep()
   if (unkept === state.unkept && unsafe.join() === state.unsafe.join()) return
   Object.assign(state, { unkept, unsafe })
@@ -383,10 +370,7 @@ export const keepLater = () => {
 export function keepOnLeaving() {
   addEventListener('storage', event => {
     // A phone can bring back a page that slept, so the list is read as it is now.
-    if (event.key === shelf || event.key === null) {
-      if (waits()) keepLater()
-      else follow()
-    }
+    if (event.key === shelf || event.key === null) follow()
     if (event.key === bin) {
       readBin()
       draw()

@@ -6,9 +6,10 @@ import { describedInputs } from '../examples/studio/model.ts'
 import { read, write } from '../examples/studio/own.ts'
 import { begin, canUndo, record, redo, undo, undoWords } from '../examples/studio/history.ts'
 import { abandon, accept, adopt, putBack, removeHouse, rename, show } from '../examples/studio/house-list.ts'
+import { gathered } from '../examples/studio/variants.ts'
 import { isUnwritten, merged, viewOf } from '../examples/studio/merge.ts'
 import { attempt, change, describe as answer, firstHouse, go, state } from '../examples/studio/store.ts'
-import { keepVariant, nameVariant, newVariant, removeVariant, showVariant } from '../examples/studio/variant-acts.ts'
+import { nameVariant, newVariant, removeVariant, showVariant } from '../examples/studio/variant-acts.ts'
 import { halt, listen } from '../examples/studio/worker.ts'
 
 const house = describedInputs({ width: 11 }),
@@ -28,7 +29,7 @@ beforeEach(() => {
   listen({ progress() {}, failed() {}, missing() {}, day() {}, ready() {} })
   Object.assign(state, { houses: [firstHouse()], house: 0, inputs: { ...example }, files: {}, run: undefined })
   Object.assign(state, { start: undefined, trial: undefined, variants: undefined, variant: undefined, told: undefined })
-  Object.assign(state, { removed: [], describing: false })
+  Object.assign(state, { removed: [], describing: false, broken: undefined, away: undefined, asking: false })
   begin()
 })
 afterEach(() => {
@@ -41,7 +42,6 @@ describe('One way back for everything', () => {
     act(() => open())
     act(() => attempt('wall', { wall: 0.1 }))
     act(() => attempt('wall', { wall: 0.36 }))
-    act(() => keepVariant())
     act(() => nameVariant(state.variant, 'Murs minces'))
     act(() => showVariant())
     act(() => answer(inputs => answers(inputs, { width: 13 })))
@@ -53,13 +53,12 @@ describe('One way back for everything', () => {
     expect(words).toEqual([
       'Annuler\u00a0: description',
       'Annuler\u00a0: le nom d’une variante',
-      'Annuler\u00a0: une autre variante',
       'Annuler\u00a0: murs',
       'Annuler\u00a0: murs',
       'Annuler\u00a0: une nouvelle maison'
     ])
     expect(state.houses.map(({ id }) => id)).toEqual([0])
-    for (let i = 0; i < 6; i++) redo()
+    for (let i = 0; i < 5; i++) redo()
     expect(own(state.inputs).width).toBe(13)
     expect(state.variants).toMatchObject([{ given: 'Murs minces', set: { wall: 0.36 } }])
   })
@@ -234,6 +233,31 @@ describe('One house in two tabs', () => {
     expect(isUnwritten(variant, { ...loose, trial: { setting: 'roof' } }, viewOf(variant))).toBe(false)
     // What was taken back here goes from the list.
     expect(isUnwritten(at({}), loose, viewOf(loose))).toBe(true)
+  })
+  it('takes no variant for the changes that an older version of the page writes again beside it', () => {
+    // The change on the walls became a variant here, and got the windows too. The older page still has it on screen.
+    const own = { id: 5.5, set: { wall: 0.1, glass: 0.9 } },
+      older = inputs => ({
+        ...base,
+        variants: [own],
+        inputs: { ...house, ...inputs },
+        start: { inputs: house, files: {} }
+      }),
+      made = gathered(older({ wall: 0.1 }))
+    expect(sets(made)).toEqual([own.set, { wall: 0.1 }])
+    expect(new Set(made.variants.map(({ id }) => id)).size).toBe(2)
+    expect(made.variant).toBe(made.variants[1].id)
+    // Read once more, also by another tab, it is the same variant.
+    expect(gathered(older({ wall: 0.1 })).variant).toBe(made.variant)
+    expect(gathered({ ...older({ wall: 0.1 }), variants: made.variants }).variants).toEqual(made.variants)
+    expect(gathered(older(own.set))).toMatchObject({ variant: 5.5, variants: [own] })
+  })
+  it('knows the file of a study again after the other tab gave its settings', () => {
+    const study = { buildings: [], position: 0, text: 'the file', last: {} },
+      mine = { ...base, study, content: 'before' },
+      theirs = { ...base, study: { ...study, text: undefined, settings: { luxLimHighC: 1 } }, content: 'after' },
+      made = merged({ ...mine, study: { ...study, text: undefined } }, mine, theirs)
+    expect([made.content, made.study.settings, made.study.text]).toEqual(['after', theirs.study.settings, 'the file'])
   })
   it('puts a correction of the house under the variant on screen', () => {
     const mine = {

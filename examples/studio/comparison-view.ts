@@ -1,6 +1,7 @@
 // The table that takes the place of the picture: a column for the house and one for each variant. First what comes of it,
 // against the ceilings, then what differs between them, then where the difference comes from.
-import { useLayoutEffect, useRef, useState } from 'preact/hooks'
+import { useState } from 'preact/hooks'
+import { Naming } from './variant-name.ts'
 import { changesBetween } from './changes.ts'
 import { columnsNow, comparable, concluded, fromTo, isJoint, isRough } from './comparison.ts'
 import { differences, known, makeUps, results } from './comparison-rows.ts'
@@ -20,10 +21,8 @@ import {
   isFull,
   isOfExample,
   joinVariants,
-  keepVariant,
   makeItMine,
   makeItTheHouse,
-  nameVariant,
   newVariant,
   removeVariant
 } from './variant-acts.ts'
@@ -106,38 +105,6 @@ const words = (conclusion: Conclusion) => [
 ]
 
 // ---- The heads of the columns and what can be done with them
-const Naming = ({ column, done }: { column: Column; done: () => void }) => {
-  const box = useRef<HTMLInputElement>(null),
-    [typed, type] = useState(column.name)
-  // At once: a letter typed before the old name is selected would be replaced by the next one.
-  useLayoutEffect(() => box.current?.select(), [])
-  return h(
-    'form.naming',
-    {
-      onsubmit: (event: Event) => {
-        event.preventDefault()
-        // The name that it had by itself follows what it changes. It is not made a given one by looking at it.
-        if (typed !== column.name) nameVariant(column.variant!.id, typed)
-        done()
-      }
-    },
-    h('input#variant-name', {
-      ref: box,
-      type: 'text',
-      maxlength: 60,
-      autocomplete: 'off',
-      'aria-label': L('Le nom de cette variante', 'The name of this variant'),
-      value: typed,
-      oninput: event => type(event.target.value),
-      onkeydown: (event: KeyboardEvent) => {
-        if (event.key !== 'Escape') return
-        event.stopPropagation()
-        done()
-      }
-    }),
-    h('button.second', { type: 'submit', 'data-key': 'variant-named' }, 'OK')
-  )
-}
 /** Drawn only where the houses do not look the same. */
 const looksDiffer = (columns: Column[]) =>
   columns.some(({ inputs }) =>
@@ -152,7 +119,7 @@ const Head = ({ column, drawings }: { column: Column; drawings: boolean }) => {
     'div.columnHead',
     drawings && !why ? portrait(column.inputs) : null,
     naming && variant
-      ? part(Naming, { column, done: () => name(false) })
+      ? part(Naming, { id: variant.id, name: column.name, given: variant.given, done: () => name(false) })
       : h(
           'button.link.columnName',
           {
@@ -208,15 +175,12 @@ function choose(column: Column) {
   return [
     isOfExample()
       ? button('second', 'mine-' + column.place, L('En faire ma maison', 'Make it my house'), () => makeItMine(id))
-      : button('second', 'adopt-' + column.place, L('La retenir', 'Choose it'), () =>
+      : button('second', 'adopt-' + column.place, L('Appliquer à la maison', 'Apply to the house'), () =>
           makeItTheHouse(chosenWords(column.name), id)
-        ),
-    column.place === 'loose'
-      ? button('link', 'keep-loose', L('Garder en variante', 'Keep as a variant'), keepVariant)
-      : null
+        )
   ]
 }
-export const chosenWords = (name: string) => L(`La maison est maintenant : ${name}.`, `The house is now: ${name}.`)
+const chosenWords = (name: string) => L(`La maison a maintenant : ${name}.`, `The house now has: ${name}.`)
 
 // ---- Two in one
 const Together = ({ columns }: { columns: Column[] }) => {
@@ -329,7 +293,7 @@ function group(columns: Column[], key: string, title: string, unit: string, rows
 /** One element that stays, made when it is first asked for: the tests read this file without a page. */
 let table: HTMLElement | undefined
 /** The year of the house and those of its variants, in the place of the picture. */
-export function renderComparison(root: HTMLElement) {
+export function renderComparison(root: HTMLElement, top: HTMLElement) {
   table ??= Object.assign(document.createElement('section'), { className: 'comparison' })
   const columns = columnsNow(),
     rough = isRough(columns),
@@ -447,5 +411,6 @@ export function renderComparison(root: HTMLElement) {
           )
         )
   )
-  if (!table.isConnected) root.replaceChildren(table)
+  if (table.parentElement === root) root.firstElementChild!.replaceWith(top)
+  else root.replaceChildren(top, table)
 }
