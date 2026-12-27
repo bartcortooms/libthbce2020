@@ -46,7 +46,21 @@ const hypotheses = {
     source: 'Annexe III §8.17.3.5.8',
     appliesTo: 'A separate heat-pump water heater on outdoor air'
   },
-  AIR_BETWEEN_STOREYS: airBetweenStoreys
+  AIR_BETWEEN_STOREYS: airBetweenStoreys,
+  WINDOWS_AT_SETPOINT: {
+    id: 'WINDOWS_AT_SETPOINT', status: 'OWN_HYPOTHESIS',
+    changes: 'The indoor temperatures at which windows open and shut stay those of the cooling setpoint, also after hot days.',
+    published: 'They rise with the comfort limit, by what it is above the cooling setpoint.',
+    source: 'Annexe III §5.13.3.1, equations 242 and 243, and §13.5.3.4, equation 2546',
+    appliesTo: 'Windows that open'
+  },
+  WINDOWS_FOLLOW_NIGHT: {
+    id: 'WINDOWS_FOLLOW_NIGHT', status: 'OWN_HYPOTHESIS',
+    changes: 'People at home also open and shut windows by the indoor temperature at night, by the same figure as in the day.',
+    published: 'The figure holds in the hours 8 to 22. The library then keeps the last position until the morning (AMB-042).',
+    source: 'Annexe III §5.13.3.1, figure 62',
+    appliesTo: 'Windows that open'
+  }
 } as const;
 
 /** One rule of ours, beside the published rule it replaces. */
@@ -63,6 +77,7 @@ export interface ComfortHypothesis {
 
 const opaque = [hypotheses.OPAQUE_WINTER_FACTOR];
 const solar = [...opaque, hypotheses.BRIDGE_HORIZONTAL_SUN];
+const windows = [hypotheses.WINDOWS_AT_SETPOINT, hypotheses.WINDOWS_FOLLOW_NIGHT];
 
 /** The words after the colon name what changes. The first three each add to the one before. */
 const rulesByProfile = {
@@ -71,7 +86,9 @@ const rulesByProfile = {
   'hypotheses:opaque-sun+bridge-sun+vent-air+tank-room':
     [...solar, hypotheses.DOUBLE_FLOW_AIR_MASS, hypotheses.EXTRACT_AIR_DENSITY, hypotheses.TANK_ROOM_20C],
   'hypotheses:air-between-storeys': [hypotheses.AIR_BETWEEN_STOREYS],
-  'hypotheses:opaque-sun+bridge-sun+air-between-storeys': [...solar, hypotheses.AIR_BETWEEN_STOREYS]
+  'hypotheses:opaque-sun+bridge-sun+air-between-storeys': [...solar, hypotheses.AIR_BETWEEN_STOREYS],
+  'hypotheses:windows': windows,
+  'hypotheses:opaque-sun+bridge-sun+windows': [...solar, ...windows]
 } as const satisfies Record<string, readonly ComfortHypothesis[]>;
 
 /** A comparison has the same physical declarations and weather as the published run. */

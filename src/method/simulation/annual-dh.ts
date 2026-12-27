@@ -1253,7 +1253,8 @@ function runResidentialDhUnscoped<S extends DhExtractionStartupState, V extends 
   const fanEnsemble = ensembleDeclaration === undefined ? undefined : prepareDhCeilingFanEnsemble(ensembleDeclaration, {
     groupId: group.id, area: group.area, volume: group.volume, airConditioned: coolingContext.effective.isCooled });
   const hasManualShutters = building.envelope.windows.some(bay => bay.pmType !== undefined);
-  const openingGroup = prepareDhBayOpenings(building, input.bayOpenings);
+  const openingGroup = prepareDhBayOpenings(building, input.bayOpenings, comfortProfile === undefined ? undefined
+    : { atSetpoint: usesDhRule(comfortProfile, 'WINDOWS_AT_SETPOINT'), followNight: usesDhRule(comfortProfile, 'WINDOWS_FOLLOW_NIGHT') });
   const needsOperativePredecessor = hasManualShutters || openingGroup !== undefined || fan !== undefined || fanEnsemble !== undefined;
   const resolvedInertia = resolveDhGroupInertia(inertia);
   const groupDaily = resolveGroupDailyInertia(group);

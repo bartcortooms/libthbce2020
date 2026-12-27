@@ -21,6 +21,7 @@ Each version says what it changes in **calculated results** and in **declaration
 ### Declarations and interface
 
 - `importRsee` has two new notes, `SEVERAL_GROUPS` and `HALL_GROUP`. `SEVERAL_GROUPS` is also a new blocker of `importRseeSummer`, `importRseeEnergy` and `importRseeZones`. It is no refusal any more. A zone without a group gives `INVALID_FILE`.
+- `withComfortProfile` has two more [comparisons for DH](docs/comfort-comparison.md): `hypotheses:windows` and `hypotheses:opaque-sun+bridge-sun+windows`. Windows then open at the temperatures of the setpoint, also after hot days, and at night too. The Atelier shows the second one under “With another assumption”.
 - `bbio.sharedZoneBbio` can be a list, with one entry for each zone of flats that has several groups. The result then has a list too. One entry without a list still works.
 - The note `SEQUENTIAL_STORAGE_IDLE` of `importRseeSummer` is gone. `SEQUENTIAL_AREA` now says that the area of the class is used.
 - `extractedAir.ownUnit` in a full declaration describes the ventilation unit that feeds a water heater, when the ventilation is the sum of several units.

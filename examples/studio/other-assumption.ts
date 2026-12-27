@@ -83,8 +83,8 @@ const Other = ({ name, inputs, files, fig, mine, part }: Asked) => {
           'In the method, air does not move from one storey of a home to another. With this other assumption, where it can, '
         )
       : L(
-          'Avec cette autre hypothèse, les murs et le toit gardent en été leur facteur solaire d’hiver, et les ponts thermiques sans orientation reçoivent le soleil d’une surface horizontale : ',
-          'With this other assumption, walls and roof keep their winter solar factor in summer, and thermal bridges without an orientation get the sun of a horizontal surface: '
+          'Avec cette autre hypothèse, les murs et le toit gardent en été leur facteur solaire d’hiver, les ponts thermiques sans orientation reçoivent le soleil d’une surface horizontale, et les fenêtres s’ouvrent à la même température après des jours chauds, la nuit aussi : ',
+          'With this other assumption, walls and roof keep their winter solar factor in summer, thermal bridges without an orientation get the sun of a horizontal surface, and windows open at the same temperature after hot days, also at night: '
         ),
     L(`notre ${short} est de `, `our ${short} is `),
     h('b', shown(value)),
