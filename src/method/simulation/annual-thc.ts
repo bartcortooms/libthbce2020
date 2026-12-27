@@ -419,7 +419,7 @@ export interface ThCPeriodEnergy {
   /** Only with a solar water heater. The pump and the element are inside `electricity.consumed.ecs`. */
   solarWaterHeater?: SolarWaterHeaterPeriod;
 }
-/** REQ-093: Joule backup Wh, Eqs. 1065–1070. Restart hours count as every other hour (AMB-081). */
+/** REQ-093: Joule backup Wh, Eqs. 1065–1070. It rests while the heating restarts (AMB-081). */
 export interface SharedHeatingBackupPeriod {
   /** Σ Q_req at the backup: the heat pump's remainder in the hours it was called (in season, A:23818). */
   requested: WattHours;

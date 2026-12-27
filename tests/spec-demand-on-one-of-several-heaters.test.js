@@ -30,13 +30,13 @@ const second = comparable.filter(({ given }) => given.id_priorite_autre[0] < giv
 
 describe('the demand on the backup of a heat pump', () => {
   it.each(second.filter(item => item.expect !== 'refused'))('agrees on $id', ({ given, expect: wanted }) => {
-    const hour = calculateSharedHpJouleHeatingBackupHour(backup(given), { endHour: 1, heatPumpRemainder: given.Q_rest_prec, heatingAuthorized: given.en_service === 1 })
+    const hour = calculateSharedHpJouleHeatingBackupHour(backup(given), { endHour: 1, heatPumpRemainder: given.Q_rest_prec, restarting: false, heatingAuthorized: given.en_service === 1 })
     expect(hour.called).toBe(wanted.appel === 1)
     near(hour.requestedEnergy, wanted.Q_dem, 'Q_dem')
     if (!hour.called) near(hour.suppliedEnergy, wanted.Q_req, 'Q_req')
   })
 
   it.each(second.filter(item => ['refused-negative-rest', 'refused-number-0-elsewhere'].includes(item.id)))('refuses $id', ({ given }) => {
-    expect(() => calculateSharedHpJouleHeatingBackupHour(backup(given), { endHour: 1, heatPumpRemainder: given.Q_rest_prec, heatingAuthorized: true })).toThrow()
+    expect(() => calculateSharedHpJouleHeatingBackupHour(backup(given), { endHour: 1, heatPumpRemainder: given.Q_rest_prec, restarting: false, heatingAuthorized: true })).toThrow()
   })
 })

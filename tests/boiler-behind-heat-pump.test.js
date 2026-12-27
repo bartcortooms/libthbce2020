@@ -2,6 +2,7 @@
 import { beforeAll, describe, expect, it } from 'vitest'
 import { compile, compileDeclaration, declaration, exampleGroundSource, exampleHouse, simulate, simulateZones, siteOf, teachingClimate } from 'libthbce2020'
 import { calculateSharedAirWaterHeatPumpHour, prepareSharedAirWaterHeatPump, sampleSharedEcsFullLoadPoint } from '../dist/method/core/generation/shared-air-water-heat-pump.js'
+import { residentialThCScenario } from '../dist/method/simulation/thc-hourly-controls.js'
 import { addBoilerBehind, flatsOf, pumpIn, zonesOnOneHeatPump } from './flats-fixture.js'
 import { tankByHand } from './tank-by-hand.js'
 
@@ -88,22 +89,26 @@ describe('a gas boiler behind two heat pumps and two tanks, for four flats', () 
   it('burns the gas and uses the electricity of the equations in every hour', () => {
     const machine = prepareSharedAirWaterHeatPump(product), { generatorId, generationId, groupId } = machine, owner = { generatorId, generationId, groupId }
     let before = { runs: 0, waterC: 20, rooms: 0, circuitC: 20 }
-    const seen = { both: 0, rooms: 0, waits: 0, summer: 0 }
+    const seen = { both: 0, rooms: 0, waits: 0, summer: 0, restarts: 0 }
     for (const { i, hour, request, coilC, second } of byHand()) {
       const { outdoorC, heatingAuthorized: season, airWater, gasWh, electricityWh } = hour, rate = 6 * tank.volume
       const power = sampleSharedEcsFullLoadPoint(machine, outdoorC, coilC).availableFullLoadPowerPerMachine
       const pump = calculateSharedAirWaterHeatPumpHour(machine, { ...owner, endHour: i + 1, outdoorAirC: outdoorC, ecsOnly: !season,
         ecs: { ...owner, service: 'ECS', storageAssemblyId: 'tanks', requestedEnergyIncludingCarry: 2 * request, downstreamWaterC: coilC + Math.min(request, power) / rate, authorized: true },
         heating: { ...owner, service: 'HEATING', requestedEnergyIncludingCarry: homes * hour.services.heating.requestedWh, operatingWaterC: airWater.operatingWaterC, authorized: season } })
+      // Nobody is home and the comfort temperature is asked: the heating restarts, and the boiler rests for the rooms (p. 670).
+      const restarts = season && hour.heatingTargetC > residentialThCScenario(i).heating + 2.5
       // Its exchanger is in the third zone and gets at most half of the 20 kW for each tank.
       const { water, rooms, state } = boilerByHand({ season, airC: season ? 20 : 23, tankWh: 2 * second.request, tankC: second.coilC + Math.min(second.request, 10000) / rate,
-        roomsWh: pump.heating.remainingEnergy, roomsC: airWater.operatingWaterC, before })
+        roomsWh: restarts ? 0 : pump.heating.remainingEnergy, roomsC: airWater.operatingWaterC, before })
       near(homes * gasWh.ecs, water.gas, `gas for the water in hour ${i}`, 1e-6)
       near(homes * gasWh.heating, rooms.gas, `gas for the rooms in hour ${i}`, 1e-6)
       near(homes * electricityWh.ecs, pump.ecs.consumedEnergy + water.electricity, `electricity for the water in hour ${i}`, 1e-6)
       near(homes * electricityWh.heating, pump.heating.consumedEnergy + rooms.electricity, `electricity for the rooms in hour ${i}`, 1e-6)
       near(homes * hour.services.heating.suppliedWh, pump.heating.suppliedEnergy + rooms.given, `heat for the rooms in hour ${i}`, 1e-6)
+      near(homes * hour.services.heating.remainingWh, pump.heating.remainingEnergy - rooms.given, `heat asked again after hour ${i}`, 1e-6)
       before = state
+      if (restarts && pump.heating.remainingEnergy > 0) seen.restarts++
       if (water.given > 0 && rooms.given > 0) seen.both++
       if (water.given === 0 && rooms.given > 0) seen.rooms++
       if (season && water.given + rooms.given === 0 && rooms.gas > 0) seen.waits++
