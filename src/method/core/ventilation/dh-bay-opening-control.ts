@@ -4,7 +4,7 @@ import { HOURS_PER_YEAR, scenarioTime } from '../calendar/conventional-calendar.
 import { SimulationMode } from '../modes/types.js';
 import { figure34UsageParameters } from '../solar/gpm-constants.js';
 import { type Area, type Kelvin, type KelvinDifference, kelvinToCelsius, kelvinDifference, squareMeters } from '../../utils/units.js';
-import { computeCpr, DELTA_THETA_EXT_INT_MANUAL_C, THETA_EI_SEUIL_BAS_C, THETA_EI_SEUIL_HAUT_C } from './bay-opening.js';
+import { computeCpr, DELTA_THETA_EXT_INT_MANUAL_C, OPENING_WIDTH_C, THETA_EI_SEUIL_BAS_C, THETA_EI_SEUIL_HAUT_C } from './bay-opening.js';
 import { computeBayEffectiveMaximumOpening } from './pm-air-passage.js';
 
 /**
@@ -171,7 +171,8 @@ function computeResidentialBayOpeningControl(input: DhBayOpeningControlInput | T
       : { kind: 'protected', rprot: protection.rprot, pmClass: protection.pmClass });
   const cpr = computeCpr(input.legalHour, input.noiseZone, input.isHeatingSeasonWithoutCooling, input.occupied);
   const openingUpperC = coolingC + adaptiveOffset + (input.isHeatingSeasonWithoutCooling ? 1 : -1);
-  const openingLowerC = openingUpperC - 2;
+  const openingLowerC = openingUpperC - OPENING_WIDTH_C; // 🔧 AMB-217
+  const closingUpperC = openingUpperC - 2;
   const closingLowerC = openingUpperC - 3;
   let lower: number;
   let upper: number;
@@ -182,9 +183,9 @@ function computeResidentialBayOpeningControl(input: DhBayOpeningControlInput | T
     upper = prior.upper;
   } else if (input.legalHour > 7 && input.legalHour < 23) {
     const floor = operativeC <= openingLowerC ? 0
-      : operativeC >= openingUpperC ? 1 : (operativeC - openingLowerC) / 2;
+      : operativeC >= openingUpperC ? 1 : (operativeC - openingLowerC) / OPENING_WIDTH_C;
     const ceiling = operativeC <= closingLowerC ? 0
-      : operativeC >= openingLowerC ? 1 : operativeC - closingLowerC;
+      : operativeC >= closingUpperC ? 1 : operativeC - closingLowerC;
     // AMB-166: exact image of a monotone Figure62 map; no sampled initial ratios.
     lower = Math.min(ceiling, Math.max(prior.lower, floor));
     upper = Math.min(ceiling, Math.max(prior.upper, floor));

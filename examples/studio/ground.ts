@@ -41,7 +41,7 @@ export function coolSlab(installation: object, slabM2: number) {
  * be near the surface. Without temperatures the floor is not cooled. A test calculates these again.
  */
 export const libraryExample: readonly { groundC?: readonly [winter: number, summer: number]; dh: number }[] = [
-  { dh: 1765 },
-  { groundC: [probe.minimumGroundC, probe.maximumGroundC], dh: 201 },
-  { groundC: [5, 17], dh: 1194 }
+  { dh: 1770 },
+  { groundC: [probe.minimumGroundC, probe.maximumGroundC], dh: 200 },
+  { groundC: [5, 17], dh: 1196 }
 ]

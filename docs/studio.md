@@ -384,7 +384,7 @@ Another choice of the same setting takes the place of the first, and both are co
 
 | Setting | Figure | What the answer teaches |
 | --- | --- | --- |
-| Large window | Bbio | Winter sun saves heating and adds cooling. Which one wins depends on the house: Bbio rises in the plain box of 76 m² and falls in a very heavy one |
+| Large window | Bbio | Winter sun saves heating and adds cooling. Which one wins depends on the house: Bbio rises in the plain box of 76 m² and falls in a very heavy one. Where heating and cooling nearly cancel, neither is said to win |
 | | Cep | Bbio counts a need for cooling that a house without air conditioning does not buy, so Bbio and Cep can go opposite ways |
 | Walls, roof | Bbio | The part loses less, but the other losses stay, so the need falls by a smaller share |
 | Glazing, airtightness | Bbio | Losses through windows or with the air |
@@ -476,7 +476,7 @@ On two storeys four kinds of heating are declared again, which the page says bef
 - the stoves stand downstairs, with two bedrooms and the bathroom upstairs
 - a heating floor is the ground slab alone, because the library has no heating floor upstairs. A floor cooled by the ground is that slab too
 
-A slab with heating pipes takes another surface resistance in the method. Its rounded U-value can move by 0.01, and Bbio with it: 80.2 to 81.2 points in the L-shaped house, nothing in the rectangle.
+A slab with heating pipes takes another surface resistance in the method. Its rounded U-value can move by 0.01, and Bbio with it: 80.6 to 81.5 points in the L-shaped house, nothing in the rectangle.
 
 **Enveloppe seule · Shell only** uses `exampleShell()`: Th-B applies conventional controls without a ventilation product, a heating system or a permit date. See [a Bbio filing](shell.md#add-a-bbio-ceiling).
 
@@ -490,7 +490,7 @@ A slab with heating pipes takes another surface resistance in the method. Its ro
 
 In the picture of the energy the heat is **pris au sol · taken from the ground**, in a colour of its own. “Le calcul” gives the electricity of the pump of the ground, which is already in heating and hot water, and the coldest water. It also says that a buffer tank is not calculated.
 
-**A probe or a horizontal collector?** The page does not ask, because the method does not tell them apart: it takes two temperatures of the ground, a length and a resistance, and has no default for them. In the example of the library, ground of 5 to 17 °C in place of 10 to 12 °C raises Cep from 78.5 to 80.2. It matters far more for a floor that the ground cools: DH goes from 201 to 1,194 °C·h. Values for a collector would be invented too. So “Le calcul” shows these figures as those of the library's example, and a test calculates them again.
+**A probe or a horizontal collector?** The page does not ask, because the method does not tell them apart: it takes two temperatures of the ground, a length and a resistance, and has no default for them. In the example of the library, ground of 5 to 17 °C in place of 10 to 12 °C raises Cep from 78.4 to 80.1. It matters far more for a floor that the ground cools: DH goes from 200 to 1,196 °C·h. Values for a collector would be invented too. So “Le calcul” shows these figures as those of the library's example, and a test calculates them again.
 
 **The floor cooled in summer** ([AMB-138 to AMB-140](choices-equipment.md#a-heat-pump-on-the-ground)) is no air conditioning for the method, and the page never calls it that. The box of the choice says that the effect depends on the ground and the probe, which are assumed, and that condensation is not calculated. When a comparison shows a Cep that falls by the summer allowance, it says that too: this is no electricity saved. If the house also buys less than before, because its heating changed, it says that the allowance is a part of the fall. The picture of DH says how much heat left through the floor. The pipes, the exchanger and the pump of the example are for 76 m², and follow the area of the slab.
 
