@@ -145,7 +145,7 @@ Rooms of a shape that are [open up to the slopes](any-shape.md#rooms-that-are-op
     - **Inflated cushions of film** (pp. 79–88), which are new.
   - *Why Cep needs no other calculation.* The marks in Annexe III, of 19 March 2026, add uses other than homes. We found no equation for homes that they change. So the same finished values give the same Cep on both sides of 1 May 2026.
   - *Limit of this list.* It rests on those marks alone, because we do not have the text of the rules before them. A change without a mark is not in it.
-  - *Risk.* Values made with the older rules go unnoticed. Steel classes, roofs with the insulation on top and the annual inertia are the main cases. The size of the error depends on the building, and the finished values do not show it.
+  - *Risk.* Values made with the older rules go unnoticed. The import of a study file takes this reading for every permit from May 2026, and its note `LATER_PERMIT` says so for Bbio, DH and Cep. Steel classes, roofs with the insulation on top and the annual inertia are the main cases. The size of the error depends on the building, and the finished values do not show it.
 - **AMB-206 · DH and Cep of two zones of flats** (§4.3.3, p. 69, §5.6.3.1.3, p. 143, §8.4, Eqs. 839–841, pp. 554 and 555, §8.17.3.5, Eq. 988, p. 666, §11.1, Eqs. 2360–2363, pp. 1338 and 1339, and Eqs. 2412–2415, pp. 1371 and 1372). `simulateZones` calculates each zone of a building as AMB-197 does for Bbio: by itself, with its own equipment.
   - *DH* belongs to a group, and here each zone has one. The building has no DH.
   - *Bbio, Cep and Cep,nr* of the building are the amounts of both zones over the whole area, so the mean of the zones by area. The fixed amount for cooling follows the DH of each zone before that.

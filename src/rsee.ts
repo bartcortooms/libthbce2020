@@ -12,6 +12,7 @@ import { carryVenetian, venetianControl, workedByHand } from './rsee-venetian.js
 import { createStandardCollectiveDwellingInfo } from './method/core/internal-gains/collective-scenario.js'
 import { squareMeters } from './method/utils/units.js'
 import { climateZoneFor, type BioclimaticDeclaration } from './house.js'
+import { residentialEdition, uses2026Envelope } from './method/core/regulatory/residential-edition.js'
 import { Ledger, Notes, verdict, type RseeCoverage, type RseeNote, type RseeUnrecognised, type RseeVerdict } from './rsee-account.js'
 import { child as outputChild, childrenOf as outputChildren, parseXml, sliceElement, textOf as outputText, type XmlNode } from './rsee-xml.js'
 
@@ -456,6 +457,14 @@ export function importRsee(xml: string, options: RseeImportOptions = {}): RseeIm
   return importBuilding(source, ledger, summary, options)
 }
 
+/** @internal AMB-232. Whether a permit falls under the Th-Bat rules of 29 April 2026. */
+export function isLaterPermit(date: string | undefined): boolean {
+  const edition = residentialEdition(date)
+  return edition !== undefined && uses2026Envelope(edition)
+}
+/** @internal */
+export const laterPermit = 'The permit is later than 30 April 2026. The U-values, thermal bridges and inertia are taken as they stand: the file does not say whether they follow the Th-Bat rules of 29 April 2026, and this library has not checked it (AMB-232).'
+
 function importBuilding(source: Source, ledger: Ledger, summary: RseeBuilding, options: RseeImportOptions = {}): RseeImport {
   const { position, dwellings } = summary, count = source.buildings.length, flats = summary.usages[0] === 2
   const mapped = new Notes(), approximated = new Notes(), dropped = new Notes(), defaults = new Notes()
@@ -480,6 +489,7 @@ function importBuilding(source: Source, ledger: Ledger, summary: RseeBuilding, o
   mapped.add('SITE', 'Department ' + departmentCode + ', hence climate zone ' + climateZone + '.')
   approximated.add('ALTITUDE_CLASS', 'The file gives an altitude class only (' + ['up to 400 m', 'above 400 m up to 800 m', 'above 800 m'][altitudeClass] +
     '). The declaration uses ' + altitude + ' m, the height the method corrects that class to.')
+  if (isLaterPermit(textOf(source.simulation, 'Date_depot_PC'))) approximated.add('LATER_PERMIT', laterPermit)
   const station = stations[climateZone]!
   const site = options.site ?? { latitude: station[1], longitude: station[2] }
   const timeZone = options.site?.timeZone ?? 1
