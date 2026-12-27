@@ -11,6 +11,7 @@ import { alike, wholeFloor } from './rsee-row.js'
 import { leakageClasses, meanExtract, overrunOf, steady, usualPeakHours, type Extract } from './rsee-ventilation.js'
 import { boilerForSummer, boilerOf, boilerValues } from './rsee-boiler.js'
 import { generationsOf } from './rsee-equipment.js'
+import { fansOf, placed } from './rsee-fans.js'
 import { generationsBehindTaps, pipesOf, tankComponent, tanksOf, type GroupTaps, type Taps } from './rsee-tanks.js'
 import { getDailyInertiaParameters } from './method/core/building/thermal-inertia.js'
 import { meanHome } from './method/authoring/mean-home.js'
@@ -43,6 +44,7 @@ const wording = {
   WATER_HEATERS_OF_HOMES: 'Water heaters of several sorts, each for its own homes. Each sort is calculated with the taps and pipes on it, and the building has their sum (AMB-193).',
   HOT_WATER_LOOP: 'Hot-water loop between shared tanks and the homes: its length, the loss of its pipes and its pump. It loses heat day and night, and the homes get a part of what it loses in the heated volume (Annexe III §9.8.3.2, AMB-195).',
   GAS_BOILER: 'Gas condensing boiler of each home for heating and hot water, with its power, efficiencies, loss at rest and auxiliaries (Annexe III §8.19), and the hot-water pipes in the heated volume. The home has no tank.',
+  CEILING_FANS_READ: 'Ceiling fans worked by hand, with their number, airflow, power and the part of the floor area that they serve (Annexe III §8.32, AMB-229).',
   // Carried with a stated simplification.
   MEAN_HOME: 'Several homes described together. They are calculated as their mean home: DH and the consumption per m² are those of all of them (AMB-177 for houses, AMB-180 for flats).',
   TANKS_AND_HOMES: 'The number of equal tanks is not that of the homes on them. Each tank gets an equal part of their hot water (Annexe III Eq. 1952, AMB-193).',
@@ -60,6 +62,7 @@ const wording = {
   LEAKAGE_CLASS: 'The leakage class of the ducts is read in the order of Annexe III Tableau 59: 0 to 3 for A, B, C and the default. The file does not document its codes.',
   OVERRUN_LINE: 'The outlets have no evaluation of their own. The code of the overrun coefficient is read in the order of Annexe III Tableau 58: 0 for the default, 1.30, and 1 for certified self-regulating outlets, 1.15 (AMB-198). The file does not document its codes.',
   PEAK_DURATION: 'The time spent at the high airflow is not in the file. It is 14 h a week, the default of Annexe III Tableau 57.',
+  CEILING_FAN_CODES: 'The control of the ceiling fans and the status of their airflow and power are codes that the file does not document. They are read from 0 up in the order of Annexe III §8.32: 0 is worked by hand, and 0 to 2 are certified, justified and declared values. The rooms with fans are taken as high as the group on average (AMB-229).',
   SHUTTER_SOLAR_FACTORS: 'The file has one set of solar factors for a bay with its shutter closed. It is used for winter and for summer conditions.',
   // No DH.
   TWO_ZONES: 'The building is described as two zones. Its Bbio is calculated, but DH belongs to each zone, so one study cannot hold it. importRseeZones reads each zone with its equipment (AMB-206).',
@@ -70,7 +73,7 @@ const wording = {
   AUTOMATIC_SETTINGS: 'Automatic shutters or blinds without the settings of their control. Annexe III Tableau 33 gives no conventional value. Pass automaticProtection to calculate them.',
   PROTECTION: 'Bays with a protection which is not carried: a Venetian blind without usable tables of its slats, a second protection, or a type which is not recognised.',
   AUTOMATIC_OPENING: 'Bays which open automatically.',
-  CEILING_FANS: 'Ceiling fans.',
+  CEILING_FANS: 'Ceiling fans that this calculation does not take: with an automatic control, for day and night together, in rooms of 3 m high or more or in more than the part of the floor area in use, beside air conditioning, or with missing values (Annexe III §8.32).',
   UNRECOGNISED_CONTENT: 'The thermal input holds content which the importer does not recognise.',
   VENTILATION_SYSTEM: 'Ventilation which is not one mechanical extract system: double flow, natural or hybrid ventilation, window aeration, night overventilation or a ground heat exchanger.',
   VENTILATION_UNITS: 'Several ventilation units or outlets in one home. The evaluation of a humidity-controlled system does not say how to add another (AMB-155).',
@@ -115,7 +118,6 @@ function envelopeBlockers({ report }: RseeImport, blockers: Lines) {
     if (lines.has(code)) blockers.add('PROTECTION')
   }
   if (lines.has('AUTOMATIC_OPENING')) blockers.add('AUTOMATIC_OPENING', lines.get('AUTOMATIC_OPENING'))
-  if (lines.has('CEILING_FANS')) blockers.add('CEILING_FANS')
   if (report.unrecognised.length) blockers.add('UNRECOGNISED_CONTENT', report.unrecognised.length)
 }
 
@@ -451,16 +453,16 @@ export function equipmentBeside(envelope: RseeImport, { records, permitDate, sha
   envelopeBlockers(envelope, blockers)
   const ventilation = ventilationOf(reading, id, groupId), hotWater = hotWaterOf(reading, id, groupId)
   const inertia = inertiaOf(reading, { inertiaClass: thermal.inertiaClass, ...(thermal.customInertia ? { customInertia: thermal.customInertia } : {}) })
-  const building = buildingFor(envelope, approximated)
+  const building = buildingFor(envelope, approximated), { id: zoneId, isCooled } = envelope.declaration.building.zones[0]!
+  const fans = placed(fansOf(reading, id, { groupId, area: reading.shab, volume: thermal.volume / homes }, isCooled))
   const heatedBy = hotWater.boiler ? 'RADIATORS_REPRESENTED' : 'HEATING_REPRESENTED'
   approximated.add(heatedBy)
-  const { id: zoneId, isCooled } = envelope.declaration.building.zones[0]!
   if (isCooled) approximated.add('COOLING_REPRESENTED')
   const report = { envelope, mapped: mapped.list(), approximated: approximated.list(), blockers: blockers.list() }
   if (report.blockers.length) return report
 
   const openable = building.envelope.windows.filter(bay => (bay.aouvMaxFraction ?? 0) > 0), bayIds = openable.map(bay => bay.id)
-  const equipment = { ...(hotWater.boiler ? { heating: 'GAS_CONDENSING', domesticHotWater: 'INSTANTANEOUS_GAS_BOILER' } : { heating: 'DIRECT_JOULE', domesticHotWater: 'HEAT_PUMP_STORAGE' }), ventilation: labelOf(ventilation), cooling: isCooled ? 'INDEPENDENT_COOLING_ONLY' : 'NONE', ceilingFans: 'NONE' }
+  const equipment = { ...(hotWater.boiler ? { heating: 'GAS_CONDENSING', domesticHotWater: 'INSTANTANEOUS_GAS_BOILER' } : { heating: 'DIRECT_JOULE', domesticHotWater: 'HEAT_PUMP_STORAGE' }), ventilation: labelOf(ventilation), cooling: isCooled ? 'INDEPENDENT_COOLING_ONLY' : 'NONE', ceilingFans: fans.label }
   const origin = 'RSEE thermal input, engine version ' + envelope.report.engineVersion
   const declaration = {
     id, building, bbio: envelope.declaration.bbio, permitDepositDate: permitDate,
@@ -481,8 +483,8 @@ export function equipmentBeside(envelope: RseeImport, { records, permitDate, sha
           hygienicWindowAeration: 'NONE', initialTemperatureOnlyRatios: bayIds.map(bayId => ({ bayId, ratio: 0 })) },
         numericalStartupSeeds: [seed(288.15), seed(298.15)]
       } },
-      components: [...(hotWater.boiler ? [] : [heatingOf(id, groupId)]), hotWater.component, ventilation, ...(isCooled ? [coolingOf(id, zoneId, groupId, reading.shab)] : [])],
-      services: { ...(hotWater.boiler ? { HEATING: 'boiler', DOMESTIC_HOT_WATER: 'boiler' } : { HEATING: 'heating', DOMESTIC_HOT_WATER: 'hot-water' }), VENTILATION: 'ventilation', ...(isCooled ? { COOLING: 'cooling' } : {}) }
+      components: [...(hotWater.boiler ? [] : [heatingOf(id, groupId)]), hotWater.component, ventilation, ...(isCooled ? [coolingOf(id, zoneId, groupId, reading.shab)] : []), ...fans.components],
+      services: { ...(hotWater.boiler ? { HEATING: 'boiler', DOMESTIC_HOT_WATER: 'boiler' } : { HEATING: 'heating', DOMESTIC_HOT_WATER: 'hot-water' }), VENTILATION: 'ventilation', ...(isCooled ? { COOLING: 'cooling' } : {}), ...fans.services }
     }
   } as unknown as StudyDeclaration
   return { ...report, declaration }

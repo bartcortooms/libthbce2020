@@ -223,6 +223,8 @@ A home can have [ventilation that only blows air in](ventilation.md#air-that-is-
   - The share of the floor area with fans and the speed of the air are those of the group. They do not change when the group is divided by its flats, and a flat need not have a whole number of fans.
   - Table 257 gives flats 54 % of the area by day and 36 % at night, where a house has 60 and 40 %. The tests of p. 997 use them.
   - The test cases of the specification for a group of flats are calculated whole and as one of three flats.
+  - *In a study file* a `Brasseur_Air` gives the number of fans, their airflow and power, and the part of the floor area with such fans (`Rat_surf`). Its single rooms are not in the file, so they are one entry, as high as the group on average. `Us` has the numbers of p. 994: 0 for the night and 1 for the day. The file does not document its other codes. `Mode_gestion_brasseur` 0 is read as control by hand, the first of p. 997, which itself counts from 1. The status of airflow and power is read in the order of p. 993, from 0 for certified. The note `CEILING_FAN_CODES` says so. A file whose `Rat_Us` is not the value of Table 257 is refused, and so are other controls and fans for day and night together.
+  - *Doubt: medium* for the status. Counted the other way, from declared up, 1 is still a justified value. Counted from 1 it would be certified, with 11 % more airflow and 9 % less power.
 
 ## Annual energy and hot water
 

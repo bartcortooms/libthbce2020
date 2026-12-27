@@ -27,6 +27,8 @@ Each version says what it changes in **calculated results** and in **declaration
 - **The exchange area of the two-week storage in a study file** follows its class, as the Th-Bat rules say, when the file writes another one beside it. The number in the file was used before. DH of such a study is lower when that number is the daily area, because the storage then did nothing. (AMB-099)
 - **Several measured points for the hot water of a heat pump** that also heats the rooms, up to the whole table. It took one point or all 35 before. It changes no result that existed. ([the guide](docs/collective.md#several-measured-points), part of [#326](https://github.com/bartcortooms/libthbce2020/issues/326))
 - **DH of groups that share tanks behind a hot water loop in a study file.** It was refused when the part of a group was no whole number of tanks. It changes no result that existed. (AMB-231)
+- **More shared heat pumps in a study file.** `importRseeEnergy` and `importRseeZones` read several measured points for hot water and electric towel rails beside the radiators. `importRseeZones` also reads heat pumps with their tank among the heated rooms of two zones. They were refused before. It changes no result that existed. (AMB-228, AMB-231)
+- **Ceiling fans in a study file** are read for DH and Cep. They were refused before. It changes no result that existed. (AMB-229)
 - **Ceiling fans in flats** are calculated in DH and Cep. The library refused them before. It changes no result that existed. (AMB-229)
 - Bbio, DH and Cep take less time, with the same results.
 

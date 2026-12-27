@@ -25,6 +25,7 @@ import {
 } from './rsee-equipment.js'
 import { airUnitsOf } from './rsee-air-units.js'
 import { boilerForYear, boilerOf, type Boiler, type SummerBoiler } from './rsee-boiler.js'
+import { fansBeside, placed } from './rsee-fans.js'
 import { machineOf, onOutdoorAir, wallsOf } from './rsee-heat-pump.js'
 import { emittersBySort } from './rsee-shared-plant.js'
 import { heatersAndWaterOf, powerOf } from './rsee-heaters.js'
@@ -33,7 +34,7 @@ import { describedPump, sharedPumpForYear, sharedPumpOf, type SharedPump } from 
 import { hasStove, stoveAndWaterOf } from './rsee-stove.js'
 import { dividedInto, importRseeSummer, isFlats, labelOf, type RseeSummerCode, type RseeSummerImport, type RseeSummerNote, type Sharing } from './rsee-summer.js'
 import type { StudyDeclaration } from './house.js'
-import type { SharedAirWaterHeatPumpComponent } from './method/composition/installation-graph.js'
+import type { CeilingFanEnsembleComponent, SharedAirWaterHeatPumpComponent } from './method/composition/installation-graph.js'
 import { isPermitDate, residentialEdition, uses2026Envelope } from './method/core/regulatory/residential-edition.js'
 import { hydronicMember, type RadiatorsWithElectricEmitterInput, type DhSingleHydronicRadiatorEmitterInput } from './method/core/thermal-model/dh-heating-emission.js'
 import { indirectHpStorageAmbient } from './method/core/thermal-model/dh-indirect-hp-storage.js'
@@ -402,18 +403,28 @@ function installationOf(reading: Reading, names: Names, hotWater: HotWater, cool
   return emitters.some(item => records.number(pipesOf(records, item), 'Type_2nd')) ? pumpOfHomes(reading, names, hotWater) : heatersAndWaterOf(reading, names, hotWater)
 }
 
+const fansIn = (study: SummerStudy) => study.installation.components.find(item => item.id === 'fans') as CeilingFanEnsembleComponent | undefined
+
+function fansFit({ installation }: StudyDeclaration, blockers: Lines) {
+  const fans = (installation.components as readonly { readonly kind?: string }[]).find(item => item.kind === 'CEILING_FAN_ENSEMBLE') as CeilingFanEnsembleComponent | undefined
+  if (!fans || fansBeside(fans, installation.components)) return true
+  blockers.add('FANS_BESIDE_HEATING')
+  return false
+}
+
 /** The Th-D study with its real installation, and what Cep asks for beside it. */
 function studyFrom(summer: SummerStudy, installed: Installed, permit: { date: string, edition: string }, names: Names, shared: Shared): StudyDeclaration {
   const { components, state = {} } = installed.start(summer)
   const ventilation = summer.installation.components.find(item => item.id === 'ventilation') as { readonly id: string, readonly kind?: string } | undefined
+  const fans = placed(fansIn(summer))
   return {
-    ...summer, permitDepositDate: permit.date, actualEquipment: { ...installed.equipment, ventilation: labelOf(ventilation), cooling: installed.equipment.cooling ?? 'NONE', ceilingFans: 'NONE' }, scenario: { kind: 'ACTUAL', id: names.id + '-equipment' },
+    ...summer, permitDepositDate: permit.date, actualEquipment: { ...installed.equipment, ventilation: labelOf(ventilation), cooling: installed.equipment.cooling ?? 'NONE', ceilingFans: fans.label }, scenario: { kind: 'ACTUAL', id: names.id + '-equipment' },
     assumptions: [...summer.assumptions.filter(item => item.inputPath !== 'installation.components'),
       ...installed.described.map((what, i) => ({ inputPath: `installation.components[${i}]`, basis: 'SOURCE_DECLARATION', source: file, description: what + ' as declared in the study file. See the import report for the conventions.' })),
       { inputPath: 'installation.house.thc.initialCheckpoint', basis: 'CALLER_ASSUMPTION', source: 'Importer default', description: 'State of the house and its equipment at the end of hour zero.' }],
     cep: { edition: permit.edition, partId: names.buildingId, applicability: 'ORDINARY_NEW_METROPOLITAN_RESIDENTIAL_FULL_R172_4', constraint: { basis: 'CHAPTER_V_ESTABLISHED', category: 1 } },
-    installation: { house: houseOf(summer, installed.programme, state, names, shared), components: [...components, ventilation, ...(shared.panels ? [{ id: 'panels', kind: 'BUILDING_PHOTOVOLTAIC', installation: shared.panels }] : [])],
-      services: { ...installed.services, VENTILATION: 'ventilation', ...(shared.panels ? { LOCAL_PRODUCTION: 'panels' } : {}) } }
+    installation: { house: houseOf(summer, installed.programme, state, names, shared), components: [...components, ventilation, ...fans.components, ...(shared.panels ? [{ id: 'panels', kind: 'BUILDING_PHOTOVOLTAIC', installation: shared.panels }] : [])],
+      services: { ...installed.services, VENTILATION: 'ventilation', ...fans.services, ...(shared.panels ? { LOCAL_PRODUCTION: 'panels' } : {}) } }
   } as unknown as StudyDeclaration
 }
 
@@ -458,6 +469,7 @@ export function energyBeside(summer: RseeSummerImport, { records, zones, sharing
   let declaration: StudyDeclaration | undefined
   if (study && installed && permit && !blockers.list().length) {
     try { declaration = studyFrom(study, installed, permit, names, beside) } catch { blockers.add('EQUIPMENT_VALUES') }
+    if (declaration && !fansFit(declaration, blockers)) declaration = undefined
   }
   const own = (notes: readonly RseeSummerNote[]) => notes.filter(note => !represented.includes(note.code))
   return { summer, mapped: [...summer.mapped, ...mapped.list()], approximated: [...own(summer.approximated), ...approximated.list()],
