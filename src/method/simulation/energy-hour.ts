@@ -1,3 +1,4 @@
+import type { ZoneOnPlant } from '../core/thermal-model/zones-on-one-plant.js';
 import type { SharedGenerationSeason } from './thc-hourly-controls.js';
 import type { HotWaterLoopHour } from '../core/thermal-model/hot-water-loop.js';
 import type { SharedHeatingPipesHour } from '../core/thermal-model/shared-heating-pipes.js';
@@ -157,6 +158,8 @@ export interface EnergyTrace {
   readonly onHour?: (row: EnergyHour) => void;
   /** AMB-206: the generation of the electric heaters also heats another zone. */
   readonly sharedSeason?: SharedGenerationSeason;
+  /** AMB-220: the boiler also serves another zone. */
+  readonly plant?: ZoneOnPlant;
 }
 
 function service(ledger: ResidentialThCHour['services']['heating']): EnergyService {
