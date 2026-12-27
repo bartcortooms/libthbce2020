@@ -87,6 +87,8 @@ const read: Partial<Record<Code, string>> = {
     'Plusieurs caissons de ventilation, ou des réseaux qui diffèrent. Chaque logement reçoit la moyenne de leurs débits, de leurs fuites et de la puissance des ventilateurs. Ces valeurs sont les mêmes à chaque heure : les résultats sont donc ceux du bâtiment (annexe III, § 6.2 et 6.5).',
   LEAKAGE_CLASS:
     'La classe d’étanchéité des conduits est lue dans l’ordre du tableau 59 de l’annexe III : 0 à 3 pour A, B, C et le défaut. Le fichier n’explique pas ses codes.',
+  OVERRUN_LINE:
+    'Les bouches n’ont pas d’évaluation propre. Le code du coefficient de dépassement est lu dans l’ordre du tableau 58 de l’annexe III : 0 pour le défaut, 1,30, et 1 pour des bouches autoréglables certifiées, 1,15. Le fichier n’explique pas ses codes.',
   PEAK_DURATION:
     'La durée du grand débit de ventilation n’est pas dans le fichier. Elle est de 14 h par semaine, le défaut du tableau 57 de l’annexe III.',
   SHUTTER_SOLAR_FACTORS:
@@ -235,6 +237,10 @@ const lines: Record<string, ((study: OpenedStudy) => Line) | undefined> = {
   LEAKAGE_CLASS: () => [
     L('Étanchéité des conduits de ventilation', 'Airtightness of the ventilation ducts'),
     L('code du fichier lu dans l’ordre A, B, C, défaut', 'code of the file read in the order A, B, C, default')
+  ],
+  OVERRUN_LINE: () => [
+    L('Dépassement du débit de ventilation', 'Excess of the ventilation airflow'),
+    L('code du fichier lu dans l’ordre du tableau 58', 'code of the file read in the order of Table 58')
   ],
   PEAK_DURATION: () => [
     L('Grand débit de ventilation', 'High ventilation airflow'),
@@ -406,10 +412,10 @@ const why: Partial<Record<Code, () => Line>> = {
     )
   ],
   OVERRUN_CODE: () => [
-    L('un code de la ventilation', 'a code of the ventilation'),
+    L('le dépassement du débit de ventilation', 'the excess of the ventilation airflow'),
     L(
-      'Le coefficient de dépassement de la ventilation est donné par un code dont le sens n’est pas établi.',
-      'The overrun coefficient of the ventilation is given by a code whose meaning is not established.'
+      'Le coefficient de dépassement de la ventilation est absent ou contredit son code, ou il n’est pas de même nature dans tous les logements.',
+      'The overrun coefficient of the ventilation is missing or contradicts its code, or it is not of the same kind in all homes.'
     )
   ],
   AIR_INLET_TYPE: () => [

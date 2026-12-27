@@ -179,8 +179,9 @@ if (declaration) {
 | Element | Treatment |
 | --- | --- |
 | Several homes described together | Calculated as their mean home when all have the same equipment, water heaters aside ([AMB-177](choices-equipment.md) for houses, [AMB-180](choices-equipment.md) for flats). DH, Cep and the use per m² are those of the building. Homes may differ in floor area, taps and hot-water pipes, which are averaged exactly ([AMB-187](choices-equipment.md)) |
-| Mechanical extraction | Kept, with any number of units and outlets in a group of several homes. When they differ, every home has their mean, which gives the results of the building exactly ([AMB-189](choices-comfort.md)): airflows, overrun coefficient of the technical assessment (Tableau 58), duct area and share of leakage, fan powers |
+| Mechanical extraction | Kept, with any number of units and outlets in a group of several homes. When they differ, every home has their mean, which gives the results of the building exactly ([AMB-189](choices-comfort.md)): airflows, overrun coefficient (Tableau 58), duct area and share of leakage, fan powers |
 | Flats | The rules for flats apply: [what differs from a house](collective.md#summer-comfort-and-energy-of-equal-flats). Ducts left at the default have 0.05 m² for each m³/h of the peak flow (Eq. 424). One record of taps may serve all flats |
+| Outlets without a technical assessment | Kept, with the printed coefficient of Tableau 58: 1.30 for code 0 and 1.15 for code 1 ([AMB-198](choices-comfort.md)). The file does not document these codes, so the note `OVERRUN_LINE` names the reading |
 | Hours at the high airflow | 14 a week, the default of Tableau 57, when the file gives none |
 | Leakage class of the ducts | Read in the order of Tableau 59: 0 to 3 for A, B, C and the default. The file does not document its codes |
 | Fixed air inlets | Kept: the modules are added together |

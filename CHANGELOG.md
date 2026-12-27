@@ -34,9 +34,11 @@ Each version says what it changes in **calculated results** and in **declaration
 - **Radiators of a gas boiler with other controls** are calculated: a constant departure or one that follows the outdoor temperature, a constant or variable flow, each kind of pump, and a boiler that follows the temperature of the radiators. Only a constant return, an intermittent flow and a constant boiler temperature were possible before. It changes no result that existed. ([the guide](docs/variable-flow.md#the-same-controls-with-a-gas-boiler), AMB-190)
 - **Taller buildings in a study file** are read, up to a middle of 50 m above the ground, and at any height when air cannot cross the homes. A zone that reached 15 m was refused before. (AMB-196, part of [#259](https://github.com/bartcortooms/libthbce2020/issues/259))
 - **Several ventilation units or different outlets in a study file** of several homes are read, for DH, Cep and Cep,nr. They were refused before. A water heater on extracted air beside them is still refused for Cep. (AMB-189, part of [#262](https://github.com/bartcortooms/libthbce2020/issues/262))
+- **Ventilation outlets without a technical assessment in a study file** are read for DH, Cep and Cep,nr, with the coefficient of Tableau 58: 1.30 by default and 1.15 for certified self-regulating outlets. They were refused before. (AMB-198)
 
 ### Declarations and interface
 
+- `importRseeSummer` has a new note, `OVERRUN_LINE`. `OVERRUN_CODE` is now for a coefficient that is missing or contradicts its code, and for homes with different sorts of outlets.
 - **The comfort profiles for the sun on walls and bridges take flats** in one zone. `withComfortProfile` refused them before. The profile for bridges now keeps their summer solar factor, so its DH is higher. No published result changes. ([the guide](docs/comfort-comparison.md))
 - `simulate` takes `onIndicator`: Bbio, then DH, each with the ceilings of the house as soon as its year is complete. Results do not change. The Atelier shows them while it calculates the rest. ([the options](docs/api.md#request-a-calculation))
 - `importRseeSummer` has new notes, `GAS_BOILER`, `BOILER_READING` and `RADIATORS_REPRESENTED`, and a new blocker, `BOILER_VALUES`. The note `UNEQUAL_HOMES` is gone.

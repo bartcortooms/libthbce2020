@@ -8,7 +8,7 @@ import { importRsee, readStudy, groupsOf, zonesOf, type RseeImport, type RseeImp
 import { Ledger } from './rsee-account.js'
 import { NoteLines, Records } from './rsee-records.js'
 import { alike, wholeFloor } from './rsee-row.js'
-import { leakageClasses, meanExtract, usualPeakHours, type Extract } from './rsee-ventilation.js'
+import { leakageClasses, meanExtract, overrunOf, steady, usualPeakHours, type Extract } from './rsee-ventilation.js'
 import { boilerForSummer, boilerOf, boilerValues } from './rsee-boiler.js'
 import { generationsOf } from './rsee-equipment.js'
 import { generationsBehindTaps, pipesOf, tankComponent, tanksOf, type GroupTaps, type Taps } from './rsee-tanks.js'
@@ -51,6 +51,7 @@ const wording = {
   COOLING_REPRESENTED: 'The air conditioning is switched off for DH, as the method asks (Annexe III §13.5.3.1). It is represented by a machine that never runs.',
   VENTILATION_OF_MEAN_HOME: 'Several ventilation units, or outlets which differ. Every home is given their mean airflow, duct leaks and fan power. These are the same in every hour, so the results are those of the building (AMB-189).',
   LEAKAGE_CLASS: 'The leakage class of the ducts is read in the order of Annexe III Tableau 59: 0 to 3 for A, B, C and the default. The file does not document its codes.',
+  OVERRUN_LINE: 'The outlets have no evaluation of their own. The code of the overrun coefficient is read in the order of Annexe III Tableau 58: 0 for the default, 1.30, and 1 for certified self-regulating outlets, 1.15 (AMB-198). The file does not document its codes.',
   PEAK_DURATION: 'The time spent at the high airflow is not in the file. It is 14 h a week, the default of Annexe III Tableau 57.',
   SHUTTER_SOLAR_FACTORS: 'The file has one set of solar factors for a bay with its shutter closed. It is used for winter and for summer conditions.',
   // No DH.
@@ -63,7 +64,7 @@ const wording = {
   VENTILATION_SYSTEM: 'Ventilation which is not one mechanical extract system: double flow, natural or hybrid ventilation, window aeration, night overventilation or a ground heat exchanger.',
   VENTILATION_UNITS: 'Several ventilation units or outlets in one home. The evaluation of a humidity-controlled system does not say how to add another (AMB-155).',
   VENTILATION_VALUES: 'Ventilation airflows, fan powers or ducts which are missing or contradict each other.',
-  OVERRUN_CODE: 'The overrun coefficient of the ventilation is given by a code whose meaning is not established.',
+  OVERRUN_CODE: 'The overrun coefficient of the ventilation is missing or contradicts its code, or the outlets of the homes stand in different lines of Annexe III Tableau 58.',
   AIR_INLET_TYPE: 'Air inlets other than fixed ones, or several with different reverse-flow coefficients.',
   INERTIA_VALUES: 'Sequential or annual inertia which is missing, or stores heat through an exchange area of zero.',
   HOT_WATER_SYSTEM: 'Hot water which does not come from heat-pump tanks in the heated volume, alone or with an electric element, each with its own taps, or from one gas condensing boiler there which also heats the home and has no tank.',
@@ -118,7 +119,7 @@ function circuitsOf({ records, blockers, homes }: Reading) {
 /** One unit with one outlet for each home, or one for all of them. The fan is that of the whole building. */
 function extractOfOne(reading: Reading, mouth: XmlNode, system: XmlNode, part: number): Extract | undefined {
   const { records, homes } = reading, share = (value: number | undefined, factor: number) => value === undefined ? undefined : value * factor
-  const base = share(records.amount(mouth, 'Qv_rep_base'), part), peak = share(records.amount(mouth, 'Qv_rep_pointe'), part), overrun = records.amount(mouth, 'Cdep_Value')
+  const base = share(records.amount(mouth, 'Qv_rep_base'), part), peak = share(records.amount(mouth, 'Qv_rep_pointe'), part), overrun = overrunOf(records, mouth)?.factor
   const extractBaseW = share(records.amount(system, 'Pvent_base_rep'), 1 / homes), extractPeakW = share(records.amount(system, 'Pvent_pointe_rep'), 1 / homes)
   const leakageClass = leakageClasses[records.number(mouth, 'Classe_Etancheite') ?? -1], ducts = ductsOf(reading, mouth, part), declared = records.amount(system, 'Dugd') || undefined
   if (!base || !peak || base > peak || !leakageClass || !ducts || extractBaseW === undefined || extractPeakW === undefined) return undefined
@@ -131,8 +132,8 @@ function extractOf(reading: Reading) {
   if (!circuits) return undefined
   const { mouths, systems } = circuits, [mouth] = mouths, [system] = systems
   const simple = systems.length === 1 && (mouths.length === 1 || (mouths.length === homes && alike(mouths)))
-  // Tableau 58 has two printed coefficients and one « issu de l'évaluation ». Only the last can be an entered value.
-  if (mouths.some(item => records.number(item, 'Cdep') !== 2 || !records.amount(item, 'Cdep_Value'))) {
+  const overruns = mouths.map(item => overrunOf(records, item)), line = overruns[0]?.line
+  if (overruns.some(item => item === undefined || item.line !== line)) {
     blockers.add('OVERRUN_CODE')
     if (!simple) return undefined
   }
@@ -141,7 +142,9 @@ function extractOf(reading: Reading) {
   if (!simple) reading.approximated.add('VENTILATION_OF_MEAN_HOME', Math.max(mouths.length, systems.length))
   const varies = systems.some(item => records.amount(item, 'Pvent_base_rep') !== records.amount(item, 'Pvent_pointe_rep')) || mouths.some(item => records.amount(item, 'Qv_rep_base') !== records.amount(item, 'Qv_rep_pointe'))
   if (!extract.declaredHours && varies) reading.approximated.add('PEAK_DURATION')
-  return extract
+  if (line === undefined || line === 'EVALUATION') return { ...extract, line: 'EVALUATION' as const }
+  reading.approximated.add('OVERRUN_LINE', mouths.length)
+  return { ...steady(extract), line }
 }
 
 /**
@@ -164,6 +167,9 @@ function ductsOf({ records, shab, flats }: Reading, mouth: XmlNode, part: number
   return { kind: 'CONVENTIONAL_SINGLE_MOUTH', dwellingShab: shab, heatedVolumeLeakageRatio: { source: 'DECLARED', value: fraction } }
 }
 
+/** What the equipment list calls a ventilation: with an evaluation it follows humidity. */
+export const labelOf = (ventilation: { readonly kind?: string } | undefined) => ventilation?.kind === 'FIXED_SINGLE_FLOW_VENTILATION' ? 'FIXED_SINGLE_FLOW' : 'HYGRO_SINGLE_FLOW'
+
 const usageOf = ({ flats }: Reading) => flats ? 'COLLECTIVE_HOUSING' : 'INDIVIDUAL_HOUSE'
 
 function inletsOf(reading: Reading, groupId: string) {
@@ -185,10 +191,17 @@ const file = 'RSEE thermal input'
 function ventilationOf(reading: Reading, id: string, groupId: string) {
   const { mapped, approximated } = reading, airInlets = inletsOf(reading, groupId), extract = extractOf(reading)
   if (!extract) return undefined
-  const { base, peak, overrun, fans, leakageClass, ducts, peakHoursPerWeek, declaredHours } = extract
+  const { base, peak, overrun, fans, leakageClass, ducts, peakHoursPerWeek, declaredHours, line } = extract
   mapped.add('VENTILATION')
   approximated.add('LEAKAGE_CLASS')
   const systemId = id + '-extract', assessmentId = id + '-assessment'
+  const extras = { mechanicalSupply: 'NONE', heatRecovery: 'NONE', exhaustAirRecovery: 'NONE', climaticWell: 'NONE', hydraulicWell: 'NONE',
+    mechanicalOverventilation: 'NONE', recirculation: 'NONE' }
+  if (line !== 'EVALUATION') {
+    return { id: 'ventilation', kind: 'FIXED_SINGLE_FLOW_VENTILATION', airInlets,
+      system: { kind: 'FIXED_RESIDENTIAL_SINGLE_FLOW_EXTRACTION', systemId, groupId, usage: usageOf(reading), fans: { ...fans, peakHoursPerWeek }, extras,
+        extract: { groupId, systemId, mouthId: systemId + '-mouth', usage: usageOf(reading), systemKind: 'SINGLE_FLOW', direction: 'EXTRACT', baseFlow: base, peakFlow: peak, overrun: line, leakageClass, ducts } } }
+  }
   return {
     id: 'ventilation', kind: 'ASSESSED_HYGRO_SINGLE_FLOW_VENTILATION',
     system: {
@@ -203,8 +216,7 @@ function ventilationOf(reading: Reading, id: string, groupId: string) {
         }
       },
       fans: { ...fans, peakHoursPerWeek },
-      extras: { mechanicalSupply: 'NONE', heatRecovery: 'NONE', exhaustAirRecovery: 'NONE', climaticWell: 'NONE', hydraulicWell: 'NONE',
-        mechanicalOverventilation: 'NONE', recirculation: 'NONE' }
+      extras
     },
     airInlets,
     assessedVentilationYear: { assessmentId, applicability: 'FULL_EVALUATED_YEAR', applicabilityReference: file, fanPowerReference: file,
@@ -363,7 +375,7 @@ export function importRseeSummer(xml: string, options: RseeImportOptions = {}): 
   if (report.blockers.length) return report
 
   const openable = building.envelope.windows.filter(bay => (bay.aouvMaxFraction ?? 0) > 0), bayIds = openable.map(bay => bay.id)
-  const equipment = { ...(hotWater.boiler ? { heating: 'GAS_CONDENSING', domesticHotWater: 'INSTANTANEOUS_GAS_BOILER' } : { heating: 'DIRECT_JOULE', domesticHotWater: 'HEAT_PUMP_STORAGE' }), ventilation: 'HYGRO_SINGLE_FLOW', cooling: isCooled ? 'INDEPENDENT_COOLING_ONLY' : 'NONE', ceilingFans: 'NONE' }
+  const equipment = { ...(hotWater.boiler ? { heating: 'GAS_CONDENSING', domesticHotWater: 'INSTANTANEOUS_GAS_BOILER' } : { heating: 'DIRECT_JOULE', domesticHotWater: 'HEAT_PUMP_STORAGE' }), ventilation: labelOf(ventilation), cooling: isCooled ? 'INDEPENDENT_COOLING_ONLY' : 'NONE', ceilingFans: 'NONE' }
   const origin = 'RSEE thermal input, engine version ' + envelope.report.engineVersion
   const declaration = {
     id, building, bbio: envelope.declaration.bbio, permitDepositDate: permitDate(ledger, source.simulation),

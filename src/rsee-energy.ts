@@ -23,7 +23,7 @@ import {
 import { airUnitsOf } from './rsee-air-units.js'
 import { boilerForYear, boilerOf, type Boiler, type SummerBoiler } from './rsee-boiler.js'
 import { heatersAndWaterOf } from './rsee-heaters.js'
-import { importRseeSummer, type RseeSummerCode, type RseeSummerImport, type RseeSummerNote } from './rsee-summer.js'
+import { importRseeSummer, labelOf, type RseeSummerCode, type RseeSummerImport, type RseeSummerNote } from './rsee-summer.js'
 import type { StudyDeclaration } from './house.js'
 import type { SharedAirWaterHeatPumpComponent } from './method/composition/installation-graph.js'
 import { isPermitDate, residentialEdition, uses2026Envelope } from './method/core/regulatory/residential-edition.js'
@@ -347,9 +347,9 @@ function installationOf(reading: Reading, names: Names, hotWater: HotWater, cool
 /** The Th-D study with its real installation, and what Cep asks for beside it. */
 function studyFrom(summer: SummerStudy, installed: Installed, permit: { date: string, edition: string }, names: Names, carParks?: CarParkInstallation): StudyDeclaration {
   const { components, state = {} } = installed.start(summer)
-  const ventilation = summer.installation.components.find(item => item.id === 'ventilation')
+  const ventilation = summer.installation.components.find(item => item.id === 'ventilation') as { readonly id: string, readonly kind?: string } | undefined
   return {
-    ...summer, permitDepositDate: permit.date, actualEquipment: { ...installed.equipment, ventilation: 'HYGRO_SINGLE_FLOW', cooling: installed.equipment.cooling ?? 'NONE', ceilingFans: 'NONE' }, scenario: { kind: 'ACTUAL', id: names.id + '-equipment' },
+    ...summer, permitDepositDate: permit.date, actualEquipment: { ...installed.equipment, ventilation: labelOf(ventilation), cooling: installed.equipment.cooling ?? 'NONE', ceilingFans: 'NONE' }, scenario: { kind: 'ACTUAL', id: names.id + '-equipment' },
     assumptions: [...summer.assumptions.filter(item => item.inputPath !== 'installation.components'),
       ...installed.described.map((what, i) => ({ inputPath: `installation.components[${i}]`, basis: 'SOURCE_DECLARATION', source: file, description: what + ' as declared in the study file. See the import report for the conventions.' })),
       { inputPath: 'installation.house.thc.initialCheckpoint', basis: 'CALLER_ASSUMPTION', source: 'Importer default', description: 'State of the house and its equipment at the end of hour zero.' }],

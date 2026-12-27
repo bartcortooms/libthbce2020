@@ -9,6 +9,22 @@ export const leakageClasses = ['A', 'B', 'C', 'DEFAULT'] as const
 export const usualPeakHours = 14
 const week = 168
 
+/** A line of Annexe III Tableau 58: the default, certified self-regulating outlets, or a certified system with an evaluation. */
+export type OverrunLine = 'UNCERTIFIED' | 'CERTIFIED_AUTOREGULATING' | 'EVALUATION'
+const overrunLines: readonly OverrunLine[] = ['UNCERTIFIED', 'CERTIFIED_AUTOREGULATING', 'EVALUATION']
+const printedOverrun = { UNCERTIFIED: 1.3, CERTIFIED_AUTOREGULATING: 1.15 }
+
+/**
+ * The line of Tableau 58 for an outlet and its coefficient. The file has the codes 0, 1 and 2, read in the printed order (AMB-198).
+ * The first two lines have a printed coefficient, so another one beside them is a contradiction. The third takes the written one.
+ */
+export function overrunOf(records: Records, mouth: XmlNode): { readonly line: OverrunLine, readonly factor: number } | undefined {
+  const line = overrunLines[records.number(mouth, 'Cdep') ?? -1], written = records.amount(mouth, 'Cdep_Value')
+  if (line === undefined) return undefined
+  if (line === 'EVALUATION') return written ? { line, factor: written } : undefined
+  return !written || written === printedOverrun[line] ? { line, factor: printedOverrun[line] } : undefined
+}
+
 export interface Extract {
   readonly base: number, readonly peak: number, readonly overrun: number, readonly peakHoursPerWeek: number, readonly declaredHours: boolean
   readonly leakageClass: typeof leakageClasses[number], readonly ducts: object
@@ -16,6 +32,19 @@ export interface Extract {
 }
 
 const mean = (normal: number, high: number, hours: number) => normal === high ? normal : (high * hours + normal * (week - hours)) / week
+
+/**
+ * An extraction whose flow follows no humidity: Eq. 403 gives it the mean over the week, the same in every hour, and Eq. 641 its fan. So both
+ * flows and both powers are that mean (AMB-198). The default ducts of flats follow the high flow (Eq. 424), so their area is taken before.
+ */
+export function steady(extract: Extract): Extract {
+  const { base, peak, peakHoursPerWeek, fans, ducts } = extract
+  if (base === peak && fans.extractBaseW === fans.extractPeakW) return extract
+  const flow = mean(base, peak, peakHoursPerWeek), power = mean(fans.extractBaseW, fans.extractPeakW, peakHoursPerWeek)
+  return { ...extract, base: flow, peak: flow, fans: { extractBaseW: power, extractPeakW: power },
+    ducts: 'kind' in ducts && ducts.kind === 'CONVENTIONAL_COLLECTIVE_SINGLE_FLOW'
+      ? { kind: 'DECLARED', area: 0.05 * peak, heatedVolumeLeakageFraction: 0.5, airtightnessTestAtReception: 'PERFORMED' } : ducts }
+}
 
 /** The duct area of an outlet and its part in the heated volume. The default area of a house is shared by normal flow (note on p. 340, AMB-155). */
 function ductsOf(records: Records, mouth: XmlNode, flats: boolean, houseArea: number) {
@@ -28,7 +57,7 @@ function ductsOf(records: Records, mouth: XmlNode, flats: boolean, houseArea: nu
 }
 
 function outletOf(records: Records, mouth: XmlNode, system: XmlNode, flats: boolean, houseArea: number) {
-  const base = records.amount(mouth, 'Qv_rep_base'), peak = records.amount(mouth, 'Qv_rep_pointe'), overrun = records.amount(mouth, 'Cdep_Value')
+  const base = records.amount(mouth, 'Qv_rep_base'), peak = records.amount(mouth, 'Qv_rep_pointe'), overrun = overrunOf(records, mouth)?.factor
   const leakageClass = leakageClasses[records.number(mouth, 'Classe_Etancheite') ?? -1], ducts = ductsOf(records, mouth, flats, houseArea)
   const hours = records.amount(system, 'Dugd') || usualPeakHours
   if (!base || !peak || base > peak || !overrun || !leakageClass || !ducts || hours >= week) return undefined

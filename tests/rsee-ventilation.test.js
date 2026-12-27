@@ -101,6 +101,15 @@ describe('homes with different ventilation units', () => {
     expect(ducts(2).area).toBeCloseTo((7.2 + 6.5) / 2, 10)
   })
 
+  it('have the printed excess of Tableau 58 when their outlets have no evaluation', () => {
+    // Two homes with the same line: the flows of the two units, 70 and 98 1/3 m³/h, both exceeded by 30 %.
+    const file = ventilated(study(2), [outletOf(unitA, 1, 1, { Cdep: 0, Cdep_Value: 0 }), outletOf(unitB, 2, 2, { Cdep: 0, Cdep_Value: 0 })], [fanOf(unitA, 1), fanOf(unitB, 2)])
+    const { extract } = component(importRseeSummer(file).declaration, 'ventilation').system
+    expect(extract).toMatchObject({ overrun: 'UNCERTIFIED' })
+    expect(extract.baseFlow).toBeCloseTo((70 + 98 + 1 / 3) / 2, 10)
+    expect(extract.peakFlow).toBe(extract.baseFlow)
+  })
+
   it('are refused where the mean does not hold or the file does not say enough', () => {
     const blockersOf = (xml, read = importRseeSummer) => { const { declaration, blockers } = read(xml); expect(declaration).toBeUndefined(); return codes(blockers) }
     const fans = [fanOf(unitA, 1), fanOf(unitB, 2)]
@@ -117,5 +126,51 @@ describe('homes with different ventilation units', () => {
     expect(blockersOf(ventilated(study(2), [outletOf(unitA, 1), outletOf(unitB, 2, 1)], fans))).toEqual(['VENTILATION_VALUES'])
     expect(blockersOf(ventilated(study(2), [outletOf(unitA, 1), outletOf({ ...unitB, peak: 80 }, 2)], fans))).toEqual(['VENTILATION_VALUES'])
     expect(blockersOf(ventilated(study(2), [outletOf(unitA, 1), outletOf(unitB, 2, 2, { Cdep: 1 })], fans))).toEqual(['OVERRUN_CODE'])
+    expect(blockersOf(ventilated(study(2), [outletOf(unitA, 1), outletOf(unitB, 2, 2, { Cdep: 1, Cdep_Value: 0 })], fans))).toEqual(['OVERRUN_CODE'])
   })
+})
+
+describe('outlets without an evaluation (AMB-198)', () => {
+  // One home: 60 m³/h, and 144 m³/h for 14 hours a week, the default of Tableau 57.
+  const outlets = (Cdep, Cdep_Value, usage = 1, more = {}) => ventilated(study(1, { usage }), [outletOf(unitA, 1, 1, { Cdep, Cdep_Value, ...more })], [fanOf({ ...unitA, hours: 0 }, 1)])
+  const systemOf = xml => component(importRseeSummer(xml).declaration, 'ventilation')
+
+  it.each([[0, 'UNCERTIFIED', 1.3], [1, 'CERTIFIED_AUTOREGULATING', 1.15]])('take line %i of Tableau 58 and one flow all week', (code, overrun, printed) => {
+    const { kind, system } = systemOf(outlets(code, 0))
+    expect(kind).toBe('FIXED_SINGLE_FLOW_VENTILATION')
+    expect(system.extract).toMatchObject({ overrun, leakageClass: 'A', ducts: { kind: 'DECLARED', area: 5, heatedVolumeLeakageFraction: 0.25 } })
+    // Eq. 403: 60 + 84 / 12 m³/h. Eq. 641: 10 + 30 / 12 W.
+    for (const flow of [system.extract.baseFlow, system.extract.peakFlow]) expect(flow).toBeCloseTo(67, 10)
+    for (const watts of [system.fans.extractBaseW, system.fans.extractPeakW]) expect(watts).toBeCloseTo(12.5, 10)
+    // The coefficient may stand beside its code. Another one contradicts it.
+    expect(systemOf(outlets(code, printed)).system).toEqual(system)
+    const { blockers, declaration } = importRseeSummer(outlets(code, 1.1))
+    expect([codes(blockers), declaration]).toEqual([['OVERRUN_CODE'], undefined])
+    const { approximated, declaration: study } = importRseeSummer(outlets(code, 0))
+    expect(codes(approximated)).toContain('OVERRUN_LINE')
+    expect(study.scenario.equipment.ventilation).toBe('FIXED_SINGLE_FLOW')
+  })
+
+  it('leave code 2 without a coefficient refused', () => expect(codes(importRseeSummer(outlets(2, 0)).blockers)).toEqual(['OVERRUN_CODE']))
+
+  it('keep the default ducts of flats, which follow the high flow', () => {
+    // Eq. 424: 0.05 · 144 m², half of it in the heated volume.
+    const { extract } = systemOf(outlets(0, 0, 2, { valeur_surface_conduit_rep: 0, A_cond_rep: 0, Ratfuitevc: 0.5 })).system
+    expect(extract.ducts.heatedVolumeLeakageFraction).toBe(0.5)
+    expect(extract.ducts.area).toBeCloseTo(7.2, 10)
+  })
+
+  it.each([['house', 1], ['flat', 2]])('give the DH and Cep of an evaluation with the same coefficient: %s', async (_, usage) => {
+    const [printed, written, more] = await Promise.all([outlets(1, 0, usage), outlets(2, 1.15, usage), outlets(0, 0, usage)].map(async xml => {
+      const { declaration, blockers } = importRseeEnergy(xml)
+      expect(blockers).toEqual([])
+      return run(declaration)
+    }))
+    for (const figure of ['dh', 'cep', 'cepNr']) {
+      expect(printed[figure].status, figure).toBe('computed')
+      expect(printed[figure].value, figure).toBeCloseTo(written[figure].value, 8)
+    }
+    // More air to heat in winter.
+    expect(more.cep.value).toBeGreaterThan(printed.cep.value)
+  }, 60000)
 })
