@@ -43,6 +43,8 @@ const read: Partial<Record<Code, string>> = {
   HOT_WATER_STORAGE: 'Stockage d’eau chaude : volume, coefficient de pertes et tuyaux dans le volume chauffé.',
   WATER_HEATERS_OF_HOMES:
     'Des chauffe-eau de plusieurs sortes, chacun pour ses logements. Chaque sorte est calculée avec ses robinets et ses tuyaux, et le bâtiment en a la somme.',
+  HOT_WATER_LOOP:
+    'Boucle d’eau chaude entre les ballons communs et les logements : longueur, pertes des tuyaux et pompe. Elle perd de la chaleur jour et nuit, et les logements récupèrent une partie de ce qu’elle perd dans le volume chauffé (annexe III, § 9.8.3.2).',
   GAS_BOILER:
     'Chaudière gaz à condensation de chaque logement, pour le chauffage et l’eau chaude : puissance, rendements, pertes à l’arrêt et auxiliaires (annexe III, § 8.19), avec les tuyaux d’eau chaude dans le volume chauffé.',
   HEAT_PUMP:
@@ -75,6 +77,10 @@ const read: Partial<Record<Code, string>> = {
     'Le fichier donne la part de surface des unités intérieures et des radiateurs électriques, mais ni leurs pièces ni le nombre d’unités. Chacun chauffe seul ses pièces, les radiateurs sont ceux des salles de bains, et une unité dessert au plus 100 m² (annexe III, § 8.2.3).',
   HOT_WATER_REPRESENTED:
     'Pour le DH, la machine qui chauffe l’eau est remplacée par une autre, sur air extérieur, qui garde l’eau stockée à 55 °C jour et nuit. Le DH dépend de la chaleur que perdent les ballons et les tuyaux, et leurs pertes viennent du fichier.',
+  TANKS_OUTSIDE:
+    'Les ballons communs sont hors du volume chauffé. Ni eux ni ce qui les chauffe ne réchauffent les logements : le DH n’en dépend pas (annexe III, § 9.14.3.2.6).',
+  LOOP_OF_BUILDINGS:
+    'La boucle d’eau chaude dessert plusieurs bâtiments. Celui-ci en a sa part selon la surface (annexe III, éq. 1737).',
   TANKS_AND_HOMES:
     'Le nombre de ballons identiques n’est pas celui des logements qu’ils servent. Chaque ballon reçoit une part égale de leur eau chaude (annexe III, éq. 1952).',
   MEAN_HOME:
@@ -194,6 +200,14 @@ const lines: Record<string, ((study: OpenedStudy) => Line) | undefined> = {
   HOT_WATER_REPRESENTED: () => [
     L('Eau chaude stockée, pour le DH', 'Stored hot water, for DH'),
     L('gardée à 55 °C jour et nuit', 'kept at 55 °C day and night')
+  ],
+  TANKS_OUTSIDE: () => [
+    L('Ballons communs hors du volume chauffé', 'Shared tanks outside the heated volume'),
+    L('sans effet sur le DH', 'no effect on DH')
+  ],
+  LOOP_OF_BUILDINGS: () => [
+    L('Boucle d’eau chaude de plusieurs bâtiments', 'Hot-water loop of several buildings'),
+    L('partagée selon la surface', 'shared by floor area')
   ],
   TANKS_AND_HOMES: () => [
     L('Ballons et logements en nombres différents', 'Tanks and homes in different numbers'),
@@ -436,8 +450,15 @@ const why: Partial<Record<Code, () => Line>> = {
   HOT_WATER_SYSTEM: () => [
     L('une production d’eau chaude non prise en charge', 'hot water that is not supported'),
     L(
-      'L’eau chaude ne vient ni de ballons thermodynamiques, chacun avec ses robinets, ni d’une chaudière gaz à condensation par logement, sans ballon, qui chauffe aussi le logement. Les ballons ou la chaudière doivent être dans le volume chauffé.',
-      'The hot water comes neither from heat-pump tanks, each with its own taps, nor from one gas condensing boiler for each home, without a tank, that also heats the home. The tanks or the boiler must be in the heated volume.'
+      'L’eau chaude ne vient ni de ballons thermodynamiques, chacun avec ses robinets, ni d’une boucle avec des ballons communs, ni d’une chaudière gaz à condensation par logement, sans ballon, qui chauffe aussi le logement. Sans boucle, les ballons ou la chaudière doivent être dans le volume chauffé.',
+      'The hot water comes neither from heat-pump tanks, each with its own taps, nor from a loop with shared tanks, nor from one gas condensing boiler for each home, without a tank, that also heats the home. Without a loop, the tanks or the boiler must be in the heated volume.'
+    )
+  ],
+  HOT_WATER_LOOP_VALUES: () => [
+    L('des valeurs de la boucle d’eau chaude', 'values of the hot-water loop'),
+    L(
+      'La longueur ou les pertes de la boucle manquent, un réchauffeur électrique la maintient en température, ou un autre réseau dessert les mêmes logements.',
+      'The length or the losses of the loop are missing, an electric heater keeps it warm, or another network serves the same homes.'
     )
   ],
   BOILER_VALUES: () => [
@@ -513,8 +534,11 @@ const why: Partial<Record<Code, () => Line>> = {
     )
   ],
   HOT_WATER_NETWORK: () => [
-    L('un réseau d’eau chaude entre groupes', 'a hot-water network between groups'),
-    L('Un réseau d’eau chaude relie plusieurs groupes.', 'A hot-water network runs between groups.')
+    L('un réseau d’eau chaude commun', 'a shared hot-water network'),
+    L(
+      'L’eau chaude passe par une boucle ou un autre réseau commun. Nous ne le calculons pas encore pour le Cep d’une étude.',
+      'The hot water runs through a loop or another shared network. We do not calculate that yet for the Cep of a study.'
+    )
   ],
   ELECTRICITY_PRODUCTION: () => [
     L('la production d’électricité', 'the production of electricity'),

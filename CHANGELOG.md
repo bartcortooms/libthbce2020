@@ -30,6 +30,7 @@ Each version says what it changes in **calculated results** and in **declaration
 - **Homes with different taps, hot-water pipes or floor areas in a study file** are read, each with its own hot-water demand. Different taps or pipes were refused, and homes of different areas had the demand of homes of the mean area. DH, Cep and Cep,nr of such a study change a little. (AMB-187)
 - **Several sorts of heat pump water heaters in one group**, each for its own homes, and another number of equal tanks than homes are calculated in DH and Cep. A declaration could not say so before. It changes no result that existed. (AMB-193)
 - **A hot water loop with a pump** between shared tanks of heat pump water heaters and the homes is calculated in DH and Cep. It loses heat day and night, and its pump counts as distribution. A declaration could not say so before. It changes no result that existed. (AMB-195)
+- **DH of flats with a hot water loop in a study file.** `importRseeSummer` reads a loop between shared tanks and the homes, also when it serves several buildings. It refused them before. Cep stays refused. (AMB-195)
 - **Homes with different heat pump water heaters in a study file**, or with another number of tanks than homes, are read for DH, Cep and Cep,nr. They were refused before. On extracted air they still are for Cep. (AMB-193)
 - **Radiators of a gas boiler with other controls** are calculated: a constant departure or one that follows the outdoor temperature, a constant or variable flow, each kind of pump, and a boiler that follows the temperature of the radiators. Only a constant return, an intermittent flow and a constant boiler temperature were possible before. It changes no result that existed. ([the guide](docs/variable-flow.md#the-same-controls-with-a-gas-boiler), AMB-190)
 - **Taller buildings in a study file** are read, up to a middle of 50 m above the ground, and at any height when air cannot cross the homes. A zone that reached 15 m was refused before. (AMB-196, part of [#259](https://github.com/bartcortooms/libthbce2020/issues/259))
@@ -45,6 +46,7 @@ Each version says what it changes in **calculated results** and in **declaration
 - `generationControl` of a gas boiler takes `NETWORK_FOLLOWING` too, and its `hydraulic` takes every `flowControl`, `temperatureControl` and `pumpControl` of a heat pump. The outdoor law takes entered temperatures only.
 - In an expanded declaration the hot-water emitter takes `MEAN_HOME_ECS_EMITTER`, with the `outlets` of each kind of home.
 - In an expanded declaration the system of a `THERMODYNAMIC_WATER_HEATER` takes `tanksPerHome`, `servesOutlets` and `others`. The reports then list each sort in `heaters`. ([the hourly record](docs/storage.md#reading-the-trace))
+- `importRseeSummer` has new notes, `HOT_WATER_LOOP`, `TANKS_OUTSIDE` and `LOOP_OF_BUILDINGS`, and a new blocker, `HOT_WATER_LOOP_VALUES`.
 - `secondary.primaryNetwork` of a heat pump water heater in an expanded declaration can be a hot water loop. The hours and the periods then have `hotWaterLoop`. ([the guide](docs/storage.md#a-hot-water-loop))
 - `importRseeSummer` has new notes, `WATER_HEATERS_OF_HOMES` and `TANKS_AND_HOMES`, and `importRseeEnergy` a new blocker, `EXTRACTED_AIR_SHARED`.
 - The note `FAR_MASKS` of `importRsee` is now in `mapped`, for every horizon mask, and `FAR_MASKS_UNIFORM` is gone. The heights were always taken in the order of Figure 10, so no result changes. (AMB-191)
@@ -86,7 +88,7 @@ In the Atelier:
 - **Houses that were removed** stand at the end of the list for 30 days and can be put back. No house leaves the list by itself any more.
 - Opening the form for a new house and leaving it without an answer makes no house.
 - The list only says that a house is kept in the browser when it is. Else the house says so itself, and **Save** begins with the file.
-- When a house is open in two tabs, each keeps the variants that the other added. A change made in the other tab is announced, with the way back.
+- When a house is open in two tabs, each keeps the variants that the other added. A change made in the other tab is announced, with the way back. What a tab has on screen stays its own: two tabs that look at two variants no longer write over each other, and a change in no variant is not taken away by the other tab.
 - **Atelier:** several hourly series can stand under each other over the same year. The buttons for them are above the year now. Point at an hour and it is marked in every band, with all values together.
 
 ## 0.9.0

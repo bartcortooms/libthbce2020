@@ -68,6 +68,19 @@ export function twoWaterHeaters({ first = outdoor, second = outdoor } = {}) {
   const large = replaced(replaced(waterOf(1, second), '<Index>20<', '<Index>21<'), '<V_tot>180<', '<V_tot>270<'), small = replaced(waterOf(2, first), '<V_tot>180<', '<V_tot>150<')
   return replaced(xml, /<Generation><Index>20<.*?<\/Generation>/s, () => small + large)
 }
+const loopOf = (changes = {}) => `<Distribution_Intergroupe_ECS>${leaves({ Index: 1, Type_Reseau_Intergroupe_ECS: 1, l_vc_prim_bcl_e: 60, l_hvc_prim_bcl_e: 10, l_vc_prim_trac_e: 5, l_hvc_prim_trac_e: 5,
+  u_prim_e: 0.2, Is_Rechauf_Bcl_e: 0, type_gest_circ_e: 0, p_circ_prim_e: 40, Id_Gen: 20, ...changes })}</Distribution_Intergroupe_ECS>`
+/** Four flats of 100 m² on one loop and two shared tanks of 180 L, which gas heats outside the heated volume. */
+export function looped({ changes, outside = true, gas = outside } = {}) {
+  let xml = replaced(study(4, { usage: 2 }), '<Distribution_Intergroupe_Chaud_Collection>',
+    `<Distribution_Intergroupe_ECS_Collection>${loopOf(changes)}</Distribution_Intergroupe_ECS_Collection><Distribution_Intergroupe_Chaud_Collection>`)
+  xml = replaced(xml, /<delta_lvc>/g, '<Id_Dist_Primaire>1</Id_Dist_Primaire><delta_lvc>')
+  return replaced(xml, /<Generation><Index>20<.*?<\/Generation>/s, text => {
+    let own = replaced(text, '<nb_assembl>4<', '<nb_assembl>2<')
+    if (outside) own = replaced(own, '<Pos_Gen>1<', '<Pos_Gen>0<')
+    return gas ? replaced(own, /Source_Ballon_Base_Thermodynamique_Elec>/g, 'Source_Ballon_Base_Combustion>') : own
+  })
+}
 export const component = (declaration, id) => declaration.installation.components.find(item => item.id === id)
 export const run = declaration => simulate(compileDeclaration(declaration, teachingClimate(siteOf(declaration))), { indicators: ['dh', 'finalEnergy', 'cep', 'cepNr'], hours: 'all' })
 

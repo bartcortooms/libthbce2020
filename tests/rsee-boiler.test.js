@@ -42,7 +42,7 @@ describe('a gas boiler in each home', () => {
     // A classic boiler or LPG, heating alone, two boilers for one home, a machine with a tank, and an efficiency that no condensing boiler has.
     for (const boiler of [{ Generateur: 2 }, { Combustible_Gaz: 1 }, { Id_Fou_Gen_1: 1 }, { Rdim: 2 }, { R_Pint: 97 }, { Is_Cogeneration: 1 }]) blocked(heatedByGas(1, { boiler }), 'HOT_WATER_SYSTEM')
     blocked(replaced(heatedByGas(), '<Id_Gen>7</Id_Gen></Distribution_Intergroupe_ECS>', '<Id_Gen>8</Id_Gen></Distribution_Intergroupe_ECS>'), 'HOT_WATER_SYSTEM')
-    blocked(replaced(heatedByGas(), '<Type_Reseau_Intergroupe_ECS>0<', '<Type_Reseau_Intergroupe_ECS>1<'), 'HOT_WATER_SYSTEM')
+    blocked(replaced(heatedByGas(), '<Type_Reseau_Intergroupe_ECS>0<', '<Type_Reseau_Intergroupe_ECS>1<'), 'HOT_WATER_LOOP_VALUES')
     for (const boiler of [{ Pn_gen: 0 }, { Pint: gasBoiler.Pn_gen }, { R_pn: 112 }, { Valeur_Mesuree_Defaut_Q_po_30: 2 }, { Ventilation: 3 }]) blocked(heatedByGas(1, { boiler }), 'BOILER_VALUES')
   })
 })

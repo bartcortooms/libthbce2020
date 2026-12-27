@@ -1,5 +1,6 @@
 // The hot-water tanks of a study file that heat pumps heat, for Th-D: one for each home, or several sorts in one group (AMB-193).
 import { generationsOf } from './rsee-equipment.js'
+import { studyLoopOf, type StudyLoop } from './rsee-loop.js'
 import type { Records } from './rsee-records.js'
 import type { Lines, Reading } from './rsee-summer.js'
 import type { XmlNode } from './rsee-xml.js'
@@ -13,7 +14,8 @@ export interface GroupTaps { readonly records: readonly Taps[], readonly emitter
 
 /** One sort of tank: its record, how many equal ones there are, and the places of the taps that it serves. */
 interface Tank { readonly values: object, readonly count: number, readonly serves: readonly number[] }
-export interface Tanks { readonly sorts: readonly Tank[], /** One tank for each home, all the same. */ readonly usual: boolean }
+export interface Tanks { readonly sorts: readonly Tank[], /** One tank for each home, all the same. */ readonly usual: boolean
+  /** The hot water goes round in a loop, and the tanks may stand outside the heated volume (AMB-195). */ readonly loop?: StudyLoop, readonly outside?: boolean }
 
 function tankValues(records: Records, tank: XmlNode) {
   const volume = records.amount(tank, 'V_tot'), status = records.number(tank, 'Valeur_Certifiee_Justifiee_Defaut'), loss = records.amount(tank, 'UA_S')
@@ -40,12 +42,25 @@ function carried(records: Records, generation: XmlNode, tank: XmlNode) {
     records.number(tank, 'Id_Fou_Sto') === 3 && Number.isInteger(count) && count >= 1 && records.number(generation, 'Pos_Gen') === 1
 }
 
+/** The hot-water tanks behind a loop. Outside the heated volume they warm no room, so what heats them does not count for DH. */
+function tanksBehind({ records, blockers }: Reading, loop: StudyLoop, taps: number): Tanks | undefined {
+  const { generation } = loop, [tank, ...others] = records.list(generation, 'Production_Stockage_ECS_Collection', 'Production_Stockage'), count = records.number(tank, 'nb_assembl') ?? 0
+  const outside = records.number(generation, 'Pos_Gen') === 0
+  // Tanks inside that heat several buildings would warm each of them for a part.
+  if (!tank || others.length || !(outside ? records.number(tank, 'Id_Fou_Sto') === 3 && Number.isInteger(count) && count >= 1 : loop.share === 1 && carried(records, generation, tank))) return void blockers.add('HOT_WATER_SYSTEM')
+  const values = tankValues(records, tank)
+  if (!values) return void blockers.add('HOT_WATER_VALUES')
+  return { usual: false, loop, outside, sorts: [{ values, count, serves: Array.from({ length: taps }, (_, place) => place) }] }
+}
+
 /**
  * The tanks of the group, in the order of their generations. nb_assembl counts identical tanks, each with its own machines (Annexe III §9.14,
  * Tableau 290 and Eq. 1960). Unless there is one for each home, the file must say which taps hang on which generation.
  */
 export function tanksOf(reading: Reading): Tanks | undefined {
-  const { records, blockers, homes } = reading
+  const { records, blockers, homes } = reading, loop = studyLoopOf(reading)
+  if (loop === undefined) return void blockers.add('HOT_WATER_LOOP_VALUES')
+  if (loop !== 'NONE') return tanksBehind(reading, loop, records.list(records.group, 'Emetteur_ECS_Collection', 'Emetteur_ECS').length)
   const found = generationsOf(records).flatMap(generation => records.list(generation, 'Production_Stockage_ECS_Collection', 'Production_Stockage').map(tank => ({ generation, tank, count: records.number(tank, 'nb_assembl')! })))
   if (!found.length || new Set(found.map(item => item.generation)).size !== found.length || !found.every(({ generation, tank }) => carried(records, generation, tank))) return void blockers.add('HOT_WATER_SYSTEM')
   const usual = found.length === 1 && found[0]!.count === homes, behind = usual ? [] : generationsBehindTaps(reading), numbers = found.map(({ generation }) => records.number(generation, 'Index'))
@@ -86,15 +101,31 @@ function sortOf(values: object, taps: readonly Taps[], homes: number, homesPerTa
   }
 }
 
-export function tankComponent({ mapped, approximated, homes }: { mapped: Lines, approximated: Lines, homes: number }, { sorts, usual }: Tanks, taps: GroupTaps, id: string, groupId: string) {
+/** What is said about a loop. */
+function loopNotes({ mapped, approximated }: { mapped: Lines, approximated: Lines }, { share }: StudyLoop, outside: boolean) {
+  mapped.add('HOT_WATER_LOOP')
+  if (outside) approximated.add('TANKS_OUTSIDE')
+  if (share < 1) approximated.add('LOOP_OF_BUILDINGS')
+}
+
+/** The loop of the building behind its tanks. DH does not depend on the space around the part outside: that part warms no room. */
+function onLoop(sort: ReturnType<typeof sortOf>, { heatedLength, outsideLength, linearLossWPerMK, pumpPowerW }: StudyLoop, homes: number, outside: boolean) {
+  const primaryNetwork = { kind: 'LOOP', homes, heatedLength, outsideLength, linearLossWPerMK, bufferThermalCoefficient: 1, pumpPowerW }, secondary = { ...sort.secondary, primaryNetwork }
+  return outside ? { ...sort, location: 'OUTDOORS', secondary: { ...secondary, outsidePipe: { length: 0 } }, tank: { ...sort.tank, position: { kind: 'OUTSIDE_HEATED_VOLUME', bufferThermalCoefficient: 1 } } } : { ...sort, secondary }
+}
+
+export function tankComponent(reading: { mapped: Lines, approximated: Lines, homes: number }, { sorts, usual, loop, outside = false }: Tanks, taps: GroupTaps, id: string, groupId: string) {
+  const { mapped, approximated, homes } = reading
   mapped.add('HOT_WATER_STORAGE')
   approximated.add('HOT_WATER_REPRESENTED')
   const several = sorts.length > 1, servedBy = ({ serves }: Tank) => usual ? taps.records : serves.map(place => taps.records[place]!)
   const homesOn = (sort: Tank) => servedBy(sort).reduce((sum, item) => sum + item.homes, 0)
   if (several) mapped.add('WATER_HEATERS_OF_HOMES', sorts.length)
-  if (sorts.some(sort => sort.count !== homesOn(sort))) approximated.add('TANKS_AND_HOMES')
+  if (!outside && sorts.some(sort => sort.count !== homesOn(sort))) approximated.add('TANKS_AND_HOMES')
+  if (loop) loopNotes(reading, loop, outside)
+  const represented = (sort: Tank, i: number) => sortOf(sort.values, servedBy(sort), homes, homesOn(sort) / sort.count, nameOfSort(id, i), groupId)
   const [first, ...others] = sorts.map((sort, i) => ({
-    ...sortOf(sort.values, servedBy(sort), homes, homesOn(sort) / sort.count, nameOfSort(id, i), groupId),
+    ...(loop ? onLoop(represented(sort, i), loop, homes, outside) : represented(sort, i)),
     ...(usual ? {} : { tanksPerHome: sort.count / homes }), ...(several ? { servesOutlets: sort.serves } : {})
   }))
   return {
