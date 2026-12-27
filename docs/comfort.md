@@ -129,6 +129,7 @@ console.log(dh.value, cep.value)
 - **Leave out** the rooms without a fan. `day` or `night` may be left out too.
 - **Another day room**, such as a study, is an `ENCLOSED_DAY_ROOM`.
 - **The limits of the text for a house:** the rooms with fans cover less than 60 % of the floor area by day, and less than 40 % by night. A fan counts for 15 m² at most. A house beyond them is refused, with the page of the text. ([AMB-106](choices-comfort.md#ceiling-fans))
+- **Flats:** in a `StudyDeclaration` the fans of all flats stand together in one `CEILING_FAN_ENSEMBLE`, with `usage: 'COLLECTIVE_HOUSING'` and `homes`, the number of flats. The limits are then 54 % and 36 %. (AMB-229)
 
 ## See where the heat of an hour comes from
 

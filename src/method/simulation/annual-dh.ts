@@ -924,7 +924,7 @@ function* residentialDhYear<S extends DhExtractionStartupState, V extends { pres
   }
   const actualZone = actualBuilding.zones[0];
   const group = actualZone.groups[0];
-  // AMB-180: the equipment of a home serves one house or one flat. Stoves and fans in several rooms stay with houses.
+  // AMB-180: the equipment of a home serves one house or one flat. Stoves stay with houses.
   const oneHome = isOneHome(actualZone);
   // Only the profile with every hypothesis varies mechanical masses and CET tank ambient.
   const allHypotheses = comfortProfile === ALL_HYPOTHESES;
@@ -937,8 +937,8 @@ function* residentialDhYear<S extends DhExtractionStartupState, V extends { pres
     }
   }
   // AMB-106: fans in several rooms are admitted wherever a single fan is.
-  if (ensembleDeclaration !== undefined && (actualZone.usage !== UsageType.SINGLE_FAMILY_HOUSE || manualLogInput !== undefined || pelletInput !== undefined))
-    throw new Error('Fans in several rooms require an individual house without a log or pellet stove.');
+  if (ensembleDeclaration !== undefined && (manualLogInput !== undefined || pelletInput !== undefined))
+    throw new Error('Fans in several rooms require a home without a log or pellet stove.');
   const circuitResolution = shared ? resolveSiteHeatingCircuit(input.hydraulic, actualBuilding.location, input.siteAltitude) : undefined;
   const installationResolution = heatingOnly === undefined ? undefined
     : resolveHeatingOnlyAirWaterInstallation(heatingOnly.heatingInstallation, actualBuilding.location, input.siteAltitude);
