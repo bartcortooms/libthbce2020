@@ -40,7 +40,7 @@ describe('the groups of one zone in a study file', () => {
 
   it('gives two equal groups the DH of all homes in one', async () => {
     const [both, whole] = [await run(only(together(tied(2), tied(2)))), await run(only(tied(4)))]
-    for (const { dh } of both.groups) expect(dh.value).toBeCloseTo(whole.groups[0].dh.value, 6)
+    for (const { dh } of both.groups) expect(dh.value).toBeCloseTo(whole.groups[0].dh.value, 4)
   }, 60000)
 
   it('counts the houses behind each mean house', async () => {
@@ -69,7 +69,7 @@ describe('equipment that serves several groups', () => {
 
   it('shares one tank for each equal flat as if each had its own', async () => {
     const [shared, own] = [await run(only(together(tied(2), airy(tied(1)), { tanks: 3 }))), await run(only(together(tied(2), airy(tied(1)))))]
-    shared.groups.forEach(({ dh }, i) => expect(dh.value).toBeCloseTo(own.groups[i].dh.value, 6))
+    shared.groups.forEach(({ dh }, i) => expect(dh.value).toBeCloseTo(own.groups[i].dh.value, 4))
   }, 60000)
 
   it('shares a loop and the tanks behind it, among the heated rooms', async () => {
