@@ -995,7 +995,10 @@ describe('The visitor’s own weather', () => {
   })
 })
 
-/** What the page of December 2026 wrote in a browser, in files and in links, with the figures that it showed for them. */
+/**
+ * What the page of December 2026 wrote in a browser, in files and in links, with the figures that it showed for them.
+ * The figures were taken again for AMB-217: windows open over 1 °C.
+ */
 const earlier = JSON.parse(await readFile(new URL('../tests/old-page.json', import.meta.url), 'utf8'))
 /** Opens the page in a browser that holds this already. */
 async function comeBack(size, stored, language = 'fr') {
@@ -1622,11 +1625,16 @@ describe('A study that the visitor received', () => {
         expect(await value()).toMatch(/^1\D186$/)
         await sound(page, 'dh of the other part')
         // The calculation is that of the chosen part, and the switch stays over it.
-        const digits = text => text.replace(/\D/g, '')
+        const digits = text => Number(text.replace(/\D/g, '')),
+          // The calculation has one decimal, and the bar has none.
+          totals = async () =>
+            ((await page.locator('#numbers').innerText()).match(/\d[\d \u00a0\u202f,]*[.,]\d(?!\d)/g) ?? []).map(text =>
+              Math.round(digits(text) / 10)
+            )
         await view(page, 'calc')
-        expect(digits(await page.locator('#numbers').innerText())).toContain(digits(first))
+        expect(await totals()).toContain(digits(first))
         await page.locator('[data-key="part-1"]').click()
-        expect(digits(await page.locator('#numbers').innerText())).toContain(digits(second))
+        expect(await totals()).toContain(digits(second))
         await sound(page, 'calculation of dh')
         await view(page, 'image')
         // Cep is of both together.
@@ -2460,10 +2468,17 @@ describe('The plan of the visitor’s house', () => {
           isPhone(size[0]) ? 2 : 1
         )
         expect(await page.locator('.planGarage.guess').count()).toBe(1)
-        expect(await value(page)).not.toBe(figure)
         await page.locator('#plan-garage-height').fill('3,2')
         await page.locator('#plan-garage-height').press('Enter')
         expect(await page.locator('.planSide .bad').innerText()).toMatch(/étage|upper floor/)
+        // The assumed garage moves Bbio by less than the page shows. One along 4 m of the wall moves it by 0.4.
+        await page.locator('#plan-garage-w').fill('4')
+        await page.locator('#plan-garage-w').press('Enter')
+        await calculated(page)
+        expect(await value(page)).not.toBe(figure)
+        await part('undo').click()
+        await calculated(page)
+        expect(await page.locator('.planGarage.guess').count()).toBe(1)
         // A plan sounds no surer than the short questions.
         expect(await page.locator('h1').innerText()).toMatch(/^(Trop tôt pour dire|Too early to say) /)
         await part('done').click()
@@ -3560,7 +3575,7 @@ describe('On a low screen', () => {
       await page.locator('[data-key="undo-wall"]').click()
       await calculated(page)
       expect(await page.locator('.changes li').count()).toBe(1)
-      const start = '46,8'
+      const start = '47,1'
       await page.locator('[data-key="undo-glass"]').click()
       await calculated(page)
       expect(await page.locator('.changes').count()).toBe(0)
@@ -5032,7 +5047,7 @@ describe('The year adding up', () => {
           .locator('.sumParts [data-tone="cooling"]')
           .evaluate(node => node.getBoundingClientRect().width)
         expect(cold).toBe(0)
-        expect(await page.locator('.sum > p').innerText()).toMatch(/^Du 1er janvier au .+ sur 46,8/)
+        expect(await page.locator('.sum > p').innerText()).toMatch(/^Du 1er janvier au .+ sur 47,1/)
         expect(await page.locator('#tab-bbio .standing').innerText()).toMatch(/^au \d+/)
         await page.waitForTimeout(900)
         const { picture, strip, bottom } = await page.evaluate(() => ({

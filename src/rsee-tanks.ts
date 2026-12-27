@@ -43,14 +43,16 @@ function carried(records: Records, generation: XmlNode, tank: XmlNode) {
 }
 
 /** The hot-water tanks behind a loop. Outside the heated volume they warm no room, so what heats them does not count for DH. */
-function tanksBehind({ records, blockers }: Reading, loop: StudyLoop, taps: number): Tanks | undefined {
+function tanksBehind({ records, blockers, approximated, partOf }: Reading, loop: StudyLoop, taps: number): Tanks | undefined {
   const { generation } = loop, [tank, ...others] = records.list(generation, 'Production_Stockage_ECS_Collection', 'Production_Stockage'), count = records.number(tank, 'nb_assembl') ?? 0
   const outside = records.number(generation, 'Pos_Gen') === 0
-  // Tanks inside that heat several buildings would warm each of them for a part.
-  if (!tank || others.length || !(outside ? records.number(tank, 'Id_Fou_Sto') === 3 && Number.isInteger(count) && count >= 1 : loop.share === 1 && carried(records, generation, tank))) return void blockers.add('HOT_WATER_SYSTEM')
+  // Tanks inside that heat several buildings would warm each of them for a part. Groups of one building each have theirs (Eq. 988).
+  if (!tank || others.length || !(outside ? records.number(tank, 'Id_Fou_Sto') === 3 && Number.isInteger(count) && count >= 1 : (loop.share === 1 || partOf) && carried(records, generation, tank))) return void blockers.add('HOT_WATER_SYSTEM')
   const values = tankValues(records, tank)
   if (!values) return void blockers.add('HOT_WATER_VALUES')
-  return { usual: false, loop, outside, sorts: [{ values, count, serves: Array.from({ length: taps }, (_, place) => place) }] }
+  const part = outside ? 1 : partOf?.(generation) ?? 1
+  if (part < 1) approximated.add('TANKS_OF_GROUPS')
+  return { usual: false, loop, outside, sorts: [{ values, count: count * part, serves: Array.from({ length: taps }, (_, place) => place) }] }
 }
 
 /**
@@ -58,17 +60,19 @@ function tanksBehind({ records, blockers }: Reading, loop: StudyLoop, taps: numb
  * Tableau 290 and Eq. 1960). Unless there is one for each home, the file must say which taps hang on which generation.
  */
 export function tanksOf(reading: Reading): Tanks | undefined {
-  const { records, blockers, homes } = reading, loop = studyLoopOf(reading)
+  const { records, blockers, homes, approximated, partOf } = reading, loop = studyLoopOf(reading)
   if (loop === undefined) return void blockers.add('HOT_WATER_LOOP_VALUES')
   if (loop !== 'NONE') return tanksBehind(reading, loop, records.list(records.group, 'Emetteur_ECS_Collection', 'Emetteur_ECS').length)
   const found = generationsOf(records).flatMap(generation => records.list(generation, 'Production_Stockage_ECS_Collection', 'Production_Stockage').map(tank => ({ generation, tank, count: records.number(tank, 'nb_assembl')! })))
   if (!found.length || new Set(found.map(item => item.generation)).size !== found.length || !found.every(({ generation, tank }) => carried(records, generation, tank))) return void blockers.add('HOT_WATER_SYSTEM')
-  const usual = found.length === 1 && found[0]!.count === homes, behind = usual ? [] : generationsBehindTaps(reading), numbers = found.map(({ generation }) => records.number(generation, 'Index'))
+  const parts = found.map(({ generation }) => partOf?.(generation) ?? 1), shared = parts.some(part => part < 1)
+  const usual = found.length === 1 && !shared && found[0]!.count === homes, behind = usual ? [] : generationsBehindTaps(reading), numbers = found.map(({ generation }) => records.number(generation, 'Index'))
   const serves = numbers.map(number => behind.flatMap((own, place) => own !== undefined && own === number ? [place] : []))
   if (!usual && (serves.some(places => !places.length) || serves.flat().length !== behind.length)) return void blockers.add('HOT_WATER_SYSTEM')
   const values = found.map(({ tank }) => tankValues(records, tank))
   if (values.includes(undefined)) return void blockers.add('HOT_WATER_VALUES')
-  return { usual, sorts: found.map(({ count }, i) => ({ values: values[i]!, count, serves: serves[i]! })) }
+  if (shared) approximated.add('TANKS_OF_GROUPS', parts.filter(part => part < 1).length)
+  return { usual, sorts: found.map(({ count }, i) => ({ values: values[i]!, count: count * parts[i]!, serves: serves[i]! })) }
 }
 
 /** The names of one sort. The first keeps those of a single tank. */

@@ -38,7 +38,8 @@ import { blowsAirIn, calculateBlowingHour, isInstalledVentilation, previousSuppl
 import { calculateDhSingleFlowExtractionHour, type DhSingleFlowExtractionSystem, type DhResidentialExtractionSystem, type DhSingleFlowExtractionHourResult } from '../core/ventilation/dh-single-flow.js';
 import { createInternalAirState, createWeatherExternalAirState, type HumidityAwareAirState } from '../core/ventilation/air-state.js';
 import { indoorDensityDryApproximation, prepareInfiltrationGeometry, type InfiltrationScreeningDeclaration } from '../core/ventilation/infiltration-calculator.js';
-import { solveZoneAirflow, type DhComparisonMassFlows, type ZoneAirflowInput } from '../core/ventilation/zone-airflow.js';
+import type { DhComparisonMassFlows, ZoneAirflowInput } from '../core/ventilation/zone-airflow.js';
+import { balanceAlone, type AirBalanceRequest, type AirOfHour, type DhYear } from './shared-zone-dh.js';
 import { validateExteriorAirInlets, type ExteriorAirInletsDeclaration } from '../core/ventilation/exterior-inlet.js';
 import { prepareDhBayOpenings, type DhBayOpeningsDeclaration, type DhBayOpeningExchange } from '../core/ventilation/dh-bay-opening.js';
 import { DH_BAY_ABSENCE_MEMORY_CONVENTION } from '../core/ventilation/dh-bay-opening-control.js';
@@ -731,6 +732,15 @@ export function simulateResidentialDhInstallation<T extends ResidentialDhInstall
   return result as InstalledDhResult<T>;
 }
 
+/** The year of one group of a zone with others, for `runGroupsOfZone`. The declaration has been checked as that of a group alone. */
+export function groupDhYear(input: ResidentialDhInstallationInput, recording: ComfortRecording | undefined,
+  adultsOfZonePerM2: number): DhYear<ReturnType<typeof simulateResidentialDhInstallation>> {
+  const installed = captureResidentialDhInstallation(input);
+  return blowsAirIn(installed.system)
+    ? residentialDhYear(installed as DoubleFlowInstallation, { kind: 'STATIONARY' }, doubleFlowDriver((installed as DoubleFlowInstallation).system), recording, adultsOfZonePerM2)
+    : residentialDhYear(installed as ExtractionInstallation, { kind: 'STATIONARY' }, extractionDriver((installed as ExtractionInstallation).system), recording, adultsOfZonePerM2);
+}
+
 /** Explicit four-state sensitivity experiment; never a production fallback. */
 export function simulateResidentialDhExtractionStartupSensitivity<S extends DhResidentialExtractionSystem>(
   input: ResidentialDhExtractionAnnualInput<S>, declaredInitialState: DhExtractionStartupState
@@ -785,13 +795,21 @@ function extractionDriver(system: DhResidentialExtractionSystem): DhVentilationD
 }
 
 /**
+ * The year of a group that is alone in its zone: the group itself settles the balance of each hour.
  * Summarize advisory RC-network violations once per kind for each Th-D year.
  */
-const runResidentialDh: typeof runResidentialDhUnscoped = (rawInput, boundary, ventilationDriver, recording) =>
-  withInvariantViolationScope(`Th-D annual year, group ${rawInput.system.groupId}`,
-    () => runResidentialDhUnscoped(rawInput, boundary, ventilationDriver, recording));
+function runResidentialDh<S extends DhExtractionStartupState, V extends { pressureMechanical: Mechanical }, R>(
+  ...[rawInput, boundary, ventilationDriver, recording]: Parameters<typeof residentialDhYear<S, V, R>>) {
+  return withInvariantViolationScope(`Th-D annual year, group ${rawInput.system.groupId}`, () => {
+    const year = residentialDhYear(rawInput, boundary, ventilationDriver, recording);
+    let step = year.next();
+    while (step.done !== true) step = year.next(balanceAlone(step.value));
+    return step.value;
+  });
+}
 
-function runResidentialDhUnscoped<S extends DhExtractionStartupState, V extends { pressureMechanical: Mechanical }, R>(
+/** The year of one group, hour by hour. Every hour it asks for the balance of the air of its zone, and goes on with the answer. */
+function* residentialDhYear<S extends DhExtractionStartupState, V extends { pressureMechanical: Mechanical }, R>(
   rawInput: (ResidentialDhStandaloneGasHotWaterAnnualInput | ResidentialDhSharedGasRadiatorAnnualInput | ResidentialDhManualLogComplementaryAnnualInput | ResidentialDhPelletComplementaryAnnualInput | ResidentialDhGasRadiatorAnnualInput | ResidentialDhCommonInput | ResidentialDhPairedJouleTowelAnnualInput | ResidentialDhHeatingOnlyAirWaterHydronicAnnualInput | ResidentialDhSharedHpAnnualInput | ResidentialDhDirectJouleTankCommonInput |
     ResidentialDhThermodynamicWaterHeaterCommonInput | ResidentialDhAirToAirHeating<ResidentialDhCommonInput> |
     ResidentialDhAirToAirHeating<ResidentialDhDirectJouleTankCommonInput> |
@@ -799,7 +817,9 @@ function runResidentialDhUnscoped<S extends DhExtractionStartupState, V extends 
     readonly usage: 'INDIVIDUAL_HOUSE' | 'COLLECTIVE_HOUSING' }; readonly numericalStartupSeeds: readonly S[] },
   boundary: { readonly kind: 'STATIONARY' } | { readonly kind: 'DECLARED_SENSITIVITY'; readonly state: S },
   ventilationDriver: DhVentilationDriver<S, V, R>,
-  recording?: ComfortRecording
+  recording?: ComfortRecording,
+  /** Adults per m² of the whole zone (Eqs. 32 to 36), when it has more groups than this one. */
+  adultsOfZonePerM2?: number
 ) {
   const capturedManualLogInput = 'manualLogHeatingInstallation' in rawInput ? (() => {
     const installation = captureOwnedField<ManualLogComplementaryHeatingInstallation>(rawInput, 'manualLogHeatingInstallation', 'manualLogHeatingInstallation');
@@ -1253,7 +1273,8 @@ function runResidentialDhUnscoped<S extends DhExtractionStartupState, V extends 
   const fanEnsemble = ensembleDeclaration === undefined ? undefined : prepareDhCeilingFanEnsemble(ensembleDeclaration, {
     groupId: group.id, area: group.area, volume: group.volume, airConditioned: coolingContext.effective.isCooled });
   const hasManualShutters = building.envelope.windows.some(bay => bay.pmType !== undefined);
-  const openingGroup = prepareDhBayOpenings(building, input.bayOpenings);
+  const openingGroup = prepareDhBayOpenings(building, input.bayOpenings, comfortProfile === undefined ? undefined
+    : { atSetpoint: usesDhRule(comfortProfile, 'WINDOWS_AT_SETPOINT'), followNight: usesDhRule(comfortProfile, 'WINDOWS_FOLLOW_NIGHT') });
   const needsOperativePredecessor = hasManualShutters || openingGroup !== undefined || fan !== undefined || fanEnsemble !== undefined;
   const resolvedInertia = resolveDhGroupInertia(inertia);
   const groupDaily = resolveGroupDailyInertia(group);
@@ -1283,7 +1304,7 @@ function runResidentialDhUnscoped<S extends DhExtractionStartupState, V extends 
     ? 'ISOLATED_SHARED_HP_HYDRONIC_GROUP' : 'ISOLATED_DIRECT_ELECTRIC_GROUP',
     areaM2: group.area, nbHOccRef: controls.nbHOccRef, hourlyControls: controls.hourlyControls,
     runningMeanC: runningMeanByDay(weather.data.map<number>(row => row.temperature), 0) });
-  const integrator = new ModuleIntegrator(building, weather, undefined, CalculationMode.TH_D, comfortProfile);
+  const integrator = new ModuleIntegrator(building, weather, undefined, CalculationMode.TH_D, comfortProfile, undefined, adultsOfZonePerM2);
   const geometry = prepareInfiltrationGeometry(building, input.windExposure,
     usesDhRule(comfortProfile, 'AIR_BETWEEN_STOREYS') ? 'OWN_HYPOTHESIS:AIR_BETWEEN_STOREYS' : undefined).get(group.id);
   if (!geometry) throw new Error('Annual DH requires its own group infiltration geometry.');
@@ -1300,7 +1321,7 @@ function runResidentialDhUnscoped<S extends DhExtractionStartupState, V extends 
   const transmission = HeatTransferCalculator.calculateExternalHeatTransfer(components);
   const initialMassSource = HeatTransferCalculator.calculateExteriorMassSource(
     wattsPerKelvin(transmission.HTH_k + transmission.HTH_pt), resolvedInertia.Hgmqs);
-  const occupancyDensity = OccupancyCalculator.calculateDensity(zone.usage, zone.area,
+  const occupancyDensity = adultsOfZonePerM2 ?? OccupancyCalculator.calculateDensity(zone.usage, zone.area,
     zone.dwellingInfo.averageDwellingArea, zone.dwellingInfo.numberOfDwellings, zone.groups.length);
   const schedule = new ResidentialSchedule();
 
@@ -1356,12 +1377,9 @@ function runResidentialDhUnscoped<S extends DhExtractionStartupState, V extends 
       waterDraw: getResidentialDhWaterDraw(iteration, coldWaterTemperature, zone.usage),
       heatingAuthorized: authorization.heatingAuthorized };
   };
-  const advance = (forcing: ReturnType<typeof prepareHour> & { openingExchange: DhBayOpeningExchange | undefined }, previous: S,
-    recoveredHeat: DhRecoveredWaterHeat, previousWaterDraw: boolean,
-    additional: { sequential: DhAdditionalInertiaStepInput; annual: DhAdditionalInertiaStepInput },
-    ceilingFanHeat: Watts | undefined, sharedPrevious: SharedHpDhCheckpoint | undefined,
-    directPrevious: DhDirectJouleTankCheckpoint | undefined, cetPrevious: IndirectHpStorageCheckpoint | undefined,
-    heatingOnlyPrevious: HeatingOnlyAirWaterThDFloorPredecessor | undefined, gasPrevious: GasDhHeatingCheckpoint | undefined, sharedGasPrevious: SharedGasDhHeatingCheckpoint & PlantMemory | undefined, standaloneGasPrevious: StandaloneGasDhHotWaterCheckpoint | undefined, pelletPrevious: PelletHeatingCheckpoint | undefined, manualLogPrevious: ManualLogHeatingCheckpoint | undefined, executeFiniteGeneration: boolean) => {
+  type Forcing = ReturnType<typeof prepareHour> & { openingExchange: DhBayOpeningExchange | undefined };
+  /** The first half of an hour: the air that the ventilation moves, and what the balance of the zone needs to know. */
+  const ventilate = (forcing: Forcing, previous: S) => {
     const hour = forcing.iteration + 1;
     const externalAir = createWeatherExternalAirState(forcing.climate);
     const previousAir = createInternalAirState(kelvinToCelsius(previous.air), previous.groupHumidity);
@@ -1372,11 +1390,21 @@ function runResidentialDhUnscoped<S extends DhExtractionStartupState, V extends 
     // including the stationary first-hour trials.
     const comparisonMassFlows = allHypotheses
       ? ventilationDriver.comparisonMassFlows('OWN_HYPOTHESIS:VENT_AIR', ventilation, previousAir) : undefined;
-    const pressure = solveZoneAirflow({ solvePurpose: 'INSTALLED_C_D', zoneId: zone.id, hour, hall: 'fictitious', airInlets,
+    const zoneAir: ZoneAirflowInput = { solvePurpose: 'INSTALLED_C_D', zoneId: zone.id, hour, hall: 'fictitious', airInlets,
       siteAltitude: input.siteAltitude, floorAboveGround: input.floorAboveGround, externalAir,
       windSpeed: metersPerSecond(CVENT_LOCAL_WIND_CORRECTION * forcing.climate.windSpeed),
       groups: [{ geometry, previous: { groupId: group.id, endHour: hour - 1, air: previousAir },
-        mechanical: ventilation.pressureMechanical }] }, comparisonMassFlows);
+        mechanical: ventilation.pressureMechanical }] };
+    return { hour, externalAir, previousAir, ventilation, request: { zone: zoneAir, comparisonMassFlows } satisfies AirBalanceRequest };
+  };
+  /** The second half, from the balance of air on. */
+  const advance = (forcing: Forcing, previous: S,
+    { hour, externalAir, previousAir, ventilation }: ReturnType<typeof ventilate>, { pressure, fromGroups }: AirOfHour,
+    recoveredHeat: DhRecoveredWaterHeat, previousWaterDraw: boolean,
+    additional: { sequential: DhAdditionalInertiaStepInput; annual: DhAdditionalInertiaStepInput },
+    ceilingFanHeat: Watts | undefined, sharedPrevious: SharedHpDhCheckpoint | undefined,
+    directPrevious: DhDirectJouleTankCheckpoint | undefined, cetPrevious: IndirectHpStorageCheckpoint | undefined,
+    heatingOnlyPrevious: HeatingOnlyAirWaterThDFloorPredecessor | undefined, gasPrevious: GasDhHeatingCheckpoint | undefined, sharedGasPrevious: SharedGasDhHeatingCheckpoint & PlantMemory | undefined, standaloneGasPrevious: StandaloneGasDhHotWaterCheckpoint | undefined, pelletPrevious: PelletHeatingCheckpoint | undefined, manualLogPrevious: ManualLogHeatingCheckpoint | undefined, executeFiniteGeneration: boolean) => {
     const flow = pressure.groups[0];
     const inlets = [
       ...ventilationDriver.supplyInlets(ventilation, flow.supplyMassFlow),
@@ -1392,8 +1420,10 @@ function runResidentialDhUnscoped<S extends DhExtractionStartupState, V extends 
       // sensible capacity and Eq829, despite Eq255's dry19°C density convention.
       ...(forcing.openingExchange === undefined ? [] : [{ id: 'manual-bay-opening', path: 'window-airing' as const,
         massFlowKgPerS: forcing.openingExchange.massFlowKgPerS, air: externalAir }]),
+      // Eqs. 130 and 174: air of other groups of the zone, through the Hall.
+      ...(fromGroups ?? []).map(entering => ({ ...entering, path: 'other-groups' as const })),
     ];
-    // Single-group Hall has no physical exchange. Keep the unallocated pressure
+    // The Hall of a single group has no physical exchange. Keep the unallocated pressure
     // root residual visible; never invent a donor or turn it into an inlet.
     let heatCapacityFlow = 0;
     let enteringAirCorrectionW = 0;
@@ -1579,7 +1609,7 @@ function runResidentialDhUnscoped<S extends DhExtractionStartupState, V extends 
       ...(ceilingFanHeat === undefined ? {} : { injectedCeilingFanHeat: ceilingFanHeat }),
       ...(hasManualShutters ? { shutters: { ...forcing.shutterControl, Hges: forcing.Hges } } : {}),
       ...(forcing.openingExchange === undefined ? {} : { bayOpenings: forcing.openingExchange }),
-      airflow: flow, heatCapacityFlow, enteringAirCorrectionW,
+      airflow: flow, ...(fromGroups === undefined ? {} : { fromGroups }), heatCapacityFlow, enteringAirCorrectionW,
       pressureResidualKgPerS: pressure.massBalanceResidual };
   };
   // Prove zero actual first-hour exchange for every physical stationary trial:
@@ -1687,10 +1717,15 @@ function runResidentialDhUnscoped<S extends DhExtractionStartupState, V extends 
     hour: 1, groupId: group.id, meanAirTemperature: state.air,
     drawOccurred: firstForcing.waterDraw, previousDraw: { endHour: 0, occurred: firstForcing.waterDraw },
   }, firstForcing.climate.temperature).recoveredForNextHour;
+  // The trials of the first hour, in which the group is always alone.
+  const tryFirstHour = (state: S, recoveredHeat: DhRecoveredWaterHeat) => {
+    const air = ventilate(firstForcing, state);
+    return advance(firstForcing, state, air, balanceAlone(air.request), recoveredHeat, firstForcing.waterDraw,
+      firstAdditional, firstFanHeat, initialSharedCheckpoint, initialDirectCheckpoint, initialCetCheckpoint, initialHeatingOnlyCheckpoint, initialGasHeatingCheckpoint, initialSharedGasHeatingCheckpoint, initialStandaloneGasHotWaterCheckpoint, initialPelletHeatingCheckpoint, initialManualLogHeatingCheckpoint, false);
+  };
   const startup = boundary.kind === 'STATIONARY'
     ? ventilationDriver.solveStartup(input.numericalStartupSeeds,
-      state => advance(firstForcing, state, initialRecovery(state), firstForcing.waterDraw,
-        firstAdditional, firstFanHeat, initialSharedCheckpoint, initialDirectCheckpoint, initialCetCheckpoint, initialHeatingOnlyCheckpoint, initialGasHeatingCheckpoint, initialSharedGasHeatingCheckpoint, initialStandaloneGasHotWaterCheckpoint, initialPelletHeatingCheckpoint, initialManualLogHeatingCheckpoint, false).state)
+      state => tryFirstHour(state, initialRecovery(state)).state)
     : { state: Object.freeze({ ...boundary.state }), provenance: 'engineering:declared-startup-sensitivity' as const };
   let state = startup.state;
   let recoveredHeat = initialRecovery(state);
@@ -1713,8 +1748,7 @@ function runResidentialDhUnscoped<S extends DhExtractionStartupState, V extends 
     const network = new RCNetwork3Node(inertia.area, resolvedInertia.dailyCapacityPerArea);
     const airC = kelvinToCelsius(state.air);
     const radiantC = network.calculateMeanRadiantTemperature(kelvinToCelsius(state.resolution), airC);
-    const emission = advance(firstForcing, state, recoveredHeat, previousWaterDraw,
-      firstAdditional, firstFanHeat, initialSharedCheckpoint, initialDirectCheckpoint, initialCetCheckpoint, initialHeatingOnlyCheckpoint, initialGasHeatingCheckpoint, initialSharedGasHeatingCheckpoint, initialStandaloneGasHotWaterCheckpoint, initialPelletHeatingCheckpoint, initialManualLogHeatingCheckpoint, false).heating;
+    const emission = tryFirstHour(state, recoveredHeat).heating;
     return celsiusToKelvin(celsius(network.calculateOperativeTemperature(airC, radiantC) - emission.operativeDrift));
   })() : undefined;
   let previousOperative = initialOperative;
@@ -1805,7 +1839,9 @@ function runResidentialDhUnscoped<S extends DhExtractionStartupState, V extends 
         rawComfortTemperature: forcing.control.rawComfortTemperatureKelvin,
         correctedComfortTemperature: kelvin(forcing.control.rawComfortTemperatureKelvin + produced.comfortCorrection) };
     }
-    const result = advance(forcing, state, recoveredHeat, previousWaterDraw, additional,
+    const air = ventilate(forcing, state);
+    const balance: AirOfHour = yield air.request;
+    const result = advance(forcing, state, air, balance, recoveredHeat, previousWaterDraw, additional,
       previousFanHeat, sharedCheckpoint, directCheckpoint, cetCheckpoint, heatingOnlyCheckpoint, gasHeatingCheckpoint, sharedGasHeatingCheckpoint, standaloneGasHotWaterCheckpoint, pelletHeatingCheckpoint, manualLogHeatingCheckpoint, true);
     integrator.commitSolarizedBufferHour(iteration);
     if (ceilingFan !== undefined) {

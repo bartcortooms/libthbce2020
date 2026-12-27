@@ -6,15 +6,15 @@ All five alternatives have the same location, 76 m² SHAB and two synthetic weat
 
 | Change | Bbio, points | DH, °C·h | Imported kWh | Cep and Cep,nr, kWhep/m² | Above raw maximum |
 | --- | ---: | ---: | ---: | ---: | --- |
-| Electric reference | 109.29 | 1,743 | 5,744 | 183.75 | All four |
-| Better insulation, air tightness and glazing | 56.47 | 1,266 | 3,747 | 123.31 | DH, Cep, Cep,nr |
-| Heating-only air/air pump, heat pump tank and new fan | 56.47 | 1,289 | 2,151 | 75.01 | DH, Cep,nr |
-| 5.6 kWp of roof PV | 56.47 | 1,289 | 1,793 | 64.16 | DH, Cep,nr |
-| Side-hung windows, 90% maximum opening | 54.74 | 968 | 1,842 | 62.55 | None |
+| Electric reference | 109.66 | 1,748 | 5,741 | 183.65 | All four |
+| Better insulation, air tightness and glazing | 56.93 | 1,264 | 3,747 | 123.29 | DH, Cep, Cep,nr |
+| Heating-only air/air pump, heat pump tank and new fan | 56.93 | 1,287 | 2,151 | 75.00 | DH, Cep,nr |
+| 5.6 kWp of roof PV | 56.93 | 1,287 | 1,793 | 64.16 | DH, Cep,nr |
+| Side-hung windows, 90% maximum opening | 56.47 | 958 | 1,841 | 62.41 | None |
 
-The windows increase annual imports by about 49 kWh, yet Cep falls. Divide the increase by 76 m². That adds about 0.65 kWh/m² to regulated grid purchases. The uncooled design's conventional cooling addition drops from 4.30 to 2.96 kWh/m². The combined change is about −0.70 kWh/m². Multiplying by the example's primary electricity factor gives about −1.6 kWhep/m². See [energy accounting](energy.md).
+The windows increase annual imports by about 48 kWh, yet Cep falls. Divide the increase by 76 m². That adds about 0.63 kWh/m² to regulated grid purchases. The uncooled design's conventional cooling addition drops from 4.30 to 2.91 kWh/m². The combined change is about −0.76 kWh/m². Multiplying by the example's primary electricity factor gives about −1.7 kWhep/m². See [energy accounting](energy.md).
 
-The final result has only about 0.15 kWhep/m² of Cep,nr headroom. It is an illustration of sensitivity, particularly given the [known discrepancies](validation.md). Quoted products and prices are imaginary. No real-world recommendation follows from this exercise.
+The final result has only about 0.3 kWhep/m² of Cep,nr headroom. It is an illustration of sensitivity, particularly given the [known discrepancies](validation.md). Quoted products and prices are imaginary. No real-world recommendation follows from this exercise.
 
 ## Compare your own designs
 
