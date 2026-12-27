@@ -15,16 +15,16 @@ describe('the gas boilers of a building', () => {
     expect(codes(approximated)).toContain('SHARED_BOILER_READING')
     for (const code of ['OUTDOOR_PLANT', 'HOT_WATER_REPRESENTED']) expect(codes(approximated)).not.toContain(code)
     const { installation, hotWater } = component(declaration, 'boiler')
-    // 93.24 / 1.11 = 84 and 95.46 / 1.11 = 86 (Tableau 116).
+    // 93.24 / 1.11 = 84 and 107.67 / 1.11 = 97 (Tableau 116).
     expect(installation).toMatchObject({ homes: 4, unheatedBufferFactor: 0.8,
-      generator: { kind: 'NATURAL_GAS_BOILER', technology: 'NON_CONDENSING', count: 2, location: 'UNHEATED', nominalPower: 30000, intermediatePower: 9000,
-        nominalEfficiency: { valuePercentPCS: expect.closeTo(84, 10) }, intermediateEfficiency: { valuePercentPCS: expect.closeTo(86, 10) } },
+      generator: { kind: 'NATURAL_GAS_CONDENSING_BOILER', technology: 'CONDENSING', count: 2, location: 'UNHEATED', nominalPower: 30000, intermediatePower: 9000,
+        nominalEfficiency: { valuePercentPCS: expect.closeTo(84, 10) }, intermediateEfficiency: { valuePercentPCS: expect.closeTo(97, 10) } },
       tank: { count: 2, volume: 300, standingLossStatus: 'CERTIFIED', standingLossCoefficient: 1.8, maximumTemperature: 368.15, controller: { baseSensorZone: 3, programming: 'PERMANENT' } },
       hydraulic: { nominalFlowM3PerHour: 0.3, intergroup: { kind: 'SHARED_PIPES', homes: 4, heatedLengthM: 80, heatedLinearUWattsPerMK: 0.2, unheatedLengthM: 10, unheatedLinearUWattsPerMK: 0.25,
         bufferThermalCoefficient: 0.8, pumpControl: 'CONSTANT_SPEED', pumpPowerW: 60 } } })
     expect(installation).not.toHaveProperty('ecsOperatingWaterC')
     expect(hotWater.declaration).toMatchObject({ heatedPipeLength: 8, primaryNetwork: { kind: 'LOOP', homes: 4, heatedLength: 60, outsideLength: 10, bufferThermalCoefficient: 0.8, pumpPowerW: 40 } })
-    expect(declaration.actualEquipment).toMatchObject({ heating: 'GAS_BOILER', domesticHotWater: 'GAS_BOILER_STORAGE' })
+    expect(declaration.actualEquipment).toMatchObject({ heating: 'GAS_CONDENSING', domesticHotWater: 'GAS_BOILER_STORAGE' })
   })
 
   it('give a Cep, and the DH that the study for summer has', async () => {
@@ -35,8 +35,8 @@ describe('the gas boilers of a building', () => {
     near(year.dh.value, (await simulate(compileDeclaration(summer.declaration, climate), { indicators: ['dh'] })).dh.value, 'DH')
   }, 60000)
 
-  it('may condense, or be a single one', () => {
-    const { declaration } = imported(4, { boiler: { Generateur: 0, R_Pint: 107.67, Rdim: 1 } })
+  it('may be a single one', () => {
+    const { declaration } = imported(4, { boiler: { Rdim: 1 } })
     expect(component(declaration, 'boiler').installation.generator).toMatchObject({ kind: 'NATURAL_GAS_CONDENSING_BOILER', technology: 'CONDENSING', count: 1 })
     expect(declaration.actualEquipment.heating).toBe('GAS_CONDENSING')
   })
@@ -54,8 +54,8 @@ describe('the gas boilers of a building', () => {
   })
 
   it('are refused when they are another plant', () => {
-    // A code and an efficiency that disagree, another fuel, hot water alone, cogeneration, an electric element in the tank, and boilers among the heated rooms.
-    for (const given of [{ boiler: { Generateur: 0 } }, { boiler: { R_Pint: 107 } }, { boiler: { Combustible_Gaz: 1 } }, { boiler: { Id_Fou_Gen_1: 3 } }, { boiler: { Is_Cogeneration: 1 } }, { tank: { Type_prod_stockage: 1 } }, { generation: { Pos_Gen: 1 } }]) {
+    // A pellet boiler, which can have a gas code of 0 beside its own code, a boiler that does not condense, another gas, hot water alone, cogeneration, an electric element in the tank, and boilers among the heated rooms.
+    for (const given of [{ boiler: { Generateur: 6, R_Pint: 95 } }, { boiler: { Generateur: 6 } }, { boiler: { R_Pint: 95 } }, { boiler: { Combustible_Gaz: 1 } }, { boiler: { Id_Fou_Gen_1: 3 } }, { boiler: { Is_Cogeneration: 1 } }, { tank: { Type_prod_stockage: 1 } }, { generation: { Pos_Gen: 1 } }]) {
       expect(blockersOf(given), JSON.stringify(given)).toContain('HEATING_SYSTEM')
     }
   })

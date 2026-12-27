@@ -387,8 +387,7 @@ function sharedGasBoilerOf(reading: Reading, names: Names, shared: SharedBoiler,
   const plant = sharedBoilerForYear(reading, names, shared, radiators, hotWater), programme = programmeOf(reading, shared.generation)
   const emitter = emittersOf(reading, { radiators }, names), circuit = plant && circuitOf(reading, pipesOf(records, radiators)!, { ...names, generationId: plant.generationId }, homes / emitters.length)
   if (!plant || !emitter || !circuit || !programme) return undefined
-  const condensing = shared.technology === 'CONDENSING'
-  return { programme, equipment: { heating: condensing ? 'GAS_CONDENSING' : 'GAS_BOILER', domesticHotWater: 'GAS_BOILER_STORAGE' }, services: { HEATING: 'boiler', DOMESTIC_HOT_WATER: 'boiler' },
+  return { programme, equipment: { heating: 'GAS_CONDENSING', domesticHotWater: 'GAS_BOILER_STORAGE' }, services: { HEATING: 'boiler', DOMESTIC_HOT_WATER: 'boiler' },
     described: [describedBoiler],
     start: study => {
       const { location } = study.building, { circuit: hydraulic } = resolveSiteHeatingCircuit(circuit.hydraulic as unknown as SharedPump['hydraulic'], location, location.altitude)

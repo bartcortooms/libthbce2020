@@ -157,7 +157,7 @@ export function heatedByGas(count = 1, { usage = 1, boiler = {}, apart = false, 
 
 /** Two gas boilers of 30 kW that do not condense, for flats of 100 m² with radiators, and two tanks of 300 L. They stand outside the heated volume, in the unheated space with this number, or in none (0). */
 export function sharedGas(count = 4, { crossed = true, space = 7, boiler = {}, tank = {}, generation = {}, pipes = {}, loop = {}, circuit = {} } = {}) {
-  const machine = { Index: 1, Rdim: 2, ...gasBoiler, Generateur: 6, Pn_gen: 30, R_pn: 93.24, Pint: 9, R_Pint: 95.46, ...boiler }
+  const machine = { Index: 1, Rdim: 2, ...gasBoiler, Generateur: 0, Pn_gen: 30, R_pn: 93.24, Pint: 9, R_Pint: 107.67, ...boiler }
   const plant = `<Generation>${leaves({ Index: 7, Id_Bat: 0, Id_Et: space, Pos_Gen: 0, Type_Priorite: 2, Idraccord_Reseau_Gen: 1, Type_Gestion_Chaud_Gen: 2, Theta_Wm_Ecs: 55, ...generation })}<Generateur_Collection></Generateur_Collection>` +
     `<Production_Stockage_ECS_Collection><Production_Stockage>${leaves({ Index: 1, Type_prod_stockage: 0, Id_Fou_Sto: 3, nb_assembl: 2, V_tot: 300, UA_S: 1.8, Valeur_Certifiee_Justifiee_Defaut: 2, Theta_Cons: 55, Theta_Max: 95,
       type_gest_th_base: 0, Statut_Delta_Theta_Base: 2, Delta_Theta_base: 2, hech_base: 0, z_reg_base: 3, ...tank })}<Source_Ballon_Base_Collection><Source_Ballon_Base_Combustion>${leaves(machine)}` +

@@ -1,20 +1,15 @@
 // Gas boilers of a study file that heat the radiators of a whole building and a tank for its hot water, from outside the heated volume (AMB-223).
 import { boilerForSummer, boilerForYear, boilerValues } from './rsee-boiler.js'
-import { file, generationsOf, positive, tankControlOf, type HotWater, type Names, type Reading } from './rsee-equipment.js'
+import { file, generationsOf, tankControlOf, type HotWater, type Names, type Reading } from './rsee-equipment.js'
 import { branchOf, wholeLoopOf } from './rsee-loop.js'
 import type { Records } from './rsee-records.js'
 import type { XmlNode } from './rsee-xml.js'
 
 /** One generation with `count` equal boilers behind its equal tanks. */
-export interface SharedBoiler { readonly generation: XmlNode, readonly record: XmlNode, readonly tank: XmlNode, readonly technology: 'CONDENSING' | 'NON_CONDENSING', readonly count: number }
+export interface SharedBoiler { readonly generation: XmlNode, readonly record: XmlNode, readonly tank: XmlNode, readonly count: number }
 
-/** The efficiency at part load tells whether a gas boiler condenses. Code 0 goes with one that does and code 6 with one that does not (AMB-188, AMB-223). */
-function technologyOf(records: Records, record: XmlNode) {
-  const code = records.number(record, 'Generateur'), percent = records.amount(record, 'R_Pint') ?? 0
-  if (!positive(percent) || records.number(record, 'Valeur_Certifiee_Defaut_R_Pint') === 0) return undefined
-  if (code === 0 && percent > 100) return 'CONDENSING'
-  return code === 6 && percent <= 100 ? 'NON_CONDENSING' : undefined
-}
+/** Only a condensing gas boiler has more than 100 % at part load (AMB-188). Boilers of every fuel share this record, and their gas code can be 0 too (AMB-223). */
+const condenses = (records: Records, record: XmlNode) => records.number(record, 'Generateur') === 0 && records.number(record, 'Valeur_Certifiee_Defaut_R_Pint') !== 0 && (records.amount(record, 'R_Pint') ?? 0) > 100
 
 /** The one generation behind all emitters and taps of the group. The pipes lead to it: the file need not say that it belongs to the building. */
 function generationBehind(records: Records) {
@@ -36,9 +31,9 @@ export function sharedBoilerOf(records: Records): SharedBoiler | undefined {
       records.any(generation, 'Generateur_Collection') || records.any(tank, 'Source_Ballon_Appoint_Collection')) return undefined
   // Id_Fou_Gen_1 4: heating and hot water. Pos_Gen 0: outside the heated volume.
   const expected: readonly [XmlNode, string, number][] = [[generation, 'Pos_Gen', 0], [tank, 'Type_prod_stockage', 0], [tank, 'Id_Fou_Sto', 3], [record, 'Combustible_Gaz', 0], [record, 'Id_Fou_Gen_1', 4]]
-  const count = records.number(record, 'Rdim') ?? 0, technology = technologyOf(records, record)
-  if (!technology || !Number.isInteger(count) || count < 1 || !expected.every(([node, name, value]) => records.number(node, name) === value) || !records.off(record, 'Is_Cogeneration')) return undefined
-  return { generation, record, tank, technology, count }
+  const count = records.number(record, 'Rdim') ?? 0
+  if (!condenses(records, record) || !Number.isInteger(count) || count < 1 || !expected.every(([node, name, value]) => records.number(node, name) === value) || !records.off(record, 'Is_Cogeneration')) return undefined
+  return { generation, record, tank, count }
 }
 
 /**
@@ -86,7 +81,7 @@ interface Circuit { readonly emitter: object, readonly hydraulic: object, /** Of
 
 /** The boilers for the whole year, with their tank, pipes and loop, or undefined after naming what is missing. The pipes in the homes are those of the Th-D study. */
 export function sharedBoilerForYear(reading: Reading, names: Names, shared: SharedBoiler, radiators: XmlNode, hotWater: HotWater) {
-  const { records, mapped, approximated, blockers, sharing } = reading, { generation, record, tank, technology, count } = shared
+  const { records, mapped, approximated, blockers, sharing } = reading, { generation, record, tank, count } = shared
   const values = boilerValues(records, { generation, record }), control = tankControlOf(reading, tank, names.id), factor = factorOf(reading, generation)
   const pipes = sharedPipesOf(reading, radiators, generation), primaryNetwork = loopOf(reading), tanks = records.number(tank, 'nb_assembl')
   if (!values || factor === undefined || pipes === undefined || primaryNetwork === undefined) return void blockers.add('SHARED_BOILER_VALUES')
@@ -109,7 +104,7 @@ export function sharedBoilerForYear(reading: Reading, names: Names, shared: Shar
     // The exchanger in the tank decides how warm the boilers work for it (AMB-221).
     void [_water, _source]
     return { ...year, installation: { ...installation, ...(homes > 1 ? { homes } : {}),
-      generator: { ...installation.generator, count, location: 'UNHEATED', kind: technology === 'CONDENSING' ? 'NATURAL_GAS_CONDENSING_BOILER' : 'NATURAL_GAS_BOILER', technology },
+      generator: { ...installation.generator, count, location: 'UNHEATED', kind: 'NATURAL_GAS_CONDENSING_BOILER', technology: 'CONDENSING' },
       tank: { tankId: plantId + '-tank', count: tanks, volume, maximumTemperature: control.maximumTemperature, standingLossStatus, ...(standingLossCoefficient === undefined ? {} : { standingLossCoefficient }),
         chargeExchanger: { kind: 'SOURCE_CONVENTIONAL_6V', relativeHeight: control.relativeHeight }, controller: control.controller } } }
   } }
