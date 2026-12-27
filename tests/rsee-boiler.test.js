@@ -116,8 +116,15 @@ describe('homes with different taps', () => {
     expect(pipesOf(found).pipeInternalDiameter).toBe(0.012)
   })
 
+  it('keep their own number of homes when the sum is not that of the building (Eq. 1687)', () => {
+    const { declaration, blockers, approximated } = importRseeSummer(replaced(heatedByGas(2, { usage: 2 }), /<nb_lgt_gr_em_e>1</, '<nb_lgt_gr_em_e>2<'))
+    expect(blockers).toEqual([])
+    expect(approximated.map(({ code }) => code)).toContain('HOMES_ON_TAPS')
+    expect(component(declaration, 'boiler').hotWater.emitter).toMatchObject({ kind: 'MEAN_HOME_ECS_EMITTER', groupHomes: 2, groupArea: 100, outlets: [{ homes: 2, areaShare: 0.5 }, { homes: 1, areaShare: 0.5 }] })
+  })
+
   it('need the number of homes of each record', () => {
-    blocked(replaced(heatedByGas(2, { usage: 2 }), /<nb_lgt_gr_em_e>1</, '<nb_lgt_gr_em_e>2<'), 'HOT_WATER_VALUES')
+    blocked(replaced(heatedByGas(2, { usage: 2 }), /<nb_lgt_gr_em_e>1</, '<nb_lgt_gr_em_e>0<'), 'HOT_WATER_VALUES')
     blocked(replaced(heatedByGas(2, { usage: 2 }), /<app_ecs>1</, '<app_ecs>9<'), 'HOT_WATER_VALUES')
   })
 })

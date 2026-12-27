@@ -59,4 +59,4 @@ Seven of these buildings, of five studies, came after the rules were written dow
 
 With the rules for the sun and for windows, 18 of 27 values are within 3 % of their file and 23 within 5 %. As published these are 4 and 9. [Validation](validation.md#summer-comfort) has the details, and [the block of flats](validation.md#a-block-of-flats-predicted-first) with ceiling fans.
 
-Many of these studies helped to find the rules, so the counts for DH show how well the rules describe them and not how well they predict another study. The next new studies can test that: the prediction is made with these rules before their results are read.
+Many of these studies helped to find the rules, so the counts for DH show how well the rules describe them and not how well they predict another study. New studies can test that: the prediction is made with these rules before their results are read. The [first one](validation.md#another-block-of-flats-dh-predicted-with-the-closest-rules) came out 1.2 % above its file, and 6 % below it as published.

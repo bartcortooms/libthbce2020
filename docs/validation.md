@@ -96,6 +96,17 @@ What follows was **found afterwards**, with the results known. No calculation wa
 
 This study is now used to look for causes, so it no longer counts as unseen.
 
+### Another block of flats, DH predicted with the closest rules
+
+This is one block of 63 flats in one zone, without ceiling fans. Its DH was predicted before the value in the file was read, on 27 December 2026. Two files describe the same envelope, so they count as one value.
+
+| Figure | Predicted, ours against the file | Came out | |
+| --- | --- | --- | --- |
+| DH with the [rules closest to official results](official-results.md) | within 5 %, and closer than the published rules | 1.2 % higher | Met |
+| DH as published | about 7 % lower | 6 % lower | |
+
+This is the first value that those rules predict instead of describe. One value does not prove them. The Cep of this study has not been compared, because the import does not read its heat pump yet.
+
 ## Imported study files
 
 [Importing a study](rsee.md#comparing-with-the-results-in-a-file) lets you compare this library with the results stored in a study file, using conventional weather held locally. For ordinary houses without automatic shutters the two are close. Houses with automatic shutters differ more: their files hold no controller settings, so the shutters are imported as manual ones unless the settings are supplied. The import report says for each file whether every input of the Th-B calculation was read, and otherwise what is computed differently and in which direction.

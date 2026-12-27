@@ -50,6 +50,9 @@ describe('hot water of a flat', () => {
     expect(mean().equivalentAdults).toBeCloseTo((1.855 + 2 * 1.65625) / 3, 12)
     const alike = mean({ groupArea: 60, outlets: [1, 2].map(homes => ({ ...outlets[1], homes, areaShare: homes / 3, applianceClass: 'STANDARD_OR_OTHER' })) })
     expect(alike.correctedWeeklyMixed40Litres).toBeCloseTo(flat(60).correctedWeeklyMixed40Litres, 9)
+    // Two flats of 75 m² where the taps count three: the same emitters, so the same water for the building, shared by two (Eqs. 1687–1691).
+    expect(mean({ groupArea: 75, groupHomes: 2 }).correctedWeeklyMixed40Litres).toBeCloseTo((first + others) / 2, 9)
+    expect(() => mean({ groupHomes: 0 })).toThrow()
     for (const wrong of [[], [outlets[0]], [{ ...outlets[0], homes: 0 }, outlets[1]]]) expect(() => mean({ outlets: wrong })).toThrow()
   })
 

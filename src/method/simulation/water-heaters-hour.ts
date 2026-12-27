@@ -98,7 +98,7 @@ function equipmentIssue(heater: OtherWaterHeater, homes: number | undefined, sev
 }
 
 const homesOf = ({ emitter }: ThermodynamicWaterHeaterSystem) => emitter?.kind === 'MEAN_HOME_ECS_EMITTER' && Array.isArray(emitter.outlets)
-  ? emitter.outlets.reduce((sum, item) => sum + item.homes, 0) : undefined;
+  ? emitter.groupHomes ?? emitter.outlets.reduce((sum, item) => sum + item.homes, 0) : undefined;
 
 /** AMB-195: every loop, and whether all of them name the same homes as the taps. */
 function loopsIssue(system: ThermodynamicWaterHeaterSystem): Issue | undefined {
