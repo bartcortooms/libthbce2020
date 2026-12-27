@@ -17,6 +17,7 @@ import type { PreparedDhControlHour } from './dh-hourly-controls.js';
 import type { BbioBayHour } from './bbio-hour.js';
 import type { SolarGainResult } from './module-integrator.js';
 import type { ComfortLedgerRecording } from './ledger/comfort-ledger.js';
+import type { AirFromGroups } from './shared-zone-dh.js';
 
 export interface ComfortRecording {
   /** Retain the detailed internal result graph and DH operands for reference work. */
@@ -151,6 +152,14 @@ export interface ComfortHour extends GroupDhContribution {
   readonly enteringAirConductanceWK: number;
   readonly enteringAirCorrectionW: number;
   readonly pressureResidualKgPerS: number;
+  /** Only in a zone with several groups. The air exchanged with the others through the Hall, for the mean home. */
+  readonly otherGroups?: {
+    /** Positive when the group receives air (Eq. 168), negative when it gives. */
+    readonly massKgPerS: number;
+    /** The air that comes in, when the group receives some. */
+    readonly airC?: number;
+    readonly humidityKgPerKg?: number;
+  };
   /** Electricity and sensation credit apply now. The injected motor heat comes from h−1. */
   readonly fan?: {
     readonly electricityWh: number;
@@ -193,6 +202,7 @@ interface CompletedHour {
   readonly heating: DhSingleEmitterHeatingStepResult;
   readonly moisture: DhMoistureHourResult;
   readonly airflow: ZoneGroupAirflow;
+  readonly fromGroups?: readonly AirFromGroups[];
   readonly heatCapacityFlow: number;
   readonly enteringAirCorrectionW: number;
   readonly pressureResidualKgPerS: number;
@@ -209,6 +219,13 @@ function temperatures(nodes: DhGroupTemperatures, corrected: Kelvin, humidityKgP
     correctedOperativeC: kelvinToCelsius(corrected),
     humidityKgPerKg,
   };
+}
+
+/** Several streams come into a group that is itself the Hall. They are shown as one, with their mean (Eq. 130). */
+function exchangeWithGroups(hallMassFlow: number, entering: readonly AirFromGroups[]): NonNullable<ComfortHour['otherGroups']> {
+  const mass = entering.reduce((sum, { massFlowKgPerS }) => sum + massFlowKgPerS, 0);
+  const mean = (of: (air: AirFromGroups['air']) => number) => entering.reduce((sum, { massFlowKgPerS, air }) => sum + massFlowKgPerS * of(air), 0) / mass;
+  return mass === 0 ? { massKgPerS: hallMassFlow } : { massKgPerS: hallMassFlow, airC: mean(air => air.temperature), humidityKgPerKg: mean(air => air.humidityRatio) };
 }
 
 const NO_BAYS: readonly ComfortBayHour[] = Object.freeze([]);
@@ -345,6 +362,7 @@ export function comfortHour(
     enteringAirConductanceWK: result.heatCapacityFlow,
     enteringAirCorrectionW: result.enteringAirCorrectionW,
     pressureResidualKgPerS: result.pressureResidualKgPerS,
+    ...(result.fromGroups === undefined ? {} : { otherGroups: exchangeWithGroups(airflow.hallMassFlow, result.fromGroups) }),
     ...(fan === undefined ? {} : { fan: {
       electricityWh: fan.electricity,
       comfortCorrectionK: fan.comfortCorrection,

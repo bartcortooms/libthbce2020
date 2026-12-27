@@ -45,6 +45,8 @@ export { explain, explainBalance, explainComfort, type Explanation } from './exp
 export { compare, comfortProfileOf, bbioProfileOf, distancesToMaxima, type Change, type Comparison } from './comparison.js'
 export { exampleBbioParts, simulateBbioParts, type BbioPartDeclaration, type BbioPartsDeclaration, type BbioPartsReport } from './parts.js'
 export { simulateZones, type BuildingMeasure, type ZonesReport } from './zones.js'
+export { simulateGroups, type GroupsOptions, type GroupsReport } from './groups.js'
+export { exampleGroups } from './groups-example.js'
 export { exampleFloorCooling } from './floor-cooling.js'
 export { exampleGroundCooling, exampleGroundSource } from './ground-source.js'
 export { examplePitched, exampleAttic } from './pitched.js'

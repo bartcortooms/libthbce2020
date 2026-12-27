@@ -14,7 +14,8 @@ import type { DhInstalledDeclaredCoolingOnlyService, DhInstalledReversibleAirToA
 import { compileInstallationGraph, placeInstallationDh, placeInstallationThC, readHouseSection, requirePlainInstallationData,
   type CompiledDh, type CompiledThC, type InstallationGraphStage } from '../composition/compose-residential.js';
 import { convertResidentialCarrierCep, type CarrierCepConversion, type ResidentialFuelAnnualEnergy } from '../indicators/cep/residential-carrier-cep.js';
-import { simulateResidentialDhInstallation, type ResidentialDhInstallationInput } from '../simulation/annual-dh.js';
+import type { DhYear, GroupInZone } from '../simulation/shared-zone-dh.js';
+import { groupDhYear, simulateResidentialDhInstallation, type ResidentialDhInstallationInput } from '../simulation/annual-dh.js';
 import { simulateResidentialThC, type ResidentialThCAnnualInput } from '../simulation/annual-thc.js';
 import { UsageType, type Building } from '../core/building/types.js';
 import { hasVenetianControl } from '../core/solar/shutter-support.js';
@@ -534,11 +535,21 @@ export function prepareEvaluation(request: ResidentialComposedEvaluationRequest)
   return { getBuilding, getHome, stages, bbio, dh, thc };
 }
 
+type DhYearResult = ReturnType<typeof simulateResidentialDhInstallation>;
+/** One group among the others of its zone: the years of all of them run together, hour by hour. */
+export interface GroupOfZone {
+  /** Adults per m² of the whole zone (Eqs. 32 to 36). */
+  readonly adultsPerM2: number;
+  readonly run: (year: DhYear<DhYearResult>, within: GroupInZone<DhYearResult>['within']) => Promise<DhYearResult>;
+}
+
 export interface Observations {
   diagnostics: SimulationDiagnostics;
   bbio: Pick<SimulationConfig, 'onHour' | 'observeBays' | 'ledger'>;
   dh?: ComfortRecording;
   thc?: EnergyTrace;
+  /** There when the zone has other groups, whose years run beside this one. */
+  groupOfZone?: GroupOfZone;
   /** Bbio and DH, each as soon as its year is complete and while the next one is still to come. */
   onOutcome?: (which: 'bbio' | 'dh', result: ReturnType<typeof residentialEvaluationDraft>) => void;
 }
@@ -572,14 +583,16 @@ export async function evaluateComposedResidential(request: ResidentialComposedEv
   const yearReached = { dh: false, thc: false };
   const enterYear = <T>(mode: keyof typeof yearReached, prepare: () => T): T => { yearReached[mode] = true; return prepare(); };
   let dhOutcome: ResidentialOutcome<ResidentialDhValue> | undefined;
-  if (request.requestedIndicators.includes('DH') || needsCepDependencies) dhOutcome = await outcome<ResidentialDhValue>(() => {
+  if (request.requestedIndicators.includes('DH') || needsCepDependencies) dhOutcome = await outcome<ResidentialDhValue>(async () => {
     const { graph, declarations, equipment, building } = required(plan.dh);
     const year = enterYear('dh', () => preparedWeather(request, weather, 'dh'));
     requireInput('coldWaterTemperatureSource' in year && year.coldWaterTemperatureSource === 'EXPLICIT_HOURLY',
       'WEATHER_MISMATCH', ['weather.dh.coldWaterTemperatureSource'], 'DH requires explicit hourly cold-water temperatures.');
     // Engine-boundary cast: the compiled declarations are the placed component and house declarations.
-    const value = diagnostics.run(() => simulateResidentialDhInstallation({ ...globalThis.structuredClone(declarations), building, weather: year } as
-      ResidentialDhInstallationInput, observations.dh));
+    const input = { ...globalThis.structuredClone(declarations), building, weather: year } as ResidentialDhInstallationInput;
+    const { groupOfZone, dh: recording } = observations;
+    const value = groupOfZone === undefined ? diagnostics.run(() => simulateResidentialDhInstallation(input, recording))
+      : await groupOfZone.run(groupDhYear(input, recording, groupOfZone.adultsPerM2), body => diagnostics.run(body));
     const parts = residentialDhValueParts(value, equipment, year);
     // REQ-078. Include the fan declaration used for DH.
     const fan = graph.peers.CEILING_FANS;
