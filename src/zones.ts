@@ -171,9 +171,11 @@ function apartWh(one: ZoneOnPlantHour, other: ZoneOnPlantHour, beside: ZoneOnPla
   const between = (of: (hour: ZoneOnPlantHour) => number) => Math.abs(of(one) - of(other))
   const kelvins = Math.max(between(hour => hour.circuit.departureC), between(hour => hour.circuit.returnC), between(hour => hour.networkMeanC), between(hour => hour.designMeanC))
   const switched = one.relaunch !== other.relaunch || one.heatingAuthorized !== other.heatingAuthorized
+  // A boiler that is ready to heat uses gas even when nobody asks for heat, so a switch counts for all that it gives in the hour.
+  if (switched) return heatWh + Math.max(one.hotWaterWh, other.hotWaterWh) + (beside?.hotWaterWh ?? 0)
   // The circuits are a part of the heat asked, and the taps of the hot water.
   return Math.max(between(hour => hour.heatingWh), between(hour => hour.circuit.askedWh)) + Math.max(between(hour => hour.hotWaterWh), between(hour => hour.drawnWh))
-    + heatWh * (switched ? 1 : Math.min(1, 0.01 * kelvins))
+    + heatWh * Math.min(1, 0.01 * kelvins)
 }
 /** The same for a year. In DH an hour in which the other zone heats does not count: more heat among its rooms only replaces that of its radiators. */
 const yearApartWh = (mode: Mode, one: Told, other: Told, beside: Told): number => one[mode].reduce((sum, hour, i) => {
