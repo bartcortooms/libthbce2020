@@ -223,7 +223,7 @@ The options are those of `importRsee`, and `permitDepositDate` for a file which 
 | Heat pump | Kept: the measured points and their status, or the declared or default pivot (§8.23.3), operating limits, compressor and auxiliaries |
 | Radiators and their circuit | Kept: share of the floor, variation, water law, flow, pump, pipes. In a row every home has its own, and they are equal. A pump of variable speed in a circuit of constant flow counts as one of constant speed, as the note above Eq. 862 says |
 | Gas boiler | Kept as for [DH](#import-what-summer-comfort-depends-on): powers, efficiencies, loss at rest and auxiliaries. It follows the temperature of its radiators. Refused: an electric emitter beside the radiators, a constant boiler temperature |
-| Circuit of the radiators of all homes in one record | Divided by the number of homes, for a gas boiler ([AMB-192](choices-equipment.md)) |
+| Circuit of the radiators of all homes in one record | Divided by the number of homes ([AMB-192](choices-equipment.md) for a gas boiler, [AMB-199](choices-equipment.md) for a heat pump). So is the power of one electric emitter which all homes have beside the radiators of their heat pumps |
 | Emitter class for the start-up of the heat pump | As entered: 2 for radiators, or 3, the default of a water circuit (Tableau 216, [AMB-178](choices-equipment.md)) |
 | Electric emitter | Kept for one house, with its own generator. In a row it is refused. When the file attaches that generator to another building, the house gets one with the same power |
 | Electric heaters without a heat pump for the heating | Kept: variation, power and presence detection in each room (AMB-183). Heaters of different kinds in one home are refused |
