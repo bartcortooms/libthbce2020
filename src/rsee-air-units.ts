@@ -10,7 +10,7 @@ import {
   auxiliariesOf, compressorIn, emissionOf, file, generationOf, positive, programmeOf, spatialClasses, tables, tanksOf, temporalControlOf,
   type HotWater, type Installed, type Names, type Reading, type SummerStudy
 } from './rsee-equipment.js'
-import { connectedAlike, powerOf, startOf, waterHeatersOf, waterWords } from './rsee-heaters.js'
+import { powerOf, startOf, waterHeatersOf, waterWords } from './rsee-heaters.js'
 import { meanHome } from './method/authoring/mean-home.js'
 import { AIR_AIR_COOLING_MATRIX } from './method/core/generation/air-to-air-cooling.js'
 import { AIR_AIR_HEATING_MATRIX } from './method/core/generation/air-to-air-heat-pump.js'
@@ -138,7 +138,6 @@ export function airUnitsOf(reading: Reading, names: Names, hotWater: HotWater): 
   if (!plant) return void blockers.add('HEATING_SYSTEM')
   const generator = machineOf(reading, plant.machine, names), water = waterHeatersOf(reading, plant.water, names, hotWater)
   const programme = programmeOf(reading, plant.generation), cooling = coolingProgrammeOf(reading, plant.generation)
-  if (!connectedAlike(reading.records, plant.generation, plant.water)) return void blockers.add('HEATING_PROGRAMME')
   if (!generator || !water || !programme || !cooling) return undefined
   mapped.add('AIR_UNITS')
   approximated.add('AIR_UNIT_ROOMS')

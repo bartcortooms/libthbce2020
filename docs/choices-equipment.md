@@ -91,7 +91,7 @@ Th-B calculates [bioclimatic needs](bbio.md), Th-C follows the energy consumed b
   - *The mean home* has these sums divided by the number of homes. A declaration gives `tanksPerHome` for each sort: 6/9 in that case.
   - *Refused:* a number of tanks that is not whole, taps on no water heater or on two, and the default length of the pipes with several sorts. Six tanks of which three serve two homes and three serve one are not equal in use. The text has no such case within one generation: declare them as two sorts.
   - *A study file* says which taps hang on which generation, through the pipes between groups. `importRseeSummer` and `importRseeEnergy` need that link for every record of taps, unless there is one sort with one tank for each home. For DH the represented machine is made stronger when a tank serves more than one home, so that it still holds 55 °C.
-  - *Extracted air* as the source is refused here. Eq. 1453 (p. 929) divides the air over equal machines of one tank only (Table 243, p. 914), and Eq. 1407 (p. 919) lets it come from several groups. No page says how two different machines share one extraction: all the air for each, or a part by their number, their nominal power or the homes that they serve. If each had all the air, they could take the same heat twice. The question stays open.
+  - *Extracted air* as the source is possible too. AMB-213 says how the machines share it.
   - *Doubt: small* for the sums. Medium for more homes than tanks, because Table 290 describes the number for solar tanks with a backup only, and other sheets use the same factor (p. 1190).
 - **AMB-195 · Hot water loop with a pump** (§9.8.3.2, Table 280 and Eqs. 1740–1752, pp. 1074–1082, and §9.14, Eq. 1951, p. 1159). In a building with shared tanks the hot water can go round in a loop between the tanks and the homes, day and night. Heat pump water heaters can have one.
   - *The losses.* Water leaves at the temperature of the pipes in the homes (53 °C) and comes back 5 K colder. The loop loses heat at the mean of the two, inside to 20 °C and outside to a mix of 20 °C and the outdoor air by the factor b. These losses come on top of the demand of the homes (Eq. 1752).
@@ -219,6 +219,24 @@ A [heat pump water heater that takes its heat from the extracted ventilation air
   - *Doubt: high.* The equations are clear, but probably not meant so. In the example the Cep is 151.0, and would be 150.8 with the other reading. With 10 °C instead of 2 °C as the lowest temperature it is 158.2, and would be 150.7.
 - **AMB-175 · One fan** (§8.26.3.4.2, Eqs. 1442 and 1443, p. 926, and Eqs. 641–646, pp. 407 and 408). The fan of the ventilation moves the air of the machine too. Its electricity counts once, with the ventilation. `Pvent_gaine` is only what a machine adds to that, so it is zero for `NON_DUCTED`. If the machine makes the ventilation fan work harder, enter that power in `ventilation.fans`. A machine with fan power of its own is refused. *Doubt: small.*
 - **AMB-176 · Values at the flow of the house** (pp. 1454–1455). The heat, the COP and the loss of the tank depend on the flow of the test. They are to be interpolated between the tests to the mean flow of the project. The library does not see the tests, so the values that are entered must be those already.
+- **AMB-213 · Several water heaters on one ventilation unit** (§8.26, Eq. 1453, p. 929, Tables on pp. 914, 916 and 918, Eq. 654, p. 408, and Eq. 1407, p. 919). Each machine gets an equal part of the air of the unit that feeds it. So `Rdim` in Eq. 1453 counts every machine that uses the air of that unit, whatever its sort.
+  - *The text does not decide it.* Eq. 1453 divides the air by `Rdim`, the « nombre de machines identiques dans le même mode » (p. 916), and that is a number within one generator. It says nothing of two generators on one unit.
+  - *Why equal parts.* The air to divide is that « irrigant la source amont des machines » (p. 914), and the result is that « d'une machine » (p. 918). Two generators with one machine then give what one generator with two machines gives. With one machine for each home, it is also close to the air of each home.
+  - *The tanks.* `nb_assembl` (p. 1153) is a second number of equal machines, which Eq. 1453 does not name. Two tanks with one machine each count as two machines, on the same ground.
+  - *Which air.* The air is that of one ventilation unit, the index `s` of Eqs. 654 and 1407. A unit that feeds no water heater does not count. We are fairly sure of this. A machine beside several units takes the flow, the ducts and the fan of its own unit (`ownUnit`), while the rooms have the mean of all (AMB-189).
+  - *Other readings.* Read to the letter, each generator gets all the air, and the same air gives its heat twice. A division by nominal power has a model in Eq. 1402 (p. 919), but that equation divides loads and auxiliaries, not air. The homes on each machine, or an order of priority, are possible too.
+  - *How much it matters.* We tried three readings on four invented flats with three machines, in the teaching climate. The table gives their Cep. DH does not move by more than 0.1 °C·h.
+
+    | Machines, and lowest temperature of the air behind them | Equal parts | By nominal power | All the air for each |
+    | --- | --- | --- | --- |
+    | Equal power, 3 °C | 86.6 | 86.6 | 85.5 |
+    | One twice as strong as the others, 3 °C | 89.8 | 89.1 | 85.6 |
+    | Equal power, 8 °C | 93.3 | 93.3 | 85.5 |
+    | One twice as strong as the others, 8 °C | 99.5 | 99.3 | 85.9 |
+
+    The first two readings stay within 1 %. The third is lower, by 14 % in the last row. The difference is large because the electricity stays whole when the air limits the heat (AMB-174).
+  - *A study file* gets the note `EXTRACTED_AIR_SHARED`, except with one equal machine for each home on the only unit.
+  - *Doubt: high.*
 
 ## Solar water heater
 

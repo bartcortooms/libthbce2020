@@ -88,7 +88,8 @@ export interface Reading { readonly records: Records, readonly mapped: Lines, re
   /** Homes described together, and the mean floor area of one. */
   readonly homes: number, readonly shab: number, readonly flats: boolean }
 
-const isFlats = ({ report }: RseeImport) => report.building.usage === 2
+/** @internal */
+export const isFlats = ({ report }: RseeImport) => report.building.usage === 2
 
 /** @internal Why only the Bbio of this building can be calculated: it has two zones, or a zone with several groups. Undefined for one group. */
 export function dividedInto({ declaration }: RseeImport): readonly RseeSummerNote[] | undefined {

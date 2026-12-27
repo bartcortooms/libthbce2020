@@ -630,16 +630,17 @@ function importGroup(group: XmlNode, groupId: string, zoneId: string, context: Z
     ' m³/(h·m²), conventional hygiene airflow ' + hygieneFlow + ' m³/h, opening height ' + httf + ' m, zone height ' + zoneHeight + ' m.')
   // With one group, its area is that of the building.
   const reference = label ? { regulatoryReferenceSurface: { value: shab, basis: 'SHAB', provenance: { source: origin, sourceField: 'Groupe/SHAB' } } } : {}
-  return { q4, airing, hygieneFlow, cooled: choiceOf(ledger, group, 'Is_Climatise', [0, 1]) === 1,
-    // A group alone has no Hall to be.
-    isHall: several && choiceOf(ledger, group, 'Is_Hall', [0, 1]) === 1,
+  // A group alone has no Hall to be.
+  const isHall = several && choiceOf(ledger, group, 'Is_Hall', [0, 1]) === 1
+  return { q4, airing, hygieneFlow, isHall, cooled: choiceOf(ledger, group, 'Is_Climatise', [0, 1]) === 1,
     group: {
       id: groupId, name: homes ? 'Heated dwellings' : 'Heated dwelling', zoneId, area: shab, ...reference, volume, inertiaClass,
       // The conventional dwelling setpoints of Th-B, as the compact declarations author them.
       heatingSetpoint: 19, coolingSetpoint: 26, ...(airing === undefined ? {} : { surventilationTraversant: airing }),
       ...(inertiaClass === 0 ? { customInertia: { Amq_surf: number(inertia!, 'Amq_surf', 'Inertie'), Cmq_surf: number(inertia!, 'Cmq_surf', 'Inertie') } } : {}),
       openingStackHeight: { kind: 'OFFICIAL_INPUT_FILE', enteredHttf: httf },
-      residentialBbioVentilationSystems: [{ systemId: (several ? groupId : id) + '-conventional', groupId, hygieneFlow }]
+      // The Hall has its conventional ventilation in the declaration of the shared air.
+      ...(isHall ? {} : { residentialBbioVentilationSystems: [{ systemId: (several ? groupId : id) + '-conventional', groupId, hygieneFlow }] })
     } }
 }
 type ImportedGroup = ReturnType<typeof importGroup>
@@ -705,12 +706,7 @@ function importZone(zone: XmlNode, nodes: readonly XmlNode[], context: ZoneConte
       id: zoneId, name: dwellings > 1 ? 'Dwellings' : 'Dwelling', usage: flats ? 2 : 1, isHeated: true, isCooled: groups.some(({ cooled }) => cooled), effectiveQ4PaSurf: q4,
       infiltrationGeometry: { hZone: zoneHeight, pressureHeightBand, winterTraversant },
       dwellingInfo: flats ? createStandardCollectiveDwellingInfo(squareMeters(shab), dwellings) : { numberOfDwellings: dwellings, averageDwellingArea: shab / dwellings },
-      groups: groups.map(({ group, isHall }) => {
-        if (!isHall) return group
-        // The Hall has its conventional ventilation in the declaration of the shared air.
-        const { residentialBbioVentilationSystems: _own, ...hall } = group
-        return hall
-      })
+      groups: groups.map(({ group }) => group)
     } }
 }
 

@@ -26,7 +26,7 @@ import { airUnitsOf } from './rsee-air-units.js'
 import { boilerForYear, boilerOf, type Boiler, type SummerBoiler } from './rsee-boiler.js'
 import { heatersAndWaterOf, powerOf } from './rsee-heaters.js'
 import { hasStove, stoveAndWaterOf } from './rsee-stove.js'
-import { dividedInto, importRseeSummer, labelOf, type RseeSummerCode, type RseeSummerImport, type RseeSummerNote, type Sharing } from './rsee-summer.js'
+import { dividedInto, importRseeSummer, isFlats, labelOf, type RseeSummerCode, type RseeSummerImport, type RseeSummerNote, type Sharing } from './rsee-summer.js'
 import type { StudyDeclaration } from './house.js'
 import type { SharedAirWaterHeatPumpComponent } from './method/composition/installation-graph.js'
 import { isPermitDate, residentialEdition, uses2026Envelope } from './method/core/regulatory/residential-edition.js'
@@ -427,7 +427,8 @@ export const permitOf = (ledger: Ledger, simulation: XmlNode, given?: string) =>
 /** @internal What a study with its real installation adds to that of Th-D, for one zone. */
 export function energyBeside(summer: RseeSummerImport, { records, zones, sharing }: EnergyPlace, { written, given }: ReturnType<typeof permitOf>): RseeEnergyImport {
   const mapped = new Lines(), approximated = new Lines(), blockers = new Lines()
-  const reading: Reading = { records, mapped, approximated, blockers, homes: summer.envelope.report.building.dwellings, ...(sharing ? { sharing } : {}) }
+  const reading: Reading = { records, mapped, approximated, blockers, homes: summer.envelope.report.building.dwellings, flats: isFlats(summer.envelope),
+    area: summer.envelope.declaration.building.zones[0]!.groups[0]!.area, ...(sharing ? { sharing } : {}) }
   const permit = editionOf(written, given, blockers)
   surroundings(reading)
   const study = summer.declaration as unknown as SummerStudy | undefined
