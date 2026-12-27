@@ -3,7 +3,7 @@
  * @source ✅ Annexe III §8.4.2 Tableau90 and §8.4.3 Eqs839–841.
  */
 export interface ResidentialThCSeasonalNetworkConnections {
-  /** All generations serving this one group, including ECS-only generations, share this choice. */
+  /** The connection of the generations that heat or cool the group. That of a generation which only heats water has no effect (AMB-214). */
   readonly kind: 'UNIFORM';
   /** Tableau90 id_raccord_reseau: 0 with isolation, 1 permanent. No conventional value is printed. */
   readonly connection: 'ISOLATABLE' | 'PERMANENT';
