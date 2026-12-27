@@ -37,8 +37,8 @@ function check(condition: unknown, path: string, message: string): asserts condi
   if (!condition) throw new HouseInputError([{ code: 'INVALID_DECLARATION', path, message }])
 }
 
-/** Every generation of an installation, with the kind of the component that has it. */
-function generationsOf({ installation }: StudyDeclaration): ReadonlyMap<string, string> {
+/** @internal Every generation of an installation, with the kind of the component that has it. */
+export function generationsOf({ installation }: StudyDeclaration): ReadonlyMap<string, string> {
   const found = new Map<string, string>()
   const visit = (value: unknown, kind: string) => {
     if (value === null || typeof value !== 'object') return
@@ -55,7 +55,8 @@ const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
 const crossed = ({ building }: StudyDeclaration) => building.zones[0]!.infiltrationGeometry?.winterTraversant === true
 const flatsOf = ({ building }: StudyDeclaration) => building.zones[0]!.dwellingInfo!.numberOfDwellings
 const areaOf = ({ building }: StudyDeclaration) => building.zones[0]!.groups[0]!.area as number
-const usesOf = ({ installation }: StudyDeclaration) => (installation.house as { thc?: { installedUses?: { lifts?: unknown, carParks?: unknown }, seasonalNetworkConnections?: { connection?: string } } }).thc
+/** @internal What a study uses beside its rooms and water, for its consumption. */
+export const usesOf = ({ installation }: StudyDeclaration) => (installation.house as { thc?: { installedUses?: { lifts?: unknown, carParks?: unknown }, seasonalNetworkConnections?: { connection?: string } } }).thc
 
 const BOILER = 'NATURAL_GAS_CONDENSING_COMBI_BOILER'
 const PUMP = 'SHARED_AIR_WATER_HEAT_PUMP'
@@ -157,7 +158,7 @@ function declarationsOf(studies: readonly Study[]): readonly [StudyDeclaration, 
   return [first, second]
 }
 
-const days = Array.from({ length: 365 }, (_, day) => day)
+const days = Array.from({ length: 365 }, (_, day) => day), isIn = (season: readonly boolean[]) => (day: number) => season[day] === true
 
 /** The panels of a zone beside the electricity that the other uses in each hour, or nothing (AMB-224). */
 type PanelsOf = (i: number, uses: readonly number[]) => { readonly panels?: ZoneOnPanels }
@@ -170,7 +171,7 @@ async function yearsBeside(studies: readonly Study[], options: SimulationOptions
   const uses: (readonly number[])[] = studies.map(() => [])
   const year = async (i: number, asked: SimulationOptions) => {
     const beside = panels(i, uses[1 - i]!)
-    const report = await simulateBeside(studies[i]!, asked, { ...(seasons && { season: { others: seasons[1 - i]!, own: [] } }), ...beside })
+    const report = await simulateBeside(studies[i]!, asked, { ...(seasons && { season: { others: isIn(seasons[1 - i]!), own: [] } }), ...beside })
     uses[i] = beside.panels?.own ?? []
     return report
   }
@@ -190,7 +191,7 @@ async function ownSeasons(studies: readonly Study[], panels: PanelsOf): Promise<
     for (const [i, study] of studies.entries()) {
       const others = own[1 - i]!, together = days.map(day => own[i]![day] === true || others[day] === true)
       if (heated[i]!.length && same(together, heated[i])) continue
-      const season: SharedGenerationSeason = { others, own: [] }, { finalEnergy } = await simulateBeside(study, { indicators: ['finalEnergy'] }, { season, ...panels(i, []) })
+      const season: SharedGenerationSeason = { others: isIn(others), own: [] }, { finalEnergy } = await simulateBeside(study, { indicators: ['finalEnergy'] }, { season, ...panels(i, []) })
       // The refusal comes back with the full run.
       if (finalEnergy?.status !== 'computed') return undefined
       own[i] = season.own
@@ -263,7 +264,7 @@ async function yearsOnPlant(studies: readonly Study[], declarations: readonly St
   const { indicators, onProgress } = options, modes = MODES.filter(mode => mode === 'dh' ? needsComfort(indicators) : needsYear(indicators))
   const besideOther = (i: number) => {
     const plant = (mode: Mode): ZoneOnPlant => ({ homes: homes[i]!, homesTogether: homes[0]! + homes[1]!, areaShare: areas[i]! / (areas[0]! + areas[1]!), other: told[1 - i]![mode], own: [] })
-    return { ...(season && { season: { others: told[1 - i]!.season, own: [] } }), plant: { dh: plant('dh'), thc: plant('thc') }, ...panels(i, told[1 - i]!.uses) } satisfies OtherZone
+    return { ...(season && { season: { others: isIn(told[1 - i]!.season), own: [] } }), plant: { dh: plant('dh'), thc: plant('thc') }, ...panels(i, told[1 - i]!.uses) } satisfies OtherZone
   }
   const reportBoth = async () => {
     for (const [i, study] of studies.entries()) zones[i] = await simulateBeside(study, options, besideOther(i))
@@ -285,8 +286,8 @@ async function yearsOnPlant(studies: readonly Study[], declarations: readonly St
   throw new Error('The two zones on one plant do not settle: each year of one zone changes that of the other.')
 }
 
-/** Amounts of the zones over the area of the building (Annexe III Eqs. 2377, 2414 and 2415): the mean of the values per m², by area. */
-function together<Unit extends string>(measures: readonly (Measure<unknown, Unit> | undefined)[], parts: readonly number[]): BuildingMeasure<Unit> | undefined {
+/** @internal Amounts of the zones over the area of the building (Annexe III Eqs. 2377, 2414 and 2415): the mean of the values per m², by area. */
+export function together<Unit extends string>(measures: readonly (Measure<unknown, Unit> | undefined)[], parts: readonly number[]): BuildingMeasure<Unit> | undefined {
   const refused = measures.find(item => item !== undefined && item.status !== 'computed')
   if (refused) return refused as Exclude<Measure<unknown, Unit>, { status: 'computed' }>
   let value = 0, unit: Unit | undefined
@@ -299,7 +300,8 @@ function together<Unit extends string>(measures: readonly (Measure<unknown, Unit
 }
 
 const needsComfort = (indicators: readonly Indicator[] | undefined) => indicators === undefined || ['dh', 'cep', 'cepNr'].some(key => indicators.includes(key as Indicator))
-const needsYear = (indicators: readonly Indicator[] | undefined) => indicators === undefined || ['finalEnergy', 'cep', 'cepNr'].some(key => indicators.includes(key as Indicator))
+/** @internal Whether the year of consumption is needed. */
+export const needsYear = (indicators: readonly Indicator[] | undefined) => indicators === undefined || ['finalEnergy', 'cep', 'cepNr'].some(key => indicators.includes(key as Indicator))
 
 /**
  * Calculate a building of flats in two zones, each with its equipment, from one study for each zone. Nothing in the method lets heat or air

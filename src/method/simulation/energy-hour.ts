@@ -1,5 +1,6 @@
 import type { ZoneOnPlant } from '../core/thermal-model/zones-on-one-plant.js';
 import type { ZoneOnPanels } from './photovoltaic-self-consumption.js';
+import type { ExchangeWithGroups } from './shared-zone-dh.js';
 import type { SharedGenerationSeason } from './thc-hourly-controls.js';
 import type { HotWaterLoopHour } from '../core/thermal-model/hot-water-loop.js';
 import type { SharedHeatingPipesHour } from '../core/thermal-model/shared-heating-pipes.js';
@@ -83,6 +84,8 @@ export interface EnergyHour {
   /** Calendar month from 1 to 12. */
   readonly month: number;
   readonly outdoorC: number;
+  /** Only in a zone with several groups: air from the others (AMB-233), as in the hours of DH. */
+  readonly otherGroups?: ExchangeWithGroups;
   readonly end: {
     readonly airC: number;
     /** Fictive θs resolution node of the thermal network. */
@@ -152,15 +155,24 @@ export interface EnergyHour {
   };
 }
 
-export interface EnergyTrace {
+/** The number of flats of a zone and their mean area. */
+export interface FlatsOfZone { readonly numberOfDwellings: number; readonly averageDwellingArea: number }
+/** What a Th-C year shares with those of other zones or groups. */
+export interface BesideInYear {
+  /** The generation of the electric heaters also heats another zone (AMB-206) or another group of this one (AMB-233). */
+  readonly sharedSeason?: SharedGenerationSeason;
+  /** AMB-220: the boiler also serves another zone. */
+  readonly plant?: ZoneOnPlant;
+  /** Adults per m² of the whole zone (Eqs. 32 to 36), when it has more groups than this one. */
+  readonly adultsOfZonePerM2?: number;
+}
+export interface EnergyTrace extends BesideInYear {
   /** Retain the full device ledgers in the internal annual result. */
   readonly retainHourly: boolean;
   /** Synchronous callback, independent of full ledger retention. */
   readonly onHour?: (row: EnergyHour) => void;
-  /** AMB-206: the generation of the electric heaters also heats another zone. */
-  readonly sharedSeason?: SharedGenerationSeason;
-  /** AMB-220: the boiler also serves another zone. */
-  readonly plant?: ZoneOnPlant;
+  /** The flats of the whole zone, when it has more groups than this one: a lift serves the zone (Eq. 2309). */
+  readonly flatsOfZone?: FlatsOfZone;
   /** AMB-224: the panels of the building also serve another zone. */
   readonly panels?: ZoneOnPanels;
 }
@@ -262,6 +274,7 @@ export function recordEnergyHour(
   heating: { readonly correctedHeatingSetpoint: Kelvin },
   executedStorage?: ExecutedStorage,
   airWater?: AirWaterHeatingHour,
+  otherGroups?: ExchangeWithGroups,
 ): void {
   if (trace === undefined || trace.retainHourly) hourly.push(row);
   const onHour = trace?.onHour;
@@ -273,6 +286,7 @@ export function recordEnergyHour(
     hour: row.endHour - 1,
     month: row.month,
     outdoorC,
+    ...(otherGroups === undefined ? {} : { otherGroups }),
     end: {
       airC: kelvinToCelsius(row.thermal.air),
       surfaceC: kelvinToCelsius(row.thermal.resolution),

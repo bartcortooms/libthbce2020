@@ -6,7 +6,8 @@ import { prepareSharedHpJouleHeatingBackup, calculateSharedHpJouleHeatingBackupH
 import { assessBuildingPhotovoltaicInstallation, type BuildingPhotovoltaicInstallation } from '../core/generation/photovoltaic-field.js';
 import { prepareStandaloneGasHotWater, standaloneGasHotWaterHour, standaloneGasGenerationAmbient, requireStandaloneGasHotWaterCheckpoint,
   type StandaloneGasHotWaterInstallation, type StandaloneGasHotWaterCheckpoint } from './standalone-gas-hot-water.js';
-import { besideInHour, type ZoneOnPlant } from '../core/thermal-model/zones-on-one-plant.js';
+import { besideInHour } from '../core/thermal-model/zones-on-one-plant.js';
+import type { BesideInYear } from './energy-hour.js';
 import { prepareSharedGasRadiatorHeating, sharedGasGenerationAmbient, advanceSharedGasRadiatorGeneration, requireSharedGasHeatingCheckpoint, serviceOfBoiler, zoneOnPlantHour, type PlantMemory, type SharedGasRadiatorHeatingInstallation, type SharedGasHeatingCheckpoint } from './shared-gas-radiator-heating.js';
 import { captureSolarizedBufferData, SolarizedBufferInputError } from '../core/building/solarized-buffer.js';
 import type { SolarizedBufferState } from '../core/building/solarized-buffer.js';
@@ -30,7 +31,8 @@ import { calculateDhSingleFlowExtractionHour, type DhSingleFlowExtractionSystem 
 import { blowsAirIn, calculateBlowingHour, isInstalledVentilation, requirePreviousSupply, type DhInstalledVentilation, type PreviousSupply } from '../core/ventilation/dh-supply-flow.js';
 import { createInternalAirState, createWeatherExternalAirState } from '../core/ventilation/air-state.js';
 import { prepareInfiltrationGeometry, type InfiltrationScreeningDeclaration } from '../core/ventilation/infiltration-calculator.js';
-import { solveZoneAirflow, type ZoneAirflowInput } from '../core/ventilation/zone-airflow.js';
+import type { ZoneAirflowInput } from '../core/ventilation/zone-airflow.js';
+import { exchangeWithGroups, type AirBalanceRequest, type AirOfHour } from './shared-zone-dh.js';
 import { validateExteriorAirInlets, type ExteriorAirInletsDeclaration } from '../core/ventilation/exterior-inlet.js';
 import { prepareThCBayOpenings, type DhBayOpeningsDeclaration } from '../core/ventilation/dh-bay-opening.js';
 import type { DhBayOpeningState } from '../core/ventilation/dh-bay-opening-control.js';
@@ -71,7 +73,7 @@ import { ModuleIntegrator } from './module-integrator.js';
 import { calculateEq361SurfaceLossFactor } from './annual-simulation.js';
 import { ResidentialThCSeason, residentialThCScenario, calculateThCHeatingRelaunch, calculateThCCoolingRelaunch,
   THC_COOLING_RELAUNCH_SENTINEL_C, type ThCCompletedSeasonHour, resolveThCHeatingProgramming, type ThCHeatingProgrammingDeclaration,
-  type ThCCoolingProgramming, type SharedGenerationSeason } from './thc-hourly-controls.js';
+  type ThCCoolingProgramming } from './thc-hourly-controls.js';
 import { homeUsage, isOneHome } from '../core/building/one-home.js';
 import { requireResidentialDuctReferenceSurface } from '../core/ventilation/residential-duct-reference-surface.js';
 import { prepareResidentialSharedThCSequence,
@@ -986,7 +988,7 @@ function requireCheckpoint(input: DirectFamilyThCConfiguration, checkpoint: Resi
  * One MI / one group / fixed or assessed-hygro SF / independent direct-electric heating / instantaneous ECS.
  * The owner commits physical/controller/generation state only after a whole hour succeeds.
  */
-function prepareDirectResidentialThCSequence(input: DirectFamilyThCConfiguration, checkpoint: ResidentialThCCheckpoint, sharedSeason?: SharedGenerationSeason, plant?: ZoneOnPlant) {
+function prepareDirectResidentialThCSequence(input: DirectFamilyThCConfiguration, checkpoint: ResidentialThCCheckpoint, { sharedSeason, plant, adultsOfZonePerM2 }: BesideInYear = {}) {
   captureThCSeasonalNetworkConnections(input, 'seasonalNetworkConnections');
   if ('manualLogHeatingInstallation' in input) {
     checkpoint = captureOwnData(checkpoint, 'initialCheckpoint');
@@ -1380,7 +1382,7 @@ function prepareDirectResidentialThCSequence(input: DirectFamilyThCConfiguration
   }
   const inertiaDeclaration = { ...group, area: group.area };
   const inertia = resolveThCDailyInertia(inertiaDeclaration);
-  const integrator = new ModuleIntegrator(building, input.weather.data, undefined, CalculationMode.TH_C);
+  const integrator = new ModuleIntegrator(building, input.weather.data, undefined, CalculationMode.TH_C, undefined, undefined, adultsOfZonePerM2);
   const automaticShutters = building.envelope.windows.some(bay => bay.gpmControl === 'auto');
   if (state.endHour > 0 && state.shutterBranches !== undefined) integrator.restoreAutomaticShutterBranches(state.endHour, state.shutterBranches);
   const ecsDemand = prepareDhMiEcsDemand(input.ecsEmitter);
@@ -1402,7 +1404,7 @@ function prepareDirectResidentialThCSequence(input: DirectFamilyThCConfiguration
   const transmission = HeatTransferCalculator.calculateExternalHeatTransfer(
     integrator.hasSolarizedBuffers() ? integrator.solarizedEnvelopeComponents(group.id) : buildGroupEnvelopeTransmission(building.envelope, group.id, new Set([group.id]), building.id));
   const initialMassSource = HeatTransferCalculator.calculateExteriorMassSource(wattsPerKelvin(transmission.HTH_k + transmission.HTH_pt), inertia.Hgmqs);
-  const occupancyDensity = OccupancyCalculator.calculateDensity(zone.usage, zone.area,
+  const occupancyDensity = adultsOfZonePerM2 ?? OccupancyCalculator.calculateDensity(zone.usage, zone.area,
     zone.dwellingInfo.averageDwellingArea, zone.dwellingInfo.numberOfDwellings, zone.groups.length);
   const schedule = new ResidentialSchedule();
   // It keeps the opening of every bay from hour to hour, as the state does.
@@ -1417,7 +1419,8 @@ function prepareDirectResidentialThCSequence(input: DirectFamilyThCConfiguration
     checkpoint(): ResidentialThCCheckpoint {
       return { kind: checkpointKind, origin: { ...origin }, state: globalThis.structuredClone(state), seasonHistory: season.checkpoint() };
     },
-    advance(request: { readonly endHour: number; readonly heatingScenarioLookahead: readonly (-1 | 0 | 1)[] }) {
+    /** One hour. It stops at the balance of the air of the zone, and goes on with the answer. */
+    *advance(request: { readonly endHour: number; readonly heatingScenarioLookahead: readonly (-1 | 0 | 1)[] }) {
       const hour = request.endHour; const iteration = hour - 1;
       if (!Number.isSafeInteger(hour) || hour !== state.endHour + 1 || hour > 8760) throw new Error('Th-C hour must immediately follow its checkpoint.');
       const climate = input.weather.data.getHour(iteration);
@@ -1470,16 +1473,19 @@ function prepareDirectResidentialThCSequence(input: DirectFamilyThCConfiguration
           heatingAuthorized: effectiveHeating.authorized })
         : calculateDhSingleFlowExtractionHour(input.system, { hour, groupId: group.id,
           previousGroup: { endHour: state.endHour, air: previousAir } });
-      const pressure = solveZoneAirflow({ solvePurpose: 'INSTALLED_C_D', zoneId: zone.id, hour, hall: 'fictitious', airInlets,
+      const balance: AirOfHour = yield { comparisonMassFlows: undefined, zone: { solvePurpose: 'INSTALLED_C_D', zoneId: zone.id, hour, hall: 'fictitious', airInlets,
         siteAltitude: input.siteAltitude, floorAboveGround: input.floorAboveGround, externalAir,
         windSpeed: metersPerSecond(CVENT_LOCAL_WIND_CORRECTION * climate.windSpeed),
-        groups: [{ geometry, previous: { groupId: group.id, endHour: state.endHour, air: previousAir }, mechanical: ventilation.pressureMechanical }] });
+        groups: [{ geometry, previous: { groupId: group.id, endHour: state.endHour, air: previousAir }, mechanical: ventilation.pressureMechanical }] } } satisfies AirBalanceRequest;
+      const { pressure, fromGroups } = balance;
       const flow = pressure.groups[0];
       const inlets = [...('supplyAir' in ventilation ? [{ id: 'mechanical-supply',
         massFlowKgPerS: flow.supplyMassFlow, air: ventilation.supplyAir }] : []),
         ...flow.components.filter(part => part.massFlow > 0).map(part => ({ id: part.id, massFlowKgPerS: part.massFlow, air: externalAir })),
         ...flow.passiveInlets.filter(part => part.massFlow > 0).map(part => ({ id: `passive-${part.id}`, massFlowKgPerS: part.massFlow, air: externalAir })),
-        ...(openings === undefined ? [] : [{ id: 'manual-bay-opening', massFlowKgPerS: openings.massFlowKgPerS, air: externalAir }])];
+        ...(openings === undefined ? [] : [{ id: 'manual-bay-opening', massFlowKgPerS: openings.massFlowKgPerS, air: externalAir }]),
+        // Eqs. 130 and 174: air of other groups of the zone, through the Hall.
+        ...(fromGroups ?? [])];
       let heatCapacityFlow = 0;
       let enteringAirCorrectionW = 0;
       for (const inlet of inlets) {
@@ -1711,7 +1717,7 @@ function prepareDirectResidentialThCSequence(input: DirectFamilyThCConfiguration
       state = completeSuccessor;
       checkpointKind = 'CALCULATED_SUCCESSOR';
       return { endHour: hour, conditionalOrigin: { ...origin }, ownSeason, effectiveHeating, relaunch,
-        heating, moisture, solar, openings, ventilation, airflow: flow,
+        heating, moisture, solar, openings, ventilation, airflow: flow, ...(fromGroups === undefined ? {} : { otherGroups: exchangeWithGroups(flow.hallMassFlow, fromGroups) }),
         heatCapacityFlow, enteringAirCorrectionW, pressureResidualKgPerS: pressure.massBalanceResidual,
         demand, water, tankHour: directTankHour, thermodynamicWaterHeaterHour, storageHour: tankHour,
         airToAirHeatPumpHour,
@@ -1748,37 +1754,37 @@ function prepareDirectResidentialThCSequence(input: DirectFamilyThCConfiguration
 
 /** REQ-068: each sequence models exactly one declared installation. */
 type ResidentialThCSequenceFactory = {
-  (input: ResidentialSharedThCConfiguration, checkpoint: ResidentialSharedThCCheckpoint, sharedSeason?: SharedGenerationSeason, plant?: ZoneOnPlant):
+  (input: ResidentialSharedThCConfiguration, checkpoint: ResidentialSharedThCCheckpoint, beside?: BesideInYear):
     ReturnType<typeof prepareResidentialSharedThCSequence>;
-  (input: DirectFamilyThCConfiguration, checkpoint: ResidentialThCCheckpoint, sharedSeason?: SharedGenerationSeason, plant?: ZoneOnPlant):
+  (input: DirectFamilyThCConfiguration, checkpoint: ResidentialThCCheckpoint, beside?: BesideInYear):
     ReturnType<typeof prepareDirectResidentialThCSequence>;
 };
 export const prepareResidentialThCSequence = ((
   input: DirectFamilyThCConfiguration | ResidentialSharedThCConfiguration,
   checkpoint: ResidentialThCCheckpoint | ResidentialSharedThCCheckpoint,
-  sharedSeason?: SharedGenerationSeason,
-  plant?: ZoneOnPlant,
+  beside: BesideInYear = {},
 ) => {
+  const ofZone = { adultsOfZonePerM2: beside.adultsOfZonePerM2 };
   captureThCSeasonalNetworkConnections(input, 'seasonalNetworkConnections');
   if (input && 'manualLogHeatingInstallation' in input) {
     captureOwnedField(input, 'manualLogHeatingInstallation', 'manualLogHeatingInstallation');
     const owned = captureOwnData(checkpoint, 'initialCheckpoint');
     if (!('carry' in owned.state)) throw new Error('Manual log Th-C requires its direct actual-owner checkpoint.');
-    return prepareDirectResidentialThCSequence(input, { ...owned, state: owned.state });
+    return prepareDirectResidentialThCSequence(input, { ...owned, state: owned.state }, ofZone);
   }
   if (input && 'pelletHeatingInstallation' in input) {
     captureOwnedField(input, 'pelletHeatingInstallation', 'pelletHeatingInstallation');
     const owned = captureOwnData(checkpoint, 'initialCheckpoint');
     if (!('carry' in owned.state)) throw new Error('Pellet Th-C requires its direct finite-owner checkpoint, not shared storage.');
-    return prepareDirectResidentialThCSequence(input, { ...owned, state: owned.state });
+    return prepareDirectResidentialThCSequence(input, { ...owned, state: owned.state }, ofZone);
   }
   if (input && 'heatingInstallation' in input) {
     input = captureRadiatorIndependentMode(input, 'cooling');
     captureOwnedField(input, 'heatingInstallation', 'heatingInstallation');
   }
-  if (input && 'gasHeatingInstallation' in input) return prepareDirectResidentialThCSequence(captureRadiatorIndependentMode(input, 'cooling'), captureOwnData(checkpoint as ResidentialThCCheckpoint, 'initialCheckpoint'));
+  if (input && 'gasHeatingInstallation' in input) return prepareDirectResidentialThCSequence(captureRadiatorIndependentMode(input, 'cooling'), captureOwnData(checkpoint as ResidentialThCCheckpoint, 'initialCheckpoint'), ofZone);
   if (input && 'sharedSystem' in input) {
-    return prepareResidentialSharedThCSequence(input, checkpoint as ResidentialSharedThCCheckpoint, sharedSeason, plant);
+    return prepareResidentialSharedThCSequence(input, checkpoint as ResidentialSharedThCCheckpoint, beside);
   }
-  return prepareDirectResidentialThCSequence(input as DirectFamilyThCConfiguration, checkpoint as ResidentialThCCheckpoint, sharedSeason, plant);
+  return prepareDirectResidentialThCSequence(input as DirectFamilyThCConfiguration, checkpoint as ResidentialThCCheckpoint, beside);
 }) as ResidentialThCSequenceFactory;

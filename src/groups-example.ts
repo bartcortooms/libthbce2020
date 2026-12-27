@@ -12,7 +12,8 @@ function group(id: string, change: (house: Electric) => void): StudyDeclaration 
   change(house)
   const study = declaration(compile(house, teachingClimate(siteOf(house)))) as StudyDeclaration
   const own = study.building.zones[0]!.groups[0]!.id
-  return JSON.parse(JSON.stringify(study).replaceAll(`"${own}"`, `"${id}"`)) as StudyDeclaration
+  // Each house has its own heaters and tank.
+  return JSON.parse(JSON.stringify(study).replaceAll(`"${own}"`, `"${id}"`).replace(/"generationId":"/g, `$&${id}-`)) as StudyDeclaration
 }
 
 const extraction = ({ ventilation }: Electric, m3PerHour: number) => {

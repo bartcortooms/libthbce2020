@@ -76,7 +76,7 @@ installedUses.lifts = {
 
 The electricity has two parts. In motion it follows the trips, and so the number of people. Standing still a lift with the default standby takes about 250 W day and night, which is over 2,000 kWh a year. In a small building that is most of it. A lift shared with other zones of flats needs them in `zones` too. The report gives the part of one flat in `annual.lifts.liftsWh`, and the hours in `lifts.liftsWh`. Escalators, lifts in a house and lifts between two levels only are not calculated.
 
-## Summer comfort of groups that share their air
+## Groups that share their air
 
 Homes that differ in mass, sun or ventilation belong in several thermal groups. The groups of one zone share its air: what one draws in less than it extracts comes from the others. Give one study for each group, with the group as the only one of the zone, its own homes and the equipment of its mean home. `simulateGroups` runs their years together ([AMB-230](choices-equipment.md)):
 
@@ -93,10 +93,18 @@ for (const { dh, hours } of groups) {
 
 The example has two attached houses. The first extracts 180 m³/h and the second, which is lighter and has more sun, 60. Alone they have 1685 and 3156 °C·h. Together the first takes in warm air of the second and has 1758. The second draws more air from outside and has 3039.
 
-- **A study of a group is not a building of its own.** Its Bbio and Cep mean nothing. Take the Bbio from a study of the whole envelope with all its groups. Cep is not calculated for such homes.
+- **Cep is that of the zone.** Ask for it, because only DH is calculated without `indicators` ([AMB-233](choices-equipment.md)):
+
+  ```js
+  const { cep } = await simulateGroups(studies.map(study => compileDeclaration(study, weather)), { indicators: ['dh', 'cep'] })
+  ```
+
+  In the example it is 216.8 kWh/m². Each group has its own part in its report: 207.5 and 226.0. Alone they would have 260.4 and 174.6. Together the first heats less air from outside, because it takes in air of the second, and the second heats more.
+- What the groups can have together for their consumption: electric heaters, lifts and car parks. A tank, boiler or heat pump for several groups, and solar panels, are refused for Cep.
+- **A study of a group is not a building of its own.** Take the Bbio from a study of the whole envelope with all its groups.
 - What the zone has once must be the same in each study: its id, height, permeability, setpoints, exposure to wind and permit date.
 - `hall: { groupId }` names a group that is itself the hall. `houses: [1, 3]` says how many houses each study stands for, when it is a mean house. Flats give their number in their own study.
-- Each group has its own DH and ceiling. There is no DH of the zone.
+- Each group has its own DH and ceiling. There is no DH of the zone. The ceilings of Bbio and Cep are those of the building, so a group does not show them.
 - Sunlit spaces are not calculated here. Two zones do not exchange air: calculate the groups of one zone at a time.
 
 ## One boiler for the building

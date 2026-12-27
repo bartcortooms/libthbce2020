@@ -96,7 +96,6 @@ describe('what a zone has once', () => {
 
   it('says where the other results come from', async () => {
     expect((await refusal(() => {}, { indicators: ['bbio'] })).message).toContain('study of the envelope')
-    expect((await refusal(() => {}, { indicators: ['cep'] })).message).toContain('Only DH')
     await expect(simulateGroups([compileBioclimatic(exampleCollective(), teachingClimate(siteOf(exampleCollective())))])).rejects.toThrow('installed equipment')
   })
 

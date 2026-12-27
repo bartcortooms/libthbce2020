@@ -39,7 +39,7 @@ import { calculateDhSingleFlowExtractionHour, type DhSingleFlowExtractionSystem,
 import { createInternalAirState, createWeatherExternalAirState, type HumidityAwareAirState } from '../core/ventilation/air-state.js';
 import { indoorDensityDryApproximation, prepareInfiltrationGeometry, type InfiltrationScreeningDeclaration } from '../core/ventilation/infiltration-calculator.js';
 import type { DhComparisonMassFlows, ZoneAirflowInput } from '../core/ventilation/zone-airflow.js';
-import { balanceAlone, type AirBalanceRequest, type AirOfHour, type DhYear } from './shared-zone-dh.js';
+import { balanceAlone, yearAlone, type AirBalanceRequest, type AirOfHour, type GroupYear } from './shared-zone-dh.js';
 import { validateExteriorAirInlets, type ExteriorAirInletsDeclaration } from '../core/ventilation/exterior-inlet.js';
 import { prepareDhBayOpenings, type DhBayOpeningsDeclaration, type DhBayOpeningExchange } from '../core/ventilation/dh-bay-opening.js';
 import { DH_BAY_ABSENCE_MEMORY_CONVENTION } from '../core/ventilation/dh-bay-opening-control.js';
@@ -735,7 +735,7 @@ export function simulateResidentialDhInstallation<T extends ResidentialDhInstall
 
 /** The year of one group of a zone with others, for `runGroupsOfZone`. The declaration has been checked as that of a group alone. */
 export function groupDhYear(input: ResidentialDhInstallationInput, recording: ComfortRecording | undefined,
-  adultsOfZonePerM2: number): DhYear<ReturnType<typeof simulateResidentialDhInstallation>> {
+  adultsOfZonePerM2: number): GroupYear<ReturnType<typeof simulateResidentialDhInstallation>> {
   const installed = captureResidentialDhInstallation(input);
   return blowsAirIn(installed.system)
     ? residentialDhYear(installed as DoubleFlowInstallation, { kind: 'STATIONARY' }, doubleFlowDriver((installed as DoubleFlowInstallation).system), recording, adultsOfZonePerM2)
@@ -801,12 +801,8 @@ function extractionDriver(system: DhResidentialExtractionSystem): DhVentilationD
  */
 function runResidentialDh<S extends DhExtractionStartupState, V extends { pressureMechanical: Mechanical }, R>(
   ...[rawInput, boundary, ventilationDriver, recording]: Parameters<typeof residentialDhYear<S, V, R>>) {
-  return withInvariantViolationScope(`Th-D annual year, group ${rawInput.system.groupId}`, () => {
-    const year = residentialDhYear(rawInput, boundary, ventilationDriver, recording);
-    let step = year.next();
-    while (step.done !== true) step = year.next(balanceAlone(step.value));
-    return step.value;
-  });
+  return withInvariantViolationScope(`Th-D annual year, group ${rawInput.system.groupId}`, () =>
+    yearAlone(residentialDhYear(rawInput, boundary, ventilationDriver, recording)));
 }
 
 /** The year of one group, hour by hour. Every hour it asks for the balance of the air of its zone, and goes on with the answer. */

@@ -1,7 +1,8 @@
 import { requireHourlyColdWaterTemperature } from '../core/climate/weather-source-boundary.js';
 import { tankOfHome } from './homes-on-heat-pump.js';
 import { addBoilerBackup, beginBoilerBackup, recoveredFromBoiler, type BoilerBackupPeriod } from './boiler-behind-heat-pump.js';
-import { recordEnergyHour, type EnergyTrace } from './energy-hour.js';
+import { recordEnergyHour, type EnergyTrace, type FlatsOfZone } from './energy-hour.js';
+import { yearAlone, type GroupYear } from './shared-zone-dh.js';
 import { prepareAirWaterHeatingTrace } from './air-water-heating-hour.js';
 export type { AirWaterHeatingHour, EnergyHour, EnergyService, EnergyTrace, StorageHour } from './energy-hour.js';
 import type { ExtractedAirHour } from '../core/ventilation/extracted-air.js';
@@ -72,6 +73,9 @@ import { accumulatePhotovoltaicPeriod, beginPhotovoltaicPeriod, calculateBuildin
   type PhotovoltaicBalanceHour, type PhotovoltaicPeriod, type ZoneOnPanels } from './photovoltaic-self-consumption.js';
 
 /** Installed uses outside the admitted model must be expressly absent. */
+/** What a sequence gives for one hour. */
+type HourOf<Prepare extends (...given: never) => { advance: (...given: never) => Generator<unknown, unknown, never> }> =
+  ReturnType<ReturnType<Prepare>['advance']> extends Generator<unknown, infer Hour, never> ? Hour : never;
 export interface ResidentialThCInstalledUses {
   readonly ceilingFans: 'NONE' | 'CEILING_FAN';
   /** §10.4: CAR_PARK exactly when `carParks` describes the car parks of the project. */
@@ -650,7 +654,7 @@ export interface ResidentialThCHour {
   readonly humidity: ResidentialThCState['humidity'];
   readonly effectiveHeatingAuthorized: boolean;
   readonly restartHeatingTarget: ResidentialThCState['restartHeatingTarget'];
-  readonly undersizing: ReturnType<ReturnType<typeof prepareResidentialThCSequence>['advance']>['undersizing'];
+  readonly undersizing: HourOf<typeof prepareResidentialThCSequence>['undersizing'];
   readonly tankCharge?: NonNullable<ThCPeriodEnergy['tankCharge']>;
   readonly thermodynamicWaterHeater?: ThermodynamicWaterHeaterHourLedger;
   readonly airToAirHeatPump?: AirToAirHeatPumpHourLedger;
@@ -661,7 +665,7 @@ export interface ResidentialThCHour {
   /** REQ-093: present only with a declared shared-generation Joule heating backup. */
   readonly heatingBackup?: SharedHeatingBackupHourLedger;
   /** AMB-227: the gas boiler behind the heat pump. */
-  readonly boilerBackup?: NonNullable<ReturnType<ReturnType<typeof prepareResidentialSharedThCSequence>['advance']>['connected']['boilerBackup']>;
+  readonly boilerBackup?: NonNullable<HourOf<typeof prepareResidentialSharedThCSequence>['connected']['boilerBackup']>;
   readonly solarWaterHeater?: Readonly<SolarWaterHeaterPeriod>;
   readonly integratedTankBackup?: { requested: WattHours; supplied: WattHours; consumed: WattHours; remaining: WattHours };
   /** AMB-089: present only with an electric emitter beside the radiators. */
@@ -762,14 +766,14 @@ function prepareCommonPartsLight({ installedUses, building }: DirectFamilyThCAnn
   return (iteration: number) => commonPartsLight(area, iteration);
 }
 /** §10.1: the home's share of the lifts of its building, or none. */
-function prepareHomeLifts({ installedUses, building }: DirectFamilyThCAnnualInput | ResidentialSharedThCAnnualInput) {
-  const { lifts, occupantMobility } = installedUses, zone = building.zones[0]!;
+function prepareHomeLifts({ installedUses, building }: DirectFamilyThCAnnualInput | ResidentialSharedThCAnnualInput, flatsOfZone?: FlatsOfZone) {
+  const { lifts, occupantMobility } = installedUses, zone = building.zones[0]!, flats = flatsOfZone ?? zone.dwellingInfo;
   requireInput(occupantMobility === (lifts === undefined ? 'NONE' : 'LIFTS'), ['installedUses.occupantMobility', 'installedUses.lifts'],
     'Th-C mobility selection requires exactly the declared lifts. Escalators are not calculated.');
   if (lifts === undefined) return undefined;
   requireInput(zone.usage === UsageType.COLLECTIVE_HOUSING, ['installedUses.lifts'], 'Table 310 has no trips for the lift of a house (§10.1).');
   const own = globalThis.structuredClone(lifts), area = own.zones?.find(({ id }) => id === zone.id)?.averageDwellingArea;
-  requireInput(area === undefined || area === zone.dwellingInfo?.averageDwellingArea, ['installedUses.lifts.zones', 'building.zones[0].dwellingInfo.averageDwellingArea'],
+  requireInput(area === undefined || area === flats?.averageDwellingArea, ['installedUses.lifts.zones', 'building.zones[0].dwellingInfo.averageDwellingArea'],
     'The mean area of the flats is the same in the lifts and in the zone.');
   try { return prepareLifts(own, zone.id); }
   catch (error) {
@@ -779,8 +783,8 @@ function prepareHomeLifts({ installedUses, building }: DirectFamilyThCAnnualInpu
 }
 interface SharedUsesHour { readonly carParks?: CarParkHour; readonly lifts?: LiftHour; readonly commonParts?: { readonly lightingWh: number }; readonly hotWaterLoop?: HotWaterLoopHour; readonly sharedHeatingPipes?: SharedHeatingPipesHour }
 /** What a home uses in the shared parts of its building or project. */
-function prepareSharedUses(input: DirectFamilyThCAnnualInput | ResidentialSharedThCAnnualInput) {
-  const carParks = prepareHouseCarParks(input), light = prepareCommonPartsLight(input), lifts = prepareHomeLifts(input);
+function prepareSharedUses(input: DirectFamilyThCAnnualInput | ResidentialSharedThCAnnualInput, flatsOfZone?: FlatsOfZone) {
+  const carParks = prepareHouseCarParks(input), light = prepareCommonPartsLight(input), lifts = prepareHomeLifts(input, flatsOfZone);
   return (iteration: number): SharedUsesHour => ({ ...(carParks === undefined ? {} : { carParks: carParks.hour(iteration) }),
     ...(light === undefined ? {} : { commonParts: { lightingWh: light(iteration) } }),
     ...(lifts === undefined ? {} : { lifts: lifts.hour(iteration) }) });
@@ -966,7 +970,7 @@ function withCooling<T extends ThCPeriodEnergy>(period: T, previous: Pick<Reside
       hoursDisabledWithPendingCarry: 0, maxPendingCarryWh: wattHours(0) } } : {}) };
 }
 /** REQ-089: the cooled group's hour as booked, read from either Th-C engine's `cooledGroup` result (slot or connected). */
-type CooledGroupHour = Pick<NonNullable<ReturnType<ReturnType<typeof prepareResidentialSharedThCSequence>['advance']>['cooledGroup']>,
+type CooledGroupHour = Pick<NonNullable<HourOf<typeof prepareResidentialSharedThCSequence>['cooledGroup']>,
   'seasonType' | 'effectiveCooling' | 'relaunch' | 'emission' | 'freshDemand' | 'generation' | 'undersizing'>;
 function coolingHourLedger(cooledGroup: CooledGroupHour): ThCCoolingHourLedger {
   return {
@@ -1404,7 +1408,7 @@ function requireAnnualCooledGasGroup(input: ResidentialSharedGasRadiatorThCAnnua
 }
 
 /** @source ✅ §13.4 Eqs2497–2518, §13.2 Eqs2431–2443/2463–2475; REQ-062. */
-function simulateDirectResidentialThC(input: DirectFamilyThCAnnualInput, trace?: EnergyTrace) {
+function* directYear(input: DirectFamilyThCAnnualInput, trace?: EnergyTrace) {
   if ('manualLogHeatingInstallation' in input) {
     captureOwnedField(input, 'manualLogHeatingInstallation', 'manualLogHeatingInstallation');
     const checkpoint = captureOwnedField<ResidentialThCCheckpoint>(input, 'initialCheckpoint', 'initialCheckpoint');
@@ -1558,7 +1562,7 @@ function simulateDirectResidentialThC(input: DirectFamilyThCAnnualInput, trace?:
   const fanEligible = ceilingFanEligibleInMode('Th-C', input.building.zones[0].isCooled);
   const fanOperation = fanEligible ? 'OFF_UNCOOLED_TH_C' as const : 'EXCLUDED_COOLED_TH_C' as const;
   let sequence: ReturnType<typeof prepareResidentialThCSequence>;
-  try { sequence = prepareResidentialThCSequence(input, input.initialCheckpoint, trace?.sharedSeason, trace?.plant); }
+  try { sequence = prepareResidentialThCSequence(input, input.initialCheckpoint, trace); }
   catch (error) {
     // REQ-089: cooled-group and cooled-checkpoint refusals keep their own paths.
     if (error instanceof ThCCooledGroupDeclarationError) throw new ResidentialThCAnnualInputError([...error.inputPaths], error.message);
@@ -1574,7 +1578,7 @@ function simulateDirectResidentialThC(input: DirectFamilyThCAnnualInput, trace?:
   // REQ-089: a reversible machine's heating is booked in the same air/air heating ledger as today.
   const heatPumpSelected = input.generators.heating.kind === 'AIR_OUTDOOR_RECYCLED_AIR_HEATING' ||
     input.generators.heating.kind === 'AIR_OUTDOOR_RECYCLED_AIR_REVERSIBLE';
-  const photovoltaic = preparePhotovoltaic(input), sharedUses = prepareSharedUses(input);
+  const photovoltaic = preparePhotovoltaic(input), sharedUses = prepareSharedUses(input, trace?.flatsOfZone);
   const pvSelected = photovoltaic !== undefined;
   const reversibleSelected = input.generators.heating.kind === 'AIR_OUTDOOR_RECYCLED_AIR_REVERSIBLE';
   const withHeatingBackup = (period: ThCPeriodEnergy): ThCPeriodEnergy => hydraulicInput === undefined ||
@@ -1597,7 +1601,7 @@ function simulateDirectResidentialThC(input: DirectFamilyThCAnnualInput, trace?:
       return iteration < 8760 ? residentialThCScenario(iteration).selector : input.heatingScenarioTail.selectors[iteration - 8760];
     });
     if (endHour >= 8755) finalLookaheads.push({ endHour, selectors: [...heatingScenarioLookahead] });
-    const result = sequence.advance({ endHour, heatingScenarioLookahead });
+    const result = yield* sequence.advance({ endHour, heatingScenarioLookahead });
     const service = (name: Service) => name === 'heating' && result.heatingCascade !== undefined
       ? { freshDemand: result.freshGenerationDemand.heating, requestedEnergy: result.heatingCascade.requestedEnergy,
         suppliedEnergy: result.heatingCascade.suppliedEnergy, remainingEnergy: result.heatingCascade.remainingEnergy }
@@ -1733,7 +1737,7 @@ function simulateDirectResidentialThC(input: DirectFamilyThCAnnualInput, trace?:
       effectiveHeatingAuthorized: result.effectiveHeating.authorized, restartHeatingTarget: result.relaunch.target, undersizing: result.undersizing };
     accumulate(monthly[month - 1], row); accumulate(annual, row);
     recordEnergyHour(trace, hourly, row, weatherHour.temperature, result.heating, storage,
-      airWater?.(waterHour, result.effectiveHeating.authorized));
+      airWater?.(waterHour, result.effectiveHeating.authorized), result.otherGroups);
     previous = result.nextState;
   }
   return { calculationBasis: 'CONDITIONAL_PHYSICAL_TH_C_FINAL_ENERGY' as const, unit: 'Wh' as const,
@@ -1836,7 +1840,7 @@ function sharedPeriod(startHour: number, previous: ResidentialSharedThCState, { 
 }
 
 /** REQ-068: one actual connected machine per hour; source-counted electricity and separate physical service ledgers. */
-function simulateSharedResidentialThC(input: ResidentialSharedThCAnnualInput, trace?: EnergyTrace) {
+function* sharedYear(input: ResidentialSharedThCAnnualInput, trace?: EnergyTrace) {
   requireSolarizedAnnualCheckpointData(input);
   const months = validateYear(input);
   const validatedFan = validateInstalledCeilingFan(input), fanSelected = validatedFan.selected;
@@ -1851,7 +1855,7 @@ function simulateSharedResidentialThC(input: ResidentialSharedThCAnnualInput, tr
   requireInput(cooled === undefined || (!fanSelected && input.installedUses.ceilingFans === 'NONE'), ['installedUses.ceilingFans', 'ceilingFan'],
     'REQ-105: the cooled shared heat-pump group admits no installed ceiling fan.');
   let sequence: ReturnType<typeof prepareResidentialSharedThCSequence>;
-  try { sequence = prepareResidentialThCSequence(input, input.initialCheckpoint, trace?.sharedSeason, trace?.plant); }
+  try { sequence = prepareResidentialThCSequence(input, input.initialCheckpoint, trace); }
   catch (error) {
     // REQ-089: cooled-group and cooled-checkpoint refusals keep their own paths.
     if (error instanceof ThCCooledGroupDeclarationError) throw new ResidentialThCAnnualInputError([...error.inputPaths], error.message);
@@ -1863,7 +1867,7 @@ function simulateSharedResidentialThC(input: ResidentialSharedThCAnnualInput, tr
   const hourly: ResidentialThCHour[] = [];
   const finalLookaheads: Array<{ endHour: number; selectors: readonly (-1 | 0 | 1)[] }> = [];
   const monthly: Array<ThCPeriodEnergy & { month: number }> = [];
-  const photovoltaic = preparePhotovoltaic(input), sharedUses = prepareSharedUses(input);
+  const photovoltaic = preparePhotovoltaic(input), sharedUses = prepareSharedUses(input, trace?.flatsOfZone);
   const pvSelected = photovoltaic !== undefined;
   const tankBackupPeriod = (period: ThCPeriodEnergy): ThCPeriodEnergy => input.sharedSystem.storage.productionType === 0 ? period :
     { ...period, integratedTankBackup: { requested: wattHours(0), supplied: wattHours(0), consumed: wattHours(0), saturatedHours: 0 } };
@@ -1881,7 +1885,7 @@ function simulateSharedResidentialThC(input: ResidentialSharedThCAnnualInput, tr
       return iteration < 8760 ? residentialThCScenario(iteration).selector : input.heatingScenarioTail.selectors[iteration - 8760];
     });
     if (endHour >= 8755) finalLookaheads.push({ endHour, selectors: [...heatingScenarioLookahead] });
-    const result = sequence.advance({ endHour, heatingScenarioLookahead });
+    const result = yield* sequence.advance({ endHour, heatingScenarioLookahead });
     const connected = result.connected;
     const service = connected.service;
     const cooledGroup = 'cooledGroup' in result ? result.cooledGroup : undefined;
@@ -1938,7 +1942,7 @@ function simulateSharedResidentialThC(input: ResidentialSharedThCAnnualInput, tr
       restartHeatingTarget: result.relaunch.target, undersizing: result.undersizing };
     accumulate(monthly[month - 1], row); accumulate(annual, row);
     recordEnergyHour(trace, hourly, row, weatherHour.temperature, result.heating, connected,
-      airWater?.(connected, result.effectiveHeating.authorized));
+      airWater?.(connected, result.effectiveHeating.authorized), result.otherGroups);
     previous = result.nextState;
   }
   return { calculationBasis: 'CONDITIONAL_PHYSICAL_TH_C_FINAL_ENERGY' as const, unit: 'Wh' as const,
@@ -1989,30 +1993,32 @@ function simulateSharedResidentialThC(input: ResidentialSharedThCAnnualInput, tr
     hourly, monthly, annual, finalCheckpoint: sequence.checkpoint() };
 }
 
+type ResultOf<Year extends (...given: never) => Generator<unknown, unknown, never>> = ReturnType<Year> extends Generator<unknown, infer Result, never> ? Result : never;
+export type ResidentialThCAnnualResult = ResultOf<typeof directYear>;
+export type ResidentialSharedThCAnnualResult = ResultOf<typeof sharedYear>;
 type ResidentialThCAnnualFactory = {
-  (input: ResidentialSharedThCAnnualInput, trace?: EnergyTrace): ReturnType<typeof simulateSharedResidentialThC>;
-  (input: DirectFamilyThCAnnualInput, trace?: EnergyTrace): ReturnType<typeof simulateDirectResidentialThC>;
+  (input: ResidentialSharedThCAnnualInput, trace?: EnergyTrace): ResidentialSharedThCAnnualResult;
+  (input: DirectFamilyThCAnnualInput, trace?: EnergyTrace): ResidentialThCAnnualResult;
 };
-/** Summarize advisory RC-network violations once per kind for each Th-C year. */
+/** The Th-C year of one group, hour by hour. Every hour it asks for the balance of the air of its zone, and goes on with the answer. */
+export function* residentialThCYear(input: DirectFamilyThCAnnualInput | ResidentialSharedThCAnnualInput, trace?: EnergyTrace):
+  GroupYear<ResidentialThCAnnualResult | ResidentialSharedThCAnnualResult> {
+  try { captureThCSeasonalNetworkConnections(input, 'seasonalNetworkConnections'); }
+  catch (error) {
+    if (error instanceof ThCSeasonalNetworkInputError)
+      throw new ResidentialThCAnnualInputError([error.inputPath], error.message);
+    throw error;
+  }
+  if (input && 'manualLogHeatingInstallation' in input) return yield* directYear(input, trace);
+  if (input && 'pelletHeatingInstallation' in input) return yield* directYear(input, trace);
+  if (input && 'heatingInstallation' in input) {
+      captureOwnedField(input, 'heatingInstallation', 'heatingInstallation');
+  }
+  if (input && 'sharedGasHeatingInstallation' in input) return yield* directYear(input, trace);
+  if (input && 'gasHeatingInstallation' in input) return yield* directYear(captureRadiatorIndependentMode(input, 'cooling'), trace);
+  if (input && 'sharedSystem' in input) return yield* sharedYear(input, trace);
+  return yield* directYear(input as DirectFamilyThCAnnualInput, trace);
+}
+/** The year of a group that is alone in its zone. Summarize advisory RC-network violations once per kind for each Th-C year. */
 export const simulateResidentialThC = ((input: DirectFamilyThCAnnualInput | ResidentialSharedThCAnnualInput, trace?: EnergyTrace) =>
-  withInvariantViolationScope('Th-C annual year', () => {
-    try { captureThCSeasonalNetworkConnections(input, 'seasonalNetworkConnections'); }
-    catch (error) {
-      if (error instanceof ThCSeasonalNetworkInputError)
-        throw new ResidentialThCAnnualInputError([error.inputPath], error.message);
-      throw error;
-    }
-    if (input && 'manualLogHeatingInstallation' in input) return simulateDirectResidentialThC(input, trace);
-    if (input && 'pelletHeatingInstallation' in input) return simulateDirectResidentialThC(input, trace);
-    if (input && 'heatingInstallation' in input) {
-        captureOwnedField(input, 'heatingInstallation', 'heatingInstallation');
-    }
-    if (input && 'sharedGasHeatingInstallation' in input) return simulateDirectResidentialThC(input, trace);
-    if (input && 'gasHeatingInstallation' in input) return simulateDirectResidentialThC(captureRadiatorIndependentMode(input, 'cooling'), trace);
-    if (input && 'sharedSystem' in input) {
-      return simulateSharedResidentialThC(input, trace);
-    }
-    return simulateDirectResidentialThC(input as DirectFamilyThCAnnualInput, trace);
-  })) as ResidentialThCAnnualFactory;
-export type ResidentialThCAnnualResult = ReturnType<typeof simulateDirectResidentialThC>;
-export type ResidentialSharedThCAnnualResult = ReturnType<typeof simulateSharedResidentialThC>;
+  withInvariantViolationScope('Th-C annual year', () => yearAlone(residentialThCYear(input, trace)))) as ResidentialThCAnnualFactory;

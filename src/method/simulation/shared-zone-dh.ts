@@ -1,5 +1,5 @@
 /**
- * The summer year of several thermal groups that share the air of one zone (Annexe III §§5.5.3 and 5.6, pp. 133 and 134).
+ * The years of several thermal groups that share the air of one zone (Annexe III §§5.5.3 and 5.6, pp. 133 and 134).
  *
  * Each group has a year of its own, with its rooms, equipment and controls. Every hour it stops at the balance of air. Here that
  * balance is made for the whole zone (Eq. 167). Then the groups that give air to the Hall end their hour, then the Hall, and then
@@ -19,20 +19,44 @@ export interface AirBalanceRequest { readonly zone: ZoneAirflowInput; readonly c
 /** Air that enters a group from the Hall, or the Hall from another group. */
 export interface AirFromGroups { readonly id: string; readonly massFlowKgPerS: number; readonly air: HumidityAwareAirState<'internal'> }
 
+/** The air that a group exchanges with the others of its zone in one hour. Its mass is positive when it comes in. */
+export interface ExchangeWithGroups {
+    /** Positive when the group receives air (Eq. 168), negative when it gives. */
+    readonly massKgPerS: number;
+    /** The air that comes in, when the group receives some. */
+    readonly airC?: number;
+    readonly humidityKgPerKg?: number;
+  }
+/** Several streams come into a group that is itself the Hall. They are shown as one, with their mean (Eq. 130). */
+export function exchangeWithGroups(hallMassFlow: number, entering: readonly AirFromGroups[]): ExchangeWithGroups {
+  const mass = entering.reduce((sum, { massFlowKgPerS }) => sum + massFlowKgPerS, 0);
+  const mean = (of: (air: AirFromGroups['air']) => number) => entering.reduce((sum, { massFlowKgPerS, air }) => sum + massFlowKgPerS * of(air), 0) / mass;
+  return mass === 0 ? { massKgPerS: hallMassFlow } : { massKgPerS: hallMassFlow, airC: mean(air => air.temperature), humidityKgPerKg: mean(air => air.humidityRatio) };
+}
+
 /** The answer: the flows of the group, and the air that comes in from other groups. Without it, the group is alone in its zone. */
 export interface AirOfHour { readonly pressure: ZoneAirflowResult; readonly fromGroups?: readonly AirFromGroups[] }
 
 /** The year of one group. It asks for the balance of air of every hour, and goes on with the answer. */
-export type DhYear<R> = Generator<AirBalanceRequest, R, AirOfHour>;
+export type GroupYear<R> = Generator<AirBalanceRequest, R, AirOfHour>;
 
 /** A group that is alone in its zone settles the balance itself. */
 export const balanceAlone = ({ zone, comparisonMassFlows }: AirBalanceRequest): AirOfHour => ({ pressure: solveZoneAirflow(zone, comparisonMassFlows) });
+
+/** The whole year of a group that is alone in its zone. */
+export function yearAlone<R>(year: GroupYear<R>): R {
+  let step = year.next();
+  while (step.done !== true) step = year.next(balanceAlone(step.value));
+  return step.value;
+}
 
 export interface GroupInZone<R> {
   readonly groupId: string;
   /** The number of homes. The year is that of their mean home, and the balance of air takes them all. */
   readonly homes: number;
-  readonly year: DhYear<R>;
+  readonly year: GroupYear<R>;
+  /** The temperature of its air at the end of the year. */
+  readonly endAir: (result: R) => Kelvin;
   /** Runs a step of the year where its messages are collected. */
   readonly within: <T>(body: () => T) => T;
 }
@@ -133,7 +157,7 @@ function throughRealHall(flow: ZoneAirflowResult, previous: readonly GroupAirEnd
 }
 
 /** Runs the years of all groups of a zone, hour by hour. The first hour starts from each group alone, because the text gives no start. */
-export function runGroupsOfZone<R extends { readonly finalState: { readonly air: Kelvin } }>(groups: readonly GroupInZone<R>[], hallGroupId?: string): R[] {
+export function runGroupsOfZone<R>(groups: readonly GroupInZone<R>[], hallGroupId?: string): R[] {
   const homes = groups.map(group => group.homes);
   const steps = groups.map(({ within, year }) => within(() => year.next()));
   while (steps.some(step => step.done !== true)) {
@@ -143,9 +167,9 @@ export function runGroupsOfZone<R extends { readonly finalState: { readonly air:
     });
     const flow = balanceOfZone(requests, homes, hallGroupId), previous = requests.map(({ zone }) => zone.groups[0]!.previous);
     const endHour: EndHour = (i, fromGroups) => {
-      const { within, year } = groups[i]!, step = within(() => year.next({ pressure: flowsOfMeanHome(flow, i, homes[i]!), fromGroups }));
+      const { within, year, endAir } = groups[i]!, step = within(() => year.next({ pressure: flowsOfMeanHome(flow, i, homes[i]!), fromGroups }));
       steps[i] = step;
-      return step.done === true ? kelvinToCelsius(step.value.finalState.air) : step.value.zone.groups[0]!.previous.air.temperature;
+      return step.done === true ? kelvinToCelsius(endAir(step.value)) : step.value.zone.groups[0]!.previous.air.temperature;
     };
     if (hallGroupId === undefined) throughFictitiousHall(flow, previous, homes, endHour);
     else throughRealHall(flow, previous, homes, endHour);
