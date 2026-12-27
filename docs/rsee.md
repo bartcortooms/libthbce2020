@@ -189,7 +189,7 @@ if (declaration) {
 | Flats | The rules for flats apply: [what differs from a house](collective.md#summer-comfort-and-energy-of-equal-flats). Ducts left at the default have 0.05 m² for each m³/h of the peak flow (Eq. 424). One record of taps may serve all flats |
 | Hours at the high airflow | 14 a week, the default of Tableau 57, when the file gives none |
 | Leakage class of the ducts | Read in the order of Tableau 59: 0 to 3 for A, B, C and the default. The file does not document its codes |
-| Fixed air inlets | Kept: the modules are added together |
+| Air inlets | Fixed or self-regulating ([AMB-200](choices-comfort.md)). Kept: the modules are added together |
 | Sequential and annual inertia | Kept. An annual exchange area of zero is accepted when the annual class adds no capacity (Eqs. 316 and 332) |
 | Type of bath or shower | Kept: showers only, an ordinary bath or a large one (§9.3) |
 | Several sorts of heat-pump tanks, or another number of equal tanks than homes | Kept: each sort with the taps and pipes on it (`WATER_HEATERS_OF_HOMES`). Equal tanks share the hot water of their homes equally (`TANKS_AND_HOMES`). The file must link every record of taps to its generation ([AMB-193](choices-equipment.md)) |
