@@ -8,7 +8,7 @@
 // remembers what was read. What the import of a file did not read is then either known and
 // unused, with a reason, or reported as unrecognised. Do not reach into a node's children here.
 import { inclinedBayU } from './method/core/building/inclined-bay-u.js'
-import { slatFactors } from './rsee-venetian.js'
+import { carryVenetian, venetianControl, workedByHand } from './rsee-venetian.js'
 import { createStandardCollectiveDwellingInfo } from './method/core/internal-gains/collective-scenario.js'
 import { squareMeters } from './method/utils/units.js'
 import { climateZoneFor, type BioclimaticDeclaration } from './house.js'
@@ -113,7 +113,7 @@ export interface RseeImport {
 }
 
 /**
- * Settings of the controller of automatically managed shutters and roller blinds (Annexe III
+ * Settings of the controller of automatically managed shutters and blinds (Annexe III
  * §5.9.2, Tableau 33). The method gives them no conventional value: they describe the installed device.
  */
 export interface RseeAutomaticProtection {
@@ -123,7 +123,7 @@ export interface RseeAutomaticProtection {
   tophLimHighC: number
   /** Toph-1limb_auto: operative temperature of the previous hour, in °C, below which the cool columns apply. */
   tophLimLowC: number
-  /** Vventlim_auto: wind speed, in m/s, from which an exterior roller blind is raised. Shutters have no wind rule. */
+  /** Vventlim_auto: wind speed, in m/s, from which an exterior roller or Venetian blind is raised. Shutters have no wind rule. */
   vventlimAutoMs?: number
 }
 
@@ -748,7 +748,35 @@ function importSurfaces(group: XmlNode, groupId: string, { ledger, mapped, appro
 
   // Bays.
   const bays = childrenOf(child(group, 'Baie_Collection'), 'Baie')
-  let protectedBays = 0, automaticBays = 0, venetianBays = 0, nearCount = 0, windows = 0
+  let protectedBays = 0, automaticBays = 0, venetianBays = 0, automaticVenetianBays = 0, nearCount = 0, windows = 0
+  const settingsSupplied = () => approximated.add('AUTOMATIC_SETTINGS_SUPPLIED', 'Automatically managed shutters or blinds: the file holds no controller settings. Those supplied to the importer are used: ' +
+    supplied!.eclimAutoLux + ' lux, ' + supplied!.tophLimHighC + ' °C and ' + supplied!.tophLimLowC + ' °C' + (supplied!.vventlimAutoMs === undefined ? '' : ', and ' + supplied!.vventlimAutoMs + ' m/s of wind for blinds outside') +
+    '. A Venetian blind does not use the temperatures.', 1)
+  const settingsMissing = () => approximated.add('AUTOMATIC_PROTECTION', 'Automatically managed shutters or blinds without usable controller settings: the method gives their limits for light, temperature and wind no conventional value (Annexe III Tableau 33) and the file does not hold them. Carried as protections worked by hand. Pass automaticProtection to compute them as automatic.', 1)
+  const ownMatrix = () => approximated.add('AUTOMATIC_MATRIX', 'Automatically managed shutters or blinds with their own closure matrix in the file: the conventional matrix of Annexe III Figure 44, or Figure 46 for a Venetian blind, is used instead.', 1)
+  /** A Venetian blind (AMB-211, AMB-212). `usable`: the window is vertical and the class of the passage of air is known. */
+  const venetian = (item: XmlNode, where: string, code: number, usable: boolean, { uValueWithPM, ...common }: { hasSecondPM: false, pmAirPassageClass: number, uValueWithPM: () => number }) => {
+    const exterior = choice(item, 'Prot_Ext', [0, 1], where) === 1
+    const light = code === workedByHand ? undefined : optional(item, 'Eclim_Auto'), wind = code === workedByHand ? undefined : optional(item, 'Vvent_Lim_Auto')
+    const clock = code === workedByHand ? undefined : choice(item, 'Type_Horl', [0, 1, 2])
+    const control = venetianControl({ eclimAutoLux: light ?? supplied?.eclimAutoLux, vventlimAutoMs: wind ?? supplied?.vventlimAutoMs }, clock,
+      clock === 2 ? daySchedule(textOf(item, 'M_Horl_Jour')) : undefined, exterior)
+    const carried = usable ? carryVenetian(code, control, name => textOf(item, name)) : { kind: 'NO_SLATS' as const }
+    if (!('slats' in carried)) {
+      // The whole blind is left out by this line, its tables with it.
+      for (const name of slatMatrices) textOf(item, name)
+      if (carried.kind === 'NO_SLATS') dropped.add('VENETIAN_SLATS', 'Venetian blinds whose tables of slats are missing, empty or impossible, or on a bay that is not vertical, where the method has no such blind (Annexe III p. 234). These bays are carried without protection.', 1)
+      else dropped.add('VENETIAN_BLIND', 'Automatic Venetian blinds whose slats follow the sun, without the settings of their control. The file holds no slats at 45° to carry them as worked by hand, so these windows have no blind and more sun enters. The cooling need comes out too high. Pass automaticProtection to compute them.', 1)
+      return {}
+    }
+    if (carried.kind === 'WAITS_BY_HAND') settingsMissing()
+    if (carried.kind === 'AUTOMATIC') {
+      automaticVenetianBays++
+      if (light === undefined || (exterior && wind === undefined)) settingsSupplied()
+      if ((textOf(item, 'M_Rprot1_Auto_SV') ?? '').trim()) ownMatrix()
+    } else venetianBays++
+    return { pmType: 'store_venitien', ...carried.management, ...common, pmStoreIsExterior: exterior, uValueWithPM: uValueWithPM(), ...carried.slats }
+  }
   bays.forEach((item, i) => {
     const where = 'Baie[' + (i + 1) + ']'
     const read = (name: string) => number(item, name, where)
@@ -792,19 +820,9 @@ function importSurfaces(group: XmlNode, groupId: string, { ledger, mapped, appro
     const airClass = read('Typo_Permea_PM')
     let protection = {}
     let suppliedSettings = false
-    if (protectionKind >= 7 && protectionKind <= 9) {
-      const manual = protectionKind === 8, slats = manual && beta === 90 && [0, 1, 2, 3, 4].includes(airClass) ? slatFactors(name => textOf(item, name)) : undefined
-      if (slats) {
-        venetianBays++
-        protection = { pmType: 'store_venitien', gpmControl: 'manual', hasSecondPM: false, pmAirPassageClass: airClass, pmStoreIsExterior: choice(item, 'Prot_Ext', [0, 1], where) === 1,
-          uValueWithPM: inclinedBayU(read('Uap_Vert'), read('Uap_Horiz'), beta), ...slats }
-      } else {
-        // The whole blind is left out by this line, its tables with it.
-        for (const name of slatMatrices) textOf(item, name)
-        if (manual) dropped.add('VENETIAN_SLATS', 'Venetian blinds worked by hand whose tables of slats are missing, empty or impossible, or on a bay that is not vertical, where the method has no such blind (Annexe III p. 234). These bays are carried without protection.', 1)
-        else dropped.add('VENETIAN_BLIND', 'Automatic Venetian blinds. They are in the file with their slats, but this library does not calculate their control yet. They are left out, so these windows have no blind and more sun enters. The cooling need comes out too high.', 1)
-      }
-    } else if (protectionKind >= 1 && protectionKind <= 6 && Number.isInteger(protectionKind) && Number.isInteger(airClass) && airClass >= 0 && airClass <= 4) {
+    if (protectionKind >= 7 && protectionKind <= 9) protection = venetian(item, where, protectionKind, beta === 90 && [0, 1, 2, 3, 4].includes(airClass), {
+      hasSecondPM: false, pmAirPassageClass: airClass, uValueWithPM: () => inclinedBayU(read('Uap_Vert'), read('Uap_Horiz'), beta) })
+    else if (protectionKind >= 1 && protectionKind <= 6 && Number.isInteger(protectionKind) && Number.isInteger(airClass) && airClass >= 0 && airClass <= 4) {
       const family = protectionKind <= 3 ? 'volet' : 'store_enroulable'
       const mode = (protectionKind - 1) % 3
       const exterior = choice(item, 'Prot_Ext', [0, 1], where) === 1
@@ -827,15 +845,14 @@ function importSurfaces(group: XmlNode, groupId: string, { ledger, mapped, appro
             gpmAutoController: { eclimAutoLux: settings.eclimAutoLux, tophLimHighC: settings.tophLimHighC, tophLimLowC: settings.tophLimLowC,
               ...(wind === undefined ? {} : { vventlimAutoMs: wind }) } }
           if ((textOf(item, 'M_Rprot1_Auto') ?? '').trim()) {
-            approximated.add('AUTOMATIC_MATRIX', 'Automatically managed shutters or blinds with their own closure matrix in the file: the conventional matrix of Annexe III Figure 44 is used instead.', 1)
+            ownMatrix()
           }
         } else {
-          approximated.add('AUTOMATIC_PROTECTION', 'Automatically managed shutters or blinds without usable controller settings: the method gives the illuminance and temperature limits no conventional value (Annexe III Tableau 33) and the file does not hold them. Carried as manual motorised protections. Pass automaticProtection to compute them as automatic.', 1)
+          settingsMissing()
         }
       }
       if (suppliedSettings) {
-        approximated.add('AUTOMATIC_SETTINGS_SUPPLIED', 'Automatically managed shutters or blinds: the file holds no controller settings. Those supplied to the importer are used: ' +
-          supplied!.eclimAutoLux + ' lux, ' + supplied!.tophLimHighC + ' °C and ' + supplied!.tophLimLowC + ' °C.', 1)
+        settingsSupplied()
       }
       protectedBays++
       protection = {
@@ -873,6 +890,7 @@ function importSurfaces(group: XmlNode, groupId: string, { ledger, mapped, appro
   mapped.add('BAYS', 'Bays with their area, orientation, tilt, U-value (Annexe III Eq. 207 between 30° and 60°), winter and summer solar factors, light transmission, openable share and noise class.', windows)
   if (protectedBays) mapped.add('PROTECTIONS', 'Shutters and roller blinds: closed U-value, solar factors, light transmission and air-passage class.', protectedBays)
   if (automaticBays) mapped.add('AUTOMATIC_PROTECTIONS', 'Automatic management of shutters and roller blinds: clock type, presence detector of the manual override and controller settings, with the conventional closure matrix of Annexe III Figure 44.', automaticBays)
+  if (automaticVenetianBays) mapped.add('AUTOMATIC_VENETIAN_BLINDS', 'Automatic Venetian blinds: closed U-value, air-passage class, clock and limits for light and wind with the closure matrix of Annexe III Figure 46, and the solar and light factors of slats that follow the sun or stand at 45° for Bbio and Cep, and of closed slats for DH (§5.9.3.4.3.1 and §5.10.3.6.2).', automaticVenetianBays)
   if (venetianBays) mapped.add('VENETIAN_BLINDS', 'Venetian blinds worked by hand: closed U-value, air-passage class, and the solar and light factors of slats at 45° for Bbio and Cep and of closed slats for DH (Annexe III §5.10.3.6.2).', venetianBays)
   if (nearCount) mapped.add('NEAR_MASKS', 'Overhangs and side fins of the bays.', nearCount)
 

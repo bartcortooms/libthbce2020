@@ -28,7 +28,7 @@ const known = (direction: RseeDirection): Classified => ({ effect: 'direction-kn
 // numbers are those of Annexe III. A code missing here does not compile.
 export const effects = {
   // Read and carried as written.
-  SITE: none, TWO_ZONES: none, GROUP: none, SEVERAL_DWELLINGS: none, FLATS: none, OPAQUE: none, BUFFER_SURFACES: none, BAYS: none, PROTECTIONS: none, AUTOMATIC_PROTECTIONS: none, VENETIAN_BLINDS: none,
+  SITE: none, TWO_ZONES: none, GROUP: none, SEVERAL_DWELLINGS: none, FLATS: none, OPAQUE: none, BUFFER_SURFACES: none, BAYS: none, PROTECTIONS: none, AUTOMATIC_PROTECTIONS: none, VENETIAN_BLINDS: none, AUTOMATIC_VENETIAN_BLINDS: none,
   NEAR_MASKS: none, BRIDGES: none,
   // §5.6.3.3.3: the engine multiplies a permeability measured by sampling by 1.2, as the import does.
   PERMEABILITY_SAMPLING: none,
@@ -42,6 +42,7 @@ export const effects = {
   BUFFER_BAY: unknown,
   // Figure 44 closes an automatic shutter on winter nights and, in an empty house, on summer days.
   // A manual one (Figure 35) does neither: more heat is lost at night and more sun enters in summer.
+  // The same holds for a Venetian blind: Figure 46 closes it on winter nights and summer days and opens it on winter days, Figure 41 does each in part.
   AUTOMATIC_PROTECTION: known({ heating: 'higher', cooling: 'higher' }),
   // Tableau 33 gives the settings no conventional value: those of the file's engine are not known.
   AUTOMATIC_SETTINGS_SUPPLIED: unknown,
@@ -61,8 +62,8 @@ export const effects = {
   // §5.18.3: a thermal bridge without geometry has neither mask nor buffer space. A surface facing an
   // unheated space which is not sunlit receives no sun.
   SUNLESS_MASK: none,
-  // Figure 46 lowers an automatic Venetian blind on every summer day. Without it more sun enters. In winter it is lowered at night only,
-  // so the heating need depends on its U-value.
+  // An automatic blind that waits for its settings and has no slats at 45°. Figure 46 lowers it on every summer day. Without it more sun enters.
+  // In winter it is lowered at night only, so the heating need depends on its U-value.
   VENETIAN_BLIND: known({ cooling: 'higher' }),
   // A blind or a second protection removed: more sun and daylight, and another night U-value.
   VENETIAN_SLATS: unknown, UNKNOWN_PROTECTION: unknown, SECOND_PROTECTION: unknown,

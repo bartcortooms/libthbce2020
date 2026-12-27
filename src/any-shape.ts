@@ -1218,6 +1218,7 @@ interface Site { target: StudyDeclaration, house: ShapedHouse, route: Route | un
 /** Fins, an inside corner and an overhang as the masks of a window, with the claims that go with them. */
 function mask({ target, house, route, masked, path }: Site, placed: Placed, opening: ShapeOpening, edges: Edges, shaded: boolean): Placed {
   const type = house.envelope.windowTypes[opening.typeId]!, { source } = type, { id } = placed, protects = placed.pmType !== undefined
+  if (type.pmType === 'store_venitien') refuse('envelope.windowTypes.' + opening.typeId + '.pmType', 'Window ' + opening.id + ' has a venetian blind beside a fin, an inside corner or an overhang. How the factors of its slats change there is not calculated.')
   const product = shaded ? undefined : productAt(edges, opening.typeId, type)
   const { solarFactorBasis, basisFields, protectedFactorBasis } = product ?? besideShade
   const reveal = product && product.depth > 0 ? { reveal: { depth: product.depth, width: opening.widthM, height: opening.heightM } } : {}

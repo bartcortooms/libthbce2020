@@ -316,7 +316,7 @@ export function prepareResidentialBbio(request: Pick<ResidentialHouseRequest, 'b
         !building.solarizedBuffers?.some(buffer => buffer.interfaceIds.includes(bay.id)),
       'UNSUPPORTED_RESIDENTIAL_SCOPE', [`building.envelope.windows[${index}].baySolar.exposure`,
         `building.envelope.windows[${index}].nonSolarizedBuffer`, 'building.solarizedBuffers'],
-      'Manual Venetian Bbio supports actual exterior-air bays; buffer-facing optics remain separate.');
+      'Venetian Bbio supports actual exterior-air bays; buffer-facing optics remain separate.');
     }
     const { initialization, comparisonProfile } = request.bbio;
     requireInput(comparisonProfile === undefined || isBbioComparisonProfile(comparisonProfile),

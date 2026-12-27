@@ -63,7 +63,8 @@
           { "id": "bedroom-1", "sideId": "south", "typeId": "clear", "startM": 1.5, "sillM": 0.9, "widthM": 1.6, "heightM": 1.3 },
           { "id": "bedroom-2", "sideId": "south", "typeId": "clear", "startM": 7, "sillM": 0.9, "widthM": 1.6, "heightM": 1.3 },
           { "id": "bedroom-3", "sideId": "east", "typeId": "clear", "startM": 3, "sillM": 0.9, "widthM": 1.4, "heightM": 1.3 },
-          { "id": "bathroom", "sideId": "north", "typeId": "clear", "startM": 4, "sillM": 1, "widthM": 0.8, "heightM": 1 }
+          { "id": "bathroom", "sideId": "north", "typeId": "clear", "startM": 4, "sillM": 1, "widthM": 0.8, "heightM": 1 },
+          { "id": "landing", "sideId": "west", "typeId": "landing", "startM": 4, "sillM": 0.9, "widthM": 1, "heightM": 1.3 }
         ]
       }
     ],
@@ -159,6 +160,72 @@
         "aouvMaxFraction": 0.4,
         "openingType": "coulissant",
         "besideCorner": { "tlw": 0.65, "glazingPosition": "OTHER", "glazingToExteriorPlaneM": 0.2 }
+      },
+      "landing": {
+        "basis": "REFERENCE_EQUIPMENT",
+        "source": "Invented teaching value: the same glazing in a window that does not open, with an automatic Venetian blind outside",
+        "uValue": 1.3,
+        "hasSecondPM": false,
+        "assembledSolarFactors": { "c": { "sw1": 0.45, "sw2": 0.09, "sw3": 0 }, "e": { "sw1": 0.4, "sw2": 0.08, "sw3": 0 } },
+        "bareLight": { "kind": "declared-integrated", "tliSp": 0.62, "tlidSp": 0.08 },
+        "revealNearMask": { "kind": "none" },
+        "aouvMaxFraction": 0,
+        "openingType": "fixe",
+        "pmType": "store_venitien",
+        "pmAirPassageClass": 4,
+        "pmStoreIsExterior": true,
+        "uValueWithPM": 1.2,
+        "gpmControl": "auto",
+        "gpmClockType": 1,
+        "gpmAutoController": { "eclimAutoLux": 32000, "vventlimAutoMs": 8 },
+        "manualVenetianOptics": {
+          "kind": "SUN_TRACKING_BAY",
+          "contourIntegration": "SEPARATE_HOURLY",
+          "source": "Invented teaching value: no real blind was measured",
+          "basis": "Slats at 90° minus the height of the sun, for 0, 15, 30, 45, 60 and 75°",
+          "heights": [
+            { "directSolar": { "sw1": 0.01, "sw2": 0.05, "sw3": 0 }, "diffuseSolar": { "sw1": 0.02, "sw2": 0.05, "sw3": 0 }, "reflectedSolar": { "sw1": 0.02, "sw2": 0.05, "sw3": 0 },
+              "directLight": { "global": 0.01, "diffuse": 0.01 }, "diffuseLight": 0.02, "reflectedLight": { "global": 0.02, "diffuse": 0.02 } },
+            { "directSolar": { "sw1": 0.02, "sw2": 0.05, "sw3": 0 }, "diffuseSolar": { "sw1": 0.04, "sw2": 0.05, "sw3": 0 }, "reflectedSolar": { "sw1": 0.05, "sw2": 0.05, "sw3": 0 },
+              "directLight": { "global": 0.03, "diffuse": 0.03 }, "diffuseLight": 0.05, "reflectedLight": { "global": 0.05, "diffuse": 0.05 } },
+            { "directSolar": { "sw1": 0.02, "sw2": 0.05, "sw3": 0 }, "diffuseSolar": { "sw1": 0.07, "sw2": 0.05, "sw3": 0 }, "reflectedSolar": { "sw1": 0.08, "sw2": 0.05, "sw3": 0 },
+              "directLight": { "global": 0.04, "diffuse": 0.04 }, "diffuseLight": 0.09, "reflectedLight": { "global": 0.08, "diffuse": 0.08 } },
+            { "directSolar": { "sw1": 0.02, "sw2": 0.05, "sw3": 0 }, "diffuseSolar": { "sw1": 0.11, "sw2": 0.05, "sw3": 0 }, "reflectedSolar": { "sw1": 0.12, "sw2": 0.05, "sw3": 0 },
+              "directLight": { "global": 0.05, "diffuse": 0.05 }, "diffuseLight": 0.14, "reflectedLight": { "global": 0.12, "diffuse": 0.12 } },
+            { "directSolar": { "sw1": 0.03, "sw2": 0.05, "sw3": 0 }, "diffuseSolar": { "sw1": 0.15, "sw2": 0.05, "sw3": 0 }, "reflectedSolar": { "sw1": 0.16, "sw2": 0.05, "sw3": 0 },
+              "directLight": { "global": 0.06, "diffuse": 0.06 }, "diffuseLight": 0.19, "reflectedLight": { "global": 0.16, "diffuse": 0.16 } },
+            { "directSolar": { "sw1": 0.03, "sw2": 0.05, "sw3": 0 }, "diffuseSolar": { "sw1": 0.19, "sw2": 0.05, "sw3": 0 }, "reflectedSolar": { "sw1": 0.2, "sw2": 0.05, "sw3": 0 },
+              "directLight": { "global": 0.07, "diffuse": 0.07 }, "diffuseLight": 0.24, "reflectedLight": { "global": 0.2, "diffuse": 0.2 } }
+          ]
+        },
+        "manualVenetianOpticsThC": {
+          "kind": "SUN_TRACKING_BAY",
+          "contourIntegration": "SEPARATE_HOURLY",
+          "source": "Invented teaching value: no real blind was measured",
+          "basis": "Slats at 90° minus the height of the sun, for 0, 15, 30, 45, 60 and 75°",
+          "heights": [
+            { "directSolar": { "sw1": 0.01, "sw2": 0.05, "sw3": 0 }, "diffuseSolar": { "sw1": 0.02, "sw2": 0.05, "sw3": 0 }, "reflectedSolar": { "sw1": 0.02, "sw2": 0.05, "sw3": 0 },
+              "directLight": { "global": 0.01, "diffuse": 0.01 }, "diffuseLight": 0.02, "reflectedLight": { "global": 0.02, "diffuse": 0.02 } },
+            { "directSolar": { "sw1": 0.02, "sw2": 0.05, "sw3": 0 }, "diffuseSolar": { "sw1": 0.04, "sw2": 0.05, "sw3": 0 }, "reflectedSolar": { "sw1": 0.05, "sw2": 0.05, "sw3": 0 },
+              "directLight": { "global": 0.03, "diffuse": 0.03 }, "diffuseLight": 0.05, "reflectedLight": { "global": 0.05, "diffuse": 0.05 } },
+            { "directSolar": { "sw1": 0.02, "sw2": 0.05, "sw3": 0 }, "diffuseSolar": { "sw1": 0.07, "sw2": 0.05, "sw3": 0 }, "reflectedSolar": { "sw1": 0.08, "sw2": 0.05, "sw3": 0 },
+              "directLight": { "global": 0.04, "diffuse": 0.04 }, "diffuseLight": 0.09, "reflectedLight": { "global": 0.08, "diffuse": 0.08 } },
+            { "directSolar": { "sw1": 0.02, "sw2": 0.05, "sw3": 0 }, "diffuseSolar": { "sw1": 0.11, "sw2": 0.05, "sw3": 0 }, "reflectedSolar": { "sw1": 0.12, "sw2": 0.05, "sw3": 0 },
+              "directLight": { "global": 0.05, "diffuse": 0.05 }, "diffuseLight": 0.14, "reflectedLight": { "global": 0.12, "diffuse": 0.12 } },
+            { "directSolar": { "sw1": 0.03, "sw2": 0.05, "sw3": 0 }, "diffuseSolar": { "sw1": 0.15, "sw2": 0.05, "sw3": 0 }, "reflectedSolar": { "sw1": 0.16, "sw2": 0.05, "sw3": 0 },
+              "directLight": { "global": 0.06, "diffuse": 0.06 }, "diffuseLight": 0.19, "reflectedLight": { "global": 0.16, "diffuse": 0.16 } },
+            { "directSolar": { "sw1": 0.03, "sw2": 0.05, "sw3": 0 }, "diffuseSolar": { "sw1": 0.19, "sw2": 0.05, "sw3": 0 }, "reflectedSolar": { "sw1": 0.2, "sw2": 0.05, "sw3": 0 },
+              "directLight": { "global": 0.07, "diffuse": 0.07 }, "diffuseLight": 0.24, "reflectedLight": { "global": 0.2, "diffuse": 0.2 } }
+          ]
+        },
+        "manualVenetianOpticsThD": {
+          "kind": "ASSEMBLED_BAY",
+          "contourIntegration": "SEPARATE_HOURLY",
+          "source": "Invented teaching value: no real blind was measured",
+          "basis": "Closed slats, at 90°",
+          "directSolar": { "sw1": 0.01, "sw2": 0.045, "sw3": 0 }, "diffuseSolar": { "sw1": 0.02, "sw2": 0.045, "sw3": 0 }, "reflectedSolar": { "sw1": 0.02, "sw2": 0.045, "sw3": 0 },
+          "directLight": { "global": 0.01, "diffuse": 0.01 }, "diffuseLight": 0.02, "reflectedLight": { "global": 0.02, "diffuse": 0.02 }
+        }
       }
     },
     "junctions": {

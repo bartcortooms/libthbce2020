@@ -18,7 +18,7 @@ import { hours } from '../utils/units.js';
 import { calculateThermalBridgeRadiationByGroup, calculateDhThermalBridgeRadiationByGroup } from '../core/solar/thermal-bridge-radiation.js';
 import { SimulationMode } from '../core/modes/types.js';
 import { computeDhManualShutterRprot } from '../core/solar/dh-manual-shutter.js';
-import { isSupportedShutter } from '../core/solar/shutter-support.js';
+import { hasVenetianControl, isSupportedShutter } from '../core/solar/shutter-support.js';
 import type { DhAdaptiveComfortHour } from '../indicators/dh/comfort-inputs.js';
 /**
  * Module integration for annual simulation
@@ -161,6 +161,7 @@ import {
 import {
   computeManualRprot,
   computeAutoRprot,
+  computeAutoVenetianRprot,
   resolveSaisonKey,
   IoccGpm,
   SaisonGpm,
@@ -206,7 +207,7 @@ import {
   resolveNonVenetianProtectedLightTransmissions,
 } from '../core/lighting/einat.js';
 import { deriveIlluminance } from '../core/climate/illuminance-derivation.js';
-import { prepareManualVenetianOptics, prepareManualVenetianThDOptics, manualVenetianProfileDegrees, resolveManualVenetianOptics } from '../core/solar/manual-venetian-optics.js';
+import { prepareManualVenetianOptics, prepareManualVenetianThDOptics, prepareSunTrackingOptics, manualVenetianProfileDegrees, resolveManualVenetianOptics, resolveSunTrackingOptics, slatProfileDegrees } from '../core/solar/manual-venetian-optics.js';
 import {
   calculateOpaqueSurfaceColdSkyGain,
   calculateOpaqueSurfaceSolarGain,
@@ -906,8 +907,8 @@ export class ModuleIntegrator {
         const context = `Bay '${window.id}': Th-D solar mobile-protection`;
         const venetian = window.pmType === 'store_venitien';
         if ((zone?.usage !== UsageType.SINGLE_FAMILY_HOUSE && zone?.usage !== UsageType.COLLECTIVE_HOUSING) ||
-            window.hasSecondPM !== false || !(venetian ? window.gpmControl === 'manual' : isSupportedShutter(window))) {
-          throw new Error(`${context} supports only a residential volet or roller blind, or a manual Venetian blind, as PM1, with explicit no PM2.`);
+            window.hasSecondPM !== false || !(venetian ? hasVenetianControl(window) : isSupportedShutter(window))) {
+          throw new Error(`${context} supports only a residential volet or roller blind, or a Venetian blind, with a complete control, as PM1, with explicit no PM2.`);
         }
         requireBayOpeningFraction(window.aouvMaxFraction, context);
         validateProtectedPmAirPassageDeclaration(window, context);
@@ -915,7 +916,7 @@ export class ModuleIntegrator {
         if (venetian) {
           if (window.inclination !== 90 || window.baySolar?.exposure !== 'EXTERIOR_AIR' || window.nonSolarizedBuffer !== undefined ||
               this.building.solarizedBuffers?.some(buffer => buffer.interfaceIds.includes(window.id))) {
-            throw new Error(`${context}: manual Venetian requires a vertical actual exterior-air bay, excluding buffer interfaces.`);
+            throw new Error(`${context}: a Venetian blind requires a vertical actual exterior-air bay, excluding buffer interfaces.`);
           }
           if (window.manualVenetianOpticsThD === undefined) throw new Error(`${context} requires separately declared assembled E90° products.`);
           prepareManualVenetianThDOptics(window.manualVenetianOpticsThD);
@@ -1169,8 +1170,8 @@ export class ModuleIntegrator {
           }
           let venetianOptics: ReturnType<typeof resolveManualVenetianOptics> | undefined;
           if (window.pmType === 'store_venitien') {
-            if (window.gpmControl !== 'manual' || window.hasSecondPM !== false || window.inclination !== 90) {
-              throw new Error(`${thBSolarContext}: manual Venetian annual optics require residential manual PM1, explicit PM2=false and a vertical bay; automatic remains unsupported.`);
+            if (!hasVenetianControl(window) || window.hasSecondPM !== false || window.inclination !== 90) {
+              throw new Error(`${thBSolarContext}: a Venetian blind requires a complete control (by hand, or automatic with its clock and the limits that Table 33 gives no value for), explicit PM2=false and a vertical bay.`);
             }
             if (window.baySolar?.exposure !== 'EXTERIOR_AIR' || window.nonSolarizedBuffer !== undefined ||
                 this.building.solarizedBuffers?.some(buffer => buffer.interfaceIds.includes(window.id))) {
@@ -1187,13 +1188,18 @@ export class ModuleIntegrator {
             } else {
               const modeProducts = this.mode === CalculationMode.TH_B ? window.manualVenetianOptics : window.manualVenetianOpticsThC;
               if (modeProducts === undefined) throw new Error(`${thBSolarContext}: manual Venetian requires complete directional solar/luminous products declared for this mode.`);
-              const declared = prepareManualVenetianOptics(modeProducts);
               contourIntegration = modeProducts.contourIntegration;
               const bayAzimuth = repositoryRadiansToAnnexRadians(surface.azimuth);
-              // ✅ Eqs12–16: inactive direct streams have no angular contribution.
-              const profile = irradiance.direct > 0 || illuminance.direct > 0
-                ? manualVenetianProfileDegrees(weatherSolarAngles.gamma, weatherSolarAngles.psi, bayAzimuth) : 0;
-              venetianOptics = resolveManualVenetianOptics(declared, profile);
+              if (modeProducts.kind === 'SUN_TRACKING_BAY') {
+                if (window.gpmControl !== 'auto') throw new Error(`${thBSolarContext}: slats that follow the sun belong to an automatic Venetian blind (p. 234).`);
+                venetianOptics = resolveSunTrackingOptics(prepareSunTrackingOptics(modeProducts),
+                  slatProfileDegrees(weatherSolarAngles.gamma, weatherSolarAngles.psi, bayAzimuth));
+              } else {
+                // ✅ Eqs12–16: inactive direct streams have no angular contribution.
+                const profile = irradiance.direct > 0 || illuminance.direct > 0
+                  ? manualVenetianProfileDegrees(weatherSolarAngles.gamma, weatherSolarAngles.psi, bayAzimuth) : 0;
+                venetianOptics = resolveManualVenetianOptics(prepareManualVenetianOptics(modeProducts), profile);
+              }
             }
             if (contourIntegration === 'INCLUDED' &&
                 (window.revealNearMask?.kind !== 'none' || window.baySolar?.nearMasks.some(mask => mask.depth > 0))) {
@@ -1279,7 +1285,7 @@ export class ModuleIntegrator {
               );
             }
             if (window.gpmControl === 'auto' && (
-              window.gpmAutoController === undefined || typeof window.pmDetecPres !== 'boolean' ||
+              window.gpmAutoController === undefined || (window.pmType !== 'store_venitien' && typeof window.pmDetecPres !== 'boolean') ||
               typeof window.hasSecondPM !== 'boolean'
             )) {
               throw new Error(`${thBSolarContext}: automatic management requires authored gpmAutoController thresholds and explicit pmDetecPres/hasSecondPM; Table 33 supplies no device defaults.`);
@@ -1361,7 +1367,12 @@ export class ModuleIntegrator {
               const pderogZ = figure34.pderog;
               let gpm: AutoGpmResult;
               try {
-                gpm = computeAutoRprot({
+                gpm = window.pmType === 'store_venitien' ? { ...computeAutoVenetianRprot({
+                  typeHorl: window.gpmClockType!, daySchedule: window.gpmDaySchedule, legalHour: hourOfDay,
+                  etpLux, ioccZone: ioccGpm === 1, saisonGpm, storeIsExterior: window.pmStoreIsExterior!, windSpeedMs: vventC, poccZ, pderogZ,
+                  eclimAutoLux: window.gpmAutoController!.eclimAutoLux, vventlimAutoMs: window.gpmAutoController!.vventlimAutoMs,
+                  ...(this.mode === CalculationMode.TH_D ? { adaptiveComfortPeriod: dhClimate!.adaptiveComfortPeriod } : {}),
+                }), thermalState: undefined } : computeAutoRprot({
                   pmType: window.pmType,
                   detecPres: window.pmDetecPres!,
                   hasSecondPM: window.hasSecondPM!,
@@ -1388,8 +1399,8 @@ export class ModuleIntegrator {
                   poccZ,
                   pderogZ,
                   eclimAutoLux: window.gpmAutoController!.eclimAutoLux,
-                  tophLimHighC: window.gpmAutoController!.tophLimHighC,
-                  tophLimLowC: window.gpmAutoController!.tophLimLowC,
+                  tophLimHighC: window.gpmAutoController!.tophLimHighC!,
+                  tophLimLowC: window.gpmAutoController!.tophLimLowC!,
                   vventlimAutoMs: window.gpmAutoController!.vventlimAutoMs,
                   previousThermalState: previousAutoByBay.get(window),
                 });

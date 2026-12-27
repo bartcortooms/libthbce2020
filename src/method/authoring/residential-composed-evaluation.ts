@@ -17,6 +17,7 @@ import { convertResidentialCarrierCep, type CarrierCepConversion, type Residenti
 import { simulateResidentialDhInstallation, type ResidentialDhInstallationInput } from '../simulation/annual-dh.js';
 import { simulateResidentialThC, type ResidentialThCAnnualInput } from '../simulation/annual-thc.js';
 import { UsageType, type Building } from '../core/building/types.js';
+import { hasVenetianControl } from '../core/solar/shutter-support.js';
 import { buildingSiteIssue } from '../core/building/building.js';
 import { assessResidentialPlanarBridgeInputs, composedHeatingFloor } from './residential-later-cep-admission.js';
 import { admitResidentialCep, authorResidentialBuilding, prepareResidentialBbio, ConsumerInputError, evaluateResidentialBbio, evaluateResidentialLimits,
@@ -130,13 +131,13 @@ function requireModeProtectionSupport(building: Building, mode: 'Th-C' | 'Th-D')
   for (const [index, bay] of building.envelope.windows.entries()) {
     if (bay.pmType !== 'store_venitien') continue;
     const path = `building.envelope.windows[${index}]`;
-    requireInput(bay.gpmControl === 'manual' && bay.hasSecondPM === false && bay.inclination === 90,
+    requireInput(hasVenetianControl(bay) && bay.hasSecondPM === false && bay.inclination === 90,
       'UNSUPPORTED_RESIDENTIAL_SCOPE', [`${path}.gpmControl`, `${path}.hasSecondPM`, `${path}.inclination`],
-      `${mode} Venetian supports residential manual PM1 on a vertical bay, with explicit PM2 absence.`);
+      `${mode} Venetian is calculated for homes on a vertical bay, by hand or with a clock and the limits of its control, with explicit PM2 absence.`);
     requireInput(bay.baySolar?.exposure === 'EXTERIOR_AIR' && bay.nonSolarizedBuffer === undefined &&
       !building.solarizedBuffers?.some(buffer => buffer.interfaceIds.includes(bay.id)),
       'UNSUPPORTED_RESIDENTIAL_SCOPE', [`${path}.baySolar.exposure`, `${path}.nonSolarizedBuffer`, 'building.solarizedBuffers'],
-      `${mode} manual Venetian supports actual exterior-air bays; buffer-facing optics remain separate.`);
+      `${mode} Venetian supports actual exterior-air bays; buffer-facing optics remain separate.`);
     const productKey = mode === 'Th-C' ? 'manualVenetianOpticsThC' : 'manualVenetianOpticsThD';
     requireInput(bay[productKey] !== undefined, 'MISSING_INPUT', [`${path}.${productKey}`],
       `Declare actual ${mode} directional solar/luminous products separately; another mode's products are never substituted.`);

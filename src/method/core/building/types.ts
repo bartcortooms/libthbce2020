@@ -1,7 +1,7 @@
 import type { ThermalBridgeRadiation } from '../solar/thermal-bridge-radiation.js';
 import type { AnnexAzimuthDegrees } from '../solar/orientation-conventions.js';
 import type { GpmDaySchedule } from '../solar/gpm-control.js';
-import type { ManualVenetianOptics, ManualVenetianThDOptics } from '../solar/manual-venetian-optics.js';
+import type { ManualVenetianThDOptics, VenetianOptics } from '../solar/manual-venetian-optics.js';
 import type { GlazedNonSolarizedUnheatedBuffer } from './non-solarized-buffer-bay.js';
 import type { NearMask } from '../solar/near-mask.js';
 /**
@@ -581,17 +581,18 @@ export interface Window extends EnvelopeComponent {
   protectedAssembledSolarFactors?: ExplicitAssembledBaySw;
 
   /**
-   * REQ-024: actual fixed45° manual Venetian products, distinct from non-Venetian scalar PM1 factors.
+   * REQ-024: factors of the window with a Venetian blind for Th-B, distinct from non-Venetian scalar PM1 factors. Slats at 45° go with
+   * both kinds of management. Slats that follow the sun (`SUN_TRACKING_BAY`) need `gpmControl: 'auto'` (AMB-212).
    * @source ✅ Annexe III §5.10.3.6.2; Annexe IV Tables27/42, Formulas181–186/214–215.
    */
-  manualVenetianOptics?: ManualVenetianOptics;
+  manualVenetianOptics?: VenetianOptics;
 
   /**
    * REQ-024: separately declared actual c45° products for the Th-C consumer.
    * No Th-C fallback to manualVenetianOptics: its physical declaration remains mode-owned.
    * @source ✅ Annexe III §5.10.3.6.2.1/.3 (Th-BC fixed45°, c-condition factors).
    */
-  manualVenetianOpticsThC?: ManualVenetianOptics;
+  manualVenetianOpticsThC?: VenetianOptics;
 
   /**
    * REQ-024: separately declared completed e90° products for the Th-D consumer.
@@ -711,12 +712,13 @@ export interface Window extends EnvelopeComponent {
    * REQ-024: authored automatic PM1 controller settings (Annexe III §5.9.2
    * Table 33, conventional values “–”). Required for gpmControl='auto'.
    * Temperature limits are °C; illuminance and wind thresholds may be zero.
+   * A shutter and a roller blind need both temperature limits. A Venetian blind has none (Eqs. 194 and 195).
    */
   gpmAutoController?: {
     eclimAutoLux: number;
-    tophLimHighC: number;
-    tophLimLowC: number;
-    /** Required for an exterior store enroulable; no wind rule for volets. */
+    tophLimHighC?: number;
+    tophLimLowC?: number;
+    /** Required for an exterior roller or Venetian blind; no wind rule for volets. */
     vventlimAutoMs?: number;
   };
 
@@ -725,6 +727,7 @@ export interface Window extends EnvelopeComponent {
    * derogation of automatic management. Selects the "dérogation avec/sans
    * détecteur de présence" rows of the conventional matrices (Figure 35/38).
    * Required explicitly for automatic control; absence does not mean false.
+   * A Venetian blind has one table for people (Figure 41), so it takes no detector.
    */
   pmDetecPres?: boolean;
 
