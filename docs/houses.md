@@ -73,9 +73,9 @@ These are the results on the teaching climate, with the same envelope and the sa
 
 | Heating | Electricity for heating, kWh a year | Cep |
 | --- | ---: | ---: |
-| 5 kW of electric panels alone | 3,519 | 158.2 |
-| The air unit in the living room, panels elsewhere | 2,478 | 126.8 |
-| The same air unit for every room | 1,844 | 107.6 |
+| 5 kW of electric panels alone | 3,509 | 157.9 |
+| The air unit in the living room, panels elsewhere | 2,472 | 126.6 |
+| The same air unit for every room | 1,839 | 107.4 |
 
 `report.finalEnergy.detail.annual` keeps the electricity of the unit (`airToAirHeatPump`) apart from that of each heater (`electricHeaters`). A row of `hours.energy` has them as `airUnit` and `electricHeaters`. The [choices AMB-110 to AMB-115](choices-equipment.md) say how the text was read.
 

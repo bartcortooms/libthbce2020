@@ -52,6 +52,7 @@ function comfortOrEnergy (g) {
  * nights-and-absences: in Th-B the library follows Figure 62 in every occupied hour.
  * exactly-at-the-limit: the library shuts the window at the limit itself.
  * A gap for adaptive comfort in Th-B: the library has none there, and neither has the component that supplies it. Some independent cases have one.
+ * start-of-opening: the library opens over 1 °C, as Figure 62 draws it, where the specification has 2 °C.
  * path-between-the-branches: it keeps the opening between the two branches, so it can close in a room that warms up and open in one that cools down.
  */
 function known (g, found) {
@@ -60,7 +61,9 @@ function known (g, found) {
   const atLimit = Math.abs(g.theta_ext - g.theta_op_1 - 3) < 1e-9 || (g.calculation === 'Th-B' && g.theta_ext === g.theta_iifr - 1)
   const move = found.Rouv_op_man - g.Rouv_op_man_1
   const against = g.theta_op_2 <= g.theta_op_1 ? move < 0 : move > 0
-  return new Set([...(night || against || gap ? ['Rouv_op_man', 'Rouv_b'] : []), ...(atLimit ? ['Mod_ext_man', 'Rouv_b'] : [])])
+  const full = g.theta_iifr_plus + g.dtheta_conf_adapt + (heatingOnly(g) ? 1 : -1)
+  const opening = g.theta_op_1 > full - 2 && g.theta_op_1 < full
+  return new Set([...(night || against || gap || opening ? ['Rouv_op_man', 'Rouv_b'] : []), ...(atLimit ? ['Mod_ext_man', 'Rouv_b'] : [])])
 }
 
 describe('how far a window is opened against the heat', () => {
@@ -84,7 +87,15 @@ describe('how far a window is opened against the heat', () => {
   it('opens a shut window in a room that cools down, where the specification keeps it shut', () => {
     const { given, expect: wanted } = all.find(item => item.id === 'cooling-room-that-was-shut-stays-shut')
     expect(wanted.Rouv_op_man).toBe(0)
-    expect(comfortOrEnergy(given).Rouv_op_man).toBeCloseTo(0.5, 9)
+    expect(comfortOrEnergy({ ...given, theta_op_1: given.theta_op_1 + 0.5 }).Rouv_op_man).toBeCloseTo(0.5, 9)
+  })
+
+  it('starts to open 1 °C below the temperature of full opening, where the specification has 2 °C', () => {
+    const { given } = all.find(item => item.id === 'cooling-room-that-was-shut-stays-shut')
+    const full = given.theta_iifr_plus + given.dtheta_conf_adapt + (heatingOnly(given) ? 1 : -1)
+    const after = below => comfortOrEnergy({ ...given, Rouv_op_man_1: 0, theta_op_1: full - below }).Rouv_op_man
+    expect([1.5, 1, 0].map(after)).toEqual([0, 0, 1])
+    expect(after(0.25)).toBeCloseTo(0.75, 9)
   })
 
   for (const id of ['refused-half-an-hour', 'refused-hour-twenty-four', 'refused-opening-above-one']) {

@@ -20,7 +20,8 @@ describe('a heated floor cooled with the ground', () => {
     const pumps = total(cooled.hours.energy, ({ groundSource: { cooling } }) => cooling.floorPumpWh + cooling.pumpGroundWh)
     expect(pumps).toBeGreaterThan(0)
     const distribution = report => report.finalEnergy.detail.annual.electricity.consumed.distributionAuxiliary
-    expect(distribution(cooled) - distribution(plain)).toBeCloseTo(pumps, 5)
+    // The cooled house is a touch cooler in autumn, and its windows answer to that. Its heating pumps then differ by less than 0.001 Wh in the year.
+    expect(distribution(cooled) - distribution(plain)).toBeCloseTo(pumps, 3)
     // It is no air conditioning: no electricity for cooling, and the same ceilings.
     expect(cooled.finalEnergy.detail.annual.electricity.consumed.cooling).toBe(0)
     expect(cooled.dh.maximum).toBe(plain.dh.maximum)

@@ -26,7 +26,7 @@ for (const input of [house, { ...house, photovoltaic }]) {
 }
 ```
 
-In the synthetic year the regulated uses consume **3,222.33 kWh** in both runs. The array produces about 2,888 kWh. About 1,850 kWh reaches the grid and 715 kWh supplies appliances. The remaining **322.76 kWh** supplies regulated uses, bringing their imports down to **2,899.57 kWh**. Bbio and DH stay unchanged. Cep and Cep,nr both fall from 107.42 to 97.65 kWh of primary energy per m² per year.
+In the synthetic year the regulated uses consume **3,216.94 kWh** in both runs. The array produces about 2,888 kWh. About 1,851 kWh reaches the grid and 714 kWh supplies appliances. The remaining **322.20 kWh** supplies regulated uses, bringing their imports down to **2,894.74 kWh**. Bbio and DH stay unchanged. Cep and Cep,nr both fall from 107.25 to 97.50 kWh of primary energy per m² per year.
 
 ## Check one hour by hand
 
@@ -41,6 +41,6 @@ The arrêté du 4 août 2021 gives the following calculation in Annexe III.
 | Characterise the modules | §12.3.2 Table 327 and §12.3.3.1 distinguish installed power from the calculation input. The example uses declared power, so the method uses 0.8 × 400 W per module. Eq. 2524 sums the actual hourly inverter outputs. |
 | Identify all electric uses | §13.4.3.3, Eqs. 2518–2519, adds the household demand from §4.7 Eq. 93. §13.4.3.5.1 explicitly includes « tous les postes de consommations électriques (usages mobiliers compris) ». This includes both heat pumps, the cylinder element and the circulation pump regardless of the emitter. |
 | Allocate production | §13.4.3.5, Eqs. 2527, 2529 and 2535, caps local use at demand and applies the same fraction to each post. At zero demand, the [existing implementation](../src/method/simulation/photovoltaic-self-consumption.ts) assigns zero local use and exports all production. The zero allocation rate in that case is an engineering convention for the undefined ratio. |
-| Count imports | §13.2.3.5, Eqs. 2469 and 2478, reports surplus and sums regulated imports, « poste hors mobilier ». Article 9 excludes exports from Cep and Cep,nr. The annual cooling allowance under §13.3.3.2 comes after the hourly balance. Annexe II §5.2.2 Table 11 gives 2.3 for electricity in both indicators. The reduction is 322.76 × 2.3 / 76 ≈ 9.77. |
+| Count imports | §13.2.3.5, Eqs. 2469 and 2478, reports surplus and sums regulated imports, « poste hors mobilier ». Article 9 excludes exports from Cep and Cep,nr. The annual cooling allowance under §13.3.3.2 comes after the hourly balance. Annexe II §5.2.2 Table 11 gives 2.3 for electricity in both indicators. The reduction is 322.20 × 2.3 / 76 ≈ 9.75. |
 
 This example keeps fixed single-flow ventilation, no installed cooling or ceiling fan, no space-heating backup and a type 1 cylinder with its own backup. The water-heater model retains its conventional condenser correction and evaluates the element after the base charge, with standing losses applied once. The result illustrates that model on synthetic inputs. It has no official numerical validation.
