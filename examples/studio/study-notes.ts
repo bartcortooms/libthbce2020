@@ -424,13 +424,6 @@ const why: Partial<Record<Code, () => Line>> = {
       'A Venetian blind, a second protection on one bay, slats or a type that is not recognised: we cannot calculate them in summer.'
     )
   ],
-  MANUAL_ROLLER_BLIND: () => [
-    L('des stores manuels', 'blinds worked by hand'),
-    L(
-      'Des stores enroulables manuels : pour l’été, nous ne calculons que les stores automatiques.',
-      'Roller blinds worked by hand: for summer we only calculate automatic ones.'
-    )
-  ],
   AUTOMATIC_OPENING: () => [
     L('des fenêtres à ouverture automatique', 'windows that open by themselves'),
     L('Des fenêtres qui s’ouvrent automatiquement.', 'Windows that open by themselves.')

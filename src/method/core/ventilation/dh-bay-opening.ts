@@ -202,7 +202,7 @@ function prepareResidentialBayOpenings(building: Building, declaration: DhBayOpe
       if (declaration.kind !== 'MANUAL_WITH_PM1' || !(venetian ? bay.gpmControl === 'manual' : isSupportedShutter(bay))) {
         throw new Error(bay.pmType === 'store_venitien'
           ? `${context} requires explicitly declared mode-owned manual Venetian PM1 products.`
-          : `${context} requires an explicitly declared manual volet PM1, or an automatic volet or roller blind.`);
+          : `${context} requires a completely declared volet or roller blind as PM1.`);
       }
       protection = Object.freeze({ kind: 'MANUAL_PM1',
         pmClass: parseProtectedPmAirPassageClass(bay.pmAirPassageClass, context) });
