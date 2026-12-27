@@ -47,6 +47,7 @@ import { nonDuctedAirServedAreaSumIssue } from '../core/thermal-model/dh-heating
 import { requireIndependentCoolerDeclaration, requireIndependentCoolerProduct } from './independent-cooler-declarations.js';
 import { extractedAirIssue } from '../core/ventilation/extracted-air.js';
 import { hotWaterLoopIssue } from '../core/thermal-model/hot-water-loop.js';
+import { homesOnHeatPumpIssue } from '../simulation/homes-on-heat-pump.js';
 import { eachWaterHeater, waterHeatersIssue } from '../simulation/water-heaters-hour.js';
 import { assessThermodynamicWaterHeaterDeclaration, requireJouleTankLoss } from './stored-hot-water-declarations.js';
 import { requireHeatingOnlyAirWaterInstallation, requireHeatingOnlyBackupAdmission } from './heating-only-air-water-declarations.js';
@@ -879,12 +880,23 @@ function requireSharedHpMachine(component: SharedHpComponent, group: GroupContex
     [`${path}.system.heatingBackup`], 'The Joule heating backup (REQ-093) is admitted on the heating-only double-service ' +
     'shared route only; the reversible triple-service route (REQ-074) does not carry it in this slice.');
   requireGroundPump(component.system.heatPump, `${path}.system.heatPump`, reversible, component.hydraulic);
+  requireHomesOnHeatPump(component, path, reversible);
   requireIntegratedTankDeclaration(storage, `${path}.system.storage`);
   requireSharedHeatingBackupDeclaration(component.system, `${path}.system`);
   refuseMisplacedHeatingTypology(component.system.heatPump.ecs, `${path}.system.heatPump.ecs`);
   requireComposition(Number.isFinite(component.unheatedBufferFactor) && component.unheatedBufferFactor >= 0 &&
     component.unheatedBufferFactor <= 1, 'INVALID_DECLARATION', [`${path}.unheatedBufferFactor`],
   'The group circuit\'s unheated-buffer factor b lies in [0, 1].');
+}
+const SHARED_HP_SYSTEM_KEYS = ['kind', 'homes', 'tanks', 'emitter', 'secondary', 'storage', 'heatPump', 'heatingBackup'];
+/** AMB-226 and AMB-195: the homes, the equal tanks and the loop behind them. */
+function requireHomesOnHeatPump({ system }: SharedHpComponent, path: string, reversible: boolean): void {
+  const stray = Object.keys(system).filter(key => !SHARED_HP_SYSTEM_KEYS.includes(key));
+  requireComposition(stray.length === 0, 'INVALID_DECLARATION', stray.map(key => `${path}.system.${key}`), 'Unknown field for a shared heat pump.');
+  const issue = homesOnHeatPumpIssue(system, reversible), { primaryNetwork, distributionTemperature } = system.secondary ?? {};
+  requireComposition(issue === undefined, 'INVALID_DECLARATION', [`${path}.system.${issue?.at}`], issue?.message ?? '');
+  const loop = hotWaterLoopIssue(primaryNetwork, distributionTemperature);
+  requireComposition(loop === undefined, 'INVALID_DECLARATION', [`${path}.system.secondary.primaryNetwork${loop?.at ?? ''}`], loop?.message ?? '');
 }
 function requireSharedHpDhStart(component: SharedHpComponent, path: string): void {
   // The Th-D engine validates the predecessor content against the installation it owns.
