@@ -1661,6 +1661,20 @@ describe('A study that the visitor received', () => {
     )
     expect(await page.locator('.ofPart .reasons li').count()).toBeGreaterThan(0)
     await sound(page, 'part without a calculation')
+    // The saved file has the parts and not the study. What it says of the ceilings is of the building.
+    await toSave(page)
+    expect(await page.locator('#sheet').innerText()).toMatch(/Pour rouvrir ce bâtiment ici plus tard/)
+    const [file] = await Promise.all([page.waitForEvent('download'), command(page, 'Enregistrer le fichier')]),
+      saved = { name: 'garde.json', mimeType: 'application/json', buffer: await readFile(await file.path()) },
+      again = await visit(widths[2])
+    await open(again.page, saved)
+    expect(await again.page.locator('h1').innerText()).toMatch(/plafond pour ce bâtiment/)
+    expect(await isChosen(again.page, 1)).toBe('true')
+    await again.page.locator('[data-key="part-0"]').click()
+    expect(await again.page.locator('.stageHead h2').innerText()).toMatch(/heures/)
+    await sound(again.page, 'saved building')
+    expect(again.errors).toEqual([])
+    await again.close()
     expect(errors).toEqual([])
     await close()
   })

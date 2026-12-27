@@ -168,6 +168,8 @@ export function renderTop() {
   )
 }
 
+/** What is judged here is the whole building, also while the picture is of one of its parts. */
+const homeOf = (run: Run | undefined) => wholeOf((run?.whole ?? run)?.house)
 /** The figures that the file of a study prints. They are known as soon as it is opened, and no setting moves them. */
 const ofFile = () => {
   const file = ofStudy(state.inputs)
@@ -244,7 +246,7 @@ function staysUnder(item: Figures) {
   if (judged.length === 1) return L(`sous son plafond de ${short}`, `under its ${short} ceiling`)
   return warm('dh', tightest(item, 'dh'))
     ? L(
-        `sous ses plafonds, mais parfois trop chaud${wholeOf(shown()?.house).e} l’été`,
+        `sous ses plafonds, mais parfois trop chaud${homeOf(shown()).e} l’été`,
         'under its ceilings, but sometimes too hot in summer'
       )
     : L('sous ses plafonds thermiques', 'under its thermal ceilings')
@@ -283,9 +285,7 @@ function title(item: Figures | undefined) {
     return L('Cette variante ne se calcule plus', 'This variant can no longer be calculated')
   if (!item) return waiting()
   if (!verdict(item).judged.length)
-    return (
-      L('L’Atelier ne connaît pas de plafond pour ', 'The Atelier knows no ceiling for ') + wholeOf(shown()?.house).this
-    )
+    return L('L’Atelier ne connaît pas de plafond pour ', 'The Atelier knows no ceiling for ') + homeOf(shown()).this
   // Whose verdict it is stands right over it, in the switch between the houses.
   const inputs = subject(),
     stands = estimated(item),
@@ -657,7 +657,7 @@ const missingWords = (study: boolean, run: Run | undefined, item: Figures | unde
       : run?.shell
         ? L('Pas dans l’enveloppe seule', 'Not from the envelope alone')
         : item || run
-          ? L('Pas calculé pour ', 'Not calculated for ') + wholeOf(run?.house).this
+          ? L('Pas calculé pour ', 'Not calculated for ') + homeOf(run).this
           : '…'
 /** What a tab shows: its figure for the new house as soon as that is known, and until then that of the house before. */
 function inTab(key: Figure, file: Figures | undefined) {
@@ -738,7 +738,7 @@ export function renderTabs() {
             moved
               ? h(
                   'em',
-                  { title: wholeOf(run?.house).before + L(', en ', ', in ') + unit },
+                  { title: homeOf(run).before + L(', en ', ', in ') + unit },
                   h('span.unseen', L('avant ', 'before ')),
                   fixed(was, digits[key]),
                   h('span', { 'aria-hidden': 'true' }, ' → '),
