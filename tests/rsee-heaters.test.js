@@ -152,12 +152,26 @@ describe('several sorts of water heaters in one group of a study file (AMB-193)'
     expect(JSON.stringify(heating.declaration)).toContain('PERMANENT')
   })
 
-  it('may take their heat from the extracted air, with a note on how they share it (AMB-213)', async () => {
+  it('may take their heat from the extracted air, and each gets all the air of the one unit of the building (AMB-213)', async () => {
     const { declaration, blockers, approximated } = importRseeEnergy(twoWaterHeaters({ first: extracted, second: extracted }))
     expect(blockers).toEqual([])
     expect(codes(approximated)).toContain('EXTRACTED_AIR_SHARED')
-    expect((await run(declaration)).cep.status).toBe('computed')
-    expect(codes(importRseeEnergy(study(4, { usage: 2, water: extracted })).approximated)).not.toContain('EXTRACTED_AIR_SHARED')
+    const { system } = component(declaration, 'hot-water')
+    for (const { generator } of [system, ...system.others]) expect(generator.extractedAir).toEqual({ timesMeanHome: 4, outsideDuctResistanceM2KPerW: 0.6, ductAmbientReductionFactor: 1, lowestOutletC: 3 })
+    // The air of the mean home is that of one flat with a unit of its own, and the unit of the building has four times as much.
+    const airOf = report => report.hours.energy[0].storage.extractedAir.massFlowKgPerS, building = await run(declaration)
+    expect(building.cep.status).toBe('computed')
+    expect(airOf(building) / airOf(await run(importRseeEnergy(study(1, { usage: 2, water: extracted })).declaration))).toBeCloseTo(4, 9)
+  }, 60000)
+
+  it('get the air of the building as equal machines of flats, and that of their own unit in a row of houses (AMB-213)', () => {
+    const read = (homes, usage) => {
+      const { declaration, approximated } = importRseeEnergy(study(homes, { usage, water: extracted }))
+      return [component(declaration, 'hot-water').system.generator.extractedAir.timesMeanHome, codes(approximated).includes('EXTRACTED_AIR_SHARED')]
+    }
+    expect(read(4, 2)).toEqual([4, true])
+    expect(read(4, 1)).toEqual([undefined, false])
+    expect(read(1, 2)).toEqual([undefined, false])
   }, 60000)
 
   it('are refused when the text does not cover them', () => {
