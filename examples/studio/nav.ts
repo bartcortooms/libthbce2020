@@ -2,6 +2,7 @@
 import { show } from './house-list.ts'
 import { state, go } from './store.ts'
 import { phone } from './screen.ts'
+import { correctHouse, described } from './variant-acts.ts'
 import type { View } from './types.ts'
 
 interface Step {
@@ -11,6 +12,8 @@ interface Step {
   describing: boolean
   drawing: boolean
   comparing: boolean
+  /** A description of the plan of one variant, and not of the house. */
+  ofVariant?: boolean
   open: boolean
 }
 const where = (): Step => ({
@@ -20,6 +23,7 @@ const where = (): Step => ({
   describing: state.describing,
   drawing: state.drawing,
   comparing: state.comparing,
+  ofVariant: state.describing && state.variant !== undefined,
   open: phone() && state.sheet === 'house'
 })
 const words = { bbio: 'bbio', dh: 'dh', cep: 'cep' },
@@ -58,9 +62,11 @@ export function keepStep() {
 }
 addEventListener('popstate', ({ state: entry }) => {
   if (!entry?.step) return
-  const { house, fig, view, describing, drawing = false, comparing = false, open } = entry.step as Step
+  const { house, fig, view, describing, drawing = false, comparing = false, ofVariant, open } = entry.step as Step
   if (house !== state.house && state.houses.some(({ id }) => id === house)) show(house)
   Object.assign(state, entry.moment)
+  if (state.describing && !describing) described()
+  if (describing && !state.describing && !ofVariant && state.variant !== undefined) correctHouse()
   // The step on screen is that of the entry: nothing new is written.
   go({ fig, view, describing, drawing, comparing, panel: '', sheet: open ? 'house' : '' })
   last = JSON.stringify(where())

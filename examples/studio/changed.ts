@@ -1,5 +1,5 @@
-// What the visitor changed, the house before and after it, and the way to start again from here. It stands with the
-// settings, or over the picture where nothing stands beside it, so that the line of the headline holds the verdict.
+// What is on screen when it is not the house itself: a variant with its changes, what can be done with it, and the same
+// for a study, which has no variants but can be looked at under another climate.
 import { h } from './live.ts'
 import { L } from './i18n.ts'
 import { beforeAfter } from './before-after.ts'
@@ -13,68 +13,165 @@ import {
   state,
   takeBack,
   undoAll,
+  canVary,
   yearBefore
 } from './store.ts'
 import { phone, toHeadline } from './screen.ts'
-import { canVary, isLoose, isOfExample, keepVariant, makeItMine, makeItTheHouse } from './variant-acts.ts'
+import {
+  canStandAlone,
+  duplicate,
+  houseItself,
+  isFull,
+  isOfExample,
+  makeItMine,
+  makeItTheHouse,
+  removeVariant,
+  setApart,
+  variantHere
+} from './variant-acts.ts'
+import { changesBetween } from './changes.ts'
+import { menu } from './controls.ts'
+import { part } from './live.ts'
+import { useState } from 'preact/hooks'
+import { Naming } from './variant-name.ts'
+import { titleOf } from './variants.ts'
 import type { Change } from './changes.ts'
+import type { Child } from './dom.ts'
 
 const button = (words: string, act: () => void, key: string, title?: string) =>
   h('button.link', { type: 'button', 'data-key': key, onclick: act, title }, words)
-/** What becomes of the changes: a variant beside the house, or the house itself. */
-function outcomes() {
-  if (!canVary() || (!isLoose() && state.variant === undefined)) return []
-  return [
-    isLoose()
-      ? h(
-          'button.second',
-          { type: 'button', 'data-key': 'keep-variant', onclick: keepVariant },
-          L('Garder en variante', 'Keep as a variant')
-        )
-      : null,
-    isOfExample()
-      ? button(
-          L('En faire ma maison', 'Make it my house'),
-          () => {
-            makeItMine()
-            toHeadline()
-          },
-          'make-mine',
-          L('Une copie à vous. L’exemple reste ce qu’il est.', 'A copy of your own. The example stays what it is.')
-        )
-      : button(
-          L('Mettre à jour la maison', 'Update the house'),
-          () => makeItTheHouse(L('La maison a changé.', 'The house has changed.')),
-          'update-house',
-          L('La maison devient comme à l’écran.', 'The house becomes as it is on screen.')
-        )
-  ]
-}
-const item = (made: Change, undo: (made: Change) => void) => {
+const item = (made: Change, undo: ((made: Change) => void) | undefined, more: Child = null) => {
   const { key, label, text, detail } = made
   return h(
     'li',
     { key, title: [label, text, detail].filter(Boolean).join(' · ') },
     h('span', h('b', label), ' ', text),
-    h(
-      'button',
-      {
-        type: 'button',
-        'aria-label': L('Annuler : ', 'Undo: ') + label,
-        title: L('Annuler ce changement', 'Undo this change'),
-        'data-key': 'undo-' + key,
-        onclick: () => undo(made)
-      },
-      '✕'
-    )
+    more,
+    undo
+      ? h(
+          'button',
+          {
+            type: 'button',
+            'aria-label': L('Annuler : ', 'Undo: ') + label,
+            title: L('Annuler ce changement', 'Undo this change'),
+            'data-key': 'undo-' + key,
+            onclick: () => undo(made)
+          },
+          '✕'
+        )
+      : null
   )
 }
-/**
- * Beside the picture of a computer: every change since the starting house, the last one included. A choice counts at
- * once, so nothing asks whether to keep it: a cross takes it back.
- */
+/** The variant on screen: its name, what it changes, and what can become of it. */
+const VariantBox = ({ name }: { name: string }) => {
+  const [naming, rename] = useState(false),
+    variant = variantHere()!,
+    { id } = variant,
+    house = houseItself(),
+    gone = state.broken !== undefined,
+    list = changesBetween(house.inputs, gone ? brokenInputs() : state.inputs),
+    remove = () => removeVariant(id, L('Variante retirée : ', 'Variant removed: ') + name + '.')
+  return h(
+    'section.changes.variantBox',
+    { 'aria-label': L('La variante à l’écran', 'The variant on screen') },
+    naming
+      ? part(Naming, { id, name, given: variant.given, done: () => rename(false) })
+      : h(
+          'div.variantHead',
+          h('h2', { title: name }, name),
+          menu('variant-more', 'more', h('span', { 'aria-label': L('Autres actions', 'More actions') }, '⋯'), [
+            { key: 'variant-rename', name: L('Renommer', 'Rename'), act: () => rename(true) },
+            ...(isFull() || gone
+              ? []
+              : [
+                  {
+                    key: 'variant-again',
+                    name: L('Dupliquer', 'Duplicate'),
+                    act: () => duplicate(id, L('Copie de ', 'Copy of ') + name)
+                  }
+                ]),
+            { key: 'variant-remove', name: L('Retirer la variante', 'Remove the variant'), act: remove }
+          ])
+        ),
+    list.length
+      ? h(
+          'ul',
+          { 'aria-label': L('Ce qu’elle change', 'What it changes') },
+          list.map(made =>
+            item(
+              made,
+              gone ? undefined : takeBack,
+              !gone && list.length > 1 && canStandAlone(made.key)
+                ? h(
+                    'button.link.apart',
+                    {
+                      type: 'button',
+                      'data-key': 'apart-' + made.key,
+                      title: L('En faire une variante séparée', 'Make it a separate variant'),
+                      'aria-label': L('À part : ', 'On its own: ') + made.label,
+                      onclick: () => setApart(made.key)
+                    },
+                    L('à part', 'on its own')
+                  )
+                : null
+            )
+          )
+        )
+      : gone
+        ? null
+        : h('p', L('Rien n’a encore changé. Choisissez un réglage.', 'Nothing has changed yet. Choose a setting.')),
+    list.length && !gone
+      ? h(
+          'div.changeActs',
+          isOfExample()
+            ? h(
+                'button.second',
+                {
+                  type: 'button',
+                  'data-key': 'make-mine',
+                  title: L(
+                    'Une copie à vous. L’exemple reste ce qu’il est.',
+                    'A copy of your own. The example stays what it is.'
+                  ),
+                  onclick: () => {
+                    makeItMine()
+                    toHeadline()
+                  }
+                },
+                L('En faire ma maison', 'Make it my house')
+              )
+            : h(
+                'button.second',
+                {
+                  type: 'button',
+                  'data-key': 'update-house',
+                  title: L(
+                    'La maison devient ainsi. Ses autres variantes suivent.',
+                    'The house becomes like this. Its other variants follow.'
+                  ),
+                  onclick: () => makeItTheHouse(L('La maison a maintenant : ', 'The house now has: ') + name + '.')
+                },
+                L('Appliquer à la maison', 'Apply to the house')
+              )
+        )
+      : null
+  )
+}
+/** Over the settings. With one of them open there is room for the name only: its choices come first. */
+export function variantBox() {
+  const here = state.describing ? undefined : variantHere()
+  if (!here) return null
+  const name = here.given ?? titleOf(houseItself().inputs, state.broken === undefined ? state.inputs : brokenInputs())
+  return state.panel
+    ? h('p.inVariant', L('Dans la variante ', 'In the variant '), h('b', { title: name }, name))
+    : part(VariantBox, { key: 'variant-' + here.id, name })
+}
+/** What a variant wants of the house, also where the two do not go together any more. */
+const brokenInputs = () => ({ ...houseItself().inputs, ...variantHere()!.set })
+/** Beside the picture of a study: what was changed about it. A cross takes it back. */
 export function changeList() {
-  const list = state.describing ? [] : allChanges()
+  if (canVary()) return variantBox()
+  const list = allChanges()
   if (!list.length) return null
   return h(
     'section.changes',
@@ -83,12 +180,12 @@ export function changeList() {
       { 'aria-label': L('Vos changements', 'Your changes') },
       list.map(made => item(made, takeBack))
     ),
-    h('div.changeActs', outcomes(), button(L('Revenir au départ', 'Back to the start'), restart, 'restart'))
+    h('div.changeActs', button(L('Revenir au départ', 'Back to the start'), restart, 'restart'))
   )
 }
-/** On a phone, the changes that were kept. One on trial is told by its own panel. */
+/** The same on a phone. */
 export function changeBar() {
-  const list = state.describing ? [] : changes()
+  const list = canVary() ? [] : changes()
   if (!list.length || state.trial) return null
   return h(
     'section.changes',
@@ -101,8 +198,7 @@ export function changeBar() {
     h(
       'div.changeActs',
       list.length > 1 ? button(L('Tout annuler', 'Undo all'), undoAll, 'undo-all') : null,
-      outcomes(),
-      !canVary() && yearBefore() !== state.run && !state.busy
+      yearBefore() !== state.run && !state.busy
         ? button(
             L('Repartir d’ici', 'Start from here'),
             fromHere,
@@ -118,7 +214,7 @@ export function changeBar() {
 }
 /** The same over the picture of a phone. */
 export function changeOver() {
-  if (state.describing || !phone()) return null
+  if (canVary() || !phone()) return null
   const inside = changeBar() ?? (state.trial && beforeAfter())
   return inside && h('div.changeOver', inside)
 }

@@ -2,21 +2,16 @@
 // screen: what is there is newer than its place on the list, which `openHouses` puts right.
 import { backToYear, differs, draw, finish, firstHouse, ownYear, state, stop } from './store.ts'
 import { recall } from './worker.ts'
-import { firstOf, itself, settled } from './variants.ts'
+import { firstOf, gathered, itself, newId, settled } from './variants.ts'
 import type { Study } from './studies.ts'
 import type { House } from './types.ts'
 
 export const onScreen = () => state.houses.find(house => house.id === state.house)!
-/** The houses as they stand now. A trial whose year is not there yet leaves no trace. */
-export function openHouses(): House[] {
-  const { trial, start } = state,
-    now = parked(),
-    kept: House =
-      trial?.stage === 'run'
-        ? { ...now, ...start, start: trial.earlier, trial: undefined }
-        : { ...now, start: firstOf(state), trial: undefined }
-  return state.houses.map(house => (house.id === state.house ? settled(kept) : house))
-}
+/** The houses as they stand now. A change counts from the moment it is made. */
+export const openHouses = (): House[] =>
+  state.houses.map(house =>
+    house.id === state.house ? { ...parked(), start: firstOf(state), trial: undefined } : house
+  )
 /** The house on screen as it leaves it, with its trial: it comes back with the same question open. */
 function parked(): House {
   const { inputs, files, start, trial, variants, variant } = state
@@ -69,6 +64,9 @@ function put(house: House) {
     variants,
     variant,
     comparing: false,
+    broken: undefined,
+    away: undefined,
+    asking: false,
     side: 'after',
     delta: false,
     panel: trial?.setting ?? '',
@@ -115,9 +113,6 @@ export function markSaved() {
 }
 /** Whether these are the example as it opens: it has its place already. */
 const isFirst = (house: House) => markOf(house) === firstMark
-/** Numbers follow the time, so that two tabs give no two houses the same one. */
-let last = 0
-export const newId = () => (last = Math.max(Date.now(), last + 1))
 /** The variants of a file, with the numbers that tell them apart here. */
 export function variantsOf({
   variants,
@@ -137,12 +132,11 @@ function nextNth(houses: readonly House[]) {
 /** Opens a house beside the others. The same one, left as it was, is not opened again. */
 export function adopt(made: Omit<House, 'id'>) {
   const all = openHouses(),
-    house: House = { ...made, id: newId() },
+    house: House = gathered({ ...made, id: newId() }),
     mark = markOf(house)
   house.opened = mark
   // On a first visit nothing is calculated yet: a link to the example as it is starts its year like any other house.
-  // A change whose year is not there yet is in no mark, so with one on screen the house is another one.
-  const settled = (state.run || state.busy || state.error || state.notice) && state.trial?.stage !== 'run',
+  const settled = state.run || state.busy || state.error || state.notice,
     known = isFirst(house)
       ? all.find(item => !item.id && isFirst(item))
       : all.find(item => item.id && markOf(item) === mark && item.content === house.content)
@@ -238,6 +232,6 @@ export function takeIn(houses: readonly House[], gone: readonly number[] = []) {
 }
 /** The houses of an earlier visit to this tab, with the one that was on screen. */
 export function reopen(houses: House[], id: number) {
-  state.houses = houses
-  put(houses.find(house => house.id === id) ?? houses[0])
+  state.houses = houses.map(gathered)
+  put(state.houses.find(house => house.id === id) ?? state.houses[0])
 }

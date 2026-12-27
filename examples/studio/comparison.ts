@@ -10,12 +10,12 @@ import { isEstimate } from './own-form.ts'
 import { figuresFor } from './results.ts'
 import type { Probe } from './results.ts'
 import { state } from './store.ts'
-import { houseItself, isLoose, isOfExample, variantsNow } from './variant-acts.ts'
+import { houseItself, isOfExample, variantsNow } from './variant-acts.ts'
 import { fitted, titleOf } from './variants.ts'
 import type { Base, Figures, Judged, Variant } from './types.ts'
 
-/** The house itself, one of its variants, or the changes on screen that are in none of them yet. */
-export type Place = 'house' | 'loose' | number
+/** The house itself, or one of its variants. */
+export type Place = 'house' | number
 export interface Column extends Base {
   place: Place
   name: string
@@ -27,8 +27,7 @@ export interface Column extends Base {
   changes: Change[]
 }
 /** The house as it is, in the words of its place. */
-export const houseName = () => (isOfExample() ? L('D’origine', 'Original') : L('Telle quelle', 'As it is'))
-export const looseName = () => L('Vos changements', 'Your changes')
+export const houseName = () => (isOfExample() ? L('L’exemple', 'The example') : L('La maison', 'The house'))
 /** Two variants can change the same things: a number tells them apart. */
 function apart(columns: Column[]) {
   const met = new Map<string, number>()
@@ -38,25 +37,29 @@ function apart(columns: Column[]) {
     return times > 1 ? { ...column, name: `${column.name} (${times})` } : column
   })
 }
-/** The house first, its variants in the order they were made, and last what is being changed now. */
+/** The house first, then its variants in the order they were made. */
 export function columnsNow(): Column[] {
   const house = houseItself(),
-    loose = isLoose(),
+    { broken } = state,
     column = (place: Place, name: string, base: Base, here: boolean) => ({
       ...{ place, name, here, inputs: base.inputs, files: base.files },
       changes: changesBetween(house.inputs, base.inputs)
     })
   return apart([
-    column('house', houseName(), house, state.variant === undefined && !loose),
+    column('house', houseName(), house, state.variant === undefined && broken === undefined),
     ...variantsNow().map(variant => {
       const { why, ...base } = fitted(house, variant)
       return {
-        ...column(variant.id, variant.given ?? titleOf(house.inputs, base.inputs), base, state.variant === variant.id),
+        ...column(
+          variant.id,
+          variant.given ?? titleOf(house.inputs, base.inputs),
+          base,
+          (broken ?? state.variant) === variant.id
+        ),
         variant,
         why
       }
-    }),
-    ...(loose ? [column('loose', looseName(), state, true)] : [])
+    })
   ])
 }
 

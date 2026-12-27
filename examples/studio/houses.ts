@@ -12,17 +12,16 @@ import { forgetRemoved, freshExample, show, putBack, onScreen, openHouses, remov
 import { redo, undo, wordsOf } from './history.ts'
 import { state, go, draw, hush } from './store.ts'
 import { changesBetween } from './changes.ts'
-import { declare, defaults, houses, siteOfDeclaration } from './model.ts'
+import { declare, houses, siteOfDeclaration } from './model.ts'
 import { cityOf } from './weather.ts'
 import { describedBy } from './own.ts'
 import { assumedWords, describeNew, isEstimate, openMine } from './own-form.ts'
 import { placeOf as placeOfHouse } from './options.ts'
 import { studySize } from './rsee.ts'
-import { variantBar } from './variant-bar.ts'
-import { canVary, isFull, newVariant } from './variant-acts.ts'
 import { plot, portrait } from './portrait.ts'
 import { phone, toHeadline } from './screen.ts'
 import { isDeclaration, isDescribed } from './house-kind.ts'
+import { itself } from './variants.ts'
 import type { House, Inputs, Site } from './types.ts'
 
 /** The visitor changed nothing yet: the first house is still that of the page. */
@@ -45,7 +44,8 @@ function called(house: House): Record<'name' | 'short' | 'back', string> {
     )
   if (origin !== 'own') return as(house.name)
   const short = L('L’exemple', 'The example'),
-    fresh = untouched(house),
+    // What is tried on it is in its variants.
+    fresh = !changesBetween(example, itself(house).inputs).length,
     back = fresh
       ? L('Revenir à l’exemple', 'Back to the example')
       : L('Revenir à l’exemple modifié', 'Back to the changed example')
@@ -67,9 +67,12 @@ export const placeOf = (inputs: Inputs) => {
 /** Where a described house stands, and how large it is. */
 export const measureOf = (inputs: Inputs) =>
   placeOfHouse(inputs) + ', ' + n(describedBy(inputs).answers.area, 0) + ' m²'
+const countOf = ({ length }: readonly unknown[]) => length + L(' variante', ' variant') + (length > 1 ? 's' : '')
 /** What a house is, in a few words. */
-export function natureOf({ inputs, start, study }: House) {
-  const count = start ? changesBetween(start.inputs, inputs).length : 0
+export function natureOf(house: House) {
+  const { study, start, variants } = house,
+    { inputs } = itself(house),
+    count = study && start ? changesBetween(start.inputs, house.inputs).length : 0
   const what =
     study?.json === inputs.json
       ? L('Étude RE2020, ', 'RE2020 study, ') + studySize(study)
@@ -81,6 +84,7 @@ export function natureOf({ inputs, start, study }: House) {
   return (
     what +
     (count ? ' · ' + count + L(' changement', ' change') + (count > 1 ? 's' : '') : '') +
+    (variants?.length ? ' · ' + countOf(variants) : '') +
     (inputs.climate === 'csv' ? L(' · vos années météo', ' · your weather years') : '')
   )
 }
@@ -143,18 +147,21 @@ export const entrySheet = (): Child => [
 ]
 const way = (title: string, words: string, button: Child) =>
   h('div.way', h('div.wayText', h('h3', title), h('p', words)), h('div.wayButtons', button))
-/** What tells it from the other: what was changed, or its place and size. */
-function shortNature({ inputs, start, study }: House) {
+/** What tells it from the other: its variants, or its place or size. */
+function shortNature(house: House) {
+  const { study, variants } = house,
+    { inputs } = itself(house)
   if (study?.json === inputs.json) return L('étude RE2020', 'RE2020 study')
+  if (variants?.length) return countOf(variants)
   if (isDeclaration(inputs)) return L('déclaration', 'declaration')
-  if (isExample(inputs))
-    return changesBetween(example, inputs).length ? L('modifié', 'changed') : L('à ', 'in ') + cityOf(inputs.zone)
-  if (isDescribed(inputs)) return n(describedBy(inputs).answers.area, 0) + ' m²'
-  return changesBetween(start?.inputs ?? defaults, inputs).length
-    ? L('modifié', 'changed')
-    : L('à ', 'in ') + cityOf(inputs.zone)
+  if (isDescribed(inputs) && !isExample(inputs)) return n(describedBy(inputs).answers.area, 0) + ' m²'
+  return L('à ', 'in ') + cityOf(inputs.zone)
 }
-const placeAndSize = (house: House) => (isDescribed(house.inputs) ? measureOf(house.inputs) : natureOf(house))
+const placeAndSize = (house: House) => {
+  const { inputs } = itself(house),
+    { variants } = house
+  return isDescribed(inputs) ? measureOf(inputs) + (variants?.length ? ' · ' + countOf(variants) : '') : natureOf(house)
+}
 /** The browser does not keep it, and it is in no file. */
 const isUnsafe = ({ id }: House) => state.unsafe.includes(id)
 const isOfFlats = (house: House) => flatsOf(declare(house.inputs)) !== undefined
@@ -287,14 +294,11 @@ const HouseList = ({ close }: { close: () => void }) => {
         : house.id === here && isDescribed(state.inputs) && !state.describing
           ? h(
               'div.houseMore',
-              canVary() && !isFull()
-                ? small('add-variant', L('Ajouter une variante', 'Add a variant'), act(newVariant))
-                : null,
               small(
                 'own',
                 isExample(state.inputs)
-                  ? L('Changer son plan', 'Change its plan')
-                  : L('Modifier la description', 'Edit the description'),
+                  ? L('Essayer un autre plan', 'Try another plan')
+                  : L('Corriger la maison', 'Correct the house'),
                 act(openMine)
               )
             )
@@ -332,7 +336,7 @@ const HouseList = ({ close }: { close: () => void }) => {
             'aria-current': house.id === here ? 'true' : undefined,
             onclick: act(() => (house.id === here ? undefined : reach(house.id)))
           },
-          portrait(house.inputs),
+          portrait(itself(house).inputs),
           h(
             'span',
             h('b', nameOf(house)),
@@ -398,7 +402,7 @@ const HouseMenu = () => {
     h(
       'summary',
       { 'data-key': 'houses', title: nameOf(house) + L(' : ', ': ') + natureOf(house) },
-      portrait(house.inputs),
+      portrait(itself(house).inputs),
       h(
         'span',
         h('span.unseen', L('À l’écran : ', 'On screen: ')),
@@ -437,7 +441,14 @@ export const houseSwitch = () =>
           h('span', h('b', L('Votre maison', 'Your house')), h('small', L('à décrire', 'to describe')))
         )
       : null,
-    variantBar()
+    // The one place where the house itself changes.
+    isDescribed(state.inputs) && !isExample(state.inputs) && !state.describing
+      ? h(
+          'button.link.correct',
+          { type: 'button', 'data-key': 'correct', onclick: openMine },
+          L('Corriger la maison', 'Correct the house')
+        )
+      : null
   )
 
 /** Notes in the corner, over the page: they move nothing. */
@@ -496,6 +507,14 @@ function toldNote() {
         L(
           'Cette maison a été retirée de la liste dans un autre onglet. Elle reste ici tant que vous la regardez.',
           'This house was removed from the list in another tab. It stays here for as long as you look at it.'
+        ),
+        hush
+      )
+    case 'full':
+      return note(
+        L(
+          'Cette maison a déjà 30 variantes. Retirez-en une pour en essayer une autre.',
+          'This house has 30 variants already. Remove one to try another.'
         ),
         hush
       )

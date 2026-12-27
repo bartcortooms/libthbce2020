@@ -92,7 +92,7 @@ const read: Partial<Record<Code, string>> = {
   CONDENSER:
     'Le fichier ne décrit pas l’échange entre la pompe à chaleur et l’eau du ballon. Il a la valeur conventionnelle d’un chauffe-eau.',
   EXTRACTED_AIR_SHARED:
-    'Plusieurs chauffe-eau prennent la chaleur de l’air du même caisson de ventilation. Chaque machine en reçoit une part égale. La méthode ne le prévoit que pour des machines identiques (annexe III, éq. 1453) : le Cep est ici moins certain.',
+    'Chaque chauffe-eau sur air extrait reçoit une part égale de l’air de son caisson de ventilation. La méthode ne prévoit ce partage que pour des machines identiques (annexe III, éq. 1453) : le Cep est ici moins certain.',
   EXTRACTED_AIR_PATH:
     'La température la plus basse de l’air extrait après le chauffe-eau est reprise telle quelle, même à 0 °C. Des conduits pour lesquels le fichier ne nomme pas de local non chauffé passent dehors.',
   VENTILATION_OF_MEAN_HOME:
@@ -284,10 +284,10 @@ const lines: Record<string, ((study: OpenedStudy) => Line) | undefined> = {
     L('valeur conventionnelle d’un chauffe-eau', 'conventional value of a water heater')
   ],
   EXTRACTED_AIR_SHARED: () => [
-    L('Air extrait partagé entre les chauffe-eau', 'Extracted air shared by the water heaters'),
+    L('Partage de l’air extrait', 'Division of the extracted air'),
     L(
-      'une part égale pour chaque machine, le Cep est moins certain',
-      'an equal part for each machine, Cep is less certain'
+      'une part égale pour chaque chauffe-eau, le Cep est moins certain',
+      'an equal part for each water heater, Cep is less certain'
     )
   ],
   EXTRACTED_AIR_PATH: () => [

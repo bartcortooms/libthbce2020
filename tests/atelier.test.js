@@ -779,6 +779,8 @@ describe('A change on trial', () => {
         files: {},
         run,
         start,
+        variants: undefined,
+        variant: undefined,
         trial: undefined,
         busy: false,
         error: '',
@@ -794,11 +796,11 @@ describe('A change on trial', () => {
       state.busy = false
     }
     try {
-      // Until its year is there, a trial leaves no trace in what is kept.
+      // A change counts from the moment it is made, also where its year is still on its way.
       begin()
       expect(state).toMatchObject({ start: { inputs, run }, trial: { stage: 'run' } })
       const kept = () => openHouses().find(house => house.id === state.house)
-      expect(kept()).toMatchObject({ inputs, run, start })
+      expect(kept()).toMatchObject({ inputs: { ...inputs, bay: 16 }, start, variant: state.variant })
       giveBack()
       expect(state).toMatchObject({ inputs, run, start, trial: undefined })
       begin()
@@ -2232,8 +2234,8 @@ describe('What a study asks and what stops its figures', () => {
     expect(study.equipment.machines).toEqual(['joule', 'water-outdoor'])
     expect(otherwise(study).map(({ code }) => code)).toContain('TANKS_AND_HOMES')
     const mixed = opened(twoWaterHeaters({ second: extracted }))
-    expect(figures(mixed)).toEqual(['ready', 'ready', 'blocked'])
-    expect(reasonsFor(mixed, 'cep')[0].long).toMatch(/plusieurs sortes sur air extrait/)
+    expect(figures(mixed)).toEqual(['ready', 'ready', 'ready'])
+    expect(otherwise(mixed).find(({ code }) => code === 'EXTRACTED_AIR_SHARED').figures).toEqual(['cep'])
     const named = tanks => inBoth(() => series(undefined, tanks).cep.find(([key]) => key === 'energy.tank')[1])
     expect(named([{}, {}])).toEqual(['Température haute des ballons', 'Temperature at the top of the tanks'])
     expect(named()).toEqual(['Température haute du ballon', 'Temperature at the top of the tank'])
