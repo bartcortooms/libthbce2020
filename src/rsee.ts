@@ -1,7 +1,7 @@
 // Read a study exported by an RE2020 tool. The RSEE ("récapitulatif standardisé d'étude
 // énergétique et environnementale") holds the thermal engine's own input tree, its results and
 // a life-cycle part. This importer turns the envelope of one building of such a file, a single-family
-// house or a row of houses described as one zone and one group, into a BioclimaticDeclaration, and says what it mapped, approximated, dropped and assumed.
+// house, a row of houses or flats, into a BioclimaticDeclaration, and says what it mapped, approximated, dropped and assumed.
 // It never copies a name, an address or any free text of the file.
 //
 // Every element of the thermal input is asked for through a Ledger (rsee-account.ts), which
@@ -294,8 +294,8 @@ function describe(ledger: Ledger, building: XmlNode, position: number): RseeBuil
       '. Only housing is imported: single-family houses (usage 1) and flats (usage 2).' }
       : zones.length !== 1 && !(zones.length === 2 && usages.every(usage => usage === 2)) ? { code: 'SEVERAL_ZONES', message: label + ' has ' + zones.length +
         ' zones. One zone is imported, or two zones of flats.' }
-        : zones.some(zone => groupsOf(ledger, zone).length !== 1) ? { code: 'SEVERAL_GROUPS', message: label + ' has ' + groups.length + ' thermal groups' +
-          (zones.length > 1 ? ' in ' + zones.length + ' zones' : '') + '. One group is imported in each zone.' }
+        : zones.some(zone => { const count = groupsOf(ledger, zone).length; return count < 1 || (count > 1 && zones.length > 1) }) ? { code: 'SEVERAL_GROUPS', message: label + ' has ' + groups.length + ' thermal groups' +
+          (zones.length > 1 ? ' in ' + zones.length + ' zones. One group is imported in each of two zones.' : '. It needs one at least.') }
           : homes.some(count => !Number.isInteger(count) || count < 1) ? { code: 'INVALID_FILE', message: label +
             ' does not say how many dwellings it has (Zone/NB_logement), which its occupancy depends on.' }
             : undefined
@@ -433,7 +433,7 @@ const orientation = (alpha: number) => (compass[alphaOf(alpha)] ?? alphaOf(alpha
 
 /**
  * Import one single-family house of an RSEE (or of a bare RE2020 engine input) as an
- * envelope-only study. A row of houses written as one zone and one group is imported as a whole. Installed equipment is not imported. Throws RseeImportError when the
+ * envelope-only study. Homes described together are imported as a whole, with each thermal group of their zone. Installed equipment is not imported. Throws RseeImportError when the
  * file or the chosen building is outside what can be carried faithfully.
  */
 export function importRsee(xml: string, options: RseeImportOptions = {}): RseeImport {
@@ -520,6 +520,7 @@ function importBuilding(source: Source, ledger: Ledger, summary: RseeBuilding, o
       initial.humidityKgPerKg * 1000 + ' g of water per kg, at the end of hour zero.')
   }
 
+  const shared = zones.some(({ sharedAir }) => sharedAir)
   const building = {
     id: id + '-part', name: id,
     location: { climateZone, altitude, latitude: site.latitude, longitude: site.longitude, timeZone, department: departmentCode },
@@ -542,11 +543,10 @@ function importBuilding(source: Source, ledger: Ledger, summary: RseeBuilding, o
         description: 'Illuminance and temperature limits of automatically managed protections. The study file does not hold them and the method gives them no conventional value.' }] : []),
       { inputPath: 'bbio.initialization.fixed.mass', basis: 'CALLER_ASSUMPTION',
         source: options.initial ? 'Starting state supplied to the importer' : 'Importer default', description: 'Initial Th-B condition at the end of hour zero.' },
-      ...zones.map((_, i) => ({ inputPath: `bbio.initialHumidity[${i}].humidity`, basis: 'CALLER_ASSUMPTION',
+      ...zones.flatMap(({ groupIds }) => groupIds).map((_, i) => ({ inputPath: `bbio.${shared ? 'sharedZoneBbio.' : ''}initialHumidity[${i}].humidity`, basis: 'CALLER_ASSUMPTION',
         source: options.initial ? 'Starting state supplied to the importer' : 'Importer default', description: 'Initial Th-B condition at the end of hour zero.' }))
     ],
-    bbio: { initialization: { mode: 'fixed', fixed: { air: 'setpoint', mass: initial.massC } },
-      initialHumidity: zones.map(({ groupId }) => ({ groupId, endHour: 0, humidity: initial.humidityKgPerKg })) }
+    bbio: { initialization: { mode: 'fixed', fixed: { air: 'setpoint', mass: initial.massC } }, ...startsOf(zones, initial.humidityKgPerKg) }
   } as unknown as BioclimaticDeclaration
 
   const fileResults = resultsOf(source.results, textOf(node, 'Index'), position)
@@ -570,6 +570,14 @@ interface ZoneContext {
   readonly id: string
 }
 
+type ImportedZone = ReturnType<typeof importZone>
+/** The starting humidity of every group. Groups that share the air of a zone have theirs with the declaration of that air. */
+function startsOf(zones: readonly ImportedZone[], humidity: number) {
+  const starts = zones.flatMap(({ groupIds }) => groupIds).map(groupId => ({ groupId, endHour: 0, humidity }))
+  const [shared] = zones.flatMap(({ sharedAir }) => sharedAir ?? [])
+  return shared ? { sharedZoneBbio: { ...shared, initialHumidity: starts } } : { initialHumidity: starts }
+}
+
 /** The one zone of a building, or its two zones of flats (AMB-197). Their surfaces go to the envelope of the building. */
 function importZones(nodes: readonly XmlNode[], context: ZoneContext) {
   const { ledger, mapped, id } = context, several = nodes.length > 1
@@ -578,9 +586,9 @@ function importZones(nodes: readonly XmlNode[], context: ZoneContext) {
       'Bbio of the building is the sum of their needs over the whole living area.')
   }
   const zones = nodes.map((node, i) => {
-    const own = { ...context, id: i === 0 ? id : id + '-' + (i + 1) }, group = groupsOf(ledger, node)[0]!
-    const zone = importZone(node, group, own, several ? 'Zone ' + (i + 1) + ': ' : '')
-    importSurfaces(group, zone.groupId, own)
+    const own = { ...context, id: i === 0 ? id : id + '-' + (i + 1) }, groups = groupsOf(ledger, node)
+    const zone = importZone(node, groups, own, several ? 'Zone ' + (i + 1) : '')
+    groups.forEach((group, g) => importSurfaces(group, zone.groupIds[g]!, groups.length > 1 ? { ...own, id: zone.groupIds[g]! } : own))
     return zone
   })
   if (several && zones[0]!.crossing === zones[1]!.crossing) {
@@ -589,80 +597,117 @@ function importZones(nodes: readonly XmlNode[], context: ZoneContext) {
   return zones
 }
 
-/** One zone with its one group. `label` starts what the report says of it, and is empty for the only zone. */
-function importZone(zone: XmlNode, group: XmlNode, { ledger, mapped, approximated, flats, origin, id }: ZoneContext, label: string) {
-  const dwellings = optionalOf(ledger, zone, 'NB_logement')!
-  const number = (item: XmlNode, name: string, where: string) => numberOf(ledger, item, name, where)
-  const optional = (item: XmlNode, name: string) => optionalOf(ledger, item, name)
-  const choice = (item: XmlNode, name: string, allowed: readonly number[], where?: string) => choiceOf(ledger, item, name, allowed, where)
-  const child = (item: XmlNode, name: string) => ledger.child(item, name)
-  const groupId = id + '-group', zoneId = id + '-zone'
-  const G = 'Groupe'
+/** The airtightness of a group. The method has one for each zone, because the air leaks are those of the zone (Annexe III p. 128). */
+function airtightnessOf(group: XmlNode, { ledger, mapped }: ZoneContext, label: string): number {
+  const permeability = ledger.child(group, 'Permeabilite') ?? group
+  const entered = numberOf(ledger, permeability, 'Q4PaSurf', 'Permeabilite')
+  // Annexe III §5.6.3.3.3: a permeability measured by sampling is multiplied by 1.2. The flag reads
+  // the other way round: 0 is a measurement by sampling, 1 a measurement on the building itself.
+  if (choiceOf(ledger, permeability, 'id_echantillonnage_permea', [0, 1]) !== 0) return entered
+  mapped.append('PERMEABILITY_SAMPLING', label + 'Airtightness measured by sampling: the entered Q4Pa-surf of ' + entered +
+    ' m³/(h·m²) is multiplied by 1.2, as the method does (Annexe III §5.6.3.3.3).')
+  return entered * 1.2
+}
 
+/** One thermal group of a zone, without its surfaces. `label` starts what the report says of it. */
+function importGroup(group: XmlNode, groupId: string, zoneId: string, context: ZoneContext, { label, several, zoneHeight, homes }: { label: string, several: boolean, zoneHeight: number, homes: boolean }) {
+  const { ledger, mapped, flats, origin, id } = context, G = 'Groupe'
+  const number = (item: XmlNode, name: string, where: string) => numberOf(ledger, item, name, where)
   const shab = number(group, 'SHAB', G)
   if (!(shab > 0)) refuse('UNSUPPORTED_ELEMENT', 'Groupe/SHAB must be positive.')
   const volume = number(group, 'V', G)
-  const inertiaClass = number(child(group, 'Inertie') ?? group, 'Type_Inertie_Quotidienne', 'Inertie')
+  const inertia = ledger.child(group, 'Inertie'), inertiaClass = number(inertia ?? group, 'Type_Inertie_Quotidienne', 'Inertie')
   if (!Number.isInteger(inertiaClass) || inertiaClass < 0 || inertiaClass > 5) {
     refuse('UNSUPPORTED_ELEMENT', 'Inertie/Type_Inertie_Quotidienne ' + inertiaClass + ' is outside 0…5.')
   }
-  const inertia = child(group, 'Inertie')!
-  const permeability = child(group, 'Permeabilite') ?? group
-  const enteredQ4 = number(permeability, 'Q4PaSurf', 'Permeabilite')
-  // Annexe III §5.6.3.3.3: a permeability measured by sampling is multiplied by 1.2. The flag reads
-  // the other way round: 0 is a measurement by sampling, 1 a measurement on the building itself.
-  const sampled = choice(permeability, 'id_echantillonnage_permea', [0, 1]) === 0
-  const q4 = sampled ? enteredQ4 * 1.2 : enteredQ4
+  const q4 = airtightnessOf(group, context, label)
   const hygieneFlow = number(group, 'Qv_occ_BBIO', G)
   const httf = number(group, 'Httf', G)
   if (!(httf >= 0 && httf <= 15)) refuse('UNSUPPORTED_ELEMENT', 'Groupe/Httf is ' + httf + ' m. The height of the open windows goes from 0 to 15 m (Annexe III §5.13.3.2.3, p. 257).')
-  const zoneHeight = number(zone, 'Hauteur_Zone', 'Zone')
-  const zoneBase = optional(zone, 'Hauteur') ?? 0
-  const cooled = choice(group, 'Is_Climatise', [0, 1]) === 1
-  // Tableau 22 fixes a single-family house as through-ventilated in winter, and leaves flats to the project.
-  const crossing = choice(zone, 'Is_Traversant', [0, 1], flats ? 'Zone' : undefined)
-  if (flats && crossing === undefined) refuse('INVALID_FILE', 'Zone/Is_Traversant is not 0 or 1. Flats need it (Annexe III Tableau 22).')
   const airing = flats ? airingOf(ledger, group) : undefined
-  // §5.6.3.1.3: air crosses a zone of flats in winter when it can cross them in summer and there is a gap under their inner doors.
-  if (crossing === 1 && airing === false) refuse('INVALID_FILE', 'Zone/Is_Traversant is 1 and Groupe/Delta_trav_surv is 0. Air cannot cross these flats in winter and not in summer (Annexe III §5.6.3.1.3, p. 143).')
-  const winterTraversant = !flats || crossing === 1, pressureHeightBand = windBandOf(zoneBase, zoneHeight, winterTraversant)
-  if (!flats && crossing === 0) {
-    approximated.add('WINTER_TRAVERSANCE', 'The file declares the zone as not through-ventilated in winter. The method fixes a single-family house as through-ventilated (Annexe III Tableau 22), which is what the declaration carries.')
-  }
-  if (sampled) {
-    mapped.append('PERMEABILITY_SAMPLING', label + 'Airtightness measured by sampling: the entered Q4Pa-surf of ' + enteredQ4 +
-      ' m³/(h·m²) is multiplied by 1.2, as the method does (Annexe III §5.6.3.3.3).')
-  }
   mapped.append('GROUP', label + 'Habitable area ' + shab + ' m², volume ' + volume + ' m³, daily inertia ' +
     (inertiaClass === 0 ? 'entered as Amq/Cmq' : 'class ' + inertiaClass) + ', airtightness Q4Pa-surf ' + Number(q4.toFixed(4)) +
     ' m³/(h·m²), conventional hygiene airflow ' + hygieneFlow + ' m³/h, opening height ' + httf + ' m, zone height ' + zoneHeight + ' m.')
+  // With one group, its area is that of the building.
+  const reference = label ? { regulatoryReferenceSurface: { value: shab, basis: 'SHAB', provenance: { source: origin, sourceField: 'Groupe/SHAB' } } } : {}
+  // A group alone has no Hall to be.
+  const isHall = several && choiceOf(ledger, group, 'Is_Hall', [0, 1]) === 1
+  return { q4, airing, hygieneFlow, isHall, cooled: choiceOf(ledger, group, 'Is_Climatise', [0, 1]) === 1,
+    group: {
+      id: groupId, name: homes ? 'Heated dwellings' : 'Heated dwelling', zoneId, area: shab, ...reference, volume, inertiaClass,
+      // The conventional dwelling setpoints of Th-B, as the compact declarations author them.
+      heatingSetpoint: 19, coolingSetpoint: 26, ...(airing === undefined ? {} : { surventilationTraversant: airing }),
+      ...(inertiaClass === 0 ? { customInertia: { Amq_surf: number(inertia!, 'Amq_surf', 'Inertie'), Cmq_surf: number(inertia!, 'Cmq_surf', 'Inertie') } } : {}),
+      openingStackHeight: { kind: 'OFFICIAL_INPUT_FILE', enteredHttf: httf },
+      // The Hall has its conventional ventilation in the declaration of the shared air.
+      ...(isHall ? {} : { residentialBbioVentilationSystems: [{ systemId: (several ? groupId : id) + '-conventional', groupId, hygieneFlow }] })
+    } }
+}
+type ImportedGroup = ReturnType<typeof importGroup>
+
+/**
+ * How the groups of one zone exchange air in Bbio: through a Hall without volume, or through the group that the file marks as the Hall (AMB-215).
+ * As with one group, the inlets of the project are left out (AMB-165).
+ */
+function sharedAirOf(groups: readonly ImportedGroup[], zoneId: string, floorAboveGround: number, { mapped }: ZoneContext, prefix: string) {
+  const halls = groups.filter(({ isHall }) => isHall), [hall] = halls
+  if (halls.length > 1) refuse('INVALID_FILE', prefix + halls.length + ' groups are marked as the Hall (Groupe/Is_Hall). A zone has one at most (Annexe III §5.5.3.1, p. 133).')
+  mapped.append('SEVERAL_GROUPS', prefix + groups.length + ' groups with their own temperatures share the air of one zone. It has one indoor pressure, and air passes from group to group through a Hall (Annexe III §5.5.3, pp. 133 and 134).' +
+    (hall ? '' : ' The file names no Hall, so the air is mixed in one without volume.'), groups.length)
+  const base = { zoneId, airInlets: 'NONE', floorAboveGround }
+  if (!hall) return { ...base, hall: 'FICTITIOUS' }
+  const { group: { id: groupId, area }, hygieneFlow } = hall, flow = { base: hygieneFlow, peak: hygieneFlow }
+  mapped.append('HALL_GROUP', prefix + 'Group ' + (groups.indexOf(hall) + 1) + ', with ' + area + ' m² of living area, is marked as the Hall of the zone (Groupe/Is_Hall 1). The air between the other groups passes through it, as the file says. ' +
+    'The text means a circulation space (Annexe III §5.5.3.1, p. 133). If this group holds homes, the mark may be a mistake in the study (AMB-215).', 1)
+  return { ...base, hall: 'REAL', hallGroupId: groupId, hallVentilationSystems: [{ systemId: groupId + '-conventional', groupId, supply: flow, extract: flow }] }
+}
+
+/** Whether air can cross the homes of a zone in winter. Tableau 22 fixes a single-family house as through-ventilated, and leaves flats to the project. */
+function crossingOf(zone: XmlNode, groups: readonly ImportedGroup[], { ledger, approximated, flats }: ZoneContext) {
+  const crossing = choiceOf(ledger, zone, 'Is_Traversant', [0, 1], flats ? 'Zone' : undefined)
+  if (flats && crossing === undefined) refuse('INVALID_FILE', 'Zone/Is_Traversant is not 0 or 1. Flats need it (Annexe III Tableau 22).')
+  // §5.6.3.1.3: air crosses a zone of flats in winter when it can cross them in summer and there is a gap under their inner doors.
+  if (crossing === 1 && groups.some(({ airing }) => airing === false)) refuse('INVALID_FILE', 'Zone/Is_Traversant is 1 and Groupe/Delta_trav_surv is 0. Air cannot cross these flats in winter and not in summer (Annexe III §5.6.3.1.3, p. 143).')
+  if (!flats && crossing === 0) {
+    approximated.add('WINTER_TRAVERSANCE', 'The file declares the zone as not through-ventilated in winter. The method fixes a single-family house as through-ventilated (Annexe III Tableau 22), which is what the declaration carries.')
+  }
+  return crossing
+}
+
+/** One zone with its groups. `name` is empty for the only zone of a building. */
+function importZone(zone: XmlNode, nodes: readonly XmlNode[], context: ZoneContext, name: string) {
+  const { ledger, mapped, flats, id } = context, several = nodes.length > 1, zoneId = id + '-zone', prefix = name && name + ': '
+  const dwellings = optionalOf(ledger, zone, 'NB_logement')!
+  const zoneHeight = numberOf(ledger, zone, 'Hauteur_Zone', 'Zone'), zoneBase = optionalOf(ledger, zone, 'Hauteur') ?? 0
+  const groups = nodes.map((node, g) => importGroup(node, id + '-group' + (several ? '-' + (g + 1) : ''), zoneId, context,
+    { label: several ? (name ? name + ', group ' : 'Group ') + (g + 1) + ': ' : prefix, several, zoneHeight, homes: dwellings > 1 }))
+  const shab = groups.reduce((sum, { group }) => sum + group.area, 0), [{ q4 }] = groups as [ImportedGroup]
+  if (groups.some(own => own.q4 !== q4)) {
+    refuse('INVALID_FILE', prefix + 'The groups of one zone have different values of Permeabilite/Q4PaSurf. The air leaks are those of the zone, so it has one value (Annexe III p. 128).')
+  }
+  const crossing = crossingOf(zone, groups, context)
+  const winterTraversant = !flats || crossing === 1, pressureHeightBand = windBandOf(zoneBase, zoneHeight, winterTraversant)
   if (dwellings > 1) {
-    mapped.append('SEVERAL_DWELLINGS', label + dwellings + ' homes described together, as one zone and one group. They are calculated together: the results are those of the whole, not of one home. ' +
+    mapped.append('SEVERAL_DWELLINGS', prefix + dwellings + ' homes described together, as one zone and ' + (several ? nodes.length + ' groups' : 'one group') + '. They are calculated together: the results are those of the whole, not of one home. ' +
       'Occupancy follows from the number of homes and their mean area, ' + Number((shab / dwellings).toFixed(1)) + ' m² (Annexe III ' +
       (flats ? 'Eqs. 33 to 36, with a tenth of the area for circulation' : 'Eq. 32') + ').', dwellings)
   }
   if (flats) {
-    mapped.append('FLATS', label + 'Collective housing. Whether its homes have openings on several sides is taken from the file, because the method does not fix it for flats: ' +
-      (crossing ? 'yes' : 'no') + ' for the air leaks in winter (Annexe III Tableau 22) and ' + (airing ? 'yes' : 'no') + ' for airing through the windows (Tableau 43).')
+    const airing = groups.map(own => own.airing ? 'yes' : 'no')
+    mapped.append('FLATS', prefix + 'Collective housing. Whether its homes have openings on several sides is taken from the file, because the method does not fix it for flats: ' +
+      (crossing ? 'yes' : 'no') + ' for the air leaks in winter (Annexe III Tableau 22) and ' + (new Set(airing).size === 1 ? airing[0] : airing.join(', ') + ' by group') + ' for airing through the windows (Tableau 43).')
   }
-  if (zoneBase !== 0) mapped.append('ZONE_BASE_HEIGHT', label + 'Height of the zone above ground (Zone/Hauteur ' + zoneBase +
-    ' m). It only counts in the choice of the wind pressure, by the height of the middle of the zone (Annexe III Tableau 23, AMB-196). For the rest it is a common offset with no effect on a single group.')
-
-  // With one group, its area is that of the building.
-  const reference = label ? { regulatoryReferenceSurface: { value: shab, basis: 'SHAB', provenance: { source: origin, sourceField: 'Groupe/SHAB' } } } : {}
-  return { shab, groupId, crossing, zone: {
-    id: zoneId, name: dwellings > 1 ? 'Dwellings' : 'Dwelling', usage: flats ? 2 : 1, isHeated: true, isCooled: cooled, effectiveQ4PaSurf: q4,
-    infiltrationGeometry: { hZone: zoneHeight, pressureHeightBand, winterTraversant },
-    dwellingInfo: flats ? createStandardCollectiveDwellingInfo(squareMeters(shab), dwellings) : { numberOfDwellings: dwellings, averageDwellingArea: shab / dwellings },
-    groups: [{
-      id: groupId, name: dwellings > 1 ? 'Heated dwellings' : 'Heated dwelling', zoneId, area: shab, ...reference, volume, inertiaClass,
-      // The conventional dwelling setpoints of Th-B, as the compact declarations author them.
-      heatingSetpoint: 19, coolingSetpoint: 26, ...(airing === undefined ? {} : { surventilationTraversant: airing }),
-      ...(inertiaClass === 0 ? { customInertia: { Amq_surf: number(inertia, 'Amq_surf', 'Inertie'), Cmq_surf: number(inertia, 'Cmq_surf', 'Inertie') } } : {}),
-      openingStackHeight: { kind: 'OFFICIAL_INPUT_FILE', enteredHttf: httf },
-      residentialBbioVentilationSystems: [{ systemId: id + '-conventional', groupId, hygieneFlow }]
-    }]
-  } }
+  if (zoneBase !== 0) mapped.append('ZONE_BASE_HEIGHT', prefix + 'Height of the zone above ground (Zone/Hauteur ' + zoneBase +
+    ' m). It only counts in the choice of the wind pressure, by the height of the middle of the zone (Annexe III Tableau 23, AMB-196). ' + (several
+      ? 'It moves no air between the groups, because the indoor pressure is that at the floor of the zone (AMB-170).' : 'For the rest it is a common offset with no effect on a single group.'))
+  const sharedAir = several ? sharedAirOf(groups, zoneId, zoneBase, context, prefix) : undefined
+  return { shab, groupIds: groups.map(({ group }) => group.id), crossing, sharedAir,
+    zone: {
+      id: zoneId, name: dwellings > 1 ? 'Dwellings' : 'Dwelling', usage: flats ? 2 : 1, isHeated: true, isCooled: groups.some(({ cooled }) => cooled), effectiveQ4PaSurf: q4,
+      infiltrationGeometry: { hZone: zoneHeight, pressureHeightBand, winterTraversant },
+      dwellingInfo: flats ? createStandardCollectiveDwellingInfo(squareMeters(shab), dwellings) : { numberOfDwellings: dwellings, averageDwellingArea: shab / dwellings },
+      groups: groups.map(({ group }) => group)
+    } }
 }
 
 /** The walls, roofs, floors, bays and thermal bridges of a group. */
