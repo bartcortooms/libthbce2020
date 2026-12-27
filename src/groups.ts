@@ -156,7 +156,7 @@ export async function simulateGroups(studies: readonly Study[], { hall, houses, 
   const meeting = new Meeting(ids, homes, hall?.groupId), alone = studies.length === 1
   const groups = await Promise.all(studies.map(async (study, i) => {
     try {
-      return onlyDhLimit(await simulateBeside(study, { ...options, indicators: ['dh'] }, undefined, alone ? undefined : { adultsPerM2: density, run: meeting.join(i) }))
+      return onlyDhLimit(await simulateBeside(study, { ...options, indicators: ['dh'] }, alone ? {} : { group: { adultsPerM2: density, run: meeting.join(i) } }))
     } finally { meeting.left(i) }
   }))
   return { version, climate: groups[0]!.climate, areaM2, homes: homes.reduce((sum, count) => sum + count, 0), groups }

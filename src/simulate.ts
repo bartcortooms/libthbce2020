@@ -3,9 +3,10 @@ import { planOf, type Study } from './study.js'
 import { early, indicators, measures, type EarlyReport, type Indicator, type Report, type RawIndicators } from './report.js'
 import { extractionsOf, supplyOf } from './extractions.js'
 import { record, type Recording } from './recording.js'
-import { evaluateComposedResidential, type GroupOfZone } from './method/authoring/residential-composed-evaluation.js'
+import { evaluateComposedResidential, prepareEvaluation, type EvaluationPlan, type GroupOfZone, type Observations } from './method/authoring/residential-composed-evaluation.js'
 import { evaluateResidentialBbio } from './method/authoring/residential-evaluation-house.js'
 import type { SharedGenerationSeason } from './method/simulation/thc-hourly-controls.js'
+import type { ZoneOnPlant } from './method/core/thermal-model/zones-on-one-plant.js'
 import { UsageType } from './method/core/building/types.js'
 import { outsideTankStatements } from './method/core/thermal-model/tank-place.js'
 import { hotWaterLoopStatements } from './method/core/thermal-model/hot-water-loop.js'
@@ -71,8 +72,27 @@ export async function simulate(study: Study, options: SimulationOptions = {}): P
   return simulateBeside(study, options)
 }
 
-/** @internal One year of a study. `sharedSeason` is there when its heaters also heat another zone (AMB-206), and `groupOfZone` when its zone has other groups. */
-export async function simulateBeside(study: Study, options: SimulationOptions, sharedSeason?: SharedGenerationSeason, groupOfZone?: GroupOfZone): Promise<Report> {
+/** @internal What a zone shares with the other zone of its building, or a group with the others of its zone. */
+export interface OtherZone {
+  /** Its generation also heats the other zone and is always connected (AMB-206). */
+  readonly season?: SharedGenerationSeason
+  /** Its boiler also serves the other zone (AMB-220), in the year of DH and in that of the consumption. */
+  readonly plant?: { readonly dh: ZoneOnPlant, readonly thc: ZoneOnPlant }
+  /** Its zone has other groups, which share its air (AMB-230). */
+  readonly group?: GroupOfZone
+}
+
+function joinZone(observations: Observations, { season, plant, group }: OtherZone): void {
+  if (season || plant) observations.thc = { ...observations.thc!, ...(season && { sharedSeason: season }), ...(plant && { plant: plant.thc }) }
+  if (plant) observations.dh = { ...observations.dh!, plant: plant.dh }
+  if (group) observations.groupOfZone = group
+}
+/** A study alone refuses a boiler of more homes than its own. */
+const planBeside = ({ plan }: { readonly plan: EvaluationPlan }, request: Parameters<typeof prepareEvaluation>[0], { plant }: OtherZone) =>
+  plant ? prepareEvaluation(request, plant.thc.homesTogether) : plan
+
+/** @internal One year of a study, of a zone or a group beside another if `shared` is there. */
+export async function simulateBeside(study: Study, options: SimulationOptions, shared: OtherZone = {}): Promise<Report> {
   const state = planOf(study)
   const requested = selection(study, options.indicators)
   if (options.ledger === true && !requested.includes('bbio') && !requested.includes('dh')) {
@@ -82,8 +102,7 @@ export async function simulateBeside(study: Study, options: SimulationOptions, s
   const { onIndicator } = options
   if (onIndicator !== undefined && typeof onIndicator !== 'function') throw new TypeError('onIndicator must be a function.')
   const { observations, finish } = record(options, requested)
-  if (sharedSeason) observations.thc = { ...observations.thc!, sharedSeason }
-  if (groupOfZone) observations.groupOfZone = groupOfZone
+  joinZone(observations, shared)
   if (onIndicator) observations.onOutcome = (which, { limits, ...results }) =>
     onIndicator(structuredClone({ limits, ...early({ [which]: results[which] }) }))
   const { id, climate } = study
@@ -94,7 +113,7 @@ export async function simulateBeside(study: Study, options: SimulationOptions, s
   if (state.kind === 'house') {
     const request = { ...state.request, requestedIndicators: requested.map(key => names[key]) }
     const result = await evaluateComposedResidential(request, weather, { source: 'LIBRARY', packageVersion: version },
-      state.plan, observations)
+      planBeside(state, request, shared), observations)
     const { scenario, actualEquipment, assumptions, assumptionWarnings, limits } = result
     // Detach small public summaries. Device checkpoints and the full weather
     // years stay internal and are never cloned or serialized into the report.
