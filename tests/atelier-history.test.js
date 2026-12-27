@@ -6,7 +6,7 @@ import { describedInputs } from '../examples/studio/model.ts'
 import { read, write } from '../examples/studio/own.ts'
 import { begin, canUndo, record, redo, undo, undoWords } from '../examples/studio/history.ts'
 import { abandon, accept, adopt, putBack, removeHouse, rename, show } from '../examples/studio/house-list.ts'
-import { merged } from '../examples/studio/merge.ts'
+import { isUnwritten, merged, viewOf } from '../examples/studio/merge.ts'
 import { attempt, change, describe as answer, firstHouse, go, state } from '../examples/studio/store.ts'
 import { nameVariant, newVariant, removeVariant, showVariant } from '../examples/studio/variant-acts.ts'
 import { halt, listen } from '../examples/studio/worker.ts'
@@ -181,10 +181,57 @@ describe('One house in two tabs', () => {
     expect(sets(merged(base, mine, theirs))).toEqual([{ roof: 0.08 }])
   })
   it('knows its own house again as it comes from the list, with the settings in another order', () => {
-    const listed = { ...base, inputs: Object.fromEntries(Object.entries(house).reverse().filter(([, value]) => value !== '')) },
+    const listed = {
+        ...base,
+        inputs: Object.fromEntries(
+          Object.entries(house)
+            .reverse()
+            .filter(([, value]) => value !== '')
+        )
+      },
       theirs = { ...listed, inputs: { ...listed.inputs, wall: 0.36 } }
     expect(merged(listed, base, theirs).inputs.wall).toBe(0.36)
     expect(merged(listed, { ...base, inputs: { ...house, wall: 0.1 } }, theirs).inputs.wall).toBe(0.1)
+  })
+  it('comes to one order of the variants, so that both tabs stop writing', () => {
+    const [a, b] = [3, 4].map(id => ({ ...base, variants: [...base.variants, { id, set: { q4: id / 10 } }] })),
+      // The first tab has written. The second hears it and writes, and the first hears that.
+      second = merged(base, b, a),
+      first = merged(a, a, second)
+    expect(first.variants.map(({ id }) => id)).toEqual(second.variants.map(({ id }) => id))
+  })
+  it('keeps a change on screen that is in no variant, whatever the other tab writes', () => {
+    const mine = { ...base, inputs: { ...house, roof: 0.36 }, start: { inputs: house, files: {} } },
+      onVariant = { ...base, variant: 1, inputs: { ...house, wall: 0.1 }, start: { inputs: house, files: {} } }
+    // The list had the change already, so nothing was changed here since.
+    expect(merged(mine, mine, onVariant).inputs.roof).toBe(0.36)
+    expect(merged(mine, mine, base).inputs.roof).toBe(0.36)
+    const made = merged(mine, mine, { ...base, inputs: { ...house, q4: 0.3 } })
+    expect([made.inputs.roof, made.inputs.q4, made.start.inputs.q4]).toEqual([0.36, 0.3, 0.3])
+  })
+  it('writes for what is shared, and not because the other tab looks at something else', () => {
+    const at = (view, more = {}) => ({
+        ids: [1, 2],
+        saved: {
+          current: house,
+          reference: null,
+          variants: [{ set: { wall: 0.1 } }, { set: { roof: 0.06 } }],
+          ...view
+        },
+        ...more
+      }),
+      variant = at({ current: { ...house, wall: 0.1 }, reference: house, variant: 0 }),
+      loose = at({ current: { ...house, roof: 0.36 }, reference: house })
+    expect(isUnwritten(at({}), variant, viewOf(at({})))).toBe(false)
+    expect(isUnwritten(variant, at({ language: 'en' }), viewOf(variant))).toBe(false)
+    expect(isUnwritten(at({}, { given: 'Autre' }), at({}), '')).toBe(true)
+    // A change in no variant is to be on the list, but two of them do not push each other off it.
+    expect(isUnwritten(loose, variant, viewOf(loose))).toBe(true)
+    expect(isUnwritten(loose, at({ current: { ...house, q4: 0.3 }, reference: house }), viewOf(loose))).toBe(false)
+    expect(isUnwritten(at({}), loose, '')).toBe(false)
+    expect(isUnwritten(variant, { ...loose, trial: { setting: 'roof' } }, viewOf(variant))).toBe(false)
+    // What was taken back here goes from the list.
+    expect(isUnwritten(at({}), loose, viewOf(loose))).toBe(true)
   })
   it('puts a correction of the house under the variant on screen', () => {
     const mine = {
