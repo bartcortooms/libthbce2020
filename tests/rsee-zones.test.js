@@ -71,6 +71,7 @@ describe('two zones of flats in a study file', () => {
     const results = whole.replace(/<Sortie_Zone_([BD])>.*?<\/Sortie_Zone_\1>/gs, '$&$&')
     expect(importRsee(results).report.fileResults).toMatchObject({ bbioMax: 75, cep: 60 })
     expect(importRsee(results).report.fileResults).not.toHaveProperty('dh')
+    expect(importRsee(results).report.fileResults.zones).toEqual([{ index: '1', dh: 600, dhMax: 1250 }, { index: '1', dh: 600, dhMax: 1250 }])
     expect(importRsee(results).report.fileResults).not.toHaveProperty('lossesWK')
   })
 

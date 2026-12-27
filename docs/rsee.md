@@ -55,11 +55,23 @@ A file without one of these two values is refused. So is one in which air crosse
 
 A building with flats that air crosses and flats that it does not is described as two zones. `importRsee` takes them when each has one group. The declaration then has two `zones`, and Bbio adds the needs of both over the whole living area, because nothing in Th-B joins two zones ([AMB-197](choices-envelope.md)). `needsOutputs.zones` of the result has each zone apart. `fileResults` has the Bbio and the ceiling of the whole building, and no loss coefficients, which the file prints for each zone.
 
-Two zones that air crosses in the same way are refused. The other two imports give no declaration for two zones, with the blocker `TWO_ZONES`: the equipment of each zone is not read yet.
+Two zones that air crosses in the same way are refused. One study cannot hold two DH, so `importRseeSummer` and `importRseeEnergy` give no declaration for two zones, with the blocker `TWO_ZONES`. `importRseeZones` reads each zone with its equipment, as if it were a building of its own. Its result has the `envelope` of the building, and in `zones` what `importRseeEnergy` gives for one building: the study for DH in `summer.declaration`, the study with the real installation in `declaration`, and the notes and blockers of that zone. `simulateZones` calculates them together ([AMB-206](choices-envelope.md)):
+
+```js
+const { envelope, zones } = importRseeZones(xml, { building: 0 })
+if (zones.every(zone => zone.declaration)) {
+  const climate = teachingClimate(siteOf(envelope.declaration))
+  const report = await simulateZones(zones.map(zone => compileDeclaration(zone.declaration, climate)))
+  report.zones.map(zone => zone.dh.value) // one DH for each zone
+  report.cep.value // the building
+}
+```
+
+Three more codes can come up. Electric heaters of one generation may heat both zones (`ZONES_SHARE_HEATERS`). A tank, a boiler or a heat pump of both zones blocks Cep (`ZONES_SHARE_PLANT`), and also DH when it stands in the heated volume (`ZONES_SHARE_GENERATION`). Shared tanks outside it, with a hot-water loop, leave DH to calculate. `fileResults.zones` has the DH that the file prints for each zone, with its `Index`. The page does not show two zones yet.
 
 The report has four lists of notes (`mapped`, `approximated`, `dropped`, `defaults`), each with a stable `code`, an English `message`, a `count` when it concerns elements and an `effect` on the Th-B results. It also has `unrecognised`, `coverage` and `verdict`, described under [What the report guarantees](#what-the-report-guarantees). `fileResults` holds the tool's own Bbio, DH, Cep and Cep,nr with their ceilings, annual and monthly needs and loss coefficients. `rseeResults(xml)` reads them from a separate result file.
 
-DH, Cep and Cep,nr stand in other parts of the results than Bbio. They are taken only from the record with the `Index` of the same building, and DH only when the building has one group, because it belongs to a group. A figure that cannot be placed is absent. The names of these fields (`O_NbDegresHeures`, `O_Cep_annuel`, `O_Cep_nr_annuel` and their ceilings) follow a [public reader of these files](https://github.com/Alliages/lecteur_RSEE). We have not checked them against an official schema or a real study.
+DH, Cep and Cep,nr stand in other parts of the results than Bbio. They are taken only from the record with the `Index` of the same building, and one DH only when the building has one group, because it belongs to a group. The DH of several zones are in `fileResults.zones`. A figure that cannot be placed is absent. The names of these fields (`O_NbDegresHeures`, `O_Cep_annuel`, `O_Cep_nr_annuel` and their ceilings) follow a [public reader of these files](https://github.com/Alliages/lecteur_RSEE). We have not checked them against an official schema or a real study.
 
 ## What is kept
 
@@ -204,7 +216,7 @@ if (declaration) {
 
 The represented services are `OTHER` in `actualEquipment` and are listed under `deviations` of the scenario. The declaration has no Th-C part, so asking it for Cep gives no figure.
 
-The blockers are: a building in two zones (`TWO_ZONES`), automatic shutters without their settings (`AUTOMATIC_SETTINGS`), other protections (`PROTECTION`, `MANUAL_ROLLER_BLIND`), `AUTOMATIC_OPENING`, `CEILING_FANS`, `UNRECOGNISED_CONTENT`, ventilation outside the table above (`VENTILATION_SYSTEM` for another kind, `VENTILATION_UNITS` for several units or outlets in one home, `VENTILATION_VALUES`, `OVERRUN_CODE`, `AIR_INLET_TYPE`), `INERTIA_VALUES`, and hot water which does not come from heat-pump tanks, each with its own taps, a loop with shared tanks, or one gas condensing boiler for each home (`HOT_WATER_SYSTEM`, `HOT_WATER_VALUES`, `HOT_WATER_LOOP_VALUES`, `BOILER_VALUES`). What `importRsee` refuses is refused here too.
+The blockers are: a building in two zones (`TWO_ZONES`), equipment that both zones share (`ZONES_SHARE_GENERATION`), automatic shutters without their settings (`AUTOMATIC_SETTINGS`), other protections (`PROTECTION`, `MANUAL_ROLLER_BLIND`), `AUTOMATIC_OPENING`, `CEILING_FANS`, `UNRECOGNISED_CONTENT`, ventilation outside the table above (`VENTILATION_SYSTEM` for another kind, `VENTILATION_UNITS` for several units or outlets in one home, `VENTILATION_VALUES`, `OVERRUN_CODE`, `AIR_INLET_TYPE`), `INERTIA_VALUES`, and hot water which does not come from heat-pump tanks, each with its own taps, a loop with shared tanks, or one gas condensing boiler for each home (`HOT_WATER_SYSTEM`, `HOT_WATER_VALUES`, `HOT_WATER_LOOP_VALUES`, `BOILER_VALUES`). What `importRsee` refuses is refused here too.
 
 ## Import the installation, for Cep
 

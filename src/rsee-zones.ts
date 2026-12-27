@@ -1,0 +1,96 @@
+// A building of flats that a study file describes in two zones, each with its equipment (AMB-206). Each zone becomes a study of its own,
+// read as the only zone of a building is. `simulateZones` puts their results together.
+import { groupsOf, importRsee, readStudy, zonesOf, type RseeFileResults, type RseeImport } from './rsee.js'
+import { Ledger } from './rsee-account.js'
+import { powerOf } from './rsee-heaters.js'
+import { energyBeside, permitOf, type EnergyPlace, type RseeEnergyImport, type RseeEnergyOptions } from './rsee-energy.js'
+import { Records } from './rsee-records.js'
+import { equipmentBeside, permitDate, type Sharing } from './rsee-summer.js'
+import type { BioclimaticDeclaration } from './house.js'
+import type { XmlNode } from './rsee-xml.js'
+
+export interface RseeZonesImport {
+  /** The envelope of the whole building, for its Bbio. */
+  readonly envelope: RseeImport
+  /** Each zone in the order of the file. `summer` is its study for DH, and `declaration` the one with its real installation. */
+  readonly zones: readonly RseeEnergyImport[]
+}
+
+/** The generations behind the emitters and the taps of a zone. */
+function generationsBehind(records: Records): Set<number | undefined> {
+  const branches = (side: string) => records.list(records.input, `Distribution_Intergroupe_${side}_Collection`, 'Distribution_Intergroupe_' + side)
+  const behind = (side: string, link: number | undefined) => branches(side).filter(item => link !== undefined && records.number(item, 'Index') === link).map(item => records.number(item, 'Id_Gen'))
+  const emitters = records.list(records.group, 'Emetteur_Collection', 'Emetteur'), taps = records.list(records.group, 'Emetteur_ECS_Collection', 'Emetteur_ECS')
+  return new Set([
+    ...['Chaud', 'Froid'].flatMap(side => emitters.flatMap(item => behind(side, records.number(records.child(item, 'Distribution_Groupe_' + side), 'Id_Dist_1re')))),
+    ...taps.flatMap(item => behind('ECS', records.number(records.child(item, 'Distribution_Groupe_ECS'), 'Id_Dist_Primaire')))
+  ])
+}
+
+const without = (node: XmlNode, collection: string, keeps: (item: XmlNode) => boolean): XmlNode =>
+  ({ ...node, children: node.children.map(child => child.name === collection ? { ...child, children: child.children.filter(keeps) } : child) })
+
+/** The records of each zone, as if the building had no other: its own generations and those behind both. */
+function placesOf(input: XmlNode, building: XmlNode, zones: readonly XmlNode[], ledger: Ledger, id: string) {
+  const whole = zones.map(zone => new Records(input, building, zone, groupsOf(ledger, zone)[0]!)), reached = whole.map(generationsBehind), [records] = whole
+  const elsewhere = records!.list(input, 'Batiment_Collection', 'Batiment').filter(item => item !== building).flatMap(item => records!.list(item, 'Zone_Collection', 'Zone')
+    .flatMap(zone => records!.list(zone, 'Groupe_Collection', 'Groupe').map(group => generationsBehind(new Records(input, item, zone, group)))))
+  const generations = records!.list(input, 'Generation_Collection', 'Generation'), index = records!.number(building, 'Index')
+  const reachedBy = (item: XmlNode) => reached.map(own => own.has(records!.number(item, 'Index')))
+  const servesOther = (item: XmlNode) => elsewhere.some(own => own.has(records!.number(item, 'Index')))
+  // What the file ties to no emitter or tap at all may serve both. Id_Bat only says where a generation stands (Annexe III p. 666).
+  const loose = (item: XmlNode) => index !== undefined && records!.number(item, 'Id_Bat') === index && !reachedBy(item).includes(true) && !servesOther(item)
+  const both = generations.filter(item => zones.length > 1 && (loose(item) || !reachedBy(item).includes(false)))
+  const machines = both.filter(item => powerOf(records!, item) === undefined), areas = whole.map(own => own.number(own.group, 'SHAB') ?? Number.NaN)
+  return zones.map((zone, i) => {
+    const others = generations.filter(item => !reachedBy(item)[i] && !both.includes(item) && (reachedBy(item).includes(true) || servesOther(item)))
+    const sharing: Sharing = { generations: new Set(both), part: areas[i]! / areas.reduce((sum, area) => sum + area, 0), generationId: id + '-shared-heating-generation',
+      more: machines.length > 0, inside: machines.some(item => records!.number(item, 'Pos_Gen') !== 0) }
+    return { records: new Records(without(input, 'Generation_Collection', item => !others.includes(item)), without(building, 'Zone_Collection', item => item === zone), zone, whole[i]!.group),
+      ...(both.length ? { sharing } : {}) }
+  })
+}
+
+/** The envelope of one zone as that of a whole building, with the DH that the file prints for it. */
+function envelopeOf(envelope: RseeImport, place: number, index: string | undefined): RseeImport {
+  const { declaration, report } = envelope, { building, bbio } = declaration
+  if (building.zones.length === 1) return envelope
+  const zone = building.zones[place]!, [group] = zone.groups, groupId = group!.id, { envelope: surfaces } = building, id = `${declaration.id}-zone-${place + 1}`
+  const own = <T extends { groupId?: string }>(items: readonly T[]) => items.filter(item => item.groupId === groupId)
+  const start = `bbio.initialHumidity[${place}]`
+  const zoned = {
+    ...declaration, id,
+    assumptions: declaration.assumptions.filter(({ inputPath }) => !inputPath.startsWith('bbio.initialHumidity') || inputPath.startsWith(start))
+      .map(item => ({ ...item, inputPath: item.inputPath.replace(start, 'bbio.initialHumidity[0]') })),
+    building: { ...building, zones: [zone], regulatoryReferenceSurface: { ...building.regulatoryReferenceSurface, value: group!.area },
+      envelope: { ...surfaces, walls: own(surfaces.walls), windows: own(surfaces.windows), floors: own(surfaces.floors), roofs: own(surfaces.roofs),
+        linearThermalBridges: surfaces.linearThermalBridges.filter(({ groupIds }) => (groupIds as readonly string[]).includes(groupId)) } },
+    bbio: { ...bbio, initialHumidity: bbio.initialHumidity?.filter(item => item.groupId === groupId) }
+  } as unknown as BioclimaticDeclaration
+  const { fileResults, ...said } = report, printed = resultsOf(fileResults, place, index)
+  return { declaration: globalThis.structuredClone(zoned), report: { ...said, building: { ...said.building, dwellings: zone.dwellingInfo!.numberOfDwellings }, ...(printed ? { fileResults: printed } : {}) } }
+}
+
+/** The DH that the file prints for a zone, by its Index when that is unambiguous, else by position. */
+function resultsOf(whole: RseeFileResults | undefined, place: number, index: string | undefined): RseeFileResults | undefined {
+  const zones = whole?.zones ?? [], named = zones.filter(item => index !== undefined && item.index === index), found = named.length === 1 ? named[0] : zones[place]
+  if (!found) return undefined
+  const { dh, dhMax } = found
+  return { ...(dh === undefined ? {} : { dh }), ...(dhMax === undefined ? {} : { dhMax }) }
+}
+
+/**
+ * Import a building of flats with two zones, or any building that `importRsee` reads, as one study for each zone with its own equipment.
+ * What both zones need together, such as a tank that serves both, is a blocker of each. The lifts and car parks are shared out by the calculation.
+ */
+export function importRseeZones(xml: string, options: RseeEnergyOptions = {}): RseeZonesImport {
+  const { permitDepositDate, ...shared } = options, envelope = importRsee(xml, shared)
+  const ledger = new Ledger(), source = readStudy(xml, ledger), node = source.buildings[envelope.report.building.position]!, nodes = zonesOf(ledger, node)
+  const { building, id } = envelope.declaration, permit = permitOf(ledger, source.simulation, permitDepositDate)
+  const places = placesOf(source.input, node, nodes, ledger, id)
+  const zones = new Map(nodes.map((zone, i) => [places[i]!.records.number(zone, 'Index') ?? i + 1, building.zones[i]!])) as unknown as EnergyPlace['zones']
+  return { envelope, zones: places.map((place, i) => {
+    const summer = equipmentBeside(envelopeOf(envelope, i, ledger.text(nodes[i]!, 'Index')), { ...place, permitDate: permitDate(ledger, source.simulation) })
+    return energyBeside(summer, { ...place, zones }, permit)
+  }) }
+}

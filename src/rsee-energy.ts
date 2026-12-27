@@ -12,7 +12,7 @@ import { Ledger } from './rsee-account.js'
 import { carParksOf } from './rsee-car-park.js'
 import { liftsOf } from './rsee-lifts.js'
 import type { CarParkInstallation } from './method/core/car-park.js'
-import { prepareLifts, type LiftInstallation } from './method/core/lifts.js'
+import { prepareLifts, type LiftInstallation, type LiftZone } from './method/core/lifts.js'
 import { Records } from './rsee-records.js'
 import { alike, wholeFloor } from './rsee-row.js'
 import { meanHome } from './method/authoring/mean-home.js'
@@ -26,7 +26,7 @@ import { airUnitsOf } from './rsee-air-units.js'
 import { boilerForYear, boilerOf, type Boiler, type SummerBoiler } from './rsee-boiler.js'
 import { heatersAndWaterOf, powerOf } from './rsee-heaters.js'
 import { hasStove, stoveAndWaterOf } from './rsee-stove.js'
-import { importRseeSummer, inTwoZones, labelOf, type RseeSummerCode, type RseeSummerImport, type RseeSummerNote } from './rsee-summer.js'
+import { importRseeSummer, inTwoZones, labelOf, type RseeSummerCode, type RseeSummerImport, type RseeSummerNote, type Sharing } from './rsee-summer.js'
 import type { StudyDeclaration } from './house.js'
 import type { SharedAirWaterHeatPumpComponent } from './method/composition/installation-graph.js'
 import { isPermitDate, residentialEdition, uses2026Envelope } from './method/core/regulatory/residential-edition.js'
@@ -257,11 +257,14 @@ function surroundings({ records, approximated, blockers }: Reading) {
 /** What the building shares with others: the car parks of the project, and the lifts of the building. */
 interface Shared { readonly carParks?: CarParkInstallation, readonly lifts?: LiftInstallation }
 
-/** The lifts of a building of flats. The method has no trips for a house, and none below two floors (AMB-203). */
-function sharedLifts({ records, mapped, blockers }: Reading, { usage, id, dwellingInfo }: SummerStudy['building']['zones'][number]): LiftInstallation | undefined {
-  const index = records.number(records.zone, 'Index') ?? 1
-  const found = liftsOf(records, new Map(dwellingInfo ? [[index, { id, numberOfDwellings: dwellingInfo.numberOfDwellings, averageDwellingArea: dwellingInfo.averageDwellingArea }]] : []))
+/** The lifts of a building of flats, for one of its zones. The method has no trips for a house, and none below two floors (AMB-203). */
+function sharedLifts({ records, mapped, blockers }: Reading, zones: EnergyPlace['zones'], { usage, id }: Zone): LiftInstallation | undefined {
+  const homes = [...zones].flatMap(([index, zone]): [number, LiftZone][] => zone.dwellingInfo
+    ? [[index, { id: zone.id, numberOfDwellings: zone.dwellingInfo.numberOfDwellings, averageDwellingArea: zone.dwellingInfo.averageDwellingArea }]] : [])
+  const found = liftsOf(records, new Map(homes))
   if (found === 'NONE') return undefined
+  // Another zone has all the lifts.
+  if (found && usage === 2 && zones.size > 1 && !found.zones.some(zone => zone.id === id)) return undefined
   try {
     if (!found || usage !== 2) throw new Error('not calculated')
     prepareLifts(found, id)
@@ -395,18 +398,32 @@ const represented: readonly RseeSummerCode[] = ['HEATING_REPRESENTED', 'RADIATOR
 export function importRseeEnergy(xml: string, options: RseeEnergyOptions = {}): RseeEnergyImport {
   const { permitDepositDate, ...shared } = options, summer = importRseeSummer(xml, shared)
   if (inTwoZones(summer.envelope)) return { summer, mapped: [], approximated: [], blockers: summer.blockers }
-  const ledger = new Ledger(), source = readStudy(xml, ledger), node = source.buildings[summer.envelope.report.building.position]!
-  const zoneNode = zonesOf(ledger, node)[0]!, mapped = new Lines(), approximated = new Lines(), blockers = new Lines()
-  const reading: Reading = { records: new Records(source.input, node, zoneNode, groupsOf(ledger, zoneNode)[0]!), mapped, approximated, blockers, homes: summer.envelope.report.building.dwellings }
-  const permit = editionOf(ledger.text(source.simulation, 'Date_depot_PC'), permitDepositDate, blockers)
+  const ledger = new Ledger(), source = readStudy(xml, ledger), node = source.buildings[summer.envelope.report.building.position]!, zone = zonesOf(ledger, node)[0]!
+  const records = new Records(source.input, node, zone, groupsOf(ledger, zone)[0]!), [own] = summer.envelope.declaration.building.zones
+  return energyBeside(summer, { records, zones: new Map([[records.number(zone, 'Index') ?? 1, own as unknown as Zone]]) }, permitOf(ledger, source.simulation, permitDepositDate))
+}
+
+type Zone = SummerStudy['building']['zones'][number]
+/** @internal The records of a zone, and every zone of the building by its Index in the file. The lifts count them all. */
+export interface EnergyPlace { readonly records: Records, readonly zones: ReadonlyMap<number, Zone>, readonly sharing?: Sharing }
+/** @internal The date in the file, and the one that the caller gives when it has none. */
+export const permitOf = (ledger: Ledger, simulation: XmlNode, given?: string) => ({ written: ledger.text(simulation, 'Date_depot_PC'), given })
+
+/** @internal What a study with its real installation adds to that of Th-D, for one zone. */
+export function energyBeside(summer: RseeSummerImport, { records, zones, sharing }: EnergyPlace, { written, given }: ReturnType<typeof permitOf>): RseeEnergyImport {
+  const mapped = new Lines(), approximated = new Lines(), blockers = new Lines()
+  const reading: Reading = { records, mapped, approximated, blockers, homes: summer.envelope.report.building.dwellings, ...(sharing ? { sharing } : {}) }
+  const permit = editionOf(written, given, blockers)
   surroundings(reading)
   const study = summer.declaration as unknown as SummerStudy | undefined
   const { id, building } = summer.envelope.declaration
-  const carParks = sharedCarParks(reading), lifts = sharedLifts(reading, building.zones[0]! as SummerStudy['building']['zones'][number])
+  const carParks = sharedCarParks(reading), lifts = sharedLifts(reading, zones, building.zones[0]! as unknown as Zone)
   const names: Names = { id, buildingId: building.id, zoneId: building.zones[0]!.id, groupId: building.zones[0]!.groups[0]!.id, generationId: id + '-generation', generatorId: id + '-heat-pump' }
   // A house blocked in Th-D still gets the reasons of its heating.
   const hotWater = study?.installation.components.find(item => item.id === 'hot-water') as HotWater | undefined ?? { system: { tank: {} } }
   const installed = installationOf(reading, names, hotWater, building.zones[0]!.isCooled)
+  // Heaters alone can serve both zones, and only where nothing else heats the rooms.
+  if (sharing?.more || (sharing?.generations.size && installed && installed.equipment.heating !== 'DIRECT_JOULE')) blockers.add('ZONES_SHARE_PLANT')
   let declaration: StudyDeclaration | undefined
   if (study && installed && permit && !blockers.list().length) {
     try { declaration = studyFrom(study, installed, permit, names, { ...(carParks ? { carParks } : {}), ...(lifts ? { lifts } : {}) }) } catch { blockers.add('EQUIPMENT_VALUES') }

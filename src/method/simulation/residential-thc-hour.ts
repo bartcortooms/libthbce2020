@@ -69,7 +69,7 @@ import { ModuleIntegrator } from './module-integrator.js';
 import { calculateEq361SurfaceLossFactor } from './annual-simulation.js';
 import { ResidentialThCSeason, residentialThCScenario, calculateThCHeatingRelaunch, calculateThCCoolingRelaunch,
   THC_COOLING_RELAUNCH_SENTINEL_C, type ThCCompletedSeasonHour, resolveThCHeatingProgramming, type ThCHeatingProgrammingDeclaration,
-  type ThCCoolingProgramming } from './thc-hourly-controls.js';
+  type ThCCoolingProgramming, type SharedGenerationSeason } from './thc-hourly-controls.js';
 import { homeUsage, isOneHome } from '../core/building/one-home.js';
 import { requireResidentialDuctReferenceSurface } from '../core/ventilation/residential-duct-reference-surface.js';
 import { prepareResidentialSharedThCSequence,
@@ -984,7 +984,7 @@ function requireCheckpoint(input: DirectFamilyThCConfiguration, checkpoint: Resi
  * One MI / one group / fixed or assessed-hygro SF / independent direct-electric heating / instantaneous ECS.
  * The owner commits physical/controller/generation state only after a whole hour succeeds.
  */
-function prepareDirectResidentialThCSequence(input: DirectFamilyThCConfiguration, checkpoint: ResidentialThCCheckpoint) {
+function prepareDirectResidentialThCSequence(input: DirectFamilyThCConfiguration, checkpoint: ResidentialThCCheckpoint, sharedSeason?: SharedGenerationSeason) {
   captureThCSeasonalNetworkConnections(input, 'seasonalNetworkConnections');
   if ('manualLogHeatingInstallation' in input) {
     checkpoint = captureOwnData(checkpoint, 'initialCheckpoint');
@@ -1367,7 +1367,7 @@ function prepareDirectResidentialThCSequence(input: DirectFamilyThCConfiguration
   let checkpointKind = checkpoint.kind;
   const origin = { ...checkpoint.origin };
   const season = new ResidentialThCSeason(group.area, checkpoint.seasonHistory, state.endHour,
-    cooledInput === undefined ? 'UNCOOLED' : 'COOLED');
+    cooledInput === undefined ? 'UNCOOLED' : 'COOLED', sharedSeason);
   if (state.endHour % 24 !== 0 && season.effectiveForNextHour().authorized !== state.effectiveHeating.authorized) {
     throw new Error('Th-C effective checkpoint contradicts its completed season history.');
   }
@@ -1743,12 +1743,13 @@ function prepareDirectResidentialThCSequence(input: DirectFamilyThCConfiguration
 type ResidentialThCSequenceFactory = {
   (input: ResidentialSharedThCConfiguration, checkpoint: ResidentialSharedThCCheckpoint):
     ReturnType<typeof prepareResidentialSharedThCSequence>;
-  (input: DirectFamilyThCConfiguration, checkpoint: ResidentialThCCheckpoint):
+  (input: DirectFamilyThCConfiguration, checkpoint: ResidentialThCCheckpoint, sharedSeason?: SharedGenerationSeason):
     ReturnType<typeof prepareDirectResidentialThCSequence>;
 };
 export const prepareResidentialThCSequence = ((
   input: DirectFamilyThCConfiguration | ResidentialSharedThCConfiguration,
   checkpoint: ResidentialThCCheckpoint | ResidentialSharedThCCheckpoint,
+  sharedSeason?: SharedGenerationSeason,
 ) => {
   captureThCSeasonalNetworkConnections(input, 'seasonalNetworkConnections');
   if (input && 'manualLogHeatingInstallation' in input) {
@@ -1771,5 +1772,5 @@ export const prepareResidentialThCSequence = ((
   if (input && 'sharedSystem' in input) {
     return prepareResidentialSharedThCSequence(input, checkpoint as ResidentialSharedThCCheckpoint);
   }
-  return prepareDirectResidentialThCSequence(input as DirectFamilyThCConfiguration, checkpoint as ResidentialThCCheckpoint);
+  return prepareDirectResidentialThCSequence(input as DirectFamilyThCConfiguration, checkpoint as ResidentialThCCheckpoint, sharedSeason);
 }) as ResidentialThCSequenceFactory;

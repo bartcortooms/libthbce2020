@@ -1,3 +1,4 @@
+import type { SharedGenerationSeason } from './thc-hourly-controls.js';
 import type { HotWaterLoopHour } from '../core/thermal-model/hot-water-loop.js';
 import type { AirUnitHeatedPart } from '../core/thermal-model/air-unit-with-heaters.js';
 import { gasWaterHeaterHour, type GasWaterHeaterHour } from './gas-water-heater-hour.js';
@@ -151,6 +152,8 @@ export interface EnergyTrace {
   readonly retainHourly: boolean;
   /** Synchronous callback, independent of full ledger retention. */
   readonly onHour?: (row: EnergyHour) => void;
+  /** AMB-206: the generation of the electric heaters also heats another zone. */
+  readonly sharedSeason?: SharedGenerationSeason;
 }
 
 function service(ledger: ResidentialThCHour['services']['heating']): EnergyService {

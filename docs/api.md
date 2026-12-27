@@ -14,6 +14,7 @@ The ES module entry point is `libthbce2020`. It accepts data, has no filesystem 
 | `BioclimaticDeclaration` | `compileBioclimatic(data, climate)` | Th-B alone, independent of installed equipment and filing date |
 | RSEE study file (XML) | `importRsee(xml)`, then `compileBioclimatic` | [The envelope of one house](rsee.md) from a study exported by an RE2020 tool |
 | `BbioPartsDeclaration` | `simulateBbioParts(data, climate)` | [Independent residential and office parts](parts.md) with one zone inventory and separate reference areas |
+| Two studies of flats, one for each zone | `simulateZones([first, second])` | [One building in two zones](rsee.md#two-zones-of-flats), from `importRseeZones(xml)` or your own declarations |
 | `Envelope` | `compileEnvelope(envelope)` | A separate conductance experiment |
 | `AirWaterHeatingProduct` | `prepareAirWaterHeating(product)` | [Inspect a heat pump or replay the heating share of an hour](air-water-hour.md#try-one-operating-point) |
 | `Network` | `prepare(network)` | Step one group or inspect an hour without an annual run |
