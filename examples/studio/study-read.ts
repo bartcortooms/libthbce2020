@@ -23,6 +23,7 @@ const machines: [record: RegExp, machine: Machine][] = [
   [/<Generateur_Thermodynamique/, 'pump'],
   [/<Source_Ballon_Base_Thermodynamique_Elec_DoubleService[\s>]/, 'pump-both'],
   [/<Source_Ballon_Base_Effet_Joule[\s>]/, 'water-joule'],
+  [/<Source_Ballon_Appoint_Combustion[\s>]/, 'combustion'],
   [/<Source_Ballon_Base_Combustion[\s>]/, 'water-combustion'],
   [/<Source_Ballon_Base_Reseau_Fourniture[\s>]/, 'water-network']
 ]

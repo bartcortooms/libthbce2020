@@ -639,7 +639,8 @@ function importGroup(group: XmlNode, groupId: string, zoneId: string, context: Z
   // With one group, its area is that of the building.
   const reference = label ? { regulatoryReferenceSurface: { value: shab, basis: 'SHAB', provenance: { source: origin, sourceField: 'Groupe/SHAB' } } } : {}
   // A group alone has no Hall to be.
-  const isHall = several && choiceOf(ledger, group, 'Is_Hall', [0, 1]) === 1
+  // The only group of a zone exchanges no air with others, so it may be marked as their hall (Annexe III p. 133).
+  const marked = choiceOf(ledger, group, 'Is_Hall', [0, 1]) === 1, isHall = several && marked
   return { q4, airing, hygieneFlow, isHall, cooled: choiceOf(ledger, group, 'Is_Climatise', [0, 1]) === 1,
     group: {
       id: groupId, name: homes ? 'Heated dwellings' : 'Heated dwelling', zoneId, area: shab, ...reference, volume, inertiaClass,

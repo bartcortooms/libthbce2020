@@ -50,8 +50,12 @@ const read: Partial<Record<Code, string>> = {
     'Chaudière gaz à condensation de chaque logement, pour le chauffage et l’eau chaude : puissance, rendements, pertes à l’arrêt et auxiliaires (annexe III, § 8.19), avec les tuyaux d’eau chaude dans le volume chauffé.',
   SHARED_GAS_BOILER:
     'Chaudières gaz communes à condensation, hors du volume chauffé, pour les radiateurs et un ballon d’eau chaude : nombre, puissance, rendements, pertes à l’arrêt et auxiliaires (annexe III, § 8.19 et 9.14).',
+  SHARED_HEAT_PUMP:
+    'Pompes à chaleur communes sur air extérieur, pour les radiateurs du bâtiment et un ballon d’eau chaude : nombre, performance, limites, compresseur et auxiliaires (annexe III, § 8.23 et 9.14).',
+  BOILER_BEHIND_PUMP:
+    'Chaudières gaz à condensation derrière les pompes à chaleur, pour le ballon et les radiateurs : nombre, puissance, rendements, pertes à l’arrêt et auxiliaires (annexe III, § 8.19 et 9.14).',
   SHARED_HEATING_PIPES:
-    'Tuyaux de chauffage entre les chaudières et les logements : longueur, pertes et circulateur (annexe III, § 8.9 et 8.10).',
+    'Tuyaux de chauffage entre la production commune et les logements : longueur, pertes et circulateur (annexe III, § 8.9 et 8.10).',
   HEAT_PUMP:
     'Pompe à chaleur air/eau pour le chauffage et l’eau chaude : matrices de performance, compresseur et auxiliaires (annexe III, § 8.23).',
   RADIATORS:
@@ -280,12 +284,19 @@ const lines: Record<string, ((study: OpenedStudy) => Line) | undefined> = {
     L('Rendements des chaudières communes', 'Efficiencies of the shared boilers'),
     L('divisés par 1,11 pour compter toute l’énergie du gaz', 'divided by 1.11 to count all the energy of the gas')
   ],
+  HEATER_ORDER: () => [
+    L('Ordre des pompes à chaleur et des chaudières', 'Order of the heat pumps and the boilers'),
+    L(
+      'le fichier leur donne le même rang pour le chauffage : les pompes à chaleur passent en premier',
+      'the file gives them the same rank for the heating: the heat pumps come first'
+    )
+  ],
   SOLAR_PANEL_READING: () => [
     L('Codes des panneaux solaires', 'Codes of the solar panels'),
     L('lus dans l’ordre de la méthode', 'read in the order of the method')
   ],
   OUTDOOR_PLANT: () => [
-    L('Chaudières ou tuyaux hors du volume chauffé', 'Boilers or pipes outside the heated volume'),
+    L('Production commune ou tuyaux hors du volume chauffé', 'Shared plant or pipes outside the heated volume'),
     L(
       'le fichier ne nomme pas de local autour d’eux : ils sont comptés à l’air extérieur',
       'the file names no space around them: they are counted as outdoors'
@@ -470,6 +481,7 @@ const onlyCep = new Set<string>([
   'HEATERS_JOINED',
   'ZONES_SHARE_HEATERS',
   'SHARED_BOILER_READING',
+  'HEATER_ORDER',
   'SOLAR_PANEL_READING',
   'OUTDOOR_PLANT',
   'CAR_PARK_VENTILATION',
@@ -481,8 +493,8 @@ const onlyCep = new Set<string>([
 /** The installations that the library reads whole: see docs/rsee.md. */
 const wholePlant = () =>
   L(
-    'Pour le Cep d’une étude, nous savons calculer six installations. Une pompe à chaleur air/eau qui alimente des radiateurs et le ballon d’eau chaude, seule ou avec un radiateur électrique. Une chaudière gaz à condensation par logement, qui alimente des radiateurs et chauffe l’eau sans ballon. Des chaudières gaz communes à condensation, hors du volume chauffé, pour les radiateurs et un ballon d’eau chaude. Des radiateurs électriques avec des chauffe-eau thermodynamiques, sur air extérieur ou extrait. Avec ces mêmes chauffe-eau, une pompe à chaleur air/air réversible dans toutes les pièces, ou partout sauf dans les salles de bains, chauffées par des radiateurs électriques. Ou, encore avec ces chauffe-eau, un poêle à bois avec thermostat dans une maison, aidé par des radiateurs électriques.',
-    'For the Cep of a study we can calculate six installations. An air-to-water heat pump that feeds radiators and the hot-water tank, alone or with one electric heater. One gas condensing boiler in each home, which feeds radiators and heats the water without a tank. Shared gas condensing boilers outside the heated volume, for the radiators and a hot-water tank. Electric heaters with heat pump water heaters, on outdoor or extracted air. With those same water heaters, a reversible air-to-air heat pump in every room, or in all but the bathrooms, which have electric heaters. Or, again with those water heaters, a wood stove with a thermostat in a house, helped by electric heaters.'
+    'Pour le Cep d’une étude, nous savons calculer sept installations. Une pompe à chaleur air/eau qui alimente des radiateurs et le ballon d’eau chaude, seule ou avec un radiateur électrique. Une chaudière gaz à condensation par logement, qui alimente des radiateurs et chauffe l’eau sans ballon. Des chaudières gaz communes à condensation, hors du volume chauffé, pour les radiateurs et un ballon d’eau chaude. Des pompes à chaleur air/eau communes pour les radiateurs et un ballon d’eau chaude, seules, avec un appoint électrique, ou, hors du volume chauffé, avec des chaudières gaz à condensation. Des radiateurs électriques avec des chauffe-eau thermodynamiques, sur air extérieur ou extrait. Avec ces mêmes chauffe-eau, une pompe à chaleur air/air réversible dans toutes les pièces, ou partout sauf dans les salles de bains, chauffées par des radiateurs électriques. Ou, encore avec ces chauffe-eau, un poêle à bois avec thermostat dans une maison, aidé par des radiateurs électriques.',
+    'For the Cep of a study we can calculate seven installations. An air-to-water heat pump that feeds radiators and the hot-water tank, alone or with one electric heater. One gas condensing boiler in each home, which feeds radiators and heats the water without a tank. Shared gas condensing boilers outside the heated volume, for the radiators and a hot-water tank. Shared air-to-water heat pumps for the radiators and a hot-water tank, alone, with an electric backup, or, outside the heated volume, with gas condensing boilers. Electric heaters with heat pump water heaters, on outdoor or extracted air. With those same water heaters, a reversible air-to-air heat pump in every room, or in all but the bathrooms, which have electric heaters. Or, again with those water heaters, a wood stove with a thermostat in a house, helped by electric heaters.'
   )
 const why: Partial<Record<Code, () => Line>> = {
   TWO_ZONES: () => [
@@ -523,8 +535,8 @@ const why: Partial<Record<Code, () => Line>> = {
   ZONES_SHARE_PLANT: () => [
     L('une production commune aux deux zones', 'a plant shared by both zones'),
     L(
-      'Un ballon, une chaudière ou une pompe à chaleur sert les deux zones du bâtiment. Nous ne savons calculer que des chaudières gaz communes à condensation, hors du volume chauffé et avec un ballon.',
-      'A tank, a boiler or a heat pump serves both zones of the building. We can only calculate shared gas condensing boilers, outside the heated volume and with a tank.'
+      'Un ballon, une chaudière ou une pompe à chaleur sert les deux zones du bâtiment. Nous ne savons calculer que des chaudières gaz à condensation ou des pompes à chaleur sur air extérieur, hors du volume chauffé et avec un ballon.',
+      'A tank, a boiler or a heat pump serves both zones of the building. We can only calculate gas condensing boilers or heat pumps on outdoor air, outside the heated volume and with a tank.'
     )
   ],
   PROTECTION: () => [
@@ -624,10 +636,10 @@ const why: Partial<Record<Code, () => Line>> = {
     )
   ],
   SHARED_BOILER_VALUES: () => [
-    L('des valeurs des chaudières communes', 'values of the shared boilers'),
+    L('des valeurs de la production commune', 'values of the shared plant'),
     L(
-      'Des valeurs des chaudières communes, de leurs tuyaux ou de leur boucle d’eau chaude manquent, ou ces tuyaux desservent aussi un autre bâtiment.',
-      'Values of the shared boilers, of their pipes or of their hot-water loop are missing, or those pipes also serve another building.'
+      'Des valeurs des chaudières ou pompes à chaleur communes, de leurs tuyaux ou de leur boucle d’eau chaude manquent, ou ces tuyaux desservent aussi un autre bâtiment.',
+      'Values of the shared boilers or heat pumps, of their pipes or of their hot-water loop are missing, or those pipes also serve another building.'
     )
   ],
   HOT_WATER_VALUES: () => [
@@ -684,15 +696,15 @@ const why: Partial<Record<Code, () => Line>> = {
   TANK_CONTROL: () => [
     L('la régulation du ballon', 'the control of the tank'),
     L(
-      'La régulation ou la résistance du ballon est incomplète, ou sa consigne n’est pas de 55 °C.',
-      'The control or the electric element of the tank is incomplete, or its setpoint is not 55 °C.'
+      'La régulation ou l’appoint du ballon est incomplet, ou sa consigne n’est pas de 55 °C.',
+      'The control or the second heater of the tank is incomplete, or its setpoint is not 55 °C.'
     )
   ],
   HOT_WATER_NETWORK: () => [
     L('un réseau d’eau chaude commun', 'a shared hot-water network'),
     L(
-      'L’eau chaude passe par une boucle ou un autre réseau commun. Nous ne le calculons pas encore pour le Cep d’une étude.',
-      'The hot water runs through a loop or another shared network. We do not calculate that yet for the Cep of a study.'
+      'L’eau chaude passe par une boucle ou un autre réseau commun. Pour le Cep d’une étude, nous ne le calculons que derrière des chaudières gaz ou des pompes à chaleur communes à tout le bâtiment.',
+      'The hot water runs through a loop or another shared network. For the Cep of a study we only calculate that behind gas boilers or heat pumps for the whole building.'
     )
   ],
   ELECTRICITY_PRODUCTION: () => [
@@ -762,7 +774,9 @@ const readable: readonly Machine[] = [
 /** Machines that make up an installation which the import reads: then what stops it is how they are written. */
 const isWhole = (machines: readonly Machine[]) =>
   (machines.length === 1 && machines[0] === 'combustion') ||
-  (machines.every(machine => machine !== 'combustion' && readable.includes(machine)) &&
+  (machines.every(
+    machine => (machine !== 'combustion' || machines.includes('pump-both')) && readable.includes(machine)
+  ) &&
     (machines.includes('pump-both')
       ? !machines.includes('pump-air') &&
         !machines.includes('stove') &&

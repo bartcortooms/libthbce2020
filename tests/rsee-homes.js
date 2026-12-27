@@ -168,6 +168,28 @@ export function sharedGas(count = 4, { crossed = true, space = 7, boiler = {}, t
   if (!crossed) xml = oneSided(xml)
   return replaced(xml, '<Distribution_Intergroupe_Chaud_Collection>', `<Distribution_Intergroupe_ECS_Collection>${loopOf({ Id_Gen: 7, Id_Et: space, ...loop })}</Distribution_Intergroupe_ECS_Collection><Distribution_Intergroupe_Chaud_Collection>`)
 }
+const pumpRecord = { Index: 1, Name: 'MARKER-pump', Rdim: 2, Id_Source_Amont: 1, Idpriorite_Ch: 1, Sys_Thermo_ds: 1, Statut_Donnee_Ch: 1, Theta_Aval_Air_Eau_Ch: 1, Theta_Amont_Air_Eau_Ch: 1,
+  Performance_Ch: table(5, 5, [1, 3, 4.2]), Pabs_Ch: table(5, 5, [1, 3, 3]), COR_Ch: table(5, 5, [1, 3, 1]), Lim_Theta_Ch: 1, Theta_Max_Av_Ch: 62, Theta_Min_Am_Ch: -18,
+  Statut_Donnee_Ecs: 1, Theta_Aval_Air_Eau_Ecs: 1, Theta_Amont_Air_Eau_Ecs: 1, Performance_Ecs: matrix(5, 2, 3.8), Pabs_Ecs: matrix(5, 2, 3.2), COR_Ecs: matrix(5, 2, 1), Lim_Theta_Ecs: 0,
+  Statut_Fonct_Part_Ch: 1, Fonctionnement_Compresseur_Ch: 1, Statut_Fonctionnement_Continu_Ch: 2, Statut_Taux_Ch: 0, Taux_Ch: 0.005, Typo_Emetteur_Ch: 2 }
+const behind = { boiler: { Type_prod_stockage: 1, z_appoint: 1, z_reg_appoint: 1, hech_appoint: 0.3 }, element: { Type_prod_stockage: 1, z_appoint: 3, z_reg_appoint: 4, hech_appoint: 0.1 } }
+/**
+ * Two heat pumps of 3 kW electric with one tank of 800 L in place of the boilers of `sharedGas`. `backup` puts something behind them: 'boiler' two gas boilers of 30 kW,
+ * and 'element' an electric element of 4 kW in the tank. `heaters` are two electric heaters of 5 kW for the rooms.
+ */
+export function sharedPump(count = 4, { backup, heaters, machine = {}, boiler = {}, tank = {}, heater = {}, source = {}, ...others } = {}) {
+  const second = { Statut_faux: 1, f_aux: 0.5, type_gest_th_appoint: 0, Statut_Delta_Theta_Appoint: 1, Delta_Theta_appoint: 3, ...behind[backup] }
+  let xml = sharedGas(count, { ...others, tank: { nb_assembl: 1, V_tot: 800, UA_S: 3.2, hech_base: 0.7, z_reg_base: 2, ...second, ...tank } })
+  const gas = /<Source_Ballon_Base_Combustion>(.*?)<\/Source_Ballon_Base_Combustion>/s, [, record] = xml.match(gas), name = 'Source_Ballon_Base_Thermodynamique_Elec_DoubleService'
+  xml = replaced(xml, gas, `<${name}>${leaves({ ...pumpRecord, ...machine })}</${name}>`)
+  const boilers = '<Source_Ballon_Appoint_Combustion>' + Object.entries({ Idpriorite_Ch: 2, ...boiler }).reduce((text, [field, value]) =>
+    text.replace(new RegExp(`<${field}>.*?</${field}>|$`), leaves({ [field]: value })), record) + '</Source_Ballon_Appoint_Combustion>'
+  const element = `<Source_Ballon_Appoint_Effet_Joule>${leaves({ Index: 2, Rdim: 1, Pmax: 4, Id_Fou_Gen: 3 })}</Source_Ballon_Appoint_Effet_Joule>`
+  if (backup) xml = replaced(xml, '</Source_Ballon_Appoint_Collection>', (backup === 'boiler' ? boilers : element) + '</Source_Ballon_Appoint_Collection>')
+  if (heaters) xml = replaced(xml, '<Generateur_Collection>', `<Generateur_Collection><Generateur_Effet_Joule>${leaves({ Index: 3, Rdim: 2, Pmax: 5, Id_Fou_Gen: 1, Idpriorite_Ch: 2, ...heater })}</Generateur_Effet_Joule>`)
+  return replaced(xml, '</Production_Stockage_ECS_Collection>', '</Production_Stockage_ECS_Collection><Source_Amont_Collection><Source_Amont>' +
+    `${leaves({ Index: 1, Id_Fl_Amont: 2, Source_Amont_Air: 1, ...source })}</Source_Amont></Source_Amont_Collection>`)
+}
 /** The boilers of the first file also serve the flats of the second. */
 export function onOneBoiler(first, second) {
   const xml = replaced(joined(first, second), /<(Id_Dist_1re|Id_Dist_Primaire)>101</g, '<$1>1<')

@@ -134,11 +134,13 @@ describe('a row of houses with the same equipment', () => {
     expect(unequal.declaration.installation.components[0].system.emitter.outlets.map(item => item.areaShare)).toEqual([0.45, 0.55])
     expect(blocked('<Qv_rep_base>60<', '<Qv_rep_base>170<')).toEqual(['VENTILATION_VALUES'])
     expect(blocked('<nb_assembl>2<', '<nb_assembl>1<')).toEqual(['HOT_WATER_SYSTEM'])
-    // One heat pump and its tank for two homes, although the file links the taps to it (AMB-193).
+    // The taps are linked to the heat pump. With one assembly it is one machine with one tank for both homes (AMB-228).
     const link = '<Distribution_Intergroupe_ECS_Collection><Distribution_Intergroupe_ECS><Index>1</Index><Type_Reseau_Intergroupe_ECS>0</Type_Reseau_Intergroupe_ECS><Id_Gen>11</Id_Gen></Distribution_Intergroupe_ECS></Distribution_Intergroupe_ECS_Collection>'
     const linked = replaced(replaced(row(2), '<Distribution_Intergroupe_Chaud_Collection>', link + '<Distribution_Intergroupe_Chaud_Collection>'), /<delta_lvc>/g, '<Id_Dist_Primaire>1</Id_Dist_Primaire><delta_lvc>')
     expect(codes(importRseeEnergy(linked).blockers)).toEqual([])
-    expect(codes(importRseeEnergy(replaced(linked, '<nb_assembl>2<', '<nb_assembl>1<')).blockers)).toEqual(['HEATING_SYSTEM'])
+    const one = importRseeEnergy(replaced(linked, '<nb_assembl>2<', '<nb_assembl>1<'))
+    expect(codes(one.blockers)).toEqual([])
+    expect(one.declaration.installation.components.find(item => item.id === 'heat-pump').system).toMatchObject({ homes: 2, storage: { position: { kind: 'HEATED_VOLUME' } }, heatPump: { heating: { identicalMachines: 1 } } })
     expect(blocked('<app_ecs>1<', '<app_ecs>9<')).toEqual(['HOT_WATER_VALUES'])
     expect(blocked('<Lvc>40<', '<Lvc>50<')).toEqual(['HEATING_EMITTERS'])
     expect(blocked(/<Rdim>2</, '<Rdim>1<')).toEqual(['HEATING_SYSTEM'])
