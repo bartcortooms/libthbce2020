@@ -1,6 +1,6 @@
 // Where to look first: the hours worth opening for a figure.
 import { L } from './i18n.ts'
-import { on, state } from './store.ts'
+import { forFigure, on, state } from './store.ts'
 import { legal, rowOf, top } from './tools.ts'
 import type { Run, Series } from './types.ts'
 
@@ -49,6 +49,6 @@ export function jumps(run: Run, fig = state.fig): Jump[] {
   return out.length ? out : [[L('Un jour d’hiver', 'A winter day'), rowOf(20, 8)]]
 }
 on('hour', () => {
-  const run = state.run
+  const run = forFigure(state.run)
   if (run) state.hour = jumps(run)[0][1]
 })

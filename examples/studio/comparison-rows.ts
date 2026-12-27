@@ -58,7 +58,14 @@ export function results(columns: Column[], key: Judged, rough: boolean, joint: b
   return {
     key,
     class: 'result',
-    label: [h('b', name), h('small', short + ', ' + unit)],
+    label: [
+      h('b', name),
+      h('small', short + ', ' + unit),
+      // Of a building in two parts the table has one DH.
+      key === 'dh' && having.some(({ dhOf }) => dhOf)
+        ? h('small', L('de la partie la plus haute', 'of the higher part'))
+        : null
+    ],
     cells: columns.map((column, i) => {
       const figures = all[i],
         value = figures?.values[key]

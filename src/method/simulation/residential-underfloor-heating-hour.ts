@@ -99,7 +99,7 @@ export function calculateResidentialUnderfloorHeatingDemandHour(input: Residenti
     /** AMB-089: fresh heat asked of the electric emitter's own generation, when there is one. */
     ...(asked.electric === undefined ? {} : { electricFreshRequest: asked.electric }),
     requestedHeatingIncludingCarry: wattHours(network.generationFreshRequest + previous.generationCarry),
-    distributionAuxiliaryElectricity: network.groupPumpElectricity,
+    distributionAuxiliaryElectricity: network.distributionElectricity,
     ...(heating.groundCooling === undefined ? {} : { groundCooling: heating.groundCooling }),
     nextHeatingStateBeforeGeneration: { groupId: thermal.groupId, generationId: hydraulic.generationId,
       endHour: thermal.endHour, thermal: heating.finalState,
