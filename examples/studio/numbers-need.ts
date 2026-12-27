@@ -1,5 +1,5 @@
 // The calculation behind the pictures of Bbio.
-import { inTwoParts, wholeOf } from './home-words.ts'
+import { inTwoParts, partName, wholeOf } from './home-words.ts'
 import { onCompass } from './own.ts'
 import { replayBbio } from '../../dist/index.js'
 import { useState } from 'preact/hooks'
@@ -615,7 +615,7 @@ export function hourOfNeed(run: NeedRun, before: NeedRun | undefined, hour: numb
     parts = inTwoParts(run.house),
     each = (build: (group: BbioGroupHour) => Child) =>
       recordOf(groups, () =>
-        groups!.map((group, i) => [parts ? h('h4', L(`Zone ${i + 1}`, `Zone ${i + 1}`)) : null, build(group)])
+        groups!.map(group => [parts ? h('h4', partName(run.house, group.groupId)) : null, build(group)])
       )
   return page(
     L(

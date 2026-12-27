@@ -439,6 +439,13 @@ const why: Partial<Record<Code, () => Line>> = {
       'The file describes this building as two zones. We can calculate its Bbio, but this page does not show the DH and Cep of each zone yet.'
     )
   ],
+  SEVERAL_GROUPS: () => [
+    L('des logements en plusieurs groupes', 'homes in several groups'),
+    L(
+      'Le fichier décrit ces logements en plusieurs groupes, chacun avec ses températures. Nous savons calculer leur Bbio, mais pas encore le DH et le Cep de chaque groupe.',
+      'The file describes these homes as several groups, each with its own temperatures. We can calculate their Bbio, but not the DH and Cep of each group yet.'
+    )
+  ],
   ZONES_SHARE_GENERATION: () => [
     L('un équipement commun aux deux zones', 'equipment shared by both zones'),
     L(
