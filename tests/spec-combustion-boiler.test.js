@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import { URL } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import {
-  calculateSharedNaturalGasCondensingBoilerHour,
+  calculateSharedBoilersHour,
   prepareSharedNaturalGasCondensingBoiler
 } from '../dist/method/core/generation/shared-natural-gas-condensing-boiler.js'
 
@@ -16,14 +16,18 @@ const CATEGORY = { 'no-fan': 1, fan: 2, 'flue-damper': 3 }
 const certified = valuePercentPCS => ({ status: 'CERTIFIED', valuePercentPCS, source: 'test' })
 const measured = value => ({ status: 'MEASURED', value, source: 'test' })
 
+const condenses = given => given.type_chaudiere === 'condensing'
+/** Table 120 (p. 703) and the lowest water of p. 699. */
+const water = given => condenses(given) ? { nominal: [0.2, 70], intermediate: [0.2, 33], lowest: 30 } : { nominal: [0.04, 70], intermediate: [0.05, 40], lowest: 40 }
+const corrected = (efficiency, [slope, reference], waterC) => Math.min(100, efficiency + slope * (reference - waterC))
+
 function boiler (given) {
   return prepareSharedNaturalGasCondensingBoiler({
     ...owner,
-    kind: 'NATURAL_GAS_CONDENSING_BOILER',
+    ...(condenses(given) ? { kind: 'NATURAL_GAS_CONDENSING_BOILER', technology: 'CONDENSING' } : { kind: 'NATURAL_GAS_BOILER', technology: 'NON_CONDENSING' }),
     fuel: 'NATURAL_GAS',
-    technology: 'CONDENSING',
     service: 'HEATING_AND_ECS',
-    count: 1,
+    count: given.R_dim,
     productId: 'test',
     source: 'test',
     basis: 'ACTUAL_DECLARATION',
@@ -45,8 +49,8 @@ function boiler (given) {
  * That is a rearranged input. For heating only the sign matters, so it gets 1 Wh or -1 Wh.
  */
 function before (given) {
-  const full = given.P_ngen * 1000 * Math.min(100, given.R_pn + 0.2 * (70 - given.theta_aval_cr_ecs_1)) / given.R_pn
-  const fullRooms = given.P_ngen * 1000 * Math.min(100, given.R_pn + 0.2 * (70 - given.theta_aval_cr_ch_1)) / given.R_pn
+  const full = given.P_ngen * 1000 * corrected(given.R_pn, water(given).nominal, given.theta_aval_cr_ecs_1) / given.R_pn
+  const fullRooms = given.P_ngen * 1000 * corrected(given.R_pn, water(given).nominal, given.theta_aval_cr_ch_1) / given.R_pn
   const rooms = Math.sign(given.Q_fou_ch_1)
   return {
     ...owner,
@@ -57,7 +61,7 @@ function before (given) {
 }
 
 function hour (given) {
-  return calculateSharedNaturalGasCondensingBoilerHour(boiler(given), {
+  return calculateSharedBoilersHour(boiler(given), {
     ...owner,
     endHour: 1,
     heatingEnabled: given.Aut_ch === 1 && given.id_fougen !== 'hot-water',
@@ -69,13 +73,14 @@ function hour (given) {
   })
 }
 
-// The library knows one condensing boiler for natural gas. It follows the chosen option of every reading.
+// The library knows boilers for natural gas, condensing or not, and several equal ones (AMB-222). It follows the chosen option of every reading.
 const comparable = cases.filter(({ given, readings }) =>
-  !readings && given.type_chaudiere === 'condensing' && given.R_dim === 1 && given.PCSI === 1.11)
+  !readings && given.type_chaudiere !== 'wood' && given.PCSI === 1.11)
 // See the reading part-load-power-above-full-power: the library refuses such a boiler.
-const correctedPower = (power, efficiency, reference, water) => power * Math.min(100, efficiency + 0.2 * (reference - Math.max(30, water))) / efficiency
-const invertedPowers = ({ given }) => [given.theta_aval_ecs, given.theta_aval_ch].some(water =>
-  correctedPower(given.P_int, given.R_pint, 33, water) >= correctedPower(given.P_ngen, given.R_pn, 70, water))
+const invertedPowers = ({ given }) => [given.theta_aval_ecs, given.theta_aval_ch].some(asked => {
+  const { nominal, intermediate, lowest } = water(given), waterC = Math.max(lowest, asked)
+  return given.P_int * corrected(given.R_pint, intermediate, waterC) / given.R_pint >= given.P_ngen * corrected(given.R_pn, nominal, waterC) / given.R_pn
+})
 const calculated = comparable.filter(item => item.expect !== 'refused' && !invertedPowers(item))
 function agreesOnTheHeat (found, wanted) {
   near(found.ecs.suppliedEnergy, wanted.Q_fou_ecs, 'Q_fou_ecs')
@@ -98,6 +103,11 @@ function agrees (found, wanted) {
 }
 
 describe('a gas boiler', () => {
+  it('is compared with both kinds, and with several', () => {
+    const count = kind => calculated.filter(kind).length
+    expect([count(({ given }) => given.type_chaudiere === 'classic') > 5, count(({ given }) => given.R_dim > 1) > 5]).toEqual([true, true])
+  })
+
   // Issue 124. One hour at rest at 30 K loses 200 W, and hot water of 1 Wh leaves practically all of it to heating.
   it('counts the rest of an hour once when it makes hot water in the heating season', () => {
     const { given } = calculated.find(item => item.given.id_fougen === 'both')

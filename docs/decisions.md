@@ -28,7 +28,7 @@ A check mark in a code comment marks a source rule, a clipboard a clarification,
 
 - [Envelope, heat balance, loads and windows](choices-envelope.md) covers AMB-004 through AMB-040, AMB-083 through AMB-087, AMB-093 through AMB-095, AMB-097, AMB-101 through AMB-105, AMB-144 through AMB-154, AMB-165, AMB-179, AMB-191, AMB-196, AMB-197, AMB-206, AMB-209 through AMB-212, AMB-215.
 - [Controls, seasons and comfort](choices-comfort.md) covers AMB-042 through AMB-058, AMB-099, AMB-106, AMB-130 through AMB-132, AMB-141 through AMB-143, AMB-155 through AMB-160, AMB-162, AMB-166, AMB-168, AMB-189, AMB-200, AMB-198, AMB-207, AMB-214, and AMB-088: [every group has a cooling season in Th-D](choices-comfort.md#every-group-has-a-cooling-season-in-th-d-amb-088), decided on 23 December 2026.
-- [Equipment, energy accounting and reporting](choices-equipment.md) covers AMB-059 through AMB-082, AMB-089 through AMB-092, AMB-096, AMB-098, AMB-100, AMB-110 through AMB-129, AMB-133 through AMB-140, AMB-161, AMB-163, AMB-164, AMB-167, AMB-169, AMB-170 through AMB-178, AMB-180 through AMB-188, AMB-190, AMB-192 through AMB-195, AMB-199, AMB-201 through AMB-205, AMB-208, AMB-213, AMB-218, and AMB-220.
+- [Equipment, energy accounting and reporting](choices-equipment.md) covers AMB-059 through AMB-082, AMB-089 through AMB-092, AMB-096, AMB-098, AMB-100, AMB-110 through AMB-129, AMB-133 through AMB-140, AMB-161, AMB-163, AMB-164, AMB-167, AMB-169, AMB-170 through AMB-178, AMB-180 through AMB-188, AMB-190, AMB-192 through AMB-195, AMB-199, AMB-201 through AMB-205, AMB-208, AMB-213, AMB-218, and AMB-220 through AMB-222.
 
 ### Requirement index
 
@@ -59,7 +59,7 @@ Look for `REQ-xxx` in the relevant module to see the physical operands, units an
 | Two-week heat storage | Class light takes the 260 of the Th-Bat rules (AMB-099). |
 | Opening height | Ordinary studies use the general rule. A submitted-file diagnostic can retain the entered height even when the file's category disagrees. |
 
-Two rules on heat recovery are followed although their result is [doubtful](validation.md#rules-followed-as-printed-with-a-doubtful-result).
+Two rules on heat recovery and two on water heaters on extracted air are followed although their result is [doubtful](validation.md#rules-followed-as-printed-with-a-doubtful-result).
 
 The [validation notes](validation.md#known-differences-from-the-regulatory-engine) list every known or suspected difference, where it lives in the code and what it changes, and describe the limits of the external evidence. Input and weather data used for private comparisons are excluded from the software.
 
