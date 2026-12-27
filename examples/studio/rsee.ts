@@ -1,6 +1,7 @@
 // Open a study exported by an RE2020 tool (RSEE, XML). The file is read on this device, one
 // house of it becomes a declaration, and the import report says what was kept.
 import { flatsOf, groupsIn, hasLift, inTwoParts } from './home-words.ts'
+import { nearestOf, printedParts } from './two-parts.ts'
 import {
   bioclimaticDeclaration,
   exportRsee,
@@ -440,8 +441,17 @@ export function statement({ verdict }: RseeImportReport, own: string | undefined
 /** Whether this house is still the one read from the file. */
 export const isStudy = (inputs: Inputs) => isDeclaration(inputs) && inputs.json === current()?.json
 
-/** What the study itself says of its Bbio, while its house is on screen. */
-export const ofStudy = (inputs: Inputs) => (isStudy(inputs) ? (current()!.last.report.fileResults ?? {}) : undefined)
+/** What the study itself says of its figures, while its house is on screen. */
+export const ofStudy = (inputs: Inputs) => (isStudy(inputs) ? resultsOf(current()!) : undefined)
+/** Of a building in two parts the DH is that of the part that comes closest to its own ceiling. */
+export function resultsOf(study: OpenedStudy): RseeFileResults {
+  const results = study.last.report.fileResults ?? {},
+    parts = printedParts(study),
+    near = nearestOf(parts)
+  if (!near) return results
+  const { value, limit } = parts[near.part]
+  return { ...results, dh: value!, ...(limit === undefined ? {} : { dhMax: limit }) }
+}
 
 /** "The study says X, this calculation gives Y", once the imported house has been calculated. */
 export function comparison({ last }: OpenedStudy) {
@@ -596,10 +606,18 @@ export const homesTogether = (study: OpenedStudy, fig: Figure, drawn: boolean) =
         )
       : [
           h('b', L(`Un bâtiment de ${count} logements.`, `A building of ${count} flats.`)),
-          L(
-            ' Chaque chiffre est celui du bâtiment entier, et non celui de votre logement.',
-            ' Every figure is that of the whole building, not that of your flat.'
-          )
+          // Each part of a building has a DH of its own.
+          inTwoParts(study.last.declaration)
+            ? fig === 'dh'
+              ? null
+              : L(
+                  ' Ce chiffre est celui du bâtiment entier, et non celui de votre logement.',
+                  ' This figure is that of the whole building, not that of your flat.'
+                )
+            : L(
+                ' Chaque chiffre est celui du bâtiment entier, et non celui de votre logement.',
+                ' Every figure is that of the whole building, not that of your flat.'
+              )
         ],
     drawn ? drawnFor(study, fig) : null
   )
@@ -631,6 +649,8 @@ export const readFrom = (name: string, study: OpenedStudy) => [
  */
 export function takeBuilding(position: number, supplied?: Supplied) {
   const house = onScreen()
+  // Which part is looked at is of this building.
+  if (position !== house.study!.position) state.part = undefined
   try {
     house.study = readNext(house.study!, position, supplied)
   } catch (error) {

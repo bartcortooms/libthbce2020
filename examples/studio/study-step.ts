@@ -12,6 +12,7 @@ import { onScreen } from './house-list.ts'
 import { go } from './store.ts'
 import { otherwise, reasonsFor } from './study-notes.ts'
 import { assumedPermit, assumedShutters, isOpen, obstacles, permitDays, questionsOf, standingOf } from './study-read.ts'
+import { bothParts, partNames, partOfStudy } from './two-parts.ts'
 import type { Attrs, Child } from './dom.ts'
 import type { RseeAutomaticProtection } from '../../dist/index.js'
 import type { Figure, OpenedStudy, Supplied } from './types.ts'
@@ -21,7 +22,11 @@ type Typed = Partial<Record<Field, string>>
 
 // ---- Which figures can be had
 function canBe(study: OpenedStudy, fig: Figure): Child {
-  const standing = standingOf(study, fig)
+  const standing = standingOf(study, fig),
+    each = bothParts.map(part => partOfStudy(study, part))
+  // Of a building in two parts DH is said of each, where they do not stand alike.
+  if (fig === 'dh' && study.parts && standingOf(each[0], fig) !== standingOf(each[1], fig))
+    return bothParts.map(part => h('div', partNames(part).title, L(' : ', ': '), canBe(each[part], fig)))
   if (standing === 'ready') return L('calculé ici aussi', 'calculated here too')
   if (standing === 'asks') return L('calculé avec les valeurs ci-dessous', 'calculated with the values below')
   return [

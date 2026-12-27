@@ -14,8 +14,8 @@ interface Known extends Figures {
 const known = new Map<string, Known>()
 export function remember(inputs: Inputs, figures: Figures, files?: WeatherFiles, fig?: Figure) {
   const name = signature(inputs, files),
-    { values, limits, over, parts, makeUp } = known.get(name) ?? {
-      ...{ values: {}, limits: {}, over: {}, makeUp: undefined },
+    { values, limits, over, parts, makeUp, dhOf } = known.get(name) ?? {
+      ...{ values: {}, limits: {}, over: {}, makeUp: undefined, dhOf: undefined },
       parts: new Set<Figure>()
     }
   // Without its parts it is whole already.
@@ -28,14 +28,22 @@ export function remember(inputs: Inputs, figures: Figures, files?: WeatherFiles,
     limits: { ...limits, ...figures.limits },
     over: { ...over, ...figures.over },
     parts: !fig || parts!.size === 3 ? undefined : parts,
-    makeUp: figures.makeUp ?? makeUp
+    makeUp: figures.makeUp ?? makeUp,
+    dhOf: figures.dhOf ?? dhOf
   })
 }
 /** The figures of a house, when all of them are known or when `fig` is. */
-export function figuresFor(inputs: Inputs, files?: WeatherFiles, fig?: Figure): Figures | undefined {
+export function knownFor(inputs: Inputs, files?: WeatherFiles, fig?: Figure): Figures | undefined {
   const found = known.get(signature(inputs, files))
   return found && (!found.parts || (fig && found.parts.has(fig))) ? found : undefined
 }
+/** How the page looks at them: of a building in two parts it shows the DH of one. */
+let look = (figures: Figures | undefined) => figures
+export const lookWith = (way: typeof look) => {
+  look = way
+}
+/** The same figures as they are shown. */
+export const figuresFor = (inputs: Inputs, files?: WeatherFiles, fig?: Figure) => look(knownFor(inputs, files, fig))
 /** The table written by `build.js`: { name: { values, limits, over } }. */
 export function embed() {
   const node = document.getElementById('known-results')
@@ -65,7 +73,7 @@ let queue: Probe[] = [],
 const crew = new Map<Worker, string | undefined>()
 const nameOf = ({ inputs, files, fig, parts }: Probe) => signature(inputs, files) + (fig ?? '') + (parts ? '+' : '')
 const missing = ({ inputs, files, fig, parts }: Probe) => {
-  const found = figuresFor(inputs, files, fig)
+  const found = knownFor(inputs, files, fig)
   return !found || Boolean(parts && !found.makeUp)
 }
 
