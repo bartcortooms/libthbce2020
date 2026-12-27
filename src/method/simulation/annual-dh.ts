@@ -45,7 +45,8 @@ import { VENTILATION_CONSTANTS } from '../core/ventilation/types.js';
 import { prepareDhCeilingFan } from '../core/thermal-model/dh-ceiling-fan.js';
 import { isDhCeilingFanEnsemble, prepareDhCeilingFanEnsemble, type DhCeilingFanInstallation } from '../core/thermal-model/dh-ceiling-fan-ensemble.js';
 import { calculateDhMoistureHour } from '../core/thermal-model/dh-moisture.js';
-import { calculateDhDomesticHotWaterHour, getResidentialDhWaterDraw,
+import { prepareInstantaneousPipes } from '../core/thermal-model/hot-water-loop.js';
+import { getResidentialDhWaterDraw,
   calculateDhStorageSecondaryDistributionHour, resolveEcsHeatedPipeLength, type DhDomesticHotWaterDeclaration, type DhRecoveredWaterHeat } from '../core/thermal-model/dh-domestic-hot-water.js';
 import { prepareAirToAirHeatPump, type AirToAirHeatPumpGenerator } from '../core/generation/air-to-air-heat-pump.js';
 import { prepareAirToAirCooling, prepareAirToAirReversible, type AirToAirReversibleGenerator } from '../core/generation/air-to-air-cooling.js';
@@ -1071,6 +1072,7 @@ function runResidentialDhUnscoped<S extends DhExtractionStartupState, V extends 
   }
   const instantaneousLength = !shared && !separateTank
     ? resolveEcsHeatedPipeLength(input.domesticHotWater, { group, usage: actualZone.usage }, input.ecsEmitter) : undefined;
+  const instantaneousPipes = instantaneousLength === undefined ? undefined : prepareInstantaneousPipes(instantaneousLength.secondary);
   const usage = collective ? 'COLLECTIVE_HOUSING' : 'INDIVIDUAL_HOUSE';
   if (system.usage !== usage || (input.airInlets !== 'NONE' && input.airInlets?.usage !== usage)) {
     throw new Error('Annual DH zone, ventilation system and inlet usage must agree.');
@@ -1501,9 +1503,9 @@ function runResidentialDhUnscoped<S extends DhExtractionStartupState, V extends 
       ...extractedAirOf(previousAir, forcing.climate.temperature) }) : undefined;
     const domesticHotWater = shared ? sharedHour!.secondary : directTank ? directHour!.secondary :
       cetTank ? cetHour!.secondary :
-      calculateDhDomesticHotWaterHour(instantaneousLength!.secondary, {
+      instantaneousPipes!({
         hour, groupId: group.id, meanAirTemperature: heating.thermal.meanTemperatures.air,
-        drawOccurred: forcing.waterDraw, previousDraw: { endHour: hour - 1, occurred: previousWaterDraw } });
+        drawOccurred: forcing.waterDraw, previousDraw: { endHour: hour - 1, occurred: previousWaterDraw } }, forcing.climate.temperature);
     // REQ-102: trials evaluate emission/secondary forcing with frozen histories, never generation.
     const sharedGasDraw = sharedGasEcsDemand?.evaluate({ groupId: group.id, emitterId: sharedGasEcsDemand.emitterId,
       endHour: hour, coldWaterBasis: 'SITE_CORRECTED', coldWater: { endHour: hour, temperature: forcing.coldWaterTemperature } });
@@ -1513,7 +1515,7 @@ function runResidentialDhUnscoped<S extends DhExtractionStartupState, V extends 
       ambientTemperatureC: sharedGasGenerationAmbient(sharedGasPrepared.installation, forcing.heatingAuthorized, forcing.climate.temperature),
       heating: { requestedEnergyIncludingCarry: gasDemand.requestedHeatingIncludingCarry, waterTemperatureC: gasDemand.temperature.operatingWaterC },
       ecs: { requestedEnergyIncludingCarry: wattHours(sharedGasDraw!.energyDemand + domesticHotWater.pipeLoss + sharedGasPrevious!.ecsRemainingEnergy), waterTemperatureC: sharedGasPrepared.installation.ecsOperatingWaterC },
-    }, sharedGasPrevious!);
+    }, sharedGasPrevious!, sharedGasPrepared.installation.homes);
     // AMB-164: one boiler, so one count for heating and hot water.
     const sharedGasCount = sharedGasStep === undefined ? 0 : countUndersizedHours(sharedGasPrevious!.undersizedHours,
       [sharedGasStep.generation.heating.remainingEnergy, sharedGasStep.generation.ecs.remainingEnergy], false);
@@ -1676,10 +1678,10 @@ function runResidentialDhUnscoped<S extends DhExtractionStartupState, V extends 
   })() : cetTank ? (() => {
     const tanks = cetAssembly!.startRecovery(), pipes = cetAssembly!.firstPipeRecovery(state.air, firstForcing.waterDraw);
     return { convective: watts(tanks.convective + pipes.convective), radiative: watts(tanks.radiative + pipes.radiative) };
-  })() : calculateDhDomesticHotWaterHour(instantaneousLength!.secondary, {
+  })() : instantaneousPipes!({
     hour: 1, groupId: group.id, meanAirTemperature: state.air,
     drawOccurred: firstForcing.waterDraw, previousDraw: { endHour: 0, occurred: firstForcing.waterDraw },
-  }).recoveredForNextHour;
+  }, firstForcing.climate.temperature).recoveredForNextHour;
   const startup = boundary.kind === 'STATIONARY'
     ? ventilationDriver.solveStartup(input.numericalStartupSeeds,
       state => advance(firstForcing, state, initialRecovery(state), firstForcing.waterDraw,

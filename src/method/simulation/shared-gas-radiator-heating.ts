@@ -5,7 +5,7 @@ import { prepareSharedNaturalGasCondensingBoiler, calculateSharedNaturalGasConde
 import { captureOwnData } from '../core/own-data.js';
 import { prepareGasRadiatorHeating, recoverGasGeneration,
   type GasRadiatorHeatingInstallation } from './gas-radiator-heating.js';
-import { celsius, type Celsius, type WattHours } from '../utils/units.js';
+import { celsius, wattHours, type Celsius, type WattHours } from '../utils/units.js';
 import type { SharedHpThDUnderfloorPredecessor } from './residential-shared-hp-thd-demand-hour.js';
 
 export const SHARED_GAS_RADIATOR_TOPOLOGY = 'SHARED_NATURAL_GAS_CONDENSING_RADIATORS_INSTANTANEOUS_ECS' as const;
@@ -14,6 +14,8 @@ export interface SharedGasRadiatorHeatingInstallation extends Omit<GasRadiatorHe
   /** Actual ECS generation operating-water declaration, distinct from draw/emission temperature. */
   readonly ecsOperatingWaterC: number;
   readonly ecsOperatingWaterSource: string;
+  /** AMB-218: the number of homes that the boiler heats. Its powers are those of the machine as it stands. Without this it is the boiler of one home. */
+  readonly homes?: number;
 }
 export interface SharedGasHeatingCheckpoint {
   readonly boiler: SharedNaturalGasCondensingBoilerState;
@@ -28,13 +30,14 @@ export interface SharedGasDhHeatingCheckpoint extends SharedGasHeatingCheckpoint
 }
 export function prepareSharedGasRadiatorHeating(raw: SharedGasRadiatorHeatingInstallation, groupId: string) {
   const installation = captureOwnData(raw, 'sharedGasInstallation');
-  const { generator, ecsOperatingWaterC, ecsOperatingWaterSource, ...hydraulicInstallation } = installation;
+  const { generator, ecsOperatingWaterC, ecsOperatingWaterSource, homes = 1, ...hydraulicInstallation } = installation;
   if (Object.keys(installation).some(key => !['generator', 'emitter', 'hydraulic', 'generationControl',
-    'unheatedBufferFactor', 'source', 'basis', 'ecsOperatingWaterC', 'ecsOperatingWaterSource'].includes(key)) ||
+    'unheatedBufferFactor', 'source', 'basis', 'ecsOperatingWaterC', 'ecsOperatingWaterSource', 'homes'].includes(key)) ||
       !Number.isFinite(ecsOperatingWaterC) || ecsOperatingWaterC < -50 || ecsOperatingWaterC > 100 ||
       typeof ecsOperatingWaterSource !== 'string' || !ecsOperatingWaterSource.trim()) {
     throw new Error('Shared gas installation requires an explicit attributed ECS operating-water temperature.');
   }
+  if (!Number.isInteger(homes) || homes < 1) throw new Error('homes: give the number of homes that the boiler heats, from 1 up.');
   // Same physical radiator/circuit validation, not a second installed machine or hourly generator.
   // Preprocessing products share §8.19 Tables118–120; retain the true shared declaration separately.
   prepareGasRadiatorHeating({ ...hydraulicInstallation, generator: { ...generator, service: 'HEATING_ONLY' } }, groupId);
@@ -65,12 +68,25 @@ export function requireSharedGasHeatingCheckpoint(raw: SharedGasHeatingCheckpoin
   }
   return checkpoint;
 }
+/** What each home has of a boiler for several: its part of every energy and power. */
+function forEachHome<T extends object>(hour: T, homes: number): T {
+  return Object.freeze(Object.fromEntries(Object.entries(hour).map(([key, value]) => [key, typeof value === 'number' && /(Energy|Power)$/.test(key) ? value / homes : value]))) as T;
+}
+
+/**
+ * One hour of the boiler. The requests and the result are those of one home, and the boiler itself works for `homes` equal ones (AMB-218): its
+ * default efficiency (Eqs. 1072 and 1073) and its load follow from its whole power. Its history is that of the machine.
+ */
 export function advanceSharedGasRadiatorGeneration(boiler: ReturnType<typeof prepareSharedNaturalGasCondensingBoiler>,
-  request: Omit<SharedNaturalGasCondensingBoilerHourRequest, 'previous'>, previous: SharedGasHeatingCheckpoint) {
+  request: Omit<SharedNaturalGasCondensingBoilerHourRequest, 'previous'>, previous: SharedGasHeatingCheckpoint, homes = 1) {
   if (!Number.isFinite(previous.recoveredGenerationHeat.convective) || !Number.isFinite(previous.recoveredGenerationHeat.radiative)) {
     throw new Error('Shared gas requires explicit finite signed prior recovery.');
   }
-  const generation = calculateSharedNaturalGasCondensingBoilerHour(boiler, { ...request, previous: previous.boiler });
+  const together = ({ requestedEnergyIncludingCarry, waterTemperatureC }: SharedNaturalGasCondensingBoilerHourRequest['ecs']) =>
+    ({ requestedEnergyIncludingCarry: wattHours(requestedEnergyIncludingCarry * homes), waterTemperatureC });
+  const whole = calculateSharedNaturalGasCondensingBoilerHour(boiler, { ...request, ecs: together(request.ecs), heating: together(request.heating), previous: previous.boiler });
+  const service = (own: typeof whole.ecs) => ({ ...forEachHome(own, homes), gas: { ...own.gas, energy: wattHours(own.gas.energy / homes) }, electricity: { ...own.electricity, energy: wattHours(own.electricity.energy / homes) } });
+  const generation = homes === 1 ? whole : { ...forEachHome(whole, homes), ecs: service(whole.ecs), heating: service(whole.heating) };
   return { generation, injectedGenerationRecovery: { ...previous.recoveredGenerationHeat }, nextState: {
     boiler: generation.nextState, recoveredGenerationHeat: recoverGasGeneration(generation.componentAmbientEnergy) } };
 }

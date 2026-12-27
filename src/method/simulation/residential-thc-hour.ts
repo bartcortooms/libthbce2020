@@ -35,7 +35,8 @@ import { prepareThCBayOpenings, type DhBayOpeningsDeclaration } from '../core/ve
 import type { DhBayOpeningState } from '../core/ventilation/dh-bay-opening-control.js';
 import { VENTILATION_CONSTANTS } from '../core/ventilation/types.js';
 import { calculateDhMoistureHour } from '../core/thermal-model/dh-moisture.js';
-import { calculateDhDomesticHotWaterHour, resolveEcsHeatedPipeLength, type DhDomesticHotWaterDeclaration, type DhRecoveredWaterHeat } from '../core/thermal-model/dh-domestic-hot-water.js';
+import { prepareInstantaneousPipes } from '../core/thermal-model/hot-water-loop.js';
+import { resolveEcsHeatedPipeLength, type DhDomesticHotWaterDeclaration, type DhRecoveredWaterHeat } from '../core/thermal-model/dh-domestic-hot-water.js';
 import { prepareDhMiEcsDemand, type DhMiEcsDemandEmitter } from '../core/thermal-model/dh-ecs-demand.js';
 import { nonDuctedAirServedAreaSumIssue, type DhSingleJouleEmitterInput } from '../core/thermal-model/dh-heating-emission.js';
 import { isAirUnitWithHeaters, requireAirEmission, type DhAirGroupEmitterInput } from '../core/thermal-model/air-unit-with-heaters.js';
@@ -1223,6 +1224,7 @@ function prepareDirectResidentialThCSequence(input: DirectFamilyThCConfiguration
   }
   const instantaneousLength = input.domesticHotWater.kind === 'SINGLE_DWELLING_INSTANTANEOUS_STANDALONE_GAS' || input.domesticHotWater.kind === 'SINGLE_DWELLING_INSTANTANEOUS_JOULE' || input.domesticHotWater.kind === 'SINGLE_DWELLING_INSTANTANEOUS_SHARED_GAS'
     ? resolveEcsHeatedPipeLength(input.domesticHotWater, { group, usage: zone.usage }, input.ecsEmitter) : undefined;
+  const instantaneousPipes = instantaneousLength === undefined ? undefined : prepareInstantaneousPipes(instantaneousLength.secondary);
   const storageSelected = input.domesticHotWater.kind === 'DIRECT_JOULE_STORAGE';
   if (storageSelected !== (input.directJouleTank !== undefined)) {
     throw new Error('Th-C direct-Joule storage requires exactly its selected installed tank declaration.');
@@ -1531,9 +1533,9 @@ function prepareDirectResidentialThCSequence(input: DirectFamilyThCConfiguration
       const demand = tankHour === undefined ? ecsDemand.evaluate({ groupId: group.id, emitterId: input.ecsEmitter.emitterId, endHour: hour,
         coldWaterBasis: 'SITE_CORRECTED', coldWater: { endHour: hour, temperature: coldWaterTemperature } }) : tankHour.demand;
       if (tankHour === undefined && coldWaterTemperature >= 40) throw new Error('Th-C instantaneous ECS supported positive-demand family requires cold water below40°C.');
-      const water = tankHour === undefined ? calculateDhDomesticHotWaterHour(instantaneousLength!.secondary,
+      const water = tankHour === undefined ? instantaneousPipes!(
         { hour, groupId: group.id, meanAirTemperature: heating.meanTemperatures.air, drawOccurred: demand.energyDemand > 0,
-          previousDraw: { endHour: state.endHour, occurred: state.previousWaterDraw } }) : tankHour.secondary;
+          previousDraw: { endHour: state.endHour, occurred: state.previousWaterDraw } }, climate.temperature) : tankHour.secondary;
       const fresh = { heating: hydraulicDemand === undefined ? heating.emitterEnergyRequest : hydraulicDemand.seasonFreshHeatingNeed,
         ecs: tankHour === undefined ? wattHours(demand.energyDemand + water.pipeLoss) : tankHour.service.drawFresh };
       // REQ-098: distinct CET operation cannot reduce this exclusively-heating machine's hour.
@@ -1565,7 +1567,7 @@ function prepareDirectResidentialThCSequence(input: DirectFamilyThCConfiguration
         ambientTemperatureC: sharedGasGenerationAmbient(sharedGasPrepared.installation, effectiveHeating.authorized, climate.temperature),
         heating: { requestedEnergyIncludingCarry: hydraulicDemand.requestedHeatingIncludingCarry, waterTemperatureC: hydraulicDemand.temperature.operatingWaterC },
         ecs: { requestedEnergyIncludingCarry: wattHours(fresh.ecs + state.carry.ecs.remainingEnergy), waterTemperatureC: sharedGasPrepared.installation.ecsOperatingWaterC },
-      }, state.sharedGasHeating!);
+      }, state.sharedGasHeating!, sharedGasPrepared.installation.homes);
 
       const standaloneGasStep = standaloneGasPrepared === undefined ? undefined : standaloneGasHotWaterHour(standaloneGasPrepared.waterHeater, {
         generatorId: standaloneGasPrepared.waterHeater.generatorId, generationId: standaloneGasPrepared.waterHeater.generationId, groupId: group.id, endHour: hour,
