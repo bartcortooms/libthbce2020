@@ -22,7 +22,16 @@ The rules for windows and fans in DH look alike. In both, the comfort limit that
 
 The effects are for the electric example house with the teaching climate. They do not add up exactly.
 
-[Validation](validation.md#known-differences-from-the-regulatory-engine) has the full list, with smaller differences and those where we see that results differ and do not know the rule, such as solar panels and small shared heat pumps.
+[Validation](validation.md#known-differences-from-the-regulatory-engine) has the full list, with smaller differences and those where we see that results differ and do not know the rule, such as small shared heat pumps.
+
+### Solar panels
+
+Official results have about 1 to 2 % less electricity from panels than this library. Two rules together explain it to within about 0.3 % of the year, for each status of the values and with and without an effect of temperature. We offer no calculation with them, because Cep only counts the part that the building uses itself and hardly changes.
+
+| Subject | The text, and this library | What official results suggest | How sure |
+| --- | --- | --- | --- |
+| Efficiency of an inverter without a known curve. §12.4.3, case 1 | It rises in a straight line to 90 % at a load of 20 %, and stays there | It is read at the loads that the text lists for a measured curve (5, 10, 25, 50, 75 and 100 %), with straight lines between them. That gives less between 10 and 25 % of load | High |
+| Heat that the panel sends to the sky. §12.3.3.1, Eqs. 2369 and 2370 | It depends on the cosine of the tilt in degrees | As if the number of degrees were an angle in radians. The panels then cool less, and give less in warm hours | Medium. Every panel that we could compare has the same tilt |
 
 ## Calculate with these rules
 
