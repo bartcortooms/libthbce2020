@@ -155,10 +155,31 @@ export function heatedByGas(count = 1, { usage = 1, boiler = {}, apart = false, 
     `${leaves({ Index: 3, Type_Reseau_Intergroupe_ECS: 0, l_vc_prim_bcl_e: 0, Id_Gen: 7 })}</Distribution_Intergroupe_ECS></Distribution_Intergroupe_ECS_Collection>`)
 }
 
+/** Two gas boilers of 30 kW that do not condense, for flats of 100 m² with radiators, and two tanks of 300 L. They stand outside the heated volume, in the unheated space with this number, or in none (0). */
+export function sharedGas(count = 4, { crossed = true, space = 7, boiler = {}, tank = {}, generation = {}, pipes = {}, loop = {}, circuit = {} } = {}) {
+  const machine = { Index: 1, Rdim: 2, ...gasBoiler, Generateur: 0, Pn_gen: 30, R_pn: 93.24, Pint: 9, R_Pint: 107.67, ...boiler }
+  const plant = `<Generation>${leaves({ Index: 7, Id_Bat: 0, Id_Et: space, Pos_Gen: 0, Type_Priorite: 2, Idraccord_Reseau_Gen: 1, Type_Gestion_Chaud_Gen: 2, Theta_Wm_Ecs: 55, ...generation })}<Generateur_Collection></Generateur_Collection>` +
+    `<Production_Stockage_ECS_Collection><Production_Stockage>${leaves({ Index: 1, Type_prod_stockage: 0, Id_Fou_Sto: 3, nb_assembl: 2, V_tot: 300, UA_S: 1.8, Valeur_Certifiee_Justifiee_Defaut: 2, Theta_Cons: 55, Theta_Max: 95,
+      type_gest_th_base: 0, Statut_Delta_Theta_Base: 2, Delta_Theta_base: 2, hech_base: 0, z_reg_base: 3, ...tank })}<Source_Ballon_Base_Collection><Source_Ballon_Base_Combustion>${leaves(machine)}` +
+    '</Source_Ballon_Base_Combustion></Source_Ballon_Base_Collection><Source_Ballon_Appoint_Collection></Source_Ballon_Appoint_Collection></Production_Stockage></Production_Stockage_ECS_Collection></Generation>'
+  const heating = `<Distribution_Intergroupe_Chaud>${leaves({ Index: 1, Type_Prim: 1, Lvc_Prim: 80, Lhvc_Prim: 10, Id_Gen: 7, Id_Et: space, Umoyen_Vc_Prim_Ch: 0.2, Umoyen_Hvc_Prim_Ch: 0.25, Gest_Circ_Prim_Ch: 1, Pcirc_Prim_Ch: 60, ...pipes })}</Distribution_Intergroupe_Chaud>`
+  let xml = study(count, { usage: 2, water: null, equipment: { emitters: radiatorsOf(count, false, circuit), generations: plant, branches: heating } })
+  xml = replaced(xml, /<delta_lvc>/g, '<Id_Dist_Primaire>1</Id_Dist_Primaire><delta_lvc>')
+  if (!crossed) xml = oneSided(xml)
+  return replaced(xml, '<Distribution_Intergroupe_Chaud_Collection>', `<Distribution_Intergroupe_ECS_Collection>${loopOf({ Id_Gen: 7, Id_Et: space, ...loop })}</Distribution_Intergroupe_ECS_Collection><Distribution_Intergroupe_Chaud_Collection>`)
+}
+/** The boilers of the first file also serve the flats of the second. */
+export function onOneBoiler(first, second) {
+  const xml = replaced(joined(first, second), /<(Id_Dist_1re|Id_Dist_Primaire)>101</g, '<$1>1<')
+  return [/<Generation><Index>107<.*?<\/Generation>/s, /<Distribution_Intergroupe_ECS><Index>101<.*?<\/Distribution_Intergroupe_ECS>/s, /<Distribution_Intergroupe_Chaud><Index>101<.*?<\/Distribution_Intergroupe_Chaud>/s]
+    .reduce((text, own) => replaced(text, own, ''), xml)
+}
+const oneSided = xml => replaced(replaced(xml, '<Is_Traversant>1<', '<Is_Traversant>0<'), '<Delta_trav_surv>1<', '<Delta_trav_surv>0<')
+
 /** Flats of 100 m² with electric heaters and a water heater each, which the file ties to their taps. Without `crossed` they have openings on one side only. */
 export function tied(count, { crossed = true, ...options } = {}) {
   let xml = replaced(study(count, { usage: 2, ...options }), /<delta_lvc>/g, '<Id_Dist_Primaire>1</Id_Dist_Primaire><delta_lvc>')
-  if (!crossed) xml = replaced(replaced(xml, '<Is_Traversant>1<', '<Is_Traversant>0<'), '<Delta_trav_surv>1<', '<Delta_trav_surv>0<')
+  if (!crossed) xml = oneSided(xml)
   return replaced(xml, '<Distribution_Intergroupe_Chaud_Collection>', '<Distribution_Intergroupe_ECS_Collection><Distribution_Intergroupe_ECS>' +
     `${leaves({ Index: 1, Type_Reseau_Intergroupe_ECS: 0, Id_Gen: 20 })}</Distribution_Intergroupe_ECS></Distribution_Intergroupe_ECS_Collection><Distribution_Intergroupe_Chaud_Collection>`)
 }
@@ -201,3 +222,11 @@ export function flatsInTwoParts({ dh = [[1046, 1250], [1186, 1250]], change = [t
 export const automatic = xml => replaced(xml, /<Choix_PM_GPM>2</g, '<Choix_PM_GPM>1<')
 /** The file says nothing of how the air of a zone is extracted: its summer cannot be calculated. */
 export const unventilated = xml => replaced(xml, /<Bouche_Conduit>.*?<\/Bouche_Conduit>/gs, '')
+
+/** Solar panels on the building: 40 of 400 W behind one inverter of 12 kW. `more` are other inverters. */
+export function withPanels(xml, { inverter = {}, panel = {}, inside = '', more = '' } = {}) {
+  const collection = `<PV_install_Collection><PV_install><Index>1</Index><Onduleur_PV_Collection><Onduleur_PV>${leaves({ Index: 1, Type_CourbeRend: 1, n_EU: 0.97, ValeurRefCourbe: '0 0 0 0 0 0 0', Valeur_Declaree_Defaut_Pac_Onduleur: 1, Pac_Onduleur: 12000, ...inverter })}` +
+    `<Capteur_PV_Collection><Capteur_PV>${leaves({ Index: 1, Nb_capteurs_PV: 40, Type_Techno_Capteur: 0, Valeur_Declaree_Defaut: 1, Pc: 400, Mu: 0.0035, NOCT: 45, Type_Confinement: 0, Alpha: 90, Beta: 10, S: 1.9, ...panel })}` +
+    `<Masque_Collection>${inside}</Masque_Collection></Capteur_PV></Capteur_PV_Collection></Onduleur_PV>${more}</Onduleur_PV_Collection></PV_install></PV_install_Collection>`
+  return replaced(xml, '</Batiment>', collection + '</Batiment>')
+}

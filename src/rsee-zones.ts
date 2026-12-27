@@ -32,7 +32,7 @@ export const without = (node: XmlNode, collection: string, keeps: (item: XmlNode
   ({ ...node, children: node.children.map(child => child.name === collection ? { ...child, children: child.children.filter(keeps) } : child) })
 
 /** The records of each zone, as if the building had no other: its own generations and those behind both. */
-function placesOf(input: XmlNode, building: XmlNode, zones: readonly XmlNode[], ledger: Ledger, id: string) {
+function placesOf(input: XmlNode, building: XmlNode, zones: readonly XmlNode[], ledger: Ledger, id: string, homes: number) {
   const whole = zones.map(zone => new Records(input, building, zone, groupsOf(ledger, zone)[0]!)), reached = whole.map(generationsBehind), [records] = whole
   const elsewhere = records!.list(input, 'Batiment_Collection', 'Batiment').filter(item => item !== building).flatMap(item => records!.list(item, 'Zone_Collection', 'Zone')
     .flatMap(zone => records!.list(zone, 'Groupe_Collection', 'Groupe').map(group => generationsBehind(new Records(input, item, zone, group)))))
@@ -45,7 +45,7 @@ function placesOf(input: XmlNode, building: XmlNode, zones: readonly XmlNode[], 
   const machines = both.filter(item => powerOf(records!, item) === undefined), areas = whole.map(own => own.number(own.group, 'SHAB') ?? Number.NaN)
   return zones.map((zone, i) => {
     const others = generations.filter(item => !reachedBy(item)[i] && !both.includes(item) && (reachedBy(item).includes(true) || servesOther(item)))
-    const sharing: Sharing = { generations: new Set(both), part: areas[i]! / areas.reduce((sum, area) => sum + area, 0), generationId: id + '-shared-heating-generation',
+    const sharing: Sharing = { generations: new Set(both), part: areas[i]! / areas.reduce((sum, area) => sum + area, 0), generationId: id + '-shared-heating-generation', building, homes,
       more: machines.length > 0, inside: machines.some(item => records!.number(item, 'Pos_Gen') !== 0) }
     return { records: new Records(without(input, 'Generation_Collection', item => !others.includes(item)), without(building, 'Zone_Collection', item => item === zone), zone, whole[i]!.group),
       ...(both.length ? { sharing } : {}) }
@@ -93,7 +93,7 @@ export function importRseeZones(xml: string, options: RseeEnergyOptions = {}): R
   const blockers = dividedInto(envelope)?.filter(({ code }) => code === 'SEVERAL_GROUPS'), nothing = { mapped: [], approximated: [] }
   if (blockers?.length) return { envelope, zones: nodes.map((zone, i) => ({ summer: { envelope: envelopeOf(envelope, i, ledger.text(zone, 'Index')), ...nothing, blockers }, ...nothing, blockers })) }
   const { building, id } = envelope.declaration, permit = permitOf(ledger, source.simulation, permitDepositDate)
-  const places = placesOf(source.input, node, nodes, ledger, id)
+  const places = placesOf(source.input, node, nodes, ledger, id, envelope.report.building.dwellings)
   const zones = new Map(nodes.map((zone, i) => [places[i]!.records.number(zone, 'Index') ?? i + 1, building.zones[i]!])) as unknown as EnergyPlace['zones']
   return { envelope, zones: places.map((place, i) => {
     const summer = equipmentBeside(envelopeOf(envelope, i, ledger.text(nodes[i]!, 'Index')), { ...place, permitDate: permitDate(ledger, source.simulation) })

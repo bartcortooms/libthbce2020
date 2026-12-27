@@ -48,6 +48,10 @@ const read: Partial<Record<Code, string>> = {
     'Boucle d’eau chaude entre les ballons communs et les logements : longueur, pertes des tuyaux et pompe. Elle perd de la chaleur jour et nuit, et les logements récupèrent une partie de ce qu’elle perd dans le volume chauffé (annexe III, § 9.8.3.2).',
   GAS_BOILER:
     'Chaudière gaz à condensation de chaque logement, pour le chauffage et l’eau chaude : puissance, rendements, pertes à l’arrêt et auxiliaires (annexe III, § 8.19), avec les tuyaux d’eau chaude dans le volume chauffé.',
+  SHARED_GAS_BOILER:
+    'Chaudières gaz communes à condensation, hors du volume chauffé, pour les radiateurs et un ballon d’eau chaude : nombre, puissance, rendements, pertes à l’arrêt et auxiliaires (annexe III, § 8.19 et 9.14).',
+  SHARED_HEATING_PIPES:
+    'Tuyaux de chauffage entre les chaudières et les logements : longueur, pertes et circulateur (annexe III, § 8.9 et 8.10).',
   HEAT_PUMP:
     'Pompe à chaleur air/eau pour le chauffage et l’eau chaude : matrices de performance, compresseur et auxiliaires (annexe III, § 8.23).',
   RADIATORS:
@@ -65,6 +69,8 @@ const read: Partial<Record<Code, string>> = {
     'Chauffe-eau thermodynamique sur air extérieur ou extrait : performance, limites et auxiliaires (annexe III, § 8.23).',
   HEATING_BACKUP: 'Appoint électrique du chauffage, après la pompe à chaleur (annexe III, § 8.18).',
   TANK: 'Stockage d’eau chaude : thermostat, heures de fonctionnement et résistance électrique s’il en a une (annexe III, § 9.14).',
+  SOLAR_PANELS:
+    'Panneaux solaires du bâtiment et leurs onduleurs : nombre, puissance, effet de la température, inclinaison et orientation. Leur électricité va à tous les logements du bâtiment (annexe III, chapitre 12).',
   LIFTS:
     'Les ascenseurs du bâtiment : type, charge, vitesse, course, étages, équilibrage et veille. Leur électricité compte dans le Cep (annexe III, § 10.1).',
   CAR_PARK:
@@ -270,6 +276,21 @@ const lines: Record<string, ((study: OpenedStudy) => Line) | undefined> = {
     L('Rendements de la chaudière', 'Efficiencies of the boiler'),
     L('divisés par 1,11 pour compter toute l’énergie du gaz', 'divided by 1.11 to count all the energy of the gas')
   ],
+  SHARED_BOILER_READING: () => [
+    L('Rendements des chaudières communes', 'Efficiencies of the shared boilers'),
+    L('divisés par 1,11 pour compter toute l’énergie du gaz', 'divided by 1.11 to count all the energy of the gas')
+  ],
+  SOLAR_PANEL_READING: () => [
+    L('Codes des panneaux solaires', 'Codes of the solar panels'),
+    L('lus dans l’ordre de la méthode', 'read in the order of the method')
+  ],
+  OUTDOOR_PLANT: () => [
+    L('Chaudières ou tuyaux hors du volume chauffé', 'Boilers or pipes outside the heated volume'),
+    L(
+      'le fichier ne nomme pas de local autour d’eux : ils sont comptés à l’air extérieur',
+      'the file names no space around them: they are counted as outdoors'
+    )
+  ],
   AIR_UNIT_ROOMS: () => [
     L('Pièces des unités intérieures', 'Rooms of the indoor units'),
     L(
@@ -448,6 +469,9 @@ const onlyCep = new Set<string>([
   'SHARED_ELECTRIC_GENERATOR',
   'HEATERS_JOINED',
   'ZONES_SHARE_HEATERS',
+  'SHARED_BOILER_READING',
+  'SOLAR_PANEL_READING',
+  'OUTDOOR_PLANT',
   'CAR_PARK_VENTILATION',
   'CAR_PARK_DETECTION',
   'LIGHTING_POWER'
@@ -457,8 +481,8 @@ const onlyCep = new Set<string>([
 /** The installations that the library reads whole: see docs/rsee.md. */
 const wholePlant = () =>
   L(
-    'Pour le Cep d’une étude, nous savons calculer cinq installations. Une pompe à chaleur air/eau qui alimente des radiateurs et le ballon d’eau chaude, seule ou avec un radiateur électrique. Une chaudière gaz à condensation par logement, qui alimente des radiateurs et chauffe l’eau sans ballon. Des radiateurs électriques avec des chauffe-eau thermodynamiques, sur air extérieur ou extrait. Avec ces mêmes chauffe-eau, une pompe à chaleur air/air réversible dans toutes les pièces, ou partout sauf dans les salles de bains, chauffées par des radiateurs électriques. Ou, encore avec ces chauffe-eau, un poêle à bois avec thermostat dans une maison, aidé par des radiateurs électriques.',
-    'For the Cep of a study we can calculate five installations. An air-to-water heat pump that feeds radiators and the hot-water tank, alone or with one electric heater. One gas condensing boiler in each home, which feeds radiators and heats the water without a tank. Electric heaters with heat pump water heaters, on outdoor or extracted air. With those same water heaters, a reversible air-to-air heat pump in every room, or in all but the bathrooms, which have electric heaters. Or, again with those water heaters, a wood stove with a thermostat in a house, helped by electric heaters.'
+    'Pour le Cep d’une étude, nous savons calculer six installations. Une pompe à chaleur air/eau qui alimente des radiateurs et le ballon d’eau chaude, seule ou avec un radiateur électrique. Une chaudière gaz à condensation par logement, qui alimente des radiateurs et chauffe l’eau sans ballon. Des chaudières gaz communes à condensation, hors du volume chauffé, pour les radiateurs et un ballon d’eau chaude. Des radiateurs électriques avec des chauffe-eau thermodynamiques, sur air extérieur ou extrait. Avec ces mêmes chauffe-eau, une pompe à chaleur air/air réversible dans toutes les pièces, ou partout sauf dans les salles de bains, chauffées par des radiateurs électriques. Ou, encore avec ces chauffe-eau, un poêle à bois avec thermostat dans une maison, aidé par des radiateurs électriques.',
+    'For the Cep of a study we can calculate six installations. An air-to-water heat pump that feeds radiators and the hot-water tank, alone or with one electric heater. One gas condensing boiler in each home, which feeds radiators and heats the water without a tank. Shared gas condensing boilers outside the heated volume, for the radiators and a hot-water tank. Electric heaters with heat pump water heaters, on outdoor or extracted air. With those same water heaters, a reversible air-to-air heat pump in every room, or in all but the bathrooms, which have electric heaters. Or, again with those water heaters, a wood stove with a thermostat in a house, helped by electric heaters.'
   )
 const why: Partial<Record<Code, () => Line>> = {
   TWO_ZONES: () => [
@@ -499,8 +523,8 @@ const why: Partial<Record<Code, () => Line>> = {
   ZONES_SHARE_PLANT: () => [
     L('une production commune aux deux zones', 'a plant shared by both zones'),
     L(
-      'Un ballon, une chaudière ou une pompe à chaleur sert les deux zones du bâtiment. Nous calculons chaque zone à part, avec ses propres équipements.',
-      'A tank, a boiler or a heat pump serves both zones of the building. We calculate each zone by itself, with its own equipment.'
+      'Un ballon, une chaudière ou une pompe à chaleur sert les deux zones du bâtiment. Nous ne savons calculer que des chaudières gaz communes à condensation, hors du volume chauffé et avec un ballon.',
+      'A tank, a boiler or a heat pump serves both zones of the building. We can only calculate shared gas condensing boilers, outside the heated volume and with a tank.'
     )
   ],
   PROTECTION: () => [
@@ -599,6 +623,13 @@ const why: Partial<Record<Code, () => Line>> = {
       'The power, efficiency, losses or auxiliaries of the boiler are missing, or in a form that we cannot read.'
     )
   ],
+  SHARED_BOILER_VALUES: () => [
+    L('des valeurs des chaudières communes', 'values of the shared boilers'),
+    L(
+      'Des valeurs des chaudières communes, de leurs tuyaux ou de leur boucle d’eau chaude manquent, ou ces tuyaux desservent aussi un autre bâtiment.',
+      'Values of the shared boilers, of their pipes or of their hot-water loop are missing, or those pipes also serve another building.'
+    )
+  ],
   HOT_WATER_VALUES: () => [
     L('des valeurs de l’eau chaude', 'values of the hot water'),
     L(
@@ -667,8 +698,15 @@ const why: Partial<Record<Code, () => Line>> = {
   ELECTRICITY_PRODUCTION: () => [
     L('la production d’électricité', 'the production of electricity'),
     L(
-      'Des panneaux solaires ou une autre production sur place, que nous ne lisons pas encore dans une étude.',
-      'Solar panels or another local production, which we do not read from a study yet.'
+      'Des panneaux solaires communs à plusieurs bâtiments, ou ceux d’une rangée de maisons. Nous ne savons pas encore partager leur production.',
+      'Solar panels that several buildings share, or those of a row of houses. We cannot share out what they make yet.'
+    )
+  ],
+  SOLAR_PANEL_VALUES: () => [
+    L('les panneaux solaires', 'the solar panels'),
+    L(
+      'Une valeur des panneaux ou de leur onduleur manque dans le fichier, ou est donnée sous une forme que nous ne lisons pas.',
+      'A value of the panels or of their inverter is missing in the file, or given in a form that we do not read.'
     )
   ],
   SHARED_SERVICES: () => [
