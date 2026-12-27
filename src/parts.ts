@@ -113,6 +113,7 @@ function preparePart(part: BbioPartDeclaration, index: number, climate: Climate)
     path, 'Declare one complete source zone for this part.')
   fields(bbio, path + '.declaration.bbio', ['initialization', 'initialHumidity', 'sharedZoneBbio'])
   check(bbio.initialization, path + '.declaration.bbio.initialization', 'Declare initial air and mass temperatures.')
+  check(!Array.isArray(bbio.sharedZoneBbio), path + '.declaration.bbio.sharedZoneBbio', 'A part has one zone, so declare its shared air without a list.')
   check(bbio.initialHumidity === undefined || bbio.sharedZoneBbio === undefined, path,
     'A shared zone owns all humidity starts inside sharedZoneBbio.')
   const office = building.zones[0].usage === UsageType.OFFICE
@@ -127,8 +128,9 @@ function preparePart(part: BbioPartDeclaration, index: number, climate: Climate)
       path + '.regulatoryInput.constraintCategory', 'Declare the office Chapter V category as 1, 2 or 3.')
   }
   const raw = declaration as unknown as Request
-  const owned = office ? officeBuilding(raw, path) : authorResidentialBuilding(raw.building, raw.bbio?.sharedZoneBbio)
-  return { id, building: owned, ...raw.bbio!, regulatoryInput: regulatoryInput as BbioBuildingPart['regulatoryInput'] }
+  const sharedZoneBbio = raw.bbio?.sharedZoneBbio as BbioBuildingPart['sharedZoneBbio']
+  const owned = office ? officeBuilding(raw, path) : authorResidentialBuilding(raw.building, sharedZoneBbio)
+  return { id, building: owned, ...raw.bbio!, sharedZoneBbio, regulatoryInput: regulatoryInput as BbioBuildingPart['regulatoryInput'] }
 }
 
 /** Run complete independently declared parts against the same Th-BC weather. No part result is accepted as input. */

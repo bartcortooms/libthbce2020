@@ -60,6 +60,18 @@ export interface SharedZoneBbioInput {
   readonly initialHumidity: readonly { readonly groupId: string; readonly endHour: 0; readonly humidity: KilogramsPerKilogram }[];
 }
 
+/** One zone, or a list with an entry for every zone of flats that has several groups. */
+export type SharedZoneBbioDeclaration = SharedZoneBbioInput | readonly SharedZoneBbioInput[];
+
+export function sharedZonesOf<T>(declared: T | readonly T[] | undefined): readonly T[] {
+  return declared === undefined ? [] : Array.isArray(declared) ? declared as readonly T[] : [declared as T];
+}
+
+/** Results in the form of the declaration: a list for a list. */
+export function asDeclared<T>(declared: unknown, results: readonly T[]): T | readonly T[] | undefined {
+  return Array.isArray(declared) ? results : results[0];
+}
+
 /** REQ-023: detached reporting ownership, without physical inputs or starts. */
 export type SharedZoneBbioReportingRole = Readonly<Pick<SharedZoneBbioInput, 'zoneId' | 'hall' | 'hallGroupId'>>;
 
@@ -142,6 +154,23 @@ function requireSharedInput(condition: boolean, message: string): asserts condit
   if (!condition) throw new SharedZoneBbioInputError(`Shared-zone Bbio: ${message}`);
 }
 
+/**
+ * 📋 AMB-197: one zone of a building as a building of its own. Nothing in Th-B joins two zones. A surface that
+ * names no group of the building stays in, so that the checks of the zone refuse it.
+ */
+function buildingOfZone(building: Building, zoneId: string): Building {
+  const zone = building.zones.find(candidate => candidate.id === zoneId);
+  if (building.zones.length === 1 || zone === undefined) return building;
+  const elsewhere = new Set(building.zones.filter(other => other !== zone).flatMap(other => other.groups.map(group => group.id)));
+  const own = <T extends { groupId: string }>(items: readonly T[]) => items.filter(item => !elsewhere.has(item.groupId));
+  const { envelope, regulatoryReferenceSurface: whole } = building;
+  return { ...building, zones: [zone],
+    ...(whole === undefined ? {} : { regulatoryReferenceSurface: { ...whole,
+      value: squareMeters(zone.groups.reduce((sum, group) => sum + (group.regulatoryReferenceSurface?.value ?? Number.NaN), 0)) } }),
+    envelope: Object.assign(Object.create(Object.getPrototypeOf(envelope)), envelope, { walls: own(envelope.walls), windows: own(envelope.windows),
+      floors: own(envelope.floors), roofs: own(envelope.roofs), ...(envelope.vrBoxes === undefined ? {} : { vrBoxes: own(envelope.vrBoxes) }) }) };
+}
+
 /** Prepared once; each completed hour owns one real humidity successor per group. */
 export class SharedZoneBbioRuntime {
   readonly zone: Zone;
@@ -165,11 +194,13 @@ export class SharedZoneBbioRuntime {
   private signedMixingResidualWh = 0;
   private absoluteMixingResidualWh = 0;
 
-  constructor(building: Building, input: SharedZoneBbioInput, airBetweenStoreys = false) {
+  constructor(whole: Building, input: SharedZoneBbioInput, airBetweenStoreys = false) {
     requireSharedInput(input !== null && typeof input === 'object' && (input.hall === 'FICTITIOUS' || input.hall === 'NONE' || input.hall === 'REAL'),
       'requires explicit FICTITIOUS, NONE or REAL Hall.');
     requireSharedInput(Object.keys(input).every(key => ['zoneId', 'hall', 'hallGroupId', 'hallVentilationSystems', 'airInlets', 'floorAboveGround', 'initialHumidity'].includes(key)),
       'unknown boundary fields cannot introduce Hall memory or another topology.');
+    requireSharedInput(whole.zones.length === 1 || input.hall !== 'NONE', 'a zone of one group beside another zone has no declaration of shared air.');
+    const building = buildingOfZone(whole, input.zoneId);
     requireSharedInput(building.zones.length === 1 && building.zones[0].id === input.zoneId,
       'requires exactly one complete source zone with matching zoneId; splitting or relabelling zones is unsupported.');
     this.zone = building.zones[0];
