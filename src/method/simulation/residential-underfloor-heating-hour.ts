@@ -4,6 +4,7 @@ import { calculateThCHeatingStep, resolveThCDailyInertia, type ThCHeatingStepInp
 import { hydronicMember, shareGroupHeating, type DhSharedHpGroupEmitterInput } from '../core/thermal-model/dh-heating-emission.js';
 import { calculateSharedHpGroupHydraulicHour, deriveUnderfloorIntergroupMaximum, requireSharedHpHydronicPairing,
   type SharedHpGroupHydraulicCircuit } from '../core/thermal-model/underfloor-hydraulic-hour.js';
+import { temperatureOperandsOfPlant, type PlantBeside } from '../core/thermal-model/zones-on-one-plant.js';
 import { selectHydraulicHeatingTemperature, type HydraulicHeatingGenerationControl } from '../core/generation/hydraulic-heating-temperature.js';
 import { calculateAirWaterHeatPumpHour, type PreparedAirWaterHeatPump } from '../core/generation/air-water-heat-pump.js';
 import { deriveInternalGainRoutingGeometry, routeInternalRadiativeGains } from '../core/internal-gains/internal-gain-routing.js';
@@ -23,6 +24,8 @@ export interface ResidentialUnderfloorHeatingDemandInput {
   readonly outdoorAirC: Celsius;
   readonly unheatedBufferFactor: number;
   readonly relaunch: boolean;
+  /** AMB-220: the other zone on the same plant. */
+  readonly beside?: PlantBeside | undefined;
 }
 
 export interface ResidentialUnderfloorHeatingHourInput extends ResidentialUnderfloorHeatingDemandInput {
@@ -80,15 +83,14 @@ export function calculateResidentialUnderfloorHeatingDemandHour(input: Residenti
     emitterWaterRequest: asked.hydronic,
     meanIndoorAirC: kelvinToCelsius(heating.meanTemperatures.air),
     outdoorAirC: input.outdoorAirC,
-    unheatedBufferFactor: input.unheatedBufferFactor, relaunch: input.relaunch });
+    unheatedBufferFactor: input.unheatedBufferFactor, relaunch: input.relaunch, beside: input.beside });
   const derivedDistributionMaximum = deriveUnderfloorIntergroupMaximum(hydraulic);
   if (Math.abs(input.generationControl.distributionMaximumC - derivedDistributionMaximum) > 1e-9) {
     throw new Error('Eq900 generation distribution maximum must equal the actual group design mean water temperature.');
   }
   const temperature = selectHydraulicHeatingTemperature({ generationId: hydraulic.generationId,
-    endHour: thermal.endHour, control: input.generationControl, relaunch: input.relaunch,
-    freshRequest: network.generationFreshRequest, priorCarry: previous.generationCarry,
-    networkMeanC: network.generationNetworkMeanC,
+    endHour: thermal.endHour, ...temperatureOperandsOfPlant({ control: input.generationControl, relaunch: input.relaunch,
+      freshRequest: network.generationFreshRequest, priorCarry: previous.generationCarry, networkMeanC: network.generationNetworkMeanC }, input.beside),
     previous: { generationId: previous.generationId, endHour: previous.endHour,
       operatingWaterC: previous.operatingWaterC } });
   return { groupId: thermal.groupId, generationId: hydraulic.generationId, endHour: thermal.endHour,
@@ -99,7 +101,7 @@ export function calculateResidentialUnderfloorHeatingDemandHour(input: Residenti
     /** AMB-089: fresh heat asked of the electric emitter's own generation, when there is one. */
     ...(asked.electric === undefined ? {} : { electricFreshRequest: asked.electric }),
     requestedHeatingIncludingCarry: wattHours(network.generationFreshRequest + previous.generationCarry),
-    distributionAuxiliaryElectricity: network.groupPumpElectricity,
+    distributionAuxiliaryElectricity: network.distributionElectricity,
     ...(heating.groundCooling === undefined ? {} : { groundCooling: heating.groundCooling }),
     nextHeatingStateBeforeGeneration: { groupId: thermal.groupId, generationId: hydraulic.generationId,
       endHour: thermal.endHour, thermal: heating.finalState,

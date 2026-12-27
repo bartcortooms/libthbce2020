@@ -53,6 +53,31 @@ const HOUSE_ONLY: Partial<Record<ComponentKind, string>> = {
   CEILING_FAN_ENSEMBLE: 'Ceiling fans in flats have other hours of use, and this library does not calculate them yet.',
 };
 
+interface SharedPlantOwners {
+  readonly installation?: { readonly homes?: number; readonly hydraulic?: SharedCircuit };
+  readonly hydraulic?: SharedCircuit;
+  readonly hotWater?: { readonly declaration?: { readonly primaryNetwork?: 'NONE' | { readonly homes: number } } };
+}
+interface SharedCircuit { readonly intergroup?: { readonly kind: string; readonly homes?: number } }
+
+/**
+ * AMB-218: a shared boiler and its pipes are declared whole, for all homes of the building. The mean home gets an equal part of them.
+ * AMB-220: with a boiler of two zones, `onPlant` is the number of homes of both. The pipes then serve both or this zone alone.
+ */
+export function requireSharedPlantOfBuilding(homes: number, components: readonly PlacedDeclaration[], onPlant = homes): void {
+  for (const { path, component } of components) {
+    const { installation, hydraulic, hotWater } = component as SharedPlantOwners, loop = hotWater?.declaration?.primaryNetwork;
+    const declared = [
+      [installation?.homes, 'installation.homes'], [installation?.hydraulic?.intergroup?.homes, 'installation.hydraulic.intergroup.homes'],
+      [hydraulic?.intergroup?.homes, 'hydraulic.intergroup.homes'], [loop === undefined || loop === 'NONE' ? undefined : loop.homes, 'hotWater.declaration.primaryNetwork.homes']
+    ] as const;
+    for (const [found, field] of declared) {
+      requireInput(found === undefined || found === onPlant || (found === homes && field !== 'installation.homes'), 'INVALID_DECLARATION', [`${path}.${field}`],
+        `The building has ${onPlant} ${onPlant === 1 ? 'home' : 'homes'}. Give the same number here: what other homes ask of a shared plant is not known.`);
+    }
+  }
+}
+
 interface PlacedDeclaration { readonly path: string; readonly component: { readonly kind: ComponentKind } }
 interface UsageOwners {
   readonly emitter?: { readonly kind?: string; readonly usage?: unknown };

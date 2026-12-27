@@ -1,10 +1,13 @@
-/** REQ-066: one actual floor feeder and a zero-physical-branch hydraulic intergroup node; REQ-096: or a whole radiator network. */
+/** REQ-066: one actual floor feeder, with or without pipes that homes share (AMB-218); REQ-096: or a whole radiator network. */
 import { resolveSiteExteriorBaseTemperature, type ExteriorBaseTemperatureSite,
   type SiteExteriorBaseTemperatureDeclaration, type SiteExteriorBaseTemperatureProvenance } from '../climate/site-base-temperature.js';
 import type { Meters } from '../../utils/units.js';
 import { type Celsius, type CubicMetersPerHour, type Length, type WattHours, type Watts,
   celsius, wattHours } from '../../utils/units.js';
 import type { DhSharedHpHydronicEmitterInput } from './dh-heating-emission.js';
+import { RECOVERED_OF_SHARED_PIPES, requireSharedHeatingPipes, sharedHeatingPipesHour,
+  type NoSharedHeatingPipes, type SharedHeatingPipes } from './shared-heating-pipes.js';
+import { pipesOfTwoZonesHour, type PlantBeside, type ZoneCircuitHour } from './zones-on-one-plant.js';
 
 export type HeatingFlowControl = 'CONSTANT_CONTINUOUS' | 'CONSTANT_INTERMITTENT' | 'VARIABLE';
 export type HeatingTemperatureControl =
@@ -33,9 +36,8 @@ export interface UnderfloorHydraulicCircuit {
   /** Actual non-emitting supply/return feeders, excluding active floor loops. */
   readonly feeder: { readonly heatedLengthM: Length; readonly heatedLinearUWattsPerMK: number;
     readonly unheatedLengthM: Length; readonly unheatedLinearUWattsPerMK: number };
-  /** Table100 explicit absence: no physical intergroup branch or circulator. */
-  readonly intergroup: { readonly kind: 'NO_PHYSICAL_BRANCH'; readonly heatedLengthM: 0;
-    readonly unheatedLengthM: 0; readonly pumpPowerW: 0 };
+  /** The pipes between a shared plant and the homes (AMB-218), or their explicit absence (Table 100). */
+  readonly intergroup: NoSharedHeatingPipes | SharedHeatingPipes;
 }
 
 export interface UnderfloorHydraulicHourInput {
@@ -46,6 +48,8 @@ export interface UnderfloorHydraulicHourInput {
   readonly outdoorAirC: Celsius;
   readonly unheatedBufferFactor: number;
   readonly relaunch: boolean;
+  /** AMB-220: the other zone on the same plant. */
+  readonly beside?: PlantBeside | undefined;
 }
 
 const WATER_HEAT_CAPACITY_WH_PER_M3_K = 998 * 1.163; // ✅ Annexe III §8.7 Table95.
@@ -336,11 +340,10 @@ export function calculateUnderfloorHydraulicHour(circuit: UnderfloorHydraulicCir
   if (!circuit?.groupId?.trim() || !circuit.groupCircuitId?.trim() || !circuit.intergroupId?.trim() ||
       !circuit.generationId?.trim() || new Set([circuit.groupCircuitId, circuit.intergroupId, circuit.generationId]).size !== 3 ||
       circuit.groupType !== 1 || circuit.intergroupType !== 1 || circuit.function !== 'HEATING' ||
-      circuit.groupId !== hour?.groupId || circuit.intergroup?.kind !== 'NO_PHYSICAL_BRANCH' ||
-      circuit.intergroup.heatedLengthM !== 0 || circuit.intergroup.unheatedLengthM !== 0 ||
-      circuit.intergroup.pumpPowerW !== 0) {
-    throw new Error('Underfloor circuit requires one owned type1 heating group and zero-physical-branch type1 intergroup node.');
+      circuit.groupId !== hour?.groupId) {
+    throw new Error('Underfloor circuit requires one owned type1 heating group and a type1 intergroup node.');
   }
+  requireSharedHeatingPipes(circuit.intergroup);
   finite(hour.emitterWaterRequest, 'emitter water request');
   if (hour.emitterWaterRequest < 0) throw new Error('Underfloor water request cannot be negative.');
   temperature(hour.meanIndoorAirC, 'mean indoor air');
@@ -460,9 +463,21 @@ export function calculateUnderfloorHydraulicHour(circuit: UnderfloorHydraulicCir
   const unheatedPipeLoss = lossModulation * circuit.feeder.unheatedLinearUWattsPerMK *
     circuit.feeder.unheatedLengthM * Math.max(0, meanWaterC - bufferAirC);
   const pumpElectricity = pumpModulation * circuit.groupPumpPowerW; // printed Eq878: Paux × 1h.
-  const generationFreshRequest = hour.emitterWaterRequest + heatedPipeLoss + unheatedPipeLoss;
+  const homes = hour.beside?.zone.homes ?? 1;
+  /** The circuits of all homes of the zone. */
+  const ofZone: ZoneCircuitHour = { askedWh: homes * (hour.emitterWaterRequest + heatedPipeLoss + unheatedPipeLoss), lossModulation, flowM3PerHour: homes * effectiveFlow,
+    nominalFlowM3PerHour: homes * circuit.nominalFlowM3PerHour, residualFlowM3PerHour: homes * (circuit.residualFlowM3PerHour ?? 0), departureC: departure, returnC };
+  const { intergroup } = circuit;
+  const ofBoth = hour.beside !== undefined && intergroup.kind === 'SHARED_PIPES' && intergroup.homes === hour.beside.zone.homesTogether
+    ? pipesOfTwoZonesHour(intergroup, ofZone, hour.beside, hour.outdoorAirC) : undefined;
+  // Eq. 918: behind one circuit, or equal ones, the water of the shared pipes is as warm as that of the circuit.
+  const sharedPipes = ofBoth ?? sharedHeatingPipesHour(intergroup, { lossModulation, effectiveFlowM3PerHour: effectiveFlow,
+    nominalFlowM3PerHour: circuit.nominalFlowM3PerHour, meanWaterC: celsius(meanWaterC), outdoorAirC: hour.outdoorAirC });
+  const { insideLossWh, outsideLossWh, pumpWh } = sharedPipes ?? { insideLossWh: 0, outsideLossWh: 0, pumpWh: 0 };
+  const generationFreshRequest = hour.emitterWaterRequest + heatedPipeLoss + unheatedPipeLoss + insideLossWh + outsideLossWh; // Eqs. 880 and 928
+  const recovered = heatedPipeLoss + .6 * .5 * pumpElectricity + RECOVERED_OF_SHARED_PIPES * (ofBoth?.warmingWh ?? insideLossWh);
   for (const [name, value] of Object.entries({ departure, returnC, meanWaterC, heatedPipeLoss,
-    unheatedPipeLoss, pumpElectricity, generationFreshRequest })) finite(value, name);
+    unheatedPipeLoss, pumpElectricity, pumpWh, generationFreshRequest })) finite(value, name);
   return { groupId: circuit.groupId, groupCircuitId: circuit.groupCircuitId,
     intergroupId: circuit.intergroupId, generationId: circuit.generationId,
     relaunch: hour.relaunch, operating: on, requiredFlowM3PerHour: requiredFlow,
@@ -471,16 +486,19 @@ export function calculateUnderfloorHydraulicHour(circuit: UnderfloorHydraulicCir
     meanWaterC: celsius(meanWaterC), bufferAirC: celsius(bufferAirC),
     emitterWaterRequest: hour.emitterWaterRequest, heatedPipeLoss: wattHours(heatedPipeLoss),
     unheatedPipeLoss: wattHours(unheatedPipeLoss), groupPumpElectricity: wattHours(pumpElectricity),
+    /** Of the circuits in the homes and of the shared pipes (Eq. 2505). */
+    distributionElectricity: wattHours(pumpElectricity + pumpWh), ...(sharedPipes === undefined ? {} : { sharedPipes: { insideLossWh, outsideLossWh, pumpWh } }),
+    ...(hour.beside === undefined ? {} : { ofZone }),
     /** ✅ Eq879: 50% of group-pump electricity is ambient heat before recovery attribution. */
     pumpAmbientHeat: wattHours(.5 * pumpElectricity),
     /** ✅ §11.1.3.1 Eq2358: 60% of Eq879 ambient pump heat is recovered. */
     recoveredPumpHeat: wattHours(.6 * .5 * pumpElectricity),
-    /** ✅ Eqs2356/2358/2364–2365: routed 50/50, and injected at h+1. */
+    /** ✅ Eqs2356/2358/2360/2364–2365: routed 50/50, and injected at h+1. */
     recoveredForNextHour: {
-      convective: wattHours(.5 * (heatedPipeLoss + .6 * .5 * pumpElectricity)),
-      radiative: wattHours(.5 * (heatedPipeLoss + .6 * .5 * pumpElectricity)),
+      convective: wattHours(.5 * recovered),
+      radiative: wattHours(.5 * recovered),
     },
     generationFreshRequest: wattHours(generationFreshRequest),
-    generationNetworkMeanC: celsius(meanWaterC),
+    generationNetworkMeanC: ofBoth?.meanWaterC ?? celsius(meanWaterC),
   };
 }

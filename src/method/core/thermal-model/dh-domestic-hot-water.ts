@@ -1,5 +1,6 @@
 /** REQ-053: secondary ECS recovery needed by the actual first Th-D family. */
 import { UsageType } from '../building/types.js';
+import type { HotWaterLoop } from './hot-water-loop.js';
 import type { ThermalGroup } from '../types.js';
 import { prepareDhMiEcsDemand, type DhMiEcsDemandEmitter } from './dh-ecs-demand.js';
 import { scenarioTime } from '../calendar/conventional-calendar.js';
@@ -20,7 +21,8 @@ export interface DhDomesticHotWaterInput {
   readonly identicalNetworks: number;
   readonly distributionTemperature: Celsius;
   readonly outsidePipe: 'NONE';
-  readonly primaryNetwork: 'NONE';
+  /** A loop of the building only behind a gas boiler that heats several homes (AMB-195 and AMB-218). */
+  readonly primaryNetwork: 'NONE' | HotWaterLoop;
   readonly storage: 'NONE';
   readonly greywaterRecovery: 'NONE';
   /** Positive nominal residential demand, full-share shower/thermostatic emitter. */

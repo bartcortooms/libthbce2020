@@ -1,3 +1,4 @@
+import type { ZoneOnPlant } from '../core/thermal-model/zones-on-one-plant.js';
 import { gasWaterHeaterHour, type GasWaterHeaterHour, type GasWaterHeaterResult } from './gas-water-heater-hour.js';
 import type { StandaloneGasDhHotWaterCheckpoint } from './standalone-gas-hot-water.js';
 import type { GroundSourceHour } from './ground-source-hour.js';
@@ -27,6 +28,8 @@ export interface ComfortRecording {
   readonly onHour?: (row: ComfortHour) => void;
   /** Signed heat flows of the selected hours. Startup trials never reach this hook. */
   readonly ledger?: ComfortLedgerRecording;
+  /** AMB-220: the boiler also serves another zone. */
+  readonly plant?: ZoneOnPlant;
 }
 
 export interface ComfortTemperatures {
