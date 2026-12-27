@@ -6,7 +6,7 @@ import type { ResidentialEquipment, ResidentialEvaluationWeather, ResidentialCom
 import type { ResidentialSharedGasRadiatorThCAnnualInput } from '../simulation/annual-thc.js';
 import type { ResidentialDhSharedGasRadiatorAnnualInput } from '../simulation/annual-dh.js';
 import { captureOwnData } from '../core/own-data.js';
-import { prepareSharedGasRadiatorHeating, requireSharedGasHeatingCheckpoint,
+import { equipmentOfBoiler, prepareSharedGasRadiatorHeating, requireSharedGasHeatingCheckpoint,
   SHARED_GAS_RADIATOR_TOPOLOGY, type SharedGasHeatingCheckpoint, type SharedGasRadiatorHeatingInstallation } from '../simulation/shared-gas-radiator-heating.js';
 import { resolveDhSingleHydronicRadiatorEmitter } from '../core/thermal-model/dh-heating-emission.js';
 import { wattHours } from '../utils/units.js';
@@ -52,8 +52,6 @@ export interface CompactSharedGasRadiatorInput extends Omit<CompactDirectJouleIn
     readonly pairedJouleHeating?: never;
   };
 }
-const gasEquipment: Omit<ResidentialEquipment, 'ventilation'> = { heating: 'GAS_CONDENSING', domesticHotWater: 'INSTANTANEOUS_GAS_BOILER',
-  cooling: 'NONE', ceilingFans: 'NONE' };
 function named(value: unknown): value is string { return typeof value === 'string' && value.trim().length > 0; }
 function nonnegative(value: unknown): value is number { return typeof value === 'number' && Number.isFinite(value) && value >= 0; }
 
@@ -129,7 +127,7 @@ export function authorCompactSharedGasRadiator(input: CompactSharedGasRadiatorIn
   if (heating?.kind !== 'DIRECT_JOULE_HEATING' || hotWater?.kind !== 'INSTANTANEOUS_JOULE_HOT_WATER' ||
       ventilation === undefined || !isVentilationComponent(ventilation)) return invalid('installation', 'Constructor must retain its native Joule heating, secondary network and ventilation.');
   // REQ-051/061: preserve the actual construction-owned ventilation and mode-specific supply history.
-  const selectedEquipment: ResidentialEquipment = { ...gasEquipment, ceilingFans: fan === undefined ? 'NONE' : 'CEILING_FAN',
+  const selectedEquipment: ResidentialEquipment = { ...equipmentOfBoiler(installation), ceilingFans: fan === undefined ? 'NONE' : 'CEILING_FAN',
     cooling: i.cooling === undefined ? 'NONE' : 'INDEPENDENT_COOLING_ONLY',
     ventilation: ventilationEquipment(ventilation) };
   const houseRequest = { ...request,
