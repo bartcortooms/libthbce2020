@@ -34,6 +34,17 @@ describe('groups with their own heaters in a study file', () => {
     for (const { value } of [both.cep, ...both.groups.map(({ cep }) => cep)]) near(value, whole.cep.value, 'Cep')
   }, 120000)
 
+  it('share the lifts of the zone, also when their flats differ in size', async () => {
+    // Three flats of 100 m² and two of 113 m²: their mean area is not a round number for a computer.
+    const larger = replaced(tied(2), /<(SHAB|V)>([\d.]+)</g, (_, name, value) => `<${name}>${1.13 * value}<`)
+    const lift = '<Ascenseur_Collection><Ascenseur><Index>1</Index><H>11.2</H><Netage>4</Netage><C>1</C><Q>630</Q><V>1</V><TechMac>1</TechMac><Cp>0.5</Cp><ScVeille>1</ScVeille></Ascenseur></Ascenseur_Collection>'
+    const zone = only(replaced(together(tied(3), larger), '</Batiment>', lift + '</Batiment>'))
+    expect(zone.energy.map(({ blockers }) => codes(blockers))).toEqual([[], []])
+    for (const { declaration } of zone.energy) expect(declaration.installation.house.thc.installedUses.lifts.zones).toEqual([expect.objectContaining({ numberOfDwellings: 5, averageDwellingArea: expect.closeTo(0.9 * 526 / 5, 10) })])
+    const { cep, groups } = await run(zone)
+    expect([cep, ...groups.map(group => group.cep)].map(({ status }) => status)).toEqual(['computed', 'computed', 'computed'])
+  }, 120000)
+
   it('take the date of the caller when the file has none', () => {
     const undated = file.replace(/<Date_depot_PC>.*?<\/Date_depot_PC>/s, '')
     expect(blockersOf(undated)).toEqual([['PERMIT_DATE'], ['PERMIT_DATE']])

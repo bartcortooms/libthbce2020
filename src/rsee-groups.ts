@@ -10,7 +10,7 @@ import { squareMeters } from './method/utils/units.js'
 import { energyBeside, permitOf, type EnergyPlace, type RseeEnergyImport, type RseeEnergyOptions } from './rsee-energy.js'
 import { Lines as EnergyLines } from './rsee-equipment.js'
 import { powerOf } from './rsee-heaters.js'
-import type { GroupsOptions } from './groups.js'
+import { meanHomeArea, type GroupsOptions } from './groups.js'
 import type { BioclimaticDeclaration } from './house.js'
 import type { XmlNode } from './rsee-xml.js'
 
@@ -126,6 +126,11 @@ const blocked = (envelope: RseeImport, code: 'HOMES_OF_GROUPS' | 'SHARED_GENERAT
   return { envelope, mapped: [], approximated: [], blockers: blockers.list() }
 }
 
+type Zone = BioclimaticDeclaration['building']['zones'][number]
+/** The zone with its mean flat, for its lifts, as `simulateGroups` counts it from the groups: the same to the last digit. */
+const withMeanOf = (groups: readonly RseeImport[], homes: readonly number[], zone: Zone): Zone =>
+  zone.dwellingInfo ? { ...zone, dwellingInfo: { ...zone.dwellingInfo, averageDwellingArea: meanHomeArea(groups.map(({ declaration }) => declaration), homes) } } : zone
+
 /** What Cep of several groups does not have yet. */
 function groupBlockers(records: Records, zones: number, flats: boolean, partly: boolean, sharing: Sharing | undefined): RseeEnergyImport['blockers'] {
   const blockers = new EnergyLines()
@@ -146,9 +151,10 @@ export function importRseeGroups(xml: string, { permitDepositDate, ...options }:
     const whole = envelopeOf(envelope, z, ledger.text(zone, 'Index')), declared = whole.declaration.building.zones[0]!, members = groupsOf(ledger, zone)
     const homes = members.length === 1 ? [declared.dwellingInfo!.numberOfDwellings] : homesOfGroups(records, zone, flats), [air] = [whole.declaration.bbio.sharedZoneBbio ?? []].flat()
     const places = members.map(group => everywhere.find(item => item.group === group)!), shared = sharedByGroups(input, places, records, envelope.declaration.id, sum(homes ?? []))
-    const zonesByIndex = new Map(nodes.map((item, i) => [records.number(item, 'Index') ?? i + 1, envelope.declaration.building.zones[i]!])) as unknown as EnergyPlace['zones']
-    const energy = members.map((_, place): RseeEnergyImport => {
-      const own = members.length === 1 ? whole : envelopeOfGroup(whole, z, place, homes?.[place] ?? 1), without = (summer: RseeSummerImport) => ({ summer, mapped: [], approximated: [], blockers: summer.blockers })
+    const alone = members.map((_, place) => members.length === 1 ? whole : envelopeOfGroup(whole, z, place, homes?.[place] ?? 1))
+    const zonesByIndex = new Map(nodes.map((item, i) => [records.number(item, 'Index') ?? i + 1, i === z && homes ? withMeanOf(alone, homes, envelope.declaration.building.zones[i]!) : envelope.declaration.building.zones[i]!])) as unknown as EnergyPlace['zones']
+    const energy = alone.map((own, place): RseeEnergyImport => {
+      const without = (summer: RseeSummerImport) => ({ summer, mapped: [], approximated: [], blockers: summer.blockers })
       if (!homes) return without(blocked(own, 'HOMES_OF_GROUPS'))
       const { elsewhere, ...found } = placeOf(input, everywhere, places[place]!, records)
       if (elsewhere) return without(blocked(own, 'SHARED_GENERATION_ELSEWHERE'))
