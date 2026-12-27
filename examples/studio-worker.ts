@@ -56,7 +56,7 @@ const assume = (study: ReturnType<typeof prepare>, fig: 'bbio' | 'dh' | undefine
   fig === 'bbio'
     ? withBbioProfile(study, 'hypotheses:air-between-storeys')
     : fig === 'dh'
-      ? withComfortProfile(study, 'hypotheses:opaque-sun+bridge-sun')
+      ? withComfortProfile(study, 'hypotheses:opaque-sun+bridge-sun+windows')
       : study
 
 type Made = Pick<Run, 'shell' | 'report' | 'curves' | 'parts'>
