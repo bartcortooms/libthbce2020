@@ -91,7 +91,7 @@ for (const { dh, hours } of groups) {
 }
 ```
 
-The example has two attached houses. The first extracts 180 m³/h and the second, which is lighter and has more sun, 60. Alone they have 1682 and 3146 °C·h. Together the first takes in warm air of the second and has 1754. The second draws more air from outside and has 3030.
+The example has two attached houses. The first extracts 180 m³/h and the second, which is lighter and has more sun, 60. Alone they have 1685 and 3156 °C·h. Together the first takes in warm air of the second and has 1758. The second draws more air from outside and has 3039.
 
 - **A study of a group is not a building of its own.** Its Bbio and Cep mean nothing. Take the Bbio from a study of the whole envelope with all its groups. Cep is not calculated for such homes.
 - What the zone has once must be the same in each study: its id, height, permeability, setpoints, exposure to wind and permit date.
