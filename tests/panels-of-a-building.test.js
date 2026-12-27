@@ -78,7 +78,8 @@ describe('the solar panels of a building in two zones', () => {
   it('give flats that are alike what they have in one zone, also with a boiler in each', async () => {
     const one = await year(withPanels(flats(5), 10, 5))
     const alike = await both(zonesOnOneBoiler(house(), { change: (_boiler, _i, study) => withPanels(study, 10, 5) }), { settle: 'HOURS' })
-    near(alike.cep.value, one.cep.value, 'one boiler', 1e-7)
+    // Windows make differences of rounding grow in spring and autumn (AMB-217), as for two zones without panels.
+    near(alike.cep.value, one.cep.value, 'one boiler', 1e-5)
     // A boiler in each flat, and nothing in common but the panels.
     const apart = zonesOnOneBoiler(house(), { change: (boiler, i, study) => {
       delete boiler.installation.homes
