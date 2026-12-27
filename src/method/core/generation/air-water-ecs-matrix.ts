@@ -5,6 +5,7 @@
  * machine keeps its own part-load and idle arithmetic.
  */
 import { type Celsius, type Watts, watts } from '../../utils/units.js';
+import { completeMeasuredCop, type MatrixSpecBase } from './heating-thermodynamic-matrix.js';
 import type { MeasuredPerformanceStatus, PerformanceCellProvenance } from './air-water-heat-pump.js';
 
 /** ✅ Annexe III §8.23.3.4.1.1 Figure 126: ECS air/water grid. */
@@ -71,6 +72,23 @@ export interface AirWaterHeatPumpEcsMeasuredPivotProduct extends Pick<AirWaterHe
     readonly copPivot: number; readonly absorbedPowerPivotW: Watts;
   };
 }
+/**
+ * §8.23.3.4.1.1, Tableau 177 (p. 782): several measured points, in the order in which the table lets them be entered: water at
+ * 45, 35, 25, 55, 15, 65 and 5 °C and air at 7, 2, 20, −7 and 35 °C. The rest follows from Tableaux 178 and 179.
+ */
+export interface AirWaterHeatPumpEcsMeasuredCellsProduct extends Pick<AirWaterHeatPumpEcsProduct,
+  'kind' | 'service' | 'limits'> {
+  readonly performance: {
+    readonly kind: 'MEASURED_CELLS';
+    /** Both lists rise. */
+    readonly airTemperaturesC: readonly Celsius[];
+    readonly downstreamWaterTemperaturesC: readonly Celsius[];
+    /** Rows are water, columns outdoor air. */
+    readonly cop: readonly (readonly number[])[];
+    readonly absorbedPowerW: readonly (readonly Watts[])[];
+    readonly performanceStatus: readonly (readonly MeasuredPerformanceStatus[])[];
+  };
+}
 export type AirWaterHeatPumpEcsInput = AirWaterHeatPumpEcsProduct | AirWaterHeatPumpEcsConventionalProduct;
 /**
  * A machine that takes its heat from the extracted ventilation air (Annexe III Fig. 127, p. 784). The pivot is measured with
@@ -85,6 +103,10 @@ export interface ExtractedAirWaterEcsProduct {
 }
 type EcsPivot = AirWaterHeatPumpEcsConventionalProduct['performance'] | AirWaterHeatPumpEcsMeasuredPivotProduct['performance'];
 
+/** ✅ Rows 5…65 °C of the water, the same for outdoor and extracted air (Tables 178–179 and 181–182). */
+const COP_BY_WATER: readonly number[] = [1.8, 1.6, 1.4, 1.2, 1, .8, .6];
+const POWER_BY_WATER: readonly number[] = [1.40, 1.30, 1.20, 1.10, 1, .90, .80];
+
 /** What turns one measured pair into a whole table. Only the columns of the source differ between the two sorts of air. */
 interface PivotTable {
   readonly pivotColumn: number;
@@ -97,13 +119,19 @@ interface PivotTable {
 /** ✅ §8.23.3.4.1, Tables 178 and 179. */
 const OUTDOOR_AIR_TABLE: PivotTable = { pivotColumn: ECS_PIVOT_COLUMN, maximumCop: 2.7, defaultCop: 2.16,
   copBySource: [.50, .80, 1, 1.25, 1.50], powerBySource: [.86, .95, 1, 1.13, 1.28] };
+/** ✅ Figure 126 and Tableau 177 (p. 782): the rows and columns that may be entered, by their number. */
+const OUTDOOR_AIR_CELLS = (label: string): MatrixSpecBase => ({ label, figure: 'Figure 126',
+  downstreamAxisKey: 'downstreamWaterTemperaturesC', upstreamAxisKey: 'airTemperaturesC', downstreamC: ECS_WATER_C, upstreamC: ECS_AIR_C,
+  pivotRow: ECS_PIVOT_ROW, pivotColumn: ECS_PIVOT_COLUMN, valUtilMax: OUTDOOR_AIR_TABLE.maximumCop,
+  selections: { downstream: [[4], [3, 4], [2, 3, 4], [2, 3, 4, 5], [1, 2, 3, 4, 5], [1, 2, 3, 4, 5, 6], [0, 1, 2, 3, 4, 5, 6]],
+    upstream: [[2], [1, 2], [1, 2, 3], [0, 1, 2, 3], [0, 1, 2, 3, 4]] } });
 /** ✅ §8.23.3.4.1, Tables 180 to 182 (p. 785). */
 const EXTRACTED_AIR_TABLE: PivotTable = { pivotColumn: ECS_EXTRACTED_AIR_PIVOT_COLUMN, maximumCop: 3.2, defaultCop: 2.56,
   copBySource: [.7, .8, .9, 1, 1.1, 1.2], powerBySource: [.85, .90, .95, 1, 1.05, 1.10] };
 export interface PreparedAirWaterHeatPumpEcsProduct extends Omit<AirWaterHeatPumpEcsProduct, 'performanceStatus' | 'kind'> {
   readonly kind: AirWaterHeatPumpEcsProduct['kind'] | 'GROUND_SOURCE_WATER_ECS';
   readonly cellProvenance: readonly (readonly PerformanceCellProvenance[])[];
-  readonly inputPerformanceKind: 'FULL_MEASURED' | 'SOURCE_DEFAULT_COP' | 'DECLARED_COP' | 'MEASURED_PIVOT';
+  readonly inputPerformanceKind: 'FULL_MEASURED' | 'SOURCE_DEFAULT_COP' | 'DECLARED_COP' | 'MEASURED_PIVOT' | 'MEASURED_CELLS';
 }
 export interface PreparedEcsMatrix {
   readonly cop: readonly (readonly number[])[];
@@ -157,15 +185,12 @@ function tableOfPivot(pivot: EcsPivot, table: PivotTable, label: string, admitMe
   const pivotCop = pivot.kind === 'SOURCE_DEFAULT_COP' ? table.defaultCop
     : pivot.kind === 'DECLARED_COP' ? Math.min(.8 * pivot.declaredCopPivot, table.maximumCop)
       : pivot.copPivot * (pivot.status === 'JUSTIFIED' ? 0.9 : 1);
-  // ✅ Rows 5…65 °C of the water, the same for outdoor and extracted air (Tables 178–179 and 181–182).
-  const copWater = [1.8, 1.6, 1.4, 1.2, 1, .8, .6];
-  const powerWater = [1.40, 1.30, 1.20, 1.10, 1, .90, .80];
-  const usefulEcsCop = copWater.map(water => table.copBySource.map(air => pivotCop * water * air));
+  const usefulEcsCop = COP_BY_WATER.map(water => table.copBySource.map(air => pivotCop * water * air));
   // The measured power at the pivot is used « sans modification ».
-  const absorbedPowerW = powerWater.map(water => table.powerBySource.map(air => watts(pivot.absorbedPowerPivotW * water * air)));
+  const absorbedPowerW = POWER_BY_WATER.map(water => table.powerBySource.map(air => watts(pivot.absorbedPowerPivotW * water * air)));
   const pivotProvenance: PerformanceCellProvenance = pivot.kind === 'SOURCE_DEFAULT_COP' ? 'SOURCE_DEFAULT_PIVOT'
     : pivot.kind === 'DECLARED_COP' ? 'DECLARED_PIVOT' : pivot.status;
-  const cellProvenance = copWater.map((_, i) => table.copBySource.map((__, j) =>
+  const cellProvenance = COP_BY_WATER.map((_, i) => table.copBySource.map((__, j) =>
     i === ECS_PIVOT_ROW && j === table.pivotColumn ? pivotProvenance : 'SOURCE_DERIVED' as const));
   return { cop: usefulEcsCop, usefulEcsCop, absorbedPowerW, cellProvenance, inputPerformanceKind: pivot.kind };
 }
@@ -179,6 +204,12 @@ function requireLimits(limits: EcsOperatingLimits, label: string): EcsOperatingL
     finite(label, 'ecs.limits.maximumDownstreamWaterC', limits.maximumDownstreamWaterC, -50, 100);
   }
   return limits;
+}
+
+function refuseSecondTable(ecs: object, label: string): void {
+  for (const key of ['airTemperaturesC', 'downstreamWaterTemperaturesC', 'cop', 'absorbedPowerW', 'performanceStatus']) {
+    if (Object.hasOwn(ecs, key)) throw new Error(`${label} ECS performance conflicts with measured ${key} beside it.`);
+  }
 }
 
 /** AMB-171. The table of a machine on extracted air. The method gives it from one pair, and no whole measured table is read here. */
@@ -201,12 +232,7 @@ export function prepareAirWaterEcsMatrix(
   let cellProvenance: readonly (readonly PerformanceCellProvenance[])[];
   let inputPerformanceKind: PreparedEcsMatrix['inputPerformanceKind'];
   if ('performance' in ecs) {
-    for (const key of ['airTemperaturesC', 'downstreamWaterTemperaturesC', 'cop',
-      'absorbedPowerW', 'performanceStatus'] as const) {
-      if (Object.hasOwn(ecs, key)) {
-        throw new Error(`${label} conventional ECS performance conflicts with measured ${key}.`);
-      }
-    }
+    refuseSecondTable(ecs, label);
     ({ cop, absorbedPowerW, usefulEcsCop, cellProvenance, inputPerformanceKind } =
       tableOfPivot(ecs.performance, OUTDOOR_AIR_TABLE, label, options.admitMeasuredPivot));
   } else {
@@ -232,6 +258,17 @@ export function prepareAirWaterEcsMatrix(
   }
   const limits = requireLimits(ecs.limits, label);
   return { cop, absorbedPowerW, usefulEcsCop, cellProvenance, inputPerformanceKind, limits };
+}
+
+/**
+ * ✅ §8.23.3.4.1.2–.3 (pp. 782–783): a justified COP counts for 90 %. Eq. 1256 completes the column of 7 °C from the pivot, and
+ * Eq. 1257 each row from its own value in that column. A measured value stays.
+ */
+export function completeAirWaterEcsMatrix(ecs: AirWaterHeatPumpEcsMeasuredCellsProduct, label: string): PreparedEcsMatrix {
+  refuseSecondTable(ecs, label);
+  const { usefulCop, absorbedPowerW, cellProvenance } = completeMeasuredCop(OUTDOOR_AIR_CELLS(`${label} ecs`), ecs.performance, {
+    copDownstream: COP_BY_WATER, copUpstream: OUTDOOR_AIR_TABLE.copBySource, powerDownstream: POWER_BY_WATER, powerUpstream: OUTDOOR_AIR_TABLE.powerBySource });
+  return { cop: usefulCop, usefulEcsCop: usefulCop, absorbedPowerW, cellProvenance, inputPerformanceKind: 'MEASURED_CELLS', limits: requireLimits(ecs.limits, label) };
 }
 
 function bracket(value: number, points: readonly number[]): readonly [number, number, number] {

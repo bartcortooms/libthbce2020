@@ -30,12 +30,12 @@ export function validatePumpMode(raw: unknown, path: string, mode: 'heating' | '
   if (hasPerformance) {
     const performance = product.performance;
     const kind = isRecord(performance) ? performance.kind : undefined;
-    need(['SOURCE_DEFAULT_COP', 'DECLARED_COP', heating ? 'SOURCE_COMPLETE_MEASURED_HEATING' : 'MEASURED_PIVOT']
+    need(['SOURCE_DEFAULT_COP', 'DECLARED_COP', ...(heating ? ['SOURCE_COMPLETE_MEASURED_HEATING'] : ['MEASURED_PIVOT', 'MEASURED_CELLS'])]
       .includes(kind as string), `${path}.performance.kind`, 'Select an admitted explicit performance-data branch.');
     const keys = heating && kind === 'SOURCE_COMPLETE_MEASURED_HEATING'
       ? ['kind', 'downstreamSelectionCount', 'upstreamSelectionCount', ...grid, 'nominalHeatingPowerAt7W', 'measurementProvenance']
       : !heating && kind === 'MEASURED_PIVOT' ? ['kind', 'status', 'copPivot', 'absorbedPowerPivotW']
-        : ['kind', 'absorbedPowerPivotW', ...(heating ? ['nominalHeatingPowerAt7W'] : []),
+        : !heating && kind === 'MEASURED_CELLS' ? ['kind', ...grid] : ['kind', 'absorbedPowerPivotW', ...(heating ? ['nominalHeatingPowerAt7W'] : []),
           ...(kind === 'DECLARED_COP' ? ['declaredCopPivot'] : [])];
     closed(performance, `${path}.performance`, keys);
     if (heating && kind === 'SOURCE_COMPLETE_MEASURED_HEATING' && isRecord(performance))

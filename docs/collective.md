@@ -186,6 +186,23 @@ The pipes and the loop have the same fields as [with a boiler](#one-boiler-for-t
 
 It can also serve [two zones](#for-two-zones), as a boiler does. Describe the heat pump, its tanks and its electric backup in the same words in both studies, with the flats of both zones as `system.homes`.
 
+### Several measured points
+
+Tests of a machine often give hot water at more than one temperature. The `ecs` part of a heat pump takes such points, also for one house:
+
+```js
+system.heatPump.ecs.performance = {
+  kind: 'MEASURED_CELLS',
+  airTemperaturesC: [2, 7], // columns, outdoor air
+  downstreamWaterTemperaturesC: [35, 45], // rows, water
+  cop: [[3, 4], [2.5, 3]],
+  absorbedPowerW: [[1000, 1100], [1200, 1300]],
+  performanceStatus: [['CERTIFIED', 'CERTIFIED'], ['CERTIFIED', 'JUSTIFIED']]
+}
+```
+
+The method sets which temperatures come next (Annexe III, Tableau 177, p. 782): water at 45, 35, 25, 55, 15, 65 and 5 °C, and air at 7, 2, 20, −7 and 35 °C. Both lists are written from cold to warm. The other points follow from the measured ones (Eqs. 1256 and 1257, p. 783). These numbers are invented.
+
 ### With a gas boiler behind it
 
 A gas boiler can give what the heat pump cannot, for the tank and for the rooms. The tank names it as its second heater, and `system.boilerBackup` describes it. This works for a house too.
