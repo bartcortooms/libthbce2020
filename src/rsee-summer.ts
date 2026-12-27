@@ -8,7 +8,7 @@ import { importRsee, readStudy, groupsOf, zonesOf, type RseeImport, type RseeImp
 import { Ledger } from './rsee-account.js'
 import { NoteLines, Records } from './rsee-records.js'
 import { alike, wholeFloor } from './rsee-row.js'
-import { leakageClasses, meanExtract, overrunOf, steady, usualPeakHours, type Extract } from './rsee-ventilation.js'
+import { leakageClasses, lineOfAll, meanExtract, overrunOf, steady, usualPeakHours, type Extract } from './rsee-ventilation.js'
 import { boilerForSummer, boilerOf, boilerValues } from './rsee-boiler.js'
 import { generationsOf } from './rsee-equipment.js'
 import { fansOf, placed } from './rsee-fans.js'
@@ -60,7 +60,7 @@ const wording = {
   ANNUAL_INERTIA_CODE: 'The file has a code for the annual inertia that Annexe III §5.21.3.3 (p. 313) does not know. It enters the same capacity as for the sequential inertia, so the default, which takes that one, and the entered value give the same (AMB-209).',
   SEQUENTIAL_AREA: 'The file gives a class of sequential inertia with another exchange area than the Th-Bat rules have for that class (Tableaux 89 and 110). In those rules the class decides the area, so that one is used and not the number in the file (AMB-099).',
   LEAKAGE_CLASS: 'The leakage class of the ducts is read in the order of Annexe III Tableau 59: 0 to 3 for A, B, C and the default. The file does not document its codes.',
-  OVERRUN_LINE: 'The outlets have no evaluation of their own. The code of the overrun coefficient is read in the order of Annexe III Tableau 58: 0 for the default, 1.30, and 1 for certified self-regulating outlets, 1.15 (AMB-198). The file does not document its codes.',
+  OVERRUN_LINE: 'Outlets without an evaluation of their own. When others have one, each outlet keeps its own coefficient, weighed by its airflow. The code of the overrun coefficient is read in the order of Annexe III Tableau 58: 0 for the default, 1.30, and 1 for certified self-regulating outlets, 1.15 (AMB-198). The file does not document its codes.',
   PEAK_DURATION: 'The time spent at the high airflow is not in the file. It is 14 h a week, the default of Annexe III Tableau 57.',
   CEILING_FAN_CODES: 'The control of the ceiling fans and the status of their airflow and power are codes that the file does not document. They are read from 0 up in the order of Annexe III §8.32: 0 is worked by hand, and 0 to 2 are certified, justified and declared values. The rooms with fans are taken as high as the group on average (AMB-229).',
   SHUTTER_SOLAR_FACTORS: 'The file has one set of solar factors for a bay with its shutter closed. It is used for winter and for summer conditions.',
@@ -78,7 +78,7 @@ const wording = {
   VENTILATION_SYSTEM: 'Ventilation which is not one mechanical extract system: double flow, natural or hybrid ventilation, window aeration, night overventilation or a ground heat exchanger.',
   VENTILATION_UNITS: 'Several ventilation units or outlets in one home. The evaluation of a humidity-controlled system does not say how to add another (AMB-155).',
   VENTILATION_VALUES: 'Ventilation airflows, fan powers or ducts which are missing or contradict each other.',
-  OVERRUN_CODE: 'The overrun coefficient of the ventilation is missing or contradicts its code, or the outlets of the homes stand in different lines of Annexe III Tableau 58.',
+  OVERRUN_CODE: 'The overrun coefficient of the ventilation is missing or contradicts its code, or default and certified self-regulating outlets of Annexe III Tableau 58 stand together without any that has an evaluation.',
   AIR_INLET_TYPE: 'Air inlets that are neither fixed nor self-regulating, whose values are missing or give a flow that falls with the pressure, or several that differ in more than their modules.',
   INERTIA_VALUES: 'Sequential or annual inertia which is missing, stores heat through an exchange area of zero, or has a code that Annexe III §5.21.3.3 does not know beside another capacity than the sequential one.',
   HOT_WATER_SYSTEM: 'Hot water which does not come from heat-pump tanks in the heated volume, alone or with an electric element, each with its own taps, or from tanks behind a hot-water loop, or from one gas condensing boiler there which also heats the home and has no tank.',
@@ -158,8 +158,9 @@ function extractOf(reading: Reading) {
   if (!circuits) return undefined
   const { mouths, systems } = circuits, [mouth] = mouths, [system] = systems
   const simple = systems.length === 1 && (mouths.length === 1 || (mouths.length === homes && alike(mouths)))
-  const overruns = mouths.map(item => overrunOf(records, item)), line = overruns[0]?.line
-  if (overruns.some(item => item === undefined || item.line !== line)) {
+  const overruns = mouths.map(item => overrunOf(records, item)), line = lineOfAll(overruns)
+  const printed = overruns.filter(item => item && item.line !== 'EVALUATION').length
+  if (!line) {
     blockers.add('OVERRUN_CODE')
     if (!simple) return undefined
   }
@@ -168,8 +169,8 @@ function extractOf(reading: Reading) {
   if (!simple) reading.approximated.add('VENTILATION_OF_MEAN_HOME', Math.max(mouths.length, systems.length))
   const varies = systems.some(item => records.amount(item, 'Pvent_base_rep') !== records.amount(item, 'Pvent_pointe_rep')) || mouths.some(item => records.amount(item, 'Qv_rep_base') !== records.amount(item, 'Qv_rep_pointe'))
   if (!extract.declaredHours && varies) reading.approximated.add('PEAK_DURATION')
+  if (printed) reading.approximated.add('OVERRUN_LINE', printed)
   if (line === undefined || line === 'EVALUATION') return { ...extract, line: 'EVALUATION' as const }
-  reading.approximated.add('OVERRUN_LINE', mouths.length)
   return { ...steady(extract), line }
 }
 

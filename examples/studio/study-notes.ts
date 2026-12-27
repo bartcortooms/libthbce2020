@@ -119,7 +119,7 @@ const read: Partial<Record<Code, string>> = {
   LEAKAGE_CLASS:
     'La classe d’étanchéité des conduits est lue dans l’ordre du tableau 59 de l’annexe III : 0 à 3 pour A, B, C et le défaut. Le fichier n’explique pas ses codes.',
   OVERRUN_LINE:
-    'Les bouches n’ont pas d’évaluation propre. Le code du coefficient de dépassement est lu dans l’ordre du tableau 58 de l’annexe III : 0 pour le défaut, 1,30, et 1 pour des bouches autoréglables certifiées, 1,15. Le fichier n’explique pas ses codes.',
+    'Des bouches n’ont pas d’évaluation propre. Si d’autres en ont une, chaque bouche garde son coefficient, pondéré par son débit. Le code du coefficient de dépassement est lu dans l’ordre du tableau 58 de l’annexe III : 0 pour le défaut, 1,30, et 1 pour des bouches autoréglables certifiées, 1,15. Le fichier n’explique pas ses codes.',
   PEAK_DURATION:
     'La durée du grand débit de ventilation n’est pas dans le fichier. Elle est de 14 h par semaine, le défaut du tableau 57 de l’annexe III.',
   CEILING_FAN_CODES:
@@ -621,8 +621,8 @@ const why: Partial<Record<Code, () => Line>> = {
   OVERRUN_CODE: () => [
     L('le dépassement du débit de ventilation', 'the excess of the ventilation airflow'),
     L(
-      'Le coefficient de dépassement de la ventilation est absent ou contredit son code, ou il n’est pas de même nature dans tous les logements.',
-      'The overrun coefficient of the ventilation is missing or contradicts its code, or it is not of the same kind in all homes.'
+      'Le coefficient de dépassement de la ventilation est absent ou contredit son code, ou des bouches par défaut et des bouches autoréglables certifiées sont mêlées sans aucune bouche évaluée.',
+      'The overrun coefficient of the ventilation is missing or contradicts its code, or default and certified self-regulating outlets stand together without any outlet that has an evaluation.'
     )
   ],
   AIR_INLET_TYPE: () => [

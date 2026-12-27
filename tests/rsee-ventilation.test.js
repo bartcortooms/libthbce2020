@@ -158,7 +158,7 @@ describe('homes with different ventilation units', () => {
     expect(blockersOf(ventilated(study(2), [outletOf(unitA, 1), outletOf(unitB, 2, 1)], fans))).toEqual(['VENTILATION_VALUES'])
     expect(blockersOf(ventilated(study(2), [outletOf(unitA, 1), outletOf({ ...unitB, peak: 80 }, 2)], fans))).toEqual(['VENTILATION_VALUES'])
     expect(blockersOf(ventilated(study(2), [outletOf(unitA, 1), outletOf(unitB, 2, 2, { Cdep: 1 })], fans))).toEqual(['OVERRUN_CODE'])
-    expect(blockersOf(ventilated(study(2), [outletOf(unitA, 1), outletOf(unitB, 2, 2, { Cdep: 1, Cdep_Value: 0 })], fans))).toEqual(['OVERRUN_CODE'])
+    expect(blockersOf(ventilated(study(2), [outletOf(unitA, 1), outletOf(unitB, 2, 2, { Cdep: 3 })], fans))).toEqual(['OVERRUN_CODE'])
   })
 })
 
@@ -181,6 +181,19 @@ describe('outlets without an evaluation (AMB-198)', () => {
     const { approximated, declaration: study } = importRseeSummer(outlets(code, 0))
     expect(codes(approximated)).toContain('OVERRUN_LINE')
     expect(study.scenario.equipment.ventilation).toBe('FIXED_SINGLE_FLOW')
+  })
+
+  it('keep their own coefficient beside outlets with one (Table 58, by outlet)', async () => {
+    const pair = (first, second) => ventilated(study(2), [outletOf(unitA, 1, 1, first), outletOf(unitB, 2, 2, second)], [fanOf(unitA, 1), fanOf(unitB, 2)])
+    const mixed = pair({ Cdep: 2, Cdep_Value: 1.1 }, { Cdep: 1, Cdep_Value: 0 }), report = importRseeSummer(mixed)
+    expect(codes(report.blockers)).toEqual([])
+    expect(report.approximated.find(({ code }) => code === 'OVERRUN_LINE').count).toBe(1)
+    const flows = [unitA, unitB].map(({ base, peak, hours }) => (peak * (hours || 14) + base * (168 - (hours || 14))) / 168)
+    const { kind, system: { extract: { assessment } } } = component(report.declaration, 'ventilation')
+    expect(kind).toBe('ASSESSED_HYGRO_SINGLE_FLOW_VENTILATION')
+    expect(assessment.equivalentFlow * assessment.overrunFactor).toBeCloseTo((1.1 * flows[0] + 1.15 * flows[1]) / 2, 9)
+    // Two printed lines have no evaluation that the mean could be declared with.
+    expect(codes(importRseeSummer(pair({ Cdep: 0, Cdep_Value: 0 }, { Cdep: 1, Cdep_Value: 0 })).blockers)).toEqual(['OVERRUN_CODE'])
   })
 
   it('leave code 2 without a coefficient refused', () => expect(codes(importRseeSummer(outlets(2, 0)).blockers)).toEqual(['OVERRUN_CODE']))

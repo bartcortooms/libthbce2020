@@ -27,6 +27,17 @@ export function overrunOf(records: Records, mouth: XmlNode): { readonly line: Ov
   return !written || written === printedOverrun[line] ? { line, factor: printedOverrun[line] } : undefined
 }
 
+/**
+ * The line of all outlets together. Each outlet has its own coefficient (AMB-198), so outlets with and without an evaluation may stand together: `meanExtract`
+ * weighs the coefficients by flow, and the mean outlet has a coefficient of its own as one with an evaluation does. A mix of the two printed lines alone has no
+ * evaluation to declare, so it is undefined, as a missing or contradicting coefficient is.
+ */
+export function lineOfAll(overruns: readonly ReturnType<typeof overrunOf>[]): OverrunLine | undefined {
+  if (overruns.includes(undefined)) return undefined
+  const lines = new Set(overruns.map(item => item!.line)), [first] = lines
+  return lines.size === 1 ? first : lines.has('EVALUATION') ? 'EVALUATION' : undefined
+}
+
 export interface Extract {
   readonly base: number, readonly peak: number, readonly overrun: number, readonly peakHoursPerWeek: number, readonly declaredHours: boolean
   readonly leakageClass: typeof leakageClasses[number], readonly ducts: object
