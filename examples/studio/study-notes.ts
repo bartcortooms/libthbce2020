@@ -93,7 +93,7 @@ const read: Partial<Record<Code, string>> = {
   CONDENSER:
     'Le fichier ne décrit pas l’échange entre la pompe à chaleur et l’eau du ballon. Il a la valeur conventionnelle d’un chauffe-eau.',
   EXTRACTED_AIR_SHARED:
-    'Chaque chauffe-eau sur air extrait reçoit une part égale de l’air de son caisson de ventilation. La méthode ne prévoit ce partage que pour des machines identiques (annexe III, éq. 1453) : le Cep est ici moins certain.',
+    'Plusieurs chauffe-eau prennent leur chaleur dans l’air d’un même caisson de ventilation. Chacun est calculé avec tout l’air de ce caisson, comme l’équation est écrite (annexe III, éq. 1453). Le même air peut donc donner sa chaleur plusieurs fois : le Cep peut être un peu trop favorable.',
   EXTRACTED_AIR_PATH:
     'La température la plus basse de l’air extrait après le chauffe-eau est reprise telle quelle, même à 0 °C. Des conduits pour lesquels le fichier ne nomme pas de local non chauffé passent dehors.',
   VENTILATION_OF_MEAN_HOME:
@@ -101,9 +101,7 @@ const read: Partial<Record<Code, string>> = {
   ANNUAL_INERTIA_CODE:
     'Le fichier a pour l’inertie annuelle un code que l’annexe III (p. 313) ne connaît pas. Sa capacité est celle de l’inertie séquentielle, que le défaut reprend aussi : les deux lectures donnent la même valeur.',
   SEQUENTIAL_AREA:
-    'Le fichier donne une classe d’inertie séquentielle avec une autre surface d’échange que celle des règles Th-Bat (tableaux 89 et 110). Nous prenons la surface du fichier.',
-  SEQUENTIAL_STORAGE_IDLE:
-    'Le fichier donne une classe d’inertie séquentielle avec une autre surface d’échange que celle des règles Th-Bat (tableaux 89 et 110). Nous prenons la surface du fichier. Elle est égale à celle de l’inertie quotidienne : le stockage de chaleur en plus de cette classe n’a alors aucun effet (annexe III, note sous l’éq. 329). Avec la surface des règles il en aurait un, et le DH serait en général plus bas.',
+    'Le fichier donne une classe d’inertie séquentielle avec une autre surface d’échange que celle des règles Th-Bat (tableaux 89 et 110). Dans ces règles, la classe détermine la surface : nous prenons celle-ci, et non celle du fichier.',
   LEAKAGE_CLASS:
     'La classe d’étanchéité des conduits est lue dans l’ordre du tableau 59 de l’annexe III : 0 à 3 pour A, B, C et le défaut. Le fichier n’explique pas ses codes.',
   OVERRUN_LINE:
@@ -285,10 +283,10 @@ const lines: Record<string, ((study: OpenedStudy) => Line) | undefined> = {
     L('valeur conventionnelle d’un chauffe-eau', 'conventional value of a water heater')
   ],
   EXTRACTED_AIR_SHARED: () => [
-    L('Partage de l’air extrait', 'Division of the extracted air'),
+    L('Air extrait pour plusieurs chauffe-eau', 'Extracted air for several water heaters'),
     L(
-      'une part égale pour chaque chauffe-eau, le Cep est moins certain',
-      'an equal part for each water heater, Cep is less certain'
+      'tout l’air du caisson pour chacun, le Cep peut être un peu trop favorable',
+      'all the air of the unit for each, Cep may be a little too favourable'
     )
   ],
   EXTRACTED_AIR_PATH: () => [
@@ -308,11 +306,7 @@ const lines: Record<string, ((study: OpenedStudy) => Line) | undefined> = {
   ],
   SEQUENTIAL_AREA: () => [
     L('Inertie séquentielle', 'Sequential inertia'),
-    L('surface d’échange du fichier, autre que celle de sa classe', 'exchange area of the file, not that of its class')
-  ],
-  SEQUENTIAL_STORAGE_IDLE: () => [
-    L('Inertie séquentielle', 'Sequential inertia'),
-    L('sans effet, avec la surface d’échange du fichier', 'without effect, with the exchange area of the file')
+    L('surface d’échange de sa classe, et non celle du fichier', 'exchange area of its class, not that of the file')
   ],
   LEAKAGE_CLASS: () => [
     L('Étanchéité des conduits de ventilation', 'Airtightness of the ventilation ducts'),

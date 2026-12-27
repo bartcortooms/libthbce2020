@@ -218,7 +218,7 @@ if (declaration) {
 | Hours at the high airflow | 14 a week, the default of Tableau 57, when the file gives none |
 | Leakage class of the ducts | Read in the order of Tableau 59: 0 to 3 for A, B, C and the default. The file does not document its codes |
 | Air inlets | Fixed or self-regulating ([AMB-200](choices-comfort.md)). Kept: the modules are added together |
-| Sequential and annual inertia | Kept. An annual exchange area of zero is accepted when the annual class adds no capacity (Eqs. 316 and 332). An unknown code 2 for the annual inertia is accepted when it cannot matter ([AMB-209](choices-envelope.md)). A sequential class may come with another exchange area than the Th-Bat rules give it (Tableaux 89 and 110). The area is then used as written, and `SEQUENTIAL_AREA` says that DH is less certain. When that area equals the daily one, the extra storage of the class does nothing, and the note is `SEQUENTIAL_STORAGE_IDLE` |
+| Sequential and annual inertia | Kept. An annual exchange area of zero is accepted when the annual class adds no capacity (Eqs. 316 and 332). An unknown code 2 for the annual inertia is accepted when it cannot matter ([AMB-209](choices-envelope.md)). A sequential class may come with another exchange area than the Th-Bat rules give it (Tableaux 89 and 110). The class then decides, and `SEQUENTIAL_AREA` says so ([AMB-099](choices-comfort.md)) |
 | Type of bath or shower | Kept: showers only, an ordinary bath or a large one (§9.3) |
 | Several sorts of heat-pump tanks, or another number of equal tanks than homes | Kept: each sort with the taps and pipes on it (`WATER_HEATERS_OF_HOMES`). Equal tanks share the hot water of their homes equally (`TANKS_AND_HOMES`). The file must link every record of taps to its generation ([AMB-193](choices-equipment.md)) |
 | Hot-water tank and pipes in the heated volume | Kept: volume, loss coefficient by its status (§9.9.3, Eqs. 1766 to 1768), pipe length, times the number of networks, and diameter. The file marks an entered length by 0 and the default by 1, the other way round from the text (AMB-194). The default is 6 m for 80 m² of useful area, or of living area in a file without one (Eq. 1729) |
@@ -260,7 +260,7 @@ The options are those of `importRsee`, and `permitDepositDate` for a file which 
 | Air-to-air machine | Kept: the measured part of its two tables or the pivots, limits, compressor, auxiliaries, and the programme for cooling. Refused: units with ducts, a machine for several homes, a machine that only heats or only cools |
 | Indoor units | Kept: variation in space and time, and their part of the floor. Each gives all the heat of its rooms. Units that share a room with a heater are refused ([AMB-114](choices-equipment.md)) |
 | Heat pump water heater | Kept: one measured point, or the declared or default pivot (§8.23.3), operating limits and auxiliaries. A machine with more measured points, with a compressor of variable speed or with ducts of its own fan is refused |
-| Extracted air for the water heater | Kept: resistance and place of the ducts, and the lowest temperature of the air behind the machine (AMB-184). A machine takes the air of its own ventilation unit. Machines that share a unit get equal parts of its air, which the text does not settle: the note `EXTRACTED_AIR_SHARED` says so ([AMB-213](choices-equipment.md#water-heater-on-extracted-air)) |
+| Extracted air for the water heater | Kept: resistance and place of the ducts, and the lowest temperature of the air behind the machine (AMB-184). A machine takes the air of its own ventilation unit. When several stand on one unit, each gets all its air, as Eq. 1453 is printed. The same air can then give its heat more than once and Cep may be a little too favourable: the note `EXTRACTED_AIR_SHARED` says so ([AMB-213](choices-equipment.md#water-heater-on-extracted-air)) |
 | Electric backup of the heating | Kept, after the heat pump |
 | Tank | Kept: thermostat, hours of operation, electric element, losses. The file marks a default loss by 0 and a certified one by 2, the other way round from the text (AMB-185) |
 | Exchanger between heat pump and tank | Not in the file. It is 6 W/K per litre (AMB-060). On the synthetic house of the tests, half that value raises Cep by 0.5 % and double lowers it by 0.2 % |
@@ -363,7 +363,7 @@ For ordinary houses without automatic shutters the two calculations are close. T
 - **Thermal bridges without an orientation** receive less sun here, so cooling is lower ([#66](https://github.com/bartcortooms/libthbce2020/issues/66)).
 - **Windows stay shut outside the cooling season**, so cooling is higher in spring ([#67](https://github.com/bartcortooms/libthbce2020/issues/67)).
 
-The day on which cooling starts ([#68](https://github.com/bartcortooms/libthbce2020/issues/68)) and part of the spring cooling of houses with openable windows ([#69](https://github.com/bartcortooms/libthbce2020/issues/69)) are still open.
+In a house with openable windows Bbio can count more cooling in spring than the file. The text keeps the windows shut before the cooling season, so the house gets warm and that season starts earlier ([known differences](validation.md#known-differences-from-the-regulatory-engine)).
 
 ### Rows of houses
 

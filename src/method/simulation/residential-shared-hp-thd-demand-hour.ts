@@ -4,6 +4,7 @@ import { calculateDhSingleEmitterHeatingStep, hydronicMember, shareGroupHeating,
 import { resolveDhGroupInertia } from '../core/thermal-model/dh-inertia.js';
 import { calculateSharedHpGroupHydraulicHour, deriveUnderfloorIntergroupMaximum, requireSharedHpHydronicPairing,
   type SharedHpGroupHydraulicCircuit } from '../core/thermal-model/underfloor-hydraulic-hour.js';
+import { temperatureOperandsOfPlant, type PlantBeside } from '../core/thermal-model/zones-on-one-plant.js';
 import { selectHydraulicHeatingTemperature, type HydraulicHeatingGenerationControl } from '../core/generation/hydraulic-heating-temperature.js';
 import { deriveInternalGainRoutingGeometry, routeInternalRadiativeGains } from '../core/internal-gains/internal-gain-routing.js';
 import type { GroundCoolingOffer } from '../core/generation/ground-cooling.js';
@@ -34,6 +35,8 @@ export interface SharedHpThDUnderfloorDemandInput {
   readonly unheatedBufferFactor: number;
   /** Actual group geometry, shared by signed storage and hydraulic radiative recovery. */
   readonly radiativeRecoveryRouting: { readonly glazingAreaM2: number; readonly eq361SurfaceLossFactor: number };
+  /** AMB-220: the other zone on the same plant. */
+  readonly beside?: PlantBeside | undefined;
 }
 
 /**
@@ -88,7 +91,7 @@ export function calculateSharedHpThDUnderfloorDemandHour(input: SharedHpThDUnder
     groupId: thermal.groupId, emitterWaterRequest: shareGroupHeating(input.emitter, room.emitterEnergyRequest).hydronic,
     meanIndoorAirC: kelvinToCelsius(room.thermal.meanTemperatures.air),
     outdoorAirC: input.outdoorAirC,
-    unheatedBufferFactor: input.unheatedBufferFactor, relaunch: false,
+    unheatedBufferFactor: input.unheatedBufferFactor, relaunch: false, beside: input.beside,
   });
   const physicalNetwork = network(physical);
   const historyNetwork = network(historyTrial);
@@ -99,9 +102,8 @@ export function calculateSharedHpThDUnderfloorDemandHour(input: SharedHpThDUnder
     throw new Error('Th-D shared hydronic group (floor or radiators) Eq900 maximum must equal its actual group design mean water temperature.');
   }
   const temperature = selectHydraulicHeatingTemperature({ generationId: hydraulic.generationId,
-    endHour: thermal.endHour, control: input.generationControl, relaunch: false,
-    freshRequest: physicalNetwork.generationFreshRequest, priorCarry: previous.generationCarry,
-    networkMeanC: physicalNetwork.generationNetworkMeanC,
+    endHour: thermal.endHour, ...temperatureOperandsOfPlant({ control: input.generationControl, relaunch: false,
+      freshRequest: physicalNetwork.generationFreshRequest, priorCarry: previous.generationCarry, networkMeanC: physicalNetwork.generationNetworkMeanC }, input.beside),
     previous: { generationId: previous.generationId, endHour: previous.endHour,
       operatingWaterC: previous.operatingWaterC } });
   const requestedHeatingIncludingCarry = wattHours(physicalNetwork.generationFreshRequest + previous.generationCarry);
@@ -112,7 +114,7 @@ export function calculateSharedHpThDUnderfloorDemandHour(input: SharedHpThDUnder
     seasonUngatedGeneratorEntryNeed: electricHistoryNeed === undefined ? historyNetwork.generationFreshRequest
       : wattHours(historyNetwork.generationFreshRequest + electricHistoryNeed),
     requestedHeatingIncludingCarry,
-    distributionAuxiliaryElectricity: physicalNetwork.groupPumpElectricity,
+    distributionAuxiliaryElectricity: physicalNetwork.distributionElectricity,
     ...(physical.groundCooling === undefined ? {} : { groundCooling: physical.groundCooling }),
     nextHeatingStateBeforeGeneration: Object.freeze({ groupId: thermal.groupId,
       generationId: hydraulic.generationId, endHour: thermal.endHour,

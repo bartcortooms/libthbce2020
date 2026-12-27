@@ -141,17 +141,17 @@ describe('one common house, three physical years', () => {
     expect(report.bbio.assumptionsUsed.some(a => a.inputPath === 'bbio.initialHumidity[0].humidity')).toBe(true)
     expect(report.dh.assumptionsUsed.some(a => a.inputPath.startsWith('bbio.'))).toBe(false)
     expect(report.bbio.detail.referenceSurface.value).toBe(76)
-    // Stable, public teaching example. Its checks above are independent of this drift detector.
-    expect(report.bbio.value).toBeCloseTo(109.2912441947, 6)
-    expect(report.dh.value).toBeCloseTo(1743.03612068, 6)
-    expect(report.finalEnergy.value).toBeCloseTo(5744.44242720, 6)
+    // Stable, public teaching example. Its checks above are independent of this drift detector. Taken again for AMB-217.
+    expect(report.bbio.value).toBeCloseTo(109.6649389325, 6)
+    expect(report.dh.value).toBeCloseTo(1747.70570815, 6)
+    expect(report.finalEnergy.value).toBeCloseTo(5741.16389417, 6)
   }, 90000)
 
   it.each(['air-air', 'air-water', 'gas', 'pellet', 'electric-pv', 'double-flow'])(
     'separates the %s service ledger from the same conventional envelope', async system => {
       const report = await simulate(house(system), { hours: [8759, 0, 4320] })
       checkResults(report)
-      expect(report.bbio.value).toBeCloseTo(109.2912441947, 6)
+      expect(report.bbio.value).toBeCloseTo(109.6649389325, 6)
       const { woodKWh, gasKWh, productionKWh, exportedKWh, householdSelfConsumptionKWh,
         regulatedSelfConsumptionKWh, consumedKWh, importedKWh } = report.finalEnergy.detail
       expect(woodKWh > 0).toBe(system === 'pellet')
@@ -173,7 +173,7 @@ describe('one common house, three physical years', () => {
     const options = { indicators: ['bbio'], hours: [4000, 0], ledger: true }
     const original = JSON.stringify(expanded)
     const first = await simulate(model, options)
-    expect(first.bbio.value).toBeCloseTo(115.18555104, 6)
+    expect(first.bbio.value).toBeCloseTo(115.56149862, 6)
     expect(first.dh).toBeUndefined()
     expect(first.hours.comfort.length).toBe(0)
     expect(first.hours.bbio.map(h => h.hour)).toEqual([0, 4000])
@@ -206,7 +206,7 @@ it('compares edited and unedited walls on one climate without borrowing missing 
   const before = await simulate(baseline, { indicators: ['bbio', 'dh'] })
   const after = await simulate(variant, { indicators: ['bbio'] })
   const comparison = compare(before, after)
-  expect(comparison.changes.bbio.delta).toBeCloseTo(-8.15184276, 6)
+  expect(comparison.changes.bbio.delta).toBeCloseTo(-8.15846454, 6)
   expect(comparison.changes.bbio.percent).toBeCloseTo(100 * (after.bbio.value / before.bbio.value - 1), 8)
   expect(comparison.changes.dh).toBeUndefined()
   expect(comparison.notes[0]).toContain('dh')

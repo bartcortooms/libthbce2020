@@ -116,9 +116,9 @@ Rooms of a shape that are [open up to the slopes](any-shape.md#rooms-that-are-op
 
     | Shutters | Reading | Bbio | DH, °C·h | Cep |
     | --- | --- | ---: | ---: | ---: |
-    | Clock 0 | The light, as chosen | 79.55 | 953.4 | 180.98 |
-    | Clock 0 | The clock | 79.77 | 953.4 | 181.28 |
-    | Clock 1 | Either | 77.56 | 978.1 | 177.96 |
+    | Clock 0 | The light, as chosen | 79.65 | 944.0 | 180.79 |
+    | Clock 0 | The clock | 79.88 | 944.0 | 181.10 |
+    | Clock 1 | Either | 77.71 | 972.2 | 177.60 |
 
     An outside roller blind that goes up at 8 m/s changes by less than 0.1 in all three, because Figure 38 has 10 % for it in the dark, by day and at night, outside summer.
   - *Before version 0.11.0* the library took the clock.
@@ -143,5 +143,5 @@ Rooms of a shape that are [open up to the slopes](any-shape.md#rooms-that-are-op
   - *Lifts and car parks* are shared out by §10, the lifts by people and load and the car parks by area.
   - *Common electric heaters.* A generation that is always connected (`Idraccord_Reseau_Gen` 1) is in season as long as one of its groups is, and gives that season to all of them (Eqs. 839 and 840). Both zones then have the same heating season in Th-C. With isolation each keeps its own (Eq. 841). Th-D has no such rule, because §8.4 is for consumption only. The heaters use the electricity that they give as heat (Eqs. 1065–1070), so nothing else joins the zones while they have enough power. The library shares that power by area. In an hour in which it is too small, the text would share it by demand.
   - *A hot-water loop in the heated volume* loses the same heat whatever the homes draw, because the water in it has a fixed temperature (Eqs. 1742–1744, AMB-195). Each zone gets its part by area (Eq. 2361), so a loop does not stop DH.
-  - *A tank, boiler or heat pump of both zones* joins them. Its temperature and hours follow the draw and the heat asked by both, and what it loses in the heated volume warms both by area (Eqs. 988 and 2362). Cep of such a building is refused, and DH too when the machine stands among the heated rooms. Outside them it warms no room.
+  - *A tank, boiler or heat pump of both zones* joins them. Its temperature and hours follow the draw and the heat asked by both, and what it loses in the heated volume warms both by area (Eqs. 988 and 2362). One gas boiler without a tank is calculated for both (AMB-220). With another common plant Cep is refused, and DH too when the machine stands among the heated rooms. Outside them it warms no room. The import of a study file refuses all of them.
   - *Solar panels and sunlit spaces* are refused with two zones. The electricity is set against the use of the whole building in each hour, and a sunlit space can touch both.

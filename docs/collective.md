@@ -75,3 +75,69 @@ installedUses.lifts = {
 ```
 
 The electricity has two parts. In motion it follows the trips, and so the number of people. Standing still a lift with the default standby takes about 250 W day and night, which is over 2,000 kWh a year. In a small building that is most of it. A lift shared with other zones of flats needs them in `zones` too. The report gives the part of one flat in `annual.lifts.liftsWh`, and the hours in `lifts.liftsWh`. Escalators, lifts in a house and lifts between two levels only are not calculated.
+
+## One boiler for the building
+
+The boiler of the installation is that of one flat, unless it says otherwise. Give `homes`, and it is one machine for all of them. Declare the boiler, the pipes between it and the flats, and the loop for hot water as they stand in the building. The circuit in `hydraulic` stays that of one flat.
+
+```js
+const { installation, hotWater } = boiler // NATURAL_GAS_CONDENSING_COMBI_BOILER
+installation.homes = 20
+installation.generator.nominalPower = 80000
+installation.generator.location = 'UNHEATED' // a boiler room outside the heated volume
+installation.unheatedBufferFactor = 0.8
+
+installation.hydraulic.intergroup = {
+  kind: 'SHARED_PIPES', homes: 20,
+  // Supply and return together, in metres: in the heated volume, and in the cellar.
+  heatedLengthM: 150, heatedLinearUWattsPerMK: 0.2,
+  unheatedLengthM: 40, unheatedLinearUWattsPerMK: 0.2,
+  bufferThermalCoefficient: 0.8,
+  pumpControl: 'CONSTANT_SPEED', pumpPowerW: 120
+}
+hotWater.declaration.primaryNetwork = {
+  kind: 'LOOP', homes: 20, heatedLength: 120, outsideLength: 10,
+  linearLossWPerMK: 0.2, bufferThermalCoefficient: 0.8, pumpPowerW: 50
+}
+```
+
+With water of 40 °C these heating pipes lose 0.2 × 150 × (40 − 20) = 600 W in the heated volume while all circuits run. That is 30 W for each flat, and the rooms get 60 % of it back. The pipes in the cellar warm nothing. Each hour and each period has `sharedHeatingPipes`, for one flat:
+
+| Field | Meaning |
+| --- | --- |
+| `insideLossWh`, `outsideLossWh` | The heat that the pipes lose in the heated volume and outside it. The boiler gives both on top of the need of the flat. |
+| `pumpWh` | The electricity of their pump, already in `distributionAuxiliary`. |
+
+The loop reports itself in [`hotWaterLoop`](storage.md). [AMB-218](choices-equipment.md) names the equations, and one doubt about how long the pipes stay warm. A boiler for more than one building is not calculated yet.
+
+Two equal boilers have `count: 2` in `installation.generator`, with the powers of one of them. A boiler that does not condense has `kind: 'NATURAL_GAS_BOILER'` and `technology: 'NON_CONDENSING'` ([AMB-222](choices-equipment.md)).
+
+### With a tank for hot water
+
+The boiler can warm a tank, and the flats draw from it. Leave out `ecsOperatingWaterC` and `ecsOperatingWaterSource`, because the exchanger in the tank now decides how warm the boiler works.
+
+```js
+delete installation.ecsOperatingWaterC
+delete installation.ecsOperatingWaterSource
+installation.tank = {
+  tankId: 'tank',
+  count: 2, // two equal tanks of 750 litres
+  volume: 750,
+  maximumTemperature: 363.15, // kelvin
+  standingLossStatus: 'CERTIFIED', standingLossCoefficient: 3, // W/K, each
+  chargeExchanger: { kind: 'SOURCE_CONVENTIONAL_6V', relativeHeight: 0 },
+  controller: { baseSensorZone: 1, programming: 'PERMANENT', hysteresis: { status: 'SOURCE_DEFAULT' } }
+}
+```
+
+In `scenario.equipment` and `actualEquipment` the hot water is then `GAS_BOILER_STORAGE`, and the heating of a boiler that does not condense is `GAS_BOILER`. The hours have the tank in [`storage`](storage.md), for one flat. It stands beside the boiler. In the heated volume its losses warm the flats in summer too. [AMB-221](choices-equipment.md) gives the equations.
+
+### For two zones
+
+A building with flats that air crosses in winter and flats that it does not is [two zones](rsee.md#two-zones-of-flats), with a study for each. One boiler can serve both. Describe it in the same words in both studies, with the same `generationId`, and give the flats of both zones as `homes`. Do the same for pipes that both zones share. Pipes for one zone have its own number of flats.
+
+```js
+const report = await simulateZones([first, second])
+```
+
+A study of one zone alone then has no DH or Cep, because it does not say what the other zone asks of the boiler. [AMB-220](choices-equipment.md) says how the zones share it.
