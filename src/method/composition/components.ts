@@ -45,6 +45,7 @@ import { assessResidentialCooledCheckpoint, assessResidentialCooledThC, assessTh
 import { nonDuctedAirServedAreaSumIssue } from '../core/thermal-model/dh-heating-emission.js';
 import { requireIndependentCoolerDeclaration, requireIndependentCoolerProduct } from './independent-cooler-declarations.js';
 import { extractedAirIssue } from '../core/ventilation/extracted-air.js';
+import { hotWaterLoopIssue } from '../core/thermal-model/hot-water-loop.js';
 import { eachWaterHeater, waterHeatersIssue } from '../simulation/water-heaters-hour.js';
 import { assessThermodynamicWaterHeaterDeclaration, requireJouleTankLoss } from './stored-hot-water-declarations.js';
 import { requireHeatingOnlyAirWaterInstallation, requireHeatingOnlyBackupAdmission } from './heating-only-air-water-declarations.js';
@@ -707,6 +708,8 @@ const combiBoiler = defineComponent<NaturalGasCondensingCombiBoilerComponent>()(
       'The combi boiler\'s radiators distribute through its declared real type-1 hydraulic circuit.');
     requireHotWaterDeclarations(component.hotWater?.declaration, component.hotWater?.emitter, 'SINGLE_DWELLING_INSTANTANEOUS_SHARED_GAS',
       component.installation.generator.generationId, group, { declaration: `${path}.hotWater.declaration`, emitter: `${path}.hotWater.emitter` });
+    const issue = hotWaterLoopIssue(component.hotWater.declaration.primaryNetwork, component.hotWater.declaration.distributionTemperature);
+    requireComposition(issue === undefined, 'INVALID_DECLARATION', [`${path}.hotWater.declaration.primaryNetwork${issue?.at ?? ''}`], issue?.message ?? '');
   },
   validateDh(component, path) {
     // The Th-D engine validates the checkpoint content against the installation it owns.

@@ -73,6 +73,8 @@ const primaryNetwork = {
 | `insideLossWh`, `outsideLossWh` | The heat lost in the heated rooms and outside them. Both are already in the loss of the pipes (`ecsPipeLossWh`). |
 | `pumpWh` | The electricity of the pump, already in `distributionAuxiliary`. |
 
+A gas boiler that [heats a whole building](collective.md#one-boiler-for-the-building) without a tank can have the same loop, in `hotWater.declaration.primaryNetwork`.
+
 The method does not say how much water goes round. [AMB-195](choices-equipment.md) says what the library takes and what it does not calculate.
 
 ## A tank outside the heated rooms

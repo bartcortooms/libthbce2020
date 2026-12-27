@@ -20,7 +20,7 @@ import { askWeather, offerYears } from './weather-sheet.ts'
 import { isWorkbook } from './workbook.ts'
 import type { Child } from './dom.ts'
 import type { Study } from './studies.ts'
-import type { House, Origin, View, WeatherFiles } from './types.ts'
+import type { House, Origin, Part, View, WeatherFiles } from './types.ts'
 import type { RseeBuilding, RseeFileResults } from '../../dist/index.js'
 
 // ---- One file, or several at once
@@ -50,13 +50,14 @@ interface Entered {
 const savedHouse = (
   name: string,
   origin: Origin,
-  { current, reference, ...more }: Pick<Study, 'current' | 'reference' | 'variants' | 'variant'>,
+  { current, reference, part, ...more }: Pick<Study, 'current' | 'reference' | 'variants' | 'variant' | 'part'>,
   files: { current?: WeatherFiles; reference?: WeatherFiles } = {}
 ) => ({
   name,
   origin,
   content: JSON.stringify([current, reference, ...(more.variants ? [more.variants] : [])]),
   inputs: current,
+  part,
   files: files.current ?? {},
   start: reference ? { inputs: reference, files: files.reference ?? {} } : undefined,
   ...variantsOf(more)
@@ -109,7 +110,8 @@ async function take(
     return { made: savedHouse(name, origin, saved), view }
   quiet()
   const answer = await askWeather(name, saved.current, saved.reference, years.splice(0))
-  return answer && { made: savedHouse(name, origin, answer.pair, answer.files), view }
+  const part: Part | undefined = found.kind === 'saved' ? found.study.part : undefined
+  return answer && { made: savedHouse(name, origin, { ...answer.pair, part }, answer.files), view }
 }
 
 /** The first bytes as letters, one for one. */

@@ -61,7 +61,7 @@ interface Shelf {
 }
 
 type Look = Pick<typeof state, 'fig' | 'near' | 'hour' | 'period'>
-function write(house: House, { fig, near, hour, period }: Look): Written {
+function write(house: House, { fig, near, hour, period }: Look, listed = false): Written {
   const {
       id,
       origin,
@@ -77,14 +77,19 @@ function write(house: House, { fig, near, hour, period }: Look): Written {
       opened,
       saved: mark,
       variants,
-      variant
+      variant,
+      part
     } = house,
     label = { id, origin, name, used, given, nth, ids: variants?.length ? variants.map(item => item.id) : undefined },
     written = (now: Inputs) => snapshot(false, { inputs: now, start: undefined, fig, near, hour, period }),
-    saved = snapshot(false, { inputs, start: firstOf(house), fig, near, hour, period, variants, variant }),
+    saved = snapshot(false, {
+      ...{ inputs, start: firstOf(house), fig, near, hour, period, variants, variant },
+      // Which part is looked at is of a tab, like the rest of what is on screen.
+      part: listed ? undefined : part
+    }),
     tried = trial && { setting: trial.setting, on: written(trial.from) }
   if (!study) return { ...label, content, saved, start: opened, mark, trial: tried, brief }
-  const { buildings, position, settings, permit, last, equipment, example } = study
+  const { buildings, position, settings, permit, last, equipment, parts, example } = study
   // The declaration is written once: the content is made from it again.
   return {
     ...label,
@@ -92,7 +97,7 @@ function write(house: House, { fig, near, hour, period }: Look): Written {
     start: opened,
     mark,
     trial: tried,
-    study: { buildings, position, settings, permit, last, equipment, example }
+    study: { buildings, position, settings, permit, last, equipment, parts, example }
   }
 }
 /** The variants with the numbers that they had. Before they were written down, both tabs count them from the house. */
@@ -121,6 +126,7 @@ function read(written: Written): House {
       opened: start,
       saved: mark,
       start: first,
+      part: found.part,
       ...numbered(variantsOf(found), written)
     }
   if (!tried) return gathered(house)
@@ -173,7 +179,7 @@ const learn = (item: Written, view = viewOf(item)) => known.set(item.id, { item,
 /** The list as this tab last saw it. */
 let seen: string | null = null
 /** On the list no house says what was on screen: that is of a tab. */
-const listed = (house: House) => write(house, opening)
+const listed = (house: House) => write(house, opening, true)
 const onShelf = (): Written[] => {
   const list = JSON.parse(localStorage.getItem(shelf) ?? 'null') as Shelf | null
   return list?.format === format ? list.houses : []

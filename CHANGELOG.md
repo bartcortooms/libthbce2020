@@ -10,15 +10,19 @@ Each version says what it changes in **calculated results** and in **declaration
 - **Flats with one equal water heater each on the extracted air of one ventilation unit in a study file.** Each machine now gets all the air of that unit. Before, it had the air of one flat. Cep and Cep,nr go down where that air was the limit: in four invented flats from 88.8 to 86.1, and from 99.1 to 86.1 when the machine may not cool the air below 8 °C. The same air can give its heat more than once, so Cep may be a little too favourable. The note `EXTRACTED_AIR_SHARED` says so. Houses keep their results. (AMB-213)
 - **Cep of homes with such water heaters in a study file.** `importRseeEnergy` reads them, also beside other ventilation units: a machine takes the air of its own unit. It refused both before. (AMB-213, part of [#262](https://github.com/bartcortooms/libthbce2020/issues/262))
 - **Heating and water heaters with another connection to the pipes in a study file** are read. Only the connection of what heats the rooms has an effect. They were refused before. (AMB-214)
+- **One gas boiler for all flats of a building** is calculated in DH and Cep, without a tank: its shared heating pipes, a hot water loop, and a boiler room outside the heated volume. A declaration could only give each flat its own boiler. It changes no result that existed. (AMB-218, part of [#326](https://github.com/bartcortooms/libthbce2020/issues/326))
 - **Homes in several thermal groups of one zone in a study file** can be opened for Bbio. `importRsee` reads each group with its own temperatures, and the groups share the air of the zone. A group that the file marks as the Hall is used as such. They were refused before. So are two zones of flats of which one or both have several groups. DH and Cep of such homes are not read yet. (AMB-197, AMB-215, part of [#259](https://github.com/bartcortooms/libthbce2020/issues/259))
+- **The exchange area of the two-week storage in a study file** follows its class, as the Th-Bat rules say, when the file writes another one beside it. The number in the file was used before. DH of such a study is lower when that number is the daily area, because the storage then did nothing. (AMB-099)
 - Bbio, DH and Cep take less time, with the same results.
 
 ### Declarations and interface
 
 - `importRsee` has two new notes, `SEVERAL_GROUPS` and `HALL_GROUP`. `SEVERAL_GROUPS` is also a new blocker of `importRseeSummer`, `importRseeEnergy` and `importRseeZones`. It is no refusal any more. A zone without a group gives `INVALID_FILE`.
 - `bbio.sharedZoneBbio` can be a list, with one entry for each zone of flats that has several groups. The result then has a list too. One entry without a list still works.
+- The note `SEQUENTIAL_STORAGE_IDLE` of `importRseeSummer` is gone. `SEQUENTIAL_AREA` now says that the area of the class is used.
 - `extractedAir.ownUnit` in a full declaration describes the ventilation unit that feeds a water heater, when the ventilation is the sum of several units.
 - `extractedAir.timesMeanHome` in a full declaration is the whole air of the unit as a multiple of its air for the mean home: the number of homes when one unit serves them all. Without it the multiple is 1.
+- `homes` of a gas boiler that also makes hot water says how many homes it heats. `intergroup` of a heating circuit can be `SHARED_PIPES`, also behind heat pumps, and `primaryNetwork` of the hot water of such a boiler can be a `LOOP`. The hours and the year then have `sharedHeatingPipes` and `hotWaterLoop`. ([the guide](docs/collective.md#one-boiler-for-the-building))
 - The code `EXTRACTED_AIR_SHARED` of `importRseeEnergy` is now a note in `approximated` and no longer a reason in `blockers`. `EXTRACTED_AIR_UNITS` stays for a unit whose own ducts differ in class or insulation.
 
 ## 0.10.0
