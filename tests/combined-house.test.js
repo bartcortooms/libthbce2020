@@ -13,7 +13,7 @@ import {
 
 // Our own figures for this version, from the synthetic climate. They show that something changed and are no proof that the
 // method is right. If the house is the same and one of them moves, a calculated result changed: see docs/releases.md.
-const recorded = { bbio: 87.45014, dh: 1291.76900, cep: 136.77752, cepNr: 136.77752 }
+const recorded = { bbio: 88.27354, dh: 1298.23740, cep: 136.13250, cepNr: 136.13250 }
 const tolerance = 1e-5
 
 const text = readFileSync(new URL('../examples/combined-house.json', import.meta.url), 'utf8')

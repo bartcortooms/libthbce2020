@@ -9,6 +9,7 @@ const table = row => [0, 1, 2, 3, 4, 5, 6].map(slats => row(slats).map(value => 
 const solar = more => table(slats => [0, 1, 2, 3, 4, 5, 6, 7].flatMap(place => [slats * (8 - place) / 100, 0.02 + more + slats / 100, place / 1000]))
 const light = more => table(slats => [...[0, 1, 2, 3, 4, 5].flatMap(height => [more + slats * (8 - height) / 80, slats / 100]), slats / 20, slats / 15, slats / 30])
 const tables = { M_fixe_Sw_BC: solar(0), M_fixe_Sw_E: solar(0.01), M_fixe_Tl_BC: light(0), M_fixe_Tl_E: light(0.004) }
+const following = { M_suntracking_Sw_BC: solar(0), M_suntracking_Sw_E: solar(0.01), M_suntracking_Tl_BCE: light(0.002) }
 
 /** The study with `code` as the protection of its first window, which had a manual shutter. */
 const withBlind = (code, own = tables) => syntheticRsee({ buildings: [{ energy: true, exact: true }] })
@@ -38,16 +39,63 @@ describe('Venetian blinds of a study file', () => {
     expect(importRsee(withBlind(8, longer)).declaration.building.envelope.windows[0]).toEqual(bay)
   })
 
-  it('leaves an automatic one out and says that cooling is then too high', () => {
-    for (const code of [7, 9]) {
-      const { declaration, report } = importRsee(withBlind(code))
-      expect(declaration.building.envelope.windows[0].pmType).toBeUndefined()
-      const note = find(report.dropped, 'VENETIAN_BLIND')
-      expect(note).toMatchObject({ count: 1, effect: 'direction-known', direction: { cooling: 'higher' } })
-      expect(note.message).toContain('They are in the file with their slats')
-      expect(find(report.dropped, 'UNUSED_VALUES').fields).not.toContain('Baie/M_fixe_Tl_E')
-      expect(importRseeSummer(withBlind(code)).blockers.map(item => item.code)).toEqual(['PROTECTION'])
+  const settings = { eclimAutoLux: 25000, tophLimHighC: 26, tophLimLowC: 25, vventlimAutoMs: 8 }
+  const codes = notes => notes.map(note => note.code)
+  it('reads an automatic one with slats at 45° and the settings that are supplied (AMB-212)', () => {
+    const { declaration, report } = importRsee(withBlind(9), { automaticProtection: settings }), [bay] = declaration.building.envelope.windows
+    const [byHand] = importRsee(withBlind(8)).declaration.building.envelope.windows
+    // The control of these blinds does not look at the temperature.
+    expect(bay).toEqual({ ...byHand, gpmControl: 'auto', gpmClockType: 0, gpmAutoController: { eclimAutoLux: 25000, vventlimAutoMs: 8 } })
+    expect(find(report.mapped, 'AUTOMATIC_VENETIAN_BLINDS')).toMatchObject({ count: 1, effect: 'none' })
+    expect(find(report.approximated, 'AUTOMATIC_SETTINGS_SUPPLIED').message).toContain('8 m/s of wind')
+    expect(importRseeSummer(withBlind(9), { automaticProtection: settings }).blockers).toEqual([])
+  })
+
+  it('reads slats that follow the sun from the row that belongs to each height', () => {
+    const { declaration, report } = importRsee(withBlind(7, following), { automaticProtection: settings }), [bay] = declaration.building.envelope.windows
+    const { kind, heights } = bay.manualVenetianOptics
+    expect([kind, heights.length]).toEqual(['SUN_TRACKING_BAY', 6])
+    // A sun at 0° on closed slats, the first row and the first height.
+    expect(heights[0]).toEqual({ directSolar: { sw1: 0, sw2: 0.02, sw3: 0 }, diffuseSolar: { sw1: 0, sw2: 0.02, sw3: 0.006 }, reflectedSolar: { sw1: 0, sw2: 0.02, sw3: 0.007 },
+      directLight: { global: 0.002, diffuse: 0 }, diffuseLight: 0, reflectedLight: { global: 0, diffuse: 0 } })
+    // A sun at 60° on slats at 30°, the fifth row and the fifth height: Sw1 = 4 × 4 / 100, for diffuse light 4 × 2 / 100. Light 0.002 + 4 × 4 / 80.
+    expect(heights[4]).toEqual({ directSolar: { sw1: 0.16, sw2: 0.06, sw3: 0.004 }, diffuseSolar: { sw1: 0.08, sw2: 0.06, sw3: 0.006 }, reflectedSolar: { sw1: 0.04, sw2: 0.06, sw3: 0.007 },
+      directLight: { global: 0.202, diffuse: 0.04 }, diffuseLight: 0.2, reflectedLight: { global: 0.266667, diffuse: 0.133333 } })
+    expect(bay.manualVenetianOpticsThC).toEqual(bay.manualVenetianOptics)
+    // DH: the first row of its own solar table and of the only table of light, with the sun at 0°.
+    expect(bay.manualVenetianOpticsThD).toMatchObject({ directSolar: { sw1: 0, sw2: 0.03, sw3: 0 }, directLight: { global: 0.002, diffuse: 0 } })
+    expect(report.unrecognised).toEqual([])
+  })
+
+  it('takes the light and wind limits and the clock of the file before those that are supplied', () => {
+    const file = withBlind(9).replace('<Type_Horl>0<', '<Eclim_Auto>40000</Eclim_Auto><Vvent_Lim_Auto>12</Vvent_Lim_Auto><Type_Horl>1<')
+    const { declaration, report } = importRsee(file, { automaticProtection: settings })
+    expect(declaration.building.envelope.windows[0]).toMatchObject({ gpmControl: 'auto', gpmClockType: 1, gpmAutoController: { eclimAutoLux: 40000, vventlimAutoMs: 12 } })
+    expect(codes(report.approximated)).not.toContain('AUTOMATIC_SETTINGS_SUPPLIED')
+    expect(report.verdict.complete).toBe(true)
+    const own = withBlind(9).replace('<Type_Horl>0<', '<M_Rprot1_Auto_SV>0 1</M_Rprot1_Auto_SV><Type_Horl>0<')
+    expect(codes(importRsee(own, { automaticProtection: settings }).report.approximated)).toContain('AUTOMATIC_MATRIX')
+  })
+
+  it('waits for the settings, as a blind worked by hand where there are slats at 45°', () => {
+    const { vventlimAutoMs, ...noWind } = settings
+    expect(vventlimAutoMs).toBe(8)
+    for (const [code, own, options] of [[9, tables, {}], [9, tables, { automaticProtection: noWind }], [7, { ...tables, ...following }, {}]]) {
+      const { declaration, report } = importRsee(withBlind(code, own), options)
+      expect(declaration.building.envelope.windows[0]).toEqual(importRsee(withBlind(8)).declaration.building.envelope.windows[0])
+      expect(find(report.approximated, 'AUTOMATIC_PROTECTION')).toMatchObject({ count: 1, direction: { heating: 'higher', cooling: 'higher' } })
+      expect(codes(importRseeSummer(withBlind(code, own), options).blockers)).toEqual(['AUTOMATIC_SETTINGS'])
     }
+    // Inside, the wind does not matter.
+    const inside = withBlind(9).replace('<Prot_Ext>1<', '<Prot_Ext>0<')
+    expect(importRsee(inside, { automaticProtection: noWind }).declaration.building.envelope.windows[0].gpmAutoController).toEqual({ eclimAutoLux: 25000 })
+  })
+
+  it('leaves out, until the settings are there, one that follows the sun and has no slats at 45°', () => {
+    const { declaration, report } = importRsee(withBlind(7, following))
+    expect(declaration.building.envelope.windows[0].pmType).toBeUndefined()
+    expect(find(report.dropped, 'VENETIAN_BLIND')).toMatchObject({ count: 1, effect: 'direction-known', direction: { cooling: 'higher' } })
+    expect(codes(importRseeSummer(withBlind(7, following)).blockers)).toEqual(['AUTOMATIC_SETTINGS'])
   })
 
   it('leaves out one without usable tables, or in a sloping window', () => {
@@ -74,10 +122,11 @@ describe('Venetian blinds of a study file', () => {
     const blind = await needs(withBlind(8)), bare = await needs(withBlind(0))
     expect(blind.cooling).toBeLessThan(bare.cooling)
     expect(blind.lighting).toBeGreaterThan(bare.lighting)
-    const { declaration, blockers } = importRseeEnergy(south(withBlind(8)))
-    expect(blockers).toEqual([])
-    const results = await simulate(compileDeclaration(declaration, teachingClimate(siteOf(declaration))), { indicators: ['dh', 'cep'] })
-    expect(results.dh.status).toBe('computed')
-    expect(results.cep.status).toBe('computed')
-  }, 60000)
+    for (const [file, options] of [[withBlind(8), {}], [withBlind(9), { automaticProtection: settings }], [withBlind(7, following), { automaticProtection: settings }]]) {
+      const { declaration, blockers } = importRseeEnergy(south(file), options)
+      expect(blockers).toEqual([])
+      const results = await simulate(compileDeclaration(declaration, teachingClimate(siteOf(declaration))), { indicators: ['dh', 'cep'] })
+      expect([results.dh.status, results.cep.status]).toEqual(['computed', 'computed'])
+    }
+  }, 120000)
 })
