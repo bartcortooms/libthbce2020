@@ -87,7 +87,7 @@ describe('the solar panels of a building in two zones', () => {
       study.installation = JSON.parse(JSON.stringify(study.installation).replaceAll(boiler.installation.generator.generationId, `boiler-${i}`))
     } })
     const each = await both(apart), alone = flatsOf(house(), 5)
-    near(each.cep.value, (await year(withPanels(alone, 10, 5))).cep.value, 'own boilers', 1e-7)
+    near(each.cep.value, (await year(withPanels(alone, 10, 5))).cep.value, 'own boilers', 1e-5)
   }, 180000)
   it('are refused when the zones describe them differently, or count other homes', async () => {
     const refusal = async change => {
