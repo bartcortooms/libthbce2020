@@ -1,6 +1,6 @@
 /** REQ-071/REQ-072/REQ-079. Check 2026 assembled-envelope inputs for Cep and Cep,nr. */
 import type { InstallationGraphStage } from '../composition/compose-residential.js';
-import type { ResidentialCepAssembledEnvelope2026, ResidentialHouseRequest,
+import type { ResidentialCepAssembledEnvelope2026, ResidentialCepFinishedValues2026, ResidentialHouseRequest,
   ResidentialUnsupportedReason } from './residential-evaluation-types.js';
 import { Orientation } from '../core/building/types.js';
 import { orientationToRepositoryAzimuth } from '../core/solar/orientation-conventions.js';
@@ -25,6 +25,26 @@ const boundary = (inputPaths: string[], message: string): Reason =>
   ({ code: 'CEP_SOURCE_BOUNDARY_UNRESOLVED', inputPaths, message });
 const mismatch = (inputPaths: string[], message: string): Reason =>
   ({ code: 'CEP_INPUT_MISMATCH', inputPaths, message });
+
+type EnvelopeRoute = ResidentialCepAssembledEnvelope2026 | ResidentialCepFinishedValues2026;
+const isFinishedValues = (route: EnvelopeRoute | null | undefined): route is ResidentialCepFinishedValues2026 =>
+  route?.kind === 'FINISHED_VALUES_NOT_CHECKED_2026';
+
+/** AMB-232. The values themselves are not judged. A part of the other route beside them would look as if they were. */
+function assessFinishedValues(route: ResidentialCepFinishedValues2026, request: ResidentialHouseRequest): Reason | undefined {
+  const unknown = Object.keys(route).find(key => !['kind', 'appliesToPartId', 'source'].includes(key));
+  if (unknown !== undefined)
+    return boundary([`cep.thermalInputRoute.${unknown}`], 'Finished values that are taken as given have only a kind, a part and a source.');
+  if (typeof route.source !== 'string' || !route.source.trim())
+    return boundary(['cep.thermalInputRoute.source'], 'Say where the finished values come from.');
+  return route.appliesToPartId === request.cep?.partId && route.appliesToPartId === request.building.id ? undefined
+    : mismatch(['cep.thermalInputRoute.appliesToPartId', 'cep.partId', 'building.id'], 'The finished values must be those of the same evaluated building part.');
+}
+
+/** AMB-232. A permit before May 2026 needs no such statement, and must not carry one. */
+export const finishedValuesBeforeMay2026 = (route: EnvelopeRoute | undefined): Reason | undefined => isFinishedValues(route)
+  ? { code: 'INVALID_DECLARATION', inputPaths: ['cep.thermalInputRoute'], message: 'Finished values for the rules of 29 April 2026 need a permit from 1 May 2026.' }
+  : undefined;
 
 /** REQ-032: one raw authoring association per native planar bridge; no physical registry. */
 function capturePlanarInventory(route: ResidentialCepAssembledEnvelope2026): PlanarBridgeJunctionAssociation[] {
@@ -509,6 +529,7 @@ function assessBridgeBehindAttic(bridge: Building['envelope']['linearThermalBrid
 export function assessLaterCepEnvelope(request: ResidentialHouseRequest, heating: ResidentialHeatingFloor,
   soilProvenance?: SlabSoilConductivityProvenance[], physicalBuilding?: Building): Reason | undefined {
   const route = request.cep?.thermalInputRoute;
+  if (isFinishedValues(route)) return assessFinishedValues(route, request);
   if (route === undefined || route === null || route.kind !== 'DECLARED_ASSEMBLED_ENVELOPE_2026' ||
       route.thBatEdition !== '2026-04-29' || typeof route.source !== 'string' || !route.source.trim()) {
     return boundary(['cep.thermalInputRoute'], 'Later Cep requires a named, caller-established 29-April-2026 assembled-envelope route.');

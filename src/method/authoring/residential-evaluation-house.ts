@@ -30,7 +30,7 @@ import { AnnualSimulation } from '../simulation/annual-simulation.js';
 import { SharedZoneBbioInputError, sharedZonesOf, type SharedZoneBbioDeclaration, type SharedZoneBbioInput } from '../simulation/shared-zone-bbio.js';
 import { OrdinaryBbioHumidityInputError, requireOrdinaryBbioInitialHumidity } from '../simulation/ordinary-bbio-moisture.js';
 import { ResidentialThCAnnualInputError } from '../simulation/annual-thc.js';
-import { assessLaterCepEnvelope, type ResidentialHeatingFloor } from './residential-later-cep-admission.js';
+import { assessLaterCepEnvelope, finishedValuesBeforeMay2026, type ResidentialHeatingFloor } from './residential-later-cep-admission.js';
 import { residentialAssumptionWarnings } from './residential-assumption-paths.js';
 import { bbioComparisonBasis, isBbioComparisonProfile, unknownBbioProfile } from '../simulation/bbio-comparison.js';
 import type { ResidentialBbioValue, ResidentialBuildingDeclaration, ResidentialCepValue, ResidentialComputedCepValue,
@@ -568,6 +568,20 @@ export interface ResidentialCepAdmission {
   readonly soilConductivityProvenance: SlabSoilConductivityProvenance[];
 }
 
+function refuseLaterRoute(route: NonNullable<ResidentialHouseRequest['cep']>['thermalInputRoute']): void {
+  const finished = finishedValuesBeforeMay2026(route);
+  if (finished !== undefined) throw new ConsumerInputError(finished);
+  if (!route || !('groundFloorUe' in route) || !Array.isArray(route.groundFloorUe)) return;
+  for (const [index, declared] of route.groundFloorUe.entries()) {
+    if (declared !== null && typeof declared === 'object' && 'slab' in declared) {
+      const choice = declared.slab?.soilConductivity;
+      requireInput(!(choice !== null && typeof choice === 'object' && choice.kind === 'SOURCE_NO_SOIL_INFORMATION'),
+        'INVALID_DECLARATION', [`cep.thermalInputRoute.groundFloorUe[${index}].slab.soilConductivity`],
+        'This filing predates the 2026 soil election. Supply numeric conductivity.');
+    }
+  }
+}
+
 /**
  * Check the edition, same-part applicability, Chapter V category and assembled envelope
  * (REQ-071/075/079/090). The installed emitter determines how the floor is assessed.
@@ -597,17 +611,8 @@ export function admitResidentialCep(request: ResidentialHouseRequest, building: 
   'CEP_INPUT_MISMATCH', ['cep.constraint.category', 'actualEquipment.cooling', 'building.location', 'building.noiseZone'],
   'MI category 2 requires a house cooled by its declared reversible split in H2d/H3, below 400 m, with BR2/BR3 exposure.');
   const soilConductivityProvenance: SlabSoilConductivityProvenance[] = [];
-  // Before May 2026, do not accept a later soil election on the optional ownership declaration.
-  if (!uses2026Envelope(selectedCepEdition) && Array.isArray(cep.thermalInputRoute?.groundFloorUe)) {
-    for (const [index, declared] of cep.thermalInputRoute.groundFloorUe.entries()) {
-      if (declared !== null && typeof declared === 'object' && 'slab' in declared) {
-        const choice = declared.slab?.soilConductivity;
-        requireInput(!(choice !== null && typeof choice === 'object' && choice.kind === 'SOURCE_NO_SOIL_INFORMATION'),
-          'INVALID_DECLARATION', [`cep.thermalInputRoute.groundFloorUe[${index}].slab.soilConductivity`],
-          'This filing predates the 2026 soil election. Supply numeric conductivity.');
-      }
-    }
-  }
+  // Before May 2026, do not accept finished values for the later rules, or a later soil election.
+  if (!uses2026Envelope(selectedCepEdition)) refuseLaterRoute(cep.thermalInputRoute);
   if (uses2026Envelope(selectedCepEdition)) {
     const sourceBoundary = assessLaterCepEnvelope(request, heatingFloor, soilConductivityProvenance, building);
     if (sourceBoundary !== undefined) throw new ConsumerInputError(sourceBoundary);

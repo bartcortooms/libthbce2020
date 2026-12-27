@@ -31,6 +31,7 @@ Each version says what it changes in **calculated results** and in **declaration
 - **More shared heat pumps in a study file.** `importRseeEnergy` and `importRseeZones` read several measured points for hot water and electric towel rails beside the radiators. `importRseeZones` also reads heat pumps with their tank among the heated rooms of two zones. They were refused before. It changes no result that existed. (AMB-228, AMB-231)
 - **Outlets with and without a technical assessment in one group of a study file.** Each keeps its own overrun coefficient. They were refused before. It changes no result that existed. (AMB-198)
 - **Ceiling fans in a study file** are read for DH and Cep. They were refused before. It changes no result that existed. (AMB-229)
+- **Cep with finished values and a permit from May 2026.** A declaration can say that its U-values, thermal bridges and inertia are taken as given, without a check against the Th-Bat rules of 29 April 2026. The report of Cep repeats it. Cep was refused before. It changes no result that existed. ([the guide](docs/editions.md#what-to-declare), AMB-232, part of [#326](https://github.com/bartcortooms/libthbce2020/issues/326))
 - Bbio, DH and Cep take less time, with the same results.
 
 ### Declarations and interface
@@ -38,6 +39,7 @@ Each version says what it changes in **calculated results** and in **declaration
 - A `CEILING_FAN_ENSEMBLE` may have `usage: 'COLLECTIVE_HOUSING'`, with `homes`: the number of flats whose fans and rooms it declares together.
 - `partOfTanks` of a water heater says that its tanks also serve another group or zone. `tanksPerHome` is then the part of this one, and need not add up to whole tanks.
 - `ecs.performance` of a `SHARED_AIR_OUTDOOR_WATER` heat pump can have the kind `MEASURED_CELLS`.
+- `cep.thermalInputRoute` can have the kind `FINISHED_VALUES_NOT_CHECKED_2026`.
 - `simulateGroups` and `exampleGroups` are new. The hours of DH have `otherGroups` and the heat account has the line `other-groups`, in such a zone only.
 - A `SHARED_AIR_WATER_HEAT_PUMP` can have `system.homes` and `system.tanks`, and may leave out `start.thc.connected.storage`. An unknown field in its `system` is now refused. It was ignored before.
 - The `system` of a `SHARED_AIR_WATER_HEAT_PUMP` can have a `boilerBackup`, and its tank the kind `INDIRECT_SHARED_HP_ECS_TANK_WITH_BOILER_BACKUP`. The months and the year then have `boilerBackup` and `boilerBackupGas`.

@@ -94,6 +94,16 @@ export type ResidentialStandaloneGasHotWaterDhDeclarations = DistributiveOmit<Re
 export type ResidentialSharedDhDeclarations = DistributiveOmit<ResidentialDhSharedHpAnnualInput, 'building' | 'weather'>;
 export type ResidentialIndicator = 'BBIO' | 'DH' | 'FINAL_ENERGY' | 'CEP' | 'CEP_NR';
 /** REQ-071: caller-established, already assembled 2026 Th-Bat route; not product certification. */
+export interface ResidentialCepFinishedValues2026 {
+  /**
+   * AMB-232: the U-values, thermal bridges, reductions b, solar factors and inertia of the building are taken as given.
+   * Nobody checked that they follow the Th-Bat rules of 29 April 2026. The report of Cep repeats this.
+   */
+  kind: 'FINISHED_VALUES_NOT_CHECKED_2026';
+  appliesToPartId: string;
+  /** Where the values come from. */
+  source: string;
+}
 export interface ResidentialCepAssembledEnvelope2026 {
   kind: 'DECLARED_ASSEMBLED_ENVELOPE_2026';
   thBatEdition: '2026-04-29';
@@ -183,7 +193,7 @@ export interface ResidentialHouseRequest {
     applicability: 'ORDINARY_NEW_METROPOLITAN_RESIDENTIAL_FULL_R172_4';
     /** Category 2 only for the house cooled by its reversible split in H2d/H3, below 400 m, BR2/BR3 (REQ-090). */
     constraint: { basis: 'CHAPTER_V_ESTABLISHED'; category: 1 | 2 };
-    thermalInputRoute?: ResidentialCepAssembledEnvelope2026 };
+    thermalInputRoute?: ResidentialCepAssembledEnvelope2026 | ResidentialCepFinishedValues2026 };
   /** Optional, independently evaluated limits; never a compliance verdict. */
   limits?: { bbio?: RegulatoryInput; dh?: ResidentialDhMaximumInput; maxima?: ResidentialMiMaximaInput };
 }
@@ -344,7 +354,7 @@ export interface ResidentialCepValue {
   edition: { id: ResidentialMiMaximaInput['edition']; permitDepositDate: string;
     applicability: 'ORDINARY_NEW_METROPOLITAN_RESIDENTIAL_FULL_R172_4'; category: 1 | 2 };
   /** Echoed caller route for a later edition; source strings are declarations, not verified certificates. */
-  thermalInputRoute?: ResidentialCepAssembledEnvelope2026;
+  thermalInputRoute?: ResidentialCepAssembledEnvelope2026 | ResidentialCepFinishedValues2026;
   /** Source-only actual floor-bound soil resolution; entered outputs omit this key. */
   soilConductivityProvenance?: SlabSoilConductivityProvenance[];
   referenceSurface: CarrierCepConversion['referenceSurface'];
