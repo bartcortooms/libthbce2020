@@ -199,18 +199,7 @@ export const whosePicture = () => {
     L('Selon ', 'By '),
     h('b', L('notre calcul', 'our calculation')),
     state.fig === 'bbio' ? L(', même enveloppe', ', same envelope') : L(', à partir du fichier', ', from the file'),
-    study.settings
-      ? [
-          ', ',
-          toRead(
-            supposes(study)
-              ? L('réglages des volets supposés', 'shutter settings assumed')
-              : L('réglages des volets donnés ici', 'shutter settings given here'),
-            'link',
-            'supposed'
-          )
-        ]
-      : null
+    study.settings ? [', ', toRead(settingsWords(study), 'link', 'supposed')] : null
   )
 }
 
@@ -219,6 +208,17 @@ export const whosePicture = () => {
 export const isOurs = (fig: Figure) => {
   const now = studyOnScreen()
   return !now || standingOf(now.study, fig) === 'ready'
+}
+/** The settings that our figure rests on: of shutters, or of Venetian blinds alone. */
+function settingsWords(study: OpenedStudy) {
+  const { warmth } = questionsOf(study)
+  if (supposes(study))
+    return warmth
+      ? L('réglages des volets supposés', 'shutter settings assumed')
+      : L('réglages des stores supposés', 'blind settings assumed')
+  return warmth
+    ? L('réglages des volets donnés ici', 'shutter settings given here')
+    : L('réglages des stores donnés ici', 'blind settings given here')
 }
 /** What stands in the way of our own figure, and the way to answer where the visitor can. */
 function missing(study: OpenedStudy, fig: Exclude<Figure, 'bbio'>) {
