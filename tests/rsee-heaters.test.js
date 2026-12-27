@@ -143,6 +143,23 @@ describe('several sorts of water heaters in one group of a study file (AMB-193)'
     expect(codes(importRseeEnergy(study(4, { usage: 2 })).approximated)).not.toContain('TANKS_AND_HOMES')
   })
 
+  it('may be connected in other seasons than the heating, which changes nothing (AMB-214)', async () => {
+    // Eqs. 839 to 841 look at the generations that heat a group. A water heater heats none.
+    const file = twoWaterHeaters(), water = replaced(file, /(<Index>20<.*?<Idraccord_Reseau_Gen>)0</s, '$11<')
+    expect(importRseeEnergy(water)).toMatchObject({ blockers: [], declaration: importRseeEnergy(file).declaration })
+    const heating = importRseeEnergy(replaced(file, /(<Index>1<\/Index><Id_Bat>.*?<Idraccord_Reseau_Gen>)0</s, '$11<'))
+    expect(heating.blockers).toEqual([])
+    expect(JSON.stringify(heating.declaration)).toContain('PERMANENT')
+  })
+
+  it('may take their heat from the extracted air, with a note on how they share it (AMB-213)', async () => {
+    const { declaration, blockers, approximated } = importRseeEnergy(twoWaterHeaters({ first: extracted, second: extracted }))
+    expect(blockers).toEqual([])
+    expect(codes(approximated)).toContain('EXTRACTED_AIR_SHARED')
+    expect((await run(declaration)).cep.status).toBe('computed')
+    expect(codes(importRseeEnergy(study(4, { usage: 2, water: extracted })).approximated)).not.toContain('EXTRACTED_AIR_SHARED')
+  }, 60000)
+
   it('are refused when the text does not cover them', () => {
     const blocked = (xml, from, to) => codes(importRseeEnergy(from ? replaced(xml, from, to) : xml).blockers)
     expect(blocked(twoWaterHeaters(), '<nb_assembl>2<', '<nb_assembl>1.5<')).toContain('HOT_WATER_SYSTEM')
@@ -150,7 +167,6 @@ describe('several sorts of water heaters in one group of a study file (AMB-193)'
     expect(blocked(twoWaterHeaters(), '<Id_Dist_Primaire>2<', '<Id_Dist_Primaire>3<')).toContain('HOT_WATER_SYSTEM')
     expect(blocked(twoWaterHeaters(), '<Id_Dist_Primaire>2<', '<Id_Dist_Primaire>1<')).toContain('HOT_WATER_SYSTEM')
     expect(blocked(twoWaterHeaters(), '<Type_Reseau_Intergroupe_ECS>0</Type_Reseau_Intergroupe_ECS><Id_Gen>21<', '<Type_Reseau_Intergroupe_ECS>1</Type_Reseau_Intergroupe_ECS><Id_Gen>21<')).toEqual(['HOT_WATER_LOOP_VALUES', 'HOT_WATER_NETWORK'])
-    expect(blocked(twoWaterHeaters({ second: extracted }))).toEqual(['EXTRACTED_AIR_SHARED'])
   })
 })
 

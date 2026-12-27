@@ -3,6 +3,7 @@
 // The heaters may be written once for all homes or once for each, and differ from room to room (AMB-205). The water heaters can differ (AMB-193): each is the tank
 // that the Th-D import has read, with the machine, the control and the electric element that Th-D only represents.
 import { alike, wholeFloor } from './rsee-row.js'
+import { meanExtract, pathOfMeanExtract } from './rsee-ventilation.js'
 import type { XmlNode } from './rsee-xml.js'
 import type { Records } from './rsee-records.js'
 import {
@@ -91,25 +92,36 @@ const airs = {
   2: { source: 3, field: 'Air_Extrait_Eau_Ecs', column: 3, ecs: 'AIR_EXTRACT_WATER_ECS', upstreamSource: 'EXTRACT_AIR' }
 } as const
 
-/** The path of the extracted air to the machine (Annexe III §6.5 and §8.26), of the one extraction of the house. */
-function extractedAirOf({ records, approximated }: Reading, air: XmlNode) {
-  const mouth = records.list(records.group, 'Bouche_Conduit_Collection', 'Bouche_Conduit')[0]
-  const system = records.list(records.zone, 'Ventilation_Mecanique_Collection', 'Ventilation_Mecanique')[0]
-  const resistance = records.amount(mouth, 'R_rep'), lowest = records.number(air, 'Tair_Lim'), space = records.number(system, 'Id_Et') ?? 0
-  const b = space === 0 ? 1 : records.amount(records.list(records.building, 'Espace_Tampon_Collection', 'Espace_Tampon_Non_Solarise')
-    .find(item => records.number(item, 'Index') === space), 'b_et_ns')
-  if (!system || records.number(air, 'Id_SF_Extraction') !== records.number(system, 'Index') || resistance === undefined || lowest === undefined || b === undefined) return undefined
-  approximated.add('EXTRACTED_AIR_PATH')
-  return { outsideDuctResistanceM2KPerW: resistance, ductAmbientReductionFactor: b, lowestOutletC: lowest }
+/** The mechanical unit that the machine takes its air from, and its outlets. */
+function unitFeeding(records: Records, air: XmlNode) {
+  const index = records.number(air, 'Id_SF_Extraction'), systems = records.list(records.zone, 'Ventilation_Mecanique_Collection', 'Ventilation_Mecanique')
+  const all = records.list(records.group, 'Bouche_Conduit_Collection', 'Bouche_Conduit'), unit = systems.find(item => index !== undefined && records.number(item, 'Index') === index)
+  const mouths = systems.length === 1 ? all : all.filter(item => records.number(item, 'Id_Systeme_Mecanique') === index)
+  return { unit, mouths, all, alone: systems.length === 1 }
 }
 
 /**
- * The machine cools the air of its own unit down to a limit, and the mean of several units would reach it in other hours. The heat which
- * the ducts of one unit lose follows their area and insulation, which are added up only when all have the same class and resistance.
+ * The machine cools the air of its unit down to a limit. The heat which the ducts of that unit lose follows their area and insulation,
+ * which are added up only when all have the same class and resistance.
  */
-function oneExtraction(records: Records) {
-  const mouths = records.list(records.group, 'Bouche_Conduit_Collection', 'Bouche_Conduit'), same = (name: string) => new Set(mouths.map(item => records.number(item, name))).size === 1
-  return records.list(records.zone, 'Ventilation_Mecanique_Collection', 'Ventilation_Mecanique').length === 1 && same('Classe_Etancheite') && same('R_rep')
+function ductsAlike(records: Records, air: XmlNode) {
+  const { mouths } = unitFeeding(records, air), same = (name: string) => new Set(mouths.map(item => records.number(item, name))).size <= 1
+  return same('Classe_Etancheite') && same('R_rep')
+}
+
+/** The path of the extracted air to the machine (Annexe III §6.5 and §8.26). Beside other units it is that of the own unit (AMB-213). */
+function extractedAirOf({ records, approximated, homes, flats, area }: Reading, air: XmlNode) {
+  const { unit, mouths, all, alone } = unitFeeding(records, air), resistance = records.amount(mouths[0], 'R_rep'), lowest = records.number(air, 'Tair_Lim'), space = records.number(unit, 'Id_Et') ?? 0
+  const b = space === 0 ? 1 : records.amount(records.list(records.building, 'Espace_Tampon_Collection', 'Espace_Tampon_Non_Solarise')
+    .find(item => records.number(item, 'Index') === space), 'b_et_ns')
+  if (!unit || resistance === undefined || lowest === undefined || b === undefined) return undefined
+  // The default ducts of houses are shared by normal flow over all outlets (AMB-155).
+  const flowOf = (items: readonly XmlNode[]) => items.reduce((sum, item) => sum + (records.amount(item, 'Qv_rep_base') ?? Number.NaN), 0)
+  const own = alone ? undefined : meanExtract(records, mouths, [unit], { homes, flats, area: area * flowOf(mouths) / flowOf(all) })
+  if (!alone && !own) return undefined
+  approximated.add('EXTRACTED_AIR_PATH')
+  return { ...(own ? { ownUnit: { unitId: `extraction-${records.number(unit, 'Index')}`, ...pathOfMeanExtract(own, flats) } } : {}),
+    outsideDuctResistanceM2KPerW: resistance, ductAmbientReductionFactor: b, lowestOutletC: lowest }
 }
 
 /** One measured pair at the pivot, or no measurement at all. */
@@ -133,12 +145,11 @@ function machineOf(records: Records, generation: XmlNode) {
 }
 
 /** The machine, the control and the element of one sort, on what Th-D has read of its tank. */
-function waterHeaterOf(reading: Reading, generation: XmlNode, id: string, system: Sort, alone: boolean) {
+function waterHeaterOf(reading: Reading, generation: XmlNode, id: string, system: Sort) {
   const { records, mapped, approximated, blockers } = reading, found = machineOf(records, generation)
   if (!found) return void blockers.add('HEATING_SYSTEM')
   const { tank, machine, kind, air } = found, control = tankControlOf(reading, tank, id)
-  if (kind.source === 3 && !oneExtraction(records)) return void blockers.add('EXTRACTED_AIR_UNITS')
-  if (kind.source === 3 && !alone) return void blockers.add('EXTRACTED_AIR_SHARED')
+  if (kind.source === 3 && !ductsAlike(records, air)) return void blockers.add('EXTRACTED_AIR_UNITS')
   const performance = performanceOf(records, machine, kind), limits = limitsOf(records, machine, ''), idleRatio = auxiliariesOf(reading, machine, '')
   const extractedAir = kind.source === 3 ? extractedAirOf(reading, air) : undefined
   // A compressor that only runs or stands still, and a machine that adds no fan to that of the ventilation.
@@ -159,14 +170,15 @@ type Sort = Pick<HotWater['system'], 'generator' | 'tank'>
 
 /** Every sort of water heater of the group. Th-D has read their tanks in the same order, that of the generations of the building. */
 export function waterHeatersOf(reading: Reading, generations: readonly XmlNode[], { id }: Names, { system }: HotWater) {
-  const sorts: readonly Sort[] = [system, ...system.others ?? []], alone = generations.length === 1 && system.tanksPerHome === undefined
-  const [first, ...others] = generations.map((generation, i) => waterHeaterOf(reading, generation, nameOfSort(id, i), sorts[i] ?? { tank: {} }, alone))
+  const sorts: readonly Sort[] = [system, ...system.others ?? []]
+  const [first, ...others] = generations.map((generation, i) => waterHeaterOf(reading, generation, nameOfSort(id, i), sorts[i] ?? { tank: {} }))
   if (!first || others.includes(undefined)) return undefined
+  const onAir = [first, ...others].flatMap(sort => sort!.generator.extractedAir ?? [])
+  // One equal machine for each home on the only unit gets the air of its home. In every other case the machines of a unit share its air (AMB-213).
+  if (onAir.length > 1 || (onAir.length === 1 && (others.length > 0 || system.tanksPerHome !== undefined || onAir[0]!.ownUnit))) reading.approximated.add('EXTRACTED_AIR_SHARED')
   return { ...first, ...(others.length ? { others } : {}) } as unknown as ThermodynamicWaterHeaterSystem
 }
 
-export const connectedAlike = (records: Records, heating: XmlNode, water: readonly XmlNode[]) =>
-  water.every(item => records.number(item, 'Idraccord_Reseau_Gen') === records.number(heating, 'Idraccord_Reseau_Gen'))
 export const waterWords = ({ others, tanksPerHome }: ThermodynamicWaterHeaterSystem) => others || tanksPerHome ? 'Water heaters and their tanks' : 'Water heater and its tank'
 
 /** The tank at the start as the calculation itself begins (AMB-062). Its losses of the hour before warm the rooms. */
@@ -181,9 +193,8 @@ export function startOf(system: ThermodynamicWaterHeaterSystem, study: SummerStu
 export function heatersAndWaterOf(reading: Reading, names: Names, hotWater: HotWater): Installed | undefined {
   const plant = plantOf(reading)
   if (!plant) return undefined
-  const { records, blockers } = reading, heating = heatersOf(reading, plant, names)
+  const heating = heatersOf(reading, plant, names)
   const water = waterHeatersOf(reading, plant.water, names, hotWater), programme = programmeOf(reading, plant.heating)
-  if (!connectedAlike(records, plant.heating, plant.water)) return void blockers.add('HEATING_PROGRAMME')
   if (!water || !programme) return undefined
   return { programme, equipment: { heating: 'DIRECT_JOULE', domesticHotWater: 'HEAT_PUMP_STORAGE' }, services: { HEATING: 'heating', DOMESTIC_HOT_WATER: 'hot-water' },
     described: ['Electric heaters', waterWords(water)],
