@@ -2357,7 +2357,14 @@ describe('What a study asks and what stops its figures', () => {
     // The two zones have 100 and 150 m².
     expect(need.alone[hour]).toBeCloseTo(0.4 * a.freeOperativeC + 0.6 * b.freeOperativeC, 4)
     const refusal = xml => openStudy(xml, () => {}).catch(error => error.message)
-    expect(await refusal(holding(second, second))).toMatch(/La méthode en fait une seule zone/)
+    const higher = second.replace(/<Hauteur_Zone>[\d.]+</, '<Hauteur_Zone>9<')
+    expect(await refusal(holding(second, higher))).toMatch(
+      /La méthode en fait une seule zone, mais leurs hauteurs diffèrent/
+    )
+    // With the same height they are opened as the groups of one zone (AMB-235).
+    const [joined, ...others] = opened(holding(second, second)).last.declaration.building.zones
+    expect(others).toEqual([])
+    expect(joined.groups).toHaveLength(2)
     expect(await refusal(holding(first.replace('<Delta_trav_surv>1<', '<Delta_trav_surv>0<'), second))).toMatch(
       /en hiver, fenêtres fermées, mais pas en été/
     )
