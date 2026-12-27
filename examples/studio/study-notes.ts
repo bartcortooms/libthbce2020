@@ -101,9 +101,7 @@ const read: Partial<Record<Code, string>> = {
   ANNUAL_INERTIA_CODE:
     'Le fichier a pour l’inertie annuelle un code que l’annexe III (p. 313) ne connaît pas. Sa capacité est celle de l’inertie séquentielle, que le défaut reprend aussi : les deux lectures donnent la même valeur.',
   SEQUENTIAL_AREA:
-    'Le fichier donne une classe d’inertie séquentielle avec une autre surface d’échange que celle des règles Th-Bat (tableaux 89 et 110). Nous prenons la surface du fichier.',
-  SEQUENTIAL_STORAGE_IDLE:
-    'Le fichier donne une classe d’inertie séquentielle avec une autre surface d’échange que celle des règles Th-Bat (tableaux 89 et 110). Nous prenons la surface du fichier. Elle est égale à celle de l’inertie quotidienne : le stockage de chaleur en plus de cette classe n’a alors aucun effet (annexe III, note sous l’éq. 329). Avec la surface des règles il en aurait un, et le DH serait en général plus bas.',
+    'Le fichier donne une classe d’inertie séquentielle avec une autre surface d’échange que celle des règles Th-Bat (tableaux 89 et 110). Dans ces règles, la classe détermine la surface : nous prenons celle-ci, et non celle du fichier.',
   LEAKAGE_CLASS:
     'La classe d’étanchéité des conduits est lue dans l’ordre du tableau 59 de l’annexe III : 0 à 3 pour A, B, C et le défaut. Le fichier n’explique pas ses codes.',
   OVERRUN_LINE:
@@ -308,11 +306,7 @@ const lines: Record<string, ((study: OpenedStudy) => Line) | undefined> = {
   ],
   SEQUENTIAL_AREA: () => [
     L('Inertie séquentielle', 'Sequential inertia'),
-    L('surface d’échange du fichier, autre que celle de sa classe', 'exchange area of the file, not that of its class')
-  ],
-  SEQUENTIAL_STORAGE_IDLE: () => [
-    L('Inertie séquentielle', 'Sequential inertia'),
-    L('sans effet, avec la surface d’échange du fichier', 'without effect, with the exchange area of the file')
+    L('surface d’échange de sa classe, et non celle du fichier', 'exchange area of its class, not that of the file')
   ],
   LEAKAGE_CLASS: () => [
     L('Étanchéité des conduits de ventilation', 'Airtightness of the ventilation ducts'),
