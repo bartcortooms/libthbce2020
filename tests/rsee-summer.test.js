@@ -94,19 +94,19 @@ describe('reading what DH depends on from a study file', () => {
     }
   })
 
-  it('says when the exchange area is not that of the sequential class (Th-Bat rules, Tableaux 89 and 110)', () => {
+  it('takes the exchange area of the sequential class when the file has another (Th-Bat rules, Tableaux 89 and 110)', () => {
     const notes = (sequential, area, dailyCapacity = 165) => {
-      const { blockers, approximated } = importRseeSummer(xml.replace('<Type_Inertie_Sequentielle>3<', `<Type_Inertie_Sequentielle>${sequential}<`)
+      const { blockers, approximated, declaration } = importRseeSummer(xml.replace('<Type_Inertie_Sequentielle>3<', `<Type_Inertie_Sequentielle>${sequential}<`)
         .replace('<Ams_surf>2<', `<Ams_surf>${area}<`).replace('<Cmq_surf>165<', `<Cmq_surf>${dailyCapacity}<`))
       expect(blockers).toEqual([])
-      return codes(approximated).filter(code => code.startsWith('SEQUENTIAL_'))
+      return [declaration.installation.house.dh.inertia.sequentialExchangeAreaRatio, ...codes(approximated).filter(code => code.startsWith('SEQUENTIAL_'))]
     }
     // Light has 2 m²/m², medium 2.5 and heavy 3. The daily area is 2.5.
-    expect([notes(3, 2), notes(4, 2.5), notes(5, 3)]).toEqual([[], [], []])
-    expect(notes(3, 1.5)).toEqual(['SEQUENTIAL_AREA'])
-    expect([notes(3, 2.5), notes(5, 2.5)]).toEqual([['SEQUENTIAL_STORAGE_IDLE'], ['SEQUENTIAL_STORAGE_IDLE']])
+    expect([notes(3, 2), notes(4, 2.5), notes(5, 3)]).toEqual([[2], [2.5], [3]])
+    // In those rules the class decides the area (AMB-099).
+    expect([notes(3, 1.5), notes(3, 2.5), notes(5, 2.5)]).toEqual([[2, 'SEQUENTIAL_AREA'], [2, 'SEQUENTIAL_AREA'], [3, 'SEQUENTIAL_AREA']])
     // Without capacity beyond the daily one the area has no effect, and an entered capacity has no area of its class.
-    expect([notes(3, 2.5, 260), notes(2, 1)]).toEqual([[], []])
+    expect([notes(3, 2.5, 260), notes(2, 1)]).toEqual([[2.5], [1]])
   })
 
   it('reads roller blinds worked by hand, as they are (AMB-210)', async () => {

@@ -1,5 +1,7 @@
+import type { ZoneOnPlant } from '../core/thermal-model/zones-on-one-plant.js';
 import type { SharedGenerationSeason } from './thc-hourly-controls.js';
 import type { HotWaterLoopHour } from '../core/thermal-model/hot-water-loop.js';
+import type { SharedHeatingPipesHour } from '../core/thermal-model/shared-heating-pipes.js';
 import type { AirUnitHeatedPart } from '../core/thermal-model/air-unit-with-heaters.js';
 import { gasWaterHeaterHour, type GasWaterHeaterHour } from './gas-water-heater-hour.js';
 import type { DhStorageTemperatures } from '../core/thermal-model/dh-joule-storage.js';
@@ -110,6 +112,8 @@ export interface EnergyHour {
   readonly ecsPipeLossWh: number;
   /** Only with a hot water loop (AMB-195). Its losses are already inside `ecsPipeLossWh`, and its pump inside the distribution of `electricityWh`. */
   readonly hotWaterLoop?: HotWaterLoopHour;
+  /** Only with heating pipes that homes share (AMB-218). Their losses are already inside the fresh demand on the plant, and their pump inside the distribution of `electricityWh`. */
+  readonly sharedHeatingPipes?: SharedHeatingPipesHour;
   /** Absent with instantaneous domestic hot water. */
   readonly storage?: StorageHour;
   /** Dedicated gas heater. Gas and auxiliary electricity are already in the carrier accounts. */
@@ -154,6 +158,8 @@ export interface EnergyTrace {
   readonly onHour?: (row: EnergyHour) => void;
   /** AMB-206: the generation of the electric heaters also heats another zone. */
   readonly sharedSeason?: SharedGenerationSeason;
+  /** AMB-220: the boiler also serves another zone. */
+  readonly plant?: ZoneOnPlant;
 }
 
 function service(ledger: ResidentialThCHour['services']['heating']): EnergyService {
@@ -232,7 +238,8 @@ function storageHour(row: ResidentialThCHour, executed: ExecutedStorage | undefi
 const heatersOf = ({ thermodynamicWaterHeater }: ResidentialThCHour) => thermodynamicWaterHeater?.heaters === undefined ? {}
   : { heaters: thermodynamicWaterHeater.heaters.map(heater => ({ ...heater })) };
 
-const loopOf = ({ hotWaterLoop }: ResidentialThCHour) => hotWaterLoop === undefined ? {} : { hotWaterLoop: { ...hotWaterLoop } };
+const loopOf = ({ hotWaterLoop, sharedHeatingPipes }: ResidentialThCHour) => ({ ...(hotWaterLoop === undefined ? {} : { hotWaterLoop: { ...hotWaterLoop } }),
+  ...(sharedHeatingPipes === undefined ? {} : { sharedHeatingPipes: { ...sharedHeatingPipes } }) });
 
 const groundOf = (storage: { readonly groundSource?: GroundSourceHour } | undefined) =>
   storage?.groundSource === undefined ? {} : { groundSource: { ...storage.groundSource } };

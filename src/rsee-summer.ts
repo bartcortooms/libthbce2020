@@ -56,8 +56,7 @@ const wording = {
   COOLING_REPRESENTED: 'The air conditioning is switched off for DH, as the method asks (Annexe III §13.5.3.1). It is represented by a machine that never runs.',
   VENTILATION_OF_MEAN_HOME: 'Several ventilation units, or outlets which differ. Every home is given their mean airflow, duct leaks and fan power. These are the same in every hour, so the results are those of the building (AMB-189).',
   ANNUAL_INERTIA_CODE: 'The file has a code for the annual inertia that Annexe III §5.21.3.3 (p. 313) does not know. It enters the same capacity as for the sequential inertia, so the default, which takes that one, and the entered value give the same (AMB-209).',
-  SEQUENTIAL_AREA: 'The file gives a class of sequential inertia with another exchange area than the Th-Bat rules have for that class (Tableaux 89 and 110). The area is used as written.',
-  SEQUENTIAL_STORAGE_IDLE: 'The file gives a class of sequential inertia with another exchange area than the Th-Bat rules have for that class (Tableaux 89 and 110). The area is used as written. It equals that of the daily inertia, so the extra heat storage of the class does nothing (note under Annexe III Eq. 329). With the area of the rules it would work, and DH would usually be lower.',
+  SEQUENTIAL_AREA: 'The file gives a class of sequential inertia with another exchange area than the Th-Bat rules have for that class (Tableaux 89 and 110). In those rules the class decides the area, so that one is used and not the number in the file (AMB-099).',
   LEAKAGE_CLASS: 'The leakage class of the ducts is read in the order of Annexe III Tableau 59: 0 to 3 for A, B, C and the default. The file does not document its codes.',
   OVERRUN_LINE: 'The outlets have no evaluation of their own. The code of the overrun coefficient is read in the order of Annexe III Tableau 58: 0 for the default, 1.30, and 1 for certified self-regulating outlets, 1.15 (AMB-198). The file does not document its codes.',
   PEAK_DURATION: 'The time spent at the high airflow is not in the file. It is 14 h a week, the default of Annexe III Tableau 57.',
@@ -280,11 +279,10 @@ function sameCapacity(sequential: number | undefined, cms: number | undefined, c
   if (sequential === 1 || sequential === 2) return cma === daily.cmqSurf
   return sequential === 0 || (sequentialCapacity[sequential ?? -1] ?? []).includes(cma)
 }
-/** What to say of an exchange area that is not that of its class. Without extra capacity the area has no effect. */
-function areaNote(sequential: number, area: number, daily: Daily): RseeSummerCode | undefined {
+/** AMB-099: the exchange area of the class, when the file has another one. Without capacity beyond the daily one the area has no effect. */
+function areaOfClass(sequential: number, area: number, daily: Daily) {
   const usual = sequentialAreas[sequential]
-  if (usual === undefined || area === usual || Math.max(...sequentialCapacity[sequential]!) <= daily.cmqSurf) return undefined
-  return area === daily.amqSurf ? 'SEQUENTIAL_STORAGE_IDLE' : 'SEQUENTIAL_AREA'
+  return usual === undefined || area === usual || Math.max(...sequentialCapacity[sequential]!) <= daily.cmqSurf ? undefined : usual
 }
 
 /** Annexe III §5.21.3.3: the file uses the selectors of Tableaux 53 and 54 and of the annual inertia. */
@@ -301,12 +299,12 @@ function inertiaOf({ records, mapped, approximated, blockers, shab }: Reading, d
     return undefined
   }
   if (annual === 2) approximated.add('ANNUAL_INERTIA_CODE')
-  const note = areaNote(sequential, sequentialArea, daily)
-  if (note) approximated.add(note)
+  const ofClass = areaOfClass(sequential, sequentialArea, daily)
+  if (ofClass) approximated.add('SEQUENTIAL_AREA')
   mapped.add('INERTIA')
   return { daily: declared, sequential: sequential === 0 ? { type: 0, capacityPerArea: cms } : { type: sequential },
     annual: annual === 0 ? { type: 0, capacityPerArea: cma } : { type: 1 },
-    sequentialExchangeAreaRatio: sequentialArea, annualExchangeAreaRatio: annualArea, area: shab }
+    sequentialExchangeAreaRatio: ofClass ?? sequentialArea, annualExchangeAreaRatio: annualArea, area: shab }
 }
 
 /** app_ecs of Annexe III §9.3 (nomenclature p. 1044): 1 showers only, 2 an ordinary bath, 3 a large bath. */
