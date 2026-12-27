@@ -101,7 +101,7 @@ function twoZones() {
 function envelopeBlockers({ report }: RseeImport, blockers: Lines, sharing?: Sharing) {
   if (sharing?.inside) blockers.add('ZONES_SHARE_GENERATION')
   const lines = new Map([...report.approximated, ...report.dropped].map(line => [line.code, line.count]))
-  for (const code of ['AUTOMATIC_PROTECTION', 'VENETIAN_BLIND']) {
+  for (const code of ['AUTOMATIC_PROTECTION', 'VENETIAN_SETTINGS', 'VENETIAN_BLIND']) {
     if (lines.has(code)) blockers.add('AUTOMATIC_SETTINGS', lines.get(code))
   }
   for (const code of ['VENETIAN_SLATS', 'SECOND_PROTECTION', 'UNKNOWN_PROTECTION']) {

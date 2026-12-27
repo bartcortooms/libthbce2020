@@ -83,7 +83,7 @@ describe('Venetian blinds of a study file', () => {
     for (const [code, own, options] of [[9, tables, {}], [9, tables, { automaticProtection: noWind }], [7, { ...tables, ...following }, {}]]) {
       const { declaration, report } = importRsee(withBlind(code, own), options)
       expect(declaration.building.envelope.windows[0]).toEqual(importRsee(withBlind(8)).declaration.building.envelope.windows[0])
-      expect(find(report.approximated, 'AUTOMATIC_PROTECTION')).toMatchObject({ count: 1, direction: { heating: 'higher', cooling: 'higher' } })
+      expect(find(report.approximated, 'VENETIAN_SETTINGS')).toMatchObject({ count: 1, direction: { heating: 'higher', cooling: 'higher' } })
       expect(codes(importRseeSummer(withBlind(code, own), options).blockers)).toEqual(['AUTOMATIC_SETTINGS'])
     }
     // Inside, the wind does not matter.

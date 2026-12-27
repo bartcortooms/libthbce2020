@@ -149,16 +149,14 @@ export function noteWords({ code, message, count }: Said) {
 type Line = [what: string, how: string]
 const lines: Record<string, ((study: OpenedStudy) => Line) | undefined> = {
   // The envelope.
-  AUTOMATIC_PROTECTION: study =>
-    questionsOf(study).warmth
-      ? [
-          L('Volets automatiques', 'Automatic shutters'),
-          L('calculés comme des volets manuels', 'calculated as worked by hand')
-        ]
-      : [
-          L('Stores vénitiens automatiques', 'Automatic Venetian blinds'),
-          L('calculés comme des stores manuels', 'calculated as worked by hand')
-        ],
+  AUTOMATIC_PROTECTION: () => [
+    L('Volets automatiques', 'Automatic shutters'),
+    L('calculés comme des volets manuels', 'calculated as worked by hand')
+  ],
+  VENETIAN_SETTINGS: () => [
+    L('Stores vénitiens automatiques', 'Automatic Venetian blinds'),
+    L('calculés comme des stores manuels', 'calculated as worked by hand')
+  ],
   AUTOMATIC_SETTINGS_SUPPLIED: study => {
     const { settings } = study,
       { warmth } = questionsOf(study)
@@ -374,7 +372,8 @@ export function otherwise(study: OpenedStudy): Otherwise[] {
       const [what, how] = lines[code]?.(study) ?? [message, '']
       return { code, what, how, figures }
     },
-    waits = (code: string) => ['AUTOMATIC_PROTECTION', 'VENETIAN_BLIND'].includes(code) && Boolean(equipment)
+    waits = (code: string) =>
+      ['AUTOMATIC_PROTECTION', 'VENETIAN_SETTINGS', 'VENETIAN_BLIND'].includes(code) && Boolean(equipment)
   return [
     ...differences
       .filter(item => !unknown.includes(item))

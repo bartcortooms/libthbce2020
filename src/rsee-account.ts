@@ -44,6 +44,7 @@ export const effects = {
   // A manual one (Figure 35) does neither: more heat is lost at night and more sun enters in summer.
   // The same holds for a Venetian blind: Figure 46 closes it on winter nights and summer days and opens it on winter days, Figure 41 does each in part.
   AUTOMATIC_PROTECTION: known({ heating: 'higher', cooling: 'higher' }),
+  VENETIAN_SETTINGS: known({ heating: 'higher', cooling: 'higher' }),
   // Tableau 33 gives the settings no conventional value: those of the file's engine are not known.
   AUTOMATIC_SETTINGS_SUPPLIED: unknown,
   AUTOMATIC_MATRIX: unknown,

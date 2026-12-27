@@ -752,7 +752,7 @@ function importSurfaces(group: XmlNode, groupId: string, { ledger, mapped, appro
   const settingsSupplied = () => approximated.add('AUTOMATIC_SETTINGS_SUPPLIED', 'Automatically managed shutters or blinds: the file holds no controller settings. Those supplied to the importer are used: ' +
     supplied!.eclimAutoLux + ' lux, ' + supplied!.tophLimHighC + ' °C and ' + supplied!.tophLimLowC + ' °C' + (supplied!.vventlimAutoMs === undefined ? '' : ', and ' + supplied!.vventlimAutoMs + ' m/s of wind for blinds outside') +
     '. A Venetian blind does not use the temperatures.', 1)
-  const settingsMissing = () => approximated.add('AUTOMATIC_PROTECTION', 'Automatically managed shutters or blinds without usable controller settings: the method gives their limits for light, temperature and wind no conventional value (Annexe III Tableau 33) and the file does not hold them. Carried as protections worked by hand. Pass automaticProtection to compute them as automatic.', 1)
+  const settingsMissing = () => approximated.add('AUTOMATIC_PROTECTION', 'Automatically managed shutters or blinds without usable controller settings: the method gives their limits for light, temperature and wind no conventional value (Annexe III Tableau 33) and the file does not hold them. Carried as manual motorised protections. Pass automaticProtection to compute them as automatic.', 1)
   const ownMatrix = () => approximated.add('AUTOMATIC_MATRIX', 'Automatically managed shutters or blinds with their own closure matrix in the file: the conventional matrix of Annexe III Figure 44, or Figure 46 for a Venetian blind, is used instead.', 1)
   /** A Venetian blind (AMB-211, AMB-212). `usable`: the window is vertical and the class of the passage of air is known. */
   const venetian = (item: XmlNode, where: string, code: number, usable: boolean, { uValueWithPM, ...common }: { hasSecondPM: false, pmAirPassageClass: number, uValueWithPM: () => number }) => {
@@ -769,7 +769,7 @@ function importSurfaces(group: XmlNode, groupId: string, { ledger, mapped, appro
       else dropped.add('VENETIAN_BLIND', 'Automatic Venetian blinds whose slats follow the sun, without the settings of their control. The file holds no slats at 45° to carry them as worked by hand, so these windows have no blind and more sun enters. The cooling need comes out too high. Pass automaticProtection to compute them.', 1)
       return {}
     }
-    if (carried.kind === 'WAITS_BY_HAND') settingsMissing()
+    if (carried.kind === 'WAITS_BY_HAND') approximated.add('VENETIAN_SETTINGS', 'Automatic Venetian blinds without usable settings of their control: the method gives the limits for light and wind no conventional value (Annexe III Tableau 33) and the file does not hold them. Carried as blinds worked by hand, with slats at 45°. Pass automaticProtection to compute them as automatic.', 1)
     if (carried.kind === 'AUTOMATIC') {
       automaticVenetianBays++
       if (light === undefined || (exterior && wind === undefined)) settingsSupplied()

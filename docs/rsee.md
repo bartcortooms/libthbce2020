@@ -141,7 +141,8 @@ The class follows from what the method and this calculation consume. When that c
 
 | Direction known | Here, against the file's engine |
 | --- | --- |
-| `AUTOMATIC_PROTECTION`: automatic shutters and blinds carried as manual | Heating higher, cooling higher |
+| `AUTOMATIC_PROTECTION`: automatic shutters carried as manual | Heating higher, cooling higher |
+| `VENETIAN_SETTINGS`: automatic Venetian blinds carried as worked by hand | Heating higher, cooling higher |
 | `VENETIAN_BLIND`: automatic Venetian blinds left out until their settings are supplied, because the file has no slats at 45° | Cooling higher |
 | `DECIDUOUS_MASK`, `FAR_VERTICAL_MASK`, `OPAQUE_NEAR_MASK`: masks left out | Heating lower, cooling higher |
 
@@ -183,7 +184,7 @@ const { declaration, report } = importRsee(xml, { building: house.position,
 
 Settings written in the file take precedence over supplied ones. A closure matrix written in the file (`M_Rprot1_Auto`) is not read: Figure 44 is used and the bay is reported under `AUTOMATIC_MATRIX`. An exterior roller blind also needs `vventlimAutoMs`. A shutter has no wind rule (§5.9.3.4.1.1).
 
-**A Venetian blind** uses the light limit and, outside, the wind limit. Its control does not look at the temperature, and it has its own matrix (Figure 46, `M_Rprot1_Auto_SV` in a file). Without the settings it is carried as a blind worked by hand with slats at 45°. A file can describe slats that follow the sun and none at 45°. Then the blind is left out until the settings are there (`VENETIAN_BLIND`).
+**A Venetian blind** uses the light limit and, outside, the wind limit. Its control does not look at the temperature, and it has its own matrix (Figure 46, `M_Rprot1_Auto_SV` in a file). Without the settings it is carried as a blind worked by hand with slats at 45° (`VENETIAN_SETTINGS`). A file can describe slats that follow the sun and none at 45°. Then the blind is left out until the settings are there (`VENETIAN_BLIND`).
 
 Between its two temperature limits a controller keeps the column of the limit the temperature last crossed (§5.9.3.2.8, Figure 31). The calculation carries that branch from hour to hour, also when occupancy, season or daylight change the row of the matrix. In the first hour of the year the room counts as cool. These readings are AMB-083 and AMB-086 in [choices-envelope.md](choices-envelope.md).
 

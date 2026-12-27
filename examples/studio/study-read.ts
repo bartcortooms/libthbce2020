@@ -139,17 +139,16 @@ function shuttersOf(last: OpenedStudy['last']) {
   }
   // A Venetian blind that waits has no slats at 45° in some files. It is left out until its settings are there.
   const leftOut = last.report.dropped.find(({ code }) => code === 'VENETIAN_BLIND')?.count ?? 0
-  return { pending: count('AUTOMATIC_PROTECTION') + leftOut, leftOut, supplied: count('AUTOMATIC_SETTINGS_SUPPLIED') }
+  return {
+    pending: count('AUTOMATIC_PROTECTION') + count('VENETIAN_SETTINGS') + leftOut,
+    leftOut,
+    supplied: count('AUTOMATIC_SETTINGS_SUPPLIED')
+  }
 }
 /** Whether an automatic shutter or roller blind is among them. A Venetian blind does not look at the temperature. */
-const byWarmth = ({ last }: OpenedStudy, pending: number) =>
-  last.declaration.building.envelope.windows.some(
-    ({ pmType, gpmControl, pmMotorized }) =>
-      pmType !== undefined &&
-      pmType !== 'store_venitien' &&
-      // One that waits is carried as a blind with a motor.
-      (gpmControl === 'auto' || (pending > 0 && pmMotorized === true))
-  )
+const byWarmth = ({ last }: OpenedStudy) =>
+  last.report.approximated.some(({ code }) => code === 'AUTOMATIC_PROTECTION') ||
+  last.declaration.building.envelope.windows.some(bay => bay.gpmControl === 'auto' && !isVenetian(bay))
 const isVenetian = ({ pmType }: { pmType?: string }) => pmType === 'store_venitien'
 
 // ---- What can be said of it
@@ -189,7 +188,7 @@ export function questionsOf(study: OpenedStudy): Question {
     shutters: pending + supplied,
     pending,
     leftOut,
-    warmth: byWarmth(study, pending),
+    warmth: byWarmth(study),
     venetian: leftOut > 0 || last.declaration.building.envelope.windows.some(isVenetian),
     wind:
       settings?.vventlimAutoMs !== undefined ||

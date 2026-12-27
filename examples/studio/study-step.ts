@@ -320,7 +320,9 @@ const few = 4
 function otherwiseBox(study: OpenedStudy) {
   const open = isOpen(study),
     // The question over the list says it already.
-    items = otherwise(study).filter(({ code }) => !(open && ['AUTOMATIC_PROTECTION', 'VENETIAN_BLIND'].includes(code)))
+    items = otherwise(study).filter(
+      ({ code }) => !(open && ['AUTOMATIC_PROTECTION', 'VENETIAN_SETTINGS', 'VENETIAN_BLIND'].includes(code))
+    )
   const judged = (figures: Figure[]) =>
     figures
       .filter(fig => standingOf(study, fig) !== 'blocked')

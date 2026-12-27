@@ -100,7 +100,9 @@ const french: Record<string, ((building: Building) => string) | undefined> = {
   BUFFER_BAY: () =>
     'Baies donnant sur un local non chauffé : portées comme une paroi U × A × b, sans soleil, lumière, volet ni ouverture.',
   AUTOMATIC_PROTECTION: () =>
-    'Volets ou stores à gestion automatique sans réglages d’automate utilisables : la méthode ne donne pas de valeur conventionnelle à leurs seuils de lumière, de température et de vent (annexe III, tableau 33) et le fichier ne les contient pas. Portés comme des protections manuelles.',
+    'Volets ou stores à gestion automatique sans réglages d’automate utilisables : la méthode ne donne pas de valeur conventionnelle à leurs seuils de lumière, de température et de vent (annexe III, tableau 33) et le fichier ne les contient pas. Portés comme des protections manuelles motorisées.',
+  VENETIAN_SETTINGS: () =>
+    'Stores vénitiens automatiques sans réglages utilisables : la méthode ne donne pas de valeur conventionnelle à leurs seuils de lumière et de vent (annexe III, tableau 33) et le fichier ne les contient pas. Portés comme des stores manuels, lames à 45°.',
   AUTOMATIC_MATRIX: () =>
     'Volets ou stores à gestion automatique dont le fichier donne sa propre matrice de fermeture : la matrice conventionnelle (annexe III, figure 44, ou 46 pour un store vénitien) est utilisée à la place.',
   AUTOMATIC_OPENING: () => 'Baies à ouverture automatique : portées comme des baies ouvertes par les occupants.',

@@ -55,7 +55,7 @@ Each version says what it changes in **calculated results** and in **declaration
 
 - `hydraulic.homeFlows` on the circuit of radiators gives homes with unequal parts of the floor their own share of the water. `importRseeSummer` and `importRseeEnergy` have a new note, `ANNUAL_INERTIA_CODE`. It also covers the sequential classes that add nothing to the daily capacity.
 - `importRseeSummer` and `importRseeEnergy` have two new notes, `SEQUENTIAL_AREA` and `SEQUENTIAL_STORAGE_IDLE`, for a class of sequential inertia with another exchange area than the Th-Bat rules give it. Results do not change.
-- `importRsee` has a new line, `VENETIAN_BLINDS`, for Venetian blinds that it reads, and `VENETIAN_SLATS` for those whose slats it cannot use. `AUTOMATIC_VENETIAN_BLINDS` is for automatic ones. `VENETIAN_BLIND` is now only for automatic ones that are left out until their settings are supplied, because the file has no slats at 45°.
+- `importRsee` has a new line, `VENETIAN_BLINDS`, for Venetian blinds that it reads, and `VENETIAN_SLATS` for those whose slats it cannot use. `AUTOMATIC_VENETIAN_BLINDS` is for automatic ones, and `VENETIAN_SETTINGS` for those that wait for the settings of their control. `VENETIAN_BLIND` is now only for automatic ones that are left out until their settings are supplied, because the file has no slats at 45°.
 - A window type of a house takes a Venetian blind, by hand or automatic. `gpmAutoController` has optional temperature limits, because these blinds have none. A shutter and a roller blind still need both.
 - `SLAT_MATRICES` is gone.
 - `importRseeSummer` no longer has the blocker `MANUAL_ROLLER_BLIND`.
