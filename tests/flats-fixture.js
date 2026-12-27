@@ -45,3 +45,26 @@ export function flatsOf (house, count) {
   delete study.limits
   return study
 }
+
+export const boilerIn = ({ installation }) => installation.components.find(({ kind }) => kind === 'NATURAL_GAS_CONDENSING_COMBI_BOILER')
+/**
+ * Two zones of flats on one boiler, from a house with a boiler: air crosses the flats of the first and not those of the second. `sizes`
+ * makes the flats of a zone larger, with the same radiators. `change` gets the boiler, the number of the zone and its study.
+ */
+export function zonesOnOneBoiler (house, { counts = [2, 3], sizes = [1, 1], change = () => {} } = {}) {
+  return counts.map((count, i) => {
+    const flat = globalThis.structuredClone(house)
+    if (sizes[i] !== 1) {
+      resize(flat, sizes[i])
+      const { area } = flat.building.zones[0].groups[0]
+      boilerIn(flat).hotWater.emitter.groupArea = area
+      flat.installation.house.dh.inertia.area = area
+    }
+    const own = flatsOf(flat, count), { id } = own.building.zones[0]
+    const study = JSON.parse(JSON.stringify(own).replaceAll(`"${id}"`, `"zone-${i}"`)), boiler = boilerIn(study)
+    boiler.installation.homes = counts[0] + counts[1]
+    study.building.zones[0].infiltrationGeometry.winterTraversant = i === 0
+    change(boiler, i, study)
+    return study
+  })
+}

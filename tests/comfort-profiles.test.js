@@ -3,11 +3,14 @@ import {
   HouseInputError, compile, compileDeclaration, compare, declaration, exampleHouse, exampleShell, explain,
   simulate, siteOf, teachingClimate, withComfortProfile, comfortProfileOf, studyDesigns
 } from 'libthbce2020'
+import { computeDhBayOpeningControl } from '../dist/method/core/ventilation/dh-bay-opening-control.js'
 import { calculateDhThermalBridgeRadiationByGroup } from '../dist/method/core/solar/thermal-bridge-radiation.js'
+import { scenarioTime } from '../dist/method/core/calendar/conventional-calendar.js'
 
 const solarOnly = 'hypotheses:opaque-sun+bridge-sun'
 const every = solarOnly + '+vent-air+tank-room'
 const air = 'hypotheses:air-between-storeys', airAndSun = solarOnly + '+air-between-storeys'
+const windows = 'hypotheses:windows', windowsAndSun = solarOnly + '+windows'
 
 function model(system) {
   const input = exampleHouse(system)
@@ -18,7 +21,7 @@ describe('summer comparison profiles', () => {
   it('refuses a former profile name and lists the present ones', () => {
     const study = model('electric')
     for (const former of ['2025.E1.0.0', '2025.E1.0.0:opaque', '2025.E1.0.0:solar']) {
-      const list = `Unknown comfort profile "${former}". Choose one of: published, hypotheses:opaque-sun, ${solarOnly}, ${every}, ${air}, ${airAndSun}.`
+      const list = `Unknown comfort profile "${former}". Choose one of: published, hypotheses:opaque-sun, ${solarOnly}, ${every}, ${air}, ${airAndSun}, ${windows}, ${windowsAndSun}.`
       expect(() => withComfortProfile(study, former)).toThrow(list)
       const saved = declaration(study)
       saved.installation.house.dh.comfortProfile = former
@@ -110,6 +113,43 @@ describe('summer comparison profiles', () => {
     expect(storeys.dh.value).not.toBe(published.dh.value)
     expect(both.dh.value).not.toBe(sun.dh.value)
   }, 30000)
+
+  // Setpoint 26 °C and a limit of 28 °C. By Eqs. 242 and 243 and AMB-217 a window opens from 26 to 27 °C and shuts from 25 to 24 °C.
+  // Without the rise of the limit all four are 2 °C lower.
+  const opened = (endHour, legalHour, operativeC, before, hypotheses) => computeDhBayOpeningControl({
+    mode: 'TH_D', usage: 1, protection: 'NONE', groupId: 'g', bayId: 'w', endHour, legalHour, occupied: true,
+    previous: { groupId: 'g', bayId: 'w', endHour: endHour - 1, interval: { lower: before, upper: before } },
+    previousOperative: { endHour: endHour - 1, temperature: 273.15 + operativeC }, isHeatingSeasonWithoutCooling: false,
+    occupiedCoolingSetpoint: 299.15, rawComfortLimit: 301.15, outdoorTemperature: 291.15, noiseZone: 'BR1', maximumOpeningArea: 1, hypotheses
+  }).state.interval.lower
+  const hourAt = legal => 1 + Array.from({ length: 24 }, (_, i) => i).find(i => scenarioTime(i).hourOfDay === legal)
+
+  it('opens windows at the setpoint after hot days, and by the indoor temperature at night', () => {
+    const day = 20, night = 2, atSetpoint = { atSetpoint: true, followNight: false }, followNight = { atSetpoint: false, followNight: true }
+    const at = (hour, ...rest) => opened(hourAt(hour), hour, ...rest)
+    expect(at(day, 24.25, 0)).toBe(0)
+    expect(at(day, 24.25, 0, atSetpoint)).toBeCloseTo(0.25, 9)
+    expect(at(day, 26.25, 0)).toBeCloseTo(0.25, 9)
+    expect(at(day, 23.5, 1)).toBe(0)
+    expect(at(day, 23.5, 1, atSetpoint)).toBe(1)
+    // At night the published window stays as it is, and the other one opens and shuts.
+    expect(at(night, 28, 0)).toBe(0)
+    expect(at(night, 28, 0, followNight)).toBe(1)
+    expect(at(night, 24.25, 1)).toBe(1)
+    expect(at(night, 24.25, 1, followNight)).toBeCloseTo(0.25, 9)
+    expect(at(day, 26.25, 0, followNight)).toBeCloseTo(0.25, 9)
+  })
+
+  it('has the rules for windows alone or with those for the sun', async () => {
+    const study = model('electric'), run = (source, profile) => simulate(withComfortProfile(source, profile), { indicators: ['dh'] })
+    const [published, open, sun, both] = await Promise.all(['published', windows, solarOnly, windowsAndSun].map(profile => run(study, profile)))
+    const ids = report => report.dh.detail.calculationBasis.rules?.map(rule => rule.id)
+    expect([published, open, both].map(ids)).toEqual([undefined, ['WINDOWS_AT_SETPOINT', 'WINDOWS_FOLLOW_NIGHT'],
+      ['OPAQUE_WINTER_FACTOR', 'BRIDGE_HORIZONTAL_SUN', 'WINDOWS_AT_SETPOINT', 'WINDOWS_FOLLOW_NIGHT']])
+    // Either way: windows open earlier in the day, but shut at night once the room is cool.
+    expect(open.dh.value).not.toBe(published.dh.value)
+    expect(both.dh.value).not.toBe(sun.dh.value)
+  }, 60000)
 
   it('reports an unsupported full ventilation profile before running the year', () => {
     const source = model('electric')

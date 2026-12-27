@@ -88,8 +88,10 @@ const read: Partial<Record<Code, string>> = {
     'Pour le DH, la machine qui chauffe l’eau est remplacée par une autre, sur air extérieur, qui garde l’eau stockée à 55 °C jour et nuit. Le DH dépend de la chaleur que perdent les ballons et les tuyaux, et leurs pertes viennent du fichier.',
   TANKS_OUTSIDE:
     'Les ballons communs sont hors du volume chauffé. Ni eux ni ce qui les chauffe ne réchauffent les logements : le DH n’en dépend pas (annexe III, § 9.14.3.2.6).',
+  TANKS_OF_GROUPS:
+    'Des ballons d’eau chaude servent plusieurs groupes. Chaque groupe en a une part selon sa surface, avec sa propre eau chaude (annexe III, éq. 988 et 2362).',
   LOOP_OF_BUILDINGS:
-    'La boucle d’eau chaude dessert plusieurs bâtiments ou zones. Celui-ci en a sa part selon la surface (annexe III, éq. 1737).',
+    'La boucle d’eau chaude dessert plusieurs bâtiments, zones ou groupes. Celui-ci en a sa part selon la surface (annexe III, éq. 1737).',
   TANKS_AND_HOMES:
     'Le nombre de ballons identiques n’est pas celui des logements qu’ils servent. Chaque ballon reçoit une part égale de leur eau chaude (annexe III, éq. 1952).',
   MEAN_HOME:
@@ -249,8 +251,15 @@ const lines: Record<string, ((study: OpenedStudy) => Line) | undefined> = {
     L('Ballons communs hors du volume chauffé', 'Shared tanks outside the heated volume'),
     L('sans effet sur le DH', 'no effect on DH')
   ],
+  TANKS_OF_GROUPS: () => [
+    L('Ballons de plusieurs groupes', 'Tanks of several groups'),
+    L('partagés selon la surface', 'shared by floor area')
+  ],
   LOOP_OF_BUILDINGS: () => [
-    L('Boucle d’eau chaude de plusieurs bâtiments ou zones', 'Hot-water loop of several buildings or zones'),
+    L(
+      'Boucle d’eau chaude de plusieurs bâtiments, zones ou groupes',
+      'Hot-water loop of several buildings, zones or groups'
+    ),
     L('partagée selon la surface', 'shared by floor area')
   ],
   TANKS_AND_HOMES: () => [
@@ -479,8 +488,22 @@ const why: Partial<Record<Code, () => Line>> = {
   SEVERAL_GROUPS: () => [
     L('des logements en plusieurs groupes', 'homes in several groups'),
     L(
-      'Le fichier décrit ces logements en plusieurs groupes, chacun avec ses températures. Nous savons calculer leur Bbio, mais pas encore le DH et le Cep de chaque groupe.',
-      'The file describes these homes as several groups, each with its own temperatures. We can calculate their Bbio, but not the DH and Cep of each group yet.'
+      'Le fichier décrit ces logements en plusieurs groupes, chacun avec ses températures. Cette page calcule leur Bbio, mais pas encore le DH et le Cep de chaque groupe.',
+      'The file describes these homes as several groups, each with its own temperatures. This page calculates their Bbio, but not the DH and Cep of each group yet.'
+    )
+  ],
+  SHARED_GENERATION_ELSEWHERE: () => [
+    L('un équipement commun avec une autre zone', 'equipment shared with another zone'),
+    L(
+      'Un ballon, une chaudière ou une autre machine dans le volume chauffé sert aussi une autre zone. Ses pertes dépendent des deux, et nous calculons chaque zone à part.',
+      'A tank, a boiler or another machine among the heated rooms also serves another zone. Its losses depend on both, and we calculate each zone by itself.'
+    )
+  ],
+  HOMES_OF_GROUPS: () => [
+    L('le nombre de logements de chaque groupe', 'the number of homes in each group'),
+    L(
+      'Le fichier ne dit pas combien de logements a chaque groupe, ou leur somme n’est pas celle du bâtiment. Les groupes partagent leur air : sans ces nombres, aucun n’a de DH.',
+      'The file does not say how many homes each group has, or they do not add up to those of the building. The groups share their air: without these numbers none has a DH.'
     )
   ],
   ZONES_SHARE_GENERATION: () => [

@@ -7,8 +7,7 @@ import { L, fixed } from './i18n.ts'
 import { digits, names } from './figures.ts'
 import { signature } from './options.ts'
 import { request } from './worker.ts'
-import { isTwoParts } from './two-parts.ts'
-import type { Answer, Inputs, OpenedStudy, Part, WeatherFiles } from './types.ts'
+import type { Answer, Figures, Inputs, OpenedStudy, Part, WeatherFiles } from './types.ts'
 
 /** Cep has none: the year of the equipment has no choice of rules. */
 export type Assumed = 'bbio' | 'dh'
@@ -19,6 +18,9 @@ export const applies = (fig: string, { last }: OpenedStudy): fig is Assumed =>
 
 /** What was found, also that there is nothing: some surfaces have no such rule. */
 const found = new Map<string, number | 'none'>()
+/** The figure, or the DH of one part of a building in two parts. */
+export const figureHere = ({ values, dhOf }: Figures, fig: Assumed, part: Part | undefined) =>
+  part !== undefined && fig === 'dh' && dhOf ? dhOf[part] : values[fig]
 /** Gives the way to stop it. */
 function calculate({ name, inputs, files, fig, part: own }: Omit<Asked, 'mine'>, then: () => void) {
   let worker: Worker | undefined,
@@ -38,11 +40,10 @@ function calculate({ name, inputs, files, fig, part: own }: Omit<Asked, 'mine'>,
       worker = createWorker()
       worker.onerror = () => end('none')
       worker.onmessage = ({ data }: MessageEvent<Answer>) =>
-        end(data.type === 'probe' ? (data.figures.values[fig] ?? 'none') : 'none')
-      const only = order.shell ? undefined : fig,
-        // Of a building in two parts DH is that of one, which is a building of its own for this.
-        alone = own !== undefined && isTwoParts(order.house) ? order.house.parts[own] : undefined
-      worker.postMessage({ type: 'probe', house: alone ?? order.house, fig: only, assumed: fig, ...order.weather })
+        end(data.type === 'probe' ? (figureHere(data.figures, fig, own) ?? 'none') : 'none')
+      const only = order.shell ? undefined : fig
+      // Both parts of a building go together, because one boiler can serve both.
+      worker.postMessage({ type: 'probe', house: order.house, fig: only, assumed: fig, ...order.weather })
     },
     () => end('none')
   )
@@ -83,8 +84,8 @@ const Other = ({ name, inputs, files, fig, mine, part }: Asked) => {
           'In the method, air does not move from one storey of a home to another. With this other assumption, where it can, '
         )
       : L(
-          'Avec cette autre hypothèse, les murs et le toit gardent en été leur facteur solaire d’hiver, et les ponts thermiques sans orientation reçoivent le soleil d’une surface horizontale : ',
-          'With this other assumption, walls and roof keep their winter solar factor in summer, and thermal bridges without an orientation get the sun of a horizontal surface: '
+          'Avec cette autre hypothèse, les murs et le toit gardent en été leur facteur solaire d’hiver, les ponts thermiques sans orientation reçoivent le soleil d’une surface horizontale, et les fenêtres s’ouvrent à la même température après des jours chauds, la nuit aussi : ',
+          'With this other assumption, walls and roof keep their winter solar factor in summer, thermal bridges without an orientation get the sun of a horizontal surface, and windows open at the same temperature after hot days, also at night: '
         ),
     L(`notre ${short} est de `, `our ${short} is `),
     h('b', shown(value)),

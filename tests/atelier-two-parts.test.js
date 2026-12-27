@@ -1,6 +1,17 @@
 // A block of flats in two parts in the Atelier: one that air crosses and one that it does not. Every study is invented.
 import { beforeAll, describe, expect, it, vi } from 'vitest'
-import { compileDeclaration, inspectRsee, simulate, siteOf, teachingClimate } from 'libthbce2020'
+import {
+  compile,
+  compileDeclaration,
+  declaration,
+  exampleCombi,
+  inspectRsee,
+  simulate,
+  simulateZones,
+  siteOf,
+  teachingClimate,
+  withComfortProfile
+} from 'libthbce2020'
 import { prepare } from '../examples/studio/compile.ts'
 import { available, computed, figuresOfRun } from '../examples/studio/figures.ts'
 import { setLanguage } from '../examples/studio/i18n.ts'
@@ -23,7 +34,9 @@ import {
   printedParts,
   yearOfPart
 } from '../examples/studio/two-parts.ts'
+import { figureHere } from '../examples/studio/other-assumption.ts'
 import { yearOfParts } from '../examples/studio/two-parts-year.ts'
+import { zonesOnOneBoiler } from './flats-fixture.js'
 import { zonedFlats } from './rsee-fixture.js'
 import { automatic, flatsInTwoParts, unventilated } from './rsee-homes.js'
 
@@ -224,6 +237,29 @@ describe('The year of flats in two parts', () => {
     expect(parts[1]).toBeUndefined()
     expect(report.cep).toBeUndefined()
   }, 60000)
+  it('has the DH of two parts on one boiler, which has none for one part alone', async () => {
+    const combi = exampleCombi(),
+      pair = zonesOnOneBoiler(declaration(compile(combi, teachingClimate(siteOf(combi)))))
+    for (const { building } of pair) Object.assign(building, { location: house.building.location })
+    const parts = pair.map(part => compileDeclaration(part, climate)),
+      joined = { ...house, parts: pair },
+      profile = 'hypotheses:opaque-sun+bridge-sun'
+    expect(computed((await simulate(parts[0], { indicators: ['dh'] })).dh)).toBe(false)
+    const { zones } = await simulateZones(parts, { indicators: ['dh'] }),
+      own = figuresOfRun(await yearOfParts(joined, climate, { figs: ['dh'] }))
+    expect(own.dhOf).toEqual(zones.map(({ dh }) => dh.value))
+    expect(own.values.cep).toBeUndefined()
+    // The other assumption for DH, of the part on screen.
+    const other = figuresOfRun(
+        await yearOfParts(joined, climate, { figs: ['dh'], assume: study => withComfortProfile(study, profile) })
+      ),
+      assumed = await simulateZones(
+        parts.map(part => withComfortProfile(part, profile)),
+        { indicators: ['dh'] }
+      )
+    expect([0, 1].map(part => figureHere(other, 'dh', part))).toEqual(assumed.zones.map(({ dh }) => dh.value))
+    expect(other.dhOf[1]).not.toBe(own.dhOf[1])
+  }, 180000)
   it('keeps the chosen part in a saved file, and refuses what is no part', () => {
     adopt({ name: 'immeuble.xml', origin: 'study', inputs, files: {}, study, start: undefined })
     Object.assign(state, { fig: 'dh', run })

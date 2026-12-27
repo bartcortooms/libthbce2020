@@ -201,12 +201,12 @@ const byMessage: [test: RegExp, words: Refusal][] = [
     ]
   ],
   [
-    /Q4PaSurf\. The air leaks are those of the zone/,
+    /different values of airtightness/,
     () => [
       L('étanchéités à l’air différentes dans une zone', 'different airtightness within one zone'),
       L(
-        'Le fichier donne plusieurs valeurs de l’étanchéité à l’air pour des logements qui partagent le même air. La méthode n’en admet qu’une.',
-        'The file gives several values of airtightness for homes that share the same air. The method allows only one.'
+        'Le fichier donne plusieurs valeurs de l’étanchéité à l’air pour des logements qui partagent le même air. La méthode n’en admet qu’une. Une mesure par échantillonnage compte pour 1,2 fois sa valeur.',
+        'The file gives several values of airtightness for homes that share the same air. The method allows only one. A measurement by sampling counts as 1.2 times its value.'
       )
     ]
   ],

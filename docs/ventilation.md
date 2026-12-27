@@ -207,8 +207,8 @@ for (const house of [extracted, blown]) {
 
 | | Bbio | DH | Cep |
 | --- | --- | --- | --- |
-| Extraction | 109.3 | 1,743 | 183.7 |
-| Only blown in | 109.3 | 1,754 | 187.8 |
+| Extraction | 109.7 | 1,748 | 183.6 |
+| Only blown in | 109.7 | 1,759 | 187.7 |
 
 These figures are for this invented house and the invented climate. Bbio is the same, because it takes a conventional system for every home.
 

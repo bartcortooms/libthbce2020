@@ -4,36 +4,17 @@ import { URL } from 'node:url'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { compile, compileDeclaration, declaration, exampleCombi, simulate, simulateZones, siteOf, teachingClimate } from 'libthbce2020'
 import { demandShare, pipesOfTwoZonesHour } from '../dist/method/core/thermal-model/zones-on-one-plant.js'
-import { flatsOf, resize } from './flats-fixture.js'
+import { boilerIn, flatsOf, zonesOnOneBoiler } from './flats-fixture.js'
 
 const near = (found, wanted, name, precision = 1e-9) => expect(Math.abs(found - wanted), name).toBeLessThanOrEqual(precision * Math.max(1, Math.abs(wanted)))
 const casesOf = name => JSON.parse(readFileSync(new URL(`../spec/vectors/${name}.json`, import.meta.url), 'utf8')).cases.filter(({ expect: wanted, readings }) => wanted !== 'refused' && !readings)
 const climate = teachingClimate(siteOf(exampleCombi()))
 const counts = [2, 3], homes = 5
-const boilerOf = ({ installation }) => installation.components.find(({ kind }) => kind === 'NATURAL_GAS_CONDENSING_COMBI_BOILER')
 const pipes = { kind: 'SHARED_PIPES', homes, heatedLengthM: 100, heatedLinearUWattsPerMK: 0.2, unheatedLengthM: 30, unheatedLinearUWattsPerMK: 0.25,
   bufferThermalCoefficient: 0.8, pumpControl: 'CONSTANT_SPEED', pumpPowerW: 80 }
 const loop = { kind: 'LOOP', homes, heatedLength: 60, outsideLength: 10, linearLossWPerMK: 0.2, bufferThermalCoefficient: 0.5, pumpPowerW: 40 }
 
-/** Two flats that air crosses and three that it does not, of one size, on one boiler. `sizes` makes the flats of a zone larger. */
-function zonesOf(change = () => {}, sizes = [1, 1]) {
-  return counts.map((count, i) => {
-    const house = declaration(compile(exampleCombi(), climate))
-    if (sizes[i] !== 1) {
-      resize(house, sizes[i])
-      const { area } = house.building.zones[0].groups[0]
-      boilerOf(house).hotWater.emitter.groupArea = area
-      house.installation.house.dh.inertia.area = area
-    }
-    const own = flatsOf(house, count), { id } = own.building.zones[0]
-    const study = JSON.parse(JSON.stringify(own).replaceAll(`"${id}"`, `"zone-${i}"`)), boiler = boilerOf(study)
-    boiler.installation.homes = homes
-    const [zone] = study.building.zones
-    zone.infiltrationGeometry.winterTraversant = i === 0
-    change(boiler, i, study)
-    return study
-  })
-}
+const boilerOf = boilerIn, zonesOf = (change, sizes) => zonesOnOneBoiler(declaration(compile(exampleCombi(), climate)), { change, sizes, counts })
 const run = async (studies, options) => {
   const result = await simulateZones(studies.map(study => compileDeclaration(study, climate)), options)
   for (const { finalEnergy } of result.zones) expect(finalEnergy).toMatchObject({ status: 'computed' })
@@ -84,9 +65,10 @@ describe('two zones on one boiler', () => {
     const whole = flatsOf(declaration(compile(exampleCombi(), climate)), homes), boiler = boilerOf(whole)
     boiler.installation.homes = homes
     piped(boiler)
-    const one = await simulate(compileDeclaration(whole, climate)), both = await run(zonesOf(piped))
-    for (const zone of both.zones) for (const key of ['dh', 'cep', 'cepNr', 'finalEnergy']) near(zone[key].value, one[key].value, key, 1e-7)
-    near(both.cep.value, one.cep.value, 'building', 1e-7)
+    const one = await simulate(compileDeclaration(whole, climate)), both = await run(zonesOf(piped), { settle: 'HOURS' })
+    // Windows make differences of rounding grow in spring and autumn (AMB-217). DH does not notice, and the year of the equipment hardly.
+    for (const zone of both.zones) for (const key of ['dh', 'cep', 'cepNr', 'finalEnergy']) near(zone[key].value, one[key].value, key, key === 'dh' ? 1e-7 : 1e-5)
+    near(both.cep.value, one.cep.value, 'building', 1e-5)
   }, 120000)
 
   // The flats of the second zone are half as large again, with the same radiators.
@@ -169,6 +151,33 @@ describe('two zones on one boiler', () => {
     expect(seasons(isolated)[0]).not.toEqual(seasons(isolated)[1])
     expect(permanent.sharedHeatingDays.together).toBeGreaterThanOrEqual(Math.max(...permanent.sharedHeatingDays.zones))
     expect(isolated).not.toHaveProperty('sharedHeatingDays')
+  }, 120000)
+
+  // AMB-220 says why no printed figure can show the years that are left out. Zones that differ much and bare pipes inside make each depend more on the other.
+  it.each([
+    { name: 'one small flat beside twelve large ones', counts: [1, 12], sizes: [0.5, 1.4], linearU: 0.2 },
+    { name: 'bare pipes among the rooms', counts: [1, 6], sizes: [0.6, 1.5], linearU: 1.2 }
+  ])('have the figures of settled hours without all of their years: $name', async ({ counts, sizes, linearU }) => {
+    const all = counts[0] + counts[1], change = boiler => {
+      boiler.installation.hydraulic.intergroup = { ...pipes, homes: all, heatedLengthM: 20 * all, heatedLinearUWattsPerMK: linearU }
+      boiler.hotWater.declaration.primaryNetwork = { ...loop, homes: all, heatedLength: 12 * all, linearLossWPerMK: linearU }
+    }
+    const studies = zonesOnOneBoiler(declaration(compile(exampleCombi(), climate)), { change, sizes, counts }), indicators = ['dh', 'finalEnergy', 'cep']
+    let years = 0
+    const onProgress = ({ mode, completed, total }) => { if (mode === 'thc' && completed === total) years++ }
+    const [figures, settled] = [await run(studies, { indicators, settle: 'FIGURES', onProgress }), await run(studies, { indicators, settle: 'HOURS' })]
+    figures.zones.forEach(({ dh, cep }, i) => {
+      expect(Math.abs(dh.value - settled.zones[i].dh.value)).toBeLessThan(0.15)
+      expect(Math.abs(cep.value - settled.zones[i].cep.value)).toBeLessThan(0.01)
+    })
+    // As without a common boiler: each kind of year is announced as complete once for each zone.
+    expect(years).toBe(2)
+  }, 180000)
+  it('settle their hours when hours are asked for, and refuse another way', async () => {
+    const studies = zonesOf(piped, [1, 1.5]), options = { indicators: ['finalEnergy'], hours: [10, 5000] }
+    const [asked, strict] = [await run(studies, options), await run(studies, { ...options, settle: 'HOURS' })]
+    expect(asked).toEqual(strict)
+    await expect(run(studies, { settle: 'DAYS' })).rejects.toThrow('settle')
   }, 120000)
 
   it('are refused when they describe different boilers or pipes', async () => {

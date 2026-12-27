@@ -26,7 +26,7 @@ console.table(result.hours.bbio[0].groups.map(group => ({
 })))
 ```
 
-The [synthetic year](climate.md) gives about 111.3 Bbio points for the whole block. Try reducing `flats.building.envelope.roofs[0].uValue` from 0.16 to 0.12 W/(m²·K), then compile and run again. Compare the changes in each flat. Use `groupId` to match observations because airflow can change the calculation order.
+The [synthetic year](climate.md) gives about 111.5 Bbio points for the whole block. Try reducing `flats.building.envelope.roofs[0].uValue` from 0.16 to 0.12 W/(m²·K), then compile and run again. Compare the changes in each flat. Use `groupId` to match observations because airflow can change the calculation order.
 
 ## Check the inputs by hand
 
@@ -75,6 +75,29 @@ installedUses.lifts = {
 ```
 
 The electricity has two parts. In motion it follows the trips, and so the number of people. Standing still a lift with the default standby takes about 250 W day and night, which is over 2,000 kWh a year. In a small building that is most of it. A lift shared with other zones of flats needs them in `zones` too. The report gives the part of one flat in `annual.lifts.liftsWh`, and the hours in `lifts.liftsWh`. Escalators, lifts in a house and lifts between two levels only are not calculated.
+
+## Summer comfort of groups that share their air
+
+Homes that differ in mass, sun or ventilation belong in several thermal groups. The groups of one zone share its air: what one draws in less than it extracts comes from the others. Give one study for each group, with the group as the only one of the zone, its own homes and the equipment of its mean home. `simulateGroups` runs their years together ([AMB-230](choices-equipment.md)):
+
+```js
+import { compileDeclaration, exampleGroups, simulateGroups, siteOf, teachingClimate } from 'libthbce2020'
+
+const studies = exampleGroups(), weather = teachingClimate(siteOf(studies[0]))
+const { groups } = await simulateGroups(studies.map(study => compileDeclaration(study, weather)), { hours: [5000] })
+for (const { dh, hours } of groups) {
+  if (dh.status !== 'computed') throw new Error(JSON.stringify(dh))
+  console.log(Math.round(dh.value), hours.comfort[0].otherGroups)
+}
+```
+
+The example has two attached houses. The first extracts 180 m³/h and the second, which is lighter and has more sun, 60. Alone they have 1685 and 3156 °C·h. Together the first takes in warm air of the second and has 1758. The second draws more air from outside and has 3039.
+
+- **A study of a group is not a building of its own.** Its Bbio and Cep mean nothing. Take the Bbio from a study of the whole envelope with all its groups. Cep is not calculated for such homes.
+- What the zone has once must be the same in each study: its id, height, permeability, setpoints, exposure to wind and permit date.
+- `hall: { groupId }` names a group that is itself the hall. `houses: [1, 3]` says how many houses each study stands for, when it is a mean house. Flats give their number in their own study.
+- Each group has its own DH and ceiling. There is no DH of the zone.
+- Sunlit spaces are not calculated here. Two zones do not exchange air: calculate the groups of one zone at a time.
 
 ## One boiler for the building
 
@@ -141,3 +164,19 @@ const report = await simulateZones([first, second])
 ```
 
 A study of one zone alone then has no DH or Cep, because it does not say what the other zone asks of the boiler. [AMB-220](choices-equipment.md) says how the zones share it.
+
+Each zone changes the heat that the other needs, so their years are calculated in turns. For the figures this ends as soon as no printed one can change. With `hours`, it goes on until the hours of both agree, which takes longer. If you want hours only for a picture, `settle: 'FIGURES'` is quicker.
+
+## Solar panels
+
+Panels on the roof serve the whole building. Describe them as they are, and give the number of flats as `homes`:
+
+```js
+study.installation.components.push({
+  id: 'panels', kind: 'BUILDING_PHOTOVOLTAIC',
+  installation: { ...panels, homes: 12 } // the fields of the whole roof, for 12 flats
+})
+study.installation.services.LOCAL_PRODUCTION = 'panels'
+```
+
+In each hour the electricity goes to all uses in the building, and what is left goes to the grid. Cep only counts what is still bought. The amounts in the report are those of one flat. For two zones, describe the same panels in both studies, with the flats of both as `homes`. [AMB-224](choices-equipment.md) gives the equations, and [the house with panels](floor-pv.md) follows an hour.

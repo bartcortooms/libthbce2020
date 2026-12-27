@@ -65,8 +65,8 @@ import { addSolarPeriod, solarPeriodOfHour, type SolarWaterHeaterPeriod } from '
 import { resolveBuildingRegulatoryReferenceSurface } from '../core/building/regulatory-reference-surface.js';
 import { calculatePhotovoltaicFieldHour, prepareBuildingPhotovoltaic, PhotovoltaicDeclarationError,
   type BuildingPhotovoltaicInstallation, type PreparedPhotovoltaicField } from '../core/generation/photovoltaic-field.js';
-import { accumulatePhotovoltaicPeriod, beginPhotovoltaicPeriod, calculateBuildingSelfConsumptionHour, photovoltaicAnnualRates,
-  type PhotovoltaicBalanceHour, type PhotovoltaicPeriod } from './photovoltaic-self-consumption.js';
+import { accumulatePhotovoltaicPeriod, beginPhotovoltaicPeriod, calculateBuildingSelfConsumptionHour, photovoltaicAnnualRates, shareOfPanels,
+  type PhotovoltaicBalanceHour, type PhotovoltaicPeriod, type ZoneOnPanels } from './photovoltaic-self-consumption.js';
 
 /** Installed uses outside the admitted model must be expressly absent. */
 export interface ResidentialThCInstalledUses {
@@ -803,13 +803,14 @@ function accumulateCarParks(period: ThCPeriodEnergy, hour: CarParkHour | undefin
     ventilationWh: (period.carParks?.ventilationWh ?? 0) + hour.ventilationWh };
 }
 function photovoltaicHour(fields: readonly PreparedPhotovoltaicField[], weather: ThCWeatherYear, endHour: number,
-  consumed: ThCElectricityUses, householdAppliances: WattHours): PhotovoltaicHour {
+  consumed: ThCElectricityUses, householdAppliances: WattHours, homes: number, panels: ZoneOnPanels | undefined): PhotovoltaicHour {
+  const share = shareOfPanels(THC_ELECTRICITY_USES.reduce<number>((sum, use) => sum + consumed[use], householdAppliances), endHour, homes, panels);
   const iteration = endHour - 1;
   const row = weather.data.getHour(iteration);
   const fieldHours = fields.map(field => ({ fieldId: field.declaration.fieldId, hour: calculatePhotovoltaicFieldHour(field, iteration, row) }));
-  const production = wattHours(fieldHours.reduce((sum, entry) => sum + entry.hour.production, 0));
+  const production = wattHours(fieldHours.reduce((sum, entry) => sum + entry.hour.production, 0) * share);
   return { ...calculateBuildingSelfConsumptionHour({ endHour, consumed, householdAppliances, production }),
-    fields: fieldHours.map(({ fieldId, hour }) => ({ fieldId, production: hour.production, dcPowerW: hour.dcPowerW, lim: hour.lim,
+    fields: fieldHours.map(({ fieldId, hour }) => ({ fieldId, production: wattHours(hour.production * share), dcPowerW: hour.dcPowerW, lim: hour.lim,
       moduleC: hour.moduleC, effectiveIrradiance: hour.effectiveIrradiance })) };
 }
 function withPhotovoltaic<T extends ThCPeriodEnergy>(period: T, selected: boolean): T {
@@ -1709,7 +1710,7 @@ function simulateDirectResidentialThC(input: DirectFamilyThCAnnualInput, trace?:
       ...(result.heatersHour === undefined ? {} : { electricHeaters: result.heatersHour.ledger }),
       ...(coolingRow === undefined ? {} : { cooling: coolingRow }),
       ...(photovoltaic === undefined ? {} : { photovoltaic: photovoltaicHour(photovoltaic, input.weather, endHour,
-        electricity, result.householdAppliances) }),
+        electricity, result.householdAppliances, input.photovoltaic!.homes ?? 1, trace?.panels) }),
       ...(result.manualLogHeating === undefined ? {} : { manualLogHeating: result.manualLogHeating,
         wood: { carrier: 'WOOD' as const, consumed: { heating: result.manualLogHeating.consumedWood }, imported: { heating: result.manualLogHeating.consumedWood },
           totalConsumed: result.manualLogHeating.consumedWood, totalImported: result.manualLogHeating.consumedWood } }),
@@ -1909,7 +1910,7 @@ function simulateSharedResidentialThC(input: ResidentialSharedThCAnnualInput, tr
         commonIdleDiagnostic: connected.machine.commonIdleAuxiliaryEnergy,
         chargeTemperature: connected.chargeTemperature, uncorrectedEcsPoint: connected.uncorrectedEcsPoint },
       ...(photovoltaic === undefined ? {} : { photovoltaic: photovoltaicHour(photovoltaic, input.weather, endHour,
-        electricity, result.householdAppliances) }),
+        electricity, result.householdAppliances, input.photovoltaic!.homes ?? 1, trace?.panels) }),
       ...(connected.heatingBackup === undefined ? {} : { heatingBackup: { called: connected.heatingBackup.called,
         requested: connected.heatingBackup.called ? connected.heatingBackup.requestedEnergy : wattHours(0),
         supplied: connected.heatingBackup.suppliedEnergy, consumed: connected.heatingBackup.consumedEnergy,

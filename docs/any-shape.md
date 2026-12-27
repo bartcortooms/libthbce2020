@@ -191,7 +191,7 @@ The house above, at the teaching weather and with its trees 12 m in front of the
 
 | Sunspace | Bbio | Heating need | Cooling need | DH | Cep |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| None | 69.7 | 15.8 | 13.7 | 2,948 | 78.9 |
+| None | 69.7 | 15.8 | 13.7 | 2,953 | 78.9 |
 | With outside blinds and openings | 75.2 | 19.1 | 11.7 | 6,026 | 84.8 |
 | The same glass, without blinds or openings | 89.2 | 17.8 | 20.7 | 12,006 | 82.1 |
 
@@ -348,7 +348,7 @@ console.log(slatsReport.bbio.value, slatsReport.dh.value)
 
 The wall around the window keeps its full sun, as under an overhang.
 
-The house above has a Bbio of 69.7 and a DH of 2,948 without shade, 71.8 and 2,560 with this pergola, and 75.1 and 1,997 with the slats. These are teaching values, also for the glass.
+The house above has a Bbio of 69.7 and a DH of 2,953 without shade, 71.8 and 2,563 with this pergola, and 75.1 and 1,999 with the slats. These are teaching values, also for the glass.
 
 **With another shade.** Fins, an inside corner or an overhang keep their own place beside a pergola or slats, measured from the outer face of the wall ([AMB-152](choices-envelope.md)). These are refused with a reason, because the rules say nothing of them: a window only partly under a cover or higher than it, a window under two covers, slats under a pergola, a pergola over a sunspace, slats behind one, an overhang under a solid cover, and a venetian blind. An **awning that rolls out** is refused too: the rules do not cover movable protections that stand out from the wall (Annexe IV, p. 66). A cover that slopes cannot be described.
 
@@ -369,10 +369,10 @@ The same house, with electric heaters and each tank of 200 L in the two places. 
 
 | | Bbio | DH | Cep | Lost by the tank | Lost by the pipes | Electricity for hot water | Electricity for heating |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Electric tank in the house | 69.1 | 2830 | 117.4 | 632 kWh | 132 kWh | 2067 kWh | 3200 kWh |
-| Electric tank in the garage | 69.1 | 2703 | 125.5 | 823 kWh | 190 kWh | 2316 kWh | 3378 kWh |
-| Heat pump tank in the house | 69.1 | 2879 | 98.7 | 862 kWh | 132 kWh | 1145 kWh | 3129 kWh |
-| Heat pump tank in the garage | 69.1 | 2703 | 107.7 | 1137 kWh | 190 kWh | 1374 kWh | 3378 kWh |
+| Electric tank in the house | 69.1 | 2834 | 117.4 | 632 kWh | 132 kWh | 2066 kWh | 3200 kWh |
+| Electric tank in the garage | 69.1 | 2707 | 125.5 | 823 kWh | 190 kWh | 2315 kWh | 3378 kWh |
+| Heat pump tank in the house | 69.1 | 2883 | 98.7 | 862 kWh | 132 kWh | 1145 kWh | 3129 kWh |
+| Heat pump tank in the garage | 69.1 | 2707 | 107.7 | 1137 kWh | 190 kWh | 1374 kWh | 3378 kWh |
 
 The tank stands in colder air and loses more. Its heat no longer helps to heat the rooms in winter, and no longer warms them in summer. Bbio does not look at the equipment. These are teaching equipment and teaching weather.
 

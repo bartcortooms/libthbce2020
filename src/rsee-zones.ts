@@ -16,8 +16,8 @@ export interface RseeZonesImport {
   readonly zones: readonly RseeEnergyImport[]
 }
 
-/** The generations behind the emitters and the taps of a zone. */
-function generationsBehind(records: Records): Set<number | undefined> {
+/** @internal The generations behind the emitters and the taps of a zone. */
+export function generationsBehind(records: Records): Set<number | undefined> {
   const branches = (side: string) => records.list(records.input, `Distribution_Intergroupe_${side}_Collection`, 'Distribution_Intergroupe_' + side)
   const behind = (side: string, link: number | undefined) => branches(side).filter(item => link !== undefined && records.number(item, 'Index') === link).map(item => records.number(item, 'Id_Gen'))
   const emitters = records.list(records.group, 'Emetteur_Collection', 'Emetteur'), taps = records.list(records.group, 'Emetteur_ECS_Collection', 'Emetteur_ECS')
@@ -27,7 +27,8 @@ function generationsBehind(records: Records): Set<number | undefined> {
   ])
 }
 
-const without = (node: XmlNode, collection: string, keeps: (item: XmlNode) => boolean): XmlNode =>
+/** @internal */
+export const without = (node: XmlNode, collection: string, keeps: (item: XmlNode) => boolean): XmlNode =>
   ({ ...node, children: node.children.map(child => child.name === collection ? { ...child, children: child.children.filter(keeps) } : child) })
 
 /** The records of each zone, as if the building had no other: its own generations and those behind both. */
@@ -51,8 +52,8 @@ function placesOf(input: XmlNode, building: XmlNode, zones: readonly XmlNode[], 
   })
 }
 
-/** The envelope of one zone as that of a whole building, with the DH that the file prints for it. */
-function envelopeOf(envelope: RseeImport, place: number, index: string | undefined): RseeImport {
+/** @internal The envelope of one zone as that of a whole building, with the DH that the file prints for it. */
+export function envelopeOf(envelope: RseeImport, place: number, index: string | undefined): RseeImport {
   const { declaration, report } = envelope, { building, bbio } = declaration
   if (building.zones.length === 1) return envelope
   const zone = building.zones[place]!, groupIds = zone.groups.map(group => group.id), { envelope: surfaces } = building, id = `${declaration.id}-zone-${place + 1}`

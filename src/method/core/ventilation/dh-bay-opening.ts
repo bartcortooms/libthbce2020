@@ -15,7 +15,7 @@ import { validateProtectedPmAirPassageDeclaration, parseProtectedPmAirPassageCla
 import { resolveOpeningStackHeight } from './opening-stack-height.js';
 import { resolveSurventilationTraversant } from './surventilation-traversance.js';
 import { createDhBayOpeningInitialState, computeDhBayOpeningControl, computeThCBayOpeningControl,
-  type DhBayOpeningState, type DhBayOpeningControlResult, type DhBayOpeningProtection } from './dh-bay-opening-control.js';
+  type DhBayOpeningState, type DhBayOpeningControlResult, type DhBayOpeningProtection, type WindowHypotheses } from './dh-bay-opening-control.js';
 
 export type DhBayOpeningsDeclaration = 'NONE' | {
   readonly kind: 'MANUAL_UNPROTECTED' | 'MANUAL_WITH_PM1';
@@ -103,8 +103,8 @@ function physicalCelsius(temperature: Kelvin, context: string) {
  * operation label/fraction does not establish manual management; only the
  * explicit owned declaration does. Fixed manual shutters may coexist.
  */
-export function prepareDhBayOpenings(building: Building, declaration: DhBayOpeningsDeclaration): DhBayOpeningGroup | undefined {
-  return prepareResidentialBayOpenings(building, declaration, SimulationMode.TH_D, undefined, false);
+export function prepareDhBayOpenings(building: Building, declaration: DhBayOpeningsDeclaration, hypotheses?: WindowHypotheses): DhBayOpeningGroup | undefined {
+  return prepareResidentialBayOpenings(building, declaration, SimulationMode.TH_D, undefined, false, hypotheses);
 }
 
 /** REQ-060: physical/controller predecessor is caller-owned, never a selected start ratio. */
@@ -135,7 +135,7 @@ function requireThCEffectiveCoolingAuthorization(input: ResidentialOpeningHour, 
 function prepareResidentialBayOpenings(building: Building, declaration: DhBayOpeningsDeclaration,
   mode: SimulationMode.TH_C | SimulationMode.TH_D,
   previous: { readonly endHour: number; readonly states: readonly DhBayOpeningState[] } | undefined,
-  actualCooled: boolean) {
+  actualCooled: boolean, hypotheses?: WindowHypotheses) {
   if (building.zones.length !== 1 ||
       (building.zones[0].usage !== UsageType.SINGLE_FAMILY_HOUSE && building.zones[0].usage !== UsageType.COLLECTIVE_HOUSING) ||
       building.zones[0].groups.length !== 1) throw new Error('DH bay openings require one identified residential group.');
@@ -335,7 +335,7 @@ function prepareResidentialBayOpenings(building: Building, declaration: DhBayOpe
             requestedAreaInterval: Object.freeze({ lower: squareMeters(0), upper: squareMeters(0) }) });
         }
         if (!('rawComfortLimit' in input) || input.rawComfortLimit === undefined) throw new Error('Th-D opening requires its actual raw comfort limit.');
-        return computeDhBayOpeningControl({ ...common, mode, rawComfortLimit: input.rawComfortLimit });
+        return computeDhBayOpeningControl({ ...common, mode, rawComfortLimit: input.rawComfortLimit, hypotheses });
       });
       const openings = controls.map((control, index) => ({ azimuthDeg: bays[index].azimuthDeg,
         tiltDeg: bays[index].tiltDeg, areaM2: control.openingArea }));

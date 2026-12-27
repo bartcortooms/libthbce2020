@@ -44,10 +44,11 @@ const wording = {
   HOT_WATER_LOOP: 'Hot-water loop between shared tanks and the homes: its length, the loss of its pipes and its pump. It loses heat day and night, and the homes get a part of what it loses in the heated volume (Annexe III §9.8.3.2, AMB-195).',
   GAS_BOILER: 'Gas condensing boiler of each home for heating and hot water, with its power, efficiencies, loss at rest and auxiliaries (Annexe III §8.19), and the hot-water pipes in the heated volume. The home has no tank.',
   // Carried with a stated simplification.
-  MEAN_HOME: 'Several homes described together. They are calculated as their mean home: DH and the consumption per m² are those of the building (AMB-177 for houses, AMB-180 for flats).',
+  MEAN_HOME: 'Several homes described together. They are calculated as their mean home: DH and the consumption per m² are those of all of them (AMB-177 for houses, AMB-180 for flats).',
   TANKS_AND_HOMES: 'The number of equal tanks is not that of the homes on them. Each tank gets an equal part of their hot water (Annexe III Eq. 1952, AMB-193).',
   TANKS_OUTSIDE: 'The shared tanks stand outside the heated volume. They and what heats them warm no room, so DH does not depend on them (Annexe III §9.14.3.2.6).',
-  LOOP_OF_BUILDINGS: 'The hot-water loop serves several buildings or zones. This one has its part by floor area (Annexe III Eq. 1737).',
+  TANKS_OF_GROUPS: 'Hot-water tanks serve several groups. Each group has a part of them by floor area, with its own hot water (Annexe III Eqs. 988 and 2362, AMB-231).',
+  LOOP_OF_BUILDINGS: 'The hot-water loop serves several buildings, zones or groups. This one has its part by floor area (Annexe III Eq. 1737).',
   HEATING_REPRESENTED: 'Heating is represented by one electric emitter for the whole house. Heating is never authorised in the adaptive comfort period (Annexe III §4.6.3), and DH is only counted there (§13.5).',
   HOT_WATER_REPRESENTED: 'The machine which heats the water is represented by an outdoor-air one which holds the stored water at 55 °C day and night. DH depends on the heat the tanks and the pipes lose indoors, which come from the file.',
   RADIATORS_REPRESENTED: 'The radiators of the boiler are represented by ones with water at 40 °C, without pipes and pump. Heating is never authorised in the adaptive comfort period (Annexe III §4.6.3), and DH is only counted there (§13.5).',
@@ -62,8 +63,10 @@ const wording = {
   SHUTTER_SOLAR_FACTORS: 'The file has one set of solar factors for a bay with its shutter closed. It is used for winter and for summer conditions.',
   // No DH.
   TWO_ZONES: 'The building is described as two zones. Its Bbio is calculated, but DH belongs to each zone, so one study cannot hold it. importRseeZones reads each zone with its equipment (AMB-206).',
-  SEVERAL_GROUPS: 'The homes are described as several groups of one zone, each with its own temperatures. Their Bbio is calculated. DH belongs to each group, so one study cannot hold it, and the DH of such groups is not read yet.',
+  SEVERAL_GROUPS: 'The homes are described as several groups of one zone, each with its own temperatures. Their Bbio is calculated. DH belongs to each group, so one study cannot hold it. importRseeGroups reads each group with its equipment (AMB-230).',
   ZONES_SHARE_GENERATION: 'A tank, a boiler or another machine among the heated rooms serves both zones of the building. What it loses there depends on the use of both, so neither zone can be calculated by itself (AMB-206).',
+  SHARED_GENERATION_ELSEWHERE: 'A tank, a boiler or another machine among the heated rooms serves this zone and another one. What it loses there depends on the use of both, so this zone cannot be calculated by itself.',
+  HOMES_OF_GROUPS: 'The file does not say how many homes are in each group: the homes on the hot-water taps of the groups are missing or do not add up to those of the building. The groups share their air, so none of them has a DH.',
   AUTOMATIC_SETTINGS: 'Automatic shutters or blinds without the settings of their control. Annexe III Tableau 33 gives no conventional value. Pass automaticProtection to calculate them.',
   PROTECTION: 'Bays with a protection which is not carried: a Venetian blind without usable tables of its slats, a second protection, or a type which is not recognised.',
   AUTOMATIC_OPENING: 'Bays which open automatically.',
@@ -85,7 +88,9 @@ export class Lines extends NoteLines<RseeSummerCode> { constructor() { super(wor
 
 export interface Reading { readonly records: Records, readonly mapped: Lines, readonly approximated: Lines, readonly blockers: Lines
   /** Homes described together, and the mean floor area of one. */
-  readonly homes: number, readonly shab: number, readonly flats: boolean }
+  readonly homes: number, readonly shab: number, readonly flats: boolean
+  /** The part of the group in what a generation loses among the heated rooms, when other groups have the rest. */
+  readonly partOf?: ((generation: XmlNode) => number) | undefined }
 
 /** @internal */
 export const isFlats = ({ report }: RseeImport) => report.building.usage === 2
@@ -305,11 +310,10 @@ function inertiaOf({ records, mapped, approximated, blockers, shab }: Reading, d
 /** app_ecs of Annexe III §9.3 (nomenclature p. 1044): 1 showers only, 2 an ordinary bath, 3 a large bath. */
 const appliances: Record<number, string> = { 1: 'SHOWERS_ONLY', 2: 'STANDARD_OR_OTHER', 3: 'LARGE_BATH' }
 
-/** How many homes one record of taps serves: what the file says, or one when each home has its record. */
-function homesOfTaps({ records, homes, flats }: Reading, emitters: readonly XmlNode[]) {
+/** @internal How many homes one record of taps serves: what the file says, or one when each home has its record. */
+export function homesOnTaps(records: Records, flats: boolean, emitters: readonly XmlNode[]): readonly number[] | undefined {
   const served = emitters.map(emitter => (flats ? records.number(emitter, 'nb_lgt_gr_em_e') : records.number(emitter, 'nb_maison_gr_e')) ?? (flats ? undefined : 1))
-  return served.every(count => count !== undefined && Number.isInteger(count) && count > 0) && served.reduce<number>((sum, count) => sum + count!, 0) === homes
-    ? served as number[] : undefined
+  return served.every(count => count !== undefined && Number.isInteger(count) && count > 0) ? served as number[] : undefined
 }
 
 /**
@@ -337,7 +341,7 @@ function recordOfTaps(reading: Reading, emitter: XmlNode, served: number, areaSh
 function tapsOf(reading: Reading, id: string, groupId: string): GroupTaps | undefined {
   const { records, blockers, homes, flats, shab } = reading
   const emitters = records.list(records.group, 'Emetteur_ECS_Collection', 'Emetteur_ECS'), parts = emitters.map(item => records.number(item, 'Rat_em_e'))
-  const served = homesOfTaps(reading, emitters), whole = wholeFloor(parts), sum = parts.reduce<number>((total, part) => total + (part ?? 0), 0)
+  const counted = homesOnTaps(records, flats, emitters), served = counted?.reduce((sum, count) => sum + count, 0) === homes ? counted : undefined, whole = wholeFloor(parts), sum = parts.reduce<number>((total, part) => total + (part ?? 0), 0)
   const taps = served && whole ? emitters.map((item, i) => recordOfTaps(reading, item, served[i]!, parts[i]! / sum)) : [], [first] = taps
   if (!first || taps.includes(undefined)) return void blockers.add('HOT_WATER_VALUES')
   const all = taps as Taps[], same = alike(emitters) && all.every(item => Math.abs(item.areaShare / item.homes - 1 / homes) < 1e-4)
@@ -422,7 +426,7 @@ export function importRseeSummer(xml: string, options: RseeImportOptions = {}): 
 }
 
 /** @internal The records of one zone, and what it shares with the other zone of its building (AMB-206). */
-export interface Place { readonly records: Records, readonly permitDate: string, readonly sharing?: Sharing }
+export interface Place { readonly records: Records, readonly permitDate: string, readonly sharing?: Sharing, readonly partOf?: Reading['partOf'] }
 /** @internal The generations behind both zones, and the part of this one in the floor area behind them (Annexe III Eq. 988). */
 export interface Sharing { readonly generations: ReadonlySet<XmlNode>, readonly part: number, readonly generationId: string
   /** The building with both zones, and all its homes. */
@@ -431,11 +435,11 @@ export interface Sharing { readonly generations: ReadonlySet<XmlNode>, readonly 
   readonly more: boolean, readonly inside: boolean }
 
 /** @internal */
-export function equipmentBeside(envelope: RseeImport, { records, permitDate, sharing }: Place): RseeSummerImport {
+export function equipmentBeside(envelope: RseeImport, { records, permitDate, sharing, partOf }: Place): RseeSummerImport {
   const mapped = new Lines(), approximated = new Lines(), blockers = new Lines()
   const { id } = envelope.declaration, thermal = envelope.declaration.building.zones[0]!.groups[0]!, groupId = thermal.id
   const homes = envelope.report.building.dwellings
-  const reading: Reading = { records, mapped, approximated, blockers, homes, shab: thermal.area / homes, flats: isFlats(envelope) }
+  const reading: Reading = { records, mapped, approximated, blockers, homes, shab: thermal.area / homes, flats: isFlats(envelope), partOf }
   if (homes > 1) approximated.add('MEAN_HOME', homes)
   envelopeBlockers(envelope, blockers, sharing)
   const ventilation = ventilationOf(reading, id, groupId), hotWater = hotWaterOf(reading, id, groupId)

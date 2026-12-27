@@ -192,6 +192,22 @@ export function joined(first, second) {
   return replaced(xml, '</Zone_Collection>', () => replaced(inside(own, 'Zone_Collection'), '<Zone><Index>1<', '<Zone><Index>2<') + '</Zone_Collection>')
 }
 /**
+ * Two files of `tied` homes as one zone with a group from each. Each group has its own tanks and its own extract unit, or both take theirs from the first
+ * file: `tanks` is then the number of tanks behind the taps of both, and `unit` holds for the outlets of both.
+ */
+export function together(first, second, { tanks, unit = false } = {}) {
+  const linked = (xml, index) => replaced(xml, /<Qv_rep_pointe>/g, `<Id_Systeme_Mecanique>${index}</Id_Systeme_Mecanique><Qv_rep_pointe>`)
+  let other = replaced(linked(second, unit ? 1 : 2), '<Ventilation_Mecanique><Index>1<', '<Ventilation_Mecanique><Index>2<')
+  const renumbered = joined(linked(first, 1), other), [, one, two] = renumbered.match(/(<Zone>.*?<\/Zone>)(<Zone>.*?<\/Zone>)/s)
+  const inside = (xml, name) => xml.match(new RegExp(`<${name}>(.*)</${name}>`, 's'))[1], homes = xml => Number(inside(xml, 'NB_logement'))
+  let zone = replaced(one, '</Groupe_Collection>', () => inside(two, 'Groupe_Collection').replace('<Index>1<', '<Index>2<') + '</Groupe_Collection>')
+  zone = replaced(zone, /<NB_logement>\d+</, `<NB_logement>${homes(one) + homes(two)}<`)
+  if (!unit) zone = replaced(zone, '</Ventilation_Mecanique_Collection>', () => inside(two, 'Ventilation_Mecanique_Collection') + '</Ventilation_Mecanique_Collection>')
+  other = renumbered.replace(one + two, () => zone)
+  if (tanks === undefined) return other
+  return replaced(replaced(replaced(other, /<Id_Dist_Primaire>101</g, '<Id_Dist_Primaire>1<'), /<Generation><Index>120<.*?<\/Generation>/s, ''), /<nb_assembl>\d+</, `<nb_assembl>${tanks}<`)
+}
+/**
  * Five invented flats in two zones: air crosses the two of the first, 200 m², and not the three of the second, 300 m².
  * `dh` are the DH that the file prints for the zones, each with its ceiling. `change` alters the description of a zone.
  */

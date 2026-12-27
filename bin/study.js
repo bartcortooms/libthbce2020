@@ -51,6 +51,8 @@ Use --bbio-only for a Th-BC file without cold water. Only examples imply --teach
                                        hypotheses:opaque-sun+bridge-sun+vent-air+tank-room
                                        hypotheses:air-between-storeys
                                        hypotheses:opaque-sun+bridge-sun+air-between-storeys
+                                       hypotheses:windows
+                                       hypotheses:opaque-sun+bridge-sun+windows
                                        They are not in the method and prove nothing about any other tool.
 --bbio-profile PROFILE                Choose published (default) or our own hypotheses for Bbio
                                        hypotheses:windows-all-year

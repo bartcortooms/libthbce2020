@@ -1,0 +1,154 @@
+/**
+ * The summer year of several thermal groups that share the air of one zone (Annexe III §§5.5.3 and 5.6, pp. 133 and 134).
+ *
+ * Each group has a year of its own, with its rooms, equipment and controls. Every hour it stops at the balance of air. Here that
+ * balance is made for the whole zone (Eq. 167). Then the groups that give air to the Hall end their hour, then the Hall, and then
+ * the groups that receive air from it. Air from another group has the temperature of this hour (AMB-230) and the water of the
+ * hour before (Eq. 174), as in Bbio (AMB-078).
+ */
+import { createInternalAirStateFromPrevious, type HumidityAwareAirState } from '../core/ventilation/air-state.js';
+import type { ExteriorAirInlets } from '../core/ventilation/exterior-inlet.js';
+import { prepareFictitiousHallTransferFromPreviousHumidity } from '../core/ventilation/fictitious-hall.js';
+import { hasAnalyticalNoExchange, hasNumericalHallResolution, solveZoneAirflow, type DhComparisonMassFlows,
+  type GroupAirEndpoint, type ZoneAirflowGroup, type ZoneAirflowInput, type ZoneAirflowResult, type ZoneGroupAirflow } from '../core/ventilation/zone-airflow.js';
+import { cubicMetersPerHour, kelvinToCelsius, type Celsius, type Kelvin } from '../utils/units.js';
+
+/** What the balance of air of one hour needs from a group: its mechanical flows, its leaks and the air it had an hour before. */
+export interface AirBalanceRequest { readonly zone: ZoneAirflowInput; readonly comparisonMassFlows: DhComparisonMassFlows | undefined }
+
+/** Air that enters a group from the Hall, or the Hall from another group. */
+export interface AirFromGroups { readonly id: string; readonly massFlowKgPerS: number; readonly air: HumidityAwareAirState<'internal'> }
+
+/** The answer: the flows of the group, and the air that comes in from other groups. Without it, the group is alone in its zone. */
+export interface AirOfHour { readonly pressure: ZoneAirflowResult; readonly fromGroups?: readonly AirFromGroups[] }
+
+/** The year of one group. It asks for the balance of air of every hour, and goes on with the answer. */
+export type DhYear<R> = Generator<AirBalanceRequest, R, AirOfHour>;
+
+/** A group that is alone in its zone settles the balance itself. */
+export const balanceAlone = ({ zone, comparisonMassFlows }: AirBalanceRequest): AirOfHour => ({ pressure: solveZoneAirflow(zone, comparisonMassFlows) });
+
+export interface GroupInZone<R> {
+  readonly groupId: string;
+  /** The number of homes. The year is that of their mean home, and the balance of air takes them all. */
+  readonly homes: number;
+  readonly year: DhYear<R>;
+  /** Runs a step of the year where its messages are collected. */
+  readonly within: <T>(body: () => T) => T;
+}
+
+/** The flows of all homes of a group, from those of its mean home. */
+function wholeGroup({ geometry, previous, mechanical }: ZoneAirflowGroup, homes: number): ZoneAirflowGroup {
+  const { roof, ...facades } = geometry.coefficients;
+  const extractFlow = cubicMetersPerHour(mechanical.extractFlow * homes);
+  return { previous,
+    geometry: { ...geometry, coefficients: {
+      facadeWindwardLow: facades.facadeWindwardLow * homes, facadeWindwardHigh: facades.facadeWindwardHigh * homes,
+      facadeLeewardLow: facades.facadeLeewardLow * homes, facadeLeewardHigh: facades.facadeLeewardHigh * homes,
+      roof: roof === undefined ? undefined : roof * homes } },
+    mechanical: mechanical.kind === 'explicit'
+      ? { ...mechanical, supplyFlow: cubicMetersPerHour(mechanical.supplyFlow * homes), extractFlow } : { ...mechanical, extractFlow } };
+}
+
+/** The air inlets of the zone. A group without them says so. Inlets that follow the pressure need one pair of pressures (Eq. 149). */
+function inletsOfZone(requests: readonly ZoneAirflowInput[], homes: readonly number[]): ZoneAirflowInput['airInlets'] {
+  const own = requests.map(({ airInlets }) => airInlets as 'none' | ExteriorAirInlets);
+  const first = own.find(inlets => inlets !== 'none');
+  if (first === undefined) return 'none';
+  const module = (value: number, i: number) => cubicMetersPerHour(value * homes[i]!);
+  const groups = own.map((inlets, i) => {
+    const groupId = requests[i]!.groups[0]!.geometry.groupId;
+    if (inlets === 'none') return { groupId, kind: 'none' as const };
+    if (inlets.kind !== first.kind || inlets.usage !== first.usage || inlets.zoneHeight !== first.zoneHeight ||
+        (inlets.kind === 'pressure-regulating-exterior' && first.kind === 'pressure-regulating-exterior' &&
+          (inlets.lowerThresholdPa !== first.lowerThresholdPa || inlets.upperThresholdPa !== first.upperThresholdPa))) {
+      throw new Error('The groups of a zone need air inlets of one kind, which open at the same pressures.');
+    }
+    const { reverseFlowFactor } = inlets;
+    return inlets.kind === 'fixed-exterior' ? { groupId, kind: inlets.kind, module: module(inlets.module, i), reverseFlowFactor }
+      : { groupId, kind: inlets.kind, module: module(inlets.module, i), highPressureModule: module(inlets.highPressureModule, i), reverseFlowFactor };
+  });
+  const { usage, zoneHeight } = first;
+  return (first.kind === 'fixed-exterior' ? { kind: 'group-fixed-exterior', usage, zoneHeight, groups }
+    : { kind: 'group-pressure-regulating-exterior', usage, zoneHeight, lowerThresholdPa: first.lowerThresholdPa,
+      upperThresholdPa: first.upperThresholdPa, groups }) as ZoneAirflowInput['airInlets'];
+}
+
+/** The balance of the zone, from the requests of its groups for the same hour. */
+export function balanceOfZone(requests: readonly AirBalanceRequest[], homes: readonly number[], hallGroupId?: string): ZoneAirflowResult {
+  const zones = requests.map(({ zone }) => zone), [first] = zones as [ZoneAirflowInput];
+  if (zones.some(zone => zone.zoneId !== first.zoneId || zone.hour !== first.hour || zone.windSpeed !== first.windSpeed ||
+      zone.siteAltitude !== first.siteAltitude || zone.floorAboveGround !== first.floorAboveGround ||
+      zone.externalAir.temperature !== first.externalAir.temperature || zone.externalAir.humidityRatio !== first.externalAir.humidityRatio)) {
+    throw new Error('The groups of a zone need the same hour, weather, altitude and floor height.');
+  }
+  if (requests.some(({ comparisonMassFlows }) => comparisonMassFlows !== undefined)) throw new Error('Compared air masses are for one group alone in its zone.');
+  return solveZoneAirflow({ ...first, airInlets: inletsOfZone(zones, homes), groups: zones.map((zone, i) => wholeGroup(zone.groups[0]!, homes[i]!)),
+    ...(hallGroupId === undefined ? { hall: 'fictitious' as const } : { hall: 'real' as const, hallGroupId }) });
+}
+
+/** The flows of the mean home of one group, out of those of the zone. */
+function flowsOfMeanHome(flow: ZoneAirflowResult, index: number, homes: number): ZoneAirflowResult {
+  const group = flow.groups[index]!, { volumeFlowTotals: total } = group;
+  if (homes === 1) return { ...flow, groups: [group] };
+  const mean: ZoneGroupAirflow = { groupId: group.groupId,
+    components: group.components.map(part => ({ ...part, coefficient: part.coefficient / homes, volumeFlow: part.volumeFlow / homes, massFlow: part.massFlow / homes })),
+    passiveInlets: group.passiveInlets.map(({ fixedPressureLaw: _fixed, pressureRegulatingLaw: _regulating, ...part }) =>
+      ({ ...part, volumeFlow: part.volumeFlow / homes, massFlow: part.massFlow / homes })),
+    volumeFlowTotals: { leakageEnteringM3PerH: total.leakageEnteringM3PerH / homes, leakageLeavingM3PerH: total.leakageLeavingM3PerH / homes,
+      inletEnteringM3PerH: total.inletEnteringM3PerH / homes, inletLeavingM3PerH: total.inletLeavingM3PerH / homes },
+    supplyMassFlow: group.supplyMassFlow / homes, extractMassFlow: group.extractMassFlow / homes, hallMassFlow: group.hallMassFlow / homes };
+  return { ...flow, groups: [mean] };
+}
+
+/** Lets one group end its hour, and gives the temperature of its air at the end of it. */
+type EndHour = (index: number, fromGroups: readonly AirFromGroups[]) => Celsius;
+
+/** A Hall that nobody declared has no walls and no volume: it only mixes the air of the groups that give (Eq. 130). */
+function throughFictitiousHall(flow: ZoneAirflowResult, previous: readonly GroupAirEndpoint[], homes: readonly number[], endHour: EndHour): void {
+  // Flows too small for the arithmetic to tell who gives and who receives carry nothing, as in Bbio.
+  const still = hasNumericalHallResolution(flow) || hasAnalyticalNoExchange(flow);
+  const exchange = flow.groups.map(({ hallMassFlow }) => still ? 0 : hallMassFlow);
+  const donors = exchange.flatMap((mass, i) => mass < 0 ? [{ groupId: flow.groups[i]!.groupId, endHour: flow.hour, temperature: endHour(i, []) }] : []);
+  exchange.forEach((mass, i) => { if (mass === 0) endHour(i, []); });
+  if (still) return;
+  const mixed = prepareFictitiousHallTransferFromPreviousHumidity(flow, previous, donors);
+  if (mixed.kind !== 'exchange') return;
+  for (const { groupId, stream: { massFlow } } of mixed.receivers) {
+    const i = flow.groups.findIndex(group => group.groupId === groupId);
+    endHour(i, [{ id: 'hall', massFlowKgPerS: massFlow / homes[i]!, air: mixed.air }]);
+  }
+}
+
+/** A group that is itself the Hall ends its hour after those that give it air and before those that receive its air (p. 134). */
+function throughRealHall(flow: ZoneAirflowResult, previous: readonly GroupAirEndpoint[], homes: readonly number[], endHour: EndHour): void {
+  const hall = flow.groups.findIndex(({ groupId }) => groupId === flow.hallGroupId), given: AirFromGroups[] = [];
+  flow.groups.forEach(({ groupId, hallMassFlow }, i) => {
+    if (i === hall || hallMassFlow > 0) return;
+    const temperature = endHour(i, []);
+    if (hallMassFlow < 0) given.push({ id: `from-${groupId}`, massFlowKgPerS: -hallMassFlow / homes[hall]!, air: createInternalAirStateFromPrevious(temperature, previous[i]!.air) });
+  });
+  const air = createInternalAirStateFromPrevious(endHour(hall, given), previous[hall]!.air);
+  flow.groups.forEach(({ hallMassFlow }, i) => { if (i !== hall && hallMassFlow > 0) endHour(i, [{ id: 'hall', massFlowKgPerS: hallMassFlow / homes[i]!, air }]); });
+}
+
+/** Runs the years of all groups of a zone, hour by hour. The first hour starts from each group alone, because the text gives no start. */
+export function runGroupsOfZone<R extends { readonly finalState: { readonly air: Kelvin } }>(groups: readonly GroupInZone<R>[], hallGroupId?: string): R[] {
+  const homes = groups.map(group => group.homes);
+  const steps = groups.map(({ within, year }) => within(() => year.next()));
+  while (steps.some(step => step.done !== true)) {
+    const requests = steps.map(step => {
+      if (step.done === true) throw new Error('The years of the groups of a zone need the same number of hours.');
+      return step.value;
+    });
+    const flow = balanceOfZone(requests, homes, hallGroupId), previous = requests.map(({ zone }) => zone.groups[0]!.previous);
+    const endHour: EndHour = (i, fromGroups) => {
+      const { within, year } = groups[i]!, step = within(() => year.next({ pressure: flowsOfMeanHome(flow, i, homes[i]!), fromGroups }));
+      steps[i] = step;
+      return step.done === true ? kelvinToCelsius(step.value.finalState.air) : step.value.zone.groups[0]!.previous.air.temperature;
+    };
+    if (hallGroupId === undefined) throughFictitiousHall(flow, previous, homes, endHour);
+    else throughRealHall(flow, previous, homes, endHour);
+  }
+  return steps.map(step => step.value as R);
+}

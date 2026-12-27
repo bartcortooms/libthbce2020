@@ -4,7 +4,7 @@ import { HOURS_PER_YEAR, scenarioTime } from '../calendar/conventional-calendar.
 import { SimulationMode } from '../modes/types.js';
 import { figure34UsageParameters } from '../solar/gpm-constants.js';
 import { type Area, type Kelvin, type KelvinDifference, kelvinToCelsius, kelvinDifference, squareMeters } from '../../utils/units.js';
-import { computeCpr, DELTA_THETA_EXT_INT_MANUAL_C, THETA_EI_SEUIL_BAS_C, THETA_EI_SEUIL_HAUT_C } from './bay-opening.js';
+import { computeCpr, DELTA_THETA_EXT_INT_MANUAL_C, OPENING_WIDTH_C, THETA_EI_SEUIL_BAS_C, THETA_EI_SEUIL_HAUT_C } from './bay-opening.js';
 import { computeBayEffectiveMaximumOpening } from './pm-air-passage.js';
 
 /**
@@ -31,7 +31,16 @@ export type DhBayOpeningProtection = 'NONE' | {
   readonly pmClass: ProtectedPmAirPassageClass;
 };
 
+/** Our own hypotheses for a comparison of DH. The published method takes none. */
+export interface WindowHypotheses {
+  /** Eqs. 242 and 243 without the term Δθconf_adapt. */
+  readonly atSetpoint: boolean;
+  /** Figure 62 in all hours with people at home, in place of AMB-042. */
+  readonly followNight: boolean;
+}
+
 export interface DhBayOpeningControlInput {
+  readonly hypotheses?: WindowHypotheses | undefined;
   readonly mode: SimulationMode.TH_D;
   readonly usage: UsageType.SINGLE_FAMILY_HOUSE | UsageType.COLLECTIVE_HOUSING;
   readonly protection: DhBayOpeningProtection;
@@ -116,7 +125,7 @@ export function computeDhBayOpeningControl(input: DhBayOpeningControlInput): DhB
   return computeResidentialBayOpeningControl(input);
 }
 
-export type ThCBayOpeningControlInput = Omit<DhBayOpeningControlInput, 'mode' | 'rawComfortLimit'> & {
+export type ThCBayOpeningControlInput = Omit<DhBayOpeningControlInput, 'mode' | 'rawComfortLimit' | 'hypotheses'> & {
   readonly mode: SimulationMode.TH_C;
 };
 
@@ -156,7 +165,8 @@ function computeResidentialBayOpeningControl(input: DhBayOpeningControlInput | T
   const outdoorC = temperatureC(input.outdoorTemperature, 'outdoor temperature');
   const coolingC = temperatureC(input.occupiedCoolingSetpoint, 'occupied normal cooling setpoint');
   // ✅ §13.5.3.4 limits this offset to Th-D; Th-C Eqs242–243 have no adaptive term.
-  const adaptiveOffset = kelvinDifference(input.mode === SimulationMode.TH_D
+  const hypotheses = input.mode === SimulationMode.TH_D ? input.hypotheses : undefined;
+  const adaptiveOffset = kelvinDifference(input.mode === SimulationMode.TH_D && !hypotheses?.atSetpoint
     ? Math.max(0, temperatureC(input.rawComfortLimit, 'raw discomfort limit') - coolingC) : 0);
   if (!Number.isFinite(input.maximumOpeningArea) || input.maximumOpeningArea <= 0) {
     throw new Error('DH opening maximum area must be explicit finite positive m²; fixed bays are excluded by the caller.');
@@ -171,7 +181,8 @@ function computeResidentialBayOpeningControl(input: DhBayOpeningControlInput | T
       : { kind: 'protected', rprot: protection.rprot, pmClass: protection.pmClass });
   const cpr = computeCpr(input.legalHour, input.noiseZone, input.isHeatingSeasonWithoutCooling, input.occupied);
   const openingUpperC = coolingC + adaptiveOffset + (input.isHeatingSeasonWithoutCooling ? 1 : -1);
-  const openingLowerC = openingUpperC - 2;
+  const openingLowerC = openingUpperC - OPENING_WIDTH_C; // 🔧 AMB-217
+  const closingUpperC = openingUpperC - 2;
   const closingLowerC = openingUpperC - 3;
   let lower: number;
   let upper: number;
@@ -180,11 +191,11 @@ function computeResidentialBayOpeningControl(input: DhBayOpeningControlInput | T
     // interval during absence. Eq. 240 closes the bay without evaluating Figure 62.
     lower = prior.lower;
     upper = prior.upper;
-  } else if (input.legalHour > 7 && input.legalHour < 23) {
+  } else if (hypotheses?.followNight || (input.legalHour > 7 && input.legalHour < 23)) {
     const floor = operativeC <= openingLowerC ? 0
-      : operativeC >= openingUpperC ? 1 : (operativeC - openingLowerC) / 2;
+      : operativeC >= openingUpperC ? 1 : (operativeC - openingLowerC) / OPENING_WIDTH_C;
     const ceiling = operativeC <= closingLowerC ? 0
-      : operativeC >= openingLowerC ? 1 : operativeC - closingLowerC;
+      : operativeC >= closingUpperC ? 1 : operativeC - closingLowerC;
     // AMB-166: exact image of a monotone Figure62 map; no sampled initial ratios.
     lower = Math.min(ceiling, Math.max(prior.lower, floor));
     upper = Math.min(ceiling, Math.max(prior.upper, floor));

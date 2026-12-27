@@ -14,7 +14,8 @@ import type { DhInstalledDeclaredCoolingOnlyService, DhInstalledReversibleAirToA
 import { compileInstallationGraph, placeInstallationDh, placeInstallationThC, readHouseSection, requirePlainInstallationData,
   type CompiledDh, type CompiledThC, type InstallationGraphStage } from '../composition/compose-residential.js';
 import { convertResidentialCarrierCep, type CarrierCepConversion, type ResidentialFuelAnnualEnergy } from '../indicators/cep/residential-carrier-cep.js';
-import { simulateResidentialDhInstallation, type ResidentialDhInstallationInput } from '../simulation/annual-dh.js';
+import type { DhYear, GroupInZone } from '../simulation/shared-zone-dh.js';
+import { groupDhYear, simulateResidentialDhInstallation, type ResidentialDhInstallationInput } from '../simulation/annual-dh.js';
 import { simulateResidentialThC, type ResidentialThCAnnualInput } from '../simulation/annual-thc.js';
 import { UsageType, type Building } from '../core/building/types.js';
 import { hasVenetianControl } from '../core/solar/shutter-support.js';
@@ -26,7 +27,7 @@ import { admitResidentialCep, authorResidentialBuilding, prepareResidentialBbio,
   requireRegulatoryScreening, requireResidentialPhotovoltaicLedger, requireSameResidentialCepGroup, requireSiteBaseTemperatureOperand,
   requireTable96Applicability, residentialCepCommon, residentialCepReferenceSurface, residentialDhValueParts, residentialEvaluationDraft,
   sameDeclaration, selectedEquipment } from './residential-evaluation-house.js';
-import { meanHome, requireEquipmentOfHome, requireSharedPlantOfBuilding } from './mean-home.js';
+import { meanHome, requireEquipmentOfHome, requireSharedPlantOfBuilding, type HomesOfBothZones } from './mean-home.js';
 import { combinationSignature, residentialCombination, traceResidentialResult, type ComponentDependency } from './residential-evaluation-trace.js';
 import type { ResidentialCepValue, ResidentialComposedEvaluationRequest, ResidentialDhValue, ResidentialEngineIdentity, ResidentialEquipment,
   ResidentialEvaluationResult, ResidentialEvaluationWeather,
@@ -112,12 +113,12 @@ function requireExecutedEquipment(request: ResidentialComposedEvaluationRequest,
 }
 
 /** Both modes require a home whose cooling flag and usage agree with its installation. */
-function requireComposedHome(building: Building, whole: Building, graph: InstallationGraphStage, homesOnPlant?: number): void {
+function requireComposedHome(building: Building, whole: Building, graph: InstallationGraphStage, homesOfBoth?: HomesOfBothZones): void {
   requireInput(building.zones[0].isCooled === graph.groupCooled,
     'EQUIPMENT_SCENARIO_MISMATCH', ['building.zones[0]', 'installation.components'],
     'The home is cooled exactly when a component cools it.');
   requireEquipmentOfHome(building.zones[0].usage, graph.components);
-  requireSharedPlantOfBuilding(whole.zones[0].dwellingInfo?.numberOfDwellings ?? 1, graph.components, homesOnPlant);
+  requireSharedPlantOfBuilding(whole.zones[0].dwellingInfo?.numberOfDwellings ?? 1, graph.components, homesOfBoth);
 }
 
 /** The lifts count the flats of the whole building, which the calculation of the mean flat no longer has. */
@@ -471,8 +472,8 @@ export interface EvaluationPlan {
   thc: ReturnType<typeof stage<PreparedThC>>;
 }
 
-/** `homesOnPlant`: the homes of two zones that share a boiler (AMB-220). */
-export function prepareEvaluation(request: ResidentialComposedEvaluationRequest, homesOnPlant?: number): EvaluationPlan {
+/** `homesOfBoth`: the homes of two zones that share a boiler (AMB-220) or solar panels (AMB-224). */
+export function prepareEvaluation(request: ResidentialComposedEvaluationRequest, homesOfBoth?: HomesOfBothZones): EvaluationPlan {
   const buildingStage = stage(() => {
     requirePlainInstallationData(request.building, 'building');
     requireBuildingSite(request.building?.location);
@@ -499,7 +500,7 @@ export function prepareEvaluation(request: ResidentialComposedEvaluationRequest,
     requireFixedSfDuration(declarations.system, `${graph.ventilationPath}.system`);
     requireRegulatoryScreening(declarations.windExposure, 'installation.house.dh.windExposure');
     const building = getHome();
-    requireComposedHome(building, getBuilding(), graph, homesOnPlant);
+    requireComposedHome(building, getBuilding(), graph, homesOfBoth);
     requireModeProtectionSupport(building, 'Th-D');
     if (declarations.comfortProfile !== undefined) {
       const profilePath = 'installation.house.dh.comfortProfile';
@@ -528,7 +529,7 @@ export function prepareEvaluation(request: ResidentialComposedEvaluationRequest,
     requireSiteBaseTemperatureOperand(thc.heatingProgramming?.exteriorBaseTemperature, request.building.location, thc.siteAltitude,
       'installation.house.thc.heatingProgramming.exteriorBaseTemperature', 'installation.house.thc.siteAltitude');
     const building = getHome();
-    requireComposedHome(building, getBuilding(), graph, homesOnPlant);
+    requireComposedHome(building, getBuilding(), graph, homesOfBoth);
     requireLiftsOfBuilding(getBuilding(), thc.installedUses);
     requireModeProtectionSupport(building, 'Th-C');
     return { thc, equipment, building };
@@ -536,11 +537,21 @@ export function prepareEvaluation(request: ResidentialComposedEvaluationRequest,
   return { getBuilding, getHome, stages, bbio, dh, thc };
 }
 
+type DhYearResult = ReturnType<typeof simulateResidentialDhInstallation>;
+/** One group among the others of its zone: the years of all of them run together, hour by hour. */
+export interface GroupOfZone {
+  /** Adults per m² of the whole zone (Eqs. 32 to 36). */
+  readonly adultsPerM2: number;
+  readonly run: (year: DhYear<DhYearResult>, within: GroupInZone<DhYearResult>['within']) => Promise<DhYearResult>;
+}
+
 export interface Observations {
   diagnostics: SimulationDiagnostics;
   bbio: Pick<SimulationConfig, 'onHour' | 'observeBays' | 'ledger'>;
   dh?: ComfortRecording;
   thc?: EnergyTrace;
+  /** There when the zone has other groups, whose years run beside this one. */
+  groupOfZone?: GroupOfZone;
   /** Bbio and DH, each as soon as its year is complete and while the next one is still to come. */
   onOutcome?: (which: 'bbio' | 'dh', result: ReturnType<typeof residentialEvaluationDraft>) => void;
 }
@@ -574,14 +585,16 @@ export async function evaluateComposedResidential(request: ResidentialComposedEv
   const yearReached = { dh: false, thc: false };
   const enterYear = <T>(mode: keyof typeof yearReached, prepare: () => T): T => { yearReached[mode] = true; return prepare(); };
   let dhOutcome: ResidentialOutcome<ResidentialDhValue> | undefined;
-  if (request.requestedIndicators.includes('DH') || needsCepDependencies) dhOutcome = await outcome<ResidentialDhValue>(() => {
+  if (request.requestedIndicators.includes('DH') || needsCepDependencies) dhOutcome = await outcome<ResidentialDhValue>(async () => {
     const { graph, declarations, equipment, building } = required(plan.dh);
     const year = enterYear('dh', () => preparedWeather(request, weather, 'dh'));
     requireInput('coldWaterTemperatureSource' in year && year.coldWaterTemperatureSource === 'EXPLICIT_HOURLY',
       'WEATHER_MISMATCH', ['weather.dh.coldWaterTemperatureSource'], 'DH requires explicit hourly cold-water temperatures.');
     // Engine-boundary cast: the compiled declarations are the placed component and house declarations.
-    const value = diagnostics.run(() => simulateResidentialDhInstallation({ ...globalThis.structuredClone(declarations), building, weather: year } as
-      ResidentialDhInstallationInput, observations.dh));
+    const input = { ...globalThis.structuredClone(declarations), building, weather: year } as ResidentialDhInstallationInput;
+    const { groupOfZone, dh: recording } = observations;
+    const value = groupOfZone === undefined ? diagnostics.run(() => simulateResidentialDhInstallation(input, recording))
+      : await groupOfZone.run(groupDhYear(input, recording, groupOfZone.adultsPerM2), body => diagnostics.run(body));
     const parts = residentialDhValueParts(value, equipment, year);
     // REQ-078. Include the fan declaration used for DH.
     const fan = graph.peers.CEILING_FANS;
