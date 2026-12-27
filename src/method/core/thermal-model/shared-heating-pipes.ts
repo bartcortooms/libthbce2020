@@ -1,5 +1,5 @@
 /**
- * AMB-218: the heating pipes between a shared plant and the homes of a building (Annexe III §8.9, Eqs. 900–908, and §8.10, Eqs. 921–928).
+ * AMB-218: the heating pipes between a shared plant and the homes of a building (Annexe III §8.9, Eqs. 902–908, and §8.10, Eqs. 921–928).
  * They carry what the circuits in the homes ask for, and lose heat while water flows in one of them.
  */
 import type { Celsius } from '../../utils/units.js';
