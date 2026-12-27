@@ -1625,11 +1625,16 @@ describe('A study that the visitor received', () => {
         expect(await value()).toMatch(/^1\D186$/)
         await sound(page, 'dh of the other part')
         // The calculation is that of the chosen part, and the switch stays over it.
-        const digits = text => text.replace(/\D/g, '')
+        const digits = text => Number(text.replace(/\D/g, '')),
+          // The calculation has one decimal, and the bar has none.
+          totals = async () =>
+            ((await page.locator('#numbers').innerText()).match(/\d[\d \u00a0\u202f,]*[.,]\d(?!\d)/g) ?? []).map(text =>
+              Math.round(digits(text) / 10)
+            )
         await view(page, 'calc')
-        expect(digits(await page.locator('#numbers').innerText())).toContain(digits(first))
+        expect(await totals()).toContain(digits(first))
         await page.locator('[data-key="part-1"]').click()
-        expect(digits(await page.locator('#numbers').innerText())).toContain(digits(second))
+        expect(await totals()).toContain(digits(second))
         await sound(page, 'calculation of dh')
         await view(page, 'image')
         // Cep is of both together.
