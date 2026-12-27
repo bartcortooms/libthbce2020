@@ -58,12 +58,12 @@ export interface WaterHeatersHour extends Pick<OneTankHour, 'groupId' | 'generat
 }
 
 const isPlain = (system: ThermodynamicWaterHeaterSystem) =>
-  system.others === undefined && system.tanksPerHome === undefined && system.servesOutlets === undefined;
+  system.others === undefined && system.tanksPerHome === undefined && system.partOfTanks === undefined && system.servesOutlets === undefined;
 
 /** Each sort as a whole water heater, on the taps of the group, without the fields that divide the group. */
 export function eachWaterHeater(system: ThermodynamicWaterHeaterSystem): readonly ThermodynamicWaterHeaterSystem[] {
   if (isPlain(system)) return [system];
-  const alone = ({ tanksPerHome: _tanks, servesOutlets: _outlets, ...equipment }: OtherWaterHeater) => equipment;
+  const alone = ({ tanksPerHome: _tanks, partOfTanks: _part, servesOutlets: _outlets, ...equipment }: OtherWaterHeater) => equipment;
   const { others = [], kind, emitter, ...first } = system;
   return [first, ...others].map((heater, i) => ({ ...alone(heater), kind,
     emitter: i === 0 ? emitter : { ...emitter, generationId: heater.generator?.generationId, secondaryNetworkId: heater.secondary?.networkId } }) as ThermodynamicWaterHeaterSystem);
@@ -88,10 +88,11 @@ function outletsIssue(system: ThermodynamicWaterHeaterSystem): Issue | undefined
 
 /** What one sort may not have when it is not alone, or not one for each home. */
 function equipmentIssue(heater: OtherWaterHeater, homes: number | undefined, several: boolean): Issue | undefined {
-  const { tanksPerHome: tanks, secondary } = heater;
+  const { tanksPerHome: tanks, partOfTanks: part, secondary } = heater;
   if (typeof tanks !== 'number' || !Number.isFinite(tanks) || tanks <= 0) return { at: '.tanksPerHome', message: 'Give the number of equal tanks of this sort divided by the number of homes.' };
-  if (homes !== undefined && (Math.round(tanks * homes) < 1 || Math.abs(tanks * homes - Math.round(tanks * homes)) > COUNT_TOLERANCE)) {
-    return { at: '.tanksPerHome', message: 'The number of equal tanks must be a whole number: nb_assembl runs from 1 up (Annexe III Table 290).' };
+  if (part !== undefined && part !== true) return { at: '.partOfTanks', message: 'Write true when the tanks also serve another group or zone, or leave this out.' };
+  if (part === undefined && homes !== undefined && (Math.round(tanks * homes) < 1 || Math.abs(tanks * homes - Math.round(tanks * homes)) > COUNT_TOLERANCE)) {
+    return { at: '.tanksPerHome', message: 'The number of equal tanks must be a whole number: nb_assembl runs from 1 up (Annexe III Table 290). When they also serve another group or zone, write partOfTanks: true.' };
   }
   return several && typeof secondary?.heatedPipeLength !== 'number' ? { at: '.secondary.heatedPipeLength', message: 'With several water heaters, enter the length of the pipes of each.' } : undefined;
 }

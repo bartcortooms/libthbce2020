@@ -37,6 +37,8 @@ interface WaterHeaterEquipment {
   readonly condenserCorrection: ThermodynamicWaterHeaterCondenserCorrection;
   /** AMB-193: equal tanks of this sort (`nb_assembl`, Table 290) for each home of the building. One if absent. */
   readonly tanksPerHome?: number;
+  /** AMB-231: `tanksPerHome` is the part of this group in tanks that also serve others, so it need not add up to whole tanks. */
+  readonly partOfTanks?: true;
   /** AMB-193: with `others`, the places in `emitter.outlets` that this sort serves, from zero. */
   readonly servesOutlets?: readonly number[];
 }
