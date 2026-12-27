@@ -25,6 +25,7 @@ import {
 import { airUnitsOf } from './rsee-air-units.js'
 import { boilerForYear, boilerOf, type Boiler, type SummerBoiler } from './rsee-boiler.js'
 import { heatersAndWaterOf, powerOf } from './rsee-heaters.js'
+import { describedBoiler, sharedBoilerForYear, sharedBoilerOf, type SharedBoiler } from './rsee-shared-boiler.js'
 import { hasStove, stoveAndWaterOf } from './rsee-stove.js'
 import { dividedInto, importRseeSummer, isFlats, labelOf, type RseeSummerCode, type RseeSummerImport, type RseeSummerNote, type Sharing } from './rsee-summer.js'
 import type { StudyDeclaration } from './house.js'
@@ -258,13 +259,13 @@ function backupOf({ records, mapped, blockers }: Reading, { backup, machine }: P
     identicalGenerators: 1, generationManagement: 'CASCADE', heatingPriority: { heatPump, backup: own }, source: file, basis: 'ACTUAL_DECLARATION' }
 }
 
-/** What has no place in the installation but would change the Cep. */
-function surroundings({ records, approximated, blockers }: Reading) {
+/** What has no place in the installation but would change the Cep. Boilers for the whole building bring their own hot-water loop. */
+function surroundings({ records, approximated, blockers }: Reading, shared: boolean) {
   if ([records.input, records.building].some(node => records.any(node, 'PV_install_Collection'))) blockers.add('ELECTRICITY_PRODUCTION')
   if (records.any(records.building, 'Escalator_Collection')) blockers.add('SHARED_SERVICES')
   const links = records.list(records.group, 'Emetteur_ECS_Collection', 'Emetteur_ECS').map(item => records.number(records.child(item, 'Distribution_Groupe_ECS'), 'Id_Dist_Primaire'))
   const branches = records.list(records.input, 'Distribution_Intergroupe_ECS_Collection', 'Distribution_Intergroupe_ECS').filter(item => links.includes(records.number(item, 'Index') ?? Number.NaN))
-  if (branches.some(item => !records.off(item, 'Type_Reseau_Intergroupe_ECS'))) blockers.add('HOT_WATER_NETWORK')
+  if (!shared && branches.some(item => !records.off(item, 'Type_Reseau_Intergroupe_ECS'))) blockers.add('HOT_WATER_NETWORK')
   const lamps = records.list(records.group, 'Eclairage_Collection', 'Eclairage')
   if (lamps.some(item => (records.number(item, 'Pecl_tot') ?? 1) !== 1)) approximated.add('LIGHTING_POWER')
 }
@@ -379,11 +380,28 @@ function gasBoilerOf(reading: Reading, names: Names, { generation }: Boiler): In
     } }
 }
 
+/** The gas boilers of the building, with the radiators of the homes and the tank, or undefined after naming what is in the way. */
+function sharedGasBoilerOf(reading: Reading, names: Names, shared: SharedBoiler, hotWater: HotWater): Installed | undefined {
+  const { records, blockers, homes } = reading, emitters = records.list(records.group, 'Emetteur_Collection', 'Emetteur'), [radiators] = emitters
+  if (!radiators || (emitters.length !== 1 && emitters.length !== homes) || !alike(emitters) || records.number(pipesOf(records, radiators), 'Type_2nd') !== 1) return void blockers.add('HEATING_EMITTERS')
+  const plant = sharedBoilerForYear(reading, names, shared, radiators, hotWater), programme = programmeOf(reading, shared.generation)
+  const emitter = emittersOf(reading, { radiators }, names), circuit = plant && circuitOf(reading, pipesOf(records, radiators)!, { ...names, generationId: plant.generationId }, homes / emitters.length)
+  if (!plant || !emitter || !circuit || !programme) return undefined
+  const condensing = shared.technology === 'CONDENSING'
+  return { programme, equipment: { heating: condensing ? 'GAS_CONDENSING' : 'GAS_BOILER', domesticHotWater: 'GAS_BOILER_STORAGE' }, services: { HEATING: 'boiler', DOMESTIC_HOT_WATER: 'boiler' },
+    described: [describedBoiler],
+    start: study => {
+      const { location } = study.building, { circuit: hydraulic } = resolveSiteHeatingCircuit(circuit.hydraulic as unknown as SharedPump['hydraulic'], location, location.altitude)
+      return { components: [plant.build({ ...circuit, emitter, hydraulic, unheatedLengthM: circuit.hydraulic.network.unheatedLengthM })], state: { recoveredWaterHeat: { convective: 0, radiative: 0 }, previousWaterDraw: false } }
+    } }
+}
+
 /** A home with air conditioning needs a machine that cools. A gas boiler that heats the water too has radiators. A wood stove has electric heaters beside it. Else hydraulic emitters go with the shared heat pump, and without any the heating is electric. */
-function installationOf(reading: Reading, names: Names, hotWater: HotWater, cooled: boolean) {
+function installationOf(reading: Reading, names: Names, hotWater: HotWater, cooled: boolean, shared: SharedBoiler | undefined) {
   if (cooled) return airUnitsOf(reading, names, hotWater)
   const { records, homes } = reading, emitters = records.list(records.group, 'Emetteur_Collection', 'Emetteur'), boiler = boilerOf(records, generationsOf(records), homes)
   if (boiler) return gasBoilerOf(reading, names, boiler)
+  if (shared) return sharedGasBoilerOf(reading, names, shared, hotWater)
   if (hasStove(records)) return stoveAndWaterOf(reading, names, hotWater)
   return emitters.some(item => records.number(pipesOf(records, item), 'Type_2nd')) ? sharedPumpOf(reading, names, hotWater) : heatersAndWaterOf(reading, names, hotWater)
 }
@@ -430,16 +448,17 @@ export function energyBeside(summer: RseeSummerImport, { records, zones, sharing
   const reading: Reading = { records, mapped, approximated, blockers, homes: summer.envelope.report.building.dwellings, flats: isFlats(summer.envelope),
     area: summer.envelope.declaration.building.zones[0]!.groups[0]!.area, ...(sharing ? { sharing } : {}) }
   const permit = editionOf(written, given, blockers)
-  surroundings(reading)
+  const { isCooled } = summer.envelope.declaration.building.zones[0]!, shared = isCooled ? undefined : sharedBoilerOf(records)
+  surroundings(reading, shared !== undefined)
   const study = summer.declaration as unknown as SummerStudy | undefined
   const { id, building } = summer.envelope.declaration
   const carParks = sharedCarParks(reading), lifts = sharedLifts(reading, zones, building.zones[0]! as unknown as Zone)
   const names: Names = { id, buildingId: building.id, zoneId: building.zones[0]!.id, groupId: building.zones[0]!.groups[0]!.id, generationId: id + '-generation', generatorId: id + '-heat-pump' }
   // A house blocked in Th-D still gets the reasons of its heating.
   const hotWater = study?.installation.components.find(item => item.id === 'hot-water') as HotWater | undefined ?? { system: { tank: {} } }
-  const installed = installationOf(reading, names, hotWater, building.zones[0]!.isCooled)
-  // Heaters alone can serve both zones, and only where nothing else heats the rooms.
-  if (sharing?.more || (sharing?.generations.size && installed && installed.equipment.heating !== 'DIRECT_JOULE')) blockers.add('ZONES_SHARE_PLANT')
+  const installed = installationOf(reading, names, hotWater, isCooled, shared)
+  // Heaters alone can serve both zones, and only where nothing else heats the rooms. So can the gas boilers of the whole building.
+  if (!shared && (sharing?.more || (sharing?.generations.size && installed && installed.equipment.heating !== 'DIRECT_JOULE'))) blockers.add('ZONES_SHARE_PLANT')
   let declaration: StudyDeclaration | undefined
   if (study && installed && permit && !blockers.list().length) {
     try { declaration = studyFrom(study, installed, permit, names, { ...(carParks ? { carParks } : {}), ...(lifts ? { lifts } : {}) }) } catch { blockers.add('EQUIPMENT_VALUES') }

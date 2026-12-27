@@ -425,6 +425,8 @@ export function importRseeSummer(xml: string, options: RseeImportOptions = {}): 
 export interface Place { readonly records: Records, readonly permitDate: string, readonly sharing?: Sharing }
 /** @internal The generations behind both zones, and the part of this one in the floor area behind them (Annexe III Eq. 988). */
 export interface Sharing { readonly generations: ReadonlySet<XmlNode>, readonly part: number, readonly generationId: string
+  /** The building with both zones, and all its homes. */
+  readonly building: XmlNode, readonly homes: number
   /** Whether they hold more than electric heaters, and whether they then stand among the heated rooms. */
   readonly more: boolean, readonly inside: boolean }
 
