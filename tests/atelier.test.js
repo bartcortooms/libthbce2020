@@ -2653,7 +2653,7 @@ describe('What a file holds', () => {
       ['a.json', '{"format":"atelier-thbce/9"}', /ne connaît pas/],
       ['a.xml', syntheticRsee().slice(0, 4000), /incomplet/],
       ['a.json', '{"site":{}}', /Détail du calcul/],
-      ['a.json', '{"a":"' + 'x'.repeat(2 ** 21) + '"}', /2 Mio/]
+      ['a.json', '{"a":"' + 'x'.repeat(20 * 2 ** 20) + '"}', /20 Mio/]
     ])
       expect(
         why(() => recognise(name, text)),

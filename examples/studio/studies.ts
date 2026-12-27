@@ -49,7 +49,8 @@ const oldViews: Record<string, [Figure, Near]> = {
   summer: ['dh', 0],
   energy: ['cep', 0]
 }
-export const maxBytes = 2 * 1024 * 1024
+/** The declaration of a large building of flats takes several MiB. */
+export const maxBytes = 20 * 1024 * 1024
 const prefix = '#study='
 const ranges: Record<NumberSetting, [min: number, max: number, step: number]> = {
   size: [...sizeRange, 1],
@@ -329,9 +330,13 @@ export function snapshot(
     ...writtenVariants(session)
   }
   readStudy(study, forLink)
-  if (new Blob([JSON.stringify(study, null, 2)]).size > maxBytes)
-    throw new Error(L('La taille maximale est de 2 Mio.', 'The size limit is 2 MiB.'))
   return study
+}
+/** The house on screen as the text of a file, which `recognise` can open again. */
+export function fileText() {
+  const text = JSON.stringify(snapshot(false), null, 2)
+  if (text.length > maxBytes) throw new Error(L('La taille maximale est de 20 Mio.', 'The size limit is 20 MiB.'))
+  return text
 }
 /** Longer addresses are cut by some programs on the way. */
 const longestLink = 8192

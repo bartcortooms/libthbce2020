@@ -14,7 +14,7 @@ import { declare } from './model.ts'
 import { exportNotes, writeStudy } from './rsee.ts'
 import { fileNameOf, nameOf, natureOf } from './houses.ts'
 import { touch } from './screen.ts'
-import { linkOf, shareable, snapshot } from './studies.ts'
+import { fileText, linkOf, shareable } from './studies.ts'
 import type { Child } from './dom.ts'
 import type { HeatBudget, Report } from '../../dist/index.js'
 import type { Run } from './types.ts'
@@ -189,7 +189,7 @@ export function saveSheet() {
         const name = base + '.json',
           keep = () => {
             try {
-              download(name, snapshot(false))
+              download(name, fileText())
               markSaved()
               say(handed(name))
             } catch (error) {
@@ -202,7 +202,7 @@ export function saveSheet() {
         try {
           sent = {
             title: 'Atelier Th-BCE',
-            files: [new File([JSON.stringify(snapshot(false), null, 2)], name, { type: 'application/json' })]
+            files: [new File([fileText()], name, { type: 'application/json' })]
           }
         } catch {
           return plain
