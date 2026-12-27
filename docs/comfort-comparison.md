@@ -105,7 +105,7 @@ What stays as published:
 
 A house can be hotter than the air outside on a spring day before the cooling season, with its windows shut. The first rule shows how much of its Bbio depends on that. The second gives the bridges more sun when it is high, so usually more cooling and less heating. DH and Cep keep their calculation. The two effects do not add up exactly: run both together too.
 
-The third rule shows how much heating depends on the height of the zone. Warm air rises, leaves through the upper leaks and draws cold air in below, the more so the taller the zone. There is no such comparison for Cep. The rule would have to run through the year of the equipment as well, which has no choice of rules yet.
+The third rule shows how much heating depends on the height of the zone. Warm air rises, leaves through the upper leaks and draws cold air in below, the more so the taller the zone. Cep has the same rule, [below](#the-same-for-cep).
 
 ```sh
 node bin/study.js --example shell --only bbio
@@ -114,10 +114,30 @@ node bin/study.js --example shell --only bbio --bbio-profile hypotheses:windows-
 
 It works for a shell and for a house with equipment. The exported declaration carries it in `bbio.comparisonProfile`. The report has the rules in `report.bbio.detail.comparison`, which a published calculation does not have, and `bbioProfileOf(report)` gives its name.
 
+## The same for Cep
+
+`withEnergyProfile(study, profile)` changes one or more rules of the year of the equipment, which gives the final energy, Cep and Cep,nr. They are our own hypotheses too, and off unless you ask for them. Bbio and DH keep their calculation.
+
+| Profile | Rules it uses |
+| --- | --- |
+| `published` | The published method. No hypothesis. |
+| `hypotheses:cold-water-in-tank` | `TANK_REFILLED_COLD` |
+| `hypotheses:no-hall-light` | `NO_HALL_LIGHT` |
+| `hypotheses:air-between-storeys` | `AIR_BETWEEN_STOREYS` |
+| `hypotheses:cold-water-in-tank+no-hall-light+air-between-storeys` | All three. With the DH rules it is the Cep [closest to official results](official-results.md). The Atelier shows it for a study |
+
+| Our hypothesis | What it changes | What the published method says | Applies to |
+| --- | --- | --- | --- |
+| `TANK_REFILLED_COLD` | Only cold water enters a tank when its hot water is drawn. What comes back from a loop with a pump still counts as heat asked of the tank, but not in the temperature of the water that enters. | Both mix by flow before they enter. §9.14, Eq. 1951 | Tanks behind a hot water loop with a pump |
+| `NO_HALL_LIGHT` | The light of halls and stairs is left out of the consumption. | It is part of the lighting. §7.2, Eqs. 791–794, and Eq. 2510 | Flats |
+| `AIR_BETWEEN_STOREYS` | The same rule as for DH, [above](#the-rules-one-by-one). | In homes no air moves between storeys. §5.6.3.1.4, Eq. 138 | Heated zones of 3 m or more |
+
+The exported declaration carries the choice in `installation.house.thc.comparisonProfile`. The report has the rules in the `detail.comparison` of `finalEnergy`, `cep` and `cepNr`, which a published calculation does not have, and `energyProfileOf(report)` gives its name. The groups of one zone take one profile together.
+
 ## Keep the label attached
 
 - `withComfortProfile(study, profile)` returns a new study. Pass `'published'` to restore the usual calculation. The exported `declaration(study).installation.house.dh` carries a comparison in `comfortProfile`. The field is absent for the published method.
 - An unknown name is refused with the list of accepted ones. Profiles had other names before December 2026. Correct the field in a declaration saved earlier.
 - Read `report.dh.detail.calculationBasis` for the rules used. A comparison has `kind: 'OWN_HYPOTHESES'` and lists each rule in `rules`, with `status: 'OWN_HYPOTHESIS'`, what it changes, what is published and where. `explain(report, 'dh')` and the command line print the same list. Use `comfortProfileOf(report)` to read the profile even if only Cep or Cep,nr was requested. It returns `undefined` when no computed measure contains a DH year.
-- The choice can change the cooling addition in Cep and Cep,nr through DH. Th-B, the Th-C final-energy calculation and the [hour-counting rules](comfort.md) remain the same.
+- The choice can change the cooling addition in Cep and Cep,nr through DH. It leaves Th-B, the Th-C final-energy calculation and the [hour-counting rules](comfort.md) as they are.
 - Never choose a profile to approach an expected result. Report the published value first and label every comparison as a hypothesis.

@@ -435,7 +435,8 @@ export type InstallationComponent = DirectJouleHeatingComponent | PairedJouleTow
 export const DH_HOUSE_KEYS = ['inertia', 'siteAltitude', 'floorAboveGround', 'windExposure',
   'bayOpenings', 'numericalStartupSeeds', 'comfortProfile'] as const;
 export const THC_HOUSE_KEYS = ['configurationId', 'siteAltitude', 'floorAboveGround', 'windExposure',
-  'bayOpenings', 'heatingProgramming', 'heatingScenarioTail', 'seasonalNetworkConnections', 'installedUses', 'initialCheckpoint'] as const;
+  'bayOpenings', 'heatingProgramming', 'heatingScenarioTail', 'seasonalNetworkConnections', 'installedUses', 'initialCheckpoint',
+  'comparisonProfile'] as const;
 export const THC_HOUSE_CHECKPOINT_KEYS = ['kind', 'origin', 'state', 'seasonHistory'] as const;
 /** The group's own Th-C predecessors; equipment stocks belong to components. */
 export const THC_HOUSE_STATE_KEYS = ['configurationId', 'buildingId', 'groupId', 'endHour', 'thermal', 'humidity',

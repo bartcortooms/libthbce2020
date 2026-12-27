@@ -15,7 +15,7 @@ import { figuresOf, figuresOfRun, indicators, mains } from './studio/figures.ts'
 import { makeUpOf } from './studio/make-up.ts'
 import { legal } from './studio/tools.ts'
 import type { Climate, ClimateInput, ClimateCsv, ClimateLocation, HourlyResults, Progress } from '../dist/index.js'
-import type { Curves, Figures, HourRecord, Order, Part, Run, Series, WorkerInput } from './studio/types.ts'
+import type { Curves, Figure, Figures, HourRecord, Order, Part, Run, Series, WorkerInput } from './studio/types.ts'
 
 /** The page speaks of legal days, the library counts in UTC. */
 const legalDays = Array.from({ length: 8760 }, (_, hour) => legal(hour)[0])
@@ -51,7 +51,7 @@ async function climateFor(location: ClimateLocation, thBC: WorkerInput['weather'
 }
 
 /** The rules that come closest to official results, as far as we know them: docs/validation.md. */
-const assume = (study: ReturnType<typeof prepare>, fig: 'bbio' | 'dh' | undefined) =>
+const assume = (study: ReturnType<typeof prepare>, fig: Figure | undefined) =>
   fig === undefined ? study : closestToOfficialResults(study)
 
 type Made = Pick<Run, 'shell' | 'report' | 'curves' | 'parts'>

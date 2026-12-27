@@ -41,11 +41,15 @@ const LOWEST_DEPARTURE_C = 50;
 /** Half of the 60 % that the rooms get back goes to the air and half to the surfaces (Table 324 and Eq. 2364). */
 const EACH_RECOVERED = 0.3;
 
+/** Our own hypothesis, for a comparison only: what comes back from the loop does not change the water that enters the tank. */
+export type TankRefilledCold = 'OWN_HYPOTHESIS:TANK_REFILLED_COLD';
+
 /**
  * Eq. 1951: the water that enters the tank, when what comes back from a loop mixes with the cold water that replaces the draws. No page gives
  * the flow of the loop. This one cools by 5 K when it loses the heat of the hour.
  */
-export function waterEnteringTank({ drawnWh, lostWh, departureC, coldC }: { readonly drawnWh: number; readonly lostWh: number; readonly departureC: number; readonly coldC: Celsius }): Celsius {
+export function waterEnteringTank({ drawnWh, lostWh, departureC, coldC }: { readonly drawnWh: number; readonly lostWh: number; readonly departureC: number; readonly coldC: Celsius }, hypothesis?: TankRefilledCold): Celsius {
+  if (hypothesis !== undefined) return coldC;
   const cold = drawnWh / (departureC - coldC), round = lostWh / RETURN_DROP_K;
   return round > 0 ? celsius((cold * coldC + round * (departureC - RETURN_DROP_K)) / (cold + round)) : coldC;
 }
@@ -69,7 +73,7 @@ export function hotWaterLoopIssue(network: unknown, departureC: unknown): { read
     : { at: '', message: `The water leaves for a loop at ${LOWEST_DEPARTURE_C} °C or more. The method takes 53 °C.` };
 }
 
-export function prepareHotWaterLoop(network: 'NONE' | HotWaterLoop, departureC: Celsius) {
+export function prepareHotWaterLoop(network: 'NONE' | HotWaterLoop, departureC: Celsius, hypothesis?: TankRefilledCold) {
   const issue = hotWaterLoopIssue(network, departureC);
   if (issue !== undefined) throw new Error(`Hot water loop${issue.at}: ${issue.message}`);
   if (network === 'NONE') return undefined;
@@ -91,7 +95,7 @@ export function prepareHotWaterLoop(network: 'NONE' | HotWaterLoop, departureC: 
     /** The same, and the temperature of the water that enters the tank. */
     withLoop(pipes: TankSecondaryHour, drawnWh: number, coldC: Celsius, outdoorC: Celsius): { readonly secondary: LoopedSecondaryHour; readonly enteringC: Celsius } {
       const secondary = addTo(pipes, outdoorC), lost = secondary.loop.insideLossWh + secondary.loop.outsideLossWh;
-      return { enteringC: waterEnteringTank({ drawnWh: drawnWh + pipes.pipeLoss, lostWh: lost, departureC, coldC }), secondary };
+      return { enteringC: waterEnteringTank({ drawnWh: drawnWh + pipes.pipeLoss, lostWh: lost, departureC, coldC }, hypothesis), secondary };
     }
   });
 }

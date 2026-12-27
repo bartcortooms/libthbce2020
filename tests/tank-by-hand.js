@@ -10,21 +10,23 @@ const mix = values => values.reduce((blocks, value) => {
 /** Eq. 1813: a thermostat asks after a draw, when the water is `hysteresis` too cold, and below 55 °C as long as it gets warmer. */
 const starts = (drawn, sensorC, olderC, hysteresis) => drawn || sensorC < 55 - hysteresis || (sensorC < 55 && olderC < sensorC)
 
+/** Eq. 1951: a loop comes back at 48 °C with a flow that cools by 5 K. */
+const enters = (drawn, round, coldC) => round ? (drawn * coldC + round * 48) / (drawn + round) : coldC
+
 /**
  * One of `tanks` equal tanks in the heated volume, hour by hour, from the draws of a year: its thermostat has a sensor in the third zone and
  * a hysteresis of 4 K, and its coil is at the bottom. The water leaves at 53 °C. The heat that the tank got is that of the hour itself.
  * `within` is how close to its request, in Wh, that heat counts as all of it. With `backup` a second heater warms the water from the third zone up,
- * by a sensor in the fourth zone and a hysteresis of 2 K.
+ * by a sensor in the fourth zone and a hysteresis of 2 K. With `refilledCold` the water of the loop does not mix with the cold water, as in our own hypothesis.
  */
-export function* tankByHand ({ hours, coldC, tank, homes, tanks = 1, within = 1e-6, backup = false }) {
+export function* tankByHand ({ hours, coldC, tank, homes, tanks = 1, within = 1e-6, backup = false, refilledCold = false }) {
   const zone = 1.163 * tank.volume / 4, ua = tank.standingLossCoefficient, each = homes / tanks
   let water = [50, 50, 50, 50], older = 50, olderTop = 50, lossBefore, left = 0
   for (const [i, hour] of hours.entries()) {
     const airC = hour.heatingAuthorized ? 20 : 23, cold = coldC(i), loss = water.map(t => ua / 4 * (t - airC))
     lossBefore ??= loss[2]
-    // Eq. 1951: a loop comes back at 48 °C with a flow that cools by 5 K.
     const lost = hour.hotWaterLoop ? each * (hour.hotWaterLoop.insideLossWh + hour.hotWaterLoop.outsideLossWh) : 0, fresh = each * hour.services.ecs.freshWh
-    const drawn = (fresh - lost) / (53 - cold), round = lost / 5, entering = round ? (drawn * cold + round * 48) / (drawn + round) : cold
+    const entering = enters((fresh - lost) / (53 - cold), refilledCold ? 0 : lost / 5, cold)
     const start = water, asked = fresh + left
     left = asked
     for (let pass = 0; pass < 4 && left > 0 && water[3] > 53; pass++) {

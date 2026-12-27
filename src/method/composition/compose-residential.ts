@@ -23,6 +23,7 @@ import { componentDefinition, fuelPostsOf, isCeilingFanComponent, isPhotovoltaic
   type ComponentDefinition, type ComponentKind, type GroupContext } from './components.js';
 import { equipmentOfBoiler } from '../simulation/shared-gas-radiator-heating.js';
 import { isDhComparisonProfile, unknownComfortProfile } from '../simulation/dh-comparison.js';
+import { isEnergyComparisonProfile, unknownEnergyProfile } from '../simulation/energy-comparison.js';
 import { COMPONENT_INSTALLED_USES, DH_HOUSE_KEYS, THC_HOUSE_CHECKPOINT_KEYS, THC_HOUSE_KEYS, THC_HOUSE_STATE_KEYS, type GroupService,
   type InstallationComponent, type InstallationService, type OptionalService, type ResidentialHouseDhDeclarations,
   type ResidentialHouseThCDeclarations, type ResidentialInstallationGraph } from './installation-graph.js';
@@ -349,6 +350,10 @@ export function placeInstallationThC(stage: InstallationGraphStage, rawHouse: un
     ['thc.initialCheckpoint', house.initialCheckpoint, THC_HOUSE_CHECKPOINT_KEYS],
     ['thc.initialCheckpoint.state', house.initialCheckpoint?.state, THC_HOUSE_STATE_KEYS]] as const) {
     requireHouseKeys(value, `installation.house.${section}`, allowed);
+  }
+  if (Object.hasOwn(house, 'comparisonProfile')) {
+    requireComposition(isEnergyComparisonProfile(house.comparisonProfile), 'INVALID_DECLARATION',
+      ['installation.house.thc.comparisonProfile'], unknownEnergyProfile(house.comparisonProfile));
   }
   // Derive installed fan and local production uses from their service bindings.
   const selectedUses = COMPONENT_INSTALLED_USES.filter(use => Object.hasOwn(house.installedUses ?? {}, use));

@@ -7,23 +7,54 @@ import { L, fixed } from './i18n.ts'
 import { digits, names } from './figures.ts'
 import { signature } from './options.ts'
 import { request } from './worker.ts'
-import type { Answer, Figures, Inputs, OpenedStudy, Part, WeatherFiles } from './types.ts'
+import { UsageType } from '../../dist/method/core/building/types.js'
+import type { Answer, Figure, Figures, Inputs, OpenedStudy, Part, WeatherFiles } from './types.ts'
 
-/** Cep has none: the year of the equipment has no choice of rules. */
-export type Assumed = 'bbio' | 'dh'
-/** Whether this can say anything here: not for Cep. */
-export const applies = (fig: string): fig is Assumed => fig === 'dh' || fig === 'bbio'
-
-const hasFans = ({ equipment, parts = [] }: OpenedStudy) =>
-  [equipment, ...parts.map(part => part.equipment)].some(each =>
-    each?.declaration?.installation.components.some(({ kind }) => kind.startsWith('CEILING_FAN'))
+const componentsOf = ({ equipment, parts = [] }: OpenedStudy) =>
+  [equipment, ...parts.map(part => part.equipment)].flatMap(each => each?.declaration?.installation.components ?? [])
+const hasFans = (study: OpenedStudy) => componentsOf(study).some(({ kind }) => kind.startsWith('CEILING_FAN'))
+/** A loop of hot water with a pump behind tanks, wherever the equipment declares it. */
+const hasLoop = (study: OpenedStudy) => JSON.stringify(componentsOf(study)).includes('"kind":"LOOP"')
+const rule = (there: boolean, words: string) => (there ? [words] : [])
+type Zones = OpenedStudy['last']['declaration']['building']['zones']
+const betweenStoreys = (zones: Zones) =>
+  rule(
+    zones.some(({ infiltrationGeometry: air }) => (air?.hZone ?? 0) >= 3),
+    L(
+      'L’air passe d’un étage à l’autre d’un logement. Dans le texte, il ne passe pas.',
+      'Air moves from one storey of a home to another. In the text it does not.'
+    )
   )
+const rulesOfCep = (study: OpenedStudy, zones: Zones) => [
+  ...rule(
+    zones.some(({ usage }) => usage === UsageType.COLLECTIVE_HOUSING),
+    L(
+      'L’éclairage des couloirs et des escaliers n’est pas compté. Le texte le compte.',
+      'The light of halls and stairs is not counted. The text counts it.'
+    )
+  ),
+  ...betweenStoreys(zones),
+  ...rule(
+    hasLoop(study),
+    L(
+      'Seule l’eau froide remplace l’eau chaude puisée dans le ballon. Dans le texte, elle se mélange au retour de la boucle.',
+      'Only cold water replaces the hot water drawn from the tank. In the text it mixes with what comes back from the loop.'
+    )
+  ),
+  ...rule(
+    zones.some(({ isCooled }) => !isCooled),
+    L(
+      'Un DH de plus de 350 °C·h ajoute du froid au Cep. Ce DH est calculé ici au plus près, lui aussi.',
+      'A DH above 350 °C·h adds cooling to Cep. That DH is the closest one here too.'
+    )
+  )
+]
 /** The rules that change something in this building, each with what the text says. */
-export function rulesFor(fig: Assumed, study: OpenedStudy): readonly string[] {
+export function rulesFor(fig: Figure, study: OpenedStudy): readonly string[] {
   const { zones, envelope } = study.last.declaration.building,
-    rule = (there: boolean, words: string) => (there ? [words] : []),
     opens = envelope.windows.length > 0,
     bridges = envelope.linearThermalBridges.some(({ radiation }) => radiation?.mode === 'SIMPLIFIED')
+  if (fig === 'cep') return rulesOfCep(study, zones)
   const sun = rule(
     bridges,
     L(
@@ -33,13 +64,7 @@ export function rulesFor(fig: Assumed, study: OpenedStudy): readonly string[] {
   )
   if (fig === 'bbio')
     return [
-      ...rule(
-        zones.some(({ infiltrationGeometry: air }) => (air?.hZone ?? 0) >= 3),
-        L(
-          'L’air passe d’un étage à l’autre d’un logement. Dans le texte, il ne passe pas.',
-          'Air moves from one storey of a home to another. In the text it does not.'
-        )
-      ),
+      ...betweenStoreys(zones),
       ...rule(
         opens,
         L(
@@ -72,14 +97,14 @@ export function rulesFor(fig: Assumed, study: OpenedStudy): readonly string[] {
   ]
 }
 
-/** Without the settings of automatic shutters no rule brings Bbio close (docs/official-results.md). */
-export const lacksShutters = (fig: Assumed, { last }: OpenedStudy) =>
-  fig === 'bbio' && last.report.approximated.some(({ code }) => code === 'AUTOMATIC_PROTECTION')
+/** Without the settings of automatic shutters no rule brings Bbio close, nor the light in Cep (docs/official-results.md). */
+export const lacksShutters = (fig: Figure, { last }: OpenedStudy) =>
+  fig !== 'dh' && last.report.approximated.some(({ code }) => code === 'AUTOMATIC_PROTECTION')
 
 /** What was found, also that there is nothing: some surfaces have no such rule. */
 const found = new Map<string, number | 'none'>()
 /** The figure, or the DH of one part of a building in two parts. */
-export const figureHere = ({ values, dhOf }: Figures, fig: Assumed, part: Part | undefined) =>
+export const figureHere = ({ values, dhOf }: Figures, fig: Figure, part: Part | undefined) =>
   part !== undefined && fig === 'dh' && dhOf ? dhOf[part] : values[fig]
 /** Gives the way to stop it. */
 function calculate(
@@ -117,7 +142,7 @@ interface Asked {
   name: string
   inputs: Inputs
   files: WeatherFiles
-  fig: Assumed
+  fig: Figure
   mine: number | undefined
   part?: Part | undefined
   rules: readonly string[]

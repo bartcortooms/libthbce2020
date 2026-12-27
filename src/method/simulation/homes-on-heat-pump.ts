@@ -7,7 +7,7 @@ import type { calculateSharedAirWaterHeatPumpHour } from '../core/generation/sha
 import type { SharedHpJouleHeatingBackupHour } from '../core/generation/shared-hp-joule-heating-backup.js';
 import type { DhRecoveredWaterHeat } from '../core/thermal-model/dh-domestic-hot-water.js';
 import type { IndirectHpStorageCheckpoint, prepareIndirectHpStorage } from '../core/thermal-model/dh-indirect-hp-storage.js';
-import { waterEnteringTank, type HotWaterLoop } from '../core/thermal-model/hot-water-loop.js';
+import { waterEnteringTank, type HotWaterLoop, type TankRefilledCold } from '../core/thermal-model/hot-water-loop.js';
 import { demandShare, type PlantBeside } from '../core/thermal-model/zones-on-one-plant.js';
 import { wattHours, watts, type Celsius, type WattHours } from '../utils/units.js';
 
@@ -94,6 +94,6 @@ export function askedOfHeatPump({ heatingFreshWh, heatingWh, hotWaterWh }: Asked
     parts: { heating: part(heatingFreshWh, other.heatingWh), ecs: part(hotWaterWh, other.hotWaterWh), area: zone.areaShare / zone.homes } };
 }
 /** Eq. 1951 for the draws and the loops of both zones. */
-export function enteringWithBoth(drawnWh: number, lostWh: number, { zone: { homes }, other }: PlantBeside, water: { readonly departureC: number; readonly coldC: Celsius }): Celsius {
-  return waterEnteringTank({ ...water, drawnWh: homes * drawnWh + other.drawnWh, lostWh: homes * lostWh + other.hotWaterWh - other.drawnWh });
+export function enteringWithBoth(drawnWh: number, lostWh: number, { zone: { homes }, other }: PlantBeside, water: { readonly departureC: number; readonly coldC: Celsius }, hypothesis?: TankRefilledCold): Celsius {
+  return waterEnteringTank({ ...water, drawnWh: homes * drawnWh + other.drawnWh, lostWh: homes * lostWh + other.hotWaterWh - other.drawnWh }, hypothesis);
 }

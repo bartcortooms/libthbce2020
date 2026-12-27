@@ -61,6 +61,7 @@ import { captureDhCeilingFanEnsemble, isDhCeilingFanEnsemble, type DhCeilingFanI
 import { CarParkDeclarationError, prepareCarParks, type CarParkHour, type CarParkInstallation } from '../core/car-park.js';
 import type { HotWaterLoopHour } from '../core/thermal-model/hot-water-loop.js';
 import type { SharedHeatingPipesHour } from '../core/thermal-model/shared-heating-pipes.js';
+import { usesEnergyRule } from './energy-comparison.js';
 import { commonPartsLight } from '../core/common-parts-light.js';
 import { LiftDeclarationError, prepareLifts, type LiftHour, type LiftInstallation } from '../core/lifts.js';
 import { homeUsage } from '../core/building/one-home.js';
@@ -757,11 +758,11 @@ function prepareHouseCarParks({ installedUses, building }: DirectFamilyThCAnnual
   }
 }
 /** §7.2, Eqs. 791–793: the light of halls and stairs, only for flats. */
-function prepareCommonPartsLight({ installedUses, building }: DirectFamilyThCAnnualInput | ResidentialSharedThCAnnualInput) {
+function prepareCommonPartsLight({ installedUses, building, comparisonProfile }: DirectFamilyThCAnnualInput | ResidentialSharedThCAnnualInput) {
   const flats = building.zones[0]?.usage === UsageType.COLLECTIVE_HOUSING;
   requireInput(installedUses.commonAreaLighting === (flats ? 'HALLS_AND_STAIRS' : 'NONE'), ['installedUses.commonAreaLighting'],
     'Th-C counts the light of halls and stairs exactly for flats (§7.2): declare HALLS_AND_STAIRS for flats and NONE for a house.');
-  if (!flats) return undefined;
+  if (!flats || usesEnergyRule(comparisonProfile, 'NO_HALL_LIGHT')) return undefined;
   const area = Number(resolveBuildingRegulatoryReferenceSurface(building).surface.value);
   return (iteration: number) => commonPartsLight(area, iteration);
 }
