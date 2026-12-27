@@ -5,7 +5,7 @@ import { Ledger } from './rsee-account.js'
 import { powerOf } from './rsee-heaters.js'
 import { energyBeside, permitOf, type EnergyPlace, type RseeEnergyImport, type RseeEnergyOptions } from './rsee-energy.js'
 import { Records } from './rsee-records.js'
-import { equipmentBeside, permitDate, type Sharing } from './rsee-summer.js'
+import { dividedInto, equipmentBeside, permitDate, type Sharing } from './rsee-summer.js'
 import type { BioclimaticDeclaration } from './house.js'
 import type { XmlNode } from './rsee-xml.js'
 
@@ -85,6 +85,11 @@ function resultsOf(whole: RseeFileResults | undefined, place: number, index: str
  */
 export function importRseeZones(xml: string, options: RseeEnergyOptions = {}): RseeZonesImport {
   const { permitDepositDate, ...shared } = options, envelope = importRsee(xml, shared)
+  if (envelope.declaration.building.zones.length === 1) {
+    // One zone with several groups has no study of its own for DH or Cep.
+    const blockers = dividedInto(envelope), nothing = { mapped: [], approximated: [] }
+    if (blockers) return { envelope, zones: [{ summer: { envelope, ...nothing, blockers }, ...nothing, blockers }] }
+  }
   const ledger = new Ledger(), source = readStudy(xml, ledger), node = source.buildings[envelope.report.building.position]!, nodes = zonesOf(ledger, node)
   const { building, id } = envelope.declaration, permit = permitOf(ledger, source.simulation, permitDepositDate)
   const places = placesOf(source.input, node, nodes, ledger, id)
