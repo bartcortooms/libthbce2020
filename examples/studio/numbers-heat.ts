@@ -125,7 +125,8 @@ function ceiling(run: HeatRun) {
 function allowance(run: Run) {
   const { report } = run,
     item = (report.cep as Computed<'cep'> | undefined)?.detail?.coolingForfait
-  if (!computed(report.cep) || !item) return null
+  // Of a building in parts only the sum of their allowances is known here, and each comes from the DH of one.
+  if (!computed(report.cep) || !item || !('rawGroupDh' in item)) return null
   if ('status' in item)
     return h(
       'div',
