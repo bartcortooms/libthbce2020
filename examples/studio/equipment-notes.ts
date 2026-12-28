@@ -7,6 +7,7 @@ import { isGround, probe } from './ground.ts'
 import { computed, visible } from './figures.ts'
 import { cepParts } from './lessons.ts'
 import { garagePipeM, inGarage } from './garage-water.ts'
+import { extractWords, onExtract } from './extract-water.ts'
 import type { InGarage } from './garage-water.ts'
 import { reach } from './rooms.ts'
 import { declare } from './model.ts'
@@ -130,6 +131,7 @@ export function noteUnder(key: string, inputs: Inputs, correct: () => void, befo
       'Ses valeurs sont indicatives : elles ne viennent d’aucun produit vendu. Les capteurs sont supposés sans ombre.',
       'Its values are illustrative: they come from no product on sale. The collectors are assumed to have no shade.'
     )
+  if (key === 'water' && onExtract(inputs.water)) return extractWords(inputs.vent, isDescribed(inputs))
   if (key === 'water' && inGarage(inputs.water)) return garageWords(inputs.water)
   if (key === 'heat' && isGround(inputs.heat))
     return inputs.heat === 'ground-cooled' ? cooledFloorWords() + allowanceWords(before, after) : groundWords()

@@ -13,7 +13,7 @@ import type { Colour } from './color.ts'
 import type { Carrier, EnergyRun, Use } from './types.ts'
 
 /** Where the left column comes from: what is bought, the panels, the outside air, the ground and the collectors of a solar water heater. */
-type Source = Carrier | 'air' | 'ground' | 'sunHeat'
+type Source = Carrier | 'air' | 'houseAir' | 'ground' | 'sunHeat'
 /** A band on its way to the machine that makes heat, straight to a use, or away to what Cep does not count. */
 type Part = [goal: 'machine' | 'away' | Use, value: number, colour: Colour, name: string, was?: number | undefined]
 interface Origin {
@@ -45,6 +45,7 @@ const direct = ['cooling', 'light', 'fans'] as const
 /** Short names on a phone. Beside heat from a network, “grid” (“réseau”) could mean either, so electricity has its own name. */
 const sourceNames = (narrow: boolean, onNetwork: boolean) => ({
   air: narrow ? L('Pris à l’air', 'From the air') : L('Pris à l’air', 'Taken from the air'),
+  houseAir: narrow ? L('Air extrait', 'House air') : L('Pris à l’air extrait', 'From extracted air'),
   ground: narrow ? L('Pris au sol', 'Ground') : L('Pris au sol', 'Taken from the ground'),
   sunHeat: narrow ? L('Soleil', 'Sun') : L('Chaleur du soleil', 'Heat from the sun'),
   grid: !narrow
@@ -61,6 +62,8 @@ const sourceNames = (narrow: boolean, onNetwork: boolean) => ({
 const total = (item: Origin, goal: Part[0]) =>
   item.parts.reduce((acc, part) => acc + (part[0] === goal ? part[1] : 0), 0)
 
+/** Heat from the outside air, or from the air that leaves the house. */
+const airOf = (x: Flows, id: 'air' | 'houseAir') => (id === 'air' ? x.air - x.houseAir : x.houseAir)
 /** What the panels make beyond the uses of Cep. */
 const surplus = (x: Flows) => (x.pv ? Math.max(0, x.pv.produced - x.sources.sun) : 0)
 /** All that comes in, in Wh: the thickness of the picture. */
@@ -139,13 +142,21 @@ export function energyPicture({ W, run, flows: f, full, before, narrow }: Energy
   const names = sourceNames(narrow, f.sources.network > 0),
     fed = useNames(run.house),
     sources: Origin[] = []
-  if (f.air >= u / 2)
-    sources.push({
-      id: 'air',
-      value: f.air,
-      c: 0,
-      parts: [['machine', f.air, 'from-air-pale', L('Chaleur prise à l’air', 'Heat taken from the air'), before?.air]]
-    })
+  const airs = [
+    ['air', L('Chaleur prise à l’air', 'Heat taken from the air')],
+    [
+      'houseAir',
+      L(
+        'Chaleur prise à l’air que la ventilation sort de la maison',
+        'Heat taken from the air that the ventilation takes out of the house'
+      )
+    ]
+  ] as const
+  for (const [id, name] of airs) {
+    const value = airOf(f, id)
+    if (value >= u / 2)
+      sources.push({ id, value, c: 0, parts: [['machine', value, 'from-air-pale', name, before && airOf(before, id)]] })
+  }
   if (f.ground >= u / 2)
     sources.push({
       id: 'ground',
@@ -338,6 +349,7 @@ export function energyPicture({ W, run, flows: f, full, before, narrow }: Energy
       (
         {
           air: 'from-air',
+          houseAir: 'from-air',
           ground: 'from-ground',
           sunHeat: 'from-sun',
           grid: 'from-grid',
@@ -419,11 +431,13 @@ export function energyPicture({ W, run, flows: f, full, before, narrow }: Energy
       ? (value > was ? '+' : '−') + n(Math.abs(value - was) / u, 0)
       : ''
   const wasOf = (id: Source) =>
-    id === 'air' || id === 'ground' || id === 'sunHeat'
-      ? before?.[id]
-      : id === 'sun'
-        ? before && before.sources.sun + surplus(before)
-        : before?.sources[id]
+    id === 'air' || id === 'houseAir'
+      ? before && airOf(before, id)
+      : id === 'ground' || id === 'sunHeat'
+        ? before?.[id]
+        : id === 'sun'
+          ? before && before.sources.sun + surplus(before)
+          : before?.sources[id]
   const tags = sources.map(item => ({ item, at: item.c + (item.value * k) / 2, room: narrow ? 92 : 36 }))
   spread(tags, 2, across - 2)
   for (const { item, at } of tags)

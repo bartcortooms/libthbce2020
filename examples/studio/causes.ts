@@ -184,7 +184,8 @@ function twoWays(a: EnergyRun, b: EnergyRun, bought: [before: number, after: num
 }
 /** What a heat pump takes from outside, before and after: from the air, or from the ground. */
 function fromOutside(A: Flows, B: Flows, collected: boolean) {
-  const [x, y] = [A.air + A.ground, B.air + B.ground]
+  // What a water heater takes from the air of the house has a sentence of its own.
+  const [x, y] = [A.air + A.ground - (B.houseAir && A.houseAir), B.air + B.ground - B.houseAir]
   if (x >= 500 && y >= 500 && A.ground > 0 !== B.ground > 0)
     return B.ground
       ? L(
@@ -195,7 +196,7 @@ function fromOutside(A: Flows, B: Flows, collected: boolean) {
           `La chaleur qui ne s’achète pas vient de l’air, **${n(y / 1000, 0)} kWh**, et non plus du sol, ${n(x / 1000, 0)} kWh. Le Cep ne la compte pas.`,
           `The heat that nobody buys comes from the air, **${n(y / 1000, 0)} kWh**, and no longer from the ground, ${n(x / 1000, 0)} kWh. Cep does not count it.`
         )
-  if (Math.abs(x - y) <= 100_000 || (collected && y < 500)) return ''
+  if (Math.abs(x - y) <= 100_000 || ((collected || B.houseAir) && y < 500)) return ''
   if (y < 500)
     return A.ground
       ? L(
@@ -211,7 +212,9 @@ function fromOutside(A: Flows, B: Flows, collected: boolean) {
     instead(y / 1000, x / 1000, 'kWh') +
     (B.ground
       ? L(' au sol, que le Cep ne compte pas.', ' from the ground, which Cep does not count.')
-      : L(' à l’air du dehors, que le Cep ne compte pas.', ' from the outside air, which Cep does not count.'))
+      : A.houseAir && !B.houseAir
+        ? L(' à l’air, que le Cep ne compte pas.', ' from the air, which Cep does not count.')
+        : L(' à l’air du dehors, que le Cep ne compte pas.', ' from the outside air, which Cep does not count.'))
   )
 }
 /** What another heating or water heater takes from the sun, the air and the ground, which nobody buys. */
@@ -224,6 +227,13 @@ function unbought(key: Setting, A: Flows, B: Flows) {
       L(
         `Les capteurs apportent **${n(B.sunHeat / 1000, 0)} kWh** de chaleur du soleil à l’eau, que le Cep ne compte pas.`,
         `The collectors bring **${n(B.sunHeat / 1000, 0)} kWh** of heat from the sun to the water, which Cep does not count.`
+      )
+    )
+  if (B.houseAir >= 500 && Math.abs(A.houseAir - B.houseAir) > 100_000)
+    out.push(
+      L(
+        `Le chauffe-eau prend **${n(B.houseAir / 1000, 0)} kWh** à l’air que la ventilation sort de la maison, que le Cep ne compte pas.`,
+        `The water heater takes **${n(B.houseAir / 1000, 0)} kWh** from the air that the ventilation takes out of the house, which Cep does not count.`
       )
     )
   out.push(fromOutside(A, B, collected))

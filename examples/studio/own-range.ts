@@ -63,7 +63,7 @@ export function yearsOf(home: Home, fig: Figure): Figures[] | undefined {
   return [...(years as Figures[]), ...found.all.flatMap(({ best, worst }) => [best.figures, worst.figures])]
 }
 /** How many years are missing. The two extremes are only known when every setting is. */
-function toCome(home: Home, fig: Figure) {
+export function toCome(home: Home, fig: Figure) {
   const open = undecided(home.inputs).length > 0,
     probes = endsOf(home, fig) ? rangeProbes(home, fig) : undefined
   return probes
@@ -71,14 +71,14 @@ function toCome(home: Home, fig: Figure) {
     : lacking(home, fig) + yearsIn(home.inputs, fig).length * (open ? 3 : 1) - 1
 }
 /** The lowest and the highest figure of them. */
-function rangeOf(home: Home, fig: Figure) {
+export function rangeOf(home: Home, fig: Figure) {
   const years = yearsOf(home, fig)
   if (!years) return
   const values = years.map(item => item.values[fig]!)
   return { low: Math.min(...values), high: Math.max(...values), own: years[0] }
 }
 
-const waiting = (years: number) => L(`Encore ${years} années à calculer.`, `${years} years still to calculate.`)
+export const waiting = (years: number) => L(`Encore ${years} années à calculer.`, `${years} years still to calculate.`)
 export function rangeBox(home: Home, fig: Figure) {
   const open = undecided(home.inputs),
     { short, unit } = names()[fig]
