@@ -292,7 +292,7 @@ describe('A study of flats in several groups', () => {
       climate = teachingClimate(siteOf(house)),
       [{ energy, options }] = importRseeGroups(flatsInGroups()).zones,
       seen = [],
-      [{ report, parts, energy }, wanted, summer] = await Promise.all([
+      [{ report, parts, energy: curves }, wanted, summer] = await Promise.all([
         yearOfParts(house, climate, {
           figs: ['bbio', 'dh', 'cep'],
           days: Array.from({ length: 8760 }, (_, hour) => Math.floor(hour / 24)),
@@ -308,7 +308,7 @@ describe('A study of flats in several groups', () => {
     expect(report.cep.value).toBe(wanted.cep.value)
     expect(new Set(seen)).toEqual(new Set(['bbio', 'dh', 'thc']))
     // What the picture of all groups shows as bought is what their Cep counts.
-    expect(cepOfPicture({ house, report, curves: energy })).toEqual({
+    expect(cepOfPicture({ house, report, curves })).toEqual({
       cep: expect.closeTo(report.cep.value, 3),
       cepNr: expect.closeTo(report.cepNr.value, 3)
     })

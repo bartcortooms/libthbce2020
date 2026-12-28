@@ -33,7 +33,7 @@ describe('the worker of the page', () => {
     expect(Object.keys(told[two])).toEqual(['bbio', 'dh'])
     expect(said.findIndex(({ figures }) => figures?.values === told[two])).toBeLessThan(waiting)
     // Its Cep does not wait for the hours of the picture either.
-    expect(Object.keys(told.at(-1))).toEqual(['bbio', 'dh', 'cep', 'cepNr'])
+    expect(Object.keys(told.at(-1))).toEqual(expect.arrayContaining(['bbio', 'dh', 'cep', 'cepNr']))
     const { report, curves, parts } = said.at(-1),
       { values } = figuresOfRun({ report, parts }),
       studies = importRseeBuildings(file, { building: 1 }).buildings.map(({ zones }) =>

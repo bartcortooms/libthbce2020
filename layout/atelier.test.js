@@ -1771,11 +1771,15 @@ describe('A study that the visitor received', () => {
   for (const size of [[320, 700], widths[0], widths[2]])
     it(`${size[0]} px: draws a plant that also serves another building once`, { timeout: 180000 }, async () => {
       const { page, errors, close } = await visit(size)
-      await open(page, {
+      await toFiles(page)
+      await page.locator('#open-file').setInputFiles({
         name: 'deux.xml',
         mimeType: 'text/xml',
         buffer: Buffer.from(onFirstPlant(inTwoBuildings(sharedPump(2), sharedPump(3))))
       })
+      await page.locator('.choices button').first().click()
+      await past(page)
+      await calculated(page)
       await page.locator('#tab-cep').click()
       const picture = page.locator('svg.flow')
       await picture.waitFor()
