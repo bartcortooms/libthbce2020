@@ -121,7 +121,3 @@ Une partie de ces études a servi à trouver les règles. Ces chiffres montrent 
 | **Chauffe-eau gaz aux pertes à l’arrêt non déclarées**, §8.20.3.3, éq. 1123 et tableau 127 <!-- GAS_HEATER_WITHOUT_DEFAULT_LOSS --> | 1,5 % de la puissance nominale. | Zéro. | Élevée au-dessus de 10 kW |
 | **Onduleur photovoltaïque sans courbe connue**, §12.4.3, cas 1 <!-- INVERTER_CURVE_POINTS --> | Le rendement monte en ligne droite jusqu’à 90 %, atteints à 20 % de charge. | Il est lu à 5, 10, 25, 50, 75 et 100 % de charge, avec des segments entre ces points. | Élevée |
 | **Rayonnement des panneaux vers le ciel**, §12.3.3.1, éq. 2369 et 2370 <!-- PANEL_TILT_AS_RADIANS --> | Le cosinus prend l’inclinaison en degrés. | L’inclinaison en degrés est lue comme des radians. | Élevée à 30°, non vérifiée ailleurs |
-
-## Contribuer
-
-Une source, une correction ou un cas de comparaison peut être proposé dans une [issue sur GitHub](https://github.com/bartcortooms/libthbce2020/issues), en français ou en anglais. Un fichier partagé ne doit rien contenir qui permette d’identifier une personne ou un projet.
