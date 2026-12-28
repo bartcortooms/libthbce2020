@@ -50,6 +50,7 @@ const wording = {
   MEAN_HOME: 'Several homes described together. They are calculated as their mean home: DH and the consumption per m² are those of all of them (AMB-177 for houses, AMB-180 for flats).',
   TANKS_AND_HOMES: 'The number of equal tanks is not that of the homes on them. Each tank gets an equal part of their hot water (Annexe III Eq. 1952, AMB-193).',
   TANKS_OUTSIDE: 'The shared tanks stand outside the heated volume. They and what heats them warm no room, so DH does not depend on them (Annexe III §9.14.3.2.6).',
+  WATER_PIPES_OUTSIDE: 'Hot-water pipes to the taps run partly outside the heated volume. What they lose there warms no room (Annexe III Eqs. 1732 and 1733), so DH leaves that part out. Cep would need it, and is not calculated (AMB-266).',
   TANKS_OF_GROUPS: 'Hot-water tanks serve several groups or both zones. Each has a part of them by floor area, with its own hot water (Annexe III Eqs. 988 and 2362, AMB-231).',
   LOOP_WITHOUT_LOSS: 'The file gives the pipes of the hot-water loop a loss of zero. It is taken as written, although every pipe loses heat (AMB-252).',
   LOOP_OF_BUILDINGS: 'The hot-water loop serves several buildings, zones or groups. This one has its part by floor area (Annexe III Eq. 1737).',
@@ -91,7 +92,7 @@ const wording = {
   HOT_WATER_SYSTEM: 'Hot water which does not come from heat-pump tanks in the heated volume, alone or with an electric element, or from electric tanks there, each with its own taps, or from tanks behind a hot-water loop, or from one gas condensing boiler there which also heats the home and has no tank.',
   HOT_WATER_LOOP_VALUES: 'A hot-water loop with an electric heater in it, without a length of its pipes or any value for their loss, or beside another network for the same homes.',
   BOILER_VALUES: 'Powers, efficiencies, losses or auxiliaries of the gas boiler which are missing or in a form which is not carried.',
-  HOT_WATER_VALUES: 'Hot-water taps, pipes or a tank which are missing, contradict each other, or lie outside the heated volume. Or an electric tank with a default loss for which we cannot read whether it stands or lies: the default depends on that, and the published format does not explain the code (AMB-236).'
+  HOT_WATER_VALUES: 'Hot-water taps, pipes or a tank which are missing or contradict each other. Or pipes to the taps that run outside the heated volume from a boiler in the home. Or an electric tank with a default loss for which we cannot read whether it stands or lies: the default depends on that, and the published format does not explain the code (AMB-236).'
 } as const
 
 export class Lines extends NoteLines<RseeSummerCode> { constructor() { super(wording) } }
@@ -335,13 +336,24 @@ function pipeLength({ records, homes, shab }: Reading, pipes: XmlNode | undefine
   return usual === 0 && length !== undefined && networks !== undefined && Number.isInteger(networks) && networks > 0 ? length * networks : undefined
 }
 
+/**
+ * AMB-266: whether the pipes to the taps can be read when a part of them runs outside the heated volume. That part warms no room
+ * (Eq. 1733, p. 1073), so DH leaves it out. A boiler in the home works harder for it, and that does warm the home.
+ */
+function pipeOutside({ records, approximated, homes }: Reading, pipes: XmlNode | undefined) {
+  if (records.off(pipes, 'l_hvc_2nd_e')) return true
+  if (records.amount(pipes, 'l_hvc_2nd_e') === undefined || boilerOf(records, generationsOf(records), homes)) return false
+  approximated.add('WATER_PIPES_OUTSIDE')
+  return true
+}
+
 /** One record of taps with its pipes, for the homes that it serves. */
 function recordOfTaps(reading: Reading, emitter: XmlNode, served: number, areaShare: number): Taps | undefined {
   const { records } = reading, pipes = records.child(emitter, 'Distribution_Groupe_ECS'), part = (name: string) => records.amount(emitter, 'part_em_e_' + name) ?? 0
   const mixingShares = { ordinary: part('melangeurs'), economic: part('mitigeur_thermo'), timed: part('temporisateur') }
   const length = pipeLength(reading, pipes, areaShare), diameterMm = records.amount(pipes, 'd_int_2nd_e'), applianceClass = appliances[records.number(emitter, 'app_ecs') ?? 0]
   if (!applianceClass || Math.abs(mixingShares.ordinary + mixingShares.economic + mixingShares.timed - 1) > 1e-9 || length === undefined || !diameterMm ||
-      !records.off(pipes, 'l_hvc_2nd_e') || !records.off(emitter, 'Nb_douches_bains_relies')) return undefined
+      !pipeOutside(reading, pipes) || !records.off(emitter, 'Nb_douches_bains_relies')) return undefined
   return { homes: served, areaShare, length, diameterM: diameterMm / 1000, applianceClass, mixingShares }
 }
 

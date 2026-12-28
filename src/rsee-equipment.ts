@@ -72,6 +72,7 @@ export const wording = {
   ZONES_SHARE_PLANT: 'A tank, a boiler or a heat pump serves several zones or groups. Its hours depend on the needs of all together (AMB-206 and AMB-233). Only electric heaters are read for several, and gas boilers or heat pumps with a tank for all homes of the building.',
   GROUPS_IN_TWO_ZONES: 'The building has two zones. importRseeGroups gives Cep only for a building with one zone (AMB-233). importRseeZones reads two zones of one group each.',
   HOT_WATER_NETWORK: 'A hot-water loop, or another network that several homes or groups share. It is read for DH, and for Cep only behind gas boilers, heat pumps or the substation of a heat network for the whole building.',
+  HOT_WATER_PIPES_OUTSIDE: 'Hot-water pipes to the taps that run outside the heated volume. What they lose there warms no room, so DH is calculated without them. Cep would need it (AMB-266).',
   ELECTRICITY_PRODUCTION: 'Solar panels that the project shares out among its buildings (Annexe III Eq. 2525), or those of a row of houses or of homes in several groups.',
   SOLAR_PANEL_VALUES: 'Solar panels with missing values, with values in a form which is not carried, with obstacles around them, or several sorts of panels behind one inverter.',
   SHARED_SERVICES: 'An escalator. Its electricity goes to every zone it serves (Annexe III §10.2). This library does not calculate it.',

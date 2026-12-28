@@ -110,6 +110,8 @@ const read: Partial<Record<Code, string>> = {
     'Le fichier dit que les pertes d’un ballon électrique sont celles par défaut. Nous prenons celles d’un ballon debout (annexe III, tableau 282, p. 1091). Si le fichier écrit une autre valeur à côté, elle ne sert pas. Le format publié ne dit pas comment lire si le ballon est debout ou couché : c’est notre lecture (AMB-236).',
   TANKS_OUTSIDE:
     'Les ballons communs sont hors du volume chauffé. Ni eux ni ce qui les chauffe ne réchauffent les logements : le DH n’en dépend pas (annexe III, § 9.14.3.2.6).',
+  WATER_PIPES_OUTSIDE:
+    'Des tuyaux d’eau chaude vers les robinets passent en partie hors du volume chauffé. Ce qu’ils y perdent ne réchauffe aucune pièce : le DH est calculé sans cette partie (annexe III, éq. 1732 et 1733). Le Cep en aurait besoin et n’est pas calculé.',
   TANKS_OF_GROUPS:
     'Des ballons d’eau chaude servent plusieurs groupes ou les deux zones. Chacun en a une part selon sa surface, avec sa propre eau chaude (annexe III, éq. 988 et 2362).',
   LOOP_OF_BUILDINGS:
@@ -330,6 +332,10 @@ const lines: Record<string, ((study: OpenedStudy) => Line) | undefined> = {
   ],
   TANKS_OUTSIDE: () => [
     L('Ballons communs hors du volume chauffé', 'Shared tanks outside the heated volume'),
+    L('sans effet sur le DH', 'no effect on DH')
+  ],
+  WATER_PIPES_OUTSIDE: () => [
+    L('Tuyaux d’eau chaude hors du volume chauffé', 'Hot-water pipes outside the heated volume'),
     L('sans effet sur le DH', 'no effect on DH')
   ],
   TANKS_OF_GROUPS: () => [
@@ -822,8 +828,8 @@ const why: Partial<Record<Code, () => Line>> = {
   HOT_WATER_VALUES: () => [
     L('des valeurs de l’eau chaude', 'values of the hot water'),
     L(
-      'Robinets, tuyaux ou ballon absents, hors du volume chauffé, ou qui se contredisent. Ou un ballon électrique aux pertes par défaut, dont nous ne savons pas lire s’il est debout ou couché : ces pertes en dépendent.',
-      'Taps, pipes or a tank that are missing, outside the heated volume, or contradict each other. Or an electric tank with default losses, for which we cannot read whether it stands or lies: these losses depend on that.'
+      'Robinets, tuyaux ou ballon absents ou qui se contredisent, ou tuyaux hors du volume chauffé derrière une chaudière du logement. Ou un ballon électrique aux pertes par défaut, dont nous ne savons pas lire s’il est debout ou couché : ces pertes en dépendent.',
+      'Taps, pipes or a tank that are missing or contradict each other, or pipes outside the heated volume behind a boiler in the home. Or an electric tank with default losses, for which we cannot read whether it stands or lies: these losses depend on that.'
     )
   ],
   PERMIT_DATE: () => [
@@ -889,6 +895,13 @@ const why: Partial<Record<Code, () => Line>> = {
     L(
       'L’eau chaude passe par une boucle ou un autre réseau commun. Pour le Cep d’une étude, nous ne le calculons que derrière des chaudières gaz ou des pompes à chaleur communes à tout le bâtiment.',
       'The hot water runs through a loop or another shared network. For the Cep of a study we only calculate that behind gas boilers or heat pumps for the whole building.'
+    )
+  ],
+  HOT_WATER_PIPES_OUTSIDE: () => [
+    L('des tuyaux d’eau chaude hors du volume chauffé', 'hot-water pipes outside the heated volume'),
+    L(
+      'Des tuyaux entre le ballon et les robinets passent hors du volume chauffé. Le DH n’en dépend pas. Pour le Cep d’une étude, nous ne calculons pas encore leurs pertes.',
+      'Pipes between the tank and the taps run outside the heated volume. DH does not depend on them. For the Cep of a study we do not calculate their losses yet.'
     )
   ],
   ELECTRICITY_PRODUCTION: () => [
