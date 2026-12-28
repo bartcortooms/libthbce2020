@@ -102,15 +102,15 @@ Many of these studies helped to find the rules, so the counts for DH show how we
 
 ### Cep
 
-We compared 35 buildings of nine studies with their files on 28 December 2026, all that the library can calculate from the file and that are not kept aside. Several editions of one building count more than once.
+We compared 46 buildings of 11 studies with their files on 28 December 2026, all that the library can calculate from the file and that are not kept aside. Several editions of one building count more than once.
 
-| 35 buildings of nine studies | Within 1 % | Within 2 % | Within 3 % | Furthest |
+| 46 buildings of 11 studies | Within 1 % | Within 2 % | Within 3 % | Furthest |
 | --- | ---: | ---: | ---: | ---: |
-| Published | 12 | 22 | 30 | 10 % |
-| With the rules for DH and Cep | 33 | 35 | 35 | 2 % |
+| Published | 18 | 32 | 40 | 9 % |
+| With the rules for DH and Cep | 43 | 45 | 46 | 2 % |
 
 **A close Cep as published often hides two differences.** In flats the light of halls and stairs makes it higher, and the missing air between storeys makes it lower. In 11 houses of one study our heating was too low and the light of their car park too high.
 
-Before version 0.12.0 the counts with the rules were 24, 30 and 35. Three things changed. The importer now reads how long the ventilation runs at its high flow, the air inlets stay low when air moves between storeys, and the room around the tank of a heat pump water heater is at 20 °C. One study moved away, from 1.1 to 1.7 %. In version 0.13.0 the season reaches the equipment within the hour, which brings most of these buildings a little closer. None of them has solar panels, a gas water heater alone, or a heat pump without measured values.
+Before version 0.12.0 the counts with the rules were 24, 30 and 35 of the 35 buildings that we could read then. Three things changed. The importer now reads how long the ventilation runs at its high flow, the air inlets stay low when air moves between storeys, and the room around the tank of a heat pump water heater is at 20 °C. One study moved away, from 1.1 to 1.7 %. In version 0.13.0 the season reaches the equipment within the hour, which brings most of these buildings a little closer. None of those 35 has solar panels, a gas water heater alone, or a heat pump without measured values.
 
 These studies helped to find the rules, so the counts show how well the rules describe them and not how well they predict another study.
