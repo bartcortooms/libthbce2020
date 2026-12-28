@@ -13,9 +13,9 @@ const comfortable = () => 21
 const none = () => 0
 
 /** Run a year. Temperature is the operative temperature without heating or cooling, needs are in Wh/m². */
-function year ({ temperature = comfortable, heating = none, cooling = none, occupied = () => true, area = 100, runningMean = () => 0 }) {
+function year ({ temperature = comfortable, heating = none, cooling = none, occupied = () => true, area = 100, runningMean = () => 0, coolingStart }) {
   const seasons = new SeasonAuthorizationThB({ areaM2: area, heatingSetpointC: 19, coolingSetpointC: 26, nbHOccRef: 168,
-    runningMeanC: Array.from({ length: 365 }, (_, i) => runningMean(i + 1)) })
+    runningMeanC: Array.from({ length: 365 }, (_, i) => runningMean(i + 1)), coolingStart })
   const types = Array.from({ length: HOURS }, (_, iteration) => seasons.pushHour({
     iteration, occupied: occupied(iteration), thetaOpZeroPowerC: temperature(iteration), qSysChWh: heating(iteration) * area, qSysFrWh: cooling(iteration) * area
   }).seasonType)
@@ -120,6 +120,35 @@ describe('cooling season (§4.6.3, eqs. 87 to 90)', () => {
     const occupied = iteration => iteration % 24 < 12
     expect(year({ temperature: () => 26.5, occupied }).coolingStartDay).toBe(11)
     expect(year({ temperature: iteration => iteration % 24 < 12 ? 21 : 40, occupied }).coolingStartDay).toBe(183)
+  })
+
+  // Our hypothesis COOLING_START_THRESHOLD: 50 °C·h instead of 40, the excess of the hour before, and the first week counts.
+  // Summer time: 9h is the 8th hour of the day on the clock of the weather, and 7 hours of the day come before it.
+  describe('by the hypothesis for its first day', () => {
+    const coolingStart = 'OWN_HYPOTHESIS:COOLING_START', both = given => [year(given), year({ ...given, coolingStart })].map(({ coolingStartDay }) => coolingStartDay)
+    it('waits for 50 °C·h', () => {
+      // 0.6 °C too warm from day 101. At 9h on day 101 + n, 24 n + 7 hours count, and 24 n + 6 with the hour before:
+      // 0.6 × 79 = 47.4 on day 104 passes 40. 0.6 × 78 = 46.8 does not pass 50, and 0.6 × 102 = 61.2 on day 105 does.
+      expect(both({ temperature: iteration => day(iteration) >= 101 ? 26.6 : 21 })).toEqual([104, 105])
+    })
+    it('takes the excess of the hour before the one in which somebody is home', () => {
+      // At home from 0h to 12h, half of the hours, so the thresholds are 20 and 25. One hour a day is 10 °C too warm.
+      const occupied = iteration => iteration % 24 < 12, warmAt = hour => iteration => day(iteration) >= 101 && iteration % 24 === hour ? 36 : 21
+      // The last hour of the day: nobody is home, but somebody is in the next one. 10, 20 and 30 on days 102, 103 and 104.
+      expect(both({ temperature: warmAt(23), occupied })).toEqual([183, 104])
+      // The last hour with somebody home: 10 and 20 on days 102 and 103. Nobody is home in the next one.
+      expect(both({ temperature: warmAt(11), occupied })).toEqual([103, 183])
+    })
+    it('counts the first week of the year', () => {
+      // 0.2 °C too warm, thresholds 20 and 25. In winter time 24 (j − 1) + 8 hours end at 9h on day j.
+      // From day 7 on: 4.8 (j − 7) ≥ 20 on day 12. From the first hour of the year, the first one aside: 0.2 × 175 = 35 on day 8.
+      expect(both({ temperature: () => 26.2 })).toEqual([12, 8])
+    })
+    it('leaves the later dates alone', () => {
+      expect(both({})).toEqual([183, 183])
+      const { coolingEndDay, heatingStartDay } = year({ temperature: iteration => day(iteration) >= 252 ? 18.5 : 21, coolingStart })
+      expect([coolingEndDay, heatingStartDay]).toEqual([246, 254])
+    })
   })
 
   it('stops for good when the mean need of four weeks is 2 Wh/m² or less (eq. 90)', () => {

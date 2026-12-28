@@ -256,6 +256,8 @@ class BbioRun {
           coolingSetpointC: setpoints.cooling,
           nbHOccRef: referenceWeekOccupiedHours(usage),
           runningMeanC,
+          coolingStart: usesBbioRule(this.config.comparisonProfile, 'COOLING_START_THRESHOLD') &&
+            (usage === UsageType.SINGLE_FAMILY_HOUSE || usage === UsageType.COLLECTIVE_HOUSING) ? 'OWN_HYPOTHESIS:COOLING_START' : undefined,
         }));
       }
     }

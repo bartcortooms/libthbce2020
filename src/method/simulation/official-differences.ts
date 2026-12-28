@@ -185,6 +185,17 @@ export const officialDifferences = {
     evidence: 'It fits in one study with four buildings, the only one with such blinds that we compared. Slats that follow the sun are not compared.',
     effect: 'None: it has no such blind'
   },
+  COOLING_START_THRESHOLD: {
+    subject: 'First day of cooling, Bbio',
+    status: 'OWN_HYPOTHESIS',
+    changes: 'Cooling starts when the heat above the comfort limit over four weeks reaches 50 °C·h. An hour with somebody home counts the excess of the hour before. The first week of the year counts too.',
+    published: 'It starts at 40 °C·h. An hour with somebody home counts its own excess, from the seventh day on.',
+    source: 'Annexe III §4.6.2, table 8, and §4.6.3.2, equations 82 to 84 and 88',
+    appliesTo: 'Homes that are too warm before 2 July',
+    words: { bbio: 'cooling-start' }, closest: ['bbio'], confidence: 'MEDIUM',
+    evidence: 'The figure of 50 has no source in the text: it was found by fitting. The studies had no part in that. The rule changes 17 of their 62 buildings outside the study with Venetian blinds, in six studies, and nine of the 17 are in one study. The cooling need before July then fits the files in all 17, and the cooling of the year is on average about half as far off. The first week only matters in very light houses in a warm climate. For DH and Cep we found nothing that asks for it.',
+    effect: 'None: it warms up fast enough for both. In the 17 buildings Bbio changes by less than 0.7 %, nearly always downwards'
+  },
   HOT_WATER_TIME_PER_MACHINE: {
     subject: 'Several equal heat pumps on one tank, Cep',
     status: 'OWN_HYPOTHESIS',

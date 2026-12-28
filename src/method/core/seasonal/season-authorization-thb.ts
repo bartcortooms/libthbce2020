@@ -66,6 +66,9 @@ import {
 
 /** Seuil_debut (ch and fr): 40 °C·h ✅ §4.6.2 Tableau 8 */
 export const SEUIL_DEBUT_DEGREE_HOURS = 40;
+/** Our hypothesis COOLING_START_THRESHOLD, for cooling in Th-B: 50 °C·h. The text has no such value. */
+export const HYPOTHESIS_COOLING_START_DEGREE_HOURS = 50;
+export type CoolingStartRule = 'OWN_HYPOTHESIS:COOLING_START';
 /** Seuil_fin (ch and fr): 2 Wh/m² ✅ §4.6.2 Tableau 8 */
 export const SEUIL_FIN_NEEDS_WH_PER_M2 = 2;
 /** Seuil_Nb_redemarrage = 1 ✅ Eq. 67 */
@@ -115,10 +118,13 @@ export class SeasonAuthorizationThB {
   private readonly coolingSetpointC: number;
   private readonly nbHOccRef: number;
   private readonly runningMeanC: readonly number[];
+  private readonly coolingStart: CoolingStartRule | undefined;
 
   // Hourly history (index = UTC iteration 0 … 8759)
   private dhCh: number[] = [];
   private dhFr: number[] = [];
+  /** Excess above the hot limit, whether or not somebody is home (°C). */
+  private hotExcess: number[] = [];
   private qCh: number[] = [];
   private qFr: number[] = [];
   private iocc: number[] = [];
@@ -157,6 +163,8 @@ export class SeasonAuthorizationThB {
     nbHOccRef: number;
     /** θrm of each UTC day (Eq. 57), from `runningMeanByDay` */
     runningMeanC: readonly number[];
+    /** Another rule than Eqs. 82–84 and 88 for the first day of cooling. */
+    coolingStart?: CoolingStartRule | undefined;
   }) {
     for (const name of ['areaM2', 'nbHOccRef', 'heatingSetpointC', 'coolingSetpointC'] as const) {
       requireFiniteInput(cfg[name], name);
@@ -173,6 +181,7 @@ export class SeasonAuthorizationThB {
     this.nbHOccRef = cfg.nbHOccRef;
     if (!Array.isArray(cfg.runningMeanC)) throw new Error('SeasonAuthorizationThB: runningMeanC must give θrm for each UTC day.');
     this.runningMeanC = cfg.runningMeanC;
+    this.coolingStart = cfg.coolingStart;
   }
 
   getAuthorization(): SeasonalAuthorization {
@@ -297,7 +306,9 @@ export class SeasonAuthorizationThB {
     this.iocc[absHour] = occ;
     this.dhCh[absHour] =
       occ * Math.max(0, setpoints.heating - input.thetaOpZeroPowerC); // Eq. 60
-    this.dhFr[absHour] = occ * Math.max(0, input.thetaOpZeroPowerC - this.hotLimit(absHour, setpoints.cooling));
+    this.hotExcess[absHour] = Math.max(0, input.thetaOpZeroPowerC - this.hotLimit(absHour, setpoints.cooling));
+    // Under our hypothesis an hour with somebody home counts the excess of the hour before.
+    this.dhFr[absHour] = occ * (this.hotExcess[this.coolingStart ? absHour - 1 : absHour] ?? 0);
 
     this.qCh[absHour] = input.qSysChWh;
     this.qFr[absHour] = input.qSysFrWh;
@@ -356,9 +367,9 @@ export class SeasonAuthorizationThB {
   }
 
   /** Occupancy-scaled start threshold: 40 × MAX(0.5; NbOccSomme/(4×NbOccRef)) */
-  private startThreshold(nbOccSomme: number): number {
+  private startThreshold(nbOccSomme: number, degreeHours = SEUIL_DEBUT_DEGREE_HOURS): number {
     return (
-      SEUIL_DEBUT_DEGREE_HOURS * Math.max(0.5, nbOccSomme / (4 * this.nbHOccRef))
+      degreeHours * Math.max(0.5, nbOccSomme / (4 * this.nbHOccRef))
     );
   }
 
@@ -424,7 +435,7 @@ export class SeasonAuthorizationThB {
   /**
    * MG_dh,fr (Eq. 82-84): sliding SUM of the hot-discomfort degree-hours
    * Δθop_inc_C1,fr (AMB-052), evaluated from day 8 until day 183
-   * (excluded), window growing from 1 day to 4 weeks then sliding.
+   * (excluded), window growing from 1 day to 4 weeks then sliding. Under our hypothesis it reaches back to the first hour of the year.
    */
   private updateMgDhFr(j: number): void {
     if (j < 8 || j >= 183) {
@@ -433,7 +444,7 @@ export class SeasonAuthorizationThB {
     }
     this.mgDhFrStarted = true;
     // AMB-037: clean half-open 672-timestep window [9h(j) − 672 h, 9h(j)) (Eq. 84).
-    const windowFrom = Math.max(this.nineAm(7), this.nineAm(j) - HOURS_28D);
+    const windowFrom = Math.max(this.coolingStart ? 0 : this.nineAm(7), this.nineAm(j) - HOURS_28D);
     const windowTo = this.nineAm(j);
     this.mgDhFr = this.sum(this.dhFr, windowFrom, windowTo);
     this.nbHOccSommeFr = this.sum(this.iocc, windowFrom, windowTo);
@@ -605,7 +616,8 @@ export class SeasonAuthorizationThB {
     }
     // Days 8-182 (Eq. 88)
     if (this.autFr === 0) {
-      if (adaptive || (this.mgDhFrStarted && this.mgDhFr >= this.startThreshold(this.nbHOccSommeFr))) {
+      const threshold = this.startThreshold(this.nbHOccSommeFr, this.coolingStart ? HYPOTHESIS_COOLING_START_DEGREE_HOURS : SEUIL_DEBUT_DEGREE_HOURS);
+      if (adaptive || (this.mgDhFrStarted && this.mgDhFr >= threshold)) {
         this.autFr = 1;
       }
     }

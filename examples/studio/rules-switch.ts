@@ -27,13 +27,15 @@ function ruledOf({ house, shell }: Run): Ruled {
   lists.set(house, made)
   return made
 }
+/** From 2 July on the cooling season is open by both rules. A home that stays cool until then has the same season by both, or nearly. */
+const coolsEarly = ({ report }: Run) => report.months.slice(0, 6).some(({ bbio }) => (bbio?.coolingKWh ?? 0) > 0)
 function inside() {
   const run = shown(),
     { fig } = state
   if (!run) return null
   let list: readonly string[]
   try {
-    list = rulesFor(fig, ruledOf(run.whole ?? run))
+    list = rulesFor(fig, { ...ruledOf(run.whole ?? run), coolsEarly: coolsEarly(run.whole ?? run) })
   } catch {
     // Without its list the figures still say what the choice changes.
     list = []

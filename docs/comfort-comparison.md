@@ -54,6 +54,7 @@ A profile is `published`, `closest`, or `hypotheses:` with one or more words and
 | Bbio | `air-between-storeys` | `AIR_BETWEEN_STOREYS` | Yes |
 | Bbio | `roof-by-slope` | `ROOF_BY_SLOPE` | Yes |
 | Bbio | `blind-u-value` | `BLIND_KEEPS_U_VALUE` | Yes |
+| Bbio | `cooling-start` | `COOLING_START_THRESHOLD` | Yes |
 | Bbio | `opening-height` | `HOUSE_HEIGHT_AS_ENTERED` | Yes |
 | Bbio | `buffer-windows` | `WINDOWS_TO_UNHEATED_SPACES` | Yes |
 | DH | `opaque-sun` | `OPAQUE_WINTER_FACTOR` | Yes |
@@ -109,6 +110,7 @@ Every rule below is our own hypothesis. A rule changes nothing in a building wit
 | `ROOF_BY_SLOPE` | The pressure on the roof follows its slope: the mean slope of all roof surfaces of the zone, by area. It changes above 10° from the horizontal, and again from 30°. | Every roof counts as a flat one, whatever its slope. §5.6.3.1.3, table 23 and the note under it | Homes that air crosses under a roof with a mean slope above 10° |
 | `BLIND_KEEPS_U_VALUE` | The blind does not change the U-value of its window, also when it is down. | The window has the U-value of a covered one while the control has the blind down altogether, and for the part that people lower. §5.10.3.5.2, equation 211, p. 232 | Automatic Venetian blinds |
 | `BLIND_AS_IN_BBIO` | The blinds work as in the Bbio. Slats that are fixed stand at 45° when the blind is down, and people who overrule the control lower as much as in the Bbio. | The slats are closed, at 90°. In the adaptive comfort period people at home lower 90 % in bright light. §5.10.3.6.2, p. 234 and equation 213, p. 237, and §5.9.3.6, equation 205 and table 34, p. 218 | Automatic Venetian blinds |
+| `COOLING_START_THRESHOLD` | Cooling starts when the heat above the comfort limit over four weeks reaches 50 °C·h. An hour with somebody home counts the excess of the hour before. The first week of the year counts too. | It starts at 40 °C·h. An hour with somebody home counts its own excess, from the seventh day on. §4.6.2, table 8, and §4.6.3.2, equations 82 to 84 and 88 | Homes that are too warm before 2 July |
 | `HOT_WATER_TIME_PER_MACHINE` | With several equal heat pumps on a tank, the time they take for hot water is multiplied by their number before the rest of the hour goes to the heating. Two machines that are busy for half an hour leave no time. | The heating gets the rest of the hour of each machine. §8.23.3, equation 1293 | Several equal heat pumps that heat the rooms and one tank |
 | `CAR_PARK_DETECTED_ALL_DAY` | Presence detection controls the light of a car park at every hour, as soon as hours are given for it. | It does so in the given hours only. In the others the light burns at full power. §10.4.3, equations 2351 to 2353 | Car parks with presence detection for a part of the day or of the week |
 | `WINDOWS_AT_SETPOINT` | The indoor temperatures at which windows open and shut stay those of the cooling setpoint, also after hot days. | They rise with the comfort limit, by what it is above the cooling setpoint. §5.13.3.1, equations 242 and 243, and §13.5.3.4, equation 2546 | Windows that open |
@@ -140,6 +142,8 @@ What stays as published:
 A house can be hotter than the air outside on a spring day before the cooling season, with its windows shut. `WINDOWS_ALL_YEAR` shows how much of its Bbio depends on that. `BRIDGE_HORIZONTAL_SUN` gives the bridges more sun when it is high, so usually more cooling and less heating. DH and Cep keep their calculation. The two effects do not add up exactly: run both together too.
 
 `AIR_BETWEEN_STOREYS` shows how much heating depends on the height of the zone. Warm air rises, leaves through the upper leaks and draws cold air in below, the more so the taller the zone. Cep has the same rule, [below](#the-same-for-cep).
+
+`COOLING_START_THRESHOLD` moves the first day of cooling, mostly by one or two days, and in homes that warm up slowly by more. Only the cooling before July changes. DH and Cep keep the published start.
 
 ```sh
 node bin/study.js --example shell --only bbio

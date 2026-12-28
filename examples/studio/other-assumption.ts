@@ -18,6 +18,8 @@ type Building = BioclimaticDeclaration['building']
 export interface Ruled {
   building: Building
   installations: readonly StudyDeclaration['installation'][]
+  /** The year on screen has a need for cooling before July. */
+  coolsEarly?: boolean
 }
 const componentsOf = ({ installations }: Ruled) => installations.flatMap(({ components }) => components)
 const hasFans = (study: Ruled) => componentsOf(study).some(({ kind }) => kind.startsWith('CEILING_FAN'))
@@ -240,7 +242,14 @@ export function rulesFor(fig: Figure, study: Ruled): readonly string[] {
           'The wind acts on the roof by its slope. In the text every roof counts as flat.'
         )
       ),
-      ...blindKeepsU(study.building)
+      ...blindKeepsU(study.building),
+      ...rule(
+        study.coolsEarly === true,
+        L(
+          'La saison de refroidissement commence à 50 °C·h de chaleur en trop sur quatre semaines. Dans le texte, 40 °C·h suffisent.',
+          'The cooling season starts at 50 °C·h of excess heat over four weeks. In the text 40 °C·h are enough.'
+        )
+      )
     ]
   const { walls, roofs } = envelope
   return [
