@@ -5,6 +5,8 @@ import { supported } from './rules.js'
 
 const VERSION = 1
 const HOUSE = 1, COOLING = 26
+/** Heat from an inner surface to the rooms, and m² of inner surfaces for each m² of floor. */
+const SURFACE_WM2K = 9.1, INNER_SURFACES = 4.5
 export const raw = value => typeof value === 'number' ? value : value?.value ?? Number(value)
 
 /** The prepared building and Bbio declaration of a study of either kind. */
@@ -218,7 +220,11 @@ export function roomsOf(building, opens) {
     else if (part.kind === 'linear-bridge') opaque += part.length * part.psi * part.bTherm
     else if (part.family === 'vr-box') bays += part.area * part.uSp * part.bTherm
   }
-  const { amqSurf, cmqSurf } = lib.resolveGroupDailyInertia(group)
+  const { amqSurf, cmqSurf } = lib.resolveGroupDailyInertia(group), area = raw(group.area)
+  // The hourly heat balance divides by these three. `Room::new` in the engine has the same limits.
+  refuse(opaque === 0 && facets.some(({ row: [sun, sky], summer }) => sun !== 0 || sky !== 0 || summer()[1] !== 0), 'SUN_WITHOUT_LOSS')
+  refuse(opaque >= SURFACE_WM2K * (amqSurf * area), 'LOSS')
+  refuse(windows.reduce((sum, { row: [size] }) => sum + size, 0) >= INNER_SURFACES * area, 'GLASS')
   const { averageDwellingArea, numberOfDwellings } = zone.dwellingInfo
   const { hZone, pressureHeightBand } = zone.infiltrationGeometry
   const band = BANDS.indexOf(pressureHeightBand)

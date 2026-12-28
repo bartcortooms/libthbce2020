@@ -68,6 +68,9 @@ It refuses a study before it calculates anything, with a code that stays the sam
 | `NEAR_MASKS` | A surface has several fins or overhangs on one edge, or of different sizes |
 | `SITE_WIND` | The site is not an average one for the wind |
 | `NO_LEAK` | The envelope lets no air through at all |
+| `SUN_WITHOUT_LOSS` | Walls, roofs, floors and bridges together let no heat through, but the sun warms them |
+| `LOSS` | Walls, roofs, floors and bridges lose more heat than the rooms can give them |
+| `GLASS` | The windows are larger than all inner surfaces of the rooms |
 | `START` | The first hour is not a fixed state |
 | `SETPOINT` | The setpoints are not those of the conventional Bbio |
 | `SHUTTER` | A shutter has a control that it does not know |

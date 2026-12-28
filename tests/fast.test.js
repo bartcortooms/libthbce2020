@@ -76,6 +76,13 @@ describe('a refusal', () => {
     NEAR_MASKS: ({ envelope }) => { envelope.windows[0].baySolar.nearMasks = [1, 2].map(depth => ({ kind: 'vertical-left', depth, clearance: 0, width: 1 })) },
     SITE_WIND: ({ envelope }) => { envelope.windExposure = 'sheltered' },
     NO_LEAK: ({ envelope }) => { envelope.q4PaSurf = 0 },
+    // Without a conductance the heat balance has no place for the sun on the bridges.
+    SUN_WITHOUT_LOSS: ({ envelope }) => {
+      for (const kind of ['walls', 'roofs', 'floors']) for (const surface of envelope[kind]) surface.uValue = 0
+      for (const bridge of envelope.linearThermalBridges) Object.assign(bridge, { psiValue: 0, radiation: { mode: 'SIMPLIFIED', sfC: 0.05, sfE: 0.05 } })
+    },
+    LOSS: ({ envelope }) => { envelope.linearThermalBridges[0].psiValue = 5000 },
+    GLASS: window({ area: 5000 }),
     START: (_, bbio) => { bbio.initialization.mode = 'cyclic' },
     SETPOINT: building => { building.zones[0].groups[0].heatingSetpoint = 20 },
     SHUTTER: window({ pmType: 'volet', gpmControl: 'other' }),
