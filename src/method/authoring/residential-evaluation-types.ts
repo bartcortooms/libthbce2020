@@ -374,7 +374,7 @@ export interface ResidentialCepValue {
   weather: { thc: ResidentialThCAnnualResult['weather']; dh: ResidentialDhValue['weather'] };
   executedVentilation: ResidentialThCAnnualResult['executedVentilation'];
   executedEquipment: ResidentialEquipment;
-  /** REQ-078: identical actual fan in Th-D and source-OFF Th-C, with distinct mode uses. */
+  /** REQ-078: identical actual fan in Th-D and Th-C, each with its own season (AMB-049). */
   pairedCeilingFan?: { dh: DhCeilingFanInstallation;
     thc: NonNullable<ResidentialThCAnnualResult['executedCeilingFan']> };
   /** REQ-070: full executed Th-C declaration and corroborating actual Th-D owner. */

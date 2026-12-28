@@ -50,6 +50,19 @@ export const hasCarPark = (house: unknown) => sharedUses(house)?.parkingLighting
 /** Cep counts the lift of a block of flats. The page draws it with the fans and the pumps, and says so. */
 export const hasLift = (house: unknown) => sharedUses(house)?.occupantMobility === 'LIFTS'
 
+interface Fitted {
+  scenario?: { actualEquipment?: { ceilingFans?: string; cooling?: string } }
+  installation?: { services?: { CEILING_FANS?: unknown; COOLING?: unknown } }
+}
+/** Ceiling fans that use electricity in Cep. The method keeps them off in a home with air conditioning. */
+export function hasRunningFans(house: unknown) {
+  const { scenario, installation } = (house ?? {}) as Fitted,
+    equipment = scenario?.actualEquipment
+  return equipment
+    ? equipment.ceilingFans === 'CEILING_FAN' && (equipment.cooling ?? 'NONE') === 'NONE'
+    : installation?.services?.CEILING_FANS !== undefined && installation.services.COOLING === undefined
+}
+
 export interface HomeWords {
   the: string
   of: string

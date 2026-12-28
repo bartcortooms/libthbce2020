@@ -1,6 +1,6 @@
 // Where the energy of a house comes from and where it goes, for a year or for one hour, whatever its equipment.
 // Everything is in Wh. What is taken from the air or the ground and what is lost are differences between calculated quantities.
-import { hasLift } from './home-words.ts'
+import { hasLift, hasRunningFans } from './home-words.ts'
 import { L } from './i18n.ts'
 import { uses, waterHeatersOf } from './curves.ts'
 import { rowsIn, sum, sumOfMonths } from './tools.ts'
@@ -14,9 +14,14 @@ export const useNames = (house?: unknown): Record<Use, string> => ({
   water: L('Eau chaude', 'Hot water'),
   cooling: L('Froid', 'Cooling'),
   light: L('Éclairage', 'Lighting'),
-  fans: hasLift(house)
-    ? L('Ventilation, pompes et ascenseur', 'Fans, pumps and lift')
-    : L('Ventilation et pompes', 'Fans and pumps')
+  // « Ventilation » alone would leave out the fans on the ceiling. The English word covers both.
+  fans: hasRunningFans(house)
+    ? hasLift(house)
+      ? L('Ventilateurs, pompes et ascenseur', 'Fans, pumps and lift')
+      : L('Ventilateurs et pompes', 'Fans and pumps')
+    : hasLift(house)
+      ? L('Ventilation, pompes et ascenseur', 'Fans, pumps and lift')
+      : L('Ventilation et pompes', 'Fans and pumps')
 })
 
 /** The curves that the flows are read from. */

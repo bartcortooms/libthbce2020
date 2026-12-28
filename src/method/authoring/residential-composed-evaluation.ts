@@ -300,7 +300,7 @@ function ceilingFanPairing(graph: InstallationGraphStage, dh: ResidentialDhValue
   const executed = 'executedCeilingFan' in physical ? physical.executedCeilingFan : undefined;
   requireInput(executed !== undefined && dh.installedCeilingFan !== undefined && sameDeclaration(dh.installedCeilingFan, fan.component.fan) &&
     sameDeclaration(executed.installation, fan.component.fan), 'CEP_INPUT_MISMATCH', [fan.path],
-  'Paired residential Cep requires the same actual ceiling fan in Th-D and source-gated Th-C.');
+  'Paired residential Cep requires the same actual ceiling fan in Th-D and Th-C.');
   return { pairedCeilingFan: { dh: globalThis.structuredClone(dh.installedCeilingFan), thc: globalThis.structuredClone(executed) } };
 }
 /** REQ-087: the executed Th-C production and the conversion's self-consumption balance; export is reported, never credited. */

@@ -30,7 +30,8 @@ export type ThCCompletedSeasonHour = Omit<SeasonHourInput, 'qSysFrWh'> & { reado
 export type ThCGroupCooling = 'UNCOOLED' | 'COOLED';
 /**
  * @source ✅ §4.6.3.1.3: identical procedure to Bbio with fresh needs including distribution.
- * An uncooled group (i_clim = 0) has Aut_fr,pro = 0 all year (A 3053). REQ-089: a cooled group runs
+ * An uncooled group (i_clim = 0) has Aut_fr,pro = 0 all year (A 3053). Only its ceiling fans take the season it would have with cooling,
+ * from the same hours and a cooling need of 0, so it ends on day 246 (AMB-049, `inSeasonAsIfCooled`). REQ-089: a cooled group runs
  * the §4.6.3.2 recurrences of the Th-B sheet (Eqs82–90 with AMB-036/037/052) with MG_bfr on
  * Q_req_gen_fr(h) (§4.6.3.2.4, A 3155). No Th-D adaptive exclusion is applied.
  * Checkpoint replay reconstructs this small owned history once on resume, not per hour.
