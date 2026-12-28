@@ -4,7 +4,8 @@ import { fanPlaces, placedFans } from './fans.ts'
 import { L, n } from './i18n.ts'
 import { describedBy } from './own.ts'
 import { airFlow, beyondStove, hasHygro, hygroW } from './fitted.ts'
-import { garaged, garagePipeM, inGarage, machineOf } from './garage-water.ts'
+import { airRefusal, besideHeating, fanW, onExtract } from './extract-water.ts'
+import { garaged, garagePipeM, inGarage } from './garage-water.ts'
 import { grounds, isGround, probe } from './ground.ts'
 import { reach } from './rooms.ts'
 import { isDescribed } from './house-kind.ts'
@@ -97,6 +98,13 @@ const waters = (): Record<Water, Words> => ({
     L('chauffe-eau thermodynamique', 'heat pump water heater'),
     L('sa propre petite pompe à chaleur, 200 L', 'a small heat pump of its own, 200 L')
   ],
+  'heat-pump-extract': [
+    L('chauffe-eau thermodynamique sur l’air extrait', 'heat pump water heater on extracted air'),
+    L(
+      '200 L, prend sa chaleur dans l’air que la ventilation sort de la maison',
+      '200 L, takes its heat from the air that the ventilation takes out of the house'
+    )
+  ],
   tank: [L('ballon électrique', 'electric tank'), L('200 L, une résistance', '200 L, an immersion element')],
   'heat-pump-garage': [
     L('chauffe-eau thermodynamique dans le garage', 'heat pump water heater in the garage'),
@@ -139,6 +147,11 @@ const roomsOf = (inputs: Inputs) => {
   return { ...answers, floors }
 }
 const flowOf = (inputs: Inputs) => (isDescribed(inputs) ? airFlow(roomsOf(inputs)) : 90)
+/** The power of the fan of a system that follows humidity: another one where the water heater draws the air. */
+function hygroFan(inputs: Inputs) {
+  if (!isDescribed(inputs)) return 7
+  return onExtract(inputs.water) ? fanW(roomsOf(inputs)) : hygroW(roomsOf(inputs))
+}
 /** What two storeys change in the heating. It is said before the choice is made. */
 function onTwoStoreys(heat: Heat, described: boolean) {
   switch (heat) {
@@ -217,7 +230,7 @@ export function equipmentWords(key: EquipmentKey, inputs: Inputs): Words {
         ? [L('la chaudière', 'the boiler'), L('à la demande, sans ballon', 'on demand, no tank')]
         : waters()[inputs.water]
     case 'vent':
-      return vents(flowOf(inputs), isDescribed(inputs) ? hygroW(roomsOf(inputs)) : 7)[inputs.vent]
+      return vents(flowOf(inputs), hygroFan(inputs))[inputs.vent]
     case 'cooling':
       return !inputs.cooling
         ? [L('non', 'no'), L('aucun climatiseur', 'no air conditioner')]
@@ -267,7 +280,7 @@ export const hasGarage = (inputs: Inputs) => isDescribed(inputs) && Boolean(desc
 /** Whether every part of the equipment is one that this page knows, whatever goes together. */
 export const isEquipment = (value: Equipment) =>
   Object.hasOwn(together, value.heat) &&
-  Object.values(together).flat().includes(machineOf(value.water)) &&
+  Object.values(together).flat().includes(besideHeating(value.water)) &&
   (['hygro', 'fixed', 'recovery'] as unknown[]).includes(value.vent) &&
   typeof value.cooling === 'boolean' &&
   fanPlaces.includes(value.fans) &&
@@ -309,7 +322,9 @@ function pairRefusal(inputs: Inputs) {
       'Une pompe à chaleur géothermique ne se calcule ici que si elle chauffe aussi l’eau.',
       'A ground-source heat pump can only be calculated here if it heats the water too.'
     )
-  if (!together[heat].includes(machineOf(water)))
+  const without = airRefusal(inputs)
+  if (without) return without
+  if (!together[heat].includes(besideHeating(water)))
     return water === 'same'
       ? L('Ce chauffage ne chauffe pas l’eau.', 'This heating heats no water.')
       : water === 'solar'
@@ -403,7 +418,16 @@ const offeredHeats: Heat[] = [
   'panels',
   'panels-certified'
 ]
-const offeredWaters: Water[] = ['same', 'heat-pump', 'heat-pump-garage', 'tank', 'tank-garage', 'solar', 'gas']
+const offeredWaters: Water[] = [
+  'same',
+  'heat-pump',
+  'heat-pump-extract',
+  'heat-pump-garage',
+  'tank',
+  'tank-garage',
+  'solar',
+  'gas'
+]
 /** The heating with the hot water that goes with it: the present one if it can stay. */
 function heatOffer(heat: Heat, inputs: Inputs): Offer {
   if (heat === inputs.heat) return { patch: { heat } }
@@ -443,7 +467,7 @@ export function offers(key: EquipmentKey, inputs: Inputs): Offer[] {
 /** The same house, with other equipment where the calculation refuses the present one beside the rest. */
 export function allowed(inputs: Inputs): Inputs {
   const patches: Partial<Equipment>[] = [
-    { water: machineOf(inputs.water) },
+    { water: besideHeating(inputs.water) },
     { vent: 'fixed' },
     { heat: 'pump', water: 'same' },
     { vent: 'fixed', heat: 'pump', water: 'same' }
@@ -482,6 +506,8 @@ export function waterBy(
               ...(word === 'same' && heat === 'gas' ? [] : [{ heat, water: word }]),
               ...(freeHeat ? [{ heat: 'pump', water: word } as const] : [])
             ]
+  // The ventilation decides whether there is air for this one, and does not follow it.
+  if (airRefusal({ ...inputs, water: word })) return undefined
   return pairs.find(pair => !refusal({ ...inputs, ...pair }) || !refusal({ ...inputs, ...pair, vent: 'fixed' }))
 }
 /** The useful areas on offer, in m². The example has 76. */

@@ -73,6 +73,7 @@ import { asksRecharge, hasTank, hoursOpen, rechargeable, rechargeHours } from '.
 import { airLimits } from './air-living.ts'
 import { coldOf, garageWords, unitWords } from './equipment-notes.ts'
 import { inGarage } from './garage-water.ts'
+import { extractWords, onExtract } from './extract-water.ts'
 import { mostLiving, reach, wetRooms } from './rooms.ts'
 import { openFiles } from './open.ts'
 import { phone } from './screen.ts'
@@ -790,6 +791,7 @@ function waterQuestion(own: Own, inputs: Inputs) {
     all: Option<WaterWord>[] = [
       ['same', L('la pompe du chauffage', 'the heating heat pump')],
       ['heat-pump', L('ballon thermodynamique', 'heat pump water heater')],
+      ['heat-pump-extract', L('thermodynamique, sur l’air extrait', 'heat pump, on extracted air')],
       ...(garage ? [['heat-pump-garage', L('au garage, thermodynamique', 'in the garage, heat pump')] as const] : []),
       ['tank', L('ballon électrique', 'electric tank')],
       ...(garage ? [['tank-garage', L('au garage, électrique', 'in the garage, electric')] as const] : []),
@@ -818,7 +820,7 @@ function waterQuestion(own: Own, inputs: Inputs) {
           )
         : null,
       options.length < all.length ? L(' ; selon le chauffage décidé', '; as the decided heating allows') : null,
-      inGarage(now) ? ['. ', garageWords(now)] : null
+      inGarage(now) ? ['. ', garageWords(now)] : onExtract(now) ? ['. ', extractWords(inputs.vent, true)] : null
     ]
   )
 }

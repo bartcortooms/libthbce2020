@@ -169,7 +169,7 @@ A study or a declaration of your own has at most its climate to set, and the pag
 | Setback, for each side with a joined house | 0 m at first, up to the length of that side less 1 m, and then **en retrait · set back** or **en avant · in front** | The wall past the other house is an outdoor wall, and the part of that house that stands out shades the windows beside it ([below](#a-joined-house-that-is-not-in-line)) |
 | Beside each side | Nothing, a joined house, a house or trees at a distance | A party wall loses nothing, only its edges do. A house of 7 m or trees of 8 m, bare in winter, hide part of the sky |
 | Shutters | None, by hand, motorised, automatic | A motor changes how often people close them. Automatic ones are calculated at both ends of their setting |
-| Hot water | The heat pump of the heating, a heat pump water heater, an electric tank, gas | Tanks of 200 L. While the heating is only assumed, it follows the answer: gas is then a boiler for both |
+| Hot water | The heat pump of the heating, a heat pump water heater on outside or extracted air, an electric tank, gas | Tanks of 200 L. While the heating is only assumed, it follows the answer: gas is then a boiler for both |
 | Colour of the walls, and of the roof over heated rooms | Light, medium, dark, black | Medium walls and a light roof |
 | When the tank heats | At any time, at night from 0 to 5 h, in the afternoon from 11 to 17 h | The three programmes of the method (Annexe III, Eqs. 1810 to 1812). Not asked for the heat pump water heater, nor for an electric tank above 100 m²: a few hours a day may leave them cold, and the calculation then stops ([below](#the-hot-water-of-a-described-house)) |
 | Not asked, and said in the form | | Glazing with Sw 0.54 and TLw 0.67, reduced by the wall around it ([below](#the-windows-of-a-described-house)), an entrance door of 1.94 m² with Ud 1.1, and a box of 30 cm with Uc 0.8 above each window that has a shutter. Usual junctions ([below](#the-junctions-of-a-described-house)). The door, the boxes and the window sills are averaged into the U of the walls |
@@ -252,6 +252,7 @@ The form asks what heats the water. The machine is a usual one, and [`own-water.
 | --- | --- | --- |
 | Heat pump of the heating | Test: 95 minutes to heat, 36 W to stay warm, COP 3.0, water at 52.8 °C. Medians of some 520 test files | Pivot COP 3.31, 1,180 W, losses 2.80 W/K, all certified |
 | Heat pump water heater | Test: 421 minutes, 26.3 W, COP 2.96, water at 53.3 °C. Medians of some 70 test files | Pivot COP 3.10, 341 W, losses 1.94 W/K, all certified |
+| Heat pump water heater on extracted air | Pivot COP 4.49, 4.81 and 5.33 at 49, 100 and 223 m³/h, 120 to 140 W, losses 2.17 to 2.33 W/K. **One model** | The values at the air flow of the house, as justified: the method takes 90 % of the COP |
 | Electric tank | 1.73 kWh a day at 65 °C in a room of 20 °C: the median of ten tanks, **few models** | Losses 1.60 W/K, certified |
 | Pipes | 6 m for each 80 m² | Annexe III, Eq. 1729 ([AMB-068](choices-equipment.md)) |
 
@@ -267,6 +268,17 @@ The form asks what heats the water. The machine is a usual one, and [`own-water.
 **This status was corrected after a first measurement had been seen.** The first version counted the pumps as declared and added 10 % to every loss. [What changed and what the first measurement gave](any-shape.md#how-close-the-form-of-the-atelier-comes-to-a-real-study) stands beside the results.
 
 **When the tank heats is open until it is given.** The pictures show a tank that heats at any time. The range and the headline also count the house with its tank heated only at night, and only in the afternoon, at both ends of the other open settings. Bbio needs none of this, since it knows no hot water. The precision under the figures was measured with the hours given, and the page says so while they are not.
+
+**A water heater on the air that leaves the house** is a second answer to where the heat pump water heater takes its heat. It is offered beside ventilation that extracts, and refused beside heat recovery, where the text does not say which air it gets ([AMB-172](choices-equipment.md#water-heater-on-extracted-air)). [`extract-water.ts`](../examples/studio/extract-water.ts) holds its values.
+
+- **They come from one product**, the Aldes T.Flow Hygro+ for houses ([data sheet](https://assets.aldes.fr/assets/productRefDocs/fr/FR-France-Aldes-B200-FAN-T-Flow-Hygro-MP-11023198.pdf), p. 3). Its maker prints the COP, the power and the losses that the method asks for, at three air flows. We found no other maker that does, so this is no median, and the page says so.
+- **The flow.** The values are taken between those tests ([AMB-176](choices-equipment.md#water-heater-on-extracted-air)), at 1.3 times the declared flow plus 18 m³/h of leaks for a fixed rate, which is what the library finds. For a system that follows humidity it is the least flow of the rules for these rooms, within a quarter of what the library finds. That moves the COP by some 2 %.
+- **The status.** The sheet names the test standard and no certificate for these values, so they count as justified and not as certified. The other machines count as certified. With a certificate the COP would be 11 % higher.
+- **The fan.** This machine draws the air itself and needs a stronger fan. Beside ventilation that follows humidity the sheet gives 17.8 to 26.8 W, taken here by the number of main rooms, where the page otherwise counts 7 W for 90 m³/h. For a fixed rate it gives nothing, and the fan stays that of the house.
+- **No lowest temperature of the air behind it** is given. The tests were done with as little air as these houses have, so what the air can give is in their results.
+- The example houses of the library keep [the machine of its guide](extract-water.md), whose values are illustrative.
+
+The picture of the energy shows the heat from this air apart from that of the outside air, and “Le calcul” of Cep says how much it is.
 
 **What is assumed because the sources do not say it.** The test files give no volume of the tank: 200 L is the form's own, and files with 200 in their name have nearly the same medians. They do not say either whether the electronics were counted in the test, so the standby share is the default of the method, 2 %. There is no backup element.
 
