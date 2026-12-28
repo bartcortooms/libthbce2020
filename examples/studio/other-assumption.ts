@@ -15,6 +15,14 @@ const componentsOf = ({ equipment, parts = [] }: OpenedStudy) =>
 const hasFans = (study: OpenedStudy) => componentsOf(study).some(({ kind }) => kind.startsWith('CEILING_FAN'))
 /** A loop of hot water with a pump behind tanks, wherever the equipment declares it. */
 const hasLoop = (study: OpenedStudy) => JSON.stringify(componentsOf(study)).includes('"kind":"LOOP"')
+/** Several equal heat pumps on one tank, which also heat the rooms. */
+const sharesHour = (study: OpenedStudy) =>
+  componentsOf(study).some(component => {
+    const { system } = component as {
+      system?: { tanks?: number; heatPump?: { heating?: { identicalMachines?: number } } }
+    }
+    return (system?.heatPump?.heating?.identicalMachines ?? 1) > (system?.tanks ?? 1)
+  })
 const rule = (there: boolean, words: string) => (there ? [words] : [])
 type Zones = OpenedStudy['last']['declaration']['building']['zones']
 const betweenStoreys = (zones: Zones) =>
@@ -39,6 +47,13 @@ const rulesOfCep = (study: OpenedStudy, zones: Zones) => [
     L(
       'Seule l’eau froide remplace l’eau chaude puisée dans le ballon. Dans le texte, elle se mélange au retour de la boucle.',
       'Only cold water replaces the hot water drawn from the tank. In the text it mixes with what comes back from the loop.'
+    )
+  ),
+  ...rule(
+    sharesHour(study),
+    L(
+      'Le temps que les pompes à chaleur passent à l’eau chaude est multiplié par leur nombre, et le chauffage a le reste de l’heure. Dans le texte, ce temps compte une fois.',
+      'The time that the heat pumps spend on hot water is multiplied by their number, and the heating gets the rest of the hour. In the text that time counts once.'
     )
   ),
   ...rule(

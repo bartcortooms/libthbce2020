@@ -124,13 +124,15 @@ It works for a shell and for a house with equipment. The exported declaration ca
 | `hypotheses:cold-water-in-tank` | `TANK_REFILLED_COLD` |
 | `hypotheses:no-hall-light` | `NO_HALL_LIGHT` |
 | `hypotheses:air-between-storeys` | `AIR_BETWEEN_STOREYS` |
-| `hypotheses:cold-water-in-tank+no-hall-light+air-between-storeys` | All three. With the DH rules it is the Cep [closest to official results](official-results.md). The Atelier shows it for a study |
+| `hypotheses:hot-water-time-per-machine` | `HOT_WATER_TIME_PER_MACHINE` |
+| `hypotheses:cold-water-in-tank+no-hall-light+air-between-storeys+hot-water-time-per-machine` | All four. With the DH rules it is the Cep [closest to official results](official-results.md). The Atelier shows it for a study |
 
 | Our hypothesis | What it changes | What the published method says | Applies to |
 | --- | --- | --- | --- |
 | `TANK_REFILLED_COLD` | Only cold water enters a tank when its hot water is drawn. What comes back from a loop with a pump still counts as heat asked of the tank, but not in the temperature of the water that enters. | Both mix by flow before they enter. §9.14, Eq. 1951 | Tanks behind a hot water loop with a pump |
 | `NO_HALL_LIGHT` | The light of halls and stairs is left out of the consumption. | It is part of the lighting. §7.2, Eqs. 791–794, and Eq. 2510 | Flats |
 | `AIR_BETWEEN_STOREYS` | The same rule as for DH, [above](#the-rules-one-by-one). | In homes no air moves between storeys. §5.6.3.1.4, Eq. 138 | Heated zones of 3 m or more |
+| `HOT_WATER_TIME_PER_MACHINE` | With several equal heat pumps on a tank, the time that they take for hot water is multiplied by their number before the rest of the hour goes to the heating. Two machines that are busy for half an hour leave no time. | The heating gets the rest of the hour of each machine. §8.23.3, Eq. 1293 | Several equal heat pumps that heat the rooms and one tank |
 
 The exported declaration carries the choice in `installation.house.thc.comparisonProfile`. The report has the rules in the `detail.comparison` of `finalEnergy`, `cep` and `cepNr`, which a published calculation does not have, and `energyProfileOf(report)` gives its name. The groups of one zone take one profile together.
 
