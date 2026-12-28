@@ -53,6 +53,7 @@ A profile is `published`, `closest`, or `hypotheses:` with one or more words and
 | Bbio | `bridge-sun` | `BRIDGE_HORIZONTAL_SUN` | Yes |
 | Bbio | `air-between-storeys` | `AIR_BETWEEN_STOREYS` | Yes |
 | Bbio | `roof-by-slope` | `ROOF_BY_SLOPE` | Yes |
+| Bbio | `blind-u-value` | `BLIND_KEEPS_U_VALUE` | Yes |
 | DH | `opaque-sun` | `OPAQUE_WINTER_FACTOR` | Yes |
 | DH | `no-horizon-on-walls` | `NO_HORIZON_ON_WALLS` | Yes |
 | DH | `shutter-day` | `SHUTTER_DAY_ENDS_AT_21_UTC` | Yes |
@@ -61,6 +62,8 @@ A profile is `published`, `closest`, or `hypotheses:` with one or more words and
 | DH | `tank-room` | `TANK_ROOM_20C` | No |
 | DH | `air-between-storeys` | `AIR_BETWEEN_STOREYS` | No |
 | DH | `roof-by-slope` | `ROOF_BY_SLOPE` | No |
+| DH | `blind-u-value` | `BLIND_KEEPS_U_VALUE` | Yes |
+| DH | `blind-as-in-bbio` | `BLIND_AS_IN_BBIO` | Yes |
 | DH | `windows` | `WINDOWS_AT_SETPOINT`, `WINDOWS_FOLLOW_NIGHT` | Yes |
 | DH | `fans` | `FANS_AT_SETPOINT` | Yes |
 | Cep | `cold-water-in-tank` | `TANK_REFILLED_COLD` | Yes |
@@ -98,6 +101,8 @@ Every rule below is our own hypothesis. A rule changes nothing in a building wit
 | `TANK_ROOM_20C` | The room around the tank is at 20 °C for the heat that the tank loses (equation 1770). | The room is at 20 °C in the heating season and at 26 °C in the cooling season, otherwise at 23 °C. Equipment that heats water only has no season, so 23 °C (AMB-062). §8.17.3.5.8 | A separate heat-pump water heater on outdoor air |
 | `AIR_BETWEEN_STOREYS` | Air can move between the storeys of a home from 3 m of zone height, so the leaks of the walls stand at a quarter and three quarters of the zone height, counted up to 15 m, and the leak of the roof at its top. Air inlets keep one height of at most 2.76 m. | In homes no air moves between storeys. The heights are counted within the lowest 3 m of the zone. §5.6.3.1.4, equation 138, and §5.6.3.3.1 | Heated zones of 3 m or more |
 | `ROOF_BY_SLOPE` | The pressure on the roof follows its slope: the mean slope of all roof surfaces of the zone, by area. It changes above 10° from the horizontal, and again from 30°. | Every roof counts as a flat one, whatever its slope. §5.6.3.1.3, table 23 and the note under it | Homes that air crosses under a roof with a mean slope above 10° |
+| `BLIND_KEEPS_U_VALUE` | The blind does not change the U-value of its window, also when it is down. | The window has the U-value of a covered one while the control has the blind down altogether, and for the part that people lower. §5.10.3.5.2, equation 211, p. 232 | Automatic Venetian blinds |
+| `BLIND_AS_IN_BBIO` | The blinds work as in the Bbio. Slats that are fixed stand at 45° when the blind is down, and people who overrule the control lower as much as in the Bbio. | The slats are closed, at 90°. In the adaptive comfort period people at home lower 90 % in bright light. §5.10.3.6.2, p. 234 and equation 213, p. 237, and §5.9.3.6, equation 205 and table 34, p. 218 | Automatic Venetian blinds |
 | `HOT_WATER_TIME_PER_MACHINE` | With several equal heat pumps on a tank, the time they take for hot water is multiplied by their number before the rest of the hour goes to the heating. Two machines that are busy for half an hour leave no time. | The heating gets the rest of the hour of each machine. §8.23.3, equation 1293 | Several equal heat pumps that heat the rooms and one tank |
 | `CAR_PARK_DETECTED_ALL_DAY` | Presence detection controls the light of a car park at every hour, as soon as hours are given for it. | It does so in the given hours only. In the others the light burns at full power. §10.4.3, equations 2351 to 2353 | Car parks with presence detection for a part of the day or of the week |
 | `WINDOWS_AT_SETPOINT` | The indoor temperatures at which windows open and shut stay those of the cooling setpoint, also after hot days. | They rise with the comfort limit, by what it is above the cooling setpoint. §5.13.3.1, equations 242 and 243, and §13.5.3.4, equation 2546 | Windows that open |

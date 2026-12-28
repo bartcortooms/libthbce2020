@@ -8,6 +8,7 @@ import {
   siteOf,
   teachingClimate
 } from '../../dist/index.js'
+import { assumedVenetianLimits } from '../../dist/rsee-venetian.js'
 import { prepare } from './compile.ts'
 import { divisionOf, hasParts, isCrossed } from './parts.ts'
 import type {
@@ -22,6 +23,8 @@ import type { Declared, Figure, Machine, OpenedStudy, StudyEquipment, Supplied }
 
 /** Found by matching a daylight figure printed in real files: see docs/rsee.md. The page names them as an assumption. */
 export const assumedShutters = { eclimAutoLux: 20000, tophLimHighC: 26, tophLimLowC: 25 }
+/** What the import takes for an automatic Venetian blind whose file is silent (AMB-212). The wind never raises it. */
+export const assumedBlinds = assumedVenetianLimits
 /** The first day of the rules of Cep that hold until April 2026. An assumption too. */
 export const assumedPermit = '2025-01-01'
 /** The library calculates no Cep of a study for a permit outside these days. */
@@ -227,18 +230,16 @@ export function readHouse(
     permit: !equipment.dated && standingOf(study, 'cep') !== 'blocked' ? permit : undefined
   }
 }
-/** How many bays have an automatic shutter without settings, and how many with those of the visitor. */
+/** How many bays have an automatic shutter without settings, how many have those of the visitor, and how many a Venetian blind with a limit that is assumed. */
 function shuttersOf(last: OpenedStudy['last']) {
   const count = (code: string) => {
     const note = last.report.approximated.find(item => item.code === code)
     return note ? (note.count ?? 1) : 0
   }
-  // A Venetian blind that waits has no slats at 45° in some files. It is left out until its settings are there.
-  const leftOut = last.report.dropped.find(({ code }) => code === 'VENETIAN_BLIND')?.count ?? 0
   return {
-    pending: count('AUTOMATIC_PROTECTION') + count('VENETIAN_SETTINGS') + leftOut,
-    leftOut,
-    supplied: count('AUTOMATIC_SETTINGS_SUPPLIED')
+    pending: count('AUTOMATIC_PROTECTION'),
+    supplied: count('AUTOMATIC_SETTINGS_SUPPLIED'),
+    assumed: count('VENETIAN_LIMITS_ASSUMED')
   }
 }
 /** Whether an automatic shutter or roller blind is among them. A Venetian blind does not look at the temperature. */
@@ -266,30 +267,34 @@ interface Question {
   shutters: number
   /** How many of them are still calculated as worked by hand. */
   pending: number
-  /** How many of those are left out altogether. */
-  leftOut: number
   /** One of them closes by the temperature too. The others are Venetian blinds. */
   warmth: boolean
   /** One of them is a Venetian blind. */
   venetian: boolean
-  /** One of them is a blind that the wind raises: that limit is asked too. */
+  /** One of them is a blind that the wind can raise: that limit is asked too. */
   wind: boolean
+  /** One of them is a roller blind that counts as worked by hand until the wind limit is there. */
+  windWaits: boolean
   permit: boolean
 }
 /** What the visitor can supply, answered or not. A date is only asked where a Cep comes of it. */
 export function questionsOf(study: OpenedStudy): Question {
   const { last, equipment, settings, permit } = study,
-    { pending, leftOut, supplied } = shuttersOf(last)
+    { pending, supplied, assumed } = shuttersOf(last),
+    { windows } = last.declaration.building.envelope,
+    windWaits = pending > 0 && windows.some(bay => bay.pmStoreIsExterior === true && !isVenetian(bay))
   return {
-    shutters: pending + supplied,
+    // A blind can have the light of the visitor and a wind limit that is assumed.
+    shutters: pending + Math.max(supplied, assumed),
     pending,
-    leftOut,
     warmth: byWarmth(study),
-    venetian: leftOut > 0 || last.declaration.building.envelope.windows.some(isVenetian),
+    venetian: windows.some(isVenetian),
     wind:
       settings?.vventlimAutoMs !== undefined ||
-      leftOut > 0 ||
-      (pending > 0 && last.declaration.building.envelope.windows.some(bay => bay.pmStoreIsExterior === true)),
+      windWaits ||
+      (assumed > 0 &&
+        windows.some(bay => isVenetian(bay) && bay.gpmControl === 'auto' && bay.pmStoreIsExterior === true)),
+    windWaits,
     permit:
       Boolean(permit) ||
       (standingOf(study, 'cep') === 'asks' &&
@@ -307,10 +312,17 @@ export const hasToTell = (study: OpenedStudy) =>
   (['dh', 'cep'] as const).some(fig => standingOf(study, fig) !== 'ready') ||
   study.last.report.verdict.differences.length > 0 ||
   Boolean(study.parts?.some(({ equipment }) => equipment.blocked.dh.length))
-/** Whether the shutters are calculated with the settings that the page supposes. */
-export const supposes = ({ settings }: OpenedStudy) =>
-  Boolean(settings) &&
-  Object.entries(assumedShutters).every(([key, value]) => settings![key as keyof typeof assumedShutters] === value)
+/** What the page supposes where the file is silent. A light limit that the visitor gives holds for shutters and Venetian blinds alike. */
+export const supposedSettings = (study: OpenedStudy) =>
+  byWarmth(study) ? assumedShutters : { ...assumedShutters, eclimAutoLux: assumedBlinds.eclimAutoLux }
+/** Whether the shutters or blinds are calculated with settings that are supposed. */
+export const supposes = (study: OpenedStudy) =>
+  study.settings
+    ? study.settings.vventlimAutoMs === undefined &&
+      Object.entries(supposedSettings(study)).every(
+        ([key, value]) => study.settings![key as keyof typeof assumedShutters] === value
+      )
+    : shuttersOf(study.last).assumed > 0
 
 /** What the step has to ask of a house, and which figures it says are not there. */
 function topicsOf(study: OpenedStudy) {

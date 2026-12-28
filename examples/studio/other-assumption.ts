@@ -96,6 +96,16 @@ const underSlope = ({ zones, envelope: { roofs, windows } }: Building) =>
       area > 0
     )
   })
+const blindKeepsU = ({ envelope: { windows } }: Building) =>
+  rule(
+    windows.some(isAutomaticBlind),
+    L(
+      'Un store vénitien automatique fermé ne retient pas la chaleur. Dans le texte, il isole un peu la fenêtre.',
+      'An automatic Venetian blind that is down keeps no heat in. In the text it insulates the window a little.'
+    )
+  )
+const isAutomaticBlind = ({ pmType, gpmControl }: Building['envelope']['windows'][number]) =>
+  pmType === 'store_venitien' && gpmControl === 'auto'
 type Surface = Pick<Building['envelope']['walls'][number], 'declaredEffectiveBoundary' | 'opaqueSolar'>
 const hasHorizon = (surface: Surface) =>
   [surface.declaredEffectiveBoundary, surface.opaqueSolar].some(
@@ -204,7 +214,8 @@ export function rulesFor(fig: Figure, study: Ruled): readonly string[] {
           'Le vent agit sur le toit selon sa pente. Dans le texte, tout toit compte comme plat.',
           'The wind acts on the roof by its slope. In the text every roof counts as flat.'
         )
-      )
+      ),
+      ...blindKeepsU(study.building)
     ]
   const { walls, roofs } = envelope
   return [
@@ -225,6 +236,14 @@ export function rulesFor(fig: Figure, study: Ruled): readonly string[] {
       L(
         'Pour les volets, la journée se termine à 22 h, ou à 23 h en été. Dans le texte, elle se termine à minuit.',
         'For the shutters the day ends at 22:00, or at 23:00 in summer. In the text it ends at midnight.'
+      )
+    ),
+    ...blindKeepsU(study.building),
+    ...rule(
+      envelope.windows.some(isAutomaticBlind),
+      L(
+        'En été, les stores vénitiens automatiques marchent comme pour le Bbio, lames à 45° ou selon le soleil. Dans le texte, les lames sont fermées, et les occupants baissent plus de stores au soleil.',
+        'In summer automatic Venetian blinds work as for Bbio, with slats at 45° or following the sun. In the text the slats are closed, and people lower more blinds in the sun.'
       )
     ),
     ...rule(

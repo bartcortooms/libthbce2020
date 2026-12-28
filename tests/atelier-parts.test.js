@@ -383,6 +383,11 @@ it('names a rule only where the building has what it applies to', () => {
   const flat = Array(36).fill(0), hill = [...flat.slice(1), 15]
   expect([undefined, flat, hill].map(horizon => says('dh', /horizon/i, { walls: [surface(horizon)] }))).toEqual([false, false, true])
   expect([undefined, 'volet'].map(pmType => says('dh', /minuit|midnight/, { windows: [{ groupId: 'g', area: 2, inclination: 90, ...(pmType ? { pmType } : {}) }] }))).toEqual([false, true])
+  // The two rules for blinds are about automatic Venetian ones alone.
+  const covered = (pmType, gpmControl) => ({ windows: [{ groupId: 'g', area: 2, inclination: 90, pmType, gpmControl }] })
+  const kinds = [covered('store_venitien', 'auto'), covered('store_venitien', 'manual'), covered('volet', 'auto')]
+  for (const [fig, words] of [['bbio', /isole un peu|insulates/], ['dh', /isole un peu|insulates/], ['dh', /lames à 45°|slats at 45°/]])
+    expect(kinds.map(parts => says(fig, words, parts))).toEqual([true, false, false])
   // Half of the roof at 24° and half flat: 12° on average. A quarter of it: 6°.
   const roof = (sloped, all) => ({ roofs: [surface(undefined, { area: sloped, inclination: 24 }), surface(undefined, { area: all - sloped })] })
   expect([roof(50, 100), roof(25, 100), { ...roof(50, 100), winterTraversant: false }].map(parts => says('bbio', /pente|slope/, parts))).toEqual([true, false, false])

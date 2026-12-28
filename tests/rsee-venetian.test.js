@@ -77,25 +77,43 @@ describe('Venetian blinds of a study file', () => {
     expect(codes(importRsee(own, { automaticProtection: settings }).report.approximated)).toContain('AUTOMATIC_MATRIX')
   })
 
-  it('waits for the settings, as a blind worked by hand where there are slats at 45°', () => {
+  it('assumes what neither the file nor the caller gives: 15,000 lux, and no wind that raises it (AMB-212)', () => {
     const { vventlimAutoMs, ...noWind } = settings
     expect(vventlimAutoMs).toBe(8)
-    for (const [code, own, options] of [[9, tables, {}], [9, tables, { automaticProtection: noWind }], [7, { ...tables, ...following }, {}]]) {
-      const { declaration, report } = importRsee(withBlind(code, own), options)
-      expect(declaration.building.envelope.windows[0]).toEqual(importRsee(withBlind(8)).declaration.building.envelope.windows[0])
-      expect(find(report.approximated, 'VENETIAN_SETTINGS')).toMatchObject({ count: 1, direction: { heating: 'higher', cooling: 'higher' } })
-      expect(codes(importRseeSummer(withBlind(code, own), options).blockers)).toEqual(['AUTOMATIC_SETTINGS'])
+    const limitsOf = (file, options) => {
+      const { declaration, report } = importRsee(file, options), [{ gpmControl, gpmAutoController }] = declaration.building.envelope.windows
+      expect(gpmControl).toBe('auto')
+      expect(importRseeSummer(file, options).blockers).toEqual([])
+      return [gpmAutoController, ['VENETIAN_LIMITS_ASSUMED', 'AUTOMATIC_SETTINGS_SUPPLIED'].map(code => codes(report.approximated).includes(code))]
     }
+    const both = { eclimAutoLux: 15000, vventlimAutoMs: 100 }
+    expect(limitsOf(withBlind(9))).toEqual([both, [true, false]])
+    expect(limitsOf(withBlind(7, following))).toEqual([both, [true, false]])
+    expect(limitsOf(withBlind(9), { automaticProtection: noWind })).toEqual([{ eclimAutoLux: 25000, vventlimAutoMs: 100 }, [true, true]])
+    // The file has the light, so the caller adds nothing without a wind limit.
+    const light = withBlind(9).replace('<Type_Horl>0<', '<Eclim_Auto>40000</Eclim_Auto><Type_Horl>0<')
+    expect(limitsOf(light, { automaticProtection: noWind })).toEqual([{ eclimAutoLux: 40000, vventlimAutoMs: 100 }, [true, false]])
     // Inside, the wind does not matter.
     const inside = withBlind(9).replace('<Prot_Ext>1<', '<Prot_Ext>0<')
-    expect(importRsee(inside, { automaticProtection: noWind }).declaration.building.envelope.windows[0].gpmAutoController).toEqual({ eclimAutoLux: 25000 })
+    expect(limitsOf(inside)).toEqual([{ eclimAutoLux: 15000 }, [true, false]])
+    expect(limitsOf(inside, { automaticProtection: noWind })).toEqual([{ eclimAutoLux: 25000 }, [false, true]])
+    const { message, effect } = find(importRsee(withBlind(9)).report.approximated, 'VENETIAN_LIMITS_ASSUMED')
+    expect(message).toMatch(/no conventional value.*15000 lux.*one study/)
+    expect(effect).toBe('direction-unknown')
   })
 
-  it('leaves out, until the settings are there, one that follows the sun and has no slats at 45°', () => {
-    const { declaration, report } = importRsee(withBlind(7, following))
-    expect(declaration.building.envelope.windows[0].pmType).toBeUndefined()
-    expect(find(report.dropped, 'VENETIAN_BLIND')).toMatchObject({ count: 1, effect: 'direction-known', direction: { cooling: 'higher' } })
-    expect(codes(importRseeSummer(withBlind(7, following)).blockers)).toEqual(['AUTOMATIC_SETTINGS'])
+  it('does not guess a control that the file has and that cannot be used', () => {
+    // A clock with set hours, and no hours.
+    const noHours = file => file.replace('<Type_Horl>0<', '<Type_Horl>2<')
+    const { declaration, report } = importRsee(noHours(withBlind(9)))
+    expect(declaration.building.envelope.windows[0]).toEqual(importRsee(withBlind(8)).declaration.building.envelope.windows[0])
+    expect(find(report.approximated, 'VENETIAN_SETTINGS')).toMatchObject({ count: 1, direction: { heating: 'higher', cooling: 'higher' } })
+    expect(codes(importRseeSummer(noHours(withBlind(9))).blockers)).toEqual(['PROTECTION'])
+    // Slats that follow the sun and none at 45°: nothing to work by hand.
+    const without = importRsee(noHours(withBlind(7, following)))
+    expect(without.declaration.building.envelope.windows[0].pmType).toBeUndefined()
+    expect(find(without.report.dropped, 'VENETIAN_BLIND')).toMatchObject({ count: 1, effect: 'direction-known', direction: { cooling: 'higher' } })
+    expect(codes(importRseeSummer(noHours(withBlind(7, following))).blockers)).toEqual(['PROTECTION'])
   })
 
   it('leaves out one without usable tables, or in a sloping window', () => {

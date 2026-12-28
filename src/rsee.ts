@@ -8,7 +8,7 @@
 // remembers what was read. What the import of a file did not read is then either known and
 // unused, with a reason, or reported as unrecognised. Do not reach into a node's children here.
 import { inclinedBayU } from './method/core/building/inclined-bay-u.js'
-import { carryVenetian, venetianControl, workedByHand } from './rsee-venetian.js'
+import { assumedVenetianLimits, carryVenetian, venetianControl, venetianLimits, workedByHand } from './rsee-venetian.js'
 import { createStandardCollectiveDwellingInfo } from './method/core/internal-gains/collective-scenario.js'
 import { squareMeters } from './method/utils/units.js'
 import { climateZoneFor, type BioclimaticDeclaration } from './house.js'
@@ -130,7 +130,7 @@ export interface RseeAutomaticProtection {
   tophLimHighC: number
   /** Toph-1limb_auto: operative temperature of the previous hour, in °C, below which the cool columns apply. */
   tophLimLowC: number
-  /** Vventlim_auto: wind speed, in m/s, from which an exterior roller or Venetian blind is raised. Shutters have no wind rule. */
+  /** Vventlim_auto: wind speed, in m/s, from which an exterior roller or Venetian blind is raised. Shutters have no wind rule. Without it no wind raises a Venetian blind. */
   vventlimAutoMs?: number
 }
 
@@ -145,8 +145,8 @@ export interface RseeImportOptions {
   initial?: { massC: number, humidityKgPerKg: number }
   /**
    * Controller settings for the automatically managed protections of a file which does not hold
-   * them. Settings written in the file take precedence. Without either, these protections are
-   * carried as manual motorised ones and reported as approximated.
+   * them. Settings written in the file take precedence. Without either, shutters and roller blinds are
+   * carried as manual motorised ones, and Venetian blinds as automatic with assumed limits (AMB-212). Both are reported as approximated.
    */
   automaticProtection?: RseeAutomaticProtection
 }
@@ -842,20 +842,24 @@ function importSurfaces(group: XmlNode, groupId: string, { ledger, mapped, appro
     const exterior = choice(item, 'Prot_Ext', [0, 1], where) === 1
     const light = code === workedByHand ? undefined : optional(item, 'Eclim_Auto'), wind = code === workedByHand ? undefined : optional(item, 'Vvent_Lim_Auto')
     const clock = code === workedByHand ? undefined : choice(item, 'Type_Horl', [0, 1, 2])
-    const control = venetianControl({ eclimAutoLux: light ?? supplied?.eclimAutoLux, vventlimAutoMs: wind ?? supplied?.vventlimAutoMs }, clock,
+    const known = venetianLimits({ eclimAutoLux: light, vventlimAutoMs: wind }, supplied, exterior)
+    const control = venetianControl(known.limits, clock,
       clock === 2 ? daySchedule(textOf(item, 'M_Horl_Jour')) : undefined, exterior)
     const carried = usable ? carryVenetian(code, control, name => textOf(item, name)) : { kind: 'NO_SLATS' as const }
     if (!('slats' in carried)) {
       // The whole blind is left out by this line, its tables with it.
       for (const name of slatMatrices) textOf(item, name)
       if (carried.kind === 'NO_SLATS') dropped.add('VENETIAN_SLATS', 'Venetian blinds whose tables of slats are missing, empty or impossible, or on a bay that is not vertical, where the method has no such blind (Annexe III p. 234). These bays are carried without protection.', 1)
-      else dropped.add('VENETIAN_BLIND', 'Automatic Venetian blinds whose slats follow the sun, without the settings of their control. The file holds no slats at 45° to carry them as worked by hand, so these windows have no blind and more sun enters. The cooling need comes out too high. Pass automaticProtection to compute them.', 1)
+      else dropped.add('VENETIAN_BLIND', 'Automatic Venetian blinds whose slats follow the sun and whose clock or limits in the file cannot be used. The file holds no slats at 45° to carry them as worked by hand, so these windows have no blind and more sun enters. The cooling need comes out too high.', 1)
       return {}
     }
-    if (carried.kind === 'WAITS_BY_HAND') approximated.add('VENETIAN_SETTINGS', 'Automatic Venetian blinds without usable settings of their control: the method gives the limits for light and wind no conventional value (Annexe III Tableau 33) and the file does not hold them. Carried as blinds worked by hand, with slats at 45°. Pass automaticProtection to compute them as automatic.', 1)
+    if (carried.kind === 'UNREADABLE_BY_HAND') approximated.add('VENETIAN_SETTINGS', 'Automatic Venetian blinds whose clock or limits in the file cannot be used. Carried as blinds worked by hand, with slats at 45°.', 1)
     if (carried.kind === 'AUTOMATIC') {
       automaticVenetianBays++
-      if (light === undefined || (exterior && wind === undefined)) settingsSupplied()
+      if (known.supplied) settingsSupplied()
+      if (known.assumed) approximated.add('VENETIAN_LIMITS_ASSUMED', 'Automatic Venetian blinds without all limits of their control: the method gives those for light and wind no conventional value (Annexe III Tableau 33, p. 181) and the file does not hold them. What is missing is assumed: they close from ' +
+        assumedVenetianLimits.eclimAutoLux + ' lux, the value of the method for blinds worked by hand, and the wind never raises them (' + assumedVenetianLimits.vventlimAutoMs +
+        ' m/s in the declaration). These assumptions are ours. They follow from one study with four buildings (AMB-212). Pass automaticProtection to give others.', 1)
       if ((textOf(item, 'M_Rprot1_Auto_SV') ?? '').trim()) ownMatrix()
     } else venetianBays++
     return { pmType: 'store_venitien', ...carried.management, ...common, pmStoreIsExterior: exterior, uValueWithPM: uValueWithPM(), ...carried.slats }
