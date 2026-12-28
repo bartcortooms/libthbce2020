@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   HouseInputError, authorBioclimatic, buriedWall, climateZoneFor, compile, compileBioclimatic, departmentClimateZones,
   distancesToMaxima, dryAirDensity, exampleHouse, exampleShell, houseCeilings, hygieneFlows, simulate, siteOf,
-  slabOnGround, teachingClimate
+  crawlSpaceFloor, slabOnGround, teachingClimate
 } from 'libthbce2020'
 
 const plain = value => expect(JSON.parse(JSON.stringify(value))).toStrictEqual(value)
@@ -119,6 +119,64 @@ const floor = { wallThickness: 0.35, effectiveFloorResistance: 3, surfaceConditi
 const slab = { area: 100, perimeter: 40, soilConductivity: 2, ...floor, insulation: { kind: 'CONTINUOUS' } }
 const buried = { id: 'garden', name: 'Wall against the garden', groupId: 'g', area: 10, orientation: 'N',
   soilConductivity: 2, depth: 1, floor, wall: { layerResistance: 3, surfaceConditions: { kind: 'CONVENTIONAL' } } }
+
+const crawlSpace = { area: 100, floorPerimeter: 40, voidPerimeter: 40, wallThickness: 0.35, soilConductivity: 2, groundInsulationResistance: 0,
+  groundSurfaceConditions: { kind: 'CONVENTIONAL', heatFlow: 'DOWNWARD' }, aboveGroundHeight: 0.6, aboveGroundWallUValue: 2.5, depth: 0.2,
+  ventilationOpeningArea: 0.08, wind: { kind: 'CONVENTIONAL_NO_MEASUREMENT' }, windProtection: 'AVERAGE',
+  floor: { uValue: 0.25, intermediateLinearBridges: [{ coefficient: 0.1, length: 20 }], intermediatePointBridges: [0.5, 0.5] } }
+
+describe('a floor over a ventilated crawl space', () => {
+  // Annexe IV §4.3.1.2.3.2, Formulas 253 to 257. B′ = 5 m and dg = 0.35 + 2 × (0.17 + 0 + 0.04) = 0.77 m.
+  const ground = 4 / (5 * Math.PI + 0.77) * Math.log(5 * Math.PI / 0.77 + 1)
+
+  it('puts the floor, the ground and the outside air in series and in parallel', () => {
+    const found = crawlSpaceFloor(crawlSpace)
+    // Formula 254: 0.25 + (0.1 × 20 + 0.5 + 0.5) / 100.
+    expect(found.floorUValue).toBeCloseTo(0.28, 12)
+    expect(found.groundUValue).toBeCloseTo(ground, 12)
+    // Formula 257: 2 × 0.6 × 2.5 / 5 = 0.6 for the walls, 1450 × 0.08 / 40 × 4 × 0.05 / 5 = 0.116 for the wind.
+    expect(found.exteriorUValue).toBeCloseTo(0.716, 12)
+    // Formula 255. Ug = 0.7424, so 1 / (1 / 0.28 + 1 / 1.4584) = 0.2349, written with two figures.
+    expect(found.unroundedUValue).toBeCloseTo(1 / (1 / 0.28 + 1 / (ground + 0.716)), 12)
+    expect(found.uValue).toBe(0.23)
+    plain(found)
+  })
+
+  it('takes a measured wind in place of the 4 m/s of the text', () => {
+    // 1450 × 0.002 × 2 × 0.05 / 5 = 0.058.
+    expect(crawlSpaceFloor({ ...crawlSpace, wind: { kind: 'MEASURED', speed: 2 } }).exteriorUValue).toBeCloseTo(0.658, 12)
+  })
+
+  it('counts the walls in the ground from more than 0.5 m of depth', () => {
+    expect(crawlSpaceFloor({ ...crawlSpace, depth: 0.5 }).groundUValue).toBeCloseTo(ground, 12)
+    const buriedWall = { layerResistance: 0.2, surfaceConditions: { kind: 'CONVENTIONAL' } }
+    // z = 1 m. Formula 30: dt + z / 2 = 1.27 m. Formula 33: dw = 2 × (0.2 + 0.13 + 0.04) = 0.74 m, below dg, which takes its place.
+    const bottom = 4 / (5 * Math.PI + 1.27) * Math.log(5 * Math.PI / 1.27 + 1)
+    const wall = 4 / Math.PI * (1 + 0.5 * 0.74 / 1.74) * Math.log(1 / 0.74 + 1)
+    // Formula 256: the walls count by z × p / A = 0.4.
+    expect(crawlSpaceFloor({ ...crawlSpace, depth: 1, buriedWall }).groundUValue).toBeCloseTo(bottom + 0.4 * wall, 12)
+  })
+
+  it.each([
+    ['crawlSpace.area', { area: 0 }],
+    ['crawlSpace.voidPerimeter', { voidPerimeter: undefined }],
+    ['crawlSpace.soilConductivity', { soilConductivity: { kind: 'SOURCE_NO_SOIL_INFORMATION' } }],
+    ['crawlSpace.groundSurfaceConditions.heatFlow', { groundSurfaceConditions: { kind: 'CONVENTIONAL' } }],
+    ['crawlSpace.floor.uValue', { floor: { ...crawlSpace.floor, uValue: 0 } }],
+    ['crawlSpace.floor.intermediateLinearBridges', { floor: { uValue: 0.25, intermediatePointBridges: [] } }],
+    ['crawlSpace.aboveGroundWallUValue', { aboveGroundWallUValue: undefined }],
+    ['crawlSpace.buriedWall', { depth: 0.6 }],
+    ['crawlSpace.ventilationOpeningArea', { ventilationOpeningArea: 0 }],
+    ['crawlSpace.wind', { wind: undefined }],
+    ['crawlSpace.wind.speed', { wind: { kind: 'MEASURED' } }],
+    ['crawlSpace.windProtection', { windProtection: undefined }],
+    ['crawlSpace.airChangesPerHour', { airChangesPerHour: 1 }],
+    // dg = 0.35 + 2 × (3 + 0.21) = 6.77 m ≥ B′: the text has no formula for so much insulation on the ground.
+    ['crawlSpace', { groundInsulationResistance: 3 }]
+  ])('refuses %s (case %#)', (path, change) => {
+    expect(refusal(() => crawlSpaceFloor({ ...crawlSpace, ...change }))).toEqual([path])
+  })
+})
 
 describe('surfaces in contact with the ground', () => {
   // Annexe IV §4.3.1.2.2.2.1. B′ = 2 × 100 / 40 = 5 m and dt = 0.35 + 2 × (Rf + 0.17 + 0.04).

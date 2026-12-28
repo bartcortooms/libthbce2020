@@ -1114,7 +1114,7 @@ function hostOf(house: ShapedHouse, { surfaces, widthM, depthM, bays, slopes }: 
       ceilingHeight: { basis: levels.every(level => level.heightM === ground.heightM) && !slopes ? 'UNIFORM_HABITABLE_CEILING_HEIGHT'
         : 'SREF_WEIGHTED_HABITABLE_MEAN', meters: surfaces.meanHeightM, source } } } } : {}),
     envelope: {
-      externalShading: { kind: 'NO_EXTERNAL_MASKS', source }, wall, ...(crawlSpace === undefined ? { slab } : { slab, crawlSpace }), ...covering,
+      externalShading: { kind: 'NO_EXTERNAL_MASKS', source }, wall, ...(slab && { slab }), ...(crawlSpace && { crawlSpace }), ...covering,
       windowTypes: Object.fromEntries(Object.entries(windowTypes).map(([id, type]) => [id, without(type, 'besideCorner', 'underOverhang', 'inSlope')])),
       // Only their products and their order count here. Their areas and orientations follow with the walls.
       windows: bays.map(({ opening }, i) => ({ facade: facades[i % 4], typeId: opening.typeId, areaM2: 0.001 })),

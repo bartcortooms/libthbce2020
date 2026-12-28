@@ -2,6 +2,12 @@
 
 Each version says what it changes in **calculated results** and in **declarations and the interface**. [Releases](docs/releases.md) explains when the version changes. The newest version comes first, and a version is released when its [tag](https://github.com/bartcortooms/libthbce2020/tags) exists.
 
+## 0.14.0
+
+### Declarations and interface
+
+- **A house over a ventilated crawl space** (« vide sanitaire ») can be declared: `envelope.crawlSpace` takes the place of `envelope.slab` in a `House`, a described shape and an envelope without equipment. It gives Bbio, DH, Cep and Cep,nr, and `exportRsee` writes it. `crawlSpaceFloor` calculates the U of such a floor alone. In TypeScript `envelope.slab` of a `House` can now be absent. No result of an existing declaration changes. ([the guide](docs/houses.md#a-house-over-a-crawl-space), AMB-295 to AMB-297)
+
 ## 0.13.0
 
 ### Calculated results

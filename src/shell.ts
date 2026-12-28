@@ -100,7 +100,8 @@ function inspectGroundFloor(envelope: Shell['envelope'] | ShellDrawing['envelope
   requireKeys(slab, ['wallThickness', 'soilConductivity', 'effectiveFloorResistance', 'insulation', 'source', 'physicalElection'], 'envelope.slab')
   if (!positive(slab.soilConductivity)) invalid('envelope.slab.soilConductivity', 'Declare the soil conductivity in W/(m·K).')
   // Th-Bat §4.3.1.1.3.1 Table 62 and Nota. Integrated heating in the slab uses upward films.
-  return { source: election.source, heatFlow: election.kind === 'INTEGRATED_HEATING_CONTINUOUS_SLAB' ? 'UPWARD' : 'DOWNWARD' }
+  const heatFlow = election.kind === 'INTEGRATED_HEATING_CONTINUOUS_SLAB' ? 'UPWARD' : 'DOWNWARD'
+  return { source: `${election.source} (${heatFlow})`, heatFlow }
 }
 
 /** Project both authoring forms onto the same geometry used for equipped houses. */
@@ -151,7 +152,7 @@ export function authorBioclimatic(input: Shell | ShellDrawing): BioclimaticDecla
     const { buildingId, groupId, floorId, source, sourceEnvelope } = assembly
     sourceEnvelope()
     const groupPath = 'building.zones[0].groups[0]'
-    source('building.envelope.floors[0].uValue', floorId, floorSource + ' (' + heatFlow + ')')
+    source('building.envelope.floors[0].uValue', floorId, floorSource)
     source('building.zones[0].infiltrationGeometry.pressureHeightBand', assembly.zoneId, facts.geometry.pressureHeightBand.source)
     source(groupPath + '.residentialBbioVentilationSystems[0].hygieneFlow', groupId, inventorySource)
     const { massC, humidityKgPerKg, source: startSource } = shell.bbioInitial
