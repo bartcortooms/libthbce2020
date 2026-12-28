@@ -1,0 +1,266 @@
+//! A gas or oil boiler: `boiler-performance` (pp. 695 to 702) and `combustion-boiler` (pp. 695 to 708).
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum BoilerKind {
+    Classic,
+    Condensing,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Fuel {
+    NaturalGas,
+    Lpg,
+    Oil,
+}
+
+/// Where an efficiency comes from (p. 700).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Efficiency {
+    /// Percent of the higher heating value.
+    Certified(f64),
+    Tested(f64),
+    Declared(f64),
+    Default,
+}
+
+/// What keeps air from passing through the boiler at rest (Table 121).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Flue {
+    NoFan,
+    Fan,
+    Damper,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct BoilerData {
+    pub kind: BoilerKind,
+    pub fuel: Fuel,
+    /// kW at full load and at 30 % load.
+    pub p_nom: f64,
+    pub p_int: f64,
+    pub r_nom: Efficiency,
+    pub r_int: Efficiency,
+    /// Loss at rest with water 30 K above the air, power without load, at full and at part load, W.
+    pub q_po_30: Option<f64>,
+    pub w_rest: Option<f64>,
+    pub w_nom: Option<f64>,
+    pub w_int: Option<f64>,
+    pub flue: Flue,
+}
+
+#[derive(Clone, Copy, Debug)]
+pub struct Boiler {
+    pub pcsi: f64,
+    pub r_nom: f64,
+    pub r_int: f64,
+    pub q_po_30: f64,
+    pub w_rest: f64,
+    pub w_nom: f64,
+    pub w_int: f64,
+    p_nom: f64,
+    p_int: f64,
+    min: f64,
+    alpha: (f64, f64),
+    theta: (f64, f64),
+    share_rest: f64,
+}
+
+/// Component `boiler-performance`.
+pub fn boiler(d: &BoilerData) -> Result<Boiler, String> {
+    let e = |t: &str| Err(format!("boiler: {t}"));
+    if !(d.p_nom > 0.0 && d.p_int > 0.0 && d.p_int < d.p_nom) {
+        return e("the power at 30 % load must lie above 0 and below the nominal power");
+    }
+    let pcsi = match d.fuel {
+        Fuel::NaturalGas => 1.11,
+        Fuel::Lpg => 1.09,
+        Fuel::Oil => 1.07,
+    };
+    let log = d.p_nom.ln() / 10f64.ln();
+    let small = d.p_nom <= 400.0;
+    let kept = |x: Efficiency, default: f64| {
+        let (v, k) = match x {
+            Efficiency::Default => return Ok(default),
+            Efficiency::Certified(v) => (v, 1.0),
+            Efficiency::Tested(v) => (v, 0.9),
+            Efficiency::Declared(v) => (v, 0.8),
+        };
+        if v > 0.0 && v < 100.0 {
+            Ok(k * v)
+        } else {
+            Err("boiler: an efficiency is entered in percent of the higher heating value, above 0 and below 100".to_string())
+        }
+    };
+    let r_nom = kept(d.r_nom, if small { 94.0 + log } else { 96.6 } / pcsi)?;
+    let r_int = kept(d.r_int, if small { 103.0 + log } else { 105.6 } / pcsi)?;
+    if r_nom < 1.5 || r_int < 1.5 {
+        return e("an efficiency below 1.5 percent: enter 88 and not 0.88");
+    }
+    let q_po_30 = d.q_po_30.unwrap_or(1000.0 * 4.0 * d.p_nom.powf(if small { -0.4 } else { 0.0 }) * d.p_nom / 100.0);
+    let w = (d.w_rest.unwrap_or(20.0), d.w_nom.unwrap_or(45.0 * d.p_nom.powf(0.48)), d.w_int.unwrap_or(15.0 * d.p_int.powf(0.48)));
+    if !(q_po_30 >= 0.0 && w.0 >= 0.0 && w.1 >= 0.0 && w.2 >= 0.0) {
+        return e("a loss or an electric power is negative");
+    }
+    let condensing = d.kind == BoilerKind::Condensing;
+    Ok(Boiler {
+        pcsi,
+        r_nom,
+        r_int,
+        q_po_30,
+        w_rest: w.0,
+        w_nom: w.1,
+        w_int: w.2,
+        p_nom: d.p_nom,
+        p_int: d.p_int,
+        min: if condensing { 30.0 } else { 40.0 },
+        alpha: if condensing { (0.2, 0.2) } else { (0.04, 0.05) },
+        theta: if condensing { (70.0, 33.0) } else { (70.0, 40.0) },
+        share_rest: match d.flue {
+            Flue::NoFan => 0.5,
+            Flue::Fan => 0.75,
+            Flue::Damper => 1.0,
+        },
+    })
+}
+
+/// What the boiler keeps from the hour before.
+#[derive(Clone, Copy, Debug)]
+pub struct BoilerState {
+    pub r_ecs: f64,
+    pub q_fou_ch: f64,
+    pub theta_ecs: f64,
+    pub theta_ch: f64,
+}
+
+impl Default for BoilerState {
+    fn default() -> Self {
+        BoilerState { r_ecs: 0.0, q_fou_ch: 0.0, theta_ecs: 50.0, theta_ch: 50.0 }
+    }
+}
+
+#[derive(Clone, Copy, Debug, Default)]
+pub struct BoilerHour {
+    pub q_fou_ecs: f64,
+    pub q_fou_ch: f64,
+    /// Fuel on the lower heating value and electricity, Wh.
+    pub fuel_ecs: f64,
+    pub fuel_ch: f64,
+    pub w_ecs: f64,
+    pub w_ch: f64,
+    pub phi_vc: f64,
+}
+
+pub struct BoilerInput {
+    /// What the boiler is for.
+    pub heats: bool,
+    pub makes_water: bool,
+    pub q_req_ecs: f64,
+    pub q_req_ch: f64,
+    pub theta_ecs: f64,
+    pub theta_ch: f64,
+    pub theta_amb: f64,
+    pub aut_ch: bool,
+    pub inside: bool,
+}
+
+struct At {
+    p_nom: f64,
+    p_int: f64,
+    lost_nom: f64,
+    lost_int: f64,
+}
+
+impl Boiler {
+    #[inline]
+    fn at(&self, theta: f64) -> At {
+        let r = (self.r_nom + self.alpha.0 * (self.theta.0 - theta)).min(100.0);
+        let ri = (self.r_int + self.alpha.1 * (self.theta.1 - theta)).min(100.0);
+        let p_nom = 1000.0 * r / self.r_nom * self.p_nom;
+        let p_int = 1000.0 * ri / self.r_int * self.p_int;
+        At { p_nom, p_int, lost_nom: (100.0 / r - 1.0) * p_nom, lost_int: (100.0 / ri - 1.0) * p_int }
+    }
+
+    #[inline]
+    fn rest(&self, theta: f64, amb: f64) -> f64 {
+        let d = (theta - amb).max(0.0);
+        if d == 0.0 { 0.0 } else { self.q_po_30 * (d / 30.0).powf(1.25) }
+    }
+
+    /// Losses and electricity while it gives `q` Wh in `t` hours.
+    #[inline]
+    fn working(&self, a: &At, q: f64, t: f64, rest: f64) -> (f64, f64) {
+        let least = a.p_int * t;
+        if q <= least {
+            let f = q / least;
+            ((f * a.lost_int + (1.0 - f) * rest) * t, (f * self.w_int + (1.0 - f) * self.w_rest) * t)
+        } else {
+            let f = (q - least) / ((a.p_nom - a.p_int) * t);
+            ((f * a.lost_nom + (1.0 - f) * a.lost_int) * t, (f * self.w_nom + (1.0 - f) * self.w_int) * t)
+        }
+    }
+
+    /// Component `combustion-boiler` for one boiler.
+    pub fn hour(&self, i: &BoilerInput, s: &mut BoilerState) -> Result<BoilerHour, String> {
+        if i.theta_ecs > 100.0 || i.theta_ch > 100.0 {
+            return Err("boiler: the water would be warmer than 100 °C (p. 704)".into());
+        }
+        let (t_ecs, t_ch) = (i.theta_ecs.max(self.min), i.theta_ch.max(self.min));
+        let (rest_ecs_1, rest_ch_1) = (self.rest(s.theta_ecs, i.theta_amb), self.rest(s.theta_ch, i.theta_amb));
+        let mut out = BoilerHour::default();
+        let mut lost = 0.0;
+
+        // Hot water first.
+        let water_only = !i.heats || !i.aut_ch;
+        let mut r_ecs = 0.0;
+        if i.makes_water {
+            let a = self.at(t_ecs);
+            let q = i.q_req_ecs.min(a.p_nom);
+            r_ecs = q / a.p_nom;
+            out.q_fou_ecs = q;
+            if i.q_req_ecs > 0.0 || water_only {
+                if q == 0.0 {
+                    let l = s.r_ecs * rest_ecs_1;
+                    lost += l;
+                    out.fuel_ecs = l;
+                    out.w_ecs = self.w_rest;
+                } else {
+                    let (l, w) = if water_only { self.working(&a, q, 1.0, self.rest(t_ecs, i.theta_amb)) } else { (r_ecs * a.lost_nom, r_ecs * self.w_nom) };
+                    lost += l;
+                    out.fuel_ecs = (q + l) / self.pcsi;
+                    out.w_ecs = w;
+                }
+            }
+        }
+
+        // The rooms in the time that is left.
+        let free = 1.0 - r_ecs;
+        if i.heats && i.aut_ch && free > 0.0 {
+            let a = self.at(t_ch);
+            let q = i.q_req_ch.min(free * a.p_nom);
+            out.q_fou_ch = q;
+            if q == 0.0 {
+                let l = if free < 1.0 {
+                    free * self.rest(t_ecs, i.theta_amb)
+                } else if s.q_fou_ch > 0.0 {
+                    rest_ch_1
+                } else {
+                    s.r_ecs * rest_ecs_1
+                };
+                lost += l;
+                out.fuel_ch = l;
+                out.w_ch = self.w_rest * free;
+            } else {
+                let (l, w) = self.working(&a, q, free, self.rest(t_ch, i.theta_amb));
+                lost += l;
+                out.fuel_ch = (q + l) / self.pcsi;
+                out.w_ch = w;
+            }
+        }
+        if i.inside {
+            let share = if out.q_fou_ch + out.q_fou_ecs > 0.0 { 0.3 } else { self.share_rest };
+            out.phi_vc = share * lost + out.w_ecs + out.w_ch;
+        }
+        *s = BoilerState { r_ecs, q_fou_ch: out.q_fou_ch, theta_ecs: t_ecs, theta_ch: t_ch };
+        Ok(out)
+    }
+}

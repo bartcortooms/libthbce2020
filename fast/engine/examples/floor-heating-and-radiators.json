@@ -1,0 +1,389 @@
+{
+ "site": {
+  "departement": "45",
+  "altitude": 100,
+  "zone": "H1b",
+  "noise": "BR1"
+ },
+ "building": {
+  "living_area": 108,
+  "volume": 270,
+  "height": 5.3,
+  "above_ground": 0.2,
+  "openings": 4.9,
+  "airtightness": 0.4,
+  "inertia": {
+   "daily": "medium",
+   "two_weeks": "light",
+   "two_weeks_area": 2,
+   "year_area": 2
+  }
+ },
+ "walls": [
+  {
+   "position": "vertical",
+   "facing": "south",
+   "area": 32.8,
+   "u": 0.2,
+   "sun": 0.012
+  },
+  {
+   "position": "vertical",
+   "facing": "west",
+   "area": 34.7,
+   "u": 0.2,
+   "sun": 0.012
+  },
+  {
+   "position": "vertical",
+   "facing": "north",
+   "area": 40.0,
+   "u": 0.2,
+   "sun": 0.012
+  },
+  {
+   "position": "vertical",
+   "facing": "east",
+   "area": 33.5,
+   "u": 0.2,
+   "sun": 0.012
+  },
+  {
+   "position": "upward",
+   "area": 56,
+   "u": 0.12,
+   "sun": 0.008
+  },
+  {
+   "position": "downward",
+   "area": 56,
+   "u": 0.19,
+   "behind": "ground"
+  }
+ ],
+ "bridges": [
+  {
+   "length": 8,
+   "psi": 0.12,
+   "sun": 0.004,
+   "facing": "south"
+  },
+  {
+   "length": 7,
+   "psi": 0.12,
+   "sun": 0.004,
+   "facing": "west"
+  },
+  {
+   "length": 8,
+   "psi": 0.12,
+   "sun": 0.004,
+   "facing": "north"
+  },
+  {
+   "length": 7,
+   "psi": 0.12,
+   "sun": 0.004,
+   "facing": "east"
+  },
+  {
+   "length": 8,
+   "psi": 0.06,
+   "sun": 0.004,
+   "facing": "south"
+  },
+  {
+   "length": 7,
+   "psi": 0.06,
+   "sun": 0.004,
+   "facing": "west"
+  },
+  {
+   "length": 8,
+   "psi": 0.06,
+   "sun": 0.004,
+   "facing": "north"
+  },
+  {
+   "length": 7,
+   "psi": 0.06,
+   "sun": 0.004,
+   "facing": "east"
+  },
+  {
+   "length": 8,
+   "psi": 0.05,
+   "sun": 0.004,
+   "facing": "south"
+  },
+  {
+   "length": 7,
+   "psi": 0.05,
+   "sun": 0.004,
+   "facing": "west"
+  },
+  {
+   "length": 8,
+   "psi": 0.05,
+   "sun": 0.004,
+   "facing": "north"
+  },
+  {
+   "length": 7,
+   "psi": 0.05,
+   "sun": 0.004,
+   "facing": "east"
+  }
+ ],
+ "windows": [
+  {
+   "type": "w",
+   "width": 3,
+   "height": 2,
+   "facing": "south",
+   "shade": {
+    "overhang": {
+     "depth": 0.5,
+     "above": 0
+    }
+   }
+  },
+  {
+   "type": "w",
+   "width": 3,
+   "height": 1.2,
+   "facing": "south"
+  },
+  {
+   "type": "w",
+   "width": 2,
+   "height": 1.2,
+   "facing": "west"
+  },
+  {
+   "type": "w",
+   "width": 2,
+   "height": 1.2,
+   "facing": "north"
+  },
+  {
+   "type": "w",
+   "width": 3,
+   "height": 1.2,
+   "facing": "east"
+  }
+ ],
+ "window_types": {
+  "w": {
+   "u": 1.3,
+   "u_flat": 1.6,
+   "sun": [
+    0.42,
+    0.05,
+    0
+   ],
+   "light": [
+    0.6,
+    0
+   ],
+   "opens": 0.4,
+   "shutter": {
+    "kind": "shutter",
+    "u": 1.0,
+    "u_flat": 1.2,
+    "sun": [
+     0.01,
+     0.04,
+     0
+    ],
+    "light": [
+     0,
+     0
+    ],
+    "air_class": 1,
+    "control": "motor"
+   }
+  }
+ },
+ "ventilation": {
+  "kind": "extract",
+  "conventional": {
+   "high": 195,
+   "normal": 105
+  },
+  "inlets": {
+   "flow": 60,
+   "flow_at_high": 30
+  },
+  "outlets": [
+   {
+    "high": 135,
+    "mean": 60,
+    "switches": 1,
+    "excess": 1.1
+   }
+  ],
+  "ducts": {
+   "class": "default"
+  },
+  "fan": {
+   "normal": 12,
+   "high": 20
+  }
+ },
+ "summer": {
+  "highest_dh": 1250
+ },
+ "programmer": "clock",
+ "heating": [
+  {
+   "generator": "heat_pump",
+   "source": "outdoor_air",
+   "weight": "heavy",
+   "measured": [
+    {
+     "source": -7,
+     "water": 32.5,
+     "cop": 2.9,
+     "kw": 2.0,
+     "proof": "certified"
+    },
+    {
+     "source": 2,
+     "water": 32.5,
+     "cop": 3.7,
+     "kw": 1.8,
+     "proof": "certified"
+    },
+    {
+     "source": 7,
+     "water": 32.5,
+     "cop": 4.9,
+     "kw": 1.7,
+     "proof": "certified"
+    },
+    {
+     "source": -7,
+     "water": 42.5,
+     "cop": 2.3,
+     "kw": 2.35,
+     "proof": "certified"
+    },
+    {
+     "source": 2,
+     "water": 42.5,
+     "cop": 2.9,
+     "kw": 2.15,
+     "proof": "certified"
+    },
+    {
+     "source": 7,
+     "water": 42.5,
+     "cop": 3.7,
+     "kw": 2.05,
+     "proof": "certified"
+    }
+   ],
+   "at_rest": {
+    "share": 0.01,
+    "proof": "certified"
+   },
+   "compressor": {
+    "kind": "variable",
+    "lowest": 0.3,
+    "cop_ratio": 1.1,
+    "proof": "certified"
+   },
+   "limits": {
+    "stops": "either",
+    "source_below": -20,
+    "water_above": 60
+   },
+   "networks": [
+    {
+     "emitters": [
+      {
+       "kind": "floor",
+       "class": "A",
+       "area_share": 0.5185185185185185,
+       "behind": {
+        "resistance": 0.22,
+        "u": 0.19
+       },
+       "control": "default",
+       "full_stop": true,
+       "room_height": 2.5
+      }
+     ],
+     "departure": 35,
+     "return": 30,
+     "drop": 5,
+     "flow": "continuous",
+     "pump": "constant_speed",
+     "pump_power": 45,
+     "design_flow": 0.4,
+     "inside": 8,
+     "follows": "outdoors",
+     "lowest_departure": 20,
+     "lowest_from": 15,
+     "inside_loss": 0.25
+    },
+    {
+     "emitters": [
+      {
+       "kind": "radiator",
+       "class": "B3",
+       "area_share": 0.48148148148148145,
+       "control": "default",
+       "full_stop": true,
+       "room_height": 2.5
+      }
+     ],
+     "departure": 45,
+     "return": 38,
+     "drop": 7,
+     "flow": "variable",
+     "least_flow": 0.05,
+     "pump": "constant_pressure",
+     "pump_power": 30,
+     "design_flow": 0.3,
+     "inside": 36,
+     "follows": "outdoors",
+     "lowest_departure": 20,
+     "lowest_from": 15,
+     "inside_loss": 0.25
+    }
+   ]
+  }
+ ],
+ "hot_water": {
+  "heater": "heating_heat_pump",
+  "place": "inside",
+  "tank": {
+   "litres": 190,
+   "loss": "certified",
+   "ua": 1.5,
+   "sensor": 2,
+   "highest": 90
+  },
+  "exchanger": {
+   "zone": 1,
+   "height": 0.35
+  },
+  "declared_cop": 2.6,
+  "kw": 1.7,
+  "limits": {
+   "stops": "either",
+   "source_below": -20,
+   "water_above": 63
+  },
+  "pipes": {
+   "water": 53,
+   "diameter": 0.014
+  },
+  "taps": {
+   "ordinary": 1,
+   "bath": "standard"
+  }
+ }
+}

@@ -1,0 +1,163 @@
+//! The readings of the specification: places where the printed text allows another answer.
+//! Every field is one reading, named `component.reading`. The first option is the choice of the
+//! specification and the default. The others can be set by name.
+
+macro_rules! rules {
+    ($( $(#[$doc:meta])* $field:ident : $ty:ident = $key:literal { $first:ident = $fs:literal $(, $v:ident = $vs:literal)* } )*) => {
+        $( $(#[$doc])* #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)] pub enum $ty { $first $(, $v)* } )*
+        #[derive(Clone, Debug, PartialEq, Eq, Hash)]
+        pub struct Rules { $( pub $field: $ty ),* }
+        impl Default for Rules {
+            fn default() -> Self { Rules { $( $field: $ty::$first ),* } }
+        }
+        impl Rules {
+            /// Sets one reading by the name of the reading and of the option.
+            pub fn set(&mut self, key: &str, option: &str) -> Result<(), String> {
+                match key {
+                    $( $key => {
+                        self.$field = match option {
+                            $fs => $ty::$first,
+                            $( $vs => $ty::$v, )*
+                            _ => return Err(format!("rules: the reading {key} has here only the options {}", [$fs $(, $vs)*].join(", "))),
+                        };
+                        Ok(())
+                    } )*
+                    _ => Err(format!("rules: {key} is no reading that this program knows")),
+                }
+            }
+            /// Every option that is not the default.
+            pub fn all() -> Vec<(&'static str, &'static str)> {
+                let mut v = Vec::new();
+                $( $( v.push(($key, $vs)); )* )*
+                v
+            }
+            /// Every reading with its options, the default first.
+            pub fn list() -> Vec<(&'static str, Vec<&'static str>)> {
+                vec![ $( ($key, vec![$fs $(, $vs)*]) ),* ]
+            }
+        }
+    };
+}
+
+rules! {
+    shutter_occupancy: ShutterOccupancy = "occupancy-for-shutters.words-or-loops" { Loops = "loops", Words = "words" }
+    people_formula: PeopleFormula = "occupants-and-internal-gains.formula-of-houses-and-of-flats" { Equations = "as-in-the-equations", Figure = "as-in-the-figure" }
+    light_sun_height: LightSunHeight = "sun-and-sky-on-a-surface.unit-of-the-sun-height-in-the-illuminance" { Radians = "radians", Degrees = "degrees" }
+    /// Not a reading of the specification yet: what the reveal does beside a fin or an overhang.
+    reveal_edges: RevealEdges = "window-factors.reveal-beside-a-near-mask" { OfTheMask = "deepens-that-mask", EachEdge = "deepens-it-and-shades-from-every-edge" }
+    ground_from_below: GroundFromBelow = "sun-and-sky-on-a-surface.ground-seen-from-below" { AsPrinted = "as-printed", View = "share-of-the-view" }
+    solar_factor_e: SolarFactorE = "opaque-walls.what-selects-the-solar-factor" { AdaptivePeriod = "adaptive-period", Calculation = "kind-of-calculation" }
+    wind_empty: WindEmpty = "shutter-closing.wind-in-an-empty-zone" { Equation = "as-the-equation", Always = "always" }
+    shutter_wind: ShutterWind = "shutter-closing.shutters-in-the-wind" { Never = "never", LikeBlinds = "like-blinds" }
+    hot_day: HotDay = "shutter-closing.hot-days-outside-the-cooling-season" { WheneverHot = "whenever-hot", SummerRow = "with-the-hot-summer-row", CoolingSeason = "cooling-season" }
+    wind_hot_day: WindHotDay = "shutter-closing.wind-after-a-hot-day" { Raised = "raised", NotRaised = "not-raised" }
+    overruled_day: OverruledDay = "shutter-closing.day-of-an-overruled-window" { Clock = "clock-of-the-control", Light = "light-on-the-window" }
+    opening_exact: OpeningExact = "window-opening.exactly-at-the-limit" { Open = "open", Shut = "shut" }
+    /// Not a reading of the specification: the library gives 1.5 m to every house that a person describes.
+    draught: Draught = "window-airflow.height-of-the-draught" { AsPrinted = "tall-houses-have-their-own", Fixed = "always-1.5-m" }
+    opening_path: OpeningPath = "window-opening.path-between-the-branches" { Direction = "by-the-direction", Between = "between-the-branches", Branch = "on-one-branch-or-the-other", Loop = "whole-loop" }
+    opening_start: OpeningStart = "window-opening.start-of-opening" { TwoDegrees = "two-degrees", OneDegree = "one-degree" }
+    opening_nights: OpeningNights = "window-opening.nights-and-absences" { Kept = "kept", BbioOccupied = "every-occupied-hour-in-the-bbio", EveryOccupiedHour = "every-occupied-hour", EveryHour = "every-hour", Shut = "shut" }
+    opening_clock: OpeningClock = "window-opening.start-or-end-of-the-hour" { Start = "start", End = "end", EachItsOwn = "each-its-own" }
+    opening_auto_night: OpeningAutoNight = "window-opening.automatic-at-night" { EveryHour = "every-hour", AsPeople = "as-people" }
+    opening_share: OpeningShare = "window-opening.share-counted-twice" { AsPrinted = "as-printed", Once = "once" }
+    cool_room: CoolRoom = "window-opening.cool-room" { ShutAbove = "shut-above-the-limit", RampToLimit = "ramp-ends-at-the-limit", RampFirst = "ramp-first" }
+    one_side: OneSide = "window-airflow.windows-in-one-group" { NoWind = "no-wind", NotCrossed = "as-not-crossed" }
+    crossing_table: CrossingTable = "window-airflow.sors-in-table-41" { Equations = "equations", Table41 = "table-41" }
+    light_curve: LightCurve = "artificial-lighting.curve-for-dwellings" { Dwelling = "points-of-the-dwelling-section", Table79 = "table-79" }
+    altitudes: Altitudes = "zone-air-balance.origin-of-the-altitudes" { AsPrinted = "as-printed", Floor = "from-the-floor", Ground = "from-the-ground" }
+    opening_heights: OpeningHeights = "zone-air-balance.heights-of-leaks-and-inlets" { EachItsOwn = "each-its-own", Leaks = "heights-of-the-leaks", Inlets = "height-of-the-inlets" }
+    emitter_surface: EmitterSurface = "group-gains.emitter-share-of-the-surface-point" { NetOfWindows = "net-of-the-window-loss", AllButMass = "all-but-the-mass", WindowsOnly = "windows-only", LightWallsOnly = "light-walls-only" }
+    light_wall_sun: LightWallSun = "group-gains.sunlight-on-the-light-walls" { AfterAir = "after-the-air-share", AllSunlight = "of-all-sunlight" }
+    operative_weight: OperativeWeight = "group-heat-balance.operative-temperature-weight" { Radiant = "radiant-temperature", Surface = "surface-temperature" }
+    warm_gap: WarmGap = "comfort-gaps.factor-of-the-warm-gap" { AsPrinted = "as-printed", Whole = "whole-gap" }
+    hot_gap_limit: HotGapLimit = "season-day-totals.limit-of-the-hot-gap" { Category1 = "category-1", Setpoint = "setpoint" }
+    summer_needs: SummerNeeds = "season-day-totals.needs-in-summer-comfort" { Generators = "at-the-generators", Emitters = "at-the-emitters" }
+    warm_sum: WarmSum = "season-running-sums.start-of-the-warm-sum" { OneWeek = "one-week", UntilFourWeeks = "one-day-until-four-weeks" }
+    restart_sum: RestartSum = "season-running-sums.start-of-the-restart-sum" { TwoDays = "two-days-after", OneDay = "one-day-after" }
+    summer_cooling_season: SummerCoolingSeason = "season-of-the-day.cooling-season-in-summer-comfort" { EveryGroup = "every-group", Never = "never" }
+    bbio_inlets: BbioInlets = "bbio-ventilation.inlets-of-the-project" { AsDesigned = "as-designed", None = "none" }
+    summer_limit: SummerLimit = "summer-comfort-limit.same-as-the-comfort-indicators" { ThisSheet = "this-sheet", Sheet45 = "sheet-4-5" }
+    summer_day: SummerDay = "summer-comfort-limit.start-or-end-of-the-hour" { End = "end", Start = "start" }
+    summer_outside: SummerOutside = "summer-comfort-limit.outside-the-period" { Zero = "forced-to-zero", AsCalculated = "as-calculated" }
+    summer_minimum: SummerMinimum = "summer-comfort-limit.garbled-minimum" { PlusTwo = "setpoint-plus-two-and-the-limit", NoMaximum = "no-maximum", AlwaysPlusTwo = "always-plus-two" }
+    period_days: PeriodDays = "adaptive-comfort-period.days-between" { FirstToLast = "first-to-last", EachDay = "each-day" }
+    slow_means: SlowMeans = "long-heat-storage.hours-in-the-means" { Last = "last-24-and-336", AsPrinted = "as-printed" }
+    /// The state before the first hour of the summer comfort year. The specification has fixed values.
+    summer_start: SummerStart = "group-heat-balance.start-of-the-summer-year" { Fixed = "19-degrees-and-18-in-the-mass", Steady = "steady-in-the-first-hour" }
+    slow_drive: SlowDrive = "long-heat-storage.which-mean-drives-which-mass" { Equations = "equations", Figure = "figure" }
+    slow_light: SlowLight = "long-heat-storage.capacity-of-the-class-light" { ThBat = "th-bat-rules", Annexe = "annexe-iii" }
+    slow_step: SlowStep = "long-heat-storage.step-of-the-slow-masses" { EveryHour = "every-hour", OncePerPeriod = "once-per-period" }
+    slow_area: SlowArea = "long-heat-storage.slow-mass-with-more-exchange-area" { NoExchange = "no-exchange", OwnArea = "own-exchange-area" }
+    water_after_draw: WaterAfterDraw = "hot-water-pipes-of-a-group.hour-after-a-draw" { NoLoss = "no-loss", OnePlugFewer = "one-plug-fewer" }
+    automation_clock: AutomationClock = "shutter-automation.start-or-end-of-the-hour" { End = "end", Start = "start" }
+    thermostat_moment: ThermostatMoment = "heating-and-cooling-need.moment-that-the-thermostat-sees" { Mean = "mean", Start = "start" }
+    negative_base: NegativeBase = "extract-ventilation-of-a-dwelling.negative-normal-flow" { Keep = "keep-it", Zero = "at-least-0" }
+    rest_beside_water: RestBesideWater = "heat-pump-in-an-hour.power-at-rest-beside-hot-water" { TimeLeft = "time-left", WholeHour = "whole-hour" }
+    thermostat_losses: ThermostatLosses = "tank-thermostat.which-losses" { HourBefore = "hour-before", ThisHour = "this-hour" }
+    exactly_warm: ExactlyWarm = "tank-draw.exactly-warm-enough" { Warmer = "warmer", AtLeast = "at-least-as-warm" }
+    single_restart: SingleRestart = "heat-of-several-heaters.only-heater-in-a-restart" { AsPrinted = "as-printed", Counts = "not-for-a-single-heater" }
+    waiting_demand: WaitingDemand = "generation-control.demand-outside-the-season" { Waits = "it-waits", Dropped = "it-is-dropped" }
+    recovery: Recovery = "recovered-losses.in-which-calculations" { ThCAndThD = "th-c-and-th-d", ThCOnly = "th-c-only" }
+    restart_year_end: RestartYearEnd = "restart-of-heating.end-of-the-year" { January = "first-hours-of-the-year", Night = "five-reduced-hours-then-normal" }
+    last_day: LastDay = "zone-schedules.last-day-of-the-year" { January = "week-1-of-january", Ordinary = "ordinary-week-with-factor-1" }
+    /// Not a reading of the specification: what warms the rooms in the first hour.
+    recovery_start: RecoveryStart = "recovered-losses.before-the-first-hour" { Nothing = "nothing", Tank = "losses-of-the-tank" }
+    exchanger_ua: ExchangerUa = "exchanger-of-a-tank-heater.coefficient-that-is-not-known" { FromVolume = "from-the-volume", Fixed = "fixed" }
+    lump_limit: LumpLimit = "cooling-lump-sum.above-the-high-threshold" { AsPrinted = "as-printed", None = "none" }
+    /// Not a reading of the specification: at a change of the clock 28 days from 9 h to 9 h are not 672 hours.
+    season_windows: SeasonWindows = "season-running-sums.window-after-a-clock-change" { Days = "whole-days", Hours = "last-672-hours" }
+    // Rules that official results seem to follow and the published text does not have. Each has the id that the register of the
+    // library gives it (`officialDifferences`). None belongs to a named set: a caller asks for each.
+    windows_all_year: WindowsAllYear = "WINDOWS_ALL_YEAR" { Published = "published", Closest = "closest" }
+    bridge_sun: BridgeSun = "BRIDGE_HORIZONTAL_SUN" { Published = "published", Closest = "closest" }
+    air_between_storeys: AirBetweenStoreys = "AIR_BETWEEN_STOREYS" { Published = "published", Closest = "closest" }
+    roof_by_slope: RoofBySlope = "ROOF_BY_SLOPE" { Published = "published", Closest = "closest" }
+    assumed_limits: AssumedLimits = "ASSUMED_SHUTTER_LIMITS" { Published = "published", Closest = "closest" }
+    cooling_start: CoolingStart = "COOLING_START_THRESHOLD" { Published = "published", Closest = "closest" }
+    house_height: HouseHeight = "HOUSE_HEIGHT_AS_ENTERED" { Published = "published", Closest = "closest" }
+    buffer_windows: BufferWindows = "WINDOWS_TO_UNHEATED_SPACES" { Published = "published", Closest = "closest" }
+}
+
+/// The readings of the library libthbce2020 0.14.0 as published, where they are not those of the specification.
+const LIBRARY_PUBLISHED: &[(&str, &str)] = &[
+    ("bbio-ventilation.inlets-of-the-project", "none"),
+    ("window-factors.reveal-beside-a-near-mask", "deepens-it-and-shades-from-every-edge"),
+    ("sun-and-sky-on-a-surface.unit-of-the-sun-height-in-the-illuminance", "degrees"),
+    ("comfort-gaps.factor-of-the-warm-gap", "whole-gap"),
+    ("season-running-sums.start-of-the-restart-sum", "one-day-after"),
+    ("season-running-sums.start-of-the-warm-sum", "one-day-until-four-weeks"),
+    ("season-running-sums.window-after-a-clock-change", "last-672-hours"),
+    ("shutter-closing.day-of-an-overruled-window", "light-on-the-window"),
+    ("window-opening.nights-and-absences", "every-occupied-hour-in-the-bbio"),
+    ("window-opening.path-between-the-branches", "between-the-branches"),
+    ("window-opening.start-of-opening", "one-degree"),
+    ("window-opening.exactly-at-the-limit", "shut"),
+    ("window-airflow.height-of-the-draught", "always-1.5-m"),
+    ("long-heat-storage.hours-in-the-means", "as-printed"),
+    ("group-heat-balance.start-of-the-summer-year", "steady-in-the-first-hour"),
+    ("summer-comfort-limit.start-or-end-of-the-hour", "start"),
+    ("summer-comfort-limit.outside-the-period", "as-calculated"),
+    ("recovered-losses.before-the-first-hour", "losses-of-the-tank"),
+    ("heat-pump-in-an-hour.power-at-rest-beside-hot-water", "whole-hour"),
+    ("restart-of-heating.end-of-the-year", "five-reduced-hours-then-normal"),
+    ("zone-schedules.last-day-of-the-year", "ordinary-week-with-factor-1"),
+    ("heat-of-several-heaters.only-heater-in-a-restart", "not-for-a-single-heater"),
+];
+
+impl Rules {
+    /// A named set of answers: `specification` or `library-published`.
+    pub fn named(name: &str) -> Result<Rules, String> {
+        let mut r = Rules::default();
+        match name {
+            "specification" => {}
+            "library-published" => {
+                for (k, o) in LIBRARY_PUBLISHED {
+                    r.set(k, o)?;
+                }
+            }
+            _ => return Err(format!("rules: there is no set \"{name}\". Possible: specification, library-published")),
+        }
+        Ok(r)
+    }
+}
