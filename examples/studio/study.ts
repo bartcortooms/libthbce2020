@@ -309,8 +309,8 @@ function missing(study: OpenedStudy, fig: Exclude<Figure, 'bbio'>, part?: PartNa
         ? h(
             'li',
             L(
-              `Le fichier ne contient pas ${listed(questions)}. Vous pouvez les donner, ou prendre des valeurs supposées.`,
-              `The file does not hold ${listed(questions)}. You can give them, or take assumed values.`
+              `Le fichier ne contient pas ${listed(questions)}. Vous pouvez donner ce qui manque, ou garder ce que nous supposons.`,
+              `The file does not hold ${listed(questions)}. You can give what is missing, or keep what we assume.`
             )
           )
         : null
