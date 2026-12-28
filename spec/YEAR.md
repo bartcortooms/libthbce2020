@@ -96,7 +96,7 @@ The first day of nine to nine starts at 9 h on day 1. At that moment no day has 
 
 `IMOIS` of legal-time says in which month an hour counts. It is the calendar month in UTC, not the month `m` of the timetables. monthly-needs-of-a-group takes `Q_sys_ch` and `Q_sys_fr`, the needs *after* the season, and `C_ECL_GR`. It runs after the last hour of the month is calculated in full, so that this hour counts too. Run it earlier and twelve hours a year are lost without a warning: a second program did, and with our timetables nothing shows it, because heating is off in those hours. Then bbio-of-a-group and bbio-of-a-zone-or-building.
 
-The last 25 hours of the year have no week in the timetables. They take week 1 of January. That is ours: reading `last-day-of-the-year` of zone-schedules.
+The last 25 hours of the year have no week in the timetables. They take week 1 of January. That is ours: reading `last-day-of-the-year` of zone-schedules, which has three other answers.
 
 ## A year to test with
 
@@ -197,7 +197,7 @@ This part and the next say only what differs from the Bbio above. The formulas, 
 | 9. The water in the air | water-balance-of-a-group, then extract-fan |
 | Heating | temperatures-of-the-heating-pipes, losses-of-the-heating-pipes, pipes-between-groups (one network, no length), demand-of-a-group-on-the-generators, generation-control, temperature-of-a-generation, heat-pump-air-source, heat-pump-at-full-load, heat-pump-in-an-hour, source-electricity-by-use, heat-pump-air-source-fans, generation-totals |
 | Hot water | hot-water-needs, hot-water-pipes-of-a-group, generation-control, air-around-the-generation, tank-losses, then four times tank-draw and tank-zones, tank-thermostat, the heater, tank-zones (run `heating`), tank-totals, generation-totals |
-| Last | recovered-losses, whose heat warms the rooms in the **next** hour (**ours**: otherwise the hour would need its own result). electricity-of-appliances, energy-use-of-a-zone-or-building, own-electricity-of-a-building |
+| Last | recovered-losses, whose heat warms the rooms in the **next** hour (p. 1339). The first hour of the year gets 0 (**ours**, reading `first-hour` of group-gains). electricity-of-appliances, energy-use-of-a-zone-or-building, own-electricity-of-a-building |
 
 Heating and hot water take nothing from each other within an hour, so their order has no effect. All their components run in every hour, also out of season. The generation for heating then has `en_service` 0 and is asked for nothing.
 
