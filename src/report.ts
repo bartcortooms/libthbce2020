@@ -32,6 +32,8 @@ export interface EnergyTotals {
   readonly electricityKWh: number
   readonly gasKWh: number
   readonly woodKWh: number
+  /** Heat from a district heating network, with the losses of the substation. Present when a substation takes it. */
+  readonly networkHeatKWh?: number
   readonly productionKWh: number
   readonly exportedKWh: number
   readonly regulatedSelfConsumptionKWh: number
@@ -96,18 +98,20 @@ export function early(results: Pick<RawIndicators, 'bbio' | 'dh'>): Omit<EarlyRe
 
 /** Internal period values are Wh. A missing carrier means no such equipment ran. */
 export function energyTotals(period: ThCPeriodEnergy): EnergyTotals {
-  const { electricity, photovoltaic, wood } = period
+  const { electricity, photovoltaic, wood, networkHeat } = period
   const gas = [period.gas, period.standaloneGas, period.sharedGas, period.boilerBackupGas].filter(item => item !== undefined)
   if (gas.length > 1) throw new Error('An installation cannot report the same gas carrier twice.')
   const gasImported = gas.reduce((value, item) => value + item.totalImported, 0)
   const gasConsumed = gas.reduce((value, item) => value + item.totalConsumed, 0)
   const woodImported = wood === undefined ? 0 : wood.totalImported
   const woodConsumed = wood === undefined ? 0 : wood.totalConsumed
+  const networkImported = networkHeat === undefined ? 0 : networkHeat.totalImported
   return {
     heatingNeed: { ...period.heatingNeed },
-    importedKWh: (electricity.totalImported + gasImported + woodImported) / 1000,
-    consumedKWh: (electricity.totalConsumed + gasConsumed + woodConsumed) / 1000,
+    importedKWh: (electricity.totalImported + gasImported + woodImported + networkImported) / 1000,
+    consumedKWh: (electricity.totalConsumed + gasConsumed + woodConsumed + networkImported) / 1000,
     electricityKWh: electricity.totalImported / 1000, gasKWh: gasImported / 1000, woodKWh: woodImported / 1000,
+    ...(networkHeat === undefined ? {} : { networkHeatKWh: networkImported / 1000 }),
     productionKWh: photovoltaic === undefined ? 0 : photovoltaic.production / 1000,
     exportedKWh: photovoltaic === undefined ? 0 : photovoltaic.exported / 1000,
     regulatedSelfConsumptionKWh: photovoltaic === undefined ? 0 : photovoltaic.selfConsumedByRegulatoryPosts / 1000,

@@ -39,8 +39,8 @@ export function wholeLoopOf({ records }: Pick<Reading, 'records'>, building: Xml
   const [heatedLength, outsideLength, linearLossWPerMK, pumpPowerW] = ['l_vc_prim_bcl_e', 'l_hvc_prim_bcl_e', 'u_prim_e', 'p_circ_prim_e'].map(name => records.amount(record, name))
   const generation = records.list(records.input, 'Generation_Collection', 'Generation').find(item => records.number(item, 'Index') === records.number(record, 'Id_Gen'))
   const all = records.list(records.input, 'Batiment_Collection', 'Batiment').reduce((sum, item) => sum + areaBehind(records, item, index!), 0), share = areaBehind(records, building, index!) / all
-  // The method has no default for any of these, and a pipe always loses something.
-  if (!generation || heatedLength === undefined || outsideLength === undefined || !(heatedLength + outsideLength) || !linearLossWPerMK || pumpPowerW === undefined || !(share > 0)) return undefined
+  // The method has no default for any of these. A loss of zero is taken as written (AMB-252).
+  if (!generation || heatedLength === undefined || outsideLength === undefined || !(heatedLength + outsideLength) || linearLossWPerMK === undefined || pumpPowerW === undefined || !(share > 0)) return undefined
   const groups = groupsWith(records, building, group => tapsOf(records, group).some(tap => linkOf(records, tap) === index))
   return { generation, record: record!, groups, share, heatedLength, outsideLength, linearLossWPerMK, pumpPowerW }
 }

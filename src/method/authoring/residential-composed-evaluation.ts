@@ -13,7 +13,7 @@ import type { AirToAirHeatPumpComponent, DirectJouleTankHotWaterComponent, Heati
 import type { DhInstalledDeclaredCoolingOnlyService, DhInstalledReversibleAirToAirHpCooling } from '../simulation/dh-cooling-context.js';
 import { compileInstallationGraph, placeInstallationDh, placeInstallationThC, readHouseSection, requirePlainInstallationData,
   type CompiledDh, type CompiledThC, type InstallationGraphStage } from '../composition/compose-residential.js';
-import { convertResidentialCarrierCep, type CarrierCepConversion, type ResidentialFuelAnnualEnergy } from '../indicators/cep/residential-carrier-cep.js';
+import { convertResidentialCarrierCep, FUELS, type CarrierCepConversion, type FuelCarrier, type ResidentialFuelAnnualEnergy } from '../indicators/cep/residential-carrier-cep.js';
 import type { GroupInZone, GroupYear } from '../simulation/shared-zone-dh.js';
 import { groupDhYear, simulateResidentialDhInstallation, type ResidentialDhInstallationInput } from '../simulation/annual-dh.js';
 import { energyComparisonBasis } from '../simulation/energy-comparison.js';
@@ -193,25 +193,31 @@ function echoes(graph: InstallationGraphStage, mode: 'dh' | 'thc', value: object
   return out;
 }
 
+/** The renewable part of the heat of the network, from its substation. Without a substation there is no such heat. */
+function renewableShareOf({ peers }: InstallationGraphStage): number {
+  const { HEATING: heating } = peers;
+  return heating.kind === 'HEAT_NETWORK_SUBSTATION' ? heating.installation.generator.renewableShare : Number.NaN;
+}
+
 /** Check both modes against the component that consumes the declared energy carrier. */
 function cepValues(conversion: CarrierCepConversion,
   common: ReturnType<typeof residentialCepCommon<CarrierCepConversion['physicalFinal'], CarrierCepConversion['regulatoryFinal'], CarrierCepConversion['coolingForfait']>>,
   graph: InstallationGraphStage,
   dh: ResidentialDhValue, physical: ResidentialThCValue): { total: ResidentialCepValue; nonrenewable: ResidentialCepValue } {
   const shared = { ...common, ...ceilingFanPairing(graph, dh, physical), ...photovoltaicPairing(conversion, physical) };
-  const gas = conversion.primary.cep.byCarrier.naturalGas, wood = conversion.primary.cep.byCarrier.wood;
-  if (gas === undefined && wood === undefined) {
+  const [bought, ...otherFuels] = FUELS.filter(([key]) => conversion.primary.cep.byCarrier[key] !== undefined);
+  if (bought === undefined) {
     return carrierPair({ ...shared, ...electricPairing(graph, dh, physical), ...storedHotWaterPairing(graph, dh, physical),
       ...independentCoolerPairing(graph, dh, physical) }, conversion);
   }
-  const fuel = gas !== undefined ? 'naturalGas' : 'wood';
-  const fuelComponents = graph.components.filter(item => fuelPostsOf(item)[gas !== undefined ? 'NATURAL_GAS' : 'WOOD'] !== undefined)
+  const [fuel, carrier] = bought;
+  const fuelComponents = graph.components.filter(item => fuelPostsOf(item)[carrier] !== undefined)
     .map(({ path }) => path);
   const echoed = graph.components.filter(({ definition }) => definition.echo !== undefined && !isStoredHotWaterEcho(definition.echo));
   // A separate stored hot-water component is corroborated beside the gas boiler or stove too.
   const stored = storedHotWaterPairing(graph, dh, physical);
   // REQ-099/100/102/103: corroborate the one fuel-consuming component and its executed echoes.
-  requireInput(echoed.length === 1 && (gas === undefined || wood === undefined) && conversion.physicalFinal.byCarrier[fuel] !== undefined &&
+  requireInput(echoed.length === 1 && otherFuels.length === 0 && conversion.physicalFinal.byCarrier[fuel] !== undefined &&
     conversion.regulatoryFinal.byCarrier[fuel] !== undefined && conversion.primary.cepNr.byCarrier[fuel] !== undefined &&
     Object.keys(conversion.physicalFinal.byCarrier).length === 2,
   'CEP_INPUT_MISMATCH', fuelComponents, 'A fuel-consuming component requires its one fuel final-energy ledger and its own executed echoes.');
@@ -665,7 +671,7 @@ export async function evaluateComposedResidential(request: ResidentialComposedEv
           [production?.path ?? 'installation.services'], 'The executed Th-C local production is the bound photovoltaic component.');
         // Each component declares the posts it books per carrier and the engine ledger it books them under;
         // the executed year carries exactly that ledger, and no other ledger of that carrier.
-        const fuelYear = <C extends 'NATURAL_GAS' | 'WOOD'>(carrier: C) => {
+        const fuelYear = <C extends FuelCarrier>(carrier: C) => {
           const posts = graph.fuelPosts[carrier];
           const ledgers = Object.entries(physical.annual).filter(([, value]) =>
             value !== null && typeof value === 'object' && 'carrier' in value && value.carrier === carrier);
@@ -675,10 +681,11 @@ export async function evaluateComposedResidential(request: ResidentialComposedEv
           const annual = ledgers[0]?.[1] as ResidentialFuelAnnualEnergy<C> | undefined;
           return posts === undefined || annual === undefined ? undefined : { posts, annual };
         };
-        const naturalGas = fuelYear('NATURAL_GAS'), wood = fuelYear('WOOD');
+        const naturalGas = fuelYear('NATURAL_GAS'), wood = fuelYear('WOOD'), networkHeat = fuelYear('NETWORK_HEAT');
         const conversion = convertResidentialCarrierCep({ consumedCarriers: graph.consumedCarriers,
           annualElectricity: physical.annual.electricity,
           ...(naturalGas === undefined ? {} : { naturalGas }), ...(wood === undefined ? {} : { wood }),
+          ...(networkHeat === undefined ? {} : { networkHeat: { ...networkHeat, renewableShare: renewableShareOf(graph) } }),
           groupCooled: graph.groupCooled, hydraulicDistribution: graph.hydraulicDistribution, lifts: physical.installedUses.lifts !== undefined, referenceSurface,
           rawGroupDh: dh.degreeHours, climateZone: building.location.climateZone, altitude: building.location.altitude,
           localElectricityProduction: annualPhotovoltaic === undefined ? { kind: 'NONE' } : { kind: 'PHOTOVOLTAIC', annual: annualPhotovoltaic } });

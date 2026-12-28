@@ -403,7 +403,7 @@ it('names a rule only where the building has what it applies to', () => {
     expect(kinds.map(parts => says(fig, words, parts))).toEqual([true, false, false])
   // Half of the roof at 24° and half flat: 12° on average. A quarter of it: 6°.
   const roof = (sloped, all) => ({ roofs: [surface(undefined, { area: sloped, inclination: 24 }), surface(undefined, { area: all - sloped })] })
-  expect([undefined, false, true].map(coolsEarly => rulesFor('bbio', { ...study(), coolsEarly }).some(line => /50 °C·h/.test(line)))).toEqual([false, false, true])
-  expect(rulesFor('dh', { ...study(), coolsEarly: true }).some(line => /50 °C·h/.test(line))).toBe(false)
+  // The first day of cooling is a rule for every home, in the Bbio alone.
+  expect(['bbio', 'dh', 'cep'].map(fig => rulesFor(fig, study()).some(line => /50 °C·h/.test(line)))).toEqual([true, false, false])
   expect([roof(50, 100), roof(25, 100), { ...roof(50, 100), winterTraversant: false }].map(parts => says('bbio', /pente|slope/, parts))).toEqual([true, false, false])
 })

@@ -28,7 +28,7 @@ type ElectricityWh = Readonly<Record<keyof ThCElectricityUses, number>>;
 
 /** Thermal balance of the domestic hot-water cylinder. All energies are in Wh of heat. */
 export interface StorageHour {
-  readonly kind: 'DIRECT_JOULE' | 'SOLAR' | 'THERMODYNAMIC_WATER_HEATER' | 'SHARED_HEAT_PUMP' | 'SHARED_GAS_BOILER';
+  readonly kind: 'DIRECT_JOULE' | 'SOLAR' | 'THERMODYNAMIC_WATER_HEATER' | 'SHARED_HEAT_PUMP' | 'SHARED_GAS_BOILER' | 'HEAT_NETWORK_SUBSTATION';
   /** Total of the base and any integrated backup requests in this hour. */
   readonly controllerRequestWh: number;
   /** Total heat injected into the tank, including any backup. */
@@ -147,6 +147,8 @@ export interface EnergyHour {
   /** Fuel consumption equals imports on the supported gas and wood routes. */
   readonly gasWh?: { readonly heating?: number; readonly ecs?: number };
   readonly woodWh?: { readonly heating: number };
+  /** Heat from a district heating network, with the losses of the substation. */
+  readonly networkHeatWh?: { readonly heating: number; readonly ecs: number };
   readonly photovoltaic?: {
     readonly productionWh: number;
     /** Includes the household share. Only the regulatory share reduces regulated imports. */
@@ -215,6 +217,14 @@ type ExecutedStorage = {
 } & ({ readonly controller: { readonly active: boolean } } |
   { readonly plan: { readonly controller: { readonly active: boolean } } });
 
+function storageKind({ solarWaterHeater, shared, sharedGas, networkHeat, thermodynamicWaterHeater }: ResidentialThCHour): StorageHour['kind'] {
+  if (solarWaterHeater !== undefined) return 'SOLAR';
+  if (shared !== undefined) return 'SHARED_HEAT_PUMP';
+  if (sharedGas !== undefined) return 'SHARED_GAS_BOILER';
+  if (networkHeat !== undefined) return 'HEAT_NETWORK_SUBSTATION';
+  return thermodynamicWaterHeater !== undefined ? 'THERMODYNAMIC_WATER_HEATER' : 'DIRECT_JOULE';
+}
+
 function storageHour(row: ResidentialThCHour, executed: ExecutedStorage | undefined): StorageHour | undefined {
   const { tankCharge: charge, solarWaterHeater: solar } = row;
   const backupWh = row.integratedTankBackup?.supplied ?? solar?.backupHeatWh;
@@ -227,8 +237,7 @@ function storageHour(row: ResidentialThCHour, executed: ExecutedStorage | undefi
   const [bottom, second, third, top] = tank.checkpoint.temperatures;
   const control = 'controller' in executed ? executed.controller : executed.plan.controller;
   return {
-    kind: solar !== undefined ? 'SOLAR' : row.shared !== undefined ? 'SHARED_HEAT_PUMP' : row.sharedGas !== undefined ? 'SHARED_GAS_BOILER'
-      : row.thermodynamicWaterHeater !== undefined ? 'THERMODYNAMIC_WATER_HEATER' : 'DIRECT_JOULE',
+    kind: storageKind(row),
     controllerRequestWh: charge.controllerRequest,
     suppliedChargeWh: charge.suppliedCharge,
     baseChargeWh: tank.suppliedBaseHeat,
@@ -268,6 +277,11 @@ const sharedOf = ({ carParks, commonParts, lifts }: ResidentialThCHour): Pick<En
   ...(carParks === undefined ? {} : { carParks: { ...carParks } }),
   ...(commonParts === undefined ? {} : { commonParts: { ...commonParts } }),
   ...(lifts === undefined ? {} : { lifts: { ...lifts } }),
+});
+/** What the home burns or buys besides gas and electricity. */
+const withoutGas = ({ networkHeat, wood }: ResidentialThCHour): Pick<EnergyHour, 'networkHeatWh' | 'woodWh'> => ({
+  ...(networkHeat === undefined ? {} : { networkHeatWh: { ...networkHeat.consumed } }),
+  ...(wood === undefined ? {} : { woodWh: { ...wood.consumed } }),
 });
 /** Called after both period ledgers have used the original hour. A sink receives only new objects and scalars. */
 export function recordEnergyHour(
@@ -334,7 +348,7 @@ export function recordEnergyHour(
     ...(row.standaloneGas === undefined ? {} : { gasWh: { ...row.standaloneGas.consumed } }),
     ...(row.sharedGas === undefined ? {} : { gasWh: { ...row.sharedGas.consumed } }),
     ...(row.boilerBackup === undefined ? {} : { gasWh: { heating: row.boilerBackup.heating.gasEnergy, ecs: row.boilerBackup.ecs.gasEnergy } }),
-    ...(row.wood === undefined ? {} : { woodWh: { ...row.wood.consumed } }),
+    ...withoutGas(row),
     ...(pv === undefined ? {} : { photovoltaic: {
       productionWh: pv.production,
       selfConsumedWh: pv.selfConsumed,

@@ -155,7 +155,8 @@ function purchases(columns: Column[]) {
   const names = {
       electricity: L('Électricité', 'Electricity'),
       naturalGas: L('Gaz', 'Gas'),
-      wood: L('Bois', 'Wood')
+      wood: L('Bois', 'Wood'),
+      networkHeat: L('Réseau de chaleur', 'Heat network')
     },
     carriers = Object.entries(names) as [keyof typeof names, string][],
     met = carriers.filter(([carrier]) => columns.some(column => known(column)?.makeUp?.bought?.[carrier])),

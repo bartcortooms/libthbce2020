@@ -48,7 +48,7 @@ describe('the hot water loop of a study file', () => {
 
   it('is refused when its values are missing or it has a heater, and always for Cep', () => {
     const blockedBy = changes => codes(importRseeSummer(looped({ changes })).blockers)
-    for (const changes of [{ u_prim_e: 0 }, { l_vc_prim_bcl_e: 0, l_hvc_prim_bcl_e: 0 }, { l_vc_prim_bcl_e: '' }, { p_circ_prim_e: '' }, { Is_Rechauf_Bcl_e: 1 }, { Id_Gen: 99 }]) expect(blockedBy(changes), JSON.stringify(changes)).toEqual(['HOT_WATER_LOOP_VALUES'])
+    for (const changes of [{ u_prim_e: '' }, { l_vc_prim_bcl_e: 0, l_hvc_prim_bcl_e: 0 }, { l_vc_prim_bcl_e: '' }, { p_circ_prim_e: '' }, { Is_Rechauf_Bcl_e: 1 }, { Id_Gen: 99 }]) expect(blockedBy(changes), JSON.stringify(changes)).toEqual(['HOT_WATER_LOOP_VALUES'])
     // A pipe with a heating wire is another kind of network.
     expect(blockedBy({ Type_Reseau_Intergroupe_ECS: 2 })).toEqual(['HOT_WATER_SYSTEM'])
     expect(codes(importRseeEnergy(looped({ outside: false })).blockers)).toContain('HOT_WATER_NETWORK')

@@ -121,7 +121,7 @@ export function heatLanes(s: SummerCurves, b: SummerCurves | undefined, narrow: 
 }
 /** What a use buys in an hour, whatever the carrier. */
 const buys = (energy: EnergyCurves, use: Use) => {
-  const list = (['grid.', 'gas.', 'wood.'] as const)
+  const list = (['grid.', 'gas.', 'wood.', 'network.'] as const)
     .map(carrier => energy[(carrier + use) as `${Carrier}.${Use}`])
     .filter(Boolean) as Series[]
   return list.length ? (r: number) => list.reduce((acc, series) => acc + series[r], 0) : undefined
@@ -131,7 +131,7 @@ export function energyLanes(run: EnergyRun, before: EnergyRun | undefined, narro
     b = before?.curves.energy,
     names = useNames(run.house),
     spent = (r: number) =>
-      (['grid.', 'sun.', 'gas.', 'wood.'] as const).reduce(
+      (['grid.', 'sun.', 'gas.', 'wood.', 'network.'] as const).reduce(
         (acc, carrier) => acc + (s[(carrier + 'heating') as `${Carrier}.heating`]?.[r] ?? 0),
         0
       )

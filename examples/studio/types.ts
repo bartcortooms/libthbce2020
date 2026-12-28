@@ -150,7 +150,7 @@ export interface MakeUp {
   /** kWhep/m² of Cep. */
   energy?: Partial<Record<Use | 'allowance', number>> | undefined
   /** kWh in the year, by what is bought. */
-  bought?: Partial<Record<'electricity' | 'naturalGas' | 'wood', number>> | undefined
+  bought?: Partial<Record<'electricity' | 'naturalGas' | 'wood' | 'networkHeat', number>> | undefined
 }
 
 // ---- A calculated year
@@ -168,7 +168,7 @@ export type Computed<Key extends AnyFigure> = Extract<Report[Key], { status: 'co
 /** One number for each of the 8,760 hours. */
 export type Series = Float32Array<ArrayBuffer>
 export type Use = 'heating' | 'water' | 'cooling' | 'light' | 'fans'
-export type Carrier = 'grid' | 'sun' | 'gas' | 'wood'
+export type Carrier = 'grid' | 'sun' | 'gas' | 'wood' | 'network'
 export type NeedCurves = Record<
   | 'out'
   | 'held'

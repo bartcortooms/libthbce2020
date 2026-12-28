@@ -7,7 +7,11 @@ import { rowsIn, sum, sumOfMonths } from './tools.ts'
 import type { Part } from './budget.ts'
 import type { Carrier, EnergyCurves, EnergyRun, HeatRun, Run, Series, Use } from './types.ts'
 
-export const carriers: Carrier[] = ['grid', 'sun', 'gas', 'wood']
+/** The energy behind a carrier in the report of the library. */
+export const sourceOf = (carrier: string): Exclude<Carrier, 'sun'> =>
+  /gas/i.test(carrier) ? 'gas' : /wood/i.test(carrier) ? 'wood' : /network/i.test(carrier) ? 'network' : 'grid'
+
+export const carriers: Carrier[] = ['grid', 'sun', 'gas', 'wood', 'network']
 /** The uses of the energy of this house. */
 export const useNames = (house?: unknown): Record<Use, string> => ({
   heating: L('Chauffage', 'Heating'),
@@ -82,7 +86,7 @@ function assemble(read: Read, hourly: boolean, onGround: boolean): Flows {
     ground: onGround ? free : 0,
     spent: Math.max(0, used.heating - given) + Math.max(0, used.water + sunHeat - water)
   } as Flows
-  out.bought = out.sources.grid + out.sources.gas + out.sources.wood
+  out.bought = out.sources.grid + out.sources.gas + out.sources.wood + out.sources.network
   // Over a year, the heat made and not used is lost. Within an hour the tank and the pipes may keep it for later.
   out.pipes = hourly ? 0 : Math.max(0, given - useful)
   out.tank = hourly ? 0 : Math.max(0, water - drawn)

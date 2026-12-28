@@ -5,7 +5,7 @@ interface InstalledResultShape {
   readonly thermodynamicWaterHeater?: unknown;
   readonly heatingInstallation?: unknown;
   readonly gasHeatingInstallation?: unknown;
-  readonly sharedGasHeatingInstallation?: unknown;
+  readonly sharedGasHeatingInstallation?: { readonly generator: { readonly kind: string } };
   readonly standaloneGasHotWaterInstallation?: unknown;
   readonly pelletHeatingInstallation?: unknown;
   readonly manualLogHeatingInstallation?: unknown;
@@ -15,7 +15,7 @@ interface InstalledResultShape {
 /** Describe the installation after the engine has selected its physical components. */
 export function residentialResultTopology(input: InstalledResultShape) {
   if (input.sharedSystem !== undefined) return 'SHARED_HP_HYDRONIC_INDIRECT_ECS' as const;
-  if (input.sharedGasHeatingInstallation !== undefined) return 'SHARED_NATURAL_GAS_CONDENSING_RADIATORS_INSTANTANEOUS_ECS' as const;
+  if (input.sharedGasHeatingInstallation !== undefined) return input.sharedGasHeatingInstallation.generator.kind === 'HEAT_NETWORK_SUBSTATION' ? 'HEAT_NETWORK_SUBSTATION_RADIATORS_AND_ECS' as const : 'SHARED_NATURAL_GAS_CONDENSING_RADIATORS_INSTANTANEOUS_ECS' as const;
   if (input.standaloneGasHotWaterInstallation !== undefined) return 'DIRECT_JOULE_WITH_STANDALONE_INSTANTANEOUS_GAS_ECS' as const;
   if (input.gasHeatingInstallation !== undefined) {
     if (input.directJouleTank !== undefined) return 'NATURAL_GAS_CONDENSING_RADIATORS_SEPARATE_ELECTRIC_STORAGE_ECS' as const;

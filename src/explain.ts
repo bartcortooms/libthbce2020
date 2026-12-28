@@ -121,8 +121,8 @@ export function explain(report: Report, key: Indicator): Explanation | undefined
     const energy = result.detail
     return {
       title: 'Physical final energy · annual purchases',
-      formula: 'grid electricity + natural gas + wood',
-      substitution: [energy.electricityKWh, energy.gasKWh, energy.woodKWh].map(n).join(' + ') +
+      formula: 'grid electricity + natural gas + wood' + (energy.networkHeatKWh === undefined ? '' : ' + heat from a network'),
+      substitution: [energy.electricityKWh, energy.gasKWh, energy.woodKWh, ...(energy.networkHeatKWh === undefined ? [] : [energy.networkHeatKWh])].map(n).join(' + ') +
         ' ≈ ' + n(result.value) + ' kWh/year',
       notes: [
         'Regulated uses consumed ' + n(energy.consumedKWh) + ' kWh. On-site generation supplied ' +
@@ -145,6 +145,9 @@ export function explain(report: Report, key: Indicator): Explanation | undefined
   if (byCarrier.wood && regulatoryFinal.byCarrier.wood) {
     terms.push(n(regulatoryFinal.byCarrier.wood.totalImported) + ' × ' + n(byCarrier.wood.factor))
   }
+  if (byCarrier.networkHeat && regulatoryFinal.byCarrier.networkHeat) {
+    terms.push(n(regulatoryFinal.byCarrier.networkHeat.totalImported) + ' × ' + n(byCarrier.networkHeat.factor))
+  }
   return {
     title: key === 'cep' ? 'Cep · primary energy' : 'Cep,nr · non-renewable primary energy',
     formula: 'Σ (regulatory imports per m² × carrier factor)',
@@ -157,7 +160,8 @@ export function explain(report: Report, key: Indicator): Explanation | undefined
       ...(result.detail.rawDh.calculationBasis.kind === 'OWN_HYPOTHESES'
         ? comfortNotes(result.detail.rawDh.calculationBasis) : []),
       ...(result.detail.comparison ? hypothesisNotes(result.detail.comparison) : []),
-      ...(byCarrier.wood ? ['Wood contributes with a factor of ' + byCarrier.wood.factor + ' to this indicator.'] : [])
+      ...(byCarrier.wood ? ['Wood contributes with a factor of ' + byCarrier.wood.factor + ' to this indicator.'] : []),
+      ...(byCarrier.networkHeat ? ['Heat from the network contributes with a factor of ' + n(byCarrier.networkHeat.factor) + ' to this indicator.'] : [])
     ],
     sources: ['Annexe II §5.2.2, equations 127–128 and table 11', 'Annexe III §13.3.3, equation 2494']
   }
