@@ -51,6 +51,20 @@ describe('one hour of the two emitters', () => {
     expect(equivalent.backLossFraction).toBe(0)
   })
 
+  it('weighs electric emitters of several kinds by their own part of the floor (AMB-277)', () => {
+    // Radiators on 90 %, infrared on 4 % and warm air on 6 %. Table 85: 0.70, 0.20 and 0.95. Table 82 below 4 m: C 0.4 K and B3 0.2 K.
+    const input = pair(1000, 0.1)
+    input.electric.otherHeaters = [{ convectionCategory: 'AIR_HEATING', spatialClass: 'C', ceilingBand: 'BELOW_4', temporalControl: { status: 'CERTIFIED', variationK: 0.3 }, servedAreaRatio: 0.06 }]
+    const { equivalent } = resolveRadiatorsWithElectricEmission(input)
+    expect(equivalent.convectiveFraction).toBeCloseTo(0.63 + 0.008 + 0.057, 12)
+    expect(equivalent.spatialVariation).toBeCloseTo(0.36 + 0.008 + 0.024, 12)
+    expect(equivalent.temporalVariation).toBeCloseTo(0.36 + 0.008 + 0.018, 12)
+    expect(shareGroupHeating(input, 1000).electric).toBeCloseTo(100, 9)
+    const refused = change => () => resolveRadiatorsWithElectricEmission({ ...input, electric: { ...input.electric, otherHeaters: change } })
+    const [other] = input.electric.otherHeaters
+    for (const wrong of [[], [{ ...other, servedAreaRatio: 0.1 }], [{ ...other, servedAreaRatio: 0 }], [{ ...other, presenceDetection: 'ROOM_BY_ROOM' }], null]) expect(refused(wrong), JSON.stringify(wrong)).toThrow()
+  })
+
   it('carries a shortfall to its own next hour only (Eq. 1014)', () => {
     const emitter = pair(60)
     const hour = (endHour, freshRequest, previous, authorized = true) =>

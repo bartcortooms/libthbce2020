@@ -44,6 +44,7 @@ export const wording = {
   AUXILIARY_STATUS: 'Status 0 of the auxiliary power of the heat pump is read as a certified value (Annexe III §8.23.3.6.1), although one nomenclature table gives 0 for the default (AMB-090).',
   SHARED_ELECTRIC_GENERATOR: 'The electric emitter has a generation which the file attaches to another building. An electric generator consumes what it supplies (Annexe III Eqs. 1065 to 1070), so the house gets one of its own, with the whole power of the shared one.',
   ROOMS_WITHOUT_EMITTER: 'The emitters of the file serve less than the whole floor. The method still heats the whole group, and lets the emitters that are there give all the heat (Annexe III Eq. 797, p. 520, AMB-258).',
+  TANK_SHARE_ZERO: 'The file gives the electric element or the boiler behind the heat pump a share of 0 of the hot-water tank. That would leave the upper part of the tank without water, so the tank is calculated with four equal layers (AMB-275).',
   HEATERS_JOINED: 'Electric heaters with several generations, such as one for the bathrooms. They are calculated as one with the sum of the powers. The result differs only in hours when one of them is too weak (AMB-205).',
   MACHINES_OF_HOUSES: 'The file counts one tank with its machine for each house, in one generation for all of them. Each house gets its own, instead of a part of all by demand (AMB-234).',
   ZONES_SHARE_HEATERS: 'The electric heaters of both zones of the building, or of all groups of a zone, have one generation. Each gets a part of its power by floor area, which counts only in hours when the heaters are too weak. When the file says that the generation is always connected, they have the same heating season (Annexe III Eqs. 839 and 840, AMB-206 and AMB-233).',
@@ -59,7 +60,7 @@ export const wording = {
   // No Cep.
   PERMIT_DATE: 'The date of the building permit is missing, or before 2024. Cep needs the edition of the regulation. Pass permitDepositDate when the file holds none.',
   HEATING_SYSTEM: 'Heating or hot water other than one shared air/water heat pump on outdoor air, with at most one electric backup and one separate electric generator, or one gas condensing boiler in each home that also heats the water without a tank, or electric heaters or one reversible air-to-air machine in each home with heat pump water heaters, or gas condensing boilers outside the heated volume, or the substation of a heat network, that heat a whole building and a tank for its hot water, or heat pumps on outdoor air that do so, alone, with electric backups, or with gas condensing boilers behind them outside the heated volume, or one wood stove in a house with electric heaters and a heat pump water heater.',
-  HEATING_EMITTERS: 'Emitters other than radiators on the heat pump or the boiler, with a heat pump also beside one electric heater that blows or radiates, or electric heaters that blow or radiate and together serve the whole floor. Or emitters whose values are missing or contradict each other, or radiators with presence detection. Or a wood stove without a thermostat, for more than 100 m², or with other shares than those of Annexe III page 533.',
+  HEATING_EMITTERS: 'Emitters other than radiators on the heat pump or the boiler, with a heat pump also beside electric heaters that blow or radiate, or electric heaters that blow or radiate and together serve the whole floor. Or emitters whose values are missing or contradict each other, or radiators with presence detection. Or several sets of radiators that differ in more than their size (AMB-276). Or a wood stove without a thermostat, for more than 100 m², or with other shares than those of Annexe III page 533.',
   HEATING_CIRCUIT: 'A heating circuit with branches between groups, or with missing or contradicting values. Or homes with their own radiators for unequal parts of the floor, on a variable flow with a minimum: the mean home does not follow that (AMB-208).',
   AIR_CONDITIONED: 'Air conditioning other than by indoor units that are the same everywhere, but for the power of their fans, and share no room with a heater. Or units whose values are missing or defaults, or whose fans are set by hand.',
   HEATING_PROGRAMME: 'A programme for heating or cooling, or a generation control which is not recognised.',
@@ -241,27 +242,29 @@ export function hysteresisOf(records: Records, tank: XmlNode, name: 'Base' | 'Ap
 }
 
 /** Where the second heater of a tank stands, and its thermostat and hours. */
-export function backupControlOf(records: Records, tank: XmlNode) {
+export function backupControlOf({ records, approximated }: Reading, tank: XmlNode) {
   const zones = [records.number(tank, 'z_appoint'), records.number(tank, 'z_reg_appoint')]
   const relativeHeight = records.amount(tank, 'hech_appoint'), programming = programmes[records.number(tank, 'type_gest_th_appoint') ?? -1]
   const hysteresis = hysteresisOf(records, tank, 'Appoint'), fraction = records.number(tank, 'f_aux')
-  const heatedFraction = records.number(tank, 'Statut_faux') === 2 ? { status: 'SOURCE_DEFAULT_HALF' } : { status: 'ENTERED', fraction }
-  if (!zones.every(zone) || relativeHeight === undefined || !programming || !hysteresis || !positive(fraction)) return undefined
+  // A share of 0 leaves the two upper layers without water. The tank then has its four equal layers, which are those of the default too (p. 1091, AMB-275).
+  const byDefault = records.number(tank, 'Statut_faux') === 2, heatedFraction = byDefault || fraction === 0 ? { status: 'SOURCE_DEFAULT_HALF' } : { status: 'ENTERED', fraction }
+  if (!zones.every(zone) || relativeHeight === undefined || !programming || !hysteresis || fraction === undefined || fraction < 0) return undefined
+  if (fraction === 0 && !byDefault) approximated.add('TANK_SHARE_ZERO')
   return { zone: zones[0], sensorZone: zones[1], relativeHeight, programming, hysteresis, heatedFraction, source: file, basis: 'ACTUAL_DECLARATION' }
 }
 
-export function elementOf(records: Records, tank: XmlNode, id: string) {
-  const elements = records.child(tank, 'Source_Ballon_Appoint_Collection')?.children ?? [], element = elements[0]
-  const power = records.number(element, 'Pmax'), control = backupControlOf(records, tank)
+function elementOf(reading: Reading, tank: XmlNode, id: string) {
+  const { records } = reading, elements = records.child(tank, 'Source_Ballon_Appoint_Collection')?.children ?? [], element = elements[0]
+  const power = records.number(element, 'Pmax'), control = backupControlOf(reading, tank)
   if (elements.length !== 1 || element!.name !== 'Source_Ballon_Appoint_Effet_Joule' || records.number(element, 'Rdim') !== 1 || !positive(power) || !control) return undefined
   return { kind: 'INTEGRATED_TANK_JOULE_BACKUP', generatorId: id + '-tank-element', nominalPowerW: 1000 * power, identicalGenerators: 1, ...control }
 }
 
 /** How the tank is warmed: its thermostat, its hours and the electric element when it has one. With `boiler`, its second heater is one that the caller reads. */
-export function tankControlOf({ records, mapped, blockers }: Reading, tank: XmlNode, id: string, boiler = false) {
-  const type = records.number(tank, 'Type_prod_stockage'), maximum = records.number(tank, 'Theta_Max'), relativeHeight = records.amount(tank, 'hech_base')
+export function tankControlOf(reading: Reading, tank: XmlNode, id: string, boiler = false) {
+  const { records, mapped, blockers } = reading, type = records.number(tank, 'Type_prod_stockage'), maximum = records.number(tank, 'Theta_Max'), relativeHeight = records.amount(tank, 'hech_base')
   const programming = programmes[records.number(tank, 'type_gest_th_base') ?? -1], hysteresis = hysteresisOf(records, tank, 'Base'), sensor = records.number(tank, 'z_reg_base')
-  const element = type === 1 && !boiler ? elementOf(records, tank, id) : undefined
+  const element = type === 1 && !boiler ? elementOf(reading, tank, id) : undefined
   if (records.number(tank, 'Theta_Cons') !== 55 || !positive(maximum) || relativeHeight === undefined || !programming || !hysteresis || !zone(sensor) ||
       (type === 1 && !boiler && !element)) return void blockers.add('TANK_CONTROL')
   mapped.add('TANK')

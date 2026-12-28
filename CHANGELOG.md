@@ -2,6 +2,12 @@
 
 Each version says what it changes in **calculated results** and in **declarations and the interface**. [Releases](docs/releases.md) explains when the version changes. The newest version comes first, and a version is released when its [tag](https://github.com/bartcortooms/libthbce2020/tags) exists.
 
+## 0.14.0
+
+### Calculated results
+
+- **More study files with a heat pump and radiators open.** Several sets of radiators in one group are read as one when they differ in nothing but their size (AMB-276). Several kinds of electric heaters can stand beside them, in a declaration too with `otherHeaters` (AMB-277). A tank whose second heater has a share of 0 has four equal layers, and the import report says so (AMB-275). Such files were refused before. No other result changes.
+
 ## 0.13.0
 
 ### Calculated results

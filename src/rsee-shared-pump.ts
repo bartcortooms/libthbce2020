@@ -80,7 +80,7 @@ function boilersOf(reading: Reading, { generation, machine, tank, tanks, boiler:
   const { records, blockers, mapped, approximated } = reading, values = boilerValues(records, { generation, record: record! }), heatingPriority = orderOf(reading, machine, record!)
   if (!heatingPriority) return void blockers.add('HEATING_SYSTEM')
   if (!values) return void blockers.add('SHARED_BOILER_VALUES')
-  const count = tanks * numberOf(records, record, 'Rdim'), control = backupControlOf(records, tank)
+  const count = tanks * numberOf(records, record, 'Rdim'), control = backupControlOf(reading, tank)
   if (!control) return void blockers.add('TANK_CONTROL')
   mapped.add('BOILER_BEHIND_PUMP', count)
   approximated.add('SHARED_BOILER_READING')
