@@ -91,6 +91,11 @@ describe('the Cep of homes with a gas boiler (AMB-192)', () => {
     refused('HEATING_CIRCUIT', 1, { circuit: { Qnom_Ch: 0 } })
     // A boiler kept at one temperature is not carried.
     refused('HEATING_PROGRAMME', replaced(heatedByGas(), '<Type_Gestion_Chaud_Gen>2<', '<Type_Gestion_Chaud_Gen>1<'))
+    // Water that returns at 50 °C and loses 20 K has a mean temperature of 60 °C (Eq. 983).
+    const constant = water => replaced(replaced(replaced(heatedByGas(), '<Type_Gestion_Chaud_Gen>2<', `<Type_Gestion_Chaud_Gen>1</Type_Gestion_Chaud_Gen><Theta_Wm_Ch>${water}</Theta_Wm_Ch><Rien>0<`).replace('<Rien>0</Type_Gestion_Chaud_Gen>', ''),
+      '<Gest_2nd_Ch>3<', '<Gest_2nd_Ch>2<'), '<Theta_Ret_Dim_Ch>0<', '<Theta_Ret_Dim_Ch>50<')
+    refused('WATER_TOO_COOL', constant(59))
+    refused('HEATING_PROGRAMME', constant(60))
   })
 })
 

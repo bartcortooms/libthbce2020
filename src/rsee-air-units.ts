@@ -7,7 +7,7 @@ import { alike, wholeFloor } from './rsee-row.js'
 import type { XmlNode } from './rsee-xml.js'
 import type { Records } from './rsee-records.js'
 import {
-  auxiliariesOf, compressorIn, emissionOf, file, generationOf, positive, programmeOf, spatialClasses, tables, tanksOf, temporalControlOf,
+  auxiliariesOf, compressorIn, emissionOf, file, fitsEmitters, generationOf, positive, programmeOf, spatialClasses, tables, tanksOf, temporalControlOf,
   type HotWater, type Installed, type Names, type Reading, type SummerStudy
 } from './rsee-equipment.js'
 import { powerOf, startOf, waterHeatersOf, waterWords } from './rsee-heaters.js'
@@ -54,15 +54,16 @@ function limitsOf(records: Records, machine: XmlNode, { end, limits }: ModeOfUni
 /** One mode of the machine, with its useful power at the pivot. */
 function modeOf(records: Records, machine: XmlNode, mode: ModeOfUnit) {
   const read = performanceOf(records, machine, mode), limits = limitsOf(records, machine, mode)
-  const compressor = compressorIn(records, machine, mode.end, 'Valeur_Declaree_Defaut' + mode.end, [4])
+  const compressor = compressorIn(records, machine, mode.end, 'Valeur_Declaree_Defaut' + mode.end)
   return read && limits && compressor && { power: read.power, performance: read.performance, block: { compressor, limits } }
 }
 
 function machineOf(reading: Reading, machine: XmlNode, { groupId, generationId, generatorId }: Names) {
   const { records, blockers } = reading, heating = modeOf(records, machine, modes.heating), cooling = modeOf(records, machine, modes.cooling)
   // The auxiliaries of a reversible machine are those of its heating mode (Annexe III §8.23.3.6.1).
-  const idleRatio = auxiliariesOf(reading, machine, '_Ch')
+  const idleRatio = auxiliariesOf(reading, machine, '_Ch'), fits = [fitsEmitters(reading, machine, '_Ch', [4]), fitsEmitters(reading, machine, '_Fr', [4])].every(Boolean)
   if (!heating || !cooling || !idleRatio || heating.block.compressor.kind !== cooling.block.compressor.kind) return void blockers.add('HEAT_PUMP_VALUES')
+  if (!fits) return undefined
   return { kind: 'AIR_OUTDOOR_RECYCLED_AIR_REVERSIBLE', groupId, generationId, generatorId, service: 'HEATING_AND_COOLING', category: 'REVERSIBLE',
     technology: 'OUTDOOR_AIR_TO_RECYCLED_AIR', indoorUnits: 'NON_DUCTED', outdoorUnit: 'NON_DUCTED', identicalMachines: 1, idleRatio,
     heating: { performance: { ...heating.performance, nominalHeatingPowerAt7W: heating.power }, ...heating.block },

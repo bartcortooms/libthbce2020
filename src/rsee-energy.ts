@@ -180,6 +180,12 @@ function flowOf(records: Records, circuit: XmlNode, homes: number, homeFlows?: r
   return homeFlows && residual ? undefined : { flowControl, pumpControl, residualFlowM3PerHour: residual / homes, ...(homeFlows ? { homeFlows } : {}) }
 }
 
+/** The mean temperature of the water that the radiators need at the design point (p. 597): the highest one of Eq. 983. */
+function neededC(records: Records, circuit: XmlNode | undefined) {
+  const drop = records.amount(circuit, 'Delta_Theta_Em_Dim_Ch'), returning = records.number(circuit, 'Gest_2nd_Ch') === 2, water = records.amount(circuit, returning ? 'Theta_Ret_Dim_Ch' : 'Theta_Dep_Dim_Ch')
+  return positive(drop) && positive(water) ? water + (returning ? drop : -drop) / 2 : undefined
+}
+
 /** `homes` is the number of homes that the record describes together. The circuit of one of them has its part of the pipes, the flow and the pump (AMB-192, AMB-199). */
 function circuitOf(reading: Reading, circuit: XmlNode, { id, groupId, generationId }: Names, homes = 1, homeFlows?: readonly number[]) {
   const { records, blockers } = reading, amount = (name: string) => records.amount(circuit, name)
@@ -196,8 +202,7 @@ function circuitOf(reading: Reading, circuit: XmlNode, { id, groupId, generation
     network: { kind: 'WHOLE_RADIATOR_NETWORK', heatedLengthM: heatedLengthM / homes, heatedLinearUWattsPerMK: heatedU, unheatedLengthM: unheatedLengthM / homes, unheatedLinearUWattsPerMK: unheatedU, declarationReference: file },
     intergroup: { kind: 'NO_PHYSICAL_BRANCH', heatedLengthM: 0, unheatedLengthM: 0, pumpPowerW: 0 }
   }
-  // Eq. 983: the highest mean temperature of the water at the design point.
-  const highest = 'designReturnC' in temperatureControl ? temperatureControl.designReturnC! + drop / 2 : departure! - drop / 2
+  const highest = neededC(records, circuit)!
   return { hydraulic, unheatedBufferFactor: space, generationControl: { kind: 'NETWORK_FOLLOWING', distributionMaximumC: highest, generatorMaximumC: highest } }
 }
 
@@ -324,7 +329,7 @@ function pumpOfHomes(reading: Reading, names: Names, hotWater: HotWater): Instal
   const plant = plantOf(reading)
   if (!plant) return undefined
   const emitter = emittersOf(reading, plant, names), circuit = circuitOf(reading, plant.circuit, names, plant.described, homeFlowsOf(plant.served)), heatPump = machineOf(reading, plant.machine, names)
-  const storage = tankOf(reading, plant, names, hotWater.system.tank), heatingBackup = backupOf(reading, plant, names), programme = programmeOf(reading, plant.generation)
+  const storage = tankOf(reading, plant, names, hotWater.system.tank), heatingBackup = backupOf(reading, plant, names), programme = programmeOf(reading, plant.generation, neededC(reading.records, plant.circuit))
   if (!emitter || !circuit || !heatPump || !storage || !programme) return undefined
   const component = {
     id: 'heat-pump', kind: 'SHARED_AIR_WATER_HEAT_PUMP',
@@ -345,7 +350,7 @@ function gasBoilerOf(reading: Reading, names: Names, { generation }: Boiler): In
     return void blockers.add('HEATING_EMITTERS')
   if (emitters.some(item => generationOf(records, item, [generation]) !== generation)) return void blockers.add('HEATING_SYSTEM')
   const emitter = emittersOf(reading, { radiators }, names), circuit = circuitOf(reading, pipesOf(records, radiators)!, names, homes / emitters.length)
-  const programme = programmeOf(reading, generation)
+  const programme = programmeOf(reading, generation, neededC(records, pipesOf(records, radiators)))
   if (!emitter || !circuit || !programme) return undefined
   return { programme, equipment: { heating: 'GAS_CONDENSING', domesticHotWater: 'INSTANTANEOUS_GAS_BOILER' }, services: { HEATING: 'boiler', DOMESTIC_HOT_WATER: 'boiler' },
     described: ['Gas boiler, radiators and their circuit, and hot water'],
@@ -360,7 +365,7 @@ function gasBoilerOf(reading: Reading, names: Names, { generation }: Boiler): In
 function sharedGasBoilerOf(reading: Reading, names: Names, shared: SharedBoiler, hotWater: HotWater): Installed | undefined {
   const { records, blockers, homes } = reading, emitters = records.list(records.group, 'Emetteur_Collection', 'Emetteur'), [radiators] = emitters
   if (!radiators || (emitters.length !== 1 && emitters.length !== homes) || !alike(emitters) || records.number(pipesOf(records, radiators), 'Type_2nd') !== 1) return void blockers.add('HEATING_EMITTERS')
-  const plant = sharedBoilerForYear(reading, names, shared, radiators, hotWater), programme = programmeOf(reading, shared.generation)
+  const plant = sharedBoilerForYear(reading, names, shared, radiators, hotWater), programme = programmeOf(reading, shared.generation, neededC(records, pipesOf(records, radiators)))
   const emitter = emittersOf(reading, { radiators }, names), circuit = plant && circuitOf(reading, pipesOf(records, radiators)!, { ...names, generationId: plant.generationId }, homes / emitters.length)
   if (!plant || !emitter || !circuit || !programme) return undefined
   return { programme, equipment: { heating: 'GAS_CONDENSING', domesticHotWater: 'GAS_BOILER_STORAGE' }, services: { HEATING: 'boiler', DOMESTIC_HOT_WATER: 'boiler' },
@@ -377,7 +382,7 @@ function pumpOfBuilding(reading: Reading, names: Names, shared: SharedPump, hotW
   if (!found) return undefined
   const { radiators, circuits } = found, electric = electricOf(reading, found.emitter, shared.generation)
   if (!electric) return void blockers.add('HEATING_SYSTEM')
-  const plant = sharedPumpForYear(reading, names, shared, radiators, hotWater), programme = programmeOf(reading, shared.generation), emitter = emittersOf(reading, { radiators, ...(electric === 'NONE' ? {} : { electric }) }, names)
+  const plant = sharedPumpForYear(reading, names, shared, radiators, hotWater), programme = programmeOf(reading, shared.generation, neededC(records, pipesOf(records, radiators))), emitter = emittersOf(reading, { radiators, ...(electric === 'NONE' ? {} : { electric }) }, names)
   const own = plant && { ...names, generationId: plant.generationId }, circuit = own && circuitOf(reading, pipesOf(records, radiators)!, own, homes / circuits.length)
   if (!plant || !own || !emitter || !circuit || !programme) return undefined
   const hydraulic = plant.pipes === 'NONE' ? circuit.hydraulic : { ...circuit.hydraulic, intergroup: plant.pipes }
@@ -437,7 +442,7 @@ function studyFrom(summer: SummerStudy, installed: Installed, permit: { date: st
   } as unknown as StudyDeclaration
 }
 
-const represented: readonly RseeSummerCode[] = ['HEATING_REPRESENTED', 'RADIATORS_REPRESENTED', 'HOT_WATER_REPRESENTED', 'COOLING_REPRESENTED']
+const represented: readonly RseeSummerCode[] = ['HEATING_REPRESENTED', 'RADIATORS_REPRESENTED', 'HOT_WATER_REPRESENTED', 'ELECTRIC_TANK_REPRESENTED', 'COOLING_REPRESENTED']
 
 /**
  * Import one single-family house, or houses or flats with the same equipment in one group, of a study file with its heating and hot water, to calculate its Cep.

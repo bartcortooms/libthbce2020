@@ -55,6 +55,8 @@ export const wording = {
   HEATING_CIRCUIT: 'A heating circuit with branches between groups, or with missing or contradicting values. Or homes with their own radiators for unequal parts of the floor, on a variable flow with a minimum: the mean home does not follow that (AMB-208).',
   AIR_CONDITIONED: 'Air conditioning other than by indoor units without ducts, which are the same everywhere and share no room with a heater. Or units whose values are missing or defaults.',
   HEATING_PROGRAMME: 'A programme for heating or cooling, or a generation control which is not recognised.',
+  WATER_TOO_COOL: 'The heat pump or boiler makes water of one constant temperature, and that is below what the radiators need at their design point. The text does not allow this (Annexe III Eq. 983, p. 665, with pp. 597 and 618).',
+  EMITTER_CLASS: 'The class of emitters which the file gives to the heat pump does not match the emitters that it heats or cools: 1 is for heavy floors, 2 for radiators, 3 for fan coils and the default for water, 4 for air (Annexe III Tableau 216, p. 809, AMB-178).',
   HEAT_PUMP_VALUES: 'Performances, limits, compressor or auxiliaries of the heat pump which are missing or in a form which is not carried.',
   WATER_HEATER_VALUES: 'Performance, limits, compressor, auxiliaries or air of the heat pump water heater which are missing or in a form which is not carried.',
   EXTRACTED_AIR_UNITS: 'A water heater on extracted air from a ventilation unit whose ducts differ in class or insulation. What the air loses on its way to the machine depends on both, and a mean does not follow it (AMB-189).',
@@ -173,12 +175,22 @@ export function limitsOf(records: Records, machine: XmlNode, mode: Mode) {
   return { selector, minimumOutdoorAirC: outdoor, [mode === '_Ch' ? 'maximumDepartureWaterC' : 'maximumDownstreamWaterC']: water }
 }
 
+/** The classes of emitters of Tableau 216. The start-up loss of the machine depends on them. */
+const emitterClasses: readonly number[] = [1, 2, 3, 4]
+/** Whether the machine has one of the classes that `fitting` lists for its emitters. A class that Tableau 216 does not know is for `compressorIn`. */
+export function fitsEmitters({ records, blockers }: Reading, machine: XmlNode, mode: '_Ch' | '_Fr', fitting: readonly number[]) {
+  const given = records.number(machine, 'Typo_Emetteur' + mode)
+  if (given === undefined || !emitterClasses.includes(given) || fitting.includes(given)) return true
+  blockers.add('EMITTER_CLASS')
+  return false
+}
+
 /** Annexe III §8.23.3.6.3: on and off, or continuous down to a lowest load. `declared` names the field which says that the file gives it. */
-export function compressorIn(records: Records, machine: XmlNode, mode: '_Ch' | '_Fr', declared: string, typologies: readonly number[]) {
+export function compressorIn(records: Records, machine: XmlNode, mode: '_Ch' | '_Fr', declared: string) {
   const emitterTypology = records.number(machine, 'Typo_Emetteur' + mode)
   const known = records.number(machine, declared), kind = records.number(machine, 'Fonctionnement_Compresseur' + mode)
   // 2 is the default (p. 1451). On and off has no value of its own, so nothing is missing then. For a compressor of variable speed the text does not say what holds.
-  if ((known !== 1 && (known !== 2 || kind !== 2)) || emitterTypology === undefined || !typologies.includes(emitterTypology)) return undefined
+  if ((known !== 1 && (known !== 2 || kind !== 2)) || emitterTypology === undefined || !emitterClasses.includes(emitterTypology)) return undefined
   const status = records.number(machine, 'Statut_Fonctionnement_Continu' + mode)
   if (kind === 2) return { kind: 'ON_OFF', emitterTypology }
   if (kind === 1 && status === 2) return { kind: 'VARIABLE', emitterTypology, continuous: { status: 'SOURCE_DEFAULT' } }
@@ -232,11 +244,16 @@ export function tankControlOf({ records, mapped, blockers }: Reading, tank: XmlN
   return { element, maximumTemperature: maximum + 273.15, relativeHeight, controller: { baseSensorZone: sensor, programming, hysteresis } }
 }
 
-/** Type_Pgrm_Ch of Annexe III Tableau 92, and Idraccord_Reseau_Gen of §8.4.2, for what heats the rooms. That of the water heaters has no effect (AMB-214). */
-export function programmeOf({ records, blockers }: Reading, generation: XmlNode) {
+/**
+ * Type_Pgrm_Ch of Annexe III Tableau 92, and Idraccord_Reseau_Gen of §8.4.2, for what heats the rooms. That of the water heaters has no effect (AMB-214).
+ * `needed` is the mean temperature of the water that the radiators ask for. A constant temperature is not calculated, and below the highest one that they need the text does not allow it (Eq. 983).
+ */
+export function programmeOf({ records, blockers }: Reading, generation: XmlNode, needed?: number) {
   const kind = ['FIXED_CLOCK', 'CLOCK_WITH_ROOM_CONTROL', 'OPTIMIZER'][(records.number(records.group, 'Type_Pgrm_Ch') ?? 0) - 1]
   const connection = ['ISOLATABLE', 'PERMANENT'][records.number(generation, 'Idraccord_Reseau_Gen') ?? 0]
-  if (!kind || !connection || records.number(generation, 'Type_Gestion_Chaud_Gen') !== 2) return void blockers.add('HEATING_PROGRAMME')
+  const control = records.number(generation, 'Type_Gestion_Chaud_Gen'), constant = control === 1 ? records.number(generation, 'Theta_Wm_Ch') : undefined
+  if (needed !== undefined && constant !== undefined && constant < needed) return void blockers.add('WATER_TOO_COOL')
+  if (!kind || !connection || control !== 2) return void blockers.add('HEATING_PROGRAMME')
   return { kind, connection }
 }
 
