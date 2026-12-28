@@ -756,7 +756,8 @@ function matchesInletHeight(heights: GroupInfiltrationGeometry['heights'] | unde
   if (!heights) return false;
   const cap = heights.deltaPermeaVerticale === 1 ? DEFECT_HEIGHT_CAP_VERTICAL_TRANSFER_M : DEFECT_HEIGHT_CAP_NO_VERTICAL_TRANSFER_M;
   const height = Math.min(zoneHeight, cap);
-  return heights.roof === height && heights.low === DEFECT_LOW_HEIGHT_FRACTION * height && heights.high === DEFECT_HIGH_HEIGHT_FRACTION * height;
+  // Under our hypothesis for homes the roof leak is at the top of the zone, also above the cap.
+  return (heights.roof === height || heights.roof === zoneHeight) && heights.low === DEFECT_LOW_HEIGHT_FRACTION * height && heights.high === DEFECT_HIGH_HEIGHT_FRACTION * height;
 }
 
 /**

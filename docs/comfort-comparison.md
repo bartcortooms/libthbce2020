@@ -52,16 +52,19 @@ A profile is `published`, `closest`, or `hypotheses:` with one or more words and
 | Bbio | `windows-all-year` | `WINDOWS_ALL_YEAR` | Yes |
 | Bbio | `bridge-sun` | `BRIDGE_HORIZONTAL_SUN` | Yes |
 | Bbio | `air-between-storeys` | `AIR_BETWEEN_STOREYS` | Yes |
+| Bbio | `roof-by-slope` | `ROOF_BY_SLOPE` | Yes |
 | DH | `opaque-sun` | `OPAQUE_WINTER_FACTOR` | Yes |
 | DH | `bridge-sun` | `BRIDGE_HORIZONTAL_SUN` | Yes |
 | DH | `vent-air` | `DOUBLE_FLOW_AIR_MASS`, `EXTRACT_AIR_DENSITY` | No |
 | DH | `tank-room` | `TANK_ROOM_20C` | No |
 | DH | `air-between-storeys` | `AIR_BETWEEN_STOREYS` | No |
+| DH | `roof-by-slope` | `ROOF_BY_SLOPE` | No |
 | DH | `windows` | `WINDOWS_AT_SETPOINT`, `WINDOWS_FOLLOW_NIGHT` | Yes |
 | DH | `fans` | `FANS_AT_SETPOINT` | Yes |
 | Cep | `cold-water-in-tank` | `TANK_REFILLED_COLD` | Yes |
 | Cep | `no-hall-light` | `NO_HALL_LIGHT` | Yes |
 | Cep | `air-between-storeys` | `AIR_BETWEEN_STOREYS` | Yes |
+| Cep | `roof-by-slope` | `ROOF_BY_SLOPE` | No |
 | Cep | `hot-water-time-per-machine` | `HOT_WATER_TIME_PER_MACHINE` | Yes |
 | Cep | `car-park-detection` | `CAR_PARK_DETECTED_ALL_DAY` | Yes |
 <!-- end -->
@@ -83,7 +86,8 @@ Every rule below is our own hypothesis. A rule changes nothing in a building wit
 | `DOUBLE_FLOW_AIR_MASS` | The pressure balance takes the supply and extract masses of the ventilation unit, for dry air referenced to 20 °C (§6.3, equations 429 and 451). | The pressure balance converts the volumes with densities that depend on humidity. §5.6, equations 131–133 and 154–157 | Fixed double-flow ventilation |
 | `EXTRACT_AIR_DENSITY` | The extracted volume is converted with the temperature factor of equation 132 alone, for dry air referenced to 19 °C. | The density of the extracted air also depends on its humidity. §5.6, equations 131–133 and 154–157 | Fixed single-flow extraction |
 | `TANK_ROOM_20C` | The room around the tank is at 20 °C, at startup and for the heat the tank loses (equation 1770). | The room is at 23 °C for equipment that heats water only. The library extends this convention to Th-D (AMB-062). §8.17.3.5.8 | A separate heat-pump water heater on outdoor air |
-| `AIR_BETWEEN_STOREYS` | Air can move between the storeys of a home from 3 m of zone height, so leaks and air inlets stand at a quarter and three quarters of the zone height, counted up to 15 m. | In homes no air moves between storeys. The heights are counted within the lowest 3 m of the zone. §5.6.3.1.4, equation 138 | Heated zones of 3 m or more |
+| `AIR_BETWEEN_STOREYS` | Air can move between the storeys of a home from 3 m of zone height, so leaks and air inlets stand at a quarter and three quarters of the zone height, counted up to 15 m, and the leak of the roof at its top. | In homes no air moves between storeys. The heights are counted within the lowest 3 m of the zone. §5.6.3.1.4, equation 138, and §5.6.3.3.1 | Heated zones of 3 m or more |
+| `ROOF_BY_SLOPE` | The pressure on the roof follows its slope: the mean slope of all roof surfaces of the zone, by area. It changes from 10° above the horizontal, and again from 30°. | Every roof counts as a flat one, whatever its slope. §5.6.3.1.3, table 23 and the note under it | Homes that air crosses under a roof with a mean slope of 10° or more |
 | `HOT_WATER_TIME_PER_MACHINE` | With several equal heat pumps on a tank, the time they take for hot water is multiplied by their number before the rest of the hour goes to the heating. Two machines that are busy for half an hour leave no time. | The heating gets the rest of the hour of each machine. §8.23.3, equation 1293 | Several equal heat pumps that heat the rooms and one tank |
 | `CAR_PARK_DETECTED_ALL_DAY` | Presence detection controls the light of a car park at every hour, as soon as hours are given for it. | It does so in the given hours only. In the others the light burns at full power. §10.4.3, equations 2351 to 2353 | Car parks with presence detection for a part of the day or of the week |
 | `WINDOWS_AT_SETPOINT` | The indoor temperatures at which windows open and shut stay those of the cooling setpoint, also after hot days. | They rise with the comfort limit, by what it is above the cooling setpoint. §5.13.3.1, equations 242 and 243, and §13.5.3.4, equation 2546 | Windows that open |

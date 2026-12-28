@@ -127,7 +127,7 @@ import {
 import { resolveSurventilationTraversant } from '../core/ventilation/surventilation-traversance.js';
 import {
   prepareInfiltrationGeometry,
-  type AirBetweenStoreys,
+  type AirBetweenStoreys, type RoofBySlope,
   solveGroupInfiltration,
   type GroupInfiltrationGeometry,
   type InfiltrationMechanicalTerms,
@@ -383,6 +383,10 @@ function daylightIlluminance(weather: WeatherHour, hour: number) {
 }
 
 /** The leaks of a comparison that lets air move between storeys. The published method has no such rule for homes. */
+function roofHypothesis(bbio: BbioComparisonProfile | undefined, comfort: DhComparisonProfile | undefined): RoofBySlope | undefined {
+  return usesBbioRule(bbio, 'ROOF_BY_SLOPE') || usesDhRule(comfort, 'ROOF_BY_SLOPE') ? 'OWN_HYPOTHESIS:ROOF_BY_SLOPE' : undefined;
+}
+
 function airHypothesis(bbio: BbioComparisonProfile | undefined, comfort: DhComparisonProfile | undefined): AirBetweenStoreys | undefined {
   return usesBbioRule(bbio, 'AIR_BETWEEN_STOREYS') || usesDhRule(comfort, 'AIR_BETWEEN_STOREYS') ? 'OWN_HYPOTHESIS:AIR_BETWEEN_STOREYS' : undefined;
 }
@@ -590,7 +594,7 @@ export class ModuleIntegrator {
           '(actual hZone, winterTraversant and the active pressureHeightBand); ceiling height cannot supply h_moy.');
       }
     }
-    this.infiltrationGeometryByGroup = prepareInfiltrationGeometry(building, 'average', airHypothesis(bbioProfile, comfortProfile));
+    this.infiltrationGeometryByGroup = prepareInfiltrationGeometry(building, 'average', airHypothesis(bbioProfile, comfortProfile), roofHypothesis(bbioProfile, comfortProfile));
     const permeabilityOwners = new Set(building.zones.flatMap(zone => zone.groups.map(group => group.id)));
     const unknownPermeabilityOwner = [...building.envelope.walls, ...building.envelope.windows, ...building.envelope.roofs]
       .some(component => !permeabilityOwners.has(component.groupId));

@@ -2394,7 +2394,9 @@ describe('What a study asks and what stops its figures', () => {
       ['Zone 1', 'Zone 2, Groupe 1', 'Zone 2, Groupe 2'],
       ['Zone 1', 'Zone 2, Group 1', 'Zone 2, Group 2']
     ])
-    expect(inBoth(() => reasonsFor(study, 'dh')[0].long)).toEqual([
+    // The groups of the only zone could be calculated: what this file lacks is another thing.
+    expect(reasonsFor(study, 'dh').map(({ long }) => long).join()).not.toMatch(/plusieurs groupes/)
+    expect(inBoth(() => reasonsFor(both, 'dh')[0].long)).toEqual([
       expect.stringMatching(/en plusieurs groupes/),
       expect.stringMatching(/as several groups/)
     ])

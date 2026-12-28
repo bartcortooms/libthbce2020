@@ -122,13 +122,24 @@ export const officialDifferences = {
   AIR_BETWEEN_STOREYS: {
     subject: 'Air between the storeys of a home',
     status: 'OWN_HYPOTHESIS',
-    changes: 'Air can move between the storeys of a home from 3 m of zone height, so leaks and air inlets stand at a quarter and three quarters of the zone height, counted up to 15 m.',
+    changes: 'Air can move between the storeys of a home from 3 m of zone height, so leaks and air inlets stand at a quarter and three quarters of the zone height, counted up to 15 m, and the leak of the roof at its top.',
     published: 'In homes no air moves between storeys. The heights are counted within the lowest 3 m of the zone.',
-    source: 'Annexe III §5.6.3.1.4, equation 138',
+    source: 'Annexe III §5.6.3.1.4, equation 138, and §5.6.3.3.1',
     appliesTo: 'Heated zones of 3 m or more',
     words: { bbio: 'air-between-storeys', dh: 'air-between-storeys', cep: 'air-between-storeys' }, closest: ['bbio', 'cep'], confidence: 'HIGH',
-    evidence: 'It explains nearly all of the difference in the heating of the Bbio. For Cep it is less certain: heating comes closer in most studies and moves away in a few. DH hardly changes with it.',
+    evidence: 'It explains nearly all of the difference in the heating of the Bbio. Above 15 m the text gives two heights for the leak of the roof (p. 152). The real one fits, in the three buildings that tall. For Cep it is less certain: heating comes closer in most studies and moves away in a few. DH hardly changes with it.',
     effect: 'None: it has one storey. In 47 real buildings our heating was 1 to 19 % too low'
+  },
+  ROOF_BY_SLOPE: {
+    subject: 'Wind on a sloped roof',
+    status: 'OWN_HYPOTHESIS',
+    changes: 'The pressure on the roof follows its slope: the mean slope of all roof surfaces of the zone, by area. It changes from 10° above the horizontal, and again from 30°.',
+    published: 'Every roof counts as a flat one, whatever its slope.',
+    source: 'Annexe III §5.6.3.1.3, table 23 and the note under it',
+    appliesTo: 'Homes that air crosses under a roof with a mean slope of 10° or more',
+    words: { bbio: 'roof-by-slope', dh: 'roof-by-slope', cep: 'roof-by-slope' }, closest: ['bbio'], confidence: 'MEDIUM',
+    evidence: 'It brings the heating of the buildings with such a roof to within 0.5 % of their files. Buildings with a flatter one fit the published rule. There are few with slopes well above 10°.',
+    effect: 'None: its roof is flat'
   },
   HOT_WATER_TIME_PER_MACHINE: {
     subject: 'Several equal heat pumps on one tank, Cep',
