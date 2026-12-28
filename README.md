@@ -76,6 +76,7 @@ Each guide works through one question with numbers you can reproduce. The guides
 | How much heat does a floor need before pipe losses? | [Room and emitter heat](docs/heating-need.md) |
 | Where does the purchased energy go? | [Th-C services and PV allocation](docs/energy.md) |
 | Which ceilings are available? | [Permit dates and editions](docs/editions.md) |
+| How can I calculate a hundred variants while somebody waits? | [A faster Bbio](docs/fast.md), experimental |
 | How should I interpret a warning? | [Runtime diagnostics](docs/runtime.md) |
 
 ## What it covers
@@ -174,7 +175,7 @@ Use `--th-bc FILE --th-d FILE` with uncorrected local CSVs for the declared site
 
 ### Develop
 
-Run `npm run check` for lint, TypeScript, unit tests and annual checks with one test worker. `npm run benchmark` measures the isolated thermal step. `npm run lab` builds both browser experiments. Run resource-intensive checks within a memory-limited process group on shared machines.
+Run `npm run check` for lint, TypeScript, unit tests and annual checks with one test worker. `npm run benchmark` measures the isolated thermal step. `npm run fast` builds the [fast Bbio](docs/fast.md), and only a change in its Rust needs it. `npm run lab` builds both browser experiments. Run resource-intensive checks within a memory-limited process group on shared machines.
 
 The [public API](src/index.ts) brings together the thermal model, study preparation, reports and hourly observations. See the [method notes](docs/method.md) for a worked heat balance.
 

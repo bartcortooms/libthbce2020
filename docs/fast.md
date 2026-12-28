@@ -1,0 +1,115 @@
+# A faster Bbio for many variants
+
+The library takes about half a second for the Bbio of a house. `libthbce2020/fast` takes 6 to 8 ms for the same house. That is fast enough for a slider that answers at once, or for a hundred variants of a wall. It is a second calculation, written in Rust and compiled to WebAssembly. **It is experimental, and the library stays the reference.**
+
+It only has the Bbio so far. DH, Cep, hours and explanations come from `simulate`.
+
+## Use it
+
+```js
+import { closestToOfficialResults, compile, exampleHouse, simulate, siteOf, teachingClimate } from 'libthbce2020'
+import { loadFast } from 'libthbce2020/fast'
+
+const fast = await loadFast()
+const house = exampleHouse('electric')
+const climate = teachingClimate(siteOf(house))
+const study = closestToOfficialResults(compile(house, climate))
+
+const answer = fast.bbio(study)
+if (answer.refused) {
+  console.log(answer.refused, answer.reason)
+  const report = await simulate(study, { indicators: ['bbio'] })
+  console.log(report.bbio)
+} else {
+  console.log(answer.bbio, answer.heatingNeeds, answer.coolingNeeds, answer.lightingNeeds)
+}
+```
+
+The library reads, checks and completes the study as always, which takes about 1 ms. Any compiled study will do: a house, a shell, a described shape, an import. `bbio` is in points and the three needs are in kWh/m², with the names of `report.bbio.detail.components`. The rules are those of the study: the published method, `closestToOfficialResults` or a profile of `withBbioProfile`.
+
+- **Keep one climate object** for all variants of a house. The first Bbio on a climate takes 30 to 50 ms, because it prepares the weather and the sun on each surface. The next ones use them again.
+- **Use a worker** in a browser for many variants. A compiled study cannot be sent to a worker, so compile it there.
+- **Show the reference in the end.** Calculate the variant that somebody chooses with `simulate`.
+
+An error that is thrown, and is not a refusal, is a mistake in the fast calculation. Use the library for that study, and call `loadFast` again before the next one.
+
+## Where the file is
+
+`loadFast()` takes `thbce.wasm` beside its own module. This works in Node.js from 22.3, in a browser without a bundler, and with a bundler that knows `new URL('./file', import.meta.url)`, such as Vite. Otherwise give the address or the bytes yourself. The package has the file as `libthbce2020/fast.wasm`:
+
+```js
+import address from 'libthbce2020/fast.wasm?url' // the form of Vite
+const fast = await loadFast(address)
+```
+
+The file has 487 kB, or 180 kB with gzip. The main entry of the library neither loads it nor grows by it. A page with a content security policy has to allow `'wasm-unsafe-eval'`.
+
+## What it refuses
+
+It refuses a study before it calculates anything, with a code that stays the same between versions. It never leaves something out in silence: a field of a declaration that nobody told it about is refused too.
+
+| Code | Why |
+| --- | --- |
+| `NOT_PREPARED` | The library has no Bbio ready for this study. `study.preflight.bbio` says why |
+| `NO_WEATHER` | The climate has no typical year (Th-BC) |
+| `RULE` | The profile has a rule that this calculation does not know |
+| `SEVERAL_ZONES` | The building has more than one zone or thermal group |
+| `NOT_A_HOUSE` | The use is not a house of one or two dwellings |
+| `SHARED_AIR` | Air is shared between groups or a hall |
+| `SOLARIZED_BUFFER` | A veranda or another sunlit unheated space is calculated hour by hour |
+| `BUFFER_WINDOW` | A window stands towards an unheated space with its own heat balance |
+| `POINT_BRIDGE` | There are point thermal bridges |
+| `VENETIAN_BLIND` | A window has a Venetian blind |
+| `SECOND_PROTECTION` | A window has a second protection, against glare |
+| `PRODUCT_WINDOW` | A window has light factors that belong to a product declaration |
+| `VEGETATED` | A wall or roof has plants on it |
+| `NEAR_MASKS` | A surface has several fins or overhangs on one edge, or of different sizes |
+| `SITE_WIND` | The site is not an average one for the wind |
+| `NO_LEAK` | The envelope lets no air through at all |
+| `START` | The first hour is not a fixed state |
+| `SETPOINT` | The setpoints are not those of the conventional Bbio |
+| `SHUTTER` | A shutter has a control that it does not know |
+| `UNKNOWN_FIELD` | The study has a field that it was never told about |
+| `INCOMPLETE` | A number that it needs is missing |
+
+## How close it is
+
+The two are compared in two ways.
+
+1. **Hour by hour, from the same temperatures.** Each hour of the fast calculation starts from the temperatures that the library had. Then the figures of the year agree to 1e-9 and each hour to 1e-7 of its size. This shows that both have the same rules.
+2. **Each by itself.** Most houses still agree to 1e-9. In a few, the two drift apart. A window opens or stays shut on a rounding difference, and the next hours follow from that. The library is just as sensitive to a change that small. The largest difference in 330 random houses was 0.044 points of Bbio. The tests allow 0.1.
+
+[tests/fast.test.js](../tests/fast.test.js) does both for the example houses and one random house in each climate zone, with both sets of rules, and for each rule of `closest` alone. For more houses:
+
+```sh
+npm run fast:compare -- 0 330   # the first number and how many; about ten minutes
+npm run fast:speed              # sixty variants of one house
+```
+
+## When the calculation of the library changes
+
+The library changes first, with its own tests and reasons. Then the fast tests say what is left to do. They compare the two directly, so a change in only one of them fails.
+
+| What you changed | What fails | Where to change it |
+| --- | --- | --- |
+| A formula of the Bbio hour | A house `agrees with the library`: the message has the first hour and quantity that differ | The file of `fast/engine/src` for that component: `room.rs`, `air.rs`, `openings.rs`, `shutters.rs`, `seasons.rs`, `lighting.rs`. Each names its components of the [specification](../spec/README.md) and pages |
+| A value that the library prepares for the year (areas, U-values, solar factors) | Mostly nothing: the bridge calls the same function | `src/fast-inputs.ts`, if that function moved or has a new name |
+| A new field in a declaration | `UNKNOWN_FIELD` for a house that uses it | `fast/bridge/layout.js`: add it to `fields` if it does not count for the Bbio. Otherwise hand it over there and read it in `fast/engine/src/flat.rs`, and raise `VERSION` in both |
+| A rule in the register of [official results](official-results.md) | `knows every rule of the register` | `fast/bridge/rules.js`: `supported`, with a field of the same id in `fast/engine/src/rules.rs`, or `unsupported` with a reason |
+| A timetable or setpoint | Every house | `fast/engine/src/timetables.json` |
+
+If a change is too much work for now, refuse the houses that it touches with a code. Do not loosen a tolerance.
+
+After a change in `fast/engine`, run `npm run fast`. It needs the version of Rust in [rust-toolchain.toml](../fast/engine/rust-toolchain.toml), with its target `wasm32-unknown-unknown`, and writes `fast/thbce.wasm` and `fast/thbce.json`. Commit both. The second file has a hash of the sources, so a test fails when somebody forgets this. The workflow also builds the file again and compares every byte. Nobody needs Rust to use the package or to change the rest of the library.
+
+The engine has tests of its own (`cargo test --release` in `fast/engine`). They compare it with the test cases and the invented years of the specification.
+
+## Its parts
+
+| Path | What it holds |
+| --- | --- |
+| `fast/index.js`, `fast/index.d.ts` | The public entry |
+| `fast/bridge/` | From a prepared study to a list of numbers, or a refusal |
+| `fast/engine/` | The calculation in Rust, without dependencies. It also has DH and Cep, which nothing here uses yet |
+| `src/fast-inputs.ts` | The functions of the library that the bridge uses. They are not public |
+| `tools/fast.js` | Builds and checks the file |
