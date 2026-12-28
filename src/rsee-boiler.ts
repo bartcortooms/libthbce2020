@@ -7,10 +7,10 @@ const file = 'RSEE thermal input'
 /** Valeur_Certifiee_Defaut_R_pn and _R_Pint. */
 const efficiencyStatuses = ['SOURCE_DEFAULT', 'DECLARED', 'JUSTIFIED', 'CERTIFIED']
 /** Higher over lower heating value of natural gas (Annexe III Tableau 116). */
-const higherOverLower = 1.11
+const ofGas = 1.11
 
 /** The efficiency in percent of the lower heating value, as the higher one that §8.19 calculates with (Eqs. 1072 and 1073). */
-function efficiencyOf(records: Records, boiler: XmlNode, status: string, value: string) {
+function efficiencyOf(records: Records, boiler: XmlNode, status: string, value: string, higherOverLower: number) {
   const kind = efficiencyStatuses[records.number(boiler, status) ?? -1], written = records.amount(boiler, value)
   if (kind === 'SOURCE_DEFAULT') return { status: kind, source: file }
   const percent = positive(written) ? written / higherOverLower : undefined
@@ -41,11 +41,11 @@ export function boilerOf(records: Records, generations: readonly XmlNode[], home
 }
 
 /** What the file says of the machine, or undefined when a value is missing or not carried. */
-export function boilerValues(records: Records, { generation, record }: Boiler) {
+export function boilerValues(records: Records, { generation, record }: Boiler, higherOverLower = ofGas) {
   const nominal = records.amount(record, 'Pn_gen'), intermediate = records.amount(record, 'Pint'), waterC = records.number(generation, 'Theta_Wm_Ecs')
   const values = {
-    nominalEfficiency: efficiencyOf(records, record, 'Valeur_Certifiee_Defaut_R_pn', 'R_pn'),
-    intermediateEfficiency: efficiencyOf(records, record, 'Valeur_Certifiee_Defaut_R_Pint', 'R_Pint'),
+    nominalEfficiency: efficiencyOf(records, record, 'Valeur_Certifiee_Defaut_R_pn', 'R_pn', higherOverLower),
+    intermediateEfficiency: efficiencyOf(records, record, 'Valeur_Certifiee_Defaut_R_Pint', 'R_Pint', higherOverLower),
     standbyLoss: powerOf(records, record, 'Valeur_Mesuree_Defaut_Q_po_30', 'Q_po_30'),
     standbyAuxiliary: powerOf(records, record, 'Valeur_Mesuree_Defaut_Q_aux_nom', 'Q_veille'),
     // The file has no auxiliary power at part load. Eq. 1077 gives it.

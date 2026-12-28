@@ -1,0 +1,77 @@
+// AMB-280: a block of flats on wood boilers, by hand (Annexe III §8.19, type 400, and Table 333).
+import { beforeAll, describe, expect, it } from 'vitest'
+import { compile, compileDeclaration, declaration, exampleCombi, simulate, simulateZones, siteOf, teachingClimate } from 'libthbce2020'
+import { flatsOf, onWood, zonesOnOneBoiler } from './flats-fixture.js'
+import { tankByHand } from './tank-by-hand.js'
+
+const near = (found, wanted, name, precision = 1e-8) => expect(Math.abs(found - wanted), name).toBeLessThanOrEqual(precision * Math.max(1, Math.abs(wanted)))
+const climate = teachingClimate(siteOf(exampleCombi())), homes = 4
+const tank = { tankId: 'tank', count: 1, volume: 500, maximumTemperature: 363.15, standingLossStatus: 'CERTIFIED', standingLossCoefficient: 2.4,
+  chargeExchanger: { kind: 'SOURCE_CONVENTIONAL_6V', relativeHeight: 0 }, controller: { baseSensorZone: 3, programming: 'PERMANENT', hysteresis: { status: 'ENTERED', kelvin: 4 } } }
+const house = () => declaration(compile(exampleCombi(), climate))
+const flats = (change = () => {}) => compileDeclaration(onWood(flatsOf(house(), homes), component => {
+  component.installation.homes = homes
+  change(component)
+}), climate)
+
+describe('four flats with a tank behind two wood boilers', () => {
+  let report
+  beforeAll(async () => {
+    report = await simulate(flats(({ installation }) => {
+      delete installation.ecsOperatingWaterC
+      delete installation.ecsOperatingWaterSource
+      installation.tank = tank
+    }), { hours: 'all' })
+    expect([report.dh.status, report.cep.status, report.cepNr.status]).toEqual(['computed', 'computed', 'computed'])
+  }, 60000)
+
+  // Two boilers of 20 and 6 kW at 84 and 82 %, whatever the water. Table 116: the fuel on its lower heating value is (heat + losses) / 1.08.
+  const lossAt = kW => 1000 * kW * (100 / (kW === 20 ? 84 : 82) - 1)
+  // Eq. 1080: 190 W at 30 K. The boiler holds 70 °C while the tank asks less, in air of 23 °C in summer.
+  const atRest = 190 * ((70 - 23) / 30) ** 1.25
+
+  it('burns the wood of every summer hour that the method asks', () => {
+    let counted = 0
+    for (const { i, hour, request, coilC } of tankByHand({ hours: report.hours.energy, coldC: i => climate.hour('Th-BC', i).coldWaterC, tank, homes })) {
+      expect(hour.storage.kind).toBe('WOOD_BOILER')
+      if (hour.heatingAuthorized || request <= 0) continue
+      const given = request / 2, waterC = coilC + request / (6 * tank.volume)
+      if (given > 6000 || waterC > 70) continue
+      // Below the intermediate power it works for a part of the hour and rests for the other (Eqs. 1101 to 1109).
+      const loss = atRest + given / 6000 * (lossAt(6) - atRest)
+      near(homes * hour.woodWh.ecs, 2 * (given + loss) / 1.08, `hot water in hour ${i}`)
+      near(homes * hour.woodWh.heating, 0, `rooms in hour ${i}`)
+      counted++
+    }
+    expect(counted).toBeGreaterThan(1000)
+  })
+
+  it('counts wood once in Cep and not in Cep,nr', () => {
+    const { annual } = report.finalEnergy.detail, area = report.cep.detail.referenceSurface.value * 1000, wood = report.hours.energy.reduce((sum, { woodWh }) => sum + woodWh.heating + woodWh.ecs, 0)
+    expect(annual).not.toHaveProperty('sharedGas')
+    expect(wood).toBeGreaterThan(0)
+    near(report.cep.value - report.cepNr.value, wood / area, 'the wood')
+    near(report.cepNr.value, 2.3 * (annual.electricity.totalImported / area + report.cep.detail.coolingForfait.finalKwhPerM2), 'the electricity')
+  })
+})
+
+describe('the declaration', () => {
+  const refused = async (change, words) => {
+    const { cep } = await simulate(flats(change))
+    expect(cep.status).not.toBe('computed')
+    expect(JSON.stringify(cep)).toContain(words)
+  }
+  it('needs the fuel for a default efficiency', () => refused(({ installation }) => { installation.generator.nominalEfficiency = { status: 'SOURCE_DEFAULT', source: 'test' } }, 'fuel'), 60000)
+  it('needs the way of loading for a default electric power', () => refused(({ installation }) => { installation.generator.nominalAuxiliary = { status: 'SOURCE_DEFAULT', source: 'test' } }, 'loading'), 60000)
+})
+
+describe('two zones on the same wood boilers', () => {
+  it('have the same as one zone with all the flats', async () => {
+    const zones = zonesOnOneBoiler(house(), { counts: [1, 3] }).map(study => compileDeclaration(onWood(study), climate))
+    const both = await simulateZones(zones), one = await simulate(flats())
+    for (const key of ['cep', 'finalEnergy']) {
+      const mean = (both.zones[0][key].value + 3 * both.zones[1][key].value) / 4
+      expect(Math.abs(mean - one[key].value) / one[key].value, key).toBeLessThan(0.05)
+    }
+  }, 120000)
+})

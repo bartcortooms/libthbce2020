@@ -1056,7 +1056,7 @@ function* residentialDhYear<S extends DhExtractionStartupState, V extends { pres
     const installed = input.installedCooling;
     if (!('generator' in installed)) throw new Error('installedCooling.generator requires the full independent mono-service cooler beside the shared heat pump.');
     const system = input.sharedHp;
-    const backups = [system.storage.productionType === 1 ? system.storage.backup.generatorId : undefined, system.heatingBackup?.generatorId];
+    const backups = [system.storage.productionType !== 0 ? system.storage.backup.generatorId : undefined, system.heatingBackup?.generatorId];
     if (installed.generator.generatorId === system.heatPump.generatorId || installed.generator.generationId === system.heatPump.generationId ||
         backups.includes(installed.generator.generatorId)) {
       throw new Error('installedCooling.generator must own a generator and generation distinct from the shared heat pump and its Joule backups.');
@@ -1081,7 +1081,7 @@ function* residentialDhYear<S extends DhExtractionStartupState, V extends { pres
       throw new Error('Reversible shared cooling is admitted with its floor only; radiators (REQ-096) serve the double-service house.');
     }
   }
-  if (shared && input.installedCooling !== undefined && !independentSharedCooling && 'sharedHp' in input && input.sharedHp.storage.productionType === 1) {
+  if (shared && input.installedCooling !== undefined && !independentSharedCooling && 'sharedHp' in input && input.sharedHp.storage.productionType !== 0) {
     throw new Error('REQ-094 integrated tank backup is admitted on the double-service route only.');
   }
   // REQ-093: Joule heating backup requires a double-service heat pump.

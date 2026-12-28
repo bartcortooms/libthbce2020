@@ -140,7 +140,8 @@ export function curvesOf({ bbio, comfort, energy }: Pick<HourlyResults, 'bbio' |
     // A carrier or a use that this house never has leaves no empty curve behind.
     for (const [name, values] of Object.entries(flows) as [keyof EnergyCurves, Series][])
       if (/\./.test(name) && !values.some(value => Math.abs(value) > 1e-6)) delete flows[name as 'tank']
-    if (first.storage) flows.tank = e(r => r.storage!.zoneTemperaturesC[3])
+    // The top of the tank from which the hot water leaves, that is the second one if there are two.
+    if (first.storage) flows.tank = e(r => (r.storage!.secondTankTemperaturesC ?? r.storage!.zoneTemperaturesC)[3])
     // What the collectors of a solar water heater bring into its tank.
     if (first.storage?.kind === 'SOLAR') flows.sunHeat = e(r => r.storage!.baseChargeWh ?? 0)
     // What the compressor takes out of the ground, whatever a cooled floor gives back to it.

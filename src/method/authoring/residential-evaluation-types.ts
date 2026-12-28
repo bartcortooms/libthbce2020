@@ -58,9 +58,9 @@ export type ResidentialBuildingDeclaration = Omit<Building, 'zones' | 'heatedFlo
 type DistributiveOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never;
 export interface ResidentialEquipment {
   /** `HEAT_PUMP` is the REQ-083/084 heating-only non-ducted air/air heat pump with a separate hot-water system. */
-  heating: 'MANUAL_LOG_PRINCIPAL_ELECTRIC' | 'PELLET_COMPLEMENTARY_ELECTRIC' | 'GAS_CONDENSING' | 'GAS_BOILER' | 'HEAT_NETWORK' | 'AIR_WATER_HEATING' | 'DIRECT_JOULE' | 'HEAT_PUMP' | 'HEAT_PUMP_DOUBLE_SERVICE' | 'HEAT_PUMP_TRIPLE_SERVICE' | 'OTHER';
+  heating: 'MANUAL_LOG_PRINCIPAL_ELECTRIC' | 'PELLET_COMPLEMENTARY_ELECTRIC' | 'GAS_CONDENSING' | 'GAS_BOILER' | 'WOOD_BOILER' | 'HEAT_NETWORK' | 'AIR_WATER_HEATING' | 'DIRECT_JOULE' | 'HEAT_PUMP' | 'HEAT_PUMP_DOUBLE_SERVICE' | 'HEAT_PUMP_TRIPLE_SERVICE' | 'OTHER';
   ventilation: 'FIXED_SINGLE_FLOW' | 'FIXED_DOUBLE_FLOW' | 'FIXED_SUPPLY_FLOW' | 'HYGRO_SINGLE_FLOW' | 'OTHER';
-  domesticHotWater: 'INSTANTANEOUS_GAS_WATER_HEATER' | 'INSTANTANEOUS_GAS_BOILER' | 'GAS_BOILER_STORAGE' | 'INSTANTANEOUS_HEAT_NETWORK' | 'HEAT_NETWORK_STORAGE' | 'INSTANTANEOUS_JOULE' | 'DIRECT_JOULE_STORAGE' | 'SOLAR_STORAGE' | 'HEAT_PUMP_STORAGE' | 'HEAT_PUMP_DOUBLE_SERVICE' | 'HEAT_PUMP_TRIPLE_SERVICE' | 'OTHER';
+  domesticHotWater: 'INSTANTANEOUS_GAS_WATER_HEATER' | 'INSTANTANEOUS_GAS_BOILER' | 'GAS_BOILER_STORAGE' | 'INSTANTANEOUS_WOOD_BOILER' | 'WOOD_BOILER_STORAGE' | 'INSTANTANEOUS_HEAT_NETWORK' | 'HEAT_NETWORK_STORAGE' | 'INSTANTANEOUS_JOULE' | 'DIRECT_JOULE_STORAGE' | 'SOLAR_STORAGE' | 'HEAT_PUMP_STORAGE' | 'HEAT_PUMP_DOUBLE_SERVICE' | 'HEAT_PUMP_TRIPLE_SERVICE' | 'OTHER';
   /**
    * `REVERSIBLE_AIR_TO_AIR_HP_COOLING` (REQ-090) is the `HEAT_PUMP` machine declared reversible
    * (Sys_Thermo_Rev = 2) and cooling the whole house through its non-ducted indoor units.
@@ -305,7 +305,7 @@ export interface ResidentialDhValue {
   installedManualLogHeating?: { installation: ManualLogComplementaryHeatingInstallation; topology: 'MANUAL_LOG_STOVE_PRINCIPAL_ELECTRIC_SEPARATE_STORAGE_ECS'; thDRole: 'FINITE_SEASONAL_THREE_OWNERS_WITH_OWNED_STATE' | 'FINITE_SEASONAL_FOUR_OWNERS_WITH_OWNED_STATE' };
   installedPelletHeating?: { installation: PelletComplementaryHeatingInstallation; topology: import('../simulation/pellet-complementary-heating.js').PelletComplementaryTopology; thDRole: 'FINITE_SEASONAL_THREE_OWNERS_WITH_OWNED_STATE' | 'FINITE_SEASONAL_FOUR_OWNERS_WITH_OWNED_STATE' };
   installedStandaloneGasHotWater?: { installation: StandaloneGasHotWaterInstallation; heatingGenerator: DirectJouleGenerator; topology: 'DIRECT_JOULE_WITH_STANDALONE_INSTANTANEOUS_GAS_ECS'; thDRole: 'FINITE_SEASONAL_DEDICATED_GAS_ECS_WITH_OWNED_STATE' };
-  installedSharedGasHeating?: { installation: SharedGasRadiatorHeatingInstallation; topology: 'SHARED_NATURAL_GAS_CONDENSING_RADIATORS_INSTANTANEOUS_ECS' | 'HEAT_NETWORK_SUBSTATION_RADIATORS_AND_ECS'; thDRole: 'FINITE_SEASONAL_SHARED_BOILER_WITH_OWNED_SERVICES' };
+  installedSharedGasHeating?: { installation: SharedGasRadiatorHeatingInstallation; topology: 'SHARED_NATURAL_GAS_CONDENSING_RADIATORS_INSTANTANEOUS_ECS' | 'WOOD_BOILER_RADIATORS_AND_ECS' | 'HEAT_NETWORK_SUBSTATION_RADIATORS_AND_ECS'; thDRole: 'FINITE_SEASONAL_SHARED_BOILER_WITH_OWNED_SERVICES' };
   installedGasHeating?: { installation: GasRadiatorHeatingInstallation;
     topology: 'NATURAL_GAS_CONDENSING_RADIATORS_INSTANTANEOUS_ELECTRIC_ECS' | 'NATURAL_GAS_CONDENSING_RADIATORS_SEPARATE_ELECTRIC_STORAGE_ECS' | 'NATURAL_GAS_CONDENSING_RADIATORS_SEPARATE_THERMODYNAMIC_ECS'; thDRole: 'FINITE_SEASONAL_BOILER_WITH_OWNED_STATE' };
   heatingEmitterTypologyProvenance?: DhResult['heatingEmitterTypologyProvenance'];

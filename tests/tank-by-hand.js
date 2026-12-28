@@ -54,3 +54,37 @@ export function* tankByHand ({ hours, coldC, tank, homes, tanks = 1, within = 1e
     yield { i, hour, asked, left, request, coilC, loss: ua * (average(start) - airC), water, second }
   }
 }
+
+/**
+ * Two tanks one behind the other (Annexe III §9.14, type 2), hour by hour: the water leaves the second at the top, that of the first takes its place, and cold water fills the first.
+ * The first is warmed as in `tankByHand`. The second heater warms the whole second tank, by a sensor in its fourth zone and a hysteresis of 2 K.
+ */
+export function* twoTanksByHand ({ hours, coldC, tank, second, homes }) {
+  const zones = [tank.volume, second.volume].map(litres => 1.163 * litres / 4), ua = [tank, second].map(({ standingLossCoefficient }) => standingLossCoefficient)
+  // Eqs. 1949 and 1950.
+  const smallest = Math.min(tank.volume, second.volume) / 4, passes = Math.floor((tank.volume + second.volume) / smallest)
+  let water = [[50, 50, 50, 50], [50, 50, 50, 50]], older = 50, olderTop = 50, lossBefore, left = 0
+  for (const [i, hour] of hours.entries()) {
+    const airC = hour.heatingAuthorized ? 20 : 23, cold = coldC(i), start = water, loss = water.map((zone, n) => zone.map(t => ua[n] / 4 * (t - airC)))
+    lossBefore ??= loss[0][2]
+    const asked = homes * hour.services.ecs.freshWh + left
+    let count = 0
+    left = asked
+    while (count < passes && left > 0 && water[1][3] > 53) {
+      const litres = Math.min(left / (1.163 * (water[1][3] - cold)), smallest), [first, last] = water
+      left = Math.max(0, left - litres * 1.163 * (last[3] - cold))
+      water = [[first, cold, zones[0]], [last, first[3], zones[1]]].map(([from, enters, zone]) => mix(from.map((t, z) => t + litres * 1.163 / zone * ((z ? from[z - 1] : enters) - t))))
+      if (left < 1e-7) left = 0
+      count++
+    }
+    const drawn = water, missing = n => drawn[n].reduce((sum, t, z) => sum + zones[n] * (55 - t) + loss[n][z], 0)
+    const first = starts(asked > left, start[0][2], older, 4) && start[0][2] < 55 + lossBefore / zones[0] ? Math.max(0, missing(0)) : 0
+    const last = starts(asked > left, start[1][3], olderTop, 2) ? Math.max(0, missing(1)) : 0
+    const given = [homes * hour.storage.baseChargeWh, homes * hour.storage.backupChargeWh]
+    water = drawn.map((tankWater, n) => mix(tankWater.map((t, z) => t + ((z ? 0 : given[n]) - loss[n][z]) / zones[n])).map(t => Math.abs(t - 55) < 1e-7 ? 55 : t))
+    older = start[0][2]
+    olderTop = start[1][3]
+    lossBefore = loss[0][2]
+    yield { i, hour, first, last, water, count, loss: loss.flat().reduce((sum, one) => sum + one, 0) }
+  }
+}

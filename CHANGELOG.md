@@ -2,6 +2,13 @@
 
 Each version says what it changes in **calculated results** and in **declarations and the interface**. [Releases](docs/releases.md) explains when the version changes. The newest version comes first, and a version is released when its [tag](https://github.com/bartcortooms/libthbce2020/tags) exists.
 
+## 0.14.0
+
+### Calculated results
+
+- **Flats on wood boilers** get their Cep and Cep,nr. Wood boilers outside the heated volume can take the place of the shared gas boilers, with the same tank, pipes and loop, for one or two zones or several buildings. An import reads them from a study file. If the file does not give their loss at rest, the default of the text applies. It is large and its meaning is in doubt: in the one study that uses it, Cep is far above the official results, and the report on the import says so (`WOOD_BOILER_DEFAULT_LOSS`). No result that existed changes. ([how to declare them](docs/collective.md#on-wood-boilers), AMB-280 and AMB-281)
+- **Flats on heat pumps with a gas boiler that has a tank of its own** get their Cep and Cep,nr. The hot water runs through the tank of the heat pumps and then through that of the boiler. The declaration, `importRseeEnergy`, `importRseeZones` and `importRseeBuildings` take it. No result that existed changes. (AMB-282 and AMB-283)
+
 ## 0.13.0
 
 ### Calculated results

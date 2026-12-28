@@ -22,18 +22,19 @@ export function generationsOf({ installation }: StudyDeclaration): ReadonlyMap<s
 }
 
 const BOILER = 'NATURAL_GAS_CONDENSING_COMBI_BOILER'
+const WOOD = 'WOOD_BOILER'
 const SUBSTATION = 'HEAT_NETWORK_SUBSTATION'
 const PUMP = 'SHARED_AIR_WATER_HEAT_PUMP'
 type Component = StudyDeclaration['installation']['components'][number]
-type Boiler = Extract<Component, { kind: typeof BOILER | typeof SUBSTATION }>
+type Boiler = Extract<Component, { kind: typeof BOILER | typeof WOOD | typeof SUBSTATION }>
 type Pump = Extract<Component, { kind: typeof PUMP }>
 /** What can heat the rooms and the water of several zones or groups. */
 type Plant = Boiler | Pump
 const isPump = (plant: Plant): plant is Pump => plant.kind === PUMP
 /** Whether a component of this kind can be a common plant. */
-export const isPlantKind = (kind: string | undefined) => kind === BOILER || kind === SUBSTATION || kind === PUMP
+export const isPlantKind = (kind: string | undefined) => kind === BOILER || kind === WOOD || kind === SUBSTATION || kind === PUMP
 const isPlant = (component: Component): component is Plant => isPlantKind(component.kind)
-const NAMES = { [BOILER]: 'boiler', [SUBSTATION]: 'substation', [PUMP]: 'heat pump' } as const
+const NAMES = { [BOILER]: 'boiler', [WOOD]: 'boiler', [SUBSTATION]: 'substation', [PUMP]: 'heat pump' } as const
 const plantOf = ({ installation }: StudyDeclaration) => installation.components.findIndex(isPlant)
 const generationOf = (plant: Plant) => isPump(plant) ? plant.system.heatPump.generationId : plant.installation.generator.generationId
 
