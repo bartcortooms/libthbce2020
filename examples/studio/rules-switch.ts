@@ -1,4 +1,5 @@
 // The choice between the two calculations, under the three figures that follow it. What it changes in this house opens over the page.
+// On a phone it stands under the picture, which has the first screen.
 import { useState } from 'preact/hooks'
 import { h, part, show } from './live.ts'
 import { el } from './dom.ts'
@@ -6,6 +7,7 @@ import { L } from './i18n.ts'
 import { segment } from './picture-words.ts'
 import { figureOf, otherAssumption, rulesFor } from './other-assumption.ts'
 import { rules } from './rules.ts'
+import { phone } from './screen.ts'
 import { partShown } from './study-parts.ts'
 import { setRules, shown, state } from './store.ts'
 import { prepare } from './compile.ts'
@@ -52,6 +54,8 @@ const Why = () => {
   )
 }
 export function renderRules() {
+  const over = el(phone() ? 'image' : 'tabs')
+  if (over.nextElementSibling !== el('rules')) over.after(el('rules'))
   const now = rules(),
     to = (value: typeof now) => () => setRules(value)
   show(

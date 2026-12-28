@@ -68,6 +68,7 @@ Dotted terms open a short definition in place. **Glossaire · Glossary** in the 
 In real studies the official calculation seems to depart from the published text on a few rules. Most visitors want to know what their house will score, so the page opens **close to official**: with [the rules that official results seem to follow](official-results.md), as far as we know them. **By the text** follows Annexe III as it was published.
 
 - One choice holds for all: the figures, the pictures, the year, the calculation behind them, every setting and variant, and our own figure beside that of an opened study. The figures and ceilings printed in a study never move with it.
+- On a phone the choice stands under the picture, which keeps the first screen.
 - **Ce qui change · What changes** gives the figure on screen by both, and names the rules that apply to this building, each with what the text says. The other figure is calculated when that part is opened. It does not say how much each rule does.
 - Both are our own calculations, and the page says so there. The accounts say it too where values follow a rule that is not in the text.
 - The browser remembers the choice. A saved file or a link does not hold it, so another reader can see other figures for the same house. A file or link from before this choice existed shows the figures it had with **By the text**.

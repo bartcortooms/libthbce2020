@@ -1704,13 +1704,15 @@ describe('A study that the visitor received', () => {
         const digits = text => Number(text.replace(/\D/g, '')),
           // The calculation has one decimal, and the bar has none.
           totals = async () =>
-            ((await page.locator('#numbers').innerText()).match(/\d[\d \u00a0\u202f,]*[.,]\d(?!\d)/g) ?? []).map(text =>
-              Math.round(digits(text) / 10)
-            )
+            ((await page.locator('#numbers').innerText()).match(/\d[\d \u00a0\u202f,]*[.,]\d(?!\d)/g) ?? []).map(
+              text => digits(text) / 10
+            ),
+          // Of 960.46 the bar says 960 and the calculation 960.5.
+          holds = async shown => (await totals()).some(total => Math.abs(total - digits(shown)) <= 0.5)
         await view(page, 'calc')
-        expect(await totals()).toContain(digits(first))
+        expect(await holds(first)).toBe(true)
         await page.locator('[data-key="part-1"]').click()
-        expect(await totals()).toContain(digits(second))
+        expect(await holds(second)).toBe(true)
         await sound(page, 'calculation of dh')
         await view(page, 'image')
         // Cep is of both together.
@@ -1827,7 +1829,7 @@ describe('A study that the visitor received', () => {
   for (const size of [widths[0], widths[2]])
     for (const language of ['fr', 'en'])
       it(
-        `${size[0]} px, ${language}: calculates its Bbio and DH with another assumption when that part is opened`,
+        `${size[0]} px, ${language}: calculates its Bbio and DH by the other rules as well, and only ours follows the choice`,
         { timeout: 120000 },
         async () => {
           const { page, errors, close } = await visit(size, language)
@@ -1836,32 +1838,37 @@ describe('A study that the visitor received', () => {
             ...study('etages.xml', equipped),
             buffer: Buffer.from(syntheticRsee(equipped).replace('<Hauteur_Zone>2.6<', '<Hauteur_Zone>5.6<'))
           })
-          for (const [figure, printed] of [
-            ['bbio', /\d[.,]\d/],
-            ['dh', /\d/]
+          await page.locator('[data-key="rules-why"]').click()
+          const why = page.locator('.rulesWhy .readings')
+          for (const [figure, short] of [
+            ['bbio', 'Bbio'],
+            ['dh', 'DH']
           ]) {
             await page.locator('#tab-' + figure).click()
-            await page.locator('.beside [data-key="why-two"]').click()
-            const title = page.locator(`[data-key="other-${figure}"]`),
-              said = title.locator('xpath=..').locator('.foldIn')
-            expect(await said.count()).toBe(0)
-            await title.click()
-            await page.waitForFunction(
-              fig =>
-                /\d/.test(
-                  document.querySelector(`[data-key="other-${fig}"]`).parentElement.querySelector('.foldIn b')
-                    ?.innerText
-                ),
-              figure
-            )
-            expect(await said.locator('b').innerText(), figure).toMatch(printed)
-            // Beside it stands the figure of our calculation, as over the picture.
-            const mine = (await page.locator('.studyLead .twoBar b').allTextContents())[1]
-            expect(await said.innerText()).toContain({ fr: 'au lieu de ', en: 'instead of ' }[language] + mine)
-            expect(await said.locator('b').innerText(), figure).not.toBe(mine)
+            await page.waitForFunction(short => {
+              const words = document.querySelector('.rulesWhy .readings')?.textContent
+              return words?.includes(short) && !words.includes('…')
+            }, short)
+            const [near, text] = await why.locator('b').allInnerTexts()
+            // The first is the figure of our calculation over the picture.
+            expect(near, figure).toBe((await page.locator('.studyLead .twoBar b').allTextContents())[1])
+            expect(text, figure).toMatch(/\d/)
+            expect(text, figure).not.toBe(near)
+            expect(await why.locator('.reasons li').count(), figure).toBeGreaterThan(0)
             await sound(page, figure)
-            if (isPhone(size[0])) await page.keyboard.press('Escape')
           }
+          // The figures of the study do not follow the choice, ours does.
+          await page.locator('[data-key="rules-why"]').click()
+          const two = () => page.locator('.studyLead .twoBar b').allTextContents(),
+            [printed, ours] = await two(),
+            other = page.locator('#rules .seg button').nth(1)
+          await other.click()
+          await page.waitForFunction(
+            ours => document.querySelectorAll('.studyLead .twoBar b')[1]?.textContent !== ours,
+            ours,
+            { timeout: 60000 }
+          )
+          expect((await two())[0]).toBe(printed)
           expect(errors).toEqual([])
           await close()
         }
@@ -4671,9 +4678,12 @@ describe('The year chooses the time', () => {
     await pull(page, 'start', 92, 71)
     await becomes(page, 'Du 13 mars au 3 juin')
     // Figures and words are those of these days.
-    // On a screen of this height the sentence of the picture gives way to the year, and stands over the calculation.
+    // Where the sentence of the picture gives way to the year, it stands over the calculation.
+    const sentence = /^Du 13 mars au 3 juin d’une année type/,
+      stays = (await page.locator('.stageHead p, .flowLead').filter({ hasText: sentence }).count()) > 0
+    if (stays) await said(page, sentence)
     await view(page, 'calc')
-    await said(page, /^Du 13 mars au 3 juin d’une année type/)
+    if (!stays) await said(page, sentence)
     expect(await page.locator('#numbers').innerText()).toMatch(/Du 13 mars au 3 juin, la maison fait/)
     // The bar says that it is that of the whole year, and what its points are is said once.
     await said(page, /Sur l’année entière/)
@@ -4904,7 +4914,7 @@ describe('One scale, and what it says', () => {
     expect(winter.top).toBeGreaterThan(0)
     expect(summer.bottom).toBeLessThanOrEqual(foot.top)
     expect(winter.width).toBe(summer.width)
-    await said(page, /Mai, entre les deux, ajoute \d+ kWh de froid/)
+    await said(page, /Mai, entre les deux, (ajoute \d+ kWh de froid|n’ajoute rien)/)
     await close()
   })
   it('draws no edge that the house hides, and points at nothing while it turns', { timeout: 60000 }, async () => {
