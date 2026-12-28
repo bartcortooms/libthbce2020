@@ -18,14 +18,17 @@ import {
   permitDays,
   questionsOf,
   standingOf,
-  supposedSettings
+  supposedSettings,
+  temperaturesUsed,
+  withTemperatures
 } from './study-read.ts'
+import { rules } from './rules.ts'
 import { divisionOf, numbersOf, partNames, partOfStudy } from './parts.ts'
 import type { Attrs, Child } from './dom.ts'
 import type { RseeAutomaticProtection } from '../../dist/index.js'
 import type { Figure, OpenedStudy, Supplied } from './types.ts'
 
-type Field = keyof RseeAutomaticProtection | 'permit'
+type Field = Exclude<keyof RseeAutomaticProtection, 'temperaturesAssumed'> | 'permit'
 type Typed = Partial<Record<Field, string>>
 
 // ---- Which figures can be had
@@ -86,21 +89,19 @@ function settingsFrom(
     settings.tophLimHighC < settings.tophLimLowC
   )
     return wrong(warmth)
-  if (!wind || !read('vventlimAutoMs').trim()) return settings
+  const typed = withTemperatures(settings)
+  if (!wind || !read('vventlimAutoMs').trim()) return typed
   const vventlimAutoMs = number('vventlimAutoMs')
   return vventlimAutoMs >= 0
-    ? { ...settings, vventlimAutoMs }
+    ? { ...typed, vventlimAutoMs }
     : L('Indiquez une vitesse de vent de 0 m/s ou plus.', 'Give a wind speed of 0 m/s or more.')
 }
 /** What the fields start from: the answer that was given, or a value that the page names as supposed. */
-const startOf = (study: OpenedStudy, key: Field) =>
-  key === 'permit'
-    ? (study.permit ?? assumedPermit)
-    : String(
-        (study.settings as Partial<RseeAutomaticProtection> | undefined)?.[key] ??
-          supposedSettings(study)[key as 'eclimAutoLux'] ??
-          ''
-      )
+const startOf = (study: OpenedStudy, key: Field) => {
+  if (key === 'permit') return study.permit ?? assumedPermit
+  const settings: RseeAutomaticProtection = study.settings ?? supposedSettings(study)
+  return String({ ...settings, ...temperaturesUsed(settings) }[key] ?? '')
+}
 
 /** What is missing without the settings of the shutters. A figure that something else stops as well does not wait for them. */
 export function withoutSettings(study: OpenedStudy) {
@@ -254,9 +255,22 @@ const Step = ({ study }: { study: OpenedStudy }) => {
                 'The method gives these settings no conventional value (Annexe III, Tableau 33). 15,000 lux is the one for Venetian blinds worked by hand. It fits the automatic blinds of one study with four buildings, the only one that we could compare. For your study it is an assumption.'
               )
             : L(
-                'La méthode ne donne pas de valeur conventionnelle à ces réglages (annexe III, tableau 33). 20 000 lux, 26 °C et 25 °C ont été trouvés en faisant correspondre un chiffre d’éclairage naturel imprimé dans des fichiers réels. Ce ne sont ni des valeurs réglementaires, ni celles de votre étude.',
-                'The method gives these settings no conventional value (Annexe III, Tableau 33). 20,000 lux, 26 °C and 25 °C were found by matching a daylight figure printed in real files. They are neither regulatory values nor those of your study.'
+                'La méthode ne donne pas de valeur conventionnelle à ces réglages (annexe III, tableau 33). 20 000 lux a été trouvé en faisant correspondre un chiffre d’éclairage naturel imprimé dans des fichiers réels. ',
+                'The method gives these settings no conventional value (Annexe III, Tableau 33). 20,000 lux was found by matching a daylight figure printed in real files. '
               ) +
+                (rules() === 'closest'
+                  ? L(
+                      'Avec les règles proches de l’officiel, nous supposons 25 °C et 24 °C : elles ont été ajustées sur une étude, puis vérifiées sur d’autres. Selon le texte, nous supposons 26 °C et 25 °C.',
+                      'With the rules close to official results we assume 25 °C and 24 °C: they were fitted to one study and then checked on others. By the text we assume 26 °C and 25 °C.'
+                    )
+                  : L(
+                      'Selon le texte, nous supposons 26 °C et 25 °C, qui viennent de la même recherche. Avec les règles proches de l’officiel, nous supposons 25 °C et 24 °C.',
+                      'By the text we assume 26 °C and 25 °C, from the same search. With the rules close to official results we assume 25 °C and 24 °C.'
+                    )) +
+                L(
+                  ' Ce ne sont ni des valeurs réglementaires, ni celles de votre étude.',
+                  ' They are neither regulatory values nor those of your study.'
+                ) +
                 (venetian
                   ? L(
                       ' Le seuil donné ici vaut aussi pour les stores vénitiens automatiques.',

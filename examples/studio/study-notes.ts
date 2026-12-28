@@ -1,7 +1,7 @@
 // The import of a study in words: what was read of the equipment, what was made otherwise or supposed, with its value,
 // and why a figure cannot be calculated. The codes are those of the library. A code without words here has its own message.
 import { L, n } from './i18n.ts'
-import { assumedBlinds, obstacles, questionsOf } from './study-read.ts'
+import { assumedBlinds, obstacles, questionsOf, temperaturesUsed } from './study-read.ts'
 import { divisionOf, numbersOf, partNames, partOfStudy } from './parts.ts'
 import type { RseeEnergyCode, RseeSummerCode } from '../../dist/index.js'
 import type { Figure, Machine, OpenedStudy, Part } from './types.ts'
@@ -225,7 +225,8 @@ const lines: Record<string, ((study: OpenedStudy) => Line) | undefined> = {
   },
   AUTOMATIC_SETTINGS_SUPPLIED: study => {
     const { settings } = study,
-      { warmth } = questionsOf(study)
+      { warmth } = questionsOf(study),
+      used = settings && temperaturesUsed(settings)
     return [
       warmth
         ? L('Volets automatiques', 'Automatic shutters')
@@ -233,7 +234,7 @@ const lines: Record<string, ((study: OpenedStudy) => Line) | undefined> = {
       settings
         ? [
             n(settings.eclimAutoLux, 0) + ' lux',
-            ...(warmth ? [n(settings.tophLimHighC, 1) + ' °C', n(settings.tophLimLowC, 1) + ' °C'] : []),
+            ...(warmth && used ? [n(used.tophLimHighC, 1) + ' °C', n(used.tophLimLowC, 1) + ' °C'] : []),
             ...(settings.vventlimAutoMs === undefined ? [] : [n(settings.vventlimAutoMs, 1) + ' m/s'])
           ].join(', ')
         : L('réglages donnés ici', 'settings given here')

@@ -8,6 +8,7 @@
 // remembers what was read. What the import of a file did not read is then either known and
 // unused, with a reason, or reported as unrecognised. Do not reach into a node's children here.
 import { inclinedBayU } from './method/core/building/inclined-bay-u.js'
+import { assumedShutterLimits } from './method/core/solar/assumed-shutter-limits.js'
 import { assumedVenetianLimits, carryVenetian, venetianControl, venetianLimits, workedByHand } from './rsee-venetian.js'
 import { createStandardCollectiveDwellingInfo } from './method/core/internal-gains/collective-scenario.js'
 import { meters, squareMeters } from './method/utils/units.js'
@@ -135,6 +136,11 @@ export interface RseeAutomaticProtection {
   tophLimLowC: number
   /** Vventlim_auto: wind speed, in m/s, from which an exterior roller or Venetian blind is raised. Shutters have no wind rule. Without it no wind raises a Venetian blind. */
   vventlimAutoMs?: number
+  /**
+   * Says that the two temperatures are assumed, not those of a real control. The published calculation uses them all the same. The one
+   * closest to official results then takes 25 and 24 °C and its own way of switching (AMB-267). Settings in the file never get this mark.
+   */
+  temperaturesAssumed?: true
 }
 
 export interface RseeImportOptions {
@@ -481,13 +487,18 @@ export function isLaterPermit(date: string | undefined): boolean {
 /** @internal */
 export const laterPermit = 'The permit is later than 30 April 2026. The U-values, thermal bridges and inertia are taken as they stand: the file does not say whether they follow the Th-Bat rules of 29 April 2026, and this library has not checked it (AMB-232).'
 
+function checkSupplied({ eclimAutoLux, tophLimHighC, tophLimLowC, vventlimAutoMs, temperaturesAssumed }: RseeAutomaticProtection) {
+  if (!controller(eclimAutoLux, tophLimHighC, tophLimLowC, vventlimAutoMs)) {
+    throw new RangeError('automaticProtection needs an illuminance of 0 lux or more, two finite temperature limits with the high one not below the low one and, when given, a wind speed of 0 m/s or more.')
+  }
+  if (temperaturesAssumed !== undefined && temperaturesAssumed !== true) throw new RangeError('automaticProtection.temperaturesAssumed is true or left out.')
+}
+
 function importBuilding(source: Source, ledger: Ledger, summary: RseeBuilding, options: RseeImportOptions = {}): RseeImport {
   const { position, dwellings } = summary, count = source.buildings.length, flats = summary.usages[0] === 2
   const mapped = new Notes(), approximated = new Notes(), dropped = new Notes(), defaults = new Notes()
   const supplied = options.automaticProtection
-  if (supplied !== undefined && !controller(supplied.eclimAutoLux, supplied.tophLimHighC, supplied.tophLimLowC, supplied.vventlimAutoMs)) {
-    throw new RangeError('automaticProtection needs an illuminance of 0 lux or more, two finite temperature limits with the high one not below the low one and, when given, a wind speed of 0 m/s or more.')
-  }
+  if (supplied !== undefined) checkSupplied(supplied)
   const node = source.buildings[position]!
   const number = (item: XmlNode, name: string, where: string) => numberOf(ledger, item, name, where)
   const child = (item: XmlNode, name: string) => ledger.child(item, name)
@@ -913,7 +924,8 @@ function importSurfaces(group: XmlNode, groupId: string, context: ZoneContext) {
   let protectedBays = 0, automaticBays = 0, venetianBays = 0, automaticVenetianBays = 0, nearCount = 0, windows = 0
   const settingsSupplied = () => approximated.add('AUTOMATIC_SETTINGS_SUPPLIED', 'Automatically managed shutters or blinds: the file holds no controller settings. Those supplied to the importer are used: ' +
     supplied!.eclimAutoLux + ' lux, ' + supplied!.tophLimHighC + ' °C and ' + supplied!.tophLimLowC + ' °C' + (supplied!.vventlimAutoMs === undefined ? '' : ', and ' + supplied!.vventlimAutoMs + ' m/s of wind for blinds outside') +
-    '. A Venetian blind does not use the temperatures.', 1)
+    '. A Venetian blind does not use the temperatures.' + (supplied!.temperaturesAssumed ? ' They are marked as assumed: the calculation closest to official results takes ' +
+      assumedShutterLimits.tophLimHighC + ' °C and ' + assumedShutterLimits.tophLimLowC + ' °C instead (AMB-267).' : ''), 1)
   const settingsMissing = () => approximated.add('AUTOMATIC_PROTECTION', 'Automatically managed shutters or blinds without usable controller settings: the method gives their limits for light, temperature and wind no conventional value (Annexe III Tableau 33) and the file does not hold them. Carried as manual motorised protections. Pass automaticProtection to compute them as automatic.', 1)
   const ownMatrix = () => approximated.add('AUTOMATIC_MATRIX', 'Automatically managed shutters or blinds with their own closure matrix in the file: the conventional matrix of Annexe III Figure 44, or Figure 46 for a Venetian blind, is used instead.', 1)
   /** A Venetian blind (AMB-211, AMB-212). `usable`: the window is vertical and the class of the passage of air is known. */
@@ -1008,6 +1020,7 @@ function importSurfaces(group: XmlNode, groupId: string, context: ZoneContext) {
           suppliedSettings = own === undefined
           management = { gpmControl: 'auto', gpmClockType: clock, pmDetecPres: detector === 1, ...(schedule ? { gpmDaySchedule: schedule } : {}),
             gpmAutoController: { eclimAutoLux: settings.eclimAutoLux, tophLimHighC: settings.tophLimHighC, tophLimLowC: settings.tophLimLowC,
+              ...(own === undefined && supplied!.temperaturesAssumed ? { temperaturesAssumed: true } : {}),
               ...(wind === undefined ? {} : { vventlimAutoMs: wind }) } }
           if ((textOf(item, 'M_Rprot1_Auto') ?? '').trim()) {
             ownMatrix()

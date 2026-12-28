@@ -56,6 +56,15 @@ describe('writing a study file', () => {
     expect(plain(building.envelope)).toEqual(plain(first.building.envelope))
   })
 
+  it('says that a file has no place for assumed limits of shutters (AMB-267)', () => {
+    const settings = { eclimAutoLux: 15000, tophLimHighC: 25, tophLimLowC: 23 }
+    const declared = extra => importRsee(syntheticRsee({ buildings: [{ exact: true }] }).replace('<Choix_PM_GPM>3<', '<Choix_PM_GPM>1<'),
+      { automaticProtection: { ...settings, ...extra } }).declaration
+    const [plain, marked] = [exportRsee(declared({})), exportRsee(declared({ temperaturesAssumed: true }))]
+    expect(marked.xml).toBe(plain.xml)
+    expect([plain, marked].map(({ report }) => report.omitted.some(({ code }) => code === 'ASSUMED_LIMITS'))).toEqual([false, true])
+  })
+
   it('says what it is, holds no result and copies no name or address', () => {
     const shell = exampleShell()
     shell.id = 'MARKER-study'

@@ -3,9 +3,11 @@ import { describe, expect, it } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { URL } from 'node:url'
 import {
-  compile, compileDeclaration, compileShape, declaration, exampleHouse, exampleShading, simulate, siteOf, teachingClimate, tryCompile
+  compile, compileDeclaration, compileShape, declaration, exampleHouse, exampleShading, simulate, siteOf, teachingClimate, tryCompile,
+  withBbioProfile, withComfortProfile, withEnergyProfile
 } from 'libthbce2020'
 import { ModuleIntegrator } from '../dist/method/simulation/module-integrator.js'
+import { shutterTemperatures } from '../dist/method/core/solar/assumed-shutter-limits.js'
 import { computeAutoRprot, computeJourAuto } from '../dist/method/core/solar/gpm-control.js'
 
 /** Invented settings for these tests. The method gives none (Table 33). */
@@ -254,11 +256,59 @@ describe('automatic shutters in the whole year (Th-C)', () => {
   })
 })
 
+describe('our hypothesis for temperature limits that are assumed (AMB-267)', () => {
+  const rule = 'hypotheses:shutter-limits', assumed = { ...settings, temperaturesAssumed: true }
+  it('goes by the temperature of two hours before, and between the limits by its direction', () => {
+    // Between seasons, bright, by day, nobody at home: 0.5 for a warm room and 0 for a cool one (Figure 44).
+    const hour = { pmType: 'volet', detecPres: false, hasSecondPM: false, typeHorl: 1, etpLux: 20000, ioccZone: false, saisonGpm: 'mid', poccZ: 0.5, pderogZ: 0.25,
+      ...shutterTemperatures(assumed, true), eclimAutoLux: 15000 }
+    let last
+    const ratios = [26, 24.5, 24.6, 23, 24.2, 24.2, 24.1, 30].map((prevHourOperativeC, i) => {
+      last = computeAutoRprot({ ...hour, prevHourOperativeC, startsYear: i === 0, previousThermalState: last?.thermalState })
+      return last.rprot
+    })
+    // Each hour sees the list one place late: nothing, 26 (warm), 24.5 (falls), 24.6 (rises), 23 (cool), 24.2 (rises), 24.2 (stays), 24.1 (falls).
+    expect(ratios).toEqual([0, 0.5, 0.5, 0, 0, 0, 0, 0.5])
+  })
+
+  it('has limits of its own, and leaves those that were declared', () => {
+    expect(shutterTemperatures(assumed, true)).toEqual({ tophLimHighC: 25, tophLimLowC: 24, switchesByDirection: true })
+    for (const [controller, hypothesis] of [[assumed, false], [settings, true]]) expect(shutterTemperatures(controller, hypothesis)).toEqual({ tophLimHighC: 25, tophLimLowC: 23 })
+  })
+
+  it('changes nothing that is published, and nothing where the limits are declared', async () => {
+    const profiled = { bbio: withBbioProfile, dh: withComfortProfile, cep: withEnergyProfile }
+    const figure = async (gpmAutoController, key, profile) => {
+      const report = await simulate(profiled[key](compile(house('electric', { gpmAutoController }), weather), profile), { indicators: [key === 'cep' ? 'finalEnergy' : key] })
+      return key === 'cep' ? report.finalEnergy.detail.annual : report[key].value
+    }
+    for (const key of ['bbio', 'dh', 'cep']) {
+      const published = await figure(settings, key, 'published')
+      expect(await figure(assumed, key, 'published'), key).toEqual(published)
+      expect(await figure(settings, key, rule), key).toEqual(published)
+      expect(await figure(assumed, key, rule), key).not.toEqual(published)
+    }
+  }, 180000)
+
+  it('closes the shutters of a whole summer by it', async () => {
+    const { hours } = await simulate(withComfortProfile(compile(house('electric', { gpmAutoController: assumed }), weather), rule), { indicators: ['dh'], hours: allHours })
+    let between = 0
+    hours.comfort.forEach((row, i, all) => {
+      if (row.occupied || i < 3) return
+      const [now, before] = [all[i - 2].end.operativeC, all[i - 3].end.operativeC], warm = now > 25 || (now >= 24 && now < before)
+      if (now >= 24 && now <= 25) between++
+      for (const { illuminanceLux, shade } of row.bays) expect(shade.rprot, `hour ${i}`).toBeCloseTo(figure44(row.season, false, illuminanceLux, warm), 10)
+    })
+    expect(between).toBeGreaterThan(50)
+  }, 120000)
+})
+
 describe('the settings of the control', () => {
   it.each([
     ['light limit', { gpmAutoController: { tophLimHighC: 25, tophLimLowC: 23 } }, 'gpmAutoController.eclimAutoLux'],
     ['temperature limits', { gpmAutoController: { eclimAutoLux: 15000 } }, 'gpmAutoController'],
     ['order of the limits', { gpmAutoController: { eclimAutoLux: 15000, tophLimHighC: 22, tophLimLowC: 23 } }, 'gpmAutoController'],
+    ['a mark that says no', { gpmAutoController: { ...settings, temperaturesAssumed: false } }, 'gpmAutoController.temperaturesAssumed'],
     ['clock', { gpmClockType: 3 }, 'gpmClockType'],
     ['set times', { gpmClockType: 2 }, 'gpmDaySchedule'],
     ['wind limit of an exterior blind', { pmType: 'store_enroulable', pmStoreIsExterior: true }, 'gpmAutoController.vventlimAutoMs']

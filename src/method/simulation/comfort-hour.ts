@@ -245,6 +245,8 @@ function observedBays(rows: SolarGainResult['bays'], exchange: DhBayOpeningExcha
       actualM2: control.openingArea,
     } };
   });
+  // Windows towards an unheated space let air in and no sun, so they have no glazing here. Their air is in that of the group.
+  for (const bayId of exchange?.bayIdsToUnheatedSpaces ?? []) openings.delete(bayId);
   if (openings.size > 0) throw new Error('Th-D opening observation has no matching glazing record.');
   return bays;
 }

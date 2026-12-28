@@ -9,9 +9,12 @@ import {
   teachingClimate
 } from '../../dist/index.js'
 import { assumedVenetianLimits } from '../../dist/rsee-venetian.js'
+import { assumedShutterLimits } from '../../dist/method/core/solar/assumed-shutter-limits.js'
+import { rules } from './rules.ts'
 import { prepare } from './compile.ts'
 import { divisionOf, hasParts, isCrossed } from './parts.ts'
 import type {
+  RseeAutomaticProtection,
   RseeBuilding,
   RseeEnergyImport,
   RseeEnergyNote,
@@ -21,8 +24,25 @@ import type {
 import type { InParts } from './parts.ts'
 import type { Declared, Figure, Machine, OpenedStudy, StudyEquipment, Supplied } from './types.ts'
 
-/** Found by matching a daylight figure printed in real files: see docs/rsee.md. The page names them as an assumption. */
-export const assumedShutters = { eclimAutoLux: 20000, tophLimHighC: 26, tophLimLowC: 25 }
+/**
+ * Found by matching a daylight figure printed in real files: see docs/rsee.md. The page names them as an assumption. Those are the
+ * temperatures of a calculation by the text. The one close to official results has its own (AMB-267): `temperaturesUsed` tells which.
+ */
+export const assumedShutters = {
+  eclimAutoLux: 20000,
+  tophLimHighC: 26,
+  tophLimLowC: 25,
+  temperaturesAssumed: true
+} as const
+/** The two temperatures that a figure on screen is calculated with. */
+export const temperaturesUsed = ({ tophLimHighC, tophLimLowC, temperaturesAssumed }: RseeAutomaticProtection) =>
+  temperaturesAssumed && rules() === 'closest' ? assumedShutterLimits : { tophLimHighC, tophLimLowC }
+/** What the visitor typed. Temperatures that are left as the page supposed them stay supposed, whatever the rules. */
+export const withTemperatures = (typed: RseeAutomaticProtection): RseeAutomaticProtection => {
+  const usual = temperaturesUsed(assumedShutters)
+  if (typed.tophLimHighC !== usual.tophLimHighC || typed.tophLimLowC !== usual.tophLimLowC) return typed
+  return { ...typed, ...assumedShutters, eclimAutoLux: typed.eclimAutoLux }
+}
 /** What the import takes for an automatic Venetian blind whose file is silent (AMB-212). The wind never raises it. */
 export const assumedBlinds = assumedVenetianLimits
 /** The first day of the rules of Cep that hold until April 2026. An assumption too. */
@@ -319,9 +339,8 @@ export const supposedSettings = (study: OpenedStudy) =>
 export const supposes = (study: OpenedStudy) =>
   study.settings
     ? study.settings.vventlimAutoMs === undefined &&
-      Object.entries(supposedSettings(study)).every(
-        ([key, value]) => study.settings![key as keyof typeof assumedShutters] === value
-      )
+      Boolean(study.settings.temperaturesAssumed) &&
+      study.settings.eclimAutoLux === supposedSettings(study).eclimAutoLux
     : shuttersOf(study.last).assumed > 0
 
 /** What the step has to ask of a house, and which figures it says are not there. */

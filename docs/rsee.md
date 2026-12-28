@@ -228,8 +228,10 @@ The engine input has optional fields for them (`Eclim_Auto`, `Temp_Op_Limh_Auto`
 
 ```js
 const { declaration, report } = importRsee(xml, { building: house.position,
-  automaticProtection: { eclimAutoLux: 20000, tophLimHighC: 26, tophLimLowC: 25 } })
+  automaticProtection: { eclimAutoLux: 20000, tophLimHighC: 26, tophLimLowC: 25, temperaturesAssumed: true } })
 ```
+
+`temperaturesAssumed` says that the two temperatures are yours and not those of a real control. The published calculation uses them all the same. The one [closest to official results](official-results.md#the-differences) then takes 25 and 24 °C and switches in its own way ([AMB-267](choices-envelope.md)). Leave the mark out when you know the settings: both calculations then use yours.
 
 Settings written in the file take precedence over supplied ones. A closure matrix written in the file (`M_Rprot1_Auto`) is not read: Figure 44 is used and the bay is reported under `AUTOMATIC_MATRIX`. An exterior roller blind also needs `vventlimAutoMs`. A shutter has no wind rule (§5.9.3.4.1.1).
 
@@ -345,7 +347,7 @@ A saved file and a reloaded page keep the chosen part. A study that was opened w
 
 Two things are asked:
 
-- **The settings of automatic shutters**, when the file holds none: the illuminance threshold, the two temperature limits and, for a roller blind outside, the wind limit. Without them the shutters count as worked by hand in Bbio, and there is no DH or Cep of ours. The fields hold 20 000 lux, 26 °C and 25 °C and say that these are assumed. They were found by matching a daylight figure printed in real files, come from neither the method nor the files, and are not a regulatory value. There is no value to assume for the wind. Automatic Venetian blinds are not asked for: they are calculated with [assumed limits](#automatic-shutters), 15 000 lux and no wind, which the visitor can change in the same fields.
+- **The settings of automatic shutters**, when the file holds none: the illuminance threshold, the two temperature limits and, for a roller blind outside, the wind limit. Without them the shutters count as worked by hand in Bbio, and there is no DH or Cep of ours. The fields hold 20 000 lux and the two temperatures of the chosen rules: 25 °C and 24 °C with those close to official results, 26 °C and 25 °C by the text. They say that these are assumed. None is a regulatory value, and none comes from the method or the file. The light and the second pair were found by matching a daylight figure printed in real files, the first pair by fitting to one study ([AMB-267](choices-envelope.md)). Temperatures that the visitor changes count with both sets of rules, and then switch as the text says. There is no value to assume for the wind. Automatic Venetian blinds are not asked for: they are calculated with [assumed limits](#automatic-shutters), 15 000 lux and no wind, which the visitor can change in the same fields.
 - **The date of the permit**, when the file has none and a Cep comes of it. The field holds a date that is named as assumed. The rules are the same from January 2024 to April 2026.
 
 The answers go for the other houses of the same file too, also the choice to go on without one. The step then opens by itself only for a house that has something else to ask, or a figure that cannot be calculated where those before it had one. A file that is opened anew starts without answers.

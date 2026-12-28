@@ -289,7 +289,7 @@ export function exportRsee(declaration: BioclimaticDeclaration): RseeExport {
 
   // Bays.
   const noise = building.optional('noiseZone')
-  let protections = 0
+  let protections = 0, assumedLimits = 0
   const bays = envelope.list('windows').map((value, i) => {
     const bay = new Reader(value, 'building.envelope.windows[' + i + ']')
     bay.one('type', 'window', undefined)
@@ -331,6 +331,7 @@ export function exportRsee(declaration: BioclimaticDeclaration): RseeExport {
         const clock = bay.one('gpmClockType', 0, 1, 2), settings = bay.child('gpmAutoController')
         Object.assign(record, { Type_Horl: clock, Detec_Pres: bay.one('pmDetecPres', true, false) ? 1 : 0, Eclim_Auto: settings.number('eclimAutoLux'),
           Temp_Op_Limh_Auto: settings.number('tophLimHighC'), Temp_Op_Limb_Auto: settings.number('tophLimLowC') })
+        assumedLimits += Number(settings.one('temperaturesAssumed', undefined, true) === true)
         if (settings.optional('vventlimAutoMs') !== undefined) record.Vvent_Lim_Auto = settings.number('vventlimAutoMs')
         settings.done()
         if (clock === 2) {
@@ -408,6 +409,7 @@ export function exportRsee(declaration: BioclimaticDeclaration): RseeExport {
   omitted.push({ code: 'COORDINATES', effect: 'none', message: 'Latitude and longitude, for which the file has no field. They place the sun of a teaching climate only.' })
   omitted.push({ code: 'INITIAL_STATE', effect: 'direction-unknown', message: 'The starting state of the year, for which the file has no field.' })
   if (toUnheated) omitted.push({ code: 'BUFFER_WINDOWS', effect: 'none', message: 'That a window towards an unheated space opens. It is written as a wall with the same loss. The published Bbio does not use it, the one closest to official results does.' })
+  if (assumedLimits) omitted.push({ code: 'ASSUMED_LIMITS', effect: 'none', count: assumedLimits, message: 'That the temperature limits of automatic shutters are assumed. The file has them as settings of the control. The published calculation takes them in both cases, the one closest to official results does not (AMB-267).' })
   omitted.push({ code: 'SHAPE', effect: 'none', message: 'Names, plan and positions. The file is an inventory of surfaces and cannot be drawn.' })
 
   const spaces = [...buffers].map(([b, Index]) => `<Espace_Tampon_Non_Solarise>${leaves({ Index, b_et_ns: b })}</Espace_Tampon_Non_Solarise>`)
