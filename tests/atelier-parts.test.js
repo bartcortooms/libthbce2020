@@ -6,8 +6,11 @@ import {
   declaration,
   exampleCombi,
   inspectRsee,
+  importRseeBuildings,
   importRseeGroups,
+  importRseeZones,
   simulate,
+  simulateBuildings,
   simulateGroups,
   simulateZones,
   siteOf,
@@ -26,8 +29,9 @@ import { go, partHere, state } from '../examples/studio/store.ts'
 import { readStudy, snapshot } from '../examples/studio/studies.ts'
 import { headlineOf, titleOfParts } from '../examples/studio/study-figures.ts'
 import { otherwise, reasonsFor } from '../examples/studio/study-notes.ts'
-import { nearestPart, partShown, sizeOfPart, partsWords } from '../examples/studio/study-parts.ts'
-import { assumedShutters, hasToTell, readHouse, standingOf } from '../examples/studio/study-read.ts'
+import { nearestPart, partShown, plantWords, sizeOfPart, partsWords } from '../examples/studio/study-parts.ts'
+import { keepRules } from '../examples/studio/rules.ts'
+import { assumedShutters, hasToTell, readHouse, standingOf, supposes, withTemperatures } from '../examples/studio/study-read.ts'
 import {
   firstOfStudy,
   isInParts,
@@ -39,9 +43,19 @@ import {
 } from '../examples/studio/parts.ts'
 import { figureHere, rulesFor } from '../examples/studio/other-assumption.ts'
 import { yearOfParts } from '../examples/studio/parts-year.ts'
+import { yearOnPlant } from '../examples/studio/plant-year.ts'
 import { zonesOnOneBoiler } from './flats-fixture.js'
 import { zonedFlats } from './rsee-fixture.js'
-import { automatic, flatsInGroups, flatsInTwoParts, unventilated } from './rsee-homes.js'
+import {
+  automatic,
+  flatsInGroups,
+  flatsInTwoParts,
+  inTwoBuildings,
+  joined,
+  onFirstPlant,
+  sharedPump,
+  unventilated
+} from './rsee-homes.js'
 
 const inBoth = say =>
   ['fr', 'en'].map(code => {
@@ -175,6 +189,25 @@ describe('A study of flats in two parts', () => {
     expect(JSON.parse(after.json).parts.every(Boolean)).toBe(true)
     const rows = otherwise(after).filter(({ code }) => code === 'AUTOMATIC_SETTINGS_SUPPLIED')
     expect(rows).toHaveLength(1)
+  })
+  it('names the limits of shutters that each set of rules supposes, and keeps those that a visitor gives', () => {
+    const study = opened({ change: [automatic, same] }),
+      read = settings => readHouse(study.text, study.buildings, 0, { settings }),
+      said = after => otherwise(after).find(({ code }) => code === 'AUTOMATIC_SETTINGS_SUPPLIED').how
+    const typed = (tophLimHighC, tophLimLowC) => ({ eclimAutoLux: 20000, tophLimHighC, tophLimLowC })
+    try {
+      for (const [now, high, low] of [['text', 26, 25], ['closest', 25, 24]]) {
+        keepRules(now)
+        expect(said(read(assumedShutters))).toContain(`${high} °C, ${low} °C`)
+        // Left as they were, they stay supposed under the other rules too.
+        expect(withTemperatures(typed(high, low))).toEqual(assumedShutters)
+        expect(withTemperatures(typed(27, 25))).toEqual(typed(27, 25))
+        expect(said(read(typed(27, 25)))).toContain('27 °C, 25 °C')
+        expect([assumedShutters, typed(27, 25), typed(26, 25)].map(each => supposes(read(each)))).toEqual([true, false, false])
+      }
+    } finally {
+      keepRules('closest')
+    }
   })
   it('gives no part a DH where a zone has several groups, each with its own', () => {
     const { holding, first, second } = zonedFlats(),
@@ -401,9 +434,86 @@ it('names a rule only where the building has what it applies to', () => {
   const kinds = [covered('store_venitien', 'auto'), covered('store_venitien', 'manual'), covered('volet', 'auto')]
   for (const [fig, words] of [['bbio', /isole un peu|insulates/], ['dh', /isole un peu|insulates/], ['dh', /lames à 45°|slats at 45°/]])
     expect(kinds.map(parts => says(fig, words, parts))).toEqual([true, false, false])
+  // Limits of automatic shutters: only where nobody declared them.
+  const limited = more => ({ windows: [{ ...covered('volet', 'auto').windows[0], gpmAutoController: { eclimAutoLux: 20000, tophLimHighC: 26, tophLimLowC: 25, ...more } }] })
+  for (const fig of ['bbio', 'dh', 'cep'])
+    expect([kinds[2], limited(), limited({ temperaturesAssumed: true })].map(parts => says(fig, /25\s°C (?:et|and) 24\s°C.*26\s°C (?:et|and) 25\s°C/, parts)), fig).toEqual([false, false, true])
   // Half of the roof at 24° and half flat: 12° on average. A quarter of it: 6°.
   const roof = (sloped, all) => ({ roofs: [surface(undefined, { area: sloped, inclination: 24 }), surface(undefined, { area: all - sloped })] })
   // The first day of cooling is a rule for every home, in the Bbio alone.
   expect(['bbio', 'dh', 'cep'].map(fig => rulesFor(fig, study()).some(line => /50 °C·h/.test(line)))).toEqual([true, false, false])
   expect([roof(50, 100), roof(25, 100), { ...roof(50, 100), winterTraversant: false }].map(parts => says('bbio', /pente|slope/, parts))).toEqual([true, false, false])
+})
+
+describe('A study whose plant also serves another building', () => {
+  // Two zones of 1 and 2 flats, and a building of 3 flats, on the heat pumps of the first.
+  const file = onFirstPlant(
+      inTwoBuildings(joined(sharedPump(1), sharedPump(2, { crossed: false })), sharedPump(3))
+    ),
+    read = (position, xml = file) => readHouse(xml, inspectRsee(xml).buildings, position),
+    [zoned, single] = [read(0), read(1)],
+    climate = teachingClimate(siteOf(JSON.parse(zoned.json)))
+  let wanted
+  beforeAll(async () => {
+    const studies = importRseeBuildings(file, { building: 0 }).buildings.map(({ zones }) =>
+      zones.map(({ declaration: zone }) => compileDeclaration(zone, climate))
+    )
+    wanted = (await simulateBuildings(studies, { indicators: ['cep', 'cepNr'] })).buildings
+  }, 60000)
+
+  it('can have its Cep, with the equipment of DH as it was', () => {
+    for (const study of [zoned, single]) expect(figures(study)).toEqual(['ready', 'ready', 'ready'])
+    const [house, other] = [zoned, single].map(({ json }) => JSON.parse(json))
+    expect([house, other].map(({ onePlant }) => onePlant.here)).toEqual([0, 1])
+    expect(house.onePlant.buildings.map(zones => zones.length)).toEqual([2, 1])
+    const summers = importRseeZones(file, { building: 0 }).zones.map(({ summer }) => summer.declaration)
+    expect(new Set(house.parts.map(part => JSON.stringify(part)))).toEqual(
+      new Set(summers.map(part => JSON.stringify(part)))
+    )
+    // The other buildings are no part of the envelope that Bbio is of.
+    for (const declared of [house, other]) expect(JSON.stringify(prepare(declared, climate))).not.toContain('onePlant')
+  })
+  it('says that the plant serves both, in both languages', () => {
+    expect(inBoth(() => plantWords(zoned))).toEqual([
+      'Sa production de chaleur sert aussi un autre bâtiment du fichier. Nous calculons les deux ensemble, et chacun garde son Cep.',
+      'Its heating plant also serves another building of the file. We calculate both together, and each keeps its own Cep.'
+    ])
+    for (const study of [zoned, single])
+      expect(otherwise(study).filter(({ code }) => code === 'BUILDINGS_ON_ONE_PLANT')).toMatchObject([
+        { figures: ['cep'] }
+      ])
+    expect(plantWords(opened())).toBe('')
+  })
+  it('has its Bbio and DH before the Cep, which is that of the chosen building', async () => {
+    const early = [],
+      { report, parts } = await yearOfParts(JSON.parse(zoned.json), climate, {
+        figs: ['bbio', 'dh', 'cep'],
+        early: (so, years) => early.push(figuresOfRun({ report: { ...so }, parts: years }))
+      }),
+      { values, dhOf } = figuresOfRun({ report, parts })
+    expect(early.map(item => Object.keys(item.values))).toEqual([['bbio'], ['bbio', 'dh']])
+    expect(early[1].dhOf).toEqual(dhOf)
+    expect(values.cep).toBeCloseTo(wanted[0].cep.value, 9)
+    expect(values.cepNr).toBeCloseTo(wanted[0].cepNr.value, 9)
+    const { onePlant } = JSON.parse(single.json),
+      told = [],
+      other = await yearOnPlant(onePlant, climate, {
+        assume: study => study,
+        progress: ({ mode, completed, total }) => told.push([mode, completed / total])
+      })
+    expect(other.cep.value).toBeCloseTo(wanted[1].cep.value, 9)
+    expect(Math.abs(wanted[0].cep.value - wanted[1].cep.value)).toBeGreaterThan(0.1)
+    // The wait is that of one figure, and never goes back.
+    expect(new Set(told.map(([mode]) => mode))).toEqual(new Set(['thc']))
+    expect(told.every(([, share], i) => share >= (told[i - 1]?.[1] ?? 0))).toBe(true)
+    expect(told.at(-1)[1]).toBe(1)
+  }, 120000)
+  it('has no Cep when the other building cannot be calculated, and says which one is the reason', () => {
+    const last = file.lastIndexOf('<detection_presence>0<'),
+      stopped = read(0, file.slice(0, last) + file.slice(last).replace('>0<', '>1<'))
+    expect(figures(stopped)).toEqual(['ready', 'ready', 'blocked'])
+    expect(reasonsFor(stopped, 'cep').map(({ short }) => short)).toEqual(['un autre bâtiment sur la même production'])
+    expect(JSON.parse(stopped.json)).not.toHaveProperty('onePlant')
+    expect(plantWords(stopped)).toBe('')
+  })
 })

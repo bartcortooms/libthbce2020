@@ -26,7 +26,7 @@ import { phone } from './screen.ts'
 import { onScreen } from './house-list.ts'
 import { go, shown, state } from './store.ts'
 import { headlineOf, meaningOf, pointsOf, printed, titleOf, titleOfParts } from './study-figures.ts'
-import { inView, partShown, sizeOfPart, partsWords } from './study-parts.ts'
+import { inView, partShown, plantWords, sizeOfPart, partsWords } from './study-parts.ts'
 import { divisionOf, numbersOf, partNames, partOfStudy, printedParts } from './parts.ts'
 import type { PartNames } from './parts.ts'
 import { listed, otherwise, reasonsFor } from './study-notes.ts'
@@ -207,7 +207,13 @@ const titleHere = (fig: Figure, { study, file }: { study: OpenedStudy; file: Rse
 const whoseFigures = (study: OpenedStudy, fig: Figure, drawn: boolean) =>
   fig === 'dh' && study.parts
     ? h('p.homes', partsWords(study))
-    : homesTogether(study, fig, drawn && !(fig === 'cep' && study.parts))
+    : fig === 'cep'
+      ? [homesTogether(study, fig, drawn && !study.parts && !plantWords(study)), ofCommonPlant(study)]
+      : homesTogether(study, fig, drawn)
+const ofCommonPlant = (study: OpenedStudy) => {
+  const words = plantWords(study)
+  return words ? h('p.homes', words) : null
+}
 /** The part whose DH we cannot calculate, while that of another is there. */
 function withoutPart(study: OpenedStudy) {
   const now = partShown(),
@@ -303,8 +309,8 @@ function missing(study: OpenedStudy, fig: Exclude<Figure, 'bbio'>, part?: PartNa
         ? h(
             'li',
             L(
-              `Le fichier ne contient pas ${listed(questions)}. Vous pouvez les donner, ou prendre des valeurs supposées.`,
-              `The file does not hold ${listed(questions)}. You can give them, or take assumed values.`
+              `Le fichier ne contient pas ${listed(questions)}. Vous pouvez donner ce qui manque, ou garder ce que nous supposons.`,
+              `The file does not hold ${listed(questions)}. You can give what is missing, or keep what we assume.`
             )
           )
         : null

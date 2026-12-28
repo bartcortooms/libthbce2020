@@ -38,11 +38,13 @@ import { answerOver, changedHere } from './trial.ts'
 import { movedNote } from './uncounted.ts'
 import { toTable, viewSwitch } from './view.ts'
 import { renderYear } from './year.ts'
+import { plantOf } from './plant-year.ts'
 import type { Unavailable } from './reasons.ts'
 import type { Run, ShownRun } from './types.ts'
 
-/** The Cep of a building in parts is of all together, and the pictures are of one. */
-const withoutPicture = ({ report }: Run) =>
+/** The Cep of a building in parts, or of one whose plant serves others too, comes without the hours of a picture. */
+const cepAlone = (run: Run | undefined) => Boolean(run && (run.parts ?? plantOf(run.house)))
+const withoutPicture = ({ report, house }: Run) =>
   h(
     'div.absent',
     h(
@@ -58,16 +60,21 @@ const withoutPicture = ({ report }: Run) =>
             'Il est celui du bâtiment entier. Cette page ne montre pas encore d’où il vient, ni ses heures.',
             'It is that of the whole building. This page does not show where it comes from yet, nor its hours.'
           )
-        : L(
-            'Nous ne pouvons pas calculer ensemble l’énergie de ses parties.',
-            'We cannot calculate the energy of its parts together.'
-          )
+        : plantOf(house)
+          ? L(
+              'Nous ne pouvons pas calculer ensemble les bâtiments que sert sa production de chaleur.',
+              'We cannot calculate the buildings that its heating plant serves together.'
+            )
+          : L(
+              'Nous ne pouvons pas calculer ensemble l’énergie de ses parties.',
+              'We cannot calculate the energy of its parts together.'
+            )
     )
   )
 /** What stands in the place of a picture that cannot be drawn. */
 function absent(run: Run) {
   const { name } = names()[state.fig]
-  if (run.parts && state.fig === 'cep') return withoutPicture(run)
+  if (state.fig === 'cep' && cepAlone(run)) return withoutPicture(run)
   return h(
     'div.absent',
     h('h2', name + L(' : pas calculé pour ', ': not calculated for ') + wholeOf(run.house).this),
@@ -328,8 +335,8 @@ const topRow = () =>
     h(
       'div.stageSwitches',
       ...drawn(phone() || state.describing || state.comparing || canVary() ? null : beforeAfter()),
-      // The Cep of a building in parts has neither a picture nor a calculation to follow.
-      state.fig === 'cep' && shown()?.parts ? null : viewSwitch()
+      // Such a Cep has neither a picture nor a calculation to follow.
+      state.fig === 'cep' && cepAlone(shown()) ? null : viewSwitch()
     )
   )
 /** A variant that does not go with the house any more: why, and the two ways on. It is kept as it is. */

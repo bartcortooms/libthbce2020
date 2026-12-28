@@ -6,6 +6,8 @@ import type { EngineeringAssumptionReport, NodeTemperatures, SimulationResults }
 import type { BbioBayHour } from './bbio-hour.js';
 import { bufferWindowsOf, openingHypotheses } from '../core/ventilation/opening-hypotheses.js';
 import { usesBbioRule, type BbioComparisonProfile } from './bbio-comparison.js';
+import { usesEnergyRule, type EnergyComparisonProfile } from './energy-comparison.js';
+import { shutterTemperatures } from '../core/solar/assumed-shutter-limits.js';
 import { resolveDhCalculationBasis, usesDhRule, calculateDhOpaqueSolarGainForBasis,
   type DhCalculationBasis, type DhComparisonProfile } from './dh-comparison.js';
 import {
@@ -392,6 +394,9 @@ function roofHypothesis(bbio: BbioComparisonProfile | undefined, comfort: DhComp
   return usesBbioRule(bbio, 'ROOF_BY_SLOPE') || usesDhRule(comfort, 'ROOF_BY_SLOPE') ? 'OWN_HYPOTHESIS:ROOF_BY_SLOPE' : undefined;
 }
 
+/** Our hypothesis for automatic shutters whose temperature limits are assumed, in the profile of whichever figure is calculated. */
+const takesAssumedShutterLimits = (bbio?: BbioComparisonProfile, comfort?: DhComparisonProfile, energy?: EnergyComparisonProfile) =>
+  usesBbioRule(bbio, 'ASSUMED_SHUTTER_LIMITS') || usesDhRule(comfort, 'ASSUMED_SHUTTER_LIMITS') || usesEnergyRule(energy, 'ASSUMED_SHUTTER_LIMITS');
 /** Our hypothesis BLIND_KEEPS_U_VALUE, for a Bbio or a DH. */
 const blindKeepsUValue = (bbio: BbioComparisonProfile | undefined, comfort: DhComparisonProfile | undefined): boolean =>
   usesBbioRule(bbio, 'BLIND_KEEPS_U_VALUE') || usesDhRule(comfort, 'BLIND_KEEPS_U_VALUE');
@@ -489,6 +494,8 @@ export class ModuleIntegrator {
   /** Our hypotheses for automatic Venetian blinds. Both are false in the published method. */
   private readonly blindKeepsUValue: boolean;
   private readonly blindAsInBbio: boolean;
+  /** Our hypothesis for automatic shutters whose temperature limits are assumed. False in the published method. */
+  private readonly assumedShutterLimits: boolean;
   private readonly summerSlats = new Map<object, ReturnType<typeof prepareManualVenetianThDOptics>>();
   private readonly slatCoefficients = new Map<object, ReturnType<typeof prepareManualVenetianOptics>>();
   private readonly sunTrackingSlats = new Map<object, ReturnType<typeof prepareSunTrackingOptics>>();
@@ -561,7 +568,9 @@ export class ModuleIntegrator {
     /** Our own hypotheses for a Bbio comparison. Absent in the published method. */
     private readonly bbioProfile?: BbioComparisonProfile,
     /** Adults per m² of a zone of homes, when the building here has only one of its groups. */
-    private readonly adultsOfZonePerM2?: number
+    private readonly adultsOfZonePerM2?: number,
+    /** Our own hypotheses for a comparison of the year of the equipment. Absent in the published method. */
+    energyProfile?: EnergyComparisonProfile
   ) {
     // REQ-024: a buffer interface can retain EXTERIOR_AIR metadata; actual owner controls this exclusion.
     for (const bay of building.envelope.windows) {
@@ -610,6 +619,7 @@ export class ModuleIntegrator {
     }
     this.blindKeepsUValue = blindKeepsUValue(bbioProfile, comfortProfile);
     this.blindAsInBbio = usesDhRule(comfortProfile, 'BLIND_AS_IN_BBIO');
+    this.assumedShutterLimits = takesAssumedShutterLimits(bbioProfile, comfortProfile, energyProfile);
     this.infiltrationGeometryByGroup = prepareInfiltrationGeometry(building, 'average', airHypothesis(bbioProfile, comfortProfile), roofHypothesis(bbioProfile, comfortProfile));
     const permeabilityOwners = new Set(building.zones.flatMap(zone => zone.groups.map(group => group.id)));
     const unknownPermeabilityOwner = [...building.envelope.walls, ...building.envelope.windows, ...building.envelope.roofs]
@@ -1485,8 +1495,7 @@ export class ModuleIntegrator {
                   poccZ,
                   pderogZ,
                   eclimAutoLux: window.gpmAutoController!.eclimAutoLux,
-                  tophLimHighC: window.gpmAutoController!.tophLimHighC!,
-                  tophLimLowC: window.gpmAutoController!.tophLimLowC!,
+                  ...shutterTemperatures(window.gpmAutoController!, this.assumedShutterLimits),
                   vventlimAutoMs: window.gpmAutoController!.vventlimAutoMs,
                   previousThermalState: previousAutoByBay.get(window),
                 });

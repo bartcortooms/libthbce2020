@@ -161,7 +161,7 @@ export const declarationFields: readonly FieldNode[] = [
   {"variants":[{"names":"depth width height","nested":{}}]},
   {"variants":[{"names":"","nested":{"winter":158,"mid":158,"summer":158}}]},
   {"variants":[{"names":"startHour endHour","nested":{}}]},
-  {"variants":[{"names":"eclimAutoLux tophLimHighC tophLimLowC vventlimAutoMs","nested":{}}]},
+  {"variants":[{"names":"eclimAutoLux tophLimHighC tophLimLowC temperaturesAssumed vventlimAutoMs","nested":{}}]},
   {"variants":[{"names":"global diffuse","nested":{}}]},
   {"variants":[{"kinds":["ASSEMBLED_BAY"],"names":"kind contourIntegration source basis","nested":{"coefficients":162}},{"kinds":["INTRINSIC_PRODUCT"],"names":"kind contourIntegration diffuseSw1 reflectedSw1 diffuseLight source basis","nested":{"direct":163,"reflectedLight":165,"corrections":166}},{"kinds":["SUN_TRACKING_BAY"],"names":"kind contourIntegration source basis","nested":{"heights":169}}]},
   {"variants":[{"names":"diffuseLight","nested":{"direct":163,"diffuseSolar":147,"reflectedSolar":147,"reflectedLight":165}}]},

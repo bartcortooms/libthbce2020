@@ -2,6 +2,7 @@
 // to supply, and what stands in the way of a figure. Nothing here is drawn.
 import {
   importRsee,
+  importRseeBuildings,
   importRseeEnergy,
   importRseeGroups,
   importRseeZones,
@@ -9,20 +10,41 @@ import {
   teachingClimate
 } from '../../dist/index.js'
 import { assumedVenetianLimits } from '../../dist/rsee-venetian.js'
+import { assumedShutterLimits } from '../../dist/method/core/solar/assumed-shutter-limits.js'
+import { rules } from './rules.ts'
 import { prepare } from './compile.ts'
 import { divisionOf, hasParts, isCrossed } from './parts.ts'
 import type {
+  RseeAutomaticProtection,
   RseeBuilding,
   RseeEnergyImport,
-  RseeEnergyNote,
   RseeEnergyOptions,
+  RseeZonesImport,
   StudyDeclaration
 } from '../../dist/index.js'
 import type { InParts } from './parts.ts'
-import type { Declared, Figure, Machine, OpenedStudy, StudyEquipment, Supplied } from './types.ts'
+import type { OnePlant } from './plant-year.ts'
+import type { Declared, EquipmentNote, Figure, Machine, OpenedStudy, StudyEquipment, Supplied } from './types.ts'
 
-/** Found by matching a daylight figure printed in real files: see docs/rsee.md. The page names them as an assumption. */
-export const assumedShutters = { eclimAutoLux: 20000, tophLimHighC: 26, tophLimLowC: 25 }
+/**
+ * Found by matching a daylight figure printed in real files: see docs/rsee.md. The page names them as an assumption. Those are the
+ * temperatures of a calculation by the text. The one close to official results has its own (AMB-267): `temperaturesUsed` tells which.
+ */
+export const assumedShutters = {
+  eclimAutoLux: 20000,
+  tophLimHighC: 26,
+  tophLimLowC: 25,
+  temperaturesAssumed: true
+} as const
+/** The two temperatures that a figure on screen is calculated with. */
+export const temperaturesUsed = ({ tophLimHighC, tophLimLowC, temperaturesAssumed }: RseeAutomaticProtection) =>
+  temperaturesAssumed && rules() === 'closest' ? assumedShutterLimits : { tophLimHighC, tophLimLowC }
+/** What the visitor typed. Temperatures that are left as the page supposed them stay supposed, whatever the rules. */
+export const withTemperatures = (typed: RseeAutomaticProtection): RseeAutomaticProtection => {
+  const usual = temperaturesUsed(assumedShutters)
+  if (typed.tophLimHighC !== usual.tophLimHighC || typed.tophLimLowC !== usual.tophLimLowC) return typed
+  return { ...typed, ...assumedShutters, eclimAutoLux: typed.eclimAutoLux }
+}
 /** What the import takes for an automatic Venetian blind whose file is silent (AMB-212). The wind never raises it. */
 export const assumedBlinds = assumedVenetianLimits
 /** The first day of the rules of Cep that hold until April 2026. An assumption too. */
@@ -96,7 +118,7 @@ function calculable(last: OpenedStudy['last']) {
   prepare(last.declaration, teachingClimate(siteOf(last.declaration)))
   return last
 }
-const refused: RseeEnergyNote = {
+const refused: EquipmentNote = {
   code: 'EQUIPMENT_VALUES',
   message: 'Equipment values which this library refuses together.'
 }
@@ -129,18 +151,31 @@ export function jsonOf({
   parts,
   together
 }: Pick<OpenedStudy, 'last' | 'equipment' | 'parts' | 'together'>) {
-  const own = parts?.map(part => part.equipment.declaration ?? null)
+  const own = parts?.map(part => part.equipment.declaration ?? null),
+    onePlant = equipment?.onePlant && { onePlant: equipment.onePlant }
   // It holds the building and each of its parts, so it is written without room between the lines.
   return own?.some(Boolean)
-    ? JSON.stringify({ ...last.declaration, parts: own, ...(together ? { together } : {}) } satisfies InParts)
-    : JSON.stringify((equipment?.declaration ?? last.declaration) satisfies Declared, null, 1)
+    ? JSON.stringify({
+        ...last.declaration,
+        parts: own,
+        ...(together ? { together } : {}),
+        ...onePlant
+      } satisfies InParts)
+    : JSON.stringify(
+        { ...(equipment?.declaration ?? last.declaration), ...onePlant } satisfies Declared,
+        null,
+        onePlant ? 0 : 1
+      )
 }
 
 // ---- A building in parts
 /** Each part with its equipment. The one that air crosses comes first, whatever the order of the file. */
-const partsOf = (text: string, position: number, options: RseeEnergyOptions) =>
-  importRseeZones(text, options)
-    .zones.map(zone => ({ last: zone.summer.envelope, equipment: equipmentOf(text, position, zone) }))
+const partsOf = (text: string, position: number, { zones }: RseeZonesImport, common?: OnCommonPlant) =>
+  zones
+    .map(zone => ({
+      last: zone.summer.envelope,
+      equipment: common ? servedOf(text, position, zone, common) : equipmentOf(text, position, zone)
+    }))
     .toSorted((a, b) => Number(isCrossed(b.last.declaration)) - Number(isCrossed(a.last.declaration)))
 const withoutEquipment = (group: RseeEnergyImport) => {
   const bare = { ...group }
@@ -168,7 +203,7 @@ function groupsOf(text: string, position: number, options: RseeEnergyOptions) {
     together: shared
   }
 }
-const once = (notes: readonly RseeEnergyNote[]) =>
+const once = (notes: readonly EquipmentNote[]) =>
   notes.filter(({ code }, i) => notes.findIndex(item => item.code === code) === i)
 /** What holds for all parts together. One with a DH is enough to show it, and Cep needs all. */
 function together(parts: NonNullable<OpenedStudy['parts']>): StudyEquipment {
@@ -182,8 +217,83 @@ function together(parts: NonNullable<OpenedStudy['parts']>): StudyEquipment {
     mapped: once(all.flatMap(({ mapped }) => mapped)),
     approximated: once(all.flatMap(({ approximated }) => approximated)),
     machines: first.machines,
-    dated: first.dated
+    dated: first.dated,
+    ...(first.onePlant ? { onePlant: first.onePlant } : {})
   }
+}
+
+// ---- A building whose plant also serves other buildings
+/** Said here and not by the import, which has the buildings one by one: see study-notes.ts. */
+const calculatedTogether: EquipmentNote = {
+  code: 'BUILDINGS_ON_ONE_PLANT',
+  message: 'The plant also serves other buildings of the file. All are calculated together (AMB-256).'
+}
+const otherBuilding: EquipmentNote = {
+  code: 'OTHER_BUILDING',
+  message: 'The plant also serves another building of the file, which cannot be calculated.'
+}
+interface OnCommonPlant {
+  own: RseeZonesImport
+  /** Every building, when all can be calculated. */
+  onePlant: OnePlant | undefined
+  /** What stands in the way besides the blockers of the building itself. */
+  blocked: readonly EquipmentNote[]
+}
+/** Every building on the plant of this one, or nothing when the plant serves no other. */
+function commonPlantOf(text: string, position: number, options: RseeEnergyOptions): OnCommonPlant | undefined {
+  const { buildings } = importRseeBuildings(text, options)
+  if (buildings.length < 2) return
+  const here = buildings.findIndex(({ envelope }) => envelope.report.building.position === position),
+    own = buildings[here],
+    codesOf = ({ zones }: RseeZonesImport) => zones.flatMap(({ blockers }) => blockers.map(({ code }) => code)),
+    // What the visitor answers for this building holds for the others too.
+    mine = new Set(codesOf(own)),
+    declared = buildings.map(({ zones }) => zones.flatMap(({ declaration }) => usable(declaration) ?? [])),
+    whole = (i: number) => declared[i].length === buildings[i].zones.length
+  if (mine.size)
+    return {
+      own,
+      onePlant: undefined,
+      blocked: buildings.some(item => codesOf(item).some(code => !mine.has(code))) ? [otherBuilding] : []
+    }
+  if (!whole(here)) return { own, onePlant: undefined, blocked: [refused] }
+  return buildings.every((_, i) => whole(i))
+    ? { own, onePlant: { buildings: declared, here }, blocked: [] }
+    : { own, onePlant: undefined, blocked: [otherBuilding] }
+}
+/** The equipment of a building on a common plant, with that of DH alone: its Cep comes from all buildings on the plant. */
+function servedOf(
+  text: string,
+  position: number,
+  energy: RseeEnergyImport,
+  { onePlant, blocked }: OnCommonPlant
+): StudyEquipment {
+  const equipment = equipmentOf(text, position, withoutEquipment(energy)),
+    { dh } = equipment.blocked,
+    cep = [...energy.blockers, ...blocked],
+    told = cep.every(({ code }) => asked(code, equipment.dated)) ? energy : equipment
+  return {
+    ...equipment,
+    blocked: { dh, cep },
+    mapped: told.mapped,
+    approximated: onePlant ? [...told.approximated, calculatedTogether] : told.approximated,
+    onePlant
+  }
+}
+
+/** What stands in the way of the Cep of one building alone can be that its plant serves others too. */
+const commonOf = (text: string, position: number, options: RseeEnergyOptions, alone: readonly RseeEnergyImport[]) =>
+  alone.some(({ blockers }) => blockers.length) ? commonPlantOf(text, position, options) : undefined
+function zonesOf(text: string, position: number, options: RseeEnergyOptions) {
+  const alone = importRseeZones(text, options),
+    common = commonOf(text, position, options, alone.zones)
+  return partsOf(text, position, common?.own ?? alone, common)
+}
+function wholeOf(text: string, position: number, options: RseeEnergyOptions) {
+  const alone = importRseeEnergy(text, options),
+    common = commonOf(text, position, options, [alone]),
+    [zone] = common?.own.zones ?? []
+  return common && zone ? servedOf(text, position, zone, common) : equipmentOf(text, position, alone)
 }
 
 /** One building of a study file, with what the visitor supplied. Throws when it cannot be read. */
@@ -200,7 +310,7 @@ export function readHouse(
       ...(permit ? { permitDepositDate: permit } : {})
     },
     last = calculable(importRsee(text, options)),
-    zones = last.declaration.building.zones.length > 1 ? partsOf(text, position, options) : undefined,
+    zones = last.declaration.building.zones.length > 1 ? zonesOf(text, position, options) : undefined,
     groups =
       divisionOf(last.declaration) === 'groups' && hasParts(last.declaration)
         ? groupsOf(text, position, options)
@@ -208,7 +318,7 @@ export function readHouse(
     parts = groups?.parts ?? (hasParts(last.declaration) ? zones : undefined),
     shared = groups?.together,
     pieces = parts ?? zones,
-    equipment = pieces ? together(pieces) : equipmentOf(text, position, importRseeEnergy(text, options)),
+    equipment = pieces ? together(pieces) : wholeOf(text, position, options),
     study = {
       ...{
         text,
@@ -319,9 +429,8 @@ export const supposedSettings = (study: OpenedStudy) =>
 export const supposes = (study: OpenedStudy) =>
   study.settings
     ? study.settings.vventlimAutoMs === undefined &&
-      Object.entries(supposedSettings(study)).every(
-        ([key, value]) => study.settings![key as keyof typeof assumedShutters] === value
-      )
+      Boolean(study.settings.temperaturesAssumed) &&
+      study.settings.eclimAutoLux === supposedSettings(study).eclimAutoLux
     : shuttersOf(study.last).assumed > 0
 
 /** What the step has to ask of a house, and which figures it says are not there. */

@@ -25,6 +25,8 @@ export function requireShutterControl(type: ShutterControl, path: string, need: 
     'Give the light limit of the installed control in lux. The method has no conventional value (Table 33).');
   need(finite(settings?.tophLimHighC) && finite(settings.tophLimLowC) && settings.tophLimHighC >= settings.tophLimLowC,
     `${path}.gpmAutoController`, 'Give both temperature limits of the installed control, the upper one not below the lower one. The method has no conventional value (Table 33).');
+  need(settings?.temperaturesAssumed === undefined || settings.temperaturesAssumed === true, `${path}.gpmAutoController.temperaturesAssumed`,
+    'Give true when nobody declared the temperature limits, and leave it out otherwise.');
   if (type.pmType === 'store_enroulable') {
     need(type.pmStoreIsExterior !== true || (finite(settings?.vventlimAutoMs) && settings.vventlimAutoMs >= 0),
       `${path}.gpmAutoController.vventlimAutoMs`, 'Give the wind speed from which the control raises an exterior blind. The method has no conventional value (Table 33).');
@@ -42,7 +44,7 @@ function requireVenetianControl(type: ShutterControl, path: string, need: Need):
   const settings = type.gpmAutoController;
   need(finite(settings?.eclimAutoLux) && settings.eclimAutoLux >= 0, `${path}.gpmAutoController.eclimAutoLux`,
     'Give the light limit of the installed control in lux. The method has no conventional value (Table 33).');
-  need(settings?.tophLimHighC === undefined && settings?.tophLimLowC === undefined, `${path}.gpmAutoController`,
+  need(settings?.tophLimHighC === undefined && settings?.tophLimLowC === undefined && settings?.temperaturesAssumed === undefined, `${path}.gpmAutoController`,
     'Leave the temperature limits out: the control of a Venetian blind does not use them (Eqs. 194 and 195).');
   need(type.pmStoreIsExterior !== true || (finite(settings?.vventlimAutoMs) && settings.vventlimAutoMs >= 0), `${path}.gpmAutoController.vventlimAutoMs`,
     'Give the wind speed from which the control raises an exterior blind. The method has no conventional value (Table 33).');

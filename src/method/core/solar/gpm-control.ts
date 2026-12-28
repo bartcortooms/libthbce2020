@@ -254,6 +254,8 @@ export interface AutoGpmInputs {
   vventlimAutoMs?: number;
   /** State from the immediately preceding successful hour for this bay. */
   previousThermalState?: AutoGpmThermalState;
+  /** Our hypothesis ASSUMED_SHUTTER_LIMITS: between the limits the direction of the temperature decides. Absent in the published method. */
+  switchesByDirection?: boolean;
   /** 🔧 AMB-086. First hour of the year: the room counts as cool until it gets warmer than the upper limit. */
   startsYear?: boolean;
   /** ✅ §5.9.3.6, Th-D only: Isconf_adapt of the hour. Absent in Th-B and Th-C. */
@@ -269,6 +271,9 @@ export interface AutoGpmThermalState {
   readonly situation: string;
   readonly controller: string;
   readonly limb: 'high' | 'low';
+  /** With `switchesByDirection` alone: the operative temperatures, in °C, at the start of that hour and one hour earlier. */
+  readonly lastC?: number;
+  readonly beforeLastC?: number;
 }
 
 export interface AutoGpmResult {
@@ -368,6 +373,16 @@ export function resolveAutoLimb(
 }
 
 /**
+ * Our hypothesis ASSUMED_SHUTTER_LIMITS (AMB-267), another reading of Figure 31. The control looks at the operative temperature of two hours
+ * before. Between the limits a falling temperature has the warm column, and one that rises or stays has the cool one.
+ */
+function branchByDirection(last: AutoGpmThermalState | undefined, highC: number, lowC: number): 'high' | 'low' {
+  const now = last?.lastC, before = last?.beforeLastC;
+  if (now === undefined || now < lowC) return 'low';
+  return now > highC || (before !== undefined && now < before) ? 'high' : 'low';
+}
+
+/**
  * ✅ §5.9.3.6, Table 34 (p. 218), homes: the values for Type_GPM ≠ 3, which an automatic control
  * (Type_GPM = 1) has. A day value is a minimum, a night value a maximum for shutters and fixed for blinds.
  * 🔧 AMB-087: they apply to the share that people operate. Table 34 names manual ratios only, so the
@@ -410,6 +425,7 @@ export function computeAutoRprot(inputs: AutoGpmInputs): AutoGpmResult {
     tophLimLowC,
     vventlimAutoMs,
     previousThermalState,
+    switchesByDirection,
     startsYear,
     adaptiveComfortPeriod,
   } = inputs;
@@ -467,10 +483,13 @@ export function computeAutoRprot(inputs: AutoGpmInputs): AutoGpmResult {
   // cell changes, through cells whose two limbs are equal and through the wind
   // override of Eqs. 190–191. Only x and y are read "dans une situation
   // donnée". A change of controller settings discards the branch.
-  const established = previousThermalState?.controller === controller ? previousThermalState.limb
-    : startsYear === true ? 'low' : undefined;
+  const remembered = previousThermalState?.controller === controller ? previousThermalState : undefined;
+  const established = remembered ? remembered.limb : startsYear === true ? 'low' : undefined;
   const windForced = exteriorStore && windSpeedMs! >= vventlimAutoMs!;
-  if (!windForced && column.high !== column.low) {
+  if (switchesByDirection) {
+    limb = branchByDirection(remembered, tophLimHighC, tophLimLowC);
+    rprotAutoShare = windForced ? 0 : column[limb];
+  } else if (!windForced && column.high !== column.low) {
     limb = startsYear === true && prevHourOperativeC === undefined ? 'low'
       : resolveAutoLimb(prevHourOperativeC, tophLimHighC, tophLimLowC, established);
     rprotAutoShare = column[limb];
@@ -482,7 +501,8 @@ export function computeAutoRprot(inputs: AutoGpmInputs): AutoGpmResult {
       : prevHourOperativeC > tophLimHighC ? 'high'
         : prevHourOperativeC < tophLimLowC ? 'low' : established;
   }
-  const thermalState: AutoGpmThermalState | undefined = limb === undefined ? undefined : { situation, controller, limb };
+  const thermalState: AutoGpmThermalState | undefined = limb === undefined ? undefined : { situation, controller, limb,
+    ...(switchesByDirection ? { lastC: prevHourOperativeC, beforeLastC: remembered?.lastC } : {}) };
 
   const hotDay = isHotAdaptiveDay(adaptiveComfortPeriod, prevDayMaxOperativeC);
   const derogationJour = computeJourManual(1, etpLux);

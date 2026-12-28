@@ -12,9 +12,9 @@ Inutile de tout lire. Ces cinq questions sont celles qui pèsent le plus, ou que
 
 ### 1. Volets automatiques : que se passe-t-il quand les réglages manquent ?
 
-Beaucoup de RSEE déclarent des volets à gestion automatique sans donner leurs seuils. Nous supposons 20 000 lux, avec des seuils de température de 26 et 25 °C. C’est aujourd’hui notre première piste pour les écarts qui restent sur le DH : nos premiers essais donnent de meilleurs résultats avec 25 et 24 °C.
+Beaucoup de RSEE déclarent des volets à gestion automatique sans donner leurs seuils. Nous devons donc les supposer. Avec 20 000 lux et des seuils de température de 26 et 25 °C, le DH était en moyenne 2,8 % trop haut sur 31 valeurs de vraies études. Avec 25 et 24 °C, et la température relevée deux heures plus tôt, l’écart moyen tombe à 0,2 %. Mais cette règle vient d’un ajustement, pas du texte.
 
-- Que saisissez-vous en pratique pour ces seuils ? Votre logiciel propose-t-il des valeurs par défaut ?
+- Que saisissez-vous en pratique pour ces seuils ? Votre logiciel propose-t-il des valeurs par défaut, par exemple 25 et 24 °C ?
 - Le texte prévoit une hystérésis entre les deux seuils (§5.9, figure 31). Savez-vous comment elle est appliquée ?
 
 ### 2. Ouverture des fenêtres hors saison de refroidissement (Bbio)
@@ -60,9 +60,9 @@ Comparaison du 28 décembre 2026, en écart avec les résultats inscrits dans le
 | | Calcul | À moins de 1 % | À moins de 2 % | À moins de 3 % | À moins de 5 % | Écart le plus grand |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
 | **Bbio**, 72 bâtiments | Selon le texte | 32 | 41 | | 53 | 11 % |
-| | Au plus proche | 71 | 71 | | 72 | 2 % |
-| **DH**, 91 valeurs | Selon le texte | 5 | | 16 | 26 | 39 % |
-| | Au plus proche | 31 | | 73 | 83 | 8 % |
+| | Au plus proche | 71 | 72 | | 72 | 1,5 % |
+| **DH**, 92 valeurs | Selon le texte | 5 | | 16 | 26 | 39 % |
+| | Au plus proche | 55 | | 85 | 89 | 6 % |
 | **Cep**, 47 bâtiments | Selon le texte | 21 | 33 | 41 | | 9 % |
 | | Au plus proche | 44 | 46 | 46 | | 3 % |
 
@@ -82,6 +82,7 @@ Pour qui veut aller plus loin. « Élevée » et « moyenne » disent à quel po
 | **Vent sur un toit incliné** (Bbio), §5.6.3.1.3, tableau 23 <!-- ROOF_BY_SLOPE --> | Tout toit compte comme un toit plat. | La pression dépend de la pente moyenne, avec des paliers à 10° et à 30°. | Moyenne |
 | **Début du refroidissement** (Bbio), §4.6.2, tableau 8, et §4.6.3.2 <!-- COOLING_START_THRESHOLD --> | À partir de 40 °C·h d’excès de chaleur. | À partir de 50 °C·h sur quatre semaines. Cette valeur vient d’un ajustement, pas du texte. | Moyenne |
 | **BSO automatiques : isolation de la fenêtre** (Bbio, DH), §5.10.3.5.2, éq. 211 <!-- BLIND_KEEPS_U_VALUE --> | Le store baissé améliore le coefficient U de la fenêtre. | Le store ne change pas le U. | Moyenne : une seule étude |
+| **Volets automatiques sans réglages dans le fichier** (Bbio, DH, Cep), §5.9.2, tableau 33, et §5.9.3.2.8, figure 31 <!-- ASSUMED_SHUTTER_LIMITS --> | Aucune valeur pour les deux seuils. La gestion suit la température de l’heure précédente. Entre les seuils, le local reste dans son dernier état, chaud ou froid. | Seuils de 25 et 24 °C, et température relevée deux heures plus tôt. Entre les seuils, le local compte comme chaud quand la température baisse, et comme froid quand elle monte. | Élevée pour le DH |
 | **Hauteur d’ouverture en maison individuelle** (Bbio, DH, Cep), §5.13.3.2.3 <!-- HOUSE_HEIGHT_AS_ENTERED --> | 1,5 m, sauf si elle dépasse 4 m. | La hauteur saisie est gardée, même à 4 m ou moins. | Moyenne |
 | **Fenêtres donnant sur un local non chauffé** (Bbio, DH, Cep), §5.13.1 <!-- WINDOWS_TO_UNHEATED_SPACES --> | Elles ne servent pas à aérer contre la chaleur. | Elles comptent comme si elles donnaient sur l’extérieur. | Moyenne : une seule étude |
 

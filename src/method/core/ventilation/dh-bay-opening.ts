@@ -71,6 +71,8 @@ export interface DhBayOpeningExchange {
   readonly massFlowKgPerS: number;
   readonly externalDensity: KilogramsPerCubicMeter;
   readonly bays: readonly DhBayOpeningControlResult[];
+  /** Those among them that open towards an unheated space. They are no glazed bay of the envelope. */
+  readonly bayIdsToUnheatedSpaces: readonly string[];
   readonly states: readonly DhBayOpeningState[];
 }
 export interface DhBayOpeningGroup {
@@ -261,6 +263,7 @@ function prepareResidentialBayOpenings(building: Building, authored: DhBayOpenin
       ? 'unresolved-initial-memory' as const : 'caller-authored-initial-memory' as const,
     states,
   });
+  const bayIdsToUnheatedSpaces = Object.freeze(bufferWindows.map(({ id }) => id));
   let lastEndHour = previous === undefined ? 0 : previous.endHour;
   const exchange = (endHour: number, outdoorTemperature: Kelvin, controls: readonly DhBayOpeningControlResult[],
     nextStates: readonly DhBayOpeningState[], volume: number, area: number, sors: number): DhBayOpeningExchange => {
@@ -271,7 +274,7 @@ function prepareResidentialBayOpenings(building: Building, authored: DhBayOpenin
     if (!Number.isFinite(massFlow) || massFlow < 0) throw new Error('DH opening mass flow is not finite nonnegative kg/s.');
     return Object.freeze({ groupId: groupId, endHour, totalOpeningArea: squareMeters(area), sors: squareMeters(sors),
       volumeFlow: cubicMetersPerHour(volume), massFlowKgPerS: massFlow, externalDensity: external.density,
-      bays: Object.freeze([...controls]), states: Object.freeze([...nextStates]) });
+      bays: Object.freeze([...controls]), bayIdsToUnheatedSpaces, states: Object.freeze([...nextStates]) });
   };
   return Object.freeze({
     groupId: groupId, protectedBays, initialMemory,

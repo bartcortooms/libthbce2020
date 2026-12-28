@@ -1,12 +1,12 @@
 // The import of a study in words: what was read of the equipment, what was made otherwise or supposed, with its value,
 // and why a figure cannot be calculated. The codes are those of the library. A code without words here has its own message.
 import { L, n } from './i18n.ts'
-import { assumedBlinds, obstacles, questionsOf } from './study-read.ts'
+import { assumedBlinds, obstacles, questionsOf, temperaturesUsed } from './study-read.ts'
 import { divisionOf, numbersOf, partNames, partOfStudy } from './parts.ts'
 import type { RseeEnergyCode, RseeSummerCode } from '../../dist/index.js'
-import type { Figure, Machine, OpenedStudy, Part } from './types.ts'
+import type { EquipmentNote, Figure, Machine, OpenedStudy, Part } from './types.ts'
 
-type Code = RseeEnergyCode | RseeSummerCode
+type Code = RseeEnergyCode | RseeSummerCode | EquipmentNote['code']
 type Said = { readonly code: string; readonly message: string; readonly count?: number }
 
 // ---- The machines
@@ -162,6 +162,10 @@ const read: Partial<Record<Code, string>> = {
     'Le statut 0 de la puissance des auxiliaires de la pompe à chaleur est lu comme une valeur certifiée (annexe III, § 8.23.3.6.1), alors qu’un tableau de nomenclature donne 0 pour le défaut.',
   SHARED_ELECTRIC_GENERATOR:
     'Le fichier rattache le générateur de l’émetteur électrique à un autre bâtiment. Celui-ci en reçoit un à lui, avec toute la puissance du générateur partagé.',
+  BUILDINGS_ON_ONE_PLANT:
+    'La production de chaleur sert aussi d’autres bâtiments du fichier. Ce qu’elle consomme à chaque heure dépend de ce que tous demandent : nous les calculons ensemble, et chacun garde son Cep (annexe III, éq. 993 à 1004, AMB-256).',
+  ROOMS_WITHOUT_EMITTER:
+    'Les émetteurs du fichier ne desservent pas toute la surface. La méthode chauffe quand même tout le groupe : les émetteurs présents donnent toute la chaleur (annexe III, éq. 797, p. 520, AMB-258).',
   HEATERS_JOINED:
     'Le fichier donne plusieurs générateurs aux radiateurs électriques, par exemple un pour les salles de bains. Nous en calculons un seul, avec la somme des puissances. L’écart ne vient que des heures où l’un d’eux est trop faible.',
   ZONES_SHARE_HEATERS:
@@ -181,6 +185,8 @@ const readInEnglish: Partial<Record<Code, string>> = {
     'For DH the heating is replaced by one electric emitter. It never runs in the period in which DH is counted (Annexe III §4.6.3 and §13.5).',
   MEAN_HOME:
     'Several homes described together. An average home is calculated: its DH and its consumption per m² are those of the whole.',
+  BUILDINGS_ON_ONE_PLANT:
+    'The heating plant also serves other buildings of the file. What it uses in each hour depends on what all of them ask for: we calculate them together, and each keeps its own Cep (Annexe III, Eqs. 993 to 1004, AMB-256).',
   SHARED_ELECTRIC_GENERATOR:
     'The file attaches the generator of the electric emitter to another building. This one gets a generator of its own, with the whole power of the shared one.'
 }
@@ -225,7 +231,8 @@ const lines: Record<string, ((study: OpenedStudy) => Line) | undefined> = {
   },
   AUTOMATIC_SETTINGS_SUPPLIED: study => {
     const { settings } = study,
-      { warmth } = questionsOf(study)
+      { warmth } = questionsOf(study),
+      used = settings && temperaturesUsed(settings)
     return [
       warmth
         ? L('Volets automatiques', 'Automatic shutters')
@@ -233,7 +240,7 @@ const lines: Record<string, ((study: OpenedStudy) => Line) | undefined> = {
       settings
         ? [
             n(settings.eclimAutoLux, 0) + ' lux',
-            ...(warmth ? [n(settings.tophLimHighC, 1) + ' °C', n(settings.tophLimLowC, 1) + ' °C'] : []),
+            ...(warmth && used ? [n(used.tophLimHighC, 1) + ' °C', n(used.tophLimLowC, 1) + ' °C'] : []),
             ...(settings.vventlimAutoMs === undefined ? [] : [n(settings.vventlimAutoMs, 1) + ' m/s'])
           ].join(', ')
         : L('réglages donnés ici', 'settings given here')
@@ -514,6 +521,17 @@ const lines: Record<string, ((study: OpenedStudy) => Line) | undefined> = {
     L('Chauffage électrique partagé dans le fichier', 'Electric heating shared in the file'),
     L('un générateur propre à ce bâtiment', 'a generator of its own for this building')
   ],
+  ROOMS_WITHOUT_EMITTER: () => [
+    L('Pièces sans émetteur de chauffage', 'Rooms without a heat emitter'),
+    L(
+      'toute la chaleur vient des émetteurs présents, comme le veut la méthode',
+      'all the heat comes from the emitters that are there, as the method asks'
+    )
+  ],
+  BUILDINGS_ON_ONE_PLANT: () => [
+    L('Production de chaleur commune à plusieurs bâtiments', 'Heating plant that serves several buildings'),
+    L('calculés ensemble, chacun avec son Cep', 'calculated together, each with its own Cep')
+  ],
   HEATERS_JOINED: () => [
     L('Générateurs des radiateurs électriques', 'Generators of the electric heaters'),
     L('un seul, avec la somme des puissances', 'one, with the sum of the powers')
@@ -631,6 +649,8 @@ const onlyCep = new Set<string>([
   'WATER_LAW',
   'AUXILIARY_STATUS',
   'SHARED_ELECTRIC_GENERATOR',
+  'BUILDINGS_ON_ONE_PLANT',
+  'ROOMS_WITHOUT_EMITTER',
   'HEATERS_JOINED',
   'MACHINES_OF_HOUSES',
   'ZONES_SHARE_HEATERS',
@@ -823,6 +843,13 @@ const why: Partial<Record<Code, () => Line>> = {
     L(
       'Des valeurs des chaudières, pompes à chaleur ou sous-stations communes, de leurs tuyaux ou de leur boucle d’eau chaude manquent, ou ces tuyaux desservent aussi un autre bâtiment.',
       'Values of the shared boilers, heat pumps or substations, of their pipes or of their hot-water loop are missing, or those pipes also serve another building.'
+    )
+  ],
+  OTHER_BUILDING: () => [
+    L('un autre bâtiment sur la même production', 'another building on the same plant'),
+    L(
+      'La production de chaleur sert aussi un autre bâtiment du fichier, dont des valeurs manquent ou que nous ne savons pas calculer. La consommation de ce bâtiment-ci dépend de ce que l’autre demande.',
+      'The heating plant also serves another building of the file, for which values are missing or which we cannot calculate. The energy of this building depends on what the other one asks for.'
     )
   ],
   HOT_WATER_VALUES: () => [
