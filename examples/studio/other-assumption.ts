@@ -17,6 +17,15 @@ const componentsOf = (study: OpenedStudy) => studiesOf(study).flatMap(({ install
 const hasFans = (study: OpenedStudy) => componentsOf(study).some(({ kind }) => kind.startsWith('CEILING_FAN'))
 /** A loop of hot water with a pump behind tanks, wherever the equipment declares it. */
 const hasLoop = (study: OpenedStudy) => JSON.stringify(componentsOf(study)).includes('"kind":"LOOP"')
+/** A heat pump that heats water alone, with its tank in the heated volume. */
+const hasHeaterIndoors = (study: OpenedStudy) =>
+  componentsOf(study).some(
+    component =>
+      component.kind === 'THERMODYNAMIC_WATER_HEATER' &&
+      [component.system, ...(component.system.others ?? [])].some(
+        ({ location }) => location === undefined || location === 'HEATED_VOLUME'
+      )
+  )
 /** Several equal heat pumps on one tank, which also heat the rooms. */
 const sharesHour = (study: OpenedStudy) =>
   componentsOf(study).some(component => {
@@ -74,6 +83,13 @@ const rulesOfCep = (study: OpenedStudy, zones: Zones) => [
     L(
       'Seule l’eau froide remplace l’eau chaude puisée dans le ballon. Dans le texte, elle se mélange au retour de la boucle.',
       'Only cold water replaces the hot water drawn from the tank. In the text it mixes with what comes back from the loop.'
+    )
+  ),
+  ...rule(
+    hasHeaterIndoors(study),
+    L(
+      'L’air autour du ballon d’un chauffe-eau thermodynamique est à 20 °C. Dans le texte, il est à 23 °C.',
+      'The air around the tank of a heat pump water heater is at 20 °C. In the text it is at 23 °C.'
     )
   ),
   ...rule(

@@ -7,7 +7,8 @@ import {
 import { calculateSharedAirWaterHeatPumpHour, prepareSharedAirWaterHeatPump, sampleSharedEcsFullLoadPoint } from '../dist/method/core/generation/shared-air-water-heat-pump.js'
 import { flatsOf } from './flats-fixture.js'
 import { tankByHand } from './tank-by-hand.js'
-import { climate as heaterClimate, group, heater, outletsOf, studyWith, tapsOf } from './water-heater-groups.js'
+import { climate as heaterClimate, context, group, heater, outletsOf, studyWith, tapsOf } from './water-heater-groups.js'
+import { prepareWaterHeatersHour } from '../dist/method/simulation/water-heaters-hour.js'
 
 const cold = 'hypotheses:cold-water-in-tank', noHalls = 'hypotheses:no-hall-light', storeys = 'hypotheses:air-between-storeys'
 const perMachine = 'hypotheses:hot-water-time-per-machine'
@@ -151,6 +152,34 @@ describe('the other rules', () => {
       const heating = report => annualOf(report).electricity.consumed.heating
       expect(heating(tallCompared)).toBeGreaterThan(heating(tall))
     }
+  }, 60000)
+})
+
+describe('the room of a heat pump water heater', () => {
+  const own = heater('a', { litres: 270 }), system = group(tapsOf(outletsOf(1, 1)), { ...own, tank: { ...own.tank, standingLossStatus: 'SOURCE_DEFAULT_OTHER_TANK' } })
+  delete system.tank.standingLossCoefficient
+
+  it('is at 23 °C, and at 20 °C only under our own hypothesis', () => {
+    // Table 282, other tanks, and Eq. 1768: 0.189 · V^0.55 kWh a day over 45 K. The first water has 50 °C.
+    const loss = room => 0.189 * 270 ** 0.55 * 1000 / (45 * 24) * (50 - room)
+    for (const [room20C, room] of [[false, 23], [true, 20]]) {
+      const prepared = prepareWaterHeatersHour(system, 'TH_C', context, { room20C })
+      const { tank: { standingLossEnergy }, ambient } = prepared.evaluate({ endHour: 1, previous: prepared.initialCheckpoint(), coldWaterBasis: 'SITE_CORRECTED',
+        coldWater: { endHour: 1, temperature: 10 }, meanAirTemperature: 293.15, outdoorAirC: 7 })
+      expect(ambient).toBeCloseTo(273.15 + room, 10)
+      expect(standingLossEnergy, `${room} °C`).toBeCloseTo(loss(room), 6)
+    }
+  })
+
+  it('changes the hot water of a whole year a little, alone and in the calculation closest to official results', async () => {
+    const study = compileDeclaration(studyWith(system), heaterClimate), run = profile => year(withEnergyProfile(study, profile))
+    const reports = await Promise.all(['published', 'hypotheses:tank-room', 'closest'].map(run))
+    for (const report of reports) expect(report.finalEnergy.status).toBe('computed')
+    const [published, alone, closest] = reports.map(report => annualOf(report).electricity.consumed.ecs)
+    // The tank loses 3 K more in every hour, and the machine gives more than 1 Wh of heat for each Wh of electricity.
+    expect(alone).toBeGreaterThan(published)
+    expect(alone - published).toBeLessThan(0.189 * 270 ** 0.55 * 1000 / 45 * 3 * 365)
+    expect(closest).toBeGreaterThan(published)
   }, 60000)
 })
 

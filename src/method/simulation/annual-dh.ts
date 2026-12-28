@@ -1187,7 +1187,7 @@ function* residentialDhYear<S extends DhExtractionStartupState, V extends { pres
   const extractedAirOf = prepareExtractedAirOf(cetTank ? input.thermodynamicWaterHeater : undefined, input.system as DhInstalledVentilation);
   const cetAssembly = cetTank ? prepareWaterHeatersHour(
     input.thermodynamicWaterHeater, 'TH_D', { group, usage: actualZone.usage },
-    usesDhRule(comfortProfile, 'TANK_ROOM_20C') ? 'OWN_HYPOTHESIS:TANK_ROOM_20C' : undefined
+    { room20C: usesDhRule(comfortProfile, 'TANK_ROOM_20C') }
   ) : undefined;
   if (manualLogPrepared !== undefined && directTank) {
     if (!sameHeatingOnlyEmitterDeclaration(input.directJouleTank.emitter, manualLogInput!.ecsEmitter) ||

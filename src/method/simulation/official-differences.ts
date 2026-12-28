@@ -109,20 +109,20 @@ export const officialDifferences = {
     effect: 'Not measured'
   },
   TANK_ROOM_20C: {
-    subject: 'Room around the tank of a heat pump water heater, DH',
+    subject: 'Room around the tank of a heat pump water heater',
     status: 'OWN_HYPOTHESIS',
-    changes: 'The room around the tank is at 20 °C, at startup and for the heat the tank loses (equation 1770).',
-    published: 'The room is at 23 °C for equipment that heats water only. The library extends this convention to Th-D (AMB-062).',
+    changes: 'The room around the tank is at 20 °C for the heat that the tank loses (equation 1770).',
+    published: 'The room is at 20 °C in the heating season and at 26 °C in the cooling season, otherwise at 23 °C. Equipment that heats water only has no season, so 23 °C (AMB-062).',
     source: 'Annexe III §8.17.3.5.8',
     appliesTo: 'A separate heat-pump water heater on outdoor air',
-    words: { dh: 'tank-room' }, closest: [], confidence: 'UNTESTED',
-    evidence: 'The effect is small, and the studies do not show it by itself.',
+    words: { dh: 'tank-room', cep: 'tank-room' }, closest: ['cep'], confidence: 'MEDIUM',
+    evidence: 'In recent studies the hot water comes within 1 % with it. Older ones lie between 20 and 23 °C. In DH the effect is small, and the studies do not show it by itself.',
     effect: 'Not measured'
   },
   AIR_BETWEEN_STOREYS: {
     subject: 'Air between the storeys of a home',
     status: 'OWN_HYPOTHESIS',
-    changes: 'Air can move between the storeys of a home from 3 m of zone height, so leaks and air inlets stand at a quarter and three quarters of the zone height, counted up to 15 m, and the leak of the roof at its top.',
+    changes: 'Air can move between the storeys of a home from 3 m of zone height, so the leaks of the walls stand at a quarter and three quarters of the zone height, counted up to 15 m, and the leak of the roof at its top. Air inlets keep one height of at most 2.76 m.',
     published: 'In homes no air moves between storeys. The heights are counted within the lowest 3 m of the zone.',
     source: 'Annexe III §5.6.3.1.4, equation 138, and §5.6.3.3.1',
     appliesTo: 'Heated zones of 3 m or more',

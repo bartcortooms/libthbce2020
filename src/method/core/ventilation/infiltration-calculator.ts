@@ -172,6 +172,8 @@ export interface DefectHeights {
   high: number;
   /** z_t (m) */
   roof: number;
+  /** Our hypothesis of air between storeys leaves the air inlets of homes where p. 149 has them without it. Absent: as the leaks. */
+  inletsBelow3M?: true;
 }
 
 /** Static (non-hourly) aeraulic description of one group. */
@@ -464,6 +466,7 @@ export function resolveVerticalPermeabilityIndicator(usage: UsageType, zoneHeigh
  *
  * Tables 28 and 29 of the same pages print the roof at h_zone, without the cap
  * of the list. Our hypothesis for homes takes that reading. It only differs above 15 m.
+ * It moves the leaks alone: the air inlets keep the one height of p. 149.
  */
 export function resolveDefectHeights(usage: UsageType, zoneHeightM: number, hypothesis?: AirBetweenStoreys): DefectHeights {
   if (!Number.isFinite(zoneHeightM) || zoneHeightM <= 0) {
@@ -481,7 +484,7 @@ export function resolveDefectHeights(usage: UsageType, zoneHeightM: number, hypo
     deltaPermeaVerticale,
     low: DEFECT_LOW_HEIGHT_FRACTION * h,
     high: DEFECT_HIGH_HEIGHT_FRACTION * h,
-    roof: hypothesis !== undefined && deltaPermeaVerticale === 1 ? zoneHeightM : h,
+    ...(hypothesis !== undefined && deltaPermeaVerticale === 1 ? { roof: zoneHeightM, inletsBelow3M: true as const } : { roof: h }),
   };
 }
 

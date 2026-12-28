@@ -11,8 +11,7 @@ import type { HumidityAwareAirState } from '../core/ventilation/air-state.js';
 import type { DhInstalledVentilation } from '../core/ventilation/dh-supply-flow.js';
 import { prepareExtractedAir, type ExtractedAirHour } from '../core/ventilation/extracted-air.js';
 import { type Celsius, kelvin, kelvinToCelsius, watts, wattHours, type Kelvin, type WattHours } from '../utils/units.js';
-import type { TankRefilledCold } from '../core/thermal-model/hot-water-loop.js';
-import { prepareThermodynamicWaterHeaterHour, type OtherWaterHeater, type ThermodynamicWaterHeaterHourInput,
+import { prepareThermodynamicWaterHeaterHour, type OtherWaterHeater, type WaterHeaterHypotheses, type ThermodynamicWaterHeaterHourInput,
   type ThermodynamicWaterHeaterSystem } from './thermodynamic-water-heater-tank-hour.js';
 
 type PreparedWaterHeater = ReturnType<typeof prepareThermodynamicWaterHeaterHour>;
@@ -242,13 +241,13 @@ const firstPipes = (prepared: PreparedWaterHeater, meanAirTemperature: Kelvin, d
   hour: 1, groupId: prepared.groupId, meanAirTemperature, drawOccurred, previousDraw: { endHour: 0, occurred: drawOccurred } }).recoveredForNextHour;
 
 export function prepareWaterHeatersHour(system: ThermodynamicWaterHeaterSystem, mode: 'TH_C' | 'TH_D',
-  context?: EcsHeatedLengthContext, hypothesis?: 'OWN_HYPOTHESIS:TANK_ROOM_20C' | TankRefilledCold) {
+  context?: EcsHeatedLengthContext, hypotheses?: WaterHeaterHypotheses) {
   const issue = waterHeatersIssue(system);
   if (issue !== undefined) throw new Error(`thermodynamicWaterHeater${issue.at}: ${issue.message}`);
   const declared = [system, ...system.others ?? []];
   const heaters = eachWaterHeater(system).map((heater, i) => {
     const part = { tanksPerHome: declared[i].tanksPerHome, servesOutlets: declared[i].servesOutlets };
-    return { tanks: part.tanksPerHome ?? 1, prepared: prepareThermodynamicWaterHeaterHour(heater, mode, context, hypothesis, part) };
+    return { tanks: part.tanksPerHome ?? 1, prepared: prepareThermodynamicWaterHeaterHour(heater, mode, context, hypotheses, part) };
   });
   const [{ prepared: first }, ...rest] = heaters, plain = isPlain(system);
   const start = () => ({ ...first.initialCheckpoint(), ...(rest.length ? { others: rest.map(({ prepared }) => prepared.initialCheckpoint()) } : {}) });

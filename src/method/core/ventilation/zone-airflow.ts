@@ -960,7 +960,8 @@ export function solveZoneAirflow(input: ZoneAirflowInput, comparison?: DhCompari
     const inlets = airInlets === 'none' || ownInlets?.kind === 'none' || ownRegulatingInlets?.kind === 'none'
       ? [] : defects.filter(defect => defect.id !== 'roof').map(defect => {
       // P. 149: one height without air between storeys, and otherwise a quarter and three quarters, as for the leaks (p. 152).
-      const heightM = h.deltaPermeaVerticale === 1 ? defect.height : FIXED_INLET_HEIGHT_FRACTION * h.roof;
+      const heightM = h.deltaPermeaVerticale === 1 && !h.inletsBelow3M ? defect.height
+        : FIXED_INLET_HEIGHT_FRACTION * Math.min(h.roof, DEFECT_HEIGHT_CAP_NO_VERTICAL_TRANSFER_M);
       const neutralPressure = 0.5 * defect.cp * rhoExt * wind * wind - GRAVITY * heightM * (rhoExt - rhoInt);
       if ((fixedCoefficients !== undefined || regulatingCoefficients !== undefined) && !Number.isFinite(neutralPressure)) {
         throw new Error('Grouped exterior inlet neutral pressure is not finitely representable.');

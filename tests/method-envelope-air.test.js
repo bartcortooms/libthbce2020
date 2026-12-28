@@ -63,6 +63,8 @@ describe('infiltration (AIII §5.6, pp. 143–154)', () => {
     expect(heights(3)).toMatchObject({ deltaPermeaVerticale: 1, low: 0.75, high: 2.25, roof: 3 })
     expect(heights(10)).toMatchObject({ deltaPermeaVerticale: 1, low: 2.5, high: 7.5, roof: 10 })
     expect(heights(24)).toMatchObject({ low: 3.75, high: 11.25, roof: 24 })
+    // The air inlets keep the one height of p. 149 for a dwelling.
+    expect([2.8, 10].map(zone => heights(zone).inletsBelow3M)).toEqual([undefined, true])
     // Published, for other uses than homes: the list of p. 152 caps the roof as well.
     expect(air.resolveDefectHeights(16, 24)).toMatchObject({ low: 3.75, high: 11.25, roof: 15 })
   })
