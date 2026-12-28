@@ -20,6 +20,7 @@ import { tabProbes } from './variant-bar.ts'
 import { columnsNow, comparisonProbes } from './comparison.ts'
 import { isEstimate, ownSummary, planActs } from './own-form.ts'
 import { exampleChange } from './example-change.ts'
+import { answerGain, gainProbes } from './answer-gain.ts'
 import { rangeProbes } from './own-range.ts'
 import { phone } from './screen.ts'
 import type { Offered } from './options.ts'
@@ -153,7 +154,7 @@ function ask(setting: Offered | '') {
   const first = inOrder(state.fig)
   // The table is on screen as a whole: its years come before those behind the list.
   if (state.comparing) return look(state, undefined, setting || undefined, first, [], comparisonProbes(columnsNow()))
-  if (setting) look(startOf(setting), state.trial ? state : undefined, setting, first, [], tabProbes())
+  if (setting) look(startOf(setting), state.trial ? state : undefined, setting, first, gainProbes(), tabProbes())
   // The headline judges every figure of a described house by all it can still be.
   else
     look(
@@ -226,15 +227,19 @@ export function renderSide() {
     // On a phone the answer comes right under the choices of its setting, and over the list one line leads to it.
     here = open && state.trial?.setting === setting,
     over = open && answer && !here ? waiting() : null
+  // Beside the picture what an answer brought stands where that of a change does, in sight while the choices scroll.
+  const [first, under] = small ? [answerGain()] : [null, answerGain()]
   show(
     root,
     choice(small, setting),
     changesHere(small),
+    first,
     // What does not go with the house any more has no settings: those of the house would not be about it.
     state.broken !== undefined
       ? null
       : h('div.sideScroll', over, setting ? panel(setting, here ? answer : null, whyHere()) : house(root)),
-    open ? null : answer
+    open ? null : answer,
+    under
   )
   attend()
   scrollFor(scroller(), JSON.stringify([open, setting, here && state.trial?.to]), setting, at)

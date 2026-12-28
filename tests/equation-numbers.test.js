@@ -24,7 +24,7 @@ const EQUATIONS = [
   [1768, 1092, /loss|Table(au)? ?282|Qpr/i],
   [1770, 1092, /los[es]|ambient|W → /i],
   [1813, 1110, /draw|hyster|sensor|setpoint|thermostat|controller|target/i],
-  [1814, 1110, /loss|controller|programming|capacity/i],
+  [1814, 1110, /loss|controller|programming|capacity|backup|de base seulement/i],
   [2355, 1338, /fan|recover/i],
   [2366, 1350, /ηstc|PACnom|production/i],
   [2418, 1372, /unit|numerator|heat/i],

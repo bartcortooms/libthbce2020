@@ -47,7 +47,7 @@ export function airFlow({ rooms, wet }: Fit) {
   return Math.max(leastFlow(rooms), kitchen + (withWc + withoutWc) * bath + wcs * wc)
 }
 /** The least flow in all for these main rooms (article 4), which a system that follows humidity goes with. */
-const leastFlow = (rooms: number) => 15 + 15 * rooms + (rooms > 1 ? 15 : 0)
+export const leastFlow = (rooms: number) => 15 + 15 * rooms + (rooms > 1 ? 15 : 0)
 /** The power of the fan of a humidity-controlled system: 7 W in the example, for 90 m³/h. */
 export const hygroW = ({ rooms }: Fit) => (7 * leastFlow(rooms)) / 90
 /** The bathrooms and WCs that are assessed, by the main rooms they go with: from the first count to the second. */
