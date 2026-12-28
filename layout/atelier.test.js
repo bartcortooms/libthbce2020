@@ -1082,6 +1082,25 @@ describe('The two calculations', () => {
           return words && !words.includes('…')
         })
         const said = await why.innerText()
+        // DH has the longest list. On a computer all of it is within reach.
+        if (size[0] > 959) {
+          await page.locator('#tab-dh').click()
+          await why.locator('.reasons li').nth(4).waitFor()
+          expect(
+            await why.evaluate(node => {
+              node.scrollTop = node.scrollHeight
+              const last = node.lastElementChild.getBoundingClientRect(),
+                at = document.elementFromPoint(last.left + 5, last.bottom - 5)
+              const edge = node.getBoundingClientRect().right - 3
+              return (
+                last.bottom <= innerHeight &&
+                node.contains(at) &&
+                node.contains(document.elementFromPoint(edge, last.bottom - 5))
+              )
+            })
+          ).toBe(true)
+          await page.locator('#tab-bbio').click()
+        }
         expect(await why.locator('.reasons li').count()).toBeGreaterThan(0)
         expect(
           await why.evaluate(node => {
@@ -3817,7 +3836,9 @@ describe('The first screen of a laptop', () => {
         for (const figure of ['bbio', 'dh', 'cep']) await holds(figure, 'on opening, ')
         // The words that gave way stand over the accounts, once. The others stay with the picture.
         await page.locator('#tab-bbio').click()
-        const lead = page.getByText(language === 'fr' ? /Mai, entre les deux, ajoute/ : /May, between the two, adds/),
+        const lead = page.getByText(
+            language === 'fr' ? /Mai, entre les deux, (n’)?ajoute/ : /May, between the two, adds/
+          ),
           stays = (await lead.count()) > 0
         await view(page, 'calc')
         expect(await lead.count()).toBe(1)
