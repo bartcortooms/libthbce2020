@@ -135,8 +135,15 @@ function checkVentilation({ ventilation, use }: CarPark, path: string) {
   'Give the flow and the power of a low and a high speed, or DEFAULT.')
 }
 
+/** Our hypothesis CAR_PARK_DETECTED_ALL_DAY: any hour of detection stands for all of them. */
+function detectedAllDay(park: CarPark): CarPark {
+  const { presenceDetection } = park.lighting, day: readonly CarParkHours[] = [[0, 24]]
+  if (presenceDetection === 'NONE' || ![...presenceDetection.weekdays, ...presenceDetection.weekend].some(([start, end]) => start < end)) return park
+  return { ...park, lighting: { ...park.lighting, presenceDetection: { weekdays: day, weekend: day } } }
+}
+
 /** The part of the car parks which goes to a house, hour by hour, in proportion to SREF (§§10.3.3.8 and 10.4.3). */
-export function prepareCarParks({ projectReferenceAreaM2, parks }: CarParkInstallation, houseReferenceAreaM2: number) {
+export function prepareCarParks({ projectReferenceAreaM2, parks }: CarParkInstallation, houseReferenceAreaM2: number, allDay = false) {
   requireValue(positive(projectReferenceAreaM2) && projectReferenceAreaM2 >= houseReferenceAreaM2 * (1 - 1e-9), '.projectReferenceAreaM2',
     'The reference area of the project includes the one of the house.')
   requireValue(Array.isArray(parks) && parks.length > 0, '.parks', 'Describe at least one car park.')
@@ -148,9 +155,9 @@ export function prepareCarParks({ projectReferenceAreaM2, parks }: CarParkInstal
     checkLighting(park, path + '.lighting')
     checkVentilation(park, path + '.ventilation')
   })
-  const share = houseReferenceAreaM2 / projectReferenceAreaM2
+  const calculated = allDay ? parks.map(detectedAllDay) : parks, share = houseReferenceAreaM2 / projectReferenceAreaM2
   return { share, hour(iteration: number): CarParkHour {
-    const { lightingWh, ventilationWh } = carParksHour(parks, iteration)
+    const { lightingWh, ventilationWh } = carParksHour(calculated, iteration)
     return { lightingWh: lightingWh * share, ventilationWh: ventilationWh * share }
   } }
 }

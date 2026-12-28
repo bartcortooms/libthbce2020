@@ -742,7 +742,7 @@ function preparePhotovoltaic(input: DirectFamilyThCAnnualInput | ResidentialShar
 }
 /** Σ Pond of the building fields (Eq2524) and the Eqs2527–2535 balance for one Th-C hour. */
 /** §§10.3 and 10.4: the house's share of the car parks of its project, or none. */
-function prepareHouseCarParks({ installedUses, building }: DirectFamilyThCAnnualInput | ResidentialSharedThCAnnualInput) {
+function prepareHouseCarParks({ installedUses, building, comparisonProfile }: DirectFamilyThCAnnualInput | ResidentialSharedThCAnnualInput) {
   const { carParks, parkingLighting, parkingVentilation } = installedUses;
   requireInput(parkingLighting === (carParks === undefined ? 'NONE' : 'CAR_PARK'), ['installedUses.parkingLighting', 'installedUses.carParks'],
     'Th-C car park lighting selection requires exactly the declared car parks.');
@@ -751,7 +751,7 @@ function prepareHouseCarParks({ installedUses, building }: DirectFamilyThCAnnual
     'Th-C car park ventilation selection requires exactly a ventilated car park.');
   if (carParks === undefined) return undefined;
   const own = globalThis.structuredClone(carParks);
-  try { return prepareCarParks(own, Number(resolveBuildingRegulatoryReferenceSurface(building).surface.value)); }
+  try { return prepareCarParks(own, Number(resolveBuildingRegulatoryReferenceSurface(building).surface.value), usesEnergyRule(comparisonProfile, 'CAR_PARK_DETECTED_ALL_DAY')); }
   catch (error) {
     if (error instanceof CarParkDeclarationError) throw new ResidentialThCAnnualInputError([`installedUses.carParks${error.inputPath}`], error.message);
     throw error;

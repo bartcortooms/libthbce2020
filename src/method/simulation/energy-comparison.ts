@@ -24,9 +24,17 @@ const hotWaterTimePerMachine = {
   appliesTo: 'Several equal heat pumps that heat the rooms and one tank'
 } as const;
 
+const carParkDetectedAllDay = {
+  id: 'CAR_PARK_DETECTED_ALL_DAY', status: 'OWN_HYPOTHESIS',
+  changes: 'Presence detection controls the light of a car park at every hour, as soon as hours are given for it.',
+  published: 'It does so in the given hours only. In the others the light burns at full power.',
+  source: 'Annexe III §10.4.3, equations 2351 to 2353',
+  appliesTo: 'Car parks with presence detection for a part of the day or of the week'
+} as const;
+
 /** One rule of ours for the year of the equipment, beside the published rule it replaces. */
 export interface EnergyHypothesis {
-  readonly id: 'TANK_REFILLED_COLD' | 'NO_HALL_LIGHT' | 'AIR_BETWEEN_STOREYS' | 'HOT_WATER_TIME_PER_MACHINE';
+  readonly id: 'TANK_REFILLED_COLD' | 'NO_HALL_LIGHT' | 'AIR_BETWEEN_STOREYS' | 'HOT_WATER_TIME_PER_MACHINE' | 'CAR_PARK_DETECTED_ALL_DAY';
   readonly status: 'OWN_HYPOTHESIS';
   readonly changes: string;
   readonly published: string;
@@ -42,7 +50,10 @@ const rulesByProfile = {
   'hypotheses:no-hall-light': [noHallLight],
   'hypotheses:air-between-storeys': [airBetweenStoreys],
   'hypotheses:hot-water-time-per-machine': [hotWaterTimePerMachine],
-  'hypotheses:cold-water-in-tank+no-hall-light+air-between-storeys+hot-water-time-per-machine': [tankRefilledCold, noHallLight, airBetweenStoreys, hotWaterTimePerMachine]
+  'hypotheses:car-park-detection': [carParkDetectedAllDay],
+  // The closest one of version 0.11.0, for declarations saved with it.
+  'hypotheses:cold-water-in-tank+no-hall-light+air-between-storeys+hot-water-time-per-machine': [tankRefilledCold, noHallLight, airBetweenStoreys, hotWaterTimePerMachine],
+  'hypotheses:cold-water-in-tank+no-hall-light+air-between-storeys+hot-water-time-per-machine+car-park-detection': [tankRefilledCold, noHallLight, airBetweenStoreys, hotWaterTimePerMachine, carParkDetectedAllDay]
 } as const satisfies Record<string, readonly EnergyHypothesis[]>;
 
 /** A comparison has the same physical declarations and weather as the published run. */
@@ -50,7 +61,7 @@ export type EnergyComparisonProfile = keyof typeof rulesByProfile;
 export type EnergyProfile = 'published' | EnergyComparisonProfile;
 
 /** The rules that bring Cep closest to the study files compared: see docs/validation.md. */
-export const CLOSEST_ENERGY_PROFILE = 'hypotheses:cold-water-in-tank+no-hall-light+air-between-storeys+hot-water-time-per-machine' satisfies EnergyComparisonProfile;
+export const CLOSEST_ENERGY_PROFILE = 'hypotheses:cold-water-in-tank+no-hall-light+air-between-storeys+hot-water-time-per-machine+car-park-detection' satisfies EnergyComparisonProfile;
 
 /** What a comparison reports beside its consumption. A published run has none. */
 export interface EnergyComparisonBasis {

@@ -17,6 +17,7 @@ The calculation of this library follows the published text. In some places the r
 | Air between the storeys of a home, Cep. Eq. 138 | None, as for Bbio | The same as for Bbio | Medium. Heating comes closer in most studies and moves away in a few | None: it has one storey |
 | Tanks behind a hot water loop, Cep. §9.14, Eq. 1951 | What comes back from the loop mixes with the cold water before both enter the tank | Only the cold water enters. The heat that the loop loses counts as before | Medium. It explains the electricity for hot water in one block of flats, the only one with such a loop that we compared | None: it has no loop |
 | Several equal heat pumps on one tank, Cep. §8.23.3, Eq. 1293 | They make hot water first. The heating gets the rest of the hour | The time for hot water is multiplied by the number of machines. Two that are busy for half an hour leave no time for the heating | High. It fits exactly in every hour that we compared, for two machines. In two other buildings, with gas boilers behind two and four machines, the heat pumps then heat less and the boilers more, much closer to the files. For one machine both rules are the same | None: it is electric. The backup heats more, and what is missing comes later |
+| Presence detection in a car park, Cep. §10.4.3, Eqs. 2351–2353 | It controls the light in the hours that are given for it. In the others the light burns at full power | It controls the light at every hour, as soon as hours are given | High, for a file that gives the same short hours for every day of the week. The files print the building with its car park and without. That difference fits in every building of two studies. Perhaps the hours in the file mean something else than those of the text | None: it has no car park. In the two studies Cep is 2 to 5 % lower with it |
 | Heat pump on outdoor air with unknown performance, Cep. §8.23.3.3.1.3, Table 151 | At −7 °C, a machine below 100 kW has 0.50 of its COP at 7 °C. A larger one has 0.60 | 0.60 for a small machine too | Medium. It fits closely, for one machine in two sizes | None: it is electric. Only homes without measured values for their heat pump are concerned |
 | Ceiling fans, DH. §8.32.3.2.4, Eqs. 1646 and 1647 | They start at a higher temperature after hot days | The same temperature all summer | Medium. It fits well, in one building | DH 4 % lower, with one fan |
 
@@ -49,7 +50,7 @@ const closest = await simulate(closestToOfficialResults(study))
 ```
 
 - **Bbio** takes the first three rules. **DH** takes the bridges, the sun on walls and roof, windows and fans. The report names every rule it used.
-- **Cep** takes the three rules that name it. It also changes through the cooling that a high DH adds.
+- **Cep** takes the first five rules that name it, not the one for a heat pump with unknown performance. It also changes through the cooling that a high DH adds.
 - It is an estimate, and never proof of compliance.
 - It is made of [the comparison profiles](comfort-comparison.md) and refuses what they refuse, such as vegetated walls.
 
@@ -77,15 +78,13 @@ Many of these studies helped to find the rules, so the counts for DH show how we
 
 ### Cep
 
-We compared 35 buildings of nine studies with their files on 27 December 2026, all that the library can calculate from the file and that are not kept aside. Several editions of one building count more than once.
+We compared 35 buildings of nine studies with their files on 28 December 2026, all that the library can calculate from the file and that are not kept aside. Several editions of one building count more than once.
 
-| 24 buildings of eight studies | Within 1 % | Within 2 % | Within 3 % | Furthest |
+| 35 buildings of nine studies | Within 1 % | Within 2 % | Within 3 % | Furthest |
 | --- | ---: | ---: | ---: | ---: |
-| Published | 12 | 13 | 19 | 10 % |
-| With the rules for DH and Cep | 11 | 16 | 24 | 3 % |
+| Published | 12 | 22 | 30 | 10 % |
+| With the rules for DH and Cep | 24 | 30 | 35 | 3 % |
 
-**It gets worse in the ninth study.** Its 11 houses are 2 to 4 % too high as published and 5 to 6 % with these rules. Their file leaves out the settings of the automatic shutters. The import then calculates the shutters as if people worked them, and our lamps are on for longer: that light is nearly all of what is left. The published figure is closer because our heating is too low there.
-
-So a close Cep as published often hides two differences. In flats the light of halls and stairs makes it higher, and the missing air between storeys makes it lower.
+**A close Cep as published often hides two differences.** In flats the light of halls and stairs makes it higher, and the missing air between storeys makes it lower. In 11 houses of one study our heating was too low and the light of their car park too high.
 
 These studies helped to find the rules, so the counts show how well the rules describe them and not how well they predict another study.

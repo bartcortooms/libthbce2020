@@ -8,10 +8,12 @@ import { digits, names } from './figures.ts'
 import { signature } from './options.ts'
 import { request } from './worker.ts'
 import { UsageType } from '../../dist/method/core/building/types.js'
+import type { CarPark } from '../../dist/method/core/car-park.js'
 import type { Answer, Figure, Figures, Inputs, OpenedStudy, Part, WeatherFiles } from './types.ts'
 
-const componentsOf = ({ equipment, parts = [] }: OpenedStudy) =>
-  [equipment, ...parts.map(part => part.equipment)].flatMap(each => each?.declaration?.installation.components ?? [])
+const studiesOf = ({ equipment, parts = [] }: OpenedStudy) =>
+  [equipment, ...parts.map(part => part.equipment)].flatMap(each => each?.declaration ?? [])
+const componentsOf = (study: OpenedStudy) => studiesOf(study).flatMap(({ installation }) => installation.components)
 const hasFans = (study: OpenedStudy) => componentsOf(study).some(({ kind }) => kind.startsWith('CEILING_FAN'))
 /** A loop of hot water with a pump behind tanks, wherever the equipment declares it. */
 const hasLoop = (study: OpenedStudy) => JSON.stringify(componentsOf(study)).includes('"kind":"LOOP"')
@@ -22,6 +24,20 @@ const sharesHour = (study: OpenedStudy) =>
       system?: { tanks?: number; heatPump?: { heating?: { identicalMachines?: number } } }
     }
     return (system?.heatPump?.heating?.identicalMachines ?? 1) > (system?.tanks ?? 1)
+  })
+/** A car park with presence detection for a part of the day or of the week. */
+const detectsInPart = (study: OpenedStudy) =>
+  studiesOf(study).some(({ installation }) => {
+    const { thc } = installation.house as {
+      thc?: { installedUses: { carParks?: { parks: readonly CarPark[] } } }
+    }
+    return thc?.installedUses.carParks?.parks.some(({ lighting: { presenceDetection: hours } }) => {
+      if (hours === 'NONE') return false
+      const given = [hours.weekdays, hours.weekend].map(ranges =>
+        ranges.reduce((sum, [start, end]) => sum + end - start, 0)
+      )
+      return Math.max(...given) > 0 && Math.min(...given) < 24
+    })
   })
 const rule = (there: boolean, words: string) => (there ? [words] : [])
 type Zones = OpenedStudy['last']['declaration']['building']['zones']
@@ -54,6 +70,13 @@ const rulesOfCep = (study: OpenedStudy, zones: Zones) => [
     L(
       'Le temps que les pompes à chaleur passent à l’eau chaude est multiplié par leur nombre, et le chauffage a le reste de l’heure. Dans le texte, ce temps compte une fois.',
       'The time that the heat pumps spend on hot water is multiplied by their number, and the heating gets the rest of the hour. In the text that time counts once.'
+    )
+  ),
+  ...rule(
+    detectsInPart(study),
+    L(
+      'La détection de présence règle l’éclairage du parking à toute heure. Dans le texte, elle ne le règle qu’aux heures données.',
+      'Presence detection controls the light of the car park at every hour. In the text it does so in the given hours only.'
     )
   ),
   ...rule(
@@ -112,9 +135,9 @@ export function rulesFor(fig: Figure, study: OpenedStudy): readonly string[] {
   ]
 }
 
-/** Without the settings of automatic shutters no rule brings Bbio close, nor the light in Cep (docs/official-results.md). */
+/** Without the settings of automatic shutters no rule brings Bbio close (docs/official-results.md). */
 export const lacksShutters = (fig: Figure, { last }: OpenedStudy) =>
-  fig !== 'dh' && last.report.approximated.some(({ code }) => code === 'AUTOMATIC_PROTECTION')
+  fig === 'bbio' && last.report.approximated.some(({ code }) => code === 'AUTOMATIC_PROTECTION')
 
 /** What was found, also that there is nothing: some surfaces have no such rule. */
 const found = new Map<string, number | 'none'>()
