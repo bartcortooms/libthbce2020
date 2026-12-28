@@ -66,16 +66,26 @@ describe('electric tanks of a study file', () => {
     // Tableau 282: 0.224 + 0.0663 × 180^(2/3) = 2.3376 kWh a day, and 0.1474 + 0.0719 × 50^(2/3) = 1.1232 below 75 litres. Eq. 1768 divides by 45 K and 24 h.
     for (const [volume, loss] of [[180, 2.1645], [50, 1.04]]) expect(systemOf(standing(volume)).tank).toMatchObject({ volume, standingLossStatus: 'CERTIFIED', standingLossCoefficient: expect.closeTo(loss, 3) })
     expect(codes(importRseeSummer(standing(180)).approximated)).toContain('ELECTRIC_TANK_DEFAULT')
-    // An entered loss and the default of a heat pump tank need no such reading.
+    // An entered loss needs no such reading.
     expect(codes(importRseeSummer(electric(study(), { Nature_Ballon: 2 })).approximated)).not.toContain('ELECTRIC_TANK_DEFAULT')
-    const heatPump = replaced(replaced(study(), '<Valeur_Certifiee_Justifiee_Defaut>2<', '<Valeur_Certifiee_Justifiee_Defaut>0<'), '<Nature_Ballon>5<', '<Nature_Ballon>2<')
-    expect(systemOf(heatPump).tank.standingLossStatus).toBe('SOURCE_DEFAULT_OTHER_TANK')
-    expect(codes(importRseeSummer(heatPump).approximated)).not.toContain('ELECTRIC_TANK_DEFAULT')
+  })
+
+  it('lend their default loss to the tank of a heat pump when the file calls it an electric one (AMB-311)', () => {
+    const file = kind => replaced(replaced(study(), '<Valeur_Certifiee_Justifiee_Defaut>2<', '<Valeur_Certifiee_Justifiee_Defaut>0<'), '<Nature_Ballon>5<', `<Nature_Ballon>${kind}<`)
+    // 180 litres. Lying: 0.939 + 0.0104 × 180 = 2.811 kWh a day. Standing: 2.3376. Over 45 K and 24 h.
+    for (const [kind, loss] of [[1, 2.6028], [2, 2.1645]]) {
+      expect(systemOf(file(kind)).tank).toMatchObject({ standingLossStatus: 'CERTIFIED', standingLossCoefficient: expect.closeTo(loss, 3) })
+      expect(codes(importRseeSummer(file(kind)).approximated)).toContain('ELECTRIC_TANK_DEFAULT')
+    }
+    expect(systemOf(file(5)).tank.standingLossStatus).toBe('SOURCE_DEFAULT_OTHER_TANK')
+    expect(codes(importRseeSummer(file(5)).approximated)).not.toContain('ELECTRIC_TANK_DEFAULT')
+    // An electric element alone: the same row.
+    expect(systemOf(electric(study(), { Valeur_Certifiee_Justifiee_Defaut: 0, Nature_Ballon: 1 })).tank.standingLossCoefficient).toBeCloseTo(2.6028, 3)
   })
 
   it('are refused with a default loss under another code, another setpoint or outside the heated volume, and give no Cep', () => {
     const blocked = fields => codes(importRseeSummer(electric(study(), fields)).blockers)
-    for (const Nature_Ballon of [0, 1, 3, 4, 5]) expect(blocked({ Valeur_Certifiee_Justifiee_Defaut: 0, Nature_Ballon })).toEqual(['HOT_WATER_VALUES'])
+    for (const Nature_Ballon of [0, 3, 4, 5]) expect(blocked({ Valeur_Certifiee_Justifiee_Defaut: 0, Nature_Ballon })).toEqual(['HOT_WATER_VALUES'])
     expect(blocked({ Theta_Cons: 60 })).toEqual(['HOT_WATER_VALUES'])
     expect(codes(importRseeSummer(replaced(electric(study()), /<Pos_Gen>1</g, '<Pos_Gen>0<')).blockers)).toEqual(['HOT_WATER_SYSTEM'])
     expect(codes(importRseeEnergy(electric(study())).blockers)).toEqual(['HEATING_SYSTEM'])

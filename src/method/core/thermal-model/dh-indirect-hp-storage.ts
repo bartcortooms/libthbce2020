@@ -561,7 +561,8 @@ function prepareBaseOnlyEcsStorage(system: BaseOnlyEcsStorageCore, declaredRelat
       (setpoint - hysteresisK <= priorSensor && priorSensor < setpoint &&
         input.previous.olderSensorTemperature < priorSensor);
     const eq1814 = priorSensor < setpoint + input.previous.previousSensorLoss / capacities[sensorIndex];
-    const active = fp && eq1813 && eq1814; // AMB-060 extends the type 0 AND of AMB-062, not printed uniquely.
+    // The page adds Eq. 1814 "dans le cas d'un générateur de base seulement" (p. 1110), so a tank with a backup inside goes without it (AMB-312).
+    const active = fp && eq1813 && (backup !== null || eq1814);
     const controllerRequest = active ? Math.max(0,
       (backup === null ? zoneCapacity * temperatures.reduce((sum, t) => sum + setpoint - t, 0) :
         temperatures.reduce((sum, t, z) => sum + capacities[z] * (setpoint - t), 0)) + standingLoss * TIMESTEP_HOURS) : 0;

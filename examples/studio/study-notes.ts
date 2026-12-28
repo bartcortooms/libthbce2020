@@ -111,7 +111,7 @@ const read: Partial<Record<Code, string>> = {
   ELECTRIC_TANK_REPRESENTED:
     'Pour le DH, la résistance d’un ballon électrique est remplacée par une machine sur air extérieur au moins aussi puissante. Le thermostat et ses heures viennent du fichier (AMB-236).',
   ELECTRIC_TANK_DEFAULT:
-    'Le fichier dit que les pertes d’un ballon électrique sont celles par défaut. Nous prenons celles d’un ballon debout (annexe III, tableau 282, p. 1091). Si le fichier écrit une autre valeur à côté, elle ne sert pas. Le format publié ne dit pas comment lire si le ballon est debout ou couché : c’est notre lecture (AMB-236).',
+    'Le fichier dit que les pertes du ballon sont celles par défaut, et que c’est un ballon électrique, debout ou couché. Nous prenons la ligne de ce ballon (annexe III, tableau 282, p. 1091), aussi quand une pompe à chaleur le chauffe. Si le fichier écrit une autre valeur à côté, elle ne sert pas. Le format publié n’explique pas ses numéros : 1 pour couché et 2 pour debout, c’est notre lecture (AMB-236 et AMB-311).',
   TANKS_OUTSIDE:
     'Les ballons communs sont hors du volume chauffé. Ni eux ni ce qui les chauffe ne réchauffent les logements : le DH n’en dépend pas (annexe III, § 9.14.3.2.6).',
   WATER_PIPES_OUTSIDE:
@@ -372,8 +372,8 @@ const lines: Record<string, ((study: OpenedStudy) => Line) | undefined> = {
     L('thermostat du fichier', 'thermostat of the file')
   ],
   ELECTRIC_TANK_DEFAULT: () => [
-    L('Pertes du ballon électrique', 'Losses of the electric tank'),
-    L('par défaut, ballon debout', 'default, standing tank')
+    L('Pertes du ballon', 'Losses of the tank'),
+    L('par défaut, selon le type de ballon du fichier', 'default, by the kind of tank in the file')
   ],
   TANKS_OUTSIDE: () => [
     L('Ballons communs hors du volume chauffé', 'Shared tanks outside the heated volume'),
