@@ -32,6 +32,7 @@ import type { IndicativeAirflowReport } from '../simulation/indicative-airflow.j
 import type { RegulatoryInput, BbioThresholdResult } from '../core/regulatory/types.js';
 import type { ResidentialDhMaximumInput, ResidentialDhMaximumRaw } from '../core/regulatory/calculators/dh-maximum-raw.js';
 import type { ResidentialMiMaximaInput, ResidentialMiMaximaRaw } from '../core/regulatory/calculators/residential-mi-maxima-raw.js';
+import type { ResidentialCollectiveMaximaInput, ResidentialCollectiveMaximaRaw } from '../core/regulatory/calculators/residential-collective-maxima-raw.js';
 import type { ResidentialDhAnnualInput, ResidentialDhExtractionAnnualInput, ResidentialDhSharedHpAnnualInput,
   ResidentialDhDirectJouleTankExtractionAnnualInput, ResidentialDhDirectJouleTankDoubleFlowAnnualInput,
   ResidentialDhThermodynamicWaterHeaterExtractionAnnualInput, ResidentialDhThermodynamicWaterHeaterDoubleFlowAnnualInput,
@@ -200,7 +201,7 @@ export interface ResidentialHouseRequest {
     constraint: { basis: 'CHAPTER_V_ESTABLISHED'; category: 1 | 2 };
     thermalInputRoute?: ResidentialCepAssembledEnvelope2026 | ResidentialCepFinishedValues2026 };
   /** Optional, independently evaluated limits; never a compliance verdict. */
-  limits?: { bbio?: RegulatoryInput; dh?: ResidentialDhMaximumInput; maxima?: ResidentialMiMaximaInput };
+  limits?: { bbio?: RegulatoryInput; dh?: ResidentialDhMaximumInput; maxima?: ResidentialMiMaximaInput | ResidentialCollectiveMaximaInput };
 }
 /** Physical Th-C declarations accepted by the compiled annual engines, without building/weather dependencies. */
 export type ResidentialThCDeclarations = DistributiveOmit<ResidentialManualLogComplementaryThCAnnualInput, 'building' | 'weather'> | Omit<ResidentialStandaloneGasHotWaterThCAnnualInput, 'building' | 'weather'> | Omit<ResidentialSharedGasRadiatorThCAnnualInput, 'building' | 'weather'> | DistributiveOmit<ResidentialPelletComplementaryThCAnnualInput, 'building' | 'weather'> | ResidentialGasRadiatorThCDeclarations |
@@ -441,5 +442,5 @@ export interface ResidentialEvaluationResult {
   cep?: ResidentialIndicatorOutcome<ResidentialComputedCepValue>;
   cepNr?: ResidentialIndicatorOutcome<ResidentialComputedCepValue>;
   limits: { bbio?: ResidentialOutcome<BbioThresholdResult>; dh?: ResidentialOutcome<ResidentialDhMaximumRaw>;
-    maxima?: ResidentialOutcome<ResidentialMiMaximaRaw> };
+    maxima?: ResidentialOutcome<ResidentialMiMaximaRaw | ResidentialCollectiveMaximaRaw> };
 }

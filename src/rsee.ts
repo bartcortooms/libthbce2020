@@ -17,11 +17,14 @@ import type { OpeningStackHeightInput } from './method/core/ventilation/opening-
 import { climateZoneFor, type BioclimaticDeclaration } from './house.js'
 import { residentialEdition, uses2026Envelope } from './method/core/regulatory/residential-edition.js'
 import { Ledger, Notes, verdict, type RseeCoverage, type RseeNote, type RseeUnrecognised, type RseeVerdict } from './rsee-account.js'
+import { ceilingsOf, worksOf, type RseeCeilings } from './rsee-ceilings.js'
 import { crossedInWinter, withZonesJoined } from './rsee-joined-zones.js'
 import { Sunspace } from './rsee-sunspace.js'
 import { child as outputChild, childrenOf as outputChildren, parseXml, sliceElement, textOf as outputText, type XmlNode } from './rsee-xml.js'
 
 export type { RseeCoverage, RseeDifference, RseeDirection, RseeEffect, RseeNeed, RseeNote, RseeUnrecognised, RseeVerdict } from './rsee-account.js'
+
+export type { RseeCeilings, RseeMissingFact } from './rsee-ceilings.js'
 
 export type RseeRefusal = 'NOT_A_STUDY' | 'UNSUPPORTED_VERSION' | 'CHOOSE_A_BUILDING' | 'NOT_A_HOUSE' | 'SEVERAL_ZONES' |
   'UNSUPPORTED_ELEMENT' | 'INVALID_FILE'
@@ -116,6 +119,8 @@ export interface RseeImportReport {
   /** What a comparison with the file's own results can mean, derived from the lists above. */
   readonly verdict: RseeVerdict
   readonly fileResults?: RseeFileResults
+  /** The maxima of the building by our own calculation, with the facts they follow from. Absent from the report of one zone or group. */
+  readonly ceilings?: RseeCeilings
 }
 
 export interface RseeImport {
@@ -242,6 +247,9 @@ interface Source {
   readonly version: string
   /** The buildings of which two zones are read as one (AMB-235). */
   readonly joined: ReadonlySet<XmlNode>
+  /** The same buildings before that, and the kind of works of each. */
+  readonly written: readonly XmlNode[]
+  readonly works: readonly string[]
   readonly results?: Output
 }
 
@@ -273,6 +281,7 @@ export function readStudy(xml: string, ledger: Ledger): Source {
   } catch (error) {
     refuse('INVALID_FILE', error instanceof Error ? error.message : String(error))
   }
+  const written = outputChildren(outputChild(input, 'Batiment_Collection'), 'Batiment')
   const { input: read, joined } = withZonesJoined(input)
   input = read
   const version = ledger.text(input, 'Version') ?? ''
@@ -287,7 +296,7 @@ export function readStudy(xml: string, ledger: Ledger): Source {
   if (xml.includes('<Sortie_Projet')) {
     try { results = outputOf(xml) } catch { results = undefined }
   }
-  return { input, simulation, buildings, version, joined, ...(results ? { results } : {}) }
+  return { input, simulation, buildings, version, joined, written, works: worksOf(xml), ...(results ? { results } : {}) }
 }
 
 function department(ledger: Ledger, simulation: XmlNode): string {
@@ -595,11 +604,12 @@ function importBuilding(source: Source, ledger: Ledger, summary: RseeBuilding, o
   } as unknown as BioclimaticDeclaration
 
   const fileResults = resultsOf(source.results, textOf(node, 'Index'), position, source.joined.has(node))
+  const ceilings = ceilingsOf({ building: source.written[position]!, position, works: source.works, date: textOf(source.simulation, 'Date_depot_PC'), climateZone, altitude, flats }, count)
   // Everything of this building's thermal input which the import above did not ask for.
   const { unrecognised, coverage } = ledger.audit(source.input, new Set(source.buildings.filter(item => item !== node)), { approximated, dropped }, flats)
   const lists = { mapped: mapped.list(), approximated: approximated.list(), dropped: dropped.list(), defaults: defaults.list(), unrecognised }
   return { declaration, report: { engineVersion: source.version, building: { position, of: count, dwellings, usage: flats ? 2 : 1 }, ...lists, coverage,
-    verdict: verdict(lists, { climateZone, altitudeM: altitude }), ...(fileResults ? { fileResults } : {}) } }
+    verdict: verdict(lists, { climateZone, altitudeM: altitude }), ...(fileResults ? { fileResults } : {}), ceilings } }
 }
 
 /** The unheated space that a surface faces, with its fixed factor b. A sunlit one has the factors of each hour instead, so what faces it keeps its whole loss, a b of 1 (Annexe III Eq. 106). */

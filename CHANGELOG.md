@@ -20,6 +20,11 @@ Each version says what it changes in **calculated results** and in **declaration
 
 - **A house over a ventilated crawl space** (« vide sanitaire ») can be declared: `envelope.crawlSpace` takes the place of `envelope.slab` in a `House`, a described shape and an envelope without equipment. It gives Bbio, DH, Cep and Cep,nr, and `exportRsee` writes it. `crawlSpaceFloor` calculates the U of such a floor alone. In TypeScript `envelope.slab` of a `House` can now be absent. No result of an existing declaration changes. ([the guide](docs/houses.md#a-house-over-a-crawl-space), AMB-295 to AMB-297)
 
+### Declarations and interface
+
+- **Ceilings of flats.** `flatCeilings` gives the maxima of Bbio, Cep, Cep,nr and Ic énergie of a building of flats by permit date, with every coefficient. A study of flats can declare them in `limits.maxima`. (AMB-289, AMB-299)
+- **Ceilings in the report of an import.** `report.ceilings` has the ceilings of the house or the flats, the facts of the file that they follow from, and what is missing. No calculated result changes. (AMB-298)
+
 ## 0.13.0
 
 ### Calculated results

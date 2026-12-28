@@ -19,6 +19,7 @@ import { BbioMaxCalculator } from '../core/regulatory/calculators/bbio-max-calcu
 import { calculateMbbruit } from '../core/regulatory/modulation/building-modulation.js';
 import { calculateResidentialDhMaximumRaw } from '../core/regulatory/calculators/dh-maximum-raw.js';
 import { calculateResidentialMiMaximaRaw, ResidentialMiMaximaInputError } from '../core/regulatory/calculators/residential-mi-maxima-raw.js';
+import { calculateResidentialCollectiveMaximaRaw } from '../core/regulatory/calculators/residential-collective-maxima-raw.js';
 import { resolveRegulatoryInfiltrationScreening, InfiltrationScreeningInputError, type InfiltrationScreeningDeclaration } from '../core/ventilation/infiltration-calculator.js';
 import { resolveFixedSfPeakDuration, FixedSfPeakDurationInputError, type FixedSfDurationOwner } from '../core/ventilation/fixed-sf-peak-duration.js';
 import { BbioCalculator } from '../indicators/bbio/bbio-calculator.js';
@@ -418,6 +419,22 @@ export function evaluateResidentialBbio(getInputs: () => ReturnType<typeof prepa
   });
 }
 
+/** The facts that only the ceilings of flats have: every home, and a noise class that may be absent where no ceiling depends on it (AMB-289). */
+function calculateMaxima(limit: NonNullable<NonNullable<ResidentialHouseRequest['limits']>['maxima']>, building: Building) {
+  const flats = building.zones[0].usage === UsageType.COLLECTIVE_HOUSING;
+  requireInput(flats || building.zones[0].usage === UsageType.SINGLE_FAMILY_HOUSE, 'UNSUPPORTED_RESIDENTIAL_SCOPE',
+    ['building.zones[0].usage', 'limits.maxima'], 'The raw maxima exist for one maison individuelle or for flats.');
+  requireInput(flats === 'usage' in limit, 'INVALID_DECLARATION', ['limits.maxima.usage', 'building.zones[0].usage'],
+    'The maxima of flats name their usage, LOGEMENT_COLLECTIF. Those of a house do not.');
+  requireInput('usage' in limit && limit.noise === undefined || (typeof building.noiseZone === 'string' && limit.noise?.zone === building.noiseZone),
+    'INVALID_DECLARATION', ['limits.maxima.noise.zone', 'building.noiseZone'],
+    'The selected maximum must use the evaluated part’s established BR exposure.');
+  if (!('usage' in limit)) return calculateResidentialMiMaximaRaw(globalThis.structuredClone(limit));
+  requireInput(building.zones.length === 1 && limit.zones === undefined && limit.dwellingCount === building.zones[0].dwellingInfo?.numberOfDwellings, 'INVALID_DECLARATION',
+    ['limits.maxima.dwellingCount', 'building.zones[0].dwellingInfo.numberOfDwellings'], 'The maxima of flats must count the homes of this building.');
+  return calculateResidentialCollectiveMaximaRaw(globalThis.structuredClone(limit));
+}
+
 /** Optional, independently evaluated limits; they read the caller's `actualEquipment` (via the scenario), never the installation. */
 export async function evaluateResidentialLimits(request: ResidentialHouseRequest, limits: ResidentialEvaluationResult['limits'],
   getBuilding: () => Building): Promise<void> {
@@ -473,9 +490,6 @@ export async function evaluateResidentialLimits(request: ResidentialHouseRequest
     const limit = request.limits!.maxima!;
     requireInput(request.limits?.bbio === undefined, 'INVALID_DECLARATION',
       ['limits.bbio', 'limits.maxima'], 'Declare one Bbio ceiling route for the selected house.');
-    requireInput(building.zones[0].usage === UsageType.SINGLE_FAMILY_HOUSE,
-      'UNSUPPORTED_RESIDENTIAL_SCOPE', ['building.zones[0].usage', 'limits.maxima'],
-      'The selected raw maxima route supports one maison individuelle only.');
     requireInput(limit !== null && typeof limit === 'object' && limit.partId === building.id &&
       limit.permitDepositDate === request.permitDepositDate &&
       limit.climateZone === building.location.climateZone && limit.altitudeMeters === building.location.altitude,
@@ -491,10 +505,7 @@ export async function evaluateResidentialLimits(request: ResidentialHouseRequest
     requireInput(referenceSurface.value === limit.habitableReferenceArea && referenceSurface.basis === 'SHAB' &&
       (referenceSurface.scope.kind === 'whole-building' || referenceSurface.scope.partId === limit.partId),
       'INVALID_DECLARATION', ['limits.maxima.habitableReferenceArea', 'building.regulatoryReferenceSurface'],
-      'The maximum must use this same selected MI part’s declared habitable Sref.');
-    requireInput(typeof building.noiseZone === 'string' && limit.noise?.zone === building.noiseZone,
-      'INVALID_DECLARATION', ['limits.maxima.noise.zone', 'building.noiseZone'],
-      'The selected MI maximum must use the evaluated part’s established BR exposure.');
+      'The maximum must use this same selected part’s declared habitable Sref.');
     requireInput(request.cep === undefined || (request.cep !== null && request.cep.partId === limit.partId &&
       request.cep.edition === limit.edition && request.cep.applicability === limit.applicability?.kind),
     'INVALID_DECLARATION', ['limits.maxima', 'cep'],
@@ -504,7 +515,7 @@ export async function evaluateResidentialLimits(request: ResidentialHouseRequest
       (request.limits?.dh === undefined || request.limits.dh?.constraint?.category === limit.constraint?.category),
     'INVALID_DECLARATION', ['limits.maxima.constraint', 'limits.maxima.airConditioned', 'actualEquipment', 'cep', 'limits.dh'],
     'The selected ceiling must use the same installed cooling and established category declarations.');
-    return calculateResidentialMiMaximaRaw(globalThis.structuredClone(limit));
+    return calculateMaxima(limit, building);
   });
   if (request.limits?.dh !== undefined) limits.dh = await outcome(() => {
     const equipment = selectedEquipment(request);
