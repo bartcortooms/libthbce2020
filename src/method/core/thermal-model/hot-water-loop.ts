@@ -5,7 +5,7 @@
 import { celsius, watts, wattHours, type Celsius, type Length } from '../../utils/units.js';
 import { calculateDhDomesticHotWaterHour, type DhDomesticHotWaterHourInput, type DhDomesticHotWaterHourResult, type DhDomesticHotWaterInput, type DhRecoveredWaterHeat } from './dh-domestic-hot-water.js';
 import type { TankSecondaryDeclaration, TankSecondaryHour } from './tank-place.js';
-import { demandShare, type PlantBeside } from './zones-on-one-plant.js';
+import { besideOnPipes, demandShare, type PlantBeside } from './zones-on-one-plant.js';
 
 /** The whole loop, as it stands in the building. The calculation divides it by `homes`. */
 export interface HotWaterLoop {
@@ -100,9 +100,12 @@ export function prepareHotWaterLoop(network: 'NONE' | HotWaterLoop, departureC: 
   });
 }
 
-/** AMB-220, Eqs. 1737 to 1739 and 1750: the parts of a home in the loop of two zones. Undefined if the loop is that of its own zone. */
-function partsBeside(homes: number, drawnWh: number, { zone, other }: PlantBeside): LoopParts | undefined {
-  return homes === zone.homesTogether ? { asked: demandShare(zone.homes * drawnWh, other.drawnWh, zone.areaShare) / zone.homes, area: zone.areaShare / zone.homes } : undefined;
+/** AMB-220, Eqs. 1737 to 1739 and 1750: the parts of a home in the loop of two zones, or of several buildings (AMB-256). Undefined if the loop is that of its own zone. */
+function partsBeside(homes: number, drawnWh: number, beside: PlantBeside): LoopParts | undefined {
+  const behind = besideOnPipes(homes, beside);
+  if (behind === undefined) return undefined;
+  const { zone, other } = behind;
+  return { asked: demandShare(zone.homes * drawnWh, other.drawnWh, zone.areaShare) / zone.homes, area: zone.areaShare / zone.homes };
 }
 
 /** The pipes of hot water that is made at the moment of use, with a loop where a boiler serves several homes. */

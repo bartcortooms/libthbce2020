@@ -40,7 +40,7 @@ function heaterOf(records: Records, generation: XmlNode): 'NONE' | XmlNode | und
 }
 
 /** The heat pump on outdoor air and the one sort of tank that it warms, when nothing else in the generation does. */
-function machineAndTank(records: Records, generation: XmlNode) {
+export function machineAndTank(records: Records, generation: XmlNode) {
   const found = tanksOf(records, generation), [tank] = found, sources = childrenOf(records, tank, 'Source_Ballon_Base_Collection'), [machine] = sources
   if (found.length !== 1 || !tank || sources.length !== 1 || !machine || !onOutdoorAir(records, generation, machine)) return undefined
   // Hot water first, and the tank for hot water alone.

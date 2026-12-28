@@ -94,6 +94,40 @@ describe('a tank with its machine for each house, counted in one generation (AMB
   })
 })
 
+describe('houses on one generation that also heats their rooms (AMB-234)', () => {
+  const houses = xml => replaced(replaced(xml, /<Usage>2</g, '<Usage>1<'), /<nb_lgt_gr_em_e>\d+<\/nb_lgt_gr_em_e>/g, '')
+  const own = { tank: { nb_assembl: 2 }, generation: { Id_Bat: 1, Pos_Gen: 1, Id_Et: 0 }, pipes: { Type_Prim: 2, Lvc_Prim: 0, Lhvc_Prim: 0, Pcirc_Prim_Ch: 0 }, loop: { Type_Reseau_Intergroupe_ECS: 0 } }
+  const inRow = second => only(houses(onFirstPlant(together(sharedPump(1, own), second(sharedPump(1, own))))))
+
+  it('are described with all tanks and machines, and circuits of their own have nothing between them', () => {
+    const { energy, options } = inRow(xml => xml)
+    expect(options).toEqual({ houses: [1, 1] })
+    for (const { declaration, blockers, approximated } of energy) {
+      expect(codes(blockers)).toEqual([])
+      expect(codes(approximated)).not.toContain('MACHINES_OF_HOUSES')
+      const { system, hydraulic } = component(declaration, 'heat-pump')
+      expect([system.homes, system.tanks, system.heatPump.heating.identicalMachines]).toEqual([2, 2, 4])
+      expect(hydraulic.intergroup.kind).toBe('NO_PHYSICAL_BRANCH')
+    }
+  })
+
+  it('pay by what they ask in each hour, and by floor area when none asks (Eqs. 996 to 998)', async () => {
+    // The second house loses more heat. Both have 100 m².
+    const { groups } = await run(inRow(airy), { hours: 'all' }), [one, two] = groups.map(({ hours }) => hours.energy)
+    let asked = 0, idle = 0
+    one.forEach((hour, i) => {
+      for (const service of ['heating', 'ecs']) {
+        const heat = [hour, two[i]].map(({ services }) => services[service].freshWh), used = [hour, two[i]].map(({ electricityWh }) => electricityWh[service]), all = heat[0] + heat[1]
+        near(used[0], (used[0] + used[1]) * (all > 0 ? heat[0] / all : 0.5), `${service} in hour ${i}`)
+        if (used[0] > 0 && all > 0) asked++
+        if (used[0] > 0 && all === 0) idle++
+      }
+    })
+    expect(asked).toBeGreaterThan(1000)
+    expect(idle).toBeGreaterThan(100)
+  }, 120000)
+})
+
 describe('what stands in the way of Cep', () => {
   it('is named, and DH stays', () => {
     const panelled = importRseeGroups(withPanels(together(tied(2), tied(1)))).zones[0]

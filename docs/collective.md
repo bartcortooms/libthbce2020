@@ -175,6 +175,17 @@ A study of one zone alone then has no DH or Cep, because it does not say what th
 
 Each zone changes the heat that the other needs, so their years run side by side, and in every hour each knows what the other asks.
 
+### For several buildings
+
+One boiler can also serve several buildings. Give each building its own `id` and a study for each of its zones, one or two. Describe the boiler in the same words everywhere, with the same `generationId`, and give the flats of all buildings as `homes`. The number of flats behind pipes or a loop says whom they serve: all buildings, one building or one zone. The boiler stands outside the heated volume.
+
+```js
+const report = await simulateBuildings([[first], [north, south]])
+report.buildings.map(building => building.cep.value)
+```
+
+Each building has its own Cep. In every hour each pays for the part of the heat that it asks for. The same holds for a [heat network](#on-a-heat-network) and for [one heat pump](#one-heat-pump-for-the-building). [AMB-256](choices-equipment.md) gives the equations.
+
 ### On a heat network
 
 A building on a district heating network has a substation in the place of the boiler. The component is a `HEAT_NETWORK_SUBSTATION`. It has the fields of the boiler component, and only its generator differs:
