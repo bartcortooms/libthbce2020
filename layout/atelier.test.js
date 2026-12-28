@@ -1019,6 +1019,13 @@ async function comeBack(size, stored, language = 'fr') {
   return { page, errors, close: () => context.close() }
 }
 const figures = page => page.locator('.tabValue b').allInnerTexts()
+/** Calculates by the published text, as the page of that time did, or close to official results. */
+async function calculateBy(page, which) {
+  const choice = page.locator('#rules .seg button').nth(which === 'text' ? 1 : 0)
+  await choice.click()
+  await page.waitForFunction(node => node.getAttribute('aria-pressed') === 'true', await choice.elementHandle())
+  await calculated(page)
+}
 const undoIt = page => page.locator('[data-key="undo"]').click()
 
 describe('What the page kept before', () => {
@@ -1026,6 +1033,7 @@ describe('What the page kept before', () => {
     for (const name of ['loose', 'asked', 'variants', 'looseHere'])
       it(`${size[0]} px: ${name}, in the browser, has the figures it had`, { timeout: 60000 }, async () => {
         const { page, errors, close } = await comeBack(size, earlier[name])
+        await calculateBy(page, 'text')
         expect(await figures(page)).toEqual((name === 'variants' ? earlier.second : earlier[name]).figures)
         expect(errors).toEqual([])
         await close()
@@ -1038,6 +1046,7 @@ describe('What the page kept before', () => {
           mimeType: 'application/json',
           buffer: Buffer.from(JSON.stringify(earlier[name].file))
         })
+        await calculateBy(page, 'text')
         expect(await figures(page)).toEqual((name === 'variants' ? earlier.second : earlier[name]).figures)
         expect(errors).toEqual([])
         await close()
@@ -1045,11 +1054,59 @@ describe('What the page kept before', () => {
     for (const name of ['loose', 'variants'])
       it(`${size[0]} px: ${name}, in a link, has the figures it had`, { timeout: 60000 }, async () => {
         const { page, errors, close } = await visit(size, 'fr', 'reduce', earlier[name].link)
+        await calculateBy(page, 'text')
         expect(await figures(page)).toEqual((name === 'variants' ? earlier.second : earlier[name]).figures)
         expect(errors).toEqual([])
         await close()
       })
   }
+})
+
+describe('The two calculations', () => {
+  for (const [size, language] of [
+    [widths[0], 'fr'],
+    [widths[2], 'en']
+  ])
+    it(
+      `${size[0]} px, ${language}: the choice moves the figures and the picture, says why, and stays`,
+      { timeout: 90000 },
+      async () => {
+        const { page, errors, close } = await visit(size, language),
+          pressed = () => page.locator('#rules [aria-pressed="true"]').innerText(),
+          near = await figures(page)
+        expect(await pressed()).toMatch(/^(Proche de l’officiel|Close to official)$/)
+        await page.locator('[data-key="rules-why"]').click()
+        const why = page.locator('.rulesWhy .readings')
+        await page.waitForFunction(() => {
+          const words = document.querySelector('.rulesWhy .readings')?.textContent
+          return words && !words.includes('…')
+        })
+        const said = await why.innerText()
+        expect(await why.locator('.reasons li').count()).toBeGreaterThan(0)
+        expect(
+          await why.evaluate(node => {
+            const box = node.getBoundingClientRect()
+            return box.left >= 0 && box.right <= innerWidth && node.scrollWidth <= node.clientWidth + 1
+          })
+        ).toBe(true)
+        await page.locator('[data-key="rules-why"]').click()
+        await calculateBy(page, 'text')
+        const text = await figures(page)
+        for (const [i, figure] of text.entries()) expect(figure).not.toBe(near[i])
+        // The sentence named both figures before the choice was made.
+        expect(said).toContain(near[0])
+        expect(said).toContain(text[0])
+        expect(await page.locator('.sum').first().innerText()).toContain(text[0])
+        await page.reload()
+        await calculated(page)
+        expect(await pressed()).toMatch(/^(Selon le texte|By the text)$/)
+        expect(await figures(page)).toEqual(text)
+        await calculateBy(page, 'closest')
+        expect(await figures(page)).toEqual(near)
+        expect(errors).toEqual([])
+        await close()
+      }
+    )
 })
 
 describe('Nothing is lost by a slip', () => {
@@ -3577,7 +3634,7 @@ describe('On a low screen', () => {
       await page.locator('[data-key="undo-wall"]').click()
       await calculated(page)
       expect(await page.locator('.changes li').count()).toBe(1)
-      const start = '47,1'
+      const start = '46,6'
       await page.locator('[data-key="undo-glass"]').click()
       await calculated(page)
       expect(await page.locator('.changes').count()).toBe(0)
@@ -5049,7 +5106,7 @@ describe('The year adding up', () => {
           .locator('.sumParts [data-tone="cooling"]')
           .evaluate(node => node.getBoundingClientRect().width)
         expect(cold).toBe(0)
-        expect(await page.locator('.sum > p').innerText()).toMatch(/^Du 1er janvier au .+ sur 47,1/)
+        expect(await page.locator('.sum > p').innerText()).toMatch(/^Du 1er janvier au .+ sur 46,6/)
         expect(await page.locator('#tab-bbio .standing').innerText()).toMatch(/^au \d+/)
         await page.waitForTimeout(900)
         const { picture, strip, bottom } = await page.evaluate(() => ({

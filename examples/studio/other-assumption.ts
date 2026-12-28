@@ -1,5 +1,5 @@
-// A figure of ours once more, with the rules that official results seem to follow where they differ from the published text.
-// or by the text itself, when the page follows those rules. They are our own hypotheses (docs/official-results.md).
+// The figure on screen once more by the other rules: those that official results seem to follow, or those of the published
+// text. The first are our own hypotheses (docs/official-results.md).
 import { useEffect, useState } from 'preact/hooks'
 import { createWorker } from '../studio-worker-factory.ts'
 import { h, part } from './live.ts'
@@ -123,8 +123,8 @@ const rulesOfCep = (study: Ruled, zones: Zones) => [
   ...rule(
     zones.some(({ isCooled }) => !isCooled),
     L(
-      'Un DH de plus de 350 °C·h ajoute du froid au Cep. Ce DH est calculé ici au plus près, lui aussi.',
-      'A DH above 350 °C·h adds cooling to Cep. That DH is the closest one here too.'
+      'Un DH de plus de 350 °C·h ajoute du froid au Cep, et ce DH change avec les règles lui aussi.',
+      'A DH above 350 °C·h adds cooling to Cep, and that DH changes with the rules too.'
     )
   )
 ]
@@ -283,7 +283,7 @@ const Other = ({ name, inputs, files, fig, mine, part, rules }: Asked) => {
     ),
     rules.length
       ? [
-          h('p', L('Ce qui diffère du texte ici :', 'What differs from the text here:')),
+          h('p', L('Près de l’officiel, pour ce bâtiment :', 'Close to official, for this building:')),
           h('ul.reasons', ...rules.map(words => h('li', words)))
         ]
       : null,

@@ -59,6 +59,7 @@ const closest = await simulate(closestToOfficialResults(study))
 - The last column of the table says which calculations take a rule. The report names every rule it used.
 - Cep also changes through the cooling that a high DH adds.
 - Each calculation takes it by itself as well: `withBbioProfile(study, 'closest')`, `withComfortProfile` and `withEnergyProfile`. A declaration keeps that word. A later version can know more rules, so its `closest` can give other results. [The words](comfort-comparison.md#the-words) ask for the rules one by one.
+- The [Atelier](studio.md#two-calculations) opens with these rules and can be set to the text.
 - It is an estimate, and never proof of compliance.
 - It is made of [the comparison profiles](comfort-comparison.md) and refuses what they refuse, such as vegetated walls.
 

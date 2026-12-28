@@ -1,4 +1,5 @@
 // The calculation behind the pictures of Bbio.
+import { rulesNote } from './rules.ts'
 import { inParts, partName, wholeOf } from './home-words.ts'
 import { onCompass } from './own.ts'
 import { replayBbio } from '../../dist/index.js'
@@ -150,7 +151,8 @@ function points(
     {
       source:
         L('Arrêté du 4 août 2021, annexe II §5.2.1, éq. 126. ', 'Order of 4 August 2021, Annexe II §5.2.1, Eq. 126. ') +
-        rounded()
+        rounded() +
+        rulesNote()
     }
   )
 }
@@ -546,7 +548,8 @@ function steps(run: NeedRun, before: NeedRun | undefined, hour: number) {
       cls: 'steps',
       source:
         L('Annexe III, éq. 806–808 ; annexe II, éq. 126. ', 'Annexe III, Eqs. 806–808; Annexe II, Eq. 126. ') +
-        rounded()
+        rounded() +
+        rulesNote()
     }
   )
 }

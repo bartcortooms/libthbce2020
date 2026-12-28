@@ -311,13 +311,14 @@ const glazed: Record<SideName, number> = { front: 8.5, right: 3.5, back: 2.5, le
 // ---- How far the form was from real studies
 /**
  * The form less the study, in % of the study: the lowest and the highest of 34 new buildings, at either end of the setting
- * of automatic shutters. All 34 studies meet their Bbio ceiling. How it was done: docs/any-shape.md.
+ * of automatic shutters. All 34 studies meet their Bbio ceiling. The range covers both calculations of the page, by the
+ * text and close to official, of which the second was made for 22 of them. How it was done: docs/any-shape.md.
  */
 export const compared = {
   buildings: 34,
-  bbio: { low: -31, high: 17 },
-  dh: { low: -10, high: 120 },
-  cepNr: { low: -19, high: 58 },
+  bbio: { low: -31, high: 18 },
+  dh: { low: -11, high: 123 },
+  cepNr: { low: -19, high: 59 },
   /** How many of them the form puts above their Bbio ceiling, by the setting of the shutters. */
   aboveBbio: [3, 6]
 } as const

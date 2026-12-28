@@ -1,4 +1,5 @@
 // The calculation behind the pictures of Cep.
+import { rulesNote } from './rules.ts'
 import { flatsOf, hasCarPark, wholeOf } from './home-words.ts'
 import { h } from './live.ts'
 import { L, n, fixed, signed, percent, p, upper } from './i18n.ts'
@@ -169,7 +170,8 @@ function purchases(
           now.year > 0 &&
           run.report.cep.detail.coolingForfait?.finalKwhPerM2 > 0 &&
           L('Le forfait d’été se calcule sur l’année. ', 'The summer allowance is calculated over the year. '),
-        rounded()
+        rounded(),
+        rulesNote()
       ]
     }
   )

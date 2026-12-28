@@ -1,4 +1,5 @@
 // The calculation behind the pictures of DH.
+import { rulesNote } from './rules.ts'
 import { wholeOf } from './home-words.ts'
 import { h } from './live.ts'
 import { L, n, fixed, signed, p, stamp, monthNames, dayLabel, upper } from './i18n.ts'
@@ -173,18 +174,6 @@ function allowance(run: Run) {
     { source: annex(1385, L('éq. 2494', 'Eq. 2494')) }
   )
 }
-const basisNote = (report: HeatRun['report']) => {
-  const basis = report.dh.detail.calculationBasis
-  return basis?.kind === 'OWN_HYPOTHESES'
-    ? L(
-        ' Calculé avec nos propres hypothèses, qui ne sont pas dans la méthode publiée · ',
-        ' Calculated with our own hypotheses, which are not in the published method · '
-      ) +
-        basis.profile +
-        '.'
-    : ''
-}
-
 export function yearOfHeat(run: HeatRun, before: HeatRun | undefined) {
   const { report } = run,
     { period } = state,
@@ -201,7 +190,7 @@ export function yearOfHeat(run: HeatRun, before: HeatRun | undefined) {
       `Of which ${n(d.hoursAtOrAboveComfortPlusOneDegree, 0)} h at 1 °C or more above the limit, and ${n(d.hoursAtOrAboveComfortPlusTwoDegrees, 0)} h at 2 °C or more. Annexe III §13.5.2 and §13.5.3.7–8. `
     ) +
     rounded() +
-    basisNote(report)
+    rulesNote()
   return page(
     period !== 'year' && account!.year > 0
       ? L(
@@ -291,9 +280,7 @@ export function threeDaysOfHeat(run: HeatRun, before: HeatRun | undefined) {
         name: dayLabel,
         total: theseDays(count),
         source:
-          L('Annexe III §13.5.2 et §13.5.3.7–8. ', 'Annexe III §13.5.2 and §13.5.3.7–8. ') +
-          rounded() +
-          basisNote(run.report)
+          L('Annexe III §13.5.2 et §13.5.3.7–8. ', 'Annexe III §13.5.2 and §13.5.3.7–8. ') + rounded() + rulesNote()
       })
     ]
   )
@@ -381,7 +368,8 @@ export function hourOfHeat(run: HeatRun, before: HeatRun | undefined, hour: numb
         ],
         {
           cls: 'steps',
-          source: L('Annexe III §13.5.2 et §13.5.3.7–8. ', 'Annexe III §13.5.2 and §13.5.3.7–8. ') + rounded()
+          source:
+            L('Annexe III §13.5.2 et §13.5.3.7–8. ', 'Annexe III §13.5.2 and §13.5.3.7–8. ') + rounded() + rulesNote()
         }
       ),
       table(

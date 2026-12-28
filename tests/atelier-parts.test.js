@@ -363,8 +363,8 @@ describe('The year of flats in two parts', () => {
 
 it('names the rule on the light of a car park only when its detection has hours for a part of the time', () => {
   const study = presenceDetection => ({
-    equipment: { declaration: { installation: { components: [], house: { thc: { installedUses: { carParks: { parks: [{ lighting: { presenceDetection } }] } } } } } } },
-    last: { declaration: { building: { zones: [{ usage: 1, isCooled: true }], envelope: { windows: [], linearThermalBridges: [] } } } }
+    installations: [{ components: [], house: { thc: { installedUses: { carParks: { parks: [{ lighting: { presenceDetection } }] } } } } }],
+    building: { zones: [{ usage: 1, isCooled: true }], envelope: { windows: [], linearThermalBridges: [] } }
   })
   const day = [[0, 24]], named = hours => rulesFor('cep', study(hours)).some(words => /parking|car park/.test(words))
   expect([{ weekdays: [[0, 2]], weekend: [[0, 2]] }, { weekdays: day, weekend: [] }].map(named)).toEqual([true, true])
@@ -374,8 +374,8 @@ it('names the rule on the light of a car park only when its detection has hours 
 it('names a rule only where the building has what it applies to', () => {
   const surface = (horizon, more = {}) => ({ groupId: 'g', area: 50, inclination: 0, declaredEffectiveBoundary: { azimuthalMasks: horizon ? [{ kind: 'permanent', horizon }] : [] }, ...more })
   const study = ({ components = [], walls = [], roofs = [], windows = [], winterTraversant = true } = {}) => ({
-    equipment: { declaration: { installation: { components, house: {} } } },
-    last: { declaration: { building: { zones: [{ usage: 1, isCooled: true, groups: [{ id: 'g' }], infiltrationGeometry: { hZone: 2.5, winterTraversant } }], envelope: { windows, walls, roofs, linearThermalBridges: [] } } } }
+    installations: [{ components, house: {} }],
+    building: { zones: [{ usage: 1, isCooled: true, groups: [{ id: 'g' }], infiltrationGeometry: { hZone: 2.5, winterTraversant } }], envelope: { windows, walls, roofs, linearThermalBridges: [] } }
   })
   const says = (fig, words, parts) => rulesFor(fig, study(parts)).some(line => words.test(line))
   const heater = (location, ...others) => ({ components: [{ kind: 'THERMODYNAMIC_WATER_HEATER', system: { ...(location ? { location } : {}), ...(others.length ? { others } : {}) } }] })
