@@ -24,6 +24,8 @@ export const refusals = {
   SHUTTER: 'a shutter has a control that this calculation does not know',
   VENTILATION: 'the air is not simply extracted from the rooms, with inlets that this calculation knows',
   EQUIPMENT: 'the heating or the hot water comes from equipment that this calculation does not know',
+  COOLING: 'the rooms are cooled by a machine',
+  ALTITUDE: 'the method gives two values for the lump sum for cooling at exactly 400 or 800 m',
   FANS: 'there are ceiling fans',
   OPENING: 'the windows open in a way that this calculation does not know',
   UNKNOWN_FIELD: 'the study has a field that this calculation was never told about',

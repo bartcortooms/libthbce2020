@@ -4,7 +4,7 @@
 mod common;
 use common::read;
 use std::collections::BTreeMap;
-use thbce::{air::*, boiler::*, calendar, climate::{self, Sun}, emitters::*, envelope::*, heat_pump::*, house, json::Json, lighting, openings::*, pipes::*, room::*, rules::*, schedule::*, seasons::*, shutters::*, solar::*, storage::*, summer::*, tank::*, ventilation::*};
+use thbce::{air::*, balanced::*, boiler::*, calendar, climate::{self, Sun}, emitters::*, envelope::*, heat_pump::*, house, json::Json, lighting, openings::*, pipes::*, room::*, rules::*, schedule::*, seasons::*, shutters::*, solar::*, storage::*, summer::*, tank::*, ventilation::*};
 
 enum Stop {
     Skip(String),
@@ -324,6 +324,34 @@ fn extract(g: &G, r: &Rules) -> Out {
     let x = Extract { outlets, leak: duct_class(class).ok_or(Refused("class".into()))?, low_pressure: g.w("pression") == "low", ducts, fan_base: 0.0, fan_peak: 0.0 };
     let e = extract_flows(r, &x, g.n("SHAB_gr")).map_err(|e| if e.contains("no air") { Skip("a system that draws no air".into()) } else { Refused(e) })?;
     Ok(vec![("A_cond_rep", v(e.a_cond)), ("Ratfuitevc", v(e.inside)), ("q_spec_repris", v(e.q_spec)), ("q_repris_cond", v(e.q_cond)), ("q_m_spec_repris", v(rho_room(g.n("theta_i_fin"), g.n("omega_i_fin")) * e.q_spec / 3600.0))])
+}
+
+fn balanced(g: &G, r: &Rules) -> Out {
+    only(g.len("theta_i_fin") == 1 && g.n("i_rafnoc_active") == 0.0, "several groups, or more air at night")?;
+    let one = |k: &str| g.l(k)[0];
+    only(one("q_repris_cond") < 0.0 && one("q_souffle_cond") > 0.0, "a unit that only blows or only draws")?;
+    let hours = g.l("Dugd").iter().fold(0.0f64, |a, b| a.max(*b));
+    let mean = |side: &str| ((168.0 - hours) * g.n(&format!("Pvent_base_{side}")) + hours * g.n(&format!("Pvent_pointe_{side}"))) / 168.0;
+    let ducts = |side: &str, r: &str| (1.0 - one(&format!("Ratfuitevc_{side}"))) * one(&format!("A_cond_{side}")) / (one(r) + 0.02);
+    let entered = g.n("epsilon_saisi");
+    let mut unit = Balanced {
+        supply: [one("q_spec_souffle"), one("q_souffle_cond")],
+        extract: [one("q_spec_repris"), one("q_repris_cond")],
+        h_supply: ducts("souffle", "R_sou"),
+        h_extract: ducts("rep", "R_rep"),
+        fan_supply: mean("sou"),
+        fan_extract: mean("rep"),
+        efficiency: match g.w("statut_echangeur") { "certified" => entered, "justified" => 0.9 * entered, _ => (0.8 * entered).min(0.5) },
+        power: g.n("P_ech"),
+        coldest: g.n("theta_s_ech_rep_LIM"),
+        bypass: (g.w("isbypass") == "1").then(|| ["ext_bypass_hiver", "int_bypass_hiver", "ext_bypass_ete", "int_bypass_ete"].map(|k| g.n(&format!("theta_{k}")))),
+        b_et: g.n("b_et"),
+        rho: one("rho_air_souffle_1"),
+    };
+    let x = unit.hour(r, g.n("theta_ext"), g.n("we"), one("theta_i_fin"), one("omega_i_fin"), g.n("Aut_ch") == 1.0);
+    let m = x.moved;
+    Ok(vec![("T_air_souffle", v(m.t_souffle)), ("omega_air_souffle", v(m.omega_souffle)), ("q_m_spec_souffle", v(m.q_souffle)), ("q_m_spec_repris", v(m.q_repris)),
+        ("rho_air_souffle", v(unit.rho)), ("W_aux_v_gr", v(m.electricity)), ("T_air_extrait", v(x.rejected))])
 }
 
 fn emitter(g: &G, _: &Rules) -> Out {
@@ -710,7 +738,7 @@ fn vectors() {
         ("shutter-closing", shutter), ("shutter-automation", automation), ("window-opening", opening), ("window-airflow", airflow), ("zone-wind-leaks", leaks),
         ("zone-air-balance", balance), ("group-gains", gains), ("occupants-and-internal-gains", people), ("artificial-lighting", lamps), ("legal-time", time),
         ("occupancy-for-shutters", occupancy), ("season-running-sums", sums), ("season-of-the-day", season), ("long-heat-storage", capacity), ("summer-comfort-limit", comfort),
-        ("bbio-ventilation", blown), ("water-balance-of-a-group", moisture), ("extract-ventilation-of-a-dwelling", extract), ("extract-fan", fan),
+        ("bbio-ventilation", blown), ("water-balance-of-a-group", moisture), ("extract-ventilation-of-a-dwelling", extract), ("balanced-ventilation-of-a-dwelling", balanced), ("extract-fan", fan),
         ("equivalent-emitter-of-a-group", emitter), ("hot-water-taps", taps), ("hot-water-needs", water), ("hot-water-pipes-of-a-group", tap_pipes), ("restart-of-heating", again),
         ("temperatures-of-the-heating-pipes", heating_water), ("losses-of-the-heating-pipes", heating_losses), ("pipes-between-groups", shared), ("temperature-of-a-generation", gen_temperature),
         ("heat-pump-performance-table", table), ("heat-pump-part-load-data", part), ("heat-pump-in-an-hour", hour_of_pump), ("heat-pump-hot-water-before-heating", water_first),

@@ -36,7 +36,7 @@ fn main() -> Result<(), String> {
         let (i, n) = (t.input, &t.asked.now);
         let phi_i = 0.1 * t.gains.f_s1 + t.gains.f_s3 + t.gains.conv;
         let v = [i.h_gei, i.h_ges, i.theta_e, phi_i + i.h_gei * (i.theta_ei_eq - i.theta_e), i.phi_sl, i.phi_sh, i.phi_slow, t.gains.conv, t.gains.rad, t.gains.f_s1, t.free.op_mean(&rules),
-            n.i_mean, n.s_mean, n.i_end, n.s_end, n.mq_end, t.asked.need.q_sys_ch, -t.asked.need.q_sys_fr, t.asked.lamps, t.asked.aut_ch_eff as u8 as f64, t.aut_fr as u8 as f64, t.saison as f64, t.omega, t.open_flow, t.moved,
+            n.i_mean, n.s_mean, n.i_end, n.s_end, n.mq_end, t.asked.need.q_sys_ch, -t.asked.need.q_sys_fr, t.asked.lamps, t.asked.aut_ch_eff as u8 as f64, t.aut_fr as u8 as f64, t.saison as f64, t.omega, t.open_flow, t.moved.q_repris,
             t.flows.q_m_neuf_def + t.flows.q_m_neuf_ea, t.p_ib, t.limit.0, t.tank[0], t.tank[1], t.tank[2], t.tank[3], t.asked.need.ch_brut, i.theta_mq_previous, t.limit.1, t.used[0], t.used[1], t.used[2]];
         let mut l: Vec<String> = v.iter().map(|x| format!("{x:e}")).collect();
         for b in t.bays {

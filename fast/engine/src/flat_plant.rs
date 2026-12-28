@@ -1,8 +1,11 @@
 //! Hot water and heating of a house as numbers, for `flat_dh.rs`. `../bridge/plant.js` writes them, in the same order.
 
+use crate::balanced::Balanced;
 use crate::emitters::Programmer;
 use crate::flat::{Reader, R};
+use crate::air::Inlets;
 use crate::boiler::{Boiler, Flue};
+use crate::calendar::HOURS;
 use crate::heat_pump::*;
 use crate::pipes::*;
 use crate::plant::*;
@@ -14,6 +17,20 @@ use crate::ventilation::ExtractFlows;
 pub(crate) fn emitter(r: &mut Reader) -> R<Emitter> {
     let [p_em, p_sd, delta_vs, delta_vt, delta_presence, asked] = r.list()?;
     Ok(Emitter { p_em, p_sd, delta_vs, delta_vt, delta_presence, asked })
+}
+
+pub(crate) fn inlets(r: &mut Reader) -> R<Inlets> {
+    let self_regulating = r.flag()?;
+    let [m, m_prime, dp_1, dp_2, back] = r.list()?;
+    Ok(Inlets { self_regulating, m, m_prime, dp_1, dp_2, r: back })
+}
+
+/// Nothing, or air, surface, mass and moisture at the end of every hour.
+pub(crate) fn states(follow: &[f64]) -> R<Option<Vec<[f64; 4]>>> {
+    if !follow.is_empty() && follow.len() != HOURS * 4 {
+        return Err("flat: three temperatures and the moisture of every hour are needed to follow another calculation".into());
+    }
+    Ok((!follow.is_empty()).then(|| follow.chunks_exact(4).map(|h| [h[0], h[1], h[2], h[3]]).collect()))
 }
 
 fn limits(r: &mut Reader) -> R<UseLimits> {
@@ -65,9 +82,33 @@ fn network(r: &mut Reader) -> R<(HeatingPipes, f64)> {
     Ok((pipes, coldest))
 }
 
+/// The air that fans move: only drawn out, or also blown in through an exchanger.
+fn air(r: &mut Reader) -> R<(ExtractFlows, Option<Balanced>)> {
+    if !r.flag()? {
+        let [q_spec, fan] = r.list()?;
+        return Ok((ExtractFlows { q_spec, fan, ..Default::default() }, None));
+    }
+    let unit = Balanced {
+        supply: r.list()?,
+        extract: r.list()?,
+        h_supply: r.num()?,
+        h_extract: r.num()?,
+        fan_supply: r.num()?,
+        fan_extract: r.num()?,
+        efficiency: r.num()?,
+        power: r.num()?,
+        coldest: r.num()?,
+        b_et: r.num()?,
+        rho: r.num()?,
+        bypass: if r.flag()? { Some(r.list()?) } else { None },
+    };
+    unit.check()?;
+    Ok((ExtractFlows::default(), Some(unit)))
+}
+
 /// Everything but the emitters of the rooms, whose heat this only passes on.
 pub(crate) fn equipment(_rules: &Rules, r: &mut Reader, heat: &Emitter) -> R<Equipment> {
-    let [q_spec, fan] = r.list()?;
+    let (flows, balanced) = air(r)?;
     let [litres, litres_gross, theta, inside, outside, b] = r.list()?;
     let taps = TapLosses::of(theta, inside, outside, b);
     let water_place = place(r)?;
@@ -84,11 +125,12 @@ pub(crate) fn equipment(_rules: &Rules, r: &mut Reader, heat: &Emitter) -> R<Equ
         exchanger.check()?;
         WaterSource::Pump { tank, exchanger, machine: pump_use(r, Machine::HotWater)? }
     };
-    // The heating: electric heaters or air, a heat pump on the water of the heating, or a boiler on it.
-    let source = r.index(2)?;
+    // The heating: heaters whose energy does not count, a heat pump on the water of the heating, a boiler on it, electric heaters, or a
+    // heat pump that blows warm air.
+    let source = r.index(4)?;
     let mut system = HeatingSystem { emitters: vec![0], nets: Vec::new(), constant: None, source: HeatSource::Joule(f64::INFINITY) };
     let (mut boiler, mut boiler_power, mut boiler_place, mut coldest) = (None, 0.0, Place::Inside, None);
-    if source > 0 {
+    if source == 1 || source == 2 {
         let (net, cold) = network(r)?;
         coldest = Some(cold);
         system.nets.push((net, vec![0]));
@@ -104,12 +146,17 @@ pub(crate) fn equipment(_rules: &Rules, r: &mut Reader, heat: &Emitter) -> R<Equ
         boiler_power = 1000.0 * of[0];
         boiler_place = place(r)?;
         system.source = HeatSource::Boiler;
+    } else if source == 3 {
+        system.source = HeatSource::Joule(r.num()?);
+    } else if source == 4 {
+        system.source = HeatSource::Pump(pump_use(r, Machine::HeatingAir)?);
     }
     if kind == 2 && source != 1 {
         return Err("flat: the tank needs the heat pump of the heating".into());
     }
     Ok(Equipment {
-        flows: ExtractFlows { q_spec, fan, ..Default::default() },
+        flows,
+        balanced,
         shares: vec![1.0],
         asked: vec![heat.asked],
         systems: vec![system],
@@ -123,6 +170,8 @@ pub(crate) fn equipment(_rules: &Rules, r: &mut Reader, heat: &Emitter) -> R<Equ
         taps,
         programmer: Programmer::FixedHours,
         theta_iich_plus: 19.0,
+        first: None,
+        restart_base: None,
         coldest,
     })
 }

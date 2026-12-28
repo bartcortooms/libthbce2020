@@ -26,6 +26,8 @@ export type FastRefusalCode =
   | 'SHUTTER'
   | 'VENTILATION'
   | 'EQUIPMENT'
+  | 'COOLING'
+  | 'ALTITUDE'
   | 'FANS'
   | 'OPENING'
   | 'UNKNOWN_FIELD'
@@ -46,6 +48,28 @@ export interface FastDh {
   readonly dh: number
 }
 
+/** Cep and Cep,nr in kWh of primary energy for each m² and year: `report.cep.value` and `report.cepNr.value`. */
+export interface FastCep {
+  readonly refused?: undefined
+  readonly cep: number
+  readonly cepNr: number
+  /** The DH of the same study, which decides the lump sum for cooling. */
+  readonly dh: number
+  /** Final energy that the house buys, kWh/m² a year, after what it uses of its own panels. Electricity, but for the last two. */
+  readonly bought: {
+    readonly heating: number
+    readonly hotWater: number
+    readonly lighting: number
+    readonly fans: number
+    readonly pumps: number
+    readonly coolingLumpSum: number
+    readonly heatingGas: number
+    readonly hotWaterGas: number
+  }
+  /** kWh/m² a year that solar panels give, and the part of it that the house uses at once. */
+  readonly panels?: { readonly production: number, readonly used: number }
+}
+
 export interface FastRefusal {
   readonly refused: FastRefusalCode
   /** The same in words, with the part of the building where there is one. */
@@ -63,6 +87,8 @@ export interface FastCalculator {
    * that is too small for the house, or outdoor air that the correction for altitude makes drier than dry.
    */
   dh(study: Study): FastDh | FastRefusal
+  /** The Cep and the Cep,nr of a full study, in the same way, with the rules of its energy profile. The climate needs both years, Th-BC and Th-D. */
+  cep(study: Study): FastCep | FastRefusal
 }
 
 /**

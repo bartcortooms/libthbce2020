@@ -2,20 +2,34 @@
 import { gzipSync } from 'node:zlib'
 import { readFileSync } from 'node:fs'
 import { fastBbio } from '../index.js'
-import { climateOf, T, wasm } from './compare.js'
-import { randomHouse } from './random-house.js'
-const example = T.exampleHouse('electric'), base = T.bioclimaticDeclaration(T.compile(example, T.teachingClimate(T.siteOf(example))))
-const { house } = randomHouse(3, base), climate = await climateOf(house), bytes = readFileSync(wasm)
-const variants = Array.from({ length: 60 }, (_, k) => {
+import { T, wasm } from './compare.js'
+import { yearsAt } from './compare-dh.js'
+import { randomEnergy } from './compare-cep.js'
+
+/** The same house with walls and windows that differ. */
+const variantsOf = house => Array.from({ length: 60 }, (_, k) => {
   const variant = structuredClone(house)
   for (const wall of variant.building.envelope.walls) wall.uValue *= 0.7 + k / 100
   for (const window of variant.building.envelope.windows) window.orientation = (k % 12) * 30
   return variant
 })
-const time = work => { const start = performance.now(); const value = work(); return [performance.now() - start, value] }
-const start = performance.now(), fast = await fastBbio(bytes), opened = performance.now() - start
-const [compiled, studies] = time(() => variants.map(variant => T.withBbioProfile(T.compileBioclimatic(variant, climate), 'closest')))
-const [first] = time(() => fast.bbio(studies[0]))
-const [all] = time(() => studies.forEach(study => fast.bbio(study)))
-const one = performance.now(); await T.simulate(studies[0], { indicators: ['bbio'] })
-console.log({ fileBytes: bytes.length, gzipped: gzipSync(bytes, { level: 9 }).length, openMs: opened, prepareSixtyByLibraryMs: compiled, firstMs: first, sixtyMs: all, eachMs: all / 60, libraryOneMs: performance.now() - one })
+const round = ms => Math.round(ms * 10) / 10
+const time = work => { const start = performance.now(), value = work(); return [round(performance.now() - start), value] }
+
+const bytes = readFileSync(wasm)
+console.log({ fileBytes: bytes.length, gzipped: gzipSync(bytes, { level: 9 }).length })
+// Electric heaters with an electric tank and panels, a heat pump on radiators, and a gas boiler.
+for (const seed of [2, 14, 13]) {
+  const house = randomEnergy(seed, 'extract'), variants = variantsOf(house), { compileDeclaration } = T
+  const report = { equipment: house.installation.components.map(({ kind }) => kind).join(' ') }
+  for (const [indicator, of] of [['bbio', T.withBbioProfile], ['dh', T.withComfortProfile], ['cep', (study, name) => T.withEnergyProfile(T.withComfortProfile(study, name), name)]]) {
+    const climate = await yearsAt(house, true), fast = await fastBbio(bytes)
+    const [prepareMs, studies] = time(() => variants.map(variant => of(compileDeclaration(variant, climate), 'closest')))
+    const [firstMs] = time(() => fast[indicator](studies[0]))
+    const [othersMs] = time(() => { for (const study of studies.slice(1)) fast[indicator](study) })
+    const start = performance.now()
+    await T.simulate(studies[0], { indicators: indicator === 'cep' ? ['cep', 'cepNr'] : [indicator] })
+    report[indicator] = { allSixtyMs: round(prepareMs + firstMs + othersMs), prepareMs, firstMs, eachOfTheOthersMs: round(othersMs / 59), libraryOneMs: round(performance.now() - start) }
+  }
+  console.log(report)
+}

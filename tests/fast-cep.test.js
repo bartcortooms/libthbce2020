@@ -1,0 +1,90 @@
+// The fast Cep and Cep,nr of fast/ beside the library (docs/fast.md). `npm run fast:compare-cep` does the same for as many random houses as you like.
+import { describe, expect, it } from 'vitest'
+import { loadFast } from '../fast/index.js'
+import { cepOf, numbersOfCep, preparedCep, rulesOfCep, supportedCep } from '../fast/bridge/index.js'
+import { compareCep, randomEnergy } from '../fast/bridge/test/compare-cep.js'
+import { yearsAt } from '../fast/bridge/test/compare-dh.js'
+import { fast } from '../fast/bridge/test/compare.js'
+import { compile, compileDeclaration, exampleHouse, officialDifferences, simulate, siteOf, teachingClimate, withEnergyProfile } from '../dist/index.js'
+
+const both = ['published', 'closest']
+const example = kind => { const house = exampleHouse(kind); return compile(house, teachingClimate(siteOf(house))) }
+const random = async (seed, air) => { const full = randomEnergy(seed, air); return compileDeclaration(full, await yearsAt(full)) }
+/** kWh/m² between the two when each hour starts from the library. An electric tank of the library recharges on a rounding error (docs/fast.md). */
+async function agree(study) {
+  const tank = preparedCep(study).thc.directJouleTank !== undefined
+  const found = await compareCep(study, 1e-6)
+  expect(found.library ?? found.refused).toBeUndefined()
+  expect(found.ledResult).toBeLessThan(tank ? 0.1 : 1e-8)
+  if (!tank) expect(found.first).toBeUndefined()
+}
+
+describe('the fast Cep agrees with the library', () => {
+  for (const kind of ['electric', 'electric-pv', 'air-water', 'gas', 'double-flow']) for (const profile of both) {
+    it(`example ${kind}, ${profile}`, () => agree(withEnergyProfile(example(kind), profile)))
+  }
+  // A heat pump with its tank, panels and extraction; the same with balanced ventilation; a boiler with a heat pump for the water and extraction
+  // by humidity; a heat pump that blows warm air, with a heat pump for the water, extraction by humidity and panels.
+  for (const [seed, air] of [[25, 'extract'], [27, 'balanced'], [19, 'humidity'], [24, 'humidity']]) for (const profile of both) {
+    it(`random house ${seed}, ${profile}`, async () => agree(withEnergyProfile(await random(seed, air), profile)))
+  }
+})
+
+describe('a rule of the Cep by itself', () => {
+  // Houses in which the rule makes a difference. 24 has panels and a heat pump water heater.
+  const houses = { ROOF_BY_SLOPE: 25, SMALL_HEAT_PUMP_IN_FROST: 25, HOUSE_HEIGHT_AS_ENTERED: 5, WINDOWS_TO_UNHEATED_SPACES: 5, ASSUMED_SHUTTER_LIMITS: 41 }
+  const words = new Set(Object.keys(supportedCep).filter(id => ['engine', 'bridge'].includes(supportedCep[id])).map(id => officialDifferences[id].words.cep))
+  for (const word of words) it(word, async () => {
+    const ids = Object.keys(officialDifferences).filter(id => officialDifferences[id].words.cep === word)
+    const published = await random(houses[ids[0]] ?? 24, 'extract'), study = withEnergyProfile(published, 'hypotheses:' + word)
+    expect(Math.abs(fast.cep(study).cep - fast.cep(published).cep)).toBeGreaterThan(0.001)
+    expect([...rulesOfCep(preparedCep(study))].sort()).toEqual(ids.filter(id => supportedCep[id] === 'engine').sort())
+    await agree(study)
+  })
+})
+
+it('knows every rule of the register for the Cep', () => {
+  for (const [id, { closest }] of Object.entries(officialDifferences)) if (closest.includes('cep')) expect(supportedCep).toHaveProperty(id)
+})
+
+describe('a refusal of the Cep', () => {
+  const plain = kind => {
+    const study = example(kind), { building: { zones: [zone], ...rest }, thc } = preparedCep(study)
+    return { climate: study.climate, prepared: { building: { ...rest, zones: [{ ...zone }] }, thc: globalThis.structuredClone({ ...thc, weather: undefined }) } }
+  }
+  it.each([
+    ['FANS', 'electric', thc => { thc.installedUses.ceilingFans = 'RESIDENTIAL_CEILING_FAN' }],
+    ['EQUIPMENT', 'electric', thc => { thc.installedUses.parkingLighting = 'DECLARED' }],
+    ['EQUIPMENT', 'electric', thc => { delete thc.directJouleTank; delete thc.initialCheckpoint.state.directJouleTank; thc.standaloneGasHotWaterInstallation = {} }],
+    ['EQUIPMENT', 'electric-pv', thc => { thc.photovoltaic = { ...thc.photovoltaic, homes: 2 } }],
+    ['EQUIPMENT', 'air-water', thc => { thc.sharedSystem = { ...thc.sharedSystem, heatingBackup: {} } }],
+    ['VENTILATION', 'double-flow', thc => { thc.system.kind = 'FIXED_RESIDENTIAL_SINGLE_FLOW_SUPPLY' }],
+    ['UNKNOWN_FIELD', 'double-flow', thc => { thc.system.somethingNew = {} }],
+    ['START', 'electric', thc => { thc.initialCheckpoint.state.restartHeatingTarget = 19 }],
+    ['START', 'electric', thc => { thc.heatingScenarioTail = { selectors: [0, 0, 0, 0, 0, 0] } }],
+    ['COOLING', 'electric', thc => { thc.cooling = {} }],
+    ['UNKNOWN_FIELD', 'electric', thc => { thc.somethingNew = {} }]
+  ])('%s, %s', (code, kind, change) => {
+    const { climate, prepared } = plain(kind)
+    expect(numbersOfCep(prepared, climate).length).toBeGreaterThan(100)
+    change(prepared.thc)
+    expect(() => numbersOfCep(prepared, climate)).toThrow(expect.objectContaining({ name: 'Refused', code }))
+  })
+  it('COOLING, for an air-to-air heat pump that also cools', () => {
+    expect(() => fast.cep(example('air-air'))).toThrow(expect.objectContaining({ code: 'COOLING' }))
+  })
+  it('ALTITUDE, only where the lump sum for cooling depends on it', () => {
+    const { building, thc } = preparedCep(example('electric')), at = { building: { ...building, location: { ...building.location, altitude: 400 } }, thc }
+    const year = { used: [0, 0, 0, 0, 0], bought: [0, 0, 0, 0, 0], gas: [0, 0], panels: [0, 0] }
+    expect(cepOf(at, 350, year).cep).toBe(0)
+    expect(() => cepOf(at, 351, year)).toThrow(expect.objectContaining({ code: 'ALTITUDE' }))
+  })
+})
+
+it('the entry libthbce2020/fast gives the Cep of the report', async () => {
+  const study = example('air-water'), report = await simulate(study, { indicators: ['cep', 'cepNr'] })
+  const found = (await loadFast()).cep(study)
+  expect(Object.keys(found)).toEqual(['cep', 'cepNr', 'dh', 'bought'])
+  expect(found.cep).toBeCloseTo(report.cep.value, 4)
+  expect(found.cepNr).toBeCloseTo(report.cepNr.value, 4)
+})

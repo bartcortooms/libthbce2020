@@ -3,12 +3,14 @@
 
 pub mod air;
 pub mod api;
+pub mod balanced;
 pub mod boiler;
 pub mod calendar;
 pub mod climate;
 pub mod emitters;
 pub mod envelope;
 pub mod flat;
+pub mod flat_cep;
 pub mod flat_dh;
 pub mod flat_plant;
 pub mod heat_pump;

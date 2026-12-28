@@ -16,9 +16,9 @@ use crate::year::*;
 use std::rc::Rc;
 
 /// Changes with every change of the layout.
-pub const VERSION: f64 = 1.0;
+pub const VERSION: f64 = 2.0;
 /// Values of one hour of the weather and of one hour of the answer.
-pub const WEATHER: usize = 10;
+pub const WEATHER: usize = 11;
 pub const LOOK: usize = 20;
 /// Ground reflectance for heat and for light.
 pub(crate) const GROUND: [f64; 2] = [0.2, 0.2];
@@ -192,24 +192,22 @@ impl Flat {
 }
 
 impl Place {
-    /// `v` holds 8760 hours of: outdoor air °C, sky °C, moisture kg/kg, wind m/s before its factor of 0.9, direct W/m² facing the sun,
-    /// diffuse W/m² on the horizontal, height and azimuth of the sun in radians, and the two illuminances in lx. All of the site itself.
-    /// The summer comfort has cold water in °C as an eleventh number.
+    /// `v` begins with 1 for the hot year of the summer comfort and 0 for the other. Then come 8760 hours of: outdoor air °C, sky °C, moisture kg/kg, wind m/s before its factor of 0.9, direct W/m² facing the sun,
+    /// diffuse W/m² on the horizontal, height and azimuth of the sun in radians, the two illuminances in lx, and cold water in °C, which the Bbio does not read. All of the site itself.
     pub fn new(v: &[f64]) -> R<Place> {
-        let summer = v.len() == HOURS * (WEATHER + 1);
-        let each = WEATHER + summer as usize;
-        if v.len() != HOURS * each {
-            return Err(format!("flat: a year of weather has {} numbers, not {}", HOURS * WEATHER, v.len()));
-        }
+        let Some((kind, v)) = v.split_first().filter(|(_, v)| v.len() == HOURS * WEATHER) else {
+            return Err(format!("flat: a year of weather has {} numbers, not {}", HOURS * WEATHER + 1, v.len()));
+        };
+        let summer = *kind == 1.0;
         if let Some(i) = v.iter().position(|x| !x.is_finite()) {
-            return Err(format!("flat: the weather of hour {} has no number", i / each));
+            return Err(format!("flat: the weather of hour {} has no number", i / WEATHER));
         }
         let (mut air, mut sun) = (Vec::with_capacity(HOURS), Vec::with_capacity(HOURS));
-        for h in v.chunks_exact(each) {
+        for h in v.chunks_exact(WEATHER) {
             let (gamma, psi) = (h[6], h[7]);
             let (sin_g, cos_g) = gamma.sin_cos();
             let (sin_p, cos_p) = psi.sin_cos();
-            air.push(Air { t_e: h[0], we: h[2], theta_cw: if summer { h[10] } else { 0.0 }, t_sky: h[1], wind: h[3] * 0.9 });
+            air.push(Air { t_e: h[0], we: h[2], theta_cw: h[10], t_sky: h[1], wind: h[3] * 0.9 });
             sun.push(Sun { i_dn: h[4], i_di: h[5], e_dn: h[8], e_di: h[9], sin_g, cos_g, sin_p, cos_p, gamma, psi });
         }
         let mut theta_rm = Vec::with_capacity(365);

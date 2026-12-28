@@ -1,8 +1,8 @@
-# A faster Bbio and DH for many variants
+# A faster Bbio, DH and Cep for many variants
 
 The library takes about half a second for the Bbio of a house. `libthbce2020/fast` takes 6 to 8 ms for the same house. That is fast enough for a slider that answers at once, or for a hundred variants of a wall. It is a second calculation, written in Rust and compiled to WebAssembly. **It is experimental, and the library stays the reference.**
 
-It has the Bbio, and the DH for the most common equipment, which takes about 15 ms. Cep, hours and explanations come from `simulate`.
+It has the Bbio, and the DH, Cep and Cep,nr for the most common equipment. The DH takes about 10 ms and the Cep about 20 ms, with the DH that it needs. Hours and explanations come from `simulate`.
 
 ## Use it
 
@@ -29,6 +29,8 @@ The library reads, checks and completes the study as always, which takes about 1
 
 `fast.dh(study)` gives `{ dh }` in °C·h, or a refusal, with the rules of the comfort profile of the study. It needs a climate with a year for Th-D and a study with its equipment.
 
+`fast.cep(study)` gives `{ cep, cepNr, dh, bought }`, with the rules of the energy profile for the year and those of the comfort profile for the DH. Its climate needs both years. `cep` and `cepNr` are primary energy and `bought` is final energy, all in kWh/m² a year. With solar panels there is also `panels`: what they give, and what the house uses of it at once.
+
 - **Keep one climate object** for all variants of a house. The first Bbio on a climate takes 30 to 50 ms, because it prepares the weather and the sun on each surface. The next ones use them again.
 - **Use a worker** in a browser for many variants. A compiled study cannot be sent to a worker, so compile it there.
 - **Show the reference in the end.** Calculate the variant that somebody chooses with `simulate`.
@@ -44,16 +46,16 @@ import address from 'libthbce2020/fast.wasm?url' // the form of Vite
 const fast = await loadFast(address)
 ```
 
-The file has 538 kB, or 197 kB with gzip. The main entry of the library neither loads it nor grows by it. A page with a content security policy has to allow `'wasm-unsafe-eval'`.
+The file has 567 kB, or 211 kB with gzip. The main entry of the library neither loads it nor grows by it. A page with a content security policy has to allow `'wasm-unsafe-eval'`.
 
 ## What it refuses
 
-It refuses a study before it calculates anything, with a code that stays the same between versions. It never leaves something out in silence: a field of a declaration that nobody told it about is refused too.
+It refuses a study before it calculates anything, except for `ALTITUDE`, with a code that stays the same between versions. It never leaves something out in silence: a field of a declaration that nobody told it about is refused too.
 
 | Code | Why |
 | --- | --- |
-| `NOT_PREPARED` | The library has not prepared the indicator. `study.preflight.bbio` or `.dh` says why |
-| `NO_WEATHER` | The climate has no typical year (Th-BC), or none for the DH (Th-D) |
+| `NOT_PREPARED` | The library has not prepared the indicator. `study.preflight.bbio`, `.dh` or `.cep` says why |
+| `NO_WEATHER` | The climate has no typical year (Th-BC), or none for the DH (Th-D), or no cold water for the Cep |
 | `RULE` | The profile has a rule that this calculation does not know |
 | `SEVERAL_ZONES` | The building has more than one zone or thermal group |
 | `NOT_A_HOUSE` | The use is not a house of one or two dwellings |
@@ -74,14 +76,23 @@ It refuses a study before it calculates anything, with a code that stays the sam
 | `START` | The first hour is not a fixed state |
 | `SETPOINT` | The setpoints are not those of the conventional Bbio |
 | `SHUTTER` | A shutter has a control that it does not know |
-| `VENTILATION` | DH: the air is not simply extracted, through inlets with a fixed or a self-regulating flow |
-| `EQUIPMENT` | DH: the heating or the hot water comes from equipment outside the list below |
-| `FANS` | DH: there are ceiling fans |
-| `OPENING` | DH: the windows open in a way that it does not know |
+| `VENTILATION` | DH and Cep: the ventilation is not in the list below |
+| `EQUIPMENT` | DH and Cep: the heating, the hot water or another use has equipment outside the list below |
+| `COOLING` | Cep: a machine cools the rooms |
+| `ALTITUDE` | Cep: at exactly 400 or 800 m the method gives two values for the lump sum for cooling. Only with a DH above 350 |
+| `FANS` | DH and Cep: there are ceiling fans |
+| `OPENING` | DH and Cep: the windows open in a way that it does not know |
 | `UNKNOWN_FIELD` | The study has a field that it was never told about |
 | `INCOMPLETE` | A number that it needs is missing |
 
-For the DH it knows electric heaters, an air-to-air heat pump, an air-to-water heat pump on radiators or a heated floor with its tank, and a gas boiler on radiators. Hot water comes from that heat pump, an electric tank or a heat pump water heater on outdoor air. Several homes on one plant, and a second heater or an element beside a heat pump, are refused.
+For the DH and the Cep it knows this equipment:
+
+- **Heating:** electric heaters, an air-to-air heat pump, an air-to-water heat pump on radiators or a heated floor with its tank, and a gas boiler on radiators. For the Cep an air-to-air heat pump may only heat. Most of them also cool, and are refused.
+- **Hot water:** the tank of that air-to-water heat pump, an electric tank or a heat pump water heater on outdoor air.
+- **Ventilation:** extraction with fixed flows or with the flows of an assessment (humidity-controlled), through inlets with a fixed or a self-regulating flow, and balanced ventilation with a heat exchanger.
+- **Solar panels** on the house, for the Cep.
+
+Several homes on one plant, a second heater or an element beside a heat pump, and a boiler that also makes the hot water are refused.
 
 It can also stop with an error where the library stops: with a tank that stays below 55 °C for more than a week, or where the correction for altitude makes the outdoor air drier than dry.
 
@@ -94,12 +105,15 @@ The two are compared in two ways.
 
 For the DH each hour also starts from the moisture of the air. From the state of the library, houses without an electric tank agree to 1e-6 °C·h, and an electric tank makes a difference of up to 0.04 °C·h: after a full recharge the library decides on a rounding error whether it heats once more. Each by itself, the largest difference in 26 houses was 0.35 °C·h.
 
-[tests/fast.test.js](../tests/fast.test.js) does both for the example houses and one random house in each climate zone, with both sets of rules, and for each rule of `closest` alone. For more houses:
+For the Cep the same tank makes a difference of up to 0.06 kWh/m². Other houses agree to 1e-10 kWh/m² from the state of the library. Each by itself, a window that opens an hour earlier made 0.2 kWh/m² in one of 45 houses. The others stayed below 0.0001.
+
+[tests/fast.test.js](../tests/fast.test.js) does both for the example houses and one random house in each climate zone, with both sets of rules, and for each rule of `closest` alone. [fast-dh.test.js](../tests/fast-dh.test.js) and [fast-cep.test.js](../tests/fast-cep.test.js) do it for the DH and the Cep. For more houses:
 
 ```sh
 npm run fast:compare -- 0 330   # the first number and how many; about ten minutes
 npm run fast:compare-dh -- 0 60 # the DH, with equipment at random; about four minutes
-npm run fast:speed              # sixty variants of one house
+npm run fast:compare-cep -- 0 45 # the Cep, the same; about five minutes
+npm run fast:speed              # sixty variants of three houses
 ```
 
 ## When the calculation of the library changes
@@ -108,10 +122,11 @@ The library changes first, with its own tests and reasons. Then the fast tests s
 
 | What you changed | What fails | Where to change it |
 | --- | --- | --- |
-| A formula of the Bbio hour | A house `agrees with the library`: the message has the first hour and quantity that differ | The file of `fast/engine/src` for that component: `room.rs`, `air.rs`, `openings.rs`, `shutters.rs`, `seasons.rs`, `lighting.rs`. Each names its components of the [specification](../spec/README.md) and pages |
+| A formula of an hour | A house `agrees with the library`: the message has the first hour and quantity that differ | The file of `fast/engine/src` for that component: `room.rs`, `air.rs`, `openings.rs`, `shutters.rs`, `seasons.rs`, `lighting.rs`. Each names its components of the [specification](../spec/README.md) and pages |
 | A value that the library prepares for the year (areas, U-values, solar factors) | Mostly nothing: the bridge calls the same function | `src/fast-inputs.ts`, if that function moved or has a new name |
 | A new field in a declaration | `UNKNOWN_FIELD` for a house that uses it | `fast/bridge/layout.js`: add it to `fields` if it does not count for the Bbio. Otherwise hand it over there and read it in `fast/engine/src/flat.rs`, and raise `VERSION` in both |
-| A rule in the register of [official results](official-results.md) | `knows every rule of the register` | `fast/bridge/rules.js`: `supported`, with a field of the same id in `fast/engine/src/rules.rs`, or `unsupported` with a reason |
+| A rule in the register of [official results](official-results.md) | `knows every rule of the register` | `fast/bridge/rules.js`: `supported`, `supportedDh` or `supportedCep`, with a field of the same id in `fast/engine/src/rules.rs`, or `unsupported` with a reason |
+| Equipment: a tank, a heat pump, a boiler, the pipes, a ventilation unit | A house `agrees with the library` for the DH or the Cep | `tank.rs`, `heat_pump.rs`, `boiler.rs`, `pipes.rs`, `ventilation.rs` or `balanced.rs`. A value of the product comes from the library, through `fast/bridge/plant.js` |
 | A timetable or setpoint | Every house | `fast/engine/src/timetables.json` |
 
 If a change is too much work for now, refuse the houses that it touches with a code. Do not loosen a tolerance.
@@ -128,6 +143,6 @@ For one part there is more than tests: [a proof](../fast/proof/README.md) that t
 | --- | --- |
 | `fast/index.js`, `fast/index.d.ts` | The public entry |
 | `fast/bridge/` | From a prepared study to a list of numbers, or a refusal |
-| `fast/engine/` | The calculation in Rust, without dependencies. It also has Cep, which nothing here uses yet |
+| `fast/engine/` | The calculation in Rust, without dependencies |
 | `src/fast-inputs.ts` | The functions of the library that the bridge uses. They are not public |
 | `tools/fast.js` | Builds and checks the file |

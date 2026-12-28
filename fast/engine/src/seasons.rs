@@ -120,12 +120,14 @@ pub struct Past {
     nine: Vec<usize>,
     stopped: Option<i64>,
     started_again: Option<i64>,
+    /// The equipment follows the season only at midnight, so the restart is looked at a day later.
+    late: bool,
 }
 
 impl Past {
-    pub fn new() -> Past {
+    pub fn new(late: bool) -> Past {
         let v = || Vec::with_capacity(8760);
-        Past { occ: v(), cold: v(), warm: v(), heat: v(), cool: v(), nine: Vec::with_capacity(366), stopped: None, started_again: None }
+        Past { occ: v(), cold: v(), warm: v(), heat: v(), cool: v(), nine: Vec::with_capacity(366), stopped: None, started_again: None, late }
     }
 
     /// The sums at 9 h of day `j`, before the season of that day is known.
@@ -136,7 +138,7 @@ impl Past {
         let nine = |day: i64| if day < 1 { 0 } else { self.nine[day as usize - 1] };
         let sum = |v: &[f64], from: usize| v[from..now].iter().sum::<f64>();
         let mut s = Sums { jours_ch: days.iter().take(7).filter(|d| d.aut_ch_pro).count() as f64, ..Sums::default() };
-        let test = self.stopped.map(|d| d + if rules.restart_sum == RestartSum::OneDay { 1 } else { 2 });
+        let test = self.stopped.map(|d| d + if rules.restart_sum == RestartSum::OneDay && !self.late { 1 } else { 2 });
         let first = if y.aut_ch_pro {
             None
         } else if j >= 253 {

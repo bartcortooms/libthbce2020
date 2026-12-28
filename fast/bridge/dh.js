@@ -1,6 +1,6 @@
 // The DH, the degree hours of discomfort in summer: from a prepared study to the list of numbers that `engine/src/flat_dh.rs` reads, in the same order.
 import * as lib from './library.js'
-import { complete, raw, roomsOf, rulesOfProfile } from './layout.js'
+import { complete, inletsOf, openedBays, raw, roomsOf, rulesOfProfile } from './layout.js'
 import { emitterOf, equipmentOf } from './plant.js'
 import { refuse } from './refusal.js'
 import { supportedDh } from './rules.js'
@@ -23,16 +23,7 @@ export function preparedDh(study) {
 export const rulesOfDh = ({ declarations }) => rulesOfProfile('dh', declarations.comfortProfile, supportedDh)
 
 const fields = new Set(`inertia siteAltitude floorAboveGround windExposure bayOpenings numericalStartupSeeds comfortEnhancement emitter directJouleHeatingInstallation
-  directJouleTank thermodynamicWaterHeater airToAirHeatPump installedCooling ecsEmitter system airInlets sharedHp hydraulic generationControl unheatedBufferFactor initialHeatingCheckpoint gasHeatingInstallation initialGasHeatingCheckpoint comfortProfile weather building`.split(/\s+/))
-
-function inletsOf(inlets, groupId) {
-  if (inlets === 'NONE') return [0, 0, 0, 0, 0, 1]
-  refuse(inlets.groupId !== groupId, 'VENTILATION', 'air inlets')
-  const { module, reverseFlowFactor } = inlets
-  if (inlets.kind === 'fixed-exterior') return [0, module, 0, 0, 0, reverseFlowFactor]
-  refuse(inlets.kind !== 'pressure-regulating-exterior', 'VENTILATION', inlets.kind)
-  return [1, module, inlets.highPressureModule, inlets.lowerThresholdPa, inlets.upperThresholdPa, reverseFlowFactor]
-}
+  directJouleTank thermodynamicWaterHeater airToAirHeatPump installedCooling ecsEmitter system airInlets sharedHp hydraulic generationControl unheatedBufferFactor initialHeatingCheckpoint gasHeatingInstallation initialGasHeatingCheckpoint comfortProfile weather building assessedVentilationYear`.split(/\s+/))
 
 /** Every number of a house for the DH, or a refusal. */
 export function numbersOfDh({ building, declarations }) {
@@ -40,11 +31,7 @@ export function numbersOfDh({ building, declarations }) {
   const { bayOpenings, comfortEnhancement, inertia } = declarations
   refuse(comfortEnhancement !== 'NONE', 'FANS')
   refuse(declarations.windExposure !== 'average', 'SITE_WIND')
-  if (bayOpenings !== 'NONE') {
-    refuse(bayOpenings.kind !== 'MANUAL_UNPROTECTED' && bayOpenings.kind !== 'MANUAL_WITH_PM1', 'OPENING', bayOpenings.kind)
-    refuse(bayOpenings.hygienicWindowAeration !== 'NONE' || bayOpenings.initialTemperatureOnlyRatios?.some(start => start.ratio !== 0), 'OPENING')
-  }
-  const { zone, group, numbers, summer } = roomsOf(building, bayOpenings === 'NONE' ? [] : bayOpenings.bayIds)
+  const { zone, group, numbers, summer } = roomsOf(building, openedBays(bayOpenings))
   const { sequential, annual } = lib.resolveDhGroupInertia(inertia)
   const slow = [sequential.conductanceDifference, annual.conductanceDifference, sequential.capacityDifference, annual.capacityDifference].map(raw)
   return complete([...numbers([0, 0], [19, 18, 0.006]), ...summer(), ...inletsOf(declarations.airInlets, group.id), ...slow, ...emitterOf(declarations),

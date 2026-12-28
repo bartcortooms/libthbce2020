@@ -94,6 +94,8 @@ rules! {
     water_after_draw: WaterAfterDraw = "hot-water-pipes-of-a-group.hour-after-a-draw" { NoLoss = "no-loss", OnePlugFewer = "one-plug-fewer" }
     automation_clock: AutomationClock = "shutter-automation.start-or-end-of-the-hour" { End = "end", Start = "start" }
     thermostat_moment: ThermostatMoment = "heating-and-cooling-need.moment-that-the-thermostat-sees" { Mean = "mean", Start = "start" }
+    exchanger_frost: ExchangerFrost = "balanced-ventilation-of-a-dwelling.frost-without-a-coil" { Stops = "stops", Never = "never", HeatingSeason = "only-in-the-heating-season", WithBypass = "only-with-a-bypass" }
+    unequal_flows: UnequalFlows = "balanced-ventilation-of-a-dwelling.unequal-flows" { WithLimit = "same-heat-with-a-limit", AsPrinted = "as-printed", SameHeat = "same-heat" }
     negative_base: NegativeBase = "extract-ventilation-of-a-dwelling.negative-normal-flow" { Keep = "keep-it", Zero = "at-least-0" }
     rest_beside_water: RestBesideWater = "heat-pump-in-an-hour.power-at-rest-beside-hot-water" { TimeLeft = "time-left", WholeHour = "whole-hour" }
     thermostat_losses: ThermostatLosses = "tank-thermostat.which-losses" { HourBefore = "hour-before", ThisHour = "this-hour" }
@@ -125,6 +127,9 @@ rules! {
     shutter_day: ShutterDay = "SHUTTER_DAY_ENDS_AT_21_UTC" { Published = "published", Closest = "closest" }
     windows_setpoint: WindowsSetpoint = "WINDOWS_AT_SETPOINT" { Published = "published", Closest = "closest" }
     windows_night: WindowsNight = "WINDOWS_FOLLOW_NIGHT" { Published = "published", Closest = "closest" }
+    // The same, for the energy use alone.
+    season_at_once: SeasonAtOnce = "EQUIPMENT_FOLLOWS_AT_ONCE" { Published = "published", Closest = "closest" }
+    tank_room: TankRoom = "TANK_ROOM_20C" { Published = "published", Closest = "closest" }
 }
 
 /// The readings of the library libthbce2020 0.14.0 as published, where they are not those of the specification.
@@ -151,6 +156,8 @@ const LIBRARY_PUBLISHED: &[(&str, &str)] = &[
     ("restart-of-heating.end-of-the-year", "five-reduced-hours-then-normal"),
     ("zone-schedules.last-day-of-the-year", "ordinary-week-with-factor-1"),
     ("heat-of-several-heaters.only-heater-in-a-restart", "not-for-a-single-heater"),
+    ("balanced-ventilation-of-a-dwelling.frost-without-a-coil", "never"),
+    ("balanced-ventilation-of-a-dwelling.unequal-flows", "as-printed"),
 ];
 
 impl Rules {

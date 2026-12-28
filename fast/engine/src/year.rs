@@ -74,6 +74,8 @@ pub struct Moved {
     pub t_souffle: f64,
     pub omega_souffle: f64,
     pub q_repris: f64,
+    /// Electricity of the fans and of the exchanger, Wh.
+    pub electricity: f64,
 }
 
 /// What an hour of the rooms gives to the equipment.
@@ -95,12 +97,13 @@ pub struct Given {
     pub recup_rad: f64,
     pub q_req_gen_ch: f64,
     /// Electricity for heating, hot water and pumps in the hour, Wh.
-    pub used: [f64; 3],
+    pub used: [f64; 5],
 }
 
 /// The equipment of the house, or the conventional one of the Bbio.
 pub trait Plant {
-    fn air(&mut self, i: usize, theta_i: f64, omega_i: f64) -> Moved;
+    /// `aut_ch`: the heating may run.
+    fn air(&mut self, i: usize, theta_i: f64, omega_i: f64, aut_ch: bool) -> Moved;
     /// Heating setpoint of a restart, or 0 °C.
     fn restart(&mut self, _i: usize, _aut_ch_eff: bool, _h: &HourBalance, _mq_previous: f64) -> f64 {
         0.0
@@ -131,10 +134,10 @@ pub struct BbioPlant<'a> {
 
 impl Plant for BbioPlant<'_> {
     #[inline]
-    fn air(&mut self, i: usize, theta_i: f64, omega_i: f64) -> Moved {
+    fn air(&mut self, i: usize, theta_i: f64, omega_i: f64, _aut_ch: bool) -> Moved {
         let a = &self.climate.air[i];
         let (t, s, r) = bbio_ventilation(a.t_e, a.we, self.q_souffle, self.q_repris, theta_i, omega_i);
-        Moved { q_souffle: s, t_souffle: t, omega_souffle: a.we, q_repris: r }
+        Moved { q_souffle: s, t_souffle: t, omega_souffle: a.we, q_repris: r, electricity: 0.0 }
     }
 }
 
@@ -169,11 +172,11 @@ pub struct Trace<'a> {
     pub open_flow: f64,
     /// Open area of all windows, also those towards unheated spaces, m².
     pub open_area: f64,
-    pub moved: f64,
+    pub moved: Moved,
     pub limit: (f64, f64),
     pub i: usize,
     pub asked: Asked,
-    pub used: [f64; 3],
+    pub used: [f64; 5],
     pub rouv: f64,
     pub saison: u8,
     pub p_ib: f64,
@@ -206,7 +209,7 @@ pub fn run<P: Plant>(r: &Rooms, plant: &mut P, mut look: impl FnMut(&Trace)) -> 
         let q = quadrants(w.alpha, w.beta);
         parts.push(([q.map_or(0, |q| q.0), q.map_or(0, |q| q.1)], q.is_some(), w.area * w.rouvmax, PASSAGE[w.passage]));
     }
-    let inner = if calc != Calc::ThC && rules.buffer_windows == BufferWindows::Closest { r.inner } else { &[] };
+    let inner = if rules.buffer_windows == BufferWindows::Closest { r.inner } else { &[] };
     let inner: Vec<_> = inner
         .iter()
         .map(|w| {
@@ -245,8 +248,9 @@ pub fn run<P: Plant>(r: &Rooms, plant: &mut P, mut look: impl FnMut(&Trace)) -> 
     let mut aut_ch_eff = true;
     let mut sums = Sums::default();
     let mut past: Vec<Day> = Vec::with_capacity(400);
-    let by_hours = calc != Calc::ThC && rules.season_windows == SeasonWindows::Hours;
-    let mut hourly = if by_hours { Past::new() } else { Past::default() };
+    let by_hours = rules.season_windows == SeasonWindows::Hours;
+    let at_once = calc != Calc::ThC || rules.season_at_once == SeasonAtOnce::Closest;
+    let mut hourly = if by_hours { Past::new(!at_once) } else { Past::default() };
     let mut warm_1 = 0.0;
     let mut today = Day::default();
     let mut opened = false;
@@ -297,7 +301,7 @@ pub fn run<P: Plant>(r: &Rooms, plant: &mut P, mut look: impl FnMut(&Trace)) -> 
             hourly.season(j as i64, &season, &new);
             season = new;
         }
-        if calc == Calc::ThB || (thd && (h.hleg_deb == 9 || i == 0)) {
+        if calc == Calc::ThB || (at_once && (h.hleg_deb == 9 || i == 0)) {
             aut_ch_eff = season.aut_ch_pro;
             eff[j] = aut_ch_eff;
         }
@@ -365,7 +369,7 @@ pub fn run<P: Plant>(r: &Rooms, plant: &mut P, mut look: impl FnMut(&Trace)) -> 
                 if let Control::Automatic(a) = &shutters[k].control {
                     automatic = true;
                     let settled;
-                    let a = if calc != Calc::ThC && a.assumed && rules.assumed_limits == AssumedLimits::Closest {
+                    let a = if a.assumed && rules.assumed_limits == AssumedLimits::Closest {
                         branch[k] = warm_by_direction(two_before, three_before);
                         // The branch is known: no limit may change it.
                         settled = Automation { toph_limh: f64::INFINITY, toph_limb: f64::NEG_INFINITY, ..*a };
@@ -419,7 +423,7 @@ pub fn run<P: Plant>(r: &Rooms, plant: &mut P, mut look: impl FnMut(&Trace)) -> 
         let lamps = if slot.i_ecl { lamps(rules, light, r.room.a_gr) } else { 0.0 };
 
         // The air of the house.
-        let moved = plant.air(i, theta_i, omega);
+        let moved = plant.air(i, theta_i, omega, aut_ch_eff);
         if !started {
             // Any pressure would do. This one stands near the answer.
             pressure = 9.81 * 100.0 * 0.05;
@@ -489,7 +493,7 @@ pub fn run<P: Plant>(r: &Rooms, plant: &mut P, mut look: impl FnMut(&Trace)) -> 
             hourly.occ.push(occ);
             hourly.cold.push(occ * cold);
             hourly.warm.push(occ * if !thd && rules.cooling_start == CoolingStart::Closest { warm_1 } else { warm });
-            let own = !thd || (rules.summer_needs == SummerNeeds::Emitters && !plant.has_pipes());
+            let own = own_need(rules, calc, plant.has_pipes());
             hourly.heat.push(if own { n.ch_brut } else { given.q_req_gen_ch });
             hourly.cool.push(if own { -n.fr_brut } else { 0.0 });
             warm_1 = warm;
@@ -500,7 +504,7 @@ pub fn run<P: Plant>(r: &Rooms, plant: &mut P, mut look: impl FnMut(&Trace)) -> 
             today.dh_ch += cold;
             today.dh_fr += warm;
         }
-        if calc == Calc::ThB || (thd && rules.summer_needs == SummerNeeds::Emitters && !plant.has_pipes()) {
+        if own_need(rules, calc, plant.has_pipes()) {
             today.b_ch += n.ch_brut;
             today.b_fr -= n.fr_brut;
         } else {
@@ -521,7 +525,7 @@ pub fn run<P: Plant>(r: &Rooms, plant: &mut P, mut look: impl FnMut(&Trace)) -> 
                 *n += (op_end >= limit.0 + k as f64) as u8 as f64;
             }
         }
-        look(&Trace { input: &input, gains: &gains, free: b.free, bays: &bays, flows, aut_fr: season.aut_fr_pro, open_flow, open_area: total, moved: moved.q_repris, limit, i, asked, used: given.used, rouv: rouv.first().copied().unwrap_or(0.0), saison, p_ib: flows.p_ib, omega: water, tank: plant.tank(), sun_first, shut_first });
+        look(&Trace { input: &input, gains: &gains, free: b.free, bays: &bays, flows, aut_fr: season.aut_fr_pro, open_flow, open_area: total, moved, limit, i, asked, used: given.used, rouv: rouv.first().copied().unwrap_or(0.0), saison, p_ib: flows.p_ib, omega: water, tank: plant.tank(), sun_first, shut_first });
 
         let (mut now, mut water, mut op_end) = (now, water, op_end);
         if let Some(f) = r.follow {
@@ -553,4 +557,13 @@ pub fn run<P: Plant>(r: &Rooms, plant: &mut P, mut look: impl FnMut(&Trace)) -> 
         }
     }
     Ok(out)
+}
+
+/// Whether the season looks at the need of the rooms, and not at what the generation is asked for, with the losses of the pipes.
+fn own_need(rules: &Rules, calc: Calc, has_pipes: bool) -> bool {
+    match calc {
+        Calc::ThB => true,
+        Calc::ThC => false,
+        Calc::ThD => rules.summer_needs == SummerNeeds::Emitters && !has_pipes,
+    }
 }

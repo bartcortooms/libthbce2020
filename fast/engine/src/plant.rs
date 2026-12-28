@@ -1,6 +1,7 @@
 //! The equipment of a house in the energy use (Th-C) and the summer comfort (Th-D), in the order of
 //! YEAR.md, "The year of energy use". One hour of ventilation, heating and hot water.
 
+use crate::balanced::Balanced;
 use crate::boiler::*;
 use crate::calendar::Hour;
 use crate::climate::Climate;
@@ -83,6 +84,8 @@ pub enum WaterSource {
 #[derive(Clone, Debug)]
 pub struct Equipment {
     pub flows: ExtractFlows,
+    /// Air also blown in, in place of `flows`.
+    pub balanced: Option<Balanced>,
     /// Shares and heat asked for 1 W to the rooms of each emitter.
     pub shares: Vec<f64>,
     pub asked: Vec<f64>,
@@ -99,6 +102,11 @@ pub struct Equipment {
     pub taps: TapLosses,
     pub programmer: Programmer,
     pub theta_iich_plus: f64,
+    /// What a library checkpoint holds before the first hour: whether the losses of the tank come on top, heat to the air and to the surfaces, W,
+    /// and the temperature of the water of the heating, °C. `None` takes the first values of the specification.
+    pub first: Option<(bool, [f64; 3])>,
+    /// Outdoor temperature of the coldest day for the restart, °C. `None` takes that of the climate.
+    pub restart_base: Option<f64>,
     /// Outdoor temperature of the coldest day for the water of the heating, °C. `None` takes that of the climate.
     pub coldest: Option<f64>,
 }
@@ -150,6 +158,8 @@ pub struct HousePlant<'a> {
     again: f64,
     nets: Vec<Water>,
     rho_q: f64,
+    /// Electricity of the ventilation in this hour, Wh.
+    fans: f64,
 }
 
 #[inline]
@@ -159,18 +169,19 @@ fn settle(x: f64) -> f64 {
 
 impl<'a> HousePlant<'a> {
     pub fn new(rules: &'a Rules, calc: Calc, hours: &'a [Hour], schedule: &'a Schedule, climate: &'a Climate, e: &'a mut Equipment) -> Self {
-        let n = e.systems.len();
+        let (n, water) = (e.systems.len(), e.first.map_or(50.0, |f| f.1[2]));
         HousePlant {
             rules, calc, hours, schedule, climate, e,
             months: Default::default(),
             counts: Default::default(),
-            demands: vec![Demand { theta: 50.0, ..Default::default() }; n],
+            demands: vec![Demand { theta: water, ..Default::default() }; n],
             water: Demand::default(),
             q_w_before: 0.0,
             boiler: BoilerState::default(),
             again: 0.0,
             nets: Vec::with_capacity(4),
             rho_q: 0.0,
+            fans: 0.0,
         }
     }
 }
@@ -188,13 +199,24 @@ impl Plant for HousePlant<'_> {
     }
 
     #[inline]
-    fn air(&mut self, _i: usize, theta_i: f64, omega_i: f64) -> Moved {
+    fn air(&mut self, i: usize, theta_i: f64, omega_i: f64, aut_ch: bool) -> Moved {
+        if let Some(unit) = &mut self.e.balanced {
+            let air = &self.climate.air[i];
+            let moved = unit.hour(self.rules, air.t_e, air.we, theta_i, omega_i, aut_ch).moved;
+            self.fans = moved.electricity;
+            return moved;
+        }
         self.rho_q = rho_room(theta_i, omega_i) / 3600.0 * self.e.flows.q_spec;
-        Moved { q_repris: self.rho_q, ..Default::default() }
+        self.fans = self.e.flows.fan;
+        Moved { q_repris: self.rho_q, electricity: self.fans, ..Default::default() }
     }
 
     fn before(&mut self) -> Given {
         let e = &self.e;
+        let (with_tank, [conv, rad, _]) = e.first.unwrap_or((true, [0.0; 3]));
+        if !with_tank {
+            return Given { recup_conv: conv, recup_rad: rad, ..Default::default() };
+        }
         let own = !matches!(e.water, WaterSource::HeatingPump { .. } | WaterSource::BoilerTank { .. });
         let mut half = 0.0;
         if let WaterSource::Element { tank, .. } | WaterSource::Pump { tank, .. } | WaterSource::HeatingPump { tank, .. } | WaterSource::BoilerTank { tank, .. } = &e.water {
@@ -202,7 +224,7 @@ impl Plant for HousePlant<'_> {
                 half = 0.5 * 0.6 * tank.ua * (tank.now[0] - e.water_place.air(!own, self.climate.air[0].t_e));
             }
         }
-        Given { recup_conv: half, recup_rad: half, ..Default::default() }
+        Given { recup_conv: conv + half, recup_rad: rad + half, ..Default::default() }
     }
 
     #[inline]
@@ -210,7 +232,7 @@ impl Plant for HousePlant<'_> {
         // Th-C only (reading other-calculations).
         if self.calc == Calc::ThC {
             let a = &self.climate.air[i];
-            self.again = restart(self.rules, self.e.programmer, &self.schedule.slots, i, aut_ch_eff, a.t_e, self.climate.theta_base_ext, self.e.theta_iich_plus, self.again);
+            self.again = restart(self.rules, self.e.programmer, &self.schedule.slots, i, aut_ch_eff, a.t_e, self.e.restart_base.unwrap_or(self.climate.theta_base_ext), self.e.theta_iich_plus, self.again);
         }
         self.again
     }
@@ -224,7 +246,7 @@ impl Plant for HousePlant<'_> {
         let relance = self.again > 0.0;
         let e = &mut *self.e;
         let month = &mut self.months[h.imois as usize - 1];
-        let before = [month.ch[0], month.ecs[0], month.pumps];
+        let before = [month.ch[0], month.ecs[0], month.pumps, month.ch[1], month.ecs[1]];
         let phi = a.need.conv + a.need.rad;
         let mut asked_of_all = 0.0;
         let (mut recup_pipes, mut recup_pumps, mut recup_gen) = (0.0, 0.0, 0.0);
@@ -243,10 +265,13 @@ impl Plant for HousePlant<'_> {
         let mut tank_heat = 0.0;
         let mut water_left = 0.0;
         let own = !matches!(e.water, WaterSource::HeatingPump { .. } | WaterSource::BoilerTank { .. });
+        let pumped = matches!(e.water, WaterSource::Pump { .. });
         let taps_at = e.taps.theta;
         if let WaterSource::Element { tank, .. } | WaterSource::Pump { tank, .. } | WaterSource::HeatingPump { tank, .. } | WaterSource::BoilerTank { tank, .. } = &mut e.water {
             // The generation for hot water alone has no season (YEAR.md).
-            let lost = tank.begin(e.water_place.air(!own && season, theta_e));
+            // A heat pump water heater stands in a room at 20 °C by the rule TANK_ROOM_20C.
+            let cool = pumped && rules.tank_room == TankRoom::Closest;
+            let lost = tank.begin(e.water_place.air(cool || !own && season, theta_e));
             self.counts.tank_lost += lost;
             if e.water_place.is_inside() {
                 recup_gen += lost;
@@ -405,12 +430,12 @@ impl Plant for HousePlant<'_> {
         self.counts.hours_water_missing += (w_req - self.water.fou > 0.0) as u32;
 
         // Component recovered-losses: for the next hour, half to the air (pp. 1338 and 1339).
-        month.fans += e.flows.fan;
+        month.fans += self.fans;
         let recup = if self.calc == Calc::ThD && rules.recovery == Recovery::ThCOnly {
             0.0
         } else {
             recup_pipes + 0.6 * (recup_pumps + w_in + recup_gen)
         };
-        Ok(Given { recup_conv: 0.5 * recup, recup_rad: 0.5 * recup, q_req_gen_ch: asked_of_all, used: [month.ch[0] - before[0], month.ecs[0] - before[1], month.pumps - before[2]] })
+        Ok(Given { recup_conv: 0.5 * recup, recup_rad: 0.5 * recup, q_req_gen_ch: asked_of_all, used: [month.ch[0] - before[0], month.ecs[0] - before[1], month.pumps - before[2], month.ch[1] - before[3], month.ecs[1] - before[4]] })
     }
 }

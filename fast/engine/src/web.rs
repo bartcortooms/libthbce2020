@@ -152,3 +152,7 @@ pub extern "C" fn flat_bbio(place: usize, rules: usize, p: *mut f64, n: usize, f
 pub extern "C" fn flat_dh(place: usize, rules: usize, p: *mut f64, n: usize, follow: *mut f64, m: usize, every_hour: u32) -> i32 {
     flat(Desk::dh, place, rules, take_numbers(p, n), followed(follow, m), every_hour != 0)
 }
+#[no_mangle]
+pub extern "C" fn flat_cep(place: usize, rules: usize, p: *mut f64, n: usize, follow: *mut f64, m: usize, every_hour: u32) -> i32 {
+    flat(Desk::cep, place, rules, take_numbers(p, n), followed(follow, m), every_hour != 0)
+}

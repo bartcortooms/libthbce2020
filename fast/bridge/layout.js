@@ -3,7 +3,7 @@ import * as lib from './library.js'
 import { Refused, refuse } from './refusal.js'
 import { supported } from './rules.js'
 
-const VERSION = 1
+const VERSION = 2
 const HOUSE = 1, COOLING = 26
 /** Heat from an inner surface to the rooms, and m² of inner surfaces for each m² of floor. */
 const SURFACE_WM2K = 9.1, INNER_SURFACES = 4.5
@@ -259,16 +259,34 @@ export function numbersOf({ building, bbio }) {
 }
 
 const WEATHER = ['outdoorC', 'skyC', 'humidityKgPerKg', 'windMs', 'directNormalWm2', 'diffuseHorizontalWm2', 'solarElevationRad', 'solarAzimuthRad',
-  'directNormalLux', 'diffuseHorizontalLux']
+  'directNormalLux', 'diffuseHorizontalLux', 'coldWaterC']
+
+export function inletsOf(inlets, groupId) {
+  if (inlets === 'NONE') return [0, 0, 0, 0, 0, 1]
+  refuse(inlets.groupId !== groupId, 'VENTILATION', 'air inlets')
+  const { module, reverseFlowFactor } = inlets
+  if (inlets.kind === 'fixed-exterior') return [0, module, 0, 0, 0, reverseFlowFactor]
+  refuse(inlets.kind !== 'pressure-regulating-exterior', 'VENTILATION', inlets.kind)
+  return [1, module, inlets.highPressureModule, inlets.lowerThresholdPa, inlets.upperThresholdPa, reverseFlowFactor]
+}
+
+/** The windows that people open, by their id, once the way they open is one that this calculation knows. */
+export function openedBays(declared) {
+  if (declared === 'NONE') return []
+  refuse(declared.kind !== 'MANUAL_UNPROTECTED' && declared.kind !== 'MANUAL_WITH_PM1', 'OPENING', declared.kind)
+  refuse(declared.hygienicWindowAeration !== 'NONE' || declared.initialTemperatureOnlyRatios?.some(start => start.ratio !== 0), 'OPENING')
+  return declared.bayIds
+}
 
 /** One year of one place: what the library itself takes for each hour, after its corrections for the site. */
 export function weatherOf(climate, scenario = 'Th-BC') {
-  // The DH needs the cold water too, for the heat that a tank gives to the rooms.
-  const names = scenario === 'Th-D' ? [...WEATHER, 'coldWaterC'] : WEATHER
-  const year = new Float64Array(8760 * names.length)
+  const year = new Float64Array(1 + 8760 * WEATHER.length), hot = scenario === 'Th-D'
+  year[0] = hot ? 1 : 0
   for (let hour = 0; hour < 8760; hour++) {
     const now = climate.hour(scenario, hour)
-    names.forEach((name, k) => { year[hour * names.length + k] = now[name] })
+    // The Bbio does not read the cold water, and a climate for it alone may have none. `hasColdWater` is asked before a Cep.
+    WEATHER.forEach((name, k) => { year[1 + hour * WEATHER.length + k] = now[name] ?? (name === 'coldWaterC' && !hot ? 0 : NaN) })
   }
   return year
 }
+export const hasColdWater = climate => Number.isFinite(climate.hour('Th-BC', 0).coldWaterC)

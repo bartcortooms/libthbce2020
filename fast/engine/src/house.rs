@@ -525,6 +525,7 @@ fn prepare(rules: &Rules, shell: &Shell, s: &Systems, climate: &Climate, theta_i
         emitter,
         Equipment {
             flows,
+            balanced: None,
             shares,
             asked,
             systems,
@@ -538,6 +539,8 @@ fn prepare(rules: &Rules, shell: &Shell, s: &Systems, climate: &Climate, theta_i
             taps,
             programmer: s.programmer,
             theta_iich_plus,
+            first: None,
+            restart_base: None,
             coldest: None,
         },
     ))

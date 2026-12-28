@@ -76,7 +76,7 @@ Each guide works through one question with numbers you can reproduce. The guides
 | How much heat does a floor need before pipe losses? | [Room and emitter heat](docs/heating-need.md) |
 | Where does the purchased energy go? | [Th-C services and PV allocation](docs/energy.md) |
 | Which ceilings are available? | [Permit dates and editions](docs/editions.md) |
-| How can I calculate a hundred variants while somebody waits? | [A faster Bbio and DH](docs/fast.md), experimental |
+| How can I calculate a hundred variants while somebody waits? | [A faster Bbio, DH and Cep](docs/fast.md), experimental |
 | How should I interpret a warning? | [Runtime diagnostics](docs/runtime.md) |
 
 ## What it covers

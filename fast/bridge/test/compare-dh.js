@@ -2,8 +2,9 @@
 import { hourColumnsDh, preparedDh } from '../index.js'
 import { T, fast } from './compare.js'
 import { randomHouse } from './random-house.js'
+import { withAir } from './random-air.js'
 import { withEquipment } from './random-equipment.js'
-import { summerOf } from './weather.js'
+import { summerOf, yearOf } from './weather.js'
 
 /** What the library has of an hour, in the columns of the fast calculation, and what counts as the size of a quantity. */
 const theirs = {
@@ -52,13 +53,21 @@ export async function summerAt(declaration) {
   return climates.get(key)
 }
 
-const examples = Object.fromEntries(['electric', 'air-air', 'air-water', 'gas'].map(name => {
+/** Both years of the place: the typical one for the energy, and the hot one. `fresh`: not those that another house has used. */
+export async function yearsAt(declaration, fresh = false) {
+  const location = T.siteOf(declaration), key = 'both ' + JSON.stringify(location)
+  const { bbioOnly: _, ...year } = yearOf(location.zone)
+  if (fresh || !climates.has(key)) climates.set(key, await T.loadClimate({ location, thBC: year, thD: summerOf(location.zone) }))
+  return climates.get(key)
+}
+
+export const examples = Object.fromEntries(['electric', 'air-air', 'air-water', 'gas', 'electric-pv', 'double-flow'].map(name => {
   const house = T.exampleHouse(name), study = T.compile(house, T.teachingClimate(T.siteOf(house)))
   return [name, T.declaration(study)]
 }))
 const rooms = T.bioclimaticDeclaration(T.compile(T.exampleHouse('electric'), T.teachingClimate(T.siteOf(T.exampleHouse('electric')))))
-/** The full declaration of an example with the rooms of a random house in it, and equipment at random. */
-export const randomFull = seed => withEquipment(seed, examples, randomHouse(seed, rooms).house)
+/** The full declaration of an example with the rooms of a random house in it, and equipment at random. `air`: `extract`, `humidity` or `balanced`, or any. */
+export const randomFull = (seed, air) => withAir(seed, withEquipment(seed, examples, randomHouse(seed, rooms).house), examples['double-flow'], air)
 
 if (process.argv[1] === new URL(import.meta.url).pathname) {
   const [from = 0, count = 8] = process.argv.slice(2).map(Number), lines = []

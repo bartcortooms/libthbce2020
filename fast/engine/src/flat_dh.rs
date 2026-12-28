@@ -41,14 +41,22 @@ impl FlatDh {
             w.sp[1] = factors(r)?;
             w.ap[1] = factors(r)?;
         }
-        let self_regulating = r.flag()?;
-        let [m, m_prime, dp_1, dp_2, back] = r.list()?;
+        let inlets = inlets(r)?;
         let slow = r.list()?;
         let heat = emitter(r)?;
         let equipment = equipment(rules, r, &heat)?;
         r.end()?;
-        Ok(FlatDh { rooms, summer, inlets: Inlets { self_regulating, m, m_prime, dp_1, dp_2, r: back }, slow, heat, equipment })
+        Ok(FlatDh { rooms, summer, inlets, slow, heat, equipment })
     }
+}
+
+/// The equipment, with the density of the air that it blew in during the hour before.
+fn with_density(e: &Equipment, rho: f64) -> Equipment {
+    let mut e = e.clone();
+    if let Some(unit) = &mut e.balanced {
+        unit.rho = rho;
+    }
+    e
 }
 
 /// phi_sh of every hour in W. In the adaptive comfort period the surfaces have other solar factors.
@@ -123,14 +131,16 @@ impl Place {
             first_hour_only: true,
         };
         // The first hour is repeated until it ends as it began.
+        let mut rho = 1.2;
         let mut state = [19.0, 19.0, 18.0, climate.air[0].we];
         for _ in 0..20_000 {
             rooms.start = Some(state);
-            let mut e = h.equipment.clone();
+            let mut e = with_density(&h.equipment, rho);
             let mut plant = HousePlant::new(rules, Calc::ThD, hours, schedule, climate, &mut e);
             let r = run(&rooms, &mut plant, |_| {})?;
-            let change = (0..4).map(|k| (r.end[k] - state[k]).abs()).fold(0.0, f64::max);
-            state = r.end;
+            let blown = e.balanced.as_ref().map_or(rho, |unit| unit.rho);
+            let change = (0..4).map(|k| (r.end[k] - state[k]).abs()).fold((blown - rho).abs(), f64::max);
+            (state, rho) = (r.end, blown);
             rooms.op_start = r.end_op;
             if change < 1e-13 {
                 break;
@@ -139,7 +149,7 @@ impl Place {
         rooms.start = Some(state);
         rooms.first_hour_only = false;
         rooms.follow = follow;
-        let mut e = h.equipment.clone();
+        let mut e = with_density(&h.equipment, rho);
         let mut plant = HousePlant::new(rules, Calc::ThD, hours, schedule, climate, &mut e);
         // A tank that stays below its setpoint for more than a week is too small for the house: the library stops there.
         let mut cold = 0;
@@ -174,12 +184,9 @@ impl Desk {
         let (_, r, s) = self.rules.get(rules).ok_or("flat: no such set of rules")?;
         let p = self.places.get_mut(place).and_then(Option::as_mut).ok_or("flat: no such place")?;
         let h = FlatDh::read(r, house)?;
-        if !follow.is_empty() && follow.len() != HOURS * 4 {
-            return Err("flat: three temperatures and the moisture of every hour are needed to follow another calculation".into());
-        }
-        let follow: Vec<[f64; 4]> = follow.chunks_exact(4).map(|h| [h[0], h[1], h[2], h[3]]).collect();
+        let follow = states(follow)?;
         let mut hours = Vec::with_capacity(if every_hour { HOURS * LOOK_DH } else { 0 });
-        let a = p.dh(r, &self.timetables, &self.hours, s, &h, (!follow.is_empty()).then_some(&follow[..]), |h| {
+        let a = p.dh(r, &self.timetables, &self.hours, s, &h, follow.as_deref(), |h| {
             if every_hour {
                 hours.extend_from_slice(h);
             }

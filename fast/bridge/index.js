@@ -4,10 +4,12 @@
 //   const { bbio, heatingNeeds, coolingNeeds, lightingNeeds } = fast.bbio(study)     // or throws Refused, with a code
 //
 // All variants of a house that share one climate object share its weather and the sun on their surfaces.
+import { cepOf, hourColumnsCep, numbersOfCep, preparedCep, rulesOfCep } from './cep.js'
 import { hourColumnsDh, numbersOfDh, preparedDh, rulesOfDh } from './dh.js'
 import { numbersOf, preparedBbio, rulesOf, weatherOf } from './layout.js'
 export { Refused, refusals } from './refusal.js'
-export { supported, supportedDh, unsupported } from './rules.js'
+export { supported, supportedCep, supportedDh, unsupported } from './rules.js'
+export { cepOf, hourColumnsCep, numbersOfCep, preparedCep, rulesOfCep }
 export { hourColumnsDh, numbersOfDh, preparedDh, rulesOfDh }
 export { numbersOf, preparedBbio, rulesOf, weatherOf }
 
@@ -18,7 +20,7 @@ export const hourColumns = ['heatingAuthorized', 'coolingAuthorized', 'shutters'
 
 export async function fastBbio(wasm) {
   const { instance } = await WebAssembly.instantiate(wasm, {})
-  const { memory, alloc, numbers, output, failed, numbers_out: out, flat_start: start, flat_place: place, flat_leave: leave, flat_rules: rules, flat_bbio: run, flat_dh: runDh } = instance.exports
+  const { memory, alloc, numbers, output, failed, numbers_out: out, flat_start: start, flat_place: place, flat_leave: leave, flat_rules: rules, flat_bbio: run, flat_dh: runDh, flat_cep: runCep } = instance.exports
   const checked = result => {
     if (result >= 0) return result
     throw new Error(new TextDecoder().decode(new Uint8Array(memory.buffer, output(), failed())))
@@ -67,15 +69,31 @@ export async function fastBbio(wasm) {
     const v = new Float64Array(memory.buffer, out(), n).slice(), [dh, atLimit, oneAbove, twoAbove] = v
     return { dh, hoursAtLimit: atLimit, hoursOneAbove: oneAbove, hoursTwoAbove: twoAbove, ...(hours ? { hours: v.subarray(4) } : {}) }
   }
+  /** Wh of the year, with numbers that `numbersOfCep` gave. */
+  const calculateCep = (climate, ids, house, { hours = false, follow } = {}) => {
+    const where = placeOf(climate, 'Th-BC'), set = rulesFor(ids)
+    const n = checked(runCep(where, set, ...give(house), ...(follow ? give(follow) : [0, 0]), hours ? 1 : 0))
+    const v = new Float64Array(memory.buffer, out(), n).slice(), part = (from, to) => [...v.subarray(from, to)]
+    return { used: part(0, 5), bought: part(5, 10), gas: part(10, 12), panels: part(12, 14), ...(hours ? { hours: v.subarray(14) } : {}) }
+  }
+  const dhOf = (study, options) => {
+    const prepared = preparedDh(study)
+    return calculateDh(study.climate, rulesOfDh(prepared), numbersOfDh(prepared), options)
+  }
   return {
     calculate,
     calculateDh,
+    calculateCep,
+    /** Cep and Cep,nr in kWh of primary energy for each m². The DH of the study is a part of them.
+     *  @throws {Refused} where the library has to be used: before any calculation, but for ALTITUDE, which needs the DH. */
+    cep(study, options) {
+      const prepared = preparedCep(study), numbers = numbersOfCep(prepared, study.climate), rules = rulesOfCep(prepared)
+      const { dh } = dhOf(study), year = calculateCep(study.climate, rules, numbers, options)
+      return { ...cepOf(prepared, dh, year), ...(year.hours ? { hours: year.hours } : {}) }
+    },
     /** Degree hours of discomfort.
      *  @throws {Refused} before any calculation, where the library has to be used. */
-    dh(study, options) {
-      const prepared = preparedDh(study)
-      return calculateDh(study.climate, rulesOfDh(prepared), numbersOfDh(prepared), options)
-    },
+    dh: dhOf,
     /** @throws {Refused} before any calculation, where the library has to be used. */
     bbio(study, options) {
       const prepared = preparedBbio(study)
