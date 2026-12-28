@@ -38,7 +38,7 @@ const fan = leaves({
 })
 const taps = `<Emetteur_ECS>${leaves({
   Index: 1,
-  app_ecs: 2,
+  app_ecs: 3,
   Rat_em_e: 1,
   part_em_e_melangeurs: 0,
   part_em_e_mitigeur_thermo: 1,

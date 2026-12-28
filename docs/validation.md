@@ -131,7 +131,7 @@ On 28 December 2026 eight buildings of three projects (`rset-ag`, `rset-ah` and 
 | DH (8) | 5 | 7 | 6 % |
 | Cep (4) | 4 | 4 | 0.7 % |
 
-- **The Cep is one case.** Its four buildings are houses of one design, and as published they are closer still, within 0.3 %. Their hot water is 2 to 3 % too high here, and we do not know why.
+- **The Cep is one case.** Its four buildings are houses of one design, and as published they are closer still, within 0.3 %. Their hot water was 2 to 3 % too high then. We found two causes afterwards, a second test of the thermostat that the text does not ask for (AMB-312) and the code of the bath in the file (AMB-313). It is now within 1 %.
 - **As published** Bbio is within 3 % and DH up to 30 % off.
 - **What does not open:** Cep of a block of flats with hot-water pipes outside the heated volume (its DH opens since version 0.13.0 with AMB-266, and is 0.5 % high with the closest rules), Cep of two flats that share a machine between their groups, and Cep of two buildings with air heating beside radiant panels.
 - **What it corrected.** One roof has a slope of exactly 10°. The rule for the wind on a roof counted it as sloped, and the file fits a flat one. Since version 0.13.0 the rule begins above 10°.

@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs'
 import { URL } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { prepareDhDirectJouleTankHour } from '../dist/method/simulation/dh-direct-joule-tank-hour.js'
+import { prepareIndirectHpStorage } from '../dist/method/core/thermal-model/dh-indirect-hp-storage.js'
 import { hotWaterLitres } from '../dist/method/core/thermal-model/dh-joule-storage.js'
 import { celsius, celsiusToKelvin, wattHours, watts, wattsPerKelvin } from '../dist/method/utils/units.js'
 import { UsageType } from '../dist/method/core/building/types.js'
@@ -120,5 +121,37 @@ describe('the thermostat of an electric hot water tank', () => {
   it('compares enough cases of both kinds', () => {
     expect(possible.length).toBeGreaterThan(50)
     expect(still.filter(item => item.expect.Q_req_sto_base > 0).length).toBeGreaterThan(9)
+  })
+})
+
+// AMB-312: with an element inside the same tank, Eq. 1814 does not hold for the main heater (p. 1110).
+const OWNER = { assemblyId: 'assembly', tankId: 'tank', groupId: 'group', generationId: 'generation', generatorId: 'heater' }
+const besideAnElement = g => {
+  const tank = prepareIndirectHpStorage({
+    ...OWNER, kind: 'INDIRECT_SHARED_HP_ECS_TANK_WITH_INTEGRATED_JOULE', productionType: 1, storageService: 'ECS_ONLY', connection: 'LOWER_INDIRECT_CHARGE_EXCHANGER',
+    volume: 4 * g.V_z, maximumTemperature: kelvin(100), standingLossStatus: 'CERTIFIED', standingLossCoefficient: 1e-12, position: { kind: 'HEATED_VOLUME' },
+    chargeExchanger: { kind: 'SOURCE_CONVENTIONAL_6V', relativeHeight: 0 },
+    controller: { baseSensorZone: g.z_reg_base, programming: PROGRAMMING[g.type_gest_base], hysteresis: g.Statut_dtheta === 'default' ? { status: 'SOURCE_DEFAULT_2K' } : { status: 'ENTERED', kelvin: g.dtheta_base } },
+    backup: { kind: 'INTEGRATED_TANK_JOULE_BACKUP', generatorId: 'element', nominalPowerW: 1000, identicalGenerators: 1, relativeHeight: 0, zone: 3, sensorZone: 3, programming: 'PERMANENT',
+      hysteresis: { status: 'SOURCE_DEFAULT_2K' }, heatedFraction: { status: 'ENTERED', fraction: 0.5 }, source: 'test', basis: 'ACTUAL_DECLARATION' }
+  })
+  const endHour = 24 + g.hleg
+  return tank.planHour({
+    ...OWNER, endHour, ambient: kelvin(20), enteringWater: kelvin(1), downstreamTarget: kelvin(2), drawOccurred: g.V_p_h > 0, freshDrawRequest: g.V_p_h > 0 ? 1e-9 : 0,
+    previous: { ...tank.initialCheckpoint(kelvin(20)), endHour: endHour - 1, temperatures: before(g).map(kelvin), olderSensorTemperature: kelvin(g.theta_reg_1), previousSensorLoss: watts(g.phi_pertes_reg_1) }
+  }).controller
+}
+const withBackup = cases.filter(({ expect, readings, given: g }) => expect !== 'refused' && !readings && g.theta_c_base === 55 && g.type_prod_stockage === 'backup-inside' &&
+  before(g).every((t, i, all) => i === 0 || t >= all[i - 1]) && (g.V_p_h === 0 || g.theta_b4_prev > 2))
+
+describe('the thermostat of a heat pump beside an element in the same tank', () => {
+  it.each(withBackup)('decides: $id', ({ given, expect: wanted }) => {
+    const controller = besideAnElement(given)
+    expect(controller.programmingEligible).toBe(wanted.f_p === 1)
+    expect(controller.active).toBe(wanted.i_active_base === 1)
+  })
+
+  it('has a case that Eq. 1814 would stop', () => {
+    expect(withBackup.filter(({ given: g }) => besideAnElement(g).active && !besideAnElement(g).eq1814).length).toBeGreaterThan(0)
   })
 })

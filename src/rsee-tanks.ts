@@ -19,10 +19,23 @@ interface Electric { readonly power: number, readonly maximumTemperature: number
 export interface Tanks { readonly sorts: readonly Tank[], /** One tank for each home, all the same. */ readonly usual: boolean
   /** The hot water goes round in a loop, and the tanks may stand outside the heated volume (AMB-195). */ readonly loop?: StudyLoop, readonly outside?: boolean }
 
-function tankValues(records: Records, tank: XmlNode) {
+/** Which way an electric tank lies or stands, by the kind that the file writes. The format does not explain its numbers (AMB-236 and AMB-311). */
+const orientations: Partial<Record<number, 'HORIZONTAL' | 'VERTICAL'>> = { 1: 'HORIZONTAL', 2: 'VERTICAL' }
+
+/** The default loss of Tableau 282 for an electric tank that lies or stands. It goes in as an entered loss, because a tank for a heat pump has no such default. */
+function electricRow({ records, approximated }: Reading, tank: XmlNode, volume: number) {
+  const orientation = orientations[records.number(tank, 'Nature_Ballon') ?? -1]
+  if (!orientation) return undefined
+  approximated.add('ELECTRIC_TANK_DEFAULT')
+  return { volume, standingLossStatus: 'CERTIFIED', standingLossCoefficient: Number(resolveJouleTankStandingLoss({ volume, lossStatus: 'SOURCE_DEFAULT_TABLE_283_JOULE', orientation }).effectiveLossCoefficient) }
+}
+
+function tankValues(reading: Reading, tank: XmlNode, electricAlone = false) {
+  const { records } = reading
   const volume = records.amount(tank, 'V_tot'), status = records.number(tank, 'Valeur_Certifiee_Justifiee_Defaut'), loss = records.amount(tank, 'UA_S')
   // The file counts the other way round from Statut_UA of §9.9.2: 0 the default of Tableau 282, 1 justified, 2 certified (AMB-185).
-  if (volume && status === 0) return { volume, standingLossStatus: 'SOURCE_DEFAULT_OTHER_TANK' }
+  // The kind of tank in the file chooses the row, also for the tank of a heat pump (AMB-311).
+  if (volume && status === 0) return electricRow(reading, tank, volume) ?? (electricAlone ? undefined : { volume, standingLossStatus: 'SOURCE_DEFAULT_OTHER_TANK' })
   if (!volume || !loss || (status !== 1 && status !== 2)) return undefined
   return { volume, standingLossStatus: status === 2 ? 'CERTIFIED' : 'JUSTIFIED', standingLossCoefficient: loss }
 }
@@ -63,20 +76,9 @@ function electricOf({ records, blockers }: Reading, tank: XmlNode): Electric | u
   return { power: 1000 * count * each, maximumTemperature: maximum + 273.15, relativeHeight, controller: { baseSensorZone: sensor, programming, hysteresis } }
 }
 
-/**
- * The default loss of an electric tank depends on whether it stands or lies (Tableau 282). What `Nature_Ballon` says of that is not published. 2 is read as
- * a tank that stands (AMB-236). It goes in as an entered loss, because a tank for a heat pump has no such default.
- */
-function electricDefault({ records, approximated }: Reading, tank: XmlNode, volume: number) {
-  if (records.number(tank, 'Nature_Ballon') !== 2) return undefined
-  approximated.add('ELECTRIC_TANK_DEFAULT')
-  return { volume, standingLossStatus: 'CERTIFIED', standingLossCoefficient: Number(resolveJouleTankStandingLoss({ volume, lossStatus: 'SOURCE_DEFAULT_TABLE_283_JOULE', orientation: 'VERTICAL' }).effectiveLossCoefficient) }
-}
-
 /** What the file says of a sort. */
 function sortIn(reading: Reading, tank: XmlNode): Pick<Tank, 'values' | 'electric'> | undefined {
-  const plain = !!elementOf(reading.records, tank), found = tankValues(reading.records, tank)
-  const values = found && plain && !('standingLossCoefficient' in found) ? electricDefault(reading, tank, found.volume) : found
+  const plain = !!elementOf(reading.records, tank), values = tankValues(reading, tank, plain)
   if (!values) return void reading.blockers.add('HOT_WATER_VALUES')
   if (!plain) return { values }
   const electric = electricOf(reading, tank)
@@ -91,12 +93,13 @@ export function onlyHeatPump(records: Records, generation: XmlNode) {
 }
 
 /** The hot-water tanks behind a loop. Outside the heated volume they warm no room, so what heats them does not count for DH. */
-function tanksBehind({ records, blockers, approximated, partOf }: Reading, loop: StudyLoop, taps: number): Tanks | undefined {
+function tanksBehind(reading: Reading, loop: StudyLoop, taps: number): Tanks | undefined {
+  const { records, blockers, approximated, partOf } = reading
   const { generation } = loop, [tank, ...others] = records.list(generation, 'Production_Stockage_ECS_Collection', 'Production_Stockage'), count = records.number(tank, 'nb_assembl') ?? 0
   const outside = records.number(generation, 'Pos_Gen') === 0
   // Tanks inside that heat several buildings would warm each of them for a part. Groups of one building each have theirs (Eq. 988).
   if (!tank || others.length || !(outside ? records.number(tank, 'Id_Fou_Sto') === 3 && Number.isInteger(count) && count >= 1 : (loop.share === 1 || partOf) && carried(records, generation, tank))) return void blockers.add('HOT_WATER_SYSTEM')
-  const values = tankValues(records, tank)
+  const values = tankValues(reading, tank)
   if (!values) return void blockers.add('HOT_WATER_VALUES')
   const part = outside ? 1 : partOf?.(generation) ?? 1
   if (part < 1) approximated.add('TANKS_OF_GROUPS')

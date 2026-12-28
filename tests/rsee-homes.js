@@ -57,7 +57,7 @@ export function study(count = 1, { usage = 1, water = outdoor, apart = false, eq
  */
 export function twoWaterHeaters({ first = outdoor, second = outdoor } = {}) {
   let xml = study(4, { usage: 2 })
-  const taps = [{ homes: 3, share: 0.6, bath: 1, length: 12 }, { homes: 1, share: 0.4, bath: 3, length: 14 }]
+  const taps = [{ homes: 3, share: 0.6, bath: 1, length: 12 }, { homes: 1, share: 0.4, bath: 4, length: 14 }]
   xml = replaced(xml, /<Emetteur_ECS_Collection>.*<\/Emetteur_ECS_Collection>/s, text => {
     const [one] = text.match(/<Emetteur_ECS>.*?<\/Emetteur_ECS>/s)
     return `<Emetteur_ECS_Collection>${taps.map(({ homes, share, bath, length }, i) => [[/<Rat_em_e>[^<]*</, `<Rat_em_e>${share}<`], [/<nb_lgt_gr_em_e>1</, `<nb_lgt_gr_em_e>${homes}<`], [/<app_ecs>1</, `<app_ecs>${bath}<`],

@@ -57,7 +57,7 @@ const wording = {
   HEATING_REPRESENTED: 'Heating is represented by one electric emitter for the whole house. Heating is never authorised in the adaptive comfort period (Annexe III §4.6.3), and DH is only counted there (§13.5).',
   HOT_WATER_REPRESENTED: 'The machine which heats the water is represented by an outdoor-air one which holds the stored water at 55 °C day and night. DH depends on the heat the tanks and the pipes lose indoors, which come from the file.',
   ELECTRIC_TANK_REPRESENTED: 'The element of a tank that electricity alone heats is represented by an outdoor-air machine which is at least as strong. The thermostat and its hours come from the file (AMB-236).',
-  ELECTRIC_TANK_DEFAULT: 'The file says that the loss of an electric tank is the default. It is the one of Tableau 282 for a tank that stands (Annexe III p. 1091). If the file writes another loss beside it, that number is not used. The published format does not say how the file writes whether the tank stands or lies, so this is our reading (AMB-236).',
+  ELECTRIC_TANK_DEFAULT: 'The file says that the loss of the tank is the default, and that it is an electric tank which stands or lies. It is the one of that row of Tableau 282 (Annexe III p. 1091), also when a heat pump warms the tank. If the file writes another loss beside it, that number is not used. The published format does not explain its numbers: 1 for a tank that lies and 2 for one that stands is our reading (AMB-236 and AMB-311).',
   RADIATORS_REPRESENTED: 'The radiators of the boiler are represented by ones with water at 40 °C, without pipes and pump. Heating is never authorised in the adaptive comfort period (Annexe III §4.6.3), and DH is only counted there (§13.5).',
   BOILER_READING: 'The file writes the efficiencies of the boiler on the lower heating value. They are divided by 1.11 (Annexe III Tableau 116). It has no code for a condensing boiler that agrees with the text: an efficiency above 100 % at part load shows one (AMB-188).',
   COOLING_REPRESENTED: 'The air conditioning is switched off for DH, as the method asks (Annexe III §13.5.3.1). It is represented by a machine that never runs.',
@@ -316,8 +316,8 @@ function inertiaOf({ records, mapped, approximated, blockers, shab }: Reading, d
     sequentialExchangeAreaRatio: ofClass ?? sequentialArea, annualExchangeAreaRatio: annualArea, area: shab }
 }
 
-/** app_ecs of Annexe III §9.3 (nomenclature p. 1044): 1 showers only, 2 an ordinary bath, 3 a large bath. */
-const appliances: Record<number, string> = { 1: 'SHOWERS_ONLY', 2: 'STANDARD_OR_OTHER', 3: 'LARGE_BATH' }
+/** `app_ecs` counts the four rows of Tableau 275 (p. 1047), not the three codes of p. 1044 (AMB-313). */
+const appliances: Record<number, string> = { 1: 'SHOWERS_ONLY', 2: 'SMALL_BATH', 3: 'STANDARD_OR_OTHER', 4: 'LARGE_BATH' }
 
 /** @internal How many homes one record of taps serves: what the file says, or one when each home has its record. */
 export function homesOnTaps(records: Records, flats: boolean, emitters: readonly XmlNode[]): readonly number[] | undefined {
