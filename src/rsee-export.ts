@@ -102,6 +102,13 @@ class Reader {
   }
 }
 
+function openingHeightOf(stack: Reader): number {
+  const kind = stack.one('kind', 'GENERAL', 'INDIVIDUAL_HOUSING', 'OFFICIAL_INPUT_FILE')
+  if (kind === 'INDIVIDUAL_HOUSING') return Math.min(stack.number('sharedDwellingOpeningSpan'), 15)
+  if (kind === 'OFFICIAL_INPUT_FILE') return stack.number('enteredHttf')
+  return stack.optional('heightInFile') === undefined ? 1.5 : stack.number('heightInFile')
+}
+
 /**
  * Write the envelope-only thermal input of a study file (RSEE) for one single-family house. The
  * result can be opened again with `importRsee`. It is not a regulatory filing: see docs/rsee.md.
@@ -143,10 +150,11 @@ export function exportRsee(declaration: BioclimaticDeclaration): RseeExport {
     custom.done()
   }
 
-  // Annexe III §5.13.3.2.3: 1.5 m in the general case.
+  // Annexe III §5.13.3.2.3: 1.5 m in the general case, and the real height of a house above 4 m, up to 15 m.
   const stack = group.child('openingStackHeight')
-  const openingHeight = stack.one('kind', 'GENERAL', 'OFFICIAL_INPUT_FILE') === 'GENERAL' ? stack.optional('heightInFile') === undefined ? 1.5 : stack.number('heightInFile') : stack.number('enteredHttf')
+  const openingHeight = openingHeightOf(stack)
   stack.done()
+  group.skip('windowSpan')
   const toUnheated = group.optional('windowsToUnheatedSpaces') !== undefined
   const ventilation = group.list('residentialBbioVentilationSystems')
   if (ventilation.length !== 1) throw group.fault('residentialBbioVentilationSystems', 'one conventional hygiene airflow is written.')

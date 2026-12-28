@@ -63,6 +63,8 @@ function twoFloors(upperHeightM: number, upperExteriorM: number, ceilingHeight: 
   }
   const common = {
     ...electric, regulatorySurface,
+    // Annexe III §5.13.3.2.3: above 4 m a house takes its real height, from 0.20 m on the ground floor to 2.80 + 0.80 + 1.25 m upstairs.
+    openingStackHeight: { kind: 'INDIVIDUAL_HOUSING' as const, sharedDwellingOpeningSpan: 4.65 },
     inertia: { ...electric.inertia, levelBasis: 'WORST_LEVEL' as const },
     limits: { maxima: { ...limits.maxima, finishedAtticFloorAreaBelow1p8: 0, ceilingHeight } }
   }

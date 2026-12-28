@@ -1,4 +1,5 @@
 import type { OpeningStackHeightInput } from './ventilation/opening-stack-height.js';
+import type { Meters } from '../utils/units.js';
 import type { WindowToUnheatedSpace } from './ventilation/opening-hypotheses.js';
 import type { BureauxLightingInput } from './lighting/bureaux-lighting.js';
 import type { RegulatoryReferenceSurfaceBasis, RegulatoryReferenceSurfaceProvenance } from './building/types.js';
@@ -192,6 +193,9 @@ export interface ThermalGroup {
   /** Explicit §5.13.3.2.3 applicability and opening geometry.
    * Missing input is retained for metadata-only imports and rejected before simulation. */
   openingStackHeight?: OpeningStackHeightInput;
+  /** From the bottom of the lowest to the top of the highest window that opens, where a described or drawn house declares another height
+   * than the text asks for (AMB-238). No calculation uses it: the report warns with it. */
+  windowSpan?: Meters;
   /** Windows of a study file that open towards an unheated space. The published method does not open them, and only our own hypothesis reads this. */
   windowsToUnheatedSpaces?: readonly WindowToUnheatedSpace[];
   /**

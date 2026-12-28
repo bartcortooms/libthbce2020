@@ -126,7 +126,7 @@ Cep and Cep,nr reuse the same Th-D and Th-C calculations. Requesting only Cep le
 - `lifts.liftsWh` is the electricity of the lifts for one flat, [when the building has one](collective.md#summer-comfort-and-energy-of-equal-flats). It is the whole of `occupantMobility`.
 - `commonParts.lightingWh` is the light of halls and stairs, [only in flats](collective.md#summer-comfort-and-energy-of-equal-flats). It is also in `lighting`.
 - `supply` gives the same for [a fan that only blows air in](ventilation.md#air-that-is-only-blown-in). Such a house has no `extractions`.
-- `climate` names the supplied years or the synthetic generator. `assumptions` includes the caller's source declarations and assumptions. `assumptionWarnings` identifies stale input paths. [Diagnostics](runtime.md) are bounded observations of the computation.
+- `climate` names the supplied years or the synthetic generator. `assumptions` includes the caller's source declarations and assumptions. `assumptionWarnings` identifies stale input paths, and an opening height that contradicts the windows of a shape or a drawing (AMB-238). [Diagnostics](runtime.md) are bounded observations of the computation.
 
 ## Compare two designs
 

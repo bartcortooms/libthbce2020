@@ -138,6 +138,26 @@ const read: Partial<Record<Code, string>> = {
     'Le fichier donne à la pompe à chaleur une classe d’émetteurs qui n’est pas celle des radiateurs qu’elle chauffe : 1 est pour des planchers lourds et 4 pour l’air (annexe III, p. 752 et 809). Le texte définit la classe par les émetteurs : nous prenons 2, celle des radiateurs (AMB-287).',
   WATER_BELOW_NEED:
     'La pompe à chaleur produit une eau à température constante, plus basse que celle dont les radiateurs ont besoin au dimensionnement. Le texte juge une telle installation incohérente (annexe III, éq. 983, p. 665). Elle est calculée à la température du fichier, comme le dit l’éq. 1010. Son COP, et donc le Cep, peuvent être trop favorables. Vérifiez les deux températures dans l’étude (AMB-287).',
+  ROOM_AND_WATER_MACHINE:
+    'Dans chaque logement, une seule unité extérieure chauffe l’air des pièces et le ballon, et rafraîchit les pièces si le fichier le dit. Ses performances pour chaque usage, ses limites, son compresseur et ses auxiliaires viennent du fichier. À chaque heure, l’eau chaude passe en premier (annexe III, § 8.23.3.7, AMB-300 à AMB-302).',
+  INDOOR_FANS_MODULATED:
+    'Les unités intérieures gainables ont leurs propres ventilateurs. La puissance et le débit du fichier sont lus comme ceux de toutes les unités décrites ensemble. La batterie froide n’est froide qu’autant que le besoin de l’heure le demande, 9 °C au moins, et elle assèche l’air quand elle est assez froide (annexe III, éq. 819 et 820, AMB-270).',
+  AIR_GENERATIONS:
+    'Les unités intérieures dépendent de plusieurs machines, ou d’une machine qui sert aussi un autre groupe de la zone. Chaque machine reçoit le besoin de ses unités, selon leur part de la surface. Les groupes se partagent sa consommation selon ce qu’ils demandent (AMB-271).',
+  SORTS_OF_HEATERS:
+    'Les pièces sans unité intérieure ont deux sortes d’émetteurs électriques. Chacune chauffe sa part de la surface (AMB-272).',
+  WRITTEN_SHARES:
+    'Des unités intérieures et des émetteurs électriques chauffent les mêmes pièces. Chacun donne la part de chaleur écrite dans le fichier, divisée par la somme de toutes les parts (annexe III, éq. 796 à 799, AMB-303).',
+  SHARES_NOT_OF_TABLE:
+    'Les parts de chaleur écrites dans le fichier pour les unités intérieures et les émetteurs électriques ne sont pas celles du tableau pour cette zone climatique (annexe III, p. 532), ou leur somme n’est pas un. Elles sont calculées comme elles sont écrites (AMB-304).',
+  PART_COOLED:
+    'D’après le fichier, une partie seulement de la surface est climatisée. La méthode rafraîchit quand même tout le groupe, et les unités présentes donnent tout le froid (annexe III, éq. 797 et 798, AMB-305).',
+  COOLING_NOT_USED:
+    'La machine peut rafraîchir, mais le bâtiment n’est pas climatisé d’après le fichier. Elle ne chauffe donc que les pièces et l’eau (AMB-306).',
+  AUXILIARY_DEFAULT:
+    'Le fichier marque la puissance des auxiliaires de la machine air/air comme une valeur par défaut, et donne aussi une part. Nous prenons la valeur par défaut de 2 %, et non cette part (AMB-273).',
+  TANK_SHARE_ZERO:
+    'Le fichier donne à l’appoint électrique ou à la chaudière derrière la pompe à chaleur une part nulle du ballon. Le haut du ballon n’aurait alors pas d’eau : il est calculé avec quatre couches égales (AMB-275).',
   WATER_HEATERS_BY_HOMES:
     'Le fichier compte un chauffe-eau par logement dans une génération qui sert plusieurs groupes. Chaque groupe reçoit ceux de ses logements, et non une part de tous selon la demande (AMB-286).',
   EXTRACTED_AIR_SHARED:
@@ -474,6 +494,52 @@ const lines: Record<string, ((study: OpenedStudy) => Line) | undefined> = {
       'calculated as in the file, Cep may be too favourable'
     )
   ],
+  ROOM_AND_WATER_MACHINE: () => [
+    L('Une machine pour l’air et l’eau chaude', 'One machine for the air and the hot water'),
+    L('l’eau chaude passe en premier à chaque heure', 'hot water comes first in each hour')
+  ],
+  INDOOR_FANS_MODULATED: () => [
+    L('Ventilateurs des unités gainables', 'Fans of the units with ducts'),
+    L(
+      'la puissance écrite vaut pour toutes, le froid suit le besoin',
+      'the written power is that of all, the cold follows the need'
+    )
+  ],
+  AIR_GENERATIONS: () => [
+    L('Plusieurs machines air/air', 'Several air-to-air machines'),
+    L('chacune reçoit le besoin de ses unités', 'each gets the need of its own units')
+  ],
+  SORTS_OF_HEATERS: () => [
+    L('Deux sortes d’émetteurs électriques', 'Two sorts of electric heaters'),
+    L('chacune chauffe sa part de la surface', 'each heats its part of the floor')
+  ],
+  WRITTEN_SHARES: () => [
+    L('Unités et émetteurs dans les mêmes pièces', 'Units and heaters in the same rooms'),
+    L('chacun donne la part écrite dans le fichier', 'each gives the part written in the file')
+  ],
+  SHARES_NOT_OF_TABLE: () => [
+    L('Parts de chaleur hors du tableau', 'Parts of the heat not those of the table'),
+    L('calculées comme dans le fichier', 'calculated as in the file')
+  ],
+  PART_COOLED: () => [
+    L('Une partie climatisée', 'A part is cooled'),
+    L('la méthode rafraîchit tout le groupe', 'the method cools the whole group')
+  ],
+  COOLING_NOT_USED: () => [
+    L('Froid de la machine', 'Cooling by the machine'),
+    L(
+      'non compté, le bâtiment n’est pas climatisé dans le fichier',
+      'not counted, the building has no air conditioning in the file'
+    )
+  ],
+  AUXILIARY_DEFAULT: () => [
+    L('Auxiliaires de la machine air/air', 'Auxiliaries of the air-to-air machine'),
+    L('valeur par défaut de 2 %', 'default of 2%')
+  ],
+  TANK_SHARE_ZERO: () => [
+    L('Part de l’appoint dans le ballon', 'Part of the backup in the tank'),
+    L('nulle dans le fichier, quatre couches égales à la place', 'zero in the file, four equal layers instead')
+  ],
   WATER_HEATERS_BY_HOMES: () => [
     L('Un chauffe-eau par logement', 'One water heater for each flat'),
     L('comptés ensemble dans le fichier', 'counted together in the file')
@@ -688,6 +754,16 @@ const onlyCep = new Set<string>([
   'EMITTER_CLASS_CORRECTED',
   'WATER_BELOW_NEED',
   'WATER_HEATERS_BY_HOMES',
+  'ROOM_AND_WATER_MACHINE',
+  'INDOOR_FANS_MODULATED',
+  'AIR_GENERATIONS',
+  'SORTS_OF_HEATERS',
+  'WRITTEN_SHARES',
+  'SHARES_NOT_OF_TABLE',
+  'PART_COOLED',
+  'COOLING_NOT_USED',
+  'AUXILIARY_DEFAULT',
+  'TANK_SHARE_ZERO',
   'EXTRACTED_AIR_PATH',
   'WATER_COMPRESSOR',
   'CHARGE_EXCHANGER',

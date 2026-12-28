@@ -222,7 +222,8 @@ export function intoShape(house: House, inputs: Inputs): ShapedHouse {
     { answers, floors } = described,
     { envelope, limits } = house,
     { shape, windowTypes } = glazed(described.shape, envelope.windowTypes.clear as WindowType, inputs),
-    rest = without(structuredClone(house), 'geometry', 'envelope', 'limits'),
+    // Without an opening height the library takes it from the windows of the shape (AMB-238).
+    rest = without(structuredClone(house), 'geometry', 'envelope', 'limits', 'openingStackHeight'),
     { wall, slab, roof } = envelope as Extract<House['envelope'], { roof: { uValue: number } }>,
     // The shape gives the height and the low floor itself.
     maxima = without(limits!.maxima!, 'finishedAtticFloorAreaBelow1p8', 'ceilingHeight')

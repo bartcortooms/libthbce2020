@@ -249,7 +249,6 @@
     "sequentialExchangeAreaRatio": 2.5,
     "annualExchangeAreaRatio": 2.5
   },
-  "openingStackHeight": { "kind": "GENERAL" },
   "q4PaSurf": 0.5,
   "noiseZone": "BR1",
   "windExposure": "average",

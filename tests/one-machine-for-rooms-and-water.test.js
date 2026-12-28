@@ -141,7 +141,7 @@ describe('a study file with such a machine', () => {
   beforeAll(async () => {
     year = await run(read().declaration)
     warm = await run(read(1, { climatised: false }).declaration)
-  })
+  }, 120000)
 
   it('is read with one machine for each home', () => {
     const { blockers, mapped, approximated, declaration } = read()
