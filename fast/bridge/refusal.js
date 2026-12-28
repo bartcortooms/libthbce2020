@@ -1,0 +1,35 @@
+/** What this calculation refuses, before it begins. The codes stay the same from version to version: a caller then takes the library. */
+export const refusals = {
+  NOT_PREPARED: 'the library has no Bbio ready for this study',
+  NO_WEATHER: 'the climate of the study has no year for the Bbio',
+  RULE: 'the profile of the study has a rule that this calculation does not know',
+  SEVERAL_ZONES: 'the building has more than one zone or thermal group',
+  NOT_A_HOUSE: 'the use is not a house of one or two dwellings',
+  SHARED_AIR: 'the study describes air shared between groups or a hall',
+  SOLARIZED_BUFFER: 'a glazed space (véranda) is calculated hour by hour',
+  BUFFER_WINDOW: 'a window stands towards an unheated space with its own heat balance',
+  POINT_BRIDGE: 'there are point thermal bridges',
+  VENETIAN_BLIND: 'a window has a Venetian blind',
+  SECOND_PROTECTION: 'a window has a second protection against glare',
+  PRODUCT_WINDOW: 'a window has light factors that belong to a product declaration',
+  VEGETATED: 'a wall or roof has plants on it, with factors that change in the year',
+  NEAR_MASKS: 'a surface has several fins or overhangs on one edge, or of different sizes',
+  SITE_WIND: 'the site is described as screened from the wind',
+  NO_LEAK: 'the envelope lets no air through at all',
+  START: 'the first hour is not a fixed state',
+  SETPOINT: 'the setpoints are not those of the conventional Bbio',
+  SHUTTER: 'a shutter has a control that this calculation does not know',
+  UNKNOWN_FIELD: 'the study has a field that this calculation was never told about',
+  INCOMPLETE: 'a number that this calculation needs is missing'
+}
+
+export class Refused extends Error {
+  /** @param {keyof typeof refusals} code @param {string} [where] the part of the building */
+  constructor(code, where) {
+    super(refusals[code] + (where === undefined ? '' : ': ' + where))
+    this.name = 'Refused'
+    this.code = code
+    if (where !== undefined) this.where = where
+  }
+}
+export const refuse = (when, code, where) => { if (when) throw new Refused(code, where) }

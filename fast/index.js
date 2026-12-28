@@ -1,0 +1,33 @@
+// The public entry `libthbce2020/fast`, described in docs/fast.md. Its types are in index.d.ts.
+import { fastBbio, Refused } from './bridge/index.js'
+
+// A bundler that knows this form puts the file beside the page and corrects the address.
+const file = () => new URL('./thbce.wasm', import.meta.url)
+
+async function bytesOf(source) {
+  if (typeof source !== 'string' && !(source instanceof URL)) return source
+  const address = String(source)
+  if (address.startsWith('file:')) {
+    // Only Node.js has this, and asking for it here keeps the word out of the sight of a bundler for browsers.
+    const files = globalThis.process?.getBuiltinModule?.('node:fs/promises')
+    if (files) return files.readFile(new URL(address))
+  }
+  const answer = await fetch(address)
+  if (!answer.ok) throw new Error(`The fast calculation could not be loaded: ${answer.status} from ${address}`)
+  return answer.arrayBuffer()
+}
+
+export async function loadFast(source = file()) {
+  const engine = await fastBbio(await bytesOf(source))
+  return {
+    bbio(study) {
+      try {
+        const { bbio, heatingNeeds, coolingNeeds, lightingNeeds } = engine.bbio(study)
+        return { bbio, heatingNeeds, coolingNeeds, lightingNeeds }
+      } catch (error) {
+        if (error instanceof Refused) return { refused: error.code, reason: error.message }
+        throw error
+      }
+    }
+  }
+}
