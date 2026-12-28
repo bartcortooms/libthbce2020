@@ -148,10 +148,17 @@ describe('a row of houses with the same equipment', () => {
     expect(codes(one.blockers)).toEqual([])
     expect(one.declaration.installation.components.find(item => item.id === 'heat-pump').system).toMatchObject({ homes: 2, storage: { position: { kind: 'HEATED_VOLUME' } }, heatPump: { heating: { identicalMachines: 1 } } })
     expect(blocked('<app_ecs>1<', '<app_ecs>9<')).toEqual(['HOT_WATER_VALUES'])
-    expect(blocked('<Lvc>40<', '<Lvc>50<')).toEqual(['HEATING_EMITTERS'])
+    // Radiators that differ in the length of their pipes alone are one set, and in more they are refused (AMB-276).
+    const longer = importRseeEnergy(replaced(row(2), '<Lvc>40<', '<Lvc>50<'))
+    expect(longer.blockers).toEqual([])
+    const heatedLengths = study => JSON.stringify(study.declaration.installation.components.find(item => item.id === 'heat-pump').hydraulic).match(/"\w*ength\w*":[\d.]+/g)
+    expect(heatedLengths(longer)[0]).toBe(heatedLengths(importRseeEnergy(row(2)))[0].replace('40', '45'))
+    expect(blocked('<Lvc>40<', '<Qnom_Ch>9</Qnom_Ch><Lvc>40<')).toEqual(['HEATING_EMITTERS'])
     expect(blocked(/<Rdim>2</, '<Rdim>1<')).toEqual(['HEATING_SYSTEM'])
-    // Two records of radiators for three homes.
-    expect(codes(importRseeEnergy(replaced(row(3), /<Emetteur>.*?<\/Emetteur>/s, '')).blockers)).toEqual(['HEATING_EMITTERS'])
+    // Two records of radiators for three homes are two sets of the group, which then has rooms without an emitter (AMB-258 and AMB-276).
+    const two = importRseeEnergy(replaced(row(3), /<Emetteur>.*?<\/Emetteur>/s, ''))
+    expect(codes(two.blockers)).toEqual([])
+    expect(codes(two.approximated)).toContain('ROOMS_WITHOUT_EMITTER')
   })
 })
 

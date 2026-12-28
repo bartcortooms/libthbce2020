@@ -30,7 +30,8 @@ import { boilerForYear, boilerOf, type Boiler, type SummerBoiler } from './rsee-
 import { fansBeside, placed } from './rsee-fans.js'
 import { machineOf, onOutdoorAir, wallsOf } from './rsee-heat-pump.js'
 import { emittersBySort, sharingBy } from './rsee-shared-plant.js'
-import { convection, heatersAndWaterOf, powerOf } from './rsee-heaters.js'
+import { heatersAndWaterOf } from './rsee-heaters.js'
+import { asOneCircuit, electricBeside, electricKindsOf, type ElectricBeside } from './rsee-mixed-emitters.js'
 import { describedBoiler, sharedBoilerForYear, sharedBoilerOf, type SharedBoiler } from './rsee-shared-boiler.js'
 import { describedPump, sharedPumpForYear, sharedPumpOf, type SharedPump } from './rsee-shared-pump.js'
 import { hasStove, stoveAndWaterOf } from './rsee-stove.js'
@@ -66,8 +67,7 @@ interface Plant {
   readonly generation: XmlNode, readonly tank: XmlNode, readonly machine: XmlNode, readonly backup?: XmlNode
   readonly radiators: XmlNode, readonly circuit: XmlNode, /** How many homes the record of the circuit describes. */ readonly described: number
   /** The part of the floor of each record of radiators. */ readonly served: readonly (number | undefined)[]
-  /** `power` is that of one home, W. */
-  readonly electric?: { readonly emitter: XmlNode, readonly power: number }
+  readonly electric?: ElectricBeside
 }
 
 /** The shared heat pump on outdoor air with its tank, when that is what the generation holds. */
@@ -82,36 +82,19 @@ function pumpOf(records: Records, generation: XmlNode | undefined, homes: number
 /** One record for all homes (AMB-199) or one for each, all the same but for the part of the floor (AMB-208). */
 const everyHomeAlike = (emitters: readonly XmlNode[], homes: number) => emitters.length === 1 || (emitters.length === homes && alike(emitters))
 
-/** The power in kW of the one electric generator, counted as often as the file says. */
-const heaterPowerOf = (records: Records, generation: XmlNode | undefined) =>
-  generation && records.child(generation, 'Generateur_Collection')?.children.length === 1 ? powerOf(records, generation) : undefined
-
-/** The radiators of the homes, and the one sort of electric emitter that may stand beside them. Undefined after naming that the file has others. */
+/** The radiators of the homes, and the electric emitters that may stand beside them. Undefined after naming that the file has others. `described` counts the homes on one record. */
 function radiatorsAndHeaters({ records, blockers, homes }: Reading) {
-  const { circuits, electric, emitters } = emittersBySort(records), [radiators] = circuits, [emitter] = electric
-  if (!radiators || !everyHomeAlike(circuits, homes) || (emitter && !everyHomeAlike(electric, homes)) || emitters.length !== circuits.length + electric.length) return void blockers.add('HEATING_EMITTERS')
-  return { radiators, circuits, ...(emitter ? { emitter } : {}) }
-}
-
-/** The electric emitter with its own generation, and the part of the power for one home. 'NONE' without one, and undefined when something else heats it. */
-function electricOf({ records, approximated, homes, sharing }: Reading, emitter: XmlNode | undefined, generation: XmlNode | undefined): Plant['electric'] | 'NONE' | undefined {
-  if (!emitter) return 'NONE'
-  // A project may write one electric generation for the emitters of several buildings.
-  const own = generationOf(records, emitter, records.list(records.input, 'Generation_Collection', 'Generation')), power = own !== generation ? heaterPowerOf(records, own) : undefined
-  if (!own || power === undefined) return undefined
-  if (!generationsOf(records).includes(own)) approximated.add('SHARED_ELECTRIC_GENERATOR')
-  const both = sharing?.generations.has(own)
-  if (both) approximated.add('ZONES_SHARE_HEATERS')
-  return { emitter, power: 1000 * power * (both ? sharing!.part : 1) / homes }
+  const { circuits, electric, emitters } = emittersBySort(records), apart = everyHomeAlike(circuits, homes), radiators = apart ? circuits[0] : asOneCircuit(records, circuits)
+  if (!radiators || emitters.length !== circuits.length + electric.length) return void blockers.add('HEATING_EMITTERS')
+  return { radiators, served: apart ? circuits.map(item => records.number(item, 'Rat_s_ch')) : [], described: apart ? homes / circuits.length : homes, electric }
 }
 
 function plantOf(reading: Reading): Plant | undefined {
   const { records, blockers, homes } = reading, generations = generationsOf(records), found = radiatorsAndHeaters(reading)
   if (!found) return undefined
-  const { radiators, circuits, emitter } = found, generation = generationOf(records, radiators, generations), pump = pumpOf(records, generation, homes), electric = electricOf(reading, emitter, generation)
-  const own = emitter && generationOf(records, emitter, generations)
-  if (!generation || !pump || !electric || generations.some(item => item !== generation && item !== own)) return void blockers.add('HEATING_SYSTEM')
-  return { generation, ...pump, radiators, circuit: pipesOf(records, radiators)!, described: homes / circuits.length, served: circuits.map(item => records.number(item, 'Rat_s_ch')), ...(electric === 'NONE' ? {} : { electric }) }
+  const { radiators, served, described } = found, generation = generationOf(records, radiators, generations), pump = pumpOf(records, generation, homes), electric = electricBeside(reading, found.electric, generation)
+  if (!generation || !pump || !electric || generations.some(item => item !== generation && !electric.generations.includes(item))) return void blockers.add('HEATING_SYSTEM')
+  return { generation, ...pump, radiators, circuit: pipesOf(records, radiators)!, described, served, ...(found.electric.length ? { electric } : {}) }
 }
 
 type Emitters = Pick<Plant, 'radiators' | 'electric'>
@@ -120,20 +103,20 @@ function emittersOf({ records, mapped, approximated, blockers }: Reading, plant:
   const all = records.list(records.group, 'Emetteur_Collection', 'Emetteur'), part = (items: readonly XmlNode[]) => items.reduce((sum, item) => sum + (records.number(item, 'Rat_s_ch') ?? 0), 0)
   // The radiators of all homes together serve the whole floor, but for the rooms of the electric emitters. Emitters of one kind add up by floor area (Eq. 797).
   const beside = plant.electric ? part(all.filter(item => !records.number(pipesOf(records, item), 'Type_2nd'))) / part(all) : 0
-  const typology = records.number(plant.electric?.emitter, 'Typologie_Emetteur_Chaud') as 1 | 2, convectionCategory = convection[typology]
-  const water = emissionOf(records, plant.radiators, 1 - beside), electric = plant.electric && convectionCategory && emissionOf(records, plant.electric.emitter, beside, 1, typology)
-  const detection = ![plant.radiators, plant.electric?.emitter].every(item => records.off(item, 'detection_presence'))
+  const water = emissionOf(records, plant.radiators, 1 - beside), kinds = plant.electric ? electricKindsOf(records, plant.electric.emitters) : []
   const raised = raisedBy(all.map(item => records.number(item, 'Rat_s_ch')))
-  if (!water || detection || (plant.electric && !electric) || raised === undefined) return void blockers.add('HEATING_EMITTERS')
+  if (!water || !records.off(plant.radiators, 'detection_presence') || !kinds || raised === undefined) return void blockers.add('HEATING_EMITTERS')
   if (raised > 1) approximated.add('ROOMS_WITHOUT_EMITTER')
   mapped.add('RADIATORS')
+  const [electric, ...others] = kinds
   if (!plant.electric || !electric) {
     return { kind: 'SINGLE_HYDRONIC_RADIATOR', ...water.emission, servedAreaRatio: 1, servedEnergyRatio: 1, presenceDetection: 'NONE', localFans: 'NONE',
       backLoss: 'NONE' } as DhSingleHydronicRadiatorEmitterInput
   }
   mapped.add('ELECTRIC_EMITTER')
   return { kind: 'HYDRONIC_RADIATORS_AND_ELECTRIC_EMITTER', groupId, radiators: water.emission,
-    electric: { convectionCategory, ...electric.emission, servedAreaRatio: electric.share, source: file, emitterId: id + '-electric-emitter',
+    electric: { ...electric.kind, servedAreaRatio: beside, source: file, emitterId: id + '-electric-emitter',
+      ...(others.length ? { otherHeaters: others.map(({ kind, part: own }) => ({ servedAreaRatio: own * raised, ...kind })) } : {}),
       generator: { kind: 'DIRECT_JOULE', service: 'HEATING', groupId, generatorId: id + '-electric-heater', generationId: id + '-electric-generation',
         nominalPower: plant.electric.power } } } as RadiatorsWithElectricEmitterInput
 }
@@ -387,12 +370,12 @@ function sharedGasBoilerOf(reading: Reading, names: Names, shared: SharedBoiler,
 
 /** The heat pumps of the building, with the radiators of the homes and the tank, or undefined after naming what is in the way. */
 function pumpOfBuilding(reading: Reading, names: Names, shared: SharedPump, hotWater: HotWater): Installed | undefined {
-  const { records, blockers, homes } = reading, found = radiatorsAndHeaters(reading)
+  const { records, blockers } = reading, found = radiatorsAndHeaters(reading)
   if (!found) return undefined
-  const { radiators, circuits } = found, electric = electricOf(reading, found.emitter, shared.generation)
+  const { radiators, described } = found, electric = electricBeside(reading, found.electric, shared.generation)
   if (!electric) return void blockers.add('HEATING_SYSTEM')
-  const plant = sharedPumpForYear(reading, names, shared, radiators, hotWater), programme = programmeOf(reading, shared.generation, neededC(records, pipesOf(records, radiators)), true), outsidePipe = outsideOf(reading), emitter = emittersOf(reading, { radiators, ...(electric === 'NONE' ? {} : { electric }) }, names)
-  const own = plant && { ...names, generationId: plant.generationId }, circuit = own && circuitOf(reading, pipesOf(records, radiators)!, own, homes / circuits.length)
+  const plant = sharedPumpForYear(reading, names, shared, radiators, hotWater), programme = programmeOf(reading, shared.generation, neededC(records, pipesOf(records, radiators)), true), outsidePipe = outsideOf(reading), emitter = emittersOf(reading, { radiators, ...(found.electric.length ? { electric } : {}) }, names)
+  const own = plant && { ...names, generationId: plant.generationId }, circuit = own && circuitOf(reading, pipesOf(records, radiators)!, own, described)
   if (!plant || !own || !emitter || !circuit || !programme || !outsidePipe) return undefined
   const hydraulic = plant.pipes === 'NONE' ? circuit.hydraulic : { ...circuit.hydraulic, intergroup: plant.pipes }
   const component = { id: 'heat-pump', kind: 'SHARED_AIR_WATER_HEAT_PUMP', system: { ...plant.system, secondary: { ...plant.system.secondary, outsidePipe } }, emitter, distribution: 'DECLARED_TYPE1_RADIATOR_HYDRAULIC', ...circuit, hydraulic,

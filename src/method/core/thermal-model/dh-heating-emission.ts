@@ -139,6 +139,9 @@ export type DhSharedHpHydronicEmitterInput = DhSingleUnderfloorEmitterInput | Dh
 /** What the shared double-service heat pump's group may emit with: its hydronic emitter, alone or beside an electric one. */
 export type DhSharedHpGroupEmitterInput = DhSharedHpHydronicEmitterInput | RadiatorsWithElectricEmitterInput;
 
+/** Their part of the floor area of the group, above 0 and below that of all electric emitters together. */
+export type ElectricHeatersBesideRadiators = Omit<OtherElectricHeaters, 'presenceDetection'>;
+
 /**
  * AMB-089: hot-water radiators in most rooms and one electric emitter in the others (§8.2.2 « émission
  * mixte »). The radiators serve the floor area that the electric emitter does not.
@@ -153,8 +156,10 @@ export interface RadiatorsWithElectricEmitterInput {
     readonly spatialClass: DhHeatingSpatialClass;
     readonly ceilingBand: DhEmitterCeilingBand;
     readonly temporalControl: DhHeatingTemporalControl;
-    /** Rat_s: floor area served by this emitter over the area of the group, strictly between 0 and 1. */
+    /** Rat_s: floor area served by this emitter over the area of the group, strictly between 0 and 1. With `otherHeaters` it counts theirs too. */
     readonly servedAreaRatio: number;
+    /** AMB-277: electric heaters of other kinds in some of these rooms, on the same generator. The emitter above serves the rest of them. */
+    readonly otherHeaters?: readonly ElectricHeatersBesideRadiators[];
     /** The emitter's only generator, in a generation of its own on a lossless fictitious network. */
     readonly generator: DirectJouleGenerator;
     readonly source: string;
@@ -601,7 +606,8 @@ export function hydronicMember(emitter: DhSharedHpGroupEmitterInput): DhSharedHp
 
 /** AMB-089: an electric emitter of the group with the share of the need it is asked for. */
 function resolveElectricMember(electric: RadiatorsWithElectricEmitterInput['electric'], groupId: string): DhSingleJouleEmitter {
-  requireKeys(electric, ELECTRIC_MEMBER_KEYS, 'electric emitter');
+  const { otherHeaters, ...alone } = electric ?? {};
+  requireKeys(electric === undefined || electric === null ? electric : alone, ELECTRIC_MEMBER_KEYS, 'electric emitter');
   const { generator, servedAreaRatio } = electric;
   requireKeys(generator, ['kind', 'generatorId', 'generationId', 'groupId', 'service', 'nominalPower'], 'generator of the electric emitter');
   if (![electric.emitterId, electric.source, generator.generatorId, generator.generationId]
@@ -617,7 +623,16 @@ function resolveElectricMember(electric: RadiatorsWithElectricEmitterInput['elec
   }
   return resolveDhSingleJouleEmitter({ kind: 'CONVENTIONAL_SINGLE_JOULE', convectionCategory: electric.convectionCategory,
     spatialClass: electric.spatialClass, ceilingBand: electric.ceilingBand, temporalControl: electric.temporalControl,
-    servedAreaRatio: 1, servedEnergyRatio: 1, presenceDetection: 'NONE', localFans: 'NONE', backLoss: 'NONE' });
+    servedAreaRatio: 1, servedEnergyRatio: 1, presenceDetection: 'NONE', localFans: 'NONE', backLoss: 'NONE',
+    ...(otherHeaters === undefined ? {} : { otherHeaters: otherKinds(otherHeaters, servedAreaRatio) }) });
+}
+/** The other kinds with their part of the rooms that the electric emitters heat together (Eqs. 796–799). */
+function otherKinds(otherHeaters: readonly ElectricHeatersBesideRadiators[], together: number): readonly OtherElectricHeaters[] {
+  if (!Array.isArray(otherHeaters)) throw new Error('Other electric heaters must be a list of at least one kind.');
+  return otherHeaters.map((heaters: ElectricHeatersBesideRadiators) => {
+    requireKeys(heaters, ['servedAreaRatio', 'convectionCategory', 'spatialClass', 'ceilingBand', 'temporalControl'], 'other electric heaters beside radiators');
+    return { ...heaters, servedAreaRatio: heaters.servedAreaRatio / together, presenceDetection: 'NONE' };
+  });
 }
 const ELECTRIC_MEMBER_KEYS = ['emitterId', 'convectionCategory', 'spatialClass', 'ceilingBand', 'temporalControl',
   'servedAreaRatio', 'generator', 'source'];
