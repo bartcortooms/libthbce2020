@@ -72,7 +72,7 @@ export const officialDifferences = {
     source: 'Annexe III §5.13.3.1.2, equation 244',
     appliesTo: 'Windows that open',
     words: { bbio: 'windows-all-year' }, closest: ['bbio'], confidence: 'HIGH',
-    evidence: 'It explains the cooling need of spring in homes with windows that open, nearly hour by hour. The part on the heating season has no source in the text.',
+    evidence: 'It explains the cooling need of spring in homes with windows that open. The part on the heating season has no source in the text.',
     effect: 'Bbio 2.6 points lower'
   },
   NO_HORIZON_ON_WALLS: {
@@ -94,7 +94,7 @@ export const officialDifferences = {
     source: 'Annexe III §5.9.3.2.1, equation 175',
     appliesTo: 'Shutters and blinds after a hot day',
     words: { dh: 'shutter-day' }, closest: ['dh'], confidence: 'HIGH',
-    evidence: 'It fits in every night hour of two groups that we compared, but over 20 values of DH it brings as many closer as it moves away.',
+    evidence: 'It explains the night in two groups that we compared, but over 20 values of DH it brings as many closer as it moves away.',
     effect: 'None'
   },
   BRIDGE_HORIZONTAL_SUN: {
@@ -171,7 +171,7 @@ export const officialDifferences = {
     source: 'Annexe III §8.23.3, equation 1293',
     appliesTo: 'Several equal heat pumps that heat the rooms and one tank',
     words: { cep: 'hot-water-time-per-machine' }, closest: ['cep'], confidence: 'HIGH',
-    evidence: 'It fits exactly in every hour that we compared, for two machines. Two other buildings with gas boilers behind the machines come much closer to their files.',
+    evidence: 'It fits exactly where we compared it, for two machines. Two other buildings with gas boilers behind the machines come much closer to their files.',
     effect: 'None: it is electric. With several machines the heat pumps heat less and the backup more'
   },
   CAR_PARK_DETECTED_ALL_DAY: {
@@ -270,7 +270,7 @@ export const officialDifferences = {
     source: 'Annexe III §12.3.3.1, equation 2369',
     appliesTo: 'Solar panels',
     words: {}, closest: [], confidence: 'HIGH',
-    evidence: 'With it the temperature of the panels fits in every hour that we compared, at a tilt of 30°. Other tilts are not compared.',
+    evidence: 'With it the production fits closely, at a tilt of 30°. Other tilts are not compared.',
     effect: 'None: it has no panels. Panels give 1 to 2 % less with both rules'
   }
 } as const satisfies Record<string, OfficialDifference>;
