@@ -11,7 +11,8 @@ import { zones, climates, cityOf, stationOf, figuresOf } from './weather.ts'
 import { controlRange, facts, placeName, siteOf } from './own.ts'
 import { closedBehind } from './glazing.ts'
 import { isDeclaration, isDescribed } from './house-kind.ts'
-import type { Example, Inputs, NumberSetting, Patch, Setting, WeatherFiles } from './types.ts'
+import { mark, rules } from './rules.ts'
+import type { Example, Inputs, NumberSetting, Patch, Rules, Setting, WeatherFiles } from './types.ts'
 import type { SteppedSetting } from './changes.ts'
 import type { EquipmentKey, Offer } from './equipment.ts'
 
@@ -375,12 +376,12 @@ export function choices(key: Offered, inputs: Inputs): Choice[] {
 const all = (Object.keys(defaults) as Setting[]).filter(key => key !== 'json' && key !== 'own')
 const fileName = (file: File | undefined) => (file ? [file.name, file.size, file.lastModified].join('/') : '')
 /** A name for a house and its weather: what sets it apart from the example. Two houses with one name are one house. */
-export function signature(inputs: Inputs, files: WeatherFiles = {}) {
+export function signature(inputs: Inputs, files: WeatherFiles = {}, by: Rules = rules()) {
   const own = all
     .filter(key => (key === 'example' || relevant(key, inputs)) && inputs[key] !== defaults[key])
     .map(key => key + '=' + inputs[key])
   if (isDeclaration(inputs)) own.push(inputs.json)
   if (isDescribed(inputs)) own.push(facts(inputs.own))
   if (inputs.climate === 'csv') own.push(fileName(files.bc), fileName(files.d))
-  return own.join(' ') || 'example'
+  return (own.join(' ') || 'example') + mark(by)
 }

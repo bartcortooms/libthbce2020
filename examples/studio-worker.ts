@@ -15,7 +15,7 @@ import { figuresOf, figuresOfRun, indicators, mains } from './studio/figures.ts'
 import { makeUpOf } from './studio/make-up.ts'
 import { legal } from './studio/tools.ts'
 import type { Climate, ClimateInput, ClimateCsv, ClimateLocation, HourlyResults, Progress } from '../dist/index.js'
-import type { Curves, Figure, Figures, HourRecord, Order, Part, Run, Series, WorkerInput } from './studio/types.ts'
+import type { Curves, Figures, HourRecord, Order, Part, Rules, Run, Series, WorkerInput } from './studio/types.ts'
 
 /** The page speaks of legal days, the library counts in UTC. */
 const legalDays = Array.from({ length: 8760 }, (_, hour) => legal(hour)[0])
@@ -51,8 +51,8 @@ async function climateFor(location: ClimateLocation, thBC: WorkerInput['weather'
 }
 
 /** The rules that come closest to official results, as far as we know them: docs/validation.md. */
-const assume = (study: ReturnType<typeof prepare>, fig: Figure | undefined) =>
-  fig === undefined ? study : closestToOfficialResults(study)
+const assume = (study: ReturnType<typeof prepare>, rules: Rules) =>
+  rules === 'text' ? study : closestToOfficialResults(study)
 
 type Made = Pick<Run, 'shell' | 'report' | 'curves' | 'parts'>
 /** The year goes to the page. Its curves are handed over and not copied. */
@@ -83,13 +83,13 @@ self.onmessage = async ({ data }: MessageEvent<Order>) => {
       if (isInParts(data.house)) {
         const { report, parts } = await yearOfParts(data.house, climate, {
             figs: data.fig ? [data.fig] : mains,
-            assume: study => assume(study, data.assumed)
+            assume: study => assume(study, data.rules)
           }),
           figures = figuresOfRun({ report, parts })
         self.postMessage({ type: 'probe', figures: data.parts ? { ...figures, makeUp: makeUpOf(report) } : figures })
         return
       }
-      const study = assume(prepare(data.house, climate), data.assumed)
+      const study = assume(prepare(data.house, climate), data.rules)
       const report = await simulate(study, data.fig ? { indicators: indicators[data.fig] } : {})
       self.postMessage({
         type: 'probe',
@@ -106,6 +106,7 @@ self.onmessage = async ({ data }: MessageEvent<Order>) => {
       const year = await yearOfParts(house, climate, {
         figs: mains,
         days: legalDays,
+        assume: study => assume(study, data.rules),
         progress: onProgress,
         early: report => early(figuresOf(report))
       })
@@ -113,7 +114,7 @@ self.onmessage = async ({ data }: MessageEvent<Order>) => {
       summers = year.summers
       return send(data.run, { shell: false, report: year.report, curves: curvesOf(hours!), parts: year.parts })
     }
-    const study = prepare(house, climate)
+    const study = assume(prepare(house, climate), data.rules)
     const { hours: rows, ...report } = await simulate(study, {
       hours: 'all',
       heatBudget: true,

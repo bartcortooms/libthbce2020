@@ -6,7 +6,7 @@ globalThis.document = {
   documentElement: {},
   getElementById: id => (id === 'open-weather' ? { textContent: workerData.weather } : null)
 }
-const { siteOf, loadClimate, simulate } = await import('../dist/index.js')
+const { siteOf, loadClimate, simulate, closestToOfficialResults } = await import('../dist/index.js')
 const { prepare } = await import('./studio/compile.ts')
 const { declare, siteOfDeclaration } = await import('./studio/model.ts')
 const { openYears } = await import('./studio/weather.ts')
@@ -25,7 +25,10 @@ async function climateOf(inputs, house) {
 }
 const yearOf = async (inputs, asked = {}) => {
   const house = declare(inputs)
-  return { house, report: await simulate(prepare(house, await climateOf(inputs, house)), asked) }
+  return {
+    house,
+    report: await simulate(closestToOfficialResults(prepare(house, await climateOf(inputs, house))), asked)
+  }
 }
 /** The example study as the page reads it back from its file, which knows no ceilings: those are of the house itself. */
 async function studyYear(inputs) {
@@ -34,7 +37,7 @@ async function studyYear(inputs) {
   const { declaration, blockers } = importRseeEnergy(exampleFile())
   if (!declaration) throw new Error('The example study cannot be calculated: ' + blockers.map(({ code }) => code))
   return printedBy(
-    await simulate(prepare(declaration, await climateOf(inputs, declaration))),
+    await simulate(closestToOfficialResults(prepare(declaration, await climateOf(inputs, declaration)))),
     figuresOf((await yearOf(inputs)).report).limits
   )
 }
@@ -60,6 +63,7 @@ async function wholeYear(inputs) {
   return {
     inputs,
     house,
+    rules: 'closest',
     shell: false,
     report,
     names: curves.map(([name]) => name),
