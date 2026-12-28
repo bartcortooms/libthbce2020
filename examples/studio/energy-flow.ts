@@ -3,7 +3,10 @@ import { h, s, tooltip } from './dom.ts'
 import { L, n } from './i18n.ts'
 import { palette } from './color.ts'
 import { waterHeatersOf } from './curves.ts'
+import { machinesIn } from './building-energy.ts'
 import { carriers, useNames, maker } from './energy.ts'
+import { flatsOf } from './home-words.ts'
+import { besidesOf } from './plant-year.ts'
 import { formerSize } from './flow.ts'
 import { hasLift } from './home-words.ts'
 import { spread, text } from './tools.ts'
@@ -18,12 +21,14 @@ type Source = Carrier | 'air' | 'ground' | 'sunHeat'
 type Part = [goal: 'machine' | 'away' | Use, value: number, colour: Colour, name: string, was?: number | undefined]
 interface Origin {
   id: Source
+  /** All that comes from it, with `more`: what a common plant takes for other buildings. */
   value: number
+  more: number
   parts: Part[]
   /** Its place across the picture. */
   c: number
 }
-type Outcome = 'rooms' | 'pipes' | 'taps' | 'tank' | 'spent' | 'cooling' | 'light' | 'fans' | 'away'
+type Outcome = 'others' | 'rooms' | 'pipes' | 'taps' | 'tank' | 'spent' | 'cooling' | 'light' | 'fans' | 'away'
 interface EnergyView {
   W: number
   run: EnergyRun
@@ -42,6 +47,8 @@ const inks: Record<Use, Colour> = {
   fans: 'use-fans'
 }
 const direct = ['cooling', 'light', 'fans'] as const
+/** What is for another building has this fill and an outline, and none of the colours of a use. */
+const plain: Colour = 'raised'
 /** Short names on a phone. Beside heat from a network, “grid” (“réseau”) could mean either, so electricity has its own name. */
 const sourceNames = (narrow: boolean, onNetwork: boolean) => ({
   air: narrow ? L('Pris à l’air', 'From the air') : L('Pris à l’air', 'Taken from the air'),
@@ -64,17 +71,96 @@ const total = (item: Origin, goal: Part[0]) =>
 /** What the panels make beyond the uses of Cep. */
 const surplus = (x: Flows) => (x.pv ? Math.max(0, x.pv.produced - x.sources.sun) : 0)
 /** All that comes in, in Wh: the thickness of the picture. */
-export const sizeOf = (x: Flows) =>
-  carriers.reduce((acc, carrier) => acc + x.sources[carrier], 0) + x.air + x.ground + x.sunHeat + surplus(x)
+export const sizeOf = (x: Flows): number =>
+  carriers.reduce((acc, carrier) => acc + x.sources[carrier], 0) +
+  x.air +
+  x.ground +
+  x.sunHeat +
+  surplus(x) +
+  (x.others ? sizeOf(x.others) : 0)
+/** The words for the other buildings on a common plant, and for the one whose Cep this is. */
+function plantNames(house: unknown, narrow: boolean) {
+  const { count, homes } = besidesOf(house) ?? { count: 1, homes: 0 },
+    one = count === 1,
+    size = (flats: number | undefined) =>
+      flats ? L(`, ${flats} logement${flats > 1 ? 's' : ''}`, `, ${flats} flat${flats > 1 ? 's' : ''}`) : ''
+  return {
+    others: one
+      ? L('L’autre bâtiment', 'The other building') + size(homes)
+      : L(`Les ${count} autres bâtiments`, `The ${count} other buildings`) + size(homes),
+    short: one ? L('L’autre', 'Other') : L('Les autres', 'Others'),
+    plus: (amount: string) =>
+      `+ ${amount} ` +
+      (one
+        ? narrow
+          ? L('l’autre', 'other')
+          : L('pour l’autre bâtiment', 'for the other building')
+        : narrow
+          ? L('les autres', 'others')
+          : L('pour les autres bâtiments', 'for the other buildings')),
+    this: L('Ce bâtiment', 'This building') + size(flatsOf(house))
+  }
+}
+/** What leaves the machine and reaches nobody. A plant of many homes has tanks and pipes that the page does not count. */
+function lostNames(run: EnergyRun): Record<'tank' | 'spent', [name: string, short: string]> {
+  const machines = machinesIn(run)
+  if (machines)
+    return {
+      tank: [
+        machines.stored
+          ? L('Perdu par le stockage et les tuyaux', 'Lost by storage and pipes')
+          : L('Perdu par les tuyaux', 'Lost by the pipes'),
+        L('Pertes', 'Losses')
+      ],
+      spent: [L('Perdu à la production', 'Lost where heat is made'), L('Product.', 'Plant')]
+    }
+  return {
+    tank: [
+      waterHeatersOf(run)
+        ? L('Perdu par les ballons et les tuyaux', 'Lost by the tanks and pipes')
+        : L('Perdu par le ballon et les tuyaux', 'Lost by the tank and pipes'),
+      L('Pertes', 'Losses')
+    ],
+    spent: [L('Perdu par l’appareil', 'Lost by the appliance'), L('Appareil', 'Unit')]
+  }
+}
+/** A line with the name of the building whose Cep this is, over what reaches it or under it on a phone. */
+function ownPart(
+  outs: readonly { id: Outcome; at: number; room: number }[],
+  { narrow, W, b, name }: { narrow: boolean; W: number; b: number; name: string }
+) {
+  const own = outs.filter(({ id }) => id !== 'others'),
+    [first, last] = [own[0], own.at(-1)]
+  if (!first || !last) return []
+  if (!narrow) {
+    const y = first.at - first.room / 2 - 5
+    return [s('path.edge', { d: `M${b} ${y}H${W}` }), text(b + 14, y - 7, name, 'word ofThis')]
+  }
+  const [left, right, y] = [
+    Math.max(2, first.at - first.room / 2 + 3),
+    Math.min(W - 2, last.at + last.room / 2 - 3),
+    b + 74
+  ]
+  return [
+    s('path.edge', { d: `M${left} ${y - 4}V${y}H${right}V${y - 4}` }),
+    text((left + right) / 2, y + 16, name, 'val', 'middle')
+  ]
+}
 /**
  * `flows` comes from annual(), flowsOf() or hourly(). `before` is compared with it.
  * The left column adds up to the right one: what is lost has its own band.
  */
 export function energyPicture({ W, run, flows: f, full, before, narrow }: EnergyView) {
-  const tight = !narrow && W < 960,
+  const { others } = f,
+    besides = others && plantNames(run.house, narrow),
+    lost = lostNames(run),
+    // The names over a phone's picture have one line more, and the building stands under a line of its own.
+    [over, under] = others && narrow ? [15, 70] : [0, 0],
+    tight = !narrow && W < 960,
     // In a narrow column of a computer the year stands under it on the first screen: its bands are a little shorter.
     short = narrow && !phone(),
-    H = Math.round(narrow ? (short ? 328 : 352) : roomFor(326, within(326, ofWidth(W, 0.5), 760))),
+    least = others ? 392 : 326,
+    H = Math.round(narrow ? (short ? 328 : 352) + over + under : roomFor(least, within(least, ofWidth(W, 0.5), 760))),
     unit = f.hourly ? 'Wh' : 'kWh',
     u = f.hourly ? 1 : 1000,
     show = (value: number) => n(value / u, 0) + ' ' + unit
@@ -87,12 +173,18 @@ export function energyPicture({ W, run, flows: f, full, before, narrow }: Energy
     end = W - (tight ? 224 : 238),
     centre = start + (end - start) * 0.53,
     half = within(88, (end - start) * 0.147, 120)
-  const upright = short ? { a: 52, m0: 146, m1: 190, b: 284 } : { a: 52, m0: 158, m1: 202, b: 308 },
+  const down = short ? { a: 52, m0: 146, m1: 190, b: 284 } : { a: 52, m0: 158, m1: 202, b: 308 },
+    upright = { a: down.a + over, m0: down.m0 + over, m1: down.m1 + over, b: down.b + over },
     A = narrow ? upright : { a: start, m0: centre - half, m1: centre + half, b: end },
     t = 9
   const shape = (a0: number, c0: number, a1: number, c1: number, w: number) => {
     const m = (a0 + a1) / 2
     return `M${pt(a0, c0)}C${pt(m, c0)} ${pt(m, c1)} ${pt(a1, c1)}L${pt(a1, c1 + w)}C${pt(m, c1 + w)} ${pt(m, c0 + w)} ${pt(a0, c0 + w)}Z`
+  }
+  /** The two sides of a band, without its ends. */
+  const edges = (a0: number, c0: number, a1: number, c1: number, w: number) => {
+    const m = (a0 + a1) / 2
+    return [0, w].map(by => `M${pt(a0, c0 + by)}C${pt(m, c0 + by)} ${pt(m, c1 + by)} ${pt(a1, c1 + by)}`).join('')
   }
   /** How wide the bands were in the starting house, where that is clearly another width. They lie over all of them. */
   const formers: SVGElement[] = []
@@ -114,14 +206,15 @@ export function energyPicture({ W, run, flows: f, full, before, narrow }: Energy
       formers.push(s('path.former', { d: shape(a0, c0 + by, a1, c1 + by, former) }))
     }
     if (w < 0.2) return
-    const node = s('path.thread', {
-      'data-part': colour,
+    const node = s('path.thread' + (colour === plain ? '.ofOthers' : ''), {
+      'data-part': colour === plain ? undefined : colour,
       fill: palette[colour],
       d: shape(a0, c0, a1, c1, w)
     })
     node.addEventListener('pointermove', event => tooltip(event, h('div', h('b', name), h('div', show(value)))))
     node.addEventListener('pointerleave', event => tooltip(event))
     svg.append(node)
+    if (colour === plain) svg.append(s('path.edge', { d: edges(a0, c0, a1, c1, w) }))
   }
   const block = (a: number, c: number, w: number, colour: Colour) =>
     w > 0 &&
@@ -138,20 +231,31 @@ export function energyPicture({ W, run, flows: f, full, before, narrow }: Energy
   // Left: each source with what it feeds. The order keeps the bands to the machine above those that go straight to a use.
   const names = sourceNames(narrow, f.sources.network > 0),
     fed = useNames(run.house),
-    sources: Origin[] = []
-  if (f.air >= u / 2)
+    sources: Origin[] = [],
+    air = others?.air ?? 0,
+    ground = others?.ground ?? 0,
+    /** What other buildings take comes first, so that it lies beside the colours and not between them. */
+    first = (value: number): Part[] =>
+      value > 0 ? [['machine', value, plain, besides!.others.replace(/,.*/, '')]] : []
+  if (f.air + air >= u / 2)
     sources.push({
       id: 'air',
-      value: f.air,
-      c: 0,
-      parts: [['machine', f.air, 'from-air-pale', L('Chaleur prise à l’air', 'Heat taken from the air'), before?.air]]
-    })
-  if (f.ground >= u / 2)
-    sources.push({
-      id: 'ground',
-      value: f.ground,
+      value: f.air + air,
+      more: air,
       c: 0,
       parts: [
+        ...first(air),
+        ['machine', f.air, 'from-air-pale', L('Chaleur prise à l’air', 'Heat taken from the air'), before?.air]
+      ]
+    })
+  if (f.ground + ground >= u / 2)
+    sources.push({
+      id: 'ground',
+      value: f.ground + ground,
+      more: ground,
+      c: 0,
+      parts: [
+        ...first(ground),
         [
           'machine',
           f.ground,
@@ -165,6 +269,7 @@ export function energyPicture({ W, run, flows: f, full, before, narrow }: Energy
     sources.push({
       id: 'sunHeat',
       value: f.sunHeat,
+      more: 0,
       c: 0,
       parts: [
         [
@@ -182,12 +287,15 @@ export function energyPicture({ W, run, flows: f, full, before, narrow }: Energy
   for (const carrier of ['gas', 'wood', 'network', 'sun', 'grid'] as const) {
     const from = f.from[carrier],
       extra = carrier === 'sun' ? surplus(f) : 0,
-      value = f.sources[carrier] + extra
+      more = others?.sources[carrier] ?? 0,
+      value = f.sources[carrier] + extra + more
     if (value * k < 0.2 && carrier !== 'grid') continue
     sources.push({
       id: carrier,
       value,
+      more,
       parts: [
+        ...first(more),
         ...(['heating', 'water'] as const).map((use): Part => [
           'machine',
           from[use],
@@ -215,7 +323,7 @@ export function energyPicture({ W, run, flows: f, full, before, narrow }: Energy
     wLeft = sources.reduce((acc, item) => acc + item.value * k, 0) + gap * (sources.length - 1)
   // A machine that hardly runs is much larger than what enters it. It then stands beside the bands that pass it by.
   const inside = k * sources.reduce((acc, item) => acc + total(item, 'machine'), 0),
-    thick = Math.max(narrow ? 142 : 66, inside + 16),
+    thick = Math.max(narrow ? (machinesIn(run) ? 168 : 142) : 66, inside + 16),
     passing = k * sources.reduce((acc, item) => acc + item.value, 0) - inside,
     beside = inside < thick / 3 && passing > 30 && thick + wLeft + 14 < across
   let c = beside
@@ -232,6 +340,8 @@ export function energyPicture({ W, run, flows: f, full, before, narrow }: Energy
     taps = f.water - f.tank
   const outs = (
     [
+      // What a common plant loses for other buildings is in it.
+      ['others', besides?.others, besides?.short, others ? sizeOf(others) : 0, plain],
       [
         'rooms',
         f.hourly ? L('Envoyé au chauffage', 'Sent to the heating') : L('Chaleur dans les pièces', 'Heat in the rooms'),
@@ -249,19 +359,11 @@ export function energyPicture({ W, run, flows: f, full, before, narrow }: Energy
         taps,
         'made-water'
       ],
-      [
-        'tank',
-        waterHeatersOf(run)
-          ? L('Perdu par les ballons et les tuyaux', 'Lost by the tanks and pipes')
-          : L('Perdu par le ballon et les tuyaux', 'Lost by the tank and pipes'),
-        L('Pertes', 'Losses'),
-        f.tank,
-        'made-lost'
-      ],
+      ['tank', ...lost.tank, f.tank, 'made-lost'],
       // Beside electric heaters and the element, only the pump of the collectors uses electricity that is no heat.
       f.sunHeat
         ? ['spent', L('Pompe des capteurs', 'Pump of the collectors'), L('Pompe', 'Pump'), f.spent, 'void']
-        : ['spent', L('Perdu par l’appareil', 'Lost by the appliance'), L('Appareil', 'Unit'), f.spent, 'void'],
+        : ['spent', ...lost.spent, f.spent, 'void'],
       ...direct.map(use => [
         use,
         use === 'cooling' ? L('Climatisation', 'Air conditioning') : fed[use],
@@ -292,9 +394,19 @@ export function energyPicture({ W, run, flows: f, full, before, narrow }: Energy
       w: value * k,
       room: narrow
         ? Math.max(short.length * 6.3 + 8, value * k + 6)
-        : Math.max(id === 'pipes' ? 20 : 35, value * k + 7),
-      at: 0
+        : // Under the other buildings stands the name of this one.
+          Math.max(id === 'pipes' ? 20 : 35, value * k + 7) + (id === 'others' ? 34 : 0),
+      at: 0,
+      low: false
     }))
+  // More names than one row of a phone holds take two rows by turns.
+  if (others && narrow && outs.reduce((acc, item) => acc + item.room, 0) > W - 4)
+    outs
+      .filter(({ id }) => id !== 'pipes')
+      .forEach((item, i) => {
+        item.low = i % 2 === 1
+        item.room = Math.max(item.short.length * 3.6 + 4, item.w + 5)
+      })
   const high = outs.reduce((acc, item) => acc + item.room, 0)
   let place = Math.max(4, beside ? across - high - 4 : (across - high) / 2)
   for (const item of outs) {
@@ -302,18 +414,19 @@ export function energyPicture({ W, run, flows: f, full, before, narrow }: Energy
     place += item.room
   }
   spread(outs, 2, across - 2)
+  if (!narrow && outs[0]?.id === 'others') outs[0].at -= 17
 
   // The machine sits on the flows it joins, level with what feeds it.
   const into = sources
       .flatMap(item => item.parts.filter(part => part[0] === 'machine').map(part => part[1]))
       .reduce((a, b) => a + b, 0),
     off = into * k < 0.6
-  const first = sources.find(item => item.parts.some(part => part[0] === 'machine'))
+  const feeding = sources.find(item => item.parts.some(part => part[0] === 'machine'))
   // In an hour when the machine rests, nothing feeds it.
   const machineAt =
-    beside && first
-      ? Math.max(1, first.c + inside - thick - 6)
-      : Math.max(1, Math.min(across - thick - 1, (first?.c ?? 40) - 8 - (thick - inside - 16) / 2 + (narrow ? 0 : 6)))
+    beside && feeding
+      ? Math.max(1, feeding.c + inside - thick - 6)
+      : Math.max(1, Math.min(across - thick - 1, (feeding?.c ?? 40) - 8 - (thick - inside - 16) / 2 + (narrow ? 0 : 6)))
   // Its flows join it at its middle, or at its foot when it stands beside the others.
   const mouth = beside ? thick - inside - 4 : (thick - inside) / 2
   let enter = machineAt + mouth
@@ -331,10 +444,11 @@ export function energyPicture({ W, run, flows: f, full, before, narrow }: Energy
       }
       from += w
     }
+    block(A.a, item.c, item.more * k, 'track-fill')
     block(
       A.a,
-      item.c,
-      item.value * k,
+      item.c + item.more * k,
+      (item.value - item.more) * k,
       (
         {
           air: 'from-air',
@@ -363,7 +477,8 @@ export function energyPicture({ W, run, flows: f, full, before, narrow }: Energy
   let exit = machineAt + mouth
   for (const item of outs)
     if (!(direct as readonly string[]).includes(item.id) && item.id !== 'away') {
-      stream(A.m1, exit, A.b, item.at - item.w / 2, item.w, item.colour, item.name, item.value, wasOut?.[item.id])
+      const was = item.id === 'others' ? undefined : wasOut?.[item.id]
+      stream(A.m1, exit, A.b, item.at - item.w / 2, item.w, item.colour, item.name, item.value, was)
       exit += item.w
     }
   svg.append(
@@ -377,8 +492,10 @@ export function energyPicture({ W, run, flows: f, full, before, narrow }: Energy
   )
   const mx = narrow ? machineAt + thick / 2 : (A.m0 + A.m1) / 2,
     my = narrow ? (A.m0 + A.m1) / 2 : machineAt + thick / 2
-  const made = f.given + f.water,
-    eaten = f.used.heating + f.used.water,
+  // One machine for several buildings has one ratio, that of all it makes.
+  const all = [f, ...(others ? [others] : [])],
+    made = all.reduce((acc, { given, water }) => acc + given + water, 0),
+    eaten = all.reduce((acc, { used }) => acc + used.heating + used.water, 0),
     ratio = !off && eaten > 0 && made > 0 ? n(made / eaten, made / eaten < 1.05 ? 2 : 1) : undefined
   svg.append(text(mx, my + (ratio ? (narrow ? -4 : -10) : 5), maker(run), 'word machineName', 'middle'))
   if (off) svg.append(text(mx, my + 19, L('à l’arrêt', 'off'), 'val', 'middle'))
@@ -400,7 +517,8 @@ export function energyPicture({ W, run, flows: f, full, before, narrow }: Energy
     value: string,
     change: string,
     anchor: 'start' | 'middle' | 'end',
-    faint?: boolean
+    faint?: boolean,
+    more?: string
   ) =>
     svg.append(
       s(
@@ -411,7 +529,8 @@ export function energyPicture({ W, run, flows: f, full, before, narrow }: Energy
           { x, y: y + (narrow ? 15 : 16), 'text-anchor': anchor },
           value,
           change ? s('tspan.change', { dx: narrow ? 4 : 7 }, change) : ''
-        )
+        ),
+        more ? text(x, y + (narrow ? 29 : 32), more, 'val', anchor) : ''
       )
     )
   const changed = (value: number, was: number | undefined) =>
@@ -424,21 +543,34 @@ export function energyPicture({ W, run, flows: f, full, before, narrow }: Energy
       : id === 'sun'
         ? before && before.sources.sun + surplus(before)
         : before?.sources[id]
-  const tags = sources.map(item => ({ item, at: item.c + (item.value * k) / 2, room: narrow ? 92 : 36 }))
+  const tags = sources.map(item => ({
+    item,
+    at: item.c + (item.value * k) / 2,
+    room: narrow ? 92 : item.more ? 52 : 36
+  }))
   spread(tags, 2, across - 2)
   for (const { item, at } of tags)
     word(
       narrow ? at : A.a - 12,
-      narrow ? 24 : at - 2,
+      narrow ? 24 : at - (item.more ? 10 : 2),
       names[item.id],
-      show(item.value),
-      changed(item.value, wasOf(item.id)),
-      narrow ? 'middle' : 'end'
+      show(item.value - item.more),
+      changed(item.value - item.more, wasOf(item.id)),
+      narrow ? 'middle' : 'end',
+      false,
+      item.more * k >= 0.2 ? besides?.plus(n(item.more / u, 0)) : undefined
     )
   for (const item of outs) {
     if (narrow) {
       if (item.id !== 'pipes')
-        word(Math.min(W - 24, Math.max(24, item.at)), A.b + 18, item.short, n(item.value / u, 0), '', 'middle')
+        word(
+          Math.min(W - 24, Math.max(24, item.at)),
+          A.b + 18 + (item.low ? 30 : 0),
+          item.short,
+          n(item.value / u, 0),
+          '',
+          'middle'
+        )
     } else if (item.id === 'pipes') svg.append(text(A.b + 14, item.at + 4, show(item.value) + ' ' + item.name, 'val'))
     else
       word(
@@ -446,21 +578,27 @@ export function energyPicture({ W, run, flows: f, full, before, narrow }: Energy
         item.at - 2,
         item.name,
         show(item.value),
-        changed(item.value, wasOut?.[item.id]),
+        item.id === 'others' ? '' : changed(item.value, wasOut?.[item.id]),
         'start',
-        ['tank', 'spent', 'away'].includes(item.id)
+        ['tank', 'spent', 'away', 'others'].includes(item.id)
       )
   }
+  if (besides) svg.append(...ownPart(outs, { narrow, W, b: A.b, name: besides.this }))
   svg.setAttribute(
     'aria-label',
     L('Ce qui entre : ', 'What comes in: ') +
-      sources.map(item => names[item.id] + ' ' + show(item.value)).join(', ') +
+      sources
+        .map(
+          ({ id, value, more }) =>
+            names[id] + ' ' + show(value) + (more > 0 ? ' (' + besides!.others + ' ' + show(more) + ')' : '')
+        )
+        .join(', ') +
       L('. Ce qui en sort : ', '. What comes out: ') +
       outs.map(item => item.name + ' ' + show(item.value)).join(', ') +
       '.'
   )
   // The picture in numbers, for the checks that compare it with the figure beside it.
-  svg.dataset.in = String(sources.reduce((acc, item) => acc + item.value, 0))
+  svg.dataset.in = String(sources.reduce((acc, item) => acc + item.value - item.more, 0))
   svg.dataset.out = String(
     rooms + f.pipes + taps + f.tank + f.spent + f.used.cooling + f.used.light + f.used.fans + (f.pv ? surplus(f) : 0)
   )

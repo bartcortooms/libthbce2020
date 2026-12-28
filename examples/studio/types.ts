@@ -243,6 +243,8 @@ export interface Curves {
   need?: NeedCurves
   summer?: SummerCurves
   energy?: EnergyCurves
+  /** What a common plant uses for the other buildings that it serves, and gives them: see building-energy.ts. */
+  others?: Pick<EnergyCurves, 'given' | 'waterGiven'> & Partial<EnergyCurves>
   /** What the ground takes out of the rooms through a floor that it cools, in the year of DH. */
   floor?: { cold: Series }
 }

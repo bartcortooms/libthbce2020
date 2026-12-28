@@ -45,7 +45,21 @@ interface SharedUses {
 interface Installed {
   installation?: { house?: { thc?: { installedUses?: SharedUses } } }
 }
-const sharedUses = (house: unknown) => (house as Installed | undefined)?.installation?.house?.thc?.installedUses
+/** Where the uses of a building stand that is declared zone by zone or group by group: in each of those. */
+interface Divided {
+  parts?: readonly (Installed | null)[]
+  onePlant?: { buildings: readonly (readonly Installed[])[]; here: number }
+}
+/** Whether the Cep on screen is that of a whole building, and not of its average flat: it was added up from its parts. */
+export const isAddedUp = (house: unknown) => {
+  const { parts, onePlant } = (house ?? {}) as Divided
+  return Boolean(parts ?? onePlant)
+}
+const sharedUses = (house: unknown) => {
+  const { parts, onePlant } = (house ?? {}) as Divided,
+    declared = onePlant?.buildings[onePlant.here][0] ?? parts?.[0] ?? (house as Installed | undefined)
+  return declared?.installation?.house?.thc?.installedUses
+}
 export const hasCarPark = (house: unknown) => sharedUses(house)?.parkingLighting === 'CAR_PARK'
 /** Cep counts the lift of a block of flats. The page draws it with the fans and the pumps, and says so. */
 export const hasLift = (house: unknown) => sharedUses(house)?.occupantMobility === 'LIFTS'
@@ -114,4 +128,6 @@ export const wholeOf = (declared: unknown) => {
 }
 /** What the kWh and the temperatures of a picture belong to. */
 export const shownIn = (declared: unknown, fig: Figure) =>
-  fig === 'bbio' || flatsOf(declared) === undefined ? wholeOf(declared) : flat()
+  fig === 'bbio' || flatsOf(declared) === undefined || (fig === 'cep' && isAddedUp(declared))
+    ? wholeOf(declared)
+    : flat()
