@@ -74,8 +74,8 @@ const wording = {
   ZONES_SHARE_GENERATION: 'A boiler, or another machine than a heat pump with a tank, stands among the heated rooms and serves both zones of the building. What it loses there depends on the use of both, so neither zone can be calculated by itself (AMB-206).',
   SHARED_GENERATION_ELSEWHERE: 'A tank, a boiler or another machine among the heated rooms serves this zone and another one. What it loses there depends on the use of both, so this zone cannot be calculated by itself.',
   HOMES_OF_GROUPS: 'The file does not say how many homes are in each group: the homes on the hot-water taps of the groups are missing or do not add up to those of the building. The groups share their air, so none of them has a DH.',
-  AUTOMATIC_SETTINGS: 'Automatic shutters or blinds without the settings of their control. Annexe III Tableau 33 gives no conventional value. Pass automaticProtection to calculate them.',
-  PROTECTION: 'Bays with a protection which is not carried: a Venetian blind without usable tables of its slats, a second protection, or a type which is not recognised.',
+  AUTOMATIC_SETTINGS: 'Automatic shutters or roller blinds without the settings of their control. Annexe III Tableau 33 gives no conventional value. Pass automaticProtection to calculate them.',
+  PROTECTION: 'Bays with a protection which is not carried: a Venetian blind without usable tables of its slats or with a control that cannot be read, a second protection, or a type which is not recognised.',
   AUTOMATIC_OPENING: 'Bays which open automatically.',
   CEILING_FANS: 'Ceiling fans that this calculation does not take: with an automatic control, for day and night together, in rooms of 3 m high or more or in more than the part of the floor area in use, beside air conditioning, or with missing values (Annexe III §8.32).',
   UNRECOGNISED_CONTENT: 'The thermal input holds content which the importer does not recognise.',
@@ -115,10 +115,8 @@ export function dividedInto({ declaration }: RseeImport): readonly RseeSummerNot
 /** What the envelope import already says and what stands in the way of a DH. */
 function envelopeBlockers({ report }: RseeImport, blockers: Lines) {
   const lines = new Map([...report.approximated, ...report.dropped].map(line => [line.code, line.count]))
-  for (const code of ['AUTOMATIC_PROTECTION', 'VENETIAN_SETTINGS', 'VENETIAN_BLIND']) {
-    if (lines.has(code)) blockers.add('AUTOMATIC_SETTINGS', lines.get(code))
-  }
-  for (const code of ['VENETIAN_SLATS', 'SECOND_PROTECTION', 'UNKNOWN_PROTECTION']) {
+  if (lines.has('AUTOMATIC_PROTECTION')) blockers.add('AUTOMATIC_SETTINGS', lines.get('AUTOMATIC_PROTECTION'))
+  for (const code of ['VENETIAN_SETTINGS', 'VENETIAN_BLIND', 'VENETIAN_SLATS', 'SECOND_PROTECTION', 'UNKNOWN_PROTECTION']) {
     if (lines.has(code)) blockers.add('PROTECTION')
   }
   if (lines.has('AUTOMATIC_OPENING')) blockers.add('AUTOMATIC_OPENING', lines.get('AUTOMATIC_OPENING'))

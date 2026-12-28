@@ -11,7 +11,15 @@ import { fileNeeded, readFrom, reportBox, takeBuilding } from './rsee.ts'
 import { onScreen } from './house-list.ts'
 import { go } from './store.ts'
 import { otherwise, reasonsFor } from './study-notes.ts'
-import { assumedPermit, assumedShutters, isOpen, obstacles, permitDays, questionsOf, standingOf } from './study-read.ts'
+import {
+  assumedPermit,
+  isOpen,
+  obstacles,
+  permitDays,
+  questionsOf,
+  standingOf,
+  supposedSettings
+} from './study-read.ts'
 import { divisionOf, numbersOf, partNames, partOfStudy } from './parts.ts'
 import type { Attrs, Child } from './dom.ts'
 import type { RseeAutomaticProtection } from '../../dist/index.js'
@@ -85,12 +93,12 @@ function settingsFrom(
     : L('Indiquez une vitesse de vent de 0 m/s ou plus.', 'Give a wind speed of 0 m/s or more.')
 }
 /** What the fields start from: the answer that was given, or a value that the page names as supposed. */
-const startOf = ({ settings, permit }: OpenedStudy, key: Field) =>
+const startOf = (study: OpenedStudy, key: Field) =>
   key === 'permit'
-    ? (permit ?? assumedPermit)
+    ? (study.permit ?? assumedPermit)
     : String(
-        (settings as Partial<RseeAutomaticProtection> | undefined)?.[key] ??
-          { ...assumedShutters }[key as 'eclimAutoLux'] ??
+        (study.settings as Partial<RseeAutomaticProtection> | undefined)?.[key] ??
+          supposedSettings(study)[key as 'eclimAutoLux'] ??
           ''
       )
 
@@ -99,21 +107,10 @@ export function withoutSettings(study: OpenedStudy) {
   const figures = ['dh', 'cep'] as const,
     waiting = figures.filter(fig => !obstacles(study, fig).length),
     stopped = figures.filter(fig => !waiting.includes(fig)),
-    { warmth, leftOut } = questionsOf(study),
-    byHand = leftOut
-      ? L(
-          'Sans ces valeurs, les stores vénitiens dont les lames suivent le soleil ne comptent pas dans le Bbio',
-          'Without these values the Venetian blinds whose slats follow the sun do not count in Bbio'
-        )
-      : warmth
-        ? L(
-            'Sans ces valeurs, les volets sont calculés comme des volets manuels pour le Bbio',
-            'Without these values the shutters are calculated as worked by hand for Bbio'
-          )
-        : L(
-            'Sans ces valeurs, les stores vénitiens sont calculés comme des stores manuels pour le Bbio',
-            'Without these values the Venetian blinds are calculated as worked by hand for Bbio'
-          )
+    byHand = L(
+      'Sans ces valeurs, les volets sont calculés comme des volets manuels pour le Bbio',
+      'Without these values the shutters are calculated as worked by hand for Bbio'
+    )
   if (!stopped.length)
     return byHand + L(', et notre calcul ne donne ni DH ni Cep.', ', and our calculation gives no DH and no Cep.')
   // Whatever stops the DH stops the Cep too, and is said once.
@@ -135,7 +132,7 @@ export function withoutSettings(study: OpenedStudy) {
 const Step = ({ study }: { study: OpenedStudy }) => {
   const [typed, type] = useState<Typed>({}),
     [message, tell] = useState(''),
-    { shutters, leftOut, warmth, venetian, wind, permit } = questionsOf(study),
+    { shutters, pending, warmth, venetian, wind, windWaits, permit } = questionsOf(study),
     open = isOpen(study),
     asks = shutters > 0 || permit,
     indoors =
@@ -230,14 +227,21 @@ const Step = ({ study }: { study: OpenedStudy }) => {
             }
           )
         : null,
-      wind
+      windWaits
         ? h(
             'small',
             L(
-              'Nous n’avons pas de valeur à supposer pour le vent. Sans elle, les stores extérieurs ' +
-                (leftOut ? 'ne comptent pas.' : 'restent calculés comme des stores manuels.'),
-              'We have no value to assume for the wind. Without it, outdoor blinds ' +
-                (leftOut ? 'do not count.' : 'stay calculated as worked by hand.')
+              'Nous n’avons pas de valeur à supposer pour le vent. Sans elle, les stores enroulables extérieurs restent calculés comme des stores manuels.',
+              'We have no value to assume for the wind. Without it, outdoor roller blinds stay calculated as worked by hand.'
+            )
+          )
+        : null,
+      wind && venetian
+        ? h(
+            'small',
+            L(
+              'Sans valeur, le vent ne relève jamais les stores vénitiens. C’est une hypothèse.',
+              'Without a value the wind never raises the Venetian blinds. That is an assumption.'
             )
           )
         : null,
@@ -246,13 +250,19 @@ const Step = ({ study }: { study: OpenedStudy }) => {
           'p',
           !warmth
             ? L(
-                'La méthode ne donne pas de valeur conventionnelle à ces réglages (annexe III, tableau 33). 20 000 lux a été trouvé pour des volets, en faisant correspondre un chiffre d’éclairage naturel imprimé dans des fichiers réels. Ce n’est ni une valeur réglementaire, ni celle de votre étude.',
-                'The method gives these settings no conventional value (Annexe III, Tableau 33). 20,000 lux was found for shutters, by matching a daylight figure printed in real files. It is neither a regulatory value nor that of your study.'
+                'La méthode ne donne pas de valeur conventionnelle à ces réglages (annexe III, tableau 33). 15 000 lux est celle des stores vénitiens manuels. Elle convient aux stores automatiques d’une étude de quatre bâtiments, la seule que nous ayons pu comparer. Pour votre étude, c’est une hypothèse.',
+                'The method gives these settings no conventional value (Annexe III, Tableau 33). 15,000 lux is the one for Venetian blinds worked by hand. It fits the automatic blinds of one study with four buildings, the only one that we could compare. For your study it is an assumption.'
               )
             : L(
                 'La méthode ne donne pas de valeur conventionnelle à ces réglages (annexe III, tableau 33). 20 000 lux, 26 °C et 25 °C ont été trouvés en faisant correspondre un chiffre d’éclairage naturel imprimé dans des fichiers réels. Ce ne sont ni des valeurs réglementaires, ni celles de votre étude.',
                 'The method gives these settings no conventional value (Annexe III, Tableau 33). 20,000 lux, 26 °C and 25 °C were found by matching a daylight figure printed in real files. They are neither regulatory values nor those of your study.'
-              )
+              ) +
+                (venetian
+                  ? L(
+                      ' Le seuil donné ici vaut aussi pour les stores vénitiens automatiques.',
+                      ' The light limit given here also holds for automatic Venetian blinds.'
+                    )
+                  : '')
         )
       )
     )
@@ -314,7 +324,7 @@ const Step = ({ study }: { study: OpenedStudy }) => {
     open && here
       ? h(
           'small',
-          shutters
+          pending
             ? withoutSettings(study)
             : L('Sans cette date, notre calcul ne donne pas de Cep.', 'Without this date our calculation gives no Cep.')
         )
@@ -329,9 +339,7 @@ const few = 4
 function otherwiseBox(study: OpenedStudy) {
   const open = isOpen(study),
     // The question over the list says it already.
-    items = otherwise(study).filter(
-      ({ code }) => !(open && ['AUTOMATIC_PROTECTION', 'VENETIAN_SETTINGS', 'VENETIAN_BLIND'].includes(code))
-    )
+    items = otherwise(study).filter(({ code }) => !(open && code === 'AUTOMATIC_PROTECTION'))
   const judged = (figures: Figure[]) =>
     figures
       .filter(fig => standingOf(study, fig) !== 'blocked')

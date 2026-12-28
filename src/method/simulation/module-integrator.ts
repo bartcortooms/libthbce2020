@@ -391,6 +391,12 @@ function roofHypothesis(bbio: BbioComparisonProfile | undefined, comfort: DhComp
   return usesBbioRule(bbio, 'ROOF_BY_SLOPE') || usesDhRule(comfort, 'ROOF_BY_SLOPE') ? 'OWN_HYPOTHESIS:ROOF_BY_SLOPE' : undefined;
 }
 
+/** Our hypothesis BLIND_KEEPS_U_VALUE, for a Bbio or a DH. */
+const blindKeepsUValue = (bbio: BbioComparisonProfile | undefined, comfort: DhComparisonProfile | undefined): boolean =>
+  usesBbioRule(bbio, 'BLIND_KEEPS_U_VALUE') || usesDhRule(comfort, 'BLIND_KEEPS_U_VALUE');
+/** An automatic Venetian blind, the only kind that the two rules for blinds are about. */
+const isAutomaticVenetian = (window: Window): boolean => window.pmType === 'store_venitien' && window.gpmControl === 'auto';
+
 function airHypothesis(bbio: BbioComparisonProfile | undefined, comfort: DhComparisonProfile | undefined): AirBetweenStoreys | undefined {
   return usesBbioRule(bbio, 'AIR_BETWEEN_STOREYS') || usesDhRule(comfort, 'AIR_BETWEEN_STOREYS') ? 'OWN_HYPOTHESIS:AIR_BETWEEN_STOREYS' : undefined;
 }
@@ -479,6 +485,9 @@ export class ModuleIntegrator {
   private readonly surfacesInSun = new Map<object, MaskedSurface>();
   private readonly groupSurfaces = new Map<ThermalGroup, GroupSurfaces>();
   private readonly bridgeDescriptions = new Map<LinearThermalBridge, ReturnType<DescribeBridge>>();
+  /** Our hypotheses for automatic Venetian blinds. Both are false in the published method. */
+  private readonly blindKeepsUValue: boolean;
+  private readonly blindAsInBbio: boolean;
   private readonly summerSlats = new Map<object, ReturnType<typeof prepareManualVenetianThDOptics>>();
   private readonly slatCoefficients = new Map<object, ReturnType<typeof prepareManualVenetianOptics>>();
   private readonly sunTrackingSlats = new Map<object, ReturnType<typeof prepareSunTrackingOptics>>();
@@ -598,6 +607,8 @@ export class ModuleIntegrator {
           '(actual hZone, winterTraversant and the active pressureHeightBand); ceiling height cannot supply h_moy.');
       }
     }
+    this.blindKeepsUValue = blindKeepsUValue(bbioProfile, comfortProfile);
+    this.blindAsInBbio = usesDhRule(comfortProfile, 'BLIND_AS_IN_BBIO');
     this.infiltrationGeometryByGroup = prepareInfiltrationGeometry(building, 'average', airHypothesis(bbioProfile, comfortProfile), roofHypothesis(bbioProfile, comfortProfile));
     const permeabilityOwners = new Set(building.zones.flatMap(zone => zone.groups.map(group => group.id)));
     const unknownPermeabilityOwner = [...building.envelope.walls, ...building.envelope.windows, ...building.envelope.roofs]
@@ -1284,7 +1295,8 @@ export class ModuleIntegrator {
               throw new Error(`${thBSolarContext}: Venetian products cannot coexist with non-Venetian protected scalar factors.`);
             }
             let contourIntegration: 'INCLUDED' | 'SEPARATE_HOURLY';
-            if (this.mode === CalculationMode.TH_D) {
+            const asInBbio = this.blindAsInBbio && isAutomaticVenetian(window);
+            if (this.mode === CalculationMode.TH_D && !asInBbio) {
               if (window.manualVenetianOpticsThD === undefined) throw new Error(`${thBSolarContext}: manual Venetian requires separately declared E90° products.`);
               const summer = window.manualVenetianOpticsThD;
               venetianOptics = this.preparedOnce(this.summerSlats, summer, () => prepareManualVenetianThDOptics(summer));
@@ -1444,7 +1456,7 @@ export class ModuleIntegrator {
                   typeHorl: window.gpmClockType!, daySchedule: window.gpmDaySchedule, legalHour: hourOfDay,
                   etpLux, ioccZone: ioccGpm === 1, saisonGpm, storeIsExterior: window.pmStoreIsExterior!, windSpeedMs: vventC, poccZ, pderogZ,
                   eclimAutoLux: window.gpmAutoController!.eclimAutoLux, vventlimAutoMs: window.gpmAutoController!.vventlimAutoMs,
-                  ...(this.mode === CalculationMode.TH_D ? { adaptiveComfortPeriod: dhClimate!.adaptiveComfortPeriod } : {}),
+                  ...(this.mode === CalculationMode.TH_D && !this.blindAsInBbio ? { adaptiveComfortPeriod: dhClimate!.adaptiveComfortPeriod } : {}),
                 }), thermalState: undefined } : computeAutoRprot({
                   pmType: window.pmType,
                   detecPres: window.pmDetecPres!,
@@ -1753,7 +1765,7 @@ export class ModuleIntegrator {
             // (Rprot_auto === 1 ? 1 : 0).
             // autoShare is a Figure 44 table value. clamp01 preserves 1
             // exactly, so the comparison identifies complete coverage.
-            const rprotForU = autoGpmShares
+            const rprotForU = this.blindKeepsUValue && isAutomaticVenetian(window) ? 0 : autoGpmShares
               ? autoGpmShares.partGpm * autoGpmShares.derogShare +
                 (1 - autoGpmShares.partGpm) * (autoGpmShares.autoShare >= 1 ? 1 : 0)
               : rprot;

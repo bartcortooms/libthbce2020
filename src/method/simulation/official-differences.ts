@@ -163,6 +163,28 @@ export const officialDifferences = {
     evidence: 'It brings the heating of the buildings with such a roof to within 0.5 % of their files. Buildings with a flatter one fit the published rule. There are few with slopes well above 10°.',
     effect: 'None: its roof is flat'
   },
+  BLIND_KEEPS_U_VALUE: {
+    subject: 'Heat through windows with an automatic Venetian blind',
+    status: 'OWN_HYPOTHESIS',
+    changes: 'The blind does not change the U-value of its window, also when it is down.',
+    published: 'The window has the U-value of a covered one while the control has the blind down altogether, and for the part that people lower.',
+    source: 'Annexe III §5.10.3.5.2, equation 211, p. 232',
+    appliesTo: 'Automatic Venetian blinds',
+    words: { bbio: 'blind-u-value', dh: 'blind-u-value' }, closest: ['bbio', 'dh'], confidence: 'MEDIUM',
+    evidence: 'It fits in one study with four buildings, the only one with such blinds that we compared. All have slats at 45°. For Cep nothing is compared.',
+    effect: 'None: it has no such blind'
+  },
+  BLIND_AS_IN_BBIO: {
+    subject: 'Automatic Venetian blinds, DH',
+    status: 'OWN_HYPOTHESIS',
+    changes: 'The blinds work as in the Bbio. Slats that are fixed stand at 45° when the blind is down, and people who overrule the control lower as much as in the Bbio.',
+    published: 'The slats are closed, at 90°. In the adaptive comfort period people at home lower 90 % in bright light.',
+    source: 'Annexe III §5.10.3.6.2, p. 234 and equation 213, p. 237, and §5.9.3.6, equation 205 and table 34, p. 218',
+    appliesTo: 'Automatic Venetian blinds',
+    words: { dh: 'blind-as-in-bbio' }, closest: ['dh'], confidence: 'MEDIUM',
+    evidence: 'It fits in one study with four buildings, the only one with such blinds that we compared. Slats that follow the sun are not compared.',
+    effect: 'None: it has no such blind'
+  },
   HOT_WATER_TIME_PER_MACHINE: {
     subject: 'Several equal heat pumps on one tank, Cep',
     status: 'OWN_HYPOTHESIS',

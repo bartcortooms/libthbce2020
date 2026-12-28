@@ -70,11 +70,11 @@ export function followingFactors(textOf: (name: string) => string | undefined): 
 export const slatsFollow = 7, workedByHand = 8, slatsStay = 9
 /** The control of an automatic blind, when all that the method asks for is known. */
 interface VenetianManagement { readonly gpmControl: 'auto', readonly gpmClockType: 0 | 1 | 2, readonly gpmAutoController: { readonly eclimAutoLux: number, readonly vventlimAutoMs?: number } }
-type Outcome = { readonly kind: 'BY_HAND' | 'AUTOMATIC' | 'WAITS_BY_HAND', readonly management: object, readonly slats: SlatFactors } | { readonly kind: 'WAITS_WITHOUT' | 'NO_SLATS' }
+type Outcome = { readonly kind: 'BY_HAND' | 'AUTOMATIC' | 'UNREADABLE_BY_HAND', readonly management: object, readonly slats: SlatFactors } | { readonly kind: 'UNREADABLE' | 'NO_SLATS' }
 
 /**
- * How one blind is carried. An automatic one without the limits of its control waits for them: as a blind worked by hand where the file has slats at 45°,
- * and otherwise without a blind.
+ * How one blind is carried. An automatic one whose clock or limits cannot be used counts as worked by hand where the file has slats at 45°, and otherwise
+ * not at all.
  */
 export function carryVenetian(code: number, control: VenetianManagement | undefined, textOf: (name: string) => string | undefined): Outcome {
   const own = code === slatsFollow ? followingFactors(textOf) : slatFactors(textOf)
@@ -82,11 +82,24 @@ export function carryVenetian(code: number, control: VenetianManagement | undefi
   if (code === workedByHand) return { kind: 'BY_HAND', management: { gpmControl: 'manual' }, slats: own }
   if (control) return { kind: 'AUTOMATIC', management: control, slats: own }
   const byHand = code === slatsStay ? own : slatFactors(textOf)
-  return byHand ? { kind: 'WAITS_BY_HAND', management: { gpmControl: 'manual' }, slats: byHand } : { kind: 'WAITS_WITHOUT' }
+  return byHand ? { kind: 'UNREADABLE_BY_HAND', management: { gpmControl: 'manual' }, slats: byHand } : { kind: 'UNREADABLE' }
 }
 
-/** The light limit, the clock and, outside, the wind limit. Annexe III Tableau 33 has no conventional value for the limits. */
-export function venetianControl(limits: { eclimAutoLux?: number | undefined, vventlimAutoMs?: number | undefined }, clock: number | undefined, schedule: object | undefined, exterior: boolean): VenetianManagement | undefined {
+interface Limits { readonly eclimAutoLux?: number | undefined, readonly vventlimAutoMs?: number | undefined }
+/**
+ * AMB-212. What a file and a caller leave out. Annexe III Tableau 33 has no conventional value for either limit of an automatic blind (p. 181).
+ * 15,000 lux is its value for a blind worked by hand (p. 182). No wind is this strong, so the control never raises the blind for it.
+ */
+export const assumedVenetianLimits = { eclimAutoLux: 15000, vventlimAutoMs: 100 } as const
+/** Each limit from the file, otherwise from the caller, otherwise assumed. */
+export function venetianLimits(file: Limits, supplied: Limits | undefined, exterior: boolean) {
+  const keys = exterior ? ['eclimAutoLux', 'vventlimAutoMs'] as const : ['eclimAutoLux'] as const, missing = keys.filter(key => file[key] === undefined)
+  return { limits: Object.fromEntries(keys.map(key => [key, file[key] ?? supplied?.[key] ?? assumedVenetianLimits[key]])) as Limits,
+    supplied: missing.some(key => supplied?.[key] !== undefined), assumed: missing.some(key => supplied?.[key] === undefined) }
+}
+
+/** The light limit, the clock and, outside, the wind limit, or nothing when one of them cannot be used. */
+export function venetianControl(limits: Limits, clock: number | undefined, schedule: object | undefined, exterior: boolean): VenetianManagement | undefined {
   const { eclimAutoLux, vventlimAutoMs } = limits, usable = (value: number | undefined): value is number => value !== undefined && value >= 0 && Number.isFinite(value)
   if (!usable(eclimAutoLux) || (exterior && !usable(vventlimAutoMs))) return undefined
   if (clock !== 0 && clock !== 1 && !(clock === 2 && schedule)) return undefined

@@ -126,7 +126,7 @@ DH, Cep and Cep,nr stand in other parts of the results than Bbio. They are taken
 | Bays to an unheated space | Approximated as a loss surface U × A × b |
 | Green roofs and walls, automatic window opening | Approximated: ordinary solar factor all year, opening by the occupants |
 | Venetian blinds worked by hand | Kept: closed U, air-passage class, inside or outside, and the solar and light factors of the slats, at 45° for Bbio and Cep and closed for DH ([AMB-211](choices-envelope.md)). Without usable tables, or in a window that is not vertical, the blind is dropped |
-| Automatic Venetian blinds | Kept with the light and wind limits of their control, from the file or supplied, and with slats that follow the sun or stand at 45° ([AMB-212](choices-envelope.md)). Without the limits they are treated like [automatic shutters](#automatic-shutters) without settings |
+| Automatic Venetian blinds | Kept with the light and wind limits of their control, from the file or supplied, and with slats that follow the sun or stand at 45° ([AMB-212](choices-envelope.md)). Limits that nobody gives are [assumed](#automatic-shutters) |
 | Tables of slats on other bays | Unused. Many files fill them for every bay. They describe nothing on a bay without such a blind (Tableau 35 and §5.10) |
 | A second protection | Dropped. The bay is carried without it |
 | Deciduous and vertical distant masks, overhangs and fins on a wall, roof or bridge | Dropped. The surface receives more sun |
@@ -174,11 +174,11 @@ The class follows from what the method and this calculation consume. When that c
 | Direction known | Here, against the file's engine |
 | --- | --- |
 | `AUTOMATIC_PROTECTION`: automatic shutters carried as manual | Heating higher, cooling higher |
-| `VENETIAN_SETTINGS`: automatic Venetian blinds carried as worked by hand | Heating higher, cooling higher |
-| `VENETIAN_BLIND`: automatic Venetian blinds left out until their settings are supplied, because the file has no slats at 45° | Cooling higher |
+| `VENETIAN_SETTINGS`: automatic Venetian blinds whose clock or limits cannot be used, carried as worked by hand | Heating higher, cooling higher |
+| `VENETIAN_BLIND`: automatic Venetian blinds left out, because their clock or limits cannot be used and the file has no slats at 45° | Cooling higher |
 | `DECIDUOUS_MASK`, `FAR_VERTICAL_MASK`, `OPAQUE_NEAR_MASK`: masks left out | Heating lower, cooling higher |
 
-Direction unknown: green surfaces, bays facing an unheated space, supplied controller settings, a closure matrix written in the file, automatic window opening, Venetian blinds whose slats cannot be read (`VENETIAN_SLATS`), a second or unknown protection, ceiling fans, an airtightness marked as default or as measured before remaining works (`PERMEABILITY_FLAGS`), an opening ratio marked as a default (`OPENING_RATIO_DEFAULT`), bays of rooms with passing occupancy (`PASSING_ROOM_BAY`) and the starting state (`INITIAL_STATE`).
+Direction unknown: green surfaces, bays facing an unheated space, supplied controller settings, assumed limits of Venetian blinds (`VENETIAN_LIMITS_ASSUMED`), a closure matrix written in the file, automatic window opening, Venetian blinds whose slats cannot be read (`VENETIAN_SLATS`), a second or unknown protection, ceiling fans, an airtightness marked as default or as measured before remaining works (`PERMEABILITY_FLAGS`), an opening ratio marked as a default (`OPENING_RATIO_DEFAULT`), bays of rooms with passing occupancy (`PASSING_ROOM_BAY`) and the starting state (`INITIAL_STATE`).
 
 ### The verdict
 
@@ -216,7 +216,7 @@ const { declaration, report } = importRsee(xml, { building: house.position,
 
 Settings written in the file take precedence over supplied ones. A closure matrix written in the file (`M_Rprot1_Auto`) is not read: Figure 44 is used and the bay is reported under `AUTOMATIC_MATRIX`. An exterior roller blind also needs `vventlimAutoMs`. A shutter has no wind rule (§5.9.3.4.1.1).
 
-**A Venetian blind** uses the light limit and, outside, the wind limit. Its control does not look at the temperature, and it has its own matrix (Figure 46, `M_Rprot1_Auto_SV` in a file). Without the settings it is carried as a blind worked by hand with slats at 45° (`VENETIAN_SETTINGS`). A file can describe slats that follow the sun and none at 45°. Then the blind is left out until the settings are there (`VENETIAN_BLIND`).
+**A Venetian blind** uses the light limit and, outside, the wind limit. Its control does not look at the temperature, and it has its own matrix (Figure 46, `M_Rprot1_Auto_SV` in a file). The method has no conventional value for these limits either. A limit that neither the file nor `automaticProtection` gives is assumed: 15,000 lux, and no wind that raises the blind. The report says so (`VENETIAN_LIMITS_ASSUMED`). These are our assumptions, from one study with four buildings ([AMB-212](choices-envelope.md)). When the file has a clock or a limit that cannot be used, the blind is carried as one worked by hand with slats at 45° (`VENETIAN_SETTINGS`). If the file has no slats at 45°, the blind is left out (`VENETIAN_BLIND`). Neither has a DH or a Cep.
 
 Between its two temperature limits a controller keeps the column of the limit the temperature last crossed (§5.9.3.2.8, Figure 31). The calculation carries that branch from hour to hour, also when occupancy, season or daylight change the row of the matrix. In the first hour of the year the room counts as cool. These readings are AMB-083 and AMB-086 in [choices-envelope.md](choices-envelope.md).
 
@@ -326,7 +326,7 @@ A saved file and a reloaded page keep the chosen part. A study that was opened w
 
 Two things are asked:
 
-- **The settings of automatic shutters**, when the file holds none: the illuminance threshold, the two temperature limits and, for a roller blind outside, the wind limit. Without them the shutters count as worked by hand in Bbio, and there is no DH or Cep of ours. The fields hold 20 000 lux, 26 °C and 25 °C and say that these are assumed. They were found by matching a daylight figure printed in real files, come from neither the method nor the files, and are not a regulatory value. There is no value to assume for the wind.
+- **The settings of automatic shutters**, when the file holds none: the illuminance threshold, the two temperature limits and, for a roller blind outside, the wind limit. Without them the shutters count as worked by hand in Bbio, and there is no DH or Cep of ours. The fields hold 20 000 lux, 26 °C and 25 °C and say that these are assumed. They were found by matching a daylight figure printed in real files, come from neither the method nor the files, and are not a regulatory value. There is no value to assume for the wind. Automatic Venetian blinds are not asked for: they are calculated with [assumed limits](#automatic-shutters), 15 000 lux and no wind, which the visitor can change in the same fields.
 - **The date of the permit**, when the file has none and a Cep comes of it. The field holds a date that is named as assumed. The rules are the same from January 2024 to April 2026.
 
 The answers go for the other houses of the same file too, also the choice to go on without one. The step then opens by itself only for a house that has something else to ask, or a figure that cannot be calculated where those before it had one. A file that is opened anew starts without answers.

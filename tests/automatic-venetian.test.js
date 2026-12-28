@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { URL } from 'node:url'
-import { compileShape, simulate, siteOf, teachingClimate } from 'libthbce2020'
+import { compileShape, simulate, siteOf, teachingClimate, withBbioProfile, withComfortProfile } from 'libthbce2020'
 import { computeAutoVenetianRprot } from '../dist/method/core/solar/gpm-control.js'
 import { prepareSunTrackingOptics, resolveSunTrackingOptics, slatProfileDegrees } from '../dist/method/core/solar/manual-venetian-optics.js'
 
@@ -130,6 +130,40 @@ describe('a year with an automatic Venetian blind', () => {
     const report = await simulate(compileShape(target, climate))
     return ['bbio', 'dh', 'cep'].map(name => { expect(report[name].status).toBe('computed'); return report[name].value })
   }
+  it('works in DH as in Bbio and keeps the U-value of the window with our two rules for blinds, which leave one worked by hand alone', async () => {
+    // Slats at 45° let in 0.25 of the direct sun, 0.15 of the diffuse and 0.1 of the reflected. Closed ones 0.05 of all.
+    const streams = { direct: 0.25, diffuse: 0.15, reflected: 0.1 }
+    const fixed = { ...origin, kind: 'ASSEMBLED_BAY', coefficients: { direct: Array(6).fill({ solar: letting(streams.direct).directSolar, light: letting(streams.direct).directLight }),
+      diffuseSolar: letting(streams.diffuse).diffuseSolar, reflectedSolar: letting(streams.reflected).reflectedSolar, diffuseLight: 0.15, reflectedLight: letting(streams.reflected).reflectedLight } }
+    const closed = { ...origin, kind: 'ASSEMBLED_BAY', ...letting(0.05) }
+    const factors = { manualVenetianOptics: fixed, manualVenetianOpticsThC: fixed, manualVenetianOpticsThD: closed }
+    const auto = house(type => Object.assign(type, factors, { gpmAutoController: calm })), { uValue } = auto.envelope.windowTypes.landing
+    const compared = target => withBbioProfile(withComfortProfile(compileShape(target, climate), 'hypotheses:blind-u-value+blind-as-in-bbio'), 'hypotheses:blind-u-value')
+    const run = study => simulate(study, { indicators: ['bbio', 'dh'], hours: 'all' })
+    const { hours } = await run(compared(auto))
+    let down = 0, adaptive = 0
+    for (const { groups: [group] } of hours.bbio) expect(landing(group).transmissionWK).toBeCloseTo(landing(group).areaM2 * uValue, 10)
+    for (const row of hours.comfort) {
+      const { areaM2, irradianceWm2: sun, illuminanceLux: lux, fs1W, transmissionWK, shade: { rprot } } = landing(row)
+      expect(rprot, 'hour ' + row.hour).toBeCloseTo(expected(row.season, row.occupied, lux, 0.9 * row.windMPerS, false), 10)
+      expect(transmissionWK).toBeCloseTo(areaM2 * uValue, 10)
+      if (row.adaptiveComfortPeriod && row.occupied && lux >= 15000) adaptive++
+      if (!(sun > 1) || rprot < 0.4) continue
+      // The bare glass lets 0.4 through in DH. What the slats let in is a mean of the three streams, never the 0.05 of closed ones.
+      const share = (fs1W / areaM2 / sun - (1 - rprot) * 0.4) / rprot
+      expect(share).toBeGreaterThan(0.1 - 1e-9)
+      expect(share).toBeLessThan(0.25 + 1e-9)
+      down++
+    }
+    expect([down, adaptive].every(count => count > 50)).toBe(true)
+    const byHand = house(type => {
+      Object.assign(type, factors, { gpmControl: 'manual' })
+      for (const key of ['gpmClockType', 'gpmAutoController']) delete type[key]
+    })
+    const [published, same] = [await run(compileShape(byHand, climate)), await run(compared(byHand))]
+    expect([same.bbio.value, same.dh.value]).toEqual([published.bbio.value, published.dh.value])
+  }, 180000)
+
   it('changes nothing in Bbio, DH and Cep when the blind has the values of the bare window', async () => {
     const glass = part => {
       const solar = { c: { sw1: 0.45, sw2: 0.09, sw3: 0 }, e: { sw1: 0.4, sw2: 0.08, sw3: 0 } }[part], light = { global: 0.62, diffuse: 0.08 }

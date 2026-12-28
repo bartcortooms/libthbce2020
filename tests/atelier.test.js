@@ -131,7 +131,8 @@ import {
   questionsOf as asksOf,
   readHouse,
   readNext,
-  standingOf
+  standingOf,
+  supposes
 } from '../examples/studio/study-read.ts'
 import { headlineOf, meaningOf, placeOf, pointsOf, printed, titleOf } from '../examples/studio/study-figures.ts'
 import { largestLoss, lossOf, readPart } from '../examples/studio/losses.ts'
@@ -2107,7 +2108,7 @@ describe('What a study asks and what stops its figures', () => {
     expect(asksOf(after)).toMatchObject({ shutters: 1, pending: 0 })
     expect(otherwise(after).find(({ code }) => code === 'AUTOMATIC_SETTINGS_SUPPLIED').how).toMatch(/26/)
   })
-  it('asks an automatic Venetian blind for its light and wind only, and never supposes the wind', () => {
+  it('supposes the light and no wind for an automatic Venetian blind, and says so', () => {
     const table = columns => Array(7).fill(Array(columns).fill('0.1').join(' ')).join(' ;'),
       slats = kind => `<M_${kind}_Sw_BC>${table(24)}</M_${kind}_Sw_BC><M_${kind}_Sw_E>${table(24)}</M_${kind}_Sw_E>`,
       blind = (code, tables) =>
@@ -2119,17 +2120,21 @@ describe('What a study asks and what stops its figures', () => {
         slats('fixe') + `<M_fixe_Tl_BC>${table(15)}</M_fixe_Tl_BC><M_fixe_Tl_E>${table(15)}</M_fixe_Tl_E>`
       ),
       follows = blind(7, slats('suntracking') + `<M_suntracking_Tl_BCE>${table(15)}</M_suntracking_Tl_BCE>`)
-    for (const [xml, leftOut] of [
-      [stays, 0],
-      [follows, 1]
-    ]) {
+    for (const xml of [stays, follows]) {
       const before = opened(xml),
         calm = opened(xml, { settings: assumedShutters }),
-        after = opened(xml, { settings: { ...assumedShutters, vventlimAutoMs: 8 } })
-      expect(figures(before)).toEqual(['ready', 'asks', 'asks'])
-      expect(asksOf(before)).toMatchObject({ pending: 1, leftOut, warmth: false, venetian: true, wind: true })
-      expect(asksOf(calm)).toMatchObject({ pending: 1, wind: true })
-      expect(figures(after)).toEqual(['ready', 'ready', 'ready'])
+        after = opened(xml, { settings: { ...assumedShutters, vventlimAutoMs: 8 } }),
+        saidOf = study => otherwise(study).find(({ code }) => code === 'VENETIAN_LIMITS_ASSUMED')?.how
+      for (const study of [before, calm, after]) expect(figures(study)).toEqual(['ready', 'ready', 'ready'])
+      expect(asksOf(before)).toMatchObject({ shutters: 1, pending: 0, warmth: false, venetian: true, wind: true })
+      expect(asksOf(before).windWaits).toBe(false)
+      expect(hasToTell(before)).toBe(true)
+      expect([before, calm, after].map(supposes)).toEqual([true, false, false])
+      const [french, english] = inBoth(() => saidOf(before))
+      expect(french).toMatch(/15\s000 lux, jamais relevés par le vent/)
+      expect(english).toMatch(/15,000 lux, never raised by the wind/)
+      expect(saidOf(calm)).not.toMatch(/lux/)
+      expect(saidOf(after)).toBeUndefined()
       expect(asksOf(after)).toMatchObject({ shutters: 1, pending: 0, warmth: false })
       const { how } = otherwise(after).find(({ code }) => code === 'AUTOMATIC_SETTINGS_SUPPLIED')
       expect(how).toMatch(/8 m\/s/)

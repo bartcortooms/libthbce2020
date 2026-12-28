@@ -85,7 +85,7 @@ Object.assign(type, {
 A Venetian blind (`pmType: 'store_venitien'`) lets in sun by the angle of its slats, so it has a set of factors for each height of the sun in place of one for the covered window. Declare them three times, for Bbio, Cep and DH: `manualVenetianOptics`, `manualVenetianOpticsThC` and `manualVenetianOpticsThD`. The window must be vertical, without a fin, an overhang or a sunspace before it.
 
 - **By hand** (`gpmControl: 'manual'`): the slats stand at 45°, and closed in DH ([AMB-026](choices-envelope.md)).
-- **Automatic** (`gpmControl: 'auto'`): the control looks at the light and the wind, not at the temperature (Figure 46, [AMB-212](choices-envelope.md)). The slats stand at 45°, or follow the sun with factors of the kind `SUN_TRACKING_BAY`.
+- **Automatic** (`gpmControl: 'auto'`): the control looks at the light and the wind, not at the temperature (Figure 46, [AMB-212](choices-envelope.md)). The slats stand at 45°, or follow the sun with factors of the kind `SUN_TRACKING_BAY`. Both limits have to be declared. For no wind limit, give a speed that is never reached, such as 100 m/s.
 
 ```js
 Object.assign(type, {

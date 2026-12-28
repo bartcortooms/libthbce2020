@@ -247,7 +247,7 @@ export const whosePicture = () => {
     L('Selon ', 'By '),
     h('b', L('notre calcul', 'our calculation')),
     state.fig === 'bbio' ? L(', même enveloppe', ', same envelope') : L(', à partir du fichier', ', from the file'),
-    study.settings ? [', ', toRead(settingsWords(study), 'link', 'supposed')] : null
+    study.settings || supposes(study) ? [', ', toRead(settingsWords(study), 'link', 'supposed')] : null
   )
 }
 
@@ -270,7 +270,8 @@ export const partPicture = () =>
   )
 /** The settings that our figure rests on: of shutters, or of Venetian blinds alone. */
 function settingsWords(study: OpenedStudy) {
-  const { warmth } = questionsOf(study)
+  // Without an answer only the limits of Venetian blinds are supposed.
+  const warmth = questionsOf(study).warmth && Boolean(study.settings)
   if (supposes(study))
     return warmth
       ? L('réglages des volets supposés', 'shutter settings assumed')
@@ -283,13 +284,9 @@ function settingsWords(study: OpenedStudy) {
 function missing(study: OpenedStudy, fig: Exclude<Figure, 'bbio'>, part?: PartNames) {
   const name = names()[fig].short,
     reasons = reasonsFor(study, fig),
-    { pending, warmth, permit } = questionsOf(study),
+    { pending, permit } = questionsOf(study),
     questions = [
-      !pending
-        ? ''
-        : warmth
-          ? L('les réglages des volets automatiques', 'the settings of the automatic shutters')
-          : L('les réglages des stores vénitiens automatiques', 'the settings of the automatic Venetian blinds'),
+      pending ? L('les réglages des volets automatiques', 'the settings of the automatic shutters') : '',
       permit && fig === 'cep' && !study.permit ? L('la date du permis', 'the date of the permit') : ''
     ].filter(Boolean)
   return [

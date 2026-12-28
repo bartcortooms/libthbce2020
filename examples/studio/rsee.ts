@@ -20,7 +20,7 @@ import { describe, state } from './store.ts'
 import { isExpanded, prepare } from './compile.ts'
 import { computed } from './figures.ts'
 import { noteWords } from './study-notes.ts'
-import { readHouse, readNext } from './study-read.ts'
+import { assumedBlinds, readHouse, readNext } from './study-read.ts'
 import type {
   BioclimaticDeclaration,
   RseeBuilding,
@@ -120,7 +120,9 @@ const french: Record<string, ((building: Building) => string) | undefined> = {
   AUTOMATIC_PROTECTION: () =>
     'Volets ou stores à gestion automatique sans réglages d’automate utilisables : la méthode ne donne pas de valeur conventionnelle à leurs seuils de lumière, de température et de vent (annexe III, tableau 33) et le fichier ne les contient pas. Portés comme des protections manuelles motorisées.',
   VENETIAN_SETTINGS: () =>
-    'Stores vénitiens automatiques sans réglages utilisables : la méthode ne donne pas de valeur conventionnelle à leurs seuils de lumière et de vent (annexe III, tableau 33) et le fichier ne les contient pas. Portés comme des stores manuels, lames à 45°.',
+    'Stores vénitiens automatiques dont l’horloge ou les seuils du fichier sont inutilisables. Portés comme des stores manuels, lames à 45°.',
+  VENETIAN_LIMITS_ASSUMED: () =>
+    `Stores vénitiens automatiques sans tous les seuils de leur commande : la méthode ne donne pas de valeur conventionnelle à ceux de lumière et de vent (annexe III, tableau 33, p. 181) et le fichier ne les contient pas. Ce qui manque est supposé : ils se ferment à partir de ${n(assumedBlinds.eclimAutoLux, 0)} lux, la valeur de la méthode pour un store manuel, et le vent ne les relève jamais (${assumedBlinds.vventlimAutoMs} m/s dans la déclaration). Ces hypothèses sont les nôtres. Elles viennent d’une seule étude, de quatre bâtiments (AMB-212).`,
   AUTOMATIC_MATRIX: () =>
     'Volets ou stores à gestion automatique dont le fichier donne sa propre matrice de fermeture : la matrice conventionnelle (annexe III, figure 44, ou 46 pour un store vénitien) est utilisée à la place.',
   AUTOMATIC_OPENING: () => 'Baies à ouverture automatique : portées comme des baies ouvertes par les occupants.',
@@ -152,7 +154,7 @@ const french: Record<string, ((building: Building) => string) | undefined> = {
   FAR_VERTICAL_MASK: () =>
     'Masques lointains verticaux (un bâtiment en vis-à-vis, par sa distance et sa hauteur). Ces parois reçoivent plus de soleil.',
   VENETIAN_BLIND: () =>
-    'Stores vénitiens automatiques dont les lames suivent le soleil, sans les réglages de leur commande. Le fichier ne décrit pas de lames à 45° pour les porter comme des stores manuels : ces fenêtres n’ont donc pas de store et plus de soleil entre. Le besoin de froid est trop élevé.',
+    'Stores vénitiens automatiques dont les lames suivent le soleil et dont l’horloge ou les seuils du fichier sont inutilisables. Le fichier ne décrit pas de lames à 45° pour les porter comme des stores manuels : ces fenêtres n’ont donc pas de store et plus de soleil entre. Le besoin de froid est trop élevé.',
   VENETIAN_SLATS: () =>
     'Stores vénitiens dont les tableaux de lames manquent, sont vides ou impossibles, ou sur une baie non verticale, où la méthode n’a pas de tel store (annexe III, p. 234). Ces baies sont portées sans protection.',
   UNKNOWN_PROTECTION: () =>

@@ -1,7 +1,7 @@
 // The import of a study in words: what was read of the equipment, what was made otherwise or supposed, with its value,
 // and why a figure cannot be calculated. The codes are those of the library. A code without words here has its own message.
 import { L, n } from './i18n.ts'
-import { obstacles, questionsOf } from './study-read.ts'
+import { assumedBlinds, obstacles, questionsOf } from './study-read.ts'
 import { divisionOf, numbersOf, partNames, partOfStudy } from './parts.ts'
 import type { RseeEnergyCode, RseeSummerCode } from '../../dist/index.js'
 import type { Figure, Machine, OpenedStudy, Part } from './types.ts'
@@ -182,8 +182,29 @@ const lines: Record<string, ((study: OpenedStudy) => Line) | undefined> = {
   ],
   VENETIAN_SETTINGS: () => [
     L('Stores vénitiens automatiques', 'Automatic Venetian blinds'),
-    L('calculés comme des stores manuels', 'calculated as worked by hand')
+    L('commande illisible : calculés comme des stores manuels', 'control not readable: calculated as worked by hand')
   ],
+  VENETIAN_LIMITS_ASSUMED: ({ last, settings }) => {
+    const limits = last.declaration.building.envelope.windows.flatMap(({ pmType, gpmAutoController: own }) =>
+      pmType === 'store_venitien' && own ? [own] : []
+    )
+    return [
+      L('Stores vénitiens automatiques', 'Automatic Venetian blinds'),
+      [
+        ...(!settings && limits.some(({ eclimAutoLux }) => eclimAutoLux === assumedBlinds.eclimAutoLux)
+          ? [
+              L(
+                `fermés à partir de ${n(assumedBlinds.eclimAutoLux, 0)} lux`,
+                `closed from ${n(assumedBlinds.eclimAutoLux, 0)} lux`
+              )
+            ]
+          : []),
+        ...(limits.some(({ vventlimAutoMs }) => vventlimAutoMs === assumedBlinds.vventlimAutoMs)
+          ? [L('jamais relevés par le vent', 'never raised by the wind')]
+          : [])
+      ].join(', ')
+    ]
+  },
   AUTOMATIC_SETTINGS_SUPPLIED: study => {
     const { settings } = study,
       { warmth } = questionsOf(study)
@@ -245,8 +266,8 @@ const lines: Record<string, ((study: OpenedStudy) => Line) | undefined> = {
   VENETIAN_BLIND: () => [
     L('Stores vénitiens automatiques', 'Automatic Venetian blinds'),
     L(
-      'non comptés sans leurs réglages : le besoin de froid est trop élevé',
-      'not counted without their settings: the cooling need is too high'
+      'commande illisible, non comptés : le besoin de froid est trop élevé',
+      'control not readable, not counted: the cooling need is too high'
     )
   ],
   VENETIAN_SLATS: () => [
@@ -494,8 +515,7 @@ export function otherwise(study: OpenedStudy): Otherwise[] {
     { differences, assumed } = last.report.verdict,
     unknown = differences.filter(({ code }) => code.startsWith('UNRECOGNISED_')),
     say = worded(study),
-    waits = (code: string) =>
-      ['AUTOMATIC_PROTECTION', 'VENETIAN_SETTINGS', 'VENETIAN_BLIND'].includes(code) && Boolean(equipment)
+    waits = (code: string) => code === 'AUTOMATIC_PROTECTION' && Boolean(equipment)
   return [
     ...laterPermit(study).map(item => say(item, ['bbio', 'dh', 'cep'])),
     ...differences
@@ -612,8 +632,8 @@ const why: Partial<Record<Code, () => Line>> = {
   PROTECTION: () => [
     L('des volets ou stores non pris en charge', 'shutters or blinds that are not supported'),
     L(
-      'Store vénitien aux lames mal décrites, seconde protection sur une même baie ou type non reconnu : nous ne savons pas les calculer en été.',
-      'A Venetian blind whose slats are badly described, a second protection on one bay or a type that is not recognised: we cannot calculate them in summer.'
+      'Store vénitien aux lames mal décrites ou à la commande illisible, seconde protection sur une même baie ou type non reconnu : nous ne savons pas les calculer en été.',
+      'A Venetian blind whose slats are badly described or whose control cannot be read, a second protection on one bay or a type that is not recognised: we cannot calculate them in summer.'
     )
   ],
   AUTOMATIC_OPENING: () => [
