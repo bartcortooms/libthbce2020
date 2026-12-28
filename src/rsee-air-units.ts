@@ -19,9 +19,12 @@ import { AIR_AIR_HEATING_MATRIX } from './method/core/generation/air-to-air-heat
 import type { IndoorUnitFans, OtherReversibleMachine } from './method/core/generation/air-to-air-cooling.js'
 import type { ReversibleAirToAirHeatPumpComponent } from './method/composition/installation-graph.js'
 
-/** How the file names the two modes, and which limit of the air goes with which side of the machine. */
-const modes = {
+/** How the file names the modes, and which limit of the air goes with which side of the machine. */
+export const modes = {
   heating: { matrix: AIR_AIR_HEATING_MATRIX, end: '_Ch', temperatures: '', coefficient: 'cop', written: 'COP', pivot: 'Val_Cop', best: 2.8,
+    limits: { minimumOutdoorAirC: 'Theta_Min_Am', maximumIndoorAirC: 'Theta_Max_Av' } },
+  /** A machine with this mode alone. */
+  heatingOnly: { matrix: AIR_AIR_HEATING_MATRIX, end: '', temperatures: '', coefficient: 'cop', written: 'Performance', pivot: 'Val_Cop', best: 2.8,
     limits: { minimumOutdoorAirC: 'Theta_Min_Am', maximumIndoorAirC: 'Theta_Max_Av' } },
   cooling: { matrix: AIR_AIR_COOLING_MATRIX, end: '_Fr', temperatures: '_Fr', coefficient: 'eer', written: 'EER', pivot: 'Val_EER', best: 2.16,
     limits: { maximumOutdoorAirC: 'Theta_Max_Am', minimumIndoorAirC: 'Theta_Min_Av' } }
@@ -55,7 +58,7 @@ function limitsOf(records: Records, machine: XmlNode, { end, limits }: ModeOfUni
 }
 
 /** One mode of the machine, with its useful power at the pivot. */
-function modeOf(records: Records, machine: XmlNode, mode: ModeOfUnit) {
+export function modeOf(records: Records, machine: XmlNode, mode: ModeOfUnit) {
   const read = performanceOf(records, machine, mode), limits = limitsOf(records, machine, mode)
   const compressor = compressorIn(records, machine, mode.end, 'Valeur_Declaree_Defaut' + mode.end)
   return read && limits && compressor && { power: read.power, performance: read.performance, block: { compressor, limits } }
@@ -190,7 +193,7 @@ function emittersOf(reading: Reading) {
 }
 
 /** At most 100 m² for each unit (Annexe III page 531). The file does not say how many there are, and their number changes no result. */
-const equalUnits = (areaM2: number) => { const count = Math.ceil(areaM2 / 100); return Array.from({ length: count }, () => areaM2 / count) }
+export const equalUnits = (areaM2: number) => { const count = Math.ceil(areaM2 / 100); return Array.from({ length: count }, () => areaM2 / count) }
 
 /** The reversible machine and the water heater of each home, or undefined after naming what is in the way. */
 export function airUnitsOf(reading: Reading, names: Names, hotWater: HotWater): Installed | undefined {

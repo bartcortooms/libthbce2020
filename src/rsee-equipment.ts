@@ -28,10 +28,12 @@ export const wording = {
   LIFTS: 'The lifts of the building: kind, load, speed, height, floors, balance and standby. The building carries their electricity (Annexe III §10.1, AMB-202 to AMB-204).',
   SHARED_AIR_MACHINES: 'Reversible air-to-air machines that serve all flats of the building, with its indoor units: their number, performance for heating and cooling, limits, compressor and auxiliaries (Annexe III §§8.17.3.7.2 and 8.23, AMB-261).',
   AIR_UNITS: 'A reversible air-to-air machine in each home with its indoor units: its performance for heating and cooling, limits, compressor and auxiliaries (Annexe III §8.23).',
+  AIR_HEATING: 'An air-to-air machine that only heats, in each home, with its indoor units: its performance, limits, compressor and auxiliaries (Annexe III §8.23, AMB-278).',
   WOOD_STOVE: 'A wood stove with a thermostat, and electric heaters in the rooms around it and in the bathrooms: their parts of the floor, shares of the heat and powers, and the efficiency and auxiliaries of the stove (Annexe III §§8.2.4.1 and 8.22, AMB-201).',
   // Carried with a stated reading or convention.
   STOVE_LEVELS: 'The file enters the stove twice, once as serving one level and once as serving two. One stove has one variation in space (Annexe III Tableau 83), so it is taken as serving two levels, with 1.4 K (AMB-201).',
   AIR_UNIT_ROOMS: 'The file gives the part of the floor of the air units and of the electric heaters, not the rooms or the number of units. Each gives all the heat of its own rooms (Annexe III §8.2.3), the heaters are taken as those of the bathrooms, and a unit serves at most 100 m² (AMB-186).',
+  AIR_UNIT_CLASS: 'The file gives an air-to-air machine the emitter class of fan coils (3) and not that of air systems (4). It is used as entered: 6 minutes to warm up after a stop instead of 2 (Annexe III Tableau 216, p. 809, AMB-278).',
   CONDENSER: 'The file does not describe the heat exchange between the heat pump and the water of the tank. It takes the conventional value of a water heater (AMB-063).',
   WATER_COMPRESSOR: 'The file gives the heat pump water heater a compressor of variable speed, and it is calculated as one (Annexe III §8.23.3.7.4.2). The text supposes that a machine measured by the usual test switches on and off (Eq. 2260, p. 1288). The file is followed (AMB-243).',
   EXTRACTED_AIR_PATH: 'The lowest temperature of the extracted air behind the water heater is taken as written, also when it is 0 °C. Ducts for which the file names no unheated space run outdoors (AMB-184).',
@@ -188,7 +190,7 @@ export function limitsOf(records: Records, machine: XmlNode, mode: Mode) {
 /** The classes of emitters of Tableau 216. The start-up loss of the machine depends on them. */
 const emitterClasses: readonly number[] = [1, 2, 3, 4]
 /** Whether the machine has one of the classes that `fitting` lists for its emitters. A class that Tableau 216 does not know is for `compressorIn`. */
-export function fitsEmitters({ records, blockers }: Reading, machine: XmlNode, mode: '_Ch' | '_Fr', fitting: readonly number[]) {
+export function fitsEmitters({ records, blockers }: Reading, machine: XmlNode, mode: Mode, fitting: readonly number[]) {
   const given = records.number(machine, 'Typo_Emetteur' + mode)
   if (given === undefined || !emitterClasses.includes(given) || fitting.includes(given)) return true
   blockers.add('EMITTER_CLASS')
@@ -196,7 +198,7 @@ export function fitsEmitters({ records, blockers }: Reading, machine: XmlNode, m
 }
 
 /** Annexe III §8.23.3.6.3: on and off, or continuous down to a lowest load. `declared` names the field which says that the file gives it. */
-export function compressorIn(records: Records, machine: XmlNode, mode: '_Ch' | '_Fr', declared: string) {
+export function compressorIn(records: Records, machine: XmlNode, mode: Mode, declared: string) {
   const emitterTypology = records.number(machine, 'Typo_Emetteur' + mode)
   const known = records.number(machine, declared), kind = records.number(machine, 'Fonctionnement_Compresseur' + mode)
   // 2 is the default (p. 1451). On and off has no value of its own, so nothing is missing then. For a compressor of variable speed the text does not say what holds.

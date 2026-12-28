@@ -10,7 +10,7 @@ import { partitionGroupEnergy } from '../../utils/energy-partition.js';
 import { celsius, kelvinDifference, wattHours, type WattHours } from '../../utils/units.js';
 import { NON_DUCTED_AIR_SERVED_AREA_SUM_RELATIVE_TOLERANCE, NON_DUCTED_AIR_SYSTEM_MAX_SERVED_AREA_M2, requireNonDuctedAirServedAreas, resolveDhSingleAirEmitter,
   resolveDhSingleJouleEmitter, type DhSingleAirEmitterInput, type DhSingleJouleEmitter, type DhSingleJouleEmitterInput,
-  type DhHeatingTemporalControl } from './dh-heating-emission.js';
+  type DhHeatingTemporalControl, type ElectricHeatersBesideRadiators } from './dh-heating-emission.js';
 
 /** The rooms that an electric heater serves. Part A has none: the unit heats it alone. */
 export const AIR_UNIT_HEATED_PARTS = ['partB', 'bathrooms', 'outOfReach'] as const;
@@ -31,7 +31,9 @@ export interface AirUnitStorey extends AirUnitRoomAreas {
   readonly storeysAboveUnit: number;
 }
 /** One heater, or the heaters of these rooms together, with their only generator. */
-export interface AirUnitHeater extends Pick<DhSingleJouleEmitterInput, 'convectionCategory' | 'spatialClass' | 'ceilingBand'> {
+export interface AirUnitHeater extends Pick<DhSingleJouleEmitterInput, 'convectionCategory' | 'convectiveShare' | 'spatialClass' | 'ceilingBand'> {
+  /** AMB-279: heaters of other kinds in some of these rooms, on the same generator. `servedAreaRatio` is their part of the floor of these rooms, not of the group. */
+  readonly otherHeaters?: readonly ElectricHeatersBesideRadiators[];
   readonly temporalControl: DhHeatingTemporalControl;
   readonly generator: DirectJouleGenerator;
   readonly source: string;
@@ -54,7 +56,8 @@ export interface AirUnitWithHeatersEmitterInput {
 export interface AirUnitsWithBathroomHeatersEmitterInput {
   readonly kind: 'NON_DUCTED_AIR_UNITS_AND_BATHROOM_HEATERS';
   readonly groupId: string;
-  readonly unit: AirUnitWithHeatersEmitterInput['unit'];
+  /** AMB-278: presence detection is that of every room of the units. Without the field there is none. */
+  readonly unit: AirUnitWithHeatersEmitterInput['unit'] & Partial<Pick<DhSingleAirEmitterInput, 'presenceDetection'>>;
   /** Useful area that each indoor unit heats alone, up to the first door, m². */
   readonly servedAreasM2: readonly number[];
   readonly bathroomsM2: number;
@@ -161,15 +164,18 @@ function requireKeys(value: unknown, keys: readonly string[], label: string): vo
 
 /** The emission of one heater on its own, from Tables 82, 85 and 87. */
 export function resolveAirUnitHeater(heater: AirUnitHeater, groupId: string): DhSingleJouleEmitter {
-  requireKeys(heater, HEATER_KEYS, 'electric heater');
-  const { generator, source, ...emitter } = heater;
+  const { otherHeaters, convectiveShare, ...required } = heater ?? {};
+  requireKeys(heater && required, HEATER_KEYS, 'electric heater');
+  const { generator, source, ...emitter } = required;
   requireKeys(generator, GENERATOR_KEYS, 'generator of the electric heater');
   if (![source, generator.generatorId, generator.generationId].every(named)) throw new Error('An electric heater requires its source and its identities.');
   if (generator.kind !== 'DIRECT_JOULE' || generator.service !== 'HEATING' || generator.groupId !== groupId ||
       !Number.isFinite(generator.nominalPower) || generator.nominalPower <= 0) {
     throw new Error('An electric heater requires its own Joule generator for heating, with a positive power, in this group.');
   }
-  return resolveDhSingleJouleEmitter({ ...emitter, kind: 'CONVENTIONAL_SINGLE_JOULE', servedAreaRatio: 1, servedEnergyRatio: 1,
+  if (otherHeaters !== undefined && !Array.isArray(otherHeaters)) throw new Error('Other electric heaters must be a list of at least one kind.');
+  const others = otherHeaters?.map((kind: ElectricHeatersBesideRadiators) => ({ ...kind, presenceDetection: 'NONE' as const }));
+  return resolveDhSingleJouleEmitter({ ...emitter, ...(convectiveShare === undefined ? {} : { convectiveShare }), ...(others ? { otherHeaters: others } : {}), kind: 'CONVENTIONAL_SINGLE_JOULE', servedAreaRatio: 1, servedEnergyRatio: 1,
     presenceDetection: 'NONE', localFans: 'NONE', backLoss: 'NONE' });
 }
 
@@ -186,14 +192,14 @@ export function resolveAirUnitWithHeaters(input: AirUnitsAndHeatersEmitterInput)
   const shares = input.kind === 'NON_DUCTED_AIR_UNITS_AND_BATHROOM_HEATERS' ? sharesOfUnitsAlone(input) : sharesOfOneUnit(input);
   const servedAreasM2 = input.kind === 'NON_DUCTED_AIR_UNITS_AND_BATHROOM_HEATERS' ? input.servedAreasM2 : [total(input.storeys, 'partAM2')];
   // The areas are checked above. Here only the emission of the unit is read.
-  const unit = resolveDhSingleAirEmitter({ ...input.unit, kind: 'SINGLE_NON_DUCTED_AIR', servedAreaRatio: 1, servedEnergyRatio: 1,
-    complementaryEmitters: 'NONE', presenceDetection: 'NONE', localFans: 'NONE', backLoss: 'NONE', servedAreasM2 });
+  const unit = resolveDhSingleAirEmitter({ presenceDetection: 'NONE', ...input.unit, kind: 'SINGLE_NON_DUCTED_AIR', servedAreaRatio: 1, servedEnergyRatio: 1,
+    complementaryEmitters: 'NONE', localFans: 'NONE', backLoss: 'NONE', servedAreasM2 });
   const members = [[shares.unit, unit] as const,
     ...airUnitHeaters(input).map(([part, heater]) => [shares[part], resolveAirUnitHeater(heater, input.groupId)] as const)];
   const weigh = (of: (emitter: DhSingleJouleEmitter) => number) => members.reduce((sum, [share, emitter]) => sum + share * of(emitter), 0);
   return { shares, equivalent: { convectiveFraction: weigh(emitter => emitter.convectiveFraction),
     sensorAirFraction: weigh(emitter => emitter.sensorAirFraction), spatialVariation: kelvinDifference(weigh(emitter => emitter.spatialVariation)),
-    temporalVariation: kelvinDifference(weigh(emitter => emitter.temporalVariation)), presenceCorrection: kelvinDifference(0), backLossFraction: 0 } };
+    temporalVariation: kelvinDifference(weigh(emitter => emitter.temporalVariation)), presenceCorrection: kelvinDifference(weigh(emitter => emitter.presenceCorrection)), backLossFraction: 0 } };
 }
 
 /**
@@ -203,7 +209,8 @@ export function resolveAirUnitWithHeaters(input: AirUnitsAndHeatersEmitterInput)
  */
 function sharesOfUnitsAlone(input: AirUnitsWithBathroomHeatersEmitterInput): AirUnitShares {
   requireKeys(input, ['kind', 'groupId', 'unit', 'servedAreasM2', 'bathroomsM2', 'heaters'], 'air units with electric heaters in the bathrooms');
-  requireKeys(input.unit, ['spatialClass', 'ceilingBand', 'temporalControl'], 'air unit');
+  const { presenceDetection: _detected, ...unit } = input.unit ?? {};
+  requireKeys(input.unit && unit, ['spatialClass', 'ceilingBand', 'temporalControl'], 'air unit');
   requireKeys(input.heaters, ['bathrooms'], 'heaters beside units in every main room');
   if (!named(input.groupId)) throw new Error('Air units with electric heaters require their group.');
   if (!Number.isFinite(input.bathroomsM2) || input.bathroomsM2 <= 0) throw new Error('bathroomsM2: declare the positive area of the bathrooms, m².');

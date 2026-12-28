@@ -28,18 +28,23 @@ export function powerOf(records: Records, generation: XmlNode) {
 }
 
 type Read = NonNullable<ReturnType<typeof emissionOf>>
-type Kind = Read['emission'] & { readonly convectionCategory: 'AIR_HEATING' | 'WALL_RADIANT', readonly presenceDetection: 'NONE' | 'ROOM_BY_ROOM' }
+type Kind = Read['emission'] & { readonly convectionCategory: 'AIR_HEATING' | 'WALL_RADIANT', readonly convectiveShare?: number, readonly presenceDetection: 'NONE' | 'ROOM_BY_ROOM' }
 type Emission = Kind & { readonly otherHeaters?: readonly (Kind & { readonly servedAreaRatio: number })[] }
 interface Plant { readonly emission: Emission, /** Of one home, W. */ readonly power: number, readonly heating: XmlNode, readonly water: readonly XmlNode[]
   /** Of heaters that also heat the other zone. */ readonly generationId?: string }
 
 /** The first two rows of Tableau 85 with heat: convectors and other heaters of air, and wall heaters that radiate. */
-export const convection = { 1: 'AIR_HEATING', 2: 'WALL_RADIANT' } as const
+const convection = { 1: 'AIR_HEATING', 2: 'WALL_RADIANT' } as const
+/** The share of its heat that a heater gives to the air: by its typology, or as entered when that is 6 (AMB-279). The category then only says that it is no floor. */
+export function convectionOf(records: Records, emitter: XmlNode) {
+  const typology = records.number(emitter, 'Typologie_Emetteur_Chaud') as 1 | 2 | 6, convectiveShare = records.number(emitter, 'Pem_conv_ch')
+  if (typology === 6) return positive(convectiveShare) && convectiveShare <= 1 ? { typology, convection: { convectionCategory: 'WALL_RADIANT' as const, convectiveShare } } : undefined
+  return convection[typology] && { typology, convection: { convectionCategory: convection[typology] } }
+}
 function kindOf(records: Records, emitter: XmlNode): (Kind & { readonly servedAreaRatio: number }) | undefined {
-  const typology = records.number(emitter, 'Typologie_Emetteur_Chaud') as 1 | 2, convectionCategory = convection[typology]
-  const read = convectionCategory && emissionOf(records, emitter, undefined, 1, typology)
+  const gives = convectionOf(records, emitter), read = gives && emissionOf(records, emitter, undefined, 1, gives.typology)
   const presenceDetection = (['NONE', 'ROOM_BY_ROOM'] as const)[records.number(emitter, 'detection_presence') ?? 0]
-  return read && presenceDetection && { servedAreaRatio: read.share!, convectionCategory, ...read.emission, presenceDetection }
+  return read && presenceDetection && { servedAreaRatio: read.share!, ...gives.convection, ...read.emission, presenceDetection }
 }
 /** The heaters of the whole floor by kind, the kind with the most floor first (AMB-205). The homes may have their records apart. */
 function sharedEmission({ records, approximated }: Reading, emitters: readonly XmlNode[]): Emission | undefined {

@@ -1071,7 +1071,7 @@ function requireAirToAirInstallation(component: AirToAirComponent, group: GroupC
 function airToAirHeatingFloor(emitter: AirToAirComponent['emitter'], path: string): HeatingFloorEmission {
   return { path: `${path}.emitter`,
     ordinarySlab: () => isAirUnitWithHeaters(emitter)
-      ? airUnitHeaters(emitter).every(([, heater]) => heater.convectionCategory !== 'FLOOR_OR_LOW_TEMPERATURE_RADIANT' && heater.spatialClass !== 'A')
+      ? airUnitHeaters(emitter).flatMap(([, own]) => [own, ...own.otherHeaters ?? []]).every(heater => heater.convectionCategory !== 'FLOOR_OR_LOW_TEMPERATURE_RADIANT' && heater.spatialClass !== 'A')
       : emitter?.kind === 'SINGLE_NON_DUCTED_AIR' && (emitter.spatialClass === 'B2' || emitter.spatialClass === 'C') };
 }
 /** The machine and the electric heaters beside its units. */

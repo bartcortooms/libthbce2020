@@ -29,6 +29,7 @@ import { fansBeside, placed } from './rsee-fans.js'
 import { machineOf, onOutdoorAir, wallsOf } from './rsee-heat-pump.js'
 import { emittersBySort, sharingBy } from './rsee-shared-plant.js'
 import { heatersAndWaterOf } from './rsee-heaters.js'
+import { airHeatingOf, onlyHeatsAir } from './rsee-air-heating.js'
 import { asOneCircuit, electricBeside, electricKindsOf, type ElectricBeside } from './rsee-mixed-emitters.js'
 import { describedBoiler, sharedBoilerForYear, sharedBoilerOf, type SharedBoiler } from './rsee-shared-boiler.js'
 import { describedPump, sharedPumpForYear, sharedPumpOf, type SharedPump } from './rsee-shared-pump.js'
@@ -398,6 +399,7 @@ function installationOf(reading: Reading, names: Names, hotWater: HotWater, cool
   if (boiler) return gasBoilerOf(reading, names, boiler)
   if (shared?.boiler) return sharedGasBoilerOf(reading, names, shared.boiler, hotWater)
   if (shared?.pump) return pumpOfBuilding(reading, names, shared.pump, hotWater)
+  if (onlyHeatsAir(records)) return airHeatingOf(reading, names, hotWater)
   if (hasStove(records)) return stoveAndWaterOf(reading, names, hotWater)
   return emitters.some(item => records.number(pipesOf(records, item), 'Type_2nd')) ? pumpOfHomes(reading, names, hotWater) : heatersAndWaterOf(reading, names, hotWater)
 }

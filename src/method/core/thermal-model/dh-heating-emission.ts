@@ -33,6 +33,8 @@ export interface DhSingleJouleEmitterInput {
   /** One conventional full-share Joule emitter (Tables 82/85 cells are declared, never inferred). */
   readonly kind: 'CONVENTIONAL_SINGLE_JOULE';
   readonly convectionCategory: DhHeatingConvectionCategory;
+  /** AMB-279: Pem_conv_ch of Tableau 81, from 0 to 1, when the product has a value of its own. It replaces the one that Tableau 85 gives for the category. */
+  readonly convectiveShare?: number;
   readonly spatialClass: DhHeatingSpatialClass;
   readonly ceilingBand: DhEmitterCeilingBand;
   /**
@@ -50,7 +52,7 @@ export interface DhSingleJouleEmitterInput {
   /** AMB-205: heaters of other kinds in other rooms, on the same generator. The heaters above serve the rest of the floor. */
   readonly otherHeaters?: readonly OtherElectricHeaters[];
 }
-export interface OtherElectricHeaters extends Pick<DhSingleJouleEmitterInput, 'convectionCategory' | 'spatialClass' | 'ceilingBand' | 'temporalControl' | 'presenceDetection'> {
+export interface OtherElectricHeaters extends Pick<DhSingleJouleEmitterInput, 'convectionCategory' | 'convectiveShare' | 'spatialClass' | 'ceilingBand' | 'temporalControl' | 'presenceDetection'> {
   /** Their part of the floor area of the group, above 0 and below 1. */
   readonly servedAreaRatio: number;
 }
@@ -89,7 +91,8 @@ export interface DhSingleAirEmitterInput {
   readonly servedEnergyRatio: 1;
   /** §8.2.1/§8.2.3: every room of the group, bathrooms included, is served by the air units. */
   readonly complementaryEmitters: 'NONE';
-  readonly presenceDetection: 'NONE';
+  /** AMB-278: ROOM_BY_ROOM when every room of the units goes down within 15 minutes after the last person leaves it (p. 520). */
+  readonly presenceDetection: DhPresenceDetection;
   /** §8.26.1 / §8.25 (A 33904): indoor-unit fans are inside the heat pump Pabs; a local fan would double-count. */
   readonly localFans: 'NONE';
   readonly backLoss: 'NONE';
@@ -153,6 +156,7 @@ export interface RadiatorsWithElectricEmitterInput {
   readonly electric: {
     readonly emitterId: string;
     readonly convectionCategory: DhHeatingConvectionCategory;
+    readonly convectiveShare?: number;
     readonly spatialClass: DhHeatingSpatialClass;
     readonly ceilingBand: DhEmitterCeilingBand;
     readonly temporalControl: DhHeatingTemporalControl;
@@ -306,13 +310,15 @@ function resolveOneKindOfHeaters(input: DhSingleJouleEmitterInput): DhSingleJoul
   if (typeof input.convectionCategory !== 'string' || !Object.hasOwn(CONVECTIVE_FRACTIONS, input.convectionCategory)) {
     throw new Error('DH heating convection category must explicitly select a supported Table 85 row.');
   }
+  const { convectiveShare = CONVECTIVE_FRACTIONS[input.convectionCategory] } = input;
+  if (!Number.isFinite(convectiveShare) || convectiveShare < 0 || convectiveShare > 1) throw new Error('The convective share of an electric heater must be from 0 to 1 (Annexe III Tableau 81).');
   if (typeof input.spatialClass !== 'string' || !Object.hasOwn(SPATIAL_VARIATIONS, input.spatialClass) ||
       typeof input.ceilingBand !== 'string' || !Object.hasOwn(CEILING_COLUMNS, input.ceilingBand)) {
     throw new Error('DH heating spatial class and ceiling band must explicitly select a Table 82 cell.');
   }
   const temporalVariation = resolveDhSingleJouleTemporalVariation(input.temporalControl);
   return {
-    convectiveFraction: CONVECTIVE_FRACTIONS[input.convectionCategory],
+    convectiveFraction: convectiveShare,
     // §8.1.3.1.7: 0.5 for every regulator configuration, not a missing-input fallback.
     sensorAirFraction: 0.5,
     spatialVariation: kelvinDifference(SPATIAL_VARIATIONS[input.spatialClass][CEILING_COLUMNS[input.ceilingBand]]),
@@ -328,14 +334,14 @@ function resolveOneKindOfHeaters(input: DhSingleJouleEmitterInput): DhSingleJoul
  * weighs each kind by its share of the floor. All have one generator, so Eq. 810 splits the need without a trace.
  */
 export function resolveDhSingleJouleEmitter(input: DhSingleJouleEmitterInput): DhSingleJouleEmitter {
-  const { otherHeaters, ...main } = input ?? {};
+  const { otherHeaters, ...main } = input ?? {}, { convectiveShare: _own, ...common } = main;
   if (otherHeaters === undefined) return resolveOneKindOfHeaters(input);
   if (!Array.isArray(otherHeaters) || otherHeaters.length === 0) throw new Error('Other electric heaters must be a list of at least one kind.');
   const kinds = otherHeaters.map((heaters: OtherElectricHeaters) => {
-    requireKeys(heaters, ['servedAreaRatio', 'convectionCategory', 'spatialClass', 'ceilingBand', 'temporalControl', 'presenceDetection'], 'other electric heaters');
+    requireKeys(withoutShare(heaters), ['servedAreaRatio', 'convectionCategory', 'spatialClass', 'ceilingBand', 'temporalControl', 'presenceDetection'], 'other electric heaters');
     const { servedAreaRatio: share, ...kind } = heaters;
     if (!Number.isFinite(share) || share <= 0 || share >= 1) throw new Error('Other electric heaters serve more than 0 and less than 1 of the floor.');
-    return { share, emitter: resolveOneKindOfHeaters({ ...main, ...kind } as DhSingleJouleEmitterInput) };
+    return { share, emitter: resolveOneKindOfHeaters({ ...common, ...kind } as DhSingleJouleEmitterInput) };
   });
   const rest = 1 - kinds.reduce((sum, { share }) => sum + share, 0);
   if (rest <= 0) throw new Error('Other electric heaters must leave a part of the floor to the first heaters.');
@@ -518,8 +524,8 @@ export function resolveDhSingleAirEmitter(input: DhSingleAirEmitterInput): DhSin
   if (input.localFans !== 'NONE') {
     throw new Error('Air emission localFans must be NONE: non-ducted indoor-unit fans are inside the heat pump Pabs (§8.26.1).');
   }
-  if (input.presenceDetection !== 'NONE' || input.backLoss !== 'NONE') {
-    throw new Error('Air emission requires explicit NONE presence detection and back loss.');
+  if (!Object.hasOwn(PRESENCE_CORRECTION_K, String(input.presenceDetection)) || input.backLoss !== 'NONE') {
+    throw new Error('Air emission requires explicit NONE back loss, and presence detection NONE or ROOM_BY_ROOM.');
   }
   if ((input.spatialClass !== 'B2' && input.spatialClass !== 'C') ||
       typeof input.ceilingBand !== 'string' || !Object.hasOwn(CEILING_COLUMNS, input.ceilingBand)) {
@@ -530,7 +536,7 @@ export function resolveDhSingleAirEmitter(input: DhSingleAirEmitterInput): DhSin
   const temporal = resolveHeatingTemporalVariation('Air emission', input.temporalControl, 'NON_JOULE');
   return { convectiveFraction: CONVECTIVE_FRACTIONS.AIR_HEATING, sensorAirFraction: .5,
     spatialVariation: kelvinDifference(SPATIAL_VARIATIONS[input.spatialClass][CEILING_COLUMNS[input.ceilingBand]]),
-    temporalVariation: kelvinDifference(temporal), presenceCorrection: kelvinDifference(0), backLossFraction: 0 };
+    temporalVariation: kelvinDifference(temporal), presenceCorrection: kelvinDifference(PRESENCE_CORRECTION_K[input.presenceDetection]), backLossFraction: 0 };
 }
 
 /** REQ-096: the closed key set of the radiator emitter; nothing else is read or ignored. */
@@ -607,7 +613,7 @@ export function hydronicMember(emitter: DhSharedHpGroupEmitterInput): DhSharedHp
 /** AMB-089: an electric emitter of the group with the share of the need it is asked for. */
 function resolveElectricMember(electric: RadiatorsWithElectricEmitterInput['electric'], groupId: string): DhSingleJouleEmitter {
   const { otherHeaters, ...alone } = electric ?? {};
-  requireKeys(electric === undefined || electric === null ? electric : alone, ELECTRIC_MEMBER_KEYS, 'electric emitter');
+  requireKeys(electric === undefined || electric === null ? electric : withoutShare(alone), ELECTRIC_MEMBER_KEYS, 'electric emitter');
   const { generator, servedAreaRatio } = electric;
   requireKeys(generator, ['kind', 'generatorId', 'generationId', 'groupId', 'service', 'nominalPower'], 'generator of the electric emitter');
   if (![electric.emitterId, electric.source, generator.generatorId, generator.generationId]
@@ -621,16 +627,22 @@ function resolveElectricMember(electric: RadiatorsWithElectricEmitterInput['elec
       !Number.isFinite(generator.nominalPower) || generator.nominalPower <= 0) {
     throw new Error('The electric emitter beside the radiators requires its own heating-only Joule generator of positive power in this group.');
   }
-  return resolveDhSingleJouleEmitter({ kind: 'CONVENTIONAL_SINGLE_JOULE', convectionCategory: electric.convectionCategory,
+  return resolveDhSingleJouleEmitter({ kind: 'CONVENTIONAL_SINGLE_JOULE', convectionCategory: electric.convectionCategory, convectiveShare: electric.convectiveShare,
     spatialClass: electric.spatialClass, ceilingBand: electric.ceilingBand, temporalControl: electric.temporalControl,
     servedAreaRatio: 1, servedEnergyRatio: 1, presenceDetection: 'NONE', localFans: 'NONE', backLoss: 'NONE',
     ...(otherHeaters === undefined ? {} : { otherHeaters: otherKinds(otherHeaters, servedAreaRatio) }) });
+}
+/** What a heater must declare. A convective share of its own is optional (AMB-279). */
+function withoutShare(heaters: unknown): unknown {
+  if (heaters === null || typeof heaters !== 'object' || !('convectiveShare' in heaters)) return heaters;
+  const { convectiveShare: _entered, ...required } = heaters;
+  return required;
 }
 /** The other kinds with their part of the rooms that the electric emitters heat together (Eqs. 796–799). */
 function otherKinds(otherHeaters: readonly ElectricHeatersBesideRadiators[], together: number): readonly OtherElectricHeaters[] {
   if (!Array.isArray(otherHeaters)) throw new Error('Other electric heaters must be a list of at least one kind.');
   return otherHeaters.map((heaters: ElectricHeatersBesideRadiators) => {
-    requireKeys(heaters, ['servedAreaRatio', 'convectionCategory', 'spatialClass', 'ceilingBand', 'temporalControl'], 'other electric heaters beside radiators');
+    requireKeys(withoutShare(heaters), ['servedAreaRatio', 'convectionCategory', 'spatialClass', 'ceilingBand', 'temporalControl'], 'other electric heaters beside radiators');
     return { ...heaters, servedAreaRatio: heaters.servedAreaRatio / together, presenceDetection: 'NONE' };
   });
 }

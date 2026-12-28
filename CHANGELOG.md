@@ -7,6 +7,7 @@ Each version says what it changes in **calculated results** and in **declaration
 ### Calculated results
 
 - **More study files with a heat pump and radiators open.** Several sets of radiators in one group are read as one when they differ in nothing but their size (AMB-276). Several kinds of electric heaters can stand beside them, in a declaration too with `otherHeaters` (AMB-277). A tank whose second heater has a share of 0 has four equal layers, and the import report says so (AMB-275). Such files were refused before. No other result changes.
+- **Study files with an air-to-air machine that only heats open.** The machine can have the emitter class of fan coils, and its indoor units can detect people (AMB-278). An electric heater can have a convective share of its own, `convectiveShare`, in a declaration too (AMB-279). Such files were refused before. No other study changes.
 
 ## 0.13.0
 
