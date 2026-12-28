@@ -171,6 +171,8 @@ export interface IndirectHpStorageCheckpoint extends IndirectHpStorageOwner {
   readonly previousDrawOccurred: boolean;
   readonly reportEventCount: number;
   readonly belowSetpointHours: number;
+  /** AMB-290: present once the tank has stayed below its set temperature for more than 168 hours in a row. It stays for the rest of the year. */
+  readonly setpointAlert?: true;
   readonly recoveredForNextHour: { readonly convective: Watts; readonly radiative: Watts };
   readonly origin: 'CONVENTIONAL_START' | 'CALCULATED_SUCCESSOR' | 'CALLER_AUTHORED';
   /** Only with several sorts of water heaters in the group: one tank of each other sort (AMB-193). */
@@ -728,7 +730,7 @@ function prepareBaseOnlyEcsStorage(system: BaseOnlyEcsStorageCore, declaredRelat
       previousSensorLoss: plan.standingLossByZone[sensor! - 1],
       ...(backup === null ? {} : { olderBackupSensorTemperature: plan.previousTemperatures[backup.sensorZone - 1] }), unservedDrawCarry: plan.unservedDrawEnergy,
       previousDrawOccurred: plan.drawOccurred,
-      reportEventCount, belowSetpointHours,
+      reportEventCount, belowSetpointHours, ...(plan.previous.setpointAlert || belowSetpointHours > 168 ? { setpointAlert: true } : {}),
       recoveredForNextHour: Object.freeze({ convective: watts(recovery), radiative: watts(recovery) }),
       origin: 'CALCULATED_SUCCESSOR' });
     return Object.freeze({ checkpoint, ...(integratedBackup === undefined ? {} : { integratedBackup }), suppliedBaseHeat: wattHours(supplied),

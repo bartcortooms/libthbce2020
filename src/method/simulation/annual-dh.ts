@@ -1985,11 +1985,11 @@ function* residentialDhYear<S extends DhExtractionStartupState, V extends { pres
         ambientConvention: cetAssembly!.ambientConvention,
         reportEventCount: cetCheckpoint!.reportEventCount,
         reportAlert: cetCheckpoint!.reportEventCount > 24,
-        belowSetpointHours: cetCheckpoint!.belowSetpointHours,
+        belowSetpointHours: cetCheckpoint!.belowSetpointHours, ...(cetCheckpoint!.setpointAlert ? { setpointAlert: true as const } : {}),
         ...(cetAssembly!.others.length === 0 ? {} : { others: cetAssembly!.others.map((heater, i) => {
-          const { reportEventCount, belowSetpointHours } = tanksOfCheckpoint(cetCheckpoint!)[i + 1]!;
+          const { reportEventCount, belowSetpointHours, setpointAlert } = tanksOfCheckpoint(cetCheckpoint!)[i + 1]!;
           return { assemblyId: heater.assemblyId, generationId: heater.generationId, generatorId: heater.generatorId, tankId: heater.tankId,
-            condenser: heater.condenser, ambientConvention: heater.ambientConvention, reportEventCount, reportAlert: reportEventCount > 24, belowSetpointHours };
+            condenser: heater.condenser, ambientConvention: heater.ambientConvention, reportEventCount, reportAlert: reportEventCount > 24, belowSetpointHours, ...(setpointAlert ? { setpointAlert } : {}) };
         }) }) } } : {}),
     ...(manualLogInput === undefined ? {} : { finalManualLogHeatingCheckpoint: manualLogHeatingCheckpoint, installedManualLogHeating: {
       installation: globalThis.structuredClone(manualLogPrepared!.installation), topology: residentialResultTopology(manualLogInput),

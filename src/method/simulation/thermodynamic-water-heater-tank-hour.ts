@@ -226,10 +226,6 @@ export function prepareThermodynamicWaterHeaterHour(
       exchangerViewC: plan.exchangerViewC, requestedEnergy: plan.currentControllerChargeRequest, called,
       condenserTransferCoefficient: condenser.transferCoefficient });
     const tankHour = tank.finishHour(plan, machine.suppliedEnergy, machine.remainingEnergy);
-    // ✅ §9.14.3.2.4 Eq1959: « Sur les 168 dernières heures, le ballon n'a jamais atteint sa température de consigne ».
-    if (tankHour.belowSetpointHours > 168) {
-      throw new Error('Thermodynamic water heater tank stayed below its 55°C setpoint for more than 168 consecutive hours.');
-    }
     const recoveredForNextHour: DhRecoveredWaterHeat = Object.freeze({
       convective: watts(finite(tankHour.recoveredForNextHour.convective + secondaryHour.recoveredForNextHour.convective, 'convective recovery')),
       radiative: watts(finite(tankHour.recoveredForNextHour.radiative + secondaryHour.recoveredForNextHour.radiative, 'radiative recovery')) });
