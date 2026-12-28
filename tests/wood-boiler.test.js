@@ -65,6 +65,16 @@ describe('the declaration', () => {
   it('needs the way of loading for a default electric power', () => refused(({ installation }) => { installation.generator.nominalAuxiliary = { status: 'SOURCE_DEFAULT', source: 'test' } }, 'loading'), 60000)
 })
 
+describe('the default loss at rest', () => {
+  const said = async change => (await simulate(flats(change), { indicators: ['cep'] })).assumptions.filter(({ inputPath }) => inputPath.endsWith('.generator.standbyLoss'))
+  it('is calculated, and the report says that its meaning is in doubt', async () => {
+    expect(await said()).toEqual([])
+    const [note, ...others] = await said(({ installation }) => { installation.generator.standbyLoss = { status: 'SOURCE_DEFAULT', source: 'test' } })
+    expect(others).toEqual([])
+    expect(note).toMatchObject({ source: 'AMB-280', description: expect.stringContaining('in doubt') })
+  }, 60000)
+})
+
 describe('two zones on the same wood boilers', () => {
   it('have the same as one zone with all the flats', async () => {
     const zones = zonesOnOneBoiler(house(), { counts: [1, 3] }).map(study => compileDeclaration(onWood(study), climate))

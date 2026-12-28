@@ -59,7 +59,7 @@ const at55 = 55
 
 type Machine = NonNullable<ReturnType<typeof boilerForYear>>['installation']['generator']
 /** What the file says of the machines, the codes of the report on them, and how they stand in the declaration. */
-interface Machines { readonly values: Parameters<typeof boilerForSummer>[0], readonly kept: RseeEnergyCode, readonly reading: readonly RseeEnergyCode[], readonly kind?: string, readonly generator: (machine: Machine, place: object) => object }
+interface Machines { readonly values: Parameters<typeof boilerForSummer>[0], readonly kept: RseeEnergyCode, readonly reading: readonly RseeEnergyCode[], readonly kind?: string, /** Why these machines get no Cep although their values are there. */ readonly refused?: RseeEnergyCode, readonly generator: (machine: Machine, place: object) => object }
 
 function machinesOf(records: Records, { network, wood, generation, record }: SharedBoiler): Machines | undefined {
   if (network) {
@@ -69,7 +69,7 @@ function machinesOf(records: Records, { network, wood, generation, record }: Sha
   }
   if (wood) {
     const values = woodBoilerValues(records, generation, record), kind = 'WOOD_BOILER'
-    return values && { values, kept: 'SHARED_WOOD_BOILER', kind, reading: values.generator.standbyLoss?.status === 'SOURCE_DEFAULT' ? ['WOOD_BOILER_READING', 'WOOD_BOILER_DEFAULT_LOSS'] : ['WOOD_BOILER_READING'],
+    return values && { values, kept: 'SHARED_WOOD_BOILER', kind, reading: ['WOOD_BOILER_READING'], ...(values.generator.standbyLoss?.status === 'SOURCE_DEFAULT' ? { refused: 'WOOD_BOILER_DEFAULT_LOSS' } : {}),
       generator: ({ fuel: _fuel, technology: _technology, ...machine }, place) => { void [_fuel, _technology]; return { ...machine, ...place, kind } } }
   }
   const values = boilerValues(records, { generation, record })
@@ -82,6 +82,7 @@ export function sharedBoilerForYear(reading: Reading, names: Names, shared: Shar
   const machines = machinesOf(records, shared), control = tankControlOf(reading, tank, names.id), factor = inside ? 1 : factorOf(reading, generation)
   const pipes = sharedPipesOf(reading, radiators, generation), primaryNetwork = loopOf(reading), tanks = records.number(tank, 'nb_assembl')
   if (!machines || factor === undefined || pipes === undefined || primaryNetwork === undefined) return void blockers.add('SHARED_BOILER_VALUES')
+  if (machines.refused) return void blockers.add(machines.refused)
   const { secondary, emitter: taps } = hotWater.system
   // Without its hot water, Th-D has said why.
   if (!control || !secondary || !taps) return undefined

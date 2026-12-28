@@ -12,7 +12,6 @@ describe('the wood boilers of a building', () => {
     expect(codes(mapped)).toEqual(expect.arrayContaining(['SHARED_WOOD_BOILER', 'SHARED_HEATING_PIPES', 'HOT_WATER_LOOP', 'TANK', 'RADIATORS']))
     expect(codes(mapped)).not.toContain('SHARED_GAS_BOILER')
     expect(codes(approximated)).toContain('WOOD_BOILER_READING')
-    expect(codes(approximated)).not.toContain('WOOD_BOILER_DEFAULT_LOSS')
     expect(kind).toBe('WOOD_BOILER')
     // Two in each of the two assemblies. 91.8 / 1.08 = 85 and 90.72 / 1.08 = 84.
     expect(installation).toMatchObject({ homes: 4, tank: { count: 2, volume: 300 }, generator: { kind, count: 4, nominalPower: 30000, intermediatePower: 9000, loading: 'AUTOMATIC_FAN', location: 'UNHEATED', standbyLoss: { status: 'MEASURED', value: 200 } } })
@@ -22,10 +21,13 @@ describe('the wood boilers of a building', () => {
     expect(declaration.actualEquipment).toMatchObject({ heating: 'WOOD_BOILER', domesticHotWater: 'WOOD_BOILER_STORAGE' })
   })
 
-  it('say so when the loss at rest is the default, and ignore a value beside that mark', () => {
-    const { declaration, approximated } = imported({ boiler: { Valeur_Mesuree_Defaut_Q_po_30: 0 } })
-    expect(codes(approximated)).toContain('WOOD_BOILER_DEFAULT_LOSS')
-    expect(component(declaration, 'boiler').installation.generator.standbyLoss).not.toHaveProperty('value')
+  it('get no Cep when the file marks the loss at rest as a default, also with a value beside that mark', () => {
+    const given = { boiler: { Valeur_Mesuree_Defaut_Q_po_30: 0 } }, { declaration, summer, blockers } = importRseeEnergy(onWood(4, given))
+    expect(codes(blockers)).toEqual(['WOOD_BOILER_DEFAULT_LOSS'])
+    expect(declaration).toBeUndefined()
+    // DH does not depend on it.
+    expect(summer.declaration).toBeDefined()
+    for (const zone of importRseeZones(onOneBoiler(onWood(2, given), onWood(3, { ...given, crossed: false }))).zones) expect(codes(zone.blockers)).toContain('WOOD_BOILER_DEFAULT_LOSS')
   })
 
   it('give a Cep, and a Cep,nr without the wood', async () => {

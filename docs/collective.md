@@ -208,7 +208,7 @@ component.installation.generator = {
 }
 ```
 
-The boilers keep their water at 70 °C or more. Give the measured loss at rest where you can: the default of the text is large, and what it means is in doubt.
+The boilers keep their water at 70 °C or more. Give the measured loss at rest where you can: the default of the text is large, and what it means is in doubt. With the default, the assumptions of the report say that Cep is probably far too high.
 
 In `scenario.equipment` and `actualEquipment` the heating is `WOOD_BOILER`, and the hot water `WOOD_BOILER_STORAGE` with a tank or `INSTANTANEOUS_WOOD_BOILER` without one. A kWh of wood counts as 1 in Cep and as 0 in Cep,nr. The hours have it in `woodWh`, and the year in `sharedWood`. [AMB-280](choices-equipment.md) gives the equations.
 

@@ -49,6 +49,13 @@ function row<Key extends string, Row>(table: Readonly<Record<Key, Row>>, key: Ke
   return table[key];
 }
 
+/** What a report says of boilers that take the default loss at rest. */
+export const woodBoilerStatements = (components: readonly object[]) => components.flatMap((component, i) => {
+  const generator = (component as { installation?: { generator?: Partial<WoodBoilerDeclaration> } }).installation?.generator;
+  return generator?.kind === 'WOOD_BOILER' && generator.standbyLoss?.status === 'SOURCE_DEFAULT' ? [{ inputPath: `installation.components[${i}].installation.generator.standbyLoss`, source: 'AMB-280', basis: 'CALLER_ASSUMPTION' as const,
+    description: 'The loss at rest of the wood boilers is the default as printed (Annexe III Eq. 1074 and Table 118). It is large and its meaning is in doubt: Cep is probably far too high. A measured loss does not have this doubt.' }] : [];
+});
+
 export function prepareWoodBoiler(raw: WoodBoilerDeclaration) {
   const declaration = captureOwnData(raw, 'woodBoiler');
   const { kind, fuel, loading, ...machine } = declaration;

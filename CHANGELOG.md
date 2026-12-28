@@ -6,7 +6,7 @@ Each version says what it changes in **calculated results** and in **declaration
 
 ### Calculated results
 
-- **Flats on wood boilers** get their Cep and Cep,nr. Wood boilers outside the heated volume can take the place of the shared gas boilers, with the same tank, pipes and loop, for one or two zones or several buildings. An import reads them from a study file. If the file does not give their loss at rest, the default of the text applies. It is large and its meaning is in doubt: in the one study that uses it, Cep is far above the official results, and the report on the import says so (`WOOD_BOILER_DEFAULT_LOSS`). No result that existed changes. ([how to declare them](docs/collective.md#on-wood-boilers), AMB-280 and AMB-281)
+- **Flats on wood boilers** get their Cep and Cep,nr. Wood boilers outside the heated volume can take the place of the shared gas boilers, with the same tank, pipes and loop, for one or two zones or several buildings. An import reads them from a study file. If the file marks their loss at rest as a default, the import gives no Cep (`WOOD_BOILER_DEFAULT_LOSS`): with the default as printed, Cep was far above the official results in the one study compared, and the cause is not known. A declaration with that default is calculated, and its report says so. No result that existed changes. ([how to declare them](docs/collective.md#on-wood-boilers), AMB-280 and AMB-281)
 - **Flats on heat pumps with a gas boiler that has a tank of its own** get their Cep and Cep,nr. The hot water runs through the tank of the heat pumps and then through that of the boiler. The declaration, `importRseeEnergy`, `importRseeZones` and `importRseeBuildings` take it. No result that existed changes. (AMB-282 and AMB-283)
 
 ## 0.13.0
