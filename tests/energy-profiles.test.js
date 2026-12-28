@@ -11,7 +11,8 @@ import { climate as heaterClimate, group, heater, outletsOf, studyWith, tapsOf }
 
 const cold = 'hypotheses:cold-water-in-tank', noHalls = 'hypotheses:no-hall-light', storeys = 'hypotheses:air-between-storeys'
 const perMachine = 'hypotheses:hot-water-time-per-machine'
-const every = 'hypotheses:cold-water-in-tank+no-hall-light+air-between-storeys+hot-water-time-per-machine'
+const allDay = 'hypotheses:car-park-detection', earlier = 'hypotheses:cold-water-in-tank+no-hall-light+air-between-storeys+hot-water-time-per-machine'
+const every = earlier + '+car-park-detection'
 const climate = teachingClimate(siteOf(exampleHouse('air-water')))
 const near = (found, wanted, name) => expect(Math.abs(found - wanted), name).toBeLessThanOrEqual(1e-8 * Math.max(1, Math.abs(wanted)))
 const year = (study, options) => simulate(study, { indicators: ['finalEnergy'], ...options })
@@ -121,6 +122,22 @@ describe('the other rules', () => {
     expect(same).toEqual(rest)
   }, 60000)
 
+  it('let presence detection control the light of a car park at every hour, as soon as it has hours', async () => {
+    const lit = async presenceDetection => {
+      const study = declaration(compile(exampleHouse('electric'), climate))
+      const park = { id: 'park', position: 'INTERIOR', use: 'DWELLINGS', places: 10, levels: 1, lighting: { installedPowerW: 1000, presenceDetection, whenClosed: 'ON' }, ventilation: 'NONE' }
+      Object.assign(study.installation.house.thc.installedUses, { parkingLighting: 'CAR_PARK', carParks: { projectReferenceAreaM2: 1000, parks: [park] } })
+      const own = compileDeclaration(study, climate), area = study.building.regulatoryReferenceSurface.value
+      return (await Promise.all([own, withEnergyProfile(own, allDay)].map(each => year(each)))).map(report => annualOf(report).carParks.lightingWh / area)
+    }
+    const [evening, weekdays, never, none] = await Promise.all([{ weekdays: [[0, 2]], weekend: [[0, 2]] }, { weekdays: [[0, 24]], weekend: [] }, { weekdays: [], weekend: [] }, 'NONE'].map(lit))
+    // 1 W for each m² all year, and a fifth of it with detection. Of 261 weekdays, one loses an hour to summer time. A day of the weekend gets it back.
+    near(evening[0], 365 * (22 + 2 * 0.2), 'two hours a day')
+    near(weekdays[0], (261 * 24 - 1) * 0.2 + 104 * 24 + 1, 'weekdays')
+    for (const [, compared] of [evening, weekdays]) near(compared, 8760 * 0.2, 'every hour')
+    for (const pair of [never, none]) pair.forEach(each => near(each, 8760, 'no detection'))
+  }, 60000)
+
   it('let air move between storeys from 3 m of zone height, in houses with their own heaters and with a heat pump', async () => {
     for (const house of ['electric', 'air-water']) {
       const pair = height => {
@@ -145,7 +162,7 @@ describe('the comparison of the equipment', () => {
     expect(published.cep.detail).not.toHaveProperty('comparison')
     for (const key of ['finalEnergy', 'cep']) {
       expect(compared[key].detail.comparison.rules.map(({ id, status }) => [id, status])).toEqual(
-        ['TANK_REFILLED_COLD', 'NO_HALL_LIGHT', 'AIR_BETWEEN_STOREYS', 'HOT_WATER_TIME_PER_MACHINE'].map(id => [id, 'OWN_HYPOTHESIS']))
+        ['TANK_REFILLED_COLD', 'NO_HALL_LIGHT', 'AIR_BETWEEN_STOREYS', 'HOT_WATER_TIME_PER_MACHINE', 'CAR_PARK_DETECTED_ALL_DAY'].map(id => [id, 'OWN_HYPOTHESIS']))
       expect(explain(compared, key).notes.join(' ')).toContain('equation 1951')
       expect(explain(published, key).notes.join(' ')).not.toContain('hypothes')
     }
@@ -171,7 +188,7 @@ describe('the comparison of the equipment', () => {
 
   it('refuses an unknown name, chosen or saved', async () => {
     const study = compile(exampleHouse('electric'), climate)
-    expect(() => withEnergyProfile(study, 'halls')).toThrow(`Choose one of: published, ${cold}, ${noHalls}, ${storeys}, ${perMachine}, ${every}.`)
+    expect(() => withEnergyProfile(study, 'halls')).toThrow(`Choose one of: published, ${cold}, ${noHalls}, ${storeys}, ${perMachine}, ${allDay}, ${earlier}, ${every}.`)
     const saved = declaration(study)
     saved.installation.house.thc.comparisonProfile = 'halls'
     expect(JSON.stringify(await year(compileDeclaration(saved, climate)))).toContain('Unknown energy profile')

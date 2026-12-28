@@ -178,7 +178,7 @@ Equation 138 gives homes no air transfer between storeys, however tall the zone.
 - **Heating in the Bbio** is lower here in all 47, by 1 to 19 %. With our [hypothesis](comfort-comparison.md#the-same-for-bbio) that air can move between storeys, 44 are within 2 %. The other three are the tallest, above 20 m, and stay 4 to 5 % lower.
 - **The Bbio** is within 2 % in 24 buildings as published and in 37 with the hypothesis. It gets worse in some. In one study the cooling need is already too high here, and the lower heating need hid part of that.
 - **DH** hardly changes. With the two rules for the sun, adding this one brings about as many values closer as it moves away.
-- **Cep.** Heating in the year of the equipment is a little low by Eq. 138 too, by 1 to 7 % in an earlier trial. In flats the light of halls and stairs hides that in the total. With [both rules](official-results.md#cep) each use comes closer, and Cep is within 3 % in 24 of 35 buildings of nine studies. The other 11 are of one study, without the settings of its automatic shutters.
+- **Cep.** Heating in the year of the equipment is a little low by Eq. 138 too, by 1 to 7 % in an earlier trial. In flats the light of halls and stairs hides that in the total. With [the rules that official results seem to follow](official-results.md#cep) each use comes closer, and Cep is within 3 % in all 35 buildings of nine studies.
 
 Seven more files came later, of five projects that did not help to find this hypothesis. As published, heating is 4 to 13 % lower here. With the hypothesis it is within 2 % in all seven. The Bbio is then within 2.2 % in six. In the seventh it is 4 % higher, because the cooling need is too high here.
 
@@ -219,6 +219,8 @@ The workbook itself can also matter. In H1c the conventional Th-D outdoor temper
 ## Car parks
 
 The light and the fans of a car park follow Annexe III §§10.3 and 10.4 as printed ([AMB-091 and AMB-092](choices-equipment.md)). **No real study with a ventilated car park has been available**, so the fans rest on the text and on tests with values worked out by hand. The import report says so for such a file.
+
+**Presence detection.** When a file gives hours of detection for a part of the day, the light it prints is that of detection at every hour. A [rule of our own](official-results.md) follows that. The published calculation keeps to the given hours.
 
 ## Additional equipment cases
 

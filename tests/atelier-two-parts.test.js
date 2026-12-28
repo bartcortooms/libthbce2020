@@ -34,7 +34,7 @@ import {
   printedParts,
   yearOfPart
 } from '../examples/studio/two-parts.ts'
-import { figureHere } from '../examples/studio/other-assumption.ts'
+import { figureHere, rulesFor } from '../examples/studio/other-assumption.ts'
 import { yearOfParts } from '../examples/studio/two-parts-year.ts'
 import { zonesOnOneBoiler } from './flats-fixture.js'
 import { zonedFlats } from './rsee-fixture.js'
@@ -275,4 +275,14 @@ describe('The year of flats in two parts', () => {
     expect(readStudy(saved).part).toBe(0)
     expect(() => readStudy({ ...saved, part: 2 })).toThrow()
   })
+})
+
+it('names the rule on the light of a car park only when its detection has hours for a part of the time', () => {
+  const study = presenceDetection => ({
+    equipment: { declaration: { installation: { components: [], house: { thc: { installedUses: { carParks: { parks: [{ lighting: { presenceDetection } }] } } } } } } },
+    last: { declaration: { building: { zones: [{ usage: 1, isCooled: true }], envelope: { windows: [], linearThermalBridges: [] } } } }
+  })
+  const day = [[0, 24]], named = hours => rulesFor('cep', study(hours)).some(words => /parking|car park/.test(words))
+  expect([{ weekdays: [[0, 2]], weekend: [[0, 2]] }, { weekdays: day, weekend: [] }].map(named)).toEqual([true, true])
+  expect(['NONE', { weekdays: [], weekend: [] }, { weekdays: day, weekend: day }].map(named)).toEqual([false, false, false])
 })

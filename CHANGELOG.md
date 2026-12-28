@@ -11,6 +11,7 @@ Each version says what it changes in **calculated results** and in **declaration
 ### Declarations and interface
 
 - `settle` of `simulateZones` and `simulateGroups` has no effect any more. It is still accepted.
+- **Closest to official results** has one more rule for Cep: presence detection controls the light of a car park at every hour, as soon as hours are given for it. `withEnergyProfile` takes it alone as `hypotheses:car-park-detection`. The published calculation does not change. (AMB-091)
 - When one of the zones or groups on a common plant cannot be calculated, the others say so too, and have no result.
 
 ## 0.11.0
