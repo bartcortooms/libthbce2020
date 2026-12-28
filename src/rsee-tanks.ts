@@ -2,6 +2,7 @@
 import { generationsOf, hysteresisOf, positive, programmes, zone } from './rsee-equipment.js'
 import { studyLoopOf, type StudyLoop } from './rsee-loop.js'
 import type { Records } from './rsee-records.js'
+import { gasCondensing } from './rsee-shared-boiler.js'
 import type { Lines, Reading } from './rsee-summer.js'
 import type { XmlNode } from './rsee-xml.js'
 import { resolveJouleTankStandingLoss } from './method/core/thermal-model/dh-joule-storage.js'
@@ -29,6 +30,16 @@ export function tankValues(records: Records, tank: XmlNode, second = false) {
   return { volume, standingLossStatus: status === 2 ? 'CERTIFIED' : 'JUSTIFIED', standingLossCoefficient: loss }
 }
 
+/** All water of the record as one tank for Th-D, with the losses of both when the second heater has a tank of its own (AMB-307). */
+function waterOf(records: Records, tank: XmlNode) {
+  const first = tankValues(records, tank)
+  if (records.number(tank, 'Type_prod_stockage') !== 2) return first
+  const second = tankValues(records, tank, true)
+  if (first?.standingLossCoefficient === undefined || second?.standingLossCoefficient === undefined) return undefined
+  return { volume: first.volume + second.volume, standingLossCoefficient: first.standingLossCoefficient + second.standingLossCoefficient,
+    standingLossStatus: [first, second].every(({ standingLossStatus }) => standingLossStatus === 'CERTIFIED') ? 'CERTIFIED' : 'JUSTIFIED' }
+}
+
 /** The number of the generation behind each record of taps, when no pipes run between groups on the way. Type 0 says that there are none, whatever lengths stand beside it (Annexe III Tableau 280, p. 1075). */
 export function generationsBehindTaps({ records }: Pick<Reading, 'records'>): (number | undefined)[] {
   const branches = records.list(records.input, 'Distribution_Intergroupe_ECS_Collection', 'Distribution_Intergroupe_ECS')
@@ -39,10 +50,16 @@ export function generationsBehindTaps({ records }: Pick<Reading, 'records'>): (n
   })
 }
 
+/** Whether gas boilers are the second heater of the tank of a heat pump. */
+const boilerBehind = (records: Records, tank: XmlNode) => {
+  const [base] = records.child(tank, 'Source_Ballon_Base_Collection')?.children ?? [], behind = records.child(tank, 'Source_Ballon_Appoint_Collection')?.children ?? []
+  return !!base?.name.startsWith('Source_Ballon_Base_Thermodynamique_Elec') && behind.length === 1 && behind[0]!.name === 'Source_Ballon_Appoint_Combustion' && gasCondensing(records, behind[0]!)
+}
+
 /** Whether a heat pump, alone or with an electric element, or a heat network heats this tank in the heated volume. A substation warms no room (Eq. 1480), so DH only sees its tank. */
 function carried(records: Records, generation: XmlNode, tank: XmlNode) {
   const sources = records.child(tank, 'Source_Ballon_Base_Collection')?.children ?? [], production = records.number(tank, 'Type_prod_stockage'), count = records.number(tank, 'nb_assembl') ?? 0
-  return sources.length === 1 && (sources[0]!.name.startsWith('Source_Ballon_Base_Thermodynamique_Elec') || sources[0]!.name === 'Source_Ballon_Base_Reseau_Fourniture') && (production === 0 || production === 1) &&
+  return sources.length === 1 && (sources[0]!.name.startsWith('Source_Ballon_Base_Thermodynamique_Elec') || sources[0]!.name === 'Source_Ballon_Base_Reseau_Fourniture') && (production === 0 || production === 1 || (production === 2 && boilerBehind(records, tank))) &&
     records.number(tank, 'Id_Fou_Sto') === 3 && Number.isInteger(count) && count >= 1 && records.number(generation, 'Pos_Gen') === 1
 }
 
@@ -85,11 +102,11 @@ function sortIn(reading: Reading, tank: XmlNode): Pick<Tank, 'values' | 'electri
   return electric && { values, electric }
 }
 
-/** Whether nothing but heat pumps, a heat network and electric heaters warms this generation with its one tank. What they lose is that of the tank. */
+/** Whether nothing but heat pumps, a heat network, electric heaters and gas boilers behind heat pumps warms this generation with its one record of tanks. For DH what they lose is that of the tanks (AMB-307). */
 export function onlyHeatPump(records: Records, generation: XmlNode) {
   const [tank, ...others] = records.list(generation, 'Production_Stockage_ECS_Collection', 'Production_Stockage'), inside = (node: XmlNode | undefined, name: string) => records.child(node, name)?.children ?? []
   return !!tank && !others.length && (carried(records, generation, tank) || electricAlone(records, generation, tank)) &&
-    [...inside(tank, 'Source_Ballon_Appoint_Collection'), ...inside(generation, 'Generateur_Collection')].every(item => item.name.endsWith('_Effet_Joule'))
+    [...inside(tank, 'Source_Ballon_Appoint_Collection'), ...inside(generation, 'Generateur_Collection')].every(item => item.name.endsWith('_Effet_Joule') || (item.name === 'Source_Ballon_Appoint_Combustion' && boilerBehind(records, tank)))
 }
 
 /** The hot-water tanks behind a loop. Outside the heated volume they warm no room, so what heats them does not count for DH. */
@@ -98,8 +115,9 @@ function tanksBehind({ records, blockers, approximated, partOf }: Reading, loop:
   const outside = records.number(generation, 'Pos_Gen') === 0
   // Tanks inside that heat several buildings would warm each of them for a part. Groups of one building each have theirs (Eq. 988).
   if (!tank || others.length || !(outside ? records.number(tank, 'Id_Fou_Sto') === 3 && Number.isInteger(count) && count >= 1 : (loop.share === 1 || partOf) && carried(records, generation, tank))) return void blockers.add('HOT_WATER_SYSTEM')
-  const values = tankValues(records, tank)
+  const values = outside ? tankValues(records, tank) : waterOf(records, tank)
   if (!values) return void blockers.add('HOT_WATER_VALUES')
+  if (!outside && boilerBehind(records, tank)) approximated.add('BOILER_LEFT_OUT')
   const part = outside ? 1 : partOf?.(generation) ?? 1
   if (part < 1) approximated.add('TANKS_OF_GROUPS')
   return { usual: false, loop, outside, sorts: [{ values, count: count * part, ...(part < 1 ? { part: true } : {}), serves: Array.from({ length: taps }, (_, place) => place) }] }

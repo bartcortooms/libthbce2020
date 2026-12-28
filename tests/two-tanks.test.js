@@ -65,6 +65,19 @@ describe('a second tank with a gas boiler behind the tank of a heat pump, for fo
   })
 })
 
+it('warms the rooms with the losses of both tanks, but not from outside the heated volume', async () => {
+  const inside = { kind: 'HEATED_VOLUME' }, cellar = { kind: 'OUTSIDE_HEATED_VOLUME', bufferThermalCoefficient: 0.8 }
+  const dh = async (position, standingLossCoefficient) => {
+    const study = flatsOf(house, homes), pump = pumpIn(study)
+    apart(pump, { standingLossCoefficient })
+    pump.system.storage.position = position
+    pump.system.boilerBackup.generator.location = position === inside ? 'HEATED_VOLUME' : 'UNHEATED'
+    return (await simulate(compileDeclaration(study, climate), { indicators: ['dh'] })).dh.value
+  }
+  expect(await dh(inside, 30)).toBeGreaterThan(await dh(inside, 3))
+  expect(await dh(cellar, 30)).toBe(await dh(cellar, 3))
+}, 120000)
+
 describe('the declaration of a second tank', () => {
   it.each([[{ volume: 0 }], [{ maximumTemperature: 313.15 }], [{ zone: 3, chargeExchanger: { kind: 'SOURCE_CONVENTIONAL_6V', relativeHeight: 0.6 } }], [{ setpoint: 60 }]])('is refused with %j', async own => {
     let status

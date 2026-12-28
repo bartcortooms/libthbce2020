@@ -106,6 +106,8 @@ const read: Partial<Record<Code, string>> = {
     'Le fichier donne à la pompe à chaleur une puissance d’auxiliaires certifiée de 0 : aucune consommation en veille n’est comptée. Son mode froid utilise le code 2 pour une valeur par défaut, donc 0 n’est pas lu comme un défaut (AMB-263).',
   HOT_WATER_REPRESENTED:
     'Pour le DH, la machine qui chauffe l’eau est remplacée par une autre, sur air extérieur, qui garde l’eau stockée à 55 °C jour et nuit. Le DH dépend de la chaleur que perdent les ballons et les tuyaux, et leurs pertes viennent du fichier.',
+  BOILER_LEFT_OUT:
+    'Une chaudière gaz se trouve dans le volume chauffé, derrière les pompes à chaleur. Calculé seul, le DH compte les pertes des ballons, dont l’eau reste à 55 °C, mais pas celles de la chaudière (AMB-307).',
   ELECTRIC_TANK_REPRESENTED:
     'Pour le DH, la résistance d’un ballon électrique est remplacée par une machine sur air extérieur au moins aussi puissante. Le thermostat et ses heures viennent du fichier (AMB-236).',
   ELECTRIC_TANK_DEFAULT:
@@ -340,6 +342,10 @@ const lines: Record<string, ((study: OpenedStudy) => Line) | undefined> = {
   HOT_WATER_REPRESENTED: () => [
     L('Eau chaude stockée, pour le DH', 'Stored hot water, for DH'),
     L('gardée à 55 °C jour et nuit', 'kept at 55 °C day and night')
+  ],
+  BOILER_LEFT_OUT: () => [
+    L('Chaudière dans le volume chauffé, pour le DH', 'Boiler among the heated rooms, for DH'),
+    L('ses pertes ne sont pas comptées', 'its losses are not counted')
   ],
   ELECTRIC_TANK_REPRESENTED: () => [
     L('Ballon électrique, pour le DH', 'Electric tank, for DH'),
@@ -751,8 +757,8 @@ const why: Partial<Record<Code, () => Line>> = {
   ZONES_SHARE_GENERATION: () => [
     L('un équipement commun aux deux zones', 'equipment shared by both zones'),
     L(
-      'Une chaudière, ou une autre machine qu’une pompe à chaleur avec un ballon, sert les deux zones du bâtiment dans le volume chauffé. Ses pertes dépendent des deux à la fois, et nous calculons chaque zone à part.',
-      'A boiler, or another machine than a heat pump with a tank, serves both zones of the building from among the heated rooms. Its losses depend on both together, and we calculate each zone by itself.'
+      'Une chaudière seule, ou une autre machine sans ballon, sert les deux zones du bâtiment dans le volume chauffé. Ses pertes dépendent des deux à la fois, et nous calculons chaque zone à part.',
+      'A boiler alone, or another machine without a tank, serves both zones of the building from among the heated rooms. Its losses depend on both together, and we calculate each zone by itself.'
     )
   ],
   ZONES_SHARE_PLANT: () => [
@@ -853,8 +859,8 @@ const why: Partial<Record<Code, () => Line>> = {
   INERTIA_VALUES: () => [
     L('l’inertie séquentielle ou annuelle', 'the sequential or annual inertia'),
     L(
-      'L’inertie séquentielle ou annuelle est absente, sa surface d’échange est nulle, ou son code n’existe pas dans la méthode.',
-      'The sequential or annual inertia is missing, its exchange area is zero, or the method does not know its code.'
+      'L’inertie séquentielle ou annuelle est absente, sa surface d’échange est nulle, ou son code n’existe pas dans la méthode. Pour une classe d’inertie annuelle, notre DH est loin du résultat officiel et nous ne savons pas pourquoi : nous ne le donnons pas.',
+      'The sequential or annual inertia is missing, its exchange area is zero, or the method does not know its code. For a class of annual inertia our DH is far from the official result and we do not know why, so we do not give it.'
     )
   ],
   HOT_WATER_SYSTEM: () => [
