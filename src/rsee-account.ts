@@ -28,7 +28,7 @@ const known = (direction: RseeDirection): Classified => ({ effect: 'direction-kn
 // numbers are those of Annexe III. A code missing here does not compile.
 export const effects = {
   // Read and carried as written.
-  SITE: none, TWO_ZONES: none, GROUP: none, SEVERAL_DWELLINGS: none, SEVERAL_GROUPS: none, HALL_GROUP: none, FLATS: none, OPAQUE: none, BUFFER_SURFACES: none, BAYS: none, PROTECTIONS: none, AUTOMATIC_PROTECTIONS: none, VENETIAN_BLINDS: none, AUTOMATIC_VENETIAN_BLINDS: none,
+  SITE: none, TWO_ZONES: none, ZONES_JOINED: none, GROUP: none, SEVERAL_DWELLINGS: none, SEVERAL_GROUPS: none, HALL_GROUP: none, FLATS: none, OPAQUE: none, BUFFER_SURFACES: none, BAYS: none, PROTECTIONS: none, AUTOMATIC_PROTECTIONS: none, VENETIAN_BLINDS: none, AUTOMATIC_VENETIAN_BLINDS: none,
   NEAR_MASKS: none, BRIDGES: none,
   // §5.6.3.3.3: the engine multiplies a permeability measured by sampling by 1.2, as the import does.
   PERMEABILITY_SAMPLING: none,

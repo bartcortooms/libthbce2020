@@ -107,6 +107,18 @@ describe('the heat pumps of a building', () => {
     // 2 kW for four flats.
     expect(emitter).toMatchObject({ kind: 'HYDRONIC_RADIATORS_AND_ELECTRIC_EMITTER', electric: { servedAreaRatio: expect.closeTo(0.08, 12), generator: { nominalPower: 500 } } })
     expect((await simulate(compiled(declaration), { indicators: ['cep'] })).cep.status).toBe('computed')
+    // A heater that warms the air instead of a wall that radiates: 0.95 of its heat by convection (Tableau 85), and nothing else changes.
+    const blown = replaced(sharedPump(4, { rails: 0.08 }), /(<Emetteur><Index>2<.*?<Typologie_Emetteur_Chaud>)2</s, '$11<'), other = importRseeEnergy(blown)
+    expect(codes(other.blockers)).toEqual([])
+    expect(pumpOf(other.declaration).emitter).toEqual({ ...emitter, electric: { ...emitter.electric, convectionCategory: 'AIR_HEATING' } })
+    expect((await simulate(compiled(other.declaration), { indicators: ['cep'] })).cep.status).toBe('computed')
+    // Without a measured variation in time it is that of Tableau 87: 1.8 K when the regulation can stop all heat.
+    const unmeasured = (stops, variation) => importRseeEnergy(replaced(sharedPump(4, { rails: 0.08 }), /(<Emetteur><Index>2<.*?<Statut_Variation_Temporelle_Chaud>)0<\/Statut_Variation_Temporelle_Chaud><Delta_Temp_vt_ch>[\d.]+</s,
+      `$12</Statut_Variation_Temporelle_Chaud><Couple_Regulateur_Emetteur_Chaud>${stops}</Couple_Regulateur_Emetteur_Chaud><Delta_Temp_vt_ch>${variation}<`))
+    expect(pumpOf(unmeasured(1, 1.8).declaration).emitter.electric.temporalControl).toEqual({ status: 'SOURCE_DEFAULT', shutoff: 'TOTAL_SHUTOFF' })
+    expect(pumpOf(unmeasured(0, 0).declaration).emitter.electric.temporalControl).toEqual({ status: 'SOURCE_DEFAULT', shutoff: 'NO_TOTAL_SHUTOFF' })
+    expect((await simulate(compiled(unmeasured(1, 1.8).declaration), { indicators: ['cep'] })).cep.status).toBe('computed')
+    expect(codes(unmeasured(0, 1.8).blockers)).toEqual(['HEATING_EMITTERS'])
     // Rails on the generation of the heat pump, or a third generation that heats nothing.
     expect(codes(importRseeEnergy(replaced(sharedPump(4, { rails: 0.08 }), '<Id_Gen>8<', '<Id_Gen>7<')).blockers)).toContain('HEATING_SYSTEM')
   }, 60000)

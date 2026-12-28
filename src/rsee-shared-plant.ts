@@ -43,30 +43,36 @@ export function factorOf({ records, approximated }: Reading, node: XmlNode): num
   return records.amount(records.list(records.building, 'Espace_Tampon_Collection', 'Espace_Tampon_Non_Solarise').find(item => records.number(item, 'Index') === link), 'b_et_ns')
 }
 
+/** The homes behind common pipes: those of all zones or groups of the plant, or of this one alone. Undefined when they serve some and not all. */
+function homesBehind({ homes, sharing }: Reading, groups: number): number | undefined {
+  if (groups <= 1) return homes
+  return groups === sharing?.members ? sharing.homes : undefined
+}
+
 const pumps = ['NO_PUMP', 'CONSTANT_SPEED', 'VARIABLE_CONSTANT_PRESSURE', 'VARIABLE_REDUCED_PRESSURE']
 
 /** The pipes between the boilers and the circuits in the flats, as they stand in the building. 'NONE' without any, and undefined when a value is missing. */
 export function sharedPipesOf(reading: Reading, radiators: XmlNode, generation: XmlNode): object | 'NONE' | undefined {
-  const { records, homes, sharing } = reading, found = branchOf(records, radiators, sharing?.building ?? records.building)
+  const { records, sharing } = reading, found = branchOf(records, radiators, sharing?.building ?? records.building)
   // Pipes that also serve another building would need its heating too.
   if (!found || records.number(found.branch, 'Id_Gen') !== records.number(generation, 'Index') || found.elsewhere) return undefined
-  const { branch, zones } = found, amount = (name: string) => records.amount(branch, name)
+  const { branch, groups } = found, homes = homesBehind(reading, groups), amount = (name: string) => records.amount(branch, name)
   const heatedLengthM = amount('Lvc_Prim'), unheatedLengthM = amount('Lhvc_Prim'), heatedU = amount('Umoyen_Vc_Prim_Ch'), unheatedU = amount('Umoyen_Hvc_Prim_Ch')
   if (records.number(branch, 'Type_Prim') === 0) return 'NONE'
   const pumpControl = pumps[records.number(branch, 'Gest_Circ_Prim_Ch') ?? -1], pumpPowerW = amount('Pcirc_Prim_Ch')
   const bufferThermalCoefficient = unheatedLengthM ? factorOf(reading, branch) : 1
-  if (records.number(branch, 'Type_Prim') !== 1 || !pumpControl || [heatedLengthM, unheatedLengthM, heatedU, unheatedU, pumpPowerW, bufferThermalCoefficient].includes(undefined)) return undefined
-  return { kind: 'SHARED_PIPES', homes: zones > 1 ? sharing!.homes : homes, heatedLengthM, heatedLinearUWattsPerMK: heatedU, unheatedLengthM, unheatedLinearUWattsPerMK: unheatedU,
+  if (records.number(branch, 'Type_Prim') !== 1 || !pumpControl || [homes, heatedLengthM, unheatedLengthM, heatedU, unheatedU, pumpPowerW, bufferThermalCoefficient].includes(undefined)) return undefined
+  return { kind: 'SHARED_PIPES', homes, heatedLengthM, heatedLinearUWattsPerMK: heatedU, unheatedLengthM, unheatedLinearUWattsPerMK: unheatedU,
     bufferThermalCoefficient, pumpControl, pumpPowerW: pumpControl === 'NO_PUMP' ? 0 : pumpPowerW }
 }
 
-/** The loop between the tanks and the homes. It keeps the length and the pump of the whole building, and both zones when it serves them. */
+/** The loop between the tanks and the homes. It keeps the length and the pump of the whole building, and all zones or groups when it serves them. */
 export function loopOf(reading: Reading): object | 'NONE' | undefined {
-  const { records, sharing, homes } = reading, loop = wholeLoopOf(reading, sharing?.building ?? records.building)
+  const { records, sharing } = reading, loop = wholeLoopOf(reading, sharing?.building ?? records.building)
   if (loop === 'NONE' || loop === undefined) return loop
   // Equal but for rounding of the floor areas.
-  const whole = Math.abs(loop.share - 1) < 1e-9, factor = whole && loop.outsideLength ? factorOf(reading, loop.record) : 1
-  if (!whole || factor === undefined) return undefined
+  const whole = Math.abs(loop.share - 1) < 1e-9, factor = whole && loop.outsideLength ? factorOf(reading, loop.record) : 1, homes = homesBehind(reading, loop.groups)
+  if (!whole || factor === undefined || homes === undefined) return undefined
   const { heatedLength, outsideLength, linearLossWPerMK, pumpPowerW } = loop
-  return { kind: 'LOOP', homes: loop.zones > 1 ? sharing!.homes : homes, heatedLength, outsideLength, linearLossWPerMK, bufferThermalCoefficient: factor, pumpPowerW }
+  return { kind: 'LOOP', homes, heatedLength, outsideLength, linearLossWPerMK, bufferThermalCoefficient: factor, pumpPowerW }
 }

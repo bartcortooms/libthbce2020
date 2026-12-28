@@ -195,12 +195,11 @@ export function sharedPump(count = 4, { backup, heaters, rails, machine = {}, bo
   return replaced(xml, '</Production_Stockage_ECS_Collection>', '</Production_Stockage_ECS_Collection><Source_Amont_Collection><Source_Amont>' +
     `${leaves({ Index: 1, Id_Fl_Amont: 2, Source_Amont_Air: 1, ...source })}</Source_Amont></Source_Amont_Collection>`)
 }
-/** The boilers of the first file also serve the flats of the second. */
-export function onOneBoiler(first, second) {
-  const xml = replaced(joined(first, second), /<(Id_Dist_1re|Id_Dist_Primaire)>101</g, '<$1>1<')
-  return [/<Generation><Index>107<.*?<\/Generation>/s, /<Distribution_Intergroupe_ECS><Index>101<.*?<\/Distribution_Intergroupe_ECS>/s, /<Distribution_Intergroupe_Chaud><Index>101<.*?<\/Distribution_Intergroupe_Chaud>/s]
-    .reduce((text, own) => replaced(text, own, ''), xml)
-}
+/** The plant of the first file also serves the flats of the second, after both became one file. */
+export const onFirstPlant = xml => [/<Generation><Index>107<.*?<\/Generation>/s, /<Distribution_Intergroupe_ECS><Index>101<.*?<\/Distribution_Intergroupe_ECS>/s, /<Distribution_Intergroupe_Chaud><Index>101<.*?<\/Distribution_Intergroupe_Chaud>/s]
+  .reduce((text, own) => replaced(text, own, ''), replaced(xml, /<(Id_Dist_1re|Id_Dist_Primaire)>101</g, '<$1>1<'))
+/** Two such files as two zones on the plant of the first. */
+export const onOneBoiler = (first, second) => onFirstPlant(joined(first, second))
 const oneSided = xml => replaced(replaced(xml, '<Is_Traversant>1<', '<Is_Traversant>0<'), '<Delta_trav_surv>1<', '<Delta_trav_surv>0<')
 
 /** Flats of 100 m² with electric heaters and a water heater each, which the file ties to their taps. Without `crossed` they have openings on one side only. */
@@ -218,19 +217,22 @@ export function joined(first, second) {
   const xml = collections.reduce((text, name) => replaced(text, `</${name}>`, () => inside(own, name) + `</${name}>`), first)
   return replaced(xml, '</Zone_Collection>', () => replaced(inside(own, 'Zone_Collection'), '<Zone><Index>1<', '<Zone><Index>2<') + '</Zone_Collection>')
 }
+/** Two files of `tied` homes as two zones. Each names its extract unit, or both that of the first. */
+export function inTwoZones(first, second, unit = false) {
+  const linked = (xml, index) => replaced(xml, /<Qv_rep_pointe>/g, `<Id_Systeme_Mecanique>${index}</Id_Systeme_Mecanique><Qv_rep_pointe>`)
+  return joined(linked(first, 1), replaced(linked(second, unit ? 1 : 2), '<Ventilation_Mecanique><Index>1<', '<Ventilation_Mecanique><Index>2<'))
+}
 /**
  * Two files of `tied` homes as one zone with a group from each. Each group has its own tanks and its own extract unit, or both take theirs from the first
  * file: `tanks` is then the number of tanks behind the taps of both, and `unit` holds for the outlets of both.
  */
 export function together(first, second, { tanks, unit = false } = {}) {
-  const linked = (xml, index) => replaced(xml, /<Qv_rep_pointe>/g, `<Id_Systeme_Mecanique>${index}</Id_Systeme_Mecanique><Qv_rep_pointe>`)
-  let other = replaced(linked(second, unit ? 1 : 2), '<Ventilation_Mecanique><Index>1<', '<Ventilation_Mecanique><Index>2<')
-  const renumbered = joined(linked(first, 1), other), [, one, two] = renumbered.match(/(<Zone>.*?<\/Zone>)(<Zone>.*?<\/Zone>)/s)
+  const renumbered = inTwoZones(first, second, unit), [, one, two] = renumbered.match(/(<Zone>.*?<\/Zone>)(<Zone>.*?<\/Zone>)/s)
   const inside = (xml, name) => xml.match(new RegExp(`<${name}>(.*)</${name}>`, 's'))[1], homes = xml => Number(inside(xml, 'NB_logement'))
   let zone = replaced(one, '</Groupe_Collection>', () => inside(two, 'Groupe_Collection').replace('<Index>1<', '<Index>2<') + '</Groupe_Collection>')
   zone = replaced(zone, /<NB_logement>\d+</, `<NB_logement>${homes(one) + homes(two)}<`)
   if (!unit) zone = replaced(zone, '</Ventilation_Mecanique_Collection>', () => inside(two, 'Ventilation_Mecanique_Collection') + '</Ventilation_Mecanique_Collection>')
-  other = renumbered.replace(one + two, () => zone)
+  const other = renumbered.replace(one + two, () => zone)
   if (tanks === undefined) return other
   return replaced(replaced(replaced(other, /<Id_Dist_Primaire>101</g, '<Id_Dist_Primaire>1<'), /<Generation><Index>120<.*?<\/Generation>/s, ''), /<nb_assembl>\d+</, `<nb_assembl>${tanks}<`)
 }

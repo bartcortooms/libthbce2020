@@ -27,8 +27,8 @@ function areaBehind(records: Records, building: XmlNode, index: number) {
   }, 0)
 }
 
-/** A loop as it stands, with the part of a building in it and the number of its zones that have taps on it. */
-export interface WholeLoop extends StudyLoop { readonly record: XmlNode, readonly zones: number }
+/** A loop as it stands, with the part of a building in it and the number of its groups that have taps on it. */
+export interface WholeLoop extends StudyLoop { readonly record: XmlNode, readonly groups: number }
 
 /** The loop behind the taps of the group: 'NONE' without one, and undefined when it is not one that can be read. */
 export function wholeLoopOf({ records }: Pick<Reading, 'records'>, building: XmlNode): WholeLoop | 'NONE' | undefined {
@@ -41,8 +41,8 @@ export function wholeLoopOf({ records }: Pick<Reading, 'records'>, building: Xml
   const all = records.list(records.input, 'Batiment_Collection', 'Batiment').reduce((sum, item) => sum + areaBehind(records, item, index!), 0), share = areaBehind(records, building, index!) / all
   // The method has no default for any of these, and a pipe always loses something.
   if (!generation || heatedLength === undefined || outsideLength === undefined || !(heatedLength + outsideLength) || !linearLossWPerMK || pumpPowerW === undefined || !(share > 0)) return undefined
-  const zones = zonesWith(records, building, group => tapsOf(records, group).some(tap => linkOf(records, tap) === index))
-  return { generation, record: record!, zones, share, heatedLength, outsideLength, linearLossWPerMK, pumpPowerW }
+  const groups = groupsWith(records, building, group => tapsOf(records, group).some(tap => linkOf(records, tap) === index))
+  return { generation, record: record!, groups, share, heatedLength, outsideLength, linearLossWPerMK, pumpPowerW }
 }
 
 /** The part of a zone or a building in the loop behind its taps. */
@@ -53,10 +53,10 @@ export function studyLoopOf(reading: Reading): StudyLoop | 'NONE' | undefined {
   return { generation, share, heatedLength: heatedLength * share, outsideLength: outsideLength * share, linearLossWPerMK, pumpPowerW: pumpPowerW * share }
 }
 
-const zonesWith = (records: Records, building: XmlNode, has: (group: XmlNode) => boolean) =>
-  records.list(building, 'Zone_Collection', 'Zone').filter(zone => records.list(zone, 'Groupe_Collection', 'Groupe').some(has)).length
+const groupsWith = (records: Records, building: XmlNode, has: (group: XmlNode) => boolean) =>
+  records.list(building, 'Zone_Collection', 'Zone').flatMap(zone => records.list(zone, 'Groupe_Collection', 'Groupe')).filter(has).length
 
-/** The heating pipes behind the radiators, the number of zones of the building on them, and whether their generation also heats another building. */
+/** The heating pipes behind the radiators, the number of groups of the building on them, and whether their generation also heats another building. */
 export function branchOf(records: Records, radiators: XmlNode, building: XmlNode) {
   const all = records.list(records.input, 'Distribution_Intergroupe_Chaud_Collection', 'Distribution_Intergroupe_Chaud'), indexOf = (node: XmlNode) => records.number(node, 'Index')
   const linkOfEmitter = (emitter: XmlNode) => records.number(records.child(emitter, 'Distribution_Groupe_Chaud'), 'Id_Dist_1re'), link = linkOfEmitter(radiators)
@@ -65,5 +65,5 @@ export function branchOf(records: Records, radiators: XmlNode, building: XmlNode
   const source = records.number(branch, 'Id_Gen'), together = all.filter(item => records.number(item, 'Id_Gen') === source).map(indexOf)
   const heated = (group: XmlNode, by: readonly (number | undefined)[]) => records.list(group, 'Emetteur_Collection', 'Emetteur').some(emitter => linkOfEmitter(emitter) !== undefined && by.includes(linkOfEmitter(emitter)))
   const others = records.list(records.input, 'Batiment_Collection', 'Batiment').filter(item => indexOf(item) !== indexOf(building))
-  return { branch, zones: zonesWith(records, building, group => heated(group, [link])), elsewhere: others.some(item => zonesWith(records, item, group => heated(group, together)) > 0) }
+  return { branch, groups: groupsWith(records, building, group => heated(group, [link])), elsewhere: others.some(item => groupsWith(records, item, group => heated(group, together)) > 0) }
 }

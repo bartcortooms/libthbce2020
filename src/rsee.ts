@@ -14,6 +14,7 @@ import { squareMeters } from './method/utils/units.js'
 import { climateZoneFor, type BioclimaticDeclaration } from './house.js'
 import { residentialEdition, uses2026Envelope } from './method/core/regulatory/residential-edition.js'
 import { Ledger, Notes, verdict, type RseeCoverage, type RseeNote, type RseeUnrecognised, type RseeVerdict } from './rsee-account.js'
+import { withZonesJoined } from './rsee-joined-zones.js'
 import { child as outputChild, childrenOf as outputChildren, parseXml, sliceElement, textOf as outputText, type XmlNode } from './rsee-xml.js'
 
 export type { RseeCoverage, RseeDifference, RseeDirection, RseeEffect, RseeNeed, RseeNote, RseeUnrecognised, RseeVerdict } from './rsee-account.js'
@@ -230,6 +231,8 @@ interface Source {
   readonly simulation: XmlNode
   readonly buildings: XmlNode[]
   readonly version: string
+  /** The buildings of which two zones are read as one (AMB-235). */
+  readonly joined: ReadonlySet<XmlNode>
   readonly results?: Output
 }
 
@@ -261,6 +264,8 @@ export function readStudy(xml: string, ledger: Ledger): Source {
   } catch (error) {
     refuse('INVALID_FILE', error instanceof Error ? error.message : String(error))
   }
+  const { input: read, joined } = withZonesJoined(input)
+  input = read
   const version = ledger.text(input, 'Version') ?? ''
   if (!/^20\d\d\.E\d/.test(version)) {
     refuse('UNSUPPORTED_VERSION', 'The thermal input has version "' + version +
@@ -273,7 +278,7 @@ export function readStudy(xml: string, ledger: Ledger): Source {
   if (xml.includes('<Sortie_Projet')) {
     try { results = outputOf(xml) } catch { results = undefined }
   }
-  return { input, simulation, buildings, version, ...(results ? { results } : {}) }
+  return { input, simulation, buildings, version, joined, ...(results ? { results } : {}) }
 }
 
 function department(ledger: Ledger, simulation: XmlNode): string {
@@ -392,11 +397,19 @@ function results(output: Output, node: XmlNode): RseeFileResults {
 }
 
 /** The output record of a building: by its Index when that is unambiguous, else by position. */
-function resultsOf(output: Output | undefined, index: string | undefined, position: number): RseeFileResults | undefined {
+function resultsOf(output: Output | undefined, index: string | undefined, position: number, joined: boolean): RseeFileResults | undefined {
   const all = outputChildren(output?.b, 'Sortie_Batiment_B')
   const matches = all.filter(item => outputText(item, 'Index') === index)
   const node = matches.length === 1 ? matches[0] : all[position]
-  return output && node ? results(output, node) : undefined
+  const printed = output && node ? results(output, node) : undefined
+  return printed && joined ? ofOneZone(printed) : printed
+}
+
+/** What the file prints for each of two zones, as the results of the groups of one zone (AMB-235). */
+function ofOneZone({ zones, groups, ...building }: RseeFileResults): RseeFileResults {
+  // The Index is that of a zone, not of its group.
+  const both = groups ?? zones?.map(({ dh, dhMax }) => defined({ dh, dhMax }))
+  return { ...building, ...(both ? { groups: both.map(group => ({ ...group, zone: 0 })) } : {}) }
 }
 
 /** The results of one building in an engine output or a complete study file. */
@@ -524,6 +537,7 @@ function importBuilding(source: Source, ledger: Ledger, summary: RseeBuilding, o
   const envelope: Envelope = { walls: [], windows: [], floors: [], roofs: [], linearThermalBridges: [], pointThermalBridges: [],
     windExposure: 'average' } as unknown as Envelope
   const origin = 'RSEE thermal input, engine version ' + source.version + ', building ' + (position + 1) + ' of ' + count
+  if (source.joined.has(node)) noteJoined(mapped)
   const zones = importZones(zonesOf(ledger, node), { ledger, mapped, approximated, dropped, supplied, bufferOf, envelope, flats, origin, id })
 
   dropped.add('BBIO_CEILING', 'The Bbio ceiling is not recomputed. The file\'s own Bbio_max is shown when present.')
@@ -564,7 +578,7 @@ function importBuilding(source: Source, ledger: Ledger, summary: RseeBuilding, o
     bbio: { initialization: { mode: 'fixed', fixed: { air: 'setpoint', mass: initial.massC } }, ...starts.declared }
   } as unknown as BioclimaticDeclaration
 
-  const fileResults = resultsOf(source.results, textOf(node, 'Index'), position)
+  const fileResults = resultsOf(source.results, textOf(node, 'Index'), position, source.joined.has(node))
   // Everything of this building's thermal input which the import above did not ask for.
   const { unrecognised, coverage } = ledger.audit(source.input, new Set(source.buildings.filter(item => item !== node)), { approximated, dropped }, flats)
   const lists = { mapped: mapped.list(), approximated: approximated.list(), dropped: dropped.list(), defaults: defaults.list(), unrecognised }
@@ -596,6 +610,11 @@ function startsOf(zones: readonly ImportedZone[], humidity: number) {
   return { paths, declared: { ...(starts.length ? { initialHumidity: starts } : {}), ...(airs.length ? { sharedZoneBbio: list ? airs : airs[0] } : {}) } }
 }
 
+function noteJoined(mapped: Notes) {
+  mapped.add('ZONES_JOINED', 'The file describes two zones that air crosses alike. The method puts flats in two zones only when air can cross one and not the other in winter (Annexe III pp. 69 and 143), so they are calculated as the groups of one zone. ' +
+    'They share its air, which they do not in the results of the file, so a small difference is expected (AMB-235).')
+}
+
 /** The one zone of a building, or its two zones of flats (AMB-197). Their surfaces go to the envelope of the building. */
 function importZones(nodes: readonly XmlNode[], context: ZoneContext) {
   const { ledger, mapped, id } = context, several = nodes.length > 1
@@ -610,7 +629,7 @@ function importZones(nodes: readonly XmlNode[], context: ZoneContext) {
     return zone
   })
   if (several && zones[0]!.crossing === zones[1]!.crossing) {
-    refuse('SEVERAL_ZONES', 'Both zones have the same Zone/Is_Traversant. The method puts flats in two zones only when air can cross one and not the other in winter (Annexe III pp. 69 and 143).')
+    refuse('SEVERAL_ZONES', 'Both zones have the same Zone/Is_Traversant, and another height. The method puts flats in two zones only when air can cross one and not the other in winter (Annexe III pp. 69 and 143). Two such zones are read as one when they have the same height (AMB-235).')
   }
   return zones
 }

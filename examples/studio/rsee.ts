@@ -54,6 +54,8 @@ const french: Record<string, ((building: Building) => string) | undefined> = {
   SITE: ({ location }) => `Département ${location.department}, donc zone climatique ${location.climateZone}.`,
   TWO_ZONES: () =>
     'Le bâtiment est décrit en deux zones. Le calcul Th-B donne à chacune ses températures, son air et ses saisons, car rien ne les relie (AMB-197). Le Bbio du bâtiment est la somme de leurs besoins sur toute la surface habitable.',
+  ZONES_JOINED: () =>
+    'Le fichier décrit deux zones que l’air traverse de la même façon. La méthode ne met des logements collectifs en deux zones que si l’air peut traverser l’une et pas l’autre en hiver (annexe III, p. 69 et 143). Elles sont donc calculées comme les groupes d’une seule zone, qui partagent leur air. Les résultats du fichier ne le font pas : un petit écart est attendu (AMB-235).',
   GROUP: ofZones(({ groups, ...zone }) =>
     groups
       .map(
@@ -172,8 +174,8 @@ const french: Record<string, ((building: Building) => string) | undefined> = {
 
 const only = () =>
   L(
-    'L’Atelier sait lire une maison ou des logements collectifs décrits en une seule zone. Il lit aussi deux zones de logements collectifs, si l’air traverse les logements d’une seule en hiver.',
-    'The Atelier can read a house or flats that are described as a single zone. It also reads two zones of flats, if air crosses the flats of only one of them in winter.'
+    'L’Atelier sait lire une maison ou des logements collectifs décrits en une seule zone. Il lit aussi deux zones de logements collectifs, si l’air traverse les logements d’une seule en hiver ou si elles ont la même hauteur.',
+    'The Atelier can read a house or flats that are described as a single zone. It also reads two zones of flats, if air crosses the flats of only one of them in winter or if they have the same height.'
   )
 type Refusal = () => [short: string, sentence: string]
 /** Why a building of a study cannot be opened: in a few words beside its row, and as the first sentence of a refusal. */
@@ -217,8 +219,8 @@ const byMessage: [test: RegExp, words: Refusal][] = [
     () => [
       L('deux zones semblables', 'two zones of the same kind'),
       L(
-        'Le fichier partage ces logements en deux zones que l’air traverse de la même façon. La méthode en fait une seule zone, et nous ne savons pas encore les réunir.',
-        'The file divides these flats into two zones that air crosses in the same way. The method makes one zone of them, and we cannot join them yet.'
+        'Le fichier partage ces logements en deux zones que l’air traverse de la même façon. La méthode en fait une seule zone, mais leurs hauteurs diffèrent et le texte ne dit pas comment les réunir.',
+        'The file divides these flats into two zones that air crosses in the same way. The method makes one zone of them, but their heights differ and the text does not say how to join them.'
       )
     ]
   ],

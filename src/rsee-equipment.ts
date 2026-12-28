@@ -38,7 +38,8 @@ export const wording = {
   AUXILIARY_STATUS: 'Status 0 of the auxiliary power of the heat pump is read as a certified value (Annexe III §8.23.3.6.1), although one nomenclature table gives 0 for the default (AMB-090).',
   SHARED_ELECTRIC_GENERATOR: 'The electric emitter has a generation which the file attaches to another building. An electric generator consumes what it supplies (Annexe III Eqs. 1065 to 1070), so the house gets one of its own, with the whole power of the shared one.',
   HEATERS_JOINED: 'Electric heaters with several generations, such as one for the bathrooms. They are calculated as one with the sum of the powers. The result differs only in hours when one of them is too weak (AMB-205).',
-  ZONES_SHARE_HEATERS: 'The electric heaters of both zones of the building have one generation. Each zone gets a part of its power by floor area, which counts only in hours when the heaters are too weak. When the file says that the generation is always connected, both zones have the same heating season (Annexe III Eqs. 839 and 840, AMB-206).',
+  MACHINES_OF_HOUSES: 'The file counts one tank with its machine for each house, in one generation for all of them. Each house gets its own, instead of a part of all by demand (AMB-234).',
+  ZONES_SHARE_HEATERS: 'The electric heaters of both zones of the building, or of all groups of a zone, have one generation. Each gets a part of its power by floor area, which counts only in hours when the heaters are too weak. When the file says that the generation is always connected, they have the same heating season (Annexe III Eqs. 839 and 840, AMB-206 and AMB-233).',
   SHARED_BOILER_READING: 'The file writes the efficiencies of the boilers on the lower heating value. They are divided by 1.11 (Annexe III Tableau 116). More than 100 % at part load shows that the boilers condense. The lowest water temperature in the file is not used, because the text fixes it (AMB-223).',
   HEATER_ORDER: 'The file gives the heat pumps and the boilers behind them the same order for the rooms. The method calls one after the other. The heat pumps come first, because the file names them as the main heater of the tank and the boilers as its backup (Annexe III Tableau 291, AMB-228).',
   SOLAR_PANEL_READING: 'The file gives the kind of cells, the status of the values and the space behind solar panels as codes. The kind of cells is read in the order of the text. The other two have the codes that the text gives for the panels of a water heater (AMB-225).',
@@ -50,7 +51,7 @@ export const wording = {
   // No Cep.
   PERMIT_DATE: 'The date of the building permit is missing, or before 2024. Cep needs the edition of the regulation. Pass permitDepositDate when the file holds none.',
   HEATING_SYSTEM: 'Heating or hot water other than one shared air/water heat pump on outdoor air, with at most one electric backup and one separate electric generator, or one gas condensing boiler in each home that also heats the water without a tank, or electric heaters or one reversible air-to-air machine in each home with heat pump water heaters, or gas condensing boilers outside the heated volume that heat a whole building and a tank for its hot water, or heat pumps on outdoor air that do so, alone, with electric backups, or with gas condensing boilers behind them outside the heated volume, or one wood stove in a house with electric heaters and a heat pump water heater.',
-  HEATING_EMITTERS: 'Emitters other than radiators on the heat pump or the boiler, with a heat pump also beside one electric wall emitter, or electric heaters that blow or radiate and together serve the whole floor. Or emitters whose values are missing or defaults, or radiators with presence detection. Or a wood stove without a thermostat, for more than 100 m², or with other shares than those of Annexe III page 533.',
+  HEATING_EMITTERS: 'Emitters other than radiators on the heat pump or the boiler, with a heat pump also beside one electric heater that blows or radiates, or electric heaters that blow or radiate and together serve the whole floor. Or emitters whose values are missing or contradict each other, or radiators with presence detection. Or a wood stove without a thermostat, for more than 100 m², or with other shares than those of Annexe III page 533.',
   HEATING_CIRCUIT: 'A heating circuit with branches between groups, or with missing or contradicting values. Or homes with their own radiators for unequal parts of the floor, on a variable flow with a minimum: the mean home does not follow that (AMB-208).',
   AIR_CONDITIONED: 'Air conditioning other than by indoor units without ducts, which are the same everywhere and share no room with a heater. Or units whose values are missing or defaults.',
   HEATING_PROGRAMME: 'A programme for heating or cooling, or a generation control which is not recognised.',
@@ -59,9 +60,10 @@ export const wording = {
   EXTRACTED_AIR_UNITS: 'A water heater on extracted air from a ventilation unit whose ducts differ in class or insulation. What the air loses on its way to the machine depends on both, and a mean does not follow it (AMB-189).',
   SHARED_BOILER_VALUES: 'Values of the shared gas boilers or heat pumps, of their pipes or of their hot-water loop which are missing or in a form which is not carried, or pipes that also serve another building.',
   TANK_CONTROL: 'Hot-water tank control or electric element with missing values, or a setpoint other than 55 °C.',
-  ZONES_SHARE_PLANT: 'A tank, a boiler or a heat pump serves both zones of the building. Its hours depend on the needs of both together (AMB-206). Only electric heaters are read for two zones, and gas boilers or heat pumps outside the heated volume with a tank for the whole building.',
+  ZONES_SHARE_PLANT: 'A tank, a boiler or a heat pump serves several zones or groups. Its hours depend on the needs of all together (AMB-206 and AMB-233). Only electric heaters are read for several, and gas boilers or heat pumps with a tank for all flats of the building.',
+  GROUPS_IN_TWO_ZONES: 'The building has two zones. importRseeGroups gives Cep only for a building with one zone (AMB-233). importRseeZones reads two zones of one group each.',
   HOT_WATER_NETWORK: 'A hot-water loop, or another network that several homes or groups share. It is read for DH, and for Cep only behind gas boilers or heat pumps for the whole building.',
-  ELECTRICITY_PRODUCTION: 'Solar panels that the project shares out among its buildings (Annexe III Eq. 2525), or those of a row of houses.',
+  ELECTRICITY_PRODUCTION: 'Solar panels that the project shares out among its buildings (Annexe III Eq. 2525), or those of a row of houses or of homes in several groups.',
   SOLAR_PANEL_VALUES: 'Solar panels with missing values, with values in a form which is not carried, with obstacles around them, or several sorts of panels behind one inverter.',
   SHARED_SERVICES: 'An escalator. Its electricity goes to every zone it serves (Annexe III §10.2). This library does not calculate it.',
   LIFT_VALUES: 'A lift with values which are missing or not recognised, or one for which the method has no numbers: in a house, or between two levels only (Annexe III §10.1).',
@@ -112,9 +114,17 @@ export function generationOf(records: Records, emitter: XmlNode | undefined, gen
 /** Classe_Variation_Spatiale_Chaud in the order of Annexe III Tableau 82. */
 export const spatialClasses = ['A', 'B1', 'B2', 'B3', 'C'] as const
 
+/** Without a measured value (status 2) a heater has the default of Tableau 87: 1.8 K when its regulation can stop all heat, and 2 K when it cannot (p. 518, codes p. 1667). */
+function defaultControlOf(records: Records, emitter: XmlNode, written: number | undefined) {
+  const place = records.number(emitter, 'Couple_Regulateur_Emetteur_Chaud'), shutoff = place === 0 ? 'NO_TOTAL_SHUTOFF' as const : place === 1 ? 'TOTAL_SHUTOFF' as const : undefined
+  // A written value that is not that default says something else.
+  return shutoff && (!written || written === (shutoff === 'TOTAL_SHUTOFF' ? 1.8 : 2)) ? { status: 'SOURCE_DEFAULT' as const, shutoff } : undefined
+}
+
 /** The variation in time by its status (Annexe III §8.1.3.1.6). The method adds 0.5 K to a justified value, and writes that of cooling as negative. */
 export function temporalControlOf(records: Records, emitter: XmlNode, side: 'Chaud' | 'Froid') {
   const status = statuses[records.number(emitter, 'Statut_Variation_Temporelle_' + side) ?? -1], written = records.number(emitter, side === 'Chaud' ? 'Delta_Temp_vt_ch' : 'Delta_Temp_vt_fr')
+  if (side === 'Chaud' && records.number(emitter, 'Statut_Variation_Temporelle_Chaud') === 2) return defaultControlOf(records, emitter, written)
   if (!status || written === undefined || (side === 'Chaud' && written < 0)) return undefined
   const kelvin = side === 'Chaud' ? written : -Math.abs(written)
   return status === 'CERTIFIED' ? { status, variationK: kelvin } : { status, measuredVariationK: kelvin }

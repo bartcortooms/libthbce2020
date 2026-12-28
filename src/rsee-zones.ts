@@ -47,7 +47,7 @@ function placesOf(input: XmlNode, building: XmlNode, zones: readonly XmlNode[], 
   const inside = machines.filter(item => records!.number(item, 'Pos_Gen') !== 0)
   return zones.map((zone, i) => {
     const others = generations.filter(item => !reachedBy(item)[i] && !both.includes(item) && (reachedBy(item).includes(true) || servesOther(item)))
-    const sharing: Sharing = { generations: new Set(both), part: areas[i]! / areas.reduce((sum, area) => sum + area, 0), generationId: id + '-shared-heating-generation', building, homes,
+    const sharing: Sharing = { generations: new Set(both), part: areas[i]! / areas.reduce((sum, area) => sum + area, 0), generationId: id + '-shared-heating-generation', building, members: zones.length, homes,
       more: machines.length > 0, inside, divisible: inside.every(item => !loose(item) && onlyHeatPump(records!, item)) }
     return { records: new Records(without(input, 'Generation_Collection', item => !others.includes(item)), without(building, 'Zone_Collection', item => item === zone), zone, whole[i]!.group),
       ...(both.length ? { sharing } : {}) }

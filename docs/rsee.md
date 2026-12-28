@@ -57,7 +57,7 @@ A group is a part of the building with its own temperatures. A zone can have sev
 
 - **The air is shared.** The zone has one indoor pressure, and air passes from group to group through a Hall ([collective housing](collective.md#where-the-engineering-assumptions-enter)). The file may mark one group as that Hall (`Groupe/Is_Hall` 1). The import then uses it and says so in the note `HALL_GROUP`, because the text means a circulation space and the mark on homes may be a mistake ([AMB-215](choices-envelope.md)). Without a mark the Hall has no volume.
 - **Occupants and airtightness are those of the zone.** The mean home is that of all groups together. A file is refused when the groups have different values of Q4Pa-surf, or when two of them are marked as the Hall.
-- **Each group has its own DH.** `importRseeGroups` reads each with its equipment, as if it were a building of its own. `simulateGroups` then runs them together, because they share their air ([the guide](collective.md#groups-that-share-their-air), [AMB-230](choices-equipment.md)). `importRseeSummer`, `importRseeEnergy` and `importRseeZones` give the envelope and the blocker `SEVERAL_GROUPS`. Cep is not read.
+- **Each group has its own DH.** `importRseeGroups` reads each with its equipment, as if it were a building of its own. `simulateGroups` then runs them together, because they share their air ([the guide](collective.md#groups-that-share-their-air), [AMB-230](choices-equipment.md)). `importRseeSummer`, `importRseeEnergy` and `importRseeZones` give the envelope and the blocker `SEVERAL_GROUPS`.
 
 ```js
 const { envelope, zones: [{ groups, options }] } = importRseeGroups(xml)
@@ -70,11 +70,24 @@ if (groups.every(group => group.declaration)) {
 
 Each group has the notes and blockers of `importRseeSummer`. When one has a blocker, none has a DH. The number of homes of a group is that of its hot-water taps. When they do not add up to the homes of the zone, all groups have the blocker `HOMES_OF_GROUPS`. Tanks of several groups are shared by floor area ([AMB-231](choices-equipment.md)), and the fan of a common extract unit by airflow. A machine among the heated rooms that serves another zone too is a blocker (`SHARED_GENERATION_ELSEWHERE`). With two zones, give the groups of one zone at a time to `simulateGroups`: two zones do not exchange air. `fileResults.groups` has the DH that the file prints for each group.
 
+- **Cep is that of the zone.** `energy` has the same groups with their real heating and hot water, with the notes and blockers of `importRseeEnergy`. Give those declarations to `simulateGroups` and ask for Cep ([AMB-233](choices-equipment.md)):
+
+```js
+const { envelope, zones: [{ energy, options }] } = importRseeGroups(xml)
+if (energy.every(group => group.declaration)) {
+  const climate = teachingClimate(siteOf(envelope.declaration))
+  const report = await simulateGroups(energy.map(group => compileDeclaration(group.declaration, climate)), { ...options, indicators: ['dh', 'cep'] })
+  report.cep.value // the zone
+}
+```
+
+Each group may have its own heaters and water heaters. Electric heaters may also be common, and so may the gas boilers or heat pumps that `importRseeZones` reads for two zones, with their pipes and loop. When the file counts one tank with its machine for each house, every house gets its own ([AMB-234](choices-equipment.md)). A plant that serves some groups and not all, or another common plant of houses, is a blocker (`ZONES_SHARE_PLANT`). So are solar panels (`ELECTRICITY_PRODUCTION`) and a second zone in the building (`GROUPS_IN_TWO_ZONES`). DH stays in all these cases when `groups` has it.
+
 ### Two zones of flats
 
 A building with flats that air crosses and flats that it does not is described as two zones. `importRsee` takes them. The declaration then has two `zones`, and Bbio adds the needs of both over the whole living area, because nothing in Th-B joins two zones ([AMB-197](choices-envelope.md)). `needsOutputs.zones` of the result has each zone apart. Each zone can have [several groups](#several-groups-in-one-zone). `bbio.sharedZoneBbio` is then a list with an entry for each such zone, and `bbio.initialHumidity` holds the groups of the other zone. `fileResults` has the Bbio and the ceiling of the whole building, and no loss coefficients, which the file prints for each zone.
 
-Two zones that air crosses in the same way are refused. One study cannot hold two DH, so `importRseeSummer` and `importRseeEnergy` give no declaration for two zones, with the blocker `TWO_ZONES`. `importRseeZones` reads each zone with its equipment, as if it were a building of its own. Its result has the `envelope` of the building, and in `zones` what `importRseeEnergy` gives for one building: the study for DH in `summer.declaration`, the study with the real installation in `declaration`, and the notes and blockers of that zone. `simulateZones` calculates them together ([AMB-206](choices-envelope.md)):
+Two zones that air crosses in the same way are one zone in the text. When they have the same height, they are read as [the groups of one zone](#several-groups-in-one-zone), with the note `ZONES_JOINED`. The results then differ a little from those of the file, which has two zones ([AMB-235](choices-envelope.md)). Otherwise they are refused. One study cannot hold two DH, so `importRseeSummer` and `importRseeEnergy` give no declaration for two zones, with the blocker `TWO_ZONES`. `importRseeZones` reads each zone with its equipment, as if it were a building of its own. Its result has the `envelope` of the building, and in `zones` what `importRseeEnergy` gives for one building: the study for DH in `summer.declaration`, the study with the real installation in `declaration`, and the notes and blockers of that zone. `simulateZones` calculates them together ([AMB-206](choices-envelope.md)):
 
 ```js
 const { envelope, zones } = importRseeZones(xml, { building: 0 })

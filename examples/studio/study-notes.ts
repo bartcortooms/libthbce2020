@@ -411,6 +411,10 @@ const lines: Record<string, ((study: OpenedStudy) => Line) | undefined> = {
     L('Générateurs des radiateurs électriques', 'Generators of the electric heaters'),
     L('un seul, avec la somme des puissances', 'one, with the sum of the powers')
   ],
+  MACHINES_OF_HOUSES: () => [
+    L('Une pompe à chaleur et un ballon par maison', 'One heat pump and tank for each house'),
+    L('comptés ensemble dans le fichier', 'counted together in the file')
+  ],
   ZONES_SHARE_HEATERS: () => [
     L('Radiateurs électriques communs aux deux zones', 'Electric heaters shared by both zones'),
     L('puissance partagée selon la surface', 'power shared by floor area')
@@ -511,6 +515,7 @@ const onlyCep = new Set<string>([
   'AUXILIARY_STATUS',
   'SHARED_ELECTRIC_GENERATOR',
   'HEATERS_JOINED',
+  'MACHINES_OF_HOUSES',
   'ZONES_SHARE_HEATERS',
   'SHARED_BOILER_READING',
   'HEATER_ORDER',
@@ -549,6 +554,13 @@ const why: Partial<Record<Code, () => Line>> = {
     L(
       'Un ballon, une chaudière ou une autre machine dans le volume chauffé sert aussi une autre zone. Ses pertes dépendent des deux, et nous calculons chaque zone à part.',
       'A tank, a boiler or another machine among the heated rooms also serves another zone. Its losses depend on both, and we calculate each zone by itself.'
+    )
+  ],
+  GROUPS_IN_TWO_ZONES: () => [
+    L('plusieurs groupes dans un bâtiment à deux zones', 'several groups in a building with two zones'),
+    L(
+      'Le bâtiment a deux zones, dont une en plusieurs groupes. Nous ne calculons la consommation de plusieurs groupes que dans une seule zone.',
+      'The building has two zones, and one of them has several groups. We only calculate the consumption of several groups in one zone.'
     )
   ],
   HOMES_OF_GROUPS: () => [

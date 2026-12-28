@@ -28,7 +28,7 @@ import { boilerForYear, boilerOf, type Boiler, type SummerBoiler } from './rsee-
 import { fansBeside, placed } from './rsee-fans.js'
 import { machineOf, onOutdoorAir, wallsOf } from './rsee-heat-pump.js'
 import { emittersBySort, sharingBy } from './rsee-shared-plant.js'
-import { heatersAndWaterOf, powerOf } from './rsee-heaters.js'
+import { convection, heatersAndWaterOf, powerOf } from './rsee-heaters.js'
 import { describedBoiler, sharedBoilerForYear, sharedBoilerOf, type SharedBoiler } from './rsee-shared-boiler.js'
 import { describedPump, sharedPumpForYear, sharedPumpOf, type SharedPump } from './rsee-shared-pump.js'
 import { hasStove, stoveAndWaterOf } from './rsee-stove.js'
@@ -118,7 +118,8 @@ function emittersOf({ records, mapped, blockers }: Reading, plant: Emitters, { i
   const all = records.list(records.group, 'Emetteur_Collection', 'Emetteur'), part = (items: readonly XmlNode[]) => items.reduce((sum, item) => sum + (records.number(item, 'Rat_s_ch') ?? 0), 0)
   // The radiators of all homes together serve the whole floor, but for the rooms of the electric emitters. Emitters of one kind add up by floor area (Eq. 797).
   const beside = plant.electric ? part(all.filter(item => !records.number(pipesOf(records, item), 'Type_2nd'))) / part(all) : 0
-  const water = emissionOf(records, plant.radiators, 1 - beside), electric = plant.electric && emissionOf(records, plant.electric.emitter, beside)
+  const typology = records.number(plant.electric?.emitter, 'Typologie_Emetteur_Chaud') as 1 | 2, convectionCategory = convection[typology]
+  const water = emissionOf(records, plant.radiators, 1 - beside), electric = plant.electric && convectionCategory && emissionOf(records, plant.electric.emitter, beside, 1, typology)
   const detection = ![plant.radiators, plant.electric?.emitter].every(item => records.off(item, 'detection_presence'))
   if (!water || detection || (plant.electric && !electric) || !wholeFloor(all.map(item => records.number(item, 'Rat_s_ch')))) return void blockers.add('HEATING_EMITTERS')
   mapped.add('RADIATORS')
@@ -128,7 +129,7 @@ function emittersOf({ records, mapped, blockers }: Reading, plant: Emitters, { i
   }
   mapped.add('ELECTRIC_EMITTER')
   return { kind: 'HYDRONIC_RADIATORS_AND_ELECTRIC_EMITTER', groupId, radiators: water.emission,
-    electric: { convectionCategory: 'WALL_RADIANT', ...electric.emission, servedAreaRatio: electric.share, source: file, emitterId: id + '-electric-emitter',
+    electric: { convectionCategory, ...electric.emission, servedAreaRatio: electric.share, source: file, emitterId: id + '-electric-emitter',
       generator: { kind: 'DIRECT_JOULE', service: 'HEATING', groupId, generatorId: id + '-electric-heater', generationId: id + '-electric-generation',
         nominalPower: plant.electric.power } } } as RadiatorsWithElectricEmitterInput
 }

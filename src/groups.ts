@@ -34,7 +34,7 @@ export interface GroupsReport extends Pick<Report, 'version' | 'climate'> {
   readonly cepNr?: BuildingMeasure<'kWhep/m²/year'>
 }
 
-const zoneOf = ({ building }: StudyDeclaration) => building.zones[0]!
+const zoneOf = ({ building }: Pick<StudyDeclaration, 'building'>) => building.zones[0]!
 const groupOf = (study: StudyDeclaration) => zoneOf(study).groups[0]!
 type SummerPlace = { readonly siteAltitude?: unknown, readonly floorAboveGround?: unknown, readonly windExposure?: unknown, readonly comfortProfile?: unknown }
 const summerOf = ({ installation }: StudyDeclaration) => (installation.house as { dh?: SummerPlace }).dh ?? {}
@@ -85,8 +85,8 @@ function homesOf(declared: readonly StudyDeclaration[], houses: GroupsOptions['h
 }
 
 const total = (values: readonly number[]) => values.reduce((sum, value) => sum + value, 0)
-/** The mean home of all groups together. The adults of the zone follow from it (Annexe III Eqs. 32 to 36). */
-const meanHomeArea = (declared: readonly StudyDeclaration[], homes: readonly number[]) =>
+/** @internal The mean home of all groups together. The adults of the zone follow from it (Annexe III Eqs. 32 to 36). */
+export const meanHomeArea = (declared: readonly Pick<StudyDeclaration, 'building'>[], homes: readonly number[]) =>
   total(declared.map((study, i) => zoneOf(study).dwellingInfo!.averageDwellingArea * homes[i]!)) / total(homes)
 
 type ResultOf<Year extends 'dh' | 'thc'> = Awaited<ReturnType<GroupOfZone[Year]>>
@@ -199,7 +199,7 @@ function seasonsTogether(besides: readonly (readonly number[])[]) {
 }
 
 /** Years of all groups: after so many the figures are enough for the hours too, and after so many it is an error. */
-const ROUNDS_FOR_HOURS = 8, ROUNDS = 20
+const ROUNDS_FOR_HOURS = 8, ROUNDS = 40
 /**
  * Groups on one boiler or heat pump (AMB-233). All run side by side, beside the last year of the others on the plant. When a year of all is like the one before it,
  * it was calculated beside the right hours, and is the result. If a group cannot be calculated, the reports say why.

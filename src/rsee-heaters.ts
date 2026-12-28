@@ -34,7 +34,7 @@ interface Plant { readonly emission: Emission, /** Of one home, W. */ readonly p
   /** Of heaters that also heat the other zone. */ readonly generationId?: string }
 
 /** The first two rows of Tableau 85 with heat: convectors and other heaters of air, and wall heaters that radiate. */
-const convection = { 1: 'AIR_HEATING', 2: 'WALL_RADIANT' } as const
+export const convection = { 1: 'AIR_HEATING', 2: 'WALL_RADIANT' } as const
 function kindOf(records: Records, emitter: XmlNode): (Kind & { readonly servedAreaRatio: number }) | undefined {
   const typology = records.number(emitter, 'Typologie_Emetteur_Chaud') as 1 | 2, convectionCategory = convection[typology]
   const read = convectionCategory && emissionOf(records, emitter, undefined, 1, typology)
