@@ -6,6 +6,7 @@ import { ClimateZone } from '../climate/types.js';
 import type { AirToAirReversibleGenerator } from '../generation/air-to-air-cooling.js';
 import { calculateAirToAirHeatPumpHour, prepareAirToAirHeatPump, type AirToAirHeatPumpGenerator } from '../generation/air-to-air-heat-pump.js';
 import type { DirectJouleGenerator } from '../generation/direct-joule.js';
+import { requireAreaOfUnits, sharesAsWritten, type AirUnitsAndHeatersByShareEmitterInput } from './air-units-by-share.js';
 import { partitionGroupEnergy } from '../../utils/energy-partition.js';
 import { celsius, kelvinDifference, wattHours, type WattHours } from '../../utils/units.js';
 import { NON_DUCTED_AIR_SERVED_AREA_SUM_RELATIVE_TOLERANCE, NON_DUCTED_AIR_SYSTEM_MAX_SERVED_AREA_M2, requireNonDuctedAirServedAreas, resolveDhSingleAirEmitter,
@@ -62,13 +63,13 @@ export interface AirUnitsWithBathroomHeatersEmitterInput {
   readonly outOfReachM2?: number;
   readonly heaters: { readonly bathrooms: AirUnitHeater; readonly outOfReach?: AirUnitHeater };
 }
-export type AirUnitsAndHeatersEmitterInput = AirUnitWithHeatersEmitterInput | AirUnitsWithBathroomHeatersEmitterInput;
+export type AirUnitsAndHeatersEmitterInput = AirUnitWithHeatersEmitterInput | AirUnitsWithBathroomHeatersEmitterInput | AirUnitsAndHeatersByShareEmitterInput;
 /** What the heating slot of a non-ducted air/air heat pump may emit through. */
 export type DhAirGroupEmitterInput = DhSingleAirEmitterInput | AirUnitsAndHeatersEmitterInput;
-/** What a reversible one may: units that serve their rooms alone (AMB-114). */
-export type ReversibleAirEmitterInput = DhSingleAirEmitterInput | AirUnitsWithBathroomHeatersEmitterInput;
+/** What a reversible one may: units that serve their rooms alone (AMB-114), or share them as a study says (AMB-303). */
+export type ReversibleAirEmitterInput = DhSingleAirEmitterInput | AirUnitsWithBathroomHeatersEmitterInput | AirUnitsAndHeatersByShareEmitterInput;
 export const isAirUnitWithHeaters = (emitter: { readonly kind: string } | undefined): emitter is AirUnitsAndHeatersEmitterInput =>
-  emitter?.kind === 'NON_DUCTED_AIR_UNIT_AND_ELECTRIC_HEATERS' || emitter?.kind === 'NON_DUCTED_AIR_UNITS_AND_BATHROOM_HEATERS';
+  emitter?.kind === 'NON_DUCTED_AIR_UNIT_AND_ELECTRIC_HEATERS' || emitter?.kind === 'NON_DUCTED_AIR_UNITS_AND_BATHROOM_HEATERS' || emitter?.kind === 'NON_DUCTED_AIR_UNITS_AND_HEATERS_BY_SHARE';
 
 /** @source ✅ Annexe III §8.2.3, page 531: the unit must cover at least 1.3 times the need of part A at the base temperature. */
 const UNIT_CAPACITY_OVER_PART_A = 1.3;
@@ -185,8 +186,7 @@ export const airUnitHeaters = (emitter: AirUnitsAndHeatersEmitterInput): readonl
  * weighted by Rat_eff. Each member keeps its own values.
  */
 export function resolveAirUnitWithHeaters(input: AirUnitsAndHeatersEmitterInput): { readonly equivalent: DhSingleJouleEmitter; readonly shares: AirUnitShares } {
-  const shares = input.kind === 'NON_DUCTED_AIR_UNITS_AND_BATHROOM_HEATERS' ? sharesOfUnitsAlone(input) : sharesOfOneUnit(input);
-  const servedAreasM2 = input.kind === 'NON_DUCTED_AIR_UNITS_AND_BATHROOM_HEATERS' ? input.servedAreasM2 : [total(input.storeys, 'partAM2')];
+  const shares = sharesOf(input), servedAreasM2 = 'servedAreasM2' in input ? input.servedAreasM2 : [total(input.storeys, 'partAM2')];
   // The areas are checked above. Here only the emission of the unit is read.
   const unit = resolveDhSingleAirEmitter({ ...input.unit, kind: 'SINGLE_NON_DUCTED_AIR', servedAreaRatio: 1, servedEnergyRatio: 1,
     complementaryEmitters: 'NONE', presenceDetection: 'NONE', localFans: 'NONE', backLoss: 'NONE', servedAreasM2 });
@@ -200,6 +200,23 @@ export function resolveAirUnitWithHeaters(input: AirUnitsAndHeatersEmitterInput)
 
 /** The rooms of a group that no unit serves. */
 export const areaWithoutUnits = ({ bathroomsM2, outOfReachM2 = 0 }: AirUnitsWithBathroomHeatersEmitterInput): number => bathroomsM2 + outOfReachM2;
+
+/** The same for any emitter of a reversible machine: the units cool the rest. */
+export function areaThatHeatersHaveAlone(emitter: DhAirGroupEmitterInput | { readonly kind: string } | undefined, groupAreaM2: number): number {
+  if (!isAirUnitWithHeaters(emitter)) return 0;
+  if (emitter.kind === 'NON_DUCTED_AIR_UNITS_AND_BATHROOM_HEATERS') return areaWithoutUnits(emitter);
+  return emitter.kind === 'NON_DUCTED_AIR_UNITS_AND_HEATERS_BY_SHARE' ? groupAreaM2 - emitter.servedAreasM2.reduce((sum, area) => sum + area, 0) : 0;
+}
+
+function sharesOf(input: AirUnitsAndHeatersEmitterInput): AirUnitShares {
+  if (input.kind === 'NON_DUCTED_AIR_UNITS_AND_BATHROOM_HEATERS') return sharesOfUnitsAlone(input);
+  if (input.kind === 'NON_DUCTED_AIR_UNIT_AND_ELECTRIC_HEATERS') return sharesOfOneUnit(input);
+  requireKeys(input, ['kind', 'groupId', 'unit', 'servedAreasM2', 'unitRooms', 'heaterRooms', 'heaters'], 'air units and electric heaters by their shares');
+  requireKeys(input.unit, ['spatialClass', 'ceilingBand', 'temporalControl'], 'air unit');
+  requireKeys(input.heaters, ['partB'], 'heaters beside air units');
+  if (!named(input.groupId)) throw new Error('Air units with electric heaters require their group.');
+  return sharesAsWritten(input);
+}
 
 function requireOwnGenerators(input: AirUnitsAndHeatersEmitterInput): void {
   const heaters = airUnitHeaters(input);
@@ -275,6 +292,11 @@ function requireUnitsAlone(emitter: AirUnitsWithBathroomHeatersEmitterInput, gro
 export function requireAirUnitWithHeaters(emitter: AirUnitsAndHeatersEmitterInput, generator: AirToAirHeatPumpGenerator | AirToAirReversibleGenerator,
   group: AirUnitGroup): void {
   if (emitter.kind === 'NON_DUCTED_AIR_UNITS_AND_BATHROOM_HEATERS') return requireUnitsAlone(emitter, group);
+  if (emitter.kind === 'NON_DUCTED_AIR_UNITS_AND_HEATERS_BY_SHARE') {
+    resolveAirUnitWithHeaters(emitter);
+    if (emitter.groupId !== group.id) throw new Error('The air units with electric heaters must name their actual group.');
+    return requireAreaOfUnits(emitter, group.area);
+  }
   if (generator.kind !== 'AIR_OUTDOOR_RECYCLED_AIR_HEATING') throw new Error(REVERSIBLE_UNIT);
   const { shares } = resolveAirUnitWithHeaters(emitter);
   const [issue] = airUnitRoomIssues(emitter.storeys, shares.reachesPartB, group.area);

@@ -26,6 +26,7 @@ import {
   emissionOf, file, generationOf, generationsOf, heatersOf, Lines, pipesOf, positive, programmeOf, roomsAtStart, tankControlOf, tanksOf, type HotWater, type Installed, type Names, type Reading, type RseeEnergyNote, type SummerStudy
 } from './rsee-equipment.js'
 import { airUnitsOf } from './rsee-air-units.js'
+import { heatsRoomsAndWater, oneMachineOf } from './rsee-one-machine.js'
 import { boilerForYear, boilerOf, type Boiler, type SummerBoiler } from './rsee-boiler.js'
 import { fansBeside, placed } from './rsee-fans.js'
 import { machineOf, onOutdoorAir, wallsOf } from './rsee-heat-pump.js'
@@ -400,6 +401,7 @@ interface SharedPlant { readonly boiler?: SharedBoiler, readonly pump?: SharedPu
 
 /** A home with air conditioning needs a machine that cools. A gas boiler that heats the water too has radiators. A wood stove has electric heaters beside it. Else hydraulic emitters go with the shared heat pump, and without any the heating is electric. */
 function installationOf(reading: Reading, names: Names, hotWater: HotWater, cooled: boolean, shared: SharedPlant | undefined) {
+  if (heatsRoomsAndWater(reading.records)) return oneMachineOf(reading, names, hotWater, cooled)
   if (cooled) return airUnitsOf(reading, names, hotWater)
   const { records, homes } = reading, emitters = records.list(records.group, 'Emetteur_Collection', 'Emetteur'), boiler = boilerOf(records, generationsOf(records), homes)
   if (boiler) return gasBoilerOf(reading, names, boiler)
