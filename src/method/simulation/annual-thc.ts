@@ -503,6 +503,8 @@ export interface ThCCoolingHourLedger {
   readonly undersizedHours: number;
   readonly shortUndersizing: boolean;
   readonly longUndersizing: boolean;
+  /** AMB-262, only with ducted indoor units: their fans, already inside the ventilation, and the cold that dries the air, inside `freshDemand`. */
+  readonly indoorUnits?: { readonly fanElectricity: WattHours; readonly dryingEnergy: WattHours };
 }
 export interface AirToAirHeatPumpPeriod {
   supplied: WattHours;
@@ -982,7 +984,7 @@ function withCooling<T extends ThCPeriodEnergy>(period: T, previous: Pick<Reside
 }
 /** REQ-089: the cooled group's hour as booked, read from either Th-C engine's `cooledGroup` result (slot or connected). */
 type CooledGroupHour = Pick<NonNullable<HourOf<typeof prepareResidentialSharedThCSequence>['cooledGroup']>,
-  'seasonType' | 'effectiveCooling' | 'relaunch' | 'emission' | 'freshDemand' | 'generation' | 'undersizing'>;
+  'seasonType' | 'effectiveCooling' | 'relaunch' | 'emission' | 'freshDemand' | 'generation' | 'undersizing' | 'indoorUnits'>;
 function coolingHourLedger(cooledGroup: CooledGroupHour): ThCCoolingHourLedger {
   return {
     seasonType: cooledGroup.seasonType, effectiveCoolingAuthorized: cooledGroup.effectiveCooling.authorized,
@@ -997,7 +999,8 @@ function coolingHourLedger(cooledGroup: CooledGroupHour): ThCCoolingHourLedger {
     outsideLimits: cooledGroup.generation.outsideLimits, loadingRatio: cooledGroup.generation.loadingRatio,
     upstreamAirC: cooledGroup.generation.upstreamAirC, downstreamAirC: cooledGroup.generation.downstreamAirC,
     fullLoadEer: cooledGroup.generation.fullLoadPerformance, undersizedHours: cooledGroup.undersizing.consecutiveHours,
-    shortUndersizing: cooledGroup.undersizing.shortThresholdExceeded, longUndersizing: cooledGroup.undersizing.longThresholdExceeded };
+    shortUndersizing: cooledGroup.undersizing.shortThresholdExceeded, longUndersizing: cooledGroup.undersizing.longThresholdExceeded,
+    ...(cooledGroup.indoorUnits === undefined ? {} : { indoorUnits: { ...cooledGroup.indoorUnits } }) };
 }
 /** What the result says of one sort of water heater, and of its tank at the end of the year. */
 const waterHeaterEcho = (heater: ThermodynamicWaterHeaterSystem | OtherWaterHeater, room20C: boolean) => ({ condenser: resolveThermodynamicWaterHeaterCondenser(heater),

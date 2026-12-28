@@ -168,7 +168,7 @@ interface AirToAirUnitIdentity {
    * neuf » (a ventilation-coupled unit with the Eq1292 source limit) is refused.
    */
   readonly technology: 'OUTDOOR_AIR_TO_RECYCLED_AIR' | 'EXTRACT_AIR_TO_SUPPLY_AIR';
-  /** ✅ §8.26.1: fans of non-ducted machines are inside Pabs; ducted units (Eq1443) are refused. */
+  /** ✅ §8.26.1: fans of non-ducted machines are inside Pabs. Ducted indoor units declare theirs in `indoorFans` (AMB-262). */
   readonly indoorUnits: 'NON_DUCTED' | 'DUCTED';
   readonly outdoorUnit: 'NON_DUCTED' | 'DUCTED';
   /** Rdim: identical machines (A 27004). */
@@ -218,8 +218,26 @@ export type ReversibleCoolingMode =
   | (ReversibleCoolingModeBase & AirToAirCoolingMeasuredMatrix)
   | (ReversibleCoolingModeBase & AirToAirCoolingConventionalMatrix);
 
+/**
+ * AMB-262: the local fans of all ducted indoor units together (§8.1.3.8, pp. 524–527), W at each speed. The fans follow the need
+ * by themselves. They stop without a need (Gest_VCV 3), or go on (Gest_VCV 2), at a very low speed if they have one.
+ */
+export interface IndoorUnitFans {
+  readonly control: 'STOPS_WITHOUT_NEED' | 'NEVER_STOPS';
+  readonly highSpeedW: number;
+  readonly middleSpeedW: number;
+  readonly lowSpeedW: number;
+  readonly veryLowSpeedW?: number;
+}
+/** AMB-261: another machine of the same generation, which differs from the first in size or performance. */
+export type OtherReversibleMachine = Pick<AirToAirReversibleGenerator, 'generatorId' | 'identicalMachines' | 'idleRatio' | 'heating' | 'cooling'>;
+
 /** ✅ Tableau 146 « 2 : Machine réversible air extérieur / air recyclé » (A 27176–27183). */
 export interface AirToAirReversibleGenerator extends AirToAirUnitIdentity {
+  /** Only with ducted indoor units, and then always. */
+  readonly indoorFans?: IndoorUnitFans;
+  /** AMB-261: machines that share each demand with this one, in proportion to their nominal power (« sans priorité »). */
+  readonly others?: readonly OtherReversibleMachine[];
   readonly kind: 'AIR_OUTDOOR_RECYCLED_AIR_REVERSIBLE';
   readonly service: 'HEATING_AND_COOLING';
   readonly category: 'REVERSIBLE';
@@ -291,6 +309,7 @@ const identityKeys = ['kind', 'generatorId', 'generationId', 'groupId', 'service
   'indoorUnits', 'outdoorUnit', 'identicalMachines', 'idleRatio'] as const;
 const coolingOnlyKeys = [...identityKeys, 'nominalCoolingPowerW', 'compressor', 'limits'] as const;
 const reversibleKeys = [...identityKeys, 'heating', 'cooling'] as const;
+const otherMachineKeys = ['generatorId', 'identicalMachines', 'idleRatio', 'heating', 'cooling'] as const;
 const heatingModeKeys = ['compressor', 'limits'] as const;
 const coolingModeKeys = ['nominalCoolingPowerW', 'compressor', 'limits'] as const;
 const measuredCoolingKeys = ['outdoorAirTemperaturesC', 'indoorAirTemperaturesC', 'eer', 'absorbedPowerW', 'performanceStatus'] as const;
@@ -390,9 +409,9 @@ function identityScope(product: Record<string, unknown>): Refusal | undefined {
       'Only outdoor air / recycled indoor air (Sys_Thermo_Fr = 2, Sys_Thermo_Rev = 2) is admitted; extract-air / supply-air units (3) are outside this slice.');
   }
   for (const key of ['indoorUnits', 'outdoorUnit'] as const) {
-    if (product[key] !== 'NON_DUCTED') {
+    if (product[key] !== 'NON_DUCTED' && !(key === 'indoorUnits' && product.indoorFans !== undefined)) {
       return refuse(`.${key}`, product[key] === undefined ? 'MISSING_INPUT' : 'UNSUPPORTED_SCOPE',
-        'Only non-ducted units are admitted; ducted fan power (Eq1443) is not modelled.');
+        'Only non-ducted units are admitted, but for the ducted indoor units of a reversible machine that declares indoorFans. Ducted fan power outdoors (Eq1443) is not modelled.');
     }
   }
   if (product.identicalMachines !== undefined &&
@@ -400,6 +419,50 @@ function identityScope(product: Record<string, unknown>): Refusal | undefined {
     return refuse('.identicalMachines', 'INVALID_DECLARATION', 'Rdim must be a positive safe integer.');
   }
   return undefined;
+}
+
+/** AMB-262: the fans of ducted indoor units. */
+function indoorFanIssue({ indoorFans: fans, indoorUnits }: Record<string, unknown>): Refusal | undefined {
+  if (fans === undefined) return undefined;
+  if (indoorUnits !== 'DUCTED') return refuse('.indoorUnits', 'INVALID_DECLARATION', 'indoorFans belong to DUCTED indoor units. The fans of other units are inside the power of the machine.');
+  if (!isRecord(fans)) return missingObject('.indoorFans', fans);
+  const stray = Object.keys(fans).find(key => !['control', 'highSpeedW', 'middleSpeedW', 'lowSpeedW', 'veryLowSpeedW'].includes(key));
+  if (stray !== undefined) return refuse(`.indoorFans.${stray}`, 'INVALID_DECLARATION', 'undeclared key; nothing installed is ignored.');
+  if (fans.control !== 'STOPS_WITHOUT_NEED' && fans.control !== 'NEVER_STOPS') {
+    return refuse('.indoorFans.control', fans.control === undefined ? 'MISSING_INPUT' : 'INVALID_DECLARATION', 'Declare STOPS_WITHOUT_NEED (Gest_VCV 3) or NEVER_STOPS (Gest_VCV 2).');
+  }
+  if (fans.veryLowSpeedW !== undefined && fans.control !== 'NEVER_STOPS') {
+    return refuse('.indoorFans.veryLowSpeedW', 'INVALID_DECLARATION', 'Only fans that never stop have a very low speed without a need (Eq. 812).');
+  }
+  for (const key of ['highSpeedW', 'middleSpeedW', 'lowSpeedW', 'veryLowSpeedW'] as const) {
+    const power = fans[key];
+    if (power === undefined && key === 'veryLowSpeedW') continue;
+    if (typeof power !== 'number' || !Number.isFinite(power) || power < 0) {
+      return refuse(`.indoorFans.${key}`, power === undefined ? 'MISSING_INPUT' : 'INVALID_DECLARATION', 'Declare the electric power of the fans at this speed, in W.');
+    }
+  }
+  return undefined;
+}
+
+/** AMB-261: another machine as a whole declaration, with what it shares with the first. */
+export const otherMachine = ({ others: _others, indoorFans: _fans, ...first }: AirToAirReversibleGenerator, other: OtherReversibleMachine): AirToAirReversibleGenerator =>
+  ({ ...first, indoorUnits: 'NON_DUCTED', ...other });
+
+/** AMB-261: every other machine passes the admission of the first, at its own path. */
+function otherMachineIssues(product: AirToAirReversibleGenerator): readonly Refusal[] {
+  if (product.others === undefined) return [];
+  if (!Array.isArray(product.others) || product.others.length === 0) return [refuse('.others', 'INVALID_DECLARATION', 'Declare at least one other machine, or leave this out.')];
+  const seen = new Set<unknown>([product.generatorId]);
+  return product.others.flatMap((other: unknown, index) => {
+    const path = `.others[${index}]`;
+    if (!isRecord(other)) return [missingObject(path, other)];
+    const stray = Object.keys(other).filter(key => !(otherMachineKeys as readonly string[]).includes(key));
+    if (stray.length > 0) return stray.map(key => refuse(`${path}.${key}`, 'INVALID_DECLARATION', 'undeclared key; the first machine declares what all of them share.'));
+    if (seen.has(other.generatorId)) return [refuse(`${path}.generatorId`, 'INVALID_DECLARATION', 'Each machine requires its own generatorId.')];
+    seen.add(other.generatorId);
+    return assessAirToAirCoolingDeclaration(otherMachine(product, other as unknown as OtherReversibleMachine))
+      .map(issue => refuse(path + issue.inputPath, issue.kind, issue.message));
+  });
 }
 
 /** Fonc_compr and Typo_emetteur of one mode's compressor (air systems, Table 216 row 4). */
@@ -430,7 +493,7 @@ function structuralIssues(value: unknown): readonly Refusal[] {
   const reversible = product.kind === 'AIR_OUTDOOR_RECYCLED_AIR_REVERSIBLE';
   const collected: Issues[] = [];
   if (reversible) {
-    const allowed = new Set<string>(reversibleKeys);
+    const allowed = new Set<string>([...reversibleKeys, 'indoorFans', 'others']);
     collected.push({ stray: Object.keys(product).filter(key => !allowed.has(key)).map(key => refuse(`.${key}`,
       'INVALID_DECLARATION', 'undeclared key; a reversible machine declares its modes under heating and cooling.')),
     other: reversibleKeys.filter(key => product[key] === undefined)
@@ -465,7 +528,7 @@ function structuralIssues(value: unknown): readonly Refusal[] {
         'The mono-service kind is Id_FouGen_Mod = 2 (Tableau 145); a reversible machine (Sys_Thermo_Rev = 2) is declared as AIR_OUTDOOR_RECYCLED_AIR_REVERSIBLE.')];
     }
   }
-  const scope = identityScope(product);
+  const scope = identityScope(product) ?? indoorFanIssue(product);
   if (scope) return [scope];
   if (reversible) {
     const heating = isRecord(product.heating) ? product.heating : undefined;
@@ -501,7 +564,7 @@ export function assessAirToAirCoolingDeclaration(value: unknown): readonly AirTo
   if (structural.length > 0) return structural;
   try {
     prepareAdmitted(value as AirToAirCoolingDeclaration);
-    return [];
+    return 'others' in (value as object) ? otherMachineIssues(value as AirToAirReversibleGenerator) : [];
   } catch (error) {
     return [valueRefusal(error)];
   }
