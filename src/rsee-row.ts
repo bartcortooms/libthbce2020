@@ -13,14 +13,14 @@ const ofNoFan = ({ children }: XmlNode) => {
   return powers.length > 0 && powers.every(({ text }) => Number(text) === 0) ? /^Q_v_recirc_/i : undefined
 }
 
-function written(node: XmlNode, besides?: string): string {
+function written(node: XmlNode, besides: readonly string[]): string {
   if (!node.children.length) return '<' + node.name + '>' + node.text.trim()
   const idle = ofNoFan(node)
-  return '<' + node.name + '>' + node.children.filter(({ name }) => !own.has(name) && name !== besides && !idle?.test(name)).map(item => written(item, besides)).join('')
+  return '<' + node.name + '>' + node.children.filter(({ name }) => !own.has(name) && !besides.includes(name) && !idle?.test(name)).map(item => written(item, besides)).join('')
 }
 
-/** Whether the records say the same of every home. `besides` names a link that the caller follows itself. */
-export const alike = (records: readonly XmlNode[], besides?: string) => records.every(record => written(record, besides) === written(records[0]!, besides))
+/** Whether the records say the same of every home. `besides` names what the caller compares or adds up itself. */
+export const alike = (records: readonly XmlNode[], ...besides: readonly string[]) => records.every(record => written(record, besides) === written(records[0]!, besides))
 
 /** Whether the parts of the floor make up the whole. Some files round each part at the fourth digit, so many parts can miss it by more. */
 export const wholeFloor = (shares: readonly (number | undefined)[]) =>
