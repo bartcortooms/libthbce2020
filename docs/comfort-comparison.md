@@ -70,6 +70,11 @@ A profile is `published`, `closest`, or `hypotheses:` with one or more words and
 | Cep | `roof-by-slope` | `ROOF_BY_SLOPE` | No |
 | Cep | `hot-water-time-per-machine` | `HOT_WATER_TIME_PER_MACHINE` | Yes |
 | Cep | `car-park-detection` | `CAR_PARK_DETECTED_ALL_DAY` | Yes |
+| Cep | `heat-pump-in-frost` | `SMALL_HEAT_PUMP_IN_FROST` | Yes |
+| Cep | `no-gas-default-loss` | `GAS_HEATER_WITHOUT_DEFAULT_LOSS` | Yes |
+| Cep | `season-at-once` | `EQUIPMENT_FOLLOWS_AT_ONCE` | Yes |
+| Cep | `inverter-points` | `INVERTER_CURVE_POINTS` | Yes |
+| Cep | `panel-sky` | `PANEL_TILT_AS_RADIANS` | Yes |
 <!-- end -->
 
 `closest` takes the rules that [official results seem to follow](official-results.md), as this version knows them. The [Atelier](rsee.md) shows it for a study.
@@ -92,12 +97,17 @@ Every rule below is our own hypothesis. A rule changes nothing in a building wit
 | `EXTRACT_AIR_DENSITY` | The extracted volume is converted with the temperature factor of equation 132 alone, for dry air referenced to 19 °C. | The density of the extracted air also depends on its humidity. §5.6, equations 131–133 and 154–157 | Fixed single-flow extraction |
 | `TANK_ROOM_20C` | The room around the tank is at 20 °C for the heat that the tank loses (equation 1770). | The room is at 20 °C in the heating season and at 26 °C in the cooling season, otherwise at 23 °C. Equipment that heats water only has no season, so 23 °C (AMB-062). §8.17.3.5.8 | A separate heat-pump water heater on outdoor air |
 | `AIR_BETWEEN_STOREYS` | Air can move between the storeys of a home from 3 m of zone height, so the leaks of the walls stand at a quarter and three quarters of the zone height, counted up to 15 m, and the leak of the roof at its top. Air inlets keep one height of at most 2.76 m. | In homes no air moves between storeys. The heights are counted within the lowest 3 m of the zone. §5.6.3.1.4, equation 138, and §5.6.3.3.1 | Heated zones of 3 m or more |
-| `ROOF_BY_SLOPE` | The pressure on the roof follows its slope: the mean slope of all roof surfaces of the zone, by area. It changes from 10° above the horizontal, and again from 30°. | Every roof counts as a flat one, whatever its slope. §5.6.3.1.3, table 23 and the note under it | Homes that air crosses under a roof with a mean slope of 10° or more |
+| `ROOF_BY_SLOPE` | The pressure on the roof follows its slope: the mean slope of all roof surfaces of the zone, by area. It changes above 10° from the horizontal, and again from 30°. | Every roof counts as a flat one, whatever its slope. §5.6.3.1.3, table 23 and the note under it | Homes that air crosses under a roof with a mean slope above 10° |
 | `HOT_WATER_TIME_PER_MACHINE` | With several equal heat pumps on a tank, the time they take for hot water is multiplied by their number before the rest of the hour goes to the heating. Two machines that are busy for half an hour leave no time. | The heating gets the rest of the hour of each machine. §8.23.3, equation 1293 | Several equal heat pumps that heat the rooms and one tank |
 | `CAR_PARK_DETECTED_ALL_DAY` | Presence detection controls the light of a car park at every hour, as soon as hours are given for it. | It does so in the given hours only. In the others the light burns at full power. §10.4.3, equations 2351 to 2353 | Car parks with presence detection for a part of the day or of the week |
 | `WINDOWS_AT_SETPOINT` | The indoor temperatures at which windows open and shut stay those of the cooling setpoint, also after hot days. | They rise with the comfort limit, by what it is above the cooling setpoint. §5.13.3.1, equations 242 and 243, and §13.5.3.4, equation 2546 | Windows that open |
 | `WINDOWS_FOLLOW_NIGHT` | People at home also open and shut windows by the indoor temperature at night, by the same figure as in the day. | The figure holds in the hours 8 to 22. The library then keeps the last position until the morning (AMB-042). §5.13.3.1, figure 62 | Windows that open |
 | `FANS_AT_SETPOINT` | The temperatures at which a ceiling fan starts, speeds up and stops stay those of the cooling setpoint, also after hot days. | They rise with the comfort limit, by what it is above the cooling setpoint. §8.32.3.2.4, equations 1646 and 1647 | Ceiling fans worked by hand or by a thermostat |
+| `SMALL_HEAT_PUMP_IN_FROST` | At −7 °C a machine below 100 kW has 0.60 of its COP at 7 °C, as the table gives for larger ones. | It has 0.50 of it. §8.23.3.3.1.3, table 151 | Heat pumps on outdoor air that heat with water, without measured values |
+| `GAS_HEATER_WITHOUT_DEFAULT_LOSS` | The default loss at rest is zero. | It is 1.5 % of the nominal power. §8.20.3.3, equation 1123 and table 127 | Gas water heaters without a declared loss at rest |
+| `EQUIPMENT_FOLLOWS_AT_ONCE` | The equipment follows the season of the group in the hour in which it changes. | It follows at the start of the next day. §8.4.3, equations 839 to 841 | All homes |
+| `INVERTER_CURVE_POINTS` | The efficiency is read at the loads that the text lists for a measured curve (5, 10, 25, 50, 75 and 100 %), with straight lines between them. That gives less between 10 and 25 % of load. | It rises in a straight line to 90 % at a load of 20 %, and stays there. §12.4.3, case 1 | Solar panels behind an inverter with default values |
+| `PANEL_TILT_AS_RADIANS` | The number of degrees of the tilt is taken as radians in both cosines. At 30° the panels then send less heat to the sky, so they are warmer and give less. | The factor for the sky is half of one plus the cosine of the tilt in degrees, for the panel and for the test at 30°. §12.3.3.1, equations 2369 and 2370 | Solar panels |
 <!-- end -->
 
 The two rules for windows can lower or raise DH. Windows open earlier on hot days, but they also shut at night once the room is cool, where the published calculation leaves them open after a hot evening.

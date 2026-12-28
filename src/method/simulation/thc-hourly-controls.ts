@@ -49,12 +49,14 @@ export interface SharedGenerationSeason {
   /** Receives the own heating season of this one. A day is there before the last hour of the day before it, because its season is decided at 9 h (AMB-207). */
   readonly own: boolean[];
 }
+/** Our own hypothesis, for a comparison only: the equipment follows its group in the hour in which the season changes, as in the Bbio. */
+export type EquipmentFollowsAtOnce = 'OWN_HYPOTHESIS:EQUIPMENT_FOLLOWS_AT_ONCE';
 export class ResidentialThCSeason extends SeasonAuthorizationThB {
   private readonly history: ThCCompletedSeasonHour[] = [];
   private readonly effectiveByUtcDay: boolean[] = [];
   private readonly effectiveCoolingByUtcDay: boolean[] = [];
   private readonly cooling: ThCGroupCooling;
-  constructor(areaM2: number, history: readonly ThCCompletedSeasonHour[], endHour: number, cooling: ThCGroupCooling, outdoorC: readonly number[], private readonly shared?: SharedGenerationSeason) {
+  constructor(areaM2: number, history: readonly ThCCompletedSeasonHour[], endHour: number, cooling: ThCGroupCooling, outdoorC: readonly number[], private readonly shared?: SharedGenerationSeason, private readonly hypothesis?: EquipmentFollowsAtOnce) {
     super({ areaM2, runningMeanC: runningMeanByDay(outdoorC, 0), nbHOccRef: referenceWeekOccupiedHours(UsageType.SINGLE_FAMILY_HOUSE),
       heatingSetpointC: RESIDENTIAL_SETPOINTS.heating.comfort, coolingSetpointC: RESIDENTIAL_SETPOINTS.cooling.comfort });
     if (cooling !== 'UNCOOLED' && cooling !== 'COOLED') throw new Error('Th-C season requires an explicit UNCOOLED or COOLED group (i_clim).');
@@ -66,11 +68,13 @@ export class ResidentialThCSeason extends SeasonAuthorizationThB {
   /** ✅ §4.6.3.2 (A 3053): i_clim = 0 gives Aut_fr,pro = 0 all year; i_clim = 1 runs Eqs87–90. */
   protected override usesCoolingSeason() { return this.cooling === 'COOLED'; }
   protected override getHourSetpoints(iteration: number) { return residentialThCScenario(iteration); }
+  private changesNow(iteration: number): boolean { return iteration % 24 === 0 || this.hypothesis !== undefined; }
   /** §8.4 Eqs839–841 under admitted uniform connections, evaluated at UTC daystart, so on the own season of the day before (AMB-207). A generation of two zones adds the season of the other (AMB-206). */
   effectiveForNextHour(): { utcDay: number; authorized: boolean } {
     const iteration = this.history.length;
     const dayIndex = Math.floor(iteration / 24);
-    const authorized = iteration % 24 === 0 ? this.getAuthorization().heatingAuthorized || this.shared?.others(dayIndex) === true : this.effectiveByUtcDay[dayIndex];
+    // Under the hypothesis the own season counts at once. That of another zone still arrives at the start of a day.
+    const authorized = this.changesNow(iteration) ? this.getAuthorization().heatingAuthorized || this.shared?.others(dayIndex) === true : this.effectiveByUtcDay[dayIndex];
     if (typeof authorized !== 'boolean') throw new Error('Th-C effective-season daily history is incomplete.');
     return { utcDay: dayIndex + 1, authorized };
   }
@@ -83,11 +87,12 @@ export class ResidentialThCSeason extends SeasonAuthorizationThB {
     if (this.cooling !== 'COOLED') throw new Error('Th-C effective cooling season exists only for a cooled group (i_clim = 1).');
     const iteration = this.history.length;
     const dayIndex = Math.floor(iteration / 24);
-    const authorized = iteration % 24 === 0 ? this.getAuthorization().coolingAuthorized : this.effectiveCoolingByUtcDay[dayIndex];
+    const authorized = this.changesNow(iteration) ? this.getAuthorization().coolingAuthorized : this.effectiveCoolingByUtcDay[dayIndex];
     if (typeof authorized !== 'boolean') throw new Error('Th-C effective cooling-season daily history is incomplete.');
     return { utcDay: dayIndex + 1, authorized };
   }
   protected override springRestartFirstTestDay(ownStopDay: number): number | undefined {
+    if (this.hypothesis !== undefined && this.shared?.others(ownStopDay - 1) !== true) return super.springRestartFirstTestDay(ownStopDay);
     // AMB-054/REQ-060: first complete legal09h-to09h window AFTER actual effective stop.
     for (let index = ownStopDay; index < this.effectiveByUtcDay.length; index++) {
       if (!this.effectiveByUtcDay[index]) return index + 2;
