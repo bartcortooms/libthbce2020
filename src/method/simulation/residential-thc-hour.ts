@@ -1410,7 +1410,7 @@ function prepareDirectResidentialThCSequence(input: DirectFamilyThCConfiguration
   if ((state.cooling?.indoorFanHeat !== undefined) !== (indoorFans !== undefined && state.endHour > 0)) {
     throw new Error('A Th-C checkpoint after the start of the year carries the heat of the indoor fans exactly when they are installed.');
   }
-  const integrator = new ModuleIntegrator(building, input.weather.data, undefined, CalculationMode.TH_C, undefined, undefined, adultsOfZonePerM2);
+  const integrator = new ModuleIntegrator(building, input.weather.data, undefined, CalculationMode.TH_C, undefined, undefined, adultsOfZonePerM2, input.comparisonProfile);
   const automaticShutters = building.envelope.windows.some(bay => bay.gpmControl === 'auto');
   if (state.endHour > 0 && state.shutterBranches !== undefined) integrator.restoreAutomaticShutterBranches(state.endHour, state.shutterBranches);
   const ecsDemand = prepareDhMiEcsDemand(input.ecsEmitter);

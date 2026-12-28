@@ -8,6 +8,7 @@ import { digits, names } from './figures.ts'
 import { signature } from './options.ts'
 import { otherRules } from './rules.ts'
 import { request } from './worker.ts'
+import { assumedShutterLimits } from '../../dist/method/core/solar/assumed-shutter-limits.js'
 import { UsageType } from '../../dist/method/core/building/types.js'
 import type { CarPark } from '../../dist/method/core/car-park.js'
 import type { BioclimaticDeclaration, StudyDeclaration } from '../../dist/index.js'
@@ -104,6 +105,21 @@ const blindKeepsU = ({ envelope: { windows } }: Building) =>
       'An automatic Venetian blind that is down keeps no heat in. In the text it insulates the window a little.'
     )
   )
+/** The two limits of automatic shutters that the file does not have. */
+const shutterLimits = ({ envelope: { windows } }: Building) =>
+  windows
+    .filter(({ gpmAutoController }) => gpmAutoController?.temperaturesAssumed)
+    .slice(0, 1)
+    .map(({ gpmAutoController: assumed }) => {
+      const pair = (joint: string, { tophLimHighC, tophLimLowC }: { tophLimHighC?: number; tophLimLowC?: number }) =>
+          `${tophLimHighC}\u00a0°C${joint}${tophLimLowC}\u00a0°C`,
+        words = (joint: string) => [pair(joint, assumedShutterLimits), pair(joint, assumed!)]
+      const [ours, text] = words(L(' et ', ' and '))
+      return L(
+        `Les limites des volets automatiques, que le fichier ne donne pas, sont supposées à ${ours}, sur la température de deux heures avant. Entre les deux, le logement compte comme chaud tant qu’il se rafraîchit. Le calcul selon le texte suppose ${text}, et l’état change seulement quand une limite est franchie.`,
+        `The limits of the automatic shutters, which the file does not give, are assumed at ${ours}, on the temperature of two hours before. Between the two the home counts as warm while it cools down. The calculation by the text assumes ${text}, and the state only changes when a limit is crossed.`
+      )
+    })
 const isAutomaticBlind = ({ pmType, gpmControl }: Building['envelope']['windows'][number]) =>
   pmType === 'store_venitien' && gpmControl === 'auto'
 /** What the file says of windows that the text leaves out, in all three figures. */
@@ -147,6 +163,7 @@ const rulesOfCep = (study: Ruled, zones: Zones) => [
   ),
   ...betweenStoreys(zones),
   ...openings(zones),
+  ...shutterLimits(study.building),
   ...rule(
     hasLoop(study),
     L(
@@ -241,6 +258,7 @@ export function rulesFor(fig: Figure, study: Ruled): readonly string[] {
         )
       ),
       ...blindKeepsU(study.building),
+      ...shutterLimits(study.building),
       // The study is of homes, and each has its first day of cooling in the Bbio.
       L(
         'La saison de refroidissement commence à 50 °C·h de chaleur en trop sur quatre semaines. Dans le texte, 40 °C·h suffisent.',
@@ -268,6 +286,7 @@ export function rulesFor(fig: Figure, study: Ruled): readonly string[] {
         'For the shutters the day ends at 22:00, or at 23:00 in summer. In the text it ends at midnight.'
       )
     ),
+    ...shutterLimits(study.building),
     ...blindKeepsU(study.building),
     ...rule(
       envelope.windows.some(isAutomaticBlind),

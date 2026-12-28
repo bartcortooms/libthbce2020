@@ -305,7 +305,14 @@ describe('reading an RE2020 study file', () => {
     expect(importRsee(syntheticRsee(), { automaticProtection: { ...settings, vventlimAutoMs: 12 } }).declaration.building.envelope.windows[1].gpmAutoController)
       .toEqual(settings)
 
-    for (const wrong of [{ ...settings, eclimAutoLux: -1 }, { ...settings, tophLimHighC: 22 }, { ...settings, tophLimLowC: undefined }, { ...settings, vventlimAutoMs: -2 }]) {
+    // Temperatures that are assumed keep that mark (AMB-267), and those of a file never get it.
+    const assumed = { ...settings, temperaturesAssumed: true }, marked = importRsee(syntheticRsee(), { automaticProtection: assumed })
+    expect(marked.declaration.building.envelope.windows[1].gpmAutoController).toEqual(assumed)
+    expect(marked.report.approximated.find(note => note.code === 'AUTOMATIC_SETTINGS_SUPPLIED').message).toMatch(/takes 25 °C and 24 °C instead/)
+    expect(importRsee(own('<Eclim_Auto>30000</Eclim_Auto><Temp_Op_Limh_Auto>26</Temp_Op_Limh_Auto><Temp_Op_Limb_Auto>24</Temp_Op_Limb_Auto>'),
+      { automaticProtection: assumed }).declaration.building.envelope.windows[1].gpmAutoController).not.toHaveProperty('temperaturesAssumed')
+
+    for (const wrong of [{ ...settings, temperaturesAssumed: false }, { ...settings, eclimAutoLux: -1 }, { ...settings, tophLimHighC: 22 }, { ...settings, tophLimLowC: undefined }, { ...settings, vventlimAutoMs: -2 }]) {
       expect(() => importRsee(syntheticRsee(), { automaticProtection: wrong })).toThrow(RangeError)
     }
   })

@@ -89,6 +89,20 @@ describe('windows that open towards an unheated space', () => {
     }
   }, 180000)
 
+  it('leave the hours of DH their windows, and count in the air of the group', async () => {
+    const saved = electric(), { id } = saved.building.envelope.windows.find(({ aouvMaxFraction }) => aouvMaxFraction > 0)
+    const run = async (declared, hours) => simulate(withComfortProfile(compileDeclaration(declared, climate), toBuffer), { indicators: ['dh'], hours })
+    const [whole, half, alone] = [await run(saved, 'all'), await run(halved(saved, id), 'all'), await run(halved(saved, id))]
+    expect(half.dh.value).toBe(alone.dh.value)
+    const glazed = half.hours.comfort[0].bays.map(({ bayId }) => bayId)
+    expect(glazed).toContain(id)
+    expect(glazed).not.toContain(id + '-buffer')
+    // The two halves open as the one window does.
+    const area = ({ hours }) => Math.max(...hours.comfort.map(({ openingAreaM2 }) => openingAreaM2 ?? 0))
+    expect(area(whole)).toBeGreaterThan(0)
+    expect(area(half)).toBeCloseTo(area(whole), 9)
+  }, 120000)
+
   it('are divided among the homes of a building, as its other windows are', async () => {
     const saved = flatsOf(electric(), 4), { id } = saved.building.envelope.windows.find(({ aouvMaxFraction }) => aouvMaxFraction > 0)
     expect(await figure(halved(saved, id), 'dh', toBuffer)).toBeCloseTo(await figure(saved, 'dh', 'published'), 6)

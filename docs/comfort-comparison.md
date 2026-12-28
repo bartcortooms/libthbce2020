@@ -54,6 +54,7 @@ A profile is `published`, `closest`, or `hypotheses:` with one or more words and
 | Bbio | `air-between-storeys` | `AIR_BETWEEN_STOREYS` | Yes |
 | Bbio | `roof-by-slope` | `ROOF_BY_SLOPE` | Yes |
 | Bbio | `blind-u-value` | `BLIND_KEEPS_U_VALUE` | Yes |
+| Bbio | `shutter-limits` | `ASSUMED_SHUTTER_LIMITS` | Yes |
 | Bbio | `cooling-start` | `COOLING_START_THRESHOLD` | Yes |
 | Bbio | `opening-height` | `HOUSE_HEIGHT_AS_ENTERED` | Yes |
 | Bbio | `buffer-windows` | `WINDOWS_TO_UNHEATED_SPACES` | Yes |
@@ -67,6 +68,7 @@ A profile is `published`, `closest`, or `hypotheses:` with one or more words and
 | DH | `roof-by-slope` | `ROOF_BY_SLOPE` | No |
 | DH | `blind-u-value` | `BLIND_KEEPS_U_VALUE` | Yes |
 | DH | `blind-as-in-bbio` | `BLIND_AS_IN_BBIO` | Yes |
+| DH | `shutter-limits` | `ASSUMED_SHUTTER_LIMITS` | Yes |
 | DH | `windows` | `WINDOWS_AT_SETPOINT`, `WINDOWS_FOLLOW_NIGHT` | Yes |
 | DH | `opening-height` | `HOUSE_HEIGHT_AS_ENTERED` | Yes |
 | DH | `buffer-windows` | `WINDOWS_TO_UNHEATED_SPACES` | Yes |
@@ -76,6 +78,7 @@ A profile is `published`, `closest`, or `hypotheses:` with one or more words and
 | Cep | `tank-room` | `TANK_ROOM_20C` | Yes |
 | Cep | `air-between-storeys` | `AIR_BETWEEN_STOREYS` | Yes |
 | Cep | `roof-by-slope` | `ROOF_BY_SLOPE` | No |
+| Cep | `shutter-limits` | `ASSUMED_SHUTTER_LIMITS` | Yes |
 | Cep | `hot-water-time-per-machine` | `HOT_WATER_TIME_PER_MACHINE` | Yes |
 | Cep | `car-park-detection` | `CAR_PARK_DETECTED_ALL_DAY` | Yes |
 | Cep | `opening-height` | `HOUSE_HEIGHT_AS_ENTERED` | Yes |
@@ -110,6 +113,7 @@ Every rule below is our own hypothesis. A rule changes nothing in a building wit
 | `ROOF_BY_SLOPE` | The pressure on the roof follows its slope: the mean slope of all roof surfaces of the zone, by area. It changes above 10° from the horizontal, and again from 30°. | Every roof counts as a flat one, whatever its slope. §5.6.3.1.3, table 23 and the note under it | Homes that air crosses under a roof with a mean slope above 10° |
 | `BLIND_KEEPS_U_VALUE` | The blind does not change the U-value of its window, also when it is down. | The window has the U-value of a covered one while the control has the blind down altogether, and for the part that people lower. §5.10.3.5.2, equation 211, p. 232 | Automatic Venetian blinds |
 | `BLIND_AS_IN_BBIO` | The blinds work as in the Bbio. Slats that are fixed stand at 45° when the blind is down, and people who overrule the control lower as much as in the Bbio. | The slats are closed, at 90°. In the adaptive comfort period people at home lower 90 % in bright light. §5.10.3.6.2, p. 234 and equation 213, p. 237, and §5.9.3.6, equation 205 and table 34, p. 218 | Automatic Venetian blinds |
+| `ASSUMED_SHUTTER_LIMITS` | The room counts as warm above 25 °C and as cool below 24 °C, by the temperature of two hours before. Between the two it counts as warm while the temperature falls, and as cool while it rises. | The text has no value for the two limits, so the caller assumes them. The control goes by the temperature of the hour before. Between the limits the room stays what it last was, warm or cool. §5.9.2, table 33, p. 181, and §5.9.3.2.8, figure 31, p. 193 | Automatic shutters and roller blinds whose temperature limits are assumed |
 | `COOLING_START_THRESHOLD` | Cooling starts when the heat above the comfort limit over four weeks reaches 50 °C·h. An hour with somebody home counts the excess of the hour before. The first week of the year counts too. | It starts at 40 °C·h. An hour with somebody home counts its own excess, from the seventh day on. §4.6.2, table 8, and §4.6.3.2, equations 82 to 84 and 88 | Homes that are too warm before 2 July |
 | `HOT_WATER_TIME_PER_MACHINE` | With several equal heat pumps on a tank, the time they take for hot water is multiplied by their number before the rest of the hour goes to the heating. Two machines that are busy for half an hour leave no time. | The heating gets the rest of the hour of each machine. §8.23.3, equation 1293 | Several equal heat pumps that heat the rooms and one tank |
 | `CAR_PARK_DETECTED_ALL_DAY` | Presence detection controls the light of a car park at every hour, as soon as hours are given for it. | It does so in the given hours only. In the others the light burns at full power. §10.4.3, equations 2351 to 2353 | Car parks with presence detection for a part of the day or of the week |

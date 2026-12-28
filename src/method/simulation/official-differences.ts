@@ -185,6 +185,17 @@ export const officialDifferences = {
     evidence: 'It fits in one study with four buildings, the only one with such blinds that we compared. Slats that follow the sun are not compared.',
     effect: 'None: it has no such blind'
   },
+  ASSUMED_SHUTTER_LIMITS: {
+    subject: 'Automatic shutters without settings in the study file',
+    status: 'OWN_HYPOTHESIS',
+    changes: 'The room counts as warm above 25 °C and as cool below 24 °C, by the temperature of two hours before. Between the two it counts as warm while the temperature falls, and as cool while it rises.',
+    published: 'The text has no value for the two limits, so the caller assumes them. The control goes by the temperature of the hour before. Between the limits the room stays what it last was, warm or cool.',
+    source: 'Annexe III §5.9.2, table 33, p. 181, and §5.9.3.2.8, figure 31, p. 193',
+    appliesTo: 'Automatic shutters and roller blinds whose temperature limits are assumed',
+    words: { bbio: 'shutter-limits', dh: 'shutter-limits', cep: 'shutter-limits' }, closest: ['bbio', 'dh', 'cep'], confidence: 'HIGH',
+    evidence: 'Found by fitting to the summer of one study, rset-w. Then tested on 30 groups in five studies that had no part in it. DH was 2.8 % too high there on average, and in none within 1 %. With the rule it is 0.3 % too high, and 23 are within 1 %. One group gets further off. Bbio and Cep change by less than 1 %. Bbio comes a little closer on average, and Cep gets a little further off. No study gives the settings of its control',
+    effect: 'None: its shutters are worked by hand'
+  },
   COOLING_START_THRESHOLD: {
     subject: 'First day of cooling, Bbio',
     status: 'OWN_HYPOTHESIS',

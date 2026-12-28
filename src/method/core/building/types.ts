@@ -718,6 +718,11 @@ export interface Window extends EnvelopeComponent {
     eclimAutoLux: number;
     tophLimHighC?: number;
     tophLimLowC?: number;
+    /**
+     * Says that nobody declared the two temperature limits of this shutter or roller blind, so they are assumed. The published
+     * calculation uses them all the same. The one closest to official results takes limits of its own instead (AMB-267).
+     */
+    temperaturesAssumed?: true;
     /** Required for an exterior roller or Venetian blind; no wind rule for volets. */
     vventlimAutoMs?: number;
   };

@@ -30,7 +30,8 @@ import { readStudy, snapshot } from '../examples/studio/studies.ts'
 import { headlineOf, titleOfParts } from '../examples/studio/study-figures.ts'
 import { otherwise, reasonsFor } from '../examples/studio/study-notes.ts'
 import { nearestPart, partShown, plantWords, sizeOfPart, partsWords } from '../examples/studio/study-parts.ts'
-import { assumedShutters, hasToTell, readHouse, standingOf } from '../examples/studio/study-read.ts'
+import { keepRules } from '../examples/studio/rules.ts'
+import { assumedShutters, hasToTell, readHouse, standingOf, supposes, withTemperatures } from '../examples/studio/study-read.ts'
 import {
   firstOfStudy,
   isInParts,
@@ -188,6 +189,25 @@ describe('A study of flats in two parts', () => {
     expect(JSON.parse(after.json).parts.every(Boolean)).toBe(true)
     const rows = otherwise(after).filter(({ code }) => code === 'AUTOMATIC_SETTINGS_SUPPLIED')
     expect(rows).toHaveLength(1)
+  })
+  it('names the limits of shutters that each set of rules supposes, and keeps those that a visitor gives', () => {
+    const study = opened({ change: [automatic, same] }),
+      read = settings => readHouse(study.text, study.buildings, 0, { settings }),
+      said = after => otherwise(after).find(({ code }) => code === 'AUTOMATIC_SETTINGS_SUPPLIED').how
+    const typed = (tophLimHighC, tophLimLowC) => ({ eclimAutoLux: 20000, tophLimHighC, tophLimLowC })
+    try {
+      for (const [now, high, low] of [['text', 26, 25], ['closest', 25, 24]]) {
+        keepRules(now)
+        expect(said(read(assumedShutters))).toContain(`${high} °C, ${low} °C`)
+        // Left as they were, they stay supposed under the other rules too.
+        expect(withTemperatures(typed(high, low))).toEqual(assumedShutters)
+        expect(withTemperatures(typed(27, 25))).toEqual(typed(27, 25))
+        expect(said(read(typed(27, 25)))).toContain('27 °C, 25 °C')
+        expect([assumedShutters, typed(27, 25), typed(26, 25)].map(each => supposes(read(each)))).toEqual([true, false, false])
+      }
+    } finally {
+      keepRules('closest')
+    }
   })
   it('gives no part a DH where a zone has several groups, each with its own', () => {
     const { holding, first, second } = zonedFlats(),
@@ -414,6 +434,10 @@ it('names a rule only where the building has what it applies to', () => {
   const kinds = [covered('store_venitien', 'auto'), covered('store_venitien', 'manual'), covered('volet', 'auto')]
   for (const [fig, words] of [['bbio', /isole un peu|insulates/], ['dh', /isole un peu|insulates/], ['dh', /lames à 45°|slats at 45°/]])
     expect(kinds.map(parts => says(fig, words, parts))).toEqual([true, false, false])
+  // Limits of automatic shutters: only where nobody declared them.
+  const limited = more => ({ windows: [{ ...covered('volet', 'auto').windows[0], gpmAutoController: { eclimAutoLux: 20000, tophLimHighC: 26, tophLimLowC: 25, ...more } }] })
+  for (const fig of ['bbio', 'dh', 'cep'])
+    expect([kinds[2], limited(), limited({ temperaturesAssumed: true })].map(parts => says(fig, /25\s°C (?:et|and) 24\s°C.*26\s°C (?:et|and) 25\s°C/, parts)), fig).toEqual([false, false, true])
   // Half of the roof at 24° and half flat: 12° on average. A quarter of it: 6°.
   const roof = (sloped, all) => ({ roofs: [surface(undefined, { area: sloped, inclination: 24 }), surface(undefined, { area: all - sloped })] })
   // The first day of cooling is a rule for every home, in the Bbio alone.

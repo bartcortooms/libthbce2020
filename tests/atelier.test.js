@@ -2110,7 +2110,7 @@ describe('What a study asks and what stops its figures', () => {
     const after = opened(xml, { settings: assumedShutters })
     expect(figures(after)).toEqual(['ready', 'ready', 'ready'])
     expect(asksOf(after)).toMatchObject({ shutters: 1, pending: 0 })
-    expect(otherwise(after).find(({ code }) => code === 'AUTOMATIC_SETTINGS_SUPPLIED').how).toMatch(/26/)
+    expect(otherwise(after).find(({ code }) => code === 'AUTOMATIC_SETTINGS_SUPPLIED').how).toMatch(/25 °C, 24 °C/)
   })
   it('supposes the light and no wind for an automatic Venetian blind, and says so', () => {
     const table = columns => Array(7).fill(Array(columns).fill('0.1').join(' ')).join(' ;'),
@@ -2184,7 +2184,7 @@ describe('What a study asks and what stops its figures', () => {
       warm = { exact: true, summer: true },
       xml = file(warm, warm),
       first = opened(xml),
-      settings = { ...assumedShutters, tophLimHighC: 27 },
+      settings = { eclimAutoLux: 20000, tophLimHighC: 27, tophLimLowC: 25 },
       answered = readNext(first, 0, { settings }),
       second = readNext(answered, 1)
     expect(asksOf(first).pending).toBe(1)
