@@ -1,19 +1,16 @@
 // The heat balance around the model of the house: what comes in on the left, what leaves on the right, and through the
 // roof and the floor where these are. Every band is on one scale. The needs that Bbio counts are strong, everything the
 // house does by itself is pale. The bands lie under the model and the words over it.
-import { flatsOf } from './home-words.ts'
 import { h, s, tooltip } from './dom.ts'
 import { L, n, signed } from './i18n.ts'
 import { monthsIn, pathNames } from './budget.ts'
-import { drawSymbol } from './house-symbol.ts'
 import { describedBy } from './own.ts'
 import { heat, css, palette } from './color.ts'
-import { balance, density, losses, mostOf, opensIn, partOf, planOf, readPart, sourceOf } from './losses.ts'
+import { balance, density, losses, mostOf, opensIn, partOf, planOf, sourceOf } from './losses.ts'
 import { standHouse } from './standing.ts'
 import { animate, ease, isRange, lengthOf, text } from './tools.ts'
 import type { NeedRun } from './types.ts'
 import type { Part, Path } from './budget.ts'
-import type { SymbolPart } from './house-symbol.ts'
 import type { Balance, Plan } from './losses.ts'
 import type { Colour } from './color.ts'
 import type { Sun } from './model-view.ts'
@@ -174,7 +171,6 @@ export function flowPicture({
   H,
   full,
   most: widest = full,
-  plain,
   name,
   sun,
   onPick,
@@ -189,8 +185,6 @@ export function flowPicture({
   full: number
   /** The thickness there is room for, when that is more: a month can then have a wider scale. */
   most?: number
-  /** The house has no shape: a symbol stands in its place. */
-  plain: boolean
   /** What the picture shows, for who cannot see it. */
   name: string
   /** Where the light on the model comes from. */
@@ -209,12 +203,11 @@ export function flowPicture({
     over = layer('.names'),
     bands = s('g', { mask: `url(#${ends})` }),
     poles = s('g'),
-    symbol = s('g'),
     labels = s('g'),
     dial = compass(),
     root = h('div.flowBox', { role: 'group', style: { 'max-width': W + 'px', 'aspect-ratio': `${W} / ${H}` } })
   under.append(fading(ends, W, H, mid, house.width * 0.12), poles, bands)
-  over.append(symbol, labels)
+  over.append(labels)
   root.append(under, over)
   let run: NeedRun,
     plan: Plan | undefined,
@@ -229,7 +222,6 @@ export function flowPicture({
     dens: Record<string, number>,
     densMax: number,
     model: ReturnType<typeof standHouse> | undefined,
-    drawing: { repaint: () => void } | undefined,
     growing = false,
     streams = new Map<Path, Stream>()
   const open = () => opensIn(part)
@@ -300,7 +292,6 @@ export function flowPicture({
           n((100 * value) / scale.sum, 0) +
           L(' % de la chaleur échangée', '% of the heat exchanged')
       ),
-      ...amounts(id).map(words => h('div', words)),
       acts(id) ? h('div.muted', L('Cliquez pour changer', 'Click to change')) : null
     )
   }
@@ -318,25 +309,20 @@ export function flowPicture({
     root.classList.toggle('acts', Boolean((id && acts(partOf(id))) || (stream && acts(stream))))
     if (id) tooltip(event, partWords(id))
     else if (known) tooltip(event, streamWords(known))
-    else if (!(event.target as Element).closest?.('.symbolPart')) tooltip(event)
+    else tooltip(event)
   }
   root.addEventListener('click', event => {
     const id = streamAt(event)
     if (id) pick(id)
   })
-  if (plain)
-    for (const type of ['pointermove', 'pointerleave'] as const)
-      root.addEventListener(type, event => {
-        if (!(event.target as Element).closest?.('.symbolPart')) point(undefined, event)
-      })
 
   function mount() {
     model?.node.remove()
     model = undefined
-    symbol.replaceChildren()
     dial.node.toggleAttribute('hidden', !plan?.shape)
     dial.turn(azimuth)
-    if (!plan?.shape) return mountSymbol()
+    // A house without a shape has a picture of its own: see facade-heat.ts.
+    if (!plan?.shape) return
     model = standHouse(plan.shape, {
       azimuth,
       sun: sun(run),
@@ -362,40 +348,6 @@ export function flowPicture({
     })
     under.after(model.node)
     model.size(W, H, house)
-    drawing = model
-  }
-  /** The study's own area and loss of a part, for the flow and the part alike. */
-  function amounts(id: Path) {
-    const own = plain && readPart(run, id, part)
-    return own ? [n(own.area, 1) + ' m²', lost(own.each)] : []
-  }
-  function mountSymbol() {
-    const all = (id: Path) => n(-(target[id] ?? 0), 0) + ' kWh',
-      name = (id: Path) => pathNames(false, open(), run.house)[id],
-      height = house.height * 0.86,
-      width = Math.min(house.width * 0.86, height),
-      { node, repaint } = drawSymbol(
-        { width, height, x: mid - width / 2, y: house.y + house.height * 0.07 },
-        {
-          colour(id: SymbolPart) {
-            const value = dens[id]
-            return value === undefined ? palette.paper : colourOf(value)
-          },
-          label: id => [name(id), all(id), ...amounts(id)].join(', '),
-          onHover(id, event) {
-            light(id)
-            tooltip(
-              event,
-              id && h('div', h('b', name(id)), h('div', all(id)), ...amounts(id).map(words => h('div', words)))
-            )
-          },
-          onFocus: light
-        },
-        flatsOf(run.house) !== undefined
-      )
-    symbol.replaceChildren(node)
-    // It lies flat: there is nothing to turn.
-    drawing = { repaint }
   }
   function light(part?: Path) {
     if (part === lit) return
@@ -606,7 +558,7 @@ export function flowPicture({
       dial.turn(next)
       model?.face(next)
     },
-    /** Which way is north. A symbol has none. */
+    /** Which way is north. */
     dial: dial.node,
     hasPlan: () => Boolean(plan?.shape),
     /**
@@ -655,7 +607,7 @@ export function flowPicture({
       if (!known || oldPlan !== (plan && JSON.stringify(plan.shape))) mount()
       else {
         model?.light(sun(run))
-        drawing?.repaint()
+        model?.repaint()
       }
       stop?.()
       if (!Object.keys(current).length || !samePart) {

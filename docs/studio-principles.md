@@ -43,6 +43,7 @@ Do not bring these back without a new reason.
 | The variants under the name of the house | They stood far from the picture that they change, and gave no figure. They stand over it, each with the figure on screen |
 | Guessing a figure before seeing it | The owner saw no need for it |
 | An illustrated animation while calculating | It did not suit the page. The wait is shown where the figures appear |
+| One symbol for the house of every study | People did not see their own building in it. The side is drawn from the areas of the file now, and a note says what is assumed |
 | The other graphs of the year in one closed list | The row of buttons came back, with all of them in sight |
 | The reason for a change over the picture | It stood far from the choice it was about, and read like a caption. It opens under the choice. The picture keeps the figure |
 | The calculation as a tab beside the settings | It needed a wider column, so the picture jumped, and it says something of the figure, not of the house. It takes the place of the picture |

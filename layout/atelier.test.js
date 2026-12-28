@@ -1924,33 +1924,35 @@ describe('A study that the visitor received', () => {
     await close()
   })
   for (const size of [widths[0], widths[2]])
-    it(`${size[0]} px: a symbol without a shape stands in its heat picture`, { timeout: 60000 }, async () => {
+    it(`${size[0]} px: a side of the building stands in its heat picture`, { timeout: 60000 }, async () => {
       const { page, errors, close } = await visit(size)
       await open(page, whole)
       expect(await page.locator('#image .house3d, #image .unfolded').count()).toBe(0)
-      expect(await page.locator('#image .diagram').innerText()).toMatch(/^Schéma/)
-      const winter = page.locator('.half.winter')
-      // Every flow has its part, and pointing at one lights the other in both seasons.
+      expect(await page.locator('#image .legend').innerText()).toMatch(/Il n’a pas de plan/)
+      // Every loss of the winter can be reached with the keyboard, and gives its amount.
       for (const part of ['roof', 'air', 'windows', 'walls', 'bridges', 'floor']) {
-        const drawn = winter.locator(`.symbolPart[data-part="${part}"]`)
-        expect(await winter.locator(`.stream[data-part="${part}"]`).count(), part).toBe(1)
+        const drawn = page.locator(`.facades .stream[data-half="left"][data-part="${part}"]`)
+        expect(await drawn.count(), part).toBe(1)
         await drawn.focus()
         expect(await page.locator(`.stream.on[data-part="${part}"]`).count(), part).toBeGreaterThan(0)
-        expect(await page.locator('.symbolPart.on').count(), part).toBe(2)
-        const words = await drawn.getAttribute('aria-label')
-        expect(words, part).toMatch(['air', 'bridges'].includes(part) ? /kWh$/ : /m², .* kWh perdus par m²$/)
+        expect(await drawn.getAttribute('aria-label'), part).toMatch(/kWh/)
       }
-      const touching = await page.locator('.half').evaluateAll(halves =>
-        halves.flatMap(half => {
-          const boxes = [...half.querySelectorAll('.name text')].map(node => node.getBoundingClientRect())
+      const touching = () =>
+        page.locator('.facades').evaluate(svg => {
+          const boxes = [...svg.querySelectorAll('.name text')].map(node => node.getBoundingClientRect())
           return boxes.filter((x, i) =>
             boxes.some(
               (y, j) => i < j && x.left < y.right && y.left < x.right && x.top < y.bottom - 5 && y.top < x.bottom - 5
             )
-          )
+          ).length
         })
-      )
-      expect(touching).toHaveLength(0)
+      expect(await touching()).toBe(0)
+      // Another side has other windows and the same heat.
+      const amounts = () => page.locator('.facades .name').allInnerTexts(),
+        before = await amounts()
+      await page.locator('.facadeSides button').first().click()
+      expect(await amounts()).toEqual(before)
+      expect(await touching()).toBe(0)
       // The table counts a door to an unheated space with the walls, as the picture does, and says so.
       if (isPhone(size[0])) await openSettings(page)
       expect(await page.locator('.made').innerText()).toMatch(/Murs\s+dont 2\s+m² de portes ou fenêtres/)
@@ -3744,7 +3746,7 @@ describe('The first screen of a laptop', () => {
               top: strip.top,
               end: document.querySelector('#image > :last-child').getBoundingClientRect().bottom,
               tall: document
-                .querySelector('#image .flowBox, #image .frame > svg, #image svg.lanes')
+                .querySelector('#image .flowBox, #image .facadeBox, #image .frame > svg, #image svg.lanes')
                 .getBoundingClientRect().height
             }
           })

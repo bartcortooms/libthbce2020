@@ -31,10 +31,10 @@ export interface Unfolded {
 
 const letters: Record<string, number> = { N: 0, NE: 45, E: 90, SE: 135, S: 180, SW: 225, W: 270, NW: 315 }
 /** The method counts from the south, clockwise. */
-const bearingOf = (value: Bearing | undefined) =>
+export const bearingOf = (value: Bearing | undefined) =>
   typeof value === 'number' ? (value + 180) % 360 : (letters[value as string] ?? 0)
 
-interface Piece {
+export interface Piece {
   id?: string | undefined
   area: number
   uValue: number
@@ -49,7 +49,7 @@ function gather(pieces: Piece[]): Surface {
   }
 }
 /** The four directions of a house: those that most of its walls face. */
-function turnOf(pieces: Piece[]) {
+export function turnOf(pieces: Piece[]) {
   let x = 0,
     y = 0
   for (const { area, orientation } of pieces) {

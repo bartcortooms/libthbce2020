@@ -104,7 +104,21 @@ const day = {
   pane: '#b4c7d6',
   shade: '#cbd0dc',
   void: '#dfe2e8',
-  reveal: '#d0d5de'
+  reveal: '#d0d5de',
+  // The facade of a study: one half on a winter evening, one on a summer day. `lit` is a window with light behind it.
+  'dusk-wall': '#c6cedb',
+  'dusk-roof': '#8a94a9',
+  'dusk-soil': '#cbd3df',
+  'day-wall': '#f8f5ec',
+  'day-roof': '#cbbdac',
+  'day-soil': '#e0d7c2',
+  lit: '#f0d6a2',
+  'lit-foot': '#dba38a',
+  'day-pane': '#aec4d4',
+  'day-sky': '#e6edf0',
+  // Heat on its way out: warm against the building, and cold where it is lost
+  'loss-warm': '#cf9a88',
+  'loss-cold': '#a9c1d2'
 }
 const night: typeof day = {
   ink: '#dfe3ec',
@@ -189,7 +203,19 @@ const night: typeof day = {
   pane: '#55708a',
   shade: '#7f8aa3',
   void: '#2b3342',
-  reveal: '#5b6377'
+  reveal: '#5b6377',
+  'dusk-wall': '#364158',
+  'dusk-roof': '#2c364a',
+  'dusk-soil': '#263145',
+  'day-wall': '#6b6558',
+  'day-roof': '#48423a',
+  'day-soil': '#3a352d',
+  lit: '#dcbc7c',
+  'lit-foot': '#c18670',
+  'day-pane': '#6f8ba3',
+  'day-sky': '#93a5b1',
+  'loss-warm': '#b98070',
+  'loss-cold': '#41607a'
 }
 
 function ramp(stops: string[]) {
