@@ -8,7 +8,7 @@ Comprendre comment la RE2020 juge une maison. L’Atelier calcule une maison heu
 
 [![L’Atelier à l’arrivée : le Bbio, le DH et le Cep sous leurs plafonds, la chaleur d’une année à travers la maison dessinée, et les 8 760 heures de l’année en dessous](docs/images/atelier-fr.png)](https://bartcortooms.github.io/libthbce2020/)
 
-C’est un outil d’étude indépendant. Il n’est pas officiel, présente des [écarts connus](docs/validation.md) avec le moteur réglementaire et ne peut pas attester la conformité d’un projet. La maison d’exemple est une maison neuve courante, pas une maison réelle, et sa météo est une année type ouverte par zone climatique, pas le fichier réglementaire.
+C’est un outil d’étude indépendant. Il n’est pas officiel, présente des [écarts connus](docs/official-results.fr.md) avec le moteur réglementaire et ne peut pas attester la conformité d’un projet. La maison d’exemple est une maison neuve courante, pas une maison réelle, et sa météo est une année type ouverte par zone climatique, pas le fichier réglementaire.
 
 ## Ce que vous pouvez en faire
 

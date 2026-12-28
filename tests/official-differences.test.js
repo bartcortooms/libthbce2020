@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs'
+import { URL } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { compile, exampleHouse, officialDifferences, profileWords, simulate, siteOf, teachingClimate, withBbioProfile, withComfortProfile } from 'libthbce2020'
 import { rulesOfProfile } from '../dist/method/simulation/official-differences.js'
@@ -10,6 +11,17 @@ describe('the register of differences with official results', () => {
       const text = readFileSync(file, 'utf8')
       expect(text, 'run npm run differences').toBe(withTables(text))
     }
+  })
+
+  it('has every rule and the same counts on the French page', () => {
+    const [english, french] = ['official-results.md', 'official-results.fr.md'].map(name => readFileSync(new URL('../docs/' + name, import.meta.url), 'utf8'))
+    const listed = [...french.matchAll(/<!-- ([A-Z0-9_]+) -->/g)].map(([, id]) => id)
+    expect(listed.toSorted()).toEqual(Object.keys(officialDifferences).filter(id => officialDifferences[id].confidence !== 'UNTESTED').toSorted())
+    // The rows of the tables of counts, without their names and empty cells.
+    const counts = (text, names) => text.split('\n').filter(row => names.test(row)).map(row => row.split('|').map(cell => cell.trim()).filter(cell => /^\d+( %)?$/.test(cell)))
+    const wanted = counts(english, /^\| (Published|With the rules for) /)
+    expect(wanted).toHaveLength(6)
+    expect(counts(french, /\| (Selon le texte|Au plus proche) \|/)).toEqual(wanted)
   })
 
   it('takes in the closest calculation only rules that it can calculate and that results support', () => {
