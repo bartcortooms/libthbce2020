@@ -160,6 +160,15 @@ describe('the comparison of the equipment', () => {
     expect(declaration(closestToOfficialResults(study)).installation.house.thc.comparisonProfile).toBe(every)
   })
 
+  it('leaves out the year of the equipment when a study is for DH alone', async () => {
+    const saved = declaration(compile(exampleHouse('electric'), climate))
+    delete saved.installation.house.thc
+    const closest = closestToOfficialResults(compileDeclaration(saved, climate)), { house } = declaration(closest).installation
+    expect(house).not.toHaveProperty('thc')
+    expect(house.dh.comfortProfile).toBeTruthy()
+    expect((await simulate(closest, { indicators: ['dh'] })).dh.status).toBe('computed')
+  }, 60000)
+
   it('refuses an unknown name, chosen or saved', async () => {
     const study = compile(exampleHouse('electric'), climate)
     expect(() => withEnergyProfile(study, 'halls')).toThrow(`Choose one of: published, ${cold}, ${noHalls}, ${storeys}, ${perMachine}, ${every}.`)

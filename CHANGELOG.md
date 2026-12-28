@@ -7,6 +7,9 @@ Each version says what it changes in **calculated results** and in **declaration
 ### Calculated results
 
 - **Two zones of flats with a plant each and one generation of electric heaters, in a study file**, keep both plants. `importRseeZones` read them as one plant for all flats, with the machines of only one zone.
+- **DH of homes with electric tanks in a study file.** `importRseeSummer`, `importRseeZones` and `importRseeGroups` read tanks in the heated volume that an electric element alone heats, also beside heat pump tanks. They were refused before. A default loss is that of a tank that stands when the file gives code 2 for the kind of tank, and is refused with another code. It changes no result that existed. (AMB-236)
+- **Hot water without a network between groups in a study file** is read also when lengths are written beside that choice (Tableau 280, p. 1075). Such files were refused when homes had several sorts of water heaters.
+- **Cooled groups of category CE2 in a study file** are read. The category only divides the floor area in Eq. 2387 (p. 1360), and changes no figure that the library gives. Such files were refused for DH and Cep before.
 - **The backup of a heat pump rests while the heating restarts after an absence**, as p. 670 says. This holds for an electric heater and for a gas boiler, and what is missing is asked again in the next hour. Before, the backup worked in those hours. Cep changes by less than 0.1 % in our example house. (AMB-081, [#77](https://github.com/bartcortooms/libthbce2020/issues/77))
 - **Several sorts of heat pump water heaters on extracted air**, or another number of them than homes, are calculated in DH and Cep. They were refused before. Every machine gets all the air of its ventilation unit, as Eq. 1453 is printed. (AMB-213)
 - **Flats with one equal water heater each on the extracted air of one ventilation unit in a study file.** Each machine now gets all the air of that unit. Before, it had the air of one flat. Cep and Cep,nr go down where that air was the limit: in four invented flats from 88.8 to 86.1, and from 99.1 to 86.1 when the machine may not cool the air below 8 °C. The same air can give its heat more than once, so Cep may be a little too favourable. The note `EXTRACTED_AIR_SHARED` says so. Houses keep their results. (AMB-213)
@@ -44,7 +47,8 @@ Each version says what it changes in **calculated results** and in **declaration
 
 ### Declarations and interface
 
-- `closestToOfficialResults(study)` calculates Bbio, DH and Cep with the rules that official results seem to follow where they differ from the text. The published method stays the default. ([the list](docs/official-results.md))
+- **A file that the method does not allow** says why Cep is missing: `WATER_TOO_COOL` when the water has one constant temperature below what the radiators need, and `EMITTER_CLASS` when a machine is given another class of emitters than those it serves. Before, these were `HEATING_PROGRAMME` and `HEAT_PUMP_VALUES`. (AMB-178)
+- `closestToOfficialResults(study)` calculates Bbio, DH and Cep with the rules that official results seem to follow where they differ from the text. A study for DH alone gets the rules for Bbio and DH. The published method stays the default. ([the list](docs/official-results.md))
 - The comfort profile `hypotheses:opaque-sun+bridge-sun+windows+fans` and the Bbio profile `hypotheses:windows-all-year+bridge-sun+air-between-storeys` are new.
 - `withEnergyProfile(study, profile)` changes a rule of the year of the equipment for a comparison: tanks refilled with cold water alone, no light of halls and stairs, air between storeys, or less time for the heating behind several heat pumps on one tank. `energyProfileOf(report)` reads it. ([the guide](docs/comfort-comparison.md#the-same-for-cep))
 - A `CEILING_FAN_ENSEMBLE` may have `usage: 'COLLECTIVE_HOUSING'`, with `homes`: the number of flats whose fans and rooms it declares together.

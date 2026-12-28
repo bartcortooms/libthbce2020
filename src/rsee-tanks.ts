@@ -1,9 +1,10 @@
-// The hot-water tanks of a study file that heat pumps heat, for Th-D: one for each home, or several sorts in one group (AMB-193).
-import { generationsOf } from './rsee-equipment.js'
+// The hot-water tanks of a study file that heat pumps or electric elements heat, for Th-D: one for each home, or several sorts in one group (AMB-193).
+import { generationsOf, hysteresisOf, positive, programmes, zone } from './rsee-equipment.js'
 import { studyLoopOf, type StudyLoop } from './rsee-loop.js'
 import type { Records } from './rsee-records.js'
 import type { Lines, Reading } from './rsee-summer.js'
 import type { XmlNode } from './rsee-xml.js'
+import { resolveJouleTankStandingLoss } from './method/core/thermal-model/dh-joule-storage.js'
 
 /** What one record of taps says, with its pipes, for the homes that it serves. */
 export interface Taps { readonly homes: number, readonly areaShare: number, readonly length: number, readonly diameterM: number, readonly applianceClass: string
@@ -13,7 +14,8 @@ export interface Taps { readonly homes: number, readonly areaShare: number, read
 export interface GroupTaps { readonly records: readonly Taps[], readonly emitter: object, readonly meanEmitter: object }
 
 /** One sort of tank: its record, how many equal ones there are, and the places of the taps that it serves. */
-interface Tank { readonly values: object, readonly count: number, /** The tanks also serve other homes, and `count` is the part of these. */ readonly part?: true, readonly serves: readonly number[] }
+interface Tank { readonly values: object, /** Of a tank that electricity alone heats: its thermostat and the power of its element, W. */ readonly electric?: Electric, readonly count: number, /** The tanks also serve other homes, and `count` is the part of these. */ readonly part?: true, readonly serves: readonly number[] }
+interface Electric { readonly power: number, readonly maximumTemperature: number, readonly relativeHeight: number, readonly controller: object }
 export interface Tanks { readonly sorts: readonly Tank[], /** One tank for each home, all the same. */ readonly usual: boolean
   /** The hot water goes round in a loop, and the tanks may stand outside the heated volume (AMB-195). */ readonly loop?: StudyLoop, readonly outside?: boolean }
 
@@ -25,13 +27,13 @@ function tankValues(records: Records, tank: XmlNode) {
   return { volume, standingLossStatus: status === 2 ? 'CERTIFIED' : 'JUSTIFIED', standingLossCoefficient: loss }
 }
 
-/** The number of the generation behind each record of taps, when no pipes run between groups on the way. */
+/** The number of the generation behind each record of taps, when no pipes run between groups on the way. Type 0 says that there are none, whatever lengths stand beside it (Annexe III Tableau 280, p. 1075). */
 export function generationsBehindTaps({ records }: Reading): (number | undefined)[] {
   const branches = records.list(records.input, 'Distribution_Intergroupe_ECS_Collection', 'Distribution_Intergroupe_ECS')
   return records.list(records.group, 'Emetteur_ECS_Collection', 'Emetteur_ECS').map(emitter => {
     const link = records.number(records.child(emitter, 'Distribution_Groupe_ECS'), 'Id_Dist_Primaire')
     const branch = branches.find(item => link !== undefined && records.number(item, 'Index') === link)
-    return branch && records.off(branch, 'Type_Reseau_Intergroupe_ECS', 'l_vc_prim_bcl_e', 'l_hvc_prim_bcl_e', 'l_vc_prim_trac_e', 'l_hvc_prim_trac_e') ? records.number(branch, 'Id_Gen') : undefined
+    return branch && records.off(branch, 'Type_Reseau_Intergroupe_ECS') ? records.number(branch, 'Id_Gen') : undefined
   })
 }
 
@@ -42,10 +44,49 @@ function carried(records: Records, generation: XmlNode, tank: XmlNode) {
     records.number(tank, 'Id_Fou_Sto') === 3 && Number.isInteger(count) && count >= 1 && records.number(generation, 'Pos_Gen') === 1
 }
 
+const elementOf = (records: Records, tank: XmlNode) => {
+  const sources = records.child(tank, 'Source_Ballon_Base_Collection')?.children ?? []
+  return sources.length === 1 && sources[0]!.name === 'Source_Ballon_Base_Effet_Joule' ? sources[0] : undefined
+}
+
+/** Whether an electric element alone heats this tank in the heated volume. */
+function electricAlone(records: Records, generation: XmlNode, tank: XmlNode) {
+  const count = records.number(tank, 'nb_assembl') ?? 0
+  return !!elementOf(records, tank) && records.number(tank, 'Type_prod_stockage') === 0 && records.number(tank, 'Id_Fou_Sto') === 3 && Number.isInteger(count) && count >= 1 && records.number(generation, 'Pos_Gen') === 1
+}
+
+/** The thermostat of such a tank. It decides how warm the water is, and so what the tank loses: many are warmed at night only. */
+function electricOf({ records, blockers }: Reading, tank: XmlNode): Electric | undefined {
+  const element = elementOf(records, tank)!, count = records.number(element, 'Rdim'), each = records.number(element, 'Pmax'), maximum = records.number(tank, 'Theta_Max'), relativeHeight = records.amount(tank, 'hech_base')
+  const programming = programmes[records.number(tank, 'type_gest_th_base') ?? -1], hysteresis = hysteresisOf(records, tank, 'Base'), sensor = records.number(tank, 'z_reg_base')
+  if (records.number(tank, 'Theta_Cons') !== 55 || !positive(count) || !positive(each) || !positive(maximum) || relativeHeight === undefined || !programming || !hysteresis || !zone(sensor)) return void blockers.add('HOT_WATER_VALUES')
+  return { power: 1000 * count * each, maximumTemperature: maximum + 273.15, relativeHeight, controller: { baseSensorZone: sensor, programming, hysteresis } }
+}
+
+/**
+ * The default loss of an electric tank depends on whether it stands or lies (Tableau 282). What `Nature_Ballon` says of that is not published. 2 is read as
+ * a tank that stands (AMB-236). It goes in as an entered loss, because a tank for a heat pump has no such default.
+ */
+function electricDefault({ records, approximated }: Reading, tank: XmlNode, volume: number) {
+  if (records.number(tank, 'Nature_Ballon') !== 2) return undefined
+  approximated.add('ELECTRIC_TANK_DEFAULT')
+  return { volume, standingLossStatus: 'CERTIFIED', standingLossCoefficient: Number(resolveJouleTankStandingLoss({ volume, lossStatus: 'SOURCE_DEFAULT_TABLE_283_JOULE', orientation: 'VERTICAL' }).effectiveLossCoefficient) }
+}
+
+/** What the file says of a sort. */
+function sortIn(reading: Reading, tank: XmlNode): Pick<Tank, 'values' | 'electric'> | undefined {
+  const plain = !!elementOf(reading.records, tank), found = tankValues(reading.records, tank)
+  const values = found && plain && !('standingLossCoefficient' in found) ? electricDefault(reading, tank, found.volume) : found
+  if (!values) return void reading.blockers.add('HOT_WATER_VALUES')
+  if (!plain) return { values }
+  const electric = electricOf(reading, tank)
+  return electric && { values, electric }
+}
+
 /** Whether nothing but heat pumps and electric heaters warms this generation with its one tank. What they lose is that of the tank. */
 export function onlyHeatPump(records: Records, generation: XmlNode) {
   const [tank, ...others] = records.list(generation, 'Production_Stockage_ECS_Collection', 'Production_Stockage'), inside = (node: XmlNode | undefined, name: string) => records.child(node, name)?.children ?? []
-  return !!tank && !others.length && carried(records, generation, tank) &&
+  return !!tank && !others.length && (carried(records, generation, tank) || electricAlone(records, generation, tank)) &&
     [...inside(tank, 'Source_Ballon_Appoint_Collection'), ...inside(generation, 'Generateur_Collection')].every(item => item.name.endsWith('_Effet_Joule'))
 }
 
@@ -71,15 +112,15 @@ export function tanksOf(reading: Reading): Tanks | undefined {
   if (loop === undefined) return void blockers.add('HOT_WATER_LOOP_VALUES')
   if (loop !== 'NONE') return tanksBehind(reading, loop, records.list(records.group, 'Emetteur_ECS_Collection', 'Emetteur_ECS').length)
   const found = generationsOf(records).flatMap(generation => records.list(generation, 'Production_Stockage_ECS_Collection', 'Production_Stockage').map(tank => ({ generation, tank, count: records.number(tank, 'nb_assembl')! })))
-  if (!found.length || new Set(found.map(item => item.generation)).size !== found.length || !found.every(({ generation, tank }) => carried(records, generation, tank))) return void blockers.add('HOT_WATER_SYSTEM')
+  if (!found.length || new Set(found.map(item => item.generation)).size !== found.length || !found.every(({ generation, tank }) => carried(records, generation, tank) || electricAlone(records, generation, tank))) return void blockers.add('HOT_WATER_SYSTEM')
   const parts = found.map(({ generation }) => partOf?.(generation) ?? 1), shared = parts.some(part => part < 1)
   const usual = found.length === 1 && !shared && found[0]!.count === homes, behind = usual ? [] : generationsBehindTaps(reading), numbers = found.map(({ generation }) => records.number(generation, 'Index'))
   const serves = numbers.map(number => behind.flatMap((own, place) => own !== undefined && own === number ? [place] : []))
   if (!usual && (serves.some(places => !places.length) || serves.flat().length !== behind.length)) return void blockers.add('HOT_WATER_SYSTEM')
-  const values = found.map(({ tank }) => tankValues(records, tank))
-  if (values.includes(undefined)) return void blockers.add('HOT_WATER_VALUES')
+  const read = found.map(({ tank }) => sortIn(reading, tank))
+  if (read.includes(undefined)) return undefined
   if (shared) approximated.add('TANKS_OF_GROUPS', parts.filter(part => part < 1).length)
-  return { usual, sorts: found.map(({ count }, i) => ({ values: values[i]!, count: count * parts[i]!, ...(parts[i]! < 1 ? { part: true } : {}), serves: serves[i]! })) }
+  return { usual, sorts: found.map(({ count }, i) => ({ ...read[i]!, count: count * parts[i]!, ...(parts[i]! < 1 ? { part: true } : {}), serves: serves[i]! })) }
 }
 
 /** The names of one sort. The first keeps those of a single tank. */
@@ -96,19 +137,19 @@ export function pipesOf(taps: readonly Taps[], homes: number) {
 }
 
 /** One sort as Th-D uses it. The machine is represented, and `homesPerTank` keeps it strong enough. */
-function sortOf(values: object, taps: readonly Taps[], homes: number, homesPerTank: number, name: string, groupId: string) {
+function sortOf({ values, electric }: Pick<Tank, 'values' | 'electric'>, taps: readonly Taps[], homes: number, homesPerTank: number, name: string, groupId: string) {
   const assemblyId = name + '-tank-assembly', generationId = name + '-water-generation', generatorId = name + '-water-machine', networkId = name + '-water-network'
   return {
     assemblyId, location: 'HEATED_VOLUME', backup: 'NONE',
     condenserCorrection: { kind: 'AMB_063_CONVENTIONAL_UAHX' },
     secondary: { kind: 'SINGLE_DWELLING_DIRECT_STORAGE_SECONDARY_ECS', ...pipesOf(taps, homes), groupId, networkId, storageAssemblyId: assemblyId },
     tank: { kind: 'BASE_ONLY_THERMODYNAMIC_WATER_HEATER_TANK', generatorId, generationId, groupId, assemblyId, tankId: name + '-tank', productionType: 0,
-      storageService: 'ECS_ONLY', backup: 'NONE', connection: 'INTEGRATED_CONDENSER', maximumTemperature: 363.15, condenser: { relativeHeight: 0 },
-      controller: { baseSensorZone: 1, programming: 'PERMANENT', hysteresis: { status: 'SOURCE_DEFAULT_2K' } }, position: { kind: 'HEATED_VOLUME' }, ...values },
-    // 1 kW at the pivot point keeps up with one household, so that the tank stays at its setpoint.
+      storageService: 'ECS_ONLY', backup: 'NONE', connection: 'INTEGRATED_CONDENSER', maximumTemperature: electric?.maximumTemperature ?? 363.15, condenser: { relativeHeight: electric?.relativeHeight ?? 0 },
+      controller: electric?.controller ?? { baseSensorZone: 1, programming: 'PERMANENT', hysteresis: { status: 'SOURCE_DEFAULT_2K' } }, position: { kind: 'HEATED_VOLUME' }, ...values },
+    // 1 kW at the pivot point keeps up with one household, so that the tank stays at its setpoint. In place of an element it is at least as strong as that.
     generator: { kind: 'EXTERIOR_AIR_THERMODYNAMIC_WATER_HEATER', generatorId, generationId, groupId, service: 'ECS', upstreamSource: 'EXTERIOR_AIR',
       ducting: 'NON_DUCTED', identicalMachines: 1, idleRatio: { status: 'SOURCE_DEFAULT' }, compressorControl: 'ON_OFF', seasonalOperation: 'ALL_YEAR',
-      ecs: { kind: 'AIR_OUTDOOR_WATER_ECS', service: 'ECS', limits: { selector: 'NONE' }, performance: { kind: 'SOURCE_DEFAULT_COP', absorbedPowerPivotW: 1000 * Math.max(1, homesPerTank) } } }
+      ecs: { kind: 'AIR_OUTDOOR_WATER_ECS', service: 'ECS', limits: { selector: 'NONE' }, performance: { kind: 'SOURCE_DEFAULT_COP', absorbedPowerPivotW: Math.max(1000, 1000 * homesPerTank, electric?.power ?? 0) } } }
   }
 }
 
@@ -128,13 +169,14 @@ function onLoop(sort: ReturnType<typeof sortOf>, { heatedLength, outsideLength, 
 export function tankComponent(reading: { mapped: Lines, approximated: Lines, homes: number }, { sorts, usual, loop, outside = false }: Tanks, taps: GroupTaps, id: string, groupId: string) {
   const { mapped, approximated, homes } = reading
   mapped.add('HOT_WATER_STORAGE')
-  approximated.add('HOT_WATER_REPRESENTED')
+  if (sorts.some(({ electric }) => !electric)) approximated.add('HOT_WATER_REPRESENTED')
+  if (sorts.some(({ electric }) => electric)) approximated.add('ELECTRIC_TANK_REPRESENTED')
   const several = sorts.length > 1, servedBy = ({ serves }: Tank) => usual ? taps.records : serves.map(place => taps.records[place]!)
   const homesOn = (sort: Tank) => servedBy(sort).reduce((sum, item) => sum + item.homes, 0)
   if (several) mapped.add('WATER_HEATERS_OF_HOMES', sorts.length)
   if (!outside && sorts.some(sort => sort.count !== homesOn(sort))) approximated.add('TANKS_AND_HOMES')
   if (loop) loopNotes(reading, loop, outside)
-  const represented = (sort: Tank, i: number) => sortOf(sort.values, servedBy(sort), homes, homesOn(sort) / sort.count, nameOfSort(id, i), groupId)
+  const represented = (sort: Tank, i: number) => sortOf(sort, servedBy(sort), homes, homesOn(sort) / sort.count, nameOfSort(id, i), groupId)
   const [first, ...others] = sorts.map((sort, i) => ({
     ...(loop ? onLoop(represented(sort, i), loop, homes, outside) : represented(sort, i)),
     ...(usual ? {} : { tanksPerHome: sort.count / homes, ...(sort.part ? { partOfTanks: sort.part } : {}) }), ...(several ? { servesOutlets: sort.serves } : {})

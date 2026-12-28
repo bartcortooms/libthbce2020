@@ -204,7 +204,7 @@ const inventory: ReadonlyMap<string, Unused> = new Map<string, Unused>([
     Baie/M_suntracking_Sw_BC Baie/M_suntracking_Sw_E Baie/M_suntracking_Tl_BCE Baie/M_fixe_Sw_BC Baie/M_fixe_Sw_E Baie/M_fixe_Tl_BC Baie/M_fixe_Tl_E
     Baie/Valeur_Declaree_Defaut_Ouverture_Baie_Auto Baie/Param_OuvBaie_Ete Baie/Param_OuvBaie_Hiver Baie/Param_OuvBaie_MiSaison`),
   ...neutral('Simu/Option_Sensibilite', '0'),
-  ...neutral('Groupe/Is_Hall', '0'), ...neutral('Groupe/Categorie_CE', '1'), ...neutral('Groupe/Is_Surelevation_Clim', '0'),
+  ...neutral('Groupe/Is_Hall', '0'), ...neutral('Groupe/Categorie_CE', '1 2'), ...neutral('Groupe/Is_Surelevation_Clim', '0'),
   // The daylight model carried is the one of an ordinary room: Type_baie 2 in a classic volume.
   ...neutral('Baie/Type_Baie', '2'), ...neutral('Baie/Type_volume', '1'),
   ...neutral('Baie/Loc_Occ_Pass', '0', { 1: 'PASSING_ROOM_BAY' }),

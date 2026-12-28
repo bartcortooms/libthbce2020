@@ -105,7 +105,19 @@ This is one block of 63 flats in one zone, without ceiling fans. Its DH was pred
 | DH with the [rules closest to official results](official-results.md) | within 5 %, and closer than the published rules | 1.2 % higher | Met |
 | DH as published | about 7 % lower | 6 % lower | |
 
-This is the first value that those rules predict instead of describe. One value does not prove them. The Cep of this study has not been compared, because the import does not read its heat pump yet.
+This is the first value that those rules predict instead of describe. One value does not prove them. The Cep of this study cannot be compared: its file gives the heating water one temperature below what the radiators need, which the text does not allow.
+
+### A block of flats in two zones, DH predicted
+
+The same was done for 20 flats in two zones, with electric tanks for some and heat pump tanks for others. Both predictions were written down on 28 December 2026, before the values in the file were read.
+
+| Figure | Predicted, ours against the file | Came out, first and second zone | |
+| --- | --- | --- | --- |
+| DH as published | 7 % higher, between 0 and 13 % | 11 and 6 % higher | Met |
+| DH with the closest rules | 1 % higher, between −5 and 7 % | 5 and 0.1 % higher | Met |
+| The closest rules come nearer to the file | In both zones | In both zones | Met |
+
+The file marks the loss of the electric tanks as a default, and which default was our choice ([AMB-236](choices-equipment.md)). It was made before the comparison and changes DH by about 1 %. The Cep of this study has not been compared, because the library does not calculate its cooling by water.
 
 ## Imported study files
 
@@ -136,6 +148,7 @@ Each row is a place where this library is known or suspected to compute differen
 | Default standby loss of gas water heaters, Eq. 1123, Table 127 | Applies the default as printed. An entered value replaces it | Hot-water consumption: higher here | Likely, [#74](https://github.com/bartcortooms/libthbce2020/issues/74) |
 | Room around the tank of a heat-pump water heater, §8.17.3.5.8, Eq. 1770 | Takes 23 °C, as printed | Cep: slightly lower here | Isolated, [#75](https://github.com/bartcortooms/libthbce2020/issues/75) |
 | Photovoltaic production, Eqs. 2366–2374 | As printed | Production: slightly higher here | Likely, from [two rules](official-results.md#solar-panels), [#76](https://github.com/bartcortooms/libthbce2020/issues/76) |
+| Several equal heat pumps on one tank, §8.23.3, Eq. 1293 | The heating gets the rest of the hour after the hot water, as printed | Cep: the heat pumps heat more here and what stands behind them less. Lower here by 1 to 4 % with gas boilers behind them | Likely, from [official results](official-results.md): they multiply the time of the hot water by the number of machines. Predicted for a building that had no part in finding it, and mostly met |
 | Heat pump on outdoor air with unknown performance, §8.23.3.3.1.3, Table 151 (p. 763) | As printed: at −7 °C a machine below 100 kW has 0.50 of its COP at 7 °C | Cep: slightly higher here when it is cold | Likely, from [official results](official-results.md): they fit 0.60, which the table gives for machines above 100 kW, [#77](https://github.com/bartcortooms/libthbce2020/issues/77) |
 | First day of the heating season, §8.4.3 | As printed: the equipment follows at the start of the next day ([AMB-207](choices-comfort.md)) | October heating: slightly lower here | Likely, [#78](https://github.com/bartcortooms/libthbce2020/issues/78) |
 

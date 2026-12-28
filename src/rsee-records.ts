@@ -8,6 +8,7 @@ export class NoteLines<Code extends string> {
   private readonly lines = new Map<Code, number | undefined>()
   constructor(private readonly wording: Readonly<Record<Code, string>>) {}
   add(code: Code, count?: number) { if (!this.lines.has(code)) this.lines.set(code, count) }
+  has(code: Code) { return this.lines.has(code) }
   list(): { readonly code: Code, readonly message: string, readonly count?: number }[] {
     return [...this.lines].map(([code, count]) => ({ code, message: this.wording[code], ...(count === undefined ? {} : { count }) }))
   }
