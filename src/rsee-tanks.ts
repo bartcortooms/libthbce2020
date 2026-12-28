@@ -28,7 +28,7 @@ function tankValues(records: Records, tank: XmlNode) {
 }
 
 /** The number of the generation behind each record of taps, when no pipes run between groups on the way. Type 0 says that there are none, whatever lengths stand beside it (Annexe III Tableau 280, p. 1075). */
-export function generationsBehindTaps({ records }: Reading): (number | undefined)[] {
+export function generationsBehindTaps({ records }: Pick<Reading, 'records'>): (number | undefined)[] {
   const branches = records.list(records.input, 'Distribution_Intergroupe_ECS_Collection', 'Distribution_Intergroupe_ECS')
   return records.list(records.group, 'Emetteur_ECS_Collection', 'Emetteur_ECS').map(emitter => {
     const link = records.number(records.child(emitter, 'Distribution_Groupe_ECS'), 'Id_Dist_Primaire')

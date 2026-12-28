@@ -46,6 +46,7 @@ import { assessResidentialCooledCheckpoint, assessResidentialCooledThC, assessTh
 import { nonDuctedAirServedAreaSumIssue } from '../core/thermal-model/dh-heating-emission.js';
 import { requireIndependentCoolerDeclaration, requireIndependentCoolerProduct } from './independent-cooler-declarations.js';
 import { extractedAirIssue } from '../core/ventilation/extracted-air.js';
+import { pipeOutsideIssue } from '../core/thermal-model/hot-water-pipe-outside.js';
 import { hotWaterLoopIssue } from '../core/thermal-model/hot-water-loop.js';
 import { boilerBehindHeatPumpIssue } from '../simulation/boiler-behind-heat-pump.js';
 import { homesOnHeatPumpIssue } from '../simulation/homes-on-heat-pump.js';
@@ -905,7 +906,8 @@ const SHARED_HP_SYSTEM_KEYS = ['kind', 'homes', 'tanks', 'emitter', 'secondary',
 function requireHomesOnHeatPump({ system }: SharedHpComponent, path: string, reversible: boolean): void {
   const stray = Object.keys(system).filter(key => !SHARED_HP_SYSTEM_KEYS.includes(key));
   requireComposition(stray.length === 0, 'INVALID_DECLARATION', stray.map(key => `${path}.system.${key}`), 'Unknown field for a shared heat pump.');
-  const issue = homesOnHeatPumpIssue(system, reversible), { primaryNetwork, distributionTemperature } = system.secondary ?? {};
+  const issue = homesOnHeatPumpIssue(system, reversible), { primaryNetwork, distributionTemperature, outsidePipe } = system.secondary ?? {}, outside = pipeOutsideIssue(outsidePipe);
+  requireComposition(outside === undefined, 'INVALID_DECLARATION', [`${path}.system.secondary.outsidePipe${outside?.at ?? ''}`], outside?.message ?? '');
   requireComposition(issue === undefined, 'INVALID_DECLARATION', [`${path}.system.${issue?.at}`], issue?.message ?? '');
   const loop = hotWaterLoopIssue(primaryNetwork, distributionTemperature);
   requireComposition(loop === undefined, 'INVALID_DECLARATION', [`${path}.system.secondary.primaryNetwork${loop?.at ?? ''}`], loop?.message ?? '');

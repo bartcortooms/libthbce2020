@@ -85,13 +85,21 @@ describe('the heat pumps of a building', () => {
     }
   })
 
-  it('are refused with water of one temperature, and by name when it is below what the radiators need (Eq. 983)', () => {
+  it('make water of the one temperature in the file, with a note when the radiators need more (Eqs. 983 and 1010, AMB-287)', async () => {
     // The water leaves at 70 °C and loses 20 K in the radiators, so its mean temperature is 60 °C.
-    const constant = (Theta_Wm_Ch, more) => blockersOf({ generation: { Type_Gestion_Chaud_Gen: 1, Theta_Wm_Ch }, ...more })
-    expect(constant(59)).toEqual(['WATER_TOO_COOL'])
-    expect(constant(60)).toEqual(['HEATING_PROGRAMME'])
-    expect(constant(59, { machine: { Typo_Emetteur_Ch: 1 } }).sort()).toEqual(['EMITTER_CLASS', 'WATER_TOO_COOL'])
-  })
+    const constant = Theta_Wm_Ch => imported(4, { generation: { Type_Gestion_Chaud_Gen: 1, Theta_Wm_Ch } })
+    const controlOf = ({ declaration }) => pumpOf(declaration).generationControl
+    expect(controlOf(constant(59))).toEqual({ kind: 'CONSTANT', constantWaterC: 59, distributionMaximumC: 60, generatorMaximumC: 60, belowNetworks: true })
+    expect(controlOf(constant(60))).toEqual({ kind: 'CONSTANT', constantWaterC: 60, distributionMaximumC: 60, generatorMaximumC: 60 })
+    expect([59, 60].map(value => codes(constant(value).approximated).includes('WATER_BELOW_NEED'))).toEqual([true, false])
+    // A declaration has to say that it knows of the contradiction.
+    const silent = constant(59).declaration
+    delete pumpOf(silent).generationControl.belowNetworks
+    expect((await simulate(compiled(silent), year)).cep.status).toBe('execution_error')
+    // Cooler water gives a better COP and nothing else, so the heating takes less electricity.
+    const heating = await Promise.all([50, 60].map(async value => (await simulate(compiled(constant(value).declaration), year)).cep.detail.regulatoryFinal.byCarrier.electricity.importedByPost.heating))
+    expect(heating[0]).toBeLessThan(heating[1])
+  }, 120000)
 
   it('may leave the part load at its default when they only run on and off', () => {
     const { heating } = pumpOf(imported(4, { machine: { Statut_Fonct_Part_Ch: 2, Fonctionnement_Compresseur_Ch: 2 } }).declaration).system.heatPump

@@ -1,5 +1,5 @@
 // The heat pump on outdoor air of a study file that heats the rooms and a tank for hot water (Annexe III §8.23 and §9.14).
-import { auxiliariesOf, compressorIn, file, fitsEmitters, limitsOf, pivotOf, tables, type Names, type Reading } from './rsee-equipment.js'
+import { auxiliariesOf, compressorIn, file, limitsOf, pivotOf, tables, type Names, type Reading } from './rsee-equipment.js'
 import type { Records } from './rsee-records.js'
 import type { XmlNode } from './rsee-xml.js'
 
@@ -55,15 +55,20 @@ function waterPerformance(records: Records, machine: XmlNode) {
   return { kind: 'MEASURED_CELLS', downstreamWaterTemperaturesC: rows.map(row => tapC[row]), airTemperaturesC: columns.map(column => tapAirC[column]), ...valuesOf(cells) }
 }
 
+/** Tableau 216 (p. 809): 2 is the class of radiators and 3 the default for a water circuit. A class of other emitters contradicts the radiators, and these decide (AMB-287). */
+function classOf({ records, approximated }: Reading, machine: XmlNode) {
+  const given = records.number(machine, 'Typo_Emetteur_Ch')
+  if (given !== 1 && given !== 4) return given
+  approximated.add('EMITTER_CLASS_CORRECTED')
+  return 2
+}
+
 /** The heat pump of a study file, or `count` equal ones. The powers are those of one. */
 export function machineOf(reading: Reading, machine: XmlNode, { groupId, generationId, generatorId }: Pick<Names, 'groupId' | 'generationId' | 'generatorId'>, count = 1) {
   const { records, mapped, blockers } = reading, owner = { groupId, generationId, generatorId }
-  const heating = heatingPerformance(records, machine), water = waterPerformance(records, machine), compressor = compressorIn(records, machine, '_Ch', 'Statut_Fonct_Part_Ch')
+  const heating = heatingPerformance(records, machine), water = waterPerformance(records, machine), compressor = compressorIn(records, machine, '_Ch', 'Statut_Fonct_Part_Ch', classOf(reading, machine))
   const limits = limitsOf(records, machine, '_Ch'), waterLimits = limitsOf(records, machine, '_Ecs'), idleRatio = auxiliariesOf(reading, machine, '_Ch')
-  // Tableau 216: 2 is the class of radiators and 3 the default for a water circuit. The file decides.
-  const fits = fitsEmitters(reading, machine, '_Ch', [2, 3])
   if (!heating || !water || !compressor || !limits || !waterLimits || !idleRatio) return void blockers.add('HEAT_PUMP_VALUES')
-  if (!fits) return undefined
   mapped.add('HEAT_PUMP')
   return { kind: 'SHARED_AIR_OUTDOOR_WATER', ...owner,
     heating: { kind: 'AIR_OUTDOOR_WATER_HEATING', ...owner, service: 'HEATING', identicalMachines: count, compressor, limits, idleRatio, ...heating },

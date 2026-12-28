@@ -17,7 +17,7 @@ import type { OpeningStackHeightInput } from './method/core/ventilation/opening-
 import { climateZoneFor, type BioclimaticDeclaration } from './house.js'
 import { residentialEdition, uses2026Envelope } from './method/core/regulatory/residential-edition.js'
 import { Ledger, Notes, verdict, type RseeCoverage, type RseeNote, type RseeUnrecognised, type RseeVerdict } from './rsee-account.js'
-import { withZonesJoined } from './rsee-joined-zones.js'
+import { crossedInWinter, withZonesJoined } from './rsee-joined-zones.js'
 import { Sunspace } from './rsee-sunspace.js'
 import { child as outputChild, childrenOf as outputChildren, parseXml, sliceElement, textOf as outputText, type XmlNode } from './rsee-xml.js'
 
@@ -771,10 +771,12 @@ function sharedAirOf(groups: readonly ImportedGroup[], zoneId: string, floorAbov
 
 /** Whether air can cross the homes of a zone in winter. Tableau 22 fixes a single-family house as through-ventilated, and leaves flats to the project. */
 function crossingOf(zone: XmlNode, groups: readonly ImportedGroup[], { ledger, approximated, flats }: ZoneContext) {
-  const crossing = choiceOf(ledger, zone, 'Is_Traversant', [0, 1], flats ? 'Zone' : undefined)
-  if (flats && crossing === undefined) refuse('INVALID_FILE', 'Zone/Is_Traversant is not 0 or 1. Flats need it (Annexe III Tableau 22).')
+  const written = choiceOf(ledger, zone, 'Is_Traversant', [0, 1], flats ? 'Zone' : undefined)
+  if (flats && written === undefined) refuse('INVALID_FILE', 'Zone/Is_Traversant is not 0 or 1. Flats need it (Annexe III Tableau 22).')
   // §5.6.3.1.3: air crosses a zone of flats in winter when it can cross them in summer and there is a gap under their inner doors.
-  if (crossing === 1 && groups.some(({ airing }) => airing === false)) refuse('INVALID_FILE', 'Zone/Is_Traversant is 1 and Groupe/Delta_trav_surv is 0. Air cannot cross these flats in winter and not in summer (Annexe III §5.6.3.1.3, p. 143).')
+  const { crossing, contradicted } = flats ? crossedInWinter(written, groups.map(({ airing }) => airing)) : { crossing: written, contradicted: false }
+  if (contradicted) approximated.add('WINTER_CROSSING_CONTRADICTED', 'The file says that air crosses these flats in winter (Zone/Is_Traversant 1) and not in summer (Groupe/Delta_trav_surv 0). Annexe III §5.6.3.1.3 (p. 143) allows the first only with the second, and otherwise takes 0. So air does not cross them in either season (AMB-285).')
+  if (crossing === 1 && groups.some(({ airing }) => airing === false)) refuse('INVALID_FILE', 'Zone/Is_Traversant is 1, and Groupe/Delta_trav_surv is 0 for some groups of the zone and 1 for others. Air can cross a zone of flats in winter only when it can cross all its flats in summer (Annexe III §5.6.3.1.3, p. 143).')
   if (!flats && crossing === 0) {
     approximated.add('WINTER_TRAVERSANCE', 'The file declares the zone as not through-ventilated in winter. The method fixes a single-family house as through-ventilated (Annexe III Tableau 22), which is what the declaration carries.')
   }

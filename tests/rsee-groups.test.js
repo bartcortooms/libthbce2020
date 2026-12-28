@@ -88,7 +88,7 @@ describe('several groups of one zone in a study file', () => {
 
   it('refuses what the text has once for a zone', () => {
     expect(refusal(grouped([marked(usual), marked(large)]))).toMatchObject({ code: 'INVALID_FILE', message: expect.stringMatching(/^2 groups are marked as the Hall/) })
-    expect(refusal(grouped([usual, large.replace('<Delta_trav_surv>1<', '<Delta_trav_surv>0<')])).code).toBe('INVALID_FILE')
+    expect(refusal(grouped([usual, large.replace('<Delta_trav_surv>1<', '<Delta_trav_surv>0<')]))).toMatchObject({ code: 'INVALID_FILE', message: expect.stringMatching(/0 for some groups/) })
   })
 
   it('reads a row of houses in several groups', async () => {
