@@ -4,7 +4,7 @@ import { L, n } from './i18n.ts'
 import { palette } from './color.ts'
 import { waterHeatersOf } from './curves.ts'
 import { machinesIn } from './building-energy.ts'
-import { carriers, useNames, maker } from './energy.ts'
+import { annual, carriers, useNames, maker } from './energy.ts'
 import { flatsOf } from './home-words.ts'
 import { besidesOf } from './plant-year.ts'
 import { formerSize } from './flow.ts'
@@ -94,10 +94,10 @@ function plantNames(house: unknown, narrow: boolean) {
       (one
         ? narrow
           ? L('l’autre', 'other')
-          : L('pour l’autre bâtiment', 'for the other building')
+          : L('pour l’autre', 'for the other')
         : narrow
           ? L('les autres', 'others')
-          : L('pour les autres bâtiments', 'for the other buildings')),
+          : L('pour les autres', 'for the others')),
     this: L('Ce bâtiment', 'This building') + size(flatsOf(house))
   }
 }
@@ -123,6 +123,26 @@ function lostNames(run: EnergyRun): Record<'tank' | 'spent', [name: string, shor
     ],
     spent: [L('Perdu par l’appareil', 'Lost by the appliance'), L('Appareil', 'Unit')]
   }
+}
+/** The share of the height of the picture that all bands together have in a year. */
+const thickest = 0.64
+/** The least height that has room for what a common plant makes for others, and for each name of this building under it.
+    It is that of the year in every period, so that the picture keeps its place. */
+function heightFor(run: EnergyRun) {
+  const year = annual(run),
+    others = year.others ? sizeOf(year.others) : 0,
+    { light, fans, cooling } = year.used,
+    own = [year.given, year.water - year.tank, year.tank, year.spent, light, fans, cooling, surplus(year)].filter(
+      value => value >= 500
+    )
+  let H = 326
+  const high = () => {
+    const wide = (value: number) => (value * H * thickest) / sizeOf(year) + 7
+    // The pipes of the heating have a name of one line, and this building has its own over all of its names.
+    return own.reduce((acc, value) => acc + Math.max(35, wide(value)), 20 + 34 + Math.max(35, wide(others)))
+  }
+  while (H < 640 && high() > H - 6) H += 6
+  return H
 }
 /** A line with the name of the building whose Cep this is, over what reaches it or under it on a phone. */
 function ownPart(
@@ -159,13 +179,13 @@ export function energyPicture({ W, run, flows: f, full, before, narrow }: Energy
     tight = !narrow && W < 960,
     // In a narrow column of a computer the year stands under it on the first screen: its bands are a little shorter.
     short = narrow && !phone(),
-    least = others ? 392 : 326,
+    least = others ? heightFor(run) : 326,
     H = Math.round(narrow ? (short ? 328 : 352) + over + under : roomFor(least, within(least, ofWidth(W, 0.5), 760))),
     unit = f.hourly ? 'Wh' : 'kWh',
     u = f.hourly ? 1 : 1000,
     show = (value: number) => n(value / u, 0) + ' ' + unit
   const across = narrow ? W : H,
-    k = (narrow ? Math.min(240, W * 0.48) : H * 0.64) / Math.max(f.hourly ? 200 : 1, full ?? sizeOf(f)),
+    k = (narrow ? Math.min(240, W * 0.48) : H * thickest) / Math.max(f.hourly ? 200 : 1, full ?? sizeOf(f)),
     svg = s('svg.flow.energy', { viewBox: `0 0 ${W} ${H}`, role: 'img', style: { 'max-width': W + 'px' } })
   const pt = (a: number, c: number) => (narrow ? c.toFixed(1) + ' ' + a.toFixed(1) : a.toFixed(1) + ' ' + c.toFixed(1))
   // Between its two columns of words, the machine stands a little before the middle.
@@ -414,7 +434,7 @@ export function energyPicture({ W, run, flows: f, full, before, narrow }: Energy
     place += item.room
   }
   spread(outs, 2, across - 2)
-  if (!narrow && outs[0]?.id === 'others') outs[0].at -= 17
+  if (!narrow && outs[0]?.id === 'others') outs[0].at = Math.max(outs[0].at - 17, outs[0].w / 2 + 3)
 
   // The machine sits on the flows it joins, level with what feeds it.
   const into = sources
