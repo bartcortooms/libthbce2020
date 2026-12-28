@@ -1,10 +1,23 @@
 // What a study file gives of one of its houses: the envelope, the equipment that DH and Cep need, what the visitor has
 // to supply, and what stands in the way of a figure. Nothing here is drawn.
-import { importRsee, importRseeEnergy, importRseeZones, siteOf, teachingClimate } from '../../dist/index.js'
+import {
+  importRsee,
+  importRseeEnergy,
+  importRseeGroups,
+  importRseeZones,
+  siteOf,
+  teachingClimate
+} from '../../dist/index.js'
 import { prepare } from './compile.ts'
-import { hasTwoParts, isCrossed } from './two-parts.ts'
-import type { RseeBuilding, RseeEnergyNote, RseeEnergyOptions, StudyDeclaration } from '../../dist/index.js'
-import type { TwoParts } from './two-parts.ts'
+import { divisionOf, hasParts, isCrossed } from './parts.ts'
+import type {
+  RseeBuilding,
+  RseeEnergyImport,
+  RseeEnergyNote,
+  RseeEnergyOptions,
+  StudyDeclaration
+} from '../../dist/index.js'
+import type { InParts } from './parts.ts'
 import type { Declared, Figure, Machine, OpenedStudy, StudyEquipment, Supplied } from './types.ts'
 
 /** Found by matching a daylight figure printed in real files: see docs/rsee.md. The page names them as an assumption. */
@@ -107,23 +120,54 @@ function equipmentOf(text: string, position: number, energy: ReturnType<typeof i
     dated
   }
 }
-export function jsonOf({ last, equipment, parts }: Pick<OpenedStudy, 'last' | 'equipment' | 'parts'>) {
+export function jsonOf({
+  last,
+  equipment,
+  parts,
+  together
+}: Pick<OpenedStudy, 'last' | 'equipment' | 'parts' | 'together'>) {
   const own = parts?.map(part => part.equipment.declaration ?? null)
   // It holds the building and each of its parts, so it is written without room between the lines.
   return own?.some(Boolean)
-    ? JSON.stringify({ ...last.declaration, parts: own } satisfies TwoParts)
+    ? JSON.stringify({ ...last.declaration, parts: own, ...(together ? { together } : {}) } satisfies InParts)
     : JSON.stringify((equipment?.declaration ?? last.declaration) satisfies Declared, null, 1)
 }
 
-// ---- A building in two parts
+// ---- A building in parts
 /** Each part with its equipment. The one that air crosses comes first, whatever the order of the file. */
 const partsOf = (text: string, position: number, options: RseeEnergyOptions) =>
   importRseeZones(text, options)
     .zones.map(zone => ({ last: zone.summer.envelope, equipment: equipmentOf(text, position, zone) }))
     .toSorted((a, b) => Number(isCrossed(b.last.declaration)) - Number(isCrossed(a.last.declaration)))
+const withoutEquipment = (group: RseeEnergyImport) => {
+  const bare = { ...group }
+  delete bare.declaration
+  return bare
+}
+/**
+ * Each group of the only zone with its equipment. They share their air, so what stands in the way of one stands in the way
+ * of all. For the same reason all have the equipment of the year, or all have that of DH alone.
+ */
+function groupsOf(text: string, position: number, options: RseeEnergyOptions) {
+  const [{ energy, options: shared }] = importRseeGroups(text, options).zones,
+    readAs = (list: typeof energy) => list.map(group => equipmentOf(text, position, group)),
+    read = readAs(energy),
+    blocked = {
+      dh: once(read.flatMap(group => group.blocked.dh)),
+      cep: once(read.flatMap(group => group.blocked.cep))
+    },
+    held = blocked.cep.length ? readAs(energy.map(withoutEquipment)) : read
+  return {
+    parts: held.map((equipment, i) => ({
+      last: energy[i].summer.envelope,
+      equipment: { ...equipment, declaration: blocked.dh.length ? undefined : equipment.declaration, blocked }
+    })),
+    together: shared
+  }
+}
 const once = (notes: readonly RseeEnergyNote[]) =>
   notes.filter(({ code }, i) => notes.findIndex(item => item.code === code) === i)
-/** What holds for both parts together. One with a DH is enough to show it, and Cep needs both. */
+/** What holds for all parts together. One with a DH is enough to show it, and Cep needs all. */
 function together(parts: NonNullable<OpenedStudy['parts']>): StudyEquipment {
   const [{ equipment: first }] = parts,
     all = parts.map(({ equipment }) => equipment),
@@ -154,11 +198,26 @@ export function readHouse(
     },
     last = calculable(importRsee(text, options)),
     zones = last.declaration.building.zones.length > 1 ? partsOf(text, position, options) : undefined,
-    parts = hasTwoParts(last.declaration) ? zones : undefined,
-    equipment = zones ? together(zones) : equipmentOf(text, position, importRseeEnergy(text, options)),
+    groups =
+      divisionOf(last.declaration) === 'groups' && hasParts(last.declaration)
+        ? groupsOf(text, position, options)
+        : undefined,
+    parts = groups?.parts ?? (hasParts(last.declaration) ? zones : undefined),
+    shared = groups?.together,
+    pieces = parts ?? zones,
+    equipment = pieces ? together(pieces) : equipmentOf(text, position, importRseeEnergy(text, options)),
     study = {
-      ...{ text, buildings, position, last, equipment, answer, json: jsonOf({ last, equipment, parts }) },
-      ...(parts ? { parts } : {})
+      ...{
+        text,
+        buildings,
+        position,
+        last,
+        equipment,
+        answer,
+        json: jsonOf({ last, equipment, parts, together: shared })
+      },
+      ...(parts ? { parts } : {}),
+      ...(shared ? { together: shared } : {})
     },
     automatic = shuttersOf(last)
   // An answer that was given for another house of the file is only named where this one rests on it.

@@ -5,7 +5,7 @@ import { computed } from './figures.ts'
 import type { AnnualReport, EnergyRun, MakeUp } from './types.ts'
 
 function energyOf(report: AnnualReport): Pick<MakeUp, 'energy' | 'bought'> {
-  // The Cep of a building in two parts comes without its parts.
+  // The Cep of a building in parts comes without its parts.
   if (!computed(report.cep) || !report.cep.detail.byCarrier) return {}
   // For the whole year the account reads nothing but the report.
   const { rows } = cepAccount({ report, curves: {} } as unknown as EnergyRun),

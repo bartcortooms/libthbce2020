@@ -1,5 +1,5 @@
 // A figure seen as one hour: its picture, and its day beside it.
-import { inTwoParts, shownIn } from './home-words.ts'
+import { inParts, shownIn } from './home-words.ts'
 import { h } from './dom.ts'
 import { L, n, stamp, upper } from './i18n.ts'
 import { go, state } from './store.ts'
@@ -104,7 +104,7 @@ export function oneHour(run: ShownRun, before: ShownRun | undefined, narrow: boo
         title,
         sentenceCase(typicalYear(run)) +
           '. ' +
-          (inTwoParts(run.house)
+          (inParts(run.house)
             ? L(
                 `Le calcul fait cette heure pour chaque partie ${home.of}, avec ses propres [[nodes|températures]]. Celles-ci sont leur moyenne. Seul${home.e}, ${home.it} serait à ${n(need.alone[hour], 1)} °C pendant cette heure. ${words}`,
                 `The calculation makes this hour for each part ${home.of}, with its own [[nodes|temperatures]]. These are their mean. On its own it would be at ${n(need.alone[hour], 1)} °C during this hour. ${words}`
@@ -115,7 +115,7 @@ export function oneHour(run: ShownRun, before: ShownRun | undefined, narrow: boo
               ))
       ),
       // The three temperatures of a part balance, and their mean over two parts does not. The equations under the picture are those of each.
-      inTwoParts(run.house)
+      inParts(run.house)
         ? h('div.frame', day(needLanes(need, before?.curves.need, true, false)))
         : pair(network(run as NeedRun, hour, narrow, first), day(needLanes(need, before?.curves.need, true, false)))
     ]

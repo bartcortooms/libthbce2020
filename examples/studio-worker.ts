@@ -8,8 +8,8 @@ import {
   teachingClimate
 } from '../dist/index.js'
 import { prepare } from './studio/compile.ts'
-import { isTwoParts } from './studio/two-parts.ts'
-import { yearOfParts } from './studio/two-parts-year.ts'
+import { isInParts } from './studio/parts.ts'
+import { yearOfParts } from './studio/parts-year.ts'
 import { curvesOf } from './studio/curves.ts'
 import { figuresOf, figuresOfRun, indicators, mains } from './studio/figures.ts'
 import { makeUpOf } from './studio/make-up.ts'
@@ -22,7 +22,7 @@ const legalDays = Array.from({ length: 8760 }, (_, hour) => legal(hour)[0])
 
 // The full devices and heat balances stay here and are served one UTC day at a time.
 let hours: HourlyResults | undefined
-/** The summer of each part of a building in two parts. */
+/** The summer of each part of a building in parts. */
 let summers: Awaited<ReturnType<typeof yearOfParts>>['summers'] = []
 
 function observe(hour: number, part?: Part): HourRecord {
@@ -80,7 +80,7 @@ self.onmessage = async ({ data }: MessageEvent<Order>) => {
     if (data.type === 'probe') {
       // An annual run of a candidate change: figures and ceilings only, no hourly records.
       const climate = await climateFor(siteOf(data.house), data.thBC, data.thD)
-      if (isTwoParts(data.house)) {
+      if (isInParts(data.house)) {
         const { report, parts } = await yearOfParts(data.house, climate, {
             figs: data.fig ? [data.fig] : mains,
             assume: study => assume(study, data.assumed)
@@ -102,7 +102,7 @@ self.onmessage = async ({ data }: MessageEvent<Order>) => {
     const climate = await climateFor(siteOf(house), thBC, thD)
     const early = (figures: Figures) => self.postMessage({ type: 'early', run: data.run, figures }),
       onProgress = (progress: Progress) => self.postMessage({ type: 'progress', run: data.run, ...progress })
-    if (isTwoParts(house)) {
+    if (isInParts(house)) {
       const year = await yearOfParts(house, climate, {
         figs: mains,
         days: legalDays,

@@ -1,7 +1,7 @@
 // Open a study exported by an RE2020 tool (RSEE, XML). The file is read on this device, one
 // house of it becomes a declaration, and the import report says what was kept.
-import { flatsOf, groupsIn, hasLift, inTwoParts } from './home-words.ts'
-import { nearestOf, printedParts } from './two-parts.ts'
+import { flatsOf, groupsIn, hasLift, inParts } from './home-words.ts'
+import { nearestOf, printedParts } from './parts.ts'
 import {
   bioclimaticDeclaration,
   exportRsee,
@@ -447,7 +447,7 @@ export const isStudy = (inputs: Inputs) => isDeclaration(inputs) && inputs.json 
 
 /** What the study itself says of its figures, while its house is on screen. */
 export const ofStudy = (inputs: Inputs) => (isStudy(inputs) ? resultsOf(current()!) : undefined)
-/** Of a building in two parts the DH is that of the part that comes closest to its own ceiling. */
+/** Of a building in parts the DH is that of the part that comes closest to its own ceiling. */
 export function resultsOf(study: OpenedStudy): RseeFileResults {
   const results = study.last.report.fileResults ?? {},
     parts = printedParts(study),
@@ -573,7 +573,7 @@ function drawnFor(study: OpenedStudy, fig: Figure) {
   if (fig === 'bbio' || !study.equipment?.declaration)
     return flats === undefined
       ? L(' Les kWh de l’image sont ceux de l’ensemble.', ' The kWh of the picture are those of the whole.')
-      : inTwoParts(study.last.declaration)
+      : inParts(study.last.declaration)
         ? L(
             ' Les kWh de l’image aussi. Le bâtiment est calculé en deux parties, car l’air traverse les logements de l’une et non ceux de l’autre. Les températures de l’image sont leur moyenne.',
             ' So are the kWh of the picture. The building is calculated in two parts, because air crosses the flats of one and not those of the other. The temperatures of the picture are their mean.'
@@ -611,7 +611,7 @@ export const homesTogether = (study: OpenedStudy, fig: Figure, drawn: boolean) =
       : [
           h('b', L(`Un bâtiment de ${count} logements.`, `A building of ${count} flats.`)),
           // Each part of a building has a DH of its own.
-          inTwoParts(study.last.declaration)
+          inParts(study.last.declaration)
             ? fig === 'dh'
               ? null
               : L(

@@ -41,7 +41,7 @@ import { renderYear } from './year.ts'
 import type { Unavailable } from './reasons.ts'
 import type { Run, ShownRun } from './types.ts'
 
-/** The Cep of a building in two parts is of both together, and the pictures are of one. */
+/** The Cep of a building in parts is of all together, and the pictures are of one. */
 const withoutPicture = ({ report }: Run) =>
   h(
     'div.absent',
@@ -55,12 +55,12 @@ const withoutPicture = ({ report }: Run) =>
       'p',
       computed(report.cep)
         ? L(
-            'Il est celui des deux parties ensemble. Cette page ne montre pas encore d’où il vient, ni ses heures.',
-            'It is that of both parts together. This page does not show where it comes from yet, nor its hours.'
+            'Il est celui du bâtiment entier. Cette page ne montre pas encore d’où il vient, ni ses heures.',
+            'It is that of the whole building. This page does not show where it comes from yet, nor its hours.'
           )
         : L(
-            'Nous ne pouvons pas calculer ensemble l’énergie de ses deux parties.',
-            'We cannot calculate the energy of its two parts together.'
+            'Nous ne pouvons pas calculer ensemble l’énergie de ses parties.',
+            'We cannot calculate the energy of its parts together.'
           )
     )
   )
@@ -328,7 +328,7 @@ const topRow = () =>
     h(
       'div.stageSwitches',
       ...drawn(phone() || state.describing || state.comparing || canVary() ? null : beforeAfter()),
-      // The Cep of a building in two parts has neither a picture nor a calculation to follow.
+      // The Cep of a building in parts has neither a picture nor a calculation to follow.
       state.fig === 'cep' && shown()?.parts ? null : viewSwitch()
     )
   )

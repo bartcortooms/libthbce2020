@@ -1,6 +1,7 @@
 // What the page calls the home on screen. It is a house, or a block of flats from a study. The Bbio of a block is
 // calculated for the building at once, DH and Cep for its average flat (AMB-180): so the pictures do not show the same.
-import { partNames } from './two-parts.ts'
+import { partNames } from './parts.ts'
+import type { Division } from './parts.ts'
 import { L } from './i18n.ts'
 import type { Figure, Part } from './types.ts'
 
@@ -23,7 +24,7 @@ export const groupsIn = (house: unknown) => {
   return counts.some(count => count > 1) ? counts.reduce((sum, count) => sum + count, 0) : undefined
 }
 /** Whether a building is calculated in parts, each with its own temperatures: two zones (AMB-197 and AMB-206) or several groups. */
-export const inTwoParts = (house: unknown) => (zonesOf(house)?.length ?? 1) > 1 || groupsIn(house) !== undefined
+export const inParts = (house: unknown) => (zonesOf(house)?.length ?? 1) > 1 || groupsIn(house) !== undefined
 /** What a part is called. The hours do not keep the groups in the order of the study. */
 export const partName = (house: unknown, groupId: string) => {
   const zones = zonesOf(house) ?? [],
@@ -92,20 +93,24 @@ const flat = (): HomeWords => ({
   e: '',
   before: L('avant le changement', 'before the change')
 })
-const onePart = (part: Part): HomeWords => ({
-  the: partNames(part).the,
-  of: partNames(part).of,
-  inside: L('dans ', 'in ') + partNames(part).the,
-  this: L('cette partie', 'this part'),
-  it: L('elle', 'it'),
-  held: L('la', 'it'),
-  e: 'e',
-  before: L('avant le changement', 'before the change')
-})
-/** The whole, which the three figures judge. Of a building in two parts DH judges each. */
+const onePart = (part: Part, division: Division): HomeWords => {
+  const { the, of } = partNames(part, division),
+    group = division === 'groups'
+  return {
+    the,
+    of,
+    inside: L('dans ', 'in ') + the,
+    this: group ? L('ce groupe', 'this group') : L('cette partie', 'this part'),
+    it: group ? L('il', 'it') : L('elle', 'it'),
+    held: group ? L('le', 'it') : L('la', 'it'),
+    e: group ? '' : 'e',
+    before: L('avant le changement', 'before the change')
+  }
+}
+/** The whole, which the three figures judge. Of a building in parts DH judges each. */
 export const wholeOf = (declared: unknown) => {
-  const { part } = (declared ?? {}) as { part?: Part }
-  return part !== undefined ? onePart(part) : flatsOf(declared) === undefined ? house() : building()
+  const { part, division = 'zones' } = (declared ?? {}) as { part?: Part; division?: Division }
+  return part !== undefined ? onePart(part, division) : flatsOf(declared) === undefined ? house() : building()
 }
 /** What the kWh and the temperatures of a picture belong to. */
 export const shownIn = (declared: unknown, fig: Figure) =>

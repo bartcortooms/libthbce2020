@@ -1,5 +1,6 @@
 // The shapes that the modules of the Atelier share: the house as its settings, a calculated year, and what is on
 // screen. What a report holds is typed by the library. Types that only one module and its callers need stand there.
+import type { InParts } from './parts.ts'
 import type { ColourChoice } from './colours.ts'
 import type { Own } from './own.ts'
 import type { Brief } from './plan-import-brief.ts'
@@ -137,7 +138,7 @@ export interface Figures {
   over: Partial<Record<Judged, boolean>>
   /** What they are made of, where somebody asked for it. */
   makeUp?: MakeUp | undefined
-  /** The DH of each part of a building in two parts. `values.dh` is then the highest. */
+  /** The DH of each part of a building in parts. `values.dh` is then the highest. */
   dhOf?: readonly (number | undefined)[] | undefined
 }
 /** The parts of the figures of a year, as far as a year without its hours tells them. */
@@ -253,14 +254,14 @@ export interface Run {
   shell: boolean
   report: AnnualReport
   curves: Curves
-  /** The summer of each part of a building in two parts: see two-parts.ts. */
+  /** The summer of each part of a building in parts: see parts.ts. */
   parts?: readonly (PartYear | undefined)[] | undefined
   /** Of a year of one part: which one it is, and the year of the building. */
   part?: Part | undefined
   whole?: Run | undefined
 }
-/** One part of a building: the flats that air crosses, or the others. */
-export type Part = 0 | 1
+/** One part of a building, by its number from 0: see parts.ts. */
+export type Part = number
 export interface PartYear {
   report: Partial<AnnualReport>
   curves: Pick<Curves, 'summer' | 'floor'>
@@ -357,7 +358,7 @@ export interface View {
   drawing: boolean
   /** The house and its variants stand side by side, in the place of the picture. */
   comparing: boolean
-  /** The part of a building in two parts whose summer is shown. Without a choice of the visitor the page takes one. */
+  /** The part of a building in parts whose summer is shown. Without a choice of the visitor the page takes one. */
   part: Part | undefined
   sheet: Sheet
 }
@@ -409,8 +410,10 @@ export interface OpenedStudy extends Supplied {
   last: RseeImport
   /** What was read of its equipment. A house kept by an earlier version of the page has none of it. */
   equipment?: StudyEquipment | undefined
-  /** Each part of a building in two parts, as a building of its own. `equipment` then says what holds for both together. */
+  /** Each part of a building in parts, as a building of its own. `equipment` then says what holds for all together. */
   parts?: readonly { last: RseeImport; equipment: StudyEquipment }[] | undefined
+  /** What the groups of a zone have together: see parts.ts. */
+  together?: InParts['together']
   json: string
   /** What the visitor supplied for the houses of this file, also when this one has no use for it. */
   answer?: Supplied | undefined
@@ -459,7 +462,7 @@ export interface House extends Version {
   variants?: readonly Variant[] | undefined
   /** The variant that is on screen. `start` is then the house itself. */
   variant?: number | undefined
-  /** The part that was on screen of a building in two parts. */
+  /** The part that was on screen of a building in parts. */
   part?: Part | undefined
   /** When it was last on screen, for the order of the list. */
   used?: number | undefined

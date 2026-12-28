@@ -1,5 +1,5 @@
 // The calculation behind the pictures of Bbio.
-import { inTwoParts, partName, wholeOf } from './home-words.ts'
+import { inParts, partName, wholeOf } from './home-words.ts'
 import { onCompass } from './own.ts'
 import { replayBbio } from '../../dist/index.js'
 import { useState } from 'preact/hooks'
@@ -612,7 +612,7 @@ function nodes(run: NeedRun, hour: number) {
 }
 export function hourOfNeed(run: NeedRun, before: NeedRun | undefined, hour: number, record: HourRecord | undefined) {
   const groups = record?.bbio?.groups,
-    parts = inTwoParts(run.house),
+    parts = inParts(run.house),
     nameOf = ({ groupId }: BbioGroupHour) => partName(run.house, groupId),
     inOrder = (rows: readonly BbioGroupHour[]) =>
       [...rows].sort((a, b) => nameOf(a).localeCompare(nameOf(b), 'fr', { numeric: true })),

@@ -3,7 +3,7 @@
 import { L, n, upper } from './i18n.ts'
 import { allowanceFrom, digits } from './figures.ts'
 import type { RseeFileResults } from '../../dist/index.js'
-import type { Printed } from './two-parts.ts'
+import type { Division, Printed } from './parts.ts'
 import type { Figure, Figures, Judged } from './types.ts'
 
 const judged: readonly Judged[] = ['bbio', 'dh', 'cep', 'cepNr']
@@ -37,12 +37,17 @@ const stands = ({ value, limit }: Printed) =>
   value === undefined || limit === undefined ? undefined : placeOf(value, limit)
 /**
  * One sentence on every figure of the study that has a ceiling, or on what is missing. `parts` are the DH of a building in
- * two parts, of which `file` has the one closest to its ceiling.
+ * parts, of which `file` has the one closest to its ceiling.
  */
-export function headlineOf(file: RseeFileResults, parts: readonly Printed[] = []) {
+export function headlineOf(file: RseeFileResults, parts: readonly Printed[] = [], division: Division = 'zones') {
   const { values, limits } = printed(file),
-    apart = parts.length > 0 && (stands(parts[0]) !== stands(parts[1]) || stands(parts[0]) === undefined),
-    nameOf = (key: Judged) => (key === 'dh' && apart ? L('le DH d’une partie', 'the DH of one part') : shortNames[key]),
+    one =
+      division === 'groups'
+        ? L('le DH d’un groupe', 'the DH of one group')
+        : L('le DH d’une partie', 'the DH of one part'),
+    places = new Set(parts.map(stands)),
+    apart = places.size > 1 || places.has(undefined),
+    nameOf = (key: Judged) => (key === 'dh' && apart ? one : shortNames[key]),
     here = judged.filter(key => values[key] !== undefined),
     known = here.filter(key => limits[key] !== undefined)
   if (!here.length) return L('Cette étude ne contient pas de résultats', 'This study holds no results')
@@ -87,44 +92,54 @@ export function titleOf(fig: Figure, file: RseeFileResults) {
     ? own.map(say).join('. ')
     : L(`Pas de ${shortNames[fig]} dans ce fichier`, `No ${shortNames[fig]} in this file`)
 }
-/** Where two figures stand that each have a ceiling. */
-function placesOf([a, b]: readonly Printed[]) {
-  const [first, second] = [stands(a), stands(b)],
-    one = a.limit === b.limit
-  if (first !== second)
-    return first === 'above' || second === 'above'
-      ? L('un seul dépasse son plafond', 'only one exceeds its ceiling')
-      : L('aucun ne dépasse son plafond', 'neither exceeds its ceiling')
-  if (first === 'at') return L('tous deux au niveau du plafond', 'both level with the ceiling')
+/** Where some figures stand that each have a ceiling. */
+function placesOf(parts: readonly Printed[]) {
+  const places = parts.map(stands),
+    [first] = places,
+    one = new Set(parts.map(({ limit }) => limit)).size === 1,
+    two = parts.length === 2,
+    all = two ? L('tous deux ', 'both ') : L('tous ', 'all '),
+    above = places.filter(place => place === 'above').length
+  if (places.some(place => place !== first)) {
+    if (above === 1) return L('un seul dépasse son plafond', 'only one exceeds its ceiling')
+    if (above) return L(`${above} dépassent leur plafond`, `${above} exceed their ceilings`)
+    return L('aucun ne dépasse son plafond', `${two ? 'neither' : 'none'} exceeds its ceiling`)
+  }
+  if (first === 'at') return all + L('au niveau du plafond', 'level with the ceiling')
   if (first === 'under')
-    return one
-      ? L('tous deux sous le plafond', 'both under the ceiling')
-      : L('tous deux sous leur plafond', 'both under their ceilings')
-  return one
-    ? L('tous deux au-dessus du plafond', 'both above the ceiling')
-    : L('tous deux au-dessus de leur plafond', 'both above their ceilings')
+    return all + (one ? L('sous le plafond', 'under the ceiling') : L('sous leur plafond', 'under their ceilings'))
+  return (
+    all +
+    (one ? L('au-dessus du plafond', 'above the ceiling') : L('au-dessus de leur plafond', 'above their ceilings'))
+  )
 }
-/** The title of DH for a building in two parts. `names` are those of the parts. */
+/** The title of DH for a building in parts. `names` are those of the parts. */
 export function titleOfParts(parts: readonly Printed[], names: readonly { of: string }[]) {
-  const at = parts.findIndex(({ value }) => value !== undefined),
+  const given = parts.filter(({ value }) => value !== undefined),
     figure = ({ value }: Printed) => n(value!, digits.dh),
-    colon = L('\u00a0: ', ': ')
-  if (at < 0) return titleOf('dh', {})
-  if (parts.some(({ value }) => value === undefined)) {
-    const { value, limit } = parts[at],
-      one = `DH ${names[at].of} ${figure(parts[at])}`
+    colon = L('\u00a0: ', ': '),
+    [only] = given
+  if (!only) return titleOf('dh', {})
+  if (given.length === 1) {
+    const { value, limit } = only,
+      one = `DH ${names[parts.indexOf(only)].of} ${figure(only)}`
     return limit === undefined
       ? one + L(', sans plafond dans le fichier', ', no ceiling in the file')
       : one + colon + standingOf('dh', value!, limit)
   }
-  const both = 'DH ' + parts.map(figure).join(L(' et ', ' and ')),
-    known = parts.filter(({ limit }) => limit !== undefined).length
-  if (known === parts.length) return both + colon + placesOf(parts)
+  const values = given.map(({ value }) => value!),
+    ends = [Math.min(...values), Math.max(...values)].map(value => n(value, digits.dh)),
+    all =
+      'DH ' +
+      (given.length > 4 ? L(`de ${ends[0]} à ${ends[1]}`, `from ${ends[0]} to ${ends[1]}`) : listed(given.map(figure))),
+    known = given.filter(({ limit }) => limit !== undefined).length
+  if (known === given.length) return all + colon + placesOf(given)
+  if (!known) return all + L(', sans plafond dans le fichier', ', no ceiling in the file')
   return (
-    both +
-    (known
+    all +
+    (known === 1
       ? L(', un seul plafond dans le fichier', ', only one ceiling in the file')
-      : L(', sans plafond dans le fichier', ', no ceiling in the file'))
+      : L(`, ${known} plafonds dans le fichier`, `, ${known} ceilings in the file`))
   )
 }
 /** What the figure means, for someone who sees it for the first time. */

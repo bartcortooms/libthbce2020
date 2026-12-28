@@ -9,7 +9,7 @@ import { plain } from './messages.ts'
 import { decide, decisions } from './own.ts'
 import type { Decision } from './own.ts'
 import { knownFor, lookWith, resume } from './results.ts'
-import { firstOfStudy, highest, yearOfPart } from './two-parts.ts'
+import { firstOfStudy, highest, yearOfPart } from './parts.ts'
 import { firstOf, isChanged, mostVariants, newId } from './variants.ts'
 import { compute, fetchDay, halt, listen, recall, recordAt } from './worker.ts'
 import type { Part } from './worker.ts'
@@ -98,7 +98,7 @@ export const draw = () => emit('draw')
 
 /** The year of the house that this one is compared with, once both are there. */
 export const yearBefore = () => (state.run ? state.start?.run : undefined)
-/** The part of a building in two parts whose summer is shown. */
+/** The part of a building in parts whose summer is shown. */
 export function partHere(): BuildingPart {
   if (state.part !== undefined) return state.part
   const study = state.houses.find(({ id }) => id === state.house)?.study,
@@ -110,7 +110,7 @@ export function partHere(): BuildingPart {
   )
 }
 const valueOf = (measure: { status: string; value?: number } | undefined) => measure?.value
-/** A year as the figure on screen takes it: the DH of a building in two parts is that of the part that is shown. */
+/** A year as the figure on screen takes it: the DH of a building in parts is that of the part that is shown. */
 export const forFigure = <Year extends Run | undefined>(run: Year) =>
   (run?.parts && state.fig === 'dh' ? yearOfPart(run, partHere()) : run) as Year
 /** The house whose picture is shown, and the one it is compared with. */

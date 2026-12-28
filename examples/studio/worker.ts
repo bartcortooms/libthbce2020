@@ -63,7 +63,7 @@ let worker: Worker | undefined,
   held: Run | undefined,
   job: Job | undefined,
   wanted: Wanted | undefined
-/** By day and, where a building has two parts, by the part that they are of. */
+/** By day and, where a building has parts, by the part that they are of. */
 const days = new Map<string, HourRecord[]>(),
   pending = new Set<string>(),
   keyOf = (day: number, part: BuildingPart | undefined) => day + '.' + (part ?? '')

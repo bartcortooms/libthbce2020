@@ -61,9 +61,9 @@ export function results(columns: Column[], key: Judged, rough: boolean, joint: b
     label: [
       h('b', name),
       h('small', short + ', ' + unit),
-      // Of a building in two parts the table has one DH.
+      // Of a building in parts the table has one DH.
       key === 'dh' && having.some(({ dhOf }) => dhOf)
-        ? h('small', L('de la partie la plus haute', 'of the higher part'))
+        ? h('small', L('de la partie la plus haute', 'of the highest part'))
         : null
     ],
     cells: columns.map((column, i) => {

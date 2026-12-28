@@ -12,7 +12,7 @@ interface Packed {
   report: AnnualReport
   /** [figure, curve] in the order of the block. Each curve has 8,760 numbers of 32 bits. */
   names: [keyof Curves, string][]
-  /** The years of the parts of a building in two parts: the report of each, and its curves as those of the whole. */
+  /** The years of the parts of a building in parts: the report of each, and its curves as those of the whole. */
   parts?: ({ report: PartYear['report']; names: Packed['names'] } | null)[]
   /** Gzip of the block, as base64. */
   block: string
