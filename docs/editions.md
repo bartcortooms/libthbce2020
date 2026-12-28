@@ -4,12 +4,12 @@
 
 | Filing date, inclusive | Edition | `limits.maxima.ceilingHeight` when requesting limits |
 | --- | --- | --- |
-| 1 January 2024 through 31 December 2024 | `BEFORE_RETEX_2024` | Omit |
+| 1 January 2022 through 31 December 2024 | `BEFORE_RETEX_2024` | Omit |
 | 1 January 2025 through 30 April 2026 | `RETEX_2024` | Omit |
 | 1 May through 30 June 2026 | `GTM_2026` | Omit |
 | From 1 July 2026 under the implemented edition | `RIVATON_2026` | Supply a sourced value in metres |
 
-These are the filing intervals supported by the library’s residential Cep calculation. This implementation starts with the complete 2024 filing year for ordinary new single dwellings. The date describes verified coverage. Earlier filings have separate Bbio-only and DH-limit rules. A later date selects the latest edition implemented here. Check the applicable text for subsequent amendments and the actual project’s eligibility.
+These are the filing intervals supported by the library’s residential Cep calculation. RE2020 applies to homes from 1 January 2022 (arrêté of 4 August 2021, art. 51 II), and an earlier date is refused. Annexe III was corrected in 2022, and the library uses the corrected text for every date ([AMB-288](choices-equipment.md)). A later date selects the latest edition implemented here. Check the applicable text for subsequent amendments and the actual project’s eligibility.
 
 ## Try a different filing date
 
@@ -59,7 +59,7 @@ console.log(edition, bbio.maximum, cep.maximum, cepNr.maximum, icEnergie.maximum
 
 Each ceiling has its `unit`, the `base` of an average house and the `coefficients` that modulate it. `maximum` is unrounded and equals `base × (1 + the sum of the coefficients)`. For Bbio it is the `maximum` of `distancesToMaxima`.
 
-**Ic énergie** is available here only. Chapter II.II gives it the same modulation as Cep,nr in all four editions, including the ceiling-height term from July 2026. Chapter III.II sets its base at 160 kg CO₂e/m² for a house without a district heating network, whatever the filing year. Décret 2024-1258 added another base for a house on such a network, which this function does not cover. The library does not calculate the Ic énergie of a house, so a report has no such ceiling.
+**Ic énergie** is available here only. Chapter II.II gives it the same modulation as Cep,nr in all four editions, including the ceiling-height term from July 2026. Chapter III.II sets its base at 160 kg CO₂e/m² for a house without a district heating network, whatever the filing year. Until 31 December 2023 a house on a plot that was already prepared for gas has a base of 280. `houseCeilings` has no place for that fact and gives the 160 of the ordinary case, which is lower. Décret 2024-1258 added another base for a house on such a network, which this function does not cover. The library does not calculate the Ic énergie of a house, so a report has no such ceiling.
 
 ## What to declare
 
@@ -84,7 +84,7 @@ Consider a 90 m² air-conditioned house in H3 at 399 m, BR2, fully established c
 
 Two changes explain the difference. See the [earlier R.172-4 tables, pp. 6–7 and 10–12](https://rt-re-batiment.developpement-durable.gouv.fr/IMG/pdf/chapitre1a3_annexe_r172-4_avant-retex2024.pdf), [décret 2024-1258, art. 2 II 1° and 4°, art. 3](https://www.legifrance.gouv.fr/eli/decret/2024/12/30/ATDL2426650D/jo/texte) and FAQ RE2020 212, whose ministry address no longer answered on 21 December 2026.
 
-| MI input | 2024 | 2025 |
+| MI input | 2022 to 2024 | 2025 |
 | --- | ---: | ---: |
 | Bbio surface points up to 100 m² | 49 − 0.50 S | 49 − 0.49 S |
 | Above 100 through 150 m² | 19 − 0.20 S | 18 − 0.18 S |

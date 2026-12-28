@@ -2334,7 +2334,7 @@ function authorCompactHouse(input: CompactResidentialConstructionInput,
   need(named(input?.id), 'id', 'Name the evaluated house.');
   const edition = residentialEdition(input.permitDepositDate);
   if (edition === undefined) return { status: 'invalid', reasons: [{ inputPath: 'permitDepositDate',
-    message: 'Compact Cep authoring requires a real permit filing date in YYYY-MM-DD format from 2024-01-01.' }] };
+    message: 'Compact Cep authoring requires a real permit filing date in YYYY-MM-DD format from 2022-01-01.' }] };
   validateCompactEdition(input, edition, geometry?.kind === 'OCCUPIED_GABLE', cooledDeclared, need);
   if (ventilationKind === HP_VENTILATION)
     validateAssessedHygroVentilation(input as CompactResidentialConstructionInput & { ventilation: CompactAssessedHygroVentilation }, need);

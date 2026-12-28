@@ -38,7 +38,9 @@ function refused(house, path, climate = weather) {
 
 describe('pre-RETEX ordinary single-house permits', () => {
   it('distinguishes scope from dates and admits only the matching edition', async () => {
-    expect(residentialEdition('2023-12-31')).toBeUndefined()
+    expect(residentialEdition('2021-12-31')).toBeUndefined()
+    expect(residentialEdition('2022-01-01')).toBe('BEFORE_RETEX_2024')
+    expect(residentialEdition('2023-12-31')).toBe('BEFORE_RETEX_2024')
     expect(residentialEdition('2024-02-29')).toBe('BEFORE_RETEX_2024')
     expect(residentialEdition('2024-04-31')).toBeUndefined()
     expect(residentialEdition('2025-01-01')).toBe('RETEX_2024')
@@ -47,7 +49,7 @@ describe('pre-RETEX ordinary single-house permits', () => {
     expect(admit).toThrow(/matching residential edition/)
     const declaration = request.limits.maxima
     expect(() => calculateResidentialMiMaximaRaw({ ...declaration, edition: 'RETEX_2024' })).toThrow(/matching/)
-    expect(() => calculateResidentialMiMaximaRaw({ ...declaration, permitDepositDate: '2023-12-31' })).toThrow(/matching/)
+    expect(() => calculateResidentialMiMaximaRaw({ ...declaration, permitDepositDate: '2021-12-31' })).toThrow(/matching/)
   })
 
   // Annexe R.172-4, MI III.I.1. At H2b under 400 m with BR1 and zero attic, only Mbsurf_moy varies.
@@ -111,6 +113,8 @@ describe('pre-RETEX ordinary single-house permits', () => {
 
 describe('compact filing editions', () => {
   it.each([
+    ['2022-01-01', 'BEFORE_RETEX_2024', 'electric'],
+    ['2023-09-15', 'BEFORE_RETEX_2024', 'air-water'],
     ['2024-01-01', 'BEFORE_RETEX_2024', 'drawing'],
     ['2024-02-29', 'BEFORE_RETEX_2024', 'gas'],
     ['2024-12-23', 'BEFORE_RETEX_2024', 'air-water'],
@@ -241,7 +245,7 @@ describe('compact filing editions', () => {
     expect(request.cep.constraint.category).toBe(1)
   })
 
-  it.each(['2023-12-31', '2024-02-30', '2026-02-29', '2026-06-31', '2026-7-01', '2026-07-01T00:00:00Z', null])(
+  it.each(['2021-12-31', '2024-02-30', '2026-02-29', '2026-06-31', '2026-7-01', '2026-07-01T00:00:00Z', null])(
     'refuses a missing, invalid or unsupported filing date %s', date => {
       const input = exampleHouse('electric')
       input.permitDepositDate = date
