@@ -15,6 +15,10 @@ Each version says what it changes in **calculated results** and in **declaration
 - **More study files with a heat pump and radiators open.** Several sets of radiators in one group are read as one when they differ in nothing but their size (AMB-276). Several kinds of electric heaters can stand beside them, in a declaration too with `otherHeaters` (AMB-277). A tank whose second heater has a share of 0 has four equal layers, and the import report says so (AMB-275). Such files were refused before. No other result changes.
 - **Permits of 2022 and 2023** get their Cep, Cep,nr and the ceilings of a house, in declarations and study files. RE2020 applies to homes from 1 January 2022, and an earlier permit is refused. The figures are those of the same house with a permit of 2024: the conversion factors, the calculation of homes and the ceilings did not change between them. (AMB-288)
 
+### Declarations and interface
+
+- **A house over a ventilated crawl space** (« vide sanitaire ») can be declared: `envelope.crawlSpace` takes the place of `envelope.slab` in a `House`, a described shape and an envelope without equipment. It gives Bbio, DH, Cep and Cep,nr, and `exportRsee` writes it. `crawlSpaceFloor` calculates the U of such a floor alone. In TypeScript `envelope.slab` of a `House` can now be absent. No result of an existing declaration changes. ([the guide](docs/houses.md#a-house-over-a-crawl-space), AMB-295 to AMB-297)
+
 ## 0.13.0
 
 ### Calculated results

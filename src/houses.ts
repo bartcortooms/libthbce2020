@@ -1,12 +1,15 @@
-import type { House } from './house.js'
+import type { Declaration, House } from './house.js'
+import type { CompactSlab } from './method/authoring/compact-ground-floor.js'
 import type { AirWaterHeatingProduct } from './pump.js'
 import type { Shell } from './shell.js'
 
-type Electric = Extract<House, { installation: { kind: 'DIRECT_JOULE' } }>
-type AirAir = Extract<House, { installation: { kind: 'AIR_TO_AIR_HEAT_PUMP' } }>
-type AirWater = Extract<House, { installation: { kind: 'SHARED_AIR_WATER_HP_RADIATOR_INDIRECT_TANK' } }>
-type Gas = Extract<House, { installation: { gasHeatingInstallation: unknown } }>
-type Pellet = Extract<House, { installation: { pelletHeatingInstallation: unknown } }>
+/** Every example house stands on a slab. */
+type OnSlab<T extends { envelope: object }> = T & { envelope: { slab: Declaration<CompactSlab> } }
+type Electric = OnSlab<Extract<House, { installation: { kind: 'DIRECT_JOULE' } }>>
+type AirAir = OnSlab<Extract<House, { installation: { kind: 'AIR_TO_AIR_HEAT_PUMP' } }>>
+type AirWater = OnSlab<Extract<House, { installation: { kind: 'SHARED_AIR_WATER_HP_RADIATOR_INDIRECT_TANK' } }>>
+type Gas = OnSlab<Extract<House, { installation: { gasHeatingInstallation: unknown } }>>
+type Pellet = OnSlab<Extract<House, { installation: { pelletHeatingInstallation: unknown } }>>
 type Equipment = Extract<House['scenario'], { kind: 'REFERENCE_EQUIPMENT' }>['actualEquipment']
 type Construction = Pick<House, 'id' | 'permitDepositDate' | 'site' | 'geometry' | 'inertia' |
   'openingStackHeight' | 'q4PaSurf' | 'noiseZone' | 'windExposure' | 'bbioHumidity' |

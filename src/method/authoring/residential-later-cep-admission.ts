@@ -17,6 +17,7 @@ import { calculateUnheatedBufferLossReduction } from '../core/building/unheated-
 import { selectAtticBFactor } from '../core/building/attic-b-factor.js';
 import { resolveDeclaredEffectiveOpaqueBoundary } from '../core/solar/opaque-surface-solar.js';
 
+import { assessCrawlSpaceFloor, isOverCrawlSpace } from './crawl-space-admission.js';
 import { capturePlanarRecord, capturePlanarFactor, planarDataOperand, PLANAR_JUNCTION_ASSOCIATION,
   PlanarBridgeAuthoringError, type PlanarBridgeJunctionAssociation } from './planar-bridge-authoring.js';
 
@@ -738,6 +739,13 @@ export function assessLaterCepEnvelope(request: ResidentialHouseRequest, heating
     if (floor.bufferSpaceId !== undefined) {
       const missing = assessFloorOverSpace(floor, path, route, request) ?? sourceFor(`${path}.uValue`, floor.id);
       if (missing !== undefined) return missing;
+      continue;
+    }
+    if (isOverCrawlSpace(floor, route)) {
+      const found = assessCrawlSpaceFloor(floor, { route, path, partId: request.building.id, groupId, heating, sourceFor, exclusiveSourceFor });
+      if ('code' in found) return found;
+      if (found.soil !== undefined) soilProvenance?.push(found.soil);
+      declaredGround.add(floor.id);
       continue;
     }
     if (floor.type !== 'GROUND_CONTACT' || floor.declaredEffectiveBoundary !== undefined ||

@@ -211,7 +211,7 @@ export function equipment({ heat, water, vent, cooling, solar }: Equipment): Hou
 
 /** What equipment brings to a house, beside the pipes in its slab. */
 type Kit = Pick<House, 'id' | 'scenario' | 'ventilation' | 'installation' | 'initial'> &
-  Partial<Pick<House, 'photovoltaic'>> & { envelope: { slab: object } }
+  Partial<Pick<House, 'photovoltaic'>> & { envelope: { slab?: object } }
 interface Floor {
   levelId: string
   shabM2: number
@@ -316,7 +316,7 @@ export function equipped(plan: Drawing, kit: Kit): Drawing {
   if ('levels' in surface) onTwoFloors(installation as Fitted, surface.levels)
   const slab = { ...plan.envelope.slab }
   // Pipes in the slab: it is no longer the ordinary one, and the method takes another surface resistance for it.
-  if (!('physicalElection' in kit.envelope.slab)) delete slab.physicalElection
+  if (!('physicalElection' in (kit.envelope.slab ?? {}))) delete slab.physicalElection
   return {
     ...plan,
     // The generators belong to the group of rooms that this name gives.
