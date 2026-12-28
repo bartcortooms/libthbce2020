@@ -7,14 +7,27 @@ import type { XmlNode } from './rsee-xml.js'
 
 /** Annexe III Tableau 59, in its printed order. */
 export const leakageClasses = ['A', 'B', 'C', 'DEFAULT'] as const
-/** The hours at the high airflow in a week, Annexe III Tableau 57, when the file gives none. */
-export const usualPeakHours = 14
+/** The hours at the high airflow in a week by the control of an outlet, Annexe III second Tableau 57 in its printed order: by hand, the default, and with a timer. */
+const peakHoursByControl = [14, 7] as const
 const week = 168
 
 /** A line of Annexe III Tableau 58: the default, certified self-regulating outlets, or a certified system with an evaluation. */
 export type OverrunLine = 'UNCERTIFIED' | 'CERTIFIED_AUTOREGULATING' | 'EVALUATION'
 const overrunLines: readonly OverrunLine[] = ['UNCERTIFIED', 'CERTIFIED_AUTOREGULATING', 'EVALUATION']
 const printedOverrun = { UNCERTIFIED: 1.3, CERTIFIED_AUTOREGULATING: 1.15 }
+
+export type HoursFrom = 'FILE' | 'CONTROL_CODE' | 'DEFAULT'
+
+/** The hours of an outlet: those of its unit when the file gives them, else those of its control. The codes 0 and 1 are read in the printed order (AMB-198). */
+export function peakHoursOf(records: Records, mouth: XmlNode, system: XmlNode): { readonly hours: number, readonly from: HoursFrom } {
+  const declared = records.amount(system, 'Dugd'), byControl = peakHoursByControl[records.number(mouth, 'Type_Regul_Res') ?? -1]
+  if (declared) return { hours: declared, from: 'FILE' }
+  return byControl ? { hours: byControl, from: 'CONTROL_CODE' } : { hours: peakHoursByControl[0], from: 'DEFAULT' }
+}
+
+/** Where the hours of all outlets come from, the least certain one first. */
+export const originOfHours = (all: readonly { readonly from: HoursFrom }[]): HoursFrom =>
+  (['DEFAULT', 'CONTROL_CODE', 'FILE'] as const).find(from => all.some(item => item.from === from)) ?? 'DEFAULT'
 
 /**
  * The line of Tableau 58 for an outlet and its coefficient. The file has the codes 0, 1 and 2, read in the printed order (AMB-198).
@@ -39,7 +52,7 @@ export function lineOfAll(overruns: readonly ReturnType<typeof overrunOf>[]): Ov
 }
 
 export interface Extract {
-  readonly base: number, readonly peak: number, readonly overrun: number, readonly peakHoursPerWeek: number, readonly declaredHours: boolean
+  readonly base: number, readonly peak: number, readonly overrun: number, readonly peakHoursPerWeek: number, readonly hoursFrom: HoursFrom
   readonly leakageClass: typeof leakageClasses[number], readonly ducts: object
   readonly fans: { readonly extractBaseW: number, readonly extractPeakW: number }
 }
@@ -72,10 +85,10 @@ function ductsOf(records: Records, mouth: XmlNode, flats: boolean, houseArea: nu
 function outletOf(records: Records, mouth: XmlNode, system: XmlNode, flats: boolean, houseArea: number) {
   const base = records.amount(mouth, 'Qv_rep_base'), peak = records.amount(mouth, 'Qv_rep_pointe'), overrun = overrunOf(records, mouth)?.factor
   const leakageClass = leakageClasses[records.number(mouth, 'Classe_Etancheite') ?? -1], ducts = ductsOf(records, mouth, flats, houseArea)
-  const hours = records.amount(system, 'Dugd') || usualPeakHours
+  const { hours, from } = peakHoursOf(records, mouth, system)
   if (!base || !peak || base > peak || !overrun || !leakageClass || !ducts || hours >= week) return undefined
   // Eqs. 403 and 412: the mean over the week and the excess of the outlet. Eq. 419: the leaks follow class and area.
-  return { flow: mean(base, peak, hours), excess: overrun, leaks: NETWORK_LEAKAGE[leakageClass] * ducts.area, inside: ducts.inside, leakageClass }
+  return { flow: mean(base, peak, hours), excess: overrun, leaks: NETWORK_LEAKAGE[leakageClass] * ducts.area, inside: ducts.inside, leakageClass, hours, from }
 }
 
 const add = <T>(items: readonly T[], value: (item: T) => number) => items.reduce((sum, item) => sum + value(item), 0)
@@ -94,14 +107,16 @@ export function meanExtract(records: Records, mouths: readonly XmlNode[], system
   if (!systems.every(system => units.includes(system)) || units.includes(undefined)) return undefined
   const outlets = mouths.map((mouth, i) => outletOf(records, mouth, units[i]!, flats, 0.05 * area * (records.amount(mouth, 'Qv_rep_base') ?? NaN) / normal))
   const powers = systems.map(system => {
+    // Eq. 640: a unit runs at its high power as long as the outlet with the most hours.
+    const hours = Math.max(...outlets.filter((_, i) => units[i] === system).map(outlet => outlet?.hours ?? NaN))
     const base = records.amount(system, 'Pvent_base_rep'), peak = records.amount(system, 'Pvent_pointe_rep')
-    return base === undefined || peak === undefined ? undefined : mean(base, peak, records.amount(system, 'Dugd') || usualPeakHours)
+    return base === undefined || peak === undefined ? undefined : mean(base, peak, hours)
   })
   if (outlets.includes(undefined) || powers.includes(undefined)) return undefined
   const all = outlets as NonNullable<typeof outlets[number]>[], flow = add(all, item => item.flow), leaks = add(all, item => item.leaks), { leakageClass } = all[0]!
   const power = add(powers as number[], watts => watts) / homes
-  return { base: flow / homes, peak: flow / homes, overrun: add(all, item => item.flow * item.excess) / flow, leakageClass, peakHoursPerWeek: usualPeakHours,
-    declaredHours: systems.every(system => !!records.amount(system, 'Dugd')), fans: { extractBaseW: power, extractPeakW: power },
+  return { base: flow / homes, peak: flow / homes, overrun: add(all, item => item.flow * item.excess) / flow, leakageClass, peakHoursPerWeek: peakHoursByControl[0],
+    hoursFrom: originOfHours(all), fans: { extractBaseW: power, extractPeakW: power },
     ducts: { kind: 'DECLARED', area: leaks / NETWORK_LEAKAGE[leakageClass] / homes, heatedVolumeLeakageFraction: add(all, item => item.leaks * item.inside) / leaks, airtightnessTestAtReception: 'PERFORMED' } }
 }
 

@@ -128,6 +128,8 @@ const read: Partial<Record<Code, string>> = {
     'La classe d’étanchéité des conduits est lue dans l’ordre du tableau 59 de l’annexe III : 0 à 3 pour A, B, C et le défaut. Le fichier n’explique pas ses codes.',
   OVERRUN_LINE:
     'Des bouches n’ont pas d’évaluation propre. Si d’autres en ont une, chaque bouche garde son coefficient, pondéré par son débit. Le code du coefficient de dépassement est lu dans l’ordre du tableau 58 de l’annexe III : 0 pour le défaut, 1,30, et 1 pour des bouches autoréglables certifiées, 1,15. Le fichier n’explique pas ses codes.',
+  PEAK_DURATION_CODE:
+    'La durée du grand débit de ventilation suit la commande des bouches, lue dans l’ordre du tableau 57 de l’annexe III : 0 pour une commande à la main, 14 h par semaine, et 1 pour une temporisation, 7 h. Le fichier n’explique pas ses codes.',
   PEAK_DURATION:
     'La durée du grand débit de ventilation n’est pas dans le fichier. Elle est de 14 h par semaine, le défaut du tableau 57 de l’annexe III.',
   CEILING_FAN_CODES:
@@ -387,6 +389,10 @@ const lines: Record<string, ((study: OpenedStudy) => Line) | undefined> = {
   OVERRUN_LINE: () => [
     L('Dépassement du débit de ventilation', 'Excess of the ventilation airflow'),
     L('code du fichier lu dans l’ordre du tableau 58', 'code of the file read in the order of Table 58')
+  ],
+  PEAK_DURATION_CODE: () => [
+    L('Grand débit de ventilation', 'High ventilation airflow'),
+    L('durée selon la commande des bouches, tableau 57', 'time by the control of the outlets, Table 57')
   ],
   PEAK_DURATION: () => [
     L('Grand débit de ventilation', 'High ventilation airflow'),

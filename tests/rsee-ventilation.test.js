@@ -54,6 +54,28 @@ describe('homes with different ventilation units', () => {
     for (const watts of [fans.extractBaseW, fans.extractPeakW]) expect(watts).toBeCloseTo((2280 + 5425) / 168 / 2, 10)
   })
 
+  it('have the hours at the high flow of the control of their outlets, by hand or with a timer', () => {
+    const timed = (codes, hours = 0) => ventilated(study(2), codes.map((Type_Regul_Res, i) => outletOf(unitA, i + 1, 1, { Type_Regul_Res })), [fanOf({ ...unitA, hours }, 1)])
+    const read = (...args) => {
+      const { declaration, blockers, approximated } = importRseeSummer(timed(...args)), { extract, fans } = component(declaration, 'ventilation').system
+      expect(blockers).toEqual([])
+      return { extract, fans, notes: codes(approximated).filter(code => code.startsWith('PEAK_DURATION')) }
+    }
+    // Second Table 57, p. 336: 14 h by hand (code 0) and 7 h with a timer (code 1). Two equal outlets keep both flows and their hours.
+    for (const [code, hours] of [[0, 14], [1, 7]]) {
+      const { extract, fans, notes } = read([code, code])
+      expect([fans.peakHoursPerWeek, extract.assessment.peakHoursPerWeek]).toEqual([hours, hours])
+      expect(notes).toEqual(['PEAK_DURATION_CODE'])
+    }
+    // Eq. 403: (144 · 14 + 60 · 154) / 168 = 67 and (144 · 7 + 60 · 161) / 168 = 63.5 m³/h. Eqs. 640–641: the fan has the longer time, (40 · 14 + 10 · 154) / 168 = 12.5 W for two homes.
+    const mixed = read([0, 1])
+    expect(mixed.extract.assessment.equivalentFlow).toBeCloseTo((67 + 63.5) / 2, 10)
+    for (const watts of [mixed.fans.extractBaseW, mixed.fans.extractPeakW]) expect(watts).toBeCloseTo(12.5 / 2, 10)
+    // Hours in the file come first, and a code that the table does not have gives the default.
+    expect(read([1, 1], 20)).toMatchObject({ fans: { peakHoursPerWeek: 20 }, notes: [] })
+    expect(read([5, 5])).toMatchObject({ fans: { peakHoursPerWeek: 14 }, notes: ['PEAK_DURATION'] })
+  })
+
   it.each([['houses', 1], ['flats', 2]])('have in every hour what the units give each on its own: %s', async (_, usage) => {
     const { declaration } = importRseeEnergy(two(usage)), [mean, units] = [await run(declaration), await run(apart(declaration))]
     for (const figure of ['dh', 'cep', 'cepNr']) {

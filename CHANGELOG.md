@@ -7,6 +7,7 @@ Each version says what it changes in **calculated results** and in **declaration
 ### Calculated results
 
 - **Two zones or several groups on one boiler or heat pump** take one year instead of up to forty, and every hour is exact. They now exchange what they ask of the plant within the hour. Before, they repeated whole years until no printed figure could change. Cep changes by at most about 0.01 kWh/m² and DH by about 0.15 °C·h, and in rare cases more, where a tiny change moved the end of a heating season. (AMB-220, AMB-233)
+- **Hours at the high airflow in a study file** follow the control of the outlets: 7 h a week with a timer, 14 h by hand. Before, every file without hours had 14 h. DH and Cep of a study with a timer change, mostly by less electricity for the fans. Bbio always counts 14 h. (AMB-198)
 
 ### Declarations and interface
 
