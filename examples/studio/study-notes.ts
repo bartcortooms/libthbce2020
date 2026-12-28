@@ -71,6 +71,8 @@ const read: Partial<Record<Code, string>> = {
     'Radiateurs électriques avec détection de présence pièce par pièce : 0,15 K de moins dans la consigne, pour leur part de la surface (annexe III, tableau 81 et éq. 799).',
   AIR_UNITS:
     'Pompe à chaleur air/air réversible et ses unités intérieures : performance en chaud et en froid, limites, compresseur et auxiliaires (annexe III, § 8.23).',
+  SHARED_AIR_MACHINES:
+    'Pompes à chaleur air/air réversibles pour tous les logements du bâtiment, et leurs unités intérieures : nombre, performance en chaud et en froid, limites, compresseur et auxiliaires (annexe III, § 8.17.3.7.2 et 8.23, AMB-261).',
   WOOD_STOVE:
     'Poêle à bois avec thermostat, et radiateurs électriques dans les pièces autour et dans les salles de bains : parts de la surface et de la chaleur, puissances, rendement et auxiliaires du poêle (annexe III, § 8.2.4.1 et 8.22).',
   WATER_HEATER:
@@ -94,6 +96,12 @@ const read: Partial<Record<Code, string>> = {
     'Pour le DH, la climatisation est éteinte, comme la méthode le demande (annexe III, § 13.5.3.1).',
   AIR_UNIT_ROOMS:
     'Le fichier donne la part de surface des unités intérieures et des radiateurs électriques, mais ni leurs pièces ni le nombre d’unités. Chacun chauffe seul ses pièces, les radiateurs sont ceux des salles de bains, et une unité dessert au plus 100 m² (annexe III, § 8.2.3).',
+  AIR_MACHINES_SHARED:
+    'Les machines sur air extérieur servent tous les logements. Chacun reçoit une part égale de leur puissance, et les machines se partagent chaque demande selon leur puissance nominale (annexe III, éq. 1017 à 1028). Les logements sont calculés comme un seul groupe : la chaleur ne passe jamais d’un logement refroidi à un logement chauffé (AMB-261).',
+  INDOOR_FANS:
+    'Les unités intérieures à gaines ont leurs propres ventilateurs. La puissance du fichier est lue comme celle de toutes les unités de la ligne. Les batteries froides sont à 9 °C et sèchent aussi l’air, ce qui demande plus de froid (annexe III, § 8.1.3.8 et 8.3.3, AMB-262).',
+  AUXILIARY_ZERO:
+    'Le fichier donne à la pompe à chaleur une puissance d’auxiliaires certifiée de 0 : aucune consommation en veille n’est comptée. Son mode froid utilise le code 2 pour une valeur par défaut, donc 0 n’est pas lu comme un défaut (AMB-263).',
   HOT_WATER_REPRESENTED:
     'Pour le DH, la machine qui chauffe l’eau est remplacée par une autre, sur air extérieur, qui garde l’eau stockée à 55 °C jour et nuit. Le DH dépend de la chaleur que perdent les ballons et les tuyaux, et leurs pertes viennent du fichier.',
   ELECTRIC_TANK_REPRESENTED:
@@ -384,6 +392,24 @@ const lines: Record<string, ((study: OpenedStudy) => Line) | undefined> = {
       'not in the file: heaters assumed in the bathrooms, at most 100 m² for a unit'
     )
   ],
+  AIR_MACHINES_SHARED: () => [
+    L('Climatisation commune du bâtiment', 'Shared air conditioning of the building'),
+    L(
+      'une part égale de la puissance pour chaque logement, sans échange de chaleur entre eux',
+      'an equal part of the power for each home, with no heat passed between them'
+    )
+  ],
+  INDOOR_FANS: () => [
+    L('Unités intérieures à gaines', 'Indoor units with ducts'),
+    L(
+      'ventilateurs comptés pour toutes les unités, batteries froides à 9 °C qui sèchent l’air',
+      'fans counted for all units, cold coils at 9 °C that dry the air'
+    )
+  ],
+  AUXILIARY_ZERO: () => [
+    L('Veille de la climatisation réversible', 'Standby of the reversible air conditioning'),
+    L('0 W, lu comme une valeur certifiée', '0 W, read as a certified value')
+  ],
   STOVE_LEVELS: () => [
     L('Niveaux chauffés par le poêle', 'Levels heated by the stove'),
     L(
@@ -587,6 +613,9 @@ export function otherwise(study: OpenedStudy): Otherwise[] {
 }
 const onlyCep = new Set<string>([
   'AIR_UNIT_ROOMS',
+  'AIR_MACHINES_SHARED',
+  'INDOOR_FANS',
+  'AUXILIARY_ZERO',
   'STOVE_LEVELS',
   'CONDENSER',
   'EXTRACTED_AIR_SHARED',
@@ -681,8 +710,8 @@ const why: Partial<Record<Code, () => Line>> = {
   AIR_CONDITIONED: () => [
     L('une climatisation non prise en charge', 'air conditioning that is not supported'),
     L(
-      'Nous savons calculer des unités intérieures sans gaines, toutes pareilles, qui ne partagent aucune pièce avec un radiateur. Celles du fichier sont autres, ou des valeurs manquent ou sont laissées à un défaut.',
-      'We can calculate indoor units without ducts, all alike, which share no room with a heater. Those of the file are different, or values are missing or left at a default.'
+      'Nous savons calculer des unités intérieures toutes pareilles, qui ne partagent aucune pièce avec un radiateur et dont les ventilateurs se règlent seuls. Celles du fichier sont autres, ou des valeurs manquent ou sont laissées à un défaut.',
+      'We can calculate indoor units that are all alike, share no room with a heater and set their own fans. Those of the file are different, or values are missing or left at a default.'
     )
   ],
   CEILING_FANS: () => [

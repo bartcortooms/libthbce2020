@@ -136,6 +136,8 @@ export interface EnergyHour {
   readonly electricEmitter?: EnergyService & { readonly consumedWh: number };
   /** Only with ceiling fans: their electricity, already inside the ventilation of `electricityWh`. All of it warms the rooms in the next hour (AMB-049). */
   readonly ceilingFans?: { readonly electricityWh: number };
+  /** Only with ducted indoor units (AMB-262): their fans, already inside the ventilation of `electricityWh`, and the cold that dries the air, inside `services.cooling`. */
+  readonly indoorUnits?: { readonly fansWh: number; readonly dryingWh: number };
   /** The air unit beside electric heaters, already inside `services.heating` and `electricityWh.heating`. */
   readonly airUnit?: EnergyService & { readonly consumedWh: number };
   /** Each electric heater beside the air unit, already inside `services.heating` and `electricityWh.heating`. */
@@ -270,7 +272,10 @@ const loopOf = ({ hotWaterLoop, sharedHeatingPipes }: ResidentialThCHour) => ({ 
 const groundOf = (storage: { readonly groundSource?: GroundSourceHour } | undefined) =>
   storage?.groundSource === undefined ? {} : { groundSource: { ...storage.groundSource } };
 
-const fansOf = ({ ceilingFan }: ResidentialThCHour): Pick<EnergyHour, 'ceilingFans'> => ceilingFan === undefined ? {} : { ceilingFans: { electricityWh: ceilingFan.motorElectricity } };
+const fansOf = ({ ceilingFan, cooling }: ResidentialThCHour): Pick<EnergyHour, 'ceilingFans' | 'indoorUnits'> => ({
+  ...(ceilingFan === undefined ? {} : { ceilingFans: { electricityWh: ceilingFan.motorElectricity } }),
+  ...(cooling?.indoorUnits === undefined ? {} : { indoorUnits: { fansWh: cooling.indoorUnits.fanElectricity, dryingWh: cooling.indoorUnits.dryingEnergy } }),
+});
 
 /** What the home uses in the shared parts of its building or project. */
 const sharedOf = ({ carParks, commonParts, lifts }: ResidentialThCHour): Pick<EnergyHour, 'carParks' | 'commonParts' | 'lifts'> => ({

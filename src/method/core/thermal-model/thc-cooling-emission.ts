@@ -150,8 +150,8 @@ export function assessThCCoolingEmitter(value: unknown): readonly ThCCoolingEmit
   // AMB-064 (R2): an emitter with local fans (Gest_VCV > 0) is refused, not simulated without its latent load.
   if (value.localFans !== 'NONE') {
     return [refuse('.localFans', value.localFans === undefined ? 'MISSING_INPUT' : 'UNSUPPORTED_SCOPE',
-      'AMB-064: a cooling emitter declared with local fans (Gest_VCV > 0, A 18438) dehumidifies (A 18640) and no ' +
-      'dehumidification kernel exists; declare localFans NONE (the split\'s fans are inside Pabs, §8.26.1).')];
+      'AMB-064 and AMB-262: declare localFans NONE. The fans of units without ducts are inside the power of the machine (§8.26.1), and ' +
+      'those of ducted units are declared with a reversible machine, in generator.indoorFans.')];
   }
   if (value.kind !== 'SINGLE_NON_DUCTED_AIR_COOLING') {
     return [refuse('.kind', value.kind === undefined ? 'MISSING_INPUT' : 'UNSUPPORTED_SCOPE',
