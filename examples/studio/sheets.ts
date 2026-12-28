@@ -100,8 +100,8 @@ function origin() {
     h(
       'p',
       L(
-        'Des écarts connus subsistent avec la méthode officielle, en particulier pour le confort d’été. Aucun des 27 dossiers de marchés publics n’a encore été reproduit de bout en bout.',
-        'Known differences from the official method remain, particularly for summer comfort. None of the 27 public tender cases has yet been reproduced end to end.'
+        'Des écarts connus subsistent avec les résultats officiels, en particulier pour le confort d’été. Nous avons comparé 69 bâtiments d’études réelles avec notre calcul proche de l’officiel. Le Bbio est à 1 % près celui du fichier pour 68 d’entre eux. Les DH s’en écartent de 8 % au plus.',
+        'Known differences from official results remain, particularly for summer comfort. We compared 69 buildings of real studies with our calculation close to official. Bbio is within 1 % of the file for 68 of them. DH differs by 8 % at most.'
       )
     ),
     !report
