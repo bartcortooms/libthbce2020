@@ -176,9 +176,9 @@ function makerOf({ common, heating, water, heaters }: Machines, gas: boolean) {
     if (all(/NETWORK/)) return L('Échangeur commun', 'Shared heat exchanger')
     if (all(/HEAT_PUMP|AIR_WATER/))
       return gas
-        ? L('Pompe et chaudière communes', 'Shared pump and boiler')
+        ? L('Pompe et chaudière', 'Pump and boiler')
         : heaters
-          ? L('Pompe commune, radiateurs', 'Shared pump, heaters')
+          ? L('Production commune', 'Shared plant')
           : L('Pompe à chaleur commune', 'Shared heat pump')
     if (all(/GAS|BOILER/) && !heaters) return L('Chaudière commune', 'Shared boiler')
     return L('Production commune', 'Shared plant')
