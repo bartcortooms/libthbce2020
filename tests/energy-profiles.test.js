@@ -4,12 +4,14 @@ import {
   closestToOfficialResults, compare, compile, compileDeclaration, declaration, energyProfileOf, exampleCombi, exampleHouse, explain, simulate,
   siteOf, teachingClimate, withEnergyProfile
 } from 'libthbce2020'
+import { calculateSharedAirWaterHeatPumpHour, prepareSharedAirWaterHeatPump, sampleSharedEcsFullLoadPoint } from '../dist/method/core/generation/shared-air-water-heat-pump.js'
 import { flatsOf } from './flats-fixture.js'
 import { tankByHand } from './tank-by-hand.js'
 import { climate as heaterClimate, group, heater, outletsOf, studyWith, tapsOf } from './water-heater-groups.js'
 
 const cold = 'hypotheses:cold-water-in-tank', noHalls = 'hypotheses:no-hall-light', storeys = 'hypotheses:air-between-storeys'
-const every = 'hypotheses:cold-water-in-tank+no-hall-light+air-between-storeys'
+const perMachine = 'hypotheses:hot-water-time-per-machine'
+const every = 'hypotheses:cold-water-in-tank+no-hall-light+air-between-storeys+hot-water-time-per-machine'
 const climate = teachingClimate(siteOf(exampleHouse('air-water')))
 const near = (found, wanted, name) => expect(Math.abs(found - wanted), name).toBeLessThanOrEqual(1e-8 * Math.max(1, Math.abs(wanted)))
 const year = (study, options) => simulate(study, { indicators: ['finalEnergy'], ...options })
@@ -71,6 +73,44 @@ describe('a tank refilled with cold water alone', () => {
   }, 60000)
 })
 
+describe('the time that hot water takes from the heating', () => {
+  const plant = (machines, tanks) => {
+    const study = behind['heat pump'](), { system } = study.installation.components.find(({ kind }) => kind.endsWith('SHARED_AIR_WATER_HEAT_PUMP'))
+    system.tanks = tanks
+    system.heatPump.heating.identicalMachines = machines
+    return compileDeclaration(study, climate)
+  }
+  const both = study => Promise.all([study, withEnergyProfile(study, perMachine)].map(each => year(each, { hours: 'all' })))
+
+  it('counts once for each machine on one tank', async () => {
+    const [published, compared] = await both(plant(2, 1)), product = prepareSharedAirWaterHeatPump(declaration(plant(2, 1)).installation.components.find(({ system }) => system?.heatPump).system.heatPump)
+    const { generatorId, generationId, groupId } = product, owner = { generatorId, generationId, groupId }, seen = { shared: 0, none: 0 }
+    // The hours of a year under the rule, with the heat that the machines could give in the time that is left.
+    const hours = compared.hours.energy
+    for (const { i, hour: { outdoorC, heatingAuthorized, airWater }, request, coilC } of tankByHand({ hours, coldC: i => climate.hour('Th-BC', i).coldWaterC, tank, homes })) {
+      if (!heatingAuthorized || !request || !airWater.requestedWh) continue
+      const without = calculateSharedAirWaterHeatPumpHour(product, { ...owner, endHour: i + 1, outdoorAirC: outdoorC, ecsOnly: false,
+        ecs: { ...owner, service: 'ECS', storageAssemblyId: 'tank', requestedEnergyIncludingCarry: 0, downstreamWaterC: 50, authorized: true },
+        heating: { ...owner, service: 'HEATING', requestedEnergyIncludingCarry: 1e9, operatingWaterC: airWater.operatingWaterC, authorized: true } })
+      // The coil passes six W/K for each litre of the tank. Both machines warm it.
+      const powerAt = waterC => sampleSharedEcsFullLoadPoint(product, outdoorC, waterC).availableFullLoadPowerPerMachine, waterC = coilC + Math.min(request, 2 * powerAt(coilC)) / (6 * tank.volume)
+      const load = Math.min(1, request / 2 / powerAt(waterC)), most = without.heating.suppliedEnergy * Math.max(0, 1 - 2 * load)
+      near(homes * airWater.suppliedWh, Math.min(homes * airWater.requestedWh, most), `heat for the rooms in hour ${i}`)
+      seen[most > 0 ? 'shared' : 'none']++
+    }
+    expect(seen.shared).toBeGreaterThan(200)
+    expect(seen.none).toBeGreaterThan(20)
+    expect(annualOf(compared)).not.toEqual(annualOf(published))
+  }, 60000)
+
+  it('changes nothing for one machine, or one on each tank', async () => {
+    for (const [machines, tanks] of [[1, 1], [2, 2]]) {
+      const [published, compared] = await both(plant(machines, tanks))
+      expect(annualOf(compared)).toEqual(annualOf(published))
+    }
+  }, 60000)
+})
+
 describe('the other rules', () => {
   it('leave out the light of halls and stairs, and that alone', async () => {
     const study = compileDeclaration(flatsOf(declaration(compile(exampleHouse('electric'), climate)), homes), climate)
@@ -105,7 +145,7 @@ describe('the comparison of the equipment', () => {
     expect(published.cep.detail).not.toHaveProperty('comparison')
     for (const key of ['finalEnergy', 'cep']) {
       expect(compared[key].detail.comparison.rules.map(({ id, status }) => [id, status])).toEqual(
-        ['TANK_REFILLED_COLD', 'NO_HALL_LIGHT', 'AIR_BETWEEN_STOREYS'].map(id => [id, 'OWN_HYPOTHESIS']))
+        ['TANK_REFILLED_COLD', 'NO_HALL_LIGHT', 'AIR_BETWEEN_STOREYS', 'HOT_WATER_TIME_PER_MACHINE'].map(id => [id, 'OWN_HYPOTHESIS']))
       expect(explain(compared, key).notes.join(' ')).toContain('equation 1951')
       expect(explain(published, key).notes.join(' ')).not.toContain('hypothes')
     }
@@ -122,7 +162,7 @@ describe('the comparison of the equipment', () => {
 
   it('refuses an unknown name, chosen or saved', async () => {
     const study = compile(exampleHouse('electric'), climate)
-    expect(() => withEnergyProfile(study, 'halls')).toThrow(`Choose one of: published, ${cold}, ${noHalls}, ${storeys}, ${every}.`)
+    expect(() => withEnergyProfile(study, 'halls')).toThrow(`Choose one of: published, ${cold}, ${noHalls}, ${storeys}, ${perMachine}, ${every}.`)
     const saved = declaration(study)
     saved.installation.house.thc.comparisonProfile = 'halls'
     expect(JSON.stringify(await year(compileDeclaration(saved, climate)))).toContain('Unknown energy profile')

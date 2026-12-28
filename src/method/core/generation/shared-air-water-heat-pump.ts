@@ -56,6 +56,8 @@ export interface SharedAirWaterHeatPumpHourRequest {
   readonly outdoorAirC: Celsius;
   /** True when this shared machine is dispatched only for ECS in this hour. */
   readonly ecsOnly: boolean;
+  /** Our hypothesis HOT_WATER_TIME_PER_MACHINE: the time of hot water leaves this many times as much out of the heating. Once in the published method (Eq. 1293). */
+  readonly hotWaterTimeCounted?: number;
   readonly ecs: {
     readonly generatorId: string;
     readonly generationId: string;
@@ -238,7 +240,7 @@ export function calculateSharedAirWaterHeatPumpHour(
   const ecsAdditionalIdlePerMachine = ecsOperating && request.ecsOnly ? (1 - ecsRuntimeFraction) * idlePerMachine : 0;
   const ecsAbsorbedPerMachine = ecsOperating ? ecsRuntimeFraction * ecsPabs + ecsAdditionalIdlePerMachine :
     request.ecsOnly && request.ecs.authorized ? idlePerMachine : 0;
-  const heatingAvailableFraction = request.heating.authorized ? 1 - ecsRuntimeFraction : 0;
+  const heatingAvailableFraction = request.heating.authorized ? Math.max(0, 1 - ecsRuntimeFraction * (request.hotWaterTimeCounted ?? 1)) : 0;
   const heating = calculateAllocatedAirWaterHeating(product.heating, {
     generatorId: request.heating.generatorId, generationId: request.heating.generationId, groupId: request.heating.groupId,
     service: 'HEATING', endHour: request.endHour,

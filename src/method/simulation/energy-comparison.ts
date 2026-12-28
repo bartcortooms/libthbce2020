@@ -16,9 +16,17 @@ const noHallLight = {
   appliesTo: 'Flats'
 } as const;
 
+const hotWaterTimePerMachine = {
+  id: 'HOT_WATER_TIME_PER_MACHINE', status: 'OWN_HYPOTHESIS',
+  changes: 'With several equal heat pumps on a tank, the time they take for hot water is multiplied by their number before the rest of the hour goes to the heating. Two machines that are busy for half an hour leave no time.',
+  published: 'The heating gets the rest of the hour of each machine.',
+  source: 'Annexe III §8.23.3, equation 1293',
+  appliesTo: 'Several equal heat pumps that heat the rooms and one tank'
+} as const;
+
 /** One rule of ours for the year of the equipment, beside the published rule it replaces. */
 export interface EnergyHypothesis {
-  readonly id: 'TANK_REFILLED_COLD' | 'NO_HALL_LIGHT' | 'AIR_BETWEEN_STOREYS';
+  readonly id: 'TANK_REFILLED_COLD' | 'NO_HALL_LIGHT' | 'AIR_BETWEEN_STOREYS' | 'HOT_WATER_TIME_PER_MACHINE';
   readonly status: 'OWN_HYPOTHESIS';
   readonly changes: string;
   readonly published: string;
@@ -33,7 +41,8 @@ const rulesByProfile = {
   'hypotheses:cold-water-in-tank': [tankRefilledCold],
   'hypotheses:no-hall-light': [noHallLight],
   'hypotheses:air-between-storeys': [airBetweenStoreys],
-  'hypotheses:cold-water-in-tank+no-hall-light+air-between-storeys': [tankRefilledCold, noHallLight, airBetweenStoreys]
+  'hypotheses:hot-water-time-per-machine': [hotWaterTimePerMachine],
+  'hypotheses:cold-water-in-tank+no-hall-light+air-between-storeys+hot-water-time-per-machine': [tankRefilledCold, noHallLight, airBetweenStoreys, hotWaterTimePerMachine]
 } as const satisfies Record<string, readonly EnergyHypothesis[]>;
 
 /** A comparison has the same physical declarations and weather as the published run. */
@@ -41,7 +50,7 @@ export type EnergyComparisonProfile = keyof typeof rulesByProfile;
 export type EnergyProfile = 'published' | EnergyComparisonProfile;
 
 /** The rules that bring Cep closest to the study files compared: see docs/validation.md. */
-export const CLOSEST_ENERGY_PROFILE = 'hypotheses:cold-water-in-tank+no-hall-light+air-between-storeys' satisfies EnergyComparisonProfile;
+export const CLOSEST_ENERGY_PROFILE = 'hypotheses:cold-water-in-tank+no-hall-light+air-between-storeys+hot-water-time-per-machine' satisfies EnergyComparisonProfile;
 
 /** What a comparison reports beside its consumption. A published run has none. */
 export interface EnergyComparisonBasis {

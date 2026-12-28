@@ -3,8 +3,7 @@ import type { HeatingEmitterTypologyContext } from '../core/generation/heating-e
 import { calculateResidentialUnderfloorHeatingDemandHour,
   type ResidentialUnderfloorHeatingDemandInput } from './residential-underfloor-heating-hour.js';
 import type { EcsHeatedLengthContext } from '../core/thermal-model/dh-domestic-hot-water.js';
-import type { TankRefilledCold } from '../core/thermal-model/hot-water-loop.js';
-import { prepareResidentialSharedHpStorageHour, type ResidentialSharedHpStorageSystem,
+import { prepareResidentialSharedHpStorageHour, type ResidentialSharedHpStorageSystem, type SharedHpHypotheses,
   recoveredFromColdPipes, type ResidentialSharedHpStorageHourInput, type ResidentialSharedHpStorageCheckpoint } from './residential-shared-hp-storage-hour.js';
 import { recoveredFromBoiler } from './boiler-behind-heat-pump.js';
 import { tankOfHome } from './homes-on-heat-pump.js';
@@ -102,8 +101,8 @@ function withElectricEmitter(hour: ReturnType<ReturnType<typeof prepareResidenti
  * Each hour advances both predecessor states through one REQ-065 calculation.
  */
 export function prepareResidentialSharedHpConnectedHour(system: ResidentialSharedHpStorageSystem, context?: EcsHeatedLengthContext, heatingContext?: HeatingEmitterTypologyContext,
-  hypothesis?: TankRefilledCold) {
-  const assembly = prepareResidentialSharedHpStorageHour(system, context, heatingContext, hypothesis);
+  hypotheses?: SharedHpHypotheses) {
+  const assembly = prepareResidentialSharedHpStorageHour(system, context, heatingContext, hypotheses);
   const initialCheckpoint = (firstGenerationAmbient: Kelvin, heating: HeatingPredecessor, emitter: HeatingCurrent['emitter']):
     ResidentialSharedHpConnectedCheckpoint => {
     if (!heating || heating.endHour !== 0 || heating.thermal?.endHour !== 0 ||
