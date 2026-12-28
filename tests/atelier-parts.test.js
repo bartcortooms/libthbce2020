@@ -370,3 +370,20 @@ it('names the rule on the light of a car park only when its detection has hours 
   expect([{ weekdays: [[0, 2]], weekend: [[0, 2]] }, { weekdays: day, weekend: [] }].map(named)).toEqual([true, true])
   expect(['NONE', { weekdays: [], weekend: [] }, { weekdays: day, weekend: day }].map(named)).toEqual([false, false, false])
 })
+
+it('names a rule only where the building has what it applies to', () => {
+  const surface = (horizon, more = {}) => ({ groupId: 'g', area: 50, inclination: 0, declaredEffectiveBoundary: { azimuthalMasks: horizon ? [{ kind: 'permanent', horizon }] : [] }, ...more })
+  const study = ({ components = [], walls = [], roofs = [], windows = [], winterTraversant = true } = {}) => ({
+    equipment: { declaration: { installation: { components, house: {} } } },
+    last: { declaration: { building: { zones: [{ usage: 1, isCooled: true, groups: [{ id: 'g' }], infiltrationGeometry: { hZone: 2.5, winterTraversant } }], envelope: { windows, walls, roofs, linearThermalBridges: [] } } } }
+  })
+  const says = (fig, words, parts) => rulesFor(fig, study(parts)).some(line => words.test(line))
+  const heater = (location, ...others) => ({ components: [{ kind: 'THERMODYNAMIC_WATER_HEATER', system: { ...(location ? { location } : {}), ...(others.length ? { others } : {}) } }] })
+  expect([{}, heater(), heater('HEATED_VOLUME'), heater('OUTDOORS'), heater('OUTDOORS', {})].map(parts => says('cep', /23 °C/, parts))).toEqual([false, true, true, false, true])
+  const flat = Array(36).fill(0), hill = [...flat.slice(1), 15]
+  expect([undefined, flat, hill].map(horizon => says('dh', /horizon/i, { walls: [surface(horizon)] }))).toEqual([false, false, true])
+  expect([undefined, 'volet'].map(pmType => says('dh', /minuit|midnight/, { windows: [{ groupId: 'g', area: 2, inclination: 90, ...(pmType ? { pmType } : {}) }] }))).toEqual([false, true])
+  // Half of the roof at 24° and half flat: 12° on average. A quarter of it: 6°.
+  const roof = (sloped, all) => ({ roofs: [surface(undefined, { area: sloped, inclination: 24 }), surface(undefined, { area: all - sloped })] })
+  expect([roof(50, 100), roof(25, 100), { ...roof(50, 100), winterTraversant: false }].map(parts => says('bbio', /pente|slope/, parts))).toEqual([true, false, false])
+})

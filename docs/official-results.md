@@ -66,17 +66,18 @@ const closest = await simulate(closestToOfficialResults(study))
 
 ### Bbio
 
-We compared 59 buildings of 20 studies with their files on 27 December 2026. The [studies kept aside](validation.md#studies-kept-aside) are not among them. Several editions of one building count more than once.
+We compared 58 buildings of 20 studies with their files on 28 December 2026, all that the library can read. The [studies kept aside](validation.md#studies-kept-aside) are not among them. Several editions of one building count more than once.
 
-| 34 buildings of 15 studies | Within 1 % | Within 2 % | Within 5 % |
-| --- | ---: | ---: | ---: |
-| Published | 4 | 10 | 20 |
-| Air between storeys alone | 10 | 23 | 30 |
-| All three rules | 27 | 27 | 30 |
+| 58 buildings of 20 studies | Within 1 % | Within 2 % | Within 5 % | Furthest |
+| --- | ---: | ---: | ---: | ---: |
+| Published | 22 | 31 | 44 | 11 % |
+| With the rules for Bbio | 53 | 53 | 54 | 11 % |
 
-Seven of these buildings, of five studies, came after the rules were written down. All seven are within 0.6 % with the three rules, and two of them are within 2 % as published.
+**Automatic shutters need their settings.** Files often leave them out. They were then assumed as [the Atelier does for DH](rsee.md#in-the-atelier): 20,000 lux, and 26 and 25 °C. If they are calculated as if people worked them, Bbio is 5 to 14 % too high with these rules.
 
-**It does not work where a file leaves out the settings of automatic shutters.** These are the other 25 buildings, of five studies. The import then calculates the shutters as if people worked them. With the three rules Bbio is 5 to 14 % too high in all of them. As published, three are within 2 %, because two differences partly cancel out.
+**Five buildings are further off.** Four are of one study with automatic Venetian blinds: 8 to 11 % too high. The file does not say from how much light they close, and we do not know how the slats were counted. The fifth has automatic shutters without settings: 2 % too high.
+
+Many of these studies helped to find the rules, so the counts show how well the rules describe them and not how well they predict another study. Before version 0.12.0, 27 of 34 buildings without such shutters were within 1 %. The rules for windows and roofs were corrected since then.
 
 ### DH
 
