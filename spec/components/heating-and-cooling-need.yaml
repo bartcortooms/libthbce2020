@@ -1,6 +1,6 @@
 id: heating-and-cooling-need
 title: Heat or cold that a group needs in one hour
-version: 0.3.3
+version: 0.3.4
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -265,11 +265,12 @@ readings:
       start:
         says: >
           The start, to decide whether there is a need. No equation gives that temperature. We take the air and the mean radiant temperature at the end of the previous hour. The power still brings the mean of
-          the hour to the setpoint, by Eqs. 804 to 807. If that mean passes the setpoint without power, none is given. That is ours too: Eq. 807 would then cool a group that calls for heat.
+          the hour to the setpoint, by Eqs. 804 to 807. If that mean passes the setpoint without power, none is given. That is ours too: Eq. 807 would then cool a group that calls for heat, or heat one that calls for cold, also without a cooling system.
+          Page 521 lets one emitter run, the one that is called for, and Figure 88 (p. 523) shows heat for the first setpoint and cold for the second. The maximum with 0 in Eq. 807 takes cold away. It is not there to make heat.
         sets:
           theta_sd_eq_ch: P_sd_eq_ch * theta_i_fin + (1 - P_sd_eq_ch) * theta_rm_fin
           theta_sd_eq_fr: P_sd_eq_fr * theta_i_fin + (1 - P_sd_eq_fr) * theta_rm_fin
-          phi_crois: "max(0 * a_0, a_0 + a_1 * theta_ic) if sollicite == 'heating' or i_clim == 0 else (min(0 * a_0, a_0 + a_1 * theta_ic) if sollicite == 'cooling' else 0 * a_0)"
+          phi_crois: "max(0 * a_0, a_0 + a_1 * theta_ic) if sollicite == 'heating' else (min(0 * a_0, a_0 + a_1 * theta_ic) if sollicite == 'cooling' and i_clim == 1 else 0 * a_0)"
           phi_crois_raf: "min(0 * a_0, a_0 + a_1 * theta_ic) if sollicite == 'cooling' else 0 * a_0"
     chosen: mean
     because: >

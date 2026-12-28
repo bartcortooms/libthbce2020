@@ -8480,7 +8480,7 @@ Status: Settled by Table 8.
 
 - `mean` **(chosen)**: The mean of the hour, also to decide whether there is a need at all.
 - `end`: The end of the hour. To calculate it, pass the temperatures at the end of each run in the place of the means.
-- `start`: The start, to decide whether there is a need. No equation gives that temperature. We take the air and the mean radiant temperature at the end of the previous hour. The power still brings the mean of the hour to the setpoint, by Eqs. 804 to 807. If that mean passes the setpoint without power, none is given. That is ours too: Eq. 807 would then cool a group that calls for heat.
+- `start`: The start, to decide whether there is a need. No equation gives that temperature. We take the air and the mean radiant temperature at the end of the previous hour. The power still brings the mean of the hour to the setpoint, by Eqs. 804 to 807. If that mean passes the setpoint without power, none is given. That is ours too: Eq. 807 would then cool a group that calls for heat, or heat one that calls for cold, also without a cooling system. Page 521 lets one emitter run, the one that is called for, and Figure 88 (p. 523) shows heat for the first setpoint and cold for the second. The maximum with 0 in Eq. 807 takes cold away. It is not there to make heat.
 
 In 2012: Eq. 865, p. 518, prints the means, and Table 77, pp. 510–511, has the same words start and end.
 

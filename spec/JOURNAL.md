@@ -587,3 +587,5 @@ In a trial with five planted errors a fresh reader found four. The one missed wa
 **A question that nobody had asked:** which edges of a window count the reveal as a mask, if one edge has an overhang or a fin? It is a reading of window-factors now.
 
 **What a caller must know** stood nowhere as a list. [INPUTS.md](INPUTS.md) has it, made from the components, with who gives each value.
+
+**A formula that said something else than its words.** A formal check of the specification against itself looked at an option of heating-and-cooling-need that we do not choose: the thermostat sees the start of the hour. In a room without a cooling system that was too warm an hour ago and is now cool enough, the formula asked for heat, up to the setpoint for cooling. The words of the option said no power. The pages are on the side of the words: only the emitter that is called for can run (p. 521), and Figure 88 (p. 523) shows cold and no heat for that setpoint. The formula is corrected and has two more cases. The chosen reading cannot come there, so no result of a year changes.
