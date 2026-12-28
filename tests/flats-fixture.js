@@ -96,3 +96,17 @@ export const zonesOnOneHeatPump = (house, { change = () => {}, ...sizes } = {}) 
   delete pump.start.thc.connected.storage
   change(pump, i, study)
 })
+
+const NETWORK_KIND = 'HEAT_NETWORK_SUBSTATION'
+/** Puts the substation of a heat network in the place of the boiler of a declared study. `change` gets the component. */
+export function onHeatNetwork (study, change = () => {}) {
+  const component = boilerIn(study), { installation } = component, { generatorId, generationId, groupId, location } = installation.generator
+  component.kind = NETWORK_KIND
+  installation.generator = { kind: NETWORK_KIND, service: 'HEATING_AND_ECS', network: 'LOW_TEMPERATURE_WATER', insulationClass: 3, count: 1, nominalPower: 27000, renewableShare: 0.6,
+    location, generatorId, generationId, groupId, source: 'test', basis: 'REFERENCE_EQUIPMENT' }
+  change(component)
+  const equipment = { heating: 'HEAT_NETWORK', domesticHotWater: installation.tank ? 'HEAT_NETWORK_STORAGE' : 'INSTANTANEOUS_HEAT_NETWORK' }
+  Object.assign(study.scenario.equipment, equipment)
+  Object.assign(study.actualEquipment, equipment)
+  return study
+}

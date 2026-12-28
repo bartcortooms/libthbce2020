@@ -1,4 +1,5 @@
 /** Th-B annual heat, lighting and moisture calculation. */
+import { openingHypotheses } from '../core/ventilation/opening-hypotheses.js';
 import { BbioAnnualTotals } from './bbio-annual-totals.js';
 import { balanceBbioGroup, checkBbioBalance } from './bbio-balance.js';
 import { calculateBbioDemand } from './bbio-demand.js';
@@ -215,7 +216,8 @@ class BbioRun {
     // AMB-039: every residential group owns its endHour0 water. Selected
     // topologies carry their own starts, independent of fixed temperatures.
     this.sharedZones = sharedZonesOf(sharedZoneBbio).map(shared =>
-      new SharedZoneBbioRuntime(building, shared, usesBbioRule(config.comparisonProfile, 'AIR_BETWEEN_STOREYS'), usesBbioRule(config.comparisonProfile, 'ROOF_BY_SLOPE')));
+      new SharedZoneBbioRuntime(building, shared, usesBbioRule(config.comparisonProfile, 'AIR_BETWEEN_STOREYS'), usesBbioRule(config.comparisonProfile, 'ROOF_BY_SLOPE'),
+        openingHypotheses(id => usesBbioRule(config.comparisonProfile, id))));
     const sharedIds = new Set(this.sharedZones.map(({ zone }) => zone.id));
     if (sharedIds.size !== this.sharedZones.length) throw new SharedZoneBbioInputError('Shared-zone Bbio: declare each zone once.');
     const ordinary = this.ordinaryZones = building.zones.filter(zone => !sharedIds.has(zone.id));
@@ -254,6 +256,8 @@ class BbioRun {
           coolingSetpointC: setpoints.cooling,
           nbHOccRef: referenceWeekOccupiedHours(usage),
           runningMeanC,
+          coolingStart: usesBbioRule(this.config.comparisonProfile, 'COOLING_START_THRESHOLD') &&
+            (usage === UsageType.SINGLE_FAMILY_HOUSE || usage === UsageType.COLLECTIVE_HOUSING) ? 'OWN_HYPOTHESIS:COOLING_START' : undefined,
         }));
       }
     }

@@ -16,6 +16,7 @@ import { OccupancyCalculator } from '../core/internal-gains/occupancy-calculator
 import { ResidentialSchedule } from '../core/internal-gains/schedules.js';
 import { requireCollectiveDwellingAreaFraction } from '../core/internal-gains/collective-scenario.js';
 import { scenarioTime } from '../core/calendar/conventional-calendar.js';
+import { bufferWindowsOf, type OpeningHypotheses } from '../core/ventilation/opening-hypotheses.js';
 import { resolveOpeningStackHeight } from '../core/ventilation/opening-stack-height.js';
 import { requireBayOpeningFraction } from '../core/ventilation/bay-opening-fraction.js';
 import { prepareInfiltrationGeometry, type GroupInfiltrationGeometry } from '../core/ventilation/infiltration-calculator.js';
@@ -194,7 +195,7 @@ export class SharedZoneBbioRuntime {
   private signedMixingResidualWh = 0;
   private absoluteMixingResidualWh = 0;
 
-  constructor(whole: Building, input: SharedZoneBbioInput, airBetweenStoreys = false, roofBySlope = false) {
+  constructor(whole: Building, input: SharedZoneBbioInput, airBetweenStoreys = false, roofBySlope = false, openingRules?: OpeningHypotheses) {
     requireSharedInput(input !== null && typeof input === 'object' && (input.hall === 'FICTITIOUS' || input.hall === 'NONE' || input.hall === 'REAL'),
       'requires explicit FICTITIOUS, NONE or REAL Hall.');
     requireSharedInput(Object.keys(input).every(key => ['zoneId', 'hall', 'hallGroupId', 'hallVentilationSystems', 'airInlets', 'floorAboveGround', 'initialHumidity'].includes(key)),
@@ -401,6 +402,7 @@ export class SharedZoneBbioRuntime {
         this.openingGroupIds.add(bay.groupId);
       }
     }
+    for (const group of zone.groups) if (bufferWindowsOf(group, openingRules).length) this.openingGroupIds.add(group.id);
     this.hasOpeningBays = this.openingGroupIds.size > 0;
     requireSharedInput(Array.isArray(input.initialHumidity) && input.initialHumidity.length === zone.groups.length,
       'initialHumidity must supply exactly all real-group endHour0 predecessors (AMB-039).');

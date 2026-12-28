@@ -22,17 +22,22 @@ export function generationsOf({ installation }: StudyDeclaration): ReadonlyMap<s
 }
 
 const BOILER = 'NATURAL_GAS_CONDENSING_COMBI_BOILER'
+const SUBSTATION = 'HEAT_NETWORK_SUBSTATION'
 const PUMP = 'SHARED_AIR_WATER_HEAT_PUMP'
 type Component = StudyDeclaration['installation']['components'][number]
-type Boiler = Extract<Component, { kind: typeof BOILER }>
+type Boiler = Extract<Component, { kind: typeof BOILER | typeof SUBSTATION }>
 type Pump = Extract<Component, { kind: typeof PUMP }>
 /** What can heat the rooms and the water of several zones or groups. */
 type Plant = Boiler | Pump
-const isPlant = (component: Component): component is Plant => component.kind === BOILER || component.kind === PUMP
+const isPump = (plant: Plant): plant is Pump => plant.kind === PUMP
+/** Whether a component of this kind can be a common plant. */
+export const isPlantKind = (kind: string | undefined) => kind === BOILER || kind === SUBSTATION || kind === PUMP
+const isPlant = (component: Component): component is Plant => isPlantKind(component.kind)
+const NAMES = { [BOILER]: 'boiler', [SUBSTATION]: 'substation', [PUMP]: 'heat pump' } as const
 const plantOf = ({ installation }: StudyDeclaration) => installation.components.findIndex(isPlant)
-const generationOf = (plant: Plant) => plant.kind === BOILER ? plant.installation.generator.generationId : plant.system.heatPump.generationId
+const generationOf = (plant: Plant) => isPump(plant) ? plant.system.heatPump.generationId : plant.installation.generator.generationId
 
-/** What all of them say in the same words about their boiler. The circuits and the radiators in the flats are their own. */
+/** What all of them say in the same words about their boiler or substation. The circuits and the radiators in the flats are their own. */
 function boilerWords(boiler: Boiler) {
   const { generator, homes, tank, ecsOperatingWaterC, unheatedBufferFactor, generationControl } = boiler.installation
   return { 'installation.generator': { ...generator, groupId: undefined }, 'installation.homes': homes, 'installation.tank': tank, 'installation.ecsOperatingWaterC': ecsOperatingWaterC,
@@ -48,7 +53,7 @@ function pumpWords({ system: { heatPump, storage, heatingBackup, boilerBackup, h
     'system.secondary.distributionTemperature': secondary.distributionTemperature }
 }
 /** The words, the homes, the heating pipes and the loop of a common plant. */
-const sharedPartsOf = (plant: Plant) => plant.kind === BOILER
+const sharedPartsOf = (plant: Plant) => !isPump(plant)
   ? { words: boilerWords(plant), homes: ['installation.homes', plant.installation.homes], pipes: ['installation.hydraulic.intergroup', plant.installation.hydraulic.intergroup],
     loop: ['hotWater.declaration.primaryNetwork', plant.hotWater.declaration.primaryNetwork] } as const
   : { words: pumpWords(plant), homes: ['system.homes', plant.system.homes], pipes: ['hydraulic.intergroup', plant.hydraulic.intergroup],
@@ -69,12 +74,10 @@ export function homesOnPlant({ installation }: StudyDeclaration): number | undef
   const plant = installation.components.find(isPlant)
   return plant && sharedPartsOf(plant).homes[1]
 }
-/** Whether a generation of a plant that `haveOnePlant` found may have this kind. */
-export const isPlantKind = (kind: string | undefined) => kind === BOILER || kind === PUMP
 
 /** Checks a boiler or a heat pump that serves all of them, with `homes` homes together. */
 export function checkPlant(declarations: readonly StudyDeclaration[], homes: number, { path, all, together }: Sharers): void {
-  const at = declarations.map(plantOf), plants = declarations.map(({ installation }, i) => installation.components[at[i]!] as Plant), name = plants[0]!.kind === BOILER ? 'boiler' : 'heat pump'
+  const at = declarations.map(plantOf), plants = declarations.map(({ installation }, i) => installation.components[at[i]!] as Plant), name = NAMES[plants[0]!.kind]
   const [first, ...others] = plants.map(sharedPartsOf) as [ReturnType<typeof sharedPartsOf>], where = (i: number) => `${path}[${i}].installation.components[${at[i]}]`
   check(first.homes[1] === homes, `${where(0)}.${first.homes[0]}`, `${together} have ${homes} flats. Give this number for their common ${name}.`)
   others.forEach((other: ReturnType<typeof sharedPartsOf>, k) => {

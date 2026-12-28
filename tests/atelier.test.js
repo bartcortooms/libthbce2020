@@ -2418,9 +2418,9 @@ describe('What a study asks and what stops its figures', () => {
     ])
     const refusal = xml => openStudy(xml, () => {}).catch(error => error.message)
     expect(await refusal(grouped([marked(usual), marked(large)]))).toMatch(/plusieurs groupes comme le hall/)
-    expect(await refusal(grouped([usual, large.replace('<Q4PaSurf>0.6<', '<Q4PaSurf>0.7<')]))).toMatch(
-      /plusieurs valeurs de l’étanchéité/
-    )
+    // Two values of airtightness in one zone take their mean (AMB-242), and the report says so.
+    const mixed = await openStudy(grouped([usual, large.replace('<Q4PaSurf>0.6<', '<Q4PaSurf>0.7<')]), () => {})
+    expect(mixed.last.report.approximated.map(({ code }) => code)).toContain('AIRTIGHTNESS_MEAN')
   })
   it('refuses what is no housing, and flats that it cannot read, in plain words', async () => {
     const file = homesFile(8, { usage: 2 }),
@@ -2442,6 +2442,7 @@ describe('What a study asks and what stops its figures', () => {
       expect(message).toMatch(words)
       expect(message).not.toMatch(/cette maison/)
     }
+    // A sunlit space without any of its values.
     const veranda = syntheticRsee().replaceAll('Espace_Tampon_Non_Solarise', 'Espace_Tampon_Solarise')
     expect(await refusal(veranda)).toMatch(/donne sur une véranda/)
   })

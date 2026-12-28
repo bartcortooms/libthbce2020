@@ -2293,6 +2293,20 @@ describe('The plan of the visitor’s house', () => {
     await calculated(page)
     await page.locator('[data-key="draw-plan"]').click()
   }
+  /**
+   * The figure of the house once its plan is in use. The first change puts its windows on whole centimetres, which moves the
+   * figure by a hundredth or so. What is added after that and taken away again has to leave it as it is.
+   */
+  const inCentimetres = async (page, thing) => {
+    const figure = async () => Number((await value(page)).replace(',', '.')),
+      before = await figure()
+    await page.locator(`[data-key="plan-${thing}-add"]`).click()
+    await calculated(page)
+    await page.locator(`[data-key="plan-${thing}-gone"]`).click()
+    await calculated(page)
+    expect(Math.abs((await figure()) - before)).toBeLessThan(0.11)
+    return value(page)
+  }
   const lengths = page => page.locator('.planLength').evaluateAll(nodes => nodes.map(node => node.value))
   const hint = page => page.locator('.planHint').innerText()
   /** Lengths that lie over a door, over each other or off the sheet. */
@@ -2695,7 +2709,7 @@ describe('The plan of the visitor’s house', () => {
         note = () => page.locator('.planSide .planNote').last().innerText()
       await drawIt(page)
       await calculated(page)
-      const figure = await value(page)
+      const figure = await inCentimetres(page, 'pergola')
       await part('pergola-add').click()
       await calculated(page)
       await sound(page, 'the pergola')
@@ -2744,7 +2758,7 @@ describe('The plan of the visitor’s house', () => {
         part = key => page.locator(`[data-key="plan-${key}"]`)
       await drawIt(page)
       await calculated(page)
-      const figure = await value(page)
+      const figure = await inCentimetres(page, 'sunspace')
       await part('sunspace-add').click()
       await calculated(page)
       await sound(page, 'the sunspace')
@@ -3660,7 +3674,7 @@ describe('On a low screen', () => {
       await page.locator('[data-key="undo-wall"]').click()
       await calculated(page)
       expect(await page.locator('.changes li').count()).toBe(1)
-      const start = '46,6'
+      const start = '46,3'
       await page.locator('[data-key="undo-glass"]').click()
       await calculated(page)
       expect(await page.locator('.changes').count()).toBe(0)
@@ -3864,10 +3878,14 @@ describe('The first screen of a laptop', () => {
       })
 })
 
-it('is drawn once, and not again and again as its scrollbar comes and goes', { timeout: 90000 }, async () => {
+describe('is drawn once, and not again and again as its scrollbar comes and goes', () => {
   // The browsers of these checks hide their scrollbars, and most visitors have one that takes room.
-  const own = await chromium.launch({ ignoreDefaultArgs: ['--hide-scrollbars'] })
-  for (const height of [900, 1380, 1460, 1500, 1540, 1609]) {
+  let own
+  beforeAll(async () => {
+    own = await chromium.launch({ ignoreDefaultArgs: ['--hide-scrollbars'] })
+  })
+  afterAll(() => own?.close())
+  it.each([900, 1380, 1460, 1500, 1540, 1609])('in a window %i px high', { timeout: 90000 }, async height => {
     const page = await own.newPage({ viewport: { width: 1537, height } })
     await page.goto(address)
     await calculated(page)
@@ -3882,10 +3900,9 @@ it('is drawn once, and not again and again as its scrollbar comes and goes', { t
           setTimeout(() => done(count), 600)
         })
     )
-    expect(drawings, height + ' px').toBe(0)
+    expect(drawings).toBe(0)
     await page.close()
-  }
-  await own.close()
+  })
 })
 describe('The figure as a picture or as its calculation', () => {
   it('changes nothing beside it, and a row leads to its part of the picture', { timeout: 90000 }, async () => {
@@ -5137,7 +5154,7 @@ describe('The year adding up', () => {
           .locator('.sumParts [data-tone="cooling"]')
           .evaluate(node => node.getBoundingClientRect().width)
         expect(cold).toBe(0)
-        expect(await page.locator('.sum > p').innerText()).toMatch(/^Du 1er janvier au .+ sur 46,6/)
+        expect(await page.locator('.sum > p').innerText()).toMatch(/^Du 1er janvier au .+ sur 46,3/)
         expect(await page.locator('#tab-bbio .standing').innerText()).toMatch(/^au \d+/)
         await page.waitForTimeout(900)
         const { picture, strip, bottom } = await page.evaluate(() => ({

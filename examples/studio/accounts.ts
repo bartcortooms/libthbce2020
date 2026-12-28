@@ -59,7 +59,12 @@ export function bbioAccount(run: NeedRun, span?: Span | Months) {
 }
 
 type Fuel = keyof Computed<'cep'>['detail']['byCarrier']
-const curveOf: Record<Fuel, 'grid' | 'gas' | 'wood'> = { electricity: 'grid', naturalGas: 'gas', wood: 'wood' }
+const curveOf: Record<Fuel, Exclude<Carrier, 'sun'>> = {
+  electricity: 'grid',
+  naturalGas: 'gas',
+  wood: 'wood',
+  networkHeat: 'network'
+}
 /** One line of what is bought. The summer allowance is no purchase: it has neither a carrier nor kWh. */
 export interface Purchase {
   id: string
@@ -122,7 +127,7 @@ export function cepAccount(run: EnergyRun, span?: Span | Months) {
     year: cep.value,
     yearNr: cepNr?.value,
     carriers: new Set(rows.map(row => row.carrier).filter(Boolean)).size,
-    // Wood weighs in Cep and not in Cep,nr. Without it both are one sum.
+    // Wood and the renewable heat of a network weigh in Cep and not in Cep,nr. Without them both are one sum.
     apart: rows.some(row => Math.abs(row.points - row.nr) > 1e-9),
     sun:
       span && energy.produced

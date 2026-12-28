@@ -24,16 +24,16 @@ describe('reading an RE2020 study file', () => {
 
   it('offers a building only when all of its record can be imported', () => {
     let position = 0
-    // The middle of the second is 50.8 m above the ground. In the third, the space beside the walls is a sunspace.
+    // The middle of the second is 50.8 m above the ground. In the third, a wall faces a sunlit space that has none of its values.
     const file = syntheticRsee({ buildings: [{}, {}, {}] }).replace(/<Batiment>.*?<\/Batiment>/gs, text => [text,
       text.replace(/<Hauteur_Zone>[\d.]+</, '<Hauteur_Zone>101<'), text.replaceAll('Espace_Tampon_Non_Solarise', 'Espace_Tampon_Solarise')][position++])
     const inventory = inspectRsee(file)
-    expect(inventory.buildings.map(item => item.refusal?.code)).toEqual([undefined, 'UNSUPPORTED_ELEMENT', 'UNSUPPORTED_ELEMENT'])
+    expect(inventory.buildings.map(item => item.refusal?.code)).toEqual([undefined, 'UNSUPPORTED_ELEMENT', 'INVALID_FILE'])
     expect(inventory.buildings[1].refusal.message).toContain('more than 50 m')
     expect(inventory.buildings[2].refusal.message).toContain('Espace_Tampon_Solarise')
     for (const { position: building, importable } of inventory.buildings) {
       if (importable) expect(importRsee(file, { building }).report.building.position).toBe(building)
-      else expect(refusal(file, { building })).toBe('UNSUPPORTED_ELEMENT')
+      else expect(refusal(file, { building })).toBe(inventory.buildings[building].refusal.code)
     }
   })
 
@@ -117,6 +117,35 @@ describe('reading an RE2020 study file', () => {
     expect(await heating(60, 20, 0)).toBe(await heating(2, 20, 0))
   })
 
+  // Annexe III §5.13.3.2.3, p. 266: 1.5 m, except above 4 m in a house or in tall rooms.
+  it('takes the opening height of the file only where the method lets it be entered', async () => {
+    const study = (usage, flag, metres) => importRsee(syntheticRsee({ buildings: [{ exact: true, usage, dwellings: usage }] })
+      .replace('<Def_Httf>0<', `<Def_Httf>${flag}<`).replace('<Httf>1.5<', `<Httf>${metres}<`))
+    const height = (...file) => study(...file).declaration.building.zones[0].groups[0].openingStackHeight
+    const general = { kind: 'GENERAL' }, entered = enteredHttf => ({ kind: 'OFFICIAL_INPUT_FILE', enteredHttf })
+    // A house, whatever the flag. Exactly 4 m is not above 4 m: the height then goes along without a use in the published calculation.
+    for (const flag of [0, 1]) {
+      expect(height(1, flag, 1.5)).toEqual(general)
+      expect(height(1, flag, 2.5)).toEqual({ ...general, heightInFile: 2.5 })
+      expect(height(1, flag, 4)).toEqual({ ...general, heightInFile: 4 })
+      expect(height(1, flag, 4.9)).toEqual(entered(4.9))
+    }
+    // Flats, only with a height entered as an exception.
+    expect(height(2, 1, 2.2)).toEqual(general)
+    expect(height(2, 1, 12)).toEqual(general)
+    expect(height(2, 0, 2.2)).toEqual(general)
+    expect(height(2, 0, 12)).toEqual(entered(12))
+    const said = (...file) => study(...file).report.mapped.find(({ code }) => code === 'GROUP').message
+    expect(said(2, 1, 12)).toContain('opening height 1.5 m (the file has 12 m,')
+    expect(said(1, 0, 4.9)).toContain('opening height 4.9 m, zone')
+    expect(said(1, 0, 1.5)).toContain('opening height 1.5 m, zone')
+    // The height that does not count changes nothing, and the one that counts does.
+    const cooling = async ({ declaration }) =>
+      (await simulate(compileBioclimatic(declaration, teachingClimate(siteOf(declaration))), { indicators: ['bbio'] })).bbio.detail.annualEnergy.cooling
+    expect(await cooling(study(2, 1, 12))).toBe(await cooling(study(2, 1, 1.5)))
+    expect(await cooling(study(2, 0, 12))).not.toBe(await cooling(study(2, 1, 12)))
+  })
+
   it('carries the site, the group and the envelope as written', () => {
     const { declaration, report } = importRsee(syntheticRsee({ department: 6, altitude: 1 }))
     const { location, zones: [zone], envelope, regulatoryReferenceSurface } = declaration.building
@@ -126,7 +155,7 @@ describe('reading an RE2020 study file', () => {
       infiltrationGeometry: { hZone: 2.6, pressureHeightBand: 'BELOW_15_M', winterTraversant: true },
       dwellingInfo: { numberOfDwellings: 1, averageDwellingArea: 100 } })
     expect(zone.groups[0]).toMatchObject({ area: 100, volume: 250, inertiaClass: 0, customInertia: { Amq_surf: 2.5, Cmq_surf: 165 },
-      openingStackHeight: { kind: 'OFFICIAL_INPUT_FILE', enteredHttf: 1.5 } })
+      openingStackHeight: { kind: 'GENERAL' } })
     expect(zone.groups[0].residentialBbioVentilationSystems[0].hygieneFlow).toBe(120)
 
     // Alpha runs clockwise from south: exact compass bearings keep their letter, others their angle.
@@ -430,6 +459,18 @@ describe('reading an RE2020 study file', () => {
     const closed = importRsee(syntheticRsee().replace('<Is_Traversant>1</Is_Traversant>', '<Is_Traversant>0</Is_Traversant>'))
     expect(closed.declaration.building.zones[0].infiltrationGeometry.winterTraversant).toBe(true)
     expect(closed.report.approximated.find(note => note.code === 'WINTER_TRAVERSANCE').effect).toBe('none')
+  })
+
+  it('reads a thermal bridge to an unheated space which the file does not have as one to the outside (AMB-241)', () => {
+    // The third bridge of the file faces the garage, space 7. No space has number 9.
+    const bridgeTo = space => syntheticRsee().replace(/(<Lineaire><Index>3<.*?<Id_Et>)7</s, `$1${space}<`), known = importRsee(bridgeTo(7)), missing = importRsee(bridgeTo(9)), outside = importRsee(bridgeTo(0))
+    expect(known.declaration.building.envelope.linearThermalBridges[2]).toMatchObject({ type: 'buffer', bFactor: 0.8 })
+    expect(missing.declaration).toEqual(outside.declaration)
+    expect(missing.declaration.building.envelope.linearThermalBridges[2]).toMatchObject({ bFactor: 1, ratioPsiBoundary: { kind: 'EXTERIOR' } })
+    expect(missing.report.approximated.find(note => note.code === 'BRIDGE_SPACE_MISSING')).toMatchObject({ count: 1, effect: 'direction-unknown' })
+    for (const { report } of [known, outside]) expect(codes(report.approximated).BRIDGE_SPACE_MISSING).toBeUndefined()
+    // A wall can carry much of the losses, so it still refuses the file.
+    expect(() => importRsee(syntheticRsee().replace(/(<Paroi_Opaque><Index>5<.*?<Id_Et>)7</s, '$19<'))).toThrow(/names buffer space 9/)
   })
 
   it('derives one statement about the comparison with the file\'s own results', () => {

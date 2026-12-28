@@ -62,6 +62,20 @@ describe('the Bbio comparison', () => {
     expect(tallCompared.lightingNeeds).toBe(tall.lightingNeeds)
   })
 
+  it('opens the cooling season later in a home that warms up slowly', async () => {
+    const study = prepare(exampleShell()), saved = bioclimaticDeclaration(study)
+    // Small windows: less sun, so the heat that opens the season adds up over more days.
+    for (const window of saved.building.envelope.windows) window.area *= 0.5
+    const small = compileBioclimatic(saved, study.climate)
+    const [published, compared] = await Promise.all([small, withBbioProfile(small, 'hypotheses:cooling-start')].map(each => bbioOf(each, { hours: 'all' })))
+    const start = report => report.hours.bbio.findIndex(hour => hour.groups[0].coolingAuthorized)
+    expect(compared.bbio.detail.comparison.rules.map(rule => rule.id)).toEqual(['COOLING_START_THRESHOLD'])
+    // Both begin at 9h, so whole days lie between them.
+    expect(start(compared)).toBeGreaterThan(start(published))
+    expect((start(compared) - start(published)) % 24).toBe(0)
+    expect(compared.bbio.detail.components.heatingNeeds).toBe(published.bbio.detail.components.heatingNeeds)
+  })
+
   it('is named with its result, its explanation and a comparison', async () => {
     const study = prepare(exampleShell())
     const published = await bbioOf(study), compared = await bbioOf(withBbioProfile(study, windows))
@@ -83,7 +97,7 @@ describe('the Bbio comparison', () => {
 
   it('refuses an unknown name, chosen or saved', () => {
     const study = prepare(exampleShell())
-    expect(() => withBbioProfile(study, 'windows')).toThrow('these words with a + between them: windows-all-year, bridge-sun, air-between-storeys, roof-by-slope, blind-u-value.')
+    expect(() => withBbioProfile(study, 'windows')).toThrow('these words with a + between them: windows-all-year, bridge-sun, air-between-storeys, roof-by-slope, blind-u-value, cooling-start, opening-height, buffer-windows.')
     const saved = bioclimaticDeclaration(study)
     saved.bbio.comparisonProfile = 'windows'
     expect(() => compileBioclimatic(saved, study.climate)).toThrow(/bbio\.comparisonProfile/)

@@ -168,6 +168,13 @@ export function sharedGas(count = 4, { crossed = true, space = 7, boiler = {}, t
   if (!crossed) xml = oneSided(xml)
   return replaced(xml, '<Distribution_Intergroupe_Chaud_Collection>', `<Distribution_Intergroupe_ECS_Collection>${loopOf({ Id_Gen: 7, Id_Et: space, ...loop })}</Distribution_Intergroupe_ECS_Collection><Distribution_Intergroupe_Chaud_Collection>`)
 }
+/** The substation of a heat network in place of the boilers of `sharedGas`, among the heated rooms or outside. 40 % of the heat of the network is renewable, unless `share` says otherwise. With null the file does not say it. */
+export function onNetwork(count = 4, { substation = {}, share = 0.4, inside = true, ...others } = {}) {
+  const name = 'Source_Ballon_Base_Reseau_Fourniture', record = { Index: 1, Name: 'MARKER-network', Rdim: 1, Id_Fou_Gen: 4, Idpriorite_Ch: 1, Idpriorite_Ecs: 1, P_Ess: 64, Reseau_Chaleur: 1, Isolation_Du_Reseau: 2, ...substation }
+  const xml = replaced(sharedGas(count, { ...others, tank: { nb_assembl: 1, ...others.tank }, generation: { Pos_Gen: inside ? 1 : 0, ...others.generation } }),
+    /<Source_Ballon_Base_Combustion>.*?<\/Source_Ballon_Base_Combustion>/s, `<${name}>${leaves(record)}</${name}>`)
+  return share === null ? xml : replaced(xml, '<Zone_Collection>', `<RatENR_rdch>${share}</RatENR_rdch><Zone_Collection>`)
+}
 const pumpRecord = { Index: 1, Name: 'MARKER-pump', Rdim: 2, Id_Source_Amont: 1, Idpriorite_Ch: 1, Sys_Thermo_ds: 1, Statut_Donnee_Ch: 1, Theta_Aval_Air_Eau_Ch: 1, Theta_Amont_Air_Eau_Ch: 1,
   Performance_Ch: table(5, 5, [1, 3, 4.2]), Pabs_Ch: table(5, 5, [1, 3, 3]), COR_Ch: table(5, 5, [1, 3, 1]), Lim_Theta_Ch: 1, Theta_Max_Av_Ch: 62, Theta_Min_Am_Ch: -18,
   Statut_Donnee_Ecs: 1, Theta_Aval_Air_Eau_Ecs: 1, Theta_Amont_Air_Eau_Ecs: 1, Performance_Ecs: matrix(5, 2, 3.8), Pabs_Ecs: matrix(5, 2, 3.2), COR_Ecs: matrix(5, 2, 1), Lim_Theta_Ecs: 0,

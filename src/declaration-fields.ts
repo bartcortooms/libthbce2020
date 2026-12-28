@@ -123,7 +123,7 @@ export const declarationFields: readonly FieldNode[] = [
   {"variants":[{"names":"climateZone altitude department latitude longitude postalCode timeZone","nested":{}}]},
   {"variants":[{"kinds":["per-bay"],"names":"kind","nested":{}}]},
   {"variants":[{"kinds":["SOURCE_NORMAL_SCREENING"],"names":"kind","nested":{}}]},
-  {"variants":[{"kinds":["GENERAL"],"names":"kind","nested":{}},{"kinds":["INDIVIDUAL_HOUSING"],"names":"kind sharedDwellingOpeningSpan","nested":{}},{"kinds":["TALL_ROOMS"],"names":"kind","nested":{"roomOpeningSpans":8}},{"kinds":["OFFICIAL_INPUT_FILE"],"names":"kind enteredHttf","nested":{}}]},
+  {"variants":[{"kinds":["GENERAL"],"names":"kind heightInFile","nested":{}},{"kinds":["INDIVIDUAL_HOUSING"],"names":"kind sharedDwellingOpeningSpan","nested":{}},{"kinds":["TALL_ROOMS"],"names":"kind","nested":{"roomOpeningSpans":8}},{"kinds":["OFFICIAL_INPUT_FILE"],"names":"kind enteredHttf","nested":{}}]},
   {"variants":[{"names":"sequentialExchangeAreaRatio annualExchangeAreaRatio levelBasis","nested":{"daily":123,"sequential":125,"annual":126}}]},
   {"variants":[{"names":"inertiaClass","nested":{"customInertia":124}}]},
   {"variants":[{"names":"Amq_surf Cmq_surf","nested":{}}]},

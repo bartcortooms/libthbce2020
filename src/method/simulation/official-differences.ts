@@ -185,6 +185,17 @@ export const officialDifferences = {
     evidence: 'It fits in one study with four buildings, the only one with such blinds that we compared. Slats that follow the sun are not compared.',
     effect: 'None: it has no such blind'
   },
+  COOLING_START_THRESHOLD: {
+    subject: 'First day of cooling, Bbio',
+    status: 'OWN_HYPOTHESIS',
+    changes: 'Cooling starts when the heat above the comfort limit over four weeks reaches 50 °C·h. An hour with somebody home counts the excess of the hour before. The first week of the year counts too.',
+    published: 'It starts at 40 °C·h. An hour with somebody home counts its own excess, from the seventh day on.',
+    source: 'Annexe III §4.6.2, table 8, and §4.6.3.2, equations 82 to 84 and 88',
+    appliesTo: 'Homes that are too warm before 2 July',
+    words: { bbio: 'cooling-start' }, closest: ['bbio'], confidence: 'MEDIUM',
+    evidence: 'The figure of 50 has no source in the text: it was found by fitting. The studies had no part in that. The rule changes 17 of their 62 buildings outside the study with Venetian blinds, in six studies, and nine of the 17 are in one study. The cooling need before July then fits the files in all 17, and the cooling of the year is on average about half as far off. The first week only matters in very light houses in a warm climate. For DH and Cep we found nothing that asks for it.',
+    effect: 'None: it warms up fast enough for both. In the 17 buildings Bbio changes by less than 0.7 %, nearly always downwards'
+  },
   HOT_WATER_TIME_PER_MACHINE: {
     subject: 'Several equal heat pumps on one tank, Cep',
     status: 'OWN_HYPOTHESIS',
@@ -228,6 +239,28 @@ export const officialDifferences = {
     words: { dh: 'windows' }, closest: ['dh'], confidence: 'MEDIUM',
     evidence: 'Most studies come closer. One block of flats moves away.',
     effect: 'With the rule before'
+  },
+  HOUSE_HEIGHT_AS_ENTERED: {
+    subject: 'Opening height of a house, 4 m or less',
+    status: 'OWN_HYPOTHESIS',
+    changes: 'A house keeps the opening height of its study file, also at 4 m or less.',
+    published: 'The height is 1.5 m, unless it is above 4 m in each dwelling.',
+    source: 'Annexe III §5.13.3.2.3, p. 266',
+    appliesTo: 'Houses in a study file with an opening height of 4 m or less, other than 1.5 m',
+    words: { bbio: 'opening-height', dh: 'opening-height', cep: 'opening-height' }, closest: ['bbio', 'dh', 'cep'], confidence: 'MEDIUM',
+    evidence: 'In four rows of houses of one project DH comes within 0.2 % of the file with it, and is 2 % too high without. In 11 houses of another study it changes DH by less than 1 %, and nine come a little closer. The first houses have the flag for a default height, the 11 others do not.',
+    effect: 'None: it is no study file'
+  },
+  WINDOWS_TO_UNHEATED_SPACES: {
+    subject: 'Windows that open towards an unheated space',
+    status: 'OWN_HYPOTHESIS',
+    changes: 'Windows that open towards an unheated space count in the open area, as if they gave on the outdoors.',
+    published: 'Only windows on the outdoors can air a home against the heat.',
+    source: 'Annexe III §5.13.1, p. 255',
+    appliesTo: 'Windows of a study file that open towards an unheated space',
+    words: { bbio: 'buffer-windows', dh: 'buffer-windows', cep: 'buffer-windows' }, closest: ['bbio', 'dh', 'cep'], confidence: 'MEDIUM',
+    evidence: 'One study with two groups: DH comes within 2 % of the file with it, and is about 16 % too high without. No other study that we can read has such windows.',
+    effect: 'None: it has none'
   },
   FANS_AT_SETPOINT: {
     subject: 'Ceiling fans, DH',

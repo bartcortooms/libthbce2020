@@ -69,10 +69,12 @@ function declarationsOf(studies: readonly Study[]): readonly [StudyDeclaration, 
   const [first, second] = studies.map(declaration) as [StudyDeclaration, StudyDeclaration], both = [first, second]
   both.forEach(({ building }, i) => {
     check(building.zones[0]!.usage === 2 && building.zones[0]!.dwellingInfo, `zones[${i}].building.zones[0].usage`, 'Only a building of flats has two zones here (Annexe III p. 143).')
-    check(!building.solarizedBuffers?.length, `zones[${i}].building.solarizedBuffers`, 'A sunlit space can touch both zones. It is not calculated with two.')
   })
   check(first.building.id === second.building.id && same(first.building.location, second.building.location) && studies[0]!.climate === studies[1]!.climate,
     'zones[1].building', 'Both zones belong to one building, with one place and one climate.')
+  // The temperature of a space that touches both would depend on both (Annexe III Eq. 108). One that touches a single zone belongs to its study (AMB-246).
+  const spaces = new Set(first.building.solarizedBuffers?.map(({ id }) => id))
+  check(!second.building.solarizedBuffers?.some(({ id }) => spaces.has(id)), 'zones[1].building.solarizedBuffers', 'A sunlit space that touches both zones is not calculated with two.')
   check(first.building.zones[0]!.id !== second.building.zones[0]!.id, 'zones[1].building.zones[0].id', 'Give each zone its own id.')
   check(crossed(first) !== crossed(second), 'zones[1].building.zones[0].infiltrationGeometry.winterTraversant',
     'Flats are in two zones only when air can cross those of one and not those of the other in winter. Otherwise they are one zone, and share its air (Annexe III pp. 69 and 143).')

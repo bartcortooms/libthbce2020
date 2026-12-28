@@ -37,10 +37,10 @@ export function generationsBehindTaps({ records }: Reading): (number | undefined
   })
 }
 
-/** Whether a heat pump alone, or with an electric element, heats this tank in the heated volume. */
+/** Whether a heat pump, alone or with an electric element, or a heat network heats this tank in the heated volume. A substation warms no room (Eq. 1480), so DH only sees its tank. */
 function carried(records: Records, generation: XmlNode, tank: XmlNode) {
   const sources = records.child(tank, 'Source_Ballon_Base_Collection')?.children ?? [], production = records.number(tank, 'Type_prod_stockage'), count = records.number(tank, 'nb_assembl') ?? 0
-  return sources.length === 1 && sources[0]!.name.startsWith('Source_Ballon_Base_Thermodynamique_Elec') && (production === 0 || production === 1) &&
+  return sources.length === 1 && (sources[0]!.name.startsWith('Source_Ballon_Base_Thermodynamique_Elec') || sources[0]!.name === 'Source_Ballon_Base_Reseau_Fourniture') && (production === 0 || production === 1) &&
     records.number(tank, 'Id_Fou_Sto') === 3 && Number.isInteger(count) && count >= 1 && records.number(generation, 'Pos_Gen') === 1
 }
 
@@ -83,7 +83,7 @@ function sortIn(reading: Reading, tank: XmlNode): Pick<Tank, 'values' | 'electri
   return electric && { values, electric }
 }
 
-/** Whether nothing but heat pumps and electric heaters warms this generation with its one tank. What they lose is that of the tank. */
+/** Whether nothing but heat pumps, a heat network and electric heaters warms this generation with its one tank. What they lose is that of the tank. */
 export function onlyHeatPump(records: Records, generation: XmlNode) {
   const [tank, ...others] = records.list(generation, 'Production_Stockage_ECS_Collection', 'Production_Stockage'), inside = (node: XmlNode | undefined, name: string) => records.child(node, name)?.children ?? []
   return !!tank && !others.length && (carried(records, generation, tank) || electricAlone(records, generation, tank)) &&
@@ -154,10 +154,11 @@ function sortOf({ values, electric }: Pick<Tank, 'values' | 'electric'>, taps: r
 }
 
 /** What is said about a loop. */
-function loopNotes({ mapped, approximated }: { mapped: Lines, approximated: Lines }, { share }: StudyLoop, outside: boolean) {
+function loopNotes({ mapped, approximated }: { mapped: Lines, approximated: Lines }, { share, linearLossWPerMK }: StudyLoop, outside: boolean) {
   mapped.add('HOT_WATER_LOOP')
   if (outside) approximated.add('TANKS_OUTSIDE')
   if (share < 1) approximated.add('LOOP_OF_BUILDINGS')
+  if (linearLossWPerMK === 0) approximated.add('LOOP_WITHOUT_LOSS')
 }
 
 /** The loop of the building behind its tanks. DH does not depend on the space around the part outside: that part warms no room. */

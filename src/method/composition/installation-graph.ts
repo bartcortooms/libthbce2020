@@ -13,6 +13,8 @@ import type { SharedHpGroupHydraulicCircuitDeclaration } from '../core/thermal-m
 import type { ResidentialDhExtractionAnnualInput } from '../simulation/annual-dh.js';
 import type { ResidentialThCAnnualInput } from '../simulation/annual-thc.js';
 import type { GasDhHeatingCheckpoint, GasHeatingCheckpoint, GasRadiatorHeatingInstallation } from '../simulation/gas-radiator-heating.js';
+import type { HeatNetworkSubstationDeclaration } from '../core/generation/heat-network-substation.js';
+import type { SharedNaturalGasCondensingBoilerDeclaration } from '../core/generation/shared-natural-gas-condensing-boiler.js';
 import type { SharedGasDhHeatingCheckpoint, SharedGasHeatingCheckpoint, SharedGasRadiatorHeatingInstallation }
   from '../simulation/shared-gas-radiator-heating.js';
 import type { StandaloneGasDhHotWaterCheckpoint, StandaloneGasHotWaterCheckpoint, StandaloneGasHotWaterInstallation }
@@ -113,7 +115,7 @@ export interface NaturalGasCondensingCombiBoilerComponent {
   readonly id: string;
   readonly kind: 'NATURAL_GAS_CONDENSING_COMBI_BOILER';
   /** Boiler, radiators, hydraulic circuit, generation control and ECS operating water, declared once. */
-  readonly installation: SharedGasRadiatorHeatingInstallation;
+  readonly installation: SharedGasRadiatorHeatingInstallation<SharedNaturalGasCondensingBoilerDeclaration>;
   readonly distribution: 'REAL_RADIATOR_HYDRAULIC_TYPE_1';
   /** The group's instantaneous ECS secondary distribution and emission the boiler supplies (§9.7). */
   readonly hotWater: { readonly declaration: DhDomesticHotWaterDeclaration; readonly emitter: DhMiEcsDemandEmitter };
@@ -124,6 +126,16 @@ export interface NaturalGasCondensingCombiBoilerComponent {
     readonly dh?: SharedGasDhHeatingCheckpoint;
   };
 }
+
+/** AMB-251: the substation of a district heating network, in the place of that boiler: for the radiators and the hot water of a home or of a whole building. */
+export interface HeatNetworkSubstationComponent extends Omit<NaturalGasCondensingCombiBoilerComponent, 'kind' | 'installation'> {
+  readonly kind: 'HEAT_NETWORK_SUBSTATION';
+  readonly installation: SharedGasRadiatorHeatingInstallation<HeatNetworkSubstationDeclaration>;
+}
+/** One generator for radiators and hot water, with their circuit. */
+export type SharedGeneratorComponent = NaturalGasCondensingCombiBoilerComponent | HeatNetworkSubstationComponent;
+export const isSharedGenerator = (component: InstallationComponent): component is SharedGeneratorComponent =>
+  component.kind === 'NATURAL_GAS_CONDENSING_COMBI_BOILER' || component.kind === 'HEAT_NETWORK_SUBSTATION';
 
 /** REQ-103: one pilot-free type104 natural-gas water heater owning the ECS generation. */
 export interface StandaloneGasWaterHeaterComponent {
@@ -422,7 +434,7 @@ export interface BuildingPhotovoltaicComponent {
 
 export type InstallationComponent = DirectJouleHeatingComponent | PairedJouleTowelHeatingComponent | GasCondensingRadiatorHeatingComponent |
   InstantaneousJouleHotWaterComponent | DirectJouleTankHotWaterComponent | ThermodynamicWaterHeaterComponent |
-  NaturalGasCondensingCombiBoilerComponent | StandaloneGasWaterHeaterComponent |
+  NaturalGasCondensingCombiBoilerComponent | HeatNetworkSubstationComponent | StandaloneGasWaterHeaterComponent |
   SharedAirWaterHeatPumpComponent | ReversibleSharedAirWaterHeatPumpComponent | AirToAirHeatPumpComponent |
   ReversibleAirToAirHeatPumpComponent | IndependentAirToAirCoolerComponent | HeatingOnlyAirWaterHeatPumpComponent |
   PelletStoveWithElectricComplementComponent | ManualLogStoveWithElectricPrincipalComponent | VentilationComponent | InstalledCeilingFanComponent | BuildingPhotovoltaicComponent;

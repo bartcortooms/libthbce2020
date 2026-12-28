@@ -17,9 +17,9 @@ import type { ResidentialStandaloneGasHotWaterThCConfiguration } from './residen
 type ResidentialStandaloneNaturalGasAnnualEnergy = ResidentialFuelAnnualEnergy<'NATURAL_GAS', 'ecs'>;
 import type { calculateInstantaneousNaturalGasWaterHeaterHour } from '../core/generation/instantaneous-natural-gas-water-heater.js';
 import { recoveredFromColdPipes } from './residential-shared-hp-storage-hour.js';
-import type { SharedGasRadiatorHeatingInstallation } from './shared-gas-radiator-heating.js';
+import { accountOf, addedAccount, boughtBy, type SharedGasRadiatorHeatingInstallation } from './shared-gas-radiator-heating.js';
 type ResidentialSharedNaturalGasAnnualEnergy = ResidentialFuelAnnualEnergy<'NATURAL_GAS', 'heating' | 'ecs'>;
-import type { calculateSharedNaturalGasCondensingBoilerHour } from '../core/generation/shared-natural-gas-condensing-boiler.js';
+import type { SharedBoilerHour } from '../core/generation/shared-natural-gas-condensing-boiler.js';
 import { captureSolarizedBufferData, SolarizedBufferInputError } from '../core/building/solarized-buffer.js';
 import { captureOwnedField } from '../core/own-data.js';
 import type { ManualLogHeatingOwnerPredecessor, calculateManualLogComplementaryHeatingHour } from './manual-log-complementary-heating.js';
@@ -361,6 +361,8 @@ export interface ThCPeriodEnergy {
     generationRecovery: { opening: RecoveryEnergy; produced: RecoveryEnergy; injected: RecoveryEnergy; closing: RecoveryEnergy };
     ecsRecovery: { opening: RecoveryEnergy; produced: RecoveryEnergy; injected: RecoveryEnergy; closing: RecoveryEnergy } };
   sharedGas?: ResidentialSharedNaturalGasAnnualEnergy;
+  /** In place of `sharedGas`: heat from a district heating network (AMB-251). */
+  networkHeat?: ResidentialFuelAnnualEnergy<'NETWORK_HEAT', 'heating' | 'ecs'>;
   sharedGasHeating?: GasHeatingPeriod;
   gas?: ResidentialNaturalGasAnnualEnergy;
   gasHeating?: GasHeatingPeriod;
@@ -615,7 +617,8 @@ export interface ResidentialThCHour {
     producedGenerationRecovery: RecoveryEnergy; injectedGenerationRecovery: RecoveryEnergy;
     producedEcsRecovery: RecoveryEnergy; injectedEcsRecovery: RecoveryEnergy };
   readonly sharedGas?: ResidentialSharedNaturalGasAnnualEnergy;
-  readonly sharedGasHeating?: Omit<NonNullable<ResidentialThCHour['gasHeating']>, 'generation'> & { generation: ReturnType<typeof calculateSharedNaturalGasCondensingBoilerHour> };
+  readonly networkHeat?: ResidentialFuelAnnualEnergy<'NETWORK_HEAT', 'heating' | 'ecs'>;
+  readonly sharedGasHeating?: Omit<NonNullable<ResidentialThCHour['gasHeating']>, 'generation'> & { generation: SharedBoilerHour };
   readonly gas?: ResidentialNaturalGasAnnualEnergy;
   readonly gasHeating?: { generation: ReturnType<typeof calculateNaturalGasCondensingBoilerHour>; pump: WattHours;
     producedGenerationRecovery: RecoveryEnergy; injectedGenerationRecovery: RecoveryEnergy;
@@ -676,6 +679,13 @@ export interface ResidentialThCHour {
     readonly heatingAvailableFraction: number; readonly commonIdleDiagnostic: WattHours;
     readonly chargeTemperature: ReturnType<ReturnType<typeof prepareIndirectHpStorage>['chargeTemperature']>;
     readonly uncorrectedEcsPoint: ReturnType<typeof sampleSharedEcsFullLoadPoint> };
+}
+
+const same = (period: ThCPeriodEnergy) => period;
+/** The period of a home that takes heat from a network in place of gas (AMB-251). */
+function takingNetworkHeat({ sharedGas: _none, ...period }: ThCPeriodEnergy): ThCPeriodEnergy {
+  void _none;
+  return { ...period, networkHeat: accountOf('NETWORK_HEAT', wattHours(0), wattHours(0), wattHours(0)) };
 }
 
 // ✅ Non-leap conventional weather-year months, independent of scenario weeks/DST.
@@ -913,7 +923,7 @@ function beginPeriodWithoutHeatPump(startHour: number, previous: ResidentialThCS
   }
   if (previous.sharedGasHeating !== undefined) {
     const stock = (opening: RecoveryEnergy) => ({ opening, produced: recovery({ convective: 0, radiative: 0 }), injected: recovery({ convective: 0, radiative: 0 }), closing: recovery(opening) });
-    period.sharedGas = { carrier: 'NATURAL_GAS', consumed: { heating: wattHours(0), ecs: wattHours(0) }, imported: { heating: wattHours(0), ecs: wattHours(0) }, totalConsumed: wattHours(0), totalImported: wattHours(0) };
+    period.sharedGas = accountOf('NATURAL_GAS', wattHours(0), wattHours(0), wattHours(0));
     period.sharedGasHeating = { supplied: wattHours(0), thermalLoss: wattHours(0), auxiliary: wattHours(0), componentAmbient: wattHours(0), pump: wattHours(0), authorizedHours: 0, activeHours: 0, idleHours: 0, disabledHours: 0,
       generationRecovery: stock(recovery(previous.sharedGasHeating.recoveredGenerationHeat)), hydraulicRecovery: stock(recovery(previous.heatingHydraulic!.recoveredHydraulicHeat)), ecsRecovery: stock(recovery(previous.recoveredWaterHeat)) };
   }
@@ -1154,10 +1164,11 @@ function accumulate(period: ThCPeriodEnergy, row: ResidentialThCHour) {
       for (const part of ['convective', 'radiative'] as const) { target[name].produced[part] = wattHours(target[name].produced[part] + produced[part]); target[name].injected[part] = wattHours(target[name].injected[part] + injected[part]); target[name].closing[part] = produced[part]; }
     }
   }
-  if ((period.sharedGas === undefined) !== (row.sharedGas === undefined) || (period.sharedGasHeating === undefined) !== (row.sharedGasHeating === undefined)) throw new Error('Shared gas hour/period ownership mismatch.');
-  if (period.sharedGas !== undefined && row.sharedGas !== undefined && period.sharedGasHeating !== undefined && row.sharedGasHeating !== undefined) {
-    const heating = wattHours(period.sharedGas.consumed.heating + row.sharedGas.consumed.heating), ecs = wattHours(period.sharedGas.consumed.ecs + row.sharedGas.consumed.ecs);
-    period.sharedGas = { carrier: 'NATURAL_GAS', consumed: { heating, ecs }, imported: { heating, ecs }, totalConsumed: wattHours(heating + ecs), totalImported: wattHours(heating + ecs) };
+  if ((period.sharedGas === undefined) !== (row.sharedGas === undefined) || (period.networkHeat === undefined) !== (row.networkHeat === undefined) ||
+      (period.sharedGasHeating === undefined) !== (row.sharedGasHeating === undefined)) throw new Error('Shared gas hour/period ownership mismatch.');
+  if (period.sharedGas !== undefined && row.sharedGas !== undefined) period.sharedGas = addedAccount(period.sharedGas, row.sharedGas);
+  if (period.networkHeat !== undefined && row.networkHeat !== undefined) period.networkHeat = addedAccount(period.networkHeat, row.networkHeat);
+  if (period.sharedGasHeating !== undefined && row.sharedGasHeating !== undefined) {
     const target = period.sharedGasHeating, actual = row.sharedGasHeating, machine = actual.generation;
     target.supplied = wattHours(target.supplied + machine.suppliedEnergy); target.thermalLoss = wattHours(target.thermalLoss + machine.thermalLossEnergy);
     target.auxiliary = wattHours(target.auxiliary + machine.auxiliaryEnergy); target.componentAmbient = wattHours(target.componentAmbient + machine.componentAmbientEnergy); target.pump = wattHours(target.pump + actual.pump);
@@ -1578,7 +1589,8 @@ function* directYear(input: DirectFamilyThCAnnualInput, trace?: EnergyTrace) {
     !('heatingBackup' in hydraulicInput) || hydraulicInput.heatingBackup === undefined ? period : { ...period,
       heatingBackup: { requested: wattHours(0), supplied: wattHours(0), consumed: wattHours(0), calledHours: 0, saturatedHours: 0 } };
   // AMB-221: the state has no tank behind the boiler before the first hour, so the installation says whether there is one.
-  const beginOwnPeriod = (startHour: number, state: ResidentialThCState, ceilingFan: boolean, heatPump: boolean): ThCPeriodEnergy => ({ ...beginPeriod(startHour, state, ceilingFan, heatPump),
+  const onNetwork = sharedGasInput?.sharedGasHeatingInstallation.generator.kind === 'HEAT_NETWORK_SUBSTATION';
+  const beginOwnPeriod = (startHour: number, state: ResidentialThCState, ceilingFan: boolean, heatPump: boolean): ThCPeriodEnergy => ({ ...(onNetwork ? takingNetworkHeat : same)(beginPeriod(startHour, state, ceilingFan, heatPump)),
     ...(sharedGasInput?.sharedGasHeatingInstallation.tank === undefined ? {} : { tankCharge: beginTankCharge() }) });
   const annual = withHeatingBackup(withCooling(withPhotovoltaic(beginOwnPeriod(1, input.initialCheckpoint.state, fanSelected, heatPumpSelected), pvSelected),
     input.initialCheckpoint.state, reversibleSelected));
@@ -1638,7 +1650,7 @@ function* directYear(input: DirectFamilyThCAnnualInput, trace?: EnergyTrace) {
         standaloneGasHotWater: { generation: standaloneGasHour.generation,
           producedGenerationRecovery: recovery(result.nextState.standaloneGasHotWater!.recoveredGenerationHeat), injectedGenerationRecovery: recovery(standaloneGasHour.injectedGenerationRecovery),
           producedEcsRecovery: recovery(result.nextState.recoveredWaterHeat), injectedEcsRecovery: recovery(result.injectedRecoveredWaterHeat) } }),
-      ...(sharedGasHour === undefined ? {} : { sharedGas: { carrier: 'NATURAL_GAS' as const, consumed: { heating: sharedGasHour.generation.heating.gasEnergy, ecs: sharedGasHour.generation.ecs.gasEnergy }, imported: { heating: sharedGasHour.generation.heating.gasEnergy, ecs: sharedGasHour.generation.ecs.gasEnergy }, totalConsumed: sharedGasHour.generation.gasEnergy, totalImported: sharedGasHour.generation.gasEnergy },
+      ...(sharedGasHour === undefined ? {} : { ...boughtBy(sharedGasHour.generation),
         sharedGasHeating: { generation: sharedGasHour.generation, pump: sharedGasHour.demand.distributionAuxiliaryElectricity,
           producedGenerationRecovery: recovery(result.nextState.sharedGasHeating!.recoveredGenerationHeat), injectedGenerationRecovery: recovery(sharedGasHour.injectedGenerationRecovery),
           producedHydraulicRecovery: recovery(result.nextState.heatingHydraulic!.recoveredHydraulicHeat), injectedHydraulicRecovery: recovery(sharedGasHour.injectedHydraulicRecovery),

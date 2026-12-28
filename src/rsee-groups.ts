@@ -10,6 +10,7 @@ import { squareMeters } from './method/utils/units.js'
 import { energyBeside, permitOf, type EnergyPlace, type RseeEnergyImport, type RseeEnergyOptions } from './rsee-energy.js'
 import { Lines as EnergyLines } from './rsee-equipment.js'
 import { powerOf } from './rsee-heaters.js'
+import { withSunspacesOf } from './rsee-sunspace.js'
 import { meanHomeArea, type GroupsOptions } from './groups.js'
 import type { BioclimaticDeclaration } from './house.js'
 import type { XmlNode } from './rsee-xml.js'
@@ -43,7 +44,7 @@ function envelopeOfGroup(whole: RseeImport, zonePlace: number, place: number, ho
     ...declaration, id: group.id + '-study',
     assumptions: declaration.assumptions.filter(({ inputPath }) => !inputPath.startsWith('bbio.sharedZoneBbio') || inputPath.endsWith(`.initialHumidity[${place}].humidity`))
       .map(item => item.inputPath.startsWith('bbio.sharedZoneBbio') ? { ...item, inputPath: 'bbio.initialHumidity[0].humidity' } : item),
-    building: { ...building, regulatoryReferenceSurface: { ...building.regulatoryReferenceSurface, value: group.area },
+    building: { ...withSunspacesOf(building, [group.id]), regulatoryReferenceSurface: { ...building.regulatoryReferenceSurface, value: group.area },
       zones: [{ ...zone, groups: [{ ...group, ...airflow }], dwellingInfo: isFlats(whole) ? createStandardCollectiveDwellingInfo(squareMeters(group.area), homes) : { numberOfDwellings: homes, averageDwellingArea: group.area / homes } }],
       envelope: { ...surfaces, walls: own(surfaces.walls), windows: own(surfaces.windows), floors: own(surfaces.floors), roofs: own(surfaces.roofs),
         linearThermalBridges: surfaces.linearThermalBridges.filter(({ groupIds }) => (groupIds as readonly string[]).includes(group.id)) } },

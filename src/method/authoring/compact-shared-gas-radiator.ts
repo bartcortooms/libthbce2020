@@ -1,3 +1,5 @@
+import { isSubstation } from '../core/generation/shared-heat-generator.js';
+import type { SharedNaturalGasCondensingBoilerDeclaration } from '../core/generation/shared-natural-gas-condensing-boiler.js';
 import type { CompactCeilingFan, CompactCeilingFanEnsemble } from './compact-ceiling-fan.js';
 /** REQ-102: explicit JSON transport for the selected natural-gas radiator family. */
 import type { CompactDirectJouleInput, CompactIndependentAirConditioner, CompactVentilation, CompactNativeFamilyResult } from './compact-residential.js';
@@ -18,7 +20,7 @@ import { COMPOSED_HEATING, type ComposedFamily, type ComposedRequestOutcome } fr
 
 export interface CompactSharedGasRadiatorInstallation {
   readonly kind: typeof SHARED_GAS_RADIATOR_TOPOLOGY;
-  readonly sharedGasHeatingInstallation: SharedGasRadiatorHeatingInstallation;
+  readonly sharedGasHeatingInstallation: SharedGasRadiatorHeatingInstallation<SharedNaturalGasCondensingBoilerDeclaration>;
   readonly heatingProgramming: CompactDirectJouleInput['installation']['heatingProgramming'];
   readonly ecsEmitter: CompactDirectJouleInput['installation']['ecsEmitter'];
   readonly domesticHotWater: Omit<Extract<CompactDirectJouleInput['installation']['domesticHotWater'], { kind: 'INSTANTANEOUS' }>, 'generator'> & { readonly generator?: never };
@@ -73,12 +75,14 @@ export function authorCompactSharedGasRadiator(input: CompactSharedGasRadiatorIn
       !['ACTUAL_DECLARATION', 'REFERENCE_EQUIPMENT'].includes(i.basis)) {
     return invalid('installation', 'Gas compact authoring requires a sourced count-one radiator boiler, instantaneous gas ECS, existing fixed single-flow, assessed hygro or fixed double-flow, an optional independent split and optional ceiling fans.');
   }
-  let installation: SharedGasRadiatorHeatingInstallation;
+  let installation: SharedGasRadiatorHeatingInstallation<SharedNaturalGasCondensingBoilerDeclaration>;
   const descriptor = Object.getOwnPropertyDescriptor(i, 'sharedGasHeatingInstallation');
   if (!descriptor || !descriptor.enumerable || !('value' in descriptor)) return invalid('installation.sharedGasHeatingInstallation', 'Gas installation requires stable own data.');
   const groupId = `${input.id}-part-group`;
   try {
-    installation = prepareSharedGasRadiatorHeating(descriptor.value, groupId).installation;
+    const prepared = prepareSharedGasRadiatorHeating(descriptor.value, groupId).installation, { generator } = prepared;
+    if (isSubstation(generator)) return invalid('installation.sharedGasHeatingInstallation.generator', 'This compact installation has a gas boiler.');
+    installation = { ...prepared, generator };
     resolveDhSingleHydronicRadiatorEmitter(installation.emitter);
   } catch (error) { return invalid('installation.sharedGasHeatingInstallation', error instanceof Error ? error.message : String(error)); }
   if (installation.basis !== i.basis) return invalid('installation.sharedGasHeatingInstallation.basis',
@@ -155,7 +159,7 @@ export function authorCompactSharedGasRadiator(input: CompactSharedGasRadiatorIn
  * Photovoltaic production is added after these bindings are complete.
  */
 function composeSharedGasCombi(authoring: { input: CompactSharedGasRadiatorInput; i: CompactSharedGasRadiatorInstallation;
-  installation: SharedGasRadiatorHeatingInstallation; initial: CompactSharedGasRadiatorInitial;
+  installation: SharedGasRadiatorHeatingInstallation<SharedNaturalGasCondensingBoilerDeclaration>; initial: CompactSharedGasRadiatorInitial;
   houseRequest: ResidentialComposedEvaluationRequest;
   heating: DirectJouleHeatingComponent; hotWater: InstantaneousJouleHotWaterComponent }): ComposedRequestOutcome {
   const { i, installation, initial, houseRequest, heating, hotWater } = authoring;

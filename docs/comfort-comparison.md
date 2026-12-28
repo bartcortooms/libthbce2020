@@ -54,6 +54,9 @@ A profile is `published`, `closest`, or `hypotheses:` with one or more words and
 | Bbio | `air-between-storeys` | `AIR_BETWEEN_STOREYS` | Yes |
 | Bbio | `roof-by-slope` | `ROOF_BY_SLOPE` | Yes |
 | Bbio | `blind-u-value` | `BLIND_KEEPS_U_VALUE` | Yes |
+| Bbio | `cooling-start` | `COOLING_START_THRESHOLD` | Yes |
+| Bbio | `opening-height` | `HOUSE_HEIGHT_AS_ENTERED` | Yes |
+| Bbio | `buffer-windows` | `WINDOWS_TO_UNHEATED_SPACES` | Yes |
 | DH | `opaque-sun` | `OPAQUE_WINTER_FACTOR` | Yes |
 | DH | `no-horizon-on-walls` | `NO_HORIZON_ON_WALLS` | Yes |
 | DH | `shutter-day` | `SHUTTER_DAY_ENDS_AT_21_UTC` | Yes |
@@ -65,6 +68,8 @@ A profile is `published`, `closest`, or `hypotheses:` with one or more words and
 | DH | `blind-u-value` | `BLIND_KEEPS_U_VALUE` | Yes |
 | DH | `blind-as-in-bbio` | `BLIND_AS_IN_BBIO` | Yes |
 | DH | `windows` | `WINDOWS_AT_SETPOINT`, `WINDOWS_FOLLOW_NIGHT` | Yes |
+| DH | `opening-height` | `HOUSE_HEIGHT_AS_ENTERED` | Yes |
+| DH | `buffer-windows` | `WINDOWS_TO_UNHEATED_SPACES` | Yes |
 | DH | `fans` | `FANS_AT_SETPOINT` | Yes |
 | Cep | `cold-water-in-tank` | `TANK_REFILLED_COLD` | Yes |
 | Cep | `no-hall-light` | `NO_HALL_LIGHT` | Yes |
@@ -73,6 +78,8 @@ A profile is `published`, `closest`, or `hypotheses:` with one or more words and
 | Cep | `roof-by-slope` | `ROOF_BY_SLOPE` | No |
 | Cep | `hot-water-time-per-machine` | `HOT_WATER_TIME_PER_MACHINE` | Yes |
 | Cep | `car-park-detection` | `CAR_PARK_DETECTED_ALL_DAY` | Yes |
+| Cep | `opening-height` | `HOUSE_HEIGHT_AS_ENTERED` | Yes |
+| Cep | `buffer-windows` | `WINDOWS_TO_UNHEATED_SPACES` | Yes |
 | Cep | `heat-pump-in-frost` | `SMALL_HEAT_PUMP_IN_FROST` | Yes |
 | Cep | `no-gas-default-loss` | `GAS_HEATER_WITHOUT_DEFAULT_LOSS` | Yes |
 | Cep | `season-at-once` | `EQUIPMENT_FOLLOWS_AT_ONCE` | Yes |
@@ -103,10 +110,13 @@ Every rule below is our own hypothesis. A rule changes nothing in a building wit
 | `ROOF_BY_SLOPE` | The pressure on the roof follows its slope: the mean slope of all roof surfaces of the zone, by area. It changes above 10° from the horizontal, and again from 30°. | Every roof counts as a flat one, whatever its slope. §5.6.3.1.3, table 23 and the note under it | Homes that air crosses under a roof with a mean slope above 10° |
 | `BLIND_KEEPS_U_VALUE` | The blind does not change the U-value of its window, also when it is down. | The window has the U-value of a covered one while the control has the blind down altogether, and for the part that people lower. §5.10.3.5.2, equation 211, p. 232 | Automatic Venetian blinds |
 | `BLIND_AS_IN_BBIO` | The blinds work as in the Bbio. Slats that are fixed stand at 45° when the blind is down, and people who overrule the control lower as much as in the Bbio. | The slats are closed, at 90°. In the adaptive comfort period people at home lower 90 % in bright light. §5.10.3.6.2, p. 234 and equation 213, p. 237, and §5.9.3.6, equation 205 and table 34, p. 218 | Automatic Venetian blinds |
+| `COOLING_START_THRESHOLD` | Cooling starts when the heat above the comfort limit over four weeks reaches 50 °C·h. An hour with somebody home counts the excess of the hour before. The first week of the year counts too. | It starts at 40 °C·h. An hour with somebody home counts its own excess, from the seventh day on. §4.6.2, table 8, and §4.6.3.2, equations 82 to 84 and 88 | Homes that are too warm before 2 July |
 | `HOT_WATER_TIME_PER_MACHINE` | With several equal heat pumps on a tank, the time they take for hot water is multiplied by their number before the rest of the hour goes to the heating. Two machines that are busy for half an hour leave no time. | The heating gets the rest of the hour of each machine. §8.23.3, equation 1293 | Several equal heat pumps that heat the rooms and one tank |
 | `CAR_PARK_DETECTED_ALL_DAY` | Presence detection controls the light of a car park at every hour, as soon as hours are given for it. | It does so in the given hours only. In the others the light burns at full power. §10.4.3, equations 2351 to 2353 | Car parks with presence detection for a part of the day or of the week |
 | `WINDOWS_AT_SETPOINT` | The indoor temperatures at which windows open and shut stay those of the cooling setpoint, also after hot days. | They rise with the comfort limit, by what it is above the cooling setpoint. §5.13.3.1, equations 242 and 243, and §13.5.3.4, equation 2546 | Windows that open |
 | `WINDOWS_FOLLOW_NIGHT` | People at home also open and shut windows by the indoor temperature at night, by the same figure as in the day. | The figure holds in the hours 8 to 22. The library then keeps the last position until the morning (AMB-042). §5.13.3.1, figure 62 | Windows that open |
+| `HOUSE_HEIGHT_AS_ENTERED` | A house keeps the opening height of its study file, also at 4 m or less. | The height is 1.5 m, unless it is above 4 m in each dwelling. §5.13.3.2.3, p. 266 | Houses in a study file with an opening height of 4 m or less, other than 1.5 m |
+| `WINDOWS_TO_UNHEATED_SPACES` | Windows that open towards an unheated space count in the open area, as if they gave on the outdoors. | Only windows on the outdoors can air a home against the heat. §5.13.1, p. 255 | Windows of a study file that open towards an unheated space |
 | `FANS_AT_SETPOINT` | The temperatures at which a ceiling fan starts, speeds up and stops stay those of the cooling setpoint, also after hot days. | They rise with the comfort limit, by what it is above the cooling setpoint. §8.32.3.2.4, equations 1646 and 1647 | Ceiling fans worked by hand or by a thermostat |
 | `SMALL_HEAT_PUMP_IN_FROST` | At −7 °C a machine below 100 kW has 0.60 of its COP at 7 °C, as the table gives for larger ones. | It has 0.50 of it. §8.23.3.3.1.3, table 151 | Heat pumps on outdoor air that heat with water, without measured values |
 | `GAS_HEATER_WITHOUT_DEFAULT_LOSS` | The default loss at rest is zero. | It is 1.5 % of the nominal power. §8.20.3.3, equation 1123 and table 127 | Gas water heaters without a declared loss at rest |
@@ -132,6 +142,8 @@ What stays as published:
 A house can be hotter than the air outside on a spring day before the cooling season, with its windows shut. `WINDOWS_ALL_YEAR` shows how much of its Bbio depends on that. `BRIDGE_HORIZONTAL_SUN` gives the bridges more sun when it is high, so usually more cooling and less heating. DH and Cep keep their calculation. The two effects do not add up exactly: run both together too.
 
 `AIR_BETWEEN_STOREYS` shows how much heating depends on the height of the zone. Warm air rises, leaves through the upper leaks and draws cold air in below, the more so the taller the zone. Cep has the same rule, [below](#the-same-for-cep).
+
+`COOLING_START_THRESHOLD` moves the first day of cooling, mostly by one or two days, and in homes that warm up slowly by more. Only the cooling before July changes. DH and Cep keep the published start.
 
 ```sh
 node bin/study.js --example shell --only bbio

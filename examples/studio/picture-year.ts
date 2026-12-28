@@ -260,7 +260,8 @@ const fuelWords = (f: Flows) =>
     [
       ['grid', L('d’électricité', 'of electricity')],
       ['gas', L('de gaz', 'of gas')],
-      ['wood', L('de bois', 'of wood')]
+      ['wood', L('de bois', 'of wood')],
+      ['network', L('de chaleur du réseau', 'of heat from the network')]
     ] as [Carrier, string][]
   )
     .filter(([id]) => f.sources[id] >= 500)

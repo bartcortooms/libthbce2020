@@ -1,21 +1,24 @@
 /** REQ-102: one common boiler, separately attributable radiator and ECS services, with or without a tank for the hot water. */
-import { asHeatingOnlyBoiler, calculateSharedBoilersHour, partOfBoilerHour, prepareSharedNaturalGasCondensingBoiler, type BoilerParts,
-  type SharedNaturalGasCondensingBoilerDeclaration, type SharedNaturalGasCondensingBoilerState,
+import { calculateSharedHeatGeneratorHour, isSubstation, prepareSharedHeatGenerator, type SharedHeatGeneratorDeclaration } from '../core/generation/shared-heat-generator.js';
+import { partOfBoilerHour, type BoilerParts, type SharedBoilerHour, type SharedNaturalGasCondensingBoilerState,
   type SharedBoilerServiceRequest, type SharedNaturalGasCondensingBoilerHourRequest } from '../core/generation/shared-natural-gas-condensing-boiler.js';
 import type { IndirectHpStorageCheckpoint } from '../core/thermal-model/dh-indirect-hp-storage.js';
 import { loopLossOf, waterEnteringTank, type HotWaterLoopHour, type TankRefilledCold } from '../core/thermal-model/hot-water-loop.js';
 import type { calculateSharedHpGroupHydraulicHour } from '../core/thermal-model/underfloor-hydraulic-hour.js';
 import { demandShare, type OthersCarry, type PlantBeside, type ZoneOnPlantHour } from '../core/thermal-model/zones-on-one-plant.js';
 import { captureOwnData } from '../core/own-data.js';
-import { prepareGasRadiatorHeating, recoverGasGeneration,
+import type { ResidentialFuelAnnualEnergy } from '../indicators/cep/residential-carrier-cep.js';
+import { recoverGasGeneration, requireRadiatorsOf,
   type GasRadiatorHeatingInstallation } from './gas-radiator-heating.js';
 import { prepareSharedBoilerTank, type PreparedSharedBoilerTank, type SharedBoilerTank, type SharedBoilerTankHour } from './shared-boiler-tank.js';
 import { celsius, wattHours, watts, type Celsius, type WattHours } from '../utils/units.js';
 import type { SharedHpThDUnderfloorPredecessor } from './residential-shared-hp-thd-demand-hour.js';
 
 export const SHARED_GAS_RADIATOR_TOPOLOGY = 'SHARED_NATURAL_GAS_CONDENSING_RADIATORS_INSTANTANEOUS_ECS' as const;
-export interface SharedGasRadiatorHeatingInstallation extends Omit<GasRadiatorHeatingInstallation, 'generator'> {
-  readonly generator: SharedNaturalGasCondensingBoilerDeclaration;
+export const SUBSTATION_TOPOLOGY = 'HEAT_NETWORK_SUBSTATION_RADIATORS_AND_ECS' as const;
+/** The generator is a gas boiler, or the substation of a heat network in its place (AMB-251). */
+export interface SharedGasRadiatorHeatingInstallation<Generator extends SharedHeatGeneratorDeclaration = SharedHeatGeneratorDeclaration> extends Omit<GasRadiatorHeatingInstallation, 'generator'> {
+  readonly generator: Generator;
   /** Actual ECS generation operating-water declaration, distinct from draw/emission temperature. Left out with a tank, whose exchanger gives it. */
   readonly ecsOperatingWaterC?: number;
   readonly ecsOperatingWaterSource?: string;
@@ -25,7 +28,8 @@ export interface SharedGasRadiatorHeatingInstallation extends Omit<GasRadiatorHe
   readonly homes?: number;
 }
 /** The names of this equipment in the scenario of a study. */
-export const equipmentOfBoiler = ({ generator, tank }: Pick<SharedGasRadiatorHeatingInstallation, 'generator' | 'tank'>) => ({
+export const equipmentOfBoiler = ({ generator, tank }: Pick<SharedGasRadiatorHeatingInstallation, 'generator' | 'tank'>) => isSubstation(generator)
+  ? { heating: 'HEAT_NETWORK' as const, domesticHotWater: tank === undefined ? 'INSTANTANEOUS_HEAT_NETWORK' as const : 'HEAT_NETWORK_STORAGE' as const } : ({
   heating: generator.technology === 'NON_CONDENSING' ? 'GAS_BOILER' as const : 'GAS_CONDENSING' as const,
   domesticHotWater: tank === undefined ? 'INSTANTANEOUS_GAS_BOILER' as const : 'GAS_BOILER_STORAGE' as const });
 export interface SharedGasHeatingCheckpoint {
@@ -53,10 +57,8 @@ export function prepareSharedGasRadiatorHeating(raw: SharedGasRadiatorHeatingIns
     throw new Error('ecsOperatingWaterC: leave this out. The exchanger of the tank gives the temperature of the water in the boiler.');
   }
   if (!Number.isInteger(homes) || homes < 1) throw new Error('homes: give the number of homes that the boiler heats, from 1 up.');
-  // Same physical radiator/circuit validation, not a second installed machine or hourly generator.
-  // Preprocessing products share §8.19 Tables118–120; retain the true shared declaration separately.
-  prepareGasRadiatorHeating({ ...hydraulicInstallation, generator: asHeatingOnlyBoiler(generator) }, groupId);
-  const boiler = prepareSharedNaturalGasCondensingBoiler(generator);
+  requireRadiatorsOf({ ...hydraulicInstallation, generator }, groupId);
+  const boiler = prepareSharedHeatGenerator(generator);
   return Object.freeze({ installation, boiler, hypothesis,
     tank: tank === undefined ? undefined : prepareSharedBoilerTank(tank, generator, hydraulicInstallation.unheatedBufferFactor, watts(generator.nominalPower * generator.count)) });
 }
@@ -136,7 +138,7 @@ export function advanceSharedGasRadiatorGeneration({ boiler, tank, installation,
   const { homes = 1, ecsOperatingWaterC } = installation, { endHour, heatingEnabled, ecsEnabled, ambientTemperatureC } = request;
   const { heating, hotWaterWh, parts, zoneParts } = beside === undefined ? ofEqualHomes(request, homes) : withOtherZone(request, beside);
   const planned = tank === undefined ? undefined : planTank(tank, request, previous, homes, beside, hypothesis);
-  const whole = calculateSharedBoilersHour(boiler, { generatorId: boiler.generatorId, generationId: boiler.generationId, groupId: boiler.groupId, endHour, heatingEnabled, ecsEnabled,
+  const whole = calculateSharedHeatGeneratorHour(boiler, { generatorId: boiler.generatorId, generationId: boiler.generationId, groupId: boiler.groupId, endHour, heatingEnabled, ecsEnabled,
     ambientTemperatureC, heating, ecs: planned === undefined ? { requestedEnergyIncludingCarry: wattHours(hotWaterWh), waterTemperatureC: ecsOperatingWaterC! }
       : { requestedEnergyIncludingCarry: wattHours(planned.chargeWh), waterTemperatureC: planned.waterC }, previous: previous.boiler });
   const generation = homes === 1 && beside === undefined ? whole : partOfBoilerHour(whole, parts);
@@ -151,6 +153,20 @@ export function advanceSharedGasRadiatorGeneration({ boiler, tank, installation,
     ...(finished === undefined ? {} : { tank: finished.checkpoint }),
     ...(zoneParts === undefined ? {} : { othersCarry: { heatingWh: whole.heating.remainingEnergy * (1 - zoneParts.heating),
       hotWaterWh: tank === undefined ? whole.ecs.remainingEnergy * (1 - zoneParts.ecs) : 0 } }) } };
+}
+
+/** The gas or the heat from a network that a home takes in the hour, as the account of its carrier. */
+export function boughtBy({ heating, ecs, gasEnergy, networkEnergy }: Pick<SharedBoilerHour, 'heating' | 'ecs' | 'gasEnergy' | 'networkEnergy'>) {
+  return networkEnergy === undefined ? { sharedGas: accountOf('NATURAL_GAS', heating.gasEnergy, ecs.gasEnergy, gasEnergy) }
+    : { networkHeat: accountOf('NETWORK_HEAT', heating.networkEnergy!, ecs.networkEnergy!, networkEnergy) };
+}
+export function accountOf<Carrier extends 'NATURAL_GAS' | 'NETWORK_HEAT'>(carrier: Carrier, heating: WattHours, ecs: WattHours, total: WattHours): ResidentialFuelAnnualEnergy<Carrier, 'heating' | 'ecs'> {
+  return { carrier, consumed: { heating, ecs }, imported: { heating, ecs }, totalConsumed: total, totalImported: total };
+}
+
+export function addedAccount<Carrier extends 'NATURAL_GAS' | 'NETWORK_HEAT'>({ carrier, consumed }: ResidentialFuelAnnualEnergy<Carrier, 'heating' | 'ecs'>, more: ResidentialFuelAnnualEnergy<Carrier, 'heating' | 'ecs'>) {
+  const heating = wattHours(consumed.heating + more.consumed.heating), ecs = wattHours(consumed.ecs + more.consumed.ecs);
+  return accountOf(carrier, heating, ecs, wattHours(heating + ecs));
 }
 
 /** One service of a home in the hour: the hot water is what its taps got, from the boiler or from the tank. */

@@ -72,9 +72,22 @@ describe('several groups of one zone in a study file', () => {
     expect(Math.abs(through.bbio.value - without.bbio.value)).toBeLessThan(0.001)
   }, 60000)
 
+  it('takes the mean of different values of airtightness by area (AMB-242)', async () => {
+    // One group was measured by sampling: 0.6 × 1.2 = 0.72. The other has 1.5 times its surfaces, so Eq. 2400 gives (0.72 + 1.5 × 0.6) / 2.5.
+    const sampled = usual.replace('<id_echantillonnage_permea>1<', '<id_echantillonnage_permea>0<'), xml = grouped([sampled, large])
+    const { declaration: { building: { zones: [zone] } }, report } = importRsee(xml)
+    expect(zone.effectiveQ4PaSurf).toBeCloseTo(0.648, 12)
+    expect(report.approximated.find(({ code }) => code === 'AIRTIGHTNESS_MEAN')).toMatchObject({ effect: 'direction-unknown', message: expect.stringMatching(/0\.72 and 0\.6 .*0\.648/) })
+    expect(importRsee(whole).report.approximated.map(({ code }) => code)).not.toContain('AIRTIGHTNESS_MEAN')
+    // The floors do not count: a larger one changes nothing.
+    const floor = grouped([sampled.replace('<Beta>180</Beta><Ak>100<', '<Beta>180</Beta><Ak>300<'), large])
+    expect(floor).not.toBe(xml)
+    expect(importRsee(floor).declaration.building.zones[0].effectiveQ4PaSurf).toBeCloseTo(0.648, 12)
+    await bbioOf(xml)
+  }, 60000)
+
   it('refuses what the text has once for a zone', () => {
     expect(refusal(grouped([marked(usual), marked(large)]))).toMatchObject({ code: 'INVALID_FILE', message: expect.stringMatching(/^2 groups are marked as the Hall/) })
-    expect(refusal(grouped([usual, large.replace('<Q4PaSurf>0.6<', '<Q4PaSurf>0.7<')]))).toMatchObject({ code: 'INVALID_FILE', message: expect.stringMatching(/different values/) })
     expect(refusal(grouped([usual, large.replace('<Delta_trav_surv>1<', '<Delta_trav_surv>0<')])).code).toBe('INVALID_FILE')
   })
 

@@ -6,6 +6,7 @@ import { powerOf } from './rsee-heaters.js'
 import { energyBeside, permitOf, type EnergyPlace, type RseeEnergyImport, type RseeEnergyOptions } from './rsee-energy.js'
 import { Records } from './rsee-records.js'
 import { dividedInto, equipmentBeside, permitDate, type Sharing } from './rsee-summer.js'
+import { withSunspacesOf } from './rsee-sunspace.js'
 import { onlyHeatPump } from './rsee-tanks.js'
 import type { BioclimaticDeclaration } from './house.js'
 import type { XmlNode } from './rsee-xml.js'
@@ -67,7 +68,7 @@ export function envelopeOf(envelope: RseeImport, place: number, index: string | 
     ...declaration, id,
     assumptions: declaration.assumptions.filter(({ inputPath }) => !/^bbio\.(initialHumidity|sharedZoneBbio)/.test(inputPath) || inputPath.startsWith(start))
       .map(item => ({ ...item, inputPath: item.inputPath.replace(start, first) })),
-    building: { ...building, zones: [zone], regulatoryReferenceSurface: { ...building.regulatoryReferenceSurface, value: zone.groups.reduce((sum, { area }) => sum + area, 0) },
+    building: { ...withSunspacesOf(building, groupIds), zones: [zone], regulatoryReferenceSurface: { ...building.regulatoryReferenceSurface, value: zone.groups.reduce((sum, { area }) => sum + area, 0) },
       envelope: { ...surfaces, walls: own(surfaces.walls), windows: own(surfaces.windows), floors: own(surfaces.floors), roofs: own(surfaces.roofs),
         linearThermalBridges: surfaces.linearThermalBridges.filter(({ groupIds }) => (groupIds as readonly string[]).some(named => own([{ groupId: named }]).length > 0)) } },
     bbio: { ...rest, ...(air < 0 ? { initialHumidity: own(starts) } : { sharedZoneBbio: airs[air] }) }

@@ -244,7 +244,11 @@ export function calculateSharedNaturalGasCondensingBoilerHour(system: PreparedSh
     efficiency: gasEnergy > 0 ? suppliedEnergy / gasEnergy : 0, state, nextState: state });
 }
 
-type BoilerHour = ReturnType<typeof calculateSharedNaturalGasCondensingBoilerHour>;
+/** The heat from a network, in place of gas, when a substation does the work of the boiler (AMB-251). */
+export interface FromNetwork { readonly networkEnergy?: WattHours }
+export type OwnHour = ReturnType<typeof calculateSharedNaturalGasCondensingBoilerHour>;
+type BoilerHour = Omit<OwnHour, 'ecs' | 'heating'> & FromNetwork & { readonly ecs: OwnHour['ecs'] & FromNetwork; readonly heating: OwnHour['heating'] & FromNetwork };
+export type SharedBoilerHour = BoilerHour;
 /** Parts of the hot water, of the heating and of the heat for the rooms around it. */
 export interface BoilerParts { readonly heating: number; readonly ecs: number; readonly area: number }
 const scaled = <T extends object>(hour: T, by: number): T =>
@@ -256,7 +260,7 @@ export function partOfBoilerHour(whole: BoilerHour, parts: BoilerParts): BoilerH
     gas: { ...own.gas, energy: wattHours(own.gas.energy * part) }, electricity: { ...own.electricity, energy: wattHours(own.electricity.energy * part) } });
   const ecs = service(whole.ecs, parts.ecs), heating = service(whole.heating, parts.heating);
   const sum = (key: string) => (ecs as unknown as Record<string, number>)[key]! + (heating as unknown as Record<string, number>)[key]!;
-  const total = Object.fromEntries((['requestedEnergy', 'remainingEnergy', 'suppliedEnergy', 'thermalLossEnergy', 'gasEnergy', 'auxiliaryEnergy'] as const).map(key => [key, wattHours(sum(key))]));
+  const total = Object.fromEntries((['requestedEnergy', 'remainingEnergy', 'suppliedEnergy', 'thermalLossEnergy', 'gasEnergy', 'auxiliaryEnergy', ...(whole.networkEnergy === undefined ? [] : ['networkEnergy' as const])] as const).map(key => [key, wattHours(sum(key))]));
   // Eq. 2362: the heat that the boiler gives to the rooms, and its power, go by floor area.
   return { ...scaled(whole, parts.area), ...total, ecs, heating };
 }

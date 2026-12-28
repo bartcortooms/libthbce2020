@@ -106,6 +106,29 @@ const blindKeepsU = ({ envelope: { windows } }: Building) =>
   )
 const isAutomaticBlind = ({ pmType, gpmControl }: Building['envelope']['windows'][number]) =>
   pmType === 'store_venitien' && gpmControl === 'auto'
+/** What the file says of windows that the text leaves out, in all three figures. */
+const openings = (zones: Zones) => {
+  const groups = zones.flatMap(({ usage, groups: own }) => own?.map(group => ({ usage, group })) ?? [])
+  return [
+    ...rule(
+      groups.some(
+        ({ usage, group: { openingStackHeight: height } }) =>
+          usage === UsageType.SINGLE_FAMILY_HOUSE && height?.kind === 'GENERAL' && height.heightInFile !== undefined
+      ),
+      L(
+        'La hauteur entre le bas et le haut des fenêtres ouvertes est celle du fichier. Dans le texte, elle est de 1,5 m jusqu’à 4 m.',
+        'The height from the bottom to the top of the open windows is that of the file. In the text it is 1.5 m up to 4 m.'
+      )
+    ),
+    ...rule(
+      groups.some(({ group }) => Boolean(group.windowsToUnheatedSpaces?.length)),
+      L(
+        'Les fenêtres qui s’ouvrent vers un local non chauffé rafraîchissent aussi. Dans le texte, seules celles qui donnent dehors comptent.',
+        'Windows that open towards an unheated space cool the home too. In the text only those on the outdoors count.'
+      )
+    )
+  ]
+}
 type Surface = Pick<Building['envelope']['walls'][number], 'declaredEffectiveBoundary' | 'opaqueSolar'>
 const hasHorizon = (surface: Surface) =>
   [surface.declaredEffectiveBoundary, surface.opaqueSolar].some(
@@ -123,6 +146,7 @@ const rulesOfCep = (study: Ruled, zones: Zones) => [
     )
   ),
   ...betweenStoreys(zones),
+  ...openings(zones),
   ...rule(
     hasLoop(study),
     L(
@@ -207,6 +231,7 @@ export function rulesFor(fig: Figure, study: Ruled): readonly string[] {
           'Windows can be opened against the heat all year. In the text, only in the cooling season.'
         )
       ),
+      ...openings(zones),
       ...sun,
       ...rule(
         underSlope(study.building),
@@ -215,7 +240,12 @@ export function rulesFor(fig: Figure, study: Ruled): readonly string[] {
           'The wind acts on the roof by its slope. In the text every roof counts as flat.'
         )
       ),
-      ...blindKeepsU(study.building)
+      ...blindKeepsU(study.building),
+      // The study is of homes, and each has its first day of cooling in the Bbio.
+      L(
+        'La saison de refroidissement commence à 50 °C·h de chaleur en trop sur quatre semaines. Dans le texte, 40 °C·h suffisent.',
+        'The cooling season starts at 50 °C·h of excess heat over four weeks. In the text 40 °C·h are enough.'
+      )
     ]
   const { walls, roofs } = envelope
   return [
@@ -253,6 +283,7 @@ export function rulesFor(fig: Figure, study: Ruled): readonly string[] {
         'Windows open at the same temperature after hot days, also at night. In the text that temperature rises.'
       )
     ),
+    ...openings(zones),
     ...rule(
       hasFans(study),
       L(

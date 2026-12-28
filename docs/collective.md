@@ -175,6 +175,28 @@ A study of one zone alone then has no DH or Cep, because it does not say what th
 
 Each zone changes the heat that the other needs, so their years run side by side, and in every hour each knows what the other asks.
 
+### On a heat network
+
+A building on a district heating network has a substation in the place of the boiler. The component is a `HEAT_NETWORK_SUBSTATION`. It has the fields of the boiler component, and only its generator differs:
+
+```js
+component.kind = 'HEAT_NETWORK_SUBSTATION'
+const { generatorId, generationId, groupId } = component.installation.generator
+component.installation.generator = {
+  kind: 'HEAT_NETWORK_SUBSTATION', service: 'HEATING_AND_ECS',
+  network: 'LOW_TEMPERATURE_WATER', // or HIGH_TEMPERATURE_WATER, LOW_PRESSURE_STEAM, HIGH_PRESSURE_STEAM
+  insulationClass: 3, // on the side of the building
+  count: 1, nominalPower: 80000, // W, of one substation
+  renewableShare: 0.6, // of the heat of this network: it is published for each network
+  location: 'UNHEATED', generatorId, generationId, groupId,
+  source: 'plan', basis: 'ACTUAL_DECLARATION'
+}
+```
+
+In `scenario.equipment` and `actualEquipment` the heating is `HEAT_NETWORK`, and the hot water `HEAT_NETWORK_STORAGE` with a tank or `INSTANTANEOUS_HEAT_NETWORK` without one.
+
+A kWh from the network counts as 1 in Cep. In Cep,nr it counts as 1 − `renewableShare`, here 0.4. The hours have it in `networkHeatWh`, and the year in `networkHeat`, both with the losses of the substation. [AMB-251](choices-equipment.md) gives the equations, and a doubt about the size of these losses.
+
 ## One heat pump for the building
 
 A `SHARED_AIR_WATER_HEAT_PUMP` is that of one flat, unless `system.homes` says otherwise. Then the machines, their tanks and the electric backups are those of the building. The emitter and the circuit in `hydraulic` stay those of one flat.

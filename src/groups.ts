@@ -59,13 +59,15 @@ function declarationsOf(studies: readonly Study[]): readonly StudyDeclaration[] 
     const at = `groups[${i}]`
     check(study.building.zones.length === 1 && zoneOf(study).groups.length === 1, `${at}.building.zones`, 'Each study holds one group, as the only one of its zone.')
     check([UsageType.SINGLE_FAMILY_HOUSE, UsageType.COLLECTIVE_HOUSING].includes(zoneOf(study).usage) && zoneOf(study).dwellingInfo, `${at}.building.zones[0].usage`, 'Only homes are calculated here.')
-    check(!study.building.solarizedBuffers?.length, `${at}.building.solarizedBuffers`, 'A sunlit space can touch several groups. It is not calculated with them.')
     check(!isForOneHouse(summerOf(study).comfortProfile as DhComparisonProfile | undefined), `${at}.installation.house.dh.comfortProfile`, 'This way of calculating is for one house alone.')
     for (const [path, of, message] of once) check(same(of(study), of(first)), `${at}.${path}`, message)
     check(studies[i]!.climate === studies[0]!.climate, `${at}.climate`, 'The groups have one climate.')
   })
   const ids = declared.map(study => groupOf(study).id)
   check(new Set(ids).size === ids.length, 'groups', 'Give each group its own id.')
+  // Its temperature would depend on both groups (Annexe III Eq. 108). A space that touches one group belongs to its study (AMB-246).
+  const spaces = declared.flatMap(({ building }) => (building.solarizedBuffers ?? []).map(({ id }) => id))
+  check(new Set(spaces).size === spaces.length, 'groups', 'A sunlit space that touches several groups is not calculated with them.')
   return declared
 }
 

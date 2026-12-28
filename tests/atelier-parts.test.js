@@ -371,6 +371,19 @@ it('names the rule on the light of a car park only when its detection has hours 
   expect(['NONE', { weekdays: [], weekend: [] }, { weekdays: day, weekend: day }].map(named)).toEqual([false, false, false])
 })
 
+it('names what a file says of its windows only where the text leaves it out', () => {
+  const study = (usage, group) => ({
+    installations: [{ components: [], house: {} }],
+    building: { zones: [{ usage, isCooled: true, groups: [{ id: 'g', openingStackHeight: { kind: 'GENERAL' }, ...group }] }], envelope: { windows: [], walls: [], roofs: [], linearThermalBridges: [] } }
+  })
+  const file = { openingStackHeight: { kind: 'GENERAL', heightInFile: 2 } }, garage = { windowsToUnheatedSpaces: [{ id: 'w' }] }
+  for (const fig of ['bbio', 'dh', 'cep']) {
+    const says = (words, usage, group) => rulesFor(fig, study(usage, group)).some(line => words.test(line))
+    expect([[1, {}], [1, file], [2, file], [1, { openingStackHeight: { kind: 'OFFICIAL_INPUT_FILE', enteredHttf: 5 } }]].map(each => says(/1,5 m|1\.5 m/, ...each)), fig).toEqual([false, true, false, false])
+    expect([{}, { windowsToUnheatedSpaces: [] }, garage].map(group => says(/local non chauffé|unheated space/, 2, group)), fig).toEqual([false, false, true])
+  }
+})
+
 it('names a rule only where the building has what it applies to', () => {
   const surface = (horizon, more = {}) => ({ groupId: 'g', area: 50, inclination: 0, declaredEffectiveBoundary: { azimuthalMasks: horizon ? [{ kind: 'permanent', horizon }] : [] }, ...more })
   const study = ({ components = [], walls = [], roofs = [], windows = [], winterTraversant = true } = {}) => ({
@@ -390,5 +403,7 @@ it('names a rule only where the building has what it applies to', () => {
     expect(kinds.map(parts => says(fig, words, parts))).toEqual([true, false, false])
   // Half of the roof at 24° and half flat: 12° on average. A quarter of it: 6°.
   const roof = (sloped, all) => ({ roofs: [surface(undefined, { area: sloped, inclination: 24 }), surface(undefined, { area: all - sloped })] })
+  // The first day of cooling is a rule for every home, in the Bbio alone.
+  expect(['bbio', 'dh', 'cep'].map(fig => rulesFor(fig, study()).some(line => /50 °C·h/.test(line)))).toEqual([true, false, false])
   expect([roof(50, 100), roof(25, 100), { ...roof(50, 100), winterTraversant: false }].map(parts => says('bbio', /pente|slope/, parts))).toEqual([true, false, false])
 })

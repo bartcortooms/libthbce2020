@@ -78,8 +78,8 @@ describe('a heat pump in one hour', () => {
     near((compressor + hour.suppliedPerMachine) * g.R_dim, wanted.phi_rejet, 'phi_rejet')
   })
 
-  // The library has its own function for a water heater: one machine on outdoor air that switches on and off, for the whole hour.
-  const heaters = calculated.filter(({ given: g }) => g.id_fougen !== 'cooling' && g.air === 'outdoor' && g.D_fou0 === 26 && g.LRcontmin_util === 1 && g.R_dim === 1 && g.R_puis_dispo === 1)
+  // The library has its own function for a water heater: one machine on outdoor air, for the whole hour.
+  const heaters = calculated.filter(({ given: g }) => g.id_fougen !== 'cooling' && g.air === 'outdoor' && g.D_fou0 === 26 && g.R_dim === 1 && g.R_puis_dispo === 1)
   it.each(heaters)('$id, as a water heater', ({ given: g, expect: wanted }) => {
     const filled = value => ECS_WATER_C.map(() => ECS_AIR_C.map(() => value))
     const names = { generatorId: 'pump', generationId: 'generation', groupId: 'group', service: 'ECS' }
@@ -90,7 +90,8 @@ describe('a heat pump in one hour', () => {
       ducting: 'NON_DUCTED',
       identicalMachines: 1,
       idleRatio: { status: 'CERTIFIED', ratio: g.W_aux_0 / g.Pabs_pc },
-      compressorControl: 'ON_OFF',
+      ...(g.LRcontmin_util === 1 ? { compressorControl: 'ON_OFF' }
+        : { compressorControl: 'VARIABLE', continuous: { status: 'CERTIFIED', minimumLoadingRatio: g.LRcontmin_util, copRatioAtMinimum: g.Ccp_util } }),
       seasonalOperation: 'ALL_YEAR',
       ecs: {
         kind: 'AIR_OUTDOOR_WATER_ECS',

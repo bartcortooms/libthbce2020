@@ -619,6 +619,30 @@ export function prepareIdlePower(label: string, pivotMode: ThermodynamicMode, id
   return { ratio, idlePowerPerMachine: watts(ratio * pivotAbsorbedPower) };
 }
 
+/** The lowest load without stops that a compressor of variable speed is declared with, or the default of §8.23.3.6.3. */
+export type ContinuousPoint = Extract<CompressorControl, { kind: 'VARIABLE' }>['continuous'];
+
+/** ✅ §8.23.3.6.3, Eqs. 1280 and 1281, and the check of Eq. 1282 (§8.23.3.6.4) against the corrected Taux (pp. 809 and 810). */
+export function prepareContinuousPoint(label: string, c: ContinuousPoint | undefined, ratio: number): {
+  readonly continuousMinimumLoadingRatio: number; readonly continuousCopRatioAtMinimum: number } {
+  if (!c || !['CERTIFIED', 'JUSTIFIED', 'SOURCE_DEFAULT'].includes(c.status)) {
+    throw new Error(`${label} VARIABLE compressor requires explicit continuous status.`);
+  }
+  let continuousMinimumLoadingRatio: number = HEATING_DEFAULT_LRCONTMIN;
+  let continuousCopRatioAtMinimum: number = HEATING_DEFAULT_CCP;
+  if (c.status !== 'SOURCE_DEFAULT') {
+    finite(label, 'continuous.minimumLoadingRatio', c.minimumLoadingRatio, Number.MIN_VALUE, 1);
+    finite(label, 'continuous.copRatioAtMinimum', c.copRatioAtMinimum, Number.MIN_VALUE, 2);
+    continuousMinimumLoadingRatio = c.minimumLoadingRatio + (c.status === 'JUSTIFIED' ? 0.05 : 0);
+    continuousCopRatioAtMinimum = c.copRatioAtMinimum * (c.status === 'JUSTIFIED' ? 0.9 : 1);
+  }
+  if (continuousMinimumLoadingRatio <= 0 || continuousMinimumLoadingRatio >= 1 ||
+      continuousMinimumLoadingRatio * 0.3 < continuousCopRatioAtMinimum * ratio) {
+    throw new Error(`${label} continuous LRcontmin, Ccp and Taux fail §8.23.3.6.4 coherence.`);
+  }
+  return { continuousMinimumLoadingRatio, continuousCopRatioAtMinimum };
+}
+
 /**
  * ✅ §8.23.3.6.3 (LRcontmin/CcP statuses « pour chaque mode », Eqs1280–1281) and §8.23.3.6.4
  * coherence against the machine's corrected Taux.
@@ -630,28 +654,8 @@ export function prepareContinuousControl(label: string, compressor: CompressorCo
       !Object.hasOwn(HEATING_EMITTER_DFOU0_MIN, compressor.emitterTypology)) {
     throw new Error(`${label} compressor requires ON_OFF or VARIABLE and emitter typology 1–4.`);
   }
-  let continuousMinimumLoadingRatio: number | null = null;
-  let continuousCopRatioAtMinimum: number | null = null;
-  if (compressor.kind === 'VARIABLE') {
-    const c = compressor.continuous;
-    if (!c || !['CERTIFIED', 'JUSTIFIED', 'SOURCE_DEFAULT'].includes(c.status)) {
-      throw new Error(`${label} VARIABLE compressor requires explicit continuous status.`);
-    }
-    if (c.status === 'SOURCE_DEFAULT') {
-      continuousMinimumLoadingRatio = HEATING_DEFAULT_LRCONTMIN;
-      continuousCopRatioAtMinimum = HEATING_DEFAULT_CCP;
-    } else {
-      finite(label, 'continuous.minimumLoadingRatio', c.minimumLoadingRatio, Number.MIN_VALUE, 1);
-      finite(label, 'continuous.copRatioAtMinimum', c.copRatioAtMinimum, Number.MIN_VALUE, 2);
-      continuousMinimumLoadingRatio = c.minimumLoadingRatio + (c.status === 'JUSTIFIED' ? 0.05 : 0);
-      continuousCopRatioAtMinimum = c.copRatioAtMinimum * (c.status === 'JUSTIFIED' ? 0.9 : 1);
-    }
-    if (continuousMinimumLoadingRatio <= 0 || continuousMinimumLoadingRatio >= 1 ||
-        continuousMinimumLoadingRatio * 0.3 < continuousCopRatioAtMinimum * ratio) {
-      throw new Error(`${label} continuous LRcontmin, Ccp and Taux fail §8.23.3.6.4 coherence.`);
-    }
-  }
-  return { continuousMinimumLoadingRatio, continuousCopRatioAtMinimum };
+  if (compressor.kind === 'ON_OFF') return { continuousMinimumLoadingRatio: null, continuousCopRatioAtMinimum: null };
+  return prepareContinuousPoint(label, compressor.continuous, ratio);
 }
 
 /**
@@ -720,6 +724,36 @@ function coolingOutsideLimits(limits: CoolingLimitView, upstreamC: number, downs
     downstreamC < limits.minimumDownstreamC;
   return limits.selector === 'EITHER' ? aboveAir || belowDownstream :
     limits.selector === 'BOTH' ? aboveAir && belowDownstream : false;
+}
+
+/**
+ * ✅ §8.23.3.7.4.2, Eqs. 1305–1317 (pp. 816 and 817): a compressor of variable speed at part load. It follows the load down to
+ * LRcontmin and switches on and off below it. `runtime` is the part of the time that it runs. Heating, cooling and a water heater
+ * (AMB-243) share this rule, each with its own Dfou0.
+ */
+export function variableCompressorAtPartLoad({ label, performanceName, minimum, copRatio, idle, fullLoadAbsorbedPower, availablePower,
+  suppliedPerMachine, loadingRatio, dfou0Min }: {
+  readonly label: string; readonly performanceName: 'COP' | 'EER'; readonly minimum: number; readonly copRatio: number; readonly idle: number;
+  readonly fullLoadAbsorbedPower: number; readonly availablePower: number; readonly suppliedPerMachine: number; readonly loadingRatio: number;
+  readonly dfou0Min: number }): { readonly compressor: number; readonly cycling: number; readonly runtime: number } {
+  const fullCompressor = fullLoadAbsorbedPower - idle;
+  const netFullCop = availablePower / fullCompressor; // ✅ Eq1306 uses the already reduced Pfou_pc_brut.
+  // ✅ Eq. 1307 (p. 816) prints this denominator. Eq. 1308 at the lowest continuous
+  // load then gives the COP_LRcontmin_net of Eq. 1313.
+  const denominator = minimum * fullLoadAbsorbedPower - copRatio * idle;
+  if (denominator <= 0) throw new Error(`${label} VARIABLE minimum net-${performanceName} denominator is nonpositive.`);
+  const netMinimumRatio = minimum * fullCompressor * copRatio / denominator;
+  const netMinimumCop = netFullCop * netMinimumRatio;
+  if (netMinimumCop <= 0) throw new Error(`${label} VARIABLE net ${performanceName} is nonpositive.`);
+  if (loadingRatio >= minimum) {
+    const netCop = netFullCop * (1 + (netMinimumRatio - 1) * (1 - loadingRatio) / (1 - minimum));
+    if (netCop <= 0) throw new Error(`${label} VARIABLE interpolated net ${performanceName} is nonpositive.`);
+    return { compressor: suppliedPerMachine / netCop, cycling: 0, runtime: 1 };
+  }
+  const minimumCompressor = availablePower * minimum / netMinimumCop; // ✅ Eqs1312–1313 use the reduced Pfou_pc_brut.
+  const cyclingRatio = loadingRatio / minimum;
+  return { compressor: minimumCompressor * cyclingRatio,
+    cycling: minimumCompressor * HEATING_DEQ_MIN * cyclingRatio * (1 - cyclingRatio) / dfou0Min, runtime: cyclingRatio }; // ✅ Eqs1312–1317.
 }
 
 interface HourCoreOperands {
@@ -795,26 +829,11 @@ export function calculateThermodynamicHourCore(input: ThermodynamicHourCoreInput
       const minimum = input.control.continuousMinimumLoadingRatio;
       const copRatio = input.control.continuousCopRatioAtMinimum;
       if (minimum === null || copRatio === null) throw new Error(`${label} missing prepared VARIABLE control.`);
-      const netFullCop = availablePower / fullCompressor; // ✅ Eq1306 uses the already reduced Pfou_pc_brut.
-      // ✅ Eq. 1307 (p. 816) prints this denominator. Eq. 1308 at the lowest continuous
-      // load then gives the COP_LRcontmin_net of Eq. 1313.
-      const denominator = minimum * fullLoadAbsorbedPower - copRatio * idle;
-      if (denominator <= 0) throw new Error(`${label} VARIABLE minimum net-${performanceName} denominator is nonpositive.`);
-      const netMinimumRatio = minimum * fullCompressor * copRatio / denominator;
-      const netMinimumCop = netFullCop * netMinimumRatio;
-      if (netMinimumCop <= 0) throw new Error(`${label} VARIABLE net ${performanceName} is nonpositive.`);
-      if (loadingRatio >= minimum) {
-        const netCop = netFullCop * (1 + (netMinimumRatio - 1) * (1 - loadingRatio) / (1 - minimum));
-        if (netCop <= 0) throw new Error(`${label} VARIABLE interpolated net ${performanceName} is nonpositive.`);
-        compressorPerMachine = suppliedPerMachine / netCop;
-        compressorRuntimeFraction = availableFraction;
-      } else {
-        const minimumCompressor = availablePower * minimum / netMinimumCop; // ✅ Eqs1312–1313 use the reduced Pfou_pc_brut.
-        const cyclingRatio = loadingRatio / minimum;
-        compressorPerMachine = minimumCompressor * cyclingRatio;
-        cyclingPerMachine = minimumCompressor * HEATING_DEQ_MIN * cyclingRatio * (1 - cyclingRatio) / dfou0; // ✅ Eqs1312–1317.
-        compressorRuntimeFraction = availableFraction * cyclingRatio;
-      }
+      const part = variableCompressorAtPartLoad({ label, performanceName, minimum, copRatio, idle, fullLoadAbsorbedPower,
+        availablePower, suppliedPerMachine, loadingRatio, dfou0Min: dfou0 });
+      compressorPerMachine = part.compressor;
+      cyclingPerMachine = part.cycling;
+      compressorRuntimeFraction = availableFraction * part.runtime;
     }
   }
   return { fullLoadPerformance, fullLoadAbsorbedPower, fullLoadSuppliedPower, availablePower, availableFraction,

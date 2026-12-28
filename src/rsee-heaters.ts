@@ -7,7 +7,7 @@ import { meanExtract, pathOfMeanExtract } from './rsee-ventilation.js'
 import type { XmlNode } from './rsee-xml.js'
 import type { Records } from './rsee-records.js'
 import {
-  auxiliariesOf, emissionOf, generationOf, heaterName, limitsOf, pivotOf, positive, programmeOf, tables, tankControlOf, tanksOf,
+  auxiliariesOf, waterCompressorIn, emissionOf, generationOf, heaterName, limitsOf, pivotOf, positive, programmeOf, tables, tankControlOf, tanksOf,
   type HotWater, type Installed, type Names, type Reading, type SummerStudy
 } from './rsee-equipment.js'
 import { meanHome } from './method/authoring/mean-home.js'
@@ -158,17 +158,18 @@ function waterHeaterOf(reading: Reading, generation: XmlNode, id: string, system
   if (kind.source === 3 && !ductsAlike(records, air)) return void blockers.add('EXTRACTED_AIR_UNITS')
   const performance = performanceOf(records, machine, kind), limits = limitsOf(records, machine, ''), idleRatio = auxiliariesOf(reading, machine, '')
   const extractedAir = kind.source === 3 ? extractedAirOf(reading, air) : undefined
-  // A compressor that only runs or stands still, and a machine that adds no fan to that of the ventilation.
-  if (!performance || !limits || !idleRatio || (kind.source === 3 && !extractedAir) || !records.off(air, 'Pvent_Gaine') ||
-      records.number(machine, 'Valeur_Declaree_Defaut') !== 1 || records.number(machine, 'Fonctionnement_Compresseur') !== 2) return void blockers.add('WATER_HEATER_VALUES')
+  const compressor = waterCompressorIn(records, machine)
+  // A machine that adds no fan to that of the ventilation.
+  if (!performance || !limits || !idleRatio || !compressor || (kind.source === 3 && !extractedAir) || !records.off(air, 'Pvent_Gaine')) return void blockers.add('WATER_HEATER_VALUES')
   if (!control) return undefined
   mapped.add('WATER_HEATER')
   approximated.add('CONDENSER')
+  if (compressor.compressorControl === 'VARIABLE') approximated.add('WATER_COMPRESSOR')
   const { element, maximumTemperature, relativeHeight, controller } = control, backup = element ?? 'NONE'
   return { ...system, backup,
     tank: { ...system.tank, backup, maximumTemperature, condenser: { relativeHeight }, controller,
       ...(element ? { kind: 'THERMODYNAMIC_WATER_HEATER_TANK_WITH_INTEGRATED_JOULE', productionType: 1 } : {}) },
-    generator: { ...system.generator, upstreamSource: kind.upstreamSource, ...(extractedAir ? { extractedAir } : {}), idleRatio,
+    generator: { ...system.generator, upstreamSource: kind.upstreamSource, ...(extractedAir ? { extractedAir } : {}), idleRatio, ...compressor,
       ecs: { kind: kind.ecs, service: 'ECS', limits, performance } } }
 }
 
