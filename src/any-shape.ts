@@ -12,7 +12,7 @@ import { selectAtticBFactor } from './method/core/building/attic-b-factor.js'
 import { inclinedBayU } from './method/core/building/inclined-bay-u.js'
 import { calculateBuriedWallTransmittance, calculateGroundFloorUe } from './method/core/building/heated-buried-transmittance.js'
 import { expressCalculatedOpaqueUValue } from './method/core/building/opaque-surface-resistance.js'
-import { resolveSlabSoilConductivity } from './method/core/building/slab-soil-conductivity.js'
+import { resolveSlabSoilConductivity, type SlabOnGroundDeclaration, type SlabSoilConductivityDeclaration } from './method/core/building/slab-soil-conductivity.js'
 import { nonExposedOpaqueSolarProperties } from './method/core/solar/opaque-surface-solar.js'
 import type { Meters, SquareMeterKelvinPerWatt } from './method/utils/units.js'
 import { orientationToRepositoryAzimuth, repositoryToAnnexAzimuth } from './method/core/solar/orientation-conventions.js'
@@ -20,6 +20,7 @@ import { cornerKind, gableArea, partySpan, shared, type PartySpan, type ShapeNei
 import { checkOpenSlopes, openSurfaces, placeAttics, placeSlopes, roofEdgeM, roofEdges, slopesOf, type OpenSlopesSurfaces, type ShapeOpenSlopes, type Slopes }
   from './shape-open-slopes.js'
 import { claim, sheltered, tableOf, type Claim } from './shape-space.js'
+import { crawlSpaceFloor } from './ground.js'
 import { checkSunspaceEnvelope, placeSunspace, sunspaceOf, type ShapeSunspace, type ShapeSunspaceEnvelope, type SunspaceSurfaces } from './shape-sunspace.js'
 import { placeTank, type ShapedInstallation } from './shape-tank.js'
 import { checkFixedSlats, checkPergolas, checkShadedTypes, fixedShadeOf, pergolaAbove, pergolasOf, shadeNotes, shadeWindow, underSolid, type PergolaSurfaces,
@@ -210,7 +211,7 @@ export type ShapeWindowType = Envelope['windowTypes'][string] & {
    */
   inSlope?: { uHorizontal: number, uHorizontalWithPM?: number }
 }
-export interface ShapeEnvelope {
+export type ShapeEnvelope = Pick<Envelope, 'slab' | 'crawlSpace'> & {
   wall: Envelope['wall']
   /** AMB-147. Other outer walls by name, for a side (`ShapeSide.wallTypeId`) or a part of one (`HouseShape.wallParts`). */
   wallTypes?: Record<string, Envelope['wall']>
@@ -232,7 +233,6 @@ export interface ShapeEnvelope {
   garageCeiling?: { uValue: number, source: string }
   /** The glass, blinds and openings of the sunspace, and its floor. */
   sunspace?: ShapeSunspaceEnvelope
-  slab: Envelope['slab']
   windowTypes: Record<string, ShapeWindowType>
   junctions: {
     wallFloor: ShapeJunction
@@ -1099,9 +1099,9 @@ function geometryOf({ levels, intermediateFloorM, source }: HouseShape, { ridgeH
 /** The rectangle that the compact route authors: every quantity that does not depend on the corners is already the real one. */
 function hostOf(house: ShapedHouse, { surfaces, widthM, depthM, bays, slopes }: Dimensions): House {
   const { shape, envelope, limits, ...rest } = house
-  const { junctions, attic, ceiling, roof, wall, slab, windowTypes } = envelope
+  const { junctions, attic, ceiling, roof, wall, slab, crawlSpace, windowTypes } = envelope
   const { levels, source } = shape, mainRooms = sum(levels.map(level => level.mainRooms))
-  const common = { basis: 'ACTUAL_DECLARATION', source, widthM, depthM, floorAboveGroundM: 0,
+  const common = { basis: 'ACTUAL_DECLARATION', source, widthM, depthM, floorAboveGroundM: crawlSpace?.aboveGroundHeight ?? 0,
     pressureHeightBand: { band: 'BELOW_15_M', source } }
   const geometry = geometryOf(shape, surfaces, slopes, { ...common, shabM2: surfaces.habitableM2, mainRooms }, common), [ground, upper] = levels
   const covering = slopes ? { roofBoundary: { kind: 'OCCUPIED_GABLE' }, roof: { slopes: [need(roof, 'roof'), need(roof, 'roof')] } }
@@ -1114,7 +1114,7 @@ function hostOf(house: ShapedHouse, { surfaces, widthM, depthM, bays, slopes }: 
       ceilingHeight: { basis: levels.every(level => level.heightM === ground.heightM) && !slopes ? 'UNIFORM_HABITABLE_CEILING_HEIGHT'
         : 'SREF_WEIGHTED_HABITABLE_MEAN', meters: surfaces.meanHeightM, source } } } } : {}),
     envelope: {
-      externalShading: { kind: 'NO_EXTERNAL_MASKS', source }, wall, slab, ...covering,
+      externalShading: { kind: 'NO_EXTERNAL_MASKS', source }, wall, ...(crawlSpace === undefined ? { slab } : { slab, crawlSpace }), ...covering,
       windowTypes: Object.fromEntries(Object.entries(windowTypes).map(([id, type]) => [id, without(type, 'besideCorner', 'underOverhang', 'inSlope')])),
       // Only their products and their order count here. Their areas and orientations follow with the walls.
       windows: bays.map(({ opening }, i) => ({ facade: facades[i % 4], typeId: opening.typeId, areaM2: 0.001 })),
@@ -1326,6 +1326,17 @@ function rebindSlab(part: unknown, floorId: string, uValue: number) {
   for (const value of Object.values(part)) rebindSlab(value, floorId, uValue)
 }
 
+/** AMB-296. The same for a floor over a crawl space, which lies under the whole ground floor. */
+function placeOverCrawlSpace(target: StudyDeclaration, entry: Extract<NonNullable<Route>['groundFloorUe'][number], { crawlSpace: unknown }>, areaM2: number, perimeterM: number) {
+  const { building } = target, floor = building.envelope.floors[0]!, place = { partId: building.id, groupId: floor.groupId, floorId: floor.id }
+  const crawlSpace = { ...entry.crawlSpace, area: areaM2, floorPerimeter: perimeterM, voidPerimeter: perimeterM }
+  const { slab: { soilConductivity } } = resolveSlabSoilConductivity(crawlSpace as { soilConductivity: SlabSoilConductivityDeclaration }, place)
+  const { uValue } = crawlSpaceFloor({ ...crawlSpace, soilConductivity })
+  Object.assign(entry, { crawlSpace })
+  Object.assign(floor, { area: areaM2, perimeter: perimeterM, uValue })
+  rebindSlab(target, floor.id, uValue)
+}
+
 /**
  * AMB-101 and AMB-102. The slab of a ground floor that is smaller than the floor above it, or that lies below the soil around it: its
  * own area and perimeter, and with soil its mean depth (Annexe IV §4.3.1.2.2.2.2, Formulas 29 and 30). Then the walls in the ground.
@@ -1334,9 +1345,10 @@ function placeGround(target: StudyDeclaration, { shape, envelope }: ShapedHouse,
   const { footprintM2, perimeterM, earth } = surfaces, { building } = target, floor = building.envelope.floors[0]!
   if (!earth && Math.abs(widthM * depthM - footprintM2) < 1e-9) return
   const entry = route?.groundFloorUe[0]
+  if (entry && 'crawlSpace' in entry) return placeOverCrawlSpace(target, entry, footprintM2, perimeterM)
   if (!entry || !('slab' in entry)) return refuse('shape', 'This shape needs a house whose slab is derived from its construction.')
-  const slab = { ...entry.slab, area: footprintM2, perimeter: perimeterM } as unknown as Parameters<typeof resolveSlabSoilConductivity>[0], depth = earth?.meanDepthM as Meters | undefined
-  const { slab: resolved } = resolveSlabSoilConductivity(slab, { partId: building.id, groupId: floor.groupId, floorId: floor.id })
+  const slab = { ...entry.slab, area: footprintM2, perimeter: perimeterM } as unknown as SlabOnGroundDeclaration, depth = earth?.meanDepthM as Meters | undefined
+  const { slab: resolved } = resolveSlabSoilConductivity<SlabOnGroundDeclaration>(slab, { partId: building.id, groupId: floor.groupId, floorId: floor.id })
   const { uValue } = calculateGroundFloorUe(resolved, depth, floor.id)
   Object.assign(floor, { area: footprintM2, perimeter: perimeterM, uValue })
   Object.assign(entry, { slab, ...(depth === undefined ? {} : { basementDepth: depth }) })
@@ -1446,6 +1458,7 @@ export function declareShape(input: ShapedHouse, climate: Climate, options: Shap
   if ('geometry' in house || 'house' in house) invalid('shape', 'Choose one description of the house: a shape, a geometry or a drawing.')
   if (!house.envelope?.junctions) invalid('envelope.junctions', 'Declare the thermal bridge of each junction.')
   const dimensions = measure(house.shape)
+  if (house.shape.earth && house.envelope.crawlSpace) refuse('shape.earth', 'Soil against the walls of heated rooms is calculated with a slab on the ground, not over a crawl space.')
   checkWallTypes(house)
   checkSunspaceEnvelope(house, dimensions.surfaces.sunspace)
   checkShadedTypes(house.shape, house.envelope.windowTypes, dimensions.surfaces.pergolas)

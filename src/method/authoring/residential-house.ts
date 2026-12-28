@@ -1,4 +1,5 @@
 import { declaredAirFloors } from './compact-air-unit-with-heaters.js';
+import type { CompactSlab } from './compact-ground-floor.js';
 import { nonDuctedAirServedAreaSumIssue } from '../core/thermal-model/dh-heating-emission.js';
 import { captureOwnData } from '../core/own-data.js';
 import { authorCompactResidential, type CompactResidentialInput, type CompactResidentialResult, type CompactAuthoringRefusalCode, type CompactOneStoreyGeometry, type CompactTwoStoreyGeometry, type CompactOccupiedGableGeometry, type CompactOneLevelOccupiedGableGeometry, type CompactOrdinaryRoofSlope } from './compact-residential.js';
@@ -74,7 +75,9 @@ export interface HouseWallOffsetMeaning {
 type ExpertInputFor<T> = T extends CompactResidentialInput ? Omit<T, 'geometry' | 'envelope' | 'physicalHouse'> & {
   house: ResidentialHouseGeometry;
   regulatorySurface: { shabM2: number; mainRooms: number; source: string; floorAboveGroundM: number };
-  envelope: Omit<T['envelope'], 'wall' | 'windows' | 'windowTypes' | 'bridges' | 'externalShading' | 'roofBoundary' | 'roof' | 'attic' | 'ceiling'> & {
+  envelope: Omit<T['envelope'], 'wall' | 'windows' | 'windowTypes' | 'bridges' | 'externalShading' | 'roofBoundary' | 'roof' | 'attic' | 'ceiling' | 'slab' | 'crawlSpace'> & {
+    /** A drawing takes a slab on the ground only. */
+    slab: CompactSlab;
     roofBoundary: { kind: 'EXTERIOR_FLAT_ROOF' }; roof: ExpertFlatRoof; attic?: never; ceiling?: never;
     externalShading: { kind: 'NO_EXTERNAL_MASKS'; source: string };
     roofConstructions?: never;

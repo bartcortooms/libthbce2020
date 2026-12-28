@@ -5,15 +5,13 @@ import { HouseGeometryError } from './residential-house-geometry.js';
 import { prepareResidentialHouse, type PreparedHouseAssembly, type HouseDeclarationSource, type ResidentialHousePreparationInput } from './residential-house.js';
 import { annexAzimuthDegrees, orientationToRepositoryAzimuth } from '../core/solar/orientation-conventions.js';
 import { captureCompactPlanarBridge, capturePlanarFactor, planarDataOperand, PlanarBridgeAuthoringError, type CompactPlanarBridge } from './planar-bridge-authoring.js';
-import { UsageType, Orientation, type Window, type LinearThermalBridge, type Floor, type WindowEquivalentContourMasks } from '../core/building/types.js';
+import { UsageType, Orientation, type Window, type LinearThermalBridge, type WindowEquivalentContourMasks } from '../core/building/types.js';
 import { EQ20_HEAD_CLEARANCE_ASSUMPTION } from '../core/solar/near-mask.js';
 import { validateWindowRevealAndBareBayGeometry, validateWindowRevealNearMask } from '../core/solar/reveal-near-mask.js';
 import { resolveWindowBareLightTransmissions } from '../core/lighting/bare-bay-light-transmission.js';
 import type { ThermalGroup } from '../core/types.js';
 import { selectAtticBFactor, calculateAtticBFactorFromLosses } from '../core/building/attic-b-factor.js';
-import { calculateSlabOnGroundUValue } from '../core/building/slab-on-ground.js';
-import { resolveSlabSoilConductivity, SlabSoilConductivityInputError, type SlabOnGroundDeclaration } from '../core/building/slab-soil-conductivity.js';
-import { expressCalculatedOpaqueUValue } from '../core/building/opaque-surface-resistance.js';
+import { authorGroundFloor, groundFloorSource, validateGroundFloor, type CompactSlab } from './compact-ground-floor.js';
 import { declaredEffectiveOpaqueBoundary, exteriorOpaqueSolarProperties, opaqueSolarReductionFactor } from '../core/solar/opaque-surface-solar.js';
 import { exteriorAirBaySolarProperties, validateSwComponents } from '../core/solar/sw-components.js';
 import { resolveRegulatoryInfiltrationScreening, InfiltrationScreeningInputError, resolveInfiltrationPressureCoefficients, type InfiltrationPressureHeightBand } from '../core/ventilation/infiltration-calculator.js';
@@ -341,7 +339,7 @@ export function captureCompactEnvelope(input: CompactEnvelopeInput): CapturedEnv
     need(['daily', 'sequential', 'annual', 'sequentialExchangeAreaRatio', 'annualExchangeAreaRatio', 'levelBasis'].includes(key),
       `inertia.${key}`, 'Unknown compact inertia field.', { code: 'INVALID_DECLARATION' });
   for (const key of Object.keys(input.envelope))
-    need(['roofBoundary', 'externalShading', 'wall', 'slab', 'windowTypes', 'windows', 'bridges',
+    need(['roofBoundary', 'externalShading', 'wall', 'slab', 'crawlSpace', 'windowTypes', 'windows', 'bridges',
       'ceiling', 'attic', 'roof', 'intermediateFloorJunction'].includes(key),
     `envelope.${key}`, 'Unknown compact envelope field.', { code: 'INVALID_DECLARATION' });
   if (reasons.length > 0) return { status: 'invalid', reasons };
@@ -397,7 +395,7 @@ export function captureCompactEnvelope(input: CompactEnvelopeInput): CapturedEnv
       physical = prepareResidentialHouse({ house: declared.drawing,
         regulatorySurface: reference,
         envelope: { roofBoundary: input.envelope.roofBoundary, externalShading: input.envelope.externalShading, wallOffsetMeaning: declared.wallOffsetMeaning,
-          slab: input.envelope.slab, wallConstructions: declared.wallConstructions,
+          slab: input.envelope.slab as CompactSlab, wallConstructions: declared.wallConstructions,
           windowTypes: declared.windowTypes, junctionConstructions: declared.junctionConstructions,
           ...(declared.roofConstructions === undefined ? {} : { roofConstructions: declared.roofConstructions }),
           ...(declared.atticDeclaration === undefined ? {} : { attic: declared.atticDeclaration }),
@@ -634,8 +632,7 @@ export function captureCompactEnvelope(input: CompactEnvelopeInput): CapturedEnv
     need(input.envelope.attic === undefined, 'envelope.attic',
       'An exterior roof cannot also declare an attic or selector.');
   }
-  need(input?.envelope?.slab?.insulation?.kind === 'CONTINUOUS' && named(input?.envelope?.slab?.source),
-    'envelope.slab', 'Declare sourced continuous slab materials.');
+  validateGroundFloor(input.envelope, geometry?.floorAboveGroundM, need);
   need(physical === undefined
     ? Array.isArray(input?.envelope?.windows) && input.envelope.windows.length > 0
     : physical.derived.bays.length > 0,
@@ -818,7 +815,7 @@ export function buildCompactEnvelope(selected: CompactEnvelopeInput, facts: Capt
   if (reasons.length) return { status: 'invalid' as const, reasons };
 
   const buildingId = `${selected.id}-part`, groupId = `${buildingId}-group`, zoneId = `${buildingId}-zone`;
-  const floorId = `${buildingId}-slab`;
+  const floorId = `${buildingId}-${e.crawlSpace === undefined ? 'slab' : 'floor-over-crawl-space'}`;
   const roofId = `${buildingId}-${e.roofBoundary.kind === 'LOST_ATTIC' ? 'ceiling' : e.roofBoundary.kind === 'OCCUPIED_GABLE' ? 'gable-roof' : 'flat-roof'}`;
   const occupiedRoofComponentId = (index: number) => {
     if (physicalPitch !== undefined) {
@@ -829,21 +826,9 @@ export function buildCompactEnvelope(selected: CompactEnvelopeInput, facts: Capt
     return `${roofId}-${index}`;
   };
 
-  let atticB: number | undefined; let floor: Floor;
+  let atticB: number | undefined;
   // REQ-072 integrated underfloor: UPWARD; REQ-079 explicitly elected ordinary slab: DOWNWARD.
-  const { physicalElection: _election, ...slabMaterials } = e.slab;
-  void _election;
-  const slabDeclaration: SlabOnGroundDeclaration = heatFlow === 'DOWNWARD'
-    ? { ...slabMaterials, area: squareMeters(footprint), perimeter: meters(perimeter),
-      surfaceConditions: { kind: 'CONVENTIONAL', heatFlow: 'DOWNWARD' }, insulation: { kind: 'CONTINUOUS' } }
-    : { ...e.slab, area: squareMeters(footprint), perimeter: meters(perimeter),
-      surfaceConditions: { kind: 'CONVENTIONAL', heatFlow: 'UPWARD' }, insulation: { kind: 'CONTINUOUS' } };
-  let soilResolution: ReturnType<typeof resolveSlabSoilConductivity>;
-  try { soilResolution = resolveSlabSoilConductivity(slabDeclaration, { partId: buildingId, groupId, floorId }); }
-  catch (error) { return { status: 'invalid' as const, reasons: [{ inputPath: error instanceof SlabSoilConductivityInputError
-    ? `envelope.slab.${error.operand}` : 'envelope.slab.soilConductivity', message: String(error) }] }; }
-  const slab = soilResolution.slab;
-  const rawSlab = soilResolution.provenance === undefined ? slab : slabDeclaration;
+  const authored = authorGroundFloor(e, { buildingId, groupId, floorId, footprint, perimeter, heatFlow });
   if (e.roofBoundary.kind === 'LOST_ATTIC') try {
     const attic = selectedAttic!;
     atticB = attic.method === 'EXPLICIT_LOSSES'
@@ -853,14 +838,8 @@ export function buildCompactEnvelope(selected: CompactEnvelopeInput, facts: Capt
   } catch (error) {
     return { status: 'invalid' as const, reasons: [{ inputPath: selectedAttic?.method === 'EXPLICIT_LOSSES' ? 'envelope.attic.losses' : 'envelope.attic.selector', message: String(error) }] };
   }
-  try {
-    const context = `Slab-on-ground floor ${floorId}`;
-    const intermediate = calculateSlabOnGroundUValue(slab, context);
-    const { uValue } = expressCalculatedOpaqueUValue(intermediate, context);
-    floor = { id: floorId, name: heatFlow === 'UPWARD' ? 'Heated ground slab' : 'Ground slab', groupId,
-      area: slab.area, perimeter: slab.perimeter, uValue,
-      type: 'GROUND_CONTACT', bFactor: 1 }; // ✅ Annexe IV §1.4.1.
-  } catch (error) { return { status: 'invalid' as const, reasons: [{ inputPath: 'envelope.slab', message: String(error) }] }; }
+  if (authored.status === 'invalid') return authored;
+  const { ground } = authored, { floor } = ground;
 
   const placedWindows = physical === undefined ? e.windows : physical.derived.bays.map(bay => ({ typeId: bay.typeId, areaM2: bay.areaM2 }));
   const windows: Window[] = placedWindows.map((bay, index) => {
@@ -1075,7 +1054,8 @@ export function buildCompactEnvelope(selected: CompactEnvelopeInput, facts: Capt
       source: attributable === undefined ? reference : `${reference}; catalogue ${attributable.catalogue.id}/${attributable.catalogue.version}/${attributable.catalogue.reference}`,
       description: `Selected attributable operand at ${inputPath}; free text is not certification.` });
   };
-  const sourceEnvelope = (groundUe?: () => void) => {
+  /** `audited` also attributes each operand of the ground floor, for the envelope of the 2026 rules. */
+  const sourceEnvelope = (audited = false) => {
     for (const [index, wall] of walls.entries()) for (const field of ['uValue', 'opaqueSolar.colorClass'])
       source(`building.envelope.walls[${index}].${field}`, wall.id, physical === undefined ? e.wall.source :
         physical.wallConstructions[physical.derived.faces[index].constructionId].source);
@@ -1109,8 +1089,8 @@ export function buildCompactEnvelope(selected: CompactEnvelopeInput, facts: Capt
         source('building.envelope.roofs[0].opaqueSolar.bSolar', roofId, e.externalShading.source);
       }
     }
-    source('building.envelope.floors[0].uValue', floorId, e.slab.source);
-    groundUe?.();
+    source('building.envelope.floors[0].uValue', floorId, groundFloorSource(e));
+    if (audited) for (const [field, reference] of ground.claims) source(`cep.thermalInputRoute.groundFloorUe[0].${field}`, floorId, reference);
     for (const [index, bay] of windows.entries()) {
       const reference = e.windowTypes[placedWindows[index].typeId].source;
       source(`building.envelope.windows[${index}].baySolar`, bay.id, e.externalShading.source);
@@ -1159,7 +1139,7 @@ export function buildCompactEnvelope(selected: CompactEnvelopeInput, facts: Capt
     }
   };
   return { status: 'ready' as const, footprint, perimeter, shab, occupied, physicalPitch, pitched, volume, twoStorey, groupArea, sourceBridges,
-    buildingId, groupId, zoneId, floorId, roofId, occupiedRoofComponentId, atticB, floor, soilResolution, rawSlab,
+    buildingId, groupId, zoneId, floorId, roofId, occupiedRoofComponentId, atticB, floor, ground,
     windows, planarBridgeJunctions, bbioHygiene, zonePressure, group, building, equivalentMaskBays, shadingDerivations,
     shadingProvenance, includeEnvelopeRoute, source, sourceEnvelope };
 }

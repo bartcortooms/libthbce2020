@@ -45,7 +45,8 @@ import type { ResidentialThCAnnualInput, ResidentialSharedThCAnnualInput, Reside
 import type { DhInstalledDeclaredCoolingOnlyService, DhInstalledReversibleAirToAirHpCooling } from '../simulation/dh-cooling-context.js';
 import type { CarrierCepConversion, ElectricCepPhotovoltaic } from '../indicators/cep/residential-carrier-cep.js';
 import type { DhCeilingFanInstallation } from '../core/thermal-model/dh-ceiling-fan-ensemble.js';
-import type { SlabOnGroundDeclaration, SlabSoilConductivityProvenance } from '../core/building/slab-soil-conductivity.js';
+import type { CrawlSpaceInput } from '../core/building/crawl-space-input.js';
+import type { SlabOnGroundDeclaration, SlabSoilConductivityDeclaration, SlabSoilConductivityProvenance } from '../core/building/slab-soil-conductivity.js';
 import type { UnheatedBufferLossInput } from '../core/building/unheated-buffer-reduction.js';
 import type { AtticBFactorSelectorInput } from '../core/building/attic-b-factor.js';
 import type { ResidentialInstallationGraph } from '../composition/installation-graph.js';
@@ -122,7 +123,10 @@ export interface ResidentialCepAssembledEnvelope2026 {
     { floorId: string; inputPath: string; meaning: 'DERIVED_NON_INTEGRATED_EQUIVALENT_UE';
       physicalElection: 'ORDINARY_NON_INTEGRATED_UNHEATED_CONTINUOUS_SLAB'; slab: SlabOnGroundDeclaration;
       /** AMB-102: z of §4.3.1.2.2.1.4, for a floor below the soil around it. Ue then comes from Formulas 29 and 30. */
-      basementDepth?: Meters }
+      basementDepth?: Meters } |
+    /** AMB-295 and AMB-296: a floor over a ventilated crawl space, with b = 1. `integratedEmitterFloorId` only with heating pipes in it. */
+    { floorId: string; inputPath: string; meaning: 'DERIVED_CRAWL_SPACE_EQUIVALENT_UE'; integratedEmitterFloorId?: string;
+      crawlSpace: Omit<CrawlSpaceInput, 'soilConductivity'> & { soilConductivity: SlabSoilConductivityDeclaration } }
   >;
   /** AMB-102: parts of walls with soil against them. Their Ue (Formulas 32 and 33) takes the slab and the depth z of the one ground floor. */
   buriedWalls?: { wallId: string; wallPath: string; layerResistance: SquareMeterKelvinPerWatt }[];

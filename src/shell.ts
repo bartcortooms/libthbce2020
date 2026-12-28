@@ -3,6 +3,7 @@ import { climateZoneFor, type BioclimaticDeclaration, type Declaration, type Hou
 import { guarded, invalid, rejectAuthoring, requireKeys, snapshot } from './input.js'
 import { buildCompactEnvelope, captureCompactEnvelope, compactMainRooms,
   type CompactEnvelopeInput } from './method/authoring/compact-envelope.js'
+import type { CompactCrawlSpace, CompactSlab } from './method/authoring/compact-ground-floor.js'
 import { named, isRecord, positive } from './method/authoring/compact-input.js'
 import { validStartupTemperature } from './method/authoring/compact-startup.js'
 import { deriveResidentialBbioHygieneFlows, type ResidentialDwellingWetRoomInventory }
@@ -20,7 +21,7 @@ type Common = Declaration<Omit<CompactEnvelopeInput, 'geometry' | 'envelope' | '
   bbioInitial: { massC: number, humidityKgPerKg: number, source: string }
 }
 
-type Slab = Omit<House['envelope']['slab'], 'physicalElection' | 'soilConductivity'> & {
+type Slab = Declaration<Omit<CompactSlab, 'physicalElection' | 'soilConductivity'>> & {
   soilConductivity: number
   physicalElection: {
     kind: 'ORDINARY_NON_INTEGRATED_UNHEATED_CONTINUOUS_SLAB' | 'INTEGRATED_HEATING_CONTINUOUS_SLAB'
@@ -28,7 +29,11 @@ type Slab = Omit<House['envelope']['slab'], 'physicalElection' | 'soilConductivi
   }
 }
 
-type Construction<T> = T extends { slab: unknown } ? Omit<T, 'slab'> & { slab: Slab } : never
+type CrawlSpace = Declaration<Omit<CompactCrawlSpace, 'soilConductivity'>> & {
+  soilConductivity: number
+}
+type Construction<T> = T extends { slab: unknown } ? Omit<T, 'slab' | 'crawlSpace'> & { slab: Slab, crawlSpace?: never }
+  : T extends { crawlSpace: unknown } ? Omit<T, 'slab' | 'crawlSpace'> & { crawlSpace: CrawlSpace, slab?: never } : never
 type Plan<T> = T extends ShellPlan ? Omit<T, 'envelope' | 'house'> & {
   envelope: Construction<T['envelope']>
   house: T['house'] & { pressureHeightBand: PressureBand }
@@ -74,23 +79,36 @@ function inspectInput(input: Shell | ShellDrawing) {
   if (!(Number.isFinite(bbioInitial.humidityKgPerKg) && bbioInitial.humidityKgPerKg >= 0)) {
     invalid('bbioInitial.humidityKgPerKg', 'Declare a nonnegative humidity ratio in kg/kg.')
   }
-  const slab = input.envelope?.slab
+  if ('house' in input && input.envelope?.crawlSpace !== undefined) invalid('envelope.crawlSpace', 'A drawing takes a slab on the ground. Describe a house over a crawl space with geometry.')
+  return inspectGroundFloor(input.envelope)
+}
+
+/** How the ground floor was declared: the source of its U and the direction of the heat through it. */
+function inspectGroundFloor(envelope: Shell['envelope'] | ShellDrawing['envelope'] | undefined): { source: string, heatFlow: 'UPWARD' | 'DOWNWARD' } {
+  if (envelope?.crawlSpace !== undefined) {
+    const { crawlSpace } = envelope
+    if (!isRecord(crawlSpace) || !positive(crawlSpace.soilConductivity)) invalid('envelope.crawlSpace.soilConductivity', 'Declare the soil conductivity in W/(m·K).')
+    return { source: crawlSpace.source, heatFlow: 'DOWNWARD' }
+  }
+  const slab = envelope?.slab
   const election = slab?.physicalElection
-  if (!isRecord(election) || !named(election.source) || (election.kind !== 'ORDINARY_NON_INTEGRATED_UNHEATED_CONTINUOUS_SLAB' &&
+  if (slab === undefined || !isRecord(election) || !named(election.source) || (election.kind !== 'ORDINARY_NON_INTEGRATED_UNHEATED_CONTINUOUS_SLAB' &&
       election.kind !== 'INTEGRATED_HEATING_CONTINUOUS_SLAB')) {
     invalid('envelope.slab.physicalElection', 'Declare the ordinary or integrated-heating slab and its source.')
   }
   requireKeys(election, ['kind', 'source'], 'envelope.slab.physicalElection')
   requireKeys(slab, ['wallThickness', 'soilConductivity', 'effectiveFloorResistance', 'insulation', 'source', 'physicalElection'], 'envelope.slab')
   if (!positive(slab.soilConductivity)) invalid('envelope.slab.soilConductivity', 'Declare the soil conductivity in W/(m·K).')
-  return election
+  // Th-Bat §4.3.1.1.3.1 Table 62 and Nota. Integrated heating in the slab uses upward films.
+  return { source: election.source, heatFlow: election.kind === 'INTEGRATED_HEATING_CONTINUOUS_SLAB' ? 'UPWARD' : 'DOWNWARD' }
 }
 
 /** Project both authoring forms onto the same geometry used for equipped houses. */
 function compact(input: Shell | ShellDrawing): CompactEnvelopeInput {
   const { id, site, noiseZone, windExposure, openingStackHeight, q4PaSurf, inertia } = input
   const common = { id, site, noiseZone, windExposure, openingStackHeight, q4PaSurf, inertia }
-  const { physicalElection, ...materials } = input.envelope.slab
+  if (input.envelope.crawlSpace !== undefined && 'geometry' in input) return { ...common, geometry: input.geometry, envelope: input.envelope } as unknown as CompactEnvelopeInput
+  const { physicalElection, ...materials } = input.envelope.slab!
   void physicalElection
   // The checked physical election determines heat flow in buildCompactEnvelope.
   // Brands are applied by the shared validation and assembly routines.
@@ -108,7 +126,7 @@ function compact(input: Shell | ShellDrawing): CompactEnvelopeInput {
 export function authorBioclimatic(input: Shell | ShellDrawing): BioclimaticDeclaration {
   return guarded(() => {
     const shell = snapshot(input, 'shell')
-    const election = inspectInput(shell)
+    const { source: floorSource, heatFlow } = inspectInput(shell)
     const selected = compact(shell)
     const facts = captureCompactEnvelope(selected)
     if (facts.status === 'invalid') rejectAuthoring(facts.reasons)
@@ -128,14 +146,12 @@ export function authorBioclimatic(input: Shell | ShellDrawing): BioclimaticDecla
       throw error
     }
     const assumptions: ResidentialHouseRequest['assumptions'] = []
-    // Th-Bat §4.3.1.1.3.1 Table 62 and Nota. Integrated heating in the slab uses upward films.
-    const heatFlow = election.kind === 'INTEGRATED_HEATING_CONTINUOUS_SLAB' ? 'UPWARD' : 'DOWNWARD'
     const assembly = buildCompactEnvelope(selected, facts, { wetRoomInventory, heatFlow, assumptions })
     if (assembly.status === 'invalid') rejectAuthoring(assembly.reasons)
     const { buildingId, groupId, floorId, source, sourceEnvelope } = assembly
     sourceEnvelope()
     const groupPath = 'building.zones[0].groups[0]'
-    source('building.envelope.floors[0].uValue', floorId, election.source + ' (' + heatFlow + ')')
+    source('building.envelope.floors[0].uValue', floorId, floorSource + ' (' + heatFlow + ')')
     source('building.zones[0].infiltrationGeometry.pressureHeightBand', assembly.zoneId, facts.geometry.pressureHeightBand.source)
     source(groupPath + '.residentialBbioVentilationSystems[0].hygieneFlow', groupId, inventorySource)
     const { massC, humidityKgPerKg, source: startSource } = shell.bbioInitial

@@ -11,7 +11,7 @@ import { isOneHome } from '../core/building/one-home.js';
 import { EnvelopeImpl } from '../core/building/envelope.js';
 import { UsageType, type Building } from '../core/building/types.js';
 import { requireMiDwellingAreaIdentity } from '../core/internal-gains/occupancy-calculator.js';
-import type { SlabSoilConductivityProvenance } from '../core/building/slab-soil-conductivity.js';
+import type { SlabSoilConductivityDeclaration, SlabSoilConductivityProvenance } from '../core/building/slab-soil-conductivity.js';
 import { resolveBuildingRegulatoryReferenceSurface, RegulatoryReferenceSurfaceError } from '../core/building/regulatory-reference-surface.js';
 import { BuildingUsage, NoiseZone } from '../core/regulatory/types.js';
 import { residentialEdition, uses2026Envelope } from '../core/regulatory/residential-edition.js';
@@ -572,10 +572,11 @@ function refuseLaterRoute(route: NonNullable<ResidentialHouseRequest['cep']>['th
   if (finished !== undefined) throw new ConsumerInputError(finished);
   if (!route || !('groundFloorUe' in route) || !Array.isArray(route.groundFloorUe)) return;
   for (const [index, declared] of route.groundFloorUe.entries()) {
-    if (declared !== null && typeof declared === 'object' && 'slab' in declared) {
-      const choice = declared.slab?.soilConductivity;
+    const key = declared === null || typeof declared !== 'object' ? undefined : 'slab' in declared ? 'slab' : 'crawlSpace' in declared ? 'crawlSpace' : undefined;
+    if (key !== undefined) {
+      const choice = (declared as { [key in 'slab' | 'crawlSpace']?: { soilConductivity?: SlabSoilConductivityDeclaration } })[key]?.soilConductivity;
       requireInput(!(choice !== null && typeof choice === 'object' && choice.kind === 'SOURCE_NO_SOIL_INFORMATION'),
-        'INVALID_DECLARATION', [`cep.thermalInputRoute.groundFloorUe[${index}].slab.soilConductivity`],
+        'INVALID_DECLARATION', [`cep.thermalInputRoute.groundFloorUe[${index}].${key}.soilConductivity`],
         'This filing predates the 2026 soil election. Supply numeric conductivity.');
     }
   }

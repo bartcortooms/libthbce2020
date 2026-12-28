@@ -241,6 +241,10 @@ export function exportRsee(declaration: BioclimaticDeclaration): RseeExport {
     exposure.done()
     return { sfC, sfE, masks }
   }
+  /** Annexe IV §§1.4.3 and 4.3.1.2.3: the U of a floor over a crawl space holds the crawl space and the ground, so it is written like a slab. */
+  function overCrawlSpace(type: string | undefined, item: Reader) {
+    return type === 'UNHEATED_SPACE' && item.optional('bufferSpaceId') === undefined && item.optional('bFactor') === 1
+  }
   function surface(value: unknown, path: string, kind: 1 | 2 | 3) {
     const item = new Reader(value, path)
     const u = item.number('uValue'), size = item.number('area')
@@ -267,7 +271,7 @@ export function exportRsee(declaration: BioclimaticDeclaration): RseeExport {
         sfC = sfE = 0
       } else throw boundary.fault('bSolar', 'a surface outdoors (three factors of 1) or facing an unheated space (no sun, no sky) can be written.')
       boundary.done()
-    } else if (type === 'GROUND_CONTACT' || (kind === 1 && inGround(item))) {
+    } else if (kind === 1 ? inGround(item) : type === 'GROUND_CONTACT' || overCrawlSpace(type, item)) {
       grounded++
       item.one('bFactor', 1, undefined)
     } else if (type === 'UNHEATED_SPACE') throw item.fault('type', 'the factors of the unheated space are expected.')
