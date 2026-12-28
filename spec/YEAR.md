@@ -100,6 +100,8 @@ The last 25 hours of the year have no week in the timetables. They take week 1 o
 
 ## A year to test with
 
+**The results on this page changed on 28 December 2026,** when the height of the sun in the light of the direct sun went from radians to degrees (reading `unit-of-the-sun-height-in-the-illuminance` of sun-and-sky-on-a-surface). Lamps burn less, so the rooms need a little more heat and less cold. What a mistake or another choice changes, here and in [the checks](YEAR-CHECKS.md), was measured before that, against the results of that time.
+
 [`year/`](year) holds one house. **Everything in it is invented:** the house, the weather and the timetables. It contains no regulatory weather and none of the official timetables (the workbook of p. 1409), so its Bbio says nothing about a real house.
 
 | File | Holds |
@@ -122,6 +124,7 @@ The parts of `house.json`:
 [`given.json`](year/given.json) lists the inputs that neither a link nor these files give, for this year and those below, each with its value or the rule for it. **No year can be joined without it.** [Which value counts](#which-value-counts) says what to do when a value stands in several places.
 
 - **Overhang.** Only the south window has one, 0.5 m deep and level with the top of the window (`d_hp` = 0). It does not shade the south wall or a thermal bridge. That is a choice for this house and not a rule.
+- **The glass of the south window is flush with the wall.** So no reveal stands beside it, which could count as a fin where there is an overhang: see the reading `reveal-with-a-fin-or-overhang` of window-factors.
 - **Thermal bridges** are vertical (`beta` = 90), also those of the roof and the floor.
 - All four windows can open.
 - One number for an input that has `per`, such as `S_f_c_v_k` or `i_clim`, holds for every element.
@@ -134,22 +137,22 @@ In this year heating stops twice and starts twice, and cooling starts once and s
 | Day | Heating | Cooling |
 | --- | --- | --- |
 | 1 | On | Off |
-| 112 | Off | Off |
+| 114 | Off | Off |
 | 124 | Off | On |
-| 126 | On | On |
-| 133 | Off | On |
+| 128 | On | On |
+| 135 | Off | On |
 | 246 | Off | Off |
-| 292 | On | Off |
+| 291 | On | Off |
 
-season-dates keeps only the last change of each kind, so days 112 and 126 are in none of its results. `changes_of_season` in `expected.json` has them all. Windows open from day 124 on, and the shutters move. The five days are:
+season-dates keeps only the last change of each kind, so days 114 and 128 are in none of its results. `changes_of_season` in `expected.json` has them all. Windows open from day 124 on, and the shutters move. The five days are:
 
 | Day | What it shows |
 | --- | --- |
 | 1 | The first values |
 | 36 | Heating with reduced setpoints at night and in an empty house |
-| 133 | The last heating, open windows, and the season that changes at 9 h |
+| 135 | The last heating, open windows, and the season that changes at 9 h |
 | 199 | Cooling, open windows and shutters against the sun |
-| 292 | Heating is allowed again at 9 h |
+| 291 | Heating is allowed again at 9 h |
 
 **What the numbers in `expected.json` mean.** A day is the day `j` in UTC, 1 to 365, so hour 1 of day 36 is hour 841 of the year. `Q_sys_ch` and `Q_sys_fr` are the needs of the group after the season, in Wh for the hour (the same number as the mean power in W). Cooling is negative or 0 there. In the months and the year it is positive, in kWh/m². `first_hour_with_a_window_open` is the first hour of the year in which `Rouv_b` of window-opening is above 0 for any window. Here it is hour 2968: hour 16 of day 124.
 
@@ -219,22 +222,22 @@ Heating and hot water take nothing from each other within an hour, so their orde
 
 Everything not named in [`house-cep.json`](year/house-cep.json) is that of the files above. It is invented too. Its part `house` holds what is calculated once, `heating` and `hot-water` what belongs to one of the two generations, and `element` or `heat-pump` what only that run has.
 
-`DH`, the discomfort of the summer, is given there: 485.0. It comes from a summer year of this same house with its pipes and its tank: 485.042 with the electric element and 485.042 with the heat pump. The next part has another house, without them, and its DH is another one. Each degree-hour more adds 0.011 to the Cep.
+`DH`, the discomfort of the summer, is given there: 469.15. It comes from a summer year of this same house with its pipes and its tank: 469.151 with the electric element and 469.146 with the heat pump. The next part has another house, without them, and its DH is another one. Each degree-hour more adds 0.011 to the Cep.
 
 [`expected-cep.json`](year/expected-cep.json) has the results in full, with the months and nine days hour by hour. In kWh/m² for the year:
 
 | | `element` | `heat-pump` |
 | --- | --- | --- |
-| Heating | 13.846 | 13.861 |
-| Cooling, lump sum | 0.646 | 0.646 |
-| Hot water | 16.978 | 5.543 |
-| Light | 2.088 | 2.088 |
+| Heating | 13.991 | 14.006 |
+| Cooling, lump sum | 0.570 | 0.570 |
+| Hot water | 16.979 | 5.543 |
+| Light | 1.978 | 1.978 |
 | Fans | 1.387 | 1.387 |
-| Pumps | 0.389 | 0.389 |
-| Final energy | 35.334 | 23.914 |
-| **Cep = Cep,nr** | **81.268** | **55.002** |
+| Pumps | 0.394 | 0.395 |
+| Final energy | 35.299 | 23.879 |
+| **Cep = Cep,nr** | **81.188** | **54.921** |
 
-In both runs heating is switched off at 9 h on day 148, on at 159, off at 166 and on at 261. The radiators follow a day later. The first window opens in hour 1217.
+In both runs heating is switched off at 9 h on day 148, on at 161, off at 168 and on at 259. The radiators follow a day later. The first window opens in hour 1217.
 
 `phi_recup_conv` and `phi_recup_rad` in the hours are what the **next** hour receives. In run `element` the columns of the second heat pump (`theta_aval_ecs`, `COP_pc_ecs`, `phi_rejet_ecs`) mean nothing.
 
@@ -251,16 +254,16 @@ Two things look wrong and are not faults of a program:
 | --- | --- | --- | --- | --- | --- |
 | Data | `house-cep.json` | [`house-cooled.json`](year/house-cooled.json) | [`house-buffer.json`](year/house-buffer.json) | [`house-flats.json`](year/house-flats.json) | [`house-stove.json`](year/house-stove.json) |
 | What differs | | Fan coils, and the heat pump also cools | A tank of 200 L between the heat pump and the radiators, connected by pipes at its top and bottom | Four flats, 200 m². Two heat pumps for all, a loop for hot water with a tank of 400 L, one fan | Pellet stove, electric radiators, 4 m² of collectors and an element on a tank of 300 L, 2.4 kW of panels |
-| Heating | 13.846 | 12.677 | 18.382 | 17.461 | 54.165, of which wood 38.801 |
-| Cooling | 0.646 (lump sum) | 2.992 | 0.701 (lump sum) | 1.512 (lump sum) | 0.734 (lump sum) |
-| Hot water | 16.978 | 16.979 | 16.979 | 14.342 | 3.228 |
-| Light | 2.088 | 2.113 | 2.088 | 2.254 | 2.000 |
-| Fans | 1.387 | 3.354 | 1.387 | 1.624 | 0.930 |
-| Pumps | 0.389 | 0.446 | 0.376 | 1.501 | 0 |
-| **Cep** | **81.268** | **88.692** | **91.800** | **88.996** | **89.989** |
-| `DH` of its own summer year | 485.042 | 485.045 | 496.597 | 508.866 and 902.025 | 503.472 |
+| Heating | 13.991 | 12.789 | 18.556 | 17.570 | 54.686, of which wood 39.190 |
+| Cooling | 0.570 (lump sum) | 2.802 | 0.625 (lump sum) | 1.422 (lump sum) | 0.657 (lump sum) |
+| Hot water | 16.979 | 16.979 | 16.979 | 14.342 | 3.228 |
+| Light | 1.978 | 2.001 | 1.978 | 2.107 | 1.933 |
+| Fans | 1.387 | 3.344 | 1.387 | 1.624 | 0.930 |
+| Pumps | 0.394 | 0.445 | 0.381 | 1.506 | 0 |
+| **Cep** | **81.188** | **88.227** | **91.783** | **88.714** | **90.352** |
+| `DH` of its own summer year | 469.151 | 469.151 | 480.651 | 506.831 and 858.110 | 487.391 |
 
-Cep,nr is the Cep in the first four. In `stove` it is 51.188, because it leaves out the wood.
+Cep,nr is the Cep in the first four. In `stove` it is 51.162, because it leaves out the wood.
 
 **A link goes before a value in a house file,** as [everywhere](#which-value-counts). `house-cep.json` gives 0 for what its house does not have, and in another home a component may calculate it. The value then counts only in the runs that no link serves. `given_by_a_link` in the four files lists the values that no longer count, and `run.sh` checks the list. With 0 for the heat of the fans in `phi_vent_loc_vc` the Cep of `cooled` would be 0.66 higher.
 
@@ -325,13 +328,13 @@ long-heat-storage takes `theta_mq_end` of the run `real-power` in the hours befo
 
 | | |
 | --- | --- |
-| **DH** | **476.058 °C·h** |
-| Occupied hours at or above the limit, by 1 °C, by 2 °C | 167, 135, 103 |
+| **DH** | **461.331 °C·h** |
+| Occupied hours at or above the limit, by 1 °C, by 2 °C | 166, 133, 103 |
 | Adaptive period | Days 145 to 267 |
 | Heating off, on again, at 9 h | Days 145 and 268 |
-| First hour with a window open | 1837 |
+| First hour with a window open | 1838 |
 
-Days 207 to 217 give 471 of the 476, so DH hangs almost entirely on eleven days.
+Days 207 to 217 give 458 of the 461, so DH hangs almost entirely on eleven days.
 
 A summer year of a house with pipes and a tank, as for the `DH` above, adds the steps for heating and hot water of the energy year. **Two files then have the same inputs:** the equipment and `not_there` are those of `house-cep.json` and of the file of the home. Its part `replaced` counts only if `in` names Th-D: that of `flats` does, because it describes the building, and that of `cooled` does not. From `house-dh.json` come only the weather, the part `replaced`, and the inputs of a component that `house-cep.json` does not have. Its generation for heating takes the season of the group, and with several groups it is on if one of them has a season (**ours**: season-of-a-generation is for Th-C only). That is its `Aut_ch`. Its `Aut_fr` is 0 in every hour, because nothing cools.
 
@@ -644,7 +647,7 @@ The two-storey house has 108 m², a heat pump, shutters, and its large windows t
 
 ## What a builder still has to decide
 
-No field of the components says this. For the invented house this page or the data do.
+No field of the components says this. For the invented house this page or the data do. What must be known of a house of your own, and who gives it, is in [INPUTS.md](INPUTS.md).
 
 - **The order** of the components within an hour, and that all states are replaced together at its end. For the known years [`order.yaml`](year/order.yaml) has it.
 - **Which components a project has,** which words of `arrangements.yaml` are true of it, and what is absent: 0, 1 or an empty list for equipment that it does not have, as in the part `not_there`.

@@ -12,7 +12,7 @@ This file is written by `tools/issues.py` from the `readings` of the components 
 | --- | --- | --- |
 | Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 239 |
 | Contradictions | Two places in the text disagree | 1042 |
-| Gaps | The text does not say what to do, or leaves something undefined | 863 |
+| Gaps | The text does not say what to do, or leaves something undefined | 864 |
 | Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 959 |
 
 ## Errors
@@ -10794,12 +10794,12 @@ Status: The table of symbols settles it.
 
 [Sun and sky on an unshaded surface](components/sun-and-sky-on-a-surface.yaml), `unit-of-the-sun-height-in-the-illuminance` · §3.1.3, p. 32, against Table 1, pp. 28–29
 
-- `radians` **(chosen)**: Table 1 gives γ in radians, and the formula names no other unit. The factor then stays between 2.4 and 20.4 lm/W.
-- `degrees`: The formula wants degrees. The factor then rises from 2.4 lm/W at the horizon to about 109 at 69°, and is 66 at 90°.
+- `radians`: Table 1 gives γ in radians, and the formula names no other unit. The factor then stays between 2.4 and 20.4 lm/W.
+- `degrees` **(chosen)**: The formula wants degrees. The factor then rises from 2.4 lm/W at the horizon to about 109 at 69°, and is 66 at 90°.
 
 In 2012: The same formula, p. 42, and the same radians in Table 1, pp. 39–40. It does not help.
 
-Status: Table 1 settles the unit as printed. The other figures on p. 32 speak for degrees. No official answer known.
+Status: A correction of the unit in Table 1, for this formula only. No official answer known.
 
 ### What is the corrected height of the sun when it is behind a window?
 
@@ -17162,6 +17162,7 @@ Status: No official answer known for 2020. The previous official text prints no 
 
 - `nothing` **(chosen)**: None. Pass 0 for phi_recup_conv and phi_recup_rad.
 - `last-hour-of-the-year`: What the systems gave off in the last hour of the year.
+- `first-hour-itself`: What they give off in the first hour itself. Calculate that hour with 0, take the losses that follow, and calculate it again with them.
 
 Status: Ours. No official answer known.
 
@@ -18729,6 +18730,8 @@ Status: The rule of the next two equations. No official answer known.
 
 - `first-week-of-january` **(chosen)**: Week 1 of month 1, as if the count started again. Pass its factors as the t_a_ inputs. The day and the hour stay those of legal-time, a Monday and one hour of a Tuesday.
 - `last-week-of-december`: Week 4 of month 12, as if that week were longer. Pass its factors.
+- `last-day-again`: The last day of the timetables once more, the Sunday of week 4 of month 12. Pass its factors, for each hour those of the same hour of that Sunday.
+- `no-week`: No week. Every factor of the timetables is 0, so nobody is there, nothing is switched on and the setpoints are the reduced ones. Pass 0.
 
 In 2012: Page 62 has the same table and is silent too.
 
@@ -21419,6 +21422,19 @@ In 2012: Page 305 has the same sentence.
 
 Status: The page itself, for where the parts come from. No official answer known for a default without them.
 
+### A window lies back in the wall and has a fin or an overhang on one edge only. On which edges does the reveal count as a near mask?
+
+[Solar and light factors of one window](components/window-factors.yaml), `reveal-with-a-fin-or-overhang` · Th-Bat rules, pp. 205 and 221, « des masques proches verticaux et horizontaux équivalents, englobant l’impact du tableau des baies », with Annexe III, pp. 34, 36 and 42 to 44
+
+- `every-edge` **(chosen)**: On both sides and at the top. An edge without a fin or overhang gets a mask as deep as the reveal, with a distance of 0. An edge with one gets one mask: its depth is that of the fin or overhang plus that of the reveal, measured from the glass, and its distance is that of the fin or overhang from the opening. In shading-by-masks these are d_vg, d_vd and d_hm, with d_pg, d_pd and d_hp.
+- `only-the-edge-with-one`: On that edge only, as part of its depth. The reveal of the other edges counts nowhere. Pass a depth of 0 for them.
+- `two-masks-on-that-edge`: On every edge, and on the edge with the fin or overhang as a second mask. Run shading-by-masks a second time for it, so that the factors multiply.
+- `not-at-all`: On no edge. The fin or overhang counts from the face of the wall, and the reveal is left out, because the factors for it are 1.
+
+In 2012: Not compared. The Th-Bat rules are another document.
+
+Status: The words of the two pages, for the masks at the sides. How deep the one mask on the edge with the overhang is, they do not say. No official answer known.
+
 ### Can a window have a second protection without a first one?
 
 [Heat and light through one window](components/window-heat-and-light.yaml), `second-protection-without-a-first` · Eqs. 235 to 237, p. 244, against Eqs. 178 and 179, p. 188, and Eq. 198, pp. 214–215
@@ -21448,6 +21464,7 @@ Status: No official answer known for 2020. The previous official text prints the
 
 - `kept` **(chosen)**: It keeps its last value. At night in an occupied zone the window stays as people left it, apart from the noise and the outdoor temperature. After an absence people find that value again, except in Th-B.
 - `every-occupied-hour`: It follows Figure 62 at night too, and keeps its value in an absence.
+- `figure-in-th-b`: In Th-B it follows Figure 62 in every occupied hour, at night too, and is 0 in an absence. In Th-C and Th-D it keeps its last value, as with the chosen option.
 - `every-hour`: It follows Figure 62 in every hour. In an absence no window opens by hand anyway.
 - `shut`: It is 0 outside the hours that the sentence names. No manual window is then open at night.
 - `whole-opening-in-lodgings`: In homes and lodgings a manual window keeps its whole opening of the last hour of the evening until the morning, with the noise and the outdoor temperature of that hour, as in 2012. The hours are those outside the sentence on p. 262. An absence shuts the window, and it then stays shut until the morning. Figure 62 goes on in every hour, so that the morning starts from the value of the night. Elsewhere, and for the share of an automatic window that people operate, it counts at night too.
@@ -21730,6 +21747,8 @@ Status: No official answer known.
 
 - `first-week-of-january` **(chosen)**: Week 1 of month 1, as if the count started again. Pass its factors as the p_a_ inputs. The day and the hour stay those of legal-time, a Monday and one hour of a Tuesday.
 - `last-week-of-december`: Week 4 of month 12, as if that week were longer. Pass its factors.
+- `last-day-again`: The last day of the timetables once more, the Sunday of week 4 of month 12. Pass its factors, for each hour those of the same hour of that Sunday.
+- `no-week`: No week. Every factor of the timetables is 0, so nobody is there, nothing is switched on and the setpoints are the reduced ones. Pass 0.
 
 In 2012: Page 62 has the same table and is silent too.
 
