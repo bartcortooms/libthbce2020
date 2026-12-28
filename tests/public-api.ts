@@ -14,6 +14,7 @@ import {
   type HouseCeilings, type Ceiling, flatCeilings, type FlatCeilingFacts, type FlatCeilings, type RseeCeilings, type RseeMissingFact, type SlabOnGround, type GroundTransmittance, type BuriedWall, type WallDeclaration,
   type WetRoomInventory, type HygieneFlows
 } from 'libthbce2020'
+import { loadFast, type FastBbio, type FastCalculator, type FastRefusalCode } from 'libthbce2020/fast'
 
 export async function inspectBbio(study: Study, profile: BbioProfile) {
   const report = await simulate(withBbioProfile(study, profile), { indicators: ['bbio'] })
@@ -169,4 +170,16 @@ export function describeBuilding(input: BioclimaticDeclaration, house: House) {
   const flats: FlatCeilings = flatCeilings(block), total: number = flats.cep.coefficients.surfaceTot
   const read = (found: RseeCeilings): number | readonly RseeMissingFact[] => found.maxima ? found.maxima.cepNr.maximum : found.missing
   return { density, bbio: ceilings.bbio.maximum, ic: ic.maximum, total, read }
+}
+
+export async function quickBbio(study: Study): Promise<number | undefined> {
+  const fast: FastCalculator = await loadFast(new URL('https://example.org/thbce.wasm'))
+  const answer = fast.bbio(study)
+  if (answer.refused === undefined) {
+    const { bbio, heatingNeeds, coolingNeeds, lightingNeeds }: FastBbio = answer
+    return Math.max(bbio, heatingNeeds + coolingNeeds + lightingNeeds)
+  }
+  const code: FastRefusalCode = answer.refused
+  const report = await simulate(study, { indicators: ['bbio'] })
+  return report.bbio?.status === 'computed' && code !== 'RULE' ? report.bbio.value : undefined
 }
