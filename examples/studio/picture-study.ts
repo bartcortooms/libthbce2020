@@ -9,6 +9,7 @@ import { seasons } from './picture-seasons.ts'
 import { head } from './picture-words.ts'
 import { ofWidth, phone, roomFor, within } from './screen.ts'
 import { state, yearBefore } from './store.ts'
+import { shapeOfStudy } from './study-shape.ts'
 import { total } from './sum.ts'
 import { during } from './time.ts'
 import { isRange, monthOfDay } from './tools.ts'
@@ -46,11 +47,21 @@ function assumedIn({ shape, roofIsAssumed }: Drawing, run: NeedRun) {
 const hourOf = (part: Part) =>
   (isRange(part) ? [monthOfDay(part.first)] : part).every(month => monthsIn('winter').includes(month)) ? 'dusk' : 'day'
 /** The height that the drawing can take. On a computer its names stand over it, and what makes up for the heat under it. */
-const roomOf = (W: number, whole: boolean) =>
-  phone() ? 330 : Math.round(roomFor(290, within(340, ofWidth(W, 0.54), 880))) - (whole ? 78 : 30)
+function roomOf(W: number, whole: boolean, homes: number) {
+  if (phone()) return 330
+  const room = Math.round(roomFor(290, within(340, ofWidth(W, 0.54), 880))) - (whole ? 78 : 30)
+  if (!whole || innerHeight >= 950) return room
+  // The year still ends on the first screen of a laptop, under words that take more rows in a small column, and under
+  // those that say that a figure is of several homes.
+  const rows = W < 700 && innerHeight < 800 ? 58 : 0,
+    // From this height the headline is larger, and in English it takes a second line.
+    headline = W < 900 && innerHeight >= 790 ? 36 : 0
+  return Math.max(200, room - rows - headline - (homes > 1 ? 44 : 0))
+}
+const homesIn = ({ house }: NeedRun) => shapeOfStudy(house)?.homes ?? 1
 function drawingOf(run: NeedRun, narrow: boolean, W: number): Drawing {
   const { period } = state,
-    H = roomOf(W, period === 'year'),
+    H = roomOf(W, period === 'year', homesIn(run)),
     key = [JSON.stringify(period), narrow, W, H, L('fr', 'en'), look()].join()
   if (kept?.key !== key || kept.house !== run.house)
     kept = {

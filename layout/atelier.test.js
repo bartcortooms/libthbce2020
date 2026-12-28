@@ -3746,7 +3746,7 @@ describe('The first screen of a laptop', () => {
               top: strip.top,
               end: document.querySelector('#image > :last-child').getBoundingClientRect().bottom,
               tall: document
-                .querySelector('#image .flowBox, #image .frame > svg, #image svg.lanes')
+                .querySelector('#image .flowBox, #image .facadeBox, #image .frame > svg, #image svg.lanes')
                 .getBoundingClientRect().height
             }
           })
