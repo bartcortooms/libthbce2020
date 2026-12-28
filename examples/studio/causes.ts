@@ -2,7 +2,7 @@
 // these years show it. Otherwise the sentences give what was measured on the way of the change, and no other cause.
 import { describedBy } from './own.ts'
 import { L, lower, n, signed } from './i18n.ts'
-import { annual } from './energy.ts'
+import { annual, sourceOf } from './energy.ts'
 import type { Flows } from './energy.ts'
 import { digits, figuresOf, mains, names, visible } from './figures.ts'
 import { equipmentKeys } from './equipment.ts'
@@ -166,7 +166,8 @@ type Bought = Exclude<Carrier, 'sun'>
 const carrierWords = (): Record<Bought, string> => ({
   grid: L('d’électricité', 'of electricity'),
   gas: L('de gaz', 'of gas'),
-  wood: L('de bois', 'of wood')
+  wood: L('de bois', 'of wood'),
+  network: L('de chaleur du réseau', 'of heat from the network')
 })
 /** The purchases and the summer allowance pull Cep in opposite ways: how much each does, and which wins. */
 function twoWays(a: EnergyRun, b: EnergyRun, bought: [before: number, after: number]) {
@@ -264,7 +265,7 @@ function ofEnergy(key: Setting, a: EnergyRun, b: EnergyRun) {
     const factors = new Map(
       [a, b].flatMap(run =>
         (Object.entries(run.report.cep.detail.byCarrier) as [string, { factor: number }][]).map(
-          ([name, { factor }]) => [/gas/i.test(name) ? 'gas' : /wood/i.test(name) ? 'wood' : 'grid', factor]
+          ([name, { factor }]) => [sourceOf(name), factor]
         )
       )
     ) as Map<Bought, number>

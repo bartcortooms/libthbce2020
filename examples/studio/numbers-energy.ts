@@ -30,7 +30,8 @@ import type { Child } from './dom.ts'
 const carrierNames = () => ({
   electricity: L('électricité', 'electricity'),
   naturalGas: L('gaz', 'gas'),
-  wood: L('bois', 'wood')
+  wood: L('bois', 'wood'),
+  networkHeat: L('réseau de chaleur', 'heat network')
 })
 
 /** The columns of the purchases. Beside a comparison and a second sum there is no width left for the operation. */
@@ -233,7 +234,12 @@ function ceilings(run: EnergyRun) {
           'Article R. 172-4: base × (1 + sum of the modulations). '
         ),
         values.cep! - values.cepNr! > 0.005
-          ? L('Le Cep,nr compte le bois pour zéro.', 'Cep,nr counts wood as zero.')
+          ? run.report.cep.detail.byCarrier.networkHeat
+            ? L(
+                'Le Cep,nr ne compte pas la part renouvelable de la chaleur du réseau.',
+                'Cep,nr leaves out the renewable part of the heat from the network.'
+              )
+            : L('Le Cep,nr compte le bois pour zéro.', 'Cep,nr counts wood as zero.')
           : L(
               'Le Cep,nr est égal au Cep ici : aucune énergie renouvelable n’est achetée.',
               'Cep,nr equals Cep here: no renewable energy is bought.'
@@ -502,7 +508,11 @@ function equipment(record: EnergyHour) {
     { usefulRoomWh: useful, floorBackLossWh: back = 0 } = record.heatingNeed,
     hp = record.airWater,
     way = heating.freshWh - useful - back,
-    used = (record.electricityWh?.heating ?? 0) + (record.gasWh?.heating ?? 0) + (record.woodWh?.heating ?? 0)
+    used =
+      (record.electricityWh?.heating ?? 0) +
+      (record.gasWh?.heating ?? 0) +
+      (record.woodWh?.heating ?? 0) +
+      (record.networkHeatWh?.heating ?? 0)
   const water = hp?.ecsRuntimeFraction ?? 0,
     heat = hp?.compressorRuntimeFraction ?? 0,
     minutes = (share: number) => n(60 * share, 0) + ' min'

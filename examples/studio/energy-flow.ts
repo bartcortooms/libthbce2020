@@ -49,7 +49,8 @@ const sourceNames = (narrow: boolean) => ({
   grid: narrow ? L('Réseau', 'Grid') : L('Électricité achetée', 'Electricity bought'),
   sun: narrow ? L('Panneaux', 'Panels') : L('Panneaux solaires', 'Solar panels'),
   gas: narrow ? L('Gaz', 'Gas') : L('Gaz acheté', 'Gas bought'),
-  wood: narrow ? L('Bois', 'Wood') : L('Bois acheté', 'Wood bought')
+  wood: narrow ? L('Bois', 'Wood') : L('Bois acheté', 'Wood bought'),
+  network: narrow ? L('Chaleur', 'Heat') : L('Réseau de chaleur', 'Heat network')
 })
 
 const total = (item: Origin, goal: Part[0]) =>
@@ -173,7 +174,7 @@ export function energyPicture({ W, run, flows: f, full, before, narrow }: Energy
         ]
       ]
     })
-  for (const carrier of ['gas', 'wood', 'sun', 'grid'] as const) {
+  for (const carrier of ['gas', 'wood', 'network', 'sun', 'grid'] as const) {
     const from = f.from[carrier],
       extra = carrier === 'sun' ? surplus(f) : 0,
       value = f.sources[carrier] + extra
@@ -337,7 +338,8 @@ export function energyPicture({ W, run, flows: f, full, before, narrow }: Energy
           grid: 'from-grid',
           sun: 'from-sun',
           gas: 'from-gas',
-          wood: 'from-wood'
+          wood: 'from-wood',
+          network: 'from-network'
         } as const
       )[item.id]
     )

@@ -17,11 +17,11 @@ const used = (given, post, kind) => sum(amounts(given).filter(amount => amount.p
 /** The library finds the lump sum itself, from degree-hours. These give the wanted one for a house in H1b below 400 m (spec-cooling-lump-sum.test.js). */
 const degreeHours = lump => lump === 0 ? 0 : 350 + lump * 2.3 / 0.011
 
-/** What the library covers: a dwelling with electricity, gas and wood, without lifts, and either a cooling system or a lump sum. */
+/** What the library covers: a dwelling with electricity, gas, wood and heat from a network, without lifts, and either a cooling system or a lump sum. */
 function covered (given) {
   const cooled = amounts(given).some(({ post, energy }) => post === 'fr' && energy > 0)
   return amounts(given).every(({ post, kind, energy }) =>
-    !['fioul', 'charbon', 'reseau'].includes(kind) && !(post === 'fr' && kind !== 'elec') && !(post === 'deplacement' && energy > 0)) &&
+    !['fioul', 'charbon'].includes(kind) && !(kind === 'reseau' && !['ch', 'ecs'].includes(post)) && !(post === 'fr' && kind !== 'elec') && !(post === 'deplacement' && energy > 0)) &&
     degreeHours(given.Cef_fr_elec_refroidissement_bat) <= 1250 && !(cooled && given.Cef_fr_elec_refroidissement_bat > 0)
 }
 
@@ -34,10 +34,11 @@ function convert (given) {
   }
   const total = sum(Object.values(electric))
   return convertResidentialCarrierCep({
-    consumedCarriers: ['ELECTRICITY', 'NATURAL_GAS', 'WOOD'],
+    consumedCarriers: ['ELECTRICITY', 'NATURAL_GAS', 'WOOD', 'NETWORK_HEAT'],
     annualElectricity: { carrier: 'ELECTRICITY', consumed: electric, imported: electric, totalConsumed: total, totalImported: total },
     naturalGas: fuel('NATURAL_GAS', 'gaz'),
     wood: fuel('WOOD', 'bois'),
+    networkHeat: { ...fuel('NETWORK_HEAT', 'reseau'), renewableShare: given.RatENR_rdch ?? 0 },
     groupCooled: electric.cooling > 0,
     hydraulicDistribution: true,
     referenceSurface: { value: sum(given.SREF_gr), basis: 'SHAB', scope: { kind: 'whole-building' }, provenance: { source: 'spec', sourceField: 'SREF_gr' } },
@@ -54,14 +55,15 @@ describe('Cep and Cep,nr of a building', () => {
 
   it.each(asked.filter(({ given }) => covered(given)))('agrees on $id', ({ given, expect: wanted }) => {
     const { regulatoryFinal, primary } = convert(given)
-    const { electricity, naturalGas, wood } = regulatoryFinal.byCarrier
+    const { electricity, naturalGas, wood, networkHeat } = regulatoryFinal.byCarrier
     for (const [name, post] of Object.entries(POSTS)) {
-      const fuels = (naturalGas.importedByPost[name] ?? 0) + (wood.importedByPost[name] ?? 0)
+      const fuels = (naturalGas.importedByPost[name] ?? 0) + (wood.importedByPost[name] ?? 0) + (networkHeat.importedByPost[name] ?? 0)
       close(electricity.importedByPost[name] + fuels, wanted[`O_Cef_imp_${post}_annuel`], name)
     }
     close(electricity.totalImported, wanted.O_Cef_elec_annuel, 'electricity')
     close(naturalGas.totalImported, wanted.O_Cef_gaz_annuel, 'gas')
     close(wood.totalImported, wanted.O_Cef_bois_annuel, 'wood')
+    close(networkHeat.totalImported, wanted.O_Cef_reseau_annuel, 'heat from a network')
     close(regulatoryFinal.totalImported, wanted.O_Cef_annuel, 'Cef')
     close(primary.cep.total, wanted.O_Cep_annuel, 'Cep')
     close(primary.cepNr.total, wanted.O_Cepnr_annuel, 'Cep,nr')

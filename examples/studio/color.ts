@@ -85,6 +85,7 @@ const day = {
   'from-sun': '#dabb78',
   'from-gas': '#929bb0',
   'from-wood': '#b19a82',
+  'from-network': '#b3999d',
   opening: '#a9bfd3',
   // The house in section, and arrows of heat
   shell: '#f9f9f9',
@@ -187,6 +188,7 @@ const night: typeof day = {
   'from-sun': '#d3b878',
   'from-gas': '#8d98ae',
   'from-wood': '#b19a82',
+  'from-network': '#b3999d',
   opening: '#6f8ba3',
   shell: '#2a3241',
   'shell-edge': '#5b667c',

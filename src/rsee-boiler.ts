@@ -63,7 +63,7 @@ export function boilerValues(records: Records, { generation, record }: Boiler) {
  * The boiler and its hot water for Th-D. Its radiators are represented: water at 40 °C, and no pipes or pump.
  * Heating is off in the hours that DH counts (Annexe III §4.6.3), and the boiler then runs for hot water alone.
  */
-export function boilerForSummer(values: NonNullable<ReturnType<typeof boilerValues>>, taps: { readonly emitter: object, readonly pipes: object }, id: string, groupId: string) {
+export function boilerForSummer(values: { readonly ecsOperatingWaterC: number, readonly generator: object }, taps: { readonly emitter: object, readonly pipes: object }, id: string, groupId: string) {
   const owner = { groupId, generationId: id + '-water-generation', generatorId: id + '-boiler' }, basis = 'REFERENCE_EQUIPMENT', at40 = 40
   const idle = { suppliedEnergy: 0, waterTemperatureC: 20, runtimeRatio: 0 }, nothing = { convective: 0, radiative: 0 }
   return {

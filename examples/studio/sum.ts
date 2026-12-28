@@ -6,7 +6,7 @@ import { bbioAccount, cepAccount } from './accounts.ts'
 import { byMonth, reading } from './band.ts'
 import { palette } from './color.ts'
 import { byUse, uses } from './curves.ts'
-import { annual, useNames } from './energy.ts'
+import { annual, sourceOf, useNames } from './energy.ts'
 import { hasLift } from './home-words.ts'
 import { allowanceFrom, asOne, digits, figuresOf, names } from './figures.ts'
 import { isNarrow } from './screen.ts'
@@ -45,9 +45,8 @@ export function partsOf(run: ShownRun, fig: Figure): SumPart[] {
   }
   const carriers = Object.entries(report.cep.detail.byCarrier) as [string, CarrierDetail][],
     active = (report.dh?.detail?.executedEquipment as { cooling?: string } | undefined)?.cooling !== 'NONE'
-  const factor = { grid: 0, gas: 0, wood: 0 }
-  for (const [name, item] of carriers)
-    factor[/gas/i.test(name) ? 'gas' : /wood/i.test(name) ? 'wood' : 'grid'] = item.factor
+  const factor = { grid: 0, gas: 0, wood: 0, network: 0 }
+  for (const [name, item] of carriers) factor[sourceOf(name)] = item.factor
   return uses
     .map((use): SumPart => {
       const points = carriers.reduce((acc, [, item]) => acc + byUse(item.byPost, use), 0),
@@ -66,7 +65,7 @@ export function partsOf(run: ShownRun, fig: Figure): SumPart[] {
         allowance
           ? undefined
           : i =>
-              (['grid', 'gas', 'wood'] as const).reduce(
+              (['grid', 'gas', 'wood', 'network'] as const).reduce(
                 (acc, carrier) =>
                   acc + factor[carrier] * (energy[(carrier + '.' + use) as `${Carrier}.${Use}`]?.[i] ?? 0),
                 0
@@ -93,13 +92,14 @@ function sentence(run: ShownRun, fig: Figure) {
     words: Record<string, [name: string, id: Carrier]> = {
       electricity: [L('électricité', 'electricity'), 'grid'],
       naturalGas: [L('gaz', 'gas'), 'gas'],
-      wood: [L('bois', 'wood'), 'wood']
+      wood: [L('bois', 'wood'), 'wood'],
+      networkHeat: [L('chaleur du réseau', 'heat from the network'), 'network']
     }
   const terms = (Object.entries(detail.byCarrier) as [string, CarrierDetail][])
     .filter(([name]) => f.sources[words[name]?.[1]] >= 500)
     .map(
       ([name, item]) =>
-        `${n(f.sources[words[name][1]] / 1000, 0)} kWh ${L('d’' + words[name][0], 'of ' + words[name][0]).replace(/^d’(?=[gb])/, 'de ')} × ${n(item.factor, 1)}`
+        `${n(f.sources[words[name][1]] / 1000, 0)} kWh ${L('d’' + words[name][0], 'of ' + words[name][0]).replace(/^d’(?=[gbc])/, 'de ')} × ${n(item.factor, 1)}`
     )
   const allowance = (detail.coolingForfait?.finalKwhPerM2 ?? 0) * detail.byCarrier.electricity.factor
   return (

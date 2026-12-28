@@ -1,0 +1,53 @@
+/** What heats the radiators and the hot water of a home or of a whole building: gas boilers (AMB-218, AMB-222), or the substation of a heat network (AMB-251). */
+import { celsius, wattHours, watts } from '../../utils/units.js';
+import { prepareHeatNetworkSubstation, substationHour, type HeatNetworkSubstationDeclaration, type PreparedHeatNetworkSubstation, type SubstationRequest } from './heat-network-substation.js';
+import { calculateSharedBoilersHour, prepareSharedNaturalGasCondensingBoiler, type PreparedSharedNaturalGasCondensingBoiler, type SharedBoilerHour,
+  type SharedBoilerServiceRequest, type SharedNaturalGasCondensingBoilerDeclaration, type SharedNaturalGasCondensingBoilerHourRequest } from './shared-natural-gas-condensing-boiler.js';
+
+export type SharedHeatGeneratorDeclaration = SharedNaturalGasCondensingBoilerDeclaration | HeatNetworkSubstationDeclaration;
+export type PreparedSharedHeatGenerator = PreparedSharedNaturalGasCondensingBoiler | PreparedHeatNetworkSubstation;
+
+export const isSubstation = (generator: { readonly kind: string }): generator is HeatNetworkSubstationDeclaration => generator.kind === 'HEAT_NETWORK_SUBSTATION';
+const isPreparedSubstation = (generator: PreparedSharedHeatGenerator): generator is PreparedHeatNetworkSubstation => isSubstation(generator.declaration);
+
+export const prepareSharedHeatGenerator = (generator: SharedHeatGeneratorDeclaration): PreparedSharedHeatGenerator =>
+  isSubstation(generator) ? prepareHeatNetworkSubstation(generator) : prepareSharedNaturalGasCondensingBoiler(generator);
+
+const nothing = wattHours(0);
+
+/** One use of the substation in the words of a boiler. It burns no gas and uses no electricity (Eq. 1479). */
+function useOf(substation: PreparedHeatNetworkSubstation, service: 'ECS' | 'HEATING', enabled: boolean, endHour: number, request: SharedBoilerServiceRequest, conditions: Omit<SubstationRequest, 'requestedEnergy' | 'waterC'>): SharedBoilerHour['ecs'] {
+  const { requestedEnergyIncludingCarry: requestedEnergy, waterTemperatureC } = request;
+  const ran = enabled ? substationHour(substation, { requestedEnergy, waterC: waterTemperatureC, ...conditions }) : undefined;
+  const suppliedEnergy = ran?.suppliedEnergy ?? nothing, maximumPower = ran?.maximumPower ?? watts(0), runtimeRatio = ran?.runtimeRatio ?? 0;
+  return Object.freeze({ service, enabled, endHour, requestedEnergy, maximumPower, intermediatePower: watts(0), maximumEnergy: wattHours(maximumPower),
+    availableEnergy: ran?.availableEnergy ?? nothing, availableFraction: conditions.availableFraction, suppliedEnergy, remainingEnergy: ran?.remainingEnergy ?? requestedEnergy,
+    thermalLossEnergy: ran?.lossEnergy ?? nothing, gasEnergy: nothing, networkEnergy: ran?.networkEnergy ?? nothing, auxiliaryEnergy: nothing,
+    loadingRatio: ran?.loadingRatio ?? 0, runtimeRatio, correctedEfficiencies: Object.freeze({ nominalPercentPCS: undefined, intermediatePercentPCS: undefined }),
+    state: Object.freeze({ suppliedEnergy, waterTemperatureC, runtimeRatio }),
+    gas: Object.freeze({ endUse: service, carrier: 'NATURAL_GAS' as const, energy: nothing }), electricity: Object.freeze({ endUse: service, carrier: 'ELECTRICITY' as const, energy: nothing }) });
+}
+
+/**
+ * One hour of all equal substations. Hot water comes first, and the rooms have what is left of the hour (Eq. 1468). While the rooms may be heated,
+ * hot water has the losses of the time that it takes and heating those of the rest. Otherwise hot water has all of them (Eq. 1482).
+ */
+function substationsHour(substation: PreparedHeatNetworkSubstation, { endHour, heatingEnabled, ecsEnabled, ambientTemperatureC, ecs: water, heating: rooms }: SharedNaturalGasCondensingBoilerHourRequest): SharedBoilerHour {
+  const { generatorId, generationId, groupId } = substation, ambientC = celsius(ambientTemperatureC);
+  const ecs = useOf(substation, 'ECS', ecsEnabled, endHour, water, { ambientC, availableFraction: 1, losses: heatingEnabled ? 'RUNNING_TIME' : 'AVAILABLE_TIME' });
+  const availableHeatingFraction = 1 - ecs.runtimeRatio, heating = useOf(substation, 'HEATING', heatingEnabled, endHour, rooms, { ambientC, availableFraction: availableHeatingFraction, losses: 'AVAILABLE_TIME' });
+  const both = (key: 'requestedEnergy' | 'remainingEnergy' | 'suppliedEnergy' | 'thermalLossEnergy') => wattHours(ecs[key] + heating[key]);
+  const suppliedEnergy = both('suppliedEnergy'), networkEnergy = wattHours(ecs.networkEnergy! + heating.networkEnergy!);
+  const state = Object.freeze({ generatorId, generationId, groupId, endHour, ecs: ecs.state, heating: heating.state });
+  return Object.freeze({ generatorId, generationId, groupId, service: 'HEATING_AND_ECS' as const, endHour, ecs, heating, availableHeatingFraction,
+    requestedEnergy: both('requestedEnergy'), remainingEnergy: both('remainingEnergy'), maximumPower: watts(Math.max(ecs.maximumPower, heating.maximumPower)),
+    suppliedEnergy, thermalLossEnergy: both('thermalLossEnergy'), gasEnergy: nothing, networkEnergy, auxiliaryEnergy: nothing,
+    componentAmbientEnergy: nothing, // Eq. 1480: none of its losses reaches the rooms, wherever it stands.
+    loadingRatio: ecs.runtimeRatio + heating.runtimeRatio, efficiency: networkEnergy > 0 ? suppliedEnergy / networkEnergy : 0, state, nextState: state });
+}
+
+export const calculateSharedHeatGeneratorHour = (generator: PreparedSharedHeatGenerator, request: SharedNaturalGasCondensingBoilerHourRequest): SharedBoilerHour =>
+  isPreparedSubstation(generator) ? substationsHour(generator, request) : calculateSharedBoilersHour(generator, request);
+
+/** The network of the installation, if it is on one. */
+export const networkOf = (generator: { readonly kind: string }) => isSubstation(generator) ? { renewableShare: generator.renewableShare } : undefined;

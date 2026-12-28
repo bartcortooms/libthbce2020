@@ -135,6 +135,7 @@ export function curvesOf({ bbio, comfort, energy }: Pick<HourlyResults, 'bbio' |
       flows[('sun.' + use) as `sun.${Use}`] = e(r => byUse(r.electricityWh, use) - byUse(r.importedWh, use))
       if (first.gasWh) flows[('gas.' + use) as `gas.${Use}`] = e(r => byUse(r.gasWh, use))
       if (first.woodWh) flows[('wood.' + use) as `wood.${Use}`] = e(r => byUse(r.woodWh, use))
+      if (first.networkHeatWh) flows[('network.' + use) as `network.${Use}`] = e(r => byUse(r.networkHeatWh, use))
     }
     // A carrier or a use that this house never has leaves no empty curve behind.
     for (const [name, values] of Object.entries(flows) as [keyof EnergyCurves, Series][])
@@ -161,7 +162,7 @@ export function curvesOf({ bbio, comfort, energy }: Pick<HourlyResults, 'bbio' |
         produced: e(r => r.photovoltaic!.productionWh),
         exported: e(r => r.photovoltaic!.exportedWh)
       })
-    flows.bought = e(r => sum(r.importedWh) + sum(r.gasWh) + sum(r.woodWh))
+    flows.bought = e(r => sum(r.importedWh) + sum(r.gasWh) + sum(r.woodWh) + sum(r.networkHeatWh))
     out.energy = flows as EnergyCurves
   }
   return out

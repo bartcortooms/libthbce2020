@@ -24,7 +24,7 @@ import { componentDefinition, fuelPostsOf, isCeilingFanComponent, isPhotovoltaic
 import { equipmentOfBoiler } from '../simulation/shared-gas-radiator-heating.js';
 import { isDhComparisonProfile, unknownComfortProfile } from '../simulation/dh-comparison.js';
 import { isEnergyComparisonProfile, unknownEnergyProfile } from '../simulation/energy-comparison.js';
-import { COMPONENT_INSTALLED_USES, DH_HOUSE_KEYS, THC_HOUSE_CHECKPOINT_KEYS, THC_HOUSE_KEYS, THC_HOUSE_STATE_KEYS, type GroupService,
+import { COMPONENT_INSTALLED_USES, isSharedGenerator, DH_HOUSE_KEYS, THC_HOUSE_CHECKPOINT_KEYS, THC_HOUSE_KEYS, THC_HOUSE_STATE_KEYS, type GroupService,
   type InstallationComponent, type InstallationService, type OptionalService, type ResidentialHouseDhDeclarations,
   type ResidentialHouseThCDeclarations, type ResidentialInstallationGraph } from './installation-graph.js';
 
@@ -252,11 +252,11 @@ export function compileInstallationGraph(raw: unknown, group: GroupContext): Ins
       'LOCAL_PRODUCTION names a building photovoltaic component.');
   }
   const ventilationLabel = ventilation.definition.label.ventilation!;
-  const combi = peers.HEATING.kind === 'NATURAL_GAS_CONDENSING_COMBI_BOILER' ? equipmentOfBoiler(peers.HEATING.installation) : undefined;
+  const combi = isSharedGenerator(peers.HEATING) ? equipmentOfBoiler(peers.HEATING.installation) : undefined;
   const heatingLabel = combi !== undefined ? combi.heating : componentDefinition(peers.HEATING, 'installation.services.HEATING').label.heating;
   const hotWater = peers.DOMESTIC_HOT_WATER;
   const hotWaterLabel = hotWater.kind === 'DIRECT_JOULE_TANK_HOT_WATER' && hotWater.system.kind === 'SINGLE_HOUSE_SOLAR_TANK' ? 'SOLAR_STORAGE'
-    : hotWater.kind === 'NATURAL_GAS_CONDENSING_COMBI_BOILER' ? equipmentOfBoiler(hotWater.installation).domesticHotWater
+    : isSharedGenerator(hotWater) ? equipmentOfBoiler(hotWater.installation).domesticHotWater
     : componentDefinition(hotWater, 'installation.services.DOMESTIC_HOT_WATER').label.domesticHotWater;
   requireComposition(heatingLabel !== undefined && hotWaterLabel !== undefined, 'UNSUPPORTED_COMPOSITION', ['installation.services'],
     'Each bound component declares the equipment label it executes.');
@@ -266,7 +266,7 @@ export function compileInstallationGraph(raw: unknown, group: GroupContext): Ins
   requireComposition(coolingLabel !== undefined, 'UNSUPPORTED_COMPOSITION', ['installation.services.COOLING'],
     'The cooling component declares the equipment label it executes.');
   const fuelPosts: Partial<Record<FuelCarrier, DeclaredFuelPosts>> = {}, burning = placed.map(item => ({ path: item.path, posts: fuelPostsOf(item) }));
-  for (const carrier of ['NATURAL_GAS', 'WOOD'] as const) {
+  for (const carrier of ['NATURAL_GAS', 'WOOD', 'NETWORK_HEAT'] as const) {
     // A component that does not burn this carrier declares no posts for it.
     const declared = new Set(burning.flatMap(({ posts }) => posts[carrier] ?? []));
     const [first, ...rest] = FUEL_POSTS.filter(post => declared.has(post));

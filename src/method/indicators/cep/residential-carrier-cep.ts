@@ -8,7 +8,7 @@
  * The caller declares cooling, hydraulic distribution and the end uses
  * supplied by each fuel. Sum electricity in ELECTRIC_POSTS order starting
  * at zero, then each fuel's declared posts in order. The carrier order is
- * electricity, natural gas, wood.
+ * electricity, natural gas, wood, heat from a network.
  */
 import { captureOwnData } from '../../core/own-data.js';
 import { ClimateZone } from '../../core/climate/types.js';
@@ -31,6 +31,8 @@ export const NATURAL_GAS_NONRENEWABLE_FACTOR = 1;
 /** ✅ Annexe II §5.2.2 Table11 (A-II 3110): « Bois | 1 | 0 » (CoefEP, CoefEPnr). */
 export const WOOD_PRIMARY_FACTOR = 1;
 export const WOOD_NONRENEWABLE_FACTOR = 0;
+/** ✅ Annexe III Table 333 (p. 1371): a heating network counts as 1, and as 1 − RatENR_rdch for Cep,nr, for the rooms and for hot water. */
+export const NETWORK_HEAT_PRIMARY_FACTOR = 1;
 
 /** ✅ Annexe III §13.3.3.1 Eq2493/Tables334–336; admitted MI category1 R172-4 III-IV. */
 const LOW_DH = 350;
@@ -120,8 +122,11 @@ export type ResidentialElectricCepLocalProduction =
   | { readonly kind: 'PHOTOVOLTAIC'; readonly annual: PhotovoltaicPeriod };
 
 /** Carriers a component can declare; electricity is always present (lighting, ventilation). */
-export type CepCarrier = 'ELECTRICITY' | 'NATURAL_GAS' | 'WOOD';
+export type CepCarrier = 'ELECTRICITY' | 'NATURAL_GAS' | 'WOOD' | 'NETWORK_HEAT';
 export type FuelCarrier = Exclude<CepCarrier, 'ELECTRICITY'>;
+/** The name of each carrier in the results, in the order of the sum. */
+export const FUELS = [['naturalGas', 'NATURAL_GAS'], ['wood', 'WOOD'], ['networkHeat', 'NETWORK_HEAT']] as const satisfies readonly (readonly [string, FuelCarrier])[];
+export type FuelKey = typeof FUELS[number][0];
 /** ✅ Annexe III §13.2.3: the Cep posts a non-electric carrier can book in the admitted MI scope. */
 export const FUEL_POSTS = ['heating', 'ecs'] as const;
 export type FuelPost = typeof FUEL_POSTS[number];
@@ -153,8 +158,7 @@ export interface CarrierFinal<TPosts> {
   readonly totalImported: number;
 }
 export interface CarrierFinalEnergy {
-  readonly byCarrier: { readonly electricity: CarrierFinal<ElectricPostValues>;
-    readonly naturalGas?: CarrierFinal<FuelPostValues>; readonly wood?: CarrierFinal<FuelPostValues> };
+  readonly byCarrier: { readonly electricity: CarrierFinal<ElectricPostValues> } & FuelFinals;
   readonly totalConsumed: number;
   readonly totalImported: number;
 }
@@ -168,6 +172,8 @@ export interface CarrierPrimaryEnergy<WoodFactor extends 0 | 1 = 0 | 1> {
     readonly electricity: PrimaryCarrier<2.3, ElectricPostValues>;
     readonly naturalGas?: PrimaryCarrier<1, FuelPostValues>;
     readonly wood?: PrimaryCarrier<WoodFactor, FuelPostValues>;
+    /** The factor of Cep,nr follows from the network itself. */
+    readonly networkHeat?: PrimaryCarrier<number, FuelPostValues>;
   };
   readonly total: number;
 }
@@ -187,6 +193,8 @@ export interface ResidentialCarrierCepInput {
   readonly naturalGas?: DeclaredFuel<'NATURAL_GAS'>;
   /** Present exactly when a component consumes wood. */
   readonly wood?: DeclaredFuel<'WOOD'>;
+  /** Present exactly when a component takes heat from a district heating network, with the renewable and recovered part of that heat (`RatENR_rdch`). */
+  readonly networkHeat?: DeclaredFuel<'NETWORK_HEAT'> & { readonly renewableShare: number };
   /** Groupe_is_climatisé: an installed component serves the group's cooling. */
   readonly groupCooled: boolean;
   /** An installed component owns a real hydraulic network whose pump books distributionAuxiliary. */
@@ -250,22 +258,19 @@ function carrierFinal<TPosts>(consumedByPost: TPosts, importedByPost: TPosts,
   finiteEnergy(totalImported, 'conversion.totalImported');
   return { consumedByPost, importedByPost, totalConsumed, totalImported };
 }
-interface FuelFinals {
-  readonly naturalGas?: CarrierFinal<FuelPostValues>;
-  readonly wood?: CarrierFinal<FuelPostValues>;
-}
+type FuelFinals = { readonly [fuel in FuelKey]?: CarrierFinal<FuelPostValues> };
 function combineFinal(electricity: CarrierFinal<ElectricPostValues>, fuels: FuelFinals): CarrierFinalEnergy {
   let totalConsumed = electricity.totalConsumed;
   let totalImported = electricity.totalImported;
-  for (const fuel of [fuels.naturalGas, fuels.wood]) {
+  for (const [key] of FUELS) {
+    const fuel = fuels[key];
     if (fuel === undefined) continue;
     totalConsumed = totalConsumed + fuel.totalConsumed;
     totalImported = totalImported + fuel.totalImported;
   }
   finiteEnergy(totalConsumed, 'conversion.totalConsumed');
   finiteEnergy(totalImported, 'conversion.totalImported');
-  return { byCarrier: { electricity, ...(fuels.naturalGas === undefined ? {} : { naturalGas: fuels.naturalGas }),
-    ...(fuels.wood === undefined ? {} : { wood: fuels.wood }) }, totalConsumed, totalImported };
+  return { byCarrier: { electricity, ...fuels }, totalConsumed, totalImported };
 }
 function primaryFuel<Factor extends number>(final: CarrierFinal<FuelPostValues> | undefined, posts: readonly FuelPost[] | undefined,
   factor: Factor): PrimaryCarrier<Factor, FuelPostValues> | undefined {
@@ -274,8 +279,8 @@ function primaryFuel<Factor extends number>(final: CarrierFinal<FuelPostValues> 
   for (const post of posts) byPost[post] = (final.importedByPost[post] as number) * factor;
   return { factor, byPost, total: sumFuel(byPost, posts) };
 }
-function primary<WoodFactor extends 0 | 1>(final: CarrierFinalEnergy, fuelPosts: { naturalGas?: readonly FuelPost[]; wood?: readonly FuelPost[] },
-  factors: { electricity: 2.3; naturalGas: 1; wood: WoodFactor }): CarrierPrimaryEnergy<WoodFactor> {
+function primary<WoodFactor extends 0 | 1>(final: CarrierFinalEnergy, fuelPosts: { readonly [fuel in FuelKey]?: readonly FuelPost[] },
+  factors: { electricity: 2.3; naturalGas: 1; wood: WoodFactor; networkHeat: number }): CarrierPrimaryEnergy<WoodFactor> {
   const electricityPosts = {} as ElectricPostValues;
   for (const post of ELECTRIC_POSTS) {
     electricityPosts[post] = final.byCarrier.electricity.importedByPost[post] * factors.electricity;
@@ -283,16 +288,17 @@ function primary<WoodFactor extends 0 | 1>(final: CarrierFinalEnergy, fuelPosts:
   }
   const electricity = { factor: factors.electricity, byPost: electricityPosts, total: sumElectric(electricityPosts) };
   const naturalGas = primaryFuel(final.byCarrier.naturalGas, fuelPosts.naturalGas, factors.naturalGas);
-  const wood = primaryFuel(final.byCarrier.wood, fuelPosts.wood, factors.wood);
+  const wood = primaryFuel(final.byCarrier.wood, fuelPosts.wood, factors.wood), networkHeat = primaryFuel(final.byCarrier.networkHeat, fuelPosts.networkHeat, factors.networkHeat);
   let total = electricity.total;
-  for (const fuel of [naturalGas, wood]) if (fuel !== undefined) total = total + fuel.total;
+  for (const fuel of [naturalGas, wood, networkHeat]) if (fuel !== undefined) total = total + fuel.total;
   finiteEnergy(total, 'conversion.primary.total');
-  return { byCarrier: { electricity, ...(naturalGas === undefined ? {} : { naturalGas }), ...(wood === undefined ? {} : { wood }) }, total };
+  return { byCarrier: { electricity, ...(naturalGas === undefined ? {} : { naturalGas }), ...(wood === undefined ? {} : { wood }), ...(networkHeat === undefined ? {} : { networkHeat }) }, total };
 }
 
+const LEDGERS: Readonly<Record<FuelCarrier, string>> = { NATURAL_GAS: 'gas', WOOD: 'wood', NETWORK_HEAT: 'networkHeat' };
 /** One non-electric ledger: exactly the declared posts, consumed equal to imported, totals reconciled. */
 function fuelFinal(fuel: DeclaredFuel<FuelCarrier>, carrier: FuelCarrier, denominator: number): CarrierFinal<FuelPostValues> {
-  const ledger = carrier === 'NATURAL_GAS' ? 'gas' : 'wood';
+  const ledger = LEDGERS[carrier];
   const posts: readonly FuelPost[] = fuel.posts;
   requireInput(Array.isArray(fuel.posts as unknown) && posts.length > 0 && new Set(posts).size === posts.length &&
     posts.every(post => (FUEL_POSTS as readonly string[]).includes(post)), ['installation.components'],
@@ -324,6 +330,13 @@ function fuelFinal(fuel: DeclaredFuel<FuelCarrier>, carrier: FuelCarrier, denomi
   return carrierFinal(consumed, imported, sumFuel(consumed, posts), sumFuel(imported, posts));
 }
 
+function requireNetwork({ consumedCarriers, networkHeat }: ResidentialCarrierCepInput): void {
+  requireInput(consumedCarriers.includes('NETWORK_HEAT') === (networkHeat !== undefined), ['physical.annual.networkHeat', 'installation.components'],
+    'An account of heat from a network exists exactly when an installed component takes it.');
+  const share = networkHeat?.renewableShare ?? 0;
+  requireInput(Number.isFinite(share) && share >= 0 && share <= 1, ['networkHeat.renewableShare'], 'Give the renewable part of the heat of the network, from 0 to 1.');
+}
+
 /** ✅ §5.2.2 Table11; §13.2.3.5; §13.3.3. One conversion whatever the installed combination. */
 export function convertResidentialCarrierCep(input: ResidentialCarrierCepInput): CarrierCepConversion {
   // Read only own data fields from carrier ledgers. Reference surface
@@ -333,7 +346,7 @@ export function convertResidentialCarrierCep(input: ResidentialCarrierCepInput):
       requireInput(Object.hasOwn(descriptor, 'value'), [key], `Carrier conversion ${key} contains an accessor operand.`);
       return [key, descriptor.value];
     })) } as unknown as ResidentialCarrierCepInput;
-    for (const key of ['annualElectricity', 'naturalGas', 'wood', 'localElectricityProduction'] as const) {
+    for (const key of ['annualElectricity', 'naturalGas', 'wood', 'networkHeat', 'localElectricityProduction'] as const) {
       const descriptor = Object.getOwnPropertyDescriptor(input, key);
       requireInput(descriptor !== undefined || !(key in input), [key], `Carrier conversion ${key} must be own data.`);
       if (descriptor?.value === undefined) continue;
@@ -343,7 +356,7 @@ export function convertResidentialCarrierCep(input: ResidentialCarrierCepInput):
     input = captured;
   }
   requireInput(input !== undefined && input !== null && Array.isArray(input.consumedCarriers) &&
-    input.consumedCarriers.every(carrier => carrier === 'ELECTRICITY' || carrier === 'NATURAL_GAS' || carrier === 'WOOD'),
+    input.consumedCarriers.every(carrier => carrier === 'ELECTRICITY' || Object.hasOwn(LEDGERS, carrier)),
   ['installation.components'], 'Every installed component must declare its consumed carriers.');
   requireInput(typeof input.groupCooled === 'boolean', ['groupCooled'], 'Declare whether the group is cooled explicitly.');
   requireInput(typeof input.hydraulicDistribution === 'boolean', ['hydraulicDistribution'],
@@ -353,6 +366,7 @@ export function convertResidentialCarrierCep(input: ResidentialCarrierCepInput):
     'A natural-gas ledger exists exactly when an installed component consumes natural gas.');
   requireInput(input.consumedCarriers.includes('WOOD') === (input.wood !== undefined),
     ['physical.annual.wood', 'installation.components'], 'A wood ledger exists exactly when an installed component consumes wood.');
+  requireNetwork(input);
   const production = input.localElectricityProduction;
   requireInput(production?.kind === 'NONE' || production?.kind === 'PHOTOVOLTAIC',
     ['installedUses.localElectricityProduction'], 'Declare absent local production or the executed building photovoltaic balance.');
@@ -426,6 +440,7 @@ export function convertResidentialCarrierCep(input: ResidentialCarrierCepInput):
   const fuels: FuelFinals = {
     ...(input.naturalGas === undefined ? {} : { naturalGas: fuelFinal(input.naturalGas, 'NATURAL_GAS', denominator) }),
     ...(input.wood === undefined ? {} : { wood: fuelFinal(input.wood, 'WOOD', denominator) }),
+    ...(input.networkHeat === undefined ? {} : { networkHeat: fuelFinal(input.networkHeat, 'NETWORK_HEAT', denominator) }),
   };
   const electricity = carrierFinal(electricConsumed, electricImported, sumElectric(electricConsumed), sumElectric(electricImported));
   const physicalFinal = combineFinal(electricity, fuels);
@@ -442,11 +457,11 @@ export function convertResidentialCarrierCep(input: ResidentialCarrierCepInput):
   const regulatoryImported = { ...electricImported, cooling: electricImported.cooling + coolingForfait.finalKwhPerM2 };
   const regulatoryFinal = combineFinal(carrierFinal(regulatoryConsumed, regulatoryImported,
     sumElectric(regulatoryConsumed), sumElectric(regulatoryImported)), fuels);
-  const fuelPosts = { naturalGas: input.naturalGas?.posts, wood: input.wood?.posts };
+  const fuelPosts = { naturalGas: input.naturalGas?.posts, wood: input.wood?.posts, networkHeat: input.networkHeat?.posts };
   return { referenceSurface: surface, physicalFinal, coolingForfait, regulatoryFinal,
     primary: {
-      cep: primary(regulatoryFinal, fuelPosts, { electricity: ELECTRIC_PRIMARY_FACTOR, naturalGas: NATURAL_GAS_PRIMARY_FACTOR, wood: WOOD_PRIMARY_FACTOR }),
+      cep: primary(regulatoryFinal, fuelPosts, { electricity: ELECTRIC_PRIMARY_FACTOR, naturalGas: NATURAL_GAS_PRIMARY_FACTOR, wood: WOOD_PRIMARY_FACTOR, networkHeat: NETWORK_HEAT_PRIMARY_FACTOR }),
       cepNr: primary(regulatoryFinal, fuelPosts,
-        { electricity: ELECTRIC_NONRENEWABLE_FACTOR, naturalGas: NATURAL_GAS_NONRENEWABLE_FACTOR, wood: WOOD_NONRENEWABLE_FACTOR }) },
+        { electricity: ELECTRIC_NONRENEWABLE_FACTOR, naturalGas: NATURAL_GAS_NONRENEWABLE_FACTOR, wood: WOOD_NONRENEWABLE_FACTOR, networkHeat: 1 - (input.networkHeat?.renewableShare ?? 0) }) },
     ...(photovoltaic === undefined ? {} : { photovoltaic }) };
 }

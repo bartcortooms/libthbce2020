@@ -7,9 +7,17 @@ import type { XmlNode } from './rsee-xml.js'
 /** What a home has of its own although the equipment is the same: the numbers of its records and its part of the floor. */
 const own = new Set(['Index', 'Name', 'Description', 'Rat_s_ch', 'Rat_s_fr', 'Rat_em_e'])
 
-const written = (node: XmlNode, besides?: string): string => node.children.length
-  ? '<' + node.name + '>' + node.children.filter(({ name }) => !own.has(name) && name !== besides).map(item => written(item, besides)).join('')
-  : '<' + node.name + '>' + node.text.trim()
+/** The airflow of a fan in an emitter, where that fan takes no power: there is none, and the number means nothing. */
+const ofNoFan = ({ children }: XmlNode) => {
+  const powers = children.filter(({ name }) => /^P_VCV_/i.test(name))
+  return powers.length > 0 && powers.every(({ text }) => Number(text) === 0) ? /^Q_v_recirc_/i : undefined
+}
+
+function written(node: XmlNode, besides?: string): string {
+  if (!node.children.length) return '<' + node.name + '>' + node.text.trim()
+  const idle = ofNoFan(node)
+  return '<' + node.name + '>' + node.children.filter(({ name }) => !own.has(name) && name !== besides && !idle?.test(name)).map(item => written(item, besides)).join('')
+}
 
 /** Whether the records say the same of every home. `besides` names a link that the caller follows itself. */
 export const alike = (records: readonly XmlNode[], besides?: string) => records.every(record => written(record, besides) === written(records[0]!, besides))

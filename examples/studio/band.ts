@@ -40,7 +40,7 @@ export function reading(fig: Figure, layer: string, run: Run): Reading {
   if (layer.startsWith('use.')) {
     const use = layer.slice(4) as Use,
       ramp = towards(('use-' + use) as Colour),
-      parts = (['grid.', 'gas.', 'wood.'] as const)
+      parts = (['grid.', 'gas.', 'wood.', 'network.'] as const)
         .map(carrier => energy?.[(carrier + use) as `${Carrier}.${Use}`])
         .filter(Boolean) as Series[]
     return {
@@ -203,7 +203,9 @@ export function layersOf(fig: Figure, run: Run): [key: string, name: string][] {
     ...(fig === 'cep'
       ? uses
           .filter(use =>
-            ['grid.', 'gas.', 'wood.'].some(carrier => curves.energy![(carrier + use) as `${Carrier}.${Use}`])
+            ['grid.', 'gas.', 'wood.', 'network.'].some(
+              carrier => curves.energy![(carrier + use) as `${Carrier}.${Use}`]
+            )
           )
           .map((use): [string, string] => ['use.' + use, useNames(run.house)[use]])
       : []),

@@ -43,9 +43,8 @@ function requireRadiatorCircuit(hydraulic: HydronicRadiatorHydraulicCircuit): vo
     meanIndoorAirC: celsius(19), outdoorAirC: celsius(0), unheatedBufferFactor: 1, relaunch: false });
 }
 
-/** §8.7 Eq900 / §8.17 Eq983: the mean water temperature at the design point, not a guessed boiler rating. */
-export function prepareGasRadiatorHeating(input: GasRadiatorHeatingInstallation, groupId: string) {
-  const installation = captureGasRadiatorHeatingInstallation(input);
+/** The radiators with their circuit and temperature law, behind the generator of this group: a boiler, or the substation of a heat network. */
+export function requireRadiatorsOf(installation: Omit<GasRadiatorHeatingInstallation, 'generator'> & { readonly generator: { readonly groupId: string; readonly generationId: string } }, groupId: string): void {
   const { generator, emitter, hydraulic, generationControl } = installation;
   if (Object.keys(installation).some(key => !['generator', 'emitter', 'hydraulic', 'generationControl',
     'unheatedBufferFactor', 'source', 'basis'].includes(key)) || !installation.source?.trim() ||
@@ -60,6 +59,12 @@ export function prepareGasRadiatorHeating(input: GasRadiatorHeatingInstallation,
   requireRadiatorCircuit(hydraulic);
   if (generationControl.generatorMaximumC !== 100 || (generationControl.kind === 'CONSTANT' &&
       (generationControl.constantWaterC < 30 || generationControl.constantWaterC > 100))) throw new Error('Condensing boiler active design must obey source 30–100°C limits.');
+}
+
+/** §8.7 Eq900 / §8.17 Eq983: the mean water temperature at the design point, not a guessed boiler rating. */
+export function prepareGasRadiatorHeating(input: GasRadiatorHeatingInstallation, groupId: string) {
+  const installation = captureGasRadiatorHeatingInstallation(input), { generator } = installation;
+  requireRadiatorsOf(installation, groupId);
   return Object.freeze({ installation, boiler: prepareNaturalGasCondensingBoiler(generator) });
 }
 

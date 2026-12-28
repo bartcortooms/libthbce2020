@@ -76,7 +76,7 @@ The 1.8 °C is the default for a product without a certified value. A certified 
 
 ## Where did the electricity go?
 
-Read `electricityWh` for consumption and `importedWh` for grid purchases by use. Both include heating, cooling, hot water, lighting, ventilation auxiliaries, distribution auxiliaries and occupant mobility. Without solar production, grid purchases equal consumption. A gas or wood installation also reports `gasWh` or `woodWh` for the uses it serves. An electric pump can still run when the boiler burns gas.
+Read `electricityWh` for consumption and `importedWh` for grid purchases by use. Both include heating, cooling, hot water, lighting, ventilation auxiliaries, distribution auxiliaries and occupant mobility. Without solar production, grid purchases equal consumption. A gas or wood installation also reports `gasWh` or `woodWh`, and a heat network `networkHeatWh`, for the uses it serves. An electric pump can still run when the boiler burns gas.
 
 Try a sunny hour in `electric-pv`. The [hourly allocation](../src/method/simulation/photovoltaic-self-consumption.ts) in Annexe III Eqs. 2519, 2527, 2529 and 2535 includes household appliances when sharing production. They stay outside the regulated electricity totals.
 
