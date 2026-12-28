@@ -194,7 +194,7 @@ const inventory: ReadonlyMap<string, Unused> = new Map<string, Unused>([
     Groupe/Is_Reseau_Fr Groupe/Type_Pgrm_Ch Groupe/Type_Pgrm_Fr`),
   ...unused('RUN_OPTIONS', 'Simu/Mode Simu/Write_Csv'),
   ...unused('BBIO_CEILING', 'Simu/Date_depot_PC Groupe/S_combles'),
-  ...unused('NOT_AN_OPERAND', `Simu/Zone_Ete_Int_Lit Zone/Nocc Groupe/SU Groupe/Def_Httf Groupe/Delta_trav_surv Groupe/Exp_BR_Groupe Groupe/Qv_inocc_BBIO
+  ...unused('NOT_AN_OPERAND', `Simu/Zone_Ete_Int_Lit Zone/Nocc Groupe/SU Groupe/Delta_trav_surv Groupe/Exp_BR_Groupe Groupe/Qv_inocc_BBIO
     Baie/Type_Ouvrant`),
   ...unused('LONG_INERTIA', `Inertie/Type_Inertie_Sequentielle Inertie/Type_Inertie_Annuelle Inertie/Ams_surf Inertie/Cms_surf Inertie/Ama_surf Inertie/Cma_surf`),
   ...unused('UNUSED_VALUES', `Inertie/Amq_surf Inertie/Cmq_surf Paroi_Opaque/T_Simul_Deb_V Paroi_Opaque/T_Simul_Fin_V Paroi_Opaque/Sfc_Vk Paroi_Opaque/Sfe_Vk

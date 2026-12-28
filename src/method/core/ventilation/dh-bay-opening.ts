@@ -13,6 +13,7 @@ import { resolveBayOpeningNoiseExposure } from './bay-noise-exposure.js';
 import { computeSors, computeSurventilationFlow, THETA_EI_SEUIL_BAS_C } from './bay-opening.js';
 import { validateProtectedPmAirPassageDeclaration, parseProtectedPmAirPassageClass, requireRprotFraction } from './pm-air-passage.js';
 import { resolveOpeningStackHeight } from './opening-stack-height.js';
+import { bufferWindowsOf, type OpeningHypotheses } from './opening-hypotheses.js';
 import { resolveSurventilationTraversant } from './surventilation-traversance.js';
 import { createDhBayOpeningInitialState, computeDhBayOpeningControl, computeThCBayOpeningControl,
   type DhBayOpeningState, type DhBayOpeningControlResult, type DhBayOpeningProtection, type WindowHypotheses } from './dh-bay-opening-control.js';
@@ -86,7 +87,8 @@ export interface DhBayOpeningGroup {
 }
 interface PreparedBay {
   readonly bayId: string;
-  readonly bay: Window;
+  /** Absent for a window to an unheated space, which has no protection here. */
+  readonly bay?: Window;
   readonly protection: 'NONE' | { readonly kind: 'MANUAL_PM1'; readonly pmClass: ProtectedPmAirPassageClass };
   readonly maximumOpeningArea: SquareMeters;
   readonly azimuthDeg: number;
@@ -103,13 +105,13 @@ function physicalCelsius(temperature: Kelvin, context: string) {
  * operation label/fraction does not establish manual management; only the
  * explicit owned declaration does. Fixed manual shutters may coexist.
  */
-export function prepareDhBayOpenings(building: Building, declaration: DhBayOpeningsDeclaration, hypotheses?: WindowHypotheses): DhBayOpeningGroup | undefined {
-  return prepareResidentialBayOpenings(building, declaration, SimulationMode.TH_D, undefined, false, hypotheses);
+export function prepareDhBayOpenings(building: Building, declaration: DhBayOpeningsDeclaration, hypotheses?: WindowHypotheses & OpeningHypotheses): DhBayOpeningGroup | undefined {
+  return prepareResidentialBayOpenings(building, declaration, SimulationMode.TH_D, undefined, false, hypotheses, hypotheses);
 }
 
 /** REQ-060: physical/controller predecessor is caller-owned, never a selected start ratio. */
 export function prepareThCBayOpenings(building: Building, declaration: DhBayOpeningsDeclaration,
-  previous: { readonly endHour: number; readonly states: readonly DhBayOpeningState[] }) {
+  previous: { readonly endHour: number; readonly states: readonly DhBayOpeningState[] }, openings?: OpeningHypotheses) {
   if (declaration !== 'NONE' && 'initialTemperatureOnlyRatios' in declaration) {
     throw new Error('Th-C bay memory belongs only to the explicit checkpoint, not a second initial-ratio declaration.');
   }
@@ -117,7 +119,7 @@ export function prepareThCBayOpenings(building: Building, declaration: DhBayOpen
   if (building.zones.length !== 1 || typeof actualCooled !== 'boolean') {
     throw new Error('Th-C bay openings require one actual zone with explicit Boolean isCooled.');
   }
-  const prepared = prepareResidentialBayOpenings(building, declaration, SimulationMode.TH_C, previous, actualCooled);
+  const prepared = prepareResidentialBayOpenings(building, declaration, SimulationMode.TH_C, previous, actualCooled, undefined, openings);
   return prepared === undefined ? undefined : { protectedBays: prepared.protectedBays,
     advance: (input: ThCBayOpeningHourInput) => prepared.advance(input) };
 }
@@ -132,16 +134,20 @@ function requireThCEffectiveCoolingAuthorization(input: ResidentialOpeningHour, 
   }
   return input.effectiveCoolingAuthorized;
 }
-function prepareResidentialBayOpenings(building: Building, declaration: DhBayOpeningsDeclaration,
+/** A group whose only windows that open give on an unheated space has a declaration without bays. */
+const noOwnBays = (groupId: string): Exclude<DhBayOpeningsDeclaration, 'NONE'> => ({ kind: 'MANUAL_UNPROTECTED', groupId, bayIds: [], hygienicWindowAeration: 'NONE' });
+
+function prepareResidentialBayOpenings(building: Building, authored: DhBayOpeningsDeclaration,
   mode: SimulationMode.TH_C | SimulationMode.TH_D,
   previous: { readonly endHour: number; readonly states: readonly DhBayOpeningState[] } | undefined,
-  actualCooled: boolean, hypotheses?: WindowHypotheses) {
+  actualCooled: boolean, hypotheses?: WindowHypotheses, openings?: OpeningHypotheses) {
   if (building.zones.length !== 1 ||
       (building.zones[0].usage !== UsageType.SINGLE_FAMILY_HOUSE && building.zones[0].usage !== UsageType.COLLECTIVE_HOUSING) ||
       building.zones[0].groups.length !== 1) throw new Error('DH bay openings require one identified residential group.');
   const zone = building.zones[0];
   const group = zone.groups[0];
-  const groupId = group.id;
+  const groupId = group.id, bufferWindows = bufferWindowsOf(group, openings);
+  const declaration = authored === 'NONE' && bufferWindows.length ? noOwnBays(groupId) : authored;
   const ids = new Set<string>();
   const objects = new Set();
   const positiveBays = building.envelope.windows.filter(bay => {
@@ -155,13 +161,13 @@ function prepareResidentialBayOpenings(building: Building, declaration: DhBayOpe
     if (bay.type === 'door') return false; // §5.13.1: access doors never contribute.
     return requireBayOpeningFraction(bay.aouvMaxFraction, `DH bay '${bay.id}'`) > 0;
   });
+  if (authored === 'NONE' && positiveBays.length !== 0) throw new Error('DH bayOpenings NONE requires explicitly fixed bays.');
   if (declaration === 'NONE') {
-    if (positiveBays.length !== 0) throw new Error('DH bayOpenings NONE requires explicitly fixed bays.');
     if (mode === SimulationMode.TH_C && (!previous || previous.states.length !== 0)) throw new Error('Fixed Th-C bays require an explicit empty opening checkpoint.');
     return undefined;
   }
   if (!declaration || (declaration.kind !== 'MANUAL_UNPROTECTED' && declaration.kind !== 'MANUAL_WITH_PM1') || declaration.groupId !== groupId ||
-      declaration.hygienicWindowAeration !== 'NONE' || !Array.isArray(declaration.bayIds) || declaration.bayIds.length === 0) {
+      declaration.hygienicWindowAeration !== 'NONE' || !Array.isArray(declaration.bayIds) || (declaration.bayIds.length === 0 && !bufferWindows.length)) {
     throw new Error('DH bay openings require an owned manual declaration and explicit hygienicWindowAeration NONE.');
   }
   const selected = new Set(declaration.bayIds);
@@ -218,20 +224,29 @@ function prepareResidentialBayOpenings(building: Building, declaration: DhBayOpe
       azimuthDeg: bay.orientation === Orientation.HORIZONTAL ? 0 : orientationToRepositoryAzimuth(bay.orientation),
       tiltDeg: bay.inclination, noiseZone });
   });
-  const protectedBays = Object.freeze(bays.filter(bay => bay.protection !== 'NONE').map(bay => bay.bay));
+  const protectedBays = Object.freeze(bays.flatMap(({ protection, bay }) => protection !== 'NONE' && bay ? [bay] : []));
+  for (const { id, area, aouvMaxFraction, orientation, inclination, noiseZone } of bufferWindows) {
+    if (ids.has(id)) throw new Error(`DH opening bay '${id}' is a window of the envelope and one to an unheated space.`);
+    bays.push(Object.freeze({ bayId: id, protection: 'NONE' as const, maximumOpeningArea: squareMeters(area * aouvMaxFraction),
+      azimuthDeg: orientation === Orientation.HORIZONTAL ? 0 : orientationToRepositoryAzimuth(orientation), tiltDeg: inclination, noiseZone }));
+  }
   if (declaration.kind === 'MANUAL_WITH_PM1' && protectedBays.length === 0) {
     throw new Error('DH MANUAL_WITH_PM1 requires at least one protected openable bay.');
   }
-  const httf = resolveOpeningStackHeight(zone.usage, group);
+  const httf = resolveOpeningStackHeight(zone.usage, group, openings);
   const traversant = resolveSurventilationTraversant(zone.usage, group);
   let states = Object.freeze(bays.map(bay => createDhBayOpeningInitialState({ groupId, bayId: bay.bayId,
-    initialTemperatureOnlyRatio: authoredRatios.get(bay.bayId) })));
+    // A window to an unheated space starts shut where the others have a start.
+    initialTemperatureOnlyRatio: authoredRatios.get(bay.bayId) ?? (bay.bay || declaration.initialTemperatureOnlyRatios === undefined ? undefined : 0) })));
   if (mode === SimulationMode.TH_C) {
     if (!previous || !Number.isSafeInteger(previous.endHour) || previous.endHour < 0 || previous.endHour >= HOURS_PER_YEAR ||
-        !Array.isArray(previous.states) || previous.states.length !== bays.length) {
+        !Array.isArray(previous.states)) {
       throw new Error('Th-C opening requires complete explicit predecessor states.');
     }
-    const checkpoint = previous;
+    // The declared start of the year has the windows of the envelope. The others start shut.
+    const checkpoint = previous.endHour > 0 ? previous : { ...previous, states: [...previous.states,
+      ...bufferWindows.filter(({ id }) => !previous.states.some(state => state.bayId === id)).map(({ id }) => ({ groupId, bayId: id, endHour: 0, interval: { lower: 0, upper: 0 } }))] };
+    if (checkpoint.states.length !== bays.length) throw new Error('Th-C opening requires complete explicit predecessor states.');
     states = Object.freeze(bays.map(bay => {
       const matches = checkpoint.states.filter(state => state.bayId === bay.bayId);
       const entry = matches[0];
@@ -310,7 +325,7 @@ function prepareResidentialBayOpenings(building: Building, declaration: DhBayOpe
       const controls = bays.map((bay, index) => {
         let protection: DhBayOpeningProtection = 'NONE';
         if (bay.protection !== 'NONE') {
-          const rprot = closures.get(bay.bay);
+          const rprot = bay.bay && closures.get(bay.bay);
           if (rprot === undefined) throw new Error(`DH opening bay '${bay.bayId}' has no PM1 closure.`);
           protection = { kind: 'MANUAL_PM1', groupId, bayId: bay.bayId, endHour: input.endHour,
             rprot, pmClass: bay.protection.pmClass };

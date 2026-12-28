@@ -18,6 +18,7 @@ import type { ZoneAirflowInput } from '../core/ventilation/zone-airflow.js';
 import { airOfHour, exchangeWithGroups } from './shared-zone-dh.js';
 import { prepareThCCeilingFans, type ThCCeilingFanState } from './thc-ceiling-fans.js';
 import { validateExteriorAirInlets, type ExteriorAirInletsDeclaration } from '../core/ventilation/exterior-inlet.js';
+import { openingHypotheses } from '../core/ventilation/opening-hypotheses.js';
 import { prepareThCBayOpenings, type DhBayOpeningsDeclaration } from '../core/ventilation/dh-bay-opening.js';
 import type { DhBayOpeningState } from '../core/ventilation/dh-bay-opening-control.js';
 import { VENTILATION_CONSTANTS } from '../core/ventilation/types.js';
@@ -421,7 +422,8 @@ export function prepareResidentialSharedThCSequence(input: ResidentialSharedThCC
     zone.dwellingInfo.averageDwellingArea, zone.dwellingInfo.numberOfDwellings, zone.groups.length);
   const schedule = new ResidentialSchedule();
   // It keeps the opening of every bay from hour to hour, as the state does.
-  const openingGroup = prepareThCBayOpenings(building, input.bayOpenings, { endHour: state.endHour, states: state.openingStates });
+  const openingGroup = prepareThCBayOpenings(building, input.bayOpenings, { endHour: state.endHour, states: state.openingStates },
+    openingHypotheses(id => usesEnergyRule(input.comparisonProfile, id)));
   return {
     chargeExchanger: prepared.chargeExchanger, temperatureConvention: prepared.temperatureConvention,
     heatedPipeLengthProvenance: prepared.heatedPipeLengthProvenance,

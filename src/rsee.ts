@@ -10,7 +10,9 @@
 import { inclinedBayU } from './method/core/building/inclined-bay-u.js'
 import { assumedVenetianLimits, carryVenetian, venetianControl, venetianLimits, workedByHand } from './rsee-venetian.js'
 import { createStandardCollectiveDwellingInfo } from './method/core/internal-gains/collective-scenario.js'
-import { squareMeters } from './method/utils/units.js'
+import { meters, squareMeters } from './method/utils/units.js'
+import type { WindowToUnheatedSpace } from './method/core/ventilation/opening-hypotheses.js'
+import type { OpeningStackHeightInput } from './method/core/ventilation/opening-stack-height.js'
 import { climateZoneFor, type BioclimaticDeclaration } from './house.js'
 import { residentialEdition, uses2026Envelope } from './method/core/regulatory/residential-edition.js'
 import { Ledger, Notes, verdict, type RseeCoverage, type RseeNote, type RseeUnrecognised, type RseeVerdict } from './rsee-account.js'
@@ -625,7 +627,10 @@ function importZones(nodes: readonly XmlNode[], context: ZoneContext) {
   const zones = nodes.map((node, i) => {
     const own = { ...context, id: i === 0 ? id : id + '-' + (i + 1) }, groups = groupsOf(ledger, node)
     const zone = importZone(node, groups, own, several ? 'Zone ' + (i + 1) : '')
-    groups.forEach((group, g) => importSurfaces(group, zone.groupIds[g]!, groups.length > 1 ? { ...own, id: zone.groupIds[g]! } : own))
+    groups.forEach((group, g) => {
+      const windowsToUnheatedSpaces = importSurfaces(group, zone.groupIds[g]!, groups.length > 1 ? { ...own, id: zone.groupIds[g]! } : own)
+      if (windowsToUnheatedSpaces.length) Object.assign(zone.zone.groups[g]!, { windowsToUnheatedSpaces })
+    })
     return zone
   })
   if (several && zones[0]!.crossing === zones[1]!.crossing) {
@@ -646,6 +651,18 @@ function airtightnessOf(group: XmlNode, { ledger, mapped }: ZoneContext, label: 
   return entered * 1.2
 }
 
+/**
+ * The height of the open windows of a group (AMB-238). It is 1.5 m, except above 4 m in a house or in tall rooms (Annexe III §5.13.3.2.3, p. 266).
+ * A file has no field for tall rooms: `Def_Httf` 0 says that the height was entered as an exception.
+ */
+function openingHeightOf(group: XmlNode, { ledger, flats }: ZoneContext): { height: OpeningStackHeightInput, said: string } {
+  const written = numberOf(ledger, group, 'Httf', 'Groupe'), exception = choiceOf(ledger, group, 'Def_Httf', [0, 1]) === 0
+  if (!(written >= 0 && written <= 15)) refuse('UNSUPPORTED_ELEMENT', 'Groupe/Httf is ' + written + ' m. The height of the open windows goes from 0 to 15 m (Annexe III §5.13.3.2.3, p. 257).')
+  if (written > 4 && (!flats || exception)) return { height: { kind: 'OFFICIAL_INPUT_FILE', enteredHttf: meters(written) }, said: written + ' m' }
+  // The published calculation does not use the height of the file. The one closest to official results does, in a house.
+  return { height: { kind: 'GENERAL', ...(flats || written === 1.5 ? {} : { heightInFile: meters(written) }) }, said: '1.5 m' + (written === 1.5 ? '' : ' (the file has ' + written + ' m, which counts only above 4 m in a house or in tall rooms, Annexe III p. 266)') }
+}
+
 /** One thermal group of a zone, without its surfaces. `label` starts what the report says of it. */
 function importGroup(group: XmlNode, groupId: string, zoneId: string, context: ZoneContext, { label, several, zoneHeight, homes }: { label: string, several: boolean, zoneHeight: number, homes: boolean }) {
   const { ledger, mapped, flats, origin, id } = context, G = 'Groupe'
@@ -659,12 +676,11 @@ function importGroup(group: XmlNode, groupId: string, zoneId: string, context: Z
   }
   const q4 = airtightnessOf(group, context, label)
   const hygieneFlow = number(group, 'Qv_occ_BBIO', G)
-  const httf = number(group, 'Httf', G)
-  if (!(httf >= 0 && httf <= 15)) refuse('UNSUPPORTED_ELEMENT', 'Groupe/Httf is ' + httf + ' m. The height of the open windows goes from 0 to 15 m (Annexe III §5.13.3.2.3, p. 257).')
+  const opening = openingHeightOf(group, context)
   const airing = flats ? airingOf(ledger, group) : undefined
   mapped.append('GROUP', label + 'Habitable area ' + shab + ' m², volume ' + volume + ' m³, daily inertia ' +
     (inertiaClass === 0 ? 'entered as Amq/Cmq' : 'class ' + inertiaClass) + ', airtightness Q4Pa-surf ' + Number(q4.toFixed(4)) +
-    ' m³/(h·m²), conventional hygiene airflow ' + hygieneFlow + ' m³/h, opening height ' + httf + ' m, zone height ' + zoneHeight + ' m.')
+    ' m³/(h·m²), conventional hygiene airflow ' + hygieneFlow + ' m³/h, opening height ' + opening.said + ', zone height ' + zoneHeight + ' m.')
   // With one group, its area is that of the building.
   const reference = label ? { regulatoryReferenceSurface: { value: shab, basis: 'SHAB', provenance: { source: origin, sourceField: 'Groupe/SHAB' } } } : {}
   // A group alone has no Hall to be.
@@ -676,7 +692,7 @@ function importGroup(group: XmlNode, groupId: string, zoneId: string, context: Z
       // The conventional dwelling setpoints of Th-B, as the compact declarations author them.
       heatingSetpoint: 19, coolingSetpoint: 26, ...(airing === undefined ? {} : { surventilationTraversant: airing }),
       ...(inertiaClass === 0 ? { customInertia: { Amq_surf: number(inertia!, 'Amq_surf', 'Inertie'), Cmq_surf: number(inertia!, 'Cmq_surf', 'Inertie') } } : {}),
-      openingStackHeight: { kind: 'OFFICIAL_INPUT_FILE', enteredHttf: httf },
+      openingStackHeight: opening.height,
       // The Hall has its conventional ventilation in the declaration of the shared air.
       ...(isHall ? {} : { residentialBbioVentilationSystems: [{ systemId: (several ? groupId : id) + '-conventional', groupId, hygieneFlow }] })
     } }
@@ -864,6 +880,13 @@ function importSurfaces(group: XmlNode, groupId: string, { ledger, mapped, appro
     } else venetianBays++
     return { pmType: 'store_venitien', ...carried.management, ...common, pmStoreIsExterior: exterior, uValueWithPM: uValueWithPM(), ...carried.slats }
   }
+  const toUnheated: WindowToUnheatedSpace[] = []
+  /** What our hypothesis WINDOWS_TO_UNHEATED_SPACES needs of a bay that opens towards an unheated space. */
+  const windowToBuffer = (item: XmlNode, place: Pick<WindowToUnheatedSpace, 'id' | 'area' | 'orientation' | 'inclination'>): WindowToUnheatedSpace | undefined => {
+    const share = choice(item, 'Baie_ouvrable', [0, 1]) === 1 ? openShareOf(ledger, new Notes(), item) ?? optional(item, 'Rouv_Max') : undefined
+    const noise = choice(item, 'Exp_BR', [1, 2, 3])
+    return share !== undefined && share > 0 && share <= 1 && noise !== undefined ? { ...place, aouvMaxFraction: share, noiseZone: ('BR' + noise) as WindowToUnheatedSpace['noiseZone'] } : undefined
+  }
   bays.forEach((item, i) => {
     const where = 'Baie[' + (i + 1) + ']'
     const read = (name: string) => number(item, name, where)
@@ -873,6 +896,8 @@ function importSurfaces(group: XmlNode, groupId: string, { ledger, mapped, appro
     const buffer = bufferOf(item, where)
     if (buffer) {
       approximated.add('BUFFER_BAY', 'Bays facing an unheated space: carried as a loss surface U × A × b without sun, daylight, shutter or opening.', 1)
+      const opens = windowToBuffer(item, { id: id + '-bay-' + (i + 1), area, orientation: orientation(alpha) as WindowToUnheatedSpace['orientation'], inclination: beta })
+      if (opens) toUnheated.push(opens)
       // Everything else this bay holds is left out by that line.
       ledger.cover(item)
       envelope.walls.push({ id: id + '-bay-' + (i + 1), name: 'Bay ' + (i + 1) + ' to an unheated space', groupId, area, uValue: uBare,
@@ -1008,4 +1033,5 @@ function importSurfaces(group: XmlNode, groupId: string, { ledger, mapped, appro
     }
   })
   mapped.add('BRIDGES', 'Linear thermal bridges with their length, ψ, solar factors and, when given, orientation and tilt.', bridges.length)
+  return toUnheated
 }

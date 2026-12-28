@@ -33,6 +33,7 @@ export function meanHome<T extends ResidentialBuildingDeclaration>(building: T):
   for (const group of zone.groups) {
     divide(group, count, 'area', 'volume');
     divide(group.regulatoryReferenceSurface, count, 'value');
+    for (const window of group.windowsToUnheatedSpaces ?? []) divide(window as { area: number }, count, 'area');
     for (const system of group.residentialBbioVentilationSystems ?? []) divide(system as { hygieneFlow: number }, count, 'hygieneFlow');
   }
   for (const surface of [...envelope.walls, ...envelope.roofs, ...envelope.floors, ...envelope.windows, ...envelope.vrBoxes ?? []]) divide(surface, count, 'area');

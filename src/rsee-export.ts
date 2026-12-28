@@ -145,8 +145,9 @@ export function exportRsee(declaration: BioclimaticDeclaration): RseeExport {
 
   // Annexe III §5.13.3.2.3: 1.5 m in the general case.
   const stack = group.child('openingStackHeight')
-  const openingHeight = stack.one('kind', 'GENERAL', 'OFFICIAL_INPUT_FILE') === 'GENERAL' ? 1.5 : stack.number('enteredHttf')
+  const openingHeight = stack.one('kind', 'GENERAL', 'OFFICIAL_INPUT_FILE') === 'GENERAL' ? stack.optional('heightInFile') === undefined ? 1.5 : stack.number('heightInFile') : stack.number('enteredHttf')
   stack.done()
+  const toUnheated = group.optional('windowsToUnheatedSpaces') !== undefined
   const ventilation = group.list('residentialBbioVentilationSystems')
   if (ventilation.length !== 1) throw group.fault('residentialBbioVentilationSystems', 'one conventional hygiene airflow is written.')
   const air = new Reader(ventilation[0], group.path + '.residentialBbioVentilationSystems[0]')
@@ -406,6 +407,7 @@ export function exportRsee(declaration: BioclimaticDeclaration): RseeExport {
   omitted.push({ code: 'ADMINISTRATION', effect: 'none', message: 'Parties, address, permit date and life-cycle analysis. This file is not a regulatory filing.' })
   omitted.push({ code: 'COORDINATES', effect: 'none', message: 'Latitude and longitude, for which the file has no field. They place the sun of a teaching climate only.' })
   omitted.push({ code: 'INITIAL_STATE', effect: 'direction-unknown', message: 'The starting state of the year, for which the file has no field.' })
+  if (toUnheated) omitted.push({ code: 'BUFFER_WINDOWS', effect: 'none', message: 'That a window towards an unheated space opens. It is written as a wall with the same loss. The published Bbio does not use it, the one closest to official results does.' })
   omitted.push({ code: 'SHAPE', effect: 'none', message: 'Names, plan and positions. The file is an inventory of surfaces and cannot be drawn.' })
 
   const spaces = [...buffers].map(([b, Index]) => `<Espace_Tampon_Non_Solarise>${leaves({ Index, b_et_ns: b })}</Espace_Tampon_Non_Solarise>`)

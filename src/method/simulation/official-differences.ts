@@ -229,6 +229,28 @@ export const officialDifferences = {
     evidence: 'Most studies come closer. One block of flats moves away.',
     effect: 'With the rule before'
   },
+  HOUSE_HEIGHT_AS_ENTERED: {
+    subject: 'Opening height of a house, 4 m or less',
+    status: 'OWN_HYPOTHESIS',
+    changes: 'A house keeps the opening height of its study file, also at 4 m or less.',
+    published: 'The height is 1.5 m, unless it is above 4 m in each dwelling.',
+    source: 'Annexe III §5.13.3.2.3, p. 266',
+    appliesTo: 'Houses in a study file with an opening height of 4 m or less, other than 1.5 m',
+    words: { bbio: 'opening-height', dh: 'opening-height', cep: 'opening-height' }, closest: ['bbio', 'dh', 'cep'], confidence: 'MEDIUM',
+    evidence: 'In four rows of houses of one project DH comes within 0.2 % of the file with it, and is 2 % too high without. In 11 houses of another study it changes DH by less than 1 %, and nine come a little closer. The first houses have the flag for a default height, the 11 others do not.',
+    effect: 'None: it is no study file'
+  },
+  WINDOWS_TO_UNHEATED_SPACES: {
+    subject: 'Windows that open towards an unheated space',
+    status: 'OWN_HYPOTHESIS',
+    changes: 'Windows that open towards an unheated space count in the open area, as if they gave on the outdoors.',
+    published: 'Only windows on the outdoors can air a home against the heat.',
+    source: 'Annexe III §5.13.1, p. 255',
+    appliesTo: 'Windows of a study file that open towards an unheated space',
+    words: { bbio: 'buffer-windows', dh: 'buffer-windows', cep: 'buffer-windows' }, closest: ['bbio', 'dh', 'cep'], confidence: 'MEDIUM',
+    evidence: 'One study with two groups: DH comes within 2 % of the file with it, and is about 16 % too high without. No other study that we can read has such windows.',
+    effect: 'None: it has none'
+  },
   FANS_AT_SETPOINT: {
     subject: 'Ceiling fans, DH',
     status: 'OWN_HYPOTHESIS',

@@ -32,14 +32,14 @@ describe('the register of differences with official results', () => {
     expect(rulesOfProfile('dh', 'hypotheses:fans+opaque-sun')).toEqual(['OPAQUE_WINTER_FACTOR', 'FANS_AT_SETPOINT'])
     for (const name of ['published', 'hypotheses:', 'hypotheses:fans+fans', 'hypotheses:fans+', 'fans', 'hypotheses:no-hall-light', 'constructor', undefined, 3])
       expect(rulesOfProfile('dh', name), String(name)).toBeUndefined()
-    expect(profileWords('bbio')).toEqual(['windows-all-year', 'bridge-sun', 'air-between-storeys', 'roof-by-slope', 'blind-u-value'])
+    expect(profileWords('bbio')).toEqual(['windows-all-year', 'bridge-sun', 'air-between-storeys', 'roof-by-slope', 'blind-u-value', 'opening-height', 'buffer-windows'])
   })
 
   it('gives the same result by the short name and by the words', async () => {
     const house = exampleHouse('electric'), study = compile(house, teachingClimate(siteOf(house)))
     const run = async (change, profile, key) => (await simulate(change(study, profile), { indicators: [key] }))[key].value
     const [bbio, sameBbio, dh, sameDh] = await Promise.all([
-      run(withBbioProfile, 'closest', 'bbio'), run(withBbioProfile, 'hypotheses:air-between-storeys+windows-all-year+roof-by-slope+bridge-sun', 'bbio'),
+      run(withBbioProfile, 'closest', 'bbio'), run(withBbioProfile, 'hypotheses:air-between-storeys+windows-all-year+roof-by-slope+bridge-sun+opening-height+buffer-windows', 'bbio'),
       run(withComfortProfile, 'closest', 'dh'), run(withComfortProfile, 'hypotheses:opaque-sun+bridge-sun+windows+fans', 'dh')
     ])
     expect([sameBbio, sameDh]).toEqual([bbio, dh])

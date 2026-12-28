@@ -4,6 +4,7 @@ import { requireBayOpeningFraction } from '../core/ventilation/bay-opening-fract
 import { requireCollectiveDwellingAreaFraction } from '../core/internal-gains/collective-scenario.js';
 import type { EngineeringAssumptionReport, NodeTemperatures, SimulationResults } from './types.js';
 import type { BbioBayHour } from './bbio-hour.js';
+import { bufferWindowsOf, openingHypotheses } from '../core/ventilation/opening-hypotheses.js';
 import { usesBbioRule, type BbioComparisonProfile } from './bbio-comparison.js';
 import { resolveDhCalculationBasis, usesDhRule, calculateDhOpaqueSolarGainForBasis,
   type DhCalculationBasis, type DhComparisonProfile } from './dh-comparison.js';
@@ -702,7 +703,7 @@ export class ModuleIntegrator {
         surventilationInputsByGroup.set(
           group,
           { traversant: resolveSurventilationTraversant(zone.usage, group),
-            httf: resolveOpeningStackHeight(zone.usage, group) }
+            httf: resolveOpeningStackHeight(zone.usage, group, this.openingRules()) }
         );
       }
     }
@@ -2520,6 +2521,10 @@ export class ModuleIntegrator {
     return getRawValue(surface.value);
   }
 
+  private openingRules() {
+    return openingHypotheses(id => usesBbioRule(this.bbioProfile, id));
+  }
+
   /** REQ-027 / AMB-023/025: validate the complete bay inventory before history advances. */
   private prepareNaturalOpeningInputs(): NaturalOpeningInputs {
     return this.naturalOpeningInputs ??= this.readNaturalOpeningInputs();
@@ -2574,7 +2579,8 @@ export class ModuleIntegrator {
     // Rouv(h) = iocc(h) · Pocc · Cpr(h) · Mod_ext_man(h) · Rouv_θop_man(h)
     // ------------------------------------------------------------------
     const groupWindows = this.building.envelope.windows.filter((w) => w.groupId === group.id);
-    if (!groupWindows.some(bay => bay.type !== 'door' &&
+    const bufferWindows = bufferWindowsOf(group, this.openingRules());
+    if (!bufferWindows.length && !groupWindows.some(bay => bay.type !== 'door' &&
         !bufferedBays.has(bay) && !this.solarizedBufferRuntime.ownsInterface(bay.id) &&
         openingFractions.get(bay)! > 0)) {
       const geometry = this.surventilationInputsByGroup.get(group);
@@ -2725,6 +2731,14 @@ export class ModuleIntegrator {
       }
     }
 
+    // Our hypothesis WINDOWS_TO_UNHEATED_SPACES. They have no shutter here, and stand in the totals of a trace, not in its list of bays.
+    for (const { area, aouvMaxFraction, orientation, inclination, noiseZone } of bufferWindows) {
+      const open = iocc * poccOuv * computeCpr(hourOfDay, noiseZone, isHeatingSeasonWithoutCooling, occupied) * modExt * rouvTheta * area * aouvMaxFraction;
+      if (open > 0) openings.push({ azimuthDeg: this.orientationToAzimuth(orientation), tiltDeg: inclination, areaM2: open });
+      aouvTotal += open;
+      aouvRequested += open;
+    }
+
     // δtrav_surv — Table 43, prevalidated for every group at construction.
     // Collective housing consumes the explicit group-authored Boolean;
     // supported conventional usages cannot carry an override.
@@ -2812,6 +2826,7 @@ export class ModuleIntegrator {
       if (!zone.groups.some(group => group.id === bay.groupId)) throw new Error(`Opening bay '${bay.id}' has no actual source-zone group owner.`);
       owners.add(bay.groupId);
     }
+    for (const group of zone.groups) if (bufferWindowsOf(group, this.openingRules()).length) owners.add(group.id);
     const groups = zone.groups.filter(group => owners.has(group.id)).map(group => {
       const thermal = temperatures.get(group.id), authorization = authorizations.get(group.id);
       if (thermal === undefined || authorization === undefined || typeof authorization.heatingAuthorized !== 'boolean' ||
@@ -2877,6 +2892,7 @@ export class ModuleIntegrator {
         if (!groupIds.has(bay.groupId)) throw new Error(`Opening bay '${bay.id}' has no actual group owner.`);
         openingOwners.add(bay.groupId);
       }
+      for (const { groups } of zones) for (const group of groups) if (bufferWindowsOf(group, this.openingRules()).length) openingOwners.add(group.id);
       for (const groupId of openingOwners) {
         const thermal = temperatures.get(groupId);
         if (thermal === undefined || !Number.isFinite(thermal.interior) || !Number.isFinite(thermal.operative)) {

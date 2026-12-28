@@ -1,6 +1,7 @@
 import { UsageType } from '../building/types.js';
 import type { ThermalGroup } from '../types.js';
 import { meters, type Meters } from '../../utils/units.js';
+import type { OpeningHypotheses } from './opening-hypotheses.js';
 
 /**
  * REQ-027: Annexe III §5.13.3.2.3, amended by arrêté 6 April 2022 art.4 IV.
@@ -8,12 +9,15 @@ import { meters, type Meters } from '../../utils/units.js';
  * GENERAL explicitly declares that neither exception applies.
  *
  * OFFICIAL_INPUT_FILE takes a recorded Groupe/Httf value on the Annexe III
- * input table domain of 0–15 m. Use it only for comparison with that input,
- * since it bypasses Def_Httf. Model declarations apply the 1.5 m general
- * rule and the exceptions specified in §5.13.3.2.3.
+ * input table domain of 0–15 m, as it is. The importer uses it only where one
+ * of the exceptions of §5.13.3.2.3 applies, and GENERAL elsewhere (AMB-238).
  */
 export type OpeningStackHeightInput =
-  | { readonly kind: 'GENERAL' }
+  | {
+      readonly kind: 'GENERAL';
+      /** The height in a study file where the text does not let one be entered. The published method does not use it. */
+      readonly heightInFile?: Meters;
+    }
   | {
       readonly kind: 'INDIVIDUAL_HOUSING';
       /** Shared lowest-to-highest opening span of every dwelling in the group.
@@ -39,9 +43,19 @@ const EXCEPTION_THRESHOLD_M = 4;
 /** @source ✅ Arrêté 6 April 2022 art.4 IV: « dans la limite de 15m maximum ». */
 const MAX_OPENING_STACK_HEIGHT_M = 15;
 
+/** 1.5 m. Our hypothesis HOUSE_HEIGHT_AS_ENTERED takes the height of the file in a house. */
+function heightInGeneral(usage: UsageType, heightInFile: Meters | undefined, hypotheses: OpeningHypotheses | undefined, context: string): Meters {
+  if (heightInFile === undefined) return GENERAL_OPENING_STACK_HEIGHT;
+  if (!Number.isFinite(heightInFile) || heightInFile < 0 || heightInFile > MAX_OPENING_STACK_HEIGHT_M) {
+    throw new Error(`${context}: heightInFile must be from 0 to 15 m; received ${String(heightInFile)}.`);
+  }
+  return hypotheses?.heightAsEntered && usage === UsageType.SINGLE_FAMILY_HOUSE ? heightInFile : GENERAL_OPENING_STACK_HEIGHT;
+}
+
 export function resolveOpeningStackHeight(
   usage: UsageType,
-  group: Pick<ThermalGroup, 'id' | 'openingStackHeight'>
+  group: Pick<ThermalGroup, 'id' | 'openingStackHeight'>,
+  hypotheses?: OpeningHypotheses
 ): Meters {
   const context = `Group '${group.id}' openingStackHeight (§5.13.3.2.3)`;
   const input = group.openingStackHeight;
@@ -59,7 +73,7 @@ export function resolveOpeningStackHeight(
       if ('sharedDwellingOpeningSpan' in input || 'roomOpeningSpans' in input || 'enteredHttf' in input) {
         throw new Error(`${context}: GENERAL carries no height; it cannot discard exception spans or an entered Httf.`);
       }
-      return GENERAL_OPENING_STACK_HEIGHT;
+      return heightInGeneral(usage, input.heightInFile, hypotheses, context);
     case 'INDIVIDUAL_HOUSING':
       if (usage !== UsageType.SINGLE_FAMILY_HOUSE || 'roomOpeningSpans' in input || 'enteredHttf' in input) {
         throw new Error(`${context}: INDIVIDUAL_HOUSING requires Usage=1 and a shared dwelling span only.`);
