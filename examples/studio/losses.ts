@@ -63,8 +63,8 @@ export function planOf(run: NeedRun) {
   if (!plans.has(run)) plans.set(run, readPlan(run))
   return plans.get(run)
 }
-/** What the symbol of a house without a shape stands for. Their area is not that of a drawing. */
-const symbolParts = ['walls', 'windows', 'roof', 'floor'] as const
+/** The parts of a study that have an area in its file. */
+const studyParts = ['walls', 'windows', 'roof', 'floor'] as const
 /** A study has surfaces and no shape. Each part has all its surface, and the lines that its flow adds up. */
 export function readStudy(run: NeedRun): Plan | undefined {
   const { walls, windows, roofs, floors } = (run.house as BioclimaticDeclaration).building?.envelope ?? {},
@@ -72,7 +72,7 @@ export function readStudy(run: NeedRun): Plan | undefined {
   if (!walls) return
   const parts: Plan['parts'] = {},
     paths = tally(run.report.heatBudget, monthsIn('year'))
-  for (const id of symbolParts) {
+  for (const id of studyParts) {
     const { lines: list } = paths.find(path => path.id === id)!,
       area = (surfaces[id] ?? []).reduce((acc, item) => acc + item.area, 0)
     if (list.length && area > 0) parts[id] = { list, area }

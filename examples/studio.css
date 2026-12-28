@@ -330,22 +330,24 @@ tr > :first-child { text-align: left; padding-left: 0; }
 #stage { position: relative; background: var(--scene); overflow: clip; }
 #page { --here: var(--scene); }
 #page:has(#image > .frame) { --here: var(--air); }
-#page:has(#image > .frame :is(.halves, .half.winter)) { --here: var(--winter); }
+#page:has(#image > .frame :is(.halves, .split, .half.winter)) { --here: var(--winter); }
 #image { position: relative; isolation: isolate; }
 @media (min-width: 960px) {
   #image > .frame { padding-bottom: 10px; }
   #image > .frame::before { content: ""; position: absolute; z-index: -1; inset: -900px -30px 0; background: var(--here); }
-  #image > .frame:has(.halves)::before { background: linear-gradient(90deg, var(--winter) 50%, var(--summer) 50%); }
+  #image > .frame:has(.halves, .split)::before { background: linear-gradient(90deg, var(--winter) 50%, var(--summer) 50%); }
   .stageHead :is(h2, p):has(.season) { display: grid; grid-template-columns: 1fr 1fr; gap: 44px; } .stageHead:has(.season) > div { flex: 1; }
+  .stageHead > div > h2:has(.season) { flex: 1 0 100%; }
   .stageHead h2:has(.season) + p { max-width: none; margin-top: 2px; line-height: 1.35; text-wrap: pretty; }
   /* What the drawing says of itself on the left, what can be done with it on the right: nothing is written across the middle. */
   .halves + .legend .turnHint { position: absolute; left: calc(50% + 22px); } .halves.snug + .legend .turnHint { left: calc(50% + 14px); }
   /* The words over a season name it. */
-  .stageHead:has(.season) ~ .frame .half figcaption b { display: none; }
+  .stageHead:has(.season) ~ .frame :is(.half figcaption, .seasonNames) b { display: none; }
 }
 [data-near="0"][data-fig="dh"] #page:has(#image > .frame), #page:has(#image > .frame > .half.summer) { --here: var(--summer); }
 /* On a phone each season is a band across the screen. */
 @media (max-width: 959px) {
+  .frame:has(.split)::before { content: ""; position: absolute; z-index: -1; inset: 0 -14px; background: linear-gradient(90deg, var(--winter) 50%, var(--summer) 50%); }
   #image .halves.rows { gap: 0; } .halves.rows > .half { isolation: isolate; }
   .halves.rows > .half::before { content: ""; position: absolute; z-index: -1; inset: 0 -14px; background: var(--winter); } .halves.rows > .half.summer::before { background: var(--summer); }
 }
@@ -413,7 +415,21 @@ svg .change { fill: var(--accent); font-weight: 600; } .flow .word .onNeed { fil
 .stream.act, .name.act { cursor: pointer; }
 .flow.lit .stream { opacity: .35; } .flow.lit .stream.on { opacity: 1; }
 .flow.lit .name { opacity: .45; } .flow.lit .name.on { opacity: 1; }
-.symbolPart { outline: none; } .storeys { fill: none; stroke: color-mix(in srgb, var(--ink) 45%, transparent); stroke-width: 1.1; } .symbolPart .outline { fill: var(--element-colour); stroke: color-mix(in srgb, var(--ink) 75%, transparent); stroke-width: 1.1; stroke-linejoin: round; } .symbolPart .reach { fill: none; stroke: transparent; stroke-width: 14; pointer-events: all; } .symbolPart:is(.on, :focus-visible) .outline { stroke: var(--accent); stroke-width: 2.4; }
+/* A study on its own building, half in the evening of winter and half in the day of summer: see facade-heat.ts. */
+.seasonNames { display: grid; grid-template-columns: 1fr 1fr; gap: 44px; font-size: var(--t-small); color: var(--soft); } .seasonNames b { font: 500 var(--t-head)/1.3 var(--text); color: var(--ink); margin-right: 8px; }
+.facadeBox { margin-inline: auto; width: 100%; } .facadeBox svg { display: block; width: 100%; height: auto; overflow: visible; }
+.facades .facing { fill: var(--soft); font-size: 13px; } .facades.small .facing { font-size: 12px; }
+/* A name stays readable where a stream passes under it. */
+.facades .word { paint-order: stroke; stroke: var(--winter); stroke-width: 3px; stroke-linejoin: round; } .facades .name[data-half="right"] .word, .half.summer .facades .word { stroke: var(--summer); } .half.winter .facades .name .word { stroke: var(--winter); }
+.soilLine { fill: none; stroke: var(--mark); stroke-width: 1; opacity: .75; }
+.facades .stream { outline: none; transition: opacity .15s; } .facades .stream:focus-visible path { stroke: var(--accent); stroke-width: 2; } .facades.lit .stream { opacity: .3; } .facades.lit .stream.on { opacity: 1; }
+.facades .glow { pointer-events: none; }
+.exchange { display: grid; grid-template-columns: 1fr 1fr; gap: 44px; margin-top: 8px; font-size: var(--t-small); color: var(--soft); }
+.exchanged p { line-height: 1.35; } .exchangeBar { display: flex; gap: 2px; height: 11px; margin: 4px 0 5px; min-width: 4px; } .exchangeBar i { min-width: 1px; border-radius: 2px; } .exchangeBar i:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.exchanged ul { display: flex; flex-wrap: wrap; gap: 1px 16px; margin: 0; padding: 0; list-style: none; } .exchanged li { white-space: nowrap; } .exchanged li i { display: inline-block; width: 9px; height: 9px; margin-right: 6px; border-radius: 2px; } .exchanged li b { font-weight: 400; color: var(--ink); } .exchanged .need, .exchanged .need b { font-weight: 600; color: var(--ink); }
+.exchange.lit :is(.exchangeBar i, li) { opacity: .4; } .exchange.lit :is(.exchangeBar i, li).on { opacity: 1; }
+.legend.ofFacade { justify-content: space-between; align-items: flex-start; } .legend.ofFacade .diagram { max-width: 78ch; line-height: 1.35; } .facadeSides { display: flex; flex: none; align-items: center; gap: 8px; color: var(--soft); }
+@media (max-width: 959px) { .seasonNames, .exchange { gap: 20px; } .seasonNames p:last-child { text-align: right; } .exchanged { min-width: 0; } .exchanged ul { display: block; } .exchanged li { white-space: normal; line-height: 1.45; } }
 .legend .diagram { color: var(--soft); }
 /* How wide a band was before a change: a thin line and no colour, so that the present one keeps the picture. */
 .former { fill: none; stroke: var(--ink); stroke-width: 1; stroke-dasharray: 3 2.5; opacity: .62; pointer-events: none; } .flow.lit .former { opacity: .2; } .flow.lit .former.on { opacity: .8; }

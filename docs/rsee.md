@@ -342,7 +342,15 @@ The page keeps two sources apart and names each of them:
 
 **Au plus près des résultats officiels · Closest to official results**, under those reasons, gives our Bbio, DH or Cep once more with [the rules that official results seem to follow](official-results.md), beside the published one. It lists the rules that change something in this building, each with what the text says, and calls the figure an estimate. For Bbio, where the file leaves out the settings of automatic shutters, it says that the estimate can be further from the study. It is calculated when that part is opened.
 
-The file holds surfaces and no plan. The house is therefore drawn unfolded: roof, four walls with their windows, and floor, with every area to scale. A wall goes to the nearest of four sides, which follow the direction of most walls. The proportions of a wall and the place of a window are not known. A door or window to an unheated space counts as wall, as in the heat budget, and the table gives its area. The table beside the picture gives areas and mean U-values next to those of the example house. In the heat picture a symbol stands for the house, or for the block of flats. It is the same for every house and for every block, and shows no size, side, number of storeys or of windows.
+The file holds surfaces and no plan. **The heat picture** shows one side of the building, half on a winter evening and half on a summer day, with the heat that leaves on the left and the heat that comes in on the right. The side comes from the file:
+
+- **From the file:** the area of the walls and windows of each side, the number and the area of the windows, the height of the zone, which roofs slope and how much, the number of homes, and whether it is a house or flats. A wall goes to the nearest of four sides, which follow the direction of most walls. The buttons under the picture show the other sides.
+- **Derived:** the number of storeys, from the height of the zone and of its rooms. The width of a side is its area divided by the height.
+- **Assumed:** the shape of a window and its place, and the form of the building. A window of more than 8 m² is drawn as several. Two zones stand side by side, or the higher one behind the other. The homes of a row are equally wide. A house whose file gives only a ceiling or a flat roof gets a dotted roof. The note under the picture says what is assumed.
+
+The amounts are those of the whole building. The heat budget does not split the sun over the sides, so the picture does not either. Under the drawing two bars on one scale give the other half of each season: what replaces the heat that is lost in winter, and what takes the heat away in summer.
+
+Beside the settings the same surfaces are drawn unfolded: roof, four walls with their windows, and floor, with every area to scale. A door or window to an unheated space counts as wall, as in the heat budget, and the table gives its area. That table gives areas and mean U-values next to those of the example house.
 
 The example study is the pitched house of the library, written as an RSEE by the page itself, with an invented heat pump, tank and ventilation in the fields of that format. Its results are those of the Atelier, calculated from that same file when the page is built, so both figures are equal. The page says so. It is not a real study.
 

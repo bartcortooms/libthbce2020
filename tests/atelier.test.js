@@ -135,7 +135,6 @@ import {
 } from '../examples/studio/study-read.ts'
 import { headlineOf, meaningOf, placeOf, pointsOf, printed, titleOf } from '../examples/studio/study-figures.ts'
 import { largestLoss, lossOf, readPart } from '../examples/studio/losses.ts'
-import { meetingPoints } from '../examples/studio/house-symbol.ts'
 import { directionOf, unfold } from '../examples/studio/unfolded.ts'
 import { recognise, refuseBinary } from '../examples/studio/recognise.ts'
 import { yearsOf } from '../examples/studio/workbook.ts'
@@ -2500,21 +2499,6 @@ describe('The symbol that stands for a study', () => {
       expect(readPart(run, id, monthsIn('winter')).area, id).toBeCloseTo(area)
     // Air and junctions have no area, and none is made up.
     for (const id of ['air', 'bridges', 'sun', 'heating']) expect(readPart(run, id, monthsIn('winter'))).toBeUndefined()
-  })
-  it('keeps the flows apart, in the order of the parts, whatever their size', () => {
-    const room = { x: 0, y: 100, width: 200, height: 200 },
-      ids = ['roof', 'air', 'windows', 'walls', 'bridges', 'floor']
-    for (const sizes of [
-      [2, 2, 2, 2, 2, 2],
-      [5, 60, 10, 8, 4, 3],
-      [3, 4, 5, 6, 40, 50]
-    ]) {
-      const list = ids.map((id, i) => ({ id, size: sizes[i] })),
-        at = meetingPoints(list, room)
-      for (let i = 1; i < at.length; i++)
-        expect(at[i] - at[i - 1]).toBeGreaterThan((sizes[i] + sizes[i - 1]) / 2 - 1e-6)
-      expect(at.at(-1) + sizes.at(-1) / 2).toBeLessThanOrEqual(305)
-    }
   })
 })
 

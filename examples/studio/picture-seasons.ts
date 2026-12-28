@@ -7,7 +7,7 @@ import { flowPicture, thickness } from './flow.ts'
 import { within } from './screen.ts'
 import type { NeedRun } from './types.ts'
 
-type Options = Pick<Parameters<typeof flowPicture>[0], 'plain' | 'onPick' | 'canPick'> & {
+type Options = Pick<Parameters<typeof flowPicture>[0], 'onPick' | 'canPick'> & {
   W: number
   H: number
   narrow: boolean
@@ -37,14 +37,13 @@ const roomOf = (W: number, H: number, narrow: boolean): [number, number] =>
 /** The thickness of the fullest season here: a season that is shown alone keeps it, in whatever room it has. */
 export const seasonThickness = (W: number, H: number, narrow: boolean) => thickness(...roomOf(W, H, narrow))
 /** Two columns across the page, two rows on a phone. What is pointed at, and how the house is turned, goes for both. */
-export function seasonsPicture({ W, H, narrow, plain, onPick, canPick }: Options) {
+export function seasonsPicture({ W, H, narrow, onPick, canPick }: Options) {
   const [w, tall] = roomOf(W, H, narrow)
   const halves = seasons().map(({ id, name, when }, i) => {
     const lightWords = h('span.lightWords')
     const flow = flowPicture({
       W: w,
       H: tall,
-      plain,
       full: thickness(w, tall),
       name: name + ', ' + when,
       sun: run => solstice(run, id).sun,
