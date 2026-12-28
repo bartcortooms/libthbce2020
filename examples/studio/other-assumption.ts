@@ -1,24 +1,30 @@
-// A figure of ours once more, with the rules that official results seem to follow where they differ from the published text.
-// They are our own hypotheses (docs/comfort-comparison.md), and the published figure stays the first. It is calculated when its part of the page is opened, by a worker of its own.
+// The figure on screen once more by the other rules: those that official results seem to follow, or those of the published
+// text. The first are our own hypotheses (docs/official-results.md).
 import { useEffect, useState } from 'preact/hooks'
 import { createWorker } from '../studio-worker-factory.ts'
 import { h, part } from './live.ts'
 import { L, fixed } from './i18n.ts'
 import { digits, names } from './figures.ts'
 import { signature } from './options.ts'
+import { otherRules } from './rules.ts'
 import { request } from './worker.ts'
 import { UsageType } from '../../dist/method/core/building/types.js'
 import type { CarPark } from '../../dist/method/core/car-park.js'
-import type { Answer, Figure, Figures, Inputs, OpenedStudy, Part, WeatherFiles } from './types.ts'
+import type { BioclimaticDeclaration, StudyDeclaration } from '../../dist/index.js'
+import type { Answer, Figure, Figures, Inputs, Part, Run, WeatherFiles } from './types.ts'
 
-const studiesOf = ({ equipment, parts = [] }: OpenedStudy) =>
-  [equipment, ...parts.map(part => part.equipment)].flatMap(each => each?.declaration ?? [])
-const componentsOf = (study: OpenedStudy) => studiesOf(study).flatMap(({ installation }) => installation.components)
-const hasFans = (study: OpenedStudy) => componentsOf(study).some(({ kind }) => kind.startsWith('CEILING_FAN'))
+type Building = BioclimaticDeclaration['building']
+/** What a rule can apply to: the surfaces of a building, and its machines. */
+export interface Ruled {
+  building: Building
+  installations: readonly StudyDeclaration['installation'][]
+}
+const componentsOf = ({ installations }: Ruled) => installations.flatMap(({ components }) => components)
+const hasFans = (study: Ruled) => componentsOf(study).some(({ kind }) => kind.startsWith('CEILING_FAN'))
 /** A loop of hot water with a pump behind tanks, wherever the equipment declares it. */
-const hasLoop = (study: OpenedStudy) => JSON.stringify(componentsOf(study)).includes('"kind":"LOOP"')
+const hasLoop = (study: Ruled) => JSON.stringify(componentsOf(study)).includes('"kind":"LOOP"')
 /** A heat pump that heats water alone, with its tank in the heated volume. */
-const hasHeaterIndoors = (study: OpenedStudy) =>
+const hasHeaterIndoors = (study: Ruled) =>
   componentsOf(study).some(
     component =>
       component.kind === 'THERMODYNAMIC_WATER_HEATER' &&
@@ -27,7 +33,7 @@ const hasHeaterIndoors = (study: OpenedStudy) =>
       )
   )
 /** Several equal heat pumps on one tank, which also heat the rooms. */
-const sharesHour = (study: OpenedStudy) =>
+const sharesHour = (study: Ruled) =>
   componentsOf(study).some(component => {
     const { system } = component as {
       system?: { tanks?: number; heatPump?: { heating?: { identicalMachines?: number } } }
@@ -35,9 +41,9 @@ const sharesHour = (study: OpenedStudy) =>
     return (system?.heatPump?.heating?.identicalMachines ?? 1) > (system?.tanks ?? 1)
   })
 /** A car park with presence detection for a part of the day or of the week. */
-const detectsInPart = (study: OpenedStudy) =>
-  studiesOf(study).some(({ installation }) => {
-    const { thc } = installation.house as {
+const detectsInPart = (study: Ruled) =>
+  study.installations.some(({ house }) => {
+    const { thc } = house as {
       thc?: { installedUses: { carParks?: { parks: readonly CarPark[] } } }
     }
     return thc?.installedUses.carParks?.parks.some(({ lighting: { presenceDetection: hours } }) => {
@@ -49,7 +55,7 @@ const detectsInPart = (study: OpenedStudy) =>
     })
   })
 const rule = (there: boolean, words: string) => (there ? [words] : [])
-type Zones = OpenedStudy['last']['declaration']['building']['zones']
+type Zones = Building['zones']
 const betweenStoreys = (zones: Zones) =>
   rule(
     zones.some(({ infiltrationGeometry: air }) => (air?.hZone ?? 0) >= 3),
@@ -59,7 +65,7 @@ const betweenStoreys = (zones: Zones) =>
     )
   )
 /** Its roof counts as sloped: 10° or more on average, in a zone that air crosses. */
-const underSlope = ({ zones, envelope: { roofs, windows } }: OpenedStudy['last']['declaration']['building']) =>
+const underSlope = ({ zones, envelope: { roofs, windows } }: Building) =>
   zones.some(({ groups, infiltrationGeometry: air }) => {
     const own = [...roofs, ...windows].filter(
         ({ groupId, inclination }) => inclination < 60 && groups.some(({ id }) => id === groupId)
@@ -69,10 +75,7 @@ const underSlope = ({ zones, envelope: { roofs, windows } }: OpenedStudy['last']
       air?.winterTraversant && own.reduce((sum, each) => sum + each.area * each.inclination, 0) >= 10 * area && area > 0
     )
   })
-type Surface = Pick<
-  OpenedStudy['last']['declaration']['building']['envelope']['walls'][number],
-  'declaredEffectiveBoundary' | 'opaqueSolar'
->
+type Surface = Pick<Building['envelope']['walls'][number], 'declaredEffectiveBoundary' | 'opaqueSolar'>
 const hasHorizon = (surface: Surface) =>
   [surface.declaredEffectiveBoundary, surface.opaqueSolar].some(
     each =>
@@ -80,7 +83,7 @@ const hasHorizon = (surface: Surface) =>
       'azimuthalMasks' in each &&
       each.azimuthalMasks.some(({ horizon }) => horizon.some(degrees => degrees > 0))
   )
-const rulesOfCep = (study: OpenedStudy, zones: Zones) => [
+const rulesOfCep = (study: Ruled, zones: Zones) => [
   ...rule(
     zones.some(({ usage }) => usage === UsageType.COLLECTIVE_HOUSING),
     L(
@@ -120,14 +123,14 @@ const rulesOfCep = (study: OpenedStudy, zones: Zones) => [
   ...rule(
     zones.some(({ isCooled }) => !isCooled),
     L(
-      'Un DH de plus de 350 °C·h ajoute du froid au Cep. Ce DH est calculé ici au plus près, lui aussi.',
-      'A DH above 350 °C·h adds cooling to Cep. That DH is the closest one here too.'
+      'Un DH de plus de 350 °C·h ajoute du froid au Cep, et ce DH change avec les règles lui aussi.',
+      'A DH above 350 °C·h adds cooling to Cep, and that DH changes with the rules too.'
     )
   )
 ]
 /** The rules that change something in this building, each with what the text says. */
-export function rulesFor(fig: Figure, study: OpenedStudy): readonly string[] {
-  const { zones, envelope } = study.last.declaration.building,
+export function rulesFor(fig: Figure, study: Ruled): readonly string[] {
+  const { zones, envelope } = study.building,
     opens = envelope.windows.length > 0,
     bridges = envelope.linearThermalBridges.some(({ radiation }) => radiation?.mode === 'SIMPLIFIED')
   if (fig === 'cep') return rulesOfCep(study, zones)
@@ -150,7 +153,7 @@ export function rulesFor(fig: Figure, study: OpenedStudy): readonly string[] {
       ),
       ...sun,
       ...rule(
-        underSlope(study.last.declaration.building),
+        underSlope(study.building),
         L(
           'Le vent agit sur le toit selon sa pente. Dans le texte, tout toit compte comme plat.',
           'The wind acts on the roof by its slope. In the text every roof counts as flat.'
@@ -195,20 +198,18 @@ export function rulesFor(fig: Figure, study: OpenedStudy): readonly string[] {
   ]
 }
 
-/** Without the settings of automatic shutters no rule brings Bbio close (docs/official-results.md). */
-export const lacksShutters = (fig: Figure, { last }: OpenedStudy) =>
-  fig === 'bbio' && last.report.approximated.some(({ code }) => code === 'AUTOMATIC_PROTECTION')
-
 /** What was found, also that there is nothing: some surfaces have no such rule. */
 const found = new Map<string, number | 'none'>()
 /** The figure, or the DH of one part of a building in parts. */
 export const figureHere = ({ values, dhOf }: Figures, fig: Figure, part: Part | undefined) =>
   part !== undefined && fig === 'dh' && dhOf ? dhOf[part] : values[fig]
+/** The figure of a year on screen. */
+export const figureOf = ({ report }: Run, fig: Figure) => {
+  const measure = report[fig]
+  return measure?.status === 'computed' ? measure.value : undefined
+}
 /** Gives the way to stop it. */
-function calculate(
-  { name, inputs, files, fig, part: own }: Omit<Asked, 'mine' | 'rules' | 'unsure'>,
-  then: () => void
-) {
+function calculate({ name, inputs, files, fig, part: own }: Omit<Asked, 'mine' | 'rules'>, then: () => void) {
   let worker: Worker | undefined,
     over = false
   const end = (value?: number | 'none') => {
@@ -229,7 +230,7 @@ function calculate(
         end(data.type === 'probe' ? (figureHere(data.figures, fig, own) ?? 'none') : 'none')
       const only = order.shell ? undefined : fig
       // Both parts of a building go together, because one boiler can serve both.
-      worker.postMessage({ type: 'probe', house: order.house, fig: only, assumed: fig, ...order.weather })
+      worker.postMessage({ type: 'probe', house: order.house, fig: only, ...order.weather, rules: otherRules() })
     },
     () => end('none')
   )
@@ -244,9 +245,8 @@ interface Asked {
   mine: number | undefined
   part?: Part | undefined
   rules: readonly string[]
-  unsure: boolean
 }
-const Other = ({ name, inputs, files, fig, mine, part, rules, unsure }: Asked) => {
+const Other = ({ name, inputs, files, fig, mine, part, rules }: Asked) => {
   const [, again] = useState({}),
     value = found.get(name),
     { short } = names()[fig]
@@ -262,41 +262,44 @@ const Other = ({ name, inputs, files, fig, mine, part, rules, unsure }: Asked) =
         `This calculation is not possible for this ${part === undefined ? 'building' : 'part'}.`
       )
     )
-  const shown = (number: number | undefined) => (number === undefined ? '…' : fixed(number, digits[fig]))
+  const shown = (number: number | undefined) => (number === undefined ? '…' : fixed(number, digits[fig])),
+    byText = otherRules() === 'closest',
+    [near, text] = byText ? [value, mine] : [mine, value]
   return [
     h(
       'p',
-      { 'aria-live': 'polite' },
       L(
-        `D’après les études que nous avons comparées, le calcul officiel semble s’écarter du texte publié sur quelques règles. En les suivant, notre ${short} est de `,
-        `In the studies that we compared, the official calculation seems to depart from the published text on a few rules. With those, our ${short} is `
-      ),
-      h('b', shown(value)),
-      mine === undefined ? '.' : L(` au lieu de ${shown(mine)}.`, ` instead of ${shown(mine)}.`)
+        'Dans les études que nous avons comparées, le calcul officiel semble s’écarter du texte publié sur quelques règles.',
+        'In the studies that we compared, the official calculation seems to depart from the published text on a few rules.'
+      )
     ),
-    h('ul.reasons', ...rules.map(words => h('li', words))),
-    unsure
-      ? h(
-          'p',
-          L(
-            'Le fichier ne donne pas les réglages des volets automatiques. Ici, l’estimation peut donc s’éloigner de l’étude.',
-            'The file does not give the settings of the automatic shutters. The estimate can be further from the study here.'
-          )
-        )
+    h(
+      'p',
+      L(`${short} proche de l’officiel : `, `${short} close to official: `),
+      h('b', shown(near)),
+      L('. Selon le texte : ', '. By the text: '),
+      h('b', shown(text)),
+      '.'
+    ),
+    rules.length
+      ? [
+          h('p', L('Près de l’officiel, pour ce bâtiment :', 'Close to official, for this building:')),
+          h('ul.reasons', ...rules.map(words => h('li', words)))
+        ]
       : null,
     h(
       'p',
       L(
-        'C’est notre estimation, et non un résultat officiel. Notre calcul principal suit le texte.',
-        'This is our estimate, and not an official result. Our main calculation follows the text.'
+        'Les deux sont nos calculs, et aucun n’est un résultat officiel.',
+        'Both are our calculations, and neither is an official result.'
       )
     )
   ]
 }
-/** The sentence, for the house as it is on screen. `mine` is our published figure, once it is there, and `part` the part of a
+/** The sentence, for the house as it is on screen. `mine` is the figure on screen, once it is there, and `part` the part of a
  * building in parts that it is of. */
 export const otherAssumption = (asked: Omit<Asked, 'name'>) => {
   const { inputs, files, fig, part: own } = asked,
-    name = fig + (own ?? '') + ' ' + signature(inputs, files)
+    name = fig + (own ?? '') + ' ' + signature(inputs, files, otherRules())
   return part(Other, { ...asked, key: name, name })
 }

@@ -460,6 +460,19 @@ The gap that the page states covers both, answered and left open.
 
 **The same 34 buildings were calculated again on 25 December 2026, before version 0.8.0**, with the same answers. Only Bbio moved, by less than 1 % for each house, because in 0.8.0 [the cooling season could start earlier](../CHANGELOG.md) (AMB-036). Version 0.9.0 takes that change back, so the table and the page show the figures from before it again. They were not calculated a third time.
 
+**On 28 December 2026 they were calculated in both ways**, by the text and with [the rules closest to official results](official-results.md), because the page now opens with the second. The answers and the script are the same. The 12 rows of `rset-m` were left out, because that study is [kept aside](validation.md#studies-kept-aside) now, so 22 buildings remain. With every answer given:
+
+| Houses | Rules | Bbio | DH | Cep,nr |
+| --- | --- | ---: | ---: | ---: |
+| 16 single, shutters that close often | text | 0 % (−15 to +14) | +6 % (−9 to +18) | +18 % (+5 to +29) |
+| | closest | 0 % (−14 to +14) | +6 % (−11 to +19) | +21 % (+6 to +32) |
+| 16 single, shutters that seldom close | text | +4 % (−12 to +17) | +53 % (+27 to +72) | +24 % (+11 to +36) |
+| | closest | +5 % (−11 to +18) | +57 % (+21 to +78) | +27 % (+13 to +39) |
+| 6 rows, both settings | text | −3 % (−10 to +2) | +30 to +123 % | +1 to +59 % |
+| | closest | −4 % (−11 to +1) | +30 to +116 % | +2 to +59 % |
+
+A described house does not come closer with the closest rules: what the form does not know of a house weighs more than the rules. The same 3 or 6 houses are above their Bbio ceiling. The page states the widest range of everything measured, these results and the table above together. The closest rules were not measured on the 12 rows, of which some have the lowest Bbio.
+
 **The exception: the status of the hot water machines was corrected after a first measurement had been seen.** At first the median pump counted as one that nobody certified, so the method took 80 % of its COP, and every loss was raised by 10 %. That measurement moved the Cep,nr of the single houses away, to +27 % (+13 to +48) and +34 % (+20 to +54), and left the rows at +1 % (−10 to +69 over both settings). The reason for the correction is in the texts and not in that result: the form describes a house with a usual product, the values are those of certified products, and their certificates are of the kind that the method asks for ([why](studio.md#the-hot-water-of-a-described-house)). The corrected rule was written down before the second measurement, which gave the table above, and no value was changed after it. A reader should still know that the first result was known.
 
 **The coefficients of the junctions are published values of usual details**, window sills included ([list and sources](studio.md#the-junctions-of-a-described-house)). Most come from an older edition of the Th-U rules, read in an unofficial copy, where they are defaults for each detail. The ridge and the edge of a flat roof keep teaching values of our own. The defaults of Annexe IV §5.3 are not used: the text calls them unfavourable, for someone who proves nothing.

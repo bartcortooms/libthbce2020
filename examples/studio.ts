@@ -13,6 +13,7 @@ import { catchDrops, restoreFromLink } from './studio/open.ts'
 import { fillTabs } from './studio/variant-bar.ts'
 import { keepLater, keepOnLeaving, restoreSession } from './studio/session.ts'
 import { renderTop, renderVerdict, renderTabs } from './studio/head.ts'
+import { renderRules } from './studio/rules-switch.ts'
 import { renderToast } from './studio/houses.ts'
 import { bindUndo, record } from './studio/history.ts'
 import { renderStage, renderBusy } from './studio/stage.ts'
@@ -40,6 +41,7 @@ function safely(id: string, act: () => void) {
 const parts: [id: string, act: () => void][] = [
   ['verdict', renderVerdict],
   ['tabs', renderTabs],
+  ['rules', renderRules],
   ['busy', renderBusy],
   ['image', renderStage],
   ['aside', renderSide],
@@ -90,6 +92,7 @@ function figuresSoon() {
     // The other end of automatic shutters can change what the headline says, and it says that it is on its way.
     safely('verdict', renderVerdict)
     safely('tabs', renderTabs)
+    safely('rules', renderRules)
     safely('aside', renderSide)
     // The range of what is still to be decided stands with the questions, and the table fills as its years come.
     if (state.describing || state.comparing) safely('image', renderStage)

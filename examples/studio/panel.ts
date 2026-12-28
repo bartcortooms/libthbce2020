@@ -1,4 +1,5 @@
 // One setting with its choices: what each gives, why some cannot be taken, and the exact value. A choice is tried at once.
+import { rules } from './rules.ts'
 import { isExample } from './example-house.ts'
 import { placedFans, typicalFan } from './fans.ts'
 import { hasColour } from './colours.ts'
@@ -150,6 +151,18 @@ const aboutGlass = (inputs: Inputs) =>
         `In this calculation all of these let in the same share of the sun: [[sw|Sw]] = ${n(typicalGlazing.solar, 2)}. Real triple glazing often lets in a little less.`
       )
     : ''
+/** What a dark surface does. In summer the text counts more of its sun than official results seem to. */
+const darkWords = () =>
+  L(
+    'Une surface foncée prend plus de soleil : un peu de chaleur en hiver, et davantage en été.',
+    'A dark surface takes in more sun: a little heat in winter, and more of it in summer.'
+  ) +
+  (rules() === 'text'
+    ? L(
+        ' L’été, l’effet est sans doute plus fort ici que dans le calcul officiel.',
+        ' In summer the effect is probably stronger here than in the official calculation.'
+      )
+    : '')
 /** What a setting is, for those who meet it here for the first time. */
 function about(key: Offered, inputs: Inputs, exception: string) {
   switch (key) {
@@ -205,10 +218,7 @@ function about(key: Offered, inputs: Inputs, exception: string) {
     case 'wallColour':
     case 'roofColour':
       return (
-        L(
-          'Une surface foncée prend plus de soleil : un peu de chaleur en hiver, et davantage en été. L’été, l’effet est sans doute plus fort ici que dans le calcul officiel.',
-          'A dark surface takes in more sun: a little heat in winter, and more of it in summer. In summer the effect is probably stronger here than in the official calculation.'
-        ) +
+        darkWords() +
         (key === 'wallColour' && !hasColour('roofColour', inputs)
           ? L(
               ' Le toit n’est pas proposé : au-dessus de combles non chauffés, sa couleur ne compte pas dans la méthode.',

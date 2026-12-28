@@ -29,7 +29,6 @@ import { headlineOf, meaningOf, pointsOf, printed, titleOf, titleOfParts } from 
 import { inView, partShown, sizeOfPart, partsWords } from './study-parts.ts'
 import { divisionOf, numbersOf, partNames, partOfStudy, printedParts } from './parts.ts'
 import type { PartNames } from './parts.ts'
-import { lacksShutters, otherAssumption, rulesFor } from './other-assumption.ts'
 import { listed, otherwise, reasonsFor } from './study-notes.ts'
 import { hasNews, questionsOf, standingOf, supposes } from './study-read.ts'
 import { directionOf, drawUnfolded, unfold } from './unfolded.ts'
@@ -487,24 +486,7 @@ function whyTwo(study: OpenedStudy, file: RseeFileResults) {
         'Our figure does not check the study, and a difference does not say which of the two is right.'
       )
     ),
-    fig === 'bbio' ? fold('by-need', L('Besoin par besoin', 'Need by need'), () => comparison(study)) : null,
-    // The two figures of the example come from one calculation, so an assumption explains nothing there.
-    study.example || lacksPart() || !rulesFor(fig, inView(study)).length
-      ? null
-      : fold(
-          'other-' + fig + (partShown() ?? ''),
-          L('Au plus près des résultats officiels', 'Closest to official results'),
-          () => {
-            const measure = ours(shown())?.report[fig]
-            return otherAssumption({
-              rules: rulesFor(fig, inView(study)),
-              unsure: lacksShutters(fig, inView(study)),
-              ...{ inputs: state.inputs, files: state.files, fig, part: partShown() },
-              mine: computed(measure) ? measure.value : undefined
-            })
-          },
-          { late: true, hint: L('une estimation', 'an estimate') }
-        )
+    fig === 'bbio' ? fold('by-need', L('Besoin par besoin', 'Need by need'), () => comparison(study)) : null
   ]
 }
 /** Another building takes the answers that were given, and has the step before it only where that has something new. */

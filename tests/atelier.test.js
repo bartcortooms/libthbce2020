@@ -771,9 +771,10 @@ describe('A change on trial', () => {
         }
       )
     const first = { ...defaults },
-      start = { inputs: first, files: {}, run: { inputs: first, files: {} } },
+      rules = 'closest',
+      start = { inputs: first, files: {}, run: { inputs: first, files: {}, rules } },
       inputs = { ...defaults, inertia: 5 },
-      run = { inputs, files: {} }
+      run = { inputs, files: {}, rules }
     const begin = (bay = 16) => {
       Object.assign(state, {
         inputs,
@@ -792,7 +793,7 @@ describe('A change on trial', () => {
     }
     /** The year of the trial, as if the worker had answered. */
     const land = () => {
-      state.run = { inputs: state.inputs, files: {} }
+      state.run = { inputs: state.inputs, files: {}, rules }
       state.trial = { ...state.trial, stage: 'done' }
       state.busy = false
     }

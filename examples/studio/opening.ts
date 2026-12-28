@@ -9,6 +9,7 @@ interface Packed {
   inputs: Run['inputs']
   house: Run['house']
   shell: boolean
+  rules: Run['rules']
   report: AnnualReport
   /** [figure, curve] in the order of the block. Each curve has 8,760 numbers of 32 bits. */
   names: [keyof Curves, string][]
@@ -20,7 +21,7 @@ interface Packed {
 const hours = 8760
 const unpack = async (text: string) => unshuffle(await gunzip(text))
 /** A year as the text that `readOpening` reads. */
-export async function writeYear({ inputs, house, shell, report, curves, parts }: Run): Promise<string> {
+export async function writeYear({ inputs, house, rules, shell, report, curves, parts }: Run): Promise<string> {
   const flat = (of: Curves) =>
       Object.entries(of).flatMap(([figure, own]) =>
         Object.entries(own as Record<string, Series>).map(([name, values]) => ({
@@ -39,12 +40,12 @@ export async function writeYear({ inputs, house, shell, report, curves, parts }:
   let text = ''
   for (let i = 0; i < bytes.length; i += 8192) text += String.fromCharCode(...bytes.subarray(i, i + 8192))
   return JSON.stringify({
-    ...{ inputs, house, shell, report, names: namesOf(own), block: btoa(text) },
+    ...{ inputs, house, rules, shell, report, names: namesOf(own), block: btoa(text) },
     ...(each ? { parts: each.map(part => part && { report: part.report, names: namesOf(part.curves) }) } : {})
   } satisfies Packed)
 }
 export async function readOpening(text: string): Promise<Run> {
-  const { inputs, house, shell, report, names, block, parts } = JSON.parse(text) as Packed,
+  const { inputs, house, rules, shell, report, names, block, parts } = JSON.parse(text) as Packed,
     { buffer } = await unpack(block)
   let at = 0
   const take = (list: Packed['names']) => {
@@ -53,7 +54,7 @@ export async function readOpening(text: string): Promise<Run> {
     return curves as Curves
   }
   return {
-    ...{ inputs, files: {}, house, shell, report, curves: take(names) },
+    ...{ inputs, files: {}, house, rules, shell, report, curves: take(names) },
     parts: parts?.map(part => (part ? { report: part.report, curves: take(part.names) } : undefined))
   }
 }

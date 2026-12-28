@@ -1,6 +1,7 @@
 // The annual calculation, away from the page: it lives in a worker, which holds the hourly records of one house at a
 // time, the last one it calculated. What becomes of a result on screen is decided in store.ts.
 import { isShell } from '../../dist/index.js'
+import { mark, rules } from './rules.ts'
 import { createWorker } from '../studio-worker-factory.ts'
 import { isExpanded } from './compile.ts'
 import { declare, siteOfDeclaration } from './model.ts'
@@ -19,6 +20,7 @@ import type {
   Inputs,
   Part as BuildingPart,
   Request,
+  Rules,
   Run,
   Site,
   WeatherFiles
@@ -77,8 +79,10 @@ function put(name: string, run: Run) {
   recent.length = Math.min(recent.length, most())
 }
 /** The same settings give the same name in whatever order they stand: a house that was read back has another. */
-const nameOf = (inputs: Inputs) =>
-  inputs.climate === 'csv' ? undefined : JSON.stringify(Object.entries(inputs).sort(([a], [b]) => (a < b ? -1 : 1)))
+const nameOf = (inputs: Inputs, by: Rules = rules()) =>
+  inputs.climate === 'csv'
+    ? undefined
+    : JSON.stringify(Object.entries(inputs).sort(([a], [b]) => (a < b ? -1 : 1))) + mark(by)
 export const recall = (inputs: Inputs) => {
   const name = nameOf(inputs),
     run = name && recent.find(item => item.name === name)?.run
@@ -88,8 +92,8 @@ export const recall = (inputs: Inputs) => {
 
 /** A year that was calculated elsewhere joins those in memory. Its hours are calculated again when they are asked for. */
 export function recognize(run: Run) {
-  const name = nameOf(run.inputs)
-  if (name && !recall(run.inputs)) put(name, run)
+  const name = nameOf(run.inputs, run.rules)
+  if (name && !recent.some(item => item.name === name)) put(name, run)
 }
 
 function stop() {
@@ -200,7 +204,10 @@ export async function request(inputs: Inputs, files: WeatherFiles): Promise<Requ
     return {
       house,
       shell,
-      weather: shell ? { thBC: { ...thBC, bbioOnly: true } } : { thBC, thD: await climateFile(files.d!) }
+      weather: {
+        rules: rules(),
+        ...(shell ? { thBC: { ...thBC, bbioOnly: true } } : { thBC, thD: await climateFile(files.d!) })
+      }
     }
   }
   const site = siteOfDeclaration(house),
@@ -208,7 +215,10 @@ export async function request(inputs: Inputs, files: WeatherFiles): Promise<Requ
   return {
     house,
     shell,
-    weather: shell ? { thBC: { ...years.thBC, bbioOnly: true } } : { thBC: years.thBC, thD: years.thD }
+    weather: {
+      rules: rules(),
+      ...(shell ? { thBC: { ...years.thBC, bbioOnly: true } } : { thBC: years.thBC, thD: years.thD })
+    }
   }
 }
 
@@ -230,7 +240,7 @@ export async function compute(inputs: Inputs, files: WeatherFiles, then: (run: R
       wanted = undefined
       return tell.missing(missing)
     }
-    job = { inputs: { ...inputs }, files, house: house!, shell: shell!, order }
+    job = { inputs: { ...inputs }, files, house: house!, rules: rules(), shell: shell!, order }
     held = undefined
     days.clear()
     pending.clear()

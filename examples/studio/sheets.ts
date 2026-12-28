@@ -1,4 +1,5 @@
 // What opens over the page: the glossary, the origin and limits of the results, files, a declaration, an import report.
+import { rules } from './rules.ts'
 import { wholeOf } from './home-words.ts'
 import { el } from './dom.ts'
 import { described, h, made, part, show } from './live.ts'
@@ -70,6 +71,17 @@ function basis({ report: { assumptions }, house }: Run) {
     '.'
   ]
 }
+/** Which of the two calculations the page makes. */
+const whichRules = () =>
+  rules() === 'closest'
+    ? L(
+        'Quelques règles s’écartent du texte, parce que les résultats officiels que nous avons comparés semblent les suivre. « Ce qui change », sous les chiffres, les nomme. Ce sont nos hypothèses.',
+        'A few rules depart from the text, because the official results that we compared seem to follow them. “What changes”, under the figures, names them. They are our own hypotheses.'
+      )
+    : L(
+        'Le calcul suit le texte publié, aussi là où les résultats officiels semblent s’en écarter.',
+        'The calculation follows the published text, also where official results seem to depart from it.'
+      )
 function origin() {
   const { run } = state,
     { report }: Partial<Run> = run ?? {},
@@ -158,6 +170,7 @@ function origin() {
             ),
             'libthbce2020 ' + report.version + '.' + permits((report.cep as Computed<'cep'>)?.detail?.edition?.id)
           ),
+          h('p', whichRules()),
           h('p', basis(run!))
         ]
   ]

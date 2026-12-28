@@ -250,6 +250,7 @@ export interface Run {
   inputs: Inputs
   files: WeatherFiles
   house: Declared
+  rules: Rules
   /** An envelope without equipment has no DH and no Cep. */
   shell: boolean
   report: AnnualReport
@@ -293,11 +294,13 @@ export interface HourRecord {
   discomfort?: Explanation
 }
 
+/** What a year is calculated with: see rules.ts. */
+export type Rules = 'closest' | 'text'
 /** A house with its weather, as the worker takes them. */
 export interface WorkerInput {
   house: Declared
   shell: boolean
-  weather: { thBC: ClimateCsv & { bbioOnly?: boolean }; thD?: ClimateCsv }
+  weather: { thBC: ClimateCsv & { bbioOnly?: boolean }; thD?: ClimateCsv; rules: Rules }
   missing?: undefined
 }
 /** What the worker needs, or a sentence that says which file is missing. */
@@ -312,8 +315,6 @@ export type Order =
       house: Declared
       fig?: Figure | undefined
       parts?: boolean | undefined
-      /** With our own hypotheses for this figure: see other-assumption.ts. */
-      assumed?: Figure | undefined
     } & WorkerInput['weather'])
 /** What the worker answers. `run` is that of the order. */
 export type Answer = { run?: number | undefined } & (

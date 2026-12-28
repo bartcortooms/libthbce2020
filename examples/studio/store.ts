@@ -8,7 +8,8 @@ import { withGlass } from './glazing.ts'
 import { plain } from './messages.ts'
 import { decide, decisions } from './own.ts'
 import type { Decision } from './own.ts'
-import { knownFor, lookWith, resume } from './results.ts'
+import { dismiss, knownFor, lookWith, resume } from './results.ts'
+import { keepRules, rules } from './rules.ts'
 import { firstOfStudy, highest, yearOfPart } from './parts.ts'
 import { firstOf, isChanged, mostVariants, newId } from './variants.ts'
 import { compute, fetchDay, halt, listen, recall, recordAt } from './worker.ts'
@@ -26,6 +27,7 @@ import type {
   Trial,
   Version,
   View,
+  Rules,
   WeatherFiles,
   Figure,
   Figures
@@ -183,7 +185,7 @@ export function stop() {
   underway = false
 }
 /** What is on screen is all calculated, and belongs to the house on screen. */
-const complete = () => Boolean(ownYear() && (!state.start || state.start.run))
+const complete = () => Boolean(ownYear() && (!state.start || inForce(state.start.run)))
 function calculate({ inputs, files }: Base, then: (run: Run) => void, part?: Part) {
   state.error = state.notice = ''
   const known = recall(inputs)
@@ -220,17 +222,19 @@ export const differs = (a: Inputs, b: Inputs) =>
 /** Weather files only make another house when they are used. */
 const sameFiles = (a: Base, b: Base) => a.files === b.files || a.inputs.climate !== 'csv'
 const same = (a: Base, b: Base) => sameFiles(a, b) && !changesBetween(a.inputs, b.inputs).length
+/** A year with the rules that are chosen now. */
+const inForce = (run: Run | undefined): run is Run => run?.rules === rules()
 /** The year on screen, when it is that of the house on screen and not of the one before. */
 export const ownYear = () => {
   const { run } = state
-  return run && !stale() && sameFiles(run, state) && !differs(run.inputs, state.inputs) ? run : undefined
+  return inForce(run) && !stale() && sameFiles(run, state) && !differs(run.inputs, state.inputs) ? run : undefined
 }
 /** The house on screen as it stands, to compare with or to come back to. */
 const version = (): Version => ({ inputs: state.inputs, files: state.files, run: ownYear() })
 /** Calculates what is missing: the year of the house to compare with, then that of the house on screen. */
 function begin(second = false) {
   const { start } = state
-  if (!start || start.run || same(start, state)) return calculate(state, land, second ? [1, 2] : undefined)
+  if (!start || inForce(start.run) || same(start, state)) return calculate(state, land, second ? [1, 2] : undefined)
   underway = true
   return calculate(
     start,
@@ -241,6 +245,15 @@ function begin(second = false) {
     },
     [0, 2]
   )
+}
+/** The other rules, for every year. What is on screen stays until the new year is there. */
+export function setRules(value: Rules) {
+  if (value === rules()) return
+  halt()
+  keepRules(value)
+  if (state.start) state.start = { ...state.start, run: undefined }
+  dismiss()
+  begin()
 }
 /** Once more, or for the first time: whatever is not there yet. */
 export const finish = () => (complete() ? settle() : begin())
