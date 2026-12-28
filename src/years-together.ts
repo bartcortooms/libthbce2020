@@ -68,13 +68,13 @@ class Meeting<Result> {
 export interface BesideOthers extends Pick<OtherZone, 'season' | 'panels'> { readonly plant?: ZoneOnPlant }
 
 /** One year of all studies side by side. */
-export async function yearsTogether(studies: readonly Study[], { onProgress, ...each }: SimulationOptions, { group, beside, ...all }: Together & {
-  readonly group: Pick<GroupOfZone, 'adultsPerM2' | 'flats'>, readonly beside: (i: number) => BesideOthers }): Promise<Report[]> {
+export async function yearsTogether(studies: readonly Study[], asked: Omit<SimulationOptions, 'onProgress'>, { group, beside, progressOf, ...all }: Together & {
+  readonly group: Pick<GroupOfZone, 'adultsPerM2' | 'flats'>, readonly beside: (i: number) => BesideOthers, readonly progressOf: (i: number) => SimulationOptions['onProgress'] }): Promise<Report[]> {
   const dh = new Meeting<ResultOf<'dh'>>('Th-D', all), thc = new Meeting<ResultOf<'thc'>>('Th-C', all)
   return Promise.all(studies.map(async (study, i) => {
     try {
-      // All are in the same hour, so the first tells how far they are.
-      return await simulateBeside(study, i === 0 && onProgress !== undefined ? { ...each, onProgress } : each, { ...beside(i), group: { ...group, dh: dh.join(i), thc: thc.join(i) } })
+      const onProgress = progressOf(i)
+      return await simulateBeside(study, onProgress === undefined ? asked : { ...asked, onProgress }, { ...beside(i), group: { ...group, dh: dh.join(i), thc: thc.join(i) } })
     } finally { dh.left(i); thc.left(i) }
   }))
 }

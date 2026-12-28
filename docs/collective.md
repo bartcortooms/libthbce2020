@@ -173,7 +173,7 @@ const report = await simulateZones([first, second])
 
 A study of one zone alone then has no DH or Cep, because it does not say what the other zone asks of the boiler. [AMB-220](choices-equipment.md) says how the zones share it.
 
-Each zone changes the heat that the other needs, so their years are calculated in turns. For the figures this ends as soon as no printed one can change. With `hours`, it goes on until the hours of both agree, which takes longer. If you want hours only for a picture, `settle: 'FIGURES'` is quicker.
+Each zone changes the heat that the other needs, so their years run side by side, and in every hour each knows what the other asks.
 
 ## One heat pump for the building
 

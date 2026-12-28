@@ -37,10 +37,8 @@ async function together(
   const done = { bbio: 0, dh: 0, thc: 0 },
     { zones, cep, cepNr, finalEnergy } = await simulateZones(parts, {
       indicators: cepToo ? ['dh', 'finalEnergy', 'cep', 'cepNr'] : ['dh'],
-      // The page prints figures. Its curves of the summer do not need more than those.
-      settle: 'FIGURES',
       ...(days ? { hours: 'all' as const } : {}),
-      // Heaters that both parts share take some rounds more: the last of the two years then lasts longer.
+      // Each year is announced once for each part.
       onProgress({ mode, completed, total }) {
         progress?.({ mode, completed: (done[mode] * total + completed) / 2, total })
         if (completed === total) done[mode] = 1

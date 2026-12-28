@@ -179,7 +179,8 @@ describe('two zones on one boiler', () => {
       }
       before = left
     })
-    expect(years).toBe(1)
+    // As without a common boiler: each kind of year is announced as complete once for each zone.
+    expect(years).toBe(2)
   }, 180000)
   it('need no choice of how long to go on, and refuse another word for it', async () => {
     const studies = zonesOf(piped, [1, 1.5]), options = { indicators: ['finalEnergy'], hours: [10, 5000] }

@@ -126,9 +126,11 @@ interface ZoneOfGroups {
 type Asked = SimulationOptions & { readonly indicators: readonly Indicator[] }
 /** One year of all groups side by side. With one plant for all, each hour knows what all ask of it (AMB-233). */
 async function yearOfAll({ studies, declared, ids, homes, areas, hallGroupId }: ZoneOfGroups, asked: Asked, { seasons, plant }: Shared): Promise<Report[]> {
-  const count = total(homes), averageDwellingArea = meanHomeArea(declared, homes), adultsPerM2 = OccupancyCalculator.calculateDensity(zoneOf(declared[0]!).usage, total(areas), averageDwellingArea, count, declared.length)
+  const { onProgress, ...each } = asked, count = total(homes), averageDwellingArea = meanHomeArea(declared, homes), adultsPerM2 = OccupancyCalculator.calculateDensity(zoneOf(declared[0]!).usage, total(areas), averageDwellingArea, count, declared.length)
   const season = seasonsTogether(seasons), flats = needsYear(asked.indicators) ? { flats: { numberOfDwellings: count, averageDwellingArea } } : {}
-  return yearsTogether(studies, asked, { word: 'group', ids, homes, run: years => runGroupsOfZone(years, hallGroupId), group: { adultsPerM2, ...flats },
+  return yearsTogether(studies, each, { word: 'group', ids, homes, run: years => runGroupsOfZone(years, hallGroupId), group: { adultsPerM2, ...flats },
+    // All are in the same hour, so the first tells how far they are.
+    progressOf: i => i === 0 ? onProgress : undefined,
     beside: i => ({ ...season.of(i), ...(plant && { plant: { homes: homes[i]!, homesTogether: count, areaShare: areas[i]! / total(areas) } }) }) })
 }
 

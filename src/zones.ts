@@ -124,16 +124,29 @@ async function ownSeasons(studies: readonly Study[], panels: PanelsOf): Promise<
   return own
 }
 
+/** A year of a zone is announced as complete once for each zone, also when both run at once. The first zone then tells for both, in two halves. */
+function progressOf(zone: number, onProgress: SimulationOptions['onProgress']): SimulationOptions['onProgress'] {
+  const told = new Set<string>()
+  return onProgress && (({ mode, completed, total }) => {
+    if (mode === 'bbio') return onProgress({ mode, completed, total })
+    if (zone !== 0) return
+    if (2 * completed < total) return onProgress({ mode, completed: 2 * completed, total })
+    if (!told.has(mode)) onProgress({ mode, completed: total, total })
+    told.add(mode)
+    if (2 * completed > total) onProgress({ mode, completed: 2 * completed - total, total })
+  })
+}
+
 /**
  * Two zones on one boiler or heat pump (AMB-220). Their years run side by side, so that each hour knows what both ask of the plant.
  * Under common panels each also needs the electricity of the other. What a zone uses does not depend on the panels, so one year before gives that.
  */
 async function yearsOnPlant(studies: readonly Study[], declarations: readonly StudyDeclaration[], options: SimulationOptions, shared: boolean, panels: PanelsOf) {
   const homes = declarations.map(flatsOf), areas = declarations.map(areaOf), homesTogether = homes[0]! + homes[1]!, uses: (readonly number[])[] = [[], []], ids = declarations.map(({ building }) => building.zones[0]!.id)
-  const year = async (asked: SimulationOptions) => {
+  const year = async ({ onProgress, ...asked }: SimulationOptions) => {
     const season = seasonsTogether(shared ? [[1], [0]] : [[], []]), besides = studies.map((_, i): BesideOthers =>
       ({ ...season.of(i), ...panels(i, uses[1 - i]!), plant: { homes: homes[i]!, homesTogether, areaShare: areas[i]! / (areas[0]! + areas[1]!) } }))
-    const zones = await yearsTogether(studies, asked, { word: 'zone', ids, homes, run: runZonesOnPlant, group: {}, beside: i => besides[i]! })
+    const zones = await yearsTogether(studies, asked, { word: 'zone', ids, homes, run: runZonesOnPlant, group: {}, beside: i => besides[i]!, progressOf: i => progressOf(i, onProgress) })
     besides.forEach((beside, i) => { uses[i] = beside.panels?.own ?? [] })
     return { zones, own: season.own }
   }
