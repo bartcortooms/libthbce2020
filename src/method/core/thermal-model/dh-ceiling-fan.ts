@@ -68,7 +68,7 @@ export interface DhCeilingFanGates {
 }
 export interface DhCeilingFanHourInput extends DhCeilingFanGates {
   readonly occupiedCoolingSetpoint: Kelvin;
-  /** AMB-048: uncorrected comfort limit, never this fan's sensation credit. In Th-C it is the setpoint: the rise of Eq. 2546 is for Th-D. */
+  /** AMB-048: uncorrected comfort limit, never this fan's sensation credit. Outside the adaptive period it moves nothing, as the fans are then off. In Th-C it is the setpoint: the rise of Eq. 2546 is for Th-D. */
   readonly rawComfortLimit: Kelvin;
   readonly previousState: DhCeilingFanState;
   readonly previousEndpoint: {
@@ -276,7 +276,7 @@ export function prepareDhCeilingFan(system: DhCeilingFanSystem, geometry: DhCeil
     const radiant = temperature(endpoint.radiantTemperature, 'physical radiant predecessor');
     const target = temperature(input.occupiedCoolingSetpoint, 'occupied normal cooling target');
     const rawLimit = temperature(input.rawComfortLimit, 'raw comfort limit');
-    const adaptiveOffset = kelvinDifference(Math.max(0, rawLimit - target));
+    const adaptiveOffset = kelvinDifference(input.inSeason ? Math.max(0, rawLimit - target) : 0);
     // ✅ Eqs1646–1650: fully automatic uses its absolute trigger and does
     // NOT add adaptive offset or the occupied cooling target.
     let start: number;

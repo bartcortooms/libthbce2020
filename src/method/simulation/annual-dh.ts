@@ -1829,7 +1829,7 @@ function* residentialDhYear<S extends DhExtractionStartupState, V extends { pres
         isHeatingSeasonWithoutCooling: authorization.heatingAuthorized && !authorization.coolingAuthorized,
         occupiedCoolingSetpoint: control.occupiedCoolingSetpointKelvin,
         // AMB-048: controls always consume the raw limit, before fan sensation credit.
-        rawComfortLimit: control.rawComfortTemperatureKelvin,
+        rawComfortLimit: control.rawComfortTemperatureKelvin, adaptiveComfortPeriod: control.adaptivePeriod,
         pm1Closures: openingGroup.protectedBays.map(bay => integrator.getDhProtectedRprot(iteration + 1, group.id, bay)) });
     }
     const forcing = { ...prepared, openingExchange };

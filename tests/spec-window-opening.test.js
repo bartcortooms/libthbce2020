@@ -37,7 +37,7 @@ function comfortOrEnergy (g) {
     previous: { groupId: 'group', bayId: 'window', endHour: endHour - 1, interval: { lower: g.Rouv_op_man_1, upper: g.Rouv_op_man_1 } },
     previousOperative: { endHour: endHour - 1, temperature: kelvin(g.theta_op_1) },
     legalHour: g.Hleg_deb, occupied: g.i_occ_zone === 1, isHeatingSeasonWithoutCooling: heatingOnly(g),
-    occupiedCoolingSetpoint: kelvin(g.theta_iifr_plus), rawComfortLimit: kelvin(g.theta_iifr_plus + g.dtheta_conf_adapt),
+    occupiedCoolingSetpoint: kelvin(g.theta_iifr_plus), rawComfortLimit: kelvin(g.theta_iifr_plus + g.dtheta_conf_adapt), adaptiveComfortPeriod: true,
     outdoorTemperature: kelvin(g.theta_ext), noiseZone: g.expo_BR, maximumOpeningArea: 1
   })
   return {
