@@ -63,6 +63,7 @@ const wording = {
   COOLING_REPRESENTED: 'The air conditioning is switched off for DH, as the method asks (Annexe III §13.5.3.1). It is represented by a machine that never runs.',
   HOMES_ON_TAPS: 'The numbers of homes on the taps do not add up to those of the building. Each record of taps keeps its own number, as in Annexe III §9.6.3.2.2.2: a home can have several (AMB-187).',
   VENTILATION_OF_MEAN_HOME: 'Several ventilation units, or outlets which differ. Every home is given their mean airflow, duct leaks and fan power. These are the same in every hour, so the results are those of the building (AMB-189).',
+  BOILER_LEFT_OUT: 'A gas boiler behind the heat pumps stands among the heated rooms. DH by itself has the losses of the tanks, whose water stays at 55 °C, and leaves out those of the boiler. A study with Cep has both, as the plant works (AMB-307).',
   ANNUAL_INERTIA_CODE: 'The file has a code for the annual inertia that Annexe III §5.21.3.3 (p. 313) does not know. It enters the same capacity as for the sequential inertia, so the default, which takes that one, and the entered value give the same (AMB-209).',
   SEQUENTIAL_AREA: 'The file gives a class of sequential inertia with another exchange area than the Th-Bat rules have for that class (Tableaux 89 and 110). In those rules the class decides the area, so that one is used and not the number in the file (AMB-099).',
   LEAKAGE_CLASS: 'The leakage class of the ducts is read in the order of Annexe III Tableau 59: 0 to 3 for A, B, C and the default. The file does not document its codes.',
@@ -74,7 +75,7 @@ const wording = {
   // No DH.
   TWO_ZONES: 'The building is described as two zones. Its Bbio is calculated, but DH belongs to each zone, so one study cannot hold it. importRseeZones reads each zone with its equipment (AMB-206).',
   SEVERAL_GROUPS: 'The homes are described as several groups of one zone, each with its own temperatures. Their Bbio is calculated. DH belongs to each group, so one study cannot hold it. importRseeGroups reads each group with its equipment (AMB-230).',
-  ZONES_SHARE_GENERATION: 'A boiler, or another machine than a heat pump with a tank, stands among the heated rooms and serves both zones of the building. What it loses there depends on the use of both, so neither zone can be calculated by itself (AMB-206).',
+  ZONES_SHARE_GENERATION: 'A boiler alone, or another machine without a tank, stands among the heated rooms and serves both zones of the building. What it loses there depends on the use of both, so neither zone can be calculated by itself (AMB-206).',
   SHARED_GENERATION_ELSEWHERE: 'A tank, a boiler or another machine among the heated rooms serves this zone and another one. What it loses there depends on the use of both, so this zone cannot be calculated by itself.',
   HOMES_OF_GROUPS: 'The file does not say how many homes are in each group: the homes on the hot-water taps of the groups are missing or do not add up to those of the building. The groups share their air, so none of them has a DH.',
   AUTOMATIC_SETTINGS: 'Automatic shutters or roller blinds without the settings of their control. Annexe III Tableau 33 gives no conventional value. Pass automaticProtection to calculate them.',
@@ -88,7 +89,7 @@ const wording = {
   VENTILATION_VALUES: 'Ventilation airflows, fan powers or ducts which are missing or contradict each other.',
   OVERRUN_CODE: 'The overrun coefficient of the ventilation is missing or contradicts its code, or default and certified self-regulating outlets of Annexe III Tableau 58 stand together without any that has an evaluation.',
   AIR_INLET_TYPE: 'Air inlets that are neither fixed nor self-regulating, whose values are missing or give a flow that falls with the pressure, or several that differ in more than their modules.',
-  INERTIA_VALUES: 'Sequential or annual inertia which is missing, stores heat through an exchange area of zero, or has a code that Annexe III §5.21.3.3 does not know beside another capacity than the sequential one.',
+  INERTIA_VALUES: 'Sequential or annual inertia which is missing, stores heat through an exchange area of zero, or has a code that Annexe III §5.21.3.3 does not know beside another capacity than the sequential one. The codes 3 and 4 seem to be the annual classes light and medium of the Th-Bat rules. With the capacity of the class medium our DH was about half the official one, and the cause is not known (AMB-284).',
   HOT_WATER_SYSTEM: 'Hot water which does not come from heat-pump tanks in the heated volume, alone or with an electric element, or from electric tanks there, each with its own taps, or from tanks behind a hot-water loop, or from one gas condensing boiler there which also heats the home and has no tank.',
   HOT_WATER_LOOP_VALUES: 'A hot-water loop with an electric heater in it, without a length of its pipes or any value for their loss, or beside another network for the same homes.',
   BOILER_VALUES: 'Powers, efficiencies, losses or auxiliaries of the gas boiler which are missing or in a form which is not carried.',
@@ -304,6 +305,7 @@ function inertiaOf({ records, mapped, approximated, blockers, shab }: Reading, d
       // Without capacity of its own the annual node stores nothing, and its exchange area has no effect (Eqs. 316 and 332).
       annualArea === undefined || (annual === 0 && annualArea === 0) ||
       (sequential === 0 && !cms) || (annual === 0 && !cma)) {
+    // Also the annual classes light and medium: with their capacity DH is far from the official result, and the cause is not known (AMB-284).
     blockers.add('INERTIA_VALUES')
     return undefined
   }

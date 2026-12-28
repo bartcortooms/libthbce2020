@@ -79,6 +79,8 @@ describe('reading what DH depends on from a study file', () => {
     // Two capacities, two equal ones that are not those of the class, and another unknown code.
     for (const other of [coded(250, 300), coded(300, 300), coded(250, 250, 3)]) expect(codes(other.blockers)).toEqual(['INERTIA_VALUES'])
     expect(codes(coded(300, 300, 2, 0).blockers)).toEqual([])
+    // The classes light and medium of Tableau 113 of the Th-Bat rules (AMB-284).
+    for (const [code, capacity] of [[3, 2000], [4, 6000]]) expect(codes(coded(250, capacity, code).blockers)).toEqual(['INERTIA_VALUES'])
   })
 
   it('takes that code too where the sequential class adds nothing to the daily capacity (Tableau 54, AMB-209)', () => {

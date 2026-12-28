@@ -84,12 +84,11 @@ describe('the heat pumps of a building', () => {
 
   it('are refused when they are another plant', () => {
     const boiler = 'boiler'
-    // Pellets, a boiler that does not condense or gives only hot water, one behind the tank, a boiler among the rooms, an electric heater beside it, a machine on the ground, and without priority
+    // Pellets, a boiler that does not condense or gives only hot water, one behind the tank, an electric heater beside it, a machine on the ground, and without priority
     for (const given of [{ backup: boiler, boiler: { Generateur: 6 } }, { backup: boiler, boiler: { R_Pint: 95 } }, { backup: boiler, boiler: { Id_Fou_Gen_1: 3 } }, { backup: boiler, tank: { Type_prod_stockage: 3 } },
       { backup: boiler, heaters: true }, { source: { Id_Fl_Amont: 1 } }, { machine: { Sys_Thermo_ds: 2 } }, { generation: { Type_Priorite: 1 } }]) {
       expect(blockersOf(given), JSON.stringify(given)).toContain('HEATING_SYSTEM')
     }
-    expect(blockersOf({ backup: boiler, generation: { Pos_Gen: 1, Id_Et: 0 } })).toContain('HEATING_SYSTEM')
   })
   it('are refused when a value is missing or not carried', () => {
     for (const [given, code] of [[{ machine: { Statut_Donnee_Ch: 0 } }, 'HEAT_PUMP_VALUES'], [{ machine: { Theta_Aval_Air_Eau_Ecs: 7 } }, 'HEAT_PUMP_VALUES'], [{ backup: 'boiler', boiler: { Pn_gen: 0 } }, 'SHARED_BOILER_VALUES'],
@@ -196,6 +195,38 @@ it('one plant among the rooms heats two zones, each with its own towel rails', a
     expect(Math.abs(alone.dh.value - report.zones[i].dh.value)).toBeLessThan(0.02 * report.zones[i].dh.value)
   }
 }, 240000)
+
+describe('gas boilers behind the heat pumps, among the rooms (AMB-307)', () => {
+  const second = { Type_prod_stockage: 2, V_tot_appoint: 1200, Valeur_Certifiee_Justifiee_Defaut_Appoint: 1, UA_S_appoint: 2.5, Theta_Max_appoint: 90 }
+  const inside = { backup: 'boiler', boiler: { Idpriorite_Ch: 1 }, generation: { Pos_Gen: 1, Id_Et: 0 } }
+  const waterOf = summer => component(summer.declaration, 'hot-water').system.tank
+
+  it('are read there, with one tank or two', () => {
+    for (const tank of [{}, second]) {
+      const { declaration, summer } = imported(4, { ...inside, tank }), { storage, boilerBackup } = pumpOf(declaration).system
+      expect([storage.position, boilerBackup.generator.location]).toEqual([{ kind: 'HEATED_VOLUME' }, 'HEATED_VOLUME'])
+      expect(codes(summer.approximated)).toContain('BOILER_LEFT_OUT')
+    }
+    // 800 and 1200 litres, 3.2 and 2.5 W/K.
+    const both = waterOf(imported(4, { ...inside, tank: second }).summer), one = waterOf(imported(4, inside).summer)
+    expect([one.volume, one.standingLossCoefficient, both.volume]).toEqual([800, 3.2, 2000])
+    expect(both.standingLossCoefficient).toBeCloseTo(5.7, 12)
+  })
+
+  it('serve two zones, which are calculated together', async () => {
+    const { zones } = importRseeZones(onOneBoiler(sharedPump(2, { ...inside, tank: second }), sharedPump(3, { ...inside, tank: second, crossed: false })))
+    for (const { blockers, summer } of zones) expect([codes(blockers), codes(summer.blockers)]).toEqual([[], []])
+    const climate = teachingClimate(siteOf(zones[0].declaration))
+    const report = await simulateZones(zones.map(zone => compileDeclaration(zone.declaration, climate)), { indicators: ['dh', 'cep'] })
+    expect(report.cep.status).toBe('computed')
+    for (const { dh } of report.zones) expect(dh.status).toBe('computed')
+  }, 240000)
+
+  it('are refused there without heat pumps, or when they do not condense', () => {
+    const { zones } = importRseeZones(onOneBoiler(sharedPump(2, { ...inside, boiler: { R_Pint: 95 } }), sharedPump(3, { ...inside, crossed: false })))
+    for (const { summer } of zones) expect(codes(summer.blockers)).toContain('ZONES_SHARE_GENERATION')
+  })
+})
 
 it('the only group of a zone may be marked as its hall', () => {
   const marked = importRsee(replaced(sharedPump(), '<Is_Hall>0<', '<Is_Hall>1<')).report
