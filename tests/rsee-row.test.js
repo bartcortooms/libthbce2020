@@ -113,7 +113,13 @@ describe('a row of houses with the same equipment', () => {
     const constant = flow(ownHeaters([0.54, 0.36], [0.06, 0.04]), /<Mode_Reg_Debit_Ch>3</g, '<Mode_Reg_Debit_Ch>1<')
     expect(constant.blockers).toEqual([])
     expect(heating(constant.declaration).hydraulic).not.toHaveProperty('homeFlows')
-    // Parts that do not cover the floor.
+    // The same parts of eight tenths of the floor: the emitters give all the heat (Eq. 797, AMB-258).
+    const partly = importRseeEnergy(ownHeaters([0.432, 0.288], [0.048, 0.032]))
+    expect(partly.blockers).toEqual([])
+    expect(codes(partly.approximated)).toContain('ROOMS_WITHOUT_EMITTER')
+    expect(heating(partly.declaration).emitter.electric.servedAreaRatio).toBeCloseTo(0.1, 12)
+    expect(heating(partly.declaration).hydraulic.homeFlows).toEqual([expect.closeTo(1.2, 12), expect.closeTo(0.8, 12)])
+    // Parts of more than the floor.
     expect(codes(importRseeEnergy(ownHeaters([0.54, 0.36], [0.06, 0.06])).blockers)).toEqual(['HEATING_EMITTERS'])
   }, 180000)
 

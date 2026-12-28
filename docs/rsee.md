@@ -114,7 +114,7 @@ if (buildings.every(({ zones }) => zones.every(zone => zone.declaration))) {
 }
 ```
 
-A building that shares nothing comes back alone. The Atelier does not use this yet.
+A building that shares nothing comes back alone. [The Atelier](#in-the-atelier) uses this for the Cep of the building on screen.
 
 The report has four lists of notes (`mapped`, `approximated`, `dropped`, `defaults`), each with a stable `code`, an English `message`, a `count` when it concerns elements and an `effect` on the Th-B results. It also has `unrecognised`, `coverage` and `verdict`, described under [What the report guarantees](#what-the-report-guarantees). `fileResults` holds the tool's own Bbio, DH, Cep and Cep,nr with their ceilings, annual and monthly needs and loss coefficients. `rseeResults(xml)` reads them from a separate result file.
 
@@ -304,7 +304,7 @@ The options are those of `importRsee`, and `permitDepositDate` for a file which 
 | Circuit of the radiators of all homes in one record | Divided by the number of homes ([AMB-192](choices-equipment.md) for a gas boiler, [AMB-199](choices-equipment.md) for a heat pump). So is the power of one electric emitter which all homes have beside the radiators of their heat pumps |
 | Emitter class for the start-up of the heat pump | As entered: 2 for radiators, or 3, the default of a water circuit (Tableau 216, [AMB-178](choices-equipment.md)) |
 | Electric emitter | Kept for one house, with its own generator. In a row it is refused. When the file attaches that generator to another building, the house gets one with the same power |
-| Electric heaters without a heat pump for the heating | Kept: variation, power and presence detection room by room (AMB-183). Heaters of different kinds each count for their part of the floor. Several generations are calculated as one ([AMB-205](choices-equipment.md)) |
+| Electric heaters without a heat pump for the heating | Kept: variation, power and presence detection room by room (AMB-183). Heaters of different kinds each count for their part of the floor. When all emitters together serve less than the whole floor, they still give all the heat, and the note `ROOMS_WITHOUT_EMITTER` says so ([AMB-258](choices-equipment.md)). This holds for radiators and indoor units too. Several generations are calculated as one ([AMB-205](choices-equipment.md)) |
 | Wood stove | Kept: power, efficiency and fan, with the shares of page 533 for the stove and the electric heaters. A stove that is written with one level and with two counts as serving two. Refused: a stove regulated by hand, one that stores heat, more than 100 m² without the bathrooms ([AMB-201](choices-equipment.md)) |
 | Air-to-air machine | Kept: the measured part of its two tables or the pivots, limits, compressor, auxiliaries, and the programme for cooling. In flats, several machines may serve the whole building. Refused: a cascade of several machines, machines shared by houses, a machine that only heats or only cools |
 | Indoor units | Kept: variation in space and time, their part of the floor, and the power and control of the fans of units with ducts. Refused: fans that people set by hand. Each gives all the heat of its rooms. Units that share a room with a heater are refused ([AMB-114](choices-equipment.md)) |
@@ -336,6 +336,8 @@ The blockers are those of `importRseeSummer` and: `PERMIT_DATE`, `AIR_CONDITIONE
 - **DH** is given for each part, by the study and by us, with the ceiling of each. A switch over the picture chooses the part. The picture, the year, the hours, the calculation and the other assumption are those of that part. The page starts with the part that is closest to its own ceiling in the file. The tab always has the DH of that part, and names it. When only one part can be calculated, the page starts with that one, and says for the other what is missing.
 - **Cep and Cep,nr** are those of the building, when both parts have what `simulateZones` needs. They stand beside those of the study. There is no picture of them yet, and no calculation to follow: the page says so.
 - **Bbio** is calculated in parts. The kWh of its pictures are those of both and the temperatures their mean, by floor area. An hour has the equations of each zone, and no picture of the three temperatures.
+
+**A building whose plant also serves [other buildings](#several-buildings-on-one-plant)** shows that building alone. Its Bbio and DH come first. Then the page calculates all buildings on the plant together for its Cep and Cep,nr, which takes a few times as long. It says beside the Cep that the plant serves the others too. There is no picture of this Cep yet. When one of the other buildings cannot be calculated, there is no Cep of ours, and the page says that this is the reason.
 
 **A building with [several groups in one zone](#several-groups-in-one-zone)** opens in the same way, with a DH for each group. The page calls them “Groupe 1 · Group 1” and so on, in the order of the file, with the homes and the floor area of each. All groups are calculated together with `simulateGroups`, because they share their air. So when one cannot be calculated, none has a DH. With more than two groups the bars show the group that is chosen over the picture, and the title has the DH of all. Two zones with several groups in one of them have Bbio alone.
 

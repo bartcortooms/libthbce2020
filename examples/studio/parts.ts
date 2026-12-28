@@ -5,6 +5,7 @@
 import { compileBioclimatic, compileDeclaration } from '../../dist/index.js'
 import { L } from './i18n.ts'
 import type { BioclimaticDeclaration, Climate, GroupsOptions, Study, StudyDeclaration } from '../../dist/index.js'
+import type { OnePlant } from './plant-year.ts'
 import type { AnnualReport, OpenedStudy, Part, Run } from './types.ts'
 
 /** Of two zones the first is always the one that air crosses in winter. Groups keep the order of their file. */
@@ -12,6 +13,8 @@ export interface InParts extends BioclimaticDeclaration {
   parts: readonly (StudyDeclaration | null)[]
   /** What groups have together besides their studies: see `simulateGroups`. */
   together?: Pick<GroupsOptions, 'hall' | 'houses'>
+  /** Where its plant serves other buildings too. The parts then have what DH needs, and Cep comes from here. */
+  onePlant?: OnePlant
 }
 // What the parts are, and what they are called, is only said here.
 type Whole = Pick<BioclimaticDeclaration, 'building'>
@@ -58,6 +61,7 @@ export function prepareParts(house: InParts, climate: Climate): { whole: Study; 
   const { parts, ...envelope } = house,
     { zones } = house.building
   delete envelope.together
+  delete envelope.onePlant
   if (divisionOf(house) === 'groups') {
     if (parts.length !== zones[0].groups.length) throw new Error('A building in groups has a part for each of them.')
   } else if (parts.length !== 2 || parts.some((part, i) => part && isCrossed(part) !== (i === 0)))

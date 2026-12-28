@@ -29,6 +29,16 @@ describe('a reversible air-to-air machine of a study file', () => {
     expect(JSON.stringify(declaration)).not.toContain('MARKER')
   })
 
+  it('gives all the heat of the home where a room has no emitter (AMB-258)', () => {
+    const { declaration, blockers, approximated } = importRseeEnergy(replaced(cooled(), '<Rat_s_ch>0.55<', '<Rat_s_ch>0.05<'))
+    expect(blockers).toEqual([])
+    expect(codes(approximated)).toContain('ROOMS_WITHOUT_EMITTER')
+    // Eq. 797 on 100 m²: (0.05 + 0.37) / 0.5 for the units and 0.08 / 0.5 for the heaters.
+    const { emitter } = component(declaration, 'air-units')
+    expect(sum(emitter.servedAreasM2)).toBeCloseTo(84, 9)
+    expect(emitter.bathroomsM2).toBeCloseTo(16, 9)
+  })
+
   it('may serve every room', () => {
     const { declaration, blockers } = importRseeEnergy(cooled(1, { bathrooms: false }))
     expect(blockers).toEqual([])
@@ -95,7 +105,7 @@ describe('a reversible air-to-air machine of a study file', () => {
     expect(blockedBy(/<P_VCV_gv>0</g, '<P_VCV_gv>90<')).toEqual(['AIR_CONDITIONED'])
     expect(blockedBy('<Delta_Temp_vt_ch>0.5<', '<Delta_Temp_vt_ch>0.7<')).toEqual(['AIR_CONDITIONED'])
     expect(blockedBy(/<Classe_Variation_Spatiale_Froid>2</g, '<Classe_Variation_Spatiale_Froid>3<')).toEqual(['AIR_CONDITIONED'])
-    expect(blockedBy('<Rat_s_ch>0.08<', '<Rat_s_ch>0.05<')).toEqual(['HEATING_EMITTERS'])
+    expect(blockedBy('<Rat_s_ch>0.08<', '<Rat_s_ch>0.09<')).toEqual(['HEATING_EMITTERS'])
     // A machine for several homes, on another air, or beside another one for the cooling.
     expect(blockedBy('<Rdim>1</Rdim><Cat_Gen>', '<Rdim>2</Rdim><Cat_Gen>')).toEqual(['HEATING_SYSTEM'])
     expect(blockedBy('<Rdim>3</Rdim><Cat_Gen>', '<Rdim>1</Rdim><Cat_Gen>', cooled(3))).toEqual(['HEATING_SYSTEM'])

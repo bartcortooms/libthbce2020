@@ -4,8 +4,10 @@ import { simulate, simulateGroups, simulateZones } from '../../dist/index.js'
 import { curvesOf } from './curves.ts'
 import { computed } from './figures.ts'
 import { divisionOf, highest, prepareParts } from './parts.ts'
+import { amountsOf, yearOnPlant } from './plant-year.ts'
 import type { Climate, ComfortHour, HourlyResults, Progress, Report, Study } from '../../dist/index.js'
 import type { InParts } from './parts.ts'
+import type { Amounts } from './plant-year.ts'
 import type { AnnualReport, Figure, PartYear } from './types.ts'
 
 interface Asked {
@@ -15,8 +17,8 @@ interface Asked {
   /** Our own hypotheses, for a figure once more: see other-assumption.ts. */
   assume?: (study: Study) => Study
   progress?: (progress: Progress) => void
-  /** The report as far as it is there. */
-  early?: (report: AnnualReport) => void
+  /** The report as far as it is there, with the years of the parts when they are. */
+  early?: (report: AnnualReport, parts?: (PartYear | undefined)[]) => void
 }
 interface PartsYear {
   report: AnnualReport
@@ -26,7 +28,6 @@ interface PartsYear {
   parts: (PartYear | undefined)[]
 }
 type Years = (Report | undefined)[]
-type Amounts = Pick<AnnualReport, 'cep' | 'cepNr' | 'finalEnergy'>
 
 /** All parts at once. Groups share their air, and one boiler can serve all parts, also for DH alone. Cep needs the summer of each, so that comes with it. */
 async function together(
@@ -59,13 +60,10 @@ async function together(
       })
       return { ...whole, reports: zones }
     },
-    { reports, cep, cepNr, finalEnergy } = await (divisionOf(house) === 'groups' ? ofGroups() : ofZones()),
-    { cep: first } = reports[0],
-    // How it comes about is in the year of each part. The page has no picture of that yet, and only names the edition.
-    detail = computed(first) ? { edition: first.detail.edition } : {}
+    { reports, ...whole } = await (divisionOf(house) === 'groups' ? ofGroups() : ofZones())
   return {
     years: [...reports],
-    amounts: cepToo ? ({ cep: { ...cep, detail }, cepNr, finalEnergy } as unknown as Amounts) : undefined
+    amounts: cepToo ? amountsOf({ ...whole, zones: reports }) : undefined
   }
 }
 async function summersOf(parts: readonly (Study | undefined)[], { days, progress }: Asked): Promise<Years> {
@@ -99,8 +97,8 @@ function partYear(year: Report | undefined): PartYear | undefined {
 export async function yearOfParts(house: InParts, climate: Climate, asked: Asked): Promise<PartsYear> {
   const { figs, days, assume = (study: Study) => study, progress, early } = asked,
     cepToo = figs.includes('cep') && house.parts.every(part => part?.cep),
-    { whole, parts: read } = prepareParts(house, climate),
-    parts = read.map(part => part && assume(part)),
+    { whole, parts: prepared } = prepareParts(house, climate),
+    parts = prepared.map(part => part && assume(part)),
     installed = parts.filter(part => part !== undefined),
     { hours, ...first } = await simulate(figs.includes('bbio') ? assume(whole) : whole, {
       indicators: ['bbio'],
@@ -123,10 +121,11 @@ export async function yearOfParts(house: InParts, climate: Climate, asked: Asked
   if (!years && divisionOf(house) === 'zones' && figs.some(fig => fig !== 'bbio')) years = await summersOf(parts, asked)
   const top = highest(years?.map(year => (computed(year?.dh) ? year.dh.value : undefined)))
   if (top !== undefined) Object.assign(report, { dh: years![top]!.dh })
-  return {
-    report,
-    hours,
-    summers: (years ?? []).map(year => year?.hours?.comfort),
-    parts: (years ?? []).map(partYear)
+  const read = (years ?? []).map(partYear)
+  if (house.onePlant && figs.includes('cep')) {
+    // The other buildings take as long again, so what is there does not wait for them.
+    early?.(report, read)
+    Object.assign(report, await yearOnPlant(house.onePlant, climate, { assume, progress }))
   }
+  return { report, hours, summers: (years ?? []).map(year => year?.hours?.comfort), parts: read }
 }

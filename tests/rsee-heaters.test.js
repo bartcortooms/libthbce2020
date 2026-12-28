@@ -84,7 +84,7 @@ describe('electric heaters and a heat pump water heater of a study file', () => 
     }
     expect(blocked('<detection_presence>1<', '<detection_presence>2<')).toEqual(['HEATING_EMITTERS'])
     expect(blocked('<Typologie_Emetteur_Chaud>2<', '<Typologie_Emetteur_Chaud>3<')).toEqual(['HEATING_EMITTERS'])
-    expect(blocked('<Rat_s_ch>1<', '<Rat_s_ch>0.9<')).toEqual(['HEATING_EMITTERS'])
+    for (const part of [0, 1.1]) expect(blocked('<Rat_s_ch>1<', `<Rat_s_ch>${part}<`)).toEqual(['HEATING_EMITTERS'])
     expect(blocked('<Type_Gestion_Chaud_Gen>2<', '<Type_Gestion_Chaud_Gen>1<', study(2, { apart: true }))).toEqual(['HEATING_SYSTEM'])
     expect(blocked('</Generation_Collection>', heatersOf(30, 1, 2) + '</Generation_Collection>')).toEqual(['HEATING_SYSTEM'])
     expect(blocked('<Sys_Thermo_Ecs>1<', '<Sys_Thermo_Ecs>3<')).toEqual(['HEATING_SYSTEM'])
@@ -216,6 +216,25 @@ const twoKinds = (changes, { apart = false, homes = 1 } = {}) => {
     generations: apart ? heatersOf(1, 1, 4 * homes) + heatersOf(2, 1, 0.5 * homes) : heatersOf(1, 1, 4.5 * homes), branches: branchOf(1, 1) + (apart ? branchOf(2, 2) : '') } }))
 }
 const plain = { detection_presence: 0 }
+
+describe('emitters that serve less than the whole floor of a study file (AMB-258)', () => {
+  it('give all the heat of the group', () => {
+    const whole = importRseeEnergy(study()), part = importRseeEnergy(replaced(study(), '<Rat_s_ch>1<', '<Rat_s_ch>0.9<'))
+    expect(codes(part.approximated)).toContain('ROOMS_WITHOUT_EMITTER')
+    expect(codes(whole.approximated)).not.toContain('ROOMS_WITHOUT_EMITTER')
+    expect(component(part.declaration, 'heating').emitter.servedAreaRatio).toBe(1)
+    expect(part.declaration).toEqual(whole.declaration)
+  })
+
+  it('keep their proportions among each other', () => {
+    // Eq. 797: 0.2 of the floor beside 0.6 is 0.2 / 0.8 of the heat.
+    const xml = study(1, { equipment: { emitters: replaced(emitterOf(2, 0.2, 1), '<Typologie_Emetteur_Chaud>2<', '<Typologie_Emetteur_Chaud>1<') + emitterOf(1, 0.6, 1), generations: heatersOf(1, 1, 4.5), branches: branchOf(1, 1) } })
+    const { declaration, blockers } = importRseeEnergy(xml), { emitter } = component(declaration, 'heating')
+    expect(blockers).toEqual([])
+    expect(emitter.servedAreaRatio).toBe(1)
+    expect(emitter.otherHeaters.map(({ servedAreaRatio }) => servedAreaRatio)).toEqual([expect.closeTo(0.25, 12)])
+  })
+})
 
 describe('electric heaters of two kinds in one home of a study file (AMB-205)', () => {
   it('are carried with their part of the floor, the larger part first', () => {

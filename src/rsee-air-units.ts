@@ -5,7 +5,7 @@
 // such share is 1, no two emitters share a room, and that is the only case which is read here (Annexe III §8.2.3, page 532).
 //
 // A building of flats may have machines that serve all of them (AMB-261). Its indoor units may have ducts and fans of their own (AMB-262).
-import { alike, wholeFloor } from './rsee-row.js'
+import { alike, raisedBy } from './rsee-row.js'
 import type { XmlNode } from './rsee-xml.js'
 import type { Records } from './rsee-records.js'
 import {
@@ -177,14 +177,16 @@ function coolingProgrammeOf({ records, blockers }: Reading, generation: XmlNode)
 
 /** The part of the floor which the units serve, and what both sorts of emitters declare. */
 function emittersOf(reading: Reading) {
-  const { records, blockers } = reading
+  const { records, approximated, blockers } = reading
   const emitters = records.list(records.group, 'Emetteur_Collection', 'Emetteur'), cools = (item: XmlNode) => records.number(item, 'Is_emetteur_froid') === 1
   const units = emitters.filter(cools), heaters = emitters.filter(item => !cools(item)), [unit] = units, [heater] = heaters
   const part = (item: XmlNode) => records.number(item, 'Rat_s_ch')
   const read = unit && unitOf(records, unit), fans = fansOf(reading, units), beside = heater && records.off(heater, 'detection_presence') ? emissionOf(records, heater, 1) : undefined
   if (!read || !fans || !alike(units, 'Id_Dist_1re', ...speeds)) return void blockers.add('AIR_CONDITIONED')
-  if (!wholeFloor(emitters.map(part)) || !alike(heaters, 'Id_Dist_1re') || (heater && !beside)) return void blockers.add('HEATING_EMITTERS')
-  return { units, heaters, unit: read, fans: fans === 'NONE' ? undefined : fans, heater: beside?.emission, share: heater ? units.reduce((sum, item) => sum + part(item)!, 0) : 1 }
+  const raised = raisedBy(emitters.map(part))
+  if (raised === undefined || !alike(heaters, 'Id_Dist_1re') || (heater && !beside)) return void blockers.add('HEATING_EMITTERS')
+  if (raised > 1) approximated.add('ROOMS_WITHOUT_EMITTER')
+  return { units, heaters, unit: read, fans: fans === 'NONE' ? undefined : fans, heater: beside?.emission, share: heater ? raised * units.reduce((sum, item) => sum + part(item)!, 0) : 1 }
 }
 
 /** At most 100 m² for each unit (Annexe III page 531). The file does not say how many there are, and their number changes no result. */

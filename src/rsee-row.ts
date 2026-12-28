@@ -25,3 +25,13 @@ export const alike = (records: readonly XmlNode[], ...besides: readonly string[]
 /** Whether the parts of the floor make up the whole. Some files round each part at the fourth digit, so many parts can miss it by more. */
 export const wholeFloor = (shares: readonly (number | undefined)[]) =>
   shares.every(share => share !== undefined && share > 0) && Math.abs(shares.reduce<number>((sum, share) => sum + share!, 0) - 1) <= Math.max(1e-4, 5e-5 * shares.length)
+
+/**
+ * What raises the part of the floor of each emitter to its share of the heat. The text allows a sum below 1, for rooms without
+ * an emitter, and divides each part by it (Annexe III p. 520, Eq. 797, AMB-258). Undefined for a sum of 0 or above 1.
+ */
+export function raisedBy(parts: readonly (number | undefined)[]): number | undefined {
+  if (wholeFloor(parts)) return 1
+  const sum = parts.reduce<number>((total, part) => total + (part ?? 0), 0)
+  return sum < 1 && parts.every(part => part !== undefined && part > 0) ? 1 / sum : undefined
+}
