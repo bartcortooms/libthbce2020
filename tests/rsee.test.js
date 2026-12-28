@@ -461,6 +461,18 @@ describe('reading an RE2020 study file', () => {
     expect(closed.report.approximated.find(note => note.code === 'WINTER_TRAVERSANCE').effect).toBe('none')
   })
 
+  it('reads a thermal bridge to an unheated space which the file does not have as one to the outside (AMB-241)', () => {
+    // The third bridge of the file faces the garage, space 7. No space has number 9.
+    const bridgeTo = space => syntheticRsee().replace(/(<Lineaire><Index>3<.*?<Id_Et>)7</s, `$1${space}<`), known = importRsee(bridgeTo(7)), missing = importRsee(bridgeTo(9)), outside = importRsee(bridgeTo(0))
+    expect(known.declaration.building.envelope.linearThermalBridges[2]).toMatchObject({ type: 'buffer', bFactor: 0.8 })
+    expect(missing.declaration).toEqual(outside.declaration)
+    expect(missing.declaration.building.envelope.linearThermalBridges[2]).toMatchObject({ bFactor: 1, ratioPsiBoundary: { kind: 'EXTERIOR' } })
+    expect(missing.report.approximated.find(note => note.code === 'BRIDGE_SPACE_MISSING')).toMatchObject({ count: 1, effect: 'direction-unknown' })
+    for (const { report } of [known, outside]) expect(codes(report.approximated).BRIDGE_SPACE_MISSING).toBeUndefined()
+    // A wall can carry much of the losses, so it still refuses the file.
+    expect(() => importRsee(syntheticRsee().replace(/(<Paroi_Opaque><Index>5<.*?<Id_Et>)7</s, '$19<'))).toThrow(/names buffer space 9/)
+  })
+
   it('derives one statement about the comparison with the file\'s own results', () => {
     // Everything which enters the calculation was read: a gap is a difference between the two calculations.
     const exact = importRsee(syntheticRsee({ buildings: [{ exact: true }], department: 6, altitude: 1 })).report

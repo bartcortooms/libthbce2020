@@ -9,7 +9,7 @@
  */
 import { type Celsius, type Watts, type WattHours, type WattsPerKelvin, hours, wattHours, watts } from '../../utils/units.js';
 import type { IdleRatioInput } from './air-water-heat-pump.js';
-import type { MeasuredPerformanceStatus } from './heating-thermodynamic-matrix.js';
+import { prepareContinuousPoint, variableCompressorAtPartLoad, type ContinuousPoint, type MeasuredPerformanceStatus } from './heating-thermodynamic-matrix.js';
 import {
   ECS_PIVOT_COLUMN, ECS_PIVOT_ROW, ECS_AIR_C, ECS_EXTRACTED_AIR_C, ECS_EXTRACTED_AIR_PIVOT_COLUMN,
   prepareAirWaterEcsMatrix, prepareExtractedAirEcsMatrix, interpolateEcs, ecsOutsideLimits, type ExtractedAirWaterEcsProduct,
@@ -118,9 +118,11 @@ export interface ThermodynamicWaterHeaterGenerator {
   readonly idleRatio: IdleRatioInput;
   /**
    * REQ-080 Fonc_compr, required (no conventional value in the nomenclature, A 26957):
-   * Only ON_OFF = 2 (IdCET « Fonc_compr=2 », A 47519) is supported.
+   * ON_OFF = 2 is the output of IdCET (« Fonc_compr=2 », A 47519). VARIABLE = 1 needs `continuous` (AMB-243).
    */
   readonly compressorControl: 'ON_OFF' | 'VARIABLE';
+  /** Statut_fonct_continu, LRcontmin and CcpLRcontmin (pp. 751, 809 and 810). Only for a compressor of variable speed. */
+  readonly continuous?: ContinuousPoint;
   /**
    * REQ-081 i_hivernal by meaning. The nomenclature (A 22671) and the cascade algorithm
    * (A 23668–23669) number it differently; only « toute l'année » means the same in both.
@@ -134,6 +136,8 @@ export interface PreparedThermodynamicWaterHeaterGenerator extends Thermodynamic
   /** ✅ §8.23.3.6.1 Waux,0 = Taux × {Pabs(ipivot, jpivot)} of the ECS mode. */
   readonly idlePowerPerMachine: Watts;
   readonly correctedIdleRatio: number;
+  /** The lowest load without stops, for a compressor of variable speed. */
+  readonly lowestLoad?: ReturnType<typeof prepareContinuousPoint>;
 }
 
 export interface ThermodynamicWaterHeaterHourRequest {
@@ -186,6 +190,16 @@ function requireAirSource(product: ThermodynamicWaterHeaterGenerator): void {
   if (extractedAir.lowestOutletC !== 'NONE') finite('extractedAir.lowestOutletC', extractedAir.lowestOutletC, -50, 100);
 }
 
+/** Fonc_compr of p. 751, and the values that only a compressor of variable speed has. */
+function requireCompressor({ compressorControl, continuous }: ThermodynamicWaterHeaterGenerator): void {
+  if (compressorControl !== 'ON_OFF' && compressorControl !== 'VARIABLE') {
+    throw new Error(`${LABEL} requires an explicit compressorControl (Fonc_compr) declaration; it has no conventional value.`);
+  }
+  if (compressorControl === 'ON_OFF' && continuous !== undefined) {
+    throw new Error(`${LABEL} continuous belongs to a compressor of variable speed (compressorControl VARIABLE).`);
+  }
+}
+
 /** REQ-080 / REQ-082: validate the admitted family and preprocess the Figure 126 matrices once. */
 export function prepareThermodynamicWaterHeaterGenerator(
   product: ThermodynamicWaterHeaterGenerator,
@@ -200,12 +214,7 @@ export function prepareThermodynamicWaterHeaterGenerator(
   if (product.identicalMachines !== 1) {
     throw new Error(`${LABEL} identicalMachines (Rdim) must be exactly 1 (one unit per house, a family literal).`);
   }
-  if (product.compressorControl === 'VARIABLE') {
-    throw new Error(`${LABEL} compressorControl VARIABLE (Fonc_compr = 1) is outside this admission; only ON_OFF (Fonc_compr = 2, the IdCET value) is supported.`);
-  }
-  if (product.compressorControl !== 'ON_OFF') {
-    throw new Error(`${LABEL} requires an explicit compressorControl (Fonc_compr) declaration; it has no conventional value.`);
-  }
+  requireCompressor(product);
   if (product.seasonalOperation !== 'ALL_YEAR') {
     throw new Error(`${LABEL} seasonalOperation ${String(product.seasonalOperation)} is outside this admission; a type0 tank without backup is admitted only with year-round operation.`);
   }
@@ -241,6 +250,7 @@ export function prepareThermodynamicWaterHeaterGenerator(
   const correctedIdleRatio = idle.status === 'SOURCE_DEFAULT' ? CET_ECS_DEFAULT_IDLE_RATIO
     : idle.ratio * (idle.status === 'JUSTIFIED' ? 1.1 : 1); // ratio checked finite in [0, 1] above.
   finite('corrected idle ratio', correctedIdleRatio, 0, 1);
+  const lowestLoad = product.compressorControl === 'VARIABLE' ? prepareContinuousPoint(LABEL, product.continuous, correctedIdleRatio) : undefined;
   const pivotAbsorbedPower = matrix.absorbedPowerW[ECS_PIVOT_ROW][onExtractedAir ? ECS_EXTRACTED_AIR_PIVOT_COLUMN : ECS_PIVOT_COLUMN];
   const idlePowerPerMachine = watts(correctedIdleRatio * pivotAbsorbedPower);
   if (!Number.isFinite(idlePowerPerMachine) || idlePowerPerMachine < 0 ||
@@ -254,7 +264,7 @@ export function prepareThermodynamicWaterHeaterGenerator(
       usefulEcsCop: Object.freeze(matrix.usefulEcsCop.map(row => Object.freeze([...row]))),
       cellProvenance: Object.freeze(matrix.cellProvenance.map(row => Object.freeze([...row]))),
       limits: Object.freeze({ ...matrix.limits }) }),
-    idlePowerPerMachine, correctedIdleRatio });
+    idlePowerPerMachine, correctedIdleRatio, ...(lowestLoad ? { lowestLoad: Object.freeze(lowestLoad) } : {}) });
 }
 
 /** The air in front of the machine. Extracted air has a flow as well, which limits the heat. */
@@ -294,7 +304,7 @@ function fullLoad(product: PreparedThermodynamicWaterHeaterGenerator, { temperat
  *    min(Q_req_sto; Pmax·Rdim·1 h)/(UAhx·1 h), Pmax = Pfou_pc_brut evaluated once at
  *    θb_moy_ech (0 when the limits already block the machine there).
  * 2. ✅ Eq1295 Q_req_act = Q_req/Rdim; §8.23.3.7.3 limits at θaval.
- * 3. ✅ Eqs1298–1304 (Fonc_compr = 2) with Deq = 0,5 min and Dfou0 = 26 min.
+ * 3. ✅ Eqs1298–1304 (Fonc_compr = 2) or Eqs1305–1318 (Fonc_compr = 1, AMB-243) with Deq = 0,5 min and Dfou0 = 26 min.
  * 4. ✅ Eq1324 P_abs-LR = W_aux-0 at zero request or outside the limits, while called.
  */
 export function calculateThermodynamicWaterHeaterHour(
@@ -344,9 +354,17 @@ export function calculateThermodynamicWaterHeaterHour(
     if (compressorFullLoad <= 0) {
       throw new Error(`${LABEL} interpolated ECS Pabs ${atAval.absorbed} W must exceed Waux0 ${idle} W during positive operation.`);
     }
-    compressorPerMachine = compressorFullLoad * loadingRatio; // ✅ Eq1301.
-    cyclingPerMachine = compressorFullLoad * CET_DEQ_MIN * loadingRatio * (1 - loadingRatio) / CET_ECS_DFOU0_MIN; // ✅ Eq1302.
-    auxiliaryPerMachine = idle; // ✅ Eq1303.
+    if (product.lowestLoad) {
+      const part = variableCompressorAtPartLoad({ label: LABEL, performanceName: 'COP', idle, loadingRatio, suppliedPerMachine,
+        minimum: product.lowestLoad.continuousMinimumLoadingRatio, copRatio: product.lowestLoad.continuousCopRatioAtMinimum,
+        fullLoadAbsorbedPower: atAval.absorbed, availablePower: fullLoadSuppliedPower, dfou0Min: CET_ECS_DFOU0_MIN });
+      compressorPerMachine = part.compressor;
+      cyclingPerMachine = part.cycling;
+    } else {
+      compressorPerMachine = compressorFullLoad * loadingRatio; // ✅ Eq1301.
+      cyclingPerMachine = compressorFullLoad * CET_DEQ_MIN * loadingRatio * (1 - loadingRatio) / CET_ECS_DFOU0_MIN; // ✅ Eq1302.
+    }
+    auxiliaryPerMachine = idle; // ✅ Eqs1303, 1310 and 1317.
   } else if (request.called) {
     auxiliaryPerMachine = idle; // ✅ Eq1324 zero request or outside limits; REQ-081 books it to ECS.
   }

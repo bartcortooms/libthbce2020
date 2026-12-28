@@ -89,10 +89,35 @@ describe('electric heaters and a heat pump water heater of a study file', () => 
     expect(blocked('</Generation_Collection>', heatersOf(30, 1, 2) + '</Generation_Collection>')).toEqual(['HEATING_SYSTEM'])
     expect(blocked('<Sys_Thermo_Ecs>1<', '<Sys_Thermo_Ecs>3<')).toEqual(['HEATING_SYSTEM'])
     expect(blocked('<Fonctionnement_Compresseur>2<', '<Fonctionnement_Compresseur>1<')).toEqual(['WATER_HEATER_VALUES'])
+    expect(blocked('<Fonctionnement_Compresseur>2<', '<Fonctionnement_Compresseur>3<')).toEqual(['WATER_HEATER_VALUES'])
     expect(blocked('<Pvent_Gaine>0<', '<Pvent_Gaine>5<')).toEqual(['WATER_HEATER_VALUES'])
     expect(blocked('<Id_SF_Extraction>1<', '<Id_SF_Extraction>2<', study(1, { water: extracted }))).toEqual(['WATER_HEATER_VALUES'])
     expect(blocked('<z_reg_appoint>2<', '<z_reg_appoint>5<')).toEqual(['TANK_CONTROL'])
   })
+})
+
+describe('a water heater with a compressor of variable speed in a study file (AMB-243)', () => {
+  const variable = fields => replaced(study(), '<Fonctionnement_Compresseur>2<', `${fields}<Fonctionnement_Compresseur>1<`)
+
+  it('is carried as written, with the default or its own lowest load', () => {
+    const { declaration, blockers, approximated } = importRseeEnergy(variable('<Statut_Fonctionnement_Continu>2</Statut_Fonctionnement_Continu>'))
+    expect(blockers).toEqual([])
+    expect(codes(approximated)).toContain('WATER_COMPRESSOR')
+    expect(component(declaration, 'hot-water').system.generator).toMatchObject({ compressorControl: 'VARIABLE', continuous: { status: 'SOURCE_DEFAULT' } })
+    const own = importRseeEnergy(variable('<Statut_Fonctionnement_Continu>1</Statut_Fonctionnement_Continu><LRcontmin>0.3</LRcontmin><CCP_LRcontmin>1.2</CCP_LRcontmin>'))
+    expect(component(own.declaration, 'hot-water').system.generator.continuous).toEqual({ status: 'JUSTIFIED', minimumLoadingRatio: 0.3, copRatioAtMinimum: 1.2 })
+    const usual = importRseeEnergy(study())
+    expect(codes(usual.approximated)).not.toContain('WATER_COMPRESSOR')
+    expect(component(usual.declaration, 'hot-water').system.generator.compressorControl).toBe('ON_OFF')
+  })
+
+  it('uses at most the loss of switching less than one that switches on and off', async () => {
+    const used = async xml => (await run(importRseeEnergy(xml).declaration)).finalEnergy.detail.annual.thermodynamicWaterHeater.consumed
+    const [slows, switches] = [await used(variable('<Statut_Fonctionnement_Continu>2</Statut_Fonctionnement_Continu>')), await used(study())]
+    // Eq. 1302 with 0.5 and 26 min: 0.5 / 26 × (1 − LR) of what the compressor uses, so never more than 1.93 %. Eq. 1281 keeps the COP.
+    expect(slows).toBeLessThan(switches)
+    expect(switches / slows - 1).toBeLessThan(0.5 / 26)
+  }, 60000)
 })
 
 describe('several sorts of water heaters in one group of a study file (AMB-193)', () => {

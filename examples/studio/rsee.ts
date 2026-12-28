@@ -61,7 +61,7 @@ const french: Record<string, ((building: Building) => string) | undefined> = {
       .map(
         (group, i) =>
           (groups.length > 1 ? `Groupe ${i + 1} : ` : '') +
-          `Surface habitable ${n(group.area, 2)} m², volume ${n(group.volume, 1)} m³, inertie quotidienne, perméabilité Q4Pa-surf ${n(zone.effectiveQ4PaSurf, 2)} m³/(h·m²), débit d’hygiène conventionnel, hauteur d’ouverture et hauteur de zone.`
+          `Surface habitable ${n(group.area, 2)} m², volume ${n(group.volume, 1)} m³, inertie quotidienne, perméabilité Q4Pa-surf de la zone ${n(zone.effectiveQ4PaSurf, 2)} m³/(h·m²), débit d’hygiène conventionnel, hauteur d’ouverture et hauteur de zone.`
       )
       .join(' ')
   ),
@@ -80,10 +80,8 @@ const french: Record<string, ((building: Building) => string) | undefined> = {
     ({ groups, infiltrationGeometry }) =>
       `Logements collectifs. Le fichier dit s’ils ont des ouvertures sur plusieurs côtés : ${infiltrationGeometry!.winterTraversant ? 'oui' : 'non'} en hiver, ${[...new Set(groups.map(group => (group.surventilationTraversant ? 'oui' : 'non')))].join(' ou ')} pour aérer en été. La méthode laisse ce choix à l’étude (annexe III, tableaux 22 et 43).`
   ),
-  PERMEABILITY_SAMPLING: ofZones(
-    zone =>
-      `Perméabilité mesurée par échantillonnage : la valeur saisie est multipliée par 1,2, comme le fait la méthode (annexe III, § 5.6.3.3.3), soit ${n(zone.effectiveQ4PaSurf, 2)} m³/(h·m²).`
-  ),
+  PERMEABILITY_SAMPLING: () =>
+    'Perméabilité mesurée par échantillonnage : la valeur saisie est multipliée par 1,2, comme le fait la méthode (annexe III, § 5.6.3.3.3).',
   FAR_MASKS: () => 'Masques lointains : les 36 hauteurs des secteurs de la figure 10 (annexe III).',
   OPAQUE: () =>
     'Murs, toitures et planchers : surface, orientation, inclinaison, U et facteurs solaires d’été et d’hiver. Un plancher sur terre-plein est porté par son U équivalent, comme dans le fichier.',
@@ -109,6 +107,12 @@ const french: Record<string, ((building: Building) => string) | undefined> = {
     'Parois végétalisées : portées toute l’année avec leur facteur solaire ordinaire. La méthode en utilise un autre pendant la période de végétation (annexe III, éq. 291-292).',
   WINTER_TRAVERSANCE: () =>
     'Le fichier déclare la zone non traversante en hiver. La méthode fixe une maison individuelle comme traversante (annexe III, tableau 22) : c’est ce que porte la déclaration.',
+  BRIDGE_SPACE_MISSING: () =>
+    'Ponts thermiques qui nomment un local non chauffé que le bâtiment n’a pas. Seul un tel local réduit la perte d’un pont thermique (annexe III, § 5.18.2, p. 295) : ils comptent donc comme donnant sur l’extérieur, avec b = 1. Si le local existe, ils perdent moins de chaleur que dans ce calcul (AMB-241).',
+  AIRTIGHTNESS_MEAN: ofZones(
+    zone =>
+      `Perméabilité ${n(zone.effectiveQ4PaSurf, 2)} m³/(h·m²). La méthode en veut une seule par zone (annexe III, tableau 21, p. 138). Quand les groupes d’une zone en ont plusieurs dans le fichier, c’est leur moyenne selon la surface des murs, toitures et fenêtres (éq. 2400, p. 1361, AMB-242).`
+  ),
   PERMEABILITY_FLAGS: () =>
     'La perméabilité est marquée comme une valeur par défaut, ou mesurée avant des travaux restant à faire. La méthode remplace alors la valeur saisie par un défaut ou l’augmente de 0,3 m³/(h·m²) (annexe III, § 5.6.3.3.3). Rien de cela n’est appliqué : le Q4Pa-surf est repris tel que saisi.',
   OPENING_RATIO_DEFAULT: () =>

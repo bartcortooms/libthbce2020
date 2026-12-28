@@ -31,6 +31,7 @@ export const wording = {
   STOVE_LEVELS: 'The file enters the stove twice, once as serving one level and once as serving two. One stove has one variation in space (Annexe III Tableau 83), so it is taken as serving two levels, with 1.4 K (AMB-201).',
   AIR_UNIT_ROOMS: 'The file gives the part of the floor of the air units and of the electric heaters, not the rooms or the number of units. Each gives all the heat of its own rooms (Annexe III §8.2.3), the heaters are taken as those of the bathrooms, and a unit serves at most 100 m² (AMB-186).',
   CONDENSER: 'The file does not describe the heat exchange between the heat pump and the water of the tank. It takes the conventional value of a water heater (AMB-063).',
+  WATER_COMPRESSOR: 'The file gives the heat pump water heater a compressor of variable speed, and it is calculated as one (Annexe III §8.23.3.7.4.2). The text supposes that a machine measured by the usual test switches on and off (Eq. 2260, p. 1288). The file is followed (AMB-243).',
   EXTRACTED_AIR_PATH: 'The lowest temperature of the extracted air behind the water heater is taken as written, also when it is 0 °C. Ducts for which the file names no unheated space run outdoors (AMB-184).',
   EXTRACTED_AIR_SHARED: 'Several water heaters take their heat from the air of one ventilation unit. Each is calculated with all the air of that unit, as Annexe III Eq. 1453 is printed. The same air can then give its heat more than once, so Cep may be a little too favourable (AMB-213).',
   CHARGE_EXCHANGER: 'The file does not describe the exchanger between the heat pump and the tank. It is 6 W/K per litre of tank (AMB-060).',
@@ -191,12 +192,27 @@ export function compressorIn(records: Records, machine: XmlNode, mode: '_Ch' | '
   const known = records.number(machine, declared), kind = records.number(machine, 'Fonctionnement_Compresseur' + mode)
   // 2 is the default (p. 1451). On and off has no value of its own, so nothing is missing then. For a compressor of variable speed the text does not say what holds.
   if ((known !== 1 && (known !== 2 || kind !== 2)) || emitterTypology === undefined || !emitterClasses.includes(emitterTypology)) return undefined
-  const status = records.number(machine, 'Statut_Fonctionnement_Continu' + mode)
   if (kind === 2) return { kind: 'ON_OFF', emitterTypology }
-  if (kind === 1 && status === 2) return { kind: 'VARIABLE', emitterTypology, continuous: { status: 'SOURCE_DEFAULT' } }
+  const continuous = kind === 1 ? continuousIn(records, machine, mode) : undefined
+  return continuous && { kind: 'VARIABLE', emitterTypology, continuous }
+}
+
+/** Statut_fonct_continu of a compressor of variable speed (pp. 751, 809 and 810): 0 certified, 1 justified, 2 the default. */
+function continuousIn(records: Records, machine: XmlNode, mode: Mode) {
+  const status = records.number(machine, 'Statut_Fonctionnement_Continu' + mode)
+  if (status === 2) return { status: 'SOURCE_DEFAULT' }
   const lowest = records.number(machine, 'LRcontmin' + mode), ratio = records.number(machine, 'CCP_LRcontmin' + mode)
-  if (kind !== 1 || !statuses[status ?? -1] || !positive(lowest) || !positive(ratio)) return undefined
-  return { kind: 'VARIABLE', emitterTypology, continuous: { status: statuses[status!], minimumLoadingRatio: lowest, copRatioAtMinimum: ratio } }
+  if (!statuses[status ?? -1] || !positive(lowest) || !positive(ratio)) return undefined
+  return { status: statuses[status!], minimumLoadingRatio: lowest, copRatioAtMinimum: ratio }
+}
+
+/** The compressor of a machine that only heats water. No emitter is involved: the 26 min of Tableau 216 are for hot water. */
+export function waterCompressorIn(records: Records, machine: XmlNode) {
+  const kind = records.number(machine, 'Fonctionnement_Compresseur')
+  if (records.number(machine, 'Valeur_Declaree_Defaut') !== 1) return undefined
+  if (kind === 2) return { compressorControl: 'ON_OFF' }
+  const continuous = kind === 1 ? continuousIn(records, machine, '') : undefined
+  return continuous && { compressorControl: 'VARIABLE', continuous }
 }
 
 /** Statut_Taux (AMB-090): 0 certified, 1 justified. The text gives 2 and 3 for a default, but also 2 for a declared value, which is then not carried. */

@@ -154,9 +154,13 @@ export function assessThermodynamicWaterHeaterDeclaration(system: unknown, prefi
     return reason(generator.ducting === undefined ? 'MISSING_INPUT' : 'UNSUPPORTED_RESIDENTIAL_SCOPE', ['.generator.ducting'],
       'Only non-ducted units (Eq1442) are admitted.');
   }
-  if (generator.compressorControl !== 'ON_OFF') {
+  if (generator.compressorControl !== 'ON_OFF' && generator.compressorControl !== 'VARIABLE') {
     return reason(generator.compressorControl === undefined ? 'MISSING_INPUT' : 'UNSUPPORTED_RESIDENTIAL_SCOPE',
-      ['.generator.compressorControl'], 'Declare Fonc_compr explicitly; only ON_OFF (Fonc_compr = 2, the IdCET value) is admitted.');
+      ['.generator.compressorControl'], 'Declare Fonc_compr explicitly: ON_OFF (2, the IdCET value) or VARIABLE (1).');
+  }
+  if ((generator.compressorControl === 'VARIABLE') !== (generator.continuous !== undefined)) {
+    return reason(generator.continuous === undefined ? 'MISSING_INPUT' : 'INVALID_DECLARATION', ['.generator.continuous'],
+      'A compressor of variable speed, and no other, declares its lowest load without stops (LRcontmin, CcpLRcontmin) or takes the default.');
   }
   if (generator.seasonalOperation !== 'ALL_YEAR') {
     return reason(generator.seasonalOperation === undefined ? 'MISSING_INPUT' : 'UNSUPPORTED_RESIDENTIAL_SCOPE',
