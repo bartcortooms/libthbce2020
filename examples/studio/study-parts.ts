@@ -132,6 +132,20 @@ function groupsWords({ last, parts }: OpenedStudy) {
     )
   ]
 }
+/** Said beside a Cep that rests on more than this building: its plant serves others too. */
+export function plantWords({ equipment }: OpenedStudy) {
+  const others = (equipment?.onePlant?.buildings.length ?? 1) - 1
+  if (!others) return ''
+  return others === 1
+    ? L(
+        'Sa production de chaleur sert aussi un autre bâtiment du fichier. Nous calculons les deux ensemble, et chacun garde son Cep.',
+        'Its heating plant also serves another building of the file. We calculate both together, and each keeps its own Cep.'
+      )
+    : L(
+        `Sa production de chaleur sert aussi ${others} autres bâtiments du fichier. Nous les calculons tous ensemble, et chacun garde son Cep.`,
+        `Its heating plant also serves ${others} other buildings of the file. We calculate them all together, and each keeps its own Cep.`
+      )
+}
 /** What the parts are, for who sees several figures of one building. */
 export function partsWords(study: OpenedStudy) {
   if (divisionOf(study.last.declaration) === 'groups') return groupsWords(study)

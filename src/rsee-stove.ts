@@ -31,6 +31,7 @@ const areaOf = (records: Records, emitter: XmlNode) => records.number(emitter, '
 /** A stove serves at most 100 m² without the bathrooms, and wood is the main energy only when it gives more heat than all heaters together (p. 533). */
 const withinReach = (records: Records, [a, b, bathrooms]: readonly number[]) => (a! + b!) * (records.number(records.group, 'SHAB') ?? Infinity) <= 100 + 1e-9 && a! > bathrooms!
 
+/** Here the parts must make up the whole floor: page 533 gives every room its emitters (AMB-258). */
 /** The stove in part A and in part B, the electric heaters of part B and those of the bathrooms, with the shares of page 533. */
 function emittersOf({ records, approximated, blockers }: Reading) {
   const all = records.list(records.group, 'Emetteur_Collection', 'Emetteur'), stoves = all.filter(item => records.number(item, 'Typologie_Emetteur_Chaud') === 6)

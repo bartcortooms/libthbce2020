@@ -26,7 +26,7 @@ import { phone } from './screen.ts'
 import { onScreen } from './house-list.ts'
 import { go, shown, state } from './store.ts'
 import { headlineOf, meaningOf, pointsOf, printed, titleOf, titleOfParts } from './study-figures.ts'
-import { inView, partShown, sizeOfPart, partsWords } from './study-parts.ts'
+import { inView, partShown, plantWords, sizeOfPart, partsWords } from './study-parts.ts'
 import { divisionOf, numbersOf, partNames, partOfStudy, printedParts } from './parts.ts'
 import type { PartNames } from './parts.ts'
 import { listed, otherwise, reasonsFor } from './study-notes.ts'
@@ -207,7 +207,13 @@ const titleHere = (fig: Figure, { study, file }: { study: OpenedStudy; file: Rse
 const whoseFigures = (study: OpenedStudy, fig: Figure, drawn: boolean) =>
   fig === 'dh' && study.parts
     ? h('p.homes', partsWords(study))
-    : homesTogether(study, fig, drawn && !(fig === 'cep' && study.parts))
+    : fig === 'cep'
+      ? [homesTogether(study, fig, drawn && !study.parts && !plantWords(study)), ofCommonPlant(study)]
+      : homesTogether(study, fig, drawn)
+const ofCommonPlant = (study: OpenedStudy) => {
+  const words = plantWords(study)
+  return words ? h('p.homes', words) : null
+}
 /** The part whose DH we cannot calculate, while that of another is there. */
 function withoutPart(study: OpenedStudy) {
   const now = partShown(),

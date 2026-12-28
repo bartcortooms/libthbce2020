@@ -1,5 +1,6 @@
 // The shapes that the modules of the Atelier share: the house as its settings, a calculated year, and what is on
 // screen. What a report holds is typed by the library. Types that only one module and its callers need stand there.
+import type { OnePlant } from './plant-year.ts'
 import type { InParts } from './parts.ts'
 import type { ColourChoice } from './colours.ts'
 import type { Own } from './own.ts'
@@ -371,13 +372,19 @@ export interface Supplied {
   permit?: string | undefined
 }
 /** The equipment of a study, as far as the library reads it. */
+/** What the import says of a study, and what the page says of the other buildings on its plant. */
+export type EquipmentNote = Omit<RseeEnergyNote, 'code'> & {
+  code: RseeEnergyNote['code'] | 'OTHER_BUILDING' | 'BUILDINGS_ON_ONE_PLANT'
+}
 export interface StudyEquipment {
   /** The envelope with what DH needs, or with what DH and Cep need. Nothing when neither can be calculated. */
   declaration?: StudyDeclaration | undefined
   /** Why there is no DH, and why there is no Cep. Empty for a figure that can be calculated. */
-  blocked: { dh: readonly RseeEnergyNote[]; cep: readonly RseeEnergyNote[] }
-  mapped: readonly RseeEnergyNote[]
-  approximated: readonly RseeEnergyNote[]
+  blocked: { dh: readonly EquipmentNote[]; cep: readonly EquipmentNote[] }
+  mapped: readonly EquipmentNote[]
+  approximated: readonly EquipmentNote[]
+  /** Every building on its plant, where that serves others too. `declaration` then has what DH needs, and Cep comes from here. */
+  onePlant?: OnePlant | undefined
   /** The machines that the file describes for this house, whether they are calculated or not. */
   machines: readonly Machine[]
   /** Whether the file gives a date of the permit. */

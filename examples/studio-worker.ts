@@ -10,12 +10,25 @@ import {
 import { prepare } from './studio/compile.ts'
 import { isInParts } from './studio/parts.ts'
 import { yearOfParts } from './studio/parts-year.ts'
+import { plantOf, yearOnPlant } from './studio/plant-year.ts'
 import { curvesOf } from './studio/curves.ts'
 import { figuresOf, figuresOfRun, indicators, mains } from './studio/figures.ts'
 import { makeUpOf } from './studio/make-up.ts'
 import { legal } from './studio/tools.ts'
 import type { Climate, ClimateInput, ClimateCsv, ClimateLocation, HourlyResults, Progress } from '../dist/index.js'
-import type { Curves, Figures, HourRecord, Order, Part, Rules, Run, Series, WorkerInput } from './studio/types.ts'
+import type {
+  AnnualReport,
+  Curves,
+  Declared,
+  Figures,
+  HourRecord,
+  Order,
+  Part,
+  Rules,
+  Run,
+  Series,
+  WorkerInput
+} from './studio/types.ts'
 
 /** The page speaks of legal days, the library counts in UTC. */
 const legalDays = Array.from({ length: 8760 }, (_, hour) => legal(hour)[0])
@@ -54,6 +67,19 @@ async function climateFor(location: ClimateLocation, thBC: WorkerInput['weather'
 const assume = (study: ReturnType<typeof prepare>, rules: Rules) =>
   rules === 'text' ? study : closestToOfficialResults(study)
 
+/** Puts the Cep of a house in its report where its plant serves other buildings too. */
+async function addPlant(
+  report: AnnualReport,
+  house: Declared,
+  climate: Climate,
+  rules: Rules,
+  progress?: (progress: Progress) => void
+) {
+  const shared = plantOf(house)
+  if (shared)
+    Object.assign(report, await yearOnPlant(shared, climate, { assume: study => assume(study, rules), progress }))
+}
+
 type Made = Pick<Run, 'shell' | 'report' | 'curves' | 'parts'>
 /** The year goes to the page. Its curves are handed over and not copied. */
 const send = (run: number, year: Made) =>
@@ -91,6 +117,7 @@ self.onmessage = async ({ data }: MessageEvent<Order>) => {
       }
       const study = assume(prepare(data.house, climate), data.rules)
       const report = await simulate(study, data.fig ? { indicators: indicators[data.fig] } : {})
+      if ((data.fig ?? 'cep') === 'cep') await addPlant(report, data.house, climate, data.rules)
       self.postMessage({
         type: 'probe',
         figures: data.parts ? { ...figuresOf(report), makeUp: makeUpOf(report) } : figuresOf(report)
@@ -108,7 +135,7 @@ self.onmessage = async ({ data }: MessageEvent<Order>) => {
         days: legalDays,
         assume: study => assume(study, data.rules),
         progress: onProgress,
-        early: report => early(figuresOf(report))
+        early: (report, parts) => early(figuresOfRun({ report, parts }))
       })
       hours = year.hours
       summers = year.summers
@@ -124,6 +151,8 @@ self.onmessage = async ({ data }: MessageEvent<Order>) => {
     })
     hours = rows
     summers = []
+    if (plantOf(house)) early(figuresOf(report))
+    await addPlant(report, house, climate, data.rules, onProgress)
     send(data.run, { shell: study.kind === 'bioclimatic', report, curves: curvesOf(rows) })
   } catch (error) {
     self.postMessage({

@@ -18,6 +18,11 @@ export const prepare = (house: Declared, climate: Climate): Study => {
   // The year of a building in parts is put together in the worker.
   if (isInParts(house)) return prepareParts(house, climate).whole
   if (isExpanded(house)) return compileBioclimatic(house, climate)
-  if (isInstalled(house)) return compileDeclaration(house, climate)
+  if (isInstalled(house)) {
+    // The buildings beside it on one plant only count for its Cep: see plant-year.ts.
+    const own = { ...house } as StudyDeclaration & { onePlant?: unknown }
+    delete own.onePlant
+    return compileDeclaration(own, climate)
+  }
   return isShaped(house) ? compileShape(house, climate) : compile(house as DesignInput, climate)
 }

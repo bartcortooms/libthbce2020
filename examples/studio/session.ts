@@ -89,7 +89,7 @@ function write(house: House, { fig, near, hour, period }: Look, listed = false):
     }),
     tried = trial && { setting: trial.setting, on: written(trial.from) }
   if (!study) return { ...label, content, saved, start: opened, mark, trial: tried, brief }
-  const { buildings, position, settings, permit, last, equipment, parts, example } = study
+  const { buildings, position, settings, permit, last, equipment, parts, together, example } = study
   // The declaration is written once: the content is made from it again.
   return {
     ...label,
@@ -97,7 +97,7 @@ function write(house: House, { fig, near, hour, period }: Look, listed = false):
     start: opened,
     mark,
     trial: tried,
-    study: { buildings, position, settings, permit, last, equipment, parts, example }
+    study: { buildings, position, settings, permit, last, equipment, parts, together, example }
   }
 }
 /** The variants with the numbers that they had. Before they were written down, both tabs count them from the house. */

@@ -2,7 +2,7 @@
 //
 // The heaters may be written once for all homes or once for each, and differ from room to room (AMB-205). The water heaters can differ (AMB-193): each is the tank
 // that the Th-D import has read, with the machine, the control and the electric element that Th-D only represents.
-import { alike, wholeFloor } from './rsee-row.js'
+import { alike, raisedBy } from './rsee-row.js'
 import { meanExtract, pathOfMeanExtract } from './rsee-ventilation.js'
 import type { XmlNode } from './rsee-xml.js'
 import type { Records } from './rsee-records.js'
@@ -42,24 +42,27 @@ function kindOf(records: Records, emitter: XmlNode): (Kind & { readonly servedAr
   return read && presenceDetection && { servedAreaRatio: read.share!, convectionCategory, ...read.emission, presenceDetection }
 }
 /** The heaters of the whole floor by kind, the kind with the most floor first (AMB-205). The homes may have their records apart. */
-function sharedEmission(records: Records, emitters: readonly XmlNode[]): Emission | undefined {
-  if (!wholeFloor(emitters.map(item => records.number(item, 'Rat_s_ch')))) return undefined
+function sharedEmission({ records, approximated }: Reading, emitters: readonly XmlNode[]): Emission | undefined {
+  const raised = raisedBy(emitters.map(item => records.number(item, 'Rat_s_ch')))
+  if (raised === undefined) return undefined
+  if (raised > 1) approximated.add('ROOMS_WITHOUT_EMITTER')
   const kinds = new Map<string, { readonly kind: Kind, readonly share: number }>()
   for (const emitter of emitters) {
     const found = kindOf(records, emitter)
     if (!found) return undefined
     const { servedAreaRatio, ...kind } = found, key = JSON.stringify(kind)
-    kinds.set(key, { kind, share: servedAreaRatio + (kinds.get(key)?.share ?? 0) })
+    kinds.set(key, { kind, share: raised * servedAreaRatio + (kinds.get(key)?.share ?? 0) })
   }
   const [main, ...others] = [...kinds.values()].sort((a, b) => b.share - a.share)
   return main && { ...main.kind, ...(others.length ? { otherHeaters: others.map(({ kind, share }) => ({ servedAreaRatio: share, ...kind })) } : {}) }
 }
 
-function plantOf({ records, approximated, blockers, homes, sharing }: Reading): Plant | undefined {
+function plantOf(reading: Reading): Plant | undefined {
+  const { records, approximated, blockers, homes, sharing } = reading
   const index = records.number(records.building, 'Index'), all = records.list(records.input, 'Generation_Collection', 'Generation')
   const own = all.filter(item => index !== undefined && records.number(item, 'Id_Bat') === index)
   const emitters = records.list(records.group, 'Emetteur_Collection', 'Emetteur')
-  const emission = sharedEmission(records, emitters)
+  const emission = sharedEmission(reading, emitters)
   if (!emission) return void blockers.add('HEATING_EMITTERS')
   // A project may write one electric generation for the emitters of several buildings.
   const found = emitters.map(item => generationOf(records, item, all)), generations = [...new Set(found)].filter(item => item !== undefined)

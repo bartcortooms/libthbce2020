@@ -11,6 +11,7 @@ import { phone } from './screen.ts'
 import { partShown } from './study-parts.ts'
 import { setRules, shown, state } from './store.ts'
 import { prepare } from './compile.ts'
+import { plantOf } from './plant-year.ts'
 import { bioclimaticDeclaration, declaration, siteOf, teachingClimate } from '../../dist/index.js'
 import type { Ruled } from './other-assumption.ts'
 import type { Run } from './types.ts'
@@ -20,7 +21,10 @@ const lists = new WeakMap<object, Ruled>()
 function ruledOf({ house, shell }: Run): Ruled {
   const known = lists.get(house)
   if (known) return known
-  const study = prepare(house, teachingClimate(siteOf(house))),
+  // The Cep of a building whose plant serves others too is that of its whole equipment, and not of what DH needs.
+  const plant = plantOf(house),
+    zones = plant?.buildings[plant.here],
+    study = prepare(zones?.length === 1 ? zones[0] : house, teachingClimate(siteOf(house))),
     made: Ruled = shell
       ? { building: bioclimaticDeclaration(study).building, installations: [] }
       : (({ building, installation }) => ({ building, installations: [installation] }))(declaration(study))
