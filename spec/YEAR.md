@@ -402,7 +402,7 @@ Two right programs can differ by some tenths of a kelvin for a few weeks in late
 
 ## A new building
 
-The file `order.yaml` is for the known homes. This is how to make the order and the given values for another one. An AI agent went this way on 24 December 2026, for the boiler of [`year/buildings`](year/buildings), without its order, its rules and its results. All results then agreed with the published ones to 1e-9. On the same day it put together a house that nobody had calculated: [`house-with-floor-heating-and-radiators`](year/buildings/house-with-floor-heating-and-radiators.yaml), with two storeys and one heat pump for the rooms and a tank. Below it is called the two-storey house. Its own program, written before it saw the answer of `join.py`, and `join.py` then gave the same Cep and the same DH, but only after one mistake in its order was found. Both were still wrong: both had the trial power of the known home, 1000 W, in their data. The right values are a Cep of 46.43 and a DH of 481.00. So two programs that agree say nothing about data that they share. That tests the way and the fit of the parts. It does not test a reading.
+The file `order.yaml` is for the known homes. This is how to make the order and the given values for another one. An AI agent went this way on 24 December 2026, for the boiler of [`year/buildings`](year/buildings), without its order, its rules and its results. All results then agreed with the published ones to 1e-9. On the same day it put together a house that nobody had calculated: [`house-with-floor-heating-and-radiators`](year/buildings/house-with-floor-heating-and-radiators.yaml), with two storeys and one heat pump for the rooms and a tank. Below it is called the two-storey house. Its own program, written before it saw the answer of `join.py`, and `join.py` then gave the same Cep and the same DH, but only after one mistake in its order was found. Both were still wrong: both had the trial power of the known home, 1000 W, in their data. The right values were a Cep of 46.43 and a DH of 481.00, and since 28 December 2026 they are 46.41 and 466.01. So two programs that agree say nothing about data that they share. That tests the way and the fit of the parts. It does not test a reading.
 
 **1. Take the nearest known home.** Its rooms, emitters, pipes, ventilation and taps stay. Take its steps up to `extract-fan` as they are. You only have to order the equipment. These are the nearest for some equipment:
 
@@ -473,7 +473,7 @@ Do not take a value of the hour before because it is at hand. Nothing would stop
 
 **7. Read `how_to_use` of each component once more, for rules that no input shows.** In an hour in which a restart does not count, the boiler's tank gets a `Q_req_CH` of 0. This belongs in tank-draw and in tank-totals. No list of sources shows that this rule is missing.
 
-**8. Calculate the year and compare the heat.** For each tank, what goes in is what goes out plus the losses. What is given is what is asked, or the text says why not. These planted mistakes in the boiler show what that finds. The right Cep is 82.90:
+**8. Calculate the year and compare the heat.** For each tank, what goes in is what goes out plus the losses. What is given is what is asked, or the text says why not. These planted mistakes in the boiler show what that finds. The right Cep was 82.90 then, and is 83.25 now:
 
 | Mistake | Cep | Heat that the balance of the tank misses |
 | --- | --- | --- |
@@ -482,7 +482,7 @@ Do not take a value of the hour before because it is at hand. Nothing would stop
 | The rule for the restart is missing in tank-totals | 82.59 | 2904 kWh |
 | The rule for the restart is missing everywhere | 80.45 | **None** |
 
-Then compare the heat of the pipes: what is asked of the generation for the rooms is what the emitters ask plus the losses of the pipes. These mistakes in the two-storey house leave the tank in balance, and what is given is what is asked. The right Cep is 46.43:
+Then compare the heat of the pipes: what is asked of the generation for the rooms is what the emitters ask plus the losses of the pipes. These mistakes in the two-storey house leave the tank in balance, and what is given is what is asked. The right Cep was 46.43 then, and is 46.41 now:
 
 | Mistake | Cep | What notices it |
 | --- | --- | --- |
@@ -510,7 +510,7 @@ python3 -m unittest discover -s spec/tools -p test_joins.py
 
 ### A block of flats with one boiler room
 
-[`block-of-flats-with-a-shared-boiler`](year/buildings/block-of-flats-with-a-shared-boiler.yaml) is one zone with two groups: flats that air can cross, and flats that it cannot. One gas boiler heats all rooms and one tank for hot water. The Bbio is 52.3, the DH 465 and 784, one for each group, and the Cep 108.6. All values are invented, the timetables too. Two programs, the second written without the results, agree to 1e-8: on all results of nine hours, on the results of the three years, and on the temperature, humidity and heating of both groups in every hour.
+[`block-of-flats-with-a-shared-boiler`](year/buildings/block-of-flats-with-a-shared-boiler.yaml) is one zone with two groups: flats that air can cross, and flats that it cannot. One gas boiler heats all rooms and one tank for hot water. The Bbio is 50.9, the DH 462 and 714, one for each group, and the Cep 108.5. Before 28 December 2026, when the tables below were made, they were 52.3, 465 and 784, and 108.6. All values are invented, the timetables too. Two programs, the second written without the results, agree to 1e-8: on all results of nine hours, on the results of the three years, and on the temperature, humidity and heating of both groups in every hour.
 
 **The groups meet at five places,** and there the order counts: the air of the zone and the hall, the shared heating pipes, the loop for hot water, the boiler room, and the shares of its energy. In between, each group is calculated by itself. In about half of the hours the first group gives air to the hall, in the others the second one does. The group that gives comes first, so the order changes from hour to hour.
 
@@ -546,7 +546,7 @@ The 561 kWh, 1.2 kWh/m², are the losses of the boiler at rest for the heating, 
 
 [`office-heated-and-cooled-by-its-air-units`](year/buildings/office-heated-and-cooled-by-its-air-units.yaml) has one zone with three groups: rooms on the east side, rooms on the west side, and meeting rooms. One unit serves both sides and changes its flow with the need. Another, with a constant flow, serves the meeting rooms. A gas boiler and a cooling machine feed the coils of both, through four networks of pipes. There are no radiators. The building is invented, and hot water is left out.
 
-Its Bbio is 117.6 points. Its DH is 254.6 (east), 219.1 (west) and 313.3 (meeting rooms). Its Cep is 112.4.
+Its Bbio is 111.9 points. Its DH is 210.6 (east), 190.3 (west) and 299.4 (meeting rooms). Its Cep is 110.4. Before 28 December 2026, when the tables below were made, they were 117.6, 254.6, 219.1 and 313.3, and 112.4.
 
 **The order of an hour** in Th-C, where it differs from the homes above:
 
@@ -606,7 +606,7 @@ The cooling lump sum is 0 here, because the groups are cooled. So nothing tests 
 
 **The window behind the sunspace** airs the house no more, because only windows on the outdoors do (p. 255). Its `Rouvmax_b` is 0.
 
-Each row adds one thing to the row before it, but for the last, which has the shutters without the sunspace:
+The numbers here were calculated before 28 December 2026. The building of the file now has a Bbio of 51.5, a Cep of 42.8 and a DH of 363. Each row adds one thing to the row before it, but for the last, which has the shutters without the sunspace:
 
 | Change | Bbio, points | Cep, kWh/m² | DH, °C·h |
 | --- | --- | --- | --- |
@@ -634,7 +634,7 @@ Each row adds one thing to the row before it, but for the last, which has the sh
 
 ### What one change does to an ordinary house
 
-The two-storey house has 108 m², a heat pump, shutters, and its large windows to the south. Each row changes one thing and nothing else, not even the size of the heat pump. Less is better in all three columns. House, weather and timetables are invented, so the numbers say nothing about a real house, nor whether it meets the limits. All come from the calculation, none is estimated. Two programs agree on the first two rows. The one in Go alone gave the next three, and `join.py` alone the last.
+The two-storey house has 108 m², a heat pump, shutters, and its large windows to the south. Each row changes one thing and nothing else, not even the size of the heat pump. Less is better in all three columns. House, weather and timetables are invented, so the numbers say nothing about a real house, nor whether it meets the limits. All come from the calculation, none is estimated. Two programs agree on the first two rows. The one in Go alone gave the next three, and `join.py` alone the last. They were calculated before 28 December 2026. The house of the first row now has a Bbio of 59.2, a Cep of 46.4 and a DH of 466.
 
 | Change | Bbio, points | Cep, kWh/m² | DH, °C·h |
 | --- | --- | --- | --- |
