@@ -133,6 +133,10 @@ export function resolveThermodynamicWaterHeaterCondenser(system: Pick<Thermodyna
   throw new Error('Thermodynamic water heater requires an explicit condenserCorrection: AMB_063_CONVENTIONAL_UAHX or an attributable DECLARED_PRODUCT_UA; a zero correction is not admitted (AMB-063 option A rejected).');
 }
 
+/** The conditions under which the main heater of a tank runs. Eq. 1814 is for a tank without a backup inside (AMB-312). */
+export const tankControllerConvention = (productionType: 0 | 1) => productionType === 0 ? 'AMB-062:PROGRAMMING_AND_EQ1813_AND_EQ1814' as const
+  : 'AMB-312:PROGRAMMING_AND_EQ1813' as const;
+
 /** One tank with its machine. The demand and the pipes are those of `part`, and each of its equal tanks gets the same share (Eq. 1952). */
 export function prepareThermodynamicWaterHeaterHour(
   system: ThermodynamicWaterHeaterSystem, mode: 'TH_C' | 'TH_D',
@@ -256,7 +260,7 @@ export function prepareThermodynamicWaterHeaterHour(
     standingLoss: tank.standingLoss, condenser, initialCheckpoint, evaluate,
     ambientConvention: tankAmbientConvention(system.location, room20C ? 'OWN_HYPOTHESIS:ECS_ONLY_INDOOR_20C'
       : mode === 'TH_C' ? 'REQ-076:TH_C_ECS_ONLY_INDOOR_23C' : 'AMB-062:TH_D_ECS_ONLY_INDOOR_23C'),
-    controllerConvention: 'AMB-062:PROGRAMMING_AND_EQ1813_AND_EQ1814' as const,
+    controllerConvention: tankControllerConvention(system.tank.productionType),
     idleConvention: 'REQ-081:PROGRAMMED_HOURS_BOOK_WAUX0_TO_ECS' as const,
     condenserConvention: condenser.kind === 'AMB_063_CONVENTIONAL_UAHX'
       ? 'AMB-063:THETA_B_MOY_ECH_PLUS_CAPPED_REQUEST_OVER_6_VTOT' as const

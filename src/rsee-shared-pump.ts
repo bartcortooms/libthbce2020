@@ -78,7 +78,7 @@ interface PlantIds { readonly groupId: string, readonly generationId: string, re
 
 /** The walls and the limit of the second tank, or undefined when a value is missing. */
 function secondTankOf(records: Records, tank: XmlNode) {
-  const walls = tankValues(records, tank, true), maximum = records.number(tank, 'Theta_Max_appoint')
+  const walls = tankValues({ records }, tank, { second: true }), maximum = records.number(tank, 'Theta_Max_appoint')
   return walls && positive(maximum) ? { ...walls, maximumTemperature: maximum + 273.15 } : undefined
 }
 
@@ -142,7 +142,7 @@ export function sharedPumpForYear(reading: Reading, names: Names, shared: Shared
   const homes = sharing?.homes ?? reading.homes, assemblyId = plantId + '-tank-assembly', { boilerBackup, backup } = boilers
   const storage = {
     ...kindOfTank(control.element, backup), storageService: 'ECS_ONLY', position,
-    connection: 'LOWER_INDIRECT_CHARGE_EXCHANGER', maximumTemperature: control.maximumTemperature, ...wallsOf(records.number(tank, 'Type_prod_stockage') === 2 ? tankValues(records, tank)! : hotWater.system.tank),
+    connection: 'LOWER_INDIRECT_CHARGE_EXCHANGER', maximumTemperature: control.maximumTemperature, ...wallsOf(records.number(tank, 'Type_prod_stockage') === 2 ? tankValues({ records }, tank)! : hotWater.system.tank),
     chargeExchanger: { kind: 'SOURCE_CONVENTIONAL_6V', relativeHeight: control.relativeHeight }, controller: control.controller, assemblyId, tankId: plantId + '-tank', ...owner, generatorId
   }
   return { generationId: plantId, pipes, system: {
