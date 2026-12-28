@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { compileDeclaration, importRsee, importRseeSummer, simulate, siteOf, teachingClimate } from 'libthbce2020'
+import { compileDeclaration, importRsee, importRseeEnergy, importRseeSummer, simulate, siteOf, teachingClimate } from 'libthbce2020'
 import { calculateDhThermalBridgeRadiationByGroup } from '../dist/method/core/solar/thermal-bridge-radiation.js'
 import { calculateExteriorInletFlow } from '../dist/method/core/ventilation/exterior-inlet.js'
 import { syntheticRsee } from './rsee-fixture.js'
@@ -128,9 +128,23 @@ describe('reading what DH depends on from a study file', () => {
     expect(blockedBy('<Type_entree_air>0<', '<Type_entree_air>1<')).toEqual(['AIR_INLET_TYPE'])
     expect(blockedBy('<Ama_surf>1<', '<Ama_surf>0<')).toEqual(['INERTIA_VALUES'])
     expect(blockedBy('<Pos_Gen>1<', '<Pos_Gen>2<')).toEqual(['HOT_WATER_SYSTEM'])
-    expect(blockedBy('<l_hvc_2nd_e>0<', '<l_hvc_2nd_e>3<')).toEqual(['HOT_WATER_VALUES'])
+    expect(blockedBy('<l_hvc_2nd_e>0<', '<l_hvc_2nd_e>-3<')).toEqual(['HOT_WATER_VALUES'])
     expect(codes(importRseeSummer(syntheticRsee()).blockers)).toEqual(expect.arrayContaining(['VENTILATION_SYSTEM', 'INERTIA_VALUES', 'HOT_WATER_SYSTEM']))
   })
+
+  it('leaves pipes outside the heated volume out of DH, and refuses Cep (AMB-266)', async () => {
+    const longer = xml.replace('<l_hvc_2nd_e>0<', '<l_hvc_2nd_e>30<'), { declaration, blockers, approximated } = importRseeSummer(longer), without = importRseeSummer(xml)
+    expect(blockers).toEqual([])
+    expect(codes(approximated).filter(code => !codes(without.approximated).includes(code))).toEqual(['WATER_PIPES_OUTSIDE'])
+    // The file has 8 m inside. Eq. 1732 has no other length, and nothing of Eq. 1733 reaches a room, so the study for DH is the same.
+    expect(component(declaration, 'hot-water').system.secondary).toMatchObject({ heatedPipeLength: 8, outsidePipe: 'NONE' })
+    expect(declaration.installation).toEqual(without.declaration.installation)
+    expect((await run(declaration)).dh.status).toBe('computed')
+    const energy = importRseeEnergy(longer)
+    expect(energy.declaration).toBeUndefined()
+    expect(codes(energy.blockers)).toContain('HOT_WATER_PIPES_OUTSIDE')
+    expect(codes(importRseeEnergy(xml).blockers)).not.toContain('HOT_WATER_PIPES_OUTSIDE')
+  }, 60000)
 
   it('takes the default length of the hot-water pipes, 6 m for 80 m² (Eq. 1729)', () => {
     const xml = syntheticRsee({ buildings: [{ exact: true, summer: true }] }).replace('<delta_lvc>0<', '<delta_lvc>1<')

@@ -454,3 +454,8 @@ The [kit for one home](solar-water.md) with an electric element in its tank. Pag
   - *A loop without losses.* Some files write 0 for the loss of the pipes of a hot-water loop. It is taken as written, behind any plant, and the note `LOOP_WITHOUT_LOSS` says that Cep may be too favourable. Until version 0.12.0 such a file had no DH and no Cep.
   - *Radiators that differ in the airflow of a fan only* count as equal when that fan takes no power.
   - *Refused*: a substation that also serves another building, one for heating or hot water alone, one beside another generator, and one as the second heater of a tank.
+- **AMB-266 · Hot-water pipes to the taps outside the heated volume, in a study file** (§9.7.3, Table 278, p. 1068, and Eqs. 1732 to 1734, p. 1073). The method counts the loss of the pipes inside and outside the heated volume apart. The part outside meets the air around it (Eq. 1733) and adds to what the tank has to give (Eq. 1734). It warms no room.
+  - *DH* is therefore calculated without the pipes outside (`l_hvc_2nd_e` of the file), and the note `WATER_PIPES_OUTSIDE` says so. Until version 0.12.0 such a file had no DH.
+  - *Doubt, small.* A tank that gives more hot water can be a little cooler for a while, and then loses a little less indoors. DH leaves that out.
+  - *A gas boiler in the home* loses heat to the rooms while it runs, and it runs longer for these pipes. Such a home stays refused.
+  - *Cep* has to count the loss. The study file is still refused for it, with `HOT_WATER_PIPES_OUTSIDE`.

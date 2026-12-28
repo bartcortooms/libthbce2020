@@ -32,6 +32,10 @@ describe('a gas boiler in each home', () => {
     for (const value of ['nominalEfficiency', 'standbyLoss', 'standbyAuxiliary', 'nominalAuxiliary']) expect(generator[value].status, value).toBe('SOURCE_DEFAULT')
   })
 
+  it('is refused with pipes outside the heated volume, for which it runs longer (AMB-266)', () => {
+    blocked(replaced(heatedByGas(), '<l_hvc_2nd_e>0<', '<l_hvc_2nd_e>3<'), 'HOT_WATER_VALUES')
+  })
+
   it('gives several flats the DH of one of them', async () => {
     const [one, three] = [await summer(importRseeSummer(heatedByGas(1, { usage: 2 })).declaration), await summer(importRseeSummer(heatedByGas(3, { usage: 2 })).declaration)]
     expect(one.dh.status).toBe('computed')
