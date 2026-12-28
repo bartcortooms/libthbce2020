@@ -104,12 +104,14 @@ Many of these studies helped to find the rules, so the counts for DH show how we
 
 ### Cep
 
-We compared 46 buildings of 11 studies with their files on 28 December 2026, all that the library can calculate from the file and that are not kept aside. Several editions of one building count more than once.
+We compared 47 buildings of 12 studies with their files on 28 December 2026, all that the library can calculate from the file and that are not kept aside. Several editions of one building count more than once.
 
-| 46 buildings of 11 studies | Within 1 % | Within 2 % | Within 3 % | Furthest |
+| 47 buildings of 12 studies | Within 1 % | Within 2 % | Within 3 % | Furthest |
 | --- | ---: | ---: | ---: | ---: |
-| Published | 18 | 32 | 40 | 9 % |
-| With the rules for DH and Cep | 43 | 45 | 46 | 2 % |
+| Published | 19 | 33 | 41 | 9 % |
+| With the rules for DH and Cep | 43 | 45 | 46 | 3 % |
+
+**The furthest is the only study with air conditioning.** Its Cep comes out about 3 % low with the rules. Cooling is about 13 % low by either calculation, and we do not know why. As published its Cep is within 1 %, but only because the light of halls and stairs is too high there.
 
 **A close Cep as published often hides two differences.** In flats the light of halls and stairs makes it higher, and the missing air between storeys makes it lower. In 11 houses of one study our heating was too low and the light of their car park too high.
 

@@ -408,7 +408,7 @@ const lines: Record<string, ((study: OpenedStudy) => Line) | undefined> = {
   ],
   AUXILIARY_ZERO: () => [
     L('Veille de la climatisation réversible', 'Standby of the reversible air conditioning'),
-    L('0 W, certifié dans le fichier', '0 W, certified in the file')
+    L('0 W, lu comme une valeur certifiée', '0 W, read as a certified value')
   ],
   STOVE_LEVELS: () => [
     L('Niveaux chauffés par le poêle', 'Levels heated by the stove'),
