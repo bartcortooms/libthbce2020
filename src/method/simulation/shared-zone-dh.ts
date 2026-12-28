@@ -11,7 +11,8 @@ import type { ExteriorAirInlets } from '../core/ventilation/exterior-inlet.js';
 import { prepareFictitiousHallTransferFromPreviousHumidity } from '../core/ventilation/fictitious-hall.js';
 import { hasAnalyticalNoExchange, hasNumericalHallResolution, solveZoneAirflow, type DhComparisonMassFlows,
   type GroupAirEndpoint, type ZoneAirflowGroup, type ZoneAirflowInput, type ZoneAirflowResult, type ZoneGroupAirflow } from '../core/ventilation/zone-airflow.js';
-import { cubicMetersPerHour, kelvinToCelsius, type Celsius, type Kelvin } from '../utils/units.js';
+import { hourTogether, type PlantRequest, type ZoneOnPlantHour } from '../core/thermal-model/zones-on-one-plant.js';
+import { cubicMetersPerHour, kelvin, kelvinToCelsius, type Celsius, type Kelvin } from '../utils/units.js';
 
 /** What the balance of air of one hour needs from a group: its mechanical flows, its leaks and the air it had an hour before. */
 export interface AirBalanceRequest { readonly zone: ZoneAirflowInput; readonly comparisonMassFlows: DhComparisonMassFlows | undefined }
@@ -37,8 +38,19 @@ export function exchangeWithGroups(hallMassFlow: number, entering: readonly AirF
 /** The answer: the flows of the group, and the air that comes in from other groups. Without it, the group is alone in its zone. */
 export interface AirOfHour { readonly pressure: ZoneAirflowResult; readonly fromGroups?: readonly AirFromGroups[] }
 
-/** The year of one group. It asks for the balance of air of every hour, and goes on with the answer. */
-export type GroupYear<R> = Generator<AirBalanceRequest, R, AirOfHour>;
+/** The year of one group. It asks for the balance of air of every hour, and with a common plant also for what the others ask of it, and goes on with the answers. */
+export type GroupYear<R> = Generator<AirBalanceRequest | PlantRequest, R, AirOfHour | ZoneOnPlantHour>;
+type Step<R> = IteratorResult<AirBalanceRequest | PlantRequest, R>;
+
+/** Asks for the balance of air. The answer to such a request is always that balance. */
+export function* airOfHour(request: AirBalanceRequest): Generator<AirBalanceRequest, AirOfHour, unknown> {
+  return (yield request) as AirOfHour;
+}
+function requireAir<R>(step: Step<R>): AirBalanceRequest {
+  if (step.done === true) throw new Error('The years of the groups of a zone need the same number of hours.');
+  if (!('zone' in step.value)) throw new Error('A year on a common plant runs beside those of the others on it.');
+  return step.value;
+}
 
 /** A group that is alone in its zone settles the balance itself. */
 export const balanceAlone = ({ zone, comparisonMassFlows }: AirBalanceRequest): AirOfHour => ({ pressure: solveZoneAirflow(zone, comparisonMassFlows) });
@@ -46,7 +58,7 @@ export const balanceAlone = ({ zone, comparisonMassFlows }: AirBalanceRequest): 
 /** The whole year of a group that is alone in its zone. */
 export function yearAlone<R>(year: GroupYear<R>): R {
   let step = year.next();
-  while (step.done !== true) step = year.next(balanceAlone(step.value));
+  while (step.done !== true) step = year.next(balanceAlone(requireAir(step)));
   return step.value;
 }
 
@@ -156,23 +168,46 @@ function throughRealHall(flow: ZoneAirflowResult, previous: readonly GroupAirEnd
   flow.groups.forEach(({ hallMassFlow }, i) => { if (i !== hall && hallMassFlow > 0) endHour(i, [{ id: 'hall', massFlowKgPerS: hallMassFlow / homes[i]!, air }]); });
 }
 
+/** Goes on with a year. Its messages are collected where `within` says. */
+const goOn = <R>({ within, year }: GroupInZone<R>, answer: AirOfHour | ZoneOnPlantHour): Step<R> => within(() => year.next(answer));
+
+/** The groups or zones on one plant tell each other what they ask of it, until each goes on to its next hour (AMB-220, AMB-233). */
+function tellOthers<R>(members: readonly GroupInZone<R>[], steps: Step<R>[]): void {
+  for (;;) {
+    const asked = steps.flatMap(({ done, value }) => done !== true && 'asked' in value ? [value.asked] : []);
+    if (asked.length === 0) return;
+    if (asked.length < steps.length) throw new Error('All years on a common plant ask it for heat in the same hour.');
+    members.forEach((member, i) => { steps[i] = goOn(member, hourTogether(asked.filter((_, k) => k !== i))); });
+  }
+}
+
 /** Runs the years of all groups of a zone, hour by hour. The first hour starts from each group alone, because the text gives no start. */
 export function runGroupsOfZone<R>(groups: readonly GroupInZone<R>[], hallGroupId?: string): R[] {
   const homes = groups.map(group => group.homes);
   const steps = groups.map(({ within, year }) => within(() => year.next()));
   while (steps.some(step => step.done !== true)) {
-    const requests = steps.map(step => {
-      if (step.done === true) throw new Error('The years of the groups of a zone need the same number of hours.');
-      return step.value;
-    });
+    const requests = steps.map(requireAir);
     const flow = balanceOfZone(requests, homes, hallGroupId), previous = requests.map(({ zone }) => zone.groups[0]!.previous);
     const endHour: EndHour = (i, fromGroups) => {
-      const { within, year, endAir } = groups[i]!, step = within(() => year.next({ pressure: flowsOfMeanHome(flow, i, homes[i]!), fromGroups }));
+      const step = goOn(groups[i]!, { pressure: flowsOfMeanHome(flow, i, homes[i]!), fromGroups });
       steps[i] = step;
-      return step.done === true ? kelvinToCelsius(endAir(step.value)) : step.value.zone.groups[0]!.previous.air.temperature;
+      if (step.done === true) return kelvinToCelsius(groups[i]!.endAir(step.value));
+      return 'asked' in step.value ? kelvinToCelsius(kelvin(step.value.airK)) : step.value.zone.groups[0]!.previous.air.temperature;
     };
     if (hallGroupId === undefined) throughFictitiousHall(flow, previous, homes, endHour);
     else throughRealHall(flow, previous, homes, endHour);
+    tellOthers(groups, steps);
+  }
+  return steps.map(step => step.value as R);
+}
+
+/** Runs the years of the zones on one plant, hour by hour (AMB-220). No air passes between them. */
+export function runZonesOnPlant<R>(zones: readonly GroupInZone<R>[]): R[] {
+  const steps = zones.map(({ within, year }) => within(() => year.next()));
+  while (steps.some(step => step.done !== true)) {
+    const requests = steps.map(requireAir);
+    zones.forEach((zone, i) => { steps[i] = goOn(zone, balanceAlone(requests[i]!)); });
+    tellOthers(zones, steps);
   }
   return steps.map(step => step.value as R);
 }

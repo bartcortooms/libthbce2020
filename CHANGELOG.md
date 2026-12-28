@@ -2,6 +2,17 @@
 
 Each version says what it changes in **calculated results** and in **declarations and the interface**. [Releases](docs/releases.md) explains when the version changes. The newest version comes first, and a version is released when its [tag](https://github.com/bartcortooms/libthbce2020/tags) exists.
 
+## 0.12.0
+
+### Calculated results
+
+- **Two zones or several groups on one boiler or heat pump** take one year instead of up to forty, and every hour is exact. They now exchange what they ask of the plant within the hour. Before, they repeated whole years until no printed figure could change. Cep changes by at most about 0.01 kWh/m² and DH by about 0.15 °C·h, and in rare cases more, where a tiny change moved the end of a heating season. (AMB-220, AMB-233)
+
+### Declarations and interface
+
+- `settle` of `simulateZones` and `simulateGroups` has no effect any more. It is still accepted.
+- When one of the zones or groups on a common plant cannot be calculated, the others say so too, and have no result.
+
 ## 0.11.0
 
 ### Calculated results

@@ -62,8 +62,8 @@ describe('the solar panels of a building in two zones', () => {
       const used = rows.map((row, i) => count[i] * (posts.reduce((sum, post) => sum + row.electricityWh[post], 0) + pv[i].householdWh)), total = used[0] + used[1]
       const made = pv.reduce((sum, { productionWh }, i) => sum + count[i] * productionWh, 0), taken = pv.map(({ selfConsumedWh }, i) => count[i] * selfConsumedWh)
       // Eq. 2527 for the building, then Eq. 2536 for each zone.
-      near(taken[0] + taken[1], Math.min(made, total), 'used at once', 1e-5)
-      for (const i of [0, 1]) near(taken[i] * total, used[i] * Math.min(made, total), 'part of the zone', 1e-5)
+      near(taken[0] + taken[1], Math.min(made, total), 'used at once')
+      for (const i of [0, 1]) near(taken[i] * total, used[i] * Math.min(made, total), 'part of the zone')
       if (made > total) spare++
       else if (made > 0) short++
     }
@@ -77,7 +77,7 @@ describe('the solar panels of a building in two zones', () => {
   })
   it('give flats that are alike what they have in one zone, also with a boiler in each', async () => {
     const one = await year(withPanels(flats(5), 10, 5))
-    const alike = await both(zonesOnOneBoiler(house(), { change: (_boiler, _i, study) => withPanels(study, 10, 5) }), { settle: 'HOURS' })
+    const alike = await both(zonesOnOneBoiler(house(), { change: (_boiler, _i, study) => withPanels(study, 10, 5) }))
     // Windows make differences of rounding grow in spring and autumn (AMB-217), as for two zones without panels.
     near(alike.cep.value, one.cep.value, 'one boiler', 1e-5)
     // A boiler in each flat, and nothing in common but the panels.

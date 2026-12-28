@@ -1,0 +1,86 @@
+// Years of several studies that run side by side, hour by hour: the groups of a zone (AMB-230, AMB-233) or two zones on one plant (AMB-220).
+import { simulateBeside, type OtherZone, type SimulationOptions } from './simulate.js'
+import type { Study } from './study.js'
+import type { Report } from './report.js'
+import type { GroupOfZone, YearTogether } from './method/authoring/residential-composed-evaluation.js'
+import type { ZoneOnPlant } from './method/core/thermal-model/zones-on-one-plant.js'
+import { ConsumerInputError } from './method/composition/consumer-input.js'
+import type { GroupInZone } from './method/simulation/shared-zone-dh.js'
+import { withInvariantViolationScope } from './method/validation/invariants/invariant-violation-log.js'
+
+type ResultOf<Year extends 'dh' | 'thc'> = Awaited<ReturnType<GroupOfZone[Year]>>
+type Member<Result> = Parameters<YearTogether<Result>>[0]
+interface Arrived<Result> { readonly group: GroupInZone<Result>, readonly resolve: (result: Result) => void, readonly reject: (error: unknown) => void }
+
+/** Who run side by side, and how. */
+interface Together {
+  readonly word: 'group' | 'zone'
+  readonly ids: readonly string[]
+  readonly homes: readonly number[]
+  /** Runs the years of all of them, hour by hour. */
+  readonly run: <Result>(years: readonly GroupInZone<Result>[]) => Result[]
+}
+const anotherFailed = (word: Together['word']) => new ConsumerInputError({ code: 'UNSUPPORTED_RESIDENTIAL_SCOPE', inputPaths: [`${word}s`],
+  message: word === 'group' ? 'Another group of this zone cannot be calculated. The groups share their air, so none of them has a result.'
+    : 'The other zone of this building cannot be calculated. One boiler or heat pump serves both, so neither has a result.' })
+
+/** Where the years wait until all are there. When one cannot come, none has a result. */
+class Meeting<Result> {
+  readonly #arrived = new Map<number, Arrived<Result>>()
+  #missing = false
+  #failed: number | undefined
+  constructor(private readonly name: 'Th-D' | 'Th-C', private readonly all: Together) {}
+
+  join(index: number): YearTogether<Result> {
+    return ({ within, ...member }: Member<Result>) => new Promise((resolve, reject) => {
+      const groupId = this.all.ids[index]!
+      this.#arrived.set(index, { resolve, reject, group: { ...member, groupId, homes: this.all.homes[index]!,
+        within: body => {
+          try { return within(() => withInvariantViolationScope(`${this.name} annual year, ${this.all.word} ${groupId}`, body)) } catch (error) { this.#failed = index; throw error }
+        } } })
+      this.#go()
+    })
+  }
+
+  /** Tells the others that a study ended. If its year never came, they need not wait for it. */
+  left(index: number): void {
+    if (this.#arrived.has(index)) return
+    this.#missing = true
+    this.#go()
+  }
+
+  #go(): void {
+    const waiting = [...this.#arrived.values()]
+    if (this.#missing) {
+      for (const { reject } of waiting) reject(anotherFailed(this.all.word))
+      return
+    }
+    if (waiting.length < this.all.ids.length) return
+    try {
+      const inOrder = this.all.ids.map((_, i) => this.#arrived.get(i)!)
+      this.all.run(inOrder.map(({ group }) => group)).forEach((result, i) => inOrder[i]!.resolve(result))
+    } catch (error) {
+      for (const [i, { reject }] of this.#arrived) reject(this.#failed === undefined || this.#failed === i ? error : anotherFailed(this.all.word))
+    }
+  }
+}
+
+export interface BesideOthers extends Pick<OtherZone, 'season' | 'panels'> { readonly plant?: ZoneOnPlant }
+
+/** One year of all studies side by side. */
+export async function yearsTogether(studies: readonly Study[], asked: Omit<SimulationOptions, 'onProgress'>, { group, beside, progressOf, ...all }: Together & {
+  readonly group: Pick<GroupOfZone, 'adultsPerM2' | 'flats'>, readonly beside: (i: number) => BesideOthers, readonly progressOf: (i: number) => SimulationOptions['onProgress'] }): Promise<Report[]> {
+  const dh = new Meeting<ResultOf<'dh'>>('Th-D', all), thc = new Meeting<ResultOf<'thc'>>('Th-C', all)
+  return Promise.all(studies.map(async (study, i) => {
+    try {
+      const onProgress = progressOf(i)
+      return await simulateBeside(study, onProgress === undefined ? asked : { ...asked, onProgress }, { ...beside(i), group: { ...group, dh: dh.join(i), thc: thc.join(i) } })
+    } finally { dh.left(i); thc.left(i) }
+  }))
+}
+
+/** The own season of a day is known before that day starts, so the years need not be repeated for it (AMB-233). `besides` names those that share a generation with each. */
+export function seasonsTogether(besides: readonly (readonly number[])[]) {
+  const own: boolean[][] = besides.map(() => [])
+  return { own, of: (i: number) => besides[i]!.length ? { season: { own: own[i]!, others: (day: number) => besides[i]!.some(k => own[k]![day] === true) } } : {} }
+}

@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import { URL } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { compile, compileDeclaration, declaration, exampleCombi, exampleHouse, simulate, simulateGroups, siteOf, teachingClimate } from '../dist/index.js'
-import { pipesOfTwoZonesHour, togetherOnPlant } from '../dist/method/core/thermal-model/zones-on-one-plant.js'
+import { hourTogether, pipesOfTwoZonesHour } from '../dist/method/core/thermal-model/zones-on-one-plant.js'
 import { boilerIn, flatsOf, pumpIn } from './flats-fixture.js'
 import { sunny } from './groups-fixture.js'
 
@@ -45,8 +45,8 @@ describe('several groups as one', () => {
     for (const { id, given, expect: wanted } of several) {
       const [own, ...others] = given.Q_sys_ch_ds.map((askedWh, i) => ({ askedWh, lossModulation: 1, flowM3PerHour: given.q_eff_ds[i], nominalFlowM3PerHour: 1,
         residualFlowM3PerHour: given.q_resid_ds[i], departureC: given.theta_dep_ds[i], returnC: given.theta_ret_ds[i] }))
-      const [other] = togetherOnPlant(others.map(circuit => [hourOf(circuit)]))
-      const beside = { zone: { homes: 1, homesTogether: given.Q_sys_ch_ds.length, areaShare: 0.3, other: [], own: [] }, other, carry: { heatingWh: 0, hotWaterWh: 0 } }
+      const other = hourTogether(others.map(hourOf))
+      const beside = { zone: { homes: 1, homesTogether: given.Q_sys_ch_ds.length, areaShare: 0.3 }, other, carry: { heatingWh: 0, hotWaterWh: 0 } }
       expect(Math.abs(pipesOfTwoZonesHour(pipes(3), own, beside, 5).meanWaterC - wanted.theta_moy), id).toBeLessThan(1e-9)
     }
   })
@@ -54,16 +54,16 @@ describe('several groups as one', () => {
   it('ask for the sum of their heat, at the temperature of the warmest', () => {
     const circuit = (flowM3PerHour, departureC, returnC) => ({ askedWh: 100, lossModulation: flowM3PerHour, flowM3PerHour, nominalFlowM3PerHour: 1, residualFlowM3PerHour: 0.5, departureC, returnC })
     const one = { ...hourOf(circuit(1, 40, 30)), drawnWh: 10, hotWaterWh: 12 }, two = { ...hourOf(circuit(3, 50, 38)), networkMeanC: 44, relaunch: true, heatingAuthorized: false, drawnWh: 5, hotWaterWh: 6 }
-    expect(togetherOnPlant([[one], [two]])).toEqual([{ // (1 × 30 + 3 × 38) / 4 = 36 °C.
+    expect(hourTogether([one, two])).toEqual({ // (1 × 30 + 3 × 38) / 4 = 36 °C.
       circuit: { askedWh: 200, lossModulation: 3, flowM3PerHour: 4, nominalFlowM3PerHour: 2, residualFlowM3PerHour: 1, departureC: 50, returnC: 36 },
-      heatingWh: 200, networkMeanC: 44, designMeanC: 40, relaunch: true, heatingAuthorized: true, drawnWh: 15, hotWaterWh: 18 }])
-    expect(togetherOnPlant([[], []])).toEqual([])
+      heatingWh: 200, networkMeanC: 44, designMeanC: 40, relaunch: true, heatingAuthorized: true, drawnWh: 15, hotWaterWh: 18 })
+    expect(hourTogether([one])).toBe(one)
   })
 })
 
-/** Groups of equal flats against the uncut group. With settled hours, because a tiny change can move a week of the heating season (AMB-220). */
+/** Groups of equal flats against the uncut group. Only rounding is left, but it can open a window an hour earlier (AMB-217). */
 async function sameAsUncut (kind, counts, options) {
-  const whole = await simulate(group(kind, 'whole', 5, 5), { indicators: options.indicators }), cut = await simulateGroups(counts.map((count, i) => group(kind, `part-${i}`, count, 5)), { ...options, settle: 'HOURS' })
+  const whole = await simulate(group(kind, 'whole', 5, 5), { indicators: options.indicators }), cut = await simulateGroups(counts.map((count, i) => group(kind, `part-${i}`, count, 5)), options)
   expect(whole.finalEnergy.status).toBe('computed')
   for (const value of [cut.finalEnergy.value / 5, ...cut.groups.map(({ finalEnergy }) => finalEnergy.value)]) near(value, whole.finalEnergy.value, 'final energy', 1e-5)
   return { whole, cut }
@@ -76,7 +76,6 @@ describe.each(['boiler', 'heat pump'])('groups on one %s', kind => {
     const { whole, cut } = await sameAsUncut(kind, [2, 3], { indicators, onProgress })
     for (const { value } of [cut.cep, ...cut.groups.map(({ cep }) => cep)]) near(value, whole.cep.value, 'Cep', 1e-5)
     for (const { dh } of cut.groups) near(dh.value, whole.dh.value, 'DH', 1e-5)
-    // However often the year is repeated, it is announced as complete once.
     expect(years).toBe(1)
   }, 240000)
 
@@ -99,7 +98,7 @@ describe.each(['boiler', 'heat pump'])('groups on one %s', kind => {
         compared++
         const amounts = [each(hour => hour.services[service].suppliedWh), each(hour => kind === 'boiler' ? hour.gasWh[service] : hour.electricityWh[service])]
         // Water that a tank could not give waits in the tank, so its supply is not that of the hour.
-        for (const amount of kind === 'boiler' || service === 'heating' ? amounts : amounts.slice(1)) amount.forEach((part, k) => near(part, sum(amount) * asked[k] / all, `${service} in hour ${i}`, 1e-3))
+        for (const amount of kind === 'boiler' || service === 'heating' ? amounts : amounts.slice(1)) amount.forEach((part, k) => near(part, sum(amount) * asked[k] / all, `${service} in hour ${i}`))
       }
     })
     expect(compared).toBeGreaterThan(3000)
@@ -120,7 +119,7 @@ describe('a boiler that is too small', () => {
     for (let i = 0; i < 8760; i++) {
       const all = of => sum(groups.map(({ hours }, k) => counts[k] * of(hours.energy[i]))), left = {}
       for (const service of ['heating', 'ecs']) {
-        near(all(hour => hour.services[service].requestedWh), all(hour => hour.services[service].freshWh) + before[service], `${service} in hour ${i}`, 1e-5)
+        near(all(hour => hour.services[service].requestedWh), all(hour => hour.services[service].freshWh) + before[service], `${service} in hour ${i}`)
         left[service] = all(hour => hour.services[service].remainingWh)
         if (left[service] > 0) short++
       }

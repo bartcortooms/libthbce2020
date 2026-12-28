@@ -1,5 +1,5 @@
 /**
- * AMB-220: two zones of flats on one plant. Each zone is calculated by itself, hour by hour, with what the other asks of the plant in the
+ * AMB-220: two zones of flats on one plant. Their years run side by side, hour by hour, and each knows what the other asks of the plant in the
  * same hour. The plant works for both. What it uses is shared by the heat asked (Annexe III Eqs. 893, 996 to 1004 and 1739), and what it
  * loses in the heated volume warms both by floor area (Eqs. 988 and 2360 to 2362).
  */
@@ -31,17 +31,13 @@ export interface ZoneOnPlantHour {
   readonly drawnWh: number;
   readonly hotWaterWh: number;
 }
-/** A year of one zone beside the other. */
+/** A zone beside the other. */
 export interface ZoneOnPlant {
   readonly homes: number;
   /** The homes of both zones. */
   readonly homesTogether: number;
   /** The floor area of this zone over that of both. */
   readonly areaShare: number;
-  /** The other zone, hour by hour. Empty before its first year is known. */
-  readonly other: readonly ZoneOnPlantHour[];
-  /** Receives this zone, hour by hour. */
-  readonly own: ZoneOnPlantHour[];
 }
 /** What the other zone still has to get from earlier hours: its part of what the plant could not give. */
 export interface OthersCarry { readonly heatingWh: number; readonly hotWaterWh: number }
@@ -50,13 +46,13 @@ export interface PlantBeside { readonly zone: ZoneOnPlant; readonly other: ZoneO
 
 export const NO_CARRY: OthersCarry = Object.freeze({ heatingWh: 0, hotWaterWh: 0 });
 /** A zone that asks for nothing. Its water is colder than any other, so the highest temperature is never its own. */
-const AT_REST: ZoneOnPlantHour = Object.freeze({
+export const AT_REST: ZoneOnPlantHour = Object.freeze({
   circuit: Object.freeze({ askedWh: 0, lossModulation: 0, flowM3PerHour: 0, nominalFlowM3PerHour: 0, residualFlowM3PerHour: 0, departureC: -50, returnC: -50 }),
   heatingWh: 0, networkMeanC: -50, designMeanC: -50, relaunch: false, heatingAuthorized: false, drawnWh: 0, hotWaterWh: 0
 });
 
 /** Several zones or groups in one hour, as the plant and the common pipes see them: their heat and water add up, and the warmest and the longest decide. */
-function hourTogether(all: readonly ZoneOnPlantHour[]): ZoneOnPlantHour {
+export function hourTogether(all: readonly ZoneOnPlantHour[]): ZoneOnPlantHour {
   const [first, ...more] = all;
   if (first === undefined) return AT_REST;
   if (more.length === 0) return first;
@@ -72,13 +68,29 @@ function hourTogether(all: readonly ZoneOnPlantHour[]): ZoneOnPlantHour {
     drawnWh: sum(({ drawnWh }) => drawnWh), hotWaterWh: sum(({ hotWaterWh }) => hotWaterWh)
   };
 }
-/** The years of all others on the plant as one, or nothing while they are not known (AMB-233). */
-export function togetherOnPlant(years: readonly (readonly ZoneOnPlantHour[])[]): readonly ZoneOnPlantHour[] {
-  return years.length === 1 ? years[0]! : (years[0] ?? []).map((_, i) => hourTogether(years.map(year => year[i]!)));
-}
 
-export const besideInHour = (zone: ZoneOnPlant | undefined, endHour: number, carry: OthersCarry = NO_CARRY): PlantBeside | undefined =>
-  zone && { zone, other: zone.other[endHour - 1] ?? AT_REST, carry };
+/** What a zone or group asks of the plant in this hour. Its year waits for what the others ask. */
+export interface PlantRequest {
+  readonly asked: ZoneOnPlantHour;
+  /** The temperature of its air at the end of this hour. The plant can no longer change it. */
+  readonly airK: number;
+}
+/** How often all of them tell the others what they ask, in one hour. */
+const TOLD = 2;
+/**
+ * What a zone or group asks of a common plant, beside what the others ask in the same hour (AMB-220, AMB-233). Its rooms, circuits and taps do not
+ * depend on the others. With the circuits and the taps of all, each has its part of the common pipes (Eqs. 893 and 1739). With those parts, the
+ * temperature of the water follows (Eqs. 980 and 1005). So after two exchanges nothing changes any more. `ask` calculates it, and gets what it gave before.
+ */
+export function* askTogether<Asked>(zone: ZoneOnPlant, carry: OthersCarry | undefined, ask: (beside: PlantBeside, before: Asked | undefined) => Asked, tell: (asked: Asked) => PlantRequest):
+  Generator<PlantRequest, { readonly beside: PlantBeside; readonly asked: Asked }, unknown> {
+  let beside: PlantBeside = { zone, other: AT_REST, carry: carry ?? NO_CARRY }, asked = ask(beside, undefined);
+  for (let round = 0; round < TOLD; round++) {
+    beside = { ...beside, other: (yield tell(asked)) as ZoneOnPlantHour };
+    asked = ask(beside, asked);
+  }
+  return { beside, asked };
+}
 
 /** Eqs. 893, 996 and 1739: the part of this zone in the heat that both ask for. If neither asks, its part of the floor area. */
 export const demandShare = (ownWh: number, otherWh: number, areaShare: number): number => ownWh + otherWh > 0 ? ownWh / (ownWh + otherWh) : areaShare;

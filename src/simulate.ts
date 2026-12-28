@@ -15,7 +15,7 @@ import { residentialAssumptionsUsed } from './method/authoring/residential-evalu
 import { residentialAssumptionWarnings } from './method/authoring/residential-assumption-paths.js'
 import type { ResidentialAssumption, ResidentialIndicator, ResidentialUnsupported } from './method/authoring/residential-evaluation-types.js'
 
-export const version = '0.11.0'
+export const version = '0.12.0'
 
 export interface SimulationOptions extends Recording {
   /** Omit to calculate all house indicators, or only Bbio for an envelope-only study. */
@@ -78,7 +78,7 @@ export interface OtherZone {
   /** Its generation also heats the other zone, or another group, and is always connected (AMB-206). */
   readonly season?: SharedGenerationSeason
   /** Its boiler also serves the other zone (AMB-220), in the year of DH and in that of the consumption. */
-  readonly plant?: { readonly dh: ZoneOnPlant, readonly thc: ZoneOnPlant }
+  readonly plant?: ZoneOnPlant
   /** The solar panels of the building also serve the other zone (AMB-224). */
   readonly panels?: ZoneOnPanels
   /** Its zone has other groups, which share its air (AMB-230, AMB-233). */
@@ -86,13 +86,13 @@ export interface OtherZone {
 }
 
 function joinZone(observations: Observations, { season, plant, panels, group }: OtherZone): void {
-  if (season || plant || panels) observations.thc = { ...observations.thc!, ...(season && { sharedSeason: season }), ...(plant && { plant: plant.thc }), ...(panels && { panels }) }
-  if (plant) observations.dh = { ...observations.dh!, plant: plant.dh }
+  if (season || plant || panels) observations.thc = { ...observations.thc!, ...(season && { sharedSeason: season }), ...(plant && { plant }), ...(panels && { panels }) }
+  if (plant) observations.dh = { ...observations.dh!, plant }
   if (group) observations.groupOfZone = group
 }
 /** A study alone refuses a boiler or panels of more homes than its own, and a lift of more flats. */
 const planBeside = ({ plan }: { readonly plan: EvaluationPlan }, request: Parameters<typeof prepareEvaluation>[0], { plant, panels, group }: OtherZone) =>
-  plant || panels || group?.flats ? prepareEvaluation(request, { ...(plant && { onPlant: plant.thc.homesTogether }), ...(panels && { onPanels: panels.homesTogether }) }, group?.flats) : plan
+  plant || panels || group?.flats ? prepareEvaluation(request, { ...(plant && { onPlant: plant.homesTogether }), ...(panels && { onPanels: panels.homesTogether }) }, group?.flats) : plan
 
 /** @internal One year of a study, of a zone or a group beside another if `shared` is there. */
 export async function simulateBeside(study: Study, options: SimulationOptions, shared: OtherZone = {}): Promise<Report> {
