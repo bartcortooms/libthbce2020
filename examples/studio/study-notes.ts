@@ -94,6 +94,8 @@ const read: Partial<Record<Code, string>> = {
     'Le fichier donne la part de surface des unités intérieures et des radiateurs électriques, mais ni leurs pièces ni le nombre d’unités. Chacun chauffe seul ses pièces, les radiateurs sont ceux des salles de bains, et une unité dessert au plus 100 m² (annexe III, § 8.2.3).',
   HOT_WATER_REPRESENTED:
     'Pour le DH, la machine qui chauffe l’eau est remplacée par une autre, sur air extérieur, qui garde l’eau stockée à 55 °C jour et nuit. Le DH dépend de la chaleur que perdent les ballons et les tuyaux, et leurs pertes viennent du fichier.',
+  ELECTRIC_TANK_REPRESENTED:
+    'Pour le DH, la résistance d’un ballon électrique est remplacée par une machine sur air extérieur au moins aussi puissante. Le thermostat, ses heures et les pertes viennent du fichier (AMB-236).',
   TANKS_OUTSIDE:
     'Les ballons communs sont hors du volume chauffé. Ni eux ni ce qui les chauffe ne réchauffent les logements : le DH n’en dépend pas (annexe III, § 9.14.3.2.6).',
   TANKS_OF_GROUPS:
@@ -260,6 +262,10 @@ const lines: Record<string, ((study: OpenedStudy) => Line) | undefined> = {
   HOT_WATER_REPRESENTED: () => [
     L('Eau chaude stockée, pour le DH', 'Stored hot water, for DH'),
     L('gardée à 55 °C jour et nuit', 'kept at 55 °C day and night')
+  ],
+  ELECTRIC_TANK_REPRESENTED: () => [
+    L('Ballon électrique, pour le DH', 'Electric tank, for DH'),
+    L('thermostat et pertes du fichier', 'thermostat and losses of the file')
   ],
   TANKS_OUTSIDE: () => [
     L('Ballons communs hors du volume chauffé', 'Shared tanks outside the heated volume'),
@@ -675,8 +681,8 @@ const why: Partial<Record<Code, () => Line>> = {
   HOT_WATER_SYSTEM: () => [
     L('une production d’eau chaude non prise en charge', 'hot water that is not supported'),
     L(
-      'L’eau chaude ne vient ni de ballons thermodynamiques, chacun avec ses robinets, ni d’une boucle avec des ballons communs, ni d’une chaudière gaz à condensation par logement, sans ballon, qui chauffe aussi le logement. Sans boucle, les ballons ou la chaudière doivent être dans le volume chauffé.',
-      'The hot water comes neither from heat-pump tanks, each with its own taps, nor from a loop with shared tanks, nor from one gas condensing boiler for each home, without a tank, that also heats the home. Without a loop, the tanks or the boiler must be in the heated volume.'
+      'L’eau chaude ne vient ni de ballons thermodynamiques ou électriques, chacun avec ses robinets, ni d’une boucle avec des ballons communs, ni d’une chaudière gaz à condensation par logement, sans ballon, qui chauffe aussi le logement. Sans boucle, les ballons ou la chaudière doivent être dans le volume chauffé.',
+      'The hot water comes neither from heat-pump or electric tanks, each with its own taps, nor from a loop with shared tanks, nor from one gas condensing boiler for each home, without a tank, that also heats the home. Without a loop, the tanks or the boiler must be in the heated volume.'
     )
   ],
   HOT_WATER_LOOP_VALUES: () => [
@@ -703,8 +709,8 @@ const why: Partial<Record<Code, () => Line>> = {
   HOT_WATER_VALUES: () => [
     L('des valeurs de l’eau chaude', 'values of the hot water'),
     L(
-      'Robinets, tuyaux ou ballon absents, hors du volume chauffé, ou qui se contredisent.',
-      'Taps, pipes or a tank that are missing, outside the heated volume, or contradict each other.'
+      'Robinets, tuyaux ou ballon absents, hors du volume chauffé, ou qui se contredisent. Ou un ballon électrique aux pertes par défaut : elles dépendent de sa position, debout ou couché, et le format publié ne dit pas comment la lire.',
+      'Taps, pipes or a tank that are missing, outside the heated volume, or contradict each other. Or an electric tank with default losses: they depend on whether it stands or lies, and the published format does not say how to read that.'
     )
   ],
   PERMIT_DATE: () => [
