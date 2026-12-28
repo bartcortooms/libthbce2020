@@ -130,11 +130,10 @@ function requireSharedZones(zones: ResidentialBuildingDeclaration['zones'], shar
 
 /**
  * 📋 AMB-197: a building of flats can have a second zone in Th-B. No air, wall, mass or season of Th-B joins two zones.
+ * A sunlit space beside both sees the air of the hour before in each (Annexe III Eq. 108), and all groups have the same hour here.
  * The two differ in winter crossing (Annexe III §5.6.3.1.3 and FAQ RE2020-018). Each can have several groups.
  */
-function requireSeparateZones({ zones, solarizedBuffers }: ResidentialBuildingDeclaration): void {
-  requireInput(!solarizedBuffers?.length, 'UNSUPPORTED_RESIDENTIAL_SCOPE', ['building.solarizedBuffers'],
-    'A sunlit buffer space beside two zones is not calculated, because its temperature depends on both.');
+function requireSeparateZones({ zones }: ResidentialBuildingDeclaration): void {
   requireInput(zones.length === 2 && zones.every(zone => zone?.usage === UsageType.COLLECTIVE_HOUSING) &&
     zones[0].infiltrationGeometry?.winterTraversant !== zones[1].infiltrationGeometry?.winterTraversant,
   'UNSUPPORTED_RESIDENTIAL_SCOPE', ['building.zones'],

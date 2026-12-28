@@ -12,6 +12,7 @@ import { leakageClasses, lineOfAll, meanExtract, overrunOf, peakHoursOf, steady,
 import { boilerForSummer, boilerOf, boilerValues } from './rsee-boiler.js'
 import { generationsOf } from './rsee-equipment.js'
 import { fansOf, placed } from './rsee-fans.js'
+import { reachesFurther } from './rsee-sunspace.js'
 import { generationsBehindTaps, pipesOf, tankComponent, tanksOf, type GroupTaps, type Taps } from './rsee-tanks.js'
 import { getDailyInertiaParameters } from './method/core/building/thermal-inertia.js'
 import { meanHome } from './method/authoring/mean-home.js'
@@ -78,6 +79,7 @@ const wording = {
   PROTECTION: 'Bays with a protection which is not carried: a Venetian blind without usable tables of its slats, a second protection, or a type which is not recognised.',
   AUTOMATIC_OPENING: 'Bays which open automatically.',
   CEILING_FANS: 'Ceiling fans that this calculation does not take: with an automatic control, for day and night together, in rooms of 3 m high or more or in more than the part of the floor area in use, beside air conditioning, or with missing values (Annexe III §8.32).',
+  SUNLIT_SPACE_SHARED: 'A sunlit unheated space, such as a veranda, touches several groups or zones. Its temperature depends on all of them, which is calculated for Bbio alone (AMB-246).',
   UNRECOGNISED_CONTENT: 'The thermal input holds content which the importer does not recognise.',
   VENTILATION_SYSTEM: 'Ventilation which is not one mechanical extract system: double flow, natural or hybrid ventilation, window aeration, night overventilation or a ground heat exchanger.',
   VENTILATION_UNITS: 'Several ventilation units or outlets in one home. The evaluation of a humidity-controlled system does not say how to add another (AMB-155).',
@@ -113,7 +115,7 @@ export function dividedInto({ declaration }: RseeImport): readonly RseeSummerNot
 }
 
 /** What the envelope import already says and what stands in the way of a DH. */
-function envelopeBlockers({ report }: RseeImport, blockers: Lines) {
+function envelopeBlockers({ declaration, report }: RseeImport, blockers: Lines) {
   const lines = new Map([...report.approximated, ...report.dropped].map(line => [line.code, line.count]))
   for (const code of ['AUTOMATIC_PROTECTION', 'VENETIAN_SETTINGS', 'VENETIAN_BLIND']) {
     if (lines.has(code)) blockers.add('AUTOMATIC_SETTINGS', lines.get(code))
@@ -122,6 +124,7 @@ function envelopeBlockers({ report }: RseeImport, blockers: Lines) {
     if (lines.has(code)) blockers.add('PROTECTION')
   }
   if (lines.has('AUTOMATIC_OPENING')) blockers.add('AUTOMATIC_OPENING', lines.get('AUTOMATIC_OPENING'))
+  if (reachesFurther(declaration.building)) blockers.add('SUNLIT_SPACE_SHARED')
   if (report.unrecognised.length) blockers.add('UNRECOGNISED_CONTENT', report.unrecognised.length)
 }
 

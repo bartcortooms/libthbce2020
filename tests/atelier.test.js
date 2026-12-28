@@ -2436,6 +2436,7 @@ describe('What a study asks and what stops its figures', () => {
       expect(message).toMatch(words)
       expect(message).not.toMatch(/cette maison/)
     }
+    // A sunlit space without any of its values.
     const veranda = syntheticRsee().replaceAll('Espace_Tampon_Non_Solarise', 'Espace_Tampon_Solarise')
     expect(await refusal(veranda)).toMatch(/donne sur une véranda/)
   })

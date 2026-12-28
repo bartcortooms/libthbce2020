@@ -15,6 +15,7 @@ import { climateZoneFor, type BioclimaticDeclaration } from './house.js'
 import { residentialEdition, uses2026Envelope } from './method/core/regulatory/residential-edition.js'
 import { Ledger, Notes, verdict, type RseeCoverage, type RseeNote, type RseeUnrecognised, type RseeVerdict } from './rsee-account.js'
 import { withZonesJoined } from './rsee-joined-zones.js'
+import { Sunspace } from './rsee-sunspace.js'
 import { child as outputChild, childrenOf as outputChildren, parseXml, sliceElement, textOf as outputText, type XmlNode } from './rsee-xml.js'
 
 export type { RseeCoverage, RseeDifference, RseeDirection, RseeEffect, RseeNeed, RseeNote, RseeUnrecognised, RseeVerdict } from './rsee-account.js'
@@ -487,7 +488,6 @@ function importBuilding(source: Source, ledger: Ledger, summary: RseeBuilding, o
   }
   const node = source.buildings[position]!
   const number = (item: XmlNode, name: string, where: string) => numberOf(ledger, item, name, where)
-  const optional = (item: XmlNode, name: string) => optionalOf(ledger, item, name)
   const child = (item: XmlNode, name: string) => ledger.child(item, name)
   const childrenOf = (item: XmlNode | undefined, name: string) => ledger.children(item, name)
   const textOf = (item: XmlNode, name: string) => ledger.text(item, name)
@@ -517,18 +517,16 @@ function importBuilding(source: Source, ledger: Ledger, summary: RseeBuilding, o
   for (const item of childrenOf(bufferCollection, 'Espace_Tampon_Non_Solarise')) {
     buffers.set(number(item, 'Index', 'Espace_Tampon_Non_Solarise'), number(item, 'b_et_ns', 'Espace_Tampon_Non_Solarise'))
   }
-  // A sunlit buffer space refuses the file when a surface faces it. One which no surface faces has no role.
-  const solarised = new Set(childrenOf(bufferCollection, 'Espace_Tampon_Solarise').map(item => {
-    const index = optional(item, 'Index')
-    ledger.cover(item)
-    return index
+  // A sunlit space is read once the surfaces that face it are known. One which no surface faces has no role.
+  const sunspaces = new Map(childrenOf(bufferCollection, 'Espace_Tampon_Solarise').map(item => {
+    const index = number(item, 'Index', 'Espace_Tampon_Solarise')
+    return [index, { item, space: sunspaceOf(item, index, id, { ledger, mapped, approximated, dropped }) }]
   }))
-  function bufferOf(item: XmlNode, where: string): { id: number, b: number } | undefined {
+  function bufferOf(item: XmlNode, where: string): Beside | undefined {
     const index = number(item, 'Id_Et', where)
     if (index === 0) return undefined
-    if (solarised.has(index)) {
-      refuse('UNSUPPORTED_ELEMENT', where + ' faces a sunlit buffer space (veranda, Espace_Tampon_Solarise), which is not imported.')
-    }
+    const sunlit = sunspaces.get(index)?.space
+    if (sunlit) return { id: index, b: 1, sunlit }
     const b = buffers.get(index)
     if (b === undefined) refuse('INVALID_FILE', where + ' names buffer space ' + index + ', which the building does not declare.')
     return { id: index, b }
@@ -539,6 +537,7 @@ function importBuilding(source: Source, ledger: Ledger, summary: RseeBuilding, o
   const origin = 'RSEE thermal input, engine version ' + source.version + ', building ' + (position + 1) + ' of ' + count
   if (source.joined.has(node)) noteJoined(mapped)
   const zones = importZones(zonesOf(ledger, node), { ledger, mapped, approximated, dropped, supplied, bufferOf, envelope, flats, origin, id })
+  const sunlit = sunlitPart(sunspaces.values(), ledger)
 
   dropped.add('BBIO_CEILING', 'The Bbio ceiling is not recomputed. The file\'s own Bbio_max is shown when present.')
   dropped.add('LIFE_CYCLE', 'The project administration and the life-cycle (carbon) part of the study. They lie outside the thermal input and are not examined.')
@@ -556,7 +555,7 @@ function importBuilding(source: Source, ledger: Ledger, summary: RseeBuilding, o
     noiseZone: { kind: 'per-bay' },
     regulatoryReferenceSurface: { value: zones.reduce((sum, { shab }) => sum + shab, 0), basis: 'SHAB', scope: { kind: 'whole-building' },
       provenance: { source: origin, sourceField: 'Groupe/SHAB' } },
-    zones: zones.map(({ zone }) => zone), envelope
+    zones: zones.map(({ zone }) => zone), envelope, ...sunlit
   } as unknown as Building
 
   const declaration: BioclimaticDeclaration = {
@@ -586,11 +585,34 @@ function importBuilding(source: Source, ledger: Ledger, summary: RseeBuilding, o
     verdict: verdict(lists, { climateZone, altitudeM: altitude }), ...(fileResults ? { fileResults } : {}) } }
 }
 
+/** The unheated space that a surface faces, with its fixed factor b. A sunlit one has the factors of each hour instead, so what faces it keeps its whole loss, a b of 1 (Annexe III Eq. 106). */
+interface Beside { readonly id: number, readonly b: number, readonly sunlit?: Sunspace }
+
+const sunspaceOf = (item: XmlNode, index: number, id: string, notes: Pick<ZoneContext, 'ledger' | 'mapped' | 'approximated' | 'dropped'>) => {
+  const { ledger, mapped, approximated } = notes
+  return new Sunspace(item, index, id, { mapped, approximated,
+    number: (node, name, where) => numberOf(ledger, node, name, where), optional: (node, name) => optionalOf(ledger, node, name),
+    choice: (node, name, allowed, where) => choiceOf(ledger, node, name, allowed, where),
+    planesOf: node => ledger.children(ledger.child(node, 'Paroi_Ext_ET_Collection'), 'Paroi_Ext_ET'),
+    masksOf: (node, where) => ({ azimuthalMasks: farMasksOf(notes, node, 'wall of a sunlit space', true, true), nearMasks: nearMasksOf(ledger, ledger.child(node, 'Masque_Collection'), where) }),
+    invalid: message => refuse('INVALID_FILE', message), unsupported: message => refuse('UNSUPPORTED_ELEMENT', message) })
+}
+
+/** The sunlit spaces that something faces. */
+function sunlitPart(spaces: Iterable<{ readonly item: XmlNode, readonly space: Sunspace }>, ledger: Ledger) {
+  const solarizedBuffers = [...spaces].flatMap(({ item, space }) => {
+    const declared = space.declaration()
+    if (!declared) ledger.cover(item)
+    return declared ?? []
+  })
+  return solarizedBuffers.length ? { solarizedBuffers } : {}
+}
+
 interface ZoneContext {
   readonly ledger: Ledger, readonly mapped: Notes, readonly approximated: Notes, readonly dropped: Notes
   readonly supplied: RseeAutomaticProtection | undefined
   /** The unheated space that a surface faces. */
-  readonly bufferOf: (item: XmlNode, where: string) => { id: number, b: number } | undefined
+  readonly bufferOf: (item: XmlNode, where: string) => Beside | undefined
   /** Receives the surfaces of every zone. */
   readonly envelope: Envelope
   readonly flats: boolean
@@ -748,8 +770,69 @@ function importZone(zone: XmlNode, nodes: readonly XmlNode[], context: ZoneConte
     } }
 }
 
+/**
+ * The masks of a surface. `sunlit` is false for a surface which receives no sun in the method (it
+ * faces an unheated space, or it is a thermal bridge without geometry, Annexe III §5.18.3): its
+ * masks have no role. `bay` is true for a bay, whose overhang and fins the caller reads.
+ */
+function farMasksOf({ ledger, mapped, dropped }: Pick<ZoneContext, 'ledger' | 'mapped' | 'dropped'>, item: XmlNode, what: string, sunlit: boolean, bay: boolean): AzimuthalMask[] {
+  const result: AzimuthalMask[] = []
+  const collection = ledger.child(item, 'Masque_Collection')
+  if (!sunlit) {
+    if (collection?.children.length) dropped.add('SUNLESS_MASK', 'Masks attached to a surface which receives no sun in the method: it faces an unheated space, or it is a thermal bridge without orientation (Annexe III §5.18.3).', collection.children.length)
+    ledger.cover(collection)
+    return result
+  }
+  for (const mask of ledger.children(collection, 'Masque_Lointain_Azimutal')) {
+    const horizon = (ledger.text(mask, 'Gamma') ?? '').split(/\s+/).filter(Boolean).map(Number)
+    if (horizon.length !== 36 || horizon.some(angle => !Number.isFinite(angle) || angle < 0 || angle > 90)) {
+      refuse('INVALID_FILE', 'A horizon mask on a ' + what + ' does not hold 36 heights between 0° and 90°.')
+    }
+    const leafy = choiceOf(ledger, mask, 'Vegetation', [0, 1], 'Masque_Lointain_Azimutal')
+    // A season of leaves is not carried. Nor is a mask whose kind is not recognised, which is reported by its value.
+    if (leafy !== 0) {
+      if (leafy === 1) dropped.add('DECIDUOUS_MASK', 'Horizon masks made of deciduous vegetation: the season fields are not read. More sun reaches these surfaces.', 1)
+      continue
+    }
+    if (horizon.every(angle => angle === 0)) continue
+    result.push({ kind: 'permanent', horizon })
+  }
+  // AMB-191: Figure 10 numbers the 36 sectors around the surface, and the file writes the 36 heights in that order.
+  if (result.length) mapped.add('FAR_MASKS', 'Horizon masks: the 36 heights of the sectors of Annexe III Figure 10.', result.length)
+  const vertical = ledger.children(collection, 'Masque_Lointain_Vertical')
+  for (const mask of vertical) ledger.cover(mask)
+  if (vertical.length) dropped.add('FAR_VERTICAL_MASK', 'Distant vertical masks (a facing building given by distance and height). More sun reaches these surfaces.', vertical.length)
+  if (!bay) {
+    const near = ['Masque_Horizontal', 'Masque_Vert_Gauche', 'Masque_Vert_Droite'].flatMap(name => ledger.children(collection, name))
+    for (const mask of near) ledger.cover(mask)
+    if (near.length) dropped.add('OPAQUE_NEAR_MASK', 'Overhangs and side fins attached to a wall, a roof or a thermal bridge. More sun reaches these surfaces.', near.length)
+  }
+  return result
+}
+
+/** An overhang and the two side fins of a bay, or of a wall of a sunlit space, each with its depth and its gap. */
+function nearMasksOf(ledger: Ledger, collection: XmlNode | undefined, where: string): NearMask[] {
+  const nearMasks: NearMask[] = []
+  const sides = ([['vertical-left', 'Masque_Vert_Gauche', 'Dvg', 'Dpg'], ['vertical-right', 'Masque_Vert_Droite', 'Dvd', 'Dpd']] as const)
+    .flatMap(([kind, name, depth, clearance]) => ledger.children(collection, name).map(mask => ({ kind,
+      depth: numberOf(ledger, mask, depth, where + '/' + name), clearance: numberOf(ledger, mask, clearance, where + '/' + name),
+      width: numberOf(ledger, mask, 'lp_b', where + '/' + name) })))
+  const heads = ledger.children(collection, 'Masque_Horizontal')
+  if (heads.length > 1 || sides.filter(side => side.kind === 'vertical-left').length > 1 || sides.filter(side => side.kind === 'vertical-right').length > 1) {
+    refuse('UNSUPPORTED_ELEMENT', where + ' has several near masks of the same kind.')
+  }
+  for (const mask of heads) {
+    // The overhang record has no bay width. The side fins of the same bay give it.
+    nearMasks.push({ kind: 'horizontal-head', depth: numberOf(ledger, mask, 'Dhm', where), clearance: numberOf(ledger, mask, 'Dhp', where),
+      height: numberOf(ledger, mask, 'hp_b', where), width: sides[0]?.width ?? 'not-authored', engineeringAssumption: 'AMB-043' } as never)
+  }
+  nearMasks.push(...sides as never[])
+  return nearMasks
+}
+
 /** The walls, roofs, floors, bays and thermal bridges of a group. */
-function importSurfaces(group: XmlNode, groupId: string, { ledger, mapped, approximated, dropped, supplied, bufferOf, envelope, id }: ZoneContext) {
+function importSurfaces(group: XmlNode, groupId: string, context: ZoneContext) {
+  const { ledger, mapped, approximated, dropped, supplied, bufferOf, envelope, id } = context
   const number = (item: XmlNode, name: string, where: string) => numberOf(ledger, item, name, where)
   const optional = (item: XmlNode, name: string) => optionalOf(ledger, item, name)
   const choice = (item: XmlNode, name: string, allowed: readonly number[], where?: string) => choiceOf(ledger, item, name, allowed, where)
@@ -757,45 +840,7 @@ function importSurfaces(group: XmlNode, groupId: string, { ledger, mapped, appro
   const childrenOf = (item: XmlNode | undefined, name: string) => ledger.children(item, name)
   const textOf = (item: XmlNode, name: string) => ledger.text(item, name)
 
-  /**
-   * The masks of a surface. `sunlit` is false for a surface which receives no sun in the method (it
-   * faces an unheated space, or it is a thermal bridge without geometry, Annexe III §5.18.3): its
-   * masks have no role. `bay` is true for a bay, whose overhang and fins the caller reads.
-   */
-  function farMasks(item: XmlNode, what: string, sunlit = true, bay = false): AzimuthalMask[] {
-    const result: AzimuthalMask[] = []
-    const collection = child(item, 'Masque_Collection')
-    if (!sunlit) {
-      if (collection?.children.length) dropped.add('SUNLESS_MASK', 'Masks attached to a surface which receives no sun in the method: it faces an unheated space, or it is a thermal bridge without orientation (Annexe III §5.18.3).', collection.children.length)
-      ledger.cover(collection)
-      return result
-    }
-    for (const mask of childrenOf(collection, 'Masque_Lointain_Azimutal')) {
-      const horizon = (textOf(mask, 'Gamma') ?? '').split(/\s+/).filter(Boolean).map(Number)
-      if (horizon.length !== 36 || horizon.some(angle => !Number.isFinite(angle) || angle < 0 || angle > 90)) {
-        refuse('INVALID_FILE', 'A horizon mask on a ' + what + ' does not hold 36 heights between 0° and 90°.')
-      }
-      const leafy = choice(mask, 'Vegetation', [0, 1], 'Masque_Lointain_Azimutal')
-      // A season of leaves is not carried. Nor is a mask whose kind is not recognised, which is reported by its value.
-      if (leafy !== 0) {
-        if (leafy === 1) dropped.add('DECIDUOUS_MASK', 'Horizon masks made of deciduous vegetation: the season fields are not read. More sun reaches these surfaces.', 1)
-        continue
-      }
-      if (horizon.every(angle => angle === 0)) continue
-      result.push({ kind: 'permanent', horizon })
-    }
-    // AMB-191: Figure 10 numbers the 36 sectors around the surface, and the file writes the 36 heights in that order.
-    if (result.length) mapped.add('FAR_MASKS', 'Horizon masks: the 36 heights of the sectors of Annexe III Figure 10.', result.length)
-    const vertical = childrenOf(collection, 'Masque_Lointain_Vertical')
-    for (const mask of vertical) ledger.cover(mask)
-    if (vertical.length) dropped.add('FAR_VERTICAL_MASK', 'Distant vertical masks (a facing building given by distance and height). More sun reaches these surfaces.', vertical.length)
-    if (!bay) {
-      const near = ['Masque_Horizontal', 'Masque_Vert_Gauche', 'Masque_Vert_Droite'].flatMap(name => childrenOf(collection, name))
-      for (const mask of near) ledger.cover(mask)
-      if (near.length) dropped.add('OPAQUE_NEAR_MASK', 'Overhangs and side fins attached to a wall, a roof or a thermal bridge. More sun reaches these surfaces.', near.length)
-    }
-    return result
-  }
+  const farMasks = (item: XmlNode, what: string, sunlit = true, bay = false) => farMasksOf(context, item, what, sunlit, bay)
 
   // Opaque surfaces: declared U, declared solar factors, orientation and tilt as written.
   const surfaces = childrenOf(child(group, 'Paroi_opaque_Collection'), 'Paroi_Opaque')
@@ -808,15 +853,16 @@ function importSurfaces(group: XmlNode, groupId: string, { ledger, mapped, appro
       approximated.add('GREEN_SURFACE', 'Vegetated walls or roofs: carried with their ordinary solar factor all year. The method uses another solar factor during the vegetation period (Annexe III Eqs. 291–292).', 1)
     }
     const sfC = number(item, 'Sf_ck', where), sfE = number(item, 'Sf_ek', where)
-    const masks = farMasks(item, 'wall, roof or floor', !buffer)
+    const behindGlass = buffer?.sunlit, masks = farMasks(item, 'wall, roof or floor', !buffer || behindGlass !== undefined)
+    behindGlass?.face(id + '-opaque-' + (i + 1), groupId)
     let boundary
-    if (buffer) {
+    if (buffer && !behindGlass) {
       buffered++
       boundary = { kind: 'DECLARED_EFFECTIVE', azimuthalMasks: [], nearMasks: [], factorSource: 'DECLARED',
         bTherm: buffer.b, bSolar: 0, bVoute: 0, sfC: 0, sfE: 0 }
     } else {
       boundary = { kind: 'DECLARED_EFFECTIVE', azimuthalMasks: masks, nearMasks: [], factorSource: 'DECLARED',
-        bTherm: 1, bSolar: 1, bVoute: 1, sfC, sfE }
+        bTherm: 1, bSolar: 1, bVoute: behindGlass ? 0 : 1, sfC, sfE }
     }
     const common = { id: id + '-opaque-' + (i + 1), name: 'Opaque surface ' + (i + 1), groupId, area: number(item, 'Ak', where),
       uValue: number(item, 'Uk', where), orientation: orientation(number(item, 'Alpha', where)), declaredEffectiveBoundary: boundary }
@@ -866,8 +912,8 @@ function importSurfaces(group: XmlNode, groupId: string, { ledger, mapped, appro
     const beta = read('Beta'), area = read('Ab'), alpha = read('Alpha')
     if (!(beta >= 0 && beta <= 90)) refuse('UNSUPPORTED_ELEMENT', where + ' has tilt ' + beta + '°. Bays between 0° and 90° are imported.')
     const uBare = inclinedBayU(read('Usp_Vert'), read('Usp_Horiz'), beta)
-    const buffer = bufferOf(item, where)
-    if (buffer) {
+    const buffer = bufferOf(item, where), behindGlass = buffer?.sunlit
+    if (buffer && !behindGlass) {
       approximated.add('BUFFER_BAY', 'Bays facing an unheated space: carried as a loss surface U × A × b without sun, daylight, shutter or opening.', 1)
       // Everything else this bay holds is left out by that line.
       ledger.cover(item)
@@ -878,23 +924,10 @@ function importSurfaces(group: XmlNode, groupId: string, { ledger, mapped, appro
       return
     }
     windows++
+    behindGlass?.face(id + '-bay-' + (i + 1), groupId)
     // Near masks: an overhang and the two side fins, each with its depth and its gap to the bay.
     const collection = child(item, 'Masque_Collection')
-    const nearMasks: NearMask[] = []
-    const sides = ([['vertical-left', 'Masque_Vert_Gauche', 'Dvg', 'Dpg'], ['vertical-right', 'Masque_Vert_Droite', 'Dvd', 'Dpd']] as const)
-      .flatMap(([kind, name, depth, clearance]) => childrenOf(collection, name).map(mask => ({ kind,
-        depth: number(mask, depth, where + '/' + name), clearance: number(mask, clearance, where + '/' + name),
-        width: number(mask, 'lp_b', where + '/' + name) })))
-    const heads = childrenOf(collection, 'Masque_Horizontal')
-    if (heads.length > 1 || sides.filter(side => side.kind === 'vertical-left').length > 1 || sides.filter(side => side.kind === 'vertical-right').length > 1) {
-      refuse('UNSUPPORTED_ELEMENT', where + ' has several near masks of the same kind.')
-    }
-    for (const mask of heads) {
-      // The overhang record has no bay width. The side fins of the same bay give it.
-      nearMasks.push({ kind: 'horizontal-head', depth: number(mask, 'Dhm', where), clearance: number(mask, 'Dhp', where),
-        height: number(mask, 'hp_b', where), width: sides[0]?.width ?? 'not-authored', engineeringAssumption: 'AMB-043' } as never)
-    }
-    nearMasks.push(...sides as never[])
+    const nearMasks = nearMasksOf(ledger, collection, where)
     nearCount += nearMasks.length
 
     // Mobile protection. Choix_PM_GPM: 0 none, 1–3 shutter, 4–6 roller blind, both automatic, manual, manual motorised (Annexe III §5.9.2, §5.9.3.2.5).
@@ -903,6 +936,9 @@ function importSurfaces(group: XmlNode, groupId: string, { ledger, mapped, appro
     const airClass = read('Typo_Permea_PM')
     let protection = {}
     let suppliedSettings = false
+    if (behindGlass && protectionKind >= 7 && protectionKind <= 9) {
+      refuse('UNSUPPORTED_ELEMENT', where + ' has a Venetian blind and faces a sunlit space (Espace_Tampon_Solarise). The light on its slats is not calculated there.')
+    }
     if (protectionKind >= 7 && protectionKind <= 9) protection = venetian(item, where, protectionKind, beta === 90 && [0, 1, 2, 3, 4].includes(airClass), {
       hasSecondPM: false, pmAirPassageClass: airClass, uValueWithPM: () => inclinedBayU(read('Uap_Vert'), read('Uap_Horiz'), beta) })
     else if (protectionKind >= 1 && protectionKind <= 6 && Number.isInteger(protectionKind) && Number.isInteger(airClass) && airClass >= 0 && airClass <= 4) {
@@ -952,7 +988,8 @@ function importSurfaces(group: XmlNode, groupId: string, { ledger, mapped, appro
       dropped.add('UNKNOWN_PROTECTION', 'Mobile protections with an unrecognised type or air-passage class. These bays are carried without protection.', 1)
     }
     if (choice(item, 'PM2', [0, 1]) === 1) dropped.add('SECOND_PROTECTION', 'A second mobile protection on the same bay.', 1)
-    const openable = choice(item, 'Baie_ouvrable', [0, 1], where) === 1
+    // §5.13.1: people open only the bays that give straight on the open air.
+    const openable = choice(item, 'Baie_ouvrable', [0, 1], where) === 1 && !behindGlass
     const written = read('Rouv_Max'), openShare = openable ? openShareOf(ledger, approximated, item) ?? written : 0
     if (choice(item, 'Has_Gestion_Auto_Ouverture', [0, 1]) === 1) {
       approximated.add('AUTOMATIC_OPENING', 'Automatically opened bays: carried as bays opened by the occupants.', 1)
@@ -988,13 +1025,16 @@ function importSurfaces(group: XmlNode, groupId: string, { ledger, mapped, appro
     const sfC = read('Sf_cl'), sfE = read('Sf_el')
     const geometry = { annexAzimuth: alphaOf(read('Alpha')), inclination: read('Beta') }
     const common = { id: id + '-bridge-' + (i + 1), name: 'Thermal bridge ' + (i + 1), groupIds: [groupId], psiValue: read('Psil'), length: read('Ll') }
-    const masks = farMasks(item, 'thermal bridge', !buffer && detailed)
-    if (buffer) {
+    const behindGlass = buffer?.sunlit, masks = farMasks(item, 'thermal bridge', detailed && (!buffer || behindGlass !== undefined))
+    if (behindGlass && !detailed) refuse('UNSUPPORTED_ELEMENT', where + ' faces a sunlit space (Espace_Tampon_Solarise) and has no orientation. The method then counts it as outdoors (Annexe III §5.18.3).')
+    behindGlass?.face(common.id, groupId)
+    if (buffer && !behindGlass) {
       envelope.linearThermalBridges.push({ ...common, type: 'buffer', bFactor: buffer.b, ratioPsiBoundary: { kind: 'OTHER_UNHEATED_SPACE', b: buffer.b },
         radiation: { mode: 'DETAILED', ...geometry, masks: 'NONE', sfC: 0, sfE: 0,
           exposure: { kind: 'NON_SOLAR_BUFFER', bufferId: id + '-buffer-' + buffer.id, bEtNs: buffer.b } } } as never)
     } else if (detailed) {
-      envelope.linearThermalBridges.push({ ...common, type: 'detailed-exterior', bFactor: 1, ratioPsiBoundary: { kind: 'EXTERIOR' },
+      envelope.linearThermalBridges.push({ ...common, type: behindGlass ? 'buffer' : 'detailed-exterior', bFactor: 1,
+        ratioPsiBoundary: behindGlass ? { kind: 'OTHER_UNHEATED_SPACE', b: behindGlass.fixedB } : { kind: 'EXTERIOR' },
         radiation: { mode: 'DETAILED', ...geometry, masks: masks.length ? { kind: 'AZIMUTHAL', azimuthalMasks: masks } : 'NONE',
           exposure: { kind: 'EXTERIOR' }, sfC, sfE } } as never)
     } else {

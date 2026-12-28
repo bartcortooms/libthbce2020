@@ -23,7 +23,7 @@ const divide = <K extends string>(owner: { [key in K]?: number } | undefined, co
 export function meanHome<T extends ResidentialBuildingDeclaration>(building: T): T {
   const mean = globalThis.structuredClone(building), zone = mean.zones[0]!, count = zone.dwellingInfo?.numberOfDwellings ?? 1, { envelope } = mean;
   if (count === 1) return mean;
-  for (const key of ['solarizedBuffers', 'bufferSpaces', 'windowHTHAggregates'] as const) {
+  for (const key of ['bufferSpaces', 'windowHTHAggregates'] as const) {
     requireInput(!mean[key]?.length, 'UNSUPPORTED_RESIDENTIAL_SCOPE', [`building.${key}`],
       'DH and Cep of several homes take their mean home. A building with this part cannot be divided by its number of homes.');
   }
@@ -36,6 +36,12 @@ export function meanHome<T extends ResidentialBuildingDeclaration>(building: T):
     for (const system of group.residentialBbioVentilationSystems ?? []) divide(system as { hygieneFlow: number }, count, 'hygieneFlow');
   }
   for (const surface of [...envelope.walls, ...envelope.roofs, ...envelope.floors, ...envelope.windows, ...envelope.vrBoxes ?? []]) divide(surface, count, 'area');
+  // The balance of a sunlit space is proportional to its floor, its walls, its airflow and what faces it (AMB-246).
+  for (const space of mean.solarizedBuffers ?? []) {
+    divide(space, count, 'floorAreaM2');
+    if (space.baseAirflow.kind === 'DECLARED') divide(space.baseAirflow, count, 'cubicMetersPerHour');
+    for (const plane of space.planes) divide(plane, count, 'areaM2');
+  }
   for (const wall of envelope.walls) {
     divide(wall, count, 'grossArea');
     divide(wall.mixedGroundVoid, count, 'soilArea', 'voidArea');

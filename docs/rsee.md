@@ -39,7 +39,7 @@ console.log(report.fileResults?.bbio, result.bbio.value)
 | `CHOOSE_A_BUILDING` | Several buildings and no `building` option |
 | `NOT_A_HOUSE` | Another use than housing |
 | `SEVERAL_ZONES` | More than one zone, other than [two zones of flats](#two-zones-of-flats) |
-| `UNSUPPORTED_ELEMENT` | A solarised buffer space, an overseas department, a zone with its middle more than 50 m above the ground that air can cross, or an unknown surface type |
+| `UNSUPPORTED_ELEMENT` | A sunlit buffer space with outside blinds and no wind limit, with a wall tilted beyond 90°, or beside a Venetian blind or a thermal bridge without orientation ([AMB-246](choices-envelope.md)), an overseas department, a zone with its middle more than 50 m above the ground that air can cross, or an unknown surface type |
 
 **A row of houses** is often written as one zone with several dwellings, in one group or in several. It is imported as a whole: the results are those of all the homes together, and one home cannot be taken out of it. The number of homes stands in `report.building.dwellings`. It sets the occupancy, with their mean area (Annexe III Eq. 32).
 
@@ -117,6 +117,7 @@ DH, Cep and Cep,nr stand in other parts of the results than Bbio. They are taken
 | Winter cross-ventilation flag | The method fixes a house as cross-ventilated (Tableau 22). A file which says otherwise is reported and carried as the method says |
 | Walls, roofs, floors | Kept: area, orientation, tilt, U and both solar factors. A slab on ground keeps the equivalent U the tool computed |
 | Surfaces and bridges to an unheated space | Kept, with the reduction factor b of the space and no sun |
+| A sunlit unheated space, such as a veranda | Kept, with its own temperature for each hour, and the walls, windows and bridges beside it with their sun through its glass. Without an airflow above 0 it has the default of the method. Bbio takes a space beside any groups and zones, DH and Cep one that touches a single group ([AMB-246](choices-envelope.md)) |
 | Bays | Kept: area, orientation, tilt, U, solar factors in winter and summer, light transmission, openable share, noise class. An openable share marked as a default is that of Tableau 44 for the type of opening ([AMB-179](choices-envelope.md)). The flag for bays of rooms with passing occupancy is reported and not applied |
 | Shutters and roller blinds | Kept: closed U, solar factors, light transmission, air-passage class, motorisation |
 | Automatically managed shutters and roller blinds | Kept when the controller settings are known: clock type, presence detector, illuminance and temperature limits. Otherwise approximated as manual motorised. See [Automatic shutters](#automatic-shutters) |
@@ -178,7 +179,7 @@ The class follows from what the method and this calculation consume. When that c
 | `VENETIAN_BLIND`: automatic Venetian blinds left out until their settings are supplied, because the file has no slats at 45° | Cooling higher |
 | `DECIDUOUS_MASK`, `FAR_VERTICAL_MASK`, `OPAQUE_NEAR_MASK`: masks left out | Heating lower, cooling higher |
 
-Direction unknown: green surfaces, bays facing an unheated space, supplied controller settings, a closure matrix written in the file, automatic window opening, Venetian blinds whose slats cannot be read (`VENETIAN_SLATS`), a second or unknown protection, ceiling fans, an airtightness marked as default or as measured before remaining works (`PERMEABILITY_FLAGS`), an opening ratio marked as a default (`OPENING_RATIO_DEFAULT`), bays of rooms with passing occupancy (`PASSING_ROOM_BAY`) and the starting state (`INITIAL_STATE`).
+Direction unknown: green surfaces, bays facing an unheated space, a sunlit space without a usable airflow (`SUNLIT_SPACE_AIR`) or with factors for blinds that it does not have (`SUNLIT_SPACE_BLINDS`), supplied controller settings, a closure matrix written in the file, automatic window opening, Venetian blinds whose slats cannot be read (`VENETIAN_SLATS`), a second or unknown protection, ceiling fans, an airtightness marked as default or as measured before remaining works (`PERMEABILITY_FLAGS`), an opening ratio marked as a default (`OPENING_RATIO_DEFAULT`), bays of rooms with passing occupancy (`PASSING_ROOM_BAY`) and the starting state (`INITIAL_STATE`).
 
 ### The verdict
 
@@ -257,7 +258,7 @@ if (declaration) {
 
 The represented services are `OTHER` in `actualEquipment` and are listed under `deviations` of the scenario. The declaration has no Th-C part, so asking it for Cep gives no figure.
 
-The blockers are: a building in two zones (`TWO_ZONES`), several groups in one zone (`SEVERAL_GROUPS`), a boiler or another machine without a tank that both zones share (`ZONES_SHARE_GENERATION`), automatic shutters without their settings (`AUTOMATIC_SETTINGS`), other protections (`PROTECTION`), `AUTOMATIC_OPENING`, other ceiling fans than those above (`CEILING_FANS`), `UNRECOGNISED_CONTENT`, ventilation outside the table above (`VENTILATION_SYSTEM` for another kind, `VENTILATION_UNITS` for several units or outlets in one home, `VENTILATION_VALUES`, `OVERRUN_CODE`, `AIR_INLET_TYPE`), `INERTIA_VALUES`, and hot water which does not come from heat-pump tanks, each with its own taps, a loop with shared tanks, or one gas condensing boiler for each home (`HOT_WATER_SYSTEM`, `HOT_WATER_VALUES`, `HOT_WATER_LOOP_VALUES`, `BOILER_VALUES`). What `importRsee` refuses is refused here too.
+The blockers are: a building in two zones (`TWO_ZONES`), several groups in one zone (`SEVERAL_GROUPS`), a boiler or another machine without a tank that both zones share (`ZONES_SHARE_GENERATION`), automatic shutters without their settings (`AUTOMATIC_SETTINGS`), other protections (`PROTECTION`), `AUTOMATIC_OPENING`, other ceiling fans than those above (`CEILING_FANS`), a sunlit space that touches several groups or zones (`SUNLIT_SPACE_SHARED`), `UNRECOGNISED_CONTENT`, ventilation outside the table above (`VENTILATION_SYSTEM` for another kind, `VENTILATION_UNITS` for several units or outlets in one home, `VENTILATION_VALUES`, `OVERRUN_CODE`, `AIR_INLET_TYPE`), `INERTIA_VALUES`, and hot water which does not come from heat-pump tanks, each with its own taps, a loop with shared tanks, or one gas condensing boiler for each home (`HOT_WATER_SYSTEM`, `HOT_WATER_VALUES`, `HOT_WATER_LOOP_VALUES`, `BOILER_VALUES`). What `importRsee` refuses is refused here too.
 
 ## Import the installation, for Cep
 
