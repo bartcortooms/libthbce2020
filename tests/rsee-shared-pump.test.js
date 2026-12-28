@@ -1,7 +1,7 @@
 // AMB-228: the heat pumps of a whole building in a study file, alone or with a second heater behind them. The files are invented.
 import { describe, expect, it } from 'vitest'
 import { compileDeclaration, importRsee, importRseeEnergy, importRseeZones, simulate, simulateZones, siteOf, teachingClimate } from 'libthbce2020'
-import { codes, component, onOneBoiler, replaced, sharedPump, table } from './rsee-homes.js'
+import { codes, component, joined, onOneBoiler, replaced, sharedPump, table } from './rsee-homes.js'
 
 const imported = (...given) => { const found = importRseeEnergy(sharedPump(...given)); expect(codes(found.blockers)).toEqual([]); return found }
 const pumpOf = declaration => component(declaration, 'heat-pump')
@@ -125,6 +125,24 @@ it('one plant heats two zones', async () => {
   expect(systems[0].storage.tankId).toBe(systems[1].storage.tankId)
   const climate = teachingClimate(siteOf(zones[0].declaration)), report = await simulateZones(zones.map(zone => compileDeclaration(zone.declaration, climate)), { indicators: ['cep', 'finalEnergy'] })
   expect(report.cep.status).toBe('computed')
+}, 240000)
+
+it('two zones keep their own plant when only the towel rails have one generation', async () => {
+  const flats = [sharedPump(2, { rails: 0.08 }), sharedPump(3, { rails: 0.08, crossed: false })]
+  const shared = replaced(replaced(joined(...flats), /<Generation><Index>108<.*?<\/Generation>/s, ''), '<Id_Gen>108<', '<Id_Gen>8<')
+  const { zones } = importRseeZones(shared)
+  for (const { blockers, approximated } of zones) {
+    expect(codes(blockers)).toEqual([])
+    expect(codes(approximated)).toContain('ZONES_SHARE_HEATERS')
+  }
+  const pumps = zones.map(zone => pumpOf(zone.declaration))
+  expect(pumps.map(({ system }) => [system.homes, system.heatPump.heating.identicalMachines])).toEqual([[2, 2], [3, 2]])
+  expect(new Set(pumps.map(({ system }) => system.heatPump.generationId)).size).toBe(2)
+  // The rails use as much electricity as they give, so sharing them changes nothing.
+  const climate = teachingClimate(siteOf(zones[0].declaration)), cep = async (declared, run) => (await run(declared, { indicators: ['cep'] })).cep.value
+  const both = await cep(zones.map(zone => compileDeclaration(zone.declaration, climate)), simulateZones), apart = []
+  for (const xml of flats) apart.push(await cep(compileDeclaration(importRseeEnergy(xml).declaration, climate), simulate))
+  expect(both).toBeCloseTo((2 * apart[0] + 3 * apart[1]) / 5, 1)
 }, 240000)
 
 it('one plant among the rooms heats two zones, each with its own towel rails', async () => {

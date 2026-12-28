@@ -2,7 +2,11 @@
 import { generationOf, generationsOf, pipesOf, type Reading } from './rsee-equipment.js'
 import { branchOf, wholeLoopOf } from './rsee-loop.js'
 import type { Records } from './rsee-records.js'
+import type { Sharing } from './rsee-summer.js'
 import type { XmlNode } from './rsee-xml.js'
+
+/** What a zone has together with the other one, when that holds this plant. Both may have a plant of their own and share something else, such as towel rails. */
+export const sharingBy = (generation: XmlNode, sharing: Sharing | undefined) => sharing?.generations.has(generation) ? sharing : undefined
 
 /** The emitters of the group on circuits of water, and those without: electric ones. */
 export function emittersBySort(records: Records) {

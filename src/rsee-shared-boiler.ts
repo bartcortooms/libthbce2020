@@ -2,7 +2,7 @@
 import { boilerForSummer, boilerForYear, boilerValues } from './rsee-boiler.js'
 import { file, tankControlOf, type HotWater, type Names, type Reading } from './rsee-equipment.js'
 import type { Records } from './rsee-records.js'
-import { factorOf, generationBehind, loopOf, sharedPipesOf } from './rsee-shared-plant.js'
+import { factorOf, generationBehind, loopOf, sharedPipesOf, sharingBy } from './rsee-shared-plant.js'
 import type { XmlNode } from './rsee-xml.js'
 
 /** One generation with `count` equal boilers behind its equal tanks. */
@@ -35,7 +35,7 @@ interface Circuit { readonly emitter: object, readonly hydraulic: object, /** Of
 
 /** The boilers for the whole year, with their tank, pipes and loop, or undefined after naming what is missing. The pipes in the homes are those of the Th-D study. */
 export function sharedBoilerForYear(reading: Reading, names: Names, shared: SharedBoiler, radiators: XmlNode, hotWater: HotWater) {
-  const { records, mapped, approximated, blockers, sharing } = reading, { generation, record, tank, count } = shared
+  const { records, mapped, approximated, blockers } = reading, { generation, record, tank, count } = shared, sharing = sharingBy(generation, reading.sharing)
   const values = boilerValues(records, { generation, record }), control = tankControlOf(reading, tank, names.id), factor = factorOf(reading, generation)
   const pipes = sharedPipesOf(reading, radiators, generation), primaryNetwork = loopOf(reading), tanks = records.number(tank, 'nb_assembl')
   if (!values || factor === undefined || pipes === undefined || primaryNetwork === undefined) return void blockers.add('SHARED_BOILER_VALUES')
