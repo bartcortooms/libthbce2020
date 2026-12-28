@@ -20,7 +20,6 @@ Each version says what it changes in **calculated results** and in **declaration
 - **Closest to official results** has two more changes for Cep. The air around the tank of a heat pump water heater is at 20 °C instead of 23 °C (`tank-room`). With air between storeys only the leaks move with the height of the zone, and the air inlets keep the one height of the text, which also changes `air-between-storeys` alone. The published calculation does not change. ([the register](docs/official-results.md#the-differences))
 - **Closest to official results** has one more rule for Cep: presence detection controls the light of a car park at every hour, as soon as hours are given for it. `withEnergyProfile` takes it alone as `hypotheses:car-park-detection`. The published calculation does not change. (AMB-091)
 - **A study with several groups in one zone** gets its DH and Cep in the Atelier: a DH for each group and one Cep for the building. It had Bbio alone. ([the guide](docs/rsee.md#in-the-atelier), AMB-230, AMB-233, part of [#326](https://github.com/bartcortooms/libthbce2020/issues/326))
-- **The picture of a study in the Atelier** is drawn from the surfaces of the file: one side of the building with its own storeys, windows and roof, half in winter and half in summer. It was the same symbol for every house. ([the guide](docs/rsee.md#in-the-atelier))
 - When one of the zones or groups on a common plant cannot be calculated, the others say so too, and have no result.
 
 ## 0.11.0

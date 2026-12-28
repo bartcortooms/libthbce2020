@@ -30,6 +30,8 @@ interface Stream {
   /** Its top edge against the building and at the edge of the picture. */
   inner: number
   outer: number
+  /** How far it stays level from the edge of the picture: past its own name and the one under it. */
+  level: number
 }
 /** One half of the picture: what it shows, over which part of the year. */
 interface Half {
@@ -228,7 +230,7 @@ export function facadePicture({
             ? formerSize(crossing(goal, path, way) * scale.k, crossing(was, path, way) * scale.k)
             : undefined
       if (size || former || (!year && isNeed(path)))
-        list.push({ id: path, half, place, value, size, former, inner: 0, outer: 0 })
+        list.push({ id: path, half, place, value, size, former, inner: 0, outer: 0, level: 0 })
     }
     if (out && half.key === 'left') {
       for (const path of leaving) add(path, -1, 'left')
@@ -260,6 +262,7 @@ export function facadePicture({
       own.forEach((item, i) => {
         item.inner = inner
         item.outer = outer + line
+        item.level = Math.max(lengthOfLabel(item) - 8, own[i + 1] ? lengthOfLabel(own[i + 1]) + 4 : 0)
         if (item.id === 'sun' && key === 'right') sunAt = item.outer
         inner += item.size
         outer += line + sizes[i] + gap
@@ -306,8 +309,8 @@ export function facadePicture({
       // Light goes straight.
       return `M${p(wall, inner)}L${p(end, outer)}V${(outer + size).toFixed(1)}L${p(wall, inner + size)}Z`
     const start = wall + way * 8,
-      // Flat under its name, and from there to the wall.
-      level = end - way * Math.min(Math.abs(end - start) * 0.62, lengthOfLabel(item) - 8),
+      // Level along the names, and from there to the wall.
+      level = end - way * Math.min(Math.abs(end - start) * (small ? 0.72 : 0.7), item.level),
       bend = (start + level) / 2,
       // What leaves ends in a point, and what comes in has the same point cut out of its tail.
       flat = left ? end + tip : end,
