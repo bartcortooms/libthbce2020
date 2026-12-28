@@ -16,6 +16,7 @@ import { createInternalAirState, createWeatherExternalAirState } from '../core/v
 import { prepareInfiltrationGeometry, type InfiltrationScreeningDeclaration } from '../core/ventilation/infiltration-calculator.js';
 import type { ZoneAirflowInput } from '../core/ventilation/zone-airflow.js';
 import { airOfHour, exchangeWithGroups } from './shared-zone-dh.js';
+import { prepareThCCeilingFans, type ThCCeilingFanState } from './thc-ceiling-fans.js';
 import { validateExteriorAirInlets, type ExteriorAirInletsDeclaration } from '../core/ventilation/exterior-inlet.js';
 import { prepareThCBayOpenings, type DhBayOpeningsDeclaration } from '../core/ventilation/dh-bay-opening.js';
 import type { DhBayOpeningState } from '../core/ventilation/dh-bay-opening-control.js';
@@ -169,6 +170,8 @@ export interface ResidentialSharedThCState {
   readonly undersizedHours: { readonly heating: number; readonly ecs: number };
   /** REQ-089: cooled groups carry the cooler's Eq1015, Eq841, Eq847 and Eq1062 predecessors. */
   readonly cooling?: ResidentialThCCoolingState;
+  /** AMB-049: the ceiling fans of an uncooled group after this hour. A start leaves it out. */
+  readonly ceilingFans?: ThCCeilingFanState;
 }
 export interface ResidentialSharedThCCheckpoint {
   readonly kind: 'CALLER_AUTHORED_START' | 'CALCULATED_SUCCESSOR';
@@ -388,6 +391,7 @@ export function prepareResidentialSharedThCSequence(input: ResidentialSharedThCC
   const cooler = cooledInput === undefined ? undefined : prepareAirToAirCooling(cooledInput.coolingGenerator);
   const inertiaDeclaration = { ...group, area: group.area };
   const inertia = resolveThCDailyInertia(inertiaDeclaration);
+  const ceilingFans = prepareThCCeilingFans(input, inertia.capacityPerArea, state);
   const integrator = new ModuleIntegrator(building, input.weather.data, undefined, CalculationMode.TH_C, undefined, undefined, adultsOfZonePerM2);
   const automaticShutters = building.envelope.windows.some(bay => bay.gpmControl === 'auto');
   if (state.endHour > 0 && state.shutterBranches !== undefined) integrator.restoreAutomaticShutterBranches(state.endHour, state.shutterBranches);
@@ -475,6 +479,7 @@ export function prepareResidentialSharedThCSequence(input: ResidentialSharedThCC
         effectiveCoolingAuthorized: cooledInput === undefined ? false : cooledOpening!.effectiveCooling.authorized,
         occupiedCoolingSetpoint: celsiusToKelvin(RESIDENTIAL_SETPOINTS.cooling.comfort),
         pm1Closures: openingGroup.protectedBays.map(bay => integrator.getThCProtectedRprot(hour, group.id, bay)) });
+      const fans = ceilingFans.advance(hour, season.inSeasonAsIfCooled(), state);
       const externalAir = createWeatherExternalAirState(climate);
       const previousAir = createInternalAirState(kelvinToCelsius(state.thermal.air), state.humidity);
       // REQ-051 §6.3.3.1.5: actual supply precedes thermal needs and reads h−1 states.
@@ -514,8 +519,8 @@ export function prepareResidentialSharedThCSequence(input: ResidentialSharedThCC
       const routed = routeInternalRadiativeGains({ ...routing, radiativeZonePower: internal.radiative });
       // REQ-051/052: exterior-reference correction enters once, before hydraulic demand.
       // Keep the original SF expression exactly when all its inlets retain exterior temperature.
-      const baseFluxesBeforeStorageRecovery = { φi: watts('supplyAir' in ventilation || fromGroups !== undefined
-        ? solar.direct + internal.convective + enteringAirCorrectionW : solar.direct + internal.convective),
+      const baseFluxesBeforeStorageRecovery = { φi: watts(('supplyAir' in ventilation || fromGroups !== undefined
+        ? solar.direct + internal.convective + enteringAirCorrectionW : solar.direct + internal.convective) + fans.injectedHeat),
         φs: watts(solar.diffuseShortwave + routed.surfaceRadiativePower),
         φmq: watts(solar.diffuseLongwave + routed.massRadiativePower),
         φsl: watts(solar.fs2 + solar.ftvc), φsh: solar.envelopeRadiation };
@@ -567,7 +572,7 @@ export function prepareResidentialSharedThCSequence(input: ResidentialSharedThCC
         connected: connected.checkpoint, humidity: moisture.endpoint.humidity,
         operativeTemperature: heating.operativeTemperature, openingStates: openings === undefined ? [] : openings.states,
         shutterHistory, ...(automaticShutters ? { shutterBranches: integrator.automaticShutterBranches() } : {}), effectiveHeating, restartHeatingTarget: relaunch.target,
-        undersizedHours: { heating: undersizedHours, ecs: undersizedHours },
+        undersizedHours: { heating: undersizedHours, ecs: undersizedHours }, ...fans.successor,
         ...(cooledClosing === undefined ? {} : { cooling: cooledClosing.state }) };
       // ✅ §4.6.3.1.3/§13.4.3.1.2: the source history is fresh generation-entry thermal need.
       season.append({ iteration, occupied: control.occupied, thetaOpZeroPowerC: heating.behaviorLine.thetaSd0,
@@ -583,7 +588,7 @@ export function prepareResidentialSharedThCSequence(input: ResidentialSharedThCC
       state = completeSuccessor;
       checkpointKind = 'CALCULATED_SUCCESSOR';
       return { endHour: hour, conditionalOrigin: { ...origin }, ownSeason, effectiveHeating, relaunch,
-        connected, heating, moisture, solar, openings, ventilation, airflow: flow, ...(fromGroups === undefined ? {} : { otherGroups: exchangeWithGroups(flow.hallMassFlow, fromGroups) }),
+        ceilingFans: fans.hour, connected, heating, moisture, solar, openings, ventilation, airflow: flow, ...(fromGroups === undefined ? {} : { otherGroups: exchangeWithGroups(flow.hallMassFlow, fromGroups) }),
         ...(cooledClosing === undefined ? {} : { cooledGroup: cooledClosing.cooledGroup }),
         heatCapacityFlow, pressureResidualKgPerS: pressure.massBalanceResidual,
         ...('supplyAir' in ventilation ? { enteringAirCorrectionW, physicalAirInlets: inlets } : {}),
@@ -591,7 +596,7 @@ export function prepareResidentialSharedThCSequence(input: ResidentialSharedThCC
         householdAppliances: wattHours(equipment),
         electricity: { ...connected.electricity, lighting: wattHours(lighting),
           ventilationAuxiliary: wattHours(ventilation.diagnostics.fanElectricityWh +
-            ('exchangerElectricityWh' in ventilation.diagnostics ? ventilation.diagnostics.exchangerElectricityWh : 0)) },
+            ('exchangerElectricityWh' in ventilation.diagnostics ? ventilation.diagnostics.exchangerElectricityWh : 0) + fans.electricity) },
         undersizing: { heating: undersizingOf(successor.undersizedHours.heating), ecs: undersizingOf(successor.undersizedHours.ecs) },
         nextState: state,
         bayOpeningConvention: 'engineering:AMB-055:temperature-only-memory-carry' as const };

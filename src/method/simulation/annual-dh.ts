@@ -1711,7 +1711,7 @@ function* residentialDhYear<S extends DhExtractionStartupState, V extends { pres
   const startupFan = fan === undefined ? fanEnsemble : fan;
   const firstFanHeat = startupFan === undefined ? undefined : (() => {
     if (!startupFan.sourceForcesOff({ endHour: 1, groupId: group.id,
-      adaptivePeriod: firstForcing.control.adaptivePeriod, zoneOccupied: firstForcing.control.zoneOccupied,
+      inSeason: firstForcing.control.adaptivePeriod, zoneOccupied: firstForcing.control.zoneOccupied,
       legalHour: scenarioTime(0).hourOfDay })) {
       throw new Error('DH ceiling-fan startup requires source-forced first-hour OFF operation.');
     }
@@ -1839,7 +1839,7 @@ function* residentialDhYear<S extends DhExtractionStartupState, V extends { pres
       const radiant = celsiusToKelvin(celsius(radiantNetwork.calculateMeanRadiantTemperature(
         kelvinToCelsius(state.resolution), kelvinToCelsius(state.air))));
       const produced = fan.evaluate({ endHour: iteration + 1, groupId: group.id,
-        adaptivePeriod: forcing.control.adaptivePeriod, zoneOccupied: forcing.control.zoneOccupied,
+        inSeason: forcing.control.adaptivePeriod, zoneOccupied: forcing.control.zoneOccupied,
         legalHour: scenarioTime(iteration).hourOfDay,
         occupiedCoolingSetpoint: forcing.control.occupiedCoolingSetpointKelvin,
         rawComfortLimit: fansAtSetpoint ? forcing.control.occupiedCoolingSetpointKelvin : forcing.control.rawComfortTemperatureKelvin,
@@ -1855,7 +1855,7 @@ function* residentialDhYear<S extends DhExtractionStartupState, V extends { pres
       const radiant = celsiusToKelvin(celsius(radiantNetwork.calculateMeanRadiantTemperature(
         kelvinToCelsius(state.resolution), kelvinToCelsius(state.air))));
       const produced = fanEnsemble.evaluate({ endHour: iteration + 1, groupId: group.id,
-        adaptivePeriod: forcing.control.adaptivePeriod, zoneOccupied: forcing.control.zoneOccupied,
+        inSeason: forcing.control.adaptivePeriod, zoneOccupied: forcing.control.zoneOccupied,
         legalHour: scenarioTime(iteration).hourOfDay, occupiedCoolingSetpoint: forcing.control.occupiedCoolingSetpointKelvin,
         rawComfortLimit: fansAtSetpoint ? forcing.control.occupiedCoolingSetpointKelvin : forcing.control.rawComfortTemperatureKelvin, previousState: previousEnsembleState,
         previousEndpoint: { groupId: group.id, endHour: iteration, operativeTemperature: previousOperative,

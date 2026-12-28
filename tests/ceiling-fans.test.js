@@ -28,7 +28,7 @@ describe('an hour with fans in several rooms', () => {
   function run (types, hour) {
     const endHour = 1 + Array.from({ length: 24 }, (_, i) => i).find(i => scenarioTime(i).hourOfDay === hour), temperature = kelvin(28)
     return prepare(types).evaluate({
-      groupId: 'group', endHour, legalHour: hour, adaptivePeriod: true, zoneOccupied: true, occupiedCoolingSetpoint: kelvin(26), rawComfortLimit: kelvin(26),
+      groupId: 'group', endHour, legalHour: hour, inSeason: true, zoneOccupied: true, occupiedCoolingSetpoint: kelvin(26), rawComfortLimit: kelvin(26),
       previousState: { ensembleId: 'fans', groupId: 'group', endHour: endHour - 1,
         types: types.map(({ fanTypeId }) => ({ fanTypeId, groupId: 'group', endHour: endHour - 1, setting: 'OFF' })) },
       previousEndpoint: { groupId: 'group', endHour: endHour - 1, operativeTemperature: temperature, airTemperature: temperature, radiantTemperature: temperature }

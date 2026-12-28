@@ -7,7 +7,7 @@ import { byMonth, reading } from './band.ts'
 import { palette } from './color.ts'
 import { byUse, uses } from './curves.ts'
 import { annual, useNames } from './energy.ts'
-import { hasLift } from './home-words.ts'
+import { hasLift, hasRunningFans } from './home-words.ts'
 import { allowanceFrom, asOne, digits, figuresOf, names } from './figures.ts'
 import { isNarrow } from './screen.ts'
 import { toView } from './view.ts'
@@ -60,7 +60,9 @@ export function partsOf(run: ShownRun, fig: Figure): SumPart[] {
           : use === 'fans'
             ? hasLift(run.house)
               ? L('ventilation et ascenseur', 'fans and lift')
-              : L('ventilation', 'fans')
+              : hasRunningFans(run.house)
+                ? L('ventilateurs', 'fans')
+                : L('ventilation', 'fans')
             : useNames()[use].toLowerCase(),
         n(points, 1),
         allowance

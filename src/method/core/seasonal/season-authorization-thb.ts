@@ -129,7 +129,8 @@ export class SeasonAuthorizationThB {
 
   // Current (between decisions) authorization
   private autCh: 0 | 1 = 1; // days 1-56 conventional
-  private autFr: 0 | 1 = 0; // week 1 conventional
+  /** By the rules of a cooled group, also where `usesCoolingSeason` is false. Week 1 conventional. */
+  private autFr: 0 | 1 = 0;
 
   // MG state
   private mgDhCh = 0;
@@ -179,7 +180,7 @@ export class SeasonAuthorizationThB {
     // before the legal 9h seasonal decision. Th-B's hook is always false.
     const heatingAuthorized = this.autCh === 1 &&
       !this.isAdaptivePeriod(Math.min(this.lastPushedHour + 1, HOURS_PER_YEAR - 1));
-    const coolingAuthorized = this.autFr === 1;
+    const coolingAuthorized = this.usesCoolingSeason() && this.autFr === 1;
     // Tableau 11
     const seasonType = heatingAuthorized
       ? coolingAuthorized
@@ -193,6 +194,9 @@ export class SeasonAuthorizationThB {
 
   /** Th-B has no adaptive-period prohibition; Th-D supplies its actual climate flag. */
   protected isAdaptivePeriod(_iteration: number): boolean { return false; }
+
+  /** AMB-049: whether a cooled group would be in its cooling season now (Eqs. 87–90). In Th-C the ceiling fans of a group without cooling need it. */
+  inSeasonAsIfCooled(): boolean { return this.autFr === 1; }
 
   /** Th-B counts cooling needs without an installed system, and Th-D has the season without a machine (AMB-088). */
   protected usesCoolingSeason(): boolean { return true; }
@@ -372,7 +376,7 @@ export class SeasonAuthorizationThB {
     this.decideHeating(j);
     this.decideCooling(j);
     this.autChByDay.set(j, this.autCh);
-    this.autFrByDay.set(j, this.autFr);
+    this.autFrByDay.set(j, this.usesCoolingSeason() ? this.autFr : 0);
   }
 
   /**
@@ -577,13 +581,14 @@ export class SeasonAuthorizationThB {
 
   /**
    * Cooling assembly (Eq. 87-90). i_clim is conventionally 1 for Bbio, which counts cooling needs without a system,
-   * and in Th-D (AMB-088), where the season is one of use and starts no machine. Th-C asks only for a cooled group.
+   * and in Th-D (AMB-088), where the season is one of use and starts no machine. In Th-C an uncooled group has no season
+   * (§4.6.3.2), and `usesCoolingSeason` hides this one from it. Only its ceiling fans read it (AMB-049).
    */
   private decideCooling(j: number): void {
     // Eqs. 88 and 90, « en mode Th-D »: the adaptive period opens the season and keeps it open. Eq. 88 prints « ≥ 0 »
     // for the indicator, which always holds; p. 90 names the first day of the period, so it is read as 1.
     const adaptive = this.isAdaptivePeriod(this.lastPushedHour);
-    if (j < 8 || !this.usesCoolingSeason()) { // §4.6.3.2: an uncooled group of Th-C has none (AMB-088)
+    if (j < 8) {
       this.autFr = 0; // Eq. 87
       return;
     }

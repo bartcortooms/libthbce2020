@@ -4,6 +4,7 @@ import type { EnergyHypothesis } from './method/simulation/energy-comparison.js'
 import type { BbioHypothesis } from './method/simulation/bbio-comparison.js'
 import type { ComfortHypothesis, DhCalculationBasis } from './method/simulation/dh-comparison.js'
 import type { ComfortHour } from './method/simulation/comfort-hour.js'
+import type { ThCPeriodEnergy } from './method/simulation/annual-thc.js'
 import type { BbioGroupHour } from './method/simulation/bbio-hour.js'
 
 function comfortNotes(basis: DhCalculationBasis): string[] {
@@ -19,6 +20,11 @@ function hypothesisNotes(basis: { readonly profile: string, readonly rules: read
     ...basis.rules.map(rule => 'Our hypothesis: ' + rule.changes + ' Published method: ' + rule.published +
       ' (' + rule.source + '). Applies to: ' + rule.appliesTo + '.')
   ]
+}
+
+function fanNotes({ ceilingFan }: ThCPeriodEnergy): string[] {
+  return ceilingFan === undefined || ceilingFan.motorElectricity === 0 ? [] : [
+    'Ceiling fans used ' + n(ceilingFan.motorElectricity / 1000) + ' kWh of this, counted with the ventilation. They run in the cooling season that the home would have if it were cooled (Annexe III §8.32.3.1, p. 993).']
 }
 
 export interface Explanation {
@@ -121,6 +127,7 @@ export function explain(report: Report, key: Indicator): Explanation | undefined
       notes: [
         'Regulated uses consumed ' + n(energy.consumedKWh) + ' kWh. On-site generation supplied ' +
           n(energy.regulatedSelfConsumptionKWh) + ' kWh to these uses.',
+        ...fanNotes(energy.annual),
         'Household appliances participate in the hourly PV allocation but are excluded from these purchases.' +
           (energy.productionKWh > 0 ? ' Exports of ' + n(energy.exportedKWh) + ' kWh receive no import credit.' : ''),
         ...(energy.comparison ? hypothesisNotes(energy.comparison) : [])

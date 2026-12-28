@@ -1,4 +1,4 @@
-/** REQ-055 / AMB-049: one explicitly authored residential ceiling-fan type in Th-D. */
+/** REQ-055 / AMB-049: one explicitly authored residential ceiling-fan type, in Th-D and Th-C. */
 import { HOURS_PER_YEAR, scenarioTime } from '../calendar/conventional-calendar.js';
 import {
   type Area, type Volume, type Length, type CubicMetersPerHour, type Watts,
@@ -61,13 +61,14 @@ export interface DhCeilingFanState {
 export interface DhCeilingFanGates {
   readonly groupId: string;
   readonly endHour: number;
-  readonly adaptivePeriod: boolean;
+  /** §8.32.3.1 (p. 993): the adaptive comfort period in Th-D, the cooling season of AMB-049 in Th-C. */
+  readonly inSeason: boolean;
   readonly zoneOccupied: boolean;
   readonly legalHour: number;
 }
 export interface DhCeilingFanHourInput extends DhCeilingFanGates {
   readonly occupiedCoolingSetpoint: Kelvin;
-  /** AMB-048: uncorrected comfort limit, never this fan's sensation credit. */
+  /** AMB-048: uncorrected comfort limit, never this fan's sensation credit. In Th-C it is the setpoint: the rise of Eq. 2546 is for Th-D. */
   readonly rawComfortLimit: Kelvin;
   readonly previousState: DhCeilingFanState;
   readonly previousEndpoint: {
@@ -147,8 +148,8 @@ function fanRoomArea(system: DhCeilingFanSystem): number {
 /**
  * @source ✅ Annexe III §8.32 Eqs1646–1666, Tables257–258;
  * §13.5 Eq2546; §11.1 Eq2355/Table324/Eq2364 and h+1 recovery prose.
- * AMB-049 uses explicit Th-D adaptive authorization despite generic cooling
- * gates. AMB-050 aggregates individual contributions into the explicitly
+ * AMB-049: the caller says whether the calculation is in the season in which
+ * fans may run. AMB-050 aggregates individual contributions into the explicitly
  * defined type ensemble despite the printed missing power-count multiplier.
  * All captured operands are scalar snapshots; evaluation owns no mutable history.
  */
@@ -237,13 +238,13 @@ export function prepareDhCeilingFan(system: DhCeilingFanSystem, geometry: DhCeil
         input.endHour < 1 || input.endHour > HOURS_PER_YEAR) {
       throw new Error('DH ceiling fan requires its own group and endHour within the actual 8760-hour year.');
     }
-    if (typeof input.adaptivePeriod !== 'boolean' || typeof input.zoneOccupied !== 'boolean' ||
+    if (typeof input.inSeason !== 'boolean' || typeof input.zoneOccupied !== 'boolean' ||
         input.legalHour !== scenarioTime(input.endHour - 1).hourOfDay) {
-      throw new Error('DH ceiling fan requires explicit adaptive/occupancy gates and the matching conventional legal hour.');
+      throw new Error('DH ceiling fan requires explicit season/occupancy gates and the matching conventional legal hour.');
     }
     // AMB-051: explicit NIGHT operating band and contextual Eq1661 selector.
     const nightHour = input.legalHour <= 6 || input.legalHour > 22;
-    return !input.adaptivePeriod || !input.zoneOccupied ||
+    return !input.inSeason || !input.zoneOccupied ||
       (period === 'DAY' && nightHour) || (period === 'NIGHT' && !nightHour);
   };
 

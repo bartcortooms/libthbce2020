@@ -126,6 +126,7 @@ console.log(dh.value, cep.value)
 
 - **One entry is one type:** the same model with the same use. `count` is the number of fans in all of its rooms together. Give `servedRoom` for one room and `servedRooms` for several.
 - **Different models** for the same time of day make a list: `night: [{ ... }, { ... }]`. An enclosed room has one type only.
+- **In Cep** the fans run in the warm season of a home without cooling. Their electricity counts with the ventilation, and `hours.energy` has it for each hour in `ceilingFans`. In a cooled home they stay off. (AMB-049)
 - **Leave out** the rooms without a fan. `day` or `night` may be left out too.
 - **Another day room**, such as a study, is an `ENCLOSED_DAY_ROOM`.
 - **The limits of the text for a house:** the rooms with fans cover less than 60 % of the floor area by day, and less than 40 % by night. A fan counts for 15 m² at most. A house beyond them is refused, with the page of the text. ([AMB-106](choices-comfort.md#ceiling-fans))

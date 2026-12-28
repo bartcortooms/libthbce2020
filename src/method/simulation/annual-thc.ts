@@ -30,7 +30,7 @@ type ResidentialWoodAnnualEnergy = ResidentialFuelAnnualEnergy<'WOOD', 'heating'
 import type { prepareIndirectHpStorage, IndirectHpStorageCheckpoint } from '../core/thermal-model/dh-indirect-hp-storage.js';
 import type { sampleSharedEcsFullLoadPoint } from '../core/generation/shared-air-water-heat-pump.js';
 import { prepareDhMiEcsDemand } from '../core/thermal-model/dh-ecs-demand.js';
-import { ceilingFanEligibleInMode } from './dh-cooling-context.js';
+import { ceilingFanLedger, executedCeilingFan, type ThCCeilingFanLedger } from './thc-ceiling-fans.js';
 import { captureHouseCeilingFans, type HouseCeilingFans, type GasRadiatorHeatingInstallation } from './gas-radiator-heating.js';
 import type { ResidentialGasRadiatorInstantaneousThCConfiguration, ResidentialGasRadiatorStorageThCConfiguration, ResidentialGasRadiatorCetThCConfiguration, ResidentialSharedGasRadiatorThCConfiguration } from './residential-thc-hour.js';
 import type { calculateNaturalGasCondensingBoilerHour } from '../core/generation/natural-gas-condensing-boiler.js';
@@ -101,7 +101,7 @@ export interface ResidentialThCAnnualInput extends ResidentialThCConfiguration {
   readonly heatingScenarioTail: { readonly selectors: readonly (-1 | 0 | 1)[];
     readonly provenance: { readonly source: string; readonly id: string } };
   readonly installedUses: ResidentialThCInstalledUses;
-  /** REQ-078: actual installed product, source-gated OFF in this uncooled Th-C family. */
+  /** REQ-078, AMB-049: actual installed product. It runs in the cooling season that the group would have with cooling. */
   readonly ceilingFan?: DhCeilingFanInstallation;
   /** REQ-086/087: present exactly when `installedUses.localElectricityProduction` is PHOTOVOLTAIC. */
   readonly photovoltaic?: BuildingPhotovoltaicInstallation;
@@ -269,7 +269,7 @@ export interface ResidentialSharedThCAnnualInput extends ResidentialSharedThCCon
   readonly initialCheckpoint: ResidentialSharedThCCheckpoint;
   readonly heatingScenarioTail: ResidentialThCAnnualInput['heatingScenarioTail'];
   readonly installedUses: ResidentialThCInstalledUses;
-  /** REQ-078: same actual manual DAY fan as Th-D, source-OFF in the uncooled shared family. */
+  /** REQ-078, AMB-049: the same actual fans as in Th-D. */
   readonly ceilingFan?: DhCeilingFanInstallation;
   readonly photovoltaic?: BuildingPhotovoltaicInstallation;
 }
@@ -377,7 +377,7 @@ export interface ThCPeriodEnergy {
   ecsGrossPedagogicalNeed: WattHours;
   ecsPipeLoss: WattHours;
   recovery: { opening: RecoveryEnergy; produced: RecoveryEnergy; injected: RecoveryEnergy; closing: RecoveryEnergy };
-  /** REQ-078: conventional Th-C motor and delayed heat are source-gated zero. */
+  /** AMB-049: already inside the electricity for ventilation. All of it warms the group in the next hour. Zero in a cooled group. */
   ceilingFan?: { motorElectricity: WattHours; recoveredHeat: WattHours };
   /** Present only for the indirect tank; charge shortage is diagnostic, never an extra carry. */
   tankCharge?: { controllerRequest: WattHours; suppliedCharge: WattHours; unservedChargeDiagnostic: WattHours;
@@ -647,9 +647,7 @@ export interface ResidentialThCHour {
   readonly ecsPipeLoss: WattHours;
   readonly producedRecovery: RecoveryEnergy;
   readonly injectedRecovery: RecoveryEnergy;
-  readonly ceilingFan?: { readonly operation: 'OFF_UNCOOLED_TH_C' | 'EXCLUDED_COOLED_TH_C'; readonly motorElectricity: WattHours;
-    readonly recoveredHeat: WattHours; readonly flowM3PerHour: 0;
-    readonly types?: readonly { readonly fanTypeId: string; readonly operation: 'OFF_UNCOOLED_TH_C' | 'EXCLUDED_COOLED_TH_C'; readonly motorElectricity: WattHours; readonly recoveredHeat: WattHours; readonly flowM3PerHour: 0 }[] };
+  readonly ceilingFan?: ThCCeilingFanLedger;
   readonly thermal: ResidentialThCState['thermal'];
   readonly operativeTemperature: ResidentialThCState['operativeTemperature'];
   readonly humidity: ResidentialThCState['humidity'];
@@ -1325,12 +1323,6 @@ function executedPhotovoltaic(installation: BuildingPhotovoltaicInstallation, fi
   };
 }
 
-/** The types of an ensemble in an hour of Th-C, where no fan runs. */
-function restingFanTypes(ensemble: DhCeilingFanEnsemble | undefined, operation: 'OFF_UNCOOLED_TH_C' | 'EXCLUDED_COOLED_TH_C') {
-  return ensemble === undefined ? {} : { types: ensemble.types.map(({ fanTypeId }) => ({ fanTypeId, operation,
-    motorElectricity: wattHours(0), recoveredHeat: wattHours(0), flowM3PerHour: 0 as const })) };
-}
-
 /** REQ-078/AMB-056: validate actual installation independently of mode operating eligibility. */
 function validateInstalledCeilingFan(input: DirectFamilyThCAnnualInput | ResidentialSharedThCAnnualInput): { selected: boolean; ensemble?: DhCeilingFanEnsemble } {
   requireInput(!('towelGenerator' in input) || (input.installedUses.ceilingFans === 'NONE' && input.ceilingFan === undefined), ['ceilingFan', 'installedUses.ceilingFans'], 'Paired Joule heating requires explicit absence of a ceiling fan.');
@@ -1561,8 +1553,6 @@ function* directYear(input: DirectFamilyThCAnnualInput, trace?: EnergyTrace) {
     if (refused !== undefined) throw new ResidentialThCAnnualInputError([...refused.inputPaths], refused.message);
   }
   const validatedFan = validateInstalledCeilingFan(input), fanSelected = validatedFan.selected;
-  const fanEligible = ceilingFanEligibleInMode('Th-C', input.building.zones[0].isCooled);
-  const fanOperation = fanEligible ? 'OFF_UNCOOLED_TH_C' as const : 'EXCLUDED_COOLED_TH_C' as const;
   let sequence: ReturnType<typeof prepareResidentialThCSequence>;
   try { sequence = prepareResidentialThCSequence(input, input.initialCheckpoint, trace); }
   catch (error) {
@@ -1687,9 +1677,7 @@ function* directYear(input: DirectFamilyThCAnnualInput, trace?: EnergyTrace) {
         radiative: wattHours(result.injectedRecoveredWaterHeat.radiative + gasHour.injectedHydraulicRecovery.radiative + gasHour.injectedGenerationRecovery.radiative) } : waterHour === undefined ? recovery(result.injectedRecoveredWaterHeat) : {
         convective: wattHours(result.injectedRecoveredWaterHeat.convective + waterHour.injectedRecovery.convective),
         radiative: wattHours(result.injectedRecoveredWaterHeat.radiative + waterHour.injectedRecovery.radiative) },
-      ...(fanSelected ? { ceilingFan: { operation: fanOperation,
-        motorElectricity: wattHours(0), recoveredHeat: wattHours(0), flowM3PerHour: 0 as const,
-        ...restingFanTypes(declaredEnsemble, fanOperation) } } : {}),
+      ...ceilingFanLedger(declaredEnsemble ?? input.ceilingFan, result.ceilingFans),
       ...(storage === undefined ? {} : { tankCharge: {
         controllerRequest: storage.service.ecsControllerChargeRequest, suppliedCharge: storage.service.ecsSuppliedCharge,
         unservedChargeDiagnostic: storage.service.ecsUnservedChargeDiagnostic, deliveredDraw: storage.service.drawDelivered,
@@ -1773,13 +1761,7 @@ function* directYear(input: DirectFamilyThCAnnualInput, trace?: EnergyTrace) {
         : { heatingBackup: globalThis.structuredClone(hydraulicInput.heatingBackup) }),
       topology: residentialResultTopology(hydraulicInput), availableFraction: 1 as const,
       source: 'REQ-098:EXCLUSIVE_HEATING_NO_SHARED_ECS_TIME_REDUCTION' as const } }),
-    ...(input.ceilingFan === undefined ? {} : { executedCeilingFan: {
-      installation: globalThis.structuredClone<DhCeilingFanInstallation>(declaredEnsemble === undefined ? input.ceilingFan : declaredEnsemble),
-      operation: fanOperation,
-      source: fanEligible
-        ? 'Annexe III §§4.6.3.2,8.32.3.1: uncooled group Aut_fr_pro=0 all year' as const
-        : 'AMB-056: actual cooled Th-C excludes operating fan under §8.32.3.1; installed declaration retained' as const,
-      motorElectricity: wattHours(0), recoveredHeat: wattHours(0) } }),
+    ...executedCeilingFan(declaredEnsemble ?? input.ceilingFan, input.building.zones[0].isCooled, annual.ceilingFan),
     ...(!('towelGenerator' in input) || input.emitter.kind !== 'ORDINARY_JOULE_AND_WALL_RADIANT_TOWEL' ? {} : { executedPairedJouleHeating: { emitter: globalThis.structuredClone(input.emitter), ordinary: globalThis.structuredClone(input.generators.heating), towel: globalThis.structuredClone(input.towelGenerator) } }),
     ...(input.directJouleTank === undefined ? {} : { executedDirectJouleTank: {
       installation: globalThis.structuredClone(input.directJouleTank),
@@ -1909,10 +1891,7 @@ function* sharedYear(input: ResidentialSharedThCAnnualInput, trace?: EnergyTrace
       ecsWaterDemand: connected.demand.energyDemand, ecsGrossPedagogicalNeed: grossEcsDemand.evaluateGrossPedagogicalEnergyDemand({ groupId: grossEcsDemand.groupId,
         emitterId: grossEcsDemand.emitterId, endHour, coldWaterBasis: 'SITE_CORRECTED',
         coldWater: { endHour, temperature: requireHourlyColdWaterTemperature(weatherHour, 'Th-C annual ECS report') } }), ecsPipeLoss: connected.secondary.pipeLoss,
-      // REQ-078: uncooled shared Th-C keeps the actual installed product, with source-OFF motor/heat/flow.
-      ...(fanSelected ? { ceilingFan: { operation: 'OFF_UNCOOLED_TH_C' as const,
-        motorElectricity: wattHours(0), recoveredHeat: wattHours(0), flowM3PerHour: 0 as const,
-        ...restingFanTypes(declaredEnsemble, 'OFF_UNCOOLED_TH_C') } } : {}),
+      ...ceilingFanLedger(declaredEnsemble ?? input.ceilingFan, result.ceilingFans),
       producedRecovery: recovery(sharedRecovery(result.nextState)),
       injectedRecovery: recovery({ convective: connected.injectedPreviousStorageRecovery.convective +
         previous.connected.heating.recoveredHydraulicHeat.convective,
@@ -1962,11 +1941,7 @@ function* sharedYear(input: ResidentialSharedThCAnnualInput, trace?: EnergyTrace
     weather: { ...input.weather.provenance, scenario: 'Th-BC' as const, coldWaterTemperatureSource: 'EXPLICIT_HOURLY' as const },
     heatingScenarioTail: globalThis.structuredClone(input.heatingScenarioTail), finalLookaheads,
     installedUses: { ...input.installedUses },
-    ...(input.ceilingFan === undefined ? {} : { executedCeilingFan: {
-      installation: globalThis.structuredClone<DhCeilingFanInstallation>(declaredEnsemble === undefined ? input.ceilingFan : declaredEnsemble),
-      operation: 'OFF_UNCOOLED_TH_C' as const,
-      source: 'Annexe III §§4.6.3.2,8.32.3.1: uncooled group Aut_fr_pro=0 all year' as const,
-      motorElectricity: wattHours(0), recoveredHeat: wattHours(0) } }),
+    ...executedCeilingFan(declaredEnsemble ?? input.ceilingFan, false, annual.ceilingFan),
     ...(photovoltaic === undefined ? {} : { executedPhotovoltaic: executedPhotovoltaic(input.photovoltaic!, photovoltaic, annual) }),
     ...(cooled === undefined ? {} : { executedCooledGroup: executedCooledGroup(cooled.cooling, cooled.coolingGenerator) }),
     executedVentilation: {
