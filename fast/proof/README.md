@@ -1,8 +1,8 @@
-# A proof of the hourly heat balance
+# A proof of the hourly heat balance and the need
 
-The fast engine finds the temperatures of a room for every hour with a few lines of algebra: `hour_balance` in [room.rs](../engine/src/room.rs). This folder has a mathematical proof that this algebra solves the heat balance of the [specification](../../spec/components/group-heat-balance.yaml). A program called [Lean](https://lean-lang.org) checks every step of it. A test tries some houses. A proof holds for all of them.
+The fast engine finds the temperatures of a room for every hour with a few lines of algebra: `hour_balance` in [room.rs](../engine/src/room.rs). `need` then finds the heat or cold that the room asks for. This folder has a mathematical proof that this algebra solves the heat balance of the [specification](../../spec/components/group-heat-balance.yaml), and that the need is [the one of the specification](../../spec/components/heating-and-cooling-need.yaml). A program called [Lean](https://lean-lang.org) checks every step of it. A test tries some houses. A proof holds for all of them.
 
-It is a trial on one small part. It says nothing about whether the specification reads the official text rightly.
+It is a trial on two small parts. It says nothing about whether the specification reads the official text rightly.
 
 ## What is proved
 
@@ -24,24 +24,37 @@ And for an ordinary room (no negative conductance, some heat capacity, walls tha
 | More heating never gives a lower temperature | `more_heating_never_colder` |
 | The heating need divides by a number above zero: what 1 W changes at the thermostat | `per_watt_positive` |
 
-The last two need one more condition: heavy surface and windows leave room for the radiant heat of the emitters (`Roomy`). It holds if both fit in the room together and the windows conduct at most 9.1 W/(m²·K). Without it, heating the air can lower the radiant temperature of Eq. 369. The file has an example, with windows that lose 30 W/K per m² of floor. Neither the specification nor the engine refuses such a room.
+And for the need, in every hour in which 1 W warms what the thermostats see (`per_watt` above zero, a condition of the specification that ordinary rooms meet):
 
-The options of the readings that the engine knows are covered for the sun on the light walls and for the radiant heat of the emitters. `energy`, `more_heating_never_colder` and `per_watt_positive` are for the chosen options. For the operative temperature only the chosen option is covered.
+| In words | Theorem |
+| --- | --- |
+| The needs, the power given and what is asked of the emitters are those of the specification | `need_eq_spec` |
+| The need for heat is the smallest power, zero or more, with which the thermostat is at its setpoint or above | `heating_need_is_smallest` |
+| It is zero exactly when the room is warm enough without heating. Otherwise it brings the thermostat exactly to the setpoint | `heating_need_zero_iff` |
+| The same for cold, in a room with cooling that does not call for heat. In all others the need for cold is zero | `cooling_need_is_smallest` |
+| The emitters give this need in a season that permits it and nothing otherwise, and never heat and cold in one hour | `given_power` |
+
+The method has no largest power here, so neither has the proof.
+
+`more_heating_never_colder` and `per_watt_positive` need one more condition: heavy surface and windows leave room for the radiant heat of the emitters (`Roomy`). It holds if both fit in the room together and the windows conduct at most 9.1 W/(m²·K). Without it, heating the air can lower the radiant temperature of Eq. 369. The file has an example, with windows that lose 30 W/K per m² of floor. Neither the specification nor the engine refuses such a room.
+
+The options of the readings that the engine knows are covered for the sun on the light walls and for the radiant heat of the emitters. `energy`, `more_heating_never_colder` and `per_watt_positive` are for the chosen options. For the operative temperature and for the moment that the thermostat sees only the chosen option is covered.
 
 ## What is not proved
 
-- **That the copy is the program.** Lean does not read Rust. A person or an agent copied the function, and a mistake in the copy would not show in the proof. This is the weakest point. The tests below make it smaller, but do not remove it.
-- **Rounding.** The proof is about exact fractions. The engine calculates with about 16 digits, so its balance closes almost and not exactly. In the 200 cases below the difference is at most 5 × 10⁻¹⁵ of the value. That is a measurement and no guarantee. A room at the edge of the conditions could do worse, such as walls that conduct almost as much as the rooms can give them.
-- **What comes in.** The entering air (`Entering`), the windows, the walls and the gains are given. Nothing is said of the search for the need, the seasons or the ventilation.
+- **That the copy is the program.** Lean does not read Rust. The function was copied by hand, and a mistake in the copy would not show in the proof. This is the weakest point. The tests below make it smaller, but do not remove it.
+- **Rounding.** The proof is about exact fractions. The engine calculates with about 16 digits, so its balance closes almost and not exactly. In the 200 cases below the difference is about 10⁻¹⁴ of the value at most. That is a measurement and no guarantee. A room at the edge of the conditions could do worse, such as walls that conduct almost as much as the rooms can give them.
+- **What comes in.** The entering air (`Entering`), the windows, the walls and the gains are given. So are the setpoints with the restart, the permission of the season and the sum over the emitters of what each is asked for. Nothing is said of the seasons or the ventilation.
+- **The option `start` of `moment-that-the-thermostat-sees`.** There the two differ in a room without a cooling system that was too warm an hour ago and now is below the cooling setpoint by itself. The formula of the specification then gives a need for heat, up to the cooling setpoint. The engine gives none, and the words of the same option say none too. The Bbio does not meet this: there every room counts as cooled.
 - **Hours that the specification refuses.** The engine does not check all its conditions. If windows conduct nothing and still pass heat of the sun or the sky, it counts that heat. If walls do, it leaves the heat out. The specification refuses both. The other way round, the engine refuses walls that conduct more than the rooms can give them, and the specification does not.
 
 ## What keeps the copy honest
 
 [proof.rs](../engine/tests/proof.rs) runs with the other tests of the engine (`cargo test --release` in `fast/engine`):
 
-1. **The same results.** Lean calculated its copy for 200 random rooms and wrote [cases.txt](cases.txt). The engine must give the same to 10⁻¹².
+1. **The same results.** Lean calculated its copy for 200 random rooms and wrote [cases.txt](cases.txt). The engine must give the same to 10⁻¹², and a need to 10⁻⁹ W or 10⁻¹² of its size.
 2. **The same text.** The test has a fingerprint of each function and constant that was copied. A change in one of them fails, so that somebody looks here. Comments and layout do not count.
-3. **The same specification.** It also fails when one of the three components gets another version.
+3. **The same specification.** It also fails when one of the four components gets another version.
 
 ## When such a test fails
 

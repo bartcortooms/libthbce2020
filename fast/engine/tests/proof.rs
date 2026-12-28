@@ -2,7 +2,7 @@
 //! copy, calculated with exact fractions, beside those of the engine, and a fingerprint of every text that was copied.
 
 use std::fs::read_to_string;
-use thbce::{room::*, rules::{EmitterSurface, LightWallSun, Rules}};
+use thbce::{room::*, rules::{EmitterSurface, LightWallSun, Rules, ThermostatMoment}};
 
 const LOOK: &str = "Compare it with fast/proof/HeatBalance.lean and bring that file up to date (fast/proof/README.md says how). \
 Only then write the new value in fast/engine/tests/proof.rs";
@@ -14,6 +14,7 @@ fn gives_the_results_of_the_proved_calculation() {
     let names: Vec<&str> = lines.next().unwrap().split(' ').collect();
     let mut count = 0;
     let mut worst = 0.0f64;
+    let (mut heated, mut cooled) = (0, 0);
     for (row, line) in lines.enumerate() {
         let cells: Vec<&str> = line.split(' ').collect();
         assert_eq!(cells.len(), names.len(), "case {row}");
@@ -50,8 +51,12 @@ fn gives_the_results_of_the_proved_calculation() {
         let power = b.with_power(n("phi_sys_conv"), n("phi_sys_rad"));
         let mut check = |name: &str, got: f64| {
             let expected = n(name);
-            // Of temperatures below 1 °C the absolute difference counts, of the answers to 1 W the relative one.
-            let size = if name.starts_with("conv") || name.starts_with("rad") { expected.abs() } else { expected.abs().max(1.0) };
+            // Of small temperatures and powers the absolute difference counts, of the answers to 1 W the relative one.
+            let size = expected.abs().max(match name.split('.').next().unwrap() {
+                "conv" | "rad" => 0.0,
+                "need" => 1000.0,
+                _ => 1.0,
+            });
             let off = if got == expected { 0.0 } else { (got - expected).abs() / size };
             assert!(off < 1e-12, "case {row}, {name}: {got} and in the proof {expected}");
             worst = worst.max(off);
@@ -66,8 +71,30 @@ fn gives_the_results_of_the_proved_calculation() {
         check("power.rm_end", power.rm_end());
         check("power.op_mean", power.op_mean(&rules));
         check("power.op_end", power.op_end(&rules));
+
+        let emitter = |e: &str| {
+            let n = |name: &str| n(&format!("{e}.{name}"));
+            Emitter { p_em: n("p_em"), p_sd: n("p_sd"), delta_vs: n("delta_vs"), delta_vt: n("delta_vt"), delta_presence: n("delta_presence"), asked: n("asked") }
+        };
+        let rules = Rules { thermostat_moment: if n("at_start") == 1.0 { ThermostatMoment::Start } else { ThermostatMoment::Mean }, ..rules };
+        let input = NeedInput {
+            theta_iich: n("theta_iich"),
+            theta_iifr: n("theta_iifr"),
+            aut_ch: n("aut_ch") == 1.0,
+            aut_fr: n("aut_fr") == 1.0,
+            i_clim: n("i_clim") == 1.0,
+            theta_i_fin: n("theta_i_fin"),
+            theta_rm_fin: n("theta_rm_fin"),
+        };
+        let need = need(&rules, &b, &input, &emitter("ch"), &emitter("fr"));
+        heated += (need.ch_brut > 0.0) as usize;
+        cooled += (need.fr_brut < 0.0) as usize;
+        for (name, x) in [("ch_brut", need.ch_brut), ("fr_brut", need.fr_brut), ("q_sys_ch", need.q_sys_ch), ("q_sys_fr", need.q_sys_fr), ("conv", need.conv), ("rad", need.rad), ("delta_op", need.delta_op)] {
+            check(&format!("need.{name}"), x);
+        }
     }
-    assert_eq!(count, 200 * 24);
+    assert_eq!(count, 200 * 31);
+    assert!(heated > 40 && cooled > 40 && heated + cooled < 160, "{heated} heated, {cooled} cooled");
     println!("largest difference {worst:e}");
 }
 
@@ -114,6 +141,8 @@ fn the_text_that_was_proved_has_not_changed() {
         ("pub fn op_mean(", 0xf1916494b063f4a1),
         ("pub fn op_end(", 0x93ec119c859d8b73),
         ("pub fn hour_balance(", 0x6f9882b08f9585a0),
+        ("pub const BBIO:", 0x8c37090e14341ccb),
+        ("pub fn need(", 0x486ad1c0dbf48ebb),
         ("pub fn with_power(", 0xbd00bc79ae24da04),
     ] {
         let now = fingerprint(&item(&source, start));
@@ -126,7 +155,7 @@ fn the_text_that_was_proved_has_not_changed() {
 
 #[test]
 fn the_specification_that_was_proved_has_not_changed() {
-    for (component, version) in [("group-exchanges", "0.1.5"), ("group-gains", "0.1.5"), ("group-heat-balance", "0.1.3")] {
+    for (component, version) in [("group-exchanges", "0.1.5"), ("group-gains", "0.1.5"), ("group-heat-balance", "0.1.3"), ("heating-and-cooling-need", "0.3.3")] {
         let text = read_to_string(format!("../../spec/components/{component}.yaml")).unwrap();
         let now = text.lines().find_map(|l| l.strip_prefix("version: ")).unwrap().trim();
         assert_eq!(now, version, "{component} has another version. {LOOK}");
