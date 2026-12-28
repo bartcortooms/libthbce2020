@@ -105,7 +105,19 @@ This is one block of 63 flats in one zone, without ceiling fans. Its DH was pred
 | DH with the [rules closest to official results](official-results.md) | within 5 %, and closer than the published rules | 1.2 % higher | Met |
 | DH as published | about 7 % lower | 6 % lower | |
 
-This is the first value that those rules predict instead of describe. One value does not prove them. The Cep of this study has not been compared, because the import does not read its heat pump yet.
+This is the first value that those rules predict instead of describe. One value does not prove them. The Cep of this study cannot be compared: its file gives the heating water one temperature below what the radiators need, which the text does not allow.
+
+### A block of flats in two zones, DH predicted
+
+The same was done for 20 flats in two zones, with electric tanks for some and heat pump tanks for others. Both predictions were written down on 28 December 2026, before the values in the file were read.
+
+| Figure | Predicted, ours against the file | Came out, first and second zone | |
+| --- | --- | --- | --- |
+| DH as published | 7 % higher, between 0 and 13 % | 11 and 6 % higher | Met |
+| DH with the closest rules | 1 % higher, between −5 and 7 % | 5 and 0.1 % higher | Met |
+| The closest rules come nearer to the file | In both zones | In both zones | Met |
+
+The file marks the loss of the electric tanks as a default, and which default was our choice ([AMB-236](choices-equipment.md)). It was made before the comparison and changes DH by about 1 %. The Cep of this study has not been compared, because the library does not calculate its cooling by water.
 
 ## Imported study files
 

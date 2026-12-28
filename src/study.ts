@@ -262,11 +262,13 @@ export function withBbioProfile(study: Study, profile: BbioProfile): Study {
 /**
  * The same study with the rules that bring Bbio, DH and Cep closest to the study files we compared, as far as we know them.
  * It is a guess about those results, made of our own hypotheses. The published method stays the reference.
- * A study without equipment has no DH and no Cep, so only its Bbio changes.
+ * A study without equipment has no DH and no Cep, so only its Bbio changes. One for DH alone has no Cep.
  */
 export function closestToOfficialResults(study: Study): Study {
   const bbio = withBbioProfile(study, CLOSEST_BBIO_PROFILE)
-  return planOf(bbio).kind === 'house' ? withEnergyProfile(withComfortProfile(bbio, CLOSEST_COMFORT_PROFILE), CLOSEST_ENERGY_PROFILE) : bbio
+  const state = planOf(bbio), house = state.kind === 'house' ? state.request.installation?.house : undefined
+  const comfort = house?.dh ? withComfortProfile(bbio, CLOSEST_COMFORT_PROFILE) : bbio
+  return house?.thc ? withEnergyProfile(comfort, CLOSEST_ENERGY_PROFILE) : comfort
 }
 
 function chooseBbioRule<Bbio extends { comparisonProfile?: BbioComparisonProfile }>(bbio: Bbio | undefined, profile: BbioProfile): Bbio {
