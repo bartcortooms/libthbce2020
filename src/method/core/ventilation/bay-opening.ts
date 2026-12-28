@@ -116,11 +116,13 @@ export function computeModExtManualThB(
   thetaExtC: number,
   thetaOpPrevC: number,
   thetaIifrC: number,
-  coolingAuthorized: boolean
+  authorization: boolean | 'GENERAL_RULE'
 ): number {
-  if (!coolingAuthorized) return 0;
-  const rampTop = Math.min(thetaIifrC - 1, THETA_EI_SEUIL_HAUT_C);
-  const upperEdge = Math.min(thetaIifrC - 1, thetaOpPrevC - DELTA_THETA_EXT_INT_MANUAL_C);
+  if (authorization === false) return 0;
+  // GENERAL_RULE is our hypothesis WINDOWS_ALL_YEAR on a day without that authorisation: Figure 61 as p. 261 has it, without the cap of Th-B.
+  const cap = authorization === 'GENERAL_RULE' ? Infinity : thetaIifrC - 1;
+  const rampTop = Math.min(cap, THETA_EI_SEUIL_HAUT_C);
+  const upperEdge = Math.min(cap, thetaOpPrevC - DELTA_THETA_EXT_INT_MANUAL_C);
   if (thetaExtC <= THETA_EI_SEUIL_BAS_C) return 0;
   if (thetaExtC >= upperEdge) return 0; // AMB-162: shut at exactly the limit.
   if (thetaExtC >= rampTop) return 1;
@@ -156,15 +158,17 @@ export function computeRouvThetaOpManualThB(params: {
   occupied: boolean;
   thetaIifrC: number;
   isHeatingSeasonWithoutCooling: boolean;
+  /** Our hypothesis WINDOWS_ALL_YEAR: how far above the cooling setpoint a window is fully open in the heating season. Eq. 243 has 1 °C. */
+  heatingSeasonRiseC?: number;
 }): number {
-  const { thetaOpPrevC, prevRatio, occupied, thetaIifrC, isHeatingSeasonWithoutCooling } =
+  const { thetaOpPrevC, prevRatio, occupied, thetaIifrC, isHeatingSeasonWithoutCooling, heatingSeasonRiseC = 1 } =
     params;
   if (!occupied) return 0; // Th-B: Rouv_θop_man(h) = 0 si i_occ(h) = 0
   // AMB-042. « Sinon » means every occupied hour, day or night, runs
   // the Figure 62 hysteresis; there is no night carry-over.
 
   const thetaOuv2 = isHeatingSeasonWithoutCooling
-    ? thetaIifrC + DELTA_CONF_ADAPT_THB_C + 1 // Eq. 243
+    ? thetaIifrC + DELTA_CONF_ADAPT_THB_C + heatingSeasonRiseC // Eq. 243
     : thetaIifrC + DELTA_CONF_ADAPT_THB_C - 1; // Eq. 242
   const thetaOuv1 = thetaOuv2 - OPENING_WIDTH_C;
   const thetaFer1 = thetaOuv2 - 2;

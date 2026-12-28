@@ -67,12 +67,12 @@ export const officialDifferences = {
   WINDOWS_ALL_YEAR: {
     subject: 'Windows opened by hand, Bbio',
     status: 'OWN_HYPOTHESIS',
-    changes: 'Windows that open by hand can be opened all year to cool the house, under the published limits on temperature, noise and occupancy.',
+    changes: 'Windows that open by hand can be opened all year to cool the house. Outside the cooling season the general rule holds: until it is 3 °C warmer outside than inside. In the heating season they start to open at 25 °C indoors, are fully open at 26 °C, and everybody who is at home opens them.',
     published: 'They stay shut on every day without the authorisation to cool.',
     source: 'Annexe III §5.13.3.1.2, equation 244',
     appliesTo: 'Windows that open',
     words: { bbio: 'windows-all-year' }, closest: ['bbio'], confidence: 'HIGH',
-    evidence: 'It explains the cooling need of spring in houses with windows that open.',
+    evidence: 'It explains the cooling need of spring in homes with windows that open, nearly hour by hour. The part on the heating season has no source in the text.',
     effect: 'Bbio 2.6 points lower'
   },
   BRIDGE_HORIZONTAL_SUN: {
@@ -207,6 +207,28 @@ export const officialDifferences = {
     evidence: 'It fits closely, for one machine in two sizes.',
     effect: 'None: it is electric'
   },
+  GAS_HEATER_WITHOUT_DEFAULT_LOSS: {
+    subject: 'Gas water heater with an unknown loss at rest, Cep',
+    status: 'OWN_HYPOTHESIS',
+    changes: 'The default loss at rest is zero.',
+    published: 'It is 1.5 % of the nominal power.',
+    source: 'Annexe III §8.20.3.3, equation 1123 and table 127',
+    appliesTo: 'Gas water heaters without a declared loss at rest',
+    words: {}, closest: [], confidence: 'HIGH',
+    evidence: 'It fits closely above 10 kW. Smaller heaters are not compared.',
+    effect: 'None: it is electric. Our example with such a heater would have a Cep about a tenth lower'
+  },
+  EQUIPMENT_FOLLOWS_AT_ONCE: {
+    subject: 'First day of the heating and of the cooling season, Cep',
+    status: 'OWN_HYPOTHESIS',
+    changes: 'The equipment follows the season of the group in the hour in which it changes.',
+    published: 'It follows at the start of the next day.',
+    source: 'Annexe III §8.4.3, equations 839 to 841',
+    appliesTo: 'All homes',
+    words: {}, closest: [], confidence: 'HIGH',
+    evidence: 'It fits in the four homes that we compared.',
+    effect: 'Cep at most 0.3 higher'
+  },
   INVERTER_CURVE_POINTS: {
     subject: 'Solar panels: efficiency of an inverter without a known curve',
     status: 'OWN_HYPOTHESIS',
@@ -221,12 +243,12 @@ export const officialDifferences = {
   PANEL_TILT_AS_RADIANS: {
     subject: 'Solar panels: heat that a panel sends to the sky',
     status: 'OWN_HYPOTHESIS',
-    changes: 'The number of degrees of the tilt is taken as an angle in radians. The panels then cool less, and give less in warm hours.',
-    published: 'It depends on the cosine of the tilt in degrees.',
-    source: 'Annexe III §12.3.3.1, equations 2369 and 2370',
+    changes: 'The 30 of « 30° » is taken as an angle in radians. The panels then cool less, and give less in warm hours.',
+    published: 'The factor for the sky is (1 + cos 30°) / 2.',
+    source: 'Annexe III §12.3.3.1, equation 2369',
     appliesTo: 'Solar panels',
-    words: {}, closest: [], confidence: 'MEDIUM',
-    evidence: 'Every panel that we could compare has the same tilt.',
+    words: {}, closest: [], confidence: 'HIGH',
+    evidence: 'With it the temperature of the panels fits in every hour that we compared, at a tilt of 30°. Other tilts are not compared.',
     effect: 'None: it has no panels. Panels give 1 to 2 % less with both rules'
   }
 } as const satisfies Record<string, OfficialDifference>;

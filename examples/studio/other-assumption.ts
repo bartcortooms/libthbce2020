@@ -49,6 +49,17 @@ const betweenStoreys = (zones: Zones) =>
       'Air moves from one storey of a home to another. In the text it does not.'
     )
   )
+/** Its roof counts as sloped: 10° or more on average, in a zone that air crosses. */
+const underSlope = ({ zones, envelope: { roofs, windows } }: OpenedStudy['last']['declaration']['building']) =>
+  zones.some(({ groups, infiltrationGeometry: air }) => {
+    const own = [...roofs, ...windows].filter(
+        ({ groupId, inclination }) => inclination < 60 && groups.some(({ id }) => id === groupId)
+      ),
+      area = own.reduce((sum, each) => sum + each.area, 0)
+    return (
+      air?.winterTraversant && own.reduce((sum, each) => sum + each.area * each.inclination, 0) >= 10 * area && area > 0
+    )
+  })
 const rulesOfCep = (study: OpenedStudy, zones: Zones) => [
   ...rule(
     zones.some(({ usage }) => usage === UsageType.COLLECTIVE_HOUSING),
@@ -110,7 +121,14 @@ export function rulesFor(fig: Figure, study: OpenedStudy): readonly string[] {
           'Windows can be opened against the heat all year. In the text, only in the cooling season.'
         )
       ),
-      ...sun
+      ...sun,
+      ...rule(
+        underSlope(study.last.declaration.building),
+        L(
+          'Le vent agit sur le toit selon sa pente. Dans le texte, tout toit compte comme plat.',
+          'The wind acts on the roof by its slope. In the text every roof counts as flat.'
+        )
+      )
     ]
   return [
     L(

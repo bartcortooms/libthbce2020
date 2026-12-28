@@ -136,6 +136,8 @@ describe('window opening (AIII §5.13, pp. 253–269)', () => {
     expect(computeModExtManualThB(12.5, 27, 16, true)).toBeCloseTo(0.5, 12)
     // Operative 19 °C: closed above 22 °C.
     expect([21.9, 22.1].map(outside => computeModExtManualThB(outside, 19, 26, true))).toEqual([1, 0])
+    // Our own hypothesis for the days without that authorisation: Figure 61 with Eq. 241 as p. 261 has them, up to 3 °C above indoors.
+    for (const [outside, share] of [[10, 0], [14, 0.5], [18, 1], [25.1, 1], [29.9, 1], [30.1, 0]]) expect(computeModExtManualThB(outside, 27, 26, 'GENERAL_RULE')).toBeCloseTo(share, 12)
   })
 
   it('follows the inside temperature with hysteresis, figure 62 (AMB-217)', () => {
