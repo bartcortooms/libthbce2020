@@ -71,22 +71,29 @@ const closest = await simulate(closestToOfficialResults(study))
 
 ### Bbio
 
-We compared 58 buildings of 20 studies with their files on 28 December 2026, all that the library can read. The [studies kept aside](validation.md#studies-kept-aside) are not among them. Several editions of one building count more than once.
+We compared 69 buildings of 23 studies with their files on 28 December 2026, all that the library can read. The [studies kept aside](validation.md#studies-kept-aside) are not among them. Several editions of one building count more than once.
 
-| 58 buildings of 20 studies | Within 1 % | Within 2 % | Within 5 % | Furthest |
+| 69 buildings of 23 studies | Within 1 % | Within 2 % | Within 5 % | Furthest |
 | --- | ---: | ---: | ---: | ---: |
-| Published | 22 | 31 | 44 | 11 % |
-| With the rules for Bbio | 53 | 53 | 54 | 11 % |
+| Published | 31 | 40 | 51 | 11 % |
+| With the rules for Bbio | 68 | 68 | 69 | 2 % |
 
 **Automatic shutters need their settings.** Files often leave them out. They were then assumed as [the Atelier does for DH](rsee.md#in-the-atelier): 20,000 lux, and 26 and 25 °C. If they are calculated as if people worked them, Bbio is 5 to 14 % too high with these rules.
 
-**Five buildings are further off.** Four are of one study with automatic Venetian blinds: 8 to 11 % too high. They were then calculated as worked by hand, because the file does not say from how much light they close. With the [assumed limits](rsee.md#automatic-shutters) and the rule for their U-value they come within 1 %. That study gave us both, so it does not test them. The table has not been counted again. The fifth has automatic shutters without settings: 2 % too high.
+**One building is further off**, by 2 %. It has automatic shutters without settings. Four buildings of one study have automatic Venetian blinds without limits. They are within 1 % with the [assumed limits](rsee.md#automatic-shutters) and the rule for their U-value. That study gave us both, so it does not test them.
 
 Many of these studies helped to find the rules, so the counts show how well the rules describe them and not how well they predict another study. Before version 0.12.0, 27 of 34 buildings without such shutters were within 1 %. The rules for windows and roofs were corrected since then. [Three new projects](validation.md#three-new-projects-predicted-first) tested them: all eight buildings are within 1 %.
 
 ### DH
 
-With the rules for the sun and for windows, 18 of 27 values are within 3 % of their file and 23 within 5 %. As published these are 4 and 9. [Validation](validation.md#summer-comfort) has the details, and [the block of flats](validation.md#a-block-of-flats-predicted-first) with ceiling fans.
+We compared 89 values of 64 buildings in 20 studies. A building has one for each group of homes.
+
+| 89 values of 20 studies | Within 1 % | Within 3 % | Within 5 % | Furthest |
+| --- | ---: | ---: | ---: | ---: |
+| Published | 5 | 16 | 26 | 39 % |
+| With the rules for DH | 30 | 72 | 81 | 8 % |
+
+The furthest are low values, where a few degree-hours weigh much. As published, DH of homes in flats came closer to some files when the opening height of the file was used. The text does not allow that height there (AMB-238). [Validation](validation.md#summer-comfort) has the details, and [the block of flats](validation.md#a-block-of-flats-predicted-first) with ceiling fans.
 
 Many of these studies helped to find the rules, so the counts for DH show how well the rules describe them and not how well they predict another study. New studies can test that: the prediction is made with these rules before their results are read. The [first one](validation.md#another-block-of-flats-dh-predicted-with-the-closest-rules) came out 1.2 % above its file, and 6 % below it as published.
 
