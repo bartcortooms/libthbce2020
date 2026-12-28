@@ -2,6 +2,7 @@
  * AMB-220: two zones of flats on one plant. Their years run side by side, hour by hour, and each knows what the other asks of the plant in the
  * same hour. The plant works for both. What it uses is shared by the heat asked (Annexe III Eqs. 893, 996 to 1004 and 1739), and what it
  * loses in the heated volume warms both by floor area (Eqs. 988 and 2360 to 2362).
+ * AMB-256: the zones of several buildings on one plant do the same. Pipes may then serve all of them, or the zones of one building.
  */
 import { celsius, wattHours, type Celsius, type WattHours } from '../../utils/units.js';
 import { sharedHeatingPipesHour, type SharedHeatingPipes, type SharedHeatingPipesHour } from './shared-heating-pipes.js';
@@ -34,15 +35,19 @@ export interface ZoneOnPlantHour {
 /** A zone beside the other. */
 export interface ZoneOnPlant {
   readonly homes: number;
-  /** The homes of both zones. */
+  /** The homes of both zones, or of all zones on the plant. */
   readonly homesTogether: number;
-  /** The floor area of this zone over that of both. */
+  /** The floor area of this zone over that of both, or of all. */
   readonly areaShare: number;
+  /** Where the plant also serves other buildings: the homes of both zones of this one, and the part of this zone in their floor area. */
+  readonly inBuilding?: { readonly homes: number; readonly areaShare: number };
 }
+/** What all others ask of the plant in one hour, and what the other zone of the same building does. */
+export interface OthersOnPlantHour { readonly all: ZoneOnPlantHour; readonly inBuilding: ZoneOnPlantHour }
 /** What the other zone still has to get from earlier hours: its part of what the plant could not give. */
 export interface OthersCarry { readonly heatingWh: number; readonly hotWaterWh: number }
 /** One hour of a zone beside the other. */
-export interface PlantBeside { readonly zone: ZoneOnPlant; readonly other: ZoneOnPlantHour; readonly carry: OthersCarry }
+export interface PlantBeside { readonly zone: ZoneOnPlant; readonly other: ZoneOnPlantHour; readonly carry: OthersCarry; /** Of `other`, the zone in the same building. */ readonly inBuilding?: ZoneOnPlantHour }
 
 export const NO_CARRY: OthersCarry = Object.freeze({ heatingWh: 0, hotWaterWh: 0 });
 /** A zone that asks for nothing. Its water is colder than any other, so the highest temperature is never its own. */
@@ -50,6 +55,14 @@ export const AT_REST: ZoneOnPlantHour = Object.freeze({
   circuit: Object.freeze({ askedWh: 0, lossModulation: 0, flowM3PerHour: 0, nominalFlowM3PerHour: 0, residualFlowM3PerHour: 0, departureC: -50, returnC: -50 }),
   heatingWh: 0, networkMeanC: -50, designMeanC: -50, relaunch: false, heatingAuthorized: false, drawnWh: 0, hotWaterWh: 0
 });
+export const NOBODY: OthersOnPlantHour = Object.freeze({ all: AT_REST, inBuilding: AT_REST });
+
+/** A zone beside the others behind common pipes that serve so many homes: all on the plant, or those of its building. Undefined when the pipes are its own. */
+export function besideOnPipes(homes: number, beside: PlantBeside): PlantBeside | undefined {
+  const { zone, inBuilding } = beside;
+  if (homes === zone.homesTogether) return beside;
+  return inBuilding !== undefined && homes === zone.inBuilding?.homes ? { ...beside, zone: { ...zone, areaShare: zone.inBuilding.areaShare }, other: inBuilding } : undefined;
+}
 
 /** Several zones or groups in one hour, as the plant and the common pipes see them: their heat and water add up, and the warmest and the longest decide. */
 export function hourTogether(all: readonly ZoneOnPlantHour[]): ZoneOnPlantHour {
@@ -86,7 +99,8 @@ export function* askTogether<Asked>(zone: ZoneOnPlant, carry: OthersCarry | unde
   Generator<PlantRequest, { readonly beside: PlantBeside; readonly asked: Asked }, unknown> {
   let beside: PlantBeside = { zone, other: AT_REST, carry: carry ?? NO_CARRY }, asked = ask(beside, undefined);
   for (let round = 0; round < TOLD; round++) {
-    beside = { ...beside, other: (yield tell(asked)) as ZoneOnPlantHour };
+    const { all, inBuilding } = (yield tell(asked)) as OthersOnPlantHour;
+    beside = { ...beside, other: all, inBuilding };
     asked = ask(beside, asked);
   }
   return { beside, asked };

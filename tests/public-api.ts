@@ -3,7 +3,7 @@ import {
   withEnergyProfile, energyProfileOf, type EnergyProfile, withBbioProfile, bbioProfileOf, type BbioProfile, withComfortProfile, comfortProfileOf, type ComfortProfile, type DhCalculationBasis,
   type Shell, type ShellDrawing, type BbioFiling, exampleShell, exampleFloorCet, exampleVariableFlow, exampleLogs, exampleAirUnit, exampleCombi, exampleGasWater, exampleSolarWater, exampleExtractWater, type SolarWaterHeaterPeriod, compileShell, authorBioclimatic,
   exampleHouse, exampleFloorCooling, exampleGroundSource, exampleFloorPv, exampleDrawing, exampleAttic, examplePitched,
-  exampleCollective, exampleBbioParts, simulateBbioParts, importRseeZones, simulateZones, type ZonesReport, teachingClimate, siteOf, compile, tryCompile, exampleShading,
+  exampleCollective, exampleBbioParts, simulateBbioParts, importRseeBuildings, importRseeZones, simulateBuildings, simulateZones, type BuildingsReport, type ZonesReport, teachingClimate, siteOf, compile, tryCompile, exampleShading,
   prepareAirWaterHeating, type AirWaterHeatingProduct, type AirWaterHeatingResult, type HeatingPoint,
   checkLimits, studyDesigns, type HeatBudget, type MonthlyComfort, type BbioBayHour, type ComfortBayHour, type ComfortLedgerEntry,
   declaration, compileDeclaration, compileBioclimatic, bioclimaticDeclaration, simulate, prepare, compare,
@@ -110,6 +110,11 @@ export async function inspect() {
 export async function openZones(xml: string, climate: Climate): Promise<{ dh: (number | undefined)[], cep?: ZonesReport['cep'] }> {
   const { zones } = importRseeZones(xml), report = await simulateZones(zones.flatMap(({ declaration: own }) => own ? [compileDeclaration(own, climate)] : []))
   return { dh: report.zones.map(({ dh }) => dh?.status === 'computed' ? dh.value : undefined), cep: report.cep }
+}
+
+export async function openBuildings(xml: string, climate: Climate): Promise<BuildingsReport> {
+  const { buildings } = importRseeBuildings(xml, { building: 0 })
+  return simulateBuildings(buildings.map(({ zones }) => zones.flatMap(({ declaration: own }) => own ? [compileDeclaration(own, climate)] : [])), { indicators: ['cep'] })
 }
 
 export function openStudy(xml: string): { study: RseeImport, file?: RseeFileResults, lines: RseeNote[] } | string {

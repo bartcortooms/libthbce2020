@@ -81,7 +81,7 @@ if (energy.every(group => group.declaration)) {
 }
 ```
 
-Each group may have its own heaters and water heaters. Electric heaters may also be common, and so may the gas boilers or heat pumps that `importRseeZones` reads for two zones, with their pipes and loop. When the file counts one tank with its machine for each house, every house gets its own ([AMB-234](choices-equipment.md)). A plant that serves some groups and not all, or another common plant of houses, is a blocker (`ZONES_SHARE_PLANT`). So are solar panels (`ELECTRICITY_PRODUCTION`) and a second zone in the building (`GROUPS_IN_TWO_ZONES`). DH stays in all these cases when `groups` has it.
+Each group may have its own heaters and water heaters. Electric heaters may also be common, and so may the gas boilers or heat pumps that `importRseeZones` reads for two zones, with their pipes and loop. Houses on heat pumps in one generation share them by what each asks. A water heater for each house, counted in one generation, stays that of each house ([AMB-234](choices-equipment.md)). A plant that serves some groups and not all, or another common plant, is a blocker (`ZONES_SHARE_PLANT`). So are solar panels (`ELECTRICITY_PRODUCTION`) and a second zone in the building (`GROUPS_IN_TWO_ZONES`). DH stays in all these cases when `groups` has it.
 
 ### Two zones of flats
 
@@ -100,6 +100,21 @@ if (zones.every(zone => zone.declaration)) {
 ```
 
 Three more codes can come up. Electric heaters of one generation may heat both zones (`ZONES_SHARE_HEATERS`). Gas boilers outside the heated volume with a tank may serve both as well, and so may heat pumps or a heat network with a tank, there or among the heated rooms ([AMB-223, AMB-228 and AMB-252](choices-equipment.md)). Another tank, boiler or heat pump of both zones blocks Cep (`ZONES_SHARE_PLANT`), and a boiler or another machine without a tank also DH when it stands in the heated volume (`ZONES_SHARE_GENERATION`). Shared tanks outside it, with a hot-water loop, leave DH to calculate. `fileResults.zones` has the DH that the file prints for each zone, with its `Index`. The [Atelier](#in-the-atelier) shows both DH.
+
+### Several buildings on one plant
+
+Gas boilers, heat pumps or a substation may heat several buildings of a file. What they use in an hour depends on all of them, so `importRseeZones` refuses one building alone. `importRseeBuildings` reads the building with every other one on its plant, and `simulateBuildings` calculates them together. Each keeps its own Cep ([AMB-257](choices-equipment.md)):
+
+```js
+const { buildings } = importRseeBuildings(xml, { building: 0 })
+const climate = teachingClimate(siteOf(buildings[0].envelope.declaration))
+if (buildings.every(({ zones }) => zones.every(zone => zone.declaration))) {
+  const report = await simulateBuildings(buildings.map(({ zones }) => zones.map(zone => compileDeclaration(zone.declaration, climate))))
+  report.buildings.map(building => building.cep.value)
+}
+```
+
+A building that shares nothing comes back alone. The Atelier does not use this yet.
 
 The report has four lists of notes (`mapped`, `approximated`, `dropped`, `defaults`), each with a stable `code`, an English `message`, a `count` when it concerns elements and an `effect` on the Th-B results. It also has `unrecognised`, `coverage` and `verdict`, described under [What the report guarantees](#what-the-report-guarantees). `fileResults` holds the tool's own Bbio, DH, Cep and Cep,nr with their ceilings, annual and monthly needs and loss coefficients. `rseeResults(xml)` reads them from a separate result file.
 

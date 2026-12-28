@@ -7,7 +7,7 @@ import { type Celsius, type CubicMetersPerHour, type Length, type WattHours, typ
 import type { DhSharedHpHydronicEmitterInput } from './dh-heating-emission.js';
 import { RECOVERED_OF_SHARED_PIPES, requireSharedHeatingPipes, sharedHeatingPipesHour,
   type NoSharedHeatingPipes, type SharedHeatingPipes } from './shared-heating-pipes.js';
-import { pipesOfTwoZonesHour, type PlantBeside, type ZoneCircuitHour } from './zones-on-one-plant.js';
+import { besideOnPipes, pipesOfTwoZonesHour, type PlantBeside, type ZoneCircuitHour } from './zones-on-one-plant.js';
 
 export type HeatingFlowControl = 'CONSTANT_CONTINUOUS' | 'CONSTANT_INTERMITTENT' | 'VARIABLE';
 export type HeatingTemperatureControl =
@@ -468,8 +468,8 @@ export function calculateUnderfloorHydraulicHour(circuit: UnderfloorHydraulicCir
   const ofZone: ZoneCircuitHour = { askedWh: homes * (hour.emitterWaterRequest + heatedPipeLoss + unheatedPipeLoss), lossModulation, flowM3PerHour: homes * effectiveFlow,
     nominalFlowM3PerHour: homes * circuit.nominalFlowM3PerHour, residualFlowM3PerHour: homes * (circuit.residualFlowM3PerHour ?? 0), departureC: departure, returnC };
   const { intergroup } = circuit;
-  const ofBoth = hour.beside !== undefined && intergroup.kind === 'SHARED_PIPES' && intergroup.homes === hour.beside.zone.homesTogether
-    ? pipesOfTwoZonesHour(intergroup, ofZone, hour.beside, hour.outdoorAirC) : undefined;
+  const behind = hour.beside !== undefined && intergroup.kind === 'SHARED_PIPES' ? { pipes: intergroup, beside: besideOnPipes(intergroup.homes, hour.beside) } : undefined;
+  const ofBoth = behind?.beside === undefined ? undefined : pipesOfTwoZonesHour(behind.pipes, ofZone, behind.beside, hour.outdoorAirC);
   // Eq. 918: behind one circuit, or equal ones, the water of the shared pipes is as warm as that of the circuit.
   const sharedPipes = ofBoth ?? sharedHeatingPipesHour(intergroup, { lossModulation, effectiveFlowM3PerHour: effectiveFlow,
     nominalFlowM3PerHour: circuit.nominalFlowM3PerHour, meanWaterC: celsius(meanWaterC), outdoorAirC: hour.outdoorAirC });

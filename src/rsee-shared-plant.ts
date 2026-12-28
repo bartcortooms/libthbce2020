@@ -6,7 +6,10 @@ import type { Sharing } from './rsee-summer.js'
 import type { XmlNode } from './rsee-xml.js'
 
 /** What a zone has together with the other one, when that holds this plant. Both may have a plant of their own and share something else, such as towel rails. */
-export const sharingBy = (generation: XmlNode, sharing: Sharing | undefined) => sharing?.generations.has(generation) ? sharing : undefined
+export function sharingBy(generation: XmlNode, sharing: Sharing | undefined): Sharing | undefined {
+  if (sharing?.plant?.generation === generation) return { ...sharing, ...sharing.plant }
+  return sharing?.generations.has(generation) ? sharing : undefined
+}
 
 /** The emitters of the group on circuits of water, and those without: electric ones. */
 export function emittersBySort(records: Records) {
@@ -43,8 +46,12 @@ export function factorOf({ records, approximated }: Reading, node: XmlNode): num
   return records.amount(records.list(records.building, 'Espace_Tampon_Collection', 'Espace_Tampon_Non_Solarise').find(item => records.number(item, 'Index') === link), 'b_et_ns')
 }
 
-/** The homes behind common pipes: those of all zones or groups of the plant, or of this one alone. Undefined when they serve some and not all. */
-function homesBehind({ homes, sharing }: Reading, groups: number): number | undefined {
+/**
+ * The homes behind common pipes: those of all zones or groups of the plant, or of this one alone. Undefined when they serve some and not all.
+ * Pipes to several buildings serve all zones of the plant (AMB-257).
+ */
+function homesBehind({ homes, sharing }: Reading, groups: number, groupsOfOthers: number): number | undefined {
+  if (groupsOfOthers) return groups + groupsOfOthers === sharing?.plant?.members ? sharing.plant.homes : undefined
   if (groups <= 1) return homes
   return groups === sharing?.members ? sharing.homes : undefined
 }
@@ -54,14 +61,16 @@ const pumps = ['NO_PUMP', 'CONSTANT_SPEED', 'VARIABLE_CONSTANT_PRESSURE', 'VARIA
 /** The pipes between the boilers and the circuits in the flats, as they stand in the building. 'NONE' without any, and undefined when a value is missing. */
 export function sharedPipesOf(reading: Reading, radiators: XmlNode, generation: XmlNode): object | 'NONE' | undefined {
   const { records, sharing } = reading, found = branchOf(records, radiators, sharing?.building ?? records.building)
-  // Pipes that also serve another building would need its heating too.
-  if (!found || records.number(found.branch, 'Id_Gen') !== records.number(generation, 'Index') || found.elsewhere) return undefined
-  const { branch, groups } = found, homes = homesBehind(reading, groups), amount = (name: string) => records.amount(branch, name)
+  // A generation that also heats another building needs the heating of that one too.
+  if (!found || records.number(found.branch, 'Id_Gen') !== records.number(generation, 'Index') || (found.elsewhere && sharing?.plant?.generation !== generation)) return undefined
+  const { branch, groups } = found, homes = homesBehind(reading, groups, found.groupsOfOthers), amount = (name: string) => records.amount(branch, name)
   const heatedLengthM = amount('Lvc_Prim'), unheatedLengthM = amount('Lhvc_Prim'), heatedU = amount('Umoyen_Vc_Prim_Ch'), unheatedU = amount('Umoyen_Hvc_Prim_Ch')
-  if (records.number(branch, 'Type_Prim') === 0) return 'NONE'
+  // None, or circuits of each home that have nothing between them (type 2 of Annexe III Table 99).
+  const type = records.number(branch, 'Type_Prim')
+  if (type === 0 || (type === 2 && heatedLengthM === 0 && unheatedLengthM === 0 && amount('Pcirc_Prim_Ch') === 0)) return 'NONE'
   const pumpControl = pumps[records.number(branch, 'Gest_Circ_Prim_Ch') ?? -1], pumpPowerW = amount('Pcirc_Prim_Ch')
   const bufferThermalCoefficient = unheatedLengthM ? factorOf(reading, branch) : 1
-  if (records.number(branch, 'Type_Prim') !== 1 || !pumpControl || [homes, heatedLengthM, unheatedLengthM, heatedU, unheatedU, pumpPowerW, bufferThermalCoefficient].includes(undefined)) return undefined
+  if (type !== 1 || !pumpControl || [homes, heatedLengthM, unheatedLengthM, heatedU, unheatedU, pumpPowerW, bufferThermalCoefficient].includes(undefined)) return undefined
   return { kind: 'SHARED_PIPES', homes, heatedLengthM, heatedLinearUWattsPerMK: heatedU, unheatedLengthM, unheatedLinearUWattsPerMK: unheatedU,
     bufferThermalCoefficient, pumpControl, pumpPowerW: pumpControl === 'NO_PUMP' ? 0 : pumpPowerW }
 }
@@ -71,7 +80,7 @@ export function loopOf(reading: Reading): object | 'NONE' | undefined {
   const { records, sharing } = reading, loop = wholeLoopOf(reading, sharing?.building ?? records.building)
   if (loop === 'NONE' || loop === undefined) return loop
   // Equal but for rounding of the floor areas.
-  const whole = Math.abs(loop.share - 1) < 1e-9, factor = whole && loop.outsideLength ? factorOf(reading, loop.record) : 1, homes = homesBehind(reading, loop.groups)
+  const whole = Math.abs(loop.share - 1) < 1e-9 || (loop.groupsOfOthers > 0 && sharing?.plant?.generation === loop.generation), factor = whole && loop.outsideLength ? factorOf(reading, loop.record) : 1, homes = homesBehind(reading, loop.groups, loop.groupsOfOthers)
   if (!whole || factor === undefined || homes === undefined) return undefined
   const { heatedLength, outsideLength, linearLossWPerMK, pumpPowerW } = loop
   return { kind: 'LOOP', homes, heatedLength, outsideLength, linearLossWPerMK, bufferThermalCoefficient: factor, pumpPowerW }

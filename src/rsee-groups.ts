@@ -10,6 +10,7 @@ import { squareMeters } from './method/utils/units.js'
 import { energyBeside, permitOf, type EnergyPlace, type RseeEnergyImport, type RseeEnergyOptions } from './rsee-energy.js'
 import { Lines as EnergyLines } from './rsee-equipment.js'
 import { powerOf } from './rsee-heaters.js'
+import { machineAndTank } from './rsee-shared-pump.js'
 import { withSunspacesOf } from './rsee-sunspace.js'
 import { meanHomeArea, type GroupsOptions } from './groups.js'
 import type { BioclimaticDeclaration } from './house.js'
@@ -103,11 +104,14 @@ function placeOf(input: XmlNode, everywhere: readonly Place[], { building, zone,
   return { records: new Records(kept, own, alone, group), partOf, elsewhere }
 }
 
-/** The generations with a tank and its machine for each house of the zone: nb_assembl is the number of houses, and nothing stands outside them (AMB-234). */
+/**
+ * The generations with a tank and its machine for each house of the zone: nb_assembl is the number of houses, and nothing stands outside them (AMB-234).
+ * When these machines also heat the rooms, they are one plant that `simulateGroups` divides by demand.
+ */
 function machinesOfHouses(records: Records, input: XmlNode, members: readonly Place[], houses: number): ReadonlySet<XmlNode> {
   return new Set(records.list(input, 'Generation_Collection', 'Generation').filter(item => {
     const tanks = records.list(item, 'Production_Stockage_ECS_Collection', 'Production_Stockage')
-    return members.every(({ reached }) => reached.has(records.number(item, 'Index'))) && records.number(item, 'Pos_Gen') === 1 && tanks.length === 1 && records.number(tanks[0], 'nb_assembl') === houses
+    return members.every(({ reached }) => reached.has(records.number(item, 'Index'))) && records.number(item, 'Pos_Gen') === 1 && !machineAndTank(records, item) && tanks.length === 1 && records.number(tanks[0], 'nb_assembl') === houses
   }))
 }
 /** The same file with only the tanks of so many houses in those generations. */
@@ -146,10 +150,10 @@ const withMeanOf = (groups: readonly RseeImport[], homes: readonly number[], zon
   zone.dwellingInfo ? { ...zone, dwellingInfo: { ...zone.dwellingInfo, averageDwellingArea: meanHomeArea(groups.map(({ declaration }) => declaration), homes) } } : zone
 
 /** What Cep of several groups does not have yet. */
-function groupBlockers(records: Records, zones: number, flats: boolean, partly: boolean, plant: boolean, several: boolean): RseeEnergyImport['blockers'] {
+function groupBlockers(records: Records, zones: number, partly: boolean, several: boolean): RseeEnergyImport['blockers'] {
   const blockers = new EnergyLines()
   if (zones > 1) blockers.add('GROUPS_IN_TWO_ZONES')
-  if (partly || (plant && !flats)) blockers.add('ZONES_SHARE_PLANT')
+  if (partly) blockers.add('ZONES_SHARE_PLANT')
   if (several && records.any(records.building, 'PV_install_Collection')) blockers.add('ELECTRICITY_PRODUCTION')
   return blockers.list()
 }
@@ -195,7 +199,7 @@ export function importRseeGroups(xml: string, { permitDepositDate, ...options }:
       if (!found) return { summer, mapped: [], approximated: [], blockers: summer.blockers }
       const sharing = members.length > 1 && shared.any ? shared.sharingOf(places[place]!) : undefined
       const read = energyBeside(summer, { records: found.records, zones: zonesByIndex, ...(sharing ? { sharing } : {}) }, permit)
-      return withNotes(read, machines.size, groupBlockers(found.records, nodes.length, flats, shared.partly, sharing?.more === true, members.length > 1))
+      return withNotes(read, machines.size, groupBlockers(found.records, nodes.length, shared.partly, members.length > 1))
     })
     return { groups, energy, options: { ...(air?.hallGroupId ? { hall: { groupId: air.hallGroupId } } : {}), ...(!flats && homes ? { houses: homes } : {}) } }
   }) }

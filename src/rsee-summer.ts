@@ -442,7 +442,10 @@ export interface Sharing { readonly generations: ReadonlySet<XmlNode>, readonly 
   readonly building: XmlNode, readonly members: number, readonly homes: number
   /** Whether they hold more than electric heaters, and those that do and stand among the heated rooms. */
   readonly more: boolean, readonly inside: readonly XmlNode[]
-  /** Whether each of those is a heat pump with the tank of both zones. */ readonly divisible: boolean }
+  /** Whether each of those is a heat pump with the tank of both zones. */ readonly divisible: boolean
+  /** The plant that also serves other buildings, with all its zones and homes (AMB-257). */ readonly plant?: PlantOfBuildings }
+/** @internal */
+export interface PlantOfBuildings { readonly generation: XmlNode, readonly generationId: string, readonly members: number, readonly homes: number }
 
 /** The part of a zone in the tanks among the rooms of both (AMB-231). The losses of a boiler there are not divided. */
 function partInZones(blockers: Lines, sharing: Sharing | undefined): Reading['partOf'] {

@@ -395,7 +395,7 @@ function pumpOfBuilding(reading: Reading, names: Names, shared: SharedPump, hotW
 function sharesUnread(shared: SharedPlant | undefined, sharing: Sharing | undefined, installed: Installed | undefined) {
   const own = (shared?.boiler ?? shared?.pump)?.generation
   if (!sharing || (own && sharingBy(own, sharing))) return false
-  return sharing.more || (!shared && sharing.generations.size > 0 && installed !== undefined && installed.equipment.heating !== 'DIRECT_JOULE')
+  return sharing.more || sharing.plant !== undefined || (!shared && sharing.generations.size > 0 && installed !== undefined && installed.equipment.heating !== 'DIRECT_JOULE')
 }
 
 /** The plant of a whole building, when that is what the file describes. */

@@ -1,4 +1,4 @@
-// Years of several studies that run side by side, hour by hour: the groups of a zone (AMB-230, AMB-233) or two zones on one plant (AMB-220).
+// Years of several studies that run side by side, hour by hour: the groups of a zone (AMB-230, AMB-233) two zones on one plant (AMB-220), or the zones of several buildings on one (AMB-256).
 import { simulateBeside, type OtherZone, type SimulationOptions } from './simulate.js'
 import type { Study } from './study.js'
 import type { Report } from './report.js'
@@ -14,15 +14,18 @@ interface Arrived<Result> { readonly group: GroupInZone<Result>, readonly resolv
 
 /** Who run side by side, and how. */
 interface Together {
-  readonly word: 'group' | 'zone'
+  readonly word: 'group' | 'zone' | 'building'
   readonly ids: readonly string[]
   readonly homes: readonly number[]
+  /** The number of the building of each, where a plant serves several. */
+  readonly buildings?: readonly number[]
   /** Runs the years of all of them, hour by hour. */
   readonly run: <Result>(years: readonly GroupInZone<Result>[]) => Result[]
 }
 const anotherFailed = (word: Together['word']) => new ConsumerInputError({ code: 'UNSUPPORTED_RESIDENTIAL_SCOPE', inputPaths: [`${word}s`],
   message: word === 'group' ? 'Another group of this zone cannot be calculated. The groups share their air, so none of them has a result.'
-    : 'The other zone of this building cannot be calculated. One boiler or heat pump serves both, so neither has a result.' })
+    : word === 'zone' ? 'The other zone of this building cannot be calculated. One boiler or heat pump serves both, so neither has a result.'
+      : 'Another zone on this plant cannot be calculated. One plant serves all of these buildings, so none of them has a result.' })
 
 /** Where the years wait until all are there. When one cannot come, none has a result. */
 class Meeting<Result> {
@@ -34,9 +37,9 @@ class Meeting<Result> {
   join(index: number): YearTogether<Result> {
     return ({ within, ...member }: Member<Result>) => new Promise((resolve, reject) => {
       const groupId = this.all.ids[index]!
-      this.#arrived.set(index, { resolve, reject, group: { ...member, groupId, homes: this.all.homes[index]!,
+      this.#arrived.set(index, { resolve, reject, group: { ...member, groupId, homes: this.all.homes[index]!, ...(this.all.buildings && { building: this.all.buildings[index]! }),
         within: body => {
-          try { return within(() => withInvariantViolationScope(`${this.name} annual year, ${this.all.word} ${groupId}`, body)) } catch (error) { this.#failed = index; throw error }
+          try { return within(() => withInvariantViolationScope(`${this.name} annual year, ${this.all.word === 'group' ? 'group' : 'zone'} ${groupId}`, body)) } catch (error) { this.#failed = index; throw error }
         } } })
       this.#go()
     })
