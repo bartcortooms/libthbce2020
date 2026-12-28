@@ -1,5 +1,7 @@
 # Where official results differ from the text
 
+**[Français](official-results.fr.md)**, with the questions for a thermal engineer first · English
+
 The calculation of this library follows the published text. In some places the results in real study files, which certified software wrote, point to another rule. This page lists those places. It says what the text says, what the results suggest, and how sure we are.
 
 **These are our conclusions from results.** We have not seen the code of the official engine. A difference can be a mistake there, a choice that was made on purpose and never reached the text, or a passage that we read wrongly. Results alone cannot tell which.
