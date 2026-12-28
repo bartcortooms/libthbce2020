@@ -1676,6 +1676,16 @@ describe('A study that the visitor received', () => {
     mimeType: 'text/xml',
     buffer: Buffer.from(flatsInTwoParts(options))
   })
+  /** What is free between the name of the machine and the sides of its box, in px. */
+  const besideName = page =>
+    page.evaluate(() => {
+      const box = document.querySelector('svg.flow .machine').getBoundingClientRect()
+      return Math.min(
+        ...[...document.querySelectorAll('svg.flow .machineName')]
+          .map(name => name.getBoundingClientRect())
+          .flatMap(name => [name.left - box.left, box.right - name.right])
+      )
+    })
   /** The words of the picture that lie over other words, or partly outside it. */
   const wordsApart = page =>
     page.evaluate(() => {
@@ -1783,7 +1793,9 @@ describe('A study that the visitor received', () => {
       await page.locator('#tab-cep').click()
       const picture = page.locator('svg.flow')
       await picture.waitFor()
-      expect(await picture.locator('.machineName').count()).toBe(1)
+      expect(await picture.locator('.machine').count()).toBe(1)
+      const machine = 'Pompe à chaleur commune'
+      expect((await picture.locator('.machineName').allTextContents()).join(' ')).toBe(machine)
       expect(await picture.locator('.ofOthers').count()).toBeGreaterThan(1)
       const says = await picture.locator('text').allTextContents()
       expect(says.filter(text => /^L’autre/.test(text))).toHaveLength(1)
@@ -1791,6 +1803,11 @@ describe('A study that the visitor received', () => {
       await sound(page, 'cep')
       // No two words of the picture lie over each other, and none leaves it.
       expect(await wordsApart(page)).toEqual([])
+      expect(await besideName(page)).toBeGreaterThanOrEqual(11.5)
+      await toEnglish(page)
+      await calculated(page)
+      expect(await wordsApart(page)).toEqual([])
+      expect(await besideName(page)).toBeGreaterThanOrEqual(11.5)
       await view(page, 'calc')
       await sound(page, 'calculation of cep')
       expect(errors).toEqual([])

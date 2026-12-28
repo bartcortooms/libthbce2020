@@ -124,6 +124,24 @@ function lostNames(run: EnergyRun): Record<'tank' | 'spent', [name: string, shor
     spent: [L('Perdu par l’appareil', 'Lost by the appliance'), L('Appareil', 'Unit')]
   }
 }
+/** What stays free on each side of the name of the machine. The narrowest phones draw the picture a little smaller. */
+const margin = (narrow: boolean) => (narrow ? 14 : 12)
+let pen: CanvasRenderingContext2D | undefined
+/** How wide a name of the picture is, before it is on the page. */
+function widthOf(name: string, size: number) {
+  pen ??= document.createElement('canvas').getContext('2d')!
+  pen.font = `${size}px ${getComputedStyle(document.documentElement).getPropertyValue('--ui')}`
+  return pen.measureText(name).width
+}
+/** The name of the machine, on two lines of about the same length where one is too long for its box. */
+function linesOf(name: string, room: number) {
+  if (widthOf(name, 14) <= room) return [name]
+  // A small word goes with the one after it.
+  const words = name.split(/(?<! (?:et|à|and)) /),
+    ways = words.slice(1).map((_, i) => [words.slice(0, i + 1).join(' '), words.slice(i + 1).join(' ')]),
+    longest = (lines: string[]) => Math.max(...lines.map(line => widthOf(line, 14)))
+  return ways.reduce((best, way) => (longest(way) < longest(best) ? way : best), ways[0] ?? [name])
+}
 /** The share of the height of the picture that all bands together have in a year. */
 const thickest = 0.64
 /** The least height that has room for what a common plant makes for others, and for each name of this building under it.
@@ -179,8 +197,8 @@ export function energyPicture({ W, run, flows: f, full, before, narrow }: Energy
     tight = !narrow && W < 960,
     // In a narrow column of a computer the year stands under it on the first screen: its bands are a little shorter.
     short = narrow && !phone(),
-    least = others ? heightFor(run) : 326,
-    H = Math.round(narrow ? (short ? 328 : 352) + over + under : roomFor(least, within(least, ofWidth(W, 0.5), 760))),
+    lowest = others ? heightFor(run) : 326,
+    H = Math.round(narrow ? (short ? 328 : 352) + over + under : roomFor(lowest, within(lowest, ofWidth(W, 0.5), 760))),
     unit = f.hourly ? 'Wh' : 'kWh',
     u = f.hourly ? 1 : 1000,
     show = (value: number) => n(value / u, 0) + ' ' + unit
@@ -343,7 +361,15 @@ export function energyPicture({ W, run, flows: f, full, before, narrow }: Energy
     wLeft = sources.reduce((acc, item) => acc + item.value * k, 0) + gap * (sources.length - 1)
   // A machine that hardly runs is much larger than what enters it. It then stands beside the bands that pass it by.
   const inside = k * sources.reduce((acc, item) => acc + total(item, 'machine'), 0),
-    thick = Math.max(narrow ? (machinesIn(run) ? 168 : 142) : 66, inside + 16),
+    called = maker(run),
+    // The box of a phone grows with the name. The one of a computer keeps its width, and the name takes two lines.
+    title = narrow ? [called] : linesOf(called, 2 * half - 2 * margin(narrow)),
+    least = narrow
+      ? Math.max(machinesIn(run) ? 168 : 142, widthOf(called, 12) + 2 * margin(narrow))
+      : title.length > 1
+        ? 86
+        : 66,
+    thick = Math.max(least, inside + 16),
     passing = k * sources.reduce((acc, item) => acc + item.value, 0) - inside,
     beside = inside < thick / 3 && passing > 30 && thick + wLeft + 14 < across
   let c = beside
@@ -511,13 +537,15 @@ export function energyPicture({ W, run, flows: f, full, before, narrow }: Energy
     )
   )
   const mx = narrow ? machineAt + thick / 2 : (A.m0 + A.m1) / 2,
-    my = narrow ? (A.m0 + A.m1) / 2 : machineAt + thick / 2
+    lower = 8 * (title.length - 1),
+    my = (narrow ? (A.m0 + A.m1) / 2 : machineAt + thick / 2) + lower
   // One machine for several buildings has one ratio, that of all it makes.
   const all = [f, ...(others ? [others] : [])],
     made = all.reduce((acc, { given, water }) => acc + given + water, 0),
     eaten = all.reduce((acc, { used }) => acc + used.heating + used.water, 0),
     ratio = !off && eaten > 0 && made > 0 ? n(made / eaten, made / eaten < 1.05 ? 2 : 1) : undefined
-  svg.append(text(mx, my + (ratio ? (narrow ? -4 : -10) : 5), maker(run), 'word machineName', 'middle'))
+  const nameAt = my + (ratio ? (narrow ? -4 : -10) : 5) - 2 * lower
+  svg.append(...title.map((line, i) => text(mx, nameAt + 16 * i, line, 'word machineName', 'middle')))
   if (off) svg.append(text(mx, my + 19, L('à l’arrêt', 'off'), 'val', 'middle'))
   else if (ratio)
     svg.append(
