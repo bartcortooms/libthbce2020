@@ -6,7 +6,7 @@ import type { Indicator, Report } from './report.js'
 import { needsYear, together, usesOf, type BuildingMeasure } from './zones.js'
 import { UsageType } from './method/core/building/types.js'
 import { OccupancyCalculator } from './method/core/internal-gains/occupancy-calculator.js'
-import { ALL_HYPOTHESES } from './method/simulation/dh-comparison.js'
+import { isForOneHouse, type DhComparisonProfile } from './method/simulation/dh-comparison.js'
 import { seasonsTogether, yearsTogether } from './years-together.js'
 import { runGroupsOfZone } from './method/simulation/shared-zone-dh.js'
 
@@ -60,7 +60,7 @@ function declarationsOf(studies: readonly Study[]): readonly StudyDeclaration[] 
     check(study.building.zones.length === 1 && zoneOf(study).groups.length === 1, `${at}.building.zones`, 'Each study holds one group, as the only one of its zone.')
     check([UsageType.SINGLE_FAMILY_HOUSE, UsageType.COLLECTIVE_HOUSING].includes(zoneOf(study).usage) && zoneOf(study).dwellingInfo, `${at}.building.zones[0].usage`, 'Only homes are calculated here.')
     check(!study.building.solarizedBuffers?.length, `${at}.building.solarizedBuffers`, 'A sunlit space can touch several groups. It is not calculated with them.')
-    check(summerOf(study).comfortProfile !== ALL_HYPOTHESES, `${at}.installation.house.dh.comfortProfile`, 'This way of calculating is for one house alone.')
+    check(!isForOneHouse(summerOf(study).comfortProfile as DhComparisonProfile | undefined), `${at}.installation.house.dh.comfortProfile`, 'This way of calculating is for one house alone.')
     for (const [path, of, message] of once) check(same(of(study), of(first)), `${at}.${path}`, message)
     check(studies[i]!.climate === studies[0]!.climate, `${at}.climate`, 'The groups have one climate.')
   })

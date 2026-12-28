@@ -756,7 +756,8 @@ function matchesInletHeight(heights: GroupInfiltrationGeometry['heights'] | unde
   if (!heights) return false;
   const cap = heights.deltaPermeaVerticale === 1 ? DEFECT_HEIGHT_CAP_VERTICAL_TRANSFER_M : DEFECT_HEIGHT_CAP_NO_VERTICAL_TRANSFER_M;
   const height = Math.min(zoneHeight, cap);
-  return heights.roof === height && heights.low === DEFECT_LOW_HEIGHT_FRACTION * height && heights.high === DEFECT_HIGH_HEIGHT_FRACTION * height;
+  // Under our hypothesis for homes the roof leak is at the top of the zone, also above the cap.
+  return (heights.roof === height || heights.roof === zoneHeight) && heights.low === DEFECT_LOW_HEIGHT_FRACTION * height && heights.high === DEFECT_HIGH_HEIGHT_FRACTION * height;
 }
 
 /**
@@ -959,7 +960,8 @@ export function solveZoneAirflow(input: ZoneAirflowInput, comparison?: DhCompari
     const inlets = airInlets === 'none' || ownInlets?.kind === 'none' || ownRegulatingInlets?.kind === 'none'
       ? [] : defects.filter(defect => defect.id !== 'roof').map(defect => {
       // P. 149: one height without air between storeys, and otherwise a quarter and three quarters, as for the leaks (p. 152).
-      const heightM = h.deltaPermeaVerticale === 1 ? defect.height : FIXED_INLET_HEIGHT_FRACTION * h.roof;
+      const heightM = h.deltaPermeaVerticale === 1 && !h.inletsBelow3M ? defect.height
+        : FIXED_INLET_HEIGHT_FRACTION * Math.min(h.roof, DEFECT_HEIGHT_CAP_NO_VERTICAL_TRANSFER_M);
       const neutralPressure = 0.5 * defect.cp * rhoExt * wind * wind - GRAVITY * heightM * (rhoExt - rhoInt);
       if ((fixedCoefficients !== undefined || regulatingCoefficients !== undefined) && !Number.isFinite(neutralPressure)) {
         throw new Error('Grouped exterior inlet neutral pressure is not finitely representable.');

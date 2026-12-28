@@ -4,22 +4,34 @@ The calculation of this library follows the published text. In some places the r
 
 **These are our conclusions from results.** We have not seen the code of the official engine. A difference can be a mistake there, a choice that was made on purpose and never reached the text, or a passage that we read wrongly. Results alone cannot tell which.
 
-## The rules with the most support
+## The differences
 
-| Subject | The text, and this library | What official results suggest | How sure | Effect on our example house |
-| --- | --- | --- | --- | --- |
-| Air between the storeys of a home. §5.6.3.1.4, Eq. 138 | None, however tall the zone | Some, from about 3 m of zone height | High. It explains nearly all of the difference in heating of the Bbio | None: it has one storey. In 47 real buildings our heating was 1 to 19 % too low |
-| Windows opened by hand, Bbio. §5.13.3.1.2, Eq. 244 | Only on days in the cooling season | All year | High | Bbio 2.6 points lower |
-| Sun on thermal bridges without an orientation. §5.18.3, Eq. 298 | Spread over four vertical directions | As on a horizontal surface | High | Bbio 2.4 points higher, DH 4 % higher |
-| Sun on walls and roof, DH. §5.17.3.3, Eqs. 289–292 | Summer solar factor in the adaptive comfort period | Winter solar factor all year | High | DH 7 % lower |
-| Windows opened by hand, DH. §5.13.3.1, Eqs. 242 and 243 | They open at a higher temperature after hot days. At night they keep their position | The same temperature all summer, also at night | Medium. Most studies come closer, one block of flats moves away | DH 0.5 % higher. In other homes it can be lower |
-| Light of halls and stairs in flats, Cep. §7.2, Eqs. 791–794, and Eq. 2510 | Counted as lighting: about 1.15 kWh for each m² and year | Not counted | High. The files print the light of car parks with the lifts. What they print as lighting leaves no room for halls and stairs in any block of flats we compared | None: it is a house |
-| Air between the storeys of a home, Cep. Eq. 138 | None, as for Bbio | The same as for Bbio | Medium. Heating comes closer in most studies and moves away in a few | None: it has one storey |
-| Tanks behind a hot water loop, Cep. §9.14, Eq. 1951 | What comes back from the loop mixes with the cold water before both enter the tank | Only the cold water enters. The heat that the loop loses counts as before | Medium. It explains the electricity for hot water in one block of flats, the only one with such a loop that we compared | None: it has no loop |
-| Several equal heat pumps on one tank, Cep. §8.23.3, Eq. 1293 | They make hot water first. The heating gets the rest of the hour | The time for hot water is multiplied by the number of machines. Two that are busy for half an hour leave no time for the heating | High. It fits exactly in every hour that we compared, for two machines. In two other buildings, with gas boilers behind two and four machines, the heat pumps then heat less and the boilers more, much closer to the files. For one machine both rules are the same | None: it is electric. The backup heats more, and what is missing comes later |
-| Presence detection in a car park, Cep. §10.4.3, Eqs. 2351–2353 | It controls the light in the hours that are given for it. In the others the light burns at full power | It controls the light at every hour, as soon as hours are given | High, for a file that gives the same short hours for every day of the week. The files print the building with its car park and without. That difference fits in every building of two studies. Perhaps the hours in the file mean something else than those of the text | None: it has no car park. In the two studies Cep is 2 to 5 % lower with it |
-| Heat pump on outdoor air with unknown performance, Cep. §8.23.3.3.1.3, Table 151 | At −7 °C, a machine below 100 kW has 0.50 of its COP at 7 °C. A larger one has 0.60 | 0.60 for a small machine too | Medium. It fits closely, for one machine in two sizes | None: it is electric. Only homes without measured values for their heat pump are concerned |
-| Ceiling fans, DH. §8.32.3.2.4, Eqs. 1646 and 1647 | They start at a higher temperature after hot days | The same temperature all summer | Medium. It fits well, in one building | DH 4 % lower, with one fan |
+This table is made from the [register](../src/method/simulation/official-differences.ts) that the calculation itself uses.
+
+<!-- differences: written by tools/differences.js -->
+| Subject | The text, and this library | What official results suggest | How sure | Effect on our example house | In `closest` |
+| --- | --- | --- | --- | --- | --- |
+| Tanks behind a hot water loop, Cep. §9.14, equation 1951 | The water that comes back from the loop mixes with the cold water by flow, before both enter the tank. | Only cold water enters a tank when its hot water is drawn. What comes back from a loop with a pump still counts as heat asked of the tank, but not in the temperature of the water that enters. | Medium. It explains the electricity for hot water in one block of flats, the only one with such a loop that we compared. | None: it has no loop | Cep |
+| Light of halls and stairs in flats, Cep. §7.2, equations 791 to 794, and §13.3.3, equation 2510 | It is part of the lighting: 2.19 W for each m² while people move about. | The light of halls and stairs is left out of the consumption. | High. The files print the light of car parks with the lifts. What they print as lighting leaves no room for halls and stairs in any block of flats we compared. | None: it is a house. In flats about 1.15 kWh less for each m² and year | Cep |
+| Sun on walls and roof, DH. §5.17.3.3, equations 289–292 | The summer factor Sf-e applies during the adaptive comfort period. | Ordinary opaque surfaces keep the winter solar factor Sf-c all year. | High. With the rule for the sun on bridges it brings most DH values of the studies close to their files, also in studies that had no part in finding it. | DH 7 % lower | DH |
+| Windows opened by hand, Bbio. §5.13.3.1.2, equation 244 | They stay shut on every day without the authorisation to cool. | Windows that open by hand can be opened all year to cool the house. Outside the cooling season the general rule holds: until it is 3 °C warmer outside than inside. In the heating season they start to open at 25 °C indoors, are fully open at 26 °C, and everybody who is at home opens them. | High. It explains the cooling need of spring in homes with windows that open. The part on the heating season has no source in the text. | Bbio 2.6 points lower | Bbio |
+| Shade of the horizon on walls and roofs, DH. §3.2.1, p. 34 | The horizon shades windows, walls, roofs and thermal bridges. | The horizon shades windows alone. Walls and roofs get the sun as if it were free. | High. It fits the sun on the walls of one block of flats exactly and holds in a second. The effect on DH is small, and DH does not come closer with it on average. | None: it has a free horizon | DH |
+| Heat of the day before, for shutters and blinds, DH. §5.9.3.2.1, equation 175 | The highest temperature is that of the day before, and the day ends at midnight. | The day whose highest temperature decides whether shutters stay open on the next night and day ends at 21 UTC: at 22:00 in winter and at 23:00 in summer. | High. It explains the night in two groups that we compared, but over 20 values of DH it brings as many closer as it moves away. | None | DH |
+| Sun on thermal bridges without an orientation. §5.18.3, equation 298 | The length is shared equally between four vertical bridges facing the four cardinal directions. | The whole length of a simplified linear bridge receives the sun that falls on a horizontal surface. The solar factor stays as published. | High. Isolated in the Bbio. In DH it holds in studies that had no part in finding it. | Bbio 2.4 points higher, DH 4 % higher | Bbio, DH |
+| Room around the tank of a heat pump water heater. §8.17.3.5.8 | The room is at 20 °C in the heating season and at 26 °C in the cooling season, otherwise at 23 °C. Equipment that heats water only has no season, so 23 °C (AMB-062). | The room around the tank is at 20 °C for the heat that the tank loses (equation 1770). | Medium. In recent studies the hot water comes within 1 % with it. Older ones lie between 20 and 23 °C. In DH the effect is small, and the studies do not show it by itself. | Not measured | Cep |
+| Air between the storeys of a home. §5.6.3.1.4, equation 138, and §5.6.3.3.1 | In homes no air moves between storeys. The heights are counted within the lowest 3 m of the zone. | Air can move between the storeys of a home from 3 m of zone height, so the leaks of the walls stand at a quarter and three quarters of the zone height, counted up to 15 m, and the leak of the roof at its top. Air inlets keep one height of at most 2.76 m. | High. It explains nearly all of the difference in the heating of the Bbio. Above 15 m the text gives two heights for the leak of the roof (p. 152). The real one fits, in the three buildings that tall. For Cep it is less certain: heating comes closer in most studies and moves away in a few. DH hardly changes with it. | None: it has one storey. In 47 real buildings our heating was 1 to 19 % too low | Bbio, Cep |
+| Wind on a sloped roof. §5.6.3.1.3, table 23 and the note under it | Every roof counts as a flat one, whatever its slope. | The pressure on the roof follows its slope: the mean slope of all roof surfaces of the zone, by area. It changes from 10° above the horizontal, and again from 30°. | Medium. It brings the heating of the buildings with such a roof to within 0.5 % of their files. Buildings with a flatter one fit the published rule. There are few with slopes well above 10°. | None: its roof is flat | Bbio |
+| Several equal heat pumps on one tank, Cep. §8.23.3, equation 1293 | The heating gets the rest of the hour of each machine. | With several equal heat pumps on a tank, the time they take for hot water is multiplied by their number before the rest of the hour goes to the heating. Two machines that are busy for half an hour leave no time. | High. It fits exactly where we compared it, for two machines. Two other buildings with gas boilers behind the machines come much closer to their files. | None: it is electric. With several machines the heat pumps heat less and the backup more | Cep |
+| Presence detection in a car park, Cep. §10.4.3, equations 2351 to 2353 | It does so in the given hours only. In the others the light burns at full power. | Presence detection controls the light of a car park at every hour, as soon as hours are given for it. | High. The files print a building with its car park and without. That difference fits in every building of two studies, which give the same short hours for every day. Perhaps the hours in the file mean something else than those of the text. | None: it has no car park. In the two studies Cep is 2 to 5 % lower with it | Cep |
+| Windows opened by hand after hot days, DH. §5.13.3.1, equations 242 and 243, and §13.5.3.4, equation 2546 | They rise with the comfort limit, by what it is above the cooling setpoint. | The indoor temperatures at which windows open and shut stay those of the cooling setpoint, also after hot days. | Medium. Most studies come closer. One block of flats moves away. | With the next rule, DH 0.5 % higher. In other homes it can be lower | DH |
+| Windows opened by hand at night, DH. §5.13.3.1, figure 62 | The figure holds in the hours 8 to 22. The library then keeps the last position until the morning (AMB-042). | People at home also open and shut windows by the indoor temperature at night, by the same figure as in the day. | Medium. Most studies come closer. One block of flats moves away. | With the rule before | DH |
+| Ceiling fans, DH. §8.32.3.2.4, equations 1646 and 1647 | They rise with the comfort limit, by what it is above the cooling setpoint. | The temperatures at which a ceiling fan starts, speeds up and stops stay those of the cooling setpoint, also after hot days. | Medium. It fits well, in one building. | DH 4 % lower, with one fan | DH |
+| Heat pump on outdoor air with unknown performance, Cep. §8.23.3.3.1.3, table 151 | It has 0.50 of it. | At −7 °C a machine below 100 kW has 0.60 of its COP at 7 °C, as the table gives for larger ones. | Medium. It fits closely, for one machine in two sizes. | None: it is electric | Not yet |
+| Gas water heater with an unknown loss at rest, Cep. §8.20.3.3, equation 1123 and table 127 | It is 1.5 % of the nominal power. | The default loss at rest is zero. | High. It fits closely above 10 kW. Smaller heaters are not compared. | None: it is electric. Our example with such a heater would have a Cep about a tenth lower | Not yet |
+| First day of the heating and of the cooling season, Cep. §8.4.3, equations 839 to 841 | It follows at the start of the next day. | The equipment follows the season of the group in the hour in which it changes. | High. It fits in the four homes that we compared. | Cep at most 0.3 higher | Not yet |
+| Solar panels: efficiency of an inverter without a known curve. §12.4.3, case 1 | It rises in a straight line to 90 % at a load of 20 %, and stays there. | The efficiency is read at the loads that the text lists for a measured curve (5, 10, 25, 50, 75 and 100 %), with straight lines between them. That gives less between 10 and 25 % of load. | High. With the next rule it explains the electricity of panels to within about 0.3 % of the year. | None: it has no panels. Panels give 1 to 2 % less with both rules | Not yet |
+| Solar panels: heat that a panel sends to the sky. §12.3.3.1, equation 2369 | The factor for the sky is (1 + cos 30°) / 2. | The 30 of « 30° » is taken as an angle in radians. The panels then cool less, and give less in warm hours. | High. With it the production fits closely, at a tilt of 30°. Other tilts are not compared. | None: it has no panels. Panels give 1 to 2 % less with both rules | Not yet |
+<!-- end -->
 
 The rules for windows and fans in DH look alike. In both, the comfort limit that rises after hot days seems to be used to count the discomfort and not to control the equipment.
 
@@ -29,16 +41,11 @@ The effects are for the electric example house with the teaching climate. They d
 
 ### Solar panels
 
-Official results have about 1 to 2 % less electricity from panels than this library. Two rules together explain it to within about 0.3 % of the year, for each status of the values and with and without an effect of temperature. We offer no calculation with them, because Cep only counts the part that the building uses itself and hardly changes.
-
-| Subject | The text, and this library | What official results suggest | How sure |
-| --- | --- | --- | --- |
-| Efficiency of an inverter without a known curve. §12.4.3, case 1 | It rises in a straight line to 90 % at a load of 20 %, and stays there | It is read at the loads that the text lists for a measured curve (5, 10, 25, 50, 75 and 100 %), with straight lines between them. That gives less between 10 and 25 % of load | High |
-| Heat that the panel sends to the sky. §12.3.3.1, Eqs. 2369 and 2370 | It depends on the cosine of the tilt in degrees | As if the number of degrees were an angle in radians. The panels then cool less, and give less in warm hours | Medium. Every panel that we could compare has the same tilt |
+Official results have about 1 to 2 % less electricity from panels than this library. The two rules for solar panels above explain it together to within about 0.3 % of the year, for each status of the values and with and without an effect of temperature. They cannot be calculated with yet, because Cep only counts the part that the building uses itself and hardly changes.
 
 ## Calculate with these rules
 
-`closestToOfficialResults(study)` gives the same study with all these rules. The published method stays the default.
+`closestToOfficialResults(study)` gives the same study with those of these rules that can be calculated. The published method stays the default.
 
 ```js
 import { closestToOfficialResults, compile, exampleHouse, simulate, siteOf, teachingClimate } from 'libthbce2020'
@@ -49,8 +56,9 @@ const published = await simulate(study)
 const closest = await simulate(closestToOfficialResults(study))
 ```
 
-- **Bbio** takes the first three rules. **DH** takes the bridges, the sun on walls and roof, windows and fans. The report names every rule it used.
-- **Cep** takes the first five rules that name it, not the one for a heat pump with unknown performance. It also changes through the cooling that a high DH adds.
+- The last column of the table says which calculations take a rule. The report names every rule it used.
+- Cep also changes through the cooling that a high DH adds.
+- Each calculation takes it by itself as well: `withBbioProfile(study, 'closest')`, `withComfortProfile` and `withEnergyProfile`. A declaration keeps that word. A later version can know more rules, so its `closest` can give other results. [The words](comfort-comparison.md#the-words) ask for the rules one by one.
 - It is an estimate, and never proof of compliance.
 - It is made of [the comparison profiles](comfort-comparison.md) and refuses what they refuse, such as vegetated walls.
 
@@ -58,17 +66,18 @@ const closest = await simulate(closestToOfficialResults(study))
 
 ### Bbio
 
-We compared 59 buildings of 20 studies with their files on 27 December 2026. The [studies kept aside](validation.md#studies-kept-aside) are not among them. Several editions of one building count more than once.
+We compared 58 buildings of 20 studies with their files on 28 December 2026, all that the library can read. The [studies kept aside](validation.md#studies-kept-aside) are not among them. Several editions of one building count more than once.
 
-| 34 buildings of 15 studies | Within 1 % | Within 2 % | Within 5 % |
-| --- | ---: | ---: | ---: |
-| Published | 4 | 10 | 20 |
-| Air between storeys alone | 10 | 23 | 30 |
-| All three rules | 27 | 27 | 30 |
+| 58 buildings of 20 studies | Within 1 % | Within 2 % | Within 5 % | Furthest |
+| --- | ---: | ---: | ---: | ---: |
+| Published | 22 | 31 | 44 | 11 % |
+| With the rules for Bbio | 53 | 53 | 54 | 11 % |
 
-Seven of these buildings, of five studies, came after the rules were written down. All seven are within 0.6 % with the three rules, and two of them are within 2 % as published.
+**Automatic shutters need their settings.** Files often leave them out. They were then assumed as [the Atelier does for DH](rsee.md#in-the-atelier): 20,000 lux, and 26 and 25 °C. If they are calculated as if people worked them, Bbio is 5 to 14 % too high with these rules.
 
-**It does not work where a file leaves out the settings of automatic shutters.** These are the other 25 buildings, of five studies. The import then calculates the shutters as if people worked them. With the three rules Bbio is 5 to 14 % too high in all of them. As published, three are within 2 %, because two differences partly cancel out.
+**Five buildings are further off.** Four are of one study with automatic Venetian blinds: 8 to 11 % too high. The file does not say from how much light they close, and we do not know how the slats were counted. The fifth has automatic shutters without settings: 2 % too high.
+
+Many of these studies helped to find the rules, so the counts show how well the rules describe them and not how well they predict another study. Before version 0.12.0, 27 of 34 buildings without such shutters were within 1 %. The rules for windows and roofs were corrected since then.
 
 ### DH
 
@@ -83,8 +92,10 @@ We compared 35 buildings of nine studies with their files on 28 December 2026, a
 | 35 buildings of nine studies | Within 1 % | Within 2 % | Within 3 % | Furthest |
 | --- | ---: | ---: | ---: | ---: |
 | Published | 12 | 22 | 30 | 10 % |
-| With the rules for DH and Cep | 24 | 30 | 35 | 3 % |
+| With the rules for DH and Cep | 32 | 35 | 35 | 2 % |
 
 **A close Cep as published often hides two differences.** In flats the light of halls and stairs makes it higher, and the missing air between storeys makes it lower. In 11 houses of one study our heating was too low and the light of their car park too high.
+
+Before version 0.12.0 the counts with the rules were 24, 30 and 35. Three things changed. The importer now reads how long the ventilation runs at its high flow, the air inlets stay low when air moves between storeys, and the room around the tank of a heat pump water heater is at 20 °C. One study moved away, from 1.1 to 1.7 %.
 
 These studies helped to find the rules, so the counts show how well the rules describe them and not how well they predict another study.

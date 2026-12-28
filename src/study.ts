@@ -11,9 +11,9 @@ import type { ResidentialComposedEvaluationRequest as Request, ResidentialUnsupp
   from './method/authoring/residential-evaluation-types.js'
 import { authorResidentialBuilding, prepareResidentialBbio, requireScenario } from './method/authoring/residential-evaluation-house.js'
 import { prepareEvaluation, type EvaluationPlan } from './method/authoring/residential-composed-evaluation.js'
-import { CLOSEST_BBIO_PROFILE, isBbioComparisonProfile, unknownBbioProfile, type BbioComparisonProfile, type BbioProfile } from './method/simulation/bbio-comparison.js'
-import { CLOSEST_ENERGY_PROFILE, isEnergyComparisonProfile, unknownEnergyProfile, type EnergyProfile } from './method/simulation/energy-comparison.js'
-import { CLOSEST_COMFORT_PROFILE, isDhComparisonProfile, unknownComfortProfile, type ComfortProfile } from './method/simulation/dh-comparison.js'
+import { isBbioComparisonProfile, unknownBbioProfile, type BbioComparisonProfile, type BbioProfile } from './method/simulation/bbio-comparison.js'
+import { isEnergyComparisonProfile, unknownEnergyProfile, type EnergyProfile } from './method/simulation/energy-comparison.js'
+import { isDhComparisonProfile, unknownComfortProfile, type ComfortProfile } from './method/simulation/dh-comparison.js'
 import { NO_FANS_WITH_GROUND_COOLING } from './method/core/generation/ground-cooling.js'
 import { kilogramsPerKilogram } from './method/utils/units.js'
 import { HouseInputError, type InputIssue, invalid, issues, guarded, snapshot, requireKeys, rejectAuthoring } from './input.js'
@@ -265,10 +265,10 @@ export function withBbioProfile(study: Study, profile: BbioProfile): Study {
  * A study without equipment has no DH and no Cep, so only its Bbio changes. One for DH alone has no Cep.
  */
 export function closestToOfficialResults(study: Study): Study {
-  const bbio = withBbioProfile(study, CLOSEST_BBIO_PROFILE)
+  const bbio = withBbioProfile(study, 'closest')
   const state = planOf(bbio), house = state.kind === 'house' ? state.request.installation?.house : undefined
-  const comfort = house?.dh ? withComfortProfile(bbio, CLOSEST_COMFORT_PROFILE) : bbio
-  return house?.thc ? withEnergyProfile(comfort, CLOSEST_ENERGY_PROFILE) : comfort
+  const comfort = house?.dh ? withComfortProfile(bbio, 'closest') : bbio
+  return house?.thc ? withEnergyProfile(comfort, 'closest') : comfort
 }
 
 function chooseBbioRule<Bbio extends { comparisonProfile?: BbioComparisonProfile }>(bbio: Bbio | undefined, profile: BbioProfile): Bbio {

@@ -104,15 +104,18 @@ export interface DhOperativeDayMaximumAdvance {
  */
 export class DhOperativeDayMaximum {
   private readonly groupId: string;
+  /** Our hypothesis SHUTTER_DAY_ENDS_AT_21_UTC, for a comparison only: 22:00 in winter time and 23:00 in summer time. */
+  private readonly endsAt21Utc: boolean;
   private lastEndHour = 0;
   private currentMaximumC: Celsius | undefined;
   private previousMaximumC = DH_FIRST_DAY_PREVIOUS_MAX_OPERATIVE_C;
 
-  constructor(input: { readonly groupId: string }) {
+  constructor(input: { readonly groupId: string; readonly endsAt21Utc?: boolean }) {
     if (!input || typeof input.groupId !== 'string' || !input.groupId.trim()) {
       throw new Error('DH operative day maximum requires an identified group.');
     }
     this.groupId = input.groupId;
+    this.endsAt21Utc = input.endsAt21Utc === true;
   }
 
   /** @source ✅ Annexe III Eq175: accumulate the predecessor BEFORE day rollover. */
@@ -131,7 +134,12 @@ export class DhOperativeDayMaximum {
       ? previousC : celsius(Math.max(this.currentMaximumC, previousC));
     // All possible refusals precede mutation. Physical h25 is the first
     // hour of UTC day2; endpoint24 belongs to the day being published.
-    if (input.endHour > 1 && (input.endHour - 1) % 24 === 0) {
+    if (this.endsAt21Utc) {
+      // The hour that just ended at 21 UTC opens the new day.
+      const rolls = (input.endHour - 1) % 24 === 21 && this.currentMaximumC !== undefined;
+      if (rolls) this.previousMaximumC = this.currentMaximumC!;
+      this.currentMaximumC = rolls ? previousC : accumulated;
+    } else if (input.endHour > 1 && (input.endHour - 1) % 24 === 0) {
       this.previousMaximumC = accumulated;
       this.currentMaximumC = celsius(0);
     } else this.currentMaximumC = accumulated;

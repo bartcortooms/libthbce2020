@@ -1243,7 +1243,8 @@ function prepareDirectResidentialThCSequence(input: DirectFamilyThCConfiguration
     throw new Error('Th-C thermodynamic water heater requires exactly its selected installed CET declaration.');
   }
   const cet = input.thermodynamicWaterHeater === undefined ? undefined
-    : prepareWaterHeatersHour(input.thermodynamicWaterHeater, 'TH_C', { group, usage: zone.usage }, usesEnergyRule(input.comparisonProfile, 'TANK_REFILLED_COLD') ? 'OWN_HYPOTHESIS:TANK_REFILLED_COLD' : undefined);
+    : prepareWaterHeatersHour(input.thermodynamicWaterHeater, 'TH_C', { group, usage: zone.usage },
+      { room20C: usesEnergyRule(input.comparisonProfile, 'TANK_ROOM_20C'), refilledCold: usesEnergyRule(input.comparisonProfile, 'TANK_REFILLED_COLD') });
   const extractedAirOf = prepareExtractedAirOf(input.thermodynamicWaterHeater, input.system);
   if (!validThCAssessedVentilationYear(input)) {
     throw new Error('Th-C assessed hygro requires the identified installed assessment, actual matching inlet characteristic, fan-power basis and documented full-year applicability.');
@@ -1393,7 +1394,8 @@ function prepareDirectResidentialThCSequence(input: DirectFamilyThCConfiguration
   if (state.endHour > 0 && state.shutterBranches !== undefined) integrator.restoreAutomaticShutterBranches(state.endHour, state.shutterBranches);
   const ecsDemand = prepareDhMiEcsDemand(input.ecsEmitter);
   const geometry = prepareInfiltrationGeometry(building, input.windExposure,
-    usesEnergyRule(input.comparisonProfile, 'AIR_BETWEEN_STOREYS') ? 'OWN_HYPOTHESIS:AIR_BETWEEN_STOREYS' : undefined).get(group.id);
+    usesEnergyRule(input.comparisonProfile, 'AIR_BETWEEN_STOREYS') ? 'OWN_HYPOTHESIS:AIR_BETWEEN_STOREYS' : undefined,
+    usesEnergyRule(input.comparisonProfile, 'ROOF_BY_SLOPE') ? 'OWN_HYPOTHESIS:ROOF_BY_SLOPE' : undefined).get(group.id);
   if (!geometry) throw new Error('Th-C requires its actual group infiltration geometry.');
   let airInlets: ZoneAirflowInput['airInlets'];
   if (input.airInlets === 'NONE') airInlets = 'none';

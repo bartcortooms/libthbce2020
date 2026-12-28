@@ -62,7 +62,26 @@ describe('infiltration (AIII §5.6, pp. 143–154)', () => {
     expect(heights(2.8)).toEqual(air.resolveDefectHeights(2, 2.8))
     expect(heights(3)).toMatchObject({ deltaPermeaVerticale: 1, low: 0.75, high: 2.25, roof: 3 })
     expect(heights(10)).toMatchObject({ deltaPermeaVerticale: 1, low: 2.5, high: 7.5, roof: 10 })
-    expect(heights(24)).toMatchObject({ low: 3.75, high: 11.25, roof: 15 })
+    expect(heights(24)).toMatchObject({ low: 3.75, high: 11.25, roof: 24 })
+    // The air inlets keep the one height of p. 149 for a dwelling.
+    expect([2.8, 10].map(zone => heights(zone).inletsBelow3M)).toEqual([undefined, true])
+    // Published, for other uses than homes: the list of p. 152 caps the roof as well.
+    expect(air.resolveDefectHeights(16, 24)).toMatchObject({ low: 3.75, high: 11.25, roof: 15 })
+  })
+
+  it('reads the roof column of Table 23 at the mean slope by area, only under our own hypothesis (p. 145)', () => {
+    const surface = (id, inclination, area) => ({ id, groupId: 'g', inclination, area })
+    const roofOf = (roofs, winterTraversant = true, rule = 'OWN_HYPOTHESIS:ROOF_BY_SLOPE') => air.prepareInfiltrationGeometry({
+      zones: [{ id: 'z', usage: 2, groups: [{ id: 'g' }], infiltrationGeometry: { hZone: 5, winterTraversant, pressureHeightBand: 'BELOW_15_M' } }],
+      envelope: { q4PaSurf: 0.6, walls: [surface('w', 90, 100)], windows: [], roofs }
+    }, 'average', undefined, rule ?? undefined).get('g').pressureCoefficients.roof
+    expect([5, 20, 40].map(slope => roofOf([surface('r', slope, 50)]))).toEqual([-0.6, -0.5, -0.2])
+    // Half flat and half at 35°: 17.5° on average. A small steep part leaves a flat roof flat.
+    expect(roofOf([surface('a', 0, 50), surface('b', 35, 50)])).toBe(-0.5)
+    expect(roofOf([surface('a', 0, 90), surface('b', 50, 10)])).toBe(-0.6)
+    expect(roofOf([surface('r', 40, 50)], true, null)).toBe(-0.6)
+    // Table 24, for a zone that air does not cross, has no slope.
+    expect(roofOf([surface('r', 40, 50)], false)).toBe(0)
   })
 
   it('counts a surface within 30° of the vertical as a façade and a flatter one as a roof', () => {
@@ -119,6 +138,8 @@ describe('window opening (AIII §5.13, pp. 253–269)', () => {
     expect(computeModExtManualThB(12.5, 27, 16, true)).toBeCloseTo(0.5, 12)
     // Operative 19 °C: closed above 22 °C.
     expect([21.9, 22.1].map(outside => computeModExtManualThB(outside, 19, 26, true))).toEqual([1, 0])
+    // Our own hypothesis for the days without that authorisation: Figure 61 with Eq. 241 as p. 261 has them, up to 3 °C above indoors.
+    for (const [outside, share] of [[10, 0], [14, 0.5], [18, 1], [25.1, 1], [29.9, 1], [30.1, 0]]) expect(computeModExtManualThB(outside, 27, 26, 'GENERAL_RULE')).toBeCloseTo(share, 12)
   })
 
   it('follows the inside temperature with hysteresis, figure 62 (AMB-217)', () => {

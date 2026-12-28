@@ -127,7 +127,7 @@ import {
 import { resolveSurventilationTraversant } from '../core/ventilation/surventilation-traversance.js';
 import {
   prepareInfiltrationGeometry,
-  type AirBetweenStoreys,
+  type AirBetweenStoreys, type RoofBySlope,
   solveGroupInfiltration,
   type GroupInfiltrationGeometry,
   type InfiltrationMechanicalTerms,
@@ -383,6 +383,14 @@ function daylightIlluminance(weather: WeatherHour, hour: number) {
 }
 
 /** The leaks of a comparison that lets air move between storeys. The published method has no such rule for homes. */
+/** Our hypothesis WINDOWS_ALL_YEAR in the heating season: fully open at the cooling setpoint, and by everybody who is there. */
+const windowsInHeatingSeason = (allYear: boolean) => allYear ? { heatingSeasonRiseC: 0 } : {};
+const shareOfOpeners = (pocc: number, heatingSeason: boolean, allYear: boolean) => allYear && heatingSeason ? 1 : pocc;
+
+function roofHypothesis(bbio: BbioComparisonProfile | undefined, comfort: DhComparisonProfile | undefined): RoofBySlope | undefined {
+  return usesBbioRule(bbio, 'ROOF_BY_SLOPE') || usesDhRule(comfort, 'ROOF_BY_SLOPE') ? 'OWN_HYPOTHESIS:ROOF_BY_SLOPE' : undefined;
+}
+
 function airHypothesis(bbio: BbioComparisonProfile | undefined, comfort: DhComparisonProfile | undefined): AirBetweenStoreys | undefined {
   return usesBbioRule(bbio, 'AIR_BETWEEN_STOREYS') || usesDhRule(comfort, 'AIR_BETWEEN_STOREYS') ? 'OWN_HYPOTHESIS:AIR_BETWEEN_STOREYS' : undefined;
 }
@@ -590,7 +598,7 @@ export class ModuleIntegrator {
           '(actual hZone, winterTraversant and the active pressureHeightBand); ceiling height cannot supply h_moy.');
       }
     }
-    this.infiltrationGeometryByGroup = prepareInfiltrationGeometry(building, 'average', airHypothesis(bbioProfile, comfortProfile));
+    this.infiltrationGeometryByGroup = prepareInfiltrationGeometry(building, 'average', airHypothesis(bbioProfile, comfortProfile), roofHypothesis(bbioProfile, comfortProfile));
     const permeabilityOwners = new Set(building.zones.flatMap(zone => zone.groups.map(group => group.id)));
     const unknownPermeabilityOwner = [...building.envelope.walls, ...building.envelope.windows, ...building.envelope.roofs]
       .some(component => !permeabilityOwners.has(component.groupId));
@@ -1062,7 +1070,8 @@ export class ModuleIntegrator {
     const tilt = ('inclination' in declared && kind !== 'Floor' ? declared.inclination : 180) * Math.PI / 180;
     return { declared, context, declaredEffective, physicalSolar: authoredSolar as ExteriorOpaqueSolarProperties, uKBeta,
       inSun: prepareMaskedSurface({ surface: { azimuth: (this.orientationToAzimuth(declared.orientation) * Math.PI) / 180, tilt },
-        inclination: degrees(tilt * 180 / Math.PI), azimuthalMasks: solar.azimuthalMasks, nearMasks: solar.nearMasks,
+        inclination: degrees(tilt * 180 / Math.PI),
+        azimuthalMasks: usesDhRule(this.dhCalculationBasis.profile === 'published' ? undefined : this.dhCalculationBasis.profile, 'NO_HORIZON_ON_WALLS') ? [] : solar.azimuthalMasks, nearMasks: solar.nearMasks,
         onHeadClearance: () => this.recordEq20Assumption(context) }, context) };
   }
 
@@ -2583,7 +2592,7 @@ export class ModuleIntegrator {
 
     // Pocc — §5.9.3.2.4 definition, values from Figure 34 (REQ-027/REQ-024);
     // Tableau 41's « 0,5 » row is P_derog_ouv, not Pocc. Unknown usage fails fast.
-    const poccOuv = figure34UsageParameters(zone.usage).pocc;
+    const poccOuv = shareOfOpeners(figure34UsageParameters(zone.usage).pocc, isHeatingSeasonWithoutCooling, usesBbioRule(this.bbioProfile, 'WINDOWS_ALL_YEAR'));
 
     // The supplied group state is the actual previous endpoint, including
     // the explicit fixed start at hour zero. No GPM history is needed here.
@@ -2596,18 +2605,19 @@ export class ModuleIntegrator {
     // Mod_ext_man(h) — Figure 61 with §5.13.3.1.2 Th-B substitutions
     // (0 outside the cooling-authorization period, which subsumes
     // REQ-031's heating-season window closure).
+    const allYear = usesBbioRule(this.bbioProfile, 'WINDOWS_ALL_YEAR');
     const modExt = computeModExtManualThB(
       weather.temperature,
       thetaOpPrev,
       THETA_IIFR_C,
-      usesBbioRule(this.bbioProfile, 'WINDOWS_ALL_YEAR') || seasonalAuthorization.coolingAuthorized
+      seasonalAuthorization.coolingAuthorized || (allYear && 'GENERAL_RULE')
     );
 
     // Rouv_θop_man(h) — Figure 62 hysteresis with per-group state, evaluated
     // in every occupied hour including the night (AMB-042 Option 3)
     const transition = (prevRatio: number) => computeRouvThetaOpManualThB({
       thetaOpPrevC: thetaOpPrev, prevRatio, occupied,
-      thetaIifrC: THETA_IIFR_C, isHeatingSeasonWithoutCooling,
+      thetaIifrC: THETA_IIFR_C, isHeatingSeasonWithoutCooling, ...windowsInHeatingSeason(allYear),
     });
     let rouvTheta: number;
     if (history === 'FIRST_SOURCE_TRANSITION') {

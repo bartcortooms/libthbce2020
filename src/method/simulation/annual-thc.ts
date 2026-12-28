@@ -991,8 +991,8 @@ function coolingHourLedger(cooledGroup: CooledGroupHour): ThCCoolingHourLedger {
     shortUndersizing: cooledGroup.undersizing.shortThresholdExceeded, longUndersizing: cooledGroup.undersizing.longThresholdExceeded };
 }
 /** What the result says of one sort of water heater, and of its tank at the end of the year. */
-const waterHeaterEcho = (heater: ThermodynamicWaterHeaterSystem | OtherWaterHeater) => ({ condenser: resolveThermodynamicWaterHeaterCondenser(heater),
-  ambientConvention: tankAmbientConvention(heater.location, 'REQ-076:TH_C_ECS_ONLY_INDOOR_23C'),
+const waterHeaterEcho = (heater: ThermodynamicWaterHeaterSystem | OtherWaterHeater, room20C: boolean) => ({ condenser: resolveThermodynamicWaterHeaterCondenser(heater),
+  ambientConvention: tankAmbientConvention(heater.location, room20C ? 'OWN_HYPOTHESIS:ECS_ONLY_INDOOR_20C' : 'REQ-076:TH_C_ECS_ONLY_INDOOR_23C'),
   controllerConvention: 'AMB-062:PROGRAMMING_AND_EQ1813_AND_EQ1814' as const,
   idleConvention: 'REQ-081:PROGRAMMED_HOURS_BOOK_WAUX0_TO_ECS' as const,
   storageStandingLoss: resolveIndirectHpStandingLoss(heater.tank, CET_STORAGE_LABEL) });
@@ -1790,10 +1790,10 @@ function* directYear(input: DirectFamilyThCAnnualInput, trace?: EnergyTrace) {
       reportAlert: previous.directJouleTank!.reportEventCount > 24 } }),
     ...(input.thermodynamicWaterHeater === undefined ? {} : { executedThermodynamicWaterHeater: {
       installation: globalThis.structuredClone(input.thermodynamicWaterHeater),
-      ...waterHeaterEcho(input.thermodynamicWaterHeater),
+      ...waterHeaterEcho(input.thermodynamicWaterHeater, usesEnergyRule(input.comparisonProfile, 'TANK_ROOM_20C')),
       ...tankEcho(previous.thermodynamicWaterHeater!),
       ...(input.thermodynamicWaterHeater.others === undefined ? {} : { others: input.thermodynamicWaterHeater.others.map((heater, i) => ({
-        assemblyId: heater.assemblyId, ...waterHeaterEcho(heater), ...tankEcho(tanksOfCheckpoint(previous.thermodynamicWaterHeater!)[i + 1]!) })) }) } }),
+        assemblyId: heater.assemblyId, ...waterHeaterEcho(heater, usesEnergyRule(input.comparisonProfile, 'TANK_ROOM_20C')), ...tankEcho(tanksOfCheckpoint(previous.thermodynamicWaterHeater!)[i + 1]!) })) }) } }),
     ...(photovoltaic === undefined ? {} : { executedPhotovoltaic: executedPhotovoltaic(input.photovoltaic!, photovoltaic, annual) }),
     ...(input.generators.heating.kind !== 'AIR_OUTDOOR_RECYCLED_AIR_HEATING' ? {} : { executedAirToAirHeatPump: {
       installation: globalThis.structuredClone(input.generators.heating),

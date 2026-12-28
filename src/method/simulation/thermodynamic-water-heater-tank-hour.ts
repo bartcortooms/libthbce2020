@@ -92,9 +92,11 @@ export interface ThermodynamicWaterHeaterHourInput {
 export const THERMODYNAMIC_WATER_HEATER_SETPOINT_C = 55;
 /** ✅ §8.17.3.5.8 indoor zero-service temperature in Th-C (REQ-076), extended to Th-D by AMB-062. */
 export const THERMODYNAMIC_WATER_HEATER_AMBIENT_C = 23;
-/** 🔧 Our own hypothesis, for a Th-D comparison only: a 20 °C tank ambient for Eq1770.
- * No rule of the method gives it. The 20 °C in §9.22.3.2.2 applies to IdCET testing only. */
-const TH_D_CET_HYPOTHESIS_AMBIENT_C = 20;
+/** 🔧 Our own hypothesis, for a comparison only: a 20 °C tank ambient for Eq1770, that of the heating season on p. 670.
+ * The 20 °C in §9.22.3.2.2 applies to IdCET testing only. */
+const HYPOTHESIS_AMBIENT_C = 20;
+/** Our own rules for a water heater, each for a comparison only. */
+export interface WaterHeaterHypotheses { readonly room20C?: boolean; readonly refilledCold?: boolean }
 /** 🔧 AMB-063: 2012 Eq1497 slope, 1200 W/K at 200 L through 12000 W/K at 2000 L (intercept 0). */
 export const AMB063_UAHX_W_PER_K_PER_LITRE = 6;
 const FIRST_WATER_C = 50; // ✅ §9.9.3.2.1 first predecessor.
@@ -131,16 +133,13 @@ export function resolveThermodynamicWaterHeaterCondenser(system: Pick<Thermodyna
 /** One tank with its machine. The demand and the pipes are those of `part`, and each of its equal tanks gets the same share (Eq. 1952). */
 export function prepareThermodynamicWaterHeaterHour(
   system: ThermodynamicWaterHeaterSystem, mode: 'TH_C' | 'TH_D',
-  context?: EcsHeatedLengthContext, hypothesis?: 'OWN_HYPOTHESIS:TANK_ROOM_20C' | TankRefilledCold,
+  context?: EcsHeatedLengthContext, { room20C = false, refilledCold: cold = false }: WaterHeaterHypotheses = {},
   { tanksPerHome = 1, servesOutlets }: Pick<WaterHeaterEquipment, 'tanksPerHome' | 'servesOutlets'> = {},
 ) {
   if (mode !== 'TH_C' && mode !== 'TH_D') {
     throw new Error('Thermodynamic water heater requires TH_C or TH_D mode.');
   }
-  const compareAmbient = hypothesis === 'OWN_HYPOTHESIS:TANK_ROOM_20C', refilledCold = hypothesis === 'OWN_HYPOTHESIS:TANK_REFILLED_COLD' ? hypothesis : undefined;
-  if (hypothesis !== undefined && refilledCold === undefined && (!compareAmbient || mode !== 'TH_D')) {
-    throw new Error('CET tank ambient comparison requires TH_D mode and OWN_HYPOTHESIS:TANK_ROOM_20C.');
-  }
+  const refilledCold: TankRefilledCold | undefined = cold ? 'OWN_HYPOTHESIS:TANK_REFILLED_COLD' : undefined;
   if (!system || system.kind !== 'SINGLE_HOUSE_EXTERIOR_AIR_THERMODYNAMIC_WATER_HEATER') {
     throw new Error('Thermodynamic water heater requires one explicit separate CET assembly.');
   }
@@ -164,7 +163,7 @@ export function prepareThermodynamicWaterHeaterHour(
   const generator = prepareThermodynamicWaterHeaterGenerator(system.generator);
   const tank = prepareThermodynamicWaterHeaterStorage(system.tank);
   const emitter = prepareDhMiEcsDemand(system.emitter, servesOutlets);
-  const place = prepareTankPlace(system.location, { ...system.secondary, primaryNetwork: 'NONE' }, compareAmbient ? TH_D_CET_HYPOTHESIS_AMBIENT_C : THERMODYNAMIC_WATER_HEATER_AMBIENT_C);
+  const place = prepareTankPlace(system.location, { ...system.secondary, primaryNetwork: 'NONE' }, room20C ? HYPOTHESIS_AMBIENT_C : THERMODYNAMIC_WATER_HEATER_AMBIENT_C);
   if (!isAtPlace(tank.position, system.location)) throw new Error('Thermodynamic water heater location and tank position must name the same place.');
   const lengthResolution = resolveEcsHeatedPipeLength(place.insidePipes, context, system.emitter);
   const secondary = Object.freeze(lengthResolution.secondary);
@@ -190,7 +189,9 @@ export function prepareThermodynamicWaterHeaterHour(
     generationId: tank.generationId, generatorId: tank.generatorId });
 
   /** AMB-062 named start tuple, as for the direct-Joule tank. */
-  const initialCheckpoint = (): IndirectHpStorageCheckpoint => tank.initialCheckpoint(place.startAmbient);
+  // A declaration for Cep holds the state before the first hour, and our hypothesis leaves it as it is. It changes no hour: see `startAmbient`.
+  const startAmbient = mode === 'TH_C' ? celsiusToKelvin(celsius(THERMODYNAMIC_WATER_HEATER_AMBIENT_C)) : place.startAmbient;
+  const initialCheckpoint = (): IndirectHpStorageCheckpoint => tank.initialCheckpoint(startAmbient);
 
   const evaluate = (input: ThermodynamicWaterHeaterHourInput) => {
     if (!input || input.coldWaterBasis !== 'SITE_CORRECTED' || input.coldWater?.endHour !== input.endHour) {
@@ -250,7 +251,7 @@ export function prepareThermodynamicWaterHeaterHour(
     preparedSecondary: secondary, loopRecovery: loop?.recovered, volume: tank.volume,
     emitterId: emitter.emitterId, secondaryNetworkId: secondary.networkId,
     standingLoss: tank.standingLoss, condenser, initialCheckpoint, evaluate,
-    ambientConvention: tankAmbientConvention(system.location, compareAmbient ? 'OWN_HYPOTHESIS:TH_D_ECS_ONLY_INDOOR_20C'
+    ambientConvention: tankAmbientConvention(system.location, room20C ? 'OWN_HYPOTHESIS:ECS_ONLY_INDOOR_20C'
       : mode === 'TH_C' ? 'REQ-076:TH_C_ECS_ONLY_INDOOR_23C' : 'AMB-062:TH_D_ECS_ONLY_INDOOR_23C'),
     controllerConvention: 'AMB-062:PROGRAMMING_AND_EQ1813_AND_EQ1814' as const,
     idleConvention: 'REQ-081:PROGRAMMED_HOURS_BOOK_WAUX0_TO_ECS' as const,

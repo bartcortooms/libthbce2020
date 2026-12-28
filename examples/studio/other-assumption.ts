@@ -17,6 +17,15 @@ const componentsOf = (study: OpenedStudy) => studiesOf(study).flatMap(({ install
 const hasFans = (study: OpenedStudy) => componentsOf(study).some(({ kind }) => kind.startsWith('CEILING_FAN'))
 /** A loop of hot water with a pump behind tanks, wherever the equipment declares it. */
 const hasLoop = (study: OpenedStudy) => JSON.stringify(componentsOf(study)).includes('"kind":"LOOP"')
+/** A heat pump that heats water alone, with its tank in the heated volume. */
+const hasHeaterIndoors = (study: OpenedStudy) =>
+  componentsOf(study).some(
+    component =>
+      component.kind === 'THERMODYNAMIC_WATER_HEATER' &&
+      [component.system, ...(component.system.others ?? [])].some(
+        ({ location }) => location === undefined || location === 'HEATED_VOLUME'
+      )
+  )
 /** Several equal heat pumps on one tank, which also heat the rooms. */
 const sharesHour = (study: OpenedStudy) =>
   componentsOf(study).some(component => {
@@ -49,6 +58,28 @@ const betweenStoreys = (zones: Zones) =>
       'Air moves from one storey of a home to another. In the text it does not.'
     )
   )
+/** Its roof counts as sloped: 10° or more on average, in a zone that air crosses. */
+const underSlope = ({ zones, envelope: { roofs, windows } }: OpenedStudy['last']['declaration']['building']) =>
+  zones.some(({ groups, infiltrationGeometry: air }) => {
+    const own = [...roofs, ...windows].filter(
+        ({ groupId, inclination }) => inclination < 60 && groups.some(({ id }) => id === groupId)
+      ),
+      area = own.reduce((sum, each) => sum + each.area, 0)
+    return (
+      air?.winterTraversant && own.reduce((sum, each) => sum + each.area * each.inclination, 0) >= 10 * area && area > 0
+    )
+  })
+type Surface = Pick<
+  OpenedStudy['last']['declaration']['building']['envelope']['walls'][number],
+  'declaredEffectiveBoundary' | 'opaqueSolar'
+>
+const hasHorizon = (surface: Surface) =>
+  [surface.declaredEffectiveBoundary, surface.opaqueSolar].some(
+    each =>
+      each &&
+      'azimuthalMasks' in each &&
+      each.azimuthalMasks.some(({ horizon }) => horizon.some(degrees => degrees > 0))
+  )
 const rulesOfCep = (study: OpenedStudy, zones: Zones) => [
   ...rule(
     zones.some(({ usage }) => usage === UsageType.COLLECTIVE_HOUSING),
@@ -63,6 +94,13 @@ const rulesOfCep = (study: OpenedStudy, zones: Zones) => [
     L(
       'Seule l’eau froide remplace l’eau chaude puisée dans le ballon. Dans le texte, elle se mélange au retour de la boucle.',
       'Only cold water replaces the hot water drawn from the tank. In the text it mixes with what comes back from the loop.'
+    )
+  ),
+  ...rule(
+    hasHeaterIndoors(study),
+    L(
+      'L’air autour du ballon d’un chauffe-eau thermodynamique est à 20 °C. Dans le texte, il est à 23 °C.',
+      'The air around the tank of a heat pump water heater is at 20 °C. In the text it is at 23 °C.'
     )
   ),
   ...rule(
@@ -110,14 +148,36 @@ export function rulesFor(fig: Figure, study: OpenedStudy): readonly string[] {
           'Windows can be opened against the heat all year. In the text, only in the cooling season.'
         )
       ),
-      ...sun
+      ...sun,
+      ...rule(
+        underSlope(study.last.declaration.building),
+        L(
+          'Le vent agit sur le toit selon sa pente. Dans le texte, tout toit compte comme plat.',
+          'The wind acts on the roof by its slope. In the text every roof counts as flat.'
+        )
+      )
     ]
+  const { walls, roofs } = envelope
   return [
     L(
       'Les murs et le toit gardent en été leur facteur solaire d’hiver. Le texte leur donne celui d’été.',
       'Walls and roof keep their winter solar factor in summer. The text gives them that of summer.'
     ),
     ...sun,
+    ...rule(
+      [...walls, ...roofs].some(hasHorizon),
+      L(
+        'L’horizon ne fait de l’ombre qu’aux fenêtres. Dans le texte, il en fait aussi aux murs et au toit.',
+        'The horizon shades the windows only. In the text it also shades walls and roof.'
+      )
+    ),
+    ...rule(
+      envelope.windows.some(({ pmType }) => pmType !== undefined),
+      L(
+        'Pour les volets, la journée se termine à 22 h, ou à 23 h en été. Dans le texte, elle se termine à minuit.',
+        'For the shutters the day ends at 22:00, or at 23:00 in summer. In the text it ends at midnight.'
+      )
+    ),
     ...rule(
       opens,
       L(

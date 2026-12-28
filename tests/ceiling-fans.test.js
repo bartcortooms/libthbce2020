@@ -259,8 +259,8 @@ describe('the closest calculation to official results', () => {
     const windowsOnly = withComfortProfile(study, 'hypotheses:opaque-sun+bridge-sun+windows')
     const [before, closest] = await Promise.all([windowsOnly, closestToOfficialResults(study)].map(run))
     expect(closest.dh.detail.calculationBasis.rules.map(rule => rule.id)).toEqual(
-      ['OPAQUE_WINTER_FACTOR', 'BRIDGE_HORIZONTAL_SUN', 'WINDOWS_AT_SETPOINT', 'WINDOWS_FOLLOW_NIGHT', 'FANS_AT_SETPOINT'])
-    expect(closest.bbio.detail.comparison.rules.map(rule => rule.id)).toEqual(['WINDOWS_ALL_YEAR', 'BRIDGE_HORIZONTAL_SUN', 'AIR_BETWEEN_STOREYS'])
+      ['OPAQUE_WINTER_FACTOR', 'NO_HORIZON_ON_WALLS', 'SHUTTER_DAY_ENDS_AT_21_UTC', 'BRIDGE_HORIZONTAL_SUN', 'WINDOWS_AT_SETPOINT', 'WINDOWS_FOLLOW_NIGHT', 'FANS_AT_SETPOINT'])
+    expect(closest.bbio.detail.comparison.rules.map(rule => rule.id)).toEqual(['WINDOWS_ALL_YEAR', 'BRIDGE_HORIZONTAL_SUN', 'AIR_BETWEEN_STOREYS', 'ROOF_BY_SLOPE'])
     // Eq. 1646 with a setpoint of 26 °C: a fan that was off starts at 27 °C, and with the published rule 1 °C above the limit of the day.
     const on = report => report.hours.comfort.map(hour => hour.correctedComfortC > hour.rawComfortC + 1e-6)
     const starts = report => on(report).filter((now, i, all) => now && !all[i - 1])
@@ -277,6 +277,7 @@ describe('the closest calculation to official results', () => {
 
   it('changes the Bbio alone where there is no equipment', async () => {
     const report = await simulate(closestToOfficialResults(prepared(exampleShell())), { indicators: ['bbio'] })
-    expect(bbioProfileOf(report)).toBe('hypotheses:windows-all-year+bridge-sun+air-between-storeys')
+    expect(bbioProfileOf(report)).toBe('closest')
+    expect(report.bbio.detail.comparison.rules.map(({ id }) => id)).toEqual(['WINDOWS_ALL_YEAR', 'BRIDGE_HORIZONTAL_SUN', 'AIR_BETWEEN_STOREYS', 'ROOF_BY_SLOPE'])
   })
 })

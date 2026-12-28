@@ -172,6 +172,8 @@ export interface DefectHeights {
   high: number;
   /** z_t (m) */
   roof: number;
+  /** Our hypothesis of air between storeys leaves the air inlets of homes where p. 149 has them without it. Absent: as the leaks. */
+  inletsBelow3M?: true;
 }
 
 /** Static (non-hourly) aeraulic description of one group. */
@@ -420,6 +422,25 @@ export function distributeGroupDefectCoefficients(
 
 /** Our own hypothesis, for a comparison only: a home is treated like any other use in Eq. 138. */
 export type AirBetweenStoreys = 'OWN_HYPOTHESIS:AIR_BETWEEN_STOREYS';
+/** Our own hypothesis, for a comparison only: Table 23 is read at the slope of the roof, which the note under it rules out. */
+export type RoofBySlope = 'OWN_HYPOTHESIS:ROOF_BY_SLOPE';
+/** Table 23, « Normal », roof columns 60°–80° and 30°–60° from the vertical. They are the same in both height rows. */
+const ROOF_60_TO_80_DEG = -0.5, ROOF_30_TO_60_DEG = -0.2;
+
+/** The roof column of a crossed zone by the mean slope of all its roof surfaces, by area. Undefined for a flat one, or without a roof. */
+function roofCoefficientBySlope({ envelope }: Building, zone: Building['zones'][number]): number | undefined {
+  const own = new Set(zone.groups.map(({ id }) => id));
+  let area = 0, weighted = 0;
+  for (const surface of [...envelope.walls, ...envelope.windows, ...envelope.roofs]) {
+    if (!own.has(surface.groupId) || classifyLossSurface(surface.inclination, `Surface '${surface.id}'`) !== 'roof') continue;
+    const each = getRawValue(surface.area);
+    area += each;
+    weighted += each * surface.inclination;
+  }
+  const fromVertical = area > 0 ? 90 - weighted / area : 90;
+  if (fromVertical > 80) return undefined;
+  return fromVertical > 60 ? ROOF_60_TO_80_DEG : ROOF_30_TO_60_DEG;
+}
 
 /**
  * §5.6.3.1.4: « Si i_hebergement = 1 (usage d'habitation ou d'hébergement)
@@ -442,6 +463,10 @@ export function resolveVerticalPermeabilityIndicator(usage: UsageType, zoneHeigh
  * The common offset z + h_plancher (site reference and floor altitude) is
  * omitted: P_ib holds at the floor of the zone, so heights start there
  * (AMB-170). For a single group the offset would only move P_ib.
+ *
+ * Tables 28 and 29 of the same pages print the roof at h_zone, without the cap
+ * of the list. Our hypothesis for homes takes that reading. It only differs above 15 m.
+ * It moves the leaks alone: the air inlets keep the one height of p. 149.
  */
 export function resolveDefectHeights(usage: UsageType, zoneHeightM: number, hypothesis?: AirBetweenStoreys): DefectHeights {
   if (!Number.isFinite(zoneHeightM) || zoneHeightM <= 0) {
@@ -459,7 +484,7 @@ export function resolveDefectHeights(usage: UsageType, zoneHeightM: number, hypo
     deltaPermeaVerticale,
     low: DEFECT_LOW_HEIGHT_FRACTION * h,
     high: DEFECT_HIGH_HEIGHT_FRACTION * h,
-    roof: h,
+    ...(hypothesis !== undefined && deltaPermeaVerticale === 1 ? { roof: zoneHeightM, inletsBelow3M: true as const } : { roof: h }),
   };
 }
 
@@ -564,7 +589,8 @@ function requireGroupHeight(group: ThermalGroup): number {
 export function prepareInfiltrationGeometry(
   building: Building,
   declaration: InfiltrationScreeningDeclaration,
-  hypothesis?: AirBetweenStoreys
+  hypothesis?: AirBetweenStoreys,
+  roofRule?: RoofBySlope
 ): Map<string, GroupInfiltrationGeometry> {
   const screening = resolveRegulatoryInfiltrationScreening(declaration);
   const exposure = screening.exposure;
@@ -595,6 +621,7 @@ export function prepareInfiltrationGeometry(
     const zoneCoefficients = calculateZonePermeabilityCoefficients(
       groupSurfaces.map(({ surfaces }) => ({ surfaces, q4PaSurf }))
     );
+    const slopedRoof = roofRule === undefined ? undefined : roofCoefficientBySlope(building, zone);
     for (const { group, surfaces } of groupSurfaces) {
       const explicitGeometry = zone.infiltrationGeometry;
       if (explicitGeometry !== undefined) {
@@ -614,6 +641,10 @@ export function prepareInfiltrationGeometry(
         zoneSurfaces,
         surfaces
       );
+      const pressureCoefficients = explicitGeometry === undefined
+        ? resolveLowRisePressureCoefficients(exposure, zoneHeightM)
+        : resolveInfiltrationPressureCoefficients(exposure, winterTraversant, explicitGeometry.pressureHeightBand);
+      if (winterTraversant && slopedRoof !== undefined) pressureCoefficients.roof = slopedRoof;
       byGroup.set(group.id, {
         ...(screening.provenance === undefined ? {} : { screeningProvenance: screening.provenance }),
         groupId: group.id,
@@ -623,9 +654,7 @@ export function prepareInfiltrationGeometry(
         roofRatio,
         coefficients,
         heights: resolveDefectHeights(zone.usage, zoneHeightM, hypothesis),
-        pressureCoefficients: explicitGeometry === undefined
-          ? resolveLowRisePressureCoefficients(exposure, zoneHeightM)
-          : resolveInfiltrationPressureCoefficients(exposure, winterTraversant, explicitGeometry.pressureHeightBand),
+        pressureCoefficients,
       });
     }
   }

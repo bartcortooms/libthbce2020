@@ -88,7 +88,7 @@ import { ModuleIntegrator } from './module-integrator.js';
 import { calculateEq361SurfaceLossFactor } from './annual-simulation.js';
 import { prepareResidentialDhHourlyControls } from './dh-hourly-controls.js';
 import { ceilingFanEligibleInMode, prepareDhCoolingContext, type DhInstalledCoolingService } from './dh-cooling-context.js';
-import { ALL_HYPOTHESES, usesDhRule, type DhComparisonProfile } from './dh-comparison.js';
+import { isForOneHouse, takesAirOfUnit, usesDhRule, type DhComparisonProfile } from './dh-comparison.js';
 import {
   type Length, type Celsius, type Kelvin, type Watts, celsius, kelvin, celsiusToKelvin, kelvinToCelsius, metersPerSecond, watts, wattsPerKelvin, wattHours,
 } from '../utils/units.js';
@@ -937,15 +937,14 @@ function* residentialDhYear<S extends DhExtractionStartupState, V extends { pres
   const group = actualZone.groups[0];
   // AMB-180: the equipment of a home serves one house or one flat. Stoves stay with houses.
   const oneHome = isOneHome(actualZone);
-  // Only the profile with every hypothesis varies mechanical masses and CET tank ambient.
-  const allHypotheses = comfortProfile === ALL_HYPOTHESES;
+  const airOfUnit = takesAirOfUnit(comfortProfile);
   const fansAtSetpoint = usesDhRule(comfortProfile, 'FANS_AT_SETPOINT');
-  if (allHypotheses) {
+  if (isForOneHouse(comfortProfile)) {
     if (actualZone.usage !== UsageType.SINGLE_FAMILY_HOUSE || system.usage !== 'INDIVIDUAL_HOUSE') {
-      throw new Error('The comfortProfile with every hypothesis requires an individual house. Collective housing is unsupported.');
+      throw new Error('A comfortProfile with vent-air or tank-room requires an individual house. Collective housing is unsupported.');
     }
     if (system.kind !== 'FIXED_RESIDENTIAL_SINGLE_FLOW_EXTRACTION' && system.kind !== 'FIXED_RESIDENTIAL_DOUBLE_FLOW') {
-      throw new Error('The comfortProfile with every hypothesis requires fixed single-flow extraction or double flow. Assessed hygro is unsupported.');
+      throw new Error('A comfortProfile with vent-air requires fixed single-flow extraction or double flow. Assessed hygro is unsupported.');
     }
   }
   // AMB-106: fans in several rooms are admitted wherever a single fan is.
@@ -1188,7 +1187,7 @@ function* residentialDhYear<S extends DhExtractionStartupState, V extends { pres
   const extractedAirOf = prepareExtractedAirOf(cetTank ? input.thermodynamicWaterHeater : undefined, input.system as DhInstalledVentilation);
   const cetAssembly = cetTank ? prepareWaterHeatersHour(
     input.thermodynamicWaterHeater, 'TH_D', { group, usage: actualZone.usage },
-    allHypotheses ? 'OWN_HYPOTHESIS:TANK_ROOM_20C' : undefined
+    { room20C: usesDhRule(comfortProfile, 'TANK_ROOM_20C') }
   ) : undefined;
   if (manualLogPrepared !== undefined && directTank) {
     if (!sameHeatingOnlyEmitterDeclaration(input.directJouleTank.emitter, manualLogInput!.ecsEmitter) ||
@@ -1319,7 +1318,8 @@ function* residentialDhYear<S extends DhExtractionStartupState, V extends { pres
     runningMeanC: runningMeanByDay(weather.data.map<number>(row => row.temperature), 0) });
   const integrator = new ModuleIntegrator(building, weather, undefined, CalculationMode.TH_D, comfortProfile, undefined, adultsOfZonePerM2);
   const geometry = prepareInfiltrationGeometry(building, input.windExposure,
-    usesDhRule(comfortProfile, 'AIR_BETWEEN_STOREYS') ? 'OWN_HYPOTHESIS:AIR_BETWEEN_STOREYS' : undefined).get(group.id);
+    usesDhRule(comfortProfile, 'AIR_BETWEEN_STOREYS') ? 'OWN_HYPOTHESIS:AIR_BETWEEN_STOREYS' : undefined,
+    usesDhRule(comfortProfile, 'ROOF_BY_SLOPE') ? 'OWN_HYPOTHESIS:ROOF_BY_SLOPE' : undefined).get(group.id);
   if (!geometry) throw new Error('Annual DH requires its own group infiltration geometry.');
   let airInlets: ZoneAirflowInput['airInlets'];
   if (input.airInlets === 'NONE') airInlets = 'none';
@@ -1401,7 +1401,7 @@ function* residentialDhYear<S extends DhExtractionStartupState, V extends { pres
       heatingAuthorized: forcing.heatingAuthorized }, previous);
     // Keep the actual volumes, thermal state and water history in every pressure solve,
     // including the stationary first-hour trials.
-    const comparisonMassFlows = allHypotheses
+    const comparisonMassFlows = airOfUnit
       ? ventilationDriver.comparisonMassFlows('OWN_HYPOTHESIS:VENT_AIR', ventilation, previousAir) : undefined;
     const zoneAir: ZoneAirflowInput = { solvePurpose: 'INSTALLED_C_D', zoneId: zone.id, hour, hall: 'fictitious', airInlets,
       siteAltitude: input.siteAltitude, floorAboveGround: input.floorAboveGround, externalAir,
@@ -1768,7 +1768,7 @@ function* residentialDhYear<S extends DhExtractionStartupState, V extends { pres
   // endpoint. Reconstruct endpoint0 from the accepted physical nodes; only
   // its active drift comes from the frozen first-hour emission evaluation.
   // Neither a new physical seed nor a stationary day-maximum is introduced.
-  const operativeHistory = hasManualShutters ? new DhOperativeDayMaximum({ groupId: group.id }) : undefined;
+  const operativeHistory = hasManualShutters ? new DhOperativeDayMaximum({ groupId: group.id, endsAt21Utc: usesDhRule(comfortProfile, 'SHUTTER_DAY_ENDS_AT_21_UTC') }) : undefined;
   const initialOperative = needsOperativePredecessor ? (() => {
     const network = new RCNetwork3Node(inertia.area, resolvedInertia.dailyCapacityPerArea);
     const airC = kelvinToCelsius(state.air);
