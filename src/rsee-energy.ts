@@ -397,7 +397,7 @@ function pumpOfBuilding(reading: Reading, names: Names, shared: SharedPump, hotW
 /** Whether both zones share something that is not read: another plant than the one of the building, or heaters beside a plant for each home. */
 function sharesUnread(shared: SharedPlant | undefined, sharing: Sharing | undefined, installed: Installed | undefined) {
   const own = (shared?.boiler ?? shared?.pump)?.generation
-  if (!sharing || (own && sharingBy(own, sharing))) return false
+  if (!sharing || installed?.sharesRead || (own && sharingBy(own, sharing))) return false
   return sharing.more || sharing.plant !== undefined || (!shared && sharing.generations.size > 0 && installed !== undefined && installed.equipment.heating !== 'DIRECT_JOULE')
 }
 

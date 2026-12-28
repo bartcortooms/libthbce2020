@@ -2,6 +2,12 @@
 
 Each version says what it changes in **calculated results** and in **declarations and the interface**. [Releases](docs/releases.md) explains when the version changes. The newest version comes first, and a version is released when its [tag](https://github.com/bartcortooms/libthbce2020/tags) exists.
 
+## 0.14.0
+
+### Calculated results
+
+- **More flats with air conditioning** get their Cep from a study file. The indoor units of a flat may hang on several reversible air-to-air machines, and one machine may serve two groups of a zone. The cold coils of units with ducts may follow the need, and then dry the air much less. The rooms without a unit may have electric heaters of two sorts. A default variation in time of the cooling is read, and so is a default auxiliary power beside a written share. Such files were refused before. No other result changes. A declaration has the new fields `share`, `homes` and `otherGenerations` for a reversible machine, `modulatedCoils` for its fans, and `heaters.outOfReach` with `outOfReachM2`. (AMB-270 to AMB-273)
+
 ## 0.13.0
 
 ### Calculated results

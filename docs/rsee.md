@@ -288,7 +288,7 @@ The blockers are: a building in two zones (`TWO_ZONES`), several groups in one z
 - gas condensing boilers outside the heated volume that heat the radiators of a whole building and a tank for its hot water (AMB-223);
 - heat pumps on outdoor air that heat the radiators of a whole building and a tank for its hot water: alone, with electric backups, or with gas condensing boilers behind them (AMB-228);
 - electric heaters, with heat pump water heaters on outdoor or [extracted air](extract-water.md) (AMB-184);
-- a reversible air-to-air machine for heating and cooling, with units in every room or electric heaters in the bathrooms, and the same kinds of water heater (AMB-186). In flats the machines may serve the whole building (AMB-261), and the units may have ducts and fans of their own (AMB-262);
+- a reversible air-to-air machine for heating and cooling, with units in every room or electric heaters in the bathrooms, and the same kinds of water heater (AMB-186). In flats the machines may serve the whole building (AMB-261), and the units may have ducts and fans of their own (AMB-262), with coils that follow the need (AMB-270). The units of a flat may hang on several machines, and one machine may serve two groups of a zone (AMB-271);
 - a wood stove with a thermostat in one house, with electric heaters in the other rooms and the bathrooms, and a heat pump water heater (AMB-201).
 
 Its `declaration` gives DH, final energy, Cep and Cep,nr. As above, a house with a blocker has no `declaration`, and so no Cep. Nothing is represented by another system.

@@ -228,16 +228,43 @@ export interface IndoorUnitFans {
   readonly middleSpeedW: number;
   readonly lowSpeedW: number;
   readonly veryLowSpeedW?: number;
+  /** AMB-270: units whose coil follows the need for cold (Id_Regul_Batt 0). Without this every coil stays at 9 °C (Id_Regul_Batt 1). */
+  readonly modulatedCoils?: readonly ModulatedCoil[];
+}
+/** AMB-270: the coil of one emitter, with the room air that its fan moves at each speed, m³/h. */
+export interface ModulatedCoil {
+  /** The part of this emitter in the cold of the group. All parts add up to one. */
+  readonly share: number;
+  readonly highSpeedM3PerHour: number;
+  readonly middleSpeedM3PerHour: number;
+  readonly lowSpeedM3PerHour: number;
+}
+/** AMB-271: which part of the group one generation serves, and whom else. */
+export interface PartOfGeneration {
+  /** The part of the heat and of the cold of all indoor units of the group. Without it, all. */
+  readonly share?: { readonly heating: number; readonly cooling: number };
+  /**
+   * The homes of all groups that this generation serves, when it also serves other groups of the zone. The power of its machines is then
+   * divided by this number, and the study is calculated with those of the other groups.
+   */
+  readonly homes?: number;
+}
+/** AMB-271: another generation behind indoor units of the same group, with machines of its own. */
+export interface OtherReversibleGeneration extends OtherReversibleMachine, PartOfGeneration {
+  readonly generationId: string;
+  readonly others?: readonly OtherReversibleMachine[];
 }
 /** AMB-261: another machine of the same generation, which differs from the first in size or performance. */
 export type OtherReversibleMachine = Pick<AirToAirReversibleGenerator, 'generatorId' | 'identicalMachines' | 'idleRatio' | 'heating' | 'cooling'>;
 
 /** ✅ Tableau 146 « 2 : Machine réversible air extérieur / air recyclé » (A 27176–27183). */
-export interface AirToAirReversibleGenerator extends AirToAirUnitIdentity {
+export interface AirToAirReversibleGenerator extends AirToAirUnitIdentity, PartOfGeneration {
   /** Only with ducted indoor units, and then always. */
   readonly indoorFans?: IndoorUnitFans;
   /** AMB-261: machines that share each demand with this one, in proportion to their nominal power (« sans priorité »). */
   readonly others?: readonly OtherReversibleMachine[];
+  /** AMB-271: the generations of the other indoor units, when the units of the group do not all hang on one. */
+  readonly otherGenerations?: readonly OtherReversibleGeneration[];
   readonly kind: 'AIR_OUTDOOR_RECYCLED_AIR_REVERSIBLE';
   readonly service: 'HEATING_AND_COOLING';
   readonly category: 'REVERSIBLE';
@@ -309,6 +336,7 @@ const identityKeys = ['kind', 'generatorId', 'generationId', 'groupId', 'service
   'indoorUnits', 'outdoorUnit', 'identicalMachines', 'idleRatio'] as const;
 const coolingOnlyKeys = [...identityKeys, 'nominalCoolingPowerW', 'compressor', 'limits'] as const;
 const reversibleKeys = [...identityKeys, 'heating', 'cooling'] as const;
+const generationKeys = ['share', 'homes'] as const;
 const otherMachineKeys = ['generatorId', 'identicalMachines', 'idleRatio', 'heating', 'cooling'] as const;
 const heatingModeKeys = ['compressor', 'limits'] as const;
 const coolingModeKeys = ['nominalCoolingPowerW', 'compressor', 'limits'] as const;
@@ -426,7 +454,7 @@ function indoorFanIssue({ indoorFans: fans, indoorUnits }: Record<string, unknow
   if (fans === undefined) return undefined;
   if (indoorUnits !== 'DUCTED') return refuse('.indoorUnits', 'INVALID_DECLARATION', 'indoorFans belong to DUCTED indoor units. The fans of other units are inside the power of the machine.');
   if (!isRecord(fans)) return missingObject('.indoorFans', fans);
-  const stray = Object.keys(fans).find(key => !['control', 'highSpeedW', 'middleSpeedW', 'lowSpeedW', 'veryLowSpeedW'].includes(key));
+  const stray = Object.keys(fans).find(key => !['control', 'highSpeedW', 'middleSpeedW', 'lowSpeedW', 'veryLowSpeedW', 'modulatedCoils'].includes(key));
   if (stray !== undefined) return refuse(`.indoorFans.${stray}`, 'INVALID_DECLARATION', 'undeclared key; nothing installed is ignored.');
   if (fans.control !== 'STOPS_WITHOUT_NEED' && fans.control !== 'NEVER_STOPS') {
     return refuse('.indoorFans.control', fans.control === undefined ? 'MISSING_INPUT' : 'INVALID_DECLARATION', 'Declare STOPS_WITHOUT_NEED (Gest_VCV 3) or NEVER_STOPS (Gest_VCV 2).');
@@ -441,11 +469,70 @@ function indoorFanIssue({ indoorFans: fans, indoorUnits }: Record<string, unknow
       return refuse(`.indoorFans.${key}`, power === undefined ? 'MISSING_INPUT' : 'INVALID_DECLARATION', 'Declare the electric power of the fans at this speed, in W.');
     }
   }
-  return undefined;
+  return modulatedCoilIssue(fans.modulatedCoils);
 }
 
+const coilKeys = ['share', 'highSpeedM3PerHour', 'middleSpeedM3PerHour', 'lowSpeedM3PerHour'] as const;
+/** What the last digits of a sum may miss. */
+const SHARES_TOLERANCE = 1e-6;
+const addUp = (shares: readonly unknown[]) => shares.every(share => typeof share === 'number' && share >= 0) &&
+  Math.abs((shares as readonly number[]).reduce((sum, share) => sum + share, 0) - 1) <= SHARES_TOLERANCE;
+/** AMB-270. */
+function modulatedCoilIssue(coils: unknown): Refusal | undefined {
+  if (coils === undefined) return undefined;
+  const path = '.indoorFans.modulatedCoils';
+  if (!Array.isArray(coils) || coils.length === 0) return refuse(path, 'INVALID_DECLARATION', 'Declare the coil of each emitter, or leave this out for coils at 9 °C.');
+  for (const [index, coil] of coils.entries()) {
+    const at = `${path}[${index}]`;
+    if (!isRecord(coil)) return missingObject(at, coil);
+    const stray = Object.keys(coil).find(key => !(coilKeys as readonly string[]).includes(key));
+    if (stray !== undefined) return refuse(`${at}.${stray}`, 'INVALID_DECLARATION', 'undeclared key; nothing installed is ignored.');
+    const wrong = coilKeys.find(key => !(typeof coil[key] === 'number' && Number.isFinite(coil[key]) && coil[key] > 0));
+    if (wrong !== undefined) return refuse(`${at}.${wrong}`, coil[wrong] === undefined ? 'MISSING_INPUT' : 'INVALID_DECLARATION', 'Declare the part of the cold and the air that the fan moves at each speed, above 0.');
+  }
+  return addUp(coils.map(coil => (coil as ModulatedCoil).share)) ? undefined : refuse(path, 'INVALID_DECLARATION', 'The parts of all coils in the cold of the group add up to 1.');
+}
+
+/** AMB-271: the part of one generation in the group, and the homes that it serves. */
+function partOfGenerationIssue(path: string, { share, homes }: Record<string, unknown>): Refusal | undefined {
+  if (share !== undefined && (!isRecord(share) || Object.keys(share).some(key => key !== 'heating' && key !== 'cooling'))) return refuse(`${path}.share`, 'INVALID_DECLARATION', 'Declare the part of the heat and of the cold.');
+  return homes === undefined || (Number.isSafeInteger(homes) && (homes as number) > 1) ? undefined
+    : refuse(`${path}.homes`, 'INVALID_DECLARATION', 'Declare the whole number of homes in all groups that this generation serves, or leave it out when it serves this group alone.');
+}
+
+/** AMB-271: every other generation passes the admission of the first, at its own path, and all parts add up. */
+function otherGenerationIssues(product: AirToAirReversibleGenerator): readonly Refusal[] {
+  const own = partOfGenerationIssue('', product as unknown as Record<string, unknown>);
+  if (own !== undefined) return [own];
+  const { otherGenerations: more } = product;
+  if (more !== undefined && (!Array.isArray(more) || more.length === 0)) return [refuse('.otherGenerations', 'INVALID_DECLARATION', 'Declare at least one other generation, or leave this out.')];
+  const seen = { generationId: new Set<unknown>([product.generationId]), generatorId: new Set<unknown>([product.generatorId, ...(product.others ?? []).map(other => other?.generatorId)]) };
+  const issues = (more ?? []).flatMap((other: unknown, index) => {
+    const path = `.otherGenerations[${index}]`;
+    if (!isRecord(other)) return [missingObject(path, other)];
+    const allowed: readonly string[] = [...otherMachineKeys, ...generationKeys, 'generationId', 'others'];
+    const stray = Object.keys(other).filter(key => !allowed.includes(key));
+    if (stray.length > 0) return stray.map(key => refuse(`${path}.${key}`, 'INVALID_DECLARATION', 'undeclared key; the first generation declares what all of them share.'));
+    for (const key of ['generationId', 'generatorId'] as const) {
+      if (seen[key].has(other[key])) return [refuse(`${path}.${key}`, 'INVALID_DECLARATION', `Each generation requires its own ${key}.`)];
+      seen[key].add(other[key]);
+    }
+    const part = partOfGenerationIssue(path, other);
+    return part ? [part] : assessAirToAirCoolingDeclaration(otherGeneration(product, other as unknown as OtherReversibleGeneration))
+      .map(issue => refuse(path + issue.inputPath, issue.kind, issue.message));
+  });
+  if (issues.length > 0) return issues;
+  const all = [product, ...(more ?? [])];
+  return (['heating', 'cooling'] as const).every(use => addUp(all.map(({ share }) => share === undefined ? 1 : share[use]))) ? []
+    : [refuse('.share', 'INVALID_DECLARATION', 'The parts of all generations in the heat, and in the cold, add up to 1.')];
+}
+
+/** AMB-271: another generation as a whole declaration, with what it shares with the first. */
+export const otherGeneration = ({ others: _others, indoorFans: _fans, otherGenerations: _more, share: _share, homes: _homes, ...first }: AirToAirReversibleGenerator,
+  { share: _own, homes: _served, ...other }: OtherReversibleGeneration): AirToAirReversibleGenerator => ({ ...first, indoorUnits: 'NON_DUCTED', ...other });
+
 /** AMB-261: another machine as a whole declaration, with what it shares with the first. */
-export const otherMachine = ({ others: _others, indoorFans: _fans, ...first }: AirToAirReversibleGenerator, other: OtherReversibleMachine): AirToAirReversibleGenerator =>
+export const otherMachine = ({ others: _others, indoorFans: _fans, otherGenerations: _more, share: _share, homes: _homes, ...first }: AirToAirReversibleGenerator, other: OtherReversibleMachine): AirToAirReversibleGenerator =>
   ({ ...first, indoorUnits: 'NON_DUCTED', ...other });
 
 /** AMB-261: every other machine passes the admission of the first, at its own path. */
@@ -493,7 +580,7 @@ function structuralIssues(value: unknown): readonly Refusal[] {
   const reversible = product.kind === 'AIR_OUTDOOR_RECYCLED_AIR_REVERSIBLE';
   const collected: Issues[] = [];
   if (reversible) {
-    const allowed = new Set<string>([...reversibleKeys, 'indoorFans', 'others']);
+    const allowed = new Set<string>([...reversibleKeys, ...generationKeys, 'indoorFans', 'others', 'otherGenerations']);
     collected.push({ stray: Object.keys(product).filter(key => !allowed.has(key)).map(key => refuse(`.${key}`,
       'INVALID_DECLARATION', 'undeclared key; a reversible machine declares its modes under heating and cooling.')),
     other: reversibleKeys.filter(key => product[key] === undefined)
@@ -564,7 +651,9 @@ export function assessAirToAirCoolingDeclaration(value: unknown): readonly AirTo
   if (structural.length > 0) return structural;
   try {
     prepareAdmitted(value as AirToAirCoolingDeclaration);
-    return 'others' in (value as object) ? otherMachineIssues(value as AirToAirReversibleGenerator) : [];
+    if ((value as AirToAirCoolingDeclaration).kind !== 'AIR_OUTDOOR_RECYCLED_AIR_REVERSIBLE') return [];
+    const machines = otherMachineIssues(value as AirToAirReversibleGenerator);
+    return machines.length > 0 ? machines : otherGenerationIssues(value as AirToAirReversibleGenerator);
   } catch (error) {
     return [valueRefusal(error)];
   }

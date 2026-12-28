@@ -58,7 +58,9 @@ export interface AirUnitsWithBathroomHeatersEmitterInput {
   /** Useful area that each indoor unit heats alone, up to the first door, m². */
   readonly servedAreasM2: readonly number[];
   readonly bathroomsM2: number;
-  readonly heaters: { readonly bathrooms: AirUnitHeater };
+  /** AMB-272: other rooms without a unit, whose electric heater is of another sort than that of the bathrooms. */
+  readonly outOfReachM2?: number;
+  readonly heaters: { readonly bathrooms: AirUnitHeater; readonly outOfReach?: AirUnitHeater };
 }
 export type AirUnitsAndHeatersEmitterInput = AirUnitWithHeatersEmitterInput | AirUnitsWithBathroomHeatersEmitterInput;
 /** What the heating slot of a non-ducted air/air heat pump may emit through. */
@@ -196,20 +198,33 @@ export function resolveAirUnitWithHeaters(input: AirUnitsAndHeatersEmitterInput)
     temporalVariation: kelvinDifference(weigh(emitter => emitter.temporalVariation)), presenceCorrection: kelvinDifference(0), backLossFraction: 0 } };
 }
 
+/** The rooms of a group that no unit serves. */
+export const areaWithoutUnits = ({ bathroomsM2, outOfReachM2 = 0 }: AirUnitsWithBathroomHeatersEmitterInput): number => bathroomsM2 + outOfReachM2;
+
+function requireOwnGenerators(input: AirUnitsAndHeatersEmitterInput): void {
+  const heaters = airUnitHeaters(input);
+  for (const key of ['generatorId', 'generationId'] as const) {
+    if (new Set(heaters.map(([, heater]) => heater.generator[key])).size !== heaters.length) throw new Error(`Each electric heater requires its own ${key}.`);
+  }
+}
+
 /**
  * AMB-114. @source ✅ Annexe III §8.2.3, pages 531 and 532: a unit gives all the heat of the room where it stands, and the bathrooms
  * have a heater of their own. Each has a Rat_t of one, so its share is its area over that of the group. Without a part B
  * nothing depends on the climate zone or on the power of the units.
  */
 function sharesOfUnitsAlone(input: AirUnitsWithBathroomHeatersEmitterInput): AirUnitShares {
-  requireKeys(input, ['kind', 'groupId', 'unit', 'servedAreasM2', 'bathroomsM2', 'heaters'], 'air units with electric heaters in the bathrooms');
+  const { outOfReachM2: others } = input, more = others === undefined ? [] : ['outOfReachM2'];
+  requireKeys(input, ['kind', 'groupId', 'unit', 'servedAreasM2', 'bathroomsM2', ...more, 'heaters'], 'air units with electric heaters in the bathrooms');
   requireKeys(input.unit, ['spatialClass', 'ceilingBand', 'temporalControl'], 'air unit');
-  requireKeys(input.heaters, ['bathrooms'], 'heaters beside units in every main room');
+  requireKeys(input.heaters, ['bathrooms', ...(others === undefined ? [] : ['outOfReach'])], 'heaters beside units in every main room');
   if (!named(input.groupId)) throw new Error('Air units with electric heaters require their group.');
   if (!Number.isFinite(input.bathroomsM2) || input.bathroomsM2 <= 0) throw new Error('bathroomsM2: declare the positive area of the bathrooms, m².');
-  const units = input.servedAreasM2.reduce((sum, area) => sum + area, 0), area = units + input.bathroomsM2;
+  if (others !== undefined && !(Number.isFinite(others) && others > 0)) throw new Error('outOfReachM2: declare the positive area of the other rooms without a unit, m², or leave it out.');
+  const units = input.servedAreasM2.reduce((sum, area) => sum + area, 0), area = units + areaWithoutUnits(input);
   requireNonDuctedAirServedAreas(input.servedAreasM2, 'HEATING', units, 'Air units');
-  return { reachesPartB: false, unit: units / area, partB: 0, bathrooms: input.bathroomsM2 / area, outOfReach: 0 };
+  requireOwnGenerators(input);
+  return { reachesPartB: false, unit: units / area, partB: 0, bathrooms: input.bathroomsM2 / area, outOfReach: (others ?? 0) / area };
 }
 
 function sharesOfOneUnit(input: AirUnitWithHeatersEmitterInput): AirUnitShares {
@@ -223,10 +238,7 @@ function sharesOfOneUnit(input: AirUnitWithHeatersEmitterInput): AirUnitShares {
       throw new Error(area > 0 ? `The rooms of ${part} require their electric heater.` : `An electric heater of ${part} has no room to heat.`);
     }
   }
-  const heaters = airUnitHeaters(input);
-  for (const key of ['generatorId', 'generationId'] as const) {
-    if (new Set(heaters.map(([, heater]) => heater.generator[key])).size !== heaters.length) throw new Error(`Each electric heater requires its own ${key}.`);
-  }
+  requireOwnGenerators(input);
   return shares;
 }
 
@@ -257,7 +269,7 @@ export interface AirUnitGroup { readonly id: string; readonly area: number; read
 function requireUnitsAlone(emitter: AirUnitsWithBathroomHeatersEmitterInput, group: AirUnitGroup): void {
   resolveAirUnitWithHeaters(emitter);
   if (emitter.groupId !== group.id) throw new Error('The air units with electric heaters must name their actual group.');
-  requireNonDuctedAirServedAreas(emitter.servedAreasM2, 'HEATING', group.area - emitter.bathroomsM2, 'Air units, without the bathrooms:');
+  requireNonDuctedAirServedAreas(emitter.servedAreasM2, 'HEATING', group.area - areaWithoutUnits(emitter), 'Air units, without the bathrooms:');
 }
 /** The declaration against the group and the machine that carry it. */
 export function requireAirUnitWithHeaters(emitter: AirUnitsAndHeatersEmitterInput, generator: AirToAirHeatPumpGenerator | AirToAirReversibleGenerator,
