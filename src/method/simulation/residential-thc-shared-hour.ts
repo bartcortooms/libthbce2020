@@ -15,7 +15,7 @@ import { blowsAirIn, calculateBlowingHour, isInstalledVentilation, requirePrevio
 import { createInternalAirState, createWeatherExternalAirState } from '../core/ventilation/air-state.js';
 import { prepareInfiltrationGeometry, type InfiltrationScreeningDeclaration } from '../core/ventilation/infiltration-calculator.js';
 import type { ZoneAirflowInput } from '../core/ventilation/zone-airflow.js';
-import { exchangeWithGroups, type AirBalanceRequest, type AirOfHour } from './shared-zone-dh.js';
+import { airOfHour, exchangeWithGroups } from './shared-zone-dh.js';
 import { validateExteriorAirInlets, type ExteriorAirInletsDeclaration } from '../core/ventilation/exterior-inlet.js';
 import { prepareThCBayOpenings, type DhBayOpeningsDeclaration } from '../core/ventilation/dh-bay-opening.js';
 import type { DhBayOpeningState } from '../core/ventilation/dh-bay-opening-control.js';
@@ -41,7 +41,7 @@ import { type Length, type Celsius, type Kelvin, type KilogramsPerKilogram,
   celsius, celsiusToKelvin, kelvinToCelsius, metersPerSecond, watts, wattsPerKelvin, wattHours } from '../utils/units.js';
 import { ModuleIntegrator } from './module-integrator.js';
 import { calculateEq361SurfaceLossFactor } from './annual-simulation.js';
-import { besideInHour } from '../core/thermal-model/zones-on-one-plant.js';
+import { askTogether } from '../core/thermal-model/zones-on-one-plant.js';
 import type { BesideInYear } from './energy-hour.js';
 import { zoneOnPlantHour } from './shared-gas-radiator-heating.js';
 import { ResidentialThCSeason, residentialThCScenario, calculateThCHeatingRelaunch,
@@ -483,10 +483,10 @@ export function prepareResidentialSharedThCSequence(input: ResidentialSharedThCC
           heatingAuthorized: effectiveHeating.authorized })
         : calculateDhSingleFlowExtractionHour(input.system, { hour, groupId: group.id,
           previousGroup: { endHour: state.endHour, air: previousAir } });
-      const balance: AirOfHour = yield { comparisonMassFlows: undefined, zone: { solvePurpose: 'INSTALLED_C_D', zoneId: zone.id, hour, hall: 'fictitious', airInlets,
+      const balance = yield* airOfHour({ comparisonMassFlows: undefined, zone: { solvePurpose: 'INSTALLED_C_D', zoneId: zone.id, hour, hall: 'fictitious', airInlets,
         siteAltitude: input.siteAltitude, floorAboveGround: input.floorAboveGround, externalAir,
         windSpeed: metersPerSecond(CVENT_LOCAL_WIND_CORRECTION * climate.windSpeed),
-        groups: [{ geometry, previous: { groupId: group.id, endHour: state.endHour, air: previousAir }, mechanical: ventilation.pressureMechanical }] } } satisfies AirBalanceRequest;
+        groups: [{ geometry, previous: { groupId: group.id, endHour: state.endHour, air: previousAir }, mechanical: ventilation.pressureMechanical }] } });
       const { pressure, fromGroups } = balance;
       const flow = pressure.groups[0];
       // §5.6 Eqs156–157 pressure-group moist mass, never DF network dry-density diagnostics.
@@ -518,8 +518,7 @@ export function prepareResidentialSharedThCSequence(input: ResidentialSharedThCC
         φs: watts(solar.diffuseShortwave + routed.surfaceRadiativePower),
         φmq: watts(solar.diffuseLongwave + routed.massRadiativePower),
         φsl: watts(solar.fs2 + solar.ftvc), φsh: solar.envelopeRadiation };
-      const beside = besideInHour(plant, hour, state.connected.storage.othersCarry);
-      const connected = prepared.evaluate({ endHour: hour, beside, previous: state.connected, coldWaterBasis: 'SITE_CORRECTED',
+      const asking = { endHour: hour, previous: state.connected, coldWaterBasis: 'SITE_CORRECTED',
         coldWater: { endHour: hour, temperature: coldWaterTemperature }, outdoorAirC: climate.temperature,
         ecsServiceAuthorized: true, ambientDispatch: { kind: 'TH_C', generationHeatingSeason: effectiveHeating.authorized },
         coolingSetpoint: celsiusToKelvin(control.cooling),
@@ -532,9 +531,11 @@ export function prepareResidentialSharedThCSequence(input: ResidentialSharedThCC
           ...(cooledOpening === undefined ? {} : { cooling: cooledOpening.thermal }) },
         emitter: input.emitter, hydraulic, generationControl: input.generationControl,
         radiativeRecoveryRouting: { glazingAreaM2: solar.glazingArea, eq361SurfaceLossFactor: routing.eq361SurfaceLossFactor },
-        outdoorAirC: climate.temperature, unheatedBufferFactor: input.unheatedBufferFactor, relaunch: relaunch.active } });
-      if (plant !== undefined) plant.own[hour - 1] = zoneOnPlantHour({ network: connected.heatingDemand.network, designMeanC: input.generationControl.distributionMaximumC,
-        heatingAuthorized: effectiveHeating.authorized, drawnWh: connected.demand.energyDemand, water: connected.secondary }, plant.homes);
+        outdoorAirC: climate.temperature, unheatedBufferFactor: input.unheatedBufferFactor, relaunch: relaunch.active } } as const;
+      const together = plant === undefined ? undefined : yield* askTogether<ReturnType<typeof prepared.ask>>(plant, state.connected.storage.othersCarry,
+        (beside, before) => prepared.ask({ ...asking, beside }, before), ({ demand, water }) => ({ airK: demand.heating.finalState.air, asked: zoneOnPlantHour({ network: demand.network,
+          designMeanC: input.generationControl.distributionMaximumC, heatingAuthorized: effectiveHeating.authorized, drawnWh: water.demand.energyDemand, water: water.secondary }, plant.homes) }));
+      const connected = prepared.evaluate({ ...asking, beside: together?.beside }, together?.asked.demand.heating);
       const moisture = calculateDhMoistureHour({ groupId: group.id, endHour: hour,
         previous: { groupId: group.id, endHour: state.endHour, humidity: state.humidity }, volume: group.volume,
         previousAirDensity: previousAir.density,

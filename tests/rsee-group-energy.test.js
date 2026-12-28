@@ -67,7 +67,7 @@ describe('one plant for the groups of a study file', () => {
   })
 
   it.each([['heat pumps', sharedPump], ['gas boilers', sharedGas]])('gives equal flats on %s the Cep of all in one group', async (_, plant) => {
-    const [both, whole] = [await run(only(onFirstPlant(together(plant(2), plant(3)))), { settle: 'HOURS' }), await alone(plant(5))]
+    const [both, whole] = [await run(only(onFirstPlant(together(plant(2), plant(3))))), await alone(plant(5))]
     for (const { value } of [both.cep, ...both.groups.map(({ cep }) => cep)]) near(value, whole.cep.value, 'Cep')
     for (const { dh } of both.groups) near(dh.value, whole.dh.value, 'DH')
   }, 240000)

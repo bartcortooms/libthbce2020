@@ -81,6 +81,8 @@ export interface ResidentialSharedHpStorageHourInput {
     { readonly kind: 'TH_D_ISOLATED_SHARED_HP'; readonly effectiveHeatingAuthorized: boolean };
 }
 
+type WaterAsked = Pick<ResidentialSharedHpStorageHourInput, 'endHour' | 'previous' | 'coldWaterBasis' | 'coldWater' | 'outdoorAirC' | 'heatingDemand' | 'beside'>;
+
 function requiredIdentity(value: unknown, name: string): void {
   if (typeof value !== 'string' || !value.trim()) throw new Error(`Shared HP storage requires ${name}.`);
 }
@@ -171,11 +173,23 @@ export function prepareResidentialSharedHpStorageHour(system: ResidentialSharedH
   };
   /** The pipes in the home with its part of a loop, and the water that enters the tanks. */
   const withLoops = (pipes: ReturnType<typeof calculateDhStorageSecondaryDistributionHour>, drawnWh: number,
-    { beside, coldWater, outdoorAirC }: ResidentialSharedHpStorageHourInput): { readonly secondary: LoopedSecondaryHour; readonly enteringC: Celsius } => {
+    { beside, coldWater, outdoorAirC }: WaterAsked): { readonly secondary: LoopedSecondaryHour; readonly enteringC: Celsius } => {
     const coldC = celsius(coldWater.temperature);
     if (beside === undefined) return loop?.withLoop(pipes, drawnWh, coldC, outdoorAirC) ?? { secondary: pipes, enteringC: coldC };
     const ownWh = drawnWh + pipes.pipeLoss, looped: LoopedSecondaryHour = loop === undefined ? pipes : loop.ofZone(pipes, outdoorAirC, ownWh, beside);
     return { secondary: looped, enteringC: enteringWithBoth(ownWh, loopLossOf(looped), beside, { departureC: secondary.distributionTemperature, coldC }, refilledCold) };
+  };
+  /** What a home draws, with its pipes and its part of a loop. It does not depend on what the heat pump gives in this hour. */
+  const askWater = (input: WaterAsked) => {
+    const demand = emitter.evaluate({ groupId: storage.groupId, emitterId: emitter.emitterId,
+      endHour: input.endHour, coldWaterBasis: input.coldWaterBasis, coldWater: input.coldWater });
+    const drawOccurred = demand.energyDemand > 0;
+    const pipes = calculateDhStorageSecondaryDistributionHour(secondary, {
+      hour: input.endHour, groupId: storage.groupId, meanAirTemperature: input.heatingDemand.heating.meanTemperatures.air,
+      drawOccurred, previousDraw: { endHour: input.previous.endHour,
+        occurred: input.previous.tank.previousDrawOccurred },
+    });
+    return { demand, drawOccurred, ...withLoops(pipes, demand.energyDemand, input) };
   };
   const evaluate = (input: ResidentialSharedHpStorageHourInput) => {
     if (!input || !input.previous || !input.previous.tank ||
@@ -216,15 +230,7 @@ export function prepareResidentialSharedHpStorageHour(system: ResidentialSharedH
     if (typeof ownSeason !== 'boolean') throw new Error('Shared HP storage generation heating flag is required.');
     const ambient = storage.ambientFor({ heatingAuthorized: generationHeating,
       coolingAuthorized: false, outdoorAirC: input.outdoorAirC });
-    const demand = emitter.evaluate({ groupId: storage.groupId, emitterId: emitter.emitterId,
-      endHour: input.endHour, coldWaterBasis: input.coldWaterBasis, coldWater: input.coldWater });
-    const drawOccurred = demand.energyDemand > 0;
-    const pipes = calculateDhStorageSecondaryDistributionHour(secondary, {
-      hour: input.endHour, groupId: storage.groupId, meanAirTemperature: input.heatingDemand.heating.meanTemperatures.air,
-      drawOccurred, previousDraw: { endHour: input.previous.endHour,
-        occurred: input.previous.tank.previousDrawOccurred },
-    });
-    const { secondary: secondaryHour, enteringC } = withLoops(pipes, demand.energyDemand, input);
+    const { demand, drawOccurred, secondary: secondaryHour, enteringC } = askWater(input);
     const asked = askedOfHeatPump({ heatingFreshWh: input.heatingDemand.network.generationFreshRequest, heatingWh: input.heatingDemand.requestedHeatingIncludingCarry,
       hotWaterWh: demand.energyDemand + secondaryHour.pipeLoss }, homes, shared?.equal, beside);
     const home = shared === undefined || asked.parts === undefined ? undefined : shared.ofHome(asked.parts);
@@ -321,7 +327,7 @@ export function prepareResidentialSharedHpStorageHour(system: ResidentialSharedH
     tankId: storage.tankId, groupId: storage.groupId, generationId: storage.generationId,
     generatorId: storage.generatorId, storageStandingLoss: storage.standingLoss, chargeExchanger: storage.chargeExchanger,
     temperatureConvention: storage.temperatureConvention,
-    ...(backup === undefined ? {} : { heatingCascade: backup.heatingCascade }), initialCheckpoint, evaluate,
+    ...(backup === undefined ? {} : { heatingCascade: backup.heatingCascade }), initialCheckpoint, askWater, evaluate,
     coolsWithGround: cooling !== undefined,
     /** May the ground cool the floor in this hour, and how? Undefined where the house does not declare it. */
     offerCooling: ({ hydraulic, ...hour }: Omit<Parameters<typeof offerOfGround>[2], 'pipes'> & { readonly hydraulic: SharedHpGroupHydraulicCircuit }): GroundCoolingOffer | undefined =>

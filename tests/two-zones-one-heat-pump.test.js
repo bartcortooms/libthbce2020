@@ -35,7 +35,7 @@ describe('two zones on one heat pump', () => {
     pump.system.homes = homes
     delete pump.start.thc.connected.storage
     equip(pump)
-    const one = await simulate(compileDeclaration(whole, climate)), both = await run(zonesOf(equip), { settle: 'HOURS' })
+    const one = await simulate(compileDeclaration(whole, climate)), both = await run(zonesOf(equip))
     // As with a boiler: rounding at the windows (AMB-217).
     for (const zone of both.zones) for (const key of ['dh', 'cep', 'cepNr', 'finalEnergy']) near(zone[key].value, one[key].value, key, key === 'dh' ? 1e-7 : 1e-5)
     near(both.cep.value, one.cep.value, 'building', 1e-5)
@@ -60,7 +60,7 @@ describe('two zones on one heat pump', () => {
         if (total === 0) continue
         compared++
         for (const amount of [hour => hour.electricityWh[service], hour => service === 'ecs' ? hour.storage.baseChargeWh : hour.services.heating.suppliedWh]) {
-          near(each(pair, amount)[0], sum(pair, amount) * asked[0] / total, service, 1e-4)
+          near(each(pair, amount)[0], sum(pair, amount) * asked[0] / total, service)
         }
       }
       expect(compared).toBeGreaterThan(9000)
@@ -74,7 +74,7 @@ describe('two zones on one heat pump', () => {
         hotWaterLoop: { insideLossWh: sum(pair, hour => hour.hotWaterLoop.insideLossWh) / homes, outsideLossWh: sum(pair, hour => hour.hotWaterLoop.outsideLossWh) / homes } }))
       let both = 0
       for (const { i, hour: { pair, heatingAuthorized }, request, coilC, water } of tankByHand({ hours: mean, coldC: i => climate.hour('Th-BC', i).coldWaterC, tank, homes, tanks: 2, within: 0.01 })) {
-        near(sum(pair, hour => hour.storage.controllerRequestWh), 2 * request, `thermostat in hour ${i}`, 1e-4)
+        near(sum(pair, hour => hour.storage.controllerRequestWh), 2 * request, `thermostat in hour ${i}`)
         for (const hour of pair) hour.storage.zoneTemperaturesC.forEach((t, z) => near(t, water[z], `zone ${z + 1} of the tank in hour ${i}`, 1e-5))
         const { outdoorC } = pair[0], [first, second] = pair.map(({ airWater }) => airWater.operatingWaterC)
         near(first, second, 'water of the machines', 1e-6)
@@ -82,8 +82,8 @@ describe('two zones on one heat pump', () => {
         const whole = calculateSharedAirWaterHeatPumpHour(machine, { ...owner, endHour: i + 1, outdoorAirC: outdoorC, ecsOnly: !heatingAuthorized,
           ecs: { ...owner, service: 'ECS', storageAssemblyId: 'tanks', requestedEnergyIncludingCarry: 2 * request, downstreamWaterC: coilC + Math.min(request, power) / (6 * tank.volume), authorized: true },
           heating: { ...owner, service: 'HEATING', requestedEnergyIncludingCarry: sum(pair, hour => hour.services.heating.requestedWh), operatingWaterC: first, authorized: heatingAuthorized } })
-        near(sum(pair, hour => hour.electricityWh.ecs), whole.ecs.consumedEnergy, 'electricity for the water', 1e-4)
-        near(sum(pair, hour => hour.electricityWh.heating), whole.heating.consumedEnergy, 'electricity for the rooms', 1e-4)
+        near(sum(pair, hour => hour.electricityWh.ecs), whole.ecs.consumedEnergy, 'electricity for the water')
+        near(sum(pair, hour => hour.electricityWh.heating), whole.heating.consumedEnergy, 'electricity for the rooms')
         if (whole.ecs.suppliedEnergy > 0 && whole.heating.suppliedEnergy > 0) both++
       }
       expect(both).toBeGreaterThan(500)
@@ -92,7 +92,7 @@ describe('two zones on one heat pump', () => {
     it('share the loop by demand, and its pump by area', () => {
       for (const pair of hours) {
         // 0.2 · 60 · (50.5 − 20) = 366 W.
-        near(sum(pair, hour => hour.hotWaterLoop.insideLossWh), 366, 'loop', 1e-4)
+        near(sum(pair, hour => hour.hotWaterLoop.insideLossWh), 366, 'loop')
         each(pair, hour => hour.hotWaterLoop.pumpWh).forEach((pump, i) => near(pump, 40 * area[i], 'pump of the loop'))
       }
     })
@@ -108,7 +108,7 @@ describe('two zones on one heat pump', () => {
     let before = 0, short = 0
     zones[0].hours.energy.forEach((first, i) => {
       const sum = of => [first, zones[1].hours.energy[i]].reduce((total, hour, zone) => total + counts[zone] * of(hour.services.heating), 0)
-      near(sum(({ requestedWh }) => requestedWh), sum(({ freshWh }) => freshWh) + before, `hour ${i}`, 1e-5)
+      near(sum(({ requestedWh }) => requestedWh), sum(({ freshWh }) => freshWh) + before, `hour ${i}`)
       before = sum(({ remainingWh }) => remainingWh)
       if (before > 0) short++
     })
@@ -123,18 +123,27 @@ describe('two zones on one heat pump', () => {
     expect(seasons(isolated)[0]).not.toEqual(seasons(isolated)[1])
   }, 120000)
 
-  it('have the figures of settled hours without all of their years', async () => {
+  it('know in each hour what the other asks', async () => {
     // One small flat beside six large ones, with bare pipes among the rooms.
     const all = 7, change = pump => {
       equip(pump)
       pump.hydraulic.intergroup = { ...pipes, homes: all, heatedLengthM: 140, heatedLinearUWattsPerMK: 1.2 }
       pump.system.secondary.primaryNetwork = { ...loop, homes: all, heatedLength: 84, linearLossWPerMK: 1.2 }
     }
-    const studies = zonesOnOneHeatPump(house, { change, sizes: [0.6, 1.5], counts: [1, 6] }), indicators = ['dh', 'finalEnergy', 'cep']
-    const [figures, settled] = [await run(studies, { indicators, settle: 'FIGURES' }), await run(studies, { indicators, settle: 'HOURS' })]
-    figures.zones.forEach(({ dh, cep }, i) => {
-      expect(Math.abs(dh.value - settled.zones[i].dh.value)).toBeLessThan(0.15)
-      expect(Math.abs(cep.value - settled.zones[i].cep.value)).toBeLessThan(0.01)
+    const studies = zonesOnOneHeatPump(house, { change, sizes: [0.6, 1.5], counts: [1, 6] }), counts = [1, 6]
+    const { zones } = await run(studies, { indicators: ['finalEnergy'], hours: 'all' })
+    let before = { heating: 0, ecs: 0 }
+    zones[0].hours.energy.forEach((first, i) => {
+      const each = of => [first, zones[1].hours.energy[i]].map((hour, zone) => counts[zone] * of(hour)), left = {}
+      for (const service of ['heating']) {
+        const asked = each(hour => hour.services[service].freshWh), all = asked[0] + asked[1], given = each(hour => hour.electricityWh[service])
+        const requested = each(hour => hour.services[service].requestedWh)
+        near(requested[0] + requested[1], all + before[service], `${service} asked in hour ${i}`)
+        if (all > 0) near(given[0], (given[0] + given[1]) * asked[0] / all, `${service} given in hour ${i}`)
+        const waiting = each(hour => hour.services[service].remainingWh)
+        left[service] = waiting[0] + waiting[1]
+      }
+      before = left
     })
   }, 180000)
 

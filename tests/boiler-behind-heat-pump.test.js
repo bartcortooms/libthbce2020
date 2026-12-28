@@ -156,7 +156,7 @@ describe('equal homes behind one heat pump and boiler', () => {
   it('are two zones like one building', async () => {
     const counts = [1, 3], equip = pump => small(pump, { machines: 2, tanks: 2 })
     const one = await simulate(flats(equip)), studies = zonesOnOneHeatPump(house, { change: equip, counts })
-    const both = await simulateZones(studies.map(study => compileDeclaration(study, climate)), { settle: 'HOURS' })
+    const both = await simulateZones(studies.map(study => compileDeclaration(study, climate)))
     for (const zone of both.zones) for (const key of ['dh', 'cep', 'cepNr', 'finalEnergy']) near(zone[key].value, one[key].value, key, key === 'dh' ? 1e-7 : 1e-5)
     near(both.cep.value, one.cep.value, 'building', 1e-5)
   }, 120000)
@@ -172,7 +172,7 @@ describe('two zones that differ, behind one heat pump and boiler', () => {
       for (const use of ['heating', 'ecs']) {
         const [asked, gas] = [hour => hour.services[use].freshWh, hour => hour.gasWh[use]].map(of => pair.map((hour, zone) => counts[zone] * of(hour)))
         if (asked[0] + asked[1] === 0) continue
-        near(gas[0], (gas[0] + gas[1]) * asked[0] / (asked[0] + asked[1]), `${use} in hour ${i}`, 1e-4)
+        near(gas[0], (gas[0] + gas[1]) * asked[0] / (asked[0] + asked[1]), `${use} in hour ${i}`)
         if (gas[0] + gas[1] > 0) compared++
       }
     })

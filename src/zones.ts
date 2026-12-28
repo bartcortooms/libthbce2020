@@ -1,10 +1,11 @@
-import { simulateBeside, version, type OtherZone, type SimulationOptions } from './simulate.js'
+import { simulateBeside, version, type SimulationOptions } from './simulate.js'
 import { declaration, planOf, type Study } from './study.js'
-import { check, checkPlant, checkSettle, figureLimitsWh, generationsOf, haveOnePlant, isPlantKind, MODES, same, sameYears, ZONES, type Mode, type SettleOption, type Told } from './common-plant.js'
+import { check, checkPlant, checkSettle, generationsOf, haveOnePlant, isPlantKind, same, ZONES, type SettleOption } from './common-plant.js'
+import { seasonsTogether, yearsTogether, type BesideOthers } from './years-together.js'
 import type { StudyDeclaration } from './house.js'
 import type { Indicator, Measure, Report } from './report.js'
 import type { SharedGenerationSeason } from './method/simulation/thc-hourly-controls.js'
-import type { ZoneOnPlant } from './method/core/thermal-model/zones-on-one-plant.js'
+import { runZonesOnPlant } from './method/simulation/shared-zone-dh.js'
 import type { ZoneOnPanels } from './method/simulation/photovoltaic-self-consumption.js'
 
 /** A result of the building. How it comes about is in the reports of the zones. */
@@ -123,47 +124,21 @@ async function ownSeasons(studies: readonly Study[], panels: PanelsOf): Promise<
   return own
 }
 
-/** Years of one zone or the other: after so many the figures are enough for the hours too, and after so many it is an error. */
-const RUNS_FOR_HOURS = 16, RUNS = 40
-
-/** Each year of the first four counts for half of the building. More of them are not announced: the last then takes longer. */
-function progressOf(run: number, onProgress: SimulationOptions['onProgress']): SimulationOptions['onProgress'] {
-  return onProgress && (({ mode, completed, total }) => {
-    if (run < 4 && mode !== 'bbio') onProgress({ mode, completed: Math.floor(((run % 2) * total + completed) / 2), total })
-    else if (run === 2 || run === 3) onProgress({ mode, completed, total })
-  })
-}
-
 /**
- * Two zones on one boiler or heat pump (AMB-220). What a zone asks depends on the other only through the heat that pipes and boiler lose among the rooms,
- * so a few years are enough. The zones take turns, each beside the last year of the other. When a year of one is like its year before, the
- * last year of the other was calculated beside the right hours, and both are the result. If a zone cannot be calculated, its report says why.
+ * Two zones on one boiler or heat pump (AMB-220). Their years run side by side, so that each hour knows what both ask of the plant.
+ * Under common panels each also needs the electricity of the other. What a zone uses does not depend on the panels, so one year before gives that.
  */
-async function yearsOnPlant(studies: readonly Study[], declarations: readonly StudyDeclaration[], { settle, ...options }: ZonesOptions, season: boolean, panels: PanelsOf) {
-  const homes = declarations.map(flatsOf), areas = declarations.map(areaOf), told: Told[] = studies.map(() => ({ dh: [], thc: [], season: [], uses: [] })), zones: Report[] = []
-  const { indicators, onProgress } = options, modes = MODES.filter(mode => mode === 'dh' ? needsComfort(indicators) : needsYear(indicators))
-  const besideOther = (i: number) => {
-    const plant = (mode: Mode): ZoneOnPlant => ({ homes: homes[i]!, homesTogether: homes[0]! + homes[1]!, areaShare: areas[i]! / (areas[0]! + areas[1]!), other: told[1 - i]![mode], own: [] })
-    return { ...(season && { season: { others: isIn(told[1 - i]!.season), own: [] } }), plant: { dh: plant('dh'), thc: plant('thc') }, ...panels(i, told[1 - i]!.uses) } satisfies OtherZone
+async function yearsOnPlant(studies: readonly Study[], declarations: readonly StudyDeclaration[], options: SimulationOptions, shared: boolean, panels: PanelsOf) {
+  const homes = declarations.map(flatsOf), areas = declarations.map(areaOf), homesTogether = homes[0]! + homes[1]!, uses: (readonly number[])[] = [[], []], ids = declarations.map(({ building }) => building.zones[0]!.id)
+  const year = async (asked: SimulationOptions) => {
+    const season = seasonsTogether(shared ? [[1], [0]] : [[], []]), besides = studies.map((_, i): BesideOthers =>
+      ({ ...season.of(i), ...panels(i, uses[1 - i]!), plant: { homes: homes[i]!, homesTogether, areaShare: areas[i]! / (areas[0]! + areas[1]!) } }))
+    const zones = await yearsTogether(studies, asked, { word: 'zone', ids, homes, run: runZonesOnPlant, group: {}, beside: i => besides[i]! })
+    besides.forEach((beside, i) => { uses[i] = beside.panels?.own ?? [] })
+    return { zones, own: season.own }
   }
-  const reportBoth = async () => {
-    for (const [i, study] of studies.entries()) zones[i] = await simulateBeside(study, options, besideOther(i))
-    return { zones, told }
-  }
-  if (modes.length === 0) return reportBoth()
-  const forHours = (settle ?? (options.hours === undefined ? 'FIGURES' : 'HOURS')) === 'HOURS', limitsWh = figureLimitsWh(areas)
-  const first: SimulationOptions = { indicators: modes.map(mode => mode === 'dh' ? 'dh' : 'finalEnergy') }
-  for (let run = 0; run < RUNS; run++) {
-    // The first year of each zone is only a start, so it needs no more than what the other zone asks for.
-    const i = run % 2, beside = besideOther(i), observed = progressOf(run, onProgress)
-    zones[i] = await simulateBeside(studies[i]!, { ...(run < 2 ? first : options), ...(observed && { onProgress: observed }) }, beside)
-    const now: Told = { dh: beside.plant.dh.own, thc: beside.plant.thc.own, season: beside.season?.own ?? [], uses: beside.panels?.own ?? [] }
-    if (modes.some(mode => now[mode].length !== 8760)) return reportBoth()
-    const before = told[i]!
-    told[i] = now
-    if (run > 2 && sameYears([{ now, before, beside: [told[1 - i]!] }], modes, forHours && run < RUNS_FOR_HOURS ? undefined : limitsWh)) return { zones, told }
-  }
-  throw new Error('The two zones on one plant do not settle: each year of one zone changes that of the other.')
+  if (panels(0, []).panels && needsYear(options.indicators)) await year({ indicators: ['finalEnergy'] })
+  return year(options)
 }
 
 /** @internal Amounts of the zones over the area of the building (Annexe III Eqs. 2377, 2414 and 2415): the mean of the values per m², by area. */
@@ -193,8 +168,8 @@ export async function simulateZones(studies: readonly Study[], options: ZonesOpt
   const { settle, ...each } = options
   checkSettle(settle)
   const declarations = declarationsOf(studies), shared = sharedBy(declarations), season = shared.season && needsYear(options.indicators)
-  const panels = panelsBeside(declarations, shared.panels), onPlant = shared.plant ? await yearsOnPlant(studies, declarations, options, season, panels) : undefined
-  const own = !season ? undefined : onPlant ? onPlant.told.map(told => told.season) : await ownSeasons(studies, panels)
+  const panels = panelsBeside(declarations, shared.panels), onPlant = shared.plant ? await yearsOnPlant(studies, declarations, each, season, panels) : undefined
+  const own = !season ? undefined : onPlant ? onPlant.own : await ownSeasons(studies, panels)
   const zones = onPlant?.zones ?? await yearsBeside(studies, each, own, panels)
   const areas = declarations.map(areaOf), flats = declarations.map(flatsOf)
   const areaM2 = areas.reduce((sum, area) => sum + area, 0), parts = areas.map(area => area / areaM2)

@@ -6,7 +6,7 @@ import { prepareSharedHpJouleHeatingBackup, calculateSharedHpJouleHeatingBackupH
 import { assessBuildingPhotovoltaicInstallation, type BuildingPhotovoltaicInstallation } from '../core/generation/photovoltaic-field.js';
 import { prepareStandaloneGasHotWater, standaloneGasHotWaterHour, standaloneGasGenerationAmbient, requireStandaloneGasHotWaterCheckpoint,
   type StandaloneGasHotWaterInstallation, type StandaloneGasHotWaterCheckpoint } from './standalone-gas-hot-water.js';
-import { besideInHour } from '../core/thermal-model/zones-on-one-plant.js';
+import { askTogether, type PlantBeside } from '../core/thermal-model/zones-on-one-plant.js';
 import type { BesideInYear } from './energy-hour.js';
 import { prepareSharedGasRadiatorHeating, sharedGasGenerationAmbient, advanceSharedGasRadiatorGeneration, requireSharedGasHeatingCheckpoint, serviceOfBoiler, zoneOnPlantHour, type PlantMemory, type SharedGasRadiatorHeatingInstallation, type SharedGasHeatingCheckpoint } from './shared-gas-radiator-heating.js';
 import { captureSolarizedBufferData, SolarizedBufferInputError } from '../core/building/solarized-buffer.js';
@@ -32,7 +32,7 @@ import { blowsAirIn, calculateBlowingHour, isInstalledVentilation, requirePrevio
 import { createInternalAirState, createWeatherExternalAirState } from '../core/ventilation/air-state.js';
 import { prepareInfiltrationGeometry, type InfiltrationScreeningDeclaration } from '../core/ventilation/infiltration-calculator.js';
 import type { ZoneAirflowInput } from '../core/ventilation/zone-airflow.js';
-import { exchangeWithGroups, type AirBalanceRequest, type AirOfHour } from './shared-zone-dh.js';
+import { airOfHour, exchangeWithGroups } from './shared-zone-dh.js';
 import { validateExteriorAirInlets, type ExteriorAirInletsDeclaration } from '../core/ventilation/exterior-inlet.js';
 import { prepareThCBayOpenings, type DhBayOpeningsDeclaration } from '../core/ventilation/dh-bay-opening.js';
 import type { DhBayOpeningState } from '../core/ventilation/dh-bay-opening-control.js';
@@ -986,6 +986,8 @@ function requireCheckpoint(input: DirectFamilyThCConfiguration, checkpoint: Resi
   if (state.endHour > 0 && state.shutterHistory.currentMaximumC === 'EMPTY') throw new Error('Resumed Th-C PM history cannot be empty.');
 }
 
+type HydraulicDemand = ReturnType<typeof calculateResidentialUnderfloorHeatingDemandHour>;
+
 /**
  * @source ✅ Annexe III §§4.6,5.6,5.9–5.13,5.21,6.2,6.5,7.1,8.1,8.3–8.5,8.18,9.6–9.7,11.1.
  * One MI / one group / fixed or assessed-hygro SF / independent direct-electric heating / instantaneous ECS.
@@ -1478,10 +1480,10 @@ function prepareDirectResidentialThCSequence(input: DirectFamilyThCConfiguration
           heatingAuthorized: effectiveHeating.authorized })
         : calculateDhSingleFlowExtractionHour(input.system, { hour, groupId: group.id,
           previousGroup: { endHour: state.endHour, air: previousAir } });
-      const balance: AirOfHour = yield { comparisonMassFlows: undefined, zone: { solvePurpose: 'INSTALLED_C_D', zoneId: zone.id, hour, hall: 'fictitious', airInlets,
+      const balance = yield* airOfHour({ comparisonMassFlows: undefined, zone: { solvePurpose: 'INSTALLED_C_D', zoneId: zone.id, hour, hall: 'fictitious', airInlets,
         siteAltitude: input.siteAltitude, floorAboveGround: input.floorAboveGround, externalAir,
         windSpeed: metersPerSecond(CVENT_LOCAL_WIND_CORRECTION * climate.windSpeed),
-        groups: [{ geometry, previous: { groupId: group.id, endHour: state.endHour, air: previousAir }, mechanical: ventilation.pressureMechanical }] } } satisfies AirBalanceRequest;
+        groups: [{ geometry, previous: { groupId: group.id, endHour: state.endHour, air: previousAir }, mechanical: ventilation.pressureMechanical }] } });
       const { pressure, fromGroups } = balance;
       const flow = pressure.groups[0];
       const inlets = [...('supplyAir' in ventilation ? [{ id: 'mechanical-supply',
@@ -1517,13 +1519,25 @@ function prepareDirectResidentialThCSequence(input: DirectFamilyThCConfiguration
         emitter: input.emitter, heatingSetpoint: celsiusToKelvin(control.heating), restartHeatingSetpoint: celsiusToKelvin(relaunch.target),
         effectiveHeatingAuthorized: effectiveHeating.authorized,
         ...(cooledOpening === undefined ? {} : { cooling: cooledOpening.thermal }) };
-      const beside = besideInHour(plant, hour, state.sharedGasHeating?.othersCarry);
-      const hydraulicDemand = hydraulicInput === undefined && radiatorInstallation === undefined ? undefined : calculateResidentialUnderfloorHeatingDemandHour({
+      const demandBeside = (beside: PlantBeside | undefined, known?: HydraulicDemand['heating']): HydraulicDemand | undefined => hydraulicInput === undefined && radiatorInstallation === undefined ? undefined : calculateResidentialUnderfloorHeatingDemandHour({
         thermal: thermalInput, emitter: radiatorInstallation === undefined ? hydraulicInput!.emitter : radiatorInstallation.emitter, hydraulic: radiatorInstallation === undefined ? installationResolution!.installation.hydraulic : radiatorInstallation.hydraulic,
         generationControl: radiatorInstallation === undefined ? hydraulicInput!.heatingInstallation.generationControl : radiatorInstallation.generationControl,
         previous: { ...state.heatingHydraulic!, generationCarry: state.carry.heating.remainingEnergy },
         outdoorAirC: climate.temperature, unheatedBufferFactor: radiatorInstallation === undefined ? hydraulicInput!.heatingInstallation.unheatedBufferFactor : radiatorInstallation.unheatedBufferFactor,
-        relaunch: relaunch.active, beside, radiativeRecoveryRouting: { glazingAreaM2: solar.glazingArea, eq361SurfaceLossFactor: routing.eq361SurfaceLossFactor } });
+        relaunch: relaunch.active, beside, radiativeRecoveryRouting: { glazingAreaM2: solar.glazingArea, eq361SurfaceLossFactor: routing.eq361SurfaceLossFactor } }, known);
+      const drawAtTaps = () => ecsDemand.evaluate({ groupId: group.id, emitterId: input.ecsEmitter.emitterId, endHour: hour,
+        coldWaterBasis: 'SITE_CORRECTED', coldWater: { endHour: hour, temperature: coldWaterTemperature } });
+      const pipesBeside = (beside: PlantBeside | undefined, meanAirTemperature: HydraulicDemand['heating']['meanTemperatures']['air'], drawnWh: number) => instantaneousPipes!(
+        { hour, groupId: group.id, meanAirTemperature, drawOccurred: drawnWh > 0,
+          previousDraw: { endHour: state.endHour, occurred: state.previousWaterDraw } }, climate.temperature, drawnWh, beside);
+      const together = plant === undefined || radiatorInstallation === undefined ? undefined : yield* askTogether<{ readonly demand: HydraulicDemand; readonly drawnWh: number; readonly water: ReturnType<typeof pipesBeside> }>(plant, state.sharedGasHeating?.othersCarry,
+        (beside, before) => {
+          const demand = demandBeside(beside, before?.demand.heating)!, drawnWh = before?.drawnWh ?? drawAtTaps().energyDemand;
+          return { demand, drawnWh, water: pipesBeside(beside, demand.heating.meanTemperatures.air, drawnWh) };
+        },
+        ({ demand, drawnWh, water }) => ({ airK: demand.heating.finalState.air, asked: zoneOnPlantHour({ network: demand.network,
+          designMeanC: radiatorInstallation.generationControl.distributionMaximumC, heatingAuthorized: effectiveHeating.authorized, drawnWh, water }, plant.homes) }));
+      const beside = together?.beside, hydraulicDemand = together === undefined ? demandBeside(undefined) : together.asked.demand;
       const directHeating = hydraulicDemand === undefined ? calculateThCHeatingStep(thermalInput) : undefined;
       const heating = directHeating === undefined ? hydraulicDemand!.heating : directHeating;
       // §8.1.3.3.2: consume the cooling member of this same chosen thermal successor, including real hydraulics.
@@ -1543,12 +1557,9 @@ function prepareDirectResidentialThCSequence(input: DirectFamilyThCConfiguration
         coldWaterBasis: 'SITE_CORRECTED', coldWater: { endHour: hour, temperature: coldWaterTemperature },
         meanAirTemperature: heating.meanTemperatures.air, outdoorAirC: climate.temperature, ...extractedAirOf(previousAir, climate.temperature) });
       const tankHour = directTankHour !== undefined ? directTankHour : thermodynamicWaterHeaterHour; // At most one selected tank.
-      const demand = tankHour === undefined ? ecsDemand.evaluate({ groupId: group.id, emitterId: input.ecsEmitter.emitterId, endHour: hour,
-        coldWaterBasis: 'SITE_CORRECTED', coldWater: { endHour: hour, temperature: coldWaterTemperature } }) : tankHour.demand;
+      const demand = tankHour === undefined ? drawAtTaps() : tankHour.demand;
       if (tankHour === undefined && coldWaterTemperature >= 40) throw new Error('Th-C instantaneous ECS supported positive-demand family requires cold water below40°C.');
-      const water = tankHour === undefined ? instantaneousPipes!(
-        { hour, groupId: group.id, meanAirTemperature: heating.meanTemperatures.air, drawOccurred: demand.energyDemand > 0,
-          previousDraw: { endHour: state.endHour, occurred: state.previousWaterDraw } }, climate.temperature, demand.energyDemand, beside) : tankHour.secondary;
+      const water = tankHour === undefined ? pipesBeside(beside, heating.meanTemperatures.air, demand.energyDemand) : tankHour.secondary;
       const fresh = { heating: hydraulicDemand === undefined ? heating.emitterEnergyRequest : hydraulicDemand.seasonFreshHeatingNeed,
         ecs: tankHour === undefined ? wattHours(demand.energyDemand + water.pipeLoss) : tankHour.service.drawFresh };
       // REQ-098: distinct CET operation cannot reduce this exclusively-heating machine's hour.
@@ -1581,8 +1592,6 @@ function prepareDirectResidentialThCSequence(input: DirectFamilyThCConfiguration
         heating: { requestedEnergyIncludingCarry: hydraulicDemand.requestedHeatingIncludingCarry, waterTemperatureC: hydraulicDemand.temperature.operatingWaterC },
         hotWaterCarryWh: state.carry.ecs.remainingEnergy, coldC: celsius(coldWaterTemperature), departureC: sharedGasInput!.domesticHotWater.distributionTemperature,
       }, state.sharedGasHeating!, beside);
-      if (plant !== undefined && hydraulicDemand !== undefined) plant.own[hour - 1] = zoneOnPlantHour({ network: hydraulicDemand.network,
-        designMeanC: radiatorInstallation!.generationControl.distributionMaximumC, heatingAuthorized: effectiveHeating.authorized, drawnWh: demand.energyDemand, water }, plant.homes);
 
       const standaloneGasStep = standaloneGasPrepared === undefined ? undefined : standaloneGasHotWaterHour(standaloneGasPrepared.waterHeater, {
         generatorId: standaloneGasPrepared.waterHeater.generatorId, generationId: standaloneGasPrepared.waterHeater.generationId, groupId: group.id, endHour: hour,

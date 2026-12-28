@@ -21,7 +21,7 @@ const run = async (studies, options) => {
   return result
 }
 const zoneHour = (circuit, drawnWh = 0) => ({ circuit, heatingWh: circuit.askedWh, networkMeanC: 20, designMeanC: 40, relaunch: false, heatingAuthorized: true, drawnWh, hotWaterWh: drawnWh })
-const besideOf = (circuit, areaShare) => ({ zone: { homes: 1, homesTogether: 2, areaShare, other: [], own: [] }, other: zoneHour(circuit), carry: { heatingWh: 0, hotWaterWh: 0 } })
+const besideOf = (circuit, areaShare) => ({ zone: { homes: 1, homesTogether: 2, areaShare }, other: zoneHour(circuit), carry: { heatingWh: 0, hotWaterWh: 0 } })
 const two = name => casesOf(name).filter(({ given }) => given.Q_sys_ch_ds.length === 2 && given.delta_fonct !== 0)
 
 describe('pipes that the circuits of two zones share', () => {
@@ -65,7 +65,7 @@ describe('two zones on one boiler', () => {
     const whole = flatsOf(declaration(compile(exampleCombi(), climate)), homes), boiler = boilerOf(whole)
     boiler.installation.homes = homes
     piped(boiler)
-    const one = await simulate(compileDeclaration(whole, climate)), both = await run(zonesOf(piped), { settle: 'HOURS' })
+    const one = await simulate(compileDeclaration(whole, climate)), both = await run(zonesOf(piped))
     // Windows make differences of rounding grow in spring and autumn (AMB-217). DH does not notice, and the year of the equipment hardly.
     for (const zone of both.zones) for (const key of ['dh', 'cep', 'cepNr', 'finalEnergy']) near(zone[key].value, one[key].value, key, key === 'dh' ? 1e-7 : 1e-5)
     near(both.cep.value, one.cep.value, 'building', 1e-5)
@@ -90,7 +90,7 @@ describe('two zones on one boiler', () => {
         compared++
         for (const amount of [hour => hour.services[service].suppliedWh, hour => hour.gasWh[service]]) {
           const [first, second] = each(pair, amount)
-          near(first, (first + second) * asked[0] / total, service, 1e-4)
+          near(first, (first + second) * asked[0] / total, service)
         }
       }
       expect(compared).toBeGreaterThan(9000)
@@ -103,15 +103,15 @@ describe('two zones on one boiler', () => {
         // Eqs. 856 and 907: the common pipes are warm as long as the circuits of the zone that runs longest.
         const part = Math.max(...pair.map(hour => Math.min(1, hour.heatingNeed.emitterRequestWh / (waterHeat * circuit.nominalFlowM3PerHour * circuit.nominalEmitterDropK))))
         const inside = each(pair, hour => hour.sharedHeatingPipes.insideLossWh)
-        near(inside[0] + inside[1], part * 0.2 * 100 * (meanC - 20), 'inside', 1e-4)
+        near(inside[0] + inside[1], part * 0.2 * 100 * (meanC - 20), 'inside')
         if (part > 0) {
           running++
           const asked = each(pair, hour => hour.services.heating.freshWh)
-          near(inside[0], (inside[0] + inside[1]) * asked[0] / (asked[0] + asked[1]), 'part of the first zone', 1e-4)
+          near(inside[0], (inside[0] + inside[1]) * asked[0] / (asked[0] + asked[1]), 'part of the first zone')
         }
         // 0.2 · 60 · (50.5 − 20) = 366 W, and a pump of 40 W.
         const lossOfLoop = each(pair, hour => hour.hotWaterLoop.insideLossWh)
-        near(lossOfLoop[0] + lossOfLoop[1], 366, 'loop', 1e-4)
+        near(lossOfLoop[0] + lossOfLoop[1], 366, 'loop')
         each(pair, hour => hour.hotWaterLoop.pumpWh).forEach((pump, i) => near(pump, 40 * area[i], 'pump of the loop'))
       }
       expect(running).toBeGreaterThan(1000)
@@ -132,7 +132,7 @@ describe('two zones on one boiler', () => {
       const pair = [first, zones[1].hours.energy[i]], sum = of => pair.reduce((total, hour, zone) => total + counts[zone] * of(hour), 0), left = {}
       for (const service of ['heating', 'ecs']) {
         // What one zone did not get is asked again, and nothing is lost or counted twice.
-        near(sum(hour => hour.services[service].requestedWh), sum(hour => hour.services[service].freshWh) + before[service], service, 1e-5)
+        near(sum(hour => hour.services[service].requestedWh), sum(hour => hour.services[service].freshWh) + before[service], service)
         left[service] = sum(hour => hour.services[service].remainingWh)
         if (left[service] > 0) short++
       }
@@ -153,30 +153,37 @@ describe('two zones on one boiler', () => {
     expect(isolated).not.toHaveProperty('sharedHeatingDays')
   }, 120000)
 
-  // AMB-220 says why no printed figure can show the years that are left out. Zones that differ much and bare pipes inside make each depend more on the other.
+  // Zones that differ much, and bare pipes inside, make each depend more on the other.
   it.each([
     { name: 'one small flat beside twelve large ones', counts: [1, 12], sizes: [0.5, 1.4], linearU: 0.2 },
     { name: 'bare pipes among the rooms', counts: [1, 6], sizes: [0.6, 1.5], linearU: 1.2 }
-  ])('have the figures of settled hours without all of their years: $name', async ({ counts, sizes, linearU }) => {
+  ])('know in each hour what the other asks: $name', async ({ counts, sizes, linearU }) => {
     const all = counts[0] + counts[1], change = boiler => {
       boiler.installation.hydraulic.intergroup = { ...pipes, homes: all, heatedLengthM: 20 * all, heatedLinearUWattsPerMK: linearU }
       boiler.hotWater.declaration.primaryNetwork = { ...loop, homes: all, heatedLength: 12 * all, linearLossWPerMK: linearU }
     }
-    const studies = zonesOnOneBoiler(declaration(compile(exampleCombi(), climate)), { change, sizes, counts }), indicators = ['dh', 'finalEnergy', 'cep']
+    const studies = zonesOnOneBoiler(declaration(compile(exampleCombi(), climate)), { change, sizes, counts })
     let years = 0
     const onProgress = ({ mode, completed, total }) => { if (mode === 'thc' && completed === total) years++ }
-    const [figures, settled] = [await run(studies, { indicators, settle: 'FIGURES', onProgress }), await run(studies, { indicators, settle: 'HOURS' })]
-    figures.zones.forEach(({ dh, cep }, i) => {
-      expect(Math.abs(dh.value - settled.zones[i].dh.value)).toBeLessThan(0.15)
-      expect(Math.abs(cep.value - settled.zones[i].cep.value)).toBeLessThan(0.01)
+    const { zones } = await run(studies, { indicators: ['finalEnergy'], hours: 'all', onProgress })
+    let before = { heating: 0, ecs: 0 }
+    zones[0].hours.energy.forEach((first, i) => {
+      const each = of => [first, zones[1].hours.energy[i]].map((hour, zone) => counts[zone] * of(hour)), left = {}
+      for (const service of ['heating', 'ecs']) {
+        const asked = each(hour => hour.services[service].freshWh), all = asked[0] + asked[1], given = each(hour => hour.gasWh[service])
+        const requested = each(hour => hour.services[service].requestedWh)
+        near(requested[0] + requested[1], all + before[service], `${service} asked in hour ${i}`)
+        if (all > 0) near(given[0], (given[0] + given[1]) * asked[0] / all, `${service} given in hour ${i}`)
+        const waiting = each(hour => hour.services[service].remainingWh)
+        left[service] = waiting[0] + waiting[1]
+      }
+      before = left
     })
-    // As without a common boiler: each kind of year is announced as complete once for each zone.
-    expect(years).toBe(2)
+    expect(years).toBe(1)
   }, 180000)
-  it('settle their hours when hours are asked for, and refuse another way', async () => {
+  it('need no choice of how long to go on, and refuse another word for it', async () => {
     const studies = zonesOf(piped, [1, 1.5]), options = { indicators: ['finalEnergy'], hours: [10, 5000] }
-    const [asked, strict] = [await run(studies, options), await run(studies, { ...options, settle: 'HOURS' })]
-    expect(asked).toEqual(strict)
+    expect(await run(studies, options)).toEqual(await run(studies, { ...options, settle: 'HOURS' }))
     await expect(run(studies, { settle: 'DAYS' })).rejects.toThrow('settle')
   }, 120000)
 

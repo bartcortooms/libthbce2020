@@ -19,6 +19,11 @@ export interface SharedHpThDUnderfloorPredecessor {
   readonly operatingWaterC: Celsius;
 }
 
+/** The rooms in an hour, which do not depend on what others ask of the plant: with the heating as it is, and with it allowed (AMB-061). */
+interface RoomsOfHour {
+  readonly emission: ReturnType<typeof calculateDhSingleEmitterHeatingStep>;
+  readonly historyTrial: ReturnType<typeof calculateDhSingleEmitterHeatingStep>;
+}
 export interface SharedHpThDUnderfloorDemandInput {
   /** Actual Th-D forcing already includes signed prior tank/secondary recovery. */
   readonly thermal: DhSingleEmitterHeatingStepInput['thermal'];
@@ -44,7 +49,7 @@ export interface SharedHpThDUnderfloorDemandInput {
  * ungated fresh generator-entry thermal need. Trial endpoints/loss recovery,
  * pump electricity and selector state are discarded. §8.5.1 excludes relaunch.
  */
-export function calculateSharedHpThDUnderfloorDemandHour(input: SharedHpThDUnderfloorDemandInput) {
+export function calculateSharedHpThDUnderfloorDemandHour(input: SharedHpThDUnderfloorDemandInput, known?: RoomsOfHour) {
   const thermal = input?.thermal;
   const previous = input?.previous;
   const hydraulic = input?.hydraulic;
@@ -85,8 +90,8 @@ export function calculateSharedHpThDUnderfloorDemandHour(input: SharedHpThDUnder
     restart: { kind: 'NOT_APPLICABLE_TH_D' }, effectiveHeatingAuthorized: authorized,
     ...(groundCooling === undefined ? {} : { groundCooling }),
   });
-  const physical = emission(input.effectiveHeatingAuthorized, input.groundCooling);
-  const historyTrial = emission(true);
+  const physical = known?.emission ?? emission(input.effectiveHeatingAuthorized, input.groundCooling);
+  const historyTrial = known?.historyTrial ?? emission(true);
   const network = (room: typeof physical) => calculateSharedHpGroupHydraulicHour(hydraulic, {
     groupId: thermal.groupId, emitterWaterRequest: shareGroupHeating(input.emitter, room.emitterEnergyRequest).hydronic,
     meanIndoorAirC: kelvinToCelsius(room.thermal.meanTemperatures.air),
@@ -109,7 +114,7 @@ export function calculateSharedHpThDUnderfloorDemandHour(input: SharedHpThDUnder
   const requestedHeatingIncludingCarry = wattHours(physicalNetwork.generationFreshRequest + previous.generationCarry);
   if (!Number.isFinite(requestedHeatingIncludingCarry)) throw new Error('Th-D shared heating request with carry must be finite.');
   return Object.freeze({ endHour: thermal.endHour, groupId: thermal.groupId, generationId: hydraulic.generationId,
-    emission: physical, heating: physical.thermal, network: physicalNetwork, temperature,
+    emission: physical, historyTrial, heating: physical.thermal, network: physicalNetwork, temperature,
     requiredHpEmitterTypology,
     seasonUngatedGeneratorEntryNeed: electricHistoryNeed === undefined ? historyNetwork.generationFreshRequest
       : wattHours(historyNetwork.generationFreshRequest + electricHistoryNeed),

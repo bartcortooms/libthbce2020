@@ -22,6 +22,7 @@ export interface ResidentialSharedHpConnectedCheckpoint {
   /** AMB-089: present exactly when an electric emitter stands beside the radiators. */
   readonly electric?: ElectricEmitterPredecessor;
 }
+type HeatingOfHour = ReturnType<typeof calculateResidentialUnderfloorHeatingDemandHour>['heating'];
 type HeatingCurrent = Omit<ResidentialUnderfloorHeatingDemandInput, 'thermal' | 'previous'> & {
   readonly thermal: Omit<ResidentialUnderfloorHeatingDemandInput['thermal'], 'previous' | 'baseFluxes'> & {
     /** Actual Th-C forcing before this installation's delayed tank/secondary recovery; annual caller owns assessment. */
@@ -120,7 +121,8 @@ export function prepareResidentialSharedHpConnectedHour(system: ResidentialShare
     const heatingSeason = heatingDemand.thermal.effectiveHeatingAuthorized || (ambientDispatch.kind === 'TH_C' && ambientDispatch.generationHeatingSeason);
     return assembly.offerCooling({ endHour, previous: previous.storage.ground, heatingSeason, setpoint: coolingSetpoint, hydraulic: heatingDemand.hydraulic });
   };
-  const evaluate = (input: ResidentialSharedHpConnectedHourInput) => {
+  /** The rooms, the circuits and the radiators. `known` is the heating of the same hour, when only what others ask of the heat pump is new. */
+  const demandOf = (input: ResidentialSharedHpConnectedHourInput, known?: HeatingOfHour) => {
     const previous = input?.previous;
     const heating = input?.heatingDemand;
     const thermal = heating?.thermal;
@@ -142,12 +144,20 @@ export function prepareResidentialSharedHpConnectedHour(system: ResidentialShare
       throw new Error('Connected shared HP hour requires assessed base forcing before delayed storage recovery.');
     }
     const groundCooling = coolingOffer(input);
-    const demand = calculateResidentialUnderfloorHeatingDemandHour({ ...heating, beside: input.beside,
+    return { priorStorageRecovery, routed, demand: calculateResidentialUnderfloorHeatingDemandHour({ ...heating, beside: input.beside,
       previous: previous.heating,
       thermal: { ...thermal, previous: previous.heating.thermal, ...(groundCooling === undefined ? {} : { groundCooling }),
         baseFluxes: { ...before,
           φi: watts(before.φi + priorStorageRecovery.convective),
-          φs: watts(before.φs + routed.surface), φmq: watts(before.φmq + routed.mass) } } });
+          φs: watts(before.φs + routed.surface), φmq: watts(before.φmq + routed.mass) } } }, known) };
+  };
+  /** What the home asks of the heat pump, before it gives anything. */
+  const ask = (input: ResidentialSharedHpConnectedHourInput, before?: { readonly demand: { readonly heating: HeatingOfHour } }) => {
+    const { demand } = demandOf(input, before?.demand.heating);
+    return { demand, water: assembly.askWater({ ...input, previous: input.previous.storage, heatingDemand: demand }) };
+  };
+  const evaluate = (input: ResidentialSharedHpConnectedHourInput, known?: HeatingOfHour) => {
+    const { demand, priorStorageRecovery, routed } = demandOf(input, known), { previous, heatingDemand: heating } = input, { thermal } = heating;
     const hour = assembly.evaluate({ endHour: input.endHour, previous: previous.storage,
       coldWaterBasis: input.coldWaterBasis, coldWater: input.coldWater, outdoorAirC: input.outdoorAirC,
       heatingDemand: demand, heatingAuthorized: thermal.effectiveHeatingAuthorized,
@@ -169,5 +179,5 @@ export function prepareResidentialSharedHpConnectedHour(system: ResidentialShare
     ...(assembly.heatingEmitterTypologyProvenance === undefined ? {} : { heatingEmitterTypologyProvenance: assembly.heatingEmitterTypologyProvenance }),
     ...(assembly.heatedPipeLengthProvenance === undefined ? {} : { heatedPipeLengthProvenance: assembly.heatedPipeLengthProvenance }),
     groupId: assembly.groupId,
-    generationId: assembly.generationId, generatorId: assembly.generatorId, initialCheckpoint, evaluate });
+    generationId: assembly.generationId, generatorId: assembly.generatorId, initialCheckpoint, ask, evaluate });
 }

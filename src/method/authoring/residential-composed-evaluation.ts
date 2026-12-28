@@ -548,10 +548,10 @@ type DhYearResult = ReturnType<typeof simulateResidentialDhInstallation>;
 type ThCYearResult = ReturnType<typeof simulateResidentialThC>;
 /** Runs the year of a group beside those of the others, and gives its result when all have ended. */
 export type YearTogether<Result> = (member: Omit<GroupInZone<Result>, 'groupId' | 'homes'>) => Promise<Result>;
-/** One group among the others of its zone: the years of all of them run together, hour by hour. */
+/** One group among the others of its zone, or one zone among those on a plant: the years of all of them run together, hour by hour. */
 export interface GroupOfZone {
-  /** Adults per m² of the whole zone (Eqs. 32 to 36). */
-  readonly adultsPerM2: number;
+  /** Adults per m² of the whole zone (Eqs. 32 to 36), when it has more groups than this one. */
+  readonly adultsPerM2?: number;
   /** The flats of the whole zone, which its lifts serve. */
   readonly flats?: FlatsOfZone;
   readonly dh: YearTogether<DhYearResult>;

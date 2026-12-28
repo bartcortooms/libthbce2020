@@ -38,8 +38,9 @@ export interface ResidentialUnderfloorHeatingHourInput extends ResidentialUnderf
  * ✅ Annexe III §§8.1,8.6–8.9,8.14,8.17,11.1.
  * Source-owned heating dependency consumed by a real shared HP/ECS assembly.
  * It has no compressor call, machine-time assumption or storage invention.
+ * `known` is the heating of the same hour, when only what others ask of the plant is new.
  */
-export function calculateResidentialUnderfloorHeatingDemandHour(input: ResidentialUnderfloorHeatingDemandInput) {
+export function calculateResidentialUnderfloorHeatingDemandHour(input: ResidentialUnderfloorHeatingDemandInput, known?: ReturnType<typeof calculateThCHeatingStep>) {
   if (!input || typeof input !== 'object') {
     throw new Error('Underfloor heating demand input must be explicit.');
   }
@@ -72,7 +73,7 @@ export function calculateResidentialUnderfloorHeatingDemandHour(input: Residenti
     eq361SurfaceLossFactor: input.radiativeRecoveryRouting.eq361SurfaceLossFactor, context };
   const recoveredRadiative = routeInternalRadiativeGains({ ...routing,
     radiativeZonePower: watts(previous.recoveredHydraulicHeat.radiative) });
-  const heating = calculateThCHeatingStep({ ...thermal, emitter: input.emitter,
+  const heating = known ?? calculateThCHeatingStep({ ...thermal, emitter: input.emitter,
     baseFluxes: { ...thermal.baseFluxes,
       φi: watts(thermal.baseFluxes.φi + previous.recoveredHydraulicHeat.convective),
       φs: watts(thermal.baseFluxes.φs + recoveredRadiative.surfaceRadiativePower),
