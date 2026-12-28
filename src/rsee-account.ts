@@ -29,7 +29,11 @@ const known = (direction: RseeDirection): Classified => ({ effect: 'direction-kn
 export const effects = {
   // Read and carried as written.
   SITE: none, TWO_ZONES: none, ZONES_JOINED: none, GROUP: none, SEVERAL_DWELLINGS: none, SEVERAL_GROUPS: none, HALL_GROUP: none, FLATS: none, OPAQUE: none, BUFFER_SURFACES: none, BAYS: none, PROTECTIONS: none, AUTOMATIC_PROTECTIONS: none, VENETIAN_BLINDS: none, AUTOMATIC_VENETIAN_BLINDS: none,
-  NEAR_MASKS: none, BRIDGES: none,
+  NEAR_MASKS: none, BRIDGES: none, SUNLIT_SPACE: none,
+  // AMB-246: the file has no usable airflow, or its indicator says that there are no blinds beside factors with them. The other reading is possible.
+  SUNLIT_SPACE_AIR: unknown, SUNLIT_SPACE_BLINDS: unknown,
+  // §5.4.3.3 uses no volume and no fixed factor b of such a space.
+  SUNLIT_SPACE_UNUSED: none,
   // §5.6.3.3.3: the engine multiplies a permeability measured by sampling by 1.2, as the import does.
   PERMEABILITY_SAMPLING: none,
   // §3.1.3.4 corrects the weather by altitude class, to the height the declaration carries.
@@ -207,6 +211,9 @@ const inventory: ReadonlyMap<string, Unused> = new Map<string, Unused>([
     Baie/Eclim_Auto Baie/Temp_Op_Limh_Auto Baie/Temp_Op_Limb_Auto Baie/Vvent_Lim_Auto Baie/M_Rprot1_Auto Baie/M_Rprot1_Auto_SV
     Baie/M_suntracking_Sw_BC Baie/M_suntracking_Sw_E Baie/M_suntracking_Tl_BCE Baie/M_fixe_Sw_BC Baie/M_fixe_Sw_E Baie/M_fixe_Tl_BC Baie/M_fixe_Tl_E
     Baie/Valeur_Declaree_Defaut_Ouverture_Baie_Auto Baie/Param_OuvBaie_Ete Baie/Param_OuvBaie_Hiver Baie/Param_OuvBaie_MiSaison`),
+  ...unused('SUNLIT_SPACE_UNUSED', 'Espace_Tampon_Solarise/Volet Espace_Tampon_Solarise/Protet_ext Espace_Tampon_Solarise/Vventc_lim'),
+  // Tableau 19 gives every such space 200 kJ/(m²·K), and Tableau 15 lets its walls be opened.
+  ...neutral('Espace_Tampon_Solarise/Cm_et_surf', '200'), ...neutral('Espace_Tampon_Solarise/Id_surv', '1'),
   ...neutral('Simu/Option_Sensibilite', '0'),
   ...neutral('Groupe/Is_Hall', '0'), ...neutral('Groupe/Categorie_CE', '1 2'), ...neutral('Groupe/Is_Surelevation_Clim', '0'),
   // The daylight model carried is the one of an ordinary room: Type_baie 2 in a classic volume.
@@ -232,6 +239,7 @@ const accounted: Partial<Record<RseeCode, readonly ['approximated' | 'dropped', 
   RUN_OPTIONS: ['dropped', 'Options of the run which wrote the file: which calculations it made and what it saved.'],
   BBIO_CEILING: ['dropped', 'The Bbio ceiling is not recomputed. The file\'s own Bbio_max is shown when present.'],
   NOT_AN_OPERAND: ['dropped', 'Fields which are not operands of the Th-B calculation of a single-family house: summer cross-ventilation (fixed by Annexe III Tableau 43), ' + notOperands],
+  SUNLIT_SPACE_UNUSED: ['dropped', 'Fields of a sunlit unheated space which the method does not use: its volume, and the place and the wind limit of blinds which it does not have.'],
   LONG_INERTIA: ['dropped', 'Sequential and annual inertia: not taken into account in Th-B (Annexe III §5.21.3).'],
   UNUSED_VALUES: ['dropped', 'Values of something the element does not have: a shutter on a bay without one, the slats of a Venetian blind on a bay with another protection or none, automatic management on a manual shutter, automatic opening on a bay opened by hand, vegetation on an ordinary wall or mask, entered inertia beside an inertia class.'],
   NEUTRAL_VALUES: ['dropped', 'Options left at the value which changes nothing here: an ordinary room for daylight, a group which is no hall, an entered airtightness with no works outstanding, an entered opening ratio.'],

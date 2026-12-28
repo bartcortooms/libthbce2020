@@ -24,16 +24,16 @@ describe('reading an RE2020 study file', () => {
 
   it('offers a building only when all of its record can be imported', () => {
     let position = 0
-    // The middle of the second is 50.8 m above the ground. In the third, the space beside the walls is a sunspace.
+    // The middle of the second is 50.8 m above the ground. In the third, a wall faces a sunlit space that has none of its values.
     const file = syntheticRsee({ buildings: [{}, {}, {}] }).replace(/<Batiment>.*?<\/Batiment>/gs, text => [text,
       text.replace(/<Hauteur_Zone>[\d.]+</, '<Hauteur_Zone>101<'), text.replaceAll('Espace_Tampon_Non_Solarise', 'Espace_Tampon_Solarise')][position++])
     const inventory = inspectRsee(file)
-    expect(inventory.buildings.map(item => item.refusal?.code)).toEqual([undefined, 'UNSUPPORTED_ELEMENT', 'UNSUPPORTED_ELEMENT'])
+    expect(inventory.buildings.map(item => item.refusal?.code)).toEqual([undefined, 'UNSUPPORTED_ELEMENT', 'INVALID_FILE'])
     expect(inventory.buildings[1].refusal.message).toContain('more than 50 m')
     expect(inventory.buildings[2].refusal.message).toContain('Espace_Tampon_Solarise')
     for (const { position: building, importable } of inventory.buildings) {
       if (importable) expect(importRsee(file, { building }).report.building.position).toBe(building)
-      else expect(refusal(file, { building })).toBe('UNSUPPORTED_ELEMENT')
+      else expect(refusal(file, { building })).toBe(inventory.buildings[building].refusal.code)
     }
   })
 

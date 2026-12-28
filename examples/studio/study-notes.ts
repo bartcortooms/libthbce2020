@@ -239,6 +239,14 @@ const lines: Record<string, ((study: OpenedStudy) => Line) | undefined> = {
     L('Fenêtres d’escalier ou de passage', 'Windows of stairs or passages'),
     L('comptées comme les autres', 'counted like the others')
   ],
+  SUNLIT_SPACE_AIR: () => [
+    L('Air de la véranda ou de l’espace vitré', 'Air of the veranda or glazed space'),
+    L('1 m³/h par m² de sol, défaut de la méthode', '1 m³/h for each m² of floor, default of the method')
+  ],
+  SUNLIT_SPACE_BLINDS: () => [
+    L('Stores de la véranda ou de l’espace vitré', 'Blinds of the veranda or glazed space'),
+    L('aucun, comme l’indique le fichier', 'none, as the file says')
+  ],
   BUFFER_BAY: () => [
     L('Portes et fenêtres vers un local non chauffé', 'Doors and windows to an unheated space'),
     L('comptées comme des murs', 'counted as walls')
@@ -674,6 +682,13 @@ const why: Partial<Record<Code, () => Line>> = {
     L(
       'Nous ne savons pas encore calculer des brasseurs d’air avec ce chauffage, par exemple un poêle.',
       'We cannot calculate ceiling fans with this heating yet, for example a stove.'
+    )
+  ],
+  SUNLIT_SPACE_SHARED: () => [
+    L('une véranda commune à plusieurs groupes ou zones', 'a veranda shared by several groups or zones'),
+    L(
+      'Une véranda ou un autre espace vitré non chauffé touche plusieurs groupes ou zones du bâtiment. Sa température dépend de tous à la fois. Nous le calculons pour le Bbio, pas encore pour le DH et le Cep.',
+      'A veranda or another glazed unheated space touches several groups or zones of the building. Its temperature depends on all of them together. We calculate that for Bbio, not yet for DH and Cep.'
     )
   ],
   UNRECOGNISED_CONTENT: () => [

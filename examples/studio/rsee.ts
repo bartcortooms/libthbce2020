@@ -97,6 +97,14 @@ const french: Record<string, ((building: Building) => string) | undefined> = {
   AUTOMATIC_PROTECTIONS: () =>
     'Gestion automatique des volets et stores enroulables : type d’horloge, détecteur de présence de la dérogation manuelle et réglages de l’automate, avec la matrice de fermeture conventionnelle (annexe III, figure 44).',
   NEAR_MASKS: () => 'Débords et joues des baies.',
+  SUNLIT_SPACE: () =>
+    'Un local non chauffé où le soleil entre, comme une véranda : son sol, ses parois extérieures avec leur vitrage, leurs masques et leurs ouvertures, et ce qui donne sur lui dans le bâtiment. Il a sa propre température à chaque heure et part de 10 °C (annexe III, § 5.3 et 5.4). Ce qui donne sur lui perd sa chaleur vers lui et reçoit le soleil à travers son vitrage. Les baies qui donnent sur lui ne sont pas parmi celles que les occupants ouvrent sur l’extérieur (§ 5.13.1).',
+  SUNLIT_SPACE_AIR: () =>
+    'Le fichier ne donne pas de débit d’air supérieur à 0 pour un local non chauffé où le soleil entre, ouvertures fermées. Il a le débit par défaut de la méthode : 1 m³/h par m² de son sol (annexe III, p. 126, AMB-246).',
+  SUNLIT_SPACE_BLINDS: () =>
+    'Un local non chauffé où le soleil entre, sans stores d’après le fichier (Is_Protected 0, annexe III, tableau 15), bien que son vitrage ait d’autres facteurs avec stores. Il est calculé sans stores et ces facteurs ne servent pas.',
+  SUNLIT_SPACE_UNUSED: () =>
+    'Champs d’un local non chauffé où le soleil entre dont la méthode ne se sert pas : son volume, et la place et la limite de vent de stores qu’il n’a pas.',
   BRIDGES: () =>
     'Ponts thermiques linéiques : longueur, ψ, facteurs solaires et, s’ils sont donnés, orientation et inclinaison.',
   ALTITUDE_CLASS: ({ location }) =>
@@ -281,12 +289,12 @@ const byMessage: [test: RegExp, words: Refusal][] = [
     ]
   ],
   [
-    /Espace_Tampon_Solarise/,
+    /Espace_Tampon_Solarise|Paroi_Ext_ET/,
     () => [
       L('véranda ou autre espace vitré non chauffé', 'veranda or other glazed unheated space'),
       L(
-        'Une paroi ou une baie de ce bâtiment donne sur une véranda ou un autre espace vitré non chauffé. Le soleil y entre, et nous ne savons pas encore lire un tel espace dans une étude.',
-        'A wall or a window of this building faces a veranda or another glazed unheated space. The sun enters it, and we cannot read such a space from a study yet.'
+        'Ce bâtiment donne sur une véranda ou un autre espace vitré non chauffé. Dans le fichier, il manque une valeur à cet espace, ou il a une partie que nous ne savons pas calculer.',
+        'This building faces a veranda or another glazed unheated space. In the file a value of that space is missing, or it has a part that we cannot calculate.'
       )
     ]
   ]

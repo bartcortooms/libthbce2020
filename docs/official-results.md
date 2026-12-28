@@ -72,12 +72,12 @@ const closest = await simulate(closestToOfficialResults(study))
 
 ### Bbio
 
-We compared 69 buildings of 23 studies with their files on 28 December 2026, all that the library can read. The [studies kept aside](validation.md#studies-kept-aside) are not among them. Several editions of one building count more than once.
+We compared 72 buildings of 25 studies with their files on 28 December 2026, all that the library can read. The [studies kept aside](validation.md#studies-kept-aside) are not among them. Several editions of one building count more than once.
 
-| 69 buildings of 23 studies | Within 1 % | Within 2 % | Within 5 % | Furthest |
+| 72 buildings of 25 studies | Within 1 % | Within 2 % | Within 5 % | Furthest |
 | --- | ---: | ---: | ---: | ---: |
-| Published | 31 | 40 | 51 | 11 % |
-| With the rules for Bbio | 68 | 68 | 69 | 2 % |
+| Published | 32 | 41 | 53 | 11 % |
+| With the rules for Bbio | 71 | 71 | 72 | 2 % |
 
 **Automatic shutters need their settings.** Files often leave them out. They were then assumed as [the Atelier does for DH](rsee.md#in-the-atelier): 20,000 lux, and 26 and 25 °C. If they are calculated as if people worked them, Bbio is 5 to 14 % too high with these rules.
 
@@ -89,12 +89,12 @@ Many of these studies helped to find the rules, so the counts show how well the 
 
 ### DH
 
-We compared 89 values of 64 buildings in 20 studies. A building has one for each group of homes.
+We compared 91 values of 65 buildings in 20 studies. A building has one for each group of homes.
 
-| 89 values of 20 studies | Within 1 % | Within 3 % | Within 5 % | Furthest |
+| 91 values of 20 studies | Within 1 % | Within 3 % | Within 5 % | Furthest |
 | --- | ---: | ---: | ---: | ---: |
 | Published | 5 | 16 | 26 | 39 % |
-| With the rules for DH | 30 | 72 | 81 | 8 % |
+| With the rules for DH | 31 | 73 | 83 | 8 % |
 
 The furthest are low values, where a few degree-hours weigh much. As published, DH of homes in flats came closer to some files when the opening height of the file was used. The text does not allow that height there (AMB-238). [Validation](validation.md#summer-comfort) has the details, and [the block of flats](validation.md#a-block-of-flats-predicted-first) with ceiling fans.
 

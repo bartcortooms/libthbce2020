@@ -171,10 +171,9 @@ describe('a declaration with two zones', () => {
     change(copy)
     return copy
   }
-  it('refuses zones that the text would join, and what depends on both', () => {
+  it('refuses zones that the text would join, and one without its seasons', () => {
     expect(issueOf(changed(({ building: { zones } }) => { zones[1].infiltrationGeometry.winterTraversant = true }))).toMatchObject({ path: 'building.zones' })
     expect(issueOf(changed(({ building: { zones } }) => { for (const zone of zones) zone.usage = 1 }))).toMatchObject({ path: 'building.zones' })
-    expect(issueOf(changed(({ building }) => { building.solarizedBuffers = [{}] })).path).toMatch(/^building\.solarizedBuffers/)
     expect(issueOf(changed(({ building: { zones } }) => { delete zones[1].isCooled }))).toMatchObject({ path: 'building.zones[1].isHeated' })
   })
   it('has no calculated ceiling, and is no study of DH or Cep', () => {
