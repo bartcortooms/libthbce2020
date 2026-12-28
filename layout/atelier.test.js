@@ -4600,6 +4600,37 @@ describe('An estimate', () => {
   })
   for (const size of [widths[0], widths[2]])
     it(
+      `${size[0]} px: says beside the question what the answer brought, and moves neither the picture nor the choices`,
+      { timeout: 240000 },
+      async () => {
+        const { page, errors, close } = await visit(size),
+          gain = page.locator('#aside .answerGain p'),
+          places = () =>
+            page.evaluate(() => [
+              document.querySelector('#tabs').offsetTop,
+              document.querySelector('#stage').offsetTop,
+              document.querySelector('.answerGain').offsetHeight
+            ])
+        await fromMenu(page, 'entry')
+        await calculated(page)
+        await page.locator('[data-key="described"]').click()
+        await page.locator('[data-key="next"]').click()
+        await expect.poll(() => gain.innerText(), { timeout: 100000 }).toContain('selon ce qui reste à décider')
+        const before = await places()
+        await page.locator('#aside [data-key="known"]').click()
+        await calculated(page)
+        await expect.poll(() => gain.innerText(), { timeout: 100000 }).toMatch(/^Votre réponse .* la fourchette\./)
+        expect(await places()).toEqual(before)
+        const question = page.locator('#aside :is(.choose h2, .back + h2)').first(),
+          name = await question.innerText()
+        await page.locator('[data-key="after-answer"]').click()
+        expect(await question.innerText()).not.toBe(name)
+        expect(errors).toEqual([])
+        await close()
+      }
+    )
+  for (const size of [widths[0], widths[2]])
+    it(
       `${size[0]} px: has one next step until it can conclude, and never asks what is answered`,
       { timeout: 120000 },
       async () => {
