@@ -1,9 +1,9 @@
 //! The way in for a house that another program has already read, checked and completed: only numbers, no words.
-//! `../bridge/layout.js` writes what this file reads. Only the Bbio so far.
+//! `../bridge/layout.js` writes what this file reads, for the Bbio. The summer comfort is in `flat_dh.rs`.
 
 use crate::air::*;
 use crate::calendar::{Hour, HOURS};
-use crate::climate::{running_mean, Air, Climate, Sun};
+use crate::climate::{adaptive_comfort_period, running_mean, Air, Climate, Sun};
 use crate::envelope::*;
 use crate::openings::OpeningKind;
 use crate::room::*;
@@ -21,12 +21,12 @@ pub const VERSION: f64 = 1.0;
 pub const WEATHER: usize = 10;
 pub const LOOK: usize = 20;
 /// Ground reflectance for heat and for light.
-const GROUND: [f64; 2] = [0.2, 0.2];
+pub(crate) const GROUND: [f64; 2] = [0.2, 0.2];
 
 /// The climate of one place, and the sun on every surface that a house there had before.
 pub struct Place {
-    climate: Climate,
-    suns: Suns,
+    pub(crate) climate: Climate,
+    pub(crate) suns: Suns,
     panes: Vec<(Window, f64, Rc<WindowYear>)>,
 }
 
@@ -60,39 +60,42 @@ pub struct Flat {
     pub inner: Vec<InnerWindow>,
 }
 
-struct Reader<'a> {
-    v: &'a [f64],
-    at: usize,
+pub(crate) struct Reader<'a> {
+    pub v: &'a [f64],
+    pub at: usize,
 }
 
-type R<T> = Result<T, String>;
+pub(crate) type R<T> = Result<T, String>;
 
 impl Reader<'_> {
-    fn num(&mut self) -> R<f64> {
+    pub fn num(&mut self) -> R<f64> {
         let x = *self.v.get(self.at).ok_or("flat: the list of numbers is too short")?;
         self.at += 1;
         if x.is_finite() { Ok(x) } else { Err(format!("flat: number {} is not finite", self.at - 1)) }
     }
-    fn index(&mut self, most: usize) -> R<usize> {
+    pub fn index(&mut self, most: usize) -> R<usize> {
         let x = self.num()?;
         if x.fract() != 0.0 || x < 0.0 || x > most as f64 {
             return Err(format!("flat: number {} is {x}, and should be whole and at most {most}", self.at - 1));
         }
         Ok(x as usize)
     }
-    fn flag(&mut self) -> R<bool> {
+    pub fn flag(&mut self) -> R<bool> {
         Ok(self.index(1)? == 1)
     }
-    fn list<const N: usize>(&mut self) -> R<[f64; N]> {
+    pub fn list<const N: usize>(&mut self) -> R<[f64; N]> {
         let mut a = [0.0; N];
         for x in &mut a {
             *x = self.num()?;
         }
         Ok(a)
     }
-    fn many<T>(&mut self, most: usize, f: impl Fn(&mut Self) -> R<T>) -> R<Vec<T>> {
+    pub fn many<T>(&mut self, most: usize, f: impl Fn(&mut Self) -> R<T>) -> R<Vec<T>> {
         let n = self.index(most)?;
         (0..n).map(|_| f(self)).collect()
+    }
+    pub fn end(&self) -> R<()> {
+        if self.at == self.v.len() { Ok(()) } else { Err(format!("flat: {} numbers in place of {}", self.v.len(), self.at)) }
     }
 }
 
@@ -103,7 +106,7 @@ fn masks(r: &mut Reader) -> R<Masks> {
     Ok(Masks { l_p, h_p, d_vg, d_pg, d_vd, d_pd, d_hm, d_hp, reveal, horizon, leaves, ..Masks::default() })
 }
 
-fn factors(r: &mut Reader) -> R<Factors> {
+pub(crate) fn factors(r: &mut Reader) -> R<Factors> {
     let [sw1, sw2, sw3, tli, tlid] = r.list()?;
     Ok(Factors { sw1, sw2, sw3, tli, tlid })
 }
@@ -115,6 +118,13 @@ fn noise(r: &mut Reader) -> R<OpeningKind> {
 impl Flat {
     pub fn read(v: &[f64]) -> R<Flat> {
         let r = &mut Reader { v, at: 0 };
+        let f = Flat::part(r)?;
+        r.end()?;
+        Ok(f)
+    }
+
+    /// The rooms and what is around them, which the summer comfort needs too.
+    pub(crate) fn part(r: &mut Reader) -> R<Flat> {
         if r.num()? != VERSION {
             return Err(format!("flat: this program reads layout {VERSION}"));
         }
@@ -159,29 +169,47 @@ impl Flat {
             let [alpha, beta, opens] = r.list()?;
             Ok(InnerWindow { alpha, beta, opens, opening: noise(r)? })
         })?;
-        if r.at != v.len() {
-            return Err(format!("flat: {} numbers in place of {}", v.len(), r.at));
-        }
         Ok(Flat { area, reference, volume, adults, inertia: (a_mq, c_mq), h, h_bays, q4, facade, roof, slope, height, band, draught, supply, extract, start, facets, windows, inner })
+    }
+}
+
+impl Flat {
+    /// Leaks and inlets of the house. The heights count from the floor of the zone: a common height above the sea only moves the pressure indoors.
+    pub(crate) fn balance(&self, rules: &Rules, inlets: Inlets) -> R<AirBalance> {
+        let k = 4f64.powf(2.0 / 3.0);
+        let (cp_v, cp_s, mut cp_t) = pressure_coefficients(self.band);
+        if rules.roof_by_slope == RoofBySlope::Closest && self.roof > 0.0 {
+            let from_vertical = 90.0 - self.slope;
+            // A roof of 10° counts as flat, also a rounding error away from it.
+            if from_vertical <= 80.0 - 1e-9 {
+                cp_t = if from_vertical > 60.0 { -0.5 } else { -0.2 };
+            }
+        }
+        let vertical = rules.air_between_storeys == AirBetweenStoreys::Closest && self.height >= 3.0;
+        let leaks = Leaks { cp_v, cp_s, cp_t, c_def_facade: self.facade * self.q4 / k, c_def_toit: self.roof * self.q4 / k, vertical, roof_at: vertical.then_some(self.height) };
+        AirBalance::new(&Rules { altitudes: Altitudes::Floor, ..rules.clone() }, leaks, inlets, 0.0, 0.0, self.height)
     }
 }
 
 impl Place {
     /// `v` holds 8760 hours of: outdoor air °C, sky °C, moisture kg/kg, wind m/s before its factor of 0.9, direct W/m² facing the sun,
     /// diffuse W/m² on the horizontal, height and azimuth of the sun in radians, and the two illuminances in lx. All of the site itself.
+    /// The summer comfort has cold water in °C as an eleventh number.
     pub fn new(v: &[f64]) -> R<Place> {
-        if v.len() != HOURS * WEATHER {
+        let summer = v.len() == HOURS * (WEATHER + 1);
+        let each = WEATHER + summer as usize;
+        if v.len() != HOURS * each {
             return Err(format!("flat: a year of weather has {} numbers, not {}", HOURS * WEATHER, v.len()));
         }
         if let Some(i) = v.iter().position(|x| !x.is_finite()) {
-            return Err(format!("flat: the weather of hour {} has no number", i / WEATHER));
+            return Err(format!("flat: the weather of hour {} has no number", i / each));
         }
         let (mut air, mut sun) = (Vec::with_capacity(HOURS), Vec::with_capacity(HOURS));
-        for h in v.chunks_exact(WEATHER) {
+        for h in v.chunks_exact(each) {
             let (gamma, psi) = (h[6], h[7]);
             let (sin_g, cos_g) = gamma.sin_cos();
             let (sin_p, cos_p) = psi.sin_cos();
-            air.push(Air { t_e: h[0], we: h[2], theta_cw: 0.0, t_sky: h[1], wind: h[3] * 0.9 });
+            air.push(Air { t_e: h[0], we: h[2], theta_cw: if summer { h[10] } else { 0.0 }, t_sky: h[1], wind: h[3] * 0.9 });
             sun.push(Sun { i_dn: h[4], i_di: h[5], e_dn: h[8], e_di: h[9], sin_g, cos_g, sin_p, cos_p, gamma, psi });
         }
         let mut theta_rm = Vec::with_capacity(365);
@@ -196,19 +224,18 @@ impl Place {
             last = running_mean(j, last, &day);
             theta_rm.push(last);
         }
-        Ok(Place { climate: Climate { air, sun, theta_rm, adaptive: vec![false; 365], theta_base_ext: 0.0 }, suns: Suns::default(), panes: Vec::new() })
+        let adaptive = if summer { adaptive_comfort_period(&Rules::default(), &theta_rm) } else { vec![false; 365] };
+        Ok(Place { climate: Climate { air, sun, theta_rm, adaptive, theta_base_ext: 0.0 }, suns: Suns::default(), panes: Vec::new() })
     }
 
-    /// The Bbio of one house. `look` gets `LOOK` numbers of every hour.
-    pub fn bbio(&mut self, rules: &Rules, t: &Timetables, hours: &[Hour], schedule: &Schedule, f: &Flat, follow: Option<&[[f64; 4]]>, mut look: impl FnMut(&[f64; LOOK])) -> R<BbioAnswer> {
-        let phi_sh = heat_on_facets(rules, &mut self.suns, &self.climate, &f.facets, GROUND);
-        let opaque = Opaque { h: f.h, a_facade: f.facade, a_roof: f.roof, phi_sh };
+    /// The windows of a house over the year, kept for the next house that has the same.
+    pub(crate) fn panes_of(&mut self, rules: &Rules, calc: Calc, f: &Flat) -> Vec<Rc<WindowYear>> {
         let mut panes = Vec::with_capacity(f.windows.len());
         for w in &f.windows {
             let y = match self.panes.iter().find(|(o, a, _)| *a == f.area && same_glass(o, w)) {
                 Some(x) => x.2.clone(),
                 None => {
-                    let y = Rc::new(window_year(rules, &mut self.suns, &self.climate, Calc::ThB, w, GROUND, f.area));
+                    let y = Rc::new(window_year(rules, &mut self.suns, &self.climate, calc, w, GROUND, f.area));
                     if self.panes.len() >= 40 {
                         self.panes.remove(0);
                     }
@@ -218,17 +245,14 @@ impl Place {
             };
             panes.push(y);
         }
-        let k = 4f64.powf(2.0 / 3.0);
-        let (cp_v, cp_s, mut cp_t) = pressure_coefficients(f.band);
-        if rules.roof_by_slope == RoofBySlope::Closest && f.roof > 0.0 {
-            let from_vertical = 90.0 - f.slope;
-            // A roof of 10° counts as flat, also a rounding error away from it.
-            if from_vertical <= 80.0 - 1e-9 {
-                cp_t = if from_vertical > 60.0 { -0.5 } else { -0.2 };
-            }
-        }
-        let vertical = rules.air_between_storeys == AirBetweenStoreys::Closest && f.height >= 3.0;
-        let leaks = Leaks { cp_v, cp_s, cp_t, c_def_facade: f.facade * f.q4 / k, c_def_toit: f.roof * f.q4 / k, vertical, roof_at: vertical.then_some(f.height) };
+        panes
+    }
+
+    /// The Bbio of one house. `look` gets `LOOK` numbers of every hour.
+    pub fn bbio(&mut self, rules: &Rules, t: &Timetables, hours: &[Hour], schedule: &Schedule, f: &Flat, follow: Option<&[[f64; 4]]>, mut look: impl FnMut(&[f64; LOOK])) -> R<BbioAnswer> {
+        let phi_sh = heat_on_facets(rules, &mut self.suns, &self.climate, &f.facets, GROUND);
+        let opaque = Opaque { h: f.h, a_facade: f.facade, a_roof: f.roof, phi_sh };
+        let panes = self.panes_of(rules, Calc::ThB, f);
         let inlets = Inlets { self_regulating: false, m: 0.0, m_prime: 0.0, dp_1: 0.0, dp_2: 0.0, r: 1.0 };
         let glass: f64 = f.windows.iter().map(|w| w.area).sum();
         let [air0, mass0, omega0] = f.start;
@@ -242,8 +266,7 @@ impl Place {
             windows: &f.windows,
             panes: &panes,
             room: Room::new(f.area, f.inertia.0, f.inertia.1, f.h, glass)?,
-            // The heights count from the floor of the zone: a common height above the sea only moves the pressure indoors.
-            balance: AirBalance::new(&Rules { altitudes: Altitudes::Floor, ..rules.clone() }, leaks, inlets, 0.0, 0.0, f.height)?,
+            balance: f.balance(rules, inlets)?,
             volume: f.volume,
             a_z: f.area,
             n_adeq: f.adults,
@@ -301,11 +324,11 @@ impl BbioAnswer {
 
 /// All places and sets of rules that a caller has handed over.
 pub struct Desk {
-    timetables: Timetables,
-    hours: Vec<Hour>,
+    pub(crate) timetables: Timetables,
+    pub(crate) hours: Vec<Hour>,
     /// The published rules of the library with the additional ones that were asked for, and their timetable.
-    rules: Vec<(String, Rules, Schedule)>,
-    places: Vec<Option<Place>>,
+    pub(crate) rules: Vec<(String, Rules, Schedule)>,
+    pub(crate) places: Vec<Option<Place>>,
 }
 
 impl Desk {
@@ -342,7 +365,9 @@ impl Desk {
         }
         let mut r = Rules::named("library-published")?;
         for id in ids.split(',').filter(|x| !x.is_empty()) {
-            r.set(id, "closest")?;
+            // An id of the register, or a reading with its option: `summer-comfort-limit.outside-the-period=forced-to-zero`.
+            let (key, option) = id.split_once('=').unwrap_or((id, "closest"));
+            r.set(key, option)?;
         }
         let s = schedule(&r, &self.timetables, &self.hours);
         self.rules.push((ids.into(), r, s));

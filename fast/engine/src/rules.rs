@@ -77,6 +77,8 @@ rules! {
     restart_sum: RestartSum = "season-running-sums.start-of-the-restart-sum" { TwoDays = "two-days-after", OneDay = "one-day-after" }
     summer_cooling_season: SummerCoolingSeason = "season-of-the-day.cooling-season-in-summer-comfort" { EveryGroup = "every-group", Never = "never" }
     bbio_inlets: BbioInlets = "bbio-ventilation.inlets-of-the-project" { AsDesigned = "as-designed", None = "none" }
+    /// Not a reading of the specification, where a season changes only at 9 h: the library stops the heating before.
+    heat_in_period: HeatInPeriod = "season-of-the-day.heating-in-the-summer-period" { NineOClock = "until-nine-oclock-of-its-first-day", FirstHour = "none-from-its-first-hour" }
     summer_limit: SummerLimit = "summer-comfort-limit.same-as-the-comfort-indicators" { ThisSheet = "this-sheet", Sheet45 = "sheet-4-5" }
     summer_day: SummerDay = "summer-comfort-limit.start-or-end-of-the-hour" { End = "end", Start = "start" }
     summer_outside: SummerOutside = "summer-comfort-limit.outside-the-period" { Zero = "forced-to-zero", AsCalculated = "as-calculated" }
@@ -117,6 +119,12 @@ rules! {
     cooling_start: CoolingStart = "COOLING_START_THRESHOLD" { Published = "published", Closest = "closest" }
     house_height: HouseHeight = "HOUSE_HEIGHT_AS_ENTERED" { Published = "published", Closest = "closest" }
     buffer_windows: BufferWindows = "WINDOWS_TO_UNHEATED_SPACES" { Published = "published", Closest = "closest" }
+    // The same, for the summer comfort alone.
+    opaque_winter: OpaqueWinter = "OPAQUE_WINTER_FACTOR" { Published = "published", Closest = "closest" }
+    wall_horizon: WallHorizon = "NO_HORIZON_ON_WALLS" { Published = "published", Closest = "closest" }
+    shutter_day: ShutterDay = "SHUTTER_DAY_ENDS_AT_21_UTC" { Published = "published", Closest = "closest" }
+    windows_setpoint: WindowsSetpoint = "WINDOWS_AT_SETPOINT" { Published = "published", Closest = "closest" }
+    windows_night: WindowsNight = "WINDOWS_FOLLOW_NIGHT" { Published = "published", Closest = "closest" }
 }
 
 /// The readings of the library libthbce2020 0.14.0 as published, where they are not those of the specification.
@@ -128,6 +136,7 @@ const LIBRARY_PUBLISHED: &[(&str, &str)] = &[
     ("season-running-sums.start-of-the-restart-sum", "one-day-after"),
     ("season-running-sums.start-of-the-warm-sum", "one-day-until-four-weeks"),
     ("season-running-sums.window-after-a-clock-change", "last-672-hours"),
+    ("season-of-the-day.heating-in-the-summer-period", "none-from-its-first-hour"),
     ("shutter-closing.day-of-an-overruled-window", "light-on-the-window"),
     ("window-opening.nights-and-absences", "every-occupied-hour-in-the-bbio"),
     ("window-opening.path-between-the-branches", "between-the-branches"),
@@ -137,7 +146,6 @@ const LIBRARY_PUBLISHED: &[(&str, &str)] = &[
     ("long-heat-storage.hours-in-the-means", "as-printed"),
     ("group-heat-balance.start-of-the-summer-year", "steady-in-the-first-hour"),
     ("summer-comfort-limit.start-or-end-of-the-hour", "start"),
-    ("summer-comfort-limit.outside-the-period", "as-calculated"),
     ("recovered-losses.before-the-first-hour", "losses-of-the-tank"),
     ("heat-pump-in-an-hour.power-at-rest-beside-hot-water", "whole-hour"),
     ("restart-of-heating.end-of-the-year", "five-reduced-hours-then-normal"),

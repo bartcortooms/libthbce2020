@@ -538,6 +538,7 @@ fn prepare(rules: &Rules, shell: &Shell, s: &Systems, climate: &Climate, theta_i
             taps,
             programmer: s.programmer,
             theta_iich_plus,
+            coldest: None,
         },
     ))
 }

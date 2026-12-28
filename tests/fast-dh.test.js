@@ -1,0 +1,84 @@
+// The fast DH of fast/ beside the library (docs/fast.md). `npm run fast:compare-dh` does the same for as many random houses as you like.
+import { readFileSync } from 'node:fs'
+import { URL } from 'node:url'
+import { describe, expect, it } from 'vitest'
+import { loadFast } from '../fast/index.js'
+import { numbersOfDh, preparedDh, rulesOfDh, supportedDh } from '../fast/bridge/index.js'
+import { compareDh, randomFull, summerAt } from '../fast/bridge/test/compare-dh.js'
+import {
+  compile, compileDeclaration, compileShape, exampleHouse, officialDifferences, simulate, siteOf, teachingClimate, withComfortProfile
+} from '../dist/index.js'
+
+const systems = ['electric', 'air-air', 'air-water', 'gas'], both = ['published', 'closest']
+const example = kind => { const house = exampleHouse(kind); return compile(house, teachingClimate(siteOf(house))) }
+/**
+ * Degree hours between the two when each hour starts from the library. The electric tank of the library decides by a rounding error whether it heats
+ * once more after it is full, so its heat to the rooms differs a little. The other houses agree to a rounding error themselves.
+ */
+const TANK = 0.1
+async function agree(study) {
+  const tank = preparedDh(study).declarations.directJouleTank !== undefined
+  const found = await compareDh(study, 1e-6)
+  expect(found.library ?? found.refused).toBeUndefined()
+  expect(found.ledResult).toBeLessThan(tank ? TANK : 1e-6)
+  if (!tank) expect(found.first).toBeUndefined()
+}
+
+describe('the fast DH agrees with the library', () => {
+  for (const kind of systems) for (const profile of both) it(`${kind}, ${profile}`, () => agree(withComfortProfile(example(kind), profile)))
+  // Electric heaters, a heat pump on radiators and on a floor, a gas boiler; an electric tank and a heat pump for the water.
+  for (const seed of [2, 5, 8, 11, 14, 27, 28]) for (const profile of both) it(`random house ${seed}, ${profile}`, async () => {
+    const full = randomFull(seed)
+    await agree(withComfortProfile(compileDeclaration(full, await summerAt(full)), profile))
+  })
+  // One word can stand for two rules.
+  const words = new Set(Object.entries(officialDifferences).filter(([id]) => supportedDh[id] === 'engine').map(([, { words: { dh } }]) => dh))
+  for (const word of words) it(`${word} by itself`, async () => {
+    const full = randomFull(8), study = withComfortProfile(compileDeclaration(full, await summerAt(full)), 'hypotheses:' + word)
+    expect(rulesOfDh(preparedDh(study))).toEqual(Object.keys(officialDifferences).filter(id => officialDifferences[id].words.dh === word))
+    await agree(study)
+  })
+})
+
+it('knows every rule of the register for the DH', () => {
+  for (const [id, { closest }] of Object.entries(officialDifferences)) if (closest.includes('dh')) expect(supportedDh).toHaveProperty(id)
+})
+
+describe('a refusal of the DH', () => {
+  const plain = kind => {
+    const { building: { zones: [zone], ...rest }, declarations } = preparedDh(example(kind))
+    return globalThis.structuredClone({ building: { ...rest, zones: [{ ...zone }] }, declarations: { ...declarations } })
+  }
+  it.each([
+    ['FANS', 'electric', d => { d.comfortEnhancement = { kind: 'RESIDENTIAL_CEILING_FAN' } }],
+    ['OPENING', 'electric', d => { d.bayOpenings = { ...d.bayOpenings, hygienicWindowAeration: 'DECLARED' } }],
+    ['VENTILATION', 'electric', d => { d.system = { kind: 'BALANCED' } }],
+    ['EQUIPMENT', 'electric', d => { delete d.directJouleTank }],
+    ['EQUIPMENT', 'air-air', d => { d.thermodynamicWaterHeater = { ...d.thermodynamicWaterHeater, backup: 'ELECTRIC' } }],
+    ['EQUIPMENT', 'air-water', d => { d.sharedHp = { ...d.sharedHp, heatingBackup: {} } }],
+    ['UNKNOWN_FIELD', 'electric', d => { d.somethingNew = {} }]
+  ])('%s, %s', (code, kind, change) => {
+    const copy = plain(kind)
+    expect(numbersOfDh(copy).length).toBeGreaterThan(100)
+    change(copy.declarations)
+    expect(() => numbersOfDh(copy)).toThrow(expect.objectContaining({ name: 'Refused', code }))
+  })
+  it('RULE, for a profile that nobody told it about', () => {
+    expect(() => rulesOfDh({ declarations: { comfortProfile: 'unheard-of' } })).toThrow(expect.objectContaining({ code: 'RULE' }))
+  })
+})
+
+describe('the entry libthbce2020/fast', () => {
+  it('gives the DH of the report', async () => {
+    const study = example('air-water'), report = await simulate(study, { indicators: ['dh'] })
+    const found = (await loadFast()).dh(study)
+    expect(Object.keys(found)).toEqual(['dh'])
+    expect(found.dh).toBeCloseTo(report.dh.value, 5)
+  })
+  it('refuses the combined house, with a code and words', async () => {
+    const combined = JSON.parse(readFileSync(new URL('../examples/combined-house.json', import.meta.url), 'utf8'))
+    const answer = (await loadFast()).dh(compileShape(combined, teachingClimate(siteOf(combined))))
+    expect(answer.refused).toMatch(/^[A-Z_]+$/)
+    expect(answer.reason.length).toBeGreaterThan(10)
+  })
+})

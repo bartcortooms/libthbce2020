@@ -60,6 +60,11 @@ impl Storage {
         })
     }
 
+    /// From conductances in W/K and what the slow masses hold beyond the faster ones, J/K.
+    pub fn of(h_seq: f64, h_ann: f64, more_seq: f64, more_ann: f64) -> Storage {
+        Storage { h_seq, h_ann, rate_ms: more_seq / 3600.0, rate_ma: more_ann / 3600.0, ms: 18.0, ma: 18.0, ring: vec![0.0; 337], at: 0, sum_24: 0.0, sum_336: 0.0 }
+    }
+
     /// Sets the state, with the past of the daily mass, the most recent hour first.
     pub fn set(&mut self, ms: f64, ma: f64, past: &[f64]) {
         (self.ms, self.ma) = (ms, ma);

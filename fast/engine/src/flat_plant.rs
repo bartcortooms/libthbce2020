@@ -1,0 +1,128 @@
+//! Hot water and heating of a house as numbers, for `flat_dh.rs`. `../bridge/plant.js` writes them, in the same order.
+
+use crate::emitters::Programmer;
+use crate::flat::{Reader, R};
+use crate::boiler::{Boiler, Flue};
+use crate::heat_pump::*;
+use crate::pipes::*;
+use crate::plant::*;
+use crate::room::Emitter;
+use crate::rules::Rules;
+use crate::tank::*;
+use crate::ventilation::ExtractFlows;
+
+pub(crate) fn emitter(r: &mut Reader) -> R<Emitter> {
+    let [p_em, p_sd, delta_vs, delta_vt, delta_presence, asked] = r.list()?;
+    Ok(Emitter { p_em, p_sd, delta_vs, delta_vt, delta_presence, asked })
+}
+
+fn limits(r: &mut Reader) -> R<UseLimits> {
+    let kind = [LimitKind::None, LimitKind::Either, LimitKind::Both][r.index(2)?];
+    let [theta_min_am, theta_max_av] = r.list()?;
+    let l = UseLimits { kind, theta_min_am, theta_max_av };
+    l.check()?;
+    Ok(l)
+}
+
+fn table(r: &mut Reader, m: Machine) -> R<Table> {
+    let n = if m == Machine::HotWater { 35 } else { 25 };
+    let cells = |r: &mut Reader| (0..n).map(|_| r.num()).collect::<R<Vec<f64>>>();
+    let cop = cells(r)?;
+    Table::of(m, &cop, &cells(r)?)
+}
+
+fn pump_use(r: &mut Reader, m: Machine) -> R<PumpUse> {
+    let table = table(r, m)?;
+    let [w_aux, d_fou0, lr, ccp] = r.list()?;
+    Ok(PumpUse { table, part: PartLoad { w_aux, d_fou0, lr, ccp }, limits: limits(r)?, duct_fan: 0.0 })
+}
+
+fn tank(r: &mut Reader) -> R<Tank> {
+    let [litres, ua] = r.list()?;
+    let hours = [TankHours::Permanent, TankHours::Night, TankHours::Day][r.index(2)?];
+    let hysteresis = r.num()?;
+    let sensor = r.index(4)?;
+    let [theta_max, setpoint, departure] = r.list()?;
+    Tank::new(&TankData { litres, insulation: Insulation::Certified(ua), row: TankRow::Other, hours, hysteresis, sensor, theta_max, setpoint, departure })
+}
+
+fn place(r: &mut Reader) -> R<Place> {
+    let inside = r.flag()?;
+    let b = r.num()?;
+    Ok(if inside { Place::Inside } else { Place::Outside(b) })
+}
+
+/// The pipes of the heating, and the outdoor temperature of the coldest day for their water.
+fn network(r: &mut Reader) -> R<(HeatingPipes, f64)> {
+    let flow = [FlowMode::Continuous, FlowMode::Intermittent, FlowMode::Variable][r.index(2)?];
+    let regulation = [Regulation::ConstantDeparture, Regulation::ConstantReturn, Regulation::OutdoorTemperature][r.index(2)?];
+    let pump = [Pump::None, Pump::ConstantSpeed, Pump::ConstantPressure, Pump::ReducedPressure][r.index(3)?];
+    let [departure, ret, drop, departure_min, outdoor_limit, coldest] = r.list()?;
+    let [q_nom, q_resid, pump_power] = r.list()?;
+    let [inside, u_inside, outside, u_outside, b] = r.list()?;
+    let pipes = HeatingPipes { departure, ret, drop, flow, regulation, pump, pump_power, q_nom, q_resid, departure_min, outdoor_limit, inside, u_inside, outside, u_outside, b };
+    pipes.check(coldest)?;
+    Ok((pipes, coldest))
+}
+
+/// Everything but the emitters of the rooms, whose heat this only passes on.
+pub(crate) fn equipment(_rules: &Rules, r: &mut Reader, heat: &Emitter) -> R<Equipment> {
+    let [q_spec, fan] = r.list()?;
+    let [litres, litres_gross, theta, inside, outside, b] = r.list()?;
+    let taps = TapLosses::of(theta, inside, outside, b);
+    let water_place = place(r)?;
+    let kind = r.index(2)?;
+    let tank = tank(r)?;
+    let water = if kind == 0 {
+        WaterSource::Element { tank, power: r.num()? }
+    } else if kind == 2 {
+        let exchanger = Exchanger { zone: r.index(4)?, height: r.num()?, ua: Some(r.num()?) };
+        exchanger.check()?;
+        WaterSource::HeatingPump { tank, exchanger, table: table(r, Machine::HotWater)?, limits: limits(r)? }
+    } else {
+        let exchanger = Exchanger { zone: r.index(4)?, height: r.num()?, ua: Some(r.num()?) };
+        exchanger.check()?;
+        WaterSource::Pump { tank, exchanger, machine: pump_use(r, Machine::HotWater)? }
+    };
+    // The heating: electric heaters or air, a heat pump on the water of the heating, or a boiler on it.
+    let source = r.index(2)?;
+    let mut system = HeatingSystem { emitters: vec![0], nets: Vec::new(), constant: None, source: HeatSource::Joule(f64::INFINITY) };
+    let (mut boiler, mut boiler_power, mut boiler_place, mut coldest) = (None, 0.0, Place::Inside, None);
+    if source > 0 {
+        let (net, cold) = network(r)?;
+        coldest = Some(cold);
+        system.nets.push((net, vec![0]));
+        let follows = r.flag()?;
+        let constant = r.num()?;
+        system.constant = (!follows).then_some(constant);
+    }
+    if source == 1 {
+        system.source = HeatSource::Pump(pump_use(r, Machine::HeatingWater)?);
+    } else if source == 2 {
+        let of: [f64; 8] = r.list()?;
+        boiler = Some(Boiler::of(of, [Flue::NoFan, Flue::Fan, Flue::Damper][r.index(2)?])?);
+        boiler_power = 1000.0 * of[0];
+        boiler_place = place(r)?;
+        system.source = HeatSource::Boiler;
+    }
+    if kind == 2 && source != 1 {
+        return Err("flat: the tank needs the heat pump of the heating".into());
+    }
+    Ok(Equipment {
+        flows: ExtractFlows { q_spec, fan, ..Default::default() },
+        shares: vec![1.0],
+        asked: vec![heat.asked],
+        systems: vec![system],
+        boiler,
+        boiler_power,
+        boiler_place,
+        water,
+        water_place,
+        litres,
+        litres_gross,
+        taps,
+        programmer: Programmer::FixedHours,
+        theta_iich_plus: 19.0,
+        coldest,
+    })
+}

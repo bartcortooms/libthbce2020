@@ -79,6 +79,10 @@ impl TapPipes {
 }
 
 impl TapLosses {
+    /// From what the pipes inside and outside lose in the first hour of a draw, W/K.
+    pub fn of(theta: f64, inside: f64, outside: f64, b: f64) -> TapLosses {
+        TapLosses { theta, vc: inside, hvc: outside, b }
+    }
     /// Heat lost inside and outside in an hour, Wh.
     #[inline]
     pub fn hour(&self, rules: &Rules, q: f64, q_before: f64, theta_i: f64, theta_e: f64) -> (f64, f64) {

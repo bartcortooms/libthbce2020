@@ -21,6 +21,10 @@ export type FastRefusalCode =
   | 'START'
   | 'SETPOINT'
   | 'SHUTTER'
+  | 'VENTILATION'
+  | 'EQUIPMENT'
+  | 'FANS'
+  | 'OPENING'
   | 'UNKNOWN_FIELD'
   | 'INCOMPLETE'
 
@@ -31,6 +35,12 @@ export interface FastBbio {
   readonly heatingNeeds: number
   readonly coolingNeeds: number
   readonly lightingNeeds: number
+}
+
+/** The degree hours of discomfort in summer, °C·h: `report.dh.value`. */
+export interface FastDh {
+  readonly refused?: undefined
+  readonly dh: number
 }
 
 export interface FastRefusal {
@@ -45,6 +55,11 @@ export interface FastCalculator {
    * ask the library: `simulate(study, { indicators: ['bbio'] })`. An error means a mistake in this calculation: use the library, and load this again.
    */
   bbio(study: Study): FastBbio | FastRefusal
+  /**
+   * The DH of a full study, in the same way, with the rules of its comfort profile. An error can also mean that the library would stop too: a tank
+   * that is too small for the house, or outdoor air that the correction for altitude makes drier than dry.
+   */
+  dh(study: Study): FastDh | FastRefusal
 }
 
 /**

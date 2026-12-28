@@ -14,7 +14,24 @@ export const supported = {
   BLIND_KEEPS_U_VALUE: 'changes nothing: it is about automatic Venetian blinds, and a house with one is refused (VENETIAN_BLIND)'
 }
 
-const dh = 'only in DH, which this bridge does not calculate yet'
+/** Known, for the DH. */
+export const supportedDh = {
+  OPAQUE_WINTER_FACTOR: 'engine',
+  NO_HORIZON_ON_WALLS: 'engine',
+  BRIDGE_HORIZONTAL_SUN: 'engine',
+  SHUTTER_DAY_ENDS_AT_21_UTC: 'engine',
+  WINDOWS_AT_SETPOINT: 'engine',
+  WINDOWS_FOLLOW_NIGHT: 'engine',
+  AIR_BETWEEN_STOREYS: 'engine',
+  ROOF_BY_SLOPE: 'engine',
+  ASSUMED_SHUTTER_LIMITS: 'engine',
+  HOUSE_HEIGHT_AS_ENTERED: 'engine',
+  WINDOWS_TO_UNHEATED_SPACES: 'engine',
+  FANS_AT_SETPOINT: 'changes nothing: a house with ceiling fans is refused (FANS)',
+  BLIND_AS_IN_BBIO: 'changes nothing: a house with a Venetian blind is refused (VENETIAN_BLIND)',
+  BLIND_KEEPS_U_VALUE: 'changes nothing: a house with a Venetian blind is refused (VENETIAN_BLIND)'
+}
+const dh = 'only in DH'
 const cep = 'only in Cep, which this bridge does not calculate yet'
 /** Known to the library and not to this calculation, with the reason. A profile of the Bbio that has one is refused (RULE). */
 export const unsupported = {

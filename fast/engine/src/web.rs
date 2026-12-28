@@ -130,15 +130,25 @@ pub extern "C" fn flat_rules(p: *mut u8, n: usize) -> i32 {
     let ids = take(p, n).unwrap_or_default();
     desk(|d| d.rules(&ids))
 }
-/// The number of values at `numbers_out()`.
-#[no_mangle]
-pub extern "C" fn flat_bbio(place: usize, rules: usize, p: *mut f64, n: usize, follow: *mut f64, m: usize, every_hour: u32) -> i32 {
-    let v = take_numbers(p, n);
-    let follow = if m == 0 { Vec::new() } else { take_numbers(follow, m) };
+type Run = fn(&mut Desk, usize, usize, &[f64], &[f64], bool) -> Result<Vec<f64>, String>;
+fn flat(run: Run, place: usize, rules: usize, house: Vec<f64>, follow: Vec<f64>, every_hour: bool) -> i32 {
     desk(|d| {
-        let a = d.bbio(place, rules, &v, &follow, every_hour != 0)?;
+        let a = run(d, place, rules, &house, &follow, every_hour)?;
         let n = a.len();
         NUMBERS.with(|x| *x.borrow_mut() = a);
         Ok(n)
     })
+}
+fn followed(p: *mut f64, m: usize) -> Vec<f64> {
+    if m == 0 { Vec::new() } else { take_numbers(p, m) }
+}
+
+/// The number of values at `numbers_out()`.
+#[no_mangle]
+pub extern "C" fn flat_bbio(place: usize, rules: usize, p: *mut f64, n: usize, follow: *mut f64, m: usize, every_hour: u32) -> i32 {
+    flat(Desk::bbio, place, rules, take_numbers(p, n), followed(follow, m), every_hour != 0)
+}
+#[no_mangle]
+pub extern "C" fn flat_dh(place: usize, rules: usize, p: *mut f64, n: usize, follow: *mut f64, m: usize, every_hour: u32) -> i32 {
+    flat(Desk::dh, place, rules, take_numbers(p, n), followed(follow, m), every_hour != 0)
 }

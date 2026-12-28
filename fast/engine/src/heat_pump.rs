@@ -109,6 +109,19 @@ pub struct Table {
     pub pabs_pivot: f64,
 }
 
+impl Table {
+    /// A table that another program has completed: COP and kW, a row for each printed temperature downstream.
+    pub fn of(m: Machine, cop: &[f64], pabs: &[f64]) -> Result<Table, String> {
+        let p = printed(m);
+        let rows = |v: &[f64]| v.chunks_exact(5).map(|r| [r[0], r[1], r[2], r[3], r[4]]).collect::<Vec<_>>();
+        if cop.len() != p.aval.len() * 5 || pabs.len() != cop.len() || cop.iter().chain(pabs).any(|x| !(*x > 0.0)) {
+            return Err("heat pump: the table needs a number above 0 in each cell".into());
+        }
+        let at = p.rank_aval.iter().position(|r| *r == 1).unwrap() * 5 + p.pivot;
+        Ok(Table { aval: p.aval, amont: p.amont, cop: rows(cop), pabs: rows(pabs), cop_pivot: cop[at], pabs_pivot: pabs[at] })
+    }
+}
+
 /// Component `heat-pump-performance-table`.
 pub fn performance_table(m: Machine, known: &Known) -> Result<Table, String> {
     let p = printed(m);

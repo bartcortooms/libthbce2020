@@ -18,7 +18,7 @@ pub struct Leaks {
     pub c_def_facade: f64,
     pub c_def_toit: f64,
     pub vertical: bool,
-    /// Height of the leaks in the roof above the floor, where it is not the height of the zone up to its limit.
+    /// The rule AIR_BETWEEN_STOREYS: height of the leaks in the roof above the floor. The inlets then stay together, as in one storey.
     pub roof_at: Option<f64>,
 }
 
@@ -84,13 +84,15 @@ pub struct AirFlows {
 impl AirBalance {
     pub fn new(rules: &Rules, leaks: Leaks, inlets: Inlets, z: f64, h_plancher: f64, h_zone: f64) -> Result<Self, String> {
         let h = h_zone.min(if leaks.vertical { 15.0 } else { 3.0 });
+        let split = leaks.vertical && leaks.roof_at.is_none();
+        let h_in = if split { h } else { h_zone.min(3.0) };
         let z0 = match rules.altitudes {
             Altitudes::AsPrinted => z + h_plancher,
             Altitudes::Floor => 0.0,
             Altitudes::Ground => h_plancher,
         };
         let mut leak = [0.25, 0.75];
-        let mut inlet = if leaks.vertical { [0.25, 0.75] } else { [0.92, 0.92] };
+        let mut inlet = if split { [0.25, 0.75] } else { [0.92, 0.92] };
         match rules.opening_heights {
             OpeningHeights::EachItsOwn => {}
             OpeningHeights::Leaks => inlet = leak,
@@ -116,7 +118,7 @@ impl AirBalance {
         Ok(AirBalance {
             leaks,
             inlets,
-            z: [z0 + leak[0] * h, z0 + leak[1] * h, z0 + leaks.roof_at.unwrap_or(h), z0 + inlet[0] * h, z0 + inlet[1] * h],
+            z: [z0 + leak[0] * h, z0 + leak[1] * h, z0 + leaks.roof_at.unwrap_or(h), z0 + inlet[0] * h_in, z0 + inlet[1] * h_in],
             k_facade: leaks.c_def_facade / 4.0 / 3600.0,
             k_roof: leaks.c_def_toit / 3600.0,
             k_in: m / 4.0,

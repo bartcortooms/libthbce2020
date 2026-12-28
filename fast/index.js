@@ -19,15 +19,17 @@ async function bytesOf(source) {
 
 export async function loadFast(source = file()) {
   const engine = await fastBbio(await bytesOf(source))
-  return {
-    bbio(study) {
-      try {
-        const { bbio, heatingNeeds, coolingNeeds, lightingNeeds } = engine.bbio(study)
-        return { bbio, heatingNeeds, coolingNeeds, lightingNeeds }
-      } catch (error) {
-        if (error instanceof Refused) return { refused: error.code, reason: error.message }
-        throw error
-      }
+  const orRefusal = calculate => {
+    try { return calculate() } catch (error) {
+      if (error instanceof Refused) return { refused: error.code, reason: error.message }
+      throw error
     }
+  }
+  return {
+    bbio: study => orRefusal(() => {
+      const { bbio, heatingNeeds, coolingNeeds, lightingNeeds } = engine.bbio(study)
+      return { bbio, heatingNeeds, coolingNeeds, lightingNeeds }
+    }),
+    dh: study => orRefusal(() => ({ dh: engine.dh(study).dh }))
   }
 }

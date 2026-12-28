@@ -1,7 +1,7 @@
 /** What this calculation refuses, before it begins. The codes stay the same from version to version: a caller then takes the library. */
 export const refusals = {
-  NOT_PREPARED: 'the library has no Bbio ready for this study',
-  NO_WEATHER: 'the climate of the study has no year for the Bbio',
+  NOT_PREPARED: 'the library has not prepared the indicator for this study',
+  NO_WEATHER: 'the climate of the study has no year for the indicator',
   RULE: 'the profile of the study has a rule that this calculation does not know',
   SEVERAL_ZONES: 'the building has more than one zone or thermal group',
   NOT_A_HOUSE: 'the use is not a house of one or two dwellings',
@@ -19,6 +19,10 @@ export const refusals = {
   START: 'the first hour is not a fixed state',
   SETPOINT: 'the setpoints are not those of the conventional Bbio',
   SHUTTER: 'a shutter has a control that this calculation does not know',
+  VENTILATION: 'the air is not simply extracted from the rooms, with inlets that this calculation knows',
+  EQUIPMENT: 'the heating or the hot water comes from equipment that this calculation does not know',
+  FANS: 'there are ceiling fans',
+  OPENING: 'the windows open in a way that this calculation does not know',
   UNKNOWN_FIELD: 'the study has a field that this calculation was never told about',
   INCOMPLETE: 'a number that this calculation needs is missing'
 }

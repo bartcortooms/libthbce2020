@@ -5,7 +5,7 @@ import { supported } from './rules.js'
 
 const VERSION = 1
 const HOUSE = 1, COOLING = 26
-const raw = value => typeof value === 'number' ? value : value?.value ?? Number(value)
+export const raw = value => typeof value === 'number' ? value : value?.value ?? Number(value)
 
 /** The prepared building and Bbio declaration of a study of either kind. */
 export function preparedBbio(study) {
@@ -18,12 +18,14 @@ export function preparedBbio(study) {
 
 /** The ids of the rules that a study asks for in place of the published ones. */
 export function rulesOf({ bbio }) {
-  const profile = bbio.comparisonProfile
+  return rulesOfProfile('bbio', bbio.comparisonProfile, supported)
+}
+export function rulesOfProfile(indicator, profile, known) {
   if (profile === undefined || profile === 'published') return []
-  const ids = lib.rulesOfProfile('bbio', profile)
+  const ids = lib.rulesOfProfile(indicator, profile)
   refuse(ids === undefined, 'RULE', String(profile))
-  for (const id of ids) refuse(!(id in supported), 'RULE', id)
-  return ids.filter(id => supported[id] === 'engine')
+  for (const id of ids) refuse(!(id in known), 'RULE', id)
+  return ids.filter(id => known[id] === 'engine')
 }
 
 // Annexe III counts directions clockwise from the south.
@@ -71,7 +73,8 @@ class Masks {
   }
 }
 
-/** Sunlight that a wall, roof or floor takes, in m², and what it gives to the sky, in W/K. Undefined where it sees neither. */
+/** Sunlight that a wall, roof or floor takes, in m², and what it gives to the sky, in W/K. Undefined where it sees neither.
+ *  `summer` is for the DH: not a thermal bridge, and the sunlight it takes in the adaptive comfort period. */
 function facetOf(surface, kind, masks) {
   const where = `${kind} ${surface.id}`, authored = surface.opaqueSolar
   const effective = lib.resolveDeclaredEffectiveOpaqueBoundary({ declaredEffectiveBoundary: surface.declaredEffectiveBoundary, opaqueSolar: authored,
@@ -81,21 +84,25 @@ function facetOf(surface, kind, masks) {
   refuse(solar.factorSource === 'VEGETATED', 'VEGETATED', where)
   const uKBeta = lib.opaqueUValueAtRealInclination(surface, kind)
   // Both are proportional to what arrives, so one unit gives the whole year.
-  const sun = raw(lib.calculateOpaqueSurfaceSolarGain({ area: surface.area, uKBeta: surface.uValue, irradiance: 1, solar, simulationTime: 0, context: where }))
+  const unit = { area: surface.area, uKBeta: surface.uValue, irradiance: 1, solar, simulationTime: 0, context: where }
+  const sun = raw(lib.calculateOpaqueSurfaceSolarGain(unit))
   const sky = raw(lib.calculateOpaqueSurfaceColdSkyGain({ area: surface.area, uKBeta, coldSkyFluxDensity: 25, exposure: solar, context: where }))
-  return [sun, sky, annex(surface.orientation), kind === 'Floor' ? 180 : raw(surface.inclination), 0,
-    masks.add({ near: solar.nearMasks, azimuthal: solar.azimuthalMasks, where })]
+  return { row: [sun, sky, annex(surface.orientation), kind === 'Floor' ? 180 : raw(surface.inclination), 0,
+    masks.add({ near: solar.nearMasks, azimuthal: solar.azimuthalMasks, where })],
+  summer: () => [0, raw(lib.calculateDhOpaqueSurfaceSolarGain(unit, true))] }
 }
 
 function facetsOfBridge(bridge, masks) {
   const where = `Bridge ${bridge.id}`
   const { radiation, sfC, surfaces, bSolar, bSky } = lib.describeThermalBridgeRadiation(bridge)
   const sun = bridge.length * sfC * bSolar, sky = bridge.length * raw(bridge.psiValue) * bSky
-  if (sun === 0 && sky === 0) return []
-  if (radiation.mode === 'SIMPLIFIED') return [[sun, 0, 0, 90, 1, 0]]
+  // A bridge of a drawn surface or through the soil has one factor for the whole year.
+  const summer = () => [1, 'planarSurface' in radiation || 'throughSoil' in radiation ? sun : bridge.length * radiation.sfE * bSolar]
+  if (sun === 0 && sky === 0 && !radiation.sfE) return []
+  if (radiation.mode === 'SIMPLIFIED') return [{ row: [sun, 0, 0, 90, 1, 0], summer }]
   const { masks: own, annexAzimuth, inclination } = radiation
-  return surfaces.map(() => [sun, sky, annexAzimuth, inclination, 0, own === 'NONE' ? 0
-    : masks.add({ azimuthal: own.azimuthalMasks, near: own.kind === 'NEAR_AND_AZIMUTHAL' && own.profile === 'VERTICAL' ? own.nearMasks : [], where })])
+  return surfaces.map(() => ({ row: [sun, sky, annexAzimuth, inclination, 0, own === 'NONE' ? 0
+    : masks.add({ azimuthal: own.azimuthalMasks, near: own.kind === 'NEAR_AND_AZIMUTHAL' && own.profile === 'VERTICAL' ? own.nearMasks : [], where })], summer }))
 }
 
 const PASSAGE = [0, 1, 2, 3, 4]
@@ -119,7 +126,7 @@ function shutterOf(window, where) {
     limits.vventlimAutoMs ?? 1e9, limits.temperaturesAssumed ? 1 : 0]
 }
 
-function windowOf(window, { masks, noise }) {
+function windowOf(window, { masks, noise, opens: allowed }) {
   const where = `Window ${window.id}`
   refuse(window.product !== undefined, 'PRODUCT_WINDOW', where)
   refuse(window.buffered === true || window.nonSolarizedBuffer !== undefined, 'BUFFER_WINDOW', where)
@@ -128,18 +135,21 @@ function windowOf(window, { masks, noise }) {
   refuse(baySolar?.exposure !== 'EXTERIOR_AIR', 'BUFFER_WINDOW', where)
   const light = lib.resolveWindowBareLightTransmissions({ source: window.bareLight, orientation: window.orientation, inclination: window.inclination,
     revealNearMask: window.revealNearMask, nearMasks: baySolar.nearMasks })
-  const factors = (solar, tli, tlid) => ['sw1', 'sw2', 'sw3'].map(way => solar.c[way] * baySolar.bSolar).concat(tli, tlid)
-  const bare = factors(assembledSolarFactors, light.tliSp, light.tlidSp)
+  const factors = (solar, tli, tlid, when = 'c') => ['sw1', 'sw2', 'sw3'].map(way => solar[when]?.[way] * baySolar.bSolar).concat(tli, tlid)
+  const both = when => {
+    const bare = factors(assembledSolarFactors, light.tliSp, light.tlidSp, when)
+    return [...bare, ...(covers ? factors(protectedAssembledSolarFactors, covered.global, covered.diffuse, when) : bare)]
+  }
   // A door has no noise class, because nobody airs a room with it.
-  const opens = window.type === 'door' ? 0 : window.aouvMaxFraction, exposed = NOISE[noise.get(window)]
+  const opens = window.type === 'door' || allowed?.includes(window.id) === false ? 0 : window.aouvMaxFraction, exposed = NOISE[noise.get(window)]
   refuse(opens !== 0 && exposed === undefined, 'INCOMPLETE', where + ' noise')
   const u = raw(window.uValue), covers = window.pmType !== undefined
   const shutter = shutterOf(window, where)
-  return [raw(window.area), annex(window.orientation), raw(window.inclination), u, covers ? raw(window.uValueWithPM) : u,
-    ...bare, ...(covers ? factors(protectedAssembledSolarFactors, covered.global, covered.diffuse) : bare), ...shutter,
+  return { row: [raw(window.area), annex(window.orientation), raw(window.inclination), u, covers ? raw(window.uValueWithPM) : u,
+    ...both('c'), ...shutter,
     opens, exposed ?? 0,
     covers ? PASSAGE[window.pmAirPassageClass] : 0,
-    masks.add({ reveal: window.revealNearMask, near: baySolar.nearMasks, azimuthal: baySolar.azimuthalMasks, where })]
+    masks.add({ reveal: window.revealNearMask, near: baySolar.nearMasks, azimuthal: baySolar.azimuthalMasks, where })], summer: () => both('e') }
 }
 
 /** Mean slope of the surfaces that count as roof for the wind, from the horizontal. */
@@ -154,6 +164,7 @@ function slopeOf({ walls, windows, roofs }) {
 }
 
 const list = rows => [rows.length, ...rows.flat()]
+const rows = parts => list(parts.map(({ row }) => row))
 const BANDS = ['BELOW_15_M', 'FROM_15_TO_50_M', 'ABOVE_50_M']
 
 // Every field that this file reads, that the library's functions read for it, or that does not count for a Bbio. Any other is refused,
@@ -172,32 +183,31 @@ const fields = Object.fromEntries(Object.entries({
     gpmControl gpmClockType gpmDaySchedule gpmAutoController manualVenetianOptics manualVenetianOpticsThC manualVenetianOpticsThD product buffered nonSolarizedBuffer`,
   linearThermalBridges: 'id name type groupIds bFactor ratioPsiBoundary psiValue length radiation'
 }).map(([kind, names]) => [kind, new Set(names.trim().split(/\s+/))]))
-function known(kind, item) {
+export function known(kind, item) {
   for (const [name, value] of Object.entries(item ?? {})) refuse(value !== undefined && !fields[kind].has(name), 'UNKNOWN_FIELD', [kind, item.id, name].filter(Boolean).join(' '))
 }
 
-/** Every number of a house, or a refusal. Nothing is calculated for an hour here. */
-export function numbersOf({ building, bbio }) {
+/**
+ * The rooms and what is around them, for either calculation. `numbers` takes what differs: the flow of the supply and of the extracted air, and
+ * air, mass and moisture before the first hour. `opens`: the windows that open, where not all do. `summer`: what only the DH reads.
+ */
+export function roomsOf(building, opens) {
   refuse(building.zones.length !== 1 || building.zones[0].groups.length !== 1, 'SEVERAL_ZONES')
   const [zone] = building.zones, [group] = zone.groups, { envelope } = building
   refuse(zone.usage !== HOUSE, 'NOT_A_HOUSE')
-  refuse(bbio.sharedZoneBbio !== undefined, 'SHARED_AIR')
   refuse(building.solarizedBuffers?.length > 0, 'SOLARIZED_BUFFER')
   refuse(envelope.pointThermalBridges.length > 0, 'POINT_BRIDGE')
   refuse(envelope.windExposure !== 'average', 'SITE_WIND')
   refuse(group.heatingSetpoint !== 19, 'SETPOINT', 'heating')
   refuse(group.coolingSetpoint !== undefined && group.coolingSetpoint !== COOLING, 'SETPOINT', 'cooling')
-  known('building', building); known('bbio', bbio); known('zone', zone); known('group', group); known('envelope', envelope)
+  known('building', building); known('zone', zone); known('group', group); known('envelope', envelope)
   known('dwellingInfo', zone.dwellingInfo); known('infiltrationGeometry', zone.infiltrationGeometry)
   for (const kind of ['walls', 'roofs', 'floors', 'windows', 'linearThermalBridges']) for (const item of envelope[kind]) known(kind, item)
-  const { initialization, initialHumidity } = bbio, { air, mass } = initialization?.fixed ?? {}
-  refuse(initialization?.mode !== 'fixed' || !Number.isFinite(mass) || initialHumidity?.length !== 1, 'START')
-
   const masks = new Masks(), noise = lib.resolveBayOpeningNoiseExposure(building)
   const q4 = envelope.q4PaSurf ?? zone.effectiveQ4PaSurf
   const { facadeAreaM2, roofAreaM2 } = lib.classifyGroupLossSurfaces(building, group.id)
   refuse(!(q4 * (facadeAreaM2 + roofAreaM2) > 0), 'NO_LEAK')
-  const windows = envelope.windows.map(window => windowOf(window, { masks, noise }))
+  const windows = envelope.windows.map(window => windowOf(window, { masks, noise, opens }))
   const facets = [
     ...envelope.walls.map(wall => facetOf(wall, 'Wall', masks)), ...envelope.roofs.map(roof => facetOf(roof, 'Roof', masks)),
     ...envelope.floors.map(floor => facetOf(floor, 'Floor', masks))
@@ -208,7 +218,6 @@ export function numbersOf({ building, bbio }) {
     else if (part.kind === 'linear-bridge') opaque += part.length * part.psi * part.bTherm
     else if (part.family === 'vr-box') bays += part.area * part.uSp * part.bTherm
   }
-  const flows = lib.resolveAuthoredResidentialBbioVentilationFlows(group.id, group.residentialBbioVentilationSystems)
   const { amqSurf, cmqSurf } = lib.resolveGroupDailyInertia(group)
   const { averageDwellingArea, numberOfDwellings } = zone.dwellingInfo
   const { hZone, pressureHeightBand } = zone.infiltrationGeometry
@@ -216,27 +225,44 @@ export function numbersOf({ building, bbio }) {
   if (band < 0) throw new Refused('SITE_WIND', String(pressureHeightBand))
   const inner = (group.windowsToUnheatedSpaces ?? []).map(({ area, aouvMaxFraction, orientation, inclination, noiseZone }) =>
     [annex(orientation), inclination, area * aouvMaxFraction, NOISE[noiseZone]])
-  const numbers = Float64Array.from([VERSION,
+  const numbers = (flows, start) => [VERSION,
     raw(group.area), building.regulatoryReferenceSurface.value, raw(group.volume),
     lib.OccupancyCalculator.calculateNadeq(zone.usage, averageDwellingArea, numberOfDwellings), amqSurf, cmqSurf, opaque, bays,
     q4, facadeAreaM2, roofAreaM2, slopeOf(envelope), raw(hZone), band,
     ...[undefined, { heightAsEntered: true }].map(rule => raw(lib.resolveOpeningStackHeight(zone.usage, group, rule))),
-    raw(flows.supply), raw(flows.extract), air === 'setpoint' ? raw(group.heatingSetpoint) : air, mass, raw(initialHumidity[0].humidity),
-    ...list(masks.blocks), ...list(facets), ...list(windows), ...list(inner)])
-  const missing = numbers.findIndex(value => !Number.isFinite(value))
+    ...flows, ...start, ...list(masks.blocks), ...rows(facets), ...rows(windows), ...list(inner)]
+  return { zone, group, numbers, summer: () => [...facets, ...windows].flatMap(part => part.summer()) }
+}
+
+/** The list for the engine, once every number in it is one. */
+export function complete(values) {
+  const numbers = Float64Array.from(values), missing = numbers.findIndex(value => !Number.isFinite(value))
   refuse(missing >= 0, 'INCOMPLETE', 'number ' + missing)
   return numbers
+}
+
+/** Every number of a house for the Bbio, or a refusal. Nothing is calculated for an hour here. */
+export function numbersOf({ building, bbio }) {
+  refuse(bbio.sharedZoneBbio !== undefined, 'SHARED_AIR')
+  known('bbio', bbio)
+  const { group, numbers } = roomsOf(building)
+  const { initialization, initialHumidity } = bbio, { air, mass } = initialization?.fixed ?? {}
+  refuse(initialization?.mode !== 'fixed' || !Number.isFinite(mass) || initialHumidity?.length !== 1, 'START')
+  const { supply, extract } = lib.resolveAuthoredResidentialBbioVentilationFlows(group.id, group.residentialBbioVentilationSystems)
+  return complete(numbers([raw(supply), raw(extract)], [air === 'setpoint' ? raw(group.heatingSetpoint) : air, mass, raw(initialHumidity[0].humidity)]))
 }
 
 const WEATHER = ['outdoorC', 'skyC', 'humidityKgPerKg', 'windMs', 'directNormalWm2', 'diffuseHorizontalWm2', 'solarElevationRad', 'solarAzimuthRad',
   'directNormalLux', 'diffuseHorizontalLux']
 
 /** One year of one place: what the library itself takes for each hour, after its corrections for the site. */
-export function weatherOf(climate) {
-  const year = new Float64Array(8760 * WEATHER.length)
+export function weatherOf(climate, scenario = 'Th-BC') {
+  // The DH needs the cold water too, for the heat that a tank gives to the rooms.
+  const names = scenario === 'Th-D' ? [...WEATHER, 'coldWaterC'] : WEATHER
+  const year = new Float64Array(8760 * names.length)
   for (let hour = 0; hour < 8760; hour++) {
-    const now = climate.hour('Th-BC', hour)
-    WEATHER.forEach((name, k) => { year[hour * WEATHER.length + k] = now[name] })
+    const now = climate.hour(scenario, hour)
+    names.forEach((name, k) => { year[hour * names.length + k] = now[name] })
   }
   return year
 }

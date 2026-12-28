@@ -65,6 +65,17 @@ pub struct Boiler {
     share_rest: f64,
 }
 
+impl Boiler {
+    /// A condensing boiler for natural gas whose values another program has settled: powers in kW, efficiencies in percent of the
+    /// higher heating value, then the loss at rest and the electricity at rest, at full and at part load, W.
+    pub fn of([p_nom, p_int, r_nom, r_int, q_po_30, w_rest, w_nom, w_int]: [f64; 8], flue: Flue) -> Result<Boiler, String> {
+        let known = BoilerData { kind: BoilerKind::Condensing, fuel: Fuel::NaturalGas, p_nom, p_int, r_nom: Efficiency::Certified(r_nom), r_int: Efficiency::Certified(r_int),
+            q_po_30: Some(q_po_30), w_rest: Some(w_rest), w_nom: Some(w_nom), w_int: Some(w_int), flue };
+        // An efficiency on the higher heating value stays below 100, but the default at part load may come near.
+        boiler(&known)
+    }
+}
+
 /// Component `boiler-performance`.
 pub fn boiler(d: &BoilerData) -> Result<Boiler, String> {
     let e = |t: &str| Err(format!("boiler: {t}"));

@@ -1,8 +1,8 @@
-# A faster Bbio for many variants
+# A faster Bbio and DH for many variants
 
 The library takes about half a second for the Bbio of a house. `libthbce2020/fast` takes 6 to 8 ms for the same house. That is fast enough for a slider that answers at once, or for a hundred variants of a wall. It is a second calculation, written in Rust and compiled to WebAssembly. **It is experimental, and the library stays the reference.**
 
-It only has the Bbio so far. DH, Cep, hours and explanations come from `simulate`.
+It has the Bbio, and the DH for the most common equipment, which takes about 15 ms. Cep, hours and explanations come from `simulate`.
 
 ## Use it
 
@@ -27,6 +27,8 @@ if (answer.refused) {
 
 The library reads, checks and completes the study as always, which takes about 1 ms. Any compiled study will do: a house, a shell, a described shape, an import. `bbio` is in points and the three needs are in kWh/m², with the names of `report.bbio.detail.components`. The rules are those of the study: the published method, `closestToOfficialResults` or a profile of `withBbioProfile`.
 
+`fast.dh(study)` gives `{ dh }` in °C·h, or a refusal, with the rules of the comfort profile of the study. It needs a climate with a year for Th-D and a study with its equipment.
+
 - **Keep one climate object** for all variants of a house. The first Bbio on a climate takes 30 to 50 ms, because it prepares the weather and the sun on each surface. The next ones use them again.
 - **Use a worker** in a browser for many variants. A compiled study cannot be sent to a worker, so compile it there.
 - **Show the reference in the end.** Calculate the variant that somebody chooses with `simulate`.
@@ -42,7 +44,7 @@ import address from 'libthbce2020/fast.wasm?url' // the form of Vite
 const fast = await loadFast(address)
 ```
 
-The file has 487 kB, or 180 kB with gzip. The main entry of the library neither loads it nor grows by it. A page with a content security policy has to allow `'wasm-unsafe-eval'`.
+The file has 538 kB, or 197 kB with gzip. The main entry of the library neither loads it nor grows by it. A page with a content security policy has to allow `'wasm-unsafe-eval'`.
 
 ## What it refuses
 
@@ -50,8 +52,8 @@ It refuses a study before it calculates anything, with a code that stays the sam
 
 | Code | Why |
 | --- | --- |
-| `NOT_PREPARED` | The library has no Bbio ready for this study. `study.preflight.bbio` says why |
-| `NO_WEATHER` | The climate has no typical year (Th-BC) |
+| `NOT_PREPARED` | The library has not prepared the indicator. `study.preflight.bbio` or `.dh` says why |
+| `NO_WEATHER` | The climate has no typical year (Th-BC), or none for the DH (Th-D) |
 | `RULE` | The profile has a rule that this calculation does not know |
 | `SEVERAL_ZONES` | The building has more than one zone or thermal group |
 | `NOT_A_HOUSE` | The use is not a house of one or two dwellings |
@@ -69,8 +71,16 @@ It refuses a study before it calculates anything, with a code that stays the sam
 | `START` | The first hour is not a fixed state |
 | `SETPOINT` | The setpoints are not those of the conventional Bbio |
 | `SHUTTER` | A shutter has a control that it does not know |
+| `VENTILATION` | DH: the air is not simply extracted, through inlets with a fixed or a self-regulating flow |
+| `EQUIPMENT` | DH: the heating or the hot water comes from equipment outside the list below |
+| `FANS` | DH: there are ceiling fans |
+| `OPENING` | DH: the windows open in a way that it does not know |
 | `UNKNOWN_FIELD` | The study has a field that it was never told about |
 | `INCOMPLETE` | A number that it needs is missing |
+
+For the DH it knows electric heaters, an air-to-air heat pump, an air-to-water heat pump on radiators or a heated floor with its tank, and a gas boiler on radiators. Hot water comes from that heat pump, an electric tank or a heat pump water heater on outdoor air. Several homes on one plant, and a second heater or an element beside a heat pump, are refused.
+
+It can also stop with an error where the library stops: with a tank that stays below 55 °C for more than a week, or where the correction for altitude makes the outdoor air drier than dry.
 
 ## How close it is
 
@@ -79,10 +89,13 @@ The two are compared in two ways.
 1. **Hour by hour, from the same temperatures.** Each hour of the fast calculation starts from the temperatures that the library had. Then the figures of the year agree to 1e-9 and each hour to 1e-7 of its size. This shows that both have the same rules.
 2. **Each by itself.** Most houses still agree to 1e-9. In a few, the two drift apart. A window opens or stays shut on a rounding difference, and the next hours follow from that. The library is just as sensitive to a change that small. The largest difference in 330 random houses was 0.044 points of Bbio. The tests allow 0.1.
 
+For the DH each hour also starts from the moisture of the air. From the state of the library, houses without an electric tank agree to 1e-6 °C·h, and an electric tank makes a difference of up to 0.04 °C·h: after a full recharge the library decides on a rounding error whether it heats once more. Each by itself, the largest difference in 26 houses was 0.35 °C·h.
+
 [tests/fast.test.js](../tests/fast.test.js) does both for the example houses and one random house in each climate zone, with both sets of rules, and for each rule of `closest` alone. For more houses:
 
 ```sh
 npm run fast:compare -- 0 330   # the first number and how many; about ten minutes
+npm run fast:compare-dh -- 0 60 # the DH, with equipment at random; about four minutes
 npm run fast:speed              # sixty variants of one house
 ```
 
@@ -110,6 +123,6 @@ The engine has tests of its own (`cargo test --release` in `fast/engine`). They 
 | --- | --- |
 | `fast/index.js`, `fast/index.d.ts` | The public entry |
 | `fast/bridge/` | From a prepared study to a list of numbers, or a refusal |
-| `fast/engine/` | The calculation in Rust, without dependencies. It also has DH and Cep, which nothing here uses yet |
+| `fast/engine/` | The calculation in Rust, without dependencies. It also has Cep, which nothing here uses yet |
 | `src/fast-inputs.ts` | The functions of the library that the bridge uses. They are not public |
 | `tools/fast.js` | Builds and checks the file |

@@ -99,6 +99,8 @@ pub struct Equipment {
     pub taps: TapLosses,
     pub programmer: Programmer,
     pub theta_iich_plus: f64,
+    /// Outdoor temperature of the coldest day for the water of the heating, °C. `None` takes that of the climate.
+    pub coldest: Option<f64>,
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
@@ -174,6 +176,10 @@ impl<'a> HousePlant<'a> {
 }
 
 impl Plant for HousePlant<'_> {
+    fn has_pipes(&self) -> bool {
+        self.e.systems.iter().any(|s| !s.nets.is_empty())
+    }
+
     fn tank(&self) -> [f64; 4] {
         match &self.e.water {
             WaterSource::Element { tank, .. } | WaterSource::Pump { tank, .. } | WaterSource::HeatingPump { tank, .. } | WaterSource::BoilerTank { tank, .. } => tank.now,
@@ -213,7 +219,7 @@ impl Plant for HousePlant<'_> {
         let rules = self.rules;
         let h = &self.hours[a.i];
         let air = &self.climate.air[a.i];
-        let (theta_i, theta_e, base) = (a.now.i_mean, air.t_e, self.climate.theta_base_ext);
+        let (theta_i, theta_e, base) = (a.now.i_mean, air.t_e, self.e.coldest.unwrap_or(self.climate.theta_base_ext));
         let season = a.aut_ch_eff;
         let relance = self.again > 0.0;
         let e = &mut *self.e;

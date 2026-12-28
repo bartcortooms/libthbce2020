@@ -126,6 +126,7 @@ pub fn window_opening(rules: &Rules, k: &OpeningKind, h: &OpeningHour, st: &mut 
         mod_ext(rules, h.theta_ext, 10.0, high, limit)
     };
     let awake = match rules.opening_nights {
+        _ if h.calc == Calc::ThD && rules.windows_night == WindowsNight::Closest => h.i_occ,
         OpeningNights::EveryHour => true,
         OpeningNights::EveryOccupiedHour => h.i_occ,
         OpeningNights::BbioOccupied if thb => h.i_occ,

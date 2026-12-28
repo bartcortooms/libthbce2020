@@ -9,7 +9,7 @@ const step = seed => () => {
 const ZONES = ['H1a', 'H1b', 'H1c', 'H2a', 'H2b', 'H2c', 'H2d', 'H3']
 const DEPARTMENT = { H1a: '75', H1b: '57', H1c: '69', H2a: '35', H2b: '49', H2c: '33', H2d: '26', H3: '13' }
 
-function dice(seed) {
+export function dice(seed) {
   const next = step(seed)
   const between = (low, high) => low + (high - low) * next()
   return { chance: share => next() < share, between, one: list => list[Math.floor(next() * list.length)], whole: (low, high) => Math.floor(between(low, high + 1)) }

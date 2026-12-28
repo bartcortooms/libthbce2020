@@ -109,7 +109,8 @@ describe('a refusal', () => {
   })
   it('has a test here for every code, and each stands in the types and the guide', () => {
     const codes = Object.keys(refusals).sort()
-    expect([...Object.keys(changes), 'RULE', 'NO_WEATHER', 'NOT_PREPARED'].sort()).toEqual(codes)
+    // Those of the equipment and the openings are in fast-dh.test.js.
+    expect([...Object.keys(changes), 'RULE', 'NO_WEATHER', 'NOT_PREPARED', 'VENTILATION', 'EQUIPMENT', 'FANS', 'OPENING'].sort()).toEqual(codes)
     const read = file => readFileSync(new URL(file, import.meta.url), 'utf8')
     expect([...read('../fast/index.d.ts').matchAll(/^ {2}\| '(\w+)'$/gm)].map(([, code]) => code).sort()).toEqual(codes)
     expect([...read('../docs/fast.md').matchAll(/^\| `([A-Z_]+)` \|/gm)].map(([, code]) => code).sort()).toEqual(codes)

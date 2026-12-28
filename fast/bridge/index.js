@@ -4,9 +4,11 @@
 //   const { bbio, heatingNeeds, coolingNeeds, lightingNeeds } = fast.bbio(study)     // or throws Refused, with a code
 //
 // All variants of a house that share one climate object share its weather and the sun on their surfaces.
+import { hourColumnsDh, numbersOfDh, preparedDh, rulesOfDh } from './dh.js'
 import { numbersOf, preparedBbio, rulesOf, weatherOf } from './layout.js'
 export { Refused, refusals } from './refusal.js'
-export { supported, unsupported } from './rules.js'
+export { supported, supportedDh, unsupported } from './rules.js'
+export { hourColumnsDh, numbersOfDh, preparedDh, rulesOfDh }
 export { numbersOf, preparedBbio, rulesOf, weatherOf }
 
 /** What `hours` holds for each hour, in this order. */
@@ -16,7 +18,7 @@ export const hourColumns = ['heatingAuthorized', 'coolingAuthorized', 'shutters'
 
 export async function fastBbio(wasm) {
   const { instance } = await WebAssembly.instantiate(wasm, {})
-  const { memory, alloc, numbers, output, failed, numbers_out: out, flat_start: start, flat_place: place, flat_leave: leave, flat_rules: rules, flat_bbio: run } = instance.exports
+  const { memory, alloc, numbers, output, failed, numbers_out: out, flat_start: start, flat_place: place, flat_leave: leave, flat_rules: rules, flat_bbio: run, flat_dh: runDh } = instance.exports
   const checked = result => {
     if (result >= 0) return result
     throw new Error(new TextDecoder().decode(new Uint8Array(memory.buffer, output(), failed())))
@@ -27,15 +29,16 @@ export async function fastBbio(wasm) {
     return [at, values.length]
   }
   checked(start())
-  const places = new WeakMap(), sets = new Map()
+  const places = { 'Th-BC': new WeakMap(), 'Th-D': new WeakMap() }, sets = new Map()
   const closed = new FinalizationRegistry(leave)
-  const placeOf = climate => {
-    if (!places.has(climate)) {
-      const id = checked(place(...give(weatherOf(climate))))
-      places.set(climate, id)
+  const placeOf = (climate, scenario) => {
+    const known = places[scenario]
+    if (!known.has(climate)) {
+      const id = checked(place(...give(weatherOf(climate, scenario))))
+      known.set(climate, id)
       closed.register(climate, id)
     }
-    return places.get(climate)
+    return known.get(climate)
   }
   const rulesFor = ids => {
     const key = ids.join()
@@ -48,7 +51,7 @@ export async function fastBbio(wasm) {
   }
   /** The result for numbers that `numbersOf` gave. `follow` is for a test: air, surface and mass at the end of every hour of another calculation. */
   const calculate = (climate, ids, house, { hours = false, follow } = {}) => {
-    const where = placeOf(climate), set = rulesFor(ids)
+    const where = placeOf(climate, 'Th-BC'), set = rulesFor(ids)
     const n = checked(run(where, set, ...give(house), ...(follow ? give(follow) : [0, 0]), hours ? 1 : 0))
     const v = new Float64Array(memory.buffer, out(), n).slice()
     const [bbio, heatingNeeds, coolingNeeds, lightingNeeds, ...days] = v.subarray(0, 8)
@@ -57,8 +60,22 @@ export async function fastBbio(wasm) {
       season: { heatingStartDay: day(0), heatingEndDay: day(1), coolingStartDay: day(2), coolingEndDay: day(3) },
       monthsWh: v.slice(8, 44), ...(hours ? { hours: v.subarray(44) } : {}) }
   }
+  /** The same for the DH, with numbers that `numbersOfDh` gave. `follow` has the moisture of the air as a fourth number of each hour. */
+  const calculateDh = (climate, ids, house, { hours = false, follow } = {}) => {
+    const where = placeOf(climate, 'Th-D'), set = rulesFor(ids)
+    const n = checked(runDh(where, set, ...give(house), ...(follow ? give(follow) : [0, 0]), hours ? 1 : 0))
+    const v = new Float64Array(memory.buffer, out(), n).slice(), [dh, atLimit, oneAbove, twoAbove] = v
+    return { dh, hoursAtLimit: atLimit, hoursOneAbove: oneAbove, hoursTwoAbove: twoAbove, ...(hours ? { hours: v.subarray(4) } : {}) }
+  }
   return {
     calculate,
+    calculateDh,
+    /** Degree hours of discomfort.
+     *  @throws {Refused} before any calculation, where the library has to be used. */
+    dh(study, options) {
+      const prepared = preparedDh(study)
+      return calculateDh(study.climate, rulesOfDh(prepared), numbersOfDh(prepared), options)
+    },
     /** @throws {Refused} before any calculation, where the library has to be used. */
     bbio(study, options) {
       const prepared = preparedBbio(study)

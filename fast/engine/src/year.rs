@@ -105,6 +105,10 @@ pub trait Plant {
     fn restart(&mut self, _i: usize, _aut_ch_eff: bool, _h: &HourBalance, _mq_previous: f64) -> f64 {
         0.0
     }
+    /// Heating water runs through pipes: their losses count in the need of the season.
+    fn has_pipes(&self) -> bool {
+        false
+    }
     /// Temperatures of the tank at the end of the hour.
     fn tank(&self) -> [f64; 4] {
         [f64::NAN; 4]
@@ -148,8 +152,9 @@ pub struct RoomsResult {
     pub hours_heating: u32,
     pub hours_cooling: u32,
     pub hours_open: u32,
-    /// The state after the first hour, if the caller wanted only that.
+    /// The state after the first hour, if the caller wanted only that: with the operative temperature of that hour.
     pub end: [f64; 4],
+    pub end_op: f64,
 }
 
 /// What a caller may look at in an hour.
@@ -162,6 +167,8 @@ pub struct Trace<'a> {
     pub flows: AirFlows,
     pub aut_fr: bool,
     pub open_flow: f64,
+    /// Open area of all windows, also those towards unheated spaces, m².
+    pub open_area: f64,
     pub moved: f64,
     pub limit: (f64, f64),
     pub i: usize,
@@ -199,7 +206,7 @@ pub fn run<P: Plant>(r: &Rooms, plant: &mut P, mut look: impl FnMut(&Trace)) -> 
         let q = quadrants(w.alpha, w.beta);
         parts.push(([q.map_or(0, |q| q.0), q.map_or(0, |q| q.1)], q.is_some(), w.area * w.rouvmax, PASSAGE[w.passage]));
     }
-    let inner = if calc == Calc::ThB && rules.buffer_windows == BufferWindows::Closest { r.inner } else { &[] };
+    let inner = if calc != Calc::ThC && rules.buffer_windows == BufferWindows::Closest { r.inner } else { &[] };
     let inner: Vec<_> = inner
         .iter()
         .map(|w| {
@@ -238,7 +245,7 @@ pub fn run<P: Plant>(r: &Rooms, plant: &mut P, mut look: impl FnMut(&Trace)) -> 
     let mut aut_ch_eff = true;
     let mut sums = Sums::default();
     let mut past: Vec<Day> = Vec::with_capacity(400);
-    let by_hours = calc == Calc::ThB && rules.season_windows == SeasonWindows::Hours;
+    let by_hours = calc != Calc::ThC && rules.season_windows == SeasonWindows::Hours;
     let mut hourly = if by_hours { Past::new() } else { Past::default() };
     let mut warm_1 = 0.0;
     let mut today = Day::default();
@@ -295,9 +302,22 @@ pub fn run<P: Plant>(r: &Rooms, plant: &mut P, mut look: impl FnMut(&Trace)) -> 
             eff[j] = aut_ch_eff;
         }
 
+        let mut saison = season.saison;
+        if thd && adaptive && season.aut_ch_pro && rules.heat_in_period == HeatInPeriod::FirstHour {
+            aut_ch_eff = false;
+            saison = if season.aut_fr_pro { 1 } else { 2 };
+        }
+
         // Component yesterdays-highest-temperature, p. 187.
         let highest = topj.max(op1);
-        if midnight && j > 1 {
+        if thd && rules.shutter_day == ShutterDay::Closest {
+            // The day of the shutters ends at 21 h UTC, and the hour that has just ended belongs to the new one.
+            let rolls = i % 24 == 21;
+            if rolls {
+                topj_1 = topj;
+            }
+            topj = if rolls || i == 0 { op1 } else { highest };
+        } else if midnight && j > 1 {
             topj_1 = highest;
             topj = 0.0;
         } else {
@@ -310,20 +330,20 @@ pub fn run<P: Plant>(r: &Rooms, plant: &mut P, mut look: impl FnMut(&Trace)) -> 
         };
 
         // Windows: how far shutters are closed and panes open.
-        let sh = ShutterHour { calc, adaptive, saison: season.saison, i_occ: slot.i_occ, i_occ_gpm: slot.i_occ_gpm, wind: air.wind, topj_1_max: topj_1 };
+        let sh = ShutterHour { calc, adaptive, saison, i_occ: slot.i_occ, i_occ_gpm: slot.i_occ_gpm, wind: air.wind, topj_1_max: topj_1 };
         let oh = OpeningHour {
             calc,
             cooled: r.i_clim && calc == Calc::ThC,
             hleg: h.hleg,
             hleg_deb: h.hleg_deb,
-            saison: season.saison,
+            saison,
             aut_fr_pro: season.aut_fr_pro,
             i_occ: slot.i_occ,
             pocc: 0.5,
             theta_ext: air.t_e,
             theta_iifr_plus: r.theta_iifr_plus,
             theta_iifr: slot.theta_iifr,
-            dtheta_conf_adapt: limit.1,
+            dtheta_conf_adapt: if thd && rules.windows_setpoint == WindowsSetpoint::Closest { 0.0 } else { limit.1 },
             theta_op_1: op1,
             theta_op_2: op2,
         };
@@ -345,7 +365,7 @@ pub fn run<P: Plant>(r: &Rooms, plant: &mut P, mut look: impl FnMut(&Trace)) -> 
                 if let Control::Automatic(a) = &shutters[k].control {
                     automatic = true;
                     let settled;
-                    let a = if calc == Calc::ThB && a.assumed && rules.assumed_limits == AssumedLimits::Closest {
+                    let a = if calc != Calc::ThC && a.assumed && rules.assumed_limits == AssumedLimits::Closest {
                         branch[k] = warm_by_direction(two_before, three_before);
                         // The branch is known: no limit may change it.
                         settled = Automation { toph_limh: f64::INFINITY, toph_limb: f64::NEG_INFINITY, ..*a };
@@ -353,7 +373,7 @@ pub fn run<P: Plant>(r: &Rooms, plant: &mut P, mut look: impl FnMut(&Trace)) -> 
                     } else {
                         a
                     };
-                    let x = shutter_automation(rules, a, season.saison, slot.i_occ, p.etp, h.hleg, h.hleg_deb, op1, &mut branch[k]);
+                    let x = shutter_automation(rules, a, saison, slot.i_occ, p.etp, h.hleg, h.hleg_deb, op1, &mut branch[k]);
                     jour = x.0;
                     auto = x.1;
                 }
@@ -464,13 +484,14 @@ pub fn run<P: Plant>(r: &Rooms, plant: &mut P, mut look: impl FnMut(&Trace)) -> 
         given = plant.hour(&asked)?;
         if by_hours {
             let (cold, _) = comfort_gaps(rules, op_free, slot.theta_iich, slot.theta_iifr, theta_rm);
-            let (_, warm) = comfort_gaps(rules, op_free, slot.theta_iich, r.theta_iifr_plus, theta_rm);
+            let (_, warm) = comfort_gaps(rules, op_free, slot.theta_iich, if thd { slot.theta_iifr } else { r.theta_iifr_plus }, theta_rm);
             let occ = slot.i_occ as u8 as f64;
             hourly.occ.push(occ);
             hourly.cold.push(occ * cold);
-            hourly.warm.push(occ * if rules.cooling_start == CoolingStart::Closest { warm_1 } else { warm });
-            hourly.heat.push(n.ch_brut);
-            hourly.cool.push(-n.fr_brut);
+            hourly.warm.push(occ * if !thd && rules.cooling_start == CoolingStart::Closest { warm_1 } else { warm });
+            let own = !thd || (rules.summer_needs == SummerNeeds::Emitters && !plant.has_pipes());
+            hourly.heat.push(if own { n.ch_brut } else { given.q_req_gen_ch });
+            hourly.cool.push(if own { -n.fr_brut } else { 0.0 });
             warm_1 = warm;
         }
         if slot.i_occ {
@@ -479,7 +500,7 @@ pub fn run<P: Plant>(r: &Rooms, plant: &mut P, mut look: impl FnMut(&Trace)) -> 
             today.dh_ch += cold;
             today.dh_fr += warm;
         }
-        if calc == Calc::ThB || (thd && rules.summer_needs == SummerNeeds::Emitters) {
+        if calc == Calc::ThB || (thd && rules.summer_needs == SummerNeeds::Emitters && !plant.has_pipes()) {
             today.b_ch += n.ch_brut;
             today.b_fr -= n.fr_brut;
         } else {
@@ -500,7 +521,7 @@ pub fn run<P: Plant>(r: &Rooms, plant: &mut P, mut look: impl FnMut(&Trace)) -> 
                 *n += (op_end >= limit.0 + k as f64) as u8 as f64;
             }
         }
-        look(&Trace { input: &input, gains: &gains, free: b.free, bays: &bays, flows, aut_fr: season.aut_fr_pro, open_flow, moved: moved.q_repris, limit, i, asked, used: given.used, rouv: rouv.first().copied().unwrap_or(0.0), saison: season.saison, p_ib: flows.p_ib, omega: water, tank: plant.tank(), sun_first, shut_first });
+        look(&Trace { input: &input, gains: &gains, free: b.free, bays: &bays, flows, aut_fr: season.aut_fr_pro, open_flow, open_area: total, moved: moved.q_repris, limit, i, asked, used: given.used, rouv: rouv.first().copied().unwrap_or(0.0), saison, p_ib: flows.p_ib, omega: water, tank: plant.tank(), sun_first, shut_first });
 
         let (mut now, mut water, mut op_end) = (now, water, op_end);
         if let Some(f) = r.follow {
@@ -524,6 +545,7 @@ pub fn run<P: Plant>(r: &Rooms, plant: &mut P, mut look: impl FnMut(&Trace)) -> 
         }
         if r.first_hour_only {
             out.end = [theta_i, theta_rm_fin, mq, omega];
+            out.end_op = op1;
             return Ok(out);
         }
         if !(theta_i.is_finite() && mq.is_finite() && omega.is_finite()) {
