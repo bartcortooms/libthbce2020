@@ -61,6 +61,7 @@ function ownUnitIssue(value: unknown, systemId: unknown): { field: string; messa
   if (value === null || typeof value !== 'object' || Array.isArray(value)) return { field: '.ownUnit', message: 'Describe the unit with its air, ducts and fan, or leave this out.' };
   const unit = value as Record<string, unknown>, positive = (key: string) => typeof unit[key] === 'number' && Number.isFinite(unit[key]) && (unit[key] as number) >= 0;
   if (typeof unit.unitId !== 'string' || !unit.unitId.trim()) return { field: '.ownUnit.unitId', message: 'Give the unit a name.' };
+  if (unit.ofOtherHomes !== undefined && unit.ofOtherHomes !== true) return { field: '.ownUnit.ofOtherHomes', message: 'Give true for a unit that draws from other homes of the building, or leave this out.' };
   const wrong = ['roomsM3PerHour', 'fanM3PerHour', 'outsideDuctAreaM2', 'fanW'].find(key => !positive(key));
   if (wrong !== undefined) return { field: `.ownUnit.${wrong}`, message: 'Give the value of this unit divided by the number of all homes.' };
   return Number(unit.roomsM3PerHour) > 0 && Number(unit.fanM3PerHour) >= Number(unit.roomsM3PerHour) ? undefined

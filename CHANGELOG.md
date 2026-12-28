@@ -2,6 +2,16 @@
 
 Each version says what it changes in **calculated results** and in **declarations and the interface**. [Releases](docs/releases.md) explains when the version changes. The newest version comes first, and a version is released when its [tag](https://github.com/bartcortooms/libthbce2020/tags) exists.
 
+## 0.14.0
+
+### Calculated results
+
+- **More study files get their Cep or open at all.** Each case has a note in the import report, and no study that was calculated before changes.
+  - Hot-water pipes to the taps outside the heated volume, behind heat pumps that heat the rooms and the water: Cep counts what they lose. A declaration can have them too, in `secondary.outsidePipe`. (AMB-266)
+  - A heat pump water heater that takes its air from the ventilation unit of another zone or group of flats. One generation with a water heater for each flat may serve several groups. (AMB-286)
+  - A heat pump on radiators with the emitter class of heavy floors or of air gets that of radiators. One that makes water of a constant temperature is calculated at that temperature, also when the radiators need warmer water. Cep may then be too favourable, and the report says so. (AMB-287)
+  - Flats that air crosses in winter and not in summer, according to the file: it crosses them in neither. (AMB-285)
+
 ## 0.13.0
 
 ### Calculated results

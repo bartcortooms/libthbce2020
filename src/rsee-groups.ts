@@ -12,6 +12,7 @@ import { Lines as EnergyLines } from './rsee-equipment.js'
 import { powerOf } from './rsee-heaters.js'
 import { machineAndTank } from './rsee-shared-pump.js'
 import { withSunspacesOf } from './rsee-sunspace.js'
+import { generationsBehindTaps } from './rsee-tanks.js'
 import { meanHomeArea, type GroupsOptions } from './groups.js'
 import type { BioclimaticDeclaration } from './house.js'
 import type { XmlNode } from './rsee-xml.js'
@@ -114,10 +115,28 @@ function machinesOfHouses(records: Records, input: XmlNode, members: readonly Pl
     return members.every(({ reached }) => reached.has(records.number(item, 'Index'))) && records.number(item, 'Pos_Gen') === 1 && !machineAndTank(records, item) && tanks.length === 1 && records.number(tanks[0], 'nb_assembl') === houses
   }))
 }
-/** The same file with only the tanks of so many houses in those generations. */
-const withTanksOf = (input: XmlNode, own: ReadonlySet<XmlNode>, houses: number): XmlNode => {
-  const counted = (node: XmlNode): XmlNode => ({ ...node, children: node.children.map(item => item.name === 'nb_assembl' ? { ...item, text: String(houses) } : counted(item)) })
-  return { ...input, children: input.children.map(child => child.name === 'Generation_Collection' ? { ...child, children: child.children.map(item => own.has(item) ? counted(item) : item) } : child) }
+/** How many flats of the group have their taps on this generation. Not a number when the file does not say it. */
+function homesOnGeneration(records: Records, { building, zone, group }: Place, generation: XmlNode): number {
+  const own = new Records(records.input, building, zone, group), homes = homesOnTaps(own, true, own.list(group, 'Emetteur_ECS_Collection', 'Emetteur_ECS'))
+  return homes ? sum(generationsBehindTaps({ records: own }).map((index, i) => index === records.number(generation, 'Index') ? homes[i]! : 0)) : Number.NaN
+}
+/**
+ * The generations of water heaters that serve several groups of the zone and hold one tank with its machine for each flat on their taps (AMB-286).
+ * They heat no rooms and serve no other zone.
+ */
+function heatersOfFlats(records: Records, input: XmlNode, everywhere: readonly Place[], members: readonly Place[]): ReadonlySet<XmlNode> {
+  return new Set(records.list(input, 'Generation_Collection', 'Generation').filter(item => {
+    const index = records.number(item, 'Index'), served = everywhere.filter(({ reached }) => reached.has(index)), tanks = records.list(item, 'Production_Stockage_ECS_Collection', 'Production_Stockage'), [tank] = tanks
+    const machines = records.child(tank, 'Source_Ballon_Base_Collection')?.children ?? []
+    return served.length > 1 && served.every(place => members.includes(place)) && records.number(item, 'Pos_Gen') === 1 && tanks.length === 1 && !records.any(item, 'Generateur_Collection') &&
+      machines.length === 1 && machines[0]!.name === 'Source_Ballon_Base_Thermodynamique_Elec' && records.number(tank, 'nb_assembl') === sum(served.map(place => homesOnGeneration(records, place, item)))
+  }))
+}
+
+/** The same file with only the tanks of so many homes in each of those generations. */
+const withTanksOf = (input: XmlNode, own: ReadonlySet<XmlNode>, homesOn: (generation: XmlNode) => number): XmlNode => {
+  const counted = (node: XmlNode, homes: number): XmlNode => ({ ...node, children: node.children.map(item => item.name === 'nb_assembl' ? { ...item, text: String(homes) } : counted(item, homes)) })
+  return { ...input, children: input.children.map(child => child.name === 'Generation_Collection' ? { ...child, children: child.children.map(item => own.has(item) ? counted(item, homesOn(item)) : item) } : child) }
 }
 
 /** What the groups of a zone have together, and whether something serves some of them and not all. */
@@ -125,7 +144,7 @@ function sharedByGroups(input: XmlNode, members: readonly Place[], records: Reco
   const [first] = members as [Place], number = (item: XmlNode) => records.number(item, 'Index'), generations = records.list(input, 'Generation_Collection', 'Generation')
   const served = (item: XmlNode) => members.filter(({ reached }) => reached.has(number(item))).length
   const both = generations.filter(item => served(item) === members.length && !own.has(item)), total = sum(members.map(({ area }) => area)), more = both.some(item => powerOf(records, item) === undefined)
-  return { any: both.length > 0, partly: generations.some(item => served(item) > 1 && served(item) < members.length), sharingOf: ({ area }: Place): Sharing => ({ generations: new Set(both), part: area / total,
+  return { any: both.length > 0, partly: generations.some(item => !own.has(item) && served(item) > 1 && served(item) < members.length), sharingOf: ({ area }: Place): Sharing => ({ generations: new Set(both), part: area / total,
     generationId: id + '-shared-heating-generation', building: first.building, members: members.length, homes, more, inside: [], divisible: true }) }
 }
 
@@ -162,9 +181,9 @@ function groupBlockers(records: Records, zones: number, partly: boolean, several
 interface Whereabouts { readonly found?: Omit<ReturnType<typeof placeOf>, 'elsewhere'>, readonly summer: RseeSummerImport }
 
 /** What `importRseeEnergy` says of a group, with what follows from the others. A blocker leaves no study. */
-function withNotes({ declaration, ...said }: RseeEnergyImport, machines: number, more: RseeEnergyImport['blockers']): RseeEnergyImport {
+function withNotes({ declaration, ...said }: RseeEnergyImport, machines: { readonly count: number, readonly flats: boolean }, more: RseeEnergyImport['blockers']): RseeEnergyImport {
   const lines = new EnergyLines()
-  if (machines) lines.add('MACHINES_OF_HOUSES', machines)
+  if (machines.count) lines.add(machines.flats ? 'WATER_HEATERS_BY_HOMES' : 'MACHINES_OF_HOUSES', machines.count)
   const approximated = [...said.approximated, ...lines.list()], blockers = [...said.blockers, ...more.filter(({ code }) => !said.blockers.some(item => item.code === code))]
   return { ...said, approximated, blockers, ...(declaration && !blockers.length ? { declaration } : {}) }
 }
@@ -179,7 +198,7 @@ export function importRseeGroups(xml: string, { permitDepositDate, ...options }:
   return { envelope, zones: nodes.map((zone, z) => {
     const whole = envelopeOf(envelope, z, ledger.text(zone, 'Index')), declared = whole.declaration.building.zones[0]!, members = groupsOf(ledger, zone)
     const homes = members.length === 1 ? [declared.dwellingInfo!.numberOfDwellings] : homesOfGroups(records, zone, flats), [air] = [whole.declaration.bbio.sharedZoneBbio ?? []].flat()
-    const places = members.map(group => everywhere.find(item => item.group === group)!), machines: ReadonlySet<XmlNode> = flats || !homes || members.length === 1 ? new Set() : machinesOfHouses(records, input, places, sum(homes)), shared = sharedByGroups(input, places, records, envelope.declaration.id, sum(homes ?? []), machines)
+    const places = members.map(group => everywhere.find(item => item.group === group)!), machines: ReadonlySet<XmlNode> = !homes || members.length === 1 ? new Set() : flats ? heatersOfFlats(records, input, everywhere, places) : machinesOfHouses(records, input, places, sum(homes)), shared = sharedByGroups(input, places, records, envelope.declaration.id, sum(homes ?? []), machines)
     const alone = members.map((_, place) => members.length === 1 ? whole : envelopeOfGroup(whole, z, place, homes?.[place] ?? 1))
     const zonesByIndex = new Map(nodes.map((item, i) => [records.number(item, 'Index') ?? i + 1, i === z && homes ? withMeanOf(alone, homes, envelope.declaration.building.zones[i]!) : envelope.declaration.building.zones[i]!])) as unknown as EnergyPlace['zones']
     const placed = (own: RseeImport, place: number): Whereabouts => {
@@ -189,7 +208,7 @@ export function importRseeGroups(xml: string, { permitDepositDate, ...options }:
     }
     // With a machine for each house, the study of the year has those of its own houses. DH alone keeps a part by floor area.
     const ownMachines = (place: number, own: RseeImport): Whereabouts => {
-      const { records: counts, partOf } = placeOf(withTanksOf(input, machines, homes![place]!), everywhere, places[place]!, records), numbers = new Set([...machines].map(item => records.number(item, 'Index')))
+      const { records: counts, partOf } = placeOf(withTanksOf(input, machines, item => flats ? homesOnGeneration(records, places[place]!, item) : homes![place]!), everywhere, places[place]!, records), numbers = new Set([...machines].map(item => records.number(item, 'Index')))
       const counted = { records: counts, partOf: (item: XmlNode) => numbers.has(records.number(item, 'Index')) ? 1 : partOf(item) }
       return { found: counted, summer: equipmentBeside(own, { ...counted, permitDate: permitDate(ledger, source.simulation) }) }
     }
@@ -199,7 +218,7 @@ export function importRseeGroups(xml: string, { permitDepositDate, ...options }:
       if (!found) return { summer, mapped: [], approximated: [], blockers: summer.blockers }
       const sharing = members.length > 1 && shared.any ? shared.sharingOf(places[place]!) : undefined
       const read = energyBeside(summer, { records: found.records, zones: zonesByIndex, ...(sharing ? { sharing } : {}) }, permit)
-      return withNotes(read, machines.size, groupBlockers(found.records, nodes.length, shared.partly, members.length > 1))
+      return withNotes(read, { count: flats ? [...machines].filter(item => places[place]!.reached.has(records.number(item, 'Index'))).length : machines.size, flats }, groupBlockers(found.records, nodes.length, shared.partly, members.length > 1))
     })
     return { groups, energy, options: { ...(air?.hallGroupId ? { hall: { groupId: air.hallGroupId } } : {}), ...(!flats && homes ? { houses: homes } : {}) } }
   }) }

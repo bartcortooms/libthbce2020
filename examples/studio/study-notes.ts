@@ -111,7 +111,7 @@ const read: Partial<Record<Code, string>> = {
   TANKS_OUTSIDE:
     'Les ballons communs sont hors du volume chauffé. Ni eux ni ce qui les chauffe ne réchauffent les logements : le DH n’en dépend pas (annexe III, § 9.14.3.2.6).',
   WATER_PIPES_OUTSIDE:
-    'Des tuyaux d’eau chaude vers les robinets passent en partie hors du volume chauffé. Ce qu’ils y perdent ne réchauffe aucune pièce : le DH est calculé sans cette partie (annexe III, éq. 1732 et 1733). Le Cep en aurait besoin et n’est pas calculé.',
+    'Des tuyaux d’eau chaude vers les robinets passent en partie hors du volume chauffé. Ce qu’ils y perdent ne réchauffe aucune pièce : le DH est calculé sans cette partie (annexe III, éq. 1732 et 1733). Le Cep compte ces pertes derrière une pompe à chaleur qui fait aussi l’eau chaude. Derrière un autre équipement, il n’est pas calculé (AMB-266).',
   TANKS_OF_GROUPS:
     'Des ballons d’eau chaude servent plusieurs groupes ou les deux zones. Chacun en a une part selon sa surface, avec sa propre eau chaude (annexe III, éq. 988 et 2362).',
   LOOP_OF_BUILDINGS:
@@ -126,6 +126,14 @@ const read: Partial<Record<Code, string>> = {
     'Plusieurs logements décrits ensemble. Un logement moyen est calculé : son DH et ses consommations par m² sont ceux de l’ensemble.',
   CONDENSER:
     'Le fichier ne décrit pas l’échange entre la pompe à chaleur et l’eau du ballon. Il a la valeur conventionnelle d’un chauffe-eau.',
+  EXTRACTED_AIR_ELSEWHERE:
+    'Un chauffe-eau thermodynamique prend sa chaleur, d’après le fichier, dans le caisson de ventilation d’autres logements du bâtiment. Il reçoit l’air, les conduits et le ventilateur de ce caisson. Cet air est supposé aussi chaud que celui de ses propres logements, car chaque partie du bâtiment est calculée seule (AMB-286). Si le numéro du caisson est une erreur de l’étude, le Cep change un peu.',
+  EMITTER_CLASS_CORRECTED:
+    'Le fichier donne à la pompe à chaleur une classe d’émetteurs qui n’est pas celle des radiateurs qu’elle chauffe : 1 est pour des planchers lourds et 4 pour l’air (annexe III, p. 752 et 809). Le texte définit la classe par les émetteurs : nous prenons 2, celle des radiateurs (AMB-287).',
+  WATER_BELOW_NEED:
+    'La pompe à chaleur produit une eau à température constante, plus basse que celle dont les radiateurs ont besoin au dimensionnement. Le texte juge une telle installation incohérente (annexe III, éq. 983, p. 665). Elle est calculée à la température du fichier, comme le dit l’éq. 1010. Son COP, et donc le Cep, peuvent être trop favorables. Vérifiez les deux températures dans l’étude (AMB-287).',
+  WATER_HEATERS_BY_HOMES:
+    'Le fichier compte un chauffe-eau par logement dans une génération qui sert plusieurs groupes. Chaque groupe reçoit ceux de ses logements, et non une part de tous selon la demande (AMB-286).',
   EXTRACTED_AIR_SHARED:
     'Plusieurs chauffe-eau prennent leur chaleur dans l’air d’un même caisson de ventilation. Chacun est calculé avec tout l’air de ce caisson, comme l’équation est écrite (annexe III, éq. 1453). Le même air peut donc donner sa chaleur plusieurs fois : le Cep peut être un peu trop favorable.',
   WATER_COMPRESSOR:
@@ -437,6 +445,25 @@ const lines: Record<string, ((study: OpenedStudy) => Line) | undefined> = {
     ),
     L('valeur conventionnelle d’un chauffe-eau', 'conventional value of a water heater')
   ],
+  EXTRACTED_AIR_ELSEWHERE: () => [
+    L('Air extrait d’autres logements', 'Extracted air of other flats'),
+    L('pris comme le fichier le dit', 'taken as the file says')
+  ],
+  EMITTER_CLASS_CORRECTED: () => [
+    L('Classe d’émetteurs de la pompe à chaleur', 'Emitter class of the heat pump'),
+    L('celle des radiateurs, contre le fichier', 'that of the radiators, against the file')
+  ],
+  WATER_BELOW_NEED: () => [
+    L('Eau trop froide pour les radiateurs', 'Water too cool for the radiators'),
+    L(
+      'calculée comme dans le fichier, le Cep peut être trop favorable',
+      'calculated as in the file, Cep may be too favourable'
+    )
+  ],
+  WATER_HEATERS_BY_HOMES: () => [
+    L('Un chauffe-eau par logement', 'One water heater for each flat'),
+    L('comptés ensemble dans le fichier', 'counted together in the file')
+  ],
   EXTRACTED_AIR_SHARED: () => [
     L('Air extrait pour plusieurs chauffe-eau', 'Extracted air for several water heaters'),
     L(
@@ -643,6 +670,10 @@ const onlyCep = new Set<string>([
   'STOVE_LEVELS',
   'CONDENSER',
   'EXTRACTED_AIR_SHARED',
+  'EXTRACTED_AIR_ELSEWHERE',
+  'EMITTER_CLASS_CORRECTED',
+  'WATER_BELOW_NEED',
+  'WATER_HEATERS_BY_HOMES',
   'EXTRACTED_AIR_PATH',
   'WATER_COMPRESSOR',
   'CHARGE_EXCHANGER',
@@ -885,8 +916,8 @@ const why: Partial<Record<Code, () => Line>> = {
   WATER_TOO_COOL: () => [
     L('une eau trop froide pour les radiateurs', 'water that is too cool for the radiators'),
     L(
-      'Le chauffage produit une eau à température constante, plus basse que celle dont les radiateurs ont besoin. La méthode ne le permet pas (annexe III, éq. 983, p. 665).',
-      'The heating makes water at one constant temperature, below what the radiators need. The method does not allow this (Annexe III, Eq. 983, p. 665).'
+      'La chaudière produit une eau à température constante, plus basse que celle dont les radiateurs ont besoin. La méthode ne le permet pas (annexe III, éq. 983, p. 665).',
+      'The boiler makes water at one constant temperature, below what the radiators need. The method does not allow this (Annexe III, Eq. 983, p. 665).'
     )
   ],
   EMITTER_CLASS: () => [
@@ -927,8 +958,8 @@ const why: Partial<Record<Code, () => Line>> = {
   HOT_WATER_PIPES_OUTSIDE: () => [
     L('des tuyaux d’eau chaude hors du volume chauffé', 'hot-water pipes outside the heated volume'),
     L(
-      'Des tuyaux entre le ballon et les robinets passent hors du volume chauffé. Le DH n’en dépend pas. Pour le Cep d’une étude, nous ne calculons pas encore leurs pertes.',
-      'Pipes between the tank and the taps run outside the heated volume. DH does not depend on them. For the Cep of a study we do not calculate their losses yet.'
+      'Des tuyaux entre le ballon et les robinets passent hors du volume chauffé. Le DH n’en dépend pas. Pour le Cep d’une étude, nous ne calculons leurs pertes que derrière une pompe à chaleur qui chauffe aussi les pièces, et si toutes leurs valeurs sont là.',
+      'Pipes between the tank and the taps run outside the heated volume. DH does not depend on them. For the Cep of a study we only calculate their losses behind a heat pump that also heats the rooms, and when all their values are there.'
     )
   ],
   ELECTRICITY_PRODUCTION: () => [

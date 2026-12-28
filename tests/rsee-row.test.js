@@ -229,8 +229,12 @@ it('carries the emitter typology which the file enters, also the default of a wa
   const typology = value => importRseeEnergy(row(1).replace('<Typo_Emetteur_Ch>2<', `<Typo_Emetteur_Ch>${value}<`))
   const entered = result => result.declaration.installation.components.find(item => item.id === 'heat-pump').system.heatPump.heating.compressor.emitterTypology
   expect([entered(typology(2)), entered(typology(3))]).toEqual([2, 3])
-  // 1 is a heavy floor and 4 an emitter on air.
-  for (const value of [1, 4]) expect(codes(typology(value).blockers)).toEqual(['EMITTER_CLASS'])
+  // 1 is a heavy floor and 4 an emitter on air. The file has radiators, so they get 2 with a note (AMB-287).
+  for (const value of [1, 4]) {
+    expect(entered(typology(value))).toBe(2)
+    expect(codes(typology(value).approximated)).toContain('EMITTER_CLASS_CORRECTED')
+  }
+  expect(codes(typology(3).approximated)).not.toContain('EMITTER_CLASS_CORRECTED')
   expect(codes(typology(5).blockers)).toEqual(['HEAT_PUMP_VALUES'])
 })
 

@@ -7,12 +7,26 @@ const textOf = (node: XmlNode, name: string) => childOf(node, name)?.text.trim()
 const numberOf = (node: XmlNode, name: string) => { const text = textOf(node, name); return text ? Number(text.replace(',', '.')) : undefined }
 const zonesOf = (building: XmlNode) => childOf(building, 'Zone_Collection')?.children.filter(item => item.name === 'Zone') ?? []
 
-/** What the one zone would have twice: its usage, whether air crosses it, and its height. Both must say the same. */
-const COMMON = ['Usage', 'Is_Traversant', 'Hauteur', 'Hauteur_Zone']
+/**
+ * Whether air crosses the flats of a zone in winter, 1 or 0. The text allows 1 only for flats that it can cross in summer (Annexe III §5.6.3.1.3, p. 143).
+ * Where the file says for every group that it cannot, that decides (AMB-285). `contradicted` says that the zone itself had 1.
+ */
+export function crossedInWinter(written: number | undefined, airing: readonly (boolean | undefined)[]): { readonly crossing: number | undefined, readonly contradicted: boolean } {
+  const contradicted = written === 1 && airing.length > 0 && airing.every(value => value === false)
+  return { crossing: contradicted ? 0 : written, contradicted }
+}
+function crossingOf(zone: XmlNode) {
+  const groups = childOf(zone, 'Groupe_Collection')?.children.filter(item => item.name === 'Groupe') ?? []
+  return crossedInWinter(numberOf(zone, 'Is_Traversant'), groups.map(group => ({ 0: false, 1: true })[numberOf(group, 'Delta_trav_surv') ?? -1])).crossing
+}
+
+/** What the one zone would have twice: its usage and its height. Both must say the same, and air must cross both alike. */
+const COMMON = ['Usage', 'Hauteur', 'Hauteur_Zone']
 
 function areOneZone([first, second, ...more]: readonly XmlNode[]): boolean {
   if (!first || !second || more.length) return false
-  return numberOf(first, 'Usage') === 2 && [0, 1].includes(numberOf(first, 'Is_Traversant')!) && COMMON.every(name => (numberOf(first, name) ?? 0) === (numberOf(second, name) ?? 0))
+  const crossing = crossingOf(first)
+  return numberOf(first, 'Usage') === 2 && (crossing === 0 || crossing === 1) && crossing === crossingOf(second) && COMMON.every(name => (numberOf(first, name) ?? 0) === (numberOf(second, name) ?? 0))
 }
 
 /** The first zone with the groups, the equipment and the homes of both. */

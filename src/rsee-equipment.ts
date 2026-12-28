@@ -35,6 +35,7 @@ export const wording = {
   CONDENSER: 'The file does not describe the heat exchange between the heat pump and the water of the tank. It takes the conventional value of a water heater (AMB-063).',
   WATER_COMPRESSOR: 'The file gives the heat pump water heater a compressor of variable speed, and it is calculated as one (Annexe III §8.23.3.7.4.2). The text supposes that a machine measured by the usual test switches on and off (Eq. 2260, p. 1288). The file is followed (AMB-243).',
   EXTRACTED_AIR_PATH: 'The lowest temperature of the extracted air behind the water heater is taken as written, also when it is 0 °C. Ducts for which the file names no unheated space run outdoors (AMB-184).',
+  EXTRACTED_AIR_ELSEWHERE: 'The file lets a heat pump water heater take its heat from the ventilation unit of other flats of the building. It gets the air, the ducts and the fan of that unit, and the air is taken to be as warm as in its own flats, because each part of the building is calculated by itself (AMB-286). If the number of the unit is a mistake in the study, Cep differs a little.',
   EXTRACTED_AIR_SHARED: 'Several water heaters take their heat from the air of one ventilation unit. Each is calculated with all the air of that unit, as Annexe III Eq. 1453 is printed. The same air can then give its heat more than once, so Cep may be a little too favourable (AMB-213).',
   CHARGE_EXCHANGER: 'The file does not describe the exchanger between the heat pump and the tank. It is 6 W/K per litre of tank (AMB-060).',
   WATER_LAW: 'The lowest departure temperature and the outdoor limit of the water law are not in the file. They are 20 °C and 15 °C, the defaults of Annexe III Tableau 95.',
@@ -46,6 +47,9 @@ export const wording = {
   ROOMS_WITHOUT_EMITTER: 'The emitters of the file serve less than the whole floor. The method still heats the whole group, and lets the emitters that are there give all the heat (Annexe III Eq. 797, p. 520, AMB-258).',
   HEATERS_JOINED: 'Electric heaters with several generations, such as one for the bathrooms. They are calculated as one with the sum of the powers. The result differs only in hours when one of them is too weak (AMB-205).',
   MACHINES_OF_HOUSES: 'The file counts one tank with its machine for each house, in one generation for all of them. Each house gets its own, instead of a part of all by demand (AMB-234).',
+  WATER_HEATERS_BY_HOMES: 'The file counts one water heater for each flat in a generation that serves several groups. Each group gets those of its own flats, instead of a part of all by demand (AMB-286).',
+  EMITTER_CLASS_CORRECTED: 'The class of emitters which the file gives to the heat pump is not that of a radiator, though it heats radiators: 1 is for heavy floors and 4 for air (Annexe III pp. 752 and 809). The text sets the class by the emitters, so 2 is used, that of radiators (AMB-287).',
+  WATER_BELOW_NEED: 'The heat pump makes water of one constant temperature, and that is below what the radiators need at their design point. The text calls such an installation inconsistent (Annexe III Eq. 983, p. 665). The heat pump is calculated at the temperature in the file, as Eq. 1010 says. Its COP, and so Cep, can be too favourable. Check both temperatures in the study (AMB-287).',
   ZONES_SHARE_HEATERS: 'The electric heaters of both zones of the building, or of all groups of a zone, have one generation. Each gets a part of its power by floor area, which counts only in hours when the heaters are too weak. When the file says that the generation is always connected, they have the same heating season (Annexe III Eqs. 839 and 840, AMB-206 and AMB-233).',
   SHARED_BOILER_READING: 'The file writes the efficiencies of the boilers on the lower heating value. They are divided by 1.11 (Annexe III Tableau 116). More than 100 % at part load shows that the boilers condense. The lowest water temperature in the file is not used, because the text fixes it (AMB-223).',
   HEATER_ORDER: 'The file gives the heat pumps and the boilers behind them the same order for the rooms. The method calls one after the other. The heat pumps come first, because the file names them as the main heater of the tank and the boilers as its backup (Annexe III Tableau 291, AMB-228).',
@@ -63,7 +67,7 @@ export const wording = {
   HEATING_CIRCUIT: 'A heating circuit with branches between groups, or with missing or contradicting values. Or homes with their own radiators for unequal parts of the floor, on a variable flow with a minimum: the mean home does not follow that (AMB-208).',
   AIR_CONDITIONED: 'Air conditioning other than by indoor units that are the same everywhere, but for the power of their fans, and share no room with a heater. Or units whose values are missing or defaults, or whose fans are set by hand.',
   HEATING_PROGRAMME: 'A programme for heating or cooling, or a generation control which is not recognised.',
-  WATER_TOO_COOL: 'The heat pump or boiler makes water of one constant temperature, and that is below what the radiators need at their design point. The text does not allow this (Annexe III Eq. 983, p. 665, with pp. 597 and 618).',
+  WATER_TOO_COOL: 'The boiler makes water of one constant temperature, and that is below what the radiators need at their design point. The text does not allow this, and a constant temperature is only calculated for heat pumps (Annexe III Eq. 983, p. 665, with pp. 597 and 618).',
   EMITTER_CLASS: 'The class of emitters which the file gives to the heat pump does not match the emitters that it heats or cools: 1 is for heavy floors, 2 for radiators, 3 for fan coils and the default for water, 4 for air (Annexe III Tableau 216, p. 809, AMB-178).',
   HEAT_PUMP_VALUES: 'Performances, limits, compressor or auxiliaries of the heat pump which are missing or in a form which is not carried.',
   WATER_HEATER_VALUES: 'Performance, limits, compressor, auxiliaries or air of the heat pump water heater which are missing or in a form which is not carried.',
@@ -73,7 +77,7 @@ export const wording = {
   ZONES_SHARE_PLANT: 'A tank, a boiler or a heat pump serves several zones or groups. Its hours depend on the needs of all together (AMB-206 and AMB-233). Only electric heaters are read for several, and gas boilers or heat pumps with a tank for all homes of the building.',
   GROUPS_IN_TWO_ZONES: 'The building has two zones. importRseeGroups gives Cep only for a building with one zone (AMB-233). importRseeZones reads two zones of one group each.',
   HOT_WATER_NETWORK: 'A hot-water loop, or another network that several homes or groups share. It is read for DH, and for Cep only behind gas boilers, heat pumps or the substation of a heat network for the whole building.',
-  HOT_WATER_PIPES_OUTSIDE: 'Hot-water pipes to the taps that run outside the heated volume. What they lose there warms no room, so DH is calculated without them. Cep would need it (AMB-266).',
+  HOT_WATER_PIPES_OUTSIDE: 'Hot-water pipes to the taps that run outside the heated volume, with missing values or behind other equipment than heat pumps that heat the rooms and the water. DH leaves them out, because what they lose there warms no room. Cep would need it (AMB-266).',
   ELECTRICITY_PRODUCTION: 'Solar panels that the project shares out among its buildings (Annexe III Eq. 2525), or those of a row of houses or of homes in several groups.',
   SOLAR_PANEL_VALUES: 'Solar panels with missing values, with values in a form which is not carried, with obstacles around them, or several sorts of panels behind one inverter.',
   SHARED_SERVICES: 'An escalator. Its electricity goes to every zone it serves (Annexe III §10.2). This library does not calculate it.',
@@ -195,8 +199,7 @@ export function fitsEmitters({ records, blockers }: Reading, machine: XmlNode, m
 }
 
 /** Annexe III §8.23.3.6.3: on and off, or continuous down to a lowest load. `declared` names the field which says that the file gives it. */
-export function compressorIn(records: Records, machine: XmlNode, mode: '_Ch' | '_Fr', declared: string) {
-  const emitterTypology = records.number(machine, 'Typo_Emetteur' + mode)
+export function compressorIn(records: Records, machine: XmlNode, mode: '_Ch' | '_Fr', declared: string, emitterTypology = records.number(machine, 'Typo_Emetteur' + mode)) {
   const known = records.number(machine, declared), kind = records.number(machine, 'Fonctionnement_Compresseur' + mode)
   // 2 is the default (p. 1451). On and off has no value of its own, so nothing is missing then. For a compressor of variable speed the text does not say what holds.
   if ((known !== 1 && (known !== 2 || kind !== 2)) || emitterTypology === undefined || !emitterClasses.includes(emitterTypology)) return undefined
@@ -270,14 +273,14 @@ export function tankControlOf({ records, mapped, blockers }: Reading, tank: XmlN
 
 /**
  * Type_Pgrm_Ch of Annexe III Tableau 92, and Idraccord_Reseau_Gen of §8.4.2, for what heats the rooms. That of the water heaters has no effect (AMB-214).
- * `needed` is the mean temperature of the water that the radiators ask for. A constant temperature is not calculated, and below the highest one that they need the text does not allow it (Eq. 983).
+ * `needed` is the mean temperature of the water that the radiators ask for. A constant temperature is calculated for heat pumps alone (AMB-287). Elsewhere, below the highest one that they need the text does not allow it (Eq. 983).
  */
-export function programmeOf({ records, blockers }: Reading, generation: XmlNode, needed?: number) {
+export function programmeOf({ records, blockers }: Reading, generation: XmlNode, needed?: number, constantCalculated = false) {
   const kind = ['FIXED_CLOCK', 'CLOCK_WITH_ROOM_CONTROL', 'OPTIMIZER'][(records.number(records.group, 'Type_Pgrm_Ch') ?? 0) - 1]
   const connection = ['ISOLATABLE', 'PERMANENT'][records.number(generation, 'Idraccord_Reseau_Gen') ?? 0]
   const control = records.number(generation, 'Type_Gestion_Chaud_Gen'), constant = control === 1 ? records.number(generation, 'Theta_Wm_Ch') : undefined
-  if (needed !== undefined && constant !== undefined && constant < needed) return void blockers.add('WATER_TOO_COOL')
-  if (!kind || !connection || control !== 2) return void blockers.add('HEATING_PROGRAMME')
+  if (!constantCalculated && needed !== undefined && constant !== undefined && constant < needed) return void blockers.add('WATER_TOO_COOL')
+  if (!kind || !connection || (control !== 2 && !(constantCalculated && positive(constant)))) return void blockers.add('HEATING_PROGRAMME')
   return { kind, connection }
 }
 
@@ -302,6 +305,7 @@ export interface Installed {
   readonly programme: { readonly kind: string, readonly connection: string }
   readonly equipment: { readonly heating: string, readonly domesticHotWater: string, readonly cooling?: string }
   readonly services: { readonly HEATING: string, readonly DOMESTIC_HOT_WATER: string, readonly COOLING?: string }
+  /** That the pipes to the taps outside the heated volume are in it, if there are any. */ readonly pipesOutside?: true
   /** What the assumptions of the study say of each component. */
   readonly described: readonly string[]
   /** The components with their state at the start, and what the state of the house has for them. */

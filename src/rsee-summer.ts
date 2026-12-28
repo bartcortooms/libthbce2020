@@ -50,7 +50,7 @@ const wording = {
   MEAN_HOME: 'Several homes described together. They are calculated as their mean home: DH and the consumption per m² are those of all of them (AMB-177 for houses, AMB-180 for flats).',
   TANKS_AND_HOMES: 'The number of equal tanks is not that of the homes on them. Each tank gets an equal part of their hot water (Annexe III Eq. 1952, AMB-193).',
   TANKS_OUTSIDE: 'The shared tanks stand outside the heated volume. They and what heats them warm no room, so DH does not depend on them (Annexe III §9.14.3.2.6).',
-  WATER_PIPES_OUTSIDE: 'Hot-water pipes to the taps run partly outside the heated volume. What they lose there warms no room (Annexe III Eqs. 1732 and 1733), so DH leaves that part out. Cep would need it, and is not calculated (AMB-266).',
+  WATER_PIPES_OUTSIDE: 'Hot-water pipes to the taps run partly outside the heated volume. What they lose there warms no room (Annexe III Eqs. 1732 and 1733), so DH leaves that part out. Cep counts it for heat pumps that heat the rooms and the water. For other equipment it is not calculated (AMB-266).',
   TANKS_OF_GROUPS: 'Hot-water tanks serve several groups or both zones. Each has a part of them by floor area, with its own hot water (Annexe III Eqs. 988 and 2362, AMB-231).',
   LOOP_WITHOUT_LOSS: 'The file gives the pipes of the hot-water loop a loss of zero. It is taken as written, although every pipe loses heat (AMB-252).',
   LOOP_OF_BUILDINGS: 'The hot-water loop serves several buildings, zones or groups. This one has its part by floor area (Annexe III Eq. 1737).',

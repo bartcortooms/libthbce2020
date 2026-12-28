@@ -2376,13 +2376,11 @@ describe('What a study asks and what stops its figures', () => {
     const [joined, ...others] = opened(holding(second, second)).last.declaration.building.zones
     expect(others).toEqual([])
     expect(joined.groups).toHaveLength(2)
-    expect(await refusal(holding(first.replace('<Delta_trav_surv>1<', '<Delta_trav_surv>0<'), second))).toMatch(
-      /en hiver, fenêtres fermées, mais pas en été/
-    )
     expect(await refusal(holding(first, second, second))).toMatch(/plusieurs zones.*Il lit aussi deux zones/)
   }, 60000)
   it('opens flats in several groups of one zone for their Bbio, and calls each part by its place in the file', async () => {
     const { whole, grouped, usual, marked, large } = groupedFlats(),
+      summerless = grouped([usual, large.replace('<Delta_trav_surv>1<', '<Delta_trav_surv>0<')]),
       textOf = node =>
         Array.isArray(node) ? node.map(textOf).join('') : node?.props ? textOf(node.props.children) : (node ?? ''),
       study = opened(whole),
@@ -2392,6 +2390,7 @@ describe('What a study asks and what stops its figures', () => {
     expect(studySize(study)).toMatch(/^350 m², 7 logements, zone/)
     expect(inParts(declaration)).toBe(true)
     expect(inParts(opened(grouped([usual])).last.declaration)).toBe(false)
+    expect(await openStudy(summerless, () => {}).catch(error => error.message)).toMatch(/pour une partie d’entre eux pas en été/)
     expect(inBoth(() => partName(declaration, zone.groups[1].id))).toEqual(['Groupe 2', 'Group 2'])
     expect(partName(opened(zonedFlats().whole).last.declaration, 'rsee-building-1-2-group')).toBe('Zone 2')
     // Two zones, of which the second has two groups.
