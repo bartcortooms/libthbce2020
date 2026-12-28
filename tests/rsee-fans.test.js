@@ -29,13 +29,16 @@ describe('the ceiling fans of a study file', () => {
     expect(codes(importRseeSummer(withFans(study(2), { Rat_Us: 0.6, Nb: 3 })).blockers)).toEqual(['CEILING_FANS'])
   })
 
-  it('make the flats feel cooler, and count in Cep through DH alone', async () => {
+  it('make the flats feel cooler, and use electricity in Cep', async () => {
     const [plain, fans] = await Promise.all([flats(), withFans(flats(), {})].map(xml => run(importRseeEnergy(xml).declaration, 'dh', 'cep')))
     expect(fans.dh.status).toBe('computed')
     expect(fans.dh.value).toBeLessThan(plain.dh.value)
-    // No fan runs in Th-C without air conditioning. The fixed amount for cooling is 0.011 kWh of primary energy for each °C·h above 350 (Eq. 2493).
-    expect(fans.cep.detail.physicalFinal.totalConsumed).toBeCloseTo(plain.cep.detail.physicalFinal.totalConsumed, 9)
-    expect(plain.cep.value - fans.cep.value).toBeCloseTo(0.011 * (plain.dh.value - fans.dh.value), 9)
+    // This test expected no electricity until AMB-049 was read again: p. 993 lets fans run in a cooling season in Th-C, also in a group without cooling.
+    // The purchases grow by it, at 2.3. The fixed amount for cooling is 0.011 kWh of primary energy for each °C·h above 350 (Eq. 2493).
+    const electricity = ({ cep }) => cep.detail.regulatoryFinal.byCarrier.electricity.totalImported
+    const more = fans.cep.detail.physicalFinal.totalConsumed - plain.cep.detail.physicalFinal.totalConsumed
+    expect(more).toBeGreaterThan(0)
+    expect(fans.cep.value - plain.cep.value).toBeCloseTo(2.3 * (electricity(fans) - electricity(plain)), 9)
   }, 60000)
 
   it('may hang beside a heat pump of the building with towel rails', async () => {

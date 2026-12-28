@@ -997,7 +997,7 @@ describe('The visitor’s own weather', () => {
 
 /**
  * What the page of December 2026 wrote in a browser, in files and in links, with the figures that it showed for them.
- * The figures were taken again for AMB-217: windows open over 1 °C.
+ * The figures were taken again for AMB-217: windows open over 1 °C, and for AMB-049: ceiling fans count in Cep.
  */
 const earlier = JSON.parse(await readFile(new URL('../tests/old-page.json', import.meta.url), 'utf8'))
 /** Opens the page in a browser that holds this already. */

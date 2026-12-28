@@ -28,7 +28,7 @@ describe('an hour with fans in several rooms', () => {
   function run (types, hour) {
     const endHour = 1 + Array.from({ length: 24 }, (_, i) => i).find(i => scenarioTime(i).hourOfDay === hour), temperature = kelvin(28)
     return prepare(types).evaluate({
-      groupId: 'group', endHour, legalHour: hour, adaptivePeriod: true, zoneOccupied: true, occupiedCoolingSetpoint: kelvin(26), rawComfortLimit: kelvin(26),
+      groupId: 'group', endHour, legalHour: hour, inSeason: true, zoneOccupied: true, occupiedCoolingSetpoint: kelvin(26), rawComfortLimit: kelvin(26),
       previousState: { ensembleId: 'fans', groupId: 'group', endHour: endHour - 1,
         types: types.map(({ fanTypeId }) => ({ fanTypeId, groupId: 'group', endHour: endHour - 1, setting: 'OFF' })) },
       previousEndpoint: { groupId: 'group', endHour: endHour - 1, operativeTemperature: temperature, airTemperature: temperature, radiantTemperature: temperature }
@@ -259,7 +259,7 @@ describe('the closest calculation to official results', () => {
     const windowsOnly = withComfortProfile(study, 'hypotheses:opaque-sun+bridge-sun+windows')
     const [before, closest] = await Promise.all([windowsOnly, closestToOfficialResults(study)].map(run))
     expect(closest.dh.detail.calculationBasis.rules.map(rule => rule.id)).toEqual(
-      ['OPAQUE_WINTER_FACTOR', 'BRIDGE_HORIZONTAL_SUN', 'WINDOWS_AT_SETPOINT', 'WINDOWS_FOLLOW_NIGHT', 'FANS_AT_SETPOINT'])
+      ['OPAQUE_WINTER_FACTOR', 'NO_HORIZON_ON_WALLS', 'SHUTTER_DAY_ENDS_AT_21_UTC', 'BRIDGE_HORIZONTAL_SUN', 'WINDOWS_AT_SETPOINT', 'WINDOWS_FOLLOW_NIGHT', 'FANS_AT_SETPOINT'])
     expect(closest.bbio.detail.comparison.rules.map(rule => rule.id)).toEqual(['WINDOWS_ALL_YEAR', 'BRIDGE_HORIZONTAL_SUN', 'AIR_BETWEEN_STOREYS', 'ROOF_BY_SLOPE'])
     // Eq. 1646 with a setpoint of 26 °C: a fan that was off starts at 27 °C, and with the published rule 1 °C above the limit of the day.
     const on = report => report.hours.comfort.map(hour => hour.correctedComfortC > hour.rawComfortC + 1e-6)

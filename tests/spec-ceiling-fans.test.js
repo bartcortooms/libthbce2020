@@ -36,7 +36,7 @@ function prepare (g, i) {
 function hourOf (g, hour, nudge = 0) {
   const endHour = endOf(hour)
   return {
-    groupId: 'group', endHour, legalHour: hour % 24, adaptivePeriod: g.is_confort_adaptatif === 1, zoneOccupied: g.i_occ_zone === 1,
+    groupId: 'group', endHour, legalHour: hour % 24, inSeason: (g.calculation === 'Th-D' ? g.is_confort_adaptatif : g.Aut_fr_pro) === 1, zoneOccupied: g.i_occ_zone === 1,
     occupiedCoolingSetpoint: kelvin(g.theta_iifr_plus), rawComfortLimit: kelvin(g.theta_iifr_plus + g.dtheta_conf_adapt),
     previousEndpoint: {
       groupId: 'group', endHour: endHour - 1,
@@ -96,12 +96,12 @@ const complete = g => g.N_br_p.some((n, i) => Math.min(15 * n / g.A_gr, g.Rat_br
 const unreachable = g => g.position_previous.some((position, i) => position === 2 && g.Us_p[i] !== 'day' && (g.Us_p[i] === 'night' || g.Hleg <= 7 || g.Hleg >= 23))
 
 describe('the ceiling fans of a group', () => {
-  // The library has homes in the summer comfort calculation only.
-  // It takes the rules for the night from the use, so a home that does not count as lodging cannot be given to it.
-  const homes = cases.filter(({ given, readings, expect: wanted }) => !readings && wanted !== 'refused' && USAGES[given.Usage_number] && given.calculation === 'Th-D' && given.i_hebergement === 1)
+  // Th-D runs fans in the adaptive comfort period, and Th-C in a cooling season (AMB-049). The library has homes only, and takes the rules for the night from the use, so a home that does not count as lodging cannot be given to it.
+  const homes = cases.filter(({ given, readings, expect: wanted }) => !readings && wanted !== 'refused' && USAGES[given.Usage_number] && ['Th-D', 'Th-C'].includes(given.calculation) && given.i_hebergement === 1)
   const usual = homes.filter(({ given, expect: wanted }) => Object.keys(wanted).length > 0 && !complete(given) && !unreachable(given))
 
   it('compares enough cases', () => expect(usual.length).toBeGreaterThan(45))
+  it('compares the energy calculation too', () => expect(usual.filter(({ given }) => given.calculation === 'Th-C').length).toBeGreaterThan(5))
 
   // The number of the hour is given to the library as the specification counts it, at the end. The last test shows the difference.
   const compare = (found, wanted) => {

@@ -229,7 +229,13 @@ function about(key: Offered, inputs: Inputs, exception: string) {
               ' La nuit, la méthode en compte sur moins de 40\u00a0% de la surface : ici, pas dans toutes les chambres.',
               ' At night the method counts them over less than 40% of the area: here, not in every bedroom.'
             )
-          : '')
+          : '') +
+        (inputs.cooling
+          ? ''
+          : L(
+              ' L’été, leur électricité compte dans le Cep, avec la ventilation.',
+              ' In summer their electricity counts in Cep, with the ventilation.'
+            ))
       )
     }
     case 'vent':
