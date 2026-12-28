@@ -224,6 +224,16 @@ describe('what the equipment gets without data of the maker', () => {
   })
 })
 
+it('takes the peak power as it was entered for an inverter of unknown power (AMB-237)', () => {
+  const { installation } = declaration(compile(exampleFloorPv(), teachingClimate(siteOf(exampleFloorPv())))).installation.components.find(({ kind }) => kind === 'BUILDING_PHOTOVOLTAIC')
+  const nominal = status => prepareBuildingPhotovoltaic({ ...installation, fields: installation.fields.map(field => ({ ...field, moduleCount: 8, peakPower: { status, valueW: 400 }, inverter: { ...field.inverter, acNominalPower: { kind: 'SOURCE_DEFAULT' } } })) })[0]
+  // 0.8 × 8 × 400 W, whatever supports the 400 W. The panels themselves count with 320 W when they are only declared.
+  for (const [status, watts] of [['CERTIFIED', 400], ['DECLARED', 320]]) {
+    near(nominal(status).acNominalPowerW, 2560, status)
+    near(nominal(status).calculation.peakPowerW, watts, status)
+  }
+})
+
 describe('the day on which the season changes', () => {
   const change = (hours, key) => hours.flatMap((hour, i) => i && hour[key] !== hours[i - 1][key] ? [{ i, on: hour[key] }] : [])
   it('reaches the heaters 16 or 17 hours earlier, in the hour after the decision', async () => {

@@ -224,9 +224,9 @@ export const officialDifferences = {
     changes: 'At −7 °C a machine below 100 kW has 0.60 of its COP at 7 °C, as the table gives for larger ones.',
     published: 'It has 0.50 of it.',
     source: 'Annexe III §8.23.3.3.1.3, table 151',
-    appliesTo: 'Heat pumps on outdoor air without measured values',
+    appliesTo: 'Heat pumps on outdoor air that heat with water, without measured values',
     words: { cep: 'heat-pump-in-frost' }, closest: ['cep'], confidence: 'MEDIUM',
-    evidence: 'It fits closely, for one machine in two sizes.',
+    evidence: 'It fits closely for one machine in two sizes, and a third size comes closer. The table for hot water keeps its 0.50, and other kinds of machines are not settled.',
     effect: 'None: it is electric'
   },
   GAS_HEATER_WITHOUT_DEFAULT_LOSS: {
@@ -237,7 +237,7 @@ export const officialDifferences = {
     source: 'Annexe III §8.20.3.3, equation 1123 and table 127',
     appliesTo: 'Gas water heaters without a declared loss at rest',
     words: { cep: 'no-gas-default-loss' }, closest: ['cep'], confidence: 'HIGH',
-    evidence: 'It fits closely above 10 kW. Smaller heaters are not compared.',
+    evidence: 'It fits closely above 10 kW, for one house. Smaller heaters are not compared. A loss that is declared does count.',
     effect: 'None: it is electric. Our example with such a heater would have a Cep about a tenth lower'
   },
   EQUIPMENT_FOLLOWS_AT_ONCE: {
@@ -248,7 +248,7 @@ export const officialDifferences = {
     source: 'Annexe III §8.4.3, equations 839 to 841',
     appliesTo: 'All homes',
     words: { cep: 'season-at-once' }, closest: ['cep'], confidence: 'HIGH',
-    evidence: 'It fits in the four homes that we compared.',
+    evidence: 'It fits in every home that we compared, with and without cooling, at the start and at the end of the season.',
     effect: 'Cep at most 0.3 higher'
   },
   INVERTER_CURVE_POINTS: {

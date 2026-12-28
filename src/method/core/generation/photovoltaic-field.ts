@@ -6,7 +6,7 @@
  *
  * Interpretations used for this field (REQ-086)
  * - Apply the calculation values of Pc, μ and NOCT (A 49749–49781) throughout,
- *   including Eq. 2366 for ηstc and the inverter PACnom default.
+ *   including Eq. 2366 for ηstc. The default of PACnom takes Pc as it was entered (AMB-237).
  * - Certified values are entered directly (A 49751), giving a multiplier of 1.
  *   Section 8.23.3.1 (A 27084) likewise applies no pivot correction.
  * - For Fopt the 2020 printing sets « −1 » inside the denominator of
@@ -77,7 +77,7 @@ export const PV_INVERTER_SHUTDOWN_RATIO = 1.15;
 /** ✅ §12.4.3 « P_AC NOM = 0.8 × N × Pc » when the user does not know it (A 49945). */
 /**
  * @source ✅ Arrêté du 4 août 2021, Annexe III §12.4.3 (A49945): PACNOM=0.8×N×Pc when PACnom is unknown.
- * Use this multiplier only for SOURCE_DEFAULT, with Pc as defined in REQ-086.
+ * Use this multiplier only for SOURCE_DEFAULT, with Pc as it was entered (AMB-237).
  */
 export const PV_DEFAULT_AC_NOMINAL_FRACTION = 0.8;
 /** ✅ §12.4.3 case 1/2 break point « ηOND(0.2) » (A 49955, 49961). */
@@ -553,7 +553,7 @@ export interface PreparedPhotovoltaicField {
   readonly skyFactor: number;
   readonly lowLightCorrection: number;
   readonly acNominalPowerW: number;
-  readonly acNominalPowerBasis: 'DECLARED' | 'SOURCE_DEFAULT_0_8_N_PC_CALCULATION_VALUE';
+  readonly acNominalPowerBasis: 'DECLARED' | 'SOURCE_DEFAULT_0_8_N_PC_AS_ENTERED';
   readonly inverterCurve: PreparedInverterCurve;
   /** Eq. 7 uses a clockwise azimuth from north in radians at this interface. */
   readonly repositoryAzimuthRad: number;
@@ -680,9 +680,9 @@ function preparePhotovoltaicField(field: PhotovoltaicField, index: number, { lis
   if (!(u1 > 0)) {
     throw new PhotovoltaicDeclarationError(`.fields[${index}].noct`, 'INVALID_DECLARATION', `Eq2367 gives U1 = ${u1} W/m²K, not positive.`);
   }
-  // REQ-086. Use the calculation value of Pc for the PACnom default.
+  // AMB-237: §12.4.3 inherits N and Pc from the settings of the field, before the margin of p. 1349.
   const acNominalPowerW = field.inverter.acNominalPower.kind === 'DECLARED' ? field.inverter.acNominalPower.valueW
-    : PV_DEFAULT_AC_NOMINAL_FRACTION * field.moduleCount * calculation.peakPowerW;
+    : PV_DEFAULT_AC_NOMINAL_FRACTION * field.moduleCount * field.peakPower.valueW;
   // Tableau 326 α (0 S, 90 W, 180 N, 270 E) is the Annexe §3.2.2 clockwise-from-south azimuth;
   // convert to clockwise from north for Eq. 7 by taking (α + 180) mod 360.
   const repositoryAzimuthDeg = orientationToRepositoryAzimuth(annexAzimuthDegrees(field.azimuthDeg));
@@ -692,7 +692,7 @@ function preparePhotovoltaicField(field: PhotovoltaicField, index: number, { lis
     rearConfinement, u1, skyFactor: degreesAsRadians ? (1 + Math.cos(field.tiltDeg)) / 2 : photovoltaicSkyFactor(field.tiltDeg),
     lowLightCorrection: PV_LOW_LIGHT_CORRECTION[field.technology], acNominalPowerW,
     acNominalPowerBasis: field.inverter.acNominalPower.kind === 'DECLARED' ? 'DECLARED' as const
-      : 'SOURCE_DEFAULT_0_8_N_PC_CALCULATION_VALUE' as const,
+      : 'SOURCE_DEFAULT_0_8_N_PC_AS_ENTERED' as const,
     inverterCurve: listedLoads ? atListedLoads(field.inverter.efficiency, curve) : curve,
     repositoryAzimuthRad: repositoryAzimuthDeg * Math.PI / 180,
     annexAzimuthRad: (field.azimuthDeg % 360) * Math.PI / 180,

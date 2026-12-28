@@ -26,9 +26,9 @@ This table is made from the [register](../src/method/simulation/official-differe
 | Windows opened by hand after hot days, DH. §5.13.3.1, equations 242 and 243, and §13.5.3.4, equation 2546 | They rise with the comfort limit, by what it is above the cooling setpoint. | The indoor temperatures at which windows open and shut stay those of the cooling setpoint, also after hot days. | Medium. Most studies come closer. One block of flats moves away. | With the next rule, DH 0.5 % higher. In other homes it can be lower | DH |
 | Windows opened by hand at night, DH. §5.13.3.1, figure 62 | The figure holds in the hours 8 to 22. The library then keeps the last position until the morning (AMB-042). | People at home also open and shut windows by the indoor temperature at night, by the same figure as in the day. | Medium. Most studies come closer. One block of flats moves away. | With the rule before | DH |
 | Ceiling fans, DH. §8.32.3.2.4, equations 1646 and 1647 | They rise with the comfort limit, by what it is above the cooling setpoint. | The temperatures at which a ceiling fan starts, speeds up and stops stay those of the cooling setpoint, also after hot days. | Medium. It fits well, in one building. | DH 4 % lower, with one fan | DH |
-| Heat pump on outdoor air with unknown performance, Cep. §8.23.3.3.1.3, table 151 | It has 0.50 of it. | At −7 °C a machine below 100 kW has 0.60 of its COP at 7 °C, as the table gives for larger ones. | Medium. It fits closely, for one machine in two sizes. | None: it is electric | Cep |
-| Gas water heater with an unknown loss at rest, Cep. §8.20.3.3, equation 1123 and table 127 | It is 1.5 % of the nominal power. | The default loss at rest is zero. | High. It fits closely above 10 kW. Smaller heaters are not compared. | None: it is electric. Our example with such a heater would have a Cep about a tenth lower | Cep |
-| First day of the heating and of the cooling season, Cep. §8.4.3, equations 839 to 841 | It follows at the start of the next day. | The equipment follows the season of the group in the hour in which it changes. | High. It fits in the four homes that we compared. | Cep at most 0.3 higher | Cep |
+| Heat pump on outdoor air with unknown performance, Cep. §8.23.3.3.1.3, table 151 | It has 0.50 of it. | At −7 °C a machine below 100 kW has 0.60 of its COP at 7 °C, as the table gives for larger ones. | Medium. It fits closely for one machine in two sizes, and a third size comes closer. The table for hot water keeps its 0.50, and other kinds of machines are not settled. | None: it is electric | Cep |
+| Gas water heater with an unknown loss at rest, Cep. §8.20.3.3, equation 1123 and table 127 | It is 1.5 % of the nominal power. | The default loss at rest is zero. | High. It fits closely above 10 kW, for one house. Smaller heaters are not compared. A loss that is declared does count. | None: it is electric. Our example with such a heater would have a Cep about a tenth lower | Cep |
+| First day of the heating and of the cooling season, Cep. §8.4.3, equations 839 to 841 | It follows at the start of the next day. | The equipment follows the season of the group in the hour in which it changes. | High. It fits in every home that we compared, with and without cooling, at the start and at the end of the season. | Cep at most 0.3 higher | Cep |
 | Solar panels: efficiency of an inverter without a known curve. §12.4.3, case 1 | It rises in a straight line to 90 % at a load of 20 %, and stays there. | The efficiency is read at the loads that the text lists for a measured curve (5, 10, 25, 50, 75 and 100 %), with straight lines between them. That gives less between 10 and 25 % of load. | High. With the next rule it explains the electricity of panels to within about 0.3 % of the year. | None: it has no panels. Panels give 1 to 2 % less with both rules | Cep |
 | Solar panels: heat that a panel sends to the sky. §12.3.3.1, equations 2369 and 2370 | The factor for the sky is half of one plus the cosine of the tilt in degrees, for the panel and for the test at 30°. | The number of degrees of the tilt is taken as radians in both cosines. At 30° the panels then send less heat to the sky, so they are warmer and give less. | High. With it the production fits closely, at a tilt of 30°. Other tilts are not compared. | None: it has no panels. Panels give 1 to 2 % less with both rules | Cep |
 <!-- end -->
@@ -41,7 +41,7 @@ The effects are for the electric example house with the teaching climate. They d
 
 ### Solar panels
 
-Official results have about 1 to 2 % less electricity from panels than this library. The two rules for solar panels above explain it together to within about 0.3 % of the year, for each status of the values and with and without an effect of temperature. They cannot be calculated with yet, because Cep only counts the part that the building uses itself and hardly changes.
+Official results have about 1 to 2 % less electricity from panels than this library. The two rules for solar panels above explain it together to within about 0.3 % of the year, for each status of the values and with and without an effect of temperature. Every case compared has a tilt of 30°. Cep only counts the part that the building uses itself, so it hardly changes.
 
 ## Calculate with these rules
 
@@ -78,7 +78,7 @@ We compared 58 buildings of 20 studies with their files on 28 December 2026, all
 
 **Five buildings are further off.** Four are of one study with automatic Venetian blinds: 8 to 11 % too high. The file does not say from how much light they close, and we do not know how the slats were counted. The fifth has automatic shutters without settings: 2 % too high.
 
-Many of these studies helped to find the rules, so the counts show how well the rules describe them and not how well they predict another study. Before version 0.12.0, 27 of 34 buildings without such shutters were within 1 %. The rules for windows and roofs were corrected since then.
+Many of these studies helped to find the rules, so the counts show how well the rules describe them and not how well they predict another study. Before version 0.12.0, 27 of 34 buildings without such shutters were within 1 %. The rules for windows and roofs were corrected since then. [Three new projects](validation.md#three-new-projects-predicted-first) tested them: all eight buildings are within 1 %.
 
 ### DH
 
@@ -93,10 +93,10 @@ We compared 35 buildings of nine studies with their files on 28 December 2026, a
 | 35 buildings of nine studies | Within 1 % | Within 2 % | Within 3 % | Furthest |
 | --- | ---: | ---: | ---: | ---: |
 | Published | 12 | 22 | 30 | 10 % |
-| With the rules for DH and Cep | 32 | 35 | 35 | 2 % |
+| With the rules for DH and Cep | 33 | 35 | 35 | 2 % |
 
 **A close Cep as published often hides two differences.** In flats the light of halls and stairs makes it higher, and the missing air between storeys makes it lower. In 11 houses of one study our heating was too low and the light of their car park too high.
 
-Before version 0.12.0 the counts with the rules were 24, 30 and 35. Three things changed. The importer now reads how long the ventilation runs at its high flow, the air inlets stay low when air moves between storeys, and the room around the tank of a heat pump water heater is at 20 °C. One study moved away, from 1.1 to 1.7 %.
+Before version 0.12.0 the counts with the rules were 24, 30 and 35. Three things changed. The importer now reads how long the ventilation runs at its high flow, the air inlets stay low when air moves between storeys, and the room around the tank of a heat pump water heater is at 20 °C. One study moved away, from 1.1 to 1.7 %. In version 0.13.0 the season reaches the equipment within the hour, which brings most of these buildings a little closer. None of them has solar panels, a gas water heater alone, or a heat pump without measured values.
 
 These studies helped to find the rules, so the counts show how well the rules describe them and not how well they predict another study.

@@ -91,7 +91,9 @@ const underSlope = ({ zones, envelope: { roofs, windows } }: Building) =>
       ),
       area = own.reduce((sum, each) => sum + each.area, 0)
     return (
-      air?.winterTraversant && own.reduce((sum, each) => sum + each.area * each.inclination, 0) > 10.000001 * area && area > 0
+      air?.winterTraversant &&
+      own.reduce((sum, each) => sum + each.area * each.inclination, 0) > 10.000001 * area &&
+      area > 0
     )
   })
 type Surface = Pick<Building['envelope']['walls'][number], 'declaredEffectiveBoundary' | 'opaqueSolar'>
