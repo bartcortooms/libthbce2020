@@ -75,6 +75,28 @@ export const officialDifferences = {
     evidence: 'It explains the cooling need of spring in homes with windows that open, nearly hour by hour. The part on the heating season has no source in the text.',
     effect: 'Bbio 2.6 points lower'
   },
+  NO_HORIZON_ON_WALLS: {
+    subject: 'Shade of the horizon on walls and roofs, DH',
+    status: 'OWN_HYPOTHESIS',
+    changes: 'The horizon shades windows alone. Walls and roofs get the sun as if it were free.',
+    published: 'The horizon shades windows, walls, roofs and thermal bridges.',
+    source: 'Annexe III §3.2.1, p. 34',
+    appliesTo: 'Walls and roofs with a horizon that gives shade',
+    words: { dh: 'no-horizon-on-walls' }, closest: ['dh'], confidence: 'HIGH',
+    evidence: 'It fits the sun on the walls of one block of flats exactly and holds in a second. The effect on DH is small, and DH does not come closer with it on average.',
+    effect: 'None: it has a free horizon'
+  },
+  SHUTTER_DAY_ENDS_AT_21_UTC: {
+    subject: 'Heat of the day before, for shutters and blinds, DH',
+    status: 'OWN_HYPOTHESIS',
+    changes: 'The day whose highest temperature decides whether shutters stay open on the next night and day ends at 21 UTC: at 22:00 in winter and at 23:00 in summer.',
+    published: 'The highest temperature is that of the day before, and the day ends at midnight.',
+    source: 'Annexe III §5.9.3.2.1, equation 175',
+    appliesTo: 'Shutters and blinds after a hot day',
+    words: { dh: 'shutter-day' }, closest: ['dh'], confidence: 'HIGH',
+    evidence: 'It fits in every night hour of two groups that we compared, but over 20 values of DH it brings as many closer as it moves away.',
+    effect: 'None'
+  },
   BRIDGE_HORIZONTAL_SUN: {
     subject: 'Sun on thermal bridges without an orientation',
     status: 'OWN_HYPOTHESIS',

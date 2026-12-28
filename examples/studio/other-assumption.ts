@@ -69,6 +69,17 @@ const underSlope = ({ zones, envelope: { roofs, windows } }: OpenedStudy['last']
       air?.winterTraversant && own.reduce((sum, each) => sum + each.area * each.inclination, 0) >= 10 * area && area > 0
     )
   })
+type Surface = Pick<
+  OpenedStudy['last']['declaration']['building']['envelope']['walls'][number],
+  'declaredEffectiveBoundary' | 'opaqueSolar'
+>
+const hasHorizon = (surface: Surface) =>
+  [surface.declaredEffectiveBoundary, surface.opaqueSolar].some(
+    each =>
+      each &&
+      'azimuthalMasks' in each &&
+      each.azimuthalMasks.some(({ horizon }) => horizon.some(degrees => degrees > 0))
+  )
 const rulesOfCep = (study: OpenedStudy, zones: Zones) => [
   ...rule(
     zones.some(({ usage }) => usage === UsageType.COLLECTIVE_HOUSING),
@@ -146,12 +157,27 @@ export function rulesFor(fig: Figure, study: OpenedStudy): readonly string[] {
         )
       )
     ]
+  const { walls, roofs } = envelope
   return [
     L(
       'Les murs et le toit gardent en été leur facteur solaire d’hiver. Le texte leur donne celui d’été.',
       'Walls and roof keep their winter solar factor in summer. The text gives them that of summer.'
     ),
     ...sun,
+    ...rule(
+      [...walls, ...roofs].some(hasHorizon),
+      L(
+        'L’horizon ne fait de l’ombre qu’aux fenêtres. Dans le texte, il en fait aussi aux murs et au toit.',
+        'The horizon shades the windows only. In the text it also shades walls and roof.'
+      )
+    ),
+    ...rule(
+      envelope.windows.some(({ pmType }) => pmType !== undefined),
+      L(
+        'Pour les volets, la journée se termine à 22 h, ou à 23 h en été. Dans le texte, elle se termine à minuit.',
+        'For the shutters the day ends at 22:00, or at 23:00 in summer. In the text it ends at midnight.'
+      )
+    ),
     ...rule(
       opens,
       L(

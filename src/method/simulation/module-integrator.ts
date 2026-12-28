@@ -1070,7 +1070,8 @@ export class ModuleIntegrator {
     const tilt = ('inclination' in declared && kind !== 'Floor' ? declared.inclination : 180) * Math.PI / 180;
     return { declared, context, declaredEffective, physicalSolar: authoredSolar as ExteriorOpaqueSolarProperties, uKBeta,
       inSun: prepareMaskedSurface({ surface: { azimuth: (this.orientationToAzimuth(declared.orientation) * Math.PI) / 180, tilt },
-        inclination: degrees(tilt * 180 / Math.PI), azimuthalMasks: solar.azimuthalMasks, nearMasks: solar.nearMasks,
+        inclination: degrees(tilt * 180 / Math.PI),
+        azimuthalMasks: usesDhRule(this.dhCalculationBasis.profile === 'published' ? undefined : this.dhCalculationBasis.profile, 'NO_HORIZON_ON_WALLS') ? [] : solar.azimuthalMasks, nearMasks: solar.nearMasks,
         onHeadClearance: () => this.recordEq20Assumption(context) }, context) };
   }
 

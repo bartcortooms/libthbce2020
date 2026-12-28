@@ -1768,7 +1768,7 @@ function* residentialDhYear<S extends DhExtractionStartupState, V extends { pres
   // endpoint. Reconstruct endpoint0 from the accepted physical nodes; only
   // its active drift comes from the frozen first-hour emission evaluation.
   // Neither a new physical seed nor a stationary day-maximum is introduced.
-  const operativeHistory = hasManualShutters ? new DhOperativeDayMaximum({ groupId: group.id }) : undefined;
+  const operativeHistory = hasManualShutters ? new DhOperativeDayMaximum({ groupId: group.id, endsAt21Utc: usesDhRule(comfortProfile, 'SHUTTER_DAY_ENDS_AT_21_UTC') }) : undefined;
   const initialOperative = needsOperativePredecessor ? (() => {
     const network = new RCNetwork3Node(inertia.area, resolvedInertia.dailyCapacityPerArea);
     const airC = kelvinToCelsius(state.air);

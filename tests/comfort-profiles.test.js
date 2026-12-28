@@ -5,6 +5,7 @@ import {
 } from 'libthbce2020'
 import { computeDhBayOpeningControl } from '../dist/method/core/ventilation/dh-bay-opening-control.js'
 import { calculateDhThermalBridgeRadiationByGroup } from '../dist/method/core/solar/thermal-bridge-radiation.js'
+import { DhOperativeDayMaximum } from '../dist/method/core/solar/dh-manual-shutter.js'
 import { scenarioTime } from '../dist/method/core/calendar/conventional-calendar.js'
 
 const solarOnly = 'hypotheses:opaque-sun+bridge-sun'
@@ -123,6 +124,34 @@ describe('summer comparison profiles', () => {
     occupiedCoolingSetpoint: 299.15, rawComfortLimit: 301.15, outdoorTemperature: 291.15, noiseZone: 'BR1', maximumOpeningArea: 1, hypotheses
   }).state.interval.lower
   const hourAt = legal => 1 + Array.from({ length: 24 }, (_, i) => i).find(i => scenarioTime(i).hourOfDay === legal)
+
+  it('ends the day that decides on shutters at 21 UTC, only under our own hypothesis', () => {
+    // Each hour ends at its own number of degrees, and hour 45 (21:00 on 2 January) at 90.
+    const at = hour => hour === 45 ? 90 : hour, played = endsAt21Utc => {
+      const day = new DhOperativeDayMaximum({ groupId: 'g', endsAt21Utc }), found = {}
+      for (let endHour = 1; endHour <= 73; endHour++)
+        found[endHour] = day.advance({ groupId: 'g', endHour, previous: { endHour: endHour - 1, operativeTemperature: at(endHour - 1) + 273.15 } })
+      return found
+    }
+    const [published, ours] = [false, true].map(played)
+    // Eq. 175: the hours that end from 1 to 24 are the first day, and hour 25 opens the second.
+    expect([published[24], published[25], published[48], published[49]].map(Math.round)).toEqual([0, 24, 24, 90])
+    // The first day ends with hour 20, and the one that ends at 21:00 belongs to the second, which has the 90 only from hour 45 on.
+    expect([ours[21], ours[22], ours[45], ours[46], ours[69], ours[70]].map(Math.round)).toEqual([0, 20, 20, 44, 44, 90])
+  })
+
+  it('leaves the horizon out for walls and roofs, not for windows, only under our own hypothesis', async () => {
+    const saved = declaration(model('electric')), { walls, roofs } = saved.building.envelope
+    const horizon = [{ kind: 'permanent', horizon: Array(36).fill(30) }], shaded = []
+    for (const { opaqueSolar } of [...walls, ...roofs]) if (opaqueSolar?.exposure === 'EXTERIOR') { opaqueSolar.azimuthalMasks = horizon; shaded.push(opaqueSolar) }
+    const run = async profile => (await simulate(withComfortProfile(compileDeclaration(saved, model('electric').climate), profile), { indicators: ['dh'] })).dh
+    expect(shaded.length).toBeGreaterThan(0)
+    const [published, free] = await Promise.all(['published', 'hypotheses:no-horizon-on-walls'].map(run)), open = (await simulate(model('electric'), { indicators: ['dh'] })).dh
+    expect([published, free, open].map(({ status }) => status)).toEqual(['computed', 'computed', 'computed'])
+    expect(published.value).toBeLessThan(open.value)
+    // With shade on walls and roofs alone, the rule gives the house without any.
+    expect(free.value).toBeCloseTo(open.value, 9)
+  }, 60000)
 
   it('opens windows at the setpoint after hot days, and by the indoor temperature at night', () => {
     const day = 20, night = 2, atSetpoint = { atSetpoint: true, followNight: false }, followNight = { atSetpoint: false, followNight: true }

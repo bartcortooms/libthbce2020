@@ -54,6 +54,8 @@ A profile is `published`, `closest`, or `hypotheses:` with one or more words and
 | Bbio | `air-between-storeys` | `AIR_BETWEEN_STOREYS` | Yes |
 | Bbio | `roof-by-slope` | `ROOF_BY_SLOPE` | Yes |
 | DH | `opaque-sun` | `OPAQUE_WINTER_FACTOR` | Yes |
+| DH | `no-horizon-on-walls` | `NO_HORIZON_ON_WALLS` | Yes |
+| DH | `shutter-day` | `SHUTTER_DAY_ENDS_AT_21_UTC` | Yes |
 | DH | `bridge-sun` | `BRIDGE_HORIZONTAL_SUN` | Yes |
 | DH | `vent-air` | `DOUBLE_FLOW_AIR_MASS`, `EXTRACT_AIR_DENSITY` | No |
 | DH | `tank-room` | `TANK_ROOM_20C` | No |
@@ -83,6 +85,8 @@ Every rule below is our own hypothesis. A rule changes nothing in a building wit
 | `NO_HALL_LIGHT` | The light of halls and stairs is left out of the consumption. | It is part of the lighting: 2.19 W for each m² while people move about. §7.2, equations 791 to 794, and §13.3.3, equation 2510 | Flats |
 | `OPAQUE_WINTER_FACTOR` | Ordinary opaque surfaces keep the winter solar factor Sf-c all year. | The summer factor Sf-e applies during the adaptive comfort period. §5.17.3.3, equations 289–292 | Opaque surfaces in the sun |
 | `WINDOWS_ALL_YEAR` | Windows that open by hand can be opened all year to cool the house. Outside the cooling season the general rule holds: until it is 3 °C warmer outside than inside. In the heating season they start to open at 25 °C indoors, are fully open at 26 °C, and everybody who is at home opens them. | They stay shut on every day without the authorisation to cool. §5.13.3.1.2, equation 244 | Windows that open |
+| `NO_HORIZON_ON_WALLS` | The horizon shades windows alone. Walls and roofs get the sun as if it were free. | The horizon shades windows, walls, roofs and thermal bridges. §3.2.1, p. 34 | Walls and roofs with a horizon that gives shade |
+| `SHUTTER_DAY_ENDS_AT_21_UTC` | The day whose highest temperature decides whether shutters stay open on the next night and day ends at 21 UTC: at 22:00 in winter and at 23:00 in summer. | The highest temperature is that of the day before, and the day ends at midnight. §5.9.3.2.1, equation 175 | Shutters and blinds after a hot day |
 | `BRIDGE_HORIZONTAL_SUN` | The whole length of a simplified linear bridge receives the sun that falls on a horizontal surface. The solar factor stays as published. | The length is shared equally between four vertical bridges facing the four cardinal directions. §5.18.3, equation 298 | Thermal bridges declared without an orientation |
 | `DOUBLE_FLOW_AIR_MASS` | The pressure balance takes the supply and extract masses of the ventilation unit, for dry air referenced to 20 °C (§6.3, equations 429 and 451). | The pressure balance converts the volumes with densities that depend on humidity. §5.6, equations 131–133 and 154–157 | Fixed double-flow ventilation |
 | `EXTRACT_AIR_DENSITY` | The extracted volume is converted with the temperature factor of equation 132 alone, for dry air referenced to 19 °C. | The density of the extracted air also depends on its humidity. §5.6, equations 131–133 and 154–157 | Fixed single-flow extraction |
