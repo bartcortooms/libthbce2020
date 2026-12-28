@@ -104,7 +104,7 @@ describe('a reversible air-to-air machine of a study file', () => {
     // Values that are missing or contradict each other.
     expect(blockedBy('<Theta_Amont_Air_Exterieur_Air_Recycle>2<', '<Theta_Amont_Air_Exterieur_Air_Recycle>3<')).toEqual(['HEAT_PUMP_VALUES'])
     expect(blockedBy('<Fonctionnement_Compresseur_Fr>1<', '<Fonctionnement_Compresseur_Fr>2<')).toEqual(['HEAT_PUMP_VALUES'])
-    expect(blockedBy('<Typo_Emetteur_Fr>4<', '<Typo_Emetteur_Fr>3<')).toEqual(['HEAT_PUMP_VALUES'])
+    expect(blockedBy('<Typo_Emetteur_Fr>4<', '<Typo_Emetteur_Fr>3<')).toEqual(['EMITTER_CLASS'])
     expect(blockedBy('<Type_Pgrm_Fr>3<', '<Type_Pgrm_Fr>0<')).toEqual(['HEATING_PROGRAMME'])
   })
 })

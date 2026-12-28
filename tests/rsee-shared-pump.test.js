@@ -85,6 +85,14 @@ describe('the heat pumps of a building', () => {
     }
   })
 
+  it('are refused with water of one temperature, and by name when it is below what the radiators need (Eq. 983)', () => {
+    // The water leaves at 70 °C and loses 20 K in the radiators, so its mean temperature is 60 °C.
+    const constant = (Theta_Wm_Ch, more) => blockersOf({ generation: { Type_Gestion_Chaud_Gen: 1, Theta_Wm_Ch }, ...more })
+    expect(constant(59)).toEqual(['WATER_TOO_COOL'])
+    expect(constant(60)).toEqual(['HEATING_PROGRAMME'])
+    expect(constant(59, { machine: { Typo_Emetteur_Ch: 1 } }).sort()).toEqual(['EMITTER_CLASS', 'WATER_TOO_COOL'])
+  })
+
   it('may leave the part load at its default when they only run on and off', () => {
     const { heating } = pumpOf(imported(4, { machine: { Statut_Fonct_Part_Ch: 2, Fonctionnement_Compresseur_Ch: 2 } }).declaration).system.heatPump
     expect(heating.compressor).toMatchObject({ kind: 'ON_OFF' })

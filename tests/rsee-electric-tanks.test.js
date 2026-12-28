@@ -61,9 +61,21 @@ describe('electric tanks of a study file', () => {
     expect(zones.map(({ summer }) => component(summer.declaration, 'hot-water').system.tanksPerHome)).toEqual([expect.closeTo(0.625, 9), expect.closeTo(0.625, 9)])
   })
 
-  it('are refused with a default loss, another setpoint or outside the heated volume, and give no Cep', () => {
+  it('have the default loss of a tank that stands when the file asks for it with code 2', () => {
+    const standing = V_tot => electric(study(), { Valeur_Certifiee_Justifiee_Defaut: 0, Nature_Ballon: 2, UA_S: 1.1, V_tot })
+    // Tableau 282: 0.224 + 0.0663 × 180^(2/3) = 2.3376 kWh a day, and 0.1474 + 0.0719 × 50^(2/3) = 1.1232 below 75 litres. Eq. 1768 divides by 45 K and 24 h.
+    for (const [volume, loss] of [[180, 2.1645], [50, 1.04]]) expect(systemOf(standing(volume)).tank).toMatchObject({ volume, standingLossStatus: 'CERTIFIED', standingLossCoefficient: expect.closeTo(loss, 3) })
+    expect(codes(importRseeSummer(standing(180)).approximated)).toContain('ELECTRIC_TANK_DEFAULT')
+    // An entered loss and the default of a heat pump tank need no such reading.
+    expect(codes(importRseeSummer(electric(study(), { Nature_Ballon: 2 })).approximated)).not.toContain('ELECTRIC_TANK_DEFAULT')
+    const heatPump = replaced(replaced(study(), '<Valeur_Certifiee_Justifiee_Defaut>2<', '<Valeur_Certifiee_Justifiee_Defaut>0<'), '<Nature_Ballon>5<', '<Nature_Ballon>2<')
+    expect(systemOf(heatPump).tank.standingLossStatus).toBe('SOURCE_DEFAULT_OTHER_TANK')
+    expect(codes(importRseeSummer(heatPump).approximated)).not.toContain('ELECTRIC_TANK_DEFAULT')
+  })
+
+  it('are refused with a default loss under another code, another setpoint or outside the heated volume, and give no Cep', () => {
     const blocked = fields => codes(importRseeSummer(electric(study(), fields)).blockers)
-    expect(blocked({ Valeur_Certifiee_Justifiee_Defaut: 0 })).toEqual(['HOT_WATER_VALUES'])
+    for (const Nature_Ballon of [0, 1, 3, 4, 5]) expect(blocked({ Valeur_Certifiee_Justifiee_Defaut: 0, Nature_Ballon })).toEqual(['HOT_WATER_VALUES'])
     expect(blocked({ Theta_Cons: 60 })).toEqual(['HOT_WATER_VALUES'])
     expect(codes(importRseeSummer(replaced(electric(study()), /<Pos_Gen>1</g, '<Pos_Gen>0<')).blockers)).toEqual(['HOT_WATER_SYSTEM'])
     expect(codes(importRseeEnergy(electric(study())).blockers)).toEqual(['HEATING_SYSTEM'])

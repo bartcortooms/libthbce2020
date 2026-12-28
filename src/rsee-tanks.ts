@@ -4,6 +4,7 @@ import { studyLoopOf, type StudyLoop } from './rsee-loop.js'
 import type { Records } from './rsee-records.js'
 import type { Lines, Reading } from './rsee-summer.js'
 import type { XmlNode } from './rsee-xml.js'
+import { resolveJouleTankStandingLoss } from './method/core/thermal-model/dh-joule-storage.js'
 
 /** What one record of taps says, with its pipes, for the homes that it serves. */
 export interface Taps { readonly homes: number, readonly areaShare: number, readonly length: number, readonly diameterM: number, readonly applianceClass: string
@@ -62,10 +63,21 @@ function electricOf({ records, blockers }: Reading, tank: XmlNode): Electric | u
   return { power: 1000 * count * each, maximumTemperature: maximum + 273.15, relativeHeight, controller: { baseSensorZone: sensor, programming, hysteresis } }
 }
 
-/** What the file says of a sort. The default loss of an electric tank depends on whether it stands or lies (Tableau 282), and what `Nature_Ballon` says of that is not published (AMB-236). */
+/**
+ * The default loss of an electric tank depends on whether it stands or lies (Tableau 282). What `Nature_Ballon` says of that is not published. 2 is read as
+ * a tank that stands (AMB-236). It goes in as an entered loss, because a tank for a heat pump has no such default.
+ */
+function electricDefault({ records, approximated }: Reading, tank: XmlNode, volume: number) {
+  if (records.number(tank, 'Nature_Ballon') !== 2) return undefined
+  approximated.add('ELECTRIC_TANK_DEFAULT')
+  return { volume, standingLossStatus: 'CERTIFIED', standingLossCoefficient: Number(resolveJouleTankStandingLoss({ volume, lossStatus: 'SOURCE_DEFAULT_TABLE_283_JOULE', orientation: 'VERTICAL' }).effectiveLossCoefficient) }
+}
+
+/** What the file says of a sort. */
 function sortIn(reading: Reading, tank: XmlNode): Pick<Tank, 'values' | 'electric'> | undefined {
-  const values = tankValues(reading.records, tank), plain = !!elementOf(reading.records, tank)
-  if (!values || (plain && !('standingLossCoefficient' in values))) return void reading.blockers.add('HOT_WATER_VALUES')
+  const plain = !!elementOf(reading.records, tank), found = tankValues(reading.records, tank)
+  const values = found && plain && !('standingLossCoefficient' in found) ? electricDefault(reading, tank, found.volume) : found
+  if (!values) return void reading.blockers.add('HOT_WATER_VALUES')
   if (!plain) return { values }
   const electric = electricOf(reading, tank)
   return electric && { values, electric }

@@ -53,7 +53,8 @@ const wording = {
   LOOP_OF_BUILDINGS: 'The hot-water loop serves several buildings, zones or groups. This one has its part by floor area (Annexe III Eq. 1737).',
   HEATING_REPRESENTED: 'Heating is represented by one electric emitter for the whole house. Heating is never authorised in the adaptive comfort period (Annexe III §4.6.3), and DH is only counted there (§13.5).',
   HOT_WATER_REPRESENTED: 'The machine which heats the water is represented by an outdoor-air one which holds the stored water at 55 °C day and night. DH depends on the heat the tanks and the pipes lose indoors, which come from the file.',
-  ELECTRIC_TANK_REPRESENTED: 'The element of a tank that electricity alone heats is represented by an outdoor-air machine which is at least as strong. The thermostat, its hours and the losses come from the file (AMB-236).',
+  ELECTRIC_TANK_REPRESENTED: 'The element of a tank that electricity alone heats is represented by an outdoor-air machine which is at least as strong. The thermostat and its hours come from the file (AMB-236).',
+  ELECTRIC_TANK_DEFAULT: 'The file says that the loss of an electric tank is the default. It is the one of Tableau 282 for a tank that stands (Annexe III p. 1091). If the file writes another loss beside it, that number is not used. The published format does not say how the file writes whether the tank stands or lies, so this is our reading (AMB-236).',
   RADIATORS_REPRESENTED: 'The radiators of the boiler are represented by ones with water at 40 °C, without pipes and pump. Heating is never authorised in the adaptive comfort period (Annexe III §4.6.3), and DH is only counted there (§13.5).',
   BOILER_READING: 'The file writes the efficiencies of the boiler on the lower heating value. They are divided by 1.11 (Annexe III Tableau 116). It has no code for a condensing boiler that agrees with the text: an efficiency above 100 % at part load shows one (AMB-188).',
   COOLING_REPRESENTED: 'The air conditioning is switched off for DH, as the method asks (Annexe III §13.5.3.1). It is represented by a machine that never runs.',
@@ -86,7 +87,7 @@ const wording = {
   HOT_WATER_SYSTEM: 'Hot water which does not come from heat-pump tanks in the heated volume, alone or with an electric element, or from electric tanks there, each with its own taps, or from tanks behind a hot-water loop, or from one gas condensing boiler there which also heats the home and has no tank.',
   HOT_WATER_LOOP_VALUES: 'A hot-water loop with an electric heater in it, without a length or a loss of its pipes, or beside another network for the same homes.',
   BOILER_VALUES: 'Powers, efficiencies, losses or auxiliaries of the gas boiler which are missing or in a form which is not carried.',
-  HOT_WATER_VALUES: 'Hot-water taps, pipes or a tank which are missing, contradict each other, or lie outside the heated volume. Or an electric tank with a default loss: it depends on whether the tank stands or lies, and the published format does not say how the file writes that (AMB-236).'
+  HOT_WATER_VALUES: 'Hot-water taps, pipes or a tank which are missing, contradict each other, or lie outside the heated volume. Or an electric tank with a default loss for which we cannot read whether it stands or lies: the default depends on that, and the published format does not explain the code (AMB-236).'
 } as const
 
 export class Lines extends NoteLines<RseeSummerCode> { constructor() { super(wording) } }

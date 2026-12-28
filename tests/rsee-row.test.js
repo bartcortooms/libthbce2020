@@ -224,7 +224,8 @@ it('carries the emitter typology which the file enters, also the default of a wa
   const entered = result => result.declaration.installation.components.find(item => item.id === 'heat-pump').system.heatPump.heating.compressor.emitterTypology
   expect([entered(typology(2)), entered(typology(3))]).toEqual([2, 3])
   // 1 is a heavy floor and 4 an emitter on air.
-  for (const value of [1, 4]) expect(codes(typology(value).blockers)).toEqual(['HEAT_PUMP_VALUES'])
+  for (const value of [1, 4]) expect(codes(typology(value).blockers)).toEqual(['EMITTER_CLASS'])
+  expect(codes(typology(5).blockers)).toEqual(['HEAT_PUMP_VALUES'])
 })
 
 it('accepts an annual inertia without an exchange area when it stores nothing of its own (Eqs. 316 and 332)', () => {
