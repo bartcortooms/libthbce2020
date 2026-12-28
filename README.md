@@ -178,7 +178,7 @@ Run `npm run check` for lint, TypeScript, unit tests and annual checks with one 
 
 The [public API](src/index.ts) brings together the thermal model, study preparation, reports and hourly observations. See the [method notes](docs/method.md) for a worked heat balance.
 
-External validation uses [27 public tender cases](docs/validation.md#public-tenders). The repository includes an anonymous inventory and an optional local check. It excludes project files and weather data.
+External validation uses [35 public tender cases](docs/validation.md#public-tenders). The repository includes an anonymous inventory and an optional local check. It excludes project files and weather data.
 
 ## License
 

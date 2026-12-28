@@ -19,10 +19,11 @@ These checks establish internal consistency and protect known examples against u
 
 ## Public tenders
 
-The [case list](../tests/tenders.json) identifies 27 public procurement studies by anonymous ID. Unit tests and teaching examples use constructed inputs only. The tender documents contain project identities and must stay private. Keep working files, extracted values and derived reports under the ignored `.local/` directory.
+The [case list](../tests/tenders.json) identifies 35 public procurement studies by anonymous ID. Unit tests and teaching examples use constructed inputs only. The tender documents contain project identities and must stay private. Keep working files, extracted values and derived reports under the ignored `.local/` directory.
 
 - Three studies have PDF reports only. Review their displayed results manually and record missing declarations before attempting a simulation.
-- The other 24 have 33 distinct RE2020 XML files with 114 detailed group records. Some dossiers contain several editions or repeated exports of a project. File and group counts do not measure independent buildings. Each list item records the engine version followed by the number of detailed groups.
+- The other 32 have 47 distinct RE2020 XML files with 132 detailed group records. Some dossiers contain several editions or repeated exports of a project. File and group counts do not measure independent buildings. Each list item records the engine version followed by the number of detailed groups.
+- Studies under the older rules (RT2012) are not in the list. They use another method, and the import refuses them.
 - The optional check reads only the installed files. It checks input and output edition, group count, finite nonnegative DH, ordered hour counts and agreement with any repeated project summary. A summary can list only some groups. A PDF check verifies its header only.
 
 ### Check the local files
