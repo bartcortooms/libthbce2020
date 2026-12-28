@@ -108,8 +108,8 @@ We compared 47 buildings of 12 studies with their files on 28 December 2026, all
 
 | 47 buildings of 12 studies | Within 1 % | Within 2 % | Within 3 % | Furthest |
 | --- | ---: | ---: | ---: | ---: |
-| Published | 19 | 33 | 41 | 9 % |
-| With the rules for DH and Cep | 43 | 45 | 46 | 3 % |
+| Published | 21 | 33 | 41 | 9 % |
+| With the rules for DH and Cep | 44 | 46 | 46 | 3 % |
 
 **The furthest is the only study with air conditioning.** Its Cep comes out about 3 % low with the rules. Cooling is about 13 % low by either calculation, and we do not know why. As published its Cep is within 1 %, but only because the light of halls and stairs is too high there.
 
