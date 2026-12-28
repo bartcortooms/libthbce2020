@@ -1785,7 +1785,9 @@ describe('A study that the visitor received', () => {
       await picture.waitFor()
       expect(await picture.locator('.machineName').count()).toBe(1)
       expect(await picture.locator('.ofOthers').count()).toBeGreaterThan(1)
-      expect(await page.locator('.stageHead').first().innerText()).toMatch(/sans couleur sont pour l’autre bâtiment/)
+      const says = await picture.locator('text').allTextContents()
+      expect(says.filter(text => /^L’autre/.test(text))).toHaveLength(1)
+      expect(says).toContain('Ce bâtiment, 2 logements')
       await sound(page, 'cep')
       // No two words of the picture lie over each other, and none leaves it.
       expect(await wordsApart(page)).toEqual([])
