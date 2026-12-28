@@ -1512,24 +1512,28 @@ describe('Atelier pictures add up to the figure beside them', () => {
     }
   )
 
-  it('names no winner between heating and cooling where light turns Bbio the other way', { timeout: 60000 }, async () => {
-    const from = { ...defaults, inertia: 5, zone: 'H1b' },
-      a = await yearOf(from),
-      b = await yearOf({ ...from, bay: 14 }),
-      { heatingNeeds, coolingNeeds } = b.report.bbio.detail.components,
-      before = a.report.bbio.detail.components
-    // The two needs together rise, and Bbio falls.
-    expect(heatingNeeds + coolingNeeds).toBeGreaterThan(before.heatingNeeds + before.coolingNeeds)
-    expect(b.report.bbio.value).toBeLessThan(a.report.bbio.value)
-    for (const [one, other] of [
-      [a, b],
-      [b, a]
-    ]) {
-      const [text] = words(() => lessonFor('bay', 'bbio', one, other).why(one, other))
-      expect(text).toContain('se compensent presque')
-      expect(text).not.toContain('l’emporte')
+  it(
+    'names no winner between heating and cooling where light turns Bbio the other way',
+    { timeout: 60000 },
+    async () => {
+      const from = { ...defaults, inertia: 5, zone: 'H1b' },
+        a = await yearOf(from),
+        b = await yearOf({ ...from, bay: 14 }),
+        { heatingNeeds, coolingNeeds } = b.report.bbio.detail.components,
+        before = a.report.bbio.detail.components
+      // The two needs together rise, and Bbio falls.
+      expect(heatingNeeds + coolingNeeds).toBeGreaterThan(before.heatingNeeds + before.coolingNeeds)
+      expect(b.report.bbio.value).toBeLessThan(a.report.bbio.value)
+      for (const [one, other] of [
+        [a, b],
+        [b, a]
+      ]) {
+        const [text] = words(() => lessonFor('bay', 'bbio', one, other).why(one, other))
+        expect(text).toContain('se compensent presque')
+        expect(text).not.toContain('l’emporte')
+      }
     }
-  })
+  )
 
   it('an answer does not leave a surprise or a contradiction unexplained', { timeout: 120000 }, async () => {
     // The 8,760 records of a year are large: only its curves and its report are kept.
@@ -2231,7 +2235,8 @@ describe('What a study asks and what stops its figures', () => {
     const ducted = opened(cooled().replaceAll('<Gest_vcv>0<', '<Gest_vcv>3<'))
     expect(figures(ducted)).toEqual(['ready', 'ready', 'blocked'])
     expect(otherwise(ducted).map(({ code }) => code)).not.toContain('COOLING_REPRESENTED')
-    expect(reasonsFor(ducted, 'cep')[0].long).toMatch(/sans gaines/)
+    // Units with ducts are calculated (AMB-262), but these give no power for their fans.
+    expect(reasonsFor(ducted, 'cep')[0].long).toMatch(/dont les ventilateurs se règlent seuls.*des valeurs manquent/)
     // A machine that only heats is not read: the reason is how it is written, not that it is unknown.
     const warm = opened(cooled().replace('<Is_Climatise>1<', '<Is_Climatise>0<'))
     expect(reasonsFor(warm, 'cep')[0].long).toMatch(
@@ -2401,7 +2406,11 @@ describe('What a study asks and what stops its figures', () => {
       ['Zone 1', 'Zone 2, Group 1', 'Zone 2, Group 2']
     ])
     // The groups of the only zone could be calculated: what this file lacks is another thing.
-    expect(reasonsFor(study, 'dh').map(({ long }) => long).join()).not.toMatch(/plusieurs groupes/)
+    expect(
+      reasonsFor(study, 'dh')
+        .map(({ long }) => long)
+        .join()
+    ).not.toMatch(/plusieurs groupes/)
     expect(inBoth(() => reasonsFor(both, 'dh')[0].long)).toEqual([
       expect.stringMatching(/en plusieurs groupes/),
       expect.stringMatching(/as several groups/)
