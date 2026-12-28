@@ -893,8 +893,8 @@ const why: Partial<Record<Code, () => Line>> = {
   PERMIT_DATE: () => [
     L('un permis d’après 2023', 'a permit from after 2023'),
     L(
-      'La date du permis écrite dans le fichier n’est pas lisible, ou elle est antérieure à 2024. Nous n’avons les règles du Cep que depuis 2024.',
-      'The date of the permit in the file cannot be read, or is before 2024. We only have the rules of Cep since 2024.'
+      'La date du permis écrite dans le fichier n’est pas lisible, ou elle est antérieure à 2022. La RE2020 vaut pour les logements dont le permis a été déposé depuis janvier 2022.',
+      'The date of the permit in the file cannot be read, or is before 2022. The RE2020 holds for homes with a permit filed since January 2022.'
     )
   ],
   HEATING_SYSTEM: () => [L('un chauffage non pris en charge', 'heating that is not supported'), wholePlant()],

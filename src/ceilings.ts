@@ -10,7 +10,7 @@ import { residentialEdition, type ResidentialEdition } from './method/core/regul
 
 /** The facts a house declares in `limits.maxima`, with the few that its geometry, site and equipment supply. */
 export type HouseCeilingFacts = NonNullable<House['limits']>['maxima'] & {
-  /** Actual filing date, from 2024-01-01, as YYYY-MM-DD. It selects the edition. */
+  /** Actual filing date, from 2022-01-01, as YYYY-MM-DD. It selects the edition. */
   permitDepositDate: string
   climateZone: ClimateLocation['zone']
   /** Altitude of the site in m. */
@@ -38,7 +38,7 @@ export interface HouseCeilings {
   readonly bbio: Ceiling<'points', ResidentialMiMaximaRaw['bbio']['coefficients']>
   readonly cep: Ceiling<'kWhep/m²/year', EnergyCoefficients>
   readonly cepNr: Ceiling<'kWhep/m²/year', EnergyCoefficients>
-  /** For a house without a district heating network. The library does not calculate the indicator itself. */
+  /** For a house without a district heating network, and not on a plot that was ready for gas before 2024. The library does not calculate the indicator itself. */
   readonly icEnergie: Ceiling<'kgCO2e/m²', EnergyCoefficients>
 }
 
@@ -60,7 +60,7 @@ export function houseCeilings(facts: HouseCeilingFacts): HouseCeilings {
     const { permitDepositDate, climateZone, altitude, habitableArea, noiseZone, airConditioned,
       applicability, noiseBasis, constraint, finishedAtticFloorAreaBelow1p8, ceilingHeight } = input
     const edition = residentialEdition(permitDepositDate)
-    if (edition === undefined) invalid('ceilings.permitDepositDate', 'Use a real filing date on or after 2024-01-01 in YYYY-MM-DD format.')
+    if (edition === undefined) invalid('ceilings.permitDepositDate', 'Use a real filing date on or after 2022-01-01 in YYYY-MM-DD format.')
     if (!(['BR1', 'BR2', 'BR3'] as unknown[]).includes(noiseZone)) invalid('ceilings.noiseZone', 'Declare the BR1, BR2 or BR3 exposure.')
     if (noiseBasis !== 'CHAPTER_V_ESTABLISHED') invalid('ceilings.noiseBasis', 'Establish the BR exposure under Chapter V.')
     if (!isRecord(constraint)) invalid('ceilings.constraint', 'Declare the established Chapter V category.')

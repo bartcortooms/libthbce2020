@@ -594,7 +594,7 @@ export function admitResidentialCep(request: ResidentialHouseRequest, building: 
   const selectedCepEdition = residentialEdition(request.permitDepositDate);
   if (selectedCepEdition === undefined || selectedCepEdition !== cep.edition) {
     throw new ConsumerInputError({ code: 'CEP_EDITION_UNSUPPORTED', inputPaths: ['cep.edition', 'permitDepositDate'],
-      message: 'Numeric Cep requires a valid filing date from 2024-01-01 and the matching residential edition.' });
+      message: 'Numeric Cep requires a valid filing date from 2022-01-01 and the matching residential edition.' });
   }
   requireInput(cep.partId === building.id &&
     cep.applicability === 'ORDINARY_NEW_METROPOLITAN_RESIDENTIAL_FULL_R172_4' &&

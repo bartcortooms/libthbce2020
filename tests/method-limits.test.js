@@ -156,7 +156,7 @@ describe('climate zone of each département (annex to article R. 172-4, chapter 
   })
 
   it('changes edition on the printed dates', () => {
-    expect(['2024-12-31', '2025-01-01', '2026-04-30', '2026-05-01', '2026-06-30', '2026-07-01'].map(residentialEdition))
-      .toEqual(['BEFORE_RETEX_2024', 'RETEX_2024', 'RETEX_2024', 'GTM_2026', 'GTM_2026', 'RIVATON_2026'])
+    expect(['2022-01-01', '2024-12-31', '2025-01-01', '2026-04-30', '2026-05-01', '2026-06-30', '2026-07-01'].map(residentialEdition))
+      .toEqual(['BEFORE_RETEX_2024', 'BEFORE_RETEX_2024', 'RETEX_2024', 'RETEX_2024', 'GTM_2026', 'GTM_2026', 'RIVATON_2026'])
   })
 })

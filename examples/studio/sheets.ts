@@ -51,7 +51,7 @@ type Warmer = NonNullable<ReturnType<typeof figuresOf>> & { cappedHours?: { heat
 /** The edition of the Cep rules, by the dates of the permits it applies to. The library knows it by a name. */
 const permits = (edition: string | undefined) => {
   const dates: Record<string, [string, string]> = {
-    BEFORE_RETEX_2024: ['en 2024', 'in 2024'],
+    BEFORE_RETEX_2024: ['de janvier 2022 à décembre 2024', 'from January 2022 to December 2024'],
     RETEX_2024: ['de janvier 2025 à avril 2026', 'from January 2025 to April 2026'],
     GTM_2026: ['en mai ou juin 2026', 'in May or June 2026'],
     RIVATON_2026: ['à partir de juillet 2026', 'from July 2026']

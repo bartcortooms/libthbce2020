@@ -11,6 +11,7 @@ Each version says what it changes in **calculated results** and in **declaration
   - A heat pump water heater that takes its air from the ventilation unit of another zone or group of flats. One generation with a water heater for each flat may serve several groups. (AMB-286)
   - A heat pump on radiators with the emitter class of heavy floors or of air gets that of radiators. One that makes water of a constant temperature is calculated at that temperature, also when the radiators need warmer water. Cep may then be too favourable, and the report says so. (AMB-287)
   - Flats that air crosses in winter and not in summer, according to the file: it crosses them in neither. (AMB-285)
+- **Permits of 2022 and 2023** get their Cep, Cep,nr and the ceilings of a house, in declarations and study files. RE2020 applies to homes from 1 January 2022, and an earlier permit is refused. The figures are those of the same house with a permit of 2024: the conversion factors, the calculation of homes and the ceilings did not change between them. (AMB-288)
 
 ## 0.13.0
 

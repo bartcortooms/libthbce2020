@@ -1,5 +1,4 @@
-/** Ordinary new metropolitan single dwellings. DH-only and Bbio-only routes
- * have independent applicability before this library's all-indicator window. */
+/** Ordinary new metropolitan homes, by the filing date of the permit. */
 export type ResidentialEdition = 'BEFORE_RETEX_2024' | 'RETEX_2024' | 'GTM_2026' | 'RIVATON_2026';
 
 export function isPermitDate(value: unknown): value is string {
@@ -10,10 +9,11 @@ export function isPermitDate(value: unknown): value is string {
 /**
  * ✅ Annexe R.172-4, version of 1 July 2022, then décrets 2024-1258 art. 3,
  * 2026-16 art. 6 and 2026-200 art. 3.
- * The 2024 start is the scope verified here, not the commencement of RE2020.
+ * Housing starts on 1 January 2022: arrêté of 4 August 2021, art. 51 II. The
+ * method is the consolidated text for every date from then on (AMB-288).
  */
 export function residentialEdition(date: unknown): ResidentialEdition | undefined {
-  if (!isPermitDate(date) || date < '2024-01-01') return undefined;
+  if (!isPermitDate(date) || date < '2022-01-01') return undefined;
   if (date < '2025-01-01') return 'BEFORE_RETEX_2024';
   if (date < '2026-05-01') return 'RETEX_2024';
   return date < '2026-07-01' ? 'GTM_2026' : 'RIVATON_2026';

@@ -121,7 +121,7 @@ export function calculateResidentialMiMaximaRaw(input: ResidentialMiMaximaInput)
     'An actual Gregorian filing date in YYYY-MM-DD form is required.');
   const edition = residentialEdition(input.permitDepositDate);
   requireValue(edition !== undefined && edition === input.edition, 'limits.maxima.edition',
-    'Select the matching residential edition for a permit filed from 2024-01-01.');
+    'Select the matching residential edition for a permit filed from 2022-01-01.');
   const rivaton = edition === 'RIVATON_2026';
   const permitYear = Number(input.permitDepositDate.slice(0, 4));
   requireValue(Object.values(ClimateZone).includes(input.climateZone), 'limits.maxima.climateZone',

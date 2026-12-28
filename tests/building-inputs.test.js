@@ -36,6 +36,10 @@ describe('ceilings of a house from its filing facts', () => {
   it.each([
     // Mbgéo −0.10, 49 − 0.50 × 90 = 4 points, Mbbruit 0.10. Mcgéo −0.20, surface 0, Mccat 0.10.
     ['2024-12-31', hot, 67, 0.9],
+    // The first day of RE2020 for homes. 49 − 0.50 × 76 = 11 points, (49.5 − 0.55 × 76) / 55 = 0.14.
+    ['2022-01-01', {}, 74, 1.14],
+    // H1b: 63 × 1.20 + 19 − 0.20 × 120 = 70.6 and 1 + 0.15 + (14.5 − 0.20 × 120) / 55.
+    ['2023-06-15', { climateZone: 'H1b', habitableArea: 120 }, 70.6, 1.15 - 9.5 / 55],
     // 49 − 0.49 × 90 = 4.9 points. Mcgéo −0.15.
     ['2025-01-01', hot, 67.9, 0.95],
     ['2026-05-01', hot, 67.9, 0.95],
@@ -92,7 +96,7 @@ describe('ceilings of a house from its filing facts', () => {
   }, 30000)
 
   it.each([
-    ['ceilings.permitDepositDate', { permitDepositDate: '2023-12-31' }],
+    ['ceilings.permitDepositDate', { permitDepositDate: '2021-12-31' }],
     ['ceilings.permitDepositDate', { permitDepositDate: '2025-02-29' }],
     ['ceilings.climateZone', { climateZone: 'H4' }],
     ['ceilings.altitude', { altitude: -1 }],
