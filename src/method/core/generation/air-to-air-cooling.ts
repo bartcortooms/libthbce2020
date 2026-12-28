@@ -8,6 +8,7 @@
  * cooling matrix. Section 8.23.3.7 uses EER_LR in place of COP_LR for cooling
  * (A 29899, A 29966). Reversible units use Figure 118 for heating (REQ-083).
  */
+import { inTimeLeft, timeLeftForRooms } from './one-machine-for-rooms-and-water.js';
 import { type Celsius, type Watts, type WattHours, hours, wattHours, watts } from '../../utils/units.js';
 import {
   type CoolingMatrixSpec, type IdleRatioInput, type CompressorControl, type MeasuredPerformanceStatus,
@@ -778,6 +779,8 @@ export interface AirToAirReversibleHourRequest extends HourOwnership {
   readonly coolingRequestIncludingCarry: WattHours;
   /** ✅ Eq1013: θaval,fr(h). */
   readonly coolingIndoorAirC: Celsius;
+  /** AMB-300: the part of this hour in which the same machine makes hot water, which comes first. None if absent. */
+  readonly hotWaterTime?: number;
 }
 
 function checkRequest(product: { readonly generatorId: string; readonly generationId: string; readonly groupId: string },
@@ -820,9 +823,9 @@ type CoreResult = ReturnType<typeof calculateThermodynamicHourCore>;
  * only a diagnostic of the unauthorised portion (the whole request out of season); it is included in
  * `remainingEnergy`, not subtracted from it. §8.1.3.6 (A 18363–18369) gates the emission crossing only.
  */
-function modeOutputs(mode: 'HEATING' | 'COOLING', core: CoreResult, requested: number, rdim: number,
+function modeOutputs(mode: 'HEATING' | 'COOLING', wholeHour: CoreResult, requested: number, rdim: number,
   upstreamC: number, downstreamC: number, authorized: boolean) {
-  const oneHour = hours(1);
+  const core = inTimeLeft(wholeHour), oneHour = hours(1);
   // ✅ Eqs1295/1298/1329–1330 and generation Eq1028: if MIN selects the request,
   // retain the original group energy; dividing then multiplying can invent unmet carry.
   const suppliedEnergy = wattHours((requested === 0 || core.availablePower > 0) && core.suppliedPerMachine === requested / rdim / oneHour
@@ -863,14 +866,14 @@ function modeOutputs(mode: 'HEATING' | 'COOLING', core: CoreResult, requested: n
 }
 
 function coolingCore(product: { readonly identicalMachines: number; readonly idlePowerPerMachine: Watts },
-  mode: PreparedCoolingMode, requested: number, outdoor: number, indoor: number, authorized: boolean, idleShare: number) {
+  mode: PreparedCoolingMode, requested: number, outdoor: number, indoor: number, authorized: boolean, idleShare: number, availableFraction = 1) {
   return calculateThermodynamicHourCore({ mode: 'COOLING', spec: AIR_AIR_COOLING_MATRIX, usefulPerformance: mode.usefulEer,
     absorbedPowerW: mode.absorbedPowerW, control: { idlePowerPerMachine: product.idlePowerPerMachine,
       continuousMinimumLoadingRatio: mode.continuousMinimumLoadingRatio,
       continuousCopRatioAtMinimum: mode.continuousCopRatioAtMinimum },
     compressor: mode.compressor, limits: coolingLimitView(mode.limits), identicalMachines: product.identicalMachines,
     requestedEnergyIncludingCarry: requested, upstreamC: outdoor, downstreamC: indoor,
-    availableFraction: 1, authorized, idleShare });
+    availableFraction, authorized, idleShare });
 }
 
 /**
@@ -925,11 +928,12 @@ export function calculateAirToAirReversibleHour(product: PreparedAirToAirReversi
   const coolingIndoor = finite('coolingIndoorAirC', request.coolingIndoorAirC, -50, 100);
   const season = request.seasonType;
   const authorized = authorisations(season);
-  const coolingCalled = authorized.cooling && coolingRequested > 0;
+  const coolingCalled = authorized.cooling && coolingRequested > 0, left = timeLeftForRooms(request.hotWaterTime);
   const coolingResult = coolingCore(product, product.cooling, coolingRequested, outdoor, coolingIndoor, authorized.cooling,
-    season === 'COOLING' ? 1 : 0);
+    season === 'COOLING' ? left.heating : 0, left.cooling);
+  // Eqs. 1325 and 1326: beside hot water, the power at rest counts for the rest of the hour, also while the machine changes over.
   // AMB-163: in a mixed season, an unmet cooling request leaves the standby electricity under heating.
-  const heatingIdleShare = (season === 'HEATING' || season === 'MIXED') && coolingResult.suppliedPerMachine === 0 ? 1 : 0;
+  const heatingIdleShare = (season === 'HEATING' || season === 'MIXED') && coolingResult.suppliedPerMachine === 0 ? left.heating : 0;
   const heatingResult = calculateThermodynamicHourCore({ mode: 'HEATING', spec: AIR_AIR_HEATING_MATRIX,
     usefulPerformance: product.heating.usefulCop, absorbedPowerW: product.heating.absorbedPowerW,
     control: { idlePowerPerMachine: product.idlePowerPerMachine,
@@ -938,7 +942,7 @@ export function calculateAirToAirReversibleHour(product: PreparedAirToAirReversi
     compressor: product.heating.compressor, limits: heatingLimitView(product.heating.limits),
     identicalMachines: product.identicalMachines, requestedEnergyIncludingCarry: heatingRequested,
     upstreamC: outdoor, downstreamC: heatingIndoor,
-    availableFraction: coolingCalled ? 0 : 1, authorized: authorized.heating, idleShare: heatingIdleShare });
+    availableFraction: coolingCalled ? 0 : left.heating, authorized: authorized.heating, idleShare: heatingIdleShare });
   const rdim = product.identicalMachines;
   const heating = modeOutputs('HEATING', heatingResult, heatingRequested, rdim, outdoor, heatingIndoor, authorized.heating);
   const cooling = modeOutputs('COOLING', coolingResult, coolingRequested, rdim, outdoor, coolingIndoor, authorized.cooling);

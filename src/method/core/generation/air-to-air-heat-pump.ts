@@ -8,6 +8,7 @@
  * air/water models share the part-load calculation of §8.23.3.7.4. Figure 118
  * gives the air/air matrix, pivot, coefficients and temperatures.
  */
+import { inTimeLeft, timeLeftForRooms } from './one-machine-for-rooms-and-water.js';
 import { type Celsius, type Watts, type WattHours, hours, wattHours, watts } from '../../utils/units.js';
 import {
   type HeatingMatrixSpec, type IdleRatioInput, type CompressorControl, type MeasuredPerformanceStatus,
@@ -152,6 +153,8 @@ export interface AirToAirHeatPumpHourRequest {
   readonly meanIndoorAirC: Celsius;
   /** ✅ §8.17 Aut_ch: the generation heating authorisation of this hour. */
   readonly heatingAuthorized: boolean;
+  /** AMB-300: the part of this hour in which the same machine makes hot water, which comes first. None if absent. */
+  readonly hotWaterTime?: number;
 }
 
 /** Typed refusal naming the exact declaration path. */
@@ -360,14 +363,14 @@ export function calculateAirToAirHeatPumpHour(product: PreparedAirToAirHeatPump,
   const indoor = finite('meanIndoorAirC', request.meanIndoorAirC, -50, 100);
   if (typeof request.heatingAuthorized !== 'boolean') throw new Error(`${LABEL} heatingAuthorized must be an explicit boolean.`);
   const limits = product.limits;
-  const core = calculateHeatingHourCore({ spec: AIR_AIR_HEATING_MATRIX, usefulCop: product.usefulCop,
+  const core = inTimeLeft(calculateHeatingHourCore({ spec: AIR_AIR_HEATING_MATRIX, usefulCop: product.usefulCop,
     absorbedPowerW: product.absorbedPowerW, control: product, compressor: product.compressor,
     limits: limits.selector === 'NONE' ? { selector: 'NONE', minimumUpstreamC: undefined, maximumDownstreamC: undefined }
       : { selector: limits.selector, minimumUpstreamC: limits.minimumOutdoorAirC, maximumDownstreamC: limits.maximumIndoorAirC },
     identicalMachines: product.identicalMachines, requestedEnergyIncludingCarry: requested,
     upstreamC: outdoor, downstreamC: indoor,
-    // Mono-service heating: the whole machine-hour belongs to heating when authorised.
-    availableFraction: 1, authorized: request.heatingAuthorized });
+    // The whole hour, or what the hot water has left of it (Eqs. 1293 and 1325).
+    availableFraction: timeLeftForRooms(request.hotWaterTime).heating, authorized: request.heatingAuthorized }));
   const rdim = product.identicalMachines;
   const oneHour = hours(1);
   // ✅ Eqs1295/1298/1329–1330 and generation Eq1028: a request-selected MIN

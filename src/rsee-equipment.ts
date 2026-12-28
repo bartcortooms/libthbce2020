@@ -28,6 +28,7 @@ export const wording = {
   LIFTS: 'The lifts of the building: kind, load, speed, height, floors, balance and standby. The building carries their electricity (Annexe III §10.1, AMB-202 to AMB-204).',
   SHARED_AIR_MACHINES: 'Reversible air-to-air machines that serve all flats of the building, with its indoor units: their number, performance for heating and cooling, limits, compressor and auxiliaries (Annexe III §§8.17.3.7.2 and 8.23, AMB-261).',
   AIR_UNITS: 'A reversible air-to-air machine in each home with its indoor units: its performance for heating and cooling, limits, compressor and auxiliaries (Annexe III §8.23).',
+  ROOM_AND_WATER_MACHINE: 'One outdoor unit in each home that heats the air of the rooms and the tank, and cools the rooms if the file says so: its performance for each use, limits, compressor and auxiliaries. Hot water comes first in each hour (Annexe III §8.23.3.7, AMB-300 to AMB-302).',
   WOOD_STOVE: 'A wood stove with a thermostat, and electric heaters in the rooms around it and in the bathrooms: their parts of the floor, shares of the heat and powers, and the efficiency and auxiliaries of the stove (Annexe III §§8.2.4.1 and 8.22, AMB-201).',
   // Carried with a stated reading or convention.
   STOVE_LEVELS: 'The file enters the stove twice, once as serving one level and once as serving two. One stove has one variation in space (Annexe III Tableau 83), so it is taken as serving two levels, with 1.4 K (AMB-201).',
@@ -43,6 +44,10 @@ export const wording = {
   INDOOR_FANS_MODULATED: 'Indoor units with ducts have fans of their own. The power and the airflow in the file are read as those of all units of the record. The cold coil of each is only as cold as the need of the hour asks, at least 9 °C, and dries the air when it is cold enough (Annexe III Eqs. 819 and 820, AMB-270).',
   AIR_GENERATIONS: 'The indoor units hang on several machines, or on one that also serves another group of the zone. Each machine gets the need of its own units, by their part of the floor, and the groups share what it uses by what they ask (AMB-271).',
   SORTS_OF_HEATERS: 'The rooms without an indoor unit have electric heaters of two sorts. Each heats its own part of the floor (AMB-272).',
+  WRITTEN_SHARES: 'Air units and electric heaters share rooms. Each gives the part of the heat that the file writes for it, divided by the sum of all of them (Annexe III Eqs. 796 to 799, AMB-303).',
+  SHARES_NOT_OF_TABLE: 'The parts of the heat that the file writes for air units and electric heaters are not those of the table for this climate zone (Annexe III p. 532), or they do not add up to the whole. They are calculated as written (AMB-304).',
+  PART_COOLED: 'The file cools a part of the floor. The method cools the whole group all the same, and lets the units that are there give all the cold (Annexe III Eqs. 797 and 798, AMB-305).',
+  COOLING_NOT_USED: 'The machine can cool, but the file says that the building has no air conditioning. It then only heats the rooms and the water (AMB-306).',
   AUXILIARY_DEFAULT: 'The file marks the auxiliary power of the air-to-air machine as the default, and also gives a share. The default of 2 % is used, not that share (AMB-273).',
   AUXILIARY_ZERO: 'The file gives the heat pump a certified auxiliary power of 0, so no standby electricity is counted. Its cooling mode uses code 2 for a default, so 0 is not read as a default (AMB-263).',
   AUXILIARY_STATUS: 'Status 0 of the auxiliary power of the heat pump is read as a certified value (Annexe III §8.23.3.6.1), although one nomenclature table gives 0 for the default (AMB-090).',

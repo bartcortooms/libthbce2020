@@ -15,6 +15,7 @@ import { prepareThermodynamicWaterHeaterStorage, type ThermodynamicWaterHeaterSt
   type IndirectHpStorageCheckpoint } from '../core/thermal-model/dh-indirect-hp-storage.js';
 import { prepareThermodynamicWaterHeaterGenerator, calculateThermodynamicWaterHeaterHour,
   type ThermodynamicWaterHeaterGenerator } from '../core/generation/ecs-only-air-heat-pump.js';
+import type { RoomMachineHour } from '../core/generation/one-machine-for-rooms-and-water.js';
 import { type ExtractedAirHour } from '../core/ventilation/extracted-air.js';
 import { type Celsius, type Kelvin, type WattsPerKelvin, celsius, celsiusToKelvin, watts, wattHours,
   wattsPerKelvin } from '../utils/units.js';
@@ -86,6 +87,8 @@ export interface ThermodynamicWaterHeaterHourInput {
   readonly outdoorAirC: Celsius;
   /** AMB-171: the air behind the fan of the extraction, for a machine that takes that air. */
   readonly extractedAir?: ExtractedAirHour;
+  /** AMB-300: the machine of the rooms, when it heats this tank too. */
+  readonly roomMachine?: RoomMachineHour;
 }
 
 /** ✅ Eq1948 ECS-only setpoint. */
@@ -224,7 +227,7 @@ export function prepareThermodynamicWaterHeaterHour(
       storageAssemblyId: system.assemblyId, endHour: input.endHour, outdoorAirC: input.outdoorAirC,
       ...(input.extractedAir === undefined ? {} : { extractedAir: input.extractedAir }),
       exchangerViewC: plan.exchangerViewC, requestedEnergy: plan.currentControllerChargeRequest, called,
-      condenserTransferCoefficient: condenser.transferCoefficient });
+      condenserTransferCoefficient: condenser.transferCoefficient, ...(input.roomMachine === undefined ? {} : { roomMachine: input.roomMachine }) });
     const tankHour = tank.finishHour(plan, machine.suppliedEnergy, machine.remainingEnergy);
     // ✅ §9.14.3.2.4 Eq1959: « Sur les 168 dernières heures, le ballon n'a jamais atteint sa température de consigne ».
     if (tankHour.belowSetpointHours > 168) {

@@ -125,12 +125,12 @@ function generatorOf(reading: Reading, { behind, shared }: Plant, names: Names, 
     ...(others ? { others } : {}), ...(more.length ? { otherGenerations: more } : {}) }
 }
 
-/** What the units declare, but for their fans. */
-function unitOf(records: Records, unit: XmlNode) {
+/** What the units declare, but for their fans. `alone`: each gives all the heat of its rooms. */
+export function unitOf(records: Records, unit: XmlNode, alone = true) {
   const spatialClass = spatialClasses[(records.number(unit, 'Classe_Variation_Spatiale_Chaud') ?? 0) - 1]
   const heating = temporalControlOf(records, unit, 'Chaud'), cooling = temporalControlOf(records, unit, 'Froid')
   // Typology 1 blows air, in Tableau 85 and in Tableau 86. Class 2 of the cooling is B, which blows air too (Tableau 84).
-  const known = ['Is_emetteur_chaud', 'Typologie_Emetteur_Chaud', 'Typologie_Emetteur_Froid', 'Rat_t_ch', 'Rat_t_fr'].every(name => records.number(unit, name) === 1) &&
+  const known = ['Is_emetteur_chaud', 'Typologie_Emetteur_Chaud', 'Typologie_Emetteur_Froid', 'Rat_t_fr', ...(alone ? ['Rat_t_ch'] : [])].every(name => records.number(unit, name) === 1) &&
     records.number(unit, 'Classe_Variation_Spatiale_Froid') === 2 && positive(records.number(unit, 'Rat_s_fr')) &&
     records.off(unit, 'Per_dos', 'Carac_Haut_Plafond', 'detection_presence')
   if (!known || (spatialClass !== 'B2' && spatialClass !== 'C') || !heating || !cooling) return undefined
@@ -204,7 +204,7 @@ function plantOf(reading: Reading, units: readonly XmlNode[], heaters: readonly 
 }
 
 /** Type_Pgrm_Fr of Annexe III Tableau 93, and a machine which follows its emitters. */
-function coolingProgrammeOf({ records, blockers }: Reading, generation: XmlNode) {
+export function coolingProgrammeOf({ records, blockers }: Reading, generation: XmlNode) {
   const kind = ['FIXED_CLOCK', 'CLOCK_WITH_ROOM_CONTROL', 'NO_CLOCK'][(records.number(records.group, 'Type_Pgrm_Fr') ?? 0) - 1]
   return kind && records.number(generation, 'Type_Gestion_Froid_Gen') === 2 ? { kind } : void blockers.add('HEATING_PROGRAMME')
 }
@@ -244,7 +244,19 @@ function controlsOf(reading: Reading, behind: readonly Behind[]) {
 }
 
 /** At most 100 m² for each unit (Annexe III page 531). The file does not say how many there are, and their number changes no result. */
-const equalUnits = (areaM2: number) => { const count = Math.ceil(areaM2 / 100); return Array.from({ length: count }, () => areaM2 / count) }
+export const equalUnits = (areaM2: number) => { const count = Math.ceil(areaM2 / 100); return Array.from({ length: count }, () => areaM2 / count) }
+
+/** The cooling side of indoor units that serve the same rooms in summer, with a year that starts without cooling (Eqs. 87 and 845). */
+export function coolingSide({ id, zoneId, groupId }: Names, { generatorId, generationId }: { readonly generatorId: string, readonly generationId: string }, unit: object, programming: object, servedAreasM2: readonly number[]) {
+  const carry = { generatorId, generationId, remainingEnergy: 0 }
+  return {
+    cooling: { emitter: { kind: 'SINGLE_NON_DUCTED_AIR_COOLING', ...unit, ...wholeGroup, servedAreasM2 }, programming, distribution: 'FICTITIOUS_LOSSLESS_ID_TYPE_0' },
+    coolingLink: { kind: 'REVERSIBLE_AIR_TO_AIR_HP_COOLING', systemId: id + '-cooling', zoneId, groupId, generatorId, generationId,
+      dependencies: { heating: 'SAME_AIR_TO_AIR_HEAT_PUMP', ventilation: 'NONE', recirculation: 'NONE', dehumidification: 'NONE', recoveredHeat: 'NONE' } },
+    start: { thc: { carry, undersizedHours: 0, cooling: { carry, effective: { utcDay: 0, authorized: false }, restartTarget: 100, undersizedHours: 0 } } }
+  }
+}
+const wholeGroup = { servedAreaRatio: 1, servedEnergyRatio: 1, complementaryEmitters: 'NONE', localFans: 'NONE', backLoss: 'NONE' }
 
 /** The reversible machine and the water heater of each home, or undefined after naming what is in the way. */
 export function airUnitsOf(reading: Reading, names: Names, hotWater: HotWater): Installed | undefined {
@@ -255,9 +267,8 @@ export function airUnitsOf(reading: Reading, names: Names, hotWater: HotWater): 
   const generator = generatorOf(reading, plant, names, emitters.fans), water = waterHeatersOf(reading, plant.water, names, hotWater), controls = controlsOf(reading, plant.behind)
   if (!generator || !water || !controls) return undefined
   noteOf(reading, plant, emitters.fans)
-  const { unit, heaters, share } = emitters, { programme, cooling } = controls, { generatorId, generationId } = generator
-  const full = { servedAreaRatio: 1, servedEnergyRatio: 1, complementaryEmitters: 'NONE', localFans: 'NONE', backLoss: 'NONE' }
-  const carry = { generatorId, generationId, remainingEnergy: 0 }, idOf = { bathrooms: id + '-bathroom', outOfReach: id + '-other-room' }
+  const { unit, heaters, share } = emitters, { programme, cooling } = controls
+  const idOf = { bathrooms: id + '-bathroom', outOfReach: id + '-other-room' }
   const heaterOf = ({ place, heater }: HeatersBeside, i: number) => [place, { ...heater, source: file, generator: { kind: 'DIRECT_JOULE', service: 'HEATING', groupId,
     generatorId: idOf[place] + '-heater', generationId: idOf[place] + '-generation', nominalPower: plant.powers[i]! } }] as const
   const component = (areaM2: number) => {
@@ -265,12 +276,8 @@ export function airUnitsOf(reading: Reading, names: Names, hotWater: HotWater): 
     return { id: 'air-units', kind: 'REVERSIBLE_AIR_TO_AIR_HEAT_PUMP', generator, distribution: 'FICTITIOUS_LOSSLESS_ID_TYPE_0',
       emitter: heaters.length ? { kind: 'NON_DUCTED_AIR_UNITS_AND_BATHROOM_HEATERS', groupId, unit: unit.heating, servedAreasM2, bathroomsM2, ...(outOfReachM2 ? { outOfReachM2 } : {}),
         heaters: Object.fromEntries(heaters.map(heaterOf)) }
-        : { kind: 'SINGLE_NON_DUCTED_AIR', ...unit.heating, ...full, presenceDetection: 'NONE', servedAreasM2 },
-      cooling: { emitter: { kind: 'SINGLE_NON_DUCTED_AIR_COOLING', ...unit.cooling, ...full, servedAreasM2 }, programming: cooling, distribution: 'FICTITIOUS_LOSSLESS_ID_TYPE_0' },
-      coolingLink: { kind: 'REVERSIBLE_AIR_TO_AIR_HP_COOLING', systemId: id + '-cooling', zoneId: names.zoneId, groupId, generatorId, generationId,
-        dependencies: { heating: 'SAME_AIR_TO_AIR_HEAT_PUMP', ventilation: 'NONE', recirculation: 'NONE', dehumidification: 'NONE', recoveredHeat: 'NONE' } },
-      // Eqs. 87 and 845: the year starts without cooling.
-      start: { thc: { carry, undersizedHours: 0, cooling: { carry, effective: { utcDay: 0, authorized: false }, restartTarget: 100, undersizedHours: 0 } } }
+        : { kind: 'SINGLE_NON_DUCTED_AIR', ...unit.heating, ...wholeGroup, presenceDetection: 'NONE', servedAreasM2 },
+      ...coolingSide(names, generator, unit.cooling, cooling, servedAreasM2)
     } as unknown as ReversibleAirToAirHeatPumpComponent
   }
   // Whatever this group has together with another must be one of these generations.

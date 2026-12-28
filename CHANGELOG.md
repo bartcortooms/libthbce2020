@@ -7,6 +7,7 @@ Each version says what it changes in **calculated results** and in **declaration
 ### Calculated results
 
 - **More flats with air conditioning** get their Cep from a study file. The indoor units of a flat may hang on several reversible air-to-air machines, and one machine may serve two groups of a zone. The cold coils of units with ducts may follow the need, and then dry the air much less. The rooms without a unit may have electric heaters of two sorts. A default variation in time of the cooling is read, and so is a default auxiliary power beside a written share. Such files were refused before. No other result changes. A declaration has the new fields `share`, `homes` and `otherGenerations` for a reversible machine, `modulatedCoils` for its fans, and `heaters.outOfReach` with `outOfReachM2`. (AMB-270 to AMB-273)
+- **One outdoor unit for the rooms and the hot water** gets its Cep, from a study file or a declaration. It heats the air of the rooms and the tank, and can cool. Hot water comes first in each hour, and the rooms get the time that is left. Its indoor units may share rooms with electric heaters, by the shares that the file writes. If these are not the shares of the method, the report says so. Such files were refused before. No other result changes. A water heater has the new power at rest `THAT_OF_THE_ROOM_MACHINE`, and indoor units have the new emitter `NON_DUCTED_AIR_UNITS_AND_HEATERS_BY_SHARE`. (AMB-300 to AMB-306)
 
 ## 0.13.0
 
