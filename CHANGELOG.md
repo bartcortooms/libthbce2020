@@ -11,6 +11,7 @@ Each version says what it changes in **calculated results** and in **declaration
   - A heat pump water heater that takes its air from the ventilation unit of another zone or group of flats. One generation with a water heater for each flat may serve several groups. (AMB-286)
   - A heat pump on radiators with the emitter class of heavy floors or of air gets that of radiators. One that makes water of a constant temperature is calculated at that temperature, also when the radiators need warmer water. Cep may then be too favourable, and the report says so. (AMB-287)
   - Flats that air crosses in winter and not in summer, according to the file: it crosses them in neither. (AMB-285)
+- **More flats with air conditioning** get their Cep from a study file. The indoor units of a flat may hang on several reversible air-to-air machines, and one machine may serve two groups of a zone. The cold coils of units with ducts may follow the need, and then dry the air much less. The rooms without a unit may have electric heaters of two sorts. A default variation in time of the cooling is read, and so is a default auxiliary power beside a written share. Such files were refused before. No other result changes. A declaration has the new fields `share`, `homes` and `otherGenerations` for a reversible machine, `modulatedCoils` for its fans, and `heaters.outOfReach` with `outOfReachM2`. (AMB-270 to AMB-273)
 
 ## 0.13.0
 

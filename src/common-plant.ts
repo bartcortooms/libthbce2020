@@ -112,3 +112,26 @@ export interface SettleOption {
 export function checkSettle(settle: SettleOption['settle']): void {
   if (settle !== undefined && settle !== 'FIGURES' && settle !== 'HOURS') throw new TypeError('settle must be FIGURES or HOURS.')
 }
+
+const AIR = 'REVERSIBLE_AIR_TO_AIR_HEAT_PUMP'
+/** Whether a component of this kind is a reversible air-to-air machine, whose generations can serve units of several groups (AMB-271). */
+export const isAirMachines = (kind: string | undefined) => kind === AIR
+/** The generations of the indoor units of a study, with their machines in words that do not name the group. */
+function airGenerationsOf({ installation }: StudyDeclaration) {
+  const at = installation.components.findIndex(({ kind }) => isAirMachines(kind)), component = installation.components[at]
+  if (component?.kind !== AIR) return []
+  const { generator } = component, path = `installation.components[${at}].generator`
+  const all = [{ path, part: generator }, ...(generator.otherGenerations ?? []).map((part, i) => ({ path: `${path}.otherGenerations[${i}]`, part }))]
+  return all.map(({ path: where, part: { generationId, homes, generatorId, identicalMachines, idleRatio, heating, cooling, others } }) =>
+    ({ path: where, generationId, homes, words: { generatorId, identicalMachines, idleRatio, heating, cooling, others } }))
+}
+/** Checks every generation of indoor units that serves several groups, and says whether there is one (AMB-271). */
+export function checkAirMachines(declarations: readonly StudyDeclaration[], homes: readonly number[]): boolean {
+  const all = declarations.flatMap((study, i) => airGenerationsOf(study).map(generation => ({ ...generation, i, where: `${GROUPS.pathOf(i)}.${generation.path}` })))
+  for (const { generationId, homes: served, where, words } of all) {
+    const members = all.filter(other => other.generationId === generationId), count = members.reduce((sum, { i }) => sum + homes[i]!, 0), [first] = members as [typeof all[number]]
+    check(members.length === 1 ? served === undefined : served === count, `${where}.homes`, members.length === 1 ? 'This generation serves one group only. Leave out its homes.' : `The groups on this generation have ${count} homes. Give this number in each.`)
+    check(same(words, first.words), where, 'The groups describe a generation that they share in the same words.')
+  }
+  return all.some(({ homes: served }) => served !== undefined)
+}

@@ -1,7 +1,8 @@
 /**
  * AMB-262: a cooling coil in the air of the room takes water from it, and that takes cold too (Annexe III §8.1.3.8.5, Eqs. 817 to 823,
  * p. 527, and §8.3.3, Eqs. 829 to 837, pp. 546 to 550). The coil keeps one temperature. Several units with such coils dry the air
- * as one: the share of each in the rooms stands above and below the line in Eqs. 831 to 833 and disappears.
+ * as one: the share of each in the rooms stands above and below the line in Eqs. 831 to 833 and disappears. Coils that differ dry
+ * their own rooms, and the group has the mean of these (Eqs. 837 and 838, AMB-270).
  */
 import { type Celsius, type WattHours, kilogramsPerKilogram, wattHours } from '../../utils/units.js';
 import { VENTILATION_CONSTANTS } from '../ventilation/types.js';
@@ -20,13 +21,27 @@ export interface CoolingCoil {
   readonly saturatedHumidity: number;
 }
 
+/** Eq. 823. */
+const saturationAt = (coilC: number) => 1e-3 * Math.exp(18.8161 - 4110.34 / (coilC + 235));
+
 /** Eqs. 817, 821, 822 and 823: the air that the coil must cool to its own temperature to give the cold of this hour. */
 export function evaporatorCoil(coldNeed: WattHours, meanAirC: Celsius): CoolingCoil {
-  const saturatedHumidity = 1e-3 * Math.exp(18.8161 - 4110.34 / (EVAPORATOR_C + 235));
+  const saturatedHumidity = saturationAt(EVAPORATOR_C);
   const cooledAirKgPerS = coldNeed > 0 && meanAirC > EVAPORATOR_C
     ? coldNeed / (VENTILATION_CONSTANTS.AIR_SPECIFIC_HEAT * (meanAirC - EVAPORATOR_C)) : 0;
   return { cooledAirKgPerS, saturatedHumidity };
 }
+
+/** Eq. 819 (p. 527): the part of the air of the fan that a coil with a modulated flow cools. The rest passes unchanged. */
+const COOLED_PART = 0.8;
+/** AMB-270, Eqs. 819, 820 and 823: a coil that is only as cold as the need of this hour asks, and never below the evaporator. */
+export function modulatedCoil(coldNeed: WattHours, meanAirC: Celsius, fanAirKgPerS: number): CoolingCoil & { readonly temperatureC: number } {
+  const air = COOLED_PART * fanAirKgPerS;
+  const temperatureC = air > 0 ? Math.max(EVAPORATOR_C, meanAirC - coldNeed / (VENTILATION_CONSTANTS.AIR_SPECIFIC_HEAT * air)) : meanAirC;
+  return { temperatureC, cooledAirKgPerS: coldNeed > 0 ? air : 0, saturatedHumidity: saturationAt(temperatureC) };
+}
+/** The coil of the rooms of one emitter, and the part of the group that they are. */
+export interface CoilOfRooms { readonly share: number; readonly coil: CoolingCoil }
 
 export interface DryingHourResult extends DhMoistureHourResult {
   /** Eq. 836, as a positive amount: the cold that the drying takes. */
@@ -75,4 +90,15 @@ export function calculateDryingHour(input: DhMoistureHourInput, coil: CoolingCoi
   return { ...undried, endpoint: { ...undried.endpoint, humidity: kilogramsPerKilogram(end) }, meanHumidity,
     outgoingWaterKg: air * meanHumidity * HOUR_S, storedWaterChangeKg: airKg * (end - input.previous.humidity),
     dryingEnergy: wattHours(driedWaterKg * CONDENSATION_KJ_PER_KG / 3.6), driedWaterKg };
+}
+
+/** AMB-270, Eqs. 829 to 838: each emitter dries its own part of the rooms, all of which start with the air of the group. The parts add up to one. */
+export function calculateDryingOfRooms(input: DhMoistureHourInput, rooms: readonly CoilOfRooms[]): DryingHourResult {
+  if (rooms.length === 1) return calculateDryingHour(input, rooms[0]!.coil);
+  const undried = calculateDhMoistureHour(input);
+  const dried = rooms.map(({ share, coil }) => ({ share, hour: calculateDryingHour(input, { ...coil, cooledAirKgPerS: coil.cooledAirKgPerS / share }) }));
+  const mean = (of: (hour: DryingHourResult) => number) => dried.reduce((sum, { share, hour }) => sum + share * of(hour), 0);
+  return { ...undried, endpoint: { ...undried.endpoint, humidity: kilogramsPerKilogram(mean(({ endpoint }) => endpoint.humidity)) }, meanHumidity: kilogramsPerKilogram(mean(({ meanHumidity }) => meanHumidity)),
+    outgoingWaterKg: mean(({ outgoingWaterKg }) => outgoingWaterKg), storedWaterChangeKg: mean(({ storedWaterChangeKg }) => storedWaterChangeKg),
+    dryingEnergy: wattHours(mean(({ dryingEnergy }) => dryingEnergy)), driedWaterKg: mean(({ driedWaterKg }) => driedWaterKg) };
 }

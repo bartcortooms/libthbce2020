@@ -41,6 +41,10 @@ export const wording = {
   WATER_LAW: 'The lowest departure temperature and the outdoor limit of the water law are not in the file. They are 20 °C and 15 °C, the defaults of Annexe III Tableau 95.',
   AIR_MACHINES_SHARED: 'The machines on outdoor air serve all flats. Each flat gets an equal part of their power, and the machines share each demand by their nominal power (Annexe III Eqs. 1017 to 1028). The flats are calculated as one group, so heat never goes from a flat that is cooled to one that is heated (AMB-261).',
   INDOOR_FANS: 'Indoor units with ducts have fans of their own. The power in the file is read as that of all units of the record. The cold coils are at 9 °C and also dry the air, which takes more cold (Annexe III §§8.1.3.8 and 8.3.3, AMB-262).',
+  INDOOR_FANS_MODULATED: 'Indoor units with ducts have fans of their own. The power and the airflow in the file are read as those of all units of the record. The cold coil of each is only as cold as the need of the hour asks, at least 9 °C, and dries the air when it is cold enough (Annexe III Eqs. 819 and 820, AMB-270).',
+  AIR_GENERATIONS: 'The indoor units hang on several machines, or on one that also serves another group of the zone. Each machine gets the need of its own units, by their part of the floor, and the groups share what it uses by what they ask (AMB-271).',
+  SORTS_OF_HEATERS: 'The rooms without an indoor unit have electric heaters of two sorts. Each heats its own part of the floor (AMB-272).',
+  AUXILIARY_DEFAULT: 'The file marks the auxiliary power of the air-to-air machine as the default, and also gives a share. The default of 2 % is used, not that share (AMB-273).',
   AUXILIARY_ZERO: 'The file gives the heat pump a certified auxiliary power of 0, so no standby electricity is counted. Its cooling mode uses code 2 for a default, so 0 is not read as a default (AMB-263).',
   AUXILIARY_STATUS: 'Status 0 of the auxiliary power of the heat pump is read as a certified value (Annexe III §8.23.3.6.1), although one nomenclature table gives 0 for the default (AMB-090).',
   SHARED_ELECTRIC_GENERATOR: 'The electric emitter has a generation which the file attaches to another building. An electric generator consumes what it supplies (Annexe III Eqs. 1065 to 1070), so the house gets one of its own, with the whole power of the shared one.',
@@ -65,7 +69,7 @@ export const wording = {
   HEATING_SYSTEM: 'Heating or hot water other than one shared air/water heat pump on outdoor air, with at most one electric backup and one separate electric generator, or one gas condensing boiler in each home that also heats the water without a tank, or electric heaters or one reversible air-to-air machine in each home with heat pump water heaters, or gas condensing boilers outside the heated volume, or the substation of a heat network, that heat a whole building and a tank for its hot water, or heat pumps on outdoor air that do so, alone, with electric backups, or with gas condensing boilers behind them outside the heated volume, or one wood stove in a house with electric heaters and a heat pump water heater.',
   HEATING_EMITTERS: 'Emitters other than radiators on the heat pump or the boiler, with a heat pump also beside one electric heater that blows or radiates, or electric heaters that blow or radiate and together serve the whole floor. Or emitters whose values are missing or contradict each other, or radiators with presence detection. Or a wood stove without a thermostat, for more than 100 m², or with other shares than those of Annexe III page 533.',
   HEATING_CIRCUIT: 'A heating circuit with branches between groups, or with missing or contradicting values. Or homes with their own radiators for unequal parts of the floor, on a variable flow with a minimum: the mean home does not follow that (AMB-208).',
-  AIR_CONDITIONED: 'Air conditioning other than by indoor units that are the same everywhere, but for the power of their fans, and share no room with a heater. Or units whose values are missing or defaults, or whose fans are set by hand.',
+  AIR_CONDITIONED: 'Air conditioning other than by indoor units that are the same everywhere, but for the power of their fans, and share no room with a heater. Or units whose values are missing, or whose fans are set by hand.',
   HEATING_PROGRAMME: 'A programme for heating or cooling, or a generation control which is not recognised.',
   WATER_TOO_COOL: 'The boiler makes water of one constant temperature, and that is below what the radiators need at their design point. The text does not allow this, and a constant temperature is only calculated for heat pumps (Annexe III Eq. 983, p. 665, with pp. 597 and 618).',
   EMITTER_CLASS: 'The class of emitters which the file gives to the heat pump does not match the emitters that it heats or cools: 1 is for heavy floors, 2 for radiators, 3 for fan coils and the default for water, 4 for air (Annexe III Tableau 216, p. 809, AMB-178).',
@@ -130,8 +134,8 @@ export function generationOf(records: Records, emitter: XmlNode | undefined, gen
 export const spatialClasses = ['A', 'B1', 'B2', 'B3', 'C'] as const
 
 /** Without a measured value (status 2) a heater has the default of Tableau 87: 1.8 K when its regulation can stop all heat, and 2 K when it cannot (p. 518, codes p. 1667). */
-function defaultControlOf(records: Records, emitter: XmlNode, written: number | undefined) {
-  const place = records.number(emitter, 'Couple_Regulateur_Emetteur_Chaud'), shutoff = place === 0 ? 'NO_TOTAL_SHUTOFF' as const : place === 1 ? 'TOTAL_SHUTOFF' as const : undefined
+function defaultControlOf(records: Records, emitter: XmlNode, written: number | undefined, side: 'Chaud' | 'Froid' = 'Chaud') {
+  const place = records.number(emitter, 'Couple_Regulateur_Emetteur_' + side), shutoff = place === 0 ? 'NO_TOTAL_SHUTOFF' as const : place === 1 ? 'TOTAL_SHUTOFF' as const : undefined
   // A written value that is not that default says something else.
   return shutoff && (!written || written === (shutoff === 'TOTAL_SHUTOFF' ? 1.8 : 2)) ? { status: 'SOURCE_DEFAULT' as const, shutoff } : undefined
 }
@@ -140,6 +144,7 @@ function defaultControlOf(records: Records, emitter: XmlNode, written: number | 
 export function temporalControlOf(records: Records, emitter: XmlNode, side: 'Chaud' | 'Froid') {
   const status = statuses[records.number(emitter, 'Statut_Variation_Temporelle_' + side) ?? -1], written = records.number(emitter, side === 'Chaud' ? 'Delta_Temp_vt_ch' : 'Delta_Temp_vt_fr')
   if (side === 'Chaud' && records.number(emitter, 'Statut_Variation_Temporelle_Chaud') === 2) return defaultControlOf(records, emitter, written)
+  if (side === 'Froid' && records.number(emitter, 'Statut_Variation_Temporelle_Froid') === 2) return defaultControlOf(records, emitter, written === undefined ? undefined : Math.abs(written), side)
   if (!status || written === undefined || (side === 'Chaud' && written < 0)) return undefined
   const kelvin = side === 'Chaud' ? written : -Math.abs(written)
   return status === 'CERTIFIED' ? { status, variationK: kelvin } : { status, measuredVariationK: kelvin }
@@ -304,6 +309,8 @@ export const roomsAtStart = { endHour: 0, air: 292.15, resolution: 292.15, mass:
 export interface Installed {
   readonly programme: { readonly kind: string, readonly connection: string }
   readonly equipment: { readonly heating: string, readonly domesticHotWater: string, readonly cooling?: string }
+  /** What the group shares with another is all in these components, and `simulateGroups` divides it. */
+  readonly sharesRead?: boolean
   readonly services: { readonly HEATING: string, readonly DOMESTIC_HOT_WATER: string, readonly COOLING?: string }
   /** That the pipes to the taps outside the heated volume are in it, if there are any. */ readonly pipesOutside?: true
   /** What the assumptions of the study say of each component. */

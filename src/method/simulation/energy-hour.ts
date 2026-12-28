@@ -169,6 +169,8 @@ export interface BesideInYear {
   readonly sharedSeason?: SharedGenerationSeason;
   /** AMB-220: the boiler also serves another zone. */
   readonly plant?: ZoneOnPlant;
+  /** AMB-271: a generation of indoor units also serves another group of the zone. The homes of this one. */
+  readonly airMachines?: { readonly homes: number };
   /** Adults per m² of the whole zone (Eqs. 32 to 36), when it has more groups than this one. */
   readonly adultsOfZonePerM2?: number;
 }

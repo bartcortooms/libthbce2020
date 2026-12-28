@@ -5,6 +5,7 @@
  * AMB-256: the zones of several buildings on one plant do the same. Pipes may then serve all of them, or the zones of one building.
  */
 import { celsius, wattHours, type Celsius, type WattHours } from '../../utils/units.js';
+import type { AirGenerationAsked } from '../generation/air-to-air-generations.js';
 import { sharedHeatingPipesHour, type SharedHeatingPipes, type SharedHeatingPipesHour } from './shared-heating-pipes.js';
 
 /** The heating circuits of all flats of a zone in one hour. */
@@ -31,6 +32,8 @@ export interface ZoneOnPlantHour {
   /** Hot water at the pipes of the flats, and with the part of a loop that both zones share. */
   readonly drawnWh: number;
   readonly hotWaterWh: number;
+  /** AMB-271: what the group asks of each generation of its indoor units. */
+  readonly air?: readonly AirGenerationAsked[];
 }
 /** A zone beside the other. */
 export interface ZoneOnPlant {
@@ -70,7 +73,7 @@ export function hourTogether(all: readonly ZoneOnPlantHour[]): ZoneOnPlantHour {
   if (first === undefined) return AT_REST;
   if (more.length === 0) return first;
   const sum = (of: (one: ZoneOnPlantHour) => number) => all.reduce((total, one) => total + of(one), 0), most = (of: (one: ZoneOnPlantHour) => number) => Math.max(...all.map(of));
-  const flowM3PerHour = sum(({ circuit }) => circuit.flowM3PerHour), departureC = most(({ circuit }) => circuit.departureC);
+  const air = all.flatMap(one => one.air ?? []), flowM3PerHour = sum(({ circuit }) => circuit.flowM3PerHour), departureC = most(({ circuit }) => circuit.departureC);
   return {
     circuit: { askedWh: sum(({ circuit }) => circuit.askedWh), lossModulation: most(({ circuit }) => circuit.lossModulation), flowM3PerHour,
       nominalFlowM3PerHour: sum(({ circuit }) => circuit.nominalFlowM3PerHour), residualFlowM3PerHour: sum(({ circuit }) => circuit.residualFlowM3PerHour), departureC,
@@ -78,7 +81,7 @@ export function hourTogether(all: readonly ZoneOnPlantHour[]): ZoneOnPlantHour {
       returnC: flowM3PerHour === 0 ? most(({ circuit }) => circuit.returnC) : sum(({ circuit }) => circuit.flowM3PerHour * circuit.returnC) / flowM3PerHour },
     heatingWh: sum(({ heatingWh }) => heatingWh), networkMeanC: most(({ networkMeanC }) => networkMeanC), designMeanC: most(({ designMeanC }) => designMeanC),
     relaunch: all.some(({ relaunch }) => relaunch), heatingAuthorized: all.some(({ heatingAuthorized }) => heatingAuthorized),
-    drawnWh: sum(({ drawnWh }) => drawnWh), hotWaterWh: sum(({ hotWaterWh }) => hotWaterWh)
+    drawnWh: sum(({ drawnWh }) => drawnWh), hotWaterWh: sum(({ hotWaterWh }) => hotWaterWh), ...(air.length ? { air } : {})
   };
 }
 
@@ -104,6 +107,11 @@ export function* askTogether<Asked>(zone: ZoneOnPlant, carry: OthersCarry | unde
     asked = ask(beside, asked);
   }
   return { beside, asked };
+}
+
+/** AMB-271: what the other groups ask of the generations of indoor units in this hour. What a group asks does not depend on them, so one exchange is enough. */
+export function* askAirGenerations(air: readonly AirGenerationAsked[], airK: number): Generator<PlantRequest, readonly AirGenerationAsked[], unknown> {
+  return ((yield { asked: { ...AT_REST, air }, airK }) as OthersOnPlantHour).all.air ?? [];
 }
 
 /** Eqs. 893, 996 and 1739: the part of this zone in the heat that both ask for. If neither asks, its part of the floor area. */
