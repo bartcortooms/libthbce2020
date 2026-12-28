@@ -4,6 +4,8 @@ This is about commit 06d04f9 (1c148e3 in main), all 346 components, 24 December 
 
 **What "proved" means here.** It holds for every allowed input in exact real numbers. That is not floating point. Lists have 1 to 3 elements, or up to 12 where a component needs more. It is about our formulas and not about whether we read the text rightly. "Not proved" says nothing, neither good nor bad.
 
+These proofs are about the components alone. That a program follows one of them is another question: [a proof in Lean](../fast/proof/README.md) answers it for the hourly heat balance and the need of the fast engine.
+
 ## In short
 
 - 28845 questions: 27957 proved, 84 findings, 44 counterexamples, 760 not proved. 241 of the 346 components have no open question.
