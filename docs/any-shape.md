@@ -58,6 +58,7 @@ console.log(report.bbio.value, report.dh.value, report.cep.value)
 | Sunspace | One unheated glazed space (« véranda ») against one side of the ground floor |
 | Shade | A long wall or a row of trees in front of a side, at a distance and a height |
 | Openings | Vertical, placed on a side of a level, with an overhang above, fins beside or fixed slats before them |
+| Opening height | Leave out `openingStackHeight`: it follows from the windows that open, 1.5 m or their real height above 4 m ([AMB-238](choices-envelope.md)). A declared height is kept, and the report warns when the windows contradict it |
 | Pergolas | Any number, each against a side of a level, with a solid cover, a cloth or sheet, slats or climbing plants |
 | Roof windows | In the slopes over heated rooms |
 | Walls | One type for the house, for a side, or for a part of a side on one level or both. Inner walls that interrupt the insulation |

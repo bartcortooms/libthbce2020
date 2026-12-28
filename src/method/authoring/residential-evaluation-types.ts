@@ -221,10 +221,12 @@ export interface ResidentialAssumption {
   source: string;
   componentId?: string;
 }
-/** A warning identifies an assumption that points to no declared value on the request. */
+/** An assumption that points to no declared value on the request, or a declared value that contradicts the drawn house. */
 export interface ResidentialAssumptionWarning {
   inputPath: string;
-  reason: 'ADDRESSES_NOTHING';
+  /** `OPENING_HEIGHT_NOT_THAT_OF_THE_WINDOWS`: the height is used as declared, and `message` says what the text asks for (AMB-238). */
+  reason: 'ADDRESSES_NOTHING' | 'OPENING_HEIGHT_NOT_THAT_OF_THE_WINDOWS';
+  message?: string;
 }
 /**
  * The installation graph declares the equipment once for the house.
