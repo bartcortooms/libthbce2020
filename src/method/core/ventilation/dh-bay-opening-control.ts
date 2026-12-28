@@ -55,6 +55,8 @@ export interface DhBayOpeningControlInput {
   readonly occupiedCoolingSetpoint: Kelvin;
   /** Uncorrected θop_conf_ch, not terminal DH or an equipment-shifted limit. */
   readonly rawComfortLimit: Kelvin;
+  /** Whether the day is in the adaptive comfort period, from the running mean outdoor temperature (§3.1.3, p. 32). */
+  readonly adaptiveComfortPeriod: boolean;
   readonly outdoorTemperature: Kelvin;
   readonly noiseZone: NoiseZone;
   /** Eq238: whole bay area × independently authored global opening fraction. */
@@ -114,8 +116,8 @@ function temperatureC(value: Kelvin, name: string): number {
  * Figure62/Eqs242–243; §13.5.3.4 Eq2546.
  * §5.12 Table40/Eq239 and §5.13.3.2.5 Eqs248–250 cap the requested
  * area, including the explicitly zero-cap case, without altering hysteresis.
- * AMB-048 retains the mode-only offset formula despite its contradictory
- * zero-outside-period prose. No adaptive-period gate is invented here.
+ * AMB-048: the offset is 0 on days outside the adaptive comfort period, as the
+ * sentence under Eq. 2546 says (p. 1402). The equation itself shows no test.
  *
  * Pure next-step proposal: an unsupported physical area throws before any
  * state publication. The annual owner commits only a successful thermal hour.
@@ -125,7 +127,7 @@ export function computeDhBayOpeningControl(input: DhBayOpeningControlInput): DhB
   return computeResidentialBayOpeningControl(input);
 }
 
-export type ThCBayOpeningControlInput = Omit<DhBayOpeningControlInput, 'mode' | 'rawComfortLimit' | 'hypotheses'> & {
+export type ThCBayOpeningControlInput = Omit<DhBayOpeningControlInput, 'mode' | 'rawComfortLimit' | 'adaptiveComfortPeriod' | 'hypotheses'> & {
   readonly mode: SimulationMode.TH_C;
 };
 
@@ -135,6 +137,11 @@ export function computeThCBayOpeningControl(input: ThCBayOpeningControlInput): D
     throw new Error('Th-C opening requires Th-C and an explicit point-valued predecessor.');
   }
   return computeResidentialBayOpeningControl(input);
+}
+
+function isInAdaptivePeriod({ adaptiveComfortPeriod }: DhBayOpeningControlInput): boolean {
+  if (typeof adaptiveComfortPeriod !== 'boolean') throw new Error('DH opening requires the explicit adaptive comfort period of its day.');
+  return adaptiveComfortPeriod;
 }
 
 function computeResidentialBayOpeningControl(input: DhBayOpeningControlInput | ThCBayOpeningControlInput): DhBayOpeningControlResult {
@@ -166,7 +173,7 @@ function computeResidentialBayOpeningControl(input: DhBayOpeningControlInput | T
   const coolingC = temperatureC(input.occupiedCoolingSetpoint, 'occupied normal cooling setpoint');
   // ✅ §13.5.3.4 limits this offset to Th-D; Th-C Eqs242–243 have no adaptive term.
   const hypotheses = input.mode === SimulationMode.TH_D ? input.hypotheses : undefined;
-  const adaptiveOffset = kelvinDifference(input.mode === SimulationMode.TH_D && !hypotheses?.atSetpoint
+  const adaptiveOffset = kelvinDifference(input.mode === SimulationMode.TH_D && isInAdaptivePeriod(input) && !hypotheses?.atSetpoint
     ? Math.max(0, temperatureC(input.rawComfortLimit, 'raw discomfort limit') - coolingC) : 0);
   if (!Number.isFinite(input.maximumOpeningArea) || input.maximumOpeningArea <= 0) {
     throw new Error('DH opening maximum area must be explicit finite positive m²; fixed bays are excluded by the caller.');

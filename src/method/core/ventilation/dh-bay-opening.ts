@@ -54,11 +54,12 @@ export interface DhBayOpeningHourInput {
   readonly isHeatingSeasonWithoutCooling: boolean;
   readonly occupiedCoolingSetpoint: Kelvin;
   readonly rawComfortLimit: Kelvin;
+  readonly adaptiveComfortPeriod: boolean;
   /** Exactly one actual same-hour record per protected openable bay. */
   readonly pm1Closures?: readonly DhBayOpeningPm1Closure[];
 }
 /** AMB-077: same-hour effective cooling authorization, separate from own-season Cpr/thresholds. */
-export type ThCBayOpeningHourInput = Omit<DhBayOpeningHourInput, 'rawComfortLimit'> & {
+export type ThCBayOpeningHourInput = Omit<DhBayOpeningHourInput, 'rawComfortLimit' | 'adaptiveComfortPeriod'> & {
   readonly effectiveCoolingAuthorized: boolean;
 };
 export interface DhBayOpeningExchange {
@@ -353,7 +354,7 @@ function prepareResidentialBayOpenings(building: Building, authored: DhBayOpenin
             requestedAreaInterval: Object.freeze({ lower: squareMeters(0), upper: squareMeters(0) }) });
         }
         if (!('rawComfortLimit' in input) || input.rawComfortLimit === undefined) throw new Error('Th-D opening requires its actual raw comfort limit.');
-        return computeDhBayOpeningControl({ ...common, mode, rawComfortLimit: input.rawComfortLimit, hypotheses });
+        return computeDhBayOpeningControl({ ...common, mode, rawComfortLimit: input.rawComfortLimit, adaptiveComfortPeriod: input.adaptiveComfortPeriod, hypotheses });
       });
       const openings = controls.map((control, index) => ({ azimuthDeg: bays[index].azimuthDeg,
         tiltDeg: bays[index].tiltDeg, areaM2: control.openingArea }));

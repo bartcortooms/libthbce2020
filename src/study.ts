@@ -15,6 +15,7 @@ import { isBbioComparisonProfile, unknownBbioProfile, type BbioComparisonProfile
 import { isEnergyComparisonProfile, unknownEnergyProfile, type EnergyProfile } from './method/simulation/energy-comparison.js'
 import { isDhComparisonProfile, unknownComfortProfile, type ComfortProfile } from './method/simulation/dh-comparison.js'
 import { NO_FANS_WITH_GROUND_COOLING } from './method/core/generation/ground-cooling.js'
+import { compareOpeningHeight, drawnOpenings } from './opening-height.js'
 import { kilogramsPerKilogram } from './method/utils/units.js'
 import { HouseInputError, type InputIssue, invalid, issues, guarded, snapshot, requireKeys, rejectAuthoring } from './input.js'
 import { authorBioclimatic, type Shell, type ShellDrawing } from './shell.js'
@@ -174,6 +175,7 @@ export function compile(input: DesignInput, climate: Climate): Study {
     const { request, derived, provenance } = authored
     const group = request.building.zones[0]?.groups[0]
     if (group === undefined || request.bbio === undefined) throw new Error('Authored house is missing its Th-B group.')
+    if ('house' in house) compareOpeningHeight(request.building, drawnOpenings(house))
     request.bbio.initialHumidity = [{ groupId: group.id, endHour: 0, humidity: kilogramsPerKilogram(bbioHumidity.kgPerKg) }]
     request.assumptions.push({
       inputPath: 'bbio.initialHumidity[0].humidity', basis: 'CALLER_ASSUMPTION',
