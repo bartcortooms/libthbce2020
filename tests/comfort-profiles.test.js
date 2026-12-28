@@ -21,7 +21,7 @@ describe('summer comparison profiles', () => {
   it('refuses a former profile name and lists the present ones', () => {
     const study = model('electric')
     for (const former of ['2025.E1.0.0', '2025.E1.0.0:opaque', '2025.E1.0.0:solar']) {
-      const list = `Unknown comfort profile "${former}". Choose one of: published, hypotheses:opaque-sun, ${solarOnly}, ${every}, ${air}, ${airAndSun}, ${windows}, ${windowsAndSun}, ${windowsAndSun}+fans.`
+      const list = `Unknown comfort profile "${former}". Choose published, closest, or "hypotheses:"`
       expect(() => withComfortProfile(study, former)).toThrow(list)
       const saved = declaration(study)
       saved.installation.house.dh.comfortProfile = former

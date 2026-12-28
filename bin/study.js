@@ -6,7 +6,7 @@ import {
   exampleHouse, exampleSystems, exampleDrawing, exampleShell, siteOf, teachingClimate, loadClimate, compile,
   compileDeclaration, compileBioclimatic, declaration, bioclimaticDeclaration, simulate, indicators,
   examplePitched, exampleVariableFlow, exampleShading, exampleLogs, exampleAirUnit, exampleCombi, exampleGasWater, exampleSolarWater, exampleExtractWater, exampleAttic, exampleCollective, exampleFloorCet, exampleFloorPv, exampleFloorCooling, exampleGroundSource, exampleGroundCooling, exampleBbioParts,
-  simulateBbioParts, studyDesigns, distancesToMaxima, withComfortProfile, withBbioProfile, comfortProfileOf, version
+  simulateBbioParts, studyDesigns, distancesToMaxima, withComfortProfile, withBbioProfile, comfortProfileOf, profileWords, version
 } from 'libthbce2020'
 
 const examples = {
@@ -46,19 +46,12 @@ Provide --th-bc FILE and/or --th-d FILE for local conventional weather.
 Use --bbio-only for a Th-BC file without cold water. Only examples imply --teaching.
 --only bbio,dh,finalEnergy,cep,cepNr    Choose annual measures
 --comfort-profile PROFILE             Choose published (default) or our own hypotheses for DH and Cep
-                                       hypotheses:opaque-sun
-                                       hypotheses:opaque-sun+bridge-sun
-                                       hypotheses:opaque-sun+bridge-sun+vent-air+tank-room
-                                       hypotheses:air-between-storeys
-                                       hypotheses:opaque-sun+bridge-sun+air-between-storeys
-                                       hypotheses:windows
-                                       hypotheses:opaque-sun+bridge-sun+windows
+                                       closest: the rules that official results seem to follow
+                                       hypotheses:WORD+WORD, with the words ${profileWords('dh').join(', ')}
                                        They are not in the method and prove nothing about any other tool.
 --bbio-profile PROFILE                Choose published (default) or our own hypotheses for Bbio
-                                       hypotheses:windows-all-year
-                                       hypotheses:bridge-sun
-                                       hypotheses:windows-all-year+bridge-sun
-                                       hypotheses:air-between-storeys
+                                       closest, or hypotheses: with the words
+                                       ${profileWords('bbio').join(', ')}
 --hours 0,1,8759  or  --hours all        Select zero-based UTC observations
 --ledger                               Add signed, cited Th-B and Th-D heat flows to the selected JSON hours
 --heat-budget                          Add Th-B monthly and annual heat flows to a JSON report

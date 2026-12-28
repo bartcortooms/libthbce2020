@@ -3,7 +3,7 @@
  * stages so a refusal in one year cannot turn into a zero in another.
  */
 import type { SimulationConfig } from '../simulation/types.js';
-import { ALL_HYPOTHESES, unsupportedComparisonSurface } from '../simulation/dh-comparison.js';
+import { takesAirOfUnit, unsupportedComparisonSurface } from '../simulation/dh-comparison.js';
 import type { ComfortRecording } from '../simulation/annual-dh.js';
 import type { EnergyTrace } from '../simulation/annual-thc.js';
 import { SimulationDiagnostics } from '../validation/invariants/invariant-violation-log.js';
@@ -514,10 +514,10 @@ export function prepareEvaluation(request: ResidentialComposedEvaluationRequest,
       const issue = unsupportedComparisonSurface(building, declarations.comfortProfile);
       if (issue !== undefined) throw new ConsumerInputError({ code: 'UNSUPPORTED_RESIDENTIAL_SCOPE',
         inputPaths: [profilePath, 'building.envelope'], message: issue });
-      if (declarations.comfortProfile === ALL_HYPOTHESES) {
+      if (takesAirOfUnit(declarations.comfortProfile)) {
         requireInput(equipment.ventilation === 'FIXED_SINGLE_FLOW' || equipment.ventilation === 'FIXED_DOUBLE_FLOW',
           'UNSUPPORTED_RESIDENTIAL_SCOPE', [profilePath, graph.ventilationPath],
-          'The profile with every hypothesis requires fixed single-flow extraction or double flow.');
+          'A profile with vent-air requires fixed single-flow extraction or double flow.');
       }
     }
     return { graph, declarations, equipment, building };

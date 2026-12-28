@@ -22,6 +22,7 @@ export type { ShapeSunspace, ShapeSunspaceEnvelope, ShapeSunspacePart, SunspaceS
 export type { PergolaSurfaces, ShapeFixedSlats, ShapeOptions, ShapePergola, ShapePergolaCover, ShapeSlatTransmission, ShapeTransmission } from './shape-pergola.js'
 export { compileShape, declareShape, isShaped, measureShape, type HouseShape, type ShapeGarage, type ShapedHouse, type ShapeEnvelope, type ShapeFin, type ShapeJunction, type ShapeLevel, type ShapeLowerRoof,
   type ShapeObstacle, type ShapeOpening, type ShapePoint, type ShapeRoof, type ShapeRoofWindow, type ShapeSide, type ShapeSurfaces, type ShapeWindowType } from './any-shape.js'
+export { officialDifferences, profileWords, type ComparedIndicator, type ComparisonProfile, type DifferenceId, type OfficialDifference } from './method/simulation/official-differences.js'
 export type { EnergyComparisonBasis, EnergyHypothesis, EnergyProfile } from './method/simulation/energy-comparison.js'
 export type { BbioComparisonBasis, BbioHypothesis, BbioProfile } from './method/simulation/bbio-comparison.js'
 export type { ComfortHypothesis, ComfortProfile, DhCalculationBasis } from './method/simulation/dh-comparison.js'

@@ -277,6 +277,7 @@ describe('the closest calculation to official results', () => {
 
   it('changes the Bbio alone where there is no equipment', async () => {
     const report = await simulate(closestToOfficialResults(prepared(exampleShell())), { indicators: ['bbio'] })
-    expect(bbioProfileOf(report)).toBe('hypotheses:windows-all-year+bridge-sun+air-between-storeys')
+    expect(bbioProfileOf(report)).toBe('closest')
+    expect(report.bbio.detail.comparison.rules.map(({ id }) => id)).toEqual(['WINDOWS_ALL_YEAR', 'BRIDGE_HORIZONTAL_SUN', 'AIR_BETWEEN_STOREYS'])
   })
 })

@@ -174,7 +174,7 @@ describe('the comparison of the equipment', () => {
     const study = compile(exampleHouse('electric'), climate), saved = JSON.parse(JSON.stringify(declaration(withEnergyProfile(study, noHalls))))
     expect(saved.installation.house.thc.comparisonProfile).toBe(noHalls)
     expect(declaration(withEnergyProfile(compileDeclaration(saved, climate), 'published'))).toEqual(declaration(study))
-    expect(declaration(closestToOfficialResults(study)).installation.house.thc.comparisonProfile).toBe(every)
+    expect(declaration(closestToOfficialResults(study)).installation.house.thc.comparisonProfile).toBe('closest')
   })
 
   it('leaves out the year of the equipment when a study is for DH alone', async () => {
@@ -188,7 +188,7 @@ describe('the comparison of the equipment', () => {
 
   it('refuses an unknown name, chosen or saved', async () => {
     const study = compile(exampleHouse('electric'), climate)
-    expect(() => withEnergyProfile(study, 'halls')).toThrow(`Choose one of: published, ${cold}, ${noHalls}, ${storeys}, ${perMachine}, ${allDay}, ${earlier}, ${every}.`)
+    expect(() => withEnergyProfile(study, 'halls')).toThrow('Choose published, closest, or "hypotheses:"')
     const saved = declaration(study)
     saved.installation.house.thc.comparisonProfile = 'halls'
     expect(JSON.stringify(await year(compileDeclaration(saved, climate)))).toContain('Unknown energy profile')

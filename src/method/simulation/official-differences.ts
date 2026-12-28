@@ -1,0 +1,285 @@
+/**
+ * The register of differences: every place where official results seem to follow another rule than the printed one, once,
+ * and the rules with which a comparison shows how much something weighs. Those without a word cannot be calculated yet.
+ * Most of these rules bring results closer to those of study files that certified software wrote. We derived them from
+ * results. None is in the published method, and we have not seen the code of any other tool.
+ *
+ * The profiles of Bbio, DH and Cep, the reports and the tables in docs/ follow from this list. Run `npm run differences` after a change.
+ */
+export type ComparedIndicator = 'bbio' | 'dh' | 'cep';
+
+export interface OfficialDifference {
+  readonly subject: string;
+  readonly status: 'OWN_HYPOTHESIS';
+  /** What the rule does instead. */
+  readonly changes: string;
+  readonly published: string;
+  /** Where the published rule is written. */
+  readonly source: string;
+  /** The rule changes nothing in a building without this. */
+  readonly appliesTo: string;
+  /** The word that asks for it in the name of a profile, for each calculation that knows it. Rules with one word go together. */
+  readonly words: Readonly<Partial<Record<ComparedIndicator, string>>>;
+  /** The calculations that take it in the profile `closest`. */
+  readonly closest: readonly ComparedIndicator[];
+  /** How sure we are that official results follow it. `UNTESTED`: it only shows how much a rule weighs. */
+  readonly confidence: 'HIGH' | 'MEDIUM' | 'UNTESTED';
+  readonly evidence: string;
+  /** On the electric example house with the teaching climate, where nothing else is said. */
+  readonly effect: string;
+}
+
+/** In the order in which profiles name them and reports list them. */
+export const officialDifferences = {
+  TANK_REFILLED_COLD: {
+    subject: 'Tanks behind a hot water loop, Cep',
+    status: 'OWN_HYPOTHESIS',
+    changes: 'Only cold water enters a tank when its hot water is drawn. What comes back from a loop with a pump still counts as heat asked of the tank, but not in the temperature of the water that enters.',
+    published: 'The water that comes back from the loop mixes with the cold water by flow, before both enter the tank.',
+    source: 'Annexe III §9.14, equation 1951',
+    appliesTo: 'Tanks behind a hot water loop with a pump',
+    words: { cep: 'cold-water-in-tank' }, closest: ['cep'], confidence: 'MEDIUM',
+    evidence: 'It explains the electricity for hot water in one block of flats, the only one with such a loop that we compared.',
+    effect: 'None: it has no loop'
+  },
+  NO_HALL_LIGHT: {
+    subject: 'Light of halls and stairs in flats, Cep',
+    status: 'OWN_HYPOTHESIS',
+    changes: 'The light of halls and stairs is left out of the consumption.',
+    published: 'It is part of the lighting: 2.19 W for each m² while people move about.',
+    source: 'Annexe III §7.2, equations 791 to 794, and §13.3.3, equation 2510',
+    appliesTo: 'Flats',
+    words: { cep: 'no-hall-light' }, closest: ['cep'], confidence: 'HIGH',
+    evidence: 'The files print the light of car parks with the lifts. What they print as lighting leaves no room for halls and stairs in any block of flats we compared.',
+    effect: 'None: it is a house. In flats about 1.15 kWh less for each m² and year'
+  },
+  OPAQUE_WINTER_FACTOR: {
+    subject: 'Sun on walls and roof, DH',
+    status: 'OWN_HYPOTHESIS',
+    changes: 'Ordinary opaque surfaces keep the winter solar factor Sf-c all year.',
+    published: 'The summer factor Sf-e applies during the adaptive comfort period.',
+    source: 'Annexe III §5.17.3.3, equations 289–292',
+    appliesTo: 'Opaque surfaces in the sun',
+    words: { dh: 'opaque-sun' }, closest: ['dh'], confidence: 'HIGH',
+    evidence: 'With the rule for the sun on bridges it brings most DH values of the studies close to their files, also in studies that had no part in finding it.',
+    effect: 'DH 7 % lower'
+  },
+  WINDOWS_ALL_YEAR: {
+    subject: 'Windows opened by hand, Bbio',
+    status: 'OWN_HYPOTHESIS',
+    changes: 'Windows that open by hand can be opened all year to cool the house, under the published limits on temperature, noise and occupancy.',
+    published: 'They stay shut on every day without the authorisation to cool.',
+    source: 'Annexe III §5.13.3.1.2, equation 244',
+    appliesTo: 'Windows that open',
+    words: { bbio: 'windows-all-year' }, closest: ['bbio'], confidence: 'HIGH',
+    evidence: 'It explains the cooling need of spring in houses with windows that open.',
+    effect: 'Bbio 2.6 points lower'
+  },
+  BRIDGE_HORIZONTAL_SUN: {
+    subject: 'Sun on thermal bridges without an orientation',
+    status: 'OWN_HYPOTHESIS',
+    changes: 'The whole length of a simplified linear bridge receives the sun that falls on a horizontal surface. The solar factor stays as published.',
+    published: 'The length is shared equally between four vertical bridges facing the four cardinal directions.',
+    source: 'Annexe III §5.18.3, equation 298',
+    appliesTo: 'Thermal bridges declared without an orientation',
+    words: { bbio: 'bridge-sun', dh: 'bridge-sun' }, closest: ['bbio', 'dh'], confidence: 'HIGH',
+    evidence: 'Isolated in the Bbio. In DH it holds in studies that had no part in finding it.',
+    effect: 'Bbio 2.4 points higher, DH 4 % higher'
+  },
+  DOUBLE_FLOW_AIR_MASS: {
+    subject: 'Air of a double-flow unit, DH',
+    status: 'OWN_HYPOTHESIS',
+    changes: 'The pressure balance takes the supply and extract masses of the ventilation unit, for dry air referenced to 20 °C (§6.3, equations 429 and 451).',
+    published: 'The pressure balance converts the volumes with densities that depend on humidity.',
+    source: 'Annexe III §5.6, equations 131–133 and 154–157',
+    appliesTo: 'Fixed double-flow ventilation',
+    words: { dh: 'vent-air' }, closest: [], confidence: 'UNTESTED',
+    evidence: 'A small difference was traced to the density of the air. The studies do not show this rule by itself.',
+    effect: 'Not measured'
+  },
+  EXTRACT_AIR_DENSITY: {
+    subject: 'Extracted air, DH',
+    status: 'OWN_HYPOTHESIS',
+    changes: 'The extracted volume is converted with the temperature factor of equation 132 alone, for dry air referenced to 19 °C.',
+    published: 'The density of the extracted air also depends on its humidity.',
+    source: 'Annexe III §5.6, equations 131–133 and 154–157',
+    appliesTo: 'Fixed single-flow extraction',
+    words: { dh: 'vent-air' }, closest: [], confidence: 'UNTESTED',
+    evidence: 'A small difference was traced to the density of the air. The studies do not show this rule by itself.',
+    effect: 'Not measured'
+  },
+  TANK_ROOM_20C: {
+    subject: 'Room around the tank of a heat pump water heater, DH',
+    status: 'OWN_HYPOTHESIS',
+    changes: 'The room around the tank is at 20 °C, at startup and for the heat the tank loses (equation 1770).',
+    published: 'The room is at 23 °C for equipment that heats water only. The library extends this convention to Th-D (AMB-062).',
+    source: 'Annexe III §8.17.3.5.8',
+    appliesTo: 'A separate heat-pump water heater on outdoor air',
+    words: { dh: 'tank-room' }, closest: [], confidence: 'UNTESTED',
+    evidence: 'The effect is small, and the studies do not show it by itself.',
+    effect: 'Not measured'
+  },
+  AIR_BETWEEN_STOREYS: {
+    subject: 'Air between the storeys of a home',
+    status: 'OWN_HYPOTHESIS',
+    changes: 'Air can move between the storeys of a home from 3 m of zone height, so leaks and air inlets stand at a quarter and three quarters of the zone height, counted up to 15 m.',
+    published: 'In homes no air moves between storeys. The heights are counted within the lowest 3 m of the zone.',
+    source: 'Annexe III §5.6.3.1.4, equation 138',
+    appliesTo: 'Heated zones of 3 m or more',
+    words: { bbio: 'air-between-storeys', dh: 'air-between-storeys', cep: 'air-between-storeys' }, closest: ['bbio', 'cep'], confidence: 'HIGH',
+    evidence: 'It explains nearly all of the difference in the heating of the Bbio. For Cep it is less certain: heating comes closer in most studies and moves away in a few. DH hardly changes with it.',
+    effect: 'None: it has one storey. In 47 real buildings our heating was 1 to 19 % too low'
+  },
+  HOT_WATER_TIME_PER_MACHINE: {
+    subject: 'Several equal heat pumps on one tank, Cep',
+    status: 'OWN_HYPOTHESIS',
+    changes: 'With several equal heat pumps on a tank, the time they take for hot water is multiplied by their number before the rest of the hour goes to the heating. Two machines that are busy for half an hour leave no time.',
+    published: 'The heating gets the rest of the hour of each machine.',
+    source: 'Annexe III §8.23.3, equation 1293',
+    appliesTo: 'Several equal heat pumps that heat the rooms and one tank',
+    words: { cep: 'hot-water-time-per-machine' }, closest: ['cep'], confidence: 'HIGH',
+    evidence: 'It fits exactly in every hour that we compared, for two machines. Two other buildings with gas boilers behind the machines come much closer to their files.',
+    effect: 'None: it is electric. With several machines the heat pumps heat less and the backup more'
+  },
+  CAR_PARK_DETECTED_ALL_DAY: {
+    subject: 'Presence detection in a car park, Cep',
+    status: 'OWN_HYPOTHESIS',
+    changes: 'Presence detection controls the light of a car park at every hour, as soon as hours are given for it.',
+    published: 'It does so in the given hours only. In the others the light burns at full power.',
+    source: 'Annexe III §10.4.3, equations 2351 to 2353',
+    appliesTo: 'Car parks with presence detection for a part of the day or of the week',
+    words: { cep: 'car-park-detection' }, closest: ['cep'], confidence: 'HIGH',
+    evidence: 'The files print a building with its car park and without. That difference fits in every building of two studies, which give the same short hours for every day. Perhaps the hours in the file mean something else than those of the text.',
+    effect: 'None: it has no car park. In the two studies Cep is 2 to 5 % lower with it'
+  },
+  WINDOWS_AT_SETPOINT: {
+    subject: 'Windows opened by hand after hot days, DH',
+    status: 'OWN_HYPOTHESIS',
+    changes: 'The indoor temperatures at which windows open and shut stay those of the cooling setpoint, also after hot days.',
+    published: 'They rise with the comfort limit, by what it is above the cooling setpoint.',
+    source: 'Annexe III §5.13.3.1, equations 242 and 243, and §13.5.3.4, equation 2546',
+    appliesTo: 'Windows that open',
+    words: { dh: 'windows' }, closest: ['dh'], confidence: 'MEDIUM',
+    evidence: 'Most studies come closer. One block of flats moves away.',
+    effect: 'With the next rule, DH 0.5 % higher. In other homes it can be lower'
+  },
+  WINDOWS_FOLLOW_NIGHT: {
+    subject: 'Windows opened by hand at night, DH',
+    status: 'OWN_HYPOTHESIS',
+    changes: 'People at home also open and shut windows by the indoor temperature at night, by the same figure as in the day.',
+    published: 'The figure holds in the hours 8 to 22. The library then keeps the last position until the morning (AMB-042).',
+    source: 'Annexe III §5.13.3.1, figure 62',
+    appliesTo: 'Windows that open',
+    words: { dh: 'windows' }, closest: ['dh'], confidence: 'MEDIUM',
+    evidence: 'Most studies come closer. One block of flats moves away.',
+    effect: 'With the rule before'
+  },
+  FANS_AT_SETPOINT: {
+    subject: 'Ceiling fans, DH',
+    status: 'OWN_HYPOTHESIS',
+    changes: 'The temperatures at which a ceiling fan starts, speeds up and stops stay those of the cooling setpoint, also after hot days.',
+    published: 'They rise with the comfort limit, by what it is above the cooling setpoint.',
+    source: 'Annexe III §8.32.3.2.4, equations 1646 and 1647',
+    appliesTo: 'Ceiling fans worked by hand or by a thermostat',
+    words: { dh: 'fans' }, closest: ['dh'], confidence: 'MEDIUM',
+    evidence: 'It fits well, in one building.',
+    effect: 'DH 4 % lower, with one fan'
+  },
+  SMALL_HEAT_PUMP_IN_FROST: {
+    subject: 'Heat pump on outdoor air with unknown performance, Cep',
+    status: 'OWN_HYPOTHESIS',
+    changes: 'At −7 °C a machine below 100 kW has 0.60 of its COP at 7 °C, as the table gives for larger ones.',
+    published: 'It has 0.50 of it.',
+    source: 'Annexe III §8.23.3.3.1.3, table 151',
+    appliesTo: 'Heat pumps on outdoor air without measured values',
+    words: {}, closest: [], confidence: 'MEDIUM',
+    evidence: 'It fits closely, for one machine in two sizes.',
+    effect: 'None: it is electric'
+  },
+  INVERTER_CURVE_POINTS: {
+    subject: 'Solar panels: efficiency of an inverter without a known curve',
+    status: 'OWN_HYPOTHESIS',
+    changes: 'The efficiency is read at the loads that the text lists for a measured curve (5, 10, 25, 50, 75 and 100 %), with straight lines between them. That gives less between 10 and 25 % of load.',
+    published: 'It rises in a straight line to 90 % at a load of 20 %, and stays there.',
+    source: 'Annexe III §12.4.3, case 1',
+    appliesTo: 'Solar panels behind an inverter with default values',
+    words: {}, closest: [], confidence: 'HIGH',
+    evidence: 'With the next rule it explains the electricity of panels to within about 0.3 % of the year.',
+    effect: 'None: it has no panels. Panels give 1 to 2 % less with both rules'
+  },
+  PANEL_TILT_AS_RADIANS: {
+    subject: 'Solar panels: heat that a panel sends to the sky',
+    status: 'OWN_HYPOTHESIS',
+    changes: 'The number of degrees of the tilt is taken as an angle in radians. The panels then cool less, and give less in warm hours.',
+    published: 'It depends on the cosine of the tilt in degrees.',
+    source: 'Annexe III §12.3.3.1, equations 2369 and 2370',
+    appliesTo: 'Solar panels',
+    words: {}, closest: [], confidence: 'MEDIUM',
+    evidence: 'Every panel that we could compare has the same tilt.',
+    effect: 'None: it has no panels. Panels give 1 to 2 % less with both rules'
+  }
+} as const satisfies Record<string, OfficialDifference>;
+
+export type DifferenceId = keyof typeof officialDifferences;
+/** The rules that a calculation knows. */
+export type DifferenceOf<Indicator extends ComparedIndicator> = {
+  [Id in DifferenceId]: (typeof officialDifferences)[Id]['words'] extends Readonly<Record<Indicator, string>> ? Id : never
+}[DifferenceId];
+
+/** One rule, beside the published rule it replaces, as a report has it. */
+export interface Hypothesis<Id extends DifferenceId = DifferenceId> {
+  readonly id: Id;
+  readonly status: 'OWN_HYPOTHESIS';
+  readonly changes: string;
+  readonly published: string;
+  /** Where the published rule is written. */
+  readonly source: string;
+  /** The rule changes nothing in a building without this. */
+  readonly appliesTo: string;
+}
+
+/**
+ * How a calculation is asked for other rules than the published ones. `closest` takes those that official results seem to
+ * follow, as this version knows them. The other names say each rule by a word: `hypotheses:opaque-sun+bridge-sun`.
+ */
+export type ComparisonProfile = 'closest' | `hypotheses:${string}`;
+const PREFIX = 'hypotheses:', CLOSEST = 'closest';
+
+/** Asked in every hour of a year, so each answer is kept. */
+const answers = new Map<string, readonly DifferenceId[]>();
+/** The rules that this name asks for, or nothing when it is no name. The words may stand in any order. */
+export function rulesOfProfile(indicator: ComparedIndicator, profile: unknown): readonly DifferenceId[] | undefined {
+  if (typeof profile !== 'string') return undefined;
+  const key = `${indicator} ${profile}`;
+  if (!answers.has(key)) {
+    const found = readProfile(indicator, profile);
+    // Only names are kept: what a caller can invent has no end.
+    if (found === undefined) return undefined;
+    answers.set(key, found);
+  }
+  return answers.get(key);
+}
+function readProfile(indicator: ComparedIndicator, profile: string): readonly DifferenceId[] | undefined {
+  const entries = Object.entries(officialDifferences) as [DifferenceId, OfficialDifference][];
+  if (profile === CLOSEST) return entries.filter(([, rule]) => rule.closest.includes(indicator)).map(([id]) => id);
+  if (!profile.startsWith(PREFIX)) return undefined;
+  const words = profile.slice(PREFIX.length).split('+'), known = new Set(profileWords(indicator));
+  if (new Set(words).size !== words.length || words.some(word => !known.has(word))) return undefined;
+  return entries.filter(([, { words: own }]) => own[indicator] !== undefined && words.includes(own[indicator])).map(([id]) => id);
+}
+
+/** The words that the names of a calculation can have, each once. */
+export const profileWords = (indicator: ComparedIndicator): readonly string[] =>
+  [...new Set(Object.values(officialDifferences as Record<string, OfficialDifference>).flatMap(({ words }) => words[indicator] ?? []))];
+
+export const unknownProfile = (indicator: ComparedIndicator, name: string, value: unknown): string =>
+  `Unknown ${name} profile ${JSON.stringify(value) ?? String(value)}. Choose published, closest, or "hypotheses:" and one or more of these words with a + between them: ` +
+  profileWords(indicator).join(', ') + '. In a saved declaration, omit the field for the published method.';
+
+/** The reader of a report owns it, so it gets a copy of the rules. */
+export function describeRules<Id extends DifferenceId>(ids: readonly Id[]): readonly Hypothesis<Id>[] {
+  return ids.map(id => {
+    const { status, changes, published, source, appliesTo } = officialDifferences[id];
+    return { id, status, changes, published, source, appliesTo };
+  });
+}

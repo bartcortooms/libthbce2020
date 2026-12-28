@@ -28,6 +28,7 @@
     "check": "npm run lint && npm test",
     "check:page": "vitest run --dir layout --maxWorkers=1",
     "fields": "node tools/declaration-fields.js",
+    "differences": "npm run build && node tools/differences.js",
     "results": "npm run build && vitest run --dir tests --maxWorkers=1 results.test.js -u",
     "benchmark": "npm run build && node benchmarks/hour.js",
     "lab": "npm run build && node examples/build.js",

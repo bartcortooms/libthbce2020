@@ -11,6 +11,7 @@ Each version says what it changes in **calculated results** and in **declaration
 ### Declarations and interface
 
 - `settle` of `simulateZones` and `simulateGroups` has no effect any more. It is still accepted.
+- **Comparison profiles** have a short name for the rules that official results seem to follow: `closest`, for Bbio, DH and Cep. `closestToOfficialResults` sets it. Any combination of the words of the rules is accepted too. All rules, with their source and how sure we are, stand in one register, `officialDifferences`. Names of earlier versions still work. ([the words](docs/comfort-comparison.md#the-words))
 - **Closest to official results** has one more rule for Cep: presence detection controls the light of a car park at every hour, as soon as hours are given for it. `withEnergyProfile` takes it alone as `hypotheses:car-park-detection`. The published calculation does not change. (AMB-091)
 - **A study with several groups in one zone** gets its DH and Cep in the Atelier: a DH for each group and one Cep for the building. It had Bbio alone. ([the guide](docs/rsee.md#in-the-atelier), AMB-230, AMB-233, part of [#326](https://github.com/bartcortooms/libthbce2020/issues/326))
 - When one of the zones or groups on a common plant cannot be calculated, the others say so too, and have no result.

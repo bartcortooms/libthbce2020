@@ -83,7 +83,7 @@ describe('the Bbio comparison', () => {
 
   it('refuses an unknown name, chosen or saved', () => {
     const study = prepare(exampleShell())
-    expect(() => withBbioProfile(study, 'windows')).toThrow(`Choose one of: published, ${windows}, ${bridges}, ${windows}+bridge-sun, hypotheses:air-between-storeys, ${windows}+bridge-sun+air-between-storeys.`)
+    expect(() => withBbioProfile(study, 'windows')).toThrow('these words with a + between them: windows-all-year, bridge-sun, air-between-storeys.')
     const saved = bioclimaticDeclaration(study)
     saved.bbio.comparisonProfile = 'windows'
     expect(() => compileBioclimatic(saved, study.climate)).toThrow(/bbio\.comparisonProfile/)
