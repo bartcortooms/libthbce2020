@@ -98,7 +98,7 @@ export function early(results: Pick<RawIndicators, 'bbio' | 'dh'>): Omit<EarlyRe
 
 /** Internal period values are Wh. A missing carrier means no such equipment ran. */
 export function energyTotals(period: ThCPeriodEnergy): EnergyTotals {
-  const { electricity, photovoltaic, wood, networkHeat } = period
+  const { electricity, photovoltaic, networkHeat } = period, wood = period.wood ?? period.sharedWood
   const gas = [period.gas, period.standaloneGas, period.sharedGas, period.boilerBackupGas].filter(item => item !== undefined)
   if (gas.length > 1) throw new Error('An installation cannot report the same gas carrier twice.')
   const gasImported = gas.reduce((value, item) => value + item.totalImported, 0)

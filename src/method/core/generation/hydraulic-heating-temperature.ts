@@ -3,7 +3,9 @@ import { type Celsius, type WattHours, celsius } from '../../utils/units.js';
 
 export type HydraulicHeatingGenerationControl =
   | { readonly kind: 'CONSTANT'; readonly constantWaterC: Celsius;
-      readonly distributionMaximumC: Celsius; readonly generatorMaximumC: Celsius }
+      readonly distributionMaximumC: Celsius; readonly generatorMaximumC: Celsius;
+      /** AMB-287: the declaration knows that the networks ask for warmer water, against Eq. 983. Eq. 1010 then still gives the constant temperature. */
+      readonly belowNetworks?: true }
   | { readonly kind: 'NETWORK_FOLLOWING'; readonly distributionMaximumC: Celsius;
       readonly generatorMaximumC: Celsius };
 
@@ -37,7 +39,7 @@ export function selectHydraulicHeatingTemperature(input: HydraulicHeatingTempera
   let source: 'CONSTANT' | 'RELAUNCH_MAXIMUM' | 'CARRY_PREDECESSOR' | 'NETWORK_MEAN';
   if (control?.kind === 'CONSTANT') {
     if (!Number.isFinite(control.constantWaterC) || control.generatorMaximumC < control.constantWaterC ||
-        control.distributionMaximumC > control.constantWaterC) {
+        (control.distributionMaximumC > control.constantWaterC && control.belowNetworks !== true)) {
       throw new Error('Eq983 constant generation requires generator maximum ≥ constant ≥ distribution maximum.');
     }
     selected = control.constantWaterC; source = 'CONSTANT';

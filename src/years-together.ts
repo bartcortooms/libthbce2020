@@ -68,7 +68,7 @@ class Meeting<Result> {
   }
 }
 
-export interface BesideOthers extends Pick<OtherZone, 'season' | 'panels'> { readonly plant?: ZoneOnPlant }
+export interface BesideOthers extends Pick<OtherZone, 'season' | 'panels'>, Pick<GroupOfZone, 'airMachines'> { readonly plant?: ZoneOnPlant }
 
 /** One year of all studies side by side. */
 export async function yearsTogether(studies: readonly Study[], asked: Omit<SimulationOptions, 'onProgress'>, { group, beside, progressOf, ...all }: Together & {
@@ -77,7 +77,8 @@ export async function yearsTogether(studies: readonly Study[], asked: Omit<Simul
   return Promise.all(studies.map(async (study, i) => {
     try {
       const onProgress = progressOf(i)
-      return await simulateBeside(study, onProgress === undefined ? asked : { ...asked, onProgress }, { ...beside(i), group: { ...group, dh: dh.join(i), thc: thc.join(i) } })
+      const { airMachines, ...others } = beside(i)
+      return await simulateBeside(study, onProgress === undefined ? asked : { ...asked, onProgress }, { ...others, group: { ...group, ...(airMachines && { airMachines }), dh: dh.join(i), thc: thc.join(i) } })
     } finally { dh.left(i); thc.left(i) }
   }))
 }

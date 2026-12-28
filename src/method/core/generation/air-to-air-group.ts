@@ -42,8 +42,8 @@ export function prepareAirToAirGroup(product: AirToAirReversibleGenerator): Prep
 type ModeHour = AirToAirReversibleHourResult['heating'];
 type Energy = { [key in keyof ModeHour]: ModeHour[key] extends WattHours ? key : never }[keyof ModeHour];
 
-/** One mode of all machines. Energies and powers are sums, and ratios are those of the sums. */
-function together(modes: readonly ModeHour[], counts: readonly number[]): ModeHour {
+/** One mode of all machines, or of several generations (AMB-271). Energies and powers are sums, and ratios are those of the sums. */
+export function addModes(modes: readonly ModeHour[], counts: readonly number[]): ModeHour {
   const [first] = modes, energy = (key: Energy) => wattHours(modes.reduce((sum, mode) => sum + mode[key], 0));
   const power = (key: 'fullLoadAbsorbedPower' | 'fullLoadSuppliedPower' | 'availablePower'): Watts =>
     watts(modes.reduce((sum, mode, index) => sum + mode[key] * counts[index], 0));
@@ -68,7 +68,7 @@ export function calculateAirToAirGroupHour(group: PreparedAirToAirGroup, request
     coolingRequestIncludingCarry: wattHours(request.coolingRequestIncludingCarry * shares.cooling) }));
   if (hours.length === 1) return hours[0];
   const counts = machines.map(({ machine }) => machine.identicalMachines);
-  const heating = together(hours.map(hour => hour.heating), counts), cooling = together(hours.map(hour => hour.cooling), counts);
+  const heating = addModes(hours.map(hour => hour.heating), counts), cooling = addModes(hours.map(hour => hour.cooling), counts);
   return Object.freeze({ ...hours[0], generatorId, coolingCalled: hours.some(hour => hour.coolingCalled),
     activeMode: hours.find(hour => hour.activeMode !== null)?.activeMode ?? null,
     idleBookedMode: hours.every(hour => hour.activeMode === null) ? hours.find(hour => hour.idleBookedMode !== null)?.idleBookedMode ?? null : null,

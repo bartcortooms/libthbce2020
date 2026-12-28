@@ -64,14 +64,20 @@ export class NaturalGasCondensingBoilerInputError extends Error {
   }
 }
 function fail(path: string, message: string): never { throw new NaturalGasCondensingBoilerInputError(path, message); }
-export type BoilerTechnology = 'CONDENSING' | 'NON_CONDENSING';
+/** The kinds of Tables 115, 120 and 122. The first two burn gas. */
+export type BoilerTechnology = 'CONDENSING' | 'NON_CONDENSING' | 'WOOD';
 /** ✅ Table 120 (p. 703): the water at which each efficiency holds, and the points lost for each kelvin of warmer water. */
 const EFFICIENCY_AT = {
   CONDENSING: { nominal: { waterC: 70, lostPerK: .2 }, intermediate: { waterC: 33, lostPerK: .2 } },
-  NON_CONDENSING: { nominal: { waterC: 70, lostPerK: .04 }, intermediate: { waterC: 40, lostPerK: .05 } }
+  NON_CONDENSING: { nominal: { waterC: 70, lostPerK: .04 }, intermediate: { waterC: 40, lostPerK: .05 } },
+  WOOD: { nominal: { waterC: 70, lostPerK: 0 }, intermediate: { waterC: 70, lostPerK: 0 } }
 } as const;
 /** ✅ AMB-190. §8.19.3.1.2 (p. 699) and Eq. 1083: the coolest water of a boiler that works. */
-export const LOWEST_BOILER_WATER_C: Readonly<Record<BoilerTechnology, number>> = { CONDENSING: 30, NON_CONDENSING: 40 };
+export const LOWEST_BOILER_WATER_C: Readonly<Record<BoilerTechnology, number>> = { CONDENSING: 30, NON_CONDENSING: 40, WOOD: 70 };
+/** ✅ Table 116 (p. 699): the higher over the lower heating value of what the boiler burns. */
+export const HIGHER_OVER_LOWER: Readonly<Record<BoilerTechnology, number>> = { CONDENSING: 1.11, NON_CONDENSING: 1.11, WOOD: 1.08 };
+/** ✅ Table 122 (p. 708): the part of its losses that a boiler that works gives to the air around it. */
+export const WALL_LOSSES_AT_WORK: Readonly<Record<BoilerTechnology, number>> = { CONDENSING: .3, NON_CONDENSING: .3, WOOD: .25 };
 /**
  * Annexe III Eqs. 1078 and 1079: an efficiency at the temperature of the water, for the losses and for the power.
  * @source 🔧 AMB-100. At most 100 % of the higher heating value: a boiler gives no more heat than its gas holds.

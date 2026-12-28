@@ -2,7 +2,8 @@
  * AMB-116 and AMB-117. Where a separate hot water tank stands, the temperature of the air around it, and the pipe between it
  * and the heated rooms. Used by the electric tank and by the heat pump water heater, in Th-C and in Th-D.
  */
-import { celsius, celsiusToKelvin, kelvin, kelvinToCelsius, wattHours, type Celsius, type Kelvin, type Length, type WattHours } from '../../utils/units.js';
+import { celsius, celsiusToKelvin, kelvin, kelvinToCelsius, type Celsius, type Kelvin, type Length, type WattHours } from '../../utils/units.js';
+import { withPipeOutside } from './hot-water-pipe-outside.js';
 import type { DhDomesticHotWaterHourResult, DhStorageSecondaryDistributionDeclaration } from './dh-domestic-hot-water.js';
 
 /** In an unheated space, with the reduction factor b of that space (`b_therm`, Annexe III Table 110, p. 656). */
@@ -78,10 +79,6 @@ export function isAtPlace(position: unknown, location: TankPlace): boolean {
 export const tankAmbientConvention = <T extends string>(location: TankPlace, indoors: T) =>
   location === 'HEATED_VOLUME' ? indoors : 'AMB-116:OUTSIDE_HEATED_VOLUME_MIX' as const;
 
-/** Annexe III Table 279 (p. 1072): cold plugs in an hour with a draw, in a house. */
-const COLD_PLUGS = 3;
-const WATER_WH_PER_LITRE_K = 1.163;
-
 /** Prepare the surroundings of one tank. The indoor temperature is that of a generation for hot water only (p. 670). */
 export function prepareTankPlace(location: TankPlace, secondary: TankSecondaryDeclaration, indoorC: number) {
   const { outsidePipe } = secondary, issue = tankPlaceIssue(location, outsidePipe);
@@ -106,12 +103,7 @@ export function prepareTankPlace(location: TankPlace, secondary: TankSecondaryDe
     /** Add the loss outside the heated volume (Eqs. 1730, 1731, 1733 and 1734, pp. 1071 and 1073). None of it warms the rooms. */
     withOutsidePipe(hour: DhDomesticHotWaterHourResult, meanAirTemperature: Kelvin, outdoorAirC: Celsius | undefined): TankSecondaryHour {
       if (position.kind === 'HEATED_VOLUME' || outsidePipe === 'NONE') return hour;
-      const litres = outsidePipe.length * Math.PI * secondary.pipeInternalDiameter ** 2 / 4 * 1000;
-      const around = mixed(position.bufferThermalCoefficient, outdoorAirC, kelvinToCelsius(kelvin(meanAirTemperature)));
-      const loss = WATER_WH_PER_LITRE_K * litres * Math.max(0, secondary.distributionTemperature - around) * COLD_PLUGS *
-        hour.successiveDrawFactor * secondary.identicalNetworks;
-      if (!Number.isFinite(loss)) throw new Error('The loss of the hot water pipe outside the heated volume must be finite.');
-      return { ...hour, pipeLoss: wattHours(hour.pipeLoss + loss), unrecoveredLoss: wattHours(hour.unrecoveredLoss + loss), outsidePipeLoss: wattHours(loss) };
+      return withPipeOutside(hour, secondary, outsidePipe.length, mixed(position.bufferThermalCoefficient, outdoorAirC, kelvinToCelsius(kelvin(meanAirTemperature))));
     }
   });
 }

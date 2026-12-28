@@ -17,11 +17,14 @@ import type { OpeningStackHeightInput } from './method/core/ventilation/opening-
 import { climateZoneFor, type BioclimaticDeclaration } from './house.js'
 import { residentialEdition, uses2026Envelope } from './method/core/regulatory/residential-edition.js'
 import { Ledger, Notes, verdict, type RseeCoverage, type RseeNote, type RseeUnrecognised, type RseeVerdict } from './rsee-account.js'
-import { withZonesJoined } from './rsee-joined-zones.js'
+import { ceilingsOf, worksOf, type RseeCeilings } from './rsee-ceilings.js'
+import { crossedInWinter, withZonesJoined } from './rsee-joined-zones.js'
 import { Sunspace } from './rsee-sunspace.js'
 import { child as outputChild, childrenOf as outputChildren, parseXml, sliceElement, textOf as outputText, type XmlNode } from './rsee-xml.js'
 
 export type { RseeCoverage, RseeDifference, RseeDirection, RseeEffect, RseeNeed, RseeNote, RseeUnrecognised, RseeVerdict } from './rsee-account.js'
+
+export type { RseeCeilings, RseeMissingFact } from './rsee-ceilings.js'
 
 export type RseeRefusal = 'NOT_A_STUDY' | 'UNSUPPORTED_VERSION' | 'CHOOSE_A_BUILDING' | 'NOT_A_HOUSE' | 'SEVERAL_ZONES' |
   'UNSUPPORTED_ELEMENT' | 'INVALID_FILE'
@@ -116,6 +119,8 @@ export interface RseeImportReport {
   /** What a comparison with the file's own results can mean, derived from the lists above. */
   readonly verdict: RseeVerdict
   readonly fileResults?: RseeFileResults
+  /** The maxima of the building by our own calculation, with the facts they follow from. Absent from the report of one zone or group. */
+  readonly ceilings?: RseeCeilings
 }
 
 export interface RseeImport {
@@ -242,6 +247,9 @@ interface Source {
   readonly version: string
   /** The buildings of which two zones are read as one (AMB-235). */
   readonly joined: ReadonlySet<XmlNode>
+  /** The same buildings before that, and the kind of works of each. */
+  readonly written: readonly XmlNode[]
+  readonly works: readonly string[]
   readonly results?: Output
 }
 
@@ -273,6 +281,7 @@ export function readStudy(xml: string, ledger: Ledger): Source {
   } catch (error) {
     refuse('INVALID_FILE', error instanceof Error ? error.message : String(error))
   }
+  const written = outputChildren(outputChild(input, 'Batiment_Collection'), 'Batiment')
   const { input: read, joined } = withZonesJoined(input)
   input = read
   const version = ledger.text(input, 'Version') ?? ''
@@ -287,7 +296,7 @@ export function readStudy(xml: string, ledger: Ledger): Source {
   if (xml.includes('<Sortie_Projet')) {
     try { results = outputOf(xml) } catch { results = undefined }
   }
-  return { input, simulation, buildings, version, joined, ...(results ? { results } : {}) }
+  return { input, simulation, buildings, version, joined, written, works: worksOf(xml), ...(results ? { results } : {}) }
 }
 
 function department(ledger: Ledger, simulation: XmlNode): string {
@@ -595,11 +604,12 @@ function importBuilding(source: Source, ledger: Ledger, summary: RseeBuilding, o
   } as unknown as BioclimaticDeclaration
 
   const fileResults = resultsOf(source.results, textOf(node, 'Index'), position, source.joined.has(node))
+  const ceilings = ceilingsOf({ building: source.written[position]!, position, works: source.works, date: textOf(source.simulation, 'Date_depot_PC'), climateZone, altitude, flats }, count)
   // Everything of this building's thermal input which the import above did not ask for.
   const { unrecognised, coverage } = ledger.audit(source.input, new Set(source.buildings.filter(item => item !== node)), { approximated, dropped }, flats)
   const lists = { mapped: mapped.list(), approximated: approximated.list(), dropped: dropped.list(), defaults: defaults.list(), unrecognised }
   return { declaration, report: { engineVersion: source.version, building: { position, of: count, dwellings, usage: flats ? 2 : 1 }, ...lists, coverage,
-    verdict: verdict(lists, { climateZone, altitudeM: altitude }), ...(fileResults ? { fileResults } : {}) } }
+    verdict: verdict(lists, { climateZone, altitudeM: altitude }), ...(fileResults ? { fileResults } : {}), ceilings } }
 }
 
 /** The unheated space that a surface faces, with its fixed factor b. A sunlit one has the factors of each hour instead, so what faces it keeps its whole loss, a b of 1 (Annexe III Eq. 106). */
@@ -771,10 +781,12 @@ function sharedAirOf(groups: readonly ImportedGroup[], zoneId: string, floorAbov
 
 /** Whether air can cross the homes of a zone in winter. Tableau 22 fixes a single-family house as through-ventilated, and leaves flats to the project. */
 function crossingOf(zone: XmlNode, groups: readonly ImportedGroup[], { ledger, approximated, flats }: ZoneContext) {
-  const crossing = choiceOf(ledger, zone, 'Is_Traversant', [0, 1], flats ? 'Zone' : undefined)
-  if (flats && crossing === undefined) refuse('INVALID_FILE', 'Zone/Is_Traversant is not 0 or 1. Flats need it (Annexe III Tableau 22).')
+  const written = choiceOf(ledger, zone, 'Is_Traversant', [0, 1], flats ? 'Zone' : undefined)
+  if (flats && written === undefined) refuse('INVALID_FILE', 'Zone/Is_Traversant is not 0 or 1. Flats need it (Annexe III Tableau 22).')
   // §5.6.3.1.3: air crosses a zone of flats in winter when it can cross them in summer and there is a gap under their inner doors.
-  if (crossing === 1 && groups.some(({ airing }) => airing === false)) refuse('INVALID_FILE', 'Zone/Is_Traversant is 1 and Groupe/Delta_trav_surv is 0. Air cannot cross these flats in winter and not in summer (Annexe III §5.6.3.1.3, p. 143).')
+  const { crossing, contradicted } = flats ? crossedInWinter(written, groups.map(({ airing }) => airing)) : { crossing: written, contradicted: false }
+  if (contradicted) approximated.add('WINTER_CROSSING_CONTRADICTED', 'The file says that air crosses these flats in winter (Zone/Is_Traversant 1) and not in summer (Groupe/Delta_trav_surv 0). Annexe III §5.6.3.1.3 (p. 143) allows the first only with the second, and otherwise takes 0. So air does not cross them in either season (AMB-285).')
+  if (crossing === 1 && groups.some(({ airing }) => airing === false)) refuse('INVALID_FILE', 'Zone/Is_Traversant is 1, and Groupe/Delta_trav_surv is 0 for some groups of the zone and 1 for others. Air can cross a zone of flats in winter only when it can cross all its flats in summer (Annexe III §5.6.3.1.3, p. 143).')
   if (!flats && crossing === 0) {
     approximated.add('WINTER_TRAVERSANCE', 'The file declares the zone as not through-ventilated in winter. The method fixes a single-family house as through-ventilated (Annexe III Tableau 22), which is what the declaration carries.')
   }

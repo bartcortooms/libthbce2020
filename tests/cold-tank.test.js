@@ -13,22 +13,27 @@ const yearOf = async xml => {
   const { declaration, blockers } = importRseeEnergy(xml)
   expect(blockers).toEqual([])
   expect(component(declaration, 'hot-water').system.backup).toBeDefined()
-  const { dh, cep, hours } = await run(declaration)
+  const { dh, cep, hours, diagnostics } = await run(declaration)
   expect([dh.status, cep.status]).toEqual(['computed', 'computed'])
-  return { tanks: [dh.detail.installedThermodynamicWaterHeater, cep.detail.pairedThermodynamicWaterHeater.thc], cold: longestCold(hours.energy) }
+  return { messages: diagnostics.messages.filter(({ message }) => message.includes('AMB-290')), tanks: [dh.detail.installedThermodynamicWaterHeater, cep.detail.pairedThermodynamicWaterHeater.thc], cold: longestCold(hours.energy) }
 }
 
 describe('a tank that is too weak', () => {
   it('is calculated to the end of the year, with the message in the result', async () => {
     const weak = { ...outdoor, machine: { ...outdoor.machine, Pabs: matrix(5, 2, 0.04) } }
-    const { tanks, cold } = await yearOf(replaced(study(1, { water: weak }), '<Pmax>1.6<', '<Pmax>0.05<'))
+    const { tanks, cold, messages } = await yearOf(replaced(study(1, { water: weak }), '<Pmax>1.6<', '<Pmax>0.05<'))
     expect(cold).toBeGreaterThan(168)
     for (const tank of tanks) expect(tank.setpointAlert).toBe(true)
+    // Once in Th-D and once in Th-C, and not in every hour.
+    expect(messages.map(({ level }) => level)).toEqual(['warn', 'warn'])
+    expect(new Set(messages.map(({ scope }) => scope)).size).toBe(2)
+    for (const { count } of messages) expect(count).toBeLessThan(52)
   }, 60000)
 
   it('has no message when the tank gets warm in time', async () => {
-    const { tanks, cold } = await yearOf(study())
+    const { tanks, cold, messages } = await yearOf(study())
     expect(cold).toBeLessThanOrEqual(168)
     for (const tank of tanks) expect(tank).not.toHaveProperty('setpointAlert')
+    expect(messages).toEqual([])
   }, 60000)
 })

@@ -31,6 +31,7 @@ With this invented climate, the 76 m² house starts at 109.66 points. Moving fro
 - Choose daily inertia. On two levels declare `levelBasis: 'WORST_LEVEL'` and supply the inertia for that level. Declare the cooling status of the zone in `isCooled`. This remains metadata for the conventional calculation.
 - Supply wall, roof, bridge and window properties. For a drawing, use the actual faces and construction catalogues. The heated gable and an unheated attic have different [heat-loss boundaries](pitched.md).
 - Give slab materials, including numerical soil conductivity, resistance excluding surface films and the full wall thickness. State `envelope.slab.physicalElection` with its source. The ordinary `ORDINARY_NON_INTEGRATED_UNHEATED_CONTINUOUS_SLAB` uses downward surface films. `INTEGRATED_HEATING_CONTINUOUS_SLAB` uses upward films for heating integrated in the slab (Th-Bat §4.3.1.1.3.1, Table 62 and note). A floor circuit changes the construction even before choosing a generator.
+- Over a ventilated crawl space, give `envelope.crawlSpace` in place of the slab, with a numerical soil conductivity. It has the [fields of an equipped house](houses.md#a-house-over-a-crawl-space) and needs no `physicalElection`. A drawing takes a slab only.
 - Provide the initial mass temperature in °C, the humidity ratio in kg/kg and their source in `bbioInitial`. The air starts at its conventional setpoint. Provide every wet-room count including zeros, and their source in `wetRooms`.
 
 ### A hand calculation for the airflow

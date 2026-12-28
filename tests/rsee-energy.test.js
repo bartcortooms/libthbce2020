@@ -60,6 +60,9 @@ describe('reading the installation of a study file', () => {
 
   it('gives no study when the file holds something which is not carried', () => {
     expect(blockedBy('<Date_depot_PC>2025-02-01<', '<Date_depot_PC><')).toEqual(['PERMIT_DATE'])
+    // RE2020 starts for homes on 1 January 2022.
+    expect(blockedBy('<Date_depot_PC>2025-02-01<', '<Date_depot_PC>2021-12-31<')).toEqual(['PERMIT_DATE'])
+    expect(changed('<Date_depot_PC>2025-02-01<', '<Date_depot_PC>2022-01-01<').declaration.cep.edition).toBe('BEFORE_RETEX_2024')
     expect(blockedBy('<detection_presence>0<', '<detection_presence>1<')).toEqual(['HEATING_EMITTERS'])
     expect(blockedBy('<Rat_s_ch>0.1<', '<Rat_s_ch>0.2<')).toEqual(['HEATING_EMITTERS'])
     expect(blockedBy('<Lvc_Prim>0<', '<Lvc_Prim>5<')).toEqual(['HEATING_SYSTEM'])

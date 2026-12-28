@@ -4,7 +4,7 @@ import { UsageType, type Building } from './method/core/building/types.js'
 import { RegulatoryReferenceSurfaceError } from './method/core/building/regulatory-reference-surface.js'
 import { isRecord } from './method/authoring/compact-input.js'
 import { NoiseZone } from './method/core/regulatory/types.js'
-import { isPermitDate, residentialEdition } from './method/core/regulatory/residential-edition.js'
+import { residentialEdition } from './method/core/regulatory/residential-edition.js'
 import { BbioMaxCalculator, ResidentialBbioPartInputError, type ResidentialBbioPartInput,
   type ResidentialBbioCeilingHeight } from './method/core/regulatory/calculators/bbio-max-calculator.js'
 import { squareMeters, meters } from './method/utils/units.js'
@@ -26,12 +26,8 @@ export function prepareBbioLimit(building: Building, filing: BbioFiling) {
   if (!isRecord(filing)) invalid('bbioFiling', 'Declare this filing as a record.')
   requireKeys(filing, ['permitDepositDate', 'applicability', 'noiseBasis', 'finishedAtticFloorAreaBelow1p8', 'ceilingHeight'], 'bbioFiling')
   const { permitDepositDate, applicability, noiseBasis, finishedAtticFloorAreaBelow1p8: attic, ceilingHeight } = filing
-  if (!isPermitDate(permitDepositDate) || permitDepositDate < '2022-01-01') {
-    invalid('bbioFiling.permitDepositDate', 'Use a real filing date on or after 2022-01-01 in YYYY-MM-DD format.')
-  }
-  // The Bbio surface table covers all of 2022–2024. The all-indicator route starts later.
-  const edition = permitDepositDate < '2024-01-01' ? 'BEFORE_RETEX_2024' : residentialEdition(permitDepositDate)
-  if (edition === undefined) invalid('bbioFiling.permitDepositDate', 'Unsupported residential edition.')
+  const edition = residentialEdition(permitDepositDate)
+  if (edition === undefined) invalid('bbioFiling.permitDepositDate', 'Use a real filing date on or after 2022-01-01 in YYYY-MM-DD format.')
   if (applicability !== 'ORDINARY_NEW_METROPOLITAN_RESIDENTIAL_FULL_R172_4') {
     invalid('bbioFiling.applicability', 'Explicitly establish the ordinary metropolitan residential scope for this ceiling.')
   }

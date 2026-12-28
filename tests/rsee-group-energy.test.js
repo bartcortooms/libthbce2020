@@ -133,8 +133,8 @@ describe('what stands in the way of Cep', () => {
     const panelled = importRseeGroups(withPanels(together(tied(2), tied(1)))).zones[0]
     expect(panelled.energy.map(({ blockers }) => codes(blockers))).toEqual([['ELECTRICITY_PRODUCTION'], ['ELECTRICITY_PRODUCTION']])
     expect(panelled.groups.every(({ declaration }) => declaration !== undefined)).toBe(true)
-    // One tank for the water of both groups, without a common heating.
-    for (const found of blockersOf(together(tied(2), tied(2), { tanks: 4 }))) expect(found).toContain('ZONES_SHARE_PLANT')
+    // Tanks for the water of both groups that are not one for each flat, without a common heating.
+    for (const tanks of [1, 3, 5]) for (const found of blockersOf(together(tied(2), tied(2), { tanks }))) expect(found).toContain('ZONES_SHARE_PLANT')
     expect(blockersOf(joined(tied(2), tied(1, { crossed: false })))).toEqual([['GROUPS_IN_TWO_ZONES'], ['GROUPS_IN_TWO_ZONES']])
     for (const found of blockersOf(onOneBoiler(sharedGas(2), sharedGas(3, { crossed: false })))) expect(found).toContain('GROUPS_IN_TWO_ZONES')
   })

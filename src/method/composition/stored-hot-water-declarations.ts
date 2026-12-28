@@ -61,6 +61,7 @@ function ownUnitIssue(value: unknown, systemId: unknown): { field: string; messa
   if (value === null || typeof value !== 'object' || Array.isArray(value)) return { field: '.ownUnit', message: 'Describe the unit with its air, ducts and fan, or leave this out.' };
   const unit = value as Record<string, unknown>, positive = (key: string) => typeof unit[key] === 'number' && Number.isFinite(unit[key]) && (unit[key] as number) >= 0;
   if (typeof unit.unitId !== 'string' || !unit.unitId.trim()) return { field: '.ownUnit.unitId', message: 'Give the unit a name.' };
+  if (unit.ofOtherHomes !== undefined && unit.ofOtherHomes !== true) return { field: '.ownUnit.ofOtherHomes', message: 'Give true for a unit that draws from other homes of the building, or leave this out.' };
   const wrong = ['roomsM3PerHour', 'fanM3PerHour', 'outsideDuctAreaM2', 'fanW'].find(key => !positive(key));
   if (wrong !== undefined) return { field: `.ownUnit.${wrong}`, message: 'Give the value of this unit divided by the number of all homes.' };
   return Number(unit.roomsM3PerHour) > 0 && Number(unit.fanM3PerHour) >= Number(unit.roomsM3PerHour) ? undefined
@@ -172,11 +173,11 @@ export function assessThermodynamicWaterHeaterDeclaration(system: unknown, prefi
   if (generator.ecs === undefined) {
     return reason('MISSING_INPUT', ['.generator.ecs'], 'Supply the ECS performance declaration with its status.');
   }
-  if (!['CERTIFIED', 'JUSTIFIED', 'SOURCE_DEFAULT'].includes(String(generator.idleRatio?.status))) {
+  if (!['CERTIFIED', 'JUSTIFIED', 'SOURCE_DEFAULT', 'THAT_OF_THE_ROOM_MACHINE'].includes(String(generator.idleRatio?.status))) {
     return reason('MISSING_INPUT', ['.generator.idleRatio'], 'Declare Taux with CERTIFIED, JUSTIFIED or elected SOURCE_DEFAULT status.');
   }
   const performance = (generator.ecs as { performance?: { kind?: unknown; status?: unknown } } | null)?.performance;
-  if (performance?.kind === 'MEASURED_PIVOT' && generator.alsoHeats === undefined && (performance.status === 'CERTIFIED' || performance.status === 'JUSTIFIED')) {
+  if (performance?.kind === 'MEASURED_PIVOT' && generator.idleRatio?.status !== 'THAT_OF_THE_ROOM_MACHINE' && (performance.status === 'CERTIFIED' || performance.status === 'JUSTIFIED')) {
     // REQ-081 / §9.22.3.5.1–2 (Eqs2250/2251): an IdCET unit's Taux follows I_aux; only its two pairs are admitted.
     const issue = idcetIdleRatioIssue(generator.idleRatio as { status: string; ratio?: unknown }, performance.status);
     if (issue) return reason('INVALID_DECLARATION', [`.generator.idleRatio.${issue.field}`], issue.message);

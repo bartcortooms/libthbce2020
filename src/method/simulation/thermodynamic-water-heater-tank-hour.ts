@@ -5,7 +5,7 @@
  * Same draw → secondary → thermostat → generator → finish sequence as the REQ-073
  * direct-Joule tank, with the §8.23 ECS-only generator in place of the Joule element.
  */
-import type { SameMachineAsHeater } from '../core/generation/air-heating-and-hot-water.js';
+import { recordDiagnostic } from '../validation/invariants/invariant-violation-log.js';
 import { prepareIntegratedTankJouleBackup, type IntegratedTankJouleBackup } from '../core/thermal-model/indirect-tank-joule-backup.js';
 import { prepareDhMiEcsDemand, type DhMiEcsDemandEmitter, type DhEcsColdWaterHour } from '../core/thermal-model/dh-ecs-demand.js';
 import { calculateDhStorageSecondaryDistributionHour, type DhRecoveredWaterHeat,
@@ -16,6 +16,7 @@ import { prepareThermodynamicWaterHeaterStorage, type ThermodynamicWaterHeaterSt
   type IndirectHpStorageCheckpoint } from '../core/thermal-model/dh-indirect-hp-storage.js';
 import { prepareThermodynamicWaterHeaterGenerator, calculateThermodynamicWaterHeaterHour,
   type ThermodynamicWaterHeaterGenerator } from '../core/generation/ecs-only-air-heat-pump.js';
+import type { RoomMachineHour } from '../core/generation/one-machine-for-rooms-and-water.js';
 import { type ExtractedAirHour } from '../core/ventilation/extracted-air.js';
 import { type Celsius, type Kelvin, type WattsPerKelvin, celsius, celsiusToKelvin, watts, wattHours,
   wattsPerKelvin } from '../utils/units.js';
@@ -87,9 +88,12 @@ export interface ThermodynamicWaterHeaterHourInput {
   readonly outdoorAirC: Celsius;
   /** AMB-171: the air behind the fan of the extraction, for a machine that takes that air. */
   readonly extractedAir?: ExtractedAirHour;
-  /** AMB-291: for a machine that also heats the rooms. */
-  readonly sameMachine?: SameMachineAsHeater;
+  /** AMB-300: the machine of the rooms, when it heats this tank too. */
+  readonly roomMachine?: RoomMachineHour;
 }
+
+/** ✅ §9.14.3.2.4 and Eq. 1959, p. 1162: the message of the method, which the results carry (AMB-290). It comes once for each such period. */
+const COLD_FOR_A_WEEK = 'The tank of a heat pump water heater stayed below 55 °C for more than 168 hours in a row. The method gives an error message then: the tank can be too small for the homes, or its heaters may not run at the right hours (Annexe III Eq. 1959, AMB-290).';
 
 /** ✅ Eq1948 ECS-only setpoint. */
 export const THERMODYNAMIC_WATER_HEATER_SETPOINT_C = 55;
@@ -226,10 +230,10 @@ export function prepareThermodynamicWaterHeaterHour(
       generationId: generator.generationId, groupId: generator.groupId, service: 'ECS',
       storageAssemblyId: system.assemblyId, endHour: input.endHour, outdoorAirC: input.outdoorAirC,
       ...(input.extractedAir === undefined ? {} : { extractedAir: input.extractedAir }),
-      ...(input.sameMachine === undefined ? {} : { sameMachine: input.sameMachine }),
       exchangerViewC: plan.exchangerViewC, requestedEnergy: plan.currentControllerChargeRequest, called,
-      condenserTransferCoefficient: condenser.transferCoefficient });
+      condenserTransferCoefficient: condenser.transferCoefficient, ...(input.roomMachine === undefined ? {} : { roomMachine: input.roomMachine }) });
     const tankHour = tank.finishHour(plan, machine.suppliedEnergy, machine.remainingEnergy);
+    if (tankHour.belowSetpointHours === 169) recordDiagnostic('warn', COLD_FOR_A_WEEK);
     const recoveredForNextHour: DhRecoveredWaterHeat = Object.freeze({
       convective: watts(finite(tankHour.recoveredForNextHour.convective + secondaryHour.recoveredForNextHour.convective, 'convective recovery')),
       radiative: watts(finite(tankHour.recoveredForNextHour.radiative + secondaryHour.recoveredForNextHour.radiative, 'radiative recovery')) });

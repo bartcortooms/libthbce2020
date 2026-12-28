@@ -2,6 +2,7 @@
  * Compile the envelope once. Equipment and each mode have independent admission
  * stages so a refusal in one year cannot turn into a zero in another.
  */
+import { woodBoilerStatements } from '../core/generation/wood-boiler.js';
 import type { SimulationConfig } from '../simulation/types.js';
 import { takesAirOfUnit, unsupportedComparisonSurface } from '../simulation/dh-comparison.js';
 import type { ComfortRecording } from '../simulation/annual-dh.js';
@@ -562,6 +563,8 @@ export interface GroupOfZone {
   readonly flats?: FlatsOfZone;
   readonly dh: YearTogether<DhYearResult>;
   readonly thc: YearTogether<ThCYearResult>;
+  /** Its indoor units share a generation with those of another group (AMB-271): the homes of this one. */
+  readonly airMachines?: { readonly homes: number };
 }
 
 export interface Observations {
@@ -585,6 +588,8 @@ export async function evaluateComposedResidential(request: ResidentialComposedEv
   const planarInputIssue = needsCep ? assessResidentialPlanarBridgeInputs(request) : undefined;
   const needsCepDependencies = needsCep && planarInputIssue === undefined;
   const result = residentialEvaluationDraft(request, engine);
+  // Only in the report: the results do not read it.
+  result.assumptions.push(...woodBoilerStatements(request.installation?.components ?? []));
   // The ceilings need no year: each result can be judged as soon as it is there.
   await evaluateResidentialLimits(request, result.limits, () => {
     const building = getBuilding();
@@ -634,7 +639,7 @@ export async function evaluateComposedResidential(request: ResidentialComposedEv
       'Th-C ECS requires genuine hourly Teau provenance, not a Bbio weather cast.');
     const input = { ...globalThis.structuredClone(thc), building, weather: year } as ResidentialThCAnnualInput, { groupOfZone } = observations;
     const value = groupOfZone === undefined ? diagnostics.run(() => simulateResidentialThC(input, observations.thc))
-      : await groupOfZone.thc({ year: residentialThCYear(input, { retainHourly: false, ...observations.thc, adultsOfZonePerM2: groupOfZone.adultsPerM2, flatsOfZone: groupOfZone.flats }) as GroupYear<ThCYearResult>,
+      : await groupOfZone.thc({ year: residentialThCYear(input, { retainHourly: false, ...observations.thc, adultsOfZonePerM2: groupOfZone.adultsPerM2, flatsOfZone: groupOfZone.flats, ...(groupOfZone.airMachines && { airMachines: groupOfZone.airMachines }) }) as GroupYear<ThCYearResult>,
         endAir: ({ finalCheckpoint }) => finalCheckpoint.state.thermal.air, within: body => diagnostics.run(body) });
     return { ...value, executedEquipment: globalThis.structuredClone(equipment),
       ...(input.comparisonProfile === undefined ? {} : { comparison: energyComparisonBasis(input.comparisonProfile) }) };

@@ -104,7 +104,7 @@ The example has two attached houses. The first extracts 180 m³/h and the second
 - **A study of a group is not a building of its own.** Take the Bbio from a study of the whole envelope with all its groups.
 - What the zone has once must be the same in each study: its id, height, permeability, setpoints, exposure to wind and permit date.
 - `hall: { groupId }` names a group that is itself the hall. `houses: [1, 3]` says how many houses each study stands for, when it is a mean house. Flats give their number in their own study.
-- Each group has its own DH and ceiling. There is no DH of the zone. The ceilings of Bbio and Cep are those of the building, so a group does not show them.
+- Each group has its own DH and ceiling. There is no DH of the zone. The ceilings of Bbio and Cep are those of the building, so a group does not show them. [`flatCeilings`](editions.md#ceilings-of-flats) gives them.
 - Sunlit spaces are not calculated here. Two zones do not exchange air: calculate the groups of one zone at a time.
 
 ## One boiler for the building
@@ -185,6 +185,32 @@ report.buildings.map(building => building.cep.value)
 ```
 
 Each building has its own Cep. In every hour each pays for the part of the heat that it asks for. The same holds for a [heat network](#on-a-heat-network) and for [one heat pump](#one-heat-pump-for-the-building). [AMB-256](choices-equipment.md) gives the equations.
+
+### On wood boilers
+
+Boilers that burn logs, pellets or wood chips can take the place of the gas boilers. The component is a `WOOD_BOILER`. It has the fields of the boiler component, and only its generator differs:
+
+```js
+component.kind = 'WOOD_BOILER'
+const { generatorId, generationId, groupId } = component.installation.generator
+component.installation.generator = {
+  kind: 'WOOD_BOILER', service: 'HEATING_AND_ECS',
+  fuel: 'PELLETS', loading: 'AUTOMATIC_FAN', // Both only decide the defaults
+  count: 2, nominalPower: 40000, intermediatePower: 12000, // W, of one boiler
+  nominalEfficiency: { status: 'CERTIFIED', valuePercentPCS: 86, source: '...' }, // On the higher heating value
+  intermediateEfficiency: { status: 'CERTIFIED', valuePercentPCS: 87, source: '...' },
+  standbyLoss: { status: 'MEASURED', value: 250, source: '...' }, // W, at rest with water 30 K above the air
+  standbyAuxiliary: { status: 'SOURCE_DEFAULT', source: '...' },
+  intermediateAuxiliary: { status: 'SOURCE_DEFAULT', source: '...' },
+  nominalAuxiliary: { status: 'SOURCE_DEFAULT', source: '...' },
+  wallLossCategory: 2, productId: 'boiler', location: 'UNHEATED',
+  generatorId, generationId, groupId, source: '...', basis: 'REFERENCE_EQUIPMENT'
+}
+```
+
+The boilers keep their water at 70 °C or more. Give the measured loss at rest where you can: the default of the text is large, and what it means is in doubt. With the default, the assumptions of the report say that Cep is probably far too high.
+
+In `scenario.equipment` and `actualEquipment` the heating is `WOOD_BOILER`, and the hot water `WOOD_BOILER_STORAGE` with a tank or `INSTANTANEOUS_WOOD_BOILER` without one. A kWh of wood counts as 1 in Cep and as 0 in Cep,nr. The hours have it in `woodWh`, and the year in `sharedWood`. [AMB-280](choices-equipment.md) gives the equations.
 
 ### On a heat network
 
@@ -267,6 +293,23 @@ Object.assign(system.storage, {
 ```
 
 Zone 1 is the bottom of the tank and zone 4 its top. This boiler warms the upper half. The hours have its gas in `gasWh`, and its heat for the tank in `storage.backupChargeWh`. The periods have `boilerBackup`, with its heat, losses and electricity, and `boilerBackupGas`. All are for one flat. [AMB-227](choices-equipment.md) names the equations, the doubts with their size, and what is refused.
+
+The boiler can also have a tank of its own behind that of the heat pump. Hot water then leaves the second tank, and water from the first takes its place:
+
+```js
+Object.assign(system.storage, {
+  kind: 'INDIRECT_SHARED_HP_ECS_TANK_WITH_SECOND_TANK', productionType: 2,
+  backup: {
+    kind: 'SECOND_TANK_WITH_BOILER', generatorId: 'boiler', zone: 1, sensorZone: 4,
+    volume: 1000, maximumTemperature: 363.15, // litres, K
+    standingLossStatus: 'CERTIFIED', standingLossCoefficient: 3, // W/K
+    chargeExchanger: { kind: 'SOURCE_CONVENTIONAL_6V', relativeHeight: 0.2 },
+    programming: 'PERMANENT', hysteresis: { status: 'SOURCE_DEFAULT_2K' }, source: 'plan', basis: 'ACTUAL_DECLARATION'
+  }
+})
+```
+
+The hours have its water in `storage.secondTankTemperaturesC`. [AMB-282](choices-equipment.md) gives the equations.
 
 ## Solar panels
 

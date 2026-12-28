@@ -2,37 +2,7 @@
 import { beforeAll, describe, expect, it } from 'vitest'
 import { importRseeEnergy } from 'libthbce2020'
 import { calculateAirToAirHeatPumpHour, prepareAirToAirHeatPump } from '../dist/method/core/generation/air-to-air-heat-pump.js'
-import { hotWaterAtFullPower, inRemainingTime, sameMachineIssue } from '../dist/method/core/generation/air-heating-and-hot-water.js'
 import { branchOf, codes, component, emitterOf, heatersOf, leaves, outdoor, replaced, run, study, table, waterOf } from './rsee-homes.js'
-
-describe('an hour', () => {
-  // 600 W at full power for hot water, 10 W at rest, and a quarter of the hour.
-  it('gives hot water the full power for its time, and the rest outside the season', () => {
-    const inSeason = hotWaterAtFullPower({ idlePowerW: 10, heatingAuthorized: true }, 0.25, 600)
-    expect(inSeason.compressor + inSeason.cycling + inSeason.auxiliary).toBeCloseTo(150, 12)
-    const outside = hotWaterAtFullPower({ idlePowerW: 10, heatingAuthorized: false }, 0.25, 600)
-    expect(outside.compressor + outside.cycling + outside.auxiliary).toBeCloseTo(150 + 7.5, 12)
-  })
-
-  it('leaves the other part to the heating', () => {
-    const hour = { suppliedPerMachine: 900, compressorPerMachine: 400, cyclingPerMachine: 8, auxiliaryPerMachine: 10 }
-    expect(inRemainingTime(hour, 0.75)).toEqual({ ...hour, compressorPerMachine: 300, cyclingPerMachine: 6 })
-    expect(inRemainingTime(hour, 1)).toBe(hour)
-  })
-})
-
-describe('the link between the two declarations', () => {
-  const idleRatio = { status: 'CERTIFIED', ratio: 0.01 }
-  const heating = { kind: 'AIR_OUTDOOR_RECYCLED_AIR_HEATING', generatorId: 'machine', identicalMachines: 1, idleRatio }, water = { generator: { alsoHeats: 'machine', idleRatio } }
-  it('needs the same machine, with one power at rest and one tank for each home', () => {
-    expect(sameMachineIssue(water, heating)).toBeUndefined()
-    expect(sameMachineIssue({ generator: { idleRatio } }, undefined)).toBeUndefined()
-    expect(sameMachineIssue(water, undefined)).toContain('alsoHeats')
-    expect(sameMachineIssue(water, { ...heating, generatorId: 'another' })).toContain('alsoHeats')
-    expect(sameMachineIssue({ generator: { alsoHeats: 'machine', idleRatio: { status: 'SOURCE_DEFAULT' } } }, heating)).toContain('power at rest')
-    expect(sameMachineIssue({ ...water, tanksPerHome: 2 }, heating)).toContain('one tank')
-  })
-})
 
 /** Heating at 7 and -7 °C outdoors, and hot water at 7 °C. */
 const both = { Sys_Thermo_ds: 5, Statut_Donnee_Ch: 1, Theta_Aval_Air_Extrait_Air_Recycle_Ch: 1, Theta_Amont_Air_Extrait_Air_Recycle_Ch: 2,
@@ -53,11 +23,11 @@ describe('a study file with one machine for the air and the water', () => {
   it('is carried as one machine', () => {
     const { declaration, blockers, mapped } = imported
     expect(blockers).toEqual([])
-    expect(codes(mapped)).toContain('AIR_AND_WATER')
+    expect(codes(mapped)).toContain('ROOM_AND_WATER_MACHINE')
     expect(codes(mapped)).not.toContain('AIR_HEATING')
     const { generator } = component(declaration, 'air-units'), { system } = component(declaration, 'hot-water')
     expect(generator).toMatchObject({ performance: { cop: [[2.4, 4]], absorbedPowerW: [[1700, 1500]] }, compressor: { kind: 'VARIABLE' }, idleRatio: { status: 'JUSTIFIED', ratio: 0.01 } })
-    expect(system.generator).toMatchObject({ alsoHeats: generator.generatorId, idleRatio: generator.idleRatio, ecs: { performance: { copPivot: 2.9, absorbedPowerPivotW: 800 } } })
+    expect(system.generator).toMatchObject({ idleRatio: { status: 'THAT_OF_THE_ROOM_MACHINE', generatorId: generator.generatorId }, ecs: { performance: { copPivot: 2.9, absorbedPowerPivotW: 800 } } })
   })
 
   it('may be written once for two homes', () => {
@@ -76,7 +46,6 @@ describe('a study file with one machine for the air and the water', () => {
     const apartOf = declaration => {
       const other = globalThis.structuredClone(declaration)
       const { generator } = component(other, 'hot-water').system
-      delete generator.alsoHeats
       generator.idleRatio = { status: 'SOURCE_DEFAULT' }
       return other
     }
@@ -104,17 +73,17 @@ describe('a study file with one machine for the air and the water', () => {
 
   it('heats the rooms at full power for the time that is left', () => {
     const { generator } = component(imported.declaration, 'air-units'), { generatorId, generationId, groupId } = generator
-    const hour = availableFraction => calculateAirToAirHeatPumpHour(prepareAirToAirHeatPump(generator), { generatorId, generationId, groupId, endHour: 1, requestedEnergyIncludingCarry: 10000,
-      outdoorAirC: 7, meanIndoorAirC: 20, heatingAuthorized: true, availableFraction })
+    const hour = hotWaterTime => calculateAirToAirHeatPumpHour(prepareAirToAirHeatPump(generator), { generatorId, generationId, groupId, endHour: 1, requestedEnergyIncludingCarry: 10000,
+      outdoorAirC: 7, meanIndoorAirC: 20, heatingAuthorized: true, hotWaterTime })
     // 1.5 kW × 4 at 7 °C. The certified COP has no margin. At rest it takes 1.1 × 0.01 × 1500 = 16.5 W (justified share, p. 808), which counts for the whole hour (AMB-167).
-    expect(hour(1)).toMatchObject({ suppliedEnergy: 6000, consumedEnergy: 1500 })
+    expect(hour(0)).toMatchObject({ suppliedEnergy: 6000, consumedEnergy: 1500 })
     expect(hour(0.5).suppliedEnergy).toBeCloseTo(3000, 9)
     expect(hour(0.5).consumedEnergy).toBeCloseTo(0.5 * (1500 - 16.5) + 16.5, 9)
   })
 
   it('needs the heating to be the machine that it names', async () => {
     const other = globalThis.structuredClone(imported.declaration)
-    component(other, 'hot-water').system.generator.alsoHeats = 'another'
+    component(other, 'hot-water').system.generator.idleRatio.generatorId = 'another'
     const refused = await Promise.resolve().then(() => run(other)).then(({ cep }) => cep.status, () => 'refused')
     expect(refused).not.toBe('computed')
   })

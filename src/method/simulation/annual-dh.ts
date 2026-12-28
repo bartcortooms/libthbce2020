@@ -51,8 +51,7 @@ import { calculateDhMoistureHour } from '../core/thermal-model/dh-moisture.js';
 import { loopLossOf, prepareInstantaneousPipes } from '../core/thermal-model/hot-water-loop.js';
 import { getResidentialDhWaterDraw,
   calculateDhStorageSecondaryDistributionHour, resolveEcsHeatedPipeLength, type DhDomesticHotWaterDeclaration, type DhRecoveredWaterHeat } from '../core/thermal-model/dh-domestic-hot-water.js';
-import { sameMachineOf } from '../core/generation/air-heating-and-hot-water.js';
-import { prepareAirToAirHeatPump, type AirToAirHeatPumpGenerator, type PreparedAirToAirHeatPump } from '../core/generation/air-to-air-heat-pump.js';
+import { prepareAirToAirHeatPump, type AirToAirHeatPumpGenerator } from '../core/generation/air-to-air-heat-pump.js';
 import { prepareAirToAirCooling, prepareAirToAirReversible, type AirToAirReversibleGenerator } from '../core/generation/air-to-air-cooling.js';
 import { isAirUnitWithHeaters, requireAirEmission, type DhAirGroupEmitterInput } from '../core/thermal-model/air-unit-with-heaters.js';
 import { calculateDhSingleEmitterHeatingStep, type DhSingleEmitterHeatingStepInput, type DhSingleJouleEmitterInput,
@@ -1057,7 +1056,7 @@ function* residentialDhYear<S extends DhExtractionStartupState, V extends { pres
     const installed = input.installedCooling;
     if (!('generator' in installed)) throw new Error('installedCooling.generator requires the full independent mono-service cooler beside the shared heat pump.');
     const system = input.sharedHp;
-    const backups = [system.storage.productionType === 1 ? system.storage.backup.generatorId : undefined, system.heatingBackup?.generatorId];
+    const backups = [system.storage.productionType !== 0 ? system.storage.backup.generatorId : undefined, system.heatingBackup?.generatorId];
     if (installed.generator.generatorId === system.heatPump.generatorId || installed.generator.generationId === system.heatPump.generationId ||
         backups.includes(installed.generator.generatorId)) {
       throw new Error('installedCooling.generator must own a generator and generation distinct from the shared heat pump and its Joule backups.');
@@ -1082,7 +1081,7 @@ function* residentialDhYear<S extends DhExtractionStartupState, V extends { pres
       throw new Error('Reversible shared cooling is admitted with its floor only; radiators (REQ-096) serve the double-service house.');
     }
   }
-  if (shared && input.installedCooling !== undefined && !independentSharedCooling && 'sharedHp' in input && input.sharedHp.storage.productionType === 1) {
+  if (shared && input.installedCooling !== undefined && !independentSharedCooling && 'sharedHp' in input && input.sharedHp.storage.productionType !== 0) {
     throw new Error('REQ-094 integrated tank backup is admitted on the double-service route only.');
   }
   // REQ-093: Joule heating backup requires a double-service heat pump.
@@ -1191,7 +1190,6 @@ function* residentialDhYear<S extends DhExtractionStartupState, V extends { pres
     input.thermodynamicWaterHeater, 'TH_D', { group, usage: actualZone.usage },
     { room20C: usesDhRule(comfortProfile, 'TANK_ROOM_20C') }
   ) : undefined;
-  const sameMachine = sameMachineOf(cetTank ? input.thermodynamicWaterHeater : undefined, airToAir !== undefined && airToAir.declaration.kind === 'AIR_OUTDOOR_RECYCLED_AIR_HEATING' ? airToAir as PreparedAirToAirHeatPump : undefined);
   if (manualLogPrepared !== undefined && directTank) {
     if (!sameHeatingOnlyEmitterDeclaration(input.directJouleTank.emitter, manualLogInput!.ecsEmitter) ||
         Object.values(manualLogPrepared.installation.generators).some(owner =>
@@ -1568,7 +1566,7 @@ function* residentialDhYear<S extends DhExtractionStartupState, V extends { pres
     const cetHour = cetTank ? cetAssembly!.evaluate({ endHour: hour, previous: cetPrevious!,
       coldWaterBasis: 'SITE_CORRECTED', coldWater: { endHour: hour, temperature: forcing.coldWaterTemperature },
       meanAirTemperature: heating.thermal.meanTemperatures.air, outdoorAirC: forcing.climate.temperature,
-      ...extractedAirOf(previousAir, forcing.climate.temperature), ...sameMachine(forcing.heatingAuthorized) }) : undefined;
+      ...extractedAirOf(previousAir, forcing.climate.temperature) }) : undefined;
     const domesticHotWater = shared ? sharedHour!.secondary : directTank ? directHour!.secondary :
       cetTank ? cetHour!.secondary :
       pipesBeside(beside, heating.thermal.meanTemperatures.air);

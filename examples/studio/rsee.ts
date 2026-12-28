@@ -115,6 +115,8 @@ const french: Record<string, ((building: Building) => string) | undefined> = {
     'Parois végétalisées : portées toute l’année avec leur facteur solaire ordinaire. La méthode en utilise un autre pendant la période de végétation (annexe III, éq. 291-292).',
   WINTER_TRAVERSANCE: () =>
     'Le fichier déclare la zone non traversante en hiver. La méthode fixe une maison individuelle comme traversante (annexe III, tableau 22) : c’est ce que porte la déclaration.',
+  WINTER_CROSSING_CONTRADICTED: () =>
+    'Le fichier dit que l’air traverse ces logements en hiver (Is_Traversant 1) mais pas en été (Delta_trav_surv 0). La méthode ne permet le premier qu’avec le second, et prend 0 sinon (annexe III, § 5.6.3.1.3, p. 143). L’air ne les traverse donc en aucune saison (AMB-285).',
   BRIDGE_SPACE_MISSING: () =>
     'Ponts thermiques qui nomment un local non chauffé que le bâtiment n’a pas. Seul un tel local réduit la perte d’un pont thermique (annexe III, § 5.18.2, p. 295) : ils comptent donc comme donnant sur l’extérieur, avec b = 1. Si le local existe, ils perdent moins de chaleur que dans ce calcul (AMB-241).',
   AIRTIGHTNESS_MEAN: ofZones(
@@ -239,12 +241,12 @@ const byMessage: [test: RegExp, words: Refusal][] = [
     ]
   ],
   [
-    /Is_Traversant is 1 and Groupe\/Delta_trav_surv is 0/,
+    /Is_Traversant is 1, and Groupe\/Delta_trav_surv is 0 for some/,
     () => [
       L('ouvertures des logements contradictoires', 'openings of the flats contradict each other'),
       L(
-        'Le fichier dit que l’air traverse ces logements en hiver, fenêtres fermées, mais pas en été, fenêtres ouvertes. La méthode ne permet pas les deux ensemble.',
-        'The file says that air crosses these flats in winter, with the windows shut, but not in summer, with the windows open. The method does not allow both together.'
+        'Le fichier dit que l’air traverse ces logements en hiver, fenêtres fermées, mais pour une partie d’entre eux pas en été, fenêtres ouvertes. La méthode ne permet pas les deux dans une même zone.',
+        'The file says that air crosses these flats in winter, with the windows shut, but for some of them not in summer, with the windows open. The method does not allow both in one zone.'
       )
     ]
   ],

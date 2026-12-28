@@ -50,7 +50,7 @@ export const assumedBlinds = assumedVenetianLimits
 /** The first day of the rules of Cep that hold until April 2026. An assumption too. */
 export const assumedPermit = '2025-01-01'
 /** The library calculates no Cep of a study for a permit outside these days. */
-export const permitDays = ['2024-01-01', new Date().toISOString().slice(0, 10)] as const
+export const permitDays = ['2022-01-01', new Date().toISOString().slice(0, 10)] as const
 
 // ---- What the file describes, by the names of its records. The import of the library only names what it can carry.
 const machines: [record: RegExp, machine: Machine][] = [

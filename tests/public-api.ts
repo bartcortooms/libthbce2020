@@ -11,7 +11,7 @@ import {
   type StudyDeclaration, type BioclimaticDeclaration, type SimulationOptions, type StorageHour, type GasWaterHeaterHour, type AirWaterHeatingHour
   , importRsee, inspectRsee, rseeResults, RseeImportError, exportRsee, RseeExportError, type RseeExport, type RseeExportNote, type RseeImport, type RseeInventory, type RseeFileResults, type RseeNote,
   houseCeilings, slabOnGround, buriedWall, hygieneFlows, dryAirDensity, departmentClimateZones, type HouseCeilingFacts,
-  type HouseCeilings, type Ceiling, type SlabOnGround, type GroundTransmittance, type BuriedWall, type WallDeclaration,
+  type HouseCeilings, type Ceiling, flatCeilings, type FlatCeilingFacts, type FlatCeilings, type RseeCeilings, type RseeMissingFact, type SlabOnGround, type GroundTransmittance, type BuriedWall, type WallDeclaration,
   type WetRoomInventory, type HygieneFlows
 } from 'libthbce2020'
 
@@ -164,5 +164,9 @@ export function describeBuilding(input: BioclimaticDeclaration, house: House) {
     altitude: 120, habitableArea: 76, noiseZone: 'BR1', airConditioned: false }
   const ceilings: HouseCeilings = houseCeilings(facts)
   const ic: Ceiling<'kgCO2e/m²', unknown> = ceilings.icEnergie
-  return { density, bbio: ceilings.bbio.maximum, ic: ic.maximum }
+  const block: FlatCeilingFacts = { permitDepositDate: '2025-06-01', climateZone: 'H2b', altitude: 120, habitableArea: 1800, dwellings: 30, airConditioned: false,
+    applicability: facts.applicability, constraint: facts.constraint, heatNetwork: 'NONE', zones: [{ habitableArea: 600, dwellings: 10 }, { habitableArea: 1200, dwellings: 20 }] }
+  const flats: FlatCeilings = flatCeilings(block), total: number = flats.cep.coefficients.surfaceTot
+  const read = (found: RseeCeilings): number | readonly RseeMissingFact[] => found.maxima ? found.maxima.cepNr.maximum : found.missing
+  return { density, bbio: ceilings.bbio.maximum, ic: ic.maximum, total, read }
 }

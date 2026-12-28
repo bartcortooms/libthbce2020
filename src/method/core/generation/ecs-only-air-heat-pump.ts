@@ -7,9 +7,8 @@
  * assemblage production-stockage ». Use §8.23.3.7.4 at part load and
  * §8.23.3.7.6 at zero load. Section 8.23.3.7.5 applies to dual-service units.
  */
-import { hotWaterAtFullPower, type SameMachineAsHeater } from './air-heating-and-hot-water.js';
 import { type Celsius, type Watts, type WattHours, type WattsPerKelvin, hours, wattHours, watts } from '../../utils/units.js';
-import type { IdleRatioInput } from './air-water-heat-pump.js';
+import { powerForWater, type RoomMachineHour, type WaterIdleRatioInput } from './one-machine-for-rooms-and-water.js';
 import { prepareContinuousPoint, variableCompressorAtPartLoad, type ContinuousPoint, type MeasuredPerformanceStatus } from './heating-thermodynamic-matrix.js';
 import {
   ECS_PIVOT_COLUMN, ECS_PIVOT_ROW, ECS_AIR_C, ECS_EXTRACTED_AIR_C, ECS_EXTRACTED_AIR_PIVOT_COLUMN,
@@ -115,8 +114,9 @@ export interface ThermodynamicWaterHeaterGenerator {
    * Taux: certified, justified (×1,1) or the elected ECS source default 0,02 (§8.23.3.6.1, A:29491–29512). With the
    * IdCET pivot (`ecs.performance.kind` MEASURED_PIVOT) only the §9.22.3.5.1–2 pairs are admitted: SOURCE_DEFAULT, or
    * CERTIFIED/JUSTIFIED with ratio 0 and the pivot's status (`idcetIdleRatioIssue`).
+   * THAT_OF_THE_ROOM_MACHINE when the same outdoor unit heats the rooms (AMB-300).
    */
-  readonly idleRatio: IdleRatioInput;
+  readonly idleRatio: WaterIdleRatioInput;
   /**
    * REQ-080 Fonc_compr, required (no conventional value in the nomenclature, A 26957):
    * ON_OFF = 2 is the output of IdCET (« Fonc_compr=2 », A 47519). VARIABLE = 1 needs `continuous` (AMB-243).
@@ -129,11 +129,6 @@ export interface ThermodynamicWaterHeaterGenerator {
    * (A 23668–23669) number it differently; only « toute l'année » means the same in both.
    */
   readonly seasonalOperation: 'ALL_YEAR' | 'WINTER_ONLY' | 'SUMMER_ONLY';
-  /**
-   * AMB-291: the `generatorId` of the air-to-air machine that heats the rooms, when it is this same machine (Tableau 148, line 5). `idleRatio` is
-   * then that of the heating, and the compressor for hot water always runs at full power.
-   */
-  readonly alsoHeats?: string;
 }
 
 export interface PreparedThermodynamicWaterHeaterGenerator extends ThermodynamicWaterHeaterGenerator {
@@ -163,10 +158,10 @@ export interface ThermodynamicWaterHeaterHourRequest {
   readonly requestedEnergy: WattHours;
   /** REQ-081: the base generator is called (programming f_p = 1 in an operating month). */
   readonly called: boolean;
-  /** AMB-291: exactly for a machine that also heats the rooms. */
-  readonly sameMachine?: SameMachineAsHeater;
   /** AMB-063: UAhx = 6·Vtot W/K convention, or an attributable caller condenser UA. */
   readonly condenserTransferCoefficient: WattsPerKelvin;
+  /** AMB-300: only for a machine that also serves the rooms. Th-D does not count electricity and leaves it out. */
+  readonly roomMachine?: RoomMachineHour;
 }
 
 function finite(name: string, value: number | undefined, minimum: number, maximum = Infinity): number {
@@ -199,14 +194,62 @@ function requireAirSource(product: ThermodynamicWaterHeaterGenerator): void {
 }
 
 /** Fonc_compr of p. 751, and the values that only a compressor of variable speed has. */
-function requireCompressor({ compressorControl, continuous }: ThermodynamicWaterHeaterGenerator): void {
+function requireCompressor({ compressorControl, continuous, idleRatio }: ThermodynamicWaterHeaterGenerator): void {
   if (compressorControl !== 'ON_OFF' && compressorControl !== 'VARIABLE') {
     throw new Error(`${LABEL} requires an explicit compressorControl (Fonc_compr) declaration; it has no conventional value.`);
+  }
+  if (idleRatio?.status === 'THAT_OF_THE_ROOM_MACHINE' && compressorControl !== 'ON_OFF') {
+    throw new Error(`${LABEL} shares its machine with the rooms, so it makes hot water at full load only (p. 818): declare compressorControl ON_OFF.`);
   }
   if (compressorControl === 'ON_OFF' && continuous !== undefined) {
     throw new Error(`${LABEL} continuous belongs to a compressor of variable speed (compressorControl VARIABLE).`);
   }
 }
+
+/** Taux with its status. That of a machine which also serves the rooms is declared there, and is 0 here (AMB-300). */
+function idleRatioOf({ idleRatio: idle, ecs }: ThermodynamicWaterHeaterGenerator): number {
+  if (!idle || !['CERTIFIED', 'JUSTIFIED', 'SOURCE_DEFAULT', 'THAT_OF_THE_ROOM_MACHINE'].includes(idle.status)) {
+    throw new Error(`${LABEL} idleRatio requires explicit certified, justified or source-default status.`);
+  }
+  if (idle.status === 'THAT_OF_THE_ROOM_MACHINE') {
+    if (typeof idle.generatorId !== 'string' || !idle.generatorId.trim()) throw new Error(`${LABEL} idleRatio.generatorId must name the machine of the rooms.`);
+    return 0;
+  }
+  if (idle.status !== 'SOURCE_DEFAULT') finite('idleRatio.ratio', idle.ratio, 0, 1);
+  const pivot = 'performance' in ecs ? ecs.performance : undefined;
+  if (pivot?.kind === 'MEASURED_PIVOT') {
+    // ✅ §9.22.3.5.1–2 (Eqs2250/2251): the IdCET output fixes Taux from I_aux; the caller elects the status only.
+    const issue = idcetIdleRatioIssue(idle, pivot.status);
+    if (issue) throw new Error(`${LABEL} idleRatio.${issue.field}: ${issue.message}`);
+  }
+  // ✅ §8.23.3.6.1: Statut_taux 0 uncorrected, 1 « multipliée par 1,1 », 2 default 0,02 (ECS mode). Outside the IdCET
+  // pivot (source-default, declared or full measured grid) this general status rule alone governs Taux.
+  return finite('corrected idle ratio', idle.status === 'SOURCE_DEFAULT' ? CET_ECS_DEFAULT_IDLE_RATIO
+    : idle.ratio * (idle.status === 'JUSTIFIED' ? 1.1 : 1), 0, 1);
+}
+
+/** Electric power of one machine over the hour, W, for heat that is not zero. */
+function runningPower(product: PreparedThermodynamicWaterHeaterGenerator, absorbed: number, loadingRatio: number, suppliedPerMachine: number, availablePower: number,
+  roomMachine: RoomMachineHour | undefined): { readonly compressor: number; readonly cycling: number; readonly auxiliary: number } {
+  if (product.idleRatio.status === 'THAT_OF_THE_ROOM_MACHINE') return { ...powerForWater(absorbed, loadingRatio, roomMachine), cycling: 0 };
+  const idle = product.idlePowerPerMachine, compressorFullLoad = absorbed - idle; // ✅ Eq1300.
+  if (compressorFullLoad <= 0) {
+    throw new Error(`${LABEL} interpolated ECS Pabs ${absorbed} W must exceed Waux0 ${idle} W during positive operation.`);
+  }
+  // ✅ Eqs1303, 1310 and 1317: the whole Waux0.
+  if (product.lowestLoad) {
+    const { compressor, cycling } = variableCompressorAtPartLoad({ label: LABEL, performanceName: 'COP', idle, loadingRatio, suppliedPerMachine,
+      minimum: product.lowestLoad.continuousMinimumLoadingRatio, copRatio: product.lowestLoad.continuousCopRatioAtMinimum,
+      fullLoadAbsorbedPower: absorbed, availablePower, dfou0Min: CET_ECS_DFOU0_MIN });
+    return { compressor, cycling, auxiliary: idle };
+  }
+  return { compressor: compressorFullLoad * loadingRatio, // ✅ Eq1301.
+    cycling: compressorFullLoad * CET_DEQ_MIN * loadingRatio * (1 - loadingRatio) / CET_ECS_DFOU0_MIN, auxiliary: idle }; // ✅ Eq1302.
+}
+
+/** ✅ Eq. 1324: the power at rest of a machine that is called and gives nothing. For one that also serves the rooms Eq. 1322 at LR = 0. */
+const restingPower = ({ idleRatio, idlePowerPerMachine }: PreparedThermodynamicWaterHeaterGenerator, room: RoomMachineHour | undefined): number =>
+  idleRatio.status !== 'THAT_OF_THE_ROOM_MACHINE' ? idlePowerPerMachine : room?.waterAlone === true ? room.idlePowerW : 0;
 
 /** REQ-080 / REQ-082: validate the admitted family and preprocess the Figure 126 matrices once. */
 export function prepareThermodynamicWaterHeaterGenerator(
@@ -242,22 +285,7 @@ export function prepareThermodynamicWaterHeaterGenerator(
       }
     }
   }
-  const idle = product.idleRatio;
-  if (!idle || !['CERTIFIED', 'JUSTIFIED', 'SOURCE_DEFAULT'].includes(idle.status)) {
-    throw new Error(`${LABEL} idleRatio requires explicit certified, justified or source-default status.`);
-  }
-  if (idle.status !== 'SOURCE_DEFAULT') finite('idleRatio.ratio', idle.ratio, 0, 1);
-  const pivot = 'performance' in product.ecs ? product.ecs.performance : undefined;
-  if (pivot?.kind === 'MEASURED_PIVOT' && product.alsoHeats === undefined) {
-    // ✅ §9.22.3.5.1–2 (Eqs2250/2251): the IdCET output fixes Taux from I_aux; the caller elects the status only.
-    const issue = idcetIdleRatioIssue(idle, pivot.status);
-    if (issue) throw new Error(`${LABEL} idleRatio.${issue.field}: ${issue.message}`);
-  }
-  // ✅ §8.23.3.6.1: Statut_taux 0 uncorrected, 1 « multipliée par 1,1 », 2 default 0,02 (ECS mode). Outside the IdCET
-  // pivot (source-default, declared or full measured grid) this general status rule alone governs Taux.
-  const correctedIdleRatio = idle.status === 'SOURCE_DEFAULT' ? CET_ECS_DEFAULT_IDLE_RATIO
-    : idle.ratio * (idle.status === 'JUSTIFIED' ? 1.1 : 1); // ratio checked finite in [0, 1] above.
-  finite('corrected idle ratio', correctedIdleRatio, 0, 1);
+  const correctedIdleRatio = idleRatioOf(product);
   const lowestLoad = product.compressorControl === 'VARIABLE' ? prepareContinuousPoint(LABEL, product.continuous, correctedIdleRatio) : undefined;
   const pivotAbsorbedPower = matrix.absorbedPowerW[ECS_PIVOT_ROW][onExtractedAir ? ECS_EXTRACTED_AIR_PIVOT_COLUMN : ECS_PIVOT_COLUMN];
   const idlePowerPerMachine = watts(correctedIdleRatio * pivotAbsorbedPower);
@@ -329,7 +357,6 @@ export function calculateThermodynamicWaterHeaterHour(
     throw new Error(`${LABEL} hour requires its owning storageAssemblyId.`);
   }
   if (!Number.isSafeInteger(request.endHour) || request.endHour < 1) throw new Error(`${LABEL} endHour must be a positive safe integer.`);
-  if ((request.sameMachine !== undefined) !== (product.alsoHeats !== undefined)) throw new Error(`${LABEL} that also heats the rooms needs the heating of this hour, and no other does.`);
   if (typeof request.called !== 'boolean') throw new Error(`${LABEL} hour requires an explicit called flag.`);
   const air = sourceAirOf(product, request);
   const view = finite('exchangerViewC', request.exchangerViewC, -50, 100);
@@ -354,31 +381,11 @@ export function calculateThermodynamicWaterHeaterHour(
   if (suppliedPerMachine > 0 && (!Number.isFinite(loadingRatio) || loadingRatio <= 0)) {
     throw new Error(`${LABEL} positive supplied heat requires a finite positive loading ratio; received ${loadingRatio}.`);
   }
-  const idle = request.sameMachine?.idlePowerW ?? product.idlePowerPerMachine;
-  let compressorPerMachine = 0;
-  let cyclingPerMachine = 0;
-  let auxiliaryPerMachine = 0;
-  if (request.called && suppliedPerMachine > 0) {
-    const compressorFullLoad = atAval.absorbed - idle; // ✅ Eq1300.
-    if (compressorFullLoad <= 0) {
-      throw new Error(`${LABEL} interpolated ECS Pabs ${atAval.absorbed} W must exceed Waux0 ${idle} W during positive operation.`);
-    }
-    if (request.sameMachine) {
-      ({ compressor: compressorPerMachine, cycling: cyclingPerMachine, auxiliary: auxiliaryPerMachine } = hotWaterAtFullPower(request.sameMachine, loadingRatio, atAval.absorbed));
-    } else if (product.lowestLoad) {
-      const part = variableCompressorAtPartLoad({ label: LABEL, performanceName: 'COP', idle, loadingRatio, suppliedPerMachine,
-        minimum: product.lowestLoad.continuousMinimumLoadingRatio, copRatio: product.lowestLoad.continuousCopRatioAtMinimum,
-        fullLoadAbsorbedPower: atAval.absorbed, availablePower: fullLoadSuppliedPower, dfou0Min: CET_ECS_DFOU0_MIN });
-      compressorPerMachine = part.compressor;
-      cyclingPerMachine = part.cycling;
-    } else {
-      compressorPerMachine = compressorFullLoad * loadingRatio; // ✅ Eq1301.
-      cyclingPerMachine = compressorFullLoad * CET_DEQ_MIN * loadingRatio * (1 - loadingRatio) / CET_ECS_DFOU0_MIN; // ✅ Eq1302.
-    }
-    if (!request.sameMachine) auxiliaryPerMachine = idle; // ✅ Eqs1303, 1310 and 1317.
-  } else if (request.sameMachine ? !request.sameMachine.heatingAuthorized : request.called) {
-    auxiliaryPerMachine = idle; // ✅ Eq1324 zero request or outside limits; REQ-081 books it to ECS.
-  }
+  const running = request.called && suppliedPerMachine > 0
+    ? runningPower(product, atAval.absorbed, loadingRatio, suppliedPerMachine, fullLoadSuppliedPower, request.roomMachine) : undefined;
+  const compressorPerMachine = running?.compressor ?? 0, cyclingPerMachine = running?.cycling ?? 0;
+  // That of a machine for the rooms too counts in every hour out of season, also when the clock of the tank keeps it off (p. 819, AMB-291).
+  const auxiliaryPerMachine = running?.auxiliary ?? (request.called || product.idleRatio.status === 'THAT_OF_THE_ROOM_MACHINE' ? restingPower(product, request.roomMachine) : 0);
   const absorbedPerMachine = compressorPerMachine + cyclingPerMachine + auxiliaryPerMachine;
   const suppliedEnergy = wattHours(suppliedPerMachine * rdim * oneHour); // ✅ Eq1329.
   const consumedEnergy = wattHours(absorbedPerMachine * rdim * oneHour); // ✅ Eq1327.

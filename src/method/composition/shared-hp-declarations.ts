@@ -66,7 +66,7 @@ export function requireIntegratedTankDeclaration(value: IndirectHpStorageSystem,
     if (!(error instanceof SharedChargeExchangerInputError)) throw error;
     throw new ConsumerInputError({ code: error.code, inputPaths: [`${prefix}.${error.field}`], message: error.message });
   }
-  if (value?.productionType !== 1) return;
+  if (value === undefined || value.productionType === 0) return;
   try { prepareIndirectHpStorage(value); }
   catch (error) {
     throw new ConsumerInputError({ code: 'INVALID_DECLARATION', inputPaths: [prefix],
@@ -85,7 +85,7 @@ export function requireSharedHeatingBackupDeclaration(system: unknown, prefix: s
     inputPaths: [`${prefix}.heatingBackup${refused.inputPath}`], message: refused.message }));
   if (first !== undefined) throw new ConsumerInputError(first, ...more);
   const storage = (system as { storage?: IndirectHpStorageSystem }).storage;
-  if (storage?.productionType === 1 && storage.backup.generatorId ===
+  if (storage !== undefined && storage.productionType !== 0 && storage.backup.generatorId ===
     (shared.heatingBackup as { generatorId: string }).generatorId) {
     throw new ConsumerInputError({ code: 'INVALID_DECLARATION', inputPaths: [`${prefix}.storage.backup.generatorId`, `${prefix}.heatingBackup.generatorId`],
       message: 'The ECS tank Joule backup and heating Joule backup must have distinct generator identities; a Joule generator is not mixed-service (A:24587).' });

@@ -597,12 +597,14 @@ function layersOf(zones: StorageHour['zoneTemperaturesC']) {
     })
   )
 }
-const received = (heatWh: number, backupWh: number | undefined) =>
+const received = (heatWh: number, backupWh: number | undefined, byBoiler = false) =>
   row([
     label(L('Reçu', 'Received'), {
       note:
         some(backupWh) &&
-        L(`dont ${n(backupWh, 0)} Wh d’appoint électrique`, `of which ${n(backupWh, 0)} Wh of electric backup`)
+        (byBoiler
+          ? L(`dont ${n(backupWh, 0)} Wh de la chaudière`, `of which ${n(backupWh, 0)} Wh from the boiler`)
+          : L(`dont ${n(backupWh, 0)} Wh d’appoint électrique`, `of which ${n(backupWh, 0)} Wh of electric backup`))
     }),
     wh(heatWh)
   ])
@@ -639,16 +641,30 @@ const sortsOf = (heaters: NonNullable<StorageHour['heaters']>) =>
       )
     )
   )
-function tank(storage: StorageHour) {
+/** `byBoiler`: the second heater burns gas. With a tank of its own that one stands beside the first. */
+function tank(storage: StorageHour, byBoiler: boolean) {
   if (storage.heaters) return sortsOf(storage.heaters)
   return h(
     'div.tankRow',
-    layersOf(storage.zoneTemperaturesC),
+    storage.secondTankTemperaturesC
+      ? [
+          h(
+            'section',
+            h('p.src', L('Ballon de la pompe à chaleur', 'Tank of the heat pump')),
+            layersOf(storage.zoneTemperaturesC)
+          ),
+          h(
+            'section',
+            h('p.src', L('Ballon de la chaudière, puisé en premier', 'Tank of the boiler, drawn from first')),
+            layersOf(storage.secondTankTemperaturesC)
+          )
+        ]
+      : layersOf(storage.zoneTemperaturesC),
     table(
       undefined,
       undefined,
       [
-        received(storage.suppliedChargeWh, storage.backupChargeWh),
+        received(storage.suppliedChargeWh, storage.backupChargeWh, byBoiler),
         row([L('Puisé', 'Drawn'), wh(-storage.deliveredDrawWh)]),
         row([L('Perdu', 'Lost'), wh(-storage.signedStandingLossWh)]),
         some(storage.capSinkWh)
@@ -708,13 +724,13 @@ export function hourOfEnergy(
       stored
         ? fold(
             'tank',
-            tanks
+            tanks || store?.secondTankTemperaturesC
               ? L('Les ballons d’eau chaude', 'The hot water tanks')
               : L('Le ballon d’eau chaude', 'The hot water tank'),
             tanks && tanks.length > 1
               ? L(`${n(top, 0)} °C en haut, en moyenne`, `${n(top, 0)} °C at the top on average`)
               : L(`${n(top, 0)} °C en haut`, `${n(top, 0)} °C at the top`),
-            recordOf(store, () => tank(store!))
+            recordOf(store, () => tank(store!, Boolean(it?.gasWh)))
           )
         : fold(
             'water',

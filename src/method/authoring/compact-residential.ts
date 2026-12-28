@@ -28,7 +28,7 @@ import { UsageType, type Location, type Window, type BuildingBayNoiseExposure } 
 import type { ThermalGroup } from '../core/types.js';
 import { type AtticBFactorSelectorInput } from '../core/building/attic-b-factor.js';
 import type { UnheatedBufferLossInput } from '../core/building/unheated-buffer-reduction.js';
-import { type SlabOnGroundDeclaration, type SlabSoilConductivityProvenance } from '../core/building/slab-soil-conductivity.js';
+import { type SlabSoilConductivityProvenance } from '../core/building/slab-soil-conductivity.js';
 import { type OpaqueSurfaceColorClass } from '../core/solar/opaque-surface-solar.js';
 import { BAHIA_V12_EXTENDED_ROWS } from './bahia-extended-rows.js';
 import { authorDeclaredHygro, declaredHygroAssumptions, DECLARED_HYGRO, isDeclaredHygro, refuseDeclaredHygroInlets, validateDeclaredHygro,
@@ -85,6 +85,7 @@ import { assessThCCoolingEmitter, type ThCSingleAirCoolingEmitterInput } from '.
 import type { ThCCoolingProgramming, ThCHeatingProgrammingDeclaration } from '../simulation/thc-hourly-controls.js';
 import type { ResidentialHouseRequest, ResidentialEvaluationWeather, ResidentialCepAssembledEnvelope2026, ResidentialBuildingDeclaration, ResidentialComposedEvaluationRequest, ResidentialEquipment, ResidentialEquipmentService } from './residential-evaluation-types.js';
 import { celsius, celsiusToKelvin, cubicMeters, cubicMetersPerHour, kilogramsPerKilogram, kilogramsPerCubicMeter, meters, wattHours, watts, type WattsPerKelvin } from '../utils/units.js';
+import { groundFloorDerivation, groundFloorPath, type CompactGroundFloor } from './compact-ground-floor.js';
 import {
   captureCompactEnvelope, buildCompactEnvelope, compactShab, compactMainRooms,
   HP_INSTALLATION, HEATING_ONLY_INSTALLATION, OVERHANG_OPAQUE_WALL_DISPOSITION,
@@ -190,17 +191,9 @@ export interface CompactEquivalentHeadBay {
 export type CompactExternalShading =
   | { kind: 'NO_EXTERNAL_MASKS'; source: string }
   | { kind: 'EQUIVALENT_HEAD_MASKS'; source: string; bays: CompactEquivalentHeadBay[] };
-type CompactEnvelope = CompactRoofChoice & {
+type CompactEnvelope = CompactRoofChoice & CompactGroundFloor & {
   externalShading: CompactExternalShading;
   wall: { uValue: number; colorClass: OpaqueSurfaceColorClass; source: string };
-  slab: Omit<SlabOnGroundDeclaration, 'area' | 'perimeter' | 'surfaceConditions' | 'insulation'> &
-    { insulation: { kind: 'CONTINUOUS' }; source: string;
-      /**
-       * REQ-079. Direct Joule, air/air and shared-pump radiator systems require
-       * an ordinary continuous slab (Table 62 downward films). Integrated
-       * underfloor heating uses upward films and excludes this option.
-       */
-      physicalElection?: { kind: 'ORDINARY_NON_INTEGRATED_UNHEATED_CONTINUOUS_SLAB'; source: string } };
   windowTypes: Record<string, WindowType>;
   windows: Array<{ facade: FourFacades; typeId: string; areaM2: number }>;
   bridges: Array<{ psiValue: number; lengthM: number; sfC: number; sfE: number; source: string } | CompactPlanarBridge>;
@@ -772,7 +765,7 @@ export type CompactNativeFamilyResult =
 export type CompactResidentialDerived = { soilConductivityProvenance?: SlabSoilConductivityProvenance; heatingEmitterTypologyProvenance?: HeatingEmitterTypologyProvenance; screeningProvenance?: InfiltrationScreeningProvenance; outdoorLawConventionalProvenance?: HeatingOutdoorLawConventionalProvenance; exteriorBaseTemperatureProvenance?: SiteExteriorBaseTemperatureProvenance; heatedPipeLengthProvenance?: EcsHeatedLengthProvenance; footprintM2: number; perimeterM: number; slabUe: number; bbioHygieneFlowM3PerHour: number } &
         { assessedFlowM3PerHour?: number; assessedPeakM3PerHour?: number; assessedBaseM3PerHour?: number } &
         ({ slabElection?: never } |
-         { slabElection: 'ORDINARY_NON_INTEGRATED_UNHEATED_CONTINUOUS_SLAB';
+         { slabElection: 'ORDINARY_NON_INTEGRATED_UNHEATED_CONTINUOUS_SLAB' | 'FLOOR_OVER_CRAWL_SPACE';
            domesticHotWater: CompactDirectJouleHotWater['kind'] | CompactSolarHotWater['kind'];
            /** On air/air installations the heatPump.cooling record selects reversible operation. */
            airToAir?: 'HEATING_ONLY' | 'REVERSIBLE_COOLING' }) &
@@ -912,7 +905,7 @@ function validateCompactBahiaHygro(input: CompactResidentialConstructionInput,
   else need(sde.priorVentilation === undefined, 'ventilation.sde.priorVentilation', 'Prior ventilation is a cellar-specific source predicate.');
 }
 
-const NON_INTEGRATED_SLAB = 'ORDINARY_NON_INTEGRATED_UNHEATED_CONTINUOUS_SLAB';
+const NON_INTEGRATED_SLAB = 'ORDINARY_NON_INTEGRATED_UNHEATED_CONTINUOUS_SLAB', CRAWL_SPACE = 'FLOOR_OVER_CRAWL_SPACE';
 const heatingPrograms = ['FIXED_CLOCK', 'CLOCK_WITH_ROOM_CONTROL', 'OPTIMIZER'];
 const jouleConvection = ['AIR_HEATING', 'WALL_RADIANT', 'WALL_OR_CEILING_PANELS', 'CEILING_OR_INFRARED'];
 
@@ -1457,6 +1450,8 @@ function validateUnitsServingAllRooms(input: CompactAirToAirInput, i: Record<str
  */
 function validateElectedSlab(input: CompactResidentialConstructionInput, family: string,
   need: (condition: boolean, inputPath: string, message: string) => void): void {
+  // Only a slab has the choice. The U of a floor over a crawl space is declared with its surfaces.
+  if (input?.envelope?.crawlSpace !== undefined) return;
   const election = input?.envelope?.slab?.physicalElection;
   need(election?.kind === NON_INTEGRATED_SLAB && named(election?.source), 'envelope.slab.physicalElection',
     `Explicitly elect and source the ordinary non-integrated, unheated continuous slab (REQ-079); ${family} never implies it.`);
@@ -2334,7 +2329,7 @@ function authorCompactHouse(input: CompactResidentialConstructionInput,
   need(named(input?.id), 'id', 'Name the evaluated house.');
   const edition = residentialEdition(input.permitDepositDate);
   if (edition === undefined) return { status: 'invalid', reasons: [{ inputPath: 'permitDepositDate',
-    message: 'Compact Cep authoring requires a real permit filing date in YYYY-MM-DD format from 2024-01-01.' }] };
+    message: 'Compact Cep authoring requires a real permit filing date in YYYY-MM-DD format from 2022-01-01.' }] };
   validateCompactEdition(input, edition, geometry?.kind === 'OCCUPIED_GABLE', cooledDeclared, need);
   if (ventilationKind === HP_VENTILATION)
     validateAssessedHygroVentilation(input as CompactResidentialConstructionInput & { ventilation: CompactAssessedHygroVentilation }, need);
@@ -2469,7 +2464,7 @@ function authorCompactHouse(input: CompactResidentialConstructionInput,
   });
   if (assembly.status === 'invalid') return assembly;
   const { footprint, perimeter, shab, occupied, physicalPitch, pitched, volume, twoStorey, groupArea, sourceBridges,
-    buildingId, groupId, zoneId, floorId, roofId, occupiedRoofComponentId, atticB, floor, soilResolution, rawSlab,
+    buildingId, groupId, zoneId, floorId, roofId, occupiedRoofComponentId, atticB, floor, ground,
     windows, planarBridgeJunctions, bbioHygiene, zonePressure, group, building, equivalentMaskBays, shadingDerivations,
     shadingProvenance, includeEnvelopeRoute, source, sourceEnvelope } = assembly;
   const inletRefusal = refuseDeclaredHygroInlets(selected.ventilation, selected.q4PaSurf, () => classifyGroupLossSurfaces(building(group('check'), false), groupId));
@@ -2564,6 +2559,7 @@ function authorCompactHouse(input: CompactResidentialConstructionInput,
     if (selected.limits?.maxima.ceilingHeight !== undefined)
       source('limits.maxima.ceilingHeight', buildingId, selected.limits.maxima.ceilingHeight.source);
   };
+  const floorWords = (slab: string) => e.crawlSpace === undefined ? slab : 'floor over a ventilated crawl space';
   const assemble = (evaluated: { building: ResidentialBuildingDeclaration;
     routeSource: string; groundFloorUe: ResidentialCepAssembledEnvelope2026['groundFloorUe'] }):
     ResidentialHouseRequest => ({ id: selected.id,
@@ -2613,7 +2609,7 @@ function authorCompactHouse(input: CompactResidentialConstructionInput,
     .map(([key]) => `envelope.windowTypes.${key}`);
   const referenceHouse = g.basis === 'REFERENCE_HOUSE' ? ['geometry', 'envelope.externalShading',
     'envelope.wall', e.roofBoundary.kind === 'LOST_ATTIC' ? 'envelope.ceiling' : 'envelope.roof',
-    'envelope.slab', 'envelope.bridges', ...(twoStorey === undefined ? [] : ['envelope.intermediateFloorJunction'])] : [];
+    groundFloorPath(e), 'envelope.bridges', ...(twoStorey === undefined ? [] : ['envelope.intermediateFloorJunction'])] : [];
   // REQ-085/023. Only two-storey houses need intermediate-floor and storey derivations.
   const gableDerivations = occupied === undefined ? [] : [
     { inputPath: 'geometry', outputPath: 'building.envelope.walls',
@@ -2709,11 +2705,7 @@ function authorCompactHouse(input: CompactResidentialConstructionInput,
     const hotWaterComponent: ThermodynamicWaterHeaterComponent = { id: 'hot-water', kind: 'THERMODYNAMIC_WATER_HEATER',
       system: globalThis.structuredClone(thermodynamicWaterHeater), start: { thc: { carry: thcCheckpoint.state.carry.ecs,
         undersizedHours: thcCheckpoint.state.undersizedHours.ecs, thermodynamicWaterHeater: cetStart } } };
-    sourceEnvelope(() => {
-      for (const field of ['area', 'perimeter', 'wallThickness', 'soilConductivity', 'effectiveFloorResistance', 'insulation.kind', 'surfaceConditions.heatFlow'])
-        source(`cep.thermalInputRoute.groundFloorUe[0].slab.${field}`, floorId,
-          field === 'soilConductivity' && soilResolution.provenance !== undefined ? soilResolution.provenance.source : e.slab.source);
-    });
+    sourceEnvelope(true);
     callerAssumptions([['building.location', selected.site.department], ['building.envelope', g.source],
       [`${graphPaths.ventilation}.system`, v.productReference, `Explicit compact input or selected initial convention: dh.system.`], [`${graphPaths.ventilation}.system.extract`, v.extract.flowReference, `Explicit compact input or selected initial convention: dh.system.extract.`], [`${graphPaths.ventilation}.system.fans`, v.fans.reference, `Explicit compact input or selected initial convention: dh.system.fans.`], [`${graphPaths.ventilation}.airInlets`, v.inlets.reference, `Explicit compact input or selected initial convention: dh.airInlets.`],
       [`${graphPaths.heating}.installation`, i.source, `Explicit compact input or selected initial convention: thc.heatingInstallation.`], [`${graphPaths.heating}.installation`, i.source, `Explicit compact input or selected initial convention: dh.heatingInstallation.`],
@@ -2737,7 +2729,7 @@ function authorCompactHouse(input: CompactResidentialConstructionInput,
     const request = assemble({ building: building(group(systemId), false),
       routeSource: hotWater.backup === 'NONE' ? 'Compact heating-only air/water floor and independent base-only CET'
         : 'Compact separate heating-only air/water floor and independent ordinary type1 CET; existing envelope route',
-      groundFloorUe: [{ floorId, inputPath: 'building.envelope.floors[0].uValue', meaning: 'DERIVED_EQUIVALENT_UE', integratedEmitterFloorId: floorId, slab: rawSlab }] });
+      groundFloorUe: [ground.entry] });
     const attributed = (basis: Basis) => [i.basis === basis ? 'installation' : '', productBasis === basis ? 'installation.heatingGenerator' : '',
       v.basis === basis ? 'ventilation' : '', hotWater.generator.basis === basis ? `${CET_PATH}.generator` : '',
       hotWater.tank.basis === basis ? `${CET_PATH}.tank` : '', hotWater.backup !== 'NONE' && hotWater.backup.basis === basis ? `${CET_PATH}.backup` : '',
@@ -2747,7 +2739,7 @@ function authorCompactHouse(input: CompactResidentialConstructionInput,
       { house: nativeHouse(thcCheckpoint, i.heatingProgramming, inertia, numericalStartupSeeds), components: [heatingComponent, hotWaterComponent],
         services: { HEATING: heatingComponent.id, DOMESTIC_HOT_WATER: hotWaterComponent.id } }, nativeVentilation({ system, airInlets }), undefined),
       derived: { footprintM2: footprint, perimeterM: perimeter, ...roofDerived, slabUe: floor.uValue, bbioHygieneFlowM3PerHour: bbioHygiene, ...storeyDerived,
-        ...(soilResolution.provenance === undefined ? {} : { soilConductivityProvenance: soilResolution.provenance }),
+        ...(ground.soilProvenance === undefined ? {} : { soilConductivityProvenance: ground.soilProvenance }),
         ...(screening.provenance === undefined ? {} : { screeningProvenance: screening.provenance }),
         ...(heatingResolution.heatingEmitterTypologyProvenance === undefined ? {} : { heatingEmitterTypologyProvenance: heatingResolution.heatingEmitterTypologyProvenance }),
         ...(outdoorLawConventionalProvenance === undefined ? {} : { outdoorLawConventionalProvenance }),
@@ -2756,7 +2748,7 @@ function authorCompactHouse(input: CompactResidentialConstructionInput,
       provenance: { kind: 'COMPACT_RECTANGLE_HEATING_ONLY_AIR_WATER_SEPARATE_CET',
         sourceDerivations: [{ inputPath: 'geometry', outputPath: 'building.envelope', rule: 'Explicit rectangle facade areas and slab/perimeter' },
           ...storeyDerivations, ...atticDerivation, ...planarBridgeDerivations, ...shadingDerivations,
-          { inputPath: 'envelope.slab', outputPath: 'building.envelope.floors[0].uValue', rule: 'Existing integrated-floor continuous Ue, Table62 upward' },
+          groundFloorDerivation(e, 'Existing integrated-floor continuous Ue, Table62 upward'),
           { inputPath: 'installation.heatingGenerator', outputPath: 'thc.heatingInstallation.generator', rule: 'REQ-098 actual mono-service declaration; existing REQ-063 preparation, raw performance retained' },
           { inputPath: 'installation.domesticHotWater', outputPath: 'thc.initialCheckpoint.state.thermodynamicWaterHeater', rule: 'REQ-082/AMB-062 independent mode-owned conventional CET start' },
           ...(heatingResolution.heatingEmitterTypologyProvenance === undefined ? [] : [{ inputPath: 'installation.heatingGenerator.compressor.emitterTypology',
@@ -2902,12 +2894,7 @@ function authorCompactHouse(input: CompactResidentialConstructionInput,
         }) : numericalStartupSeeds;
       }
     } catch (error) { return { status: 'invalid', reasons: [{ inputPath: CET_PATH, message: String(error) }] }; }
-    sourceEnvelope(() => {
-      if (e.slab.physicalElection !== undefined) source('cep.thermalInputRoute.groundFloorUe[0].physicalElection', floorId, e.slab.physicalElection.source);
-      for (const field of ['area', 'perimeter', 'wallThickness', 'soilConductivity', 'effectiveFloorResistance', 'insulation.kind', 'surfaceConditions.heatFlow'])
-        source(`cep.thermalInputRoute.groundFloorUe[0].slab.${field}`, floorId,
-          field === 'soilConductivity' && soilResolution.provenance !== undefined ? soilResolution.provenance.source : e.slab.source);
-    });
+    sourceEnvelope(true);
     const storedPath = hotWater.kind === 'STORAGE' ? 'directJouleTank' : 'thermodynamicWaterHeater';
     callerAssumptions([
       ...(selectedCooler === undefined ? [] : [[`${graphPaths.cooling}.cooling`, selectedCooler.source, `Explicit compact input or selected initial convention: thc.cooling.`] as const,
@@ -2935,8 +2922,7 @@ function authorCompactHouse(input: CompactResidentialConstructionInput,
       ...fans.claims(graphPaths.fan)]);
     const request = assemble({ building: building(group(systemId), cooled),
       routeSource: 'Independent heating-only air/water radiators and separately owned stored ECS; ordinary non-integrated slab',
-      groundFloorUe: [{ floorId, inputPath: 'building.envelope.floors[0].uValue', meaning: 'DERIVED_NON_INTEGRATED_EQUIVALENT_UE',
-        physicalElection: NON_INTEGRATED_SLAB, slab: rawSlab }] });
+      groundFloorUe: [ground.entry] });
     const attributed = (basis: Basis) => [i.basis === basis ? 'installation' : '',
       ...(i.heatingBackup?.basis === basis ? ['installation.heatingBackup'] : []),
       ...(selectedCooler?.basis === basis ? ['installation.cooling'] : []),
@@ -2972,7 +2958,7 @@ function authorCompactHouse(input: CompactResidentialConstructionInput,
       provenance: { kind: hotWater.kind === 'STORAGE' ? 'COMPACT_RECTANGLE_HEATING_ONLY_AIR_WATER_RADIATORS_SEPARATE_STORAGE'
           : 'COMPACT_RECTANGLE_HEATING_ONLY_AIR_WATER_RADIATORS_SEPARATE_CET',
         sourceDerivations: [...storeyDerivations, ...atticDerivation, ...planarBridgeDerivations, ...shadingDerivations,
-          { inputPath: 'envelope.slab', outputPath: 'building.envelope.floors[0].uValue', rule: 'Ordinary explicitly non-integrated slab, Table62 downward films; wall radiators have no Eq795 floor back-loss binding' },
+          groundFloorDerivation(e, 'Ordinary explicitly non-integrated slab, Table62 downward films; wall radiators have no Eq795 floor back-loss binding'),
           { inputPath: 'installation.heatingGenerator', outputPath: 'thc.heatingInstallation.generator', rule: 'REQ-098 mono-service source owns its full authorized hour independently of ECS charging' },
           ...(heatingBackup === undefined ? [] : [{ inputPath: 'installation.heatingBackup', outputPath: 'thc.heatingBackup',
             rule: 'REQ-093 same-generation Joule owns its full heating hour; only the last cascade remainder carries. D retains both machine declarations under bounded REQ-098 physical-only heating.' }]),
@@ -3102,14 +3088,7 @@ function authorCompactHouse(input: CompactResidentialConstructionInput,
     const { fan: ceilingFan, refused: refusedFan } = fans.author(`${buildingId}-ceiling-fan`, { groupId, area: groupArea, volume: cubicMeters(volume) });
     if (refusedFan !== undefined) return { status: 'invalid', reasons: [refusedFan] };
     const evaluatedBuilding = building(group(systemId), cooled);
-    sourceEnvelope(() => {
-      // REQ-079: the election and every slab operand carry exactly one exact-path source claim.
-      source('cep.thermalInputRoute.groundFloorUe[0].physicalElection', floorId, e.slab.physicalElection!.source);
-      for (const field of ['area', 'perimeter', 'wallThickness', 'soilConductivity',
-        'effectiveFloorResistance', 'insulation.kind', 'surfaceConditions.heatFlow'])
-        source(`cep.thermalInputRoute.groundFloorUe[0].slab.${field}`, floorId, field === 'soilConductivity' && soilResolution.provenance !== undefined
-          ? soilResolution.provenance.source : e.slab.source);
-    });
+    sourceEnvelope(true);
     callerAssumptions([['building.location', selected.site.department],
       ['building.envelope', g.source],
       ...compactBahiaCallerAssumptions(v, graphPaths), ...declaredHygroAssumptions(v, graphPaths.ventilation),
@@ -3165,11 +3144,10 @@ function authorCompactHouse(input: CompactResidentialConstructionInput,
       [`installation.house.dh.numericalStartupSeeds`, temperature.origin, `Explicit compact input or selected initial convention: dh.numericalStartupSeeds.`], ...bayStartupAssumptions]);
     const request = assemble({ building: evaluatedBuilding,
       routeSource: e.roofBoundary.kind === 'LOST_ATTIC'
-        ? selectedAttic?.method === 'EXPLICIT_LOSSES' ? 'Compact selected complete H/Q attic loss balance and elected non-integrated continuous ground slab'
-          : 'Compact selected Table attic and elected non-integrated continuous ground slab'
-        : 'Compact declared ordinary exterior roof and elected non-integrated continuous ground slab',
-      groundFloorUe: [{ floorId, inputPath: 'building.envelope.floors[0].uValue',
-        meaning: 'DERIVED_NON_INTEGRATED_EQUIVALENT_UE', physicalElection: NON_INTEGRATED_SLAB, slab: rawSlab }] });
+        ? selectedAttic?.method === 'EXPLICIT_LOSSES' ? `Compact selected complete H/Q attic loss balance and ${floorWords('elected non-integrated continuous ground slab')}`
+          : `Compact selected Table attic and ${floorWords('elected non-integrated continuous ground slab')}`
+        : `Compact declared ordinary exterior roof and ${floorWords('elected non-integrated continuous ground slab')}`,
+      groundFloorUe: [ground.entry] });
     /** Declare each independently owned service once, using the prepared products and native starts above. */
     const composeSeparateHotWater = (): ComposedRequestOutcome => {
       const state = thcCheckpoint.state, clone = globalThis.structuredClone;
@@ -3228,9 +3206,9 @@ function authorCompactHouse(input: CompactResidentialConstructionInput,
           ...(heating.kind === 'REVERSIBLE_AIR_TO_AIR_HEAT_PUMP' ? { COOLING: heating.id } : cooler === undefined ? {} : { COOLING: cooler.id }) } }, nativeVentilation(authoredVentilation), nativeFan(ceilingFan));
     };
     return { status: 'authored', graph: composeSeparateHotWater(),
-      derived: { ...(soilResolution.provenance === undefined ? {} : { soilConductivityProvenance: soilResolution.provenance }), ...(screening?.provenance === undefined ? {} : { screeningProvenance: screening.provenance }), ...(outdoorLawConventionalProvenance === undefined ? {} : { outdoorLawConventionalProvenance }), ...(exteriorBaseTemperatureProvenance === undefined ? {} : { exteriorBaseTemperatureProvenance }), footprintM2: footprint, perimeterM: perimeter, ...roofDerived, slabUe: floor.uValue,
+      derived: { ...(ground.soilProvenance === undefined ? {} : { soilConductivityProvenance: ground.soilProvenance }), ...(screening?.provenance === undefined ? {} : { screeningProvenance: screening.provenance }), ...(outdoorLawConventionalProvenance === undefined ? {} : { outdoorLawConventionalProvenance }), ...(exteriorBaseTemperatureProvenance === undefined ? {} : { exteriorBaseTemperatureProvenance }), footprintM2: footprint, perimeterM: perimeter, ...roofDerived, slabUe: floor.uValue,
         ...('assessed' in authoredVentilation ? authoredVentilation.assessed : {}),
-        bbioHygieneFlowM3PerHour: bbioHygiene, slabElection: NON_INTEGRATED_SLAB,
+        bbioHygieneFlowM3PerHour: bbioHygiene, slabElection: e.crawlSpace === undefined ? NON_INTEGRATED_SLAB : CRAWL_SPACE,
         domesticHotWater: hotWater.kind, ...storeyDerived,
         ...(heatedPipeLengthProvenance === undefined ? {} : { heatedPipeLengthProvenance }),
         ...(air === undefined ? {} : { airToAir: airAuthored?.cooled !== undefined ? 'REVERSIBLE_COOLING' as const : 'HEATING_ONLY' as const }) },
@@ -3257,8 +3235,7 @@ function authorCompactHouse(input: CompactResidentialConstructionInput,
         { inputPath: 'geometry', outputPath: 'building.envelope', rule: 'Explicit rectangle facade areas and slab/perimeter' },
         ...storeyDerivations,
         ...atticDerivation, ...planarBridgeDerivations,
-        { inputPath: 'envelope.slab', outputPath: 'building.envelope.floors[0].uValue',
-          rule: 'REQ-079 elected ordinary non-integrated slab: Th-Bat §4.3.1.2.2.2.1 continuous Ue, Table 62 downward' },
+        groundFloorDerivation(e, 'REQ-079 elected ordinary non-integrated slab: Th-Bat §4.3.1.2.2.2.1 continuous Ue, Table 62 downward'),
         ...(v.kind === HP_VENTILATION ? [{ inputPath: 'ventilation.profile', outputPath: 'dh.system.extract.assessment',
           rule: 'BAHIA V12 Table31a/17; CCFAT §4.22 assessed inlet equivalent; §6.2 Dugd7' }] : []),
         ...compactBahiaSourceDerivations(v),
@@ -3468,13 +3445,7 @@ function authorCompactHouse(input: CompactResidentialConstructionInput,
       // REQ-051/052: each caller density was checked before assembly; retain the fifth coordinate.
       previousSupplyDensity: kilogramsPerCubicMeter(hp.initial.thDStartupSeeds[index].previousSupplyDensityKgPerM3!) }))
     : numericalStartupSeeds;
-  sourceEnvelope(() => {
-    if (radiator) source('cep.thermalInputRoute.groundFloorUe[0].physicalElection', floorId, e.slab.physicalElection!.source);
-    for (const field of ['area', 'perimeter', 'wallThickness', 'soilConductivity',
-      'effectiveFloorResistance', 'insulation.kind', 'surfaceConditions.heatFlow'])
-      source(`cep.thermalInputRoute.groundFloorUe[0].slab.${field}`, floorId, field === 'soilConductivity' && soilResolution.provenance !== undefined
-          ? soilResolution.provenance.source : e.slab.source);
-  });
+  sourceEnvelope(true);
   callerAssumptions([['building.location', selected.site.department],
     ['building.envelope', g.source],
     ...compactBahiaCallerAssumptions(v, graphPaths), ...declaredHygroAssumptions(v, graphPaths.ventilation),
@@ -3508,14 +3479,12 @@ function authorCompactHouse(input: CompactResidentialConstructionInput,
     [`installation.house.dh.numericalStartupSeeds`, temperature.origin, `Explicit compact input or selected initial convention: dh.numericalStartupSeeds.`], ...bayStartupAssumptions]);
   const sharedRequest = assemble({ building: hpBuilding,
     routeSource: e.roofBoundary.kind === 'LOST_ATTIC'
-      ? selectedAttic?.method === 'EXPLICIT_LOSSES' ? 'Compact selected complete H/Q attic loss balance and derived continuous ground slab'
-        : 'Compact selected Table attic and derived continuous ground slab'
-      : 'Compact declared ordinary exterior roof and derived continuous ground slab',
-    groundFloorUe: [{ floorId, inputPath: 'building.envelope.floors[0].uValue',
-      ...(radiator ? { meaning: 'DERIVED_NON_INTEGRATED_EQUIVALENT_UE' as const, physicalElection: NON_INTEGRATED_SLAB }
-        : { meaning: 'DERIVED_EQUIVALENT_UE' as const, integratedEmitterFloorId: floorId }), slab: rawSlab }] });
+      ? selectedAttic?.method === 'EXPLICIT_LOSSES' ? `Compact selected complete H/Q attic loss balance and ${floorWords('derived continuous ground slab')}`
+        : `Compact selected Table attic and ${floorWords('derived continuous ground slab')}`
+      : `Compact declared ordinary exterior roof and ${floorWords('derived continuous ground slab')}`,
+    groundFloorUe: [ground.entry] });
   return { status: 'authored', graph: composeSharedHeatPump(),
-    derived: { ...(soilResolution.provenance === undefined ? {} : { soilConductivityProvenance: soilResolution.provenance }), ...(heatingResolution.provenance === undefined ? {} : { heatingEmitterTypologyProvenance: heatingResolution.provenance }), ...(screening?.provenance === undefined ? {} : { screeningProvenance: screening.provenance }), ...(outdoorLawConventionalProvenance === undefined ? {} : { outdoorLawConventionalProvenance }), ...(exteriorBaseTemperatureProvenance === undefined ? {} : { exteriorBaseTemperatureProvenance }), footprintM2: footprint, perimeterM: perimeter, ...roofDerived, slabUe: floor.uValue,
+    derived: { ...(ground.soilProvenance === undefined ? {} : { soilConductivityProvenance: ground.soilProvenance }), ...(heatingResolution.provenance === undefined ? {} : { heatingEmitterTypologyProvenance: heatingResolution.provenance }), ...(screening?.provenance === undefined ? {} : { screeningProvenance: screening.provenance }), ...(outdoorLawConventionalProvenance === undefined ? {} : { outdoorLawConventionalProvenance }), ...(exteriorBaseTemperatureProvenance === undefined ? {} : { exteriorBaseTemperatureProvenance }), footprintM2: footprint, perimeterM: perimeter, ...roofDerived, slabUe: floor.uValue,
       ...('assessed' in authoredVentilation ? authoredVentilation.assessed : {}), bbioHygieneFlowM3PerHour: bbioHygiene, ...storeyDerived,
       ...(heatedPipeLengthProvenance === undefined ? {} : { heatedPipeLengthProvenance }) },
     provenance: { kind: occupied !== undefined ? 'COMPACT_RECTANGLE_OCCUPIED_GABLE' : g.storeys === 1
@@ -3533,9 +3502,8 @@ function authorCompactHouse(input: CompactResidentialConstructionInput,
         { inputPath: 'geometry', outputPath: 'building.envelope', rule: 'Explicit rectangle facade areas and slab/perimeter' },
         ...storeyDerivations,
         ...atticDerivation, ...planarBridgeDerivations,
-        { inputPath: 'envelope.slab', outputPath: 'building.envelope.floors[0].uValue',
-          rule: radiator ? 'REQ-079 explicitly elected ordinary slab: continuous Ue, Table 62 downward'
-            : 'Th-Bat §4.3.1.2.2.2.1 continuous Ue, Table 62 upward' },
+        groundFloorDerivation(e, radiator ? 'REQ-079 explicitly elected ordinary slab: continuous Ue, Table 62 downward'
+            : 'Th-Bat §4.3.1.2.2.2.1 continuous Ue, Table 62 upward'),
         ...(v.kind === 'ASSESSED_HYGRO_B_F4' ? [{ inputPath: 'ventilation.profile', outputPath: 'dh.system.extract.assessment',
           rule: 'BAHIA V12 Table31a/17; CCFAT §4.22 assessed inlet equivalent; §6.2 Dugd7' }] : []),
         ...compactBahiaSourceDerivations(v),
