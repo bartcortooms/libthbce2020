@@ -1,5 +1,5 @@
 {
-  "version": "0.12.0",
+  "version": "0.13.0",
   "results": {
     "electric": {
       "bbio": 109.66494,
@@ -39,9 +39,9 @@
     "electric-pv": {
       "bbio": 109.66494,
       "dh": 1747.70571,
-      "finalEnergy": 5349.68023,
-      "cep": 171.79822,
-      "cepNr": 171.79822
+      "finalEnergy": 5366.58366,
+      "cep": 172.30977,
+      "cepNr": 172.30977
     },
     "double-flow": {
       "bbio": 109.66494,
@@ -95,9 +95,9 @@
     "floor-pv": {
       "bbio": 109.66494,
       "dh": 1768.22543,
-      "finalEnergy": 2894.73614,
-      "cep": 97.50386,
-      "cepNr": 97.50386
+      "finalEnergy": 2908.78774,
+      "cep": 97.9291,
+      "cepNr": 97.9291
     },
     "variable-flow": {
       "bbio": 109.66494,

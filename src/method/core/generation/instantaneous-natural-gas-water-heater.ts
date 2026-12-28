@@ -86,9 +86,12 @@ function powerElection(value: unknown, path: string): WaterHeaterPowerElection {
   if (input.status !== 'ACTUAL') fail(`${path}.status`, 'Require ACTUAL or elected SOURCE_DEFAULT.');
   return Object.freeze({ status: 'ACTUAL', powerW: nonnegative(input.powerW, `${path}.powerW`), source: named(input.source, `${path}.source`) });
 }
+/** Our own hypothesis, for a comparison only: a loss at rest that nobody declared counts as zero. */
+export type NoDefaultLoss = 'OWN_HYPOTHESIS:GAS_HEATER_WITHOUT_DEFAULT_LOSS';
+const DEFAULT_LOSS_PERCENT = 1.5;
 const preparedObjects = new WeakSet<PreparedInstantaneousNaturalGasWaterHeater>();
 /** ✅ AnnexeIII §8.20 Tables124–128, Eqs1120/1123: kW capacity and percent efficiency normalized once. */
-export function prepareInstantaneousNaturalGasWaterHeater(value: unknown): PreparedInstantaneousNaturalGasWaterHeater {
+export function prepareInstantaneousNaturalGasWaterHeater(value: unknown, hypothesis?: NoDefaultLoss): PreparedInstantaneousNaturalGasWaterHeater {
   const input = record(value, 'waterHeater');
   keys(input, ['generatorId', 'generationId', 'groupId', 'kind', 'type', 'fuel', 'service', 'pilot', 'count', 'productId', 'source', 'basis',
     'nominalPowerKW', 'nominalEfficiency', 'standbyLossAt30', 'nominalAuxiliary', 'standbyAuxiliaryPowerW', 'standbyAuxiliarySource',
@@ -145,7 +148,7 @@ export function prepareInstantaneousNaturalGasWaterHeater(value: unknown): Prepa
     standbyAuxiliarySource: named(input.standbyAuxiliarySource, 'waterHeater.standbyAuxiliarySource') });
   const result = Object.freeze({ generatorId: declaration.generatorId, generationId: declaration.generationId, groupId: declaration.groupId,
     declaration, maximumPower, nominalEfficiencyPercentPCI, minimumWaterTemperatureC,
-    standbyLossAt30: watts(nonnegative(standbyLossAt30.status === 'ACTUAL' ? standbyLossAt30.powerW : maximumPower * 1.5 / 100, 'waterHeater.standbyLossAt30W')),
+    standbyLossAt30: watts(nonnegative(standbyLossAt30.status === 'ACTUAL' ? standbyLossAt30.powerW : maximumPower * (hypothesis === undefined ? DEFAULT_LOSS_PERCENT : 0) / 100, 'waterHeater.standbyLossAt30W')),
     nominalAuxiliary: watts(nominalAuxiliary.status === 'ACTUAL' ? nominalAuxiliary.powerW : 0), standbyAuxiliary: watts(declaration.standbyAuxiliaryPowerW) });
   preparedObjects.add(result); return result;
 }

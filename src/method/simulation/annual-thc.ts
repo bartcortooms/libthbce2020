@@ -730,7 +730,8 @@ function preparePhotovoltaic(input: DirectFamilyThCAnnualInput | ResidentialShar
     'Th-C local production selection requires exactly its building photovoltaic declaration.');
   if (!selected) return undefined;
   // REQ-090: PV reads the hourly ledger, including actual cooling in a cooled group (REQ-089).
-  try { return prepareBuildingPhotovoltaic(input.photovoltaic!); }
+  const asks = (id: 'INVERTER_CURVE_POINTS' | 'PANEL_TILT_AS_RADIANS') => usesEnergyRule(input.comparisonProfile, id);
+  try { return prepareBuildingPhotovoltaic(input.photovoltaic!, { listedLoads: asks('INVERTER_CURVE_POINTS'), degreesAsRadians: asks('PANEL_TILT_AS_RADIANS') }); }
   catch (error) {
     if (error instanceof PhotovoltaicDeclarationError) {
       throw new ResidentialThCAnnualInputError([`photovoltaic${error.inputPath}`], error.message);

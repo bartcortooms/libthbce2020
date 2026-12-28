@@ -438,7 +438,8 @@ function roofCoefficientBySlope({ envelope }: Building, zone: Building['zones'][
     weighted += each * surface.inclination;
   }
   const fromVertical = area > 0 ? 90 - weighted / area : 90;
-  if (fromVertical > 80) return undefined;
+  // A roof of exactly 10° counts as flat, also when the mean is a rounding error away from it.
+  if (fromVertical > 80 - 1e-9) return undefined;
   return fromVertical > 60 ? ROOF_60_TO_80_DEG : ROOF_30_TO_60_DEG;
 }
 

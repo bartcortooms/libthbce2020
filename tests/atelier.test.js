@@ -720,11 +720,12 @@ describe('Atelier study files and links', () => {
   // Those of the houses with a heating circuit were taken again for AMB-161, and every Bbio for AMB-036 and AMB-052,
   // with the Cep of the two cooled houses. The other figures stayed the same.
   // All were taken again for AMB-217: windows open over 1 °C.
+  // The Cep of the two houses with panels was taken again for AMB-237: the inverter follows the entered peak power.
   it.each([
     ['rectangle', 'typical', 72.43484234852075, 793.7103142541582, 59.33420586522806, 59.33420586522806],
     ['drawing', 'hygro', 80.64281645253527, 1011.7820822894381, 149.5990374748358, 149.5990374748358],
     ['pitched', 'electric', 81.6312628798622, 1077.4538105595875, 177.03770280435936, 177.03770280435936],
-    ['attic', 'electric-pv', 73.46620004799139, 1012.3384751262797, 152.7615695116313, 152.7615695116313],
+    ['attic', 'electric-pv', 73.46620004799139, 1012.3384751262797, 153.22147159396727, 153.22147159396727],
     ['drawing', 'double-flow', 80.64281645253527, 1024.6714895946006, 158.71820374926796, 158.71820374926796],
     ['pitched', 'air-air', 81.6312628798622, 1084.7632489033438, 117.05615439972924, 117.05615439972924],
     ['attic', 'air-water', 73.46620004799139, 1017.6244302328316, 104.84788879135209, 104.84788879135209],
@@ -732,7 +733,7 @@ describe('Atelier study files and links', () => {
     ['pitched', 'floor-cooling', 82.13751794351569, 1084.7126524283685, 121.25014890085298, 121.25014890085298],
     ['attic', 'floor-cet', 73.98867285423314, 1014.692996635558, 95.0914602058406, 95.0914602058406],
     // Taken again for AMB-170: the last digits of the pressure make the thermostat of the tank start an hour later or earlier.
-    ['rectangle', 'floor-pv', 72.43484234852075, 824.7982261242015, 81.67780679809681, 81.67780679809681],
+    ['rectangle', 'floor-pv', 72.43484234852075, 824.7982261242015, 82.05473000913922, 82.05473000913922],
     ['drawing', 'gas', 80.64281645253527, 1008.3799345178916, 120.82103371383567, 120.82103371383567],
     // Since 0.7.0 the boiler counts each hour at rest once (AMB-098).
     ['attic', 'combi', 73.46620004799139, 1000.2047800757462, 87.92425916435799, 87.92425916435799],

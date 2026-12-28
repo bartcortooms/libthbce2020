@@ -54,6 +54,25 @@ const detectsInPart = (study: Ruled) =>
       return Math.max(...given) > 0 && Math.min(...given) < 24
     })
   })
+/** A gas water heater whose loss at rest nobody declared. */
+const hasUnknownLoss = (study: Ruled) =>
+  componentsOf(study).some(
+    component =>
+      component.kind === 'STANDALONE_GAS_WATER_HEATER' &&
+      component.installation.generator.standbyLossAt30.status === 'SOURCE_DEFAULT'
+  )
+/** A heat pump on outdoor air that warms water for heating, without the measured value at −7 °C. */
+const hasUnknownFrost = (study: Ruled) =>
+  componentsOf(study).some(component => {
+    const { system, installation } = component as {
+        system?: { heatPump?: { heating?: Machine } }
+        installation?: { generator?: Machine }
+      },
+      machine = system?.heatPump?.heating ?? installation?.generator
+    return machine?.kind === 'AIR_OUTDOOR_WATER_HEATING' && machine.performance !== undefined
+  })
+type Machine = { kind?: string; performance?: object }
+const hasPanels = (study: Ruled) => componentsOf(study).some(({ kind }) => kind === 'BUILDING_PHOTOVOLTAIC')
 const rule = (there: boolean, words: string) => (there ? [words] : [])
 type Zones = Building['zones']
 const betweenStoreys = (zones: Zones) =>
@@ -64,7 +83,7 @@ const betweenStoreys = (zones: Zones) =>
       'Air moves from one storey of a home to another. In the text it does not.'
     )
   )
-/** Its roof counts as sloped: 10° or more on average, in a zone that air crosses. */
+/** Its roof counts as sloped: more than 10° on average, in a zone that air crosses. */
 const underSlope = ({ zones, envelope: { roofs, windows } }: Building) =>
   zones.some(({ groups, infiltrationGeometry: air }) => {
     const own = [...roofs, ...windows].filter(
@@ -72,7 +91,9 @@ const underSlope = ({ zones, envelope: { roofs, windows } }: Building) =>
       ),
       area = own.reduce((sum, each) => sum + each.area, 0)
     return (
-      air?.winterTraversant && own.reduce((sum, each) => sum + each.area * each.inclination, 0) >= 10 * area && area > 0
+      air?.winterTraversant &&
+      own.reduce((sum, each) => sum + each.area * each.inclination, 0) > 10.000001 * area &&
+      area > 0
     )
   })
 type Surface = Pick<Building['envelope']['walls'][number], 'declaredEffectiveBoundary' | 'opaqueSolar'>
@@ -119,6 +140,31 @@ const rulesOfCep = (study: Ruled, zones: Zones) => [
       'La détection de présence règle l’éclairage du parking à toute heure. Dans le texte, elle ne le règle qu’aux heures données.',
       'Presence detection controls the light of the car park at every hour. In the text it does so in the given hours only.'
     )
+  ),
+  ...rule(
+    hasUnknownLoss(study),
+    L(
+      'Un chauffe-eau à gaz sans donnée du fabricant ne perd rien au repos. Dans le texte, il perd 1,5 % de sa puissance.',
+      'A gas water heater without data of its maker loses nothing at rest. In the text it loses 1.5 % of its power.'
+    )
+  ),
+  ...rule(
+    hasUnknownFrost(study),
+    L(
+      'À −7 °C, une pompe à chaleur aux performances inconnues garde 60 % de son COP à 7 °C. Dans le texte, elle en garde 50 %.',
+      'At −7 °C a heat pump of unknown performance keeps 60 % of its COP at 7 °C. In the text it keeps 50 %.'
+    )
+  ),
+  ...rule(
+    hasPanels(study),
+    L(
+      'Les panneaux solaires sont un peu plus chauds et leur onduleur donne un peu moins à faible charge que dans le texte.',
+      'The solar panels are a little warmer, and their inverter gives a little less at low load, than in the text.'
+    )
+  ),
+  L(
+    'Le chauffage suit le début et la fin de la saison dans l’heure. Dans le texte, il attend le lendemain.',
+    'The heating follows the start and the end of the season within the hour. In the text it waits for the next day.'
   ),
   ...rule(
     zones.some(({ isCooled }) => !isCooled),

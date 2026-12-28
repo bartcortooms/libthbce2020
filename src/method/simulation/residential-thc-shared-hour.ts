@@ -367,7 +367,8 @@ export function prepareResidentialSharedThCSequence(input: ResidentialSharedThCC
   const prepared = prepareResidentialSharedHpConnectedHour(input.sharedSystem, { group, usage: zone.usage },
     { groupId: group.id, generationId: hydraulic.generationId, emitter: hydronicMember(input.emitter), hydraulic },
     { refilledCold: usesEnergyRule(input.comparisonProfile, 'TANK_REFILLED_COLD') ? 'OWN_HYPOTHESIS:TANK_REFILLED_COLD' : undefined,
-      timePerMachine: usesEnergyRule(input.comparisonProfile, 'HOT_WATER_TIME_PER_MACHINE') });
+      timePerMachine: usesEnergyRule(input.comparisonProfile, 'HOT_WATER_TIME_PER_MACHINE'),
+      frost: usesEnergyRule(input.comparisonProfile, 'SMALL_HEAT_PUMP_IN_FROST') ? 'OWN_HYPOTHESIS:SMALL_HEAT_PUMP_IN_FROST' : undefined });
   if (prepared.groupId !== group.id || prepared.generationId !== input.hydraulic.generationId ||
       input.generationControl?.distributionMaximumC === undefined) {
     throw new Error('Shared Th-C hydraulic and generation must belong to one installed machine.');
@@ -379,7 +380,8 @@ export function prepareResidentialSharedThCSequence(input: ResidentialSharedThCC
   const origin = { ...checkpoint.origin };
   // REQ-089 §4.6.3.2: a cooled group (i_clim = 1) runs the Th-B cooling recurrences; an uncooled one has Aut_fr,pro = 0.
   const season = new ResidentialThCSeason(group.area, checkpoint.seasonHistory, state.endHour,
-    cooledInput === undefined ? 'UNCOOLED' : 'COOLED', input.weather.data.data.map(row => row.temperature), sharedSeason);
+    cooledInput === undefined ? 'UNCOOLED' : 'COOLED', input.weather.data.data.map(row => row.temperature), sharedSeason,
+    usesEnergyRule(input.comparisonProfile, 'EQUIPMENT_FOLLOWS_AT_ONCE') ? 'OWN_HYPOTHESIS:EQUIPMENT_FOLLOWS_AT_ONCE' : undefined);
   if (state.endHour % 24 !== 0 && season.effectiveForNextHour().authorized !== state.effectiveHeating.authorized) {
     throw new Error('Shared Th-C effective checkpoint contradicts its season history.');
   }

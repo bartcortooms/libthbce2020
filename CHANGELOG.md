@@ -2,6 +2,14 @@
 
 Each version says what it changes in **calculated results** and in **declarations and the interface**. [Releases](docs/releases.md) explains when the version changes. The newest version comes first, and a version is released when its [tag](https://github.com/bartcortooms/libthbce2020/tags) exists.
 
+## 0.13.0
+
+### Calculated results
+
+- **The power of a solar inverter that nobody declared** follows the peak power of the panels as it was entered, before the margin for values that are not certified. The inverter is larger, so its load is lower. Nothing changes for certified panels or a declared inverter. The Cep of our two examples with declared panels and such an inverter rises by 0.3 and 0.4 %. (AMB-237)
+- **Closest to official results** has five more rules for Cep. A gas water heater without a declared loss at rest has none (`no-gas-default-loss`). A heat pump on outdoor air without measured values keeps 60 % of its COP at −7 °C (`heat-pump-in-frost`). The equipment follows the season of its group within the hour (`season-at-once`). The curve of an inverter without data is read at the listed loads alone (`inverter-points`), and panels send less heat to the sky (`panel-sky`). They stood in the register before, but could not be calculated with. ([the register](docs/official-results.md#the-differences))
+- **A roof of exactly 10°** counts as flat in the closest calculation, and in `roof-by-slope`.
+
 ## 0.12.0
 
 ### Calculated results

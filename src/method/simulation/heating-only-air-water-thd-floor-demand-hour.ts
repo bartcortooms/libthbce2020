@@ -1,6 +1,6 @@
 import { emitterClassFits, resolveHeatingEmitterTypology, type HydronicHeatingHeatPumpDeclaration } from '../core/generation/heating-emitter-typology.js';
 import type { ExteriorBaseTemperatureSite } from '../core/climate/site-base-temperature.js';
-import { prepareAirWaterHeatPump, type AirWaterHeatPumpInput } from '../core/generation/air-water-heat-pump.js';
+import { prepareAirWaterHeatPump, type AirWaterHeatPumpInput, type SmallHeatPumpInFrost } from '../core/generation/air-water-heat-pump.js';
 /** REQ-098 / AMB-061: declaration-only heating machine; actual matched hydronic emitter/network/recovery/history only. */
 import { calculateDhSingleEmitterHeatingStep,
   type DhSingleEmitterHeatingStepInput, type DhSharedHpHydronicEmitterInput, type DhSingleUnderfloorEmitterInput, type DhSingleHydronicRadiatorEmitterInput } from '../core/thermal-model/dh-heating-emission.js';
@@ -180,7 +180,7 @@ export function resolveHeatingOnlyAirWaterInstallation(input: HeatingOnlyAirWate
   const installation: HeatingOnlyAirWaterRadiatorInstallation = Object.freeze({ ...input, emitter: input.emitter, generator: typology.product, hydraulic: resolved.circuit });
   return { installation, ...provenance };
 }
-export function prepareHeatingOnlyAirWaterInstallation(input: HeatingOnlyAirWaterHydronicInstallation, groupId: string) {
+export function prepareHeatingOnlyAirWaterInstallation(input: HeatingOnlyAirWaterHydronicInstallation, groupId: string, hypothesis?: SmallHeatPumpInFrost) {
   if (!input || typeof input.source !== 'string' || !input.source.trim() ||
       typeof input.basis !== 'string' || !input.basis.trim() ||
       input.generator?.groupId !== groupId || input.hydraulic?.groupId !== groupId ||
@@ -194,7 +194,7 @@ export function prepareHeatingOnlyAirWaterInstallation(input: HeatingOnlyAirWate
   }
   const typology = requireSharedHpHydronicPairing(input.emitter, input.hydraulic);
   requireHeatingOnlyHydraulicControl(input.generationControl, deriveUnderfloorIntergroupMaximum(input.hydraulic));
-  const generator = prepareAirWaterHeatPump(input.generator);
+  const generator = prepareAirWaterHeatPump(input.generator, hypothesis);
   if (!emitterClassFits(generator.compressor.emitterTypology, typology)) {
     throw new Error('Heating-only product Table216 typology must match the actual installed hydronic emitter.');
   }
