@@ -104,6 +104,8 @@ After a change in `fast/engine`, run `npm run fast`. It needs the version of Rus
 
 The engine has tests of its own (`cargo test --release` in `fast/engine`). They compare it with the test cases and the invented years of the specification.
 
+For one part there is more than tests: [a proof](../fast/proof/README.md) that the hourly heat balance solves the equations of the specification.
+
 ## Its parts
 
 | Path | What it holds |
