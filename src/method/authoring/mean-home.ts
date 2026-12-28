@@ -84,8 +84,9 @@ function homesOfPlant({ installation, hydraulic, hotWater, system }: SharedPlant
 /**
  * AMB-218 and AMB-226: a shared boiler or heat pump and its pipes are declared whole, for all homes of the building. The mean home gets an equal part of them.
  * AMB-220: with a boiler or heat pump of two zones, `onPlant` is the number of homes of both. The pipes then serve both or this zone alone.
+ * AMB-256: when it also serves other buildings, `inBuilding` is the number of homes of this one. Its pipes may serve them alone.
  */
-export function requireSharedPlantOfBuilding(homes: number, components: readonly PlacedDeclaration[], { onPlant = homes, onPanels = homes }: HomesOfBothZones = {}): void {
+export function requireSharedPlantOfBuilding(homes: number, components: readonly PlacedDeclaration[], { onPlant = homes, onPanels = homes, inBuilding = homes }: HomesOfBothZones = {}): void {
   for (const { path, component } of components) {
     if (component.kind === 'BUILDING_PHOTOVOLTAIC') {
       requirePanelsOfBuilding(path, component as BuildingPhotovoltaicComponent, onPanels);
@@ -97,14 +98,14 @@ export function requireSharedPlantOfBuilding(homes: number, components: readonly
       continue;
     }
     for (const [found, field] of homesOfPlant(component as SharedPlantOwners)) {
-      requireInput(found === undefined || found === onPlant || (found === homes && field !== 'installation.homes' && field !== 'system.homes'), 'INVALID_DECLARATION', [`${path}.${field}`],
+      requireInput(found === undefined || found === onPlant || ((found === homes || found === inBuilding) && field !== 'installation.homes' && field !== 'system.homes'), 'INVALID_DECLARATION', [`${path}.${field}`],
         `The building has ${onPlant} ${onPlant === 1 ? 'home' : 'homes'}. Give the same number here: what other homes ask of a shared plant is not known.`);
     }
   }
 }
 
 /** The homes of both zones of a building, where they share a boiler or heat pump (AMB-220) or the panels (AMB-224). */
-export interface HomesOfBothZones { readonly onPlant?: number; readonly onPanels?: number }
+export interface HomesOfBothZones { readonly onPlant?: number; readonly onPanels?: number; readonly inBuilding?: number }
 
 /** AMB-224: the panels are those of the whole building, so the number of homes that use them must be known. */
 function requirePanelsOfBuilding(path: string, { installation: { homes } }: BuildingPhotovoltaicComponent, wanted: number): void {

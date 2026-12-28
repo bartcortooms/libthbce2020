@@ -235,7 +235,8 @@ function backupOf({ records, mapped, blockers }: Reading, { backup, machine }: P
 /** What has no place in the installation but would change the Cep. A plant for the whole building brings its own hot-water loop. */
 function surroundings({ records, approximated, blockers }: Reading, shared: boolean) {
   if (records.any(records.building, 'Escalator_Collection')) blockers.add('SHARED_SERVICES')
-  const links = records.list(records.group, 'Emetteur_ECS_Collection', 'Emetteur_ECS').map(item => records.number(records.child(item, 'Distribution_Groupe_ECS'), 'Id_Dist_Primaire'))
+  const pipes = records.list(records.group, 'Emetteur_ECS_Collection', 'Emetteur_ECS').map(item => records.child(item, 'Distribution_Groupe_ECS')), links = pipes.map(item => records.number(item, 'Id_Dist_Primaire'))
+  if (pipes.some(item => !records.off(item, 'l_hvc_2nd_e'))) blockers.add('HOT_WATER_PIPES_OUTSIDE')
   const branches = records.list(records.input, 'Distribution_Intergroupe_ECS_Collection', 'Distribution_Intergroupe_ECS').filter(item => links.includes(records.number(item, 'Index') ?? Number.NaN))
   if (!shared && branches.some(item => !records.off(item, 'Type_Reseau_Intergroupe_ECS'))) blockers.add('HOT_WATER_NETWORK')
   const lamps = records.list(records.group, 'Eclairage_Collection', 'Eclairage')
@@ -395,7 +396,7 @@ function pumpOfBuilding(reading: Reading, names: Names, shared: SharedPump, hotW
 function sharesUnread(shared: SharedPlant | undefined, sharing: Sharing | undefined, installed: Installed | undefined) {
   const own = (shared?.boiler ?? shared?.pump)?.generation
   if (!sharing || (own && sharingBy(own, sharing))) return false
-  return sharing.more || (!shared && sharing.generations.size > 0 && installed !== undefined && installed.equipment.heating !== 'DIRECT_JOULE')
+  return sharing.more || sharing.plant !== undefined || (!shared && sharing.generations.size > 0 && installed !== undefined && installed.equipment.heating !== 'DIRECT_JOULE')
 }
 
 /** The plant of a whole building, when that is what the file describes. */

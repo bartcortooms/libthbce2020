@@ -11,7 +11,7 @@ import type { ExteriorAirInlets } from '../core/ventilation/exterior-inlet.js';
 import { prepareFictitiousHallTransferFromPreviousHumidity } from '../core/ventilation/fictitious-hall.js';
 import { hasAnalyticalNoExchange, hasNumericalHallResolution, solveZoneAirflow, type DhComparisonMassFlows,
   type GroupAirEndpoint, type ZoneAirflowGroup, type ZoneAirflowInput, type ZoneAirflowResult, type ZoneGroupAirflow } from '../core/ventilation/zone-airflow.js';
-import { hourTogether, type PlantRequest, type ZoneOnPlantHour } from '../core/thermal-model/zones-on-one-plant.js';
+import { AT_REST, hourTogether, type OthersOnPlantHour, type PlantRequest } from '../core/thermal-model/zones-on-one-plant.js';
 import { cubicMetersPerHour, kelvin, kelvinToCelsius, type Celsius, type Kelvin } from '../utils/units.js';
 
 /** What the balance of air of one hour needs from a group: its mechanical flows, its leaks and the air it had an hour before. */
@@ -39,7 +39,7 @@ export function exchangeWithGroups(hallMassFlow: number, entering: readonly AirF
 export interface AirOfHour { readonly pressure: ZoneAirflowResult; readonly fromGroups?: readonly AirFromGroups[] }
 
 /** The year of one group. It asks for the balance of air of every hour, and with a common plant also for what the others ask of it, and goes on with the answers. */
-export type GroupYear<R> = Generator<AirBalanceRequest | PlantRequest, R, AirOfHour | ZoneOnPlantHour>;
+export type GroupYear<R> = Generator<AirBalanceRequest | PlantRequest, R, AirOfHour | OthersOnPlantHour>;
 type Step<R> = IteratorResult<AirBalanceRequest | PlantRequest, R>;
 
 /** Asks for the balance of air. The answer to such a request is always that balance. */
@@ -66,6 +66,8 @@ export interface GroupInZone<R> {
   readonly groupId: string;
   /** The number of homes. The year is that of their mean home, and the balance of air takes them all. */
   readonly homes: number;
+  /** The number of its building, where a plant serves several (AMB-256). */
+  readonly building?: number;
   readonly year: GroupYear<R>;
   /** The temperature of its air at the end of the year. */
   readonly endAir: (result: R) => Kelvin;
@@ -169,7 +171,7 @@ function throughRealHall(flow: ZoneAirflowResult, previous: readonly GroupAirEnd
 }
 
 /** Goes on with a year. Its messages are collected where `within` says. */
-const goOn = <R>({ within, year }: GroupInZone<R>, answer: AirOfHour | ZoneOnPlantHour): Step<R> => within(() => year.next(answer));
+const goOn = <R>({ within, year }: GroupInZone<R>, answer: AirOfHour | OthersOnPlantHour): Step<R> => within(() => year.next(answer));
 
 /** The groups or zones on one plant tell each other what they ask of it, until each goes on to its next hour (AMB-220, AMB-233). */
 function tellOthers<R>(members: readonly GroupInZone<R>[], steps: Step<R>[]): void {
@@ -177,7 +179,8 @@ function tellOthers<R>(members: readonly GroupInZone<R>[], steps: Step<R>[]): vo
     const asked = steps.flatMap(({ done, value }) => done !== true && 'asked' in value ? [value.asked] : []);
     if (asked.length === 0) return;
     if (asked.length < steps.length) throw new Error('All years on a common plant ask it for heat in the same hour.');
-    members.forEach((member, i) => { steps[i] = goOn(member, hourTogether(asked.filter((_, k) => k !== i))); });
+    const others = (i: number, counts: (k: number) => boolean) => hourTogether(asked.filter((_, k) => k !== i && counts(k)));
+    members.forEach((member, i) => { steps[i] = goOn(member, { all: others(i, () => true), inBuilding: member.building === undefined ? AT_REST : others(i, k => members[k]!.building === member.building) }); });
   }
 }
 

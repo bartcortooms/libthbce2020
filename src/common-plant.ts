@@ -59,10 +59,12 @@ const sharedPartsOf = (plant: Plant) => !isPump(plant)
   : { words: pumpWords(plant), homes: ['system.homes', plant.system.homes], pipes: ['hydraulic.intergroup', plant.hydraulic.intergroup],
     loop: ['system.secondary.primaryNetwork', plant.system.secondary.primaryNetwork] } as const
 
-/** Those that share a plant: the two zones of a building (AMB-220), or the groups of a zone (AMB-233). */
-export interface Sharers { readonly path: 'zones' | 'groups', readonly all: string, readonly together: string }
-export const ZONES: Sharers = { path: 'zones', all: 'Both zones', together: 'Both zones together' }
-export const GROUPS: Sharers = { path: 'groups', all: 'All groups', together: 'All groups together' }
+/** Those that share a plant: the two zones of a building (AMB-220), the groups of a zone (AMB-233), or the zones of several buildings (AMB-256). */
+export interface Sharers { readonly all: string, readonly together: string, readonly pathOf: (i: number) => string
+  /** The number of the building of each, where there are several, and the homes of each building. */
+  readonly buildings?: { readonly of: readonly number[], readonly homes: readonly number[] } }
+export const ZONES: Sharers = { pathOf: i => `zones[${i}]`, all: 'Both zones', together: 'Both zones together' }
+export const GROUPS: Sharers = { pathOf: i => `groups[${i}]`, all: 'All groups', together: 'All groups together' }
 
 /** Whether all name the generation of one boiler or heat pump. */
 export function haveOnePlant(declarations: readonly StudyDeclaration[]): boolean {
@@ -76,19 +78,31 @@ export function homesOnPlant({ installation }: StudyDeclaration): number | undef
 }
 
 /** Checks a boiler or a heat pump that serves all of them, with `homes` homes together. */
-export function checkPlant(declarations: readonly StudyDeclaration[], homes: number, { path, all, together }: Sharers): void {
+export function checkPlant(declarations: readonly StudyDeclaration[], homes: number, { pathOf, all, together, buildings }: Sharers): void {
   const at = declarations.map(plantOf), plants = declarations.map(({ installation }, i) => installation.components[at[i]!] as Plant), name = NAMES[plants[0]!.kind]
-  const [first, ...others] = plants.map(sharedPartsOf) as [ReturnType<typeof sharedPartsOf>], where = (i: number) => `${path}[${i}].installation.components[${at[i]}]`
+  const [first, ...others] = plants.map(sharedPartsOf) as [ReturnType<typeof sharedPartsOf>], where = (i: number) => `${pathOf(i)}.installation.components[${at[i]}]`
   check(first.homes[1] === homes, `${where(0)}.${first.homes[0]}`, `${together} have ${homes} flats. Give this number for their common ${name}.`)
   others.forEach((other: ReturnType<typeof sharedPartsOf>, k) => {
     const words: Record<string, unknown> = other.words
     for (const [field, value] of Object.entries(first.words)) check(same(value, words[field]), `${where(k + 1)}.${field}`, `${all} describe their common ${name} in the same words.`)
-    // The pipes behind the plant are those of all homes, or of each zone or group alone.
-    for (const key of ['pipes', 'loop'] as const) {
-      const [one, two] = [first[key][1], other[key][1]], ofAll = [one, two].map(network => (network as { homes?: number } | undefined)?.homes === homes)
-      check(ofAll[0] === ofAll[1] && (!ofAll[0] || same(one, two)), `${where(k + 1)}.${other[key][0]}`, `Pipes that ${all.toLowerCase()} share are declared whole and in the same words in each.`)
-    }
   })
+  const parts = [first, ...others], homesOf = (network: unknown) => (network as { homes?: number } | undefined)?.homes
+  // The pipes behind the plant are those of all homes, of one building, or of each zone or group alone.
+  const alike = (members: readonly number[], served: number, whose: string) => {
+    const [one, ...more] = members as [number]
+    for (const key of ['pipes', 'loop'] as const) for (const i of more) {
+      const [mine, theirs] = [parts[one]![key][1], parts[i]![key][1]], common = [mine, theirs].map(network => homesOf(network) === served)
+      check(common[0] === common[1] && (!common[0] || same(mine, theirs)), `${where(i)}.${parts[i]![key][0]}`, `Pipes that ${whose.toLowerCase()} share are declared whole and in the same words in each.`)
+    }
+  }
+  alike(parts.map((_, i) => i), homes, all)
+  buildings?.homes.forEach((served, b) => { alike(parts.flatMap((_, i) => buildings.of[i] === b ? [i] : []), served, ZONES.all) })
+}
+
+/** Whether the plant of a study stands among the rooms, which it then warms. */
+export function warmsRooms({ installation }: StudyDeclaration): boolean {
+  const plant = installation.components.find(isPlant)
+  return plant !== undefined && (plant.kind === PUMP ? plant.system.storage.position.kind === 'HEATED_VOLUME' : plant.installation.generator.location === 'HEATED_VOLUME')
 }
 
 export interface SettleOption {

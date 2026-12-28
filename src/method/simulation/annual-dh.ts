@@ -14,7 +14,7 @@ import { prepareStandaloneGasHotWater, standaloneGasHotWaterHour, standaloneGasG
 import { comfortLedgerHour, type ComfortHeatSources } from './ledger/comfort-ledger.js';
 import type { DirectJouleGenerator } from '../core/generation/direct-joule.js';
 import { prepareDhMiEcsDemand } from '../core/thermal-model/dh-ecs-demand.js';
-import { AT_REST, askTogether, type PlantBeside, type PlantRequest } from '../core/thermal-model/zones-on-one-plant.js';
+import { NOBODY, askTogether, type PlantBeside, type PlantRequest } from '../core/thermal-model/zones-on-one-plant.js';
 import { prepareSharedGasRadiatorHeating, sharedGasGenerationAmbient, advanceSharedGasRadiatorGeneration, requireSharedGasHeatingCheckpoint, zoneOnPlantHour, type PlantMemory, type SharedGasRadiatorHeatingInstallation, type SharedGasDhHeatingCheckpoint } from './shared-gas-radiator-heating.js';
 import { preparePelletComplementaryHeating, requirePelletHeatingCheckpoint, calculatePelletComplementaryHeatingHour, type PelletComplementaryHeatingInstallation, type PelletHeatingCheckpoint } from './pellet-complementary-heating.js';
 import { prepareGasRadiatorHeating, gasHeatingAmbient, advanceGasRadiatorGeneration, captureHouseCeilingFans, type HouseCeilingFans, requireGasHeatingCheckpoint, type GasRadiatorHeatingInstallation, type GasDhHeatingCheckpoint } from './gas-radiator-heating.js';
@@ -818,7 +818,7 @@ const tellPlant = (homes: number, designMeanC: number, heatingAuthorized: boolea
 /** An hour that nobody else has a part in. The trials of the first hour only look for the state of the rooms, which does not depend on the plant. */
 function untold<R>(hour: Generator<PlantRequest, R, unknown>): R {
   let step = hour.next();
-  while (step.done !== true) step = hour.next(AT_REST);
+  while (step.done !== true) step = hour.next(NOBODY);
   return step.value;
 }
 

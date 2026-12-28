@@ -45,13 +45,16 @@ function panelsOfBoth(declarations: readonly [StudyDeclaration, StudyDeclaration
 }
 
 interface Shared { readonly season: boolean, readonly plant: boolean, readonly panels: boolean }
-/** Whether both zones have one boiler or heat pump, the same panels and the same heating season (Annexe III §8.4), after checking what they share. */
-function sharedBy([first, second]: readonly [StudyDeclaration, StudyDeclaration]): Shared {
+/**
+ * @internal Whether both zones have one boiler or heat pump, the same panels and the same heating season (Annexe III §8.4), after checking what they share.
+ * `more` says that the plant also serves other buildings, so that the caller checks it for all of them.
+ */
+export function sharedBy([first, second]: readonly [StudyDeclaration, StudyDeclaration], more = false): Shared {
   const own = generationsOf(first), shared = [...generationsOf(second)].filter(([id]) => own.has(id)), [one, other] = [first, second].map(usesOf)
   const plant = haveOnePlant([first, second])
   check(shared.every(([id, kind]) => (kind === 'DIRECT_JOULE_HEATING' || (plant && isPlantKind(kind))) && own.get(id) === kind), 'zones[1].installation.components',
     'Two zones can share electric heaters, or one gas boiler or heat pump on outdoor air that heats the rooms and the water. Other common plants are not calculated yet (AMB-206).')
-  if (plant) checkPlant([first, second], flatsOf(first) + flatsOf(second), ZONES)
+  if (plant && !more) checkPlant([first, second], flatsOf(first) + flatsOf(second), ZONES)
   const panels = panelsOfBoth([first, second])
   if (!one || !other) return { season: false, plant, panels }
   const connections = [one, other].map(uses => uses.seasonalNetworkConnections?.connection)
@@ -62,8 +65,8 @@ function sharedBy([first, second]: readonly [StudyDeclaration, StudyDeclaration]
   return { season: shared.length > 0 && connections[0] === 'PERMANENT', plant, panels }
 }
 
-/** The two zones of one building of flats, each declared as the only zone of its study. */
-function declarationsOf(studies: readonly Study[]): readonly [StudyDeclaration, StudyDeclaration] {
+/** @internal The two zones of one building of flats, each declared as the only zone of its study. */
+export function declarationsOf(studies: readonly Study[]): readonly [StudyDeclaration, StudyDeclaration] {
   check(Array.isArray(studies) && studies.length === 2, 'zones', 'Give the study of each of the two zones.')
   studies.forEach((study, i) => check(planOf(study).kind === 'house', `zones[${i}]`, 'Each zone needs its installed equipment.'))
   const [first, second] = studies.map(declaration) as [StudyDeclaration, StudyDeclaration], both = [first, second]
@@ -82,11 +85,13 @@ function declarationsOf(studies: readonly Study[]): readonly [StudyDeclaration, 
   return [first, second]
 }
 
+const total = (values: readonly number[]) => values.reduce((sum, value) => sum + value, 0)
 const days = Array.from({ length: 365 }, (_, day) => day), isIn = (season: readonly boolean[]) => (day: number) => season[day] === true
 
-/** The panels of a zone beside the electricity that the other uses in each hour, or nothing (AMB-224). */
-type PanelsOf = (i: number, uses: readonly number[]) => { readonly panels?: ZoneOnPanels }
-function panelsBeside(declarations: readonly StudyDeclaration[], shared: boolean): PanelsOf {
+/** @internal The panels of a zone beside the electricity that the other uses in each hour, or nothing (AMB-224). */
+export type PanelsOf = (i: number, uses: readonly number[]) => { readonly panels?: ZoneOnPanels }
+/** @internal */
+export function panelsBeside(declarations: readonly StudyDeclaration[], shared: boolean): PanelsOf {
   const homes = declarations.map(flatsOf), areas = declarations.map(areaOf)
   return (i, other) => shared ? { panels: { homes: homes[i]!, homesTogether: homes[0]! + homes[1]!, areaShare: areas[i]! / (areas[0]! + areas[1]!), other, own: [] } } : {}
 }
@@ -139,20 +144,37 @@ function progressOf(zone: number, onProgress: SimulationOptions['onProgress']): 
   })
 }
 
+/** @internal The zones on one plant. */
+export interface OnPlant {
+  readonly studies: readonly Study[]
+  readonly declarations: readonly StudyDeclaration[]
+  /** For each zone those that share its heating season. */
+  readonly seasons: readonly (readonly number[])[]
+  readonly panels: PanelsOf
+  /** The other zone of the building of each, if there is one. */
+  readonly partners: readonly (number | undefined)[]
+  /** The number of the building of each, where there are several (AMB-256). */
+  readonly buildings?: readonly number[]
+}
 /**
- * Two zones on one boiler or heat pump (AMB-220). Their years run side by side, so that each hour knows what both ask of the plant.
- * Under common panels each also needs the electricity of the other. What a zone uses does not depend on the panels, so one year before gives that.
+ * @internal Two zones on one boiler or heat pump (AMB-220), or the zones of several buildings (AMB-256). Their years run side by side, so that each hour knows what all ask of the plant.
+ * Under common panels each also needs the electricity of the other zone. What a zone uses does not depend on the panels, so one year before gives that.
  */
-async function yearsOnPlant(studies: readonly Study[], declarations: readonly StudyDeclaration[], options: SimulationOptions, shared: boolean, panels: PanelsOf) {
-  const homes = declarations.map(flatsOf), areas = declarations.map(areaOf), homesTogether = homes[0]! + homes[1]!, uses: (readonly number[])[] = [[], []], ids = declarations.map(({ building }) => building.zones[0]!.id)
+export async function yearsOnPlant({ studies, declarations, seasons, panels, partners, buildings }: OnPlant, options: SimulationOptions) {
+  const homes = declarations.map(flatsOf), areas = declarations.map(areaOf), uses: (readonly number[])[] = studies.map(() => []), ids = declarations.map(({ building }) => building.zones[0]!.id)
+  const homesTogether = total(homes), area = total(areas), usesBeside = (i: number) => partners[i] === undefined ? [] : uses[partners[i]]!
+  const inBuilding = (i: number) => {
+    const partner = partners[i]
+    return buildings === undefined || partner === undefined ? {} : { inBuilding: { homes: homes[i]! + homes[partner]!, areaShare: areas[i]! / (areas[i]! + areas[partner]!) } }
+  }
   const year = async ({ onProgress, ...asked }: SimulationOptions) => {
-    const season = seasonsTogether(shared ? [[1], [0]] : [[], []]), besides = studies.map((_, i): BesideOthers =>
-      ({ ...season.of(i), ...panels(i, uses[1 - i]!), plant: { homes: homes[i]!, homesTogether, areaShare: areas[i]! / (areas[0]! + areas[1]!) } }))
-    const zones = await yearsTogether(studies, asked, { word: 'zone', ids, homes, run: runZonesOnPlant, group: {}, beside: i => besides[i]!, progressOf: i => progressOf(i, onProgress) })
+    const season = seasonsTogether(seasons), besides = studies.map((_, i): BesideOthers =>
+      ({ ...season.of(i), ...panels(i, usesBeside(i)), plant: { homes: homes[i]!, homesTogether, areaShare: areas[i]! / area, ...inBuilding(i) } }))
+    const zones = await yearsTogether(studies, asked, { word: buildings ? 'building' : 'zone', ids, homes, ...(buildings && { buildings }), run: runZonesOnPlant, group: {}, beside: i => besides[i]!, progressOf: i => progressOf(i, onProgress) })
     besides.forEach((beside, i) => { uses[i] = beside.panels?.own ?? [] })
     return { zones, own: season.own }
   }
-  if (panels(0, []).panels && needsYear(options.indicators)) await year({ indicators: ['finalEnergy'] })
+  if (studies.some((_, i) => panels(i, []).panels) && needsYear(options.indicators)) await year({ indicators: ['finalEnergy'] })
   return year(options)
 }
 
@@ -183,15 +205,22 @@ export async function simulateZones(studies: readonly Study[], options: ZonesOpt
   const { settle, ...each } = options
   checkSettle(settle)
   const declarations = declarationsOf(studies), shared = sharedBy(declarations), season = shared.season && needsYear(options.indicators)
-  const panels = panelsBeside(declarations, shared.panels), onPlant = shared.plant ? await yearsOnPlant(studies, declarations, each, season, panels) : undefined
+  const panels = panelsBeside(declarations, shared.panels), onPlant = shared.plant ? await yearsOnPlant({ studies, declarations, seasons: season ? [[1], [0]] : [[], []], panels, partners: [1, 0] }, each) : undefined
   const own = !season ? undefined : onPlant ? onPlant.own : await ownSeasons(studies, panels)
   const zones = onPlant?.zones ?? await yearsBeside(studies, each, own, panels)
+  return { ...buildingOf(declarations, zones), ...(own ? { sharedHeatingDays: heatingDaysOf(own) } : {}) }
+}
+
+/** @internal The days on which each zone alone is in its heating season, and those on which one of them is. */
+export const heatingDaysOf = (own: readonly (readonly boolean[])[]) =>
+  ({ zones: own.map(season => days.filter(day => season[day]).length), together: days.filter(day => own.some(season => season[day])).length })
+
+/** @internal The results of a building from those of its zones. */
+export function buildingOf(declarations: readonly StudyDeclaration[], zones: readonly Report[]): ZonesReport {
   const areas = declarations.map(areaOf), flats = declarations.map(flatsOf)
-  const areaM2 = areas.reduce((sum, area) => sum + area, 0), parts = areas.map(area => area / areaM2)
+  const areaM2 = total(areas), parts = areas.map(area => area / areaM2)
   // The final energy of a zone of flats is that of its mean flat (AMB-180).
   const whole = { bbio: together(zones.map(zone => zone.bbio), parts), finalEnergy: together(zones.map(zone => zone.finalEnergy), flats),
     cep: together(zones.map(zone => zone.cep), parts), cepNr: together(zones.map(zone => zone.cepNr), parts) }
-  return { version, climate: zones[0]!.climate, areaM2, flats: flats.reduce((sum, count) => sum + count, 0), zones,
-    ...Object.fromEntries(Object.entries(whole).filter(([, measure]) => measure !== undefined)),
-    ...(own ? { sharedHeatingDays: { zones: own.map(season => days.filter(day => season[day]).length), together: days.filter(day => own.some(season => season[day])).length } } : {}) }
+  return { version, climate: zones[0]!.climate, areaM2, flats: total(flats), zones, ...Object.fromEntries(Object.entries(whole).filter(([, measure]) => measure !== undefined)) }
 }

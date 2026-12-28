@@ -92,7 +92,7 @@ function joinZone(observations: Observations, { season, plant, panels, group }: 
 }
 /** A study alone refuses a boiler or panels of more homes than its own, and a lift of more flats. */
 const planBeside = ({ plan }: { readonly plan: EvaluationPlan }, request: Parameters<typeof prepareEvaluation>[0], { plant, panels, group }: OtherZone) =>
-  plant || panels || group?.flats ? prepareEvaluation(request, { ...(plant && { onPlant: plant.homesTogether }), ...(panels && { onPanels: panels.homesTogether }) }, group?.flats) : plan
+  plant || panels || group?.flats ? prepareEvaluation(request, { ...(plant && { onPlant: plant.homesTogether, ...(plant.inBuilding && { inBuilding: plant.inBuilding.homes }) }), ...(panels && { onPanels: panels.homesTogether }) }, group?.flats) : plan
 
 /** @internal One year of a study, of a zone or a group beside another if `shared` is there. */
 export async function simulateBeside(study: Study, options: SimulationOptions, shared: OtherZone = {}): Promise<Report> {

@@ -105,10 +105,7 @@ function sharedBy(declared: readonly StudyDeclaration[], count: number): Shared 
     check(!shared.length || connectionOf(study) === connectionOf(other), `groups[${i}].installation.house.thc.seasonalNetworkConnections`, 'A generation that serves several groups has one connection to its networks.')
     return shared.length && connectionOf(study) === 'PERMANENT' ? [k] : []
   }))
-  if (plant) {
-    check(zoneOf(first).usage === UsageType.COLLECTIVE_HOUSING, 'groups[0].building.zones[0].usage', 'One boiler or heat pump for several groups is calculated for flats only.')
-    checkPlant(declared, count, GROUPS)
-  }
+  if (plant) checkPlant(declared, count, GROUPS)
   return { seasons, plant }
 }
 

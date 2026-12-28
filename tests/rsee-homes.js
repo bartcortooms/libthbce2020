@@ -216,13 +216,22 @@ export function tied(count, { crossed = true, ...options } = {}) {
   return replaced(xml, '<Distribution_Intergroupe_Chaud_Collection>', '<Distribution_Intergroupe_ECS_Collection><Distribution_Intergroupe_ECS>' +
     `${leaves({ Index: 1, Type_Reseau_Intergroupe_ECS: 0, Id_Gen: 20 })}</Distribution_Intergroupe_ECS></Distribution_Intergroupe_ECS_Collection><Distribution_Intergroupe_Chaud_Collection>`)
 }
-/** Two such files as one building with a zone from each. The generations and networks of the second get numbers of their own. */
-export function joined(first, second) {
-  const inside = (xml, name) => xml.match(new RegExp(`<${name}>(.*)</${name}>`, 's'))[1]
+const inside = (xml, name) => xml.match(new RegExp(`<${name}>(.*)</${name}>`, 's'))[1]
+/** The second file with other numbers for its generations and networks, and the first with those of the second beside its own. */
+function besideEachOther(first, second) {
   const own = replaced(second, /<Generation><Index>\d+<|<Distribution_Intergroupe_(?:Chaud|ECS)><Index>\d+<|<(?:Id_Gen|Id_Dist_1re|Id_Dist_Primaire)>\d+</g, text => text.replace(/\d+(?=<$)/, number => String(100 + Number(number))))
   const collections = ['Generation_Collection', 'Distribution_Intergroupe_Chaud_Collection', 'Distribution_Intergroupe_ECS_Collection']
-  const xml = collections.reduce((text, name) => replaced(text, `</${name}>`, () => inside(own, name) + `</${name}>`), first)
+  return { own, xml: collections.reduce((text, name) => replaced(text, `</${name}>`, () => inside(own, name) + `</${name}>`), first) }
+}
+/** Two such files as one building with a zone from each. The generations and networks of the second get numbers of their own. */
+export function joined(first, second) {
+  const { own, xml } = besideEachOther(first, second)
   return replaced(xml, '</Zone_Collection>', () => replaced(inside(own, 'Zone_Collection'), '<Zone><Index>1<', '<Zone><Index>2<') + '</Zone_Collection>')
+}
+/** Two such files as two buildings of one file. */
+export function inTwoBuildings(first, second) {
+  const { own, xml } = besideEachOther(first, second.replace(/<Id_Bat>1</g, '<Id_Bat>2<'))
+  return replaced(xml, '</Batiment_Collection>', () => replaced(inside(own, 'Batiment_Collection'), /<Index>1</, '<Index>2<') + '</Batiment_Collection>')
 }
 /** Two files of `tied` homes as two zones. Each names its extract unit, or both that of the first. */
 export function inTwoZones(first, second, unit = false) {
