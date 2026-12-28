@@ -42,11 +42,16 @@ const inks: Record<Use, Colour> = {
   fans: 'use-fans'
 }
 const direct = ['cooling', 'light', 'fans'] as const
-const sourceNames = (narrow: boolean) => ({
+/** Short names on a phone. Beside heat from a network, “grid” (“réseau”) could mean either, so electricity has its own name. */
+const sourceNames = (narrow: boolean, onNetwork: boolean) => ({
   air: narrow ? L('Pris à l’air', 'From the air') : L('Pris à l’air', 'Taken from the air'),
   ground: narrow ? L('Pris au sol', 'Ground') : L('Pris au sol', 'Taken from the ground'),
   sunHeat: narrow ? L('Soleil', 'Sun') : L('Chaleur du soleil', 'Heat from the sun'),
-  grid: narrow ? L('Réseau', 'Grid') : L('Électricité achetée', 'Electricity bought'),
+  grid: !narrow
+    ? L('Électricité achetée', 'Electricity bought')
+    : onNetwork
+      ? L('Électricité', 'Electricity')
+      : L('Réseau', 'Grid'),
   sun: narrow ? L('Panneaux', 'Panels') : L('Panneaux solaires', 'Solar panels'),
   gas: narrow ? L('Gaz', 'Gas') : L('Gaz acheté', 'Gas bought'),
   wood: narrow ? L('Bois', 'Wood') : L('Bois acheté', 'Wood bought'),
@@ -131,7 +136,7 @@ export function energyPicture({ W, run, flows: f, full, before, narrow }: Energy
     )
 
   // Left: each source with what it feeds. The order keeps the bands to the machine above those that go straight to a use.
-  const names = sourceNames(narrow),
+  const names = sourceNames(narrow, f.sources.network > 0),
     fed = useNames(run.house),
     sources: Origin[] = []
   if (f.air >= u / 2)

@@ -100,6 +100,8 @@ The furthest are low values, where a few degree-hours weigh much. As published, 
 
 Many of these studies helped to find the rules, so the counts for DH show how well the rules describe them and not how well they predict another study. New studies can test that: the prediction is made with these rules before their results are read. The [first one](validation.md#another-block-of-flats-dh-predicted-with-the-closest-rules) came out 1.2 % above its file, and 6 % below it as published.
 
+**DH needs less of the equipment than Cep.** When only DH is asked, a file or a described house may leave out its heating and hot water, and simple equipment then takes their place. The heat that tanks and pipes give the rooms is not the same with the real equipment, so DH of one home can differ between the two. In one house of these studies the difference was about 4 %.
+
 ### Cep
 
 We compared 46 buildings of 11 studies with their files on 28 December 2026, all that the library can calculate from the file and that are not kept aside. Several editions of one building count more than once.
