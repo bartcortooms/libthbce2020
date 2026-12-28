@@ -2,6 +2,7 @@
 // read as the only group of a zone is. `simulateGroups` runs the groups of a zone together, because they share its air.
 import { groupsOf, importRsee, readStudy, zonesOf, type RseeImport } from './rsee.js'
 import { Ledger } from './rsee-account.js'
+import { withoutCeilings } from './rsee-ceilings.js'
 import { Records } from './rsee-records.js'
 import { equipmentBeside, homesOnTaps, isFlats, Lines, permitDate, type RseeSummerImport, type Sharing } from './rsee-summer.js'
 import { envelopeOf, generationsBehind, without } from './rsee-zones.js'
@@ -52,7 +53,7 @@ function envelopeOfGroup(whole: RseeImport, zonePlace: number, place: number, ho
         linearThermalBridges: surfaces.linearThermalBridges.filter(({ groupIds }) => (groupIds as readonly string[]).includes(group.id)) } },
     bbio: { ...rest, initialHumidity: start }
   } as unknown as BioclimaticDeclaration
-  const { fileResults, ...said } = report, printed = fileResults?.groups?.filter(item => item.zone === zonePlace)[place]
+  const { fileResults, ...said } = withoutCeilings(report), printed = fileResults?.groups?.filter(item => item.zone === zonePlace)[place]
   const { dh, dhMax } = printed ?? {}
   return { declaration: globalThis.structuredClone(alone), report: { ...said, building: { ...said.building, dwellings: homes },
     ...(printed ? { fileResults: { ...(dh === undefined ? {} : { dh }), ...(dhMax === undefined ? {} : { dhMax }) } } : {}) } }

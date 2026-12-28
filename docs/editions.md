@@ -1,4 +1,4 @@
-# Permit dates and single-house limits
+# Permit dates and limits
 
 `compile` selects the edition from the actual filing date in `permitDepositDate`. Call `residentialEdition(date)` to preview the selection. It returns `undefined` for malformed or unsupported dates. Supply a real calendar date as `YYYY-MM-DD`. The selection applies to [compact houses](houses.md) and [drawings](drawing.md).
 
@@ -61,6 +61,38 @@ Each ceiling has its `unit`, the `base` of an average house and the `coefficient
 
 **Ic énergie** is available here only. Chapter II.II gives it the same modulation as Cep,nr in all four editions, including the ceiling-height term from July 2026. Chapter III.II sets its base at 160 kg CO₂e/m² for a house without a district heating network, whatever the filing year. Until 31 December 2023 a house on a plot that was already prepared for gas has a base of 280. `houseCeilings` has no place for that fact and gives the 160 of the ordinary case, which is lower. Décret 2024-1258 added another base for a house on such a network, which this function does not cover. The library does not calculate the Ic énergie of a house, so a report has no such ceiling.
 
+## Ceilings of flats
+
+`flatCeilings` does the same for a building of flats. The facts are those of the whole building, never of one flat.
+
+```js
+import { flatCeilings } from 'libthbce2020'
+
+const { bbio, cep, cepNr } = flatCeilings({
+  permitDepositDate: '2025-06-01', climateZone: 'H2b', altitude: 120, habitableArea: 1000, dwellings: 20,
+  airConditioned: false, constraint: { basis: 'CHAPTER_V_ESTABLISHED', category: 1 },
+  applicability: 'ORDINARY_NEW_METROPOLITAN_RESIDENTIAL_FULL_R172_4', heatNetwork: 'NONE'
+})
+console.log(bbio.maximum, cep.maximum, cepNr.maximum) // 68.5, then about 91.68 and 75.5
+console.log(cep.coefficients) // geo, combles, surfaceMoy, surfaceTot and category, and hsp from July 2026
+```
+
+| Coefficient | Bbio, in points of 65 | Cep and Cep,nr, in points of 70 |
+| --- | --- | --- |
+| `geo` | Mbgéo, by zone and altitude | Mcgéo, by zone and altitude |
+| `combles` | 0 | 0 |
+| `surfaceMoy`, S being the mean flat in m² | −6 + 0.1 S to 80 m², −2 + 0.05 S to 120 m², then 4 | 45 − S to 40 m², 15 − 0.25 S to 80 m², 3 − 0.1 S to 120 m², then −9 |
+| `surfaceTot`, A being all flats in m² | 19.5 − 0.015 A to 1,300 m², then 0 | 13 − 0.01 A to 1,300 m², then 0 |
+| `bruit`, `category` | 0.1 in H1c and H2c and 0.2 in H2d and H3, for BR2 and BR3 | 0.1 in category 2 |
+| `hsp`, from July 2026, h being min(height; 2.9) / 2.5 − 1 above 2.5 m | h / 1.5 | h / 4 |
+
+- **Several zones.** Give the area and the flats of each in `zones`. The mean flat is then that of each zone ([AMB-299](choices-equipment.md)).
+- **Noise class.** `noiseZone` and `noiseBasis` are required in H1c, H2c, H2d and H3. Elsewhere no ceiling of flats depends on them.
+- **Heat network.** Only Ic énergie depends on `heatNetwork`: `NONE`, `CONNECTED` or `CLASSED` (article L. 712-1 of the Code de l'énergie). Without it `icEnergie` is absent for permits from 2025 through 2027.
+- **In a report.** A complete study of flats in one zone can declare the same facts in `limits.maxima`, with `usage: 'LOGEMENT_COLLECTIF'` and `dwellingCount`. `distancesToMaxima` then uses them.
+
+`importRsee` reads the facts of a study file. `report.ceilings` has the ceilings of the house or the flats, or says which fact is [missing](rsee.md#import-a-house) ([AMB-289 and AMB-298](choices-equipment.md)).
+
 ## What to declare
 
 For a single dwelling, `limits.maxima` opts into all four limits. It requires the caller to establish ordinary new metropolitan residential applicability under R172-4, the Chapter V noise classification and constraint category, and the finished attic floor area below 1.8 m. Declare zero for a house without a finished attic. The method uses the same part ID, habitable reference area (SHAB), site, filing date and equipment as the house. The expanded declaration includes `limits.dh` automatically. The compact input rejects a second, competing DH declaration.
@@ -102,4 +134,4 @@ Annexe II §5.2.2, equations 127–128 and Table 11 convert imported final energ
 
 ## Method references
 
-The [edition selection](../src/method/core/regulatory/residential-edition.ts) follows the supported windows of décrets 2024-1258 art. 3, 2026-16 art. 6 and 2026-200 art. 3. See the [single-house maxima](../src/method/core/regulatory/calculators/residential-mi-maxima-raw.ts) for Annexe R172-4 chapters I.X–XI, I.XIII, II.I–II and III.I–II, and the [DH maximum](../src/method/core/regulatory/calculators/dh-maximum-raw.ts) for chapters II.IV and III.IV.1. The [edition tests](../tests/editions.test.js) exercise the boundary dates, attribution checks and both DH categories.
+The [edition selection](../src/method/core/regulatory/residential-edition.ts) follows the supported windows of décrets 2024-1258 art. 3, 2026-16 art. 6 and 2026-200 art. 3. See the [single-house maxima](../src/method/core/regulatory/calculators/residential-mi-maxima-raw.ts) for Annexe R172-4 chapters I.X–XI, I.XIII, II.I–II and III.I–II, and the [DH maximum](../src/method/core/regulatory/calculators/dh-maximum-raw.ts) for chapters II.IV and III.IV.1. Those of [flats](../src/method/core/regulatory/calculators/residential-collective-maxima-raw.ts) follow III.I.2 and III.II.2. The [edition tests](../tests/editions.test.js) exercise the boundary dates, attribution checks and both DH categories.

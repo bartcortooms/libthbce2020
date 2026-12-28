@@ -13,6 +13,11 @@ Each version says what it changes in **calculated results** and in **declaration
   - Flats that air crosses in winter and not in summer, according to the file: it crosses them in neither. (AMB-285)
 - **Permits of 2022 and 2023** get their Cep, Cep,nr and the ceilings of a house, in declarations and study files. RE2020 applies to homes from 1 January 2022, and an earlier permit is refused. The figures are those of the same house with a permit of 2024: the conversion factors, the calculation of homes and the ceilings did not change between them. (AMB-288)
 
+### Declarations and interface
+
+- **Ceilings of flats.** `flatCeilings` gives the maxima of Bbio, Cep, Cep,nr and Ic énergie of a building of flats by permit date, with every coefficient. A study of flats can declare them in `limits.maxima`. (AMB-289, AMB-299)
+- **Ceilings in the report of an import.** `report.ceilings` has the ceilings of the house or the flats, the facts of the file that they follow from, and what is missing. No calculated result changes. (AMB-298)
+
 ## 0.13.0
 
 ### Calculated results

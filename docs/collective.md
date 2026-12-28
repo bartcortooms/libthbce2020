@@ -104,7 +104,7 @@ The example has two attached houses. The first extracts 180 m³/h and the second
 - **A study of a group is not a building of its own.** Take the Bbio from a study of the whole envelope with all its groups.
 - What the zone has once must be the same in each study: its id, height, permeability, setpoints, exposure to wind and permit date.
 - `hall: { groupId }` names a group that is itself the hall. `houses: [1, 3]` says how many houses each study stands for, when it is a mean house. Flats give their number in their own study.
-- Each group has its own DH and ceiling. There is no DH of the zone. The ceilings of Bbio and Cep are those of the building, so a group does not show them.
+- Each group has its own DH and ceiling. There is no DH of the zone. The ceilings of Bbio and Cep are those of the building, so a group does not show them. [`flatCeilings`](editions.md#ceilings-of-flats) gives them.
 - Sunlit spaces are not calculated here. Two zones do not exchange air: calculate the groups of one zone at a time.
 
 ## One boiler for the building

@@ -8,6 +8,8 @@ export { residentialEdition, type ResidentialEdition } from './method/core/regul
 export type { BbioFiling } from './bbio-limit.js'
 export type { House } from './house.js'
 export { houseCeilings, type HouseCeilingFacts, type HouseCeilings, type Ceiling } from './ceilings.js'
+export { flatCeilings, type FlatCeilingFacts, type FlatCeilings } from './flat-ceilings.js'
+export type { CollectiveZone, HeatNetwork } from './method/core/regulatory/calculators/residential-collective-maxima-raw.js'
 export { slabOnGround, buriedWall, type SlabOnGround, type GroundTransmittance, type BuriedWall, type WallDeclaration } from './ground.js'
 export { hygieneFlows, dryAirDensity, type WetRoomInventory, type HygieneFlows } from './airflow.js'
 export { authorBioclimatic, type Shell, type ShellDrawing } from './shell.js'
@@ -70,7 +72,7 @@ export { exampleShading } from './shading.js'
 export { exportRsee, RseeExportError, type RseeExport, type RseeExportNote } from './rsee-export.js'
 export { importRsee, inspectRsee, rseeResults, RseeImportError, type RseeImport, type RseeImportOptions, type RseeAutomaticProtection, type RseeImportReport,
   type RseeNote, type RseeFileResults, type RseeGroupResults, type RseeInventory, type RseeBuilding, type RseeRefusal, type RseeEffect, type RseeDirection, type RseeNeed,
-  type RseeUnrecognised, type RseeCoverage, type RseeVerdict, type RseeDifference } from './rsee.js'
+  type RseeCeilings, type RseeMissingFact, type RseeUnrecognised, type RseeCoverage, type RseeVerdict, type RseeDifference } from './rsee.js'
 export { importRseeSummer, type RseeSummerImport, type RseeSummerNote, type RseeSummerCode } from './rsee-summer.js'
 export { importRseeEnergy, type RseeEnergyImport, type RseeEnergyOptions, type RseeEnergyNote, type RseeEnergyCode } from './rsee-energy.js'
 export { importRseeBuildings, importRseeZones, type RseeBuildingsImport, type RseeZonesImport } from './rsee-zones.js'

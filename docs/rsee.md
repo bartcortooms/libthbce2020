@@ -120,6 +120,13 @@ The report has four lists of notes (`mapped`, `approximated`, `dropped`, `defaul
 
 DH, Cep and Cep,nr stand in other parts of the results than Bbio. They are taken only from the record with the `Index` of the same building, and one DH only when the building has one group, because it belongs to a group. The DH of several zones are in `fileResults.zones`. A figure that cannot be placed is absent. The names of these fields (`O_NbDegresHeures`, `O_Cep_annuel`, `O_Cep_nr_annuel` and their ceilings) follow a [public reader of these files](https://github.com/Alliages/lecteur_RSEE). We have not checked them against an official schema or a real study.
 
+`ceilings` holds the ceilings of the building by our own calculation, whatever the file prints. `ceilings.facts` are the facts of the file for [`houseCeilings` or `flatCeilings`](editions.md#ceilings-of-flats). `ceilings.maxima` has Bbio, Cep and Cep,nr with each coefficient. It is absent when a fact is in `ceilings.missing`, with the reason. Add that fact and call the function yourself. The declaration itself gets no ceiling, as the note `BBIO_CEILING` says. The report of one zone or group has no `ceilings`, because they belong to the building ([AMB-298 and AMB-299](choices-equipment.md)).
+
+```js
+const { usage, facts, missing, maxima } = importRsee(xml).report.ceilings
+if (!maxima) console.log(missing) // for example [{ fact: 'permitDepositDate', message: … }]
+```
+
 ## What is kept
 
 | Element | Treatment |
