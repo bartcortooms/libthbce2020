@@ -34,7 +34,7 @@ console.log(report.fileResults?.bbio, result.bbio.value)
 
 | Code | Case |
 | --- | --- |
-| `NOT_A_STUDY`, `INVALID_FILE` | No engine input, broken XML, or a required value missing or out of range, such as the number of dwellings |
+| `NOT_A_STUDY`, `INVALID_FILE` | No engine input, broken XML, or a required value missing or out of range, such as the number of dwellings. Or a wall, roof, floor or bay that names an unheated space which the building does not have |
 | `UNSUPPORTED_VERSION` | Not an RE2020 engine input, for example an RT2012 study |
 | `CHOOSE_A_BUILDING` | Several buildings and no `building` option |
 | `NOT_A_HOUSE` | Another use than housing |
@@ -49,14 +49,14 @@ console.log(report.fileResults?.bbio, result.bbio.value)
 - Whether air can cross the homes in winter is taken from `Zone/Is_Traversant`. The method fixes it for a house only (Tableau 22, p. 143).
 - Whether the homes have windows on several sides is taken from `Groupe/Delta_trav_surv` (Tableau 43, p. 265).
 
-A file without one of these two values is refused. So is one in which air crosses the flats in winter but not in summer, which the text does not allow (p. 143). The other two imports take the same flats [for DH and Cep](#import-what-summer-comfort-depends-on). [The Atelier](#in-the-atelier) opens them too.
+A file without one of these two values is refused. So is one in which air crosses the flats in winter but not in summer. Page 143 asks for both, so one of the two values is wrong, and nothing in the text says which. The other two imports take the same flats [for DH and Cep](#import-what-summer-comfort-depends-on). [The Atelier](#in-the-atelier) opens them too.
 
 ### Several groups in one zone
 
 A group is a part of the building with its own temperatures. A zone can have several, for example one for each house of a row. `importRsee` reads each with its area, volume, inertia, airflow and surfaces (note `SEVERAL_GROUPS`). `needsOutputs.groups` of the result has the needs of each, by `groupId`.
 
 - **The air is shared.** The zone has one indoor pressure, and air passes from group to group through a Hall ([collective housing](collective.md#where-the-engineering-assumptions-enter)). The file may mark one group as that Hall (`Groupe/Is_Hall` 1). The import then uses it and says so in the note `HALL_GROUP`, because the text means a circulation space and the mark on homes may be a mistake ([AMB-215](choices-envelope.md)). Without a mark the Hall has no volume.
-- **Occupants and airtightness are those of the zone.** The mean home is that of all groups together. A file is refused when the groups have different values of Q4Pa-surf, or when two of them are marked as the Hall.
+- **Occupants and airtightness are those of the zone.** The mean home is that of all groups together. When the groups have different values of Q4Pa-surf, for example because only some were measured by sampling, the zone takes their mean by the area of walls, roofs and bays (Eq. 2400, note `AIRTIGHTNESS_MEAN`, [AMB-242](choices-envelope.md)). A file with two groups marked as the Hall is refused.
 - **Each group has its own DH.** `importRseeGroups` reads each with its equipment, as if it were a building of its own. `simulateGroups` then runs them together, because they share their air ([the guide](collective.md#groups-that-share-their-air), [AMB-230](choices-equipment.md)). `importRseeSummer`, `importRseeEnergy` and `importRseeZones` give the envelope and the blocker `SEVERAL_GROUPS`.
 
 ```js
@@ -178,7 +178,7 @@ The class follows from what the method and this calculation consume. When that c
 | `VENETIAN_BLIND`: automatic Venetian blinds left out until their settings are supplied, because the file has no slats at 45° | Cooling higher |
 | `DECIDUOUS_MASK`, `FAR_VERTICAL_MASK`, `OPAQUE_NEAR_MASK`: masks left out | Heating lower, cooling higher |
 
-Direction unknown: green surfaces, bays facing an unheated space, supplied controller settings, a closure matrix written in the file, automatic window opening, Venetian blinds whose slats cannot be read (`VENETIAN_SLATS`), a second or unknown protection, ceiling fans, an airtightness marked as default or as measured before remaining works (`PERMEABILITY_FLAGS`), an opening ratio marked as a default (`OPENING_RATIO_DEFAULT`), bays of rooms with passing occupancy (`PASSING_ROOM_BAY`) and the starting state (`INITIAL_STATE`).
+Direction unknown: green surfaces, bays facing an unheated space, supplied controller settings, a closure matrix written in the file, automatic window opening, Venetian blinds whose slats cannot be read (`VENETIAN_SLATS`), a second or unknown protection, ceiling fans, an airtightness marked as default or as measured before remaining works (`PERMEABILITY_FLAGS`), a mean of several values of airtightness in one zone (`AIRTIGHTNESS_MEAN`), a thermal bridge to an unheated space which the file does not have (`BRIDGE_SPACE_MISSING`), an opening ratio marked as a default (`OPENING_RATIO_DEFAULT`), bays of rooms with passing occupancy (`PASSING_ROOM_BAY`) and the starting state (`INITIAL_STATE`).
 
 ### The verdict
 
@@ -289,7 +289,7 @@ The options are those of `importRsee`, and `permitDepositDate` for a file which 
 | Wood stove | Kept: power, efficiency and fan, with the shares of page 533 for the stove and the electric heaters. A stove that is written with one level and with two counts as serving two. Refused: a stove regulated by hand, one that stores heat, more than 100 m² without the bathrooms ([AMB-201](choices-equipment.md)) |
 | Air-to-air machine | Kept: the measured part of its two tables or the pivots, limits, compressor, auxiliaries, and the programme for cooling. Refused: units with ducts, a machine for several homes, a machine that only heats or only cools |
 | Indoor units | Kept: variation in space and time, and their part of the floor. Each gives all the heat of its rooms. Units that share a room with a heater are refused ([AMB-114](choices-equipment.md)) |
-| Heat pump water heater | Kept: one measured point, or the declared or default pivot (§8.23.3), operating limits and auxiliaries. A machine with more measured points, with a compressor of variable speed or with ducts of its own fan is refused |
+| Heat pump water heater | Kept: one measured point, or the declared or default pivot (§8.23.3), operating limits, auxiliaries and compressor, also one of variable speed ([AMB-243](choices-equipment.md)). A machine is refused with more measured points, with ducts of its own fan, or with the extracted air of a ventilation unit in the other zone |
 | Extracted air for the water heater | Kept: resistance and place of the ducts, and the lowest temperature of the air behind the machine (AMB-184). A machine takes the air of its own ventilation unit. When several stand on one unit, each gets all its air, as Eq. 1453 is printed. The same air can then give its heat more than once and Cep may be a little too favourable: the note `EXTRACTED_AIR_SHARED` says so ([AMB-213](choices-equipment.md#water-heater-on-extracted-air)) |
 | Electric backup of the heating | Kept, after the heat pump |
 | Tank | Kept: thermostat, hours of operation, electric element, losses. The file marks a default loss by 0 and a certified one by 2, the other way round from the text (AMB-185) |

@@ -93,6 +93,10 @@ export const effects = {
   // §5.6.3.3.3 replaces the entered permeability by a default, or raises it by 0.3 m³/(h·m²) while works
   // remain. Neither is carried: no file examined asks for them.
   PERMEABILITY_FLAGS: unknown,
+  // AMB-241: the file does not say what the reduction of the missing space is.
+  BRIDGE_SPACE_MISSING: unknown,
+  // AMB-242: the sum of the leaks is that of Eq. 150. Their division over façades and roof can differ.
+  AIRTIGHTNESS_MEAN: unknown,
   // §5.13.3.2.4, Tableau 44: a default ratio by type of opening. Whether the ratio written beside it is the operand is not established.
   OPENING_RATIO_DEFAULT: unknown,
   // Tableau 35 lists the variable. No rule using it is carried.

@@ -112,6 +112,8 @@ const read: Partial<Record<Code, string>> = {
     'Le fichier ne décrit pas l’échange entre la pompe à chaleur et l’eau du ballon. Il a la valeur conventionnelle d’un chauffe-eau.',
   EXTRACTED_AIR_SHARED:
     'Plusieurs chauffe-eau prennent leur chaleur dans l’air d’un même caisson de ventilation. Chacun est calculé avec tout l’air de ce caisson, comme l’équation est écrite (annexe III, éq. 1453). Le même air peut donc donner sa chaleur plusieurs fois : le Cep peut être un peu trop favorable.',
+  WATER_COMPRESSOR:
+    'Le fichier donne au chauffe-eau thermodynamique un compresseur à vitesse variable, et il est calculé ainsi (annexe III, § 8.23.3.7.4.2). Le texte suppose qu’une machine mesurée par l’essai habituel fonctionne en marche-arrêt (éq. 2260, p. 1288). Nous suivons le fichier (AMB-243).',
   EXTRACTED_AIR_PATH:
     'La température la plus basse de l’air extrait après le chauffe-eau est reprise telle quelle, même à 0 °C. Des conduits pour lesquels le fichier ne nomme pas de local non chauffé passent dehors.',
   HOMES_ON_TAPS:
@@ -219,6 +221,14 @@ const lines: Record<string, ((study: OpenedStudy) => Line) | undefined> = {
   BUFFER_BAY: () => [
     L('Portes et fenêtres vers un local non chauffé', 'Doors and windows to an unheated space'),
     L('comptées comme des murs', 'counted as walls')
+  ],
+  BRIDGE_SPACE_MISSING: () => [
+    L('Ponts thermiques vers un local absent du fichier', 'Thermal bridges to a space that the file does not have'),
+    L('comptés comme donnant sur l’extérieur', 'counted as bridges to the outside')
+  ],
+  AIRTIGHTNESS_MEAN: () => [
+    L('Plusieurs valeurs d’étanchéité à l’air dans une zone', 'Several values of airtightness in one zone'),
+    L('leur moyenne selon la surface des murs, toits et fenêtres', 'their mean by the area of walls, roofs and windows')
   ],
   PERMEABILITY_FLAGS: () => [
     L('Étanchéité à l’air', 'Airtightness'),
@@ -351,6 +361,10 @@ const lines: Record<string, ((study: OpenedStudy) => Line) | undefined> = {
       'tout l’air du caisson pour chacun, le Cep peut être un peu trop favorable',
       'all the air of the unit for each, Cep may be a little too favourable'
     )
+  ],
+  WATER_COMPRESSOR: () => [
+    L('Compresseur du chauffe-eau', 'Compressor of the water heater'),
+    L('à vitesse variable, comme le dit le fichier', 'of variable speed, as the file says')
   ],
   EXTRACTED_AIR_PATH: () => [
     L('Air extrait du chauffe-eau', 'Extracted air of the water heater'),
@@ -535,6 +549,7 @@ const onlyCep = new Set<string>([
   'CONDENSER',
   'EXTRACTED_AIR_SHARED',
   'EXTRACTED_AIR_PATH',
+  'WATER_COMPRESSOR',
   'CHARGE_EXCHANGER',
   'WATER_LAW',
   'AUXILIARY_STATUS',

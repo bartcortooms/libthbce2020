@@ -530,6 +530,10 @@ function importBuilding(source: Source, ledger: Ledger, summary: RseeBuilding, o
       refuse('UNSUPPORTED_ELEMENT', where + ' faces a sunlit buffer space (veranda, Espace_Tampon_Solarise), which is not imported.')
     }
     const b = buffers.get(index)
+    if (b === undefined && item.name === 'Lineaire') {
+      approximated.add('BRIDGE_SPACE_MISSING', 'Thermal bridges that name an unheated space which the building does not have. Only such a space reduces the loss of a bridge (Annexe III §5.18.2, p. 295), so they count as bridges to the outside, with b = 1. If the space exists, they lose less heat than is calculated here (AMB-241).', 1)
+      return undefined
+    }
     if (b === undefined) refuse('INVALID_FILE', where + ' names buffer space ' + index + ', which the building does not declare.')
     return { id: index, b }
   }
@@ -626,7 +630,7 @@ function importZones(nodes: readonly XmlNode[], context: ZoneContext) {
     const own = { ...context, id: i === 0 ? id : id + '-' + (i + 1) }, groups = groupsOf(ledger, node)
     const zone = importZone(node, groups, own, several ? 'Zone ' + (i + 1) : '')
     groups.forEach((group, g) => importSurfaces(group, zone.groupIds[g]!, groups.length > 1 ? { ...own, id: zone.groupIds[g]! } : own))
-    return zone
+    return { ...zone, zone: { ...zone.zone, effectiveQ4PaSurf: airtightnessOfZone(zone, context, several ? 'Zone ' + (i + 1) + ': ' : '') } }
   })
   if (several && zones[0]!.crossing === zones[1]!.crossing) {
     refuse('SEVERAL_ZONES', 'Both zones have the same Zone/Is_Traversant, and another height. The method puts flats in two zones only when air can cross one and not the other in winter (Annexe III pp. 69 and 143). Two such zones are read as one when they have the same height (AMB-235).')
@@ -634,7 +638,7 @@ function importZones(nodes: readonly XmlNode[], context: ZoneContext) {
   return zones
 }
 
-/** The airtightness of a group. The method has one for each zone, because the air leaks are those of the zone (Annexe III p. 128). */
+/** The airtightness that the file has for a group. The zone has one: see `airtightnessOfZone`. */
 function airtightnessOf(group: XmlNode, { ledger, mapped }: ZoneContext, label: string): number {
   const permeability = ledger.child(group, 'Permeabilite') ?? group
   const entered = numberOf(ledger, permeability, 'Q4PaSurf', 'Permeabilite')
@@ -644,6 +648,22 @@ function airtightnessOf(group: XmlNode, { ledger, mapped }: ZoneContext, label: 
   mapped.append('PERMEABILITY_SAMPLING', label + 'Airtightness measured by sampling: the entered Q4Pa-surf of ' + entered +
     ' m³/(h·m²) is multiplied by 1.2, as the method does (Annexe III §5.6.3.3.3).')
   return entered * 1.2
+}
+
+/**
+ * The one airtightness of a zone. Tableau 21 (p. 138) wants the same value for all its groups. When a file has several, it is the mean of
+ * Eq. 2400 (p. 1361), by the area of walls, roofs and bays without the floors (AMB-242). The leaks of the zone keep their sum (Eq. 150).
+ */
+function airtightnessOfZone({ q4s, groupIds }: { readonly q4s: readonly number[], readonly groupIds: readonly string[] }, { envelope, approximated }: ZoneContext, prefix: string): number {
+  const [first] = q4s as [number]
+  if (q4s.every(q4 => q4 === first)) return first
+  const surfaces = [...envelope.walls, ...envelope.roofs, ...envelope.windows]
+  const areas = groupIds.map(id => surfaces.reduce((sum, { groupId, area }) => sum + (groupId === id ? area : 0), 0)), whole = areas.reduce((sum, area) => sum + area, 0)
+  if (!(whole > 0)) refuse('INVALID_FILE', prefix + 'The groups of the zone have different values of airtightness and no wall, roof or bay to take their mean by (Annexe III Eq. 2400).')
+  const mean = areas.reduce((sum, area, i) => sum + area * q4s[i]!, 0) / whole
+  approximated.append('AIRTIGHTNESS_MEAN', prefix + 'The groups of the zone have different values of airtightness (Q4Pa-surf ' + [...new Set(q4s)].map(q4 => Number(q4.toFixed(4))).join(' and ') +
+    ' m³/(h·m²)). The method has one for a zone (Annexe III Tableau 21, p. 138). Their mean by the area of walls, roofs and windows is used, ' + Number(mean.toFixed(4)) + ' m³/(h·m²) (Eq. 2400, p. 1361, AMB-242).')
+  return mean
 }
 
 /** One thermal group of a zone, without its surfaces. `label` starts what the report says of it. */
@@ -719,10 +739,7 @@ function importZone(zone: XmlNode, nodes: readonly XmlNode[], context: ZoneConte
   const zoneHeight = numberOf(ledger, zone, 'Hauteur_Zone', 'Zone'), zoneBase = optionalOf(ledger, zone, 'Hauteur') ?? 0
   const groups = nodes.map((node, g) => importGroup(node, id + '-group' + (several ? '-' + (g + 1) : ''), zoneId, context,
     { label: several ? (name ? name + ', group ' : 'Group ') + (g + 1) + ': ' : prefix, several, zoneHeight, homes: dwellings > 1 }))
-  const shab = groups.reduce((sum, { group }) => sum + group.area, 0), [{ q4 }] = groups as [ImportedGroup]
-  if (groups.some(own => own.q4 !== q4)) {
-    refuse('INVALID_FILE', prefix + 'The groups of one zone have different values of airtightness (Permeabilite/Q4PaSurf, times 1.2 for a measurement by sampling). The air leaks are those of the zone, so it has one value (Annexe III p. 128).')
-  }
+  const shab = groups.reduce((sum, { group }) => sum + group.area, 0)
   const crossing = crossingOf(zone, groups, context)
   const winterTraversant = !flats || crossing === 1, pressureHeightBand = windBandOf(zoneBase, zoneHeight, winterTraversant)
   if (dwellings > 1) {
@@ -739,9 +756,9 @@ function importZone(zone: XmlNode, nodes: readonly XmlNode[], context: ZoneConte
     ' m). It only counts in the choice of the wind pressure, by the height of the middle of the zone (Annexe III Tableau 23, AMB-196). ' + (several
       ? 'It moves no air between the groups, because the indoor pressure is that at the floor of the zone (AMB-170).' : 'For the rest it is a common offset with no effect on a single group.'))
   const sharedAir = several ? sharedAirOf(groups, zoneId, zoneBase, context, prefix) : undefined
-  return { shab, groupIds: groups.map(({ group }) => group.id), crossing, sharedAir,
+  return { shab, groupIds: groups.map(({ group }) => group.id), q4s: groups.map(({ q4 }) => q4), crossing, sharedAir,
     zone: {
-      id: zoneId, name: dwellings > 1 ? 'Dwellings' : 'Dwelling', usage: flats ? 2 : 1, isHeated: true, isCooled: groups.some(({ cooled }) => cooled), effectiveQ4PaSurf: q4,
+      id: zoneId, name: dwellings > 1 ? 'Dwellings' : 'Dwelling', usage: flats ? 2 : 1, isHeated: true, isCooled: groups.some(({ cooled }) => cooled),
       infiltrationGeometry: { hZone: zoneHeight, pressureHeightBand, winterTraversant },
       dwellingInfo: flats ? createStandardCollectiveDwellingInfo(squareMeters(shab), dwellings) : { numberOfDwellings: dwellings, averageDwellingArea: shab / dwellings },
       groups: groups.map(({ group }) => group)
