@@ -5,6 +5,7 @@
  * Same draw → secondary → thermostat → generator → finish sequence as the REQ-073
  * direct-Joule tank, with the §8.23 ECS-only generator in place of the Joule element.
  */
+import type { SameMachineAsHeater } from '../core/generation/air-heating-and-hot-water.js';
 import { prepareIntegratedTankJouleBackup, type IntegratedTankJouleBackup } from '../core/thermal-model/indirect-tank-joule-backup.js';
 import { prepareDhMiEcsDemand, type DhMiEcsDemandEmitter, type DhEcsColdWaterHour } from '../core/thermal-model/dh-ecs-demand.js';
 import { calculateDhStorageSecondaryDistributionHour, type DhRecoveredWaterHeat,
@@ -86,6 +87,8 @@ export interface ThermodynamicWaterHeaterHourInput {
   readonly outdoorAirC: Celsius;
   /** AMB-171: the air behind the fan of the extraction, for a machine that takes that air. */
   readonly extractedAir?: ExtractedAirHour;
+  /** AMB-291: for a machine that also heats the rooms. */
+  readonly sameMachine?: SameMachineAsHeater;
 }
 
 /** ✅ Eq1948 ECS-only setpoint. */
@@ -223,6 +226,7 @@ export function prepareThermodynamicWaterHeaterHour(
       generationId: generator.generationId, groupId: generator.groupId, service: 'ECS',
       storageAssemblyId: system.assemblyId, endHour: input.endHour, outdoorAirC: input.outdoorAirC,
       ...(input.extractedAir === undefined ? {} : { extractedAir: input.extractedAir }),
+      ...(input.sameMachine === undefined ? {} : { sameMachine: input.sameMachine }),
       exchangerViewC: plan.exchangerViewC, requestedEnergy: plan.currentControllerChargeRequest, called,
       condenserTransferCoefficient: condenser.transferCoefficient });
     const tankHour = tank.finishHour(plan, machine.suppliedEnergy, machine.remainingEnergy);

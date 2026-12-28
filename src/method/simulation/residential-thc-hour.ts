@@ -1,3 +1,4 @@
+import { sameMachineOf, timeBeside } from '../core/generation/air-heating-and-hot-water.js';
 import { countUndersizedHours, undersizingOf } from '../core/generation/undersized-hours.js';
 import { requireHourlyColdWaterTemperature } from '../core/climate/weather-source-boundary.js';
 import { captureHeatingOnlyRadiatorBackup, requireHeatingOnlyRadiatorBackup } from './heating-only-radiator-backup.js';
@@ -1371,6 +1372,7 @@ function prepareDirectResidentialThCSequence(input: DirectFamilyThCConfiguration
   const unitHeaters = prepareAirUnitHeaters(input.emitter);
   if (unitHeaters === undefined && checkpoint?.state?.electricHeaters !== undefined) throw new Error('A Th-C checkpoint cannot carry electric heaters that are not installed.');
   const heatPump = airToAir && !reversibleHeating ? prepareAirToAirHeatPump(generators.heating as AirToAirHeatPumpGenerator) : undefined;
+  const sameMachine = sameMachineOf(input.thermodynamicWaterHeater, heatPump);
   // REQ-089: the cooled group's machine, prepared once: one reversible generator for both services, or a mono-service cooler.
   const reversible = reversibleHeating ? prepareAirToAirGroup(generators.heating as AirToAirReversibleGenerator) : undefined;
   const indoorFans = reversibleHeating ? (generators.heating as AirToAirReversibleGenerator).indoorFans : undefined;
@@ -1586,7 +1588,7 @@ function prepareDirectResidentialThCSequence(input: DirectFamilyThCConfiguration
         coldWater: { endHour: hour, temperature: coldWaterTemperature }, meanAirTemperature: heating.meanTemperatures.air, outdoorAirC: climate.temperature });
       const thermodynamicWaterHeaterHour = cet?.evaluate({ endHour: hour, previous: state.thermodynamicWaterHeater!,
         coldWaterBasis: 'SITE_CORRECTED', coldWater: { endHour: hour, temperature: coldWaterTemperature },
-        meanAirTemperature: heating.meanTemperatures.air, outdoorAirC: climate.temperature, ...extractedAirOf(previousAir, climate.temperature) });
+        meanAirTemperature: heating.meanTemperatures.air, outdoorAirC: climate.temperature, ...extractedAirOf(previousAir, climate.temperature), ...sameMachine(effectiveHeating.authorized) });
       const tankHour = directTankHour !== undefined ? directTankHour : thermodynamicWaterHeaterHour; // At most one selected tank.
       const demand = tankHour === undefined ? drawAtTaps() : tankHour.demand;
       if (tankHour === undefined && coldWaterTemperature >= 40) throw new Error('Th-C instantaneous ECS supported positive-demand family requires cold water below40°C.');
@@ -1661,7 +1663,8 @@ function prepareDirectResidentialThCSequence(input: DirectFamilyThCConfiguration
           const hp = calculateAirToAirHeatPumpHour(heatPump, { generatorId: heatPump.generatorId,
             generationId: heatPump.generationId, groupId: heatPump.groupId, endHour: hour,
             requestedEnergyIncludingCarry: requestedEnergy, outdoorAirC: climate.temperature,
-            meanIndoorAirC: kelvinToCelsius(heating.meanTemperatures.air), heatingAuthorized: authorized });
+            meanIndoorAirC: kelvinToCelsius(heating.meanTemperatures.air), heatingAuthorized: authorized,
+            ...timeBeside(input.thermodynamicWaterHeater, thermodynamicWaterHeaterHour) });
           return { ...hp, authorized };
         }
         const generator = generators[service];

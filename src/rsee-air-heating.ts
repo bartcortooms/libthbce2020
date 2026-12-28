@@ -1,6 +1,7 @@
 // An air-to-air machine of a study file that only heats, for Th-C (AMB-278). Its indoor units serve some rooms and electric heaters the others.
 //
 // The machine has the performance table, limits and part load of a reversible one (Annexe III §8.23.3.3.2). The file names its fields without the end `_Ch`.
+import { bothIn, waterOfBoth } from './rsee-air-and-water.js'
 import { equalUnits, modeOf, modes } from './rsee-air-units.js'
 import { startOf, waterHeatersOf, waterWords } from './rsee-heaters.js'
 import { electricBeside, electricKindsOf, type ElectricKind } from './rsee-mixed-emitters.js'
@@ -10,6 +11,7 @@ import {
   auxiliariesOf, emissionOf, file, fitsEmitters, generationOf, generationsOf, pipesOf, programmeOf, tanksOf,
   type HotWater, type Installed, type Names, type Reading
 } from './rsee-equipment.js'
+import { nameOfSort } from './rsee-tanks.js'
 import type { XmlNode } from './rsee-xml.js'
 import { meanHome } from './method/authoring/mean-home.js'
 import type { AirToAirHeatPumpComponent } from './method/composition/installation-graph.js'
@@ -25,7 +27,8 @@ function heaterIn(records: Records, generation: XmlNode | undefined) {
   const outdoor = records.number(air, 'Id_Fl_Amont') === 2 && records.number(air, 'Source_Amont_Air') === 1 && records.off(air, 'Pvent_Gaine')
   return outdoor && !tanksOf(records, generation!).length ? machine : undefined
 }
-export const onlyHeatsAir = (records: Records) => generationsOf(records).some(item => heaterIn(records, item))
+/** Whether a machine of the building heats the air of the rooms and never cools it. It may heat water too. */
+export const onlyHeatsAir = (records: Records) => generationsOf(records).some(item => heaterIn(records, item) ?? bothIn(records, item))
 
 const fans = ['P_VCV_gv', 'P_VCV_mv', 'P_VCV_pv', 'P_VCV_spv']
 /** What an indoor unit declares: hot air (typology 1) in the rooms that it heats alone, by a fan whose power is in that of the machine (§8.26.1). */
@@ -62,38 +65,41 @@ export function emitterOf({ unit, kinds, share }: UnitsAndHeaters, power: number
 }
 
 /** The machine as one of each home. Tableau 154 holds below 100 kW. */
-function generatorOf(reading: Reading, machine: XmlNode, { groupId, generationId, generatorId }: Names) {
-  const { records, approximated, blockers } = reading, read = modeOf(records, machine, modes.heatingOnly), idleRatio = auxiliariesOf(reading, machine, '')
+function generatorOf(reading: Reading, machine: XmlNode, { groupId, generationId, generatorId }: Names, mode: typeof modes.heatingOnly | typeof modes.heatingBesideWater) {
+  const { records, approximated, blockers } = reading, read = modeOf(records, machine, mode), idleRatio = auxiliariesOf(reading, machine, mode.end)
   // A share of 0 would be a machine without any standby. The text gives that only for water heaters.
   if (!read || !idleRatio || idleRatio.ratio === 0 || read.power >= 1e5) return void blockers.add('HEAT_PUMP_VALUES')
-  if (!fitsEmitters(reading, machine, '', [3, 4])) return undefined
+  if (!fitsEmitters(reading, machine, mode.end, [3, 4])) return undefined
   if (read.block.compressor.emitterTypology === 3) approximated.add('AIR_UNIT_CLASS')
   return { kind: 'AIR_OUTDOOR_RECYCLED_AIR_HEATING', groupId, generationId, generatorId, service: 'HEATING', category: 'NON_REVERSIBLE_HEATING', technology: 'OUTDOOR_AIR_TO_RECYCLED_AIR',
     indoorUnits: 'NON_DUCTED', outdoorUnit: 'NON_DUCTED', identicalMachines: 1, idleRatio, performance: { ...read.performance, nominalHeatingPowerAt7W: read.power }, ...read.block }
 }
 
-/** The generations of the units, all alike, with one machine for each home. */
+/** The generations of the units, all alike, with one machine for each home. `both` is there when the machine heats the water of its tank too. */
 function machineOfHomes({ records, homes }: Reading, own: readonly XmlNode[]) {
+  const shared = own.filter(item => bothIn(records, item)), both = shared[0] && bothIn(records, shared[0])
+  if (both) return shared.length === 1 && records.number(both.tank, 'nb_assembl') === homes ? { generations: shared, machine: both.machine, both } : undefined
   const generations = own.filter(item => heaterIn(records, item)), machines = generations.map(item => heaterIn(records, item)!)
-  return alike(generations) && machines.reduce((sum, item) => sum + (records.number(item, 'Rdim') ?? Number.NaN), 0) === homes ? { generations, machine: machines[0]! } : undefined
+  return alike(generations) && machines.reduce((sum, item) => sum + (records.number(item, 'Rdim') ?? Number.NaN), 0) === homes ? { generations, machine: machines[0]!, both: undefined } : undefined
 }
 
 /** The machine, the heaters and the water heater of each home, or undefined after naming what is in the way. */
 export function airHeatingOf(reading: Reading, names: Names, hotWater: HotWater): Installed | undefined {
   const { records, mapped, approximated, blockers } = reading, own = generationsOf(records), found = machineOfHomes(reading, own)
   if (!found) return void blockers.add('HEATING_SYSTEM')
-  const { generations, machine } = found, emitters = unitsAndHeaters(reading, item => generations.includes(generationOf(records, item, own)!))
+  const { generations, machine, both } = found, emitters = unitsAndHeaters(reading, item => generations.includes(generationOf(records, item, own)!))
   if (!emitters) return undefined
   const electric = electricBeside(reading, emitters.heaters, generations[0]), water = own.filter(item => tanksOf(records, item).length > 0)
   if (!electric || !water.length || own.some(item => ![...generations, ...water, ...electric.generations].includes(item))) return void blockers.add('HEATING_SYSTEM')
-  const generator = generatorOf(reading, machine, names), waterHeaters = waterHeatersOf(reading, water, names, hotWater), programme = programmeOf(reading, generations[0]!)
+  const generator = generatorOf(reading, machine, names, both ? modes.heatingBesideWater : modes.heatingOnly), programme = programmeOf(reading, generations[0]!)
+  const waterHeaters = !both ? waterHeatersOf(reading, water, names, hotWater) : generator && waterOfBoth(reading, both, nameOfSort(names.id, 0), hotWater, generator)
   if (!generator || !waterHeaters || !programme) return undefined
-  mapped.add('AIR_HEATING')
+  if (!both) mapped.add('AIR_HEATING')
   approximated.add('AIR_UNIT_ROOMS')
   if (emitters.unit.presenceDetection !== 'NONE') mapped.add('PRESENCE_DETECTION')
   const carry = { generatorId: names.generatorId, generationId: names.generationId, remainingEnergy: 0 }
   return { programme, equipment: { heating: 'HEAT_PUMP', domesticHotWater: 'HEAT_PUMP_STORAGE' }, services: { HEATING: 'air-units', DOMESTIC_HOT_WATER: 'hot-water' },
-    described: ['Air-to-air machine for heating and its indoor units', waterWords(waterHeaters)],
+    described: [both ? 'Air-to-air machine for heating and hot water and its indoor units' : 'Air-to-air machine for heating and its indoor units', waterWords(waterHeaters)],
     start: study => {
       const { start, state } = startOf(waterHeaters, study), emitter = emitterOf(emitters, electric.power, names, meanHome(study.building).zones[0]!.groups[0]!.area)
       const units = { id: 'air-units', kind: 'AIR_TO_AIR_HEAT_PUMP', generator, emitter, distribution: 'FICTITIOUS_LOSSLESS_ID_TYPE_0', start: { thc: { carry, undersizedHours: 0 } } } as unknown as AirToAirHeatPumpComponent

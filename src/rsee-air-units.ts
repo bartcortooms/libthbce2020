@@ -26,13 +26,16 @@ export const modes = {
   /** A machine with this mode alone. */
   heatingOnly: { matrix: AIR_AIR_HEATING_MATRIX, end: '', temperatures: '', coefficient: 'cop', written: 'Performance', pivot: 'Val_Cop', best: 2.8,
     limits: { minimumOutdoorAirC: 'Theta_Min_Am', maximumIndoorAirC: 'Theta_Max_Av' } },
+  /** A machine that also heats water (AMB-291). */
+  heatingBesideWater: { matrix: AIR_AIR_HEATING_MATRIX, end: '_Ch', air: 'Air_Extrait_Air_Recycle', temperatures: '_Ch', coefficient: 'cop', written: 'Performance_Ch', pivot: 'Val_Cop_Ch', best: 2.8,
+    declared: 'Statut_Fonct_Part_Ch', limits: { minimumOutdoorAirC: 'Theta_Min_Am_Ch', maximumIndoorAirC: 'Theta_Max_Av_Ch' } },
   cooling: { matrix: AIR_AIR_COOLING_MATRIX, end: '_Fr', temperatures: '_Fr', coefficient: 'eer', written: 'EER', pivot: 'Val_EER', best: 2.16,
     limits: { maximumOutdoorAirC: 'Theta_Max_Am', minimumIndoorAirC: 'Theta_Min_Av' } }
 } as const
-type ModeOfUnit = typeof modes[keyof typeof modes]
+type ModeOfUnit = typeof modes[keyof typeof modes] & { readonly air?: string, readonly declared?: string }
 
 /** The measured part of the table (Tableaux 153 and 198), or the pivot alone. `power` is the useful power at the pivot, W. */
-function performanceOf(records: Records, machine: XmlNode, { matrix, end, temperatures, coefficient, written, pivot, best }: ModeOfUnit) {
+function performanceOf(records: Records, machine: XmlNode, { matrix, end, air = 'Air_Exterieur_Air_Recycle', temperatures, coefficient, written, pivot, best }: ModeOfUnit) {
   const name = coefficient.toUpperCase(), status = records.number(machine, 'Statut_Donnee' + end)
   if (status === 2) {
     const choice = records.number(machine, 'Statut_Val_Pivot' + end), value = records.number(machine, pivot), watts = 1000 * (records.amount(machine, 'Val_Pabs' + end) ?? 0)
@@ -40,7 +43,7 @@ function performanceOf(records: Records, machine: XmlNode, { matrix, end, temper
     if (choice === 1 && positive(value)) return { power: watts * value, performance: { kind: 'DECLARED_' + name, [`declared${coefficient === 'cop' ? 'Cop' : 'Eer'}Pivot`]: value, absorbedPowerPivotW: watts } }
     return choice === 2 ? { power: watts * best, performance: { kind: 'SOURCE_DEFAULT_' + name, absorbedPowerPivotW: watts } } : undefined
   }
-  const chosen = (side: 'Aval' | 'Amont') => (records.number(machine, `Theta_${side}_Air_Exterieur_Air_Recycle${temperatures}`) ?? 0) - 1
+  const chosen = (side: 'Aval' | 'Amont') => (records.number(machine, `Theta_${side}_${air}${temperatures}`) ?? 0) - 1
   const rows = matrix.selections!.downstream[chosen('Aval')], columns = matrix.selections!.upstream[chosen('Amont')]
   if (status !== 1 || !rows || !columns) return undefined
   const cell = tables(records, machine, end, written), cells = rows.map(row => columns.map(column => cell(row, column))), middle = cell(matrix.pivotRow, matrix.pivotColumn)
@@ -60,7 +63,7 @@ function limitsOf(records: Records, machine: XmlNode, { end, limits }: ModeOfUni
 /** One mode of the machine, with its useful power at the pivot. */
 export function modeOf(records: Records, machine: XmlNode, mode: ModeOfUnit) {
   const read = performanceOf(records, machine, mode), limits = limitsOf(records, machine, mode)
-  const compressor = compressorIn(records, machine, mode.end, 'Valeur_Declaree_Defaut' + mode.end)
+  const compressor = compressorIn(records, machine, mode.end, mode.declared ?? 'Valeur_Declaree_Defaut' + mode.end)
   return read && limits && compressor && { power: read.power, performance: read.performance, block: { compressor, limits } }
 }
 

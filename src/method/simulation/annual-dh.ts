@@ -51,7 +51,8 @@ import { calculateDhMoistureHour } from '../core/thermal-model/dh-moisture.js';
 import { loopLossOf, prepareInstantaneousPipes } from '../core/thermal-model/hot-water-loop.js';
 import { getResidentialDhWaterDraw,
   calculateDhStorageSecondaryDistributionHour, resolveEcsHeatedPipeLength, type DhDomesticHotWaterDeclaration, type DhRecoveredWaterHeat } from '../core/thermal-model/dh-domestic-hot-water.js';
-import { prepareAirToAirHeatPump, type AirToAirHeatPumpGenerator } from '../core/generation/air-to-air-heat-pump.js';
+import { sameMachineOf } from '../core/generation/air-heating-and-hot-water.js';
+import { prepareAirToAirHeatPump, type AirToAirHeatPumpGenerator, type PreparedAirToAirHeatPump } from '../core/generation/air-to-air-heat-pump.js';
 import { prepareAirToAirCooling, prepareAirToAirReversible, type AirToAirReversibleGenerator } from '../core/generation/air-to-air-cooling.js';
 import { isAirUnitWithHeaters, requireAirEmission, type DhAirGroupEmitterInput } from '../core/thermal-model/air-unit-with-heaters.js';
 import { calculateDhSingleEmitterHeatingStep, type DhSingleEmitterHeatingStepInput, type DhSingleJouleEmitterInput,
@@ -1190,6 +1191,7 @@ function* residentialDhYear<S extends DhExtractionStartupState, V extends { pres
     input.thermodynamicWaterHeater, 'TH_D', { group, usage: actualZone.usage },
     { room20C: usesDhRule(comfortProfile, 'TANK_ROOM_20C') }
   ) : undefined;
+  const sameMachine = sameMachineOf(cetTank ? input.thermodynamicWaterHeater : undefined, airToAir !== undefined && airToAir.declaration.kind === 'AIR_OUTDOOR_RECYCLED_AIR_HEATING' ? airToAir as PreparedAirToAirHeatPump : undefined);
   if (manualLogPrepared !== undefined && directTank) {
     if (!sameHeatingOnlyEmitterDeclaration(input.directJouleTank.emitter, manualLogInput!.ecsEmitter) ||
         Object.values(manualLogPrepared.installation.generators).some(owner =>
@@ -1566,7 +1568,7 @@ function* residentialDhYear<S extends DhExtractionStartupState, V extends { pres
     const cetHour = cetTank ? cetAssembly!.evaluate({ endHour: hour, previous: cetPrevious!,
       coldWaterBasis: 'SITE_CORRECTED', coldWater: { endHour: hour, temperature: forcing.coldWaterTemperature },
       meanAirTemperature: heating.thermal.meanTemperatures.air, outdoorAirC: forcing.climate.temperature,
-      ...extractedAirOf(previousAir, forcing.climate.temperature) }) : undefined;
+      ...extractedAirOf(previousAir, forcing.climate.temperature), ...sameMachine(forcing.heatingAuthorized) }) : undefined;
     const domesticHotWater = shared ? sharedHour!.secondary : directTank ? directHour!.secondary :
       cetTank ? cetHour!.secondary :
       pipesBeside(beside, heating.thermal.meanTemperatures.air);

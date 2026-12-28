@@ -1,3 +1,4 @@
+import { sameMachineIssue } from '../core/generation/air-heating-and-hot-water.js';
 import { prepareManualLogComplementaryHeating, requireManualLogHeatingCheckpoint } from '../simulation/manual-log-complementary-heating.js';
 /**
  * Each definition describes one component kind.
@@ -632,6 +633,12 @@ const directJouleTankHotWater = defineComponent<DirectJouleTankHotWaterComponent
   },
 });
 
+/** AMB-291. A machine that also heats the rooms is that of the heating. */
+function requireSameMachine({ system }: ThermodynamicWaterHeaterComponent, { HEATING: heating }: Peers): void {
+  const issue = sameMachineIssue(system, heating.kind === 'AIR_TO_AIR_HEAT_PUMP' ? heating.generator : undefined);
+  requireComposition(issue === undefined, 'INVALID_DECLARATION', ['installation.services.HEATING', 'installation.services.DOMESTIC_HOT_WATER'], issue ?? '');
+}
+
 /** AMB-172. A water heater on extracted air needs a ventilation that extracts, and one of its systems by name if there are several. */
 function requireExtractionForWaterHeater({ system }: ThermodynamicWaterHeaterComponent, { VENTILATION: ventilation }: Peers): void {
   if (!('system' in ventilation)) return;
@@ -680,10 +687,12 @@ const thermodynamicWaterHeater = defineComponent<ThermodynamicWaterHeaterCompone
   // The Th-D ECS emitter is the CET's own; the gas Th-D engine requires the copy, the Joule and air/air ones ignore it.
   placeDh: (component, _service, peers) => {
     requireExtractionForWaterHeater(component, peers);
+    requireSameMachine(component, peers);
     return { thermodynamicWaterHeater: component.system, ecsEmitter: component.system.emitter };
   },
   placeThc: (component, _service, peers) => {
     requireExtractionForWaterHeater(component, peers);
+    requireSameMachine(component, peers);
     const start = requireThcStart(component.start.thc, 'component');
     return { generator: component.system.generator, start: { carry: start.carry, undersizedHours: start.undersizedHours },
       fields: { domesticHotWater: { kind: 'THERMODYNAMIC_WATER_HEATER' }, thermodynamicWaterHeater: component.system,

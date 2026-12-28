@@ -4,7 +4,7 @@ import type { Records } from './rsee-records.js'
 import type { XmlNode } from './rsee-xml.js'
 
 /** The record of a machine that is a source of the tank and also heats the rooms. */
-const sharedPump = 'Source_Ballon_Base_Thermodynamique_Elec_DoubleService'
+export const sharedPump = 'Source_Ballon_Base_Thermodynamique_Elec_DoubleService'
 
 /** Whether this source of a tank is an air/water machine on outdoor air. */
 export function onOutdoorAir(records: Records, generation: XmlNode, machine: XmlNode) {
@@ -44,7 +44,7 @@ const tapC = [5, 15, 25, 35, 45, 55, 65], tapAirC = [-7, 2, 7, 20, 35]
 const tapRows = [[4], [3, 4], [2, 3, 4], [2, 3, 4, 5], [1, 2, 3, 4, 5], [1, 2, 3, 4, 5, 6], [0, 1, 2, 3, 4, 5, 6]], tapColumns = [[2], [1, 2], [1, 2, 3], [0, 1, 2, 3], [0, 1, 2, 3, 4]]
 
 /** Hot water: the measured points, or no measurement at all. */
-function waterPerformance(records: Records, machine: XmlNode) {
+export function waterPerformance(records: Records, machine: XmlNode) {
   const status = records.number(machine, 'Statut_Donnee_Ecs')
   if (status === 2) return pivotOf(records, machine, '_Ecs')
   const rows = tapRows[(records.number(machine, 'Theta_Aval_Air_Eau_Ecs') ?? 0) - 1], columns = tapColumns[(records.number(machine, 'Theta_Amont_Air_Eau_Ecs') ?? 0) - 1]

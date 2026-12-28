@@ -29,6 +29,7 @@ export const wording = {
   SHARED_AIR_MACHINES: 'Reversible air-to-air machines that serve all flats of the building, with its indoor units: their number, performance for heating and cooling, limits, compressor and auxiliaries (Annexe III §§8.17.3.7.2 and 8.23, AMB-261).',
   AIR_UNITS: 'A reversible air-to-air machine in each home with its indoor units: its performance for heating and cooling, limits, compressor and auxiliaries (Annexe III §8.23).',
   AIR_HEATING: 'An air-to-air machine that only heats, in each home, with its indoor units: its performance, limits, compressor and auxiliaries (Annexe III §8.23, AMB-278).',
+  AIR_AND_WATER: 'One machine in each home that heats the air of the rooms and the water of the tank: its performance for both, limits, compressor and auxiliaries. Hot water comes first (Annexe III Tableau 148, §8.23.3.7, AMB-291).',
   WOOD_STOVE: 'A wood stove with a thermostat, and electric heaters in the rooms around it and in the bathrooms: their parts of the floor, shares of the heat and powers, and the efficiency and auxiliaries of the stove (Annexe III §§8.2.4.1 and 8.22, AMB-201).',
   // Carried with a stated reading or convention.
   STOVE_LEVELS: 'The file enters the stove twice, once as serving one level and once as serving two. One stove has one variation in space (Annexe III Tableau 83), so it is taken as serving two levels, with 1.4 K (AMB-201).',

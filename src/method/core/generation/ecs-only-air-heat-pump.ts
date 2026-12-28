@@ -7,6 +7,7 @@
  * assemblage production-stockage ». Use §8.23.3.7.4 at part load and
  * §8.23.3.7.6 at zero load. Section 8.23.3.7.5 applies to dual-service units.
  */
+import { hotWaterAtFullPower, type SameMachineAsHeater } from './air-heating-and-hot-water.js';
 import { type Celsius, type Watts, type WattHours, type WattsPerKelvin, hours, wattHours, watts } from '../../utils/units.js';
 import type { IdleRatioInput } from './air-water-heat-pump.js';
 import { prepareContinuousPoint, variableCompressorAtPartLoad, type ContinuousPoint, type MeasuredPerformanceStatus } from './heating-thermodynamic-matrix.js';
@@ -128,6 +129,11 @@ export interface ThermodynamicWaterHeaterGenerator {
    * (A 23668–23669) number it differently; only « toute l'année » means the same in both.
    */
   readonly seasonalOperation: 'ALL_YEAR' | 'WINTER_ONLY' | 'SUMMER_ONLY';
+  /**
+   * AMB-291: the `generatorId` of the air-to-air machine that heats the rooms, when it is this same machine (Tableau 148, line 5). `idleRatio` is
+   * then that of the heating, and the compressor for hot water always runs at full power.
+   */
+  readonly alsoHeats?: string;
 }
 
 export interface PreparedThermodynamicWaterHeaterGenerator extends ThermodynamicWaterHeaterGenerator {
@@ -157,6 +163,8 @@ export interface ThermodynamicWaterHeaterHourRequest {
   readonly requestedEnergy: WattHours;
   /** REQ-081: the base generator is called (programming f_p = 1 in an operating month). */
   readonly called: boolean;
+  /** AMB-291: exactly for a machine that also heats the rooms. */
+  readonly sameMachine?: SameMachineAsHeater;
   /** AMB-063: UAhx = 6·Vtot W/K convention, or an attributable caller condenser UA. */
   readonly condenserTransferCoefficient: WattsPerKelvin;
 }
@@ -240,7 +248,7 @@ export function prepareThermodynamicWaterHeaterGenerator(
   }
   if (idle.status !== 'SOURCE_DEFAULT') finite('idleRatio.ratio', idle.ratio, 0, 1);
   const pivot = 'performance' in product.ecs ? product.ecs.performance : undefined;
-  if (pivot?.kind === 'MEASURED_PIVOT') {
+  if (pivot?.kind === 'MEASURED_PIVOT' && product.alsoHeats === undefined) {
     // ✅ §9.22.3.5.1–2 (Eqs2250/2251): the IdCET output fixes Taux from I_aux; the caller elects the status only.
     const issue = idcetIdleRatioIssue(idle, pivot.status);
     if (issue) throw new Error(`${LABEL} idleRatio.${issue.field}: ${issue.message}`);
@@ -321,6 +329,7 @@ export function calculateThermodynamicWaterHeaterHour(
     throw new Error(`${LABEL} hour requires its owning storageAssemblyId.`);
   }
   if (!Number.isSafeInteger(request.endHour) || request.endHour < 1) throw new Error(`${LABEL} endHour must be a positive safe integer.`);
+  if ((request.sameMachine !== undefined) !== (product.alsoHeats !== undefined)) throw new Error(`${LABEL} that also heats the rooms needs the heating of this hour, and no other does.`);
   if (typeof request.called !== 'boolean') throw new Error(`${LABEL} hour requires an explicit called flag.`);
   const air = sourceAirOf(product, request);
   const view = finite('exchangerViewC', request.exchangerViewC, -50, 100);
@@ -345,7 +354,7 @@ export function calculateThermodynamicWaterHeaterHour(
   if (suppliedPerMachine > 0 && (!Number.isFinite(loadingRatio) || loadingRatio <= 0)) {
     throw new Error(`${LABEL} positive supplied heat requires a finite positive loading ratio; received ${loadingRatio}.`);
   }
-  const idle = product.idlePowerPerMachine;
+  const idle = request.sameMachine?.idlePowerW ?? product.idlePowerPerMachine;
   let compressorPerMachine = 0;
   let cyclingPerMachine = 0;
   let auxiliaryPerMachine = 0;
@@ -354,7 +363,9 @@ export function calculateThermodynamicWaterHeaterHour(
     if (compressorFullLoad <= 0) {
       throw new Error(`${LABEL} interpolated ECS Pabs ${atAval.absorbed} W must exceed Waux0 ${idle} W during positive operation.`);
     }
-    if (product.lowestLoad) {
+    if (request.sameMachine) {
+      ({ compressor: compressorPerMachine, cycling: cyclingPerMachine, auxiliary: auxiliaryPerMachine } = hotWaterAtFullPower(request.sameMachine, loadingRatio, atAval.absorbed));
+    } else if (product.lowestLoad) {
       const part = variableCompressorAtPartLoad({ label: LABEL, performanceName: 'COP', idle, loadingRatio, suppliedPerMachine,
         minimum: product.lowestLoad.continuousMinimumLoadingRatio, copRatio: product.lowestLoad.continuousCopRatioAtMinimum,
         fullLoadAbsorbedPower: atAval.absorbed, availablePower: fullLoadSuppliedPower, dfou0Min: CET_ECS_DFOU0_MIN });
@@ -364,8 +375,8 @@ export function calculateThermodynamicWaterHeaterHour(
       compressorPerMachine = compressorFullLoad * loadingRatio; // ✅ Eq1301.
       cyclingPerMachine = compressorFullLoad * CET_DEQ_MIN * loadingRatio * (1 - loadingRatio) / CET_ECS_DFOU0_MIN; // ✅ Eq1302.
     }
-    auxiliaryPerMachine = idle; // ✅ Eqs1303, 1310 and 1317.
-  } else if (request.called) {
+    if (!request.sameMachine) auxiliaryPerMachine = idle; // ✅ Eqs1303, 1310 and 1317.
+  } else if (request.sameMachine ? !request.sameMachine.heatingAuthorized : request.called) {
     auxiliaryPerMachine = idle; // ✅ Eq1324 zero request or outside limits; REQ-081 books it to ECS.
   }
   const absorbedPerMachine = compressorPerMachine + cyclingPerMachine + auxiliaryPerMachine;
