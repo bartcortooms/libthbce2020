@@ -1,10 +1,13 @@
 // The comparison of the year of the equipment under our own hypotheses. All values are invented.
 import { describe, expect, it } from 'vitest'
 import {
-  closestToOfficialResults, compare, compile, compileDeclaration, declaration, energyProfileOf, exampleCombi, exampleHouse, explain, simulate,
+  closestToOfficialResults, compare, compile, compileDeclaration, declaration, energyProfileOf, exampleCombi, exampleFloorPv, exampleGasWater, exampleHouse, explain, simulate,
   siteOf, teachingClimate, withEnergyProfile
 } from 'libthbce2020'
 import { calculateSharedAirWaterHeatPumpHour, prepareSharedAirWaterHeatPump, sampleSharedEcsFullLoadPoint } from '../dist/method/core/generation/shared-air-water-heat-pump.js'
+import { prepareAirWaterHeatPump } from '../dist/method/core/generation/air-water-heat-pump.js'
+import { prepareInstantaneousNaturalGasWaterHeater } from '../dist/method/core/generation/instantaneous-natural-gas-water-heater.js'
+import { photovoltaicInverterEfficiency, prepareBuildingPhotovoltaic } from '../dist/method/core/generation/photovoltaic-field.js'
 import { flatsOf } from './flats-fixture.js'
 import { tankByHand } from './tank-by-hand.js'
 import { climate as heaterClimate, context, group, heater, outletsOf, studyWith, tapsOf } from './water-heater-groups.js'
@@ -180,6 +183,59 @@ describe('the room of a heat pump water heater', () => {
     expect(alone).toBeGreaterThan(published)
     expect(alone - published).toBeLessThan(0.189 * 270 ** 0.55 * 1000 / 45 * 3 * 365)
     expect(closest).toBeGreaterThan(published)
+  }, 60000)
+})
+
+describe('what the equipment gets without data of the maker', () => {
+  it('gives a gas water heater no loss at rest that nobody declared', async () => {
+    const study = compile(exampleGasWater(), climate), { generator } = declaration(study).installation.components.find(({ kind }) => kind === 'STANDALONE_GAS_WATER_HEATER').installation
+    const rule = 'OWN_HYPOTHESIS:GAS_HEATER_WITHOUT_DEFAULT_LOSS', lossOf = (standbyLossAt30, hypothesis) => prepareInstantaneousNaturalGasWaterHeater({ ...generator, standbyLossAt30 }, hypothesis).standbyLossAt30
+    // Eq. 1123 and Table 127: 1.5 % of 21 kW.
+    const unknown = { status: 'SOURCE_DEFAULT', source: 'test' }, known = { status: 'ACTUAL', powerW: 80, source: 'test' }
+    expect([lossOf(unknown), lossOf(unknown, rule), lossOf(known), lossOf(known, rule)]).toEqual([315, 0, 80, 80])
+    const [published, compared] = (await Promise.all([study, withEnergyProfile(study, 'hypotheses:no-gas-default-loss')].map(each => year(each)))).map(annualOf)
+    const gas = annual => JSON.stringify(annual.naturalGas ?? annual)
+    expect(gas(compared)).not.toBe(gas(published))
+  }, 60000)
+
+  it('gives a small heat pump on outdoor air at −7 °C the share of a large one', async () => {
+    const study = compile(exampleHouse('air-water'), climate), { system } = declaration(study).installation.components.find(({ kind }) => kind.endsWith('SHARED_AIR_WATER_HEAT_PUMP'))
+    const { heating } = system.heatPump, own = Object.fromEntries(['kind', 'generatorId', 'generationId', 'groupId', 'service', 'identicalMachines', 'idleRatio', 'compressor', 'limits'].map(key => [key, heating[key]]))
+    const performance = { kind: 'SOURCE_DEFAULT_COP', absorbedPowerPivotW: 1000, nominalHeatingPowerAt7W: 2800 }
+    const at = hypothesis => prepareAirWaterHeatPump({ ...own, performance }, hypothesis).usefulCop[1]
+    // Eq. 1238: 0.8 × 3.5 at 7 °C and 32.5 °C. Table 151 has −15, −7, 2, 7 and 20 °C, and −15 follows from −7 by 0.8.
+    const row = [[0.5 * 0.8, 0.5, 0.8, 1, 1.25], [0.6 * 0.8, 0.6, 0.8, 1, 1.25]].map(shares => shares.map(share => 2.8 * share))
+    ;[at(), at('OWN_HYPOTHESIS:SMALL_HEAT_PUMP_IN_FROST')].forEach((found, i) => found.forEach((cop, j) => near(cop, row[i][j], `column ${j}`)))
+  }, 60000)
+
+  it('reads an unknown inverter at the listed loads, and takes the degrees of a tilt as radians', () => {
+    const { installation } = declaration(compile(exampleFloorPv(), teachingClimate(siteOf(exampleFloorPv())))).installation.components.find(({ kind }) => kind === 'BUILDING_PHOTOVOLTAIC')
+    const own = { ...installation, fields: [{ ...installation.fields[0], tiltDeg: 30, inverter: { ...installation.fields[0].inverter, efficiency: { kind: 'NO_INFORMATION' } } }] }
+    const [published, compared] = [{}, { listedLoads: true, degreesAsRadians: true }].map(rules => prepareBuildingPhotovoltaic(own, rules)[0])
+    const at = ({ inverterCurve }, loads) => loads.map(load => photovoltaicInverterEfficiency(inverterCurve, load))
+    // The printed curve is 4.5 times the load up to 0.2. Between 0.1 (0.45) and 0.25 (0.90) the other one is straight.
+    ;[[published, [0.225, 0.45, 0.675, 0.9, 0.9]], [compared, [0.225, 0.45, 0.6, 0.75, 0.9]]].forEach(([one, wanted]) =>
+      at(one, [0.05, 0.1, 0.15, 0.2, 0.6]).forEach((found, i) => near(found, wanted[i], `load ${i}`)))
+    near(published.skyFactor, (1 + Math.sqrt(3) / 2) / 2, '30 degrees')
+    // cos 30 rad = cos(30 − 10π) = 0.1542514499
+    near(compared.skyFactor, 1.1542514499 / 2, '30 radians')
+    // Eq. 2367 takes Fr times a positive number off U1.
+    expect(compared.u1).toBeGreaterThan(published.u1)
+  })
+})
+
+describe('the day on which the season changes', () => {
+  const change = (hours, key) => hours.flatMap((hour, i) => i && hour[key] !== hours[i - 1][key] ? [{ i, on: hour[key] }] : [])
+  it('reaches the heaters 16 or 17 hours earlier, in the hour after the decision', async () => {
+    const study = compile(exampleHouse('electric'), climate)
+    const [published, compared] = (await Promise.all([study, withEnergyProfile(study, 'hypotheses:season-at-once')].map(each => year(each, { hours: 'all' })))).map(report => change(report.hours.energy, 'heatingAuthorized'))
+    // 9 h legal time is 8 h UTC in winter and 7 h UTC in summer. The heaters wait for midnight UTC in the text.
+    expect(published.length).toBeGreaterThan(1)
+    for (const { i } of published) expect(i % 24).toBe(0)
+    for (const { i } of compared) expect([7, 8]).toContain(i % 24)
+    expect(compared[0].on).toBe(published[0].on)
+    expect(published[0].i - compared[0].i).toBeGreaterThanOrEqual(16)
+    expect(published[0].i - compared[0].i).toBeLessThanOrEqual(17)
   }, 60000)
 })
 

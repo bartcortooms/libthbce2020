@@ -8,7 +8,7 @@
  * source, and its lowest limit is one on that source.
  */
 import type { Celsius } from '../../utils/units.js';
-import { assembleHydronicHeatPump, type AirWaterHeatPumpProduct, type HeatingOperatingLimits } from './air-water-heat-pump.js';
+import { assembleHydronicHeatPump, type AirWaterHeatPumpProduct, type HeatingOperatingLimits, type SmallHeatPumpInFrost } from './air-water-heat-pump.js';
 import { resolveHeatingEmitterTypology, type HeatingEmitterTypologyContext, type HeatingEmitterTypologyProvenance,
   type HydronicHeatingHeatPumpDeclaration } from './heating-emitter-typology.js';
 import { assembleSharedHeatPump, prepareSharedAirWaterHeatPump, resolveSharedHeatingEmitterTypology,
@@ -113,10 +113,10 @@ function withCooling(source: GroundSourceDeclaration, cooling: GroundCoolingDecl
 }
 
 /** Prepare the machine once, and its source when that is the ground. */
-export function prepareSharedHeatPump(input: SharedHeatPumpDeclaration, context?: HeatingEmitterTypologyContext): PreparedSharedHeatPump {
+export function prepareSharedHeatPump(input: SharedHeatPumpDeclaration, context?: HeatingEmitterTypologyContext, hypothesis?: SmallHeatPumpInFrost): PreparedSharedHeatPump {
   if (input?.kind !== 'SHARED_GROUND_WATER') {
     const { product, provenance } = resolveSharedHeatingEmitterTypology(input, context);
-    return { machine: prepareSharedAirWaterHeatPump(product), ...(provenance === undefined ? {} : { typology: provenance }) };
+    return { machine: prepareSharedAirWaterHeatPump(product, hypothesis), ...(provenance === undefined ? {} : { typology: provenance }) };
   }
   const { groundCooling } = input;
   if (groundCooling !== undefined) validateGroundCooling(groundCooling, input.groundSource?.kind);

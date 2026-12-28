@@ -6,6 +6,7 @@ import { calculateDhStorageSecondaryDistributionHour,
 import { prepareIndirectHpStorage,
   INDIRECT_HP_ECS_SETPOINT_C,
   type IndirectHpStorageCheckpoint, type IndirectHpStorageSystem } from '../core/thermal-model/dh-indirect-hp-storage.js';
+import type { SmallHeatPumpInFrost } from '../core/generation/air-water-heat-pump.js';
 import { calculateSharedAirWaterHeatPumpHour, sampleSharedEcsFullLoadPoint } from '../core/generation/shared-air-water-heat-pump.js';
 import { prepareSharedHeatPump, type SharedHeatPumpDeclaration } from '../core/generation/shared-ground-heat-pump.js';
 import type { SharedHpGroupHydraulicCircuit } from '../core/thermal-model/underfloor-hydraulic-hour.js';
@@ -121,11 +122,12 @@ const withCoolingPumps = (distribution: WattHours, hour: GroundSourceHour | unde
 export interface SharedHpHypotheses {
   readonly refilledCold?: TankRefilledCold | undefined;
   readonly timePerMachine?: boolean;
+  readonly frost?: SmallHeatPumpInFrost | undefined;
 }
 
 /** One prepared installed assembly; a heating backup only when declared (REQ-093); REQ-094 integrated tank backup when declared. */
 export function prepareResidentialSharedHpStorageHour(system: ResidentialSharedHpStorageSystem, context?: EcsHeatedLengthContext, heatingContext?: HeatingEmitterTypologyContext,
-  { refilledCold, timePerMachine = false }: SharedHpHypotheses = {}) {
+  { refilledCold, timePerMachine = false, frost }: SharedHpHypotheses = {}) {
   if (!system || system.kind !== 'SINGLE_GROUP_SHARED_HP_WITH_INDIRECT_ECS_STORAGE') {
     throw new Error('Shared HP storage requires one explicitly declared indirect ECS assembly.');
   }
@@ -135,7 +137,7 @@ export function prepareResidentialSharedHpStorageHour(system: ResidentialSharedH
   }
   const storage = prepareIndirectHpStorage(system.storage), shared = prepareHomesOnHeatPump(system), { homes, tanks } = shared ?? { homes: 1, tanks: 1 };
   const boiler = prepareBoilerBehindHeatPump(system, tanks);
-  const { machine: heatPump, ground, cooling, typology } = prepareSharedHeatPump(system.heatPump, heatingContext);
+  const { machine: heatPump, ground, cooling, typology } = prepareSharedHeatPump(system.heatPump, heatingContext, frost);
   // Each of the equal tanks has its own machines, so only those count together.
   const hotWaterTime = timePerMachine ? { hotWaterTimeCounted: heatPump.heating.identicalMachines / tanks } : {};
   const machinePowerW = cooling === undefined ? 0 : nominalHeatingPower(heatPump);

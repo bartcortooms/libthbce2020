@@ -1,7 +1,7 @@
 /** REQ-103: independently owned type104 ECS generation, carry and next-hour recovery. */
 import { prepareInstantaneousNaturalGasWaterHeater, calculateInstantaneousNaturalGasWaterHeaterHour,
   type InstantaneousNaturalGasWaterHeaterDeclaration, type InstantaneousNaturalGasWaterHeaterState,
-  type InstantaneousNaturalGasWaterHeaterHourRequest } from '../core/generation/instantaneous-natural-gas-water-heater.js';
+  type InstantaneousNaturalGasWaterHeaterHourRequest, type NoDefaultLoss } from '../core/generation/instantaneous-natural-gas-water-heater.js';
 import { captureOwnData } from '../core/own-data.js';
 import { recoverGasGeneration } from './gas-radiator-heating.js';
 import { celsius, type Celsius, type WattHours } from '../utils/units.js';
@@ -32,7 +32,7 @@ export interface StandaloneGasDhHotWaterCheckpoint extends StandaloneGasHotWater
   readonly undersizedHours: number;
   readonly startupConvention: 'CALLER_AUTHORED_MODE_OWNED';
 }
-export function prepareStandaloneGasHotWater(raw: StandaloneGasHotWaterInstallation, groupId: string) {
+export function prepareStandaloneGasHotWater(raw: StandaloneGasHotWaterInstallation, groupId: string, hypothesis?: NoDefaultLoss) {
   const installation = captureOwnData(raw, 'standaloneGasHotWaterInstallation');
   if (Object.keys(installation).some(key => !['generator', 'operatingWaterC', 'operatingWaterSource', 'generationAmbient', 'source', 'basis'].includes(key)) ||
       !Number.isFinite(installation.operatingWaterC) || installation.operatingWaterC < -50 || installation.operatingWaterC > 100 ||
@@ -55,7 +55,7 @@ export function prepareStandaloneGasHotWater(raw: StandaloneGasHotWaterInstallat
     throw new Error('Standalone gas ECS requires its actual location and explicit sourced constant or hourly unheated btherm.');
   }
   if (installation.generator.basis !== installation.basis) throw new Error('Standalone gas ECS installation and product must retain the same declared basis.');
-  const waterHeater = prepareInstantaneousNaturalGasWaterHeater(installation.generator);
+  const waterHeater = prepareInstantaneousNaturalGasWaterHeater(installation.generator, hypothesis);
   if (waterHeater.groupId !== groupId) throw new Error('Standalone gas ECS belongs to its actual served group.');
   return Object.freeze({ installation, waterHeater });
 }

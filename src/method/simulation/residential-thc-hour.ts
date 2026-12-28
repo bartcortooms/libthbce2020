@@ -1307,7 +1307,8 @@ function prepareDirectResidentialThCSequence(input: DirectFamilyThCConfiguration
     throw new Error('Shared gas requires its exact common boiler, radiator circuit, fixed SF/DF or assessed hygro and instantaneous gas ECS.');
   }
   if ((sharedGasPrepared !== undefined) !== (input.domesticHotWater.kind === 'SINGLE_DWELLING_INSTANTANEOUS_SHARED_GAS')) throw new Error('Instantaneous shared-gas distribution requires the actual common boiler.');
-  const standaloneGasPrepared = standaloneGasInput === undefined ? undefined : prepareStandaloneGasHotWater(standaloneGasInput.standaloneGasHotWaterInstallation, group.id);
+  const standaloneGasPrepared = standaloneGasInput === undefined ? undefined : prepareStandaloneGasHotWater(standaloneGasInput.standaloneGasHotWaterInstallation, group.id,
+    usesEnergyRule(input.comparisonProfile, 'GAS_HEATER_WITHOUT_DEFAULT_LOSS') ? 'OWN_HYPOTHESIS:GAS_HEATER_WITHOUT_DEFAULT_LOSS' : undefined);
   // REQ-106: a cooled group is admitted beside the Joule heater and the dedicated ECS generation, whose declared
   // Eq839 indicators stay 0/0 (`standaloneGasGenerationAmbient`).
   if (standaloneGasInput !== undefined && (input.domesticHotWater.kind !== 'SINGLE_DWELLING_INSTANTANEOUS_STANDALONE_GAS' ||
@@ -1318,7 +1319,8 @@ function prepareDirectResidentialThCSequence(input: DirectFamilyThCConfiguration
   if ((standaloneGasPrepared !== undefined) !== (input.domesticHotWater.kind === 'SINGLE_DWELLING_INSTANTANEOUS_STANDALONE_GAS')) throw new Error('Standalone gas secondary distribution requires its actual dedicated generator.');
   const radiatorInstallation = sharedGasPrepared !== undefined ? sharedGasPrepared.installation : gasPrepared?.installation;
   const waterHeatPump = hydraulicInput === undefined ? undefined
-    : prepareHeatingOnlyAirWaterInstallation(installationResolution!.installation, group.id);
+    : prepareHeatingOnlyAirWaterInstallation(installationResolution!.installation, group.id,
+      usesEnergyRule(input.comparisonProfile, 'SMALL_HEAT_PUMP_IN_FROST') ? 'OWN_HYPOTHESIS:SMALL_HEAT_PUMP_IN_FROST' : undefined);
   if (hydraulicInput !== undefined) {
     const floor = hydraulicInput.emitter.kind === 'SINGLE_HYDRONIC_UNDERFLOOR';
     const radiatorStorage = hydraulicInput.domesticHotWater.kind === 'DIRECT_JOULE_STORAGE';
@@ -1382,7 +1384,8 @@ function prepareDirectResidentialThCSequence(input: DirectFamilyThCConfiguration
   let checkpointKind = checkpoint.kind;
   const origin = { ...checkpoint.origin };
   const season = new ResidentialThCSeason(group.area, checkpoint.seasonHistory, state.endHour,
-    cooledInput === undefined ? 'UNCOOLED' : 'COOLED', input.weather.data.data.map(row => row.temperature), sharedSeason);
+    cooledInput === undefined ? 'UNCOOLED' : 'COOLED', input.weather.data.data.map(row => row.temperature), sharedSeason,
+    usesEnergyRule(input.comparisonProfile, 'EQUIPMENT_FOLLOWS_AT_ONCE') ? 'OWN_HYPOTHESIS:EQUIPMENT_FOLLOWS_AT_ONCE' : undefined);
   if (state.endHour % 24 !== 0 && season.effectiveForNextHour().authorized !== state.effectiveHeating.authorized) {
     throw new Error('Th-C effective checkpoint contradicts its completed season history.');
   }

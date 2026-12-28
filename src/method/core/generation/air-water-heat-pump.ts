@@ -48,6 +48,11 @@ export const AIR_WATER_HEATING_MATRIX: HeatingMatrixSpec = Object.freeze({
   }),
 });
 
+/** Our own hypothesis, for a comparison only: the share of Table 151 for machines of 100 kW and more also holds for smaller ones. */
+export type SmallHeatPumpInFrost = 'OWN_HYPOTHESIS:SMALL_HEAT_PUMP_IN_FROST';
+const FROST_MATRIX: HeatingMatrixSpec = Object.freeze({ ...AIR_WATER_HEATING_MATRIX,
+  defaults: Object.freeze({ ...AIR_WATER_HEATING_MATRIX.defaults, copUpstream: [.60 * .80, .60, .80, 1, 1.25] }) });
+
 export type HeatingOperatingLimits =
   | { readonly selector: 'NONE';
       /** With selector NONE, both limits are inactive. */
@@ -139,11 +144,12 @@ function finite(name: string, value: number | undefined, minimum: number, maximu
  * Measured Pabs stays measured; conventional Pabs requires an explicit pivot.
  * Partial selected measurements remain in a detached frozen performance record; derived cells carry source dependencies.
  */
-export function prepareAirWaterHeatPump(product: AirWaterHeatPumpInput): PreparedAirWaterHeatPump {
+export function prepareAirWaterHeatPump(product: AirWaterHeatPumpInput, hypothesis?: SmallHeatPumpInFrost): PreparedAirWaterHeatPump {
   if (!product || product.kind !== 'AIR_OUTDOOR_WATER_HEATING' || product.service !== 'HEATING') {
     throw new Error('Air/water heat pump requires an actual air-outdoor/water HEATING product.');
   }
-  return assembleHydronicHeatPump(product, AIR_WATER_HEATING_MATRIX, () => prepareAirWaterHeatingMatrix(AIR_WATER_HEATING_MATRIX, product));
+  const spec = hypothesis === undefined ? AIR_WATER_HEATING_MATRIX : FROST_MATRIX;
+  return assembleHydronicHeatPump(product, spec, () => prepareAirWaterHeatingMatrix(spec, product));
 }
 
 /** Everything of a machine that heats water except its tables and its source: §8.23.3.6 is the same for air and for the ground. */

@@ -155,10 +155,10 @@ export const officialDifferences = {
   ROOF_BY_SLOPE: {
     subject: 'Wind on a sloped roof',
     status: 'OWN_HYPOTHESIS',
-    changes: 'The pressure on the roof follows its slope: the mean slope of all roof surfaces of the zone, by area. It changes from 10° above the horizontal, and again from 30°.',
+    changes: 'The pressure on the roof follows its slope: the mean slope of all roof surfaces of the zone, by area. It changes above 10° from the horizontal, and again from 30°.',
     published: 'Every roof counts as a flat one, whatever its slope.',
     source: 'Annexe III §5.6.3.1.3, table 23 and the note under it',
-    appliesTo: 'Homes that air crosses under a roof with a mean slope of 10° or more',
+    appliesTo: 'Homes that air crosses under a roof with a mean slope above 10°',
     words: { bbio: 'roof-by-slope', dh: 'roof-by-slope', cep: 'roof-by-slope' }, closest: ['bbio'], confidence: 'MEDIUM',
     evidence: 'It brings the heating of the buildings with such a roof to within 0.5 % of their files. Buildings with a flatter one fit the published rule. There are few with slopes well above 10°.',
     effect: 'None: its roof is flat'
@@ -225,7 +225,7 @@ export const officialDifferences = {
     published: 'It has 0.50 of it.',
     source: 'Annexe III §8.23.3.3.1.3, table 151',
     appliesTo: 'Heat pumps on outdoor air without measured values',
-    words: {}, closest: [], confidence: 'MEDIUM',
+    words: { cep: 'heat-pump-in-frost' }, closest: ['cep'], confidence: 'MEDIUM',
     evidence: 'It fits closely, for one machine in two sizes.',
     effect: 'None: it is electric'
   },
@@ -236,7 +236,7 @@ export const officialDifferences = {
     published: 'It is 1.5 % of the nominal power.',
     source: 'Annexe III §8.20.3.3, equation 1123 and table 127',
     appliesTo: 'Gas water heaters without a declared loss at rest',
-    words: {}, closest: [], confidence: 'HIGH',
+    words: { cep: 'no-gas-default-loss' }, closest: ['cep'], confidence: 'HIGH',
     evidence: 'It fits closely above 10 kW. Smaller heaters are not compared.',
     effect: 'None: it is electric. Our example with such a heater would have a Cep about a tenth lower'
   },
@@ -247,7 +247,7 @@ export const officialDifferences = {
     published: 'It follows at the start of the next day.',
     source: 'Annexe III §8.4.3, equations 839 to 841',
     appliesTo: 'All homes',
-    words: {}, closest: [], confidence: 'HIGH',
+    words: { cep: 'season-at-once' }, closest: ['cep'], confidence: 'HIGH',
     evidence: 'It fits in the four homes that we compared.',
     effect: 'Cep at most 0.3 higher'
   },
@@ -258,18 +258,18 @@ export const officialDifferences = {
     published: 'It rises in a straight line to 90 % at a load of 20 %, and stays there.',
     source: 'Annexe III §12.4.3, case 1',
     appliesTo: 'Solar panels behind an inverter with default values',
-    words: {}, closest: [], confidence: 'HIGH',
+    words: { cep: 'inverter-points' }, closest: ['cep'], confidence: 'HIGH',
     evidence: 'With the next rule it explains the electricity of panels to within about 0.3 % of the year.',
     effect: 'None: it has no panels. Panels give 1 to 2 % less with both rules'
   },
   PANEL_TILT_AS_RADIANS: {
     subject: 'Solar panels: heat that a panel sends to the sky',
     status: 'OWN_HYPOTHESIS',
-    changes: 'The 30 of « 30° » is taken as an angle in radians. The panels then cool less, and give less in warm hours.',
-    published: 'The factor for the sky is (1 + cos 30°) / 2.',
-    source: 'Annexe III §12.3.3.1, equation 2369',
+    changes: 'The number of degrees of the tilt is taken as radians in both cosines. At 30° the panels then send less heat to the sky, so they are warmer and give less.',
+    published: 'The factor for the sky is half of one plus the cosine of the tilt in degrees, for the panel and for the test at 30°.',
+    source: 'Annexe III §12.3.3.1, equations 2369 and 2370',
     appliesTo: 'Solar panels',
-    words: {}, closest: [], confidence: 'HIGH',
+    words: { cep: 'panel-sky' }, closest: ['cep'], confidence: 'HIGH',
     evidence: 'With it the production fits closely, at a tilt of 30°. Other tilts are not compared.',
     effect: 'None: it has no panels. Panels give 1 to 2 % less with both rules'
   }

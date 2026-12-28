@@ -49,6 +49,14 @@ export const PV_REFERENCE_SKY_DELTA_C = -13;
  * Degrees are converted to radians for Math.cos; this is not an independently prescribed decimal.
  */
 export const PV_REFERENCE_SKY_FACTOR = (1 + Math.cos(30 * Math.PI / 180)) / 2;
+/** Our own hypotheses, for a comparison only: see the register in official-differences.ts. The published method has none. */
+export interface PanelHypotheses {
+  /** INVERTER_CURVE_POINTS */
+  readonly listedLoads?: boolean;
+  /** PANEL_TILT_AS_RADIANS */
+  readonly degreesAsRadians?: boolean;
+}
+const REFERENCE_SKY_FACTOR_IN_RADIANS = (1 + Math.cos(30)) / 2;
 /** ✅ Tableau 326 « alb Albédo du sol pour le rayonnement solaire … 0,2 » (A 49644). */
 /**
  * @source ✅ Arrêté du 4 août 2021, Annexe III §12.2.2, Tableau326 (A49644): alb=0.2; dimensionless ground albedo.
@@ -440,9 +448,9 @@ export function photovoltaicStcEfficiency(peakPowerW: number, moduleSunlitAreaM2
   return peakPowerW / (moduleSunlitAreaM2 * 1000);
 }
 /** ✅ Eq2367 U1 = (1/Ct)·[τα·800/(NOCT−20) − Fr·U2·(NOCT − ΔTc,r − 20)/(NOCT−20)]. */
-export function photovoltaicAmbientExchangeU1(noctC: number, rearConfinement: number): number {
+export function photovoltaicAmbientExchangeU1(noctC: number, rearConfinement: number, referenceSkyFactor = PV_REFERENCE_SKY_FACTOR): number {
   return (1 / rearConfinement) * (PV_TAU_ALPHA * 800 / (noctC - 20) -
-    PV_REFERENCE_SKY_FACTOR * PV_SKY_EXCHANGE_U2 * (noctC - PV_REFERENCE_SKY_DELTA_C - 20) / (noctC - 20));
+    referenceSkyFactor * PV_SKY_EXCHANGE_U2 * (noctC - PV_REFERENCE_SKY_DELTA_C - 20) / (noctC - 20));
 }
 /** ✅ Eq2370 F = (1 + cos β)/2. */
 export function photovoltaicSkyFactor(tiltDeg: number): number {
@@ -494,6 +502,13 @@ export function photovoltaicInverterCurve(efficiency: PhotovoltaicInverterEffici
     { ratio: PV_INVERTER_KNEE_RATIO, efficiency: efficiency.etaEu }, { ratio: 1, efficiency: efficiency.etaEu }]);
   return Object.freeze([{ ratio: 0, efficiency: 0 },
     ...efficiency.points.map(point => ({ ratio: point.loadRatio, efficiency: point.efficiency }))]);
+}
+/** The loads that case 3 of §12.4.3 lists for a measured curve. */
+const LISTED_LOADS = [0.05, 0.1, 0.25, 0.5, 0.75, 1];
+/** Our own hypothesis: a curve that nobody measured is also read at those loads alone, with straight lines between them. */
+function atListedLoads({ kind }: PhotovoltaicInverterEfficiency, curve: PreparedInverterCurve): PreparedInverterCurve {
+  if (kind !== 'NO_INFORMATION' && kind !== 'EUROPEAN') return curve;
+  return Object.freeze([curve[0]!, ...LISTED_LOADS.map(ratio => ({ ratio, efficiency: photovoltaicInverterEfficiency(curve, ratio) }))]);
 }
 /** Piecewise-linear ηOND(x), extrapolated from the last segment beyond the last point. */
 export function photovoltaicInverterEfficiency(curve: PreparedInverterCurve, loadRatio: number): number {
@@ -650,16 +665,17 @@ export function assessBuildingPhotovoltaicInstallation(value: unknown): readonly
 }
 
 /** Prepare an admitted field; throws the first refusal of `assessBuildingPhotovoltaicInstallation`. */
-export function prepareBuildingPhotovoltaic(value: BuildingPhotovoltaicInstallation): readonly PreparedPhotovoltaicField[] {
+export function prepareBuildingPhotovoltaic(value: BuildingPhotovoltaicInstallation, hypotheses: PanelHypotheses = {}): readonly PreparedPhotovoltaicField[] {
   const [first] = assessBuildingPhotovoltaicInstallation(value);
   if (first !== undefined) throw first;
-  return Object.freeze(value.fields.map((field, index) => preparePhotovoltaicField(field, index)));
+  return Object.freeze(value.fields.map((field, index) => preparePhotovoltaicField(field, index, hypotheses)));
 }
 
-function preparePhotovoltaicField(field: PhotovoltaicField, index: number): PreparedPhotovoltaicField {
+function preparePhotovoltaicField(field: PhotovoltaicField, index: number, { listedLoads, degreesAsRadians }: PanelHypotheses): PreparedPhotovoltaicField {
   const calculation = photovoltaicCalculationValues(field);
   const rearConfinement = REAR_CONFINEMENT[field.rearConfinement];
-  const u1 = photovoltaicAmbientExchangeU1(calculation.noctC, rearConfinement);
+  const u1 = photovoltaicAmbientExchangeU1(calculation.noctC, rearConfinement, degreesAsRadians ? REFERENCE_SKY_FACTOR_IN_RADIANS : undefined);
+  const curve = photovoltaicInverterCurve(field.inverter.efficiency);
   // Unreachable within the admitted NOCT bounds (calculation NOCT 40–108 °C keeps U1 > 0); kept as a loud guard.
   if (!(u1 > 0)) {
     throw new PhotovoltaicDeclarationError(`.fields[${index}].noct`, 'INVALID_DECLARATION', `Eq2367 gives U1 = ${u1} W/m²K, not positive.`);
@@ -673,11 +689,11 @@ function preparePhotovoltaicField(field: PhotovoltaicField, index: number): Prep
   return Object.freeze({
     [preparedBrand]: true as const, declaration: globalThis.structuredClone(field), calculation,
     stcEfficiency: photovoltaicStcEfficiency(calculation.peakPowerW, field.moduleSunlitAreaM2),
-    rearConfinement, u1, skyFactor: photovoltaicSkyFactor(field.tiltDeg),
+    rearConfinement, u1, skyFactor: degreesAsRadians ? (1 + Math.cos(field.tiltDeg)) / 2 : photovoltaicSkyFactor(field.tiltDeg),
     lowLightCorrection: PV_LOW_LIGHT_CORRECTION[field.technology], acNominalPowerW,
     acNominalPowerBasis: field.inverter.acNominalPower.kind === 'DECLARED' ? 'DECLARED' as const
       : 'SOURCE_DEFAULT_0_8_N_PC_CALCULATION_VALUE' as const,
-    inverterCurve: photovoltaicInverterCurve(field.inverter.efficiency),
+    inverterCurve: listedLoads ? atListedLoads(field.inverter.efficiency, curve) : curve,
     repositoryAzimuthRad: repositoryAzimuthDeg * Math.PI / 180,
     annexAzimuthRad: (field.azimuthDeg % 360) * Math.PI / 180,
   });

@@ -3,7 +3,7 @@ import { type Celsius, type WattHours, hours, wattHours, watts } from '../../uti
 import {
   calculateAirWaterHeatPumpHour, prepareAirWaterHeatPump,
   type AirWaterHeatPumpProduct, type AirWaterHeatPumpInput, type PreparedAirWaterHeatPump, type AirWaterHeatPumpHourRequest,
-} from './air-water-heat-pump.js';
+  type SmallHeatPumpInFrost } from './air-water-heat-pump.js';
 import {
   ECS_AIR_C, ECS_WATER_C, completeAirWaterEcsMatrix, prepareAirWaterEcsMatrix, interpolateEcs, ecsOutsideLimits,
   type AirWaterHeatPumpEcsProduct, type AirWaterHeatPumpEcsInput, type AirWaterHeatPumpEcsMeasuredPivotProduct, type AirWaterHeatPumpEcsMeasuredCellsProduct,
@@ -89,12 +89,12 @@ function finite(name: string, value: number | undefined, minimum: number, maximu
 }
 
 /** REQ-065. ✅ Annexe III §8.23.3.1 and §8.23.3.4.1.2: measured or conventional ECS preprocessing. */
-export function prepareSharedAirWaterHeatPump(product: SharedAirWaterHeatPumpInput): PreparedSharedAirWaterHeatPump {
+export function prepareSharedAirWaterHeatPump(product: SharedAirWaterHeatPumpInput, hypothesis?: SmallHeatPumpInFrost): PreparedSharedAirWaterHeatPump {
   if (!product || product.kind !== 'SHARED_AIR_OUTDOOR_WATER' || !product.ecs ||
       product.ecs.kind !== 'AIR_OUTDOOR_WATER_ECS' || product.ecs.service !== 'ECS') {
     throw new Error('Shared air/water heat pump requires actual heating and ECS modes of one product.');
   }
-  const heating = prepareAirWaterHeatPump(product.heating);
+  const heating = prepareAirWaterHeatPump(product.heating, hypothesis);
   for (const key of ['generatorId', 'generationId', 'groupId'] as const) {
     if (product[key] !== heating[key]) throw new Error(`Shared air/water heat pump ${key} must match heating mode.`);
   }
