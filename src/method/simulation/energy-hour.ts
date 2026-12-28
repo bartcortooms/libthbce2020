@@ -134,6 +134,8 @@ export interface EnergyHour {
   /** The home's share of the lifts, which is the whole mobility of `electricityWh`. */
   readonly lifts?: { readonly liftsWh: number };
   readonly electricEmitter?: EnergyService & { readonly consumedWh: number };
+  /** Only with ceiling fans: their electricity, already inside the ventilation of `electricityWh`. All of it warms the rooms in the next hour (AMB-049). */
+  readonly ceilingFans?: { readonly electricityWh: number };
   /** The air unit beside electric heaters, already inside `services.heating` and `electricityWh.heating`. */
   readonly airUnit?: EnergyService & { readonly consumedWh: number };
   /** Each electric heater beside the air unit, already inside `services.heating` and `electricityWh.heating`. */
@@ -259,6 +261,8 @@ const loopOf = ({ hotWaterLoop, sharedHeatingPipes }: ResidentialThCHour) => ({ 
 const groundOf = (storage: { readonly groundSource?: GroundSourceHour } | undefined) =>
   storage?.groundSource === undefined ? {} : { groundSource: { ...storage.groundSource } };
 
+const fansOf = ({ ceilingFan }: ResidentialThCHour): Pick<EnergyHour, 'ceilingFans'> => ceilingFan === undefined ? {} : { ceilingFans: { electricityWh: ceilingFan.motorElectricity } };
+
 /** What the home uses in the shared parts of its building or project. */
 const sharedOf = ({ carParks, commonParts, lifts }: ResidentialThCHour): Pick<EnergyHour, 'carParks' | 'commonParts' | 'lifts'> => ({
   ...(carParks === undefined ? {} : { carParks: { ...carParks } }),
@@ -322,6 +326,7 @@ export function recordEnergyHour(
     ...airUnitHour(row),
     ...(gas === undefined ? {} : { gasWaterHeater:
       gasWaterHeaterHour(gas.generation, gas.injectedGenerationRecovery, gas.producedGenerationRecovery) }),
+    ...fansOf(row),
     ...sharedOf(row),
     electricityWh: { ...row.electricity },
     importedWh: { ...(pv === undefined ? row.electricity : pv.imported) },

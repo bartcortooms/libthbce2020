@@ -143,6 +143,7 @@ export function prepareDhCoolingContext(
  * @source ✅ §8.32.3.1 non-cooled introduction; §13.5.3.1 mandatory Th-D reset.
  * AMB-056: driver-adopted mode-context interpretation, not a printed lifecycle order.
  * Installed equipment remains actual; this selector controls operating eligibility only.
+ * When an eligible fan may run is another question: the comfort period in Th-D, a cooling season in Th-C (AMB-049).
  */
 export function ceilingFanEligibleInMode(mode: 'Th-C' | 'Th-D', isCooled: boolean): boolean {
   if (typeof isCooled !== 'boolean' || (mode !== 'Th-C' && mode !== 'Th-D')) {

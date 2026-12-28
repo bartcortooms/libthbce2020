@@ -6,6 +6,7 @@ Each version says what it changes in **calculated results** and in **declaration
 
 ### Calculated results
 
+- **Ceiling fans use electricity in Cep** in a home without cooling, during the cooling season that it would have with cooling. Their heat warms the rooms. Page 993 says that they run there. Before, they used nothing in Cep, because p. 90 gives such a home no cooling season. The first house of the Atelier, with fans in the living room and the bedrooms, goes from Cep 36.8 to 36.9 on the page: its fans run 58 hours a year and use 4 kWh. With the synthetic weather, whose summer is hotter, it goes from 36.8 to 37.4 (+1.7 %), for 34 kWh. DH and Bbio do not change, and nothing changes without fans or with air conditioning. In `hours.energy`, `ceilingFans` gives their electricity. (AMB-049)
 - **Two zones or several groups on one boiler or heat pump** take one year instead of up to forty, and every hour is exact. They now exchange what they ask of the plant within the hour. Before, they repeated whole years until no printed figure could change. Cep changes by at most about 0.01 kWh/m² and DH by about 0.15 °C·h, and in rare cases more, where a tiny change moved the end of a heating season. (AMB-220, AMB-233)
 - **Hours at the high airflow in a study file** follow the control of the outlets: 7 h a week with a timer, 14 h by hand. Before, every file without hours had 14 h. DH and Cep of a study with a timer change, mostly by less electricity for the fans. Bbio always counts 14 h. (AMB-198)
 
