@@ -40,7 +40,7 @@ export const byUse = (record: Posts | undefined, use: Use) =>
 export function curvesOf({ bbio, comfort, energy }: Pick<HourlyResults, 'bbio' | 'comfort' | 'energy'>): Curves {
   const out: Curves = {}
   if (bbio.length) {
-    // Of a building in two parts, the heat of both is added. Its temperatures are the mean of the parts by floor area.
+    // Of a building in parts, the heat of both is added. Its temperatures are the mean of the parts by floor area.
     type Read = (group: BbioGroupHour) => number
     const over = ({ groups }: BbioHour, read: Read) => groups.reduce((total, group) => total + read(group), 0),
       b = (read: Read) => curve(bbio, row => over(row, read)),

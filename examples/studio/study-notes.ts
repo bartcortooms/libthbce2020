@@ -2,7 +2,7 @@
 // and why a figure cannot be calculated. The codes are those of the library. A code without words here has its own message.
 import { L, n } from './i18n.ts'
 import { obstacles, questionsOf } from './study-read.ts'
-import { bothParts, partNames, partOfStudy } from './two-parts.ts'
+import { divisionOf, numbersOf, partNames, partOfStudy } from './parts.ts'
 import type { RseeEnergyCode, RseeSummerCode } from '../../dist/index.js'
 import type { Figure, Machine, OpenedStudy, Part } from './types.ts'
 
@@ -469,11 +469,18 @@ function ofEquipment(study: OpenedStudy): Otherwise[] {
     return (study.equipment?.approximated ?? [])
       .filter(({ code }) => !silent.has(code) && code !== 'LATER_PERMIT')
       .map(item => worded(study)(item, onlyCep.has(item.code) ? ['cep'] : ['dh', 'cep']))
-  const [first, second] = bothParts.map(part => ofEquipment(partOfStudy(study, part))),
-    among = (list: Otherwise[], { code, how }: Otherwise) => list.some(item => item.code === code && item.how === how),
-    alone = (list: Otherwise[], other: Otherwise[], part: Part) =>
-      list.filter(item => !among(other, item)).map(item => ({ ...item, what: `${item.what} (${partNames(part).the})` }))
-  return [...first.filter(item => among(second, item)), ...alone(first, second, 0), ...alone(second, first, 1)]
+  const lists = numbersOf(study.parts).map(part => ofEquipment(partOfStudy(study, part))),
+    keyOf = ({ code, how }: Otherwise) => code + how,
+    all = lists.flat().filter((item, i, list) => list.findIndex(other => keyOf(other) === keyOf(item)) === i),
+    holders = all.map(item => numbersOf(lists).filter(part => lists[part].some(other => keyOf(other) === keyOf(item)))),
+    names = (parts: readonly Part[]) =>
+      parts.map(part => partNames(part, divisionOf(study.last.declaration)).the).join(', ')
+  return [
+    ...all.filter((_, i) => holders[i].length === lists.length),
+    ...all.flatMap((item, i) =>
+      holders[i].length < lists.length ? [{ ...item, what: `${item.what} (${names(holders[i])})` }] : []
+    )
+  ]
 }
 /** Everything that is calculated otherwise than the file has it, or that it does not say. */
 export function otherwise(study: OpenedStudy): Otherwise[] {
@@ -557,8 +564,8 @@ const why: Partial<Record<Code, () => Line>> = {
   SEVERAL_GROUPS: () => [
     L('des logements en plusieurs groupes', 'homes in several groups'),
     L(
-      'Le fichier décrit ces logements en plusieurs groupes, chacun avec ses températures. Cette page calcule leur Bbio, mais pas encore le DH et le Cep de chaque groupe.',
-      'The file describes these homes as several groups, each with its own temperatures. This page calculates their Bbio, but not the DH and Cep of each group yet.'
+      'Le fichier décrit ces logements en plusieurs groupes, chacun avec ses températures. Cette page calcule leur Bbio, mais pas leur DH ni leur Cep.',
+      'The file describes these homes as several groups, each with its own temperatures. This page calculates their Bbio, but not their DH or Cep.'
     )
   ],
   SHARED_GENERATION_ELSEWHERE: () => [
@@ -892,7 +899,7 @@ export function reasonsFor(study: OpenedStudy, fig: Exclude<Figure, 'bbio'>): Re
       }
     ]
   if (study.parts) {
-    const all = bothParts.flatMap(part => reasonsFor(partOfStudy(study, part), fig))
+    const all = numbersOf(study.parts).flatMap(part => reasonsFor(partOfStudy(study, part), fig))
     return all.filter(({ long }, i) => all.findIndex(item => item.long === long) === i)
   }
   const found = obstacles(study, fig),

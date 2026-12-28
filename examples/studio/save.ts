@@ -8,7 +8,7 @@ import { h, part, named } from './live.ts'
 import { fold } from './controls.ts'
 import { L } from './i18n.ts'
 import { markSaved, onScreen, openHouses } from './house-list.ts'
-import { isTwoParts } from './two-parts.ts'
+import { isInParts } from './parts.ts'
 import { state, go, shown, yearBefore } from './store.ts'
 import { declare } from './model.ts'
 import { exportNotes, writeStudy } from './rsee.ts'
@@ -216,7 +216,7 @@ export function saveSheet() {
   const resultsTitle = L('Les résultats de l’année', 'The results of the year')
   const { of, this: home } = wholeOf(declared),
     // A study is saved with the equipment that was read of it.
-    equipped = isTwoParts(declared) || 'installation' in (declared as object),
+    equipped = isInParts(declared) || 'installation' in (declared as object),
     declarationTitle = L(`La déclaration ${of}`, `The declaration ${of}`)
   const waiting = () => !shown() || state.busy
   const data = [

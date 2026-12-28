@@ -247,6 +247,18 @@ export function flatsInTwoParts({ dh = [[1046, 1250], [1186, 1250]], change = [t
     `${leaves({ Index: 1, O_Cep_annuel: 60, O_Cep_Max: 85, O_Cep_nr_annuel: 60, O_Cep_nr_Max: 70, ...results })}</Sortie_Batiment_C></Sortie_Batiment_C_Collection>` +
     `<Sortie_Batiment_D_Collection><Sortie_Batiment_D><Index>1</Index><Sortie_Zone_D_Collection>${summer}</Sortie_Zone_D_Collection></Sortie_Batiment_D></Sortie_Batiment_D_Collection></Sortie_Projet>`)
 }
+/** Invented flats in one zone with a group of each number of `homes`, on one plant. The windows of the later groups lose more. `dh` are the DH that the file prints for them. */
+export function flatsInGroups({ homes = [2, 3], dh = [[700, 1250], [900, 1250]], change = [text => text, text => text] } = {}) {
+  const [a, b, ...more] = homes, inside = (xml, name) => xml.match(new RegExp(`<${name}>(.*)</${name}>`, 's'))[1], airy = xml => replaced(xml, /<Uk>0.2</g, '<Uk>0.5<')
+  let xml = onFirstPlant(together(change[0](sharedPump(a)), change[1](airy(sharedPump(b)))))
+  for (const [i, count] of more.entries()) {
+    const own = replaced(inside(airy(sharedPump(count)), 'Groupe_Collection'), '<Index>1<', `<Index>${i + 3}<`)
+    xml = replaced(replaced(xml, '</Groupe_Collection>', () => own.replace(/<Qv_rep_pointe>/g, '<Id_Systeme_Mecanique>1</Id_Systeme_Mecanique><Qv_rep_pointe>') + '</Groupe_Collection>'), /<NB_logement>(\d+)</, (_, before) => `<NB_logement>${Number(before) + count}<`)
+  }
+  const summer = dh.map(([value, max], i) => `<Sortie_Groupe_D>${leaves({ Index: i + 1, O_NbDegresHeures: value, O_NbDegresHeures_max: max })}</Sortie_Groupe_D>`).join('')
+  return replaced(xml, '</Sortie_Projet>', () => `<Sortie_Batiment_C_Collection><Sortie_Batiment_C>${leaves({ Index: 1, O_Cep_annuel: 60, O_Cep_Max: 85, O_Cep_nr_annuel: 60, O_Cep_nr_Max: 70 })}</Sortie_Batiment_C></Sortie_Batiment_C_Collection>` +
+    `<Sortie_Batiment_D_Collection><Sortie_Batiment_D><Index>1</Index><Sortie_Zone_D_Collection><Sortie_Zone_D><Index>1</Index><Sortie_Groupe_D_Collection>${summer}</Sortie_Groupe_D_Collection></Sortie_Zone_D></Sortie_Zone_D_Collection></Sortie_Batiment_D></Sortie_Batiment_D_Collection></Sortie_Projet>`)
+}
 /** The shutters of a zone close by themselves, and the file does not say when. */
 export const automatic = xml => replaced(xml, /<Choix_PM_GPM>2</g, '<Choix_PM_GPM>1<')
 /** The file says nothing of how the air of a zone is extracted: its summer cannot be calculated. */

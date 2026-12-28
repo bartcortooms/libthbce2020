@@ -1,4 +1,4 @@
-// A block of flats in two parts in the Atelier: one that air crosses and one that it does not. Every study is invented.
+// A block of flats in parts in the Atelier: two zones, or the groups of one zone. Every study is invented.
 import { beforeAll, describe, expect, it, vi } from 'vitest'
 import {
   compile,
@@ -6,7 +6,9 @@ import {
   declaration,
   exampleCombi,
   inspectRsee,
+  importRseeGroups,
   simulate,
+  simulateGroups,
   simulateZones,
   siteOf,
   teachingClimate,
@@ -18,27 +20,28 @@ import { setLanguage } from '../examples/studio/i18n.ts'
 import { readOpening, writeYear } from '../examples/studio/opening.ts'
 import { defaults } from '../examples/studio/model.ts'
 import { ofStudy, resultsOf } from '../examples/studio/rsee.ts'
+import { wholeOf } from '../examples/studio/home-words.ts'
 import { adopt } from '../examples/studio/house-list.ts'
 import { go, partHere, state } from '../examples/studio/store.ts'
 import { readStudy, snapshot } from '../examples/studio/studies.ts'
 import { headlineOf, titleOfParts } from '../examples/studio/study-figures.ts'
 import { otherwise, reasonsFor } from '../examples/studio/study-notes.ts'
-import { nearestPart, partShown, sizeOfPart, twoPartsWords } from '../examples/studio/study-parts.ts'
+import { nearestPart, partShown, sizeOfPart, partsWords } from '../examples/studio/study-parts.ts'
 import { assumedShutters, hasToTell, readHouse, standingOf } from '../examples/studio/study-read.ts'
 import {
   firstOfStudy,
-  isTwoParts,
+  isInParts,
   nearestOf,
   partNames,
   partOfStudy,
   printedParts,
   yearOfPart
-} from '../examples/studio/two-parts.ts'
+} from '../examples/studio/parts.ts'
 import { figureHere, rulesFor } from '../examples/studio/other-assumption.ts'
-import { yearOfParts } from '../examples/studio/two-parts-year.ts'
+import { yearOfParts } from '../examples/studio/parts-year.ts'
 import { zonesOnOneBoiler } from './flats-fixture.js'
 import { zonedFlats } from './rsee-fixture.js'
-import { automatic, flatsInTwoParts, unventilated } from './rsee-homes.js'
+import { automatic, flatsInGroups, flatsInTwoParts, unventilated } from './rsee-homes.js'
 
 const inBoth = say =>
   ['fr', 'en'].map(code => {
@@ -71,7 +74,7 @@ describe('A study of flats in two parts', () => {
     const study = opened(),
       house = JSON.parse(study.json)
     expect(figures(study)).toEqual(['ready', 'ready', 'ready'])
-    expect(isTwoParts(house)).toBe(true)
+    expect(isInParts(house)).toBe(true)
     expect(house.building.zones).toHaveLength(2)
     expect(house.parts.map(({ building }) => building.zones[0].infiltrationGeometry.winterTraversant)).toEqual([
       true,
@@ -82,7 +85,7 @@ describe('A study of flats in two parts', () => {
       '2 logements, 200\u00a0m²',
       '3 logements, 300\u00a0m²'
     ])
-    expect(inBoth(() => text(twoPartsWords(study)))).toEqual([
+    expect(inBoth(() => text(partsWords(study)))).toEqual([
       'Un bâtiment de 5 logements, en deux parties. L’air traverse 2 logements, et pas les 3 autres. Chaque partie a son DH, qui est celui d’un logement moyen.',
       'A building of 5 flats, in two parts. Air crosses 2 flats, and not the 3 others. Each part has its own DH, which is that of an average flat.'
     ])
@@ -115,7 +118,7 @@ describe('A study of flats in two parts', () => {
       inBoth(() =>
         titleOfParts(
           dh.map(([value, limit]) => ({ value, limit })),
-          [0, 1].map(partNames)
+          [0, 1].map(part => partNames(part, 'zones'))
         )
       )
     expect(title([1046, 1250], [1186, 1250])).toEqual([
@@ -166,7 +169,7 @@ describe('A study of flats in two parts', () => {
   it('asks once for the settings of shutters, and has every figure with them', () => {
     const study = opened({ change: [automatic, same] })
     expect(figures(study)).toEqual(['ready', 'asks', 'asks'])
-    expect(isTwoParts(JSON.parse(study.json))).toBe(false)
+    expect(isInParts(JSON.parse(study.json))).toBe(false)
     const after = readHouse(study.text, study.buildings, 0, { settings: assumedShutters })
     expect(figures(after)).toEqual(['ready', 'ready', 'ready'])
     expect(JSON.parse(after.json).parts.every(Boolean)).toBe(true)
@@ -178,7 +181,7 @@ describe('A study of flats in two parts', () => {
       xml = holding(first, second.replace(/<Groupe>.*<\/Groupe>/s, '$&$&')),
       study = readHouse(xml, inspectRsee(xml).buildings, 0)
     expect(study.parts).toBeUndefined()
-    expect(isTwoParts(JSON.parse(study.json))).toBe(false)
+    expect(isInParts(JSON.parse(study.json))).toBe(false)
     expect(study.equipment.blocked.dh.map(({ code }) => code)).toEqual(['SEVERAL_GROUPS'])
     expect(reasonsFor(study, 'dh').map(({ short }) => short)).toEqual(['des logements en plusieurs groupes'])
   })
@@ -189,6 +192,87 @@ describe('A study of flats in two parts', () => {
     const what = otherwise(study).map(item => item.what + item.how)
     expect(new Set(what).size).toBe(what.length)
   })
+})
+
+describe('A study of flats in several groups', () => {
+  const read = (options, supplied, change = same) => {
+      const xml = change(flatsInGroups(options))
+      return readHouse(xml, inspectRsee(xml).buildings, 0, supplied)
+    },
+    four = {
+      homes: [2, 3, 1, 4],
+      dh: [
+        [700, 1250],
+        [900, 1250],
+        [1300, 1250],
+        [650, 1250]
+      ]
+    }
+  it('has the building and each group in the order of its file', () => {
+    const study = read(four),
+      house = JSON.parse(study.json)
+    expect(figures(study)).toEqual(['ready', 'ready', 'ready'])
+    expect(house.parts.map(({ building }) => building.zones[0].dwellingInfo.numberOfDwellings)).toEqual(four.homes)
+    expect(prepare(house, teachingClimate(siteOf(house))).kind).toBe('bioclimatic')
+    expect(() => prepare({ ...house, parts: house.parts.slice(1) }, teachingClimate(siteOf(house)))).toThrow(/groups/)
+    expect(sizeOfPart(study, 3)).toBe('4 logements, 400\u00a0m²')
+    expect(inBoth(() => text(partsWords(study)))).toEqual([
+      'Un bâtiment de 10 logements, en 4 groupes. Ces groupes sont ceux de l’étude. Chacun a ses températures et son DH, qui est celui d’un logement moyen.',
+      'A building of 10 flats, in 4 groups. The groups are those of the study. Each has its own temperatures and its own DH, which is that of an average home.'
+    ])
+    expect(firstOfStudy(study)).toBe(2)
+    expect(resultsOf(study)).toMatchObject({ dh: 1300, dhMax: 1250, cep: 60 })
+  })
+  it('says how their DH stand, and which one stands out', () => {
+    const list = (...values) => values.map(value => ({ value, limit: 1250 })),
+      names = list(1, 2, 3, 4, 5).map((_, part) => partNames(part, 'groups')),
+      title = (...values) => titleOfParts(list(...values), names)
+    expect(title(700, 900, 1300)).toBe('DH 700, 900 et 1\u202f300\u00a0: un seul dépasse son plafond')
+    expect(title(700, 1400, 1300)).toMatch(/2 dépassent leur plafond$/)
+    expect(title(700, 900, 800)).toMatch(/: tous sous le plafond$/)
+    expect(title(700, 900, 800, 600, 500)).toBe('DH de 500 à 900\u00a0: tous sous le plafond')
+    expect(title(undefined, 900, undefined)).toMatch(/^DH du groupe 2 900/)
+    expect(nearestOf(list(700, 900, 900))).toEqual({ part: 1, why: 'same' })
+    expect(nearestOf(list(700, undefined, 900))).toEqual({ part: 2, why: 'highest' })
+    expect(headlineOf({ dh: 1300, dhMax: 1250 }, list(700, 1300, 800), 'groups')).toMatch(/le DH d’un groupe dépasse/)
+  })
+  it('has neither DH nor Cep without the outlets of the air, and says so once', () => {
+    const study = read({}, undefined, unventilated)
+    expect(figures(study)).toEqual(['ready', 'blocked', 'blocked'])
+    expect([0, 1].map(part => standingOf(partOfStudy(study, part), 'dh'))).toEqual(['blocked', 'blocked'])
+    expect(isInParts(JSON.parse(study.json))).toBe(false)
+    expect(reasonsFor(study, 'dh')).toHaveLength(1)
+  })
+  it('asks once for the settings of shutters, and has every figure with them', () => {
+    const study = read({ change: [automatic, same] })
+    expect(figures(study)).toEqual(['ready', 'asks', 'asks'])
+    // The groups share their air, so the other one waits for them as well.
+    expect([0, 1].map(part => standingOf(partOfStudy(study, part), 'dh'))).toEqual(['asks', 'asks'])
+    const after = readHouse(study.text, study.buildings, 0, { settings: assumedShutters })
+    expect(figures(after)).toEqual(['ready', 'ready', 'ready'])
+  })
+  it('has the DH of each group and the Cep of the building in its year', async () => {
+    const study = read(),
+      house = JSON.parse(study.json),
+      climate = teachingClimate(siteOf(house)),
+      [{ energy, options }] = importRseeGroups(flatsInGroups()).zones,
+      seen = [],
+      [{ report, parts }, wanted, summer] = await Promise.all([
+        yearOfParts(house, climate, { figs: ['bbio', 'dh', 'cep'], progress: ({ mode }) => seen.push(mode) }),
+        simulateGroups(
+          energy.map(({ declaration }) => compileDeclaration(declaration, climate)),
+          { indicators: ['dh', 'finalEnergy', 'cep'], ...options }
+        ),
+        yearOfParts(house, climate, { figs: ['dh'] })
+      ])
+    expect(parts.map(part => part.report.dh.value)).toEqual(wanted.groups.map(({ dh }) => dh.value))
+    expect(report.cep.value).toBe(wanted.cep.value)
+    expect(new Set(seen)).toEqual(new Set(['bbio', 'dh', 'thc']))
+    expect(figuresOfRun(summer).dhOf).toEqual(wanted.groups.map(({ dh }) => dh.value))
+    const run = { inputs: {}, files: {}, house, shell: false, report, curves: {}, parts }
+    expect(yearOfPart(run, 1).house).toMatchObject({ part: 1, division: 'groups' })
+    expect(inBoth(() => wholeOf(yearOfPart(run, 1).house).the)).toEqual(['le groupe 2', 'group 2'])
+  }, 180000)
 })
 
 describe('The year of flats in two parts', () => {

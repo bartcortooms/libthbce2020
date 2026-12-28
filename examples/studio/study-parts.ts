@@ -1,4 +1,4 @@
-// A building in two parts on screen: the DH of each part in words, which of them the figures at the side show, and the
+// A building in parts on screen: the DH of each part in words, which of them the figures at the side show, and the
 // choice of the part that the picture and the calculation are of.
 import { flatsOf } from './home-words.ts'
 import { h } from './live.ts'
@@ -7,31 +7,39 @@ import { placeOf } from './study-figures.ts'
 import { onScreen } from './house-list.ts'
 import { go, partHere, shown, state } from './store.ts'
 import { standingOf } from './study-read.ts'
-import { bothParts, nearestOf, partNames, partOfStudy, printedParts } from './two-parts.ts'
-import type { Nearest, Printed } from './two-parts.ts'
+import { divisionOf, nearestOf, numbersOf, partNames, partOfStudy, printedParts } from './parts.ts'
+import type { Division, InParts, Nearest, Printed } from './parts.ts'
 import type { OpenedStudy, Part, Run } from './types.ts'
 
-/** The study on screen, when it is of a building in two parts. */
+/** The study on screen, when it is of a building in parts. */
 const studyHere = () => {
   const { study } = onScreen()
   return study?.parts && study.json === state.inputs.json ? study : undefined
 }
-/** The part whose summer is on screen, where a building has two and one of them at least has a DH of ours. */
+/** The part whose summer is on screen, where a building has some and one of them at least has a DH of ours. */
 export function partShown(): Part | undefined {
   if (state.fig !== 'dh') return
   const study = studyHere()
   return (study ? standingOf(study, 'dh') === 'ready' : shown()?.part !== undefined) ? partHere() : undefined
 }
-/** The study on screen, as the figure on screen takes it: that of the chosen part, where a building has two. */
+/** The study on screen, as the figure on screen takes it: that of the chosen part, where a building has some. */
 export const inView = (study: OpenedStudy) => {
   const now = partShown()
   return now === undefined ? study : partOfStudy(study, now)
+}
+/** The parts of the building on screen, by its study or by its calculated year. */
+function divided(run: Run | undefined = shown()) {
+  const study = studyHere(),
+    year = run?.whole ?? run
+  if (study) return { parts: numbersOf(study.parts), division: divisionOf(study.last.declaration) }
+  return year?.parts && { parts: numbersOf(year.parts), division: divisionOf(year.house as InParts) }
 }
 /** The choice over the picture of DH. */
 export function partSwitch() {
   const now = partShown()
   if (now === undefined) return null
-  const choices = bothParts.map(part =>
+  const { parts, division } = divided()!
+  const choices = parts.map(part =>
     h(
       'button',
       {
@@ -40,7 +48,7 @@ export function partSwitch() {
         'aria-pressed': String(part === now),
         onclick: () => go({ part })
       },
-      partNames(part).title
+      partNames(part, division).title
     )
   )
   return h(
@@ -49,16 +57,28 @@ export function partSwitch() {
   )
 }
 
-// ---- Beside the picture and at the top of a phone: one DH for both
-const setApart = (why: Nearest['why'], calculated: boolean) =>
-  ({
-    highest: L(', la plus haute des deux', ', the higher of the two'),
-    share: L(', la plus haute par rapport à son plafond', ', the higher one against its ceiling'),
-    same: L(', avec le même DH que l’autre', ', with the same DH as the other'),
-    only: calculated
-      ? L(', la seule calculée', ', the only one calculated')
-      : L(', la seule dans ce fichier', ', the only one in this file')
-  })[why]
+// ---- Beside the picture and at the top of a phone: one DH for all
+const setApart = (why: Nearest['why'], calculated: boolean, division: Division, count: number) =>
+  division === 'groups'
+    ? {
+        highest:
+          count === 2
+            ? L(', le DH le plus haut des deux', ', the higher DH of the two')
+            : L(`, le DH le plus haut des ${count}`, `, the highest DH of the ${count}`),
+        share: L(', le DH le plus haut par rapport à son plafond', ', the highest DH against its ceiling'),
+        same: L(', avec le même DH qu’un autre', ', with the same DH as another'),
+        only: calculated
+          ? L(', le seul calculé', ', the only one calculated')
+          : L(', le seul dans ce fichier', ', the only one in this file')
+      }[why]
+    : {
+        highest: L(', la plus haute des deux', ', the higher of the two'),
+        share: L(', la plus haute par rapport à son plafond', ', the higher one against its ceiling'),
+        same: L(', avec le même DH que l’autre', ', with the same DH as the other'),
+        only: calculated
+          ? L(', la seule calculée', ', the only one calculated')
+          : L(', la seule dans ce fichier', ', the only one in this file')
+      }[why]
 /** The part that the figure at the side is of, and its ceiling. Nothing for a building without parts. */
 export function nearestPart(run: Run | undefined) {
   const study = studyHere(),
@@ -72,9 +92,10 @@ export function nearestPart(run: Run | undefined) {
     found = list && nearestOf(list)
   if (!found) return
   const { value, limit } = list[found.part],
-    { title, short } = partNames(found.part),
+    { division } = divided(run)!,
+    { title, short } = partNames(found.part, division),
     over = limit !== undefined && placeOf(value!, limit) === 'above'
-  return { short, limit, over, words: title + setApart(found.why, !printed) + '. ' }
+  return { short, limit, over, words: title + setApart(found.why, !printed, division, list.length) + '. ' }
 }
 
 // ---- Over the picture
@@ -82,17 +103,39 @@ const zoneOf = (study: OpenedStudy, part: Part) => partOfStudy(study, part).last
 const homesIn = (study: OpenedStudy, part: Part) => zoneOf(study, part).dwellingInfo?.numberOfDwellings ?? 1
 /** « 2 logements, 200 m² », beside the name of a part. */
 export function sizeOfPart(study: OpenedStudy, part: Part) {
-  const count = homesIn(study, part)
+  const count = homesIn(study, part),
+    home = flatsOf(study.last.declaration) === undefined ? 'home' : 'flat'
   return (
     n(count, 0) +
-    L(count > 1 ? ' logements, ' : ' logement, ', count > 1 ? ' flats, ' : ' flat, ') +
+    L(count > 1 ? ' logements, ' : ' logement, ', count > 1 ? ` ${home}s, ` : ` ${home}, `) +
     n(zoneOf(study, part).groups[0].area, 0) +
     '\u00a0m²'
   )
 }
-/** What the two parts are, for who sees two figures of one building. */
-export function twoPartsWords(study: OpenedStudy) {
-  const [a, b] = bothParts.map(part => homesIn(study, part)),
+/** The groups of a study, for who sees several figures of one building. */
+function groupsWords({ last, parts }: OpenedStudy) {
+  const flats = flatsOf(last.declaration),
+    count = parts!.length
+  return [
+    h(
+      'b',
+      flats === undefined
+        ? L(`Des logements en ${count} groupes.`, `Homes in ${count} groups.`)
+        : L(
+            `Un bâtiment de ${flats} logements, en ${count} groupes.`,
+            `A building of ${flats} flats, in ${count} groups.`
+          )
+    ),
+    L(
+      ' Ces groupes sont ceux de l’étude. Chacun a ses températures et son DH, qui est celui d’un logement moyen.',
+      ' The groups are those of the study. Each has its own temperatures and its own DH, which is that of an average home.'
+    )
+  ]
+}
+/** What the parts are, for who sees several figures of one building. */
+export function partsWords(study: OpenedStudy) {
+  if (divisionOf(study.last.declaration) === 'groups') return groupsWords(study)
+  const [a, b] = [homesIn(study, 0), homesIn(study, 1)],
     all = flatsOf(study.last.declaration),
     some = L(a > 1 ? a + ' logements' : 'un logement', a > 1 ? a + ' flats' : 'one flat'),
     others = L(b > 1 ? `les ${b} autres` : 'l’autre', b > 1 ? `the ${b} others` : 'the other one'),

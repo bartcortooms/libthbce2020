@@ -559,7 +559,7 @@ function gauge(key: Figure, ends: Figures[], before: Figures | undefined, stand:
 /** What a figure is judged. While the figures are old it gives its place to why they are pale. */
 const say = (cls: string, ...inside: Child[]) =>
   h('span.standing', { class: cls }, inside, h('span.again', L('Calcul en cours…', 'Calculating…')))
-/** The DH of a building in two parts is that of one of them, which is named. */
+/** The DH of a building in parts is that of one of them, which is named. */
 function ofOnePart(near: NonNullable<ReturnType<typeof nearestPart>>) {
   const { words, limit, over } = near
   return say(

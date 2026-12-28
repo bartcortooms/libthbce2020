@@ -7,7 +7,7 @@ import { equipmentKeys, isEquipment, refusal, sizeRange, sizes } from './equipme
 import { zones, climates } from './weather.ts'
 import { read, write } from './own.ts'
 import { partHere, state } from './store.ts'
-import { isTwoParts } from './two-parts.ts'
+import { isInParts } from './parts.ts'
 import { isDrawn } from './time.ts'
 import { isRange, lengthOf } from './tools.ts'
 import { isDeclaration, isDescribed } from './house-kind.ts'
@@ -34,7 +34,7 @@ export interface Study {
   variants?: WrittenVariant[]
   /** Which of them is `current`, from 0. */
   variant?: number
-  /** Of a building in two parts: the part whose summer is on screen. */
+  /** Of a building in parts: the part whose summer is on screen. */
   part?: Part | undefined
 }
 export type WrittenVariant = Omit<Variant, 'id' | 'files'>
@@ -247,6 +247,11 @@ function readVariants(value: Study, house: Inputs, fromLink: boolean): Pick<Stud
   }
 }
 
+/** How many parts its building has. */
+function partsIn(inputs: Inputs) {
+  const house: unknown = declare(inputs)
+  return isInParts(house) ? house.parts.length : 1
+}
 /** A saved study, checked. The first format is still read: its values are kept, its view becomes the nearest one. */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- from a file or a link: this is where it is checked
 export function readStudy(value: any, fromLink: boolean): Study {
@@ -269,7 +274,7 @@ export function readStudy(value: any, fromLink: boolean): Study {
         figures.includes(value.figure) &&
         [0, 1, 2].includes(value.near) &&
         (value.hour === null || inYear(value.hour)) &&
-        (!part.length || [0, 1].includes(value.part)) &&
+        (!part.length || (Number.isSafeInteger(value.part) && value.part >= 0)) &&
         (!period.length || placed(value as { near: Near; hour: number | null; period: unknown }))
     )
     place = {
@@ -283,6 +288,7 @@ export function readStudy(value: any, fromLink: boolean): Study {
   check(['fr', 'en'].includes(value.language))
   const current = readControls(value.current, fromLink),
     reference = value.reference === null ? null : readControls(value.reference, fromLink)
+  if (place.part) check(place.part < partsIn(current))
   return {
     format,
     current,
@@ -309,7 +315,7 @@ const presentHouse = () => ({
   ...state,
   start: state.variants?.length ? firstOf(state) : state.start,
   // Without its study the page could not find again which part it had taken.
-  part: isTwoParts(declare(state.inputs)) ? partHere() : undefined,
+  part: isInParts(declare(state.inputs)) ? partHere() : undefined,
   variants: settled(state).variants
 })
 export function snapshot(

@@ -915,7 +915,7 @@ p.account { font-size: var(--t-small); color: var(--soft); margin-bottom: 10px; 
 .twoBar { display: grid; grid-template-columns: 104px minmax(0, 1fr) 46px 84px; align-items: center; gap: 0 10px; min-height: 30px; font-size: var(--t-small); }
 .twoBar > b { text-align: right; font-size: var(--t-head); } .twoBar > small { color: var(--faint); font-size: var(--t-mark); white-space: nowrap; }
 .twoOver { margin-top: 5px; font-size: var(--t-small); color: var(--soft); } .twoOver b { color: var(--ink); font-weight: 600; } .twoOver:first-child { margin-top: 0; }
-.partSwitch { margin-top: 10px; } .studyOnly.ofPart { padding-top: 4px; }
+.partSwitch { margin-top: 10px; } .partSwitch .seg { flex-wrap: wrap; } .studyOnly.ofPart { padding-top: 4px; }
 .twoTrack { position: relative; height: 16px; } .twoValue { display: flex; height: 100%; transition: width .5s; } .twoValue i { height: 100%; }
 .twoLimit { position: absolute; top: -4px; bottom: -4px; width: 2px; margin-left: -1px; background: var(--ink); }
 .besideKeys { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; margin: 3px 0 0 114px; font-size: var(--t-mark); color: var(--soft); }

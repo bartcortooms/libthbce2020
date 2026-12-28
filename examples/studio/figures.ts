@@ -90,7 +90,7 @@ export function figuresOf(report: AnnualReport | EarlyReport): Figures {
     }
   return { values, limits, over }
 }
-/** The same of a year that was calculated. A building in two parts has the DH of each beside the highest. */
+/** The same of a year that was calculated. A building in parts has the DH of each beside the highest. */
 export const figuresOfRun = ({ report, parts, whole }: Pick<Run, 'report' | 'parts' | 'whole'>): Figures =>
   whole
     ? figuresOfRun(whole)

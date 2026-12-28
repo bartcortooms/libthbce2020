@@ -1,11 +1,11 @@
-// The year of a building in two parts: Bbio of the building, DH of each part, and Cep of the building where both parts
+// The year of a building in parts: Bbio of the building, DH of each part, and Cep of the building where all parts
 // have the equipment for it. It is calculated in the worker.
-import { simulate, simulateZones } from '../../dist/index.js'
+import { simulate, simulateGroups, simulateZones } from '../../dist/index.js'
 import { curvesOf } from './curves.ts'
 import { computed } from './figures.ts'
-import { highest, prepareParts } from './two-parts.ts'
+import { divisionOf, highest, prepareParts } from './parts.ts'
 import type { Climate, ComfortHour, HourlyResults, Progress, Report, Study } from '../../dist/index.js'
-import type { TwoParts } from './two-parts.ts'
+import type { InParts } from './parts.ts'
 import type { AnnualReport, Figure, PartYear } from './types.ts'
 
 interface Asked {
@@ -28,27 +28,43 @@ interface PartsYear {
 type Years = (Report | undefined)[]
 type Amounts = Pick<AnnualReport, 'cep' | 'cepNr' | 'finalEnergy'>
 
-/** Both parts at once, which a boiler for both needs, also for DH alone. Cep needs the summer of each, so that comes with it. */
+/** All parts at once. Groups share their air, and one boiler can serve all parts, also for DH alone. Cep needs the summer of each, so that comes with it. */
 async function together(
+  house: InParts,
   parts: readonly Study[],
   cepToo: boolean,
   { days, progress }: Asked
 ): Promise<{ years: Years; amounts: Amounts | undefined }> {
   const done = { bbio: 0, dh: 0, thc: 0 },
-    { zones, cep, cepNr, finalEnergy } = await simulateZones(parts, {
-      indicators: cepToo ? ['dh', 'finalEnergy', 'cep', 'cepNr'] : ['dh'],
-      ...(days ? { hours: 'all' as const } : {}),
-      // Each year is announced once for each part.
-      onProgress({ mode, completed, total }) {
-        progress?.({ mode, completed: (done[mode] * total + completed) / 2, total })
-        if (completed === total) done[mode] = 1
-      }
-    }),
-    { cep: first } = zones[0],
+    asked = {
+      indicators: cepToo ? (['dh', 'finalEnergy', 'cep', 'cepNr'] as const) : (['dh'] as const),
+      ...(days ? { hours: 'all' as const } : {})
+    },
+    ofGroups = async () => {
+      const { groups, ...whole } = await simulateGroups(parts, {
+        ...asked,
+        ...house.together,
+        ...(progress ? { onProgress: progress } : {})
+      })
+      return { ...whole, reports: groups }
+    },
+    ofZones = async () => {
+      const { zones, ...whole } = await simulateZones(parts, {
+        ...asked,
+        // Each year is announced once for each part.
+        onProgress({ mode, completed, total }) {
+          progress?.({ mode, completed: (done[mode] * total + completed) / 2, total })
+          if (completed === total) done[mode] = 1
+        }
+      })
+      return { ...whole, reports: zones }
+    },
+    { reports, cep, cepNr, finalEnergy } = await (divisionOf(house) === 'groups' ? ofGroups() : ofZones()),
+    { cep: first } = reports[0],
     // How it comes about is in the year of each part. The page has no picture of that yet, and only names the edition.
     detail = computed(first) ? { edition: first.detail.edition } : {}
   return {
-    years: [...zones],
+    years: [...reports],
     amounts: cepToo ? ({ cep: { ...cep, detail }, cepNr, finalEnergy } as unknown as Amounts) : undefined
   }
 }
@@ -80,7 +96,7 @@ function partYear(year: Report | undefined): PartYear | undefined {
   return { report, curves: { ...(summer ? { summer } : {}), ...(floor ? { floor } : {}) } }
 }
 
-export async function yearOfParts(house: TwoParts, climate: Climate, asked: Asked): Promise<PartsYear> {
+export async function yearOfParts(house: InParts, climate: Climate, asked: Asked): Promise<PartsYear> {
   const { figs, days, assume = (study: Study) => study, progress, early } = asked,
     cepToo = figs.includes('cep') && house.parts.every(part => part?.cep),
     { whole, parts: read } = prepareParts(house, climate),
@@ -96,14 +112,15 @@ export async function yearOfParts(house: TwoParts, climate: Climate, asked: Aske
   let years: Years | undefined
   if (figs.some(fig => fig !== 'bbio') && installed.length === parts.length)
     try {
-      const { years: both, amounts } = await together(installed, cepToo, asked)
-      years = both
+      const { years: all, amounts } = await together(house, installed, cepToo, asked)
+      years = all
       Object.assign(report, amounts)
     } catch (error) {
-      // Two parts that each have a year can still be refused together. There is no Cep then, and DH stays.
+      // Parts that each have a year can still be refused together. There is no Cep then, and the DH of zones stays.
       console.warn(error)
     }
-  if (!years && figs.some(fig => fig !== 'bbio')) years = await summersOf(parts, asked)
+  // Groups share their air, so one alone has no DH.
+  if (!years && divisionOf(house) === 'zones' && figs.some(fig => fig !== 'bbio')) years = await summersOf(parts, asked)
   const top = highest(years?.map(year => (computed(year?.dh) ? year.dh.value : undefined)))
   if (top !== undefined) Object.assign(report, { dh: years![top]!.dh })
   return {

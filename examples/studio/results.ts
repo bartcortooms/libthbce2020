@@ -37,7 +37,7 @@ export function knownFor(inputs: Inputs, files?: WeatherFiles, fig?: Figure): Fi
   const found = known.get(signature(inputs, files))
   return found && (!found.parts || (fig && found.parts.has(fig))) ? found : undefined
 }
-/** How the page looks at them: of a building in two parts it shows the DH of one. */
+/** How the page looks at them: of a building in parts it shows the DH of one. */
 let look = (figures: Figures | undefined) => figures
 export const lookWith = (way: typeof look) => {
   look = way

@@ -141,7 +141,7 @@ export const lacksShutters = (fig: Figure, { last }: OpenedStudy) =>
 
 /** What was found, also that there is nothing: some surfaces have no such rule. */
 const found = new Map<string, number | 'none'>()
-/** The figure, or the DH of one part of a building in two parts. */
+/** The figure, or the DH of one part of a building in parts. */
 export const figureHere = ({ values, dhOf }: Figures, fig: Figure, part: Part | undefined) =>
   part !== undefined && fig === 'dh' && dhOf ? dhOf[part] : values[fig]
 /** Gives the way to stop it. */
@@ -234,7 +234,7 @@ const Other = ({ name, inputs, files, fig, mine, part, rules, unsure }: Asked) =
   ]
 }
 /** The sentence, for the house as it is on screen. `mine` is our published figure, once it is there, and `part` the part of a
- * building in two parts that it is of. */
+ * building in parts that it is of. */
 export const otherAssumption = (asked: Omit<Asked, 'name'>) => {
   const { inputs, files, fig, part: own } = asked,
     name = fig + (own ?? '') + ' ' + signature(inputs, files)

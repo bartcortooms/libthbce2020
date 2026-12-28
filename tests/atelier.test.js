@@ -120,7 +120,7 @@ import {
   withResults,
   writeStudy
 } from '../examples/studio/rsee.ts'
-import { flatsOf, hasCarPark, hasLift, inTwoParts, partName, shownIn, wholeOf } from '../examples/studio/home-words.ts'
+import { flatsOf, hasCarPark, hasLift, inParts, partName, shownIn, wholeOf } from '../examples/studio/home-words.ts'
 import { cooled, extracted, study as homesFile, heatedByGas, twoWaterHeaters, withStove } from './rsee-homes.js'
 import { hasWords, otherwise, reasonsFor } from '../examples/studio/study-notes.ts'
 import { withoutSettings } from '../examples/studio/study-step.ts'
@@ -2379,8 +2379,8 @@ describe('What a study asks and what stops its figures', () => {
       [zone] = declaration.building.zones
     expect(figures(study)).toEqual(['ready', 'blocked', 'blocked'])
     expect(studySize(study)).toMatch(/^350 m², 7 logements, zone/)
-    expect(inTwoParts(declaration)).toBe(true)
-    expect(inTwoParts(opened(grouped([usual])).last.declaration)).toBe(false)
+    expect(inParts(declaration)).toBe(true)
+    expect(inParts(opened(grouped([usual])).last.declaration)).toBe(false)
     expect(inBoth(() => partName(declaration, zone.groups[1].id))).toEqual(['Groupe 2', 'Group 2'])
     expect(partName(opened(zonedFlats().whole).last.declaration, 'rsee-building-1-2-group')).toBe('Zone 2')
     // Two zones, of which the second has two groups.
@@ -2394,7 +2394,9 @@ describe('What a study asks and what stops its figures', () => {
       ['Zone 1', 'Zone 2, Groupe 1', 'Zone 2, Groupe 2'],
       ['Zone 1', 'Zone 2, Group 1', 'Zone 2, Group 2']
     ])
-    expect(inBoth(() => reasonsFor(study, 'dh')[0].long)).toEqual([
+    // The groups of the only zone could be calculated: what this file lacks is another thing.
+    expect(reasonsFor(study, 'dh').map(({ long }) => long).join()).not.toMatch(/plusieurs groupes/)
+    expect(inBoth(() => reasonsFor(both, 'dh')[0].long)).toEqual([
       expect.stringMatching(/en plusieurs groupes/),
       expect.stringMatching(/as several groups/)
     ])
