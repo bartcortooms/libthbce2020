@@ -2,56 +2,65 @@
 
 Français · **[English](official-results.md)**
 
-libthbce2020 suit le texte publié de la méthode Th-BCE 2020. Quand on compare ses résultats à ceux de vraies études, produites avec des logiciels évalués, certains écarts semblent venir d’une autre règle que celle du texte. Cette page dit lesquels, et où l’avis d’un thermicien nous aiderait le plus.
+libthbce2020 suit le texte publié de la méthode Th-BCE 2020. Quand on compare ses résultats à ceux de vraies études, produites avec des logiciels évalués, certains écarts semblent venir d’une autre règle que celle du texte. Cette page présente ce qui reste à comprendre, puis les résultats de la comparaison et la liste complète des écarts.
 
-**Ce sont nos déductions, à partir de résultats.** Nous n’avons pas vu le code du moteur officiel. Un écart peut venir d’une erreur dans ce moteur, d’un choix volontaire jamais reporté dans le texte, ou d’un passage que nous lisons mal. Les résultats seuls ne permettent pas de trancher.
+**Ce sont des déductions, à partir de résultats.** Nous n’avons pas vu le code du moteur officiel. Un écart peut venir d’une erreur dans ce moteur, d’un choix volontaire jamais reporté dans le texte, ou d’un passage que nous lisons mal. Les résultats seuls ne permettent pas de trancher.
 
-## Par où commencer
+## Ce qui reste à comprendre
 
-Inutile de tout lire. Ces cinq questions sont celles qui pèsent le plus, ou que nous ne pouvons pas régler seuls. Une réponse de deux lignes, un souvenir de projet ou un renvoi vers une fiche d’application nous aident déjà.
+Par ordre de priorité, selon l’effet sur les résultats et la fragilité de ce que nous savons.
 
-### 1. Volets automatiques : que se passe-t-il quand les réglages manquent ?
+### 1. Les réglages par défaut des volets automatiques (DH, Bbio, Cep)
 
-Beaucoup de RSEE déclarent des volets à gestion automatique sans donner leurs seuils. Nous devons donc les supposer. Avec 20 000 lux et des seuils de température de 26 et 25 °C, le DH était en moyenne 2,8 % trop haut sur 31 valeurs de vraies études. Avec 25 et 24 °C, et la température relevée deux heures plus tôt, l’écart moyen tombe à 0,2 %. Mais cette règle vient d’un ajustement, pas du texte.
+- **Ce que nous savons.** Beaucoup de RSEE déclarent des volets automatiques sans donner leurs seuils, et le texte ne fixe pas de valeur. Avec 20 000 lux et des seuils de température de 26 et 25 °C, le DH était en moyenne 2,8 % trop haut sur 31 valeurs. Avec 25 et 24 °C, et la température relevée deux heures plus tôt, l’écart moyen tombe à 0,2 %.
+- **Ce qui manque.** Une source pour ces valeurs : la règle vient d’un ajustement. Nous n’avons aucune étude qui donne ses propres réglages, donc rien ne montre comment l’hystérésis (§5.9.3.2.8, figure 31) s’applique dans ce cas.
 
-- Que saisissez-vous en pratique pour ces seuils ? Votre logiciel propose-t-il des valeurs par défaut, par exemple 25 et 24 °C ?
-- Le texte prévoit une hystérésis entre les deux seuils (§5.9, figure 31). Savez-vous comment elle est appliquée ?
+### 2. Le refroidissement des logements climatisés (Cep)
 
-### 2. Ouverture des fenêtres hors saison de refroidissement (Bbio)
+- **Ce que nous savons.** Dans la seule étude climatisée que nous pouvons calculer, notre froid est trop bas d’environ 13 %, avec ou sans les règles de cette page. Son Cep est trop bas d’environ 3 %.
+- **Ce qui manque.** La cause. Une seule étude ne permet pas de séparer les hypothèses.
 
-D’après le texte (§5.13.3.1.2, éq. 244), les fenêtres à ouverture manuelle restent fermées tant que le refroidissement n’est pas autorisé. Les résultats correspondent plutôt à des fenêtres que l’on peut ouvrir toute l’année contre la chaleur, y compris en saison de chauffage, à partir de 25 °C à l’intérieur. Sur notre maison d’exemple, cela enlève 2,6 points de Bbio.
+### 3. L’ouverture des fenêtres hors saison de refroidissement (Bbio)
 
-- Connaissez-vous un document qui le précise : fiche d’application, FAQ, guide d’un éditeur ?
+- **Ce que nous savons.** D’après le texte (§5.13.3.1.2, éq. 244), les fenêtres manuelles restent fermées tant que le refroidissement n’est pas autorisé. Les résultats correspondent à des fenêtres que l’on peut ouvrir toute l’année contre la chaleur. Sur notre maison d’exemple, cela enlève 2,6 points de Bbio.
+- **Ce qui manque.** Un document qui le confirme, surtout pour la saison de chauffage, où l’ouverture semble commencer à 25 °C à l’intérieur.
 
-### 3. Éclairage des circulations communes (Cep)
+### 4. Les mouvements d’air entre les niveaux d’un logement (Bbio, Cep)
 
-Le texte le compte dans l’éclairage (§7.2 et §13.3.3). Dans tous les immeubles que nous avons comparés, il semble absent du Cep. L’écart est d’environ 1,15 kWh/m² par an.
+- **Ce que nous savons.** Le texte (§5.6.3.1.4, éq. 138) n’en prévoit pas. Les résultats correspondent à une circulation dès que la zone atteint 3 m de haut. Sans cette règle, nos besoins de chauffage étaient trop bas de 1 à 19 % dans 47 bâtiments.
+- **Ce qui manque.** La raison : une saisie qui déclenche ce calcul, une correction du texte ou une erreur.
 
-- Le voyez-vous dans vos résultats ? Faut-il le saisir à part, ou est-il laissé de côté ?
+### 5. L’éclairage des circulations communes (Cep)
 
-### 4. Mouvements d’air entre les niveaux d’un logement (Bbio et Cep)
+- **Ce que nous savons.** Le texte le compte (§7.2 et §13.3.3). Il semble absent du Cep de tous les immeubles comparés, soit environ 1,15 kWh/m² par an.
+- **Ce qui manque.** La raison : une saisie laissée vide dans ces études, ou un poste que le moteur ne compte pas.
 
-D’après le texte (§5.6.3.1.4, éq. 138), l’air ne circule pas entre les niveaux d’un logement. Les résultats correspondent à une circulation dès que la zone atteint 3 m de haut. C’est l’écart qui compte le plus sur les besoins de chauffage : sans cette règle, les nôtres étaient trop bas de 1 à 19 % dans 47 bâtiments réels.
+### 6. Le début du refroidissement (Bbio)
 
-- Est-ce un comportement connu ? Y a-t-il une saisie qui le déclenche ?
+- **Ce que nous savons.** Le texte donne un seuil de 40 °C·h (§4.6.2, tableau 8). Les résultats correspondent mieux à 50 °C·h.
+- **Ce qui manque.** Une source pour cette valeur, qui vient d’un ajustement.
 
-### 5. Trois saisies que nous ne savons pas interpréter avec certitude
+### 7. Le sens de trois saisies
 
-- **Parking avec détection de présence.** À quoi correspondent les heures saisies ? Dans les résultats, la détection semble agir toute la journée dès que des heures sont renseignées.
-- **Hauteur d’ouverture des fenêtres en maison individuelle.** Le texte impose 1,5 m dans la plupart des cas (§5.13.3.2.3). Les résultats semblent reprendre la hauteur saisie. Comment la renseignez-vous ?
-- **Puissance des auxiliaires d’une pompe à chaleur.** Le code 0 veut dire « par défaut » page 752 et « valeur certifiée » page 808. Lequel les logiciels retiennent-ils ?
+- **Parking avec détection de présence.** La détection semble agir toute la journée dès que des heures sont renseignées. Le rôle de ces heures reste à préciser.
+- **Hauteur d’ouverture des fenêtres en maison individuelle.** Le texte impose 1,5 m dans la plupart des cas (§5.13.3.2.3). Les résultats semblent reprendre la hauteur saisie.
+- **Puissance des auxiliaires d’une pompe à chaleur.** Le code 0 veut dire « par défaut » page 752 et « valeur certifiée » page 808.
 
-## Les études qui nous manquent
+### 8. Les règles qui reposent sur une seule étude
 
-Un RSEE apporte beaucoup quand il contient un cas que nous avons peu ou pas vu :
+Elles décrivent bien l’étude où nous les avons trouvées, mais aucune autre ne les a encore mises à l’épreuve : les brise-soleil orientables (BSO) automatiques, les fenêtres donnant sur un local non chauffé, les brasseurs d’air et les ballons avec bouclage d’eau chaude.
 
-- de la climatisation : nous n’avons qu’une étude calculable, et notre froid y est trop bas d’environ 13 %, sans explication ;
-- des volets ou des brise-soleil orientables (BSO) automatiques **avec** leurs réglages ;
-- un réseau de chaleur, ou une seule chaufferie pour plusieurs bâtiments ;
-- un bouclage d’eau chaude sanitaire ;
-- des panneaux photovoltaïques avec une autre inclinaison que 30° ;
-- un toit nettement incliné, au-delà de 10° ;
-- des brasseurs d’air.
+## Les cas peu représentés
+
+Ces cas sont absents des études comparées, ou n’y figurent qu’une ou deux fois :
+
+- la climatisation ;
+- les volets ou les BSO automatiques **avec** leurs réglages ;
+- les réseaux de chaleur, et les chaufferies communes à plusieurs bâtiments ;
+- le bouclage d’eau chaude sanitaire ;
+- les panneaux photovoltaïques avec une autre inclinaison que 30° ;
+- les toits nettement inclinés, au-delà de 10° ;
+- les brasseurs d’air.
 
 ## Ce que donne la comparaison
 
@@ -70,7 +79,7 @@ Une partie de ces études a servi à trouver les règles. Ces chiffres montrent 
 
 ## La liste complète
 
-Pour qui veut aller plus loin. « Élevée » et « moyenne » disent à quel point nous sommes sûrs de la règle déduite. Le détail des preuves est dans la [version anglaise](official-results.md#the-differences).
+« Élevée » et « moyenne » disent à quel point nous sommes sûrs de la règle déduite. Le détail des preuves est dans la [version anglaise](official-results.md#the-differences).
 
 ### Bbio, parfois aussi DH et Cep
 
@@ -113,6 +122,6 @@ Pour qui veut aller plus loin. « Élevée » et « moyenne » disent à quel po
 | **Onduleur photovoltaïque sans courbe connue**, §12.4.3, cas 1 <!-- INVERTER_CURVE_POINTS --> | Le rendement monte en ligne droite jusqu’à 90 %, atteints à 20 % de charge. | Il est lu à 5, 10, 25, 50, 75 et 100 % de charge, avec des segments entre ces points. | Élevée |
 | **Rayonnement des panneaux vers le ciel**, §12.3.3.1, éq. 2369 et 2370 <!-- PANEL_TILT_AS_RADIANS --> | Le cosinus prend l’inclinaison en degrés. | L’inclinaison en degrés est lue comme des radians. | Élevée à 30°, non vérifiée ailleurs |
 
-## Donner votre avis
+## Contribuer
 
-Une [issue sur GitHub](https://github.com/bartcortooms/libthbce2020/issues), en français, convient très bien. Le numéro de la question ou le nom de la règle suffit comme point de départ. Merci de retirer d’abord d’un fichier tout ce qui permet d’identifier une personne ou un projet.
+Une source, une correction ou un cas de comparaison peut être proposé dans une [issue sur GitHub](https://github.com/bartcortooms/libthbce2020/issues), en français ou en anglais. Un fichier partagé ne doit rien contenir qui permette d’identifier une personne ou un projet.

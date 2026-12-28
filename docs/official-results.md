@@ -1,6 +1,6 @@
 # Where official results differ from the text
 
-**[Français](official-results.fr.md)**, with the questions for a thermal engineer first · English
+**[Français](official-results.fr.md)**, which starts with what we do not understand yet, by priority · English
 
 The calculation of this library follows the published text. In some places the results in real study files, which certified software wrote, point to another rule. This page lists those places. It says what the text says, what the results suggest, and how sure we are.
 
