@@ -54,6 +54,20 @@ describe('the heat pumps of a building', () => {
     expect(report.dh.value).toBeCloseTo((await simulate(compiled(summer.declaration), { indicators: ['dh'] })).dh.value, 3)
   }, 90000)
 
+  it('may have gas boilers with a tank of their own behind them (AMB-283)', async () => {
+    const tank = { Type_prod_stockage: 2, V_tot_appoint: 1200, Valeur_Certifiee_Justifiee_Defaut_Appoint: 1, UA_S_appoint: 2.5, Theta_Max_appoint: 90 }
+    const { declaration, mapped } = imported(4, { backup: 'boiler', tank }), { storage, boilerBackup } = pumpOf(declaration).system
+    expect(mapped.find(note => note.code === 'BOILER_BEHIND_PUMP').count).toBe(2)
+    expect(storage).toMatchObject({ kind: 'INDIRECT_SHARED_HP_ECS_TANK_WITH_SECOND_TANK', productionType: 2, volume: 800,
+      backup: { kind: 'SECOND_TANK_WITH_BOILER', generatorId: boilerBackup.generator.generatorId, volume: 1200, standingLossStatus: 'JUSTIFIED', standingLossCoefficient: 2.5, maximumTemperature: 363.15, zone: 1, sensorZone: 1 } })
+    const report = await simulate(compiled(declaration), year)
+    expect([report.dh.status, report.cep.status]).toEqual(['computed', 'computed'])
+    expect(report.finalEnergy.detail.gasKWh).toBeGreaterThan(0)
+    // Without the values of the second tank, and with an electric element in it.
+    expect(blockersOf({ backup: 'boiler', tank: { ...tank, V_tot_appoint: 0 } })).toEqual(['TANK_CONTROL'])
+    expect(blockersOf({ backup: 'element', tank })).toContain('HEATING_SYSTEM')
+  }, 60000)
+
   it('come first when the file gives both heaters one number', () => {
     const { declaration, approximated } = imported(4, { backup: 'boiler', boiler: { Idpriorite_Ch: 1 } })
     expect(codes(approximated)).toContain('HEATER_ORDER')
@@ -70,8 +84,8 @@ describe('the heat pumps of a building', () => {
 
   it('are refused when they are another plant', () => {
     const boiler = 'boiler'
-    // Pellets, a boiler that does not condense or gives only hot water, a second tank, a boiler among the rooms, an electric heater beside it, a machine on the ground, and without priority
-    for (const given of [{ backup: boiler, boiler: { Generateur: 6 } }, { backup: boiler, boiler: { R_Pint: 95 } }, { backup: boiler, boiler: { Id_Fou_Gen_1: 3 } }, { backup: boiler, tank: { Type_prod_stockage: 2 } },
+    // Pellets, a boiler that does not condense or gives only hot water, one behind the tank, a boiler among the rooms, an electric heater beside it, a machine on the ground, and without priority
+    for (const given of [{ backup: boiler, boiler: { Generateur: 6 } }, { backup: boiler, boiler: { R_Pint: 95 } }, { backup: boiler, boiler: { Id_Fou_Gen_1: 3 } }, { backup: boiler, tank: { Type_prod_stockage: 3 } },
       { backup: boiler, heaters: true }, { source: { Id_Fl_Amont: 1 } }, { machine: { Sys_Thermo_ds: 2 } }, { generation: { Type_Priorite: 1 } }]) {
       expect(blockersOf(given), JSON.stringify(given)).toContain('HEATING_SYSTEM')
     }

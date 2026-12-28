@@ -354,14 +354,17 @@ function gasBoilerOf(reading: Reading, names: Names, { generation }: Boiler): In
     } }
 }
 
-/** The gas boilers of the building or its substation, with the radiators of the homes and the tank, or undefined after naming what is in the way. */
+const equipmentOf = ({ network, wood }: SharedBoiler) => network ? { heating: 'HEAT_NETWORK', domesticHotWater: 'HEAT_NETWORK_STORAGE' } as const
+  : wood ? { heating: 'WOOD_BOILER', domesticHotWater: 'WOOD_BOILER_STORAGE' } as const : { heating: 'GAS_CONDENSING', domesticHotWater: 'GAS_BOILER_STORAGE' } as const
+
+/** The gas or wood boilers of the building or its substation, with the radiators of the homes and the tank, or undefined after naming what is in the way. */
 function sharedGasBoilerOf(reading: Reading, names: Names, shared: SharedBoiler, hotWater: HotWater): Installed | undefined {
   const { records, blockers, homes } = reading, emitters = records.list(records.group, 'Emetteur_Collection', 'Emetteur'), [radiators] = emitters
   if (!radiators || (emitters.length !== 1 && emitters.length !== homes) || !alike(emitters) || records.number(pipesOf(records, radiators), 'Type_2nd') !== 1) return void blockers.add('HEATING_EMITTERS')
   const plant = sharedBoilerForYear(reading, names, shared, radiators, hotWater), programme = programmeOf(reading, shared.generation, neededC(records, pipesOf(records, radiators)))
   const emitter = emittersOf(reading, { radiators }, names), circuit = plant && circuitOf(reading, pipesOf(records, radiators)!, { ...names, generationId: plant.generationId }, homes / emitters.length)
   if (!plant || !emitter || !circuit || !programme) return undefined
-  return { programme, equipment: shared.network ? { heating: 'HEAT_NETWORK', domesticHotWater: 'HEAT_NETWORK_STORAGE' } : { heating: 'GAS_CONDENSING', domesticHotWater: 'GAS_BOILER_STORAGE' }, services: { HEATING: 'boiler', DOMESTIC_HOT_WATER: 'boiler' },
+  return { programme, equipment: equipmentOf(shared), services: { HEATING: 'boiler', DOMESTIC_HOT_WATER: 'boiler' },
     described: [describedBoiler(shared)],
     start: study => {
       const { location } = study.building, { circuit: hydraulic } = resolveSiteHeatingCircuit(circuit.hydraulic as unknown as PumpParts['hydraulic'], location, location.altitude)

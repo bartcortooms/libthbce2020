@@ -48,7 +48,7 @@ export interface ResidentialSharedHpStorageSystem extends HomesOnHeatPump {
   readonly heatPump: SharedHeatPumpDeclaration;
   /** REQ-093: optional direct Joule heating backup, called after the heat pump in the §8.17 cascade. */
   readonly heatingBackup?: SharedHpJouleHeatingBackupDeclaration;
-  /** AMB-227: a gas boiler that warms the tank and the rooms after the heat pump. The tank then has TANK_BACKUP_BY_BOILER as its second heater. */
+  /** AMB-227: a gas boiler that warms the tank and the rooms after the heat pump. The tank then has TANK_BACKUP_BY_BOILER or SECOND_TANK_WITH_BOILER as its second heater. */
   readonly boilerBackup?: BoilerBehindHeatPump;
 }
 
@@ -134,7 +134,7 @@ export function prepareResidentialSharedHpStorageHour(system: ResidentialSharedH
   if (!system || system.kind !== 'SINGLE_GROUP_SHARED_HP_WITH_INDIRECT_ECS_STORAGE') {
     throw new Error('Shared HP storage requires one explicitly declared indirect ECS assembly.');
   }
-  if (system.storage?.productionType === 1 && system.heatingBackup !== undefined &&
+  if (system.storage !== undefined && system.storage.productionType !== 0 && system.heatingBackup !== undefined &&
     system.storage.backup.generatorId === system.heatingBackup.generatorId) {
     throw new Error('REQ-094 tank ECS backup and REQ-093 heating backup require distinct generator identities; Joule generators are not mixed-service.');
   }

@@ -44,6 +44,30 @@ const possible = cases.filter(item => {
 // It calculates the temperatures after the base itself, so the heat is compared where the base changes nothing.
 const still = possible.filter(({ given }) => given.V_p_h === 0 && zones(given, 'theta_b#_base').every((theta, zone) => theta === before(given)[zone]))
 
+// The second tank (AMB-282). `two-tanks.test.js` compares its heat with its losses for every hour of a year.
+const apart = cases.filter(({ given, expect: wanted, readings }) => !readings && wanted !== 'refused' && given.type_prod_stockage === 'second-tank' && given.theta_c_ap === 55 && before(given).every((theta, zone, all) => zone === 0 || all[zone - 1] <= theta))
+const inSecond = given => {
+  const volume = 4 * given.V_1, exchanger = { kind: 'SOURCE_CONVENTIONAL_6V', relativeHeight: 0 }, walls = { volume, maximumTemperature: kelvin(100), standingLossStatus: 'CERTIFIED', standingLossCoefficient: 1e-12 }
+  const tank = prepareIndirectHpStorage({ ...owner, ...walls, kind: 'INDIRECT_SHARED_HP_ECS_TANK_WITH_SECOND_TANK', productionType: 2, storageService: 'ECS_ONLY', connection: 'LOWER_INDIRECT_CHARGE_EXCHANGER',
+    position: { kind: 'HEATED_VOLUME' }, chargeExchanger: exchanger, controller: { baseSensorZone: 1, programming: 'PERMANENT', hysteresis: { status: 'SOURCE_DEFAULT_2K' } },
+    backup: { ...walls, kind: 'SECOND_TANK_WITH_BOILER', generatorId: 'boiler', zone: given.z_ap, sensorZone: given.z_reg_ap, chargeExchanger: exchanger, programming: { permanent: 'PERMANENT', night: 'NIGHT_ONLY', day: 'DAY_ONLY' }[given.type_gest_ap],
+      hysteresis: given.Statut_dtheta === 'default' ? { status: 'SOURCE_DEFAULT_2K' } : { status: 'ENTERED', kelvin: given.dtheta_ap }, source: 'test', basis: 'ACTUAL_DECLARATION' } })
+  const endHour = 24 + given.hleg, start = tank.initialCheckpoint(kelvin(20)), secondTemperatures = before(given).map(kelvin)
+  const plan = tank.planHour({ ...owner, endHour, ambient: kelvin(20), enteringWater: kelvin(1), downstreamTarget: kelvin(2), drawOccurred: given.V_p_h > 0, freshDrawRequest: given.V_p_h > 0 ? 1e-9 : 0,
+    previous: { ...start, endHour: endHour - 1, secondTemperatures, olderBackupSensorTemperature: kelvin(given.theta_reg_1) } })
+  return tank.finishHour(plan, 0, plan.currentControllerChargeRequest, ({ requestedWh }) => ({ suppliedWh: requestedWh, electricityWh: 0 })).integratedBackup
+}
+describe('the thermostat of a second tank', () => {
+  it.each(apart)('decides: $id', ({ given, expect: wanted }) => {
+    const { controller, requestedEnergy } = inSecond(given), zone = 1.163 * given.V_1
+    expect([controller.programmingEligible, controller.active]).toEqual([wanted.f_p === 1, wanted.i_active_ap === 1])
+    // This tank loses nothing and has the water from before the hour. The case has its own losses and water, so only their part of Eq. 1815 is taken.
+    const missing = before(given).slice(given.z_ap - 1).reduce((sum, theta) => sum + zone * (55 - theta), 0)
+    expect(Math.abs(requestedEnergy - (wanted.i_active_ap ? Math.max(0, missing) : 0))).toBeLessThanOrEqual(1e-6 * Math.max(1, missing))
+  })
+  it('compares enough cases', () => expect(apart.length).toBeGreaterThan(5))
+})
+
 describe.each([['element', false], ['boiler', true]])('the thermostat of a backup heater inside a tank, %s', (_, byBoiler) => {
   it.each(possible)('decides: $id', ({ given, expect: wanted }) => {
     const { controller } = evaluate(given, byBoiler)

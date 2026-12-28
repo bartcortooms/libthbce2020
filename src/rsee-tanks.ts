@@ -19,8 +19,10 @@ interface Electric { readonly power: number, readonly maximumTemperature: number
 export interface Tanks { readonly sorts: readonly Tank[], /** One tank for each home, all the same. */ readonly usual: boolean
   /** The hot water goes round in a loop, and the tanks may stand outside the heated volume (AMB-195). */ readonly loop?: StudyLoop, readonly outside?: boolean }
 
-function tankValues(records: Records, tank: XmlNode) {
-  const volume = records.amount(tank, 'V_tot'), status = records.number(tank, 'Valeur_Certifiee_Justifiee_Defaut'), loss = records.amount(tank, 'UA_S')
+/** The walls of a tank, or those of the second one in the same record (AMB-283). */
+export function tankValues(records: Records, tank: XmlNode, second = false) {
+  const [litres, known, coefficient] = second ? ['V_tot_appoint', 'Valeur_Certifiee_Justifiee_Defaut_Appoint', 'UA_S_appoint'] as const : ['V_tot', 'Valeur_Certifiee_Justifiee_Defaut', 'UA_S'] as const
+  const volume = records.amount(tank, litres), status = records.number(tank, known), loss = records.amount(tank, coefficient)
   // The file counts the other way round from Statut_UA of §9.9.2: 0 the default of Tableau 282, 1 justified, 2 certified (AMB-185).
   if (volume && status === 0) return { volume, standingLossStatus: 'SOURCE_DEFAULT_OTHER_TANK' }
   if (!volume || !loss || (status !== 1 && status !== 2)) return undefined

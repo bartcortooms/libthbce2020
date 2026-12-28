@@ -2,6 +2,7 @@
  * Compile the envelope once. Equipment and each mode have independent admission
  * stages so a refusal in one year cannot turn into a zero in another.
  */
+import { woodBoilerStatements } from '../core/generation/wood-boiler.js';
 import type { SimulationConfig } from '../simulation/types.js';
 import { takesAirOfUnit, unsupportedComparisonSurface } from '../simulation/dh-comparison.js';
 import type { ComfortRecording } from '../simulation/annual-dh.js';
@@ -587,6 +588,8 @@ export async function evaluateComposedResidential(request: ResidentialComposedEv
   const planarInputIssue = needsCep ? assessResidentialPlanarBridgeInputs(request) : undefined;
   const needsCepDependencies = needsCep && planarInputIssue === undefined;
   const result = residentialEvaluationDraft(request, engine);
+  // Only in the report: the results do not read it.
+  result.assumptions.push(...woodBoilerStatements(request.installation?.components ?? []));
   // The ceilings need no year: each result can be judged as soon as it is there.
   await evaluateResidentialLimits(request, result.limits, () => {
     const building = getBuilding();

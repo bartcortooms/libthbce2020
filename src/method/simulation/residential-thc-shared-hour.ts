@@ -136,7 +136,7 @@ export function assessSharedCooledThC(input: Pick<ResidentialSharedThCConfigurat
   }
   const electric = input.emitter.kind === 'HYDRONIC_RADIATORS_AND_ELECTRIC_EMITTER' ? input.emitter.electric.generator : undefined;
   const system = input.sharedSystem;
-  const backups = [system?.storage?.productionType === 1 ? system.storage.backup.generatorId : undefined,
+  const backups = [system?.storage !== undefined && system.storage.productionType !== 0 ? system.storage.backup.generatorId : undefined,
     system?.heatingBackup?.generatorId, electric?.generatorId].filter((id): id is string => id !== undefined);
   if (cooler.generatorId === system?.heatPump?.generatorId || cooler.generationId === system?.heatPump?.generationId ||
       cooler.generationId === electric?.generationId ||
@@ -278,7 +278,7 @@ function electricEmitterBelongs({ emitter, sharedSystem }: ResidentialSharedThCC
   const { generationId, generatorId } = emitter.electric.generator;
   return emitter.groupId === groupId && generationId !== sharedSystem.heatPump.generationId &&
     ![sharedSystem.heatPump.generatorId, sharedSystem.heatingBackup?.generatorId,
-      sharedSystem.storage.productionType === 1 ? sharedSystem.storage.backup.generatorId : undefined].includes(generatorId);
+      sharedSystem.storage.productionType !== 0 ? sharedSystem.storage.backup.generatorId : undefined].includes(generatorId);
 }
 
 /** ✅ Annexe III §§4.6,5.21,6.5,8.1,8.4–8.9,8.17,9.6–9.14,11.1; REQ-068. */

@@ -1,6 +1,6 @@
 /**
- * AMB-227: a gas boiler as the second heater behind a shared heat pump, in its tank and for the rooms (Annexe III §8.17.3.7.2.2, pp. 678–681,
- * §8.19 and §9.14, type 1, pp. 1155–1163). In each hour the heat pump comes first. The boiler warms what the heat pump left of the tank, and
+ * AMB-227 and AMB-282: a gas boiler as the second heater behind a shared heat pump, in its tank or in a second one, and for the rooms (Annexe III §8.17.3.7.2.2, pp. 678–681,
+ * §8.19 and §9.14, types 1 and 2, pp. 1155–1163). In each hour the heat pump comes first. The boiler warms what the heat pump left of the tank, and
  * then gives the rooms what the heat pump left of them, in the part of the hour that the tank leaves (p. 667).
  */
 import { calculateSharedBoilersHour, partOfBoilerHour, prepareSharedNaturalGasCondensingBoiler, type SharedNaturalGasCondensingBoilerDeclaration,
@@ -50,7 +50,7 @@ function ownerIssue(generator: SharedNaturalGasCondensingBoilerDeclaration, stor
 }
 /** What is wrong with the boiler behind the heat pump, with the field to look at. */
 export function boilerBehindHeatPumpIssue({ storage, heatPump, heatingBackup, boilerBackup }: DeclaredPlant): Issue | undefined {
-  const inTank = storage?.kind === 'INDIRECT_SHARED_HP_ECS_TANK_WITH_BOILER_BACKUP';
+  const inTank = storage?.kind === 'INDIRECT_SHARED_HP_ECS_TANK_WITH_BOILER_BACKUP' || storage?.kind === 'INDIRECT_SHARED_HP_ECS_TANK_WITH_SECOND_TANK';
   if (boilerBackup === undefined) return inTank ? { at: 'boilerBackup', message: 'Describe the boiler that is the second heater of the tank.' } : undefined;
   if (!inTank) return { at: 'storage.kind', message: 'A boiler behind a heat pump is calculated only if it also warms the tank.' };
   if (heatPump?.kind !== 'SHARED_AIR_OUTDOOR_WATER') return { at: 'boilerBackup', message: 'A boiler behind a heat pump on the ground is not calculated.' };

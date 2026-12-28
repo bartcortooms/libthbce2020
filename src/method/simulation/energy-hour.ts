@@ -28,7 +28,7 @@ type ElectricityWh = Readonly<Record<keyof ThCElectricityUses, number>>;
 
 /** Thermal balance of the domestic hot-water cylinder. All energies are in Wh of heat. */
 export interface StorageHour {
-  readonly kind: 'DIRECT_JOULE' | 'SOLAR' | 'THERMODYNAMIC_WATER_HEATER' | 'SHARED_HEAT_PUMP' | 'SHARED_GAS_BOILER' | 'HEAT_NETWORK_SUBSTATION';
+  readonly kind: 'DIRECT_JOULE' | 'SOLAR' | 'THERMODYNAMIC_WATER_HEATER' | 'SHARED_HEAT_PUMP' | 'SHARED_GAS_BOILER' | 'WOOD_BOILER' | 'HEAT_NETWORK_SUBSTATION';
   /** Total of the base and any integrated backup requests in this hour. */
   readonly controllerRequestWh: number;
   /** Total heat injected into the tank, including any backup. */
@@ -67,6 +67,8 @@ export interface StorageHour {
   readonly ambientC: number;
   /** End-of-hour water temperatures from the bottom zone (1) to the top (4). */
   readonly zoneTemperaturesC: readonly [number, number, number, number];
+  /** Only with a second tank behind it (AMB-282), from which the hot water leaves. */
+  readonly secondTankTemperaturesC?: readonly [number, number, number, number];
   /** Thermostat and programme decision, independent of generator capacity. */
   readonly baseControlActive: boolean;
   readonly backupControlActive?: boolean;
@@ -148,7 +150,8 @@ export interface EnergyHour {
   readonly importedWh: ElectricityWh;
   /** Fuel consumption equals imports on the supported gas and wood routes. */
   readonly gasWh?: { readonly heating?: number; readonly ecs?: number };
-  readonly woodWh?: { readonly heating: number };
+  /** Hot water only with a wood boiler. */
+  readonly woodWh?: { readonly heating: number; readonly ecs?: number };
   /** Heat from a district heating network, with the losses of the substation. */
   readonly networkHeatWh?: { readonly heating: number; readonly ecs: number };
   readonly photovoltaic?: {
@@ -215,20 +218,22 @@ type ExecutedStorage = {
   readonly tank: {
     readonly suppliedBaseHeat: WattHours;
     readonly conservationResidual: WattHours;
-    readonly checkpoint: { readonly temperatures: DhStorageTemperatures };
+    readonly checkpoint: { readonly temperatures: DhStorageTemperatures; readonly secondTemperatures?: DhStorageTemperatures };
     readonly integratedBackup?: { readonly controller: { readonly active: boolean } };
   };
 } & ({ readonly controller: { readonly active: boolean } } |
   { readonly plan: { readonly controller: { readonly active: boolean } } });
 
-function storageKind({ solarWaterHeater, shared, sharedGas, networkHeat, thermodynamicWaterHeater }: ResidentialThCHour): StorageHour['kind'] {
+function storageKind({ solarWaterHeater, shared, sharedGas, networkHeat, sharedWood, thermodynamicWaterHeater }: ResidentialThCHour): StorageHour['kind'] {
   if (solarWaterHeater !== undefined) return 'SOLAR';
   if (shared !== undefined) return 'SHARED_HEAT_PUMP';
   if (sharedGas !== undefined) return 'SHARED_GAS_BOILER';
   if (networkHeat !== undefined) return 'HEAT_NETWORK_SUBSTATION';
+  if (sharedWood !== undefined) return 'WOOD_BOILER';
   return thermodynamicWaterHeater !== undefined ? 'THERMODYNAMIC_WATER_HEATER' : 'DIRECT_JOULE';
 }
 
+const inCelsius = ([bottom, second, third, top]: DhStorageTemperatures) => [kelvinToCelsius(bottom), kelvinToCelsius(second), kelvinToCelsius(third), kelvinToCelsius(top)] as const;
 function storageHour(row: ResidentialThCHour, executed: ExecutedStorage | undefined): StorageHour | undefined {
   const { tankCharge: charge, solarWaterHeater: solar } = row;
   const backupWh = row.integratedTankBackup?.supplied ?? solar?.backupHeatWh;
@@ -238,7 +243,7 @@ function storageHour(row: ResidentialThCHour, executed: ExecutedStorage | undefi
   if ((backupWh === undefined) !== (tank.integratedBackup === undefined)) {
     throw new Error('Th-C storage observation requires matching integrated backup and ledger.');
   }
-  const [bottom, second, third, top] = tank.checkpoint.temperatures;
+  const { temperatures, secondTemperatures } = tank.checkpoint;
   const control = 'controller' in executed ? executed.controller : executed.plan.controller;
   return {
     kind: storageKind(row),
@@ -259,7 +264,8 @@ function storageHour(row: ResidentialThCHour, executed: ExecutedStorage | undefi
     storedEnergyChangeWh: charge.storedEnergyChange,
     conservationResidualWh: tank.conservationResidual,
     ambientC: kelvinToCelsius(executed.ambient),
-    zoneTemperaturesC: [kelvinToCelsius(bottom), kelvinToCelsius(second), kelvinToCelsius(third), kelvinToCelsius(top)],
+    zoneTemperaturesC: inCelsius(temperatures),
+    ...(secondTemperatures === undefined ? {} : { secondTankTemperaturesC: inCelsius(secondTemperatures) }),
     baseControlActive: control.active,
     ...heatersOf(row),
   };
@@ -286,9 +292,10 @@ const sharedOf = ({ carParks, commonParts, lifts }: ResidentialThCHour): Pick<En
   ...(lifts === undefined ? {} : { lifts: { ...lifts } }),
 });
 /** What the home burns or buys besides gas and electricity. */
-const withoutGas = ({ networkHeat, wood }: ResidentialThCHour): Pick<EnergyHour, 'networkHeatWh' | 'woodWh'> => ({
+const withoutGas = ({ networkHeat, wood, sharedWood }: ResidentialThCHour): Pick<EnergyHour, 'networkHeatWh' | 'woodWh'> => ({
   ...(networkHeat === undefined ? {} : { networkHeatWh: { ...networkHeat.consumed } }),
   ...(wood === undefined ? {} : { woodWh: { ...wood.consumed } }),
+  ...(sharedWood === undefined ? {} : { woodWh: { ...sharedWood.consumed } }),
 });
 /** Called after both period ledgers have used the original hour. A sink receives only new objects and scalars. */
 export function recordEnergyHour(
