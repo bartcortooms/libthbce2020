@@ -114,6 +114,7 @@ rules! {
     // Rules that official results seem to follow and the published text does not have. Each has the id that the register of the
     // library gives it (`officialDifferences`). None belongs to a named set: a caller asks for each.
     windows_all_year: WindowsAllYear = "WINDOWS_ALL_YEAR" { Published = "published", Closest = "closest" }
+    windows_on_return: WindowsOnReturn = "WINDOWS_ON_RETURN" { Published = "published", Closest = "closest" }
     bridge_sun: BridgeSun = "BRIDGE_HORIZONTAL_SUN" { Published = "published", Closest = "closest" }
     air_between_storeys: AirBetweenStoreys = "AIR_BETWEEN_STOREYS" { Published = "published", Closest = "closest" }
     roof_by_slope: RoofBySlope = "ROOF_BY_SLOPE" { Published = "published", Closest = "closest" }

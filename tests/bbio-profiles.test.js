@@ -22,6 +22,27 @@ describe('the Bbio comparison', () => {
     expect(published.bbio.detail).not.toHaveProperty('comparison')
   })
 
+  it('has the windows half open when people come home to a room that cools down, and only then (AMB-364)', async () => {
+    const study = prepare(exampleShell()), hours = 'all'
+    const [before, after] = await Promise.all([windows, `${windows}+windows-on-return`].map(profile => bbioOf(withBbioProfile(study, profile), { hours })))
+    expect(after.bbio.detail.comparison.rules.map(rule => rule.id)).toEqual(['WINDOWS_ALL_YEAR', 'WINDOWS_ON_RETURN'])
+    const group = (report, hour) => report.hours.bbio[hour].groups[0], share = (report, hour) => group(report, hour).bays[0].opening.rouv
+    const heatingOnly = ({ heatingAuthorized, coolingAuthorized }) => heatingAuthorized && !coolingAuthorized
+    const returns = after.hours.bbio.map((_, hour) => hour).filter(hour => hour > 0 && group(after, hour).occupied && !group(after, hour - 1).occupied)
+    expect(returns.length).toBeGreaterThan(200)
+    const [now, earlier] = [0, 1].map(back => hour => group(after, hour - back).start.operativeC)
+    const half = returns.filter(hour => now(hour) < earlier(hour) && now(hour) > 22 && now(hour) < 25 && after.hours.bbio[hour].outdoorC > 10 && !heatingOnly(group(after, hour)))
+    expect(half.length).toBeGreaterThan(0)
+    for (const hour of half) {
+      // Half of the people act (Pocc), and the outdoor air of 10 to 18 °C opens in proportion (Eq. 241). There is no noise.
+      const mild = Math.min(1, (after.hours.bbio[hour].outdoorC - 10) / 8), room = Math.max(Math.min(0.5, now(hour) - 22), now(hour) - 24)
+      expect(share(after, hour)).toBeCloseTo(0.5 * mild * room, 9)
+    }
+    // Until the first such return nothing differs.
+    for (let hour = 0; hour < half[0]; hour++) if (group(before, hour).occupied) expect(share(after, hour)).toBe(share(before, hour))
+    expect(share(before, half[0])).toBe(0)
+  })
+
   it('gives simplified bridges the sun of a horizontal surface, alone or with the windows', async () => {
     const study = prepare(exampleShell()), noon = 4811
     const run = profile => bbioOf(withBbioProfile(study, profile), { hours: [noon] })
@@ -97,7 +118,7 @@ describe('the Bbio comparison', () => {
 
   it('refuses an unknown name, chosen or saved', () => {
     const study = prepare(exampleShell())
-    expect(() => withBbioProfile(study, 'windows')).toThrow('these words with a + between them: windows-all-year, bridge-sun, air-between-storeys, roof-by-slope, blind-u-value, shutter-limits, cooling-start, opening-height, buffer-windows.')
+    expect(() => withBbioProfile(study, 'windows')).toThrow('these words with a + between them: windows-all-year, windows-on-return, bridge-sun, air-between-storeys, roof-by-slope, blind-u-value, shutter-limits, cooling-start, opening-height, buffer-windows.')
     const saved = bioclimaticDeclaration(study)
     saved.bbio.comparisonProfile = 'windows'
     expect(() => compileBioclimatic(saved, study.climate)).toThrow(/bbio\.comparisonProfile/)

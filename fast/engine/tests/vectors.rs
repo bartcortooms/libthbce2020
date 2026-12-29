@@ -173,7 +173,7 @@ fn opening(g: &G, r: &Rules) -> Out {
     };
     let k = OpeningKind { automatic, override_possible: over, br: g.w("expo_BR")[2..].parse().unwrap(), own };
     let h = OpeningHour { calc: g.calc(), cooled: g.w("cooled") == "yes", hleg: g.n("Hleg") as u8, hleg_deb: g.n("Hleg_deb") as u8, saison: g.n("Saison_gr") as u8, aut_fr_pro: g.b("Aut_fr_pro"), i_occ: g.b("i_occ_zone"), pocc: g.n("Pocc"), theta_ext: g.n("theta_ext"), theta_iifr_plus: g.n("theta_iifr_plus"), theta_iifr: g.n("theta_iifr"), dtheta_conf_adapt: g.n("dtheta_conf_adapt"), theta_op_1: g.n("theta_op_1"), theta_op_2: g.n("theta_op_2") };
-    let mut s = OpeningState { man: g.n("Rouv_op_man_1"), auto: g.n("Rouv_op_auto_1"), branch_man: g.b("branche_man_1"), branch_auto: g.b("branche_auto_1") };
+    let mut s = OpeningState { man: g.n("Rouv_op_man_1"), auto: g.n("Rouv_op_auto_1"), branch_man: g.b("branche_man_1"), branch_auto: g.b("branche_auto_1"), was_empty: false };
     let x = window_opening(r, &k, &h, &mut s);
     let mut o = vec![("Rouv_b", v(x)), ("Rouv_op_man", v(s.man)), ("branche_man", v(f(s.branch_man)))];
     if automatic && h.calc != Calc::ThB {

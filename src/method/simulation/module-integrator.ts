@@ -378,6 +378,15 @@ function daylightIlluminance(weather: WeatherHour, hour: number) {
   return { direct, diffuse };
 }
 
+/** What the windows of a group keep from one hour of the Bbio to the next. */
+interface OpeningHistory {
+  readonly hour: number;
+  readonly ratio: number;
+  readonly occupied: boolean;
+  /** θop at the start of that hour, by which it went. */
+  readonly operativeBefore: number;
+}
+
 /** The leaks of a comparison that lets air move between storeys. The published method has no such rule for homes. */
 /** Our hypothesis WINDOWS_ALL_YEAR in the heating season: fully open at the cooling setpoint, and by everybody who is there. */
 const windowsInHeatingSeason = (allYear: boolean) => allYear ? { heatingSeasonRiseC: 0 } : {};
@@ -454,7 +463,7 @@ export class ModuleIntegrator {
   // bay-opening surventilation law (REQ-027, §5.13.3.1.1). Instance state:
   // reset with each ModuleIntegrator (one per simulation run).
   private prevRouvThetaByGroup: Map<string, number> = new Map();
-  private ordinaryThBOpeningHistory = new Map<string, { hour: number; ratio: number }>();
+  private ordinaryThBOpeningHistory = new Map<string, OpeningHistory>();
   private lastSingletonOpeningHour: number | undefined;
   private readonly lastSharedZoneOpeningHour = new Map<string, number>();
   // REQ-028: the physical lighting path reads per-group snapshots below.
@@ -2507,8 +2516,8 @@ export class ModuleIntegrator {
     inputs: NaturalOpeningInputs, collectControlTrace: boolean,
     history: 'NO_OPENING_HISTORY' | 'FIRST_SOURCE_TRANSITION' | 'OWNED_PREDECESSOR',
     ordinaryHistory?: {
-      previous: { hour: number; ratio: number } | undefined;
-      pending: Map<string, { hour: number; ratio: number }>;
+      previous: OpeningHistory | undefined;
+      pending: Map<string, OpeningHistory>;
     }
   ): { flowRate: CubicMetersPerHour; controlTrace?: NaturalVentilationOpeningTrace } {
     const { bufferedBays, noiseByBay, openingFractions } = inputs;
@@ -2587,8 +2596,12 @@ export class ModuleIntegrator {
 
     // Rouv_θop_man(h) — Figure 62 hysteresis with per-group state, evaluated
     // in every occupied hour including the night (AMB-042 Option 3)
+    // θop(h−2) is the temperature that the hour before went by.
+    const before = ordinaryHistory?.previous;
+    const halfOpenOnReturn = usesBbioRule(this.bbioProfile, 'WINDOWS_ON_RETURN') && !isHeatingSeasonWithoutCooling &&
+      before !== undefined && !before.occupied && thetaOpPrev < before.operativeBefore;
     const transition = (prevRatio: number) => computeRouvThetaOpManualThB({
-      thetaOpPrevC: thetaOpPrev, prevRatio, occupied,
+      thetaOpPrevC: thetaOpPrev, prevRatio, occupied, halfOpenOnReturn,
       thetaIifrC: THETA_IIFR_C, isHeatingSeasonWithoutCooling, ...windowsInHeatingSeason(allYear),
     });
     let rouvTheta: number;
@@ -2613,7 +2626,7 @@ export class ModuleIntegrator {
       throw new Error(`Group '${group.id}' requires mode-specific opening management.`);
     }
     if (ordinaryHistory === undefined) this.prevRouvThetaByGroup.set(group.id, rouvTheta);
-    else ordinaryHistory.pending.set(group.id, { hour, ratio: rouvTheta });
+    else ordinaryHistory.pending.set(group.id, { hour, ratio: rouvTheta, occupied, operativeBefore: thetaOpPrev });
 
     // Table 40 and Eq. 239 limit the equivalent opening area of each bay.
     // Rouv is re-scaled to preserve the requested section up to the cap:
@@ -2836,7 +2849,7 @@ export class ModuleIntegrator {
     const bbioMoistureInletsByGroup = ordinaryBbio ? new Map<string, readonly DhMoistureInlet[]>() : undefined;
     const openingInputs = this.prepareNaturalOpeningInputs();
     const openingOwners = new Set<string>();
-    const pendingOpeningHistory = new Map<string, { hour: number; ratio: number }>();
+    const pendingOpeningHistory = new Map<string, OpeningHistory>();
     if (this.mode === CalculationMode.TH_B) {
       const groupIds = new Set(zones.flatMap(zone => zone.groups.map(group => group.id)));
       for (const [bay, fraction] of openingInputs.openingFractions) {

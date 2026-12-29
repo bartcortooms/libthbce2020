@@ -13,7 +13,9 @@ Par ordre de priorité, selon l’effet sur les résultats et la fragilité de c
 ### 1. L’ouverture des fenêtres hors saison de refroidissement (Bbio)
 
 - **Ce que nous savons.** D’après le texte (§5.13.3.1.2, éq. 244), les fenêtres manuelles restent fermées tant que le refroidissement n’est pas autorisé. Les résultats correspondent à des fenêtres que l’on peut ouvrir toute l’année contre la chaleur. Sur notre maison d’exemple, cela enlève 2,6 points de Bbio.
-- **Ce qui manque.** Un document qui le confirme, surtout pour la saison de chauffage, où l’ouverture semble commencer à 25 °C à l’intérieur.
+- **Une confirmation extérieure.** Une autre personne a comparé nos règles à des résultats horaires, pour trois immeubles de logements ([ticket 443](https://github.com/bartcortooms/libthbce2020/issues/443)). Hors saison de chauffage, l’ouverture est juste pour 97,2 % des 26 007 heures lues en Bbio, contre 65,5 % si les fenêtres restent fermées jusqu’à l’autorisation de refroidir. En DH, elle l’est pour 93,1 % des 24 591 heures.
+- **Le retour des occupants.** La même personne a trouvé une règle de plus : à la première heure occupée après une absence, les fenêtres sont à moitié ouvertes si la température baisse. Le texte de 2020 n’en parle pas, mais celui de 2012 contient presque la même règle (éq. 345). Nous l’appliquons au Bbio ([AMB-364](interpretations/openings.md), en anglais). Nos études ne la vérifient guère : l’écart moyen passe de 0,21 à 0,20 %.
+- **Ce qui manque.** Un document qui le confirme, surtout pour la saison de chauffage, où l’ouverture semble commencer à 25 °C à l’intérieur : ces immeubles ne permettent pas de le vérifier. En DH, une partie des retours reste inexpliquée.
 
 ### 2. Les mouvements d’air entre les niveaux d’un logement (Bbio, Cep)
 
@@ -28,6 +30,7 @@ Par ordre de priorité, selon l’effet sur les résultats et la fragilité de c
 ### 4. Le début du refroidissement (Bbio)
 
 - **Ce que nous savons.** Le texte donne un seuil de 40 °C·h (§4.6.2, tableau 8). Les résultats correspondent mieux à 50 °C·h.
+- **Une confirmation extérieure.** Une autre personne a recalculé ce cumul à partir de résultats horaires, pour six groupes dans trois immeubles de logements ([ticket 444](https://github.com/bartcortooms/libthbce2020/issues/444)). Le seuil s’y trouve entre 47,6 et 51,2 °C·h. Seuls quatre groupes de deux immeubles le resserrent, tous deux en zone H3. Ils ne départagent ni l’heure comptée, ni la première semaine de l’année.
 - **Ce qui manque.** Une source pour cette valeur, qui vient d’un ajustement.
 - **Une erreur probable dans le texte.** Les sommes sur quatre semaines gagnent chaque jour le jour le plus récent et devraient perdre le plus ancien. Les équations 70, 72, 75, 84 et 86 retirent le jour qui suit le plus ancien, encore compris dans les quatre semaines : le premier jour resterait alors dans la somme pour toujours. Le texte parle pourtant de quatre semaines et de 672 heures, et la méthode de 2012 contient le même décalage. Nos deux calculs gardent les quatre dernières semaines ([AMB-037](interpretations/heat-balance.md), en anglais).
 
@@ -39,7 +42,7 @@ Par ordre de priorité, selon l’effet sur les résultats et la fragilité de c
 
 ### 6. Les règles qui reposent sur une seule étude
 
-Elles décrivent bien l’étude où nous les avons trouvées, mais aucune autre ne les a encore mises à l’épreuve : les brise-soleil orientables (BSO) automatiques, les fenêtres donnant sur un local non chauffé, les brasseurs d’air, les ballons avec bouclage d’eau chaude, la chaleur stockée sur l’année et les chaudières bois aux pertes par défaut.
+Elles décrivent bien l’étude où nous les avons trouvées, mais aucune autre ne les a encore mises à l’épreuve : les brise-soleil orientables (BSO) automatiques, les fenêtres donnant sur un local non chauffé, les ballons avec bouclage d’eau chaude, la chaleur stockée sur l’année et les chaudières bois aux pertes par défaut.
 
 ### 7. L’eau chaude de certaines chaufferies communes (Cep)
 
@@ -81,7 +84,7 @@ Comparaison du 29 décembre 2026, en écart avec les résultats inscrits dans le
 | | Calcul | À moins de 1 % | À moins de 2 % | À moins de 3 % | À moins de 5 % | Écart le plus grand |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
 | **Bbio**, 76 bâtiments | Selon le texte | 32 | 42 | | 55 | 18 % |
-| | Au plus proche | 75 | 76 | | 76 | 1,5 % |
+| | Au plus proche | 73 | 76 | | 76 | 1,4 % |
 | **DH**, 97 valeurs | Selon le texte | 5 | | 17 | 29 | 49 % |
 | | Au plus proche | 60 | | 90 | 96 | 5 % |
 | **Cep**, 69 bâtiments | Selon le texte | 22 | 37 | 48 | 61 | 20 %, sans `rset-p` |
@@ -101,11 +104,12 @@ Une partie de ces études a servi à trouver les règles. Ces chiffres montrent 
 
 | Sujet | Le texte | Ce que suggèrent les résultats | Confiance |
 | --- | --- | --- | --- |
-| **Fenêtres ouvertes à la main** (Bbio), §5.13.3.1.2, éq. 244 <!-- WINDOWS_ALL_YEAR --> | Fermées tant que le refroidissement n’est pas autorisé. | Ouvertes toute l’année contre la chaleur. En saison de chauffage, elles commencent à s’ouvrir à 25 °C et sont grandes ouvertes à 26 °C. | Élevée |
+| **Fenêtres ouvertes à la main** (Bbio), §5.13.3.1.2, éq. 244 <!-- WINDOWS_ALL_YEAR --> | Fermées tant que le refroidissement n’est pas autorisé. | Ouvertes toute l’année contre la chaleur. En saison de chauffage, elles commencent à s’ouvrir à 25 °C et sont grandes ouvertes à 26 °C. | Élevée, confirmée par une autre personne à 97 % des heures dans trois immeubles, hors saison de chauffage |
+| **Fenêtres au retour des occupants** (Bbio), §5.13.3.1, figure 62, et §5.13.3.1.2, éq. 245 <!-- WINDOWS_ON_RETURN --> | Elles repartent toujours de la position fermée : l’absence les a fermées. | À la première heure occupée après une absence, elles sont à moitié ouvertes si la température intérieure baisse, dans les limites des deux lignes de la figure. Sinon, elles repartent de la position fermée. Hors saison de chauffage seulement. | Moyenne : trouvée par une autre personne dans trois immeubles, peu visible dans nos études |
 | **Air entre les niveaux d’un logement** (Bbio, Cep), §5.6.3.1.4, éq. 138 <!-- AIR_BETWEEN_STOREYS --> | Aucun passage. Les hauteurs sont comptées dans les 3 premiers mètres. | L’air circule dès 3 m de hauteur de zone. Les fuites des murs se placent au quart et aux trois quarts de la hauteur, celle du toit au sommet. | Élevée, un peu moins pour le Cep |
 | **Soleil sur les ponts thermiques sans orientation** (Bbio, DH), §5.18.3, éq. 298 <!-- BRIDGE_HORIZONTAL_SUN --> | Longueur répartie entre quatre façades. | Toute la longueur reçoit le soleil d’une surface horizontale. | Élevée |
 | **Vent sur un toit incliné** (Bbio), §5.6.3.1.3, tableau 23 <!-- ROOF_BY_SLOPE --> | Tout toit compte comme un toit plat. | La pression dépend de la pente moyenne, avec des paliers à 10° et à 30°. | Moyenne |
-| **Début du refroidissement** (Bbio), §4.6.2, tableau 8, et §4.6.3.2 <!-- COOLING_START_THRESHOLD --> | À partir de 40 °C·h d’excès de chaleur. | À partir de 50 °C·h sur quatre semaines. Cette valeur vient d’un ajustement, pas du texte. | Moyenne |
+| **Début du refroidissement** (Bbio), §4.6.2, tableau 8, et §4.6.3.2 <!-- COOLING_START_THRESHOLD --> | À partir de 40 °C·h d’excès de chaleur. | À partir de 50 °C·h sur quatre semaines. Cette valeur vient d’un ajustement, pas du texte. | Moyenne, compatible avec six groupes contrôlés par une autre personne |
 | **BSO automatiques : isolation de la fenêtre** (Bbio, DH), §5.10.3.5.2, éq. 211 <!-- BLIND_KEEPS_U_VALUE --> | Le store baissé améliore le coefficient U de la fenêtre. | Le store ne change pas le U. | Moyenne : une seule étude |
 | **Volets automatiques sans réglages dans le fichier** (Bbio, DH, Cep), §5.9.2, tableau 33, et §5.9.3.2.8, figure 31 <!-- ASSUMED_SHUTTER_LIMITS --> | Aucune valeur pour les deux seuils. La gestion suit la température de l’heure précédente. Entre les seuils, le local reste dans son dernier état, chaud ou froid. | Seuils de 25 et 24 °C, et température relevée deux heures plus tôt. Entre les seuils, le local compte comme chaud quand la température baisse, et comme froid quand elle monte. | Élevée pour le DH, confirmée heure par heure en été dans deux autres immeubles |
 | **Hauteur d’ouverture en maison individuelle** (Bbio, DH, Cep), §5.13.3.2.3 <!-- HOUSE_HEIGHT_AS_ENTERED --> | 1,5 m, sauf si elle dépasse 4 m. | La hauteur saisie est gardée, même à 4 m ou moins. | Moyenne |
@@ -118,11 +122,11 @@ Une partie de ces études a servi à trouver les règles. Ces chiffres montrent 
 | **Soleil sur les murs et les toits**, §5.17.3.3, éq. 289 à 292 <!-- OPAQUE_WINTER_FACTOR --> | Facteur solaire d’été Sf-e pendant la période de confort adaptatif. | Facteur d’hiver Sf-c toute l’année. | Élevée |
 | **Ombre de l’horizon sur les parois opaques**, §3.2.1 <!-- NO_HORIZON_ON_WALLS --> | L’horizon fait de l’ombre aux fenêtres, aux murs, aux toits et aux ponts thermiques. | Il ne fait de l’ombre qu’aux fenêtres. | Élevée, effet faible |
 | **Chaleur de la veille, pour les volets et les stores**, §5.9.3.2.1, éq. 175 <!-- SHUTTER_DAY_ENDS_AT_21_UTC --> | La journée se termine à minuit. | Elle se termine à 21 h UTC : 22 h en hiver, 23 h en été. | Élevée |
-| **Fenêtres ouvertes à la main après des jours chauds**, §5.13.3.1, éq. 242 et 243 <!-- WINDOWS_AT_SETPOINT --> | Les températures d’ouverture montent avec la limite de confort. | Elles restent calées sur la consigne de refroidissement. | Moyenne |
-| **Fenêtres ouvertes à la main la nuit**, §5.13.3.1, figure 62 <!-- WINDOWS_FOLLOW_NIGHT --> | La figure vaut de 8 h à 22 h. Ensuite, nous gardons la dernière position. | La même figure s’applique aussi la nuit. | Moyenne |
+| **Fenêtres ouvertes à la main après des jours chauds**, §5.13.3.1, éq. 242 et 243 <!-- WINDOWS_AT_SETPOINT --> | Les températures d’ouverture montent avec la limite de confort. | Elles restent calées sur la consigne de refroidissement. | Moyenne, confirmée par une autre personne à 93 % des heures dans trois immeubles |
+| **Fenêtres ouvertes à la main la nuit**, §5.13.3.1, figure 62 <!-- WINDOWS_FOLLOW_NIGHT --> | La figure vaut de 8 h à 22 h. Ensuite, nous gardons la dernière position. | La même figure s’applique aussi la nuit. | Moyenne, confirmée par une autre personne à 93 % des heures dans trois immeubles |
 | **BSO automatiques : position des lames**, §5.10.3.6.2 et §5.9.3.6, tableau 34 <!-- BLIND_AS_IN_BBIO --> | Lames fermées, à 90°. | Comme pour le Bbio : lames à 45° quand le store est baissé. | Moyenne : une seule étude |
 | **Chaleur stockée sur l’année**, §5.21.3.10, éq. 357 à 360 <!-- SLOW_STORAGE_STANDS_STILL --> | Cette masse suit la température moyenne des deux dernières semaines. | Dès la troisième semaine de janvier, la moyenne ne bouge presque plus : seules ses 14 dernières heures changent, les 322 autres restent celles du début de l’année. | Moyenne : une seule étude |
-| **Brasseurs d’air**, §8.32.3.2.4, éq. 1646 et 1647 <!-- FANS_AT_SETPOINT --> | Les températures de démarrage montent avec la limite de confort. | Elles restent calées sur la consigne de refroidissement. | Moyenne : un seul bâtiment |
+| **Brasseurs d’air**, §8.32.3.2.4, éq. 1646 et 1647 <!-- FANS_AT_SETPOINT --> | Les températures de démarrage montent avec la limite de confort. | Elles restent calées sur la consigne de refroidissement. | Moyenne : un seul bâtiment de nos études, et deux immeubles en zone H3 contrôlés par une autre personne, où ces températures ne bougent pas ([ticket 442](https://github.com/bartcortooms/libthbce2020/issues/442)). L’effet sur la marche ne se voit que dans l’un des deux, le jour |
 
 ### Cep
 
