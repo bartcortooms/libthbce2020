@@ -21,6 +21,7 @@ jobs:
   checked:
     if: github.event_name == 'push'
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     permissions:
       contents: read
       actions: read
@@ -62,6 +63,7 @@ jobs:
   scope:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     permissions:
       pull-requests: read
     outputs:
@@ -88,6 +90,7 @@ jobs:
     needs: checked
     if: ${{ !cancelled() && needs.checked.outputs.found != 'true' }}
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -126,6 +129,7 @@ jobs:
     needs: [build, scope]
     if: ${{ !cancelled() && needs.build.result == 'success' && needs.scope.outputs.words != 'true' }}
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
@@ -136,7 +140,8 @@ jobs:
         with:
           persist-credentials: false
       - uses: ./.github/actions/built
-      - run: npx playwright install --with-deps chromium-headless-shell
+      # Without --with-deps: the machine has a Chrome, so also what Chromium needs. Fetching that again sometimes took a quarter of an hour.
+      - run: npx playwright install chromium-headless-shell
       - run: npm run check:page
         env:
           TEST_PART: ${{ matrix.part }}
@@ -145,6 +150,7 @@ jobs:
     needs: [build, scope]
     if: ${{ !cancelled() && needs.build.result == 'success' && needs.scope.outputs.words != 'true' }}
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -162,6 +168,7 @@ jobs:
       (needs.check.result == 'success' && needs.build.result == 'success' && needs.page.result == 'success' &&
       needs.engines.result == 'success')) }}
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
