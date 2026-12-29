@@ -8,7 +8,7 @@ import { UsageType } from '../dist/method/core/building/types.js'
 
 const { cases } = JSON.parse(readFileSync(new URL('../spec/vectors/summer-comfort-limit.json', import.meta.url), 'utf8'))
 const KELVIN = 273.15
-const USAGES = { 1: UsageType.SINGLE_FAMILY_HOUSE, 2: UsageType.COLLECTIVE_HOUSING }
+const USAGES = { 1: UsageType.SINGLE_FAMILY_HOUSE, 2: UsageType.COLLECTIVE_HOUSING, 3: UsageType.OFFICE }
 
 /** Place of an hour in the year, from its day in UTC and its start in legal time. */
 function indexOf (day, start) {
@@ -39,19 +39,20 @@ function library (asked, usage) {
 }
 
 describe('the summer comfort limit', () => {
-  // The library knows houses and flats only. It has the limit without the correction for fans. It follows the chosen readings, except that
-  // it takes hleg at the start of the hour. The specification takes the end: the two differ in the hours from 6 to 7 and from 22 to 23.
-  const homes = cases.filter(({ id, given }) => USAGES[given.Usage_number] && !id.startsWith('refused'))
-  const start = homes.filter(({ readings }) => readings?.['start-or-end-of-the-hour'] === 'start')
-  const chosen = homes.filter(({ readings }) => !readings)
-  const same = [...chosen.filter(({ given }) => ![6, 22].includes(given.Hleg_deb)), ...start]
-  const other = chosen.filter(({ given }) => [6, 22].includes(given.Hleg_deb))
+  // The library knows houses, flats and offices only. It has the limit without the correction for fans. It follows the chosen readings, except that
+  // it takes hleg at the start of the hour. The specification takes the end: the two differ in the hours from 6 to 7 and from 22 to 23. Offices have no lower limit at night, so there the two agree.
+  const known = cases.filter(({ id, given }) => USAGES[given.Usage_number] && !id.startsWith('refused'))
+  const start = known.filter(({ readings }) => readings?.['start-or-end-of-the-hour'] === 'start')
+  const chosen = known.filter(({ readings }) => !readings)
+  const same = [...chosen.filter(({ given }) => given.Usage_number === '3' || ![6, 22].includes(given.Hleg_deb)), ...start]
+  const other = chosen.filter(({ given }) => given.Usage_number !== '3' && [6, 22].includes(given.Hleg_deb))
   const found = new Map(Object.entries(USAGES).flatMap(([number, usage]) =>
     [...library([...same, ...other].filter(({ given }) => given.Usage_number === number), usage)]))
 
-  it('compares most of the cases of homes', () => {
+  it('compares most of the cases of homes, and those of offices', () => {
     expect(same.length).toBeGreaterThan(35)
     expect(other.length).toBeGreaterThan(5)
+    expect(same.filter(({ given }) => given.Usage_number === '3').length).toBeGreaterThan(5)
   })
 
   for (const { id, expect: wanted } of same) {
@@ -66,9 +67,4 @@ describe('the summer comfort limit', () => {
       expect(wanted.theta_op_conf_ch).toBeCloseTo(inSpecification, 9)
     })
   }
-
-  it('refuses offices, which the specification has', () => {
-    const office = cases.filter(({ given }) => given.Usage_number === '3').slice(0, 1)
-    expect(() => library(office, UsageType.OFFICE)).toThrow(/support only individual or collective dwellings/)
-  })
 })

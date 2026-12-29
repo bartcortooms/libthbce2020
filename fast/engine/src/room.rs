@@ -94,6 +94,12 @@ impl Room {
             f_rmd: a_mq / (a_tparois - a_baies),
         })
     }
+
+    /// Windows cannot lose more heat than the rooms give them (Eq. 361, p. 318).
+    #[inline]
+    pub fn check_windows(&self, h_ges: f64) -> Result<(), String> {
+        if h_ges > self.a_baies * H_IS { Err(format!("envelope: the windows lose {h_ges:.0} W/K, more than the rooms can give them (Eq. 361, p. 318)")) } else { Ok(()) }
+    }
 }
 
 /// The heat that reaches a room in an hour, without its emitters. W.
@@ -130,7 +136,20 @@ pub struct Temperatures {
 
 const P_TRM: f64 = 1.0 + H_CI / H_RS;
 
+/// The library takes no temperature below -50 or above 100 °C, with 0.2 K to spare, and stops on it. So this has no answer there either.
+#[inline]
+pub fn possible(what: &str, theta: f64) -> Result<(), String> {
+    if (-50.2..=100.2).contains(&theta) { Ok(()) } else { Err(format!("{what}: a temperature of {theta:.1} °C, outside the range from -50 to 100 °C")) }
+}
+
 impl Temperatures {
+    #[inline]
+    pub fn check(&self) -> Result<(), String> {
+        for theta in [self.i_mean, self.s_mean, self.i_end, self.s_end, self.mq_end] {
+            possible("the rooms", theta)?;
+        }
+        Ok(())
+    }
     #[inline]
     pub fn rm_mean(&self) -> f64 {
         P_TRM * self.s_mean + (1.0 - P_TRM) * self.i_mean

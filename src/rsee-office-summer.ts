@@ -1,0 +1,275 @@
+// The Th-D part of a study file with offices: the lamps, the ventilation and the slow inertia which their DH depends on, beside the envelope of `importRsee`.
+//
+// What the file does not settle, or this library does not calculate, is a blocker with a code, and then there is no declaration.
+// Their Cep is not calculated yet, so nothing here speaks of consumption.
+import type { BureauxLightingInput } from './method/core/lighting/bureaux-lighting.js'
+import type { DaylightControl, OfficeLamps, PresenceControl } from './method/core/lighting/office-lamps.js'
+import type { ExtraVentilationSettings, OfficeAirSide, OfficeBalancedUnit, OfficeExtraVentilation, OfficeFan, OfficeVentilation } from './method/core/ventilation/office-ventilation.js'
+import type { OfficeEquipment, OfficeHeatingEmitter } from './method/simulation/office-dh.js'
+import type { BioclimaticDeclaration } from './house.js'
+import type { OfficeDhFiling } from './office-dh.js'
+import { groupsOf, importRsee, readStudy, refuse, zonesOf, type RseeImport, type RseeImportOptions } from './rsee.js'
+import { Ledger } from './rsee-account.js'
+import { NoteLines, Records } from './rsee-records.js'
+import { inertiaOf, Lines, type RseeSummerCode } from './rsee-summer.js'
+import { leakageClasses, overrunOf } from './rsee-ventilation.js'
+import type { XmlNode } from './rsee-xml.js'
+
+const wording = {
+  // Carried as written.
+  OFFICE_LAMPS: 'The installed lamps of each kind of room: their power, their control by presence and by daylight, and the light that the project asks for on the desks (Annexe III §7.1.3.2).',
+  OFFICE_VENTILATION: 'The installed ventilation: the airflows while the offices are in use and while they are empty, the ducts, the fans and the heat exchanger (Annexe III §6.2.3 and §6.3).',
+  EXTRA_VENTILATION: 'Extra ventilation against heat, with its hours, temperatures and airflow (Annexe III §6.12).',
+  EVAPORATIVE_COOLING: 'Water that evaporates in the stale air before the heat exchanger, above the indoor temperature in the file (Annexe III §6.3.3.4).',
+  AIRING_BY_HAND: 'Fresh air through windows that people open, for the rooms without a system (Annexe III §6.2.3).',
+  // Carried with a stated simplification.
+  OFFICE_CODES: 'The file does not document its codes for the lamps, the outlets and the ducts. They are read in the order of Annexe III Tableaux 57, 58, 59, 78 and 79 (AMB-392).',
+  DUCT_AREA_DEFAULT: 'The file has no area for the ducts. It is 0.05 m² for each m³/h, the default for offices (Annexe III Eq. 424 and Tableau 60, AMB-392).',
+  HEATING_REPRESENTED: 'Heating is represented by electric heaters on the wall. What heats the offices has no effect in the period in which DH is counted (Annexe III §4.6.3 and §13.5, AMB-393).',
+  COOLING_SWITCHED_OFF: 'The offices have cooling. DH is calculated as if they had none (Annexe III §13.5.3.1).',
+  WINTER_AIR_TREATMENT: 'The ventilation unit warms or humidifies the fresh air in winter, or protects its exchanger from frost. This is not counted, as it stops long before DH is counted (AMB-393).',
+  SUPPLY_COOLING_OFF: 'The ventilation unit can cool the fresh air. That is cooling, which is switched off for DH (Annexe III §13.5.3.1).',
+  AUTOMATIC_WINDOWS: 'Windows that open automatically, by the default settings of Annexe III: day and night, also when nobody is there (§5.13.3.1.3, AMB-394).',
+  EXTRACTION_KEEPS_ITS_FLOW: 'A system that only draws air out has settings for extra ventilation. It keeps its usual airflow (AMB-395).',
+  // No DH.
+  OFFICE_LAMP_VALUES: 'Lamps whose power is missing or whose control has a code that Annexe III Tableaux 78 and 79 do not know.',
+  OFFICE_VENTILATION_SYSTEM: 'Ventilation that is not one balanced unit with a fixed flow, systems that only draw air out or airing by hand: air handling units of other types, natural or hybrid ventilation, air inlets, a ground heat exchanger, a humidifier in the fresh air or a cooler of outdoor air.',
+  OFFICE_VENTILATION_VALUES: 'Airflows, ducts, fans, an exchanger or settings of the ventilation which are missing or contradict each other.',
+  OFFICE_WINDOW_SETTINGS: 'Windows that open automatically by settings of their own. Only the default settings are calculated.',
+  OFFICE_CEILING_FANS: 'Ceiling fans, which are not calculated for offices.',
+  OFFICE_PROTECTION: 'Bays with an automatic protection without its settings, a second protection or a type which is not recognised.',
+  OFFICE_CONTENT: 'The thermal input holds content which the importer does not recognise.'
+} as const
+
+type OfficeCode = keyof typeof wording
+export type RseeOfficeCode = OfficeCode | RseeSummerCode
+/** One line of the report. `count` is the number of file records concerned, when that says something. */
+export interface RseeOfficeNote { readonly code: RseeOfficeCode, readonly message: string, readonly count?: number }
+
+export interface RseeOfficeImport {
+  /** The envelope import of the same offices, with its own report. */
+  readonly envelope: RseeImport
+  /** The study with its equipment, for Bbio and DH. Absent when `blockers` holds anything. */
+  readonly declaration?: BioclimaticDeclaration
+  readonly mapped: readonly RseeOfficeNote[]
+  readonly approximated: readonly RseeOfficeNote[]
+  /** Why no DH can be calculated for the declarations of this file. */
+  readonly blockers: readonly RseeOfficeNote[]
+}
+
+class OfficeLines extends NoteLines<OfficeCode> { constructor() { super(wording) } }
+interface Reading { readonly records: Records, readonly mapped: OfficeLines, readonly approximated: OfficeLines, readonly blockers: OfficeLines }
+
+/** The lamps of each room, in the order of the rooms of the envelope import. */
+function lampsOf({ records, mapped, blockers }: Reading, rooms: BureauxLightingInput): BureauxLightingInput {
+  const found = records.list(records.group, 'Eclairage_Collection', 'Eclairage')
+  const code = (record: XmlNode | undefined, name: string) => [0, 1, 2, 3, 4].find(value => value === (records.number(record, name) ?? 0))
+  const locals = rooms.locals.map((room, i) => {
+    const record = found[i], power = records.amount(record, 'Pecl_tot'), presence = code(record, 'Gest_Ecl'), daylight = code(record, 'Grad_Ecl')
+    if (power === undefined || presence === undefined || daylight === undefined) {
+      blockers.add('OFFICE_LAMP_VALUES')
+      return room
+    }
+    const lamps: OfficeLamps = { powerWPerM2: power, controlPowerWPerM2: records.amount(record, 'Pecl_aux') ?? 0, presenceControl: presence as PresenceControl, daylightControl: daylight as DaylightControl,
+      separateDaylightControl: records.number(record, 'Fr_Grad_Ecl') === 2,
+      // The file has W/m² for 100 lux.
+      ...(room.type === 'OFFICE' ? { desk: { illuminanceLux: records.amount(record, 'Eiproj') ?? 0, wattsPerM2PerLux: (records.amount(record, 'Eff_ecl_immo_projet') ?? 0) / 100 } } : {}) }
+    return { ...room, lamps }
+  })
+  mapped.add('OFFICE_LAMPS', locals.length)
+  return { ...rooms, locals }
+}
+
+type Direction = 'rep' | 'souf'
+const controls = ['NONE', 'PRESENCE', 'COUNT_OR_CO2'] as const, controlFactors = [1, 0.9, 0.8] as const
+
+/** Tableau 57: the code, or the factor that the file writes. They may not contradict each other. */
+function controlOf(records: Records, mouth: XmlNode) {
+  const code = records.number(mouth, 'Type_Regul_Non_Res') ?? 0, control = controls[code], written = records.amount(mouth, 'Cndbnr_Value')
+  if (control === undefined) return undefined
+  if (!written || written === controlFactors[code]) return control
+  return code === 0 && written <= 1 ? written : undefined
+}
+
+/** The outlets of one direction of a system, with their ducts as one. Undefined when a value is missing. */
+function sideOf({ records, approximated }: Reading, mouths: readonly XmlNode[], direction: Direction): OfficeAirSide | undefined {
+  const [first] = mouths
+  if (!first) return undefined
+  const shared = (name: string) => mouths.every(mouth => records.amount(mouth, name) === records.amount(first, name)) ? records.amount(first, name) : undefined
+  const leakageClass = leakageClasses[shared('Classe_Etancheite') ?? -1], share = shared('Ratfuitevc'), resistance = shared('R_' + direction)
+  const areas = mouths.map(mouth => records.amount(mouth, 'A_cond_' + direction) ?? 0), withArea = areas.filter(area => area > 0).length
+  if (!leakageClass || share === undefined || share > 1 || resistance === undefined || (withArea > 0 && withArea < areas.length)) return undefined
+  const terminals = mouths.map((mouth, i) => {
+    const flowInUse = records.amount(mouth, `Qv_${direction}_occ`), flowWhenEmpty = records.amount(mouth, `Qv_${direction}_inocc`), excess = overrunOf(records, mouth), control = controlOf(records, mouth)
+    const plain = records.off(mouth, `Qv_${direction}_pointe`, `Qv_${direction}_base`, 'Id_Et')
+    if (!plain || flowInUse === undefined || flowWhenEmpty === undefined || !excess || control === undefined) return undefined
+    const extraFlow = records.amount(mouth, `Qspec_${direction}_rafnoc`) ?? 0
+    return { id: direction + '-' + (i + 1), flowInUse, flowWhenEmpty, control, excess: excess.factor, extraFlow }
+  })
+  if (terminals.includes(undefined)) return undefined
+  if (withArea === 0) approximated.add('DUCT_AREA_DEFAULT')
+  return { terminals: terminals.map(terminal => terminal!),
+    ducts: { leakageClass, areaM2: withArea ? areas.reduce((sum, area) => sum + area, 0) : 'DEFAULT', shareInHeatedVolume: share, resistanceM2KPerW: resistance } }
+}
+
+const withoutExtra = (side: OfficeAirSide): OfficeAirSide => ({ ...side, terminals: side.terminals.map(terminal => ({ ...terminal, extraFlow: 0 })) })
+
+function fanOf(records: Records, system: XmlNode, direction: Direction): OfficeFan {
+  const power = (name: string) => records.amount(system, name) ?? 0
+  return { inUseW: power(`Pvent_${direction}_occ`), whenEmptyW: power(`Pvent_${direction}_inocc`), extraW: power('Pvent_rafnoc_' + direction) }
+}
+
+/** Six numbers: the first and the last hour, start above, stop below, smallest difference and lowest outdoor temperature (§6.12, AMB-392). */
+function settingsOf(text: string | undefined): ExtraVentilationSettings | undefined {
+  const values = (text ?? '').trim().split(/\s+/).map(value => Number(value.replace(',', '.')))
+  const [startHour, endHour, startsAboveC, stopsBelowC, smallestDifferenceK, outdoorAboveC] = values
+  if (values.length !== 6 || !values.every(Number.isFinite) || [startHour, endHour].some(hour => hour! < 0 || hour! > 23)) return undefined
+  return { startHour: startHour!, endHour: endHour!, startsAboveC: startsAboveC!, stopsBelowC: stopsBelowC!, smallestDifferenceK: smallestDifferenceK!, outdoorAboveC: outdoorAboveC! }
+}
+
+const extraTimes = [undefined, 'SUMMER_NIGHTS', 'NIGHTS', 'SUMMER', 'ALWAYS'] as const
+function extraVentilationOf(records: Records, system: XmlNode): 'NONE' | OfficeExtraVentilation | undefined {
+  const code = records.number(system, 'Is_Rafnoc') ?? 0, when = extraTimes[code]
+  if (code === 0) return 'NONE'
+  const summer = settingsOf(records.text(system, 'Param_Rafnoc_Ete')), restOfYear = settingsOf(records.text(system, 'Param_Rafnoc_MiSaison'))
+  return when && summer && restOfYear ? { when, summer, restOfYear } : undefined
+}
+
+/** p. 346: 0 declared by the maker, 1 justified and 2 certified. */
+const efficiencyStatuses = ['DECLARED', 'JUSTIFIED', 'CERTIFIED'] as const
+function exchangerOf(records: Records, system: XmlNode): OfficeBalancedUnit['exchanger'] | undefined {
+  if (records.off(system, 'Type_Echangeur')) return 'NONE'
+  const efficiency = records.amount(system, 'Epsilon'), efficiencyStatus = efficiencyStatuses[records.number(system, 'Certificat_Efficacite_Echangeur') ?? -1]
+  const passes = records.number(system, 'Is_ByPass') ?? 0
+  const limits = (season: 'hiver' | 'ete') => ({ outdoorAboveC: records.number(system, 'T_ext_bp_' + season) ?? NaN, indoorAboveC: records.number(system, 'T_int_bp_' + season) ?? NaN })
+  const heatingSeason = limits('hiver'), restOfYear = limits('ete')
+  if (!efficiency || efficiency > 1 || !efficiencyStatus || !records.off(system, 'Type_Echangeur_Detaille') || ![0, 1].includes(passes)) return undefined
+  if (passes === 1 && ![heatingSeason, restOfYear].flatMap(Object.values).every(Number.isFinite)) return undefined
+  return { efficiency, efficiencyStatus, electricalPowerW: records.amount(system, 'P_elec_ech') ?? 0, bypass: passes === 1 ? { heatingSeason, restOfYear } : 'NONE' }
+}
+
+function noteAirTreatment({ records, mapped, approximated }: Reading, system: XmlNode) {
+  if (!records.off(system, 'Is_Prechaud', 'Is_ChaudHR', 'Is_Antigel', 'Type_Humidification')) approximated.add('WINTER_AIR_TREATMENT')
+  if (!records.off(system, 'Is_Prefroid')) approximated.add('SUPPLY_COOLING_OFF')
+  if (!records.off(system, 'Is_Rafnoc')) mapped.add('EXTRA_VENTILATION')
+  if (!records.off(system, 'Type_Humidification_Ete')) mapped.add('EVAPORATIVE_COOLING')
+}
+
+function unitOf(reading: Reading, system: XmlNode, mouthsOf: (direction: Direction) => readonly XmlNode[]): OfficeBalancedUnit | undefined {
+  const { records } = reading, supply = sideOf(reading, mouthsOf('souf'), 'souf'), extract = sideOf(reading, mouthsOf('rep'), 'rep')
+  const exchanger = exchangerOf(records, system), extraVentilation = extraVentilationOf(records, system)
+  const evaporates = records.number(system, 'Type_Humidification_Ete') === 2, roomsAboveC = records.number(system, 'Theta_i_base')
+  if (!supply || !extract || !exchanger || !extraVentilation || (evaporates && roomsAboveC === undefined)) return undefined
+  noteAirTreatment(reading, system)
+  const plain = extraVentilation === 'NONE' ? withoutExtra : (side: OfficeAirSide) => side
+  return { supply: plain(supply), extract: plain(extract), ductAmbientReductionFactor: 1, exchanger, extraVentilation,
+    fans: { supply: fanOf(records, system, 'souf'), extract: fanOf(records, system, 'rep') }, evaporativeCooling: evaporates ? { roomsAboveC: roomsAboveC! } : 'NONE' }
+}
+
+/** Whether the file has only what `OfficeVentilation` can say: balanced units of type 1 (§6.3), extraction alone and airing by hand. */
+function isKnownVentilation(records: Records, systems: readonly XmlNode[], mouths: readonly XmlNode[]) {
+  const kind = (system: XmlNode) => records.number(system, 'Type_Ventilation_Mecanique') ?? 0, balanced = systems.filter(system => kind(system) === 1)
+  const link = (mouth: XmlNode) => systems.find(system => records.number(system, 'Index') === records.number(mouth, 'Id_Systeme_Mecanique'))
+  return !records.any(records.group, 'Ventilation_Naturelle_Hybride_Collection', 'Emission_Rafraichissement_Direct_Collection', 'Entree_Air_Collection') &&
+    !records.any(records.zone, 'Puits_Climatique_Collection', 'Puits_Hydraulique_Collection') && balanced.length <= 1 &&
+    systems.every(system => [0, 1].includes(kind(system)) && [0, 2].includes(records.number(system, 'Type_Humidification_Ete') ?? 0) && records.off(system, 'Type_CTA_DAC', 'Id_Puits_Climatique', 'Id_Puits_Hydraulique')) &&
+    mouths.every(mouth => {
+      const system = link(mouth), direction = records.number(mouth, 'Type_Bouche_Conduit') ?? 0
+      return system !== undefined && (direction === 0 || (direction === 1 && kind(system) === 1))
+    })
+}
+
+function airingOf({ records, mapped }: Reading): OfficeVentilation['airingByHand'] | undefined {
+  const all = records.list(records.group, 'Aeration_Collection', 'Aeration')
+  const total = (name: string) => all.reduce((sum, item) => sum + (records.amount(item, name) ?? NaN), 0), flowInUse = total('Qv_occ'), flowWhenEmpty = total('Qv_inocc')
+  if (!Number.isFinite(flowInUse + flowWhenEmpty) || !all.every(item => records.off(item, 'Id_Et'))) return undefined
+  if (flowInUse + flowWhenEmpty === 0) return 'NONE'
+  mapped.add('AIRING_BY_HAND')
+  return { flowInUse, flowWhenEmpty }
+}
+
+function ventilationOf(reading: Reading): OfficeVentilation | undefined {
+  const { records, mapped, approximated, blockers } = reading
+  const mouths = records.list(records.group, 'Bouche_Conduit_Collection', 'Bouche_Conduit'), used = new Set(mouths.map(mouth => records.number(mouth, 'Id_Systeme_Mecanique')))
+  const systems = records.list(records.zone, 'Ventilation_Mecanique_Collection', 'Ventilation_Mecanique').filter(system => used.has(records.number(system, 'Index')))
+  if (!isKnownVentilation(records, systems, mouths)) return void blockers.add('OFFICE_VENTILATION_SYSTEM')
+  const mouthsOf = (system: XmlNode) => (direction: Direction) => mouths.filter(mouth => records.number(mouth, 'Id_Systeme_Mecanique') === records.number(system, 'Index') &&
+    (records.number(mouth, 'Type_Bouche_Conduit') ?? 0) === (direction === 'souf' ? 1 : 0))
+  const isBalanced = (system: XmlNode) => records.number(system, 'Type_Ventilation_Mecanique') === 1, balanced = systems.find(isBalanced)
+  const unit = balanced ? unitOf(reading, balanced, mouthsOf(balanced)) : 'NONE', airingByHand = airingOf(reading)
+  const extractOnly = systems.filter(system => !isBalanced(system)).map((system, i) => {
+    const side = sideOf(reading, mouthsOf(system)('rep'), 'rep')
+    if (!records.off(system, 'Is_Rafnoc')) approximated.add('EXTRACTION_KEEPS_ITS_FLOW')
+    return side && { ...withoutExtra(side), id: 'extraction-' + (i + 1), fan: { ...fanOf(records, system, 'rep'), extraW: 0 } }
+  })
+  if (!unit || !airingByHand || extractOnly.includes(undefined)) return void blockers.add('OFFICE_VENTILATION_VALUES')
+  mapped.add('OFFICE_VENTILATION', systems.length)
+  approximated.add('OFFICE_CODES')
+  return { unit, extractOnly: extractOnly.map(system => system!), airingByHand }
+}
+
+/** AMB-393: the heater that stands for what the file has. */
+const heatingEmitter: OfficeHeatingEmitter = { convectionCategory: 'WALL_RADIANT', spatialClass: 'B3', ceilingBand: 'BELOW_4', temporalControl: 'TOTAL_SHUTOFF' }
+
+function compareEnvelope({ declaration, report }: RseeImport, { records, approximated, blockers }: Reading) {
+  const lines = new Map([...report.approximated, ...report.dropped].map(line => [line.code as string, line.count]))
+  if (['AUTOMATIC_PROTECTION', 'VENETIAN_SETTINGS', 'VENETIAN_BLIND', 'VENETIAN_SLATS', 'SECOND_PROTECTION', 'UNKNOWN_PROTECTION'].some(code => lines.has(code))) blockers.add('OFFICE_PROTECTION')
+  if (report.unrecognised.length) blockers.add('OFFICE_CONTENT', report.unrecognised.length)
+  if (records.list(records.group, 'Brasseur_Air_Collection', 'Brasseur_Air').some(fan => !records.off(fan, 'Nb'))) blockers.add('OFFICE_CEILING_FANS')
+  if (declaration.building.zones[0]!.isCooled) approximated.add('COOLING_SWITCHED_OFF')
+}
+
+/**
+ * AMB-394: the windows with an automatic control, by the ids that importRsee gives. Six zeros, or no settings, stand for the default ones.
+ */
+function automaticWindowsOf({ records, mapped, blockers }: Reading, windows: readonly { readonly id: string, readonly aouvMaxFraction?: number }[]) {
+  const open = new Map(windows.filter(bay => (bay.aouvMaxFraction ?? 0) > 0).map(bay => [bay.id.replace(/^.*-bay-/, ''), bay.id]))
+  const bays = records.list(records.group, 'Baie_Collection', 'Baie').map((node, i) => ({ node, id: open.get(String(i + 1)) }))
+    .filter(({ node, id }) => id !== undefined && records.number(node, 'Has_Gestion_Auto_Ouverture') === 1)
+  const own = bays.filter(({ node }) => ['Param_OuvBaie_Hiver', 'Param_OuvBaie_MiSaison', 'Param_OuvBaie_Ete'].some(name => !/^[\s0.]*$/.test(records.text(node, name) ?? '')))
+  if (own.length) blockers.add('OFFICE_WINDOW_SETTINGS', own.length)
+  if (bays.length) mapped.add('AUTOMATIC_WINDOWS', bays.length)
+  return bays.map(({ id }) => id!)
+}
+
+/** The date of the permit and the category of external constraint, when the file has both. */
+function filingOf({ records }: Reading, simulation: XmlNode): OfficeDhFiling | undefined {
+  const date = records.text(simulation, 'Date_depot_PC') ?? '', category = ([1, 2, 3] as const).find(value => value === records.number(records.group, 'Categorie_CE'))
+  return category && /^\d{4}-\d\d-\d\d$/.test(date) && !Number.isNaN(Date.parse(date)) ? { permitDepositDate: date, category } : undefined
+}
+
+/**
+ * Import what the Bbio and the DH of one building of offices depend on. The envelope is the one of `importRsee`, and the same options apply.
+ * Offices whose DH cannot be calculated from their own declarations come back with the reasons in `blockers` and without a declaration.
+ */
+export function importRseeOffice(xml: string, options: RseeImportOptions = {}): RseeOfficeImport {
+  const envelope = importRsee(xml, options)
+  if (envelope.report.building.usage !== 3) refuse('UNSUPPORTED_ELEMENT', 'This building has homes. importRseeOffice reads offices, and importRseeSummer the DH of homes.')
+  const ledger = new Ledger(), source = readStudy(xml, ledger), node = source.buildings[envelope.report.building.position]!, zone = zonesOf(ledger, node)[0]!
+  const reading: Reading = { records: new Records(source.input, node, zone, groupsOf(ledger, zone)[0]!), mapped: new OfficeLines(), approximated: new OfficeLines(), blockers: new OfficeLines() }
+  const shared = { mapped: new Lines(), approximated: new Lines(), blockers: new Lines() }
+  compareEnvelope(envelope, reading)
+  const declaration = globalThis.structuredClone(envelope.declaration), building = declaration.building, group = building.zones[0]!.groups[0]!
+  const automaticWindows = automaticWindowsOf(reading, building.envelope.windows)
+  const ventilation = ventilationOf(reading), lighting = lampsOf(reading, group.bureauxLighting!)
+  const inertia = inertiaOf({ ...shared, records: reading.records, shab: group.area }, { inertiaClass: group.inertiaClass, ...(group.customInertia ? { customInertia: group.customInertia } : {}) })
+  reading.approximated.add('HEATING_REPRESENTED')
+  for (const bay of building.envelope.windows as { hasSecondPM?: boolean, protectedAssembledSolarFactors?: { c?: object, e?: object } }[]) {
+    bay.hasSecondPM = false
+    const closed = bay.protectedAssembledSolarFactors
+    if (!closed?.c || closed.e) continue
+    closed.e = { ...closed.c }
+    shared.approximated.add('SHUTTER_SOLAR_FACTORS')
+  }
+  const lists = (kind: keyof typeof shared) => [...reading[kind].list(), ...shared[kind].list()]
+  const report = { envelope, mapped: lists('mapped'), approximated: lists('approximated'), blockers: lists('blockers') }
+  if (report.blockers.length || !ventilation || !inertia) return report
+
+  const { sequential, annual, sequentialExchangeAreaRatio, annualExchangeAreaRatio } = inertia, dhFiling = filingOf(reading, source.simulation)
+  const officeEquipment = { ventilation, heatingEmitter, floorAboveGround: 0, windExposure: 'average', ...(automaticWindows.length ? { automaticWindows } : {}),
+    slowInertia: { sequential, annual, sequentialExchangeAreaRatio, annualExchangeAreaRatio } } as unknown as OfficeEquipment
+  Object.assign(group, { bureauxLighting: lighting })
+  return { ...report, declaration: { ...declaration, officeEquipment, ...(dhFiling ? { dhFiling } : {}), assumptions: [...declaration.assumptions,
+    { inputPath: 'officeEquipment', basis: 'SOURCE_DECLARATION', source: 'RSEE thermal input, engine version ' + envelope.report.engineVersion, description: 'Lamps, ventilation and inertia as declared in the study file.' },
+    { inputPath: 'officeEquipment.heatingEmitter', basis: 'CALLER_ASSUMPTION', source: 'AMB-393', description: wording.HEATING_REPRESENTED }] } as unknown as BioclimaticDeclaration }
+}

@@ -1,0 +1,149 @@
+// The summer comfort of offices from a study file. The invented office has a balanced unit with a clock, extraction for the toilets and windows for fresh air.
+import { describe, expect, it } from 'vitest'
+import { compileBioclimatic, loadClimate, importRsee, importRseeOffice, importRseeSummer, simulate, siteOf, teachingClimate } from '../dist/index.js'
+import { summerOf } from '../fast/bridge/test/weather.js'
+import { syntheticRsee } from './rsee-fixture.js'
+
+const leaves = values => Object.entries(values).map(([name, value]) => `<${name}>${value}</${name}>`).join('')
+const outlet = values => `<Bouche_Conduit>${leaves({ Cdep: 1, Classe_Etancheite: 1, Ratfuitevc: 0.75, Type_Regul_Non_Res: 0, Cndbnr_Value: 1, ...values })}</Bouche_Conduit>`
+const outlets = '<Bouche_Conduit_Collection>' +
+  outlet({ Index: 1, Type_Bouche_Conduit: 0, A_cond_rep: 20, R_rep: 0.6, Qv_rep_occ: 400, Qv_rep_inocc: 0, Type_Regul_Non_Res: 2, Cndbnr_Value: 0.8, Qspec_rep_rafnoc: 800, Id_Systeme_Mecanique: 1 }) +
+  outlet({ Index: 2, Type_Bouche_Conduit: 1, A_cond_souf: 20, R_souf: 0.6, Qv_souf_occ: 400, Qv_souf_inocc: 0, Type_Regul_Non_Res: 2, Cndbnr_Value: 0.8, Qspec_souf_rafnoc: 800, Id_Systeme_Mecanique: 1 }) +
+  outlet({ Index: 3, Type_Bouche_Conduit: 0, Cdep: 0, Classe_Etancheite: 3, R_rep: 0.6, Qv_rep_occ: 30, Qv_rep_inocc: 30, Id_Systeme_Mecanique: 2 }) + '</Bouche_Conduit_Collection>'
+const systems = '<Ventilation_Mecanique>' + leaves({ Index: 1, Type_Ventilation_Mecanique: 1, Type_Echangeur: 1, Certificat_Efficacite_Echangeur: 1, Epsilon: 0.8, P_elec_ech: 10, Is_ByPass: 1,
+  T_ext_bp_hiver: 14, T_int_bp_hiver: 24, T_ext_bp_ete: 12, T_int_bp_ete: 22, Type_Humidification_Ete: 2, Theta_i_base: 24, Is_Prechaud: 1, Pvent_souf_occ: 100, Pvent_souf_inocc: 0, Pvent_rep_occ: 90, Pvent_rep_inocc: 0,
+  Is_Rafnoc: 2, Param_Rafnoc_MiSaison: '22 6 24 22 5 15', Param_Rafnoc_Ete: '21 8 23 20 2 12', Pvent_rafnoc_souf: 200, Pvent_rafnoc_rep: 180 }) + '</Ventilation_Mecanique><Ventilation_Mecanique>' +
+  leaves({ Index: 2, Type_Ventilation_Mecanique: 0, Pvent_rep_occ: 12, Pvent_rep_inocc: 11 }) + '</Ventilation_Mecanique>'
+
+const change = (text, ...pairs) => pairs.reduce((now, [from, to]) => {
+  expect(now).toContain(from)
+  return now.replace(from, to)
+}, text)
+const file = change(syntheticRsee({ buildings: [{ usage: 3, exact: true }] }),
+  ['<Ventilation_Mecanique><Index>1</Index></Ventilation_Mecanique>', systems],
+  ['<Type_Inertie_Sequentielle>3<', '<Ams_surf>2</Ams_surf><Cms_surf>0</Cms_surf><Type_Inertie_Annuelle>0</Type_Inertie_Annuelle><Ama_surf>1</Ama_surf><Cma_surf>300</Cma_surf><Type_Inertie_Sequentielle>3<'],
+  ['</Eclairage_Collection>', '</Eclairage_Collection><Aeration_Collection><Aeration><Qv_occ>50</Qv_occ><Qv_inocc>0</Qv_inocc></Aeration></Aeration_Collection>' + outlets])
+const read = (...pairs) => importRseeOffice(change(file, ...pairs))
+const codes = notes => notes.map(({ code }) => code)
+
+it('reads the installed lamps of each room', () => {
+  const { declaration, mapped, blockers } = read(['<Fr_Grad_Ecl>1<', '<Eff_ecl_immo_projet>2</Eff_ecl_immo_projet><Fr_Grad_Ecl>2<'])
+  expect(codes(blockers)).toEqual([])
+  expect(new Set(codes(mapped))).toEqual(new Set(['OFFICE_LAMPS', 'OFFICE_VENTILATION', 'EXTRA_VENTILATION', 'EVAPORATIVE_COOLING', 'AIRING_BY_HAND', 'INERTIA']))
+  const lamps = { powerWPerM2: 9, controlPowerWPerM2: 0, presenceControl: 1, daylightControl: 1, separateDaylightControl: false }
+  // 2 W/m² for 100 lux is 0.02 for one.
+  expect(declaration.building.zones[0].groups[0].bureauxLighting.locals.map(room => room.lamps))
+    .toEqual([{ ...lamps, separateDaylightControl: true, desk: { illuminanceLux: 500, wattsPerM2PerLux: 0.02 } }, lamps, lamps, lamps])
+})
+
+it('reads the ventilation', () => {
+  const { declaration: { officeEquipment: { ventilation, slowInertia } }, approximated } = importRseeOffice(file)
+  const side = (id, areaM2) => ({ terminals: [{ id, flowInUse: 400, flowWhenEmpty: 0, control: 'COUNT_OR_CO2', excess: 1.15, extraFlow: 800 }],
+    ducts: { leakageClass: 'B', areaM2, shareInHeatedVolume: 0.75, resistanceM2KPerW: 0.6 } })
+  expect(ventilation).toEqual({
+    unit: { supply: side('souf-1', 20), extract: side('rep-1', 20), ductAmbientReductionFactor: 1,
+      fans: { supply: { inUseW: 100, whenEmptyW: 0, extraW: 200 }, extract: { inUseW: 90, whenEmptyW: 0, extraW: 180 } },
+      exchanger: { efficiency: 0.8, efficiencyStatus: 'JUSTIFIED', electricalPowerW: 10, bypass: { heatingSeason: { outdoorAboveC: 14, indoorAboveC: 24 }, restOfYear: { outdoorAboveC: 12, indoorAboveC: 22 } } },
+      evaporativeCooling: { roomsAboveC: 24 },
+      extraVentilation: { when: 'NIGHTS', summer: { startHour: 21, endHour: 8, startsAboveC: 23, stopsBelowC: 20, smallestDifferenceK: 2, outdoorAboveC: 12 },
+        restOfYear: { startHour: 22, endHour: 6, startsAboveC: 24, stopsBelowC: 22, smallestDifferenceK: 5, outdoorAboveC: 15 } } },
+    extractOnly: [{ id: 'extraction-1', terminals: [{ id: 'rep-1', flowInUse: 30, flowWhenEmpty: 30, control: 'NONE', excess: 1.3, extraFlow: 0 }],
+      ducts: { leakageClass: 'DEFAULT', areaM2: 'DEFAULT', shareInHeatedVolume: 0.75, resistanceM2KPerW: 0.6 }, fan: { inUseW: 12, whenEmptyW: 11, extraW: 0 } }],
+    airingByHand: { flowInUse: 50, flowWhenEmpty: 0 }
+  })
+  expect(slowInertia).toMatchObject({ sequential: { type: 3 }, annual: { type: 0, capacityPerArea: 300 }, sequentialExchangeAreaRatio: 2, annualExchangeAreaRatio: 1 })
+  expect(new Set(codes(approximated))).toEqual(new Set(['OFFICE_CODES', 'DUCT_AREA_DEFAULT', 'WINTER_AIR_TREATMENT', 'HEATING_REPRESENTED', 'SHUTTER_SOLAR_FACTORS']))
+})
+
+it('has the DH and the Bbio of the envelope import, without or with cooling', async () => {
+  const { declaration, envelope } = importRseeOffice(file), climate = teachingClimate(siteOf(declaration))
+  const { bbio, dh } = await simulate(compileBioclimatic(declaration, climate), { indicators: ['bbio', 'dh'] })
+  expect(dh).toMatchObject({ status: 'computed', unit: '°C·h' })
+  expect(dh.value).toBeGreaterThanOrEqual(0)
+  expect(bbio.value).toBe((await simulate(compileBioclimatic(envelope.declaration, climate))).bbio.value)
+  const cooled = read(['<Is_Climatise>0<', '<Is_Climatise>1<'])
+  expect(codes(cooled.approximated)).toContain('COOLING_SWITCHED_OFF')
+  expect((await simulate(compileBioclimatic(cooled.declaration, climate), { indicators: ['dh'] })).dh.value).toBe(dh.value)
+}, 90000)
+
+it('goes on where the altitude makes the air of the rooms drier than dry (AMB-368)', async () => {
+  const { declaration } = importRseeOffice(file)
+  Object.assign(declaration.building.location, { climateZone: 'H1a', department: '60', postalCode: '60000', altitude: 1000 })
+  // 48 hours of March whose air holds no moisture at sea level, before anybody comes to the office.
+  const { csv, id, source } = summerOf('H1a')
+  const dry = csv.split('\n').map((row, line) => line < 1500 || line > 1548 ? row : row.split(',').with(2, '0').join(',')).join('\n')
+  const climate = await loadClimate({ location: siteOf(declaration), thD: { csv: dry, id, source } })
+  const { dh, hours } = await simulate(compileBioclimatic(declaration, climate), { indicators: ['dh'], hours: 'all' })
+  expect(dh.status).toBe('computed')
+  const lowest = hours.comfort.reduce((least, { end }) => Math.min(least, end.humidityKgPerKg), 1)
+  expect(lowest).toBeLessThan(0)
+  expect(lowest).toBeGreaterThan(-0.00225)
+}, 90000)
+
+describe('what stands in the way', () => {
+  it.each([
+    ['another air handling unit', 'OFFICE_VENTILATION_SYSTEM', ['<Type_Ventilation_Mecanique>1<', '<Type_Ventilation_Mecanique>3<']],
+    ['a humidifier in the fresh air', 'OFFICE_VENTILATION_SYSTEM', ['<Type_Humidification_Ete>2<', '<Type_Humidification_Ete>1<']],
+    ['a system that is not there', 'OFFICE_VENTILATION_SYSTEM', ['<Id_Systeme_Mecanique>2<', '<Id_Systeme_Mecanique>9<']],
+    ['a control beside the factor of another', 'OFFICE_VENTILATION_VALUES', ['<Cndbnr_Value>0.8<', '<Cndbnr_Value>0.6<']],
+    ['extra ventilation without its settings', 'OFFICE_VENTILATION_VALUES', ['>21 8 23 20 2 12<', '>21 8<']],
+    ['an exchanger without efficiency', 'OFFICE_VENTILATION_VALUES', ['<Epsilon>0.8<', '<Epsilon>0<']],
+    ['lamps with an unknown control', 'OFFICE_LAMP_VALUES', ['<Gest_Ecl>1<', '<Gest_Ecl>7<']]
+  ])('is %s', (_, code, pair) => {
+    const { declaration, blockers } = read(pair)
+    expect(declaration).toBeUndefined()
+    expect(codes(blockers)).toEqual([code])
+  })
+  it('is another use: this function reads offices, and the others homes', () => {
+    expect(() => importRseeOffice(syntheticRsee({}))).toThrow(/importRseeSummer/)
+    expect(() => importRseeSummer(file)).toThrow(/importRseeOffice/)
+  })
+})
+
+it('leaves what importRsee gives as it was: the Bbio alone', () => {
+  const { declaration } = importRsee(file)
+  expect(declaration).not.toHaveProperty('officeEquipment')
+  expect(JSON.stringify(declaration)).not.toContain('lamps')
+})
+it('has the highest value allowed when the file has the date and the category', () => {
+  expect(importRseeOffice(file).declaration.dhFiling).toBeUndefined()
+  const dated = read(['</Simu>', '<Date_depot_PC>2025-02-01</Date_depot_PC></Simu>'], ['<SU>100<', '<Categorie_CE>1</Categorie_CE><SU>100<'])
+  expect(dated.declaration.dhFiling).toEqual({ permitDepositDate: '2025-02-01', category: 1 })
+})
+describe('windows that open automatically (AMB-394)', () => {
+  const automatic = settings => ['<Has_Gestion_Auto_Ouverture>0<', '<Param_OuvBaie_Ete>' + settings + '</Param_OuvBaie_Ete><Has_Gestion_Auto_Ouverture>1<']
+  it('follow the default settings of the text when those of the file are zero', () => {
+    const { declaration, mapped } = read(automatic('0 0 0 0 0 0')), { automaticWindows } = declaration.officeEquipment
+    expect(codes(mapped)).toContain('AUTOMATIC_WINDOWS')
+    expect(automaticWindows).toHaveLength(1)
+    expect(declaration.building.envelope.windows.find(({ id }) => id === automaticWindows[0]).aouvMaxFraction).toBeGreaterThan(0)
+    expect(importRseeOffice(file).declaration.officeEquipment).not.toHaveProperty('automaticWindows')
+  })
+  it('are refused with settings of their own', () => {
+    const { declaration, blockers } = read(automatic('24 23 22 21 10 2'))
+    expect([declaration, codes(blockers)]).toEqual([undefined, ['OFFICE_WINDOW_SETTINGS']])
+  })
+})
+describe('the rule closest to official results', () => {
+  const { declaration } = importRseeOffice(file), climate = teachingClimate(siteOf(declaration))
+  const run = async changes => (await simulate(compileBioclimatic({ ...declaration, officeEquipment: { ...declaration.officeEquipment, ...changes } }, climate), { indicators: ['dh'] })).dh
+  it('is the sun on walls and roofs alone', async () => {
+    const [published, closest, named] = [await run({}), await run({ comfortProfile: 'closest' }), await run({ comfortProfile: 'hypotheses:opaque-sun' })].map(({ detail }) => detail)
+    expect(published.calculationBasis).toEqual({ kind: 'PUBLISHED_METHOD', profile: 'published' })
+    expect([closest.calculationBasis.profile, closest.calculationBasis.rules.map(({ id }) => id)]).toEqual(['closest', ['OPAQUE_WINTER_FACTOR']])
+    expect(closest.degreeHours).toBeLessThan(published.degreeHours)
+    expect(named.degreeHours).toBe(closest.degreeHours)
+  }, 60_000)
+  it('goes with windows that open by themselves, which leave less heat than people do', async () => {
+    const open = declaration.building.envelope.windows.filter(bay => bay.aouvMaxFraction > 0).map(({ id }) => id)
+    const [byHand, automatic] = [await run({}), await run({ automaticWindows: open })].map(({ detail }) => detail.degreeHours)
+    expect(automatic).toBeLessThan(byHand)
+    expect((await run({ automaticWindows: [] })).detail.degreeHours).toBe(byHand)
+  }, 60_000)
+  it('takes no rule that was found in homes, and no window that stays shut', () => {
+    const compile = changes => () => compileBioclimatic({ ...declaration, officeEquipment: { ...declaration.officeEquipment, ...changes } }, climate)
+    expect(compile({ comfortProfile: 'hypotheses:opaque-sun+windows' })).toThrow(/comfortProfile|homes/)
+    expect(compile({ comfortProfile: 'fans' })).toThrow(/comfortProfile|homes/)
+    expect(compile({ automaticWindows: ['no-window'] })).toThrow(/windows that open/)
+  })
+})

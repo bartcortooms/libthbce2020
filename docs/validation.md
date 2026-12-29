@@ -286,6 +286,25 @@ The first offices were calculated on 29 December 2026: five files of four projec
 - **In `rset-g` less heat from the sun seems to enter.** With about a third less, heating follows the file month by month. No class of inertia does that. The excess could lie in the windows under deep overhangs: without their sun, heating is within 1 %. But their daylight has to stay, and the text shades sun and light by the same factors (§3.2.3, Eqs. 23 to 25). Those windows are all in rooms where people only pass through. The text uses that field for another calculation only.
 - **No rule was added.** The text is clear in both places, and no single reading fits the two studies with too much light. The difference in the sun stands in one study. Both remain known differences, and more offices are needed to find out.
 
+### Offices, DH predicted first
+
+The DH of the same five files was calculated and predicted on 29 December 2026, with a range for each, before a result was read. The ranges were wide, because no DH of an office had been compared before. The closest calculation has one rule here, the winter solar factor on walls and roofs. The table has ours against the file.
+
+| Study | DH, as published | DH, closest | Prediction, made for the published calculation |
+| --- | ---: | ---: | --- |
+| `rset-n` | +8 % | 0 % | Met |
+| `rset-aa` | −1 % | −9 % | Met |
+| `rset-an` | +45 % | +13 % | Met, only because the range was wide |
+| `rset-g`, two files | almost none, as in the files | almost none | Missed: a hundred times too high at first |
+
+- **`rset-g` was our mistake.** All its windows open automatically, and we calculated them as opened by hand. The text has default settings for such a control, which also opens windows at night and in empty offices (§5.13.3.1.3, [AMB-394](interpretations/offices.md#dh-of-offices)). With them almost no DH is left. The cause was found after reading the result, but it needs no rule of ours. It does not explain the Bbio of this study, where the text counts every window as opened by hand.
+- **The winter solar factor rests on two of the four studies.** `rset-an` and `rset-n` come much closer with it. `rset-aa` moves away, and `rset-g` says nothing. We take it because the equation is the same for every use, and homes support it well. The other rules for homes are refused for offices.
+- **`rset-an` remains 13 % too high, without a cause.** The heat of its lamps on desks and that of its fans would explain the difference together. The text counts both (pp. 481 and 482, Eqs. 474 and 519), and no other study here can test them. No rule was added.
+- **The adaptive comfort period agrees to the hour** in all four studies, and so does the highest DH allowed.
+- **The horizon says nothing here.** Without its shade on walls and roofs, the Bbio of `rset-aa` and `rset-g` changes by at most 0.01 % and the DH of `rset-aa` by about 1 %. The other two studies do not change.
+
+The Cep of offices is not calculated.
+
 ## Imported study files
 
 [Importing a study](rsee/compare.md#comparing-with-the-results-in-a-file) lets you compare this library with the results stored in a study file, using conventional weather held locally. For ordinary houses without automatic shutters the two are close. Houses with automatic shutters differ more: their files hold no controller settings, so the shutters are imported as manual ones unless the settings are supplied. The import report says for each file whether every input of the Th-B calculation was read, and otherwise what is computed differently and in which direction.

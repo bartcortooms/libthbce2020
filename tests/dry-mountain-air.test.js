@@ -86,14 +86,14 @@ describe('a value that a caller gives', () => {
 
 describe('a house on which the library stops', () => {
   it.each([
-    ['a tank with an element of 100 W, during the year', '55 °C', ({ components }) => { components.find(({ kind }) => kind === 'DIRECT_JOULE_TANK_HOT_WATER').system.generator.nominalPower = 100 }],
-    ['a storage of two weeks that holds less than that of a day, before it', 'inertia', ({ house: { dh } }) => { dh.inertia = { ...dh.inertia, sequential: { type: 0, capacityPerArea: 50 } } }]
-  ])('is a refusal of the fast calculation with a code, not an error: %s', async (_, words, change) => {
+    ['a tank with an element of 100 W, during the year', 'STOPPED', '55 °C', ({ components }) => { components.find(({ kind }) => kind === 'DIRECT_JOULE_TANK_HOT_WATER').system.generator.nominalPower = 100 }],
+    ['a storage of two weeks that holds less than that of a day, before it', 'LIBRARY', 'inertia', ({ house: { dh } }) => { dh.inertia = { ...dh.inertia, sequential: { type: 0, capacityPerArea: 50 } } }]
+  ])('is a refusal of the fast calculation with a code, not an error: %s', async (_, code, words, change) => {
     const full = globalThis.structuredClone(declaration(compile(exampleHouse('electric'), teachingClimate(siteOf(exampleHouse('electric'))))))
     change(full.installation)
     const study = closestToOfficialResults(compileDeclaration(full, teachingClimate(siteOf(full)))), fast = await loadFast()
     for (const key of ['dh', 'cep']) {
-      expect(fast[key](study)).toMatchObject({ refused: 'STOPPED', reason: expect.stringContaining(words) })
+      expect(fast[key](study)).toMatchObject({ refused: code, reason: expect.stringContaining(words) })
       expect((await simulate(study, { indicators: [key] }))[key].value).toBeUndefined()
     }
     // The same calculator goes on with the next house.

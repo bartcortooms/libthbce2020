@@ -309,8 +309,8 @@ function areaOfClass(sequential: number, area: number, daily: Daily) {
 /** AMB-336: an area of zero has no effect in the classes 1 and 2, which have the capacity of the daily inertia (Tableau 54 and Eq. 331). */
 const sequentialAreaFits = (sequential: number, area: number | undefined): area is number => area !== undefined && (area > 0 || sequential === 1 || sequential === 2)
 
-/** Annexe III §5.21.3.3: the file uses the selectors of Tableaux 53 and 54 and of the annual inertia. */
-function inertiaOf({ records, mapped, approximated, blockers, shab }: Reading, declared: DeclaredInertia) {
+/** @internal Annexe III §5.21.3.3: the file uses the selectors of Tableaux 53 and 54 and of the annual inertia. */
+export function inertiaOf({ records, mapped, approximated, blockers, shab }: Omit<Reading, 'homes' | 'flats'>, declared: DeclaredInertia) {
   const node = records.child(records.group, 'Inertie'), daily = dailyOf(declared)
   const sequential = records.number(node, 'Type_Inertie_Sequentielle'), annual = records.number(node, 'Type_Inertie_Annuelle')
   const sequentialArea = records.amount(node, 'Ams_surf'), annualArea = records.amount(node, 'Ama_surf')

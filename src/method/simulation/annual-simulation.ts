@@ -165,6 +165,13 @@ export class AnnualSimulation {
       () => new BbioRun(this.config).run()
     );
   }
+
+  /** The first hour alone, with all that is checked before it, and the reports that need no hour: it throws what `run` would. */
+  start(): void {
+    const run = new BbioRun(this.config);
+    run.advance(0);
+    run.envelopeReports();
+  }
 }
 
 type AirRenewal = Parameters<BbioAnnualTotals['recordAnnualVentilation']>[0];
@@ -274,15 +281,17 @@ class BbioRun {
   }
 
   run(): SimulationResults {
-    for (let hour = 0; hour <= this.config.endHour; hour++) {
-      try {
-        this.computeHour(hour);
-      } catch (error) {
-        if (error instanceof SimulationError) throw error;
-        throw new SimulationError(error instanceof Error ? error.message : String(error), hour, error);
-      }
-    }
+    for (let hour = 0; hour <= this.config.endHour; hour++) this.advance(hour);
     return this.compileResults();
+  }
+
+  advance(hour: number): void {
+    try {
+      this.computeHour(hour);
+    } catch (error) {
+      if (error instanceof SimulationError) throw error;
+      throw new SimulationError(error instanceof Error ? error.message : String(error), hour, error);
+    }
   }
 
   /** The group's envelope transmission inputs, assembled once per run (see groupEnvelopeComponents). */
@@ -879,6 +888,15 @@ class BbioRun {
     })), this.zoneRecapReferenceSurfaces());
   }
 
+  /** What does not depend on the hours. */
+  envelopeReports() {
+    return {
+      envelopePermeability: this.moduleIntegrator.getEnvelopePermeability(),
+      linearBridgeLengthRecaps: this.compileLinearBridgeLengthRecaps(),
+      envelopeSurfaceRecaps: this.compileEnvelopeSurfaceRecaps(),
+    };
+  }
+
   /**
    * Compile final results
    */
@@ -900,9 +918,7 @@ class BbioRun {
       ...(this.ordinaryBbioMoisture === undefined ? {} : { ordinaryBbioMoisture: this.ordinaryBbioMoisture.result() }),
       annualVentilation: this.totals.compileAnnualVentilation(),
       winterEnvelopeLosses: this.winterEnvelopeLosses.report(),
-      envelopePermeability: this.moduleIntegrator.getEnvelopePermeability(),
-      linearBridgeLengthRecaps: this.compileLinearBridgeLengthRecaps(),
-      envelopeSurfaceRecaps: this.compileEnvelopeSurfaceRecaps(),
+      ...this.envelopeReports(),
       indicativeAirflow: this.indicativeAirflow.report(),
       bbioNeeds,
       bbioNeedsReport: reportBbioNeeds(bbioNeeds, this.config.building,

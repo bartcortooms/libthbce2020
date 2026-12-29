@@ -337,6 +337,19 @@ function requireNetwork({ consumedCarriers, networkHeat }: ResidentialCarrierCep
   requireInput(Number.isFinite(share) && share >= 0 && share <= 1, ['networkHeat.renewableShare'], 'Give the renewable part of the heat of the network, from 0 to 1.');
 }
 
+/** Wh for 1 kWh/m² of the building. A Cep needs the living area of the whole building, with its source. */
+export function cepDenominator(surface: RegulatoryReferenceSurface): number {
+  requireInput(Number.isFinite(surface?.value) && surface.value > 0 && surface.basis === 'SHAB' &&
+    surface.scope?.kind === 'whole-building' && typeof surface.provenance?.source === 'string' &&
+    surface.provenance.source.trim().length > 0 && typeof surface.provenance.sourceField === 'string' &&
+    surface.provenance.sourceField.trim().length > 0, ['building.regulatoryReferenceSurface'],
+  'Cep requires positive authored whole-building SHAB with source and field provenance.');
+  const denominator = 1000 * surface.value;
+  requireInput(Number.isFinite(denominator) && denominator > 0, ['building.regulatoryReferenceSurface'],
+    'SHAB must give a finite, positive Wh-to-kWh/m² denominator.');
+  return denominator;
+}
+
 /** ✅ §5.2.2 Table11; §13.2.3.5; §13.3.3. One conversion whatever the installed combination. */
 export function convertResidentialCarrierCep(input: ResidentialCarrierCepInput): CarrierCepConversion {
   // Read only own data fields from carrier ledgers. Reference surface
@@ -371,14 +384,7 @@ export function convertResidentialCarrierCep(input: ResidentialCarrierCepInput):
   requireInput(production?.kind === 'NONE' || production?.kind === 'PHOTOVOLTAIC',
     ['installedUses.localElectricityProduction'], 'Declare absent local production or the executed building photovoltaic balance.');
   const surface = input.referenceSurface;
-  requireInput(Number.isFinite(surface?.value) && surface.value > 0 && surface.basis === 'SHAB' &&
-    surface.scope?.kind === 'whole-building' && typeof surface.provenance?.source === 'string' &&
-    surface.provenance.source.trim().length > 0 && typeof surface.provenance.sourceField === 'string' &&
-    surface.provenance.sourceField.trim().length > 0, ['building.regulatoryReferenceSurface'],
-  'Cep requires positive authored whole-building SHAB with source and field provenance.');
-  const denominator = 1000 * surface.value;
-  requireInput(Number.isFinite(denominator) && denominator > 0, ['building.regulatoryReferenceSurface'],
-    'SHAB must give a finite, positive Wh-to-kWh/m² denominator.');
+  const denominator = cepDenominator(surface);
   const electric = input.annualElectricity;
   requireInput(electric?.carrier === 'ELECTRICITY', ['physical.annual.electricity.carrier'],
     'The electric annual ledger must name ELECTRICITY.');
