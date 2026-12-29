@@ -1,7 +1,7 @@
 // « Ce qui a été lu dans l'étude »: the step between a file and its figures. It says which figures of our own can be
 // calculated, asks for what the file does not hold, and lists what is supposed or made otherwise. The same sheet opens
 // again from the page of the study.
-import { flatsOf } from './home-words.ts'
+import { indoorsOf } from './home-words.ts'
 import { useState } from 'preact/hooks'
 import { h, part } from './live.ts'
 import { fold } from './controls.ts'
@@ -136,10 +136,7 @@ const Step = ({ study }: { study: OpenedStudy }) => {
     { shutters, pending, warmth, venetian, wind, windWaits, permit } = questionsOf(study),
     open = isOpen(study),
     asks = shutters > 0 || permit,
-    indoors =
-      flatsOf(study.last.declaration) === undefined
-        ? L('dans la maison', 'in the house')
-        : L('dans le logement', 'in the flat'),
+    indoors = indoorsOf(study.last.declaration),
     here = study.text !== undefined,
     value = (key: Field) => typed[key] ?? startOf(study, key),
     changed = (Object.keys(typed) as Field[]).some(key => typed[key] !== startOf(study, key))

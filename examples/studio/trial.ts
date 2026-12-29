@@ -1,8 +1,9 @@
 // The last change: what it did to the figure on screen, why, in which steps, and where it is kept. It counts already, so
 // nothing is asked.
+import { buildingWords, holdsOffice, onlyBbio } from './offices.ts'
 import { el } from './dom.ts'
 import { h } from './live.ts'
-import { L, fixed, rich } from './i18n.ts'
+import { L, fixed, rich, upper } from './i18n.ts'
 import { canVary, forFigure, go, stale, state, yearBefore } from './store.ts'
 import { canStandAlone, correct, houseItself, setApart } from './variant-acts.ts'
 import { changesBetween } from './changes.ts'
@@ -136,10 +137,12 @@ const coming = (known: boolean) =>
 const without = () =>
   h(
     'p.cause',
-    L(
-      'L’une des deux maisons n’a pas ce chiffre : sans équipements, seul le Bbio se calcule.',
-      'One of the two houses does not have this figure: without equipment only Bbio is calculated.'
-    )
+    holdsOffice(state.inputs)
+      ? onlyBbio()
+      : L(
+          'L’une des deux maisons n’a pas ce chiffre : sans équipements, seul le Bbio se calcule.',
+          'One of the two houses does not have this figure: without equipment only Bbio is calculated.'
+        )
   )
 /** Why, from the change to the figure: a sentence that begins with the change, then what moved, in that order. */
 const because = (way: Way | undefined, cause: Cause) =>
@@ -199,8 +202,8 @@ function where() {
           'The example has not changed: this is a variant, already kept.'
         )
       : L(
-          'La maison n’a pas changé : ceci est une variante, déjà gardée. ',
-          'The house has not changed: this is a variant, already kept. '
+          `${upper(buildingWords(house).the)} n’a pas changé : ceci est une variante, déjà gardée. `,
+          `${upper(buildingWords(house).the)} has not changed: this is a variant, already kept. `
         ),
     mine
   )

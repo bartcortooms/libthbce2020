@@ -1,5 +1,5 @@
 // Bbio of a study over the year or a part of it, on a building that is drawn from the surfaces of its file.
-import { wholeOf } from './home-words.ts'
+import { isOffice, wholeOf } from './home-words.ts'
 import { h } from './dom.ts'
 import { L, upper } from './i18n.ts'
 import { monthsIn, partOf } from './budget.ts'
@@ -38,7 +38,7 @@ function assumedIn({ shape, roofIsAssumed }: Drawing, run: NeedRun) {
       : '') +
     (shape.zones > 1
       ? L(' La place de ses deux zones aussi.', ' So is the place of its two zones.')
-      : !shape.flats && shape.homes > 1
+      : !shape.block && shape.homes > 1
         ? L(` Ses ${shape.homes} logements sont dessinés en rangée.`, ` Its ${shape.homes} homes are drawn in a row.`)
         : '')
   )
@@ -47,21 +47,22 @@ function assumedIn({ shape, roofIsAssumed }: Drawing, run: NeedRun) {
 const hourOf = (part: Part) =>
   (isRange(part) ? [monthOfDay(part.first)] : part).every(month => monthsIn('winter').includes(month)) ? 'dusk' : 'day'
 /** The height that the drawing can take. On a computer its names stand over it, and what makes up for the heat under it. */
-function roomOf(W: number, whole: boolean, homes: number) {
+function roomOf(W: number, whole: boolean, told: boolean) {
   if (phone()) return 330
   const room = Math.round(roomFor(290, within(340, ofWidth(W, 0.54), 880))) - (whole ? 78 : 30)
   if (!whole || innerHeight >= 950) return room
   // The year still ends on the first screen of a laptop, under words that take more rows in a small column, and under
-  // those that say that a figure is of several homes.
+  // those that say that a figure is of several homes, or of offices.
   const rows = W < 700 && innerHeight < 800 ? 58 : 0,
     // From this height the headline is larger, and in English it takes a second line.
     headline = W < 900 && innerHeight >= 790 ? 36 : 0
-  return Math.max(200, room - rows - headline - (homes > 1 ? 44 : 0))
+  return Math.max(200, room - rows - headline - (told ? 44 : 0))
 }
-const homesIn = ({ house }: NeedRun) => shapeOfStudy(house)?.homes ?? 1
+/** Whether words on the building stand under the title of the study: see `homesTogether`. */
+const isTold = ({ house }: NeedRun) => isOffice(house) || (shapeOfStudy(house)?.homes ?? 1) > 1
 function drawingOf(run: NeedRun, narrow: boolean, W: number): Drawing {
   const { period } = state,
-    H = roomOf(W, period === 'year', homesIn(run)),
+    H = roomOf(W, period === 'year', isTold(run)),
     key = [JSON.stringify(period), narrow, W, H, L('fr', 'en'), look()].join()
   if (kept?.key !== key || kept.house !== run.house)
     kept = {

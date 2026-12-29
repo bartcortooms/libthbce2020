@@ -1,5 +1,6 @@
 // Beside the picture: the settings of the house, one of them with its choices, and the change on trial. On a phone they
 // open as a sheet from the bottom bar, under the picture.
+import { comparedWith, holdsOffice } from './offices.ts'
 import { wholeOf } from './home-words.ts'
 import { isExample } from './example-house.ts'
 import { el } from './dom.ts'
@@ -93,12 +94,19 @@ function house(root: HTMLElement) {
           ),
           inputs.climate === 'csv'
             ? ''
-            : L(
-                'Vous pouvez placer celle-ci sous un climat plus chaud, ou lire son bilan dans les images.',
-                'You can put this one under a warmer climate, or read its balance in the pictures.'
-              )
+            : holdsOffice(inputs)
+              ? L(
+                  'Vous pouvez placer ce bâtiment sous un climat plus chaud, ou lire son bilan dans les images.',
+                  'You can put this building under a warmer climate, or read its balance in the pictures.'
+                )
+              : L(
+                  'Vous pouvez placer celle-ci sous un climat plus chaud, ou lire son bilan dans les images.',
+                  'You can put this one under a warmer climate, or read its balance in the pictures.'
+                )
         )
       : null,
+    // A study says it beside its figures.
+    custom && holdsOffice(inputs) ? h('p', comparedWith()) : null,
     weatherNote(inputs),
     custom ? toDeclaration('second', L('Voir et modifier la déclaration', 'See and edit the declaration')) : null,
     list

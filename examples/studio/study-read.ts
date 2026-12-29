@@ -11,6 +11,7 @@ import {
 } from '../../dist/index.js'
 import { assumedVenetianLimits } from '../../dist/rsee-venetian.js'
 import { assumedShutterLimits } from '../../dist/method/core/solar/assumed-shutter-limits.js'
+import { isOffice } from './home-words.ts'
 import { rules } from './rules.ts'
 import { prepare } from './compile.ts'
 import { divisionOf, hasParts, isCrossed } from './parts.ts'
@@ -289,6 +290,16 @@ function zonesOf(text: string, position: number, options: RseeEnergyOptions) {
     common = commonOf(text, position, options, alone.zones)
   return partsOf(text, position, common?.own ?? alone, common)
 }
+/** The library calculates the Bbio of offices alone, and its other imports refuse them. */
+const officesOnlyBbio: EquipmentNote = { code: 'OFFICES', message: 'Of offices only the Bbio is calculated.' }
+const withoutFigures: StudyEquipment = {
+  declaration: undefined,
+  blocked: { dh: [officesOnlyBbio], cep: [officesOnlyBbio] },
+  mapped: [],
+  approximated: [],
+  machines: [],
+  dated: true
+}
 function wholeOf(text: string, position: number, options: RseeEnergyOptions) {
   const alone = importRseeEnergy(text, options),
     common = commonOf(text, position, options, [alone]),
@@ -318,7 +329,11 @@ export function readHouse(
     parts = groups?.parts ?? (hasParts(last.declaration) ? zones : undefined),
     shared = groups?.together,
     pieces = parts ?? zones,
-    equipment = pieces ? together(pieces) : wholeOf(text, position, options),
+    equipment = isOffice(last.declaration)
+      ? withoutFigures
+      : pieces
+        ? together(pieces)
+        : wholeOf(text, position, options),
     study = {
       ...{
         text,

@@ -1,5 +1,7 @@
 // Why a figure moved, in two or three sentences written from the two years. The lesson of the setting comes first, when
 // these years show it. Otherwise the sentences give what was measured on the way of the change, and no other cause.
+import { buildingWords } from './offices.ts'
+import { saidOf } from './home-words.ts'
 import { describedBy } from './own.ts'
 import { L, lower, n, signed } from './i18n.ts'
 import { annual, sourceOf } from './energy.ts'
@@ -19,9 +21,14 @@ const instead = (b: number, a: number, unit: string, d = 0) =>
 /** Worth a sentence: more than four thousandths of the quantity. */
 const moved = (a: number, b: number) => Math.abs(b - a) > 0.004 * Math.max(Math.abs(a), Math.abs(b), 1)
 const sunny: Setting[] = ['bay', 'width', 'turn', 'shutters', 'size', 'example']
-const elsewhere = (key: Setting) =>
+const elsewhere = (key: Setting, home = saidOf('homes')) =>
   key === 'zone' || key === 'future'
-    ? [L('C’est la même maison sous une autre météo.', 'It is the same house under other weather.')]
+    ? [
+        L(
+          `C’est ${home.e ? 'la même maison' : 'le même bâtiment'} sous une autre météo.`,
+          `It is the same ${home.e ? 'house' : 'building'} under other weather.`
+        )
+      ]
     : []
 
 /** What the need for heat and for cold became. */
@@ -56,7 +63,7 @@ function needWords(a: NeedRun, b: NeedRun) {
 /** The same in the middle of a sentence. */
 export const needsOf = (a: NeedRun, b: NeedRun) => lower(needWords(a, b))
 function ofNeed(key: Setting, a: NeedRun, b: NeedRun) {
-  const out = elsewhere(key),
+  const out = elsewhere(key, buildingWords(b.inputs)),
     skins: Partial<Record<Setting, [Path, string]>> = {
       wall: ['walls', L('les murs laissent partir', 'the walls let out')],
       roof: ['roof', L('le toit laisse partir', 'the roof lets out')],
