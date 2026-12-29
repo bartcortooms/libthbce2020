@@ -8,6 +8,7 @@
  * its dehumidification.
  */
 import { type KelvinDifference, kelvinDifference } from '../../utils/units.js';
+import { COOLED_FLOOR_CONVECTIVE_SHARE } from '../generation/ground-cooling.js';
 import { assessNonDuctedAirServedAreaEntries, type DhEmitterCeilingBand } from './dh-heating-emission.js';
 
 /**
@@ -56,9 +57,19 @@ export interface ThCSingleAirCoolingEmitterInput {
   readonly servedAreasM2: readonly number[];
 }
 
+/** A floor that cools the whole group with cold water, the same that heats it. It takes no moisture out of the air (AMB-351). */
+export interface ThCCooledFloorEmitterInput {
+  readonly kind: 'COOLED_FLOOR';
+  readonly ceilingBand: DhEmitterCeilingBand;
+  readonly temporalControl: ThCCoolingTemporalControl;
+  /** `Per_dos`, 0 to below 1: the part lost behind the floor (Eq. 795), the same as in heating. */
+  readonly backLossFraction: number;
+}
+export type ThCCoolingEmitterInput = ThCSingleAirCoolingEmitterInput | ThCCooledFloorEmitterInput;
+
 /** The resolved equivalent cooling emitter (Eq798 with Rat_eff_fr = 1). */
 export interface ThCCoolingEmitter {
-  /** ✅ Tableau 86 « Soufflage d'air froid (ventilo-convecteurs...) | 0.95 ». */
+  /** ✅ Tableau 86 « Soufflage d'air froid (ventilo-convecteurs...) | 0.95 », and 0.20 for a cooled floor. */
   readonly convectiveFraction: number;
   /** ✅ §8.1.3.1.7 « La valeur conventionnellement retenue est de 0.5 ». */
   readonly sensorAirFraction: number;
@@ -68,6 +79,8 @@ export interface ThCCoolingEmitter {
   readonly temporalVariation: KelvinDifference;
   /** ✅ Eqs796–797: one emitter, Rat_fr = Rat_s_fr × Rat_t_fr = 1, Rat_eff_fr = 1/1. */
   readonly effectiveShare: 1;
+  /** Eq. 795. Only a floor has a loss behind it. */
+  readonly backLossFraction: number;
 }
 
 /**
@@ -128,6 +141,26 @@ const refuse = (path: string, kind: ThCCoolingEmitterDeclarationError['kind'], m
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   value !== null && typeof value === 'object' && !Array.isArray(value);
 
+function strayTemporalKeys(control: unknown): ThCCoolingEmitterDeclarationError[] {
+  if (!isRecord(control) || typeof control.status !== 'string' || !Object.hasOwn(THC_COOLING_TEMPORAL_CONTROL_KEYS, control.status)) return [];
+  const allowed = THC_COOLING_TEMPORAL_CONTROL_KEYS[control.status as ThCCoolingTemporalControl['status']];
+  return Object.keys(control).filter(key => !allowed.includes(key)).map(key => refuse(`.temporalControl.${key}`,
+    'INVALID_DECLARATION', `undeclared key for temporal status ${String(control.status)}; no operand of another status is ignored.`));
+}
+
+const COOLED_FLOOR_KEYS: readonly string[] = ['kind', 'ceilingBand', 'temporalControl', 'backLossFraction'] satisfies (keyof ThCCooledFloorEmitterInput)[];
+/** What is wrong with a cooled floor. Its class (A), its share to the air and that of its thermostat follow from what it is. */
+export function assessCooledFloorEmitter(value: Record<string, unknown>): readonly ThCCoolingEmitterDeclarationError[] {
+  const stray = [...Object.keys(value).filter(key => !COOLED_FLOOR_KEYS.includes(key)).map(key => refuse(`.${key}`, 'INVALID_DECLARATION', 'A cooled floor has no such field.')),
+    ...strayTemporalKeys(value.temporalControl)];
+  if (stray.length > 0) return stray;
+  if (typeof value.ceilingBand !== 'string' || !Object.hasOwn(CEILING_COLUMNS, value.ceilingBand)) return [refuse('.ceilingBand', 'INVALID_DECLARATION', 'Give the height of the ceiling (Tableau 84).')];
+  const loss = value.backLossFraction;
+  if (typeof loss !== 'number' || !(loss >= 0 && loss < 1)) return [refuse('.backLossFraction', 'INVALID_DECLARATION', 'Give the part lost behind the floor (Per_dos), from 0 to below 1.')];
+  const temporal = temporalIssue(value.temporalControl);
+  return temporal === undefined ? [] : [temporal];
+}
+
 /**
  * Every refusal of the first failing stage, each at its own relative path: all stray keys at every
  * level; else the AMB-064 local-fan refusal; else the first scope or value refusal. Empty admits.
@@ -141,11 +174,7 @@ export function assessThCCoolingEmitter(value: unknown): readonly ThCCoolingEmit
   const stray = Object.keys(value).filter(key => !(THC_AIR_COOLING_EMITTER_KEYS as readonly string[]).includes(key))
     .map(key => refuse(`.${key}`, 'INVALID_DECLARATION', 'undeclared key; no emitter operand of another branch is ignored.'));
   const control = value.temporalControl;
-  if (isRecord(control) && typeof control.status === 'string' && Object.hasOwn(THC_COOLING_TEMPORAL_CONTROL_KEYS, control.status)) {
-    const allowed = THC_COOLING_TEMPORAL_CONTROL_KEYS[control.status as ThCCoolingTemporalControl['status']];
-    stray.push(...Object.keys(control).filter(key => !allowed.includes(key)).map(key => refuse(`.temporalControl.${key}`,
-      'INVALID_DECLARATION', `undeclared key for temporal status ${String(control.status)}; no operand of another status is ignored.`)));
-  }
+  stray.push(...strayTemporalKeys(control));
   if (stray.length > 0) return stray;
   // AMB-064 (R2): an emitter with local fans (Gest_VCV > 0) is refused, not simulated without its latent load.
   if (value.localFans !== 'NONE') {
@@ -217,15 +246,17 @@ function temporalIssue(control: unknown): ThCCoolingEmitterDeclarationError | un
  * one full-share emitter is that emitter (Rat_eff_fr = 1): Pem_eq_fr = 0.95, Psd_eq_fr = 0.5,
  * δθvs_eq_fr from Tableau 84 and δθvt_eq_fr from its §8.1.3.1.6 status. Throws the first refusal.
  */
-export function resolveThCCoolingEmitter(input: ThCSingleAirCoolingEmitterInput): ThCCoolingEmitter {
-  const refused = assessThCCoolingEmitter(input);
+export function resolveThCCoolingEmitter(input: ThCCoolingEmitterInput): ThCCoolingEmitter {
+  const floor = input?.kind === 'COOLED_FLOOR';
+  const refused = floor ? assessCooledFloorEmitter({ ...input }) : assessThCCoolingEmitter(input);
   if (refused.length > 0) throw refused[0];
   const control = input.temporalControl;
   const temporal = control.status === 'SOURCE_DEFAULT' ? THC_COOLING_DEFAULT_TEMPORAL_VARIATIONS[control.shutoff]
     : control.status === 'CERTIFIED' ? control.variationK
       : control.measuredVariationK + THC_COOLING_JUSTIFIED_INCREMENT_K;
-  return Object.freeze({ convectiveFraction: THC_BLOWN_COLD_AIR_CONVECTIVE_FRACTION,
+  // Tableau 84: a cooled floor is of class A. Tableau 86: it gives 0.20 of its cold to the air.
+  return Object.freeze({ convectiveFraction: floor ? COOLED_FLOOR_CONVECTIVE_SHARE : THC_BLOWN_COLD_AIR_CONVECTIVE_FRACTION,
     sensorAirFraction: THC_COOLING_SENSOR_AIR_FRACTION,
-    spatialVariation: kelvinDifference(THC_COOLING_SPATIAL_VARIATIONS[input.spatialClass][CEILING_COLUMNS[input.ceilingBand]]),
-    temporalVariation: kelvinDifference(temporal), effectiveShare: 1 as const });
+    spatialVariation: kelvinDifference(THC_COOLING_SPATIAL_VARIATIONS[floor ? 'A' : input.spatialClass][CEILING_COLUMNS[input.ceilingBand]]),
+    temporalVariation: kelvinDifference(temporal), effectiveShare: 1 as const, backLossFraction: floor ? input.backLossFraction : 0 });
 }
