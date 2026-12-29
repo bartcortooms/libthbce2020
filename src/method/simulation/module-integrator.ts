@@ -402,6 +402,9 @@ const takesAssumedShutterLimits = (bbio?: BbioComparisonProfile, comfort?: DhCom
 /** Our hypothesis BLIND_KEEPS_U_VALUE, for a Bbio or a DH. */
 const blindKeepsUValue = (bbio: BbioComparisonProfile | undefined, comfort: DhComparisonProfile | undefined): boolean =>
   usesBbioRule(bbio, 'BLIND_KEEPS_U_VALUE') || usesDhRule(comfort, 'BLIND_KEEPS_U_VALUE');
+/** Our hypothesis NO_HORIZON_ON_WALLS (AMB-365), in the profile of whichever figure is calculated. Thermal bridges and windows keep their horizon. */
+const leavesWallsWithoutHorizon = (bbio?: BbioComparisonProfile, comfort?: DhComparisonProfile, energy?: EnergyComparisonProfile): boolean =>
+  usesBbioRule(bbio, 'NO_HORIZON_ON_WALLS') || usesDhRule(comfort, 'NO_HORIZON_ON_WALLS') || usesEnergyRule(energy, 'NO_HORIZON_ON_WALLS');
 /** An automatic Venetian blind, the only kind that the two rules for blinds are about. */
 const isAutomaticVenetian = (window: Window): boolean => window.pmType === 'store_venitien' && window.gpmControl === 'auto';
 
@@ -498,6 +501,8 @@ export class ModuleIntegrator {
   private readonly blindAsInBbio: boolean;
   /** Our hypothesis for automatic shutters whose temperature limits are assumed. False in the published method. */
   private readonly assumedShutterLimits: boolean;
+  /** AMB-365: walls, roofs and floors get the sun as if no horizon stood before them. */
+  private readonly wallsWithoutHorizon: boolean;
   private readonly summerSlats = new Map<object, ReturnType<typeof prepareManualVenetianThDOptics>>();
   private readonly slatCoefficients = new Map<object, ReturnType<typeof prepareManualVenetianOptics>>();
   private readonly sunTrackingSlats = new Map<object, ReturnType<typeof prepareSunTrackingOptics>>();
@@ -621,6 +626,7 @@ export class ModuleIntegrator {
     }
     this.blindKeepsUValue = blindKeepsUValue(bbioProfile, comfortProfile);
     this.blindAsInBbio = usesDhRule(comfortProfile, 'BLIND_AS_IN_BBIO');
+    this.wallsWithoutHorizon = leavesWallsWithoutHorizon(bbioProfile, comfortProfile, energyProfile);
     this.assumedShutterLimits = takesAssumedShutterLimits(bbioProfile, comfortProfile, energyProfile);
     this.infiltrationGeometryByGroup = prepareInfiltrationGeometry(building, 'average', airHypothesis(bbioProfile, comfortProfile), roofHypothesis(bbioProfile, comfortProfile));
     const permeabilityOwners = new Set(building.zones.flatMap(zone => zone.groups.map(group => group.id)));
@@ -1095,7 +1101,7 @@ export class ModuleIntegrator {
     return { declared, context, declaredEffective, physicalSolar: authoredSolar as ExteriorOpaqueSolarProperties, uKBeta,
       inSun: prepareMaskedSurface({ surface: { azimuth: (this.orientationToAzimuth(declared.orientation) * Math.PI) / 180, tilt },
         inclination: degrees(tilt * 180 / Math.PI),
-        azimuthalMasks: usesDhRule(this.dhCalculationBasis.profile === 'published' ? undefined : this.dhCalculationBasis.profile, 'NO_HORIZON_ON_WALLS') ? [] : solar.azimuthalMasks, nearMasks: solar.nearMasks,
+        azimuthalMasks: this.wallsWithoutHorizon ? [] : solar.azimuthalMasks, nearMasks: solar.nearMasks,
         onHeadClearance: () => this.recordEq20Assumption(context) }, context) };
   }
 

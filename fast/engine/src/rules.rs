@@ -122,9 +122,9 @@ rules! {
     cooling_start: CoolingStart = "COOLING_START_THRESHOLD" { Published = "published", Closest = "closest" }
     house_height: HouseHeight = "HOUSE_HEIGHT_AS_ENTERED" { Published = "published", Closest = "closest" }
     buffer_windows: BufferWindows = "WINDOWS_TO_UNHEATED_SPACES" { Published = "published", Closest = "closest" }
+    wall_horizon: WallHorizon = "NO_HORIZON_ON_WALLS" { Published = "published", Closest = "closest" }
     // The same, for the summer comfort alone.
     opaque_winter: OpaqueWinter = "OPAQUE_WINTER_FACTOR" { Published = "published", Closest = "closest" }
-    wall_horizon: WallHorizon = "NO_HORIZON_ON_WALLS" { Published = "published", Closest = "closest" }
     shutter_day: ShutterDay = "SHUTTER_DAY_ENDS_AT_21_UTC" { Published = "published", Closest = "closest" }
     windows_setpoint: WindowsSetpoint = "WINDOWS_AT_SETPOINT" { Published = "published", Closest = "closest" }
     windows_night: WindowsNight = "WINDOWS_FOLLOW_NIGHT" { Published = "published", Closest = "closest" }

@@ -3,7 +3,7 @@ import * as lib from './library.js'
 import { Refused, refuse } from './refusal.js'
 import { supported } from './rules.js'
 
-const VERSION = 16
+const VERSION = 17
 const HOUSE = 1, COOLING = 26
 /** Heat from an inner surface to the rooms, and m² of inner surfaces for each m² of floor. */
 const SURFACE_WM2K = 9.1, INNER_SURFACES = 4.5
@@ -89,9 +89,9 @@ function facetOf(surface, kind, masks) {
   const unit = { area: surface.area, uKBeta: surface.uValue, irradiance: 1, solar, simulationTime: 0, context: where }
   const sun = raw(lib.calculateOpaqueSurfaceSolarGain(unit))
   const sky = raw(lib.calculateOpaqueSurfaceColdSkyGain({ area: surface.area, uKBeta, coldSkyFluxDensity: 25, exposure: solar, context: where }))
-  return { row: [sun, sky, annex(surface.orientation), kind === 'Floor' ? 180 : raw(surface.inclination), 0,
+  return { row: [sun, sky, annex(surface.orientation), kind === 'Floor' ? 180 : raw(surface.inclination), 0, 0,
     masks.add({ near: solar.nearMasks, azimuthal: solar.azimuthalMasks, where })],
-  summer: () => [0, raw(lib.calculateDhOpaqueSurfaceSolarGain(unit, true))] }
+  summer: () => [raw(lib.calculateDhOpaqueSurfaceSolarGain(unit, true))] }
 }
 
 function facetsOfBridge(bridge, masks) {
@@ -99,11 +99,11 @@ function facetsOfBridge(bridge, masks) {
   const { radiation, sfC, surfaces, bSolar, bSky } = lib.describeThermalBridgeRadiation(bridge)
   const sun = bridge.length * sfC * bSolar, sky = bridge.length * raw(bridge.psiValue) * bSky
   // A bridge of a drawn surface or through the soil has one factor for the whole year.
-  const summer = () => [1, 'planarSurface' in radiation || 'throughSoil' in radiation ? sun : bridge.length * radiation.sfE * bSolar]
+  const summer = () => ['planarSurface' in radiation || 'throughSoil' in radiation ? sun : bridge.length * radiation.sfE * bSolar]
   if (sun === 0 && sky === 0 && !radiation.sfE) return []
-  if (radiation.mode === 'SIMPLIFIED') return [{ row: [sun, 0, 0, 90, 1, 0], summer }]
+  if (radiation.mode === 'SIMPLIFIED') return [{ row: [sun, 0, 0, 90, 1, 1, 0], summer }]
   const { masks: own, annexAzimuth, inclination } = radiation
-  return surfaces.map(() => ({ row: [sun, sky, annexAzimuth, inclination, 0, own === 'NONE' ? 0
+  return surfaces.map(() => ({ row: [sun, sky, annexAzimuth, inclination, 0, 1, own === 'NONE' ? 0
     : masks.add({ azimuthal: own.azimuthalMasks, near: own.kind === 'NEAR_AND_AZIMUTHAL' && own.profile === 'VERTICAL' ? own.nearMasks : [], where })], summer }))
 }
 
@@ -227,7 +227,7 @@ export function roomsOf(building, opens) {
   }
   const { amqSurf, cmqSurf } = lib.resolveGroupDailyInertia(group), area = raw(group.area)
   // The hourly heat balance divides by these three. `Room::new` in the engine has the same limits.
-  refuse(opaque === 0 && facets.some(({ row: [sun, sky], summer }) => sun !== 0 || sky !== 0 || summer()[1] !== 0), 'SUN_WITHOUT_LOSS')
+  refuse(opaque === 0 && facets.some(({ row: [sun, sky], summer }) => sun !== 0 || sky !== 0 || summer()[0] !== 0), 'SUN_WITHOUT_LOSS')
   refuse(opaque >= SURFACE_WM2K * (amqSurf * area), 'LOSS')
   refuse(windows.reduce((sum, { row: [size] }) => sum + size, 0) >= INNER_SURFACES * area, 'GLASS')
   const { averageDwellingArea, numberOfDwellings } = zone.dwellingInfo

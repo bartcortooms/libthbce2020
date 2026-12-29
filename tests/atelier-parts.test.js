@@ -442,7 +442,8 @@ it('names a rule only where the building has what it applies to', () => {
   const heater = (location, ...others) => ({ components: [{ kind: 'THERMODYNAMIC_WATER_HEATER', system: { ...(location ? { location } : {}), ...(others.length ? { others } : {}) } }] })
   expect([{}, heater(), heater('HEATED_VOLUME'), heater('OUTDOORS'), heater('OUTDOORS', {})].map(parts => says('cep', /23 °C/, parts))).toEqual([false, true, true, false, true])
   const flat = Array(36).fill(0), hill = [...flat.slice(1), 15]
-  expect([undefined, flat, hill].map(horizon => says('dh', /horizon/i, { walls: [surface(horizon)] }))).toEqual([false, false, true])
+  for (const fig of ['bbio', 'dh']) expect([undefined, flat, hill].map(horizon => says(fig, /horizon/i, { walls: [surface(horizon)] })), fig).toEqual([false, false, true])
+  expect(says('cep', /horizon/i, { walls: [surface(hill)] })).toBe(false)
   expect([undefined, 'volet'].map(pmType => says('dh', /minuit|midnight/, { windows: [{ groupId: 'g', area: 2, inclination: 90, ...(pmType ? { pmType } : {}) }] }))).toEqual([false, true])
   // The two rules for blinds are about automatic Venetian ones alone.
   const covered = (pmType, gpmControl) => ({ windows: [{ groupId: 'g', area: 2, inclination: 90, pmType, gpmControl }] })

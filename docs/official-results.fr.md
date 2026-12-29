@@ -95,7 +95,7 @@ Comparaison du 29 décembre 2026, en écart avec les résultats inscrits dans le
 | | Calcul | À moins de 1 % | À moins de 2 % | À moins de 3 % | À moins de 5 % | Écart le plus grand |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
 | **Bbio**, 76 bâtiments | Selon le texte | 32 | 42 | | 55 | 18 % |
-| | Au plus proche | 73 | 76 | | 76 | 1,4 % |
+| | Au plus proche | 73 | 76 | | 76 | 1,3 % |
 | **DH**, 97 valeurs | Selon le texte | 5 | | 17 | 29 | 49 % |
 | | Au plus proche | 60 | | 90 | 96 | 5 % |
 | **Cep**, 69 bâtiments | Selon le texte | 22 | 37 | 48 | 61 | 20 %, sans `rset-p` |
@@ -131,7 +131,7 @@ Une partie de ces études a servi à trouver les règles. Ces chiffres montrent 
 | Sujet | Le texte | Ce que suggèrent les résultats | Confiance |
 | --- | --- | --- | --- |
 | **Soleil sur les murs et les toits**, §5.17.3.3, éq. 289 à 292 <!-- OPAQUE_WINTER_FACTOR --> | Facteur solaire d’été Sf-e pendant la période de confort adaptatif. | Facteur d’hiver Sf-c toute l’année. Les ponts thermiques prennent bien le facteur d’été, comme dans le texte. | Élevée : confirmée heure par heure pour six groupes, hors vague de chaleur ([ticket 449](https://github.com/bartcortooms/libthbce2020/issues/449)) |
-| **Ombre de l’horizon sur les parois opaques**, §3.2.1 <!-- NO_HORIZON_ON_WALLS --> | L’horizon fait de l’ombre aux fenêtres, aux murs, aux toits et aux ponts thermiques. | Il ne fait de l’ombre qu’aux fenêtres. | Élevée, effet faible |
+| **Ombre de l’horizon sur les parois opaques** (Bbio, DH), §3.2.1 <!-- NO_HORIZON_ON_WALLS --> | L’horizon fait de l’ombre aux fenêtres, aux murs, aux toits et aux ponts thermiques. | Il ne fait de l’ombre qu’aux fenêtres et aux ponts thermiques. | Élevée, effet faible : confirmée heure par heure pour quatre groupes, en Bbio et en DH ([ticket 453](https://github.com/bartcortooms/libthbce2020/issues/453)) |
 | **Chaleur de la veille, pour les volets et les stores**, §5.9.3.2.1, éq. 175 <!-- SHUTTER_DAY_ENDS_AT_21_UTC --> | La journée se termine à minuit. | Elle se termine à 21 h UTC : 22 h en hiver, 23 h en été. | Élevée : sur 20 valeurs de DH, la règle en rapproche autant qu’elle en éloigne, mais la position des volets est juste pour chacune des 8 828 heures de nuit lues, dans six groupes ([ticket 449](https://github.com/bartcortooms/libthbce2020/issues/449)) |
 | **Fenêtres ouvertes à la main après des jours chauds**, §5.13.3.1, éq. 242 et 243 <!-- WINDOWS_AT_SETPOINT --> | Les températures d’ouverture montent avec la limite de confort. | Elles restent calées sur la consigne de refroidissement. | Moyenne, confirmée par une autre personne à 93 % des heures dans trois immeubles |
 | **Fenêtres ouvertes à la main la nuit**, §5.13.3.1, figure 62 <!-- WINDOWS_FOLLOW_NIGHT --> | La figure vaut de 8 h à 22 h. Ensuite, nous gardons la dernière position. | La même figure s’applique aussi la nuit. | Moyenne, confirmée par une autre personne à 93 % des heures dans trois immeubles |

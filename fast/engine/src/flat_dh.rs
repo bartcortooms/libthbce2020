@@ -12,7 +12,6 @@ use crate::room::*;
 use crate::rules::*;
 use crate::schedule::{Schedule, Timetables};
 use crate::seasons::Calc;
-use crate::solar::Masks;
 use crate::storage::Storage;
 use crate::summer::Limits;
 use crate::year::*;
@@ -24,8 +23,8 @@ pub const LOOK_DH: usize = 24;
 #[derive(Clone, Debug)]
 pub struct FlatDh {
     pub rooms: Flat,
-    /// Of each facet: whether it is a thermal bridge, and m² that take the sunlight in the adaptive comfort period.
-    pub summer: Vec<(bool, f64)>,
+    /// Of each facet: m² that take the sunlight in the adaptive comfort period.
+    pub summer: Vec<f64>,
     pub inlets: Inlets,
     /// Conductances in W/K and capacities in J/K of the masses of two weeks and of the year.
     pub slow: [f64; 4],
@@ -38,7 +37,7 @@ impl FlatDh {
     pub fn read(rules: &Rules, v: &[f64]) -> R<FlatDh> {
         let r = &mut Reader { v, at: 0 };
         let mut rooms = Flat::part(r)?;
-        let summer = (0..rooms.facets.len()).map(|_| Ok((r.flag()?, r.num()?))).collect::<R<Vec<_>>>()?;
+        let summer = (0..rooms.facets.len()).map(|_| r.num()).collect::<R<Vec<_>>>()?;
         for w in &mut rooms.windows {
             w.sp[1] = factors(r)?;
             w.ap[1] = factors(r)?;
@@ -65,16 +64,9 @@ fn with_density(e: &Equipment, rho: f64) -> Equipment {
 /// phi_sh of every hour in W. In the adaptive comfort period the surfaces have other solar factors.
 fn summer_heat(rules: &Rules, p: &mut Place, h: &FlatDh) -> Vec<f64> {
     let mut facets = h.rooms.facets.clone();
-    if rules.wall_horizon == WallHorizon::Closest {
-        for (f, (bridge, _)) in facets.iter_mut().zip(&h.summer) {
-            if !bridge {
-                f.masks = Masks { horizon: None, leaves: Vec::new(), ..f.masks.clone() };
-            }
-        }
-    }
     let mut phi = heat_on_facets(rules, &mut p.suns, &p.climate, &facets, GROUND);
-    for (f, (bridge, sun)) in facets.iter_mut().zip(&h.summer) {
-        if *bridge || rules.opaque_winter == OpaqueWinter::Published {
+    for (f, sun) in facets.iter_mut().zip(&h.summer) {
+        if f.bridge || rules.opaque_winter == OpaqueWinter::Published {
             f.sun = *sun;
         }
     }

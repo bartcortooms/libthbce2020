@@ -43,6 +43,29 @@ describe('the Bbio comparison', () => {
     expect(share(before, half[0])).toBe(0)
   })
 
+  it('leaves the horizon out for walls and roofs, and keeps it for thermal bridges and windows (AMB-365)', async () => {
+    const example = prepare(exampleShell()), horizon = () => [{ kind: 'permanent', horizon: Array(36).fill(60) }]
+    /** The Bbio of the shell with a horizon of 60° on the named parts, which no sun of its site passes for long. */
+    const run = async (parts, rule) => {
+      const saved = JSON.parse(JSON.stringify(bioclimaticDeclaration(example))), { walls, roofs, windows, linearThermalBridges } = saved.building.envelope
+      const [bridge] = linearThermalBridges
+      bridge.radiation = { mode: 'DETAILED', annexAzimuth: 0, inclination: 90, sfC: 0.05, sfE: 0.05, exposure: { kind: 'EXTERIOR' },
+        masks: parts.includes('bridge') ? { kind: 'AZIMUTHAL', azimuthalMasks: horizon() } : 'NONE' }
+      if (parts.includes('walls')) for (const { opaqueSolar } of [...walls, ...roofs]) if (opaqueSolar?.exposure === 'EXTERIOR') opaqueSolar.azimuthalMasks = horizon()
+      if (parts.includes('windows')) for (const { baySolar } of windows) baySolar.azimuthalMasks = horizon()
+      return (await bbioOf(withBbioProfile(compileBioclimatic(saved, example.climate), rule ? 'hypotheses:no-horizon-on-walls' : 'published'))).bbio.value
+    }
+    const open = await run([], false)
+    expect(await run(['walls'], false)).not.toBeCloseTo(open, 3)
+    expect(await run(['walls'], true)).toBeCloseTo(open, 9)
+    for (const part of ['bridge', 'windows']) {
+      const shaded = await run([part], false)
+      expect(shaded).not.toBeCloseTo(open, 3)
+      expect(await run([part], true)).toBeCloseTo(shaded, 9)
+      expect(await run(['walls', part], true)).toBeCloseTo(shaded, 9)
+    }
+  }, 60000)
+
   it('gives simplified bridges the sun of a horizontal surface, alone or with the windows', async () => {
     const study = prepare(exampleShell()), noon = 4811
     const run = profile => bbioOf(withBbioProfile(study, profile), { hours: [noon] })
@@ -118,7 +141,7 @@ describe('the Bbio comparison', () => {
 
   it('refuses an unknown name, chosen or saved', () => {
     const study = prepare(exampleShell())
-    expect(() => withBbioProfile(study, 'windows')).toThrow('these words with a + between them: windows-all-year, windows-on-return, bridge-sun, air-between-storeys, roof-by-slope, blind-u-value, shutter-limits, cooling-start, opening-height, buffer-windows.')
+    expect(() => withBbioProfile(study, 'windows')).toThrow('these words with a + between them: windows-all-year, windows-on-return, no-horizon-on-walls, bridge-sun, air-between-storeys, roof-by-slope, blind-u-value, shutter-limits, cooling-start, opening-height, buffer-windows.')
     const saved = bioclimaticDeclaration(study)
     saved.bbio.comparisonProfile = 'windows'
     expect(() => compileBioclimatic(saved, study.climate)).toThrow(/bbio\.comparisonProfile/)
