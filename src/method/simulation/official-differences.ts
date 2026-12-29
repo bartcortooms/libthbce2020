@@ -61,7 +61,7 @@ export const officialDifferences = {
     source: 'Annexe III §5.17.3.3, equations 289–292',
     appliesTo: 'Opaque surfaces in the sun',
     words: { dh: 'opaque-sun' }, closest: ['dh'], confidence: 'HIGH',
-    evidence: 'With the rule for the sun on bridges it brings most DH values of the studies close to their files, also in studies that had no part in finding it.',
+    evidence: 'With the rule for the sun on bridges it brings most DH values of the studies close to their files, also in studies that had no part in finding it. Somebody else compared it with hourly results for six groups in three blocks of flats ([issue 449](https://github.com/bartcortooms/libthbce2020/issues/449)). Walls and roofs receive the same sun as in the Bbio in all 9,432 hours read within the adaptive comfort period, where the text gives up to 1.74 times as much. Thermal bridges do take the summer factor there, as in the text and here. Hours with other weather in DH than in the Bbio were left out, the heat wave among them.',
     effect: 'DH 7 % lower'
   },
   WINDOWS_ALL_YEAR: {
@@ -105,7 +105,7 @@ export const officialDifferences = {
     source: 'Annexe III §5.9.3.2.1, equation 175',
     appliesTo: 'Shutters and blinds after a hot day',
     words: { dh: 'shutter-day' }, closest: ['dh'], confidence: 'HIGH',
-    evidence: 'It explains the night in two groups that we compared, but over 20 values of DH it brings as many closer as it moves away.',
+    evidence: 'It explains the night in two groups that we compared, but over 20 values of DH it brings as many closer as it moves away. The hourly check of somebody else settles it, for six groups in three blocks of flats ([issue 449](https://github.com/bartcortooms/libthbce2020/issues/449)). With a day that ends at 21 UTC the shutters are right in all 8,828 night hours of the adaptive comfort period, with one that ends at 20 or 22 UTC in 99 %, and at midnight UTC in 97.2 %. It compares positions of shutters, not the effect on DH.',
     effect: 'None'
   },
   BRIDGE_HORIZONTAL_SUN: {
