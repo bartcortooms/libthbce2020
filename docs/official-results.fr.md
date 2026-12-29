@@ -22,8 +22,8 @@ Par ordre de priorité, selon l’effet sur les résultats et la fragilité de c
 
 ### 3. L’eau chaude de certaines chaufferies communes (Cep)
 
-- **Ce que nous savons.** Quand des pompes à chaleur et une chaudière à gaz ont chacune leur ballon, le Cep est trop haut d’environ 5 % dans les deux bâtiments de la seule étude comparée. L’écart vient de l’eau chaude.
-- **Ce qui manque.** La cause, et une deuxième étude de ce type. L’énergie de chaque générateur et la température de chaque ballon, heure par heure, aideraient le plus.
+- **Ce que nous savons.** Quand des pompes à chaleur et une chaudière à gaz ont chacune leur ballon, l’eau sort par étapes. Selon le texte (§9.14, éq. 1949), une étape est limitée au quart du plus petit ballon. Les résultats correspondent au quart du second ballon, celui d’où l’eau sort. Avec cette règle, l’écart sur le Cep passe de 5 % à moins de 0,3 % dans les deux bâtiments de l’étude ([AMB-380](interpretations/shared-heat-pumps.md), en anglais).
+- **Ce qui manque.** Une autre étude dont le second ballon est le plus grand, pour mettre la règle à l’épreuve.
 
 ### 4. L’ouverture des fenêtres à la main (Bbio, DH)
 
@@ -34,7 +34,7 @@ Par ordre de priorité, selon l’effet sur les résultats et la fragilité de c
 
 ### 5. Les pertes à l’arrêt d’une chaudière bois (Cep)
 
-- **Ce que nous savons.** Avec la valeur par défaut du texte, le Cep selon le texte est 72 et 80 % au-dessus du fichier dans les deux bâtiments de la seule étude comparée. Celle de la méthode de 2012 pour un chargement manuel ramène l’écart à −1,2 % dans le calcul au plus proche. Le bois pour le chauffage correspond mois par mois. Celui pour l’eau chaude est 3 et 4 % trop bas, surtout en été. Mais nous l’avons trouvée sur cette étude, et son fichier indique peut-être un chargement automatique.
+- **Ce que nous savons.** Avec la valeur par défaut du texte, le Cep selon le texte est 72 et 80 % au-dessus du fichier dans les deux bâtiments de la seule étude comparée. Celle de la méthode de 2012 pour un chargement manuel ramène l’écart à +0,3 et +0,6 % dans le calcul au plus proche. Le bois correspond mois par mois, pour le chauffage comme pour l’eau chaude ([AMB-381](interpretations/boilers.md), en anglais). Mais nous l’avons trouvée sur cette étude, et son fichier indique peut-être un chargement automatique.
 - **Ce qui manque.** Une deuxième étude avec des chaudières bois, et le sens des codes de chargement dans le fichier.
 
 ### 6. Le partage d’une climatisation entre deux groupes (Cep)
@@ -93,9 +93,9 @@ Comparaison du 29 décembre 2026, en écart avec les résultats inscrits dans le
 | **DH**, 97 valeurs | Selon le texte | 5 | | 17 | 29 | 49 % |
 | | Au plus proche | 60 | | 90 | 96 | 5 % |
 | **Cep**, 69 bâtiments | Selon le texte | 22 | 37 | 48 | 61 | 20 %, sans `rset-p` |
-| | Au plus proche | 62 | 66 | 67 | 68 | 5 % |
+| | Au plus proche | 64 | 68 | 69 | 69 | 2,1 % |
 
-Les deux bâtiments de `rset-p`, chauffés par des chaudières bois, ne sont pas comptés. Selon le texte, leur Cep est 72 et 80 % trop élevé, plus que dans tout autre bâtiment. Au plus proche, il est 1,2 % trop bas, mais deux règles ont été trouvées sur cette étude. [Ses chiffres](validation.md#wood-boilers-with-a-default-loss) (en anglais) sont donnés à part.
+Les deux bâtiments de `rset-p`, chauffés par des chaudières bois, ne sont pas comptés. Selon le texte, leur Cep est 72 et 80 % trop élevé, plus que dans tout autre bâtiment. Au plus proche, il est 0,3 et 0,6 % trop haut, mais deux règles ont été trouvées sur cette étude. [Ses chiffres](validation.md#wood-boilers-with-a-default-loss) (en anglais) sont donnés à part.
 
 Trois valeurs de DH de 100 °C·h ou moins sont laissées de côté : quelques degrés-heures y pèsent trop. Le Cep de `rset-e` ne compte pas non plus, car les résultats de son fichier ne contiennent pas d’eau chaude.
 
@@ -144,7 +144,8 @@ Une partie de ces études a servi à trouver les règles. Ces chiffres montrent 
 | **Pompe à chaleur sur l’air extérieur aux performances non déclarées**, §8.23.3.3.1.3, tableau 151 <!-- SMALL_HEAT_PUMP_IN_FROST --> | En dessous de 100 kW, le COP à −7 °C vaut 0,50 fois celui à 7 °C. | Il vaut 0,60 fois, comme pour les machines plus puissantes. | Moyenne |
 | **Local du ballon d’un chauffe-eau thermodynamique**, §8.17.3.5.8 <!-- TANK_ROOM_20C --> | 20, 23 ou 26 °C selon la saison, et 23 °C sans saison. | 20 °C pour les pertes du ballon. | Élevée |
 | **Ballons avec bouclage d’eau chaude**, §9.14, éq. 1951 <!-- TANK_REFILLED_COLD --> | L’eau de retour du bouclage se mélange à l’eau froide avant d’entrer dans le ballon. | Seule l’eau froide entre dans le ballon. Le retour compte comme une demande de chaleur. | Moyenne : un seul immeuble |
-| **Eau chaude d’une chaudière gaz, hors saison de chauffage**, §8.19.3.3, éq. 1092 à 1097 <!-- HOT_WATER_AT_FULL_LOAD --> | Elle fonctionne par cycles à charge intermédiaire, où elle perd moins. | Elle fonctionne à pleine charge le temps nécessaire, puis reste à l’arrêt, comme en saison de chauffage. | Moyenne : trois immeubles, dont deux jugés seulement sur l’écart entre été et hiver |
+| **Eau chaude d’une chaudière gaz ou bois, hors saison de chauffage**, §8.19.3.3, éq. 1090 et 1092 à 1098 <!-- HOT_WATER_AT_FULL_LOAD --> | Elle fonctionne par cycles à charge intermédiaire, où elle perd moins. Toutes les pertes de l’heure sont divisées par le rapport PCS/PCI. | Elle fonctionne à pleine charge le temps nécessaire, puis reste à l’arrêt, comme en saison de chauffage. Les pertes à l’arrêt sont comptées telles quelles. | Moyenne : quatre études, dont deux jugées seulement sur l’écart entre été et hiver |
+| **Deux ballons d’eau chaude en série**, §9.14, éq. 1949, et §9.9, éq. 1794 et 1797 <!-- DRAW_BY_THE_SECOND_TANK --> | Chaque étape du puisage est limitée au quart du plus petit des deux ballons. | Elle est limitée au quart du second ballon, celui d’où l’eau sort. | Moyenne : trouvée sur une étude. Une seconde écarte une autre explication |
 | **Climatisation réversible : veille en froid**, §8.23.3.6.1, éq. 1277 à 1279 <!-- STANDBY_OF_COOLING_MODE --> | En froid aussi, la veille est celle du mode chaud : 2 % par défaut de la puissance absorbée en chaud. | En froid, la machine prend la part de son mode froid, 1 % par défaut, de la puissance absorbée en froid. | Moyenne : deux études, qui ont servi à trouver la règle, et une troisième qui va dans le même sens |
 | **Chauffe-eau gaz aux pertes à l’arrêt non déclarées**, §8.20.3.3, éq. 1123 et tableau 127 <!-- GAS_HEATER_WITHOUT_DEFAULT_LOSS --> | 1,5 % de la puissance nominale. | Zéro. | Élevée au-dessus de 10 kW |
 | **Électricité d’une chaudière gaz ou bois**, §8.19.3.3, éq. 1093 et 1096 <!-- BOILER_ELECTRICITY_ON_ONE_LINE --> | Deux droites : de la veille à la charge intermédiaire, puis jusqu’à la pleine charge. Les équations nomment une puissance que le texte n’explique pas. | Une seule droite, de la veille à la pleine charge, selon la chaleur fournie. | Moyenne : deux études, dont une qui n’a pas servi à trouver la règle |

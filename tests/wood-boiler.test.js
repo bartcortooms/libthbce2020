@@ -47,6 +47,19 @@ describe('four flats with a tank behind two wood boilers', () => {
     expect(counted).toBeGreaterThan(1000)
   })
 
+  // AMB-381, with a boiler of 20 kW at 84 %: full load for the time that the heat takes, and the loss at rest itself for the rest of the hour.
+  it('makes hot water at full load in summer in the closest calculation', () => {
+    const { generator } = declaration(flats()).installation.components.find(({ kind }) => kind === 'WOOD_BOILER').installation
+    const own = { status: 'MEASURED', value: 190, source: 'test' }, hour = fullLoad => {
+      const boiler = prepareWoodBoiler({ ...generator, count: 1, standbyLoss: own }, undefined, undefined, fullLoad), { generatorId, generationId, groupId } = boiler
+      const owner = { generatorId, generationId, groupId }, idle = { suppliedEnergy: 0, waterTemperatureC: 20, runtimeRatio: 0 }
+      return woodBoilersHour(boiler, { ...owner, endHour: 1, heatingEnabled: false, ecsEnabled: true, ambientTemperatureC: 23, ecs: { requestedEnergyIncludingCarry: 2000, waterTemperatureC: 60 },
+        heating: { requestedEnergyIncludingCarry: 0, waterTemperatureC: 60 }, previous: { ...owner, endHour: 0, ecs: idle, heating: idle } }).ecs.woodEnergy
+    }
+    near(hour('OWN_HYPOTHESIS:HOT_WATER_AT_FULL_LOAD'), 2000 / 0.84 / 1.08 + (1 - 2000 / 20000) * atRest, 'full load and rest')
+    near(hour(), (2000 + atRest + 2000 / 6000 * (lossAt(6) - atRest)) / 1.08, 'as printed')
+  })
+
   it('counts wood once in Cep and not in Cep,nr', () => {
     const { annual } = report.finalEnergy.detail, area = report.cep.detail.referenceSurface.value * 1000, wood = report.hours.energy.reduce((sum, { woodWh }) => sum + woodWh.heating + woodWh.ecs, 0)
     expect(annual).not.toHaveProperty('sharedGas')

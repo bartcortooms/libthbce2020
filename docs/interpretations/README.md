@@ -330,3 +330,5 @@ This page is written by `npm run interpretations`. Change the entry, not this pa
 | AMB-362 | Parts of the floor in the lighting records | [Offices](offices.md#bbio-of-offices) |
 | AMB-363 | Light of a meeting room | [Offices](offices.md#bbio-of-offices) |
 | AMB-364 | Windows when people come home, closest to official results | [Opening the windows, and air through the envelope](openings.md#when-a-window-opens) |
+| AMB-380 | How much water leaves two tanks in one step, closest to official results | [Shared heat pumps](shared-heat-pumps.md#a-boiler-behind-the-heat-pump) |
+| AMB-381 | Fuel of a boiler at rest, and hot water of a wood boiler, closest to official results | [Boilers and stoves of a home](boilers.md#gas-boilers) |

@@ -172,6 +172,7 @@ Version 0.14.0 opens the Cep of many studies that were refused before. For fifte
 - **With the closest rules** nine are within 1 %, 12 within 2 % and 13 within 3 %. As published they are two, four and seven.
 - **The closest rules come nearer to the file in 13 of the 15.** In `rset-ag` and one building of `rset-af` the published method was nearer.
 - **The figures of today differ a little.** Three causes in the hot water were corrected afterwards ([AMB-311, 312 and 313](interpretations/hot-water.md)). They follow from the text, but we looked for them because of these differences. [The counts](official-results.md#cep) are those after the correction.
+- **`rset-y` is now within 0.3 %**, with [a rule found on it](#hot-water-of-boilers-and-of-two-tanks).
 - **`rset-ah` changed again in version 0.15.0**, with the [rule for the standby of air conditioning](#standby-of-air-conditioning).
 - **What went wrong.** In `rset-p`, two buildings on wood boilers, Cep came out 75 and 82 % too high with the closest rules of then. They are not in the table. [What we know of them](#wood-boilers-with-a-default-loss) stands apart.
 
@@ -182,12 +183,30 @@ One study, `rset-p`, has wood boilers whose loss at rest is a default. The defau
 | Ours against the file | Building 1 | Building 2 |
 | --- | ---: | ---: |
 | Cep by the text | +72 % | +80 % |
-| Cep with the closest rules | −1.2 % | −1.2 % |
+| Cep with the closest rules | +0.3 % | +0.6 % |
 | Cep,nr with the closest rules | −0.4 % | +0.7 % |
 | Wood for heating, closest | +1 % | +1 % |
-| Wood for hot water, closest | −3 % | −4 % |
+| Wood for hot water, closest | +0.2 % | +0.2 % |
 
-**The first agreement was partly chance.** When we found the rule, Cep was 0.0 and +0.4 % off, and Cep,nr +7 and +11 %. The electricity was 0.4 to 0.5 kWh/m² too high, and too little wood for hot water made up for it. We then found a cause for the electricity in [the fans](#hours-of-the-fans) and in [the boilers](#electricity-of-boilers). With both corrected Cep,nr agrees, and Cep is further from the file than before. What is left is the hot water, about 6 % low in summer. We do not know why.
+**The first agreement was partly chance.** When we found the rule, Cep was 0.0 and +0.4 % off, and Cep,nr +7 and +11 %. The electricity was 0.4 to 0.5 kWh/m² too high, and too little wood for hot water made up for it. We then found a cause for the electricity in [the fans](#hours-of-the-fans) and in [the boilers](#electricity-of-boilers). With both corrected Cep,nr agrees, and Cep was 1.2 % too low. What was left was the hot water, about 6 % low in summer. [The rule for a boiler at rest](#hot-water-of-boilers-and-of-two-tanks) explains it.
+
+### Hot water of boilers and of two tanks
+
+Two causes were found in the hot water of `rset-y` and `rset-p`.
+
+- **Two tanks in a row** ([AMB-380](interpretations/shared-heat-pumps.md)). In `rset-y` the heat pumps and the gas boiler have a tank each. Hot water leaves in steps, and the text limits a step to a quarter of the smaller tank. The results fit a quarter of the second tank. Only two studies have two tanks. In the other, `rset-u`, the rule changes nothing.
+- **A boiler at rest** ([AMB-381](interpretations/boilers.md)). Outside the heating season the boiler works at full load for part of the hour. What it loses in the rest counts as fuel as it is. The rule held for gas boilers in each home and now also for wood boilers and for boilers behind heat pumps. We wrote down beforehand that `rset-k`, which had no part in finding it, would use about 6 kWh more gas in each home, in summer only. It is 6.4.
+
+| Cep against the file, closest | Before | With both rules |
+| --- | ---: | ---: |
+| `rset-y`, two buildings | +4.78, +5.19 % | +0.06, +0.21 % |
+| `rset-p`, two buildings on wood | −1.19, −1.17 % | +0.31, +0.64 % |
+| `rset-k`, two buildings | −0.25, −0.22 % | −0.06, −0.03 % |
+| `rset-u` | −0.95 % | −0.91 % |
+| `rset-aa`, two buildings | −0.93, −0.64 % | −0.92, −0.64 % |
+| `rset-ae` | +1.12 % | +1.12 % |
+
+No other of the 71 buildings changes, and none as published. `rset-y` and `rset-p` had a part in finding the rules, so they do not test them.
 
 ### Hours of the fans
 
@@ -296,8 +315,9 @@ Each row is a place where this library is known or suspected to compute differen
 | Automatic Venetian blinds in summer, Th-D, §§5.9.3.6 and 5.10.3.6.2, Figure 46 and Table 34 | Keeps Figure 46 for the automatic share, with closed slats in every hour ([AMB-212](interpretations/shutters.md)). With the summer rows of the season above, such a blind is nearly always down by day | DH lower here than in the files of the one study that we could compare, in all four of its buildings, by 12 to 19 % with windows 1.5 m high. The files leave out the light and wind limits, so ours are assumed | Likely, from one study: slats at 45° and no share of people by Table 34 (`BLIND_AS_IN_BBIO` in the [register](official-results.md#the-differences)). The pages were read again by someone who did not know of the difference, with the same result as here |
 | U-value of a window with an automatic Venetian blind, §5.10.3.5.2, Eq. 211 | Gives the window the U-value of a covered one while the blind is down altogether | Bbio: slightly lower here, by about half a percent | Likely, from the same study: the blind does not change the U-value (`BLIND_KEEPS_U_VALUE`) |
 | Default standby loss of gas water heaters, Eq. 1123, Table 127 | Applies the default as printed. An entered value replaces it | Hot-water consumption: higher here | Isolated above 10 kW: they count no loss, as [`withEnergyProfile`](comfort-comparison.md#the-words) can do. Entered values give a difference too, of which we do not know the rule, [#74](https://github.com/bartcortooms/libthbce2020/issues/74) |
-| Hot water of a gas boiler outside the heating season, §8.19.3.3, Eqs. 1092–1097 | As printed: the boiler works on and off at part load, where it loses less ([AMB-314](interpretations/boilers.md)) | Gas for hot water: 2 to 3 % lower here over the year, all of it outside the heating season | Likely, from [official results](official-results.md): in three blocks of flats they fit a boiler at full load for a part of the hour. The effect can be seen with [`withEnergyProfile`](comfort-comparison.md#the-words) |
+| Hot water of a gas or wood boiler outside the heating season, §8.19.3.3, Eqs. 1090 and 1092–1098 | As printed: the boiler works on and off at part load, where it loses less ([AMB-314](interpretations/boilers.md)) | Fuel for hot water: 2 to 5 % lower here over the year, all of it outside the heating season | Likely, from [official results](official-results.md): in four studies they fit a boiler at full load for a part of the hour, whose loss for the rest counts as it is ([AMB-381](interpretations/boilers.md)). The effect can be seen with [`withEnergyProfile`](comfort-comparison.md#the-words) |
 | Gas boiler behind a shared heat pump, in the same tank, §§8.19.3.3 and 9.14 | As printed: outside the heating season the boiler loses heat only in an hour of work and the one after it ([AMB-227](interpretations/shared-heat-pumps.md)) | Gas for hot water: lower here in two studies, by 10 to 40 % | Open. In one study a boiler that rests warm in every summer hour would explain it, and in the other it would not |
+| Two hot water tanks in a row, §9.14, Eqs. 1949–1951 | As printed: a step draws at most a quarter of the smaller tank ([AMB-282](interpretations/shared-heat-pumps.md)) | Cep: about 7 % higher here in the two buildings of one study, whose second tank is the larger one | Likely, from [official results](official-results.md): they fit a quarter of the second tank ([AMB-380](interpretations/shared-heat-pumps.md)). The effect can be seen with [`withEnergyProfile`](comfort-comparison.md#the-words) |
 | Annual heat storage with a capacity of its own, §5.21.3.10.2, Eqs. 357–360 | Calculates it as printed, for a capacity that is entered and for the classes light and medium of a study file ([AMB-284](interpretations/heat-balance.md)) | DH: about half in the two zones of one study, with the class medium | Partly explained. With the rule `slow-storage` ([AMB-319](interpretations/heat-balance.md)), which *closest to official results* takes, DH is 3 and 1 % lower here. It was found on that study, and we know no reason for it. Leaving the storage out gives about a fifth more than the official results |
 | Default loss at rest of wood boilers, Eqs. 1074 and 1080, Table 118 | Applies the default as printed, for water 30 K above the air ([AMB-280](interpretations/shared-boilers.md)). A measured value replaces it. A study file with the default gets a note ([AMB-281](interpretations/shared-boilers.md)) | Cep: 75 and 82 % higher here in two buildings of one study | Possible, from [one study](official-results.md): it fits the default of the 2012 method for boilers loaded by hand, at 70 °C. The file may say automatic loading. The effect can be seen with [`withEnergyProfile`](comfort-comparison.md#the-words) ([AMB-339](interpretations/shared-boilers.md)) |
 | Room around the tank of a heat-pump water heater, §8.17.3.5.8, Eq. 1770 | Takes 23 °C, as printed | Cep: slightly lower here | Isolated, [#75](https://github.com/bartcortooms/libthbce2020/issues/75) |

@@ -46,11 +46,27 @@ Section and equation numbers are those of Annexe III unless another source is na
   - *Losses.* Each tank has its own. In the heated volume both warm the rooms (Eq. 1961).
   - *Limits.* The first tank is warmed by a heat pump on outdoor air. An electric heater in the second tank, and a tank that also serves the heating, are not calculated.
 - **AMB-283 · A second tank in a study file** (§9.14, Table 291). `Type_prod_stockage` 2 is read behind the shared heat pumps of AMB-228, with gas boilers in the second tank. Its volume, losses and highest temperature stand in the fields that end in `appoint`, with the same status as for the first tank (AMB-185). The share `f_aux` is not used: it divides one tank between two heaters. The plant may stand among the heated rooms (AMB-307).
-  - *Compared with study files.* One study (rset-y, two buildings on one plant) can be compared. With the readings closest to official results, Cep is 5 and 6 % too high. The need for hot water agrees. What the plant uses for it makes about four fifths of the difference, and heating most of the rest. The reason is not known. Light, lifts and car parks agree together (AMB-092).
+  - *Compared with study files.* One study (rset-y, two buildings on one plant) can be compared. As published, Cep is 12 and 14 % too high. With the readings closest to official results it was 5 % too high until AMB-380 gave the cause, and is now within 0.3 %. Light, lifts and car parks agree together (AMB-092).
+- **AMB-380 · How much water leaves two tanks in one step, closest to official results** (§9.14, Eqs. 1949–1951, pp. 1155–1159, against §9.9, Eqs. 1794 and 1797). The water of an hour leaves in steps. The published calculation follows Eq. 1949: a step is at most a quarter of the smaller of the two tanks. The calculation closest to official results (`draw-by-second-tank`) takes a quarter of the second tank, which is the one that the water leaves. The greatest number of steps stays that of Eq. 1950.
+  - *Where it comes from.* Eqs. 1794 and 1797 limit a draw by the zone of the tank that it leaves. The section on two tanks has a rule of its own, and page 1159 says the same as Eq. 1949. So the text is clear and the published calculation keeps it.
+  - *Why it matters.* When the first tank is the smaller one, a large step pushes more cold water into it at once. Its bottom gets colder, and in this calculation even colder than the cold water. The heat pumps then work with cooler water and give more of the heat, and the boiler less.
+  - *What we saw.* We found it on rset-y, two buildings on one plant whose second tank is nearly twice as large as the first. The need for hot water already agreed with the file. We also tried steps that all start from the temperatures of the hour before, and that does not fit. The energy of both buildings together, against the file:
+
+    | rset-y | Steps of the smaller tank | Steps of the second tank |
+    | --- | ---: | ---: |
+    | Electricity for hot water | +7 % | 0 % |
+    | Gas for hot water | +86 % | −9 % |
+    | Heating | +5 % | 0 % |
+    | Cep, two buildings | +4.8, +5.2 % | +0.1, +0.2 % |
+
+    The file rounds the gas to 0.1 of 0.9 kWh/m², so 9 % is little more than its rounding. Heating changes too, because the machines have more time for the rooms.
+  - *Against the other reading.* Steps of the larger tank fit rset-y as well. In rset-u the second tank is the smaller one. There it would move the gas from 0.74 to 0.65 kWh/m², where the file has 0.9. The rule changes nothing there. No other study has two tanks.
+  - *Limits.* The rule does nothing if the second tank is smaller than the first. It also does nothing if it is more than twice as large, because the water in the first tank would then leave every range that the equations allow.
+  - *Doubt: medium.* The cause was found in one study, and another only speaks against the alternative.
 - **AMB-307 · Boilers behind heat pumps among the heated rooms, in a study file** (§8.17.3, Eqs. 988 and 989, p. 666, and Eq. 2362, p. 1339). The plant of AMB-228 or AMB-283 with gas boilers may have `Pos_Gen` 1, for one zone or two. The tanks and the boilers then stand in the heated volume, and 60 % of what they lose there reaches the rooms in the next hour, by floor area.
   - *With Cep* the zones are calculated together on the one plant, DH too. Nothing is approximated for its place.
   - *DH by itself* (`importRseeSummer`, and `summer` of each zone) has the approximation of AMB-231: each zone has its part of the tanks, kept at 55 °C by another machine. Two tanks count as one with the volume and the losses of both. What the boiler loses is left out, and the note `BOILER_LEFT_OUT` says so.
-  - *Compared with study files.* One study (rset-u, two zones, two tanks and a hot-water loop). It did not open then, because of its annual inertia (AMB-284), so it was calculated apart. Since version 0.15.0 it opens. Its Cep was predicted before the official one was read. With the readings closest to official results it is 0.6 % too low, and as published 6 % too high. The electricity and the gas for hot water agree within 0.2 kWh/m². So the losses of the loop do not explain what is too high in rset-y (AMB-283).
+  - *Compared with study files.* One study (rset-u, two zones, two tanks and a hot-water loop). It did not open then, because of its annual inertia (AMB-284), so it was calculated apart. Since version 0.15.0 it opens. Its Cep was predicted before the official one was read. With the readings closest to official results it is 0.6 % too low, and as published 6 % too high. The electricity and the gas for hot water agree within 0.2 kWh/m².
   - *Doubt: low* for the place and the areas, which the text prints.
 
 ## A heat pump that only heats the rooms
