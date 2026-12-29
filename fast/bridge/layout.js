@@ -199,7 +199,8 @@ export function roomsOf(building, opens) {
   refuse(zone.usage !== HOUSE, 'NOT_A_HOUSE')
   refuse(building.solarizedBuffers?.length > 0, 'SOLARIZED_BUFFER')
   refuse(envelope.pointThermalBridges.length > 0, 'POINT_BRIDGE')
-  refuse(envelope.windExposure !== 'average', 'SITE_WIND')
+  // The library calculates every site as an average one, also where a building does not say so.
+  refuse(envelope.windExposure !== undefined && envelope.windExposure !== 'average', 'SITE_WIND')
   refuse(group.heatingSetpoint !== 19, 'SETPOINT', 'heating')
   refuse(group.coolingSetpoint !== undefined && group.coolingSetpoint !== COOLING, 'SETPOINT', 'cooling')
   known('building', building); known('zone', zone); known('group', group); known('envelope', envelope)

@@ -68,7 +68,7 @@ It refuses a study before it calculates anything, except for `ALTITUDE`, with a 
 | `PRODUCT_WINDOW` | A window has light factors that belong to a product declaration |
 | `VEGETATED` | A wall or roof has plants on it |
 | `NEAR_MASKS` | A surface has several fins or overhangs on one edge, or of different sizes |
-| `SITE_WIND` | The site is not an average one for the wind |
+| `SITE_WIND` | The building says that its site is sheltered from the wind or exposed to it |
 | `NO_LEAK` | The envelope lets no air through at all |
 | `SUN_WITHOUT_LOSS` | Walls, roofs, floors and bridges together let no heat through, but the sun warms them |
 | `LOSS` | Walls, roofs, floors and bridges lose more heat than the rooms can give them |
@@ -101,7 +101,7 @@ It can also stop with an error where the library stops: with a tank that stays b
 The two are compared in two ways.
 
 1. **Hour by hour, from the same temperatures.** Each hour of the fast calculation starts from the temperatures that the library had. Then the figures of the year agree to 1e-9 and each hour to 1e-7 of its size. This shows that both have the same rules.
-2. **Each by itself.** Most houses still agree to 1e-9. In a few, the two drift apart. A window opens or stays shut on a rounding difference, and the next hours follow from that. The library is just as sensitive to a change that small. The largest difference in 330 random houses was 0.044 points of Bbio. The tests allow 0.1.
+2. **Each by itself.** Most houses still agree to 1e-9. In a few, the two drift apart. A window opens or stays shut on a rounding difference, and the next hours follow from that. The library is just as sensitive to a change that small. The largest difference in 330 random houses was 0.044 points of Bbio. In 400 other houses, with the rules of `closest`, it was 0.097 points. The 40 that differed most agree to 1e-9 from the temperatures of the library. The tests allow 0.1.
 
 For the DH each hour also starts from the moisture of the air. From the state of the library, houses without an electric tank agree to 1e-6 °C·h, and an electric tank makes a difference of up to 0.04 °C·h: after a full recharge the library decides on a rounding error whether it heats once more. Each by itself, the largest difference in 26 houses was 0.35 °C·h.
 

@@ -14,7 +14,7 @@ export const refusals = {
   PRODUCT_WINDOW: 'a window has light factors that belong to a product declaration',
   VEGETATED: 'a wall or roof has plants on it, with factors that change in the year',
   NEAR_MASKS: 'a surface has several fins or overhangs on one edge, or of different sizes',
-  SITE_WIND: 'the site is described as screened from the wind',
+  SITE_WIND: 'the site is described as sheltered from the wind or exposed to it',
   NO_LEAK: 'the envelope lets no air through at all',
   SUN_WITHOUT_LOSS: 'the walls, roofs, floors and bridges together let no heat through, but the sun warms them',
   LOSS: 'the walls, roofs, floors and bridges lose more heat than the rooms can give them',
