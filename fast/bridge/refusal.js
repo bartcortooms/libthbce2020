@@ -1,4 +1,4 @@
-/** What this calculation refuses, before it begins. The codes stay the same from version to version: a caller then takes the library. */
+/** What this calculation refuses, before it begins but for ALTITUDE and STOPPED. The codes stay the same from version to version: a caller then takes the library. */
 export const refusals = {
   NOT_PREPARED: 'the library has not prepared the indicator for this study',
   NO_WEATHER: 'the climate of the study has no year for the indicator',
@@ -29,7 +29,8 @@ export const refusals = {
   FANS: 'the ceiling fans are described in a way that this calculation does not know',
   OPENING: 'the windows open in a way that this calculation does not know',
   UNKNOWN_FIELD: 'the study has a field that this calculation was never told about',
-  INCOMPLETE: 'a number that this calculation needs is missing'
+  INCOMPLETE: 'a number that this calculation needs is missing',
+  STOPPED: 'the calculation stops on a value of this house'
 }
 
 export class Refused extends Error {

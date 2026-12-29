@@ -3,7 +3,7 @@
  * §8.19 and §9.14, types 1 and 2, pp. 1155–1163). In each hour the heat pump comes first. The boiler warms what the heat pump left of the tank, and
  * then gives the rooms what the heat pump left of them, in the part of the hour that the tank leaves (p. 667).
  */
-import { type BoilerElectricityOnOneLine } from '../core/generation/natural-gas-condensing-boiler.js';
+import type { GeneratorRules } from '../core/generation/shared-heat-generator.js';
 import { calculateSharedBoilersHour, partOfBoilerHour, prepareSharedNaturalGasCondensingBoiler, type SharedNaturalGasCondensingBoilerDeclaration,
   type SharedNaturalGasCondensingBoilerState } from '../core/generation/shared-natural-gas-condensing-boiler.js';
 import type { DhRecoveredWaterHeat } from '../core/thermal-model/dh-domestic-hot-water.js';
@@ -74,11 +74,11 @@ export interface BoilerHourBehindHeatPump {
   readonly heatingWaterC: Celsius;
 }
 
-export function prepareBoilerBehindHeatPump(system: DeclaredPlant, tanks: number, oneLine?: BoilerElectricityOnOneLine) {
+export function prepareBoilerBehindHeatPump(system: DeclaredPlant, tanks: number, { oneLine, fullLoad }: Omit<GeneratorRules, 'woodLoss'> = {}) {
   const issue = boilerBehindHeatPumpIssue(system);
   if (issue !== undefined) throw new Error(`Shared heat pump ${issue.at}: ${issue.message}`);
   if (system.boilerBackup === undefined) return undefined;
-  const boiler = prepareSharedNaturalGasCondensingBoiler(system.boilerBackup.generator, undefined, oneLine), { generatorId, generationId, groupId } = boiler, owner = { generatorId, generationId, groupId };
+  const boiler = prepareSharedNaturalGasCondensingBoiler(system.boilerBackup.generator, fullLoad, oneLine), { generatorId, generationId, groupId } = boiler, owner = { generatorId, generationId, groupId };
   const powerForTank = boiler.declaration.nominalPower * boiler.declaration.count / tanks;
   /** Nothing from before the first hour, as for the boiler of AMB-221. */
   const start = (ambient: Kelvin): BoilerBehindHeatPumpState => {

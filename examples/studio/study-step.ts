@@ -1,7 +1,7 @@
 // « Ce qui a été lu dans l'étude »: the step between a file and its figures. It says which figures of our own can be
 // calculated, asks for what the file does not hold, and lists what is supposed or made otherwise. The same sheet opens
 // again from the page of the study.
-import { flatsOf } from './home-words.ts'
+import { indoorsOf } from './home-words.ts'
 import { useState } from 'preact/hooks'
 import { h, part } from './live.ts'
 import { fold } from './controls.ts'
@@ -136,10 +136,7 @@ const Step = ({ study }: { study: OpenedStudy }) => {
     { shutters, pending, warmth, venetian, wind, windWaits, permit } = questionsOf(study),
     open = isOpen(study),
     asks = shutters > 0 || permit,
-    indoors =
-      flatsOf(study.last.declaration) === undefined
-        ? L('dans la maison', 'in the house')
-        : L('dans le logement', 'in the flat'),
+    indoors = indoorsOf(study.last.declaration),
     here = study.text !== undefined,
     value = (key: Field) => typed[key] ?? startOf(study, key),
     changed = (Object.keys(typed) as Field[]).some(key => typed[key] !== startOf(study, key))
@@ -251,8 +248,8 @@ const Step = ({ study }: { study: OpenedStudy }) => {
           'p',
           !warmth
             ? L(
-                'La méthode ne donne pas de valeur conventionnelle à ces réglages (annexe III, tableau 33). 15 000 lux est celle des stores vénitiens manuels. Elle convient aux stores automatiques d’une étude de quatre bâtiments, la seule que nous ayons pu comparer. Pour votre étude, c’est une hypothèse.',
-                'The method gives these settings no conventional value (Annexe III, Tableau 33). 15,000 lux is the one for Venetian blinds worked by hand. It fits the automatic blinds of one study with four buildings, the only one that we could compare. For your study it is an assumption.'
+                'La méthode ne donne pas de valeur conventionnelle à ces réglages (annexe III, tableau 33). 15 000 lux est celle des stores vénitiens manuels. Elle convient aux stores automatiques d’une étude de quatre bâtiments, et aux résultats horaires d’un autre immeuble. Pour votre étude, c’est une hypothèse.',
+                'The method gives these settings no conventional value (Annexe III, Tableau 33). 15,000 lux is the one for Venetian blinds worked by hand. It fits the automatic blinds of one study with four buildings, and the hourly results of another building. For your study it is an assumption.'
               )
             : L(
                 'La méthode ne donne pas de valeur conventionnelle à ces réglages (annexe III, tableau 33). 20 000 lux a été trouvé en faisant correspondre un chiffre d’éclairage naturel imprimé dans des fichiers réels. ',

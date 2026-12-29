@@ -143,7 +143,7 @@ export function titleOfParts(parts: readonly Printed[], names: readonly { of: st
   )
 }
 /** What the figure means, for someone who sees it for the first time. */
-export function meaningOf(fig: Figure, file: RseeFileResults) {
+export function meaningOf(fig: Figure, file: RseeFileResults, offices = false) {
   const { values, limits } = printed(file)
   if (fig === 'bbio')
     return L(
@@ -165,7 +165,8 @@ export function meaningOf(fig: Figure, file: RseeFileResults) {
       ` ${upper(n(dh, 0))} °C·h, c’est par exemple ${n(dh! / 2, 0)} heure${dh! >= 3 ? 's' : ''} à 2 °C au-dessus de la limite de confort.`,
       ` ${n(dh, 0)} °C·h is, for example, ${n(dh! / 2, 0)} hour${dh! >= 3 ? 's' : ''} at 2 °C above the comfort limit.`
     ),
-    between = dh! > allowanceFrom && limits.dh !== undefined && placeOf(dh!, limits.dh) !== 'above'
+    // The first threshold is said of homes only.
+    between = !offices && dh! > allowanceFrom && limits.dh !== undefined && placeOf(dh!, limits.dh) !== 'above'
   return (
     base +
     example +

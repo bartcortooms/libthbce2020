@@ -396,7 +396,7 @@ export interface Supplied {
 /** The equipment of a study, as far as the library reads it. */
 /** What the import says of a study, and what the page says of the other buildings on its plant. */
 export type EquipmentNote = Omit<RseeEnergyNote, 'code'> & {
-  code: RseeEnergyNote['code'] | 'OTHER_BUILDING' | 'BUILDINGS_ON_ONE_PLANT'
+  code: RseeEnergyNote['code'] | 'OTHER_BUILDING' | 'BUILDINGS_ON_ONE_PLANT' | 'OFFICES'
 }
 export interface StudyEquipment {
   /** The envelope with what DH needs, or with what DH and Cep need. Nothing when neither can be calculated. */

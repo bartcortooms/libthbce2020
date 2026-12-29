@@ -103,7 +103,7 @@ A file can print results that count no hot water although it describes taps. `fi
 
 ### Offices
 
-A building of offices alone (usage 3) is imported when it is written as one zone with one group. Only its Bbio is calculated: its equipment is not read, so it has no DH and no Cep, and the Atelier does not open it yet. What differs from homes:
+A building of offices alone (usage 3) is imported when it is written as one zone with one group. Only its Bbio is calculated: its equipment is not read, so it has no DH and no Cep. The Atelier shows [its Bbio beside that of the file](atelier.md#offices-in-the-atelier), and says that the other two are not calculated. What differs from homes:
 
 - The reference area is the useful area (`Groupe/SU`).
 - The light depends on the rooms in `Eclairage_Collection`: their kind, their part of the floor and their daylight. The lamps are conventional (Annexe III §7.1.3.1), so those of the project do not count.

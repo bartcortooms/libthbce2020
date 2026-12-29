@@ -73,8 +73,8 @@ const glassOf = (windows: readonly Surface[]): Glass[] =>
       return Array.from({ length: count }, () => ({ area: area / count, shutter: pmType !== undefined }))
     })
     .toSorted((a, b) => b.area - a.area)
-/** Gives each window a storey: those of flats in turn, those of a house where there is the least glass. */
-function onStoreys(windows: Glass[], storeys: number, flats: boolean) {
+/** Gives each window a storey: those of a block in turn, those of a house where there is the least glass. */
+function onStoreys(windows: Glass[], storeys: number, block: boolean) {
   const rows = Array.from({ length: storeys }, (): Glass[] => [])
   windows.forEach((pane, i) => {
     const least = rows.reduce(
@@ -82,7 +82,7 @@ function onStoreys(windows: Glass[], storeys: number, flats: boolean) {
         total(row, item => item.area) < total(rows[best], item => item.area) - 0.01 ? level : best,
       0
     )
-    rows[flats ? i % storeys : least].push(pane)
+    rows[block ? i % storeys : least].push(pane)
   })
   return rows
 }
@@ -90,10 +90,10 @@ function onStoreys(windows: Glass[], storeys: number, flats: boolean) {
 function place(
   windows: Glass[],
   { width, height, storeys }: Pick<Facade, 'width' | 'height' | 'storeys'>,
-  flats: boolean
+  block: boolean
 ): Pane[] {
   const step = height / storeys
-  return onStoreys(windows, storeys, flats).flatMap((row, level) => {
+  return onStoreys(windows, storeys, block).flatMap((row, level) => {
     const line = row.reduce<Glass[]>((list, pane, i) => (i % 2 ? [...list, pane] : [pane, ...list]), []),
       sizes = line.map(({ area }) => sizeOf(area, step)),
       whole = total(sizes, item => item.width),
@@ -141,14 +141,15 @@ export interface StudyShape {
   elevations: Elevation[]
   zones: number
   homes: number
-  flats: boolean
+  /** Flats or offices: no house, and so no roof that is supposed over a level ceiling. */
+  block: boolean
 }
 /** The facades of a declaration of surfaces. Undefined for a house that is declared in another way. */
 export function shapeOfStudy(house: Declared): StudyShape | undefined {
   const { envelope, zones = [] } =
     (house as { building?: { envelope?: Envelope; zones?: readonly Zone[] } }).building ?? {}
   if (!envelope?.walls || !zones.length) return
-  const flats = zones[0].usage === 2,
+  const block = zones[0].usage !== undefined && zones[0].usage !== 1,
     // A wall to a garage or a stairwell is no facade, and the file gives no direction for a door to one.
     outside = ({ id, declaredEffectiveBoundary: edge }: Surface) =>
       !/-bay-\d+$/.test(id ?? '') && (edge?.bTherm ?? 1) >= 1,
@@ -173,11 +174,11 @@ export function shapeOfStudy(house: Declared): StudyShape | undefined {
   const facadeOf = (volume: (typeof volumes)[number], side: SideNumber): Facade[] => {
     const { zone, own, storeys, height, gross, across, deep, roof } = volume
     if (!(gross[side] > 0)) return []
-    const kind = roofOver(side, roof, !flats),
+    const kind = roofOver(side, roof, !block),
       // From the eaves to the ridge is half of the depth, or of the width under a gable.
       run = (kind === 'gable' ? gross[side] / height : side % 2 ? across : deep) / 2,
       steep = Math.tan(((roof?.slope ?? usualSlope) * Math.PI) / 180),
-      homes = flats ? 1 : (zone.dwellingInfo?.numberOfDwellings ?? 1)
+      homes = block ? 1 : (zone.dwellingInfo?.numberOfDwellings ?? 1)
     const facade: Facade = {
       width: gross[side] / height,
       height,
@@ -195,13 +196,13 @@ export function shapeOfStudy(house: Declared): StudyShape | undefined {
       place(
         glass.filter((_, i) => i % facade.homes === home),
         each,
-        flats
+        block
       ).map(pane => ({ ...pane, x: pane.x + home * each.width }))
     ).flat()
     return [facade]
   }
   return {
-    flats,
+    block,
     zones: zones.length,
     homes: total(zones, ({ dwellingInfo }) => dwellingInfo?.numberOfDwellings ?? 1),
     elevations: sideNumbers

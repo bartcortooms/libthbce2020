@@ -36,7 +36,7 @@ import { runningMeanByDay } from '../core/climate/running-mean.js';
 import { SeasonAuthorizationThD } from '../core/seasonal/season-authorization-thd.js';
 import { blowsAirIn, calculateBlowingHour, isInstalledVentilation, previousSupply, type DhBlowingHourResult, type DhBlowingSystem, type DhInstalledVentilation } from '../core/ventilation/dh-supply-flow.js';
 import { calculateDhSingleFlowExtractionHour, type DhSingleFlowExtractionSystem, type DhResidentialExtractionSystem, type DhSingleFlowExtractionHourResult } from '../core/ventilation/dh-single-flow.js';
-import { createInternalAirState, createWeatherExternalAirState, type HumidityAwareAirState } from '../core/ventilation/air-state.js';
+import { createBbioInternalAirState, createWeatherExternalAirState, type HumidityAwareAirState } from '../core/ventilation/air-state.js';
 import { indoorDensityDryApproximation, prepareInfiltrationGeometry, type InfiltrationScreeningDeclaration } from '../core/ventilation/infiltration-calculator.js';
 import type { DhComparisonMassFlows, ZoneAirflowInput } from '../core/ventilation/zone-airflow.js';
 import { airOfHour, balanceAlone, groupsAroundSpaces, yearAlone, type AirBalanceRequest, type AirOfHour, type GroupYear } from './shared-zone-dh.js';
@@ -47,7 +47,7 @@ import { DH_BAY_ABSENCE_MEMORY_CONVENTION } from '../core/ventilation/dh-bay-ope
 import { VENTILATION_CONSTANTS } from '../core/ventilation/types.js';
 import { prepareDhCeilingFan } from '../core/thermal-model/dh-ceiling-fan.js';
 import { isDhCeilingFanEnsemble, prepareDhCeilingFanEnsemble, type DhCeilingFanInstallation } from '../core/thermal-model/dh-ceiling-fan-ensemble.js';
-import { calculateDhMoistureHour } from '../core/thermal-model/dh-moisture.js';
+import { bbioCalculatedWater, calculateDhMoistureHour } from '../core/thermal-model/dh-moisture.js';
 import { loopLossOf, prepareInstantaneousPipes } from '../core/thermal-model/hot-water-loop.js';
 import { getResidentialDhWaterDraw,
   calculateDhStorageSecondaryDistributionHour, resolveEcsHeatedPipeLength, type DhDomesticHotWaterDeclaration, type DhRecoveredWaterHeat } from '../core/thermal-model/dh-domestic-hot-water.js';
@@ -91,7 +91,7 @@ import { prepareResidentialDhHourlyControls } from './dh-hourly-controls.js';
 import { ceilingFanEligibleInMode, prepareDhCoolingContext, type DhInstalledCoolingService } from './dh-cooling-context.js';
 import { isForOneHouse, takesAirOfUnit, usesDhRule, type DhComparisonProfile } from './dh-comparison.js';
 import {
-  type Length, type Celsius, type Kelvin, type Watts, celsius, kelvin, celsiusToKelvin, kelvinToCelsius, metersPerSecond, watts, wattsPerKelvin, wattHours,
+  type Length, type Celsius, type Kelvin, type Watts, celsius, kilogramsPerKilogram, kelvin, celsiusToKelvin, kelvinToCelsius, metersPerSecond, watts, wattsPerKelvin, wattHours,
 } from '../utils/units.js';
 
 type DhDirectJouleHeatingDeclaration = { readonly generator: DirectJouleGenerator; readonly emitter: DhSingleJouleEmitterInput; readonly distribution: 'FICTITIOUS_LOSSLESS_ID_TYPE_0' };
@@ -1402,7 +1402,7 @@ function* residentialDhYear<S extends DhExtractionStartupState, V extends { pres
   const ventilate = (forcing: Forcing, previous: S) => {
     const hour = forcing.iteration + 1;
     const externalAir = createWeatherExternalAirState(forcing.climate);
-    const previousAir = createInternalAirState(kelvinToCelsius(previous.air), previous.groupHumidity);
+    const previousAir = createBbioInternalAirState(kelvinToCelsius(previous.air), bbioCalculatedWater(previous.groupHumidity));
     const ventilation = ventilationDriver.calculate({ hour, groupId: group.id, externalAir,
       previousGroup: { endHour: hour - 1, air: previousAir },
       heatingAuthorized: forcing.heatingAuthorized }, previous);
@@ -1763,7 +1763,7 @@ function* residentialDhYear<S extends DhExtractionStartupState, V extends { pres
   const startup = boundary.kind === 'STATIONARY'
     ? ventilationDriver.solveStartup(input.numericalStartupSeeds,
       state => tryFirstHour(state, initialRecovery(state)).state)
-    : { state: Object.freeze({ ...boundary.state }), provenance: 'engineering:declared-startup-sensitivity' as const };
+    : { state: Object.freeze({ ...boundary.state, groupHumidity: kilogramsPerKilogram(boundary.state.groupHumidity) }), provenance: 'engineering:declared-startup-sensitivity' as const };
   let state = startup.state;
   let recoveredHeat = initialRecovery(state);
   let previousWaterDraw = firstForcing.waterDraw;
