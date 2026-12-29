@@ -78,12 +78,12 @@ export function envelopeOf(envelope: RseeImport, place: number, index: string | 
   return { declaration: globalThis.structuredClone(zoned), report: { ...said, building: { ...said.building, dwellings: zone.dwellingInfo!.numberOfDwellings }, ...(printed ? { fileResults: printed } : {}) } }
 }
 
-/** The DH that the file prints for a zone, by its Index when that is unambiguous, else by position. */
+/** What the file prints for a zone: its DH, and whether its building has no hot water in the results. By its Index when that is unambiguous, else by position. */
 function resultsOf(whole: RseeFileResults | undefined, place: number, index: string | undefined): RseeFileResults | undefined {
   const zones = whole?.zones ?? [], named = zones.filter(item => index !== undefined && item.index === index), found = named.length === 1 ? named[0] : zones[place]
   if (!found) return undefined
   const { dh, dhMax } = found
-  return { ...(dh === undefined ? {} : { dh }), ...(dhMax === undefined ? {} : { dhMax }) }
+  return { ...(whole?.withoutHotWater ? { withoutHotWater: true } : {}), ...(dh === undefined ? {} : { dh }), ...(dhMax === undefined ? {} : { dhMax }) }
 }
 
 /**

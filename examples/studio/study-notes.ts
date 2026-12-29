@@ -54,8 +54,10 @@ const read: Partial<Record<Code, string>> = {
     'Chaudières gaz communes à condensation, hors du volume chauffé, pour les radiateurs et un ballon d’eau chaude : nombre, puissance, rendements, pertes à l’arrêt et auxiliaires (annexe III, § 8.19 et 9.14).',
   SHARED_WOOD_BOILER:
     'Chaudières à bois communes, hors du volume chauffé, pour les radiateurs et un ballon d’eau chaude : nombre, puissance, rendements, pertes à l’arrêt et auxiliaires (annexe III, § 8.19 et 9.14).',
+  SUBSTATION_WITHOUT_TANK:
+    'Sous-station d’un réseau de chaleur qui chauffe l’eau au moment du puisage, sans ballon. Elle ne réchauffe aucune pièce (annexe III, éq. 1480).',
   HEAT_NETWORK:
-    'Sous-station d’un réseau de chaleur, pour les radiateurs du bâtiment et un ballon d’eau chaude : nombre, puissance et pertes, avec la part de chaleur renouvelable du réseau (annexe III, § 8.28 et tableau 333).',
+    'Sous-station d’un réseau de chaleur, pour les radiateurs et l’eau chaude du bâtiment, avec un ballon ou au moment du puisage : nombre, puissance et pertes, avec la part de chaleur renouvelable du réseau (annexe III, § 8.28 et tableau 333).',
   SHARED_HEAT_PUMP:
     'Pompes à chaleur communes sur air extérieur, pour les radiateurs du bâtiment et un ballon d’eau chaude : nombre, performance, limites, compresseur et auxiliaires (annexe III, § 8.23 et 9.14).',
   BOILER_BEHIND_PUMP:
@@ -88,6 +90,8 @@ const read: Partial<Record<Code, string>> = {
   CAR_PARK:
     'Parkings du projet : leur éclairage, et leurs ventilateurs s’ils en ont. Le bâtiment en porte sa part selon la surface (annexe III, § 10.3 et 10.4).',
   // Carried with a stated reading or convention.
+  SUBSTATION_RADIATORS_REPRESENTED:
+    'Pour le DH, les radiateurs alimentés par le réseau de chaleur sont remplacés par d’autres, à 40 °C, sans tuyaux ni pompe. Ils ne fonctionnent jamais pendant la période où le DH se compte (annexe III, § 4.6.3 et 13.5).',
   RADIATORS_REPRESENTED:
     'Pour le DH, les radiateurs de la chaudière sont remplacés par d’autres, à 40 °C, sans tuyaux ni pompe. Ils ne fonctionnent jamais pendant la période où le DH se compte (annexe III, § 4.6.3 et 13.5).',
   BOILER_READING:
@@ -103,7 +107,7 @@ const read: Partial<Record<Code, string>> = {
   INDOOR_FANS:
     'Les unités intérieures à gaines ont leurs propres ventilateurs. La puissance du fichier est lue comme celle de toutes les unités de la ligne. Les batteries froides sont à 9 °C et sèchent aussi l’air, ce qui demande plus de froid (annexe III, § 8.1.3.8 et 8.3.3, AMB-262).',
   AUXILIARY_ZERO:
-    'Le fichier donne à la pompe à chaleur une puissance d’auxiliaires certifiée de 0 : aucune consommation en veille n’est comptée. Son mode froid utilise le code 2 pour une valeur par défaut, donc 0 n’est pas lu comme un défaut (AMB-263).',
+    'Le fichier donne à la pompe à chaleur une puissance d’auxiliaires certifiée de 0 : selon le texte, aucune consommation en veille n’est comptée. Son mode froid utilise le code 2 pour une valeur par défaut, donc 0 n’est pas lu comme un défaut (AMB-263). En froid, le calcul au plus proche des résultats officiels compte bien une veille, celle du mode froid (AMB-318).',
   HOT_WATER_REPRESENTED:
     'Pour le DH, la machine qui chauffe l’eau est remplacée par une autre, sur air extérieur, qui garde l’eau stockée à 55 °C jour et nuit. Le DH dépend de la chaleur que perdent les ballons et les tuyaux, et leurs pertes viennent du fichier.',
   BOILER_LEFT_OUT:
@@ -120,6 +124,10 @@ const read: Partial<Record<Code, string>> = {
     'Des ballons d’eau chaude servent plusieurs groupes ou les deux zones. Chacun en a une part selon sa surface, avec sa propre eau chaude (annexe III, éq. 988 et 2362).',
   LOOP_OF_BUILDINGS:
     'La boucle d’eau chaude dessert plusieurs bâtiments, zones ou groupes. Celui-ci en a sa part selon la surface (annexe III, éq. 1737).',
+  FILE_WITHOUT_HOT_WATER:
+    'Les résultats du fichier ne comptent pas l’eau chaude, alors qu’il décrit des robinets. Notre calcul la compte : son Cep ne se compare pas à celui du fichier.',
+  HOT_WATER_NETWORK_MISSING:
+    'Les robinets renvoient à un réseau d’eau chaude que le fichier ne contient pas. Seule la sous-station peut chauffer cette eau : nous les y relions directement, sans tuyaux entre les deux (annexe III, § 9.7.3). Si ces tuyaux existent, ils perdent de la chaleur que nous ne comptons pas, et le Cep est trop favorable.',
   LOOP_WITHOUT_LOSS:
     'Le fichier donne des pertes nulles aux tuyaux de la boucle d’eau chaude. Nous les prenons telles quelles, mais tout tuyau perd de la chaleur : le Cep peut être trop favorable.',
   WOOD_BOILER_READING:
@@ -159,7 +167,7 @@ const read: Partial<Record<Code, string>> = {
   COOLING_NOT_USED:
     'La machine peut rafraîchir, mais le bâtiment n’est pas climatisé d’après le fichier. Elle ne chauffe donc que les pièces et l’eau (AMB-306).',
   AUXILIARY_DEFAULT:
-    'Le fichier marque la puissance des auxiliaires de la machine air/air comme une valeur par défaut, et donne aussi une part. Nous prenons la valeur par défaut de 2 %, et non cette part (AMB-273).',
+    'Le fichier marque la puissance des auxiliaires de la machine air/air comme une valeur par défaut, et donne aussi une part. Nous prenons la valeur par défaut de 2 %, et non cette part (AMB-273). Si la machine rafraîchit aussi, le calcul au plus proche des résultats officiels prend en froid la veille du mode froid (AMB-318).',
   TANK_SHARE_ZERO:
     'Le fichier donne à l’appoint électrique ou à la chaudière derrière la pompe à chaleur une part nulle du ballon. Le haut du ballon n’aurait alors pas d’eau : il est calculé avec quatre couches égales (AMB-275).',
   WATER_HEATERS_BY_HOMES:
@@ -174,6 +182,8 @@ const read: Partial<Record<Code, string>> = {
     'Les nombres de logements des émetteurs d’eau chaude ne donnent pas ensemble celui du bâtiment. Chaque émetteur garde le sien, comme au § 9.6.3.2.2.2 de l’annexe III : un logement peut en avoir plusieurs.',
   VENTILATION_OF_MEAN_HOME:
     'Plusieurs caissons de ventilation, ou des réseaux qui diffèrent. Chaque logement reçoit la moyenne de leurs débits, de leurs fuites et de la puissance des ventilateurs. Ces valeurs sont les mêmes à chaque heure : les résultats sont donc ceux du bâtiment (annexe III, § 6.2 et 6.5).',
+  ANNUAL_INERTIA_CLASS:
+    'Le fichier a le code 3 ou 4 pour l’inertie annuelle, que l’annexe III (p. 313) ne connaît pas. À côté, il donne la capacité et la surface d’échange d’une classe des règles Th-Bat : 2000 kJ/(K·m²) pour légère ou 6000 pour moyenne, avec 1 m²/m². Nous les lisons comme des valeurs saisies (AMB-284).',
   ANNUAL_INERTIA_CODE:
     'Le fichier a pour l’inertie annuelle un code que l’annexe III (p. 313) ne connaît pas. Sa capacité est celle de l’inertie séquentielle, que le défaut reprend aussi : les deux lectures donnent la même valeur.',
   SEQUENTIAL_AREA:
@@ -208,6 +218,10 @@ const read: Partial<Record<Code, string>> = {
     'Le fichier donne plusieurs générateurs aux radiateurs électriques, par exemple un pour les salles de bains. Nous en calculons un seul, avec la somme des puissances. L’écart ne vient que des heures où l’un d’eux est trop faible.',
   ZONES_SHARE_HEATERS:
     'Les radiateurs électriques des deux zones ont un générateur commun. Chaque zone a sa part de la puissance selon la surface. S’il reste raccordé toute l’année, les deux zones ont la même saison de chauffage (annexe III, éq. 839 et 840).',
+  RADIATORS_WITH_COMPUTERS:
+    'Des radiateurs chauffés par des ordinateurs (annexe III, § 16.14). La plus grande partie de l’électricité des ordinateurs ne compte dans aucun poste, comme le dit la méthode. Deux lectures du texte comptent : en veille, ces radiateurs ne donnent pas de chaleur que personne n’a demandée (AMB-332), et chaque génération chauffe sa propre part de la surface (AMB-333).',
+  RADIATOR_CLASS:
+    'Le fichier donne aux radiateurs une classe de variation spatiale que le texte réserve à l’air soufflé. C’est un choix de l’étude : nous la prenons telle quelle. Sous un plafond de moins de 4 m, elle compte 0 K, contre 0,2 K pour la classe des émetteurs rayonnants. Le Cep peut donc être un peu trop favorable (annexe III, tableau 82, p. 514, AMB-331).',
   CAR_PARK_VENTILATION:
     'Un parking ventilé. Ses ventilateurs suivent le § 10.3 de l’annexe III tel qu’il est imprimé, sans comparaison avec une vraie étude.',
   CAR_PARK_DETECTION:
@@ -398,6 +412,14 @@ const lines: Record<string, ((study: OpenedStudy) => Line) | undefined> = {
     ),
     L('partagée selon la surface', 'shared by floor area')
   ],
+  FILE_WITHOUT_HOT_WATER: () => [
+    L('Eau chaude absente des résultats du fichier', 'No hot water in the results of the file'),
+    L('comptée ici : les deux Cep ne se comparent pas', 'counted here: the two Cep are not comparable')
+  ],
+  HOT_WATER_NETWORK_MISSING: () => [
+    L('Réseau d’eau chaude absent du fichier', 'Hot-water network missing in the file'),
+    L('compté sans tuyaux ni pertes : le Cep peut être trop bas', 'counted without pipes or losses: Cep may be too low')
+  ],
   LOOP_WITHOUT_LOSS: () => [
     L('Pertes de la boucle d’eau chaude', 'Losses of the hot-water loop'),
     L('nulles dans le fichier, prises telles quelles', 'zero in the file, taken as written')
@@ -467,7 +489,7 @@ const lines: Record<string, ((study: OpenedStudy) => Line) | undefined> = {
   ],
   AUXILIARY_ZERO: () => [
     L('Veille de la climatisation réversible', 'Standby of the reversible air conditioning'),
-    L('0 W, lu comme une valeur certifiée', '0 W, read as a certified value')
+    L('0 W en chaud, lu comme une valeur certifiée', '0 W in heating, read as a certified value')
   ],
   STOVE_LEVELS: () => [
     L('Niveaux chauffés par le poêle', 'Levels heated by the stove'),
@@ -546,7 +568,7 @@ const lines: Record<string, ((study: OpenedStudy) => Line) | undefined> = {
   ],
   AUXILIARY_DEFAULT: () => [
     L('Auxiliaires de la machine air/air', 'Auxiliaries of the air-to-air machine'),
-    L('valeur par défaut de 2 %', 'default of 2%')
+    L('valeur par défaut de 2 % en chaud', 'default of 2% in heating')
   ],
   TANK_SHARE_ZERO: () => [
     L('Part de l’appoint dans le ballon', 'Part of the backup in the tank'),
@@ -581,6 +603,13 @@ const lines: Record<string, ((study: OpenedStudy) => Line) | undefined> = {
   VENTILATION_OF_MEAN_HOME: () => [
     L('Ventilations différentes', 'Different ventilation units'),
     L('moyenne de tous les logements', 'mean of all homes')
+  ],
+  ANNUAL_INERTIA_CLASS: () => [
+    L('Inertie annuelle', 'Annual inertia'),
+    L(
+      'valeurs de la classe Th-Bat, telles qu’elles sont dans le fichier',
+      'values of the Th-Bat class, as they are in the file'
+    )
   ],
   ANNUAL_INERTIA_CODE: () => [
     L('Inertie annuelle', 'Annual inertia'),
@@ -662,6 +691,17 @@ const lines: Record<string, ((study: OpenedStudy) => Line) | undefined> = {
   ZONES_SHARE_HEATERS: () => [
     L('Radiateurs électriques communs aux deux zones', 'Electric heaters shared by both zones'),
     L('puissance partagée selon la surface', 'power shared by floor area')
+  ],
+  RADIATORS_WITH_COMPUTERS: () => [
+    L('Radiateurs chauffés par des ordinateurs', 'Radiators that heat with computers'),
+    L(
+      'l’essentiel de l’électricité des ordinateurs ne compte pas, selon la méthode',
+      'most of the electricity of the computers does not count, by the method'
+    )
+  ],
+  RADIATOR_CLASS: () => [
+    L('Variation spatiale des radiateurs', 'Variation in space of the radiators'),
+    L('classe de l’air soufflé, telle qu’elle est dans le fichier', 'class for blown air, as it is in the file')
   ],
   CAR_PARK_VENTILATION: () => [
     L('Ventilateurs du parking', 'Fans of the car park'),
@@ -755,6 +795,8 @@ export function otherwise(study: OpenedStudy): Otherwise[] {
   ]
 }
 const onlyCep = new Set<string>([
+  'FILE_WITHOUT_HOT_WATER',
+  'HOT_WATER_NETWORK_MISSING',
   'AIR_UNIT_ROOMS',
   'AIR_MACHINES_SHARED',
   'INDOOR_FANS',
@@ -796,6 +838,8 @@ const onlyCep = new Set<string>([
   'CEILING_FAN_CODES',
   'SOLAR_PANEL_READING',
   'OUTDOOR_PLANT',
+  'RADIATORS_WITH_COMPUTERS',
+  'RADIATOR_CLASS',
   'CAR_PARK_VENTILATION',
   'CAR_PARK_DETECTION',
   'LIGHTING_POWER'
@@ -949,8 +993,8 @@ const why: Partial<Record<Code, () => Line>> = {
   INERTIA_VALUES: () => [
     L('l’inertie séquentielle ou annuelle', 'the sequential or annual inertia'),
     L(
-      'L’inertie séquentielle ou annuelle est absente, sa surface d’échange est nulle, ou son code n’existe pas dans la méthode. Pour une classe d’inertie annuelle, notre DH est loin du résultat officiel et nous ne savons pas pourquoi : nous ne le donnons pas.',
-      'The sequential or annual inertia is missing, its exchange area is zero, or the method does not know its code. For a class of annual inertia our DH is far from the official result and we do not know why, so we do not give it.'
+      'L’inertie séquentielle ou annuelle est absente, elle stocke de la chaleur avec une surface d’échange nulle, ou son code n’existe pas dans la méthode. Les codes 3 et 4 de l’inertie annuelle ne sont lus qu’avec les valeurs des classes légère et moyenne des règles Th-Bat.',
+      'The sequential or annual inertia is missing, it stores heat with an exchange area of zero, or the method does not know its code. The codes 3 and 4 of the annual inertia are read only with the values of the classes light and medium of the Th-Bat rules.'
     )
   ],
   HOT_WATER_SYSTEM: () => [

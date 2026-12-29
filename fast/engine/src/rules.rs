@@ -128,6 +128,7 @@ rules! {
     windows_setpoint: WindowsSetpoint = "WINDOWS_AT_SETPOINT" { Published = "published", Closest = "closest" }
     windows_night: WindowsNight = "WINDOWS_FOLLOW_NIGHT" { Published = "published", Closest = "closest" }
     fans_setpoint: FansSetpoint = "FANS_AT_SETPOINT" { Published = "published", Closest = "closest" }
+    slow_storage: SlowStorage = "SLOW_STORAGE_STANDS_STILL" { Published = "published", Closest = "closest" }
     // The same, for the energy use alone.
     season_at_once: SeasonAtOnce = "EQUIPMENT_FOLLOWS_AT_ONCE" { Published = "published", Closest = "closest" }
     tank_room: TankRoom = "TANK_ROOM_20C" { Published = "published", Closest = "closest" }

@@ -10,7 +10,7 @@ import { alike, raisedBy } from './rsee-row.js'
 import type { XmlNode } from './rsee-xml.js'
 import type { Records } from './rsee-records.js'
 import {
-  auxiliariesOf, compressorIn, file, fitsEmitters, generationOf, positive, programmeOf, spatialClasses, tables, tanksOf, temporalControlOf,
+  auxiliariesOf, auxiliariesOfCooling, compressorIn, file, fitsEmitters, generationOf, positive, programmeOf, spatialClasses, tables, tanksOf, temporalControlOf,
   type HotWater, type Installed, type Names, type Reading, type SummerStudy
 } from './rsee-equipment.js'
 import { fansOf, heatersBeside, ofFans, type HeatersBeside } from './rsee-air-emitters.js'
@@ -99,7 +99,7 @@ function machineOf(reading: Reading, machine: XmlNode, part: number): Omit<Other
   if (!fits) return undefined
   return { identicalMachines: 1, idleRatio,
     heating: { performance: { ...scaled(heating.performance, part), nominalHeatingPowerAt7W: heating.power * part }, ...heating.block },
-    cooling: { performance: scaled(cooling.performance, part), nominalCoolingPowerW: cooling.power * part, ...cooling.block } } as unknown as Omit<OtherReversibleMachine, 'generatorId'>
+    cooling: { performance: scaled(cooling.performance, part), nominalCoolingPowerW: cooling.power * part, ...auxiliariesOfCooling(reading, machine), ...cooling.block } } as unknown as Omit<OtherReversibleMachine, 'generatorId'>
 }
 
 /** The machines of one generation, each as the part of one home. Those without priority share each demand by their power. */

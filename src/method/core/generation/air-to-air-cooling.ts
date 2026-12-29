@@ -174,7 +174,7 @@ interface AirToAirUnitIdentity {
   readonly outdoorUnit: 'NON_DUCTED' | 'DUCTED';
   /** Rdim: identical machines (A 27004). */
   readonly identicalMachines: number;
-  /** Statut_taux / Taux: one Waux,0 per machine (§8.23.3.6.1). */
+  /** Statut_taux / Taux: one Waux,0 per machine (§8.23.3.6.1). A reversible machine gives that of its heating mode. */
   readonly idleRatio: IdleRatioInput;
 }
 
@@ -208,6 +208,11 @@ interface ReversibleHeatingModeBase {
 interface ReversibleCoolingModeBase {
   /** ✅ A 23368 « deux puissances nominales différentes sont nécessaires »: Pngen_fr. */
   readonly nominalCoolingPowerW: Watts;
+  /**
+   * AMB-318: Statut_Taux_Fr and Taux_Fr, the share of the cooling mode for the power at rest. The published method does not use it: it
+   * counts only with the rule STANDBY_OF_COOLING_MODE. Without it that rule takes the default of 1 %.
+   */
+  readonly idleRatio?: IdleRatioInput;
   /** Fonc_compr (same kind as heating) with Typo_emetteur_fr = 4 and the cooling LRcontmin/CcP. */
   readonly compressor: CompressorControl;
   readonly limits: AirToAirCoolingLimits;
@@ -275,7 +280,12 @@ export interface AirToAirReversibleGenerator extends AirToAirUnitIdentity, PartO
 
 export type AirToAirCoolingDeclaration = AirToAirCoolingGenerator | AirToAirReversibleGenerator;
 
+/** AMB-318: in cooling, a reversible machine takes the power at rest of its cooling mode in place of that of its heating mode. */
+export type StandbyOfCoolingMode = 'OWN_HYPOTHESIS:STANDBY_OF_COOLING_MODE';
+
 interface PreparedCoolingMode {
+  /** Waux,0 in cooling, W. That of the heating mode in a reversible machine, but for the rule STANDBY_OF_COOLING_MODE. */
+  readonly idlePowerPerMachine: Watts;
   readonly nominalCoolingPowerW: Watts;
   readonly eer: readonly (readonly number[])[];
   readonly usefulEer: readonly (readonly number[])[];
@@ -318,7 +328,7 @@ export interface PreparedAirToAirReversible {
   readonly generationId: string;
   readonly groupId: string;
   readonly identicalMachines: number;
-  /** ✅ §8.23.3.6.1 reversible: one Waux,0 = Taux × heating Pabs(4,4) at 7/20 °C, default Taux 0,02. */
+  /** ✅ §8.23.3.6.1 reversible, as published for both modes: one Waux,0 = Taux × heating Pabs(4,4) at 7/20 °C, default Taux 0,02. */
   readonly idlePowerPerMachine: Watts;
   readonly heating: PreparedHeatingMode;
   readonly cooling: PreparedCoolingMode;
@@ -588,8 +598,10 @@ function structuralIssues(value: unknown): readonly Refusal[] {
       .map(key => refuse(`.${key}`, 'MISSING_INPUT', `Supply ${key} explicitly; it has no conventional value.`)) });
     collected.push(matrixObjectIssues('.heating', product.heating, heatingModeKeys, measuredHeatingKeys,
       BRANCH_KEYS.heatingPerformance, BRANCH_KEYS.heatingLimits));
-    collected.push(matrixObjectIssues('.cooling', product.cooling, coolingModeKeys, measuredCoolingKeys,
+    const { idleRatio: ownShare, ...cooling } = isRecord(product.cooling) ? product.cooling : {};
+    collected.push(matrixObjectIssues('.cooling', isRecord(product.cooling) ? cooling : product.cooling, coolingModeKeys, measuredCoolingKeys,
       BRANCH_KEYS.coolingPerformance, BRANCH_KEYS.coolingLimits));
+    if (ownShare !== undefined) collected.push(branchIssues('.cooling.idleRatio', ownShare, 'status', BRANCH_KEYS.idleRatio));
   } else {
     collected.push(matrixObjectIssues('', product, coolingOnlyKeys, measuredCoolingKeys,
       BRANCH_KEYS.coolingPerformance, BRANCH_KEYS.coolingLimits));
@@ -683,23 +695,23 @@ function finite(name: string, value: number | undefined, minimum: number, maximu
 
 const freeze = <T>(rows: readonly (readonly T[])[]) => Object.freeze(rows.map(row => Object.freeze([...row])));
 
-function prepareCoolingMode(path: string, block: AirToAirCoolingBase | ReversibleCoolingMode, idleRatio: number): PreparedCoolingMode {
+function prepareCoolingMode(path: string, block: AirToAirCoolingBase | ReversibleCoolingMode, idle: ReturnType<typeof prepareIdlePower>): PreparedCoolingMode {
   finite(`${path}nominalCoolingPowerW`, block.nominalCoolingPowerW, Number.MIN_VALUE);
   const matrix = prepareCoolingMatrix(AIR_AIR_COOLING_MATRIX, block);
   const limits = block.limits;
   validateOperatingLimits(LABEL, limits, limits?.selector === 'EITHER' || limits?.selector === 'BOTH' ? [
     [`${path}limits.maximumOutdoorAirC`, limits.maximumOutdoorAirC], [`${path}limits.minimumIndoorAirC`, limits.minimumIndoorAirC]] : []);
   return Object.freeze({
-    nominalCoolingPowerW: block.nominalCoolingPowerW,
+    idlePowerPerMachine: idle.idlePowerPerMachine, nominalCoolingPowerW: block.nominalCoolingPowerW,
     eer: freeze(matrix.eer), usefulEer: freeze(matrix.usefulEer), absorbedPowerW: freeze(matrix.absorbedPowerW),
     cellProvenance: freeze(matrix.cellProvenance), inputPerformanceKind: matrix.inputPerformanceKind,
     compressor: globalThis.structuredClone(block.compressor), limits: Object.freeze({ ...limits }),
-    ...prepareContinuousControl(LABEL, block.compressor, idleRatio),
+    ...prepareContinuousControl(LABEL, block.compressor, idle.ratio),
   });
 }
 
 /** Value-level preparation of a structurally admitted declaration; throws plain errors. */
-function prepareAdmitted(product: AirToAirCoolingDeclaration): PreparedAirToAirCooling | PreparedAirToAirReversible {
+function prepareAdmitted(product: AirToAirCoolingDeclaration, standby?: StandbyOfCoolingMode): PreparedAirToAirCooling | PreparedAirToAirReversible {
   for (const key of ['generatorId', 'generationId', 'groupId'] as const) {
     if (typeof product[key] !== 'string' || !product[key].trim()) throw new Error(`${LABEL} requires nonempty ${key}.`);
   }
@@ -711,7 +723,7 @@ function prepareAdmitted(product: AirToAirCoolingDeclaration): PreparedAirToAirC
     const idle = prepareIdlePower(LABEL, 'COOLING', product.idleRatio, pivotCell(AIR_AIR_COOLING_MATRIX, matrix.absorbedPowerW));
     return Object.freeze({
       [preparedCoolingBrand]: true as const, declaration: globalThis.structuredClone(product), ...ownership,
-      idlePowerPerMachine: idle.idlePowerPerMachine, cooling: prepareCoolingMode('', product, idle.ratio),
+      idlePowerPerMachine: idle.idlePowerPerMachine, cooling: prepareCoolingMode('', product, idle),
     });
   }
   // ✅ Reversible: « W_aux,0 est un paramètre commun … au point pivot … du mode chauffage. La valeur
@@ -729,9 +741,12 @@ function prepareAdmitted(product: AirToAirCoolingDeclaration): PreparedAirToAirC
     compressor: globalThis.structuredClone(product.heating.compressor), limits: Object.freeze({ ...heatingLimits }),
     ...prepareContinuousControl(LABEL, product.heating.compressor, idle.ratio),
   });
+  // AMB-318: the share of the cooling mode is checked in every calculation, and used only with the rule.
+  const coolingIdle = prepareIdlePower(LABEL, 'COOLING', product.cooling.idleRatio ?? { status: 'SOURCE_DEFAULT' },
+    pivotCell(AIR_AIR_COOLING_MATRIX, prepareCoolingMatrix(AIR_AIR_COOLING_MATRIX, product.cooling).absorbedPowerW));
   return Object.freeze({
     [preparedReversibleBrand]: true as const, declaration: globalThis.structuredClone(product), ...ownership,
-    idlePowerPerMachine: idle.idlePowerPerMachine, heating, cooling: prepareCoolingMode('cooling.', product.cooling, idle.ratio),
+    idlePowerPerMachine: idle.idlePowerPerMachine, heating, cooling: prepareCoolingMode('cooling.', product.cooling, standby === undefined ? idle : coolingIdle),
   });
 }
 
@@ -747,11 +762,11 @@ export function prepareAirToAirCooling(product: AirToAirCoolingGenerator): Prepa
 }
 
 /** REQ-088: validate an admitted reversible machine and preprocess both matrices once. */
-export function prepareAirToAirReversible(product: AirToAirReversibleGenerator): PreparedAirToAirReversible {
+export function prepareAirToAirReversible(product: AirToAirReversibleGenerator, standby?: StandbyOfCoolingMode): PreparedAirToAirReversible {
   const refused = structuralIssues(product);
   if (refused.length > 0) throw refused[0];
   if (product.kind !== 'AIR_OUTDOOR_RECYCLED_AIR_REVERSIBLE') throw new Error(`${LABEL} reversible preparation requires the reversible kind.`);
-  return prepareAdmitted(product) as PreparedAirToAirReversible;
+  return prepareAdmitted(product, standby) as PreparedAirToAirReversible;
 }
 
 interface HourOwnership {
@@ -865,10 +880,10 @@ function modeOutputs(mode: 'HEATING' | 'COOLING', wholeHour: CoreResult, request
   });
 }
 
-function coolingCore(product: { readonly identicalMachines: number; readonly idlePowerPerMachine: Watts },
+function coolingCore(product: { readonly identicalMachines: number },
   mode: PreparedCoolingMode, requested: number, outdoor: number, indoor: number, authorized: boolean, idleShare: number, availableFraction = 1) {
   return calculateThermodynamicHourCore({ mode: 'COOLING', spec: AIR_AIR_COOLING_MATRIX, usefulPerformance: mode.usefulEer,
-    absorbedPowerW: mode.absorbedPowerW, control: { idlePowerPerMachine: product.idlePowerPerMachine,
+    absorbedPowerW: mode.absorbedPowerW, control: { idlePowerPerMachine: mode.idlePowerPerMachine,
       continuousMinimumLoadingRatio: mode.continuousMinimumLoadingRatio,
       continuousCopRatioAtMinimum: mode.continuousCopRatioAtMinimum },
     compressor: mode.compressor, limits: coolingLimitView(mode.limits), identicalMachines: product.identicalMachines,
@@ -914,7 +929,8 @@ export function calculateAirToAirCoolingHour(product: PreparedAirToAirCooling, r
  * - Waux,0 is common to both modes and booked once (A 30025–30028): inside the running mode's
  *   Pabs_LR (Eqs1303/1310/1317); otherwise at zero load or outside limits « pour le mode chauffage
  *   au cours de la saison de chauffage ou une saison mixte » and « pour le mode refroidissement, au
- *   cours de la saison de refroidissement »; not in mid-season.
+ *   cours de la saison de refroidissement »; not in mid-season. With the rule STANDBY_OF_COOLING_MODE (AMB-318) an hour
+ *   that books it under cooling takes the power of the cooling mode. It is still booked once.
  * - Per mode, the reported request is `remainingEnergy` (Eq1028, the caller's Eq1015 carry), including a
  *   request of a mode not authorised this hour, which `ineffectiveRequestEnergy` also flags (diagnostic).
  */

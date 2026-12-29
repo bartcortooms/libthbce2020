@@ -5,7 +5,7 @@
 import { ClimateZone } from './method/core/climate/types.js'
 import { meanHome } from './method/authoring/mean-home.js'
 import {
-  auxiliariesOf, compressorIn, emissionOf, file, fitsEmitters, generationOf, generationsOf, limitsOf, positive, programmeOf, tables,
+  auxiliariesOf, auxiliariesOfCooling, compressorIn, emissionOf, file, fitsEmitters, generationOf, generationsOf, limitsOf, positive, programmeOf, tables,
   type HotWater, type Installed, type Mode, type Names, type Reading, type SummerStudy
 } from './rsee-equipment.js'
 import { tankAndMachineOf, waterOfBoth } from './rsee-air-and-water.js'
@@ -51,7 +51,7 @@ function generatorOf(reading: Reading, machine: XmlNode, { groupId, generationId
   const same = { generatorId, generationId, groupId, technology: 'OUTDOOR_AIR_TO_RECYCLED_AIR', indoorUnits: 'NON_DUCTED', outdoorUnit: 'NON_DUCTED', identicalMachines: 1, idleRatio }
   const performance = { ...heating.performance, nominalHeatingPowerAt7W: heating.power }
   return cooled ? { kind: 'AIR_OUTDOOR_RECYCLED_AIR_REVERSIBLE', service: 'HEATING_AND_COOLING', category: 'REVERSIBLE', ...same, heating: { performance, ...heating.block },
-    cooling: { performance: cooling.performance, nominalCoolingPowerW: cooling.power, ...cooling.block } }
+    cooling: { performance: cooling.performance, nominalCoolingPowerW: cooling.power, ...auxiliariesOfCooling(reading, machine), ...cooling.block } }
     : { kind: 'AIR_OUTDOOR_RECYCLED_AIR_HEATING', service: 'HEATING', category: 'NON_REVERSIBLE_HEATING', ...same, performance, ...heating.block }
 }
 

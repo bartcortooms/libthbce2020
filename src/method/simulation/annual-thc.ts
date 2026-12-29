@@ -53,6 +53,7 @@ import { residentialThCScenario } from './thc-hourly-controls.js';
 import { captureThCSeasonalNetworkConnections, ThCSeasonalNetworkInputError } from './thc-seasonal-network-scope.js';
 import type { ThCWeatherYear } from '../weather.js';
 import { isAirUnitWithHeaters, resolveAirUnitWithHeaters } from '../core/thermal-model/air-unit-with-heaters.js';
+import { accumulateRadiatorsWithComputers, type RadiatorsWithComputersHour, type RadiatorsWithComputersPeriod } from '../core/generation/radiators-with-computers.js';
 import { accumulateAirUnitHeaters, airUnitHeatersOpening, type AirUnitHeatersLedger, type AirUnitHeatersPeriod } from './air-unit-heaters-hour.js';
 import { kelvinToCelsius, wattHours, type WattHours } from '../utils/units.js';
 import { CET_STORAGE_LABEL, SHARED_LABEL, resolveIndirectHpStandingLoss } from '../core/thermal-model/dh-indirect-hp-storage.js';
@@ -418,6 +419,8 @@ export interface ThCPeriodEnergy {
   electricEmitter?: { fresh: WattHours; supplied: WattHours; consumed: WattHours };
   /** AMB-115: the electric heaters beside an air unit, already inside the heating service. The unit has `airToAirHeatPump`. */
   electricHeaters?: AirUnitHeatersPeriod;
+  /** AMB-332: the radiators with computers. All but `uncounted` is already inside the heating service and its electricity. */
+  radiatorsWithComputers?: RadiatorsWithComputersPeriod;
   /** REQ-094: the second heater in the tank. `consumed` is electricity and is included once in ECS electricity. For a boiler it is that of its fan and pump. */
   integratedTankBackup?: { requested: WattHours; supplied: WattHours; consumed: WattHours; saturatedHours: number };
   /** Only with a solar water heater. The pump and the element are inside `electricity.consumed.ecs`. */
@@ -680,6 +683,8 @@ export interface ResidentialThCHour {
     readonly consumed: WattHours; readonly remaining: WattHours };
   /** AMB-115: present only with electric heaters beside an air unit. */
   readonly electricHeaters?: AirUnitHeatersLedger;
+  /** AMB-332: present only with radiators that heat with computers. */
+  readonly radiatorsWithComputers?: RadiatorsWithComputersHour;
   readonly shared?: { readonly generationAmbient: number; readonly ecsRuntimeFraction: number;
     readonly heatingAvailableFraction: number; readonly commonIdleDiagnostic: WattHours;
     readonly chargeTemperature: ReturnType<ReturnType<typeof prepareIndirectHpStorage>['chargeTemperature']>;
@@ -1305,6 +1310,7 @@ function accumulate(period: ThCPeriodEnergy, row: ResidentialThCHour) {
   addBoilerBackup(period, row.boilerBackup);
   accumulateElectricEmitter(period, row);
   accumulateAirUnitHeaters(period, row);
+  accumulateRadiatorsWithComputers(period, row);
   if (period.heatingBackup !== undefined && row.heatingBackup !== undefined) {
     const backup = period.heatingBackup; const hour = row.heatingBackup;
     backup.requested = wattHours(backup.requested + hour.requested);
@@ -1737,6 +1743,7 @@ function* directYear(input: DirectFamilyThCAnnualInput, trace?: EnergyTrace) {
         downstreamAirC: reversibleHeating.downstreamAirC, fullLoadCop: reversibleHeating.fullLoadPerformance,
         ineffectiveRequest: reversibleHeating.ineffectiveRequestEnergy } }),
       ...(result.heatersHour === undefined ? {} : { electricHeaters: result.heatersHour.ledger }),
+      ...('withComputers' in result.generation.heating ? { radiatorsWithComputers: result.generation.heating.withComputers } : {}),
       ...(coolingRow === undefined ? {} : { cooling: coolingRow }),
       ...(photovoltaic === undefined ? {} : { photovoltaic: photovoltaicHour(photovoltaic, input.weather, endHour,
         electricity, result.householdAppliances, input.photovoltaic!.homes ?? 1, trace?.panels) }),

@@ -2,9 +2,10 @@
 import { readFileSync } from 'node:fs'
 import { URL } from 'node:url'
 import { beforeAll, describe, expect, it } from 'vitest'
-import { importRseeEnergy } from 'libthbce2020'
+import { compileDeclaration, importRseeEnergy, simulate, siteOf, teachingClimate, withEnergyProfile } from 'libthbce2020'
 import { assessAirToAirCoolingDeclaration } from '../dist/method/core/generation/air-to-air-cooling.js'
 import { calculateAirToAirGroupHour, prepareAirToAirGroup } from '../dist/method/core/generation/air-to-air-group.js'
+import { prepareAirGenerations } from '../dist/method/core/generation/air-to-air-generations.js'
 import { calculateDryingHour, evaporatorCoil } from '../dist/method/core/thermal-model/air-drying.js'
 import { indoorFanElectricity, indoorFanSpeed } from '../dist/method/simulation/thc-indoor-fans.js'
 import { codes, component, cooled, replaced, run } from './rsee-homes.js'
@@ -66,6 +67,57 @@ describe('machines without priority', () => {
     expect(paths({ ...generator(a), indoorUnits: 'DUCTED', indoorFans: { ...fans, lowSpeedW: -1 } })).toEqual(['.indoorFans.lowSpeedW'])
     expect(paths({ ...generator(a), indoorUnits: 'DUCTED', indoorFans: { ...fans, veryLowSpeedW: 5 } })).toEqual(['.indoorFans.veryLowSpeedW'])
   })
+})
+
+describe('the power at rest in cooling, with the rule for official results (AMB-318)', () => {
+  // Heating absorbs 1000 W at its rating point and has a share of 1 %: 10 W. Cooling absorbs 2000 W: 20 W by default, and 60 W with an entered 3 %.
+  const rule = 'OWN_HYPOTHESIS:STANDBY_OF_COOLING_MODE', own = { idleRatio: { status: 'CERTIFIED', ratio: 0.03 } }
+  const product = (entered = {}, id = 'a', part = 1) => { const { cooling, ...rest } = machine(id, 4000 * part, 6000 * part); return { ...rest, cooling: { ...cooling, ...entered } } }
+  const at = { endHour: 1, outdoorAirC: 35, heatingIndoorAirC: 27, coolingIndoorAirC: 27, heatingRequestIncludingCarry: 0, coolingRequestIncludingCarry: 0 }
+  const hour = (declared, hypothesis, seasonType, coolingRequestIncludingCarry = 0) => calculateAirToAirGroupHour(prepareAirToAirGroup(declared, hypothesis), { ...at, seasonType, coolingRequestIncludingCarry })
+
+  it.each([['as published', {}, undefined, 10], ['as published beside an entered share', own, undefined, 10], ['by default', {}, rule, 20], ['with an entered share', own, rule, 60]])('is that of its mode, %s', (_, entered, hypothesis, watts) => {
+    const used = (...request) => { const { heating, cooling } = hour(generator(product(entered)), hypothesis, ...request); return [heating.consumedEnergy, cooling.consumedEnergy] }
+    expect(used('COOLING')).toEqual([0, expect.closeTo(watts, 9)])
+    // Half of 6 kW, on and off (Eqs. 1300 to 1303): half the hour at 2000 W, and starts of half a minute over 2 minutes. The power at rest is part of the 2000 W.
+    const atHalf = (2000 - watts) * (0.5 + 0.5 * 0.5 * 0.5 / 2) + watts
+    for (const season of ['COOLING', 'MIXED']) expect(used(season, 3000)).toEqual([0, expect.closeTo(atHalf, 9)])
+    // Without a demand a season with both belongs to heating (AMB-163), so the hour counts once. Between the seasons nothing counts.
+    expect([used('MIXED'), used('HEATING'), used('MID')]).toEqual([[expect.closeTo(10, 9), 0], [expect.closeTo(10, 9), 0], [0, 0]])
+  })
+
+  it('adds up over several machines and generations', () => {
+    const both = generator(product(own, 'a', 0.25), product({}, 'b', 0.75))
+    expect(hour(both, rule, 'COOLING').cooling.consumedEnergy).toBeCloseTo(0.25 * 60 + 0.75 * 20, 9)
+    const apart = prepareAirGenerations({ ...generator(product(own, 'a', 0.25)), share: { heating: 0.25, cooling: 0.25 },
+      otherGenerations: [{ ...product({}, 'b', 0.75), generationId: 'second', share: { heating: 0.75, cooling: 0.75 } }] }, rule)
+    expect(apart.generations.map(({ machines }) => machines.machines[0].machine.cooling.idlePowerPerMachine)).toEqual([expect.closeTo(15, 9), expect.closeTo(15, 9)])
+  })
+
+  it('needs a share that can be one, also when it is not used', () => {
+    const paths = entered => assessAirToAirCoolingDeclaration(generator(product(entered))).map(({ inputPath }) => inputPath)
+    expect(paths(own)).toEqual([])
+    expect(paths({ idleRatio: { status: 'CERTIFIED' } })).toEqual(['.cooling.idleRatio.ratio'])
+    expect(() => prepareAirToAirGroup(generator(product({ idleRatio: { status: 'CERTIFIED', ratio: 1.5 } })))).toThrow()
+  })
+
+  it.each([[0, 0.0077, { status: 'CERTIFIED', ratio: 0.0077 }], [1, 0.02, { status: 'JUSTIFIED', ratio: 0.02 }], [0, 0, { status: 'CERTIFIED', ratio: 0 }], [2, 0.0077, undefined], [0, 7, undefined]])(
+    'reads status %i with %d from a study file', (status, ratio, wanted) => {
+      const { declaration } = importRseeEnergy(replaced(cooled(), '<Statut_Taux_Fr>2<', `<Statut_Taux_Fr>${status}</Statut_Taux_Fr><Taux_Fr>${ratio}</Taux_Fr><Other>2<`).replace('<Other>2</Statut_Taux_Fr>', ''))
+      const { generator: { idleRatio, cooling } } = component(declaration, 'air-units')
+      expect([idleRatio, cooling.idleRatio]).toEqual([{ status: 'SOURCE_DEFAULT' }, wanted])
+    })
+
+  it('changes the cooling of a year in the closest calculation and in no other', async () => {
+    const { declaration } = importRseeEnergy(replaced(cooled(), '<Statut_Taux_Fr>2<', '<Statut_Taux_Fr>0</Statut_Taux_Fr><Taux_Fr>0.05</Taux_Fr><Other>2<').replace('<Other>2</Statut_Taux_Fr>', ''))
+    const study = compileDeclaration(declaration, teachingClimate(siteOf(declaration))), plain = globalThis.structuredClone(declaration)
+    delete component(plain, 'air-units').generator.cooling.idleRatio
+    const year = (one, profile) => simulate(profile ? withEnergyProfile(one, profile) : one, { indicators: ['finalEnergy'] }).then(({ finalEnergy }) => finalEnergy.detail.annual.electricity.consumed)
+    const [published, withoutShare, compared] = [await year(study), await year(compileDeclaration(plain, study.climate)), await year(study, 'hypotheses:cooling-standby')]
+    expect(withoutShare).toEqual(published)
+    expect(compared.cooling).toBeGreaterThan(published.cooling)
+    expect(compared.heating).toBeCloseTo(published.heating, 6)
+  }, 60000)
 })
 
 describe('the fans of the indoor units against the cases of the specification', () => {

@@ -56,7 +56,7 @@ function envelopeOfGroup(whole: RseeImport, zonePlace: number, place: number, ho
   const { fileResults, ...said } = withoutCeilings(report), printed = fileResults?.groups?.filter(item => item.zone === zonePlace)[place]
   const { dh, dhMax } = printed ?? {}
   return { declaration: globalThis.structuredClone(alone), report: { ...said, building: { ...said.building, dwellings: homes },
-    ...(printed ? { fileResults: { ...(dh === undefined ? {} : { dh }), ...(dhMax === undefined ? {} : { dhMax }) } } : {}) } }
+    ...(printed ? { fileResults: { ...(fileResults?.withoutHotWater ? { withoutHotWater: true } : {}), ...(dh === undefined ? {} : { dh }), ...(dhMax === undefined ? {} : { dhMax }) } } : {}) } }
 }
 
 /** One group of the file with the links of its equipment. */

@@ -15,6 +15,9 @@ pub struct Storage {
     at: usize,
     sum_24: f64,
     sum_336: f64,
+    /// How many temperatures came in, and the sum of those of hours 15 to 336 (rule SLOW_STORAGE_STANDS_STILL).
+    count: usize,
+    kept: f64,
 }
 
 /// Classes of Table 54 (p. 313): capacity of the two-week mass per m², `None` for an unknown class.
@@ -57,12 +60,14 @@ impl Storage {
             at: 0,
             sum_24: 0.0,
             sum_336: 0.0,
+            count: 0,
+            kept: 0.0,
         })
     }
 
     /// From conductances in W/K and what the slow masses hold beyond the faster ones, J/K.
     pub fn of(h_seq: f64, h_ann: f64, more_seq: f64, more_ann: f64) -> Storage {
-        Storage { h_seq, h_ann, rate_ms: more_seq / 3600.0, rate_ma: more_ann / 3600.0, ms: 18.0, ma: 18.0, ring: vec![0.0; 337], at: 0, sum_24: 0.0, sum_336: 0.0 }
+        Storage { h_seq, h_ann, rate_ms: more_seq / 3600.0, rate_ma: more_ann / 3600.0, ms: 18.0, ma: 18.0, ring: vec![0.0; 337], at: 0, sum_24: 0.0, sum_336: 0.0, count: 0, kept: 0.0 }
     }
 
     /// Sets the state, with the past of the daily mass, the most recent hour first.
@@ -83,7 +88,16 @@ impl Storage {
         let n = self.ring.len();
         let (one, all) = if rules.slow_means == SlowMeans::AsPrinted { (self.ring[(self.at + n - 25) % n], self.ring[self.at]) } else { (0.0, 0.0) };
         let day = if h <= 24 { 18.0 } else { (self.sum_24 + one) / 24.0 };
-        let weeks = if h <= 336 { 19.0 } else { (self.sum_336 + all) / 336.0 };
+        let weeks = if h <= 336 {
+            19.0
+        } else if rules.slow_storage == SlowStorage::Published {
+            (self.sum_336 + all) / 336.0
+        } else if h <= 350 {
+            self.sum_336 / 336.0
+        } else {
+            // Only the last 14 hours move.
+            (self.kept + (1..=14).map(|k| self.ring[(self.at + n - k) % n]).sum::<f64>()) / 336.0
+        };
         let (drive_s, drive_a) = if rules.slow_drive == SlowDrive::Figure { (weeks, day) } else { (day, weeks) };
         let step = |t: &mut f64, link: f64, rate: f64, drive: f64| {
             if link == 0.0 {
@@ -100,6 +114,11 @@ impl Storage {
     /// Takes the mass temperature at the end of an hour.
     pub fn push(&mut self, mq: f64) {
         let n = self.ring.len();
+        // The first one is the temperature before hour 1.
+        if (15..=336).contains(&self.count) {
+            self.kept += mq;
+        }
+        self.count += 1;
         self.sum_24 += mq - self.ring[(self.at + n - 24) % n];
         self.sum_336 += mq - self.ring[(self.at + 1) % n];
         self.ring[self.at] = mq;
