@@ -117,7 +117,7 @@ For the DH and the Cep each hour also starts from the moisture of the air. We co
 | DH | 270 | 2.3 °C·h | 1e-9 | 1e-8 °C·h |
 | Cep | 275 | 0.021 kWh/m² | 2e-11 | The part that depends on the DH takes over its difference. In every other respect the hours agree |
 
-The largest DH difference that we have seen is 2.7 °C·h, among the choices of the house that the Atelier describes. There too the library jumps between the same two results, when a wall changes by 1e-11. The library itself refused the other random houses. In 330 earlier ones the Bbio differed by at most 0.044 points, and in 42 earlier ones the Cep by 0.2 kWh/m².
+The library itself refused the other random houses. In 330 earlier ones the Bbio differed by at most 0.044 points, and in 42 earlier ones the Cep by 0.2 kWh/m².
 
 In 400 other houses, with the rules of `closest`, the Bbio differed by at most 0.097 points. The 40 that differed most agree to 1e-9 from the temperatures of the library. The tests allow 0.1. In 89 more, all of which it calculates, the largest differences were 0.003 points of Bbio, 7.9 °C·h and 0.10 kWh/m². Half of them differ by less than 0.001 °C·h and 0.0002 kWh/m². From the temperatures of the library their DH agrees to 1e-9. In the house with 7.9 °C·h, a change of one part in a hundred billion makes the DH of the library itself jump between 357 and 366 °C·h, and in the one with 0.10 kWh/m² a change of a few millionths in the size of one window does the same to its Cep.
 

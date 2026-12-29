@@ -130,7 +130,9 @@ export function ceilingOn(item: Figures, key: Judged): Nearest {
 }
 /**
  * How far apart two DH can be, in °C·h, and still be of the same summer. A window that opens or stays shut on a rounding
- * difference moves the year by as much as this, and the fast calculation may round the other way.
+ * difference moves the year, and the fast calculation may round the other way. Among the choices of the two houses of the
+ * opening that made 2.7 at most, so 3 is the next whole number. Other houses can jump
+ * by up to 8 (docs/fast.md, "How sure a DH is"): a limit of 8 would leave real effects of small choices unsaid.
  */
 export const sameDh = 3
 export const nearDh = (fig: Figure, a: Figures, b: Figures) =>
