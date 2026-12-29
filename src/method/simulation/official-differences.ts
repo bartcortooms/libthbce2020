@@ -22,6 +22,8 @@ export interface OfficialDifference {
   readonly words: Readonly<Partial<Record<ComparedIndicator, string>>>;
   /** The calculations that take it in the profile `closest`. */
   readonly closest: readonly ComparedIndicator[];
+  /** Set when the DH of offices may take the rule too. The others were found in homes and are refused there. */
+  readonly dhOfOffices?: true;
   /** How sure we are that official results follow it. `UNTESTED`: it only shows how much a rule weighs. */
   readonly confidence: 'HIGH' | 'MEDIUM' | 'UNTESTED';
   readonly evidence: string;
@@ -60,8 +62,8 @@ export const officialDifferences = {
     published: 'The summer factor Sf-e applies during the adaptive comfort period.',
     source: 'Annexe III §5.17.3.3, equations 289–292',
     appliesTo: 'Opaque surfaces in the sun',
-    words: { dh: 'opaque-sun' }, closest: ['dh'], confidence: 'HIGH',
-    evidence: 'With the rule for the sun on bridges it brings most DH values of the studies close to their files, also in studies that had no part in finding it. Somebody else compared it with hourly results for six groups in three blocks of flats ([issue 449](https://github.com/bartcortooms/libthbce2020/issues/449)). Walls and roofs receive the same sun as in the Bbio in all 9,432 hours read within the adaptive comfort period, where the text gives up to 1.74 times as much. Thermal bridges do take the summer factor there, as in the text and here. Hours with other weather in DH than in the Bbio were left out, the heat wave among them.',
+    words: { dh: 'opaque-sun' }, closest: ['dh'], dhOfOffices: true, confidence: 'HIGH',
+    evidence: 'With the rule for the sun on bridges it brings most DH values of the studies close to their files, also in studies that had no part in finding it. Somebody else compared it with hourly results for six groups in three blocks of flats ([issue 449](https://github.com/bartcortooms/libthbce2020/issues/449)). Walls and roofs receive the same sun as in the Bbio in all 9,432 hours read within the adaptive comfort period, where the text gives up to 1.74 times as much. Thermal bridges do take the summer factor there, as in the text and here. Hours with other weather in DH than in the Bbio were left out, the heat wave among them. In offices it rests on few files, and it is the only rule that their DH takes: of four studies two come much closer, one moves from 1 % to 9 % below its file, and the fourth has almost no DH.',
     effect: 'DH 7 % lower'
   },
   WINDOWS_ALL_YEAR: {

@@ -9,7 +9,7 @@ import {
   declaration, compileDeclaration, compileBioclimatic, bioclimaticDeclaration, simulate, prepare, compare,
   distancesToMaxima, explain, type Climate, type Study, type House, type Drawing, type Report,
   type StudyDeclaration, type BioclimaticDeclaration, type SimulationOptions, type StorageHour, type GasWaterHeaterHour, type AirWaterHeatingHour
-  , importRsee, inspectRsee, rseeResults, RseeImportError, exportRsee, RseeExportError, type RseeExport, type RseeExportNote, type RseeImport, type RseeInventory, type RseeFileResults, type RseeNote,
+  , importRseeOffice, type Declaration, type OfficeEquipment, type RseeOfficeCode, importRsee, inspectRsee, rseeResults, RseeImportError, exportRsee, RseeExportError, type RseeExport, type RseeExportNote, type RseeImport, type RseeInventory, type RseeFileResults, type RseeNote,
   houseCeilings, slabOnGround, buriedWall, hygieneFlows, dryAirDensity, departmentClimateZones, type HouseCeilingFacts,
   type HouseCeilings, type Ceiling, flatCeilings, type FlatCeilingFacts, type FlatCeilings, type RseeCeilings, type RseeMissingFact, type SlabOnGround, type GroundTransmittance, type BuriedWall, type WallDeclaration,
   type WetRoomInventory, type HygieneFlows
@@ -132,6 +132,11 @@ export function openStudy(xml: string): { study: RseeImport, file?: RseeFileResu
     if (error instanceof RseeImportError) return error.code
     throw error
   }
+}
+
+export function openOffice(xml: string): Declaration<OfficeEquipment> | readonly RseeOfficeCode[] {
+  const { declaration, blockers } = importRseeOffice(xml)
+  return declaration?.officeEquipment ?? blockers.map(({ code }) => code)
 }
 
 export function writeStudy(input: BioclimaticDeclaration): { xml: string, left: readonly RseeExportNote[] } | string {

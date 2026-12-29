@@ -8,6 +8,7 @@
  * the latter does not certify the physical coverage of the whole group.
  */
 import { c2Generic, computeC2AePae, ctrlEclEinat } from './einat.js';
+import type { OfficeLamps } from './office-lamps.js';
 
 export type BureauxLightingLocalType = 'OFFICE' | 'MEETING_ROOM' | 'CIRCULATION' | 'SANITARY';
 
@@ -18,6 +19,8 @@ export interface BureauxLightingLocal {
   readonly areaRatio: number;
   /** Ratio_ecl_nat,l, §7.1.3.6.5; no conventional office value. */
   readonly daylightAccessRatio: number;
+  /** The installed lamps. Summer comfort needs them. The Bbio takes conventional lamps and does not read them. */
+  readonly lamps?: OfficeLamps;
 }
 
 /**

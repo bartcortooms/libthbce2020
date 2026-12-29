@@ -333,3 +333,14 @@ This page is written by `npm run interpretations`. Change the entry, not this pa
 | AMB-368 | The altitude correction of the outdoor humidity has no lower limit | [Heat balance, people and heat storage](heat-balance.md#initial-conditions-and-seasonal-controls) |
 | AMB-380 | How much water leaves two tanks in one step, closest to official results | [Shared heat pumps](shared-heat-pumps.md#a-boiler-behind-the-heat-pump) |
 | AMB-381 | Fuel of a boiler at rest, and hot water of a wood boiler, closest to official results | [Boilers and stoves of a home](boilers.md#gas-boilers) |
+| AMB-385 | Heat of the installed lamps | [Offices](offices.md#dh-of-offices) |
+| AMB-386 | Hours without air in a balanced unit | [Offices](offices.md#dh-of-offices) |
+| AMB-387 | Extra ventilation | [Offices](offices.md#dh-of-offices) |
+| AMB-388 | Water that evaporates in the stale air | [Offices](offices.md#dh-of-offices) |
+| AMB-389 | Windows opened for fresh air | [Offices](offices.md#dh-of-offices) |
+| AMB-390 | Heat of hot water | [Offices](offices.md#dh-of-offices) |
+| AMB-391 | Start of the year in Th-D | [Offices](offices.md#dh-of-offices) |
+| AMB-392 | Codes for the equipment of offices in a study file | [Offices](offices.md#dh-of-offices) |
+| AMB-393 | Heating and the winter side of the air unit in a study file | [Offices](offices.md#dh-of-offices) |
+| AMB-394 | Windows of offices that open automatically | [Offices](offices.md#dh-of-offices) |
+| AMB-395 | Extra ventilation of a system that only draws air out | [Offices](offices.md#dh-of-offices) |

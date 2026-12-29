@@ -1,5 +1,6 @@
 import { weatherFor } from './climate.js'
 import { planOf, type Study } from './study.js'
+import { evaluateOfficeDh } from './office-dh.js'
 import { early, indicators, measures, type EarlyReport, type Indicator, type Report, type RawIndicators } from './report.js'
 import { extractionsOf, supplyOf } from './extractions.js'
 import { record, type Recording } from './recording.js'
@@ -15,7 +16,7 @@ import { residentialAssumptionsUsed } from './method/authoring/residential-evalu
 import { residentialAssumptionWarnings } from './method/authoring/residential-assumption-paths.js'
 import type { ResidentialAssumption, ResidentialIndicator, ResidentialUnsupported } from './method/authoring/residential-evaluation-types.js'
 
-export const version = '0.17.0'
+export const version = '0.18.0'
 
 export interface SimulationOptions extends Recording {
   /** Omit to calculate all house indicators, or only Bbio for an envelope-only study. */
@@ -101,6 +102,7 @@ export async function simulateBeside(study: Study, options: SimulationOptions, s
   if (options.ledger === true && !requested.includes('bbio') && !requested.includes('dh')) {
     throw new RangeError('The ledger requires bbio or dh.')
   }
+  if (options.ledger === true && requested.includes('dh') && 'office' in state) throw new RangeError('The ledger does not cover the DH of offices.')
   if (options.heatBudget === true && !requested.includes('bbio')) throw new RangeError('The heat budget requires bbio.')
   const { onIndicator } = options
   if (onIndicator !== undefined && typeof onIndicator !== 'function') throw new TypeError('onIndicator must be a function.')
@@ -126,13 +128,25 @@ export async function simulateBeside(study: Study, options: SimulationOptions, s
       ...measures(result) }), ...reportedVentilation(result, request), ...finish(result) }
   }
 
+  return { ...metadata, ...await runBioclimatic(state, study, requested, weather, observations, finish) }
+}
+
+type RunOfStudy = ReturnType<typeof record>
+/** The Bbio of an envelope, and the DH of offices with declared equipment. */
+async function runBioclimatic(state: Extract<ReturnType<typeof planOf>, { kind: 'bioclimatic' }>, study: Study, requested: readonly Indicator[],
+  weather: ReturnType<typeof weatherFor>, observations: RunOfStudy['observations'], finish: RunOfStudy['finish']): Promise<Omit<Report, 'id' | 'version' | 'climate'>> {
   const raw: RawIndicators = {}
   const assumptions = structuredClone(state.input.assumptions)
   for (const key of requested) {
+    if (key === 'dh' && state.office) {
+      const { office } = state
+      raw.dh = await observations.diagnostics.run(() => evaluateOfficeDh(office, state.prepared.building, study.preflight.dh, weather, observations.dh, assumptions))
+      continue
+    }
     if (key !== 'bbio') {
       const unavailable: ResidentialUnsupported = { status: 'unsupported', reasons: [{
         code: 'MISSING_INPUT', inputPaths: ['installation'],
-        message: 'A bioclimatic study has no installed equipment.'
+        message: state.office ? 'Final energy and Cep are not calculated for offices yet.' : 'A bioclimatic study has no installed equipment.'
       }] }
       raw[key] = unavailable
       continue
@@ -142,8 +156,8 @@ export async function simulateBeside(study: Study, options: SimulationOptions, s
     raw.bbio = outcome.status === 'computed' ? { ...outcome,
       assumptionsUsed: residentialAssumptionsUsed(assumptions, 'BBIO', []) } : outcome
   }
-  const limits: Report['limits'] = state.ceiling === undefined ? {}
-    : { bbio: { status: 'computed', value: structuredClone(state.ceiling) } }
-  return { ...metadata, assumptions: withRevealsUncounted(assumptions, state.input.building), assumptionWarnings: residentialAssumptionWarnings(state.input),
+  const limits: Report['limits'] = { ...(state.ceiling && { bbio: { status: 'computed', value: structuredClone(state.ceiling) } }),
+    ...(state.office?.maximum && { dh: { status: 'computed', value: structuredClone(state.office.maximum) } }) }
+  return { assumptions: withRevealsUncounted(assumptions, state.input.building), assumptionWarnings: residentialAssumptionWarnings(state.input),
     limits, ...structuredClone(measures(raw)), ...finish(raw) }
 }
