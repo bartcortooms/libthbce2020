@@ -99,6 +99,13 @@ describe('a refusal', () => {
     expect(() => numbersOf({ building, bbio })).toThrow(expect.objectContaining({ name: 'Refused', code }))
   })
 
+  it('is not given for a building that leaves out its wind exposure, which the library takes as an average one', async () => {
+    const { zones, ...rest } = declaration(compile(house, climate)).building, { windExposure, ...envelope } = rest.envelope
+    expect(windExposure).toBe('average')
+    const study = compileBioclimatic({ ...base, building: { ...rest, zones, envelope } }, climate)
+    const report = await simulate(study, { indicators: ['bbio'] })
+    expect((await loadFast()).bbio(study).bbio).toBeCloseTo(report.bbio.value, 6)
+  })
   it('RULE, for a profile that nobody told it about', () => {
     expect(() => rulesOf({ bbio: { comparisonProfile: 'unheard-of' } })).toThrow(expect.objectContaining({ code: 'RULE' }))
   })

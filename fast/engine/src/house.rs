@@ -528,6 +528,7 @@ fn prepare(rules: &Rules, shell: &Shell, s: &Systems, climate: &Climate, theta_i
             balanced: None,
             shares,
             asked,
+            cooling: None,
             systems,
             boiler,
             boiler_power: s.boiler.as_ref().map_or(0.0, |b| 1000.0 * b.p_nom),

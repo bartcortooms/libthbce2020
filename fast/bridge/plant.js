@@ -55,8 +55,15 @@ function waterOf({ emitter, secondary, location }, context) {
 }
 
 const hysteresisOf = value => value.status === 'SOURCE_DEFAULT_2K' ? 2 : value.kelvin
-const tankOf = ({ volume, maximumTemperature }, loss, { programming, hysteresis }, sensor, departure) =>
-  [volume, loss, PROGRAMMING.indexOf(programming), hysteresisOf(hysteresis), sensor, maximumTemperature - KELVIN, 55, departure]
+/** An electric element in the tank beside its heater, or nothing. The upper half of the tank is its own. */
+function elementOf(backup) {
+  if (backup === 'NONE') return [0]
+  refuse(backup.kind !== 'INTEGRATED_TANK_JOULE_BACKUP' || backup.identicalGenerators !== 1, 'EQUIPMENT', 'a tank with a boiler or a second tank')
+  refuse(backup.heatedFraction.status !== 'SOURCE_DEFAULT_HALF' && backup.heatedFraction.fraction !== 0.5, 'EQUIPMENT', 'an electric element that heats more or less than half of the tank')
+  return [1, PROGRAMMING.indexOf(backup.programming), hysteresisOf(backup.hysteresis), backup.sensorZone, backup.zone, backup.nominalPowerW]
+}
+const tankOf = ({ volume, maximumTemperature, backup = 'NONE' }, loss, { programming, hysteresis }, sensor, departure) =>
+  [volume, loss, PROGRAMMING.indexOf(programming), hysteresisOf(hysteresis), sensor, maximumTemperature - KELVIN, 55, departure, ...elementOf(backup)]
 
 function electricTank(system, context) {
   refuse(system.kind !== 'SINGLE_HOUSE_ECS_ONLY_DIRECT_JOULE_TANK', 'EQUIPMENT', system.kind)
@@ -67,17 +74,18 @@ function electricTank(system, context) {
 }
 
 /** Outdoor and water temperatures beyond which a heat pump gives nothing. A limit that is not there never counts. */
-const limitsOf = ({ selector, minimumOutdoorAirC = -50, maximumDownstreamWaterC = 100 }) => {
+const limitsOf = ({ selector, minimumOutdoorAirC = -50, maximumDownstreamWaterC = 100 }) => kindOf(selector, [minimumOutdoorAirC, maximumDownstreamWaterC])
+const kindOf = (selector, two) => {
   const kind = ['NONE', 'EITHER', 'BOTH'].indexOf(selector)
-  return kind === 0 ? [0, 0, 0] : [kind, minimumOutdoorAirC, maximumDownstreamWaterC]
+  return kind === 0 ? [0, 0, 0] : [kind, ...two]
 }
 /** A tank with a heat pump of its own, on the outdoor air. */
 function heatPumpTank(system, context) {
   const { tank, generator } = system
   refuse(system.others?.length > 0 || (system.tanksPerHome ?? 1) !== 1 || system.partOfTanks !== undefined, 'EQUIPMENT', 'several water heaters')
-  refuse(system.backup !== 'NONE' || tank.productionType !== 0, 'EQUIPMENT', 'a heat pump water heater with an electric element')
   refuse(generator.upstreamSource !== 'EXTERIOR_AIR' || generator.ducting !== 'NON_DUCTED', 'EQUIPMENT', 'a heat pump water heater that does not stand on the outdoor air')
   refuse(generator.compressorControl !== 'ON_OFF', 'EQUIPMENT', 'a heat pump water heater with a variable compressor')
+  refuse(generator.idleRatio.status === 'THAT_OF_THE_ROOM_MACHINE', 'EQUIPMENT', 'one machine for the air of the rooms and the hot water')
   const { matrix, idlePowerPerMachine } = lib.prepareThermodynamicWaterHeaterGenerator(generator)
   const { standingLoss } = lib.prepareThermodynamicWaterHeaterStorage(tank)
   const { transferCoefficient } = lib.resolveThermodynamicWaterHeaterCondenser(system)
@@ -85,6 +93,14 @@ function heatPumpTank(system, context) {
     ...tankOf(tank, raw(standingLoss.effectiveUa), tank.controller, tank.controller.baseSensorZone, system.secondary.distributionTemperature),
     1, tank.condenser.relativeHeight, raw(transferCoefficient),
     ...matrix.usefulEcsCop.flat(), ...kilowatts(matrix.absorbedPowerW), raw(idlePowerPerMachine), 26, 1, 1, ...limitsOf(matrix.limits)]
+}
+
+/** Hot water from the boiler of the rooms, warmed while it is drawn. */
+function boilerWater({ generator, tank, homes = 1, ecsOperatingWaterC }, secondary, emitter, context) {
+  refuse(generator.kind !== 'NATURAL_GAS_CONDENSING_BOILER' || generator.count !== 1 || homes !== 1, 'EQUIPMENT', 'a boiler of another kind, or for several homes')
+  refuse(tank !== undefined, 'EQUIPMENT', 'a tank behind a boiler')
+  refuse(secondary.outsidePipe !== 'NONE', 'EQUIPMENT', 'a pipe outside behind a boiler')
+  return [...waterOf({ emitter, secondary, location: 'HEATED_VOLUME' }, context), 3, ecsOperatingWaterC]
 }
 
 /** The tank of a heat pump that also heats the rooms. */
@@ -131,21 +147,50 @@ function heatingPumpOf({ heating }) {
 function sharedHeatPump(system, context, frost) {
   refuse(system.kind !== 'SINGLE_GROUP_SHARED_HP_WITH_INDIRECT_ECS_STORAGE' || Object.keys(system).some(key => system[key] !== undefined && !SHARED.has(key)), 'EQUIPMENT', 'a heat pump for several homes or with another heater')
   refuse(system.heatPump.kind !== 'SHARED_AIR_OUTDOOR_WATER', 'EQUIPMENT', system.heatPump.kind)
-  refuse(system.storage.productionType !== 0 || system.storage.backup !== 'NONE', 'EQUIPMENT', 'a tank with an electric element or a boiler')
   return lib.prepareSharedHeatPump(system.heatPump, context, frost).machine
 }
 
-/** A gas boiler for the rooms alone. */
-function boilerOf({ generator, unheatedBufferFactor }) {
-  const of = lib.prepareNaturalGasCondensingBoiler(generator)
+/** A heat pump on the pipes of the rooms alone, beside another heater for the water. */
+function ownHeatPump(installation, { location, siteAltitude, group, frost }) {
+  const { installation: found } = lib.resolveHeatingOnlyAirWaterInstallation(installation, location, siteAltitude)
+  refuse(found.generator.kind !== 'AIR_OUTDOOR_WATER_HEATING', 'EQUIPMENT', found.generator.kind)
+  return lib.prepareHeatingOnlyAirWaterInstallation(found, group.id, frost)
+}
+
+/** A gas boiler for the rooms, and also for the hot water if it `makesWater`. */
+function boilerOf({ generator, unheatedBufferFactor }, makesWater) {
+  const of = makesWater ? lib.prepareSharedNaturalGasCondensingBoiler(generator) : lib.prepareNaturalGasCondensingBoiler(generator)
   return [generator.nominalPower / 1000, generator.intermediatePower / 1000, of.nominalEfficiencyPercentPCS, of.intermediateEfficiencyPercentPCS, of.standbyLoss,
     of.standbyAuxiliary, of.nominalAuxiliary, of.intermediateAuxiliary, generator.wallLossCategory - 1, ...(generator.location === 'HEATED_VOLUME' ? [1, 0] : [0, unheatedBufferFactor])].map(raw)
+}
+
+const REVERSIBLE = 'AIR_OUTDOOR_RECYCLED_AIR_REVERSIBLE'
+/** An air conditioner that also heats, as one machine for the whole house. */
+function reversible(machine) {
+  for (const name of ['indoorFans', 'others', 'otherGenerations', 'share', 'homes']) refuse(machine[name] !== undefined, 'EQUIPMENT', 'an air conditioner with ' + name)
+  return lib.prepareAirToAirReversible(machine)
+}
+const CLOCKS = ['FIXED_CLOCK', 'CLOCK_WITH_ROOM_CONTROL', 'NO_CLOCK']
+/** What cools the rooms: nothing, a machine of its own, or the heat pump that also heats them. */
+export function coolingOf({ cooling, coolingGenerator, generators }) {
+  if (cooling === undefined) return [0]
+  const generator = coolingGenerator ?? generators?.cooling, both = generator?.kind === REVERSIBLE
+  refuse(!both && generator?.kind !== 'AIR_OUTDOOR_RECYCLED_AIR_COOLING', 'COOLING', generator?.kind)
+  refuse(both && generators.heating.generatorId !== generator.generatorId, 'COOLING', 'an air conditioner that heats beside another heater')
+  refuse(cooling.distribution !== 'FICTITIOUS_LOSSLESS_ID_TYPE_0', 'COOLING', 'pipes with cold water')
+  const machine = both ? reversible(generator) : lib.prepareAirToAirCooling(generator), { cooling: of } = machine, { selector, maximumOutdoorAirC, minimumIndoorAirC } = of.limits
+  refuse(machine.identicalMachines !== 1, 'COOLING', 'several air conditioners')
+  const emitter = lib.resolveThCCoolingEmitter(cooling.emitter), variable = of.compressor.kind !== 'ON_OFF'
+  return [1, emitter.convectiveFraction, emitter.sensorAirFraction, raw(emitter.spatialVariation), raw(emitter.temporalVariation), 0, 1,
+    CLOCKS.indexOf(cooling.programming.kind), both ? 1 : 0, ...of.usefulEer.flat(), ...kilowatts(of.absorbedPowerW), raw(machine.idlePowerPerMachine), 2,
+    variable ? of.continuousMinimumLoadingRatio : 1, variable ? of.continuousCopRatioAtMinimum : 1, ...kindOf(selector, [maximumOutdoorAirC, minimumIndoorAirC])]
 }
 
 /** What heats the rooms without water. For the DH its energy does not count, so nothing of the heater is asked there. */
 function dryHeaterOf(heater) {
   if (heater === undefined) return [0]
   if (heater.kind === 'DIRECT_JOULE') return [3, raw(heater.nominalPower)]
+  if (heater.kind === REVERSIBLE) return [4, ...heatingPumpOf({ heating: { ...reversible(heater), ...reversible(heater).heating } })]
   refuse(heater.kind !== 'AIR_OUTDOOR_RECYCLED_AIR_HEATING', 'EQUIPMENT', heater.kind)
   return [4, ...heatingPumpOf({ heating: lib.prepareAirToAirHeatPump(heater) })]
 }
@@ -155,16 +200,19 @@ function dryHeaterOf(heater) {
  * of rooms without water, and `frost` for the rule SMALL_HEAT_PUMP_IN_FROST.
  */
 export function equipmentOf(declarations, context) {
-  const { system, emitter, directJouleTank, thermodynamicWaterHeater, sharedHp, gasHeatingInstallation: gas, hydraulic, generationControl, unheatedBufferFactor } = declarations
-  refuse([directJouleTank, thermodynamicWaterHeater, sharedHp].filter(Boolean).length !== 1, 'EQUIPMENT', 'hot water')
-  refuse(!sharedHp && !gas && hydraulic !== undefined, 'EQUIPMENT', 'a heat pump for the heating beside another for the water')
+  const { system, emitter, directJouleTank, thermodynamicWaterHeater, sharedHp, gasHeatingInstallation: gas, heatingInstallation: own, sharedGasHeatingInstallation: both,
+    hydraulic, generationControl, unheatedBufferFactor } = declarations
+  refuse([directJouleTank, thermodynamicWaterHeater, sharedHp, both].filter(Boolean).length !== 1, 'EQUIPMENT', 'hot water')
+  refuse(!sharedHp && !gas && hydraulic !== undefined, 'EQUIPMENT', 'heating pipes without their heater')
   const air = airOf(system, context.blownDensity)
   if (sharedHp) {
     const machine = sharedHeatPump(sharedHp, { groupId: context.group.id, generationId: hydraulic.generationId, emitter, hydraulic }, context.frost)
     return [...air, ...sharedTank(sharedHp, sharedHp, machine, unheatedBufferFactor, context), 1, ...pipesOf(hydraulic, generationControl, unheatedBufferFactor, context), ...heatingPumpOf(machine)]
   }
-  const water = directJouleTank ? electricTank(directJouleTank, context) : heatPumpTank(thermodynamicWaterHeater, context)
-  return [...air, ...water, ...(gas ? [2, ...pipesOf(gas.hydraulic, gas.generationControl, gas.unheatedBufferFactor, context), ...boilerOf(gas)] : dryHeaterOf(context.heater))]
+  const water = both ? boilerWater(both, declarations.domesticHotWater, declarations.ecsEmitter, context)
+    : directJouleTank ? electricTank(directJouleTank, context) : heatPumpTank(thermodynamicWaterHeater, context), boiler = gas ?? both
+  return [...air, ...water, ...(own ? [1, ...pipesOf(own.hydraulic, own.generationControl, own.unheatedBufferFactor, context), ...heatingPumpOf({ heating: ownHeatPump(own, context) })]
+    : boiler ? [2, ...pipesOf(boiler.hydraulic, boiler.generationControl, boiler.unheatedBufferFactor, context), ...boilerOf(boiler, both !== undefined)] : dryHeaterOf(context.heater))]
 }
 
 const EMITTERS = new Set(['CONVENTIONAL_SINGLE_JOULE', 'SINGLE_NON_DUCTED_AIR', 'SINGLE_HYDRONIC_RADIATOR', 'SINGLE_HYDRONIC_UNDERFLOOR'])

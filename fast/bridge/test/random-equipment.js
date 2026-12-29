@@ -2,7 +2,7 @@
 import { dice } from './random-house.js'
 
 /** The declaration of an example with all its names those of another, so that parts of the two fit together. */
-const renamed = (declaration, from, to) => JSON.parse(JSON.stringify(declaration).replaceAll(from, to))
+export const renamed = (declaration, from, to) => JSON.parse(JSON.stringify(declaration).replaceAll(from, to))
 const component = (declaration, id) => declaration.installation.components.find(each => each.id === id)
 
 /** Water at 50 °C in a tank with other litres or losses gives another heat to the rooms of the first hour: the library works its start out anew. */
@@ -42,7 +42,7 @@ function tankAt({ chance, between, one, whole }, system) {
 }
 
 /** Radiators or a floor on their pipes, with a law for the temperature of the water. */
-function pipesAt({ chance, between, one }, { emitter, hydraulic, generationControl }, floor, least) {
+export function pipesAt({ chance, between, one }, { emitter, hydraulic, generationControl }, floor, least) {
   const drop = between(3, 10), warm = Math.max(least + drop, between(floor ? 28 : 35, floor ? 40 : 55))
   hydraulic.nominalEmitterDropK = drop
   hydraulic.nominalFlowM3PerHour = between(0.4, 1.5)

@@ -3,7 +3,7 @@ import * as lib from './library.js'
 import { Refused, refuse } from './refusal.js'
 import { supported } from './rules.js'
 
-const VERSION = 2
+const VERSION = 5
 const HOUSE = 1, COOLING = 26
 /** Heat from an inner surface to the rooms, and m² of inner surfaces for each m² of floor. */
 const SURFACE_WM2K = 9.1, INNER_SURFACES = 4.5
@@ -175,7 +175,7 @@ const part = 'id name groupId area uValue orientation inclination bFactor buffer
 const fields = Object.fromEntries(Object.entries({
   building: 'id name location zones envelope noiseZone regulatoryReferenceSurface solarizedBuffers constructionYear',
   bbio: 'initialization initialHumidity comparisonProfile sharedZoneBbio',
-  envelope: 'buildingId walls windows floors roofs linearThermalBridges pointThermalBridges q4PaSurf windExposure',
+  envelope: 'buildingId walls windows floors roofs linearThermalBridges pointThermalBridges vrBoxes q4PaSurf windExposure',
   zone: 'id name usage groups isHeated isCooled infiltrationGeometry dwellingInfo effectiveQ4PaSurf',
   dwellingInfo: 'numberOfDwellings averageDwellingArea numberOfMainRooms', infiltrationGeometry: 'hZone pressureHeightBand winterTraversant',
   group: 'id name zoneId area volume height inertiaClass customInertia heatingSetpoint coolingSetpoint openingStackHeight residentialBbioVentilationSystems windowsToUnheatedSpaces windowSpan',
@@ -183,11 +183,15 @@ const fields = Object.fromEntries(Object.entries({
   windows: `id name groupId area uValue orientation inclination bFactor type openingType noiseZone aouvMaxFraction assembledSolarFactors baySolar bareLight revealNearMask
     pmType pmAirPassageClass uValueWithPM protectedAssembledSolarFactors protectedLightTransmission pmStoreIsExterior hasSecondPM pmMotorized pmDetecPres
     gpmControl gpmClockType gpmDaySchedule gpmAutoController manualVenetianOptics manualVenetianOpticsThC manualVenetianOpticsThD product buffered nonSolarizedBuffer`,
+  vrBoxes: 'id name groupId area uValue configuration windowId bFactor bufferSpaceId',
   linearThermalBridges: 'id name type groupIds bFactor ratioPsiBoundary psiValue length radiation'
 }).map(([kind, names]) => [kind, new Set(names.trim().split(/\s+/))]))
 export function known(kind, item) {
   for (const [name, value] of Object.entries(item ?? {})) refuse(value !== undefined && !fields[kind].has(name), 'UNKNOWN_FIELD', [kind, item.id, name].filter(Boolean).join(' '))
 }
+
+/** The library takes the word, or the choice of the exposure that the method gives to every site. Both mean the same. */
+export const hasNormalWind = ({ windExposure }) => windExposure === 'average' || windExposure?.kind === 'SOURCE_NORMAL_SCREENING'
 
 /**
  * The rooms and what is around them, for either calculation. `numbers` takes what differs: the flow of the supply and of the extracted air, and
@@ -199,12 +203,13 @@ export function roomsOf(building, opens) {
   refuse(zone.usage !== HOUSE, 'NOT_A_HOUSE')
   refuse(building.solarizedBuffers?.length > 0, 'SOLARIZED_BUFFER')
   refuse(envelope.pointThermalBridges.length > 0, 'POINT_BRIDGE')
-  refuse(envelope.windExposure !== 'average', 'SITE_WIND')
+  // The library calculates every site as an average one, also where a building does not say so.
+  refuse(envelope.windExposure !== undefined && envelope.windExposure !== 'average', 'SITE_WIND')
   refuse(group.heatingSetpoint !== 19, 'SETPOINT', 'heating')
   refuse(group.coolingSetpoint !== undefined && group.coolingSetpoint !== COOLING, 'SETPOINT', 'cooling')
   known('building', building); known('zone', zone); known('group', group); known('envelope', envelope)
   known('dwellingInfo', zone.dwellingInfo); known('infiltrationGeometry', zone.infiltrationGeometry)
-  for (const kind of ['walls', 'roofs', 'floors', 'windows', 'linearThermalBridges']) for (const item of envelope[kind]) known(kind, item)
+  for (const kind of ['walls', 'roofs', 'floors', 'windows', 'vrBoxes', 'linearThermalBridges']) for (const item of envelope[kind] ?? []) known(kind, item)
   const masks = new Masks(), noise = lib.resolveBayOpeningNoiseExposure(building)
   const q4 = envelope.q4PaSurf ?? zone.effectiveQ4PaSurf
   const { facadeAreaM2, roofAreaM2 } = lib.classifyGroupLossSurfaces(building, group.id)

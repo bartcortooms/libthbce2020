@@ -417,9 +417,9 @@ fn limits(o: &Obj) -> R<UseLimits> {
         w => return l.unknown("stops", w, "never, either, both"),
     };
     let r = if kind == LimitKind::None {
-        UseLimits { kind, theta_min_am: 0.0, theta_max_av: 0.0 }
+        UseLimits { kind, cools: false, amont: 0.0, aval: 0.0 }
     } else {
-        UseLimits { kind, theta_min_am: l.num("source_below", -50.0, 100.0)?, theta_max_av: l.num("water_above", -50.0, 100.0)? }
+        UseLimits { kind, cools: false, amont: l.num("source_below", -50.0, 100.0)?, aval: l.num("water_above", -50.0, 100.0)? }
     };
     l.done()?;
     Ok(r)

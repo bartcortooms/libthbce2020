@@ -155,7 +155,7 @@ fn the_text_that_was_proved_has_not_changed() {
 
 #[test]
 fn the_specification_that_was_proved_has_not_changed() {
-    for (component, version) in [("group-exchanges", "0.1.5"), ("group-gains", "0.1.5"), ("group-heat-balance", "0.1.3"), ("heating-and-cooling-need", "0.3.3")] {
+    for (component, version) in [("group-exchanges", "0.1.5"), ("group-gains", "0.1.5"), ("group-heat-balance", "0.1.3"), ("heating-and-cooling-need", "0.3.4")] {
         let text = read_to_string(format!("../../spec/components/{component}.yaml")).unwrap();
         let now = text.lines().find_map(|l| l.strip_prefix("version: ")).unwrap().trim();
         assert_eq!(now, version, "{component} has another version. {LOOK}");

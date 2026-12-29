@@ -6,22 +6,17 @@ import { loadFast } from '../fast/index.js'
 import { numbersOfDh, preparedDh, rulesOfDh, supportedDh } from '../fast/bridge/index.js'
 import { compareDh, randomFull, summerAt } from '../fast/bridge/test/compare-dh.js'
 import {
-  compile, compileDeclaration, compileShape, exampleHouse, officialDifferences, simulate, siteOf, teachingClimate, withComfortProfile
+  compile, compileDeclaration, compileShape, declaration, exampleCombi, exampleFloorPv, exampleHouse, officialDifferences, simulate, siteOf, teachingClimate, withComfortProfile
 } from '../dist/index.js'
 
 const systems = ['electric', 'air-air', 'air-water', 'gas'], both = ['published', 'closest']
 const example = kind => { const house = exampleHouse(kind); return compile(house, teachingClimate(siteOf(house))) }
-/**
- * Degree hours between the two when each hour starts from the library. The electric tank of the library decides by a rounding error whether it heats
- * once more after it is full, so its heat to the rooms differs a little. The other houses agree to a rounding error themselves.
- */
-const TANK = 0.1
+/** Degree hours between the two when each hour starts from the library. */
 async function agree(study) {
-  const tank = preparedDh(study).declarations.directJouleTank !== undefined
   const found = await compareDh(study, 1e-6)
   expect(found.library ?? found.refused).toBeUndefined()
-  expect(found.ledResult).toBeLessThan(tank ? TANK : 1e-6)
-  if (!tank) expect(found.first).toBeUndefined()
+  expect(found.ledResult).toBeLessThan(1e-6)
+  expect(found.first).toBeUndefined()
 }
 
 describe('the fast DH agrees with the library', () => {
@@ -30,6 +25,14 @@ describe('the fast DH agrees with the library', () => {
   for (const seed of [2, 5, 8, 11, 14, 27, 28]) for (const profile of both) it(`random house ${seed}, ${profile}`, async () => {
     const full = randomFull(seed)
     await agree(withComfortProfile(compileDeclaration(full, await summerAt(full)), profile))
+  })
+  it.each(both)('a heat pump for a heated floor, and an element in the tank of another, %s', async profile => {
+    const house = exampleFloorPv()
+    await agree(withComfortProfile(compile(house, teachingClimate(siteOf(house))), profile))
+  })
+  it.each(both)('a gas boiler that also makes the hot water, %s', async profile => {
+    const house = exampleCombi()
+    await agree(withComfortProfile(compile(house, teachingClimate(siteOf(house))), profile))
   })
   // One word can stand for two rules.
   const words = new Set(Object.entries(officialDifferences).filter(([id]) => supportedDh[id] === 'engine').map(([, { words: { dh } }]) => dh))
@@ -45,6 +48,9 @@ it('knows every rule of the register for the DH', () => {
 })
 
 describe('a refusal of the DH', () => {
+  // An electric element that heats less than half of the tank.
+  const element = { kind: 'INTEGRATED_TANK_JOULE_BACKUP', generatorId: 'element', identicalGenerators: 1, nominalPowerW: 1500, zone: 3, sensorZone: 3, relativeHeight: 0.5, programming: 'PERMANENT',
+    hysteresis: { status: 'SOURCE_DEFAULT_2K' }, heatedFraction: { status: 'ENTERED', fraction: 0.4 }, source: 'test', basis: 'REFERENCE_EQUIPMENT' }
   const plain = kind => {
     const { building: { zones: [zone], ...rest }, declarations } = preparedDh(example(kind))
     return globalThis.structuredClone({ building: { ...rest, zones: [{ ...zone }] }, declarations: { ...declarations } })
@@ -54,8 +60,13 @@ describe('a refusal of the DH', () => {
     ['OPENING', 'electric', d => { d.bayOpenings = { ...d.bayOpenings, hygienicWindowAeration: 'DECLARED' } }],
     ['VENTILATION', 'electric', d => { d.system = { kind: 'BALANCED' } }],
     ['EQUIPMENT', 'electric', d => { delete d.directJouleTank }],
-    ['EQUIPMENT', 'air-air', d => { d.thermodynamicWaterHeater = { ...d.thermodynamicWaterHeater, backup: 'ELECTRIC' } }],
+    ['EQUIPMENT', 'air-air', d => {
+      const { tank } = d.thermodynamicWaterHeater
+      d.thermodynamicWaterHeater = { ...d.thermodynamicWaterHeater, backup: element, tank: { ...tank, kind: 'THERMODYNAMIC_WATER_HEATER_TANK_WITH_INTEGRATED_JOULE', productionType: 1, backup: element } }
+    }],
     ['EQUIPMENT', 'air-water', d => { d.sharedHp = { ...d.sharedHp, heatingBackup: {} } }],
+    ['EQUIPMENT', 'electric', d => { d.pelletHeatingInstallation = {} }],
+    ['SITE_WIND', 'electric', d => { d.windExposure = 'exposed' }],
     ['UNKNOWN_FIELD', 'electric', d => { d.somethingNew = {} }]
   ])('%s, %s', (code, kind, change) => {
     const copy = plain(kind)
@@ -74,6 +85,19 @@ describe('the entry libthbce2020/fast', () => {
     const found = (await loadFast()).dh(study)
     expect(Object.keys(found)).toEqual(['dh'])
     expect(found.dh).toBeCloseTo(report.dh.value, 5)
+  })
+  it('takes the other name of a site with ordinary wind', async () => {
+    const published = example('air-air'), full = globalThis.structuredClone(declaration(published)), fast = await loadFast()
+    full.installation.house.dh.windExposure = { kind: 'SOURCE_NORMAL_SCREENING' }
+    expect(fast.dh(compileDeclaration(full, published.climate))).toEqual(fast.dh(published))
+  })
+  it('says that the tank of a heat pump stays cold', async () => {
+    const full = globalThis.structuredClone(declaration(example('air-air')))
+    full.installation.components.find(({ kind }) => kind === 'THERMODYNAMIC_WATER_HEATER').system.generator.ecs.performance.absorbedPowerPivotW = 60
+    const study = compileDeclaration(full, teachingClimate(siteOf(full))), fast = await loadFast()
+    expect(fast.dh(study)).toMatchObject({ coldTank: true })
+    expect(fast.cep(study)).toMatchObject({ coldTank: true })
+    await agree(study)
   })
   it('refuses the combined house, with a code and words', async () => {
     const combined = JSON.parse(readFileSync(new URL('../examples/combined-house.json', import.meta.url), 'utf8'))

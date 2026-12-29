@@ -42,9 +42,8 @@ macro_rules! rules {
 rules! {
     shutter_occupancy: ShutterOccupancy = "occupancy-for-shutters.words-or-loops" { Loops = "loops", Words = "words" }
     people_formula: PeopleFormula = "occupants-and-internal-gains.formula-of-houses-and-of-flats" { Equations = "as-in-the-equations", Figure = "as-in-the-figure" }
-    light_sun_height: LightSunHeight = "sun-and-sky-on-a-surface.unit-of-the-sun-height-in-the-illuminance" { Radians = "radians", Degrees = "degrees" }
-    /// Not a reading of the specification yet: what the reveal does beside a fin or an overhang.
-    reveal_edges: RevealEdges = "window-factors.reveal-beside-a-near-mask" { OfTheMask = "deepens-that-mask", EachEdge = "deepens-it-and-shades-from-every-edge" }
+    light_sun_height: LightSunHeight = "sun-and-sky-on-a-surface.unit-of-the-sun-height-in-the-illuminance" { Degrees = "degrees", Radians = "radians" }
+    reveal_edges: RevealEdges = "window-factors.reveal-with-a-fin-or-overhang" { EachEdge = "every-edge", OfTheMask = "only-the-edge-with-one" }
     ground_from_below: GroundFromBelow = "sun-and-sky-on-a-surface.ground-seen-from-below" { AsPrinted = "as-printed", View = "share-of-the-view" }
     solar_factor_e: SolarFactorE = "opaque-walls.what-selects-the-solar-factor" { AdaptivePeriod = "adaptive-period", Calculation = "kind-of-calculation" }
     wind_empty: WindEmpty = "shutter-closing.wind-in-an-empty-zone" { Equation = "as-the-equation", Always = "always" }
@@ -53,6 +52,8 @@ rules! {
     wind_hot_day: WindHotDay = "shutter-closing.wind-after-a-hot-day" { Raised = "raised", NotRaised = "not-raised" }
     overruled_day: OverruledDay = "shutter-closing.day-of-an-overruled-window" { Clock = "clock-of-the-control", Light = "light-on-the-window" }
     opening_exact: OpeningExact = "window-opening.exactly-at-the-limit" { Open = "open", Shut = "shut" }
+    /// Not a reading of the specification, which takes the season of the group: when nobody opens a window of a cooled house by hand.
+    cooled_windows: CooledWindows = "window-opening.season-that-shuts-a-cooled-house" { Group = "of-the-group", Equipment = "of-the-equipment" }
     /// Not a reading of the specification: the library gives 1.5 m to every house that a person describes.
     draught: Draught = "window-airflow.height-of-the-draught" { AsPrinted = "tall-houses-have-their-own", Fixed = "always-1.5-m" }
     opening_path: OpeningPath = "window-opening.path-between-the-branches" { Direction = "by-the-direction", Between = "between-the-branches", Branch = "on-one-branch-or-the-other", Loop = "whole-loop" }
@@ -130,13 +131,12 @@ rules! {
     // The same, for the energy use alone.
     season_at_once: SeasonAtOnce = "EQUIPMENT_FOLLOWS_AT_ONCE" { Published = "published", Closest = "closest" }
     tank_room: TankRoom = "TANK_ROOM_20C" { Published = "published", Closest = "closest" }
+    summer_boiler: SummerBoiler = "HOT_WATER_AT_FULL_LOAD" { Published = "published", Closest = "closest" }
 }
 
 /// The readings of the library libthbce2020 0.14.0 as published, where they are not those of the specification.
 const LIBRARY_PUBLISHED: &[(&str, &str)] = &[
     ("bbio-ventilation.inlets-of-the-project", "none"),
-    ("window-factors.reveal-beside-a-near-mask", "deepens-it-and-shades-from-every-edge"),
-    ("sun-and-sky-on-a-surface.unit-of-the-sun-height-in-the-illuminance", "degrees"),
     ("comfort-gaps.factor-of-the-warm-gap", "whole-gap"),
     ("season-running-sums.start-of-the-restart-sum", "one-day-after"),
     ("season-running-sums.start-of-the-warm-sum", "one-day-until-four-weeks"),
@@ -147,6 +147,7 @@ const LIBRARY_PUBLISHED: &[(&str, &str)] = &[
     ("window-opening.path-between-the-branches", "between-the-branches"),
     ("window-opening.start-of-opening", "one-degree"),
     ("window-opening.exactly-at-the-limit", "shut"),
+    ("window-opening.season-that-shuts-a-cooled-house", "of-the-equipment"),
     ("window-airflow.height-of-the-draught", "always-1.5-m"),
     ("long-heat-storage.hours-in-the-means", "as-printed"),
     ("group-heat-balance.start-of-the-summer-year", "steady-in-the-first-hour"),

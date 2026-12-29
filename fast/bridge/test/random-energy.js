@@ -47,7 +47,7 @@ export function withEnergy(seed, declaration, { 'air-air': airAir, 'electric-pv'
   // The start of the year, which the library compares with the equipment.
   const { state } = thc.initialCheckpoint
   state.openingStates = thc.bayOpenings === 'NONE' ? [] : thc.bayOpenings.bayIds.map(bayId => ({ groupId: group.id, bayId, endHour: 0, interval: { lower: 0, upper: 0 } }))
-  for (const { generator, start } of [heating, { generator: water.system.generator, start: water.start }]) if (start?.thc?.carry && generator) {
+  for (const { generator, start } of [heating, { generator: water.system?.generator, start: water.start }]) if (start?.thc?.carry && generator) {
     const { generatorId, generationId } = generator
     start.thc.carry = { ...(generator.kind === 'DIRECT_JOULE' ? generator : { generatorId, generationId }), remainingEnergy: 0 }
   }
@@ -59,6 +59,8 @@ export function withEnergy(seed, declaration, { 'air-air': airAir, 'electric-pv'
     const tank = prepareThermodynamicWaterHeaterHour(water.system, 'TH_C', { group, usage }).initialCheckpoint()
     water.start.thc.thermodynamicWaterHeater = tank
     state.recoveredWaterHeat = tank.recoveredForNextHour
-  } else delete heating.start.thc.connected.storage
+  } else if (heating.start.thc.connected) delete heating.start.thc.connected.storage
+  // A boiler that makes the hot water as it is drawn left nothing in the rooms yet.
+  else state.recoveredWaterHeat = { convective: 0, radiative: 0 }
   return declaration
 }

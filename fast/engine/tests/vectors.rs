@@ -433,7 +433,10 @@ fn again(g: &G, r: &Rules) -> Out {
     only(g.l("n_ahead").windows(2).all(|x| x[0] < x[1]), "hours in another order")?;
     let slots: Vec<Slot> = g.l("p_ch").iter().map(|p| Slot { p_ch: *p as i8, ..Slot::default() }).collect();
     let x = restart(r, kind, &slots, 0, g.b("Aut_ch_eff"), g.n("theta_ext"), g.n("theta_base_ext"), g.n("theta_iich_plus"), g.n("theta_iich_relance_1"));
-    Ok(vec![("theta_iich_relance", v(x))])
+    let clock = match g.w("Type_pgrm_fr") { "1" => CoolingClock::FixedHours, "2" => CoolingClock::FixedHoursIndoor, _ => CoolingClock::None };
+    let slots: Vec<Slot> = g.l("p_fr").iter().map(|p| Slot { p_ch: *p as i8, ..Slot::default() }).collect();
+    let y = restart_cooling(r, clock, &slots, 0, g.b("Aut_fr_eff"), g.n("theta_iifr_plus"), g.n("theta_iifr_relance_1"));
+    Ok(vec![("theta_iich_relance", v(x)), ("theta_iifr_relance", v(y))])
 }
 
 fn pipes_of(g: &G, losses: bool) -> Result<HeatingPipes, Stop> {
@@ -539,6 +542,38 @@ fn table(g: &G, _: &Rules) -> Out {
     Ok(o)
 }
 
+fn cold_table(g: &G, _: &Rules) -> Out {
+    only(g.w("Sys_Thermo_Fr") == "cooling-air", "a machine that cools water")?;
+    let amont = [5.0, 15.0, 25.0, 35.0, 45.0];
+    let rows: Vec<f64> = g.words("theta_aval").iter().map(|x| x.parse().unwrap()).collect();
+    let known = if g.w("Statut_donnees") == "measured" {
+        let mut c = vec![];
+        for (i, t) in rows.iter().enumerate() {
+            for (k, s) in amont.iter().enumerate() {
+                let w = g.words(&format!("COR_{}", k + 1))[i];
+                if w != "none" {
+                    c.push(Cell { amont: *s, aval: *t, cop: g.l(&format!("Performance_{}", k + 1))[i], pabs: g.l(&format!("Pabs_{}", k + 1))[i], proof: proof(w) });
+                }
+            }
+        }
+        Known::Measured(c)
+    } else if g.w("Statut_val_pivot") == "declared" {
+        Known::Declared { cop: g.n("Val_EER"), pabs: g.n("Val_Pabs") }
+    } else {
+        Known::Default { pabs: g.n("Val_Pabs") }
+    };
+    let t = performance_table(Machine::CoolingAir, &known)?;
+    let mut o = vec![("EER_pivot", v(t.cop_pivot)), ("Pabs_pivot", v(t.pabs_pivot))];
+    const E: [&str; 5] = ["EER_util_1", "EER_util_2", "EER_util_3", "EER_util_4", "EER_util_5"];
+    const P: [&str; 5] = ["Pabs_util_1", "Pabs_util_2", "Pabs_util_3", "Pabs_util_4", "Pabs_util_5"];
+    for k in 0..5 {
+        let x: Vec<(f64, f64)> = rows.iter().map(|r| t.full_load(amont[k], *r)).collect();
+        o.push((E[k], x.iter().map(|x| x.1 / x.0).collect()));
+        o.push((P[k], x.iter().map(|x| x.0 / 1000.0).collect()));
+    }
+    Ok(o)
+}
+
 fn part(g: &G, _: &Rules) -> Out {
     only(g.w("usage") != "cooling", "cooling")?;
     let share = match g.w("Statut_taux") { "default" => RestShare::Default, w => RestShare::Known(g.n("Taux"), proof(w)) };
@@ -557,12 +592,15 @@ fn part(g: &G, _: &Rules) -> Out {
 
 fn use_limits(g: &G) -> UseLimits {
     let kind = match g.w("Lim_theta") { "none" => LimitKind::None, "either" => LimitKind::Either, _ => LimitKind::Both };
-    UseLimits { kind, theta_min_am: g.n("theta_min_am"), theta_max_av: g.n("theta_max_av") }
+    UseLimits { kind, cools: false, amont: g.n("theta_min_am"), aval: g.n("theta_max_av") }
 }
 
 fn hour_of_pump(g: &G, r: &Rules) -> Out {
-    only(g.w("air") == "outdoor" && g.n("R_dim") == 1.0 && g.w("id_fougen") != "cooling", "another source, several machines or cooling")?;
-    let l = use_limits(g);
+    only(g.w("air") == "outdoor" && g.n("R_dim") == 1.0 && (g.w("id_fougen") != "cooling" || g.n("R_puis_dispo") == 1.0), "another source, several machines, or cooling after hot water")?;
+    let mut l = use_limits(g);
+    if g.w("id_fougen") == "cooling" {
+        l = UseLimits { kind: l.kind, cools: true, amont: g.n("theta_max_am"), aval: g.n("theta_min_av") };
+    }
     l.check()?;
     if g.n("Q_req") < 0.0 || !(0.0..=1.0).contains(&g.n("R_puis_dispo")) {
         return Err(Refused("the engine never asks this".into()));
@@ -646,6 +684,62 @@ fn zones(g: &G, r: &Rules) -> Out {
     Ok(vec![("theta_b1", v(t.now[0])), ("theta_b2", v(t.now[1])), ("theta_b3", v(t.now[2])), ("theta_b4", v(t.now[3]))])
 }
 
+/// A tank with its history, for either thermostat.
+fn thermostat_tank(g: &G, hysteresis: f64, sensor: usize, set: f64, v_z: f64) -> Tank {
+    let mut t = tank(4.0 * v_z, Insulation::Certified(0.0), TankRow::Other, 1000.0);
+    t.data = TankData { hysteresis, sensor, setpoint: set, ..t.data };
+    t.before = four(g, "theta_b", "_prev");
+    t.drawn = g.n("V_p_h");
+    t
+}
+fn tank_hours(w: &str) -> TankHours {
+    match w { "night" => TankHours::Night, "day" => TankHours::Day, _ => TankHours::Permanent }
+}
+
+fn thermostat(g: &G, r: &Rules) -> Out {
+    let inside = g.w("type_prod_stockage") == "backup-inside";
+    only(inside || g.w("type_prod_stockage") == "base-only", "a second tank, a separate heater or a night control")?;
+    let h = if g.w("Statut_dtheta") == "entered" { g.n("dtheta_base") } else { 2.0 };
+    let z = g.n("z_reg_base") as usize;
+    if !(g.n("V_z") > 0.0 && (1..=4).contains(&z) && (0.0..=20.0).contains(&h)) {
+        return Err(Refused("no such tank".into()));
+    }
+    let mut t = thermostat_tank(g, h, z, g.n("theta_c_base"), g.n("V_z"));
+    if inside {
+        t = t.with_element(Element { hours: TankHours::Permanent, hysteresis: 0.0, sensor: 1, zone: 1, power: 1.0 })?;
+    }
+    t.data.hours = tank_hours(g.w("type_gest_base"));
+    t.now = four(g, "theta_b", "_drawn");
+    t.lost = four(g, "phi_pertes_", "");
+    t.theta_reg_1 = g.n("theta_reg_1");
+    t.lost_reg_1 = g.n("phi_pertes_reg_1");
+    Ok(vec![("Q_req_sto_base", v(t.asked(r, (g.n("hleg") as u8) % 24)))])
+}
+
+/// The heat of an element without a limit is what its thermostat asks. It had the temperature of `theta_reg_1` an hour before, so its
+/// first reading is made in an hour that only passes.
+fn element_thermostat(g: &G, r: &Rules) -> Out {
+    only(g.w("type_prod_stockage") == "backup-inside", "a second tank")?;
+    let v4 = [1, 2, 3, 4].map(|k| g.n(&format!("V_{k}")));
+    only(v4.iter().all(|x| *x == v4[0]), "zones of different size")?;
+    let now = four(g, "theta_b", "_base");
+    only(now[0] <= now[1] && now[1] <= now[2] && now[2] <= now[3], "zones that mix first")?;
+    let h = if g.w("Statut_dtheta") == "entered" { g.n("dtheta_ap") } else { 2.0 };
+    if !(v4[0] > 0.0 && g.n("V_p_h") >= 0.0) {
+        return Err(Refused("no such tank".into()));
+    }
+    let e = Element { hours: tank_hours(g.w("type_gest_ap")), hysteresis: h, sensor: g.n("z_reg_ap") as usize, zone: g.n("z_ap") as usize, power: f64::MAX };
+    let mut t = thermostat_tank(g, 2.0, 1, g.n("theta_c_ap"), v4[0]).with_element(e)?;
+    let (prev, drawn, hour) = (t.before, t.drawn, (g.n("hleg") as u8) % 24);
+    t.before = [g.n("theta_reg_1"); 4];
+    t.asked(r, hour);
+    t.before = prev;
+    t.drawn = drawn;
+    t.asked(r, hour);
+    t.now = now;
+    Ok(vec![("Q_req_sto_ap", v(t.end([0.0; 4])))])
+}
+
 fn at_exchanger(g: &G, _: &Rules) -> Out {
     let v4 = four(g, "V_", "");
     only(v4.iter().all(|x| *x == v4[0]), "zones of different size")?;
@@ -683,7 +777,7 @@ fn boiler_hour(g: &G, _: &Rules) -> Out {
     let flue = match g.w("id_pertes_parois") { "no-fan" => Flue::NoFan, "fan" => Flue::Fan, _ => Flue::Damper };
     let b = boiler(&BoilerData { kind, fuel, p_nom: g.n("P_ngen"), p_int: g.n("P_int"), r_nom: Efficiency::Certified(g.n("R_pn")), r_int: Efficiency::Certified(g.n("R_pint")), q_po_30: Some(g.n("Q_po_30")), w_rest: Some(g.n("Wveille")), w_nom: Some(g.n("Waux_nom")), w_int: Some(g.n("Waux_int")), flue })?;
     let both = g.w("id_fougen");
-    let i = BoilerInput { heats: both != "hot-water", makes_water: both != "heating", q_req_ecs: g.n("Q_req_ecs"), q_req_ch: g.n("Q_req_ch"), theta_ecs: g.n("theta_aval_ecs"), theta_ch: g.n("theta_aval_ch"), theta_amb: g.n("theta_amb"), aut_ch: g.b("Aut_ch"), inside: g.b("id_pos_gen") };
+    let i = BoilerInput { heats: both != "hot-water", makes_water: both != "heating", q_req_ecs: g.n("Q_req_ecs"), q_req_ch: g.n("Q_req_ch"), theta_ecs: g.n("theta_aval_ecs"), theta_ch: g.n("theta_aval_ch"), theta_amb: g.n("theta_amb"), aut_ch: g.b("Aut_ch"), inside: g.b("id_pos_gen"), full_load: false };
     if i.q_req_ecs < 0.0 || i.q_req_ch < 0.0 {
         return Err(Refused("the engine never asks this".into()));
     }
@@ -741,8 +835,8 @@ fn vectors() {
         ("bbio-ventilation", blown), ("water-balance-of-a-group", moisture), ("extract-ventilation-of-a-dwelling", extract), ("balanced-ventilation-of-a-dwelling", balanced), ("extract-fan", fan),
         ("equivalent-emitter-of-a-group", emitter), ("hot-water-taps", taps), ("hot-water-needs", water), ("hot-water-pipes-of-a-group", tap_pipes), ("restart-of-heating", again),
         ("temperatures-of-the-heating-pipes", heating_water), ("losses-of-the-heating-pipes", heating_losses), ("pipes-between-groups", shared), ("temperature-of-a-generation", gen_temperature),
-        ("heat-pump-performance-table", table), ("heat-pump-part-load-data", part), ("heat-pump-in-an-hour", hour_of_pump), ("heat-pump-hot-water-before-heating", water_first),
-        ("tank-losses", losses), ("tank-draw", draw), ("tank-zones", zones), ("tank-temperature-at-the-exchanger", at_exchanger), ("exchanger-of-a-tank-heater", exchanger),
+        ("heat-pump-performance-table", table), ("cooling-machine-performance-table", cold_table), ("heat-pump-part-load-data", part), ("heat-pump-in-an-hour", hour_of_pump), ("heat-pump-hot-water-before-heating", water_first),
+        ("tank-losses", losses), ("tank-draw", draw), ("tank-zones", zones), ("tank-thermostat", thermostat), ("tank-thermostat-of-a-backup", element_thermostat), ("tank-temperature-at-the-exchanger", at_exchanger), ("exchanger-of-a-tank-heater", exchanger),
         ("boiler-performance", boiler_data), ("combustion-boiler", boiler_hour), ("cooling-lump-sum", lump), ("outdoor-climate", outdoor), ("running-mean-outdoor-temperature", running), ("adaptive-comfort-period", period),
     ];
     let only_one = std::env::var("ONLY").ok();

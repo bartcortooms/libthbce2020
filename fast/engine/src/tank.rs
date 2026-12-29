@@ -1,6 +1,6 @@
 //! A storage tank of four equal zones: `tank-losses` (pp. 1091 and 1092), `tank-draw` (pp. 1105 and 1106),
 //! `tank-zones` (pp. 1093 to 1099), `tank-thermostat` (pp. 1109 to 1111), `tank-temperature-at-the-exchanger`
-//! (pp. 1096 and 1097), `exchanger-of-a-tank-heater` (pp. 1149 to 1151).
+//! (pp. 1096 and 1097), `exchanger-of-a-tank-heater` (pp. 1149 to 1151), `tank-thermostat-of-a-backup` (pp. 1109 and 1110).
 
 use crate::pipes::C_W;
 use crate::rules::*;
@@ -74,6 +74,23 @@ pub struct TankData {
     pub departure: f64,
 }
 
+/// An electric element inside a tank with another heater. It warms the upper half, so the four zones stay equal (p. 1091).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Element {
+    pub hours: TankHours,
+    pub hysteresis: f64,
+    /// Zones of its sensor and of its heat, 1 at the bottom to 4.
+    pub sensor: usize,
+    pub zone: usize,
+    pub power: f64,
+}
+
+/// Eq. 1813: water was drawn, or the sensor is too cool, or on its way up and not yet at the setpoint.
+#[inline]
+fn wants(drawn: f64, now: f64, before: f64, set: f64, hysteresis: f64) -> bool {
+    drawn > 0.0 || now < set - hysteresis || (now < set && before < now)
+}
+
 #[derive(Clone, Debug)]
 pub struct Tank {
     v_z: f64,
@@ -86,9 +103,12 @@ pub struct Tank {
     pub before: [f64; 4],
     pub now: [f64; 4],
     pub lost: [f64; 4],
-    theta_reg_1: f64,
-    lost_reg_1: f64,
-    drawn: f64,
+    /// Of the hour before: the temperature at the sensor and the loss of its zone. Then the litres drawn in this hour.
+    pub theta_reg_1: f64,
+    pub lost_reg_1: f64,
+    pub drawn: f64,
+    /// The element, the temperature at its sensor one hour earlier, and whether it is on.
+    element: Option<(Element, f64, bool)>,
 }
 
 impl Tank {
@@ -126,7 +146,16 @@ impl Tank {
             theta_reg_1: 50.0,
             lost_reg_1: 0.0,
             drawn: 0.0,
+            element: None,
         })
+    }
+
+    pub fn with_element(mut self, e: Element) -> Result<Tank, String> {
+        if !((1..=4).contains(&e.sensor) && (1..=4).contains(&e.zone) && (0.0..=20.0).contains(&e.hysteresis) && e.power > 0.0) {
+            return Err("tank: the element has a power, a hysteresis of 0 to 20 K, and zones from 1 to 4".into());
+        }
+        self.element = Some((e, 50.0, false));
+        Ok(self)
     }
 
     /// Begins an hour: component `tank-losses`. Gives the heat lost, Wh.
@@ -171,16 +200,22 @@ impl Tank {
         q
     }
 
-    /// Component `tank-thermostat` for a tank with one heater: heat asked of it, Wh.
+    /// Component `tank-thermostat`: heat asked of the only or the main heater, Wh. It also reads the sensor of an element.
     #[inline]
     pub fn asked(&mut self, rules: &Rules, hleg_deb: u8) -> f64 {
         let d = &self.data;
         let z = d.sensor - 1;
         let (reg, lost_reg) = (self.before[z], self.lost[z]);
         let set = d.setpoint;
-        let wanted = self.drawn > 0.0 || reg < set - d.hysteresis || (reg < set && self.theta_reg_1 < reg);
+        let wanted = wants(self.drawn, reg, self.theta_reg_1, set, d.hysteresis);
         let losses = if rules.thermostat_losses == ThermostatLosses::ThisHour { lost_reg } else { self.lost_reg_1 };
-        let cold = reg < set + losses / self.c_z;
+        // Eq. 1814 is only for a tank without a backup inside.
+        let cold = self.element.is_some() || reg < set + losses / self.c_z;
+        if let Some((e, before, on)) = &mut self.element {
+            let at = self.before[e.sensor - 1];
+            *on = e.hours.allowed(hleg_deb) && wants(self.drawn, at, *before, set, e.hysteresis);
+            *before = at;
+        }
         self.theta_reg_1 = reg;
         self.lost_reg_1 = lost_reg;
         if !(wanted && cold && d.hours.allowed(hleg_deb)) {
@@ -207,19 +242,34 @@ impl Tank {
         (sum + left * mean(k)) / h
     }
 
-    /// Ends the hour: `tank-zones` in the run `heating`, with heat for each zone, and the rounding rule for the setpoint.
+    /// Ends the hour: `tank-zones` in the run `heating`, with heat for each zone. Then an element gives what its part of the tank
+    /// still lacks, component `tank-thermostat-of-a-backup`. Gives the heat of the element, Wh.
     #[inline]
-    pub fn end(&mut self, heat: [f64; 4]) {
+    pub fn end(&mut self, heat: [f64; 4]) -> f64 {
         for k in 0..4 {
             self.now[k] += (heat[k] - self.lost[k]) / self.c_z;
         }
+        self.settle();
+        let mut given = 0.0;
+        if let Some((e, _, true)) = self.element {
+            let lacks: f64 = self.now[e.zone - 1..].iter().map(|t| self.c_z * (self.data.setpoint - t)).sum();
+            given = lacks.max(0.0).min(e.power);
+            self.now[e.zone - 1] += given / self.c_z;
+            self.settle();
+        }
+        self.before = self.now;
+        given
+    }
+
+    /// Mixes the zones, with the rounding rule for the setpoint.
+    #[inline]
+    fn settle(&mut self) {
         mix(&mut self.now, self.data.theta_max);
         for t in &mut self.now {
             if (*t - self.data.setpoint).abs() <= 1e-9 {
                 *t = self.data.setpoint;
             }
         }
-        self.before = self.now;
     }
 }
 

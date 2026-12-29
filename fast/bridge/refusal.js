@@ -14,7 +14,7 @@ export const refusals = {
   PRODUCT_WINDOW: 'a window has light factors that belong to a product declaration',
   VEGETATED: 'a wall or roof has plants on it, with factors that change in the year',
   NEAR_MASKS: 'a surface has several fins or overhangs on one edge, or of different sizes',
-  SITE_WIND: 'the site is described as screened from the wind',
+  SITE_WIND: 'the site is described as sheltered from the wind or exposed to it',
   NO_LEAK: 'the envelope lets no air through at all',
   SUN_WITHOUT_LOSS: 'the walls, roofs, floors and bridges together let no heat through, but the sun warms them',
   LOSS: 'the walls, roofs, floors and bridges lose more heat than the rooms can give them',
@@ -24,7 +24,7 @@ export const refusals = {
   SHUTTER: 'a shutter has a control that this calculation does not know',
   VENTILATION: 'the air is not simply extracted from the rooms, with inlets that this calculation knows',
   EQUIPMENT: 'the heating or the hot water comes from equipment that this calculation does not know',
-  COOLING: 'the rooms are cooled by a machine',
+  COOLING: 'the rooms are cooled in a way that is not in the list',
   ALTITUDE: 'the method gives two values for the lump sum for cooling at exactly 400 or 800 m',
   FANS: 'there are ceiling fans',
   OPENING: 'the windows open in a way that this calculation does not know',
@@ -42,3 +42,9 @@ export class Refused extends Error {
   }
 }
 export const refuse = (when, code, where) => { if (when) throw new Refused(code, where) }
+
+/** Equipment that the library knows and this calculation does not. */
+const OTHER = new Set(['standaloneGasHotWaterInstallation', 'pelletHeatingInstallation', 'manualLogHeatingInstallation',
+  'heatingBackup', 'towelGenerator', 'ceilingFan'])
+/** For a field of a study that this calculation does not read. */
+export const refuseField = (when, name) => refuse(when, OTHER.has(name) ? 'EQUIPMENT' : 'UNKNOWN_FIELD', name)

@@ -46,6 +46,8 @@ export interface FastBbio {
 export interface FastDh {
   readonly refused?: undefined
   readonly dh: number
+  /** The tank of a heat pump stayed below 55 °C for more than a week. The method gives a message then (AMB-290). */
+  readonly coldTank?: true
 }
 
 /** Cep and Cep,nr in kWh of primary energy for each m² and year: `report.cep.value` and `report.cepNr.value`. */
@@ -53,7 +55,7 @@ export interface FastCep {
   readonly refused?: undefined
   readonly cep: number
   readonly cepNr: number
-  /** The DH of the same study, which decides the lump sum for cooling. */
+  /** The DH of the same study, which decides the lump sum for cooling of a house without air conditioning. */
   readonly dh: number
   /** Final energy that the house buys, kWh/m² a year, after what it uses of its own panels. Electricity, but for the last two. */
   readonly bought: {
@@ -62,12 +64,17 @@ export interface FastCep {
     readonly lighting: number
     readonly fans: number
     readonly pumps: number
+    /** What an air conditioner uses. */
+    readonly cooling: number
+    /** The lump sum of a house that is hot in summer and has no air conditioning. */
     readonly coolingLumpSum: number
     readonly heatingGas: number
     readonly hotWaterGas: number
   }
   /** kWh/m² a year that solar panels give, and the part of it that the house uses at once. */
   readonly panels?: { readonly production: number, readonly used: number }
+  /** The tank of a heat pump stayed below 55 °C for more than a week. The method gives a message then (AMB-290). */
+  readonly coldTank?: true
 }
 
 export interface FastRefusal {
@@ -84,7 +91,7 @@ export interface FastCalculator {
   bbio(study: Study): FastBbio | FastRefusal
   /**
    * The DH of a full study, in the same way, with the rules of its comfort profile. An error can also mean that the library would stop too: a tank
-   * that is too small for the house, or outdoor air that the correction for altitude makes drier than dry.
+   * that is too small for the house and is not warmed by a heat pump, or outdoor air that the correction for altitude makes drier than dry.
    */
   dh(study: Study): FastDh | FastRefusal
   /** The Cep and the Cep,nr of a full study, in the same way, with the rules of its energy profile. The climate needs both years, Th-BC and Th-D. */

@@ -66,15 +66,15 @@ export async function fastBbio(wasm) {
   const calculateDh = (climate, ids, house, { hours = false, follow } = {}) => {
     const where = placeOf(climate, 'Th-D'), set = rulesFor(ids)
     const n = checked(runDh(where, set, ...give(house), ...(follow ? give(follow) : [0, 0]), hours ? 1 : 0))
-    const v = new Float64Array(memory.buffer, out(), n).slice(), [dh, atLimit, oneAbove, twoAbove] = v
-    return { dh, hoursAtLimit: atLimit, hoursOneAbove: oneAbove, hoursTwoAbove: twoAbove, ...(hours ? { hours: v.subarray(4) } : {}) }
+    const v = new Float64Array(memory.buffer, out(), n).slice(), [dh, atLimit, oneAbove, twoAbove, cold] = v
+    return { dh, hoursAtLimit: atLimit, hoursOneAbove: oneAbove, hoursTwoAbove: twoAbove, ...(cold ? { coldTank: true } : {}), ...(hours ? { hours: v.subarray(5) } : {}) }
   }
   /** Wh of the year, with numbers that `numbersOfCep` gave. */
   const calculateCep = (climate, ids, house, { hours = false, follow } = {}) => {
     const where = placeOf(climate, 'Th-BC'), set = rulesFor(ids)
     const n = checked(runCep(where, set, ...give(house), ...(follow ? give(follow) : [0, 0]), hours ? 1 : 0))
     const v = new Float64Array(memory.buffer, out(), n).slice(), part = (from, to) => [...v.subarray(from, to)]
-    return { used: part(0, 5), bought: part(5, 10), gas: part(10, 12), panels: part(12, 14), ...(hours ? { hours: v.subarray(14) } : {}) }
+    return { used: part(0, 6), bought: part(6, 12), gas: part(12, 14), panels: part(14, 16), ...(v[16] ? { coldTank: true } : {}), ...(hours ? { hours: v.subarray(17) } : {}) }
   }
   const dhOf = (study, options) => {
     const prepared = preparedDh(study)
@@ -89,7 +89,7 @@ export async function fastBbio(wasm) {
     cep(study, options) {
       const prepared = preparedCep(study), numbers = numbersOfCep(prepared, study.climate), rules = rulesOfCep(prepared)
       const { dh } = dhOf(study), year = calculateCep(study.climate, rules, numbers, options)
-      return { ...cepOf(prepared, dh, year), ...(year.hours ? { hours: year.hours } : {}) }
+      return { ...cepOf(prepared, dh, year), ...(year.coldTank ? { coldTank: true } : {}), ...(year.hours ? { hours: year.hours } : {}) }
     },
     /** Degree hours of discomfort.
      *  @throws {Refused} before any calculation, where the library has to be used. */
