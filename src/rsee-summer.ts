@@ -73,7 +73,7 @@ const wording = {
   SEQUENTIAL_AREA: 'The file gives a class of sequential inertia with another exchange area than the Th-Bat rules have for that class (Tableaux 89 and 110). In those rules the class decides the area, so that one is used and not the number in the file (AMB-099).',
   LEAKAGE_CLASS: 'The leakage class of the ducts is read in the order of Annexe III Tableau 59: 0 to 3 for A, B, C and the default. The file does not document its codes.',
   OVERRUN_LINE: 'Outlets without an evaluation of their own. When others have one, each outlet keeps its own coefficient, weighed by its airflow. The code of the overrun coefficient is read in the order of Annexe III Tableau 58: 0 for the default, 1.30, and 1 for certified self-regulating outlets, 1.15 (AMB-198). The file does not document its codes.',
-  PEAK_DURATION_CODE: 'The time spent at the high airflow follows the control of the outlets, read in the order of Annexe III Tableau 57 (p. 336): 0 by hand, 14 h a week, and 1 with a timer, 7 h. The file does not document these codes (AMB-198).',
+  PEAK_DURATION_CODE: 'The time spent at the high airflow follows the control of the outlets, read in the order of Annexe III Tableau 57 (p. 336): 0 by hand, 14 h a week, and 1 with a timer, 7 h. The file does not document these codes. Hours beside them, 28 a week, are those of hybrid ventilation and are not used (AMB-198).',
   PEAK_DURATION: 'The time spent at the high airflow is not in the file. It is 14 h a week, the default of Annexe III Tableau 57.',
   CEILING_FAN_CODES: 'The control of the ceiling fans and the status of their airflow and power are codes that the file does not document. They are read from 0 up in the order of Annexe III §8.32: 0 is worked by hand, and 0 to 2 are certified, justified and declared values. The rooms with fans are taken as high as the group on average (AMB-229).',
   SHUTTER_SOLAR_FACTORS: 'The file has one set of solar factors for a bay with its shutter closed. It is used for winter and for summer conditions.',
@@ -160,7 +160,7 @@ function extractOfOne(reading: Reading, mouth: XmlNode, system: XmlNode, part: n
   const { records, homes } = reading, share = (value: number | undefined, factor: number) => value === undefined ? undefined : value * factor
   const base = share(records.amount(mouth, 'Qv_rep_base'), part), peak = share(records.amount(mouth, 'Qv_rep_pointe'), part), overrun = overrunOf(records, mouth)?.factor
   const extractBaseW = share(records.amount(system, 'Pvent_base_rep'), 1 / homes), extractPeakW = share(records.amount(system, 'Pvent_pointe_rep'), 1 / homes)
-  const leakageClass = leakageClasses[records.number(mouth, 'Classe_Etancheite') ?? -1], ducts = ductsOf(reading, mouth, part), { hours, from } = peakHoursOf(records, mouth, system)
+  const leakageClass = leakageClasses[records.number(mouth, 'Classe_Etancheite') ?? -1], ducts = ductsOf(reading, mouth, part), { hours, from } = peakHoursOf(records, mouth)
   if (!base || !peak || base > peak || !leakageClass || !ducts || extractBaseW === undefined || extractPeakW === undefined) return undefined
   return { base, peak, overrun: overrun ?? 0, leakageClass, ducts, fans: { extractBaseW, extractPeakW }, peakHoursPerWeek: hours, hoursFrom: from }
 }
@@ -181,7 +181,7 @@ function extractOf(reading: Reading) {
   if (!extract) return void blockers.add('VENTILATION_VALUES')
   if (!simple) reading.approximated.add('VENTILATION_OF_MEAN_HOME', Math.max(mouths.length, systems.length))
   const varies = systems.some(item => records.amount(item, 'Pvent_base_rep') !== records.amount(item, 'Pvent_pointe_rep')) || mouths.some(item => records.amount(item, 'Qv_rep_base') !== records.amount(item, 'Qv_rep_pointe'))
-  if (varies && extract.hoursFrom !== 'FILE') reading.approximated.add(extract.hoursFrom === 'DEFAULT' ? 'PEAK_DURATION' : 'PEAK_DURATION_CODE')
+  if (varies) reading.approximated.add(extract.hoursFrom === 'DEFAULT' ? 'PEAK_DURATION' : 'PEAK_DURATION_CODE')
   if (printed) reading.approximated.add('OVERRUN_LINE', printed)
   if (line === undefined || line === 'EVALUATION') return { ...extract, line: 'EVALUATION' as const }
   return { ...steady(extract), line }
@@ -267,7 +267,7 @@ function ventilationOf(reading: Reading, id: string, groupId: string) {
           id: assessmentId, certification: 'CERTIFIED_HYGRO_COVERED_BY_ASSESSMENT',
           // Eq. 403: the weekly mean of the two airflows.
           equivalentFlow: base === peak ? peak : (peak * peakHoursPerWeek + base * (168 - peakHoursPerWeek)) / 168, peakFlow: peak, peakHoursPerWeek, overrunFactor: overrun,
-          installedCompositionReference: file, inletCharacteristicReference: file, durationReference: hoursFrom === 'FILE' ? file : hoursFrom === 'CONTROL_CODE' ? 'Annexe III Tableau 57, by the control of the outlet' : 'Annexe III Tableau 57, default'
+          installedCompositionReference: file, inletCharacteristicReference: file, durationReference: hoursFrom === 'CONTROL_CODE' ? 'Annexe III Tableau 57, by the control of the outlet' : 'Annexe III Tableau 57, default'
         }
       },
       fans: { ...fans, peakHoursPerWeek },

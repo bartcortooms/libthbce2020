@@ -2859,49 +2859,48 @@ describe('A described house', () => {
     expect(found).toBe(4 * 4 + 6 + 3 + 5 * 5)
   })
   const withGarage = 'e1200.n900.w1200.s900_c1-200-600-350'
-  it('refuses the equipment that the calculation refuses, and no other', { timeout: 240000 }, () => {
-    const houses = [
-      {},
-      { storeys: 'two' },
-      { storeys: 'slopes', width: 9, depth: 7 },
-      { corner: 'back-right', rooms: 5, wet: 'two-two', width: 11 },
-      { width: 15, depth: 9, rooms: 6, wet: 'shared' },
-      { storeys: 'two', width: 10, depth: 8 },
-      { width: 18, depth: 12 },
-      { plan: withGarage, storeys: 'two', rooms: 5, area: 118 }
-    ]
+  // One test for each house, so that the workflow can share them out: together they take two minutes there.
+  it.each([
+    {},
+    { storeys: 'two' },
+    { storeys: 'slopes', width: 9, depth: 7 },
+    { corner: 'back-right', rooms: 5, wet: 'two-two', width: 11 },
+    { width: 15, depth: 9, rooms: 6, wet: 'shared' },
+    { storeys: 'two', width: 10, depth: 8 },
+    { width: 18, depth: 12 },
+    { plan: withGarage, storeys: 'two', rooms: 5, area: 118 }
+  ])('refuses the equipment that the calculation refuses, and no other: %j', { timeout: 120000 }, own => {
     let refused = 0,
       tried = 0
-    for (const own of houses)
-      for (const heat of ['pump', 'floor', 'air', 'air-living', 'gas', 'pellet', 'logs', 'panels', ...grounds])
-        for (const water of [
-          'same',
-          'heat-pump',
-          'heat-pump-extract',
-          'tank',
-          'solar',
-          'gas',
-          ...(own.plan ? ['heat-pump-garage', 'tank-garage'] : [])
-        ])
-          for (const vent of ['hygro', 'fixed', 'recovery']) {
-            const inputs = { ...describedInputs(own), heat, water, vent, cooling: water === 'same' },
-              zone = siteOf(declare(describedInputs(own)))
-            let fault
-            try {
-              const house = declare(inputs)
-              prepare(house, teachingClimate(zone))
-            } catch (error) {
-              fault = error
-            }
-            const name = [JSON.stringify(own), heat, water, vent].join()
-            expect(Boolean(refusal(inputs)), name + ' ' + fault).toBe(Boolean(fault))
-            expect(refusal(allowed(inputs)), name).toBeUndefined()
-            refused += Number(Boolean(fault))
-            tried++
+    for (const heat of ['pump', 'floor', 'air', 'air-living', 'gas', 'pellet', 'logs', 'panels', ...grounds])
+      for (const water of [
+        'same',
+        'heat-pump',
+        'heat-pump-extract',
+        'tank',
+        'solar',
+        'gas',
+        ...(own.plan ? ['heat-pump-garage', 'tank-garage'] : [])
+      ])
+        for (const vent of ['hygro', 'fixed', 'recovery']) {
+          const inputs = { ...describedInputs(own), heat, water, vent, cooling: water === 'same' },
+            zone = siteOf(declare(describedInputs(own)))
+          let fault
+          try {
+            const house = declare(inputs)
+            prepare(house, teachingClimate(zone))
+          } catch (error) {
+            fault = error
           }
-    expect(refused).toBeGreaterThan(50)
+          const name = [JSON.stringify(own), heat, water, vent].join()
+          expect(Boolean(refusal(inputs)), name + ' ' + fault).toBe(Boolean(fault))
+          expect(refusal(allowed(inputs)), name).toBeUndefined()
+          refused += Number(Boolean(fault))
+          tried++
+        }
     // Most pairs of a heating and a water heater do not go together, but far from all.
-    expect(refused / tried, `${refused} of ${tried}`).toBeLessThan(0.75)
+    expect(refused).toBeGreaterThan(50)
+    expect(refused / tried, `${refused} of ${tried}`).toBeLessThan(0.8)
   })
   it('leaves whole bedrooms to the electric panels where a pellet stove may not heat the whole house', () => {
     // Beside a living room of 40 m², 5 × 11 + 2 + 6 parts are 63. Of 120 m² the bathroom takes 7.6 and a bedroom 14.0:

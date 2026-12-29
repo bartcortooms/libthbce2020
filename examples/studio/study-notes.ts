@@ -140,6 +140,8 @@ const read: Partial<Record<Code, string>> = {
     'Le fichier donne des pertes nulles aux tuyaux de la boucle d’eau chaude. Nous les prenons telles quelles, mais tout tuyau perd de la chaleur : le Cep peut être trop favorable.',
   WOOD_BOILER_READING:
     'Le fichier donne les rendements des chaudières à bois sans la chaleur de la vapeur d’eau. Ils sont divisés par 1,08 (annexe III, tableau 116). L’eau des chaudières est à 70 °C au moins, comme le texte le fixe.',
+  WOOD_BOILER_DEFAULT_LOSS:
+    'Le fichier donne aux pertes à l’arrêt des chaudières à bois une valeur par défaut. Avec celle du texte (annexe III, éq. 1074 et tableau 118), le Cep selon le texte est sans doute beaucoup trop élevé : il l’était de 72 et 80 % dans les deux bâtiments de la seule étude comparée. Le calcul proche de l’officiel prend la valeur par défaut de la méthode de 2012 pour un chargement manuel. Elle a été trouvée sur cette même étude. Un Cep proche de celui du fichier ne confirme donc rien, et le fichier indique peut-être un chargement automatique.',
   HEAT_NETWORK_READING:
     'Le fichier donne le type de réseau de chaleur et la classe d’isolation de la sous-station par des nombres qu’il n’explique pas. Ils sont lus dans l’ordre du tableau 247 de l’annexe III. Ils ne changent que les pertes de la sous-station.',
   TANKS_AND_HOMES:
@@ -467,6 +469,13 @@ const lines: Record<string, ((study: OpenedStudy) => Line) | undefined> = {
   WOOD_BOILER_READING: () => [
     L('Rendements des chaudières à bois', 'Efficiencies of the wood boilers'),
     L('divisés par 1,08 pour compter toute l’énergie du bois', 'divided by 1.08 to count all the energy of the wood')
+  ],
+  WOOD_BOILER_DEFAULT_LOSS: () => [
+    L('Pertes à l’arrêt des chaudières à bois', 'Loss at rest of the wood boilers'),
+    L(
+      'valeur par défaut. Avec elle, le Cep selon le texte est sans doute beaucoup trop élevé. Le calcul proche de l’officiel en prend une plus petite, trouvée sur une seule étude : un Cep proche ne confirme rien',
+      'a default. With it the Cep by the text is probably far too high. The calculation close to official takes a smaller one, found on a single study: a close Cep confirms nothing'
+    )
   ],
   HEATER_ORDER: () => [
     L('Ordre des pompes à chaleur et des chaudières', 'Order of the heat pumps and the boilers'),
@@ -853,6 +862,7 @@ const onlyCep = new Set<string>([
   'ZONES_SHARE_HEATERS',
   'SHARED_BOILER_READING',
   'WOOD_BOILER_READING',
+  'WOOD_BOILER_DEFAULT_LOSS',
   'HEAT_NETWORK_READING',
   'HEATER_ORDER',
   'CEILING_FAN_CODES',
@@ -1043,13 +1053,6 @@ const why: Partial<Record<Code, () => Line>> = {
     L(
       'Des valeurs des chaudières, pompes à chaleur ou sous-stations communes, de leurs tuyaux ou de leur boucle d’eau chaude manquent, ou ces tuyaux desservent aussi un autre bâtiment.',
       'Values of the shared boilers, heat pumps or substations, of their pipes or of their hot-water loop are missing, or those pipes also serve another building.'
-    )
-  ],
-  WOOD_BOILER_DEFAULT_LOSS: () => [
-    L('les pertes à l’arrêt des chaudières à bois', 'the loss at rest of the wood boilers'),
-    L(
-      'Le fichier leur donne une valeur par défaut. Avec celle du texte (annexe III, éq. 1074), notre Cep était bien au-dessus du résultat officiel dans la seule étude comparée, et nous ne savons pas pourquoi. Avec des pertes déclarées, le Cep est calculé.',
-      'The file marks it as a default. With the default of the text (Annexe III, Eq. 1074) our Cep was far above the official result in the one study we compared, and we do not know why. With a declared loss, Cep is calculated.'
     )
   ],
   OTHER_BUILDING: () => [

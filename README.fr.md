@@ -72,6 +72,7 @@ En français :
 
 - [Ce que donne la comparaison](docs/official-results.fr.md#ce-que-donne-la-comparaison) avec les fichiers de vraies études, selon le texte puis avec les règles que les résultats officiels semblent suivre. Une partie de ces études a servi à trouver ces règles
 - [Là où les résultats officiels s’écartent du texte](docs/official-results.fr.md), en commençant par ce que nous ne comprenons pas encore
+- [Erreurs dans le texte officiel](docs/errors-in-the-text.fr.md) : les plus importantes, avec leur page et ce que nous calculons à la place
 
 En anglais :
 

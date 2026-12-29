@@ -43,6 +43,18 @@ export interface PreparedNaturalGasCondensingBoiler extends BoilerOwner {
   readonly standbyAuxiliary: Watts;
   readonly intermediateAuxiliary: Watts;
   readonly nominalAuxiliary: Watts;
+  readonly oneLine?: BoilerElectricityOnOneLine;
+}
+/** AMB-353: the electricity follows one line from rest to full load, for a comparison with official results. */
+export type BoilerElectricityOnOneLine = 'OWN_HYPOTHESIS:BOILER_ELECTRICITY_ON_ONE_LINE';
+/** Electricity in Wh of a boiler that gives `supplied` Wh in `time` hours, with its powers in W corrected for the water (Eqs. 1093 and 1096, AMB-069). */
+export function electricityOfWorkingBoiler(system: Pick<PreparedNaturalGasCondensingBoiler, 'standbyAuxiliary' | 'intermediateAuxiliary' | 'nominalAuxiliary' | 'oneLine'>,
+  supplied: number, power: { readonly maximum: number; readonly intermediate: number }, time: number): number {
+  const { standbyAuxiliary, intermediateAuxiliary, nominalAuxiliary } = system, intermediate = power.intermediate * time;
+  // Eq. 1137 of the other combustion heaters, and Eq. 1148 of the 2012 method for these.
+  if (system.oneLine !== undefined) return time * standbyAuxiliary + supplied / power.maximum * (nominalAuxiliary - standbyAuxiliary);
+  const low = supplied <= intermediate, fraction = low ? supplied / intermediate : (supplied - intermediate) / (power.maximum * time - intermediate);
+  return time * (low ? fraction * intermediateAuxiliary + (1 - fraction) * standbyAuxiliary : fraction * nominalAuxiliary + (1 - fraction) * intermediateAuxiliary);
 }
 export interface NaturalGasCondensingBoilerState extends BoilerOwner {
   readonly endHour: number;
@@ -181,7 +193,7 @@ const PCSI = 1.11; // ✅ §8.19 Table116, natural gas PCS/PCI.
  * @source ✅ Arrêté du 4 août 2021, Annexe III §8.19.3.1.3–4, Eqs. 1072–1077 and Tables 118–119.
  * Conventional values require explicit selection. A measured zero stays zero.
  */
-export function prepareNaturalGasCondensingBoiler(value: unknown): PreparedNaturalGasCondensingBoiler {
+export function prepareNaturalGasCondensingBoiler(value: unknown, oneLine?: BoilerElectricityOnOneLine): PreparedNaturalGasCondensingBoiler {
   const declaration = captureNaturalGasCondensingBoilerDeclaration(value);
   const pnKW = declaration.nominalPower / 1000, pintKW = declaration.intermediatePower / 1000;
   function efficiency(election: BoilerEfficiencyElection, nominal: boolean): number {
@@ -221,7 +233,7 @@ export function prepareNaturalGasCondensingBoiler(value: unknown): PreparedNatur
     standbyLoss: power(declaration.standbyLoss, declaration.standbyLoss.status === 'MEASURED' ? 0 : defaultStandbyLoss()),
     standbyAuxiliary: power(declaration.standbyAuxiliary, 20),
     intermediateAuxiliary: power(declaration.intermediateAuxiliary, 15 * pintKW ** .48),
-    nominalAuxiliary: power(declaration.nominalAuxiliary, 45 * pnKW ** .48) });
+    nominalAuxiliary: power(declaration.nominalAuxiliary, 45 * pnKW ** .48), ...(oneLine === undefined ? {} : { oneLine }) });
   preparedObjects.add(result); return result;
 }
 /**
@@ -279,8 +291,7 @@ export function calculateNaturalGasCondensingBoilerHour(system: PreparedNaturalG
       thermalLossEnergy = wattHours(lower ? fraction * intermediateLoss + (1 - fraction) * standbyLoss(waterTemperatureC)
         : fraction * nominalLoss + (1 - fraction) * intermediateLoss);
       // AMB-069, DEC007 explicit correction assumption, not an official erratum or a Waux_min invention.
-      auxiliaryEnergy = wattHours(lower ? fraction * system.intermediateAuxiliary + (1 - fraction) * system.standbyAuxiliary
-        : fraction * system.nominalAuxiliary + (1 - fraction) * system.intermediateAuxiliary);
+      auxiliaryEnergy = wattHours(electricityOfWorkingBoiler(system, suppliedEnergy, { maximum: maximumPower, intermediate: intermediatePower }, 1));
       gasEnergy = wattHours(nonnegative((suppliedEnergy + thermalLossEnergy) / PCSI, 'boiler.hour.gasEnergy'));
     } else {
       // ✅ Eqs1105/1107: only h-1 supplied heat matters; never cache the last active event.

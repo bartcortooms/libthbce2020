@@ -9,6 +9,9 @@ const higherOverLower = 1.08
 /** Alim_Chaudiere_Bois, from 0 (p. 696). */
 const loadings: readonly WoodLoading[] = ['MANUAL_NATURAL_DRAUGHT', 'MANUAL_FAN', 'AUTOMATIC_NATURAL_DRAUGHT', 'AUTOMATIC_FAN']
 
+/** TypeCombustibleBois: in the results of two studies a 1 counts as pellets. No file shows what the other codes mean, so they stay unknown. */
+export const fuelOf = (records: Records, record: XmlNode): { readonly fuel?: 'PELLETS' } => records.number(record, 'TypeCombustibleBois') === 1 ? { fuel: 'PELLETS' } : {}
+
 /** Whether the record holds one or more equal wood boilers for heating and hot water. Boilers of every fuel share this record. The class of EN 303-5 is for wood only. */
 export function burnsWood(records: Records, record: XmlNode) {
   const count = records.number(record, 'Rdim') ?? 0
@@ -16,9 +19,10 @@ export function burnsWood(records: Records, record: XmlNode) {
     records.number(record, 'Id_Fou_Gen_1') === 4 && Number.isInteger(count) && count >= 1 && records.off(record, 'Is_Cogeneration')
 }
 
-/** What the file says of the machine, or undefined when a value is missing. A default efficiency depends on the kind of wood, whose code is not explained, so it is refused. */
+/** What the file says of the machine, or undefined when a value is missing. A default efficiency depends on the kind of wood, so it is refused when that is not known. */
 export function woodBoilerValues(records: Records, generation: XmlNode, record: XmlNode) {
   const values = boilerValues(records, { generation, record }, higherOverLower), loading = loadings[records.number(record, 'Alim_Chaudiere_Bois') ?? -1]
-  if (!values || !loading || [values.generator.nominalEfficiency, values.generator.intermediateEfficiency].some(item => item?.status === 'SOURCE_DEFAULT')) return undefined
+  const byDefault = values && [values.generator.nominalEfficiency, values.generator.intermediateEfficiency].some(item => item?.status === 'SOURCE_DEFAULT')
+  if (!values || !loading || (byDefault && !fuelOf(records, record).fuel)) return undefined
   return { ...values, generator: { ...values.generator, loading } }
 }

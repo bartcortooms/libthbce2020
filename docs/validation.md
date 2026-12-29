@@ -134,7 +134,7 @@ The file marks the loss of the electric tanks as a default, and which default wa
 | Needs for heat and for cold | Within 5 and 6 % | Within 1 % | Met |
 
 - **Light and the movement of people are divided differently.** The light is about a third higher here and the movement of people lower, and together they agree within 1 %. The text counts the light of the car park as lighting, and the file as movement of people ([AMB-092](choices-equipment.md)). Without the car park our light is that of the file in both zones. We knew this from other studies and should have written it in the prediction.
-- **The electricity of the fans is too high here.** We had not predicted that either.
+- **The electricity of the fans was too high here**, 0.39 and 1.09 kWh/m² against 0.3 and 0.8 in the file. We had not predicted that either. The cause was [the hours of the fans](#hours-of-the-fans), found in another study. With that correction it is 0.28 and 0.76. Cep is then 0.2 % below the file with the closest rules and 4.0 % below as published. The table keeps what came out first.
 - **It is one building.** The file has one decimal, which is about 1 % of the electricity for cooling. The ranges were wide, because a small change in the loss of the electric tanks moves the Cep by almost 3 %.
 
 ### Three new projects, predicted first
@@ -173,7 +173,47 @@ Version 0.14.0 opens the Cep of many studies that were refused before. For fifte
 - **The closest rules come nearer to the file in 13 of the 15.** In `rset-ag` and one building of `rset-af` the published method was nearer.
 - **The figures of today differ a little.** Three causes in the hot water were corrected afterwards ([AMB-311, 312 and 313](choices-equipment.md)). They follow from the text, but we looked for them because of these differences. [The counts](official-results.md#cep) are those after the correction.
 - **`rset-ah` changed again in version 0.15.0**, with the [rule for the standby of air conditioning](#standby-of-air-conditioning).
-- **What went wrong.** In `rset-p`, two buildings on wood boilers, Cep came out 75 and 82 % too high. The file marks the loss at rest of the boilers as a default, and the default of the text is large. We do not know how it is meant, so the import now gives no Cep in that case. These two are not in the table.
+- **What went wrong.** In `rset-p`, two buildings on wood boilers, Cep came out 75 and 82 % too high with the closest rules of then. They are not in the table. [What we know of them](#wood-boilers-with-a-default-loss) stands apart.
+
+### Wood boilers with a default loss
+
+One study, `rset-p`, has wood boilers whose loss at rest is a default. The default of the text makes Cep far too high. The calculation closest to official results takes that of the 2012 method instead ([AMB-339](choices-equipment.md)). We found this rule on `rset-p` itself, so the study tests nothing. It is not in [the counts of Cep](official-results.md#cep), neither by the text nor with the rules.
+
+| Ours against the file | Building 1 | Building 2 |
+| --- | ---: | ---: |
+| Cep by the text | +72 % | +80 % |
+| Cep with the closest rules | −1.2 % | −1.2 % |
+| Cep,nr with the closest rules | −0.4 % | +0.7 % |
+| Wood for heating, closest | +1 % | +1 % |
+| Wood for hot water, closest | −3 % | −4 % |
+
+**The first agreement was partly chance.** When we found the rule, Cep was 0.0 and +0.4 % off, and Cep,nr +7 and +11 %. The electricity was 0.4 to 0.5 kWh/m² too high, and too little wood for hot water made up for it. We then found a cause for the electricity in [the fans](#hours-of-the-fans) and in [the boilers](#electricity-of-boilers). With both corrected Cep,nr agrees, and Cep is further from the file than before. What is left is the hot water, about 6 % low in summer. We do not know why.
+
+### Hours of the fans
+
+Some files give 28 hours a week at the high power of a ventilation unit. Those hours are of hybrid ventilation, and these units are not hybrid. Since version 0.16.0 the control of the outlets decides, with a timer 7 hours ([AMB-198](choices-comfort.md)). We found this in `rset-p`. `rset-ag` had no part in it. For [the block of flats with cooled floors](#a-block-of-flats-in-two-zones-dh-and-cep-predicted) the new values, 0.27 and 0.77, were written down before they were calculated.
+
+| Electricity of the fans, kWh/m² | With 28 hours | With 7 hours | In the file |
+| --- | ---: | ---: | ---: |
+| `rset-p`, two buildings | 0.68, 0.84 | 0.51, 0.55 | 0.5, 0.5 |
+| `rset-ag`, one building | 0.90 | 0.79 | 0.8 |
+| The block with cooled floors, two zones | 0.39, 1.09 | 0.28, 0.76 | 0.3, 0.8 |
+
+Cep of that building of `rset-ag` went from 0.3 % above its file to 0.1 % below. Bbio and DH do not change. In the other files with these hours, the rest of `rset-ag` and `rset-x`, the fans have one power, so nothing changes.
+
+### Electricity of boilers
+
+The rule `boiler-electricity` ([AMB-353](choices-equipment.md)) came with version 0.16.0. The electricity of a boiler follows one line from rest to full load. We found it in `rset-p`. `rset-k` had no part in it. Its electricity for heating goes from 0.28 and 0.30 to 0.23 and 0.23 kWh/m², and the file has 0.2 in both buildings. For the four studies with a gas boiler behind heat pumps we wrote down beforehand that Cep would change by less than 0.1 %, down in three and up in `rset-y`. It did, but no such file shows the electricity of the boiler by itself, so they do not test the rule.
+
+| Cep against the file, closest | Before | With the rule |
+| --- | ---: | ---: |
+| `rset-k`, two buildings | −0.04, 0.00 % | −0.25, −0.22 % |
+| `rset-aa`, two buildings | −0.91, −0.61 % | −0.93, −0.64 % |
+| `rset-ae` | +1.14 % | +1.12 % |
+| `rset-u` | −0.93 % | −0.95 % |
+| `rset-y`, two buildings | +4.77, +5.18 % | +4.78, +5.19 % |
+
+Most of them move away from the file, `rset-k` the most, by 0.2 %. The rule stays, because the electricity itself agrees better.
 
 ### Standby of air conditioning
 
@@ -258,7 +298,7 @@ Each row is a place where this library is known or suspected to compute differen
 | Hot water of a gas boiler outside the heating season, §8.19.3.3, Eqs. 1092–1097 | As printed: the boiler works on and off at part load, where it loses less ([AMB-314](choices-equipment.md)) | Gas for hot water: 2 to 3 % lower here over the year, all of it outside the heating season | Likely, from [official results](official-results.md): in three blocks of flats they fit a boiler at full load for a part of the hour. The effect can be seen with [`withEnergyProfile`](comfort-comparison.md#the-words) |
 | Gas boiler behind a shared heat pump, in the same tank, §§8.19.3.3 and 9.14 | As printed: outside the heating season the boiler loses heat only in an hour of work and the one after it ([AMB-227](choices-equipment.md)) | Gas for hot water: lower here in two studies, by 10 to 40 % | Open. In one study a boiler that rests warm in every summer hour would explain it, and in the other it would not |
 | Annual heat storage with a capacity of its own, §5.21.3.10.2, Eqs. 357–360 | Calculates it as printed, for a capacity that is entered and for the classes light and medium of a study file ([AMB-284](choices-envelope.md)) | DH: about half in the two zones of one study, with the class medium | Partly explained. With the rule `slow-storage` ([AMB-319](choices-comfort.md)), which *closest to official results* takes, DH is 3 and 1 % lower here. It was found on that study, and we know no reason for it. Leaving the storage out gives about a fifth more than the official results |
-| Default loss at rest of wood boilers, Eqs. 1074 and 1080, Table 118 | Applies the default as printed, for water 30 K above the air ([AMB-280](choices-equipment.md)). A measured value replaces it. For a study file with the default the import gives no Cep ([AMB-281](choices-equipment.md)) | Cep: 75 and 82 % higher here in two buildings of one study | Open. The official results fit a law of the 2012 method for water at 70 °C, but the one for boilers loaded by hand, and the file says otherwise |
+| Default loss at rest of wood boilers, Eqs. 1074 and 1080, Table 118 | Applies the default as printed, for water 30 K above the air ([AMB-280](choices-equipment.md)). A measured value replaces it. A study file with the default gets a note ([AMB-281](choices-equipment.md)) | Cep: 75 and 82 % higher here in two buildings of one study | Possible, from [one study](official-results.md): it fits the default of the 2012 method for boilers loaded by hand, at 70 °C. The file may say automatic loading. The effect can be seen with [`withEnergyProfile`](comfort-comparison.md#the-words) ([AMB-339](choices-equipment.md)) |
 | Room around the tank of a heat-pump water heater, §8.17.3.5.8, Eq. 1770 | Takes 23 °C, as printed | Cep: slightly lower here | Isolated, [#75](https://github.com/bartcortooms/libthbce2020/issues/75) |
 | Photovoltaic production, Eqs. 2366–2374 | As printed | Production: slightly higher here | Isolated for one tilt, from [two rules](official-results.md#solar-panels), [#76](https://github.com/bartcortooms/libthbce2020/issues/76) |
 | Several equal heat pumps on one tank, §8.23.3, Eq. 1293 | The heating gets the rest of the hour after the hot water, as printed | Cep: the heat pumps heat more here and what stands behind them less. Lower here by 1 to 4 % with gas boilers behind them | Likely, from [official results](official-results.md): they multiply the time of the hot water by the number of machines. Predicted for a building that had no part in finding it, and mostly met |
