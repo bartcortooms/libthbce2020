@@ -306,6 +306,17 @@ export const officialDifferences = {
     evidence: 'It fits closely above 10 kW, for one house. Smaller heaters are not compared. A loss that is declared does count.',
     effect: 'None: it is electric. Our example with such a heater would have a Cep about a tenth lower'
   },
+  HOT_WATER_AT_FULL_LOAD: {
+    subject: 'Gas boiler that makes hot water outside the heating season, Cep',
+    status: 'OWN_HYPOTHESIS',
+    changes: 'The boiler works at full load for the part of the hour that the hot water needs, and rests for the other part. That is what it does in the heating season.',
+    published: 'It works on and off at part load, where it loses less heat, unless the hot water asks for more than that.',
+    source: 'Annexe III §8.19.3.3, equations 1092 to 1097',
+    appliesTo: 'Gas boilers that make all the hot water, not those behind a heat pump',
+    words: { cep: 'hot-water-at-full-load' }, closest: ['cep'], confidence: 'MEDIUM',
+    evidence: 'In three blocks of flats with a boiler in each home it closes a gap of 3 to 4 % in the gas of the summer months, and changes nothing in winter, which fitted already. One was calculated in full. For the other two we compared summer with winter.',
+    effect: 'None: it is electric. With a boiler, 2 to 3 % more gas for hot water'
+  },
   EQUIPMENT_FOLLOWS_AT_ONCE: {
     subject: 'First day of the heating and of the cooling season, Cep',
     status: 'OWN_HYPOTHESIS',

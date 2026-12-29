@@ -4,6 +4,7 @@ import {
   closestToOfficialResults, compare, compile, compileDeclaration, declaration, energyProfileOf, exampleCombi, exampleFloorPv, exampleGasWater, exampleHouse, explain, simulate,
   siteOf, teachingClimate, withEnergyProfile
 } from 'libthbce2020'
+import { calculateSharedBoilersHour, prepareSharedNaturalGasCondensingBoiler } from '../dist/method/core/generation/shared-natural-gas-condensing-boiler.js'
 import { calculateSharedAirWaterHeatPumpHour, prepareSharedAirWaterHeatPump, sampleSharedEcsFullLoadPoint } from '../dist/method/core/generation/shared-air-water-heat-pump.js'
 import { prepareAirWaterHeatPump } from '../dist/method/core/generation/air-water-heat-pump.js'
 import { prepareInstantaneousNaturalGasWaterHeater } from '../dist/method/core/generation/instantaneous-natural-gas-water-heater.js'
@@ -196,6 +197,27 @@ describe('what the equipment gets without data of the maker', () => {
     const [published, compared] = (await Promise.all([study, withEnergyProfile(study, 'hypotheses:no-gas-default-loss')].map(each => year(each)))).map(annualOf)
     const gas = annual => JSON.stringify(annual.naturalGas ?? annual)
     expect(gas(compared)).not.toBe(gas(published))
+  }, 60000)
+
+  it('lets a gas boiler make hot water at full load outside the heating season', async () => {
+    const owner = { generatorId: 'boiler', generationId: 'gas', groupId: 'home' }, measured = value => ({ status: 'MEASURED', value, source: 'test' })
+    const certified = valuePercentPCS => ({ status: 'CERTIFIED', valuePercentPCS, source: 'test' }), rested = { suppliedEnergy: 0, waterTemperatureC: 20, runtimeRatio: 0 }
+    const product = { ...owner, kind: 'NATURAL_GAS_CONDENSING_BOILER', fuel: 'NATURAL_GAS', technology: 'CONDENSING', service: 'HEATING_AND_ECS', count: 1, productId: 'test', source: 'test',
+      basis: 'ACTUAL_DECLARATION', location: 'HEATED_VOLUME', nominalPower: 20000, intermediatePower: 6000, nominalEfficiency: certified(88), intermediateEfficiency: certified(97),
+      standbyLoss: measured(40), standbyAuxiliary: measured(4), intermediateAuxiliary: measured(30), nominalAuxiliary: measured(50), wallLossCategory: 2 }
+    const hour = (hypothesis, heatingEnabled) => calculateSharedBoilersHour(prepareSharedNaturalGasCondensingBoiler(product, hypothesis), { ...owner, endHour: 1, heatingEnabled, ecsEnabled: true,
+      ambientTemperatureC: 20, ecs: { requestedEnergyIncludingCarry: 1000, waterTemperatureC: 50 }, heating: { requestedEnergyIncludingCarry: 0, waterTemperatureC: 50 }, previous: { ...owner, endHour: 0, ecs: rested, heating: rested } }).ecs
+    const rule = 'OWN_HYPOTHESIS:HOT_WATER_AT_FULL_LOAD', time = 1000 / (20000 * 92 / 88), printed = hour(undefined, false), compared = hour(rule, false)
+    // Eq. 1078: 88 + 0.2 × (70 − 50) = 92 %. Eq. 1080 with water 30 K above the air: 40 W. The boiler rests for what is left of the hour.
+    near(compared.gasEnergy, (1000 / 0.92 + (1 - time) * 40) / 1.11, 'gas at full load')
+    near(compared.auxiliaryEnergy, time * 50 + (1 - time) * 4, 'electricity at full load')
+    // Eqs. 1079, 1086 and 1092 as printed: 97 + 0.2 × (33 − 50) = 93.6 % for 1000 Wh of the 6000 × 93.6 / 97.
+    near(printed.gasEnergy, (1000 / 0.936 + (1 - 1000 / (6000 * 93.6 / 97)) * 40) / 1.11, 'gas as printed')
+    // In the season both are the same: the rest of the hour belongs to heating (AMB-098).
+    expect(hour(rule, true)).toEqual(hour(undefined, true))
+    const study = compile(exampleCombi(), climate), [asPrinted, atFullLoad] = (await Promise.all([study, withEnergyProfile(study, 'hypotheses:hot-water-at-full-load')].map(each => year(each)))).map(report => annualOf(report).sharedGas.consumed)
+    expect(atFullLoad.ecs / asPrinted.ecs).toBeGreaterThan(1.005)
+    expect(atFullLoad.ecs / asPrinted.ecs).toBeLessThan(1.04)
   }, 60000)
 
   it('gives a small heat pump on outdoor air at −7 °C the share of a large one', async () => {
