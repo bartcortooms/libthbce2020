@@ -91,7 +91,7 @@ const problem = (from, link) => {
 const problems = (from, text) => linksOf(text).map(link => problem(from, link)).filter(Boolean)
 
 const guides = walk('docs').filter(path => path.endsWith('.md'))
-const documents = ['README.md', 'README.fr.md', 'AGENTS.md', 'CHANGELOG.md', 'spec/README.md', 'fast/proof/README.md', 'examples/weather/README.md',
+const documents = ['README.md', 'README.fr.md', 'AGENTS.md', 'CHANGELOG.md', 'spec/README.md', 'spec/ISSUES.md', 'spec/DOUBTS.md', ...walk('spec/issues'), ...walk('spec/doubts'), 'fast/proof/README.md', 'examples/weather/README.md',
   ...guides, ...walk('usability').filter(path => path.endsWith('.md'))]
 
 describe('links of the documents', () => {

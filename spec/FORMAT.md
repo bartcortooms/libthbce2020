@@ -17,7 +17,7 @@ A component is one calculation of the method, small enough to be read, implement
 | `how_often` | When the component runs. See [How often](#how-often) |
 | `runs` | Only on a component that is calculated several times for the same hour, day or building, with other inputs: its runs, each with a name |
 | `outputs` | The names whose values a test case checks |
-| `readings` | Places where the text is unclear, incomplete or contradictory. `kind` is `error`, `contradiction`, `gap` or `wording`; [ISSUES.md](ISSUES.md) lists them all and explains the kinds. See [PROCESS.md](PROCESS.md#gaps) before you write one |
+| `readings` | Places where the text is unclear, incomplete or contradictory. `kind` is `error`, `contradiction`, `gap` or `wording`; [ISSUES.md](ISSUES.md) explains the kinds and leads to the lists of all of them. See [PROCESS.md](PROCESS.md#gaps) before you write one |
 | `domain` | Conditions that must hold. Refuse anything outside them, never return a number. A condition can use a name from `equations`: check it as soon as that name is calculated, and the others first |
 | `properties` | Statements that are true of every result, whatever the inputs |
 | `accuracy` | How far a result may lie from the expected one. Its `basis` can also hold a rule for the caller about rounding, so read it |
@@ -38,7 +38,7 @@ A component is one calculation of the method, small enough to be read, implement
 
 `in_2012` says what the previous official method, Th-BCE 2012 (arrêté du 30 avril 2013), prints at the same place. The 2020 text grew out of it. It is evidence of what the authors meant, not a rule for 2020.
 
-`doubt` marks a choice that could reasonably change. It changes nothing in the calculation. [DOUBTS.md](DOUBTS.md) lists them with their effects, and [PROCESS.md](PROCESS.md#doubt) says when a reading gets one. [`questions.yaml`](questions.yaml) lists the questions on which several readings rest, so that they change together.
+`doubt` marks a choice that could reasonably change. It changes nothing in the calculation. [DOUBTS.md](DOUBTS.md) leads to all of them, with their effects, and [PROCESS.md](PROCESS.md#doubt) says when a reading gets one. [`questions.yaml`](questions.yaml) lists the questions on which several readings rest, so that they change together.
 
 **To implement a component, start from every `is`, then apply the `sets` of each chosen option.** Two chosen options never replace the same formula. To follow another option, swap its `sets`. If it then sets a formula that the chosen option of another reading sets too, the reading that stands later in the file counts. If your implementation departs from a chosen option, say so by the name of the reading.
 

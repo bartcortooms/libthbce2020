@@ -14,7 +14,7 @@ Th-BCE 2020 is the official French method for the energy use and the summer comf
 | Check each component by itself against the pages | Done for nearly all, by AI agents. [STATUS.md](STATUS.md) has the exceptions |
 | Join the components into the year of a building | Done for 15 invented buildings: houses and other homes, small blocks of flats, and offices. Not for a building with several zones, nor for much of the rarer equipment |
 | Let someone calculate a new house with this folder alone | It works. An AI agent did it for one house, and in December 2026 a second calculator was written from this folder alone. The places where it found too little are now readings with their options, and [What must be known of a building](INPUTS.md) lists every input of an ordinary house. Not all questions are answered yet: [issue 245](https://github.com/bartcortooms/libthbce2020/issues/245) follows this |
-| Settle the unclear places in the official text | Each has our choice and its reason. Many can only be settled by an official answer: [DOUBTS.md](DOUBTS.md) starts with those that matter most |
+| Settle the unclear places in the official text | Each has our choice and its reason. Many can only be settled by an official answer: [DOUBTS.md](DOUBTS.md) has those that matter most, and leads to the others |
 | Have an engineer review it | Not started: [issue 248](https://github.com/bartcortooms/libthbce2020/issues/248) |
 | Compare it with the official engine | Not done |
 
@@ -39,8 +39,8 @@ So you can build on it today and test each part. Do not expect that a result is 
 **You want to know whether it can be trusted**
 
 1. Read the next section.
-2. Read the first section of the [doubts](DOUBTS.md): the choices that are most likely wrong and that change a result.
-3. Look up what matters to you in the [state of each component](STATUS.md) and in the [problems in the official text](ISSUES.md). [Errors in the text](../docs/errors-in-the-text.md) is a short page with the errors that matter most. The [journal](JOURNAL.md) has what was tried and what failed.
+2. Read the first table of the [doubts](DOUBTS.md): the choices that are most likely wrong and that change a result.
+3. Look up what matters to you in the [state of each component](STATUS.md) and in the [problems in the official text](ISSUES.md), which are listed by chapter of Annexe III. [Errors in the text](../docs/errors-in-the-text.md) is a short page with the errors that matter most. The [journal](JOURNAL.md) has what was tried and what failed.
 
 ## What is checked, and what is not
 
@@ -95,9 +95,9 @@ python3 spec/tools/chain.py                          # the components of a group
 python3 spec/tools/prose_links.py                    # results that nobody takes, and words that promise a link that is not there
 python3 spec/tools/how_many.py                       # a number of equal machines or tanks that is forgotten or counts twice
 python3 spec/tools/coverage.py                       # writes the counts and tables of STATUS.md, COVERAGE.md and this page
-python3 spec/tools/issues.py                         # writes ISSUES.md
+python3 spec/tools/issues.py                         # writes ISSUES.md and the folder issues, divided by chapters.yaml
 python3 spec/tools/inputs.py                         # writes the tables of INPUTS.md, and stops if inputs.yaml does not say who gives an input
-python3 spec/tools/doubts.py                         # writes DOUBTS.md
+python3 spec/tools/doubts.py                         # writes DOUBTS.md and the folder doubts, divided by chapters.yaml
 python3 spec/tools/option_effects.py --help          # measures for it what another answer changes in a year. Hours
 python3 -m unittest discover -s spec/tools
 ```
