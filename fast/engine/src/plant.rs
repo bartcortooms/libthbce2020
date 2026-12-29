@@ -7,8 +7,10 @@ use crate::calendar::Hour;
 use crate::climate::Climate;
 use crate::emitters::*;
 use crate::gas_water::*;
+use crate::ground::{Ground, GroundLoad};
 use crate::heat_pump::*;
 use crate::pipes::*;
+use crate::solar_water::SolarWater;
 use crate::rules::*;
 use crate::schedule::Schedule;
 use crate::seasons::Calc;
@@ -82,11 +84,22 @@ pub struct HeatingSystem {
     pub source: HeatSource,
 }
 
+/// The stale air of the ventilation as the source of a heat pump.
+#[derive(Clone, Debug)]
+pub struct StaleAir {
+    pub flows: ExtractFlows,
+    /// Resistance of the ducts outside the heated volume, m²·K/W, and how cold it is around them: 1 outdoors.
+    pub r_ducts: f64,
+    pub b: f64,
+    /// The machine does not cool the air below this temperature, °C.
+    pub lowest: f64,
+}
+
 #[derive(Clone, Debug)]
 pub enum WaterSource {
     Element { tank: Tank, power: f64 },
     /// A heat pump water heater of its own.
-    Pump { tank: Tank, exchanger: Exchanger, machine: PumpUse },
+    Pump { tank: Tank, exchanger: Exchanger, machine: PumpUse, stale: Option<StaleAir> },
     /// The heat pump of the first heating system. `table` is that for hot water.
     /// `counted`: how many times the time of the hot water is taken from the heating. 1 in the text (Eq. 1293).
     HeatingPump { tank: Tank, exchanger: Exchanger, table: Table, limits: UseLimits, counted: f64 },
@@ -97,6 +110,8 @@ pub enum WaterSource {
     Instant(f64),
     /// A gas heater without a tank that stands alone.
     Gas(GasHeater),
+    /// Collectors that warm a tank, with an electric element in it.
+    Solar(SolarWater),
 }
 
 /// The equipment, ready for the year.
@@ -110,6 +125,8 @@ pub struct Equipment {
     pub asked: Vec<f64>,
     pub systems: Vec<HeatingSystem>,
     pub cooling: Option<Cooling>,
+    /// The ground below the heat pump of the first heating system. Without it that machine stands on the outdoor air.
+    pub ground: Option<Ground>,
     pub boiler: Option<Boiler>,
     /// Nominal power of the boiler, W.
     pub boiler_power: f64,
@@ -183,6 +200,8 @@ pub struct HousePlant<'a> {
     again: f64,
     nets: Vec<Water>,
     rho_q: f64,
+    /// Air temperature and moisture of the rooms at the end of the hour before.
+    rooms: (f64, f64),
     /// Electricity of the ventilation in this hour, Wh.
     fans: f64,
 }
@@ -209,6 +228,7 @@ impl<'a> HousePlant<'a> {
             again: 0.0,
             nets: Vec::with_capacity(4),
             rho_q: 0.0,
+            rooms: (0.0, 0.0),
             fans: 0.0,
         }
     }
@@ -222,12 +242,14 @@ impl Plant for HousePlant<'_> {
     fn tank(&self) -> [f64; 4] {
         match &self.e.water {
             WaterSource::Element { tank, .. } | WaterSource::Pump { tank, .. } | WaterSource::HeatingPump { tank, .. } | WaterSource::BoilerTank { tank, .. } => tank.now,
+            WaterSource::Solar(heater) => heater.now,
             _ => [f64::NAN; 4],
         }
     }
 
     #[inline]
     fn air(&mut self, i: usize, theta_i: f64, omega_i: f64, aut_ch: bool) -> Moved {
+        self.rooms = (theta_i, omega_i);
         if let Some(unit) = &mut self.e.balanced {
             let air = &self.climate.air[i];
             let moved = unit.hour(self.rules, air.t_e, air.we, theta_i, omega_i, aut_ch).moved;
@@ -252,6 +274,11 @@ impl Plant for HousePlant<'_> {
                 half = 0.5 * 0.6 * tank.ua * (tank.now[0] - e.water_place.air(!own, self.climate.air[0].t_e));
             }
         }
+        if let WaterSource::Solar(heater) = &e.water {
+            if self.rules.recovery_start == RecoveryStart::Tank && e.water_place.is_inside() {
+                half = 0.5 * 0.6 * heater.ua() * (heater.now[0] - e.water_place.air(false, self.climate.air[0].t_e));
+            }
+        }
         Given { recup_conv: conv + half, recup_rad: rad + half, ..Default::default() }
     }
 
@@ -271,6 +298,12 @@ impl Plant for HousePlant<'_> {
             self.again_fr = restart_cooling(self.rules, c.clock, &self.schedule.slots, i, aut_fr_eff, c.theta_iifr_plus, self.again_fr);
         }
         self.again_fr
+    }
+
+    fn cool_the_floor(&mut self, i: usize, season: bool, b: &HourBalance, theta_iifr: f64) -> Result<(f64, f64), String> {
+        let Some(g) = &mut self.e.ground else { return Ok((0.0, 0.0)) };
+        let water = g.fluid(self.hours[i].imois as usize)?;
+        Ok(g.floor.as_mut().map_or((0.0, 0.0), |f| f.cool(self.rules, b, theta_iifr, season, water)))
     }
 
     fn hour(&mut self, a: &Asked) -> Result<Given, String> {
@@ -318,6 +351,9 @@ impl Plant for HousePlant<'_> {
 
         // The heaters for hot water that do not heat the rooms, and the heat pump that makes hot water first.
         let mut free = 1.0;
+        // The upstream temperature of the heat pump that heats the rooms.
+        let from = if let Some(g) = &e.ground { g.source(h.imois as usize)? } else { theta_e };
+        let mut load = GroundLoad::default();
         let mut boiler_water = (0.0, 0.0);
         let mut w_fou = 0.0;
         match &mut e.water {
@@ -326,20 +362,27 @@ impl Plant for HousePlant<'_> {
                 month.ecs[0] += q;
                 tank.end([q, 0.0, 0.0, 0.0]);
             }
-            WaterSource::Pump { tank, exchanger, machine } => {
+            WaterSource::Pump { tank, exchanger, machine, stale } => {
+                let air = stale.as_ref().map(|s| stale_air(&s.flows, s.r_ducts, s.b, self.rooms.0, self.rooms.1, theta_e));
+                let source = air.map_or(theta_e, |(t, ..)| t);
+                let full_at = |aval: f64| {
+                    let full = machine.table.full_load(source, aval);
+                    if let (Some(s), Some((t, mass, _))) = (stale.as_ref(), air) { limited_by_air(full, (t, mass), s.lowest) } else { full }
+                };
                 let t = tank.at_exchanger(exchanger.zone, exchanger.height);
-                let aval = if tank_heat > 0.0 { exchanger.water(rules, t, tank_heat, machine.table.full_load(theta_e, t).1, tank.data.litres) } else { t };
-                let m = in_an_hour(rules, &machine.part, &machine.limits, machine.table.full_load(theta_e, aval), theta_e, aval, tank_heat, true, 1.0)?;
+                let aval = if tank_heat > 0.0 { exchanger.water(rules, t, tank_heat, full_at(t).1, tank.data.litres) } else { t };
+                let m = in_an_hour(rules, &machine.part, &machine.limits, full_at(aval), source, aval, tank_heat, true, 1.0)?;
                 month.ecs[0] += m.q_cons + machine.duct_fan * m.tau;
                 month.ecs[0] += tank.end([m.q_fou, 0.0, 0.0, 0.0]);
             }
             WaterSource::HeatingPump { tank, exchanger, table, limits, counted } => {
                 let HeatSource::Pump(machine) = &e.systems[0].source else { return Err("hot water: the first heating system has no heat pump".into()) };
                 let t = tank.at_exchanger(exchanger.zone, exchanger.height);
-                let aval = if tank_heat > 0.0 { exchanger.water(rules, t, tank_heat, table.full_load(theta_e, t).1, tank.data.litres) } else { t };
-                let m = hot_water_first(machine.part.w_aux, limits, table.full_load(theta_e, aval), theta_e, aval, tank_heat, season);
+                let aval = if tank_heat > 0.0 { exchanger.water(rules, t, tank_heat, table.full_load(from, t).1, tank.data.litres) } else { t };
+                let m = hot_water_first(machine.part.w_aux, limits, table.full_load(from, aval), from, aval, tank_heat, season);
                 month.ecs[0] += m.q_cons + machine.duct_fan * m.tau;
                 free = (1.0 - m.tau * *counted).max(0.0);
+                load = GroundLoad { water: m.tau, taken: m.taken, ..load };
                 month.ecs[0] += tank.end([m.q_fou, 0.0, 0.0, 0.0]);
             }
             WaterSource::BoilerTank { tank, exchanger } => {
@@ -360,6 +403,16 @@ impl Plant for HousePlant<'_> {
                 month.ecs[0] += o.w_aux;
                 month.ecs[1] += o.gas;
                 recup_gen += o.phi_vc;
+            }
+            WaterSource::Solar(heater) => {
+                let o = heater.hour(rules, w_req, air.theta_cw, e.water_place.air(false, theta_e), &self.climate.sun[a.i], theta_e, h.hleg_deb);
+                water_left = o.left;
+                self.counts.tank_lost += o.lost;
+                // Eq. 1972: the pump of a tank for hot water alone counts with the hot water.
+                month.ecs[0] += o.pump + o.element;
+                if e.water_place.is_inside() {
+                    recup_gen += o.lost;
+                }
             }
         }
 
@@ -443,7 +496,8 @@ impl Plant for HousePlant<'_> {
                 }
                 HeatSource::Pump(machine) => {
                     if !left_out && free > 0.0 {
-                        let m = in_an_hour(rules, &machine.part, &machine.limits, machine.table.full_load(theta_e, aval), theta_e, aval, req, season, free)?;
+                        let m = in_an_hour(rules, &machine.part, &machine.limits, machine.table.full_load(from, aval), from, aval, req, season, free)?;
+                        load = GroundLoad { free, heating: m.tau, taken: load.taken + m.taken, ..load };
                         fou = m.q_fou;
                         month.ch[0] += m.q_cons + machine.duct_fan * m.tau * free;
                     }
@@ -502,6 +556,22 @@ impl Plant for HousePlant<'_> {
             self.counts.heat_given += fou;
             self.counts.restarts += (left_out && req > 0.0) as u32;
             self.counts.hours_heat_missing += (season && ar - demand.fou > 0.0) as u32;
+        }
+
+        if let Some(g) = &mut e.ground {
+            // The power of the machine at its pivot, water of 32.5 °C and a source of -1.5 °C. It only counts beside a cooled floor.
+            let nominal = match (&g.floor, &e.systems[0].source) {
+                (Some(_), HeatSource::Pump(machine)) => machine.table.full_load(-1.5, 32.5).1,
+                _ => 0.0,
+            };
+            let (heating, water, floor) = g.end(&load, season, nominal);
+            month.ch[0] += heating;
+            month.ecs[0] += water;
+            if let Some(f) = &g.floor {
+                // Eqs. 1644 and 1645: both pumps count as those of the pipes. Eq. 1632: the rooms lose the heat of the cold pipes in the next hour.
+                month.pumps += floor + f.now.pump;
+                recup_pipes -= f.now.pipes;
+            }
         }
 
         // What the taps got.

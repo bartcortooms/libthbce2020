@@ -24,7 +24,7 @@ export function preparedDh(study) {
 export const rulesOfDh = ({ declarations }) => rulesOfProfile('dh', declarations.comfortProfile, supportedDh)
 
 const fields = new Set(`inertia siteAltitude floorAboveGround windExposure bayOpenings numericalStartupSeeds comfortEnhancement emitter directJouleHeatingInstallation
-  directJouleTank thermodynamicWaterHeater airToAirHeatPump installedCooling ecsEmitter system airInlets sharedHp hydraulic generationControl unheatedBufferFactor initialHeatingCheckpoint heatingInstallation heatingBackup pelletHeatingInstallation initialPelletHeatingCheckpoint standaloneGasHotWaterInstallation initialStandaloneGasHotWaterCheckpoint gasHeatingInstallation initialGasHeatingCheckpoint sharedGasHeatingInstallation initialSharedGasHeatingCheckpoint domesticHotWater comfortProfile weather building assessedVentilationYear`.split(/\s+/))
+  directJouleTank thermodynamicWaterHeater airToAirHeatPump installedCooling ecsEmitter system airInlets sharedHp hydraulic generationControl unheatedBufferFactor initialHeatingCheckpoint heatingInstallation heatingBackup pelletHeatingInstallation initialPelletHeatingCheckpoint manualLogHeatingInstallation initialManualLogHeatingCheckpoint standaloneGasHotWaterInstallation initialStandaloneGasHotWaterCheckpoint gasHeatingInstallation initialGasHeatingCheckpoint sharedGasHeatingInstallation initialSharedGasHeatingCheckpoint domesticHotWater comfortProfile weather building assessedVentilationYear`.split(/\s+/))
 
 /** Whether heat waits, a heater worked or losses still come before the first hour. The engine starts without any. */
 const somethingWaits = start => start !== null && typeof start === 'object' && Object.entries(start).some(([name, value]) =>

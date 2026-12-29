@@ -117,6 +117,10 @@ pub trait Plant {
     fn restart_cooling(&mut self, _i: usize, _aut_fr_eff: bool) -> f64 {
         crate::emitters::NO_COOLING_RESTART
     }
+    /// Cold that a floor gives to the air and to the surfaces without air conditioning, W, 0 or below. `season`: that of the heating.
+    fn cool_the_floor(&mut self, _i: usize, _season: bool, _h: &HourBalance, _theta_iifr: f64) -> Result<(f64, f64), String> {
+        Ok((0.0, 0.0))
+    }
     /// Heating water runs through pipes: their losses count in the need of the season.
     fn has_pipes(&self) -> bool {
         false
@@ -501,7 +505,7 @@ pub fn run<P: Plant>(r: &Rooms, plant: &mut P, mut look: impl FnMut(&Trace)) -> 
         let op_free = b.free.op_mean(rules);
         let again = plant.restart(i, aut_ch_eff, &b, mq);
         let again_fr = plant.restart_cooling(i, r.i_clim && aut_fr_eff);
-        let n = need(
+        let mut n = need(
             rules,
             &b,
             &NeedInput {
@@ -516,6 +520,9 @@ pub fn run<P: Plant>(r: &Rooms, plant: &mut P, mut look: impl FnMut(&Trace)) -> 
             &r.heat,
             &r.cold,
         );
+        let floor = plant.cool_the_floor(i, aut_ch_eff, &b, slot.theta_iifr)?;
+        n.conv += floor.0;
+        n.rad += floor.1;
         let now = b.with_power(n.conv, n.rad);
 
         let water = water_balance(&e, people * r.w_occ + r.a_z * r.w_proc * slot.moisture, r.volume, flows.rho_int, omega);
