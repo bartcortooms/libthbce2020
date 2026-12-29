@@ -3745,6 +3745,107 @@ describe('The words of the pictures', () => {
     })
 })
 
+describe('A phone', () => {
+  /** What is drawn past the edge of its picture: a band, a dashed outline, the machine or a word. */
+  const outside = page =>
+    page.evaluate(() =>
+      [...document.querySelectorAll('#image .frame > svg')].flatMap(svg => {
+        const frame = svg.getBoundingClientRect()
+        return [...svg.querySelectorAll('path, rect, text')]
+          .map(node => [node.textContent || node.dataset.part || node.classList.value, node.getBoundingClientRect()])
+          .filter(([, box]) => box.width && (box.left < frame.left - 0.5 || box.right > frame.right + 0.5))
+          .map(
+            ([name, box]) => `${name}: ${Math.round(box.left - frame.left)} to ${Math.round(box.right - frame.left)}`
+          )
+      })
+    )
+  // Every source, the most names at once, and a change that leaves a dashed outline wider than its band.
+  const kits = [
+    { heat: 'gas', water: 'same' },
+    { heat: 'gas', water: 'same', cooling: true, solar: true },
+    { heat: 'pellet', water: 'tank', vent: 'fixed' },
+    { heat: 'ground', water: 'same', cooling: true, solar: true },
+    { heat: 'panels', water: 'solar', solar: true },
+    { heat: 'gas', water: 'same', from: { heat: 'panels', water: 'tank' } },
+    {
+      heat: 'air-living',
+      water: 'heat-pump-extract',
+      cooling: true,
+      solar: true,
+      from: { heat: 'panels', water: 'tank' }
+    }
+  ]
+  for (const { from, ...kit } of kits)
+    it(
+      `keeps the energy inside its picture: ${Object.values({ ...kit, ...(from && { from: from.heat }) }).join(', ')}`,
+      { timeout: 240000 },
+      async () => {
+        const house = describedInputs({}),
+          link =
+            '#study=' +
+            encodeURIComponent(
+              JSON.stringify(
+                snapshot(true, {
+                  inputs: { ...house, ...kit },
+                  start: from && { inputs: { ...house, ...from } },
+                  fig: 'cep',
+                  near: 0,
+                  hour: null
+                })
+              )
+            )
+        for (const language of ['fr', 'en']) {
+          const { page, errors, close } = await visit([390, 844], language, 'reduce', link)
+          expect(await page.locator('#image svg.energy').count()).toBe(1)
+          for (const width of [320, 340, 360, 390, 412, 430, 480]) {
+            await page.setViewportSize({ width, height: 844 })
+            await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))))
+            expect(await outside(page), [language, width].join(', ')).toEqual([])
+            expect((await words(page)).faults, [language, width].join(', ')).toEqual([])
+          }
+          expect(errors).toEqual([])
+          await close()
+        }
+      }
+    )
+  it('has room for whose figures those of a study are', { timeout: 240000 }, async () => {
+    for (const results of [false, true])
+      for (const language of ['fr', 'en']) {
+        const { page, errors, close } = await visit([390, 844], language)
+        await open(page, study('maison.xml', { full: true, buildings: [{ exact: true, energy: true }], results }))
+        await calculated(page)
+        for (const width of [320, 360, 390, 480]) {
+          await page.setViewportSize({ width, height: 844 })
+          const tabs = await page.locator('#tabs .tab').evaluateAll(all =>
+            all.map(tab => {
+              const box = tab.getBoundingClientRect(),
+                edge = box.right - parseFloat(getComputedStyle(tab).paddingRight)
+              return {
+                whose: Boolean(tab.querySelector('.whose')),
+                over: Math.max(
+                  0,
+                  ...[...tab.querySelectorAll('.tabValue > *')].map(node =>
+                    Math.round(node.getBoundingClientRect().right - edge)
+                  )
+                ),
+                off: box.right > innerWidth + 0.5
+              }
+            })
+          )
+          const where = [language, width, results].join(', ')
+          expect(
+            tabs.some(tab => tab.whose),
+            where
+          ).toBe(true)
+          for (const { over, off } of tabs) expect([over, off], where).toEqual([0, false])
+          expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), where).toBeLessThan(1)
+        }
+        expect(errors).toEqual([])
+        await close()
+      }
+  })
+})
+
 describe('The house of the visitor', () => {
   it('has its entry at the top of a phone, in 44 px', { timeout: 60000 }, async () => {
     for (const language of ['fr', 'en']) {
@@ -4599,6 +4700,37 @@ describe('An estimate', () => {
     expect(await page.locator('.tab .gauge i:not(.plain, .limit)').count()).toBe(0)
     await close()
   })
+  for (const size of [widths[0], widths[2]])
+    it(
+      `${size[0]} px: says beside the question what the answer brought, and moves neither the picture nor the choices`,
+      { timeout: 240000 },
+      async () => {
+        const { page, errors, close } = await visit(size),
+          gain = page.locator('#aside .answerGain p'),
+          places = () =>
+            page.evaluate(() => [
+              document.querySelector('#tabs').offsetTop,
+              document.querySelector('#stage').offsetTop,
+              document.querySelector('.answerGain').offsetHeight
+            ])
+        await fromMenu(page, 'entry')
+        await calculated(page)
+        await page.locator('[data-key="described"]').click()
+        await page.locator('[data-key="next"]').click()
+        await expect.poll(() => gain.innerText(), { timeout: 100000 }).toContain('selon ce qui reste à décider')
+        const before = await places()
+        await page.locator('#aside [data-key="known"]').click()
+        await calculated(page)
+        await expect.poll(() => gain.innerText(), { timeout: 100000 }).toMatch(/^Votre réponse .* la fourchette\./)
+        expect(await places()).toEqual(before)
+        const question = page.locator('#aside :is(.choose h2, .back + h2)').first(),
+          name = await question.innerText()
+        await page.locator('[data-key="after-answer"]').click()
+        expect(await question.innerText()).not.toBe(name)
+        expect(errors).toEqual([])
+        await close()
+      }
+    )
   for (const size of [widths[0], widths[2]])
     it(
       `${size[0]} px: has one next step until it can conclude, and never asks what is answered`,

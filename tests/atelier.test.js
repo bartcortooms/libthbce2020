@@ -61,6 +61,7 @@ import {
 import { assumed } from '../examples/studio/own-form.ts'
 import { openQuestions, pickNext } from '../examples/studio/next-question.ts'
 import { rangeProbes, undecided, yearsOf as yearsOfHouse } from '../examples/studio/own-range.ts'
+import { fanFlow, machineAt } from '../examples/studio/extract-water.ts'
 import { atAllHours, usualPumps } from '../examples/studio/own-water.ts'
 import { testOf } from '../examples/studio/water-test.ts'
 import { between, bothEnds, drawnEnd } from '../examples/studio/ends.ts'
@@ -702,10 +703,11 @@ describe('Atelier study files and links', () => {
     // The Bbio of the first was taken again for AMB-036 and AMB-052.
     // All were taken again for AMB-217: windows open over 1 °C.
     // Those of the attic were taken again for AMB-238: its windows on two storeys span 4.65 m, no longer 1.5 m.
+    // DH and Cep were taken again when electric tanks stopped heating on a rounding difference.
     for (const [patch, bbio, dh, cep] of [
-      [{ system: 'shutters' }, 72.43484234852075, 804.8609792791633, 161.76967342873272],
-      [{ system: 'gas' }, 80.54788776524785, 1339.7350922508326, 112.6735313298474],
-      [{ example: 'attic', system: 'electric' }, 80.2478447311282, 1526.81098012496, 159.49495720152004]
+      [{ system: 'shutters' }, 72.43484234852075, 804.4896301896267, 161.75947250980542],
+      [{ system: 'gas' }, 80.54788776524785, 1341.0989816711462, 112.66498335664653],
+      [{ example: 'attic', system: 'electric' }, 80.2478447311282, 1526.8792578557411, 159.48862475190532]
     ]) {
       const values = await figuresOnly(readStudy(written(patch), true).current)
       for (const [key, was] of Object.entries({ bbio, dh, cep }))
@@ -724,25 +726,26 @@ describe('Atelier study files and links', () => {
   // All were taken again for AMB-217: windows open over 1 °C.
   // The Cep of the two houses with panels was taken again for AMB-237: the inverter follows the entered peak power.
   // Those of the gable and the attic were taken again for AMB-238: their windows on two storeys span 4.65 m, no longer 1.5 m.
+  // DH and Cep of the houses with an electric tank were taken again when it stopped heating on a rounding difference.
   it.each([
     ['rectangle', 'typical', 72.43484234852075, 793.7103142541582, 59.33420586522806, 59.33420586522806],
-    ['drawing', 'hygro', 80.64281645253527, 1011.7820822894381, 149.5990374748358, 149.5990374748358],
-    ['pitched', 'electric', 81.52710243782064, 1008.2427665912099, 176.28330649628685, 176.28330649628685],
-    ['attic', 'electric-pv', 73.3451916056398, 957.5707618035726, 152.6248186194258, 152.6248186194258],
-    ['drawing', 'double-flow', 80.64281645253527, 1024.6714895946006, 158.71820374926796, 158.71820374926796],
+    ['drawing', 'hygro', 80.64281645253527, 1011.4630179857726, 149.5898852625257, 149.5898852625257],
+    ['pitched', 'electric', 81.52710243782064, 1008.2665419219908, 176.27730534311286, 176.27730534311286],
+    ['attic', 'electric-pv', 73.3451916056398, 957.3357573185247, 152.59614188743606, 152.59614188743606],
+    ['drawing', 'double-flow', 80.64281645253527, 1024.7247354367128, 158.7127014227076, 158.7127014227076],
     ['pitched', 'air-air', 81.52710243782064, 1021.0606630574175, 117.04980299938326, 117.04980299938326],
     ['attic', 'air-water', 73.3451916056398, 979.8381138390732, 104.9114797065181, 104.9114797065181],
     ['rectangle', 'variable-flow', 72.43484234852075, 826.2940815997168, 95.56682042571906, 95.56682042571906],
     ['pitched', 'floor-cooling', 82.02123253052358, 1023.4398737797367, 121.24471048845987, 121.24471048845987],
     ['attic', 'floor-cet', 73.81973575350847, 979.3197296289522, 94.69877431034723, 94.69877431034723],
     // Taken again for AMB-170: the last digits of the pressure make the thermostat of the tank start an hour later or earlier.
-    ['rectangle', 'floor-pv', 72.43484234852075, 824.7982261242015, 82.05473000913922, 82.05473000913922],
-    ['drawing', 'gas', 80.64281645253527, 1008.3799345178916, 120.82103371383567, 120.82103371383567],
+    ['rectangle', 'floor-pv', 72.43484234852075, 824.7982261242015, 82.05944307238846, 82.05944307238846],
+    ['drawing', 'gas', 80.64281645253527, 1007.3485118772817, 120.80166188916219, 120.80166188916219],
     // Since 0.7.0 the boiler counts each hour at rest once (AMB-098).
     ['attic', 'combi', 73.3451916056398, 938.597389784793, 87.25107668467152, 87.25107668467152],
     ['rectangle', 'gas-water', 72.43484234852075, 789.0226402692624, 141.32285578810604, 141.32285578810604],
-    ['drawing', 'logs', 80.64281645253527, 1008.3814310391167, 168.98206321628413, 146.6659872118883],
-    ['pitched', 'pellet', 81.52710243782064, 1008.2684705375792, 154.70235216708724, 114.87158120950518]
+    ['drawing', 'logs', 80.64281645253527, 1007.3501448344914, 168.96411733349, 146.6474293041101],
+    ['pitched', 'pellet', 81.52710243782064, 1008.285824761755, 154.6955763849581, 114.86371647148614]
   ])(
     'gives an old file of the house %s with the package %s the figures it had',
     { timeout: 60000 },
@@ -757,7 +760,7 @@ describe('Atelier study files and links', () => {
     }
   )
 
-  // The figures of the attic with electric heating from before AMB-238, when the page took 1.5 m for it.
+  // The figures of the attic with electric heating at 1.5 m, the height that the page took for it before AMB-238.
   it('keeps the figures of a saved declaration that gives its opening height', { timeout: 60000 }, async () => {
     const house = declare(readStudy(written({ example: 'attic', system: 'electric' }), true).current)
     house.openingStackHeight = { kind: 'GENERAL' }
@@ -765,7 +768,7 @@ describe('Atelier study files and links', () => {
       { current } = readStudy(snapshot(false, { inputs, fig: 'dh', near: 0 }), false),
       values = await figuresOnly(current)
     expect(declare(current).openingStackHeight).toEqual({ kind: 'GENERAL' })
-    for (const [key, was] of Object.entries({ bbio: 80.41416501733968, dh: 1589.2653728267774, cep: 159.46170941979904 }))
+    for (const [key, was] of Object.entries({ bbio: 80.41416501733968, dh: 1589.0406052477406, cep: 159.45590855635143 }))
       expect(values[key], key).toBeCloseTo(was, 5)
   })
 })
@@ -1030,7 +1033,7 @@ describe('One choice changes one thing', () => {
       'pump-reset',
       'floor-default'
     ],
-    water: ['same', 'heat-pump', 'tank', 'solar', 'gas', 'heat-pump-only'],
+    water: ['same', 'heat-pump', 'heat-pump-extract', 'tank', 'solar', 'gas', 'heat-pump-only'],
     vent: ['hygro', 'fixed', 'recovery'],
     cooling: [false, true],
     fans: ['none', 'both'],
@@ -1256,6 +1259,7 @@ describe('Atelier pictures add up to the figure beside them', () => {
     'the same on two floors at Trappes': { example: 'pitched', zone: 'H1a', heat: 'air-living', water: 'heat-pump' },
     'a solar water heater': { heat: 'panels', water: 'solar' },
     'a solar water heater and solar panels at Marseille': { zone: 'H3', heat: 'panels', water: 'solar', solar: true },
+    'a water heater on extracted air beside a heat pump': { heat: 'pump', water: 'heat-pump-extract' },
     'a heat pump on the ground': { heat: 'ground' },
     'a floor cooled by the ground, on two floors': { example: 'pitched', heat: 'ground-cooled', vent: 'fixed' },
     'an L-shaped house with a combi boiler': { example: 'drawing', ...packages.combi },
@@ -2404,7 +2408,9 @@ describe('What a study asks and what stops its figures', () => {
     expect(studySize(study)).toMatch(/^350 m², 7 logements, zone/)
     expect(inParts(declaration)).toBe(true)
     expect(inParts(opened(grouped([usual])).last.declaration)).toBe(false)
-    expect(await openStudy(summerless, () => {}).catch(error => error.message)).toMatch(/pour une partie d’entre eux pas en été/)
+    expect(await openStudy(summerless, () => {}).catch(error => error.message)).toMatch(
+      /pour une partie d’entre eux pas en été/
+    )
     expect(inBoth(() => partName(declaration, zone.groups[1].id))).toEqual(['Groupe 2', 'Group 2'])
     expect(partName(opened(zonedFlats().whole).last.declaration, 'rsee-building-1-2-group')).toBe('Zone 2')
     // Two zones, of which the second has two groups.
@@ -2866,6 +2872,7 @@ describe('A described house', () => {
         for (const water of [
           'same',
           'heat-pump',
+          'heat-pump-extract',
           'tank',
           'solar',
           'gas',
@@ -3126,8 +3133,17 @@ describe('A described house', () => {
       without = { ...describedInputs({ storeys: 'two' }), heat: 'panels', water: 'tank' },
       ids = inputs => offers('water', inputs).map(({ patch }) => patch.water),
       tankOf = inputs => declare(inputs).installation.domesticHotWater
-    expect(ids(mine)).toEqual(['same', 'heat-pump', 'heat-pump-garage', 'tank', 'tank-garage', 'solar', 'gas'])
-    expect(ids(without)).toEqual(['same', 'heat-pump', 'tank', 'solar', 'gas'])
+    expect(ids(mine)).toEqual([
+      'same',
+      'heat-pump',
+      'heat-pump-extract',
+      'heat-pump-garage',
+      'tank',
+      'tank-garage',
+      'solar',
+      'gas'
+    ])
+    expect(ids(without)).toEqual(['same', 'heat-pump', 'heat-pump-extract', 'tank', 'solar', 'gas'])
     expect(refusal({ ...without, water: 'tank-garage' })).toContain('garage')
     expect(refusal({ ...defaults, heat: 'panels', water: 'tank-garage' })).toContain('garage')
     // The same tank in both places. The method has no default for the pipe in the garage: 3 m is a value of the page.
@@ -3156,6 +3172,50 @@ describe('A described house', () => {
       })
     )
     expect(there.cep.value).toBeGreaterThan(here.cep.value)
+  }, 60000)
+  it('offers the water heater on extracted air where the ventilation extracts, with the values of one product', async () => {
+    const mine = { ...describedInputs({}), heat: 'panels', water: 'heat-pump-extract' },
+      waterOf = inputs => declare(inputs).installation.domesticHotWater
+    expect(refusal(mine)).toBeUndefined()
+    expect(refusal({ ...mine, vent: 'recovery' })).toContain('avant ou après')
+    expect(allowed({ ...mine, vent: 'recovery' })).toMatchObject({ water: 'heat-pump', vent: 'recovery' })
+    // Its air is no reason to change the ventilation of the house.
+    expect(waterBy('heat-pump-extract', { ...mine, water: 'tank', vent: 'recovery' }, true)).toBeUndefined()
+    expect(questionsOf('water', mine)[0].answers.map(({ name, on }) => [name, on])).toEqual([
+      ['air extérieur', false],
+      ['air extrait de la maison', true]
+    ])
+    // Between the tests at 100 and 222.8 m³/h, by hand: 4.81 + 0.52 × 61.4 / 122.8 = 5.07.
+    expect(machineAt(161.4)).toEqual({ cop: 5.07, absorbedW: 140, loss: 2.25 })
+    expect(machineAt(20).cop).toBe(4.49)
+    expect(machineAt(500).cop).toBeCloseTo(5.33, 9)
+    expect(waterOf(mine).generator).toMatchObject({
+      upstreamSource: 'EXTRACT_AIR',
+      performance: { status: 'JUSTIFIED' }
+    })
+    // Five main rooms: 17.8 + 9 × 3 / 5 W. The words give the fan of the calculation.
+    expect(declare(mine).ventilation.fanBaseW).toBeCloseTo(23.2, 9)
+    expect(equipmentWords('vent', mine)[1]).toContain('23 W')
+    expect(declare({ ...mine, water: 'tank' }).ventilation.fanBaseW).toBeLessThan(10)
+    for (const vent of ['fixed', 'hygro']) {
+      const inputs = { ...mine, vent },
+        house = declare(inputs),
+        report = await simulate(prepare(house, teachingClimate(siteOf(house))), {}),
+        { answers, floors } = describedBy(inputs),
+        flow = fanFlow({ ...answers, floors }, vent)
+      expect(Math.abs(flow / report.extractions[0].fanM3PerHour - 1)).toBeLessThan(vent === 'fixed' ? 0.01 : 0.25)
+    }
+  }, 60000)
+  it('shows the heat that comes from the extracted air apart from that of the outside air', async () => {
+    const both = await yearOf({ heat: 'pump', water: 'heat-pump-extract' }),
+      outdoor = await yearOf({ heat: 'pump', water: 'heat-pump' }),
+      f = annual(both),
+      heater = both.report.finalEnergy.detail.annual.thermodynamicWaterHeater
+    expect(f.houseAir).toBeCloseTo(heater.suppliedCharge - heater.consumed, 0)
+    expect(f.air).toBeGreaterThan(f.houseAir)
+    expect(annual(outdoor).houseAir).toBe(0)
+    expect(causeOf('water', outdoor, both, 'cep').words).toContain('à l’air que la ventilation sort de la maison')
+    expect(causeOf('water', both, outdoor, 'cep').words).not.toContain('ventilation sort')
   }, 60000)
   it('keeps the kit of the solar water heater in a described house, and lets the heating follow while it is free', () => {
     const mine = describedInputs({ storeys: 'two' }),
