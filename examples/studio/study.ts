@@ -1,6 +1,7 @@
 // A study on screen: what its file says of the three figures, our calculation of the same house beside it, what the
 // house is made of, and why a figure of ours is not there. The two sources are named wherever a figure of theirs stands.
-import { wholeOf } from './home-words.ts'
+import { isOffice, wholeOf } from './home-words.ts'
+import { howFar } from './offices.ts'
 import { example } from './example-house.ts'
 import { bioclimaticDeclaration, siteOf, teachingClimate } from '../../dist/index.js'
 import { h } from './live.ts'
@@ -260,7 +261,7 @@ export function studyLead() {
       h(
         'div.studySays',
         h('h2', titleHere(fig, now)),
-        h('p', meaningOf(fig, now.file)),
+        h('p', meaningOf(fig, now.file, isOffice(now.study.last.declaration))),
         whoseFigures(now.study, fig, isOurs(fig)),
         fig === 'dh' ? withoutPart(now.study) : null
       ),
@@ -352,16 +353,21 @@ export function studyPicture(fig: Exclude<Figure, 'bbio'>) {
   return h(
     'section.studyOnly',
     h('h2', titleHere(fig, { study, file })),
-    h('p', meaningOf(fig, file)),
+    h('p', meaningOf(fig, file, isOffice(study.last.declaration))),
     whoseFigures(study, fig, false),
     printedHere
       ? bars(fig === 'dh' && study.parts ? barsOfParts(study, true) : barsOf(fig, file, true)[0])
       : h(
           'p',
-          L(
-            'Nous ne l’avons pas trouvé là où ces fichiers l’écrivent d’habitude. Le bureau d’études peut vous le donner.',
-            'We did not find it where these files usually write it. The engineering office can give it to you.'
-          )
+          isOffice(study.last.declaration) && study.last.report.fileResults?.[fig] === 0
+            ? L(
+                'Le fichier écrit 0, sans plafond. Nous ne le montrons pas comme un résultat.',
+                'The file has 0, without a ceiling. We do not show that as a result.'
+              )
+            : L(
+                'Nous ne l’avons pas trouvé là où ces fichiers l’écrivent d’habitude. Le bureau d’études peut vous le donner.',
+                'We did not find it where these files usually write it. The engineering office can give it to you.'
+              )
         ),
     missing(study, fig)
   )
@@ -513,6 +519,7 @@ function whyTwo(study: OpenedStudy, file: RseeFileResults) {
               'Le nôtre est indépendant et non officiel, avec des écarts connus. ',
               'Ours is independent and unofficial, with known differences. '
             ),
+            fig === 'bbio' && isOffice(study.last.declaration) ? howFar() + ' ' : null,
             button(L('Origine et limites', 'Origin and limits'), () => go({ sheet: 'origin' }))
           )
     ),

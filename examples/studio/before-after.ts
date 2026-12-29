@@ -1,4 +1,5 @@
 // The house before a change and the house after it: which of the two the picture shows, and the way to the other.
+import { holdsOffice } from './offices.ts'
 import { wholeOf } from './home-words.ts'
 import { h } from './live.ts'
 import { L } from './i18n.ts'
@@ -22,7 +23,12 @@ export function beforeAfter() {
     ]
   return h(
     'div.seg.beforeAfter',
-    { role: 'group', 'aria-label': L('Maison montrée', 'House shown') },
+    {
+      role: 'group',
+      'aria-label': holdsOffice(state.inputs)
+        ? L('Bâtiment montré', 'Building shown')
+        : L('Maison montrée', 'House shown')
+    },
     sides.map(([id, words, house]) => {
       // While the next year is on its way its figure is not that of the picture.
       // The figure itself says both, over the picture: here they are said to who listens.

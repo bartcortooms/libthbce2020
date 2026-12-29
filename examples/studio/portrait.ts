@@ -1,5 +1,5 @@
 // A house as small as a word: its own walls, roof and windows in thin lines, so that one is told from the other.
-import { flatsOf } from './home-words.ts'
+import { isHouse } from './home-words.ts'
 import { s } from './dom.ts'
 import { drawn } from './live.ts'
 import { linesOf } from './house-lines.ts'
@@ -38,7 +38,7 @@ function draw(inputs: Inputs) {
   const shape = shapeOf(inputs)
   // The file of a study does not say what the house looks like.
   if (!shape)
-    return flatsOf(declare(inputs)) === undefined
+    return isHouse(declare(inputs))
       ? sheet('.plain', '0 0 52 34', s('path.face', { d: 'M12 33V15L26 4L40 15V33Z' }))
       : sheet('.plain', '0 0 52 34', s('path.face', { d: 'M14 33V4H38V33ZM14 13.7H38M14 23.3H38' }))
   const nodes = linesOf(shape, AZIMUTH, 'p' + ++count, [WIDTH, HEIGHT]).nodes.filter(

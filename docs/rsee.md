@@ -53,7 +53,7 @@ A file without one of these two values is refused. Air can cross flats in winter
 
 ### Offices
 
-A building of offices alone (usage 3) is imported when it is written as one zone with one group. Only its Bbio is calculated: its equipment is not read, so it has no DH and no Cep, and the Atelier does not open it yet. What differs from homes:
+A building of offices alone (usage 3) is imported when it is written as one zone with one group. Only its Bbio is calculated: its equipment is not read, so it has no DH and no Cep. The Atelier shows its Bbio beside that of the file, and says that the other two are not calculated. What differs from homes:
 
 - The reference area is the useful area (`Groupe/SU`).
 - The light depends on the rooms in `Eclairage_Collection`: their kind, their part of the floor and their daylight. The lamps are conventional (Annexe III §7.1.3.1), so those of the project do not count.
@@ -370,6 +370,8 @@ The blockers are those of `importRseeSummer` and: `PERMIT_DATE`, `AIR_CONDITIONE
 **A building whose plant also serves [other buildings](#several-buildings-on-one-plant)** shows that building alone. Its Bbio and DH come first. Then the page calculates all buildings on the plant together for its Cep and Cep,nr, which takes a few times as long. It says beside the Cep that the plant serves the others too. The picture draws the plant once. What it takes, makes and loses for the other buildings has an outline and no colour, and is no part of this Cep. The ratio on the plant is that of all it makes. When one of the other buildings cannot be calculated, there is no Cep of ours, and the page says that this is the reason.
 
 **A building with [several groups in one zone](#several-groups-in-one-zone)** opens in the same way, with a DH for each group. The page calls them “Groupe 1 · Group 1” and so on, in the order of the file, with the homes and the floor area of each. All groups are calculated together with `simulateGroups`, because they share their air. So when one cannot be calculated, none has a DH. With more than two groups the bars show the group that is chosen over the picture, and the title has the DH of all. Two zones with several groups in one of them have Bbio alone.
+
+**[Offices](#offices)** have their Bbio beside that of the file, with the pictures of winter, summer and the year. The page says that we compared only four studies of offices, two of them with [differences we cannot explain](validation.md#offices-bbio-predicted-first). In the tabs of DH and Cep it says that we do not calculate them. A DH or a Cep that the file holds is shown as that of the study, but not a 0 without a ceiling. The page never gives a ceiling of ours, because we have none for offices. The building is drawn as a block, like flats, and the page says that its shape, its storeys and the places of its windows are assumed.
 
 A saved file and a reloaded page keep the chosen part. A study that was opened with an earlier version of the page has its Bbio alone until its file is opened again.
 

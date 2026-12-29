@@ -1,6 +1,6 @@
 // The calculation behind the pictures of Bbio.
 import { rulesNote } from './rules.ts'
-import { inParts, partName, wholeOf } from './home-words.ts'
+import { inParts, isOffice, partName, wholeOf } from './home-words.ts'
 import { onCompass } from './own.ts'
 import { replayBbio } from '../../dist/index.js'
 import { useState } from 'preact/hooks'
@@ -8,6 +8,7 @@ import { h, part } from './live.ts'
 import type { VNode } from 'preact'
 import { L, n, fixed, signed, percent, p, sci, months, upper } from './i18n.ts'
 import { state } from './store.ts'
+import { ofStudy } from './rsee.ts'
 import { bbioAccount, ceilingOf, isShort, nodeAccount, spanOf } from './accounts.ts'
 import { tally, over, lineName, pathNames } from './budget.ts'
 import { figuresOf } from './figures.ts'
@@ -46,6 +47,14 @@ export const modulationNames = (area: number): Record<string, string> => ({
 const lower = (text: string) => text[0].toLowerCase() + text.slice(1)
 export const listed = (names: string[]) => names.map((name, i) => (i ? lower(name) : name)).join(', ')
 
+/** Ours does not exist. That of the file stands beside its figure. */
+const ceilingOfOffices = () =>
+  ofStudy(state.inputs)?.bbioMax
+    ? p(
+        'Nous ne calculons pas le plafond des bureaux. Celui du haut de la page vient du fichier de l’étude.',
+        'We do not calculate the ceiling of offices. The one at the top of the page comes from the file of the study.'
+      )
+    : p('Nous ne calculons pas le plafond des bureaux.', 'We do not calculate the ceiling of offices.')
 /** Where the ceiling comes from, and what is left under it. */
 function ceiling(run: NeedRun, before: NeedRun | undefined) {
   const { report } = run,
@@ -55,10 +64,12 @@ function ceiling(run: NeedRun, before: NeedRun | undefined) {
     return h(
       'div',
       h('h3', L('Son plafond', 'Its ceiling')),
-      p(
-        'Il ne se calcule pas pour cette déclaration : il lui faut une date de permis et la description complète du logement.',
-        'It cannot be calculated for this declaration: it needs a permit date and the full description of the dwelling.'
-      )
+      isOffice(run.house)
+        ? ceilingOfOffices()
+        : p(
+            'Il ne se calcule pas pour cette déclaration : il lui faut une date de permis et la description complète du logement.',
+            'It cannot be calculated for this declaration: it needs a permit date and the full description of the dwelling.'
+          )
     )
   const names = modulationNames(max.area),
     moved = max.parts.filter(part => Math.abs(part.share) > 1e-9),

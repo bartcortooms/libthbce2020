@@ -462,6 +462,57 @@ describe('The files', () => {
     /maison d’exemple|example house|^Décrire une autre maison$|^Describe another house$|une maison enregistrée|a saved house/
   for (const [size, language] of [
     [widths[0], 'fr'],
+    [widths[2], 'en']
+  ])
+    it(
+      `${size[0]} px, ${language}: offices have a Bbio, no other figure and no word of homes`,
+      { timeout: 120000 },
+      async () => {
+        const { page, errors, close } = await visit(size, language),
+          ofHomes = /\bmaisons?\b|\bhouses?\b|\blogements?\b|\bhomes?\b|\bflats?\b|\bdwellings?\b/i,
+          homes = async where =>
+            expect(
+              (await allWords(page)).filter(
+                text =>
+                  ofHomes.test(text) &&
+                  !ofOthers.test(text) &&
+                  !/Home is the whole year|only above 4 m in a house/.test(text)
+              ),
+              where
+            ).toEqual([])
+        await toFiles(page)
+        await page.locator('#open-file').setInputFiles({
+          name: 'bureaux.xml',
+          mimeType: 'text/xml',
+          buffer: Buffer.from(syntheticRsee({ buildings: [{ usage: 3, exact: true }] }))
+        })
+        await page.locator('#sheet [data-key="go-on"]').waitFor()
+        await homes('what was read')
+        await page.locator('#sheet [data-key="go-on"]').click()
+        await calculated(page)
+        expect(await page.locator('.homes').innerText()).toMatch(
+          { fr: /quatre études de bureaux/, en: /four studies of offices/ }[language]
+        )
+        await sound(page, 'bbio of offices')
+        await homes('bbio, picture')
+        await view(page, 'calc')
+        await homes('bbio, calculation')
+        for (const figure of ['dh', 'cep']) {
+          await page.locator('#tab-' + figure).click()
+          // No figure and no ceiling: words only.
+          expect(await page.locator('#tab-' + figure).innerText()).not.toMatch(/\d/)
+          expect(await page.locator('#image').innerText()).toMatch(
+            { fr: /Pour des bureaux, nous ne calculons que le Bbio/, en: /Of offices we only calculate Bbio/ }[language]
+          )
+          await sound(page, figure + ' of offices')
+          await homes(figure)
+        }
+        expect(errors).toEqual([])
+        await close()
+      }
+    )
+  for (const [size, language] of [
+    [widths[0], 'fr'],
     [widths[0], 'en'],
     [widths[2], 'fr'],
     [widths[2], 'en']
