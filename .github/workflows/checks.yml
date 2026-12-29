@@ -44,8 +44,8 @@ jobs:
           node-version: 26
       - run: npm ci
       - run: npm run build && npx tsc -p tests && npx tsc -p examples
-      # As `npm test`, with three files at a time: the machine is ours alone.
-      - run: npx vitest run --dir tests --maxWorkers=3 --testTimeout=60000
+      # As `npm test`, with a file for each of the four processors: the machine is ours alone.
+      - run: npx vitest run --dir tests --maxWorkers=4 --testTimeout=60000
         env:
           TEST_PART: ${{ matrix.part }}
 
