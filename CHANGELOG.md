@@ -7,6 +7,7 @@ Each version says what it changes in **calculated results** and in **declaration
 ### Calculated results
 
 - **Closest to official results** has one more rule for Cep: in cooling, a reversible air-to-air machine takes the power at rest of its cooling mode in place of that of its heating mode (`cooling-standby`). It is the share that the file enters for cooling, or 1 % of the power absorbed in cooling. In two studies with such a machine the electricity for cooling rises by 9 and 15 %, and Cep by 0.6 and 3 %. A machine with default values can also use less than before, because 1 % of its cooling power can be less than 2 % of its heating power: in our example with an air conditioner the electricity for cooling falls by 2 % and Cep by 0.6 %. The results by the text stay as they are. (AMB-318)
+- **Closest to official results** has one more rule for DH, for homes that store more heat over the year than over two weeks (`slow-storage`). The mean that this mass follows almost stands still from the third week of January. In the one study that we could compare, DH is about twice as high with it, and close to the file. It rests on that study alone. Cep can change through the cooling that a high DH adds. Homes without such storage do not change, and neither do the results by the text. (AMB-319)
 
 ### Declarations and interface
 

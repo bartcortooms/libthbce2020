@@ -273,6 +273,17 @@ export const officialDifferences = {
     evidence: 'One study with two groups: DH comes within 2 % of the file with it, and is about 16 % too high without. No other study that we can read has such windows.',
     effect: 'None: it has none'
   },
+  SLOW_STORAGE_STANDS_STILL: {
+    subject: 'Heat stored over the year, DH',
+    status: 'OWN_HYPOTHESIS',
+    changes: 'From the third week of January the mass follows a mean that almost stands still. Only its last 14 hours move, and the other 322 stay those of the first two weeks of the year.',
+    published: 'The mass that stores heat over the year follows the mean temperature of the last two weeks.',
+    source: 'Annexe III §5.21.3.10, equations 357 to 360, pp. 317 and 318',
+    appliesTo: 'Homes that store more heat over the year than over two weeks, such as those on a floor against the ground',
+    words: { dh: 'slow-storage' }, closest: ['dh'], confidence: 'MEDIUM',
+    evidence: 'One study with two zones, the only one with such storage that we compared. DH was less than half of the file. With the rule it is 3 and 1 % below it. It was found on this study, so the study does not test it. Part of the fit in one zone can be luck.',
+    effect: 'None: it stores no more heat over the year. In the study DH is about twice as high with it'
+  },
   FANS_AT_SETPOINT: {
     subject: 'Ceiling fans, DH',
     status: 'OWN_HYPOTHESIS',

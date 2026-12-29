@@ -89,7 +89,7 @@ const wording = {
   VENTILATION_VALUES: 'Ventilation airflows, fan powers or ducts which are missing or contradict each other.',
   OVERRUN_CODE: 'The overrun coefficient of the ventilation is missing or contradicts its code, or default and certified self-regulating outlets of Annexe III Tableau 58 stand together without any that has an evaluation.',
   AIR_INLET_TYPE: 'Air inlets that are neither fixed nor self-regulating, whose values are missing or give a flow that falls with the pressure, or several that differ in more than their modules.',
-  INERTIA_VALUES: 'Sequential or annual inertia which is missing, stores heat through an exchange area of zero, or has a code that Annexe III §5.21.3.3 does not know beside another capacity than the sequential one. The codes 3 and 4 seem to be the annual classes light and medium of the Th-Bat rules. With the capacity of the class medium our DH was about half the official one, and the cause is not known (AMB-284).',
+  INERTIA_VALUES: 'Sequential or annual inertia which is missing, stores heat through an exchange area of zero, or has a code that Annexe III §5.21.3.3 does not know beside another capacity than the sequential one. The codes 3 and 4 seem to be the annual classes light and medium of the Th-Bat rules, but the text gives this input two codes, 0 and 1 (p. 313), so they are not read (AMB-284).',
   HOT_WATER_SYSTEM: 'Hot water which does not come from heat-pump tanks in the heated volume, alone or with an electric element, or from electric tanks there, each with its own taps, or from tanks behind a hot-water loop, or from one gas condensing boiler there which also heats the home and has no tank.',
   HOT_WATER_LOOP_VALUES: 'A hot-water loop with an electric heater in it, without a length of its pipes or any value for their loss, or beside another network for the same homes.',
   BOILER_VALUES: 'Powers, efficiencies, losses or auxiliaries of the gas boiler which are missing or in a form which is not carried.',
@@ -305,7 +305,7 @@ function inertiaOf({ records, mapped, approximated, blockers, shab }: Reading, d
       // Without capacity of its own the annual node stores nothing, and its exchange area has no effect (Eqs. 316 and 332).
       annualArea === undefined || (annual === 0 && annualArea === 0) ||
       (sequential === 0 && !cms) || (annual === 0 && !cma)) {
-    // Also the annual classes light and medium: with their capacity DH is far from the official result, and the cause is not known (AMB-284).
+    // Also the annual classes light and medium: the text has no such codes (AMB-284).
     blockers.add('INERTIA_VALUES')
     return undefined
   }

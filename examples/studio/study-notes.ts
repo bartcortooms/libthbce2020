@@ -949,8 +949,8 @@ const why: Partial<Record<Code, () => Line>> = {
   INERTIA_VALUES: () => [
     L('l’inertie séquentielle ou annuelle', 'the sequential or annual inertia'),
     L(
-      'L’inertie séquentielle ou annuelle est absente, sa surface d’échange est nulle, ou son code n’existe pas dans la méthode. Pour une classe d’inertie annuelle, notre DH est loin du résultat officiel et nous ne savons pas pourquoi : nous ne le donnons pas.',
-      'The sequential or annual inertia is missing, its exchange area is zero, or the method does not know its code. For a class of annual inertia our DH is far from the official result and we do not know why, so we do not give it.'
+      'L’inertie séquentielle ou annuelle est absente, sa surface d’échange est nulle, ou son code n’existe pas dans la méthode. Les codes 3 et 4 de l’inertie annuelle désignent sans doute une classe légère ou moyenne, mais la méthode ne le dit pas : nous ne donnons donc pas le DH.',
+      'The sequential or annual inertia is missing, its exchange area is zero, or the method does not know its code. The codes 3 and 4 of the annual inertia probably stand for a light or a medium class, but the method does not say so, so we do not give DH.'
     )
   ],
   HOT_WATER_SYSTEM: () => [

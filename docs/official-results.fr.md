@@ -38,7 +38,7 @@ Par ordre de priorité, selon l’effet sur les résultats et la fragilité de c
 
 ### 6. Les règles qui reposent sur une seule étude
 
-Elles décrivent bien l’étude où nous les avons trouvées, mais aucune autre ne les a encore mises à l’épreuve : les brise-soleil orientables (BSO) automatiques, les fenêtres donnant sur un local non chauffé, les brasseurs d’air et les ballons avec bouclage d’eau chaude.
+Elles décrivent bien l’étude où nous les avons trouvées, mais aucune autre ne les a encore mises à l’épreuve : les brise-soleil orientables (BSO) automatiques, les fenêtres donnant sur un local non chauffé, les brasseurs d’air, les ballons avec bouclage d’eau chaude et la chaleur stockée sur l’année.
 
 ### 7. L’eau chaude de certaines chaufferies communes (Cep)
 
@@ -63,7 +63,7 @@ Elles décrivent bien l’étude où nous les avons trouvées, mais aucune autre
 
 ## Les cas peu représentés
 
-Ces cas sont absents des études comparées, ou n’y figurent qu’une ou deux fois :
+Ces cas sont absents des études comparées, ou n’y figurent qu’une à trois fois :
 
 - la climatisation ;
 - les volets ou les BSO automatiques **avec** leurs réglages ;
@@ -116,6 +116,7 @@ Une partie de ces études a servi à trouver les règles. Ces chiffres montrent 
 | **Fenêtres ouvertes à la main après des jours chauds**, §5.13.3.1, éq. 242 et 243 <!-- WINDOWS_AT_SETPOINT --> | Les températures d’ouverture montent avec la limite de confort. | Elles restent calées sur la consigne de refroidissement. | Moyenne |
 | **Fenêtres ouvertes à la main la nuit**, §5.13.3.1, figure 62 <!-- WINDOWS_FOLLOW_NIGHT --> | La figure vaut de 8 h à 22 h. Ensuite, nous gardons la dernière position. | La même figure s’applique aussi la nuit. | Moyenne |
 | **BSO automatiques : position des lames**, §5.10.3.6.2 et §5.9.3.6, tableau 34 <!-- BLIND_AS_IN_BBIO --> | Lames fermées, à 90°. | Comme pour le Bbio : lames à 45° quand le store est baissé. | Moyenne : une seule étude |
+| **Chaleur stockée sur l’année**, §5.21.3.10, éq. 357 à 360 <!-- SLOW_STORAGE_STANDS_STILL --> | Cette masse suit la température moyenne des deux dernières semaines. | Dès la troisième semaine de janvier, la moyenne ne bouge presque plus : seules ses 14 dernières heures changent, les 322 autres restent celles du début de l’année. | Moyenne : une seule étude |
 | **Brasseurs d’air**, §8.32.3.2.4, éq. 1646 et 1647 <!-- FANS_AT_SETPOINT --> | Les températures de démarrage montent avec la limite de confort. | Elles restent calées sur la consigne de refroidissement. | Moyenne : un seul bâtiment |
 
 ### Cep

@@ -28,6 +28,7 @@ export const supportedDh = {
   HOUSE_HEIGHT_AS_ENTERED: 'engine',
   WINDOWS_TO_UNHEATED_SPACES: 'engine',
   FANS_AT_SETPOINT: 'engine',
+  SLOW_STORAGE_STANDS_STILL: 'engine',
   BLIND_AS_IN_BBIO: 'changes nothing: a house with a Venetian blind is refused (VENETIAN_BLIND)',
   BLIND_KEEPS_U_VALUE: 'changes nothing: a house with a Venetian blind is refused (VENETIAN_BLIND)'
 }
@@ -56,7 +57,7 @@ const cep = 'only in Cep'
 /** Known to the library and not to this calculation, with the reason. A profile of the Bbio that has one is refused (RULE). */
 export const unsupported = {
   OPAQUE_WINTER_FACTOR: dh, NO_HORIZON_ON_WALLS: dh, SHUTTER_DAY_ENDS_AT_21_UTC: dh, BLIND_AS_IN_BBIO: dh, WINDOWS_AT_SETPOINT: dh,
-  WINDOWS_FOLLOW_NIGHT: dh, FANS_AT_SETPOINT: dh,
+  WINDOWS_FOLLOW_NIGHT: dh, FANS_AT_SETPOINT: dh, SLOW_STORAGE_STANDS_STILL: dh,
   TANK_REFILLED_COLD: cep, NO_HALL_LIGHT: cep, DOUBLE_FLOW_AIR_MASS: dh, EXTRACT_AIR_DENSITY: dh, TANK_ROOM_20C: cep,
   HOT_WATER_TIME_PER_MACHINE: cep, CAR_PARK_DETECTED_ALL_DAY: cep, SMALL_HEAT_PUMP_IN_FROST: cep, GAS_HEATER_WITHOUT_DEFAULT_LOSS: cep, HOT_WATER_AT_FULL_LOAD: cep,
   EQUIPMENT_FOLLOWS_AT_ONCE: cep, STANDBY_OF_COOLING_MODE: cep, INVERTER_CURVE_POINTS: cep, PANEL_TILT_AS_RADIANS: cep
