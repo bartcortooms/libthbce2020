@@ -83,7 +83,7 @@ it('gives every choice of the houses of the opening as the library does', { time
       }
     })
     console.info(houses.length, 'houses; calculated fast', count, 'with another last digit', otherDigits)
-    // A few houses stand where a window opens or stays shut on a rounding difference, and the figure of the library itself jumps.
+    // In a few houses a tiny difference in spring grows and moves the summer, and the figure of the library itself moves as far.
     // Then the library gives the fast figure too, for the same house with walls that differ by less than anyone can measure.
     expect(far.length).toBeLessThan(5)
     for (const { of, ...item } of far)
