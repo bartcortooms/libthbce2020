@@ -136,6 +136,28 @@ On 28 December 2026 eight buildings of three projects (`rset-ag`, `rset-ah` and 
 - **What does not open:** Cep of a block of flats with hot-water pipes outside the heated volume (its DH opens since version 0.13.0 with AMB-266, and is 0.5 % high with the closest rules), Cep of two flats that share a machine between their groups, and Cep of two buildings with air heating beside radiant panels.
 - **What it corrected.** One roof has a slope of exactly 10°. The rule for the wind on a roof counted it as sloped, and the file fits a flat one. Since version 0.13.0 the rule begins above 10°.
 
+### Fifteen buildings, Cep calculated first
+
+Version 0.14.0 opens the Cep of many studies that were refused before. For fifteen buildings of ten studies the Cep was calculated and written down on 28 December 2026, before the one in the file was read. Nothing in the rules was fitted to them before that.
+
+| Study | Heating and hot water | With the closest rules | As published |
+| --- | --- | ---: | ---: |
+| `rset-ae` | Heat pumps with a gas boiler, one tank | +1.2 % | +19.2 % |
+| `rset-af`, two buildings | One outdoor unit for rooms and hot water | +1.9, +2.5 % | +1.0, +5.4 % |
+| `rset-ag` | Hot-water pipes outside the heated volume | −1.4 % | +1.1 % |
+| `rset-ah` | Air conditioning | −0.3 % | −0.9 % |
+| `rset-ai`, two buildings | Air-to-air heating | 0.0, +0.2 % | −2.8, +1.2 % |
+| `rset-c`, two buildings | A heat pump, radiators and electric heaters | +0.4, +0.6 % | −4.3, −4.2 % |
+| `rset-o` | Electric heaters and heat pump water heaters, two groups of flats | +0.2 % | +3.9 % |
+| `rset-x`, two buildings | A heat network | +0.5, +0.3 % | +2.5, +5.4 % |
+| `rset-y`, two buildings | Heat pumps and a gas boiler, each with a tank | +5.4, +5.9 % | +12.7, +14.5 % |
+| `rset-z` | Electric heaters and heat pump water heaters on the air of other rooms | +0.9 % | +2.7 % |
+
+- **With the closest rules** nine are within 1 %, 12 within 2 % and 13 within 3 %. As published they are two, four and seven.
+- **The closest rules come nearer to the file in 13 of the 15.** In `rset-ag` and one building of `rset-af` the published method was nearer.
+- **The figures of today differ a little.** Three causes in the hot water were corrected afterwards ([AMB-311, 312 and 313](choices-equipment.md)). They follow from the text, but we looked for them because of these differences. [The counts](official-results.md#cep) are those after the correction.
+- **What went wrong.** In `rset-p`, two buildings on wood boilers, Cep came out 75 and 82 % too high. The file marks the loss at rest of the boilers as a default, and the default of the text is large. We do not know how it is meant, so the import now gives no Cep in that case. These two are not in the table.
+
 ## Imported study files
 
 [Importing a study](rsee.md#comparing-with-the-results-in-a-file) lets you compare this library with the results stored in a study file, using conventional weather held locally. For ordinary houses without automatic shutters the two are close. Houses with automatic shutters differ more: their files hold no controller settings, so the shutters are imported as manual ones unless the settings are supplied. The import report says for each file whether every input of the Th-B calculation was read, and otherwise what is computed differently and in which direction.
