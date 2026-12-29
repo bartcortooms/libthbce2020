@@ -34,9 +34,15 @@ The sum of the unrounded months gives `totalBbio`. The two declared 2025 cases g
 
 `needsOutputs` keeps annual and monthly results by group, zone and building. Its hierarchy records the AMB-079 engineering interpretation. Each part retains its threshold inputs, assumptions and coefficients. Match `diagnostics` by `partId`. Reports omit the hourly weather and simulation state.
 
+## Offices alone
+
+An office has usage 3, its number in Annexe III Tableau 4. Up to version 0.16.0 the library wrote 16, which is a restaurant there. A saved part with 16 and `bureauxLighting` is still read as an office. A building of offices alone also works with `compileBioclimatic` and `simulate`, which give its needs and each hour, and `importRsee` reads one from a [study file](rsee.md#offices).
+
+The calculation was checked against [an invented office](../spec/year/buildings/office-with-electric-radiators.json) of the specification, which was written from the text alone. With the same readings, heating, cooling, lighting and every month agree to eight decimals. With the readings of the library Bbio is 0.3 % higher.
+
 ## Declare the boundary
 
 - List every source zone once in `zoneIds`. Give each part a complete `BioclimaticDeclaration` with its own building, zone, group identifiers, envelope and [starts](bbio.md). Scope each reference surface to its part ID. Supply one Th-BC climate matching every building location.
 - Use at most one housing zone (individual or collective) and one office zone. Keep all groups of a residential zone together. A shared Hall requires explicit `sharedZoneBbio`. Splitting a source zone, sharing a buffer across parts and automatically reclassifying a minority use (AMB-029) are unsupported.
-- Housing requires its own humidity starts, explicit applicability, permit and applicable modulation inputs. An office requires one group, local lighting areas and daylight access, a permit year and an independently established Chapter V category.
+- An office may declare a start for the humidity too, and has 6 g/kg without one. Housing requires its own humidity starts, explicit applicability, permit and applicable modulation inputs. An office requires one group, local lighting areas and daylight access, a permit year and an independently established Chapter V category.
 - Confirm that each use is in scope on the actual filing date. All parts must use the same permit year. The office route accepts 2022–2025, using the pre-2026 Table 78 lighting convention. In particular, the later consolidation differs on the meeting room illuminance. A post-2025 office or mixed calculation is refused. The mixed and office cases have no official reference validation here. This study covers Th-B only.

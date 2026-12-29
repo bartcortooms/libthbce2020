@@ -1,6 +1,6 @@
 # Open a study exported by an RE2020 tool
 
-French RE2020 software exports a study as an RSEE file (*récapitulatif standardisé d'étude énergétique et environnementale*), in XML. `importRsee` reads one building of single-family houses from such a file, a house or a row described together, and returns a [`BioclimaticDeclaration`](api.md) for the Th-B calculation, with a report of what it kept, approximated and left out, and a statement of what a comparison with the file's results can show. It also returns the results the tool wrote in the file, so that both can be shown side by side.
+French RE2020 software exports a study as an RSEE file (*récapitulatif standardisé d'étude énergétique et environnementale*), in XML. `importRsee` reads one building from such a file (a house, a row described together, flats or [offices](#offices)) and returns a [`BioclimaticDeclaration`](api.md) for the Th-B calculation, with a report of what it kept, approximated and left out, and a statement of what a comparison with the file's results can show. It also returns the results the tool wrote in the file, so that both can be shown side by side.
 
 `importRsee` covers the envelope only, so its result is Bbio and the heating, cooling and lighting needs. [`importRseeSummer`](#import-what-summer-comfort-depends-on) adds what DH depends on, and [`importRseeEnergy`](#import-the-installation-for-cep) the installation of one kind of house, for its Cep and Cep,nr.
 
@@ -37,7 +37,7 @@ console.log(report.fileResults?.bbio, result.bbio.value)
 | `NOT_A_STUDY`, `INVALID_FILE` | No engine input, broken XML, or a required value missing or out of range, such as the number of dwellings. Or a wall, roof, floor or bay that names an unheated space which the building does not have |
 | `UNSUPPORTED_VERSION` | Not an RE2020 engine input, for example an RT2012 study |
 | `CHOOSE_A_BUILDING` | Several buildings and no `building` option |
-| `NOT_A_HOUSE` | Another use than housing |
+| `NOT_A_HOUSE` | Another use than housing or offices, or offices beside homes in one building. For `importRseeSummer`, `importRseeEnergy`, `importRseeGroups` and `importRseeZones` also offices |
 | `SEVERAL_ZONES` | More than one zone, other than [two zones of flats](#two-zones-of-flats) |
 | `UNSUPPORTED_ELEMENT` | A sunlit buffer space with outside blinds and no wind limit, with a wall tilted beyond 90°, or beside a Venetian blind or a thermal bridge without orientation ([AMB-246](choices-envelope.md)), an overseas department, a zone with its middle more than 50 m above the ground that air can cross, or an unknown surface type |
 
@@ -50,6 +50,15 @@ console.log(report.fileResults?.bbio, result.bbio.value)
 - Whether the homes have windows on several sides is taken from `Groupe/Delta_trav_surv` (Tableau 43, p. 265).
 
 A file without one of these two values is refused. Air can cross flats in winter only when it can also cross them in summer (p. 143). When the file says yes for winter and no for summer in every group of the zone, summer decides, and the note `WINTER_CROSSING_CONTRADICTED` says so ([AMB-285](choices-envelope.md)). When only some groups say no, the file is refused. The other two imports take the same flats [for DH and Cep](#import-what-summer-comfort-depends-on). [The Atelier](#in-the-atelier) opens them too.
+
+### Offices
+
+A building of offices alone (usage 3) is imported when it is written as one zone with one group. Only its Bbio is calculated: its equipment is not read, so it has no DH and no Cep, and the Atelier does not open it yet. What differs from homes:
+
+- The reference area is the useful area (`Groupe/SU`).
+- The light depends on the rooms in `Eclairage_Collection`: their kind, their part of the floor and their daylight. The lamps are conventional (Annexe III §7.1.3.1), so those of the project do not count.
+- The air follows from the area. The note `OFFICE_AIRFLOW_DIFFERS` says when the file has other flows (AMB-361).
+- Meeting rooms have the light of the editions before 2026 (AMB-363). A permit from 2026 is refused with `UNSUPPORTED_ELEMENT`.
 
 ### Several groups in one zone
 
