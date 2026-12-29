@@ -727,16 +727,17 @@ describe('Atelier study files and links', () => {
   // The Cep of the two houses with panels was taken again for AMB-237: the inverter follows the entered peak power.
   // Those of the gable and the attic were taken again for AMB-238: their windows on two storeys span 4.65 m, no longer 1.5 m.
   // DH and Cep of the houses with an electric tank were taken again when it stopped heating on a rounding difference.
+  // The Cep of the two cooled houses was taken again for AMB-077: their windows follow the season of the house.
   it.each([
     ['rectangle', 'typical', 72.43484234852075, 793.7103142541582, 59.33420586522806, 59.33420586522806],
     ['drawing', 'hygro', 80.64281645253527, 1011.4630179857726, 149.5898852625257, 149.5898852625257],
     ['pitched', 'electric', 81.52710243782064, 1008.2665419219908, 176.27730534311286, 176.27730534311286],
     ['attic', 'electric-pv', 73.3451916056398, 957.3357573185247, 152.59614188743606, 152.59614188743606],
     ['drawing', 'double-flow', 80.64281645253527, 1024.7247354367128, 158.7127014227076, 158.7127014227076],
-    ['pitched', 'air-air', 81.52710243782064, 1021.0606630574175, 117.04980299938326, 117.04980299938326],
+    ['pitched', 'air-air', 81.52710243782064, 1021.0606630574175, 117.17502554446608, 117.17502554446608],
     ['attic', 'air-water', 73.3451916056398, 979.8381138390732, 104.9114797065181, 104.9114797065181],
     ['rectangle', 'variable-flow', 72.43484234852075, 826.2940815997168, 95.56682042571906, 95.56682042571906],
-    ['pitched', 'floor-cooling', 82.02123253052358, 1023.4398737797367, 121.24471048845987, 121.24471048845987],
+    ['pitched', 'floor-cooling', 82.02123253052358, 1023.4398737797367, 121.37090143520072, 121.37090143520072],
     ['attic', 'floor-cet', 73.81973575350847, 979.3197296289522, 94.69877431034723, 94.69877431034723],
     // Taken again for AMB-170: the last digits of the pressure make the thermostat of the tank start an hour later or earlier.
     ['rectangle', 'floor-pv', 72.43484234852075, 824.7982261242015, 82.05944307238846, 82.05944307238846],
