@@ -2,6 +2,21 @@
 
 Each version says what it changes in **calculated results** and in **declarations and the interface**. [Releases](docs/releases.md) explains when the version changes. The newest version comes first, and a version is released when its [tag](https://github.com/bartcortooms/libthbce2020/tags) exists.
 
+## 0.17.0
+
+### Calculated results
+
+Results of a declaration that 0.16.0 accepts change in one case only: the Bbio of a home beside an office. The homes in the study files that we compared are read as before.
+
+- **Offices alone** have a Bbio, from a declaration and from a study file with one zone and one group. DH and Cep are not calculated for them. (AMB-360 to AMB-363)
+- **An office beside a home** now has the blinds and the humidity of offices, not those of homes. In our example Bbio goes from 122.405 to 122.399. (AMB-360)
+- **Known differences with study files of offices.** Four studies were predicted first. With the closest rules, Bbio is within 1 % of the file in two of them and 4 and 6 % above it in the others. Those two have about a fifth too much light, and one has 19 % too little heating and 83 % too much cooling. We found no cause in the text. [The comparison](docs/validation.md#offices-bbio-predicted-first) says what we looked at.
+
+### Declarations and interface
+
+- **Offices have usage 3**, their number in Annexe III Tableau 4. The library wrote 16, which is a restaurant there. A saved part with 16 and `bureauxLighting` is still read as an office.
+- **`importRsee` reads a building of offices**, with notes such as `OFFICE_AIRFLOW_DIFFERS`, `LIGHT_SHARES` and `MEETING_ROOM_LIGHT`. It refuses offices with a permit from 2026.
+
 ## 0.16.0
 
 ### Calculated results
