@@ -14,7 +14,7 @@ import type { AirToAirHeatPumpComponent, DirectJouleTankHotWaterComponent, Heati
 import type { DhInstalledDeclaredCoolingOnlyService, DhInstalledReversibleAirToAirHpCooling } from '../simulation/dh-cooling-context.js';
 import { compileInstallationGraph, placeInstallationDh, placeInstallationThC, readHouseSection, requirePlainInstallationData,
   type CompiledDh, type CompiledThC, type InstallationGraphStage } from '../composition/compose-residential.js';
-import { convertResidentialCarrierCep, FUELS, type CarrierCepConversion, type FuelCarrier, type ResidentialFuelAnnualEnergy } from '../indicators/cep/residential-carrier-cep.js';
+import { cepDenominator, convertResidentialCarrierCep, FUELS, type CarrierCepConversion, type FuelCarrier, type ResidentialFuelAnnualEnergy } from '../indicators/cep/residential-carrier-cep.js';
 import { firstHourAlone, type GroupInZone, type GroupYear } from '../simulation/shared-zone-dh.js';
 import { groupDhYear, simulateResidentialDhInstallation, type ResidentialDhInstallationInput } from '../simulation/annual-dh.js';
 import { energyComparisonBasis } from '../simulation/energy-comparison.js';
@@ -597,10 +597,13 @@ function thcYearInput(plan: EvaluationPlan, weatherOfYear: () => WeatherOf<'thc'
   return { ...globalThis.structuredClone(thc), building, weather: year } as ResidentialThCAnnualInput;
 }
 
-/** REQ-072/079: the later envelope route reads the heating component's own emitter, named at its component path. */
-function admitComposedCep(request: ResidentialComposedEvaluationRequest, { stages, getBuilding }: EvaluationPlan) {
-  const graph = required(stages.graph);
-  return admitResidentialCep(request, getBuilding(), graph.groupCooled, composedHeatingFloor(graph));
+/** What a Cep needs besides the two years. REQ-072/079: the later envelope route reads the heating component's own emitter, named at its component path. */
+function admitComposedCep(request: ResidentialComposedEvaluationRequest, { stages, getBuilding, getHome }: EvaluationPlan) {
+  const graph = required(stages.graph), admission = admitResidentialCep(request, getBuilding(), graph.groupCooled, composedHeatingFloor(graph));
+  requireSameHouseModes(required(stages.dh), required(stages.thc));
+  const referenceSurface = residentialCepReferenceSurface(getHome());
+  cepDenominator(referenceSurface);
+  return { admission, referenceSurface };
 }
 
 /**
@@ -612,7 +615,6 @@ export function startResidentialYear(indicator: 'dh' | 'cep', request: Residenti
     const issue = assessResidentialPlanarBridgeInputs(request);
     if (issue !== undefined) throw new ConsumerInputError(issue);
     admitComposedCep(request, plan);
-    requireSameHouseModes(required(plan.stages.dh), required(plan.stages.thc));
     firstHourAlone(residentialThCYear(thcYearInput(plan, () => preparedWeather(request, weather, 'thc'))));
   }
   firstHourAlone(groupDhYear(dhYearInput(plan, () => preparedWeather(request, weather, 'dh')).input, { retainHourly: false }));
@@ -694,11 +696,9 @@ export async function evaluateComposedResidential(request: ResidentialComposedEv
         if (dhOutcome?.status !== 'computed' || physicalOutcome?.status !== 'computed') throw new Error('Cep dependencies were not evaluated.');
         const graph = required(stages.graph), building = getHome();
         const dh = dhOutcome.value, physical = physicalOutcome.value;
-        const admission = admitComposedCep(request, plan);
+        const { admission, referenceSurface } = admitComposedCep(request, plan);
         requireSameResidentialCepGroup(building, dh, physical, graph.groupCooled,
           { dh: 'installation.house.dh', thc: 'installation.house.thc' });
-        requireSameHouseModes(required(stages.dh), required(stages.thc));
-        const referenceSurface = residentialCepReferenceSurface(building);
         // Th-C production must match the installed photovoltaic component, including its absence.
         const production = graph.components.find(({ component }) => component === graph.peers.LOCAL_PRODUCTION);
         const { annualPhotovoltaic } = requireResidentialPhotovoltaicLedger(physical,

@@ -85,7 +85,7 @@ It refuses a study before it calculates anything, except for `ALTITUDE` and `STO
 | `UNKNOWN_FIELD` | The study has a field that it was never told about |
 | `INCOMPLETE` | A number that it needs is missing |
 | `LIBRARY` | The library itself does not calculate this study, and `reason` has its words. `study.preflight` cannot tell, because the library finds it at the start of the year: a machine that contradicts another, or a state before the first hour that is not possible |
-| `STOPPED` | The calculation stops on a value of this house, and `reason` says on which. The library mostly stops there too: an electric or solar tank that stays below 55 °C for more than a week |
+| `STOPPED` | The calculation stops on a value of this house, and `reason` says on which. The library mostly stops there too: an electric or solar tank that stays below 55 °C for more than a week, or a temperature of the rooms or of the heating water outside the range from -50 to 100 °C |
 
 Boxes of roller shutters count in all three, by their area and U-value: `building.envelope.vrBoxes` of a full declaration, in a window or behind the lintel.
 
@@ -121,7 +121,7 @@ For the DH and the Cep each hour also starts from the moisture of the air. We co
 
 The library itself refused the other random houses. In 330 earlier ones the Bbio differed by at most 0.044 points, and in 42 earlier ones the Cep by 0.2 kWh/m².
 
-In 400 other houses, with the rules of `closest`, the Bbio differed by at most 0.097 points. The 40 that differed most agree to 1e-9 from the temperatures of the library. The tests allow 0.1. In 89 more, all of which it calculates, the largest differences were 0.003 points of Bbio, 7.9 °C·h and 0.10 kWh/m². Half of them differ by less than 0.001 °C·h and 0.0002 kWh/m². From the temperatures of the library their DH agrees to 1e-9. In the house with 7.9 °C·h, a change of one part in a hundred billion makes the DH of the library itself jump between 357 and 366 °C·h, and in the one with 0.10 kWh/m² a change of a few millionths in the size of one window does the same to its Cep.
+In 400 other houses, with the rules of `closest`, the Bbio differed by at most 0.097 points. The 40 that differed most agree to 1e-9 from the temperatures of the library. The tests allow 0.1. In one later house it was 0.31 points, and each hour agreed to 1e-8 from the temperatures of the library. In 89 more, all of which it calculates, the largest differences were 0.003 points of Bbio, 7.9 °C·h and 0.10 kWh/m². Half of them differ by less than 0.001 °C·h and 0.0002 kWh/m². From the temperatures of the library their DH agrees to 1e-9. In the house with 7.9 °C·h, a change of one part in a hundred billion makes the DH of the library itself jump between 357 and 366 °C·h, and in the one with 0.10 kWh/m² a change of a few millionths in the size of one window does the same to its Cep.
 
 **How sure a Bbio is.** With the rules of `closest` the Bbio of some houses can jump by about 4 points on a rounding difference, in the library as well. In such a house the two calculations can differ by as much, and neither is surer than the other. It was 11 houses in 896, most of them in zone H3 without shutters. [Where official results differ](official-results.md#bbio) says why. Among the houses compared above there was none.
 

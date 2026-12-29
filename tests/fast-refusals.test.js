@@ -1,5 +1,5 @@
 // The library is the reference, so the fast calculation (docs/fast.md) has no answer for a study that the library refuses.
-// Every declaration here is compiled without a word: the library finds the fault when it begins the year.
+// Every declaration here is compiled without a word: the library finds the fault when it calculates.
 import { beforeAll, describe, expect, it } from 'vitest'
 import { bioclimaticDeclaration, compile, compileBioclimatic, compileDeclaration, declaration, exampleFloorCooling, exampleHouse, simulate, siteOf, teachingClimate } from '../dist/index.js'
 import { loadFast } from '../fast/index.js'
@@ -11,7 +11,7 @@ const component = ({ installation: { components } }, name) => components.find(({
 let fast
 beforeAll(async () => { fast = await loadFast() })
 
-describe('a study that the library refuses at the start of the year', () => {
+describe('a study that the library refuses with its figures', () => {
   it.each([
     ['balanced ventilation without the density of the air that it blew in before the first hour', 'double-flow', ['dh', 'cep'],
       study => { for (const seed of study.installation.house.dh.numericalStartupSeeds) delete seed.previousSupplyDensity }],
@@ -40,6 +40,14 @@ describe('a study that the library refuses at the start of the year', () => {
     const study = compileBioclimatic(house, climate)
     expect((await simulate(study, { indicators: ['bbio'] })).bbio.value).toBeUndefined()
     expect(fast.bbio(study)).toMatchObject({ refused: 'LIBRARY', reason: expect.stringContaining('clock') })
+  }, 60000)
+  it('a living area without its source, by which a Cep is divided, though it leaves the DH alone', async () => {
+    const input = exampleOf('electric')
+    input.building.regulatoryReferenceSurface.provenance.sourceField = ''
+    const study = compileDeclaration(input, teachingClimate(siteOf(input))), { cep, dh } = await simulate(study, { indicators: ['dh', 'cep'] })
+    expect(cep).toMatchObject({ status: 'unsupported', reasons: [{ code: 'CEP_INPUT_MISMATCH' }] })
+    expect(fast.cep(study)).toMatchObject({ refused: 'LIBRARY', reason: expect.stringContaining('sourceField') })
+    expect(fast.dh(study).dh).toBeCloseTo(dh.value, 1)
   }, 60000)
   it('keeps its own code where the fast calculation does not know the equipment', () => {
     const input = exampleOf('electric')
