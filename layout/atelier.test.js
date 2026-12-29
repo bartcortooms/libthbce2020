@@ -4810,9 +4810,14 @@ describe('An estimate', () => {
         await close()
       }
     )
-  for (const size of [widths[0], widths[2]])
+  for (const [size, fast] of [
+    [widths[0], true],
+    [widths[2], true],
+    [widths[0], false],
+    [widths[2], false]
+  ])
     it(
-      `${size[0]} px: has one next step until it can conclude, and never asks what is answered`,
+      `${size[0]} px${fast ? '' : ', the library alone'}: has one next step until it can conclude, and never asks what is answered`,
       { timeout: 120000 },
       async () => {
         const { page, errors, close } = await visit(size),
@@ -4823,6 +4828,16 @@ describe('An estimate', () => {
             await next.click()
             return page.locator(isPhone(size[0]) ? '#aside .sideHead h2' : '#aside .choose h2').innerText()
           }
+        if (!fast) {
+          await page.addInitScript(() => {
+            const find = Document.prototype.getElementById
+            Document.prototype.getElementById = function (id) {
+              return id === 'fast-engine' ? null : find.call(this, id)
+            }
+          })
+          await page.reload()
+          await calculated(page)
+        }
         await fromMenu(page, 'entry')
         await calculated(page)
         await page.locator('[data-key="described"]').click()
@@ -4845,20 +4860,25 @@ describe('An estimate', () => {
           expect(await figures()).toBe(at)
         }
         expect(seen.at(-1)).toBe(left)
-        // The last answer and the next step in one go: once this house is calculated, more answers do not help and the button goes.
-        await page.evaluate(async () => {
-          const press = async selector => {
-            document.querySelector(selector)?.click()
-            await new Promise(requestAnimationFrame)
-          }
-          await press('#aside [data-key="known"]')
-          if (!document.querySelector('[data-key="next"]')?.checkVisibility()) await press('#aside .close')
-          await press('[data-key="next"]')
-        })
-        // The hours of the tank are asked in the description, which opens there.
-        expect(await page.evaluate(() => document.activeElement.id)).toBe('own-recharge')
-        await page.locator('#own-recharge').selectOption('night')
-        await calculated(page)
+        // The hours of the tank keep this house on one side of its ceilings. The fast calculation has shown that by now, so
+        // the last answer ends the questions.
+        if (fast) await page.locator('#aside [data-key="known"]').click()
+        else {
+          // The last answer and the next step in one go: once this house is calculated, more answers do not help and the button goes.
+          await page.evaluate(async () => {
+            const press = async selector => {
+              document.querySelector(selector)?.click()
+              await new Promise(requestAnimationFrame)
+            }
+            await press('#aside [data-key="known"]')
+            if (!document.querySelector('[data-key="next"]')?.checkVisibility()) await press('#aside .close')
+            await press('[data-key="next"]')
+          })
+          // The hours of the tank are asked in the description, which opens there.
+          expect(await page.evaluate(() => document.activeElement.id)).toBe('own-recharge')
+          await page.locator('#own-recharge').selectOption('night')
+          await calculated(page)
+        }
         await expect.poll(() => headline(page), { timeout: 40000 }).toMatch(/pour conclure$/)
         // More answers do not help near a ceiling.
         expect(await next.count()).toBe(0)
