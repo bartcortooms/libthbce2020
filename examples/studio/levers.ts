@@ -219,11 +219,15 @@ export function leverList(root: HTMLElement) {
     )
   const row = (key: Offered, group: keyof Order) => {
     const known = effects.get(key),
-      far = !known
-        ? '…'
-        : known.gain > slight || (group === 'better' && known.gain >= known.loss)
-          ? [L('jusqu’à ', 'down to '), h('b.less', valueAt(known.gain ? known.best : { figures: known.home }, fig))]
-          : [L('au pire ', 'at worst '), h('b.more', valueAt(known.loss ? known.worst : { figures: known.home }, fig))]
+      helps = known && (known.gain > slight || (group === 'better' && known.gain >= known.loss)),
+      end = known && (helps ? known.best : known.worst),
+      far =
+        // The DH of a choice waits for the library here too: what is known already draws the bar.
+        !end || (fig === 'dh' && end.figures.fast)
+          ? '…'
+          : helps
+            ? [L('jusqu’à ', 'down to '), h('b.less', valueAt(known.gain ? end : { figures: known.home }, fig))]
+            : [L('au pire ', 'at worst '), h('b.more', valueAt(known!.loss ? end : { figures: known!.home }, fig))]
     return h(
       'button.lever',
       {

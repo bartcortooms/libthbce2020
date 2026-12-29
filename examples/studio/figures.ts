@@ -129,10 +129,10 @@ export function ceilingOn(item: Figures, key: Judged): Nearest {
     : { key, value: item.values[key], limit: item.limits[key], over: Boolean(item.over[key]) }
 }
 /**
- * How far apart two DH can be, in °C·h, and still be of the same summer. A window that opens or stays shut on a rounding
- * difference moves the year, and the fast calculation may round the other way. Among the choices of the two houses of the
- * opening that makes less than 3 in all but two. A heavy house can jump further (docs/fast.md, "How sure a DH is"), but a
- * limit for those would leave real effects of small choices unsaid in every other house.
+ * How far apart the DH of the two calculations can be, in °C·h, for one house. Windows follow the temperature of the hour
+ * before, so the smallest difference between them can grow in spring and move the summer (docs/fast.md, "How sure a DH
+ * is"). Among the choices of the two houses of the opening they are less than 3 apart in all but two. A limit for those two
+ * would leave real effects of small choices unsaid in every other house.
  */
 export const sameDh = 3
 export const nearDh = (fig: Figure, a: Figures, b: Figures) =>

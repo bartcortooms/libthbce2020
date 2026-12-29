@@ -13,6 +13,12 @@ Each version says what it changes in **calculated results** and in **declaration
 ### Declarations and interface
 
 - **The share of the cooling mode for the power at rest** of a reversible air-to-air machine can be declared as `cooling.idleRatio`, and an import reads it from a study file. Only the new rule uses it. (AMB-318)
+- **In the Atelier a DH beside a choice** appears once, when the library has calculated it, and no longer changes. A range stays as it first appeared.
+- **Where WebAssembly is not available** the page no longer stops with a few years still to calculate.
+
+### Correction of the notes of 0.14.0
+
+- **The fast Bbio can differ by more than 0.1 point from the library.** With the rules closest to official results the difference can be up to about 4 points, in a few houses where the start of cooling hangs on a rounding difference. The Bbio of the library can jump as much there. No result changes. ([How sure a Bbio is](docs/fast.md))
 
 ## 0.14.0
 
