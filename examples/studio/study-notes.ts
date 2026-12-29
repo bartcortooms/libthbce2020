@@ -218,6 +218,10 @@ const read: Partial<Record<Code, string>> = {
     'Le fichier donne plusieurs générateurs aux radiateurs électriques, par exemple un pour les salles de bains. Nous en calculons un seul, avec la somme des puissances. L’écart ne vient que des heures où l’un d’eux est trop faible.',
   ZONES_SHARE_HEATERS:
     'Les radiateurs électriques des deux zones ont un générateur commun. Chaque zone a sa part de la puissance selon la surface. S’il reste raccordé toute l’année, les deux zones ont la même saison de chauffage (annexe III, éq. 839 et 840).',
+  RADIATORS_WITH_COMPUTERS:
+    'Des radiateurs chauffés par des ordinateurs (annexe III, § 16.14). La plus grande partie de l’électricité des ordinateurs ne compte dans aucun poste, comme le dit la méthode. Deux lectures du texte comptent : en veille, ces radiateurs ne donnent pas de chaleur que personne n’a demandée (AMB-332), et chaque génération chauffe sa propre part de la surface (AMB-333).',
+  RADIATOR_CLASS:
+    'Le fichier donne aux radiateurs une classe de variation spatiale que le texte réserve à l’air soufflé. C’est un choix de l’étude : nous la prenons telle quelle. Sous un plafond de moins de 4 m, elle compte 0 K, contre 0,2 K pour la classe des émetteurs rayonnants. Le Cep peut donc être un peu trop favorable (annexe III, tableau 82, p. 514, AMB-331).',
   CAR_PARK_VENTILATION:
     'Un parking ventilé. Ses ventilateurs suivent le § 10.3 de l’annexe III tel qu’il est imprimé, sans comparaison avec une vraie étude.',
   CAR_PARK_DETECTION:
@@ -688,6 +692,17 @@ const lines: Record<string, ((study: OpenedStudy) => Line) | undefined> = {
     L('Radiateurs électriques communs aux deux zones', 'Electric heaters shared by both zones'),
     L('puissance partagée selon la surface', 'power shared by floor area')
   ],
+  RADIATORS_WITH_COMPUTERS: () => [
+    L('Radiateurs chauffés par des ordinateurs', 'Radiators that heat with computers'),
+    L(
+      'l’essentiel de l’électricité des ordinateurs ne compte pas, selon la méthode',
+      'most of the electricity of the computers does not count, by the method'
+    )
+  ],
+  RADIATOR_CLASS: () => [
+    L('Variation spatiale des radiateurs', 'Variation in space of the radiators'),
+    L('classe de l’air soufflé, telle qu’elle est dans le fichier', 'class for blown air, as it is in the file')
+  ],
   CAR_PARK_VENTILATION: () => [
     L('Ventilateurs du parking', 'Fans of the car park'),
     L('calcul jamais comparé à une étude', 'calculation never compared with a study')
@@ -823,6 +838,8 @@ const onlyCep = new Set<string>([
   'CEILING_FAN_CODES',
   'SOLAR_PANEL_READING',
   'OUTDOOR_PLANT',
+  'RADIATORS_WITH_COMPUTERS',
+  'RADIATOR_CLASS',
   'CAR_PARK_VENTILATION',
   'CAR_PARK_DETECTION',
   'LIGHTING_POWER'
