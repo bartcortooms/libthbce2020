@@ -47,7 +47,7 @@ export function heatingPumpIn(records: Records): Found | undefined {
   return circuits.length && behind.size === 1 && machine && circuits.length + electric.length === emitters.length ? { generation: generation!, machine, circuits, electric } : undefined
 }
 
-/** The machine as it stands, or one of each home. Tableau 216: 1 for a floor in the structure, 2 for radiators, 3 for any other water. */
+/** The machine as it stands, or one of each home. Typology of the emitter (Tableau 216): 1 for a floor in the structure, 2 for radiators, 3 for any other water. */
 function generatorOf(reading: Reading, machine: XmlNode, names: Names, floor: boolean, count: number) {
   const { records, blockers } = reading, performance = heatingPerformance(records, machine), limits = limitsOf(records, machine, '_Ch'), idleRatio = auxiliariesOf(reading, machine, '_Ch')
   const compressor = compressorIn(records, machine, '_Ch', 'Valeur_Declaree_Defaut_Ch')
