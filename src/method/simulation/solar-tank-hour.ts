@@ -143,6 +143,7 @@ export function prepareSolarTankHour(system: SolarTankSystem, mode: 'TH_C' | 'TH
     Object.freeze({ tankId, groupId, generationId, endHour, temperatures: Object.freeze([...temperatures]) as SolarTankState['temperatures'] });
 
   const initialCheckpoint = (): DhDirectJouleTankCheckpoint => {
+    // AMB-316: the tank was already that warm in the hour before the year.
     const firstLoss = declared.lossCoefficient * (SOLAR_TANK_FIRST_WATER_C - AMBIENT_C);
     return Object.freeze({ ...owner, endHour: 0, tank: stored(0, tank.start), olderSensorTemperature: tank.start.olderSensor,
       previousSensorLoss: watts(firstLoss * system.kit.backupShare / 2), unservedDrawCarry: wattHours(0), previousDrawOccurred: false,
