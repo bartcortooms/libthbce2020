@@ -23,7 +23,7 @@ export function preparedDh(study) {
 export const rulesOfDh = ({ declarations }) => rulesOfProfile('dh', declarations.comfortProfile, supportedDh)
 
 const fields = new Set(`inertia siteAltitude floorAboveGround windExposure bayOpenings numericalStartupSeeds comfortEnhancement emitter directJouleHeatingInstallation
-  directJouleTank thermodynamicWaterHeater airToAirHeatPump installedCooling ecsEmitter system airInlets sharedHp hydraulic generationControl unheatedBufferFactor initialHeatingCheckpoint heatingInstallation gasHeatingInstallation initialGasHeatingCheckpoint comfortProfile weather building assessedVentilationYear`.split(/\s+/))
+  directJouleTank thermodynamicWaterHeater airToAirHeatPump installedCooling ecsEmitter system airInlets sharedHp hydraulic generationControl unheatedBufferFactor initialHeatingCheckpoint heatingInstallation gasHeatingInstallation initialGasHeatingCheckpoint sharedGasHeatingInstallation initialSharedGasHeatingCheckpoint domesticHotWater comfortProfile weather building assessedVentilationYear`.split(/\s+/))
 
 /** Every number of a house for the DH, or a refusal. */
 export function numbersOfDh({ building, declarations }) {

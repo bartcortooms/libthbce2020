@@ -130,24 +130,33 @@ pub(crate) fn cooling(r: &mut Reader) -> R<Option<(Cooling, Emitter)>> {
     Ok(Some((Cooling { machine: pump_use(r, Machine::CoolingAir)?, reversible, clock, theta_iifr_plus: 26.0 }, emitter)))
 }
 
+/// A tank with electricity alone, with a heat pump of its own, or with the heat pump of the rooms.
+fn water_of_a_tank(r: &mut Reader, kind: usize) -> R<WaterSource> {
+    let tank = tank(r)?;
+    if kind == 0 {
+        return Ok(WaterSource::Element { tank, power: r.num()? });
+    }
+    let exchanger = Exchanger { zone: r.index(4)?, height: r.num()?, ua: Some(r.num()?) };
+    exchanger.check()?;
+    Ok(if kind == 2 {
+        WaterSource::HeatingPump { tank, exchanger, table: table(r, Machine::HotWater)?, limits: limits(r, false)? }
+    } else {
+        WaterSource::Pump { tank, exchanger, machine: pump_use(r, Machine::HotWater)? }
+    })
+}
+
 /// Everything but the emitters of the rooms, whose heat this only passes on.
 pub(crate) fn equipment(_rules: &Rules, r: &mut Reader, heat: &Emitter) -> R<Equipment> {
     let (flows, balanced) = air(r)?;
     let [litres, litres_gross, theta, inside, outside, b] = r.list()?;
     let taps = TapLosses::of(theta, inside, outside, b);
     let water_place = place(r)?;
-    let kind = r.index(2)?;
-    let tank = tank(r)?;
-    let water = if kind == 0 {
-        WaterSource::Element { tank, power: r.num()? }
-    } else if kind == 2 {
-        let exchanger = Exchanger { zone: r.index(4)?, height: r.num()?, ua: Some(r.num()?) };
-        exchanger.check()?;
-        WaterSource::HeatingPump { tank, exchanger, table: table(r, Machine::HotWater)?, limits: limits(r, false)? }
+    let kind = r.index(3)?;
+    // A boiler that warms the water while it is drawn has no tank.
+    let water = if kind == 3 {
+        WaterSource::BoilerDirect { theta: r.num()? }
     } else {
-        let exchanger = Exchanger { zone: r.index(4)?, height: r.num()?, ua: Some(r.num()?) };
-        exchanger.check()?;
-        WaterSource::Pump { tank, exchanger, machine: pump_use(r, Machine::HotWater)? }
+        water_of_a_tank(r, kind)?
     };
     // The heating: heaters whose energy does not count, a heat pump on the water of the heating, a boiler on it, electric heaters, or a
     // heat pump that blows warm air.
@@ -175,8 +184,8 @@ pub(crate) fn equipment(_rules: &Rules, r: &mut Reader, heat: &Emitter) -> R<Equ
     } else if source == 4 {
         system.source = HeatSource::Pump(pump_use(r, Machine::HeatingAir)?);
     }
-    if kind == 2 && source != 1 {
-        return Err("flat: the tank needs the heat pump of the heating".into());
+    if kind == 2 && source != 1 || kind == 3 && source != 2 {
+        return Err("flat: the hot water needs the heat pump or the boiler of the heating".into());
     }
     Ok(Equipment {
         flows,

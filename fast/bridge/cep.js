@@ -32,10 +32,10 @@ const rulesHere = ({ thc }) => new Set(thc.comparisonProfile === undefined ? [] 
 
 const fields = new Set(`configurationId siteAltitude floorAboveGround windExposure seasonalNetworkConnections bayOpenings heatingProgramming heatingScenarioTail
   installedUses initialCheckpoint emitter heatingDistribution domesticHotWater directJouleTank thermodynamicWaterHeater ecsEmitter system airInlets generators
-  hydraulic generationControl unheatedBufferFactor sharedSystem heatingInstallation gasHeatingInstallation comparisonProfile assessedVentilationYear photovoltaic cooling coolingGenerator`.split(/\s+/))
+  hydraulic generationControl unheatedBufferFactor sharedSystem heatingInstallation gasHeatingInstallation sharedGasHeatingInstallation comparisonProfile assessedVentilationYear photovoltaic cooling coolingGenerator`.split(/\s+/))
 
 /** Equipment that the library knows and this calculation does not. */
-const OTHER = new Set(['sharedGasHeatingInstallation', 'standaloneGasHotWaterInstallation', 'pelletHeatingInstallation', 'manualLogHeatingInstallation',
+const OTHER = new Set(['standaloneGasHotWaterInstallation', 'pelletHeatingInstallation', 'manualLogHeatingInstallation',
   'heatingBackup', 'towelGenerator', 'ceilingFan'])
 
 /** Every other use of the building has to be absent. */
@@ -64,20 +64,23 @@ const ordinary = {
     shutterHistory.previousMaximumC === 0 && shutterHistory.currentMaximumC === 'EMPTY',
   'heat that waits': ({ state: { carry, undersizedHours } }, heating, tank) =>
     [...Object.values(carry ?? {}).map(({ remainingEnergy }) => remainingEnergy), ...Object.values(undersizedHours), heating?.generationCarry, tank?.unservedDrawCarry].every(isZero),
-  'the tank': ({ state }, _, tank) => (tank === undefined && state.connected !== undefined) || tank?.temperatures.every(kelvin => is(kelvin, 50)) === true && !tank.previousDrawOccurred && !state.previousWaterDraw &&
+  'the tank': ({ state }, _, tank) => (tank === undefined && (state.connected !== undefined || state.sharedGasHeating !== undefined)) || tank?.temperatures.every(kelvin => is(kelvin, 50)) === true && !tank.previousDrawOccurred && !state.previousWaterDraw &&
     (tank.olderBackupSensorTemperature === undefined || is(tank.olderBackupSensorTemperature, 50)),
   // Before the season nothing cools, and 100 °C is the setpoint without a restart.
   'the cooling': ({ state: { cooling } }) => cooling === undefined || (isZero(cooling.carry.remainingEnergy) && isZero(cooling.undersizedHours) && !cooling.effective.authorized && cooling.restartTarget === 100 && isZero(cooling.indoorFanHeat)),
-  'the boiler': ({ state: { gasHeating } }, heating) => gasHeating === undefined || (isZero(gasHeating.boiler.suppliedEnergy) && gasHeating.boiler.waterTemperatureC === heating.operatingWaterC)
+  'the boiler': ({ state: { gasHeating, sharedGasHeating } }, heating) => {
+    const boiler = gasHeating?.boiler ?? sharedGasHeating?.boiler.heating
+    return boiler === undefined || (isZero(boiler.suppliedEnergy) && boiler.waterTemperatureC === heating.operatingWaterC && isZero(sharedGasHeating?.boiler.ecs.suppliedEnergy))
+  }
 }
 /** The state before the first hour, once it is an ordinary start. */
 function startOf(checkpoint) {
-  const { state } = checkpoint, { thermal, connected, gasHeating } = state
+  const { state } = checkpoint, { thermal, connected, gasHeating, sharedGasHeating } = state
   const { heating, storage } = connected ?? { heating: state.heatingHydraulic }
   const tank = storage?.tank ?? state.directJouleTank?.tank ?? state.thermodynamicWaterHeater
   for (const [what, holds] of Object.entries(ordinary)) refuse(!holds(checkpoint, heating, tank), 'START', what)
   // A heat pump with a tank may leave the start of the tank to the library, which works it out as the engine does.
-  const given = [connected ? tank?.recoveredForNextHour : state.recoveredWaterHeat, storage?.secondaryRecoveredForNextHour, heating?.recoveredHydraulicHeat, gasHeating?.recoveredGenerationHeat]
+  const given = [connected ? tank?.recoveredForNextHour : state.recoveredWaterHeat, storage?.secondaryRecoveredForNextHour, heating?.recoveredHydraulicHeat, (gasHeating ?? sharedGasHeating)?.recoveredGenerationHeat]
   const sum = way => given.reduce((total, heat) => total + (heat?.[way] ?? 0), 0)
   return { rooms: [thermal.air - KELVIN, thermal.mass - KELVIN, state.humidity], heat: [connected && !tank ? 1 : 0, sum('convective'), sum('radiative'), heating?.operatingWaterC ?? 20] }
 }
@@ -111,10 +114,10 @@ export function numbersOfCep(prepared, climate) {
   usesOf(thc)
   const start = startOf(thc.initialCheckpoint)
   const { zone, group, numbers } = roomsOf(building, openedBays(thc.bayOpenings))
-  const { generators, sharedSystem, heatingInstallation, gasHeatingInstallation } = thc
+  const { generators, sharedSystem, heatingInstallation, gasHeatingInstallation, sharedGasHeatingInstallation } = thc
   const context = { group, usage: zone.usage, location: building.location, siteAltitude: thc.siteAltitude,
     blownDensity: thc.initialCheckpoint.state.previousSupply?.density,
-    heater: sharedSystem || heatingInstallation || gasHeatingInstallation ? undefined : generators.heating,
+    heater: sharedSystem || heatingInstallation || gasHeatingInstallation || sharedGasHeatingInstallation ? undefined : generators.heating,
     ...(rules.has('SMALL_HEAT_PUMP_IN_FROST') ? { frost: 'OWN_HYPOTHESIS:SMALL_HEAT_PUMP_IN_FROST' } : {}) }
   return complete([...numbers([0, 0], start.rooms), ...inletsOf(thc.airInlets, group.id), ...emitterOf(thc), ...equipmentOf({ ...thc, sharedHp: sharedSystem }, context),
     ...programmerOf(thc, building.location), ...start.heat, ...coolingOf(thc), ...panelsOf(thc.photovoltaic, climate, rules)])

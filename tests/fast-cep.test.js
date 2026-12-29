@@ -29,13 +29,14 @@ describe('the fast Cep agrees with the library', () => {
   }
 })
 
-describe('a heat pump beside another heater for the water, and an element in a tank, agree with the library', () => {
+describe('a heat pump beside another heater for the water, an element in a tank, and a boiler for both, agree with the library', () => {
   for (const profile of both) it(`a heated floor and a heat pump water heater with an element, ${profile}`, () => {
     const house = exampleFloorPv()
     return agree(withEnergyProfile(compile(house, teachingClimate(siteOf(house))), profile))
   })
-  // A tank that the heat pump of the rooms warms, with an element by day; a heat pump on radiators and another for the water, with an element at all times.
-  for (const seed of [1, 11]) for (const profile of both) {
+  // A tank that the heat pump of the rooms warms, with an element by day; a heat pump on radiators and another for the water, with an element at all times;
+  // a gas boiler that also makes the hot water.
+  for (const seed of [1, 11, 17]) for (const profile of both) {
     it(`random house ${seed}, ${profile}`, async () => agree(withEnergyProfile(await random(seed, undefined, 'pumps'), profile)))
   }
 })
@@ -52,12 +53,12 @@ describe('a cooled house agrees with the library', () => {
 })
 
 describe('a rule of the Cep by itself', () => {
-  // Houses in which the rule makes a difference. 24 has panels and a heat pump water heater.
-  const houses = { ROOF_BY_SLOPE: 25, SMALL_HEAT_PUMP_IN_FROST: 25, HOUSE_HEIGHT_AS_ENTERED: 5, WINDOWS_TO_UNHEATED_SPACES: 5, ASSUMED_SHUTTER_LIMITS: 41 }
+  // Houses in which the rule makes a difference. 24 has panels and a heat pump water heater, and 17 a boiler that makes the hot water.
+  const houses = { ROOF_BY_SLOPE: 25, SMALL_HEAT_PUMP_IN_FROST: 25, HOUSE_HEIGHT_AS_ENTERED: 5, WINDOWS_TO_UNHEATED_SPACES: 5, ASSUMED_SHUTTER_LIMITS: 41, HOT_WATER_AT_FULL_LOAD: 17 }
   const words = new Set(Object.keys(supportedCep).filter(id => ['engine', 'bridge'].includes(supportedCep[id])).map(id => officialDifferences[id].words.cep))
   for (const word of words) it(word, async () => {
     const ids = Object.keys(officialDifferences).filter(id => officialDifferences[id].words.cep === word)
-    const published = await random(houses[ids[0]] ?? 24, 'extract'), study = withEnergyProfile(published, 'hypotheses:' + word)
+    const published = await random(houses[ids[0]] ?? 24, 'extract', word === 'hot-water-at-full-load' ? 'pumps' : ''), study = withEnergyProfile(published, 'hypotheses:' + word)
     expect(Math.abs(fast.cep(study).cep - fast.cep(published).cep)).toBeGreaterThan(0.001)
     expect([...rulesOfCep(preparedCep(study))].sort()).toEqual(ids.filter(id => supportedCep[id] === 'engine').sort())
     await agree(study)

@@ -6,7 +6,7 @@ import { loadFast } from '../fast/index.js'
 import { numbersOfDh, preparedDh, rulesOfDh, supportedDh } from '../fast/bridge/index.js'
 import { compareDh, randomFull, summerAt } from '../fast/bridge/test/compare-dh.js'
 import {
-  compile, compileDeclaration, compileShape, declaration, exampleFloorPv, exampleHouse, officialDifferences, simulate, siteOf, teachingClimate, withComfortProfile
+  compile, compileDeclaration, compileShape, declaration, exampleCombi, exampleFloorPv, exampleHouse, officialDifferences, simulate, siteOf, teachingClimate, withComfortProfile
 } from '../dist/index.js'
 
 const systems = ['electric', 'air-air', 'air-water', 'gas'], both = ['published', 'closest']
@@ -28,6 +28,10 @@ describe('the fast DH agrees with the library', () => {
   })
   it.each(both)('a heat pump for a heated floor, and an element in the tank of another, %s', async profile => {
     const house = exampleFloorPv()
+    await agree(withComfortProfile(compile(house, teachingClimate(siteOf(house))), profile))
+  })
+  it.each(both)('a gas boiler that also makes the hot water, %s', async profile => {
+    const house = exampleCombi()
     await agree(withComfortProfile(compile(house, teachingClimate(siteOf(house))), profile))
   })
   // One word can stand for two rules.

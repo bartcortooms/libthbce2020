@@ -23,7 +23,10 @@ function hoursApart(rows, ours, tolerance) {
   let most = 0, first
   rows.forEach((row, hour) => hourColumnsCep.forEach((name, k) => {
     if (!theirs[name]) return
-    const [scale, read] = theirs[name], a = read(row), b = ours[hour * width + k], off = Math.abs(a - b) / Math.max(scale, Math.abs(a))
+    const [scale, read] = theirs[name], a = read(row)
+    // A house without a tank has no temperatures of it.
+    if (a === undefined && name.startsWith('tank')) return
+    const b = ours[hour * width + k], off = Math.abs(a - b) / Math.max(scale, Math.abs(a))
     if (!(off <= most)) most = off
     if (!(off <= tolerance) && !first) first = { hour, name, library: a, fast: b }
   }))

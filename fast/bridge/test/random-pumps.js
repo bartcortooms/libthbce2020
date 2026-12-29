@@ -1,4 +1,5 @@
-// More heat pumps at random for a random house: one on the pipes of the rooms alone, beside another heater for the water, and an electric element in a tank.
+// More heaters at random for a random house: a heat pump on the pipes of the rooms alone, beside another heater for the water, an electric element in a
+// tank, and a gas boiler that also makes the hot water.
 import { dice } from './random-house.js'
 import { pipesAt, renamed } from './random-equipment.js'
 
@@ -14,8 +15,24 @@ function elementIn({ chance, between, one, whole }, tank, kind, owner = {}) {
   if (owner.kind) owner.backup = backup
 }
 
-/** @param declaration what `withEquipment` made. @param examples full declarations, with `floor` (a heat pump for a heated floor alone) and `air-water` among them. */
-export function withPumps(seed, declaration, { floor, 'air-water': airWater }) {
+/** The boiler of the rooms also makes the hot water, in place of an electric tank. */
+function boilerForBoth({ between }, declaration, heating, water, combi) {
+  const both = renamed(combi, 'lesson-combi', 'lesson-electric').installation.components.find(({ kind }) => kind === 'NATURAL_GAS_CONDENSING_COMBI_BOILER')
+  const { generator, emitter, hydraulic, generationControl, unheatedBufferFactor } = heating.installation, own = both.installation
+  const { groupId, generationId, groupCircuitId, intergroupId } = own.hydraulic, nominalPower = between(12000, 30000)
+  Object.assign(own.generator, { location: generator.location, wallLossCategory: generator.wallLossCategory, nominalPower, intermediatePower: nominalPower * between(0.2, 0.4) })
+  Object.assign(own, { emitter, generationControl, unheatedBufferFactor, hydraulic: { ...hydraulic, groupId, generationId, groupCircuitId, intergroupId }, ecsOperatingWaterC: between(50, 65) })
+  Object.assign(both.hotWater.declaration, { heatedPipeLength: between(2, 15), pipeInternalDiameter: between(0.008, 0.018) })
+  const { emitterId, groupId: group, generationId: generation, secondaryNetworkId } = both.hotWater.emitter
+  Object.assign(both.hotWater.emitter, { ...water.system.emitter, emitterId, groupId: group, generationId: generation, secondaryNetworkId })
+  const { installation } = declaration
+  installation.components = [both, ...installation.components.filter(one => one !== heating && one !== water)]
+  Object.assign(installation.services, { HEATING: both.id, DOMESTIC_HOT_WATER: both.id })
+  for (const list of [declaration.actualEquipment, declaration.scenario.equipment]) Object.assign(list, { heating: combi.actualEquipment.heating, domesticHotWater: combi.actualEquipment.domesticHotWater })
+}
+
+/** @param declaration what `withEquipment` made. @param examples full declarations, with `floor` (a heat pump for a heated floor alone), `combi` and `air-water` among them. */
+export function withPumps(seed, declaration, { floor, combi, 'air-water': airWater }) {
   const random = dice(seed + MORE), { chance, between } = random, { installation } = declaration
   const at = installation.components.findIndex(({ id }) => id === installation.services.HEATING), heating = installation.components[at]
   const water = installation.components.find(({ id }) => id === installation.services.DOMESTIC_HOT_WATER)
@@ -40,6 +57,6 @@ export function withPumps(seed, declaration, { floor, 'air-water': airWater }) {
     elementIn(random, water.system.storage, 'INDIRECT_SHARED_HP_ECS_TANK_WITH_INTEGRATED_JOULE')
     for (const name of ['source', 'basis']) delete water.system.storage[name]
     delete water.start.thc.connected.storage
-  }
+  } else if (heating.kind === 'NATURAL_GAS_CONDENSING_RADIATOR_HEATING') boilerForBoth(random, declaration, heating, water, combi)
   return declaration
 }

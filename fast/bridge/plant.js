@@ -95,6 +95,14 @@ function heatPumpTank(system, context) {
     ...matrix.usefulEcsCop.flat(), ...kilowatts(matrix.absorbedPowerW), raw(idlePowerPerMachine), 26, 1, 1, ...limitsOf(matrix.limits)]
 }
 
+/** Hot water from the boiler of the rooms, warmed while it is drawn. */
+function boilerWater({ generator, tank, homes = 1, ecsOperatingWaterC }, secondary, emitter, context) {
+  refuse(generator.kind !== 'NATURAL_GAS_CONDENSING_BOILER' || generator.count !== 1 || homes !== 1, 'EQUIPMENT', 'a boiler of another kind, or for several homes')
+  refuse(tank !== undefined, 'EQUIPMENT', 'a tank behind a boiler')
+  refuse(secondary.outsidePipe !== 'NONE', 'EQUIPMENT', 'a pipe outside behind a boiler')
+  return [...waterOf({ emitter, secondary, location: 'HEATED_VOLUME' }, context), 3, ecsOperatingWaterC]
+}
+
 /** The tank of a heat pump that also heats the rooms. */
 function sharedTank(system, { storage: tank }, machine, unheatedBufferFactor, context) {
   const storage = lib.prepareIndirectHpStorage(tank)
@@ -149,9 +157,9 @@ function ownHeatPump(installation, { location, siteAltitude, group, frost }) {
   return lib.prepareHeatingOnlyAirWaterInstallation(found, group.id, frost)
 }
 
-/** A gas boiler for the rooms alone. */
-function boilerOf({ generator, unheatedBufferFactor }) {
-  const of = lib.prepareNaturalGasCondensingBoiler(generator)
+/** A gas boiler for the rooms, and also for the hot water if it `makesWater`. */
+function boilerOf({ generator, unheatedBufferFactor }, makesWater) {
+  const of = makesWater ? lib.prepareSharedNaturalGasCondensingBoiler(generator) : lib.prepareNaturalGasCondensingBoiler(generator)
   return [generator.nominalPower / 1000, generator.intermediatePower / 1000, of.nominalEfficiencyPercentPCS, of.intermediateEfficiencyPercentPCS, of.standbyLoss,
     of.standbyAuxiliary, of.nominalAuxiliary, of.intermediateAuxiliary, generator.wallLossCategory - 1, ...(generator.location === 'HEATED_VOLUME' ? [1, 0] : [0, unheatedBufferFactor])].map(raw)
 }
@@ -192,17 +200,19 @@ function dryHeaterOf(heater) {
  * of rooms without water, and `frost` for the rule SMALL_HEAT_PUMP_IN_FROST.
  */
 export function equipmentOf(declarations, context) {
-  const { system, emitter, directJouleTank, thermodynamicWaterHeater, sharedHp, gasHeatingInstallation: gas, heatingInstallation: own, hydraulic, generationControl, unheatedBufferFactor } = declarations
-  refuse([directJouleTank, thermodynamicWaterHeater, sharedHp].filter(Boolean).length !== 1, 'EQUIPMENT', 'hot water')
+  const { system, emitter, directJouleTank, thermodynamicWaterHeater, sharedHp, gasHeatingInstallation: gas, heatingInstallation: own, sharedGasHeatingInstallation: both,
+    hydraulic, generationControl, unheatedBufferFactor } = declarations
+  refuse([directJouleTank, thermodynamicWaterHeater, sharedHp, both].filter(Boolean).length !== 1, 'EQUIPMENT', 'hot water')
   refuse(!sharedHp && !gas && hydraulic !== undefined, 'EQUIPMENT', 'heating pipes without their heater')
   const air = airOf(system, context.blownDensity)
   if (sharedHp) {
     const machine = sharedHeatPump(sharedHp, { groupId: context.group.id, generationId: hydraulic.generationId, emitter, hydraulic }, context.frost)
     return [...air, ...sharedTank(sharedHp, sharedHp, machine, unheatedBufferFactor, context), 1, ...pipesOf(hydraulic, generationControl, unheatedBufferFactor, context), ...heatingPumpOf(machine)]
   }
-  const water = directJouleTank ? electricTank(directJouleTank, context) : heatPumpTank(thermodynamicWaterHeater, context)
+  const water = both ? boilerWater(both, declarations.domesticHotWater, declarations.ecsEmitter, context)
+    : directJouleTank ? electricTank(directJouleTank, context) : heatPumpTank(thermodynamicWaterHeater, context), boiler = gas ?? both
   return [...air, ...water, ...(own ? [1, ...pipesOf(own.hydraulic, own.generationControl, own.unheatedBufferFactor, context), ...heatingPumpOf({ heating: ownHeatPump(own, context) })]
-    : gas ? [2, ...pipesOf(gas.hydraulic, gas.generationControl, gas.unheatedBufferFactor, context), ...boilerOf(gas)] : dryHeaterOf(context.heater))]
+    : boiler ? [2, ...pipesOf(boiler.hydraulic, boiler.generationControl, boiler.unheatedBufferFactor, context), ...boilerOf(boiler, both !== undefined)] : dryHeaterOf(context.heater))]
 }
 
 const EMITTERS = new Set(['CONVENTIONAL_SINGLE_JOULE', 'SINGLE_NON_DUCTED_AIR', 'SINGLE_HYDRONIC_RADIATOR', 'SINGLE_HYDRONIC_UNDERFLOOR'])

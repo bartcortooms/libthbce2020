@@ -438,6 +438,7 @@ impl Plant for HousePlant<'_> {
                         theta_amb: e.boiler_place.air(season, theta_e),
                         aut_ch: season,
                         inside: e.boiler_place.is_inside(),
+                        full_load: rules.summer_boiler == SummerBoiler::Closest,
                     };
                     let o = b.hour(&i, &mut self.boiler)?;
                     fou = o.q_fou_ch;

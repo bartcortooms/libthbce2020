@@ -68,9 +68,11 @@ export const examples = Object.fromEntries(['electric', 'air-air', 'air-water', 
 }))
 const floor = T.exampleFloorPv()
 examples.floor = T.declaration(T.compile(floor, T.teachingClimate(T.siteOf(floor))))
+const combi = T.exampleCombi()
+examples.combi = T.declaration(T.compile(combi, T.teachingClimate(T.siteOf(combi))))
 const rooms = T.bioclimaticDeclaration(T.compile(T.exampleHouse('electric'), T.teachingClimate(T.siteOf(T.exampleHouse('electric')))))
 /** The full declaration of an example with the rooms of a random house in it, and equipment at random. `air`: `extract`, `humidity` or `balanced`, or any.
- *  `more` with the word `pumps`: also a heat pump for the rooms alone, or an electric element in the tank of a heat pump. */
+ *  `more` with the word `pumps`: also a heat pump for the rooms alone, an electric element in the tank of a heat pump, or hot water from the gas boiler. */
 export const randomFull = (seed, air, more = '') => {
   const full = withAir(seed, withEquipment(seed, examples, randomHouse(seed, rooms).house), examples['double-flow'], air)
   return more.includes('pumps') ? withPumps(seed, full, examples) : full
