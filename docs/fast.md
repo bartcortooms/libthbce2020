@@ -87,6 +87,8 @@ It refuses a study before it calculates anything, except for `ALTITUDE`, with a 
 
 Boxes of roller shutters count in all three, by their area and U-value: `building.envelope.vrBoxes` of a full declaration, in a window or behind the lintel.
 
+A described house (`compileShape`) may have overhangs, fins, a pergola, a garage and soil against its walls (`shape.earth`).
+
 For the DH and the Cep it knows this equipment:
 
 - **Heating:** electric heaters, an air-to-air heat pump, an air-to-water heat pump on radiators or a heated floor with its tank, and a gas boiler on radiators.

@@ -1,9 +1,11 @@
 // Parts of a house that only some have, in the fast Bbio, DH and Cep beside the library (docs/fast.md).
+import { readFileSync } from 'node:fs'
+import { URL } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { compare } from '../fast/bridge/test/compare.js'
 import { compareCep, randomEnergy } from '../fast/bridge/test/compare-cep.js'
 import { compareDh, yearsAt } from '../fast/bridge/test/compare-dh.js'
-import { compileDeclaration, withBbioProfile, withComfortProfile, withEnergyProfile } from '../dist/index.js'
+import { compileDeclaration, compileShape, siteOf, teachingClimate, withBbioProfile, withComfortProfile, withEnergyProfile } from '../dist/index.js'
 
 const both = ['published', 'closest']
 /** Each hour from the state of the library: points of Bbio, °C·h or kWh/m². */
@@ -31,5 +33,24 @@ describe('boxes of roller shutters', () => {
   it('they lose heat', async () => {
     const [bare, boxed] = [await compare(await compiled(house(false))), await compare(await compiled(house(true)))]
     expect(boxed.value).toBeGreaterThan(bare.value + 1)
+  })
+})
+
+describe('a described house', () => {
+  // With an overhang, fins, a pergola, a garage and an attic. Its Venetian blind and ceiling fans are not in the fast calculation.
+  const text = readFileSync(new URL('../examples/combined-house.json', import.meta.url), 'utf8')
+  const house = earth => {
+    const target = JSON.parse(text)
+    delete target.ceilingFanEnsemble
+    target.scenario.actualEquipment.ceilingFans = 'NONE'
+    for (const window of target.shape.levels.flatMap(level => level.openings)) if (window.id === 'landing') window.typeId = 'clear'
+    if (earth) target.shape.earth = { floorThicknessM: 0.3, sides: [{ sideId: 'north', heightM: 0.8 }] }
+    return compileShape(target, teachingClimate(siteOf(target)))
+  }
+  agrees('with overhangs', () => house(false))
+  agrees('with soil against a wall', () => house(true))
+  it('the soil counts', async () => {
+    const [bare, dug] = [await compare(house(false)), await compare(house(true))]
+    expect(Math.abs(dug.value - bare.value)).toBeGreaterThan(0.1)
   })
 })
