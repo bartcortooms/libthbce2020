@@ -48,7 +48,9 @@ export interface ResidentialDhMaximumInput {
 
 export type ResidentialDhMaximumRow = 'MI_CATEGORY_1' | 'MI_CATEGORY_2' |
   'COLLECTIVE_CATEGORY_1_CONSTANT' | 'COLLECTIVE_CATEGORY_1_HOT_COOLED' |
-  'COLLECTIVE_CATEGORY_2';
+  'COLLECTIVE_CATEGORY_2' |
+  /** Of dh-maximum-office.ts. */
+  'OFFICE_CATEGORY_1' | 'OFFICE_CATEGORY_1_HOT_COOLED' | 'OFFICE_CATEGORY_2';
 
 export interface ResidentialDhMaximumRaw {
   readonly partId: string;

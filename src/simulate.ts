@@ -1,5 +1,6 @@
 import { weatherFor } from './climate.js'
 import { planOf, type Study } from './study.js'
+import { evaluateOfficeDh } from './office-dh.js'
 import { early, indicators, measures, type EarlyReport, type Indicator, type Report, type RawIndicators } from './report.js'
 import { extractionsOf, supplyOf } from './extractions.js'
 import { record, type Recording } from './recording.js'
@@ -129,10 +130,15 @@ export async function simulateBeside(study: Study, options: SimulationOptions, s
   const raw: RawIndicators = {}
   const assumptions = structuredClone(state.input.assumptions)
   for (const key of requested) {
+    if (key === 'dh' && state.office) {
+      const { office } = state
+      raw.dh = await observations.diagnostics.run(() => evaluateOfficeDh(office, state.prepared.building, study.preflight.dh, weather, observations.dh, assumptions))
+      continue
+    }
     if (key !== 'bbio') {
       const unavailable: ResidentialUnsupported = { status: 'unsupported', reasons: [{
         code: 'MISSING_INPUT', inputPaths: ['installation'],
-        message: 'A bioclimatic study has no installed equipment.'
+        message: state.office ? 'Final energy and Cep are not calculated for offices yet.' : 'A bioclimatic study has no installed equipment.'
       }] }
       raw[key] = unavailable
       continue
@@ -142,8 +148,8 @@ export async function simulateBeside(study: Study, options: SimulationOptions, s
     raw.bbio = outcome.status === 'computed' ? { ...outcome,
       assumptionsUsed: residentialAssumptionsUsed(assumptions, 'BBIO', []) } : outcome
   }
-  const limits: Report['limits'] = state.ceiling === undefined ? {}
-    : { bbio: { status: 'computed', value: structuredClone(state.ceiling) } }
+  const limits: Report['limits'] = { ...(state.ceiling && { bbio: { status: 'computed', value: structuredClone(state.ceiling) } }),
+    ...(state.office?.maximum && { dh: { status: 'computed', value: structuredClone(state.office.maximum) } }) }
   return { ...metadata, assumptions: withRevealsUncounted(assumptions, state.input.building), assumptionWarnings: residentialAssumptionWarnings(state.input),
     limits, ...structuredClone(measures(raw)), ...finish(raw) }
 }

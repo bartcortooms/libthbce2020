@@ -7,6 +7,7 @@ import type { ThCPeriodEnergy } from './method/simulation/annual-thc.js'
 import type { HourlyResults, MonthlyResults } from './recording.js'
 import type { HeatBudget } from './budget.js'
 import type { ExtractionReport, SupplyReport } from './extractions.js'
+import type { OfficeDhValue } from './office-dh.js'
 
 export const indicators = Object.freeze(['bbio', 'dh', 'finalEnergy', 'cep', 'cepNr'] as const)
 export type Indicator = typeof indicators[number]
@@ -68,7 +69,7 @@ export interface Report {
   /** Optional raw ceilings. No global rating or compliance verdict is implied. */
   readonly limits: ResidentialEvaluationResult['limits']
   readonly bbio?: Measure<ResidentialBbioValue, 'points'>
-  readonly dh?: Measure<ResidentialDhValue, '°C·h'>
+  readonly dh?: Measure<ResidentialDhValue | OfficeDhValue, '°C·h'>
   readonly finalEnergy?: Measure<EnergyDetail, 'kWh/year'>
   readonly cep?: Measure<ResidentialCepValue, 'kWhep/m²/year'>
   readonly cepNr?: Measure<ResidentialCepValue, 'kWhep/m²/year'>
@@ -129,7 +130,7 @@ function measure<A, T, Unit extends string>(result: ResidentialIndicatorOutcome<
     ...(result.combination === undefined ? {} : { installation: result.combination.signature }) }
 }
 
-export type RawIndicators = Pick<ResidentialEvaluationResult, Indicator>
+export type RawIndicators = Omit<Pick<ResidentialEvaluationResult, Indicator>, 'dh'> & { dh?: ResidentialIndicatorOutcome<ResidentialDhValue | OfficeDhValue> }
 
 export function measures({ bbio, dh, finalEnergy, cep, cepNr }: RawIndicators): Pick<Report, Indicator> {
   const primary = (value: ResidentialIndicatorOutcome<ResidentialCepValue>) =>
