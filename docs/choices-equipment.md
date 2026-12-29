@@ -278,6 +278,17 @@ The [hourly tank balance](storage.md) separates heat entering the tank, water dr
   - *Effect.* The heat pump starts at once and not an hour later, so it charges in fewer hours at a higher load, and the element has less to do.
   - *What supports it.* The specification had this reading (`condition-for-one-heater`) before the difference was seen. In three buildings of rset-ag the hours of charging by load, outside the heating season, now agree with the file to within a few hours. Before, the largest groups were a third to a half too small.
   - *Doubt:* small with a backup in the same tank. The sentence can also be read as saying only that the test is not for the backup itself.
+- **AMB-315 · Hot water on the last day of the year** (§4.1.3.1, p. 56). The schedules have 52 weeks, so the last 25 hours of the year belong to none. The library multiplies the hot water of these hours by 1, in DH and Cep.
+  - *Why.* The weekly factor corrects a week of the table. Without a week there is nothing to correct. People are at home that day, as in any ordinary week.
+  - *The other reading.* The [specification](../spec/components/zone-schedules.yaml) goes on with the first week of January, whose factor is 1.05 (`last-day-of-the-year`). Its last week of December would give 0, because the home is empty then.
+  - *Doubt: medium.* The text says nothing about these hours. No official answer is known.
+  - *Effect.* With 1.05, Cep rises by 0.001 to 0.005 kWh/m² in 14 example houses. DH does not change.
+- **AMB-316 · Heat from the tank before the first hour** (§§9.14 and 11.1, Eqs. 1961, 2364 and 2365). What a tank loses in one hour warms the rooms in the next. A tank starts the year at 50 °C (AMB-062). For a tank in the heated volume, electric, solar or on a heat pump, the library gives the rooms in the first hour what a tank at 50 °C loses in an hour.
+  - *Why.* The start stands for an hour before, in which the tank was already that warm.
+  - *A tank behind a gas boiler* (AMB-221) starts without that heat. Its losses reach the rooms together with those of the boiler, and a declaration says itself how much of both was left before the year (`recoveredGenerationHeat`). Our examples and imports say 0, because the boiler was at rest. We left this difference: treating both alike would mean changing a declared value, or the first hour of every other tank.
+  - *The other reading* gives nothing in the first hour to any house, as the [specification](../spec/components/recovered-losses.yaml) starts.
+  - *Doubt: medium.* The text gives the first temperature of the water and not the heat of the hour before.
+  - *Effect.* Without that heat, Cep rises by 0.0004 to 0.0016 kWh/m² in the 12 of them with a tank. For the tank behind a boiler, with it, Cep falls by 0.0001 in four flats and by 0.0014 in one home. DH does not change in any of them.
 - **AMB-313 · The bath in a study file** (`app_ecs`, §9.3, p. 1044, and Tableau 275, p. 1047). The list of inputs has three codes: 1 showers only, 2 an ordinary bath, 3 a large one. Tableau 275 has four rows: showers only, a small bath, an ordinary or any other bath, and a large bath. We read the code of a study file as the row of the table, so 3 is an ordinary bath and 4 a large one. Until version 0.13.0 we took 3 for a large bath, as page 1044 says.
   - *Text.* The two pages do not fit together: the small bath of the table has no code on page 1044. The specification records this (`small-baths`).
   - *What supports it.* One study file has a 4, which page 1044 does not know. In every study with a 3 the heat pumps made about 25 kWh a year too much for each home, whatever its tank loses, and with a 1 they did not. A large bath takes 2 % more water, which is that amount.
@@ -491,7 +502,7 @@ The [kit for one home](solar-water.md) with an electric element in its tank. Pag
   - *A loop* comes back into the tank and mixes with the cold water (Eq. 1951).
   - *The place.* The tank stands beside the boiler, and has the same air around it. In the heated volume 60 % of its losses warm the rooms, as with the boiler. Outside it they warm nothing.
   - *Water that a tank could not give* is asked again of the same tank in the next hour. It does not count as a boiler that is too small (AMB-164).
-  - *The start.* The tank begins the year at 50 °C, as the other tanks do. Losses from before the first hour are not given to the rooms.
+  - *The start.* The tank begins the year at 50 °C, as the other tanks do. Losses from before the first hour are not given to the rooms, unlike those of other tanks (AMB-316).
   - *Limits.* The water for the taps leaves below 55 °C. No electric backup and no solar heat go into such a tank. If it stays below 55 °C for more than 168 hours, the calculation stops with an error (Eq. 1959).
 - **AMB-222 · Several equal boilers, and boilers that do not condense** (§8.19.3, Tables 118 and 120, pp. 699–703). This is for a boiler that also makes hot water. One that only heats stays a single condensing boiler.
   - *Equal boilers* each do an equal part of the work, in every hour. They do not start one after the other. What is left over is the request less the heat of all of them.

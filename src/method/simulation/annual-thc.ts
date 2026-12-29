@@ -97,7 +97,7 @@ export interface ResidentialThCInstalledUses {
 export interface ResidentialThCAnnualInput extends ResidentialThCConfiguration {
   readonly weather: ThCWeatherYear & { readonly provenance: { readonly source: string; readonly id: string } };
   readonly initialCheckpoint: ResidentialThCCheckpoint;
-  /** Cells at UTC iterations8760…8765, not an inferred annual wrap. */
+  /** Cells at UTC iterations8760…8765, not an inferred annual wrap. No result depends on them (AMB-317). */
   readonly heatingScenarioTail: { readonly selectors: readonly (-1 | 0 | 1)[];
     readonly provenance: { readonly source: string; readonly id: string } };
   readonly installedUses: ResidentialThCInstalledUses;

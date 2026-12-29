@@ -470,6 +470,7 @@ function prepareBaseOnlyEcsStorage(system: BaseOnlyEcsStorageCore, declaredRelat
     const ambient = requireTemperature(firstAmbient, 'first generation ambient');
     const initial = celsiusToKelvin(celsius(INITIAL_WATER_C));
     const initialLoss = finite(zoneLossUas[sensor! - 1] * (initial - ambient), 'startup sensor standing loss');
+    // AMB-316: the tank was already at 50 °C in the hour before the year. The tank behind a gas boiler does not use this heat.
     const recovered = finite(position.kind === 'HEATED_VOLUME' ?
       .3 * standingLossCoefficient * (initial - ambient) : 0, 'startup recoverable standing loss');
     return Object.freeze({ ...owner, endHour: 0, temperatures: fourTemperatures([initial, initial, initial, initial]),
