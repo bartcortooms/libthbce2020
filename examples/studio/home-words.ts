@@ -1,8 +1,9 @@
-// What the page calls the home on screen. It is a house, or a block of flats from a study. The Bbio of a block is
-// calculated for the building at once, DH and Cep for its average flat (AMB-180): so the pictures do not show the same.
+// What the page calls the building on screen. It is a house, or a block of flats or offices from a study. The Bbio of a
+// block is calculated for the building at once, DH and Cep for its average flat (AMB-180): so the pictures do not show the
+// same. Offices have their Bbio only.
 import { partNames } from './parts.ts'
 import type { Division } from './parts.ts'
-import { L } from './i18n.ts'
+import { L, upper } from './i18n.ts'
 import type { Figure, Part } from './types.ts'
 
 interface Zone {
@@ -18,6 +19,10 @@ export const flatsOf = (house: unknown): number | undefined => {
     ? zones.reduce((sum, { dwellingInfo }) => sum + (dwellingInfo?.numberOfDwellings ?? 1), 0)
     : undefined
 }
+/** Whether a declaration is of a building of offices. Nothing of a home may be said of it. */
+export const isOffice = (house: unknown) => zonesOf(house)?.[0]?.usage === 3
+/** Whether this is a house, or a row of them, and so neither flats nor offices. */
+export const isHouse = (house: unknown) => flatsOf(house) === undefined && !isOffice(house)
 /** How many groups share the air of one zone, when a building has such a zone (AMB-215). Otherwise undefined. */
 export const groupsIn = (house: unknown) => {
   const counts = zonesOf(house)?.map(({ groups }) => groups?.length ?? 1) ?? []
@@ -74,8 +79,12 @@ export interface HomeWords {
   held: string
   /** The ending of « seule », of « climatisée ». */
   e: string
+  /** The one before the change. */
+  previous: string
   /** What a change is compared with. */
   before: string
+  /** Whose figures come first, while the picture is still the previous one. */
+  changed: string
 }
 const house = (): HomeWords => ({
   the: L('la maison', 'the house'),
@@ -85,7 +94,9 @@ const house = (): HomeWords => ({
   it: L('elle', 'it'),
   held: L('la', 'it'),
   e: 'e',
-  before: L('maison de départ', 'starting house')
+  previous: L('la maison d’avant', 'the previous house'),
+  before: L('maison de départ', 'starting house'),
+  changed: L('de la nouvelle maison', 'of the new house')
 })
 const building = (): HomeWords => ({
   the: L('le bâtiment', 'the building'),
@@ -95,7 +106,9 @@ const building = (): HomeWords => ({
   it: L('il', 'it'),
   held: L('le', 'it'),
   e: '',
-  before: L('avant le changement', 'before the change')
+  previous: L('le bâtiment d’avant', 'the previous building'),
+  before: L('avant le changement', 'before the change'),
+  changed: L('d’après le changement', 'after the change')
 })
 const flat = (): HomeWords => ({
   the: L('le logement moyen', 'the average flat'),
@@ -105,7 +118,9 @@ const flat = (): HomeWords => ({
   it: L('il', 'it'),
   held: L('le', 'it'),
   e: '',
-  before: L('avant le changement', 'before the change')
+  previous: L('le logement moyen d’avant', 'the previous average flat'),
+  before: L('avant le changement', 'before the change'),
+  changed: L('d’après le changement', 'after the change')
 })
 const onePart = (part: Part, division: Division): HomeWords => {
   const { the, of } = partNames(part, division),
@@ -118,13 +133,26 @@ const onePart = (part: Part, division: Division): HomeWords => {
     it: group ? L('il', 'it') : L('elle', 'it'),
     held: group ? L('le', 'it') : L('la', 'it'),
     e: group ? '' : 'e',
-    before: L('avant le changement', 'before the change')
+    previous: the + L(' d’avant', ' before the change'),
+    before: L('avant le changement', 'before the change'),
+    changed: L('d’après le changement', 'after the change')
   }
 }
+export const notCalculated = ({ this: home, e }: HomeWords) =>
+  upper(L(`${home} n’a pas pu être calculé${e}`, `${home} could not be calculated`))
+/** For the sentences that call every home a house, flats included. Only offices have other words there. */
+export const saidOf = (use: 'homes' | 'offices') => (use === 'offices' ? building() : house())
+/** Where it is warm or cool for the shutters of a study. */
+export const indoorsOf = (declared: unknown) =>
+  isOffice(declared)
+    ? L('dans les bureaux', 'in the offices')
+    : isHouse(declared)
+      ? L('dans la maison', 'in the house')
+      : L('dans le logement', 'in the flat')
 /** The whole, which the three figures judge. Of a building in parts DH judges each. */
 export const wholeOf = (declared: unknown) => {
   const { part, division = 'zones' } = (declared ?? {}) as { part?: Part; division?: Division }
-  return part !== undefined ? onePart(part, division) : flatsOf(declared) === undefined ? house() : building()
+  return part !== undefined ? onePart(part, division) : isHouse(declared) ? house() : building()
 }
 /** What the kWh and the temperatures of a picture belong to. */
 export const shownIn = (declared: unknown, fig: Figure) =>

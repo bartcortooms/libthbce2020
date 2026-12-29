@@ -6,7 +6,7 @@
 import { prepareIntegratedTankJouleBackup, type IntegratedTankJouleBackup } from './indirect-tank-joule-backup.js';
 import { prepareTankBoilerBackup, type TankBackupHeat, type TankBoilerBackup } from './tank-boiler-backup.js';
 import { INDIRECT_HP_ECS_SETPOINT_C, INITIAL_WATER_C, SHARED_LABEL, WATER_HEAT_CAPACITY, ZONES, storageChecks, withoutRounding } from './tank-checks.js';
-import { prepareTwoTanks, type SecondTank } from './two-tanks.js';
+import { prepareTwoTanks, type DrawByTheSecondTank, type SecondTank } from './two-tanks.js';
 import { scenarioTime } from '../calendar/conventional-calendar.js';
 import { type Celsius, type Kelvin, type WattHours, type Watts, type WattsPerKelvin,
   celsius, celsiusToKelvin, kelvin, kelvinToCelsius, wattHours, watts, wattsPerKelvin } from '../../utils/units.js';
@@ -262,7 +262,7 @@ export function resolveIndirectHpStandingLoss(system: StandingLossDeclaration & 
 }
 
 /** An indirect tank requires declared product data and explicit backup configuration. */
-export function prepareIndirectHpStorage(system: IndirectHpStorageSystem) {
+export function prepareIndirectHpStorage(system: IndirectHpStorageSystem, secondTankDraw?: DrawByTheSecondTank) {
   if (!system || !((system.kind === 'BASE_ONLY_INDIRECT_SHARED_HP_ECS_TANK' && system.productionType === 0 && system.backup === 'NONE') ||
       ((system.kind === 'INDIRECT_SHARED_HP_ECS_TANK_WITH_INTEGRATED_JOULE' || system.kind === 'INDIRECT_SHARED_HP_ECS_TANK_WITH_BOILER_BACKUP') &&
         system.productionType === 1 && typeof system.backup === 'object') ||
@@ -290,7 +290,7 @@ export function prepareIndirectHpStorage(system: IndirectHpStorageSystem) {
   }
   const chargeExchanger = resolveSharedChargeExchanger(system.chargeExchanger, system.volume);
   const chargeUa = chargeExchanger.effectiveUa;
-  const storage = system.productionType === 2 ? prepareTwoTanks(system) : prepareBaseOnlyEcsStorage(system, chargeExchanger.relativeHeight,
+  const storage = system.productionType === 2 ? prepareTwoTanks(system, secondTankDraw) : prepareBaseOnlyEcsStorage(system, chargeExchanger.relativeHeight,
     { label: SHARED_LABEL, height: 'base coil relative height', heightRange: 'coil height' },
     system.productionType === 1 ? preparedBackupOf(system) : null);
   return Object.freeze({ ...storage.common, chargeTransferCoefficient: wattsPerKelvin(chargeUa),

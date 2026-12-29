@@ -122,11 +122,10 @@ impl Place {
         let goes_on = matches!(e.water, WaterSource::Pump { .. } | WaterSource::HeatingPump { .. });
         let mut plant = HousePlant::new(rules, Calc::ThC, hours, schedule, climate, &mut e);
         let mut answer = CepAnswer::default();
-        let (mut cold, mut too_small, mut dry) = (0, false, false);
+        let (mut cold, mut too_small) = (0, false);
         run(&rooms, &mut plant, |t| {
             cold = if t.tank[3] < 55.0 { cold + 1 } else { 0 };
             too_small |= cold > 168;
-            dry |= t.omega < 0.0;
             let [heating, water, pumps, gas_heating, gas_water, cooling] = t.used;
             // Ceiling fans count with the ventilation (p. 1386).
             let used = [heating, water, t.asked.lamps, t.moved.electricity + t.fans, pumps, cooling];
@@ -150,9 +149,6 @@ impl Place {
                 t.asked.aut_fr_eff as u8 as f64, -t.asked.need.q_sys_fr, cooling,
             ])
         })?;
-        if dry {
-            return Err("moisture: the air of the rooms holds less than none".into());
-        }
         if too_small && !goes_on {
             return Err("hot water: the tank stays below 55 °C for more than 168 hours".into());
         }

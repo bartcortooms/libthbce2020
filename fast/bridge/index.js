@@ -7,11 +7,22 @@
 import { cepOf, hourColumnsCep, numbersOfCep, preparedCep, rulesOfCep } from './cep.js'
 import { hourColumnsDh, numbersOfDh, preparedDh, rulesOfDh } from './dh.js'
 import { numbersOf, preparedBbio, rulesOf, weatherOf } from './layout.js'
-export { Refused, refusals } from './refusal.js'
+import { Refused, refusals } from './refusal.js'
+export { Refused, refusals }
 export { supported, supportedCep, supportedDh, unsupported } from './rules.js'
 export { cepOf, hourColumnsCep, numbersOfCep, preparedCep, rulesOfCep }
 export { hourColumnsDh, numbersOfDh, preparedDh, rulesOfDh }
 export { numbersOf, preparedBbio, rulesOf, weatherOf }
+
+/** A house that the engine cannot calculate with, or a function of the library that the bridge asks for a value, is a refusal too.
+ *  What JavaScript or WebAssembly throws by itself is a mistake here, and stays an error. */
+const MISTAKES = [TypeError, RangeError, ReferenceError, WebAssembly.RuntimeError]
+const orStopped = calculate => (...given) => {
+  try { return calculate(...given) } catch (error) {
+    if (error instanceof Refused || MISTAKES.some(kind => error instanceof kind)) throw error
+    throw new Refused('STOPPED', error.message)
+  }
+}
 
 /** What `hours` holds for each hour, in this order. */
 export const hourColumns = ['heatingAuthorized', 'coolingAuthorized', 'shutters', 'openAreaM2', 'airOutsideWK', 'windowsWK', 'sunToRoomsW',
@@ -85,19 +96,19 @@ export async function fastBbio(wasm) {
     calculateDh,
     calculateCep,
     /** Cep and Cep,nr in kWh of primary energy for each m². The DH of the study is a part of them.
-     *  @throws {Refused} where the library has to be used: before any calculation, but for ALTITUDE, which needs the DH. */
-    cep(study, options) {
+     *  @throws {Refused} where the library has to be used: before any calculation, but for ALTITUDE, which needs the DH, and STOPPED. */
+    cep: orStopped((study, options) => {
       const prepared = preparedCep(study), numbers = numbersOfCep(prepared, study.climate), rules = rulesOfCep(prepared)
       const { dh } = dhOf(study), year = calculateCep(study.climate, rules, numbers, options)
       return { ...cepOf(prepared, dh, year), ...(year.coldTank ? { coldTank: true } : {}), ...(year.hours ? { hours: year.hours } : {}) }
-    },
+    }),
     /** Degree hours of discomfort.
-     *  @throws {Refused} before any calculation, where the library has to be used. */
-    dh: dhOf,
-    /** @throws {Refused} before any calculation, where the library has to be used. */
-    bbio(study, options) {
+     *  @throws {Refused} before any calculation but for STOPPED, where the library has to be used. */
+    dh: orStopped(dhOf),
+    /** @throws {Refused} before any calculation but for STOPPED, where the library has to be used. */
+    bbio: orStopped((study, options) => {
       const prepared = preparedBbio(study)
       return calculate(study.climate, rulesOf(prepared), numbersOf(prepared), options)
-    }
+    })
   }
 }

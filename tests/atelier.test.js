@@ -111,6 +111,7 @@ import { daysIn, legal, lengthOf, rowOf, rowsIn, startOf, sum } from '../example
 import { curvesOf, series, tooHot } from '../examples/studio/curves.ts'
 import { howFar, standOf } from '../examples/studio/estimate.ts'
 import { ceilingOn, figuresOf, indicators, tightest } from '../examples/studio/figures.ts'
+import { rulesFor } from '../examples/studio/other-assumption.ts'
 import { exampleFile } from '../examples/studio/example-file.ts'
 import {
   buildingName,
@@ -119,7 +120,8 @@ import {
   statement,
   studySize,
   withResults,
-  writeStudy
+  writeStudy,
+  resultsOf
 } from '../examples/studio/rsee.ts'
 import { flatsOf, hasCarPark, hasLift, inParts, partName, shownIn, wholeOf } from '../examples/studio/home-words.ts'
 import { cooled, extracted, study as homesFile, heatedByGas, twoWaterHeaters, withStove } from './rsee-homes.js'
@@ -769,7 +771,11 @@ describe('Atelier study files and links', () => {
       { current } = readStudy(snapshot(false, { inputs, fig: 'dh', near: 0 }), false),
       values = await figuresOnly(current)
     expect(declare(current).openingStackHeight).toEqual({ kind: 'GENERAL' })
-    for (const [key, was] of Object.entries({ bbio: 80.41416501733968, dh: 1589.0406052477406, cep: 159.45590855635143 }))
+    for (const [key, was] of Object.entries({
+      bbio: 80.41416501733968,
+      dh: 1589.0406052477406,
+      cep: 159.45590855635143
+    }))
       expect(values[key], key).toBeCloseTo(was, 5)
   })
 })
@@ -2011,6 +2017,8 @@ describe('Atelier palette', () => {
               'room',
               'least',
               'bands',
+              // How many characters the longest figure beside a bar has.
+              'longest',
               'hatched',
               'here',
               'under',
@@ -2459,7 +2467,7 @@ describe('What a study asks and what stops its figures', () => {
           error => error.message
         )
     for (const [from, to, words] of [
-      [/<Usage>2</g, '<Usage>16<', /ne décrit pas de logements/],
+      [/<Usage>2</g, '<Usage>16<', /ne décrit ni des logements, ni des bureaux seuls/],
       [/<Is_Traversant>[^<]*<\/Is_Traversant>/g, '', /si les logements ont des fenêtres sur plusieurs côtés/],
       [/<Delta_trav_surv>[^<]*<\/Delta_trav_surv>/g, '', /si les logements ont des fenêtres sur plusieurs côtés/],
       [/<NB_logement>[^<]*<\/NB_logement>/g, '', /combien de logements/],
@@ -2471,13 +2479,32 @@ describe('What a study asks and what stops its figures', () => {
       expect(message).toMatch(words)
       expect(message).not.toMatch(/cette maison/)
     }
-    // The library reads the Bbio of offices. The page speaks of homes, so it does not open them.
-    const offices = syntheticRsee({ buildings: [{ usage: 3 }] })
-    expect(inspectRsee(offices).buildings[0].importable).toBe(true)
-    expect(await refusal(offices)).toMatch(/ne décrit pas de logements/)
     // A sunlit space without any of its values.
     const veranda = syntheticRsee().replaceAll('Espace_Tampon_Non_Solarise', 'Espace_Tampon_Solarise')
     expect(await refusal(veranda)).toMatch(/donne sur une véranda/)
+  })
+  it('opens offices for their Bbio alone, and says so where the other figures stand', async () => {
+    const file = syntheticRsee({ buildings: [{ usage: 3, exact: true }] }),
+      study = await openStudy(file, () => {})
+    expect(figures(study)).toEqual(['ready', 'blocked', 'blocked'])
+    expect(studySize(study)).toMatch(/^100\s?m² de bureaux/)
+    // A DH or a Cep of 0 without a ceiling is no result. One with a ceiling is.
+    const { last } = study,
+      results = values => resultsOf({ ...study, last: { ...last, report: { ...last.report, fileResults: values } } })
+    expect(results({ bbio: 72, bbioMax: 75, dh: 0, dhMax: 0, cep: 0, cepNr: 0 })).toEqual({
+      bbio: 72,
+      bbioMax: 75,
+      dhMax: 0
+    })
+    expect(results({ bbio: 72, dh: 0, dhMax: 1150 }).dh).toBe(0)
+    // The rule on air between storeys changes nothing here: the text lets it pass in offices.
+    const tall = JSON.parse(JSON.stringify(last.declaration))
+    for (const { infiltrationGeometry: air } of tall.building.zones) air.hZone = 11.2
+    expect(rulesFor('bbio', tall).join(' ')).not.toMatch(/logement|étage/)
+    // Those that cannot be read say why, in words of offices.
+    const refusal = xml => openStudy(xml, () => {}).catch(error => error.message)
+    const later = file.replace('<Simu>', '<Simu><Date_depot_PC>2026-02-01</Date_depot_PC>')
+    expect(await refusal(later)).toMatch(/permis de ces bureaux/)
   })
   it('has nothing to ask or to report of the example study', () => {
     const study = opened(exampleFile())

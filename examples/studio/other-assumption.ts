@@ -78,7 +78,8 @@ const rule = (there: boolean, words: string) => (there ? [words] : [])
 type Zones = Building['zones']
 const betweenStoreys = (zones: Zones) =>
   rule(
-    zones.some(({ infiltrationGeometry: air }) => (air?.hZone ?? 0) >= 3),
+    // In offices the text lets it pass as well.
+    zones.some(({ usage, infiltrationGeometry: air }) => usage !== UsageType.OFFICE && (air?.hZone ?? 0) >= 3),
     L(
       'L’air passe d’un étage à l’autre d’un logement. Dans le texte, il ne passe pas.',
       'Air moves from one storey of a home to another. In the text it does not.'
@@ -106,7 +107,7 @@ const blindKeepsU = ({ envelope: { windows } }: Building) =>
     )
   )
 /** The two limits of automatic shutters that the file does not have. */
-const shutterLimits = ({ envelope: { windows } }: Building) =>
+const shutterLimits = ({ zones, envelope: { windows } }: Building) =>
   windows
     .filter(({ gpmAutoController }) => gpmAutoController?.temperaturesAssumed)
     .slice(0, 1)
@@ -114,10 +115,16 @@ const shutterLimits = ({ envelope: { windows } }: Building) =>
       const pair = (joint: string, { tophLimHighC, tophLimLowC }: { tophLimHighC?: number; tophLimLowC?: number }) =>
           `${tophLimHighC}\u00a0°C${joint}${tophLimLowC}\u00a0°C`,
         words = (joint: string) => [pair(joint, assumedShutterLimits), pair(joint, assumed!)]
-      const [ours, text] = words(L(' et ', ' and '))
+      const [ours, text] = words(L(' et ', ' and ')),
+        warm = zones.every(({ usage }) => usage === UsageType.OFFICE)
+          ? L(
+              'les bureaux comptent comme chauds tant qu’ils se rafraîchissent',
+              'the offices count as warm while they cool down'
+            )
+          : L('le logement compte comme chaud tant qu’il se rafraîchit', 'the home counts as warm while it cools down')
       return L(
-        `Les limites des volets automatiques, que le fichier ne donne pas, sont supposées à ${ours}, sur la température de deux heures avant. Entre les deux, le logement compte comme chaud tant qu’il se rafraîchit. Le calcul selon le texte suppose ${text}, et l’état change seulement quand une limite est franchie.`,
-        `The limits of the automatic shutters, which the file does not give, are assumed at ${ours}, on the temperature of two hours before. Between the two the home counts as warm while it cools down. The calculation by the text assumes ${text}, and the state only changes when a limit is crossed.`
+        `Les limites des volets automatiques, que le fichier ne donne pas, sont supposées à ${ours}, sur la température de deux heures avant. Entre les deux, ${warm}. Le calcul selon le texte suppose ${text}, et l’état change seulement quand une limite est franchie.`,
+        `The limits of the automatic shutters, which the file does not give, are assumed at ${ours}, on the temperature of two hours before. Between the two ${warm}. The calculation by the text assumes ${text}, and the state only changes when a limit is crossed.`
       )
     })
 const isAutomaticBlind = ({ pmType, gpmControl }: Building['envelope']['windows'][number]) =>
@@ -140,7 +147,7 @@ const openings = (zones: Zones) => {
       groups.some(({ group }) => Boolean(group.windowsToUnheatedSpaces?.length)),
       L(
         'Les fenêtres qui s’ouvrent vers un local non chauffé rafraîchissent aussi. Dans le texte, seules celles qui donnent dehors comptent.',
-        'Windows that open towards an unheated space cool the home too. In the text only those on the outdoors count.'
+        `Windows that open towards an unheated space cool ${zones.every(({ usage }) => usage === UsageType.OFFICE) ? 'the offices' : 'the home'} too. In the text only those on the outdoors count.`
       )
     )
   ]
@@ -259,7 +266,7 @@ export function rulesFor(fig: Figure, study: Ruled): readonly string[] {
       ),
       ...blindKeepsU(study.building),
       ...shutterLimits(study.building),
-      // The study is of homes, and each has its first day of cooling in the Bbio.
+      // Every study of homes or offices has a first day of cooling in the Bbio.
       L(
         'La saison de refroidissement commence à 50 °C·h de chaleur en trop sur quatre semaines. Dans le texte, 40 °C·h suffisent.',
         'The cooling season starts at 50 °C·h of excess heat over four weeks. In the text 40 °C·h are enough.'

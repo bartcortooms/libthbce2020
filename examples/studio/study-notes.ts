@@ -1210,6 +1210,13 @@ const why: Partial<Record<Code, () => Line>> = {
       'A car park is shared by the areas of the project, and some are missing.'
     )
   ],
+  OFFICES: () => [
+    L('pour des bureaux, nous ne calculons que le Bbio', 'of offices we only calculate Bbio'),
+    L(
+      'Pour des bureaux, nous ne calculons que le Bbio. Leurs équipements ne sont pas lus.',
+      'Of offices we only calculate Bbio. Their equipment is not read.'
+    )
+  ],
   EQUIPMENT_VALUES: () => [
     L('des équipements incompatibles entre eux', 'equipment that does not fit together'),
     L(

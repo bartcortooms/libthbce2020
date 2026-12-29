@@ -1,5 +1,6 @@
 // The declaration of a house: everything the calculation knows about it, as text to read, change, copy or save. The same
 // sheet takes a text that was written elsewhere.
+import { buildingWords } from './offices.ts'
 import { download } from './dom.ts'
 import { useRef, useState } from 'preact/hooks'
 import { h } from './live.ts'
@@ -35,6 +36,7 @@ export function jsonSheet() {
       isDeclaration(state.inputs) ? state.inputs.json : JSON.stringify(declare(state.inputs), null, 2)
     ),
     { text, area, field } = useText(start, L('Déclaration modifiable', 'Editable declaration')),
+    home = buildingWords(state.inputs),
     [fault, blame] = useState(''),
     [answer, tell] = useState<Child>(null)
   const use = () => {
@@ -46,7 +48,7 @@ export function jsonSheet() {
         return blame(
           error instanceof SyntaxError
             ? L('Ce texte n’est pas du JSON valide : ', 'This text is not valid JSON: ') + error.message
-            : plain((error as Error).message)
+            : plain((error as Error).message, false, home)
         )
       }
       // The example stays what it is: a text written from it is a house of the visitor.
@@ -89,15 +91,15 @@ export function jsonSheet() {
     h(
       'p',
       L(
-        'Voici tout ce que le calcul sait de cette maison, avec la source de chaque valeur. Si vous modifiez ce texte, la maison d’avant reste celle à laquelle on compare.',
-        'This is everything the calculation knows about this house, with the source of each value. If you change this text, the previous house stays the one to compare with.'
+        `Voici tout ce que le calcul sait de ${home.this}, avec la source de chaque valeur. Si vous modifiez ce texte, ${home.the} d’avant reste ${home.e ? 'celle' : 'celui'} ${home.e ? 'à laquelle' : 'auquel'} on compare.`,
+        `This is everything the calculation knows about ${home.this}, with the source of each value. If you change this text, ${home.previous} stays the one to compare with.`
       )
     ),
     area,
     h('p.bad', { role: 'alert' }, fault),
     h(
       'div.sheetActions',
-      h('button.primary', { type: 'button', onclick: use }, L('Calculer cette maison', 'Calculate this house')),
+      h('button.primary', { type: 'button', onclick: use }, L(`Calculer ${home.this}`, `Calculate ${home.this}`)),
       h('button.second', { type: 'button', onclick: copy }, L('Copier', 'Copy')),
       h('button.second', { type: 'button', onclick: keep }, L('Enregistrer', 'Save'))
     ),

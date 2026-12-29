@@ -50,7 +50,7 @@ The file has 610 kB, or 226 kB with gzip. The main entry of the library neither 
 
 ## What it refuses
 
-It refuses a study before it calculates anything, except for `ALTITUDE`, with a code that stays the same between versions. It never leaves something out in silence: a field of a declaration that nobody told it about is refused too.
+It refuses a study before it calculates anything, except for `ALTITUDE` and `STOPPED`, with a code that stays the same between versions. It never leaves something out in silence: a field of a declaration that nobody told it about is refused too.
 
 | Code | Why |
 | --- | --- |
@@ -84,6 +84,7 @@ It refuses a study before it calculates anything, except for `ALTITUDE`, with a 
 | `OPENING` | DH and Cep: the windows open in a way that it does not know |
 | `UNKNOWN_FIELD` | The study has a field that it was never told about |
 | `INCOMPLETE` | A number that it needs is missing |
+| `STOPPED` | The calculation stops on a value of this house, and `reason` says on which. The library mostly stops there too: an electric or solar tank that stays below 55 °C for more than a week, or a slow heat storage that holds less than the daily one |
 
 Boxes of roller shutters count in all three, by their area and U-value: `building.envelope.vrBoxes` of a full declaration, in a window or behind the lintel.
 
@@ -100,7 +101,7 @@ For the DH and the Cep it knows this equipment:
 
 Radiators that heat with computers (for the Cep), air conditioners of different kinds in one house, units with ducts, floors cooled in another way than by the ground (also by the heat pump that heats them), several homes on one plant, homes with different equipment in one group, a boiler behind a heat pump, a boiler with a tank, electric heaters beside a heat pump that only heats, and solar collectors behind distant obstacles are refused.
 
-It can also stop with an error where the library stops: with an electric tank or a solar one that stays below 55 °C for more than a week, or where the correction for altitude makes the outdoor air drier than dry. The tank of a heat pump that stays so cold gives a result with `coldTank` (AMB-290).
+The tank of a heat pump that stays below 55 °C for more than a week gives a result with `coldTank` (AMB-290).
 
 ## How close it is
 

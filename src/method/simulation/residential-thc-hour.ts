@@ -34,7 +34,7 @@ import { CVENT_LOCAL_WIND_CORRECTION } from '../core/solar/gpm-constants.js';
 import { saisonGpmFromSeasonType, type AutoGpmThermalState } from '../core/solar/gpm-control.js';
 import { calculateDhSingleFlowExtractionHour, type DhSingleFlowExtractionSystem } from '../core/ventilation/dh-single-flow.js';
 import { blowsAirIn, calculateBlowingHour, isInstalledVentilation, requirePreviousSupply, type DhInstalledVentilation, type PreviousSupply } from '../core/ventilation/dh-supply-flow.js';
-import { createInternalAirState, createWeatherExternalAirState } from '../core/ventilation/air-state.js';
+import { createBbioInternalAirState, createWeatherExternalAirState } from '../core/ventilation/air-state.js';
 import { prepareInfiltrationGeometry, type InfiltrationScreeningDeclaration } from '../core/ventilation/infiltration-calculator.js';
 import type { ZoneAirflowInput } from '../core/ventilation/zone-airflow.js';
 import { airOfHour, exchangeWithGroups, groupsAroundSpaces } from './shared-zone-dh.js';
@@ -44,7 +44,7 @@ import { openingHypotheses } from '../core/ventilation/opening-hypotheses.js';
 import { prepareThCBayOpenings, type DhBayOpeningsDeclaration } from '../core/ventilation/dh-bay-opening.js';
 import type { DhBayOpeningState } from '../core/ventilation/dh-bay-opening-control.js';
 import { VENTILATION_CONSTANTS } from '../core/ventilation/types.js';
-import { calculateDhMoistureHour, type DhMoistureHourInput } from '../core/thermal-model/dh-moisture.js';
+import { bbioCalculatedWater, type BbioCalculatedWater, calculateDhMoistureHour, type DhMoistureHourInput } from '../core/thermal-model/dh-moisture.js';
 import { calculateDryingOfRooms } from '../core/thermal-model/air-drying.js';
 import { coilsOfHour, indoorFanElectricity } from './thc-indoor-fans.js';
 import { askedOfAirGenerations, calculateAirGenerationsHour, prepareAirGenerations, startOfAirGenerations, type AirGenerationCarry } from '../core/generation/air-to-air-generations.js';
@@ -804,7 +804,8 @@ export interface ResidentialThCState {
   readonly groupId: string;
   readonly endHour: number;
   readonly thermal: DhDailyThermalState;
-  readonly humidity: KilogramsPerKilogram;
+  /** Never negative in a caller's own checkpoint. A calculated one can be, slightly (AMB-368). */
+  readonly humidity: KilogramsPerKilogram | BbioCalculatedWater;
   /** REQ-077: preceding Eq564 dry20°C supply state, owned only by actual double flow. */
   readonly previousSupply?: PreviousSupply;
   readonly operativeTemperature: Kelvin;
@@ -896,7 +897,7 @@ function requireCheckpoint(input: DirectFamilyThCConfiguration, checkpoint: Resi
   requireDhTemperature(state.operativeTemperature, 'Th-C checkpoint operative');
   finite(state.humidity, 'checkpoint humidity');
   requirePreviousSupply(input.system, state.previousSupply, state.endHour, 'Th-C');
-  if (state.humidity < 0 || typeof state.previousWaterDraw !== 'boolean' || !Array.isArray(state.openingStates)) {
+  if ((state.humidity < 0 && checkpoint.kind !== 'CALCULATED_SUCCESSOR') || typeof state.previousWaterDraw !== 'boolean' || !Array.isArray(state.openingStates)) {
     throw new Error('Th-C checkpoint requires actual humidity, draw and bay memory.');
   }
   finite(state.recoveredWaterHeat?.convective, 'checkpoint convective recovery');
@@ -1546,7 +1547,7 @@ function prepareDirectResidentialThCSequence(input: DirectFamilyThCConfiguration
         pm1Closures: openingGroup.protectedBays.map(bay => integrator.getThCProtectedRprot(hour, group.id, bay)) });
       const fans = ceilingFans.advance(hour, season.inSeasonAsIfCooled(), state);
       const externalAir = createWeatherExternalAirState(climate);
-      const previousAir = createInternalAirState(kelvinToCelsius(state.thermal.air), state.humidity);
+      const previousAir = createBbioInternalAirState(kelvinToCelsius(state.thermal.air), bbioCalculatedWater(state.humidity));
       const ventilation = blowsAirIn(input.system)
         ? calculateBlowingHour(input.system, { hour, groupId: group.id, externalAir,
           previousGroup: { endHour: state.endHour, air: previousAir }, previousSupply: state.previousSupply!,

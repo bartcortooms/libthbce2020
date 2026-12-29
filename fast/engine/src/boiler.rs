@@ -173,6 +173,7 @@ pub struct BoilerInput {
     pub aut_ch: bool,
     pub inside: bool,
     /// By the rule HOT_WATER_AT_FULL_LOAD: outside the season hot water also runs at full load, and the boiler rests for what is left of the hour.
+    /// At rest its fuel is the loss itself (Eq. 1090), also in an hour in which it works.
     pub full_load: bool,
     /// By the rule BOILER_ELECTRICITY_ON_ONE_LINE: its electricity goes from rest to full load without a stop at part load.
     pub one_line: bool,
@@ -240,15 +241,17 @@ impl Boiler {
                     out.fuel_ecs = l;
                     out.w_ecs = self.w_rest;
                 } else {
+                    let mut at_rest = 0.0;
                     let (l, w) = if !water_only {
                         (r_ecs * a.lost_nom, r_ecs * self.w_nom)
                     } else if i.full_load {
-                        (r_ecs * a.lost_nom + (1.0 - r_ecs) * self.rest(t_ecs, i.theta_amb), r_ecs * self.w_nom + (1.0 - r_ecs) * self.w_rest)
+                        at_rest = (1.0 - r_ecs) * self.rest(t_ecs, i.theta_amb);
+                        (r_ecs * a.lost_nom + at_rest, r_ecs * self.w_nom + (1.0 - r_ecs) * self.w_rest)
                     } else {
                         self.working(&a, q, 1.0, self.rest(t_ecs, i.theta_amb), i.one_line)
                     };
                     lost += l;
-                    out.fuel_ecs = (q + l) / self.pcsi;
+                    out.fuel_ecs = (q + l - at_rest) / self.pcsi + at_rest;
                     out.w_ecs = w;
                 }
             }

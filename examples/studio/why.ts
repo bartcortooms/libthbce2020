@@ -1,6 +1,7 @@
 // The way from a change to a figure, for someone who made the change a moment ago: one sentence that begins with it, and
 // the quantities in the order in which one moves the next. A quantity between the two is only named when it moved the way
 // the figure did. The full account, with every amount, is in causes.ts and opens beside it.
+import { buildingWords } from './offices.ts'
 import { colourOf, type Colour } from './colours.ts'
 import { L, n } from './i18n.ts'
 import { annual } from './energy.ts'
@@ -140,7 +141,7 @@ const bySetting: Partial<Record<Setting, Said>> = {
     const name = houses().find(([id]) => id === b.example)?.[1]
     return name
       ? L(`Avec la maison « ${name} »`, `With the house “${name}”`)
-      : L('Avec cette maison', 'With this house')
+      : L('Avec ', 'With ') + buildingWords(b).this
   },
   heat: () => L('Avec ce chauffage', 'With this heating'),
   water: () => L('Avec cette production d’eau chaude', 'With this hot-water system')

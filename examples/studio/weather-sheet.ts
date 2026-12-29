@@ -1,10 +1,11 @@
 // « Vos années météo »: one form for the visitor's own weather. Each file is checked in its place before anything is
 // calculated. It serves the house on screen, and a saved house whose years have to be chosen again.
+import { buildingWords } from './offices.ts'
 import { download } from './dom.ts'
 import { useLayoutEffect, useState } from 'preact/hooks'
 import { h, named } from './live.ts'
 import { fold } from './controls.ts'
-import { L, n } from './i18n.ts'
+import { L, n, upper } from './i18n.ts'
 import { openHouses } from './house-list.ts'
 import { state, go, replace, useFiles } from './store.ts'
 import { isExpanded } from './compile.ts'
@@ -346,7 +347,7 @@ function yearsForm(redraw: () => void) {
   sort(arrived)
   arrived = []
   return {
-    body: () => [
+    body: (home = buildingWords(state.inputs)) => [
       saved
         ? h(
             'p',
@@ -362,8 +363,8 @@ function yearsForm(redraw: () => void) {
           ? h(
               'p',
               L(
-                'Cette maison est calculée avec vos années météo, que la page ne garde pas quand elle est rechargée. Choisissez-les de nouveau.',
-                'This house is calculated with your weather years, which the page does not keep when it is reloaded. Choose them again.'
+                `${upper(home.this)} est calculé${home.e} avec vos années météo, que la page ne garde pas quand elle est rechargée. Choisissez-les de nouveau.`,
+                `${upper(home.this)} is calculated with your weather years, which the page does not keep when it is reloaded. Choose them again.`
               )
             )
           : null,
@@ -397,8 +398,8 @@ function yearsForm(redraw: () => void) {
         ),
         again ? L('Avec une autre météo, les résultats changent. ', 'With other weather the results change. ') : '',
         L(
-          'Les fichiers restent sur votre appareil et ne sont pas enregistrés avec la maison.',
-          'The files stay on your device and are not saved with the house.'
+          `Les fichiers restent sur votre appareil et ne sont pas enregistrés avec ${home.the}.`,
+          `The files stay on your device and are not saved with ${home.the}.`
         )
       )
     ],
