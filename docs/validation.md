@@ -246,11 +246,10 @@ Version 0.15.0 opens three studies that were refused before, in whole or in part
 
 ### A glazed hall between two zones, predicted first
 
-`rset-r` is a building of 26 flats in two zones, with a glazed hall that touches both and one record for the gas boilers of all homes. Only its Bbio was calculated before. DH and Cep were predicted on 29 December 2026, before any result in its file was read. No rule was found on it.
+`rset-r` is a building of 26 flats in two zones, with a glazed hall that touches both and one record for the gas boilers of all homes. Its Bbio was compared before and is 0.2 % below the file with the closest rules. DH and Cep were predicted on 29 December 2026, before any result in its file was read. No rule was found on it.
 
 | Figure | With the closest rules | As published | Predicted for the closest rules | |
 | --- | ---: | ---: | --- | --- |
-| Bbio | −0.2 % | −2.4 % | within 1 % | Met |
 | Cep | −0.3 % | +4.6 % | within 1 %, with even odds | Met |
 | DH, first zone | −2.3 % | +10.8 % | within 5 % | Met |
 | DH, second zone | −4.0 % | +1.6 % | within 5 %, with less than even odds | Met |
