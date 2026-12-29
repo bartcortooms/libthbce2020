@@ -1,5 +1,6 @@
 // What is on screen when it is not the house itself: a variant with its changes, what can be done with it, and the same
 // for a study, which has no variants but can be looked at under another climate.
+import { buildingWords } from './offices.ts'
 import { h } from './live.ts'
 import { L } from './i18n.ts'
 import { beforeAfter } from './before-after.ts'
@@ -204,8 +205,8 @@ export function changeBar() {
             fromHere,
             'from-here',
             L(
-              'Les prochains écarts se mesureront depuis cette maison.',
-              'The next differences will be measured from this house.'
+              `Les prochains écarts se mesureront depuis ${buildingWords(state.inputs).this}.`,
+              `The next differences will be measured from ${buildingWords(state.inputs).this}.`
             )
           )
         : null

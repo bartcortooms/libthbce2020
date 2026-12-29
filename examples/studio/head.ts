@@ -1,5 +1,6 @@
 // The top of the page: what the house achieves, and the three figures that open the pictures.
-import { wholeOf } from './home-words.ts'
+import { buildingWords, holdsOffice } from './offices.ts'
+import { isOffice, notCalculated, wholeOf } from './home-words.ts'
 import { el } from './dom.ts'
 import { h, part, show } from './live.ts'
 import { Adding } from './so-far.ts'
@@ -255,7 +256,7 @@ const sentence = (words: string) => words[0].toUpperCase() + words.slice(1)
 /** Without figures there is nothing to judge. */
 const waiting = () =>
   state.error
-    ? L('Cette maison n’a pas pu être calculée', 'This house could not be calculated')
+    ? notCalculated(buildingWords(state.inputs))
     : state.notice
       ? L('Il manque un fichier météo', 'A weather file is missing')
       : L('Calcul de la première année…', 'Calculating the first year…')
@@ -517,9 +518,9 @@ export function renderVerdict() {
   )
 }
 
-/** Under its ceiling, a summer above the first threshold of the method is no good news either: the tab says both. */
+/** Under its ceiling, a summer above the first threshold of the method is no good news either: the tab says both. That threshold is one of homes. */
 const warm = (key: Judged, { value, limit, over }: Nearest) =>
-  key === 'dh' && !over && limit !== undefined && value! > allowanceFrom
+  key === 'dh' && !over && limit !== undefined && value! > allowanceFrom && !holdsOffice(state.inputs)
 type Known = Nearest & { value: number }
 /** The ends of a figure from the lowest up, on the ceiling that decides for the first. */
 const ranked = (key: Figure, ends: Figures[]) => {
@@ -649,16 +650,20 @@ const partOfTab = () => {
   return near ? h('span', { 'aria-hidden': 'true' }, ' ' + near.short) : null
 }
 /** Why a tab has no figure. */
-const missingWords = (study: boolean, run: Run | undefined, item: Figures | undefined) =>
+const missingWords = (key: Figure, study: boolean, run: Run | undefined, item: Figures | undefined) =>
   study
-    ? L('Pas dans ce fichier', 'Not in this file')
+    ? key !== 'bbio' && holdsOffice(state.inputs)
+      ? L('Pas dans ce fichier, ni calculé pour des bureaux', 'Not in this file, nor calculated for offices')
+      : L('Pas dans ce fichier', 'Not in this file')
     : state.broken !== undefined
       ? L('Pas de chiffre', 'No figure')
-      : run?.shell
-        ? L('Pas dans l’enveloppe seule', 'Not from the envelope alone')
-        : item || run
-          ? L('Pas calculé pour ', 'Not calculated for ') + homeOf(run).this
-          : '…'
+      : key !== 'bbio' && run && isOffice(run.house)
+        ? L('Pas calculé pour des bureaux', 'Not calculated for offices')
+        : run?.shell
+          ? L('Pas dans l’enveloppe seule', 'Not from the envelope alone')
+          : item || run
+            ? L('Pas calculé pour ', 'Not calculated for ') + homeOf(run).this
+            : '…'
 /** What a tab shows: its figure for the new house as soon as that is known, and until then that of the house before. */
 function inTab(key: Figure, file: Figures | undefined) {
   if (file) return { item: file, ends: [file], whole: [file] }
@@ -725,7 +730,7 @@ export function renderTabs() {
         h('small', short, phone() && key === 'dh' ? partOfTab() : null)
       )
       const stand = item && stands?.find(found => found.key === tightest(item, key).key)?.stand
-      if (value === undefined) return tab(key, label, h('span.standing', missingWords(study, run, item)))
+      if (value === undefined) return tab(key, label, h('span.standing', missingWords(key, study, run, item)))
       const face = (sum: SoFar | undefined) =>
         tab(
           key,

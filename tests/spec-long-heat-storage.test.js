@@ -103,8 +103,8 @@ describe('the heat stored over two weeks and over the year', () => {
 })
 
 describe('the mean of the yearly mass that almost stands still (AMB-319)', () => {
-  // 50 °C before the first hour, 10 in hours 1 to 14, 20 in hours 15 to 336 and 30 after that, but 44 in hour 999.
-  const at = hour => hour === 0 ? 50 : hour <= 14 ? 10 : hour <= 336 ? 20 : hour === 999 ? 44 : 30
+  // 50 °C before the first hour, 10 in hours 1 to 14, 20 in hours 15 to 335, 25 in hour 336 and 30 after that, but 44 in hour 999.
+  const at = hour => hour === 0 ? 50 : hour <= 14 ? 10 : hour <= 335 ? 20 : hour === 336 ? 25 : hour === 999 ? 44 : 30
   const means = rule => {
     const history = new DhAdditionalInertiaHistory({ groupId: 'group', initialDailyMass: kelvin(at(0)), ...(rule ? { rule: 'OWN_HYPOTHESIS:SLOW_STORAGE_STANDS_STILL' } : {}) }), found = {}
     for (let hour = 1; hour <= 1100; hour++) {
@@ -113,14 +113,17 @@ describe('the mean of the yearly mass that almost stands still (AMB-319)', () =>
     }
     return found
   }
-  const printed = means(false), still = means(true), kept = 322 * 20
+  const printed = means(false), still = means(true), full = 322 * 25
+  // Places 15 to 336 after some hours: each hour one 20 leaves and one 25 is added.
+  const kept = hours => (321 - hours) * 20 + (1 + hours) * 25
 
-  it.each([[1, 19], [336, 19], [337, (14 * 10 + kept) / 336], [350, (10 + kept + 13 * 30) / 336], [351, (kept + 14 * 30) / 336], [999, (kept + 14 * 30) / 336],
-    [1000, (kept + 13 * 30 + 44) / 336], [1013, (kept + 13 * 30 + 44) / 336], [1014, (kept + 14 * 30) / 336]])('in hour %i', (hour, wanted) => expect(still[hour][1]).toBeCloseTo(wanted, 9))
+  it.each([[1, 19], [336, 19], [337, (14 * 10 + kept(0)) / 336], [338, (13 * 10 + 30 + kept(1)) / 336], [350, (10 + 13 * 30 + kept(13)) / 336], [351, (14 * 30 + kept(14)) / 336],
+    [657, (14 * 30 + kept(320)) / 336], [658, (14 * 30 + full) / 336], [999, (14 * 30 + full) / 336],
+    [1000, (13 * 30 + 44 + full) / 336], [1013, (13 * 30 + 44 + full) / 336], [1014, (14 * 30 + full) / 336]])('in hour %i', (hour, wanted) => expect(still[hour][1]).toBeCloseTo(wanted, 9))
 
   it('leaves the two-week mass and the printed mean alone', () => {
     for (const hour of [1, 25, 337, 1000, 1100]) expect(still[hour][0]).toBe(printed[hour][0])
-    expect(printed[337][1]).toBeCloseTo((50 + 14 * 10 + kept) / 336, 9)
+    expect(printed[337][1]).toBeCloseTo((50 + 14 * 10 + kept(0)) / 336, 9)
     expect(printed[900][1]).toBeCloseTo(337 * 30 / 336, 9)
   })
 })
