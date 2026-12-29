@@ -6,13 +6,22 @@ import { gzipSync } from 'node:zlib'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { gainWords } from '../examples/studio/answer-gain.ts'
 import { ceilingsKey } from '../examples/studio/ceilings-key.ts'
-import { effectOf } from '../examples/studio/effects.ts'
+import { effectOf, lackingProbes } from '../examples/studio/effects.ts'
 import { digits, mains } from '../examples/studio/figures.ts'
 import { fixed } from '../examples/studio/i18n.ts'
 import { declare, describedInputs } from '../examples/studio/model.ts'
 import { possible, signature } from '../examples/studio/options.ts'
+import { rangeOf, rangeProbes } from '../examples/studio/own-range.ts'
 import { keepQuick } from '../examples/studio/quick.ts'
-import { chosenFigures, comesSoon, dismiss, figuresFor, remember, want } from '../examples/studio/results.ts'
+import {
+  chosenFigures,
+  comesSoon,
+  dismiss,
+  figuresFor,
+  remember,
+  shownFigures,
+  want
+} from '../examples/studio/results.ts'
 import { request } from '../examples/studio/worker.ts'
 import { packYears } from '../examples/weather/pack.js'
 
@@ -184,6 +193,53 @@ describe('The fast calculation beside the library', () => {
       keepQuick(name, { dh: dh(name === signature(wide, files) ? 700 : 690) })
     }
     expect(effectOf('wall', 'dh', { inputs: wide, files }).gain * 1250).toBeCloseTo(10)
+  })
+
+  const only = (fig, value, limit) => ({
+    values: { [fig]: value },
+    limits: { [fig]: limit },
+    over: { [fig]: value > limit }
+  })
+  it('shows no DH beside a choice before the library has it, and Bbio at once', () => {
+    const inputs = home(14.2),
+      [light, heavy, same] = [{ inertia: 1 }, { inertia: 5 }, { solar: true }].map(patch => ({ ...inputs, ...patch })),
+      beside = (house, fig) => shownFigures(house, files, fig)?.values[fig]
+    remember(inputs, only('dh', 700, 1250), files, 'dh')
+    for (const [house, dh] of [
+      [inputs, 700.4],
+      [light, 900],
+      [heavy, 185.5],
+      [same, 700.4]
+    ])
+      keepQuick(signature(house, files), { bbio: only('bbio', 60, 72), dh: only('dh', dh, 1250) })
+    expect([light, heavy].map(house => beside(house, 'dh'))).toEqual([undefined, undefined])
+    expect(figuresFor(heavy, files, 'dh').values.dh).toBe(185.5)
+    expect(beside(heavy, 'bbio')).toBe(60)
+    // Panels do not touch the summer: the library has this DH already, for the house itself.
+    expect(beside(same, 'dh')).toBe(700)
+    remember(heavy, only('dh', 173.5, 1250), files, 'dh')
+    expect(beside(heavy, 'dh')).toBe(173.5)
+  })
+
+  it('keeps a range as it appeared, with the house on screen in it', () => {
+    const inputs = home(14.3),
+      here = { inputs, files },
+      quick = (probes, dh) =>
+        probes.forEach((probe, i) => keepQuick(signature(probe.inputs, files), { dh: only('dh', dh + i, 1250) }))
+    keepQuick(signature(inputs, files), { dh: only('dh', 640, 1250) })
+    quick(lackingProbes(here, 'dh'), 600)
+    const ends = rangeProbes(here, 'dh').filter(probe => !figuresFor(probe.inputs, files, 'dh'))
+    quick(ends, 610)
+    // The house itself is on screen with the figure of the library, so the range waits for it.
+    expect(rangeOf(here, 'dh')).toBeUndefined()
+    remember(inputs, only('dh', 900, 1250), files, 'dh')
+    const range = rangeOf(here, 'dh')
+    expect(range).toMatchObject({ low: 600, high: 900, fast: true })
+    for (const probe of [...lackingProbes(here, 'dh'), ...ends])
+      remember(probe.inputs, only('dh', 1000, 1250), files, 'dh')
+    for (const { patch } of possible('wall', inputs))
+      if (Object.keys(patch).length) remember({ ...inputs, ...patch }, only('dh', 300, 1250), files, 'dh')
+    expect(rangeOf(here, 'dh')).toEqual(range)
   })
 
   it('says of no answer that it narrows the range of DH where the fast calculation cannot tell', () => {

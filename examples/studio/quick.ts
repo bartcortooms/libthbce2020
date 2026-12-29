@@ -46,8 +46,10 @@ export function quickFigures(name: string, fig: Figure, library: (name: string) 
   for (const other of alike.get(markOf(fig, own))!) {
     const values = library(other)?.values
     if (values?.[fig] !== undefined)
+      // They are figures of the library, and so are no longer marked as fast.
       return {
-        ...own,
+        limits: own.limits,
+        over: own.over,
         values: { [fig]: values[fig], ...(fig === 'cep' ? { cepNr: values.cepNr } : {}) } as Figures['values']
       }
   }

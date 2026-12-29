@@ -111,9 +111,16 @@ export function orderOf(effects: Effect[]): Order {
   }
 }
 
+/** The choices of a setting, the one in use first and then those next to it. */
+function nearest(key: Offered, inputs: Inputs) {
+  const all = choices(key, inputs),
+    at = all.findIndex(({ now }) => now),
+    far = new Map(all.map((item, i) => [item, at < 0 ? 0 : Math.abs(i - at)]))
+  return all.toSorted((a, b) => far.get(a)! - far.get(b)!)
+}
 /** The years behind the choices of a setting. `ends` asks for both of a house with automatic shutters. */
 const probesOf = (key: Offered, { inputs, files }: Home, fig?: Figure, ends = key === 'shutters'): Probe[] =>
-  choices(key, inputs)
+  nearest(key, inputs)
     .filter(item => !item.blocked)
     .map(item => ({ ...inputs, ...item.patch }))
     .flatMap(house => (ends ? bothEnds(house) : [house]))
@@ -178,8 +185,8 @@ export function look(
       ...(open
         ? [
             ...quickly(probesOf(open, home, fig, true)),
-            ...probesOf(open, home, fig, true),
-            ...probesOf(open, home, undefined, true)
+            // No DH stands beside a choice before the library has it, whatever the figure on screen.
+            ...[...new Set<Figure>(['dh', fig, ...mains])].flatMap(on => probesOf(open, home, on, true))
           ]
         : []),
       ...list(home, fig),

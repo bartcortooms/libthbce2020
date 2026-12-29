@@ -16,9 +16,9 @@ import { sizeOffer, sizeRange } from './equipment.ts'
 import { exacts, titles, wordsFor } from './options.ts'
 import { answered, canAssume, hasKinds, kindsOf, knownOf, questionsOf } from './kinds.ts'
 import { phone } from './screen.ts'
-import { computed, digits, mains, names, tightest, tooClose } from './figures.ts'
+import { computed, digits, mains, names, tightest } from './figures.ts'
 import { between, endsFor } from './ends.ts'
-import { figuresFor } from './results.ts'
+import { shownFigures } from './results.ts'
 import { isSection, largestBay } from './model.ts'
 import { inCentimetres, resistanceOf, whatRCounts, whichIsBetter } from './insulation.ts'
 import { decide, decisions, describedBy, typicalGlazing } from './own.ts'
@@ -321,10 +321,7 @@ function coolerWhenWarmer(list: Choice[], inputs: Inputs, dh: (i: number) => Fig
     at = list.findIndex((item, i) => {
       const [less, more] = [dh(i), dh(i + 1)]
       return (
-        (item.patch.future ?? inputs.future) !== 'now' &&
-        Boolean(less && more) &&
-        more!.values.dh! < less!.values.dh! &&
-        !tooClose('dh', less!, more!)
+        (item.patch.future ?? inputs.future) !== 'now' && Boolean(less && more) && more!.values.dh! < less!.values.dh!
       )
     })
   if (at < 0) return ''
@@ -606,7 +603,7 @@ export function panel(key: Offered, answer: Child = null, why: Child = null) {
     name = titles(inputs)[key],
     list = kindsOf(key, inputs, tried)
   const after = (item: Choice) => ({ ...inputs, ...item.patch }),
-    figures = (item: Choice, k: Figure) => (item.blocked ? undefined : figuresFor(after(item), files, k)),
+    figures = (item: Choice, k: Figure) => (item.blocked ? undefined : shownFigures(after(item), files, k)),
     /** Whether a choice is the one on screen: the one tried, or the one in use. */
     on = (item: Choice) =>
       tried
