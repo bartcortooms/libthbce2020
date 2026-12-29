@@ -140,6 +140,10 @@ const read: Partial<Record<Code, string>> = {
     'La pompe à chaleur produit une eau à température constante, plus basse que celle dont les radiateurs ont besoin au dimensionnement. Le texte juge une telle installation incohérente (annexe III, éq. 983, p. 665). Elle est calculée à la température du fichier, comme le dit l’éq. 1010. Son COP, et donc le Cep, peuvent être trop favorables. Vérifiez les deux températures dans l’étude (AMB-287).',
   ROOM_AND_WATER_MACHINE:
     'Dans chaque logement, une seule unité extérieure chauffe l’air des pièces et le ballon, et rafraîchit les pièces si le fichier le dit. Ses performances pour chaque usage, ses limites, son compresseur et ses auxiliaires viennent du fichier. À chaque heure, l’eau chaude passe en premier (annexe III, § 8.23.3.7, AMB-300 à AMB-302).',
+  AIR_HEATING:
+    'Dans chaque logement, une machine air/air chauffe seulement, par ses unités intérieures. Ses performances, ses limites, son compresseur et ses auxiliaires viennent du fichier (annexe III, § 8.23, AMB-278).',
+  AIR_UNIT_CLASS:
+    'Le fichier donne à une machine air/air la classe d’émetteurs des ventilo-convecteurs (3), et non celle des systèmes à air (4). Elle est calculée ainsi : après un arrêt, elle met 6 minutes à monter en température au lieu de 2 (annexe III, tableau 216, p. 809, AMB-278).',
   INDOOR_FANS_MODULATED:
     'Les unités intérieures gainables ont leurs propres ventilateurs. La puissance et le débit du fichier sont lus comme ceux de toutes les unités décrites ensemble. La batterie froide n’est froide qu’autant que le besoin de l’heure le demande, 9 °C au moins, et elle assèche l’air quand elle est assez froide (annexe III, éq. 819 et 820, AMB-270).',
   AIR_GENERATIONS:
@@ -498,6 +502,14 @@ const lines: Record<string, ((study: OpenedStudy) => Line) | undefined> = {
     L('Une machine pour l’air et l’eau chaude', 'One machine for the air and the hot water'),
     L('l’eau chaude passe en premier à chaque heure', 'hot water comes first in each hour')
   ],
+  AIR_HEATING: () => [
+    L('Chauffage air/air', 'Air-to-air heating'),
+    L('une machine par logement, selon le fichier', 'one machine in each home, by the file')
+  ],
+  AIR_UNIT_CLASS: () => [
+    L('Classe des unités intérieures', 'Class of the indoor units'),
+    L('ventilo-convecteurs, comme dans le fichier', 'fan coils, as in the file')
+  ],
   INDOOR_FANS_MODULATED: () => [
     L('Ventilateurs des unités gainables', 'Fans of the units with ducts'),
     L(
@@ -755,6 +767,8 @@ const onlyCep = new Set<string>([
   'WATER_BELOW_NEED',
   'WATER_HEATERS_BY_HOMES',
   'ROOM_AND_WATER_MACHINE',
+  'AIR_HEATING',
+  'AIR_UNIT_CLASS',
   'INDOOR_FANS_MODULATED',
   'AIR_GENERATIONS',
   'SORTS_OF_HEATERS',
