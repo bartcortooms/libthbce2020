@@ -2,57 +2,86 @@
 
 Français · **[English](README.md)**
 
-Comprendre comment la RE2020 juge une maison. L’Atelier calcule une maison heure par heure sur une année avec la méthode Th-BCE 2020, puis montre d’où vient chaque résultat : quelle paroi perd la chaleur, quel après-midi de juillet compte comme trop chaud, et pourquoi une pompe à chaleur change le Cep mais pas le Bbio.
-
-**[Ouvrir l’Atelier en ligne](https://bartcortooms.github.io/libthbce2020/)**. Il fonctionne dans le navigateur, en français ou en anglais, sans installation ni compte. Vos saisies et vos fichiers météo restent sur votre appareil.
+Comprendre comment la RE2020 juge une maison. Ce projet calcule une maison heure par heure, sur une année, avec la méthode Th-BCE 2020, et montre d’où vient chaque résultat.
 
 [![L’Atelier à l’arrivée : le Bbio, le DH et le Cep sous leurs plafonds, la chaleur d’une année à travers la maison dessinée, et les 8 760 heures de l’année en dessous](docs/images/atelier-fr.png)](https://bartcortooms.github.io/libthbce2020/)
 
-C’est un outil d’étude indépendant. Il n’est pas officiel, présente des [écarts connus](docs/official-results.fr.md) avec le moteur réglementaire et ne peut pas attester la conformité d’un projet. La maison d’exemple est une maison neuve courante, pas une maison réelle, et sa météo est une année type ouverte par zone climatique, pas le fichier réglementaire.
+**C’est un outil d’étude indépendant.** Il n’est pas officiel, présente des [écarts connus avec les résultats officiels](docs/official-results.fr.md) et ne peut pas attester la conformité d’un projet. Il ne traite ni le carbone sur le cycle de vie, ni la préparation d’un dossier réglementaire.
 
-## Ce que vous pouvez en faire
+Trois entrées, selon ce que vous cherchez :
 
-| Vous voulez | Dans l’Atelier |
-| --- | --- |
-| Voir d’où vient la chaleur d’une maison et par où elle part | **Bbio · Besoin du bâti.** La chaleur d’une année à travers la maison dessinée, avec ce que le chauffage et le froid doivent ajouter ou retirer |
-| Comprendre l’inconfort d’été | **DH · Inconfort d’été.** Quelles heures comptent dans le DH, pour combien, et ce que cela ajoute au Cep |
-| Comparer des systèmes de chauffage | **Cep · Énergie consommée.** Panneaux électriques, pompes à chaleur, gaz, bois et photovoltaïque sur la même maison, de ce qui est acheté à ce qui devient chaleur |
-| Regarder de plus près | Le même chiffre sur l’année, sur trois jours et pendant une heure, avec les 8 760 heures toujours sous les yeux |
-| Voir un chiffre se construire | **Voir l’année s’additionner** additionne les heures jusqu’au chiffre et à son plafond |
-| Tester une idée de conception | Changez un réglage. Les chiffres et les images suivent, avec l’écart par rapport à avant. Chaque changement s’annule |
-| Trouver ce qui compte le plus | **Ce qui compte le plus** change chaque réglage à son tour, calcule chaque année et les classe selon leur effet |
-| Voir comment un chiffre est calculé | À côté de l’image : la formule, ses termes, chaque ligne du bilan, les équations de l’heure et la référence légale |
-| Garder ou montrer un résultat | Enregistrez l’étude ou partagez-la par un lien |
+- [Comprendre une maison](#comprendre-une-maison), dans le navigateur
+- [Utiliser la bibliothèque](#utiliser-la-bibliothèque) dans votre propre programme
+- [Vérifier les calculs](#vérifier-les-calculs), face au texte officiel et à de vraies études
 
-Vous ne savez pas par où commencer ? Ouvrez le premier réglage de la liste et essayez son meilleur choix : la réponse explique ce qu’il a changé.
+La [liste de tous les documents](docs/README.md), par sujet, est en anglais, comme la plupart d’entre eux.
 
-## À qui il s’adresse
+## Comprendre une maison
 
-À toute personne qui veut comprendre les trois chiffres d’une étude RE2020 : celle qui construit ou achète une maison, l’étudiant, l’architecte. La page part d’images et de phrases simples. Chaque choix affiche la valeur utilisée par le calcul, par exemple le U derrière « isolation renforcée ». Le thermicien trouve à côté de chaque image les équations, les conductances, les résidus et les enregistrements horaires bruts.
+**[Ouvrir l’Atelier en ligne](https://bartcortooms.github.io/libthbce2020/)**. Il fonctionne dans le navigateur, en français ou en anglais, sans installation ni compte. Vos saisies et vos fichiers météo restent sur votre appareil.
 
-Le [guide de l’Atelier](docs/studio.md) (en anglais) décrit les images, les réglages, l’étude de votre propre maison en JSON et l’emploi de vos fichiers météo.
+Il s’adresse à toute personne qui veut comprendre les trois chiffres d’une étude RE2020 : vous faites construire, vous achetez, vous êtes étudiant ou architecte.
 
-## Ce qu’il couvre
+- **Bbio, besoin du bâti :** par où la chaleur entre dans la maison et par où elle en sort.
+- **DH, inconfort d’été :** quelles heures comptent comme trop chaudes, et pour combien.
+- **Cep, énergie consommée :** ce que chaque système de chauffage achète, et ce qui devient chaleur.
 
-Le parcours complet pris en charge est celui d’une maison individuelle ordinaire en France métropolitaine, avec une installation déclarée explicitement. Le calcul Th-B peut aussi s’exécuter seul pour des maisons, une zone collective déclarée et des parties de bâtiment distinctes. La couverture dépend de l’enveloppe, des produits installés, des régulations déclarées et de l’édition. Les [notes de validation](docs/validation.md) (en anglais) recensent les écarts connus et les limites des preuves. Le carbone en cycle de vie et la préparation d’un dossier réglementaire sont hors du champ de cet outil.
+Vous ne savez pas par où commencer ? Ouvrez le premier réglage de la liste et essayez son meilleur choix. La page montre le chiffre avant et après, et explique l’écart. **Le calcul**, au-dessus de l’image, donne la formule, ses termes et la référence légale.
 
-La méthode est publiée à l’[annexe III · Méthode de calcul Th-BCE 2020 (PDF du ministère)](https://rt-re-batiment.developpement-durable.gouv.fr/IMG/pdf/annexeiii_arrete_4_aout_2021_complet_compresse.pdf) de l’[arrêté du 4 août 2021](https://www.legifrance.gouv.fr/eli/arrete/2021/8/4/LOGL2107359A/jo/texte).
+La maison affichée à l’arrivée est une maison neuve courante, pas une maison réelle. Sa météo est une année type ouverte pour sa zone climatique, pas le fichier réglementaire.
 
-## Pour aller plus loin
+Le [guide de l’Atelier](docs/studio.md) (en anglais) décrit les images et les réglages, et explique comment décrire votre maison ou employer vos fichiers météo.
 
-Une trentaine de [guides détaillés](docs/README.md), en anglais, traitent chacun une question avec des nombres reproductibles : les volets, le plancher chauffant, le ballon d’eau chaude, le poêle à bûches, les combles.
+## Utiliser la bibliothèque
 
-## Pour les développeurs
-
-L’Atelier repose sur `libthbce2020`, une bibliothèque TypeScript sans dépendance d’exécution, utilisable dans Node.js ou dans un navigateur. Pour le lancer localement, avec Node.js 26 ou plus récent :
+`libthbce2020` est une bibliothèque TypeScript sans dépendance d’exécution. Elle fonctionne dans Node.js 26 ou plus récent et dans un navigateur. Elle n’est pas sur npm : installez l’archive d’une [version publiée](https://github.com/bartcortooms/libthbce2020/releases).
 
 ```sh
-npm ci
-npm run studio
+npm install https://github.com/bartcortooms/libthbce2020/releases/download/v0.14.0/libthbce2020-0.14.0.tgz
 ```
 
-L’[emploi de la bibliothèque](README.md#use-the-library), la [ligne de commande](docs/command-line.md) et le [développement](docs/develop.md) sont décrits en anglais. Un [calcul rapide du Bbio](docs/fast.md), encore expérimental, sert à comparer de nombreuses variantes.
+Cet exemple s’exécute comme module ES :
+
+```js
+import { compile, exampleHouse, simulate, siteOf, teachingClimate } from 'libthbce2020'
+
+const house = exampleHouse('electric')
+const model = compile(house, teachingClimate(siteOf(house)))
+const { bbio } = await simulate(model, { indicators: ['bbio'] })
+
+if (bbio?.status === 'computed') console.log(bbio.value.toFixed(2), bbio.unit) // 109.66 points
+```
+
+La maison et sa météo sont inventées. Le résultat sert seulement à vérifier que la bibliothèque fonctionne.
+
+Ces documents sont en anglais :
+
+- [De la déclaration à l’étude annuelle](docs/api.md) : les fonctions publiques, les rapports et des exemples plus longs
+- [Ce que la bibliothèque couvre](docs/README.md#what-the-library-covers)
+- [La ligne de commande](docs/command-line.md) : les mêmes calculs sans écrire de code
+- [Un calcul plus rapide du Bbio, du DH et du Cep](docs/fast.md), encore expérimental, pour comparer de nombreuses variantes
+- [La météo d’une étude](docs/climate.md) : apportez vos propres fichiers pour les années conventionnelles
+- [Les versions](docs/releases.md) et le [journal des changements](CHANGELOG.md) : ce que chaque version change dans les résultats
+- [Travailler sur le projet](docs/develop.md) : construire l’Atelier chez vous et lancer les contrôles
+
+## Vérifier les calculs
+
+La référence est la méthode publiée : l’[annexe III · Méthode de calcul Th-BCE 2020 (PDF du ministère)](https://rt-re-batiment.developpement-durable.gouv.fr/IMG/pdf/annexeiii_arrete_4_aout_2021_complet_compresse.pdf) de l’[arrêté du 4 août 2021](https://www.legifrance.gouv.fr/eli/arrete/2021/8/4/LOGL2107359A/jo/texte).
+
+En français :
+
+- [Ce que donne la comparaison](docs/official-results.fr.md#ce-que-donne-la-comparaison) avec les fichiers de vraies études, selon le texte puis avec les règles que les résultats officiels semblent suivre. Une partie de ces études a servi à trouver ces règles
+- [Là où les résultats officiels s’écartent du texte](docs/official-results.fr.md), en commençant par ce que nous ne comprenons pas encore
+
+En anglais :
+
+- [Ce que les chiffres établissent](docs/validation.md) : les tests, les prédictions faites avant de lire un résultat et les écarts connus
+- [Lire la méthode à côté du code](docs/decisions.md) : d’une équation au calcul, et nos choix là où le texte n’est pas clair
+- [Les textes officiels](docs/sources.md) et leurs éditions
+- [La spécification](spec/README.md) : la méthode en petites parties, avec les formules, les pages, les doutes et des cas de test. Elle est écrite d’après le seul texte officiel et n’appartient à aucun programme
+
+Si vous trouvez une erreur, [signalez-la](https://github.com/bartcortooms/libthbce2020/issues).
 
 ## Licence
 
-[MIT](LICENSE) © 2025–2026 Bart Cortooms. La licence MIT couvre le logiciel et ses exemples. Les polices Figtree, Bricolage Grotesque et Source Serif 4 conservent leurs [licences SIL Open Font](examples/studio/fonts). Apportez vos propres fichiers météo pour les années conventionnelles : ils ne sont pas distribués.
+[MIT](LICENSE) © 2025–2026 Bart Cortooms, pour le logiciel et ses exemples. Les polices Figtree, Bricolage Grotesque et Source Serif 4 conservent leurs [licences SIL Open Font](examples/studio/fonts). La météo conventionnelle et les dossiers d’appels d’offres ne sont ni couverts par cette licence, ni distribués.

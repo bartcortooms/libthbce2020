@@ -22,10 +22,10 @@ What you can do with it:
 | Watch a figure build up | **Watch the year add up** adds the hours up to the figure and its ceiling |
 | Find what matters most | The settings stand in one list, ordered by how far each can still lower the figure on screen |
 | Test a design idea | Try a choice. The page shows the figure before and after, the steps between them and the cause, and the change is kept beside the house as a variant |
-| See how a figure is calculated | Beside the picture: the formula, its terms, each line of the balance, the equations of the hour and the legal reference |
+| See how a figure is calculated | **Calculation**, over the picture: the formula, its terms, each line of the balance, the equations of the hour and the legal reference |
 | Keep or show a result | Save the study or share it with a link |
 
-The page starts from pictures and plain sentences. Each choice shows the value the calculation uses, such as the U-value behind “high insulation”. Thermal engineers find the equations, conductances, residuals and raw hourly records beside each picture.
+The page starts from pictures and plain sentences. Each choice shows the value the calculation uses, such as the U-value behind “high insulation”. Thermal engineers find the equations, conductances, residuals and raw hourly records in **Calculation**.
 
 ## Start with the library
 

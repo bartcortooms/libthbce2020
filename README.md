@@ -8,7 +8,7 @@ Understand how the French RE2020 regulation judges a house. This project calcula
 
 **It is an independent study tool.** It is unofficial, has [known differences from the regulatory engine](docs/validation.md#known-differences-from-the-regulatory-engine) and cannot certify a project. Lifecycle carbon and the preparation of a regulatory filing are outside it.
 
-There are three ways in:
+Three ways in:
 
 - [Understand a house](#understand-a-house), in the browser
 - [Use the library](#use-the-library) in your own program
@@ -26,11 +26,11 @@ It is for anyone who wants to understand the three figures of an RE2020 study: p
 - **DH, summer discomfort:** which hours count as too hot, and by how much.
 - **Cep, energy used:** what each heating system buys, and what becomes heat.
 
-Not sure where to start? Open the first setting of the list and try its best choice. The page shows the figure before and after, and the cause. Beside each picture are the formula, its terms and the legal reference.
+Not sure where to start? Open the first setting of the list and try its best choice. The page shows what changed and why. **Calculation**, over the picture, has the formula, its terms and the legal reference.
 
 The house you first see is a typical new house, not a real one. Its weather is an open typical year for its climate zone, not the regulatory file.
 
-The [Atelier guide](docs/studio.md) describes the pictures, the settings, and how to enter your own house and weather files.
+The [Atelier guide](docs/studio.md) describes the pictures, the settings, and how to enter your own house or weather.
 
 ## Use the library
 
@@ -57,6 +57,7 @@ The house and its weather are invented. The result only checks that the library 
 - [From a declaration to an annual study](docs/api.md): the public functions, the reports and longer examples
 - [What the library covers](docs/README.md#what-the-library-covers)
 - [The command line](docs/command-line.md): the same calculations without writing code
+- [A faster Bbio, DH and Cep](docs/fast.md), experimental, for many variants
 - [Weather for an annual study](docs/climate.md): bring your own files for the conventional years
 - [Versions and releases](docs/releases.md) and the [changelog](CHANGELOG.md): what each version changes in results
 - [Work on the project](docs/develop.md): build the Atelier locally and run the checks
@@ -72,7 +73,7 @@ The reference is the published method: [Annexe III · Méthode de calcul Th-BCE 
 - [The official texts](docs/sources.md), with their editions
 - [The specification](spec/README.md): the method in small parts, with formulas, page numbers, doubts and test cases. It was written from the official text alone and belongs to no program
 
-If you find a mistake, please [open an issue](https://github.com/bartcortooms/libthbce2020/issues).
+If you find a mistake, [open an issue](https://github.com/bartcortooms/libthbce2020/issues).
 
 ## License
 
