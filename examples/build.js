@@ -38,6 +38,50 @@ async function bundle(name) {
   if (output.length !== 1 || output[0].type !== 'chunk') throw new Error('Expected one standalone script for ' + name)
   return output[0].code
 }
+/** Where the scripts of the studio find what both of them need. */
+const shared = 'AtelierShared'
+/**
+ * The page and its worker both hold the library and much of the Atelier. The file carries that part once, as a script of
+ * its own: the page runs it, and the worker gets its text before its own (studio-worker-factory.ts).
+ * A split bundle comes as modules, which a page opened from disk may not load, so each part becomes a plain script.
+ */
+async function studioScripts() {
+  const { output } = await split({
+      input: { studio: 'examples/studio.ts', worker: 'examples/studio-worker.ts' },
+      output: { format: 'es', chunkFileNames: 'shared.js', entryFileNames: '[name].js' }
+    }),
+    parts = Object.fromEntries(output.map(part => [part.fileName, part.code]))
+  if (Object.keys(parts).sort().join() !== 'shared.js,studio.js,worker.js')
+    throw new Error('Expected the studio, its worker and one shared part, not ' + Object.keys(parts))
+  const script = async name => {
+    const { output } = await split(
+      {
+        input: name,
+        external: name === 'shared.js' ? [] : ['./shared.js'],
+        output: { format: 'iife', name: name === 'shared.js' ? shared : undefined, globals: { './shared.js': shared } }
+      },
+      { name: 'parts', enforce: 'pre', resolveId: id => (id === name ? id : null), load: id => parts[id] }
+    )
+    return output[0].code
+  }
+  const [common, page, worker] = await Promise.all(['shared.js', 'studio.js', 'worker.js'].map(script))
+  return { common, page, worker }
+}
+async function split(rollupOptions, ...plugins) {
+  const result = await build({
+    configFile: false,
+    plugins: [engineElsewhere, ...plugins],
+    logLevel: 'warn',
+    build: {
+      target: 'es2022',
+      write: false,
+      modulePreload: false,
+      rollupOptions: { preserveEntrySignatures: 'strict', ...rollupOptions }
+    }
+  })
+  return [result].flat()[0]
+}
+const asScript = (code, id) => `<script${id ? ` id="${id}"` : ''}>${code.replace(/<\/script/gi, '<\\/script')}</script>`
 
 // The studio embeds its three open-licence typefaces so the page still works from disk, offline.
 const faces = [
@@ -93,25 +137,24 @@ async function fonts() {
 }
 
 /** `inline` stands before the script of the page and `after` behind it: the page works before `after` has come. */
-async function page(name, templateName, { inline = '', after = '', prepare = style => style } = {}) {
+async function page(name, templateName, { code, inline = '', after = '', prepare = style => style } = {}) {
   const template = await readFile('examples/' + templateName + '.html', 'utf8')
   const style = await prepare(await readFile('examples/' + name + '.css', 'utf8'))
-  const code = await bundle(name)
   const html = template
     .replace('</head>', () => '<!--\n' + notice + '-->\n</head>')
     .replace(/<link [^>]*href="\.\/\w+\.css"[^>]*>/, () => '<style>' + style + '</style>')
     .replace('<script type="module" src="./' + sourceOf(name) + '"></script>', '')
-    .replace(
-      '</body>',
-      () => inline + '<script>' + code.replace(/<\/script/gi, '<\\/script') + '</script>' + after + '</body>'
-    )
+    .replace('</body>', () => inline + asScript(code) + after + '</body>')
   if (/<script [^>]*src=|<link [^>]*\.css/.test(html))
     throw new Error(name + ' still loads an external script or stylesheet.')
   await writeFile('dist/' + name + '.html', html)
 }
 
-await page('lab', 'index')
-const worker = JSON.stringify(await bundle('studio-worker')).replaceAll('<', '\\u003c')
+await page('lab', 'index', { code: await bundle('lab') })
+const scripts = await studioScripts(),
+  worker = JSON.stringify(scripts.worker).replaceAll('<', '\\u003c'),
+  /** The code that calculates, whole. */
+  calculating = scripts.common + worker
 const embedded = await fonts()
 const licences = await Promise.all(
   ['Figtree', 'BricolageGrotesque', 'SourceSerif4'].map(face =>
@@ -185,7 +228,7 @@ async function knownResults() {
       .map(inputs => [signature(inputs), inputs])
   )
   const digest = houses =>
-      createHash('sha256').update(worker).update(weather).update(JSON.stringify(houses)).digest('hex'),
+      createHash('sha256').update(calculating).update(weather).update(JSON.stringify(houses)).digest('hex'),
     id = digest([...wanted].map(([name, inputs]) => [name, declare(inputs)])),
     studyId = digest(exampleFile()),
     file = 'dist/known-results.json'
@@ -215,7 +258,7 @@ async function knownResults() {
 }
 const { results, study, opening } = await knownResults()
 /** The code and weather that made the years: a year kept by a browser is only used by the page that made it. */
-const madeBy = createHash('sha256').update(worker).update(weather).digest('hex').slice(0, 16)
+const madeBy = createHash('sha256').update(calculating).update(weather).digest('hex').slice(0, 16)
 const known = Object.entries({ 'known-results': results, 'example-study': study, 'opening-year': opening })
   .map(
     ([id, data]) =>
@@ -223,8 +266,9 @@ const known = Object.entries({ 'known-results': results, 'example-study': study,
   )
   .join('')
 await page('studio', 'studio', {
-  inline: known,
-  // More than two thirds of the file, and the house of the opening needs none of it.
+  code: scripts.page,
+  inline: known + asScript(scripts.common, 'studio-shared'),
+  // More than half of the file, and the house of the opening needs none of it.
   after: '<script id="studio-worker" type="application/json">' + worker + '</script>' + weather + engine + notices,
   prepare: style => style.replace('/*@fonts*/', () => embedded).replace('/*@palette*/', cssVariables)
 })
