@@ -1,7 +1,7 @@
 // Ceiling fans in the calculation of energy use (Annexe III §8.32, AMB-049). The expected hours are worked out here from the text:
 // p. 993 for the season, pp. 90 to 93 for its days, §8.32.3.2.4 for the temperatures and table 254 for the power.
 import { describe, expect, it } from 'vitest'
-import { compile, compileDeclaration, exampleHouse, explain, simulate, simulateGroups, siteOf, teachingClimate } from '../dist/index.js'
+import { compile, compileDeclaration, exampleFloorCooling, exampleHouse, explain, simulate, simulateGroups, siteOf, teachingClimate } from '../dist/index.js'
 import { scenarioTime } from '../dist/method/core/calendar/conventional-calendar.js'
 import { residentialThCScenario, ResidentialThCSeason } from '../dist/method/simulation/thc-hourly-controls.js'
 import { climateOfGroups, groupDeclaration } from './groups-fixture.js'
@@ -94,11 +94,28 @@ describe('a year with a fan in the living room and no cooling', () => {
     expect(hours[first + 1].end.airC).toBeGreaterThan(bare.hours.energy[first + 1].end.airC)
   }, 120000)
 
-  it('stays off in a cooled home (p. 993)', async () => {
-    const report = await yearOf(hang(exampleHouse('air-air')))
-    expect(report.finalEnergy.status).toBe('computed')
+  // P. 993 allows fans only in a group without air conditioning. Th-C keeps the air conditioning, so the year is that of the home without fans.
+  // Th-D leaves it out (§13.5.3.1, p. 1399), so there they run. A cooled home has no lump sum for cooling, so its Cep does not follow the DH.
+  it.each([
+    ['by the pump that heats', () => exampleHouse('air-air'), hang],
+    ['beside a heat pump on a heated floor', exampleFloorCooling, hang],
+    ['beside a heat pump on a heated floor, with fans in several rooms', exampleFloorCooling, hangTogether],
+    ['beside a heat pump on radiators', () => {
+      const house = exampleHouse('air-water')
+      house.installation.cooling = exampleFloorCooling().installation.cooling
+      house.scenario.actualEquipment.cooling = 'INDEPENDENT_COOLING_ONLY'
+      return house
+    }, hang]
+  ])('stays off in a home that is cooled %s', async (_, home, fans) => {
+    const cooled = home()
+    fans(cooled)
+    const [bare, report] = await Promise.all([home(), cooled].map(house => yearOf(house, ['dh', 'finalEnergy', 'cep'])))
     expect(sum(fansOf(report))).toBe(0)
-  }, 60000)
+    expect(report.hours.energy.map(hour => ({ ...hour, ceilingFans: undefined }))).toEqual(bare.hours.energy)
+    expect(sum(bare.hours.energy.map(({ electricityWh }) => electricityWh.cooling))).toBeGreaterThan(0)
+    expect(report.cep.value).toBe(bare.cep.value)
+    expect(report.dh.value).toBeLessThan(bare.dh.value)
+  }, 120000)
 
   it('counts for each group of a zone', async () => {
     // Each group has heaters of its own.

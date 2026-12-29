@@ -4,6 +4,7 @@
 //   const { bbio, heatingNeeds, coolingNeeds, lightingNeeds } = fast.bbio(study)     // or throws Refused, with a code
 //
 // All variants of a house that share one climate object share its weather and the sun on their surfaces.
+import * as lib from './library.js'
 import { cepOf, hourColumnsCep, numbersOfCep, preparedCep, rulesOfCep } from './cep.js'
 import { hourColumnsDh, numbersOfDh, preparedDh, rulesOfDh } from './dh.js'
 import { numbersOf, preparedBbio, rulesOf, weatherOf } from './layout.js'
@@ -14,13 +15,19 @@ export { cepOf, hourColumnsCep, numbersOfCep, preparedCep, rulesOfCep }
 export { hourColumnsDh, numbersOfDh, preparedDh, rulesOfDh }
 export { numbersOf, preparedBbio, rulesOf, weatherOf }
 
+/** The library is the reference: a study that it refuses at the start of the year has no answer here either. Whatever it throws there is a refusal. */
+function requireLibrary(study, indicator) {
+  try { lib.startYear(study, indicator) } catch (error) { throw new Refused('LIBRARY', error.message) }
+}
+
 /** A house that the engine cannot calculate with, or a function of the library that the bridge asks for a value, is a refusal too.
- *  What JavaScript or WebAssembly throws by itself is a mistake here, and stays an error. */
+ *  What JavaScript or WebAssembly throws by itself is a mistake here, and stays an error, unless the library refuses the study too. */
 const MISTAKES = [TypeError, RangeError, ReferenceError, WebAssembly.RuntimeError]
-const orStopped = calculate => (...given) => {
-  try { return calculate(...given) } catch (error) {
-    if (error instanceof Refused || MISTAKES.some(kind => error instanceof kind)) throw error
-    throw new Refused('STOPPED', error.message)
+const orStopped = (indicator, calculate) => (study, options) => {
+  try { return calculate(study, options) } catch (error) {
+    if (error instanceof Refused) throw error
+    requireLibrary(study, indicator)
+    throw MISTAKES.some(kind => error instanceof kind) ? error : new Refused('STOPPED', error.message)
   }
 }
 
@@ -87,9 +94,11 @@ export async function fastBbio(wasm) {
     const v = new Float64Array(memory.buffer, out(), n).slice(), part = (from, to) => [...v.subarray(from, to)]
     return { used: part(0, 6), bought: part(6, 12), fuel: part(12, 14), panels: part(14, 16), ...(v[16] ? { coldTank: true } : {}), ...(hours ? { hours: v.subarray(17) } : {}) }
   }
-  const dhOf = (study, options) => {
-    const prepared = preparedDh(study)
-    return calculateDh(study.climate, rulesOfDh(prepared), numbersOfDh(prepared), options)
+  /** `begun` when the library has begun a year with this DH in it. */
+  const dhOf = (study, options, begun = false) => {
+    const prepared = preparedDh(study), numbers = numbersOfDh(prepared), rules = rulesOfDh(prepared)
+    if (!begun) requireLibrary(study, 'dh')
+    return calculateDh(study.climate, rules, numbers, options)
   }
   return {
     calculate,
@@ -97,18 +106,20 @@ export async function fastBbio(wasm) {
     calculateCep,
     /** Cep and Cep,nr in kWh of primary energy for each m². The DH of the study is a part of them.
      *  @throws {Refused} where the library has to be used: before any calculation, but for ALTITUDE, which needs the DH, and STOPPED. */
-    cep: orStopped((study, options) => {
+    cep: orStopped('cep', (study, options) => {
       const prepared = preparedCep(study), numbers = numbersOfCep(prepared, study.climate), rules = rulesOfCep(prepared)
-      const { dh } = dhOf(study), year = calculateCep(study.climate, rules, numbers, options)
+      requireLibrary(study, 'cep')
+      const { dh } = dhOf(study, {}, true), year = calculateCep(study.climate, rules, numbers, options)
       return { ...cepOf(prepared, dh, year), ...(year.coldTank ? { coldTank: true } : {}), ...(year.hours ? { hours: year.hours } : {}) }
     }),
     /** Degree hours of discomfort.
      *  @throws {Refused} before any calculation but for STOPPED, where the library has to be used. */
-    dh: orStopped(dhOf),
+    dh: orStopped('dh', (study, options) => dhOf(study, options)),
     /** @throws {Refused} before any calculation but for STOPPED, where the library has to be used. */
-    bbio: orStopped((study, options) => {
-      const prepared = preparedBbio(study)
-      return calculate(study.climate, rulesOf(prepared), numbersOf(prepared), options)
+    bbio: orStopped('bbio', (study, options) => {
+      const prepared = preparedBbio(study), numbers = numbersOf(prepared), rules = rulesOf(prepared)
+      requireLibrary(study, 'bbio')
+      return calculate(study.climate, rules, numbers, options)
     })
   }
 }
