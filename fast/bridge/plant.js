@@ -41,7 +41,8 @@ const placeOf = location => location === 'HEATED_VOLUME' ? [1, 0] : [0, location
 
 /** W/K. Three draws in an hour each leave the pipe full of hot water. */
 const pipeLoss = (length, diameter) => length * Math.PI * diameter ** 2 / 4 * 1000 * WATER * 3
-const kilowatts = table => table.flat().map(watts => watts / 1000)
+/** Equal machines share the demand (Eqs. 1295, 1327 and 1329), and all their energies grow with their power. So they are one machine with their power together. */
+const kilowatts = (table, machines = 1) => table.flat().map(watts => machines * watts / 1000)
 
 /** Litres a week, the pipes to the taps and where the tank stands: the same for every tank. */
 function waterOf({ emitter, secondary, location }, context) {
@@ -115,13 +116,13 @@ function sharedTank(system, { storage: tank }, machine, unheatedBufferFactor, co
   const storage = lib.prepareIndirectHpStorage(tank)
   // The library gives the place of the tank itself in place of that of the assembly.
   const location = tank.position.kind === 'HEATED_VOLUME' ? 'HEATED_VOLUME' : { bufferThermalCoefficient: tank.position.bufferThermalCoefficient }
-  const { ecs } = machine, { chargeExchanger } = storage
+  const { ecs, heating: { identicalMachines: machines } } = machine, { chargeExchanger } = storage
   const [litres, gross, theta, inside] = waterOf({ ...system, location }, context)
   const { outsidePipe } = system.secondary
   const outside = outsidePipe === 'NONE' ? [0, 0] : [pipeLoss(outsidePipe.length, system.secondary.pipeInternalDiameter), outsidePipe.bufferThermalCoefficient]
   return [litres, gross, theta, inside, ...outside, ...placeOf(location), 2,
     ...tankOf(tank, raw(storage.standingLoss.effectiveUa), tank.controller, tank.controller.baseSensorZone, system.secondary.distributionTemperature),
-    1, chargeExchanger.relativeHeight, raw(chargeExchanger.effectiveUa), ...machine.usefulEcsCop.flat(), ...kilowatts(ecs.absorbedPowerW), ...limitsOf(ecs.limits)]
+    1, chargeExchanger.relativeHeight, raw(chargeExchanger.effectiveUa), ...machine.usefulEcsCop.flat(), ...kilowatts(ecs.absorbedPowerW, machines), ...limitsOf(ecs.limits), context.timePerMachine ? machines : 1]
 }
 
 const FLOWS = ['CONSTANT_CONTINUOUS', 'CONSTANT_INTERMITTENT', 'VARIABLE'], CONTROLS = ['CONSTANT_DEPARTURE', 'CONSTANT_RETURN', 'OUTDOOR_MODULATED'],
@@ -150,11 +151,10 @@ function backupOf(backup) {
 }
 /** The heat pump as a heater of the rooms: a table, its use at part load and its limits. */
 function heatingPumpOf({ heating }) {
-  refuse(heating.identicalMachines !== 1, 'EQUIPMENT', 'several heat pumps')
-  const { compressor, limits } = heating, variable = compressor.kind !== 'ON_OFF'
+  const { compressor, limits, identicalMachines: machines } = heating, variable = compressor.kind !== 'ON_OFF'
   const start = [32, 19, 6, 2][compressor.emitterTypology - 1]
   const range = limits.selector === 'NONE' ? limits : { selector: limits.selector, minimumOutdoorAirC: limits.minimumOutdoorAirC, maximumDownstreamWaterC: limits.maximumDepartureWaterC }
-  return [...heating.usefulCop.flat(), ...kilowatts(heating.absorbedPowerW), raw(heating.idlePowerPerMachine), start,
+  return [...heating.usefulCop.flat(), ...kilowatts(heating.absorbedPowerW, machines), machines * heating.idlePowerPerMachine, start,
     variable ? heating.continuousMinimumLoadingRatio : 1, variable ? heating.continuousCopRatioAtMinimum : 1, ...limitsOf(range)]
 }
 function sharedHeatPump(system, context, frost) {
@@ -192,10 +192,9 @@ export function coolingOf({ cooling, coolingGenerator, generators }) {
   refuse(both && generators.heating.generatorId !== generator.generatorId, 'COOLING', 'an air conditioner that heats beside another heater')
   refuse(cooling.distribution !== 'FICTITIOUS_LOSSLESS_ID_TYPE_0', 'COOLING', 'pipes with cold water')
   const machine = both ? reversible(generator) : lib.prepareAirToAirCooling(generator), { cooling: of } = machine, { selector, maximumOutdoorAirC, minimumIndoorAirC } = of.limits
-  refuse(machine.identicalMachines !== 1, 'COOLING', 'several air conditioners')
   const emitter = lib.resolveThCCoolingEmitter(cooling.emitter), variable = of.compressor.kind !== 'ON_OFF'
   return [1, emitter.convectiveFraction, emitter.sensorAirFraction, raw(emitter.spatialVariation), raw(emitter.temporalVariation), 0, 1,
-    CLOCKS.indexOf(cooling.programming.kind), both ? 1 : 0, ...of.usefulEer.flat(), ...kilowatts(of.absorbedPowerW), raw(machine.idlePowerPerMachine), 2,
+    CLOCKS.indexOf(cooling.programming.kind), both ? 1 : 0, ...of.usefulEer.flat(), ...kilowatts(of.absorbedPowerW, machine.identicalMachines), machine.identicalMachines * machine.idlePowerPerMachine, 2,
     variable ? of.continuousMinimumLoadingRatio : 1, variable ? of.continuousCopRatioAtMinimum : 1, ...kindOf(selector, [maximumOutdoorAirC, minimumIndoorAirC])]
 }
 

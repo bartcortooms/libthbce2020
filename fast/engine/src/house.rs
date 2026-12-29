@@ -495,7 +495,7 @@ fn prepare(rules: &Rules, shell: &Shell, s: &Systems, climate: &Climate, theta_i
             if s.heating.len() != 1 || !matches!(s.heating[0].generator, Generator::Pump(..)) || s.heating[0].nets.is_empty() {
                 return Err("hot water by the heat pump of the heating is only supported if this air-to-water machine is the only heater".into());
             }
-            WaterSource::HeatingPump { tank: tank(t, Some(exchanger))?, exchanger: *exchanger, table: performance_table(Machine::HotWater, known)?, limits: *limits }
+            WaterSource::HeatingPump { tank: tank(t, Some(exchanger))?, exchanger: *exchanger, table: performance_table(Machine::HotWater, known)?, limits: *limits, counted: 1.0 }
         }
         WaterHeater::BoilerTank { tank: t, exchanger } => {
             with_boiler()?;

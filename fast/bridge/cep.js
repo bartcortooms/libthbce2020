@@ -112,7 +112,7 @@ export function numbersOfCep(prepared, climate) {
   const context = { group, usage: zone.usage, location: building.location, siteAltitude: thc.siteAltitude,
     blownDensity: thc.initialCheckpoint.state.previousSupply?.density,
     heater: sharedSystem || heatingInstallation || gasHeatingInstallation || sharedGasHeatingInstallation ? undefined : generators.heating,
-    waterHeater: generators?.ecs,
+    waterHeater: generators?.ecs, timePerMachine: rules.has('HOT_WATER_TIME_PER_MACHINE'),
     ...(rules.has('SMALL_HEAT_PUMP_IN_FROST') ? { frost: 'OWN_HYPOTHESIS:SMALL_HEAT_PUMP_IN_FROST' } : {}) }
   const equipment = equipmentOf({ ...thc, sharedHp: sharedSystem }, context), start = startOf(thc.initialCheckpoint)
   return complete([...numbers([0, 0], start.rooms), ...inletsOf(thc.airInlets, group.id), ...emitterOf(thc), ...equipment,

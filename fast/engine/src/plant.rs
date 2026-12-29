@@ -85,7 +85,8 @@ pub enum WaterSource {
     /// A heat pump water heater of its own.
     Pump { tank: Tank, exchanger: Exchanger, machine: PumpUse },
     /// The heat pump of the first heating system. `table` is that for hot water.
-    HeatingPump { tank: Tank, exchanger: Exchanger, table: Table, limits: UseLimits },
+    /// `counted`: how many times the time of the hot water is taken from the heating. 1 in the text (Eq. 1293).
+    HeatingPump { tank: Tank, exchanger: Exchanger, table: Table, limits: UseLimits, counted: f64 },
     BoilerTank { tank: Tank, exchanger: Exchanger },
     /// The boiler heats the water while it is drawn, with water of this mean temperature.
     BoilerDirect { theta: f64 },
@@ -325,13 +326,13 @@ impl Plant for HousePlant<'_> {
                 month.ecs[0] += m.q_cons + machine.duct_fan * m.tau;
                 month.ecs[0] += tank.end([m.q_fou, 0.0, 0.0, 0.0]);
             }
-            WaterSource::HeatingPump { tank, exchanger, table, limits } => {
+            WaterSource::HeatingPump { tank, exchanger, table, limits, counted } => {
                 let HeatSource::Pump(machine) = &e.systems[0].source else { return Err("hot water: the first heating system has no heat pump".into()) };
                 let t = tank.at_exchanger(exchanger.zone, exchanger.height);
                 let aval = if tank_heat > 0.0 { exchanger.water(rules, t, tank_heat, table.full_load(theta_e, t).1, tank.data.litres) } else { t };
                 let m = hot_water_first(machine.part.w_aux, limits, table.full_load(theta_e, aval), theta_e, aval, tank_heat, season);
                 month.ecs[0] += m.q_cons + machine.duct_fan * m.tau;
-                free = 1.0 - m.tau;
+                free = (1.0 - m.tau * *counted).max(0.0);
                 month.ecs[0] += tank.end([m.q_fou, 0.0, 0.0, 0.0]);
             }
             WaterSource::BoilerTank { tank, exchanger } => {

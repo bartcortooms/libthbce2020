@@ -46,7 +46,7 @@ export const supportedCep = {
   PANEL_TILT_AS_RADIANS: 'bridge',
   NO_HALL_LIGHT: 'changes nothing: it is about flats, and only houses are calculated (NOT_A_HOUSE)',
   TANK_REFILLED_COLD: 'changes nothing: hot water that runs round is refused (EQUIPMENT)',
-  HOT_WATER_TIME_PER_MACHINE: 'changes nothing: several heat pumps are refused (EQUIPMENT)',
+  HOT_WATER_TIME_PER_MACHINE: 'bridge',
   CAR_PARK_DETECTED_ALL_DAY: 'changes nothing: a car park is refused (EQUIPMENT)',
   GAS_HEATER_WITHOUT_DEFAULT_LOSS: 'changes nothing: a gas water heater is refused (EQUIPMENT)'
 }

@@ -1,8 +1,9 @@
-// The fast Cep beside the library, in the result and in every hour. Usage: node compare-cep.js [first seed] [number of houses] [more: pumps, instant, backup, cooled]
+// The fast Cep beside the library, in the result and in every hour. Usage: node compare-cep.js [first seed] [number of houses] [more: pumps, instant, backup, cooled, several]
 import { hourColumnsCep, preparedCep } from '../index.js'
 import { T, fast } from './compare.js'
 import { examples, randomFull, yearsAt } from './compare-dh.js'
 import { withCooling } from './random-cooling.js'
+import { withSeveral } from './random-several.js'
 import { withEnergy } from './random-energy.js'
 
 /** What the library has of an hour, in the columns of the fast calculation, and what counts as the size of a quantity. */
@@ -61,7 +62,8 @@ export async function compareCep(study, tolerance = 1e-8) {
 /** As `randomFull`, with what only the energy use reads. `more` with the word `cooled`: also with an air conditioner. */
 export const randomEnergy = (seed, air, more = '') => {
   const full = withEnergy(seed, randomFull(seed, air, more), examples)
-  return more.includes('cooled') ? withCooling(seed, full, examples) : full
+  const cooled = more.includes('cooled') ? withCooling(seed, full, examples) : full
+  return more.includes('several') ? withSeveral(seed, cooled) : cooled
 }
 
 if (process.argv[1] === new URL(import.meta.url).pathname) {

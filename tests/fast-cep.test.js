@@ -55,6 +55,16 @@ describe('an electric heater behind a weak heat pump agrees with the library', (
   }
 })
 
+describe('several equal machines agree with the library', () => {
+  // Heat pumps with a tank beside air conditioners, and one kind of machine that heats and cools.
+  for (const [seed, more] of [[1, 'pumps cooled several'], [2, 'cooled several']]) for (const profile of both) {
+    it(`random house ${seed}, ${more}, ${profile}`, async () => {
+      const full = randomEnergy(seed, undefined, more), study = withEnergyProfile(compileDeclaration(full, await yearsAt(full)), profile)
+      await agree(study)
+    })
+  }
+})
+
 describe('an electric heater without a tank agrees with the library', () => {
   for (const profile of both) it(`beside electric heaters, ${profile}`, () => {
     const house = instantHouse(exampleHouse('electric'))
@@ -122,7 +132,7 @@ describe('a refusal of the Cep', () => {
     ['COOLING', 'electric', thc => { thc.cooling = {} }],
     ['COOLING', 'air-air', thc => { thc.cooling.distribution = 'DECLARED_COLD_WATER' }],
     ['COOLING', 'air-air', thc => { thc.generators = { ...thc.generators, cooling: { ...thc.generators.cooling, kind: 'SHARED_AIR_OUTDOOR_WATER' } } }],
-    ['COOLING', 'air-air', thc => { thc.generators = { ...thc.generators, cooling: { ...thc.generators.cooling, identicalMachines: 2 } } }],
+    ['EQUIPMENT', 'air-air', thc => { thc.generators = { ...thc.generators, cooling: { ...thc.generators.cooling, others: [] }, heating: { ...thc.generators.heating, others: [] } } }],
     ['EQUIPMENT', 'air-air', thc => { for (const machine of Object.values(thc.generators)) machine.others = [{}] }],
     ['START', 'air-air', thc => { thc.initialCheckpoint.state.cooling.carry.remainingEnergy = 1 }],
     ['UNKNOWN_FIELD', 'electric', thc => { thc.somethingNew = {} }]

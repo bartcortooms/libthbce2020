@@ -139,7 +139,7 @@ fn water_of_a_tank(r: &mut Reader, kind: usize) -> R<WaterSource> {
     let exchanger = Exchanger { zone: r.index(4)?, height: r.num()?, ua: Some(r.num()?) };
     exchanger.check()?;
     Ok(if kind == 2 {
-        WaterSource::HeatingPump { tank, exchanger, table: table(r, Machine::HotWater)?, limits: limits(r, false)? }
+        WaterSource::HeatingPump { tank, exchanger, table: table(r, Machine::HotWater)?, limits: limits(r, false)?, counted: r.num()? }
     } else {
         WaterSource::Pump { tank, exchanger, machine: pump_use(r, Machine::HotWater)? }
     })
