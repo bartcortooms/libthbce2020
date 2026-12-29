@@ -1302,7 +1302,7 @@ describe('Atelier pictures add up to the figure beside them', () => {
         total(Object.values(f.used)),
         3
       )
-      expect(f.air + f.ground + f.sunHeat + f.used.heating + f.used.water).toBeCloseTo(f.given + f.water + f.spent, 3)
+      expect(f.air + f.ground + f.fumes + f.sunHeat + f.used.heating + f.used.water).toBeCloseTo(f.given + f.water + f.spent, 3)
       expect(f.given + f.water - f.pipes - f.tank).toBeLessThanOrEqual(f.useful + f.drawn + 1)
     })
 

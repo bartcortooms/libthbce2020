@@ -4,6 +4,8 @@ import { compileDeclaration, importRseeEnergy, importRseeSummer, siteOf, teachin
 import { loadFast } from '../fast/index.js'
 import { numbersOfCep, preparedCep } from '../fast/bridge/index.js'
 import { calculateRoomHeatersHour } from '../dist/method/core/generation/radiators-with-computers.js'
+import { annual as flowsOf } from '../examples/studio/energy.ts'
+import { curvesOf } from '../examples/studio/curves.ts'
 import { branchOf, codes, component, cooled, emitterOf, heatersOf, leaves, replaced, run, study } from './rsee-homes.js'
 
 describe('an hour of electric heaters of which some have computers', () => {
@@ -110,6 +112,11 @@ describe('radiators with computers in a study file', () => {
     expect(rest).toEqual(same)
     expect(whole - heating).toBeCloseTo(hours.energy.reduce((sum, { radiatorsWithComputers: own }) => sum + own.suppliedWh - own.consumedWh, 0), 3)
     expect(report.cep.value).toBeLessThan(plain.cep.value)
+    // The picture of the Atelier does not say that this heat comes from the air.
+    const flows = flowsOf({ report, curves: curvesOf({ bbio: [], comfort: [], energy: hours.energy }) })
+    expect(flows.computers).toBeCloseTo(hours.energy.reduce((sum, { radiatorsWithComputers: own }) => sum + own.suppliedWh - own.consumedWh, 0), 0)
+    expect(flows.fumes).toBe(0)
+    expect(flows.air).toBeCloseTo(flows.houseAir + Math.max(0, flows.water - flows.used.water), 3)
   }, 60000)
 
   it('are those of one home in a building of equal flats', () => {

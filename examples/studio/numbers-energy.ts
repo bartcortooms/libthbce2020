@@ -406,9 +406,18 @@ function heatingPath(run: EnergyRun, f: Flows) {
         row([L('Énergie consommée pour cela', 'Energy used for it'), kwh(f.used.heating)]),
         gained >= 500
           ? row([
-              f.ground
-                ? L('Pris au sol, par différence', 'Taken from the ground, by difference')
-                : L('Pris à l’air, par différence', 'Taken from the air, by difference'),
+              f.computers
+                ? L('Donné par des ordinateurs, par différence', 'Given by computers, by difference')
+                : f.fumes
+                  ? L('Donné par les fumées, par différence', 'Given by the flue gas, by difference')
+                  : f.ground
+                    ? L('Pris au sol, par différence', 'Taken from the ground, by difference')
+                    : f.airAndFumes
+                      ? L(
+                          'Pris à l’air et aux fumées, par différence',
+                          'Taken from the air and flue gas, by difference'
+                        )
+                      : L('Pris à l’air, par différence', 'Taken from the air, by difference'),
               kwh(gained)
             ])
           : gained <= -500

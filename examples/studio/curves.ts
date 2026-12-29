@@ -37,6 +37,12 @@ const posts: Record<Use, Post[]> = {
 export const byUse = (record: Posts | undefined, use: Use) =>
   posts[use].reduce((total, post) => total + (record?.[post] ?? 0), 0)
 
+/** Radiators that heat with computers give heat from electricity that counts nowhere. */
+const computersOf = (energy: readonly EnergyHour[]) =>
+  energy[0].radiatorsWithComputers && {
+    computers: curve(energy, ({ radiatorsWithComputers: r }) => r!.suppliedWh - r!.consumedWh)
+  }
+
 export function curvesOf({ bbio, comfort, energy }: Pick<HourlyResults, 'bbio' | 'comfort' | 'energy'>): Curves {
   const out: Curves = {}
   if (bbio.length) {
@@ -158,6 +164,7 @@ export function curvesOf({ bbio, comfort, energy }: Pick<HourlyResults, 'bbio' |
         })
       })
     }
+    Object.assign(flows, computersOf(energy))
     if (first.photovoltaic)
       Object.assign(flows, {
         produced: e(r => r.photovoltaic!.productionWh),

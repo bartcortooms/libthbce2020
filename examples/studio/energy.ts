@@ -50,6 +50,12 @@ export interface Flows {
   houseAir: number
   /** The same from the ground. A house has one or the other. */
   ground: number
+  /** A boiler adds the heat of the vapour in its flue gas to `air`: the two cannot be told apart. */
+  airAndFumes: boolean
+  /** The heat of the vapour in the flue gas, where nothing takes heat from the air. The energy of gas and wood is counted without it. */
+  fumes: number
+  /** Heat of computers whose electricity counts nowhere. */
+  computers: number
   /** What the collectors of a solar water heater bring into its tank. */
   sunHeat: number
   spent: number
@@ -60,11 +66,22 @@ export interface Flows {
   /** What a common plant uses for the other buildings that it serves, and gives them. It is no part of this Cep. */
   others?: Flows
 }
-function assemble(
-  read: Read,
-  hourly: boolean,
-  { onGround, onHouseAir }: { onGround: boolean; onHouseAir: boolean }
-): Flows {
+/** Where heat can come from that nobody buys. */
+interface Surroundings {
+  onGround: boolean
+  onHouseAir: boolean
+  /** Whether a heat pump makes the heat of the rooms, and that of the water. */
+  pumps: Record<'heating' | 'water', boolean>
+  computers: boolean
+}
+/** Whether a heat pump is among the machines. A machine without a name could be one. */
+function pumpsOf(run: EnergyRun): Surroundings['pumps'] {
+  const { heating, domesticHotWater } = run.report.finalEnergy.detail.executedEquipment ?? {},
+    machines = machinesIn(run),
+    any = (names: readonly unknown[]) => names.some(name => /HEAT_PUMP|AIR_WATER|OTHER|undefined/.test(String(name)))
+  return { heating: any(machines?.heating ?? [heating]), water: any(machines?.water ?? [domesticHotWater]) }
+}
+function assemble(read: Read, hourly: boolean, { onGround, onHouseAir, pumps, computers }: Surroundings): Flows {
   const from = {} as Flows['from'],
     used = Object.fromEntries(uses.map(use => [use, 0])) as Flows['used']
   for (const carrier of carriers) {
@@ -81,9 +98,16 @@ function assemble(
     useful = read('useful'),
     drawn = read('drawn'),
     sunHeat = read('sunHeat')
-  // Heat pumps give more heat than the energy they use: the rest comes from outside. Boilers and stoves give less.
+  // Heat pumps give more heat than the energy they use: the rest comes from outside. A condensing boiler can do so too, by
+  // the vapour in its flue gas: the method counts gas and wood by their lower heating value (Annexe III Eq. 1098, Tableau 116).
   const forWater = Math.max(0, water - sunHeat - used.water),
-    free = Math.max(0, given - used.heating) + forWater
+    forRooms = Math.max(0, given - used.heating),
+    burnt = (use: 'heating' | 'water') => from.gas[use] + from.wood[use] > 0,
+    byComputers = computers && !pumps.heating ? forRooms : 0,
+    fumes =
+      (!byComputers && !pumps.heating && burnt('heating') ? forRooms : 0) +
+      (!pumps.water && burnt('water') ? forWater : 0),
+    free = forRooms + forWater - byComputers - fumes
   const out = {
     from,
     used,
@@ -96,6 +120,9 @@ function assemble(
     sources: Object.fromEntries(carriers.map(carrier => [carrier, total(carrier)])) as Flows['sources'],
     air: onGround ? 0 : free,
     houseAir: onHouseAir ? forWater : 0,
+    airAndFumes: (pumps.heating && burnt('heating')) || (pumps.water && burnt('water')),
+    fumes,
+    computers: byComputers,
     ground: onGround ? free : 0,
     spent: Math.max(0, used.heating - given) + Math.max(0, used.water + sunHeat - water)
   } as Flows
@@ -109,12 +136,20 @@ function assemble(
 /** The flows of the house, with those of its plant for other buildings beside them where it has some. */
 function flowsIn(run: EnergyRun, read: (series: Series | undefined) => number, hourly = false) {
   const { energy, others } = run.curves,
+    pumps = pumpsOf(run),
     own = assemble(name => read(energy[name]), hourly, {
       onGround: Boolean(energy.ground),
-      onHouseAir: tookHouseAir(run)
+      onHouseAir: tookHouseAir(run),
+      pumps,
+      computers: Boolean(energy.computers)
     })
   if (others)
-    own.others = assemble(name => read(others[name]), hourly, { onGround: Boolean(others.ground), onHouseAir: false })
+    own.others = assemble(name => read(others[name]), hourly, {
+      onGround: Boolean(others.ground),
+      onHouseAir: false,
+      pumps,
+      computers: false
+    })
   return own
 }
 
