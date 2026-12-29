@@ -810,7 +810,7 @@ export const buildingName = ({ position, shabM2, usefulM2, usages, dwellings }: 
 /** What a building of a file is, for the list that asks which one to open. */
 export const kindOf = ({ usages, dwellings }: RseeBuilding) =>
   usages[0] === 3
-    ? L('bureaux, Bbio seulement', 'offices, Bbio only')
+    ? L('bureaux', 'offices')
     : usages[0] === 2
       ? L('logements collectifs', 'flats')
       : dwellings > 1
