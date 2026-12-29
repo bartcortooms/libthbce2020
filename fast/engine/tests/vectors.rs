@@ -684,6 +684,62 @@ fn zones(g: &G, r: &Rules) -> Out {
     Ok(vec![("theta_b1", v(t.now[0])), ("theta_b2", v(t.now[1])), ("theta_b3", v(t.now[2])), ("theta_b4", v(t.now[3]))])
 }
 
+/// A tank with its history, for either thermostat.
+fn thermostat_tank(g: &G, hysteresis: f64, sensor: usize, set: f64, v_z: f64) -> Tank {
+    let mut t = tank(4.0 * v_z, Insulation::Certified(0.0), TankRow::Other, 1000.0);
+    t.data = TankData { hysteresis, sensor, setpoint: set, ..t.data };
+    t.before = four(g, "theta_b", "_prev");
+    t.drawn = g.n("V_p_h");
+    t
+}
+fn tank_hours(w: &str) -> TankHours {
+    match w { "night" => TankHours::Night, "day" => TankHours::Day, _ => TankHours::Permanent }
+}
+
+fn thermostat(g: &G, r: &Rules) -> Out {
+    let inside = g.w("type_prod_stockage") == "backup-inside";
+    only(inside || g.w("type_prod_stockage") == "base-only", "a second tank, a separate heater or a night control")?;
+    let h = if g.w("Statut_dtheta") == "entered" { g.n("dtheta_base") } else { 2.0 };
+    let z = g.n("z_reg_base") as usize;
+    if !(g.n("V_z") > 0.0 && (1..=4).contains(&z) && (0.0..=20.0).contains(&h)) {
+        return Err(Refused("no such tank".into()));
+    }
+    let mut t = thermostat_tank(g, h, z, g.n("theta_c_base"), g.n("V_z"));
+    if inside {
+        t = t.with_element(Element { hours: TankHours::Permanent, hysteresis: 0.0, sensor: 1, zone: 1, power: 1.0 })?;
+    }
+    t.data.hours = tank_hours(g.w("type_gest_base"));
+    t.now = four(g, "theta_b", "_drawn");
+    t.lost = four(g, "phi_pertes_", "");
+    t.theta_reg_1 = g.n("theta_reg_1");
+    t.lost_reg_1 = g.n("phi_pertes_reg_1");
+    Ok(vec![("Q_req_sto_base", v(t.asked(r, (g.n("hleg") as u8) % 24)))])
+}
+
+/// The heat of an element without a limit is what its thermostat asks. It had the temperature of `theta_reg_1` an hour before, so its
+/// first reading is made in an hour that only passes.
+fn element_thermostat(g: &G, r: &Rules) -> Out {
+    only(g.w("type_prod_stockage") == "backup-inside", "a second tank")?;
+    let v4 = [1, 2, 3, 4].map(|k| g.n(&format!("V_{k}")));
+    only(v4.iter().all(|x| *x == v4[0]), "zones of different size")?;
+    let now = four(g, "theta_b", "_base");
+    only(now[0] <= now[1] && now[1] <= now[2] && now[2] <= now[3], "zones that mix first")?;
+    let h = if g.w("Statut_dtheta") == "entered" { g.n("dtheta_ap") } else { 2.0 };
+    if !(v4[0] > 0.0 && g.n("V_p_h") >= 0.0) {
+        return Err(Refused("no such tank".into()));
+    }
+    let e = Element { hours: tank_hours(g.w("type_gest_ap")), hysteresis: h, sensor: g.n("z_reg_ap") as usize, zone: g.n("z_ap") as usize, power: f64::MAX };
+    let mut t = thermostat_tank(g, 2.0, 1, g.n("theta_c_ap"), v4[0]).with_element(e)?;
+    let (prev, drawn, hour) = (t.before, t.drawn, (g.n("hleg") as u8) % 24);
+    t.before = [g.n("theta_reg_1"); 4];
+    t.asked(r, hour);
+    t.before = prev;
+    t.drawn = drawn;
+    t.asked(r, hour);
+    t.now = now;
+    Ok(vec![("Q_req_sto_ap", v(t.end([0.0; 4])))])
+}
+
 fn at_exchanger(g: &G, _: &Rules) -> Out {
     let v4 = four(g, "V_", "");
     only(v4.iter().all(|x| *x == v4[0]), "zones of different size")?;
@@ -780,7 +836,7 @@ fn vectors() {
         ("equivalent-emitter-of-a-group", emitter), ("hot-water-taps", taps), ("hot-water-needs", water), ("hot-water-pipes-of-a-group", tap_pipes), ("restart-of-heating", again),
         ("temperatures-of-the-heating-pipes", heating_water), ("losses-of-the-heating-pipes", heating_losses), ("pipes-between-groups", shared), ("temperature-of-a-generation", gen_temperature),
         ("heat-pump-performance-table", table), ("cooling-machine-performance-table", cold_table), ("heat-pump-part-load-data", part), ("heat-pump-in-an-hour", hour_of_pump), ("heat-pump-hot-water-before-heating", water_first),
-        ("tank-losses", losses), ("tank-draw", draw), ("tank-zones", zones), ("tank-temperature-at-the-exchanger", at_exchanger), ("exchanger-of-a-tank-heater", exchanger),
+        ("tank-losses", losses), ("tank-draw", draw), ("tank-zones", zones), ("tank-thermostat", thermostat), ("tank-thermostat-of-a-backup", element_thermostat), ("tank-temperature-at-the-exchanger", at_exchanger), ("exchanger-of-a-tank-heater", exchanger),
         ("boiler-performance", boiler_data), ("combustion-boiler", boiler_hour), ("cooling-lump-sum", lump), ("outdoor-climate", outdoor), ("running-mean-outdoor-temperature", running), ("adaptive-comfort-period", period),
     ];
     let only_one = std::env::var("ONLY").ok();

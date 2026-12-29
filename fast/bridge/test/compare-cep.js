@@ -1,4 +1,4 @@
-// The fast Cep beside the library, in the result and in every hour. Usage: node compare-cep.js [first seed] [number of houses]
+// The fast Cep beside the library, in the result and in every hour. Usage: node compare-cep.js [first seed] [number of houses] [more: pumps, cooled]
 import { hourColumnsCep, preparedCep } from '../index.js'
 import { T, fast } from './compare.js'
 import { examples, randomFull, yearsAt } from './compare-dh.js'
@@ -55,16 +55,16 @@ export async function compareCep(study, tolerance = 1e-8) {
   return { value: report.cep.value, result: apart(own), free: free.most, ...(free.first ? { freeFirst: free.first } : {}), ledResult: apart(led), ...hoursApart(rows, led.hours, tolerance) }
 }
 
-/** As `randomFull`, with what only the energy use reads. `cooled`: also with an air conditioner. */
-export const randomEnergy = (seed, air, cooled) => {
-  const full = withEnergy(seed, randomFull(seed, air), examples)
-  return cooled ? withCooling(seed, full, examples) : full
+/** As `randomFull`, with what only the energy use reads. `more` with the word `cooled`: also with an air conditioner. */
+export const randomEnergy = (seed, air, more = '') => {
+  const full = withEnergy(seed, randomFull(seed, air, more), examples)
+  return more.includes('cooled') ? withCooling(seed, full, examples) : full
 }
 
 if (process.argv[1] === new URL(import.meta.url).pathname) {
-  const [from = 0, count = 8] = process.argv.slice(2, 4).map(Number), cooled = process.argv[4] === 'cooled', lines = []
+  const [from = 0, count = 8] = process.argv.slice(2, 4).map(Number), more = process.argv[4], lines = []
   for (let seed = from; seed < from + count; seed++) {
-    const full = randomEnergy(seed, undefined, cooled)
+    const full = randomEnergy(seed, undefined, more)
     for (const profile of ['published', 'closest']) {
       let line
       try { line = await compareCep(T.withEnergyProfile(T.compileDeclaration(full, await yearsAt(full)), profile)) }

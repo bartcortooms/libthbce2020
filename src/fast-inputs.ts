@@ -38,3 +38,4 @@ export { calculatePhotovoltaicFieldHour, prepareBuildingPhotovoltaic } from './m
 export { resolveThCHeatingProgramming } from './method/simulation/thc-hourly-controls.js'
 export { calculateResidentialCoolingForfait, ELECTRIC_NONRENEWABLE_FACTOR, ELECTRIC_PRIMARY_FACTOR, NATURAL_GAS_NONRENEWABLE_FACTOR, NATURAL_GAS_PRIMARY_FACTOR } from './method/indicators/cep/residential-carrier-cep.js'
 export { prepareNaturalGasCondensingBoiler } from './method/core/generation/natural-gas-condensing-boiler.js'
+export { prepareHeatingOnlyAirWaterInstallation, resolveHeatingOnlyAirWaterInstallation } from './method/simulation/heating-only-air-water-thd-floor-demand-hour.js'

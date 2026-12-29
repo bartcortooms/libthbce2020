@@ -321,7 +321,7 @@ impl Plant for HousePlant<'_> {
                 let aval = if tank_heat > 0.0 { exchanger.water(rules, t, tank_heat, machine.table.full_load(theta_e, t).1, tank.data.litres) } else { t };
                 let m = in_an_hour(rules, &machine.part, &machine.limits, machine.table.full_load(theta_e, aval), theta_e, aval, tank_heat, true, 1.0)?;
                 month.ecs[0] += m.q_cons + machine.duct_fan * m.tau;
-                tank.end([m.q_fou, 0.0, 0.0, 0.0]);
+                month.ecs[0] += tank.end([m.q_fou, 0.0, 0.0, 0.0]);
             }
             WaterSource::HeatingPump { tank, exchanger, table, limits } => {
                 let HeatSource::Pump(machine) = &e.systems[0].source else { return Err("hot water: the first heating system has no heat pump".into()) };
@@ -330,7 +330,7 @@ impl Plant for HousePlant<'_> {
                 let m = hot_water_first(machine.part.w_aux, limits, table.full_load(theta_e, aval), theta_e, aval, tank_heat, season);
                 month.ecs[0] += m.q_cons + machine.duct_fan * m.tau;
                 free = 1.0 - m.tau;
-                tank.end([m.q_fou, 0.0, 0.0, 0.0]);
+                month.ecs[0] += tank.end([m.q_fou, 0.0, 0.0, 0.0]);
             }
             WaterSource::BoilerTank { tank, exchanger } => {
                 let t = tank.at_exchanger(exchanger.zone, exchanger.height);
@@ -453,7 +453,7 @@ impl Plant for HousePlant<'_> {
                     }
                     recup_gen += o.phi_vc;
                     match &mut e.water {
-                        WaterSource::BoilerTank { tank, .. } => tank.end([o.q_fou_ecs, 0.0, 0.0, 0.0]),
+                        WaterSource::BoilerTank { tank, .. } => month.ecs[0] += tank.end([o.q_fou_ecs, 0.0, 0.0, 0.0]),
                         WaterSource::BoilerDirect { .. } => {
                             w_fou = o.q_fou_ecs;
                             water_left = w_req - w_fou;

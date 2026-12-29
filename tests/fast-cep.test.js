@@ -5,11 +5,11 @@ import { cepOf, numbersOfCep, preparedCep, rulesOfCep, supportedCep } from '../f
 import { compareCep, randomEnergy } from '../fast/bridge/test/compare-cep.js'
 import { yearsAt } from '../fast/bridge/test/compare-dh.js'
 import { fast } from '../fast/bridge/test/compare.js'
-import { compile, compileDeclaration, exampleFloorCooling, exampleHouse, officialDifferences, simulate, siteOf, teachingClimate, withEnergyProfile } from '../dist/index.js'
+import { compile, compileDeclaration, exampleFloorCooling, exampleFloorPv, exampleHouse, officialDifferences, simulate, siteOf, teachingClimate, withEnergyProfile } from '../dist/index.js'
 
 const both = ['published', 'closest']
 const example = kind => { const house = exampleHouse(kind); return compile(house, teachingClimate(siteOf(house))) }
-const random = async (seed, air, cooled) => { const full = randomEnergy(seed, air, cooled); return compileDeclaration(full, await yearsAt(full)) }
+const random = async (seed, air, more) => { const full = randomEnergy(seed, air, more); return compileDeclaration(full, await yearsAt(full)) }
 /** kWh/m² between the two when each hour starts from the library. */
 async function agree(study) {
   const found = await compareCep(study, 1e-6)
@@ -29,6 +29,17 @@ describe('the fast Cep agrees with the library', () => {
   }
 })
 
+describe('a heat pump beside another heater for the water, and an element in a tank, agree with the library', () => {
+  for (const profile of both) it(`a heated floor and a heat pump water heater with an element, ${profile}`, () => {
+    const house = exampleFloorPv()
+    return agree(withEnergyProfile(compile(house, teachingClimate(siteOf(house))), profile))
+  })
+  // A tank that the heat pump of the rooms warms, with an element by day; a heat pump on radiators and another for the water, with an element at all times.
+  for (const seed of [1, 11]) for (const profile of both) {
+    it(`random house ${seed}, ${profile}`, async () => agree(withEnergyProfile(await random(seed, undefined, 'pumps'), profile)))
+  }
+})
+
 describe('a cooled house agrees with the library', () => {
   for (const profile of both) it(`a heated floor and an air conditioner, ${profile}`, () => {
     const house = exampleFloorCooling()
@@ -36,7 +47,7 @@ describe('a cooled house agrees with the library', () => {
   })
   // The heat pump that heats the rooms also cools them; a machine of its own beside electric heaters, with a speed that varies and without a clock; the same, on or off.
   for (const seed of [24, 7, 11]) for (const profile of both) {
-    it(`random house ${seed}, ${profile}`, async () => agree(withEnergyProfile(await random(seed, undefined, true), profile)))
+    it(`random house ${seed}, ${profile}`, async () => agree(withEnergyProfile(await random(seed, undefined, 'cooled'), profile)))
   }
 })
 

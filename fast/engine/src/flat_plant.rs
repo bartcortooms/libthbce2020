@@ -58,13 +58,22 @@ fn pump_use(r: &mut Reader, m: Machine) -> R<PumpUse> {
     Ok(PumpUse { table, part: PartLoad { w_aux, d_fou0, lr, ccp }, limits: limits(r, m == Machine::CoolingAir)?, duct_fan: 0.0 })
 }
 
+fn hours(r: &mut Reader) -> R<TankHours> {
+    Ok([TankHours::Permanent, TankHours::Night, TankHours::Day][r.index(2)?])
+}
+
+/// A tank, and an electric element in it beside its heater, if there is one.
 fn tank(r: &mut Reader) -> R<Tank> {
     let [litres, ua] = r.list()?;
-    let hours = [TankHours::Permanent, TankHours::Night, TankHours::Day][r.index(2)?];
+    let when = hours(r)?;
     let hysteresis = r.num()?;
     let sensor = r.index(4)?;
     let [theta_max, setpoint, departure] = r.list()?;
-    Tank::new(&TankData { litres, insulation: Insulation::Certified(ua), row: TankRow::Other, hours, hysteresis, sensor, theta_max, setpoint, departure })
+    let tank = Tank::new(&TankData { litres, insulation: Insulation::Certified(ua), row: TankRow::Other, hours: when, hysteresis, sensor, theta_max, setpoint, departure })?;
+    if !r.flag()? {
+        return Ok(tank);
+    }
+    tank.with_element(Element { hours: hours(r)?, hysteresis: r.num()?, sensor: r.index(4)?, zone: r.index(4)?, power: r.num()? })
 }
 
 fn place(r: &mut Reader) -> R<Place> {
