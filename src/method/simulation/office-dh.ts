@@ -21,10 +21,10 @@ import { isSupportedShutter, isSupportedVenetian } from '../core/solar/shutter-s
 import { calculateDhSingleEmitterHeatingStep, type DhSingleHeatingEmitterInput, type DhSingleJouleEmitterInput } from '../core/thermal-model/dh-heating-emission.js';
 import { DhAdditionalInertiaHistory, DH_ADDITIONAL_INERTIA_INITIAL_TEMPERATURE, initialDhAdditionalInertiaHistoryMean, type DhAdditionalInertiaKind } from '../core/thermal-model/dh-inertia-history.js';
 import { resolveDhGroupInertia, type DhAdditionalInertiaParameters, type DhAdditionalInertiaStepInput, type DhAdditionalInertiaStepResult, type DhGroupInertiaInput } from '../core/thermal-model/dh-inertia.js';
-import { calculateDhMoistureHour } from '../core/thermal-model/dh-moisture.js';
+import { bbioCalculatedWater, calculateDhMoistureHour } from '../core/thermal-model/dh-moisture.js';
 import { buildGroupEnvelopeTransmission } from '../core/thermal-model/envelope-transmission-adapter.js';
 import { HeatTransferCalculator } from '../core/thermal-model/heat-transfer.js';
-import { createInternalAirState, createWeatherExternalAirState } from '../core/ventilation/air-state.js';
+import { createBbioInternalAirState, createWeatherExternalAirState } from '../core/ventilation/air-state.js';
 import { requireBayOpeningFraction } from '../core/ventilation/bay-opening-fraction.js';
 import { prepareDhBayOpenings, type DhBayOpeningsDeclaration } from '../core/ventilation/dh-bay-opening.js';
 import { prepareInfiltrationGeometry, type InfiltrationScreeningDeclaration } from '../core/ventilation/infiltration-calculator.js';
@@ -170,7 +170,7 @@ export function calculateOfficeDhYear({ building: actual, weather, equipment, ot
     const endHour = iteration + 1, previousDayMax = dayMaximum.advance({ groupId, endHour, previous: { endHour: iteration, operativeTemperature: operative } });
     const gains = gainsOf(iteration, previousDayMax);
     const { climate, control, authorization, solar } = gains, { dayOfYear, hourOfDay } = scenarioTime(iteration);
-    const outdoor = celsiusToKelvin(climate.temperature), previousAir = createInternalAirState(kelvinToCelsius(state.air), humidity), externalAir = createWeatherExternalAirState(climate);
+    const outdoor = celsiusToKelvin(climate.temperature), previousAir = createBbioInternalAirState(kelvinToCelsius(state.air), bbioCalculatedWater(humidity)), externalAir = createWeatherExternalAirState(climate);
     const openingExchange = openings?.advance({ groupId, endHour, previousOperative: { endHour: iteration, temperature: operative }, previousAir: { endHour: iteration, temperature: state.air },
       outdoorTemperature: outdoor, windSpeed: metersPerSecond(climate.windSpeed), legalHour: hourOfDay, occupied: control.zoneOccupied,
       isHeatingSeasonWithoutCooling: authorization.heatingAuthorized && !authorization.coolingAuthorized, occupiedCoolingSetpoint: control.occupiedCoolingSetpointKelvin,

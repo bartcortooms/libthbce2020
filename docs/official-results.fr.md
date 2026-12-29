@@ -15,46 +15,46 @@ Par ordre de priorité, selon l’effet sur les résultats et la fragilité de c
 - **Ce que nous savons.** Le texte le compte (§7.2 et §13.3.3). Il semble absent du Cep de tous les immeubles comparés, soit environ 1,15 kWh/m² par an.
 - **Ce qui manque.** La raison : une saisie laissée vide dans ces études, ou un poste que le moteur ne compte pas. L’éclairage heure par heure d’un immeuble où les circulations sont saisies permettrait de trancher.
 
-### 2. L’eau chaude de certaines chaufferies communes (Cep)
-
-- **Ce que nous savons.** Quand des pompes à chaleur et une chaudière à gaz ont chacune leur ballon, le Cep est trop haut d’environ 5 % dans les deux bâtiments de la seule étude comparée. L’écart vient de l’eau chaude.
-- **Ce qui manque.** La cause, et une deuxième étude de ce type. L’énergie de chaque générateur et la température de chaque ballon, heure par heure, aideraient le plus.
-
-### 3. L’ouverture des fenêtres à la main (Bbio, DH)
+### 2. L’ouverture des fenêtres à la main (Bbio, DH)
 
 - **Ce que nous savons.** D’après le texte (§5.13.3.1.2, éq. 244), les fenêtres manuelles restent fermées tant que le refroidissement n’est pas autorisé. Les résultats correspondent à des fenêtres que l’on peut ouvrir toute l’année contre la chaleur. Sur notre maison d’exemple, cela enlève 2,6 points de Bbio.
 - **Une confirmation extérieure.** Une autre personne a comparé nos règles à des résultats horaires, pour trois immeubles de logements ([ticket 443](https://github.com/bartcortooms/libthbce2020/issues/443)). Hors saison de chauffage, l’ouverture est juste pour 97,2 % des 26 007 heures lues en Bbio, contre 65,5 % si les fenêtres restent fermées jusqu’à l’autorisation de refroidir. En DH, elle l’est pour 93,1 % des 24 591 heures.
 - **Le retour des occupants.** La même personne a trouvé une règle de plus : à la première heure occupée après une absence, les fenêtres sont à moitié ouvertes si la température baisse. Le texte de 2020 n’en parle pas, mais celui de 2012 contient presque la même règle (éq. 345). Nous l’appliquons au Bbio ([AMB-364](interpretations/openings.md), en anglais). Nos études ne la vérifient guère : l’écart moyen passe de 0,21 à 0,20 %.
 - **Ce qui manque.** Un document qui le confirme, surtout pour la saison de chauffage, où l’ouverture semble commencer à 25 °C à l’intérieur : ces immeubles ne permettent pas de le vérifier. En DH, une partie des retours reste inexpliquée. La règle complète de 2012, qui continue pendant l’absence, rapproche 30 valeurs de DH et en éloigne 29 : nous ne l’appliquons pas.
 
-### 4. Les pertes à l’arrêt d’une chaudière bois (Cep)
+### 3. Les pertes à l’arrêt d’une chaudière bois (Cep)
 
-- **Ce que nous savons.** Avec la valeur par défaut du texte, le Cep selon le texte est 72 et 80 % au-dessus du fichier dans les deux bâtiments de la seule étude comparée. Celle de la méthode de 2012 pour un chargement manuel ramène l’écart à −1,2 % dans le calcul au plus proche. Le bois pour le chauffage correspond mois par mois. Celui pour l’eau chaude est 3 et 4 % trop bas, surtout en été. Mais nous l’avons trouvée sur cette étude, et son fichier indique peut-être un chargement automatique.
+- **Ce que nous savons.** Avec la valeur par défaut du texte, le Cep selon le texte est 72 et 80 % au-dessus du fichier dans les deux bâtiments de la seule étude comparée. Celle de la méthode de 2012 pour un chargement manuel ramène l’écart à +0,3 et +0,6 % dans le calcul au plus proche. Le bois correspond mois par mois, pour le chauffage comme pour l’eau chaude ([AMB-381](interpretations/boilers.md), en anglais). Mais nous l’avons trouvée sur cette étude, et son fichier indique peut-être un chargement automatique.
 - **Ce qui manque.** Une deuxième étude avec des chaudières bois, et le sens des codes de chargement dans le fichier.
 
-### 5. Le partage d’une climatisation entre deux groupes (Cep)
+### 4. Le partage d’une climatisation entre deux groupes (Cep)
 
 - **Ce que nous savons.** Avec la nouvelle règle sur la veille, le total de l’électricité du froid correspond au fichier, à l’arrondi près. Dans l’un des deux groupes d’une étude qui partagent une machine, elle reste trop basse de 3 %.
 - **Ce qui manque.** La façon dont l’électricité d’une machine se répartit entre ses groupes, et une deuxième étude de ce type.
 
-### 6. La hauteur du soleil pour les brise-soleil orientables (Bbio, DH)
+### 5. La hauteur du soleil pour les brise-soleil orientables (Bbio, DH)
 
 - **Ce que nous savons.** Une autre personne a contrôlé heure par heure un groupe de logements à BSO automatiques ([ticket 446](https://github.com/bartcortooms/libthbce2020/issues/446)). Avec du soleil direct, il reste environ 4,5 % d’écart sur la lumière transmise. En Bbio, les résultats prennent toujours la valeur de l’une des six hauteurs du tableau, sans intermédiaire, et cette hauteur n’a pas de lien visible avec celle du soleil.
 - **Ce qui manque.** La règle qui choisit cette hauteur.
 
-### 7. Le sens de trois saisies
+### 6. Le sens de trois saisies
 
 - **Parking avec détection de présence.** La détection semble agir toute la journée dès que des heures sont renseignées. Le rôle de ces heures reste à préciser.
 - **Hauteur d’ouverture des fenêtres en maison individuelle.** Le texte impose 1,5 m dans la plupart des cas (§5.13.3.2.3). Les résultats semblent reprendre la hauteur saisie.
 - **Puissance des auxiliaires d’une pompe à chaleur.** Le code 0 veut dire « par défaut » page 752 et « valeur certifiée » page 808.
 
+### 7. L’eau chaude de certaines chaufferies communes (Cep)
+
+- **Ce que nous savons.** Quand des pompes à chaleur et une chaudière à gaz ont chacune leur ballon, l’eau sort par étapes. Selon le texte (§9.14, éq. 1949), une étape est limitée au quart du plus petit ballon. Les résultats correspondent au quart du second ballon, celui d’où l’eau sort. Avec cette règle, l’écart sur le Cep passe de 5 % à moins de 0,3 % dans les deux bâtiments de l’étude ([AMB-380](interpretations/shared-heat-pumps.md), en anglais).
+- **Ce qui manque.** Une autre étude dont le second ballon est le plus grand, pour mettre la règle à l’épreuve.
+
 ### 8. Les règles qui reposent sur une seule étude
 
-Elles décrivent bien l’étude où nous les avons trouvées, mais aucune autre ne les a encore mises à l’épreuve : les fenêtres donnant sur un local non chauffé, les ballons avec bouclage d’eau chaude et les chaudières bois aux pertes par défaut.
+Elles décrivent bien l’étude où nous les avons trouvées, mais aucune autre ne les a encore mises à l’épreuve : les fenêtres donnant sur un local non chauffé, les ballons avec bouclage d’eau chaude, les deux ballons en série (point 7) et les chaudières bois aux pertes par défaut (point 3).
 
 Deux autres règles viennent d’une seule étude, mais une autre personne les a depuis comparées à des résultats horaires d’autres immeubles :
 
-- **Les brise-soleil orientables (BSO) automatiques** ([ticket 446](https://github.com/bartcortooms/libthbce2020/issues/446)). La position du store, l’angle de 45° et le U inchangé de la fenêtre sont confirmés, pour un groupe de logements en zone H3 à lames fixes. La hauteur du soleil reste à comprendre (point 6).
+- **Les brise-soleil orientables (BSO) automatiques** ([ticket 446](https://github.com/bartcortooms/libthbce2020/issues/446)). La position du store, l’angle de 45° et le U inchangé de la fenêtre sont confirmés, pour un groupe de logements en zone H3 à lames fixes. La hauteur du soleil reste à comprendre (point 5).
 - **La chaleur stockée sur l’année** ([ticket 447](https://github.com/bartcortooms/libthbce2020/issues/447)). La moyenne presque immobile est confirmée pour six groupes, avec les heures exactes qu’elle garde. Aucun de ces groupes ne stocke de chaleur sur l’année : l’effet sur le DH ne repose toujours que sur notre étude.
 
 ### 9. Les mouvements d’air entre les niveaux d’un logement (Bbio, Cep)
@@ -99,9 +99,9 @@ Comparaison du 29 décembre 2026, en écart avec les résultats inscrits dans le
 | **DH**, 97 valeurs | Selon le texte | 5 | | 17 | 29 | 49 % |
 | | Au plus proche | 60 | | 90 | 96 | 5 % |
 | **Cep**, 69 bâtiments | Selon le texte | 22 | 37 | 48 | 61 | 20 %, sans `rset-p` |
-| | Au plus proche | 62 | 66 | 67 | 68 | 5 % |
+| | Au plus proche | 64 | 68 | 69 | 69 | 2,1 % |
 
-Les deux bâtiments de `rset-p`, chauffés par des chaudières bois, ne sont pas comptés. Selon le texte, leur Cep est 72 et 80 % trop élevé, plus que dans tout autre bâtiment. Au plus proche, il est 1,2 % trop bas, mais deux règles ont été trouvées sur cette étude. [Ses chiffres](validation.md#wood-boilers-with-a-default-loss) (en anglais) sont donnés à part.
+Les deux bâtiments de `rset-p`, chauffés par des chaudières bois, ne sont pas comptés. Selon le texte, leur Cep est 72 et 80 % trop élevé, plus que dans tout autre bâtiment. Au plus proche, il est 0,3 et 0,6 % trop haut, mais deux règles ont été trouvées sur cette étude. [Ses chiffres](validation.md#wood-boilers-with-a-default-loss) (en anglais) sont donnés à part.
 
 Trois valeurs de DH de 100 °C·h ou moins sont laissées de côté : quelques degrés-heures y pèsent trop. Le Cep de `rset-e` ne compte pas non plus, car les résultats de son fichier ne contiennent pas d’eau chaude.
 
@@ -150,7 +150,8 @@ Une partie de ces études a servi à trouver les règles. Ces chiffres montrent 
 | **Pompe à chaleur sur l’air extérieur aux performances non déclarées**, §8.23.3.3.1.3, tableau 151 <!-- SMALL_HEAT_PUMP_IN_FROST --> | En dessous de 100 kW, le COP à −7 °C vaut 0,50 fois celui à 7 °C. | Il vaut 0,60 fois, comme pour les machines plus puissantes. | Moyenne |
 | **Local du ballon d’un chauffe-eau thermodynamique**, §8.17.3.5.8 <!-- TANK_ROOM_20C --> | 20, 23 ou 26 °C selon la saison, et 23 °C sans saison. | 20 °C pour les pertes du ballon. | Élevée |
 | **Ballons avec bouclage d’eau chaude**, §9.14, éq. 1951 <!-- TANK_REFILLED_COLD --> | L’eau de retour du bouclage se mélange à l’eau froide avant d’entrer dans le ballon. | Seule l’eau froide entre dans le ballon. Le retour compte comme une demande de chaleur. | Moyenne : un seul immeuble |
-| **Eau chaude d’une chaudière gaz, hors saison de chauffage**, §8.19.3.3, éq. 1092 à 1097 <!-- HOT_WATER_AT_FULL_LOAD --> | Elle fonctionne par cycles à charge intermédiaire, où elle perd moins. | Elle fonctionne à pleine charge le temps nécessaire, puis reste à l’arrêt, comme en saison de chauffage. | Moyenne : trois immeubles, dont deux jugés seulement sur l’écart entre été et hiver |
+| **Eau chaude d’une chaudière gaz ou bois, hors saison de chauffage**, §8.19.3.3, éq. 1090 et 1092 à 1098 <!-- HOT_WATER_AT_FULL_LOAD --> | Elle fonctionne par cycles à charge intermédiaire, où elle perd moins. Toutes les pertes de l’heure sont divisées par le rapport PCS/PCI. | Elle fonctionne à pleine charge le temps nécessaire, puis reste à l’arrêt, comme en saison de chauffage. Les pertes à l’arrêt sont comptées telles quelles. | Moyenne : quatre études, dont deux jugées seulement sur l’écart entre été et hiver |
+| **Deux ballons d’eau chaude en série**, §9.14, éq. 1949, et §9.9, éq. 1794 et 1797 <!-- DRAW_BY_THE_SECOND_TANK --> | Chaque étape du puisage est limitée au quart du plus petit des deux ballons. | Elle est limitée au quart du second ballon, celui d’où l’eau sort. | Moyenne : trouvée sur une étude. Une seconde écarte une autre explication |
 | **Climatisation réversible : veille en froid**, §8.23.3.6.1, éq. 1277 à 1279 <!-- STANDBY_OF_COOLING_MODE --> | En froid aussi, la veille est celle du mode chaud : 2 % par défaut de la puissance absorbée en chaud. | En froid, la machine prend la part de son mode froid, 1 % par défaut, de la puissance absorbée en froid. | Moyenne : deux études, qui ont servi à trouver la règle, et une troisième qui va dans le même sens |
 | **Chauffe-eau gaz aux pertes à l’arrêt non déclarées**, §8.20.3.3, éq. 1123 et tableau 127 <!-- GAS_HEATER_WITHOUT_DEFAULT_LOSS --> | 1,5 % de la puissance nominale. | Zéro. | Élevée au-dessus de 10 kW |
 | **Électricité d’une chaudière gaz ou bois**, §8.19.3.3, éq. 1093 et 1096 <!-- BOILER_ELECTRICITY_ON_ONE_LINE --> | Deux droites : de la veille à la charge intermédiaire, puis jusqu’à la pleine charge. Les équations nomment une puissance que le texte n’explique pas. | Une seule droite, de la veille à la pleine charge, selon la chaleur fournie. | Moyenne : deux études, dont une qui n’a pas servi à trouver la règle |

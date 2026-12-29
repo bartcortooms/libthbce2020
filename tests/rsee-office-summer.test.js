@@ -1,6 +1,7 @@
 // The summer comfort of offices from a study file. The invented office has a balanced unit with a clock, extraction for the toilets and windows for fresh air.
 import { describe, expect, it } from 'vitest'
-import { compileBioclimatic, importRsee, importRseeOffice, importRseeSummer, simulate, siteOf, teachingClimate } from '../dist/index.js'
+import { compileBioclimatic, loadClimate, importRsee, importRseeOffice, importRseeSummer, simulate, siteOf, teachingClimate } from '../dist/index.js'
+import { summerOf } from '../fast/bridge/test/weather.js'
 import { syntheticRsee } from './rsee-fixture.js'
 
 const leaves = values => Object.entries(values).map(([name, value]) => `<${name}>${value}</${name}>`).join('')
@@ -63,6 +64,20 @@ it('has the DH and the Bbio of the envelope import, without or with cooling', as
   const cooled = read(['<Is_Climatise>0<', '<Is_Climatise>1<'])
   expect(codes(cooled.approximated)).toContain('COOLING_SWITCHED_OFF')
   expect((await simulate(compileBioclimatic(cooled.declaration, climate), { indicators: ['dh'] })).dh.value).toBe(dh.value)
+}, 90000)
+
+it('goes on where the altitude makes the air of the rooms drier than dry (AMB-368)', async () => {
+  const { declaration } = importRseeOffice(file)
+  Object.assign(declaration.building.location, { climateZone: 'H1a', department: '60', postalCode: '60000', altitude: 1000 })
+  // 48 hours of March whose air holds no moisture at sea level, before anybody comes to the office.
+  const { csv, id, source } = summerOf('H1a')
+  const dry = csv.split('\n').map((row, line) => line < 1500 || line > 1548 ? row : row.split(',').with(2, '0').join(',')).join('\n')
+  const climate = await loadClimate({ location: siteOf(declaration), thD: { csv: dry, id, source } })
+  const { dh, hours } = await simulate(compileBioclimatic(declaration, climate), { indicators: ['dh'], hours: 'all' })
+  expect(dh.status).toBe('computed')
+  const lowest = hours.comfort.reduce((least, { end }) => Math.min(least, end.humidityKgPerKg), 1)
+  expect(lowest).toBeLessThan(0)
+  expect(lowest).toBeGreaterThan(-0.00225)
 }, 90000)
 
 describe('what stands in the way', () => {
