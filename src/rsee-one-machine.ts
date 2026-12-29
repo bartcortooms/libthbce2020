@@ -5,23 +5,16 @@
 import { ClimateZone } from './method/core/climate/types.js'
 import { meanHome } from './method/authoring/mean-home.js'
 import {
-  auxiliariesOf, compressorIn, emissionOf, file, fitsEmitters, generationOf, generationsOf, limitsOf, positive, programmeOf, tables, tankControlOf, tanksOf,
+  auxiliariesOf, compressorIn, emissionOf, file, fitsEmitters, generationOf, generationsOf, limitsOf, positive, programmeOf, tables,
   type HotWater, type Installed, type Mode, type Names, type Reading, type SummerStudy
 } from './rsee-equipment.js'
+import { tankAndMachineOf, waterOfBoth } from './rsee-air-and-water.js'
 import { coolingProgrammeOf, coolingSide, equalUnits, unitOf } from './rsee-air-units.js'
 import { fansOf } from './rsee-air-emitters.js'
 import { convection, powerOf, startOf, waterWords } from './rsee-heaters.js'
 import type { Records } from './rsee-records.js'
 import type { XmlNode } from './rsee-xml.js'
 import type { WrittenShare } from './method/core/thermal-model/air-units-by-share.js'
-import type { ThermodynamicWaterHeaterSystem } from './method/simulation/thermodynamic-water-heater-tank-hour.js'
-
-const machineName = 'Source_Ballon_Base_Thermodynamique_Elec_TripleService'
-const sourcesOf = (records: Records, tank: XmlNode | undefined) => records.child(tank, 'Source_Ballon_Base_Collection')?.children ?? []
-const generationsWith = (records: Records) => generationsOf(records).filter(item => tanksOf(records, item).some(tank => sourcesOf(records, tank).some(({ name }) => name === machineName)))
-
-/** Whether such a machine heats a tank of the building. */
-export const heatsRoomsAndWater = (records: Records): boolean => generationsWith(records).length > 0
 
 /** The measured pivot of one use, the only cell that is read: the places in the tables of Figures 118, 133 and 126. */
 const pivots = {
@@ -46,11 +39,8 @@ function forRooms(records: Records, machine: XmlNode, use: '_Ch' | '_Fr') {
 
 /** The generation with its tank and nothing else, one machine and one tank for each home, on outdoor air. */
 function machineOf({ records, homes }: Reading) {
-  const [generation, ...more] = generationsWith(records), [tank, ...tanks] = tanksOf(records, generation), sources = sourcesOf(records, tank), [machine] = sources
-  const link = records.number(machine, 'Id_Source_Amont'), air = records.list(generation, 'Source_Amont_Collection', 'Source_Amont').find(item => link !== undefined && records.number(item, 'Index') === link)
-  const known = generation && tank && machine && !more.length && !tanks.length && sources.length === 1 && records.number(machine, 'Rdim') === 1 && records.number(machine, 'Sys_Thermo_ts') === 5 &&
-    records.number(tank, 'nb_assembl') === homes && records.number(air, 'Id_Fl_Amont') === 2 && records.number(air, 'Source_Amont_Air') === 1 && records.off(air, 'Pvent_Gaine') && !records.any(generation, 'Generateur_Collection')
-  return known ? { generation, tank, machine } : undefined
+  const [found, ...more] = generationsOf(records).flatMap(generation => { const both = tankAndMachineOf(records, generation, 'HEATS_AND_COOLS'); return both ? [{ generation, ...both }] : [] })
+  return found && !more.length && records.number(found.tank, 'nb_assembl') === homes ? found : undefined
 }
 
 /** The machine as the rooms see it. Without air conditioning it only heats. */
@@ -65,18 +55,10 @@ function generatorOf(reading: Reading, machine: XmlNode, { groupId, generationId
     : { kind: 'AIR_OUTDOOR_RECYCLED_AIR_HEATING', service: 'HEATING', category: 'NON_REVERSIBLE_HEATING', ...same, performance, ...heating.block }
 }
 
-/** The tank that Th-D has read, with this machine. The power at rest is that of the rooms' heating (p. 808). */
-function waterOf(reading: Reading, { tank, machine }: { readonly tank: XmlNode, readonly machine: XmlNode }, { id, generatorId }: Names, { system }: HotWater) {
-  const { records, blockers, approximated, mapped } = reading, found = pivotOf(records, machine, '_Ecs'), limits = limitsOf(records, machine, '_Ecs'), control = tankControlOf(reading, tank, id)
-  if (!found || !limits || system.others || system.tanksPerHome !== undefined) return void blockers.add('WATER_HEATER_VALUES')
-  if (!control) return undefined
-  mapped.add('ROOM_AND_WATER_MACHINE')
-  approximated.add('CONDENSER')
-  const { element, maximumTemperature, relativeHeight, controller } = control, backup = element ?? 'NONE'
-  return { ...system, backup, tank: { ...system.tank, backup, maximumTemperature, condenser: { relativeHeight }, controller, ...(element ? { kind: 'THERMODYNAMIC_WATER_HEATER_TANK_WITH_INTEGRATED_JOULE', productionType: 1 } : {}) },
-    generator: { ...system.generator, upstreamSource: 'EXTERIOR_AIR', idleRatio: { status: 'THAT_OF_THE_ROOM_MACHINE', generatorId }, compressorControl: 'ON_OFF',
-      ecs: { kind: 'AIR_OUTDOOR_WATER_ECS', service: 'ECS', limits, performance: { kind: 'MEASURED_PIVOT', status: found.status, copPivot: found.cop, absorbedPowerPivotW: found.watts } } }
-  } as unknown as ThermodynamicWaterHeaterSystem
+/** The tank that Th-D has read, with this machine. */
+function waterOf(reading: Reading, { tank, machine }: { readonly tank: XmlNode, readonly machine: XmlNode }, { id, generatorId }: Names, hotWater: HotWater) {
+  const found = pivotOf(reading.records, machine, '_Ecs'), performance = found && { kind: 'MEASURED_PIVOT', status: found.status, copPivot: found.cop, absorbedPowerPivotW: found.watts }
+  return waterOfBoth(reading, tank, id, hotWater, generatorId, performance, limitsOf(reading.records, machine, '_Ecs'))
 }
 
 /** Rat_t of an air unit in rooms that it shares with a heater, by climate zone (p. 532). */

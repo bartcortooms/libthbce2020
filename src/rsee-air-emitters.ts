@@ -38,13 +38,17 @@ type Kind = Omit<NonNullable<ReturnType<typeof kindOf>>, 'servedAreaRatio' | 'pr
 /** The heaters of one sort in rooms without a unit. The engine has two places for them. */
 export interface HeatersBeside { readonly place: 'bathrooms' | 'outOfReach', readonly heater: Kind, readonly emitters: readonly XmlNode[], /** Their part of the floor, as written. */ readonly part: number }
 
+/** The convective share too, when the file enters one (AMB-279). */
+const convectionIn = ({ convectionCategory, convectiveShare }: { readonly convectionCategory: Kind['convectionCategory'], readonly convectiveShare?: number }) =>
+  ({ convectionCategory, ...(convectiveShare === undefined ? {} : { convectiveShare }) })
+
 /** The heaters by sort (AMB-272): one or two sorts. Undefined when a heater is not read, or when there are more sorts. */
 export function heatersBeside({ records }: Reading, emitters: readonly XmlNode[]): readonly HeatersBeside[] | undefined {
   const sorts = new Map<string, { readonly heater: Kind, readonly emitters: XmlNode[], part: number }>()
   for (const emitter of emitters) {
     const read = kindOf(records, emitter)
     if (read?.presenceDetection !== 'NONE') return undefined
-    const { servedAreaRatio, convectionCategory, spatialClass, ceilingBand, temporalControl } = read, heater = { convectionCategory, spatialClass, ceilingBand, temporalControl }, key = JSON.stringify(heater), sort = sorts.get(key) ?? { heater, emitters: [], part: 0 }
+    const { servedAreaRatio, spatialClass, ceilingBand, temporalControl } = read, heater = { ...convectionIn(read), spatialClass, ceilingBand, temporalControl }, key = JSON.stringify(heater), sort = sorts.get(key) ?? { heater, emitters: [], part: 0 }
     sort.emitters.push(emitter)
     sort.part += servedAreaRatio
     sorts.set(key, sort)

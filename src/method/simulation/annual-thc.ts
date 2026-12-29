@@ -1015,7 +1015,7 @@ const waterHeaterEcho = (heater: ThermodynamicWaterHeaterSystem | OtherWaterHeat
   controllerConvention: tankControllerConvention(heater.tank.productionType),
   idleConvention: 'REQ-081:PROGRAMMED_HOURS_BOOK_WAUX0_TO_ECS' as const,
   storageStandingLoss: resolveIndirectHpStandingLoss(heater.tank, CET_STORAGE_LABEL) });
-const tankEcho = ({ reportEventCount }: IndirectHpStorageCheckpoint) => ({ reportEventCount, reportAlert: reportEventCount > 24 });
+const tankEcho = ({ reportEventCount, setpointAlert }: IndirectHpStorageCheckpoint) => ({ reportEventCount, reportAlert: reportEventCount > 24, ...(setpointAlert ? { setpointAlert } : {}) });
 /** REQ-089: the executed cooled group's echo, the same on either Th-C engine. */
 function executedCooledGroup(cooling: import('./residential-thc-hour.js').ThCCooledGroupDeclaration,
   generator: import('../core/generation/air-to-air-cooling.js').AirToAirCoolingGenerator | import('../core/generation/air-to-air-cooling.js').AirToAirReversibleGenerator) {
