@@ -57,10 +57,32 @@ jobs:
         if: steps.find.outputs.found == 'true'
         run: echo "found=true" >> "$GITHUB_OUTPUT"
 
+  # Whether a pull request changes nothing but documents. Then the calculation and the page are those of main, which were checked.
+  # A list that cannot be read, or is as long as GitHub shows at most (3000), counts as a change of everything.
+  scope:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: read
+    outputs:
+      words: ${{ steps.files.outputs.words }}
+    steps:
+      - id: files
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$NUMBER/files" --jq '.[] | .filename, (.previous_filename // empty)' > files
+          if [ -s files ] && [ "$(wc -l < files)" -lt 3000 ] && ! grep -qvE '\.md$' files; then
+            echo "words=true" >> "$GITHUB_OUTPUT"
+          fi
+
   check:
-    needs: checked
+    needs: [checked, scope]
     if: ${{ !cancelled() && needs.checked.outputs.found != 'true' }}
     uses: ./.github/workflows/checks.yml
+    with:
+      words: ${{ needs.scope.outputs.words == 'true' }}
 
   build:
     needs: checked
@@ -101,8 +123,8 @@ jobs:
           path: _site
 
   page:
-    needs: build
-    if: ${{ !cancelled() && needs.build.result == 'success' }}
+    needs: [build, scope]
+    if: ${{ !cancelled() && needs.build.result == 'success' && needs.scope.outputs.words != 'true' }}
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -120,8 +142,8 @@ jobs:
           TEST_PART: ${{ matrix.part }}
 
   engines:
-    needs: build
-    if: ${{ !cancelled() && needs.build.result == 'success' }}
+    needs: [build, scope]
+    if: ${{ !cancelled() && needs.build.result == 'success' && needs.scope.outputs.words != 'true' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
