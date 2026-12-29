@@ -120,10 +120,10 @@ Many of these studies helped to find the rules, so the counts for DH show how we
 
 We compared 69 buildings of 23 studies with their files on 29 December 2026, all that the library can calculate from the file and that are not kept aside. Several editions of one building count more than once. Where a file has no date of the permit we assume one of 2025: the calculation is the same from January 2022 to April 2026. One study is left out, `rset-e`, because the Cep in its file counts no hot water ([AMB-338](choices-equipment.md)).
 
-| 69 buildings of 23 studies | Within 1 % | Within 2 % | Within 3 % | Furthest |
-| --- | ---: | ---: | ---: | ---: |
-| Published | 22 | 37 | 48 | 20 % |
-| With the rules for DH and Cep | 62 | 66 | 67 | 5 % |
+| 69 buildings of 23 studies | Within 1 % | Within 2 % | Within 3 % | Within 5 % | Furthest |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Published | 22 | 37 | 48 | 61 | 20 % |
+| With the rules for DH and Cep | 62 | 66 | 67 | 68 | 5 % |
 
 **The furthest are the two buildings of one study**, about 5 % too high. Heat pumps and a gas boiler make their hot water, each with a tank of its own. The energy for hot water is what differs, and we do not know why.
 
