@@ -4,7 +4,7 @@
 // heaters of several kinds beside radiators each count for their part of the floor (AMB-277).
 import { alike } from './rsee-row.js'
 import { emissionOf, generationOf, generationsOf, pipesOf, positive, type Reading } from './rsee-equipment.js'
-import { convection, powerOf } from './rsee-heaters.js'
+import { convectionOf, powerOf } from './rsee-heaters.js'
 import type { Records } from './rsee-records.js'
 import type { XmlNode } from './rsee-xml.js'
 
@@ -35,16 +35,15 @@ export function asOneCircuit(records: Records, circuits: readonly XmlNode[]): Xm
 }
 
 type Read = NonNullable<ReturnType<typeof emissionOf>>
-export type ElectricKind = Read['emission'] & { readonly convectionCategory: typeof convection[keyof typeof convection] }
+export type ElectricKind = Read['emission'] & NonNullable<ReturnType<typeof convectionOf>>['convection']
 
 /** The electric heaters by kind, each with its part of the floor as written, the kind with the most floor first. Undefined when one is not carried. */
 export function electricKindsOf(records: Records, emitters: readonly XmlNode[]) {
   const kinds = new Map<string, { readonly kind: ElectricKind, readonly part: number }>()
   for (const emitter of emitters) {
-    const typology = records.number(emitter, 'Typologie_Emetteur_Chaud') as keyof typeof convection, convectionCategory = convection[typology]
-    const read = convectionCategory && records.off(emitter, 'detection_presence') ? emissionOf(records, emitter, undefined, 1, typology) : undefined
-    if (!read) return undefined
-    const kind = { convectionCategory, ...read.emission }, key = JSON.stringify(kind)
+    const gives = convectionOf(records, emitter), read = gives && records.off(emitter, 'detection_presence') ? emissionOf(records, emitter, undefined, 1, gives.typology) : undefined
+    if (!gives || !read) return undefined
+    const kind = { ...gives.convection, ...read.emission }, key = JSON.stringify(kind)
     kinds.set(key, { kind, part: read.share! + (kinds.get(key)?.part ?? 0) })
   }
   return [...kinds.values()].sort((a, b) => b.part - a.part)

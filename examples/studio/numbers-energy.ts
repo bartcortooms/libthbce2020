@@ -7,6 +7,7 @@ import { state } from './store.ts'
 import { cepAccount, ceilingOf, isShort, spanOf } from './accounts.ts'
 import { figuresOf } from './figures.ts'
 import { waterHeatersOf } from './curves.ts'
+import { machinesIn } from './building-energy.ts'
 import { annual, useNames } from './energy.ts'
 import { temperature, css, inkOn } from './color.ts'
 import { daysDrawn, during, theseDays } from './time.ts'
@@ -748,12 +749,21 @@ const pump = (hp: AirWaterHeatingHour) =>
     ].map(cells => row(cells)),
     { cls: 'narrow' }
   )
-export function hourOfEnergy(
-  run: EnergyRun,
-  before: EnergyRun | undefined,
-  hour: number,
-  record: HourRecord | undefined
-) {
+/** Of a building only what it buys can be added up. Its tanks and its heating are those of each part. */
+const hourOfBuilding = (run: EnergyRun, before: EnergyRun | undefined, hour: number) =>
+  page(L('Ce que l’heure achète et ajoute au Cep.', 'What the hour buys and adds to Cep.'), 'one', [
+    boughtInHour(run, before, hour)
+  ])
+const boughtInHour = (run: EnergyRun, before: EnergyRun | undefined, hour: number) =>
+  purchases(
+    run,
+    before,
+    { from: hour, to: hour + 1 },
+    { caption: L('De l’achat au Cep', 'From the purchase to Cep'), total: L('Cette heure', 'This hour') }
+  )
+export const hourOfEnergy: typeof hourOfHome = (run, before, hour, record) =>
+  machinesIn(run) ? hourOfBuilding(run, before, hour) : hourOfHome(run, before, hour, record)
+function hourOfHome(run: EnergyRun, before: EnergyRun | undefined, hour: number, record: HourRecord | undefined) {
   const it = record?.energy,
     store = it?.storage,
     stored = Boolean(run.curves.energy.tank),
@@ -766,15 +776,7 @@ export function hourOfEnergy(
       'What the hour buys and adds to Cep, then where the heating stands.'
     ),
     'even',
-    [
-      purchases(
-        run,
-        before,
-        { from: hour, to: hour + 1 },
-        { caption: L('De l’achat au Cep', 'From the purchase to Cep'), total: L('Cette heure', 'This hour') }
-      ),
-      it ? equipment(it) : h('div.stack', loading())
-    ],
+    [boughtInHour(run, before, hour), it ? equipment(it) : h('div.stack', loading())],
     [
       stored
         ? fold(

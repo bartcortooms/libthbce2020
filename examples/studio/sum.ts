@@ -1,6 +1,6 @@
 // Under each picture, the figure as a sum: the parts of a year against the ceiling, or what the hours on screen add.
 import { el, h } from './dom.ts'
-import { L, monthNames, n, rich } from './i18n.ts'
+import { fixed, L, monthNames, n, rich } from './i18n.ts'
 import { state } from './store.ts'
 import { bbioAccount, cepAccount } from './accounts.ts'
 import { byMonth, reading } from './band.ts'
@@ -43,34 +43,36 @@ export function partsOf(run: ShownRun, fig: Figure): SumPart[] {
         ]
       : []
   }
-  const carriers = Object.entries(report.cep.detail.byCarrier) as [string, CarrierDetail][],
-    active = (report.dh?.detail?.executedEquipment as { cooling?: string } | undefined)?.cooling !== 'NONE'
+  const { byCarrier, coolingForfait } = report.cep.detail,
+    carriers = Object.entries(byCarrier) as [string, CarrierDetail][],
+    // The method adds the allowance to the electricity for cooling. In a building one part can have it beside the air
+    // conditioners of another.
+    allowance = (coolingForfait?.finalKwhPerM2 ?? 0) * (byCarrier.electricity?.factor ?? 0)
   const factor = { grid: 0, gas: 0, wood: 0, network: 0 }
   for (const [name, item] of carriers) factor[sourceOf(name)] = item.factor
   return uses
-    .map((use): SumPart => {
-      const points = carriers.reduce((acc, [, item]) => acc + byUse(item.byPost, use), 0),
-        allowance = use === 'cooling' && !active
-      return [
-        points,
-        allowance ? 'excess-pale' : (('use-' + use) as `use-${Use}`),
-        allowance
-          ? L('forfait d’été', 'summer allowance')
-          : use === 'fans'
+    .flatMap((use): SumPart[] => {
+      const all = carriers.reduce((acc, [, item]) => acc + byUse(item.byPost, use), 0),
+        points = use === 'cooling' ? all - allowance : all,
+        bought: SumPart = [
+          points,
+          ('use-' + use) as `use-${Use}`,
+          use === 'fans'
             ? hasLift(run.house)
               ? L('ventilation et ascenseur', 'fans and lift')
               : L('ventilation', 'fans')
             : useNames()[use].toLowerCase(),
-        n(points, 1),
-        allowance
-          ? undefined
-          : i =>
-              (['grid', 'gas', 'wood', 'network'] as const).reduce(
-                (acc, carrier) =>
-                  acc + factor[carrier] * (energy[(carrier + '.' + use) as `${Carrier}.${Use}`]?.[i] ?? 0),
-                0
-              )
-      ]
+          n(points, 1),
+          i =>
+            (['grid', 'gas', 'wood', 'network'] as const).reduce(
+              (acc, carrier) =>
+                acc + factor[carrier] * (energy[(carrier + '.' + use) as `${Carrier}.${Use}`]?.[i] ?? 0),
+              0
+            )
+        ]
+      return use === 'cooling'
+        ? [bought, [allowance, 'excess-pale', L('forfait d’été', 'summer allowance'), n(allowance, 1), undefined]]
+        : [bought]
     })
     .filter(([points]) => points > 0.05)
 }
@@ -102,6 +104,8 @@ function sentence(run: ShownRun, fig: Figure) {
         `${n(f.sources[words[name][1]] / 1000, 0)} kWh ${L('d’' + words[name][0], 'of ' + words[name][0]).replace(/^d’(?=[gbc])/, 'de ')} × ${n(item.factor, 1)}`
     )
   const allowance = (detail.coolingForfait?.finalKwhPerM2 ?? 0) * detail.byCarrier.electricity.factor
+  // Of a building in parts, one DH above the threshold is enough.
+  const [whose, which] = run.parts ? ['un', 'a '] : ['le', '']
   return (
     L(
       `Cep, en kWh d’énergie primaire par m² : ${terms.length > 1 ? '(' + terms.join(' + ') + ')' : terms[0]} ÷ ${n(detail.referenceSurface.value, 0)} m²`,
@@ -109,8 +113,8 @@ function sentence(run: ShownRun, fig: Figure) {
     ) +
     (allowance > 0.05
       ? L(
-          `, plus un [[forfait|forfait]] de ${n(allowance, 1)} car le DH dépasse ${n((detail.coolingForfait as { lowerThreshold: number }).lowerThreshold, 0)}`,
-          `, plus an [[forfait|allowance]] of ${n(allowance, 1)} because DH exceeds ${n((detail.coolingForfait as { lowerThreshold: number }).lowerThreshold, 0)}`
+          `, plus un [[forfait|forfait]] de ${n(allowance, 1)} car ${whose} DH dépasse ${n((detail.coolingForfait as { lowerThreshold: number }).lowerThreshold, 0)}`,
+          `, plus an [[forfait|allowance]] of ${n(allowance, 1)} because ${which}DH exceeds ${n((detail.coolingForfait as { lowerThreshold: number }).lowerThreshold, 0)}`
         )
       : '')
   )
@@ -177,7 +181,7 @@ export function total(run: ShownRun, before: ShownRun | undefined) {
           (whole ? whole + ', ' : '') +
           names()[fig].short +
           ' ' +
-          n(value, d) +
+          fixed(value, d) +
           ' = ' +
           parts.map(([size, , name]) => name + ' ' + n(size, d)).join(' + ') +
           known
@@ -213,9 +217,9 @@ export function total(run: ShownRun, before: ShownRun | undefined) {
           )
         })
       ),
-      h('strong#sum-total', { style: { left: at(near) } }, '= ' + n(value, d)),
+      h('strong#sum-total', { style: { left: at(near) } }, '= ' + fixed(value, d)),
       was !== undefined
-        ? h('span.was', { style: { left: at(was) } }, h('em', L('avant ', 'before ') + n(was, d)))
+        ? h('span.was', { style: { left: at(was) } }, h('em', L('avant ', 'before ') + fixed(was, d)))
         : null
     ),
     // A part too thin for its name is named under the bar, in the row where the mark of the house before stands.
@@ -271,8 +275,8 @@ export function adds(run: ShownRun) {
     'p.adds',
     rich(
       L(
-        `${who} ${verb} ${more} aux ${n(value, digits[fig])} du ${names()[fig].short} de l’année.`,
-        `${who} ${verb} ${more} to the year’s ${names()[fig].short} of ${n(value, digits[fig])}.`
+        `${who} ${verb} ${more} aux ${fixed(value, digits[fig])} du ${names()[fig].short} de l’année.`,
+        `${who} ${verb} ${more} to the year’s ${names()[fig].short} of ${fixed(value, digits[fig])}.`
       )
     ),
     ' ',

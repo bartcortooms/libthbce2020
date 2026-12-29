@@ -6,7 +6,7 @@ import { loadFast } from '../fast/index.js'
 import { numbersOfDh, preparedDh, rulesOfDh, supportedDh } from '../fast/bridge/index.js'
 import { compareDh, randomFull, summerAt } from '../fast/bridge/test/compare-dh.js'
 import {
-  compile, compileDeclaration, compileShape, exampleFloorPv, exampleHouse, officialDifferences, simulate, siteOf, teachingClimate, withComfortProfile
+  compile, compileDeclaration, compileShape, declaration, exampleFloorPv, exampleHouse, officialDifferences, simulate, siteOf, teachingClimate, withComfortProfile
 } from '../dist/index.js'
 
 const systems = ['electric', 'air-air', 'air-water', 'gas'], both = ['published', 'closest']
@@ -79,6 +79,14 @@ describe('the entry libthbce2020/fast', () => {
     const found = (await loadFast()).dh(study)
     expect(Object.keys(found)).toEqual(['dh'])
     expect(found.dh).toBeCloseTo(report.dh.value, 5)
+  })
+  it('says that the tank of a heat pump stays cold', async () => {
+    const full = globalThis.structuredClone(declaration(example('air-air')))
+    full.installation.components.find(({ kind }) => kind === 'THERMODYNAMIC_WATER_HEATER').system.generator.ecs.performance.absorbedPowerPivotW = 60
+    const study = compileDeclaration(full, teachingClimate(siteOf(full))), fast = await loadFast()
+    expect(fast.dh(study)).toMatchObject({ coldTank: true })
+    expect(fast.cep(study)).toMatchObject({ coldTank: true })
+    await agree(study)
   })
   it('refuses the combined house, with a code and words', async () => {
     const combined = JSON.parse(readFileSync(new URL('../examples/combined-house.json', import.meta.url), 'utf8'))

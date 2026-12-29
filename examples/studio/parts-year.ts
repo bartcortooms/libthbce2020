@@ -1,14 +1,25 @@
 // The year of a building in parts: Bbio of the building, DH of each part, and Cep of the building where all parts
 // have the equipment for it. It is calculated in the worker.
 import { simulate, simulateGroups, simulateZones } from '../../dist/index.js'
+import { haveOnePlant } from '../../dist/common-plant.js'
+import { amountsOf, energyOf, homesIn } from './building-energy.ts'
 import { curvesOf } from './curves.ts'
 import { computed } from './figures.ts'
 import { divisionOf, highest, prepareParts } from './parts.ts'
-import { amountsOf, yearOnPlant } from './plant-year.ts'
-import type { Climate, ComfortHour, HourlyResults, Progress, Report, Study } from '../../dist/index.js'
+import { yearOnPlant } from './plant-year.ts'
+import type {
+  Climate,
+  ComfortHour,
+  HourlyResults,
+  Progress,
+  Report,
+  Study,
+  StudyDeclaration
+} from '../../dist/index.js'
 import type { InParts } from './parts.ts'
-import type { Amounts } from './plant-year.ts'
-import type { AnnualReport, Figure, PartYear } from './types.ts'
+import type { Amounts } from './building-energy.ts'
+import type { OnePlant } from './plant-year.ts'
+import type { AnnualReport, Curves, Figure, PartYear } from './types.ts'
 
 interface Asked {
   figs: readonly Figure[]
@@ -26,6 +37,8 @@ interface PartsYear {
   /** The summer of each part, hour by hour. */
   summers: (readonly ComfortHour[] | undefined)[]
   parts: (PartYear | undefined)[]
+  /** The energy of the building, hour by hour, where its Cep was asked for with its hours. */
+  energy: Pick<Curves, 'energy' | 'others'>
 }
 type Years = (Report | undefined)[]
 
@@ -35,7 +48,7 @@ async function together(
   parts: readonly Study[],
   cepToo: boolean,
   { days, progress }: Asked
-): Promise<{ years: Years; amounts: Amounts | undefined }> {
+): Promise<{ years: Years; amounts: Amounts | undefined; energy: PartsYear['energy'] }> {
   const done = { bbio: 0, dh: 0, thc: 0 },
     asked = {
       indicators: cepToo ? (['dh', 'finalEnergy', 'cep', 'cepNr'] as const) : (['dh'] as const),
@@ -60,10 +73,14 @@ async function together(
       })
       return { ...whole, reports: zones }
     },
-    { reports, ...whole } = await (divisionOf(house) === 'groups' ? ofGroups() : ofZones())
+    { reports, ...whole } = await (divisionOf(house) === 'groups' ? ofGroups() : ofZones()),
+    declared = house.parts as readonly StudyDeclaration[],
+    // Of houses described together each year is that of a mean one.
+    members = reports.map((report, i) => ({ report, homes: house.together?.houses?.[i] ?? homesIn(declared[i]) }))
   return {
     years: [...reports],
-    amounts: cepToo ? amountsOf({ ...whole, zones: reports }) : undefined
+    amounts: cepToo ? amountsOf(whole, members, haveOnePlant(declared)) : undefined,
+    energy: cepToo && days ? { energy: energyOf(members) } : {}
   }
 }
 async function summersOf(parts: readonly (Study | undefined)[], { days, progress }: Asked): Promise<Years> {
@@ -94,6 +111,23 @@ function partYear(year: Report | undefined): PartYear | undefined {
   return { report, curves: { ...(summer ? { summer } : {}), ...(floor ? { floor } : {}) } }
 }
 
+/** Puts the Cep of a building in its report where its plant serves other buildings too, and gives the curves of its picture. */
+async function addPlant(
+  plant: OnePlant,
+  climate: Climate,
+  report: AnnualReport,
+  parts: PartsYear['parts'],
+  { days, assume = (study: Study) => study, progress, early }: Asked
+): Promise<PartsYear['energy']> {
+  const year = await yearOnPlant(plant, climate, {
+    assume,
+    progress,
+    // The figure does not wait for the hours of its picture.
+    figures: days && (amounts => early?.({ ...report, ...amounts }, parts))
+  })
+  Object.assign(report, year?.amounts)
+  return year?.curves ?? {}
+}
 export async function yearOfParts(house: InParts, climate: Climate, asked: Asked): Promise<PartsYear> {
   const { figs, days, assume = (study: Study) => study, progress, early } = asked,
     cepToo = figs.includes('cep') && house.parts.every(part => part?.cep),
@@ -107,11 +141,13 @@ export async function yearOfParts(house: InParts, climate: Climate, asked: Asked
     }),
     report = first as AnnualReport
   early?.(report)
-  let years: Years | undefined
+  let years: Years | undefined,
+    energy: PartsYear['energy'] = {}
   if (figs.some(fig => fig !== 'bbio') && installed.length === parts.length)
     try {
-      const { years: all, amounts } = await together(house, installed, cepToo, asked)
-      years = all
+      const all = await together(house, installed, cepToo, asked),
+        { amounts } = all
+      ;({ years, energy } = all)
       Object.assign(report, amounts)
     } catch (error) {
       // Parts that each have a year can still be refused together. There is no Cep then, and the DH of zones stays.
@@ -125,7 +161,7 @@ export async function yearOfParts(house: InParts, climate: Climate, asked: Asked
   if (house.onePlant && figs.includes('cep')) {
     // The other buildings take as long again, so what is there does not wait for them.
     early?.(report, read)
-    Object.assign(report, await yearOnPlant(house.onePlant, climate, { assume, progress }))
+    energy = await addPlant(house.onePlant, climate, report, read, asked)
   }
-  return { report, hours, summers: (years ?? []).map(year => year?.hours?.comfort), parts: read }
+  return { report, hours, summers: (years ?? []).map(year => year?.hours?.comfort), parts: read, energy }
 }

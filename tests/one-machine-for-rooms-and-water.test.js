@@ -26,8 +26,8 @@ const hourOf = (seasonType, hotWaterTime, { heat = 0, cold = 0 }, machine = room
 const water = { kind: 'EXTERIOR_AIR_THERMODYNAMIC_WATER_HEATER', generatorId: 'tank-machine', generationId: 'tank-generation', groupId: 'group', service: 'ECS', upstreamSource: 'EXTERIOR_AIR', ducting: 'NON_DUCTED', identicalMachines: 1,
   idleRatio: { status: 'THAT_OF_THE_ROOM_MACHINE', generatorId: 'rooms' }, compressorControl: 'ON_OFF', seasonalOperation: 'ALL_YEAR',
   ecs: { kind: 'AIR_OUTDOOR_WATER_ECS', service: 'ECS', limits: none, performance: { kind: 'MEASURED_PIVOT', status: 'CERTIFIED', copPivot: 3, absorbedPowerPivotW: 600 } } }
-const waterHour = (requestedEnergy, roomMachine) => calculateThermodynamicWaterHeaterHour(prepareThermodynamicWaterHeaterGenerator(water), { generatorId: 'tank-machine', generationId: 'tank-generation', groupId: 'group', service: 'ECS',
-  storageAssemblyId: 'tank', endHour: 1, outdoorAirC: 7, exchangerViewC: 45, requestedEnergy, called: true, condenserTransferCoefficient: 1e12, ...(roomMachine ? { roomMachine } : {}) })
+const waterHour = (requestedEnergy, roomMachine, called = true) => calculateThermodynamicWaterHeaterHour(prepareThermodynamicWaterHeaterGenerator(water), { generatorId: 'tank-machine', generationId: 'tank-generation', groupId: 'group', service: 'ECS',
+  storageAssemblyId: 'tank', endHour: 1, outdoorAirC: 7, exchangerViewC: 45, requestedEnergy, called, condenserTransferCoefficient: 1e12, ...(roomMachine ? { roomMachine } : {}) })
 
 describe('hot water first', () => {
   it('at full load for a part of the hour (Eqs. 1319 to 1322)', () => {
@@ -36,6 +36,8 @@ describe('hot water first', () => {
     expect(winter.loadingRatio).toBeCloseTo(0.3, 9)
     expect([winter.consumedEnergy, winter.cyclingEnergy, spring.consumedEnergy]).toEqual([expect.closeTo(180, 6), 0, expect.closeTo(194, 6)])
     expect([waterHour(0, { idlePowerW: 20, waterAlone: false }).consumedEnergy, waterHour(0, { idlePowerW: 20, waterAlone: true }).consumedEnergy]).toEqual([0, 20])
+    // Page 819 goes by the season. The clock of the tank does not matter (AMB-291).
+    expect([true, false].map(waterAlone => waterHour(0, { idlePowerW: 20, waterAlone }, false).consumedEnergy)).toEqual([20, 0])
     const full = waterHour(5000, { idlePowerW: 20, waterAlone: true })
     expect([full.suppliedEnergy, full.remainingEnergy, full.consumedEnergy]).toEqual([expect.closeTo(1800, 5), expect.closeTo(3200, 5), expect.closeTo(600, 5)])
   })

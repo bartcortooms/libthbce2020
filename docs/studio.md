@@ -71,7 +71,7 @@ In real studies the official calculation seems to depart from the published text
 - On a phone the choice stands under the picture, which keeps the first screen.
 - **Ce qui change · What changes** gives the figure on screen by both, and names the rules that apply to this building, each with what the text says. The other figure is calculated when that part is opened. It does not say how much each rule does.
 - Both are our own calculations, and the page says so there. The accounts say it too where values follow a rule that is not in the text.
-- The browser remembers the choice. A saved file or a link does not hold it, so another reader can see other figures for the same house. A file or link from before this choice existed shows the figures it had with **By the text**.
+- The browser remembers the choice. A saved file or a link does not hold it, so another reader can see other figures for the same house. A file or link from before this choice existed is best compared with **By the text**: the page calculated that way then. Its figures can still differ, because a file holds the settings and not the results, and a [later version](../CHANGELOG.md) can calculate them better.
 
 `rules.ts` holds the choice, `rules-switch.ts` draws it and `other-assumption.ts` has the words for each rule.
 
@@ -492,7 +492,7 @@ The parts come from the example houses of the library, so every value of a produ
 
 Solar panels go with all of them. One stove or one split heats 100 m² at most in the method, so a one-storey house of 120 m² is heated by neither. With electric heaters in the other rooms the split can be calculated there too. A split that only cools has no such limit. These are the limits of what the library calculates, not of what can be built. A choice outside them stays in the list, grey, with its reason. When a heating cannot keep the present hot water, its line says which one follows before it is chosen. The tests compile every combination in every house and compare the answer with these rules.
 
-**Files and links of earlier versions** named one of sixteen packages. They open with the settings that make the same declaration and give the same figures. Five of those packages used a heat pump with the default values of the method, or water that follows the outdoor temperature. These products are no longer offered. A house that has one keeps it, and it stands in the list as the choice in use.
+**Files and links of earlier versions** named one of sixteen packages. They open with the settings that make the same declaration, so the change to separate settings did not move their figures. Five of those packages used a heat pump with the default values of the method, or water that follows the outdoor temperature. These products are no longer offered. A house that has one keeps it, and it stands in the list as the choice in use.
 
 On two storeys four kinds of heating are declared again, which the page says before the choice:
 
@@ -571,7 +571,7 @@ A link or a file that holds a changed example is a house of its own. The same fi
 **Enregistrer · Save** keeps the house on screen or sends it:
 
 - **A link**, for the built-in houses and a described one, with the bundled weather. A link made from a copy on disk opens the online version.
-- **A file**, for every house. Link and file hold the settings, the starting house, its variants, the picture and the language, never results. The year is recalculated when opened. Weather files are not in it: the page asks for them again.
+- **A file**, for every house. Link and file hold the settings, the starting house, its variants, the picture and the language, never results. The year is recalculated when opened, with the version of the page at that time. So the figures of a saved house can change. In 0.14.0 they do for houses with two storeys whose windows span more than 4 m, mostly in DH ([AMB-238](choices-envelope.md)). The page does not say so by itself. A declaration in JSON keeps the opening height that it gives. Weather files are not in it: the page asks for them again.
 - **Data and technical formats**: the results of the year with the comparison, unrounded, the declaration as text to read, edit, copy or save, and the envelope in the [format of RE2020 tools](rsee.md#write-a-house-as-an-rsee), without equipment or results. A house with windows beside an inside corner cannot be written in that format, and the page says so.
 
 The record of one hour is saved where it is read, in the calculation of that hour.

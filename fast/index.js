@@ -30,10 +30,13 @@ export async function loadFast(source = file()) {
       const { bbio, heatingNeeds, coolingNeeds, lightingNeeds } = engine.bbio(study)
       return { bbio, heatingNeeds, coolingNeeds, lightingNeeds }
     }),
-    dh: study => orRefusal(() => ({ dh: engine.dh(study).dh })),
+    dh: study => orRefusal(() => {
+      const { dh, coldTank } = engine.dh(study)
+      return { dh, ...(coldTank ? { coldTank } : {}) }
+    }),
     cep: study => orRefusal(() => {
-      const { cep, cepNr, dh, bought, panels } = engine.cep(study)
-      return { cep, cepNr, dh, bought, ...(panels ? { panels } : {}) }
+      const { cep, cepNr, dh, bought, panels, coldTank } = engine.cep(study)
+      return { cep, cepNr, dh, bought, ...(panels ? { panels } : {}), ...(coldTank ? { coldTank } : {}) }
     })
   }
 }

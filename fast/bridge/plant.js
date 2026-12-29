@@ -85,6 +85,7 @@ function heatPumpTank(system, context) {
   refuse(system.others?.length > 0 || (system.tanksPerHome ?? 1) !== 1 || system.partOfTanks !== undefined, 'EQUIPMENT', 'several water heaters')
   refuse(generator.upstreamSource !== 'EXTERIOR_AIR' || generator.ducting !== 'NON_DUCTED', 'EQUIPMENT', 'a heat pump water heater that does not stand on the outdoor air')
   refuse(generator.compressorControl !== 'ON_OFF', 'EQUIPMENT', 'a heat pump water heater with a variable compressor')
+  refuse(generator.idleRatio.status === 'THAT_OF_THE_ROOM_MACHINE', 'EQUIPMENT', 'one machine for the air of the rooms and the hot water')
   const { matrix, idlePowerPerMachine } = lib.prepareThermodynamicWaterHeaterGenerator(generator)
   const { standingLoss } = lib.prepareThermodynamicWaterHeaterStorage(tank)
   const { transferCoefficient } = lib.resolveThermodynamicWaterHeaterCondenser(system)

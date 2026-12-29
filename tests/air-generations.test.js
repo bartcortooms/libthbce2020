@@ -244,6 +244,12 @@ describe('what a study file says of units and heaters', () => {
     expect(finalEnergy.status).toBe('computed')
   }, 60000)
 
+  it('keeps the convective share that the file enters for a heater (AMB-279)', () => {
+    const { declaration, blockers } = importRseeEnergy(file.replaceAll('<Typologie_Emetteur_Chaud>2<', '<Pem_conv_ch>0.7</Pem_conv_ch><Typologie_Emetteur_Chaud>6<'))
+    expect(codes(blockers)).toEqual([])
+    expect(component(declaration, 'air-units').emitter.heaters.bathrooms).toMatchObject({ convectionCategory: 'WALL_RADIANT', convectiveShare: 0.7 })
+  })
+
   it('refuses two sorts on one generation', () => expect(codes(importRseeEnergy(replaced(file, '<Id_Dist_1re>51<', '<Id_Dist_1re>50<')).blockers)).toEqual(['HEATING_SYSTEM']))
 
   it('takes the default for the variation in time of the cooling (Tableau 87)', () => {

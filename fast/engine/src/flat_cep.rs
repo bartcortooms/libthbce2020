@@ -7,7 +7,7 @@ use crate::emitters::Programmer;
 use crate::envelope::*;
 use crate::flat::*;
 use crate::flat_plant::*;
-use crate::plant::{Equipment, HeatSource, HousePlant};
+use crate::plant::{Equipment, HeatSource, HousePlant, WaterSource};
 use crate::room::*;
 use crate::rules::*;
 use crate::schedule::{Schedule, Timetables};
@@ -64,6 +64,8 @@ pub struct CepAnswer {
     pub gas: [f64; 2],
     /// Electricity of the panels, and the part that the home uses in the same hour.
     pub panels: [f64; 2],
+    /// The tank of a heat pump stayed below 55 °C for more than a week (AMB-290).
+    pub cold_tank: bool,
 }
 
 impl Place {
@@ -112,9 +114,10 @@ impl Place {
         if let Some(c) = &mut e.cooling {
             c.theta_iifr_plus = t.theta_iifr[0];
         }
+        // After more than a week below its setpoint the method gives a message. The library stops there, but for the tank of a heat pump (AMB-290).
+        let goes_on = matches!(e.water, WaterSource::Pump { .. } | WaterSource::HeatingPump { .. });
         let mut plant = HousePlant::new(rules, Calc::ThC, hours, schedule, climate, &mut e);
         let mut answer = CepAnswer::default();
-        // A tank that stays below its setpoint for more than a week is too small for the house: the library stops there.
         let (mut cold, mut too_small, mut dry) = (0, false, false);
         run(&rooms, &mut plant, |t| {
             cold = if t.tank[3] < 55.0 { cold + 1 } else { 0 };
@@ -145,9 +148,10 @@ impl Place {
         if dry {
             return Err("moisture: the air of the rooms holds less than none".into());
         }
-        if too_small {
+        if too_small && !goes_on {
             return Err("hot water: the tank stays below 55 °C for more than 168 hours".into());
         }
+        answer.cold_tank = too_small;
         Ok(answer)
     }
 }
@@ -165,7 +169,7 @@ impl Desk {
                 hours.extend_from_slice(h);
             }
         })?;
-        let mut v = [&a.used[..], &a.bought, &a.gas, &a.panels].concat();
+        let mut v = [&a.used[..], &a.bought, &a.gas, &a.panels, &[a.cold_tank as u8 as f64]].concat();
         v.append(&mut hours);
         Ok(v)
     }

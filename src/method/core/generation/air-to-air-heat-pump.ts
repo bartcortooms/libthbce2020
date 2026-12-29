@@ -69,6 +69,8 @@ export const AIR_AIR_HEATING_MATRIX: HeatingMatrixSpec = Object.freeze({
  * Declare this integer category separately from the duration.
  */
 export const AIR_AIR_EMITTER_TYPOLOGY = 4;
+/** AMB-278: a heating-only machine may also be entered with 3 « ventilo convecteurs », 6 minutes. Its indoor unit is a fan with a coil. */
+const HEATING_ONLY_TYPOLOGIES: readonly unknown[] = [AIR_AIR_EMITTER_TYPOLOGY, 3];
 
 /** §8.23.3.7.3 heating limits: Theta_min_am on outdoor air, Theta_max_av on printed θaval (AMB-059). */
 export type AirToAirHeatingLimits =
@@ -101,7 +103,7 @@ interface AirToAirHeatPumpBase {
   /** Rdim: identical machines; a multi-split is one machine with its indoor units. */
   readonly identicalMachines: number;
   readonly idleRatio: IdleRatioInput;
-  /** Fonc_compr with Typo_emetteur_ch, which must be 4 (air systems). */
+  /** Fonc_compr with Typo_emetteur_ch: 4 (air systems), or 3 (fan coils, AMB-278). */
   readonly compressor: CompressorControl;
   readonly limits: AirToAirHeatingLimits;
 }
@@ -267,9 +269,9 @@ function structuralIssues(value: unknown): readonly Refusal[] {
     return [refuse('.compressor.kind', compressor.kind === undefined ? 'MISSING_INPUT' : 'INVALID_DECLARATION',
       'Declare Fonc_compr explicitly (ON_OFF = 2 or VARIABLE = 1); it has no conventional value.')];
   }
-  if (isRecord(compressor) && compressor.emitterTypology !== AIR_AIR_EMITTER_TYPOLOGY) {
+  if (isRecord(compressor) && !HEATING_ONLY_TYPOLOGIES.includes(compressor.emitterTypology)) {
     return [refuse('.compressor.emitterTypology', compressor.emitterTypology === undefined ? 'MISSING_INPUT' : 'INVALID_DECLARATION',
-      'Typo_emetteur_ch must be 4 « systèmes à air » for the declared air emitter (Table 216 Dfou0 = 2 min).')];
+      'Typo_emetteur_ch must be 4 « systèmes à air » for the declared air emitter (Table 216 Dfou0 = 2 min), or 3 « ventilo convecteurs » (6 min) when the product is entered so.')];
   }
   if (product.identicalMachines !== undefined &&
       (!Number.isSafeInteger(product.identicalMachines) || (product.identicalMachines as number) < 1)) {
@@ -346,7 +348,7 @@ export function prepareAirToAirHeatPump(product: AirToAirHeatPumpGenerator): Pre
  * 1. Eq1405 θamont = θext; Eqs1012/898 θaval = θi,moy of the single served group.
  * 2. Bilinear Figure 118 COP/Pabs, §8.23.3.7.3 limits at (θamont, θaval).
  * 3. Eq1295 Q/Rdim; Eqs1298–1304 (ON_OFF) or 1305–1318 (VARIABLE) with Deq = 0,5 min
- *    and Dfou0 = 2 min (Typo_emetteur_ch = 4).
+ *    and Dfou0 = 2 min (Typo_emetteur_ch = 4), or 6 min for 3.
  * 4. Eq1324 Waux0 at zero load or outside limits, booked only while §8.17 Aut_ch authorises
  *    the heating-only generator (A 30021 « qu'au cours de la saison de chauffage si le
  *    générateur est mono-service chauffage »).

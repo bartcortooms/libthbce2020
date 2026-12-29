@@ -4,7 +4,9 @@ import { hasLift } from './home-words.ts'
 import { tookHouseAir } from './extract-water.ts'
 import { L } from './i18n.ts'
 import { uses, waterHeatersOf } from './curves.ts'
+import { machinesIn } from './building-energy.ts'
 import { rowsIn, sum, sumOfMonths } from './tools.ts'
+import type { Machines } from './building-energy.ts'
 import type { Part } from './budget.ts'
 import type { Carrier, EnergyCurves, EnergyRun, HeatRun, Run, Series, Use } from './types.ts'
 
@@ -55,10 +57,15 @@ export interface Flows {
   pipes: number
   tank: number
   pv?: Panels
+  /** What a common plant uses for the other buildings that it serves, and gives them. It is no part of this Cep. */
+  others?: Flows
 }
-function assemble(read: Read, hourly: boolean, run: EnergyRun): Flows {
-  const onGround = Boolean(run.curves.energy.ground),
-    from = {} as Flows['from'],
+function assemble(
+  read: Read,
+  hourly: boolean,
+  { onGround, onHouseAir }: { onGround: boolean; onHouseAir: boolean }
+): Flows {
+  const from = {} as Flows['from'],
     used = Object.fromEntries(uses.map(use => [use, 0])) as Flows['used']
   for (const carrier of carriers) {
     from[carrier] = {} as Record<Use, number>
@@ -88,7 +95,7 @@ function assemble(read: Read, hourly: boolean, run: EnergyRun): Flows {
     hourly,
     sources: Object.fromEntries(carriers.map(carrier => [carrier, total(carrier)])) as Flows['sources'],
     air: onGround ? 0 : free,
-    houseAir: tookHouseAir(run) ? forWater : 0,
+    houseAir: onHouseAir ? forWater : 0,
     ground: onGround ? free : 0,
     spent: Math.max(0, used.heating - given) + Math.max(0, used.water + sunHeat - water)
   } as Flows
@@ -99,12 +106,23 @@ function assemble(read: Read, hourly: boolean, run: EnergyRun): Flows {
   return out
 }
 
+/** The flows of the house, with those of its plant for other buildings beside them where it has some. */
+function flowsIn(run: EnergyRun, read: (series: Series | undefined) => number, hourly = false) {
+  const { energy, others } = run.curves,
+    own = assemble(name => read(energy[name]), hourly, {
+      onGround: Boolean(energy.ground),
+      onHouseAir: tookHouseAir(run)
+    })
+  if (others)
+    own.others = assemble(name => read(others[name]), hourly, { onGround: Boolean(others.ground), onHouseAir: false })
+  return own
+}
+
 const kept = new WeakMap<Run, Flows>()
 /** The flows of a whole year, from the same hourly curves as the pictures. */
 export function annual(run: EnergyRun): Flows {
   if (!kept.has(run)) {
-    const s = run.curves.energy,
-      out = assemble(name => sum(s[name]), false, run),
+    const out = flowsIn(run, sum),
       { photovoltaic: pv } = run.report.finalEnergy.detail.annual
     if (pv)
       out.pv = {
@@ -136,7 +154,7 @@ export function flowsOf(run: EnergyRun, part: Part): Flows {
 }
 function partial(run: EnergyRun, within: (series: Series | undefined) => number) {
   const s = run.curves.energy,
-    out = assemble(name => within(s[name]), false, run)
+    out = flowsIn(run, within)
   if (s.produced) {
     const produced = within(s.produced),
       exported = within(s.exported)
@@ -151,7 +169,7 @@ function partial(run: EnergyRun, within: (series: Series | undefined) => number)
 }
 export function hourly(run: EnergyRun, hour: number) {
   const s = run.curves.energy,
-    out = assemble(name => s[name]?.[hour] ?? 0, true, run)
+    out = flowsIn(run, series => series?.[hour] ?? 0, true)
   if (s.produced) out.pv = { produced: s.produced[hour], exported: s.exported![hour] }
   return Object.assign(out, {
     owed: s.owed[hour],
@@ -161,8 +179,28 @@ export function hourly(run: EnergyRun, hour: number) {
   })
 }
 
+/** The same of a whole building. A plant that all homes share is one machine. Otherwise each part has its own. */
+function makerOf({ common, heating, water, heaters }: Machines, gas: boolean) {
+  const all = (kind: RegExp) => [...heating, ...water].every(name => kind.test(name))
+  if (common) {
+    if (all(/NETWORK/)) return L('Échangeur commun', 'Shared heat exchanger')
+    if (all(/HEAT_PUMP|AIR_WATER/))
+      return gas
+        ? L('Pompe et chaudière', 'Pump and boiler')
+        : heaters
+          ? L('Production commune', 'Shared plant')
+          : L('Pompe à chaleur commune', 'Shared heat pump')
+    if (all(/GAS|BOILER/) && !heaters) return L('Chaudière commune', 'Shared boiler')
+    return L('Production commune', 'Shared plant')
+  }
+  if (all(/HEAT_PUMP|AIR_WATER/) && !gas && !heaters) return L('Pompes à chaleur', 'Heat pumps')
+  if (all(/GAS|BOILER/) && !heaters) return L('Chaudières gaz', 'Gas boilers')
+  return L('Chauffage et eau chaude', 'Heating and hot water')
+}
 /** The equipment that makes the heat, named from what the calculation ran. */
 export function maker(run: EnergyRun) {
+  const machines = machinesIn(run)
+  if (machines) return makerOf(machines, annual(run).sources.gas > 0)
   const kit: { heating?: string; domesticHotWater?: string } =
       (run as { report: Partial<HeatRun['report']> }).report.dh?.detail?.executedEquipment ?? {},
     { heating, domesticHotWater: water } = kit

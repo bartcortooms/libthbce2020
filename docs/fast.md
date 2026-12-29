@@ -99,7 +99,7 @@ For the DH and the Cep it knows this equipment:
 
 Several air conditioners, units with ducts and floors that cool, several homes on one plant, a second heater for the rooms beside a heat pump, and a boiler that also makes the hot water are refused.
 
-It can also stop with an error where the library stops: with a tank that stays below 55 °C for more than a week, or where the correction for altitude makes the outdoor air drier than dry.
+It can also stop with an error where the library stops: with an electric tank that stays below 55 °C for more than a week, or where the correction for altitude makes the outdoor air drier than dry. The tank of a heat pump that stays so cold gives a result with `coldTank` (AMB-290).
 
 ## How close it is
 

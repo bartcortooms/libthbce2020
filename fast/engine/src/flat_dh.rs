@@ -6,7 +6,7 @@ use crate::calendar::{Hour, HOURS};
 use crate::envelope::*;
 use crate::flat::*;
 use crate::flat_plant::*;
-use crate::plant::{Equipment, HousePlant};
+use crate::plant::{Equipment, HousePlant, WaterSource};
 use crate::room::*;
 use crate::rules::*;
 use crate::schedule::{Schedule, Timetables};
@@ -88,6 +88,8 @@ pub struct DhAnswer {
     pub dh: f64,
     /// Hours of the adaptive comfort period with people in which the limit is reached, and 1 and 2 K above it.
     pub hours: [f64; 3],
+    /// The tank of a heat pump stayed below 55 °C for more than a week (AMB-290).
+    pub cold_tank: bool,
 }
 
 impl Place {
@@ -150,8 +152,9 @@ impl Place {
         rooms.first_hour_only = false;
         rooms.follow = follow;
         let mut e = with_density(&h.equipment, rho);
+        // After more than a week below its setpoint the method gives a message. The library stops there, but for the tank of a heat pump (AMB-290).
+        let goes_on = matches!(e.water, WaterSource::Pump { .. } | WaterSource::HeatingPump { .. });
         let mut plant = HousePlant::new(rules, Calc::ThD, hours, schedule, climate, &mut e);
-        // A tank that stays below its setpoint for more than a week is too small for the house: the library stops there.
         let mut cold = 0;
         let mut too_small = false;
         let mut dry = false;
@@ -171,10 +174,10 @@ impl Place {
             // Outdoor air high in the mountains can fall below no moisture at all, p. 27: the library stops there too.
             return Err("moisture: the air of the rooms holds less than none".into());
         }
-        if too_small {
+        if too_small && !goes_on {
             return Err("hot water: the tank stays below 55 °C for more than 168 hours".into());
         }
-        Ok(DhAnswer { dh: r.dh, hours: r.nbh })
+        Ok(DhAnswer { dh: r.dh, hours: r.nbh, cold_tank: too_small })
     }
 }
 
@@ -191,7 +194,7 @@ impl Desk {
                 hours.extend_from_slice(h);
             }
         })?;
-        let mut v = vec![a.dh, a.hours[0], a.hours[1], a.hours[2]];
+        let mut v = vec![a.dh, a.hours[0], a.hours[1], a.hours[2], a.cold_tank as u8 as f64];
         v.append(&mut hours);
         Ok(v)
     }
