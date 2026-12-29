@@ -31,15 +31,15 @@ const nudged = (part, by) => {
     ])
   )
 }
-/** How near the library comes to this DH, over a few such houses. */
-async function libraryNear({ house, thBC, thD, dh }) {
+/** How near the library comes to this figure, over a few such houses. It stops once that is near enough. */
+async function libraryNear({ house, thBC, thD, fig, value }, enough) {
   const climate = await loadClimate({ location: siteOf(house), thBC, thD })
   let nearest = Infinity
-  for (let i = 1; i <= 8 && nearest >= 4; i++)
+  for (let i = 1; i <= 8 && nearest >= enough; i++)
     for (const by of [i * 1e-11, -i * 1e-11]) {
       const study = closestToOfficialResults(prepare(nudged(house, by), climate)),
-        { indicators } = await simulate(study, { indicators: ['dh'] })
-      nearest = Math.min(nearest, Math.abs(indicators.dh.value - dh))
+        report = await simulate(study, { indicators: [fig] })
+      nearest = Math.min(nearest, Math.abs(report[fig].value - value))
     }
   return nearest
 }
@@ -76,18 +76,18 @@ it('gives every choice of the houses of the opening as the library does', { time
         if (!quick) continue
         count[fig]++
         const apart = Math.abs(quick.values[fig] - values[fig])
-        if (fig === 'dh' && apart >= most.dh) far.push({ ...list[i], dh: quick.values.dh, of: signature(inputs) })
-        else expect(apart, fig + ' of ' + signature(inputs)).toBeLessThan(most[fig])
+        if (apart >= most[fig]) far.push({ ...list[i], fig, value: quick.values[fig], of: signature(inputs) })
         expect(quick.limits[fig]).toBe(limits[fig])
         expect(quick.over[fig]).toBe(over[fig])
         if (quick.values[fig].toFixed(digits[fig]) !== values[fig].toFixed(digits[fig])) otherDigits[fig]++
       }
     })
     console.info(houses.length, 'houses; calculated fast', count, 'with another last digit', otherDigits)
-    // A few houses stand where a window opens or stays shut on a rounding difference, and the DH of the library itself jumps.
+    // A few houses stand where a window opens or stays shut on a rounding difference, and the figure of the library itself jumps.
     // Then the library gives the fast figure too, for the same house with walls that differ by less than anyone can measure.
     expect(far.length).toBeLessThan(5)
-    for (const { of, ...item } of far) expect(await libraryNear(item), 'dh of ' + of).toBeLessThan(most.dh)
+    for (const { of, ...item } of far)
+      expect(await libraryNear(item, most[item.fig]), item.fig + ' of ' + of).toBeLessThan(most[item.fig])
     // One that it refuses takes a year of the library, which a visitor waits for.
     expect(count).toEqual({ bbio: houses.length, dh: houses.length, cep: houses.length })
   } finally {

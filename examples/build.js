@@ -122,9 +122,11 @@ const faces = [
   ['Source Serif 4', 'serif-greek', 'normal', '200 900', '', 'U+0370-03FF'],
   ['Source Serif 4', 'serif-greek-italic', 'italic', '200 900', '', 'U+0370-03FF']
 ]
-async function fonts() {
+/** The typeface of the formulas comes behind the script of the page: no picture waits for it. */
+const ofFormulas = ([family]) => family === 'Source Serif 4'
+async function fonts(some) {
   const rules = await Promise.all(
-    faces.map(async ([family, file, style, weight, extra, range]) => {
+    some.map(async ([family, file, style, weight, extra, range]) => {
       const data = (await readFile('examples/studio/fonts/' + file + '.woff2')).toString('base64')
       return (
         `@font-face{font-family:"${family}";font-style:${style};font-weight:${weight};${extra}font-display:swap;` +
@@ -133,7 +135,7 @@ async function fonts() {
     })
   )
   return (
-    '/* Figtree, Bricolage Grotesque and Source Serif 4, SIL Open Font License 1.1. See examples/studio/fonts. */\n' +
+    `/* ${[...new Set(some.map(([family]) => family))].join(' and ')}, SIL Open Font License 1.1. See examples/studio/fonts. */\n` +
     rules.join('\n')
   )
 }
@@ -157,7 +159,8 @@ const scripts = await studioScripts(),
   worker = JSON.stringify(scripts.worker).replaceAll('<', '\\u003c'),
   /** The code that calculates, whole. */
   calculating = scripts.common + worker
-const embedded = await fonts()
+const embedded = await fonts(faces.filter(face => !ofFormulas(face))),
+  later = '<style>' + (await fonts(faces.filter(ofFormulas))) + '</style>'
 const licences = await Promise.all(
   ['Figtree', 'BricolageGrotesque', 'SourceSerif4'].map(face =>
     readFile('examples/studio/fonts/OFL-' + face + '.txt', 'utf8')
@@ -271,6 +274,7 @@ await page('studio', 'studio', {
   code: scripts.page,
   inline: known + asScript(scripts.common, 'studio-shared'),
   // More than half of the file, and the house of the opening needs none of it.
-  after: '<script id="studio-worker" type="application/json">' + worker + '</script>' + weather + engine + notices,
+  after:
+    later + '<script id="studio-worker" type="application/json">' + worker + '</script>' + weather + engine + notices,
   prepare: style => style.replace('/*@fonts*/', () => embedded).replace('/*@palette*/', cssVariables)
 })
