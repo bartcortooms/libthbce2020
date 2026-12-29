@@ -133,7 +133,8 @@ The file marks the loss of the electric tanks as a default, and which default wa
 | Hot water, electricity | Within 6 % | 2 % higher and 1 % lower | Met |
 | Needs for heat and for cold | Within 5 and 6 % | Within 1 % | Met |
 
-- **Not predicted, and different:** the light is about a third higher here, and the electricity for the movement of people is lower. Together they agree within 1 %. The electricity of the fans is too high here.
+- **Light and the movement of people are divided differently.** The light is about a third higher here and the movement of people lower, and together they agree within 1 %. The text counts the light of the car park as lighting, and the file as movement of people ([AMB-092](choices-equipment.md)). Without the car park our light is that of the file in both zones. We knew this from other studies and should have written it in the prediction.
+- **The electricity of the fans is too high here.** We had not predicted that either.
 - **It is one building.** The file has one decimal, which is about 1 % of the electricity for cooling. The ranges were wide, because a small change in the loss of the electric tanks moves the Cep by almost 3 %.
 
 ### Three new projects, predicted first
