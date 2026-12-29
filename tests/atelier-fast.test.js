@@ -20,6 +20,8 @@ const files = {},
   home = width => describedInputs({ width })
 let answer,
   orders,
+  /** Years wait for this before they are calculated. */
+  held,
   /** What a worker still has to do: one thing at a time, as on a phone. */
   waiting = Promise.resolve()
 beforeAll(async () => {
@@ -34,6 +36,7 @@ const page = packed => {
 }
 beforeEach(() => {
   orders = []
+  held = undefined
   page(engine)
   vi.stubGlobal('matchMedia', () => ({ matches: false }))
   vi.stubGlobal('navigator', { hardwareConcurrency: 4 })
@@ -43,13 +46,17 @@ beforeEach(() => {
       postMessage(data) {
         orders.push(data)
         waiting = waiting.then(async () => {
+          await held
+          if (this.gone) return
           let said
           answer = message => (said = message)
           await globalThis.self.onmessage({ data })
           this.onmessage({ data: said })
         })
       }
-      terminate() {}
+      terminate() {
+        this.gone = true
+      }
     }
   )
 })
@@ -148,6 +155,23 @@ describe('The fast calculation beside the library', () => {
     expect(key({ cooling: true })).not.toBe(key({}))
     expect(ceilingsKey(declare(home(12.5)))).not.toBe(key({}))
   })
+
+  it('loses no year when one takes more than a minute, as on a computer that slept', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+    let wake
+    held = new Promise(resolve => (wake = resolve))
+    const probes = [13, 13.1, 13.2, 13.3].map(width => ({ inputs: home(width), files, fig: 'bbio' })),
+      found = all(probes)
+    try {
+      await vi.waitFor(() => expect(asked('probe').length).toBeGreaterThan(0))
+      vi.advanceTimersByTime(120_000)
+    } finally {
+      vi.useRealTimers()
+    }
+    wake()
+    await found
+    expect(asked('probe')).toHaveLength(probes.length)
+  }, 30000)
 
   // The last one: from here on this file knows no fast calculation.
   it('gives way to the library where WebAssembly is not allowed', async () => {

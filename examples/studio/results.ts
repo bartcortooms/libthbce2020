@@ -155,10 +155,10 @@ function nextYear(): Wanted | undefined {
 /** Gives every free worker its next task. */
 export function resume() {
   if (!means) return
+  clearTimeout(resting)
   const busy = means.busy()
   if (busy && !besideTheYear()) return
   if (!isWhole()) return void whole().then(resume)
-  clearTimeout(resting)
   const idle = [...crew].filter(([, task]) => !task).map(([worker]) => worker),
     free = () => idle.pop() ?? (crew.size <= spareWorkers() ? createWorker() : undefined)
   for (;;) {
@@ -169,8 +169,9 @@ export function resume() {
     else if (year) void work(free()!, year, means)
     else break
   }
-  // Nothing left to do: the memory of the workers goes back after a while.
-  resting = setTimeout(dismiss, 60_000)
+  // Nothing left to do: the memory of the workers goes back after a while. While one of them is busy nobody goes, however
+  // long it takes: a computer that sleeps for a minute must not lose the years that are under way or still to come.
+  if (!busy && [...crew.values()].every(task => !task)) resting = setTimeout(dismiss, 60_000)
 }
 /** Sends every worker away. What they found is kept. */
 export function dismiss() {
