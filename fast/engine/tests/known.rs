@@ -6,6 +6,11 @@ fn near(name: &str, a: f64, b: f64, tol: f64) {
     assert!((a - b).abs() <= tol, "{name}: {a} and not {b}");
 }
 
+/// Bbio, DH, and Cep with an element and with a heat pump, of the base house in the `expected*.json` files.
+const BASE: [f64; 4] = [68.74480082890182, 461.3305471789488, 81.1883328961856, 54.9211742327913];
+/// The DH that the energy of these two houses is given.
+const DH_GIVEN: f64 = 469.15;
+
 #[test]
 fn known_years() {
     let mut e = engine(Rules::default());
@@ -14,12 +19,12 @@ fn known_years() {
     plain.shell.inlets.m = 0.0;
     plain.shell.inlets.m_prime = 0.0;
     plain.shell.inlets.self_regulating = false;
-    near("Bbio", bbio_points(&e.bbio(&plain.shell).unwrap(), 100.0).1, 68.74480082890182, 1e-9);
-    near("DH", e.dh(&house("invented-panels")).unwrap().rooms.dh, 461.3305471789488, 1e-8);
-    for (n, cep) in [("invented-element", 81.1883328961856), ("invented-heat-pump", 54.9211742327913)] {
+    near("Bbio", bbio_points(&e.bbio(&plain.shell).unwrap(), 100.0).1, BASE[0], 1e-9);
+    near("DH", e.dh(&house("invented-panels")).unwrap().rooms.dh, BASE[1], 1e-8);
+    for (n, cep) in [("invented-element", BASE[2]), ("invented-heat-pump", BASE[3])] {
         let h = house(n);
         let y = e.cep(&h).unwrap();
-        near(n, e.energy(&h, &y, 469.15).unwrap().cep, cep, 1e-8);
+        near(n, e.energy(&h, &y, DH_GIVEN).unwrap().cep, cep, 1e-8);
     }
     let h = house("floor-heating-and-radiators");
     let y = e.cep(&h).unwrap();
@@ -72,7 +77,7 @@ fn hours(e: &mut Engine, calc: Calc, h: &House, columns: &Json, days: &Json) {
     println!("{calc:?} compared {compared:?} of {c:?}");
 }
 
-/// Every option of `Rules` against `effects.json`, which has the change that it makes in the known years. That file was measured when the light of the sun still took its height in radians.
+/// Every option of `Rules` against `effects.json`, which has the change that it makes in the known years.
 #[test]
 fn effects_of_the_options() {
     let f = read("../../spec/year/effects.json");
@@ -85,21 +90,20 @@ fn effects_of_the_options() {
             continue;
         };
         let mut rules = Rules::default();
-        rules.set("sun-and-sky-on-a-surface.unit-of-the-sun-height-in-the-illuminance", "radians").unwrap();
         rules.set(key, option).unwrap();
         let mut e = engine(rules);
         let mut plain = house("invented-bbio");
         plain.shell.inlets.m = 0.0;
         plain.shell.inlets.m_prime = 0.0;
         plain.shell.inlets.self_regulating = false;
-        for (what, base) in [("Bbio", 68.70547915906313), ("DH", 476.0584292885562), ("Cep-element", 81.26834457124124), ("Cep-heat-pump", 55.00165678354988)] {
+        for (what, base) in [("Bbio", BASE[0]), ("DH", BASE[1]), ("Cep-element", BASE[2]), ("Cep-heat-pump", BASE[3])] {
             let Some(v) = x.get(what).and_then(|v| v.get("base")) else { continue };
             let got = match what {
                 "Bbio" => e.bbio(&plain.shell).map(|y| bbio_points(&y, 100.0).1),
                 "DH" => e.dh(&house("invented-panels")).map(|y| y.rooms.dh),
                 _ => {
                     let h = house(if what == "Cep-element" { "invented-element" } else { "invented-heat-pump" });
-                    e.cep(&h).and_then(|y| e.energy(&h, &y, 485.0)).map(|x| x.cep)
+                    e.cep(&h).and_then(|y| e.energy(&h, &y, DH_GIVEN)).map(|x| x.cep)
                 }
             };
             let want = v.num().unwrap_or(0.0);

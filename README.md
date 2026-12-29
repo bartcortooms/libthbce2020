@@ -70,6 +70,7 @@ The reference is the published method: [Annexe III · Méthode de calcul Th-BCE 
 - [Where official results differ from the text](docs/official-results.md), with how sure we are of each difference
 - [What the numbers establish](docs/validation.md): the tests, the predictions made before reading a result, and the known differences
 - [Reading Th-BCE 2020 alongside the code](docs/decisions.md): from an equation to the calculation, and our choices where the text is unclear
+- [Errors in the official text](docs/errors-in-the-text.md): the printed errors that matter most, each with its page and what we calculate instead
 - [The official texts](docs/sources.md), with their editions
 - [The specification](spec/README.md): the method in small parts, with formulas, page numbers, doubts and test cases. It was written from the official text alone and belongs to no program
 
