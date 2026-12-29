@@ -16,6 +16,7 @@ export interface PreparedSharedNaturalGasCondensingBoiler extends Omit<PreparedN
   readonly declaration: SharedNaturalGasCondensingBoilerDeclaration;
   /** The kind of boiler for Tables 116, 120 and 122. A wood boiler has the equations of a gas boiler with other data (AMB-280). */
   readonly technology: BoilerTechnology;
+  readonly hypothesis?: HotWaterAtFullLoad;
 }
 export interface SharedBoilerServiceState {
   readonly suppliedEnergy: WattHours;
@@ -98,11 +99,13 @@ export function captureSharedNaturalGasCondensingBoilerDeclaration(value: unknow
   return Object.freeze({ ...product, service: 'HEATING_AND_ECS', count, ...(condensing ? {} : { kind: 'NATURAL_GAS_BOILER', technology: 'NON_CONDENSING' }) } as SharedNaturalGasCondensingBoilerDeclaration);
 }
 const preparedObjects = new WeakSet<PreparedSharedNaturalGasCondensingBoiler>();
+/** AMB-314: hot water at full load outside the heating season too, for a comparison with official results. */
+export type HotWaterAtFullLoad = 'OWN_HYPOTHESIS:HOT_WATER_AT_FULL_LOAD';
 /** ✅ Annexe III §8.19.3.1, Tables116–119, Eqs1072–1077: unchanged common product preprocessing. */
-export function prepareSharedNaturalGasCondensingBoiler(value: unknown): PreparedSharedNaturalGasCondensingBoiler {
+export function prepareSharedNaturalGasCondensingBoiler(value: unknown, hypothesis?: HotWaterAtFullLoad): PreparedSharedNaturalGasCondensingBoiler {
   const declaration = captureSharedNaturalGasCondensingBoilerDeclaration(value);
   const prepared = prepareNaturalGasCondensingBoiler(asHeatingOnlyBoiler(declaration));
-  return registered({ ...prepared, declaration, technology: declaration.technology });
+  return registered({ ...prepared, declaration, technology: declaration.technology, ...(hypothesis === undefined ? {} : { hypothesis }) });
 }
 function registered(boiler: PreparedSharedNaturalGasCondensingBoiler): PreparedSharedNaturalGasCondensingBoiler {
   const result = Object.freeze(boiler);
@@ -182,6 +185,11 @@ export function calculateSharedNaturalGasCondensingBoilerHour(system: PreparedSh
     auxiliary: time * (low ? fraction * system.intermediateAuxiliary + (1 - fraction) * system.standbyAuxiliary
       : fraction * system.nominalAuxiliary + (1 - fraction) * system.intermediateAuxiliary) };
   }
+  /** Hot water in its running time at full load. The rest of the hour belongs to heating, or without it to hot water, at rest (AMB-098, AMB-314). */
+  function atFullLoad(runningTime: number, nominalLoss: number, restLoss: number | undefined) {
+    const rest = restLoss === undefined ? 0 : 1 - runningTime;
+    return { loss: runningTime * nominalLoss + rest * (restLoss ?? 0), auxiliary: runningTime * system.nominalAuxiliary + rest * system.standbyAuxiliary };
+  }
   function operate(service: 'ECS' | 'HEATING', request: ReturnType<typeof serviceRequest>, enabled: boolean, availableFraction: number,
     idleLoss: () => number, idleAuthorized: boolean, hourShared: boolean) {
     const operatingWater = enabled && request.requestedEnergy > 0 ? Math.max(LOWEST_BOILER_WATER_C[system.technology], request.waterTemperatureC) : request.waterTemperatureC;
@@ -201,8 +209,8 @@ export function calculateSharedNaturalGasCondensingBoilerHour(system: PreparedSh
         suppliedEnergy = wattHours(Math.min(request.requestedEnergy, availableEnergy));
         const nominalLoss = maximumPower * (100 / nominalPercentPCS - 1), intermediateLoss = intermediatePower * (100 / intermediatePercentPCS - 1);
         const runningTime = suppliedEnergy / maximumPower;
-        const part = service === 'ECS' && hourShared
-          ? { loss: runningTime * nominalLoss, auxiliary: runningTime * system.nominalAuxiliary }
+        const part = service === 'ECS' && (hourShared || system.hypothesis !== undefined)
+          ? atFullLoad(runningTime, nominalLoss, hourShared ? undefined : standby(operatingWater))
           : partLoad(suppliedEnergy, availableFraction, { maximum: maximumPower, intermediate: intermediatePower },
             { nominal: nominalLoss, intermediate: intermediateLoss, standby: standby(operatingWater) });
         thermalLossEnergy = wattHours(number(part.loss, 'boiler.hour.thermalLossEnergy'));

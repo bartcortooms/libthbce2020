@@ -1,7 +1,7 @@
 /** What heats the radiators and the hot water of a home or of a whole building: gas boilers (AMB-218, AMB-222), wood boilers (AMB-280), or the substation of a heat network (AMB-251). */
 import { celsius, wattHours, watts } from '../../utils/units.js';
 import { prepareHeatNetworkSubstation, substationHour, type HeatNetworkSubstationDeclaration, type PreparedHeatNetworkSubstation, type SubstationRequest } from './heat-network-substation.js';
-import { calculateSharedBoilersHour, prepareSharedNaturalGasCondensingBoiler, type PreparedSharedNaturalGasCondensingBoiler, type SharedBoilerHour,
+import { calculateSharedBoilersHour, prepareSharedNaturalGasCondensingBoiler, type HotWaterAtFullLoad, type PreparedSharedNaturalGasCondensingBoiler, type SharedBoilerHour,
   type SharedBoilerServiceRequest, type SharedNaturalGasCondensingBoilerDeclaration, type SharedNaturalGasCondensingBoilerHourRequest } from './shared-natural-gas-condensing-boiler.js';
 import { prepareWoodBoiler, woodBoilersHour, type PreparedWoodBoiler, type WoodBoilerDeclaration } from './wood-boiler.js';
 
@@ -13,8 +13,8 @@ const isPreparedSubstation = (generator: PreparedSharedHeatGenerator): generator
 export const burnsWood = (generator: { readonly kind: string }): generator is WoodBoilerDeclaration => generator.kind === 'WOOD_BOILER';
 const isPreparedWoodBoiler = (generator: PreparedSharedHeatGenerator): generator is PreparedWoodBoiler => burnsWood(generator.declaration);
 
-export const prepareSharedHeatGenerator = (generator: SharedHeatGeneratorDeclaration): PreparedSharedHeatGenerator =>
-  isSubstation(generator) ? prepareHeatNetworkSubstation(generator) : burnsWood(generator) ? prepareWoodBoiler(generator) : prepareSharedNaturalGasCondensingBoiler(generator);
+export const prepareSharedHeatGenerator = (generator: SharedHeatGeneratorDeclaration, hypothesis?: HotWaterAtFullLoad): PreparedSharedHeatGenerator =>
+  isSubstation(generator) ? prepareHeatNetworkSubstation(generator) : burnsWood(generator) ? prepareWoodBoiler(generator) : prepareSharedNaturalGasCondensingBoiler(generator, hypothesis);
 
 const nothing = wattHours(0);
 
