@@ -97,8 +97,6 @@ export function withEquipment(seed, { electric, 'air-air': airAir, 'air-water': 
   const [zone] = building.zones, [group] = zone.groups, bays = building.envelope.windows
   declaration.building = building
   zone.isCooled = false
-  // High up the correction for altitude makes the outdoor air drier than dry in some hours, and the library stops there.
-  building.location.altitude = Math.min(building.location.altitude, 390)
   if (!shared && chance(0.4)) {
     const at = installation.components.findIndex(each => each.id === 'hot-water')
     installation.components[at] = component(renamed(airAir, 'lesson-air-air', 'lesson-electric'), 'hot-water')

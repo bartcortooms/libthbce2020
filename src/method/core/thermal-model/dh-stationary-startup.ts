@@ -3,9 +3,10 @@
  * Solve only unspecified physical predecessors. The caller freezes the actual
  * first hour and preserves every source-prescribed initial counter/history.
  */
+import { bbioCalculatedWater, type BbioCalculatedWater } from './dh-moisture.js';
 import {
   type Kelvin, type KilogramsPerKilogram, type KilogramsPerCubicMeter,
-  kelvin, kilogramsPerKilogram, kilogramsPerCubicMeter, isValidTemperature,
+  kelvin, kilogramsPerCubicMeter, isValidTemperature,
   TemperatureRangeError,
 } from '../../utils/units.js';
 
@@ -13,7 +14,7 @@ export interface DhExtractionStartupState {
   readonly air: Kelvin;
   readonly resolution: Kelvin;
   readonly mass: Kelvin;
-  readonly groupHumidity: KilogramsPerKilogram;
+  readonly groupHumidity: KilogramsPerKilogram | BbioCalculatedWater;
 }
 
 export interface DhStationaryStartupState extends DhExtractionStartupState {
@@ -82,6 +83,9 @@ const PIVOT_THRESHOLD = 1e-10;
 /** @source 🔧 Multi-start comparison allowance in units of fixed numerical tolerance. */
 const AGREEMENT_TOLERANCES = 10;
 
+/** AMB-368: no room gets drier than the outdoor air, which the altitude can take to 0 − 0.0025 × 900 / 1000 = −0.00225 kg/kg (pp. 31–32). The rest is for rounding. */
+const LEAST_WATER = -0.0023;
+
 function raw(state: DhStationaryStartupState): Vector {
   if (state === undefined || state === null) throw new Error('DH stationary startup requires a complete five-component state.');
   return [state.air, state.resolution, state.mass, state.groupHumidity, state.previousSupplyDensity];
@@ -91,15 +95,15 @@ function admissible(values: readonly number[]): boolean {
   // Convert the three temperatures to Celsius for the shared range check.
   return values.length === 5 && values.every(Number.isFinite) &&
     values.slice(0, 3).every(value => isValidTemperature(value - 273.15)) &&
-    values[3] >= 0 && values[4] > 0;
+    values[3] >= LEAST_WATER && values[4] > 0;
 }
 
 function checkedState(values: Vector, context: string): DhStationaryStartupState {
   if (!admissible(values)) {
-    throw new Error(`DH stationary startup ${context} is inadmissible: finite thermal-domain Kelvin, nonnegative kg/kg and positive kg/m³ required; received ${JSON.stringify(values)}.`);
+    throw new Error(`DH stationary startup ${context} is inadmissible: finite thermal-domain Kelvin, kg/kg not below ${LEAST_WATER} and positive kg/m³ required; received ${JSON.stringify(values)}.`);
   }
   return Object.freeze({ air: kelvin(values[0]), resolution: kelvin(values[1]), mass: kelvin(values[2]),
-    groupHumidity: kilogramsPerKilogram(values[3]), previousSupplyDensity: kilogramsPerCubicMeter(values[4]) });
+    groupHumidity: bbioCalculatedWater(values[3]), previousSupplyDensity: kilogramsPerCubicMeter(values[4]) });
 }
 
 function residualRecord(values: readonly number[]): DhStationaryStartupResidual {
@@ -178,12 +182,12 @@ function extractionRaw(state: DhExtractionStartupState): Vector {
 }
 function extractionAdmissible(values: readonly number[]): boolean {
   return values.length === 4 && values.every(Number.isFinite) &&
-    values.slice(0, 3).every(value => isValidTemperature(value - 273.15)) && values[3] >= 0;
+    values.slice(0, 3).every(value => isValidTemperature(value - 273.15)) && values[3] >= LEAST_WATER;
 }
 function checkedExtractionState(values: Vector, context: string): DhExtractionStartupState {
-  if (!extractionAdmissible(values)) throw new Error(`DH extraction startup ${context} is inadmissible: finite thermal-domain Kelvin and nonnegative kg/kg required; received ${JSON.stringify(values)}.`);
+  if (!extractionAdmissible(values)) throw new Error(`DH extraction startup ${context} is inadmissible: finite thermal-domain Kelvin and kg/kg not below ${LEAST_WATER} required; received ${JSON.stringify(values)}.`);
   return Object.freeze({ air: kelvin(values[0]), resolution: kelvin(values[1]), mass: kelvin(values[2]),
-    groupHumidity: kilogramsPerKilogram(values[3]) });
+    groupHumidity: bbioCalculatedWater(values[3]) });
 }
 function extractionResidualRecord(values: readonly number[]): DhExtractionStartupResidual {
   return { air: values[0], resolution: values[1], mass: values[2], groupHumidity: values[3] };
@@ -239,6 +243,8 @@ function solveStartup<S, R>(
     throw new Error('DH stationary startup requires at least two distinct explicit numerical seeds and a frozen-first-hour evaluator.');
   }
   const seeds = initialNumericalSeeds.map((seed, index) => checkedState(raw(seed), `numerical seed ${index}`));
+  // The fourth coordinate. A caller's own water is never negative; only the state that is looked for can be (AMB-368).
+  if (seeds.some(seed => raw(seed)[3] < 0)) throw new Error('DH stationary startup numerical seeds need a nonnegative humidity in kg/kg.');
   if (new Set(seeds.map(seed => JSON.stringify(raw(seed)))).size !== seeds.length) {
     throw new Error('DH stationary startup numerical seeds must be distinct for multi-start verification.');
   }

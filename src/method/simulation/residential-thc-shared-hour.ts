@@ -12,7 +12,7 @@ import { CVENT_LOCAL_WIND_CORRECTION } from '../core/solar/gpm-constants.js';
 import { saisonGpmFromSeasonType, type AutoGpmThermalState } from '../core/solar/gpm-control.js';
 import { calculateDhSingleFlowExtractionHour } from '../core/ventilation/dh-single-flow.js';
 import { blowsAirIn, calculateBlowingHour, isInstalledVentilation, requirePreviousSupply, type DhInstalledVentilation, type PreviousSupply } from '../core/ventilation/dh-supply-flow.js';
-import { createInternalAirState, createWeatherExternalAirState } from '../core/ventilation/air-state.js';
+import { createBbioInternalAirState, createWeatherExternalAirState } from '../core/ventilation/air-state.js';
 import { prepareInfiltrationGeometry, type InfiltrationScreeningDeclaration } from '../core/ventilation/infiltration-calculator.js';
 import type { ZoneAirflowInput } from '../core/ventilation/zone-airflow.js';
 import { airOfHour, exchangeWithGroups } from './shared-zone-dh.js';
@@ -22,7 +22,7 @@ import { openingHypotheses } from '../core/ventilation/opening-hypotheses.js';
 import { prepareThCBayOpenings, type DhBayOpeningsDeclaration } from '../core/ventilation/dh-bay-opening.js';
 import type { DhBayOpeningState } from '../core/ventilation/dh-bay-opening-control.js';
 import { VENTILATION_CONSTANTS } from '../core/ventilation/types.js';
-import { calculateDhMoistureHour } from '../core/thermal-model/dh-moisture.js';
+import { bbioCalculatedWater, type BbioCalculatedWater, calculateDhMoistureHour } from '../core/thermal-model/dh-moisture.js';
 import { hydronicMember, type DhSharedHpGroupEmitterInput } from '../core/thermal-model/dh-heating-emission.js';
 import type { DhDailyThermalState } from '../core/thermal-model/dh-group-thermal-step.js';
 import { resolveThCDailyInertia } from '../core/thermal-model/thc-heating-step.js';
@@ -157,7 +157,8 @@ export interface ResidentialSharedThCState {
   /** Must exactly match connected.heating.thermal; no second independently advanced room state. */
   readonly thermal: DhDailyThermalState;
   readonly connected: ResidentialSharedHpConnectedCheckpoint;
-  readonly humidity: KilogramsPerKilogram;
+  /** Never negative in a caller's own checkpoint. A calculated one can be, slightly (AMB-368). */
+  readonly humidity: KilogramsPerKilogram | BbioCalculatedWater;
   /** REQ-051: caller-authored preceding Eq564 dry20°C state; actual DF only. */
   readonly previousSupply?: PreviousSupply;
   readonly operativeTemperature: Kelvin;
@@ -228,7 +229,7 @@ function validateCheckpoint(input: ResidentialSharedThCConfiguration, checkpoint
   requireDhTemperature(state.operativeTemperature, 'shared checkpoint operative');
   finite(state.humidity, 'checkpoint humidity');
   requirePreviousSupply(input.system, state.previousSupply, state.endHour, 'Shared Th-C');
-  if (state.humidity < 0 || !Array.isArray(state.openingStates)) throw new Error('Shared Th-C requires actual humidity and bay memory.');
+  if ((state.humidity < 0 && checkpoint.kind !== 'CALCULATED_SUCCESSOR') || !Array.isArray(state.openingStates)) throw new Error('Shared Th-C requires actual humidity and bay memory.');
   finite(state.shutterHistory?.previousMaximumC, 'checkpoint previous-day maximum');
   celsius(state.shutterHistory.previousMaximumC);
   if (state.shutterHistory.currentMaximumC !== 'EMPTY') {
@@ -488,7 +489,7 @@ export function prepareResidentialSharedThCSequence(input: ResidentialSharedThCC
         pm1Closures: openingGroup.protectedBays.map(bay => integrator.getThCProtectedRprot(hour, group.id, bay)) });
       const fans = ceilingFans.advance(hour, season.inSeasonAsIfCooled(), state);
       const externalAir = createWeatherExternalAirState(climate);
-      const previousAir = createInternalAirState(kelvinToCelsius(state.thermal.air), state.humidity);
+      const previousAir = createBbioInternalAirState(kelvinToCelsius(state.thermal.air), bbioCalculatedWater(state.humidity));
       // REQ-051 §6.3.3.1.5: actual supply precedes thermal needs and reads h−1 states.
       const ventilation = blowsAirIn(input.system)
         ? calculateBlowingHour(input.system, { hour, groupId: group.id, externalAir,

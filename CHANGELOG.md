@@ -6,7 +6,7 @@ Each version says what it changes in **calculated results** and in **declaration
 
 ### Calculated results
 
-Results of a declaration that 0.16.0 accepts change in four cases only: the Bbio closest to official results of a home with windows that open, the DH closest to official results of a home that stores more heat over the year than over two weeks, the Cep closest to official results of homes with a gas or wood boiler that makes hot water, and the Bbio of a home beside an office. The homes in the study files that we compared are read as before.
+Results of a declaration that 0.16.0 accepts change in four cases only: the Bbio closest to official results of a home with windows that open, the DH closest to official results of a home that stores more heat over the year than over two weeks, the Cep closest to official results of homes with a gas or wood boiler that makes hot water, and the Bbio of a home beside an office. Some houses above 800 m that got no DH and no Cep now get them. The homes in the study files that we compared are read as before.
 
 - **Offices alone** have a Bbio, from a declaration and from a study file with one zone and one group. DH and Cep are not calculated for them. (AMB-360 to AMB-363)
 - **Closest to official results** has one more rule for Bbio, reported to us from hourly results: when people come home to a room that cools down, the windows are half open in that hour (`windows-on-return`). Bbio changes by at most 0.5 % in the study files that we compared, up or down, and is a little closer to them on average. The results by the text stay as they are, and so do DH and Cep. (AMB-364)
@@ -14,12 +14,14 @@ Results of a declaration that 0.16.0 accepts change in four cases only: the Bbio
 - **Two hot water tanks in a row, closest to official results:** a new rule for Cep, where a heat pump and a boiler have a tank each. Hot water leaves in steps of a quarter of the second tank, not of the smaller one (`draw-by-second-tank`). It was found on one study, where Cep goes from 5 % too high to within 0.3 %. The results by the text stay as they are. (AMB-380)
 - **Hot water of boilers, closest to official results:** the rule `hot-water-at-full-load` now also holds for wood boilers and for boilers behind heat pumps, and what a boiler loses at rest counts as fuel as it is. With a gas boiler in each home Cep rises by 0.2 to 0.4 %, in one study and in our example. With wood boilers it rises by 1.5 and 1.8 % in the one study that we have. The results by the text stay as they are. (AMB-381)
 - **An office beside a home** now has the blinds and the humidity of offices, not those of homes. In our example Bbio goes from 122.405 to 122.399. (AMB-360)
+- **A house high in the mountains** gets its DH and Cep also when the correction for altitude makes the air slightly drier than dry. Both stopped there before, and the Bbio did not. The published calculation and the one closest to official results both go on. (AMB-368, [issue 426](https://github.com/bartcortooms/libthbce2020/issues/426))
 - **Known differences with study files of offices.** Four studies were predicted first. With the closest rules, Bbio is within 1 % of the file in two of them and 4 and 6 % above it in the others. Those two have about a fifth too much light, and one has 19 % too little heating and 83 % too much cooling. We found no cause in the text. [The comparison](docs/validation.md#offices-bbio-predicted-first) says what we looked at.
 
 ### Declarations and interface
 
 - **Offices have usage 3**, their number in Annexe III Tableau 4. The library wrote 16, which is a restaurant there. A saved part with 16 and `bureauxLighting` is still read as an office.
 - **`importRsee` reads a building of offices**, with notes such as `OFFICE_AIRFLOW_DIFFERS`, `LIGHT_SHARES` and `MEETING_ROOM_LIGHT`. It refuses offices with a permit from 2026.
+- **`libthbce2020/fast` refuses with the code `STOPPED`** where it threw an error for a house, such as one with an electric tank that stays too cold.
 
 ## 0.16.0
 
