@@ -128,6 +128,15 @@ export function ceilingOn(item: Figures, key: Judged): Nearest {
     ? nearest
     : { key, value: item.values[key], limit: item.limits[key], over: Boolean(item.over[key]) }
 }
+/**
+ * How far apart two DH can be, in °C·h, and still be of the same summer. A window that opens or stays shut on a rounding
+ * difference moves the year by as much as this, and the fast calculation may round the other way.
+ */
+export const sameDh = 3
+export const nearDh = (fig: Figure, a: Figures, b: Figures) =>
+  fig === 'dh' && Math.abs(a.values.dh! - b.values.dh!) <= sameDh
+/** Nobody can say that one is more than the other: they are that near, and one of them is of the fast calculation. */
+export const tooClose = (fig: Figure, a: Figures, b: Figures) => nearDh(fig, a, b) && Boolean(a.fast || b.fast)
 /** The difference between two values once both are rounded as shown; zero when the reader would see the same figure. */
 export const visible = (key: AnyFigure, delta: number) => (Math.abs(delta) >= 0.5 * 10 ** -digits[key] ? delta : 0)
 

@@ -16,7 +16,7 @@ import { sizeOffer, sizeRange } from './equipment.ts'
 import { exacts, titles, wordsFor } from './options.ts'
 import { answered, canAssume, hasKinds, kindsOf, knownOf, questionsOf } from './kinds.ts'
 import { phone } from './screen.ts'
-import { computed, digits, mains, names, tightest } from './figures.ts'
+import { computed, digits, mains, names, tightest, tooClose } from './figures.ts'
 import { between, endsFor } from './ends.ts'
 import { figuresFor } from './results.ts'
 import { isSection, largestBay } from './model.ts'
@@ -29,7 +29,7 @@ import type { Path } from './budget.ts'
 import type { Decision } from './own.ts'
 import type { Choice, Exact, Offered } from './options.ts'
 import { isDeclaration, isDescribed } from './house-kind.ts'
-import type { Figure, Future, Inputs, NeedRun, Patch, Setting } from './types.ts'
+import type { Figure, Figures, Future, Inputs, NeedRun, Patch, Setting } from './types.ts'
 
 /** The arrows go from choice to choice, and Enter or the space bar takes one: each is a year to calculate. */
 interface Radios {
@@ -316,11 +316,17 @@ function lossHere(key: Offered) {
   )
 }
 /** Two future years in a row where the warmer climate gives the lower DH, when the figures of this house show it. */
-function coolerWhenWarmer(list: Choice[], inputs: Inputs, dh: (i: number) => number | undefined) {
+function coolerWhenWarmer(list: Choice[], inputs: Inputs, dh: (i: number) => Figures | undefined) {
   const degrees: Partial<Record<Future, string>> = { '2c': '+2 °C', '27c': L('+2,7 °C', '+2.7 °C'), '4c': '+4 °C' },
-    at = list.findIndex(
-      (item, i) => (item.patch.future ?? inputs.future) !== 'now' && (dh(i + 1) ?? Infinity) < (dh(i) ?? -Infinity)
-    )
+    at = list.findIndex((item, i) => {
+      const [less, more] = [dh(i), dh(i + 1)]
+      return (
+        (item.patch.future ?? inputs.future) !== 'now' &&
+        Boolean(less && more) &&
+        more!.values.dh! < less!.values.dh! &&
+        !tooClose('dh', less!, more!)
+      )
+    })
   if (at < 0) return ''
   const [less, more] = [at, at + 1].map(i => degrees[list[i].patch.future ?? inputs.future])
   return L(` Ici, ${more} donne même moins de DH que ${less}.`, ` Here ${more} even gives less DH than ${less}.`)
@@ -695,7 +701,7 @@ export function panel(key: Offered, answer: Child = null, why: Child = null) {
         : null
     )
   }
-  const dh = (i: number) => (list[i] ? figures(list[i], 'dh')?.values.dh : undefined),
+  const dh = (i: number) => (list[i] ? figures(list[i], 'dh') : undefined),
     intro = introOf(key, inputs, key === 'future' ? coolerWhenWarmer(list, inputs, dh) : ''),
     seen = list.flatMap(item => mains.map(k => near(item, k))).filter(item => item?.over)
   const words = [intro ? h('p', rich(intro)) : null, asThickness(key, tried ?? inputs), lossHere(key), knownHere(key)],

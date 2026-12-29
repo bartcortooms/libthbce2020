@@ -77,7 +77,12 @@ export function rangeOf(home: Home, fig: Figure) {
   const years = yearsOf(home, fig)
   if (!years) return
   const values = years.map(item => item.values[fig]!)
-  return { low: Math.min(...values), high: Math.max(...values), own: years[0] }
+  return {
+    low: Math.min(...values),
+    high: Math.max(...values),
+    own: years[0],
+    fast: years.some(({ fast }) => fast)
+  }
 }
 
 /** What stands in the place of the range. A count of what the fast calculation gives would be over before one can read it. */

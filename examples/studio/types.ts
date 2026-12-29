@@ -150,6 +150,8 @@ export interface Figures {
   makeUp?: MakeUp | undefined
   /** The DH of each part of a building in parts. `values.dh` is then the highest. */
   dhOf?: readonly (number | undefined)[] | undefined
+  /** These are of the fast calculation, and not of the library. */
+  fast?: true
 }
 /** The parts of the figures of a year, as far as a year without its hours tells them. */
 export interface MakeUp {

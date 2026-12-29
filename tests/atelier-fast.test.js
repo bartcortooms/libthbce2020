@@ -4,12 +4,15 @@ import { readFileSync } from 'node:fs'
 import { URL } from 'node:url'
 import { gzipSync } from 'node:zlib'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { gainWords } from '../examples/studio/answer-gain.ts'
 import { ceilingsKey } from '../examples/studio/ceilings-key.ts'
+import { effectOf } from '../examples/studio/effects.ts'
 import { digits, mains } from '../examples/studio/figures.ts'
 import { fixed } from '../examples/studio/i18n.ts'
 import { declare, describedInputs } from '../examples/studio/model.ts'
-import { possible } from '../examples/studio/options.ts'
-import { chosenFigures, comesSoon, dismiss, figuresFor, want } from '../examples/studio/results.ts'
+import { possible, signature } from '../examples/studio/options.ts'
+import { keepQuick } from '../examples/studio/quick.ts'
+import { chosenFigures, comesSoon, dismiss, figuresFor, remember, want } from '../examples/studio/results.ts'
 import { request } from '../examples/studio/worker.ts'
 import { packYears } from '../examples/weather/pack.js'
 
@@ -154,6 +157,39 @@ describe('The fast calculation beside the library', () => {
     expect(key({ zone: 'H3' })).not.toBe(key({}))
     expect(key({ cooling: true })).not.toBe(key({}))
     expect(ceilingsKey(declare(home(12.5)))).not.toBe(key({}))
+  })
+
+  it('says of no choice that it moves DH where the fast calculation cannot tell', () => {
+    const inputs = home(14),
+      dh = value => ({ values: { dh: value }, limits: { dh: 1250 }, over: { dh: false } }),
+      houses = possible('wall', inputs).map(({ patch }) => ({ ...inputs, ...patch })),
+      effect = () => effectOf('wall', 'dh', { inputs, files }),
+      others = houses.filter(house => signature(house, files) !== signature(inputs, files))
+    remember(inputs, dh(700), files, 'dh')
+    keepQuick(signature(inputs, files), { dh: dh(700.4) })
+    others.forEach((house, i) => keepQuick(signature(house, files), { dh: dh(i ? 702.9 : 697.2) }))
+    expect(effect()).toMatchObject({ whole: true, gain: 0, loss: 0 })
+    // The library can tell.
+    for (const [i, house] of others.entries()) remember(house, dh(i ? 702 : 698), files, 'dh')
+    expect(effect().gain * 1250).toBeCloseTo(2)
+    expect(effect().loss * 1250).toBeCloseTo(2)
+    // A larger step needs no library.
+    const wide = home(14.1)
+    remember(wide, dh(700), files, 'dh')
+    for (const { patch } of possible('wall', wide)) {
+      const name = signature({ ...wide, ...patch }, files)
+      keepQuick(name, { dh: dh(name === signature(wide, files) ? 700 : 690) })
+    }
+    expect(effectOf('wall', 'dh', { inputs: wide, files }).gain * 1250).toBeCloseTo(10)
+  })
+
+  it('says of no answer that it narrows the range of DH where the fast calculation cannot tell', () => {
+    const said = (fig, after, fast) => gainWords(fig, { low: 683, high: 743, fast }, { ...after, fast }),
+      near = { low: 685, high: 741 }
+    expect(said('dh', near, true)).toMatch(/^Avec votre réponse, DH\s:\sde\s685\sà\s741/)
+    expect(said('dh', near, false)).toMatch(/resserre la fourchette/)
+    expect(said('dh', { low: 689, high: 697 }, true)).toMatch(/resserre la fourchette/)
+    expect(said('cep', near, true)).toMatch(/resserre la fourchette/)
   })
 
   it('loses no year when one takes more than a minute, as on a computer that slept', async () => {

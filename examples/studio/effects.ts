@@ -2,7 +2,7 @@
 // again. The list of settings is ordered by it, and every order here only holds for the house and the figure it names.
 import { request } from './worker.ts'
 import { figuresFor, quickFor, want } from './results.ts'
-import { mains, tightest } from './figures.ts'
+import { mains, nearDh, tightest, tooClose } from './figures.ts'
 import { choices, possible, settingsOf } from './options.ts'
 import { bothEnds, otherEnd } from './ends.ts'
 import { state, emit } from './store.ts'
@@ -28,6 +28,8 @@ export interface Effect {
   key: Offered
   whole: boolean
   own: number
+  /** The figures of the house as it is. */
+  home: Figures
   best: Point
   worst: Point
   gain: number
@@ -67,15 +69,19 @@ export function effectOf(
       .map(item => ({ ...item, share: place(item.patch, item.figures!) })) as Point[]
   if (!points.length) return
   const best = points.reduce((a, b) => (b.share < a.share - 1e-9 ? b : a)),
-    worst = points.reduce((a, b) => (b.share > a.share + 1e-9 ? b : a))
+    worst = points.reduce((a, b) => (b.share > a.share + 1e-9 ? b : a)),
+    /** How much less it is than the house: nothing where the fast calculation cannot tell the two apart. */
+    less = ({ figures, share }: Point) =>
+      tooClose(fig, home!, figures) ? 0 : nearDh(fig, home!, figures) ? own - shareOf(figures, fig, value) : own - share
   return {
     key,
     whole: all.every(({ figures }) => figures),
     own,
+    home: home!,
     best,
     worst,
-    gain: Math.max(0, own - best.share),
-    loss: Math.max(0, worst.share - own)
+    gain: Math.max(0, less(best)),
+    loss: Math.max(0, -less(worst))
   }
 }
 

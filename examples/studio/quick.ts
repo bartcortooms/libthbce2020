@@ -20,10 +20,12 @@ export const giveUp = () => {
 /** One number for a figure. Cep has two values. */
 const markOf = (fig: Figure, { values }: Figures) => [fig, values[fig], fig === 'cep' ? values.cepNr : ''].join()
 export function keepQuick(name: string, quick: Quick) {
-  known.set(name, quick)
+  const marked: Quick = {}
+  known.set(name, marked)
   for (const fig of mains) {
     const figures = quick[fig]
     if (!figures) continue
+    marked[fig] = { ...figures, fast: true }
     const mark = markOf(fig, figures),
       names = alike.get(mark) ?? []
     if (!names.includes(name)) alike.set(mark, [...names, name])

@@ -111,7 +111,7 @@ function reach(values: number[]) {
   const [first = 0, second = 0] = values.toSorted((a, b) => b - a)
   return second > 0 && first > 2.5 * second ? 1.6 * second : first
 }
-const valueAt = (point: Point, fig: Figure) => {
+const valueAt = (point: Pick<Point, 'figures'>, fig: Figure) => {
   const { key } = tightest(point.figures, fig)
   // With wood the two values of Cep part ways, and the one that is judged is given.
   return key === 'cepNr' && !asOne(point.figures)
@@ -222,8 +222,8 @@ export function leverList(root: HTMLElement) {
       far = !known
         ? '…'
         : known.gain > slight || (group === 'better' && known.gain >= known.loss)
-          ? [L('jusqu’à ', 'down to '), h('b.less', valueAt(known.best, fig))]
-          : [L('au pire ', 'at worst '), h('b.more', valueAt(known.worst, fig))]
+          ? [L('jusqu’à ', 'down to '), h('b.less', valueAt(known.gain ? known.best : { figures: known.home }, fig))]
+          : [L('au pire ', 'at worst '), h('b.more', valueAt(known.loss ? known.worst : { figures: known.home }, fig))]
     return h(
       'button.lever',
       {

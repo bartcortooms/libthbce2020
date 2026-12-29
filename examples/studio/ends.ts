@@ -18,6 +18,10 @@ export const bothEnds = (inputs: Inputs): Inputs[] => {
 export const endsFor = (inputs: Inputs, files: WeatherFiles, fig?: Figure, own?: Figures) =>
   bothEnds(inputs).map((house, i) => (i ? undefined : own) ?? (own ? chosenFigures : figuresFor)(house, files, fig))
 
+/** The same of a house that was chosen, also before its year is there: what it changes is only said by the library. */
+export const chosenEnds = (inputs: Inputs, files: WeatherFiles, fig: Figure, own?: Figures) =>
+  bothEnds(inputs).map((house, i) => (i ? undefined : own) ?? chosenFigures(house, files, fig))
+
 /** One figure, or the lowest and the highest of the two ends. While an end is not known the dots say so. */
 export function between(ends: readonly (Figures | undefined)[], key: AnyFigure, places = digits[key]) {
   const values = ends.map(item => item?.values[key]).filter(value => value !== undefined)
