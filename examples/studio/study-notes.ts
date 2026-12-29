@@ -52,12 +52,14 @@ const read: Partial<Record<Code, string>> = {
     'Chaudière gaz à condensation de chaque logement, pour le chauffage et l’eau chaude : puissance, rendements, pertes à l’arrêt et auxiliaires (annexe III, § 8.19), avec les tuyaux d’eau chaude dans le volume chauffé.',
   SHARED_GAS_BOILER:
     'Chaudières gaz communes à condensation, hors du volume chauffé, pour les radiateurs et un ballon d’eau chaude : nombre, puissance, rendements, pertes à l’arrêt et auxiliaires (annexe III, § 8.19 et 9.14).',
+  SHARED_WOOD_BOILER:
+    'Chaudières à bois communes, hors du volume chauffé, pour les radiateurs et un ballon d’eau chaude : nombre, puissance, rendements, pertes à l’arrêt et auxiliaires (annexe III, § 8.19 et 9.14).',
   HEAT_NETWORK:
     'Sous-station d’un réseau de chaleur, pour les radiateurs du bâtiment et un ballon d’eau chaude : nombre, puissance et pertes, avec la part de chaleur renouvelable du réseau (annexe III, § 8.28 et tableau 333).',
   SHARED_HEAT_PUMP:
     'Pompes à chaleur communes sur air extérieur, pour les radiateurs du bâtiment et un ballon d’eau chaude : nombre, performance, limites, compresseur et auxiliaires (annexe III, § 8.23 et 9.14).',
   BOILER_BEHIND_PUMP:
-    'Chaudières gaz à condensation derrière les pompes à chaleur, pour le ballon et les radiateurs : nombre, puissance, rendements, pertes à l’arrêt et auxiliaires (annexe III, § 8.19 et 9.14).',
+    'Chaudières gaz à condensation derrière les pompes à chaleur, pour le même ballon ou un second, et pour les radiateurs : nombre, puissance, rendements, pertes à l’arrêt et auxiliaires (annexe III, § 8.19 et 9.14).',
   SHARED_HEATING_PIPES:
     'Tuyaux de chauffage entre la production commune et les logements : longueur, pertes et circulateur (annexe III, § 8.9 et 8.10).',
   HEAT_PUMP:
@@ -104,20 +106,24 @@ const read: Partial<Record<Code, string>> = {
     'Le fichier donne à la pompe à chaleur une puissance d’auxiliaires certifiée de 0 : aucune consommation en veille n’est comptée. Son mode froid utilise le code 2 pour une valeur par défaut, donc 0 n’est pas lu comme un défaut (AMB-263).',
   HOT_WATER_REPRESENTED:
     'Pour le DH, la machine qui chauffe l’eau est remplacée par une autre, sur air extérieur, qui garde l’eau stockée à 55 °C jour et nuit. Le DH dépend de la chaleur que perdent les ballons et les tuyaux, et leurs pertes viennent du fichier.',
+  BOILER_LEFT_OUT:
+    'Une chaudière gaz se trouve dans le volume chauffé, derrière les pompes à chaleur. Calculé seul, le DH compte les pertes des ballons, dont l’eau reste à 55 °C, mais pas celles de la chaudière (AMB-307).',
   ELECTRIC_TANK_REPRESENTED:
     'Pour le DH, la résistance d’un ballon électrique est remplacée par une machine sur air extérieur au moins aussi puissante. Le thermostat et ses heures viennent du fichier (AMB-236).',
   ELECTRIC_TANK_DEFAULT:
-    'Le fichier dit que les pertes d’un ballon électrique sont celles par défaut. Nous prenons celles d’un ballon debout (annexe III, tableau 282, p. 1091). Si le fichier écrit une autre valeur à côté, elle ne sert pas. Le format publié ne dit pas comment lire si le ballon est debout ou couché : c’est notre lecture (AMB-236).',
+    'Le fichier dit que les pertes du ballon sont celles par défaut, et que c’est un ballon électrique, debout ou couché. Nous prenons la ligne de ce ballon (annexe III, tableau 282, p. 1091), aussi quand une pompe à chaleur le chauffe. Si le fichier écrit une autre valeur à côté, elle ne sert pas. Le format publié n’explique pas ses numéros : 1 pour couché et 2 pour debout, c’est notre lecture (AMB-236 et AMB-311).',
   TANKS_OUTSIDE:
     'Les ballons communs sont hors du volume chauffé. Ni eux ni ce qui les chauffe ne réchauffent les logements : le DH n’en dépend pas (annexe III, § 9.14.3.2.6).',
   WATER_PIPES_OUTSIDE:
-    'Des tuyaux d’eau chaude vers les robinets passent en partie hors du volume chauffé. Ce qu’ils y perdent ne réchauffe aucune pièce : le DH est calculé sans cette partie (annexe III, éq. 1732 et 1733). Le Cep en aurait besoin et n’est pas calculé.',
+    'Des tuyaux d’eau chaude vers les robinets passent en partie hors du volume chauffé. Ce qu’ils y perdent ne réchauffe aucune pièce : le DH est calculé sans cette partie (annexe III, éq. 1732 et 1733). Le Cep compte ces pertes derrière une pompe à chaleur qui fait aussi l’eau chaude. Derrière un autre équipement, il n’est pas calculé (AMB-266).',
   TANKS_OF_GROUPS:
     'Des ballons d’eau chaude servent plusieurs groupes ou les deux zones. Chacun en a une part selon sa surface, avec sa propre eau chaude (annexe III, éq. 988 et 2362).',
   LOOP_OF_BUILDINGS:
     'La boucle d’eau chaude dessert plusieurs bâtiments, zones ou groupes. Celui-ci en a sa part selon la surface (annexe III, éq. 1737).',
   LOOP_WITHOUT_LOSS:
     'Le fichier donne des pertes nulles aux tuyaux de la boucle d’eau chaude. Nous les prenons telles quelles, mais tout tuyau perd de la chaleur : le Cep peut être trop favorable.',
+  WOOD_BOILER_READING:
+    'Le fichier donne les rendements des chaudières à bois sans la chaleur de la vapeur d’eau. Ils sont divisés par 1,08 (annexe III, tableau 116). L’eau des chaudières est à 70 °C au moins, comme le texte le fixe.',
   HEAT_NETWORK_READING:
     'Le fichier donne le type de réseau de chaleur et la classe d’isolation de la sous-station par des nombres qu’il n’explique pas. Ils sont lus dans l’ordre du tableau 247 de l’annexe III. Ils ne changent que les pertes de la sous-station.',
   TANKS_AND_HOMES:
@@ -126,6 +132,38 @@ const read: Partial<Record<Code, string>> = {
     'Plusieurs logements décrits ensemble. Un logement moyen est calculé : son DH et ses consommations par m² sont ceux de l’ensemble.',
   CONDENSER:
     'Le fichier ne décrit pas l’échange entre la pompe à chaleur et l’eau du ballon. Il a la valeur conventionnelle d’un chauffe-eau.',
+  EXTRACTED_AIR_ELSEWHERE:
+    'Un chauffe-eau thermodynamique prend sa chaleur, d’après le fichier, dans le caisson de ventilation d’autres logements du bâtiment. Il reçoit l’air, les conduits et le ventilateur de ce caisson. Cet air est supposé aussi chaud que celui de ses propres logements, car chaque partie du bâtiment est calculée seule (AMB-286). Si le numéro du caisson est une erreur de l’étude, le Cep change un peu.',
+  EMITTER_CLASS_CORRECTED:
+    'Le fichier donne à la pompe à chaleur une classe d’émetteurs qui n’est pas celle des radiateurs qu’elle chauffe : 1 est pour des planchers lourds et 4 pour l’air (annexe III, p. 752 et 809). Le texte définit la classe par les émetteurs : nous prenons 2, celle des radiateurs (AMB-287).',
+  WATER_BELOW_NEED:
+    'La pompe à chaleur produit une eau à température constante, plus basse que celle dont les radiateurs ont besoin au dimensionnement. Le texte juge une telle installation incohérente (annexe III, éq. 983, p. 665). Elle est calculée à la température du fichier, comme le dit l’éq. 1010. Son COP, et donc le Cep, peuvent être trop favorables. Vérifiez les deux températures dans l’étude (AMB-287).',
+  ROOM_AND_WATER_MACHINE:
+    'Dans chaque logement, une seule unité extérieure chauffe l’air des pièces et le ballon, et rafraîchit les pièces si le fichier le dit. Ses performances pour chaque usage, ses limites, son compresseur et ses auxiliaires viennent du fichier. À chaque heure, l’eau chaude passe en premier (annexe III, § 8.23.3.7, AMB-300 à AMB-302).',
+  AIR_HEATING:
+    'Dans chaque logement, une machine air/air chauffe seulement, par ses unités intérieures. Ses performances, ses limites, son compresseur et ses auxiliaires viennent du fichier (annexe III, § 8.23, AMB-278).',
+  AIR_UNIT_CLASS:
+    'Le fichier donne à une machine air/air la classe d’émetteurs des ventilo-convecteurs (3), et non celle des systèmes à air (4). Elle est calculée ainsi : après un arrêt, elle met 6 minutes à monter en température au lieu de 2 (annexe III, tableau 216, p. 809, AMB-278).',
+  INDOOR_FANS_MODULATED:
+    'Les unités intérieures gainables ont leurs propres ventilateurs. La puissance et le débit du fichier sont lus comme ceux de toutes les unités décrites ensemble. La batterie froide n’est froide qu’autant que le besoin de l’heure le demande, 9 °C au moins, et elle assèche l’air quand elle est assez froide (annexe III, éq. 819 et 820, AMB-270).',
+  AIR_GENERATIONS:
+    'Les unités intérieures dépendent de plusieurs machines, ou d’une machine qui sert aussi un autre groupe de la zone. Chaque machine reçoit le besoin de ses unités, selon leur part de la surface. Les groupes se partagent sa consommation selon ce qu’ils demandent (AMB-271).',
+  SORTS_OF_HEATERS:
+    'Les pièces sans unité intérieure ont deux sortes d’émetteurs électriques. Chacune chauffe sa part de la surface (AMB-272).',
+  WRITTEN_SHARES:
+    'Des unités intérieures et des émetteurs électriques chauffent les mêmes pièces. Chacun donne la part de chaleur écrite dans le fichier, divisée par la somme de toutes les parts (annexe III, éq. 796 à 799, AMB-303).',
+  SHARES_NOT_OF_TABLE:
+    'Les parts de chaleur écrites dans le fichier pour les unités intérieures et les émetteurs électriques ne sont pas celles du tableau pour cette zone climatique (annexe III, p. 532), ou leur somme n’est pas un. Elles sont calculées comme elles sont écrites (AMB-304).',
+  PART_COOLED:
+    'D’après le fichier, une partie seulement de la surface est climatisée. La méthode rafraîchit quand même tout le groupe, et les unités présentes donnent tout le froid (annexe III, éq. 797 et 798, AMB-305).',
+  COOLING_NOT_USED:
+    'La machine peut rafraîchir, mais le bâtiment n’est pas climatisé d’après le fichier. Elle ne chauffe donc que les pièces et l’eau (AMB-306).',
+  AUXILIARY_DEFAULT:
+    'Le fichier marque la puissance des auxiliaires de la machine air/air comme une valeur par défaut, et donne aussi une part. Nous prenons la valeur par défaut de 2 %, et non cette part (AMB-273).',
+  TANK_SHARE_ZERO:
+    'Le fichier donne à l’appoint électrique ou à la chaudière derrière la pompe à chaleur une part nulle du ballon. Le haut du ballon n’aurait alors pas d’eau : il est calculé avec quatre couches égales (AMB-275).',
+  WATER_HEATERS_BY_HOMES:
+    'Le fichier compte un chauffe-eau par logement dans une génération qui sert plusieurs groupes. Chaque groupe reçoit ceux de ses logements, et non une part de tous selon la demande (AMB-286).',
   EXTRACTED_AIR_SHARED:
     'Plusieurs chauffe-eau prennent leur chaleur dans l’air d’un même caisson de ventilation. Chacun est calculé avec tout l’air de ce caisson, comme l’équation est écrite (annexe III, éq. 1453). Le même air peut donc donner sa chaleur plusieurs fois : le Cep peut être un peu trop favorable.',
   WATER_COMPRESSOR:
@@ -329,13 +367,17 @@ const lines: Record<string, ((study: OpenedStudy) => Line) | undefined> = {
     L('Eau chaude stockée, pour le DH', 'Stored hot water, for DH'),
     L('gardée à 55 °C jour et nuit', 'kept at 55 °C day and night')
   ],
+  BOILER_LEFT_OUT: () => [
+    L('Chaudière dans le volume chauffé, pour le DH', 'Boiler among the heated rooms, for DH'),
+    L('ses pertes ne sont pas comptées', 'its losses are not counted')
+  ],
   ELECTRIC_TANK_REPRESENTED: () => [
     L('Ballon électrique, pour le DH', 'Electric tank, for DH'),
     L('thermostat du fichier', 'thermostat of the file')
   ],
   ELECTRIC_TANK_DEFAULT: () => [
-    L('Pertes du ballon électrique', 'Losses of the electric tank'),
-    L('par défaut, ballon debout', 'default, standing tank')
+    L('Pertes du ballon', 'Losses of the tank'),
+    L('par défaut, selon le type de ballon du fichier', 'default, by the kind of tank in the file')
   ],
   TANKS_OUTSIDE: () => [
     L('Ballons communs hors du volume chauffé', 'Shared tanks outside the heated volume'),
@@ -379,6 +421,10 @@ const lines: Record<string, ((study: OpenedStudy) => Line) | undefined> = {
   SHARED_BOILER_READING: () => [
     L('Rendements des chaudières communes', 'Efficiencies of the shared boilers'),
     L('divisés par 1,11 pour compter toute l’énergie du gaz', 'divided by 1.11 to count all the energy of the gas')
+  ],
+  WOOD_BOILER_READING: () => [
+    L('Rendements des chaudières à bois', 'Efficiencies of the wood boilers'),
+    L('divisés par 1,08 pour compter toute l’énergie du bois', 'divided by 1.08 to count all the energy of the wood')
   ],
   HEATER_ORDER: () => [
     L('Ordre des pompes à chaleur et des chaudières', 'Order of the heat pumps and the boilers'),
@@ -436,6 +482,79 @@ const lines: Record<string, ((study: OpenedStudy) => Line) | undefined> = {
       'Exchange between the heat pump and the water of the tank'
     ),
     L('valeur conventionnelle d’un chauffe-eau', 'conventional value of a water heater')
+  ],
+  EXTRACTED_AIR_ELSEWHERE: () => [
+    L('Air extrait d’autres logements', 'Extracted air of other flats'),
+    L('pris comme le fichier le dit', 'taken as the file says')
+  ],
+  EMITTER_CLASS_CORRECTED: () => [
+    L('Classe d’émetteurs de la pompe à chaleur', 'Emitter class of the heat pump'),
+    L('celle des radiateurs, contre le fichier', 'that of the radiators, against the file')
+  ],
+  WATER_BELOW_NEED: () => [
+    L('Eau trop froide pour les radiateurs', 'Water too cool for the radiators'),
+    L(
+      'calculée comme dans le fichier, le Cep peut être trop favorable',
+      'calculated as in the file, Cep may be too favourable'
+    )
+  ],
+  ROOM_AND_WATER_MACHINE: () => [
+    L('Une machine pour l’air et l’eau chaude', 'One machine for the air and the hot water'),
+    L('l’eau chaude passe en premier à chaque heure', 'hot water comes first in each hour')
+  ],
+  AIR_HEATING: () => [
+    L('Chauffage air/air', 'Air-to-air heating'),
+    L('une machine par logement, selon le fichier', 'one machine in each home, by the file')
+  ],
+  AIR_UNIT_CLASS: () => [
+    L('Classe des unités intérieures', 'Class of the indoor units'),
+    L('ventilo-convecteurs, comme dans le fichier', 'fan coils, as in the file')
+  ],
+  INDOOR_FANS_MODULATED: () => [
+    L('Ventilateurs des unités gainables', 'Fans of the units with ducts'),
+    L(
+      'la puissance écrite vaut pour toutes, le froid suit le besoin',
+      'the written power is that of all, the cold follows the need'
+    )
+  ],
+  AIR_GENERATIONS: () => [
+    L('Plusieurs machines air/air', 'Several air-to-air machines'),
+    L('chacune reçoit le besoin de ses unités', 'each gets the need of its own units')
+  ],
+  SORTS_OF_HEATERS: () => [
+    L('Deux sortes d’émetteurs électriques', 'Two sorts of electric heaters'),
+    L('chacune chauffe sa part de la surface', 'each heats its part of the floor')
+  ],
+  WRITTEN_SHARES: () => [
+    L('Unités et émetteurs dans les mêmes pièces', 'Units and heaters in the same rooms'),
+    L('chacun donne la part écrite dans le fichier', 'each gives the part written in the file')
+  ],
+  SHARES_NOT_OF_TABLE: () => [
+    L('Parts de chaleur hors du tableau', 'Parts of the heat not those of the table'),
+    L('calculées comme dans le fichier', 'calculated as in the file')
+  ],
+  PART_COOLED: () => [
+    L('Une partie climatisée', 'A part is cooled'),
+    L('la méthode rafraîchit tout le groupe', 'the method cools the whole group')
+  ],
+  COOLING_NOT_USED: () => [
+    L('Froid de la machine', 'Cooling by the machine'),
+    L(
+      'non compté, le bâtiment n’est pas climatisé dans le fichier',
+      'not counted, the building has no air conditioning in the file'
+    )
+  ],
+  AUXILIARY_DEFAULT: () => [
+    L('Auxiliaires de la machine air/air', 'Auxiliaries of the air-to-air machine'),
+    L('valeur par défaut de 2 %', 'default of 2%')
+  ],
+  TANK_SHARE_ZERO: () => [
+    L('Part de l’appoint dans le ballon', 'Part of the backup in the tank'),
+    L('nulle dans le fichier, quatre couches égales à la place', 'zero in the file, four equal layers instead')
+  ],
+  WATER_HEATERS_BY_HOMES: () => [
+    L('Un chauffe-eau par logement', 'One water heater for each flat'),
+    L('comptés ensemble dans le fichier', 'counted together in the file')
   ],
   EXTRACTED_AIR_SHARED: () => [
     L('Air extrait pour plusieurs chauffe-eau', 'Extracted air for several water heaters'),
@@ -643,6 +762,22 @@ const onlyCep = new Set<string>([
   'STOVE_LEVELS',
   'CONDENSER',
   'EXTRACTED_AIR_SHARED',
+  'EXTRACTED_AIR_ELSEWHERE',
+  'EMITTER_CLASS_CORRECTED',
+  'WATER_BELOW_NEED',
+  'WATER_HEATERS_BY_HOMES',
+  'ROOM_AND_WATER_MACHINE',
+  'AIR_HEATING',
+  'AIR_UNIT_CLASS',
+  'INDOOR_FANS_MODULATED',
+  'AIR_GENERATIONS',
+  'SORTS_OF_HEATERS',
+  'WRITTEN_SHARES',
+  'SHARES_NOT_OF_TABLE',
+  'PART_COOLED',
+  'COOLING_NOT_USED',
+  'AUXILIARY_DEFAULT',
+  'TANK_SHARE_ZERO',
   'EXTRACTED_AIR_PATH',
   'WATER_COMPRESSOR',
   'CHARGE_EXCHANGER',
@@ -655,6 +790,7 @@ const onlyCep = new Set<string>([
   'MACHINES_OF_HOUSES',
   'ZONES_SHARE_HEATERS',
   'SHARED_BOILER_READING',
+  'WOOD_BOILER_READING',
   'HEAT_NETWORK_READING',
   'HEATER_ORDER',
   'CEILING_FAN_CODES',
@@ -669,8 +805,8 @@ const onlyCep = new Set<string>([
 /** The installations that the library reads whole: see docs/rsee.md. */
 const wholePlant = () =>
   L(
-    'Pour le Cep d’une étude, nous savons calculer huit installations. Une pompe à chaleur air/eau qui alimente des radiateurs et le ballon d’eau chaude, seule ou avec un radiateur électrique. Une chaudière gaz à condensation par logement, qui alimente des radiateurs et chauffe l’eau sans ballon. Des chaudières gaz communes à condensation, hors du volume chauffé, pour les radiateurs et un ballon d’eau chaude. La sous-station d’un réseau de chaleur, pour les radiateurs et un ballon d’eau chaude. Des pompes à chaleur air/eau communes pour les radiateurs et un ballon d’eau chaude, seules, avec un appoint électrique, ou, hors du volume chauffé, avec des chaudières gaz à condensation. Des radiateurs électriques avec des chauffe-eau thermodynamiques, sur air extérieur ou extrait. Avec ces mêmes chauffe-eau, une pompe à chaleur air/air réversible dans toutes les pièces, ou partout sauf dans les salles de bains, chauffées par des radiateurs électriques. Ou, encore avec ces chauffe-eau, un poêle à bois avec thermostat dans une maison, aidé par des radiateurs électriques.',
-    'For the Cep of a study we can calculate eight installations. An air-to-water heat pump that feeds radiators and the hot-water tank, alone or with one electric heater. One gas condensing boiler in each home, which feeds radiators and heats the water without a tank. Shared gas condensing boilers outside the heated volume, for the radiators and a hot-water tank. The substation of a heat network, for the radiators and a hot-water tank. Shared air-to-water heat pumps for the radiators and a hot-water tank, alone, with an electric backup, or, outside the heated volume, with gas condensing boilers. Electric heaters with heat pump water heaters, on outdoor or extracted air. With those same water heaters, a reversible air-to-air heat pump in every room, or in all but the bathrooms, which have electric heaters. Or, again with those water heaters, a wood stove with a thermostat in a house, helped by electric heaters.'
+    'Pour le Cep d’une étude, nous savons calculer neuf installations. Une pompe à chaleur air/eau qui alimente des radiateurs et le ballon d’eau chaude, seule ou avec un radiateur électrique. Une chaudière gaz à condensation par logement, qui alimente des radiateurs et chauffe l’eau sans ballon. Des chaudières gaz communes à condensation, hors du volume chauffé, pour les radiateurs et un ballon d’eau chaude. Des chaudières à bois communes, placées et raccordées de la même façon. La sous-station d’un réseau de chaleur, pour les radiateurs et un ballon d’eau chaude. Des pompes à chaleur air/eau communes pour les radiateurs et un ballon d’eau chaude, seules, avec un appoint électrique, ou, hors du volume chauffé, avec des chaudières gaz à condensation. Des radiateurs électriques avec des chauffe-eau thermodynamiques, sur air extérieur ou extrait. Avec ces mêmes chauffe-eau, une pompe à chaleur air/air réversible dans toutes les pièces, ou partout sauf dans les salles de bains, chauffées par des radiateurs électriques. Ou, encore avec ces chauffe-eau, un poêle à bois avec thermostat dans une maison, aidé par des radiateurs électriques.',
+    'For the Cep of a study we can calculate nine installations. An air-to-water heat pump that feeds radiators and the hot-water tank, alone or with one electric heater. One gas condensing boiler in each home, which feeds radiators and heats the water without a tank. Shared gas condensing boilers outside the heated volume, for the radiators and a hot-water tank. Shared wood boilers, placed and connected in the same way. The substation of a heat network, for the radiators and a hot-water tank. Shared air-to-water heat pumps for the radiators and a hot-water tank, alone, with an electric backup, or, outside the heated volume, with gas condensing boilers. Electric heaters with heat pump water heaters, on outdoor or extracted air. With those same water heaters, a reversible air-to-air heat pump in every room, or in all but the bathrooms, which have electric heaters. Or, again with those water heaters, a wood stove with a thermostat in a house, helped by electric heaters.'
   )
 const why: Partial<Record<Code, () => Line>> = {
   TWO_ZONES: () => [
@@ -711,15 +847,15 @@ const why: Partial<Record<Code, () => Line>> = {
   ZONES_SHARE_GENERATION: () => [
     L('un équipement commun aux deux zones', 'equipment shared by both zones'),
     L(
-      'Une chaudière, ou une autre machine qu’une pompe à chaleur avec un ballon, sert les deux zones du bâtiment dans le volume chauffé. Ses pertes dépendent des deux à la fois, et nous calculons chaque zone à part.',
-      'A boiler, or another machine than a heat pump with a tank, serves both zones of the building from among the heated rooms. Its losses depend on both together, and we calculate each zone by itself.'
+      'Une chaudière seule, ou une autre machine sans ballon, sert les deux zones du bâtiment dans le volume chauffé. Ses pertes dépendent des deux à la fois, et nous calculons chaque zone à part.',
+      'A boiler alone, or another machine without a tank, serves both zones of the building from among the heated rooms. Its losses depend on both together, and we calculate each zone by itself.'
     )
   ],
   ZONES_SHARE_PLANT: () => [
     L('une production commune aux deux zones', 'a plant shared by both zones'),
     L(
-      'Un ballon, une chaudière ou une pompe à chaleur sert les deux zones du bâtiment. Nous ne savons calculer que des chaudières gaz à condensation hors du volume chauffé, ou des pompes à chaleur sur air extérieur, avec un ballon.',
-      'A tank, a boiler or a heat pump serves both zones of the building. We can only calculate gas condensing boilers outside the heated volume, or heat pumps on outdoor air, with a tank.'
+      'Un ballon, une chaudière ou une pompe à chaleur sert les deux zones du bâtiment. Nous ne savons calculer que des chaudières gaz à condensation ou à bois hors du volume chauffé, ou des pompes à chaleur sur air extérieur, avec un ballon.',
+      'A tank, a boiler or a heat pump serves both zones of the building. We can only calculate gas condensing boilers or wood boilers outside the heated volume, or heat pumps on outdoor air, with a tank.'
     )
   ],
   PROTECTION: () => [
@@ -813,8 +949,8 @@ const why: Partial<Record<Code, () => Line>> = {
   INERTIA_VALUES: () => [
     L('l’inertie séquentielle ou annuelle', 'the sequential or annual inertia'),
     L(
-      'L’inertie séquentielle ou annuelle est absente, sa surface d’échange est nulle, ou son code n’existe pas dans la méthode.',
-      'The sequential or annual inertia is missing, its exchange area is zero, or the method does not know its code.'
+      'L’inertie séquentielle ou annuelle est absente, sa surface d’échange est nulle, ou son code n’existe pas dans la méthode. Pour une classe d’inertie annuelle, notre DH est loin du résultat officiel et nous ne savons pas pourquoi : nous ne le donnons pas.',
+      'The sequential or annual inertia is missing, its exchange area is zero, or the method does not know its code. For a class of annual inertia our DH is far from the official result and we do not know why, so we do not give it.'
     )
   ],
   HOT_WATER_SYSTEM: () => [
@@ -845,6 +981,13 @@ const why: Partial<Record<Code, () => Line>> = {
       'Values of the shared boilers, heat pumps or substations, of their pipes or of their hot-water loop are missing, or those pipes also serve another building.'
     )
   ],
+  WOOD_BOILER_DEFAULT_LOSS: () => [
+    L('les pertes à l’arrêt des chaudières à bois', 'the loss at rest of the wood boilers'),
+    L(
+      'Le fichier leur donne une valeur par défaut. Avec celle du texte (annexe III, éq. 1074), notre Cep était bien au-dessus du résultat officiel dans la seule étude comparée, et nous ne savons pas pourquoi. Avec des pertes déclarées, le Cep est calculé.',
+      'The file marks it as a default. With the default of the text (Annexe III, Eq. 1074) our Cep was far above the official result in the one study we compared, and we do not know why. With a declared loss, Cep is calculated.'
+    )
+  ],
   OTHER_BUILDING: () => [
     L('un autre bâtiment sur la même production', 'another building on the same plant'),
     L(
@@ -862,8 +1005,8 @@ const why: Partial<Record<Code, () => Line>> = {
   PERMIT_DATE: () => [
     L('un permis d’après 2023', 'a permit from after 2023'),
     L(
-      'La date du permis écrite dans le fichier n’est pas lisible, ou elle est antérieure à 2024. Nous n’avons les règles du Cep que depuis 2024.',
-      'The date of the permit in the file cannot be read, or is before 2024. We only have the rules of Cep since 2024.'
+      'La date du permis écrite dans le fichier n’est pas lisible, ou elle est antérieure à 2022. La RE2020 vaut pour les logements dont le permis a été déposé depuis janvier 2022.',
+      'The date of the permit in the file cannot be read, or is before 2022. The RE2020 holds for homes with a permit filed since January 2022.'
     )
   ],
   HEATING_SYSTEM: () => [L('un chauffage non pris en charge', 'heating that is not supported'), wholePlant()],
@@ -885,8 +1028,8 @@ const why: Partial<Record<Code, () => Line>> = {
   WATER_TOO_COOL: () => [
     L('une eau trop froide pour les radiateurs', 'water that is too cool for the radiators'),
     L(
-      'Le chauffage produit une eau à température constante, plus basse que celle dont les radiateurs ont besoin. La méthode ne le permet pas (annexe III, éq. 983, p. 665).',
-      'The heating makes water at one constant temperature, below what the radiators need. The method does not allow this (Annexe III, Eq. 983, p. 665).'
+      'La chaudière produit une eau à température constante, plus basse que celle dont les radiateurs ont besoin. La méthode ne le permet pas (annexe III, éq. 983, p. 665).',
+      'The boiler makes water at one constant temperature, below what the radiators need. The method does not allow this (Annexe III, Eq. 983, p. 665).'
     )
   ],
   EMITTER_CLASS: () => [
@@ -920,15 +1063,15 @@ const why: Partial<Record<Code, () => Line>> = {
   HOT_WATER_NETWORK: () => [
     L('un réseau d’eau chaude commun', 'a shared hot-water network'),
     L(
-      'L’eau chaude passe par une boucle ou un autre réseau commun. Pour le Cep d’une étude, nous ne le calculons que derrière des chaudières gaz ou des pompes à chaleur communes à tout le bâtiment.',
-      'The hot water runs through a loop or another shared network. For the Cep of a study we only calculate that behind gas boilers or heat pumps for the whole building.'
+      'L’eau chaude passe par une boucle ou un autre réseau commun. Pour le Cep d’une étude, nous ne le calculons que derrière des chaudières gaz ou à bois, une sous-station ou des pompes à chaleur communes à tout le bâtiment.',
+      'The hot water runs through a loop or another shared network. For the Cep of a study we only calculate that behind gas or wood boilers, a substation or heat pumps for the whole building.'
     )
   ],
   HOT_WATER_PIPES_OUTSIDE: () => [
     L('des tuyaux d’eau chaude hors du volume chauffé', 'hot-water pipes outside the heated volume'),
     L(
-      'Des tuyaux entre le ballon et les robinets passent hors du volume chauffé. Le DH n’en dépend pas. Pour le Cep d’une étude, nous ne calculons pas encore leurs pertes.',
-      'Pipes between the tank and the taps run outside the heated volume. DH does not depend on them. For the Cep of a study we do not calculate their losses yet.'
+      'Des tuyaux entre le ballon et les robinets passent hors du volume chauffé. Le DH n’en dépend pas. Pour le Cep d’une étude, nous ne calculons leurs pertes que derrière une pompe à chaleur qui chauffe aussi les pièces, et si toutes leurs valeurs sont là.',
+      'Pipes between the tank and the taps run outside the heated volume. DH does not depend on them. For the Cep of a study we only calculate their losses behind a heat pump that also heats the rooms, and when all their values are there.'
     )
   ],
   ELECTRICITY_PRODUCTION: () => [

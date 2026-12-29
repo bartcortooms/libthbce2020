@@ -8,6 +8,7 @@
  * air/water models share the part-load calculation of §8.23.3.7.4. Figure 118
  * gives the air/air matrix, pivot, coefficients and temperatures.
  */
+import { inTimeLeft, timeLeftForRooms } from './one-machine-for-rooms-and-water.js';
 import { type Celsius, type Watts, type WattHours, hours, wattHours, watts } from '../../utils/units.js';
 import {
   type HeatingMatrixSpec, type IdleRatioInput, type CompressorControl, type MeasuredPerformanceStatus,
@@ -68,6 +69,8 @@ export const AIR_AIR_HEATING_MATRIX: HeatingMatrixSpec = Object.freeze({
  * Declare this integer category separately from the duration.
  */
 export const AIR_AIR_EMITTER_TYPOLOGY = 4;
+/** AMB-278: a heating-only machine may also be entered with 3 « ventilo convecteurs », 6 minutes. Its indoor unit is a fan with a coil. */
+const HEATING_ONLY_TYPOLOGIES: readonly unknown[] = [AIR_AIR_EMITTER_TYPOLOGY, 3];
 
 /** §8.23.3.7.3 heating limits: Theta_min_am on outdoor air, Theta_max_av on printed θaval (AMB-059). */
 export type AirToAirHeatingLimits =
@@ -100,7 +103,7 @@ interface AirToAirHeatPumpBase {
   /** Rdim: identical machines; a multi-split is one machine with its indoor units. */
   readonly identicalMachines: number;
   readonly idleRatio: IdleRatioInput;
-  /** Fonc_compr with Typo_emetteur_ch, which must be 4 (air systems). */
+  /** Fonc_compr with Typo_emetteur_ch: 4 (air systems), or 3 (fan coils, AMB-278). */
   readonly compressor: CompressorControl;
   readonly limits: AirToAirHeatingLimits;
 }
@@ -152,6 +155,8 @@ export interface AirToAirHeatPumpHourRequest {
   readonly meanIndoorAirC: Celsius;
   /** ✅ §8.17 Aut_ch: the generation heating authorisation of this hour. */
   readonly heatingAuthorized: boolean;
+  /** AMB-300: the part of this hour in which the same machine makes hot water, which comes first. None if absent. */
+  readonly hotWaterTime?: number;
 }
 
 /** Typed refusal naming the exact declaration path. */
@@ -264,9 +269,9 @@ function structuralIssues(value: unknown): readonly Refusal[] {
     return [refuse('.compressor.kind', compressor.kind === undefined ? 'MISSING_INPUT' : 'INVALID_DECLARATION',
       'Declare Fonc_compr explicitly (ON_OFF = 2 or VARIABLE = 1); it has no conventional value.')];
   }
-  if (isRecord(compressor) && compressor.emitterTypology !== AIR_AIR_EMITTER_TYPOLOGY) {
+  if (isRecord(compressor) && !HEATING_ONLY_TYPOLOGIES.includes(compressor.emitterTypology)) {
     return [refuse('.compressor.emitterTypology', compressor.emitterTypology === undefined ? 'MISSING_INPUT' : 'INVALID_DECLARATION',
-      'Typo_emetteur_ch must be 4 « systèmes à air » for the declared air emitter (Table 216 Dfou0 = 2 min).')];
+      'Typo_emetteur_ch must be 4 « systèmes à air » for the declared air emitter (Table 216 Dfou0 = 2 min), or 3 « ventilo convecteurs » (6 min) when the product is entered so.')];
   }
   if (product.identicalMachines !== undefined &&
       (!Number.isSafeInteger(product.identicalMachines) || (product.identicalMachines as number) < 1)) {
@@ -343,7 +348,7 @@ export function prepareAirToAirHeatPump(product: AirToAirHeatPumpGenerator): Pre
  * 1. Eq1405 θamont = θext; Eqs1012/898 θaval = θi,moy of the single served group.
  * 2. Bilinear Figure 118 COP/Pabs, §8.23.3.7.3 limits at (θamont, θaval).
  * 3. Eq1295 Q/Rdim; Eqs1298–1304 (ON_OFF) or 1305–1318 (VARIABLE) with Deq = 0,5 min
- *    and Dfou0 = 2 min (Typo_emetteur_ch = 4).
+ *    and Dfou0 = 2 min (Typo_emetteur_ch = 4), or 6 min for 3.
  * 4. Eq1324 Waux0 at zero load or outside limits, booked only while §8.17 Aut_ch authorises
  *    the heating-only generator (A 30021 « qu'au cours de la saison de chauffage si le
  *    générateur est mono-service chauffage »).
@@ -360,14 +365,14 @@ export function calculateAirToAirHeatPumpHour(product: PreparedAirToAirHeatPump,
   const indoor = finite('meanIndoorAirC', request.meanIndoorAirC, -50, 100);
   if (typeof request.heatingAuthorized !== 'boolean') throw new Error(`${LABEL} heatingAuthorized must be an explicit boolean.`);
   const limits = product.limits;
-  const core = calculateHeatingHourCore({ spec: AIR_AIR_HEATING_MATRIX, usefulCop: product.usefulCop,
+  const core = inTimeLeft(calculateHeatingHourCore({ spec: AIR_AIR_HEATING_MATRIX, usefulCop: product.usefulCop,
     absorbedPowerW: product.absorbedPowerW, control: product, compressor: product.compressor,
     limits: limits.selector === 'NONE' ? { selector: 'NONE', minimumUpstreamC: undefined, maximumDownstreamC: undefined }
       : { selector: limits.selector, minimumUpstreamC: limits.minimumOutdoorAirC, maximumDownstreamC: limits.maximumIndoorAirC },
     identicalMachines: product.identicalMachines, requestedEnergyIncludingCarry: requested,
     upstreamC: outdoor, downstreamC: indoor,
-    // Mono-service heating: the whole machine-hour belongs to heating when authorised.
-    availableFraction: 1, authorized: request.heatingAuthorized });
+    // The whole hour, or what the hot water has left of it (Eqs. 1293 and 1325).
+    availableFraction: timeLeftForRooms(request.hotWaterTime).heating, authorized: request.heatingAuthorized }));
   const rdim = product.identicalMachines;
   const oneHour = hours(1);
   // ✅ Eqs1295/1298/1329–1330 and generation Eq1028: a request-selected MIN

@@ -1,3 +1,4 @@
+import { oneMachineForRoomsAndWater } from '../core/generation/one-machine-for-rooms-and-water.js';
 import { prepareManualLogComplementaryHeating, requireManualLogHeatingCheckpoint } from '../simulation/manual-log-complementary-heating.js';
 /**
  * Each definition describes one component kind.
@@ -46,6 +47,7 @@ import { assessResidentialCooledCheckpoint, assessResidentialCooledThC, assessTh
 import { nonDuctedAirServedAreaSumIssue } from '../core/thermal-model/dh-heating-emission.js';
 import { requireIndependentCoolerDeclaration, requireIndependentCoolerProduct } from './independent-cooler-declarations.js';
 import { extractedAirIssue } from '../core/ventilation/extracted-air.js';
+import { pipeOutsideIssue } from '../core/thermal-model/hot-water-pipe-outside.js';
 import { hotWaterLoopIssue } from '../core/thermal-model/hot-water-loop.js';
 import { boilerBehindHeatPumpIssue } from '../simulation/boiler-behind-heat-pump.js';
 import { homesOnHeatPumpIssue } from '../simulation/homes-on-heat-pump.js';
@@ -58,7 +60,7 @@ import type { AirToAirHeatPumpComponent, DirectJouleHeatingComponent, DirectJoul
   GroupService, HeatingOnlyAirWaterHeatPumpComponent, IndependentAirToAirCoolerComponent, InstallationComponent, InstallationService, InstantaneousJouleHotWaterComponent, NaturalGasCondensingCombiBoilerComponent,
   PairedJouleTowelHeatingComponent, ManualLogStoveWithElectricPrincipalComponent, PelletStoveWithElectricComplementComponent, ReversibleAirToAirHeatPumpComponent, ReversibleSharedAirWaterHeatPumpComponent, ServiceStart,
   SharedAirWaterHeatPumpComponent, StandaloneGasWaterHeaterComponent, ThermodynamicWaterHeaterComponent, VentilationComponent,
-  BuildingPhotovoltaicComponent, HeatNetworkSubstationComponent, InstalledCeilingFanComponent, OptionalService, SharedGeneratorComponent } from './installation-graph.js';
+  BuildingPhotovoltaicComponent, HeatNetworkSubstationComponent, InstalledCeilingFanComponent, OptionalService, SharedGeneratorComponent, WoodBoilerComponent } from './installation-graph.js';
 import { isSharedGenerator } from './installation-graph.js';
 import { captureGasDayCeilingFan } from '../simulation/gas-radiator-heating.js';
 import { captureDhCeilingFanEnsemble, DhCeilingFanEnsembleInputError, isDhCeilingFanEnsemble } from '../core/thermal-model/dh-ceiling-fan-ensemble.js';
@@ -361,7 +363,7 @@ const directJouleHeating = defineComponent<DirectJouleHeatingComponent>()({
 });
 
 /** Existing admission boundary, expressed by the physical component pairs accepted below. */
-type SupportedComponentPair = typeof GAS_RADIATOR_PAIRS[number] | typeof COMBI_PAIR | 'HEAT_NETWORK_SUBSTATION|HEAT_NETWORK_SUBSTATION' | typeof STANDALONE_GAS_PAIR |
+type SupportedComponentPair = typeof GAS_RADIATOR_PAIRS[number] | typeof COMBI_PAIR | 'WOOD_BOILER|WOOD_BOILER' | 'HEAT_NETWORK_SUBSTATION|HEAT_NETWORK_SUBSTATION' | typeof STANDALONE_GAS_PAIR |
   typeof SHARED_HP_PAIR | typeof HEATING_ONLY_PAIRS[number] | typeof PELLET_PAIRS[number] | typeof MANUAL_LOG_PAIRS[number];
 /** The heating side of an engine pair: the kind, and for the heating-only air/water machine its emission too. */
 function engineHeating(heating: InstallationComponent): string {
@@ -632,6 +634,13 @@ const directJouleTankHotWater = defineComponent<DirectJouleTankHotWaterComponent
   },
 });
 
+/** AMB-300. A tank that names the machine of the rooms needs that machine in the same declaration. */
+function requireSameMachine({ system }: ThermodynamicWaterHeaterComponent, { HEATING: heating }: Peers): void {
+  let issue = '';
+  try { oneMachineForRoomsAndWater(system, 'generator' in heating ? heating.generator : heating as never); } catch (error) { issue = (error as Error).message; }
+  requireComposition(issue === '', 'INVALID_DECLARATION', ['installation.services.HEATING', 'installation.services.DOMESTIC_HOT_WATER'], issue);
+}
+
 /** AMB-172. A water heater on extracted air needs a ventilation that extracts, and one of its systems by name if there are several. */
 function requireExtractionForWaterHeater({ system }: ThermodynamicWaterHeaterComponent, { VENTILATION: ventilation }: Peers): void {
   if (!('system' in ventilation)) return;
@@ -680,10 +689,12 @@ const thermodynamicWaterHeater = defineComponent<ThermodynamicWaterHeaterCompone
   // The Th-D ECS emitter is the CET's own; the gas Th-D engine requires the copy, the Joule and air/air ones ignore it.
   placeDh: (component, _service, peers) => {
     requireExtractionForWaterHeater(component, peers);
+    requireSameMachine(component, peers);
     return { thermodynamicWaterHeater: component.system, ecsEmitter: component.system.emitter };
   },
   placeThc: (component, _service, peers) => {
     requireExtractionForWaterHeater(component, peers);
+    requireSameMachine(component, peers);
     const start = requireThcStart(component.start.thc, 'component');
     return { generator: component.system.generator, start: { carry: start.carry, undersizedHours: start.undersizedHours },
       fields: { domesticHotWater: { kind: 'THERMODYNAMIC_WATER_HEATER' }, thermodynamicWaterHeater: component.system,
@@ -692,8 +703,10 @@ const thermodynamicWaterHeater = defineComponent<ThermodynamicWaterHeaterCompone
   },
 });
 
-/** The boiler, or the substation of a network in its place (AMB-251). What they buy is all that differs here. */
-const sharedGenerator = <C extends SharedGeneratorComponent>(kind: C['kind'], label: { readonly heating: 'GAS_CONDENSING' | 'HEAT_NETWORK'; readonly domesticHotWater: 'INSTANTANEOUS_GAS_BOILER' | 'INSTANTANEOUS_HEAT_NETWORK' }, carrier: 'NATURAL_GAS' | 'NETWORK_HEAT', pair: SupportedComponentPair) => defineComponent<C>()({
+/** The component that has a generator of this kind. */
+const kindForGenerator = (kind: string | undefined) => kind === 'HEAT_NETWORK_SUBSTATION' || kind === 'WOOD_BOILER' ? kind : 'NATURAL_GAS_CONDENSING_COMBI_BOILER';
+/** The gas boiler, or in its place a wood boiler (AMB-280) or the substation of a network (AMB-251). What they buy is all that differs here. */
+const sharedGenerator = <C extends SharedGeneratorComponent>(kind: C['kind'], label: { readonly heating: 'GAS_CONDENSING' | 'WOOD_BOILER' | 'HEAT_NETWORK'; readonly domesticHotWater: 'INSTANTANEOUS_GAS_BOILER' | 'INSTANTANEOUS_WOOD_BOILER' | 'INSTANTANEOUS_HEAT_NETWORK' }, carrier: 'NATURAL_GAS' | 'WOOD' | 'NETWORK_HEAT', pair: SupportedComponentPair) => defineComponent<C>()({
   services: ['HEATING', 'DOMESTIC_HOT_WATER'],
   label,
   fuelPosts: { [carrier]: ['heating', 'ecs'] },
@@ -710,8 +723,8 @@ const sharedGenerator = <C extends SharedGeneratorComponent>(kind: C['kind'], la
   owners: component => [component.installation.generator],
   validate(component, group, path) {
     requireComponentKeys(component, ['id', 'kind', 'installation', 'distribution', 'hotWater', 'start'], path);
-    requireComposition((component.installation?.generator?.kind === 'HEAT_NETWORK_SUBSTATION') === (kind === 'HEAT_NETWORK_SUBSTATION'), 'INVALID_DECLARATION', [`${path}.installation.generator.kind`],
-      'A HEAT_NETWORK_SUBSTATION has the generator of that kind, and a boiler has a gas boiler.');
+    requireComposition(kindForGenerator(component.installation?.generator?.kind) === kind, 'INVALID_DECLARATION', [`${path}.installation.generator.kind`],
+      'A HEAT_NETWORK_SUBSTATION or a WOOD_BOILER has the generator of that kind, and the other boiler a gas boiler.');
     try { prepareSharedGasRadiatorHeating(component.installation, group.groupId); }
     catch (error) { throw invalidDeclaration(`${path}.installation`, error); }
     requireComposition(component.distribution === 'REAL_RADIATOR_HYDRAULIC_TYPE_1', 'INVALID_DECLARATION', [`${path}.distribution`],
@@ -757,6 +770,7 @@ const sharedGenerator = <C extends SharedGeneratorComponent>(kind: C['kind'], la
 });
 
 const combiBoiler = sharedGenerator<NaturalGasCondensingCombiBoilerComponent>('NATURAL_GAS_CONDENSING_COMBI_BOILER', { heating: 'GAS_CONDENSING', domesticHotWater: 'INSTANTANEOUS_GAS_BOILER' }, 'NATURAL_GAS', COMBI_PAIR);
+const woodBoiler = sharedGenerator<WoodBoilerComponent>('WOOD_BOILER', { heating: 'WOOD_BOILER', domesticHotWater: 'INSTANTANEOUS_WOOD_BOILER' }, 'WOOD', 'WOOD_BOILER|WOOD_BOILER');
 const heatNetworkSubstation = sharedGenerator<HeatNetworkSubstationComponent>('HEAT_NETWORK_SUBSTATION', { heating: 'HEAT_NETWORK', domesticHotWater: 'INSTANTANEOUS_HEAT_NETWORK' }, 'NETWORK_HEAT', 'HEAT_NETWORK_SUBSTATION|HEAT_NETWORK_SUBSTATION');
 
 const standaloneGasWaterHeater = defineComponent<StandaloneGasWaterHeaterComponent>()({
@@ -880,9 +894,10 @@ function requireSharedHpMachine(component: SharedHpComponent, group: GroupContex
   const storage = component.system.storage;
   requireComposition(((storage?.kind === 'BASE_ONLY_INDIRECT_SHARED_HP_ECS_TANK' && storage.productionType === 0 && storage.backup === 'NONE') ||
     ((storage?.kind === 'INDIRECT_SHARED_HP_ECS_TANK_WITH_INTEGRATED_JOULE' || storage?.kind === 'INDIRECT_SHARED_HP_ECS_TANK_WITH_BOILER_BACKUP') && storage.productionType === 1 &&
-      typeof storage.backup === 'object')) && storage.storageService === 'ECS_ONLY' &&
+      typeof storage.backup === 'object') ||
+    (storage?.kind === 'INDIRECT_SHARED_HP_ECS_TANK_WITH_SECOND_TANK' && storage.productionType === 2 && typeof storage.backup === 'object')) && storage.storageService === 'ECS_ONLY' &&
     storage.connection === 'LOWER_INDIRECT_CHARGE_EXCHANGER', 'UNSUPPORTED_COMPOSITION', [`${path}.system.storage`],
-  'Only explicit type0/type1 ECS-only lower-exchanger tanks are admitted (REQ-094).');
+  'Only explicit type0/type1/type2 ECS-only lower-exchanger tanks are admitted (REQ-094).');
   requireComposition(!reversible || storage.productionType === 0, 'UNSUPPORTED_COMPOSITION', [`${path}.system.storage.productionType`],
     'REQ-094 integrated tank backup is admitted on the double-service route only.');
   // REQ-093 scope: no heating backup on the triple service.
@@ -905,7 +920,8 @@ const SHARED_HP_SYSTEM_KEYS = ['kind', 'homes', 'tanks', 'emitter', 'secondary',
 function requireHomesOnHeatPump({ system }: SharedHpComponent, path: string, reversible: boolean): void {
   const stray = Object.keys(system).filter(key => !SHARED_HP_SYSTEM_KEYS.includes(key));
   requireComposition(stray.length === 0, 'INVALID_DECLARATION', stray.map(key => `${path}.system.${key}`), 'Unknown field for a shared heat pump.');
-  const issue = homesOnHeatPumpIssue(system, reversible), { primaryNetwork, distributionTemperature } = system.secondary ?? {};
+  const issue = homesOnHeatPumpIssue(system, reversible), { primaryNetwork, distributionTemperature, outsidePipe } = system.secondary ?? {}, outside = pipeOutsideIssue(outsidePipe);
+  requireComposition(outside === undefined, 'INVALID_DECLARATION', [`${path}.system.secondary.outsidePipe${outside?.at ?? ''}`], outside?.message ?? '');
   requireComposition(issue === undefined, 'INVALID_DECLARATION', [`${path}.system.${issue?.at}`], issue?.message ?? '');
   const loop = hotWaterLoopIssue(primaryNetwork, distributionTemperature);
   requireComposition(loop === undefined, 'INVALID_DECLARATION', [`${path}.system.secondary.primaryNetwork${loop?.at ?? ''}`], loop?.message ?? '');
@@ -942,7 +958,7 @@ const sharedAirWaterHeatPump = defineComponent<SharedAirWaterHeatPumpComponent>(
   owners: component => [component.system.heatPump,
     ...(component.system.heatingBackup === undefined ? [] : [component.system.heatingBackup]),
     ...(component.emitter.kind === 'HYDRONIC_RADIATORS_AND_ELECTRIC_EMITTER' ? [component.emitter.electric.generator] : []),
-    ...(component.system.storage.productionType === 1
+    ...(component.system.storage.productionType !== 0
       ? [{ generatorId: component.system.storage.backup.generatorId, generationId: component.system.storage.generationId }] : [])],
   validate(component, group, path) {
     // REQ-074's reversible triple-service machine (with its cooling link) is its own kind, never read here.
@@ -1071,7 +1087,7 @@ function requireAirToAirInstallation(component: AirToAirComponent, group: GroupC
 function airToAirHeatingFloor(emitter: AirToAirComponent['emitter'], path: string): HeatingFloorEmission {
   return { path: `${path}.emitter`,
     ordinarySlab: () => isAirUnitWithHeaters(emitter)
-      ? airUnitHeaters(emitter).every(([, heater]) => heater.convectionCategory !== 'FLOOR_OR_LOW_TEMPERATURE_RADIANT' && heater.spatialClass !== 'A')
+      ? airUnitHeaters(emitter).flatMap(([, own]) => [own, ...own.otherHeaters ?? []]).every(heater => heater.convectionCategory !== 'FLOOR_OR_LOW_TEMPERATURE_RADIANT' && heater.spatialClass !== 'A')
       : emitter?.kind === 'SINGLE_NON_DUCTED_AIR' && (emitter.spatialClass === 'B2' || emitter.spatialClass === 'C') };
 }
 /** The machine and the electric heaters beside its units. */
@@ -1618,6 +1634,7 @@ export const VENTILATION_ADMISSION: Readonly<Record<AdmissionRow, { readonly adm
   DIRECT_JOULE_TANK_HOT_WATER: { admits: ALL_VENTILATION },
   THERMODYNAMIC_WATER_HEATER: { admits: ALL_VENTILATION },
   NATURAL_GAS_CONDENSING_COMBI_BOILER: { admits: ALL_VENTILATION },
+  WOOD_BOILER: { admits: ALL_VENTILATION },
   HEAT_NETWORK_SUBSTATION: { admits: ALL_VENTILATION },
   STANDALONE_GAS_WATER_HEATER: { admits: ALL_VENTILATION },
   SHARED_AIR_WATER_HEAT_PUMP: { admits: ALL_VENTILATION },
@@ -1761,6 +1778,7 @@ export const CEILING_FAN_ADMISSION: Readonly<Record<AdmissionRow, SingleFanScope
   DIRECT_JOULE_TANK_HOT_WATER: 'ANY',
   THERMODYNAMIC_WATER_HEATER: 'ANY',
   NATURAL_GAS_CONDENSING_COMBI_BOILER: 'GAS_DAY',
+  WOOD_BOILER: 'GAS_DAY',
   HEAT_NETWORK_SUBSTATION: 'GAS_DAY',
   STANDALONE_GAS_WATER_HEATER: 'GAS_DAY',
   SHARED_AIR_WATER_HEAT_PUMP: 'MANUAL_DAY',
@@ -1818,6 +1836,7 @@ const definitions: { readonly [K in ComponentKind]: ComponentDefinition<Extract<
   DIRECT_JOULE_TANK_HOT_WATER: directJouleTankHotWater,
   THERMODYNAMIC_WATER_HEATER: thermodynamicWaterHeater,
   NATURAL_GAS_CONDENSING_COMBI_BOILER: combiBoiler,
+  WOOD_BOILER: woodBoiler,
   HEAT_NETWORK_SUBSTATION: heatNetworkSubstation,
   STANDALONE_GAS_WATER_HEATER: standaloneGasWaterHeater,
   SHARED_AIR_WATER_HEAT_PUMP: sharedAirWaterHeatPump,

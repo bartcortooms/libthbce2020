@@ -58,9 +58,11 @@ An application that writes a `BioclimaticDeclaration` or `StudyDeclaration` itse
 | --- | --- | --- | --- |
 | `hygieneFlows(rooms)` | `base`, `peak` and `weighted` airflow of a dwelling in m³/h. Declare `weighted` as the `hygieneFlow` of a Bbio ventilation system | Arrêté du 24 mars 1982, articles 3–4, FAQ RE2020-006 | `rooms` |
 | `slabOnGround(slab)` | Equivalent `uValue` of a slab and the soil under it, and `unroundedUValue` | Annexe IV §4.3.1.2.2.2.1, formulas 242–251 | `slab` |
+| `crawlSpaceFloor(floor)` | Equivalent `uValue` of a floor, the ventilated crawl space below it and the ground, `unroundedUValue`, and its parts `floorUValue`, `groundUValue` and `exteriorUValue` | Annexe IV §4.3.1.2.3.2, formulas 253–257 | `crawlSpace` |
 | `buriedWall(wall)` | A complete entry of `building.envelope.walls`, with its equivalent U and no sun | Annexe IV §4.3.1.2.2.2.4, formulas 32–33 | `buriedWall` |
 | `dryAirDensity(temperatureC)` | Density in kg/m³, for the `previousSupplyDensityKgPerM3` start of a double flow | Annexe III §6.3 | `temperatureC` |
 | `houseCeilings(facts)` | Bbio, Cep, Cep,nr and Ic énergie maxima of a single house | [Permit dates and limits](editions.md#ceilings-without-a-simulation) | `ceilings` |
+| `flatCeilings(facts)` | The same maxima of a building of flats | [Ceilings of flats](editions.md#ceilings-of-flats) | `ceilings` |
 
 `departmentClimateZones` is the table behind `climateZoneFor`: the zone of each of the 96 metropolitan departments, by code.
 
@@ -86,6 +88,7 @@ console.log(slab.uValue, wall.uValue, weighted) // 0.22 0.27 111.25
 - **Resistances exclude surface films.** `effectiveFloorResistance` includes the effect of the intermediate floor junctions, so do not declare those again as thermal bridges. `wallThickness` is that of the wall standing on the slab, not of the slab.
 - **Rounding.** Annexe IV §4.3.1.2 expresses the final U with two significant figures. `uValue` is that value, which the compact houses also use. `unroundedUValue` serves to compare variants.
 - **Slab.** The formulas are for a floor on the ground, not a basement floor. Use the whole floor, before any division into groups.
+- **Crawl space.** `floor.uValue` has the interior surface resistance on both faces, 0.17 + 0.17 m²·K/W for a floor without heating (Table 62). Beams and posts below the floor go in its two lists and not among the thermal bridges. The result is a loss to outdoors with b = 1. In `building.envelope.floors` it has `type: 'UNHEATED_SPACE'` and `bFactor: 1`. A `House` takes the same values in [`envelope.crawlSpace`](houses.md#a-house-over-a-crawl-space).
 - **Buried wall.** It must lie entirely against earth. Declare the exposed part of the same facade as a separate wall. `depth` runs from the outside ground down to the underside of the floor.
 - **Airflow.** The order covers one to seven main rooms. One main room with a bathroom and a separate WC is refused, since the two may share an outlet.
 
@@ -123,7 +126,7 @@ Cep and Cep,nr reuse the same Th-D and Th-C calculations. Requesting only Cep le
 - `lifts.liftsWh` is the electricity of the lifts for one flat, [when the building has one](collective.md#summer-comfort-and-energy-of-equal-flats). It is the whole of `occupantMobility`.
 - `commonParts.lightingWh` is the light of halls and stairs, [only in flats](collective.md#summer-comfort-and-energy-of-equal-flats). It is also in `lighting`.
 - `supply` gives the same for [a fan that only blows air in](ventilation.md#air-that-is-only-blown-in). Such a house has no `extractions`.
-- `climate` names the supplied years or the synthetic generator. `assumptions` includes the caller's source declarations and assumptions. `assumptionWarnings` identifies stale input paths. [Diagnostics](runtime.md) are bounded observations of the computation.
+- `climate` names the supplied years or the synthetic generator. `assumptions` includes the caller's source declarations and assumptions. `assumptionWarnings` identifies stale input paths, and an opening height that contradicts the windows of a shape or a drawing (AMB-238). [Diagnostics](runtime.md) are bounded observations of the computation.
 
 ## Compare two designs
 

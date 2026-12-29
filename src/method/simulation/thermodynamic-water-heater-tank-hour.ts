@@ -5,6 +5,7 @@
  * Same draw → secondary → thermostat → generator → finish sequence as the REQ-073
  * direct-Joule tank, with the §8.23 ECS-only generator in place of the Joule element.
  */
+import { recordDiagnostic } from '../validation/invariants/invariant-violation-log.js';
 import { prepareIntegratedTankJouleBackup, type IntegratedTankJouleBackup } from '../core/thermal-model/indirect-tank-joule-backup.js';
 import { prepareDhMiEcsDemand, type DhMiEcsDemandEmitter, type DhEcsColdWaterHour } from '../core/thermal-model/dh-ecs-demand.js';
 import { calculateDhStorageSecondaryDistributionHour, type DhRecoveredWaterHeat,
@@ -15,6 +16,7 @@ import { prepareThermodynamicWaterHeaterStorage, type ThermodynamicWaterHeaterSt
   type IndirectHpStorageCheckpoint } from '../core/thermal-model/dh-indirect-hp-storage.js';
 import { prepareThermodynamicWaterHeaterGenerator, calculateThermodynamicWaterHeaterHour,
   type ThermodynamicWaterHeaterGenerator } from '../core/generation/ecs-only-air-heat-pump.js';
+import type { RoomMachineHour } from '../core/generation/one-machine-for-rooms-and-water.js';
 import { type ExtractedAirHour } from '../core/ventilation/extracted-air.js';
 import { type Celsius, type Kelvin, type WattsPerKelvin, celsius, celsiusToKelvin, watts, wattHours,
   wattsPerKelvin } from '../utils/units.js';
@@ -86,7 +88,12 @@ export interface ThermodynamicWaterHeaterHourInput {
   readonly outdoorAirC: Celsius;
   /** AMB-171: the air behind the fan of the extraction, for a machine that takes that air. */
   readonly extractedAir?: ExtractedAirHour;
+  /** AMB-300: the machine of the rooms, when it heats this tank too. */
+  readonly roomMachine?: RoomMachineHour;
 }
+
+/** ✅ §9.14.3.2.4 and Eq. 1959, p. 1162: the message of the method, which the results carry (AMB-290). It comes once for each such period. */
+const COLD_FOR_A_WEEK = 'The tank of a heat pump water heater stayed below 55 °C for more than 168 hours in a row. The method gives an error message then: the tank can be too small for the homes, or its heaters may not run at the right hours (Annexe III Eq. 1959, AMB-290).';
 
 /** ✅ Eq1948 ECS-only setpoint. */
 export const THERMODYNAMIC_WATER_HEATER_SETPOINT_C = 55;
@@ -129,6 +136,10 @@ export function resolveThermodynamicWaterHeaterCondenser(system: Pick<Thermodyna
   }
   throw new Error('Thermodynamic water heater requires an explicit condenserCorrection: AMB_063_CONVENTIONAL_UAHX or an attributable DECLARED_PRODUCT_UA; a zero correction is not admitted (AMB-063 option A rejected).');
 }
+
+/** The conditions under which the main heater of a tank runs. Eq. 1814 is for a tank without a backup inside (AMB-312). */
+export const tankControllerConvention = (productionType: 0 | 1) => productionType === 0 ? 'AMB-062:PROGRAMMING_AND_EQ1813_AND_EQ1814' as const
+  : 'AMB-312:PROGRAMMING_AND_EQ1813' as const;
 
 /** One tank with its machine. The demand and the pipes are those of `part`, and each of its equal tanks gets the same share (Eq. 1952). */
 export function prepareThermodynamicWaterHeaterHour(
@@ -224,12 +235,9 @@ export function prepareThermodynamicWaterHeaterHour(
       storageAssemblyId: system.assemblyId, endHour: input.endHour, outdoorAirC: input.outdoorAirC,
       ...(input.extractedAir === undefined ? {} : { extractedAir: input.extractedAir }),
       exchangerViewC: plan.exchangerViewC, requestedEnergy: plan.currentControllerChargeRequest, called,
-      condenserTransferCoefficient: condenser.transferCoefficient });
+      condenserTransferCoefficient: condenser.transferCoefficient, ...(input.roomMachine === undefined ? {} : { roomMachine: input.roomMachine }) });
     const tankHour = tank.finishHour(plan, machine.suppliedEnergy, machine.remainingEnergy);
-    // ✅ §9.14.3.2.4 Eq1959: « Sur les 168 dernières heures, le ballon n'a jamais atteint sa température de consigne ».
-    if (tankHour.belowSetpointHours > 168) {
-      throw new Error('Thermodynamic water heater tank stayed below its 55°C setpoint for more than 168 consecutive hours.');
-    }
+    if (tankHour.belowSetpointHours === 169) recordDiagnostic('warn', COLD_FOR_A_WEEK);
     const recoveredForNextHour: DhRecoveredWaterHeat = Object.freeze({
       convective: watts(finite(tankHour.recoveredForNextHour.convective + secondaryHour.recoveredForNextHour.convective, 'convective recovery')),
       radiative: watts(finite(tankHour.recoveredForNextHour.radiative + secondaryHour.recoveredForNextHour.radiative, 'radiative recovery')) });
@@ -253,7 +261,7 @@ export function prepareThermodynamicWaterHeaterHour(
     standingLoss: tank.standingLoss, condenser, initialCheckpoint, evaluate,
     ambientConvention: tankAmbientConvention(system.location, room20C ? 'OWN_HYPOTHESIS:ECS_ONLY_INDOOR_20C'
       : mode === 'TH_C' ? 'REQ-076:TH_C_ECS_ONLY_INDOOR_23C' : 'AMB-062:TH_D_ECS_ONLY_INDOOR_23C'),
-    controllerConvention: 'AMB-062:PROGRAMMING_AND_EQ1813_AND_EQ1814' as const,
+    controllerConvention: tankControllerConvention(system.tank.productionType),
     idleConvention: 'REQ-081:PROGRAMMED_HOURS_BOOK_WAUX0_TO_ECS' as const,
     condenserConvention: condenser.kind === 'AMB_063_CONVENTIONAL_UAHX'
       ? 'AMB-063:THETA_B_MOY_ECH_PLUS_CAPPED_REQUEST_OVER_6_VTOT' as const

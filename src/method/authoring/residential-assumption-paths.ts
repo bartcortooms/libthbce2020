@@ -1,8 +1,9 @@
 /**
- * Report assumptions whose input paths name no declared value on the request.
+ * Report assumptions whose input paths name no declared value on the request, and an opening height that contradicts the windows.
  * Warnings leave assumptionsUsed and all indicator outcomes intact.
  */
 import type { ResidentialAssumptionWarning } from './residential-evaluation-types.js';
+import { openingHeightWarnings } from './opening-height-warning.js';
 
 /** Keys that name the prototype chain, never own declared data. */
 const PROTOTYPE_SEGMENTS: ReadonlySet<string> = new Set(['__proto__', 'prototype', 'constructor']);
@@ -34,8 +35,11 @@ export function addressesOwnData(root: unknown, path: string): boolean {
   return true;
 }
 
-/** Every caller or source assumption of `request` whose `inputPath` addresses no own data of that request, in request order. */
-export function residentialAssumptionWarnings(request: object): ResidentialAssumptionWarning[] {
+/** The opening heights that contradict the windows, then every assumption of `request` whose `inputPath` addresses no own data of it, in request order. */
+export const residentialAssumptionWarnings = (request: object): ResidentialAssumptionWarning[] =>
+  [...openingHeightWarnings(request), ...unaddressedAssumptions(request)];
+
+function unaddressedAssumptions(request: object): ResidentialAssumptionWarning[] {
   const descriptor = Object.getOwnPropertyDescriptor(request, 'assumptions');
   const assumptions: unknown = descriptor !== undefined && Object.hasOwn(descriptor, 'value') ? descriptor.value : undefined;
   if (!Array.isArray(assumptions)) return [];

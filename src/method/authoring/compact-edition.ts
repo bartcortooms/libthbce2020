@@ -2,6 +2,7 @@ import type { ResidentialMiMaximaInput } from '../core/regulatory/calculators/re
 import { BuildingUsage, ClimateZone, NoiseZone } from '../core/regulatory/types.js';
 import type { ResidentialHouseRequest } from './residential-evaluation-types.js';
 import type { CompactResidentialConstructionInput } from './compact-residential.js';
+import { groundFloorPath, hasNumericSoil } from './compact-ground-floor.js';
 import { isRecord, named, nonnegative, positive, rejectUnknownFields, type NeedWithExpertReason } from './compact-input.js';
 
 import { uses2026Envelope, type ResidentialEdition as Edition } from '../core/regulatory/residential-edition.js';
@@ -23,7 +24,7 @@ export function validateCompactEdition(input: CompactResidentialConstructionInpu
   occupiedGable: boolean, cooled: boolean, need: NeedWithExpertReason): void {
   // REQ-079. Earlier editions require a declared numeric conductivity.
   if (!uses2026Envelope(edition)) {
-    need(positive(input.envelope.slab?.soilConductivity), 'envelope.slab.soilConductivity',
+    need(hasNumericSoil(input.envelope), `${groundFloorPath(input.envelope)}.soilConductivity`,
       'Before May 2026, declare a positive numeric soil conductivity in W/(m·K). The no-information election needs the 2026 envelope route.');
   }
   // ✅ R172-4 Chapter V Part II. Category 2 is possible only when all four conditions hold.

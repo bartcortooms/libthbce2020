@@ -97,7 +97,8 @@ describe('a row of houses with the same equipment', () => {
       expect(two[figure].value, figure).toBeCloseTo(alone[figure].value, 5)
       expect(mixed[figure].status, figure).toBe('computed')
     }
-    expect(mixed.dh.value).toBeCloseTo(alone.dh.value, 5)
+    // The two divide the floor in another order, and a last digit can grow a little over a summer.
+    expect(mixed.dh.value).toBeCloseTo(alone.dh.value, 4)
     // At a constant pressure Eq. 862 is a plain power, so every hour of the pump has the factor (1.2^⅔ + 0.8^⅔) ÷ 2.
     const pumps = await Promise.all([[0.45, 0.45, 0.05, 0.05], [0.54, 0.36, 0.06, 0.04]].map(async ([a, b, c, d]) => {
       const study = importRseeEnergy(replaced(ownHeaters([a, b], [c, d]), /<Gest_Circ_2nd_Ch>3</g, '<Gest_Circ_2nd_Ch>2<'))
@@ -148,10 +149,17 @@ describe('a row of houses with the same equipment', () => {
     expect(codes(one.blockers)).toEqual([])
     expect(one.declaration.installation.components.find(item => item.id === 'heat-pump').system).toMatchObject({ homes: 2, storage: { position: { kind: 'HEATED_VOLUME' } }, heatPump: { heating: { identicalMachines: 1 } } })
     expect(blocked('<app_ecs>1<', '<app_ecs>9<')).toEqual(['HOT_WATER_VALUES'])
-    expect(blocked('<Lvc>40<', '<Lvc>50<')).toEqual(['HEATING_EMITTERS'])
+    // Radiators that differ in the length of their pipes alone are one set, and in more they are refused (AMB-276).
+    const longer = importRseeEnergy(replaced(row(2), '<Lvc>40<', '<Lvc>50<'))
+    expect(longer.blockers).toEqual([])
+    const heatedLengths = study => JSON.stringify(study.declaration.installation.components.find(item => item.id === 'heat-pump').hydraulic).match(/"\w*ength\w*":[\d.]+/g)
+    expect(heatedLengths(longer)[0]).toBe(heatedLengths(importRseeEnergy(row(2)))[0].replace('40', '45'))
+    expect(blocked('<Lvc>40<', '<Qnom_Ch>9</Qnom_Ch><Lvc>40<')).toEqual(['HEATING_EMITTERS'])
     expect(blocked(/<Rdim>2</, '<Rdim>1<')).toEqual(['HEATING_SYSTEM'])
-    // Two records of radiators for three homes.
-    expect(codes(importRseeEnergy(replaced(row(3), /<Emetteur>.*?<\/Emetteur>/s, '')).blockers)).toEqual(['HEATING_EMITTERS'])
+    // Two records of radiators for three homes are two sets of the group, which then has rooms without an emitter (AMB-258 and AMB-276).
+    const two = importRseeEnergy(replaced(row(3), /<Emetteur>.*?<\/Emetteur>/s, ''))
+    expect(codes(two.blockers)).toEqual([])
+    expect(codes(two.approximated)).toContain('ROOMS_WITHOUT_EMITTER')
   })
 })
 
@@ -229,8 +237,12 @@ it('carries the emitter typology which the file enters, also the default of a wa
   const typology = value => importRseeEnergy(row(1).replace('<Typo_Emetteur_Ch>2<', `<Typo_Emetteur_Ch>${value}<`))
   const entered = result => result.declaration.installation.components.find(item => item.id === 'heat-pump').system.heatPump.heating.compressor.emitterTypology
   expect([entered(typology(2)), entered(typology(3))]).toEqual([2, 3])
-  // 1 is a heavy floor and 4 an emitter on air.
-  for (const value of [1, 4]) expect(codes(typology(value).blockers)).toEqual(['EMITTER_CLASS'])
+  // 1 is a heavy floor and 4 an emitter on air. The file has radiators, so they get 2 with a note (AMB-287).
+  for (const value of [1, 4]) {
+    expect(entered(typology(value))).toBe(2)
+    expect(codes(typology(value).approximated)).toContain('EMITTER_CLASS_CORRECTED')
+  }
+  expect(codes(typology(3).approximated)).not.toContain('EMITTER_CLASS_CORRECTED')
   expect(codes(typology(5).blockers)).toEqual(['HEAT_PUMP_VALUES'])
 })
 

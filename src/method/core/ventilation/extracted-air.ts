@@ -47,6 +47,11 @@ export interface ExtractionPath {
 /** One unit of a building, with its air, ducts and fan divided by the number of all homes, as the ventilation of the mean home is. */
 export interface ExtractionUnitOfHomes extends ExtractionPath {
   readonly unitId: string;
+  /**
+   * AMB-286: the unit draws from other homes of the building, so it is no part of this ventilation. Its values and `timesMeanHome` are then those of its
+   * own homes. Their air is taken to be as warm as that of these homes.
+   */
+  readonly ofOtherHomes?: true;
 }
 
 const AIR_HEAT_CAPACITY = 1006; // J/(kg·K), p. 408.
@@ -97,6 +102,7 @@ export function extractionPathOf(system: DhResidentialExtractionSystem, { system
 }
 
 function ownUnitIssue(system: DhResidentialExtractionSystem, ownUnit: ExtractionUnitOfHomes) {
+  if (ownUnit.ofOtherHomes) return undefined;
   const whole = extractionPathOf(system), larger = pathKeys.find(key => ownUnit[key] > whole[key] * (1 + 1e-6));
   return larger === undefined ? undefined : { at: 'ownUnit' as const, message: `The unit ${ownUnit.unitId} is a part of the ventilation, and its ${larger} is larger than that of the whole.` };
 }

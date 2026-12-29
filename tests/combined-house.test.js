@@ -13,7 +13,7 @@ import {
 
 // Our own figures for this version, from the synthetic climate. They show that something changed and are no proof that the
 // method is right. If the house is the same and one of them moves, a calculated result changed: see docs/releases.md.
-const recorded = { bbio: 88.55258, dh: 1298.30664, cep: 136.79316, cepNr: 136.79316 }
+const recorded = { bbio: 88.66789, dh: 1250.16032, cep: 136.75729, cepNr: 136.75729 }
 const tolerance = 1e-5
 
 const text = readFileSync(new URL('../examples/combined-house.json', import.meta.url), 'utf8')
@@ -232,8 +232,19 @@ const openBedroom = ({ shape, envelope }) => {
   envelope.atticWall = { uValue: 0.2, source }
   Object.assign(junctions, Object.fromEntries(['ridge', 'atticWallTop', 'atticWallFoot'].map(name => [name, { psiValue: 0.05, sfC: 0.002, sfE: 0.002, source }])))
 }
+/** A floor over a ventilated crawl space in the place of the slab. */
+const crawlSpace = ({ envelope }) => {
+  const { slab: { wallThickness, soilConductivity } } = envelope
+  delete envelope.slab
+  envelope.crawlSpace = { floor: { uValue: 0.25, intermediateLinearBridges: [], intermediatePointBridges: [] }, wallThickness, soilConductivity, groundInsulationResistance: 0,
+    aboveGroundHeight: 0.6, aboveGroundWallUValue: 2.5, depth: 0.2, ventilationOpeningArea: 0.08, wind: { kind: 'CONVENTIONAL_NO_MEASUREMENT' }, windProtection: 'AVERAGE',
+    source: 'Invented teaching value' }
+}
 
 const variants = [
+  { name: 'a floor over a crawl space', edits: [crawlSpace] },
+  { name: 'a floor over a crawl space, with a sunspace and an air unit', edits: [crawlSpace, sunspace, airUnit] },
+  { name: 'a floor over a crawl space, heated and cooled with the ground', edits: [groundCooling, crawlSpace] },
   { name: 'a floor heated and cooled with the ground', edits: [groundCooling] },
   { name: 'a floor heated and cooled with the ground, behind a sunspace', edits: [sunspace, groundCooling] },
   { name: 'a bedroom that is open up to the slopes', edits: [openBedroom] },
@@ -268,6 +279,10 @@ const variants = [
 ]
 
 const refused = [
+  { name: 'soil against the walls of a house over a crawl space', edit: target => { crawlSpace(target); target.shape.earth = { floorThicknessM: 0.4, sides: [{ sideId: 'north', heightM: 1 }] } },
+    path: 'shape.earth', reason: 'not over a crawl space' },
+  { name: 'a slab and a crawl space', edit: target => { const { slab } = target.envelope; crawlSpace(target); target.envelope.slab = slab },
+    path: 'envelope.crawlSpace', reason: 'not both' },
   { name: 'automatic shutters without the light limit of their control',
     edit: target => { automaticShutters(target); target.envelope.windowTypes.clear.gpmAutoController = { tophLimHighC: 25, tophLimLowC: 24 } },
     path: 'envelope.windowTypes.clear.gpmAutoController.eclimAutoLux', reason: 'no conventional value (Table 33)' },

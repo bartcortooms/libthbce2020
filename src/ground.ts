@@ -1,12 +1,29 @@
 import type { BioclimaticDeclaration, Declaration } from './house.js'
-import { guarded, invalid, requireKeys, snapshot } from './input.js'
+import { guarded, invalid, rejectAuthoring, requireKeys, snapshot } from './input.js'
 import { isRecord, named, nonnegative, positive } from './method/authoring/compact-input.js'
+import { crawlSpaceIssues, type CrawlSpaceInput } from './method/core/building/crawl-space-input.js'
 import { createBuriedWall, type BuriedWallParams } from './method/core/building/heated-buried-transmittance.js'
 import { expressCalculatedOpaqueUValue } from './method/core/building/opaque-surface-resistance.js'
 import { calculateSlabOnGroundUValue, type SlabOnGroundInput } from './method/core/building/slab-on-ground.js'
+import { calculateUnheatedSubfloorTransmittance } from './method/core/building/unheated-subfloor-transmittance.js'
 
 /** A floor lying on the ground. Metres, m², W/(m·K) and m²·K/W. Resistances exclude the surface films. */
 export type SlabOnGround = Declaration<SlabOnGroundInput>
+
+/**
+ * A floor over a crawl space that outside air ventilates through openings. Metres, m², W/(m·K), m²·K/W and W/(m²·K).
+ * `floor.uValue` has the interior surface resistance on both faces.
+ */
+export type CrawlSpaceFloor = Declaration<CrawlSpaceInput>
+
+export interface CrawlSpaceTransmittance extends GroundTransmittance {
+  /** Uf: the floor alone, with its beams and posts (Formula 254). W/(m²·K). */
+  readonly floorUValue: number
+  /** Ug: from the crawl space through the ground. W/(m²·K). */
+  readonly groundUValue: number
+  /** Ux: from the crawl space through its walls above the ground and its ventilation (Formula 257). W/(m²·K). */
+  readonly exteriorUValue: number
+}
 
 export interface GroundTransmittance {
   /** W/(m²·K), with the two significant figures of Annexe IV §4.3.1.2. Declare this value on the floor. */
@@ -97,6 +114,22 @@ export function slabOnGround(input: SlabOnGround): GroundTransmittance {
       const unroundedUValue = calculateSlabOnGroundUValue(slab as SlabOnGroundInput)
       return { uValue: expressCalculatedOpaqueUValue(unroundedUValue, 'Slab-on-ground').uValue, unroundedUValue }
     })
+  })
+}
+
+/**
+ * ✅ Annexe IV §4.3.1.2.3.2, formulas 253–257 (AMB-295). The equivalent U of a floor, the crawl space and the ground below it.
+ * It is a loss to outdoors with b = 1 (§1.4.3).
+ * AMB-297: the declared U of the floor has the interior film on both faces, 0.17 each or 0.10 above heating pipes.
+ */
+export function crawlSpaceFloor(input: CrawlSpaceFloor): CrawlSpaceTransmittance {
+  return guarded(() => {
+    const floor = snapshot(input, 'crawlSpace')
+    const reasons = crawlSpaceIssues(floor, 'crawlSpace', 'FLOOR')
+    if (reasons.length > 0) rejectAuthoring(reasons)
+    const { floorUValue, groundUValue, exteriorUValue, unroundedUValue, uValue } = combined('crawlSpace', () =>
+      calculateUnheatedSubfloorTransmittance({ ...floor as unknown as CrawlSpaceInput, kind: 'NATURALLY_VENTILATED_CRAWLSPACE' }, 'Crawl space'))
+    return { uValue, unroundedUValue, floorUValue, groundUValue, exteriorUValue }
   })
 }
 

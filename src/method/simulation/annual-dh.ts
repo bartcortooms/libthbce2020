@@ -1056,7 +1056,7 @@ function* residentialDhYear<S extends DhExtractionStartupState, V extends { pres
     const installed = input.installedCooling;
     if (!('generator' in installed)) throw new Error('installedCooling.generator requires the full independent mono-service cooler beside the shared heat pump.');
     const system = input.sharedHp;
-    const backups = [system.storage.productionType === 1 ? system.storage.backup.generatorId : undefined, system.heatingBackup?.generatorId];
+    const backups = [system.storage.productionType !== 0 ? system.storage.backup.generatorId : undefined, system.heatingBackup?.generatorId];
     if (installed.generator.generatorId === system.heatPump.generatorId || installed.generator.generationId === system.heatPump.generationId ||
         backups.includes(installed.generator.generatorId)) {
       throw new Error('installedCooling.generator must own a generator and generation distinct from the shared heat pump and its Joule backups.');
@@ -1081,7 +1081,7 @@ function* residentialDhYear<S extends DhExtractionStartupState, V extends { pres
       throw new Error('Reversible shared cooling is admitted with its floor only; radiators (REQ-096) serve the double-service house.');
     }
   }
-  if (shared && input.installedCooling !== undefined && !independentSharedCooling && 'sharedHp' in input && input.sharedHp.storage.productionType === 1) {
+  if (shared && input.installedCooling !== undefined && !independentSharedCooling && 'sharedHp' in input && input.sharedHp.storage.productionType !== 0) {
     throw new Error('REQ-094 integrated tank backup is admitted on the double-service route only.');
   }
   // REQ-093: Joule heating backup requires a double-service heat pump.
@@ -1829,7 +1829,7 @@ function* residentialDhYear<S extends DhExtractionStartupState, V extends { pres
         isHeatingSeasonWithoutCooling: authorization.heatingAuthorized && !authorization.coolingAuthorized,
         occupiedCoolingSetpoint: control.occupiedCoolingSetpointKelvin,
         // AMB-048: controls always consume the raw limit, before fan sensation credit.
-        rawComfortLimit: control.rawComfortTemperatureKelvin,
+        rawComfortLimit: control.rawComfortTemperatureKelvin, adaptiveComfortPeriod: control.adaptivePeriod,
         pm1Closures: openingGroup.protectedBays.map(bay => integrator.getDhProtectedRprot(iteration + 1, group.id, bay)) });
     }
     const forcing = { ...prepared, openingExchange };
@@ -1985,11 +1985,11 @@ function* residentialDhYear<S extends DhExtractionStartupState, V extends { pres
         ambientConvention: cetAssembly!.ambientConvention,
         reportEventCount: cetCheckpoint!.reportEventCount,
         reportAlert: cetCheckpoint!.reportEventCount > 24,
-        belowSetpointHours: cetCheckpoint!.belowSetpointHours,
+        belowSetpointHours: cetCheckpoint!.belowSetpointHours, ...(cetCheckpoint!.setpointAlert ? { setpointAlert: true as const } : {}),
         ...(cetAssembly!.others.length === 0 ? {} : { others: cetAssembly!.others.map((heater, i) => {
-          const { reportEventCount, belowSetpointHours } = tanksOfCheckpoint(cetCheckpoint!)[i + 1]!;
+          const { reportEventCount, belowSetpointHours, setpointAlert } = tanksOfCheckpoint(cetCheckpoint!)[i + 1]!;
           return { assemblyId: heater.assemblyId, generationId: heater.generationId, generatorId: heater.generatorId, tankId: heater.tankId,
-            condenser: heater.condenser, ambientConvention: heater.ambientConvention, reportEventCount, reportAlert: reportEventCount > 24, belowSetpointHours };
+            condenser: heater.condenser, ambientConvention: heater.ambientConvention, reportEventCount, reportAlert: reportEventCount > 24, belowSetpointHours, ...(setpointAlert ? { setpointAlert } : {}) };
         }) }) } } : {}),
     ...(manualLogInput === undefined ? {} : { finalManualLogHeatingCheckpoint: manualLogHeatingCheckpoint, installedManualLogHeating: {
       installation: globalThis.structuredClone(manualLogPrepared!.installation), topology: residentialResultTopology(manualLogInput),

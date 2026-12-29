@@ -20,7 +20,7 @@ This table is made from the [register](../src/method/simulation/official-differe
 | Shade of the horizon on walls and roofs, DH. §3.2.1, p. 34 | The horizon shades windows, walls, roofs and thermal bridges. | The horizon shades windows alone. Walls and roofs get the sun as if it were free. | High. It fits the sun on the walls of one block of flats exactly and holds in a second. The effect on DH is small, and DH does not come closer with it on average. | None: it has a free horizon | DH |
 | Heat of the day before, for shutters and blinds, DH. §5.9.3.2.1, equation 175 | The highest temperature is that of the day before, and the day ends at midnight. | The day whose highest temperature decides whether shutters stay open on the next night and day ends at 21 UTC: at 22:00 in winter and at 23:00 in summer. | High. It explains the night in two groups that we compared, but over 20 values of DH it brings as many closer as it moves away. | None | DH |
 | Sun on thermal bridges without an orientation. §5.18.3, equation 298 | The length is shared equally between four vertical bridges facing the four cardinal directions. | The whole length of a simplified linear bridge receives the sun that falls on a horizontal surface. The solar factor stays as published. | High. Isolated in the Bbio. In DH it holds in studies that had no part in finding it. | Bbio 2.4 points higher, DH 4 % higher | Bbio, DH |
-| Room around the tank of a heat pump water heater. §8.17.3.5.8 | The room is at 20 °C in the heating season and at 26 °C in the cooling season, otherwise at 23 °C. Equipment that heats water only has no season, so 23 °C (AMB-062). | The room around the tank is at 20 °C for the heat that the tank loses (equation 1770). | Medium. In recent studies the hot water comes within 1 % with it. Older ones lie between 20 and 23 °C. In DH the effect is small, and the studies do not show it by itself. | Not measured | Cep |
+| Room around the tank of a heat pump water heater. §8.17.3.5.8 | The room is at 20 °C in the heating season and at 26 °C in the cooling season, otherwise at 23 °C. Equipment that heats water only has no season, so 23 °C (AMB-062). | The room around the tank is at 20 °C for the heat that the tank loses (equation 1770). | High. In 19 buildings of seven studies, calculated in 2022 to 2026, the heat that such tanks take in a year is within 0.2 % with it, and 2 to 4 % too low without. In DH the effect is small, and the studies do not show it by itself. | Not measured | Cep |
 | Air between the storeys of a home. §5.6.3.1.4, equation 138, and §5.6.3.3.1 | In homes no air moves between storeys. The heights are counted within the lowest 3 m of the zone. | Air can move between the storeys of a home from 3 m of zone height, so the leaks of the walls stand at a quarter and three quarters of the zone height, counted up to 15 m, and the leak of the roof at its top. Air inlets keep one height of at most 2.76 m. | High. It explains nearly all of the difference in the heating of the Bbio. Above 15 m the text gives two heights for the leak of the roof (p. 152). The real one fits, in the three buildings that tall. For Cep it is less certain: heating comes closer in most studies and moves away in a few. DH hardly changes with it. | None: it has one storey. In 47 real buildings our heating was 1 to 19 % too low | Bbio, Cep |
 | Wind on a sloped roof. §5.6.3.1.3, table 23 and the note under it | Every roof counts as a flat one, whatever its slope. | The pressure on the roof follows its slope: the mean slope of all roof surfaces of the zone, by area. It changes above 10° from the horizontal, and again from 30°. | Medium. It brings the heating of the buildings with such a roof to within 0.5 % of their files. Buildings with a flatter one fit the published rule. There are few with slopes well above 10°. | None: its roof is flat | Bbio |
 | Heat through windows with an automatic Venetian blind. §5.10.3.5.2, equation 211, p. 232 | The window has the U-value of a covered one while the control has the blind down altogether, and for the part that people lower. | The blind does not change the U-value of its window, also when it is down. | Medium. It fits in one study with four buildings, the only one with such blinds that we compared. All have slats at 45°. For Cep nothing is compared. | None: it has no such blind | Bbio, DH |
@@ -75,12 +75,12 @@ const closest = await simulate(closestToOfficialResults(study))
 
 ### Bbio
 
-We compared 72 buildings of 25 studies with their files on 28 December 2026, all that the library can read. The [studies kept aside](validation.md#studies-kept-aside) are not among them. Several editions of one building count more than once.
+We compared 74 buildings of 27 studies with their files on 29 December 2026, all that the library can read. The [studies kept aside](validation.md#studies-kept-aside) are not among them. Several editions of one building count more than once.
 
-| 72 buildings of 25 studies | Within 1 % | Within 2 % | Within 5 % | Furthest |
+| 74 buildings of 27 studies | Within 1 % | Within 2 % | Within 5 % | Furthest |
 | --- | ---: | ---: | ---: | ---: |
-| Published | 32 | 41 | 53 | 11 % |
-| With the rules for Bbio | 71 | 72 | 72 | 1.5 % |
+| Published | 32 | 41 | 54 | 17 % |
+| With the rules for Bbio | 73 | 74 | 74 | 1.5 % |
 
 **Automatic shutters need their settings.** Files often leave them out. The figures here then assume 20,000 lux, with 26 and 25 °C as published and the rule `shutter-limits` with the others. [The Atelier](rsee.md#in-the-atelier) does the same. If such shutters are calculated as if people worked them, Bbio is 5 to 14 % too high with these rules.
 
@@ -92,14 +92,14 @@ Many of these studies helped to find the rules, so the counts show how well the 
 
 ### DH
 
-We compared 92 values of 66 buildings in 21 studies on 28 December 2026. A building has one for each group of homes.
+We compared 92 values of 68 buildings in 22 studies on 29 December 2026. A building has one for each group of homes.
 
-| 92 values of 21 studies | Within 1 % | Within 3 % | Within 5 % | Furthest |
+| 92 values of 22 studies | Within 1 % | Within 3 % | Within 5 % | Furthest |
 | --- | ---: | ---: | ---: | ---: |
-| Published | 5 | 16 | 26 | 39 % |
-| With the rules for DH | 55 | 85 | 89 | 6 % |
+| Published | 5 | 17 | 27 | 38 % |
+| With the rules for DH | 57 | 87 | 91 | 5 % |
 
-**Automatic shutters without settings were the largest cause of what was left.** They are in 31 of these values. With 26 and 25 °C, the other rules left them 2.8 % too high on average, and none was within 1 %. With the rule `shutter-limits` 23 are, and all are within 3 %. One of the 31 had a part in finding it.
+**Automatic shutters without settings were the largest cause of what was left.** They were in 31 of the values when we made the rule for them. With 26 and 25 °C, the other rules left them 2.8 % too high on average, and none was within 1 %. With the rule `shutter-limits` 23 are, and all are within 3 %. One of the 31 had a part in finding it.
 
 The furthest are low values, where a few degree-hours weigh much. As published, DH of homes in flats came closer to some files when the opening height of the file was used. The text does not allow that height there (AMB-238). [Validation](validation.md#summer-comfort) has the details, and [the block of flats](validation.md#a-block-of-flats-predicted-first) with ceiling fans.
 
@@ -109,19 +109,21 @@ Many of these studies helped to find the rules, so the counts for DH show how we
 
 ### Cep
 
-We compared 47 buildings of 12 studies with their files on 28 December 2026, all that the library can calculate from the file and that are not kept aside. Several editions of one building count more than once.
+We compared 64 buildings of 19 studies with their files on 29 December 2026, all that the library can calculate from the file and that are not kept aside. Several editions of one building count more than once. Where a file has no date of the permit we assume one of 2025: the calculation is the same from January 2022 to April 2026.
 
-| 47 buildings of 12 studies | Within 1 % | Within 2 % | Within 3 % | Furthest |
+| 64 buildings of 19 studies | Within 1 % | Within 2 % | Within 3 % | Furthest |
 | --- | ---: | ---: | ---: | ---: |
-| Published | 21 | 33 | 41 | 9 % |
-| With the rules for DH and Cep | 44 | 46 | 46 | 3 % |
+| Published | 22 | 37 | 48 | 19 % |
+| With the rules for DH and Cep | 57 | 61 | 61 | 5 % |
 
-**The furthest is the only study with air conditioning.** Its Cep comes out about 3 % low with the rules. Cooling is about 13 % low by either calculation, and we do not know why. As published its Cep is within 1 %, but only because the light of halls and stairs is too high there.
+**The furthest are the two buildings of one study**, about 5 % too high. Heat pumps and a gas boiler make their hot water, each with a tank of its own. The energy for hot water is what differs, and we do not know why.
+
+**With air conditioning the cooling is too low.** In the two studies where we compared it, the electricity for cooling is 7 and 13 % below the file. The need for cold is within 1 %, so the difference is in the machine. Cep is 0.2 and 3 % low.
+
+**Cep,nr** differs from Cep where a building uses heat from wood or from a network. In six such buildings of two studies it is within 1 % with the rules. As published none of them is within 3 %.
 
 **A close Cep as published often hides two differences.** In flats the light of halls and stairs makes it higher, and the missing air between storeys makes it lower. In 11 houses of one study our heating was too low and the light of their car park too high.
 
 Before version 0.12.0 the counts with the rules were 24, 30 and 35 of the 35 buildings that we could read then. Three things changed. The importer now reads how long the ventilation runs at its high flow, the air inlets stay low when air moves between storeys, and the room around the tank of a heat pump water heater is at 20 °C. One study moved away, from 1.1 to 1.7 %. In version 0.13.0 the season reaches the equipment within the hour, which brings most of these buildings a little closer. None of those 35 has solar panels, a gas water heater alone, or a heat pump without measured values.
 
-**Two buildings on one heating plant** are not in the counts, because their file leaves out the date of the permit. With an assumed date and the rules both are within 1 %, as predicted before the comparison.
-
-These studies helped to find the rules, so the counts show how well the rules describe them and not how well they predict another study.
+Many of these studies helped to find the rules, so the counts show how well the rules describe them. How well they predict is in [a test with fifteen buildings](validation.md#fifteen-buildings-cep-calculated-first): 13 are within 3 % of their file.

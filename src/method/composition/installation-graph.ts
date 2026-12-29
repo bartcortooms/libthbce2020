@@ -14,6 +14,7 @@ import type { ResidentialDhExtractionAnnualInput } from '../simulation/annual-dh
 import type { ResidentialThCAnnualInput } from '../simulation/annual-thc.js';
 import type { GasDhHeatingCheckpoint, GasHeatingCheckpoint, GasRadiatorHeatingInstallation } from '../simulation/gas-radiator-heating.js';
 import type { HeatNetworkSubstationDeclaration } from '../core/generation/heat-network-substation.js';
+import type { WoodBoilerDeclaration } from '../core/generation/wood-boiler.js';
 import type { SharedNaturalGasCondensingBoilerDeclaration } from '../core/generation/shared-natural-gas-condensing-boiler.js';
 import type { SharedGasDhHeatingCheckpoint, SharedGasHeatingCheckpoint, SharedGasRadiatorHeatingInstallation }
   from '../simulation/shared-gas-radiator-heating.js';
@@ -132,10 +133,15 @@ export interface HeatNetworkSubstationComponent extends Omit<NaturalGasCondensin
   readonly kind: 'HEAT_NETWORK_SUBSTATION';
   readonly installation: SharedGasRadiatorHeatingInstallation<HeatNetworkSubstationDeclaration>;
 }
+/** AMB-280: wood boilers in the place of that gas boiler. */
+export interface WoodBoilerComponent extends Omit<NaturalGasCondensingCombiBoilerComponent, 'kind' | 'installation'> {
+  readonly kind: 'WOOD_BOILER';
+  readonly installation: SharedGasRadiatorHeatingInstallation<WoodBoilerDeclaration>;
+}
 /** One generator for radiators and hot water, with their circuit. */
-export type SharedGeneratorComponent = NaturalGasCondensingCombiBoilerComponent | HeatNetworkSubstationComponent;
+export type SharedGeneratorComponent = NaturalGasCondensingCombiBoilerComponent | WoodBoilerComponent | HeatNetworkSubstationComponent;
 export const isSharedGenerator = (component: InstallationComponent): component is SharedGeneratorComponent =>
-  component.kind === 'NATURAL_GAS_CONDENSING_COMBI_BOILER' || component.kind === 'HEAT_NETWORK_SUBSTATION';
+  component.kind === 'NATURAL_GAS_CONDENSING_COMBI_BOILER' || component.kind === 'WOOD_BOILER' || component.kind === 'HEAT_NETWORK_SUBSTATION';
 
 /** REQ-103: one pilot-free type104 natural-gas water heater owning the ECS generation. */
 export interface StandaloneGasWaterHeaterComponent {
@@ -434,7 +440,7 @@ export interface BuildingPhotovoltaicComponent {
 
 export type InstallationComponent = DirectJouleHeatingComponent | PairedJouleTowelHeatingComponent | GasCondensingRadiatorHeatingComponent |
   InstantaneousJouleHotWaterComponent | DirectJouleTankHotWaterComponent | ThermodynamicWaterHeaterComponent |
-  NaturalGasCondensingCombiBoilerComponent | HeatNetworkSubstationComponent | StandaloneGasWaterHeaterComponent |
+  NaturalGasCondensingCombiBoilerComponent | WoodBoilerComponent | HeatNetworkSubstationComponent | StandaloneGasWaterHeaterComponent |
   SharedAirWaterHeatPumpComponent | ReversibleSharedAirWaterHeatPumpComponent | AirToAirHeatPumpComponent |
   ReversibleAirToAirHeatPumpComponent | IndependentAirToAirCoolerComponent | HeatingOnlyAirWaterHeatPumpComponent |
   PelletStoveWithElectricComplementComponent | ManualLogStoveWithElectricPrincipalComponent | VentilationComponent | InstalledCeilingFanComponent | BuildingPhotovoltaicComponent;

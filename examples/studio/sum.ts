@@ -1,6 +1,6 @@
 // Under each picture, the figure as a sum: the parts of a year against the ceiling, or what the hours on screen add.
 import { el, h } from './dom.ts'
-import { L, monthNames, n, rich } from './i18n.ts'
+import { fixed, L, monthNames, n, rich } from './i18n.ts'
 import { state } from './store.ts'
 import { bbioAccount, cepAccount } from './accounts.ts'
 import { byMonth, reading } from './band.ts'
@@ -181,7 +181,7 @@ export function total(run: ShownRun, before: ShownRun | undefined) {
           (whole ? whole + ', ' : '') +
           names()[fig].short +
           ' ' +
-          n(value, d) +
+          fixed(value, d) +
           ' = ' +
           parts.map(([size, , name]) => name + ' ' + n(size, d)).join(' + ') +
           known
@@ -217,9 +217,9 @@ export function total(run: ShownRun, before: ShownRun | undefined) {
           )
         })
       ),
-      h('strong#sum-total', { style: { left: at(near) } }, '= ' + n(value, d)),
+      h('strong#sum-total', { style: { left: at(near) } }, '= ' + fixed(value, d)),
       was !== undefined
-        ? h('span.was', { style: { left: at(was) } }, h('em', L('avant ', 'before ') + n(was, d)))
+        ? h('span.was', { style: { left: at(was) } }, h('em', L('avant ', 'before ') + fixed(was, d)))
         : null
     ),
     // A part too thin for its name is named under the bar, in the row where the mark of the house before stands.
@@ -275,8 +275,8 @@ export function adds(run: ShownRun) {
     'p.adds',
     rich(
       L(
-        `${who} ${verb} ${more} aux ${n(value, digits[fig])} du ${names()[fig].short} de l’année.`,
-        `${who} ${verb} ${more} to the year’s ${names()[fig].short} of ${n(value, digits[fig])}.`
+        `${who} ${verb} ${more} aux ${fixed(value, digits[fig])} du ${names()[fig].short} de l’année.`,
+        `${who} ${verb} ${more} to the year’s ${names()[fig].short} of ${fixed(value, digits[fig])}.`
       )
     ),
     ' ',

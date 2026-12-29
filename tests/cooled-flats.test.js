@@ -189,7 +189,7 @@ describe('machines for all flats of a study file', () => {
 
   it('are refused where the text or the library leaves something open', () => {
     const blockedBy = (from, to, base = flats()) => { const { declaration, blockers } = importRseeEnergy(replaced(base, from, to)); expect(declaration).toBeUndefined(); return codes(blockers) }
-    // Fans set by hand, a coil with modulated water, a power that is missing, and fans in some units only.
+    // Fans set by hand, a modulated coil without the airflow of each speed, a power that is missing, and fans in some units only.
     expect(blockedBy(/<Gest_vcv>3</g, '<Gest_vcv>1<')).toEqual(['AIR_CONDITIONED'])
     expect(blockedBy(/<Id_Regul_Batt>1</g, '<Id_Regul_Batt>0<')).toEqual(['AIR_CONDITIONED'])
     expect(blockedBy(/<P_VCV_mv>\d+<\/P_VCV_mv>/g, '')).toEqual(['AIR_CONDITIONED'])

@@ -45,7 +45,7 @@ import { prepareResidentialThCSequence, captureHydronicPhotovoltaic, heatingOnly
   type ResidentialAirToAirHeatingThCConfiguration, type ResidentialCooledAirToAirThCConfiguration,
   assessResidentialCooledThC, ThCCooledGroupDeclarationError, validThCAssessedVentilationYear } from './residential-thc-hour.js';
 import { tankAmbientConvention } from '../core/thermal-model/tank-place.js';
-import { resolveThermodynamicWaterHeaterCondenser, type OtherWaterHeater, type ThermodynamicWaterHeaterSystem } from './thermodynamic-water-heater-tank-hour.js';
+import { tankControllerConvention, resolveThermodynamicWaterHeaterCondenser, type OtherWaterHeater, type ThermodynamicWaterHeaterSystem } from './thermodynamic-water-heater-tank-hour.js';
 import { tanksOfCheckpoint, type WaterHeaterHour } from './water-heaters-hour.js';
 import { type ResidentialSharedThCConfiguration, type ResidentialSharedThCCheckpoint, type prepareResidentialSharedThCSequence,
   type ResidentialSharedThCState } from './residential-thc-shared-hour.js';
@@ -363,6 +363,8 @@ export interface ThCPeriodEnergy {
   sharedGas?: ResidentialSharedNaturalGasAnnualEnergy;
   /** In place of `sharedGas`: heat from a district heating network (AMB-251). */
   networkHeat?: ResidentialFuelAnnualEnergy<'NETWORK_HEAT', 'heating' | 'ecs'>;
+  /** In place of `sharedGas`: the wood of a boiler for heating and hot water (AMB-280). A stove has `wood`. */
+  sharedWood?: ResidentialFuelAnnualEnergy<'WOOD', 'heating' | 'ecs'>;
   sharedGasHeating?: GasHeatingPeriod;
   gas?: ResidentialNaturalGasAnnualEnergy;
   gasHeating?: GasHeatingPeriod;
@@ -620,6 +622,7 @@ export interface ResidentialThCHour {
     producedEcsRecovery: RecoveryEnergy; injectedEcsRecovery: RecoveryEnergy };
   readonly sharedGas?: ResidentialSharedNaturalGasAnnualEnergy;
   readonly networkHeat?: ResidentialFuelAnnualEnergy<'NETWORK_HEAT', 'heating' | 'ecs'>;
+  readonly sharedWood?: ResidentialFuelAnnualEnergy<'WOOD', 'heating' | 'ecs'>;
   readonly sharedGasHeating?: Omit<NonNullable<ResidentialThCHour['gasHeating']>, 'generation'> & { generation: SharedBoilerHour };
   readonly gas?: ResidentialNaturalGasAnnualEnergy;
   readonly gasHeating?: { generation: ReturnType<typeof calculateNaturalGasCondensingBoilerHour>; pump: WattHours;
@@ -684,10 +687,14 @@ export interface ResidentialThCHour {
 }
 
 const same = (period: ThCPeriodEnergy) => period;
-/** The period of a home that takes heat from a network in place of gas (AMB-251). */
-function takingNetworkHeat({ sharedGas: _none, ...period }: ThCPeriodEnergy): ThCPeriodEnergy {
-  void _none;
-  return { ...period, networkHeat: accountOf('NETWORK_HEAT', wattHours(0), wattHours(0), wattHours(0)) };
+/** The period of a home that takes heat from a network (AMB-251) or burns wood (AMB-280) in place of gas. */
+function buyingInPlaceOfGas({ kind }: { readonly kind: string }): (period: ThCPeriodEnergy) => ThCPeriodEnergy {
+  const none = wattHours(0);
+  if (kind !== 'HEAT_NETWORK_SUBSTATION' && kind !== 'WOOD_BOILER') return same;
+  return ({ sharedGas: _none, ...period }) => {
+    void _none;
+    return { ...period, ...(kind === 'WOOD_BOILER' ? { sharedWood: accountOf('WOOD', none, none, none) } : { networkHeat: accountOf('NETWORK_HEAT', none, none, none) }) };
+  };
 }
 
 // ✅ Non-leap conventional weather-year months, independent of scenario weeks/DST.
@@ -1005,10 +1012,10 @@ function coolingHourLedger(cooledGroup: CooledGroupHour): ThCCoolingHourLedger {
 /** What the result says of one sort of water heater, and of its tank at the end of the year. */
 const waterHeaterEcho = (heater: ThermodynamicWaterHeaterSystem | OtherWaterHeater, room20C: boolean) => ({ condenser: resolveThermodynamicWaterHeaterCondenser(heater),
   ambientConvention: tankAmbientConvention(heater.location, room20C ? 'OWN_HYPOTHESIS:ECS_ONLY_INDOOR_20C' : 'REQ-076:TH_C_ECS_ONLY_INDOOR_23C'),
-  controllerConvention: 'AMB-062:PROGRAMMING_AND_EQ1813_AND_EQ1814' as const,
+  controllerConvention: tankControllerConvention(heater.tank.productionType),
   idleConvention: 'REQ-081:PROGRAMMED_HOURS_BOOK_WAUX0_TO_ECS' as const,
   storageStandingLoss: resolveIndirectHpStandingLoss(heater.tank, CET_STORAGE_LABEL) });
-const tankEcho = ({ reportEventCount }: IndirectHpStorageCheckpoint) => ({ reportEventCount, reportAlert: reportEventCount > 24 });
+const tankEcho = ({ reportEventCount, setpointAlert }: IndirectHpStorageCheckpoint) => ({ reportEventCount, reportAlert: reportEventCount > 24, ...(setpointAlert ? { setpointAlert } : {}) });
 /** REQ-089: the executed cooled group's echo, the same on either Th-C engine. */
 function executedCooledGroup(cooling: import('./residential-thc-hour.js').ThCCooledGroupDeclaration,
   generator: import('../core/generation/air-to-air-cooling.js').AirToAirCoolingGenerator | import('../core/generation/air-to-air-cooling.js').AirToAirReversibleGenerator) {
@@ -1167,10 +1174,11 @@ function accumulate(period: ThCPeriodEnergy, row: ResidentialThCHour) {
       for (const part of ['convective', 'radiative'] as const) { target[name].produced[part] = wattHours(target[name].produced[part] + produced[part]); target[name].injected[part] = wattHours(target[name].injected[part] + injected[part]); target[name].closing[part] = produced[part]; }
     }
   }
-  if ((period.sharedGas === undefined) !== (row.sharedGas === undefined) || (period.networkHeat === undefined) !== (row.networkHeat === undefined) ||
+  if ((period.sharedGas === undefined) !== (row.sharedGas === undefined) || (period.networkHeat === undefined) !== (row.networkHeat === undefined) || (period.sharedWood === undefined) !== (row.sharedWood === undefined) ||
       (period.sharedGasHeating === undefined) !== (row.sharedGasHeating === undefined)) throw new Error('Shared gas hour/period ownership mismatch.');
   if (period.sharedGas !== undefined && row.sharedGas !== undefined) period.sharedGas = addedAccount(period.sharedGas, row.sharedGas);
   if (period.networkHeat !== undefined && row.networkHeat !== undefined) period.networkHeat = addedAccount(period.networkHeat, row.networkHeat);
+  if (period.sharedWood !== undefined && row.sharedWood !== undefined) period.sharedWood = addedAccount(period.sharedWood, row.sharedWood);
   if (period.sharedGasHeating !== undefined && row.sharedGasHeating !== undefined) {
     const target = period.sharedGasHeating, actual = row.sharedGasHeating, machine = actual.generation;
     target.supplied = wattHours(target.supplied + machine.suppliedEnergy); target.thermalLoss = wattHours(target.thermalLoss + machine.thermalLossEnergy);
@@ -1592,8 +1600,8 @@ function* directYear(input: DirectFamilyThCAnnualInput, trace?: EnergyTrace) {
     !('heatingBackup' in hydraulicInput) || hydraulicInput.heatingBackup === undefined ? period : { ...period,
       heatingBackup: { requested: wattHours(0), supplied: wattHours(0), consumed: wattHours(0), calledHours: 0, saturatedHours: 0 } };
   // AMB-221: the state has no tank behind the boiler before the first hour, so the installation says whether there is one.
-  const onNetwork = sharedGasInput?.sharedGasHeatingInstallation.generator.kind === 'HEAT_NETWORK_SUBSTATION';
-  const beginOwnPeriod = (startHour: number, state: ResidentialThCState, ceilingFan: boolean, heatPump: boolean): ThCPeriodEnergy => ({ ...(onNetwork ? takingNetworkHeat : same)(beginPeriod(startHour, state, ceilingFan, heatPump)),
+  const buying = sharedGasInput === undefined ? same : buyingInPlaceOfGas(sharedGasInput.sharedGasHeatingInstallation.generator);
+  const beginOwnPeriod = (startHour: number, state: ResidentialThCState, ceilingFan: boolean, heatPump: boolean): ThCPeriodEnergy => ({ ...buying(beginPeriod(startHour, state, ceilingFan, heatPump)),
     ...(sharedGasInput?.sharedGasHeatingInstallation.tank === undefined ? {} : { tankCharge: beginTankCharge() }) });
   const annual = withHeatingBackup(withCooling(withPhotovoltaic(beginOwnPeriod(1, input.initialCheckpoint.state, fanSelected, heatPumpSelected), pvSelected),
     input.initialCheckpoint.state, reversibleSelected));

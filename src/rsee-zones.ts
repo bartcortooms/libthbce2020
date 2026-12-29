@@ -4,6 +4,7 @@ import { groupsOf, importRsee, readStudy, zonesOf, type RseeFileResults, type Rs
 import { Ledger } from './rsee-account.js'
 import { powerOf } from './rsee-heaters.js'
 import { energyBeside, permitOf, type EnergyPlace, type RseeEnergyImport, type RseeEnergyOptions } from './rsee-energy.js'
+import { withoutCeilings } from './rsee-ceilings.js'
 import { Records } from './rsee-records.js'
 import { dividedInto, equipmentBeside, permitDate, type PlantOfBuildings, type Sharing } from './rsee-summer.js'
 import { withSunspacesOf } from './rsee-sunspace.js'
@@ -73,7 +74,7 @@ export function envelopeOf(envelope: RseeImport, place: number, index: string | 
         linearThermalBridges: surfaces.linearThermalBridges.filter(({ groupIds }) => (groupIds as readonly string[]).some(named => own([{ groupId: named }]).length > 0)) } },
     bbio: { ...rest, ...(air < 0 ? { initialHumidity: own(starts) } : { sharedZoneBbio: airs[air] }) }
   } as unknown as BioclimaticDeclaration
-  const { fileResults, ...said } = report, printed = resultsOf(fileResults, place, index)
+  const { fileResults, ...said } = withoutCeilings(report), printed = resultsOf(fileResults, place, index)
   return { declaration: globalThis.structuredClone(zoned), report: { ...said, building: { ...said.building, dwellings: zone.dwellingInfo!.numberOfDwellings }, ...(printed ? { fileResults: printed } : {}) } }
 }
 

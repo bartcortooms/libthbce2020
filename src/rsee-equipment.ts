@@ -15,6 +15,7 @@ export const wording = {
   ELECTRIC_HEATERS: 'Electric heaters with their spatial and temporal variation and their power (Annexe III §8.1).',
   PRESENCE_DETECTION: 'Electric heaters that follow the presence of people room by room: 0.15 K less in the setpoint of their part of the floor (Annexe III Tableau 81 and Eq. 799, AMB-183).',
   SHARED_GAS_BOILER: 'Gas boilers for all homes, outside the heated volume, that heat the radiators and a tank for hot water: their number, power, efficiencies, loss at rest and auxiliaries (Annexe III §§8.19 and 9.14, AMB-218, AMB-221 and AMB-222).',
+  SHARED_WOOD_BOILER: 'Wood boilers for all homes, outside the heated volume, that heat the radiators and a tank for hot water: their number, power, efficiencies, loss at rest and auxiliaries (Annexe III §§8.19 and 9.14, AMB-280).',
   HEAT_NETWORK: 'Substation of a heat network that heats the radiators and a tank for hot water of all homes: the number and the power, the losses, and the renewable part of the heat of the network, which stands with the building (Annexe III §8.28 and Tableau 333, AMB-251).',
   SHARED_HEATING_PIPES: 'Heating pipes between the boilers and the homes: their length, the loss of the pipes and the pump (Annexe III §§8.9 and 8.10, AMB-218).',
   WATER_HEATER: 'Heat pump water heater on outdoor or extracted air, with its performance, limits and auxiliaries (Annexe III §8.23).',
@@ -24,30 +25,47 @@ export const wording = {
   CAR_PARK: 'The car parks of the project: their light, and their fans when they have any. The house carries its part by floor area (Annexe III §§10.3 and 10.4, AMB-091 and AMB-092).',
   SOLAR_PANELS: 'The solar panels on the building with their inverters: number, power, temperature values, tilt and direction. Their electricity goes to all homes of the building (Annexe III chapter 12, AMB-224 and AMB-225).',
   SHARED_HEAT_PUMP: 'Heat pumps on outdoor air for the radiators of a whole building and a tank for its hot water: their number, performance, operating limits, compressor and auxiliaries (Annexe III §§8.23 and 9.14, AMB-226 and AMB-228).',
-  BOILER_BEHIND_PUMP: 'Gas condensing boilers behind the heat pumps, for the tank and for the radiators: their number, power, efficiencies, loss at rest and auxiliaries (Annexe III §§8.19 and 9.14, AMB-227 and AMB-228).',
+  BOILER_BEHIND_PUMP: 'Gas condensing boilers behind the heat pumps, for the tank or a second one and for the radiators: their number, power, efficiencies, loss at rest and auxiliaries (Annexe III §§8.19 and 9.14, AMB-227, AMB-228 and AMB-283).',
   LIFTS: 'The lifts of the building: kind, load, speed, height, floors, balance and standby. The building carries their electricity (Annexe III §10.1, AMB-202 to AMB-204).',
   SHARED_AIR_MACHINES: 'Reversible air-to-air machines that serve all flats of the building, with its indoor units: their number, performance for heating and cooling, limits, compressor and auxiliaries (Annexe III §§8.17.3.7.2 and 8.23, AMB-261).',
   AIR_UNITS: 'A reversible air-to-air machine in each home with its indoor units: its performance for heating and cooling, limits, compressor and auxiliaries (Annexe III §8.23).',
+  AIR_HEATING: 'An air-to-air machine that only heats, in each home, with its indoor units: its performance, limits, compressor and auxiliaries (Annexe III §8.23, AMB-278).',
+  ROOM_AND_WATER_MACHINE: 'One outdoor unit in each home that heats the air of the rooms and the tank, and cools the rooms if the file says so: its performance for each use, limits, compressor and auxiliaries. Hot water comes first in each hour (Annexe III §8.23.3.7, AMB-300 to AMB-302).',
   WOOD_STOVE: 'A wood stove with a thermostat, and electric heaters in the rooms around it and in the bathrooms: their parts of the floor, shares of the heat and powers, and the efficiency and auxiliaries of the stove (Annexe III §§8.2.4.1 and 8.22, AMB-201).',
   // Carried with a stated reading or convention.
   STOVE_LEVELS: 'The file enters the stove twice, once as serving one level and once as serving two. One stove has one variation in space (Annexe III Tableau 83), so it is taken as serving two levels, with 1.4 K (AMB-201).',
   AIR_UNIT_ROOMS: 'The file gives the part of the floor of the air units and of the electric heaters, not the rooms or the number of units. Each gives all the heat of its own rooms (Annexe III §8.2.3), the heaters are taken as those of the bathrooms, and a unit serves at most 100 m² (AMB-186).',
+  AIR_UNIT_CLASS: 'The file gives an air-to-air machine the emitter class of fan coils (3) and not that of air systems (4). It is used as entered: 6 minutes to warm up after a stop instead of 2 (Annexe III Tableau 216, p. 809, AMB-278).',
   CONDENSER: 'The file does not describe the heat exchange between the heat pump and the water of the tank. It takes the conventional value of a water heater (AMB-063).',
   WATER_COMPRESSOR: 'The file gives the heat pump water heater a compressor of variable speed, and it is calculated as one (Annexe III §8.23.3.7.4.2). The text supposes that a machine measured by the usual test switches on and off (Eq. 2260, p. 1288). The file is followed (AMB-243).',
   EXTRACTED_AIR_PATH: 'The lowest temperature of the extracted air behind the water heater is taken as written, also when it is 0 °C. Ducts for which the file names no unheated space run outdoors (AMB-184).',
+  EXTRACTED_AIR_ELSEWHERE: 'The file lets a heat pump water heater take its heat from the ventilation unit of other flats of the building. It gets the air, the ducts and the fan of that unit, and the air is taken to be as warm as in its own flats, because each part of the building is calculated by itself (AMB-286). If the number of the unit is a mistake in the study, Cep differs a little.',
   EXTRACTED_AIR_SHARED: 'Several water heaters take their heat from the air of one ventilation unit. Each is calculated with all the air of that unit, as Annexe III Eq. 1453 is printed. The same air can then give its heat more than once, so Cep may be a little too favourable (AMB-213).',
   CHARGE_EXCHANGER: 'The file does not describe the exchanger between the heat pump and the tank. It is 6 W/K per litre of tank (AMB-060).',
   WATER_LAW: 'The lowest departure temperature and the outdoor limit of the water law are not in the file. They are 20 °C and 15 °C, the defaults of Annexe III Tableau 95.',
   AIR_MACHINES_SHARED: 'The machines on outdoor air serve all flats. Each flat gets an equal part of their power, and the machines share each demand by their nominal power (Annexe III Eqs. 1017 to 1028). The flats are calculated as one group, so heat never goes from a flat that is cooled to one that is heated (AMB-261).',
   INDOOR_FANS: 'Indoor units with ducts have fans of their own. The power in the file is read as that of all units of the record. The cold coils are at 9 °C and also dry the air, which takes more cold (Annexe III §§8.1.3.8 and 8.3.3, AMB-262).',
+  INDOOR_FANS_MODULATED: 'Indoor units with ducts have fans of their own. The power and the airflow in the file are read as those of all units of the record. The cold coil of each is only as cold as the need of the hour asks, at least 9 °C, and dries the air when it is cold enough (Annexe III Eqs. 819 and 820, AMB-270).',
+  AIR_GENERATIONS: 'The indoor units hang on several machines, or on one that also serves another group of the zone. Each machine gets the need of its own units, by their part of the floor, and the groups share what it uses by what they ask (AMB-271).',
+  SORTS_OF_HEATERS: 'The rooms without an indoor unit have electric heaters of two sorts. Each heats its own part of the floor (AMB-272).',
+  WRITTEN_SHARES: 'Air units and electric heaters share rooms. Each gives the part of the heat that the file writes for it, divided by the sum of all of them (Annexe III Eqs. 796 to 799, AMB-303).',
+  SHARES_NOT_OF_TABLE: 'The parts of the heat that the file writes for air units and electric heaters are not those of the table for this climate zone (Annexe III p. 532), or they do not add up to the whole. They are calculated as written (AMB-304).',
+  PART_COOLED: 'The file cools a part of the floor. The method cools the whole group all the same, and lets the units that are there give all the cold (Annexe III Eqs. 797 and 798, AMB-305).',
+  COOLING_NOT_USED: 'The machine can cool, but the file says that the building has no air conditioning. It then only heats the rooms and the water (AMB-306).',
+  AUXILIARY_DEFAULT: 'The file marks the auxiliary power of the air-to-air machine as the default, and also gives a share. The default of 2 % is used, not that share (AMB-273).',
   AUXILIARY_ZERO: 'The file gives the heat pump a certified auxiliary power of 0, so no standby electricity is counted. Its cooling mode uses code 2 for a default, so 0 is not read as a default (AMB-263).',
   AUXILIARY_STATUS: 'Status 0 of the auxiliary power of the heat pump is read as a certified value (Annexe III §8.23.3.6.1), although one nomenclature table gives 0 for the default (AMB-090).',
   SHARED_ELECTRIC_GENERATOR: 'The electric emitter has a generation which the file attaches to another building. An electric generator consumes what it supplies (Annexe III Eqs. 1065 to 1070), so the house gets one of its own, with the whole power of the shared one.',
   ROOMS_WITHOUT_EMITTER: 'The emitters of the file serve less than the whole floor. The method still heats the whole group, and lets the emitters that are there give all the heat (Annexe III Eq. 797, p. 520, AMB-258).',
+  TANK_SHARE_ZERO: 'The file gives the electric element or the boiler behind the heat pump a share of 0 of the hot-water tank. That would leave the upper part of the tank without water, so the tank is calculated with four equal layers (AMB-275).',
   HEATERS_JOINED: 'Electric heaters with several generations, such as one for the bathrooms. They are calculated as one with the sum of the powers. The result differs only in hours when one of them is too weak (AMB-205).',
   MACHINES_OF_HOUSES: 'The file counts one tank with its machine for each house, in one generation for all of them. Each house gets its own, instead of a part of all by demand (AMB-234).',
+  WATER_HEATERS_BY_HOMES: 'The file counts one water heater for each flat in a generation that serves several groups. Each group gets those of its own flats, instead of a part of all by demand (AMB-286).',
+  EMITTER_CLASS_CORRECTED: 'The class of emitters which the file gives to the heat pump is not that of a radiator, though it heats radiators: 1 is for heavy floors and 4 for air (Annexe III pp. 752 and 809). The text sets the class by the emitters, so 2 is used, that of radiators (AMB-287).',
+  WATER_BELOW_NEED: 'The heat pump makes water of one constant temperature, and that is below what the radiators need at their design point. The text calls such an installation inconsistent (Annexe III Eq. 983, p. 665). The heat pump is calculated at the temperature in the file, as Eq. 1010 says. Its COP, and so Cep, can be too favourable. Check both temperatures in the study (AMB-287).',
   ZONES_SHARE_HEATERS: 'The electric heaters of both zones of the building, or of all groups of a zone, have one generation. Each gets a part of its power by floor area, which counts only in hours when the heaters are too weak. When the file says that the generation is always connected, they have the same heating season (Annexe III Eqs. 839 and 840, AMB-206 and AMB-233).',
   SHARED_BOILER_READING: 'The file writes the efficiencies of the boilers on the lower heating value. They are divided by 1.11 (Annexe III Tableau 116). More than 100 % at part load shows that the boilers condense. The lowest water temperature in the file is not used, because the text fixes it (AMB-223).',
+  WOOD_BOILER_READING: 'The file writes the efficiencies of the wood boilers on the lower heating value. They are divided by 1.08 (Annexe III Tableau 116). The electric power at part load is not in the file, so it is the default for the way in which the boiler gets its wood. The lowest water temperature in the file is not used, because the text fixes it at 70 °C (AMB-281).',
   HEATER_ORDER: 'The file gives the heat pumps and the boilers behind them the same order for the rooms. The method calls one after the other. The heat pumps come first, because the file names them as the main heater of the tank and the boilers as its backup (Annexe III Tableau 291, AMB-228).',
   SOLAR_PANEL_READING: 'The file gives the kind of cells, the status of the values and the space behind solar panels as codes. The kind of cells is read in the order of the text. The other two have the codes that the text gives for the panels of a water heater (AMB-225).',
   HEAT_NETWORK_READING: 'The file writes the kind of heat network and the insulation class of the substation as numbers that the published format does not explain. 0 to 3 are read as the rows of Annexe III Tableau 247, from low-temperature water, and 1 to 4 as the class itself. They only change the losses of the substation (AMB-252).',
@@ -57,23 +75,24 @@ export const wording = {
   LATER_PERMIT: laterPermit,
   LIGHTING_POWER: 'The file writes a lighting power which is not the 1 W/m² that this library uses for a dwelling in every mode (Annexe III §7.1.3). The lighting is that of the method.',
   // No Cep.
-  PERMIT_DATE: 'The date of the building permit is missing, or before 2024. Cep needs the edition of the regulation. Pass permitDepositDate when the file holds none.',
-  HEATING_SYSTEM: 'Heating or hot water other than one shared air/water heat pump on outdoor air, with at most one electric backup and one separate electric generator, or one gas condensing boiler in each home that also heats the water without a tank, or electric heaters or one reversible air-to-air machine in each home with heat pump water heaters, or gas condensing boilers outside the heated volume, or the substation of a heat network, that heat a whole building and a tank for its hot water, or heat pumps on outdoor air that do so, alone, with electric backups, or with gas condensing boilers behind them outside the heated volume, or one wood stove in a house with electric heaters and a heat pump water heater.',
-  HEATING_EMITTERS: 'Emitters other than radiators on the heat pump or the boiler, with a heat pump also beside one electric heater that blows or radiates, or electric heaters that blow or radiate and together serve the whole floor. Or emitters whose values are missing or contradict each other, or radiators with presence detection. Or a wood stove without a thermostat, for more than 100 m², or with other shares than those of Annexe III page 533.',
+  PERMIT_DATE: 'The date of the building permit is missing, or before 2022, when these rules did not apply yet. Cep needs the edition of the regulation. Pass permitDepositDate when the file holds none.',
+  HEATING_SYSTEM: 'Heating or hot water other than one shared air/water heat pump on outdoor air, with at most one electric backup and one separate electric generator, or one gas condensing boiler in each home that also heats the water without a tank, or electric heaters or one reversible air-to-air machine in each home with heat pump water heaters, or gas condensing boilers or wood boilers outside the heated volume, or the substation of a heat network, that heat a whole building and a tank for its hot water, or heat pumps on outdoor air that do so, alone, with electric backups, or with gas condensing boilers behind them outside the heated volume, or one wood stove in a house with electric heaters and a heat pump water heater.',
+  HEATING_EMITTERS: 'Emitters other than radiators on the heat pump or the boiler, with a heat pump also beside electric heaters that blow or radiate, or electric heaters that blow or radiate and together serve the whole floor. Or emitters whose values are missing or contradict each other, or radiators with presence detection. Or several sets of radiators that differ in more than their size (AMB-276). Or a wood stove without a thermostat, for more than 100 m², or with other shares than those of Annexe III page 533.',
   HEATING_CIRCUIT: 'A heating circuit with branches between groups, or with missing or contradicting values. Or homes with their own radiators for unequal parts of the floor, on a variable flow with a minimum: the mean home does not follow that (AMB-208).',
-  AIR_CONDITIONED: 'Air conditioning other than by indoor units that are the same everywhere, but for the power of their fans, and share no room with a heater. Or units whose values are missing or defaults, or whose fans are set by hand.',
+  AIR_CONDITIONED: 'Air conditioning other than by indoor units that are the same everywhere, but for the power of their fans, and share no room with a heater. Or units whose values are missing, or whose fans are set by hand.',
   HEATING_PROGRAMME: 'A programme for heating or cooling, or a generation control which is not recognised.',
-  WATER_TOO_COOL: 'The heat pump or boiler makes water of one constant temperature, and that is below what the radiators need at their design point. The text does not allow this (Annexe III Eq. 983, p. 665, with pp. 597 and 618).',
+  WATER_TOO_COOL: 'The boiler makes water of one constant temperature, and that is below what the radiators need at their design point. The text does not allow this, and a constant temperature is only calculated for heat pumps (Annexe III Eq. 983, p. 665, with pp. 597 and 618).',
   EMITTER_CLASS: 'The class of emitters which the file gives to the heat pump does not match the emitters that it heats or cools: 1 is for heavy floors, 2 for radiators, 3 for fan coils and the default for water, 4 for air (Annexe III Tableau 216, p. 809, AMB-178).',
   HEAT_PUMP_VALUES: 'Performances, limits, compressor or auxiliaries of the heat pump which are missing or in a form which is not carried.',
   WATER_HEATER_VALUES: 'Performance, limits, compressor, auxiliaries or air of the heat pump water heater which are missing or in a form which is not carried.',
   EXTRACTED_AIR_UNITS: 'A water heater on extracted air from a ventilation unit whose ducts differ in class or insulation. What the air loses on its way to the machine depends on both, and a mean does not follow it (AMB-189).',
-  SHARED_BOILER_VALUES: 'Values of the shared gas boilers, heat pumps or substation, of their pipes or of their hot-water loop which are missing or in a form which is not carried, or pipes that also serve another building. `importRseeBuildings` reads buildings on one plant together.',
+  SHARED_BOILER_VALUES: 'Values of the shared gas or wood boilers, heat pumps or substation, of their pipes or of their hot-water loop which are missing or in a form which is not carried, or pipes that also serve another building. `importRseeBuildings` reads buildings on one plant together.',
+  WOOD_BOILER_DEFAULT_LOSS: 'The file gives the loss at rest of the wood boilers the status of a default. With the default printed in Annexe III (Equation 1074 and Tableau 118), our Cep was far above the official results in the one study that could be compared, and the cause is not known. So no Cep is given (AMB-281). Boilers with a declared loss are calculated.',
   TANK_CONTROL: 'Hot-water tank control or electric element with missing values, or a setpoint other than 55 °C.',
-  ZONES_SHARE_PLANT: 'A tank, a boiler or a heat pump serves several zones or groups. Its hours depend on the needs of all together (AMB-206 and AMB-233). Only electric heaters are read for several, and gas boilers or heat pumps with a tank for all homes of the building.',
+  ZONES_SHARE_PLANT: 'A tank, a boiler or a heat pump serves several zones or groups. Its hours depend on the needs of all together (AMB-206 and AMB-233). Only electric heaters are read for several, and gas boilers, wood boilers or heat pumps with a tank for all homes of the building.',
   GROUPS_IN_TWO_ZONES: 'The building has two zones. importRseeGroups gives Cep only for a building with one zone (AMB-233). importRseeZones reads two zones of one group each.',
-  HOT_WATER_NETWORK: 'A hot-water loop, or another network that several homes or groups share. It is read for DH, and for Cep only behind gas boilers, heat pumps or the substation of a heat network for the whole building.',
-  HOT_WATER_PIPES_OUTSIDE: 'Hot-water pipes to the taps that run outside the heated volume. What they lose there warms no room, so DH is calculated without them. Cep would need it (AMB-266).',
+  HOT_WATER_NETWORK: 'A hot-water loop, or another network that several homes or groups share. It is read for DH, and for Cep only behind gas boilers, wood boilers, heat pumps or the substation of a heat network for the whole building.',
+  HOT_WATER_PIPES_OUTSIDE: 'Hot-water pipes to the taps that run outside the heated volume, with missing values or behind other equipment than heat pumps that heat the rooms and the water. DH leaves them out, because what they lose there warms no room. Cep would need it (AMB-266).',
   ELECTRICITY_PRODUCTION: 'Solar panels that the project shares out among its buildings (Annexe III Eq. 2525), or those of a row of houses or of homes in several groups.',
   SOLAR_PANEL_VALUES: 'Solar panels with missing values, with values in a form which is not carried, with obstacles around them, or several sorts of panels behind one inverter.',
   SHARED_SERVICES: 'An escalator. Its electricity goes to every zone it serves (Annexe III §10.2). This library does not calculate it.',
@@ -126,8 +145,8 @@ export function generationOf(records: Records, emitter: XmlNode | undefined, gen
 export const spatialClasses = ['A', 'B1', 'B2', 'B3', 'C'] as const
 
 /** Without a measured value (status 2) a heater has the default of Tableau 87: 1.8 K when its regulation can stop all heat, and 2 K when it cannot (p. 518, codes p. 1667). */
-function defaultControlOf(records: Records, emitter: XmlNode, written: number | undefined) {
-  const place = records.number(emitter, 'Couple_Regulateur_Emetteur_Chaud'), shutoff = place === 0 ? 'NO_TOTAL_SHUTOFF' as const : place === 1 ? 'TOTAL_SHUTOFF' as const : undefined
+function defaultControlOf(records: Records, emitter: XmlNode, written: number | undefined, side: 'Chaud' | 'Froid' = 'Chaud') {
+  const place = records.number(emitter, 'Couple_Regulateur_Emetteur_' + side), shutoff = place === 0 ? 'NO_TOTAL_SHUTOFF' as const : place === 1 ? 'TOTAL_SHUTOFF' as const : undefined
   // A written value that is not that default says something else.
   return shutoff && (!written || written === (shutoff === 'TOTAL_SHUTOFF' ? 1.8 : 2)) ? { status: 'SOURCE_DEFAULT' as const, shutoff } : undefined
 }
@@ -136,6 +155,7 @@ function defaultControlOf(records: Records, emitter: XmlNode, written: number | 
 export function temporalControlOf(records: Records, emitter: XmlNode, side: 'Chaud' | 'Froid') {
   const status = statuses[records.number(emitter, 'Statut_Variation_Temporelle_' + side) ?? -1], written = records.number(emitter, side === 'Chaud' ? 'Delta_Temp_vt_ch' : 'Delta_Temp_vt_fr')
   if (side === 'Chaud' && records.number(emitter, 'Statut_Variation_Temporelle_Chaud') === 2) return defaultControlOf(records, emitter, written)
+  if (side === 'Froid' && records.number(emitter, 'Statut_Variation_Temporelle_Froid') === 2) return defaultControlOf(records, emitter, written === undefined ? undefined : Math.abs(written), side)
   if (!status || written === undefined || (side === 'Chaud' && written < 0)) return undefined
   const kelvin = side === 'Chaud' ? written : -Math.abs(written)
   return status === 'CERTIFIED' ? { status, variationK: kelvin } : { status, measuredVariationK: kelvin }
@@ -187,7 +207,7 @@ export function limitsOf(records: Records, machine: XmlNode, mode: Mode) {
 /** The classes of emitters of Tableau 216. The start-up loss of the machine depends on them. */
 const emitterClasses: readonly number[] = [1, 2, 3, 4]
 /** Whether the machine has one of the classes that `fitting` lists for its emitters. A class that Tableau 216 does not know is for `compressorIn`. */
-export function fitsEmitters({ records, blockers }: Reading, machine: XmlNode, mode: '_Ch' | '_Fr', fitting: readonly number[]) {
+export function fitsEmitters({ records, blockers }: Reading, machine: XmlNode, mode: Mode, fitting: readonly number[]) {
   const given = records.number(machine, 'Typo_Emetteur' + mode)
   if (given === undefined || !emitterClasses.includes(given) || fitting.includes(given)) return true
   blockers.add('EMITTER_CLASS')
@@ -195,8 +215,7 @@ export function fitsEmitters({ records, blockers }: Reading, machine: XmlNode, m
 }
 
 /** Annexe III §8.23.3.6.3: on and off, or continuous down to a lowest load. `declared` names the field which says that the file gives it. */
-export function compressorIn(records: Records, machine: XmlNode, mode: '_Ch' | '_Fr', declared: string) {
-  const emitterTypology = records.number(machine, 'Typo_Emetteur' + mode)
+export function compressorIn(records: Records, machine: XmlNode, mode: Mode, declared: string, emitterTypology = records.number(machine, 'Typo_Emetteur' + mode)) {
   const known = records.number(machine, declared), kind = records.number(machine, 'Fonctionnement_Compresseur' + mode)
   // 2 is the default (p. 1451). On and off has no value of its own, so nothing is missing then. For a compressor of variable speed the text does not say what holds.
   if ((known !== 1 && (known !== 2 || kind !== 2)) || emitterTypology === undefined || !emitterClasses.includes(emitterTypology)) return undefined
@@ -241,27 +260,29 @@ export function hysteresisOf(records: Records, tank: XmlNode, name: 'Base' | 'Ap
 }
 
 /** Where the second heater of a tank stands, and its thermostat and hours. */
-export function backupControlOf(records: Records, tank: XmlNode) {
+export function backupControlOf({ records, approximated }: Reading, tank: XmlNode) {
   const zones = [records.number(tank, 'z_appoint'), records.number(tank, 'z_reg_appoint')]
   const relativeHeight = records.amount(tank, 'hech_appoint'), programming = programmes[records.number(tank, 'type_gest_th_appoint') ?? -1]
   const hysteresis = hysteresisOf(records, tank, 'Appoint'), fraction = records.number(tank, 'f_aux')
-  const heatedFraction = records.number(tank, 'Statut_faux') === 2 ? { status: 'SOURCE_DEFAULT_HALF' } : { status: 'ENTERED', fraction }
-  if (!zones.every(zone) || relativeHeight === undefined || !programming || !hysteresis || !positive(fraction)) return undefined
+  // A share of 0 leaves the two upper layers without water. The tank then has its four equal layers, which are those of the default too (p. 1091, AMB-275).
+  const byDefault = records.number(tank, 'Statut_faux') === 2, heatedFraction = byDefault || fraction === 0 ? { status: 'SOURCE_DEFAULT_HALF' } : { status: 'ENTERED', fraction }
+  if (!zones.every(zone) || relativeHeight === undefined || !programming || !hysteresis || fraction === undefined || fraction < 0) return undefined
+  if (fraction === 0 && !byDefault) approximated.add('TANK_SHARE_ZERO')
   return { zone: zones[0], sensorZone: zones[1], relativeHeight, programming, hysteresis, heatedFraction, source: file, basis: 'ACTUAL_DECLARATION' }
 }
 
-export function elementOf(records: Records, tank: XmlNode, id: string) {
-  const elements = records.child(tank, 'Source_Ballon_Appoint_Collection')?.children ?? [], element = elements[0]
-  const power = records.number(element, 'Pmax'), control = backupControlOf(records, tank)
+function elementOf(reading: Reading, tank: XmlNode, id: string) {
+  const { records } = reading, elements = records.child(tank, 'Source_Ballon_Appoint_Collection')?.children ?? [], element = elements[0]
+  const power = records.number(element, 'Pmax'), control = backupControlOf(reading, tank)
   if (elements.length !== 1 || element!.name !== 'Source_Ballon_Appoint_Effet_Joule' || records.number(element, 'Rdim') !== 1 || !positive(power) || !control) return undefined
   return { kind: 'INTEGRATED_TANK_JOULE_BACKUP', generatorId: id + '-tank-element', nominalPowerW: 1000 * power, identicalGenerators: 1, ...control }
 }
 
 /** How the tank is warmed: its thermostat, its hours and the electric element when it has one. With `boiler`, its second heater is one that the caller reads. */
-export function tankControlOf({ records, mapped, blockers }: Reading, tank: XmlNode, id: string, boiler = false) {
-  const type = records.number(tank, 'Type_prod_stockage'), maximum = records.number(tank, 'Theta_Max'), relativeHeight = records.amount(tank, 'hech_base')
+export function tankControlOf(reading: Reading, tank: XmlNode, id: string, boiler = false) {
+  const { records, mapped, blockers } = reading, type = records.number(tank, 'Type_prod_stockage'), maximum = records.number(tank, 'Theta_Max'), relativeHeight = records.amount(tank, 'hech_base')
   const programming = programmes[records.number(tank, 'type_gest_th_base') ?? -1], hysteresis = hysteresisOf(records, tank, 'Base'), sensor = records.number(tank, 'z_reg_base')
-  const element = type === 1 && !boiler ? elementOf(records, tank, id) : undefined
+  const element = type === 1 && !boiler ? elementOf(reading, tank, id) : undefined
   if (records.number(tank, 'Theta_Cons') !== 55 || !positive(maximum) || relativeHeight === undefined || !programming || !hysteresis || !zone(sensor) ||
       (type === 1 && !boiler && !element)) return void blockers.add('TANK_CONTROL')
   mapped.add('TANK')
@@ -270,14 +291,14 @@ export function tankControlOf({ records, mapped, blockers }: Reading, tank: XmlN
 
 /**
  * Type_Pgrm_Ch of Annexe III Tableau 92, and Idraccord_Reseau_Gen of §8.4.2, for what heats the rooms. That of the water heaters has no effect (AMB-214).
- * `needed` is the mean temperature of the water that the radiators ask for. A constant temperature is not calculated, and below the highest one that they need the text does not allow it (Eq. 983).
+ * `needed` is the mean temperature of the water that the radiators ask for. A constant temperature is calculated for heat pumps alone (AMB-287). Elsewhere, below the highest one that they need the text does not allow it (Eq. 983).
  */
-export function programmeOf({ records, blockers }: Reading, generation: XmlNode, needed?: number) {
+export function programmeOf({ records, blockers }: Reading, generation: XmlNode, needed?: number, constantCalculated = false) {
   const kind = ['FIXED_CLOCK', 'CLOCK_WITH_ROOM_CONTROL', 'OPTIMIZER'][(records.number(records.group, 'Type_Pgrm_Ch') ?? 0) - 1]
   const connection = ['ISOLATABLE', 'PERMANENT'][records.number(generation, 'Idraccord_Reseau_Gen') ?? 0]
   const control = records.number(generation, 'Type_Gestion_Chaud_Gen'), constant = control === 1 ? records.number(generation, 'Theta_Wm_Ch') : undefined
-  if (needed !== undefined && constant !== undefined && constant < needed) return void blockers.add('WATER_TOO_COOL')
-  if (!kind || !connection || control !== 2) return void blockers.add('HEATING_PROGRAMME')
+  if (!constantCalculated && needed !== undefined && constant !== undefined && constant < needed) return void blockers.add('WATER_TOO_COOL')
+  if (!kind || !connection || (control !== 2 && !(constantCalculated && positive(constant)))) return void blockers.add('HEATING_PROGRAMME')
   return { kind, connection }
 }
 
@@ -301,7 +322,10 @@ export const roomsAtStart = { endHour: 0, air: 292.15, resolution: 292.15, mass:
 export interface Installed {
   readonly programme: { readonly kind: string, readonly connection: string }
   readonly equipment: { readonly heating: string, readonly domesticHotWater: string, readonly cooling?: string }
+  /** What the group shares with another is all in these components, and `simulateGroups` divides it. */
+  readonly sharesRead?: boolean
   readonly services: { readonly HEATING: string, readonly DOMESTIC_HOT_WATER: string, readonly COOLING?: string }
+  /** That the pipes to the taps outside the heated volume are in it, if there are any. */ readonly pipesOutside?: true
   /** What the assumptions of the study say of each component. */
   readonly described: readonly string[]
   /** The components with their state at the start, and what the state of the house has for them. */

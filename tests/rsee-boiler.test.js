@@ -111,7 +111,7 @@ describe('homes with different taps', () => {
     expect(part).toBe(2)
     return own.replace(/(<Emetteur_ECS>.*?<\/Emetteur_ECS>)(<Emetteur_ECS>.*?<\/Emetteur_ECS>)/s, (_, first, second) => first + edits.reduce((text, [from, to]) => replaced(text, from, to), second))
   }
-  const large = [['<app_ecs>1<', '<app_ecs>3<'], ['<l_vc_2nd_e>8<', '<l_vc_2nd_e>10<'], ['<d_int_2nd_e>12<', '<d_int_2nd_e>18<']]
+  const large = [['<app_ecs>1<', '<app_ecs>4<'], ['<l_vc_2nd_e>8<', '<l_vc_2nd_e>10<'], ['<d_int_2nd_e>12<', '<d_int_2nd_e>18<']]
 
   it.each([['a boiler', heatedByGas(2, { usage: 2 }), found => found.hotWater.emitter, found => found.hotWater.declaration, 'boiler'],
     ['a tank', study(2, { usage: 2 }), found => found.system.emitter, found => found.system.secondary, 'hot-water']])('keep their own beside %s', (_, xml, emitterOf, pipesOf, id) => {
@@ -123,6 +123,12 @@ describe('homes with different taps', () => {
     // The water in 10 m of 18 mm is that of 10 · (18/12)² = 22.5 m of 12 mm. With the 8 m of the other flat, half of it is 15.25 m.
     expect(pipesOf(found).heatedPipeLength).toBeCloseTo(15.25, 10)
     expect(pipesOf(found).pipeInternalDiameter).toBe(0.012)
+  })
+
+  it('count the bath by the rows of Tableau 275 (AMB-313)', () => {
+    for (const [code, applianceClass] of [[1, 'SHOWERS_ONLY'], [2, 'SMALL_BATH'], [3, 'STANDARD_OR_OTHER'], [4, 'LARGE_BATH']]) {
+      expect(component(importRseeSummer(replaced(study(1), '<app_ecs>1<', `<app_ecs>${code}<`)).declaration, 'hot-water').system.emitter.applianceClass).toBe(applianceClass)
+    }
   })
 
   it('keep their own number of homes when the sum is not that of the building (Eq. 1687)', () => {

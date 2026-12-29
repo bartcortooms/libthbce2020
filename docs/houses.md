@@ -128,6 +128,43 @@ The [source declarations](../src/houses.ts) give each choice and its attribution
 | Domestic hot water | Every cylinder holds 200 L in the heated volume. The `maximumTemperature` field uses **kelvin**. The assumed maximum of 363.15 K is 90 °C. The separate `distributionTemperature` field uses **°C** and is set to 53. The secondary pipe is 6 m long with 12 mm internal diameter. The taps use the economic mixing category. |
 | Initial conditions | Bbio starts with 18 °C mass temperature and 0.006 kg of water per kg of dry air. Th-C starts at 19 °C with the same humidity. Windows start closed. Th-D gets separate numerical starting guesses at 15 °C and 25 °C. The double-flow variant also declares previous supply densities. The six selectors after year end allow heating control to look ahead. |
 
+### A house over a crawl space
+
+A house stands on a slab (`envelope.slab`) or over a crawl space that outside air ventilates through openings, a « vide sanitaire » (`envelope.crawlSpace`). It declares exactly one of them. All example houses have a slab.
+
+```js
+import { compile, exampleHouse, simulate, siteOf, teachingClimate } from 'libthbce2020'
+
+const house = exampleHouse('electric')
+delete house.envelope.slab
+house.geometry.floorAboveGroundM = 0.6
+house.envelope.crawlSpace = {
+  floor: { uValue: 0.17, intermediateLinearBridges: [], intermediatePointBridges: [] },
+  wallThickness: 0.35, soilConductivity: 2, groundInsulationResistance: 0,
+  aboveGroundHeight: 0.6, aboveGroundWallUValue: 2.5, depth: 0.2,
+  ventilationOpeningArea: 0.08, wind: { kind: 'CONVENTIONAL_NO_MEASUREMENT' }, windProtection: 'AVERAGE',
+  source: 'Floor and vents of the plan'
+}
+const { bbio, dh, cep, cepNr } = await simulate(compile(house, teachingClimate(siteOf(house))))
+```
+
+| Field | What to declare |
+| --- | --- |
+| `floor.uValue` | U of the floor alone in W/(m²·K), with the interior surface resistance on both faces: 0.17 + 0.17 m²·K/W, or 0.10 + 0.10 with heating pipes in the floor ([AMB-297](choices-envelope.md)) |
+| `floor.intermediateLinearBridges`, `floor.intermediatePointBridges` | Beams and inner walls below the floor (`coefficient` in W/(m·K), `length` in m), and posts in W/K. Empty lists if there are none |
+| `aboveGroundHeight`, `aboveGroundWallUValue` | Mean height of the top of the floor above the ground outside, and the U of the walls of the crawl space over that height. The height is also `geometry.floorAboveGroundM` |
+| `depth`, `buriedWall` | Mean depth of the ground of the crawl space below the ground outside. From more than 0.5 m, also its walls in the ground |
+| `groundInsulationResistance` | Insulation on the ground of the crawl space, 0 without any |
+| `ventilationOpeningArea`, `windProtection` | Total area of the openings in m², and the place: `SHELTERED` in a town centre, `AVERAGE` in a suburb, `EXPOSED` in the country (Table 64) |
+| `wind` | A measured mean speed at 10 m, or `CONVENTIONAL_NO_MEASUREMENT` for the 4 m/s of the text |
+| `soilConductivity` | In W/(m·K). As for a slab, a permit from May 2026 may state that nothing is known of the soil, and then the text gives 2 |
+
+Only the wind and an unknown soil have a value in the text. Everything else has to be declared, and nothing is filled in. The area and the perimeter come from the geometry, so the crawl space lies under the whole ground floor ([AMB-296](choices-envelope.md)).
+
+The floor then counts as one surface to outdoors with b = 1 and an equivalent U that holds the crawl space and the ground (Annexe IV §§1.4.3 and 4.3.1.2.3.2). It gets neither sun nor sky. Some things stay with the caller: the edge of the floor is a line of `envelope.bridges`, and `inertia` has to be that of a house with this floor. The airtightness does not change, because Annexe III does not count the ground floor in the area of the envelope that leaks. On the example houses with a floor of U = 0.17 W/(m²·K), Bbio is 0.9 point higher than on a slab with the same insulation. Cep rises by 1.4 with electric heaters and 0.7 with a heat pump, and DH falls by 3 °C·h.
+
+A crawl space with mechanical ventilation, a cellar and a crawl space under a part of the house are not described. Much insulation on the ground of the crawl space is refused, because the text has no formula for it ([AMB-295](choices-envelope.md)).
+
 ### Equipment assumptions worth checking
 
 - The heat pumps use conventional performance tables with explicit electrical input powers at the reference conditions. Both use on/off compressors, no temperature cutouts and no backup. The separate water heater uses the generic condenser correction. The shared machine uses an assumed 1.6 kW/K charging coil.

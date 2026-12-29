@@ -99,6 +99,20 @@ export const zonesOnOneHeatPump = (house, { change = () => {}, ...sizes } = {}) 
 
 const NETWORK_KIND = 'HEAT_NETWORK_SUBSTATION'
 /** Puts the substation of a heat network in the place of the boiler of a declared study. `change` gets the component. */
+/** Two equal pellet boilers of 20 kW in the place of the gas boiler. */
+export function onWood (study, change = () => {}) {
+  const component = boilerIn(study), { installation } = component, { generatorId, generationId, groupId, location } = installation.generator
+  const certified = valuePercentPCS => ({ status: 'CERTIFIED', valuePercentPCS, source: 'test' }), measured = value => ({ status: 'MEASURED', value, source: 'test' })
+  component.kind = 'WOOD_BOILER'
+  installation.generator = { kind: 'WOOD_BOILER', service: 'HEATING_AND_ECS', count: 2, nominalPower: 20000, intermediatePower: 6000, nominalEfficiency: certified(84), intermediateEfficiency: certified(82),
+    standbyLoss: measured(190), standbyAuxiliary: measured(10), intermediateAuxiliary: measured(60), nominalAuxiliary: measured(150), wallLossCategory: 1,
+    location, productId: 'pellets', generatorId, generationId, groupId, source: 'test', basis: 'REFERENCE_EQUIPMENT' }
+  change(component)
+  const equipment = { heating: 'WOOD_BOILER', domesticHotWater: installation.tank ? 'WOOD_BOILER_STORAGE' : 'INSTANTANEOUS_WOOD_BOILER' }
+  Object.assign(study.scenario.equipment, equipment)
+  Object.assign(study.actualEquipment, equipment)
+  return study
+}
 export function onHeatNetwork (study, change = () => {}) {
   const component = boilerIn(study), { installation } = component, { generatorId, generationId, groupId, location } = installation.generator
   component.kind = NETWORK_KIND

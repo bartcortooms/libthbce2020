@@ -32,6 +32,7 @@ import type { IndicativeAirflowReport } from '../simulation/indicative-airflow.j
 import type { RegulatoryInput, BbioThresholdResult } from '../core/regulatory/types.js';
 import type { ResidentialDhMaximumInput, ResidentialDhMaximumRaw } from '../core/regulatory/calculators/dh-maximum-raw.js';
 import type { ResidentialMiMaximaInput, ResidentialMiMaximaRaw } from '../core/regulatory/calculators/residential-mi-maxima-raw.js';
+import type { ResidentialCollectiveMaximaInput, ResidentialCollectiveMaximaRaw } from '../core/regulatory/calculators/residential-collective-maxima-raw.js';
 import type { ResidentialDhAnnualInput, ResidentialDhExtractionAnnualInput, ResidentialDhSharedHpAnnualInput,
   ResidentialDhDirectJouleTankExtractionAnnualInput, ResidentialDhDirectJouleTankDoubleFlowAnnualInput,
   ResidentialDhThermodynamicWaterHeaterExtractionAnnualInput, ResidentialDhThermodynamicWaterHeaterDoubleFlowAnnualInput,
@@ -45,7 +46,8 @@ import type { ResidentialThCAnnualInput, ResidentialSharedThCAnnualInput, Reside
 import type { DhInstalledDeclaredCoolingOnlyService, DhInstalledReversibleAirToAirHpCooling } from '../simulation/dh-cooling-context.js';
 import type { CarrierCepConversion, ElectricCepPhotovoltaic } from '../indicators/cep/residential-carrier-cep.js';
 import type { DhCeilingFanInstallation } from '../core/thermal-model/dh-ceiling-fan-ensemble.js';
-import type { SlabOnGroundDeclaration, SlabSoilConductivityProvenance } from '../core/building/slab-soil-conductivity.js';
+import type { CrawlSpaceInput } from '../core/building/crawl-space-input.js';
+import type { SlabOnGroundDeclaration, SlabSoilConductivityDeclaration, SlabSoilConductivityProvenance } from '../core/building/slab-soil-conductivity.js';
 import type { UnheatedBufferLossInput } from '../core/building/unheated-buffer-reduction.js';
 import type { AtticBFactorSelectorInput } from '../core/building/attic-b-factor.js';
 import type { ResidentialInstallationGraph } from '../composition/installation-graph.js';
@@ -58,9 +60,9 @@ export type ResidentialBuildingDeclaration = Omit<Building, 'zones' | 'heatedFlo
 type DistributiveOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never;
 export interface ResidentialEquipment {
   /** `HEAT_PUMP` is the REQ-083/084 heating-only non-ducted air/air heat pump with a separate hot-water system. */
-  heating: 'MANUAL_LOG_PRINCIPAL_ELECTRIC' | 'PELLET_COMPLEMENTARY_ELECTRIC' | 'GAS_CONDENSING' | 'GAS_BOILER' | 'HEAT_NETWORK' | 'AIR_WATER_HEATING' | 'DIRECT_JOULE' | 'HEAT_PUMP' | 'HEAT_PUMP_DOUBLE_SERVICE' | 'HEAT_PUMP_TRIPLE_SERVICE' | 'OTHER';
+  heating: 'MANUAL_LOG_PRINCIPAL_ELECTRIC' | 'PELLET_COMPLEMENTARY_ELECTRIC' | 'GAS_CONDENSING' | 'GAS_BOILER' | 'WOOD_BOILER' | 'HEAT_NETWORK' | 'AIR_WATER_HEATING' | 'DIRECT_JOULE' | 'HEAT_PUMP' | 'HEAT_PUMP_DOUBLE_SERVICE' | 'HEAT_PUMP_TRIPLE_SERVICE' | 'OTHER';
   ventilation: 'FIXED_SINGLE_FLOW' | 'FIXED_DOUBLE_FLOW' | 'FIXED_SUPPLY_FLOW' | 'HYGRO_SINGLE_FLOW' | 'OTHER';
-  domesticHotWater: 'INSTANTANEOUS_GAS_WATER_HEATER' | 'INSTANTANEOUS_GAS_BOILER' | 'GAS_BOILER_STORAGE' | 'INSTANTANEOUS_HEAT_NETWORK' | 'HEAT_NETWORK_STORAGE' | 'INSTANTANEOUS_JOULE' | 'DIRECT_JOULE_STORAGE' | 'SOLAR_STORAGE' | 'HEAT_PUMP_STORAGE' | 'HEAT_PUMP_DOUBLE_SERVICE' | 'HEAT_PUMP_TRIPLE_SERVICE' | 'OTHER';
+  domesticHotWater: 'INSTANTANEOUS_GAS_WATER_HEATER' | 'INSTANTANEOUS_GAS_BOILER' | 'GAS_BOILER_STORAGE' | 'INSTANTANEOUS_WOOD_BOILER' | 'WOOD_BOILER_STORAGE' | 'INSTANTANEOUS_HEAT_NETWORK' | 'HEAT_NETWORK_STORAGE' | 'INSTANTANEOUS_JOULE' | 'DIRECT_JOULE_STORAGE' | 'SOLAR_STORAGE' | 'HEAT_PUMP_STORAGE' | 'HEAT_PUMP_DOUBLE_SERVICE' | 'HEAT_PUMP_TRIPLE_SERVICE' | 'OTHER';
   /**
    * `REVERSIBLE_AIR_TO_AIR_HP_COOLING` (REQ-090) is the `HEAT_PUMP` machine declared reversible
    * (Sys_Thermo_Rev = 2) and cooling the whole house through its non-ducted indoor units.
@@ -122,7 +124,10 @@ export interface ResidentialCepAssembledEnvelope2026 {
     { floorId: string; inputPath: string; meaning: 'DERIVED_NON_INTEGRATED_EQUIVALENT_UE';
       physicalElection: 'ORDINARY_NON_INTEGRATED_UNHEATED_CONTINUOUS_SLAB'; slab: SlabOnGroundDeclaration;
       /** AMB-102: z of §4.3.1.2.2.1.4, for a floor below the soil around it. Ue then comes from Formulas 29 and 30. */
-      basementDepth?: Meters }
+      basementDepth?: Meters } |
+    /** AMB-295 and AMB-296: a floor over a ventilated crawl space, with b = 1. `integratedEmitterFloorId` only with heating pipes in it. */
+    { floorId: string; inputPath: string; meaning: 'DERIVED_CRAWL_SPACE_EQUIVALENT_UE'; integratedEmitterFloorId?: string;
+      crawlSpace: Omit<CrawlSpaceInput, 'soilConductivity'> & { soilConductivity: SlabSoilConductivityDeclaration } }
   >;
   /** AMB-102: parts of walls with soil against them. Their Ue (Formulas 32 and 33) takes the slab and the depth z of the one ground floor. */
   buriedWalls?: { wallId: string; wallPath: string; layerResistance: SquareMeterKelvinPerWatt }[];
@@ -196,7 +201,7 @@ export interface ResidentialHouseRequest {
     constraint: { basis: 'CHAPTER_V_ESTABLISHED'; category: 1 | 2 };
     thermalInputRoute?: ResidentialCepAssembledEnvelope2026 | ResidentialCepFinishedValues2026 };
   /** Optional, independently evaluated limits; never a compliance verdict. */
-  limits?: { bbio?: RegulatoryInput; dh?: ResidentialDhMaximumInput; maxima?: ResidentialMiMaximaInput };
+  limits?: { bbio?: RegulatoryInput; dh?: ResidentialDhMaximumInput; maxima?: ResidentialMiMaximaInput | ResidentialCollectiveMaximaInput };
 }
 /** Physical Th-C declarations accepted by the compiled annual engines, without building/weather dependencies. */
 export type ResidentialThCDeclarations = DistributiveOmit<ResidentialManualLogComplementaryThCAnnualInput, 'building' | 'weather'> | Omit<ResidentialStandaloneGasHotWaterThCAnnualInput, 'building' | 'weather'> | Omit<ResidentialSharedGasRadiatorThCAnnualInput, 'building' | 'weather'> | DistributiveOmit<ResidentialPelletComplementaryThCAnnualInput, 'building' | 'weather'> | ResidentialGasRadiatorThCDeclarations |
@@ -216,10 +221,12 @@ export interface ResidentialAssumption {
   source: string;
   componentId?: string;
 }
-/** A warning identifies an assumption that points to no declared value on the request. */
+/** An assumption that points to no declared value on the request, or a declared value that contradicts the drawn house. */
 export interface ResidentialAssumptionWarning {
   inputPath: string;
-  reason: 'ADDRESSES_NOTHING';
+  /** `OPENING_HEIGHT_NOT_THAT_OF_THE_WINDOWS`: the height is used as declared, and `message` says what the text asks for (AMB-238). */
+  reason: 'ADDRESSES_NOTHING' | 'OPENING_HEIGHT_NOT_THAT_OF_THE_WINDOWS';
+  message?: string;
 }
 /**
  * The installation graph declares the equipment once for the house.
@@ -305,7 +312,7 @@ export interface ResidentialDhValue {
   installedManualLogHeating?: { installation: ManualLogComplementaryHeatingInstallation; topology: 'MANUAL_LOG_STOVE_PRINCIPAL_ELECTRIC_SEPARATE_STORAGE_ECS'; thDRole: 'FINITE_SEASONAL_THREE_OWNERS_WITH_OWNED_STATE' | 'FINITE_SEASONAL_FOUR_OWNERS_WITH_OWNED_STATE' };
   installedPelletHeating?: { installation: PelletComplementaryHeatingInstallation; topology: import('../simulation/pellet-complementary-heating.js').PelletComplementaryTopology; thDRole: 'FINITE_SEASONAL_THREE_OWNERS_WITH_OWNED_STATE' | 'FINITE_SEASONAL_FOUR_OWNERS_WITH_OWNED_STATE' };
   installedStandaloneGasHotWater?: { installation: StandaloneGasHotWaterInstallation; heatingGenerator: DirectJouleGenerator; topology: 'DIRECT_JOULE_WITH_STANDALONE_INSTANTANEOUS_GAS_ECS'; thDRole: 'FINITE_SEASONAL_DEDICATED_GAS_ECS_WITH_OWNED_STATE' };
-  installedSharedGasHeating?: { installation: SharedGasRadiatorHeatingInstallation; topology: 'SHARED_NATURAL_GAS_CONDENSING_RADIATORS_INSTANTANEOUS_ECS' | 'HEAT_NETWORK_SUBSTATION_RADIATORS_AND_ECS'; thDRole: 'FINITE_SEASONAL_SHARED_BOILER_WITH_OWNED_SERVICES' };
+  installedSharedGasHeating?: { installation: SharedGasRadiatorHeatingInstallation; topology: 'SHARED_NATURAL_GAS_CONDENSING_RADIATORS_INSTANTANEOUS_ECS' | 'WOOD_BOILER_RADIATORS_AND_ECS' | 'HEAT_NETWORK_SUBSTATION_RADIATORS_AND_ECS'; thDRole: 'FINITE_SEASONAL_SHARED_BOILER_WITH_OWNED_SERVICES' };
   installedGasHeating?: { installation: GasRadiatorHeatingInstallation;
     topology: 'NATURAL_GAS_CONDENSING_RADIATORS_INSTANTANEOUS_ELECTRIC_ECS' | 'NATURAL_GAS_CONDENSING_RADIATORS_SEPARATE_ELECTRIC_STORAGE_ECS' | 'NATURAL_GAS_CONDENSING_RADIATORS_SEPARATE_THERMODYNAMIC_ECS'; thDRole: 'FINITE_SEASONAL_BOILER_WITH_OWNED_STATE' };
   heatingEmitterTypologyProvenance?: DhResult['heatingEmitterTypologyProvenance'];
@@ -437,5 +444,5 @@ export interface ResidentialEvaluationResult {
   cep?: ResidentialIndicatorOutcome<ResidentialComputedCepValue>;
   cepNr?: ResidentialIndicatorOutcome<ResidentialComputedCepValue>;
   limits: { bbio?: ResidentialOutcome<BbioThresholdResult>; dh?: ResidentialOutcome<ResidentialDhMaximumRaw>;
-    maxima?: ResidentialOutcome<ResidentialMiMaximaRaw> };
+    maxima?: ResidentialOutcome<ResidentialMiMaximaRaw | ResidentialCollectiveMaximaRaw> };
 }

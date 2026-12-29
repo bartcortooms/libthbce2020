@@ -1,4 +1,4 @@
-import { isSubstation } from '../core/generation/shared-heat-generator.js';
+import { burnsWood, isSubstation } from '../core/generation/shared-heat-generator.js';
 import type { SharedNaturalGasCondensingBoilerDeclaration } from '../core/generation/shared-natural-gas-condensing-boiler.js';
 import type { CompactCeilingFan, CompactCeilingFanEnsemble } from './compact-ceiling-fan.js';
 /** REQ-102: explicit JSON transport for the selected natural-gas radiator family. */
@@ -81,7 +81,7 @@ export function authorCompactSharedGasRadiator(input: CompactSharedGasRadiatorIn
   const groupId = `${input.id}-part-group`;
   try {
     const prepared = prepareSharedGasRadiatorHeating(descriptor.value, groupId).installation, { generator } = prepared;
-    if (isSubstation(generator)) return invalid('installation.sharedGasHeatingInstallation.generator', 'This compact installation has a gas boiler.');
+    if (isSubstation(generator) || burnsWood(generator)) return invalid('installation.sharedGasHeatingInstallation.generator', 'This compact installation has a gas boiler.');
     installation = { ...prepared, generator };
     resolveDhSingleHydronicRadiatorEmitter(installation.emitter);
   } catch (error) { return invalid('installation.sharedGasHeatingInstallation', error instanceof Error ? error.message : String(error)); }

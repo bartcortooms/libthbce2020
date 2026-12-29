@@ -15,6 +15,7 @@ import { lengthOf, rowsIn } from './tools.ts'
 import { fold, label, loading, page, quietRow, rounded, row, swatch, table, totalRow, unit } from './ledger.ts'
 import { listed, modulationNames } from './numbers-need.ts'
 import { coldOf, garageDetail, limitWords } from './equipment-notes.ts'
+import { limitedWords, tookHouseAir } from './extract-water.ts'
 import { inGarage } from './garage-water.ts'
 import { air } from './numbers-air.ts'
 import { cooledFloor, groundSource } from './numbers-ground.ts'
@@ -299,6 +300,48 @@ const garageTank = ({ inputs: { water } }: EnergyRun) =>
         () => h('p', garageDetail(water))
       )
     : null
+/** A water heater on the air that leaves the house: what it takes from that air, and whether there was enough of it. */
+function extractWater(run: EnergyRun, { houseAir }: Flows) {
+  const heater = run.report.finalEnergy.detail.annual.thermodynamicWaterHeater
+  if (!heater || !tookHouseAir(run)) return null
+  const kwh = (value: number) => [[n(value / 1000, 0), unit('kWh')], '.res'],
+    [extraction] = run.report.extractions ?? []
+  return fold(
+    'extract-water',
+    L('Le chauffe-eau sur l’air extrait', 'The water heater on extracted air'),
+    L(
+      `il prend ${n(houseAir / 1000, 0)} kWh à l’air qui sort de la maison`,
+      `it takes ${n(houseAir / 1000, 0)} kWh from the air that leaves the house`
+    ),
+    () => [
+      p(
+        `La ventilation sort de l’air à la température des pièces, l’hiver aussi. La machine en prend la chaleur avant qu’il parte dehors.${limitedWords(heater.hoursLimitedByExtractedAir ?? 0)}`,
+        `The ventilation takes out air as warm as the rooms, in winter too. The machine takes its heat before it goes outside.${limitedWords(heater.hoursLimitedByExtractedAir ?? 0)}`
+      ),
+      table(
+        undefined,
+        undefined,
+        [
+          row([
+            L('Pris à l’air extrait, par différence', 'Taken from the extracted air, by difference'),
+            kwh(houseAir)
+          ]),
+          row([L('Électricité de la machine', 'Electricity of the machine'), kwh(heater.consumed)]),
+          totalRow([L('Entré dans le ballon', 'Into the tank'), kwh(heater.suppliedCharge)]),
+          extraction
+            ? row([
+                label(L('Air qui passe par la machine', 'Air that passes the machine'), {
+                  note: L('en moyenne, fuites des conduits comprises', 'on average, with the leaks of the ducts')
+                }),
+                [[n(extraction.fanM3PerHour, 0), unit('m³/h')], '.res']
+              ])
+            : null
+        ],
+        { cls: 'narrow' }
+      )
+    ]
+  )
+}
 /** The tank of a solar water heater over the year: what comes in, and where it goes. */
 function solarWater(run: EnergyRun) {
   const sun = run.report.finalEnergy.detail.annual.solarWaterHeater
@@ -451,6 +494,7 @@ export function yearOfEnergy(run: EnergyRun, before: EnergyRun | undefined) {
       groundSource(run, f),
       cooledFloor(run),
       solarWater(run),
+      extractWater(run, f),
       garageTank(run),
       fold(
         'excluded',
@@ -598,12 +642,14 @@ function layersOf(zones: StorageHour['zoneTemperaturesC']) {
     })
   )
 }
-const received = (heatWh: number, backupWh: number | undefined) =>
+const received = (heatWh: number, backupWh: number | undefined, byBoiler = false) =>
   row([
     label(L('Reçu', 'Received'), {
       note:
         some(backupWh) &&
-        L(`dont ${n(backupWh, 0)} Wh d’appoint électrique`, `of which ${n(backupWh, 0)} Wh of electric backup`)
+        (byBoiler
+          ? L(`dont ${n(backupWh, 0)} Wh de la chaudière`, `of which ${n(backupWh, 0)} Wh from the boiler`)
+          : L(`dont ${n(backupWh, 0)} Wh d’appoint électrique`, `of which ${n(backupWh, 0)} Wh of electric backup`))
     }),
     wh(heatWh)
   ])
@@ -640,22 +686,47 @@ const sortsOf = (heaters: NonNullable<StorageHour['heaters']>) =>
       )
     )
   )
-function tank(storage: StorageHour) {
+/** `byBoiler`: the second heater burns gas. With a tank of its own that one stands beside the first. */
+function tank(storage: StorageHour, byBoiler: boolean) {
   if (storage.heaters) return sortsOf(storage.heaters)
   return h(
     'div.tankRow',
-    layersOf(storage.zoneTemperaturesC),
+    storage.secondTankTemperaturesC
+      ? [
+          h(
+            'section',
+            h('p.src', L('Ballon de la pompe à chaleur', 'Tank of the heat pump')),
+            layersOf(storage.zoneTemperaturesC)
+          ),
+          h(
+            'section',
+            h('p.src', L('Ballon de la chaudière, puisé en premier', 'Tank of the boiler, drawn from first')),
+            layersOf(storage.secondTankTemperaturesC)
+          )
+        ]
+      : layersOf(storage.zoneTemperaturesC),
     table(
       undefined,
       undefined,
       [
-        received(storage.suppliedChargeWh, storage.backupChargeWh),
+        received(storage.suppliedChargeWh, storage.backupChargeWh, byBoiler),
         row([L('Puisé', 'Drawn'), wh(-storage.deliveredDrawWh)]),
         row([L('Perdu', 'Lost'), wh(-storage.signedStandingLossWh)]),
         some(storage.capSinkWh)
           ? row([L('Évacué au-delà du maximum', 'Released above the maximum'), wh(-storage.capSinkWh)])
           : null,
-        totalRow([L('Variation du stock', 'Change in the store'), wh(storage.storedEnergyChangeWh, true)])
+        totalRow([L('Variation du stock', 'Change in the store'), wh(storage.storedEnergyChangeWh, true)]),
+        storage.extractedAir
+          ? row([
+              label(L('Air extrait, avant la machine', 'Extracted air, before the machine'), {
+                note:
+                  storage.extractedAir.limitsHeat && storage.suppliedChargeWh > 0
+                    ? L('trop peu pour toute sa puissance', 'too little for its full power')
+                    : undefined
+              }),
+              [[n(storage.extractedAir.temperatureC, 1), unit('°C')], '.res']
+            ])
+          : null
       ],
       { cls: 'narrow' }
     )
@@ -710,13 +781,13 @@ function hourOfHome(run: EnergyRun, before: EnergyRun | undefined, hour: number,
       stored
         ? fold(
             'tank',
-            tanks
+            tanks || store?.secondTankTemperaturesC
               ? L('Les ballons d’eau chaude', 'The hot water tanks')
               : L('Le ballon d’eau chaude', 'The hot water tank'),
             tanks && tanks.length > 1
               ? L(`${n(top, 0)} °C en haut, en moyenne`, `${n(top, 0)} °C at the top on average`)
               : L(`${n(top, 0)} °C en haut`, `${n(top, 0)} °C at the top`),
-            recordOf(store, () => tank(store!))
+            recordOf(store, () => tank(store!, Boolean(it?.gasWh)))
           )
         : fold(
             'water',

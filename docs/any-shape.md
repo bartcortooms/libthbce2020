@@ -58,6 +58,7 @@ console.log(report.bbio.value, report.dh.value, report.cep.value)
 | Sunspace | One unheated glazed space (« véranda ») against one side of the ground floor |
 | Shade | A long wall or a row of trees in front of a side, at a distance and a height |
 | Openings | Vertical, placed on a side of a level, with an overhang above, fins beside or fixed slats before them |
+| Opening height | Leave out `openingStackHeight`: it follows from the windows that open, 1.5 m or their real height above 4 m ([AMB-238](choices-envelope.md)). A declared height is kept, and the report warns when the windows contradict it |
 | Pergolas | Any number, each against a side of a level, with a solid cover, a cloth or sheet, slats or climbing plants |
 | Roof windows | In the slopes over heated rooms |
 | Walls | One type for the house, for a side, or for a part of a side on one level or both. Inner walls that interrupt the insulation |
@@ -156,6 +157,10 @@ console.table(measureShape(dug.shape).earth)
 ```
 
 The part of a wall in the ground loses heat through the soil, and gets neither sun nor sky. The floor takes the formulas of a heated basement. Both use the slab and the soil that are declared for the ground floor ([AMB-102](choices-envelope.md)). What the garage covers of a wall is no wall in the ground. These are refused: soil above the ceiling of the ground floor, soil against a party wall, and an opening below the level of the soil. A roof under soil is not described.
+
+### A crawl space under the house
+
+A shape takes `envelope.crawlSpace` in place of `envelope.slab`, with the [fields of a rectangular house](houses.md#a-house-over-a-crawl-space). The crawl space lies under the whole ground floor and has its interior area and perimeter. The edge of the floor is `junctions.wallFloor`. Heights in the shape stay relative to the floor inside. Soil against the walls (`shape.earth`) is refused together with a crawl space.
 
 ### An unheated sunspace against the house
 
@@ -418,6 +423,7 @@ No equation of the method is written here. The compact route first authors and c
 | Wall behind a garage | Its interior length behind the garage, up to the lower of the ceiling and `heightM`. It has the coefficient b of the garage and gets neither sun nor sky ([AMB-094](choices-envelope.md)) |
 | Floor over a garage | Its interior area beyond the walls of the ground floor. The walls behind the garage and this floor share one coefficient b ([AMB-101](choices-envelope.md)) |
 | Wall in the ground, and the floor | Annexe IV Formulas 32 and 33, and 29 and 30, with the mean depth z of the underside of the slab ([AMB-102](choices-envelope.md)) |
+| Floor over a crawl space | Annexe IV Formulas 253 to 257, with the interior area and perimeter of the ground floor ([AMB-296](choices-envelope.md)) |
 | Shade of a garage | 36 azimuthal sectors for each window, from its middle to the top of the garage (Annexe III §3.2.3.14) |
 | Sunspace | Its planes from its inside dimensions, its hourly temperature from Annexe III §§5.3 and 5.4. The wall behind it is measured as behind a garage, and that wall and its windows take the hourly reductions of the space ([AMB-104](choices-envelope.md)) |
 | Shade of a sunspace | For each of its four planes, 36 azimuthal sectors from its middle: the obstacle in front of the side, the house and what stands against it ([AMB-105](choices-envelope.md)) |

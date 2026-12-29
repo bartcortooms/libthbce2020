@@ -1,6 +1,7 @@
 /** AMB-262: the local fans of ducted indoor units in the calculation of energy use, Th-C (Annexe III §8.1.3.8.1 to 8.1.3.8.4, pp. 524 to 527). */
 import type { IndoorUnitFans } from '../core/generation/air-to-air-cooling.js';
-import { type WattHours, wattHours } from '../utils/units.js';
+import { type CoilOfRooms, evaporatorCoil, modulatedCoil } from '../core/thermal-model/air-drying.js';
+import { type Celsius, type WattHours, wattHours } from '../utils/units.js';
 
 /** Tableau 81 (p. 507): above this need of the hour the fans run at middle speed, Wh/m². It is the same for heat and for cold. */
 const MIDDLE_SPEED_WH_PER_M2 = 20;
@@ -32,4 +33,14 @@ export function indoorFanSpeed(fans: IndoorUnitFans, needs: IndoorFanNeeds): Ind
 export function indoorFanElectricity(fans: IndoorUnitFans, needs: IndoorFanNeeds): WattHours {
   const powers = { STOPPED: 0, VERY_LOW: fans.veryLowSpeedW ?? 0, LOW: fans.lowSpeedW, MIDDLE: fans.middleSpeedW, HIGH: fans.highSpeedW };
   return wattHours(powers[indoorFanSpeed(fans, needs)]);
+}
+
+/** The coil of each emitter in this hour (Eqs. 814 and 817 to 823). Coils at 9 °C dry the group as one (AMB-262), others each their own rooms (AMB-270). */
+export function coilsOfHour(fans: IndoorUnitFans, needs: IndoorFanNeeds, meanAirC: Celsius, previousAirDensity: number): readonly CoilOfRooms[] {
+  if (fans.modulatedCoils === undefined) return [{ share: 1, coil: evaporatorCoil(needs.cold, meanAirC) }];
+  const speed = indoorFanSpeed(fans, needs);
+  return fans.modulatedCoils.map(({ share, highSpeedM3PerHour, middleSpeedM3PerHour, lowSpeedM3PerHour }) => {
+    const airM3PerHour = { STOPPED: 0, VERY_LOW: 0, LOW: lowSpeedM3PerHour, MIDDLE: middleSpeedM3PerHour, HIGH: highSpeedM3PerHour }[speed];
+    return { share, coil: modulatedCoil(wattHours(needs.cold * share), meanAirC, previousAirDensity * airM3PerHour / 3600) };
+  });
 }

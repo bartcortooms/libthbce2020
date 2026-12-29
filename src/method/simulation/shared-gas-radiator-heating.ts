@@ -1,5 +1,5 @@
 /** REQ-102: one common boiler, separately attributable radiator and ECS services, with or without a tank for the hot water. */
-import { calculateSharedHeatGeneratorHour, isSubstation, prepareSharedHeatGenerator, type SharedHeatGeneratorDeclaration } from '../core/generation/shared-heat-generator.js';
+import { burnsWood, calculateSharedHeatGeneratorHour, isSubstation, prepareSharedHeatGenerator, type SharedHeatGeneratorDeclaration } from '../core/generation/shared-heat-generator.js';
 import { partOfBoilerHour, type BoilerParts, type SharedBoilerHour, type SharedNaturalGasCondensingBoilerState,
   type SharedBoilerServiceRequest, type SharedNaturalGasCondensingBoilerHourRequest } from '../core/generation/shared-natural-gas-condensing-boiler.js';
 import type { IndirectHpStorageCheckpoint } from '../core/thermal-model/dh-indirect-hp-storage.js';
@@ -16,7 +16,7 @@ import type { SharedHpThDUnderfloorPredecessor } from './residential-shared-hp-t
 
 export const SHARED_GAS_RADIATOR_TOPOLOGY = 'SHARED_NATURAL_GAS_CONDENSING_RADIATORS_INSTANTANEOUS_ECS' as const;
 export const SUBSTATION_TOPOLOGY = 'HEAT_NETWORK_SUBSTATION_RADIATORS_AND_ECS' as const;
-/** The generator is a gas boiler, or the substation of a heat network in its place (AMB-251). */
+/** The generator is a gas boiler, or in its place a wood boiler (AMB-280) or the substation of a heat network (AMB-251). */
 export interface SharedGasRadiatorHeatingInstallation<Generator extends SharedHeatGeneratorDeclaration = SharedHeatGeneratorDeclaration> extends Omit<GasRadiatorHeatingInstallation, 'generator'> {
   readonly generator: Generator;
   /** Actual ECS generation operating-water declaration, distinct from draw/emission temperature. Left out with a tank, whose exchanger gives it. */
@@ -29,7 +29,8 @@ export interface SharedGasRadiatorHeatingInstallation<Generator extends SharedHe
 }
 /** The names of this equipment in the scenario of a study. */
 export const equipmentOfBoiler = ({ generator, tank }: Pick<SharedGasRadiatorHeatingInstallation, 'generator' | 'tank'>) => isSubstation(generator)
-  ? { heating: 'HEAT_NETWORK' as const, domesticHotWater: tank === undefined ? 'INSTANTANEOUS_HEAT_NETWORK' as const : 'HEAT_NETWORK_STORAGE' as const } : ({
+  ? { heating: 'HEAT_NETWORK' as const, domesticHotWater: tank === undefined ? 'INSTANTANEOUS_HEAT_NETWORK' as const : 'HEAT_NETWORK_STORAGE' as const }
+  : burnsWood(generator) ? { heating: 'WOOD_BOILER' as const, domesticHotWater: tank === undefined ? 'INSTANTANEOUS_WOOD_BOILER' as const : 'WOOD_BOILER_STORAGE' as const } : ({
   heating: generator.technology === 'NON_CONDENSING' ? 'GAS_BOILER' as const : 'GAS_CONDENSING' as const,
   domesticHotWater: tank === undefined ? 'INSTANTANEOUS_GAS_BOILER' as const : 'GAS_BOILER_STORAGE' as const });
 export interface SharedGasHeatingCheckpoint {
@@ -155,16 +156,17 @@ export function advanceSharedGasRadiatorGeneration({ boiler, tank, installation,
       hotWaterWh: tank === undefined ? whole.ecs.remainingEnergy * (1 - zoneParts.ecs) : 0 } }) } };
 }
 
-/** The gas or the heat from a network that a home takes in the hour, as the account of its carrier. */
-export function boughtBy({ heating, ecs, gasEnergy, networkEnergy }: Pick<SharedBoilerHour, 'heating' | 'ecs' | 'gasEnergy' | 'networkEnergy'>) {
+/** The gas, the wood or the heat from a network that a home takes in the hour, as the account of its carrier. */
+export function boughtBy({ heating, ecs, gasEnergy, networkEnergy, woodEnergy }: Pick<SharedBoilerHour, 'heating' | 'ecs' | 'gasEnergy' | 'networkEnergy' | 'woodEnergy'>) {
+  if (woodEnergy !== undefined) return { sharedWood: accountOf('WOOD', heating.woodEnergy!, ecs.woodEnergy!, woodEnergy) };
   return networkEnergy === undefined ? { sharedGas: accountOf('NATURAL_GAS', heating.gasEnergy, ecs.gasEnergy, gasEnergy) }
     : { networkHeat: accountOf('NETWORK_HEAT', heating.networkEnergy!, ecs.networkEnergy!, networkEnergy) };
 }
-export function accountOf<Carrier extends 'NATURAL_GAS' | 'NETWORK_HEAT'>(carrier: Carrier, heating: WattHours, ecs: WattHours, total: WattHours): ResidentialFuelAnnualEnergy<Carrier, 'heating' | 'ecs'> {
+export function accountOf<Carrier extends 'NATURAL_GAS' | 'NETWORK_HEAT' | 'WOOD'>(carrier: Carrier, heating: WattHours, ecs: WattHours, total: WattHours): ResidentialFuelAnnualEnergy<Carrier, 'heating' | 'ecs'> {
   return { carrier, consumed: { heating, ecs }, imported: { heating, ecs }, totalConsumed: total, totalImported: total };
 }
 
-export function addedAccount<Carrier extends 'NATURAL_GAS' | 'NETWORK_HEAT'>({ carrier, consumed }: ResidentialFuelAnnualEnergy<Carrier, 'heating' | 'ecs'>, more: ResidentialFuelAnnualEnergy<Carrier, 'heating' | 'ecs'>) {
+export function addedAccount<Carrier extends 'NATURAL_GAS' | 'NETWORK_HEAT' | 'WOOD'>({ carrier, consumed }: ResidentialFuelAnnualEnergy<Carrier, 'heating' | 'ecs'>, more: ResidentialFuelAnnualEnergy<Carrier, 'heating' | 'ecs'>) {
   const heating = wattHours(consumed.heating + more.consumed.heating), ecs = wattHours(consumed.ecs + more.consumed.ecs);
   return accountOf(carrier, heating, ecs, wattHours(heating + ecs));
 }

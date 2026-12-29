@@ -34,11 +34,11 @@ export class SlabSoilConductivityInputError extends Error {
   }
 }
 
-/** The slab calculation validates numeric conductivity, including directly entered values. */
-export function resolveSlabSoilConductivity(input: SlabOnGroundDeclaration, owner: SlabSoilOwner): {
-  readonly slab: SlabOnGroundInput; readonly provenance?: SlabSoilConductivityProvenance;
+/** For a slab, or the ground of a crawl space. The slab calculation validates numeric conductivity, including directly entered values. */
+export function resolveSlabSoilConductivity<T extends { soilConductivity: SlabSoilConductivityDeclaration } = SlabOnGroundDeclaration>(input: T, owner: SlabSoilOwner): {
+  readonly slab: Omit<T, 'soilConductivity'> & { soilConductivity: WattsPerMeterKelvin }; readonly provenance?: SlabSoilConductivityProvenance;
 } {
-  const choice = input.soilConductivity;
+  const choice: SlabSoilConductivityDeclaration = input.soilConductivity;
   if (typeof choice === 'number' || choice === undefined) return { slab: { ...input, soilConductivity: choice } };
   const fail = (operand: string, message: string): never => {
     throw new SlabSoilConductivityInputError('INVALID_DECLARATION', operand, message);

@@ -1,6 +1,7 @@
 // Where the energy of a house comes from and where it goes, for a year or for one hour, whatever its equipment.
 // Everything is in Wh. What is taken from the air or the ground and what is lost are differences between calculated quantities.
 import { hasLift } from './home-words.ts'
+import { tookHouseAir } from './extract-water.ts'
 import { L } from './i18n.ts'
 import { uses, waterHeatersOf } from './curves.ts'
 import { machinesIn } from './building-energy.ts'
@@ -45,6 +46,8 @@ export interface Flows {
   hourly: boolean
   sources: Record<Carrier, number>
   air: number
+  /** The part of `air` that comes from the air that ventilation takes out of the house, for the hot water. */
+  houseAir: number
   /** The same from the ground. A house has one or the other. */
   ground: number
   /** What the collectors of a solar water heater bring into its tank. */
@@ -57,7 +60,11 @@ export interface Flows {
   /** What a common plant uses for the other buildings that it serves, and gives them. It is no part of this Cep. */
   others?: Flows
 }
-function assemble(read: Read, hourly: boolean, onGround: boolean): Flows {
+function assemble(
+  read: Read,
+  hourly: boolean,
+  { onGround, onHouseAir }: { onGround: boolean; onHouseAir: boolean }
+): Flows {
   const from = {} as Flows['from'],
     used = Object.fromEntries(uses.map(use => [use, 0])) as Flows['used']
   for (const carrier of carriers) {
@@ -75,7 +82,8 @@ function assemble(read: Read, hourly: boolean, onGround: boolean): Flows {
     drawn = read('drawn'),
     sunHeat = read('sunHeat')
   // Heat pumps give more heat than the energy they use: the rest comes from outside. Boilers and stoves give less.
-  const free = Math.max(0, given - used.heating) + Math.max(0, water - sunHeat - used.water)
+  const forWater = Math.max(0, water - sunHeat - used.water),
+    free = Math.max(0, given - used.heating) + forWater
   const out = {
     from,
     used,
@@ -87,6 +95,7 @@ function assemble(read: Read, hourly: boolean, onGround: boolean): Flows {
     hourly,
     sources: Object.fromEntries(carriers.map(carrier => [carrier, total(carrier)])) as Flows['sources'],
     air: onGround ? 0 : free,
+    houseAir: onHouseAir ? forWater : 0,
     ground: onGround ? free : 0,
     spent: Math.max(0, used.heating - given) + Math.max(0, used.water + sunHeat - water)
   } as Flows
@@ -98,13 +107,14 @@ function assemble(read: Read, hourly: boolean, onGround: boolean): Flows {
 }
 
 /** The flows of the house, with those of its plant for other buildings beside them where it has some. */
-function flowsIn(
-  { curves: { energy, others } }: EnergyRun,
-  read: (series: Series | undefined) => number,
-  hourly = false
-) {
-  const own = assemble(name => read(energy[name]), hourly, Boolean(energy.ground))
-  if (others) own.others = assemble(name => read(others[name]), hourly, Boolean(others.ground))
+function flowsIn(run: EnergyRun, read: (series: Series | undefined) => number, hourly = false) {
+  const { energy, others } = run.curves,
+    own = assemble(name => read(energy[name]), hourly, {
+      onGround: Boolean(energy.ground),
+      onHouseAir: tookHouseAir(run)
+    })
+  if (others)
+    own.others = assemble(name => read(others[name]), hourly, { onGround: Boolean(others.ground), onHouseAir: false })
   return own
 }
 

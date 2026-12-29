@@ -80,11 +80,16 @@ describe('two zones of flats in a study file', () => {
     expect(refusal(holding(second, higher))).toMatchObject({ code: 'SEVERAL_ZONES', message: expect.stringMatching(/same Zone\/Is_Traversant/) })
   })
 
-  it('refuses flats that air crosses in winter and not in summer, in one zone or in two', () => {
-    const contradictory = first.replace('<Delta_trav_surv>1<', '<Delta_trav_surv>0<')
-    for (const xml of [holding(contradictory), holding(contradictory, second), holding(second, contradictory)]) {
-      expect(refusal(xml)).toMatchObject({ code: 'INVALID_FILE', message: expect.stringMatching(/not in summer/) })
+  it('lets air cross flats in neither season when the file says winter and not summer (p. 143, AMB-285)', () => {
+    const summerless = first.replace('<Delta_trav_surv>1<', '<Delta_trav_surv>0<'), usual = summerless.replace('<Is_Traversant>1<', '<Is_Traversant>0<')
+    const noted = report => report.approximated.some(({ code }) => code === 'WINTER_CROSSING_CONTRADICTED')
+    for (const holdingIt of [zone => holding(zone), zone => holding(first, zone), zone => holding(zone, first)]) {
+      const read = importRsee(holdingIt(summerless)), meant = importRsee(holdingIt(usual))
+      expect(read.declaration).toEqual(meant.declaration)
+      expect([noted(read.report), noted(meant.report)]).toEqual([true, false])
     }
+    // The other zone is crossed in both seasons, so the two stay two zones.
+    expect(importRsee(holding(first, summerless)).declaration.building.zones).toHaveLength(2)
     // The other way round is allowed: the inner doors have no gap under them.
     expect(importRsee(holding(first.replace('<Is_Traversant>1<', '<Is_Traversant>0<'))).declaration.building.zones[0].groups[0].surventilationTraversant).toBe(true)
   })

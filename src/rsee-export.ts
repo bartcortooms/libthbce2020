@@ -102,6 +102,13 @@ class Reader {
   }
 }
 
+function openingHeightOf(stack: Reader): number {
+  const kind = stack.one('kind', 'GENERAL', 'INDIVIDUAL_HOUSING', 'OFFICIAL_INPUT_FILE')
+  if (kind === 'INDIVIDUAL_HOUSING') return Math.min(stack.number('sharedDwellingOpeningSpan'), 15)
+  if (kind === 'OFFICIAL_INPUT_FILE') return stack.number('enteredHttf')
+  return stack.optional('heightInFile') === undefined ? 1.5 : stack.number('heightInFile')
+}
+
 /**
  * Write the envelope-only thermal input of a study file (RSEE) for one single-family house. The
  * result can be opened again with `importRsee`. It is not a regulatory filing: see docs/rsee.md.
@@ -143,10 +150,11 @@ export function exportRsee(declaration: BioclimaticDeclaration): RseeExport {
     custom.done()
   }
 
-  // Annexe III §5.13.3.2.3: 1.5 m in the general case.
+  // Annexe III §5.13.3.2.3: 1.5 m in the general case, and the real height of a house above 4 m, up to 15 m.
   const stack = group.child('openingStackHeight')
-  const openingHeight = stack.one('kind', 'GENERAL', 'OFFICIAL_INPUT_FILE') === 'GENERAL' ? stack.optional('heightInFile') === undefined ? 1.5 : stack.number('heightInFile') : stack.number('enteredHttf')
+  const openingHeight = openingHeightOf(stack)
   stack.done()
+  group.skip('windowSpan')
   const toUnheated = group.optional('windowsToUnheatedSpaces') !== undefined
   const ventilation = group.list('residentialBbioVentilationSystems')
   if (ventilation.length !== 1) throw group.fault('residentialBbioVentilationSystems', 'one conventional hygiene airflow is written.')
@@ -241,6 +249,10 @@ export function exportRsee(declaration: BioclimaticDeclaration): RseeExport {
     exposure.done()
     return { sfC, sfE, masks }
   }
+  /** Annexe IV §§1.4.3 and 4.3.1.2.3: the U of a floor over a crawl space holds the crawl space and the ground, so it is written like a slab. */
+  function overCrawlSpace(type: string | undefined, item: Reader) {
+    return type === 'UNHEATED_SPACE' && item.optional('bufferSpaceId') === undefined && item.optional('bFactor') === 1
+  }
   function surface(value: unknown, path: string, kind: 1 | 2 | 3) {
     const item = new Reader(value, path)
     const u = item.number('uValue'), size = item.number('area')
@@ -267,7 +279,7 @@ export function exportRsee(declaration: BioclimaticDeclaration): RseeExport {
         sfC = sfE = 0
       } else throw boundary.fault('bSolar', 'a surface outdoors (three factors of 1) or facing an unheated space (no sun, no sky) can be written.')
       boundary.done()
-    } else if (type === 'GROUND_CONTACT' || (kind === 1 && inGround(item))) {
+    } else if (kind === 1 ? inGround(item) : type === 'GROUND_CONTACT' || overCrawlSpace(type, item)) {
       grounded++
       item.one('bFactor', 1, undefined)
     } else if (type === 'UNHEATED_SPACE') throw item.fault('type', 'the factors of the unheated space are expected.')

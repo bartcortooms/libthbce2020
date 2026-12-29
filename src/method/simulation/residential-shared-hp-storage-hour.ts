@@ -14,11 +14,13 @@ import type { ColdPipes, GroundCoolingHour, GroundCoolingOffer } from '../core/g
 import { dispatchGroundHour, nominalHeatingPower, offerOfGround, type GroundSourceHour, type GroundSourceState } from './ground-source-hour.js';
 import { calculateSharedHpJouleHeatingBackupHour, prepareSharedHpJouleHeatingBackup,
   type SharedHpJouleHeatingBackupDeclaration } from '../core/generation/shared-hp-joule-heating-backup.js';
+import { pipeOutsideIssue, withPipeOutside, type HotWaterPipeOutside } from '../core/thermal-model/hot-water-pipe-outside.js';
 import { loopLossOf, prepareHotWaterLoop, type HotWaterLoop, type LoopedSecondaryHour, type TankRefilledCold } from '../core/thermal-model/hot-water-loop.js';
 import type { OthersCarry, PlantBeside } from '../core/thermal-model/zones-on-one-plant.js';
 import { askedOfHeatPump, enteringWithBoth, prepareHomesOnHeatPump, tankOfHome, type HomesOnHeatPump, type TankOfHome } from './homes-on-heat-pump.js';
 import { prepareBoilerBehindHeatPump, type BoilerBehindHeatPump, type BoilerBehindHeatPumpState } from './boiler-behind-heat-pump.js';
-import { type Celsius, type Kelvin, type WattHours, celsius, celsiusToKelvin, watts, wattHours } from '../utils/units.js';
+import type { TankSecondaryHour } from '../core/thermal-model/tank-place.js';
+import { type Celsius, type Kelvin, type WattHours, celsius, celsiusToKelvin, kelvinToCelsius, watts, wattHours } from '../utils/units.js';
 
 /** Heating demand from the emitter and network before compressor dispatch. */
 export interface SharedHpHeatingDemand {
@@ -39,13 +41,14 @@ export interface ResidentialSharedHpStorageSystem extends HomesOnHeatPump {
   readonly kind: 'SINGLE_GROUP_SHARED_HP_WITH_INDIRECT_ECS_STORAGE';
   readonly emitter: DhMiEcsDemandEmitter;
   /** The pipes in the home. `primaryNetwork` is a loop with a pump between the tanks and the homes (AMB-195), or NONE. */
-  readonly secondary: Omit<DhStorageSecondaryDistributionDeclaration, 'primaryNetwork'> & { readonly primaryNetwork: 'NONE' | HotWaterLoop };
+  readonly secondary: Omit<DhStorageSecondaryDistributionDeclaration, 'primaryNetwork' | 'outsidePipe'> & { readonly primaryNetwork: 'NONE' | HotWaterLoop;
+    /** AMB-266: the part of these pipes outside the heated volume. */ readonly outsidePipe: 'NONE' | HotWaterPipeOutside };
   readonly storage: IndirectHpStorageSystem;
   /** On outdoor air, or on the ground with its own source. */
   readonly heatPump: SharedHeatPumpDeclaration;
   /** REQ-093: optional direct Joule heating backup, called after the heat pump in the §8.17 cascade. */
   readonly heatingBackup?: SharedHpJouleHeatingBackupDeclaration;
-  /** AMB-227: a gas boiler that warms the tank and the rooms after the heat pump. The tank then has TANK_BACKUP_BY_BOILER as its second heater. */
+  /** AMB-227: a gas boiler that warms the tank and the rooms after the heat pump. The tank then has TANK_BACKUP_BY_BOILER or SECOND_TANK_WITH_BOILER as its second heater. */
   readonly boilerBackup?: BoilerBehindHeatPump;
 }
 
@@ -131,7 +134,7 @@ export function prepareResidentialSharedHpStorageHour(system: ResidentialSharedH
   if (!system || system.kind !== 'SINGLE_GROUP_SHARED_HP_WITH_INDIRECT_ECS_STORAGE') {
     throw new Error('Shared HP storage requires one explicitly declared indirect ECS assembly.');
   }
-  if (system.storage?.productionType === 1 && system.heatingBackup !== undefined &&
+  if (system.storage !== undefined && system.storage.productionType !== 0 && system.heatingBackup !== undefined &&
     system.storage.backup.generatorId === system.heatingBackup.generatorId) {
     throw new Error('REQ-094 tank ECS backup and REQ-093 heating backup require distinct generator identities; Joule generators are not mixed-service.');
   }
@@ -145,7 +148,9 @@ export function prepareResidentialSharedHpStorageHour(system: ResidentialSharedH
   const backup = system.heatingBackup === undefined ? undefined
     : prepareSharedHpJouleHeatingBackup(system.heatingBackup, heatPump);
   if (!system.secondary) throw new Error('Shared HP storage requires the actual direct secondary network.');
-  const lengthResolution = resolveEcsHeatedPipeLength(system.secondary, context, system.emitter);
+  const { outsidePipe } = system.secondary, outsideIssue = pipeOutsideIssue(outsidePipe);
+  if (outsideIssue !== undefined) throw new Error(`Hot water pipe outside the heated volume${outsideIssue.at}: ${outsideIssue.message}`);
+  const lengthResolution = resolveEcsHeatedPipeLength({ ...system.secondary, outsidePipe: 'NONE' as const }, context, system.emitter);
   const secondary = Object.freeze({ ...lengthResolution.secondary, primaryNetwork: 'NONE' as const });
   const loop = prepareHotWaterLoop(system.secondary.primaryNetwork, secondary.distributionTemperature, refilledCold);
   requiredIdentity(secondary?.storageAssemblyId, 'secondary storage assembly identity');
@@ -174,12 +179,17 @@ export function prepareResidentialSharedHpStorageHour(system: ResidentialSharedH
       ...(ground === undefined ? {} : { ground: ground.initialState }), ...(boiler === undefined ? {} : { boiler: boiler.start(firstAmbient) }) });
   };
   /** The pipes in the home with its part of a loop, and the water that enters the tanks. */
-  const withLoops = (pipes: ReturnType<typeof calculateDhStorageSecondaryDistributionHour>, drawnWh: number,
+  const withLoops = (pipes: TankSecondaryHour, drawnWh: number,
     { beside, coldWater, outdoorAirC }: WaterAsked): { readonly secondary: LoopedSecondaryHour; readonly enteringC: Celsius } => {
     const coldC = celsius(coldWater.temperature);
     if (beside === undefined) return loop?.withLoop(pipes, drawnWh, coldC, outdoorAirC) ?? { secondary: pipes, enteringC: coldC };
     const ownWh = drawnWh + pipes.pipeLoss, looped: LoopedSecondaryHour = loop === undefined ? pipes : loop.ofZone(pipes, outdoorAirC, ownWh, beside);
     return { secondary: looped, enteringC: enteringWithBoth(ownWh, loopLossOf(looped), beside, { departureC: secondary.distributionTemperature, coldC }, refilledCold) };
+  };
+  const outsideOf = (pipes: TankSecondaryHour, { outdoorAirC, heatingDemand }: WaterAsked): TankSecondaryHour => {
+    if (outsidePipe === 'NONE') return pipes;
+    const { length, bufferThermalCoefficient: b } = outsidePipe;
+    return withPipeOutside(pipes, secondary, length, b * outdoorAirC + (1 - b) * kelvinToCelsius(heatingDemand.heating.meanTemperatures.air));
   };
   /** What a home draws, with its pipes and its part of a loop. It does not depend on what the heat pump gives in this hour. */
   const askWater = (input: WaterAsked) => {
@@ -191,7 +201,7 @@ export function prepareResidentialSharedHpStorageHour(system: ResidentialSharedH
       drawOccurred, previousDraw: { endHour: input.previous.endHour,
         occurred: input.previous.tank.previousDrawOccurred },
     });
-    return { demand, drawOccurred, ...withLoops(pipes, demand.energyDemand, input) };
+    return { demand, drawOccurred, ...withLoops(outsideOf(pipes, input), demand.energyDemand, input) };
   };
   const evaluate = (input: ResidentialSharedHpStorageHourInput) => {
     if (!input || !input.previous || !input.previous.tank ||

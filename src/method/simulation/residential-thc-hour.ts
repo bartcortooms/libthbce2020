@@ -6,7 +6,7 @@ import { prepareSharedHpJouleHeatingBackup, calculateSharedHpJouleHeatingBackupH
 import { assessBuildingPhotovoltaicInstallation, type BuildingPhotovoltaicInstallation } from '../core/generation/photovoltaic-field.js';
 import { prepareStandaloneGasHotWater, standaloneGasHotWaterHour, standaloneGasGenerationAmbient, requireStandaloneGasHotWaterCheckpoint,
   type StandaloneGasHotWaterInstallation, type StandaloneGasHotWaterCheckpoint } from './standalone-gas-hot-water.js';
-import { askTogether, type PlantBeside } from '../core/thermal-model/zones-on-one-plant.js';
+import { askAirGenerations, askTogether, type PlantBeside } from '../core/thermal-model/zones-on-one-plant.js';
 import type { BesideInYear } from './energy-hour.js';
 import { prepareSharedGasRadiatorHeating, sharedGasGenerationAmbient, advanceSharedGasRadiatorGeneration, requireSharedGasHeatingCheckpoint, serviceOfBoiler, zoneOnPlantHour, type PlantMemory, type SharedGasRadiatorHeatingInstallation, type SharedGasHeatingCheckpoint } from './shared-gas-radiator-heating.js';
 import { captureSolarizedBufferData, SolarizedBufferInputError } from '../core/building/solarized-buffer.js';
@@ -40,14 +40,15 @@ import { prepareThCBayOpenings, type DhBayOpeningsDeclaration } from '../core/ve
 import type { DhBayOpeningState } from '../core/ventilation/dh-bay-opening-control.js';
 import { VENTILATION_CONSTANTS } from '../core/ventilation/types.js';
 import { calculateDhMoistureHour, type DhMoistureHourInput } from '../core/thermal-model/dh-moisture.js';
-import { calculateDryingHour, evaporatorCoil } from '../core/thermal-model/air-drying.js';
-import { indoorFanElectricity } from './thc-indoor-fans.js';
+import { calculateDryingOfRooms } from '../core/thermal-model/air-drying.js';
+import { coilsOfHour, indoorFanElectricity } from './thc-indoor-fans.js';
+import { askedOfAirGenerations, calculateAirGenerationsHour, prepareAirGenerations, startOfAirGenerations, type AirGenerationCarry } from '../core/generation/air-to-air-generations.js';
 import { calculateAirToAirGroupHour, prepareAirToAirGroup } from '../core/generation/air-to-air-group.js';
 import { loopLossOf, prepareInstantaneousPipes } from '../core/thermal-model/hot-water-loop.js';
 import { resolveEcsHeatedPipeLength, type DhDomesticHotWaterDeclaration, type DhRecoveredWaterHeat } from '../core/thermal-model/dh-domestic-hot-water.js';
 import { prepareDhMiEcsDemand, type DhMiEcsDemandEmitter } from '../core/thermal-model/dh-ecs-demand.js';
 import { nonDuctedAirServedAreaSumIssue, type DhSingleJouleEmitterInput } from '../core/thermal-model/dh-heating-emission.js';
-import { isAirUnitWithHeaters, requireAirEmission, type DhAirGroupEmitterInput } from '../core/thermal-model/air-unit-with-heaters.js';
+import { areaThatHeatersHaveAlone, isAirUnitWithHeaters, requireAirEmission, type DhAirGroupEmitterInput } from '../core/thermal-model/air-unit-with-heaters.js';
 import { prepareAirUnitHeaters, type AirUnitHeatersState } from './air-unit-heaters-hour.js';
 import type { DhDailyThermalState } from '../core/thermal-model/dh-group-thermal-step.js';
 import { calculateThCHeatingStep, resolveThCDailyInertia, type ThCCoolingStepInput, type ThCHeatingStepInput } from '../core/thermal-model/thc-heating-step.js';
@@ -58,6 +59,7 @@ import { deriveInternalGainRoutingGeometry, routeInternalRadiativeGains } from '
 import { OccupancyCalculator } from '../core/internal-gains/occupancy-calculator.js';
 import { ResidentialSchedule } from '../core/internal-gains/schedules.js';
 import { calculateDirectJouleHour, type DirectJouleGenerator } from '../core/generation/direct-joule.js';
+import { oneMachineForRoomsAndWater } from '../core/generation/one-machine-for-rooms-and-water.js';
 import { calculateAirToAirHeatPumpHour, prepareAirToAirHeatPump,
   type AirToAirHeatPumpGenerator } from '../core/generation/air-to-air-heat-pump.js';
 import { assessAirToAirCoolingDeclaration, calculateAirToAirCoolingHour,
@@ -541,8 +543,7 @@ export function assessResidentialCooledThC(input: (Omit<ResidentialCooledAirToAi
   if (cooler.groupId !== group?.id) return cooledRefusal('EQUIPMENT_SCENARIO_MISMATCH', ['generators.cooling.groupId'], ['The cooling generator must serve the actual group.']);
   // REQ-084: the cooling units cover the group, but for bathrooms with a heater of their own. They still provide all of its
   // cooling: Eq. 797 divides by the sum of the shares, so their effective share is one (AMB-114).
-  const bathrooms = cooler.kind === 'AIR_OUTDOOR_RECYCLED_AIR_REVERSIBLE' && input.emitter?.kind === 'NON_DUCTED_AIR_UNITS_AND_BATHROOM_HEATERS'
-    ? input.emitter.bathroomsM2 : 0;
+  const bathrooms = cooler.kind === 'AIR_OUTDOOR_RECYCLED_AIR_REVERSIBLE' ? areaThatHeatersHaveAlone(input.emitter, group?.area ?? 0) : 0;
   const coolingAreas = (cooling.emitter as ThCSingleAirCoolingEmitterInput).servedAreasM2;
   const areaSum = group === undefined ? undefined : nonDuctedAirServedAreaSumIssue(coolingAreas, group.area - bathrooms);
   if (areaSum !== undefined) return cooledRefusal(areaSum.kind, ['cooling.emitter.servedAreasM2'], [areaSum.message]);
@@ -554,7 +555,7 @@ export function assessResidentialCooledThC(input: (Omit<ResidentialCooledAirToAi
     if (!sameInstalled(heating, cooler)) {
       return cooledRefusal('EQUIPMENT_SCENARIO_MISMATCH', ['generators.heating'], ['A reversible machine is one generator: declare the identical reversible declaration in the heating and cooling slots.']);
     }
-    if (input.emitter?.kind !== 'SINGLE_NON_DUCTED_AIR' && input.emitter?.kind !== 'NON_DUCTED_AIR_UNITS_AND_BATHROOM_HEATERS') {
+    if (input.emitter?.kind !== 'SINGLE_NON_DUCTED_AIR' && input.emitter?.kind !== 'NON_DUCTED_AIR_UNITS_AND_BATHROOM_HEATERS' && input.emitter?.kind !== 'NON_DUCTED_AIR_UNITS_AND_HEATERS_BY_SHARE') {
       return cooledRefusal('EQUIPMENT_SCENARIO_MISMATCH', ['emitter'], ['A reversible air/air machine heats through indoor units that each serve their rooms alone.']);
     }
     const { ceilingBand } = input.emitter.kind === 'SINGLE_NON_DUCTED_AIR' ? input.emitter : input.emitter.unit;
@@ -819,6 +820,8 @@ export interface ResidentialThCState {
   readonly towelHeating?: PairedJouleGenerationPredecessor;
   /** AMB-115: what each electric heater beside the air unit still owes. */
   readonly electricHeaters?: AirUnitHeatersState;
+  /** AMB-271: what each generation of the indoor units still has to give. Together it is what `carry.heating` and `cooling.carry` say. */
+  readonly airGenerations?: readonly AirGenerationCarry[];
   /** REQ-098: own hydraulic predecessor; finite carry remains exclusively carry.heating. */
   readonly gasHeating?: GasHeatingCheckpoint;
   readonly sharedGasHeating?: SharedGasHeatingCheckpoint & PlantMemory;
@@ -1006,7 +1009,7 @@ type HydraulicDemand = ReturnType<typeof calculateResidentialUnderfloorHeatingDe
  * One MI / one group / fixed or assessed-hygro SF / independent direct-electric heating / instantaneous ECS.
  * The owner commits physical/controller/generation state only after a whole hour succeeds.
  */
-function prepareDirectResidentialThCSequence(input: DirectFamilyThCConfiguration, checkpoint: ResidentialThCCheckpoint, { sharedSeason, plant, adultsOfZonePerM2 }: BesideInYear = {}) {
+function prepareDirectResidentialThCSequence(input: DirectFamilyThCConfiguration, checkpoint: ResidentialThCCheckpoint, { sharedSeason, plant, airMachines, adultsOfZonePerM2 }: BesideInYear = {}) {
   captureThCSeasonalNetworkConnections(input, 'seasonalNetworkConnections');
   if ('manualLogHeatingInstallation' in input) {
     checkpoint = captureOwnData(checkpoint, 'initialCheckpoint');
@@ -1373,6 +1376,10 @@ function prepareDirectResidentialThCSequence(input: DirectFamilyThCConfiguration
   const heatPump = airToAir && !reversibleHeating ? prepareAirToAirHeatPump(generators.heating as AirToAirHeatPumpGenerator) : undefined;
   // REQ-089: the cooled group's machine, prepared once: one reversible generator for both services, or a mono-service cooler.
   const reversible = reversibleHeating ? prepareAirToAirGroup(generators.heating as AirToAirReversibleGenerator) : undefined;
+  // AMB-300: the power at rest of the machine of the rooms, when it heats the tank too.
+  const sharedIdleW = oneMachineForRoomsAndWater(input.thermodynamicWaterHeater, generators.heating) ? (heatPump ?? reversible!.machines[0]!.machine).idlePowerPerMachine : undefined;
+  const airGenerations = reversibleHeating ? prepareAirGenerations(generators.heating as AirToAirReversibleGenerator) : undefined;
+  if (airMachines === undefined && airGenerations?.generations.some(({ homes }) => homes !== undefined)) throw new Error('A generation of indoor units that also serves another group is calculated with that group, in simulateGroups.');
   const indoorFans = reversibleHeating ? (generators.heating as AirToAirReversibleGenerator).indoorFans : undefined;
   const cooler = cooledInput !== undefined && !reversibleHeating
     ? prepareAirToAirCooling(cooledInput.generators.cooling as AirToAirCoolingGenerator) : undefined;
@@ -1392,6 +1399,10 @@ function prepareDirectResidentialThCSequence(input: DirectFamilyThCConfiguration
   requireCheckpoint(input, checkpoint, tank, cet);
   let state = globalThis.structuredClone(checkpoint.state);
   if (unitHeaters !== undefined) state = { ...state, electricHeaters: unitHeaters.start(state.electricHeaters, state.endHour) };
+  if (airGenerations !== undefined && state.airGenerations === undefined) {
+    if (state.endHour !== 0) throw new Error('A year with several generations of indoor units resumes with what each of them still has to give.');
+    state = { ...state, airGenerations: startOfAirGenerations(airGenerations, { heating: state.carry.heating.remainingEnergy, cooling: state.cooling!.carry.remainingEnergy }) };
+  }
   let checkpointKind = checkpoint.kind;
   const origin = { ...checkpoint.origin };
   const season = new ResidentialThCSeason(group.area, checkpoint.seasonHistory, state.endHour,
@@ -1575,18 +1586,20 @@ function prepareDirectResidentialThCSequence(input: DirectFamilyThCConfiguration
         internalProductionKgPerS: occupancyDensity * zone.area * schedule.getSchedule(control.dayOfYear, control.hourOfDay).occupancyRate * .055 / 3600,
         // AMB-064 (R2): units without fans of their own dry nothing. The coils of ducted units do, below (AMB-262).
         dehumidification: 'NONE' };
-      const dried = indoorFans === undefined || groupCooling === undefined ? undefined
-        : calculateDryingHour(waterOfHour, evaporatorCoil(groupCooling.emitterEnergyRequest, kelvinToCelsius(heating.meanTemperatures.air)));
+      const fanNeeds = cooledOpening === undefined || groupCooling === undefined ? undefined
+        : { areaM2: group.area, heatingAuthorized: effectiveHeating.authorized, coolingAuthorized: cooledOpening.effectiveCooling.authorized,
+          restarting: relaunch.active || cooledOpening.relaunch.active, heat: heating.emitterEnergyRequest, cold: groupCooling.emitterEnergyRequest };
+      const dried = indoorFans === undefined || fanNeeds === undefined ? undefined
+        : calculateDryingOfRooms(waterOfHour, coilsOfHour(indoorFans, fanNeeds, kelvinToCelsius(heating.meanTemperatures.air), previousAir.density));
       const moisture = dried ?? calculateDhMoistureHour(waterOfHour);
-      const fanElectricity = indoorFans === undefined || cooledOpening === undefined || groupCooling === undefined ? wattHours(0)
-        : indoorFanElectricity(indoorFans, { areaM2: group.area, heatingAuthorized: effectiveHeating.authorized,
-          coolingAuthorized: cooledOpening.effectiveCooling.authorized, restarting: relaunch.active || cooledOpening.relaunch.active,
-          heat: heating.emitterEnergyRequest, cold: groupCooling.emitterEnergyRequest });
+      const fanElectricity = indoorFans === undefined || fanNeeds === undefined ? wattHours(0) : indoorFanElectricity(indoorFans, fanNeeds);
       const directTankHour = tank?.evaluate({ endHour: hour, climate, previous: state.directJouleTank!, coldWaterBasis: 'SITE_CORRECTED',
         coldWater: { endHour: hour, temperature: coldWaterTemperature }, meanAirTemperature: heating.meanTemperatures.air, outdoorAirC: climate.temperature });
       const thermodynamicWaterHeaterHour = cet?.evaluate({ endHour: hour, previous: state.thermodynamicWaterHeater!,
         coldWaterBasis: 'SITE_CORRECTED', coldWater: { endHour: hour, temperature: coldWaterTemperature },
-        meanAirTemperature: heating.meanTemperatures.air, outdoorAirC: climate.temperature, ...extractedAirOf(previousAir, climate.temperature) });
+        meanAirTemperature: heating.meanTemperatures.air, outdoorAirC: climate.temperature, ...extractedAirOf(previousAir, climate.temperature),
+        ...(sharedIdleW === undefined ? {} : { roomMachine: { idlePowerW: sharedIdleW, waterAlone: thcEffectiveSeasonType(effectiveHeating.authorized, cooledOpening?.effectiveCooling.authorized === true) === 'MID' } }) });
+      const hotWaterTime = sharedIdleW === undefined ? {} : { hotWaterTime: thermodynamicWaterHeaterHour!.machine.loadingRatio };
       const tankHour = directTankHour !== undefined ? directTankHour : thermodynamicWaterHeaterHour; // At most one selected tank.
       const demand = tankHour === undefined ? drawAtTaps() : tankHour.demand;
       if (tankHour === undefined && coldWaterTemperature >= 40) throw new Error('Th-C instantaneous ECS supported positive-demand family requires cold water below40°C.');
@@ -1661,7 +1674,7 @@ function prepareDirectResidentialThCSequence(input: DirectFamilyThCConfiguration
           const hp = calculateAirToAirHeatPumpHour(heatPump, { generatorId: heatPump.generatorId,
             generationId: heatPump.generationId, groupId: heatPump.groupId, endHour: hour,
             requestedEnergyIncludingCarry: requestedEnergy, outdoorAirC: climate.temperature,
-            meanIndoorAirC: kelvinToCelsius(heating.meanTemperatures.air), heatingAuthorized: authorized });
+            meanIndoorAirC: kelvinToCelsius(heating.meanTemperatures.air), heatingAuthorized: authorized, ...hotWaterTime });
           return { ...hp, authorized };
         }
         const generator = generators[service];
@@ -1674,16 +1687,21 @@ function prepareDirectResidentialThCSequence(input: DirectFamilyThCConfiguration
       // REQ-089: the cooling generation and its successors (`closeCooledGroupHour`); θaval,fr is the group's θi,moy (Eq1013).
       const meanAirC = kelvinToCelsius(heating.meanTemperatures.air);
       if (reversible !== undefined && (cooledOpening === undefined || groupCooling === undefined)) throw new Error('Th-C reversible hour requires its cooled group.');
+      const askedOfAir = airGenerations === undefined || fanNeeds === undefined ? [] : askedOfAirGenerations(airGenerations, state.airGenerations!, { homes: airMachines?.homes ?? 1, areaM2: group.area * (airMachines?.homes ?? 1),
+        airC: meanAirC, fresh: { heating: asked.heating, cooling: fanNeeds.cold + (dried?.dryingEnergy ?? 0) }, authorized: { heating: fanNeeds.heatingAuthorized, cooling: fanNeeds.coolingAuthorized } });
+      // AMB-271: all groups of the zone ask in the same hour, also one whose units share no generation.
+      const othersOfAir = airMachines === undefined ? [] : yield* askAirGenerations(askedOfAir, heating.finalState.air);
+      const airHour = airGenerations === undefined ? undefined : calculateAirGenerationsHour(airGenerations, askedOfAir, othersOfAir, { endHour: hour, outdoorAirC: climate.temperature, seasonOf: thcEffectiveSeasonType });
       const cooledClosing = cooledInput === undefined || cooledOpening === undefined || groupCooling === undefined ? undefined
         : closeCooledGroupHour({ opened: cooledOpening, effectiveHeatingAuthorized: effectiveHeating.authorized, emission: groupCooling,
           ...(dried === undefined ? {} : { indoorUnits: { dryingEnergy: dried.dryingEnergy, fanElectricity } }), previous: state.cooling!, owner: cooledInput.generators.cooling, generate: ({ seasonType, requestedEnergyIncludingCarry }) => {
             if (reversible !== undefined) {
               if (!Number.isFinite(fresh.heating) || fresh.heating < 0) throw new Error('Th-C reversible heating request must be a nonnegative fresh demand.');
               // ✅ A 29597/29750: one mode at a time, cooling priority; Waux0 common and booked once (A 30025–30028).
-              const reversibleHour = calculateAirToAirGroupHour(reversible, { endHour: hour,
+              const reversibleHour = airHour !== undefined ? airHour.hour : calculateAirToAirGroupHour(reversible, { endHour: hour,
                 seasonType, outdoorAirC: climate.temperature,
                 heatingRequestIncludingCarry: wattHours(asked.heating + state.carry.heating.remainingEnergy), heatingIndoorAirC: meanAirC,
-                coolingRequestIncludingCarry: requestedEnergyIncludingCarry, coolingIndoorAirC: meanAirC });
+                coolingRequestIncludingCarry: requestedEnergyIncludingCarry, coolingIndoorAirC: meanAirC, ...hotWaterTime });
               return { cooling: reversibleHour.cooling, diagnostics: { reversibleHour } };
             }
             if (cooler === undefined) throw new Error('Th-C cooled group lost its cooling generation.');
@@ -1740,6 +1758,7 @@ function prepareDirectResidentialThCSequence(input: DirectFamilyThCConfiguration
         ...(manualLogHeating === undefined ? {} : { manualLogHeating: manualLogHeating.nextCheckpoint }),
         ...(pairedJouleHeating === undefined ? {} : { towelHeating: pairedJouleHeating.towel.predecessor }),
         ...(heatersHour === undefined ? {} : { electricHeaters: heatersHour.next }),
+        ...(airHour === undefined ? {} : { airGenerations: airHour.next }),
         previousWaterDraw: water.drawOccurred, carry: { heating: carry('heating'), ecs: carry('ecs') }, effectiveHeating,
         ...(directTankHour === undefined ? {} : { directJouleTank: directTankHour.checkpoint }),
         ...(thermodynamicWaterHeaterHour === undefined ? {} : { thermodynamicWaterHeater: thermodynamicWaterHeaterHour.checkpoint }),

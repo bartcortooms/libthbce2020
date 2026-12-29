@@ -51,7 +51,7 @@ type Warmer = NonNullable<ReturnType<typeof figuresOf>> & { cappedHours?: { heat
 /** The edition of the Cep rules, by the dates of the permits it applies to. The library knows it by a name. */
 const permits = (edition: string | undefined) => {
   const dates: Record<string, [string, string]> = {
-    BEFORE_RETEX_2024: ['en 2024', 'in 2024'],
+    BEFORE_RETEX_2024: ['de janvier 2022 à décembre 2024', 'from January 2022 to December 2024'],
     RETEX_2024: ['de janvier 2025 à avril 2026', 'from January 2025 to April 2026'],
     GTM_2026: ['en mai ou juin 2026', 'in May or June 2026'],
     RIVATON_2026: ['à partir de juillet 2026', 'from July 2026']
@@ -100,8 +100,8 @@ function origin() {
     h(
       'p',
       L(
-        'Des écarts connus subsistent avec les résultats officiels, en particulier pour le confort d’été. Nous avons comparé 72 bâtiments d’études réelles avec notre calcul proche de l’officiel. Le Bbio est à 1 % près celui du fichier pour 71 d’entre eux. Les DH s’en écartent de 8 % au plus.',
-        'Known differences from official results remain, particularly for summer comfort. We compared 72 buildings of real studies with our calculation close to official. Bbio is within 1 % of the file for 71 of them. DH differs by 8 % at most.'
+        'Des écarts connus subsistent avec les résultats officiels, en particulier pour le confort d’été. Nous avons comparé des études réelles avec notre calcul proche de l’officiel. Le Bbio est à 1 % près celui du fichier pour 73 bâtiments sur 74, et le Cep pour 57 sur 64. Le DH est à 3 % près pour 87 valeurs sur 92.',
+        'Known differences from official results remain, particularly for summer comfort. We compared real studies with our calculation close to official. Bbio is within 1 % of the file for 73 of 74 buildings, and Cep for 57 of 64. DH is within 3 % for 87 of 92 values.'
       )
     ),
     !report

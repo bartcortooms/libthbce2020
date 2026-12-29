@@ -16,7 +16,7 @@ import {
   exampleVariableFlow
 } from '../../dist/index.js'
 import { furnish } from './air-living.ts'
-import { machineOf } from './garage-water.ts'
+import { besideHeating, onExtract, toExtract } from './extract-water.ts'
 import { coolSlab } from './ground.ts'
 import { reach } from './rooms.ts'
 import { hygro, rated } from './typical.ts'
@@ -187,7 +187,8 @@ function heated(heat: Heat, water: Water): Machine {
 }
 /** The rectangular example with this equipment. */
 export function equipment({ heat, water, vent, cooling, solar }: Equipment): House {
-  let house = heated(heat, machineOf(water))
+  let house = heated(heat, besideHeating(water))
+  if (onExtract(water)) toExtract(house.installation)
   if (vent === 'hygro') house = hygro(house as unknown as House) as unknown as Machine
   if (vent === 'recovery') {
     const source = parts(exampleHouse('double-flow')),
@@ -211,7 +212,7 @@ export function equipment({ heat, water, vent, cooling, solar }: Equipment): Hou
 
 /** What equipment brings to a house, beside the pipes in its slab. */
 type Kit = Pick<House, 'id' | 'scenario' | 'ventilation' | 'installation' | 'initial'> &
-  Partial<Pick<House, 'photovoltaic'>> & { envelope: { slab: object } }
+  Partial<Pick<House, 'photovoltaic'>> & { envelope: { slab?: object } }
 interface Floor {
   levelId: string
   shabM2: number
@@ -316,7 +317,7 @@ export function equipped(plan: Drawing, kit: Kit): Drawing {
   if ('levels' in surface) onTwoFloors(installation as Fitted, surface.levels)
   const slab = { ...plan.envelope.slab }
   // Pipes in the slab: it is no longer the ordinary one, and the method takes another surface resistance for it.
-  if (!('physicalElection' in kit.envelope.slab)) delete slab.physicalElection
+  if (!('physicalElection' in (kit.envelope.slab ?? {}))) delete slab.physicalElection
   return {
     ...plan,
     // The generators belong to the group of rooms that this name gives.

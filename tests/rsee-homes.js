@@ -57,7 +57,7 @@ export function study(count = 1, { usage = 1, water = outdoor, apart = false, eq
  */
 export function twoWaterHeaters({ first = outdoor, second = outdoor } = {}) {
   let xml = study(4, { usage: 2 })
-  const taps = [{ homes: 3, share: 0.6, bath: 1, length: 12 }, { homes: 1, share: 0.4, bath: 3, length: 14 }]
+  const taps = [{ homes: 3, share: 0.6, bath: 1, length: 12 }, { homes: 1, share: 0.4, bath: 4, length: 14 }]
   xml = replaced(xml, /<Emetteur_ECS_Collection>.*<\/Emetteur_ECS_Collection>/s, text => {
     const [one] = text.match(/<Emetteur_ECS>.*?<\/Emetteur_ECS>/s)
     return `<Emetteur_ECS_Collection>${taps.map(({ homes, share, bath, length }, i) => [[/<Rat_em_e>[^<]*</, `<Rat_em_e>${share}<`], [/<nb_lgt_gr_em_e>1</, `<nb_lgt_gr_em_e>${homes}<`], [/<app_ecs>1</, `<app_ecs>${bath}<`],
@@ -175,6 +175,9 @@ export function onNetwork(count = 4, { substation = {}, share = 0.4, inside = tr
     /<Source_Ballon_Base_Combustion>.*?<\/Source_Ballon_Base_Combustion>/s, `<${name}>${leaves(record)}</${name}>`)
   return share === null ? xml : replaced(xml, '<Zone_Collection>', `<RatENR_rdch>${share}</RatENR_rdch><Zone_Collection>`)
 }
+/** Two pellet boilers of 30 kW in place of the gas boilers of `sharedGas`. The efficiencies are on the lower heating value. */
+export const onWood = (count = 4, { boiler = {}, ...others } = {}) => sharedGas(count, { ...others, boiler: { Generateur: 6, Class_Chaud_Bois: 5, TypeCombustibleBois: 1, Alim_Chaudiere_Bois: 3, Id_Fou_Gen_1: 4,
+  Pn_gen: 30, Valeur_Certifiee_Defaut_R_pn: 1, R_pn: 91.8, Pint: 9, Valeur_Certifiee_Defaut_R_Pint: 1, R_Pint: 90.72, Q_po_30: 200, ...boiler } })
 const pumpRecord = { Index: 1, Name: 'MARKER-pump', Rdim: 2, Id_Source_Amont: 1, Idpriorite_Ch: 1, Sys_Thermo_ds: 1, Statut_Donnee_Ch: 1, Theta_Aval_Air_Eau_Ch: 1, Theta_Amont_Air_Eau_Ch: 1,
   Performance_Ch: table(5, 5, [1, 3, 4.2]), Pabs_Ch: table(5, 5, [1, 3, 3]), COR_Ch: table(5, 5, [1, 3, 1]), Lim_Theta_Ch: 1, Theta_Max_Av_Ch: 62, Theta_Min_Am_Ch: -18,
   Statut_Donnee_Ecs: 1, Theta_Aval_Air_Eau_Ecs: 1, Theta_Amont_Air_Eau_Ecs: 1, Performance_Ecs: matrix(5, 2, 3.8), Pabs_Ecs: matrix(5, 2, 3.2), COR_Ecs: matrix(5, 2, 1), Lim_Theta_Ecs: 0,
