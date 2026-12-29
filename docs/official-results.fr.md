@@ -84,10 +84,10 @@ Comparaison du 29 décembre 2026, en écart avec les résultats inscrits dans le
 | | Au plus proche | 75 | 76 | | 76 | 1,5 % |
 | **DH**, 97 valeurs | Selon le texte | 5 | | 17 | 29 | 49 % |
 | | Au plus proche | 60 | | 90 | 96 | 5 % |
-| **Cep**, 70 bâtiments | Selon le texte | 22 | 37 | 48 | | 81 % |
-| | Au plus proche | 63 | 67 | 68 | | 5 % |
+| **Cep**, 68 bâtiments | Selon le texte | 22 | 37 | 48 | | 20 %, sans `rset-p` |
+| | Au plus proche | 61 | 65 | 66 | | 5 % |
 
-L’écart de 81 % est celui d’une chaudière bois aux pertes par défaut (`rset-p`). Sans cette étude, le plus grand est de 20 %.
+Les deux bâtiments de `rset-p`, chauffés par des chaudières bois, ne sont pas comptés. Selon le texte, leur Cep est 73 et 81 % trop élevé, plus que dans tout autre bâtiment. Au plus proche, il est à moins de 0,5 %, mais une règle a été trouvée sur cette étude et une partie de cet accord est due au hasard. [Ses chiffres](validation.md#wood-boilers-with-a-default-loss) (en anglais) sont donnés à part.
 
 Trois valeurs de DH de 100 °C·h ou moins sont laissées de côté : quelques degrés-heures y pèsent trop. Le Cep de `rset-e` ne compte pas non plus, car les résultats de son fichier ne contiennent pas d’eau chaude.
 

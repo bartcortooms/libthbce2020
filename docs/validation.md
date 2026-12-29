@@ -157,7 +157,26 @@ Version 0.14.0 opens the Cep of many studies that were refused before. For fifte
 - **The closest rules come nearer to the file in 13 of the 15.** In `rset-ag` and one building of `rset-af` the published method was nearer.
 - **The figures of today differ a little.** Three causes in the hot water were corrected afterwards ([AMB-311, 312 and 313](choices-equipment.md)). They follow from the text, but we looked for them because of these differences. [The counts](official-results.md#cep) are those after the correction.
 - **`rset-ah` changed again in version 0.15.0**, with the [rule for the standby of air conditioning](#standby-of-air-conditioning).
-- **What went wrong.** In `rset-p`, two buildings on wood boilers, Cep came out 75 and 82 % too high with the closest rules of then. The file marks the loss at rest of the boilers as a default, and the default of the text is large. These two are not in the table. For a while the import gave no Cep in that case. Since then the calculation closest to official results has [another default](choices-equipment.md) (AMB-339), found on this study, and is within 0.5 % in both, partly by chance: Cep,nr is 7 and 11 % too high. This tests nothing.
+- **What went wrong.** In `rset-p`, two buildings on wood boilers, Cep came out 75 and 82 % too high with the closest rules of then. They are not in the table. [What we know of them](#wood-boilers-with-a-default-loss) stands apart.
+
+### Wood boilers with a default loss
+
+One study, `rset-p`, has wood boilers whose loss at rest is a default. The default of the text makes Cep far too high. The calculation closest to official results takes that of the 2012 method instead ([AMB-339](choices-equipment.md)). We found this rule on `rset-p` itself, so the study tests nothing. It is not in [the counts of Cep](official-results.md#cep), neither by the text nor with the rules.
+
+| Ours against the file | Building 1 | Building 2 |
+| --- | ---: | ---: |
+| Cep by the text | +73 % | +81 % |
+| Cep with the closest rules | 0.0 % | +0.4 % |
+| Cep,nr with the closest rules | +7 % | +11 % |
+| Wood for heating, closest | +3.5 % | +1 % |
+| Wood for hot water, closest | −4 % | −4 % |
+
+**Part of the agreement in Cep is chance.** The electricity is 0.4 to 0.5 kWh/m² too high, in the boilers and the fans, and too little wood for hot water makes up for it. We have a likely cause for each of the two, and neither is corrected yet:
+
+- *Fans.* The file gives 28 hours a week at high power, beside 11 to 13 and 18 to 20 h. The text has these values for hybrid ventilation in flats (Tableaux 57 and 67). These fans are of plain mechanical ventilation, and their outlets have the code of a timer, which is 7 hours.
+- *Boilers.* The file has no electric power at part load. Our default for it is higher than the power that the file gives at full load.
+
+With both changed, in a trial, Cep,nr is within 1 % in both buildings. Cep is then 1.2 % too low in both, so the rule for the loss does not explain everything.
 
 ### Standby of air conditioning
 

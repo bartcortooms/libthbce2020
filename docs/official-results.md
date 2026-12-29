@@ -119,20 +119,18 @@ Many of these studies helped to find the rules, so the counts for DH show how we
 
 ### Cep
 
-We compared 70 buildings of 23 studies with their files on 29 December 2026, all that the library can calculate from the file and that are not kept aside. Several editions of one building count more than once. Where a file has no date of the permit we assume one of 2025: the calculation is the same from January 2022 to April 2026. One study is left out, `rset-e`, because the Cep in its file counts no hot water ([AMB-338](choices-equipment.md)).
+We compared 68 buildings of 22 studies with their files on 29 December 2026, all that the library can calculate from the file and that are not kept aside, but for the two studies named here. Several editions of one building count more than once. Where a file has no date of the permit we assume one of 2025: the calculation is the same from January 2022 to April 2026. Two studies are left out. One is `rset-e`, because the Cep in its file counts no hot water ([AMB-338](choices-equipment.md)). The other is `rset-p`, two buildings on wood boilers: a rule was found on it, and part of its fit is chance. By the text its Cep is 73 and 81 % too high, further than any building in the table. [Its figures](validation.md#wood-boilers-with-a-default-loss) stand apart.
 
-| 70 buildings of 23 studies | Within 1 % | Within 2 % | Within 3 % | Furthest |
+| 68 buildings of 22 studies | Within 1 % | Within 2 % | Within 3 % | Furthest |
 | --- | ---: | ---: | ---: | ---: |
-| Published | 22 | 37 | 48 | 81 % |
-| With the rules for DH and Cep | 63 | 67 | 68 | 5 % |
+| Published | 22 | 37 | 48 | 20 %, without `rset-p` |
+| With the rules for DH and Cep | 61 | 65 | 66 | 5 % |
 
-**As published the furthest are the two buildings of `rset-p`**, 73 and 81 % too high, because of the default loss at rest of their wood boilers. Without them the furthest is 20 %. With the rules they are within 0.5 %, but the rule `wood-boiler-loss` was found on them, so they do not test it ([AMB-339](choices-equipment.md)).
-
-**With the rules the furthest are the two buildings of another study**, about 5 % too high. Heat pumps and a gas boiler make their hot water, each with a tank of its own. The energy for hot water is what differs, and we do not know why.
+**With the rules the furthest are the two buildings of one study**, about 5 % too high. Heat pumps and a gas boiler make their hot water, each with a tank of its own. The energy for hot water is what differs, and we do not know why.
 
 **With air conditioning the standby of the machine was missing.** In two studies the electricity for cooling was 7 and 13 % below the file, while the need for cold was within about 1 %. With the rule `cooling-standby` of version 0.15.0 both totals round to the figure in the file, which has one decimal, and Cep is within 0.5 %. What remains is one of two groups that share a machine, where it is still 3 % low: we do not know how the electricity of a machine is divided among its groups. Both studies had a part in finding the rule. In a third, `rset-af`, which had none, it lowers the electricity for cooling and brings it closer to the file.
 
-**Cep,nr** differs from Cep where a building uses heat from wood or from a network. In eight of ten such buildings it is within 1 % with the rules. In the two of `rset-p` it is 7 and 11 % too high, because of the electricity of the boilers and the fans. As published none of the ten is within 3 %.
+**Cep,nr** differs from Cep where a building uses heat from wood or from a network. In eight such buildings of three studies it is within 1 % with the rules. As published none of them is within 3 %. In `rset-p`, which is not among them, it is 7 and 11 % too high with the rules.
 
 **A close Cep as published often hides two differences.** In flats the light of halls and stairs makes it higher, and the missing air between storeys makes it lower. In 11 houses of one study our heating was too low and the light of their car park too high.
 
