@@ -83,9 +83,12 @@ export function rangeOf(home: Home, fig: Figure) {
 /** What stands in the place of the range. A count of what the fast calculation gives would be over before one can read it. */
 export function waiting(home: Home, fig: Figure) {
   const [years, probes] = toCome(home, fig)
-  return comesSoon(probes)
+  return comesSoon(probes, home, fig)
     ? L('Calcul en cours…', 'Calculating…')
-    : L(`Encore ${years} années à calculer.`, `${years} years still to calculate.`)
+    : L(
+        `Encore ${years} année${years > 1 ? 's' : ''} à calculer.`,
+        `${years} year${years > 1 ? 's' : ''} still to calculate.`
+      )
 }
 export function rangeBox(home: Home, fig: Figure) {
   const open = undecided(home.inputs),

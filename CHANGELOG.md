@@ -31,6 +31,7 @@ Each version says what it changes in **calculated results** and in **declaration
 - **Ceilings of flats.** `flatCeilings` gives the maxima of Bbio, Cep, Cep,nr and Ic énergie of a building of flats by permit date, with every coefficient. A study of flats can declare them in `limits.maxima`. (AMB-289, AMB-299)
 - **Ceilings in the report of an import.** `report.ceilings` has the ceilings of the house or the flats, the facts of the file that they follow from, and what is missing. No calculated result changes. (AMB-298)
 - **A fast Bbio, DH and Cep, experimental.** `loadFast` from the new entry `libthbce2020/fast` gives the Bbio of a compiled study and its three needs, 50 to 100 times faster than `simulate`, and the DH, Cep and Cep,nr of a full study with common equipment, about 60 times faster. It takes the published method and the rules closest to official results, for a house in one zone. It refuses anything else with a code, and the library then calculates it. The Bbio agrees with the library within 0.1 points, the DH within 0.4 °C·h and the Cep within 0.2 kWh/m² in the houses compared. `simulate` does not change. ([the guide](docs/fast.md))
+- **The Atelier answers sooner.** The figures beside the choices of a setting, the list of settings and the range of a described house use the fast calculation where it knows the house. The library still gives the house on screen, and every choice ends with its figure. ([how the page uses the two](docs/studio.md#try-a-change))
 
 ## 0.13.0
 

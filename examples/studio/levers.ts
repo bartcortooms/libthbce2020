@@ -161,8 +161,8 @@ function putAway(
   )
 }
 /** A count that is over before one can read it says nothing. */
-const toGo = (probes: readonly Probe[]) =>
-  comesSoon(probes)
+const toGo = (probes: readonly Probe[], home: Home, fig: Figure) =>
+  comesSoon(probes, home, fig)
     ? L('Calcul en cours… ', 'Calculating… ')
     : L(
         `Encore ${probes.length} calcul${probes.length > 1 ? 's' : ''}. `,
@@ -273,7 +273,7 @@ export function leverList(root: HTMLElement) {
       'p.leverState',
       { role: 'status' },
       missing
-        ? toGo(probes) +
+        ? toGo(probes, home, fig) +
             (shown.has(fig)
               ? L('L’ordre est celui d’avant.', 'The order is the previous one.')
               : L('L’ordre viendra ensuite.', 'The order comes next.'))

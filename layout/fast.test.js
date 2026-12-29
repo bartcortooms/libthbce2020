@@ -65,7 +65,7 @@ it('gives every choice of the houses of the opening as the library does', { time
 })
 
 describe('The range after an answer', () => {
-  async function visit(size, before = () => {}) {
+  async function visit(size, { before = () => {}, described = false } = {}) {
     const context = await browser.newContext({
         viewport: { width: size[0], height: size[1] },
         reducedMotion: 'reduce'
@@ -77,11 +77,11 @@ describe('The range after an answer', () => {
     await page.addInitScript(before)
     await page.goto(address.href)
     await calculated(page)
-    // The house that a visitor starts to describe, seen from its results.
+    // The house that a visitor starts to describe, with its questions or seen from its results.
     await page.locator('.houseActs summary').click()
     await page.locator('.houses [data-key="entry"]').click()
     await calculated(page)
-    await page.locator('[data-key="described"]').click()
+    if (!described) await page.locator('[data-key="described"]').click()
     return { page, errors, close: () => context.close() }
   }
   const calculated = page =>
@@ -120,8 +120,30 @@ describe('The range after an answer', () => {
   for (const size of [
     [390, 844],
     [1280, 800]
-  ])
-    it(`${size[0]} px: comes soon, moves nothing, and a choice gives its figure`, { timeout: 240000 }, async () => {
+  ]) {
+    it(`${size[0]} px: needs no year of the library for Bbio, and counts none`, { timeout: 90000 }, async () => {
+      const { page, errors, close } = await visit(size, { described: true })
+      const range = page.locator('.own .reach small')
+      await expect.poll(() => range.innerText(), { timeout: 30000 }).toMatch(/^de /)
+      await page.evaluate(() => {
+        window.said = []
+        setInterval(() => {
+          const text = document.querySelector('.own .reach small')?.innerText
+          if (text && window.said.at(-1) !== text) window.said.push(text)
+        }, 20)
+      })
+      await page.locator('#own-width').fill('11')
+      await page.locator('#own-width').press('Enter')
+      const said = () => page.evaluate(() => window.said)
+      await expect.poll(async () => (await said()).length, { timeout: 30000 }).toBeGreaterThan(2)
+      const [, waits, after, ...more] = await said()
+      expect(waits).toBe('Calcul en cours…')
+      expect(after).toMatch(/^de .* points, plafond/)
+      expect(more).toEqual([])
+      expect(errors).toEqual([])
+      await close()
+    })
+    it(`${size[0]} px: moves nothing, and a choice gives its figure`, { timeout: 240000 }, async () => {
       const { page, errors, close } = await visit(size)
       await page.locator('[data-key="next"]').click()
       await expect.poll(() => line(page).innerText(), { timeout: 100000 }).toContain('selon ce qui reste à décider')
@@ -146,20 +168,21 @@ describe('The range after an answer', () => {
           key
         )
       for (const [beside, tab] of await same()) expect(beside).toBe(tab)
-      const { cells, places, line: words } = await page.evaluate(() => window.seen)
+      const { cells, places } = await page.evaluate(() => window.seen)
       expect(new Set(places).size).toBe(1)
-      // The Bbio of this house needs no year of the library, so there is nothing to count.
-      if (/Bbio/.test(words[0])) expect(words.join(' ')).not.toMatch(/Encore/)
       for (const [cell, texts] of Object.entries(cells)) expect(new Set(texts).size, cell).toBe(texts.length)
       expect(errors).toEqual([])
       await close()
     })
+  }
 
   it('comes from the library alone where the fast calculation cannot start', { timeout: 240000 }, async () => {
-    const { page, errors, close } = await visit([1280, 800], () => {
-      const find = Document.prototype.getElementById
-      Document.prototype.getElementById = function (id) {
-        return id === 'fast-engine' ? null : find.call(this, id)
+    const { page, errors, close } = await visit([1280, 800], {
+      before: () => {
+        const find = Document.prototype.getElementById
+        Document.prototype.getElementById = function (id) {
+          return id === 'fast-engine' ? null : find.call(this, id)
+        }
       }
     })
     await page.locator('[data-key="next"]').click()

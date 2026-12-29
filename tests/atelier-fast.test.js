@@ -125,10 +125,10 @@ describe('The fast calculation beside the library', () => {
     // Ceiling fans stand in no Bbio, and the fast calculation does not know them.
     const inputs = { ...home(11.7), fans: 'both' },
       probes = ['bbio', 'dh'].map(fig => ({ inputs, files, fig, quick: true })),
-      soon = [comesSoon(probes)]
+      soon = [comesSoon(probes, { inputs, files }, 'dh')]
     await all(
       probes,
-      () => soon.push(comesSoon(probes)),
+      () => soon.push(comesSoon(probes, { inputs, files }, 'dh')),
       () => Boolean(figuresFor(inputs, files, 'dh'))
     )
     expect(asked('probe').map(({ fig }) => fig)).toEqual(['dh'])
@@ -161,6 +161,6 @@ describe('The fast calculation beside the library', () => {
     await all(probes)
     expect(asked('quick')).toHaveLength(1)
     expect(asked('probe').map(({ fig }) => fig)).toEqual(['bbio', 'dh'])
-    expect(comesSoon([{ ...probes[0], inputs: home(12.1) }])).toBe(false)
+    expect(comesSoon([{ ...probes[0], inputs: home(12.1) }], { inputs, files }, 'bbio')).toBe(false)
   }, 60000)
 })

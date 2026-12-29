@@ -108,8 +108,14 @@ const missing = (probe: Wanted) => {
   const found = libraryOf(name, fig) ?? (quick && fig ? quickOf(name, fig) : undefined)
   return !found || Boolean(parts && !found.makeUp)
 }
-/** Whether these figures come at once: the fast calculation has not refused any that is still missing. */
-export const comesSoon = (probes: readonly Probe[]) => probes.map(wanted).filter(missing).every(isQuick)
+/**
+ * Whether these figures come at once: the fast calculation has not refused any that is still missing, nor the house itself,
+ * which is most often refused for what its variants have as well.
+ */
+export function comesSoon(probes: readonly Probe[], { inputs, files }: Pick<Probe, 'inputs' | 'files'>, fig: Figure) {
+  const name = signature(inputs, files)
+  return (canBeQuick(name) || Boolean(quickOf(name, fig))) && probes.map(wanted).filter(missing).every(isQuick)
+}
 
 /**
  * The probes that the page wants now, the most wanted first. A new list takes the place of the one before: what is
