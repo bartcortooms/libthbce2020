@@ -61,10 +61,10 @@ The table starts from the Bbio need and replaces one condition after the other b
 | 95 % of the cold goes to the air, not 50 % | −68 | +106 | −93 | +248 | p. 513, p. 517 (Table 86) |
 | The machine starts again before people return | +24 | −18 | +53 | −44 | p. 559 (Table 93), p. 561 |
 | Ventilation as installed, without the conventional heat recovery | −192 | −24 | −138 | −26 | p. 324, pp. 331–341 |
-| Rules for the seasons, and heating before summer | −9 | −1 | −16 | 0 | pp. 90–93, pp. 552–555 |
-| **Cold asked of the machine** | **2,129** | **124** | **4,724** | **418** | |
-| The 3 kW machine catches up later | 0 | +180 | 0 | +782 | p. 673 (Eq. 1015), pp. 681–682 |
-| **Cold delivered** | **2,129** | **304** | **4,724** | **1,200** | |
+| Rules for the seasons, and heating before summer | +3 | +6 | −5 | +6 | p. 80, pp. 90–93, pp. 552–555 |
+| **Cold asked of the machine** | **2,141** | **131** | **4,735** | **424** | |
+| The 3 kW machine catches up later | 0 | +181 | 0 | +783 | p. 673 (Eq. 1015), pp. 681–682 |
+| **Cold delivered** | **2,141** | **312** | **4,735** | **1,207** | |
 
 With every condition of the table set to its Bbio value, the Th-C calculation gives the Bbio need again. Sun, internal gains, walls, thermal bridges and occupancy therefore add nothing to the difference. Rounded steps may miss a total by 1.
 
