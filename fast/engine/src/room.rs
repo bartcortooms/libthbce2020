@@ -94,6 +94,12 @@ impl Room {
             f_rmd: a_mq / (a_tparois - a_baies),
         })
     }
+
+    /// Windows cannot lose more heat than the rooms give them (Eq. 361, p. 318).
+    #[inline]
+    pub fn check_windows(&self, h_ges: f64) -> Result<(), String> {
+        if h_ges > self.a_baies * H_IS { Err(format!("envelope: the windows lose {h_ges:.0} W/K, more than the rooms can give them (Eq. 361, p. 318)")) } else { Ok(()) }
+    }
 }
 
 /// The heat that reaches a room in an hour, without its emitters. W.

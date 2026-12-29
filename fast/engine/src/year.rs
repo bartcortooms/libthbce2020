@@ -501,6 +501,8 @@ pub fn run<P: Plant>(r: &Rooms, plant: &mut P, mut look: impl FnMut(&Trace)) -> 
             phi_slow: slow,
             theta_mq_previous: mq,
         };
+        // With wind outside and open shutters this may hold in one hour and not in the next.
+        r.room.check_windows(h_ges)?;
         let b = hour_balance(rules, &r.room, &input, group_gains(rules, &r.room, &gains));
         let op_free = b.free.op_mean(rules);
         let again = plant.restart(i, aut_ch_eff, &b, mq);

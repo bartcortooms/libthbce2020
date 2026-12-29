@@ -4,6 +4,8 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { bioclimaticDeclaration, compile, compileBioclimatic, compileDeclaration, declaration, exampleFloorCooling, exampleHouse, simulate, siteOf, teachingClimate } from '../dist/index.js'
 import { loadFast } from '../fast/index.js'
 import { climateOf } from '../fast/bridge/test/compare.js'
+import { randomEnergy } from '../fast/bridge/test/compare-cep.js'
+import { yearsAt } from '../fast/bridge/test/compare-dh.js'
 import { randomHouse } from '../fast/bridge/test/random-house.js'
 
 const exampleOf = kind => { const house = exampleHouse(kind); return globalThis.structuredClone(declaration(compile(house, teachingClimate(siteOf(house))))) }
@@ -66,6 +68,17 @@ it('a house on which the library stops during the year, because the water for th
   for (const key of ['dh', 'cep']) {
     expect(JSON.stringify((await simulate(study, { indicators: [key] }))[key])).toMatch(/Temperature 1\d\d\.\d+°C is outside valid range/)
     expect(fast[key](study)).toMatchObject({ refused: 'STOPPED', reason: expect.stringMatching(/the water of the heating: a temperature of 1\d\d/) })
+  }
+}, 60000)
+
+it('a house on which the library stops when the shutters open, because the windows lose more heat than Eq. 361 (p. 318) allows', async () => {
+  // The limit is 9.1 W/K for a m² of window. The year begins with closed shutters.
+  const input = randomEnergy(0)
+  for (const window of input.building.envelope.windows) window.uValue = 12
+  const study = compileDeclaration(input, await yearsAt(input))
+  for (const key of ['bbio', 'dh', 'cep']) {
+    expect(JSON.stringify((await simulate(study, { indicators: [key] }))[key])).toContain('Eq. 361 requires Hges <= Abaies·his')
+    expect(fast[key](study)).toMatchObject({ refused: 'STOPPED', reason: expect.stringContaining('Eq. 361') })
   }
 }, 60000)
 
