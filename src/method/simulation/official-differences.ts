@@ -61,7 +61,7 @@ export const officialDifferences = {
     source: 'Annexe III §5.17.3.3, equations 289–292',
     appliesTo: 'Opaque surfaces in the sun',
     words: { dh: 'opaque-sun' }, closest: ['dh'], confidence: 'HIGH',
-    evidence: 'With the rule for the sun on bridges it brings most DH values of the studies close to their files, also in studies that had no part in finding it.',
+    evidence: 'With the rule for the sun on bridges it brings most DH values of the studies close to their files, also in studies that had no part in finding it. Somebody else compared it with hourly results for six groups in three blocks of flats ([issue 449](https://github.com/bartcortooms/libthbce2020/issues/449)). Walls and roofs receive the same sun as in the Bbio in all 9,432 hours read within the adaptive comfort period, where the text gives up to 1.74 times as much. Thermal bridges do take the summer factor there, as in the text and here. Hours with other weather in DH than in the Bbio were left out, the heat wave among them.',
     effect: 'DH 7 % lower'
   },
   WINDOWS_ALL_YEAR: {
@@ -105,7 +105,7 @@ export const officialDifferences = {
     source: 'Annexe III §5.9.3.2.1, equation 175',
     appliesTo: 'Shutters and blinds after a hot day',
     words: { dh: 'shutter-day' }, closest: ['dh'], confidence: 'HIGH',
-    evidence: 'It explains the night in two groups that we compared, but over 20 values of DH it brings as many closer as it moves away.',
+    evidence: 'It explains the night in two groups that we compared, but over 20 values of DH it brings as many closer as it moves away. The hourly check of somebody else settles it, for six groups in three blocks of flats ([issue 449](https://github.com/bartcortooms/libthbce2020/issues/449)). With a day that ends at 21 UTC the shutters are right in all 8,828 night hours of the adaptive comfort period, with one that ends at 20 or 22 UTC in 99 %, and at midnight UTC in 97.2 %. It compares positions of shutters, not the effect on DH.',
     effect: 'None'
   },
   BRIDGE_HORIZONTAL_SUN: {
@@ -160,7 +160,7 @@ export const officialDifferences = {
     source: 'Annexe III §5.6.3.1.4, equation 138, and §5.6.3.3.1',
     appliesTo: 'Heated zones of 3 m or more',
     words: { bbio: 'air-between-storeys', dh: 'air-between-storeys', cep: 'air-between-storeys' }, closest: ['bbio', 'cep'], confidence: 'HIGH',
-    evidence: 'It explains nearly all of the difference in the heating of the Bbio. Above 15 m the text gives two heights for the leak of the roof (p. 152). The real one fits, in the three buildings that tall. For Cep it is less certain: heating comes closer in most studies and moves away in a few. DH hardly changes with it.',
+    evidence: 'It explains nearly all of the difference in the heating of the Bbio. Above 15 m the text gives two heights for the leak of the roof (p. 152). The real one fits, in the three buildings that tall. Somebody else calculated the air flows from hourly results for six groups in three blocks of flats with zones of 14 to 34 m ([issue 452](https://github.com/bartcortooms/libthbce2020/issues/452)). With the rule the air of the year is within 0.5 % in the Bbio and 0.2 % in Cep and DH, and by the text 10 to 65 % and 4 to 26 % too low. All three heights fit. That does not test houses, nor that it starts at 3 m. In our studies heating in Cep comes closer in most and moves away in a few, so the cause there is probably another. DH hardly changes with it, and the closest calculation of DH does not take it.',
     effect: 'None: it has one storey. In 47 real buildings our heating was 1 to 19 % too low'
   },
   ROOF_BY_SLOPE: {
@@ -182,7 +182,7 @@ export const officialDifferences = {
     source: 'Annexe III §5.10.3.5.2, equation 211, p. 232',
     appliesTo: 'Automatic Venetian blinds',
     words: { bbio: 'blind-u-value', dh: 'blind-u-value' }, closest: ['bbio', 'dh'], confidence: 'MEDIUM',
-    evidence: 'It fits in one study with four buildings, the only one with such blinds that we compared. All have slats at 45°. For Cep nothing is compared.',
+    evidence: 'It fits in one study with four buildings, the only one with such blinds that we compared. All have slats at 45°. Somebody else compared it with hourly results for one group of homes in zone H3, with fixed slats ([issue 446](https://github.com/bartcortooms/libthbce2020/issues/446)). The heat loss of the windows fits in all 15,579 hours read with the blind down, and by the text in 9 % of them for the Bbio and 2 % for DH. For Cep nothing is compared.',
     effect: 'None: it has no such blind'
   },
   BLIND_AS_IN_BBIO: {
@@ -193,7 +193,7 @@ export const officialDifferences = {
     source: 'Annexe III §5.10.3.6.2, p. 234 and equation 213, p. 237, and §5.9.3.6, equation 205 and table 34, p. 218',
     appliesTo: 'Automatic Venetian blinds',
     words: { dh: 'blind-as-in-bbio' }, closest: ['dh'], confidence: 'MEDIUM',
-    evidence: 'It fits in one study with four buildings, the only one with such blinds that we compared. Slats that follow the sun are not compared.',
+    evidence: 'It fits in one study with four buildings, the only one with such blinds that we compared. Somebody else compared it with hourly results for one group of homes in zone H3, with fixed slats ([issue 446](https://github.com/bartcortooms/libthbce2020/issues/446)). In summer sun with somebody home the position fits in all 12,984 values, and by the text in none. The light through the lowered blind fits slats at 45° exactly when no direct sun reaches the window, and is 40 % off with closed ones. With direct sun about 4.5 % is unexplained. Slats that follow the sun are not compared.',
     effect: 'None: it has no such blind'
   },
   ASSUMED_SHUTTER_LIMITS: {
@@ -287,12 +287,12 @@ export const officialDifferences = {
   SLOW_STORAGE_STANDS_STILL: {
     subject: 'Heat stored over the year, DH',
     status: 'OWN_HYPOTHESIS',
-    changes: 'From the third week of January the mass follows a mean that almost stands still. Only its last 14 hours move, and the other 322 stay those of the first two weeks of the year.',
+    changes: 'From the third week of January the mass follows a mean that almost stands still. Only its last 14 hours move. The other 322 fill up with the temperature of hour 336 of the year, and have only that from 28 January.',
     published: 'The mass that stores heat over the year follows the mean temperature of the last two weeks.',
     source: 'Annexe III §5.21.3.10, equations 357 to 360, pp. 317 and 318',
     appliesTo: 'Homes that store more heat over the year than over two weeks, such as those on a floor against the ground',
     words: { dh: 'slow-storage' }, closest: ['dh'], confidence: 'MEDIUM',
-    evidence: 'One study with two zones, the only one with such storage that we compared. DH was less than half of the file. With the rule it is 3 and 1 % below it. It was found on this study, so the study does not test it. Part of the fit in one zone can be luck.',
+    evidence: 'Found on one study with two zones, the only one with such storage that we compared. DH was less than half of the file, and is within about 1 % with the rule. Tiny disturbances alone move it by up to 5 % there, so it shows that the mean almost stands still and not which hours it keeps. Somebody else found those in hourly results ([issue 447](https://github.com/bartcortooms/libthbce2020/issues/447)): all 52,560 values fit, for six groups in three blocks of flats, and 5.8 % by the text. None of these groups stores heat over the year.',
     effect: 'None: it stores no more heat over the year. In the study DH is about twice as high with it'
   },
   FANS_AT_SETPOINT: {

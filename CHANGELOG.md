@@ -6,10 +6,11 @@ Each version says what it changes in **calculated results** and in **declaration
 
 ### Calculated results
 
-Results of a declaration that 0.16.0 accepts change in two cases only: the Bbio closest to official results of a home with windows that open, and the Bbio of a home beside an office. The homes in the study files that we compared are read as before.
+Results of a declaration that 0.16.0 accepts change in three cases only: the Bbio closest to official results of a home with windows that open, the DH closest to official results of a home that stores more heat over the year than over two weeks, and the Bbio of a home beside an office. The homes in the study files that we compared are read as before.
 
 - **Offices alone** have a Bbio, from a declaration and from a study file with one zone and one group. DH and Cep are not calculated for them. (AMB-360 to AMB-363)
 - **Closest to official results** has one more rule for Bbio, reported to us from hourly results: when people come home to a room that cools down, the windows are half open in that hour (`windows-on-return`). Bbio changes by at most 0.5 % in the study files that we compared, up or down, and is a little closer to them on average. The results by the text stay as they are, and so do DH and Cep. (AMB-364)
+- **Heat stored over the year, closest to official results** (`slow-storage`): the mean that this mass follows now keeps the temperature of hour 336 of the year, and no longer those of hours 15 to 336. This was reported to us from hourly results. In the one study that we can compare, DH rises by 2.1 and 1.0 %, no more than a tiny disturbance does there. Cep can change through the cooling that a high DH adds. The results by the text stay as they are. (AMB-319)
 - **An office beside a home** now has the blinds and the humidity of offices, not those of homes. In our example Bbio goes from 122.405 to 122.399. (AMB-360)
 - **Known differences with study files of offices.** Four studies were predicted first. With the closest rules, Bbio is within 1 % of the file in two of them and 4 and 6 % above it in the others. Those two have about a fifth too much light, and one has 19 % too little heating and 83 % too much cooling. We found no cause in the text. [The comparison](docs/validation.md#offices-bbio-predicted-first) says what we looked at.
 
