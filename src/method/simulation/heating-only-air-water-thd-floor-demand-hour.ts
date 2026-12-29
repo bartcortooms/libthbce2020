@@ -9,6 +9,8 @@ import { calculateSharedHpGroupHydraulicHour, deriveUnderfloorIntergroupMaximum,
   resolveSiteHeatingCircuit, type SharedHpGroupHydraulicCircuit, type UnderfloorHydraulicCircuitDeclaration, type UnderfloorHydraulicCircuit, type HydronicRadiatorHydraulicCircuitDeclaration, type HydronicRadiatorHydraulicCircuit } from '../core/thermal-model/underfloor-hydraulic-hour.js';
 import { type HydraulicHeatingGenerationControl } from '../core/generation/hydraulic-heating-temperature.js';
 import { deriveInternalGainRoutingGeometry, routeInternalRadiativeGains } from '../core/internal-gains/internal-gain-routing.js';
+import type { PlantBeside } from '../core/thermal-model/zones-on-one-plant.js';
+import { requireHomesOnHeatingPump } from './homes-on-heating-pump.js';
 import { type Meters, type Celsius, type Kelvin, type WattHours, celsius, kelvinToCelsius, watts } from '../utils/units.js';
 
 export interface HeatingOnlyAirWaterThDFloorPredecessor {
@@ -32,14 +34,18 @@ export interface HeatingOnlyAirWaterThDFloorDemandInput {
   readonly unheatedBufferFactor: number;
   /** Actual group geometry, shared by signed storage and hydraulic radiative recovery. */
   readonly radiativeRecoveryRouting: { readonly glazingAreaM2: number; readonly eq361SurfaceLossFactor: number };
+  /** AMB-220: the other zone on the same plant. */
+  readonly beside?: PlantBeside | undefined;
 }
+type Rooms = ReturnType<typeof calculateDhSingleEmitterHeatingStep>;
 
 /**
  * §4.6.3.1.3 and §13.4.3.1.2/Eq2499: the adopted hydraulic Th-D history is
  * ungated fresh generator-entry thermal need. Trial endpoints/loss recovery,
  * pump electricity and selector state are discarded. §8.5.1 excludes relaunch.
  */
-export function calculateHeatingOnlyAirWaterThDFloorDemandHour(input: HeatingOnlyAirWaterThDFloorDemandInput) {
+export function calculateHeatingOnlyAirWaterThDFloorDemandHour(input: HeatingOnlyAirWaterThDFloorDemandInput,
+  known?: { readonly emission: Rooms; readonly historyTrial: Rooms }) {
   const thermal = input?.thermal;
   const previous = input?.previous;
   const hydraulic = input?.hydraulic;
@@ -78,13 +84,12 @@ export function calculateHeatingOnlyAirWaterThDFloorDemandHour(input: HeatingOnl
     thermal: recoveredThermal, emitter: input.emitter, heatingSetpoint: input.heatingSetpoint,
     restart: { kind: 'NOT_APPLICABLE_TH_D' }, effectiveHeatingAuthorized: authorized,
   });
-  const physical = emission(input.effectiveHeatingAuthorized);
-  const historyTrial = emission(true);
+  const { emission: physical, historyTrial } = known ?? { emission: emission(input.effectiveHeatingAuthorized), historyTrial: emission(true) };
   const network = (room: typeof physical) => calculateSharedHpGroupHydraulicHour(hydraulic, {
     groupId: thermal.groupId, emitterWaterRequest: room.emitterEnergyRequest,
     meanIndoorAirC: kelvinToCelsius(room.thermal.meanTemperatures.air),
     outdoorAirC: input.outdoorAirC,
-    unheatedBufferFactor: input.unheatedBufferFactor, relaunch: false,
+    unheatedBufferFactor: input.unheatedBufferFactor, relaunch: false, beside: input.beside,
   });
   const physicalNetwork = network(physical);
   const historyNetwork = network(historyTrial);
@@ -94,7 +99,7 @@ export function calculateHeatingOnlyAirWaterThDFloorDemandHour(input: HeatingOnl
   }
   requireHeatingOnlyHydraulicControl(input.generationControl, maximum);
   return Object.freeze({ endHour: thermal.endHour, groupId: thermal.groupId, generationId: hydraulic.generationId,
-    emission: physical, heating: physical.thermal, network: physicalNetwork,
+    emission: physical, historyTrial, heating: physical.thermal, network: physicalNetwork,
     requiredHpEmitterTypology,
     seasonUngatedGeneratorEntryNeed: historyNetwork.generationFreshRequest,
     distributionAuxiliaryElectricity: physicalNetwork.distributionElectricity,
@@ -136,6 +141,8 @@ export interface HeatingOnlyAirWaterInstallation {
   readonly hydraulic: UnderfloorHydraulicCircuit;
   readonly generationControl: HydraulicHeatingGenerationControl;
   readonly unheatedBufferFactor: number;
+  /** AMB-348: the number of homes that the heat pump heats. Its powers are those of the machine as it stands. Without this it is the machine of one home. */
+  readonly homes?: number;
   readonly source: string;
   readonly basis: string;
 }
@@ -189,9 +196,10 @@ export function prepareHeatingOnlyAirWaterInstallation(input: HeatingOnlyAirWate
       !Number.isFinite(input.unheatedBufferFactor) || input.unheatedBufferFactor < 0 || input.unheatedBufferFactor > 1) {
     throw new Error('Heating-only floor requires complete actual attributed product/circuit owners and buffer factor.');
   }
-  if (Object.keys(input).some(key => !['generator', 'emitter', 'hydraulic', 'generationControl', 'unheatedBufferFactor', 'source', 'basis'].includes(key))) {
+  if (Object.keys(input).some(key => !['generator', 'emitter', 'hydraulic', 'generationControl', 'unheatedBufferFactor', 'homes', 'source', 'basis'].includes(key))) {
     throw new Error('Heating-only installation contains undeclared operands.');
   }
+  requireHomesOnHeatingPump(input.homes);
   const typology = requireSharedHpHydronicPairing(input.emitter, input.hydraulic);
   requireHeatingOnlyHydraulicControl(input.generationControl, deriveUnderfloorIntergroupMaximum(input.hydraulic));
   const generator = prepareAirWaterHeatPump(input.generator, hypothesis);

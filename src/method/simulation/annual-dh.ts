@@ -810,10 +810,11 @@ function runResidentialDh<S extends DhExtractionStartupState, V extends { pressu
 /** What a generator gives at its end. */
 type HourOf<Hour> = Hour extends (...args: never[]) => Generator<unknown, infer R, unknown> ? R : never;
 type SharedDemand = ReturnType<typeof calculateSharedHpThDUnderfloorDemandHour>;
+type HeatingOnlyDemand = ReturnType<typeof calculateHeatingOnlyAirWaterThDFloorDemandHour>;
 type AskedWater = Parameters<typeof zoneOnPlantHour>[0]['water'];
 /** What the mean home of a zone or group asks of a common plant in an hour, for all its homes. */
 const tellPlant = (homes: number, designMeanC: number, heatingAuthorized: boolean) =>
-  ({ demand, drawnWh, water }: { readonly demand: SharedDemand; readonly drawnWh: number; readonly water: AskedWater }): PlantRequest =>
+  ({ demand, drawnWh, water }: { readonly demand: Pick<SharedDemand, 'heating' | 'network'>; readonly drawnWh: number; readonly water: AskedWater }): PlantRequest =>
     ({ airK: demand.heating.finalState.air, asked: zoneOnPlantHour({ network: demand.network, designMeanC, heatingAuthorized, drawnWh, water }, homes) });
 /** An hour that nobody else has a part in. The trials of the first hour only look for the state of the rooms, which does not depend on the plant. */
 function untold<R>(hour: Generator<PlantRequest, R, unknown>): R {
@@ -1494,13 +1495,18 @@ function* residentialDhYear<S extends DhExtractionStartupState, V extends { pres
         return { demand, drawnWh: energyDemand, water: secondary };
       }, tellPlant(plant.homes, input.generationControl.distributionMaximumC, forcing.heatingAuthorized));
     const hydraulicDemand = ofPump === undefined ? pumpDemand?.(undefined) : ofPump.asked.demand;
-    const heatingOnlyDemand = heatingOnly === undefined ? undefined : calculateHeatingOnlyAirWaterThDFloorDemandHour({
+    const heatingOnlyDemandBeside = (beside: PlantBeside | undefined, known?: HeatingOnlyDemand) => heatingOnly === undefined ? undefined : calculateHeatingOnlyAirWaterThDFloorDemandHour({
       thermal, emitter: heatingOnly.emitter, heatingSetpoint: forcing.control.heatingSetpointKelvin,
-      effectiveHeatingAuthorized: forcing.heatingAuthorized, hydraulic: installationResolution!.installation.hydraulic,
+      effectiveHeatingAuthorized: forcing.heatingAuthorized, hydraulic: installationResolution!.installation.hydraulic, beside,
       generationControl: heatingOnly.heatingInstallation.generationControl, previous: heatingOnlyPrevious!,
       outdoorAirC: forcing.climate.temperature, unheatedBufferFactor: heatingOnly.heatingInstallation.unheatedBufferFactor,
       radiativeRecoveryRouting: { glazingAreaM2: forcing.solar.glazingArea,
-        eq361SurfaceLossFactor: calculateEq361SurfaceLossFactor(forcing.solar.glazingArea, forcing.Hges, 'Th-D heating-only floor') } });
+        eq361SurfaceLossFactor: calculateEq361SurfaceLossFactor(forcing.solar.glazingArea, forcing.Hges, 'Th-D heating-only floor') } }, known);
+    // AMB-348: the machine does not run in Th-D. Two zones only share what their common pipes lose.
+    const ofHeatingPump = heatingOnly?.heatingInstallation.homes === undefined || plant === undefined ? undefined : yield* askTogether<HeatingOnlyDemand>(plant, undefined,
+      (beside, before) => heatingOnlyDemandBeside(beside, before)!,
+      demand => tellPlant(plant.homes, heatingOnly.heatingInstallation.generationControl.distributionMaximumC, forcing.heatingAuthorized)({ demand, drawnWh: 0, water: { pipeLoss: 0 } }));
+    const heatingOnlyDemand = ofHeatingPump === undefined ? heatingOnlyDemandBeside(undefined) : ofHeatingPump.asked;
     const boilerDemand = (beside: PlantBeside | undefined, known?: SharedDemand) => radiatorInstallation === undefined ? undefined : calculateSharedHpThDUnderfloorDemandHour({
       thermal, emitter: radiatorInstallation.emitter, heatingSetpoint: forcing.control.heatingSetpointKelvin, effectiveHeatingAuthorized: forcing.heatingAuthorized,
       hydraulic: radiatorInstallation.hydraulic, generationControl: radiatorInstallation.generationControl, previous: sharedGasPrevious === undefined ? gasPrevious!.hydraulic : sharedGasPrevious.hydraulic,
