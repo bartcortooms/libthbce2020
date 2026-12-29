@@ -39,7 +39,7 @@ import { calculateDhSingleFlowExtractionHour, type DhSingleFlowExtractionSystem,
 import { createInternalAirState, createWeatherExternalAirState, type HumidityAwareAirState } from '../core/ventilation/air-state.js';
 import { indoorDensityDryApproximation, prepareInfiltrationGeometry, type InfiltrationScreeningDeclaration } from '../core/ventilation/infiltration-calculator.js';
 import type { DhComparisonMassFlows, ZoneAirflowInput } from '../core/ventilation/zone-airflow.js';
-import { airOfHour, balanceAlone, yearAlone, type AirBalanceRequest, type AirOfHour, type GroupYear } from './shared-zone-dh.js';
+import { airOfHour, balanceAlone, groupsAroundSpaces, yearAlone, type AirBalanceRequest, type AirOfHour, type GroupYear } from './shared-zone-dh.js';
 import { validateExteriorAirInlets, type ExteriorAirInletsDeclaration } from '../core/ventilation/exterior-inlet.js';
 import { openingHypotheses } from '../core/ventilation/opening-hypotheses.js';
 import { prepareDhBayOpenings, type DhBayOpeningsDeclaration, type DhBayOpeningExchange } from '../core/ventilation/dh-bay-opening.js';
@@ -1349,7 +1349,7 @@ function* residentialDhYear<S extends DhExtractionStartupState, V extends { pres
 
   // Solar/lighting/scenario forcing is prepared ONCE per physical hour. Startup
   // evaluations never advance these producers or the source's season histories.
-  const prepareHour = (iteration: number, previousDayMaxOperativeC: Celsius, previous?: { readonly airC: number; readonly operativeC: number }) => {
+  const prepareHour = function* (iteration: number, previousDayMaxOperativeC: Celsius, previous?: { readonly airC: number; readonly operativeC: number }) {
     const climate = weather.getHour(iteration);
     const coldWaterTemperature = requireHourlyColdWaterTemperature(climate, 'Th-D ECS');
     const control = controls.hourlyControls[iteration];
@@ -1361,11 +1361,11 @@ function* residentialDhYear<S extends DhExtractionStartupState, V extends { pres
     if (integrator.hasSolarizedBuffers()) {
       const startupOperative = integrator.solarizedStartupOperative(group.id);
       if (iteration === 0 && startupOperative === undefined || iteration > 0 && previous === undefined) throw new Error('Th-D buffer requires its own startup or actual previous operative endpoint.');
-      integrator.prepareSolarizedBufferHour(iteration, climate, [{ groupId: group.id, previousEndHour: iteration,
+      integrator.prepareSolarizedBufferHour(iteration, climate, yield* groupsAroundSpaces({ groupId: group.id, previousEndHour: iteration,
         previousAirTemperatureC: iteration === 0 ? 19 : previous!.airC,
         previousOperativeTemperatureC: iteration === 0 ? startupOperative! : previous!.operativeC,
         occupied: control.zoneOccupied, residentialOrAccommodation: true,
-        heatingAuthorized: authorization.heatingAuthorized, coolingAuthorized: authorization.coolingAuthorized }]);
+        heatingAuthorized: authorization.heatingAuthorized, coolingAuthorized: authorization.coolingAuthorized }, integrator.sharesSolarizedBuffers()));
     }
     const currentTransmission = integrator.hasSolarizedBuffers() ? HeatTransferCalculator.calculateExternalHeatTransfer(integrator.solarizedEnvelopeComponents(group.id)) : transmission;
     const massSource = integrator.hasSolarizedBuffers() ? HeatTransferCalculator.calculateExteriorMassSource(wattsPerKelvin(currentTransmission.HTH_k + currentTransmission.HTH_pt), resolvedInertia.Hgmqs) : initialMassSource;
@@ -1397,7 +1397,7 @@ function* residentialDhYear<S extends DhExtractionStartupState, V extends { pres
       waterDraw: getResidentialDhWaterDraw(iteration, coldWaterTemperature, zone.usage),
       heatingAuthorized: authorization.heatingAuthorized };
   };
-  type Forcing = ReturnType<typeof prepareHour> & { openingExchange: DhBayOpeningExchange | undefined };
+  type Forcing = HourOf<typeof prepareHour> & { openingExchange: DhBayOpeningExchange | undefined };
   /** The first half of an hour: the air that the ventilation moves, and what the balance of the zone needs to know. */
   const ventilate = (forcing: Forcing, previous: S) => {
     const hour = forcing.iteration + 1;
@@ -1653,7 +1653,7 @@ function* residentialDhYear<S extends DhExtractionStartupState, V extends { pres
   // source exterior closure, or explicit zero memory carried through the first
   // legal night hour. No controller history advances during those trials.
   const firstOpening = openingGroup?.zeroFlowStartup(celsiusToKelvin(weather.getHour(0).temperature));
-  const firstForcing = { ...prepareHour(0, DH_FIRST_DAY_PREVIOUS_MAX_OPERATIVE_C), openingExchange: firstOpening };
+  const firstForcing = { ...yield* prepareHour(0, DH_FIRST_DAY_PREVIOUS_MAX_OPERATIVE_C), openingExchange: firstOpening };
   const initialHeatingOnlyCheckpoint = heatingOnly === undefined ? undefined : (() => {
     const actual = heatingOnly.initialHeatingCheckpoint;
     if (!actual || actual.endHour !== 0 || actual.groupId !== group.id ||
@@ -1825,7 +1825,7 @@ function* residentialDhYear<S extends DhExtractionStartupState, V extends { pres
     }
     // Figure60: successful GPM precedes the PM1 air-passage cap. The first
     // solar pass stays frozen from startup; later passes execute once here.
-    const prepared = iteration === 0 ? firstForcing : prepareHour(iteration, previousDayMax, { airC: kelvinToCelsius(state.air), operativeC: kelvinToCelsius(previousOperative!) });
+    const prepared = iteration === 0 ? firstForcing : yield* prepareHour(iteration, previousDayMax, { airC: kelvinToCelsius(state.air), operativeC: kelvinToCelsius(previousOperative!) });
     let openingExchange: DhBayOpeningExchange | undefined;
     if (openingGroup !== undefined) {
       if (previousOperative === undefined) throw new Error('DH opening requires its actual operative predecessor.');

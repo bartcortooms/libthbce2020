@@ -7,6 +7,7 @@ import { evaluateComposedResidential, prepareEvaluation, type EvaluationPlan, ty
 import { evaluateResidentialBbio } from './method/authoring/residential-evaluation-house.js'
 import type { SharedGenerationSeason } from './method/simulation/thc-hourly-controls.js'
 import type { ZoneOnPlant } from './method/core/thermal-model/zones-on-one-plant.js'
+import type { SpacesBeside } from './shared-spaces.js'
 import type { ZoneOnPanels } from './method/simulation/photovoltaic-self-consumption.js'
 import { UsageType } from './method/core/building/types.js'
 import { outsideTankStatements } from './method/core/thermal-model/tank-place.js'
@@ -81,6 +82,8 @@ export interface OtherZone {
   readonly plant?: ZoneOnPlant
   /** The solar panels of the building also serve the other zone (AMB-224). */
   readonly panels?: ZoneOnPanels
+  /** Sunlit spaces that also touch the other zone, or another group (AMB-371). */
+  readonly spaces?: SpacesBeside
   /** Its zone has other groups, which share its air (AMB-230, AMB-233). */
   readonly group?: GroupOfZone
 }
@@ -90,9 +93,13 @@ function joinZone(observations: Observations, { season, plant, panels, group }: 
   if (plant) observations.dh = { ...observations.dh!, plant }
   if (group) observations.groupOfZone = group
 }
-/** A study alone refuses a boiler or panels of more homes than its own, and a lift of more flats. */
-const planBeside = ({ plan }: { readonly plan: EvaluationPlan }, request: Parameters<typeof prepareEvaluation>[0], { plant, panels, group }: OtherZone) =>
-  plant || panels || group?.flats ? prepareEvaluation(request, { ...(plant && { onPlant: plant.homesTogether, ...(plant.inBuilding && { inBuilding: plant.inBuilding.homes }) }), ...(panels && { onPanels: panels.homesTogether }) }, group?.flats) : plan
+type Request = Parameters<typeof prepareEvaluation>[0]
+/** The building with what the surfaces of the others conduct to the sunlit spaces that it shares with them. */
+const withSpaces = (request: Request, spaces: SpacesBeside): Request => ({ ...request, building: { ...request.building,
+  solarizedBuffers: request.building.solarizedBuffers?.map(space => ({ ...space, ...(spaces.has(space.id) && { beside: spaces.get(space.id)! }) })) } } as Request)
+/** A study alone refuses a boiler or panels of more homes than its own, a lift of more flats, and a sunlit space of others. */
+const planBeside = ({ plan }: { readonly plan: EvaluationPlan }, request: Request, { plant, panels, spaces, group }: OtherZone) =>
+  plant || panels || spaces || group?.flats ? prepareEvaluation(spaces ? withSpaces(request, spaces) : request, { ...(plant && { onPlant: plant.homesTogether, ...(plant.inBuilding && { inBuilding: plant.inBuilding.homes }) }), ...(panels && { onPanels: panels.homesTogether }) }, group?.flats) : plan
 
 /** @internal One year of a study, of a zone or a group beside another if `shared` is there. */
 export async function simulateBeside(study: Study, options: SimulationOptions, shared: OtherZone = {}): Promise<Report> {

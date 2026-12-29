@@ -45,7 +45,7 @@ import type { DhAdaptiveComfortHour } from '../indicators/dh/comfort-inputs.js';
 
 import { opaqueSolarReductionFactor, opaqueColdSkyReductionFactor } from '../core/solar/opaque-surface-solar.js';
 import { SolarizedBufferRuntime, type SolarizedBufferForcing } from '../core/building/solarized-buffer-runtime.js';
-import type { SolarizedBufferGroupHour, SolarizedBufferPlaneHour, SolarizedBufferState } from '../core/building/solarized-buffer.js';
+import type { SolarizedBufferBesideOthers, SolarizedBufferGroupHour, SolarizedBufferPlaneHour, SolarizedBufferState } from '../core/building/solarized-buffer.js';
 import { thermalReductionFactor } from '../core/thermal-model/envelope-transmission.js';
 import { Building, Orientation, Window, Zone, UsageType } from '../core/building/types.js';
 import { resolveNonSolarizedBufferBay, type NonSolarizedBufferBayBoundary } from '../core/building/non-solarized-buffer-bay.js';
@@ -793,6 +793,8 @@ export class ModuleIntegrator {
   public restoreSolarizedBufferCheckpoint(states: readonly SolarizedBufferState[], endHour: number): void { this.solarizedBufferRuntime.restore(states, endHour); }
   public solarizedStartupOperative(groupId: string): number | undefined { return this.solarizedBufferRuntime.startupOperativeForGroup(groupId); }
   public hasSolarizedBuffers(): boolean { return this.solarizedBufferRuntime.active; }
+  /** Whether one of them also touches a group of another study (AMB-371). */
+  public sharesSolarizedBuffers(): boolean { return this.solarizedBufferRuntime.prepared.some(({ declaration }: { readonly declaration: SolarizedBufferBesideOthers }) => (declaration.beside?.length ?? 0) > 0); }
   public solarizedEnvelopeComponents(groupId: string) {
     return this.solarizedBufferRuntime.groupComponents(groupId, this.solarizedBufferForcing);
   }

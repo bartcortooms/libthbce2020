@@ -12,7 +12,8 @@ import { prepareFictitiousHallTransferFromPreviousHumidity } from '../core/venti
 import { hasAnalyticalNoExchange, hasNumericalHallResolution, solveZoneAirflow, type DhComparisonMassFlows,
   type GroupAirEndpoint, type ZoneAirflowGroup, type ZoneAirflowInput, type ZoneAirflowResult, type ZoneGroupAirflow } from '../core/ventilation/zone-airflow.js';
 import { AT_REST, hourTogether, type OthersOnPlantHour, type PlantRequest } from '../core/thermal-model/zones-on-one-plant.js';
-import { cubicMetersPerHour, kelvin, kelvinToCelsius, type Celsius, type Kelvin } from '../utils/units.js';
+import type { SolarizedBufferGroupHour } from '../core/building/solarized-buffer.js';
+import { celsius, cubicMetersPerHour, kelvin, kelvinToCelsius, type Celsius, type Kelvin } from '../utils/units.js';
 
 /** What the balance of air of one hour needs from a group: its mechanical flows, its leaks and the air it had an hour before. */
 export interface AirBalanceRequest { readonly zone: ZoneAirflowInput; readonly comparisonMassFlows: DhComparisonMassFlows | undefined }
@@ -38,9 +39,19 @@ export function exchangeWithGroups(hallMassFlow: number, entering: readonly AirF
 /** The answer: the flows of the group, and the air that comes in from other groups. Without it, the group is alone in its zone. */
 export interface AirOfHour { readonly pressure: ZoneAirflowResult; readonly fromGroups?: readonly AirFromGroups[] }
 
-/** The year of one group. It asks for the balance of air of every hour, and with a common plant also for what the others ask of it, and goes on with the answers. */
-export type GroupYear<R> = Generator<AirBalanceRequest | PlantRequest, R, AirOfHour | OthersOnPlantHour>;
-type Step<R> = IteratorResult<AirBalanceRequest | PlantRequest, R>;
+/** At the start of an hour: a group tells what a sunlit space needs to know of it, and asks the same of the others around that space (AMB-371). */
+export interface SpaceRequest { readonly besideSpace: SolarizedBufferGroupHour }
+type Request = SpaceRequest | AirBalanceRequest | PlantRequest;
+type Answer = readonly SolarizedBufferGroupHour[] | AirOfHour | OthersOnPlantHour;
+
+/** The year of one group. It asks for the balance of air of every hour, and with a common plant or sunlit space also for what the others do, and goes on with the answers. */
+export type GroupYear<R> = Generator<Request, R, Answer>;
+type Step<R> = IteratorResult<Request, R>;
+
+/** The groups around the sunlit spaces of a study in this hour: its own, and those of other studies if a space touches them. */
+export function* groupsAroundSpaces(own: SolarizedBufferGroupHour, others: boolean): Generator<SpaceRequest, readonly SolarizedBufferGroupHour[], unknown> {
+  return others ? [own, ...(yield { besideSpace: own }) as readonly SolarizedBufferGroupHour[]] : [own];
+}
 
 /** Asks for the balance of air. The answer to such a request is always that balance. */
 export function* airOfHour(request: AirBalanceRequest): Generator<AirBalanceRequest, AirOfHour, unknown> {
@@ -48,7 +59,7 @@ export function* airOfHour(request: AirBalanceRequest): Generator<AirBalanceRequ
 }
 function requireAir<R>(step: Step<R>): AirBalanceRequest {
   if (step.done === true) throw new Error('The years of the groups of a zone need the same number of hours.');
-  if (!('zone' in step.value)) throw new Error('A year on a common plant runs beside those of the others on it.');
+  if (!('zone' in step.value)) throw new Error('A year with a common plant or sunlit space runs beside those of the others.');
   return step.value;
 }
 
@@ -171,7 +182,15 @@ function throughRealHall(flow: ZoneAirflowResult, previous: readonly GroupAirEnd
 }
 
 /** Goes on with a year. Its messages are collected where `within` says. */
-const goOn = <R>({ within, year }: GroupInZone<R>, answer: AirOfHour | OthersOnPlantHour): Step<R> => within(() => year.next(answer));
+const goOn = <R>({ within, year }: GroupInZone<R>, answer: Answer): Step<R> => within(() => year.next(answer));
+
+/** The groups beside a sunlit space tell each other how their rooms were an hour before (Eqs. 98 and 108). Those that touch none already wait for their air. */
+function tellAroundSpaces<R>(members: readonly GroupInZone<R>[], steps: Step<R>[]): void {
+  const told = steps.map(({ done, value }) => done !== true && 'besideSpace' in value ? value.besideSpace : undefined);
+  members.forEach((member, i) => {
+    if (told[i] !== undefined) steps[i] = goOn(member, told.filter((group, k) => group !== undefined && k !== i && members[k]!.building === member.building) as SolarizedBufferGroupHour[]);
+  });
+}
 
 /** The groups or zones on one plant tell each other what they ask of it, until each goes on to its next hour (AMB-220, AMB-233). */
 function tellOthers<R>(members: readonly GroupInZone<R>[], steps: Step<R>[]): void {
@@ -189,12 +208,14 @@ export function runGroupsOfZone<R>(groups: readonly GroupInZone<R>[], hallGroupI
   const homes = groups.map(group => group.homes);
   const steps = groups.map(({ within, year }) => within(() => year.next()));
   while (steps.some(step => step.done !== true)) {
+    tellAroundSpaces(groups, steps);
     const requests = steps.map(requireAir);
     const flow = balanceOfZone(requests, homes, hallGroupId), previous = requests.map(({ zone }) => zone.groups[0]!.previous);
     const endHour: EndHour = (i, fromGroups) => {
       const step = goOn(groups[i]!, { pressure: flowsOfMeanHome(flow, i, homes[i]!), fromGroups });
       steps[i] = step;
       if (step.done === true) return kelvinToCelsius(groups[i]!.endAir(step.value));
+      if ('besideSpace' in step.value) return celsius(step.value.besideSpace.previousAirTemperatureC);
       return 'asked' in step.value ? kelvinToCelsius(kelvin(step.value.airK)) : step.value.zone.groups[0]!.previous.air.temperature;
     };
     if (hallGroupId === undefined) throughFictitiousHall(flow, previous, homes, endHour);
@@ -204,10 +225,11 @@ export function runGroupsOfZone<R>(groups: readonly GroupInZone<R>[], hallGroupI
   return steps.map(step => step.value as R);
 }
 
-/** Runs the years of the zones on one plant, hour by hour (AMB-220). No air passes between them. */
-export function runZonesOnPlant<R>(zones: readonly GroupInZone<R>[]): R[] {
+/** Runs the years of zones that share a plant (AMB-220) or a sunlit space (AMB-371), hour by hour. No air passes between them. */
+export function runZonesTogether<R>(zones: readonly GroupInZone<R>[]): R[] {
   const steps = zones.map(({ within, year }) => within(() => year.next()));
   while (steps.some(step => step.done !== true)) {
+    tellAroundSpaces(zones, steps);
     const requests = steps.map(requireAir);
     zones.forEach((zone, i) => { steps[i] = goOn(zone, balanceAlone(requests[i]!)); });
     tellOthers(zones, steps);

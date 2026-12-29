@@ -12,6 +12,7 @@ import { homeUsage } from '../core/building/one-home.js';
 import { UsageType } from '../core/building/types.js';
 import type { ComponentKind } from '../composition/components.js';
 import type { BuildingPhotovoltaicComponent, CeilingFanEnsembleComponent } from '../composition/installation-graph.js';
+import type { SolarizedBufferBesideOthers } from '../core/building/solarized-buffer.js';
 import type { ResidentialBuildingDeclaration } from './residential-evaluation-types.js';
 
 type Mutable<T> = { -readonly [K in keyof T]: T[K] };
@@ -45,6 +46,7 @@ export function meanHome<T extends ResidentialBuildingDeclaration>(building: T):
     divide(space, count, 'floorAreaM2');
     if (space.baseAirflow.kind === 'DECLARED') divide(space.baseAirflow, count, 'cubicMetersPerHour');
     for (const plane of space.planes) divide(plane, count, 'areaM2');
+    for (const other of (space as SolarizedBufferBesideOthers).beside ?? []) divide(other, count, 'wattsPerKelvin');
   }
   for (const wall of envelope.walls) {
     divide(wall, count, 'grossArea');
