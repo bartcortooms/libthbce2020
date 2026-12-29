@@ -1,0 +1,58 @@
+/**
+ * ✅ Annexe III §5.9.3.3, Figure 34 (pp. 195 and 196): the uses are sorted into families, and each family has its own tables for shutters and
+ * blinds. The library has those of homes and of offices. Any other use is refused, not given the tables of a neighbour.
+ */
+import { UsageType } from '../building/types.js';
+import { STORE_ENROULABLE_DEROGATION_BUREAU, STORE_ENROULABLE_DEROGATION_HAB, STORE_ENROULABLE_MANUAL_BUREAU, STORE_ENROULABLE_MANUAL_HAB,
+  VENITIEN_MANUAL_BUREAU, VENITIEN_MANUAL_HAB, VOLET_DEROGATION_BUREAU, VOLET_DEROGATION_HAB, VOLET_MANUAL_BUREAU, VOLET_MANUAL_HAB,
+  type DerogationMatrices, type ManualVoletMatrices, type NightBySeason, type SaisonKey, type VenetianRows } from './gpm-tables.js';
+import { AUTO_RES_VENITIEN, AUTO_RES_VOLET_STORE, AUTO_TERTIAIRE_VENITIEN, AUTO_TERTIAIRE_VOLET_STORE, type AutoMatrix } from './gpm-tables-auto.js';
+
+/** The uses whose family is transcribed. */
+export type UsageWithBlinds = UsageType.SINGLE_FAMILY_HOUSE | UsageType.COLLECTIVE_HOUSING | UsageType.OFFICE;
+
+type Night = number | NightBySeason;
+interface ProtectionTables { readonly manual: ManualVoletMatrices<Night>; readonly derogation: DerogationMatrices<Night> }
+export interface BlindFamily {
+  readonly volet: ProtectionTables;
+  readonly store_enroulable: ProtectionTables;
+  readonly venetian: VenetianRows;
+  readonly automatic: AutoMatrix;
+  readonly automaticVenetian: AutoMatrix;
+}
+
+const homes: BlindFamily = {
+  volet: { manual: VOLET_MANUAL_HAB, derogation: VOLET_DEROGATION_HAB },
+  store_enroulable: { manual: STORE_ENROULABLE_MANUAL_HAB, derogation: STORE_ENROULABLE_DEROGATION_HAB },
+  venetian: VENITIEN_MANUAL_HAB, automatic: AUTO_RES_VOLET_STORE, automaticVenetian: AUTO_RES_VENITIEN
+};
+const offices: BlindFamily = {
+  volet: { manual: VOLET_MANUAL_BUREAU, derogation: VOLET_DEROGATION_BUREAU },
+  store_enroulable: { manual: STORE_ENROULABLE_MANUAL_BUREAU, derogation: STORE_ENROULABLE_DEROGATION_BUREAU },
+  venetian: VENITIEN_MANUAL_BUREAU, automatic: AUTO_TERTIAIRE_VOLET_STORE, automaticVenetian: AUTO_TERTIAIRE_VENITIEN
+};
+
+export function blindFamilyOf(usage: UsageType): BlindFamily {
+  switch (usage) {
+    case UsageType.SINGLE_FAMILY_HOUSE:
+    case UsageType.COLLECTIVE_HOUSING:
+      return homes;
+    case UsageType.OFFICE:
+      return offices;
+    default:
+      throw new Error(`Shutters and blinds: usage ${String(usage)} needs the tables of its family (Annexe III Figures 34 to 47) first (REQ-024).`);
+  }
+}
+
+/** The ratio of a night cell in this season. */
+export const atNight = (cell: Night, season: 'winter' | 'mid' | 'summer'): number => typeof cell === 'number' ? cell : cell[season];
+
+/** Ecl2 of the second protection, against glare, for the row that applies. */
+export function secondBlindLimit(usage: UsageType, bay: { readonly pmType?: string, readonly gpmControl?: string, readonly pmDetecPres?: boolean, readonly pmMotorized?: boolean },
+  season: SaisonKey): number | undefined {
+  if (bay.pmType !== 'volet' && bay.pmType !== 'store_enroulable') return undefined;
+  const { manual, derogation } = blindFamilyOf(usage)[bay.pmType];
+  const rows = bay.gpmControl === 'auto' ? bay.pmDetecPres === true ? derogation.avecDetecteur : derogation.sansDetecteur
+    : bay.pmMotorized ? manual.motorized.occ : manual.nonMotorized.occ;
+  return rows.Ecl2?.[season];
+}

@@ -19,6 +19,7 @@ import { residentialEdition, uses2026Envelope } from './method/core/regulatory/r
 import { Ledger, Notes, verdict, type RseeCoverage, type RseeNote, type RseeUnrecognised, type RseeVerdict } from './rsee-account.js'
 import { ceilingsOf, worksOf, type RseeCeilings } from './rsee-ceilings.js'
 import { crossedInWinter, withZonesJoined } from './rsee-joined-zones.js'
+import { importOfficeZone } from './rsee-office.js'
 import { Sunspace } from './rsee-sunspace.js'
 import { child as outputChild, childrenOf as outputChildren, parseXml, sliceElement, textOf as outputText, type XmlNode } from './rsee-xml.js'
 
@@ -42,7 +43,7 @@ export class RseeImportError extends Error {
 export interface RseeBuilding {
   /** Zero-based position in the file, the value to pass as `building`. */
   readonly position: number
-  /** Annexe III Tableau 4 usage code of each zone: 1 is a single-family house and 2 collective housing. */
+  /** Annexe III Tableau 4 usage code of each zone: 1 is a single-family house, 2 collective housing and 3 offices. */
   readonly usages: readonly number[]
   readonly zones: number
   readonly groups: number
@@ -50,6 +51,8 @@ export interface RseeBuilding {
   readonly dwellings: number
   /** Sum of the groups' habitable areas in m². */
   readonly shabM2: number
+  /** The same of their useful areas, for offices. */
+  readonly usefulM2?: number
   readonly importable: boolean
   readonly refusal?: { readonly code: RseeRefusal, readonly message: string }
 }
@@ -102,7 +105,7 @@ export interface RseeFileResults {
 export interface RseeImportReport {
   readonly engineVersion: string
   readonly building: { readonly position: number, readonly of: number, /** Homes calculated together. */ readonly dwellings: number
-    /** Annexe III Tableau 4: 1 is a single-family house and 2 collective housing. */ readonly usage: 1 | 2 }
+    /** Annexe III Tableau 4: 1 is a single-family house, 2 collective housing and 3 offices. */ readonly usage: 1 | 2 | 3 }
   /** Read from the file and carried by the declaration as written. */
   readonly mapped: readonly RseeNote[]
   /** Carried with a stated simplification. */
@@ -121,7 +124,7 @@ export interface RseeImportReport {
   /** What a comparison with the file's own results can mean, derived from the lists above. */
   readonly verdict: RseeVerdict
   readonly fileResults?: RseeFileResults
-  /** The maxima of the building by our own calculation, with the facts they follow from. Absent from the report of one zone or group. */
+  /** The maxima of the building by our own calculation, with the facts they follow from. Absent from the report of one zone or group, and for offices. */
   readonly ceilings?: RseeCeilings
 }
 
@@ -178,11 +181,11 @@ const altitudes = [100, 500, 900] as const
 /** The same first temperature of the mass as every example of this library: AMB-034. */
 const initialDefault = { massC: 18, humidityKgPerKg: 0.006 }
 
-function refuse(code: RseeRefusal, message: string): never {
+export function refuse(code: RseeRefusal, message: string): never {
   throw new RseeImportError(code, message)
 }
 
-function numberOf(ledger: Ledger, node: XmlNode, name: string, where: string): number {
+export function numberOf(ledger: Ledger, node: XmlNode, name: string, where: string): number {
   const raw = ledger.text(node, name)
   const value = raw === undefined || raw === '' ? NaN : Number(raw.replace(',', '.'))
   if (!Number.isFinite(value)) refuse('INVALID_FILE', where + '/' + name + ' is ' + (raw === undefined ? 'missing' : 'not a number') + '.')
@@ -200,7 +203,7 @@ export function optionalOf(ledger: Ledger, node: XmlNode, name: string): number 
  * The row of Annexe III Tableau 23 (p. 145) for the wind on a zone, by the height of its middle above the ground (AMB-196).
  * Tableau 24, for a zone which air cannot cross, has no height: the lowest row then stands in the declaration and is not used.
  */
-function windBandOf(base: number, height: number, crossed: boolean): 'BELOW_15_M' | 'FROM_15_TO_50_M' {
+export function windBandOf(base: number, height: number, crossed: boolean): 'BELOW_15_M' | 'FROM_15_TO_50_M' {
   const middle = base + 0.5 * height
   if (!crossed || middle <= 15) return 'BELOW_15_M'
   if (middle > 50) refuse('UNSUPPORTED_ELEMENT', 'The middle of the zone is more than 50 m above the ground, and air can cross it. Annexe III Tableau 23 gives no wind pressure for the normal screening there.')
@@ -230,7 +233,7 @@ function openShareOf(ledger: Ledger, approximated: Notes, item: XmlNode): number
  * An enumerated field: its value when it is one of `allowed`. Any other value is reported as
  * unrecognised and not interpreted. With `where`, a missing field refuses the file.
  */
-function choiceOf(ledger: Ledger, node: XmlNode, name: string, allowed: readonly number[], where?: string): number | undefined {
+export function choiceOf(ledger: Ledger, node: XmlNode, name: string, allowed: readonly number[], where?: string): number | undefined {
   const raw = ledger.text(node, name)
   if (raw === undefined || raw === '') {
     if (where !== undefined) refuse('INVALID_FILE', where + '/' + name + ' is missing.')
@@ -313,23 +316,27 @@ function department(ledger: Ledger, simulation: XmlNode): string {
 export const zonesOf = (ledger: Ledger, building: XmlNode) => ledger.children(ledger.child(building, 'Zone_Collection'), 'Zone')
 export const groupsOf = (ledger: Ledger, zone: XmlNode) => ledger.children(ledger.child(zone, 'Groupe_Collection'), 'Groupe')
 
+/** Why a building cannot be imported, by its uses and by how it is divided. `groups` and `homes` are counted for each zone. */
+function refusalOf(label: string, usages: readonly number[], groups: readonly number[], homes: readonly number[]): RseeBuilding['refusal'] {
+  const zones = usages.length, offices = usages.every(usage => usage === 3)
+  if (!offices && usages.some(usage => usage !== 1 && usage !== 2)) return { code: 'NOT_A_HOUSE', message: label + ' has usage ' + usages.join(', ') +
+    '. Only housing and offices are imported: single-family houses (usage 1), flats (usage 2) and a building of offices alone (usage 3).' }
+  if (zones !== 1 && !(zones === 2 && usages.every(usage => usage === 2))) return { code: 'SEVERAL_ZONES', message: label + ' has ' + zones + ' zones. One zone is imported, or two zones of flats.' }
+  if (groups.includes(0)) return { code: 'INVALID_FILE', message: label + ' has a zone without a thermal group.' }
+  if (offices) return groups[0] === 1 ? undefined : { code: 'UNSUPPORTED_ELEMENT', message: label + ' has offices in ' + groups[0] + ' groups. One group of offices is imported.' }
+  if (homes.some(count => !Number.isInteger(count) || count < 1)) return { code: 'INVALID_FILE', message: label + ' does not say how many dwellings it has (Zone/NB_logement), which its occupancy depends on.' }
+  return undefined
+}
+
 function describe(ledger: Ledger, building: XmlNode, position: number): RseeBuilding {
   const zones = zonesOf(ledger, building)
   const groups = zones.flatMap(zone => groupsOf(ledger, zone))
   const usages = zones.map(zone => optionalOf(ledger, zone, 'Usage') ?? NaN)
   const homes = zones.map(zone => optionalOf(ledger, zone, 'NB_logement') ?? 0), dwellings = homes.reduce((sum, count) => sum + count, 0)
   const shabM2 = groups.reduce((sum, group) => sum + (optionalOf(ledger, group, 'SHAB') ?? 0), 0)
-  const label = 'Building ' + (position + 1)
-  const refusal: RseeBuilding['refusal'] =
-    usages.some(usage => usage !== 1 && usage !== 2) ? { code: 'NOT_A_HOUSE', message: label + ' has usage ' + usages.join(', ') +
-      '. Only housing is imported: single-family houses (usage 1) and flats (usage 2).' }
-      : zones.length !== 1 && !(zones.length === 2 && usages.every(usage => usage === 2)) ? { code: 'SEVERAL_ZONES', message: label + ' has ' + zones.length +
-        ' zones. One zone is imported, or two zones of flats.' }
-        : zones.some(zone => groupsOf(ledger, zone).length === 0) ? { code: 'INVALID_FILE', message: label + ' has a zone without a thermal group.' }
-          : homes.some(count => !Number.isInteger(count) || count < 1) ? { code: 'INVALID_FILE', message: label +
-            ' does not say how many dwellings it has (Zone/NB_logement), which its occupancy depends on.' }
-            : undefined
-  return { position, usages, zones: zones.length, groups: groups.length, dwellings, shabM2,
+  const usefulM2 = usages.includes(3) ? groups.reduce((sum, group) => sum + (optionalOf(ledger, group, 'SU') ?? 0), 0) : undefined
+  const refusal = refusalOf('Building ' + (position + 1), usages, zones.map(zone => groupsOf(ledger, zone).length), homes)
+  return { position, usages, zones: zones.length, groups: groups.length, dwellings, shabM2, ...(usefulM2 === undefined ? {} : { usefulM2 }),
     importable: refusal === undefined, ...(refusal ? { refusal } : {}) }
 }
 
@@ -475,7 +482,7 @@ const compass: Record<number, string> = { 0: 'S', 45: 'SW', 90: 'W', 135: 'NW', 
 const orientation = (alpha: number) => (compass[alphaOf(alpha)] ?? alphaOf(alpha)) as Envelope['walls'][number]['orientation']
 
 /**
- * Import one single-family house of an RSEE (or of a bare RE2020 engine input) as an
+ * Import one single-family house or one building of offices of an RSEE (or of a bare RE2020 engine input) as an
  * envelope-only study. Homes described together are imported as a whole, with each thermal group of their zone. Installed equipment is not imported. Throws RseeImportError when the
  * file or the chosen building is outside what can be carried faithfully.
  */
@@ -494,6 +501,13 @@ export function importRsee(xml: string, options: RseeImportOptions = {}): RseeIm
   return importBuilding(source, ledger, summary, options)
 }
 
+/** @internal For what reads the equipment of homes or their summer: that of offices is not read yet. */
+export function importHousing(xml: string, options: RseeImportOptions = {}): RseeImport {
+  const read = importRsee(xml, options)
+  if (read.report.building.usage === 3) refuse('NOT_A_HOUSE', 'This building has offices. Only their Bbio is calculated, from importRsee. Their equipment is not read, so there is no DH and no Cep.')
+  return read
+}
+
 /** @internal AMB-232. Whether a permit falls under the Th-Bat rules of 29 April 2026. */
 export function isLaterPermit(date: string | undefined): boolean {
   const edition = residentialEdition(date)
@@ -509,8 +523,30 @@ function checkSupplied({ eclimAutoLux, tophLimHighC, tophLimLowC, vventlimAutoMs
   if (temperaturesAssumed !== undefined && temperaturesAssumed !== true) throw new RangeError('automaticProtection.temperaturesAssumed is true or left out.')
 }
 
+/** Where the building stands. The file gives a department and an altitude class, nothing else. */
+function siteOf({ simulation }: Source, ledger: Ledger, offices: boolean, options: RseeImportOptions, { mapped, approximated, defaults }: Record<'mapped' | 'approximated' | 'defaults', Notes>) {
+  const departmentCode = department(ledger, simulation)
+  const climateZone = climateZoneFor(departmentCode)
+  const altitudeClass = numberOf(ledger, simulation, 'Altitude', 'Simu')
+  const altitude = altitudes[altitudeClass], permit = ledger.text(simulation, 'Date_depot_PC')
+  if (altitude === undefined) refuse('UNSUPPORTED_ELEMENT', 'Simu/Altitude ' + altitudeClass + ' is not one of the classes 0, 1 or 2.')
+  mapped.add('SITE', 'Department ' + departmentCode + ', hence climate zone ' + climateZone + '.')
+  approximated.add('ALTITUDE_CLASS', 'The file gives an altitude class only (' + ['up to 400 m', 'above 400 m up to 800 m', 'above 800 m'][altitudeClass] +
+    '). The declaration uses ' + altitude + ' m, the height the method corrects that class to.')
+  if (offices && Number(permit?.match(/\d{4}/)?.[0]) > 2025) {
+    refuse('UNSUPPORTED_ELEMENT', 'The permit of these offices is from 2026 or later. The light of meeting rooms is known here from the editions before 2026 only (Annexe III Tableau 78, AMB-363).')
+  }
+  if (isLaterPermit(permit)) approximated.add('LATER_PERMIT', laterPermit)
+  const station = stations[climateZone]!
+  if (!options.site) {
+    defaults.add('COORDINATES', 'No coordinates in the file. Used ' + station[1] + '°, ' + station[2] + '° (' + station[0] + ', the station of zone ' +
+      climateZone + ') and UTC+1. They place the sun of a teaching climate only.')
+  }
+  return { departmentCode, climateZone, altitude, site: options.site ?? { latitude: station[1], longitude: station[2] }, timeZone: options.site?.timeZone ?? 1 }
+}
+
 function importBuilding(source: Source, ledger: Ledger, summary: RseeBuilding, options: RseeImportOptions = {}): RseeImport {
-  const { position, dwellings } = summary, count = source.buildings.length, flats = summary.usages[0] === 2
+  const { position, dwellings } = summary, count = source.buildings.length, flats = summary.usages[0] === 2, offices = summary.usages[0] === 3
   const mapped = new Notes(), approximated = new Notes(), dropped = new Notes(), defaults = new Notes()
   const supplied = options.automaticProtection
   if (supplied !== undefined) checkSupplied(supplied)
@@ -521,23 +557,7 @@ function importBuilding(source: Source, ledger: Ledger, summary: RseeBuilding, o
   const textOf = (item: XmlNode, name: string) => ledger.text(item, name)
   const id = options.id ?? 'rsee-building-' + (position + 1)
 
-  // Site. The file gives a department and an altitude class, nothing else.
-  const departmentCode = department(ledger, source.simulation)
-  const climateZone = climateZoneFor(departmentCode)
-  const altitudeClass = number(source.simulation, 'Altitude', 'Simu')
-  const altitude = altitudes[altitudeClass]
-  if (altitude === undefined) refuse('UNSUPPORTED_ELEMENT', 'Simu/Altitude ' + altitudeClass + ' is not one of the classes 0, 1 or 2.')
-  mapped.add('SITE', 'Department ' + departmentCode + ', hence climate zone ' + climateZone + '.')
-  approximated.add('ALTITUDE_CLASS', 'The file gives an altitude class only (' + ['up to 400 m', 'above 400 m up to 800 m', 'above 800 m'][altitudeClass] +
-    '). The declaration uses ' + altitude + ' m, the height the method corrects that class to.')
-  if (isLaterPermit(textOf(source.simulation, 'Date_depot_PC'))) approximated.add('LATER_PERMIT', laterPermit)
-  const station = stations[climateZone]!
-  const site = options.site ?? { latitude: station[1], longitude: station[2] }
-  const timeZone = options.site?.timeZone ?? 1
-  if (!options.site) {
-    defaults.add('COORDINATES', 'No coordinates in the file. Used ' + station[1] + '°, ' + station[2] + '° (' + station[0] + ', the station of zone ' +
-      climateZone + ') and UTC+1. They place the sun of a teaching climate only.')
-  }
+  const { departmentCode, climateZone, altitude, site, timeZone } = siteOf(source, ledger, offices, options, { mapped, approximated, defaults })
 
   // Unheated spaces: a static reduction factor b on the surfaces which face them.
   const buffers = new Map<number, number>()
@@ -568,7 +588,7 @@ function importBuilding(source: Source, ledger: Ledger, summary: RseeBuilding, o
     windExposure: 'average' } as unknown as Envelope
   const origin = 'RSEE thermal input, engine version ' + source.version + ', building ' + (position + 1) + ' of ' + count
   if (source.joined.has(node)) noteJoined(mapped)
-  const zones = importZones(zonesOf(ledger, node), { ledger, mapped, approximated, dropped, supplied, bufferOf, envelope, flats, origin, id })
+  const zones = importZones(zonesOf(ledger, node), { ledger, mapped, approximated, dropped, supplied, bufferOf, envelope, flats, offices, origin, id })
   const sunlit = sunlitPart(sunspaces.values(), ledger)
 
   dropped.add('BBIO_CEILING', 'The Bbio ceiling is not recomputed. The file\'s own Bbio_max is shown when present.')
@@ -576,7 +596,7 @@ function importBuilding(source: Source, ledger: Ledger, summary: RseeBuilding, o
 
   const initial = options.initial ?? initialDefault
   if (!options.initial) {
-    defaults.add('INITIAL_STATE', 'No starting state in the file. The thermal mass starts at ' + initial.massC + ' °C and the indoor air holds ' +
+    defaults.add('INITIAL_STATE', 'No starting state in the file. The thermal mass ' + (offices ? 'and the air start' : 'starts') + ' at ' + initial.massC + ' °C and the indoor air holds ' +
       initial.humidityKgPerKg * 1000 + ' g of water per kg, at the end of hour zero.')
   }
 
@@ -585,8 +605,8 @@ function importBuilding(source: Source, ledger: Ledger, summary: RseeBuilding, o
     id: id + '-part', name: id,
     location: { climateZone, altitude, latitude: site.latitude, longitude: site.longitude, timeZone, department: departmentCode },
     noiseZone: { kind: 'per-bay' },
-    regulatoryReferenceSurface: { value: zones.reduce((sum, { shab }) => sum + shab, 0), basis: 'SHAB', scope: { kind: 'whole-building' },
-      provenance: { source: origin, sourceField: 'Groupe/SHAB' } },
+    regulatoryReferenceSurface: { value: zones.reduce((sum, { shab }) => sum + shab, 0), basis: offices ? 'SU' : 'SHAB', scope: { kind: 'whole-building' },
+      provenance: { source: origin, sourceField: offices ? 'Groupe/SU' : 'Groupe/SHAB' } },
     zones: zones.map(({ zone }) => zone), envelope, ...sunlit
   } as unknown as Building
 
@@ -606,16 +626,16 @@ function importBuilding(source: Source, ledger: Ledger, summary: RseeBuilding, o
       ...starts.paths.map(inputPath => ({ inputPath, basis: 'CALLER_ASSUMPTION',
         source: options.initial ? 'Starting state supplied to the importer' : 'Importer default', description: 'Initial Th-B condition at the end of hour zero.' }))
     ],
-    bbio: { initialization: { mode: 'fixed', fixed: { air: 'setpoint', mass: initial.massC } }, ...starts.declared }
+    bbio: { initialization: { mode: 'fixed', fixed: { air: offices ? initial.massC : 'setpoint', mass: initial.massC } }, ...starts.declared }
   } as unknown as BioclimaticDeclaration
 
   const fileResults = resultsOf(source.results, textOf(node, 'Index'), position, source.joined.has(node))
-  const ceilings = ceilingsOf({ building: source.written[position]!, position, works: source.works, date: textOf(source.simulation, 'Date_depot_PC'), climateZone, altitude, flats }, count)
+  const ceilings = offices ? undefined : ceilingsOf({ building: source.written[position]!, position, works: source.works, date: textOf(source.simulation, 'Date_depot_PC'), climateZone, altitude, flats }, count)
   // Everything of this building's thermal input which the import above did not ask for.
-  const { unrecognised, coverage } = ledger.audit(source.input, new Set(source.buildings.filter(item => item !== node)), { approximated, dropped }, flats)
+  const { unrecognised, coverage } = ledger.audit(source.input, new Set(source.buildings.filter(item => item !== node)), { approximated, dropped }, summary.usages[0]!)
   const lists = { mapped: mapped.list(), approximated: approximated.list(), dropped: dropped.list(), defaults: defaults.list(), unrecognised }
-  return { declaration, report: { engineVersion: source.version, building: { position, of: count, dwellings, usage: flats ? 2 : 1 }, ...lists, coverage,
-    verdict: verdict(lists, { climateZone, altitudeM: altitude }), ...(fileResults ? { fileResults } : {}), ceilings } }
+  return { declaration, report: { engineVersion: source.version, building: { position, of: count, dwellings, usage: offices ? 3 : flats ? 2 : 1 }, ...lists, coverage,
+    verdict: verdict(lists, { climateZone, altitudeM: altitude }), ...(fileResults ? { fileResults } : {}), ...(ceilings ? { ceilings } : {}) } }
 }
 
 /** The unheated space that a surface faces, with its fixed factor b. A sunlit one has the factors of each hour instead, so what faces it keeps its whole loss, a b of 1 (Annexe III Eq. 106). */
@@ -641,7 +661,8 @@ function sunlitPart(spaces: Iterable<{ readonly item: XmlNode, readonly space: S
   return solarizedBuffers.length ? { solarizedBuffers } : {}
 }
 
-interface ZoneContext {
+/** @internal What the readers of a zone share. */
+export interface ZoneContext {
   readonly ledger: Ledger, readonly mapped: Notes, readonly approximated: Notes, readonly dropped: Notes
   readonly supplied: RseeAutomaticProtection | undefined
   /** The unheated space that a surface faces. */
@@ -649,12 +670,14 @@ interface ZoneContext {
   /** Receives the surfaces of every zone. */
   readonly envelope: Envelope
   readonly flats: boolean
+  readonly offices: boolean
   readonly origin: string
   /** The identifiers of the zone start with it. */
   readonly id: string
 }
 
-type ImportedZone = ReturnType<typeof importZone>
+/** @internal */
+export type ImportedZone = Omit<ReturnType<typeof importZone>, 'zone'> & { readonly zone: { readonly id: string, readonly name: string, readonly groups: readonly object[] } & Record<string, unknown> }
 /** The starting humidity of every group. Groups that share the air of a zone have theirs with the declaration of that air: one for a single zone, else a list. */
 function startsOf(zones: readonly ImportedZone[], humidity: number) {
   const of = (own: readonly ImportedZone[]) => own.flatMap(({ groupIds }) => groupIds).map(groupId => ({ groupId, endHour: 0, humidity }))
@@ -679,7 +702,7 @@ function importZones(nodes: readonly XmlNode[], context: ZoneContext) {
   }
   const zones = nodes.map((node, i) => {
     const own = { ...context, id: i === 0 ? id : id + '-' + (i + 1) }, groups = groupsOf(ledger, node)
-    const zone = importZone(node, groups, own, several ? 'Zone ' + (i + 1) : '')
+    const zone: ImportedZone = own.offices ? importOfficeZone(node, groups[0]!, own) : importZone(node, groups, own, several ? 'Zone ' + (i + 1) : '')
     groups.forEach((group, g) => {
       const windowsToUnheatedSpaces = importSurfaces(group, zone.groupIds[g]!, groups.length > 1 ? { ...own, id: zone.groupIds[g]! } : own)
       if (windowsToUnheatedSpaces.length) Object.assign(zone.zone.groups[g]!, { windowsToUnheatedSpaces })
@@ -693,7 +716,7 @@ function importZones(nodes: readonly XmlNode[], context: ZoneContext) {
 }
 
 /** The airtightness that the file has for a group. The zone has one: see `airtightnessOfZone`. */
-function airtightnessOf(group: XmlNode, { ledger, mapped }: ZoneContext, label: string): number {
+export function airtightnessOf(group: XmlNode, { ledger, mapped }: ZoneContext, label: string): number {
   const permeability = ledger.child(group, 'Permeabilite') ?? group
   const entered = numberOf(ledger, permeability, 'Q4PaSurf', 'Permeabilite')
   // Annexe III §5.6.3.3.3: a permeability measured by sampling is multiplied by 1.2. The flag reads
@@ -708,12 +731,13 @@ function airtightnessOf(group: XmlNode, { ledger, mapped }: ZoneContext, label: 
  * The height of the open windows of a group (AMB-238). It is 1.5 m, except above 4 m in a house or in tall rooms (Annexe III §5.13.3.2.3, p. 266).
  * A file has no field for tall rooms: `Def_Httf` 0 says that the height was entered as an exception.
  */
-function openingHeightOf(group: XmlNode, { ledger, flats }: ZoneContext): { height: OpeningStackHeightInput, said: string } {
+export function openingHeightOf(group: XmlNode, { ledger, flats, offices }: ZoneContext): { height: OpeningStackHeightInput, said: string } {
   const written = numberOf(ledger, group, 'Httf', 'Groupe'), exception = choiceOf(ledger, group, 'Def_Httf', [0, 1]) === 0
   if (!(written >= 0 && written <= 15)) refuse('UNSUPPORTED_ELEMENT', 'Groupe/Httf is ' + written + ' m. The height of the open windows goes from 0 to 15 m (Annexe III §5.13.3.2.3, p. 257).')
-  if (written > 4 && (!flats || exception)) return { height: { kind: 'OFFICIAL_INPUT_FILE', enteredHttf: meters(written) }, said: written + ' m' }
+  const notAHouse = flats || offices
+  if (written > 4 && (!notAHouse || exception)) return { height: { kind: 'OFFICIAL_INPUT_FILE', enteredHttf: meters(written) }, said: written + ' m' }
   // The published calculation does not use the height of the file. The one closest to official results does, in a house.
-  return { height: { kind: 'GENERAL', ...(flats || written === 1.5 ? {} : { heightInFile: meters(written) }) }, said: '1.5 m' + (written === 1.5 ? '' : ' (the file has ' + written + ' m, which counts only above 4 m in a house or in tall rooms, Annexe III p. 266)') }
+  return { height: { kind: 'GENERAL', ...(notAHouse || written === 1.5 ? {} : { heightInFile: meters(written) }) }, said: '1.5 m' + (written === 1.5 ? '' : ' (the file has ' + written + ' m, which counts only above 4 m in a house or in tall rooms, Annexe III p. 266)') }
 }
 
 /**
@@ -732,6 +756,15 @@ function airtightnessOfZone({ q4s, groupIds }: { readonly q4s: readonly number[]
   return mean
 }
 
+/** The daily inertia of a group: a class, or the values entered with class 0. */
+export function inertiaOf(ledger: Ledger, group: XmlNode) {
+  const inertia = ledger.child(group, 'Inertie'), inertiaClass = numberOf(ledger, inertia ?? group, 'Type_Inertie_Quotidienne', 'Inertie')
+  if (!Number.isInteger(inertiaClass) || inertiaClass < 0 || inertiaClass > 5) {
+    refuse('UNSUPPORTED_ELEMENT', 'Inertie/Type_Inertie_Quotidienne ' + inertiaClass + ' is outside 0…5.')
+  }
+  return { inertiaClass, ...(inertiaClass === 0 ? { customInertia: { Amq_surf: numberOf(ledger, inertia!, 'Amq_surf', 'Inertie'), Cmq_surf: numberOf(ledger, inertia!, 'Cmq_surf', 'Inertie') } } : {}) }
+}
+
 /** One thermal group of a zone, without its surfaces. `label` starts what the report says of it. */
 function importGroup(group: XmlNode, groupId: string, zoneId: string, context: ZoneContext, { label, several, zoneHeight, homes }: { label: string, several: boolean, zoneHeight: number, homes: boolean }) {
   const { ledger, mapped, flats, origin, id } = context, G = 'Groupe'
@@ -739,10 +772,7 @@ function importGroup(group: XmlNode, groupId: string, zoneId: string, context: Z
   const shab = number(group, 'SHAB', G)
   if (!(shab > 0)) refuse('UNSUPPORTED_ELEMENT', 'Groupe/SHAB must be positive.')
   const volume = number(group, 'V', G)
-  const inertia = ledger.child(group, 'Inertie'), inertiaClass = number(inertia ?? group, 'Type_Inertie_Quotidienne', 'Inertie')
-  if (!Number.isInteger(inertiaClass) || inertiaClass < 0 || inertiaClass > 5) {
-    refuse('UNSUPPORTED_ELEMENT', 'Inertie/Type_Inertie_Quotidienne ' + inertiaClass + ' is outside 0…5.')
-  }
+  const { inertiaClass, ...entered } = inertiaOf(ledger, group)
   const q4 = airtightnessOf(group, context, label)
   const hygieneFlow = number(group, 'Qv_occ_BBIO', G)
   const opening = openingHeightOf(group, context)
@@ -760,7 +790,7 @@ function importGroup(group: XmlNode, groupId: string, zoneId: string, context: Z
       id: groupId, name: homes ? 'Heated dwellings' : 'Heated dwelling', zoneId, area: shab, ...reference, volume, inertiaClass,
       // The conventional dwelling setpoints of Th-B, as the compact declarations author them.
       heatingSetpoint: 19, coolingSetpoint: 26, ...(airing === undefined ? {} : { surventilationTraversant: airing }),
-      ...(inertiaClass === 0 ? { customInertia: { Amq_surf: number(inertia!, 'Amq_surf', 'Inertie'), Cmq_surf: number(inertia!, 'Cmq_surf', 'Inertie') } } : {}),
+      ...entered,
       openingStackHeight: opening.height,
       // The Hall has its conventional ventilation in the declaration of the shared air.
       ...(isHall ? {} : { residentialBbioVentilationSystems: [{ systemId: (several ? groupId : id) + '-conventional', groupId, hygieneFlow }] })

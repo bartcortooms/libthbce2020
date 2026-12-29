@@ -3,7 +3,7 @@
  *
  * Two usage families are transcribed: the habitation family (maison
  * individuelle et accolée, logement collectif — one shared scenario, ch. 15
- * « ZONE - idem que pour les maisons individuelles ») and Bureaux (usage 16,
+ * « ZONE - idem que pour les maisons individuelles ») and Bureaux (usage 3,
  * REQ-039). Primary and secondary education (Table 4 usages 4 and 5) require
  * separate ch. 15 schedules and are unsupported.
  *
@@ -29,7 +29,7 @@ import {
   getBureauxVentilationIndicator,
   getBureauxZoneOccupancy,
 } from './bureaux-scenario.js';
-import { getResidentialZoneOccupancy, RESIDENTIAL_ZONE_OCCUPANCY_MATRIX } from './schedule-matrices.js';
+import { getResidentialZoneOccupancy, isVacationDay, RESIDENTIAL_ZONE_OCCUPANCY_MATRIX } from './schedule-matrices.js';
 
 /** Usages whose ch. 15 conventional scenario is transcribed for Th-B. */
 export type ConventionalScenarioUsage =
@@ -59,7 +59,7 @@ export function requireConventionalScenarioUsage(
       throw new Error(
         `${context}: no Th-B conventional scenario is transcribed for usage ${String(usage)}. ` +
           'Annexe III ch. 15 tabulates one scenario family per Tableau 4 usage; only the ' +
-          'habitation family (1, 2) and Bureaux (16) are implemented. Transcribe the usage’s ' +
+          'habitation family (1, 2) and Bureaux (3) are implemented. Transcribe the usage’s ' +
           'ch. 15 tables (REQ-039 pattern) before simulating it — do not borrow another family.'
       );
   }
@@ -78,6 +78,17 @@ export function isZoneOccupiedForUsage(
   return usage === UsageType.OFFICE
     ? getBureauxZoneOccupancy(dayOfYear, hourOfDay)
     : getResidentialZoneOccupancy(dayOfYear, hourOfDay);
+}
+
+/**
+ * i_occ_gpm for shutters and blinds (Annexe III §4.1.3.6.12, Eqs. 50 to 53, p. 62): 1 somebody is there, 0 out during the day, −1 away
+ * for the night or on holiday. Eq. 52 gives 0 to an absence from hour 7 or later until hour 22 or earlier of one day, with people before
+ * and after it. A home has one on weekdays. An office has none: it is empty from the evening to the morning and at weekends (AMB-360).
+ */
+export function occupancyForShutters(usage: UsageType, dayOfYear: number, hourOfDay: number): -1 | 0 | 1 {
+  const known = requireConventionalScenarioUsage(usage, 'Shutters and blinds');
+  if (isZoneOccupiedForUsage(known, dayOfYear, hourOfDay)) return 1;
+  return known === UsageType.OFFICE || isVacationDay(dayOfYear) ? -1 : 0;
 }
 
 /**

@@ -101,6 +101,16 @@ export const AUTO_RES_VENITIEN: AutoMatrix = {
   },
 };
 
+/** The two families of §5.9.3.3.2 differ in one place alone: in a summer night the automatic control opens everything outside homes. */
+const openInSummerNights = ({ occ, inocc }: AutoMatrix): AutoMatrix => {
+  const night = { high: 0, low: 0 };
+  return { occ: { ...occ, summer: { ...occ.summer, night } }, inocc: { ...inocc, summer: { ...inocc.summer, night } } };
+};
+/** @source ✅ Annexe III §5.9.3.3.2, Figure 45 (p. 205): shutters and roller blinds of every use but homes, hotels and other lodging. */
+export const AUTO_TERTIAIRE_VOLET_STORE: AutoMatrix = openInSummerNights(AUTO_RES_VOLET_STORE);
+/** @source ✅ Annexe III §5.9.3.3.2, Figure 47 (p. 206): their Venetian blinds. */
+export const AUTO_TERTIAIRE_VENITIEN: AutoMatrix = openInSummerNights(AUTO_RES_VENITIEN);
+
 // Basic validation to ensure matrices remain within [0,1]
 function validateAutoMatrix(name: string, m: AutoMatrix): void {
   const seasons: Season[] = ['winter','mid','summer'];
@@ -126,3 +136,5 @@ function validateAutoMatrix(name: string, m: AutoMatrix): void {
 
 validateAutoMatrix('AUTO_RES_VOLET_STORE', AUTO_RES_VOLET_STORE);
 validateAutoMatrix('AUTO_RES_VENITIEN', AUTO_RES_VENITIEN);
+validateAutoMatrix('AUTO_TERTIAIRE_VOLET_STORE', AUTO_TERTIAIRE_VOLET_STORE);
+validateAutoMatrix('AUTO_TERTIAIRE_VENITIEN', AUTO_TERTIAIRE_VENITIEN);

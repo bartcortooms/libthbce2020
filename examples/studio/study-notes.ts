@@ -320,6 +320,18 @@ const lines: Record<string, ((study: OpenedStudy) => Line) | undefined> = {
     L('Parois végétalisées', 'Planted roofs and walls'),
     L('même effet du soleil toute l’année', 'the same effect of the sun all year')
   ],
+  OFFICE_AIRFLOW_DIFFERS: () => [
+    L('Ventilation des bureaux', 'Ventilation of the offices'),
+    L('débits de la méthode, pas ceux du fichier', 'flows of the method, not of the file')
+  ],
+  LIGHT_SHARES: () => [
+    L('Parts de surface des locaux éclairés', 'Parts of the floor in the lighting records'),
+    L('prises telles quelles, sans atteindre exactement 100 %', 'taken as written, not exactly 100 % together')
+  ],
+  MEETING_ROOM_LIGHT: () => [
+    L('Lumière des salles de réunion', 'Light in the meeting rooms'),
+    L('500 lux, comme avant l’édition de 2026', '500 lux, as before the edition of 2026')
+  ],
   PASSING_ROOM_BAY: () => [
     L('Fenêtres d’escalier ou de passage', 'Windows of stairs or passages'),
     L('comptées comme les autres', 'counted like the others')

@@ -74,9 +74,19 @@ const summerTank = index => `<Generation><Index>${index + 1}</Index><Id_Bat>${in
   '<Source_Ballon_Base_Collection><Source_Ballon_Base_Thermodynamique_Elec><Index>1</Index></Source_Ballon_Base_Thermodynamique_Elec></Source_Ballon_Base_Collection>' +
   '</Production_Stockage></Production_Stockage_ECS_Collection></Generation>'
 
+// The rooms of an office: a record says which kind of room it is, its part of the floor and the part of that with daylight. The lamps are those of a project.
+const room = (index, kind, share, daylit) => `<Eclairage>${leaves({ Index: index, Name: 'MARKER-room', Locaux_Bureau: kind, Locaux_Commerce: 0, Eiproj: 500, Rat_local: share,
+  Ratio_ecl_nat: daylit, Fr_Grad_Ecl: 1, Pecl_tot: 9, Pecl_aux: 0, Gest_Ecl: 1, Grad_Ecl: 1 })}</Eclairage>`
+const officeRooms = `<Eclairage_Collection>${room(1, 0, 0.5, 0.8) + room(2, 1, 0.125, 1) + room(3, 2, 0.25, 0.25) + room(4, 3, 0.125, 0)}</Eclairage_Collection>`
+/** What another use has in the place of the values of homes. Offices have a useful area, no homes, and the air of Annexe III Tableau 56-1. */
+const ofUse = { 3: { zone: { NB_logement: 0 }, rooms: officeRooms,
+  group: { SU: 100, SHAB: 0, Delta_trav_surv: 0, Def_Httf: 1, Httf: 2.1, Qv_occ_BBIO: 400, Qv_inocc_BBIO: 60 } } }
+const ofHomes = { zone: {}, rooms: '', group: {} }
+
 function building(index, { usage = 1, dwellings = 1, zones = 1, exact = false, energy = false, summer = energy } = {}) {
+  const own = ofUse[usage] ?? ofHomes
   const group = `<Groupe>${leaves({ Index: 1, Name: 'MARKER-group', SU: 0, SHAB: 100, V: 250, Def_Httf: 0, Httf: 1.5, Delta_trav_surv: 1,
-    Is_Hall: 0, Categorie_CE: 1, Is_Climatise: 0, Exp_BR_Groupe: 1, S_combles: 0, Qv_occ_BBIO: 120, Qv_inocc_BBIO: 0, ...(energy ? { Type_Pgrm_Ch: 2 } : {}) })}` +
+    Is_Hall: 0, Categorie_CE: 1, Is_Climatise: 0, Exp_BR_Groupe: 1, S_combles: 0, Qv_occ_BBIO: 120, Qv_inocc_BBIO: 0, ...own.group, ...(energy ? { Type_Pgrm_Ch: 2 } : {}) })}` +
     '<Paroi_opaque_Collection>' +
       opaque(1, 0, 90, 20, 1, 0.2, 0.004, 0, farMask(exact ? Array(36).fill(10) : { 17: 10, 18: 20, 19: 10 })) + opaque(2, 90, 90, 22, 1, 0.2, 0.004) +
       opaque(3, 180, 90, 25, 1, 0.2, 0.004) + opaque(4, 325, 90, 15, 1, 0.2, 0.004) + opaque(5, 270, 90, 10, 1, 0.3, 0, 7) +
@@ -90,9 +100,9 @@ function building(index, { usage = 1, dwellings = 1, zones = 1, exact = false, e
     '<Baie_Collection>' +
       bay(1, 0, 90, 6, 2, {}, nearMasks) + bay(2, 90, 90, 3, exact ? 3 : 1) + bay(3, 0, 45, 1, 0) + bay(4, 180, 90, 2, exact ? 0 : 8) +
       bay(5, 270, 90, 2, 0, { Id_Et: exact ? 0 : 7 }) + bay(6, 270, 90, 1, summer ? 3 : 5, { Prot_Ext: 0, Baie_ouvrable: 0, Exp_BR: 2 }) +
-    '</Baie_Collection>' + (summer ? summerParts : '') + '</Groupe>'
+    '</Baie_Collection>' + (summer ? summerParts : '') + own.rooms + '</Groupe>'
   const zone = `<Zone>${leaves({ Index: 1, Name: 'MARKER-zone', Usage: usage, Nocc: 4, NB_logement: dwellings, Hauteur: 0.3,
-    Hauteur_Zone: 2.6, Is_Traversant: 1 })}<Groupe_Collection>${group}</Groupe_Collection>` +
+    Hauteur_Zone: 2.6, Is_Traversant: 1, ...own.zone })}<Groupe_Collection>${group}</Groupe_Collection>` +
     `<Ventilation_Mecanique_Collection><Ventilation_Mecanique>${summer ? fan : '<Index>1</Index>'}</Ventilation_Mecanique></Ventilation_Mecanique_Collection></Zone>`
   return `<Batiment><Index>${index}</Index><Name>MARKER-building</Name><Description>MARKER 1 rue Inventée</Description>` +
     '<Espace_Tampon_Collection><Espace_Tampon_Non_Solarise><Index>7</Index><Name>MARKER-garage</Name><b_et_ns>0.8</b_et_ns></Espace_Tampon_Non_Solarise></Espace_Tampon_Collection>' +
@@ -122,7 +132,7 @@ const summer = (index, { groups = 1, ...values } = {}) => `<Sortie_Batiment_D><I
 
 /**
  * A study file. `buildings` lists the option records of the buildings to include. The default is one
- * importable house; `{ usage: 2 }` gives collective housing and `{ exact: true }` a house which the
+ * importable house; `{ usage: 2 }` gives collective housing, `{ usage: 3 }` offices and `{ exact: true }` a house which the
  * importer carries without any approximation that can change a result. `full` adds the results of Th-C and Th-D,
  * and an object in its place replaces values of theirs.
  */

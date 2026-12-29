@@ -3,7 +3,7 @@
  *
  * Pure computation of the closure ratio Rprot,b for the FIRST protection
  * mobile (PM1) under MANUAL management (type-GPM=2 non-motorized / 3 motorized)
- * for the "Habitation, hôtellerie et hébergement" usage family.
+ * with the tables of the family of the use (gpm-families.ts). The figures named below are those of homes.
  *
  * Arrêté du 4 août 2021, Annexe III.
  * - §5.9.3.2.3 Eq. (177): illuminance-proportional law
@@ -20,14 +20,8 @@
  *   at or above the wind limit. No wind limit applies to volets.
  */
 
-import {
-  VOLET_MANUAL_HAB,
-  STORE_ENROULABLE_MANUAL_HAB,
-  VOLET_DEROGATION_HAB,
-  STORE_ENROULABLE_DEROGATION_HAB,
-  SaisonKey,
-} from './gpm-tables.js';
-import { AUTO_RES_VENITIEN, AUTO_RES_VOLET_STORE } from './gpm-tables-auto.js';
+import type { SaisonKey } from './gpm-tables.js';
+import { atNight, blindFamilyOf, type UsageWithBlinds } from './gpm-families.js';
 import { TOPJ1_LIM_MANU_C, VVENTLIM_MANU_SE_MS, VVENTLIM_MANU_SV_MS,
   ECLIM_MANU_SV_LUX, figure34UsageParameters } from './gpm-constants.js';
 import { UsageType } from '../building/types.js';
@@ -51,6 +45,8 @@ export type IoccGpm = -1 | 0 | 1;
 
 export interface ManualVoletStoreInputs {
   pmType: 'volet' | 'store_enroulable';
+  /** Selects the family of tables (Figure 34). */
+  usage: UsageType;
   /** type-GPM: manual motorized (3) vs manual non-motorized (2) — §5.9.3.2.5 */
   motorized: boolean;
   /** PM2 present (anti-glare second protection) — selects the fixed-Rprot column */
@@ -84,7 +80,7 @@ export interface ManualVoletStoreInputs {
 interface ManualVenetianCommonInputs {
   pmType: 'store_venitien';
   /** Figure34 supplies Pocc; callers cannot override the regulatory share. */
-  usage: UsageType.SINGLE_FAMILY_HOUSE | UsageType.COLLECTIVE_HOUSING;
+  usage: UsageWithBlinds;
   /** Only PM1 is supported for this control. */
   hasSecondPM: false;
   /** Eq176: illuminance AFTER any buffer reduction, in lux. */
@@ -179,7 +175,7 @@ function clamp01(v: number): number {
 
 /**
  * REQ-024: AUTOMATIC-management law (type-GPM=1) for PM1 of type volet or
- * store enroulable, habitation family — §5.9.3.4.1.1 (volets) and
+ * store enroulable, with the figures of homes — §5.9.3.4.1.1 (volets) and
  * §5.9.3.4.2.1 (stores enroulables):
  *
  * - The partGPM share ("dérogation manuelle") follows the MANUAL law with
@@ -213,6 +209,8 @@ export type GpmDaySchedule = Readonly<Record<SaisonGpm, {
 
 export interface AutoGpmInputs {
   pmType: PmType;
+  /** Selects the family of tables (Figure 34). */
+  usage: UsageType;
   /** Detec_pres — selects the derogation avec/sans détecteur rows (Figure 35/38) */
   detecPres: boolean;
   /** PM2 present — selects the fixed-Rprot column of the derogation rows */
@@ -400,12 +398,13 @@ function isHotAdaptiveDay(adaptiveComfortPeriod: boolean | undefined, prevDayMax
 }
 
 /**
- * Compute the automatic-management Rprot,b for a bay of the habitation
- * family (type-GPM=1, volets and stores enroulables).
+ * Compute the automatic-management Rprot,b for a bay of any transcribed
+ * use (type-GPM=1, volets and stores enroulables).
  */
 export function computeAutoRprot(inputs: AutoGpmInputs): AutoGpmResult {
   const {
     pmType,
+    usage,
     detecPres,
     hasSecondPM,
     typeHorl,
@@ -465,9 +464,10 @@ export function computeAutoRprot(inputs: AutoGpmInputs): AutoGpmResult {
   if (pmType === 'store_venitien') throw new Error('GPM automatic law: a Venetian blind has a law of its own, computeAutoVenetianRprot.');
 
   const jour = computeJourAuto(typeHorl, etpLux, { daySchedule, legalHour, saisonGpm });
+  const family = blindFamilyOf(usage);
 
-  // ---- Automatic share: M_Rprot1_auto (Figure 44, habitation volet/store) ----
-  const cell = AUTO_RES_VOLET_STORE[ioccZone ? 'occ' : 'inocc'][saisonGpm];
+  // ---- Automatic share: M_Rprot1_auto (Figure 44 for homes, 45 for other uses) ----
+  const cell = family.automatic[ioccZone ? 'occ' : 'inocc'][saisonGpm];
   const lightColumn = etpLux >= eclimAutoLux ? 'etpAbove' : 'etpBelow';
   const column = jour ? cell.day[lightColumn] : cell.night;
   const situation = `${ioccZone ? 'occ' : 'inocc'}/${saisonGpm}/${jour ? lightColumn : 'night'}`;
@@ -509,8 +509,7 @@ export function computeAutoRprot(inputs: AutoGpmInputs): AutoGpmResult {
   // ---- Derogation share (occupation only): manual law, DEROGATION rows ----
   let rprotDerogationShare = 0;
   if (ioccZone) {
-    const derogTables =
-      pmType === 'volet' ? VOLET_DEROGATION_HAB : STORE_ENROULABLE_DEROGATION_HAB;
+    const derogTables = family[pmType].derogation;
     const tables = detecPres ? derogTables.avecDetecteur : derogTables.sansDetecteur;
 
     // Wind rule for the derogation share (Eq. 190): stores, occupation
@@ -533,8 +532,9 @@ export function computeAutoRprot(inputs: AutoGpmInputs): AutoGpmResult {
         ? tables.RprotWithPm2[saisonKey]
         : proportionalLaw(etpLux, hotDay ? Math.max(TABLE_34_AUTOMATIC.day, rprot0) : rprot0, tables.Eclman[saisonKey]);
     } else {
-      rprotDerogationShare = !hotDay ? tables.nightRprot : pmType === 'volet'
-        ? Math.min(TABLE_34_AUTOMATIC.shutterNight, tables.nightRprot) : TABLE_34_AUTOMATIC.blindNight;
+      const night = atNight(tables.nightRprot, saisonGpm);
+      rprotDerogationShare = !hotDay ? night : pmType === 'volet'
+        ? Math.min(TABLE_34_AUTOMATIC.shutterNight, night) : TABLE_34_AUTOMATIC.blindNight;
     }
   }
 
@@ -557,17 +557,6 @@ export function computeAutoRprot(inputs: AutoGpmInputs): AutoGpmResult {
 }
 
 /**
- * @source ✅ Annexe III Figure41, residential manual Venetian rows (winter / mid-season / summer).
- * Original JORF physical306/printed188 and retained ministry PDF p203.
- * Private, immutable conventional data: §5.9.3.1 forbids caller modification.
- */
-const VENETIAN_MANUAL_RESIDENTIAL = Object.freeze({
-  winter: Object.freeze({ dayBelow: .2, dayAtOrAbove: .6, night: .8, inoccDay: .4, inoccNight: .7 }),
-  mid: Object.freeze({ dayBelow: .1, dayAtOrAbove: .4, night: .8, inoccDay: .2, inoccNight: .7 }),
-  summer: Object.freeze({ dayBelow: .2, dayAtOrAbove: .7, night: .8, inoccDay: .4, inoccNight: .7 }),
-});
-
-/**
  * @source ✅ Annexe III §5.9.3.6 Eq205/Table34, retained Ministry printed218:
  * Type-PM3 adaptive-period threshold cells at Etp**≥Eclim_manu_sv,
  * occupied90% and inoccupied70%; the specific branch repeats no hot-day predicate.
@@ -579,16 +568,18 @@ const VENETIAN_D_ADAPTIVE_THRESHOLD = {
   inoccupied: .7,
 } as const;
 
-/** Figure 41 with Table 34: how far people in the rooms lower the blinds they work, without the rule for the wind. */
-function venetianShareOfPeople(season: SaisonGpm, jour: boolean, etpLux: number, adaptive: boolean): number {
-  const row = VENETIAN_MANUAL_RESIDENTIAL[season];
+/** Figures 41 and 42 with Table 34: how far people in the rooms lower the blinds they work, without the rule for the wind. */
+function venetianShareOfPeople(usage: UsageType, season: SaisonGpm, jour: boolean, etpLux: number, adaptive: boolean): number {
+  const row = blindFamilyOf(usage).venetian[season];
   if (!jour) return row.night;
   if (etpLux < ECLIM_MANU_SV_LUX) return row.dayBelow;
   return adaptive ? VENETIAN_D_ADAPTIVE_THRESHOLD.occupied : row.dayAtOrAbove;
 }
 
-/** What an automatic Venetian blind in a home reads. It has no temperature limits and no presence detector. */
+/** What an automatic Venetian blind reads. It has no temperature limits and no presence detector. */
 export interface AutoVenetianInputs {
+  /** Selects the family of tables (Figure 34). */
+  readonly usage: UsageType;
   /** Type_horl: 0 = always day, 1 = twilight, 2 = set times. */
   readonly typeHorl: 0 | 1 | 2;
   readonly daySchedule?: GpmDaySchedule;
@@ -626,8 +617,8 @@ function requireAutoVenetianInputs(input: AutoVenetianInputs): void {
 }
 
 /**
- * ✅ §5.9.3.4.3.1, Eqs. 194 and 195 with Figure 46, homes: the automatic Venetian blind, slats that follow the sun or stand at 45° alike.
- * 🔧 AMB-212: the figure has its light limit in an empty zone too, the overruled share follows Figure 41,
+ * ✅ §5.9.3.4.3.1, Eqs. 194 and 195 with Figure 46 for homes and 47 for other uses: the automatic Venetian blind, slats that follow the sun or stand at 45° alike.
+ * 🔧 AMB-212: the figure has its light limit in an empty zone too, the overruled share follows Figure 41 or 42,
  * and Table 34 changes that share alone. 🔧 AMB-219: day and night of that share come from the light, those of the rest from the clock.
  */
 export function computeAutoVenetianRprot(input: AutoVenetianInputs): Omit<AutoGpmResult, 'thermalState'> {
@@ -635,13 +626,13 @@ export function computeAutoVenetianRprot(input: AutoVenetianInputs): Omit<AutoGp
   const { etpLux, ioccZone, saisonGpm, storeIsExterior } = input;
   const jour = computeJourAuto(input.typeHorl, etpLux, input);
   const derogationJour = computeJourManual(1, etpLux);
-  const cell = AUTO_RES_VENITIEN[ioccZone ? 'occ' : 'inocc'][saisonGpm];
-  // Figure 46 does not look at the temperature: both columns of the container are equal.
+  const cell = blindFamilyOf(input.usage).automaticVenetian[ioccZone ? 'occ' : 'inocc'][saisonGpm];
+  // The figures do not look at the temperature: both columns of the container are equal.
   const { high } = jour ? cell.day[etpLux >= input.eclimAutoLux ? 'etpAbove' : 'etpBelow'] : cell.night;
   const raisedFrom = (limit: number) => storeIsExterior && input.windSpeedMs! >= limit;
   const rprotAutoShare = raisedFrom(input.vventlimAutoMs!) ? 0 : high;
   const rprotDerogationShare = !ioccZone || raisedFrom(VVENTLIM_MANU_SV_MS) ? 0
-    : venetianShareOfPeople(saisonGpm, derogationJour, etpLux, input.adaptiveComfortPeriod === true);
+    : venetianShareOfPeople(input.usage, saisonGpm, derogationJour, etpLux, input.adaptiveComfortPeriod === true);
   const partGpm = ioccZone ? input.poccZ * input.pderogZ : 0;
   return { jour, derogationJour, rprotDerogationShare, rprotAutoShare, partGpm, rprot: partGpm * rprotDerogationShare + (1 - partGpm) * rprotAutoShare };
 }
@@ -660,9 +651,7 @@ function manualVenetianRprot(input: ManualVenetianInputs): ManualGpmResult {
   if (input.mode === CalculationMode.TH_D && typeof input.adaptiveComfortPeriod !== 'boolean') {
     throw new Error(`${context}: Th-D requires an explicit adaptive-comfort flag.`);
   }
-  if (input.usage !== UsageType.SINGLE_FAMILY_HOUSE && input.usage !== UsageType.COLLECTIVE_HOUSING) {
-    throw new Error(`${context}: explicit residential usage 1 or 2 is required for Figure41.`);
-  }
+  const family = blindFamilyOf(input.usage);
   if (input.hasSecondPM !== false) throw new Error(`${context}: requires explicit PM2=false; complete PM2 integration is not admitted.`);
   if (!Number.isFinite(input.etpLux) || input.etpLux < 0) throw new Error(`${context}: Etp** must be finite nonnegative lux.`);
   if (input.ioccGpm !== -1 && input.ioccGpm !== 0 && input.ioccGpm !== 1) throw new Error(`${context}: iocc_gpm must explicitly be -1, 0 or 1.`);
@@ -681,7 +670,7 @@ function manualVenetianRprot(input: ManualVenetianInputs): ManualGpmResult {
 
   // ✅ Eq185 has the same printed day/night predicate as Eq183.
   const jour = computeJourManual(input.ioccGpm, input.etpLux);
-  const row = VENETIAN_MANUAL_RESIDENTIAL[input.saisonGpm];
+  const row = family.venetian[input.saisonGpm];
   const partGpm = occupied ? figure34UsageParameters(input.usage).pocc : 0;
   // ✅ Eq196: wind cutout belongs only to the outer occupied branch.
   const windLimited = occupied && input.storeIsExterior === true && input.windSpeedMs! >= VVENTLIM_MANU_SV_MS;
@@ -690,7 +679,7 @@ function manualVenetianRprot(input: ManualVenetianInputs): ManualGpmResult {
   // The introduction mentions hot days generally. The specific Type 3 equation governs here.
   const adaptive = input.mode === CalculationMode.TH_D && input.adaptiveComfortPeriod === true;
   const adaptiveAbove = adaptive && jour && input.etpLux >= ECLIM_MANU_SV_LUX;
-  const rprotOccupiedShare = !occupied || windLimited ? 0 : venetianShareOfPeople(input.saisonGpm, jour, input.etpLux, adaptive);
+  const rprotOccupiedShare = !occupied || windLimited ? 0 : venetianShareOfPeople(input.usage, input.saisonGpm, jour, input.etpLux, adaptive);
   // ✅ Eq197: in zone inoccupation the occupied share is zero; no wind clause.
   const rprotUnoccupiedShare = windLimited ? 0 : jour ? adaptiveAbove ? VENETIAN_D_ADAPTIVE_THRESHOLD.inoccupied : row.inoccDay : row.inoccNight;
   return { jour, rprotOccupiedShare, rprotUnoccupiedShare, partGpm,
@@ -721,7 +710,7 @@ export function computeManualRprot(inputs: ManualGpmInputs): ManualGpmResult {
     throw new Error(`GPM manual law: invalid Pocc[z]=${poccZ} (must be in [0,1])`);
   }
 
-  const matrices = pmType === 'volet' ? VOLET_MANUAL_HAB : STORE_ENROULABLE_MANUAL_HAB;
+  const matrices = blindFamilyOf(inputs.usage)[pmType].manual;
   const tables = motorized ? matrices.motorized : matrices.nonMotorized;
 
   const jour = computeJourManual(ioccGpm, etpLux);
@@ -758,8 +747,8 @@ export function computeManualRprot(inputs: ManualGpmInputs): ManualGpmResult {
     rprotUnoccupiedShare = tables.inocc.RprotDay[saisonKey];
   } else {
     // Figure 35/38 night cells do not consume the previous-day maximum.
-    rprotOccupiedShare = tables.occ.nightRprot;
-    rprotUnoccupiedShare = tables.inocc.nightRprot;
+    rprotOccupiedShare = atNight(tables.occ.nightRprot, saisonGpm);
+    rprotUnoccupiedShare = atNight(tables.inocc.nightRprot, saisonGpm);
   }
 
   const occShare = clamp01(rprotOccupiedShare);

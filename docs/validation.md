@@ -244,6 +244,29 @@ Version 0.15.0 opens three studies that were refused before, in whole or in part
 - **`rset-aj`: only the Cep was unknown.** We expected it within 3 %, with even odds. The heat that the heaters give agrees within 0.3 %. The electricity for it is 4 % too low, so what is left lies in how these radiators turn electricity into heat, or in how they share the demand with the ordinary heaters (AMB-333). The published calculation has too little heating in this building, as in others without [air between storeys](#air-between-storeys).
 - **`rset-e` has no Cep to compare.** Its results count no hot water, although the file describes the taps (AMB-338). We had predicted a Cep with hot water and found this afterwards, so that prediction failed. The heating is 3 % lower here in one zone and 1 % higher in the other.
 
+### Offices, Bbio predicted first
+
+The first offices were calculated on 29 December 2026: five files of four projects, each one zone with one group. Every figure and its range was written down before a result in the files was read. The rules had been checked against an [invented office](parts.md#offices-alone) of the specification only. The table has ours against the file.
+
+| Study | Bbio, closest | Heating | Cooling | Lighting | Bbio, as published | |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| `rset-aa` | 0 % | −2 % | 0 % | +2 % | +2 % | Met |
+| `rset-an` | +0.6 % | −1 % | +5 % | 0 % | +3 % | Met |
+| `rset-n` | +6 % | −2 % | +18 % | +21 % | +7 % | Missed: Bbio and lighting are outside their ranges |
+| `rset-g`, two files | +4 % | −19 % | +83 % | +18 % | +9 % | Missed: the three needs are outside their ranges |
+
+- **`rset-g` has a good Bbio by chance.** Too little heating stands against too much cooling and light.
+- **The airflow is that of the text.** `rset-aa` and `rset-g` hold smaller flows for Bbio than Annexe III gives. We had predicted both cases and expected the flows of the file, with 60 %. That was wrong: `rset-aa` fits the text only (AMB-361). The ventilation loss in both files is that of the text too.
+- **The closest rules come nearer to the file in all five**, although they were found in homes.
+- **The two files of `rset-g` have the same results**, as predicted. They differ in the heights of their horizons, so they count as one.
+
+**The misses have no cause that we can name.** We looked for one on the same day, after reading the results. Each candidate was written down first, with the files it should change and in which direction.
+
+- **What agrees.** The heat lost through walls, windows and thermal bridges agrees within 1.3 % in `rset-g`, and the conventional airflow in all four studies. So does the number of occupied hours with 300 lux of daylight: exactly in `rset-aa` and `rset-n`, within 0.5 % in the other two.
+- **The light differs in rooms without daylight.** Daylight is right, and so is the light of `rset-an`, where it reaches every room. The other studies have rooms that it does not reach, and their files hold less light than Annexe III gives. It lets the lamps of such a room burn in full (C2 = 1, p. 495). Leaving out the light of those rooms brings `rset-g` within 2 %, but `rset-n` then has 20 % too little. The other lamps and controls in the files, and 50 lux in meeting rooms, do not explain both studies either.
+- **In `rset-g` less heat from the sun seems to enter.** With about a third less, heating follows the file month by month. No class of inertia does that. The excess could lie in the windows under deep overhangs: without their sun, heating is within 1 %. But their daylight has to stay, and the text shades sun and light by the same factors (§3.2.3, Eqs. 23 to 25). Those windows are all in rooms where people only pass through. The text uses that field for another calculation only.
+- **No rule was added.** The text is clear in both places, and no single reading fits the two studies with too much light. The difference in the sun stands in one study. Both remain known differences, and more offices are needed to find out.
+
 ## Imported study files
 
 [Importing a study](rsee.md#comparing-with-the-results-in-a-file) lets you compare this library with the results stored in a study file, using conventional weather held locally. For ordinary houses without automatic shutters the two are close. Houses with automatic shutters differ more: their files hold no controller settings, so the shutters are imported as manual ones unless the settings are supplied. The import report says for each file whether every input of the Th-B calculation was read, and otherwise what is computed differently and in which direction.

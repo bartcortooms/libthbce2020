@@ -47,7 +47,7 @@ export const POCC_LOGEMENT_COLLECTIF = 0.7;
  *   2  logement collectif               Pocc 0,7  Pderog 0,25
  *   4  enseignement primaire            Pocc 0.7  Pderog 0,4
  *   5  enseignement secondaire (jour)   Pocc 0,7  Pderog 0.4
- *   16 bureaux                          Pocc 0,5  Pderog 0.25
+ *   3  bureaux                          Pocc 0,5  Pderog 0.25
  * Any other usage fails fast: the table has 34 rows and none may be
  * inferred from a neighbouring family (NO SILENT DEFAULTS).
  */

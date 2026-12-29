@@ -29,7 +29,7 @@ const south = 0
 describe('one hour of the control, worked out by hand', () => {
   // A house with people in it: they work 0.5 × 0.25 of the windows (Figure 34). A bright summer afternoon.
   const lateDay = Object.fromEntries(['winter', 'mid', 'summer'].map(season => [season, { startHour: 10, endHour: 20 }]))
-  const hour = { typeHorl: 1, etpLux: 40000, ioccZone: true, saisonGpm: 'summer', storeIsExterior: true, windSpeedMs: 2, poccZ: 0.5, pderogZ: 0.25, ...limits }
+  const hour = { usage: 1, typeHorl: 1, etpLux: 40000, ioccZone: true, saisonGpm: 'summer', storeIsExterior: true, windSpeedMs: 2, poccZ: 0.5, pderogZ: 0.25, ...limits }
   it.each([
     // The control: down on every summer day (Figure 46). By hand 0.7 (Figure 41).
     ['a bright summer day', {}, 0.125 * 0.7 + 0.875],

@@ -127,6 +127,16 @@ const french: Record<string, ((building: Building) => string) | undefined> = {
     'La perméabilité est marquée comme une valeur par défaut, ou mesurée avant des travaux restant à faire. La méthode remplace alors la valeur saisie par un défaut ou l’augmente de 0,3 m³/(h·m²) (annexe III, § 5.6.3.3.3). Rien de cela n’est appliqué : le Q4Pa-surf est repris tel que saisi.',
   OPENING_RATIO_DEFAULT: () =>
     'Baies dont le ratio d’ouverture est marqué comme un défaut : le ratio du tableau 44 de l’annexe III pour leur type d’ouvrant est utilisé, et non celui écrit à côté (AMB-179). Le tableau ne compte pas une partie fixe de la baie.',
+  OFFICE_ROOMS: () =>
+    'Les locaux des bureaux (bureaux, salles de réunion, circulations, sanitaires), avec leur part de la surface et celle qui reçoit la lumière du jour. Le Bbio est calculé avec un éclairage conventionnel : les lampes et les commandes du projet n’y comptent pas (annexe III, § 7.1.3.1, p. 481).',
+  OFFICE_AIRFLOW: () =>
+    'La ventilation conventionnelle du Bbio suit la surface utile (annexe III, éq. 399, 402, 405 et 408 et tableau 56-1, p. 334). Le fichier a les mêmes débits.',
+  OFFICE_AIRFLOW_DIFFERS: () =>
+    'La ventilation conventionnelle du Bbio suit la surface utile (annexe III, éq. 399, 402, 405 et 408 et tableau 56-1, p. 334). Le fichier a d’autres débits, qui ne sont pas utilisés (AMB-361).',
+  LIGHT_SHARES: () =>
+    'La somme des parts de surface des locaux éclairés n’est pas exactement 100 %. Chaque part est prise telle quelle. La méthode additionne les locaux et ne dit pas quoi faire d’un écart (annexe III, éq. 787, AMB-362).',
+  MEETING_ROOM_LIGHT: () =>
+    'Les salles de réunion ont 500 lux, comme dans les éditions de l’annexe III antérieures à 2026. Celle de 2026 imprime 50 lux (tableau 78), ce qui donne moins d’éclairage et plus de chauffage (AMB-363).',
   PASSING_ROOM_BAY: () =>
     'Baies de locaux à occupation passagère, comme une cage d’escalier (Loc_Occ_Pass 1, un oui ou non dans ce format : le tableau 35 de l’annexe III le numérote à l’inverse). Aucune règle qui l’utilise n’est portée.',
   BUFFER_BAY: () =>
@@ -534,6 +544,12 @@ export const fileNeeded = () =>
     'Since the page was reloaded, the file of the study is no longer in memory. Open it again to choose another building or change an answer.'
   )
 
+/** The library reads the Bbio of offices. The page still speaks of homes everywhere, so it does not open them. */
+const housingOnly = (building: RseeBuilding): RseeBuilding =>
+  building.importable && building.usages.includes(3)
+    ? { ...building, importable: false, refusal: { code: 'NOT_A_HOUSE', message: 'The Atelier opens housing only.' } }
+    : building
+
 /**
  * Reads a study file. `choose` is asked when several of its buildings can be opened, and may give none. The errors are
  * in the language of the page.
@@ -543,7 +559,7 @@ export async function openStudy(
   choose: (buildings: readonly RseeBuilding[]) => Promise<number | undefined>
 ) {
   try {
-    const buildings = inspectRsee(text).buildings,
+    const buildings = inspectRsee(text).buildings.map(housingOnly),
       usable = buildings.filter(item => item.importable)
     if (!usable.length) {
       const { refusal } = buildings[0]

@@ -1,21 +1,24 @@
 export type SaisonKey = 'winter' | 'mid' | 'summer_below' | 'summer_above';
 
-export interface OccManualMatrix {
+/** A night cell that differs by season, as Figure 39 prints them. The day before never matters at night. */
+export type NightBySeason = Readonly<Record<'winter' | 'mid' | 'summer', number>>;
+
+export interface OccManualMatrix<Night = number> {
   Rprot0: Record<SaisonKey, number>; // fraction 0..1
   Eclman: Record<SaisonKey, number>; // lux
   RprotWithPm2: Record<SaisonKey, number>; // day Rprot when PM2 branch applies (fraction 0..1)
-  nightRprot: number; // fraction 0..1
+  nightRprot: Night; // fraction 0..1
   Ecl2?: Partial<Record<SaisonKey, number>>; // lux (optional)
 }
 
-interface InoccManualMatrix {
+interface InoccManualMatrix<Night = number> {
   RprotDay: Record<SaisonKey, number>; // fraction 0..1
-  nightRprot: number; // fraction 0..1
+  nightRprot: Night; // fraction 0..1
 }
 
-export interface ManualVoletMatrices {
-  nonMotorized: { occ: OccManualMatrix; inocc: InoccManualMatrix };
-  motorized: { occ: OccManualMatrix; inocc: InoccManualMatrix };
+export interface ManualVoletMatrices<Night = number> {
+  nonMotorized: { occ: OccManualMatrix<Night>; inocc: InoccManualMatrix<Night> };
+  motorized: { occ: OccManualMatrix<Night>; inocc: InoccManualMatrix<Night> };
 }
 
 // Annex III – 5.9.3.3.1 "Cas de la gestion manuelle" – Figure 35 (Habitation, hôtellerie et hébergement)
@@ -63,9 +66,9 @@ export const VOLET_MANUAL_HAB: ManualVoletMatrices = {
  * Derogation applies in occupation only (part_GPM = 0 in inoccupation,
  * Eq. 179), so only the occupation block exists.
  */
-export interface DerogationMatrices {
-  sansDetecteur: OccManualMatrix;
-  avecDetecteur: OccManualMatrix;
+export interface DerogationMatrices<Night = number> {
+  sansDetecteur: OccManualMatrix<Night>;
+  avecDetecteur: OccManualMatrix<Night>;
 }
 
 // Annex III – §5.9.3.3.1 Figure 35 (Habitation, volets) — derogation rows.
@@ -152,4 +155,87 @@ export const STORE_ENROULABLE_MANUAL_HAB: ManualVoletMatrices = {
       nightRprot: 0.10,
     },
   },
+};
+
+const bySeason = (winter: number, mid: number, summer_below: number, summer_above: number): Record<SaisonKey, number> => ({ winter, mid, summer_below, summer_above });
+/** Figures 36 and 39 print one Ecl2 for both summer rows. */
+const secondBlind = (winter: number, mid: number, summer_below: number): Partial<Record<SaisonKey, number>> => ({ winter, mid, summer_below });
+const nights = (winter: number, mid: number, summer: number): NightBySeason => ({ winter, mid, summer });
+
+/** @source ✅ Annexe III §5.9.3.3.1, Figure 36 (p. 197): shutters of offices worked by hand, without and with a motor. */
+export const VOLET_MANUAL_BUREAU: ManualVoletMatrices = {
+  nonMotorized: {
+    occ: {
+      Rprot0: bySeason(0.10, 0.10, 0.10, 0.15), Eclman: bySeason(80000, 100000, 80000, 60000),
+      RprotWithPm2: bySeason(0.10, 0.10, 0.20, 0.20), nightRprot: 0.30, Ecl2: secondBlind(60000, 80000, 40000),
+    },
+    inocc: { RprotDay: bySeason(0.10, 0.10, 0.20, 0.30), nightRprot: 0.30 },
+  },
+  motorized: {
+    occ: {
+      Rprot0: bySeason(0.05, 0.05, 0.15, 0.20), Eclman: bySeason(80000, 100000, 80000, 60000),
+      RprotWithPm2: bySeason(0.05, 0.05, 0.30, 0.30), nightRprot: 0.70, Ecl2: secondBlind(60000, 80000, 30000),
+    },
+    inocc: { RprotDay: bySeason(0.10, 0.10, 0.30, 0.40), nightRprot: 0.70 },
+  },
+};
+
+/** @source ✅ Annexe III §5.9.3.3.1, Figure 36 (p. 197): automatic shutters of offices, for people who overrule them. */
+export const VOLET_DEROGATION_BUREAU: DerogationMatrices = {
+  sansDetecteur: {
+    Rprot0: bySeason(0.05, 0.05, 0.15, 0.20), Eclman: bySeason(80000, 100000, 80000, 60000),
+    RprotWithPm2: bySeason(0.05, 0.05, 0.30, 0.30), nightRprot: 0.90, Ecl2: secondBlind(80000, 80000, 20000),
+  },
+  avecDetecteur: {
+    Rprot0: bySeason(0.05, 0.05, 0.15, 0.20), Eclman: bySeason(80000, 100000, 70000, 50000),
+    RprotWithPm2: bySeason(0.05, 0.05, 0.30, 0.30), nightRprot: 0.90, Ecl2: secondBlind(80000, 80000, 20000),
+  },
+};
+
+/** @source ✅ Annexe III §5.9.3.3.1, Figure 39 (p. 200): roller blinds of offices worked by hand, without and with a motor. */
+export const STORE_ENROULABLE_MANUAL_BUREAU: ManualVoletMatrices<number | NightBySeason> = {
+  nonMotorized: {
+    occ: {
+      Rprot0: bySeason(0.15, 0.15, 0.20, 0.25), Eclman: bySeason(60000, 80000, 40000, 40000),
+      RprotWithPm2: bySeason(0.10, 0.15, 0.35, 0.40), nightRprot: 0.10, Ecl2: secondBlind(60000, 80000, 40000),
+    },
+    inocc: { RprotDay: bySeason(0.15, 0.15, 0.25, 0.30), nightRprot: nights(0.15, 0.15, 0.20) },
+  },
+  motorized: {
+    occ: {
+      Rprot0: bySeason(0.10, 0.10, 0.25, 0.30), Eclman: bySeason(60000, 80000, 30000, 30000),
+      RprotWithPm2: bySeason(0.10, 0.20, 0.45, 0.50), nightRprot: 0.10, Ecl2: secondBlind(60000, 80000, 30000),
+    },
+    inocc: { RprotDay: bySeason(0.10, 0.10, 0.30, 0.40), nightRprot: nights(0.10, 0.10, 0.15) },
+  },
+};
+
+/** @source ✅ Annexe III §5.9.3.3.1, Figure 39 (p. 200): automatic roller blinds of offices, for people who overrule them. */
+export const STORE_ENROULABLE_DEROGATION_BUREAU: DerogationMatrices<NightBySeason> = {
+  sansDetecteur: {
+    Rprot0: bySeason(0.10, 0.10, 0.25, 0.30), Eclman: bySeason(60000, 80000, 30000, 30000),
+    RprotWithPm2: bySeason(0.10, 0.20, 0.45, 0.50), nightRprot: nights(0.15, 0.15, 0.20), Ecl2: secondBlind(80000, 80000, 20000),
+  },
+  avecDetecteur: {
+    Rprot0: bySeason(0.10, 0.10, 0.25, 0.30), Eclman: bySeason(60000, 80000, 20000, 20000),
+    RprotWithPm2: bySeason(0.10, 0.20, 0.45, 0.50), nightRprot: nights(0.10, 0.10, 0.15), Ecl2: secondBlind(80000, 80000, 20000),
+  },
+};
+
+/** How far people lower a Venetian blind: by day below and from Eclim_manu_sv, at night, and in empty rooms by day and at night. */
+export type VenetianRows = Readonly<Record<'winter' | 'mid' | 'summer',
+  Readonly<Record<'dayBelow' | 'dayAtOrAbove' | 'night' | 'inoccDay' | 'inoccNight', number>>>>;
+
+/** @source ✅ Annexe III §5.9.3.3.1, Figure 41 (p. 203): Venetian blinds of homes. */
+export const VENITIEN_MANUAL_HAB: VenetianRows = {
+  winter: { dayBelow: 0.2, dayAtOrAbove: 0.6, night: 0.8, inoccDay: 0.4, inoccNight: 0.7 },
+  mid: { dayBelow: 0.1, dayAtOrAbove: 0.4, night: 0.8, inoccDay: 0.2, inoccNight: 0.7 },
+  summer: { dayBelow: 0.2, dayAtOrAbove: 0.7, night: 0.8, inoccDay: 0.4, inoccNight: 0.7 },
+};
+
+/** @source ✅ Annexe III §5.9.3.3.1, Figure 42 (p. 203): Venetian blinds of offices. */
+export const VENITIEN_MANUAL_BUREAU: VenetianRows = {
+  winter: { dayBelow: 0.2, dayAtOrAbove: 0.6, night: 0.2, inoccDay: 0.4, inoccNight: 0.4 },
+  mid: { dayBelow: 0.1, dayAtOrAbove: 0.4, night: 0.1, inoccDay: 0.2, inoccNight: 0.2 },
+  summer: { dayBelow: 0.2, dayAtOrAbove: 0.7, night: 0.2, inoccDay: 0.4, inoccNight: 0.4 },
 };
