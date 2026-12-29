@@ -46,7 +46,7 @@ import address from 'libthbce2020/fast.wasm?url' // the form of Vite
 const fast = await loadFast(address)
 ```
 
-The file has 580 kB, or 214 kB with gzip. The main entry of the library neither loads it nor grows by it. A page with a content security policy has to allow `'wasm-unsafe-eval'`.
+The file has 579 kB, or 213 kB with gzip. The main entry of the library neither loads it nor grows by it. A page with a content security policy has to allow `'wasm-unsafe-eval'`.
 
 ## What it refuses
 
@@ -68,7 +68,7 @@ It refuses a study before it calculates anything, except for `ALTITUDE`, with a 
 | `PRODUCT_WINDOW` | A window has light factors that belong to a product declaration |
 | `VEGETATED` | A wall or roof has plants on it |
 | `NEAR_MASKS` | A surface has several fins or overhangs on one edge, or of different sizes |
-| `SITE_WIND` | The building says that its site is sheltered from the wind or exposed to it |
+| `SITE_WIND` | The building says that its site is sheltered from the wind or exposed to it. The library knows only the ordinary site too |
 | `NO_LEAK` | The envelope lets no air through at all |
 | `SUN_WITHOUT_LOSS` | Walls, roofs, floors and bridges together let no heat through, but the sun warms them |
 | `LOSS` | Walls, roofs, floors and bridges lose more heat than the rooms can give them |
@@ -93,11 +93,11 @@ For the DH and the Cep it knows this equipment:
 
 - **Heating:** electric heaters, an air-to-air heat pump, an air-to-water heat pump on radiators or a heated floor, with its tank or beside another heater for the water, and a gas boiler on radiators.
 - **Cooling:** one air conditioner on outdoor air that serves all rooms through units without ducts. It can be the air-to-air heat pump that also heats, or a machine of its own beside any other heating. The DH is calculated without it, as the method asks.
-- **Hot water:** the tank of that air-to-water heat pump, an electric tank a heat pump water heater on outdoor air, or the gas boiler of the rooms without a tank. The tank of a heat pump may have an electric element that warms its upper half.
+- **Hot water:** the tank of that air-to-water heat pump, an electric tank, a heat pump water heater on outdoor air, or the gas boiler of the rooms without a tank. The tank of a heat pump may have an electric element that warms its upper half.
 - **Ventilation:** extraction with fixed flows or with the flows of an assessment (humidity-controlled), through inlets with a fixed or a self-regulating flow, and balanced ventilation with a heat exchanger.
 - **Solar panels** on the house, for the Cep.
 
-Several air conditioners, units with ducts and floors that cool, several homes on one plant, a second heater for the rooms beside a heat pump, and a boiler with a tank are refused.
+Hot water from an electric heater without a tank, a gas water heater, a stove, ceiling fans, several air conditioners, units with ducts and floors that cool, several homes on one plant, a second heater for the rooms beside a heat pump, and a boiler with a tank are refused.
 
 It can also stop with an error where the library stops: with an electric tank that stays below 55 °C for more than a week, or where the correction for altitude makes the outdoor air drier than dry. The tank of a heat pump that stays so cold gives a result with `coldTank` (AMB-290).
 
@@ -106,11 +106,19 @@ It can also stop with an error where the library stops: with an electric tank th
 The two are compared in two ways.
 
 1. **Hour by hour, from the same temperatures.** Each hour of the fast calculation starts from the temperatures that the library had. Then the figures of the year agree to 1e-9 and each hour to 1e-7 of its size. This shows that both have the same rules.
-2. **Each by itself.** Most houses still agree to 1e-9. In a few, the two drift apart. A window opens or stays shut on a rounding difference, and the next hours follow from that. The library is just as sensitive to a change that small. The largest difference in 330 random houses was 0.044 points of Bbio. In 400 other houses, with the rules of `closest`, it was 0.097 points. The 40 that differed most agree to 1e-9 from the temperatures of the library. The tests allow 0.1.
+2. **Each by itself.** Most houses still agree to 1e-8. In a few, the two drift apart. A window opens or stays shut on a rounding difference, and the next hours follow from that. The library is just as sensitive to a change that small.
 
-For the DH each hour also starts from the moisture of the air. From the state of the library, the houses agree to 1e-6 °C·h. Each by itself, the largest difference in 26 houses was 0.35 °C·h.
+For the DH and the Cep each hour also starts from the moisture of the air. We compared random houses, each with the published rules and with those of `closest`:
 
-For the Cep we compared 42 random houses with a copy of the library that searches more finely for the pressure in the house. From the state of the library they agree to 1e-10 kWh/m². Each by itself, a rounding error grew to 0.2 kWh/m² in one of them. The others stayed below 0.0001.
+| | Houses | Largest difference by itself | Half of them below | From the state of the library |
+| --- | ---: | ---: | ---: | --- |
+| Bbio | 300 | 0.019 points | 2e-11 | 5e-12 |
+| DH | 270 | 2.3 °C·h | 1e-9 | 1e-8 °C·h |
+| Cep | 275 | 0.021 kWh/m² | 2e-11 | The part that depends on the DH takes over its difference. In every other respect the hours agree |
+
+The library itself refused the other random houses. In 330 earlier ones the Bbio differed by at most 0.044 points, and in 42 earlier ones the Cep by 0.2 kWh/m².
+
+In 400 other houses, with the rules of `closest`, the Bbio differed by at most 0.097 points. The 40 that differed most agree to 1e-9 from the temperatures of the library. The tests allow 0.1. In 89 more the largest differences were 0.003 points of Bbio, 0.11 °C·h (31 that it calculates) and 0.10 kWh/m² (19). In the house with that last difference, a change of a few millionths in the size of one window makes the library jump between the same two results.
 
 [tests/fast.test.js](../tests/fast.test.js) does both for the example houses and one random house in each climate zone, with both sets of rules, and for each rule of `closest` alone. [fast-dh.test.js](../tests/fast-dh.test.js) and [fast-cep.test.js](../tests/fast-cep.test.js) do it for the DH and the Cep, and [fast-parts.test.js](../tests/fast-parts.test.js) for parts that only some houses have. For more houses:
 

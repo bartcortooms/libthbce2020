@@ -479,8 +479,8 @@ export function prepareResidentialSharedThCSequence(input: ResidentialSharedThCC
         legalHour: control.hourOfDay, occupied: control.occupied,
         // REQ-089 Tableau 42: Saison(j) = 3 exactly; for an uncooled group this equals its heating authorisation.
         isHeatingSeasonWithoutCooling: thcBayHeatingSeasonWithoutCooling(ownSeason),
-        // AMB-077: physical suppression uses Aut_fr,eff; the assessed uncooled arm has no cooling season.
-        effectiveCoolingAuthorized: cooledInput === undefined ? false : cooledOpening!.effectiveCooling.authorized,
+        // AMB-077: windows follow the own season of the group, Aut_fr,pro; the assessed uncooled arm has no cooling season.
+        inCoolingSeason: cooledInput !== undefined && ownSeason.coolingAuthorized,
         occupiedCoolingSetpoint: celsiusToKelvin(RESIDENTIAL_SETPOINTS.cooling.comfort),
         pm1Closures: openingGroup.protectedBays.map(bay => integrator.getThCProtectedRprot(hour, group.id, bay)) });
       const fans = ceilingFans.advance(hour, season.inSeasonAsIfCooled(), state);

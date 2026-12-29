@@ -52,8 +52,6 @@ rules! {
     wind_hot_day: WindHotDay = "shutter-closing.wind-after-a-hot-day" { Raised = "raised", NotRaised = "not-raised" }
     overruled_day: OverruledDay = "shutter-closing.day-of-an-overruled-window" { Clock = "clock-of-the-control", Light = "light-on-the-window" }
     opening_exact: OpeningExact = "window-opening.exactly-at-the-limit" { Open = "open", Shut = "shut" }
-    /// Not a reading of the specification, which takes the season of the group: when nobody opens a window of a cooled house by hand.
-    cooled_windows: CooledWindows = "window-opening.season-that-shuts-a-cooled-house" { Group = "of-the-group", Equipment = "of-the-equipment" }
     /// Not a reading of the specification: the library gives 1.5 m to every house that a person describes.
     draught: Draught = "window-airflow.height-of-the-draught" { AsPrinted = "tall-houses-have-their-own", Fixed = "always-1.5-m" }
     opening_path: OpeningPath = "window-opening.path-between-the-branches" { Direction = "by-the-direction", Between = "between-the-branches", Branch = "on-one-branch-or-the-other", Loop = "whole-loop" }
@@ -147,7 +145,6 @@ const LIBRARY_PUBLISHED: &[(&str, &str)] = &[
     ("window-opening.path-between-the-branches", "between-the-branches"),
     ("window-opening.start-of-opening", "one-degree"),
     ("window-opening.exactly-at-the-limit", "shut"),
-    ("window-opening.season-that-shuts-a-cooled-house", "of-the-equipment"),
     ("window-airflow.height-of-the-draught", "always-1.5-m"),
     ("long-heat-storage.hours-in-the-means", "as-printed"),
     ("group-heat-balance.start-of-the-summer-year", "steady-in-the-first-hour"),

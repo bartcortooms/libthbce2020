@@ -19,6 +19,7 @@ import { loopLossOf, prepareHotWaterLoop, type HotWaterLoop, type LoopedSecondar
 import type { OthersCarry, PlantBeside } from '../core/thermal-model/zones-on-one-plant.js';
 import { askedOfHeatPump, enteringWithBoth, prepareHomesOnHeatPump, tankOfHome, type HomesOnHeatPump, type TankOfHome } from './homes-on-heat-pump.js';
 import { prepareBoilerBehindHeatPump, type BoilerBehindHeatPump, type BoilerBehindHeatPumpState } from './boiler-behind-heat-pump.js';
+import { reportColdTank } from './cold-tank.js';
 import type { TankSecondaryHour } from '../core/thermal-model/tank-place.js';
 import { type Celsius, type Kelvin, type WattHours, celsius, celsiusToKelvin, kelvinToCelsius, watts, wattHours } from '../utils/units.js';
 
@@ -286,6 +287,7 @@ export function prepareResidentialSharedHpStorageHour(system: ResidentialSharedH
     const charge = wholeMachine.ecs.remainingEnergy > 0 ? wattHours(Math.min(wholeMachine.ecs.suppliedEnergy / tanks, plan.currentControllerChargeRequest)) : plan.currentControllerChargeRequest;
     const wholeTank = tanks === 1 ? storage.finishHour(plan, wholeMachine.ecs.suppliedEnergy, wholeMachine.ecs.remainingEnergy, boilerHour?.heatOfTank)
       : storage.finishHour(plan, charge, wattHours(plan.currentControllerChargeRequest - charge), boilerHour?.heatOfTank);
+    reportColdTank('The tank of a heat pump that also heats the rooms', wholeTank.belowSetpointHours);
     // The tank has asked the boiler by now. From here on, the part of one home.
     const gas = boilerHour?.finish(home === undefined ? undefined : asked.parts);
     const machine = home === undefined ? wholeMachine : home.machine(wholeMachine);

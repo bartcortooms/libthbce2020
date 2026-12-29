@@ -350,7 +350,7 @@ pub fn run<P: Plant>(r: &Rooms, plant: &mut P, mut look: impl FnMut(&Trace)) -> 
             hleg: h.hleg,
             hleg_deb: h.hleg_deb,
             saison,
-            aut_fr_pro: if calc == Calc::ThC && rules.cooled_windows == CooledWindows::Equipment { aut_fr_eff } else { season.aut_fr_pro },
+            aut_fr_pro: season.aut_fr_pro,
             i_occ: slot.i_occ,
             pocc: 0.5,
             theta_ext: air.t_e,

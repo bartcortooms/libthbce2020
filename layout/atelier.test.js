@@ -4839,12 +4839,22 @@ describe('An estimate', () => {
           const name = await question()
           expect(seen).not.toContain(name)
           seen.push(name)
+          if (turn === 1) break
           await page.locator('#aside [data-key="known"]').click()
           await leave()
           expect(await figures()).toBe(at)
         }
         expect(seen.at(-1)).toBe(left)
-        await next.click()
+        // The last answer and the next step in one go: once this house is calculated, more answers do not help and the button goes.
+        await page.evaluate(async () => {
+          const press = async selector => {
+            document.querySelector(selector)?.click()
+            await new Promise(requestAnimationFrame)
+          }
+          await press('#aside [data-key="known"]')
+          if (!document.querySelector('[data-key="next"]')?.checkVisibility()) await press('#aside .close')
+          await press('[data-key="next"]')
+        })
         // The hours of the tank are asked in the description, which opens there.
         expect(await page.evaluate(() => document.activeElement.id)).toBe('own-recharge')
         await page.locator('#own-recharge').selectOption('night')
