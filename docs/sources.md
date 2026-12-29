@@ -33,7 +33,7 @@ The other annexes of the order are not used by any calculation in this library.
 | 1 February 2023 | Amendments outside the house calculation | [Légifrance ‡](https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000047358526) |
 | 14 August 2024 | Light recreational accommodation. No effect on the house calculation | [Légifrance ‡](https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000050145618) |
 | 19 March 2026 | Replaces Annexe IV and amends Annexes II and III, in force on 1 May 2026 | [Légifrance †](https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000053975637) |
-| 4 November 2026 | Amends Annexe III for digital radiators only (sheet 16.14), in force since 16 November 2026. It changes no formula. Not in the ministry's PDF of 23 December 2026, see [the edition](../spec/STATUS.md#the-edition). The library has these radiators since 0.15.0 ([AMB-332 to AMB-335](choices-equipment.md)) | [Légifrance ‡](https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000055088913) |
+| 4 November 2026 | Amends Annexe III for digital radiators only (sheet 16.14), in force since 16 November 2026. It changes no formula. Not in the ministry's PDF of 23 December 2026, see [the edition](../spec/STATUS.md#the-edition). The library has these radiators since 0.15.0 ([AMB-332 to AMB-335](interpretations/emitters.md)) | [Légifrance ‡](https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000055088913) |
 
 The page and equation numbers in this repository follow the consolidated Annexe III PDF above. An older print of the annex can number late equations and tables differently.
 
@@ -64,7 +64,7 @@ Annexe III §6.2 takes the regulatory hygiene airflow of a dwelling as an input 
 
 | Text | Use here | Read it |
 | --- | --- | --- |
-| Arrêté du 24 mars 1982 relatif à l'aération des logements, as amended on 28 October 1983 | Articles 3 and 4 give the extract airflows by number of main rooms. The [conventional flow](choices-envelope.md) of residential Bbio is built from them | [Légifrance ‡](https://www.legifrance.gouv.fr/loda/id/JORFTEXT000000862344) |
+| Arrêté du 24 mars 1982 relatif à l'aération des logements, as amended on 28 October 1983 | Articles 3 and 4 give the extract airflows by number of main rooms. The [conventional flow](interpretations/heat-balance.md) of residential Bbio is built from them | [Légifrance ‡](https://www.legifrance.gouv.fr/loda/id/JORFTEXT000000862344) |
 | Avis Technique 14.5/17-2266_V12, « BAHIA solution individuelle » | An evaluation of one humidity-controlled system. Tables 21, 31a and 31b give the [layouts of the list](ventilation.md#layouts-in-the-list) | SHA-256 `e1f60795f1c9128fc0f89baa4873f792fd5c683c980ba52d2b85544e532ba967`, 61 pages. Not distributed here |
 | Arrêté du 26 juillet 1982 relatif à l'aération des foyers | Not used. The library has no hostel use | [Légifrance ‡](https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000000467844) |
 

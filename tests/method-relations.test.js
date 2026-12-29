@@ -87,7 +87,7 @@ describe('register of interpretations', () => {
   const keys = (text, pattern) => new Set(Array.from(text.matchAll(pattern), match => match[1]))
   const used = keys(read('src/', /\.ts$/), /\b(AMB-\d{3})\b/g)
   // An entry is the line that opens it, « - **AMB-012 · Title** » or the table row « | AMB-012 | », not a mention.
-  const entries = keys(read('docs/', /^choices-.*\.md$/), /^(?:- \*\*|\| )(AMB-\d{3}) [·|] /gm)
+  const entries = keys(read('docs/interpretations/', /^(?!README).*\.md$/), /^(?:- \*\*|\| )(AMB-\d{3}) [·|] /gm)
 
   it('explains every AMB key named in src/', () => {
     expect(used.size).toBeGreaterThan(50)

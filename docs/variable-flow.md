@@ -54,7 +54,7 @@ After distribution losses the heat pump is asked for 4,313.5 Wh. Hot water takes
 
 A gas boiler takes these controls too, whether it only heats or also makes hot water. Set them in `hydraulic` of its installation, and let the boiler follow the radiators with `generationControl: { kind: 'NETWORK_FOLLOWING', distributionMaximumC, generatorMaximumC: 100 }`. The highest temperature is the mean of the water at the design point: 60 °C for radiators of 70 °C with a drop of 20 K. The outdoor law of a boiler takes entered temperatures. It does not look up the base temperature of the site or the conventions of Table 95.
 
-Cooler water helps a condensing boiler: its efficiency changes by 0.2 points for each degree (Eqs. 1078 and 1079). At −0.89 °C outdoors a law from 70 °C at −6.5 °C to 20 °C at 15 °C gives a departure of 56.95 °C and a mean of 46.95 °C. That is 13.05 K below the design mean, or 2.6 points. In mild weather the water can fall below 30 °C, but the boiler then works as if it were at 30 °C ([AMB-190](choices-equipment.md)). The [worked checks](../tests/gas-radiator-controls.test.js) follow one hour from the outdoor temperature to the gas.
+Cooler water helps a condensing boiler: its efficiency changes by 0.2 points for each degree (Eqs. 1078 and 1079). At −0.89 °C outdoors a law from 70 °C at −6.5 °C to 20 °C at 15 °C gives a departure of 56.95 °C and a mean of 46.95 °C. That is 13.05 K below the design mean, or 2.6 points. In mild weather the water can fall below 30 °C, but the boiler then works as if it were at 30 °C ([AMB-190](interpretations/boilers.md)). The [worked checks](../tests/gas-radiator-controls.test.js) follow one hour from the outdoor temperature to the gas.
 
 ## Try a minimum flow
 

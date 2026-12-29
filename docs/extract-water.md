@@ -66,7 +66,7 @@ Extraction can have a fixed flow or be controlled by humidity. `compile` refuses
 - a machine with fan power of its own (`DUCTED`);
 - more than the one pair of COP and power: a whole table of measurements is not read for this machine.
 
-`importRseeEnergy` [reads such a machine](rsee.md#import-the-installation-for-cep) from an RSEE file, with electric heaters in the same homes. In a building with several of them, each machine gets all the air of its ventilation unit, also when several stand on one unit. That is how the equation is printed. The same air can then give its heat more than once, so Cep may be a little too favourable ([AMB-213](choices-equipment.md#water-heater-on-extracted-air)).
+`importRseeEnergy` [reads such a machine](rsee/dh-cep.md#import-the-installation-for-cep) from an RSEE file, with electric heaters in the same homes. In a building with several of them, each machine gets all the air of its ventilation unit, also when several stand on one unit. That is how the equation is printed. The same air can then give its heat more than once, so Cep may be a little too favourable ([AMB-213](interpretations/water-heaters.md#water-heater-on-extracted-air)).
 
 ## What the method leaves out
 
@@ -74,4 +74,4 @@ Extraction can have a fixed flow or be controlled by humidity. `compile` refuses
 - **The flow.** The machine changes nothing in the ventilation of the house.
 - **Electricity at the limit.** When the air limits the heat, the machine still counts as working at full power. A real one would probably use less. In the example the Cep would be 150.5 instead of 150.7. With `lowestOutletC` at 10 °C it would be 150.4 instead of 157.9.
 
-[AMB-171 to AMB-176](choices-equipment.md#water-heater-on-extracted-air) give the readings with their pages and how sure we are.
+[AMB-171 to AMB-176](interpretations/water-heaters.md#water-heater-on-extracted-air) give the readings with their pages and how sure we are.

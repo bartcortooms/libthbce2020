@@ -43,7 +43,7 @@ Expect a residual close to zero apart from rounding. A negative standing loss me
 | `deliveredDrawWh` | The same withdrawal shown under `services.ecs.suppliedWh`. This can include a previously unmet draw. |
 | `solar` | Only with a [solar water heater](solar-water.md), whose base charge is the heat of the sun: `sunlightWh` on the collectors, `pumpWh`, and `stoppedAtMaximum` in an hour in which the full tank kept the pump off. |
 | `extractedAir` | Only with a [water heater on extracted air](extract-water.md): the temperature and the flow of the air that the machine gets, and whether they limit the heat. With several machines these are means over them, because each gets all the air of its unit (AMB-213). |
-| `heaters` | Only with [several water heaters in one group](choices-equipment.md), or another number of tanks than homes (AMB-193): each sort with `tanksPerHome`, its volume, heat, electricity and temperatures. The other fields are then the sums, and the temperatures the means weighted by the litres of the tanks. |
+| `heaters` | Only with [several water heaters in one group](interpretations/hot-water.md), or another number of tanks than homes (AMB-193): each sort with `tanksPerHome`, its volume, heat, electricity and temperatures. The other fields are then the sums, and the temperatures the means weighted by the litres of the tanks. |
 | `ambientC` | The temperature used to compute standing losses. It can differ from the room and outdoor temperatures. |
 
 Compare sums against `finalEnergy.detail.monthly[i].tankCharge` and `finalEnergy.detail.annual.tankCharge`. The period fields drop the `Wh` suffix, with `unservedChargeWh` named `unservedChargeDiagnostic`. For an installed backup compare its injected heat with `integratedTankBackup.supplied` in the same period. Temperatures and controller states describe individual hours.
@@ -75,7 +75,7 @@ const primaryNetwork = {
 
 A gas boiler that [heats a whole building](collective.md#one-boiler-for-the-building) can have the same loop, with or without a tank, in `hotWater.declaration.primaryNetwork`. So can a [heat pump for the whole building](collective.md#one-heat-pump-for-the-building), in `system.secondary.primaryNetwork`.
 
-The method does not say how much water goes round. [AMB-195](choices-equipment.md) says what the library takes and what it does not calculate.
+The method does not say how much water goes round. [AMB-195](interpretations/hot-water.md) says what the library takes and what it does not calculate.
 
 ## A tank outside the heated rooms
 
@@ -94,7 +94,7 @@ const outsideReport = await simulate(compile(outside, teachingClimate(siteOf(out
 console.log(outsideReport.hours.energy[0].storage.ambientC, outsideReport.hours.energy[0].outdoorC)
 ```
 
-`bufferThermalCoefficient` is the coefficient b of the space: 0 is as warm as indoors, 1 as cold as outdoors. A house [described by its shape](any-shape.md#the-hot-water-tank-in-the-garage) can say `GARAGE` and gets b from its garage.
+`bufferThermalCoefficient` is the coefficient b of the space: 0 is as warm as indoors, 1 as cold as outdoors. A house [described by its shape](any-shape/rooms.md#the-hot-water-tank-in-the-garage) can say `GARAGE` and gets b from its garage.
 
 - **The air around the tank** is b × outdoor + (1 − b) × 23 °C, every hour. (AMB-116)
 - **The heat it loses** does not reach the rooms, in Th-C or in Th-D. It does not warm the garage either, because the method has no such term.

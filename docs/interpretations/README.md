@@ -1,0 +1,331 @@
+# Interpretations
+
+An AMB number marks a place where the text leaves a choice, or where the library departs from it. This page says where each one is explained. [How to read the annotations](../decisions.md#how-to-read-the-annotations) says more about the numbers.
+
+This page is written by `npm run interpretations`. Change the entry, not this page.
+
+## By subject
+
+- [Air-to-air heat pumps and cooling](air-to-air.md)
+- [Boilers and stoves of a home](boilers.md)
+- [Ceiling fans](fans.md)
+- [Flats, rows of houses, shared areas and lifts](flats.md)
+- [Heat balance, people and heat storage](heat-balance.md)
+- [Heat pump and solar water heaters](water-heaters.md)
+- [Heat pumps on water and on the ground](heat-pumps.md)
+- [Heating and cooling seasons](seasons.md)
+- [Hot water tanks and pipes](hot-water.md)
+- [Mechanical ventilation](ventilation.md)
+- [Offices](offices.md)
+- [Opening the windows, and air through the envelope](openings.md)
+- [Radiators, electric heaters and heating pipes](emitters.md)
+- [Results and ceilings](results.md)
+- [Shared boilers and heat networks](shared-boilers.md)
+- [Shared heat pumps](shared-heat-pumps.md)
+- [Shutters and blinds](shutters.md)
+- [Solar panels](solar-panels.md)
+- [Walls, ground and unheated spaces](walls.md)
+- [Windows, daylight and what shades them](windows.md)
+- [Zones and groups that share their air](zones.md)
+
+## By number
+
+| Number | Subject | Page |
+| --- | --- | --- |
+| AMB-004 | The surface node is a mathematical aid | [Heat balance, people and heat storage](heat-balance.md#temperatures-radiation-and-heating-power) |
+| AMB-005 | Residential Bbio requires an attributed hygiene flow for each supported group and system | [Heat balance, people and heat storage](heat-balance.md#people-building-uses-and-mechanical-ventilation) |
+| AMB-006 | Residential occupancy comes from equivalent adults using dwelling count and average … | [Heat balance, people and heat storage](heat-balance.md#people-building-uses-and-mechanical-ventilation) |
+| AMB-008 | Cooling in homes uses 26 °C in the normal state and 30 °C in both reduced states | [Heat balance, people and heat storage](heat-balance.md#initial-conditions-and-seasonal-controls) |
+| AMB-010 | The heating and cooling response uses the prescribed 10 W/m² trials | [Heat balance, people and heat storage](heat-balance.md#temperatures-radiation-and-heating-power) |
+| AMB-011 | For residential lighting, transmitted luminous fluxes determine indoor daylight, then the … | [Windows, daylight and what shades them](windows.md#light-and-sun-through-a-window) |
+| AMB-013 | The annual balance uses assembled U-values directly | [Heat balance, people and heat storage](heat-balance.md#temperatures-radiation-and-heating-power) |
+| AMB-015 | A response below 0.001 K can still define a valid power demand | [Heat balance, people and heat storage](heat-balance.md#temperatures-radiation-and-heating-power) |
+| AMB-018 | For one to seven main rooms, start with the higher of the reduced kitchen plus wet-room … | [Heat balance, people and heat storage](heat-balance.md#people-building-uses-and-mechanical-ventilation) |
+| AMB-019 | The office ventilation schedule in chapter 15 sets supply and extract to 4 × S when … | [Heat balance, people and heat storage](heat-balance.md#people-building-uses-and-mechanical-ventilation) |
+| AMB-021 | The slab calculation uses the interior area A and exposed perimeter P to form B′ = 2A/P, … | [Walls, ground and unheated spaces](walls.md#ground-and-unheated-attic) |
+| AMB-022 | For the unheated attic table method, supply the ventilation coefficient Uv,ue explicitly … | [Walls, ground and unheated spaces](walls.md#ground-and-unheated-attic) |
+| AMB-023 | Each openable exterior bay's opening coefficient is zero when unoccupied and 0.3 during … | [Opening the windows, and air through the envelope](openings.md#how-far-a-window-can-open) |
+| AMB-025 | Declare the maximum opening fraction over the whole bay, including fixed portions, with … | [Opening the windows, and air through the envelope](openings.md#how-far-a-window-can-open) |
+| AMB-026 | The residential manual Venetian blind calculation uses Figure 41 and the 15,000 lux … | [Shutters and blinds](shutters.md#worked-by-hand) |
+| AMB-027 | The direct luminous efficacy polynomial in §3.1.3.5 takes solar elevation in degrees in … | [Windows, daylight and what shades them](windows.md#light-and-sun-through-a-window) |
+| AMB-029 | The library leaves minority-use assimilation under article 2 of the arrêté outside its … | [Heat balance, people and heat storage](heat-balance.md#people-building-uses-and-mechanical-ventilation) |
+| AMB-031 | For wind-driven cross-ventilation, only openings inclined at least 60° from horizontal … | [Opening the windows, and air through the envelope](openings.md#how-far-a-window-can-open) |
+| AMB-034 | Equation 365 needs the preceding end mass temperature, so Bbio requires an explicit … | [Heat balance, people and heat storage](heat-balance.md#initial-conditions-and-seasonal-controls) |
+| AMB-035 | The scope of the interpolation note in Annexe IV §1.5.2 remains unresolved | [Walls, ground and unheated spaces](walls.md#ground-and-unheated-attic) |
+| AMB-036 | A hot hour counts its whole excess above the limit towards the start of the cooling … | [Heat balance, people and heat storage](heat-balance.md#initial-conditions-and-seasonal-controls) |
+| AMB-037 | At the 09:00 legal-time decision, each four-week discomfort sum or mean need uses the … | [Heat balance, people and heat storage](heat-balance.md#initial-conditions-and-seasonal-controls) |
+| AMB-039 | Equation 834 passes each group's final humidity ratio to the next hour but leaves the … | [Heat balance, people and heat storage](heat-balance.md#initial-conditions-and-seasonal-controls) |
+| AMB-040 | Internal radiation reaches the mass, lightweight partitions and glazing in proportion to … | [Heat balance, people and heat storage](heat-balance.md#temperatures-radiation-and-heating-power) |
+| AMB-042 | Occupied nights | [Opening the windows, and air through the envelope](openings.md#when-a-window-opens) |
+| AMB-043 | Overhang clearance | [Windows, daylight and what shades them](windows.md#obstacles-and-overhangs) |
+| AMB-044 | Heating demand after a restart | [Heating and cooling seasons](seasons.md#heating-and-cooling-seasons) |
+| AMB-045 | Base and boost flows | [Mechanical ventilation](ventilation.md#heat-storage-and-mechanical-ventilation) |
+| AMB-046 | Ventilation in Th-D | [Mechanical ventilation](ventilation.md#heat-storage-and-mechanical-ventilation) |
+| AMB-047 | Slow thermal response | [Heat balance, people and heat storage](heat-balance.md#heat-storage) |
+| AMB-048 | Adaptive opening threshold | [Opening the windows, and air through the envelope](openings.md#when-a-window-opens) |
+| AMB-049 | Permitted hours | [Ceiling fans](fans.md#ceiling-fans) |
+| AMB-050 | Several fans of one type | [Ceiling fans](fans.md#ceiling-fans) |
+| AMB-051 | Night operation | [Ceiling fans](fans.md#ceiling-fans) |
+| AMB-052 | The limit for the start of the cooling season | [Heating and cooling seasons](seasons.md#heating-and-cooling-seasons) |
+| AMB-053 | Duct leaks inside the heated volume | [Mechanical ventilation](ventilation.md#heat-storage-and-mechanical-ventilation) |
+| AMB-054 | First spring restart test | [Heating and cooling seasons](seasons.md#heating-and-cooling-seasons) |
+| AMB-055 | Absence | [Opening the windows, and air through the envelope](openings.md#when-a-window-opens) |
+| AMB-056 | Air conditioning and fans together | [Ceiling fans](fans.md#ceiling-fans) |
+| AMB-057 | Cooling allowance at exactly 400 or 800 m | [Results and ceilings](results.md#results) |
+| AMB-058 | Shared heat pump and hot water | [Heat pumps on water and on the ground](heat-pumps.md#heating-and-hot-water-with-one-heat-pump) |
+| AMB-059 | Heat pump cutoffs | [Heat pumps on water and on the ground](heat-pumps.md#heating-and-hot-water-with-one-heat-pump) |
+| AMB-060 | Shared heat pump and tank coil | [Hot water tanks and pipes](hot-water.md#domestic-hot-water-and-storage) |
+| AMB-061 | Heating season in Th-D | [Heat pumps on water and on the ground](heat-pumps.md#heating-and-hot-water-with-one-heat-pump) |
+| AMB-062 | When the tank reheats | [Hot water tanks and pipes](hot-water.md#domestic-hot-water-and-storage) |
+| AMB-063 | Separate heat pump water heater | [Hot water tanks and pipes](hot-water.md#domestic-hot-water-and-storage) |
+| AMB-064 | Split cooling and moisture | [Air-to-air heat pumps and cooling](air-to-air.md#cooling) |
+| AMB-065 | Integrated resistance backup | [Hot water tanks and pipes](hot-water.md#domestic-hot-water-and-storage) |
+| AMB-066 | Declaring an electric element | [Hot water tanks and pipes](hot-water.md#domestic-hot-water-and-storage) |
+| AMB-067 | Comparing a result with its limit | [Results and ceilings](results.md#ceilings) |
+| AMB-068 | Hot-water pipes in heated space | [Hot water tanks and pipes](hot-water.md#domestic-hot-water-and-storage) |
+| AMB-069 | Boiler auxiliary electricity | [Boilers and stoves of a home](boilers.md#gas-boilers) |
+| AMB-070 | Boiler gas use | [Boilers and stoves of a home](boilers.md#gas-boilers) |
+| AMB-071 | Pellet stove losses | [Boilers and stoves of a home](boilers.md#wood-and-pellet-stoves) |
+| AMB-072 | Solar buffer openings | [Walls, ground and unheated spaces](walls.md#sunspaces-and-other-unheated-spaces) |
+| AMB-073 | Air temperature next to a solar buffer | [Walls, ground and unheated spaces](walls.md#sunspaces-and-other-unheated-spaces) |
+| AMB-074 | Instantaneous gas water heater | [Boilers and stoves of a home](boilers.md#gas-boilers) |
+| AMB-075 | Manual log stove losses | [Boilers and stoves of a home](boilers.md#wood-and-pellet-stoves) |
+| AMB-076 | Hot water takes priority | [Heat pumps on water and on the ground](heat-pumps.md#heating-and-hot-water-with-one-heat-pump) |
+| AMB-077 | Manual windows during cooling | [Opening the windows, and air through the envelope](openings.md#when-a-window-opens) |
+| AMB-078 | Air passing through a fictitious hall | [Zones and groups that share their air](zones.md#pressure-and-height-of-a-zone) |
+| AMB-079 | Monthly and annual Bbio | [Results and ceilings](results.md#results) |
+| AMB-080 | Window orientation shares | [Results and ceilings](results.md#results) |
+| AMB-081 | Restart after a setback | [Heat pumps on water and on the ground](heat-pumps.md#heating-and-hot-water-with-one-heat-pump) |
+| AMB-082 | Heating in the remaining time | [Heat pumps on water and on the ground](heat-pumps.md#heating-and-hot-water-with-one-heat-pump) |
+| AMB-083 | An automatically managed shutter or roller blind keeps the branch of its temperature … | [Shutters and blinds](shutters.md#automatic-shutters-and-roller-blinds) |
+| AMB-084 | A party wall has heated rooms on both faces | [Walls, ground and unheated spaces](walls.md#ground-and-unheated-attic) |
+| AMB-085 | A long obstacle in front of a side could be the distant vertical plane of Annexe III Eq. … | [Windows, daylight and what shades them](windows.md#obstacles-and-overhangs) |
+| AMB-086 | In the first hour of the year no earlier temperature exists for an automatic shutter or … | [Shutters and blinds](shutters.md#automatic-shutters-and-roller-blinds) |
+| AMB-087 | In Th-D an automatic control keeps its own matrix, Figure 44, also after a hot day of the … | [Shutters and blinds](shutters.md#automatic-shutters-and-roller-blinds) |
+| AMB-088 | Cooling season in Th-D | [Heating and cooling seasons](seasons.md#heating-and-cooling-seasons) |
+| AMB-089 | Radiators with an electric emitter elsewhere in the house | [Radiators, electric heaters and heating pipes](emitters.md#radiators-beside-electric-heaters) |
+| AMB-090 | Status of the auxiliary power in a study file | [Heat pumps on water and on the ground](heat-pumps.md#values-of-a-heat-pump-in-a-study-file) |
+| AMB-091 | Car parks in a study file | [Flats, rows of houses, shared areas and lifts](flats.md#halls-stairs-and-car-parks) |
+| AMB-092 | What the car park adds to a house | [Flats, rows of houses, shared areas and lifts](flats.md#halls-stairs-and-car-parks) |
+| AMB-093 | An upper floor smaller than the ground floor can have a lower attic against its walls | [Walls, ground and unheated spaces](walls.md#ground-and-unheated-attic) |
+| AMB-094 | The wall between the house and an unheated garage is a loss surface | [Walls, ground and unheated spaces](walls.md#ground-and-unheated-attic) |
+| AMB-095 | The factors Sw and Tl of a window take in its reveal, through the coefficients Fbati | [Windows, daylight and what shades them](windows.md#light-and-sun-through-a-window) |
+| AMB-096 | Rooms beyond the 100 m² of a pellet stove | [Boilers and stoves of a home](boilers.md#wood-and-pellet-stoves) |
+| AMB-097 | A window in a slope over heated rooms | [Windows, daylight and what shades them](windows.md#light-and-sun-through-a-window) |
+| AMB-098 | One hour for heating and hot water | [Boilers and stoves of a home](boilers.md#gas-boilers) |
+| AMB-099 | Classes of the slow heat storage | [Heat balance, people and heat storage](heat-balance.md#heat-storage) |
+| AMB-100 | Condensing boiler with cool water | [Boilers and stoves of a home](boilers.md#gas-boilers) |
+| AMB-101 | Heated rooms over an unheated garage | [Walls, ground and unheated spaces](walls.md#ground-and-unheated-attic) |
+| AMB-102 | Soil against the walls of a heated ground floor | [Walls, ground and unheated spaces](walls.md#ground-and-unheated-attic) |
+| AMB-103 | The overhang and the fins of a window of a shape | [Windows, daylight and what shades them](windows.md#obstacles-and-overhangs) |
+| AMB-104 | An unheated sunspace of a shape is a solarised buffer space | [Walls, ground and unheated spaces](walls.md#sunspaces-and-other-unheated-spaces) |
+| AMB-105 | What shades a sunspace and what lies behind it | [Walls, ground and unheated spaces](walls.md#sunspaces-and-other-unheated-spaces) |
+| AMB-106 | Fans in several rooms | [Ceiling fans](fans.md#ceiling-fans) |
+| AMB-110 | Shares | [Air-to-air heat pumps and cooling](air-to-air.md#one-unit-with-electric-heaters-in-the-other-rooms) |
+| AMB-111 | Rooms of part B | [Air-to-air heat pumps and cooling](air-to-air.md#one-unit-with-electric-heaters-in-the-other-rooms) |
+| AMB-112 | A unit that is too small | [Air-to-air heat pumps and cooling](air-to-air.md#one-unit-with-electric-heaters-in-the-other-rooms) |
+| AMB-113 | Bathrooms, and rooms without a heater | [Air-to-air heat pumps and cooling](air-to-air.md#one-unit-with-electric-heaters-in-the-other-rooms) |
+| AMB-114 | Several units, and units that cool | [Air-to-air heat pumps and cooling](air-to-air.md#one-unit-with-electric-heaters-in-the-other-rooms) |
+| AMB-115 | Emission and shortfalls | [Air-to-air heat pumps and cooling](air-to-air.md#one-unit-with-electric-heaters-in-the-other-rooms) |
+| AMB-116 | A separate tank outside the heated rooms | [Hot water tanks and pipes](hot-water.md#a-tank-or-pipes-outside-the-heated-rooms) |
+| AMB-117 | Hot-water pipes outside the heated rooms | [Hot water tanks and pipes](hot-water.md#a-tank-or-pipes-outside-the-heated-rooms) |
+| AMB-118 | Cold air of a water heater in a garage | [Hot water tanks and pipes](hot-water.md#a-tank-or-pipes-outside-the-heated-rooms) |
+| AMB-119 | Air ducts of a water heater in a garage | [Hot water tanks and pipes](hot-water.md#a-tank-or-pipes-outside-the-heated-rooms) |
+| AMB-120 | From the test to the loop | [Heat pump and solar water heaters](water-heaters.md#solar-water-heater) |
+| AMB-121 | Conventional values of a kit | [Heat pump and solar water heaters](water-heaters.md#solar-water-heater) |
+| AMB-122 | An hour of the pump | [Heat pump and solar water heaters](water-heaters.md#solar-water-heater) |
+| AMB-123 | The highest temperature of the tank | [Heat pump and solar water heaters](water-heaters.md#solar-water-heater) |
+| AMB-124 | Unequal layers | [Heat pump and solar water heaters](water-heaters.md#solar-water-heater) |
+| AMB-125 | Where the element and its sensor sit | [Heat pump and solar water heaters](water-heaters.md#solar-water-heater) |
+| AMB-126 | When the element runs | [Heat pump and solar water heaters](water-heaters.md#solar-water-heater) |
+| AMB-127 | Losses once | [Heat pump and solar water heaters](water-heaters.md#solar-water-heater) |
+| AMB-128 | Air around the tank | [Heat pump and solar water heaters](water-heaters.md#solar-water-heater) |
+| AMB-129 | Sunlight on the collectors | [Heat pump and solar water heaters](water-heaters.md#solar-water-heater) |
+| AMB-130 | Assessed values of a humidity-controlled system | [Mechanical ventilation](ventilation.md#heat-storage-and-mechanical-ventilation) |
+| AMB-131 | Air inlets of a humidity-controlled system | [Mechanical ventilation](ventilation.md#heat-storage-and-mechanical-ventilation) |
+| AMB-132 | Extra wet rooms in the BAHIA table | [Mechanical ventilation](ventilation.md#heat-storage-and-mechanical-ventilation) |
+| AMB-133 | Probes, collectors and refrigerant | [Heat pumps on water and on the ground](heat-pumps.md#a-heat-pump-on-the-ground) |
+| AMB-134 | The first hour after a rest | [Heat pumps on water and on the ground](heat-pumps.md#a-heat-pump-on-the-ground) |
+| AMB-135 | The pump of the ground | [Heat pumps on water and on the ground](heat-pumps.md#a-heat-pump-on-the-ground) |
+| AMB-136 | Refrigerant in the soil | [Heat pumps on water and on the ground](heat-pumps.md#a-heat-pump-on-the-ground) |
+| AMB-137 | Buffer tank for heating | [Heat pumps on water and on the ground](heat-pumps.md#a-heat-pump-on-the-ground) |
+| AMB-138 | The floor that is cooled with the ground | [Heat pumps on water and on the ground](heat-pumps.md#a-heat-pump-on-the-ground) |
+| AMB-139 | One source for heat and cold | [Heat pumps on water and on the ground](heat-pumps.md#a-heat-pump-on-the-ground) |
+| AMB-140 | Still a house without air conditioning | [Heat pumps on water and on the ground](heat-pumps.md#a-heat-pump-on-the-ground) |
+| AMB-141 | Flows of blown-in air | [Mechanical ventilation](ventilation.md#air-that-is-only-blown-in) |
+| AMB-142 | Outlets for blown-in air | [Mechanical ventilation](ventilation.md#air-that-is-only-blown-in) |
+| AMB-143 | Fan, filter and preheating of blown-in air | [Mechanical ventilation](ventilation.md#air-that-is-only-blown-in) |
+| AMB-144 | Open rooms beside an attic | [Walls, ground and unheated spaces](walls.md#ground-and-unheated-attic) |
+| AMB-145 | One roof over both | [Walls, ground and unheated spaces](walls.md#ground-and-unheated-attic) |
+| AMB-146 | Height of a zone with two ceilings | [Walls, ground and unheated spaces](walls.md#ground-and-unheated-attic) |
+| AMB-147 | Walls of several types | [Walls, ground and unheated spaces](walls.md#walls-and-what-meets-them) |
+| AMB-148 | The edge where two wall types meet | [Walls, ground and unheated spaces](walls.md#walls-and-what-meets-them) |
+| AMB-149 | An inner wall that meets an outer wall and interrupts its insulation is a junction « … | [Walls, ground and unheated spaces](walls.md#walls-and-what-meets-them) |
+| AMB-150 | A pergola above a window | [Windows, daylight and what shades them](windows.md#pergolas-and-fixed-slats) |
+| AMB-151 | What the rules do not see of a pergola | [Windows, daylight and what shades them](windows.md#pergolas-and-fixed-slats) |
+| AMB-152 | A pergola or slats with another shade | [Windows, daylight and what shades them](windows.md#pergolas-and-fixed-slats) |
+| AMB-153 | Fixed slats before a window | [Windows, daylight and what shades them](windows.md#pergolas-and-fixed-slats) |
+| AMB-154 | Between the values of the tables | [Windows, daylight and what shades them](windows.md#pergolas-and-fixed-slats) |
+| AMB-155 | Systems beside each other | [Mechanical ventilation](ventilation.md#several-extraction-systems) |
+| AMB-156 | Two flows in a list | [Mechanical ventilation](ventilation.md#several-extraction-systems) |
+| AMB-157 | A fan with a humidity switch and no evaluation | [Mechanical ventilation](ventilation.md#several-extraction-systems) |
+| AMB-158 | Hour of a clock with set times | [Shutters and blinds](shutters.md#automatic-shutters-and-roller-blinds) |
+| AMB-159 | Temperature of the control | [Shutters and blinds](shutters.md#automatic-shutters-and-roller-blinds) |
+| AMB-160 | The hours of the night in the comfort limit | [Heating and cooling seasons](seasons.md#heating-and-cooling-seasons) |
+| AMB-161 | Water temperature of the heating pipes in mild weather | [Radiators, electric heaters and heating pipes](emitters.md#radiators-and-heating-pipes) |
+| AMB-162 | Exactly as warm outside as the limit | [Opening the windows, and air through the envelope](openings.md#when-a-window-opens) |
+| AMB-163 | Standby electricity when cooling is asked and none comes | [Air-to-air heat pumps and cooling](air-to-air.md#cooling) |
+| AMB-164 | Hours in which the demand is not met | [Results and ceilings](results.md#results) |
+| AMB-165 | Air inlets in the Bbio | [Opening the windows, and air through the envelope](openings.md#air-inlets-and-leaks) |
+| AMB-166 | Between the two lines of Figure 62 | [Opening the windows, and air through the envelope](openings.md#when-a-window-opens) |
+| AMB-167 | Power at rest when heating follows hot water | [Heat pumps on water and on the ground](heat-pumps.md#heating-and-hot-water-with-one-heat-pump) |
+| AMB-168 | Frost in a heat exchanger without a protection | [Mechanical ventilation](ventilation.md#air-that-is-only-blown-in) |
+| AMB-169 | Lowest flow in a heating circuit with variable flow | [Radiators, electric heaters and heating pipes](emitters.md#radiators-and-heating-pipes) |
+| AMB-170 | The one pressure of a zone holds at its floor | [Zones and groups that share their air](zones.md#pressure-and-height-of-a-zone) |
+| AMB-171 | The air that reaches the machine | [Heat pump and solar water heaters](water-heaters.md#water-heater-on-extracted-air) |
+| AMB-172 | Which ventilation can feed it | [Heat pump and solar water heaters](water-heaters.md#water-heater-on-extracted-air) |
+| AMB-173 | The most heat that the air can give | [Heat pump and solar water heaters](water-heaters.md#water-heater-on-extracted-air) |
+| AMB-174 | Electricity when the air is the limit | [Heat pump and solar water heaters](water-heaters.md#water-heater-on-extracted-air) |
+| AMB-175 | One fan | [Heat pump and solar water heaters](water-heaters.md#water-heater-on-extracted-air) |
+| AMB-176 | Values at the flow of the house | [Heat pump and solar water heaters](water-heaters.md#water-heater-on-extracted-air) |
+| AMB-177 | A row of houses as its mean home | [Flats, rows of houses, shared areas and lifts](flats.md#the-mean-home) |
+| AMB-178 | Emitter class 3 of a heat pump on radiators | [Heat pumps on water and on the ground](heat-pumps.md#values-of-a-heat-pump-in-a-study-file) |
+| AMB-179 | Default opening ratio in a study file | [Opening the windows, and air through the envelope](openings.md#how-far-a-window-can-open) |
+| AMB-180 | Flats as their mean flat | [Flats, rows of houses, shared areas and lifts](flats.md#the-mean-home) |
+| AMB-181 | Hot water of a flat | [Flats, rows of houses, shared areas and lifts](flats.md#the-mean-home) |
+| AMB-182 | Light of halls and stairs | [Flats, rows of houses, shared areas and lifts](flats.md#halls-stairs-and-car-parks) |
+| AMB-183 | Electric heaters that follow the presence of people | [Radiators, electric heaters and heating pipes](emitters.md#electric-heaters) |
+| AMB-184 | Heat pump water heater of a study file | [Heat pump and solar water heaters](water-heaters.md#heat-pump-water-heaters) |
+| AMB-185 | Status of a tank loss in a study file | [Hot water tanks and pipes](hot-water.md#tanks-pipes-and-taps-of-a-study-file) |
+| AMB-186 | Air-to-air machine of a study file | [Air-to-air heat pumps and cooling](air-to-air.md#machines-of-a-study-file) |
+| AMB-187 | Homes with different taps | [Hot water tanks and pipes](hot-water.md#tanks-pipes-and-taps-of-a-study-file) |
+| AMB-188 | Gas boiler of a study file | [Boilers and stoves of a home](boilers.md#gas-boilers) |
+| AMB-189 | Homes with different extract ventilation in a study file | [Mechanical ventilation](ventilation.md#several-extraction-systems) |
+| AMB-190 | Lowest water temperature of a condensing boiler in heating | [Boilers and stoves of a home](boilers.md#gas-boilers) |
+| AMB-191 | Horizon masks of a study file | [Windows, daylight and what shades them](windows.md#obstacles-and-overhangs) |
+| AMB-192 | Radiators of the gas boilers of a study file | [Radiators, electric heaters and heating pipes](emitters.md#radiators-and-heating-pipes) |
+| AMB-193 | Several water heaters in one group | [Hot water tanks and pipes](hot-water.md#tanks-pipes-and-taps-of-a-study-file) |
+| AMB-194 | Length of the hot-water pipes in a study file | [Hot water tanks and pipes](hot-water.md#tanks-pipes-and-taps-of-a-study-file) |
+| AMB-195 | Hot water loop with a pump | [Hot water tanks and pipes](hot-water.md#hot-water-loop) |
+| AMB-196 | Height for the wind pressure of a zone | [Zones and groups that share their air](zones.md#pressure-and-height-of-a-zone) |
+| AMB-197 | Two zones of flats in one building | [Zones and groups that share their air](zones.md#two-zones-of-flats) |
+| AMB-198 | Outlets without an evaluation in a study file | [Mechanical ventilation](ventilation.md#several-extraction-systems) |
+| AMB-199 | Radiators of the heat pumps of a study file | [Radiators, electric heaters and heating pipes](emitters.md#radiators-and-heating-pipes) |
+| AMB-200 | Self-regulating air inlets in a study file | [Mechanical ventilation](ventilation.md#several-extraction-systems) |
+| AMB-201 | Wood stove of a study file | [Boilers and stoves of a home](boilers.md#wood-and-pellet-stoves) |
+| AMB-202 | Three constants of a lift that the text gives twice | [Flats, rows of houses, shared areas and lifts](flats.md#lifts) |
+| AMB-203 | Electricity of a lift | [Flats, rows of houses, shared areas and lifts](flats.md#lifts) |
+| AMB-204 | Lifts of a study file | [Flats, rows of houses, shared areas and lifts](flats.md#lifts) |
+| AMB-205 | Electric heaters of several kinds in one home | [Radiators, electric heaters and heating pipes](emitters.md#electric-heaters) |
+| AMB-206 | DH and Cep of two zones of flats | [Zones and groups that share their air](zones.md#two-zones-of-flats) |
+| AMB-207 | When the equipment follows the season of the group | [Heating and cooling seasons](seasons.md#heating-and-cooling-seasons) |
+| AMB-208 | Homes with their own radiators and electric heater | [Radiators, electric heaters and heating pipes](emitters.md#radiators-beside-electric-heaters) |
+| AMB-209 | An unknown code for the annual inertia in a study file | [Heat balance, people and heat storage](heat-balance.md#heat-storage) |
+| AMB-210 | A roller blind worked by hand follows Figure 38 (p. 200) in Bbio, DH and Cep, with a … | [Shutters and blinds](shutters.md#worked-by-hand) |
+| AMB-211 | Venetian blinds of a study file | [Shutters and blinds](shutters.md#venetian-blinds) |
+| AMB-212 | Automatic Venetian blinds | [Shutters and blinds](shutters.md#venetian-blinds) |
+| AMB-213 | Several water heaters on one ventilation unit | [Heat pump and solar water heaters](water-heaters.md#water-heater-on-extracted-air) |
+| AMB-214 | A water heater with another connection than the heating | [Heating and cooling seasons](seasons.md#heating-and-cooling-seasons) |
+| AMB-215 | A group that a study file marks as the Hall | [Zones and groups that share their air](zones.md#pressure-and-height-of-a-zone) |
+| AMB-217 | Where a window starts to open | [Opening the windows, and air through the envelope](openings.md#when-a-window-opens) |
+| AMB-218 | One boiler for a building, with shared heating pipes | [Shared boilers and heat networks](shared-boilers.md#gas-boilers) |
+| AMB-219 | Day and night where people overrule an automatic control | [Shutters and blinds](shutters.md#automatic-shutters-and-roller-blinds) |
+| AMB-220 | Two zones of flats on one boiler | [Shared boilers and heat networks](shared-boilers.md#several-zones-buildings-or-houses-on-one-plant) |
+| AMB-221 | A tank that the shared gas boiler warms | [Shared boilers and heat networks](shared-boilers.md#gas-boilers) |
+| AMB-222 | Several equal boilers, and boilers that do not condense | [Shared boilers and heat networks](shared-boilers.md#gas-boilers) |
+| AMB-223 | Shared gas boilers of a study file | [Shared boilers and heat networks](shared-boilers.md#gas-boilers) |
+| AMB-224 | The solar panels of a building of flats cover a fraction of all its uses | [Solar panels](solar-panels.md#panels-of-a-building-and-of-a-study-file) |
+| AMB-225 | Solar panels of a study file | [Solar panels](solar-panels.md#panels-of-a-building-and-of-a-study-file) |
+| AMB-226 | One heat pump for all homes of a building, with its tanks | [Shared heat pumps](shared-heat-pumps.md#one-heat-pump-for-all-homes) |
+| AMB-227 | A gas boiler as second heater behind a shared heat pump | [Shared heat pumps](shared-heat-pumps.md#a-boiler-behind-the-heat-pump) |
+| AMB-228 | Shared heat pumps of a study file | [Shared heat pumps](shared-heat-pumps.md#one-heat-pump-for-all-homes) |
+| AMB-229 | Fans of flats | [Ceiling fans](fans.md#ceiling-fans) |
+| AMB-230 | DH of several groups that share the air of a zone | [Zones and groups that share their air](zones.md#several-groups-in-one-zone) |
+| AMB-231 | Tanks that serve several groups | [Hot water tanks and pipes](hot-water.md#tanks-pipes-and-taps-of-a-study-file) |
+| AMB-232 | Finished values with a permit from May 2026 | [Walls, ground and unheated spaces](walls.md#walls-and-what-meets-them) |
+| AMB-233 | Consumption of several groups that share the air of a zone | [Zones and groups that share their air](zones.md#several-groups-in-one-zone) |
+| AMB-234 | Houses in a row on one generation | [Shared boilers and heat networks](shared-boilers.md#several-zones-buildings-or-houses-on-one-plant) |
+| AMB-235 | Two zones of flats that air crosses alike in a study file | [Zones and groups that share their air](zones.md#two-zones-of-flats) |
+| AMB-236 | Electric tanks of a study file, for DH | [Hot water tanks and pipes](hot-water.md#tanks-pipes-and-taps-of-a-study-file) |
+| AMB-237 | The power of an inverter that nobody declared | [Solar panels](solar-panels.md#panels-of-a-building-and-of-a-study-file) |
+| AMB-238 | Opening height in a study file and a described house | [Opening the windows, and air through the envelope](openings.md#how-far-a-window-can-open) |
+| AMB-241 | A thermal bridge to an unheated space that a study file does not have | [Walls, ground and unheated spaces](walls.md#sunspaces-and-other-unheated-spaces) |
+| AMB-242 | Several values of airtightness in one zone of a study file | [Opening the windows, and air through the envelope](openings.md#air-inlets-and-leaks) |
+| AMB-243 | A water heater with a compressor of variable speed | [Heat pump and solar water heaters](water-heaters.md#heat-pump-water-heaters) |
+| AMB-246 | A sunlit unheated space in a study file | [Walls, ground and unheated spaces](walls.md#sunspaces-and-other-unheated-spaces) |
+| AMB-251 | The substation of a heat network | [Shared boilers and heat networks](shared-boilers.md#heat-networks) |
+| AMB-252 | The substation of a heat network in a study file | [Shared boilers and heat networks](shared-boilers.md#heat-networks) |
+| AMB-256 | Several buildings on one plant | [Shared boilers and heat networks](shared-boilers.md#several-zones-buildings-or-houses-on-one-plant) |
+| AMB-257 | Several buildings of a study file on one plant | [Shared boilers and heat networks](shared-boilers.md#several-zones-buildings-or-houses-on-one-plant) |
+| AMB-258 | Rooms without an emitter in a study file | [Radiators, electric heaters and heating pipes](emitters.md#electric-heaters) |
+| AMB-261 | Reversible machines that serve all flats | [Air-to-air heat pumps and cooling](air-to-air.md#machines-of-a-study-file) |
+| AMB-262 | Indoor units with ducts and fans of their own | [Air-to-air heat pumps and cooling](air-to-air.md#machines-of-a-study-file) |
+| AMB-263 | A certified auxiliary power of 0 in a reversible machine | [Air-to-air heat pumps and cooling](air-to-air.md#machines-of-a-study-file) |
+| AMB-266 | Hot-water pipes to the taps outside the heated volume, in a study file | [Hot water tanks and pipes](hot-water.md#a-tank-or-pipes-outside-the-heated-rooms) |
+| AMB-267 | Automatic shutters whose temperature limits nobody declared | [Shutters and blinds](shutters.md#automatic-shutters-and-roller-blinds) |
+| AMB-270 | A coil that follows the need | [Air-to-air heat pumps and cooling](air-to-air.md#machines-of-a-study-file) |
+| AMB-271 | Several machines in a group, and machines of several groups | [Air-to-air heat pumps and cooling](air-to-air.md#machines-of-a-study-file) |
+| AMB-272 | Heaters of two sorts beside indoor units | [Air-to-air heat pumps and cooling](air-to-air.md#machines-of-a-study-file) |
+| AMB-273 | A default auxiliary power beside a written share | [Air-to-air heat pumps and cooling](air-to-air.md#machines-of-a-study-file) |
+| AMB-275 | A share of 0 for the second heater of a tank | [Hot water tanks and pipes](hot-water.md#tanks-pipes-and-taps-of-a-study-file) |
+| AMB-276 | Radiators of one group in several unequal records | [Radiators, electric heaters and heating pipes](emitters.md#radiators-and-heating-pipes) |
+| AMB-277 | Several kinds of electric heaters beside radiators | [Radiators, electric heaters and heating pipes](emitters.md#radiators-beside-electric-heaters) |
+| AMB-278 | An air-to-air machine that only heats, in a study file | [Air-to-air heat pumps and cooling](air-to-air.md#machines-of-a-study-file) |
+| AMB-279 | A convective share that the study enters | [Radiators, electric heaters and heating pipes](emitters.md#electric-heaters) |
+| AMB-280 | Wood boilers for a whole building | [Shared boilers and heat networks](shared-boilers.md#wood-boilers) |
+| AMB-281 | Wood boilers of a study file | [Shared boilers and heat networks](shared-boilers.md#wood-boilers) |
+| AMB-282 | A second tank for the boiler behind a heat pump | [Shared heat pumps](shared-heat-pumps.md#a-boiler-behind-the-heat-pump) |
+| AMB-283 | A second tank in a study file | [Shared heat pumps](shared-heat-pumps.md#a-boiler-behind-the-heat-pump) |
+| AMB-284 | The classes of annual inertia in a study file | [Heat balance, people and heat storage](heat-balance.md#heat-storage) |
+| AMB-285 | Flats that air crosses in winter and not in summer, in a study file | [Zones and groups that share their air](zones.md#two-zones-of-flats) |
+| AMB-286 | A water heater on the air of other flats, in a study file | [Heat pump and solar water heaters](water-heaters.md#water-heater-on-extracted-air) |
+| AMB-287 | Emitter class and constant water temperature that contradict the radiators, in a study file | [Radiators, electric heaters and heating pipes](emitters.md#radiators-and-heating-pipes) |
+| AMB-288 | Permits of 2022 and 2023 | [Results and ceilings](results.md#ceilings) |
+| AMB-289 | Ceilings of a building of flats | [Results and ceilings](results.md#ceilings) |
+| AMB-290 | A heat pump water heater that stays below 55 °C for a week | [Heat pump and solar water heaters](water-heaters.md#heat-pump-water-heaters) |
+| AMB-291 | A machine for the air of the rooms and hot water that never cools | [Air-to-air heat pumps and cooling](air-to-air.md#machines-of-a-study-file) |
+| AMB-295 | Formulas and surface films of the crawl space | [Walls, ground and unheated spaces](walls.md#ground-and-unheated-attic) |
+| AMB-296 | Perimeter of the crawl space | [Walls, ground and unheated spaces](walls.md#ground-and-unheated-attic) |
+| AMB-297 | What belongs to the U of the floor | [Walls, ground and unheated spaces](walls.md#ground-and-unheated-attic) |
+| AMB-298 | The facts for the ceilings in a study file | [Results and ceilings](results.md#ceilings) |
+| AMB-299 | Ceilings of flats in several zones | [Results and ceilings](results.md#ceilings) |
+| AMB-300 | One outdoor unit for the rooms and the tank | [Air-to-air heat pumps and cooling](air-to-air.md#one-outdoor-unit-for-the-rooms-and-the-tank) |
+| AMB-301 | The time that is left for the rooms | [Air-to-air heat pumps and cooling](air-to-air.md#one-outdoor-unit-for-the-rooms-and-the-tank) |
+| AMB-302 | Power at rest beside hot water | [Air-to-air heat pumps and cooling](air-to-air.md#one-outdoor-unit-for-the-rooms-and-the-tank) |
+| AMB-303 | Air units and heaters by their written shares | [Air-to-air heat pumps and cooling](air-to-air.md#one-outdoor-unit-for-the-rooms-and-the-tank) |
+| AMB-304 | Written shares that are not those of the table | [Air-to-air heat pumps and cooling](air-to-air.md#one-outdoor-unit-for-the-rooms-and-the-tank) |
+| AMB-305 | Cooling in a part of the floor | [Air-to-air heat pumps and cooling](air-to-air.md#one-outdoor-unit-for-the-rooms-and-the-tank) |
+| AMB-306 | Such a machine in a study file | [Air-to-air heat pumps and cooling](air-to-air.md#one-outdoor-unit-for-the-rooms-and-the-tank) |
+| AMB-307 | Boilers behind heat pumps among the heated rooms, in a study file | [Shared heat pumps](shared-heat-pumps.md#a-boiler-behind-the-heat-pump) |
+| AMB-311 | The row of a default tank loss follows the file | [Hot water tanks and pipes](hot-water.md#tanks-pipes-and-taps-of-a-study-file) |
+| AMB-312 | No second test beside a backup in the same tank | [Hot water tanks and pipes](hot-water.md#domestic-hot-water-and-storage) |
+| AMB-313 | The bath in a study file | [Hot water tanks and pipes](hot-water.md#domestic-hot-water-and-storage) |
+| AMB-314 | Hot water of a gas boiler outside the heating season | [Boilers and stoves of a home](boilers.md#gas-boilers) |
+| AMB-315 | Hot water on the last day of the year | [Hot water tanks and pipes](hot-water.md#domestic-hot-water-and-storage) |
+| AMB-316 | Heat from the tank before the first hour | [Hot water tanks and pipes](hot-water.md#domestic-hot-water-and-storage) |
+| AMB-317 | The heating clock after 31 December | [Heating and cooling seasons](seasons.md#heating-and-cooling-seasons) |
+| AMB-318 | Power at rest of a reversible machine in cooling | [Air-to-air heat pumps and cooling](air-to-air.md#cooling) |
+| AMB-319 | Heat stored over the year | [Heat balance, people and heat storage](heat-balance.md#heat-storage) |
+| AMB-330 | Pipes of the radiators outside the heated volume, in a study file | [Radiators, electric heaters and heating pipes](emitters.md#radiators-and-heating-pipes) |
+| AMB-331 | Radiators with the class of another emitter, in a study file | [Radiators, electric heaters and heating pipes](emitters.md#radiators-and-heating-pipes) |
+| AMB-332 | Radiators that heat with computers | [Radiators, electric heaters and heating pipes](emitters.md#radiators-that-heat-with-computers) |
+| AMB-333 | Radiators with computers beside other electric heaters | [Radiators, electric heaters and heating pipes](emitters.md#radiators-that-heat-with-computers) |
+| AMB-334 | The emitter of a radiator with computers | [Radiators, electric heaters and heating pipes](emitters.md#radiators-that-heat-with-computers) |
+| AMB-335 | A part of a radiator for the mean home | [Radiators, electric heaters and heating pipes](emitters.md#radiators-that-heat-with-computers) |
+| AMB-336 | An exchange area of zero for the slow heat storage | [Heat balance, people and heat storage](heat-balance.md#heat-storage) |
+| AMB-337 | A substation without a tank in a study file | [Shared boilers and heat networks](shared-boilers.md#heat-networks) |
+| AMB-338 | Results in a study file without hot water | [Results and ceilings](results.md#results) |
+| AMB-339 | The default loss at rest of wood boilers, closest to official results | [Shared boilers and heat networks](shared-boilers.md#wood-boilers) |
+| AMB-345 | An electric tank beside heat pump water heaters | [Heat pump and solar water heaters](water-heaters.md#heat-pump-water-heaters) |
+| AMB-346 | Electric towel rails with typology 5 in a study file | [Radiators, electric heaters and heating pipes](emitters.md#electric-heaters) |
+| AMB-347 | Water heaters that serve both zones of a building, for Cep | [Heat pump and solar water heaters](water-heaters.md#heat-pump-water-heaters) |
+| AMB-348 | One heat pump for the rooms of several homes, without a tank | [Shared heat pumps](shared-heat-pumps.md#a-heat-pump-that-only-heats-the-rooms) |
+| AMB-349 | Electric heaters beside a heat pump that only heats | [Radiators, electric heaters and heating pipes](emitters.md#radiators-beside-electric-heaters) |
+| AMB-350 | A heat pump for heated floors, without a tank, in a study file | [Shared heat pumps](shared-heat-pumps.md#a-heat-pump-that-only-heats-the-rooms) |
+| AMB-351 | A heat pump that also cools the floors that it heats | [Shared heat pumps](shared-heat-pumps.md#a-heat-pump-that-also-cools-the-floors) |
+| AMB-352 | Such a machine and its floors in a study file | [Shared heat pumps](shared-heat-pumps.md#a-heat-pump-that-also-cools-the-floors) |
+| AMB-353 | Electricity of a boiler, closest to official results | [Boilers and stoves of a home](boilers.md#gas-boilers) |
+| AMB-360 | Shutters and blinds of offices without people | [Offices](offices.md#bbio-of-offices) |
+| AMB-361 | Air of offices in a study file | [Offices](offices.md#bbio-of-offices) |
+| AMB-362 | Parts of the floor in the lighting records | [Offices](offices.md#bbio-of-offices) |
+| AMB-363 | Light of a meeting room | [Offices](offices.md#bbio-of-offices) |

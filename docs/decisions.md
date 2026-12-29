@@ -6,7 +6,7 @@ The table uses **PDF page numbers** in the ministry file. Search by equation if 
 
 | Question | Open the method | Reproduce it |
 | --- | --- | --- |
-| How does a hot hour count towards season control? | [p. 77 · Eq. 61](https://rt-re-batiment.developpement-durable.gouv.fr/IMG/pdf/annexeiii_arrete_4_aout_2021_complet_compresse.pdf#page=77) | [Comfort decisions](choices-comfort.md) |
+| How does a hot hour count towards season control? | [p. 77 · Eq. 61](https://rt-re-batiment.developpement-durable.gouv.fr/IMG/pdf/annexeiii_arrete_4_aout_2021_complet_compresse.pdf#page=77) | [Comfort decisions](interpretations/heat-balance.md) |
 | Which solar factor applies to an opaque wall? | [p. 291 · Eqs. 291–292](https://rt-re-batiment.developpement-durable.gouv.fr/IMG/pdf/annexeiii_arrete_4_aout_2021_complet_compresse.pdf#page=291) | [Summer comparison](comfort-comparison.md) |
 | Which temperatures enter the three-node balance? | [pp. 318–319 · Eqs. 362–370](https://rt-re-batiment.developpement-durable.gouv.fr/IMG/pdf/annexeiii_arrete_4_aout_2021_complet_compresse.pdf#page=318) | [Hand calculation](method.md) and [hour replay](replay.md) |
 | How much heat flows out the back of a heating floor? | [p. 517 · Eq. 795](https://rt-re-batiment.developpement-durable.gouv.fr/IMG/pdf/annexeiii_arrete_4_aout_2021_complet_compresse.pdf#page=517) | [Emitter and room](heating-need.md) |
@@ -26,9 +26,7 @@ A numbered **REQ** groups the code for one calculation. **AMB** identifies a cho
 
 A check mark in a code comment marks a source rule, a clipboard a clarification, and a wrench an engineering choice. Where a note includes an A or J locator, A denotes the consolidated annex and J the Journal officiel text. The following numbers are text-extraction lines and can vary by conversion. Prefer the cited chapter, table or equation.
 
-- [Envelope, heat balance, loads and windows](choices-envelope.md) covers AMB-004 through AMB-040, AMB-083 through AMB-087, AMB-093 through AMB-095, AMB-097, AMB-101 through AMB-105, AMB-144 through AMB-154, AMB-165, AMB-179, AMB-191, AMB-196, AMB-197, AMB-206, AMB-209 through AMB-212, AMB-215, AMB-219, AMB-232, AMB-235, AMB-238, AMB-241, AMB-242, AMB-246, AMB-267, AMB-284, AMB-285, and AMB-295 through AMB-297.
-- [Controls, seasons and comfort](choices-comfort.md) covers AMB-042 through AMB-058, AMB-099, AMB-106, AMB-130 through AMB-132, AMB-141 through AMB-143, AMB-155 through AMB-160, AMB-162, AMB-166, AMB-168, AMB-189, AMB-200, AMB-198, AMB-207, AMB-214, AMB-217, AMB-229, AMB-317, AMB-319, AMB-336, and AMB-088: [every group has a cooling season in Th-D](choices-comfort.md#every-group-has-a-cooling-season-in-th-d-amb-088), decided on 23 December 2026.
-- [Equipment, energy accounting and reporting](choices-equipment.md) covers AMB-059 through AMB-082, AMB-089 through AMB-092, AMB-096, AMB-098, AMB-100, AMB-110 through AMB-129, AMB-133 through AMB-140, AMB-161, AMB-163, AMB-164, AMB-167, AMB-169, AMB-170 through AMB-178, AMB-180 through AMB-188, AMB-190, AMB-192 through AMB-195, AMB-199, AMB-201 through AMB-205, AMB-208, AMB-213, AMB-218, AMB-220 through AMB-228, AMB-230, AMB-231, AMB-233, AMB-234, AMB-236, AMB-243, AMB-251, AMB-252, AMB-256 through AMB-258, AMB-261 through AMB-263, AMB-266, AMB-270 through AMB-273, AMB-275 through AMB-283, AMB-286 through AMB-291, AMB-298 through AMB-307, AMB-311 through AMB-316, AMB-318, AMB-330 through AMB-335, AMB-337 through AMB-339, and AMB-345 through AMB-353.
+[Interpretations](interpretations/README.md) lists the pages by subject, and has the page of each AMB number.
 
 ### Requirement index
 
