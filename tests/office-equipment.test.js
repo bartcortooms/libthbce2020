@@ -128,6 +128,13 @@ describe('a study', () => {
     expect(with_.value).toBe(without.value)
     expect([with_.detail.coolingSwitchedOff, without.detail.coolingSwitchedOff]).toEqual([true, false])
   }, 30000)
+  it('takes an entered daily inertia: that of class 3 in Tableau 53 gives the same as the class', async () => {
+    const entered = globalThis.structuredClone(office), [group] = entered.building.zones[0].groups
+    Object.assign(group, { inertiaClass: 0, customInertia: { Amq_surf: 2.5, Cmq_surf: 165 } })
+    const [own, table] = await Promise.all([compile(entered), compile({})].map(async study => (await simulate(await study, { indicators: ['dh'] })).dh.value))
+    expect(table).toBeGreaterThan(0)
+    expect(own).toBe(table)
+  }, 30000)
   it('needs the lamps of every room', async () => {
     const dark = globalThis.structuredClone(office)
     delete dark.building.zones[0].groups[0].bureauxLighting.locals[2].lamps

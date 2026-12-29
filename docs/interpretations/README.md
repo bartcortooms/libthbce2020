@@ -330,3 +330,14 @@ This page is written by `npm run interpretations`. Change the entry, not this pa
 | AMB-362 | Parts of the floor in the lighting records | [Offices](offices.md#bbio-of-offices) |
 | AMB-363 | Light of a meeting room | [Offices](offices.md#bbio-of-offices) |
 | AMB-364 | Windows when people come home, closest to official results | [Opening the windows, and air through the envelope](openings.md#when-a-window-opens) |
+| AMB-385 | Heat of the installed lamps | [Offices](offices.md#dh-of-offices) |
+| AMB-386 | Hours without air in a balanced unit | [Offices](offices.md#dh-of-offices) |
+| AMB-387 | Extra ventilation | [Offices](offices.md#dh-of-offices) |
+| AMB-388 | Water that evaporates in the stale air | [Offices](offices.md#dh-of-offices) |
+| AMB-389 | Windows opened for fresh air | [Offices](offices.md#dh-of-offices) |
+| AMB-390 | Heat of hot water | [Offices](offices.md#dh-of-offices) |
+| AMB-391 | Start of the year in Th-D | [Offices](offices.md#dh-of-offices) |
+| AMB-392 | Codes for the equipment of offices in a study file | [Offices](offices.md#dh-of-offices) |
+| AMB-393 | Heating and the winter side of the air unit in a study file | [Offices](offices.md#dh-of-offices) |
+| AMB-394 | Windows of offices that open automatically | [Offices](offices.md#dh-of-offices) |
+| AMB-395 | Extra ventilation of a system that only draws air out | [Offices](offices.md#dh-of-offices) |

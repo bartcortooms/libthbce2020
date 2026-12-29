@@ -4,7 +4,6 @@
  * storage, air balance, emission and count. What differs is the timetable, the limit without a night rule, the lamps and the ventilation.
  * §13.5.3.1 switches cooling off, so a cooled office is calculated as one that is not. Interpretations: AMB-385 to AMB-391.
  */
-import { resolveGroupDailyInertia } from '../core/building/thermal-inertia.js';
 import { UsageType, type Building, type Window } from '../core/building/types.js';
 import type { ThermalGroup } from '../core/types.js';
 import { scenarioTime } from '../core/calendar/conventional-calendar.js';
@@ -113,9 +112,8 @@ export function calculateOfficeDhYear({ building: actual, weather, equipment, ot
   // ZoneImpl and BuildingImpl have getters, which a spread leaves out.
   const zone = { ...declared, area: declared.area, volume: declared.volume, isCooled: false };
   const building: Building = { ...actual, heatedFloorArea: actual.heatedFloorArea, usefulFloorArea: actual.usefulFloorArea, zones: [zone] };
-  const daily = resolveGroupDailyInertia(group);
   const inertia: DhGroupInertiaInput = { ...equipment.slowInertia, area: group.area,
-    daily: { inertiaClass: group.inertiaClass, ...(group.inertiaClass === 0 ? { amqSurf: daily.amqSurf, cmqSurf: daily.cmqSurf } : {}) } as DhGroupInertiaInput['daily'] };
+    daily: { inertiaClass: group.inertiaClass, ...(group.customInertia ? { customInertia: group.customInertia } : {}) } };
   const resolved = resolveDhGroupInertia(inertia);
   const { nbHOccRef, hourlyControls } = prepareResidentialDhHourlyControls({ mode: SimulationMode.TH_D, weather, temperatureBasis: 'SITE_CORRECTED', zone, groupId });
   const season = new SeasonAuthorizationThD({ topology: 'ISOLATED_DIRECT_ELECTRIC_GROUP', areaM2: group.area, nbHOccRef, hourlyControls,
@@ -140,7 +138,7 @@ export function calculateOfficeDhYear({ building: actual, weather, equipment, ot
   const dayMaximum = new DhOperativeDayMaximum({ groupId });
   const accumulator = createGroupDhAccumulator({ mode: SimulationMode.TH_D, groupId });
 
-  /** Sun, people, appliances and lamps, sent to the air, the surfaces and the mass (Eqs. 346–361). */
+  /** Sun, people, appliances and lamps, sent to the air, the surfaces and the mass (§5.21.3.10). Eq. 361 gives the loss through the glazing. */
   const gainsOf = (iteration: number, previousDayMaxOperativeC: ReturnType<typeof dayMaximum.advance>) => {
     const climate = weather.getHour(iteration), control = hourlyControls[iteration];
     const authorization = season.getAuthorization(), saisonGpm = saisonGpmFromSeasonType(authorization.seasonType);

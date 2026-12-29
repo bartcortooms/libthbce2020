@@ -56,7 +56,8 @@ export function prepareOfficeDh(input: BioclimaticDeclaration, building: Buildin
     invalid('officeEquipment.ventilation', message(error), error)
   }
   try {
-    resolveDhGroupInertia({ ...equipment.slowInertia, area: group.area, daily: { inertiaClass: 3 } })
+    resolveDhGroupInertia({ ...equipment.slowInertia, area: group.area,
+      daily: { inertiaClass: group.inertiaClass, ...(group.customInertia ? { customInertia: group.customInertia } : {}) } })
   } catch (error) {
     invalid('officeEquipment.slowInertia', message(error), error)
   }

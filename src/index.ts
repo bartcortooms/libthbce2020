@@ -7,6 +7,10 @@ export type { Climate, ClimateLocation, ClimateScenario, ClimateCsv, ClimateSour
 export { residentialEdition, type ResidentialEdition } from './method/core/regulatory/residential-edition.js'
 export type { BbioFiling } from './bbio-limit.js'
 export type { House } from './house.js'
+export type { OfficeDhFiling, OfficeDhValue } from './office-dh.js'
+export type { OfficeEquipment, OfficeHeatingEmitter } from './method/simulation/office-dh.js'
+export type { OfficeVentilation, OfficeBalancedUnit, OfficeExtraction, OfficeAirSide, OfficeExtraVentilation } from './method/core/ventilation/office-ventilation.js'
+export type { OfficeLamps } from './method/core/lighting/office-lamps.js'
 export { houseCeilings, type HouseCeilingFacts, type HouseCeilings, type Ceiling } from './ceilings.js'
 export { flatCeilings, type FlatCeilingFacts, type FlatCeilings } from './flat-ceilings.js'
 export type { CollectiveZone, HeatNetwork } from './method/core/regulatory/calculators/residential-collective-maxima-raw.js'
@@ -74,6 +78,7 @@ export { importRsee, inspectRsee, rseeResults, RseeImportError, type RseeImport,
   type RseeNote, type RseeFileResults, type RseeGroupResults, type RseeInventory, type RseeBuilding, type RseeRefusal, type RseeEffect, type RseeDirection, type RseeNeed,
   type RseeCeilings, type RseeMissingFact, type RseeUnrecognised, type RseeCoverage, type RseeVerdict, type RseeDifference } from './rsee.js'
 export { importRseeSummer, type RseeSummerImport, type RseeSummerNote, type RseeSummerCode } from './rsee-summer.js'
+export { importRseeOffice, type RseeOfficeImport, type RseeOfficeNote, type RseeOfficeCode } from './rsee-office-summer.js'
 export { importRseeEnergy, type RseeEnergyImport, type RseeEnergyOptions, type RseeEnergyNote, type RseeEnergyCode } from './rsee-energy.js'
 export { importRseeBuildings, importRseeZones, type RseeBuildingsImport, type RseeZonesImport } from './rsee-zones.js'
 export { importRseeGroups, type RseeGroupsImport, type RseeZoneOfGroups } from './rsee-groups.js'

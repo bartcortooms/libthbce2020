@@ -189,7 +189,7 @@ export interface OfficeVentilationHour {
   readonly coolingSeason: boolean;
 }
 
-/** ✅ Eqs. 762–774: whether extra ventilation runs in this hour. The call of the rooms is remembered while the clock or the air outdoors keep it off. */
+/** ✅ Eqs. 762–774 and AMB-387: whether extra ventilation runs in this hour. The call of the rooms is remembered while the clock or the air outdoors keep it off. */
 /** @internal */
 export function extraVentilationRuns(extra: OfficeExtraVentilation, now: OfficeVentilationHour, calledBefore: boolean) {
   const wholeYear = extra.when === 'NIGHTS' || extra.when === 'ALWAYS';
