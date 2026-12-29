@@ -40,6 +40,19 @@ An office has usage 3, its number in Annexe III Tableau 4. Up to version 0.16.0 
 
 The calculation was checked against [an invented office](../spec/year/buildings/office-with-electric-radiators.json) of the specification, which was written from the text alone. With the same readings, heating, cooling, lighting and every month agree to eight decimals. With the readings of the library Bbio is 0.3 % higher.
 
+### Summer comfort
+
+An office with `officeEquipment` also has a DH. Ask for it with `indicators: ['dh']`. The declaration needs beside the Bbio:
+
+- `lamps` in every room of `bureauxLighting`: the installed power and the controls (§7.1.3.2).
+- `officeEquipment.ventilation`: a balanced unit or none, systems that only draw air out, and airing by hand (§6.2.3, §6.3 and §6.12).
+- `officeEquipment.heatingEmitter`, `slowInertia`, `floorAboveGround` and `windExposure`.
+- `dhFiling`, with the date of the permit and the category of external constraint, for the highest DH allowed: 1150 °C·h in category 1, 2400 with cooling in zones H2d and H3, 2600 in category 2 and none in category 3 (annex to article R. 172-4, chapter III, IV 3).
+
+Only hours with people count, against the limit of category 1 at every hour: homes have a lower one at night (§13.5, Eqs. 2543 to 2551). An office with cooling is calculated as if it had none (§13.5.3.1). One zone with one group is supported, without ceiling fans. `officeEquipment.automaticWindows` lists the windows that a control opens by the default settings of the text (AMB-394). The heat of hot water is not counted (AMB-390), and most rules [closest to official results](official-results.md) were found in homes, so they are refused here. `officeEquipment.comfortProfile: 'closest'` takes the one that offices support too, for the sun on walls and roofs.
+
+The same invented office of the specification has a DH too. With the readings of the specification every hour of the year agrees, and the sum to six decimals: 420.314 °C·h. With those of the library, and without the heat of its hot water, it differs by 2 %. [The choices](interpretations/offices.md#dh-of-offices) are AMB-385 to AMB-395. Five files of four real projects were [compared](validation.md#offices-dh-predicted-first).
+
 ## Declare the boundary
 
 - List every source zone once in `zoneIds`. Give each part a complete `BioclimaticDeclaration` with its own building, zone, group identifiers, envelope and [starts](bbio.md). Scope each reference surface to its part ID. Supply one Th-BC climate matching every building location.

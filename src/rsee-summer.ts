@@ -47,7 +47,7 @@ const wording = {
   WATER_HEATERS_OF_HOMES: 'Water heaters of several sorts, each for its own homes. Each sort is calculated with the taps and pipes on it, and the building has their sum (AMB-193).',
   HOT_WATER_LOOP: 'Hot-water loop between shared tanks and the homes: its length, the loss of its pipes and its pump. It loses heat day and night, and the homes get a part of what it loses in the heated volume (Annexe III §9.8.3.2, AMB-195).',
   GAS_BOILER: 'Gas condensing boiler of each home for heating and hot water, with its power, efficiencies, loss at rest and auxiliaries (Annexe III §8.19), and the hot-water pipes in the heated volume. The home has no tank.',
-  CEILING_FANS_READ: 'Ceiling fans worked by hand, with their number, airflow, power and the part of the floor area that they serve (Annexe III §8.32, AMB-229).',
+  CEILING_FANS_READ: 'Ceiling fans, with their control, number, airflow, power and the part of the floor area that they serve (Annexe III §8.32, AMB-229).',
   SUBSTATION_WITHOUT_TANK: 'Substation of a heat network that heats the water of all homes at the moment of use, with the hot-water pipes in the heated volume. The substation warms no room (Annexe III Eq. 1480).',
   // Carried with a stated simplification.
   HOT_WATER_NETWORK_MISSING: 'The taps name a hot-water network between the homes and what heats the water, and the file does not hold it. The substation is all that can heat the water, so the taps are led to it directly, without pipes on the way (Annexe III §9.7.3). If there are such pipes, they lose heat that is not counted, and Cep is too low (AMB-337).',
@@ -78,7 +78,8 @@ const wording = {
   OVERRUN_LINE: 'Outlets without an evaluation of their own. When others have one, each outlet keeps its own coefficient, weighed by its airflow. The code of the overrun coefficient is read in the order of Annexe III Tableau 58: 0 for the default, 1.30, and 1 for certified self-regulating outlets, 1.15 (AMB-198). The file does not document its codes.',
   PEAK_DURATION_CODE: 'The time spent at the high airflow follows the control of the outlets, read in the order of Annexe III Tableau 57 (p. 336): 0 by hand, 14 h a week, and 1 with a timer, 7 h. The file does not document these codes. Hours beside them, 28 a week, are those of hybrid ventilation and are not used (AMB-198).',
   PEAK_DURATION: 'The time spent at the high airflow is not in the file. It is 14 h a week, the default of Annexe III Tableau 57.',
-  CEILING_FAN_CODES: 'The control of the ceiling fans and the status of their airflow and power are codes that the file does not document. They are read from 0 up in the order of Annexe III §8.32: 0 is worked by hand, and 0 to 2 are certified, justified and declared values. The rooms with fans are taken as high as the group on average (AMB-229).',
+  CEILING_FAN_CODES: 'The control of the ceiling fans and the status of their airflow and power are codes that the file does not document. They are read from 0 up in the order of Annexe III §8.32: 0 is worked by hand, 1 has a thermostat and 2 is fully automatic, and 0 to 2 are certified, justified and declared values. The rooms with fans are taken as high as the group on average (AMB-229).',
+  CEILING_FAN_CONTROLS: 'Ceiling fans with a thermostat or a fully automatic control. Their three differences are read in the order of Annexe III §8.32.3.2.4: how far below the start they stop, how far above it they run at full speed, and how far the start lies above the comfort limit or the temperature that is set. The study files that this import was checked with have no such fans (AMB-401).',
   SHUTTER_SOLAR_FACTORS: 'The file has one set of solar factors for a bay with its shutter closed. It is used for winter and for summer conditions.',
   // No DH.
   TWO_ZONES: 'The building is described as two zones. Its Bbio is calculated, but DH belongs to each zone, so one study cannot hold it. importRseeZones reads each zone with its equipment (AMB-206).',
@@ -89,7 +90,7 @@ const wording = {
   AUTOMATIC_SETTINGS: 'Automatic shutters or roller blinds without the settings of their control. Annexe III Tableau 33 gives no conventional value. Pass automaticProtection to calculate them.',
   PROTECTION: 'Bays with a protection which is not carried: a Venetian blind without usable tables of its slats or with a control that cannot be read, a second protection, or a type which is not recognised.',
   AUTOMATIC_OPENING: 'Bays which open automatically.',
-  CEILING_FANS: 'Ceiling fans that this calculation does not take: with an automatic control, for day and night together, in rooms of 3 m high or more or in more than the part of the floor area in use, beside air conditioning, or with missing values (Annexe III §8.32).',
+  CEILING_FANS: 'Ceiling fans that this calculation does not take: for day and night together, in rooms of 3 m high or more or in more than the part of the floor area in use, beside air conditioning, or with settings or other values missing (Annexe III §8.32).',
   SUNLIT_SPACE_SHARED: 'A sunlit unheated space, such as a veranda, touches groups that are not calculated together: those of two zones of which one has several groups, or groups of several houses. Its temperature depends on all of them, which is calculated for Bbio alone (AMB-246, AMB-371).',
   UNRECOGNISED_CONTENT: 'The thermal input holds content which the importer does not recognise.',
   VENTILATION_SYSTEM: 'Ventilation which is not one mechanical extract system: double flow, natural or hybrid ventilation, window aeration, night overventilation or a ground heat exchanger.',
@@ -313,8 +314,8 @@ function areaOfClass(sequential: number, area: number, daily: Daily) {
 /** AMB-336: an area of zero has no effect in the classes 1 and 2, which have the capacity of the daily inertia (Tableau 54 and Eq. 331). */
 const sequentialAreaFits = (sequential: number, area: number | undefined): area is number => area !== undefined && (area > 0 || sequential === 1 || sequential === 2)
 
-/** Annexe III §5.21.3.3: the file uses the selectors of Tableaux 53 and 54 and of the annual inertia. */
-function inertiaOf({ records, mapped, approximated, blockers, shab }: Reading, declared: DeclaredInertia) {
+/** @internal Annexe III §5.21.3.3: the file uses the selectors of Tableaux 53 and 54 and of the annual inertia. */
+export function inertiaOf({ records, mapped, approximated, blockers, shab }: Omit<Reading, 'homes' | 'flats'>, declared: DeclaredInertia) {
   const node = records.child(records.group, 'Inertie'), daily = dailyOf(declared)
   const sequential = records.number(node, 'Type_Inertie_Sequentielle'), annual = records.number(node, 'Type_Inertie_Annuelle')
   const sequentialArea = records.amount(node, 'Ams_surf'), annualArea = records.amount(node, 'Ama_surf')

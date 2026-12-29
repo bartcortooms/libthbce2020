@@ -1,17 +1,21 @@
 /** REQ-055/078: bounded compact declaration transport; native fan equations/authorization remain unchanged. */
-import { validateCeilingFanInstallation, type DhCeilingFanGeometry, type DhCeilingFanSystem, type DhFanProductStatus } from '../core/thermal-model/dh-ceiling-fan.js';
+import { validateCeilingFanInstallation, type DhAutomaticFanIncrements, type DhCeilingFanGeometry, type DhCeilingFanSystem, type DhFanControl,
+  type DhFanProductStatus, type DhFanThresholdIncrements } from '../core/thermal-model/dh-ceiling-fan.js';
 import type { Area, Length, CubicMetersPerHour, Watts } from '../utils/units.js';
-import { squareMeters, meters, cubicMetersPerHour, watts } from '../utils/units.js';
-import { captureFanEnsembleRecord, captureFanEnsembleList, captureDhCeilingFanEnsemble, DhCeilingFanEnsembleInputError,
+import { squareMeters, meters, cubicMetersPerHour, watts, celsius, celsiusToKelvin } from '../utils/units.js';
+import { captureFanEnsembleRecord, captureFanEnsembleList, captureFanControl, captureDhCeilingFanEnsemble, DhCeilingFanEnsembleInputError,
   type DhCeilingFanEnsemble, type DhCeilingFanInstallation } from '../core/thermal-model/dh-ceiling-fan-ensemble.js';
 
-/** One explicitly installed manual DAY type in an actual enclosed living room; no inferred room/product operands. */
-export interface CompactCeilingFan {
-  count: 1;
+/**
+ * AMB-400: who sets the speed (§8.32.3.2.4, pp. 997 and 998). By hand the temperatures are conventional. A thermostat follows the setpoint
+ * and the comfort limit, and a fully automatic control starts at a temperature of its own, `absoluteTriggerC` in °C. Both need the settings of the product.
+ */
+export type CompactFanControl =
+  | { control: 'MANUAL'; thresholds?: never; absoluteTriggerC?: never }
+  | { control: 'THERMOSTAT'; thresholds: DhFanThresholdIncrements; absoluteTriggerC?: never }
+  | { control: 'FULLY_AUTOMATIC'; thresholds: DhAutomaticFanIncrements; absoluteTriggerC: number };
+interface CompactFanProduct {
   mounting: 'CEILING_FIXED';
-  period: 'DAY';
-  control: 'MANUAL';
-  servedRoom: { kind: 'ENCLOSED_LIVING_ROOM'; activity: 'DAY'; id: string; area: Area; ceilingHeight: Length; source: string };
   maxFlow: CubicMetersPerHour;
   maxPower: Watts;
   flowStatus: DhFanProductStatus;
@@ -19,6 +23,20 @@ export interface CompactCeilingFan {
   source: string;
   basis: 'ACTUAL_DECLARATION' | 'REFERENCE_EQUIPMENT';
 }
+/** One explicitly installed DAY type in an actual enclosed living room; no inferred room/product operands. */
+export type CompactCeilingFan = CompactFanProduct & CompactFanControl & {
+  count: 1;
+  period: 'DAY';
+  servedRoom: { kind: 'ENCLOSED_LIVING_ROOM'; activity: 'DAY'; id: string; area: Area; ceilingHeight: Length; source: string };
+};
+function compactFanControl(fan: Record<string, unknown>, path: string): CompactFanControl {
+  const found = captureFanControl(fan, path, 'absoluteTriggerC', 0);
+  return found.control === 'FULLY_AUTOMATIC' ? { control: found.control, thresholds: found.thresholds, absoluteTriggerC: found.trigger } : found;
+}
+/** The control of a type, as the calculation takes it. */
+const installedControl = (fan: CompactFanControl): DhFanControl => fan.control === 'MANUAL' ? { control: fan.control }
+  : fan.control === 'THERMOSTAT' ? { control: fan.control, thresholds: fan.thresholds }
+    : { control: fan.control, thresholds: fan.thresholds, absoluteTrigger: celsiusToKelvin(celsius(fan.absoluteTriggerC)) };
 const record = (value: unknown): value is Record<string, unknown> => value !== null && typeof value === 'object' && !Array.isArray(value);
 const named = (value: unknown): value is string => typeof value === 'string' && value.trim().length > 0;
 const status = (value: unknown): value is DhFanProductStatus => value === 'CERTIFIED' || value === 'JUSTIFIED' || value === 'DECLARED';
@@ -28,12 +46,15 @@ export function validateCompactCeilingFan(value: unknown): Array<{ inputPath: st
     if (!condition) reasons.push({ inputPath: `ceilingFan${path}`, message });
   };
   if (!record(value)) return [{ inputPath: 'ceilingFan', message: 'A supplied fan must be one complete declaration object; omit it only when absent.' }];
-  const fields = ['count', 'mounting', 'period', 'control', 'servedRoom', 'maxFlow', 'maxPower', 'flowStatus', 'powerStatus', 'source', 'basis'];
-  for (const key of Object.keys(value)) need(fields.includes(key), `.${key}`, 'Unknown compact fan operand; native ownership and manual thresholds are adapter/source-owned.');
+  const fields = ['count', 'mounting', 'period', 'control', 'thresholds', 'absoluteTriggerC', 'servedRoom', 'maxFlow', 'maxPower', 'flowStatus', 'powerStatus', 'source', 'basis'];
+  for (const key of Object.keys(value)) need(fields.includes(key), `.${key}`, 'Unknown compact fan operand; native ownership is adapter-owned.');
   need(value.count === 1, '.count', 'This compact slice requires explicitly declared count1, not a missing count or multiple types/devices.');
   need(value.mounting === 'CEILING_FIXED', '.mounting', 'Explicitly elect a ceiling-fixed installed fan.');
   need(value.period === 'DAY', '.period', 'This compact slice admits explicitly declared DAY use only.');
-  need(value.control === 'MANUAL', '.control', 'This compact slice admits explicit MANUAL control only.');
+  try { compactFanControl(value, 'ceilingFan'); } catch (error) {
+    if (!(error instanceof DhCeilingFanEnsembleInputError)) throw error;
+    reasons.push({ inputPath: error.inputPath, message: error.message });
+  }
   need(typeof value.maxFlow === 'number' && Number.isFinite(value.maxFlow) && value.maxFlow > 0, '.maxFlow', 'Declare finite positive actual maximum flow in m³/h.');
   need(typeof value.maxPower === 'number' && Number.isFinite(value.maxPower) && value.maxPower >= 0, '.maxPower', 'Declare finite nonnegative actual maximum power in W; explicit zero is valid.');
   need(status(value.flowStatus), '.flowStatus', 'Declare the independent maximum-flow CERTIFIED/JUSTIFIED/DECLARED status.');
@@ -55,7 +76,7 @@ export function validateCompactCeilingFan(value: unknown): Array<{ inputPath: st
 /** Native preparation enforces strict coverage, actual room geometry and independent product correction. */
 function authorCompactCeilingFan(input: CompactCeilingFan, fanTypeId: string, geometry: Omit<DhCeilingFanGeometry, 'airConditioned'>): DhCeilingFanSystem {
   const fan: DhCeilingFanSystem = { kind: 'RESIDENTIAL_CEILING_FAN', fanTypeId, groupId: geometry.groupId,
-    usage: 'INDIVIDUAL_HOUSE', count: input.count, mounting: input.mounting, period: input.period, control: input.control,
+    usage: 'INDIVIDUAL_HOUSE', count: input.count, mounting: input.mounting, period: input.period, ...installedControl(input),
     servedRoom: { id: input.servedRoom.id, activity: input.servedRoom.activity, groupId: geometry.groupId,
       area: input.servedRoom.area, ceilingHeight: input.servedRoom.ceilingHeight },
     maxFlow: input.maxFlow, maxPower: input.maxPower, flowStatus: input.flowStatus, powerStatus: input.powerStatus };
@@ -70,7 +91,7 @@ export interface CompactFanRoom<P extends EnsemblePeriod> {
   activity: P; id: string; area: Area; ceilingHeight: Length; source: string;
 }
 /** REQ-055, AMB-106. One type: the same model of fan, in one room (`servedRoom`) or in several (`servedRooms`). `count` is the number of fans in all of them together. */
-export type CompactEnsembleRoomFan<P extends EnsemblePeriod> = Omit<CompactCeilingFan, 'count' | 'period' | 'servedRoom'> & {
+export type CompactEnsembleRoomFan<P extends EnsemblePeriod> = CompactFanProduct & CompactFanControl & {
   fanTypeId: string; count: number; period: P;
 } & (
   | { servedRoom: CompactFanRoom<P>; servedRooms?: never }
@@ -83,7 +104,7 @@ export interface CompactCeilingFanEnsemble {
   day?: CompactEnsembleRoomFan<'DAY'> | Array<CompactEnsembleRoomFan<'DAY'>>;
   night?: CompactEnsembleRoomFan<'NIGHT'> | Array<CompactEnsembleRoomFan<'NIGHT'>>;
 }
-type CapturedFanType = Omit<CompactCeilingFan, 'count' | 'period' | 'servedRoom'> & {
+type CapturedFanType = CompactFanProduct & CompactFanControl & {
   /** Where the type stands in the declaration, such as `ceilingFanEnsemble.night` or `ceilingFanEnsemble.night[1]`. */
   path: string; fanTypeId: string; count: number; period: EnsemblePeriod; servedRooms: ReadonlyArray<CompactFanRoom<EnsemblePeriod>>;
 };
@@ -115,11 +136,11 @@ function compactFanRooms(fan: Record<string, unknown>, period: EnsemblePeriod, p
 }
 function compactRoomFan(value: unknown, period: EnsemblePeriod, path: string): CapturedFanType {
   const fan = captureFanEnsembleRecord(value, ['fanTypeId', 'count', 'mounting', 'period', 'control',
-    'maxFlow', 'maxPower', 'flowStatus', 'powerStatus', 'source', 'basis'], path, ['servedRoom', 'servedRooms']);
+    'maxFlow', 'maxPower', 'flowStatus', 'powerStatus', 'source', 'basis'], path, ['servedRoom', 'servedRooms', 'thresholds', 'absoluteTriggerC']);
   ensembleNeed(named(fan.fanTypeId), `${path}.fanTypeId`, 'Identify the actual type/control grouping.');
   ensembleNeed(typeof fan.count === 'number' && Number.isSafeInteger(fan.count) && fan.count >= 1, `${path}.count`, 'Declare actual positive integer device count.');
   ensembleNeed(fan.mounting === 'CEILING_FIXED', `${path}.mounting`, 'Declare actual ceiling-fixed mounting.');
-  ensembleNeed(fan.control === 'MANUAL', `${path}.control`, 'This ensemble admits actual MANUAL control.');
+  const control = compactFanControl(fan, path);
   ensembleNeed(fan.period === period, `${path}.period`, `Declare ${period} type activity.`);
   const servedRooms = compactFanRooms(fan, period, path);
   // §8.32.3.2.3, p. 996: only the rooms in which these fans are installed count.
@@ -130,7 +151,7 @@ function compactRoomFan(value: unknown, period: EnsemblePeriod, path: string): C
   ensembleNeed(status(fan.powerStatus), `${path}.powerStatus`, 'Declare independent power status.');
   ensembleNeed(named(fan.source), `${path}.source`, 'Attribute actual product/control evidence.');
   ensembleNeed(fan.basis === 'ACTUAL_DECLARATION' || fan.basis === 'REFERENCE_EQUIPMENT', `${path}.basis`, 'Declare actual/reference equipment basis.');
-  return { path, fanTypeId: fan.fanTypeId, count: fan.count, mounting: 'CEILING_FIXED', control: 'MANUAL', period, servedRooms,
+  return { path, fanTypeId: fan.fanTypeId, count: fan.count, mounting: 'CEILING_FIXED', ...control, period, servedRooms,
     maxFlow: cubicMetersPerHour(fan.maxFlow), maxPower: watts(fan.maxPower), flowStatus: fan.flowStatus, powerStatus: fan.powerStatus,
     source: fan.source, basis: fan.basis };
 }
@@ -160,7 +181,7 @@ function authorCompactCeilingFanEnsemble(input: CapturedCeilingFanEnsemble,
     groupId, usage: 'INDIVIDUAL_HOUSE', ownership: input.ownership,
     types: input.types.map(type => ({
       kind: 'RESIDENTIAL_CEILING_FAN', fanTypeId: type.fanTypeId, groupId,
-      usage: 'INDIVIDUAL_HOUSE', count: type.count, mounting: type.mounting, period: type.period, control: type.control,
+      usage: 'INDIVIDUAL_HOUSE', count: type.count, mounting: type.mounting, period: type.period, ...installedControl(type),
       servedRooms: type.servedRooms.map(({ id, activity, area, ceilingHeight }) => ({ id, activity, groupId, area, ceilingHeight })),
       maxFlow: type.maxFlow, maxPower: type.maxPower, flowStatus: type.flowStatus, powerStatus: type.powerStatus,
       declaration: { source: type.source, roomSource: [...new Set(type.servedRooms.map(room => room.source))].join('; '), basis: type.basis } })) },

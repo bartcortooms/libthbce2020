@@ -501,10 +501,10 @@ export function importRsee(xml: string, options: RseeImportOptions = {}): RseeIm
   return importBuilding(source, ledger, summary, options)
 }
 
-/** @internal For what reads the equipment of homes or their summer: that of offices is not read yet. */
+/** @internal For what reads the equipment of homes. That of offices is read by importRseeOffice. */
 export function importHousing(xml: string, options: RseeImportOptions = {}): RseeImport {
   const read = importRsee(xml, options)
-  if (read.report.building.usage === 3) refuse('NOT_A_HOUSE', 'This building has offices. Only their Bbio is calculated, from importRsee. Their equipment is not read, so there is no DH and no Cep.')
+  if (read.report.building.usage === 3) refuse('NOT_A_HOUSE', 'This building has offices, and this reads homes. importRsee reads what the Bbio of offices needs, and importRseeOffice what their DH needs too. Their Cep is not calculated.')
   return read
 }
 

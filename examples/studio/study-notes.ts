@@ -42,7 +42,7 @@ const read: Partial<Record<Code, string>> = {
   AIR_INLETS: 'Entrées d’air : module total et coefficient en débit inverse (annexe III, éq. 141 et 146).',
   INERTIA: 'Inerties quotidienne, séquentielle et annuelle (annexe III, § 5.21.3.3).',
   CEILING_FANS_READ:
-    'Brasseurs d’air réglés à la main : nombre, débit, puissance et part de la surface qu’ils couvrent (annexe III, § 8.32).',
+    'Brasseurs d’air : commande, nombre, débit, puissance et part de la surface qu’ils couvrent (annexe III, § 8.32).',
   HOT_WATER_STORAGE: 'Stockage d’eau chaude : volume, coefficient de pertes et tuyaux dans le volume chauffé.',
   WATER_HEATERS_OF_HOMES:
     'Des chauffe-eau de plusieurs sortes, chacun pour ses logements. Chaque sorte est calculée avec ses robinets et ses tuyaux, et le bâtiment en a la somme.',
@@ -209,7 +209,9 @@ const read: Partial<Record<Code, string>> = {
   PEAK_DURATION:
     'La durée du grand débit de ventilation n’est pas dans le fichier. Elle est de 14 h par semaine, le défaut du tableau 57 de l’annexe III.',
   CEILING_FAN_CODES:
-    'Le fichier n’explique pas ses codes pour le réglage des brasseurs d’air et pour le statut de leur débit et de leur puissance. Ils sont lus à partir de 0, dans l’ordre du § 8.32 de l’annexe III : 0 pour un réglage à la main, et de 0 à 2 pour des valeurs certifiées, justifiées et déclarées. La hauteur des pièces concernées est la moyenne du groupe.',
+    'Le fichier n’explique pas ses codes pour le réglage des brasseurs d’air et pour le statut de leur débit et de leur puissance. Ils sont lus à partir de 0, dans l’ordre du § 8.32 de l’annexe III : 0 pour un réglage à la main, 1 pour un thermostat et 2 pour une commande tout automatique, et de 0 à 2 pour des valeurs certifiées, justifiées et déclarées. La hauteur des pièces concernées est la moyenne du groupe.',
+  CEILING_FAN_CONTROLS:
+    'Des brasseurs d’air ont un thermostat ou une commande tout automatique. Leurs trois écarts de température sont lus dans l’ordre du § 8.32.3.2.4 de l’annexe III : arrêt, vitesse maximale et démarrage. Les fichiers qui ont servi à vérifier cette lecture n’ont pas de tels brasseurs (AMB-401).',
   SHUTTER_SOLAR_FACTORS:
     'Le fichier donne un seul jeu de facteurs solaires pour une baie volet fermé. Il sert en hiver et en été.',
   CHARGE_EXCHANGER:
@@ -684,6 +686,13 @@ const lines: Record<string, ((study: OpenedStudy) => Line) | undefined> = {
       'codes of the file read in the order of the text, mean height of the rooms'
     )
   ],
+  CEILING_FAN_CONTROLS: () => [
+    L('Commande des brasseurs d’air', 'Control of the ceiling fans'),
+    L(
+      'thermostat ou automatique, températures lues dans l’ordre du texte',
+      'thermostat or automatic, temperatures read in the order of the text'
+    )
+  ],
   SHUTTER_SOLAR_FACTORS: () => [
     L('Soleil à travers un volet fermé', 'Sun through a closed shutter'),
     L('même valeur en hiver et en été', 'the same value in winter and in summer')
@@ -893,6 +902,7 @@ const onlyCep = new Set<string>([
   'HEATER_ORDER',
   'CEILING_FAN_CODES',
   'SOLAR_PANEL_LOSS_SIGN',
+  'CEILING_FAN_CONTROLS',
   'SOLAR_PANEL_READING',
   'OUTDOOR_PLANT',
   'RADIATORS_WITH_COMPUTERS',
@@ -980,8 +990,8 @@ const why: Partial<Record<Code, () => Line>> = {
   CEILING_FANS: () => [
     L('des brasseurs d’air non pris en charge', 'ceiling fans that are not supported'),
     L(
-      'Nous ne savons calculer que des brasseurs d’air réglés à la main, pour le jour ou pour la nuit, sans climatisation et dans des pièces de moins de 3 m de haut. Ceux du fichier sont autres, couvrent trop de surface, ou une valeur manque.',
-      'We can only calculate ceiling fans worked by hand, for the day or for the night, without air conditioning and in rooms less than 3 m high. Those of the file are different, cover too much of the floor, or a value is missing.'
+      'Nous ne savons calculer que des brasseurs d’air pour le jour ou pour la nuit, sans climatisation et dans des pièces de moins de 3 m de haut. Ceux du fichier sont autres, couvrent trop de surface, ou une valeur manque.',
+      'We can only calculate ceiling fans for the day or for the night, without air conditioning and in rooms less than 3 m high. Those of the file are different, cover too much of the floor, or a value is missing.'
     )
   ],
   FANS_BESIDE_HEATING: () => [

@@ -19,18 +19,27 @@ const endOf = hour => 1 + Array.from({ length: 24 }, (_, i) => i).find(i => scen
 /** One type of fan. The library takes the area of a room, the specification its share of the group. */
 function prepare (g, i) {
   const period = PERIODS[g.Us_p[i]]
-  const control = CONTROLS[g.mode_gestion_br_p[i]]
   return prepareDhCeilingFan({
-    kind: 'RESIDENTIAL_CEILING_FAN', fanTypeId: 'type', groupId: 'group', mounting: 'CEILING_FIXED', usage: USAGES[g.Usage_number], period, control,
+    kind: 'RESIDENTIAL_CEILING_FAN', fanTypeId: 'type', groupId: 'group', mounting: 'CEILING_FIXED', usage: USAGES[g.Usage_number], period, ...controlOf(g, i),
     count: g.N_br_p[i],
     servedRoom: { id: 'room', groupId: 'group', activity: period, area: g.Rat_br_p_fourni[i] * g.A_gr, ceilingHeight: 2.5 },
     maxFlow: g.Qv_air_br_p_max[i], maxPower: g.P_elec_br_p_max[i],
     flowStatus: g.type_Qv_air_br_p_max[i].toUpperCase(), powerStatus: g.type_P_elec_br_p_max[i].toUpperCase(),
-    ...(period === 'DAY_NIGHT' ? { undividedDayNightPremises: true } : {}),
-    ...(control === 'MANUAL' ? {} : { thresholds: { stopDrop: g.Dtheta_op_1_br_p[i], maximumRise: g.Dtheta_op_2_br_p[i], startRise: g.Dtheta_op_3_br_p[i] } }),
-    ...(control === 'FULLY_AUTOMATIC' ? { absoluteTrigger: kelvin(g.theta_op_dec_br_p_aut[i]) } : {})
+    ...(period === 'DAY_NIGHT' ? { undividedDayNightPremises: true } : {})
   }, { groupId: 'group', area: g.A_gr, volume: g.Vol, airConditioned: g.is_climatise_gr === 1 })
 }
+
+/** The control of one type, with the settings that it has. */
+const controlOf = (g, i) => {
+  const control = CONTROLS[g.mode_gestion_br_p[i]]
+  return {
+    control,
+    ...(control === 'MANUAL' ? {} : { thresholds: { stopDrop: g.Dtheta_op_1_br_p[i], maximumRise: g.Dtheta_op_2_br_p[i], startRise: g.Dtheta_op_3_br_p[i] } }),
+    ...(control === 'FULLY_AUTOMATIC' ? { absoluteTrigger: kelvin(g.theta_op_dec_br_p_aut[i]) } : {})
+  }
+}
+// The library is given kelvin and turns them back into degrees. That rounding can put a temperature equal to a limit of an automatic fan just below it: a billionth of a degree settles it.
+const nudgeOf = modes => modes.includes('automatic') ? 1e-9 : 0
 
 /** What the hour before leaves, and the hour itself. */
 function hourOf (g, hour, nudge = 0) {
@@ -47,9 +56,7 @@ function hourOf (g, hour, nudge = 0) {
 const stateOf = (g, i, fanTypeId, hour) => ({ fanTypeId, groupId: 'group', endHour: endOf(hour) - 1, setting: SETTINGS[g.position_previous[i]] })
 
 function run (g, i, hour) {
-  // The library is given kelvin and turns them back into degrees. That rounding can put a temperature equal to a limit of an automatic fan just below it: a billionth of a degree settles it.
-  const nudge = g.mode_gestion_br_p[i] === 'automatic' ? 1e-9 : 0
-  return prepare(g, i).evaluate({ ...hourOf(g, hour, nudge), previousState: stateOf(g, i, 'type', hour) })
+  return prepare(g, i).evaluate({ ...hourOf(g, hour, nudgeOf([g.mode_gestion_br_p[i]])), previousState: stateOf(g, i, 'type', hour) })
 }
 
 /**
@@ -60,7 +67,7 @@ function together (g, homes = 1) {
   const usage = USAGES[g.Usage_number]
   const declaration = { source: 'invented', roomSource: 'invented', basis: 'REFERENCE_EQUIPMENT' }
   const types = g.N_br_p.map((count, i) => ({
-    kind: 'RESIDENTIAL_CEILING_FAN', fanTypeId: `type-${i}`, groupId: 'group', count, mounting: 'CEILING_FIXED', usage, period: PERIODS[g.Us_p[i]], control: 'MANUAL',
+    kind: 'RESIDENTIAL_CEILING_FAN', fanTypeId: `type-${i}`, groupId: 'group', count, mounting: 'CEILING_FIXED', usage, period: PERIODS[g.Us_p[i]], ...controlOf(g, i),
     servedRooms: Array.from({ length: count }, (_, n) => ({
       id: `room-${i}-${n}`, groupId: 'group', activity: PERIODS[g.Us_p[i]], area: g.Rat_br_p_fourni[i] * g.A_gr / count, ceilingHeight: 2.5 })),
     maxFlow: g.Qv_air_br_p_max[i], maxPower: g.P_elec_br_p_max[i],
@@ -70,7 +77,7 @@ function together (g, homes = 1) {
     kind: 'RESIDENTIAL_DAY_NIGHT_FAN_ENSEMBLE', ensembleId: 'fans', groupId: 'group', usage, ...(usage === 'COLLECTIVE_HOUSING' ? { homes } : {}),
     ownership: { kind: 'DISJOINT_ENCLOSED_ROOMS_DISTINCT_TYPES', source: 'invented' }, types
   }, { groupId: 'group', area: g.A_gr / homes, volume: g.Vol / homes, airConditioned: false }).evaluate({
-    ...hourOf(g, g.Hleg),
+    ...hourOf(g, g.Hleg, nudgeOf(g.mode_gestion_br_p)),
     previousState: { ensembleId: 'fans', groupId: 'group', endHour: endOf(g.Hleg) - 1, types: types.map(({ fanTypeId }, i) => stateOf(g, i, fanTypeId, g.Hleg)) }
   })
   return {
@@ -115,11 +122,12 @@ describe('the ceiling fans of a group', () => {
   }
 
   // A house without fans declares none.
-  const declarable = usual.filter(({ given: g }) => g.N_br_p.length > 0 && g.is_climatise_gr === 0 && g.mode_gestion_br_p.every(mode => mode === 'manual') && !g.Us_p.includes('day-and-night'))
+  const declarable = usual.filter(({ given: g }) => g.N_br_p.length > 0 && g.is_climatise_gr === 0 && !g.Us_p.includes('day-and-night'))
   it('compares enough cases with the fans of a house or flats together', () => {
     expect(declarable.filter(({ given }) => given.Usage_number === '2').length).toBeGreaterThan(0)
     expect(declarable.length).toBeGreaterThan(40)
     expect(declarable.filter(({ given }) => given.N_br_p.length > 1).length).toBeGreaterThan(4)
+    for (const mode of ['thermostat', 'automatic']) expect(declarable.filter(({ given }) => given.mode_gestion_br_p.includes(mode)).length, mode).toBeGreaterThan(2)
   })
   for (const { id, given, expect: wanted } of declarable) {
     it(`agrees on ${id} with the fans together in several rooms`, () => compare(together(given), wanted))

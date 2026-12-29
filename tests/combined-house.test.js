@@ -13,7 +13,7 @@ import {
 
 // Our own figures for this version, from the synthetic climate. They show that something changed and are no proof that the
 // method is right. If the house is the same and one of them moves, a calculated result changed: see docs/releases.md.
-const recorded = { bbio: 88.66789, dh: 1250.16032, cep: 136.75729, cepNr: 136.75729 }
+const recorded = { bbio: 88.66789, dh: 1248.53246, cep: 136.47544, cepNr: 136.47544 }
 const tolerance = 1e-5
 
 const text = readFileSync(new URL('../examples/combined-house.json', import.meta.url), 'utf8')
@@ -73,6 +73,10 @@ const singleFan = target => {
   delete fan.fanTypeId
   delete target.ceilingFanEnsemble
   target.ceilingFan = { ...fan, servedRoom: servedRooms[0] }
+}
+/** The fans of the bedrooms start at a temperature of their own. In the file a thermostat starts them. */
+const automaticFans = target => {
+  Object.assign(target.ceilingFanEnsemble.night, { control: 'FULLY_AUTOMATIC', thresholds: { stopDrop: 1, maximumRise: 3 }, absoluteTriggerC: 25 })
 }
 const instantWater = target => hotWater(target, 'INSTANTANEOUS_JOULE', { kind: 'INSTANTANEOUS',
   generator: { nominalPowerW: 18000, source: 'Invented: heater without a tank' }, distribution: exampleGasWater().installation.domesticHotWater.distribution })
@@ -186,7 +190,7 @@ const unitsInEveryRoom = target => {
   installation.rooms = { source: installation.rooms.source, floors: [{ level: 'GROUND', unitsM2: [40, 14], bathroomsM2: 0 }, { level: 'UPPER', unitsM2: [16, 15, 15], bathroomsM2: 6 }] }
   installation.electricHeaters = { bathrooms: installation.electricHeaters.bathrooms }
 }
-/** The same units cool too. The control of the ceiling fans stays manual, by day. */
+/** The same units cool too. */
 const coolingUnits = target => {
   unitsInEveryRoom(target)
   target.installation.heatPump.cooling = exampleHouse('air-air').installation.heatPump.cooling
@@ -271,6 +275,7 @@ const variants = [
   { name: 'an automatic Venetian blind inside', edits: [blindInside] },
   { name: 'a sunspace', edits: [sunspace] },
   { name: 'one fan in the living room, declared alone', edits: [singleFan] },
+  { name: 'fans of the bedrooms with an automatic control', edits: [automaticFans] },
   { name: 'hot water without a tank', edits: [instantWater] },
   { name: 'humidity-controlled ventilation with its own assessed values', edits: [assessedVentilation] },
   { name: 'two extraction systems', edits: [twoExtractions] },
@@ -298,6 +303,8 @@ const refused = [
     path: 'shape.pergolas', reason: 'stands over the sunspace' },
   { name: 'fans in bedrooms of more than 40 % of the house', edit: target => { target.ceilingFanEnsemble.night.servedRooms[0].area = 22; target.ceilingFanEnsemble.night.count = 4 },
     path: 'ceilingFanEnsemble.night', reason: 'p. 997' },
+  { name: 'a thermostat of the fans without its settings', edit: target => { delete target.ceilingFanEnsemble.night.thresholds },
+    path: 'ceilingFanEnsemble.night.thresholds', reason: 'no conventional values' },
   { name: 'a humidity-controlled system beside another extraction system',
     edit: target => { twoExtractions(target); target.ventilation.systems[0].kind = 'ASSESSED_HYGRO' },
     path: 'ventilation.systems[0].kind', reason: 'cannot stand beside another' },

@@ -23,6 +23,7 @@ import { calculateResidentialCollectiveMaximaRaw } from '../core/regulatory/calc
 import { resolveRegulatoryInfiltrationScreening, InfiltrationScreeningInputError, type InfiltrationScreeningDeclaration } from '../core/ventilation/infiltration-calculator.js';
 import { resolveFixedSfPeakDuration, FixedSfPeakDurationInputError, type FixedSfDurationOwner } from '../core/ventilation/fixed-sf-peak-duration.js';
 import { BbioCalculator } from '../indicators/bbio/bbio-calculator.js';
+import { calculateBuildingThermalBridgeRatio } from '../indicators/bbio/thermal-bridge-ratio.js';
 import { realHallZones, resolveBbioGroupReferenceSurfaces } from '../simulation/bbio-needs.js';
 import { ResidentialCarrierCepInputError } from '../indicators/cep/residential-carrier-cep.js';
 import { ResidentialElectricCepInputError } from '../indicators/cep/residential-carrier-cep.js';
@@ -387,17 +388,26 @@ export function prepareResidentialBbio(request: Pick<ResidentialHouseRequest, 'b
     return { building, bbio: request.bbio };
 }
 
+const bbioYear = ({ building, bbio }: ReturnType<typeof prepareResidentialBbio>, climateData: SimulationConfig['climateData'],
+  observations: Pick<SimulationConfig, 'onHour' | 'observeBays' | 'ledger'>) => new AnnualSimulation({ building, climateData,
+  startHour: 0, endHour: 8759, timeStep: 3600, initialization: globalThis.structuredClone(bbio.initialization),
+  sharedZoneBbio: bbio.sharedZoneBbio === undefined ? undefined : globalThis.structuredClone(bbio.sharedZoneBbio),
+  initialHumidity: bbio.initialHumidity === undefined ? undefined : globalThis.structuredClone(bbio.initialHumidity),
+  comparisonProfile: bbio.comparisonProfile,
+  ...observations });
+
+/** The start of the year of the Bbio, as `startResidentialYear` for the others. */
+export function startResidentialBbio(inputs: ReturnType<typeof prepareResidentialBbio>, weather: ResidentialEvaluationWeather): void {
+  bbioYear(inputs, preparedWeather({ building: inputs.building }, weather, 'bbio').data, {}).start();
+  calculateBuildingThermalBridgeRatio(inputs.building);
+}
+
 export function evaluateResidentialBbio(getInputs: () => ReturnType<typeof prepareResidentialBbio>,
   weather: ResidentialEvaluationWeather, observations: Pick<SimulationConfig, 'onHour' | 'observeBays' | 'ledger'>) {
   return outcome(async () => {
     const { building, bbio } = getInputs();
     const year = preparedWeather({ building }, weather, 'bbio');
-    const simulation = await new AnnualSimulation({ building, climateData: year.data,
-      startHour: 0, endHour: 8759, timeStep: 3600, initialization: globalThis.structuredClone(bbio.initialization),
-      sharedZoneBbio: bbio.sharedZoneBbio === undefined ? undefined : globalThis.structuredClone(bbio.sharedZoneBbio),
-      initialHumidity: bbio.initialHumidity === undefined ? undefined : globalThis.structuredClone(bbio.initialHumidity),
-      comparisonProfile: bbio.comparisonProfile,
-      ...observations }).run();
+    const simulation = await bbioYear({ building, bbio }, year.data, observations).run();
     const value = new BbioCalculator().calculateFromSimulation(simulation, building);
     const permeabilityAreaRecaps = simulation.envelopePermeability?.zoneAreas;
     if (permeabilityAreaRecaps === undefined) {

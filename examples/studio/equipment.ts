@@ -336,7 +336,7 @@ function pairRefusal(inputs: Inputs) {
   return undefined
 }
 /** Why the calculation takes no ceiling fans beside this equipment, or nothing. It is a limit of the library, not of the method. */
-function fanRefusal({ fans, heat, water, cooling }: Inputs) {
+function fanRefusal({ fans, heat, water }: Inputs) {
   if (fans === 'none') return undefined
   if (heat === 'ground-cooled')
     return L(
@@ -347,11 +347,6 @@ function fanRefusal({ fans, heat, water, cooling }: Inputs) {
     return L(
       'Le calcul ne connaît pas encore de ventilateurs de plafond avec un poêle.',
       'The calculation does not know ceiling fans beside a stove yet.'
-    )
-  if (water === 'same' && heat !== 'gas' && cooling)
-    return L(
-      'Le calcul ne connaît pas encore de ventilateurs de plafond avec cette pompe à chaleur et une climatisation.',
-      'The calculation does not know ceiling fans with this heat pump and air conditioning yet.'
     )
   if ((heat === 'floor' || heat === 'floor-default') && water !== 'same')
     return L(

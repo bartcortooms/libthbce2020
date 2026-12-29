@@ -3,6 +3,7 @@
  * the library itself calculates with, so a house has no second reading. `index.ts` does not export these names.
  */
 export { planOf } from './study.js'
+export { startYear } from './start-year.js'
 export { rulesOfProfile } from './method/simulation/official-differences.js'
 export { opaqueUValueAtRealInclination, buildGroupEnvelopeTransmission } from './method/core/thermal-model/envelope-transmission-adapter.js'
 export { calculateOpaqueSurfaceSolarGain, calculateOpaqueSurfaceColdSkyGain, calculateDhOpaqueSurfaceSolarGain, resolveDeclaredEffectiveOpaqueBoundary } from './method/core/solar/opaque-surface-solar.js'

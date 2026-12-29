@@ -7,6 +7,7 @@ import {
 import { refusal as unavailable } from '../examples/studio/equipment.ts'
 import { declare, defaults } from '../examples/studio/model.ts'
 import { scenarioTime } from '../dist/method/core/calendar/conventional-calendar.js'
+import { prepareDhCeilingFan } from '../dist/method/core/thermal-model/dh-ceiling-fan.js'
 import { prepareDhCeilingFanEnsemble } from '../dist/method/core/thermal-model/dh-ceiling-fan-ensemble.js'
 import { flatsOf, pumpIn } from './flats-fixture.js'
 
@@ -52,6 +53,55 @@ describe('an hour with fans in several rooms', () => {
   })
 })
 
+describe('a fan with a control of its own (AMB-400)', () => {
+  const fan = (period, control) => prepareDhCeilingFan({ kind: 'RESIDENTIAL_CEILING_FAN', fanTypeId: 'fan', groupId: 'group', count: 1, mounting: 'CEILING_FIXED', usage: 'INDIVIDUAL_HOUSE', period,
+    servedRooms: [{ id: 'room', groupId: 'group', activity: period, area: 15, ceilingHeight: 2.5 }], maxFlow: 6000, maxPower: 50, flowStatus: 'CERTIFIED', powerStatus: 'CERTIFIED', ...control
+  }, { groupId: 'group', area: 100, volume: 250, airConditioned: false })
+  /** The power, W, in each hour from `from` on. The room had these temperatures at the end of the hour before. */
+  function powers (period, control, from, limit, temperatures) {
+    const running = fan(period, control), first = Array.from({ length: 24 }, (_, i) => i).find(i => scenarioTime(i).hourOfDay === from)
+    let previousState = { fanTypeId: 'fan', groupId: 'group', endHour: first, setting: 'OFF' }
+    return temperatures.map((celsius, i) => {
+      const endHour = first + 1 + i, temperature = kelvin(celsius)
+      const found = running.evaluate({ groupId: 'group', endHour, legalHour: scenarioTime(endHour - 1).hourOfDay, inSeason: true, zoneOccupied: true, occupiedCoolingSetpoint: kelvin(26), rawComfortLimit: kelvin(limit), previousState,
+        previousEndpoint: { groupId: 'group', endHour: endHour - 1, operativeTemperature: temperature, airTemperature: temperature, radiantTemperature: temperature } })
+      previousState = found.state
+      return Math.round(found.power * 1e6) / 1e6
+    })
+  }
+  const thermostat = { control: 'THERMOSTAT', thresholds: { stopDrop: 0.5, maximumRise: 2, startRise: 1 } }
+  const automatic = { control: 'FULLY_AUTOMATIC', thresholds: { stopDrop: 1, maximumRise: 3 }, absoluteTrigger: kelvin(24) }
+
+  // Certified, 50 W: 30 W at the middle speed, which is 60 %, and 50 W at full speed.
+  it('starts, speeds up and stops by a thermostat around the comfort limit (Eqs. 1647, 1649 and 1654)', () => {
+    // Limit 27 °C: it starts at 28 °C, runs at full speed from 30 °C and stops below 27.5 °C. Between two limits it stays as it was.
+    expect(powers('DAY', thermostat, 8, 27, [27.9, 28.1, 27.6, 27.4, 27.9, 29.9, 30.1, 28.1, 27.6, 27.4])).toEqual([0, 30, 30, 0, 0, 30, 50, 50, 50, 0])
+    // Limit 26 °C, the setpoint: 27, 29 and 26.5 °C.
+    expect(powers('DAY', thermostat, 8, 26, [26.9, 27.1, 26.6, 26.4, 26.9, 28.9, 29.1, 27.1, 26.6, 26.4])).toEqual([0, 30, 30, 0, 0, 30, 50, 50, 50, 0])
+  })
+
+  it('starts, speeds up and stops automatically around its own temperature, whatever the comfort limit (Eqs. 1650 and 1654)', () => {
+    // The default of its third difference is 0 (p. 998): it starts at 24 °C, runs at full speed from 27 °C and stops below 23 °C.
+    for (const limit of [26, 28]) expect(powers('DAY', automatic, 8, limit, [23.9, 24.1, 23.1, 22.9, 23.1, 26.9, 27.1, 24.1, 23.1, 22.9]), limit).toEqual([0, 30, 30, 0, 0, 30, 50, 50, 50, 0])
+    // With 0.5 K more, all three rise by it.
+    const later = { ...automatic, thresholds: { ...automatic.thresholds, startRise: 0.5 } }
+    expect(powers('DAY', later, 8, 26, [24.4, 24.6, 23.6, 23.4, 27.4, 27.6])).toEqual([0, 30, 30, 0, 30, 50])
+  })
+
+  it('has one speed without differences: it runs at full speed as soon as it starts', () => {
+    const plain = { control: 'THERMOSTAT', thresholds: { stopDrop: 0, maximumRise: 0, startRise: 0 } }
+    expect(powers('DAY', plain, 8, 26, [25.9, 26.1, 25.9, 26.1])).toEqual([0, 50, 0, 50])
+  })
+
+  it('goes on working at night, never at full speed, where a fan worked by hand is left alone (p. 1000)', () => {
+    // From 23 h to 4 h. By hand somebody starts it at 23 h, and nobody touches it after midnight.
+    const night = [31.1, 31.1, 20, 31.1, 20, 20]
+    expect(powers('NIGHT', { control: 'MANUAL' }, 23, 26, night)).toEqual([30, 30, 30, 30, 30, 30])
+    expect(powers('NIGHT', thermostat, 23, 26, night)).toEqual([30, 30, 0, 30, 0, 0])
+    expect(powers('NIGHT', automatic, 23, 26, night)).toEqual([30, 30, 0, 30, 0, 0])
+  })
+})
+
 const product = {
   mounting: 'CEILING_FIXED', control: 'MANUAL', maxFlow: 9000, maxPower: 30, flowStatus: 'DECLARED', powerStatus: 'JUSTIFIED', source, basis: 'REFERENCE_EQUIPMENT'
 }
@@ -84,13 +134,13 @@ describe('the houses that admit fans in several rooms', () => {
   it.each(Object.entries({
     electric: () => exampleHouse('electric'), 'electric with a heat pump water heater': waterHeater, 'air-air': () => exampleHouse('air-air'), 'air-water': () => exampleHouse('air-water'),
     gas: () => exampleHouse('gas'), 'double-flow': () => exampleHouse('double-flow'), attic: exampleAttic, combi: exampleCombi, drawing: exampleDrawing,
-    'gas water': exampleGasWater, pitched: examplePitched, shading: exampleShading, 'variable flow': exampleVariableFlow
+    'gas water': exampleGasWater, 'floor cooling': exampleFloorCooling, pitched: examplePitched, shading: exampleShading, 'variable flow': exampleVariableFlow
   }))('%s, like a single fan', (_, house) => {
     expect([{ ceilingFan: single }, three].map(fans => refusal(withFans(house(), fans)))).toEqual([undefined, undefined])
   })
 
   it.each(Object.entries({
-    pellet: () => exampleHouse('pellet'), logs: exampleLogs, 'floor cooling': exampleFloorCooling, 'heating-only floor': exampleFloorCet
+    pellet: () => exampleHouse('pellet'), logs: exampleLogs, 'heating-only floor': exampleFloorCet
   }))('not %s, where a single fan is refused too', (_, house) => {
     for (const fans of [{ ceilingFan: single }, three]) expect(refusal(withFans(house(), fans))).toBeDefined()
   })
@@ -148,6 +198,43 @@ describe('the rules for several rooms', () => {
 
   it('accept bedrooms just below 40 %, with one bedroom left without a fan', () => {
     expect(refusal(withFans(exampleHouse('electric'), ensemble({ night: night(bedrooms(11, 10, 9.3)) })))).toBeUndefined()
+  })
+})
+
+describe('the settings of a control (AMB-400)', () => {
+  const settings = { stopDrop: 0.5, maximumRise: 2, startRise: 0 }, two = { stopDrop: 0.5, maximumRise: 2 }
+  const forms = [['the single fan', 'ceilingFan', control => ({ ceilingFan: { ...single, ...control } })],
+    ['a type of an ensemble', 'ceilingFanEnsemble.night', control => ensemble({ day, night: night(bedrooms(11, 9), control) })]]
+  describe.each(forms)('%s', (_, path, declared) => {
+    it.each([
+      ['a thermostat', { control: 'THERMOSTAT', thresholds: settings }],
+      ['a fully automatic control', { control: 'FULLY_AUTOMATIC', thresholds: settings, absoluteTriggerC: 25 }],
+      ['a fully automatic control with the default start', { control: 'FULLY_AUTOMATIC', thresholds: two, absoluteTriggerC: 25 }]
+    ])('takes %s, also beside a boiler and a heat pump', (_, control) => {
+      for (const kind of ['electric', 'gas', 'air-water', 'air-air']) expect(refusal(withFans(exampleHouse(kind), declared(control))), kind).toBeUndefined()
+    })
+    it.each([
+      ['another control', { control: 'REMOTE' }, '.control', /FULLY_AUTOMATIC/],
+      ['a thermostat without settings', { control: 'THERMOSTAT' }, '.thresholds', /no conventional values/],
+      ['a thermostat without a start', { control: 'THERMOSTAT', thresholds: two }, '.thresholds.startRise', /Required/],
+      ['a negative difference', { control: 'THERMOSTAT', thresholds: { ...settings, stopDrop: -1 } }, '.thresholds.stopDrop', /nonnegative/],
+      ['a thermostat with a temperature of its own', { control: 'THERMOSTAT', thresholds: settings, absoluteTriggerC: 25 }, '.absoluteTriggerC', /Only a FULLY_AUTOMATIC/],
+      ['an automatic control without its temperature', { control: 'FULLY_AUTOMATIC', thresholds: settings }, '.absoluteTriggerC', /no conventional value/],
+      ['settings of a fan worked by hand', { thresholds: settings }, '.thresholds', /Table 258/]
+    ])('refuses %s', (_, control, field, message) => {
+      const issue = refusal(withFans(exampleHouse('electric'), declared(control)))
+      expect(issue.path).toBe(path + field)
+      expect(issue.message).toMatch(message)
+    })
+  })
+  it('gives a full declaration the temperature in kelvin, and refuses one in °C', async () => {
+    const house = withFans(exampleHouse('electric'), ensemble({ day: { ...day, control: 'FULLY_AUTOMATIC', thresholds: two, absoluteTriggerC: 25 } })), climate = climateOf(house)
+    const full = JSON.parse(JSON.stringify(declaration(compile(house, climate)))), [type] = full.installation.components.find(({ kind }) => kind === 'CEILING_FAN_ENSEMBLE').fan.types
+    expect(type).toMatchObject({ control: 'FULLY_AUTOMATIC', thresholds: two, absoluteTrigger: 298.15 })
+    type.absoluteTrigger = 25
+    const { dh } = await simulate(compileDeclaration(full, climate), { indicators: ['dh'] })
+    expect(dh.status).toBe('unsupported')
+    expect(dh.reasons[0].inputPaths).toEqual([expect.stringMatching(/types\[0\]\.absoluteTrigger$/)])
   })
 })
 
@@ -266,6 +353,33 @@ describe('the closest calculation to official results', () => {
     const starts = report => on(report).filter((now, i, all) => now && !all[i - 1])
     expect(starts(closest).length).toBeGreaterThan(starts(before).length)
     expect(closest.dh.value).toBeLessThan(before.dh.value)
+  }, 60000)
+
+  // Somebody else found the thermostat in hourly results, issues 442 and 455. An automatic control has a start of its own in both rules.
+  it.each([
+    ['a thermostat', { control: 'THERMOSTAT', thresholds: { stopDrop: 0.5, maximumRise: 1.5, startRise: 0 } }, (raw, closest) => closest ? 26 : raw],
+    ['a fully automatic control', { control: 'FULLY_AUTOMATIC', thresholds: { stopDrop: 0.5, maximumRise: 1.5 }, absoluteTriggerC: 27 }, () => 27]
+  ])('runs the fan of the living room by %s in every hour of DH', async (_, control, startAt) => {
+    const study = prepared(withFans(exampleHouse('electric'), { ceilingFan: { ...single, ...control } }))
+    const reports = await Promise.all(['published', 'hypotheses:fans'].map(profile => run(withComfortProfile(study, profile))))
+    reports.forEach(({ hours: { comfort } }, closest) => {
+      // 30 W × 1.1 for a justified power, and 60 % of it at the middle speed.
+      let power = 0
+      const seen = new Set()
+      comfort.forEach((hour, i) => {
+        if (i === 0) return
+        const before = comfort[i - 1].end.operativeC, start = startAt(hour.rawComfortC, closest === 1)
+        if (!hour.adaptiveComfortPeriod || !hour.occupied || hour.legalHour > 22 || hour.legalHour <= 6 || before < start - 0.5) power = 0
+        else if (before >= start + 1.5) power = 33
+        else if (before >= start) power = Math.max(power, 19.8)
+        seen.add(power)
+        expect(hour.fan.electricityWh, `hour ${i}`).toBeCloseTo(power, 9)
+      })
+      expect([...seen].toSorted((a, b) => a - b)).toEqual([0, 19.8, 33])
+    })
+    const [published, closest] = reports.map(({ dh }) => dh.value)
+    if (control.control === 'THERMOSTAT') expect(closest).toBeLessThan(published)
+    else expect(closest).toBe(published)
   }, 60000)
 
   it('changes nothing for a house without fans beside the rules for sun and windows', async () => {

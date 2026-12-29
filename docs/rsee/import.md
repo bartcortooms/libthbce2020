@@ -35,7 +35,7 @@ console.log(report.fileResults?.bbio, result.bbio.value)
 | `NOT_A_STUDY`, `INVALID_FILE` | No engine input, broken XML, or a required value missing or out of range, such as the number of dwellings. Or a wall, roof, floor or bay that names an unheated space which the building does not have |
 | `UNSUPPORTED_VERSION` | Not an RE2020 engine input, for example an RT2012 study |
 | `CHOOSE_A_BUILDING` | Several buildings and no `building` option |
-| `NOT_A_HOUSE` | Another use than housing or offices, or offices beside homes in one building. For `importRseeSummer`, `importRseeEnergy`, `importRseeGroups` and `importRseeZones` also offices |
+| `NOT_A_HOUSE` | Another use than housing or offices, or offices beside homes in one building. For `importRseeSummer`, `importRseeEnergy`, `importRseeGroups` and `importRseeZones` also offices, which `importRseeOffice` reads |
 | `SEVERAL_ZONES` | More than one zone, other than [two zones of flats](#two-zones-of-flats) |
 | `UNSUPPORTED_ELEMENT` | A sunlit buffer space with outside blinds and no wind limit, with a wall tilted beyond 90°, or beside a Venetian blind or a thermal bridge without orientation ([AMB-246](../interpretations/walls.md)), an overseas department, a zone with its middle more than 50 m above the ground that air can cross, or an unknown surface type |
 
@@ -103,12 +103,19 @@ A file can print results that count no hot water although it describes taps. `fi
 
 ### Offices
 
-A building of offices alone (usage 3) is imported when it is written as one zone with one group. Only its Bbio is calculated: its equipment is not read, so it has no DH and no Cep. The Atelier shows [its Bbio beside that of the file](atelier.md#offices-in-the-atelier), and says that the other two are not calculated. What differs from homes:
+A building of offices alone (usage 3) is imported when it is written as one zone with one group. `importRsee` reads what its Bbio needs. The Atelier shows [its Bbio beside that of the file](atelier.md#offices-in-the-atelier), and says that DH and Cep are not calculated there. What differs from homes:
 
 - The reference area is the useful area (`Groupe/SU`).
 - The light depends on the rooms in `Eclairage_Collection`: their kind, their part of the floor and their daylight. The lamps are conventional (Annexe III §7.1.3.1), so those of the project do not count.
 - The air follows from the area. The note `OFFICE_AIRFLOW_DIFFERS` says when the file has other flows (AMB-361).
 - Meeting rooms have the light of the editions before 2026 (AMB-363). A permit from 2026 is refused with `UNSUPPORTED_ELEMENT`.
+
+`importRseeOffice` reads the same building with what its DH needs: the installed lamps, the ventilation and the slow heat storage. Its `declaration` goes to `compileBioclimatic`, and `simulate` with `indicators: ['dh']` gives the DH. It has `mapped`, `approximated` and `blockers`, and without a `declaration` the blockers say why.
+
+- One balanced unit with a fixed flow is read, with its clock, exchanger, bypass, extra ventilation and evaporation in the stale air. So are systems that only draw air out, and airing by hand. Other air handling units, natural ventilation, air inlets and ceiling fans are blockers.
+- Heating is represented (AMB-393), cooling is switched off as the text asks, windows that open automatically follow the default settings of the text (AMB-394), and the heat of hot water is not counted (AMB-390).
+- The highest DH allowed is there when the file has the date of the permit and the category of external constraint.
+- There is no Cep. The DH of five files was [compared](../validation.md#offices-dh-predicted-first).
 
 ### Several buildings on one plant
 

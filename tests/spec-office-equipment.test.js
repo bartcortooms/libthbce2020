@@ -1,0 +1,81 @@
+// The lamps and the ventilation of offices against the test cases of the implementation-neutral specification in spec/.
+import { readFileSync } from 'node:fs'
+import { URL } from 'node:url'
+import { describe, expect, it } from 'vitest'
+import { BUREAUX_LIGHTING_PARAMETERS } from '../dist/method/core/lighting/bureaux-lighting.js'
+import { installedLampPower, installedOfficeLampsWPerM2, OFFICE_LAMP_PRESENCE_FACTORS } from '../dist/method/core/lighting/office-lamps.js'
+import { coolByEvaporation } from '../dist/method/core/ventilation/evaporative-cooling.js'
+import { extraVentilationRuns, prepareOfficeVentilation } from '../dist/method/core/ventilation/office-ventilation.js'
+
+const cases = name => JSON.parse(readFileSync(new URL(`../spec/vectors/${name}.json`, import.meta.url), 'utf8')).cases
+  .filter(({ id, readings }) => !id.startsWith('refused') && !readings)
+
+describe('installed lamps', () => {
+  const types = { office: 'OFFICE', 'meeting-room': 'MEETING_ROOM', circulation: 'CIRCULATION', toilets: 'SANITARY' }
+  const rooms = cases('rooms-and-lamps-of-other-uses').filter(({ given: g }) => g.Usage_number === '3' && g.calculation !== 'Th-B' && g.type_local.every(type => types[type]))
+  it.each(rooms.map(one => [one.id, one]))('have the power and the factor for people of %s', (_, { given: g, expect: wanted }) => {
+    g.type_local.forEach((name, i) => {
+      const type = types[name], desk = type === 'OFFICE' ? { desk: { illuminanceLux: g.Ei_proj[i], wattsPerM2PerLux: g.Eff_ecl_immo_projet[i] } } : {}
+      if (wanted.P_ecl_tot) expect(installedLampPower({ powerWPerM2: g.P_ecl_tot_projet[i], ...desk })).toBeCloseTo(wanted.P_ecl_tot[i], 9)
+      expect(OFFICE_LAMP_PRESENCE_FACTORS[type][g.Gest_ecl_projet[i]]).toBeCloseTo(wanted.C1[i], 9)
+    })
+  })
+  it('compares some rooms', () => expect(rooms.length).toBeGreaterThan(8))
+
+  // A case has the numbers of a room and not its name, so it is one of these rooms with one of these controls, or none.
+  const kinds = Object.entries(OFFICE_LAMP_PRESENCE_FACTORS).flatMap(([type, factors]) => factors.map((C1, presenceControl) => ({ type, C1, presenceControl, lux: BUREAUX_LIGHTING_PARAMETERS[type].eiRefLux })))
+  const lit = cases('artificial-lighting-of-other-uses').map(one => ({ ...one, kinds: one.given.Ratio_local.map((_, i) =>
+    kinds.find(({ C1, lux }) => Math.abs(C1 - one.given.C1[i]) < 1e-9 && lux === one.given.E_iref[i])) }))
+    .filter(({ given: g, kinds: found }) => found.every(Boolean) && g.grand_volume.every(name => name === 'no') && g.baies_type_1 === 'no' && Math.abs(g.Ratio_local.reduce((a, b) => a + b, 0) - 1) < 1e-9 &&
+      found.every(({ presenceControl }, i) => g.P_ecl_aux[i] === 0 || presenceControl > 2 || Number(g.Grad_ecl[i]) > 1))
+  it.each(lit.map(one => [one.id, one]))('use the electricity of %s', (_, { given: g, expect: wanted, kinds: found }) => {
+    const locals = found.map(({ type, presenceControl }, i) => ({ id: String(i), type, areaRatio: g.Ratio_local[i], daylightAccessRatio: g.Ratio_ecl_nat[i],
+      lamps: { powerWPerM2: g.P_ecl_tot[i], controlPowerWPerM2: g.P_ecl_aux[i], presenceControl, daylightControl: Number(g.Grad_ecl[i]), separateDaylightControl: g.Fr_Grad_ecl[i] === '2',
+        ...(type === 'OFFICE' ? { desk: { illuminanceLux: 0, wattsPerM2PerLux: 1 } } : {}) } }))
+    expect(g.A_gr * installedOfficeLampsWPerM2({ kind: 'COMPLETE_GROUP_AREA', locals }, wanted.Einat_2, g.I_ecl, 'test')).toBeCloseTo(wanted.C_ECL_GR, 6)
+  })
+  it('compares some electricity', () => expect(lit.length).toBeGreaterThan(20))
+})
+
+describe('water that evaporates in the stale air', () => {
+  it.each(cases('evaporative-cooler-of-an-air-unit').filter(({ given }) => given.active === 1).map(one => [one.id, one]))('agrees on %s', (_, { given, expect: wanted }) => {
+    const found = coolByEvaporation(given.theta_in, given.omega_in)
+    expect(found.temperatureC).toBeCloseTo(wanted.theta_out, 6)
+    expect(found.humidityKgPerKg).toBeCloseTo(wanted.omega_out, 9)
+  })
+})
+
+describe('extra ventilation', () => {
+  const when = { 1: 'SUMMER_NIGHTS', 2: 'NIGHTS', 3: 'SUMMER', 4: 'ALWAYS' }
+  // One group with a unit of its own. Several groups on a unit are not in the library.
+  const alone = cases('extra-ventilation').filter(({ given: g }) => when[g.Is_rafnoc] && g.theta_op_1.length === 1)
+  it.each(alone.map(one => [one.id, one]))('agrees on %s', (_, { given: g, expect: wanted }) => {
+    const settings = part => ({ startHour: g[`hleg_deb_rafnoc_${part}`], endHour: g[`hleg_fin_rafnoc_${part}`], startsAboveC: g[`theta_sd_dec_rafnoc_${part}`], stopsBelowC: g[`theta_sd_arr_rafnoc_${part}`],
+      smallestDifferenceK: g[`Dtheta_lim_rafnoc_${part}`], outdoorAboveC: g[`theta_ext_rafnoc_${part}`] })
+    const found = extraVentilationRuns({ when: when[g.Is_rafnoc], summer: settings('ete'), restOfYear: settings('mis') },
+      { legalHour: g.Hleg_deb, coolingSeason: g.Aut_fr_pro[0] === 1, previousOperativeC: g.theta_op_1[0], externalAir: { temperature: g.theta_an } }, g.i_rafnoc_comm_1 === 1)
+    expect({ called: found.called, runs: found.runs }).toEqual({ called: wanted.i_rafnoc_comm === 1, runs: wanted.i_rafnoc_active === 1 })
+  })
+  it('compares some hours', () => expect(alone.length).toBeGreaterThan(30))
+})
+
+describe('the flows through terminals and ducts', () => {
+  const controls = { none: 'NONE', presence: 'PRESENCE', 'count-or-co2': 'COUNT_OR_CO2' }, excess = { default: 'DEFAULT', 'self-regulating': 'SELF_REGULATING' }
+  const usual = cases('ventilation-flows-outside-homes').filter(({ given: g }) => g.i_rafnoc_active === 0 && Number.isInteger(g.I_vent) && g.q_spec_occ.length > 0)
+  it.each(usual.map(one => [one.id, one]))('agrees on %s', (_, { given: g, expect: wanted }) => {
+    const own = g.Is_surf_cond_def === '0'
+    const { mechanical, unit } = prepareOfficeVentilation({ unit: {
+      supply: side(g, own), extract: side(g, own), ductAmbientReductionFactor: 1, fans: { supply: { inUseW: 0, whenEmptyW: 0 }, extract: { inUseW: 0, whenEmptyW: 0 } },
+      exchanger: 'NONE', evaporativeCooling: 'NONE', extraVentilation: 'NONE' }, extractOnly: [], airingByHand: 'NONE' }).advance({
+      hour: 1, inUse: g.I_vent === 1, legalHour: 1, heatingSeason: false, coolingSeason: false, previousOperativeC: 20,
+      externalAir: { temperature: 10, humidityRatio: 0.005, humidityRatioProvenance: 'test', density: 1.2 }, previousAir: { temperature: 20, humidityRatio: 0.007, density: 1.2 } })
+    expect(unit.drawn.group).toBeCloseTo(Math.abs(wanted.q_spec), 5)
+    expect(unit.drawn.fan).toBeCloseTo(Math.abs(wanted.q_cond), 5)
+    expect(mechanical.extractFlow).toBeCloseTo(Math.abs(wanted.q_spec), 5)
+  })
+  it('compares some flows', () => expect(usual.length).toBeGreaterThan(20))
+  function side (g, own) {
+    return { terminals: g.q_spec_occ.map((flowInUse, i) => ({ id: String(i), flowInUse, flowWhenEmpty: g.q_spec_inocc[i], control: controls[g.regulation[i]] ?? g.Crdbnr_eval[i], excess: excess[g.composants[i]] ?? g.Cdep_eval[i] })),
+      ducts: { leakageClass: g.Cletres === 'DEF' ? 'DEFAULT' : g.Cletres, areaM2: own ? g.A_cond_projet : 'DEFAULT', shareInHeatedVolume: own ? g.Ratfuitevc_projet : 'DEFAULT', resistanceM2KPerW: 0.6 } }
+  }
+})

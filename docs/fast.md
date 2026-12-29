@@ -2,7 +2,7 @@
 
 The library takes about half a second for the Bbio of a house. `libthbce2020/fast` takes 6 to 8 ms for the same house. That is fast enough for a slider that answers at once, or for a hundred variants of a wall. It is a second calculation, written in Rust and compiled to WebAssembly. **It is experimental, and the library stays the reference.**
 
-It has the Bbio, and the DH, Cep and Cep,nr for the most common equipment. The DH takes about 10 ms and the Cep about 20 ms, with the DH that it needs. Hours and explanations come from `simulate`.
+It has the Bbio, and the DH, Cep and Cep,nr for the most common equipment. The DH takes about 15 ms and the Cep about 25 ms, with the DH that it needs. Hours and explanations come from `simulate`.
 
 ## Use it
 
@@ -50,7 +50,7 @@ The file has 610 kB, or 226 kB with gzip. The main entry of the library neither 
 
 ## What it refuses
 
-It refuses a study before it calculates anything, except for `ALTITUDE` and `STOPPED`, with a code that stays the same between versions. It never leaves something out in silence: a field of a declaration that nobody told it about is refused too.
+It refuses a study before it calculates anything, except for `ALTITUDE` and `STOPPED`, with a code that stays the same between versions. It never leaves something out in silence: a field of a declaration that nobody told it about is refused too. Nor does it answer where the library does not. For that it lets the library begin the year and calculate its first hour, which takes about 1 ms for the Bbio and 6 to 10 ms for the DH and the Cep.
 
 | Code | Why |
 | --- | --- |
@@ -84,7 +84,8 @@ It refuses a study before it calculates anything, except for `ALTITUDE` and `STO
 | `OPENING` | DH and Cep: the windows open in a way that it does not know |
 | `UNKNOWN_FIELD` | The study has a field that it was never told about |
 | `INCOMPLETE` | A number that it needs is missing |
-| `STOPPED` | The calculation stops on a value of this house, and `reason` says on which. The library mostly stops there too: an electric or solar tank that stays below 55 °C for more than a week, or a slow heat storage that holds less than the daily one |
+| `LIBRARY` | The library itself does not calculate this study, and `reason` has its words. `study.preflight` cannot tell, because the library finds it at the start of the year: a machine that contradicts another, or a state before the first hour that is not possible |
+| `STOPPED` | The calculation stops on a value of this house, and `reason` says on which. The library mostly stops there too: an electric or solar tank that stays below 55 °C for more than a week, or a temperature of the rooms or of the heating water outside the range from -50 to 100 °C, or windows that lose more heat with open shutters than the rooms can give them |
 
 Boxes of roller shutters count in all three, by their area and U-value: `building.envelope.vrBoxes` of a full declaration, in a window or behind the lintel.
 
@@ -94,7 +95,7 @@ For the DH and the Cep it knows this equipment:
 
 - **Heating:** electric heaters, an air-to-air heat pump, an air-to-water heat pump on radiators or a heated floor, with its tank or beside another heater for the water, a heat pump on the ground (water in probes or refrigerant in pipes) with its tank, and a gas boiler on radiators. Several equal heat pumps count as one with their power together. Behind an air-to-water heat pump there may be an electric heater for the rooms. A stove for pellets or for logs may heat the day rooms and part of the bedrooms, with electric heaters for the rest. So may air-to-air heat pumps.
 - **Cooling:** one air conditioner on outdoor air, or several equal ones, that serve all rooms through units without ducts. They can be the air-to-air heat pumps that also heat, or machines of their own beside any other heating. The DH is calculated without it, as the method asks. Or a heated floor that the water from the ground cools through an exchanger, which counts for the DH too.
-- **Ceiling fans:** one type with any of the three controls, or several types by hand in rooms for the day and for the night. In a house with cooling they count for the DH only, as the method asks.
+- **Ceiling fans:** one type, or several types in rooms for the day and for the night, each with any of the three controls. In a house with cooling they count for the DH only, as the method asks.
 - **Hot water:** the tank of that air-to-water heat pump, an electric tank, an electric heater without a tank, a heat pump water heater on outdoor air or on the air that the ventilation throws out, a gas water heater without a tank, a solar water heater that was tested as a whole, with an electric element, or the gas boiler of the rooms without a tank. The tank of a heat pump may have an electric element that warms its upper half.
 - **Ventilation:** extraction with fixed flows or with the flows of an assessment (humidity-controlled), through inlets with a fixed or a self-regulating flow, and balanced ventilation with a heat exchanger.
 - **Solar panels** on the house, for the Cep.
@@ -120,7 +121,7 @@ For the DH and the Cep each hour also starts from the moisture of the air. We co
 
 The library itself refused the other random houses. In 330 earlier ones the Bbio differed by at most 0.044 points, and in 42 earlier ones the Cep by 0.2 kWh/m².
 
-In 400 other houses, with the rules of `closest`, the Bbio differed by at most 0.097 points. The 40 that differed most agree to 1e-9 from the temperatures of the library. The tests allow 0.1. In 89 more, all of which it calculates, the largest differences were 0.003 points of Bbio, 7.9 °C·h and 0.10 kWh/m². Half of them differ by less than 0.001 °C·h and 0.0002 kWh/m². From the temperatures of the library their DH agrees to 1e-9. In the house with 7.9 °C·h, a change of one part in a hundred billion makes the DH of the library itself jump between 357 and 366 °C·h, and in the one with 0.10 kWh/m² a change of a few millionths in the size of one window does the same to its Cep.
+In 400 other houses, with the rules of `closest`, the Bbio differed by at most 0.097 points. The 40 that differed most agree to 1e-9 from the temperatures of the library. The tests allow 0.1. In two later houses it was 0.31 and 0.44 points, and there too each hour agreed to 1e-8 from the temperatures of the library. In 89 more, all of which it calculates, the largest differences were 0.003 points of Bbio, 7.9 °C·h and 0.10 kWh/m². Half of them differ by less than 0.001 °C·h and 0.0002 kWh/m². From the temperatures of the library their DH agrees to 1e-9. In the house with 7.9 °C·h, a change of one part in a hundred billion makes the DH of the library itself jump between 357 and 366 °C·h, and in the one with 0.10 kWh/m² a change of a few millionths in the size of one window does the same to its Cep.
 
 **How sure a Bbio is.** With the rules of `closest` the Bbio of some houses can jump by about 4 points on a rounding difference, in the library as well. In such a house the two calculations can differ by as much, and neither is surer than the other. It was 11 houses in 896, most of them in zone H3 without shutters. [Where official results differ](official-results.md#bbio) says why. Among the houses compared above there was none.
 

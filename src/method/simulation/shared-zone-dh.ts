@@ -73,6 +73,13 @@ export function yearAlone<R>(year: GroupYear<R>): R {
   return step.value;
 }
 
+/** Its first hour alone, with all that is checked before it. The rest of the year is not calculated. */
+export function firstHourAlone(year: GroupYear<unknown>): void {
+  const step = year.next();
+  if (step.done !== true) year.next(balanceAlone(requireAir(step)));
+  year.return(undefined);
+}
+
 export interface GroupInZone<R> {
   readonly groupId: string;
   /** The number of homes. The year is that of their mean home, and the balance of air takes them all. */
