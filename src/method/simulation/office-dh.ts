@@ -36,6 +36,7 @@ import { celsius, celsiusToKelvin, kelvinToCelsius, kilogramsPerKilogram, meters
 import { calculateEq361SurfaceLossFactor } from './annual-simulation.js';
 import { comfortHour, type ComfortHour, type ComfortRecording } from './comfort-hour.js';
 import { prepareResidentialDhHourlyControls } from './dh-hourly-controls.js';
+import { officeDhProfile, type ComfortProfile } from './dh-comparison.js';
 import { ModuleIntegrator } from './module-integrator.js';
 import { balanceAlone } from './shared-zone-dh.js';
 
@@ -50,6 +51,10 @@ export interface OfficeEquipment {
   readonly slowInertia: Pick<DhGroupInertiaInput, 'sequential' | 'annual' | 'sequentialExchangeAreaRatio' | 'annualExchangeAreaRatio'>;
   readonly floorAboveGround: Length;
   readonly windExposure: InfiltrationScreeningDeclaration;
+  /** Windows that a control opens and shuts by its default settings, day and night (§5.13.3.1.3). People open the others. Omit for none. In Th-B every window counts as opened by hand (p. 262). */
+  readonly automaticWindows?: readonly string[];
+  /** `closest` or `hypotheses:opaque-sun`: our rule for the sun on walls and roofs, which official results suggest. Omit for the published method. */
+  readonly comfortProfile?: ComfortProfile;
   /** Omit for a start at 19 °C with the humidity of the outdoor air (AMB-391). It has no effect left in summer. */
   readonly start?: OfficeStart;
 }
@@ -88,7 +93,7 @@ export function requireOffice(building: Building): ThermalGroup {
   return group;
 }
 
-/** Every window that opens is opened by hand (§5.13.3.1). It starts the year shut. */
+/** The windows that open (§5.13.3.1). They start the year shut. */
 function openingsOf(windows: readonly Window[], groupId: string): DhBayOpeningsDeclaration {
   const open = windows.filter(bay => bay.type !== 'door' && requireBayOpeningFraction(bay.aouvMaxFraction, `Window '${bay.id}'`) > 0);
   if (open.length === 0) return 'NONE';
@@ -118,8 +123,8 @@ export function calculateOfficeDhYear({ building: actual, weather, equipment, ot
   const { nbHOccRef, hourlyControls } = prepareResidentialDhHourlyControls({ mode: SimulationMode.TH_D, weather, temperatureBasis: 'SITE_CORRECTED', zone, groupId });
   const season = new SeasonAuthorizationThD({ topology: 'ISOLATED_DIRECT_ELECTRIC_GROUP', areaM2: group.area, nbHOccRef, hourlyControls,
     runningMeanC: runningMeanByDay(weather.data.map<number>(row => row.temperature), 0) });
-  const integrator = new ModuleIntegrator(building, weather, undefined, CalculationMode.TH_D);
-  const openings = prepareDhBayOpenings(building, openingsOf(building.envelope.windows, groupId));
+  const integrator = new ModuleIntegrator(building, weather, undefined, CalculationMode.TH_D, officeDhProfile(equipment.comfortProfile));
+  const openings = prepareDhBayOpenings(building, openingsOf(building.envelope.windows, groupId), undefined, equipment.automaticWindows);
   const geometry = prepareInfiltrationGeometry(building, equipment.windExposure).get(groupId)!;
   const transmission = HeatTransferCalculator.calculateExternalHeatTransfer(buildGroupEnvelopeTransmission(building.envelope, groupId, new Set([groupId]), building.id));
   const massSource = HeatTransferCalculator.calculateExteriorMassSource(wattsPerKelvin(transmission.HTH_k + transmission.HTH_pt), resolved.Hgmqs);

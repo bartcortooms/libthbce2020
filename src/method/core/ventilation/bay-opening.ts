@@ -27,6 +27,8 @@ export type { NoiseZone } from '../building/types.js';
  * conventional value EXTENDS opening above the indoor temperature).
  */
 export const DELTA_THETA_EXT_INT_MANUAL_C = -3;
+/** ✅ The same for the default settings of an automatic control (Tableau 41, p. 259, and p. 264): it shuts while the outdoor air is still 2 °C colder than the rooms. */
+export const DELTA_THETA_EXT_INT_AUTOMATIC_C = 2;
 
 /**
  * Δθconf_adapt in Th-B (REQ-027). ✅ Defined only by the Th-D summer-comfort

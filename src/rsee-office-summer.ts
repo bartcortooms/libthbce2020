@@ -29,12 +29,13 @@ const wording = {
   COOLING_SWITCHED_OFF: 'The offices have cooling. DH is calculated as if they had none (Annexe III §13.5.3.1).',
   WINTER_AIR_TREATMENT: 'The ventilation unit warms or humidifies the fresh air in winter, or protects its exchanger from frost. This is not counted, as it stops long before DH is counted (AMB-393).',
   SUPPLY_COOLING_OFF: 'The ventilation unit can cool the fresh air. That is cooling, which is switched off for DH (Annexe III §13.5.3.1).',
-  AUTOMATIC_WINDOWS_BY_HAND: 'Windows that open automatically. They are calculated as windows that people open (AMB-394).',
+  AUTOMATIC_WINDOWS: 'Windows that open automatically, by the default settings of Annexe III: day and night, also when nobody is there (§5.13.3.1.3, AMB-394).',
   EXTRACTION_KEEPS_ITS_FLOW: 'A system that only draws air out has settings for extra ventilation. It keeps its usual airflow (AMB-395).',
   // No DH.
   OFFICE_LAMP_VALUES: 'Lamps whose power is missing or whose control has a code that Annexe III Tableaux 78 and 79 do not know.',
   OFFICE_VENTILATION_SYSTEM: 'Ventilation that is not one balanced unit with a fixed flow, systems that only draw air out or airing by hand: air handling units of other types, natural or hybrid ventilation, air inlets, a ground heat exchanger, a humidifier in the fresh air or a cooler of outdoor air.',
   OFFICE_VENTILATION_VALUES: 'Airflows, ducts, fans, an exchanger or settings of the ventilation which are missing or contradict each other.',
+  OFFICE_WINDOW_SETTINGS: 'Windows that open automatically by settings of their own. Only the default settings are calculated.',
   OFFICE_CEILING_FANS: 'Ceiling fans, which are not calculated for offices.',
   OFFICE_PROTECTION: 'Bays with an automatic protection without its settings, a second protection or a type which is not recognised.',
   OFFICE_CONTENT: 'The thermal input holds content which the importer does not recognise.'
@@ -213,10 +214,22 @@ const heatingEmitter: OfficeHeatingEmitter = { convectionCategory: 'WALL_RADIANT
 function compareEnvelope({ declaration, report }: RseeImport, { records, approximated, blockers }: Reading) {
   const lines = new Map([...report.approximated, ...report.dropped].map(line => [line.code as string, line.count]))
   if (['AUTOMATIC_PROTECTION', 'VENETIAN_SETTINGS', 'VENETIAN_BLIND', 'VENETIAN_SLATS', 'SECOND_PROTECTION', 'UNKNOWN_PROTECTION'].some(code => lines.has(code))) blockers.add('OFFICE_PROTECTION')
-  if (lines.has('AUTOMATIC_OPENING')) approximated.add('AUTOMATIC_WINDOWS_BY_HAND', lines.get('AUTOMATIC_OPENING'))
   if (report.unrecognised.length) blockers.add('OFFICE_CONTENT', report.unrecognised.length)
   if (records.list(records.group, 'Brasseur_Air_Collection', 'Brasseur_Air').some(fan => !records.off(fan, 'Nb'))) blockers.add('OFFICE_CEILING_FANS')
   if (declaration.building.zones[0]!.isCooled) approximated.add('COOLING_SWITCHED_OFF')
+}
+
+/**
+ * AMB-394: the windows with an automatic control, by the ids that importRsee gives. Six zeros, or no settings, stand for the default ones.
+ */
+function automaticWindowsOf({ records, mapped, blockers }: Reading, windows: readonly { readonly id: string, readonly aouvMaxFraction?: number }[]) {
+  const open = new Map(windows.filter(bay => (bay.aouvMaxFraction ?? 0) > 0).map(bay => [bay.id.replace(/^.*-bay-/, ''), bay.id]))
+  const bays = records.list(records.group, 'Baie_Collection', 'Baie').map((node, i) => ({ node, id: open.get(String(i + 1)) }))
+    .filter(({ node, id }) => id !== undefined && records.number(node, 'Has_Gestion_Auto_Ouverture') === 1)
+  const own = bays.filter(({ node }) => ['Param_OuvBaie_Hiver', 'Param_OuvBaie_MiSaison', 'Param_OuvBaie_Ete'].some(name => !/^[\s0.]*$/.test(records.text(node, name) ?? '')))
+  if (own.length) blockers.add('OFFICE_WINDOW_SETTINGS', own.length)
+  if (bays.length) mapped.add('AUTOMATIC_WINDOWS', bays.length)
+  return bays.map(({ id }) => id!)
 }
 
 /** The date of the permit and the category of external constraint, when the file has both. */
@@ -237,6 +250,7 @@ export function importRseeOffice(xml: string, options: RseeImportOptions = {}): 
   const shared = { mapped: new Lines(), approximated: new Lines(), blockers: new Lines() }
   compareEnvelope(envelope, reading)
   const declaration = globalThis.structuredClone(envelope.declaration), building = declaration.building, group = building.zones[0]!.groups[0]!
+  const automaticWindows = automaticWindowsOf(reading, building.envelope.windows)
   const ventilation = ventilationOf(reading), lighting = lampsOf(reading, group.bureauxLighting!)
   const inertia = inertiaOf({ ...shared, records: reading.records, shab: group.area }, { inertiaClass: group.inertiaClass, ...(group.customInertia ? { customInertia: group.customInertia } : {}) })
   reading.approximated.add('HEATING_REPRESENTED')
@@ -252,7 +266,7 @@ export function importRseeOffice(xml: string, options: RseeImportOptions = {}): 
   if (report.blockers.length || !ventilation || !inertia) return report
 
   const { sequential, annual, sequentialExchangeAreaRatio, annualExchangeAreaRatio } = inertia, dhFiling = filingOf(reading, source.simulation)
-  const officeEquipment = { ventilation, heatingEmitter, floorAboveGround: 0, windExposure: 'average',
+  const officeEquipment = { ventilation, heatingEmitter, floorAboveGround: 0, windExposure: 'average', ...(automaticWindows.length ? { automaticWindows } : {}),
     slowInertia: { sequential, annual, sequentialExchangeAreaRatio, annualExchangeAreaRatio } } as unknown as OfficeEquipment
   Object.assign(group, { bureauxLighting: lighting })
   return { ...report, declaration: { ...declaration, officeEquipment, ...(dhFiling ? { dhFiling } : {}), assumptions: [...declaration.assumptions,

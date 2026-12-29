@@ -95,8 +95,40 @@ it('has the highest value allowed when the file has the date and the category', 
   const dated = read(['</Simu>', '<Date_depot_PC>2025-02-01</Date_depot_PC></Simu>'], ['<SU>100<', '<Categorie_CE>1</Categorie_CE><SU>100<'])
   expect(dated.declaration.dhFiling).toEqual({ permitDepositDate: '2025-02-01', category: 1 })
 })
-it('counts automatic windows as windows that people open (AMB-394)', () => {
-  const { declaration, approximated } = read(['<Has_Gestion_Auto_Ouverture>0<', '<Has_Gestion_Auto_Ouverture>1<'])
-  expect(codes(approximated)).toContain('AUTOMATIC_WINDOWS_BY_HAND')
-  expect(declaration).toBeDefined()
+describe('windows that open automatically (AMB-394)', () => {
+  const automatic = settings => ['<Has_Gestion_Auto_Ouverture>0<', '<Param_OuvBaie_Ete>' + settings + '</Param_OuvBaie_Ete><Has_Gestion_Auto_Ouverture>1<']
+  it('follow the default settings of the text when those of the file are zero', () => {
+    const { declaration, mapped } = read(automatic('0 0 0 0 0 0')), { automaticWindows } = declaration.officeEquipment
+    expect(codes(mapped)).toContain('AUTOMATIC_WINDOWS')
+    expect(automaticWindows).toHaveLength(1)
+    expect(declaration.building.envelope.windows.find(({ id }) => id === automaticWindows[0]).aouvMaxFraction).toBeGreaterThan(0)
+    expect(importRseeOffice(file).declaration.officeEquipment).not.toHaveProperty('automaticWindows')
+  })
+  it('are refused with settings of their own', () => {
+    const { declaration, blockers } = read(automatic('24 23 22 21 10 2'))
+    expect([declaration, codes(blockers)]).toEqual([undefined, ['OFFICE_WINDOW_SETTINGS']])
+  })
+})
+describe('the rule closest to official results', () => {
+  const { declaration } = importRseeOffice(file), climate = teachingClimate(siteOf(declaration))
+  const run = async changes => (await simulate(compileBioclimatic({ ...declaration, officeEquipment: { ...declaration.officeEquipment, ...changes } }, climate), { indicators: ['dh'] })).dh
+  it('is the sun on walls and roofs alone', async () => {
+    const [published, closest, named] = [await run({}), await run({ comfortProfile: 'closest' }), await run({ comfortProfile: 'hypotheses:opaque-sun' })].map(({ detail }) => detail)
+    expect(published.calculationBasis).toEqual({ kind: 'PUBLISHED_METHOD', profile: 'published' })
+    expect([closest.calculationBasis.profile, closest.calculationBasis.rules.map(({ id }) => id)]).toEqual(['closest', ['OPAQUE_WINTER_FACTOR']])
+    expect(closest.degreeHours).toBeLessThan(published.degreeHours)
+    expect(named.degreeHours).toBe(closest.degreeHours)
+  }, 60_000)
+  it('goes with windows that open by themselves, which leave less heat than people do', async () => {
+    const open = declaration.building.envelope.windows.filter(bay => bay.aouvMaxFraction > 0).map(({ id }) => id)
+    const [byHand, automatic] = [await run({}), await run({ automaticWindows: open })].map(({ detail }) => detail.degreeHours)
+    expect(automatic).toBeLessThan(byHand)
+    expect((await run({ automaticWindows: [] })).detail.degreeHours).toBe(byHand)
+  }, 60_000)
+  it('takes no rule that was found in homes, and no window that stays shut', () => {
+    const compile = changes => () => compileBioclimatic({ ...declaration, officeEquipment: { ...declaration.officeEquipment, ...changes } }, climate)
+    expect(compile({ comfortProfile: 'hypotheses:opaque-sun+windows' })).toThrow(/comfortProfile|homes/)
+    expect(compile({ comfortProfile: 'fans' })).toThrow(/comfortProfile|homes/)
+    expect(compile({ automaticWindows: ['no-window'] })).toThrow(/windows that open/)
+  })
 })

@@ -48,9 +48,10 @@ Section and equation numbers are those of Annexe III unless another source is na
 - **AMB-393 · Heating and the winter side of the air unit in a study file.** Heaters on the wall stand for what the file has. A coil that warms the fresh air, a humidifier for winter and protection from frost are not counted.
   - *Why.* DH is counted only in the adaptive comfort period, when heating is never authorised (§4.6.3 and §13.5).
   - *Effect.* With heaters that only warm the air, the DH of four offices changes by at most 1 °C·h.
-- **AMB-394 · Windows of offices that open automatically.** The import takes them as windows that people open.
-  - *Why.* The file that has them gives no settings for the control.
-  - *Doubt: medium. Effect:* large. In that study DH is more than five times as high with the windows shut.
+- **AMB-394 · Windows of offices that open automatically.** (§5.13.3.1.3, Eqs. 246 and 247, p. 264). A file with six zeros for the settings of the control gets the default settings of the text. The windows then open and shut by the temperatures in Figure 62, day and night and in empty rooms, when it is at least 2 °C colder outdoors.
+  - *Why.* Six zeros would shut or open the windows at 0 °C, and the field beside them says that the default counts. People can overrule the control, as Table 41 has it. A file with other settings gets no DH.
+  - *Own readings.* The control opens over 1 °C, as by hand (AMB-217), and is shut at exactly the limit. Eq. 246 has no factor for noise and burglary on its part. In the Bbio every window counts as opened by hand (p. 262).
+  - *Doubt: small. Effect:* large. In the one project with such windows DH is almost nothing. With windows that people open it would be about a hundred times as high.
 - **AMB-395 · Extra ventilation of a system that only draws air out.** It keeps its usual flow.
   - *Why.* Only the balanced unit has extra ventilation in the library.
   - *Effect:* small in the one study with it, where that system has a twentieth of the air and nearly the same flow in both states.

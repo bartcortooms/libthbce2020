@@ -12,6 +12,8 @@ import { ClimateZone } from './method/core/regulatory/types.js'
 import { resolveDhGroupInertia } from './method/core/thermal-model/dh-inertia.js'
 import { prepareOfficeVentilation } from './method/core/ventilation/office-ventilation.js'
 import { calculateOfficeDhYear, requireOffice, type OfficeEquipment } from './method/simulation/office-dh.js'
+import { officeDhProfile, resolveDhCalculationBasis, type DhCalculationBasis, type DhComparisonProfile } from './method/simulation/dh-comparison.js'
+import { CalculationMode } from './method/utils/constants.js'
 import type { Admission } from './study.js'
 
 /** What sets the highest DH allowed (annexe à l'article R.172-4, chapter III.IV.3). */
@@ -36,7 +38,7 @@ export interface OfficeDhPlan {
 }
 
 const message = (error: unknown) => error instanceof Error ? error.message : String(error)
-const keys = ['ventilation', 'heatingEmitter', 'slowInertia', 'floorAboveGround', 'windExposure', 'start'] satisfies (keyof OfficeEquipment)[]
+const keys = ['ventilation', 'heatingEmitter', 'slowInertia', 'floorAboveGround', 'windExposure', 'automaticWindows', 'comfortProfile', 'start'] satisfies (keyof OfficeEquipment)[]
 
 /** Checks the equipment before a year starts. Undefined when only the Bbio is declared. */
 export function prepareOfficeDh(input: BioclimaticDeclaration, building: Building): OfficeDhPlan | undefined {
@@ -61,6 +63,12 @@ export function prepareOfficeDh(input: BioclimaticDeclaration, building: Buildin
   } catch (error) {
     invalid('officeEquipment.slowInertia', message(error), error)
   }
+  const { automaticWindows = [] } = equipment, opening = new Set(building.envelope.windows.filter(bay => (bay.aouvMaxFraction ?? 0) > 0).map(bay => bay.id))
+  if (!Array.isArray(automaticWindows) || automaticWindows.some(id => !opening.has(id))) invalid('officeEquipment.automaticWindows', 'List the ids of windows that open.')
+  const { comfortProfile = 'published' } = equipment
+  if (comfortProfile !== 'published' && officeDhProfile(comfortProfile) === undefined) {
+    invalid('officeEquipment.comfortProfile', "The DH of offices takes 'published', 'closest' or 'hypotheses:opaque-sun'. The other rules were found in homes.")
+  }
   const plan = { equipment, ...maximumOf(dhFiling, building, zone.isCooled) }
   try {
     requireOffice(building)
@@ -83,6 +91,12 @@ function maximumOf(filing: OfficeDhFiling | undefined, building: Building, airCo
   }
 }
 
+/** The profile as asked, with the rules that it means in offices. */
+function basisOf({ comfortProfile }: OfficeEquipment, building: Building): DhCalculationBasis {
+  const basis = resolveDhCalculationBasis(officeDhProfile(comfortProfile), building, CalculationMode.TH_D)
+  return basis.kind === 'OWN_HYPOTHESES' ? { ...basis, profile: comfortProfile as DhComparisonProfile } : basis
+}
+
 export async function evaluateOfficeDh({ equipment, unsupported }: OfficeDhPlan, building: Building, preflight: Admission, weather: ResidentialEvaluationWeather,
   recording: ComfortRecording | undefined, assumptions: readonly ResidentialAssumption[]): Promise<ResidentialIndicatorOutcome<OfficeDhValue>> {
   if (unsupported !== undefined) return { status: 'unsupported', reasons: [...unsupported] }
@@ -94,7 +108,7 @@ export async function evaluateOfficeDh({ equipment, unsupported }: OfficeDhPlan,
     const value = calculateOfficeDhYear({ building, weather: year.data, equipment }, { ...(recording?.observeBays && { observeBays: recording.observeBays }), onHour: ({ row }) => recording?.onHour?.(row) })
     return { unit: '°C·h', groupId: value.groupId, degreeHours: value.degreeHours, hoursAtOrAboveComfort: value.hoursAtOrAboveComfort,
       hoursAtOrAboveComfortPlusOneDegree: value.hoursAtOrAboveComfortPlusOneDegree, hoursAtOrAboveComfortPlusTwoDegrees: value.hoursAtOrAboveComfortPlusTwoDegrees,
-      calculationBasis: { kind: 'PUBLISHED_METHOD', profile: 'published' }, weather: { ...year.provenance, scenario: 'Th-D' },
+      calculationBasis: basisOf(equipment, building), weather: { ...year.provenance, scenario: 'Th-D' },
       officeEquipment: structuredClone(equipment), coolingSwitchedOff: building.zones[0]!.isCooled }
   })
   return found.status !== 'computed' ? found : { ...found, assumptionsUsed: assumptions.filter(({ basis, inputPath }) => basis === 'CALLER_ASSUMPTION' &&
