@@ -82,11 +82,22 @@ pub struct HeatingSystem {
     pub source: HeatSource,
 }
 
+/// The stale air of the ventilation as the source of a heat pump.
+#[derive(Clone, Debug)]
+pub struct StaleAir {
+    pub flows: ExtractFlows,
+    /// Resistance of the ducts outside the heated volume, m²·K/W, and how cold it is around them: 1 outdoors.
+    pub r_ducts: f64,
+    pub b: f64,
+    /// The machine does not cool the air below this temperature, °C.
+    pub lowest: f64,
+}
+
 #[derive(Clone, Debug)]
 pub enum WaterSource {
     Element { tank: Tank, power: f64 },
     /// A heat pump water heater of its own.
-    Pump { tank: Tank, exchanger: Exchanger, machine: PumpUse },
+    Pump { tank: Tank, exchanger: Exchanger, machine: PumpUse, stale: Option<StaleAir> },
     /// The heat pump of the first heating system. `table` is that for hot water.
     /// `counted`: how many times the time of the hot water is taken from the heating. 1 in the text (Eq. 1293).
     HeatingPump { tank: Tank, exchanger: Exchanger, table: Table, limits: UseLimits, counted: f64 },
@@ -183,6 +194,8 @@ pub struct HousePlant<'a> {
     again: f64,
     nets: Vec<Water>,
     rho_q: f64,
+    /// Air temperature and moisture of the rooms at the end of the hour before.
+    rooms: (f64, f64),
     /// Electricity of the ventilation in this hour, Wh.
     fans: f64,
 }
@@ -209,6 +222,7 @@ impl<'a> HousePlant<'a> {
             again: 0.0,
             nets: Vec::with_capacity(4),
             rho_q: 0.0,
+            rooms: (0.0, 0.0),
             fans: 0.0,
         }
     }
@@ -228,6 +242,7 @@ impl Plant for HousePlant<'_> {
 
     #[inline]
     fn air(&mut self, i: usize, theta_i: f64, omega_i: f64, aut_ch: bool) -> Moved {
+        self.rooms = (theta_i, omega_i);
         if let Some(unit) = &mut self.e.balanced {
             let air = &self.climate.air[i];
             let moved = unit.hour(self.rules, air.t_e, air.we, theta_i, omega_i, aut_ch).moved;
@@ -326,10 +341,16 @@ impl Plant for HousePlant<'_> {
                 month.ecs[0] += q;
                 tank.end([q, 0.0, 0.0, 0.0]);
             }
-            WaterSource::Pump { tank, exchanger, machine } => {
+            WaterSource::Pump { tank, exchanger, machine, stale } => {
+                let air = stale.as_ref().map(|s| stale_air(&s.flows, s.r_ducts, s.b, self.rooms.0, self.rooms.1, theta_e));
+                let source = air.map_or(theta_e, |(t, ..)| t);
+                let full_at = |aval: f64| {
+                    let full = machine.table.full_load(source, aval);
+                    if let (Some(s), Some((t, mass, _))) = (stale.as_ref(), air) { limited_by_air(full, (t, mass), s.lowest) } else { full }
+                };
                 let t = tank.at_exchanger(exchanger.zone, exchanger.height);
-                let aval = if tank_heat > 0.0 { exchanger.water(rules, t, tank_heat, machine.table.full_load(theta_e, t).1, tank.data.litres) } else { t };
-                let m = in_an_hour(rules, &machine.part, &machine.limits, machine.table.full_load(theta_e, aval), theta_e, aval, tank_heat, true, 1.0)?;
+                let aval = if tank_heat > 0.0 { exchanger.water(rules, t, tank_heat, full_at(t).1, tank.data.litres) } else { t };
+                let m = in_an_hour(rules, &machine.part, &machine.limits, full_at(aval), source, aval, tank_heat, true, 1.0)?;
                 month.ecs[0] += m.q_cons + machine.duct_fan * m.tau;
                 month.ecs[0] += tank.end([m.q_fou, 0.0, 0.0, 0.0]);
             }

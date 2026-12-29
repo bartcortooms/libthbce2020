@@ -46,6 +46,7 @@ fn limits(r: &mut Reader, cools: bool) -> R<UseLimits> {
 fn table(r: &mut Reader, m: Machine) -> R<Table> {
     let n = match m {
         Machine::HotWater => 35,
+        Machine::HotWaterFromStaleAir => 42,
         Machine::CoolingAir => 20,
         _ => 25,
     };
@@ -163,7 +164,18 @@ fn water_of_a_tank(r: &mut Reader, kind: usize) -> R<WaterSource> {
     Ok(if kind == 2 {
         WaterSource::HeatingPump { tank, exchanger, table: table(r, Machine::HotWater)?, limits: limits(r, false)?, counted: r.num()? }
     } else {
-        WaterSource::Pump { tank, exchanger, machine: pump_use(r, Machine::HotWater)? }
+        // The air outdoors, or the stale air of the ventilation: m³/h out of the rooms and through the fan, m² of duct outside, W of the fan.
+        let stale = if r.flag()? {
+            let [q_spec, q_cond, a_cond, fan, r_ducts, b, lowest] = r.list()?;
+            if !(q_spec > 0.0 && q_cond >= q_spec && a_cond >= 0.0 && fan >= 0.0 && r_ducts >= 0.0) {
+                return Err("flat: the stale air for a heat pump needs a flow".into());
+            }
+            Some(StaleAir { flows: ExtractFlows { q_spec: -q_spec, q_cond: -q_cond, fan, a_cond, inside: 0.0 }, r_ducts, b, lowest })
+        } else {
+            None
+        };
+        let of = if stale.is_some() { Machine::HotWaterFromStaleAir } else { Machine::HotWater };
+        WaterSource::Pump { tank, exchanger, machine: pump_use(r, of)?, stale }
     })
 }
 

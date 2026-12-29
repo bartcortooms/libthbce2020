@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest'
 import { compare } from '../fast/bridge/test/compare.js'
 import { compareCep, randomEnergy } from '../fast/bridge/test/compare-cep.js'
 import { compareDh, yearsAt } from '../fast/bridge/test/compare-dh.js'
-import { compileDeclaration, compileShape, siteOf, teachingClimate, withBbioProfile, withComfortProfile, withEnergyProfile } from '../dist/index.js'
+import { compile, compileDeclaration, compileShape, declaration, exampleExtractWater, exampleLogs, siteOf, teachingClimate, withBbioProfile, withComfortProfile, withEnergyProfile } from '../dist/index.js'
 
 const both = ['published', 'closest']
 /** Each hour from the state of the library: points of Bbio, °C·h or kWh/m². */
@@ -68,4 +68,19 @@ describe('a pellet stove beside electric heaters', () => {
 describe('a gas water heater that stands alone', () => {
   // Too weak for some hours, in and outside the heated rooms, connected all the time or not.
   for (const seed of [2, 3, 10]) agrees(`random house ${seed}`, async () => compiled(randomEnergy(seed, undefined, 'heater')))
+})
+
+/** An example house of the library in the climate of the tests. */
+const exampleOf = house => compiled(declaration(compile(house, teachingClimate(siteOf(house)))))
+
+describe('a stove for logs beside electric heaters', () => agrees('the example', () => exampleOf(exampleLogs())))
+
+describe('a heat pump water heater on the air of the ventilation', () => {
+  agrees('the example', () => exampleOf(exampleExtractWater()))
+  // Little of the heat may be taken from the air, and its ducts pass through the cold.
+  agrees('with too little air', () => {
+    const house = exampleExtractWater(), { extractedAir } = house.installation.domesticHotWater.generator
+    Object.assign(extractedAir, { lowestOutletC: 12, outsideDuctResistanceM2KPerW: 0.3, ductAmbientReductionFactor: 0.9 })
+    return exampleOf(house)
+  })
 })
