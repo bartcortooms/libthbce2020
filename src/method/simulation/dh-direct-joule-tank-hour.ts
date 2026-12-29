@@ -7,9 +7,10 @@ import { prepareDhMiEcsDemand, type DhMiEcsDemandEmitter, type DhEcsColdWaterHou
 import { calculateDhStorageSecondaryDistributionHour, type DhRecoveredWaterHeat,
   resolveEcsHeatedPipeLength, type EcsHeatedLengthContext } from '../core/thermal-model/dh-domestic-hot-water.js';
 import { prepareTankPlace, tankAmbientConvention, type TankPlace, type TankSecondaryDeclaration } from '../core/thermal-model/tank-place.js';
+import { withoutRounding } from '../core/thermal-model/tank-checks.js';
 import { prepareDhDirectJouleStorage, type DhDirectJouleStorageSystem, type DhStorageCheckpoint,
   type DhStorageTemperatures } from '../core/thermal-model/dh-joule-storage.js';
-import { type Celsius, type Kelvin, type WattHours, type Watts, celsius, celsiusToKelvin, watts, wattHours } from '../utils/units.js';
+import { type Celsius, type Kelvin, type WattHours, type Watts, celsius, celsiusToKelvin, kelvin, watts, wattHours } from '../utils/units.js';
 
 /** A tank for hot water that an electric element heats alone, or with the sun. */
 export type DhDirectJouleTankSystem = ElectricTankSystem | SolarTankSystem;
@@ -229,7 +230,9 @@ function prepareElectricTankHour(system: ElectricTankSystem, mode: 'TH_C' | 'TH_
     const machine = calculateDirectJouleHour(generator, { generatorId: generator.generatorId,
       generationId: tank.generationId, groupId: tank.groupId, service: 'ECS', endHour: input.endHour,
       requestedEnergyIncludingCarry: wattHours(chargeRequest) });
-    const tankHour = tank.finishHour(plan, machine.suppliedEnergy);
+    const finished = tank.finishHour(plan, machine.suppliedEnergy);
+    const [first, second, third, fourth] = withoutRounding(finished.checkpoint.temperatures, setpoint).map(kelvin) as [Kelvin, Kelvin, Kelvin, Kelvin];
+    const tankHour = { ...finished, checkpoint: Object.freeze({ ...finished.checkpoint, temperatures: Object.freeze([first, second, third, fourth] as const) }) };
     const reportEventCount = previous.reportEventCount + (plan.remainingDemand !== 0 ? 1 : 0);
     const belowSetpointHours = tankHour.checkpoint.temperatures[3] < setpoint ? previous.belowSetpointHours + 1 : 0;
     if (belowSetpointHours > 168) {
