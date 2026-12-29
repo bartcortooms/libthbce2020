@@ -1503,8 +1503,8 @@ function prepareDirectResidentialThCSequence(input: DirectFamilyThCConfiguration
         outdoorTemperature: celsiusToKelvin(climate.temperature), windSpeed: metersPerSecond(climate.windSpeed),
         legalHour: control.hourOfDay, occupied: control.occupied,
         isHeatingSeasonWithoutCooling: thcBayHeatingSeasonWithoutCooling(ownSeason),
-        // AMB-077: physical suppression uses Aut_fr,eff; the assessed uncooled arm has no cooling season.
-        effectiveCoolingAuthorized: cooledInput === undefined ? false : cooledOpening!.effectiveCooling.authorized,
+        // AMB-077: windows follow the own season of the group, Aut_fr,pro; the assessed uncooled arm has no cooling season.
+        inCoolingSeason: cooledInput !== undefined && ownSeason.coolingAuthorized,
         occupiedCoolingSetpoint: celsiusToKelvin(RESIDENTIAL_SETPOINTS.cooling.comfort),
         pm1Closures: openingGroup.protectedBays.map(bay => integrator.getThCProtectedRprot(hour, group.id, bay)) });
       const fans = ceilingFans.advance(hour, season.inSeasonAsIfCooled(), state);
