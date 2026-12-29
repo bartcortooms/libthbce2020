@@ -2,6 +2,7 @@
 // question was asked. Both ranges are of calculated years. The next question is one step away.
 import { h } from './live.ts'
 import { L, n } from './i18n.ts'
+import { bothEnds } from './ends.ts'
 import { stillOpen } from './kinds.ts'
 import { digits, names, sameDh } from './figures.ts'
 import { standOf } from './estimate.ts'
@@ -50,8 +51,12 @@ export function gainWords(fig: Figure, before: Range | undefined, after: Range) 
 const yearsBehind = (home: Home, fig: Figure): Probe[] => [
   { ...home, fig, quick: 'beside' },
   ...undecided(home.inputs)
-    .flatMap(key => stillOpen(key, home.inputs))
-    .map(({ patch }) => ({ inputs: { ...home.inputs, ...patch }, files: home.files, fig, quick: true as const })),
+    .flatMap(key => {
+      const houses = stillOpen(key, home.inputs).map(({ patch }) => ({ ...home.inputs, ...patch }))
+      // Automatic shutters are one choice and two years.
+      return key === 'shutters' ? houses.flatMap(bothEnds) : houses
+    })
+    .map(inputs => ({ inputs, files: home.files, fig, quick: true as const })),
   ...rangeProbes(home, fig)
 ]
 /** What has to be calculated for the line. The house as it is now comes first. */
