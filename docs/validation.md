@@ -165,18 +165,26 @@ One study, `rset-p`, has wood boilers whose loss at rest is a default. The defau
 
 | Ours against the file | Building 1 | Building 2 |
 | --- | ---: | ---: |
-| Cep by the text | +73 % | +81 % |
-| Cep with the closest rules | 0.0 % | +0.4 % |
-| Cep,nr with the closest rules | +7 % | +11 % |
+| Cep by the text | +72 % | +80 % |
+| Cep with the closest rules | −0.4 % | −0.4 % |
+| Cep,nr with the closest rules | +4 % | +6 % |
 | Wood for heating, closest | +3.5 % | +1 % |
 | Wood for hot water, closest | −4 % | −4 % |
 
-**Part of the agreement in Cep is chance.** The electricity is 0.4 to 0.5 kWh/m² too high, in the boilers and the fans, and too little wood for hot water makes up for it. We have a likely cause for each of the two, and neither is corrected yet:
+**Part of the agreement in Cep is chance.** The electricity of the boilers is too high, and too little wood for hot water makes up for it. When we found the rule the electricity of the fans was too high as well, Cep was 0.0 and +0.4 % and Cep,nr +7 and +11 %. [The hours of the fans](#hours-of-the-fans) have been corrected since.
+A likely cause for the boilers is that the file has no electric power at part load. Our default for it is higher than the power that the file gives at full load.
 
-- *Fans.* The file gives 28 hours a week at high power, beside 11 to 13 and 18 to 20 h. The text has these values for hybrid ventilation in flats (Tableaux 57 and 67). These fans are of plain mechanical ventilation, and their outlets have the code of a timer, which is 7 hours.
-- *Boilers.* The file has no electric power at part load. Our default for it is higher than the power that the file gives at full load.
+### Hours of the fans
 
-With both changed, in a trial, Cep,nr is within 1 % in both buildings. Cep is then 1.2 % too low in both, so the rule for the loss does not explain everything.
+Some files give 28 hours a week at the high power of a ventilation unit. Those hours are of hybrid ventilation, and these units are not hybrid. Since version 0.16.0 the control of the outlets decides, with a timer 7 hours ([AMB-198](choices-comfort.md)). We found this in `rset-p`. `rset-ag` had no part in it. For `rset-ad` the new values, 0.27 and 0.77, were written down before they were calculated.
+
+| Electricity of the fans, kWh/m² | With 28 hours | With 7 hours | In the file |
+| --- | ---: | ---: | ---: |
+| `rset-p`, two buildings | 0.68, 0.84 | 0.51, 0.55 | 0.5, 0.5 |
+| `rset-ag`, one building | 0.90 | 0.79 | 0.8 |
+| `rset-ad`, two zones | 0.39, 1.09 | 0.28, 0.76 | 0.3, 0.8 |
+
+Cep of that building of `rset-ag` went from 0.3 % above its file to 0.1 % below. Bbio and DH do not change. In the other files with these hours, the rest of `rset-ag` and `rset-x`, the fans have one power, so nothing changes.
 
 ### Standby of air conditioning
 

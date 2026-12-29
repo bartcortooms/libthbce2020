@@ -48,7 +48,7 @@ Elles décrivent bien l’étude où nous les avons trouvées, mais aucune autre
 
 ### 8. Les pertes à l’arrêt d’une chaudière bois (Cep)
 
-- **Ce que nous savons.** Avec la valeur par défaut du texte, le Cep selon le texte est 73 et 81 % au-dessus du fichier dans les deux bâtiments de la seule étude comparée. Celle de la méthode de 2012 pour un chargement manuel ramène l’écart à moins de 0,5 % dans le calcul au plus proche. C’est en partie un hasard : le bois pour l’eau chaude est 4 % trop bas, et l’électricité 7 et 11 % trop élevée. Dans le plus petit bâtiment, le chauffage correspond mois par mois. Mais nous l’avons trouvée sur cette étude, et son fichier indique peut-être un chargement automatique.
+- **Ce que nous savons.** Avec la valeur par défaut du texte, le Cep selon le texte est 72 et 80 % au-dessus du fichier dans les deux bâtiments de la seule étude comparée. Celle de la méthode de 2012 pour un chargement manuel ramène l’écart à moins de 0,5 % dans le calcul au plus proche. C’est en partie un hasard : le bois pour l’eau chaude est 4 % trop bas, et l’électricité 4 et 6 % trop élevée. Dans le plus petit bâtiment, le chauffage correspond mois par mois. Mais nous l’avons trouvée sur cette étude, et son fichier indique peut-être un chargement automatique.
 - **Ce qui manque.** Une deuxième étude avec des chaudières bois, et le sens des codes de chargement dans le fichier.
 
 ### 9. Les réglages par défaut des volets automatiques (DH, Bbio, Cep)
@@ -87,7 +87,7 @@ Comparaison du 29 décembre 2026, en écart avec les résultats inscrits dans le
 | **Cep**, 68 bâtiments | Selon le texte | 22 | 37 | 48 | | 20 %, sans `rset-p` |
 | | Au plus proche | 61 | 65 | 66 | | 5 % |
 
-Les deux bâtiments de `rset-p`, chauffés par des chaudières bois, ne sont pas comptés. Selon le texte, leur Cep est 73 et 81 % trop élevé, plus que dans tout autre bâtiment. Au plus proche, il est à moins de 0,5 %, mais une règle a été trouvée sur cette étude et une partie de cet accord est due au hasard. [Ses chiffres](validation.md#wood-boilers-with-a-default-loss) (en anglais) sont donnés à part.
+Les deux bâtiments de `rset-p`, chauffés par des chaudières bois, ne sont pas comptés. Selon le texte, leur Cep est 72 et 80 % trop élevé, plus que dans tout autre bâtiment. Au plus proche, il est à moins de 0,5 %, mais une règle a été trouvée sur cette étude et une partie de cet accord est due au hasard. [Ses chiffres](validation.md#wood-boilers-with-a-default-loss) (en anglais) sont donnés à part.
 
 Trois valeurs de DH de 100 °C·h ou moins sont laissées de côté : quelques degrés-heures y pèsent trop. Le Cep de `rset-e` ne compte pas non plus, car les résultats de son fichier ne contiennent pas d’eau chaude.
 

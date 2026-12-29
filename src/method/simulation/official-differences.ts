@@ -336,7 +336,7 @@ export const officialDifferences = {
     source: 'Annexe III §8.19.3.1.4, equation 1074 and table 118, and equation 1080',
     appliesTo: 'Wood boilers without a declared loss at rest',
     words: { cep: 'wood-boiler-loss' }, closest: ['cep'], confidence: 'MEDIUM',
-    evidence: 'One study with boilers of two sizes, the only one that we compared. Cep is within 0.5 % in both buildings with it, and 75 and 82 % too high without. Part of that is chance: the wood for hot water is 4 % low, and the electricity is 7 and 11 % high. The heating fits month by month in the smaller building. The rule was found on this study, so the study does not test it. The file may say that these boilers load themselves. The default for those was another one in 2012, and gives 8 % too much.',
+    evidence: 'One study with boilers of two sizes, the only one that we compared. Cep is within 0.5 % in both buildings with it, and 74 and 82 % too high without. Part of that is chance: the wood for hot water is 4 % low, and the electricity is 4 and 6 % high. The heating fits month by month in the smaller building. The rule was found on this study, so the study does not test it. The file may say that these boilers load themselves. The default for those was another one in 2012, and gives 8 % too much.',
     effect: 'None: it is electric'
   },
   EQUIPMENT_FOLLOWS_AT_ONCE: {
