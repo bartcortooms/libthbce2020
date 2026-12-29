@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest'
 import { compare } from '../fast/bridge/test/compare.js'
 import { compareCep, randomEnergy } from '../fast/bridge/test/compare-cep.js'
 import { compareDh, yearsAt } from '../fast/bridge/test/compare-dh.js'
-import { compileDeclaration, compileShape, siteOf, teachingClimate, withBbioProfile, withComfortProfile, withEnergyProfile } from '../dist/index.js'
+import { compile, compileDeclaration, compileShape, declaration, exampleAirUnit, exampleExtractWater, exampleGroundCooling, exampleGroundSource, exampleLogs, exampleSolarWater, siteOf, teachingClimate, withBbioProfile, withComfortProfile, withEnergyProfile } from '../dist/index.js'
 
 const both = ['published', 'closest']
 /** Each hour from the state of the library: points of Bbio, °C·h or kWh/m². */
@@ -52,5 +52,73 @@ describe('a described house', () => {
   it('the soil counts', async () => {
     const [bare, dug] = [await compare(house(false)), await compare(house(true))]
     expect(Math.abs(dug.value - bare.value)).toBeGreaterThan(0.1)
+  })
+})
+
+describe('ceiling fans', () => {
+  // By hand in rooms for the day and for the night, beside a heat pump with a tank, by thermostat and with a temperature of their own.
+  for (const seed of [2, 8, 10, 34]) agrees(`random house ${seed}`, async () => compiled(randomEnergy(seed, undefined, 'fans')))
+})
+
+describe('a pellet stove beside electric heaters', () => {
+  // Rooms out of its reach that share the heaters of the bedrooms, such rooms with heaters of their own, and none with solar panels.
+  for (const seed of [0, 7, 15]) agrees(`random house ${seed}`, async () => compiled(randomEnergy(seed, undefined, 'stove')))
+})
+
+describe('a gas water heater that stands alone', () => {
+  // Too weak for some hours, in and outside the heated rooms, connected all the time or not.
+  for (const seed of [2, 3, 10]) agrees(`random house ${seed}`, async () => compiled(randomEnergy(seed, undefined, 'heater')))
+})
+
+/** An example house of the library in the climate of the tests. */
+const exampleOf = house => compiled(declaration(compile(house, teachingClimate(siteOf(house)))))
+
+describe('a stove for logs beside electric heaters', () => agrees('the example', () => exampleOf(exampleLogs())))
+
+describe('a heat pump water heater on the air of the ventilation', () => {
+  agrees('the example', () => exampleOf(exampleExtractWater()))
+  // Little of the heat may be taken from the air, and its ducts pass through the cold.
+  agrees('with too little air', () => {
+    const house = exampleExtractWater(), { extractedAir } = house.installation.domesticHotWater.generator
+    Object.assign(extractedAir, { lowestOutletC: 12, outsideDuctResistanceM2KPerW: 0.3, ductAmbientReductionFactor: 0.9 })
+    return exampleOf(house)
+  })
+})
+
+describe('a heat pump that blows warm air into some rooms beside electric heaters', () => agrees('the example', () => exampleOf(exampleAirUnit())))
+
+describe('a solar water heater', () => {
+  agrees('the example', () => exampleOf(exampleSolarWater()))
+  agrees('turned from the south, with other zones and an element that works at night', () => {
+    const house = exampleSolarWater(), water = house.installation.domesticHotWater
+    Object.assign(water.collectors, { azimuthDeg: 70, tiltDeg: 55 })
+    Object.assign(water.kit, { backupShare: 0.3, collectorAreaM2: 7, equivalentAreaM2: 5 })
+    Object.assign(water.tank, { maximumTemperatureC: 62, exchangerHeightShare: 0.5 })
+    water.controller = { programming: 'NIGHT_ONLY', hysteresis: { status: 'DECLARED', kelvin: 4 } }
+    return exampleOf(house)
+  })
+})
+
+describe('a heat pump on the ground', () => {
+  const tested = { kind: 'DECLARED_COP', declaredCopPivot: 3.9, absorbedPowerPivotW: 1500 }
+  agrees('the example', () => exampleOf(exampleGroundSource()))
+  agrees('a short probe with a pump that follows the load', () => {
+    const house = exampleGroundSource(), { hp } = house.installation
+    Object.assign(hp.groundSource, { totalLengthM: 45, minimumGroundC: 4, coolingOfWater: { status: 'DECLARED', kelvin: 3 }, pump: { control: 'ON_DEMAND_VARIABLE_SPEED', powerW: 90 } })
+    hp.heating.limits = { selector: 'EITHER', minimumSourceC: -6, maximumWaterC: 60 }
+    return exampleOf(house)
+  })
+  agrees('pipes with refrigerant', () => {
+    const house = exampleGroundSource(), { hp } = house.installation
+    Object.assign(hp.groundSource, { kind: 'REFRIGERANT_PIPES_IN_GROUND', minimumGroundC: 3, maximumGroundC: 14, totalLengthM: 180 })
+    for (const field of ['coolingOfWater', 'pump']) delete hp.groundSource[field]
+    hp.heating.performance = hp.ecs.performance = tested
+    return exampleOf(house)
+  })
+  // The flows on both sides of the exchanger differ here. Where they are equal, a rounding of the library changes its exchanger a little.
+  agrees('a floor that the ground cools', () => {
+    const house = exampleGroundCooling()
+    house.installation.hp.groundCooling.exchanger.groundFlowM3PerHour = 1.1
+    return exampleOf(house)
   })
 })

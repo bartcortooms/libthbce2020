@@ -27,7 +27,7 @@ export const supportedDh = {
   ASSUMED_SHUTTER_LIMITS: 'engine',
   HOUSE_HEIGHT_AS_ENTERED: 'engine',
   WINDOWS_TO_UNHEATED_SPACES: 'engine',
-  FANS_AT_SETPOINT: 'changes nothing: a house with ceiling fans is refused (FANS)',
+  FANS_AT_SETPOINT: 'engine',
   BLIND_AS_IN_BBIO: 'changes nothing: a house with a Venetian blind is refused (VENETIAN_BLIND)',
   BLIND_KEEPS_U_VALUE: 'changes nothing: a house with a Venetian blind is refused (VENETIAN_BLIND)'
 }
@@ -46,9 +46,9 @@ export const supportedCep = {
   PANEL_TILT_AS_RADIANS: 'bridge',
   NO_HALL_LIGHT: 'changes nothing: it is about flats, and only houses are calculated (NOT_A_HOUSE)',
   TANK_REFILLED_COLD: 'changes nothing: hot water that runs round is refused (EQUIPMENT)',
-  HOT_WATER_TIME_PER_MACHINE: 'changes nothing: several heat pumps are refused (EQUIPMENT)',
+  HOT_WATER_TIME_PER_MACHINE: 'bridge',
   CAR_PARK_DETECTED_ALL_DAY: 'changes nothing: a car park is refused (EQUIPMENT)',
-  GAS_HEATER_WITHOUT_DEFAULT_LOSS: 'changes nothing: a gas water heater is refused (EQUIPMENT)'
+  GAS_HEATER_WITHOUT_DEFAULT_LOSS: 'bridge'
 }
 const dh = 'only in DH'
 const cep = 'only in Cep'

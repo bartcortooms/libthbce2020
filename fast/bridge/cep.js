@@ -1,6 +1,7 @@
 // The Cep and the Cep,nr: from a prepared study to the list of numbers that `engine/src/flat_cep.rs` reads, in the same order, and from its answer to
 // kWh of primary energy. The DH of the house is a part of the Cep, as the lump sum for cooling.
 import * as lib from './library.js'
+import { fansOf } from './fans.js'
 import { complete, hasColdWater, hasNormalWind, inletsOf, openedBays, raw, roomsOf, rulesOfProfile } from './layout.js'
 import { coolingOf, emitterOf, equipmentOf } from './plant.js'
 import { refuse, refuseField } from './refusal.js'
@@ -10,7 +11,7 @@ const KELVIN = 273.15
 
 /** What `hours` holds for each hour, in this order. */
 export const hourColumnsCep = ['heatingAuthorized', 'season', 'openAreaM2', 'airOutsideWK', 'windowsWK', 'heatToAirW', 'heatToSurfacesW', 'heatingW',
-  'heatingWh', 'hotWaterWh', 'lightingWh', 'fansWh', 'pumpsWh', 'heatingGasWh', 'hotWaterGasWh', 'panelsWh', 'panelsUsedWh',
+  'heatingWh', 'hotWaterWh', 'lightingWh', 'fansWh', 'pumpsWh', 'heatingFuelWh', 'hotWaterGasWh', 'panelsWh', 'panelsUsedWh',
   'airC', 'surfaceC', 'massC', 'operativeC', 'humidityKgPerKg', 'tankBottomC', 'tankTopC',
   'coolingAuthorized', 'coolingW', 'coolingWh']
 
@@ -32,12 +33,12 @@ const rulesHere = ({ thc }) => new Set(thc.comparisonProfile === undefined ? [] 
 
 const fields = new Set(`configurationId siteAltitude floorAboveGround windExposure seasonalNetworkConnections bayOpenings heatingProgramming heatingScenarioTail
   installedUses initialCheckpoint emitter heatingDistribution domesticHotWater directJouleTank thermodynamicWaterHeater ecsEmitter system airInlets generators
-  hydraulic generationControl unheatedBufferFactor sharedSystem heatingInstallation gasHeatingInstallation sharedGasHeatingInstallation comparisonProfile assessedVentilationYear photovoltaic cooling coolingGenerator`.split(/\s+/))
+  hydraulic generationControl unheatedBufferFactor sharedSystem heatingInstallation heatingBackup pelletHeatingInstallation manualLogHeatingInstallation standaloneGasHotWaterInstallation gasHeatingInstallation sharedGasHeatingInstallation comparisonProfile assessedVentilationYear photovoltaic cooling coolingGenerator ceilingFan`.split(/\s+/))
 
 /** Every other use of the building has to be absent. */
-function usesOf({ installedUses, photovoltaic }) {
+function usesOf({ installedUses, photovoltaic, ceilingFan }) {
   const { ceilingFans, localElectricityProduction: local, ...others } = installedUses
-  refuse(ceilingFans !== 'NONE', 'FANS')
+  refuse(ceilingFans !== (ceilingFan === undefined ? 'NONE' : 'CEILING_FAN'), 'FANS', ceilingFans)
   for (const [name, value] of Object.entries(others)) refuse(value !== undefined && value !== 'NONE', 'EQUIPMENT', name)
   refuse((local === 'PHOTOVOLTAIC') !== (photovoltaic !== undefined) || !['NONE', 'PHOTOVOLTAIC'].includes(local), 'EQUIPMENT', 'solar panels')
 }
@@ -57,25 +58,27 @@ const ordinary = {
   'the rooms': ({ state: { thermal, operativeTemperature } }) => thermal.air === thermal.resolution && is(operativeTemperature, 19),
   'windows and shutters': ({ state: { openingStates, shutterHistory } }) => openingStates.every(({ interval }) => interval.lower === 0 && interval.upper === 0) &&
     shutterHistory.previousMaximumC === 0 && shutterHistory.currentMaximumC === 'EMPTY',
-  'heat that waits': ({ state: { carry, undersizedHours } }, heating, tank) =>
-    [...Object.values(carry ?? {}).map(({ remainingEnergy }) => remainingEnergy), ...Object.values(undersizedHours), heating?.generationCarry, tank?.unservedDrawCarry].every(isZero),
-  'the tank': ({ state }, _, tank) => (tank === undefined && (state.connected !== undefined || state.sharedGasHeating !== undefined)) || tank?.temperatures.every(kelvin => is(kelvin, 50)) === true && !tank.previousDrawOccurred && !state.previousWaterDraw &&
+  'heat that waits': ({ state: { carry, undersizedHours, pelletHeating, manualLogHeating, electricHeaters } }, heating, tank) =>
+    [...Object.values({ ...carry, ...pelletHeating, ...manualLogHeating, ...electricHeaters }).map(({ remainingEnergy }) => remainingEnergy), ...Object.values(undersizedHours ?? {}), heating?.generationCarry, tank?.unservedDrawCarry].every(isZero),
+  'the tank': ({ state }, _, tank) => tank === undefined || tank?.temperatures.every(kelvin => is(kelvin, 50)) === true && !tank.previousDrawOccurred && !state.previousWaterDraw &&
     (tank.olderBackupSensorTemperature === undefined || is(tank.olderBackupSensorTemperature, 50)),
   // Before the season nothing cools, and 100 °C is the setpoint without a restart.
   'the cooling': ({ state: { cooling } }) => cooling === undefined || (isZero(cooling.carry.remainingEnergy) && isZero(cooling.undersizedHours) && !cooling.effective.authorized && cooling.restartTarget === 100 && isZero(cooling.indoorFanHeat)),
+  'the ground': (_, __, ___, storage) => isZero(storage?.ground?.heatIntoGroundWh) && isZero(storage?.ground?.cooling?.pipesWh),
   'the boiler': ({ state: { gasHeating, sharedGasHeating } }, heating) => {
     const boiler = gasHeating?.boiler ?? sharedGasHeating?.boiler.heating
     return boiler === undefined || (isZero(boiler.suppliedEnergy) && boiler.waterTemperatureC === heating.operatingWaterC && isZero(sharedGasHeating?.boiler.ecs.suppliedEnergy))
-  }
+  },
+  'the gas water heater': ({ state: { standaloneGasHotWater: heater } }) => isZero(heater?.waterHeater.suppliedEnergy)
 }
 /** The state before the first hour, once it is an ordinary start. */
 function startOf(checkpoint) {
-  const { state } = checkpoint, { thermal, connected, gasHeating, sharedGasHeating } = state
+  const { state } = checkpoint, { thermal, connected, gasHeating, sharedGasHeating, standaloneGasHotWater } = state
   const { heating, storage } = connected ?? { heating: state.heatingHydraulic }
   const tank = storage?.tank ?? state.directJouleTank?.tank ?? state.thermodynamicWaterHeater
-  for (const [what, holds] of Object.entries(ordinary)) refuse(!holds(checkpoint, heating, tank), 'START', what)
+  for (const [what, holds] of Object.entries(ordinary)) refuse(!holds(checkpoint, heating, tank, storage), 'START', what)
   // A heat pump with a tank may leave the start of the tank to the library, which works it out as the engine does.
-  const given = [connected ? tank?.recoveredForNextHour : state.recoveredWaterHeat, storage?.secondaryRecoveredForNextHour, heating?.recoveredHydraulicHeat, (gasHeating ?? sharedGasHeating)?.recoveredGenerationHeat]
+  const given = [connected ? tank?.recoveredForNextHour : state.recoveredWaterHeat, storage?.secondaryRecoveredForNextHour, heating?.recoveredHydraulicHeat, (gasHeating ?? sharedGasHeating ?? standaloneGasHotWater)?.recoveredGenerationHeat]
   const sum = way => given.reduce((total, heat) => total + (heat?.[way] ?? 0), 0)
   return { rooms: [thermal.air - KELVIN, thermal.mass - KELVIN, state.humidity], heat: [connected && !tank ? 1 : 0, sum('convective'), sum('radiative'), heating?.operatingWaterC ?? 20] }
 }
@@ -109,25 +112,31 @@ export function numbersOfCep(prepared, climate) {
   usesOf(thc)
   const { zone, group, numbers } = roomsOf(building, openedBays(thc.bayOpenings))
   const { generators, sharedSystem, heatingInstallation, gasHeatingInstallation, sharedGasHeatingInstallation } = thc
-  const context = { group, usage: zone.usage, location: building.location, siteAltitude: thc.siteAltitude,
+  const context = { forTheCep: true, group, usage: zone.usage, location: building.location, siteAltitude: thc.siteAltitude,
     blownDensity: thc.initialCheckpoint.state.previousSupply?.density,
     heater: sharedSystem || heatingInstallation || gasHeatingInstallation || sharedGasHeatingInstallation ? undefined : generators.heating,
-    ...(rules.has('SMALL_HEAT_PUMP_IN_FROST') ? { frost: 'OWN_HYPOTHESIS:SMALL_HEAT_PUMP_IN_FROST' } : {}) }
+    waterHeater: generators?.ecs, timePerMachine: rules.has('HOT_WATER_TIME_PER_MACHINE'),
+    ...(rules.has('SMALL_HEAT_PUMP_IN_FROST') ? { frost: 'OWN_HYPOTHESIS:SMALL_HEAT_PUMP_IN_FROST' } : {}),
+    ...(rules.has('GAS_HEATER_WITHOUT_DEFAULT_LOSS') ? { defaultLoss: 'OWN_HYPOTHESIS:GAS_HEATER_WITHOUT_DEFAULT_LOSS' } : {}) }
   const equipment = equipmentOf({ ...thc, sharedHp: sharedSystem }, context), start = startOf(thc.initialCheckpoint)
   return complete([...numbers([0, 0], start.rooms), ...inletsOf(thc.airInlets, group.id), ...emitterOf(thc), ...equipment,
-    ...programmerOf(thc, building.location), ...start.heat, ...coolingOf(thc), ...panelsOf(thc.photovoltaic, climate, rules)])
+    ...programmerOf(thc, building.location), ...start.heat, ...coolingOf(thc), ...panelsOf(thc.photovoltaic, climate, rules),
+    // In the year of the energy, only the fans of a group without cooling run (p. 993).
+    ...fansOf(thc.cooling === undefined ? thc.ceilingFan : 'NONE')])
 }
 
 /** kWh/m² of final and of primary energy, from Wh of the year. Whether the altitude matters is known only with the DH. */
-export function cepOf({ building, thc }, dh, { used, bought, gas, panels }) {
+export function cepOf({ building, thc }, dh, { used, bought, fuel, panels }) {
   const { altitude, climateZone } = building.location, area = 1000 * building.regulatoryReferenceSurface.value
   // A house that is cooled gets no lump sum (§13.3.3).
   const cooled = thc.cooling !== undefined
   refuse(!cooled && dh > 350 && (altitude === 400 || altitude === 800), 'ALTITUDE')
   const coolingLumpSum = cooled ? 0 : lib.calculateResidentialCoolingForfait(dh, climateZone, altitude).finalKwhPerM2
-  const [heating, hotWater, lighting, fans, pumps, cooling] = bought.map(wh => wh / area), [heatingGas, hotWaterGas] = gas.map(wh => wh / area)
+  const [heating, hotWater, lighting, fans, pumps, cooling] = bought.map(wh => wh / area), [heatingFuel, hotWaterGas] = fuel.map(wh => wh / area)
+  // A stove burns wood and a boiler gas. No house has both for its rooms.
+  const [heatingGas, heatingWood] = thc.pelletHeatingInstallation ?? thc.manualLogHeatingInstallation ? [0, heatingFuel] : [heatingFuel, 0]
   const electricity = heating + coolingLumpSum + hotWater + lighting + fans + pumps + cooling, burnt = heatingGas + hotWaterGas
-  return { cep: lib.ELECTRIC_PRIMARY_FACTOR * electricity + lib.NATURAL_GAS_PRIMARY_FACTOR * burnt,
-    cepNr: lib.ELECTRIC_NONRENEWABLE_FACTOR * electricity + lib.NATURAL_GAS_NONRENEWABLE_FACTOR * burnt, dh, bought: { heating, hotWater, lighting, fans, pumps, cooling, coolingLumpSum, heatingGas, hotWaterGas },
+  return { cep: lib.ELECTRIC_PRIMARY_FACTOR * electricity + lib.NATURAL_GAS_PRIMARY_FACTOR * burnt + lib.WOOD_PRIMARY_FACTOR * heatingWood,
+    cepNr: lib.ELECTRIC_NONRENEWABLE_FACTOR * electricity + lib.NATURAL_GAS_NONRENEWABLE_FACTOR * burnt + lib.WOOD_NONRENEWABLE_FACTOR * heatingWood, dh, bought: { heating, hotWater, lighting, fans, pumps, cooling, coolingLumpSum, heatingGas, hotWaterGas, heatingWood },
     usedWh: used, ...(thc.photovoltaic ? { panels: { production: panels[0] / area, used: panels[1] / area } } : {}) }
 }

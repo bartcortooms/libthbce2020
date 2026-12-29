@@ -4845,20 +4845,26 @@ describe('An estimate', () => {
           expect(await figures()).toBe(at)
         }
         expect(seen.at(-1)).toBe(left)
-        // The last answer and the next step in one go: once this house is calculated, more answers do not help and the button goes.
-        await page.evaluate(async () => {
-          const press = async selector => {
-            document.querySelector(selector)?.click()
-            await new Promise(requestAnimationFrame)
+        // The last answer and the next step in one go. Once this house is calculated more answers do not help, so the button may be gone at once.
+        const asked = await page.evaluate(async () => {
+          const frame = () => new Promise(requestAnimationFrame)
+          document.querySelector('#aside [data-key="known"]').click()
+          await frame()
+          if (!document.querySelector('[data-key="next"]')?.checkVisibility()) {
+            document.querySelector('#aside .close')?.click()
+            await frame()
           }
-          await press('#aside [data-key="known"]')
-          if (!document.querySelector('[data-key="next"]')?.checkVisibility()) await press('#aside .close')
-          await press('[data-key="next"]')
+          const button = document.querySelector('[data-key="next"]')
+          button?.click()
+          await frame()
+          return button !== null
         })
         // The hours of the tank are asked in the description, which opens there.
-        expect(await page.evaluate(() => document.activeElement.id)).toBe('own-recharge')
-        await page.locator('#own-recharge').selectOption('night')
-        await calculated(page)
+        if (asked) {
+          await expect.poll(() => page.evaluate(() => document.activeElement.id)).toBe('own-recharge')
+          await page.locator('#own-recharge').selectOption('night')
+          await calculated(page)
+        }
         await expect.poll(() => headline(page), { timeout: 40000 }).toMatch(/pour conclure$/)
         // More answers do not help near a ceiling.
         expect(await next.count()).toBe(0)

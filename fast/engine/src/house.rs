@@ -302,6 +302,7 @@ impl Engine {
         let none = Inlets { self_regulating: false, m: 0.0, m_prime: 0.0, ..shell.inlets };
         let inlets = if calc == Calc::ThB && rules.bbio_inlets == BbioInlets::None { none } else { shell.inlets };
         let mut rooms = Rooms {
+            fans: &[],
             rules,
             calc,
             hours: &self.hours,
@@ -464,7 +465,7 @@ fn prepare(rules: &Rules, shell: &Shell, s: &Systems, climate: &Climate, theta_i
             Generator::Boiler if water => HeatSource::Boiler,
             Generator::Boiler => return Err("heating: a boiler needs a network of water".into()),
         };
-        systems.push(HeatingSystem { emitters: h.emitters.clone(), nets: h.nets.clone(), constant: h.constant, source });
+        systems.push(HeatingSystem { backup: None, emitters: h.emitters.clone(), nets: h.nets.clone(), constant: h.constant, source });
     }
     if served.iter().any(|n| *n != 1) {
         return Err("heating: each emitter needs exactly one generator".into());
@@ -488,14 +489,14 @@ fn prepare(rules: &Rules, shell: &Shell, s: &Systems, climate: &Climate, theta_i
         WaterHeater::Instant { power } if *power > 0.0 => WaterSource::Instant(*power),
         WaterHeater::Element { .. } | WaterHeater::Instant { .. } => return Err("hot water: the power of the electric heater must be above 0 W".into()),
         WaterHeater::Pump { tank: t, exchanger, machine } => {
-            WaterSource::Pump { tank: tank(t, Some(exchanger))?, exchanger: *exchanger, machine: pump(machine, Machine::HotWater, None)? }
+            WaterSource::Pump { tank: tank(t, Some(exchanger))?, exchanger: *exchanger, machine: pump(machine, Machine::HotWater, None)?, stale: None }
         }
         WaterHeater::HeatingPump { tank: t, exchanger, known, limits } => {
             limits.check()?;
             if s.heating.len() != 1 || !matches!(s.heating[0].generator, Generator::Pump(..)) || s.heating[0].nets.is_empty() {
                 return Err("hot water by the heat pump of the heating is only supported if this air-to-water machine is the only heater".into());
             }
-            WaterSource::HeatingPump { tank: tank(t, Some(exchanger))?, exchanger: *exchanger, table: performance_table(Machine::HotWater, known)?, limits: *limits }
+            WaterSource::HeatingPump { tank: tank(t, Some(exchanger))?, exchanger: *exchanger, table: performance_table(Machine::HotWater, known)?, limits: *limits, counted: 1.0 }
         }
         WaterHeater::BoilerTank { tank: t, exchanger } => {
             with_boiler()?;
@@ -529,6 +530,7 @@ fn prepare(rules: &Rules, shell: &Shell, s: &Systems, climate: &Climate, theta_i
             shares,
             asked,
             cooling: None,
+            ground: None,
             systems,
             boiler,
             boiler_power: s.boiler.as_ref().map_or(0.0, |b| 1000.0 * b.p_nom),

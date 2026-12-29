@@ -119,6 +119,24 @@ describe('one hour by hand', () => {
       .toMatchObject({ state: 'TANK_AT_ITS_MAXIMUM', heatWh: 0, pumpWh: 0 })
   })
 
+  it('stops the pump at the maximum for every height of the exchanger, also when the mean of its water has a rounding', () => {
+    const loop = solarKitLoop({ collectorAreaM2: 4, equivalentAreaM2: 2.4, equivalentLossWPerM2K: 4, pumpPowerW: 40, tankVolumeLitres: 300, tankLossWPerK: 2, backupShare: 0.4 })
+    const at = { irradianceWPerM2: 1000, outdoorC: 30, indoorC: 23 }, running = []
+    for (const maximumC of [62, 80, 85, 90, 95]) for (const backupShare of [0.3, 0.4, 0.5, 0.6]) for (let height = 1; height <= 20; height++) {
+      const full = prepareSolarTank({ volumeLitres: 300, lossWPerK: 3, maximum: kelvin(maximumC), backupShare, exchangerHeightShare: height / 20,
+        elementPowerW: 1800, programming: 'PERMANENT', hysteresisK: 2 })
+      full.hour({ temperatures: Array(4).fill(kelvin(maximumC)), olderSensor: kelvin(maximumC), owedWh: 0 }, { endHour: 13, ambient: kelvin(20), coldWater: kelvin(10),
+        departure: kelvin(50), askedWh: 0, sun: water => {
+          const { state, heatWh } = solarLoopHour(loop, { ...at, tankC: water - 273.15, tankMaximumC: maximumC })
+          if (state !== 'TANK_AT_ITS_MAXIMUM') running.push([maximumC, backupShare, height / 20])
+          return heatWh
+        } })
+    }
+    expect(running).toEqual([])
+    // A tank that is really cooler still takes the sun.
+    expect(solarLoopHour(loop, { ...at, tankC: 61.999, tankMaximumC: 62 }).state).toBe('RUNNING')
+  })
+
   const tank = edit => prepareSolarTank({ volumeLitres: 300, lossWPerK: 3, maximum: kelvin(90), backupShare: 0.4, exchangerHeightShare: 0.4,
     elementPowerW: 1800, programming: 'PERMANENT', hysteresisK: 2, ...edit })
   const hour = { endHour: 13, ambient: kelvin(20), coldWater: kelvin(10), departure: kelvin(50), askedWh: 0, sun: () => 0 }

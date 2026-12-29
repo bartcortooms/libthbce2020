@@ -4,6 +4,7 @@
 use crate::air::Inlets;
 use crate::calendar::{Hour, HOURS};
 use crate::envelope::*;
+use crate::fans::Fans;
 use crate::flat::*;
 use crate::flat_plant::*;
 use crate::plant::{Equipment, HousePlant, WaterSource};
@@ -30,6 +31,7 @@ pub struct FlatDh {
     pub slow: [f64; 4],
     pub heat: Emitter,
     pub equipment: Equipment,
+    pub fans: Vec<Fans>,
 }
 
 impl FlatDh {
@@ -45,8 +47,9 @@ impl FlatDh {
         let slow = r.list()?;
         let heat = emitter(r)?;
         let equipment = equipment(rules, r, &heat)?;
+        let fans = fans(r)?;
         r.end()?;
-        Ok(FlatDh { rooms, summer, inlets, slow, heat, equipment })
+        Ok(FlatDh { rooms, summer, inlets, slow, heat, equipment, fans })
     }
 }
 
@@ -122,6 +125,7 @@ impl Place {
             httf: f.draught[(rules.house_height == HouseHeight::Closest) as usize],
             heat: h.heat,
             cold: Emitter::BBIO,
+            fans: &h.fans,
             limits: Some(Limits { theta_iifr_plus: t.theta_iifr[0], correction: 0.0 }),
             storage: Some(Storage::of(h.slow[0], h.slow[1], h.slow[2], h.slow[3])),
             omega_first: None,
@@ -166,7 +170,7 @@ impl Place {
             look(&[
                 t.asked.aut_ch_eff as u8 as f64, t.limit.0, sum(4), t.open_area, t.input.h_gei, t.input.h_ges,
                 t.gains.f_s1, t.input.phi_sl, t.gains.f_s3, t.input.phi_sh, t.gains.conv, t.gains.rad,
-                t.asked.need.conv + t.asked.need.rad, t.input.phi_slow, t.asked.now.i_end, t.asked.now.s_end, t.asked.now.mq_end,
+                (t.asked.need.conv + t.asked.need.rad).max(0.0), t.input.phi_slow, t.asked.now.i_end, t.asked.now.s_end, t.asked.now.mq_end,
                 t.asked.now.op_end(rules), t.open_flow, t.omega, t.tank[0], t.tank[3], t.flows.p_ib, t.saison as f64,
             ])
         })?;

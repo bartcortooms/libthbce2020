@@ -1,11 +1,17 @@
 //! Hot water and heating of a house as numbers, for `flat_dh.rs`. `../bridge/plant.js` writes them, in the same order.
 
+use crate::solar::plane;
+use crate::solar_water::{Collectors, SolarTankData, SolarWater};
+use crate::fans::{FanControl, FanUse, Fans, Proven};
 use crate::balanced::Balanced;
 use crate::emitters::{CoolingClock, Programmer};
+use crate::gas_water::GasHeater;
 use crate::flat::{Reader, R};
 use crate::air::Inlets;
 use crate::boiler::{Boiler, Flue};
 use crate::calendar::HOURS;
+use crate::cooled_floor::{CooledFloor, CooledFloorData, FloorPump};
+use crate::ground::{Ground, GroundPipes, GroundPump};
 use crate::heat_pump::*;
 use crate::pipes::*;
 use crate::plant::*;
@@ -43,7 +49,10 @@ fn limits(r: &mut Reader, cools: bool) -> R<UseLimits> {
 
 fn table(r: &mut Reader, m: Machine) -> R<Table> {
     let n = match m {
-        Machine::HotWater => 35,
+        Machine::HotWater | Machine::HotWaterFromProbes => 35,
+        Machine::HotWaterFromStaleAir => 42,
+        Machine::HotWaterFromSoil => 28,
+        Machine::HeatingFromSoil => 20,
         Machine::CoolingAir => 20,
         _ => 25,
     };
@@ -119,6 +128,26 @@ fn air(r: &mut Reader) -> R<(ExtractFlows, Option<Balanced>)> {
     Ok((ExtractFlows::default(), Some(unit)))
 }
 
+/// The types of ceiling fans.
+pub(crate) fn fans(r: &mut Reader) -> R<Vec<Fans>> {
+    const PROVEN: [Proven; 3] = [Proven::Certified, Proven::Justified, Proven::Declared];
+    (0..r.index(99)?)
+        .map(|_| {
+            let [count, rooms] = r.list()?;
+            let used = [FanUse::Night, FanUse::Day, FanUse::Both][r.index(2)?];
+            let control = r.index(2)?;
+            let (steps, own) = (r.list()?, r.num()?);
+            let control = [FanControl::Manual, FanControl::Thermostat(steps), FanControl::Automatic(steps, own)][control];
+            let power = (r.num()?, PROVEN[r.index(2)?]);
+            let flow = (r.num()?, PROVEN[r.index(2)?]);
+            if !(count >= 1.0 && rooms > 0.0 && power.0 >= 0.0 && flow.0 > 0.0) {
+                return Err("flat: a fan needs a room, a power and a flow".into());
+            }
+            Ok(Fans { count, rooms, used, control, power, flow })
+        })
+        .collect()
+}
+
 /// Nothing, or what cools the rooms and its emitter.
 pub(crate) fn cooling(r: &mut Reader) -> R<Option<(Cooling, Emitter)>> {
     if !r.flag()? {
@@ -130,8 +159,36 @@ pub(crate) fn cooling(r: &mut Reader) -> R<Option<(Cooling, Emitter)>> {
     Ok(Some((Cooling { machine: pump_use(r, Machine::CoolingAir)?, reversible, clock, theta_iifr_plus: 26.0 }, emitter)))
 }
 
+/// Nothing, or the ground below the heat pump of the rooms: water in it, or refrigerant.
+fn ground(r: &mut Reader) -> R<Option<Ground>> {
+    let kind = r.index(2)?;
+    if kind == 0 {
+        return Ok(None);
+    }
+    let [coldest, warmest, month, r_b, length] = r.list()?;
+    let pipes = if kind == 1 {
+        let cooling = r.num()?;
+        GroundPipes::Water { cooling, pump: [GroundPump::Permanent, GroundPump::OnDemand, GroundPump::Variable][r.index(2)?], power: r.num()? }
+    } else {
+        GroundPipes::Refrigerant
+    };
+    let mut ground = Ground::new(pipes, coldest, warmest, month, r_b, length)?;
+    // A floor that the same water cools.
+    if kind == 1 && r.flag()? {
+        let [supply, warmest, k_100, k_30, flow, below, ua, flow_ground, power, ua_pipes] = r.list()?;
+        let pump = [FloorPump::ConstantSpeed, FloorPump::ConstantPressure, FloorPump::ReducedPressure][r.index(2)?];
+        ground.floor = Some(CooledFloor::new(CooledFloorData { supply, warmest, k_100, k_30, flow, below, ua, flow_ground, pump, power, ua_pipes })?);
+    }
+    Ok(Some(ground))
+}
+
+/// The machine on outdoor air, on water from the ground or on refrigerant in the soil.
+fn on_the_ground(ground: Option<&Ground>, [air, probes, soil]: [Machine; 3]) -> Machine {
+    ground.map_or(air, |g| if g.pipes == GroundPipes::Refrigerant { soil } else { probes })
+}
+
 /// A tank with electricity alone, with a heat pump of its own, or with the heat pump of the rooms.
-fn water_of_a_tank(r: &mut Reader, kind: usize) -> R<WaterSource> {
+fn water_of_a_tank(r: &mut Reader, kind: usize, ground: Option<&Ground>) -> R<WaterSource> {
     let tank = tank(r)?;
     if kind == 0 {
         return Ok(WaterSource::Element { tank, power: r.num()? });
@@ -139,29 +196,85 @@ fn water_of_a_tank(r: &mut Reader, kind: usize) -> R<WaterSource> {
     let exchanger = Exchanger { zone: r.index(4)?, height: r.num()?, ua: Some(r.num()?) };
     exchanger.check()?;
     Ok(if kind == 2 {
-        WaterSource::HeatingPump { tank, exchanger, table: table(r, Machine::HotWater)?, limits: limits(r, false)? }
+        WaterSource::HeatingPump { tank, exchanger, table: table(r, on_the_ground(ground, [Machine::HotWater, Machine::HotWaterFromProbes, Machine::HotWaterFromSoil]))?, limits: limits(r, false)?, counted: r.num()? }
     } else {
-        WaterSource::Pump { tank, exchanger, machine: pump_use(r, Machine::HotWater)? }
+        // The air outdoors, or the stale air of the ventilation: m³/h out of the rooms and through the fan, m² of duct outside, W of the fan.
+        let stale = if r.flag()? {
+            let [q_spec, q_cond, a_cond, fan, r_ducts, b, lowest] = r.list()?;
+            if !(q_spec > 0.0 && q_cond >= q_spec && a_cond >= 0.0 && fan >= 0.0 && r_ducts >= 0.0) {
+                return Err("flat: the stale air for a heat pump needs a flow".into());
+            }
+            Some(StaleAir { flows: ExtractFlows { q_spec: -q_spec, q_cond: -q_cond, fan, a_cond, inside: 0.0 }, r_ducts, b, lowest })
+        } else {
+            None
+        };
+        let of = if stale.is_some() { Machine::HotWaterFromStaleAir } else { Machine::HotWater };
+        WaterSource::Pump { tank, exchanger, machine: pump_use(r, of)?, stale }
     })
+}
+
+/// A solar water heater for one home that was tested as a whole.
+fn solar_water(r: &mut Reader) -> R<SolarWater> {
+    let [litres, ua, f_aux, exchanger, hysteresis, power, theta_max, departure] = r.list()?;
+    let data = SolarTankData { litres, ua, f_aux, exchanger, hours: hours(r)?, hysteresis, power, theta_max, departure };
+    let collectors = if r.flag()? {
+        let [area, a_star, u_star, pump, alpha, beta] = r.list()?;
+        Some(Collectors::of_a_kit(area, a_star, u_star, pump, plane(alpha, beta)))
+    } else {
+        None
+    };
+    SolarWater::new(data, collectors)
+}
+
+/// Components `emitter-shares-with-a-stove` and `emitter-shares-with-an-air-unit`: the shares of a stove or of a heat pump that blows warm air,
+/// and of the electric heaters beside it. Each is a generation of its own (reading own-generation), so what one cannot give no other one does.
+fn heaters_with_shares(r: &mut Reader) -> R<(Vec<f64>, Vec<HeatingSystem>)> {
+    let mut shares = Vec::new();
+    let mut systems = Vec::new();
+    for k in 0..r.index(9)? {
+        let share = r.num()?;
+        let source = match r.index(2)? {
+            0 => HeatSource::Joule(r.num()?),
+            1 => HeatSource::Stove { power: r.num()?, wood: r.num()?, fan: r.num()? },
+            _ => HeatSource::Pump(pump_use(r, Machine::HeatingAir)?),
+        };
+        if !(share > 0.0 && !matches!(source, HeatSource::Joule(power) | HeatSource::Stove { power, .. } if !(power > 0.0))) {
+            return Err("flat: each of several heaters needs a share and a power".into());
+        }
+        shares.push(share);
+        systems.push(HeatingSystem { backup: None, emitters: vec![k], nets: Vec::new(), constant: None, source });
+    }
+    if !((shares.iter().sum::<f64>() - 1.0).abs() < 1e-9) {
+        return Err("flat: the shares of the heaters are not 1 together".into());
+    }
+    Ok((shares, systems))
 }
 
 /// Everything but the emitters of the rooms, whose heat this only passes on.
 pub(crate) fn equipment(_rules: &Rules, r: &mut Reader, heat: &Emitter) -> R<Equipment> {
     let (flows, balanced) = air(r)?;
+    let ground = ground(r)?;
     let [litres, litres_gross, theta, inside, outside, b] = r.list()?;
     let taps = TapLosses::of(theta, inside, outside, b);
     let water_place = place(r)?;
-    let kind = r.index(3)?;
-    // A boiler that warms the water while it is drawn has no tank.
+    let kind = r.index(6)?;
+    // A boiler or an electric heater that warms the water while it is drawn has no tank.
     let water = if kind == 3 {
         WaterSource::BoilerDirect { theta: r.num()? }
+    } else if kind == 4 {
+        WaterSource::Instant(r.num()?)
+    } else if kind == 5 {
+        let of = r.list()?;
+        WaterSource::Gas(GasHeater::of(of, r.flag()?, [Flue::NoFan, Flue::Fan, Flue::Damper][r.index(2)?])?)
+    } else if kind == 6 {
+        WaterSource::Solar(solar_water(r)?)
     } else {
-        water_of_a_tank(r, kind)?
+        water_of_a_tank(r, kind, ground.as_ref())?
     };
     // The heating: heaters whose energy does not count, a heat pump on the water of the heating, a boiler on it, electric heaters, or a
-    // heat pump that blows warm air.
-    let source = r.index(4)?;
-    let mut system = HeatingSystem { emitters: vec![0], nets: Vec::new(), constant: None, source: HeatSource::Joule(f64::INFINITY) };
+    // heat pump that blows warm air. A stove or such a heat pump may heat a part of the house, and electric heaters of their own the rest.
+    let source = r.index(5)?;
+    let mut system = HeatingSystem { backup: None, emitters: vec![0], nets: Vec::new(), constant: None, source: HeatSource::Joule(f64::INFINITY) };
     let (mut boiler, mut boiler_power, mut boiler_place, mut coldest) = (None, 0.0, Place::Inside, None);
     if source == 1 || source == 2 {
         let (net, cold) = network(r)?;
@@ -172,7 +285,8 @@ pub(crate) fn equipment(_rules: &Rules, r: &mut Reader, heat: &Emitter) -> R<Equ
         system.constant = (!follows).then_some(constant);
     }
     if source == 1 {
-        system.source = HeatSource::Pump(pump_use(r, Machine::HeatingWater)?);
+        system.source = HeatSource::Pump(pump_use(r, on_the_ground(ground.as_ref(), [Machine::HeatingWater, Machine::HeatingFromProbes, Machine::HeatingFromSoil]))?);
+        system.backup = if r.flag()? { Some(r.num()?) } else { None };
     } else if source == 2 {
         let of: [f64; 8] = r.list()?;
         boiler = Some(Boiler::of(of, [Flue::NoFan, Flue::Fan, Flue::Damper][r.index(2)?])?);
@@ -184,15 +298,23 @@ pub(crate) fn equipment(_rules: &Rules, r: &mut Reader, heat: &Emitter) -> R<Equ
     } else if source == 4 {
         system.source = HeatSource::Pump(pump_use(r, Machine::HeatingAir)?);
     }
+    let (mut shares, mut systems) = (vec![1.0], vec![system]);
+    if source == 5 {
+        (shares, systems) = heaters_with_shares(r)?;
+    }
+    if ground.is_some() && kind != 2 {
+        return Err("flat: a heat pump on the ground makes the hot water too".into());
+    }
     if kind == 2 && source != 1 || kind == 3 && source != 2 {
         return Err("flat: the hot water needs the heat pump or the boiler of the heating".into());
     }
     Ok(Equipment {
         flows,
         balanced,
-        shares: vec![1.0],
-        asked: vec![heat.asked],
-        systems: vec![system],
+        ground,
+        asked: shares.iter().map(|share| share * heat.asked).collect(),
+        shares,
+        systems,
         cooling: None,
         boiler,
         boiler_power,

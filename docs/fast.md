@@ -46,7 +46,7 @@ import address from 'libthbce2020/fast.wasm?url' // the form of Vite
 const fast = await loadFast(address)
 ```
 
-The file has 579 kB, or 213 kB with gzip. The main entry of the library neither loads it nor grows by it. A page with a content security policy has to allow `'wasm-unsafe-eval'`.
+The file has 610 kB, or 226 kB with gzip. The main entry of the library neither loads it nor grows by it. A page with a content security policy has to allow `'wasm-unsafe-eval'`.
 
 ## What it refuses
 
@@ -80,7 +80,7 @@ It refuses a study before it calculates anything, except for `ALTITUDE`, with a 
 | `EQUIPMENT` | DH and Cep: the heating, the hot water or another use has equipment outside the list below |
 | `COOLING` | Cep: the machine that cools the rooms is not in the list below |
 | `ALTITUDE` | Cep: at exactly 400 or 800 m the method gives two values for the lump sum for cooling. Only with a DH above 350 |
-| `FANS` | DH and Cep: there are ceiling fans |
+| `FANS` | DH and Cep: ceiling fans of several homes, or described in another way than the library does |
 | `OPENING` | DH and Cep: the windows open in a way that it does not know |
 | `UNKNOWN_FIELD` | The study has a field that it was never told about |
 | `INCOMPLETE` | A number that it needs is missing |
@@ -91,15 +91,16 @@ A described house (`compileShape`) may have overhangs, fins, a pergola, a garage
 
 For the DH and the Cep it knows this equipment:
 
-- **Heating:** electric heaters, an air-to-air heat pump, an air-to-water heat pump on radiators or a heated floor, with its tank or beside another heater for the water, and a gas boiler on radiators.
-- **Cooling:** one air conditioner on outdoor air that serves all rooms through units without ducts. It can be the air-to-air heat pump that also heats, or a machine of its own beside any other heating. The DH is calculated without it, as the method asks.
-- **Hot water:** the tank of that air-to-water heat pump, an electric tank, a heat pump water heater on outdoor air, or the gas boiler of the rooms without a tank. The tank of a heat pump may have an electric element that warms its upper half.
+- **Heating:** electric heaters, an air-to-air heat pump, an air-to-water heat pump on radiators or a heated floor, with its tank or beside another heater for the water, a heat pump on the ground (water in probes or refrigerant in pipes) with its tank, and a gas boiler on radiators. Several equal heat pumps count as one with their power together. Behind an air-to-water heat pump there may be an electric heater for the rooms. A stove for pellets or for logs may heat the day rooms and part of the bedrooms, with electric heaters for the rest. So may air-to-air heat pumps.
+- **Cooling:** one air conditioner on outdoor air, or several equal ones, that serve all rooms through units without ducts. They can be the air-to-air heat pumps that also heat, or machines of their own beside any other heating. The DH is calculated without it, as the method asks. Or a heated floor that the water from the ground cools through an exchanger, which counts for the DH too.
+- **Ceiling fans:** one type with any of the three controls, or several types by hand in rooms for the day and for the night. In a house with cooling they count for the DH only, as the method asks.
+- **Hot water:** the tank of that air-to-water heat pump, an electric tank, an electric heater without a tank, a heat pump water heater on outdoor air or on the air that the ventilation throws out, a gas water heater without a tank, a solar water heater that was tested as a whole, with an electric element, or the gas boiler of the rooms without a tank. The tank of a heat pump may have an electric element that warms its upper half.
 - **Ventilation:** extraction with fixed flows or with the flows of an assessment (humidity-controlled), through inlets with a fixed or a self-regulating flow, and balanced ventilation with a heat exchanger.
 - **Solar panels** on the house, for the Cep.
 
-Hot water from an electric heater without a tank, a gas water heater, a stove, ceiling fans, several air conditioners, units with ducts and floors that cool, several homes on one plant, a second heater for the rooms beside a heat pump, and a boiler with a tank are refused.
+Air conditioners of different kinds in one house, units with ducts, floors cooled in another way than by the ground, several homes on one plant, a boiler behind a heat pump, a boiler with a tank, and solar collectors behind distant obstacles are refused.
 
-It can also stop with an error where the library stops: with an electric tank that stays below 55 °C for more than a week, or where the correction for altitude makes the outdoor air drier than dry. The tank of a heat pump that stays so cold gives a result with `coldTank` (AMB-290).
+It can also stop with an error where the library stops: with an electric tank or a solar one that stays below 55 °C for more than a week, or where the correction for altitude makes the outdoor air drier than dry. The tank of a heat pump that stays so cold gives a result with `coldTank` (AMB-290).
 
 ## How close it is
 
@@ -118,7 +119,9 @@ For the DH and the Cep each hour also starts from the moisture of the air. We co
 
 The library itself refused the other random houses. In 330 earlier ones the Bbio differed by at most 0.044 points, and in 42 earlier ones the Cep by 0.2 kWh/m².
 
-In 400 other houses, with the rules of `closest`, the Bbio differed by at most 0.097 points. The 40 that differed most agree to 1e-9 from the temperatures of the library. The tests allow 0.1. In 89 more the largest differences were 0.003 points of Bbio, 0.11 °C·h (31 that it calculates) and 0.10 kWh/m² (19). In the house with that last difference, a change of a few millionths in the size of one window makes the library jump between the same two results.
+In 400 other houses, with the rules of `closest`, the Bbio differed by at most 0.097 points. The 40 that differed most agree to 1e-9 from the temperatures of the library. The tests allow 0.1. In 89 more, all of which it calculates, the largest differences were 0.003 points of Bbio, 7.9 °C·h and 0.10 kWh/m². Half of them differ by less than 0.001 °C·h and 0.0002 kWh/m². From the temperatures of the library their DH agrees to 1e-9. In the house with 7.9 °C·h, a change of one part in a hundred billion makes the DH of the library itself jump between 357 and 366 °C·h, and in the one with 0.10 kWh/m² a change of a few millionths in the size of one window does the same to its Cep.
+
+**How sure a DH is.** In some houses the DH of the library itself jumps by 2 to 8 °C·h when a wall changes by one part in a hundred billion. The fast calculation then jumps between the same two results, not always at the same change. Neither is surer than that there.
 
 [tests/fast.test.js](../tests/fast.test.js) does both for the example houses and one random house in each climate zone, with both sets of rules, and for each rule of `closest` alone. [fast-dh.test.js](../tests/fast-dh.test.js) and [fast-cep.test.js](../tests/fast-cep.test.js) do it for the DH and the Cep, and [fast-parts.test.js](../tests/fast-parts.test.js) for parts that only some houses have. For more houses:
 
@@ -139,7 +142,7 @@ The library changes first, with its own tests and reasons. Then the fast tests s
 | A value that the library prepares for the year (areas, U-values, solar factors) | Mostly nothing: the bridge calls the same function | `src/fast-inputs.ts`, if that function moved or has a new name |
 | A new field in a declaration | `UNKNOWN_FIELD` for a house that uses it | `fast/bridge/layout.js`: add it to `fields` if it does not count for the Bbio. Otherwise hand it over there and read it in `fast/engine/src/flat.rs`, and raise `VERSION` in both |
 | A rule in the register of [official results](official-results.md) | `knows every rule of the register` | `fast/bridge/rules.js`: `supported`, `supportedDh` or `supportedCep`, with a field of the same id in `fast/engine/src/rules.rs`, or `unsupported` with a reason |
-| Equipment: a tank with its thermostats, a heat pump, a boiler, the pipes, a ventilation unit | A house `agrees with the library` for the DH or the Cep | `tank.rs`, `heat_pump.rs`, `boiler.rs`, `pipes.rs`, `ventilation.rs` or `balanced.rs`. A value of the product comes from the library, through `fast/bridge/plant.js` |
+| Equipment: a tank with its thermostats, a heat pump, a boiler or gas water heater, the pipes, a ventilation unit | A house `agrees with the library` for the DH or the Cep | `tank.rs`, `heat_pump.rs`, `boiler.rs`, `gas_water.rs`, `pipes.rs`, `ventilation.rs` or `balanced.rs`. A value of the product comes from the library, through `fast/bridge/plant.js` |
 | A timetable or setpoint | Every house | `fast/engine/src/timetables.json` |
 
 If a change is too much work for now, refuse the houses that it touches with a code. Do not loosen a tolerance.
