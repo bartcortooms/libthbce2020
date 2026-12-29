@@ -101,7 +101,7 @@ export function captureSharedNaturalGasCondensingBoilerDeclaration(value: unknow
   return Object.freeze({ ...product, service: 'HEATING_AND_ECS', count, ...(condensing ? {} : { kind: 'NATURAL_GAS_BOILER', technology: 'NON_CONDENSING' }) } as SharedNaturalGasCondensingBoilerDeclaration);
 }
 const preparedObjects = new WeakSet<PreparedSharedNaturalGasCondensingBoiler>();
-/** AMB-314: hot water at full load outside the heating season too, for a comparison with official results. */
+/** AMB-314 and AMB-381: hot water at full load outside the heating season too, and then the fuel of Eq. 1090 at rest, for a comparison with official results. */
 export type HotWaterAtFullLoad = 'OWN_HYPOTHESIS:HOT_WATER_AT_FULL_LOAD';
 /** ✅ Annexe III §8.19.3.1, Tables116–119, Eqs1072–1077: unchanged common product preprocessing. */
 export function prepareSharedNaturalGasCondensingBoiler(value: unknown, hypothesis?: HotWaterAtFullLoad, oneLine?: BoilerElectricityOnOneLine): PreparedSharedNaturalGasCondensingBoiler {
@@ -114,8 +114,8 @@ function registered(boiler: PreparedSharedNaturalGasCondensingBoiler): PreparedS
   preparedObjects.add(result); return result;
 }
 /** The same machine with wood as its fuel. Its values must be those of a wood boiler, and none a default of a gas boiler. */
-export const prepareSharedBoilerForWood = (value: unknown, standbyLossAsKept: boolean, oneLine?: BoilerElectricityOnOneLine) =>
-  registered({ ...prepareSharedNaturalGasCondensingBoiler(value, undefined, oneLine), technology: 'WOOD', ...(standbyLossAsKept ? { standbyLossAsKept } : {}) });
+export const prepareSharedBoilerForWood = (value: unknown, standbyLossAsKept: boolean, oneLine?: BoilerElectricityOnOneLine, fullLoad?: HotWaterAtFullLoad) =>
+  registered({ ...prepareSharedNaturalGasCondensingBoiler(value, fullLoad, oneLine), technology: 'WOOD', ...(standbyLossAsKept ? { standbyLossAsKept } : {}) });
 function ratio(value: unknown, path: string): number {
   const result = nonnegative(value, path); if (result > 1) fail(path, 'Require a fraction in [0,1].'); return result;
 }
@@ -184,14 +184,14 @@ export function calculateSharedNaturalGasCondensingBoilerHour(system: PreparedSh
     const low = suppliedEnergy <= intermediateEnergy;
     const fraction = low ? suppliedEnergy / intermediateEnergy
       : (suppliedEnergy - intermediateEnergy) / (power.maximum * time - intermediateEnergy);
-    return { loss: time * (low ? fraction * loss.intermediate + (1 - fraction) * loss.standby
+    return { lossAtRest: 0, loss: time * (low ? fraction * loss.intermediate + (1 - fraction) * loss.standby
       : fraction * loss.nominal + (1 - fraction) * loss.intermediate),
     auxiliary: electricityOfWorkingBoiler(system, suppliedEnergy, power, time) };
   }
   /** Hot water in its running time at full load. The rest of the hour belongs to heating, or without it to hot water, at rest (AMB-098, AMB-314). */
   function atFullLoad(runningTime: number, nominalLoss: number, restLoss: number | undefined) {
     const rest = restLoss === undefined ? 0 : 1 - runningTime;
-    return { loss: runningTime * nominalLoss + rest * (restLoss ?? 0), auxiliary: runningTime * system.nominalAuxiliary + rest * system.standbyAuxiliary };
+    return { loss: runningTime * nominalLoss + rest * (restLoss ?? 0), lossAtRest: rest * (restLoss ?? 0), auxiliary: runningTime * system.nominalAuxiliary + rest * system.standbyAuxiliary };
   }
   function operate(service: 'ECS' | 'HEATING', request: ReturnType<typeof serviceRequest>, enabled: boolean, availableFraction: number,
     idleLoss: () => number, idleAuthorized: boolean, hourShared: boolean) {
@@ -218,7 +218,8 @@ export function calculateSharedNaturalGasCondensingBoilerHour(system: PreparedSh
             { nominal: nominalLoss, intermediate: intermediateLoss, standby: standby(operatingWater) });
         thermalLossEnergy = wattHours(number(part.loss, 'boiler.hour.thermalLossEnergy'));
         auxiliaryEnergy = wattHours(nonnegative(part.auxiliary, 'boiler.hour.auxiliaryEnergy'));
-        gasEnergy = wattHours(nonnegative((suppliedEnergy + thermalLossEnergy) / HIGHER_OVER_LOWER[system.technology], 'boiler.hour.gasEnergy'));
+        // AMB-381: at rest the fuel is the loss itself (Eq. 1090). At work it is on the lower heating value (Eq. 1098).
+        gasEnergy = wattHours(nonnegative((suppliedEnergy + thermalLossEnergy - part.lossAtRest) / HIGHER_OVER_LOWER[system.technology] + part.lossAtRest, 'boiler.hour.gasEnergy'));
       } else if (idleAuthorized) {
         thermalLossEnergy = wattHours(nonnegative(idleLoss(), 'boiler.hour.idleLoss'));
         gasEnergy = thermalLossEnergy;

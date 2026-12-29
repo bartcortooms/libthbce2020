@@ -1,6 +1,6 @@
 // AMB-227: a gas boiler as the second heater behind a shared heat pump, in its tank and for the rooms (Annexe III §§8.17, 8.19 and 9.14). All values are invented.
 import { beforeAll, describe, expect, it } from 'vitest'
-import { compile, compileDeclaration, declaration, exampleGroundSource, exampleHouse, simulate, simulateZones, siteOf, teachingClimate } from 'libthbce2020'
+import { compile, compileDeclaration, declaration, exampleGroundSource, exampleHouse, simulate, simulateZones, siteOf, teachingClimate, withEnergyProfile } from 'libthbce2020'
 import { calculateSharedAirWaterHeatPumpHour, prepareSharedAirWaterHeatPump, sampleSharedEcsFullLoadPoint } from '../dist/method/core/generation/shared-air-water-heat-pump.js'
 import { residentialThCScenario } from '../dist/method/simulation/thc-hourly-controls.js'
 import { addBoilerBehind, flatsOf, pumpIn, zonesOnOneHeatPump } from './flats-fixture.js'
@@ -116,6 +116,24 @@ describe('a gas boiler behind two heat pumps and two tanks, for four flats', () 
     }
     for (const [kind, count] of Object.entries(seen)) expect(count, kind).toBeGreaterThan(50)
   })
+
+  // AMB-381: full power for a part of the hour, and at rest the fuel is the loss itself (Eq. 1090).
+  it('makes hot water at full load for a part of the summer hour in the closest calculation', async () => {
+    const study = flats(pump => { small(pump, { machines: 2, tanks: 2 }) })
+    const compared = await simulate(withEnergyProfile(study, 'hypotheses:hot-water-at-full-load'), { hours: 'all', indicators: ['dh', 'cep'] })
+    const seen = { season: 0, summer: 0 }
+    // The losses of the boiler reach the rooms, so the tanks of this year differ a little from those of the published one.
+    for (const { i, hour, second } of tankByHand({ hours: compared.hours.energy, coldC: i => climate.hour('Th-BC', i).coldWaterC, tank, homes, tanks: 2, backup: true })) {
+      const { gasWh, heatingAuthorized: season } = hour
+      if (second.request <= 0) continue
+      const waterC = Math.max(30, second.coilC + Math.min(second.request, 10000) / (6 * tank.volume)), full = Math.min(100, 87 + 0.2 * (70 - waterC))
+      const given = 2 * second.request, runs = given / (20000 * full / 87), rest = season ? 0 : (1 - runs) * 200 * (Math.max(0, waterC - 23) / 30) ** 1.25
+      near(homes * gasWh.ecs, given / (full / 100) / 1.11 + rest, `gas in hour ${i}`, 1e-6)
+      seen[season ? 'season' : 'summer']++
+    }
+    for (const [kind, count] of Object.entries(seen)) expect(count, kind).toBeGreaterThan(50)
+    expect(compared.dh.value).toBe(report.dh.value)
+  }, 60000)
 
   it('has its gas and its electricity in Cep and Cep,nr, each with its own factor', () => {
     const { electricityKWh, gasKWh, importedKWh } = report.finalEnergy.detail, sum = of => hours.reduce((total, hour) => total + of(hour), 0) / 1000
