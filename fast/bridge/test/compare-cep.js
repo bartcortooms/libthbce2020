@@ -1,8 +1,9 @@
-// The fast Cep beside the library, in the result and in every hour. Usage: node compare-cep.js [first seed] [number of houses] [more: pumps, cooled]
+// The fast Cep beside the library, in the result and in every hour. Usage: node compare-cep.js [first seed] [number of houses] [more: pumps, instant, backup, cooled, several, fans, stove, heater]
 import { hourColumnsCep, preparedCep } from '../index.js'
 import { T, fast } from './compare.js'
 import { examples, randomFull, yearsAt } from './compare-dh.js'
 import { withCooling } from './random-cooling.js'
+import { withSeveral } from './random-several.js'
 import { withEnergy } from './random-energy.js'
 
 /** What the library has of an hour, in the columns of the fast calculation, and what counts as the size of a quantity. */
@@ -10,7 +11,7 @@ const theirs = {
   heatingAuthorized: [1, hour => +hour.heatingAuthorized], heatingW: [1000, hour => hour.usefulHeatingWh],
   heatingWh: [1000, hour => hour.electricityWh.heating], hotWaterWh: [1000, hour => hour.electricityWh.ecs], lightingWh: [100, hour => hour.electricityWh.lighting],
   fansWh: [100, hour => hour.electricityWh.ventilationAuxiliary], pumpsWh: [100, hour => hour.electricityWh.distributionAuxiliary],
-  heatingGasWh: [1000, hour => hour.gasWh?.heating ?? 0], hotWaterGasWh: [1000, hour => hour.gasWh?.ecs ?? 0],
+  heatingFuelWh: [1000, hour => hour.gasWh?.heating ?? hour.woodWh?.heating ?? 0], hotWaterGasWh: [1000, hour => hour.gasWh?.ecs ?? 0],
   panelsWh: [1000, hour => hour.photovoltaic?.productionWh ?? 0], panelsUsedWh: [1000, hour => hour.photovoltaic?.selfConsumedWh ?? 0],
   airC: [20, hour => hour.end.airC], surfaceC: [20, hour => hour.end.surfaceC], massC: [20, hour => hour.end.massC], operativeC: [20, hour => hour.end.operativeC],
   coolingAuthorized: [1, hour => +(hour.coolingAuthorized ?? false)], coolingW: [1000, hour => hour.services.cooling?.freshWh ?? 0], coolingWh: [1000, hour => hour.electricityWh.cooling],
@@ -35,10 +36,10 @@ function hoursApart(rows, ours, tolerance) {
 
 /** The library's own consumption of the year, with the names of `cep().bought`. */
 function boughtOf(detail) {
-  const { regulatoryFinal: { byCarrier: { electricity, naturalGas } } } = detail
+  const { regulatoryFinal: { byCarrier: { electricity, naturalGas, wood } } } = detail
   const { heating, cooling, ecs, lighting, ventilationAuxiliary, distributionAuxiliary } = electricity.importedByPost
   return { heating, hotWater: ecs, lighting, fans: ventilationAuxiliary, pumps: distributionAuxiliary, cooling: detail.coolingForfait.status === 'NOT_APPLICABLE_CLIMATISE' ? cooling : 0, coolingLumpSum: detail.coolingForfait.finalKwhPerM2,
-    heatingGas: naturalGas?.importedByPost.heating ?? 0, hotWaterGas: naturalGas?.importedByPost.ecs ?? 0 }
+    heatingGas: naturalGas?.importedByPost.heating ?? 0, hotWaterGas: naturalGas?.importedByPost.ecs ?? 0, heatingWood: wood?.importedByPost.heating ?? 0 }
 }
 
 /** `result` and `ledResult` are the largest differences of the Cep, the Cep,nr and their parts, in kWh/m². For `led`, each hour starts from the library. */
@@ -61,7 +62,8 @@ export async function compareCep(study, tolerance = 1e-8) {
 /** As `randomFull`, with what only the energy use reads. `more` with the word `cooled`: also with an air conditioner. */
 export const randomEnergy = (seed, air, more = '') => {
   const full = withEnergy(seed, randomFull(seed, air, more), examples)
-  return more.includes('cooled') ? withCooling(seed, full, examples) : full
+  const cooled = more.includes('cooled') ? withCooling(seed, full, examples) : full
+  return more.includes('several') ? withSeveral(seed, cooled) : cooled
 }
 
 if (process.argv[1] === new URL(import.meta.url).pathname) {

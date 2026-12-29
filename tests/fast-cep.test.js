@@ -3,13 +3,14 @@ import { describe, expect, it } from 'vitest'
 import { loadFast } from '../fast/index.js'
 import { cepOf, numbersOfCep, preparedCep, rulesOfCep, supportedCep } from '../fast/bridge/index.js'
 import { compareCep, randomEnergy } from '../fast/bridge/test/compare-cep.js'
+import { instantHouse } from '../fast/bridge/test/random-instant.js'
 import { yearsAt } from '../fast/bridge/test/compare-dh.js'
 import { fast } from '../fast/bridge/test/compare.js'
 import { compile, compileDeclaration, declaration, exampleFloorCooling, exampleFloorPv, exampleHouse, officialDifferences, simulate, siteOf, teachingClimate, withEnergyProfile } from '../dist/index.js'
 
 const both = ['published', 'closest']
 const example = kind => { const house = exampleHouse(kind); return compile(house, teachingClimate(siteOf(house))) }
-const random = async (seed, air, more) => { const full = randomEnergy(seed, air, more); return compileDeclaration(full, await yearsAt(full)) }
+const random = async (seed, air, more, change) => { const full = randomEnergy(seed, air, more); change?.(full); return compileDeclaration(full, await yearsAt(full)) }
 /** kWh/m² between the two when each hour starts from the library. */
 async function agree(study) {
   const found = await compareCep(study, 1e-6)
@@ -41,6 +42,40 @@ describe('a heat pump beside another heater for the water, an element in a tank,
   }
 })
 
+describe('an electric heater behind a weak heat pump agrees with the library', () => {
+  // A heat pump for the rooms alone, and one with a tank.
+  for (const seed of [2, 1]) for (const profile of both) {
+    it(`random house ${seed}, ${profile}`, async () => {
+      const study = withEnergyProfile(await random(seed, undefined, 'pumps backup'), profile)
+      await agree(study)
+      const { heating } = fast.cep(study).bought, without = ({ installation: { components } }) => components.forEach(each => { delete (each.system ?? each).heatingBackup })
+      const alone = withEnergyProfile(await random(seed, undefined, 'pumps backup', without), profile)
+      expect(heating).toBeGreaterThan(fast.cep(alone).bought.heating)
+    })
+  }
+})
+
+describe('several equal machines agree with the library', () => {
+  // Heat pumps with a tank beside air conditioners, and one kind of machine that heats and cools.
+  for (const [seed, more] of [[1, 'pumps cooled several'], [2, 'cooled several']]) for (const profile of both) {
+    it(`random house ${seed}, ${more}, ${profile}`, async () => {
+      const full = randomEnergy(seed, undefined, more), study = withEnergyProfile(compileDeclaration(full, await yearsAt(full)), profile)
+      await agree(study)
+    })
+  }
+})
+
+describe('an electric heater without a tank agrees with the library', () => {
+  for (const profile of both) it(`beside electric heaters, ${profile}`, () => {
+    const house = instantHouse(exampleHouse('electric'))
+    return agree(withEnergyProfile(compile(house, teachingClimate(siteOf(house))), profile))
+  })
+  // Beside a gas boiler and beside electric heaters.
+  for (const seed of [0, 4, 7]) for (const profile of both) {
+    it(`random house ${seed}, ${profile}`, async () => agree(withEnergyProfile(await random(seed, undefined, 'instant'), profile)))
+  }
+})
+
 it('takes the other name of a site with ordinary wind, and no first hours after the year change the result', async () => {
   const published = example('air-air'), full = globalThis.structuredClone(declaration(published))
   for (const part of ['dh', 'thc']) full.installation.house[part].windExposure = { kind: 'SOURCE_NORMAL_SCREENING' }
@@ -63,11 +98,12 @@ describe('a cooled house agrees with the library', () => {
 
 describe('a rule of the Cep by itself', () => {
   // Houses in which the rule makes a difference. 24 has panels and a heat pump water heater, and 17 a boiler that makes the hot water.
-  const houses = { ROOF_BY_SLOPE: 25, SMALL_HEAT_PUMP_IN_FROST: 25, HOUSE_HEIGHT_AS_ENTERED: 5, WINDOWS_TO_UNHEATED_SPACES: 5, ASSUMED_SHUTTER_LIMITS: 41, HOT_WATER_AT_FULL_LOAD: 17 }
+  const houses = { ROOF_BY_SLOPE: 25, SMALL_HEAT_PUMP_IN_FROST: 25, HOUSE_HEIGHT_AS_ENTERED: 5, WINDOWS_TO_UNHEATED_SPACES: 5, ASSUMED_SHUTTER_LIMITS: 41, HOT_WATER_AT_FULL_LOAD: 17, GAS_HEATER_WITHOUT_DEFAULT_LOSS: 2, HOT_WATER_TIME_PER_MACHINE: 25 }
+  const kinds = { 'hot-water-at-full-load': 'pumps', 'no-gas-default-loss': 'heater', 'hot-water-time-per-machine': 'several' }
   const words = new Set(Object.keys(supportedCep).filter(id => ['engine', 'bridge'].includes(supportedCep[id])).map(id => officialDifferences[id].words.cep))
   for (const word of words) it(word, async () => {
     const ids = Object.keys(officialDifferences).filter(id => officialDifferences[id].words.cep === word)
-    const published = await random(houses[ids[0]] ?? 24, 'extract', word === 'hot-water-at-full-load' ? 'pumps' : ''), study = withEnergyProfile(published, 'hypotheses:' + word)
+    const published = await random(houses[ids[0]] ?? 24, 'extract', kinds[word]), study = withEnergyProfile(published, 'hypotheses:' + word)
     expect(Math.abs(fast.cep(study).cep - fast.cep(published).cep)).toBeGreaterThan(0.001)
     expect([...rulesOfCep(preparedCep(study))].sort()).toEqual(ids.filter(id => supportedCep[id] === 'engine').sort())
     await agree(study)
@@ -86,7 +122,7 @@ describe('a refusal of the Cep', () => {
   it.each([
     ['FANS', 'electric', thc => { thc.installedUses.ceilingFans = 'RESIDENTIAL_CEILING_FAN' }],
     ['EQUIPMENT', 'electric', thc => { thc.installedUses.parkingLighting = 'DECLARED' }],
-    ['EQUIPMENT', 'electric', thc => { delete thc.directJouleTank; delete thc.initialCheckpoint.state.directJouleTank; thc.standaloneGasHotWaterInstallation = {} }],
+    ['EQUIPMENT', 'electric', thc => { delete thc.directJouleTank; delete thc.initialCheckpoint.state.directJouleTank; thc.manualLogHeatingInstallation = {} }],
     ['EQUIPMENT', 'electric', thc => { delete thc.directJouleTank; delete thc.initialCheckpoint.state.directJouleTank }],
     ['SITE_WIND', 'electric', thc => { thc.windExposure = 'exposed' }],
     ['EQUIPMENT', 'electric-pv', thc => { thc.photovoltaic = { ...thc.photovoltaic, homes: 2 } }],
@@ -97,7 +133,7 @@ describe('a refusal of the Cep', () => {
     ['COOLING', 'electric', thc => { thc.cooling = {} }],
     ['COOLING', 'air-air', thc => { thc.cooling.distribution = 'DECLARED_COLD_WATER' }],
     ['COOLING', 'air-air', thc => { thc.generators = { ...thc.generators, cooling: { ...thc.generators.cooling, kind: 'SHARED_AIR_OUTDOOR_WATER' } } }],
-    ['COOLING', 'air-air', thc => { thc.generators = { ...thc.generators, cooling: { ...thc.generators.cooling, identicalMachines: 2 } } }],
+    ['EQUIPMENT', 'air-air', thc => { thc.generators = { ...thc.generators, cooling: { ...thc.generators.cooling, others: [] }, heating: { ...thc.generators.heating, others: [] } } }],
     ['EQUIPMENT', 'air-air', thc => { for (const machine of Object.values(thc.generators)) machine.others = [{}] }],
     ['START', 'air-air', thc => { thc.initialCheckpoint.state.cooling.carry.remainingEnergy = 1 }],
     ['UNKNOWN_FIELD', 'electric', thc => { thc.somethingNew = {} }]
@@ -109,7 +145,7 @@ describe('a refusal of the Cep', () => {
   })
   it('ALTITUDE, only where the lump sum for cooling depends on it', () => {
     const { building, thc } = preparedCep(example('electric')), at = { building: { ...building, location: { ...building.location, altitude: 400 } }, thc }
-    const year = { used: [0, 0, 0, 0, 0, 0], bought: [0, 0, 0, 0, 0, 0], gas: [0, 0], panels: [0, 0] }
+    const year = { used: [0, 0, 0, 0, 0, 0], bought: [0, 0, 0, 0, 0, 0], fuel: [0, 0], panels: [0, 0] }
     expect(cepOf(at, 350, year).cep).toBe(0)
     expect(() => cepOf(at, 351, year)).toThrow(expect.objectContaining({ code: 'ALTITUDE' }))
     expect(cepOf({ ...at, thc: { ...thc, cooling: {} } }, 351, year).cep).toBe(0)

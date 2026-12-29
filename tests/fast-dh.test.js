@@ -4,6 +4,7 @@ import { URL } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { loadFast } from '../fast/index.js'
 import { numbersOfDh, preparedDh, rulesOfDh, supportedDh } from '../fast/bridge/index.js'
+import { instantHouse } from '../fast/bridge/test/random-instant.js'
 import { compareDh, randomFull, summerAt } from '../fast/bridge/test/compare-dh.js'
 import {
   compile, compileDeclaration, compileShape, declaration, exampleCombi, exampleFloorPv, exampleHouse, officialDifferences, simulate, siteOf, teachingClimate, withComfortProfile
@@ -32,6 +33,10 @@ describe('the fast DH agrees with the library', () => {
   })
   it.each(both)('a gas boiler that also makes the hot water, %s', async profile => {
     const house = exampleCombi()
+    await agree(withComfortProfile(compile(house, teachingClimate(siteOf(house))), profile))
+  })
+  it.each(both)('an electric heater without a tank, %s', async profile => {
+    const house = instantHouse(exampleHouse('electric'))
     await agree(withComfortProfile(compile(house, teachingClimate(siteOf(house))), profile))
   })
   // One word can stand for two rules.
@@ -66,6 +71,7 @@ describe('a refusal of the DH', () => {
     }],
     ['EQUIPMENT', 'air-water', d => { d.sharedHp = { ...d.sharedHp, heatingBackup: {} } }],
     ['EQUIPMENT', 'electric', d => { d.pelletHeatingInstallation = {} }],
+    ['EQUIPMENT', 'electric', d => { d.manualLogHeatingInstallation = {} }],
     ['SITE_WIND', 'electric', d => { d.windExposure = 'exposed' }],
     ['UNKNOWN_FIELD', 'electric', d => { d.somethingNew = {} }]
   ])('%s, %s', (code, kind, change) => {

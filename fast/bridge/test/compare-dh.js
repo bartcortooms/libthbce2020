@@ -4,6 +4,12 @@ import { T, fast } from './compare.js'
 import { randomHouse } from './random-house.js'
 import { withAir } from './random-air.js'
 import { withEquipment } from './random-equipment.js'
+import { withBackup } from './random-backup.js'
+import { instantHouse, withoutTank } from './random-instant.js'
+import { withGasWater } from './random-gas-water.js'
+import { withStove } from './random-stove.js'
+import { withFans } from './random-fans.js'
+import { withSeveral } from './random-several.js'
 import { withPumps } from './random-pumps.js'
 import { summerOf, yearOf } from './weather.js'
 
@@ -13,7 +19,7 @@ const theirs = {
   openAreaM2: [1, hour => hour.openingAreaM2 ?? 0], airOutsideWK: [30, hour => hour.enteringAirConductanceWK], windowsWK: [10, hour => hour.glazingConductanceWK],
   sunToRoomsW: [1000, hour => hour.solar.fs1W], sunToAirW: [1000, hour => hour.solar.fs3W],
   wallsAndBridgesW: [1000, hour => hour.solar.opaqueSolarW + hour.solar.opaqueColdSkyW + hour.solar.bridgeSolarW + hour.solar.bridgeColdSkyW],
-  heatToAirW: [100, hour => hour.internalConvectiveW + hour.hotWaterRecovery.convectiveW], heatToSurfacesW: [100, hour => hour.internalRadiativeW + hour.hotWaterRecovery.radiativeW],
+  heatToAirW: [100, hour => hour.internalConvectiveW + hour.hotWaterRecovery.convectiveW + (hour.fan?.injectedHeatW ?? 0)], heatToSurfacesW: [100, hour => hour.internalRadiativeW + hour.hotWaterRecovery.radiativeW],
   heatingW: [1000, hour => hour.usefulHeatingW], openingFlowKgS: [0.1, hour => hour.openingMassKgPerS ?? 0],
   airC: [20, hour => hour.end.airC], surfaceC: [20, hour => hour.end.surfaceC], massC: [20, hour => hour.end.massC], operativeC: [20, hour => hour.end.operativeC],
   humidityKgPerKg: [0.01, hour => hour.end.humidityKgPerKg]
@@ -37,7 +43,7 @@ export async function compareDh(study, tolerance = 1e-8) {
   if (report.dh?.value === undefined) return { library: JSON.stringify(report.dh).slice(0, 300) }
   const rows = report.hours.comfort
   // The report of the library does not have the heat that the pipes, their pump and the boiler leave in the rooms. The temperatures show whether it is right.
-  const without = preparedDh(study).declarations.emitter.kind.includes('HYDRONIC') ? ['heatToAirW', 'heatToSurfacesW'] : []
+  const { emitter, standaloneGasHotWaterInstallation: gasHeater } = preparedDh(study).declarations, without = emitter.kind.includes('HYDRONIC') || gasHeater ? ['heatToAirW', 'heatToSurfacesW'] : []
   let own, led
   try {
     own = fast.dh(study, { hours: true })
@@ -62,7 +68,7 @@ export async function yearsAt(declaration, fresh = false) {
   return climates.get(key)
 }
 
-export const examples = Object.fromEntries(['electric', 'air-air', 'air-water', 'gas', 'electric-pv', 'double-flow'].map(name => {
+export const examples = Object.fromEntries(['electric', 'air-air', 'air-water', 'gas', 'electric-pv', 'double-flow', 'pellet'].map(name => {
   const house = T.exampleHouse(name), study = T.compile(house, T.teachingClimate(T.siteOf(house)))
   return [name, T.declaration(study)]
 }))
@@ -70,12 +76,23 @@ const floor = T.exampleFloorPv()
 examples.floor = T.declaration(T.compile(floor, T.teachingClimate(T.siteOf(floor))))
 const combi = T.exampleCombi()
 examples.combi = T.declaration(T.compile(combi, T.teachingClimate(T.siteOf(combi))))
+const gasWater = T.exampleGasWater()
+examples.gasWater = T.declaration(T.compile(gasWater, T.teachingClimate(T.siteOf(gasWater))))
+const instant = instantHouse(T.exampleHouse('electric'))
+examples.instant = T.declaration(T.compile(instant, T.teachingClimate(T.siteOf(instant))))
 const rooms = T.bioclimaticDeclaration(T.compile(T.exampleHouse('electric'), T.teachingClimate(T.siteOf(T.exampleHouse('electric')))))
 /** The full declaration of an example with the rooms of a random house in it, and equipment at random. `air`: `extract`, `humidity` or `balanced`, or any.
- *  `more` with the word `pumps`: also a heat pump for the rooms alone, an electric element in the tank of a heat pump, or hot water from the gas boiler. */
+ *  `more` with the word `pumps`: also a heat pump for the rooms alone, an electric element in the tank of a heat pump, or hot water from the gas boiler.
+ *  With the word `instant`: an electric heater without a tank. With `backup`: an electric heater behind a weak heat pump. With `several`: equal heat pumps in place of one. With `fans`: ceiling fans. With `stove`: a pellet stove beside electric heaters. With `heater`: a gas water heater. */
 export const randomFull = (seed, air, more = '') => {
   const full = withAir(seed, withEquipment(seed, examples, randomHouse(seed, rooms).house), examples['double-flow'], air)
-  return more.includes('pumps') ? withPumps(seed, full, examples) : full
+  if (more.includes('instant')) return withoutTank(seed, full, examples)
+  if (more.includes('heater')) return withGasWater(seed, full, examples)
+  if (more.includes('stove')) withStove(seed, full, examples)
+  const pumped = more.includes('pumps') ? withPumps(seed, full, examples) : full
+  if (more.includes('fans')) withFans(seed, full)
+  const helped = more.includes('backup') ? withBackup(seed, pumped) : pumped
+  return more.includes('several') ? withSeveral(seed, helped) : helped
 }
 
 if (process.argv[1] === new URL(import.meta.url).pathname) {

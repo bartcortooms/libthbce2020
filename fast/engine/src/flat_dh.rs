@@ -4,6 +4,7 @@
 use crate::air::Inlets;
 use crate::calendar::{Hour, HOURS};
 use crate::envelope::*;
+use crate::fans::Fans;
 use crate::flat::*;
 use crate::flat_plant::*;
 use crate::plant::{Equipment, HousePlant, WaterSource};
@@ -30,6 +31,7 @@ pub struct FlatDh {
     pub slow: [f64; 4],
     pub heat: Emitter,
     pub equipment: Equipment,
+    pub fans: Vec<Fans>,
 }
 
 impl FlatDh {
@@ -45,8 +47,9 @@ impl FlatDh {
         let slow = r.list()?;
         let heat = emitter(r)?;
         let equipment = equipment(rules, r, &heat)?;
+        let fans = fans(r)?;
         r.end()?;
-        Ok(FlatDh { rooms, summer, inlets, slow, heat, equipment })
+        Ok(FlatDh { rooms, summer, inlets, slow, heat, equipment, fans })
     }
 }
 
@@ -122,6 +125,7 @@ impl Place {
             httf: f.draught[(rules.house_height == HouseHeight::Closest) as usize],
             heat: h.heat,
             cold: Emitter::BBIO,
+            fans: &h.fans,
             limits: Some(Limits { theta_iifr_plus: t.theta_iifr[0], correction: 0.0 }),
             storage: Some(Storage::of(h.slow[0], h.slow[1], h.slow[2], h.slow[3])),
             omega_first: None,

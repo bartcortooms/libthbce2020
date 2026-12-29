@@ -20,8 +20,32 @@ export interface FieldNode {
 const isObject = (value: unknown): value is Record<string, unknown> =>
   value !== null && typeof value === 'object' && !Array.isArray(value)
 
+const namesOf = new WeakMap<FieldVariant, ReadonlySet<string>>()
 function knows(variant: FieldVariant, name: string): boolean {
-  return Object.hasOwn(variant.nested, name) || variant.names.split(' ').includes(name)
+  let names = namesOf.get(variant)
+  if (names === undefined) namesOf.set(variant, names = new Set([...variant.names.split(' '), ...Object.keys(variant.nested)]))
+  return names.has(name)
+}
+
+const isMeant = ({ kinds }: FieldVariant, { kind }: Record<string, unknown>): boolean => kinds === undefined || kinds.some(known => known === kind)
+
+/**
+ * Whether `inside` finds nothing at all, without the paths that it would need to tell what it found. Nearly every
+ * house passes, and a page that tries many of them waits for this check each time.
+ */
+function fits(value: unknown, number: number): boolean {
+  const { items, variants } = declarationFields[number]!
+  if (Array.isArray(value)) return items === undefined || value.every(item => fits(item, items))
+  if (!isObject(value) || variants === undefined) return true
+  const meant = variants.filter(variant => isMeant(variant, value))
+  return meant.length > 0 && Object.keys(value).every(name => value[name] === undefined || fieldFits(value[name], name, meant))
+}
+function fieldFits(value: unknown, name: string, variants: readonly FieldVariant[]): boolean {
+  const owners = variants.filter(variant => knows(variant, name))
+  const next = owners.length > 0 ? owners.map(({ nested }) => nested[name]) : variants.filter(({ others }) => others !== undefined).map(({ others }) => others)
+  if (next.length === 0) return false
+  const nodes = next.filter(node => typeof node === 'number')
+  return nodes.length === 0 || nodes.some(node => fits(value, node))
 }
 
 /** Unknown fields, seen from one form of the declaration. */
@@ -60,7 +84,7 @@ function inside(value: unknown, path: string, number: number): Finding {
   if (!isObject(value) || variants === undefined) return nothing
   const own = (forms: readonly FieldVariant[]) => together(Object.keys(value).filter(name => value[name] !== undefined)
     .map(name => inField(value[name], path === '' ? name : path + '.' + name, name, forms)))
-  const meant = variants.filter(({ kinds }) => kinds === undefined || kinds.some(kind => kind === value.kind))
+  const meant = variants.filter(variant => isMeant(variant, value))
   if (meant.length > 0) return own(meant)
   // An unknown `kind` is for the check of that equipment.
   return together([own(variants), { otherKinds: 1, paths: [] }])
@@ -81,6 +105,7 @@ function refuseSolarWaterElsewhere(input: unknown): void {
  */
 export function refuseUnknownFields(input: unknown): void {
   refuseSolarWaterElsewhere(input)
+  if (fits(input, 0)) return
   const issues: InputIssue[] = inside(input, '', 0).paths
     .map(path => ({ code: 'INVALID_DECLARATION', path, message: 'Unknown field for this declaration.' }))
   if (issues.length > 0) throw new HouseInputError(issues)

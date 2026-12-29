@@ -16,7 +16,7 @@ use crate::year::*;
 use std::rc::Rc;
 
 /// Changes with every change of the layout.
-pub const VERSION: f64 = 5.0;
+pub const VERSION: f64 = 11.0;
 /// Values of one hour of the weather and of one hour of the answer.
 pub const WEATHER: usize = 11;
 pub const LOOK: usize = 20;
@@ -278,6 +278,7 @@ impl Place {
             heat: Emitter::BBIO,
             cold: Emitter::BBIO,
             limits: None,
+            fans: &[],
             storage: None,
             omega_first: Some(omega0),
             start: Some([air0, air0, mass0, omega0]),

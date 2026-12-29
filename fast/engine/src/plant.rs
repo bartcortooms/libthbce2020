@@ -6,6 +6,7 @@ use crate::boiler::*;
 use crate::calendar::Hour;
 use crate::climate::Climate;
 use crate::emitters::*;
+use crate::gas_water::*;
 use crate::heat_pump::*;
 use crate::pipes::*;
 use crate::rules::*;
@@ -62,12 +63,16 @@ pub struct Cooling {
 pub enum HeatSource {
     /// Electric heaters, W in all.
     Joule(f64),
+    /// Component `wood-stove`, pp. 744 to 747: W at full power, Wh of wood for each Wh of heat, and W of its fan at full power.
+    Stove { power: f64, wood: f64, fan: f64 },
     Pump(PumpUse),
     Boiler,
 }
 
 #[derive(Clone, Debug)]
 pub struct HeatingSystem {
+    /// Electric heater that gives what the heat pump could not, W.
+    pub backup: Option<f64>,
     /// Places of its emitters in the list of the house.
     pub emitters: Vec<usize>,
     /// Networks of pipes, each with the places of its emitters. Empty for heaters without water.
@@ -83,12 +88,15 @@ pub enum WaterSource {
     /// A heat pump water heater of its own.
     Pump { tank: Tank, exchanger: Exchanger, machine: PumpUse },
     /// The heat pump of the first heating system. `table` is that for hot water.
-    HeatingPump { tank: Tank, exchanger: Exchanger, table: Table, limits: UseLimits },
+    /// `counted`: how many times the time of the hot water is taken from the heating. 1 in the text (Eq. 1293).
+    HeatingPump { tank: Tank, exchanger: Exchanger, table: Table, limits: UseLimits, counted: f64 },
     BoilerTank { tank: Tank, exchanger: Exchanger },
     /// The boiler heats the water while it is drawn, with water of this mean temperature.
     BoilerDirect { theta: f64 },
     /// An electric heater without a tank.
     Instant(f64),
+    /// A gas heater without a tank that stands alone.
+    Gas(GasHeater),
 }
 
 /// The equipment, ready for the year.
@@ -171,6 +179,7 @@ pub struct HousePlant<'a> {
     water: Demand,
     q_w_before: f64,
     boiler: BoilerState,
+    gas: GasHeaterState,
     again: f64,
     nets: Vec<Water>,
     rho_q: f64,
@@ -196,6 +205,7 @@ impl<'a> HousePlant<'a> {
             water: Demand::default(),
             q_w_before: 0.0,
             boiler: BoilerState::default(),
+            gas: GasHeaterState::default(),
             again: 0.0,
             nets: Vec::with_capacity(4),
             rho_q: 0.0,
@@ -323,13 +333,13 @@ impl Plant for HousePlant<'_> {
                 month.ecs[0] += m.q_cons + machine.duct_fan * m.tau;
                 month.ecs[0] += tank.end([m.q_fou, 0.0, 0.0, 0.0]);
             }
-            WaterSource::HeatingPump { tank, exchanger, table, limits } => {
+            WaterSource::HeatingPump { tank, exchanger, table, limits, counted } => {
                 let HeatSource::Pump(machine) = &e.systems[0].source else { return Err("hot water: the first heating system has no heat pump".into()) };
                 let t = tank.at_exchanger(exchanger.zone, exchanger.height);
                 let aval = if tank_heat > 0.0 { exchanger.water(rules, t, tank_heat, table.full_load(theta_e, t).1, tank.data.litres) } else { t };
                 let m = hot_water_first(machine.part.w_aux, limits, table.full_load(theta_e, aval), theta_e, aval, tank_heat, season);
                 month.ecs[0] += m.q_cons + machine.duct_fan * m.tau;
-                free = 1.0 - m.tau;
+                free = (1.0 - m.tau * *counted).max(0.0);
                 month.ecs[0] += tank.end([m.q_fou, 0.0, 0.0, 0.0]);
             }
             WaterSource::BoilerTank { tank, exchanger } => {
@@ -341,6 +351,15 @@ impl Plant for HousePlant<'_> {
                 w_fou = w_req.min(*power);
                 water_left = w_req - w_fou;
                 month.ecs[0] += w_fou;
+            }
+            WaterSource::Gas(heater) => {
+                // The generation for hot water alone has no season, so the air around it is that of the months without one.
+                let o = heater.hour(w_req, e.water_place.air(false, theta_e), e.water_place.is_inside(), &mut self.gas);
+                w_fou = o.q_fou;
+                water_left = w_req - w_fou;
+                month.ecs[0] += o.w_aux;
+                month.ecs[1] += o.gas;
+                recup_gen += o.phi_vc;
             }
         }
 
@@ -401,15 +420,21 @@ impl Plant for HousePlant<'_> {
             let ar = q + rest;
             let aval = if water { generation_temperature(s.constant, relance, theta_max, q, ar, mean, demand.theta) } else { theta_i };
             demand.theta = aval;
-            // With a tank in the generation the heaters are a cascade, and its last heater does not count in a restart.
+            // With a tank or a backup in the generation the heaters are a cascade, and its last heater does not count in a restart.
             let cascade = k == 0 && matches!(e.water, WaterSource::HeatingPump { .. } | WaterSource::BoilerTank { .. });
-            let left_out = cascade && relance && rules.single_restart == SingleRestart::AsPrinted;
+            let left_out = cascade && relance && s.backup.is_none() && rules.single_restart == SingleRestart::AsPrinted;
             let mut req = if season { ar } else { 0.0 };
             let mut fou = 0.0;
             match &s.source {
                 HeatSource::Joule(power) => {
                     fou = req.min(*power);
                     month.ch[0] += fou;
+                }
+                HeatSource::Stove { power, wood, fan } => {
+                    // Eqs. 1226 to 1234. Its losses go up the chimney and warm no room (Eq. 1235).
+                    fou = req.min(*power);
+                    month.ch[1] += fou * wood;
+                    month.ch[0] += fou / power * fan;
                 }
                 HeatSource::Pump(machine) if cools && k == 0 => {
                     if season && rests {
@@ -462,6 +487,12 @@ impl Plant for HousePlant<'_> {
                         _ => {}
                     }
                 }
+            }
+            // Components demand-on-one-of-several-heaters, joule-generator and heat-of-several-heaters.
+            if let (Some(power), false) = (s.backup, relance) {
+                let more = (req - fou).max(0.0).min(power);
+                fou += more;
+                month.ch[0] += more;
             }
             demand.ar = ar;
             demand.fou = settle(fou);

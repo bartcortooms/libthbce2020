@@ -80,6 +80,7 @@ rules! {
     heat_in_period: HeatInPeriod = "season-of-the-day.heating-in-the-summer-period" { NineOClock = "until-nine-oclock-of-its-first-day", FirstHour = "none-from-its-first-hour" }
     summer_limit: SummerLimit = "summer-comfort-limit.same-as-the-comfort-indicators" { ThisSheet = "this-sheet", Sheet45 = "sheet-4-5" }
     summer_day: SummerDay = "summer-comfort-limit.start-or-end-of-the-hour" { End = "end", Start = "start" }
+    fan_night: FanNight = "ceiling-fans.start-or-end-of-the-hour" { End = "end", Start = "start" }
     summer_outside: SummerOutside = "summer-comfort-limit.outside-the-period" { Zero = "forced-to-zero", AsCalculated = "as-calculated" }
     summer_minimum: SummerMinimum = "summer-comfort-limit.garbled-minimum" { PlusTwo = "setpoint-plus-two-and-the-limit", NoMaximum = "no-maximum", AlwaysPlusTwo = "always-plus-two" }
     period_days: PeriodDays = "adaptive-comfort-period.days-between" { FirstToLast = "first-to-last", EachDay = "each-day" }
@@ -126,6 +127,7 @@ rules! {
     shutter_day: ShutterDay = "SHUTTER_DAY_ENDS_AT_21_UTC" { Published = "published", Closest = "closest" }
     windows_setpoint: WindowsSetpoint = "WINDOWS_AT_SETPOINT" { Published = "published", Closest = "closest" }
     windows_night: WindowsNight = "WINDOWS_FOLLOW_NIGHT" { Published = "published", Closest = "closest" }
+    fans_setpoint: FansSetpoint = "FANS_AT_SETPOINT" { Published = "published", Closest = "closest" }
     // The same, for the energy use alone.
     season_at_once: SeasonAtOnce = "EQUIPMENT_FOLLOWS_AT_ONCE" { Published = "published", Closest = "closest" }
     tank_room: TankRoom = "TANK_ROOM_20C" { Published = "published", Closest = "closest" }
@@ -149,6 +151,7 @@ const LIBRARY_PUBLISHED: &[(&str, &str)] = &[
     ("long-heat-storage.hours-in-the-means", "as-printed"),
     ("group-heat-balance.start-of-the-summer-year", "steady-in-the-first-hour"),
     ("summer-comfort-limit.start-or-end-of-the-hour", "start"),
+    ("ceiling-fans.start-or-end-of-the-hour", "start"),
     ("recovered-losses.before-the-first-hour", "losses-of-the-tank"),
     ("heat-pump-in-an-hour.power-at-rest-beside-hot-water", "whole-hour"),
     ("restart-of-heating.end-of-the-year", "five-reduced-hours-then-normal"),
