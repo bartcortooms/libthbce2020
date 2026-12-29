@@ -29,8 +29,8 @@ describe('the needs of a group in one month', () => {
   }
 
   // The library knows only these uses. It refuses the others.
-  it('counts the living area in uses 1 and 2 and the useful area in 4, 5 and 16', () => {
-    const known = asked.filter(({ given }) => ['1', '2', '4', '5', '16'].includes(given.Usage_number))
+  it('counts the living area in uses 1 and 2 and the useful area in 3, 4 and 5', () => {
+    const known = asked.filter(({ given }) => ['1', '2', '3', '4', '5'].includes(given.Usage_number))
     expect(new Set(known.map(({ given }) => given.Usage_number)).size).toBeGreaterThan(2)
     for (const { given, expect: wanted } of known) {
       const { surfaceBasis } = getRegulatoryUsageDefinition(Number(given.Usage_number), 'test')
